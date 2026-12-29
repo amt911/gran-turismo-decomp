@@ -98,9 +98,9 @@ GT_FUNCTION(0x08B40A40u, func_08B40A40, Void, (Game &game, Ptr<Object_08B08450> 
 
 // (self, a1, a2, record, kind): when kind is 0x10, reads the word at record + 8 and stores it at self + 0x944 when it is 0
 // or 1 (nothing for other values); v0 is 1.
-GT_FUNCTION(0x08B40C18u, func_08B40C18, Void, (Game &game, Ptr<Object_08B40C18> self, u32, u32, Ptr<Object_08B40C18_3> a3, u32 a4)) {
+GT_FUNCTION(0x08B40C18u, func_08B40C18, Void, (Game &game, Ptr<Object_08B40C18> self, u32, u32, Ptr<Object_08B40C18_3> object, u32 a4)) {
     if (a4 != 0x10u) return;
-    const u32 value = a3->f8;
+    const u32 value = object->f8;
     if (value == 0u) {
         self->f944 = 0u;
         return;

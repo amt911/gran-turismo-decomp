@@ -213,8 +213,8 @@ GT_FUNCTION(0x08AF8590u, func_08AF8590, Void, (Game &game, Ptr<Object_08AF8590> 
 
 // Runs 0x08AF9784(self, source, flag); with the flag set, fills self + 0x30 from the source and, when that is non-zero,
 // passes it with the source's four words to 0x08B5379C.
-GT_FUNCTION(0x08AF9794u, func_08AF9794, Void, (Game &game, Ptr<Object_08AF9784> self, Ptr<Object_08AF7460_1> source, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x08AF9794u, func_08AF9794, Void, (Game &game, Ptr<Object_08AF9784> self, Ptr<Object_08AF7460_1> source, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     Ptr<Object_08B53258> value = 0u;
     {
         GT_FRAME(0x10u);
@@ -228,8 +228,8 @@ GT_FUNCTION(0x08AF9794u, func_08AF9794, Void, (Game &game, Ptr<Object_08AF9784> 
 }
 
 // Runs 0x08AFA208(self, a1, flag, index, a3) for every index below the count at self + 0x10.
-GT_FUNCTION(0x08AFA364u, func_08AFA364, Void, (Game &game, Ptr<Object_088853F0_1> self, Ptr<Object_08AFA364_1> source, u32 a2, Ptr<Object_08AF7FF8_1> extra)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x08AFA364u, func_08AFA364, Void, (Game &game, Ptr<Object_088853F0_1> self, Ptr<Object_08AFA364_1> source, u32 bit, Ptr<Object_08AF7FF8_1> extra)) {
+    const u32 flag = bit & 0xFFu;
     GT_FRAME(0x20u);
     for (s32 index = 0; index < signed_of(self->f10); ++index) {
         func_08AFA208(game, self, source, flag, static_cast<u32>(index), extra);

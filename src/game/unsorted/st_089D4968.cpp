@@ -123,11 +123,11 @@ GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 a1, u
 
 // Mode a2 0 passes the object 0x089DB3B4 builds in the frame to 0x089DDCC4 with the output slot sp, copies the slot into a0
 // (08A5BAD8) when a0 is not the slot and releases it; mode 1 passes the object and a3 to 0x089DEBD4. Releases the object.
-GT_FUNCTION(0x089DF050u, func_089DF050, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_089DCE68_1> arg)) {
+GT_FUNCTION(0x089DF050u, func_089DF050, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_089DCE68_1> arg)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, object_slot, 4u);
-    func_089DB3B4(game, address_of(object_slot), a1);
+    func_089DB3B4(game, address_of(object_slot), source);
     if (mode == 0u) {
         const Ptr<Object_089DDCC4_1> object = object_slot;
         if (object == 0u) gt_core_null_object_check(game);

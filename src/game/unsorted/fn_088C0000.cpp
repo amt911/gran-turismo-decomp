@@ -289,8 +289,8 @@ GT_FUNCTION(0x088C10B0u, func_088C10B0, Word, (Game &game, Ptr<Object_088BBA00_1
     return 0xFFFFFFB4u;
 }
 
-GT_FUNCTION(0x088C12A8u, func_088C12A8, Word, (Game &game, Ptr<Object_088BBA00_1> a0, Ptr<Object_088C10B0_1> a1)) {
-    return func_088C10B0(game, a0, a1);
+GT_FUNCTION(0x088C12A8u, func_088C12A8, Word, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Object_088C10B0_1> out)) {
+    return func_088C10B0(game, self, out);
 }
 
 // 0x088C12B0.
@@ -967,8 +967,8 @@ GT_FUNCTION(0x088C2A9Cu, func_088C2A9C, Void, (Game &game, Ptr<Object_088BBA00_1
     }
 }
 
-GT_FUNCTION(0x088C2E18u, func_088C2E18, Void, (Game &game, Ptr<Object_088BBA00_1> a0)) {
-    func_088C2A9C(game, a0);
+GT_FUNCTION(0x088C2E18u, func_088C2E18, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
+    func_088C2A9C(game, self);
 }
 
 // func_088C3088(this, other): unless the byte (other[2]->[3]) says kind 4 (v0 = other[2], v1 = 4): func_088C2E18(other); when other[9]->[2] > 0 also
@@ -1169,8 +1169,8 @@ GT_FUNCTION(0x088C36E4u, func_088C36E4, Void, (Game &game, Ptr<Object_088BBB98> 
 
 // func_088C37C0(this): resets this->ptr24's tracking state (ids to 0xFF, distances to 1000.0f,
 // counters cleared).
-GT_FUNCTION(0x088C37C0u, func_088C37C0, Void, (Game &game, Ptr<Object_088C37C0> a0)) {
-    const Ptr<Object_088C37C0_q> q = a0->f24;
+GT_FUNCTION(0x088C37C0u, func_088C37C0, Void, (Game &game, Ptr<Object_088C37C0> self)) {
+    const Ptr<Object_088C37C0_q> q = self->f24;
     constexpr u32 kThousand = 0x447A0000u;  // 1000.0f
     q->fA1 = 0xFFu;
     q->f9C = kThousand;
@@ -1189,9 +1189,9 @@ GT_FUNCTION(0x088C37C0u, func_088C37C0, Void, (Game &game, Ptr<Object_088C37C0> 
 
 // func_088C3808(a, b) -> |(b.x - a.x) * a.dx + (b.y - a.y) * a.dy|: b's distance along a's direction
 // (positions at +0x10/+0x14 and direction at +0x1C/+0x20 of each ptr8).
-GT_FUNCTION(0x088C3808u, func_088C3808, Float, (Game &game, Ptr<Object_088BBB98> a0, Ptr<Object_088BBB98> a1)) {
-    const Ptr<Object_088B476C_pointer> a = a0->f8;
-    const Ptr<Object_088B476C_pointer> b = a1->f8;
+GT_FUNCTION(0x088C3808u, func_088C3808, Float, (Game &game, Ptr<Object_088BBB98> self, Ptr<Object_088BBB98> object)) {
+    const Ptr<Object_088B476C_pointer> a = self->f8;
+    const Ptr<Object_088B476C_pointer> b = object->f8;
     float dx = b->f10 - a->f10;
     float dy = b->f14 - a->f14;
     dy = dy * a->f20;
@@ -1203,10 +1203,10 @@ GT_FUNCTION(0x088C3808u, func_088C3808, Float, (Game &game, Ptr<Object_088BBB98>
 
 // func_088C3858(this, other): keeps the nearest — when func_088C3808(this, other) is below
 // this->ptr24's float at +0x98, stores it there and other's id byte (+0x10) at +0xA0.
-GT_FUNCTION(0x088C3858u, func_088C3858, Void, (Game &game, Ptr<Object_088BBB98> a0, Ptr<Object_088BBB98> other)) {
-    const Ptr<Object_088C38AC_2> best = a0->f24;
+GT_FUNCTION(0x088C3858u, func_088C3858, Void, (Game &game, Ptr<Object_088BBB98> self, Ptr<Object_088BBB98> other)) {
+    const Ptr<Object_088C38AC_2> best = self->f24;
     GT_FRAME(0x10u);
-    const float distance = func_088C3808(game, a0, other);
+    const float distance = func_088C3808(game, self, other);
     if (distance < best->f98) {
         best->f98 = distance;
         best->fA0 = static_cast<u8>(other->f10);

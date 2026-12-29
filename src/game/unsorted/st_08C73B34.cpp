@@ -35,9 +35,9 @@ GT_FUNCTION(0x08C73C98u, func_08C73C98, Word, (Game &game, u32 self, Ptr<Object_
     return func_08C73C00(game, self, table, index, count);
 }
 
-// Writes to *out (a0) the table pointer of a1 moved by the offset word 12 bytes before that table; returns out in v0 and the address in v1.
-GT_FUNCTION(0x08C73F4Cu, func_08C73F4C, Word, (Game &game, Ptr<Object_08C73F4C> out, Ptr<Object_08C73F4C_1> a1)) {
-    const u32 table = a1->f0;
+// Writes to *out (a0) the table pointer of object moved by the offset word 12 bytes before that table; returns out in v0 and the address in v1.
+GT_FUNCTION(0x08C73F4Cu, func_08C73F4C, Word, (Game &game, Ptr<Object_08C73F4C> out, Ptr<Object_08C73F4C_1> object)) {
+    const u32 table = object->f0;
     const u32 offset = word(game, table - 0xCu);
     const u32 moved = table + offset;
     out->f0 = moved;

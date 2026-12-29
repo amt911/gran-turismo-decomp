@@ -24,10 +24,10 @@ GT_FUNCTION(0x08B0B870u, func_08B0B870, Word, (Game &game, Ptr<u8> a0, Ptr<u32> 
 
 // Calls 0x08B0B34C with a stack out-parameter, then 0x08B0B104 on the returned object; if that fails returns the
 // out-parameter, otherwise returns the negated unaligned word at object+4 (0 when the object is null).
-GT_FUNCTION(0x08B0B87Cu, func_08B0B87C, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08B0B87Cu, func_08B0B87C, Word, (Game &game, u32 self, u32 key)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_0880D054_2> answer = func_08B0B34C(game, a0, a1, &local_0);
+    const Ptr<Object_0880D054_2> answer = func_08B0B34C(game, self, key, &local_0);
     const Ptr<Object_0880D054_2> object = answer;
     if (object != 0u) {
         const u32 answer_2 = func_08B0B104(game, object);
@@ -113,12 +113,12 @@ GT_FUNCTION(0x08B104F8u, func_08B104F8, Void, (Game &game, u32, Ptr<Object_08B10
 
 // Gets the object at self+0x54; if non-null, calls its virtual slot +8 and, when that returns nonzero, tail-calls
 // 0x08B0C290 on the result.
-GT_FUNCTION(0x08B106ACu, func_08B106AC, Void, (Game &game, Ptr<Object_08AC0248_1> a0)) {
+GT_FUNCTION(0x08B106ACu, func_08B106AC, Void, (Game &game, Ptr<Object_08AC0248_1> self)) {
     bool tail = false;
     Ptr<Object_08B0C290> result = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08C3C65C> object = word(game, a0 + 0x54u);
+        const Ptr<Object_08C3C65C> object = word(game, self + 0x54u);
         if (object != 0u) {
             const Ptr<Object_08B0C290> answer = call_virtual(game, object, 8u, {object}).v0;
             result = answer;

@@ -11,34 +11,34 @@ namespace gt::game {
 
 using namespace structured;
 
-// Tail-calls 0x08B7C830 with the word at *a0 plus 4, the caller's a1 and selector 9.
-GT_FUNCTION(0x08B09924u, func_08B09924, Word, (Game &game, Ptr<Object_08B09924> a0, Ptr<u8> a1)) {
-    const Ptr<Object_08B09924_object> object = a0->f0;
-    return static_cast<u32>(func_08B7C830(game, address_of(object->f4), a1, 9u));
+// Tail-calls 0x08B7C830 with the word at *self plus 4, the caller's src and selector 9.
+GT_FUNCTION(0x08B09924u, func_08B09924, Word, (Game &game, Ptr<Object_08B09924> self, Ptr<u8> src)) {
+    const Ptr<Object_08B09924_object> object = self->f0;
+    return static_cast<u32>(func_08B7C830(game, address_of(object->f4), src, 9u));
 }
 
-// Tail-calls 0x08B7C830 with the word at *a0 plus 0xE, the caller's a1 and selector 9.
-GT_FUNCTION(0x08B09934u, func_08B09934, Word, (Game &game, Ptr<Object_08B09934> a0, Ptr<u8> a1)) {
-    const Ptr<Object_08B09934_object> object = a0->f0;
-    return static_cast<u32>(func_08B7C830(game, address_of(object->fE), a1, 9u));
+// Tail-calls 0x08B7C830 with the word at *self plus 0xE, the caller's src and selector 9.
+GT_FUNCTION(0x08B09934u, func_08B09934, Word, (Game &game, Ptr<Object_08B09934> self, Ptr<u8> src)) {
+    const Ptr<Object_08B09934_object> object = self->f0;
+    return static_cast<u32>(func_08B7C830(game, address_of(object->fE), src, 9u));
 }
 
-// Tail-calls 0x08B7C830 with the word at *a0 plus 0x18, the caller's a1 and selector 0x17.
-GT_FUNCTION(0x08B09944u, func_08B09944, Word, (Game &game, Ptr<Object_08B09944> a0, Ptr<u8> a1)) {
-    const Ptr<Object_08B09944_object> object = a0->f0;
-    return static_cast<u32>(func_08B7C830(game, address_of(object->f18), a1, 0x17u));
+// Tail-calls 0x08B7C830 with the word at *self plus 0x18, the caller's src and selector 0x17.
+GT_FUNCTION(0x08B09944u, func_08B09944, Word, (Game &game, Ptr<Object_08B09944> self, Ptr<u8> src)) {
+    const Ptr<Object_08B09944_object> object = self->f0;
+    return static_cast<u32>(func_08B7C830(game, address_of(object->f18), src, 0x17u));
 }
 
-// Tail-calls 0x08B7C830 with the word at *a0 plus 0x30, the caller's a1 and selector 0x7F.
-GT_FUNCTION(0x08B09954u, func_08B09954, Word, (Game &game, Ptr<Object_08B09954> a0, Ptr<u8> a1)) {
-    const Ptr<Object_08B09954_object> object = a0->f0;
-    return static_cast<u32>(func_08B7C830(game, address_of(object->f30), a1, 0x7Fu));
+// Tail-calls 0x08B7C830 with the word at *self plus 0x30, the caller's src and selector 0x7F.
+GT_FUNCTION(0x08B09954u, func_08B09954, Word, (Game &game, Ptr<Object_08B09954> self, Ptr<u8> src)) {
+    const Ptr<Object_08B09954_object> object = self->f0;
+    return static_cast<u32>(func_08B7C830(game, address_of(object->f30), src, 0x7Fu));
 }
 
-// Tail-calls 0x08B7C830 with the word at *a0 plus 0xB0, the caller's a1 and selector 2.
-GT_FUNCTION(0x08B09964u, func_08B09964, Word, (Game &game, Ptr<Object_08B09964> a0, Ptr<u8> a1)) {
-    const Ptr<Object_08B09964_object> object = a0->f0;
-    return static_cast<u32>(func_08B7C830(game, address_of(object->fB0), a1, 2u));
+// Tail-calls 0x08B7C830 with the word at *self plus 0xB0, the caller's src and selector 2.
+GT_FUNCTION(0x08B09964u, func_08B09964, Word, (Game &game, Ptr<Object_08B09964> self, Ptr<u8> src)) {
+    const Ptr<Object_08B09964_object> object = self->f0;
+    return static_cast<u32>(func_08B7C830(game, address_of(object->fB0), src, 2u));
 }
 
 // Stores `value` (a2, 1 when zero) into slot `index` (a1) of the words at +0xC4 of the object at *a0 when index < 4.

@@ -272,10 +272,10 @@ GT_FUNCTION(0x08A12E88u, func_08A12E88, Void, (Game &game, Ptr<Object_08A12AE0> 
     func_08ACCF90(game, ring_area, 0x80u, 0u, 0x2000u);
 }
 
-// Sets the flag byte (a1) at +0x1F4 of the object in a0, clearing +0x1F5 with it, between 0x08B34888 and 0x08B34B24 on
+// Sets the flag byte (flag_word) at +0x1F4 of the object in a0, clearing +0x1F5 with it, between 0x08B34888 and 0x08B34B24 on
 // its member at +0x10.
-GT_FUNCTION(0x08A13604u, func_08A13604, Void, (Game &game, Ptr<Object_08A13604> self, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x08A13604u, func_08A13604, Void, (Game &game, Ptr<Object_08A13604> self, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08ACD404_1> guard = address_of(self->f10);
     {
         GT_FRAME(0x10u);

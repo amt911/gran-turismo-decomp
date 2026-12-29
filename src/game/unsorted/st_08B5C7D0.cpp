@@ -15,9 +15,9 @@ namespace gt::game {
 using namespace structured;
 
 // Forwards a0 and t1 to 0x08C7464C and returns a0.
-GT_FUNCTION(0x08B608A0u, func_08B608A0, Word, (Game &game, u32 value, u32, u32, u32, u32, u32 a5)) {
+GT_FUNCTION(0x08B608A0u, func_08B608A0, Word, (Game &game, u32 value, u32, u32, u32, u32, u32 source)) {
     GT_FRAME(0x10u);
-    func_08C7464C(game, value, a5);
+    func_08C7464C(game, value, source);
     return value;
 }
 

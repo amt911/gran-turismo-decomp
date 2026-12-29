@@ -230,9 +230,9 @@ GT_FUNCTION(0x08AE4A90u, func_08AE4A90, Void, (Game &game, Ptr<Object_08AE3158> 
 }
 
 // Returns 3 when 0x08AE35BC accepts what 0x08AE4A7C gives for the object, else 0.
-GT_FUNCTION(0x08AE4B68u, func_08AE4B68, Word, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3678> a1, u32 a2)) {
+GT_FUNCTION(0x08AE4B68u, func_08AE4B68, Word, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3678> object, u32 a2)) {
     GT_FRAME(0x10u);
-    const u32 item = func_08AE4A7C(game, self, a1, a2);
+    const u32 item = func_08AE4A7C(game, self, object, a2);
     const u32 found = func_08AE35BC(game, self, item);
     return found != 0u ? 3u : 0u;
 }

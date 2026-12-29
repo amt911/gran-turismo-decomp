@@ -131,8 +131,8 @@ GT_FUNCTION(0x08B06C10u, func_08B06C10, Word,
 }
 
 // Atomically clears the flag at (*arg0)+0x1A8 when it is 2; any other value is left alone. Returns v0 = 1 either way.
-GT_FUNCTION(0x08B08D54u, func_08B08D54, Void, (Game &game, Ptr<Object_08B089DC> a0)) {
-    const Ptr<Object_08B08D54_flag> flag = address_of(a0->f0->f1A8);
+GT_FUNCTION(0x08B08D54u, func_08B08D54, Void, (Game &game, Ptr<Object_08B089DC> self)) {
+    const Ptr<Object_08B08D54_flag> flag = address_of(self->f0->f1A8);
     if (flag->f0 == 2u) flag->f0 = 0u;
 }
 

@@ -26,9 +26,9 @@ bool is_space(Runtime &rt, u32 table, u32 character) {
 
 } // namespace
 
-GT_FUNCTION(0x08C55DF0u, func_08C55DF0, Word, (Game &game, Ptr<u8> out, Ptr<Object_08C55DF0_1> text, u32 a2)) {
+GT_FUNCTION(0x08C55DF0u, func_08C55DF0, Word, (Game &game, Ptr<u8> out, Ptr<Object_08C55DF0_1> text, u32 noskipws_word)) {
     constexpr u32 kEof = 0xFFFFFFFFu;
-    const u32 noskipws = a2 & 0xFFu;
+    const u32 noskipws = noskipws_word & 0xFFu;
     // The original's frame: 0x20 bytes (s0-s3 / ra spilled at sp + 0 .. 0x10, restored before every exit).
     GT_FRAME(0x20u);
 

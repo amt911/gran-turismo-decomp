@@ -20,10 +20,10 @@ u32 sext(u32 value, unsigned bits) {
 
 } // namespace
 
-// Leaf table lookup: record = word(a0) + a1 * 80 + 0x4120 (v1). When its byte +0x18 is zero, the result is +0x2C of the record at
-// word(word(a0 + 0x3F50)) + sext(half +0x1E) * 392 (or its +0x1C when that is -1), and v1 is that record; otherwise the result is -1.
-GT_FUNCTION(0x0885E5BCu, func_0885E5BC, Word, (Game &game, Ptr<Object_0885E5BC> a0, u32 a1)) {
-    const Ptr<Object_0885E5BC_table> table = a0->f0;
+// Leaf table lookup: record = word(self) + a1 * 80 + 0x4120 (v1). When its byte +0x18 is zero, the result is +0x2C of the record at
+// word(word(self + 0x3F50)) + sext(half +0x1E) * 392 (or its +0x1C when that is -1), and v1 is that record; otherwise the result is -1.
+GT_FUNCTION(0x0885E5BCu, func_0885E5BC, Word, (Game &game, Ptr<Object_0885E5BC> self, u32 a1)) {
+    const Ptr<Object_0885E5BC_table> table = self->f0;
     const Ptr<Object_0885E5BC_entry> entry = address_of(table->f4120[a1]);
     u32 result = 0xFFFFFFFFu;
     if (entry->f18 == 0u) {

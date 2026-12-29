@@ -91,18 +91,18 @@ GT_FUNCTION(0x08B54728u, func_08B54728, Word, (Game &game, Ptr<Object_08B54720> 
 // func_08B54730(table, index, a2, a3): the two bytes at table + index * 8 + 0x4E / 0x4F get 32 - clz(a2 - 1) and 32 - clz(a3 - 1) (the bit lengths of the
 // last values). v0 = the first byte.
 // Branches: none, the function is straight-line.
-GT_FUNCTION(0x08B54730u, func_08B54730, Void, (Game &game, Ptr<Object_08B52308> a0, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08B54730u, func_08B54730, Void, (Game &game, Ptr<Object_08B52308> self, u32 buffer, u32 a2, u32 a3)) {
     const u32 low = 32u - static_cast<u32>(std::countl_zero(a2 - 1u));
     const u32 high = 32u - static_cast<u32>(std::countl_zero(a3 - 1u));
-    a0->f48[a1].f7 = static_cast<u8>(high);
-    a0->f48[a1].f6 = static_cast<u8>(low);
+    self->f48[buffer].f7 = static_cast<u8>(high);
+    self->f48[buffer].f6 = static_cast<u8>(low);
 }
 
 // func_08B54760(table, a, b): for entries 0 to 7 (8 bytes each) the bytes +78 and +79 take the bit lengths of a - 1 and b - 1
 // (32 - clz), each decreasing by one per entry down to 0. Leaves the last (length - 1) values in v0 and v1.
-GT_FUNCTION(0x08B54760u, func_08B54760, Void, (Game &game, u32 entry, u32 a1, u32 a2)) {
-    auto first = static_cast<s32>(32 - std::countl_zero(a1 - 1u));
-    auto second = static_cast<s32>(32 - std::countl_zero(a2 - 1u));
+GT_FUNCTION(0x08B54760u, func_08B54760, Void, (Game &game, u32 entry, u32 width, u32 height)) {
+    auto first = static_cast<s32>(32 - std::countl_zero(width - 1u));
+    auto second = static_cast<s32>(32 - std::countl_zero(height - 1u));
     for (int i = 0; i < 8; ++i) {
         put8(game, entry + 78u, static_cast<u8>(first));
         put8(game, entry + 79u, static_cast<u8>(second));
@@ -133,8 +133,8 @@ GT_FUNCTION(0x08B547B4u, func_08B547B4, Void, (Game &game, Ptr<Object_08AF6D2C_1
     put8(game, table + 0xDu, 1u);
 }
 
-GT_FUNCTION(0x08B54808u, func_08B54808, Void, (Game &game, Ptr<Object_08AF6D2C_1> a0)) {
-    func_08B547B4(game, a0);
+GT_FUNCTION(0x08B54808u, func_08B54808, Void, (Game &game, Ptr<Object_08AF6D2C_1> self)) {
+    func_08B547B4(game, self);
 }
 
 } // namespace gt::game

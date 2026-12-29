@@ -81,8 +81,8 @@ GT_FUNCTION(0x08A7810Cu, func_08A7810C, Word, (Game &game, Ptr<Object_0881C378> 
 
 // Creates an integer object from the word at +4 of the owner held at *owner_slot (asserted non-null), stores it into
 // `out` unless out is the temp slot, and destroys the temp. Arguments: out, owner_slot.
-GT_FUNCTION(0x08A78B20u, func_08A78B20, Word, (Game &game, u32 out, Ptr<Object_08A78B20_1> a1)) {
-    const Ptr<Object_08A78B20_owner> owner = a1->f0;
+GT_FUNCTION(0x08A78B20u, func_08A78B20, Word, (Game &game, u32 out, Ptr<Object_08A78B20_1> object)) {
+    const Ptr<Object_08A78B20_owner> owner = object->f0;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
@@ -93,8 +93,8 @@ GT_FUNCTION(0x08A78B20u, func_08A78B20, Word, (Game &game, u32 out, Ptr<Object_0
 }
 
 // As 0x08A78B20, with the word at +8 of the owner held at *owner_slot passed to 0x08A85B1C. Arguments: out, owner_slot.
-GT_FUNCTION(0x08A78B84u, func_08A78B84, Word, (Game &game, u32 out, Ptr<Object_08A78B84_1> a1)) {
-    const Ptr<Object_08A78B84_owner> owner = a1->f0;
+GT_FUNCTION(0x08A78B84u, func_08A78B84, Word, (Game &game, u32 out, Ptr<Object_08A78B84_1> object)) {
+    const Ptr<Object_08A78B84_owner> owner = object->f0;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});

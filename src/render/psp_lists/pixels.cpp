@@ -250,13 +250,13 @@ GT_FUNCTION(0x08B584F4u, func_08B584F4, Void, (Game &game, u32 a0, u32 a1, u32 a
     base->pending = flags;
 }
 
-// func_08B5853C(selector = a0 - 0x42, value = a1): a dispatch table at 0x08C957AC of 0x68 entries (0x08B58590 when the
+// func_08B5853C(selector = which - 0x42, value = value_word): a dispatch table at 0x08C957AC of 0x68 entries (0x08B58590 when the
 // selector is 0x68 or more), each choosing the three codes handed to PspLists_set_blend and the two colours handed to
 // func_08B584F4(a, a, a) and the tail jump to func_08B583FC(b, b, b); some entries take their colours from the low byte of
 // value (one of them its complement).
-GT_FUNCTION(0x08B5853Cu, func_08B5853C, Void, (Game &game, u32 a0, u32 a1)) {
-    const u32 selector = a0 - 0x42u;
-    const u32 value = a1 & 0xFFu;
+GT_FUNCTION(0x08B5853Cu, func_08B5853C, Void, (Game &game, u32 which, u32 value_word)) {
+    const u32 selector = which - 0x42u;
+    const u32 value = value_word & 0xFFu;
     GT_FRAME(0x10u);
     // 0: 0x08B58590, 1: 0x08B58578, 2: 0x08B585A8, 3: 0x08B585C0, 4: 0x08B585DC, 5: 0x08B585F4, 6: 0x08B5860C,
     // 7: 0x08B58624, 8: 0x08B5863C, 9: 0x08B58654, 10: 0x08B5866C, 11: 0x08B58684, 12: 0x08B5869C, 13: 0x08B586B4,
@@ -533,12 +533,12 @@ GT_FUNCTION(0x08B58A74u, PspLists_set_depth_written, Void, (Game &game, u32 writ
       // left in v0, and hot_leaves' wrapper passes it on
 }
 
-// 0x08B58AA0: appends the one-word command 0xE8 (~a0) to the display list at 0x08D6CE00 + 0x5C and stores a0
+// 0x08B58AA0: appends the one-word command 0xE8 (~colour_written) to the display list at 0x08D6CE00 + 0x5C and stores colour_written
 // at +0xA8; v0 = the value that was at +0xA8.
-GT_FUNCTION(0x08B58AA0u, func_08B58AA0, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B58AA0u, func_08B58AA0, Void, (Game &game, u32 colour_written)) {
     const Ptr<render::List> pointer = render_state->list;
-    const u32 command = render::command(Command::ColourKept, ~a0);
-    render_state->colour_written = a0;
+    const u32 command = render::command(Command::ColourKept, ~colour_written);
+    render_state->colour_written = colour_written;
     pointer->word[0] = command;
     render_state->list = pointer + 4u;
 }
@@ -604,20 +604,20 @@ GT_FUNCTION(0x08B58B5Cu, func_08B58B5C, Void, (Game &game, Ptr<render::State> se
     self->pending = flags;
 }
 
-// func_08B58C9C(a0, a1, a2, a3): records a draw's parameters in the state (+0xB8 a0, +0xBC a1, +0xC8 the float at 0x08CB61FC, +0xCC 0, halfwords +0xD0
-// a2, +0xD2 a3, +0xD4 (a2 + 63) & ~63), appends two commands (0x9E000000 | a0, 0x9F000000 | a0's top byte << 16 | the low 11 bits of the rounded a2) and
-// tail calls func_08B58B5C(state, the new write pointer, a2, a3, the second command, the rounded a2, the first command, the old write pointer).
-GT_FUNCTION(0x08B58C9Cu, func_08B58C9C, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+// func_08B58C9C(depth, depth_format, depth_width, depth_height): records a draw's parameters in the state (+0xB8 depth, +0xBC depth_format, +0xC8 the float at 0x08CB61FC, +0xCC 0, halfwords +0xD0
+// depth_width, +0xD2 depth_height, +0xD4 (depth_width + 63) & ~63), appends two commands (0x9E000000 | depth, 0x9F000000 | depth's top byte << 16 | the low 11 bits of the rounded depth_width) and
+// tail calls func_08B58B5C(state, the new write pointer, depth_width, depth_height, the second command, the rounded depth_width, the first command, the old write pointer).
+GT_FUNCTION(0x08B58C9Cu, func_08B58C9C, Void, (Game &game, u32 depth, u32 depth_format, u32 depth_width, u32 depth_height)) {
     const Ptr<render::List> list = render_state->list;
     const float value = g_08CB61FC;
-    const u32 rounded = (a2 + 0x3Fu) & ~0x3Fu;
-    const u32 second = render::command(Command::DepthWidth, ((a0 >> 24) << 16) | (rounded & 0x7FFu));
-    const u32 first = render::command(Command::Depth, a0);
-    render_state->depth_format = a1;
+    const u32 rounded = (depth_width + 0x3Fu) & ~0x3Fu;
+    const u32 second = render::command(Command::DepthWidth, ((depth >> 24) << 16) | (rounded & 0x7FFu));
+    const u32 first = render::command(Command::Depth, depth);
+    render_state->depth_format = depth_format;
     render_state->depth_units = value;
-    render_state->depth_width = static_cast<u16>(a2);
-    render_state->depth_height = static_cast<u16>(a3);
-    render_state->depth = a0;
+    render_state->depth_width = static_cast<u16>(depth_width);
+    render_state->depth_height = static_cast<u16>(depth_height);
+    render_state->depth = depth;
     bits(render_state->depth_offset) = 0u;
     render_state->depth_row = static_cast<u16>(rounded);
     list->word[0] = first;

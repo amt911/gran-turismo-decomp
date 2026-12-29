@@ -46,12 +46,12 @@ GT_FUNCTION(0x08B1A9B8u, func_08B1A9B8, Word, (Game &game)) {
     return func_08B1A904(game, 0u, 0xFFFFu);
 }
 
-// Decodes the UTF-8 character at the cursor *a0: its byte length comes from the table at 0x08C9316C indexed by the
+// Decodes the UTF-8 character at the cursor *value: its byte length comes from the table at 0x08C9316C indexed by the
 // lead byte, and the code point is returned in v0 (lead & 0x7F for 1 byte, the two-byte or three-byte form otherwise,
-// 0 for an unknown length). When a1's low byte is nonzero the cursor advances by that length.
-GT_FUNCTION(0x08B1AE1Cu, func_08B1AE1C, Word, (Game &game, Ptr<Object_08B1AE1C> a0, u32 a1)) {
-    const Ptr<Object_08B1AE1C> cursor = a0;
-    const u32 advance = a1 & 0xFFu;
+// 0 for an unknown length). When advance_word's low byte is nonzero the cursor advances by that length.
+GT_FUNCTION(0x08B1AE1Cu, func_08B1AE1C, Word, (Game &game, Ptr<Object_08B1AE1C> value, u32 advance_word)) {
+    const Ptr<Object_08B1AE1C> cursor = value;
+    const u32 advance = advance_word & 0xFFu;
     const Ptr<Object_08B1AE1C_text> text = cursor->f0;
     const u32 lead = text->f0;
     const s32 length = table_08C9316C[lead];

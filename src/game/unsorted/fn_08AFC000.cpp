@@ -148,15 +148,15 @@ GT_FUNCTION(0x08AFC8C8u, func_08AFC8C8, Word, (Game &)) {
     return 0u;
 }
 
-// 0x08AFC8D0: equal when [a0+4] == [a1+4]. Then p = [a0], q = [a1]: p == 0 gives (q == 0), p != 0 gives
+// 0x08AFC8D0: equal when [self+4] == [object+4]. Then p = [self], q = [object]: p == 0 gives (q == 0), p != 0 gives
 // (q != 0 and 0x08B35FD8(p, q) == 0). Returns 0 or 1.
-GT_FUNCTION(0x08AFC8D0u, func_08AFC8D0, Word, (Game &game, Ptr<Object_08AFC8D0> a0, Ptr<Object_08AFC8D0_1> a1)) {
+GT_FUNCTION(0x08AFC8D0u, func_08AFC8D0, Word, (Game &game, Ptr<Object_08AFC8D0> self, Ptr<Object_08AFC8D0_1> object)) {
     GT_FRAME(0x10u);
-    if (a0->f4 != a1->f4) {
+    if (self->f4 != object->f4) {
         return 0u;
     }
-    const Ptr<u8> p = a0->f0;
-    const Ptr<u8> q = a1->f0;
+    const Ptr<u8> p = self->f0;
+    const Ptr<u8> q = object->f0;
     if (p == 0u) {
         return (q != 0u) ? 0u : 1u;
     }
@@ -167,25 +167,25 @@ GT_FUNCTION(0x08AFC8D0u, func_08AFC8D0, Word, (Game &game, Ptr<Object_08AFC8D0> 
     return (r == 0u) ? 1u : 0u;
 }
 
-// ---- 0x08AFC92C: compare a0->+4 with a1->+4; different -> sltu; equal -> when a0->+0 is set,
-// 0x08B35FD8(a0->+0, a1->+0) >> 31 (unsigned), else 0. v0 = that. ----
-GT_FUNCTION(0x08AFC92Cu, func_08AFC92C, Word, (Game &game, Ptr<Object_08AFC92C> a0, Ptr<Object_08AFC92C_1> a1)) {
+// ---- 0x08AFC92C: compare self->+4 with a1->+4; different -> sltu; equal -> when self->+0 is set,
+// 0x08B35FD8(self->+0, a1->+0) >> 31 (unsigned), else 0. v0 = that. ----
+GT_FUNCTION(0x08AFC92Cu, func_08AFC92C, Word, (Game &game, Ptr<Object_08AFC92C> self, Ptr<Object_08AFC92C_1> a1)) {
     GT_FRAME(0x10u);
-    const u32 left = a0->f4;
+    const u32 left = self->f4;
     const u32 right = a1->f4;
     u32 result = 0u;
     if (left != right) {
         result = left < right ? 1u : 0u;
     } else {
-        const Ptr<u8> object = a0->f0;
+        const Ptr<u8> object = self->f0;
         const Ptr<u8> other = a1->f0;
         if (object != 0u) result = gt_libc_strcmp(game, object, other) >> 31u;
     }
     return result;
 }
 
-GT_FUNCTION(0x08AFC99Cu, func_08AFC99C, Word, (Game &game, Ptr<Object_08AFC99C> a0)) {
-    return a0->f0 + 0x8CB7BBADu == 0u ? 1u : 0u;
+GT_FUNCTION(0x08AFC99Cu, func_08AFC99C, Word, (Game &game, Ptr<Object_08AFC99C> self)) {
+    return self->f0 + 0x8CB7BBADu == 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08AFC9B4u, func_08AFC9B4, Void, (Game &)) {
@@ -633,26 +633,26 @@ GT_FUNCTION(0x08AFD0ECu, func_08AFD0EC, Void, (Game &game, Ptr<Object_08AFD0EC> 
 
 // func_08AFD45C(grid, column, row) -> &cells[column + row × width]: cells of 28 bytes at +0x0, the u16
 // width at +0x4.
-GT_FUNCTION(0x08AFD45Cu, func_08AFD45C, Word, (Game &game, Ptr<Object_08AFD45C> grid, u32 a1, u32 a2)) {
-    const u32 index = a1 + grid->f4 * a2;
+GT_FUNCTION(0x08AFD45Cu, func_08AFD45C, Word, (Game &game, Ptr<Object_08AFD45C> grid, u32 a1, u32 chosen)) {
+    const u32 index = a1 + grid->f4 * chosen;
     return grid->f0 + index * 28u;
 }
 
 // func_08AFD484(this, x): func_08C45D0C(x, this), then render::make_material_list on each of the +0x4 x +0x6 28-byte cells
 // at +0x0.
-GT_FUNCTION(0x08AFD484u, func_08AFD484, Void, (Game &game, Ptr<Object_08AFD45C> self, Ptr<Object_08AF7460_1> a1)) {
+GT_FUNCTION(0x08AFD484u, func_08AFD484, Void, (Game &game, Ptr<Object_08AFD45C> self, Ptr<Object_08AF7460_1> limits)) {
     GT_FRAME(0x10u);
-    (void)func_08C45D0C(game, a1, self);
+    (void)func_08C45D0C(game, limits, self);
     if (self->f0 == 0u) return;
     for (s32 i = 0; i < static_cast<s32>(self->f4 * self->f6); ++i)
         render::make_material_list(game, self->f0 + static_cast<u32>(i) * 28u);
 }
 
 // func_08AFD524(this, n): the half at +0xE6 = n + 1 when n + 1 is below it (signed); v0 = that comparison.
-GT_FUNCTION(0x08AFD524u, func_08AFD524, Void, (Game &game, Ptr<Object_08AFD524> a0, u32 a1)) {
-    const u32 limit = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(a0->fE6))));
+GT_FUNCTION(0x08AFD524u, func_08AFD524, Void, (Game &game, Ptr<Object_08AFD524> self, u32 a1)) {
+    const u32 limit = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(self->fE6))));
     const u32 next_a1 = a1 + (1u);
-    if ((signed_of(next_a1) < signed_of(limit) ? 1u : 0u) != 0u) a0->fE6 = next_a1;
+    if ((signed_of(next_a1) < signed_of(limit) ? 1u : 0u) != 0u) self->fE6 = next_a1;
 }
 
 // func_08AFD540(a, b) -> whether two bodies touch: their centres (+0x20, func_08BAC270 / func_08BAC428 /

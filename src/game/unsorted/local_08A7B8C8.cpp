@@ -118,11 +118,11 @@ void walk_children(Game &game, u32 self, u32 visitor, const Frame &frame, const 
 
 } // namespace
 
-// 0x08A192D4 — the walk of the children of a0->+0x14 for the visitor a1.
+// 0x08A192D4 — the walk of the children of self->+0x14 for the visitor visitor.
 // 0x08A7B8C8 — the same body with its own constants (and its own frame slots).
-GT_FUNCTION(0x08A7B8C8u, func_08A7B8C8, Void, (Game &game, Ptr<Object_08A7B42C> a0, Ptr<Object_08A192D4_1> a1)) {
+GT_FUNCTION(0x08A7B8C8u, func_08A7B8C8, Void, (Game &game, Ptr<Object_08A7B42C> self, Ptr<Object_08A192D4_1> visitor)) {
     Frame frame(game, 0x90u);
-    walk_children(game, a0, a1, frame, {text_08CB12B8, text_08CB1304, text_08CB12B8, text_08CB130C, text_08CB1300, 8u, 0xCu, 0x10u, 0x14u, 0x1Cu, 0x18u, 4u});
+    walk_children(game, self, visitor, frame, {text_08CB12B8, text_08CB1304, text_08CB12B8, text_08CB130C, text_08CB1300, 8u, 0xCu, 0x10u, 0x14u, 0x1Cu, 0x18u, 4u});
 }
 
 } // namespace gt::game

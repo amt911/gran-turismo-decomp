@@ -29,11 +29,11 @@ GT_FUNCTION(0x08B78040u, func_08B78040, Word, (Game &game, u32 self, Ptr<Object_
 }
 
 // Initialises the object at a0 as a 0x20-byte record: pointers 0x08B7B898 at +0x2C, 0x08B7B6F0 at +0x20, 0x08B7B780 at +0x24
-// and 0x08B7B804 at +0x28; halfwords a1 at +0xC and a2 at +0xE; zero words at +0, +4, +8, +0x10, +0x14, +0x18; self at +0x1C.
-GT_FUNCTION(0x08B78360u, func_08B78360, Void, (Game &game, Ptr<Object_08B78360> self, u32 a1, u32 a2)) {
+// and 0x08B7B804 at +0x28; halfwords value at +0xC and a2 at +0xE; zero words at +0, +4, +8, +0x10, +0x14, +0x18; self at +0x1C.
+GT_FUNCTION(0x08B78360u, func_08B78360, Void, (Game &game, Ptr<Object_08B78360> self, u32 value, u32 a2)) {
     self->f2C = 0x08B7B898u;
     self->f20 = 0x08B7B6F0u;
-    self->fC = a1;
+    self->fC = value;
     self->fE = a2;
     self->f24 = 0x08B7B780u;
     self->f28 = 0x08B7B804u;
@@ -47,8 +47,8 @@ GT_FUNCTION(0x08B78360u, func_08B78360, Void, (Game &game, Ptr<Object_08B78360> 
 }
 
 // func_08808608 with other constants:
-GT_FUNCTION(0x08B785A4u, func_08B785A4, Word, (Game &game, u32 a0)) {
-    return func_08B794F4(game, a0, 0x08B7807Cu);
+GT_FUNCTION(0x08B785A4u, func_08B785A4, Word, (Game &game, u32 block)) {
+    return func_08B794F4(game, block, 0x08B7807Cu);
 }
 
 GT_FUNCTION(0x08B78750u, func_08B78750, Word, (Game &game, u32 self, Ptr<Object_08B77F84_2> second)) {
@@ -602,18 +602,18 @@ GT_FUNCTION(0x08B7B780u, func_08B7B780, Word, (Game &game, Ptr<Object_08B7B780> 
 }
 
 // func_08B7B9AC(dest): strcat. The end of the string at dest (the first zero byte; the asm tests four bytes at a time once dest is aligned, which finds the same byte) is passed to
-// func_08B7BB6C(end, src) (a1 stays the caller's); the answer is dest.
-GT_FUNCTION(0x08B7B9ACu, func_08B7B9AC, Void, (Game &game, Ptr<u8> dest, u32 a1)) {
+// func_08B7BB6C(end, src) (src stays the caller's); the answer is dest.
+GT_FUNCTION(0x08B7B9ACu, func_08B7B9AC, Void, (Game &game, Ptr<u8> dest, u32 src)) {
     GT_FRAME(0x10u);
     u32 end = dest;
     while (*Ptr<u8>{end} != 0u) ++end;
-    func_08B7BB6C(game, end, a1);
+    func_08B7BB6C(game, end, src);
 }
 
 // func_08B7BA50(s, c): strchr: the address of the first byte equal to the low byte of c (the terminating 0 counts), or 0. The asm scans a word at a time when s is aligned; the result is the same as a byte scan.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a match (`beq a3,v1` to the return of the pointer); the compared cases run to the terminating 0 and answer 0.
-GT_FUNCTION(0x08B7BA50u, func_08B7BA50, Word, (Game &game, u32 address, u32 a1)) {
-    const u32 wanted = a1 & 0xFFu;
+GT_FUNCTION(0x08B7BA50u, func_08B7BA50, Word, (Game &game, u32 address, u32 wanted_word)) {
+    const u32 wanted = wanted_word & 0xFFu;
     for (;;) {
         const u32 byte = *Ptr<u8>{address};
         if (byte == wanted) {

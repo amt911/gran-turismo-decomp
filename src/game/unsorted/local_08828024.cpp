@@ -13,12 +13,12 @@ namespace {
 // func_088248E4, its +0x14 goes through the site's own accessor, the temporary is released with func_08A5B9EC, a
 // second temporary at sp+8 comes from func_08824774, func_08A52AB8(sp, second, value, -1, 0, 0) builds the result,
 // which is assigned to a0 when a0 is not sp; both temporaries are released. v0 = the last release's answer.
-u32 build_value_from_temporaries(Game &game, u32 out, u32 a1, u32 accessor) {
+u32 build_value_from_temporaries(Game &game, u32 out, u32 source, u32 accessor) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    func_088248E4(game, &local_4, a1);
+    func_088248E4(game, &local_4, source);
     u32 first = local_4;
     if (first == 0u) gt_core_null_object_check(game);
     first = word(game, first + 0x14u);
@@ -35,8 +35,8 @@ u32 build_value_from_temporaries(Game &game, u32 out, u32 a1, u32 accessor) {
 
 } // namespace
 
-GT_FUNCTION(0x08828024u, MRaceOperator_getMemoryAssign_ManyPlayers, Word, (Game &game, u32 out, u32 a1)) {
-    return build_value_from_temporaries(game, out, a1, 0x0885C398u);
+GT_FUNCTION(0x08828024u, MRaceOperator_getMemoryAssign_ManyPlayers, Word, (Game &game, u32 out, u32 source)) {
+    return build_value_from_temporaries(game, out, source, 0x0885C398u);
 }
 
 } // namespace gt::game

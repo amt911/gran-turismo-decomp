@@ -219,39 +219,39 @@ GT_FUNCTION(0x08BE571Cu, func_08BE571C, Void, (Game &game, Ptr<Object_0897E2E0> 
     member->f10 = source->f10;
 }
 
-// Address of element a1 (96 bytes each) in the array at a0+0xA8.
-GT_FUNCTION(0x08BE5898u, func_08BE5898, Word, (Game &game, Ptr<Object_08A04C14> a0, u32 a1)) {
-    return a0->fA8.f0 + a1 * 96u;
+// Address of element index (96 bytes each) in the array at self+0xA8.
+GT_FUNCTION(0x08BE5898u, func_08BE5898, Word, (Game &game, Ptr<Object_08A04C14> self, u32 index)) {
+    return self->fA8.f0 + index * 96u;
 }
 
-// Address of element a1 (40 bytes each) in the array at a0+0xA8.
-GT_FUNCTION(0x08BE58C0u, func_08BE58C0, Word, (Game &game, Ptr<Object_089A0710> a0, u32 a1)) {
-    return a0->fA8.f0 + a1 * 40u;
+// Address of element index (40 bytes each) in the array at self+0xA8.
+GT_FUNCTION(0x08BE58C0u, func_08BE58C0, Word, (Game &game, Ptr<Object_089A0710> self, u32 index)) {
+    return self->fA8.f0 + index * 40u;
 }
 
-// Address of element a1 (48 bytes each) in the array at a0+0xA8.
-GT_FUNCTION(0x08BE58D8u, func_08BE58D8, Word, (Game &game, Ptr<Object_089742E8> a0, u32 a1)) {
-    return a0->fA8.f0 + a1 * 48u;
+// Address of element index (48 bytes each) in the array at self+0xA8.
+GT_FUNCTION(0x08BE58D8u, func_08BE58D8, Word, (Game &game, Ptr<Object_089742E8> self, u32 index)) {
+    return self->fA8.f0 + index * 48u;
 }
 
-// Address of element a1 (48 bytes each) in the array at a0+0xA8.
-GT_FUNCTION(0x08BE5A20u, func_08BE5A20, Word, (Game &game, Ptr<Object_089742E8> a0, u32 a1)) {
-    return a0->fA8.f0 + a1 * 48u;
+// Address of element index (48 bytes each) in the array at self+0xA8.
+GT_FUNCTION(0x08BE5A20u, func_08BE5A20, Word, (Game &game, Ptr<Object_089742E8> self, u32 index)) {
+    return self->fA8.f0 + index * 48u;
 }
 
-// Address of element a1 (40 bytes each) in the array at a0+0xA8.
-GT_FUNCTION(0x08BE5A38u, func_08BE5A38, Word, (Game &game, Ptr<Object_089A0710> a0, u32 a1)) {
-    return a0->fA8.f0 + a1 * 40u;
+// Address of element index (40 bytes each) in the array at self+0xA8.
+GT_FUNCTION(0x08BE5A38u, func_08BE5A38, Word, (Game &game, Ptr<Object_089A0710> self, u32 index)) {
+    return self->fA8.f0 + index * 40u;
 }
 
-// Address of element a1 (96 bytes each) in the array at a0+0xA8.
-GT_FUNCTION(0x08BE5A60u, func_08BE5A60, Word, (Game &game, Ptr<Object_08A04C14> a0, u32 a1)) {
-    return a0->fA8.f0 + a1 * 96u;
+// Address of element index (96 bytes each) in the array at self+0xA8.
+GT_FUNCTION(0x08BE5A60u, func_08BE5A60, Word, (Game &game, Ptr<Object_08A04C14> self, u32 index)) {
+    return self->fA8.f0 + index * 96u;
 }
 
-// Fills the 0x28-byte records in [a0, a1) with the one at a2; the first word of each record is not written.
-GT_FUNCTION(0x08BE5EA0u, func_08BE5EA0, Void, (Game &game, Ptr<Object_08BE5DC0_2> a0, Ptr<Object_08BE5EA0_1> end, Ptr<Object_08BE5EA0_2> source)) {
-    for (Ptr<Object_08BE5DC0_2> record = a0; record != end; ++record) {
+// Fills the 0x28-byte records in [position, a1) with the one at a2; the first word of each record is not written.
+GT_FUNCTION(0x08BE5EA0u, func_08BE5EA0, Void, (Game &game, Ptr<Object_08BE5DC0_2> position, Ptr<Object_08BE5EA0_1> end, Ptr<Object_08BE5EA0_2> source)) {
+    for (Ptr<Object_08BE5DC0_2> record = position; record != end; ++record) {
         u32 fields[7];
         for (u32 i = 0; i < 7u; ++i) fields[i] = source->f4[i];
         for (u32 i = 0; i < 7u; ++i) record->f4[i] = fields[i];

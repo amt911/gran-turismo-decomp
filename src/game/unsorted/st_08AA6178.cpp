@@ -79,10 +79,10 @@ GT_FUNCTION(0x08AA6CBCu, func_08AA6CBC, Void, (Game &game, Ptr<u32> self, u32 re
 
 // When argument 0 is 1 and argument 1 is 0xFFFF, copies 17 words from the table 0x08CDF7D8..0x08CDF804 to 0x08CFF7D8 and
 // returns 0x08CE0000; otherwise returns 1 or 0xFFFF, whichever test failed, without copying.
-GT_FUNCTION(0x08AA8E00u, func_08AA8E00, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08AA8E00u, func_08AA8E00, Word, (Game &game, u32 initialize, u32 priority)) {
     GT_FRAME(0x10u);
-    if (a0 != 1u) return 1u;
-    if (a1 != 0xFFFFu) return 0xFFFFu;
+    if (initialize != 1u) return 1u;
+    if (priority != 0xFFFFu) return 0xFFFFu;
     static constexpr u32 source[17] = {&g_08CDF804, &g_08CDF7FC, &g_08CDF7F8, &g_08CDF7F4, &g_08CDF7F0,
                                        &g_08CDF7DC, &g_08CDF7D4, &g_08CDF7D0, &g_08CDF7CC, &g_08CDF7C8,
                                        &g_08CDF7C4, &g_08CDF800, &g_08CDF7EC, &g_08CDF7E8, &g_08CDF7E4,

@@ -75,12 +75,12 @@ u32 lower_bound_string(Game &game, u32 tree, u32 key_ref) {
 // With a count (a2) > 0: 0x088297A8 fills a scratch handle in the frame and 0x088294D0 turns the object it names into a value (a null
 // handle is reported by 0x08A5BB7C with 0x08C9A2F8); the scratch is released (0x08A5B9EC); the virtual `slot` of the object at *a3
 // (null reported with 0x08C9A2B4) answers an argument, and `target` is called with (value, argument).
-void lookup_then_call(Game &game, u32 a1, s32 count, u32 list, u32 slot, u32 target) {
+void lookup_then_call(Game &game, u32 source, s32 count, u32 list, u32 slot, u32 target) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, next_a0, 0u);
     if (count <= 0) return;
     {
-        func_088297A8(game, &next_a0, a1);
+        func_088297A8(game, &next_a0, source);
     }
     const u32 handle = next_a0;
     if (handle == 0u) {
@@ -119,24 +119,24 @@ u32 store_clamped_field(Runtime &rt, u32 self, float base, float value) {
 
 } // namespace
 
-GT_FUNCTION(0x0882A7ACu, MOrganizer_toPitStop, Void, (Game &game, u32, u32 a1, s32 count, u32 list)) {
-    lookup_then_call(game, a1, count, list, 0x3Cu, 0x0885F66Cu);
+GT_FUNCTION(0x0882A7ACu, MOrganizer_toPitStop, Void, (Game &game, u32, u32 source, s32 count, u32 list)) {
+    lookup_then_call(game, source, count, list, 0x3Cu, 0x0885F66Cu);
 }
 
-GT_FUNCTION(0x0882AE18u, MOrganizer_noDispVehicleFlag, Void, (Game &game, u32, u32 a1, s32 count, u32 list)) {
-    lookup_then_call(game, a1, count, list, 0x30u, 0x0885F004u);
+GT_FUNCTION(0x0882AE18u, MOrganizer_noDispVehicleFlag, Void, (Game &game, u32, u32 source, s32 count, u32 list)) {
+    lookup_then_call(game, source, count, list, 0x30u, 0x0885F004u);
 }
 
-GT_FUNCTION(0x0882B924u, MOrganizer_writebackCarParameterOutOfSession, Void, (Game &game, u32, u32 a1, s32 count, u32 list)) {
-    lookup_then_call(game, a1, count, list, 0x3Cu, 0x0885EC98u);
+GT_FUNCTION(0x0882B924u, MOrganizer_writebackCarParameterOutOfSession, Void, (Game &game, u32, u32 source, s32 count, u32 list)) {
+    lookup_then_call(game, source, count, list, 0x3Cu, 0x0885EC98u);
 }
 
-GT_FUNCTION(0x0882BE60u, MOrganizer_setDriverDebugFlag, Void, (Game &game, u32, u32 a1, s32 count, u32 list)) {
-    lookup_then_call(game, a1, count, list, 0x3Cu, 0x0885F028u);
+GT_FUNCTION(0x0882BE60u, MOrganizer_setDriverDebugFlag, Void, (Game &game, u32, u32 source, s32 count, u32 list)) {
+    lookup_then_call(game, source, count, list, 0x3Cu, 0x0885F028u);
 }
 
-GT_FUNCTION(0x0882BF00u, MOrganizer_setCrowdDebugFlag, Void, (Game &game, u32, u32 a1, s32 count, u32 list)) {
-    lookup_then_call(game, a1, count, list, 0x3Cu, 0x0885F048u);
+GT_FUNCTION(0x0882BF00u, MOrganizer_setCrowdDebugFlag, Void, (Game &game, u32, u32 source, s32 count, u32 list)) {
+    lookup_then_call(game, source, count, list, 0x3Cu, 0x0885F048u);
 }
 
 // Ratio of a0's +0x120 and the scale at +0x134 for the float argument f12 (added to the stored value), through 0x08B664A0; the

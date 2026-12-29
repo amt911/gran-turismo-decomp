@@ -177,11 +177,11 @@ GT_FUNCTION(0x08A942A0u, func_08A942A0, Word, (Game &game, Ptr<Object_08A93698> 
     return func_08A72308(game, pointer_cast<Object_08A71A2C>(self));
 }
 
-// Builds a temporary integer from the byte at word(a1 + 0x14) + a2, appends it to self and destroys the temporary; answers self.
-GT_FUNCTION(0x08A948DCu, func_08A948DC, Word, (Game &game, Ptr<Object_08A94498> self, Ptr<Object_08A948DC_1> a1, u32 a2)) {
+// Builds a temporary integer from the byte at word(object + 0x14) + a2, appends it to self and destroys the temporary; answers self.
+GT_FUNCTION(0x08A948DCu, func_08A948DC, Word, (Game &game, Ptr<Object_08A94498> self, Ptr<Object_08A948DC_1> object, u32 a2)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<u8> entry = a1->f14 + a2;
+    const Ptr<u8> entry = object->f14 + a2;
     adhoc_new_integer_object(game, address_of(local_0), *entry);
     func_08A76ABC(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
@@ -212,10 +212,10 @@ GT_FUNCTION(0x08A94BE8u, func_08A94BE8, Word, (Game &game, Ptr<Object_08A94498> 
 // Stores the sentinel table 0x08D74FD0 + 0xC at self. When word(a1 + 0x1C) is set, 0x08C00AD4 builds an object (from a1 + 0x14
 // and that word), 0x08B35F60 / 0x08B8A4C0 work on self and it, and the node at slot - 0xC is released unless it is the sentinel.
 // Answers self.
-GT_FUNCTION(0x08A95718u, func_08A95718, Word, (Game &game, Ptr<Object_08A94498> a0, Ptr<Object_08A95718_1> a1)) {
+GT_FUNCTION(0x08A95718u, func_08A95718, Word, (Game &game, Ptr<Object_08A94498> value, Ptr<Object_08A95718_1> a1)) {
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_08A94498> self = a0;
+        const Ptr<Object_08A94498> self = value;
         const Ptr<Object_08A95718_1> source = a1;
         const Ptr<Object_08A95718_sentinel> sentinel = &g_08D74FD0;
         self->f0 = address_of(sentinel->fC);

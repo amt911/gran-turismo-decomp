@@ -77,8 +77,8 @@ GT_FUNCTION(0x0890B560u, func_0890B560, Word, (Game &game)) {
 }
 
 // Forwards its two arguments to 0x0890E41C with a third argument of 0.
-GT_FUNCTION(0x0890E75Cu, func_0890E75C, Word, (Game &game, Ptr<Object_0887C894> a0, u32 a1)) {
-    return func_0890E41C(game, a0, a1, 0u);
+GT_FUNCTION(0x0890E75Cu, func_0890E75C, Word, (Game &game, Ptr<Object_0887C894> self, u32 mode)) {
+    return func_0890E41C(game, self, mode, 0u);
 }
 
 // Forwards to 0x0890E764 with (1, 0xFFFF).

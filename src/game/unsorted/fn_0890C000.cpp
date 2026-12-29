@@ -302,17 +302,17 @@ GT_FUNCTION(0x0890E900u, func_0890E900, Word, (Game &game, Ptr<u32> block, u32 o
 }
 
 // func_0892A3E4 with other constants:
-GT_FUNCTION(0x0890F1A0u, func_0890F1A0, Void, (Game &game, Ptr<Object_0890F1A0> a0)) {
-    a0->f8 = 0u;
-    a0->f0 = 0u;
-    a0->f4 = 0u;
+GT_FUNCTION(0x0890F1A0u, func_0890F1A0, Void, (Game &game, Ptr<Object_0890F1A0> self)) {
+    self->f8 = 0u;
+    self->f0 = 0u;
+    self->f4 = 0u;
 }
 
 // func_0890F1B0(this): +0x8 = +0x0 = +0x4 = 0.
-GT_FUNCTION(0x0890F1B0u, func_0890F1B0, Void, (Game &game, Ptr<Object_0890F10C> a0)) {
-    a0->f8 = 0u;
-    a0->f0 = 0u;
-    a0->f4 = 0u;
+GT_FUNCTION(0x0890F1B0u, func_0890F1B0, Void, (Game &game, Ptr<Object_0890F10C> self)) {
+    self->f8 = 0u;
+    self->f0 = 0u;
+    self->f4 = 0u;
 }
 
 GT_FUNCTION(0x0890F65Cu, func_0890F65C, Void, (Game &)) {

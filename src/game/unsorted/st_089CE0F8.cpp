@@ -69,7 +69,7 @@ GT_FUNCTION(0x089CE170u, func_089CE170, Word, (Game &game, Ptr<Object_0896E9F4_1
 
 // Only in mode 3 (third argument): builds three temporary holders from the argument block (fourth argument) and passes
 // their values, with the result of the block object's virtual +0x3C, to 0x089CF330.
-GT_FUNCTION(0x089CF6D4u, MListBox_setItemWidget, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_089CF6D4_3> block)) {
+GT_FUNCTION(0x089CF6D4u, MListBox_setItemWidget, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_089CF6D4_3> block)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x089CF6D4u, MListBox_setItemWidget, Word, (Game &game, u32, u32 a1,
     GT_LOCAL(u32, first, 8u);
     GT_LOCAL(u32, second, 0xCu);
     GT_LOCAL(u32, third, 0x10u);
-    func_089CD62C(game, address_of(first), a1);
+    func_089CD62C(game, address_of(first), source);
     local_4 = block->f4;
     func_089AB244(game, &second, address_of(local_4));
     local_0 = block->f8;
@@ -269,8 +269,8 @@ GT_FUNCTION(0x089DA370u, func_089DA370, Word, (Game &game, Ptr<Object_089D83F4> 
 
 // Under the lock at 0x08CF5428, rebuilds the holder at +0x13C from the text at +0x134 when forced (second argument) or
 // still empty, then sets the word at +0x1B8.
-GT_FUNCTION(0x089DB454u, func_089DB454, Word, (Game &game, Ptr<Object_0880E024_1> object, u32 a1)) {
-    const u32 force = a1 & 0xFFu;
+GT_FUNCTION(0x089DB454u, func_089DB454, Word, (Game &game, Ptr<Object_0880E024_1> object, u32 force_word)) {
+    const u32 force = force_word & 0xFFu;
     GT_FRAME(0x30u);
     gt_libc_page_heap_heap_lock(game, &g_08CF5428);
     if (force != 0u || object->f13C == 0u) {

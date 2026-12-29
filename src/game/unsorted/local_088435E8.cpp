@@ -70,13 +70,13 @@ u32 find_record_member(Game &game, u32 table, u32 key, u32 field) {
     return result;
 }
 
-// `a2 > 0`: 0x088435A8(frame +0, a1) fills a scratch handle, 0x08843404(handle) finds a record, and the virtual `slot` of the object
+// `a2 > 0`: 0x088435A8(frame +0, source) fills a scratch handle, 0x08843404(handle) finds a record, and the virtual `slot` of the object
 // at *a3 (a null one is reported by 0x08A5BB7C, as the handle is) is stored in it at `offset` (a word, or a byte); scratch released.
-void store_answer_in_record(Game &game, u32 a1, u32 count, u32 list, u32 slot, u32 offset, bool as_byte) {
+void store_answer_in_record(Game &game, u32 source, u32 count, u32 list, u32 slot, u32 offset, bool as_byte) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
-    func_088435A8(game, &local_0, a1);
+    func_088435A8(game, &local_0, source);
     const u32 handle = local_0;
     if (handle == 0u) {
                           gt_core_null_object_check(game);
@@ -125,20 +125,20 @@ u32 build_chain(Game &game, u32 object, u32 first_arg, u32 second_arg, u32 a3) {
 
 } // namespace
 
-GT_FUNCTION(0x088435E8u, func_088435E8, Void, (Game &game, u32, u32 a1, u32 count, u32 list)) {
-    store_answer_in_record(game, a1, count, list, 0x3Cu, 0x84u, false);
+GT_FUNCTION(0x088435E8u, func_088435E8, Void, (Game &game, u32, u32 source, u32 count, u32 list)) {
+    store_answer_in_record(game, source, count, list, 0x3Cu, 0x84u, false);
 }
 
-GT_FUNCTION(0x08843708u, func_08843708, Void, (Game &game, u32, u32 a1, u32 count, u32 list)) {
-    store_answer_in_record(game, a1, count, list, 0x30u, 0x81u, true);
+GT_FUNCTION(0x08843708u, func_08843708, Void, (Game &game, u32, u32 source, u32 count, u32 list)) {
+    store_answer_in_record(game, source, count, list, 0x30u, 0x81u, true);
 }
 
-GT_FUNCTION(0x088437A0u, func_088437A0, Void, (Game &game, u32, u32 a1, u32 count, u32 list)) {
-    store_answer_in_record(game, a1, count, list, 0x30u, 0x80u, true);
+GT_FUNCTION(0x088437A0u, func_088437A0, Void, (Game &game, u32, u32 source, u32 count, u32 list)) {
+    store_answer_in_record(game, source, count, list, 0x30u, 0x80u, true);
 }
 
-GT_FUNCTION(0x08843838u, func_08843838, Void, (Game &game, u32, u32 a1, u32 count, u32 list)) {
-    store_answer_in_record(game, a1, count, list, 0x3Cu, 0x7Cu, false);
+GT_FUNCTION(0x08843838u, func_08843838, Void, (Game &game, u32, u32 source, u32 count, u32 list)) {
+    store_answer_in_record(game, source, count, list, 0x3Cu, 0x7Cu, false);
 }
 
 GT_FUNCTION(0x08AB7EC4u, func_08AB7EC4, Word, (Game &game, Ptr<Object_08AB7EC4> table, Ptr<u8> key)) {

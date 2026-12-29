@@ -51,15 +51,15 @@ GT_FUNCTION(0x08886E88u, func_08886E88, Float, (Game &)) {
 }
 
 // func_08886FCC(self): returns 4 when the byte at self+0xC is zero, else 1.
-GT_FUNCTION(0x08886FCCu, func_08886FCC, Word, (Game &game, Ptr<Object_08886E88> a0)) {
-    const u32 flag = a0->fC;
+GT_FUNCTION(0x08886FCCu, func_08886FCC, Word, (Game &game, Ptr<Object_08886E88> self)) {
+    const u32 flag = self->fC;
     return flag == 0u ? 4u : 1u;
 }
 
 // func_08889D4C(holder, node): appends node to the list at word(holder) (tail at +4, head at +0, count at +8),
 // clears node+4, returns node+4 (0 when node is null) and the new count in v1.
-GT_FUNCTION(0x08889D4Cu, func_08889D4C, Word, (Game &game, Ptr<Object_08889BB4> a0, Ptr<Object_08889D4C_1> node)) {
-    const Ptr<Object_08BBB988> list = pointer_cast<Object_08BBB988>(a0->f0);
+GT_FUNCTION(0x08889D4Cu, func_08889D4C, Word, (Game &game, Ptr<Object_08889BB4> self, Ptr<Object_08889D4C_1> node)) {
+    const Ptr<Object_08BBB988> list = pointer_cast<Object_08BBB988>(self->f0);
     const Ptr<Object_08889D4C_1> tail = word(game, list + 4u);
     if (tail != 0u) {
         put(game, list + 4u, node);

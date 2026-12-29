@@ -75,17 +75,17 @@ GT_FUNCTION(0x08B4C1BCu, func_08B4C1BC, Void, (Game &game, Ptr<Vector4> self, fl
     func_08B4B864(game, self, &local);
 }
 
-GT_FUNCTION(0x08B4C27Cu, func_08B4C27C, Void, (Game &game, Ptr<Vector4> self, float f0, float f1)) {
+GT_FUNCTION(0x08B4C27Cu, func_08B4C27C, Void, (Game &game, Ptr<Vector4> self, float angle_a, float angle_b)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local, 0u);
-    func_08B4C1F0(game, &local, f0, f1);
+    func_08B4C1F0(game, &local, angle_a, angle_b);
     func_08B4B858(game, self, &local);
 }
 
-GT_FUNCTION(0x08B4C2B0u, func_08B4C2B0, Void, (Game &game, Ptr<Vector4> self, float f0, float f1)) {
+GT_FUNCTION(0x08B4C2B0u, func_08B4C2B0, Void, (Game &game, Ptr<Vector4> self, float angle_a, float angle_b)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local, 0u);
-    func_08B4C1F0(game, &local, f0, f1);
+    func_08B4C1F0(game, &local, angle_a, angle_b);
     func_08B4B864(game, self, &local);
 }
 
@@ -103,17 +103,17 @@ GT_FUNCTION(0x08B4C3A8u, func_08B4C3A8, Void, (Game &game, Ptr<Vector4> self, fl
     func_08B4B864(game, self, &local);
 }
 
-GT_FUNCTION(0x08B4C468u, func_08B4C468, Void, (Game &game, Ptr<Vector4> self, float f0, float f1)) {
+GT_FUNCTION(0x08B4C468u, func_08B4C468, Void, (Game &game, Ptr<Vector4> self, float angle_a, float angle_b)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local, 0u);
-    func_08B4C3DC(game, &local, f0, f1);
+    func_08B4C3DC(game, &local, angle_a, angle_b);
     func_08B4B858(game, self, &local);
 }
 
-GT_FUNCTION(0x08B4C49Cu, func_08B4C49C, Void, (Game &game, Ptr<Vector4> self, float f0, float f1)) {
+GT_FUNCTION(0x08B4C49Cu, func_08B4C49C, Void, (Game &game, Ptr<Vector4> self, float angle_a, float angle_b)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local, 0u);
-    func_08B4C3DC(game, &local, f0, f1);
+    func_08B4C3DC(game, &local, angle_a, angle_b);
     func_08B4B864(game, self, &local);
 }
 
@@ -131,17 +131,17 @@ GT_FUNCTION(0x08B4C594u, func_08B4C594, Void, (Game &game, Ptr<Vector4> self, fl
     func_08B4B864(game, self, &local);
 }
 
-GT_FUNCTION(0x08B4C654u, func_08B4C654, Void, (Game &game, Ptr<Vector4> self, float f0, float f1)) {
+GT_FUNCTION(0x08B4C654u, func_08B4C654, Void, (Game &game, Ptr<Vector4> self, float angle_a, float angle_b)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local, 0u);
-    func_08B4C5C8(game, &local, f0, f1);
+    func_08B4C5C8(game, &local, angle_a, angle_b);
     func_08B4B858(game, self, &local);
 }
 
-GT_FUNCTION(0x08B4C688u, func_08B4C688, Void, (Game &game, Ptr<Vector4> self, float f0, float f1)) {
+GT_FUNCTION(0x08B4C688u, func_08B4C688, Void, (Game &game, Ptr<Vector4> self, float angle_a, float angle_b)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local, 0u);
-    func_08B4C5C8(game, &local, f0, f1);
+    func_08B4C5C8(game, &local, angle_a, angle_b);
     func_08B4B864(game, self, &local);
 }
 
@@ -313,39 +313,39 @@ GT_FUNCTION(0x08B4D0C8u, func_08B4D0C8, Void, (Game &game, Ptr<Object_08B4D0C8> 
 }
 
 // Adds two elements of a float array into another pair (stride 4).
-GT_FUNCTION(0x08B4D0DCu, func_08B4D0DC, Void, (Game &game, Ptr<float> base, u32 a1, u32 a2)) {
-    const Ptr<float> to = address_of(base[a1]);
+GT_FUNCTION(0x08B4D0DCu, func_08B4D0DC, Void, (Game &game, Ptr<float> base, u32 index, u32 a2)) {
+    const Ptr<float> to = address_of(base[index]);
     const float addend = base[a2];
     const float value = *to;
-    const Ptr<float> second = address_of(base[a1 + 0x2u]);
+    const Ptr<float> second = address_of(base[index + 0x2u]);
     *to = value + addend;
     const float other = base[a2 + 2u];
     *second += other;
 }
 
 // Adds one 2D point of an array to another.
-GT_FUNCTION(0x08B4D11Cu, func_08B4D11C, Void, (Game &game, Ptr<Object_08B4D11C> base, u32 a1, u32 a2)) {
-    const Ptr<Object_08B4D11C> to = base + a1 * 8u;
+GT_FUNCTION(0x08B4D11Cu, func_08B4D11C, Void, (Game &game, Ptr<Object_08B4D11C> base, u32 index, u32 a2)) {
+    const Ptr<Object_08B4D11C> to = base + index * 8u;
     const Ptr<Object_08B4D11C> from = base + a2 * 8u;
     const float addend = from->f0;
     const float value = to->f0;
-    const Ptr<float> second = address_of(base[a1].f4);
+    const Ptr<float> second = address_of(base[index].f4);
     to->f0 = value + addend;
     const float other = from->f4;
     *second += other;
 }
 
 // Scales elements index and index + 2.
-GT_FUNCTION(0x08B4D15Cu, func_08B4D15C, Void, (Game &game, Ptr<float> a0, u32 a1, float scale)) {
-    const float value = a0[a1];
-    const Ptr<float> second = address_of(a0[a1 + 2u]);
-    a0[a1] = hot::psp_mul(value, scale);
+GT_FUNCTION(0x08B4D15Cu, func_08B4D15C, Void, (Game &game, Ptr<float> a0, u32 index, float scale)) {
+    const float value = a0[index];
+    const Ptr<float> second = address_of(a0[index + 2u]);
+    a0[index] = hot::psp_mul(value, scale);
     *second = hot::psp_mul(scale, *second);
 }
 
 // Scales both floats of one pair.
-GT_FUNCTION(0x08B4D18Cu, func_08B4D18C, Void, (Game &game, Ptr<Object_08B4D18C> a0, u32 a1, float scale)) {
-    const Ptr<Object_08B4D18C> first = a0 + (a1 << 3);
+GT_FUNCTION(0x08B4D18Cu, func_08B4D18C, Void, (Game &game, Ptr<Object_08B4D18C> a0, u32 index, float scale)) {
+    const Ptr<Object_08B4D18C> first = a0 + (index << 3);
     const float value = first->f0;
     const Ptr<float> second = address_of(first->f4);
     first->f0 = hot::psp_mul(value, scale);
@@ -353,13 +353,13 @@ GT_FUNCTION(0x08B4D18Cu, func_08B4D18C, Void, (Game &game, Ptr<Object_08B4D18C> 
 }
 
 // Adds one 2D point of an array, scaled, to another.
-GT_FUNCTION(0x08B4D204u, func_08B4D204, Void, (Game &game, Ptr<Object_08B4D204> base, u32 a1, u32 a2, float scale)) {
+GT_FUNCTION(0x08B4D204u, func_08B4D204, Void, (Game &game, Ptr<Object_08B4D204> base, u32 index, u32 a2, float scale)) {
     const Ptr<Object_08B4D204> from = base + a2 * 8u;
     const float first = from->f0;
-    const Ptr<Object_08B4D204> to = base + a1 * 8u;
+    const Ptr<Object_08B4D204> to = base + index * 8u;
     const float addend = hot::psp_mul(first, scale);
     const float value = to->f0;
-    const Ptr<float> second = address_of(base[a1].f4);
+    const Ptr<float> second = address_of(base[index].f4);
     to->f0 = value + addend;
     const float next = from->f4;
     const float held = *second;
@@ -641,24 +641,24 @@ GT_FUNCTION(0x08B4DFF4u, func_08B4DFF4, Void, (Game &game, Ptr<Object_08B4DFF4> 
 }
 
 // Adds one column of a 4x4 matrix to another.
-GT_FUNCTION(0x08B4E094u, func_08B4E094, Void, (Game &game, Ptr<float> matrix, u32 column, u32 a2)) {
+GT_FUNCTION(0x08B4E094u, func_08B4E094, Void, (Game &game, Ptr<float> matrix, u32 column, u32 index)) {
     const Ptr<float> first = address_of(matrix[column]);
-    const float x = matrix[a2];
+    const float x = matrix[index];
     *first += x;
     const Ptr<float> second = address_of(matrix[column + 0x4u]);
-    const float y = matrix[a2 + 4u];
+    const float y = matrix[index + 4u];
     *second += y;
     const Ptr<float> third = address_of(matrix[column + 0x8u]);
-    const float z = matrix[a2 + 8u];
+    const float z = matrix[index + 8u];
     *third += z;
     const Ptr<float> fourth = address_of(matrix[column + 0xCu]);
-    const float w = matrix[a2 + 12u];
+    const float w = matrix[index + 12u];
     *fourth += w;
 }
 
 // Adds one row of a 4x4 matrix to another.
-GT_FUNCTION(0x08B4E10Cu, func_08B4E10C, Void, (Game &game, Ptr<Object_08B4E10C> matrix, u32 row, u32 a2)) {
-    const Ptr<Vector4> source = address_of(matrix->f0[a2]);
+GT_FUNCTION(0x08B4E10Cu, func_08B4E10C, Void, (Game &game, Ptr<Object_08B4E10C> matrix, u32 row, u32 index)) {
+    const Ptr<Vector4> source = address_of(matrix->f0[index]);
     const Ptr<Vector4> first = address_of(matrix->f0[row]);
     const float x = source->x;
     first->x += x;
@@ -700,8 +700,8 @@ GT_FUNCTION(0x08B4E1E8u, func_08B4E1E8, Void, (Game &game, Ptr<Object_08B4E1E8> 
 }
 
 // Adds the source vector times the factor to the destination vector, element by element.
-GT_FUNCTION(0x08B4E2D4u, func_08B4E2D4, Void, (Game &game, Ptr<Vector4> base, u32 a1, u32 a2, float factor)) {
-    const Ptr<Vector4> destination = (a1 << 4) + base;
+GT_FUNCTION(0x08B4E2D4u, func_08B4E2D4, Void, (Game &game, Ptr<Vector4> base, u32 index, u32 a2, float factor)) {
+    const Ptr<Vector4> destination = (index << 4) + base;
     const Ptr<Vector4> source = (a2 << 4) + base;
     const float x = hot::psp_mul(source->x, factor);
     destination->x += x;
@@ -762,7 +762,7 @@ GT_FUNCTION(0x08B4E468u, func_08B4E468, Void, (Game &game, u32 out, u32 a, u32 b
 }
 
 // Rotates the matrix at a0 by the angle f15 around the axis (f12, f13, f14), sine and cosine from the polynomial at 0x08CB69C0.
-GT_FUNCTION(0x08B4E4FCu, func_08B4E4FC, Word, (Game &game, u32 matrix, float f0, float f1, float f2, float f3)) {
+GT_FUNCTION(0x08B4E4FCu, func_08B4E4FC, Word, (Game &game, u32 matrix, float value, float f1, float f2, float f3)) {
     const u32 angle = std::bit_cast<u32>(f3);
     vfpu::constant(game.ctx, 0u, 1u, 8u);
     vfpu::load_half(game.ctx, 72u, 0x3800u);
@@ -778,7 +778,7 @@ GT_FUNCTION(0x08B4E4FCu, func_08B4E4FC, Word, (Game &game, u32 matrix, float f0,
     vfpu::load_quad(game.rt, game.ctx, 15u, matrix + 0x30u);
     vfpu::load_quad(game.rt, game.ctx, 1u, data_08CB69C0);
     vfpu::unary(game.ctx, 1u, 8u, 8u, 2u);
-    const u32 axis_x = std::bit_cast<u32>(f0);
+    const u32 axis_x = std::bit_cast<u32>(value);
     vfpu::scale(game.ctx, 72u, 8u, 64u, 2u);
     const u32 axis_y = std::bit_cast<u32>(f1);
     vfpu::float_to_int(game.ctx, 17u, 72u, 72u, 0u, 2u);
@@ -894,8 +894,8 @@ GT_FUNCTION(0x08B4E700u, func_08B4E700, Void, (Game &game, u32 target, u32 sourc
 }
 
 // func_08B4E724: tail jump to func_08B4E700 with the caller's registers.
-GT_FUNCTION(0x08B4E724u, func_08B4E724, Void, (Game &game, u32 a0, u32 a1)) {
-    func_08B4E700(game, a0, a1);
+GT_FUNCTION(0x08B4E724u, func_08B4E724, Void, (Game &game, u32 target, u32 source)) {
+    func_08B4E700(game, target, source);
 }
 
 // func_08B4E734(to, from): copies a 4x4 matrix through VFPU M000 (left loaded), stored C030, C000, C010, C020.
@@ -948,8 +948,8 @@ GT_FUNCTION(0x08B4E9CCu, func_08B4E9CC, Void, (Game &game, Ptr<Object_0886CBE8_1
     func_08B4E994(game, out, first, second);
 }
 
-GT_FUNCTION(0x08B4E9D4u, func_08B4E9D4, Void, (Game &game, u32 a0, u32 a1)) {
-    func_08B4E994(game, a0, a0, a1);
+GT_FUNCTION(0x08B4E9D4u, func_08B4E9D4, Void, (Game &game, u32 out, u32 a1)) {
+    func_08B4E994(game, out, out, a1);
 }
 
 // func_08B4E9E0(dst, src): a null src does nothing; otherwise the sixteen words of src are copied to dst (all loaded first, stored in the order of the
@@ -1032,9 +1032,9 @@ GT_FUNCTION(0x08B4EB70u, func_08B4EB70, Void, (Game &game, Ptr<Object_08B4EB70> 
       // $f0 as the original leaves it
 }
 
-// func_08B4EBE0(a, b) / func_08B4E9D4(a, b): the same function with (a, a, b) in a0..a2.
-GT_FUNCTION(0x08B4EBE0u, func_08B4EBE0, Void, (Game &game, Ptr<Object_08B4EB70> a0, Ptr<float> a1)) {
-    func_08B4EB70(game, a0, address_of(a0->f0), a1);
+// func_08B4EBE0(a, b) / func_08B4E9D4(a, b): the same function with (a, a, b) in self..a2.
+GT_FUNCTION(0x08B4EBE0u, func_08B4EBE0, Void, (Game &game, Ptr<Object_08B4EB70> self, Ptr<float> a1)) {
+    func_08B4EB70(game, self, address_of(self->f0), a1);
 }
 
 // Reads a 2x2 block of a 4x4 matrix.
@@ -1113,7 +1113,7 @@ GT_FUNCTION(0x08B4EF04u, func_08B4EF04, Void, (Game &game, u32 matrix, Ptr<Objec
 }
 
 // Builds at a0 the rotation by the angle f15 around the axis (f12, f13, f14), sine and cosine from the polynomial at 0x08CB69D0.
-GT_FUNCTION(0x08B4EF9Cu, func_08B4EF9C, Word, (Game &game, u32 matrix, float f0, float f1, float f2, float f3)) {
+GT_FUNCTION(0x08B4EF9Cu, func_08B4EF9C, Word, (Game &game, u32 matrix, float value, float f1, float f2, float f3)) {
     const u32 angle = std::bit_cast<u32>(f3);
     vfpu::constant(game.ctx, 0u, 1u, 8u);
     vfpu::load_half(game.ctx, 72u, 0x3800u);
@@ -1125,7 +1125,7 @@ GT_FUNCTION(0x08B4EF9Cu, func_08B4EF9C, Word, (Game &game, u32 matrix, float f0,
     vfpu::binary(game.ctx, vfpu::Binary::Mul, 64u, 64u, 72u, 1u);
     vfpu::load_quad(game.rt, game.ctx, 1u, data_08CB69D0);
     vfpu::unary(game.ctx, 1u, 8u, 8u, 2u);
-    const u32 axis_x = std::bit_cast<u32>(f0);
+    const u32 axis_x = std::bit_cast<u32>(value);
     vfpu::scale(game.ctx, 72u, 8u, 64u, 2u);
     const u32 axis_y = std::bit_cast<u32>(f1);
     vfpu::float_to_int(game.ctx, 17u, 72u, 72u, 0u, 2u);
@@ -1191,8 +1191,8 @@ GT_FUNCTION(0x08B4F0B4u, func_08B4F0B4, Word, (Game &game, u32 matrix, float fir
 }
 
 // Builds at a0 a matrix from the sine and cosine of the angle f12, approximated with the polynomial at 0x08CB69E0.
-GT_FUNCTION(0x08B4F0BCu, func_08B4F0BC, Word, (Game &game, u32 matrix, float f0)) {
-    const u32 angle = std::bit_cast<u32>(f0);
+GT_FUNCTION(0x08B4F0BCu, func_08B4F0BC, Word, (Game &game, u32 matrix, float value)) {
+    const u32 angle = std::bit_cast<u32>(value);
     vfpu::constant(game.ctx, 0u, 1u, 8u);
     vfpu::load_half(game.ctx, 68u, 0x3800u);
     vfpu::constant(game.ctx, 32u, 1u, 9u);
@@ -1240,8 +1240,8 @@ GT_FUNCTION(0x08B4F0BCu, func_08B4F0BC, Word, (Game &game, u32 matrix, float f0)
 }
 
 // Builds at a0 a matrix from the sine and cosine of the angle f12, approximated with the polynomial at 0x08CB6A00.
-GT_FUNCTION(0x08B4F22Cu, func_08B4F22C, Word, (Game &game, u32 matrix, float f0)) {
-    const u32 angle = std::bit_cast<u32>(f0);
+GT_FUNCTION(0x08B4F22Cu, func_08B4F22C, Word, (Game &game, u32 matrix, float value)) {
+    const u32 angle = std::bit_cast<u32>(value);
     vfpu::constant(game.ctx, 0u, 1u, 8u);
     vfpu::load_half(game.ctx, 68u, 0x3800u);
     vfpu::constant(game.ctx, 32u, 1u, 9u);

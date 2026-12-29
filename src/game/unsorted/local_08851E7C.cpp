@@ -12,15 +12,15 @@ using namespace structured;
 
 namespace {
 
-// The byte accessor of 0x08851E7C. Same as attribute_accessor (false), except for the original's `lw $a1, 0($sp)` in the
-// delay slot of `beq $s1, $sp`: it runs before the branch, so a1 = the temporary text also when the assignment is
+// The byte accessor of 0x08851E7C. Same as attribute_accessor (false), except for the original's `lw $source, 0($sp)` in the
+// delay slot of `beq $s1, $sp`: it runs before the branch, so source = the temporary text also when the assignment is
 // skipped. Kept apart from attribute_accessor so the other family members do not change.
-u32 attribute_accessor_byte(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 field) {
+u32 attribute_accessor_byte(Game &game, u32 text, u32 source, u32 count, u32 holder, u32 field) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    if (static_cast<s32>(a2) > 0) {
+    if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, a1);
+        func_088547C4(game, &handle, source);
         const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
@@ -33,7 +33,7 @@ u32 attribute_accessor_byte(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u3
         return value;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, a1);
+    func_088547C4(game, &handle, source);
     const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
@@ -49,8 +49,8 @@ u32 attribute_accessor_byte(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u3
 
 } // namespace
 
-GT_FUNCTION(0x08851E7Cu, func_08851E7C, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_08851E7C_3> holder)) {
-    return attribute_accessor_byte(game, text, a1, a2, holder, 0x13Fu);
+GT_FUNCTION(0x08851E7Cu, func_08851E7C, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08851E7C_3> holder)) {
+    return attribute_accessor_byte(game, text, source, count, holder, 0x13Fu);
 }
 
 } // namespace gt::game

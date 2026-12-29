@@ -19,10 +19,10 @@ namespace {
 inline constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF0000u; }
 
 // 0x08B5A558 (w = 1) and 0x08B5A5E0 (w = 0): the same for a point a2 and the matrix 0x08B56FAC gives for (a0 = matrix, t0 != 0), with the
-// plain matrix (vtfm4 M100) when a3 is non-zero and the transpose (E100, after the plain one has run) otherwise.
-void transform_point(Game &game, u32 matrix_source, u32 target, u32 point, u32 a3, u32 a4, bool homogeneous_one) {
-    const u32 plain = a3 & 0xFFu;
-    const u32 flag = a4 & 0xFFu;
+// plain matrix (vtfm4 M100) when transposed is non-zero and the transpose (E100, after the plain one has run) otherwise.
+void transform_point(Game &game, u32 matrix_source, u32 target, u32 point, u32 transposed, u32 inverted, bool homogeneous_one) {
+    const u32 plain = transposed & 0xFFu;
+    const u32 flag = inverted & 0xFFu;
     GT_FRAME(0x10u);
     const u32 matrix = func_08B56FAC(game, address_of(render_state->matrices), matrix_source, flag != 0u ? 1u : 0u);
     for (unsigned column = 0u; column < 4u; ++column) vfpu::load_column(game.rt, game.ctx, 1u, column, matrix + 16u * column);

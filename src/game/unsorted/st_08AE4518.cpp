@@ -62,9 +62,9 @@ GT_FUNCTION(0x08AE5B50u, func_08AE5B50, Void, (Game &game, Ptr<Object_08AE3678> 
 }
 
 // Calls the object's +0x34 handler twice; returns the second answer.
-GT_FUNCTION(0x08AE5BA8u, func_08AE5BA8, Void, (Game &game, Ptr<Object_08AE3678> object, u32 a1)) {
+GT_FUNCTION(0x08AE5BA8u, func_08AE5BA8, Void, (Game &game, Ptr<Object_08AE3678> object, u32 operand)) {
     GT_FRAME(0x10u);
-    call_pointer(game, object->f34, {object, a1});
+    call_pointer(game, object->f34, {object, operand});
     call_pointer(game, object->f34, {object});
 }
 

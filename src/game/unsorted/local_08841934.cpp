@@ -21,85 +21,85 @@ using namespace structured;
 
 namespace {
 
-// Frame 0x10: s0 = *a1; 0 gives 0. t = finder(a0..a3); check(s0, t) == 0 gives 0. Else apply(a0, *a1, a2, a3) and the answer is 1.
-u32 finder_check_apply(Game &game, u32 a0, u32 a1, u32 finder) {
+// Frame 0x10: s0 = *source; 0 gives 0. t = finder(holder..a3); check(s0, t) == 0 gives 0. Else apply(holder, *source, a2, a3) and the answer is 1.
+u32 finder_check_apply(Game &game, u32 holder, u32 source, u32 finder) {
     GT_FRAME(0x10u);
-    const u32 s0 = word(game, a1);
+    const u32 s0 = word(game, source);
     if (s0 == 0u) {
         low_word_before(game, 0u); return 0u;
     }
-    const u32 t = call_address(game, finder, {a0, a1}).v0;
+    const u32 t = call_address(game, finder, {holder, source}).v0;
     if (gt_game_isInstanceOf(game, s0, t) == 0u) {
         return 0u;
     }
-    gt_core_holder_reset(game, a0, word(game, a1));
+    gt_core_holder_reset(game, holder, word(game, source));
     return 1u;
 }
 
 } // namespace
 
-GT_FUNCTION(0x08841934u, func_08841934, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x08841774u);
+GT_FUNCTION(0x08841934u, func_08841934, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x08841774u);
 }
 
-GT_FUNCTION(0x08845A0Cu, func_08845A0C, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x08845790u);
+GT_FUNCTION(0x08845A0Cu, func_08845A0C, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x08845790u);
 }
 
-GT_FUNCTION(0x089C2120u, func_089C2120, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x089C16F4u);
+GT_FUNCTION(0x089C2120u, func_089C2120, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x089C16F4u);
 }
 
-GT_FUNCTION(0x089D89E8u, func_089D89E8, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x089D8380u);
+GT_FUNCTION(0x089D89E8u, func_089D89E8, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x089D8380u);
 }
 
-GT_FUNCTION(0x089E5A44u, func_089E5A44, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x089E4D54u);
+GT_FUNCTION(0x089E5A44u, func_089E5A44, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x089E4D54u);
 }
 
-GT_FUNCTION(0x089F6A7Cu, func_089F6A7C, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x089F60F0u);
+GT_FUNCTION(0x089F6A7Cu, func_089F6A7C, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x089F60F0u);
 }
 
-GT_FUNCTION(0x08A1C1F8u, func_08A1C1F8, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x08A1C0BCu);
+GT_FUNCTION(0x08A1C1F8u, func_08A1C1F8, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x08A1C0BCu);
 }
 
-GT_FUNCTION(0x08A221A4u, func_08A221A4, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x08A21E34u);
+GT_FUNCTION(0x08A221A4u, func_08A221A4, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x08A21E34u);
 }
 
-GT_FUNCTION(0x08A2A364u, func_08A2A364, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x08A2A14Cu);
+GT_FUNCTION(0x08A2A364u, func_08A2A364, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x08A2A14Cu);
 }
 
-GT_FUNCTION(0x08A56ABCu, func_08A56ABC, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x08A561A0u);
+GT_FUNCTION(0x08A56ABCu, func_08A56ABC, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x08A561A0u);
 }
 
-GT_FUNCTION(0x08A5F9C0u, func_08A5F9C0, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x08A5F380u);
+GT_FUNCTION(0x08A5F9C0u, func_08A5F9C0, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x08A5F380u);
 }
 
-GT_FUNCTION(0x08A699A0u, func_08A699A0, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x08A69590u);
+GT_FUNCTION(0x08A699A0u, func_08A699A0, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x08A69590u);
 }
 
-GT_FUNCTION(0x08A80A34u, func_08A80A34, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x08A803D4u);
+GT_FUNCTION(0x08A80A34u, func_08A80A34, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x08A803D4u);
 }
 
-GT_FUNCTION(0x08A87208u, func_08A87208, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x08A86D8Cu);
+GT_FUNCTION(0x08A87208u, func_08A87208, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x08A86D8Cu);
 }
 
-GT_FUNCTION(0x08A8A34Cu, func_08A8A34C, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x08A8A178u);
+GT_FUNCTION(0x08A8A34Cu, func_08A8A34C, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x08A8A178u);
 }
 
-GT_FUNCTION(0x08A9BA28u, func_08A9BA28, Word, (Game &game, u32 a0, u32 a1)) {
-    return finder_check_apply(game, a0, a1, 0x08A9B7A4u);
+GT_FUNCTION(0x08A9BA28u, func_08A9BA28, Word, (Game &game, u32 holder, u32 source)) {
+    return finder_check_apply(game, holder, source, 0x08A9B7A4u);
 }
 
 } // namespace gt::game

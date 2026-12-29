@@ -158,10 +158,10 @@ GT_FUNCTION(0x08AC4ED4u, func_08AC4ED4, Void, (Game &game, Ptr<Object_08AC4ED4> 
     gt_libc_page_heap_heap_unlock(game, mutex);
 }
 
-// Takes an object from the pool at 0x08CFFCF4 and sets it up with owner a0, name a1, flag byte a2, time f12 and the value
+// Takes an object from the pool at 0x08CFFCF4 and sets it up with owner a0, name a1, flag byte flag_word, time f12 and the value
 // f13. Returns the object, or 0 when there is no name or no object.
-GT_FUNCTION(0x08AC683Cu, func_08AC683C, Word, (Game &game, Ptr<u32> owner, Ptr<u8> name, u32 a2, float duration, float value)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x08AC683Cu, func_08AC683C, Word, (Game &game, Ptr<u32> owner, Ptr<u8> name, u32 flag_word, float duration, float value)) {
+    const u32 flag = flag_word & 0xFFu;
     constexpr u32 mutex = pointer_cast<Object_08ACD404_1>(&g_08CFFCCC);
     constexpr Ptr<Object_08AD6334> pool = &g_08CFFCF4;
     GT_FRAME(0x30u);
@@ -236,9 +236,9 @@ GT_FUNCTION(0x08AC7548u, func_08AC7548, Word, (Game &game, Ptr<Object_08AC6FE0> 
     return answer;
 }
 
-// Under the lock of the object a0, stores the byte a1 at +0x565 when the float +0x560 is zero.
-GT_FUNCTION(0x08AC766Cu, func_08AC766C, Word, (Game &game, Ptr<Object_08AC766C> object, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+// Under the lock of the object a0, stores the byte flag_word at +0x565 when the float +0x560 is zero.
+GT_FUNCTION(0x08AC766Cu, func_08AC766C, Word, (Game &game, Ptr<Object_08AC766C> object, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08ACD404_1> mutex = address_of(object->f8);
     {
         GT_FRAME(0x10u);

@@ -32,20 +32,20 @@ GT_FUNCTION(0x0892C034u, func_0892C034, Void, (Game &game, Ptr<u8> self)) {
     *self = 0u;
 }
 
-GT_FUNCTION(0x0892C0B8u, func_0892C0B8, Void, (Game &game, Ptr<u8> a0)) {
-    func_0892C034(game, a0);
+GT_FUNCTION(0x0892C0B8u, func_0892C0B8, Void, (Game &game, Ptr<u8> self)) {
+    func_0892C034(game, self);
 }
 
-GT_FUNCTION(0x0892C0C0u, func_0892C0C0, Void, (Game &game, Ptr<u8> a0)) {
-    func_0892C034(game, a0);
+GT_FUNCTION(0x0892C0C0u, func_0892C0C0, Void, (Game &game, Ptr<u8> self)) {
+    func_0892C034(game, self);
 }
 
-GT_FUNCTION(0x0892C778u, func_0892C778, Word, (Game &game, Ptr<Object_0892C778> a0, u32 a1)) {
-    return a0->f4 + a1 * 576u;
+GT_FUNCTION(0x0892C778u, func_0892C778, Word, (Game &game, Ptr<Object_0892C778> entry, u32 code)) {
+    return entry->f4 + code * 576u;
 }
 
-GT_FUNCTION(0x0892C790u, func_0892C790, Word, (Game &game, Ptr<Object_0892C790> a0, u32 a1)) {
-    return a0->f8 + a1 * 576u;
+GT_FUNCTION(0x0892C790u, func_0892C790, Word, (Game &game, Ptr<Object_0892C790> self, u32 index)) {
+    return self->f8 + index * 576u;
 }
 
 // Byte `index` of the array at +0xC.
@@ -80,12 +80,12 @@ GT_FUNCTION(0x0892C810u, func_0892C810, Word, (Game &game, Ptr<u8> self, Ptr<Obj
 }
 
 // func_0892C8A4 with other constants:
-GT_FUNCTION(0x0892C86Cu, func_0892C86C, Word, (Game &game, Ptr<u8> a0)) {
-    return func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CF2960), a0, 0xFFFFFFFFu);
+GT_FUNCTION(0x0892C86Cu, func_0892C86C, Word, (Game &game, Ptr<u8> name)) {
+    return func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CF2960), name, 0xFFFFFFFFu);
 }
 
-GT_FUNCTION(0x0892C880u, func_0892C880, Word, (Game &game, u32 a0)) {
-    return func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF2960), a0);
+GT_FUNCTION(0x0892C880u, func_0892C880, Word, (Game &game, u32 key)) {
+    return func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF2960), key);
 }
 
 GT_FUNCTION(0x0892C890u, SpecDB_get_maker_size, Word, (Game &game, Ptr<u32> a0)) {
@@ -93,9 +93,9 @@ GT_FUNCTION(0x0892C890u, SpecDB_get_maker_size, Word, (Game &game, Ptr<u32> a0))
     return data_08C8AE9C;
 }
 
-// 0x0892C8A4 (a0): tail call func_08B20A54(0x08CF2958, a0, -1).
-GT_FUNCTION(0x0892C8A4u, SpecDB_get_tuner_id, Word, (Game &game, Ptr<u8> a0)) {
-    return func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CF2958), a0, 0xFFFFFFFFu);
+// 0x0892C8A4 (name): tail call func_08B20A54(0x08CF2958, name, -1).
+GT_FUNCTION(0x0892C8A4u, SpecDB_get_tuner_id, Word, (Game &game, Ptr<u8> name)) {
+    return func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CF2958), name, 0xFFFFFFFFu);
 }
 
 GT_FUNCTION(0x0892C8C8u, SpecDB_get_tuner_size, Word, (Game &game, Ptr<u32> a0)) {
@@ -103,12 +103,12 @@ GT_FUNCTION(0x0892C8C8u, SpecDB_get_tuner_size, Word, (Game &game, Ptr<u32> a0))
     return data_08C8AB0C;
 }
 
-GT_FUNCTION(0x0892C950u, func_0892C950, Word, (Game &game, Ptr<u8> a0)) {
-    return func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CF2950), a0, 0xFFFFFFFFu);
+GT_FUNCTION(0x0892C950u, func_0892C950, Word, (Game &game, Ptr<u8> name)) {
+    return func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CF2950), name, 0xFFFFFFFFu);
 }
 
-GT_FUNCTION(0x0892C964u, func_0892C964, Word, (Game &game, u32 a0)) {
-    return func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF2950), a0);
+GT_FUNCTION(0x0892C964u, func_0892C964, Word, (Game &game, u32 key)) {
+    return func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF2950), key);
 }
 
 // Static constructor: registers three static objects.

@@ -88,11 +88,11 @@ GT_FUNCTION(0x088702ACu, func_088702AC, Void, (Game &game, Ptr<Object_08870210> 
     call_address(game, table->f28, {last_child});
 }
 
-// Sets the name (`handle`, a1) and the byte (a2) of the record at object[0xC], rebuilds it (0x08B4E648) and applies the
+// Sets the name (`handle`, a1) and the byte (byte_word) of the record at object[0xC], rebuilds it (0x08B4E648) and applies the
 // 3 floats at `rotation` (t0) and the 3 floats copied to record+0x70 from `position` (a3). With a null handle it copies
 // the name at record+0x88 into a temporary and releases it.
-GT_FUNCTION(0x088708E8u, func_088708E8, Void, (Game &game, Ptr<Object_0886AAA4_1> object, Ptr<u8> handle, u32 a2, Ptr<Vector3> position, Ptr<Vector3> rotation)) {
-    const u32 byte = a2 & 0xFFu;
+GT_FUNCTION(0x088708E8u, func_088708E8, Void, (Game &game, Ptr<Object_0886AAA4_1> object, Ptr<u8> handle, u32 byte_word, Ptr<Vector3> position, Ptr<Vector3> rotation)) {
+    const u32 byte = byte_word & 0xFFu;
     GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {31u, 0x2Cu}, {16u, 0x10u}});

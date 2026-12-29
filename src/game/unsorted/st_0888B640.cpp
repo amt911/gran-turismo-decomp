@@ -137,10 +137,10 @@ GT_FUNCTION(0x0888C0E4u, func_0888C0E4, Word, (Game &game, Ptr<Object_0888B1F8> 
     return call_slot(game, self, 0x70u, {self, self->f4 + 4u, frame.at(0u), 1u, 0u, 0u}).v0;
 }
 
-// Forwards (a1, a2, 1) to 0x088D08E0; then, in state +0x1C == 1 with the flag a3 set and `value` (a2) below the limit of
+// Forwards (a1, a2, 1) to 0x088D08E0; then, in state +0x1C == 1 with the flag flag_word set and `value` (a2) below the limit of
 // the table, tail calls 0x088D2594(table, value, 0).
-GT_FUNCTION(0x0888C228u, func_0888C228, Void, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_0888C228_1> object, u32 value, u32 a3)) {
-    const u32 flag = a3 & 0xFFu;
+GT_FUNCTION(0x0888C228u, func_0888C228, Void, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_0888C228_1> object, u32 value, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     Ptr<Object_088D1858_2> table = 0u;
     {
         GT_FRAME(0x10u);
@@ -155,10 +155,10 @@ GT_FUNCTION(0x0888C228u, func_0888C228, Void, (Game &game, Ptr<Object_0888B1F8> 
 }
 
 // Two differences for entry a1 of self: (object word - table word, table word - record word), from the pair at table+0x210
-// when the selector a2 is 1, else from the 12-byte entry picked by record+0x30. A nonzero a3 reverses both.
-GT_FUNCTION(0x0888CAFCu, func_0888CAFC, DoubleWord, (Game &game, Ptr<Object_0888B1F8> self, u32 key, u32 a2, u32 a3)) {
-    const u32 selector = a2 & 0xFFu;
-    const u32 reverse = a3 & 0xFFu;
+// when the selector selector_word is 1, else from the 12-byte entry picked by record+0x30. A nonzero reverse_word reverses both.
+GT_FUNCTION(0x0888CAFCu, func_0888CAFC, DoubleWord, (Game &game, Ptr<Object_0888B1F8> self, u32 key, u32 selector_word, u32 reverse_word)) {
+    const u32 selector = selector_word & 0xFFu;
+    const u32 reverse = reverse_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_08865F04_2> world = self->f4;
     const Ptr<Object_088D1858_2> table = pointer_cast<Object_088D1858_2>(world->f5E8.f28.f8);
@@ -213,9 +213,9 @@ GT_FUNCTION(0x0888E62Cu, func_0888E62C, Word, (Game &game, Ptr<Object_0888B1F8> 
     return call_slot(game, self, 0x70u, {self, self->f4 + 4u, frame.at(0u), 1u, 0u, 0u}).v0;
 }
 
-// Returns the word at [row a1][column a2] of the two-column table at +0x1B0 of the block self (a0) points to.
-GT_FUNCTION(0x0888EBF4u, func_0888EBF4, Word, (Game &game, Ptr<Object_0885CCDC_2> a0, u32 row, u32 column)) {
-    const Ptr<Object_0888EBE0_answer> table = a0->f0;
+// Returns the word at [row a1][column a2] of the two-column table at +0x1B0 of the block self (self) points to.
+GT_FUNCTION(0x0888EBF4u, func_0888EBF4, Word, (Game &game, Ptr<Object_0885CCDC_2> self, u32 row, u32 column)) {
+    const Ptr<Object_0888EBE0_answer> table = self->f0;
     return table->f1B0[row * 2u + column];
 }
 

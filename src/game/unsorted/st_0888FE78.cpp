@@ -18,19 +18,19 @@ namespace gt::game {
 
 using namespace structured;
 
-// Word at +0x10 (big-endian) of 32-byte entry a1 in the table (+0xDC) of the object 0x0888F550 returns for a0.
-GT_FUNCTION(0x0888FE78u, func_0888FE78, Word, (Game &game, u32 a0, u32 index)) {
+// Word at +0x10 (big-endian) of 32-byte entry a1 in the table (+0xDC) of the object 0x0888F550 returns for self.
+GT_FUNCTION(0x0888FE78u, func_0888FE78, Word, (Game &game, u32 self, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0888FE78_owner> owner = func_0888F550(game, a0);
+    const Ptr<Object_0888FE78_owner> owner = func_0888F550(game, self);
     const Ptr<Object_0888FE78_table> table = __builtin_bswap32(owner->fDC);
     return __builtin_bswap32(table[index].f10);
 }
 
 // 1 when id a1 is in the table of the object 0x0888F550 returns (count +0xD8, 32-byte entries at +0xDC, big-endian), else 0.
 // Entry number a1 is tried first, then the table is searched from the start.
-GT_FUNCTION(0x0888FF7Cu, func_0888FF7C, Word, (Game &game, u32 a0, u32 wanted)) {
+GT_FUNCTION(0x0888FF7Cu, func_0888FF7C, Word, (Game &game, u32 self, u32 wanted)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0888FF7C_owner> owner = func_0888F550(game, a0);
+    const Ptr<Object_0888FF7C_owner> owner = func_0888F550(game, self);
     const s32 count = signed_of(__builtin_bswap32(owner->fD8));
     const Ptr<Object_0888FF7C_table> table = __builtin_bswap32(owner->fDC);
     if (signed_of(wanted) < count && __builtin_bswap32(table[wanted].f0) == wanted) {
@@ -44,23 +44,23 @@ GT_FUNCTION(0x0888FF7Cu, func_0888FF7C, Word, (Game &game, u32 a0, u32 wanted)) 
     return 0u;
 }
 
-// Calls 0x08893E30 for id a1 with the big-endian value at +0xB4 of the object 0x0888F550 returns for a0.
-GT_FUNCTION(0x08890418u, func_08890418, Void, (Game &game, u32 a0, Ptr<Object_08890418_1> id)) {
+// Calls 0x08893E30 for id a1 with the big-endian value at +0xB4 of the object 0x0888F550 returns for self.
+GT_FUNCTION(0x08890418u, func_08890418, Void, (Game &game, u32 self, Ptr<Object_08890418_1> id)) {
     u32 value;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08890418_owner> owner = func_0888F550(game, a0);
+        const Ptr<Object_08890418_owner> owner = func_0888F550(game, self);
         value = __builtin_bswap32(owner->fB4);
     }
     func_08893E30(game, id, value);
 }
 
-// Calls 0x08894264 for id a1 with the big-endian value at +0xAC of the object 0x0888F550 returns for a0.
-GT_FUNCTION(0x08890448u, func_08890448, Void, (Game &game, u32 a0, Ptr<Object_08890448_1> id)) {
+// Calls 0x08894264 for id a1 with the big-endian value at +0xAC of the object 0x0888F550 returns for self.
+GT_FUNCTION(0x08890448u, func_08890448, Void, (Game &game, u32 self, Ptr<Object_08890448_1> id)) {
     u32 value;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08890448_owner> owner = func_0888F550(game, a0);
+        const Ptr<Object_08890448_owner> owner = func_0888F550(game, self);
         value = __builtin_bswap32(owner->fAC);
     }
     func_08894264(game, id, value);
@@ -177,10 +177,10 @@ GT_FUNCTION(0x08891C5Cu, func_08891C5C, Void, (Game &game, Ptr<Object_08891014> 
     }
 }
 
-// a0 = self, a1 = a byte flag. If the byte at +0xA0 and the word at +0 are set: clears the byte, runs 0x08891D60 on +0x14 and the
+// a0 = self, flag_word = a byte flag. If the byte at +0xA0 and the word at +0 are set: clears the byte, runs 0x08891D60 on +0x14 and the
 // virtual +0x20 of the object at +0x94, then 0x08890E8C(self + 8, word +0x8C, flag).
-GT_FUNCTION(0x08891E78u, func_08891E78, Void, (Game &game, Ptr<Object_088910E4> self, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x08891E78u, func_08891E78, Void, (Game &game, Ptr<Object_088910E4> self, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     u32 field_8C;
     {
         GT_FRAME(0x10u);

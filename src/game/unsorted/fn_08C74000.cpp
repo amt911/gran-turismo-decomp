@@ -21,9 +21,9 @@ GT_FUNCTION(0x08C74240u, func_08C74240, Void, (Game &game, Ptr<Object_08C74240> 
 }
 
 // Copy of the range a1..a2 into a0, with the one-byte case inline.
-GT_FUNCTION(0x08C74248u, func_08C74248, Word, (Game &game, Ptr<Object_0880D054_2> out, Ptr<u8> first, u32 a2)) {
+GT_FUNCTION(0x08C74248u, func_08C74248, Word, (Game &game, Ptr<Object_0880D054_2> out, Ptr<u8> first, u32 end)) {
     u32 result = 0u;
-    const u32 length = a2 - first;
+    const u32 length = end - first;
     if (length != 1u) {
         return gt_libc_memcpy(game, out, first, length);
     }
@@ -34,9 +34,9 @@ GT_FUNCTION(0x08C74248u, func_08C74248, Word, (Game &game, Ptr<Object_0880D054_2
 }
 
 // func_08C74248 with other constants:
-GT_FUNCTION(0x08C7426Cu, func_08C7426C, Word, (Game &game, Ptr<Object_0880D054_2> out, Ptr<u8> first, u32 a2)) {
+GT_FUNCTION(0x08C7426Cu, func_08C7426C, Word, (Game &game, Ptr<Object_0880D054_2> out, Ptr<u8> first, u32 end)) {
     u32 result = 0u;
-    const u32 length = a2 - first;
+    const u32 length = end - first;
     if (length != 1u) {
         return gt_libc_memcpy(game, out, first, length);
     }
@@ -46,9 +46,9 @@ GT_FUNCTION(0x08C7426Cu, func_08C7426C, Word, (Game &game, Ptr<Object_0880D054_2
     return result;
 }
 
-GT_FUNCTION(0x08C74290u, func_08C74290, Word, (Game &game, Ptr<Object_0880D054_2> out, Ptr<u8> first, u32 a2)) {
+GT_FUNCTION(0x08C74290u, func_08C74290, Word, (Game &game, Ptr<Object_0880D054_2> out, Ptr<u8> first, u32 end)) {
     u32 result = 0u;
-    const u32 length = a2 - first;
+    const u32 length = end - first;
     if (length != 1u) {
         return gt_libc_memcpy(game, out, first, length);
     }
@@ -58,9 +58,9 @@ GT_FUNCTION(0x08C74290u, func_08C74290, Word, (Game &game, Ptr<Object_0880D054_2
     return result;
 }
 
-GT_FUNCTION(0x08C742B4u, func_08C742B4, Word, (Game &game, Ptr<Object_0880D054_2> out, Ptr<u8> first, u32 a2)) {
+GT_FUNCTION(0x08C742B4u, func_08C742B4, Word, (Game &game, Ptr<Object_0880D054_2> out, Ptr<u8> first, u32 end)) {
     u32 result = 0u;
-    const u32 length = a2 - first;
+    const u32 length = end - first;
     if (length != 1u) {
         return gt_libc_memcpy(game, out, first, length);
     }
@@ -90,8 +90,8 @@ GT_FUNCTION(0x08C74384u, func_08C74384, Word, (Game &game, Ptr<u32> a0)) {
     return table_08D774A4;
 }
 
-GT_FUNCTION(0x08C74884u, func_08C74884, Void, (Game &game, u32 a0)) {
-    func_08B64654(game, a0);
+GT_FUNCTION(0x08C74884u, func_08C74884, Void, (Game &game, u32 ptr)) {
+    func_08B64654(game, ptr);
 }
 
 // --- the length/byte step of a string replace (0x08C74B68) ---------------------------------------------------------------
@@ -188,8 +188,8 @@ GT_FUNCTION(0x08C750C0u, func_08C750C0, Word, (Game &game, Ptr<Object_08C750C0> 
     return pointer + count;
 }
 
-GT_FUNCTION(0x08C751C8u, func_08C751C8, Word, (Game &game, Ptr<Object_08C751C8> holder, u32 position, u32 a2)) {
-    u32 length = a2 - position; GT_FRAME(0x10u);
+GT_FUNCTION(0x08C751C8u, func_08C751C8, Word, (Game &game, Ptr<Object_08C751C8> holder, u32 position, u32 end)) {
+    u32 length = end - position; GT_FRAME(0x10u);
     const u32 base = holder->f0;
     const u32 offset = position - base;
     func_08C74B68(game, pointer_cast<Object_08C74B68>(holder), offset, length, 0u);
@@ -335,14 +335,14 @@ GT_FUNCTION(0x08C75684u, func_08C75684, Word, (Game &game, Ptr<Object_08C75684> 
     return object + word(game, object - 0xCu);
 }
 
-// Copies 0x18-byte records (six words) from [a0, a1) to the destination a2, record after record; a null destination
-// skips the copy but still advances it. Returns the destination after the last record in v0 (a2 when a0 == a1).
-// Let flag = word(a0 + 8). If flag < 0: tail-jump to 08C74458 with a0, a1 unchanged and a2 = 0.
-// Otherwise, unless a0 is the fixed object 0x08D77498, call 08B6085C(a0 + 8, 1). Returns a0 + 0xC in v0.
-GT_FUNCTION(0x08C75770u, func_08C75770, Void, (Game &game, Ptr<Object_08C75770> a0)) {
+// Copies 0x18-byte records (six words) from [self, a1) to the destination a2, record after record; a null destination
+// skips the copy but still advances it. Returns the destination after the last record in v0 (a2 when self == a1).
+// Let flag = word(self + 8). If flag < 0: tail-jump to 08C74458 with self, a1 unchanged and a2 = 0.
+// Otherwise, unless self is the fixed object 0x08D77498, call 08B6085C(self + 8, 1). Returns self + 0xC in v0.
+GT_FUNCTION(0x08C75770u, func_08C75770, Void, (Game &game, Ptr<Object_08C75770> self)) {
     GT_FRAME(0x20u);
     {
-        const u32 characters = a0->f0;
+        const u32 characters = self->f0;
         const u32 rep = characters - 0xCu;
         if (rep != &g_08D77498) {
             if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
@@ -350,10 +350,10 @@ GT_FUNCTION(0x08C75770u, func_08C75770, Void, (Game &game, Ptr<Object_08C75770> 
     }
 }
 
-GT_FUNCTION(0x08C757D8u, func_08C757D8, Void, (Game &game, Ptr<Object_08C757D8> a0)) {
+GT_FUNCTION(0x08C757D8u, func_08C757D8, Void, (Game &game, Ptr<Object_08C757D8> self)) {
     GT_FRAME(0x20u);
     {
-        const u32 characters = a0->f0;
+        const u32 characters = self->f0;
         const u32 rep = characters - 0xCu;
         if (rep != &g_08D77498) {
             if (static_cast<s32>(func_08B60804(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
@@ -365,25 +365,25 @@ GT_FUNCTION(0x08C75AF0u, func_08C75AF0, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08C75A68(game, a0, a1, 0u);
 }
 
-GT_FUNCTION(0x08C75E60u, func_08C75E60, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08C75D90(game, a0, a1);
+GT_FUNCTION(0x08C75E60u, func_08C75E60, Word, (Game &game, u32 string, u32 a1)) {
+    return func_08C75D90(game, string, a1);
 }
 
 // Tail call to 0x08C75EFC with the same arguments.
-GT_FUNCTION(0x08C75FF0u, func_08C75FF0, Void, (Game &game, u32 a0, u32 a1)) {
-    func_08C75EFC(game, a0, a1);
+GT_FUNCTION(0x08C75FF0u, func_08C75FF0, Void, (Game &game, u32 self, u32 a1)) {
+    func_08C75EFC(game, self, a1);
 }
 
 // 0x08C76214: the five-argument replace through 0x08C75FF8.
-GT_FUNCTION(0x08C76214u, func_08C76214, Word, (Game &game, Ptr<Object_08C76214> a0, u32 position, u32 count, u32 source, u32 source_length)) {
-    const u32 data = a0->f0;
-    return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(a0), position - data, count - position, source, source_length - source);
+GT_FUNCTION(0x08C76214u, func_08C76214, Word, (Game &game, Ptr<Object_08C76214> self, u32 position, u32 count, u32 source, u32 source_length)) {
+    const u32 data = self->f0;
+    return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(self), position - data, count - position, source, source_length - source);
 }
 
 // 0x08C7623C: an identical body to 0x08C76214.
-GT_FUNCTION(0x08C7623Cu, func_08C7623C, Word, (Game &game, Ptr<Object_08C7623C> a0, u32 position, u32 count, u32 source, u32 source_length)) {
-    const u32 data = a0->f0;
-    return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(a0), position - data, count - position, source, source_length - source);
+GT_FUNCTION(0x08C7623Cu, func_08C7623C, Word, (Game &game, Ptr<Object_08C7623C> self, u32 position, u32 count, u32 source, u32 source_length)) {
+    const u32 data = self->f0;
+    return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(self), position - data, count - position, source, source_length - source);
 }
 
 // 0x08C76264: the replace, in the data of the holder `self`, of the bytes from the address `position` up to the address `count` with those of `source`.
@@ -420,19 +420,19 @@ GT_FUNCTION(0x08C765E8u, func_08C765E8, Word, (Game &game, Ptr<u8> begin, u32 en
     return chars;
 }
 
-// Swaps the two intrusive-list nodes at *a0 and *a1, clearing a negative reference count at each node's -4 word; v0 = the second node's -4 word.
-GT_FUNCTION(0x08C766E8u, func_08C766E8, Void, (Game &game, Ptr<Object_08C766E8> a0, Ptr<Object_08C766E8_1> a1)) {
-    const u32 first = a0->f0;
+// Swaps the two intrusive-list nodes at *self and *object, clearing a negative reference count at each node's -4 word; v0 = the second node's -4 word.
+GT_FUNCTION(0x08C766E8u, func_08C766E8, Void, (Game &game, Ptr<Object_08C766E8> self, Ptr<Object_08C766E8_1> object)) {
+    const u32 first = self->f0;
     if (static_cast<s32>(word(game, first - 4u)) < 0) put(game, first - 4u, 0u);
-    const u32 second = a1->f0;
+    const u32 second = object->f0;
     const u32 count = word(game, second - 4u);
-    a0->f0 = second;
+    self->f0 = second;
     if (static_cast<s32>(count) < 0) put(game, second - 4u, 0u);
-    a1->f0 = first;
+    object->f0 = first;
 }
 
-GT_FUNCTION(0x08C76A6Cu, func_08C76A6C, Word, (Game &game, Ptr<Object_08C76A6C> a0)) {
-    const Ptr<u32> next_a0 = address_of(a0->f24);
+GT_FUNCTION(0x08C76A6Cu, func_08C76A6C, Word, (Game &game, Ptr<Object_08C76A6C> self)) {
+    const Ptr<u32> next_a0 = address_of(self->f24);
     {
                      GT_FRAME(0x10u);
                      {

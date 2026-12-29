@@ -51,19 +51,19 @@ GT_FUNCTION(0x0881CD84u, func_0881CD84, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-// 0x0881D2EC (a0 = the destination string slot, a1 = unused here, a2 = the argument count, a3 = the argument array): fewer than 3 arguments return 1. Otherwise 0x0881BD98(frame + 4)
+// 0x0881D2EC (a0 = the destination string slot, source = unused here, a2 = the argument count, a3 = the argument array): fewer than 3 arguments return 1. Otherwise 0x0881BD98(frame + 4)
 // fills a holder whose object (null: 0x08A5BB7C(0x08C98F48)) gives a handle through 0x0881B068, the holder is released with 0x08A5B9EC, and 0x0881BF5C(handle, count, array,
 // frame + 0x10, frame + 8) answers an index; when both of its outputs (frame +0x10, +0x14) are -1 the destination gets 0x08A97A6C(frame, 0) (assigned with 0x08A5BAD8(destination, frame
 // word) unless it is the frame itself) and the frame is released; otherwise the two array entries at 4 * index (null: 0x08A5BB7C(0x08C98EFC)) answer their virtual +0x3C (first) and +0x30
 // (second) and 0x0881AA10(handle, count, first output, second output, frame + 8 word, +0x3C answer, +0x30 answer) runs. v0 = the last callee's.
-GT_FUNCTION(0x0881D2ECu, MCarCollection_setFlg, Word, (Game &game, u32 destination, u32 a1, s32 count, Ptr<u32> array)) {
+GT_FUNCTION(0x0881D2ECu, MCarCollection_setFlg, Word, (Game &game, u32 destination, u32 source, s32 count, Ptr<u32> array)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_0881BF5C_4, local_8, 8u);
     GT_LOCAL(Object_0881BF5C_3, local_10, 0x10u);
     if (count < 3) return count < 3 ? 1u : 0u;
     GT_LOCAL(u32, holder, 4u);
-    func_0881BD98(game, &holder, a1);
+    func_0881BD98(game, &holder, source);
     const Ptr<Object_0881B068> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> handle = func_0881B068(game, object);
@@ -107,7 +107,7 @@ GT_FUNCTION(0x0881DCA8u, MCarCollection_getNewlyGainedCars, Void, (Game &game, u
 // fills sp+8 (its handle goes through 0x0881B068 and is released; an empty handle reports 0x08C98F48 first); the same is done
 // for sp+4 with a3 as the second argument. 0x0881B820 combines the two results, 0x08A85B1C fills sp+0 from it, and sp+0 is
 // released (0x08A5BAD8 for a0 when it differs from sp+0 first). v0 is that of the last call.
-GT_FUNCTION(0x0881E35Cu, MCarCollection_addFrom, Void, (Game &game, u32 owner, u32 a1, u32 count, u32 arg3)) {
+GT_FUNCTION(0x0881E35Cu, MCarCollection_addFrom, Void, (Game &game, u32 owner, u32 source, u32 count, u32 arg3)) {
     GT_FRAME(0x30u);
     if (static_cast<s32>(count) <= 0) return;
 
@@ -115,7 +115,7 @@ GT_FUNCTION(0x0881E35Cu, MCarCollection_addFrom, Void, (Game &game, u32 owner, u
     GT_LOCAL(u32, slot_a, 8u);
     GT_LOCAL(u32, slot_b, 4u);
 
-    func_0881BD98(game, &slot_a, a1);
+    func_0881BD98(game, &slot_a, source);
     const Ptr<Object_0881B068> first = slot_a;
     if (first == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> first_value = func_0881B068(game, first);
@@ -134,11 +134,11 @@ GT_FUNCTION(0x0881E35Cu, MCarCollection_addFrom, Void, (Game &game, u32 owner, u
 }
 
 // holder-core getter rows (0x0881ECEC / 0x0881ED80 are MCarCollection::getFavoriteSize / getCarCountFavorite in config/symbol_addrs.txt)
-GT_FUNCTION(0x0881ECECu, MCarCollection_getFavoriteSize, Word, (Game &game, u32 out, u32 a1)) {
+GT_FUNCTION(0x0881ECECu, MCarCollection_getFavoriteSize, Word, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 4u);
     GT_LOCAL(u32, result, 0u);
-    (void)func_0881BD98(game, &holder, a1);
+    (void)func_0881BD98(game, &holder, source);
     const Ptr<Object_0881B068> object = holder;
     if (object == 0u) (void)gt_core_null_object_check(game);
     func_0881B068(game, object);
@@ -149,11 +149,11 @@ GT_FUNCTION(0x0881ECECu, MCarCollection_getFavoriteSize, Word, (Game &game, u32 
     return gt_core_holder_destroy(game, &result);
 }
 
-GT_FUNCTION(0x0881ED80u, MCarCollection_getCarCountFavorite, Word, (Game &game, u32 out, u32 a1)) {
+GT_FUNCTION(0x0881ED80u, MCarCollection_getCarCountFavorite, Word, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 4u);
     GT_LOCAL(u32, result, 0u);
-    (void)func_0881BD98(game, &holder, a1);
+    (void)func_0881BD98(game, &holder, source);
     const Ptr<Object_0881B068> object = holder;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 core = func_0881B068(game, object);
@@ -164,17 +164,17 @@ GT_FUNCTION(0x0881ED80u, MCarCollection_getCarCountFavorite, Word, (Game &game, 
     return gt_core_holder_destroy(game, &result);
 }
 
-// 0x0881EF0C (a0 = the output holder, a1 = a source the first callee keeps): 0x0881BD98 builds a handle at sp
+// 0x0881EF0C (a0 = the output holder, source = a source the first callee keeps): 0x0881BD98 builds a handle at sp
 // (checked against 0x08C98F48), 0x0881B068 resolves it, 0x0881AA7C reads a value, 0x08A950D0 builds a 0x10-byte
 // record at sp+4 from that value, and 0x0881B324 takes the resolved object with the record's word at +0x14. The
 // output is released (0x08A5BAD8) when it is not sp+4, then the record (0x08A5B9EC): v0 = that release's answer.
 // `lw s0, 0x0(sp)` (tools.sp_loads) is the frame slot the first callee filled, not a register reload: it is the
 // `word(rt, handle)` below.
-GT_FUNCTION(0x0881EF0Cu, MCarCollection_serializeForTransferring, Word, (Game &game, u32 output, u32 a1)) {
+GT_FUNCTION(0x0881EF0Cu, MCarCollection_serializeForTransferring, Word, (Game &game, u32 output, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, handle, 0u);
     GT_LOCAL(u32, record, 4u);
-    func_0881BD98(game, &handle, a1);
+    func_0881BD98(game, &handle, source);
     const Ptr<Object_0881B068> object = handle;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881AA7C> resolved = func_0881B068(game, object);
@@ -189,11 +189,11 @@ GT_FUNCTION(0x0881EF0Cu, MCarCollection_serializeForTransferring, Word, (Game &g
 
 // 0x0881F048 (a0 = the destination): a temporary at sp + 4 (0x0881BD98), the object it holds converted by
 // 0x0881B068, 0x0881C89C(sp, converted, 0) assigning into *a0 (when it is not sp), then the temporaries destroyed.
-GT_FUNCTION(0x0881F048u, MCarCollection_getMyCarCountEachMaker, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x0881F048u, MCarCollection_getMyCarCountEachMaker, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0881C89C, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    func_0881BD98(game, &temporary, a1);
+    func_0881BD98(game, &temporary, source);
     const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881C89C_1> converted = func_0881B068(game, object);
@@ -234,15 +234,15 @@ GT_FUNCTION(0x0881F0D8u, func_0881F0D8, Word, (Game &game, u32 out, u32 source, 
     return gt_core_holder_destroy(game, &result);
 }
 
-// 0x0881F1DC (a0 = the text, a2 = 0 to read and > 0 to write, a3 = a pointer to the holder of the object, field +0x20).
-// Written out here rather than through `member_accessor`, which the sibling accessors share: this one's calls pass $a1
+// 0x0881F1DC (a0 = the text, count = 0 to read and > 0 to write, a3 = a pointer to the holder of the object, field +0x20).
+// Written out here rather than through `member_accessor`, which the sibling accessors share: this one's calls pass $source
 // on as the previous callee left it.
-GT_FUNCTION(0x0881F1DCu, func_0881F1DC, Word, (Game &game, u32 text, u32 a1, u32 a2, Ptr<Object_0881F1DC_3> holder)) {
+GT_FUNCTION(0x0881F1DCu, func_0881F1DC, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_0881F1DC_3> holder)) {
     u32 kept_v1 = 0u;
     GT_FRAME(0x30u);
-    if (static_cast<s32>(a2) > 0) {
+    if (static_cast<s32>(count) > 0) {
         const u32 handle = frame.at(0u) + 8u;
-        func_0881BD98(game, handle, a1);
+        func_0881BD98(game, handle, source);
         const Ptr<Object_0881B068> owner = word(game, handle);
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881F1DC_object> object = func_0881B068(game, owner);
@@ -255,30 +255,30 @@ GT_FUNCTION(0x0881F1DCu, func_0881F1DC, Word, (Game &game, u32 text, u32 a1, u32
         return value;
     }
     const u32 handle = frame.at(0u) + 4u;
-    func_0881BD98(game, handle, a1);
+    func_0881BD98(game, handle, source);
     const Ptr<Object_0881B068> owner = word(game, handle);
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881F1DC_object_v2> object = func_0881B068(game, owner);
     gt_core_holder_destroy(game, handle);
     adhoc_new_integer_object(game, frame.at(0u), object->f20);
     const u32 appended = word(game, frame.at(0u));
-      // the beq's delay slot (lw $a1) runs whether or not the branch is taken
+      // the beq's delay slot (lw $source) runs whether or not the branch is taken
     if (text != frame.at(0u)) gt_core_holder_reset(game, text, appended);
     return gt_core_holder_destroy(game, frame.at(0u));
 }
 
 // --- the word-field accessors ---
-// 0x0881F2D8: `member_accessor` with field 0x24, written out here because the shape reads a1 across its calls. a1 is
-// caller-saved, so every call below that does not set it runs with the previous callee's a1 (`call_keeping_a1` hands it
+// 0x0881F2D8: `member_accessor` with field 0x24, written out here because the shape reads source across its calls. source is
+// caller-saved, so every call below that does not set it runs with the previous callee's source (`call_keeping_a1` hands it
 // back), and the exit's v0 / v1 / f0 are the last callee's. In the read path the `beq`'s delay slot (0881F3A4) loads
-// a1 = word(sp) before either outcome, so the fall-through's final 0x08A5B9EC (0881F3B0) sees that word; on the taken
-// path 0x08A5BAD8 (0881F3A8) runs in between and the final call sees its a1 instead.
-GT_FUNCTION(0x0881F2D8u, func_0881F2D8, Word, (Game &game, u32 text, u32 a1, u32 a2, Ptr<Object_0881F2D8_3> holder)) {
+// source = word(sp) before either outcome, so the fall-through's final 0x08A5B9EC (0881F3B0) sees that word; on the taken
+// path 0x08A5BAD8 (0881F3A8) runs in between and the final call sees its source instead.
+GT_FUNCTION(0x0881F2D8u, func_0881F2D8, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_0881F2D8_3> holder)) {
     u32 kept_v1 = 0u;
     GT_FRAME(0x30u);
-    if (static_cast<s32>(a2) > 0) {
+    if (static_cast<s32>(count) > 0) {
         const u32 handle = frame.at(0u) + 8u;
-        func_0881BD98(game, handle, a1);
+        func_0881BD98(game, handle, source);
         const Ptr<Object_0881B068> owner = word(game, handle);
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881F2D8_object> object = func_0881B068(game, owner);  // s1 = its v0, in the next call's delay slot
@@ -293,14 +293,14 @@ GT_FUNCTION(0x0881F2D8u, func_0881F2D8, Word, (Game &game, u32 text, u32 a1, u32
         return value;
     }
     const u32 handle = frame.at(0u) + 4u;
-    func_0881BD98(game, handle, a1);
+    func_0881BD98(game, handle, source);
     const Ptr<Object_0881B068> owner = word(game, handle);
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881F2D8_object_v2> object = func_0881B068(game, owner);
     gt_core_holder_destroy(game, handle);
     adhoc_new_integer_object(game, frame.at(0u), object->f24);
     const u32 appended = word(game, frame.at(0u));
-    if (text != frame.at(0u)) gt_core_holder_reset(game, text, appended);  // the delay slot's a1, for the case the beq skips 0x08A5BAD8
+    if (text != frame.at(0u)) gt_core_holder_reset(game, text, appended);  // the delay slot's source, for the case the beq skips 0x08A5BAD8
     return gt_core_holder_destroy(game, frame.at(0u));
 }
 
@@ -346,10 +346,10 @@ GT_FUNCTION(0x0881FAF8u, func_0881FAF8, Void, (Game &game, u32 a0)) {
     g_08CE2ACC = answer_2;
 }
 
-// 0x0881FB28 (a0 = index, a1 = source of four words): the four words go to entry `index` of the 16-byte table at
+// 0x0881FB28 (index = index, a1 = source of four words): the four words go to entry `index` of the 16-byte table at
 // 0x08CE2ACC, the word from +0xC first; v0 = that word.
-GT_FUNCTION(0x0881FB28u, func_0881FB28, Void, (Game &game, u32 a0, Ptr<Object_0881FB28_1> source)) {
-    const Ptr<Object_0881FB28_dest> dest = g_08CE2ACC + (a0 << 4);
+GT_FUNCTION(0x0881FB28u, func_0881FB28, Void, (Game &game, u32 index, Ptr<Object_0881FB28_1> source)) {
+    const Ptr<Object_0881FB28_dest> dest = g_08CE2ACC + (index << 4);
     const u32 first = source->f0;
     const u32 fourth = source->fC;
     const u32 second = source->f4;
@@ -360,10 +360,10 @@ GT_FUNCTION(0x0881FB28u, func_0881FB28, Void, (Game &game, u32 a0, Ptr<Object_08
     dest->f8 = third;
 }
 
-// Compares the floats at +8 of a0 and a1: -1, 0 or 1.
-GT_FUNCTION(0x0881FB5Cu, func_0881FB5C, Word, (Game &game, Ptr<Object_0881FB5C> a0, Ptr<Object_0881FB5C_1> a1)) {
-    const float left = a0->f8;
-    const float right = a1->f8;
+// Compares the floats at +8 of self and object: -1, 0 or 1.
+GT_FUNCTION(0x0881FB5Cu, func_0881FB5C, Word, (Game &game, Ptr<Object_0881FB5C> self, Ptr<Object_0881FB5C_1> object)) {
+    const float left = self->f8;
+    const float right = object->f8;
     s32 order = 0;
     if (!(left == right)) order = left < right ? -1 : 1;
     return static_cast<u32>(order);

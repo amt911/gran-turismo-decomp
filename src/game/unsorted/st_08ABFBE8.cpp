@@ -121,8 +121,8 @@ GT_FUNCTION(0x08AC0290u, func_08AC0290, Word, (Game &game, u32, Ptr<Object_08AC0
 
 // Sends (first, second) through 0x08B1554C with the flag byte, or as a two-word stack record through 0x08B0C650 without it;
 // stores the answer at self+0x1C and returns 1 when it is >= 0.
-GT_FUNCTION(0x08AC03E0u, func_08AC03E0, Word, (Game &game, Ptr<Object_088AFBA4> self, Ptr<u32> first, u32 second, u32 a3)) {
-    const u32 flag = a3 & 0xFFu;
+GT_FUNCTION(0x08AC03E0u, func_08AC03E0, Word, (Game &game, Ptr<Object_088AFBA4> self, Ptr<u32> first, u32 second, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const Ptr<Object_08C3C65C> object = word(game, self->f8 + 0x54u);

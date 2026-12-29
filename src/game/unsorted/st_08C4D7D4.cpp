@@ -206,9 +206,9 @@ GT_FUNCTION(0x08C4FE98u, func_08C4FE98, Void, (Game &game, Ptr<u8> data, u32 len
     } while (data != end);
 }
 
-// Fills a1 words starting at a0 with the word that a2 points to; returns the end of the filled range.
-GT_FUNCTION(0x08C503ACu, func_08C503AC, Void, (Game &game, Ptr<u32> cursor, u32 count, Ptr<Object_08C503AC_2> a2)) {
-    const u32 value = a2->f0;
+// Fills a1 words starting at a0 with the word that object points to; returns the end of the filled range.
+GT_FUNCTION(0x08C503ACu, func_08C503AC, Void, (Game &game, Ptr<u32> cursor, u32 count, Ptr<Object_08C503AC_2> object)) {
+    const u32 value = object->f0;
     for (u32 i = 0u; i != count; ++i) {
         *cursor = value;
         ++cursor;

@@ -60,8 +60,8 @@ GT_FUNCTION(0x08B2DE94u, func_08B2DE94, DoubleWord, (Game &game, Ptr<Object_08B2
 
 // Sends a 0x2400-byte buffer over the socket at [packet]: builds a header, asks platform::net_adhoc_ptp_recv to send, skips on
 // would-block/error/flag, else fills the buffer and dispatches complete messages through vtable +0xB0.
-GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, Ptr<Object_08B46270> self, Ptr<Object_08B4665C_1> packet, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, Ptr<Object_08B46270> self, Ptr<Object_08B4665C_1> packet, u32 mark)) {
+    const u32 flag = mark & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B3F7CC, header, 8u);
     GT_LOCAL(u32, size_word, 4u);

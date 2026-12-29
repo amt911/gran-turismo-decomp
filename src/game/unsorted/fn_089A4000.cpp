@@ -44,10 +44,10 @@ GT_FUNCTION(0x089A40F4u, func_089A40F4, Void, (Game &game, Ptr<Object_08968668> 
     gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x089A415Cu, MRootWindow_buildDefaultList, Word, (Game &game, u32, Ptr<Object_0880B184_2> a1)) {
+GT_FUNCTION(0x089A415Cu, MRootWindow_buildDefaultList, Word, (Game &game, u32, Ptr<Object_0880B184_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_089A354C(game, address_of(local_0), a1);
+    func_089A354C(game, address_of(local_0), source);
     const Ptr<Object_08968668> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_089A4070(game, object);
@@ -209,10 +209,10 @@ GT_FUNCTION(0x089A4C9Cu, func_089A4C9C, Void, (Game &game)) {
     func_089A4AE4(game, object);
 }
 
-GT_FUNCTION(0x089A4D6Cu, MRootWindow_resetToolTip, Word, (Game &game, u32, Ptr<Object_0880B184_2> a1)) {
+GT_FUNCTION(0x089A4D6Cu, MRootWindow_resetToolTip, Word, (Game &game, u32, Ptr<Object_0880B184_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_089A354C(game, address_of(local_0), a1);
+    func_089A354C(game, address_of(local_0), source);
     const Ptr<Object_08968668> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_089A4CBC(game, object);
@@ -234,11 +234,11 @@ GT_FUNCTION(0x089A5360u, func_089A5360, Void, (Game &game, Ptr<Object_08968668> 
 }
 
 // --- 0x089A53B0: MRootWindow::setPreloadAfterRealized (adhoc native, registrar 0x383108) ---
-GT_FUNCTION(0x089A53B0u, MRootWindow_setPreloadAfterRealized, Word, (Game &game, u32, Ptr<Object_0880B184_2> a1)) {
+GT_FUNCTION(0x089A53B0u, MRootWindow_setPreloadAfterRealized, Word, (Game &game, u32, Ptr<Object_0880B184_2> source)) {
     GT_FRAME(0x20u);
     {
                                     GT_LOCAL(u32, holder, 0u);
-                                    func_089A354C(game, address_of(holder), a1);
+                                    func_089A354C(game, address_of(holder), source);
                                     const Ptr<Object_08968668> object = holder;
                                     if (object == 0u) gt_core_null_object_check(game);
                                     func_089A5360(game, object + 0u);
@@ -357,30 +357,30 @@ GT_FUNCTION(0x089A6984u, func_089A6984, Word, (Game &, u32 self)) {
 }
 
 // func_0899BB04 with other constants:
-GT_FUNCTION(0x089A6A34u, func_089A6A34, Word, (Game &game, u32 a0, Ptr<Object_089A6A34_1> a1)) {
+GT_FUNCTION(0x089A6A34u, func_089A6A34, Word, (Game &game, u32 a0, Ptr<Object_089A6A34_1> object)) {
     const u32 member = a0 + 0x34u;
-    if (member == a1) return member;
-    return gt_core_holder_reset(game, member, a1->f0);
+    if (member == object) return member;
+    return gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x089A6A50u, func_089A6A50, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x089A6A50u, func_089A6A50, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x089A6A58u, func_089A6A58, Void, (Game &game, Ptr<u32> a0, u32 a1)) {
-    func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x089A6A58u, func_089A6A58, Void, (Game &game, Ptr<u32> target, u32 source)) {
+    func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x089A6A60u, func_089A6A60, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x089A6A60u, func_089A6A60, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
-GT_FUNCTION(0x089A6A68u, func_089A6A68, Void, (Game &game, u32 a0, u32 a1)) {
-    func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x089A6A68u, func_089A6A68, Void, (Game &game, u32 target, u32 source)) {
+    func_08A76AC4(game, target, source);
 }
 
-GT_FUNCTION(0x089A6A70u, func_089A6A70, Word, (Game &game, Ptr<u32> a0)) {
-    return func_08A76AB4(game, a0, &g_08CF6ED8);
+GT_FUNCTION(0x089A6A70u, func_089A6A70, Word, (Game &game, Ptr<u32> target)) {
+    return func_08A76AB4(game, target, &g_08CF6ED8);
 }
 
 GT_FUNCTION(0x089A6A7Cu, func_089A6A7C, Void, (Game &game, Ptr<u32> first)) {

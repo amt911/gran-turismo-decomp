@@ -49,15 +49,15 @@ namespace gt::game {
 using namespace structured;
 using namespace st_089DBCE8;
 
-// When a2 > 0: 0x089E1104 fills the frame slot from a1, the object at word(a3) gets its virtual +0x54 run (result f0), then
+// When count > 0: 0x089E1104 fills the frame slot from source, the object at word(a3) gets its virtual +0x54 run (result f0), then
 // 0x089E0550 runs on the object in the slot with (3, 0 and f0) and (2, 1.0 and f0); 0x08A5B9EC releases the slot.
-GT_FUNCTION(0x089E126Cu, func_089E126C, Void, (Game &game, u32, u32 a1, u32 a2, Ptr<Object_089E126C_3> out)) {
+GT_FUNCTION(0x089E126Cu, func_089E126C, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_089E126C_3> out)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_089E0550_2, local_4, 4u);
     GT_LOCAL(Object_089E0550_2, local_C, 0xCu);
     GT_LOCAL(u32, slot, 0u);
-    if (signed_of(a2) <= 0) return;
-    func_089E1104(game, address_of(slot), a1);
+    if (signed_of(count) <= 0) return;
+    func_089E1104(game, address_of(slot), source);
     const Ptr<Object_089E126C_object> object = out->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const float first = call_pointer(game, object->f0->f54, {object}).f0;
@@ -107,13 +107,13 @@ GT_FUNCTION(0x089E174Cu, func_089E174C, Word, (Game &game, u32 self, Ptr<Object_
     return self;
 }
 
-// With a positive count (a2): the source at word(a3) (virtual +0xC) formats a string into the frame, 0x089E1104 builds a
+// With a positive count (count): the source at word(a3) (virtual +0xC) formats a string into the frame, 0x089E1104 builds a
 // value from a1 into the frame, 0x089E1C08(value, text, word(text - 0xC)) uses them, the value is destroyed and the
 // string released. Returns the last callee's v0.
-GT_FUNCTION(0x089E2788u, func_089E2788, Void, (Game &game, u32, u32 destination, u32 a2, Ptr<Object_089E2788_3> holder)) {
+GT_FUNCTION(0x089E2788u, func_089E2788, Void, (Game &game, u32, u32 destination, u32 count, Ptr<Object_089E2788_3> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
-    if (signed_of(a2) <= 0) return;
+    if (signed_of(count) <= 0) return;
     const u32 source = holder->f0;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {frame.at(8u), source});
@@ -127,9 +127,9 @@ GT_FUNCTION(0x089E2788u, func_089E2788, Void, (Game &game, u32, u32 destination,
 }
 
 // Formats into the frame through the virtual +8 of the object (a1) with the descriptor at frame +0xC, 0x089ECF44 builds
-// a string from the result into frame +4, 0x08B855E0 stores it at a0 + 0x1AC and the three temporaries are released.
-GT_FUNCTION(0x089E3AC0u, func_089E3AC0, Void, (Game &game, Ptr<Object_089E3AC0> a0, Ptr<Object_089E3AC0_1> object)) {
-    const Ptr<u32> target = address_of(a0->f1AC);
+// a string from the result into frame +4, 0x08B855E0 stores it at self + 0x1AC and the three temporaries are released.
+GT_FUNCTION(0x089E3AC0u, func_089E3AC0, Void, (Game &game, Ptr<Object_089E3AC0> self, Ptr<Object_089E3AC0_1> object)) {
+    const Ptr<u32> target = address_of(self->f1AC);
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first, 4u);
     GT_LOCAL(u32, second, 8u);
@@ -151,8 +151,8 @@ GT_FUNCTION(0x089E3AC0u, func_089E3AC0, Void, (Game &game, Ptr<Object_089E3AC0> 
 }
 
 // The same as 0x089E3AC0 with the object's +0x1A8 as the target of the formatted text.
-GT_FUNCTION(0x089E3C0Cu, func_089E3C0C, Void, (Game &game, Ptr<Object_089E3C0C> a0, Ptr<Object_089E3C0C_1> object)) {
-    const Ptr<u32> target = address_of(a0->f1A8);
+GT_FUNCTION(0x089E3C0Cu, func_089E3C0C, Void, (Game &game, Ptr<Object_089E3C0C> self, Ptr<Object_089E3C0C_1> object)) {
+    const Ptr<u32> target = address_of(self->f1A8);
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first, 4u);
     GT_LOCAL(u32, second, 8u);

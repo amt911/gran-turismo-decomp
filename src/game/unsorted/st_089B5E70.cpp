@@ -88,17 +88,17 @@ GT_FUNCTION(0x089B72F4u, func_089B72F4, Word, (Game &game, Ptr<Object_0896F9DC> 
 }
 
 // With the word at +0x124 set, runs 0x089B7574 or, when the byte at +0x158 is set, 0x089B80AC and returns 2; else goes to 0x0896F9DC.
-GT_FUNCTION(0x089B82A0u, func_089B82A0, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x089B82A0u, func_089B82A0, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 item, u32 value)) {
     {
         GT_FRAME(0x10u);
         if (object->f124 != 0u) {
             const u32 handler = u8_at(game, object + 0x158u) != 0u ? 0x089B80ACu : 0x089B7574u;
-            call_address(game, handler, {object, a1, 0u});
+            call_address(game, handler, {object, item, 0u});
             return 2u;
         }
     }
       // the zero word at +0x124
-    return func_0896F9DC(game, object, a1, a2);
+    return func_0896F9DC(game, object, item, value);
 }
 
 // Calls 0x089B837C on the object held by the global at 0x08CF4C00.

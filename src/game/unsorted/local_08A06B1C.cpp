@@ -41,9 +41,9 @@ u32 release_record_then(Game &game, u32 owner, u32 argument_value, Frame &frame,
 } // namespace
 
 // Builds a record and releases the object in a1 through release_record_then, then calls 0x08A05640.
-GT_FUNCTION(0x08A06B1Cu, func_08A06B1C, Word, (Game &game, u32 a0, Ptr<Object_08A06B1C_1> a1)) {
+GT_FUNCTION(0x08A06B1Cu, func_08A06B1C, Word, (Game &game, u32 owner, Ptr<Object_08A06B1C_1> a1)) {
     Frame frame(game, 0x60u);
-    return release_record_then(game, a0, a1, frame, 0x08A05640u);
+    return release_record_then(game, owner, a1, frame, 0x08A05640u);
 }
 
 } // namespace gt::game

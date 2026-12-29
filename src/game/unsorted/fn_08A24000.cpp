@@ -28,11 +28,11 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08A24008u, func_08A24008, Word, (Game &game, u32 a0, Ptr<Object_08A24008_1> a1)) {
+GT_FUNCTION(0x08A24008u, func_08A24008, Word, (Game &game, u32 value, Ptr<Object_08A24008_1> object)) {
     GT_FRAME(0x10u);
     {
-        const u32 self = a0;
-        func_08B88F44(game, self, address_of(a1->f14->f64));
+        const u32 self = value;
+        func_08B88F44(game, self, address_of(object->f14->f64));
         return self;
     }
 }
@@ -116,10 +116,10 @@ GT_FUNCTION(0x08A25054u, func_08A25054, Void, (Game &game, Ptr<Object_08A25054> 
 }
 
 // func_08979A20 with other constants:
-GT_FUNCTION(0x08A2505Cu, MEngineSound_load, Word, (Game &game, u32, u32 a1)) {
+GT_FUNCTION(0x08A2505Cu, MEngineSound_load, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A23C8C(game, &local_0, a1);
+    func_08A23C8C(game, &local_0, source);
     const Ptr<Object_08A25054> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A25054(game, object);
@@ -409,14 +409,14 @@ GT_FUNCTION(0x08A26F3Cu, func_08A26F3C, Word, (Game &game, Ptr<Object_08A26ED8> 
     return result != 0 ? static_cast<u32>(result) : u32(self->f34);
 }
 
-GT_FUNCTION(0x08A270A4u, func_08A270A4, Word, (Game &game, Ptr<Object_08A2703C> a0)) {
-    return func_08A2703C(game, a0);
+GT_FUNCTION(0x08A270A4u, func_08A270A4, Word, (Game &game, Ptr<Object_08A2703C> object)) {
+    return func_08A2703C(game, object);
 }
 
-GT_FUNCTION(0x08A2741Cu, MSystemPatch_existPatch, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08A2741Cu, MSystemPatch_existPatch, Word, (Game &game, u32 value)) {
     GT_FRAME(0x20u);
     {
-        u32 out = a0;
+        u32 out = value;
         u32 slot = frame.at(0x0u);
         adhoc_new_bool_object(game, slot, 0u);
         if (out != slot) gt_core_holder_reset(game, out, word(game, slot));

@@ -27,14 +27,14 @@ using namespace st_08B2068C;
 
 // Moves the position at this[0] by delta inside [this[4], this[8]); with this[0xC] set it wraps around (this[0xD] flags
 // outside), otherwise it clamps. Returns 1 when the position changed, 0 when the range is empty or the position stayed.
-GT_FUNCTION(0x08B2068Cu, func_08B2068C, Word, (Game &game, Ptr<Object_08B2068C> self, u32 a1)) {
+GT_FUNCTION(0x08B2068Cu, func_08B2068C, Word, (Game &game, Ptr<Object_08B2068C> self, u32 step)) {
     const s32 low = signed_of(self->f4);
     const s32 high = signed_of(self->f8);
     if (low == high) {
         return 0u;
     }
     const s32 old = signed_of(self->f0);
-    s32 position = static_cast<s32>(static_cast<u32>(old) + a1);
+    s32 position = static_cast<s32>(static_cast<u32>(old) + step);
     self->f0 = static_cast<u32>(position);
     if (self->fC != 0u) {
         self->fD = (position < low || position >= high) ? 1u : 0u;
@@ -130,8 +130,8 @@ GT_FUNCTION(0x08B22B34u, func_08B22B34, Void, (Game &game, Ptr<Object_08B21AAC> 
 
 // Stores the five arguments into the object at self, then records at out+2 the start index of each non-single group of
 // 8-byte records in `records` (a record is in use while any of its four halfwords is nonzero); each entry is 4 bytes.
-GT_FUNCTION(0x08B22B80u, func_08B22B80, Void, (Game &game, Ptr<Object_08B22B80> self, u32 first, u32 second, Ptr<Object_08B22B80_3> out, Ptr<Object_08B22B80_4> records, u32 a5)) {
-    self->f10 = a5;
+GT_FUNCTION(0x08B22B80u, func_08B22B80, Void, (Game &game, Ptr<Object_08B22B80> self, u32 first, u32 second, Ptr<Object_08B22B80_3> out, Ptr<Object_08B22B80_4> records, u32 value)) {
+    self->f10 = value;
     self->f0 = first;
     self->f4 = second;
     self->f8 = out;
@@ -153,9 +153,9 @@ GT_FUNCTION(0x08B22B80u, func_08B22B80, Void, (Game &game, Ptr<Object_08B22B80> 
     }
 }
 
-// Virtual call on the member object at a0+4 (slot 0xC) if it is not null; v0 = the object, else v0 = 0.
-GT_FUNCTION(0x08B22D68u, func_08B22D68, Word, (Game &game, Ptr<Object_08B22D68> a0)) {
-    const Ptr<Object_08B22D68_result> object = a0->f4;
+// Virtual call on the member object at self+4 (slot 0xC) if it is not null; v0 = the object, else v0 = 0.
+GT_FUNCTION(0x08B22D68u, func_08B22D68, Word, (Game &game, Ptr<Object_08B22D68> self)) {
+    const Ptr<Object_08B22D68_result> object = self->f4;
     if (object == 0u) return object;
     const Ptr<Object_08B22D68_vtable> vtable = object->f0;
     const u32 method = vtable->fC;
@@ -164,8 +164,8 @@ GT_FUNCTION(0x08B22D68u, func_08B22D68, Word, (Game &game, Ptr<Object_08B22D68> 
 }
 
 // Same as 0x08B22B80: stores the five arguments, then records at out+2 the start of each non-single group of 8-byte records.
-GT_FUNCTION(0x08B22E20u, func_08B22E20, Void, (Game &game, Ptr<Object_08B22E20> self, u32 first, u32 second, Ptr<Object_08B22E20_3> out, Ptr<Object_08B22E20_4> records, u32 a5)) {
-    self->f10 = a5;
+GT_FUNCTION(0x08B22E20u, func_08B22E20, Void, (Game &game, Ptr<Object_08B22E20> self, u32 first, u32 second, Ptr<Object_08B22E20_3> out, Ptr<Object_08B22E20_4> records, u32 value)) {
+    self->f10 = value;
     self->f0 = first;
     self->f4 = second;
     self->f8 = out;

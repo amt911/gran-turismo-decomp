@@ -111,12 +111,12 @@ GT_FUNCTION(0x089ADF28u, func_089ADF28, Word, (Game &game, u32 self)) {
 
 // Only mode 1 (a2) does anything: fills a value object at frame +0 with 0x089AB370, calls 0x089AFF3C(word, value) where the
 // value is 0 if holder->+0 is zero else the word of 0x08969244(temp, holder) (destroyed after), then destroys the first.
-GT_FUNCTION(0x089AFF8Cu, func_089AFF8C, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_0880B184_2> holder)) {
+GT_FUNCTION(0x089AFF8Cu, func_089AFF8C, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_0880B184_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, first, 0u);
     GT_LOCAL(u32, second, 4u);
     if (mode != 1u) return 1u;
-    func_089AB370(game, &first, a1);
+    func_089AB370(game, &first, source);
     const bool empty = holder->f0 == 0u;
     if (empty) {
         const Ptr<Object_08809BB0_1> object = first;

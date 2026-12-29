@@ -283,13 +283,13 @@ GT_FUNCTION(0x0887A038u, func_0887A038, Void, (Game &game, Ptr<Object_088756F0> 
     release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
-// Reads two names from the stream `a1`; with arguments left, builds a new 0x7C-byte item from the second, configures
+// Reads two names from the stream `text`; with arguments left, builds a new 0x7C-byte item from the second, configures
 // its part 3, connects it to the description 0x0886C798 makes of the first name and adds it to `a0`.
-GT_FUNCTION(0x0887A28Cu, func_0887A28C, Void, (Game &game, Ptr<Object_0887A28C> self, u32 a1)) {
+GT_FUNCTION(0x0887A28Cu, func_0887A28C, Void, (Game &game, Ptr<Object_0887A28C> self, u32 text)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_0886C798, local_4, 4u);
     const u32 reader = frame.at(8u);
-    func_08AB85F0(game, reader, a1);
+    func_08AB85F0(game, reader, text);
     const u32 first = func_08AB856C(game, reader);
     const Ptr<u8> second = func_08AB856C(game, reader);
     if (s32_at(game, frame.at(0x10u)) > 0) {
@@ -312,13 +312,13 @@ GT_FUNCTION(0x0887A28Cu, func_0887A28C, Void, (Game &game, Ptr<Object_0887A28C> 
     release_string_312(game.rt, game.ctx, word(game, reader), frame.at(0u));
 }
 
-// Reads a name from the stream `a1`; with arguments left, the thing 0x088756F0 finds in `a0` gets (0x0886DF90) the
+// Reads a name from the stream `text`; with arguments left, the thing 0x088756F0 finds in `a0` gets (0x0886DF90) the
 // description 0x0886C798 makes of that name.
-GT_FUNCTION(0x0887A830u, func_0887A830, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
+GT_FUNCTION(0x0887A830u, func_0887A830, Void, (Game &game, Ptr<Object_088756F0> self, u32 text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0886C798, local_4, 4u);
     const u32 reader = frame.at(8u);
-    func_08AB85F0(game, reader, a1);
+    func_08AB85F0(game, reader, text);
     const u32 name = func_08AB856C(game, reader);
     if (s32_at(game, frame.at(0x10u)) > 0) {
         const Ptr<Object_0886DF90> found = func_088756F0(game, self, text_08CA0084, text_08CA0074);

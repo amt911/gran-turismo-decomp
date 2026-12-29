@@ -35,8 +35,8 @@ void register_object(Game &game, u32 object, u32 a1, u32 a2, u32 vtable, u32 reg
 } // namespace
 
 // Templates of their families (pending members; the other members are the batch 157 rows below).
-GT_FUNCTION(0x08B9F91Cu, func_08B9F91C, Void, (Game &game, Ptr<Object_08B9B0B4> object, u32 a1, u32 a2)) {
-    register_object(game, object, a1, a2, methods_08CC0ED0, 0x08B9D090u);
+GT_FUNCTION(0x08B9F91Cu, func_08B9F91C, Void, (Game &game, Ptr<Object_08B9B0B4> object, u32 text_08CA016C, u32 a2)) {
+    register_object(game, object, text_08CA016C, a2, methods_08CC0ED0, 0x08B9D090u);
 }
 
 // Batch 157 rows (tools.family_rows).
@@ -96,8 +96,8 @@ GT_FUNCTION(0x08BA1920u, func_08BA1920, Void, (Game &game, u32 object, u32 a1, u
     register_object(game, object, a1, a2, methods_08CC0CB8, 0x08B9E208u);
 }
 
-GT_FUNCTION(0x08BA1A10u, func_08BA1A10, Void, (Game &game, Ptr<Object_08B9B1D4> object, u32 a1, u32 a2)) {
-    register_object(game, object, a1, a2, methods_08CC0BA8, 0x08B9E208u);
+GT_FUNCTION(0x08BA1A10u, func_08BA1A10, Void, (Game &game, Ptr<Object_08B9B1D4> object, u32 text_08CA02E4, u32 a2)) {
+    register_object(game, object, text_08CA02E4, a2, methods_08CC0BA8, 0x08B9E208u);
 }
 
 GT_FUNCTION(0x08BA1A74u, func_08BA1A74, Void, (Game &game, u32 object, u32 a1, u32 a2)) {

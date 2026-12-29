@@ -14,8 +14,8 @@ namespace gt::game {
 using namespace structured;
 
 // The body of the constructors at 0x08AFB8E4 and 0x08AFB9A4, which are the same code.
-static u32 construct_and_init_623(Game &game, u32 object, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5) {
-    const u32 first = a1;
+static u32 construct_and_init_623(Game &game, u32 object, u32 value, u32 a2, u32 a3, u32 a4, u32 a5) {
+    const u32 first = value;
     const u32 second = a2;
     const u32 third = a3;
     const u32 fourth = a4;
@@ -32,8 +32,8 @@ static u32 construct_and_init_623(Game &game, u32 object, u32 a1, u32 a2, u32 a3
 }
 
 // The body of 0x08AFD0EC and 0x08AFD2A4, which are the same code.
-static u32 set_transform_623(Game &game, u32 object, u32 a1, u32 a2, u32 a3, u32 a4, float f0, float f1, float f2, float f3, float f4, float f5) {
-    const u32 first = a1;
+static u32 set_transform_623(Game &game, u32 object, u32 value, u32 a2, u32 a3, u32 a4, float f0, float f1, float f2, float f3, float f4, float f5) {
+    const u32 first = value;
     const u32 second = a2;
     const u32 third = a3;
     const u32 fourth = a4;

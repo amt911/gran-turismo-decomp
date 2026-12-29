@@ -87,12 +87,12 @@ void clamp_step_void(Game &game, u32 limits, u32 p) {
 } // namespace
 
 // func_XXXXXXXX (pair call B: the same with a3's pair as well.)
-GT_FUNCTION(0x08C1DCACu, func_08C1DCAC, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
-    return pair_call_b(game, a0, a1, second, third, method_08C8E9B0, 0x08C1DB8Cu);
+GT_FUNCTION(0x08C1DCACu, func_08C1DCAC, Word, (Game &game, Ptr<Object_08808D54> a0, u32 text_08CAF5B4, u32 second, u32 third)) {
+    return pair_call_b(game, a0, text_08CAF5B4, second, third, method_08C8E9B0, 0x08C1DB8Cu);
 }
 
-GT_FUNCTION(0x08C1EAC0u, func_08C1EAC0, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
-    return pair_call_b(game, a0, a1, second, third, method_08C8EA54, 0x08C1E9A0u);
+GT_FUNCTION(0x08C1EAC0u, func_08C1EAC0, Word, (Game &game, Ptr<Object_08808D54> a0, u32 text_08CAFB88, u32 second, u32 third)) {
+    return pair_call_b(game, a0, text_08CAFB88, second, third, method_08C8EA54, 0x08C1E9A0u);
 }
 
 GT_FUNCTION(0x08C2A004u, func_08C2A004, Word, (Game &game, Ptr<Object_08A84B28> a0, u32 a1, u32 second, u32 third)) {
@@ -103,12 +103,12 @@ GT_FUNCTION(0x08C2CB68u, func_08C2CB68, Void, (Game &game, Ptr<Object_08808D54> 
     pair_call_b_void(game, a0, a1, second, third, method_08C8F7AC, 0x08C2CA48u);
 }
 
-GT_FUNCTION(0x08C36E08u, func_08C36E08, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b_void(game, a0, a1, second, third, method_08C8FFCC, 0x08C36CE8u);
+GT_FUNCTION(0x08C36E08u, func_08C36E08, Void, (Game &game, Ptr<Object_08808D54> a0, u32 text_08CB3A70, u32 second, u32 third)) {
+    pair_call_b_void(game, a0, text_08CB3A70, second, third, method_08C8FFCC, 0x08C36CE8u);
 }
 
-GT_FUNCTION(0x08C36F84u, func_08C36F84, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {
-    pair_call_b_void(game, a0, a1, second, third, method_08C8FFD4, 0x08C36E64u);
+GT_FUNCTION(0x08C36F84u, func_08C36F84, Void, (Game &game, Ptr<Object_08808D54> a0, u32 text_08CB3A68, u32 second, u32 third)) {
+    pair_call_b_void(game, a0, text_08CB3A68, second, third, method_08C8FFD4, 0x08C36E64u);
 }
 
 // func_XXXXXXXX (clamp step): see clamp_step; the same words as func_08C3FEB8 once the relocated internal jumps are masked.

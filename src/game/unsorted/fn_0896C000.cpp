@@ -53,17 +53,17 @@ GT_FUNCTION(0x0896D6A4u, func_0896D6A4, Void, (Game &game, Ptr<Object_08969B48> 
 }
 
 // func_08C723C0 with other constants:
-GT_FUNCTION(0x0896D98Cu, func_0896D98C, Word, (Game &game, Ptr<Object_08808D54> a0)) {
-    return func_0896D850(game, a0, 0x0u);
+GT_FUNCTION(0x0896D98Cu, func_0896D98C, Word, (Game &game, Ptr<Object_08808D54> self)) {
+    return func_0896D850(game, self, 0x0u);
 }
 
 // Holders from members (holder_from_member): func_0896DBC4 (+0x90 of func_08969244's object).
-GT_FUNCTION(0x0896DBC4u, func_0896DBC4, Void, (Game &game, u32 out, Ptr<Object_0880B184_2> a1)) {
+GT_FUNCTION(0x0896DBC4u, func_0896DBC4, Void, (Game &game, u32 out, Ptr<Object_0880B184_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    (void)func_08969244(game, address_of(local_0), a1);
+    (void)func_08969244(game, address_of(local_0), source);
     const Ptr<Object_0896DBC4_object> object = local_0;
     if (object == 0u) (void)gt_core_null_object_check(game);
     local_4 = object->f90;

@@ -40,9 +40,9 @@ using namespace st_08941784_r523;
 
 // min(1, throttle(+0x534) / (s / (c + (s + c)))) of the car's constants block (argument 0 is the car), where
 // s = (+0x57C + +0x580) * (s16 at +0x58E) * 0x38DBC304 and c is the float at 0x08CF2EA4.
-GT_FUNCTION(0x08947AD8u, func_08947AD8, Float, (Game &game, Ptr<Car> a0)) {
+GT_FUNCTION(0x08947AD8u, func_08947AD8, Float, (Game &game, Ptr<Car> car)) {
     float result = 0.0f;
-    const Ptr<CarState> constants = a0->state;
+    const Ptr<CarState> constants = car->state;
     const float revs = static_cast<float>(constants->f58E);
     const float sum = constants->f57C + constants->f580;
     const float c = g_08CF2EA4;

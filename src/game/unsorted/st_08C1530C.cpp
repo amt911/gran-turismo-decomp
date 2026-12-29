@@ -101,9 +101,9 @@ GT_FUNCTION(0x08C1D8C4u, func_08C1D8C4, Word, (Game &game, Ptr<Object_08C1530C> 
 
 // Asks the object behind handle (a1) through its slot 0x30; a non-zero answer is the result. Otherwise 0x08A61DD4(handle,
 // self[2]) runs and a temporary holder is built, given to 0x08A61584(handle, &holder) and released.
-GT_FUNCTION(0x08C21548u, func_08C21548, Word, (Game &game, Ptr<Object_08A61998> a0, Ptr<Object_08A61584> a1)) {
+GT_FUNCTION(0x08C21548u, func_08C21548, Word, (Game &game, Ptr<Object_08A61998> value, Ptr<Object_08A61584> a1)) {
     u32 result = 0u;
-    const Ptr<Object_08A61998> self = a0;
+    const Ptr<Object_08A61998> self = value;
     const Ptr<Object_08A61584> handle = a1;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A61584_1, local_0, 0u);
@@ -153,8 +153,8 @@ GT_FUNCTION(0x08C25A3Cu, func_08C25A3C, Word, (Game &game, Ptr<Object_08C25A3C> 
 
 // Lower-bound search of key (a1) in the tree of self (root at +8, end node self+4; node: +8 left, +0xC right, +0x10 value),
 // ordered by the predicate. Returns the node found, or the end node when there is none or key orders before it.
-GT_FUNCTION(0x08C29370u, func_08C29370, Word, (Game &game, Ptr<Object_08C28648> a0, u32 a1)) {
-    const Ptr<Object_08C28648> self = a0;
+GT_FUNCTION(0x08C29370u, func_08C29370, Word, (Game &game, Ptr<Object_08C28648> value, u32 a1)) {
+    const Ptr<Object_08C28648> self = value;
     const u32 key = a1;
     GT_FRAME(0x50u);
     const Ptr<Object_08C28648_1> end = address_of(self->f4);

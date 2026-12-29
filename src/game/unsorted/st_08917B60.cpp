@@ -41,10 +41,10 @@ GT_FUNCTION(0x08917B60u, func_08917B60, Void, (Game &game, Ptr<Object_0888E77C_2
     if (tail) func_08917AB0(game, object);
 }
 
-// Chooses a mode (a1) and a value (a2) for the object from its kind (0x08917888/90/98), the index and the low byte of the flag,
+// Chooses a mode (a1) and a value (online) for the object from its kind (0x08917888/90/98), the index and the low byte of the flag,
 // then tail-calls 0x08917ECC(object, mode, value).
-GT_FUNCTION(0x08918170u, func_08918170, Void, (Game &game, Ptr<Object_0888E77C_2> self, u32 index, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x08918170u, func_08918170, Void, (Game &game, Ptr<Object_0888E77C_2> self, u32 index, u32 online)) {
+    const u32 flag = online & 0xFFu;
     u32 mode = 0u;
     u32 value = 0u;
     {

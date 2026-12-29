@@ -44,8 +44,8 @@ GT_FUNCTION(0x08C333A0u, func_08C333A0, Word, (Game &game, Ptr<Object_08C333A0> 
 }
 
 // Destroys each 4-byte holder element in [first, last).
-GT_FUNCTION(0x08C351DCu, func_08C351DC, Void, (Game &game, Ptr<u32> a0, u32 a1, u32)) {
-    const Ptr<u32> first = a0;
+GT_FUNCTION(0x08C351DCu, func_08C351DC, Void, (Game &game, Ptr<u32> value, u32 a1, u32)) {
+    const Ptr<u32> first = value;
     const u32 last = a1;
     GT_FRAME(0x10u);
     for (u32 element = first; element != last; element += 4u) {
@@ -55,8 +55,8 @@ GT_FUNCTION(0x08C351DCu, func_08C351DC, Void, (Game &game, Ptr<u32> a0, u32 a1, 
 
 // Copies the 0xC-byte records in [source, end) to destination (the word at +0, the string through 0x08AAE214 at +4 and the
 // byte at +8); returns the destination after the last record.
-GT_FUNCTION(0x08C3564Cu, func_08C3564C, Word, (Game &game, Ptr<Object_08C35198> a0, u32 a1, u32 destination)) {
-    const Ptr<Object_08C35198> source = a0;
+GT_FUNCTION(0x08C3564Cu, func_08C3564C, Word, (Game &game, Ptr<Object_08C35198> value, u32 a1, u32 destination)) {
+    const Ptr<Object_08C35198> source = value;
     const u32 end = a1;
     GT_FRAME(0x20u);
     for (u32 from = source; from != end; from += 0xCu, destination += 0xCu) {

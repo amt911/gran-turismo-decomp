@@ -67,13 +67,13 @@ using namespace st_08989B34;
 
 // (output, holder): assigns the output a new object (0x08A98C1C, kind 2), then stores the record's floats +0x1EC and +0x1F0
 // as elements 0 and 1 of it through its virtual +0x88.
-GT_FUNCTION(0x0898B0E0u, MTextFace_getTextSize, Word, (Game &game, Ptr<Object_0898B0E0> output, u32 a1)) {
+GT_FUNCTION(0x0898B0E0u, MTextFace_getTextSize, Word, (Game &game, Ptr<Object_0898B0E0> output, u32 source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, work, 0xCu);
     GT_LOCAL(u32, made, 8u);
-    func_089896CC(game, address_of(work), a1);
+    func_089896CC(game, address_of(work), source);
     const Ptr<Object_0898B0E0_record> record = work;
     if (record == 0u) gt_core_null_object_check(game);
     const float second = record->f1F0;

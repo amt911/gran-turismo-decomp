@@ -52,8 +52,8 @@ using namespace st_089E5B5C;
 
 // Next value on the way from `current` to `target`: a proportional step (delta * rate), or with flag 0x10 at object+0x150 and
 // the gap within `limit`, a constant step of |limit| * rate. Snaps to the target when close enough.
-GT_FUNCTION(0x089E5B5Cu, func_089E5B5C, Float, (Game &game, Ptr<Object_089699D8> a0, float target, float current, float f2, float rate)) {
-    const u32 flags = a0->f150.f0;
+GT_FUNCTION(0x089E5B5Cu, func_089E5B5C, Float, (Game &game, Ptr<Object_089699D8> self, float target, float current, float f2, float rate)) {
+    const u32 flags = self->f150.f0;
     const float limit = std::fabs(f2);
     const float delta = target - current;
     if ((flags & 0x10u) != 0u && !(limit < std::fabs(delta))) {

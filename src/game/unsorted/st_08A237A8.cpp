@@ -93,11 +93,11 @@ GT_FUNCTION(0x08A23838u, func_08A23838, Void, (Game &game, Ptr<Object_08A23838> 
 
 // When argument 2 is positive: 0x08A23C8C builds a holder on the stack, the object at *argument 3 has its virtual +0x3C
 // called, and 0x08A23A1C gets the held pointer with that result.
-GT_FUNCTION(0x08A23E10u, MEngineSound_allocate, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08A23E10_3> object_slot)) {
+GT_FUNCTION(0x08A23E10u, MEngineSound_allocate, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_08A23E10_3> object_slot)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (signed_of(count) <= 0) return;
-    func_08A23C8C(game, &local_0, a1);
+    func_08A23C8C(game, &local_0, source);
     const Ptr<Object_08A23A1C> held = local_0;
     if (held == 0u) gt_core_null_object_check(game);
     const u32 object = object_slot->f0;

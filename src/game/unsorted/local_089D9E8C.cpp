@@ -9,8 +9,8 @@ using namespace structured;
 
 namespace {
 
-u32 call_with_v0(Game &game, u32 v0, u32 target, std::initializer_list<u32> arguments) {
-    low_word_before(game, v0); return call_address(game, target, arguments).v0;
+u32 call_with_v0(Game &game, u32 value, u32 target, std::initializer_list<u32> arguments) {
+    low_word_before(game, value); return call_address(game, target, arguments).v0;
 }
 
 u32 virtual_call(Game &game, u32 target, std::initializer_list<u32> arguments) {

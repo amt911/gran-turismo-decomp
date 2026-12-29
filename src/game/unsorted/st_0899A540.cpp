@@ -62,10 +62,10 @@ static void construct_063(Game &game, u32 self, u32 a1, u32 object, u32 params, 
 
 // Reads a number from the temporary that 0x0899DD60 builds (or from the virtual +0x54 of *objects when count > 0) and
 // hands it to `setter`.
-static u32 apply_number_063(Game &game, u32 a1, s32 count, u32 objects, u32 setter) {
+static u32 apply_number_063(Game &game, u32 source, s32 count, u32 objects, u32 setter) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    func_0899DD60(game, address_of(local_0), a1);
+    func_0899DD60(game, address_of(local_0), source);
     u32 holder = local_0;
     if (holder == 0u) gt_core_null_object_check(game);
     float value = func_0899D164(game, holder);
@@ -84,12 +84,12 @@ static u32 apply_number_063(Game &game, u32 a1, s32 count, u32 objects, u32 sett
 
 // Property accessor (out, -, mode, objects): mode 0 boxes the float `getter` returns into *out, mode 1 passes the float
 // of the virtual +0x54 of *objects to `setter`.
-static u32 float_property_063(Game &game, u32 out, u32 a1, u32 mode, u32 objects, u32 getter, u32 setter) {
+static u32 float_property_063(Game &game, u32 out, u32 source, u32 mode, u32 objects, u32 getter, u32 setter) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
-        func_0899DD60(game, address_of(local_4), a1);
+        func_0899DD60(game, address_of(local_4), source);
         const u32 holder = local_4;
         if (holder == 0u) gt_core_null_object_check(game);
         const float value = call_address(game, getter, {holder}).f0;
@@ -100,7 +100,7 @@ static u32 float_property_063(Game &game, u32 out, u32 a1, u32 mode, u32 objects
         return gt_core_holder_destroy(game, &local_4);
     }
     if (mode != 1u) return 1u;
-    func_0899DD60(game, address_of(local_4), a1);
+    func_0899DD60(game, address_of(local_4), source);
     const u32 holder = local_4;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 object = word(game, objects);
@@ -243,23 +243,23 @@ GT_FUNCTION(0x0899CE20u, func_0899CE20, Word, (Game &game, u32, u32 a1, s32 coun
 }
 
 // (-, -, count, objects): gets a number (argument when count > 0, current one otherwise) and sets it with 0x0899D214.
-GT_FUNCTION(0x0899DDA0u, MScaleBar_decValue, Word, (Game &game, u32, u32 a1, s32 count, Ptr<Object_0899DDA0_3> objects)) {
-    return apply_number_063(game, a1, count, objects, 0x0899D214u);
+GT_FUNCTION(0x0899DDA0u, MScaleBar_decValue, Word, (Game &game, u32, u32 source, s32 count, Ptr<Object_0899DDA0_3> objects)) {
+    return apply_number_063(game, source, count, objects, 0x0899D214u);
 }
 
 // (-, -, count, objects): as 0x0899DDA0, with the setter 0x0899D174.
-GT_FUNCTION(0x0899DE64u, MScaleBar_incValue, Word, (Game &game, u32, u32 a1, s32 count, Ptr<Object_0899DDA0_3> objects)) {
-    return apply_number_063(game, a1, count, objects, 0x0899D174u);
+GT_FUNCTION(0x0899DE64u, MScaleBar_incValue, Word, (Game &game, u32, u32 source, s32 count, Ptr<Object_0899DDA0_3> objects)) {
+    return apply_number_063(game, source, count, objects, 0x0899D174u);
 }
 
 // Property accessor (out, -, mode, objects): mode 0 boxes the integer of 0x0899D044 into *out, mode 1 passes the truth of
 // the virtual +0x3C of *objects to 0x0899D050.
-GT_FUNCTION(0x0899E6A8u, func_0899E6A8, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_0899E6A8_3> objects)) {
+GT_FUNCTION(0x0899E6A8u, func_0899E6A8, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0899E6A8_3> objects)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
-        func_0899DD60(game, address_of(local_4), a1);
+        func_0899DD60(game, address_of(local_4), source);
         const Ptr<Object_0899D044> holder = local_4;
         if (holder == 0u) gt_core_null_object_check(game);
         const u32 number = func_0899D044(game, holder);
@@ -270,7 +270,7 @@ GT_FUNCTION(0x0899E6A8u, func_0899E6A8, Word, (Game &game, u32 out, u32 a1, u32 
         return gt_core_holder_destroy(game, &local_4);
     }
     if (mode != 1u) return 1u;
-    func_0899DD60(game, address_of(local_4), a1);
+    func_0899DD60(game, address_of(local_4), source);
     const Ptr<Object_0899D050> holder = local_4;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 object = objects->f0;
@@ -281,13 +281,13 @@ GT_FUNCTION(0x0899E6A8u, func_0899E6A8, Word, (Game &game, u32 out, u32 a1, u32 
 }
 
 // Float property accessor (out, -, mode, objects) with getter 0x0899D064 and setter 0x0899D06C.
-GT_FUNCTION(0x0899E7A8u, func_0899E7A8, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_0899E7A8_3> objects)) {
-    return float_property_063(game, out, a1, mode, objects, 0x0899D064u, 0x0899D06Cu);
+GT_FUNCTION(0x0899E7A8u, func_0899E7A8, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0899E7A8_3> objects)) {
+    return float_property_063(game, out, source, mode, objects, 0x0899D064u, 0x0899D06Cu);
 }
 
 // Float property accessor (out, -, mode, objects) with getter 0x0899D0C8 and setter 0x0899D0D0.
-GT_FUNCTION(0x0899E8A8u, func_0899E8A8, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_0899E7A8_3> objects)) {
-    return float_property_063(game, out, a1, mode, objects, 0x0899D0C8u, 0x0899D0D0u);
+GT_FUNCTION(0x0899E8A8u, func_0899E8A8, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0899E7A8_3> objects)) {
+    return float_property_063(game, out, source, mode, objects, 0x0899D0C8u, 0x0899D0D0u);
 }
 
 } // namespace gt::game

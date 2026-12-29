@@ -58,8 +58,8 @@ GT_FUNCTION(0x089773BCu, func_089773BC, Void, (Game &game, Ptr<Object_089771F4> 
 }
 
 // Returns the unsigned word at +0x1B0 of the object as a float divided by 60.
-GT_FUNCTION(0x089775D8u, func_089775D8, Float, (Game &game, Ptr<Object_089775D8> a0)) {
-    const u32 ticks = a0->f1B0;
+GT_FUNCTION(0x089775D8u, func_089775D8, Float, (Game &game, Ptr<Object_089775D8> self)) {
+    const u32 ticks = self->f1B0;
     return static_cast<float>(ticks) / 60.0f;
 }
 
@@ -88,8 +88,8 @@ GT_FUNCTION(0x08977754u, func_08977754, Void, (Game &game)) {
 }
 
 // Counts the nonzero words among the four at +0x19C of the object.
-GT_FUNCTION(0x08977760u, func_08977760, Word, (Game &game, Ptr<Object_08977760> a0)) {
-    const Ptr<u32> slots = address_of(a0->f19C);
+GT_FUNCTION(0x08977760u, func_08977760, Word, (Game &game, Ptr<Object_08977760> self)) {
+    const Ptr<u32> slots = address_of(self->f19C);
     u32 used = 0u;
     for (u32 index = 0u; index < 4u; ++index) {
         if (slots[index] != 0u) ++used;

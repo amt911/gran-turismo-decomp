@@ -24,9 +24,9 @@ u32 copy_range(Game &game, u32 source, u32 last, u32 destination, u32 callee) {
     return destination;
 }
 
-// walk_nodes_virtual (all its branches are taken by the routes): for each node from *a0 to *a1 (a node's word 0 is the next node, word 4 the object), vtable[offset](object, x); v0 = x.
-u32 walk_nodes_virtual(Game &game, u32 a0, u32 a1, u32 x, u32 offset) {
-    u32 node = word(game, a0);
+// walk_nodes_virtual (all its branches are taken by the routes): for each node from *self to *a1 (a node's word 0 is the next node, word 4 the object), vtable[offset](object, x); v0 = x.
+u32 walk_nodes_virtual(Game &game, u32 self, u32 a1, u32 x, u32 offset) {
+    u32 node = word(game, self);
     const u32 end = word(game, a1);
     {
         GT_FRAME(0x10u);
@@ -41,9 +41,9 @@ u32 walk_nodes_virtual(Game &game, u32 a0, u32 a1, u32 x, u32 offset) {
     return x;
 }
 
-// walk_nodes_virtual (all its branches are taken by the routes): for each node from *a0 to *a1 (a node's word 0 is the next node, word 4 the object), vtable[offset](object, x); v0 = x.
-void walk_nodes_virtual_void(Game &game, u32 a0, u32 a1, u32 x, u32 offset) {
-    u32 node = word(game, a0);
+// walk_nodes_virtual (all its branches are taken by the routes): for each node from *self to *a1 (a node's word 0 is the next node, word 4 the object), vtable[offset](object, x); v0 = x.
+void walk_nodes_virtual_void(Game &game, u32 self, u32 a1, u32 x, u32 offset) {
+    u32 node = word(game, self);
     const u32 end = word(game, a1);
     {
         GT_FRAME(0x10u);
@@ -101,13 +101,13 @@ GT_FUNCTION(0x08C250A0u, func_08C250A0, Word, (Game &game, u32 first, u32 last, 
 }
 
 // func_08C3F42C(begin*, end*, x) -> x: the nodes from *begin to *end, vtable[12](object, x) on each node's object (word +4).
-GT_FUNCTION(0x08C3F42Cu, func_08C3F42C, Void, (Game &game, Ptr<Object_08C3F42C> a0, Ptr<Object_08C3F42C_1> a1, u32 x)) {
-    walk_nodes_virtual_void(game, a0, a1, x, 12u);
+GT_FUNCTION(0x08C3F42Cu, func_08C3F42C, Void, (Game &game, Ptr<Object_08C3F42C> self, Ptr<Object_08C3F42C_1> a1, u32 x)) {
+    walk_nodes_virtual_void(game, self, a1, x, 12u);
 }
 
 // func_08C3F490(begin*, end*, x) -> x: the same with vtable[0].
-GT_FUNCTION(0x08C3F490u, func_08C3F490, Word, (Game &game, Ptr<Object_08C3F490> a0, Ptr<Object_08C3F490_1> a1, Ptr<Object_08AF1068_1> x)) {
-    return walk_nodes_virtual(game, a0, a1, x, 0u);
+GT_FUNCTION(0x08C3F490u, func_08C3F490, Word, (Game &game, Ptr<Object_08C3F490> self, Ptr<Object_08C3F490_1> a1, Ptr<Object_08AF1068_1> x)) {
+    return walk_nodes_virtual(game, self, a1, x, 0u);
 }
 
 GT_FUNCTION(0x08C3FEB8u, func_08C3FEB8, Void, (Game &game, Ptr<Object_08AF7460_1> limits, u32 p)) {

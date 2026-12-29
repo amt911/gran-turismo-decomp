@@ -243,20 +243,20 @@ GT_FUNCTION(0x08858708u, func_08858708, Word, (Game &game, u32 phase, u32 priori
     return 0xFFFFu;
 }
 
-GT_FUNCTION(0x08858764u, func_08858764, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x08858764u, func_08858764, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x0885876Cu, func_0885876C, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x0885876Cu, func_0885876C, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x08858774u, func_08858774, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x08858774u, func_08858774, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
-GT_FUNCTION(0x0885877Cu, func_0885877C, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x0885877Cu, func_0885877C, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
 GT_FUNCTION(0x08858784u, func_08858784, Word, (Game &game, Ptr<u32> out, Ptr<Object_08858784_1> source)) {
@@ -283,11 +283,11 @@ GT_FUNCTION(0x08858784u, func_08858784, Word, (Game &game, Ptr<u32> out, Ptr<Obj
     return holds;
 }
 
-GT_FUNCTION(0x08858870u, MCarObject_finalize, Word, (Game &game, u32, u32 a1)) {
+GT_FUNCTION(0x08858870u, MCarObject_finalize, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);
-        func_08858830(game, slot, a1);
+        func_08858830(game, slot, source);
         if (word(game, slot) == 0u) gt_core_null_object_check(game);
         return gt_core_holder_destroy(game, slot);
     }
@@ -301,11 +301,11 @@ GT_FUNCTION(0x088588ACu, func_088588AC, Word, (Game &game, Ptr<u32> self, u32 ar
     return func_08858784(game, self, argument_value);
 }
 
-GT_FUNCTION(0x08858958u, MCarObject_initialize, Word, (Game &game, u32, u32 a1)) {
+GT_FUNCTION(0x08858958u, MCarObject_initialize, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);
-        func_08858830(game, slot, a1);
+        func_08858830(game, slot, source);
         if (word(game, slot) == 0u) gt_core_null_object_check(game);
         return gt_core_holder_destroy(game, slot);
     }
@@ -436,10 +436,10 @@ GT_FUNCTION(0x0885AEF0u, func_0885AEF0, Word, (Game &game, Ptr<Object_0885AEF0> 
     return gt_core_holder_destroy(game, sp + 0xCu);
 }
 
-// 0x0885BBB0 (a0 = holder, a1 = a word): v0 = *a0; the word goes to *(v0 + 0xC).
-GT_FUNCTION(0x0885BBB0u, RaceOperator_set_window_max, Word, (Game &game, Ptr<Object_0885BBB0> a0, u32 a1)) {
-    const Ptr<Object_0885BBB0_result> object = a0->f0;
-    object->fC = a1;
+// 0x0885BBB0 (store = holder, value = a word): v0 = *store; the word goes to *(v0 + 0xC).
+GT_FUNCTION(0x0885BBB0u, RaceOperator_set_window_max, Word, (Game &game, Ptr<Object_0885BBB0> store, u32 value)) {
+    const Ptr<Object_0885BBB0_result> object = store->f0;
+    object->fC = value;
     return object;
 }
 
@@ -456,9 +456,9 @@ GT_FUNCTION(0x0885BBE8u, func_0885BBE8, Void, (Game &game, Ptr<Object_0885BBE8> 
 }
 
 // Templates of their families (pending members; the other members are the batch 152 rows below).
-GT_FUNCTION(0x0885BC9Cu, RaceOperator_with_ghost, Word, (Game &game, Ptr<Object_0885BC9C> a0)) {
+GT_FUNCTION(0x0885BC9Cu, RaceOperator_with_ghost, Word, (Game &game, Ptr<Object_0885BC9C> self)) {
     u32 kept_v1 = 0u;
-    kept_v1 = a0->f0;
+    kept_v1 = self->f0;
     return u8_at(game, kept_v1 + 24u);
 }
 
@@ -505,14 +505,14 @@ GT_FUNCTION(0x0885BED4u, func_0885BED4, Word, (Game &game, Ptr<Object_0885BED4> 
     return self->f0->f84;
 }
 
-// With a1 null: clears the byte at word(a0)+0x19 and returns word(a0) in v0. Otherwise copies the 0x80 bytes at a1 in groups of four words
-// into word(word(a0)+0x88), then stores the two words at a1+0x80 as the destination's first two words, and sets the byte at word(a0)+0x19 to 1
-// (v0 = 1). Leaves v1 = the word at a1+0x80.
-GT_FUNCTION(0x0885BEE0u, RaceOperator_set_race_build_parameter, Word, (Game &game, Ptr<Object_0885BEE0> a0, Ptr<Object_0885BEE0_1> a1)) {
+// With value null: clears the byte at word(operation)+0x19 and returns word(operation) in v0. Otherwise copies the 0x80 bytes at value in groups of four words
+// into word(word(operation)+0x88), then stores the two words at value+0x80 as the destination's first two words, and sets the byte at word(operation)+0x19 to 1
+// (v0 = 1). Leaves v1 = the word at value+0x80.
+GT_FUNCTION(0x0885BEE0u, RaceOperator_set_race_build_parameter, Word, (Game &game, Ptr<Object_0885BEE0> operation, Ptr<Object_0885BEE0_1> value)) {
     Ptr<Object_0885BEE0_result> result = 0u;
     Ptr<Object_0885BEE0_result> answer = 0u;
-const Ptr<Object_0885BEE0> object = a0;
-const Ptr<Object_0885BEE0_1> source = a1;
+const Ptr<Object_0885BEE0> object = operation;
+const Ptr<Object_0885BEE0_1> source = value;
 if (source == 0u) {
     answer = object->f0; result = answer;
     answer->f19 = 0u;
@@ -538,7 +538,7 @@ const u32 last_lo = end->f0;
 const u32 last_hi = end->f4;
 to->f4 = last_hi;
 to->f0 = last_lo;
-object->f0->f19 = 1u;  // word(a0) again: the copy can have written over it
+object->f0->f19 = 1u;  // word(operation) again: the copy can have written over it
     return 1u;
 }
 

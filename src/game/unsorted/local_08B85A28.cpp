@@ -25,16 +25,16 @@ void construct_copies(Game &game, u32 dest, u32 count, u32 source, u32 construct
     } while (count != done);
 }
 
-// Shared body of 0x08C3FE50 and 0x08C40D84: a0 = table base, a1 = entry count (8-byte entries), a2 = key, which is stored at sp+0.
+// Shared body of 0x08C3FE50 and 0x08C40D84: a0 = table base, count = entry count (8-byte entries), key = key, which is stored at sp+0.
 // `search` finds the first entry in [base, end) for the key; if that entry is not the end and the callee 0x08B35FD8 (entry, key)
 // answers 0, the entry is the answer, else 0.
-u32 find_keyed_entry(Game &game, u32 base, u32 a1, u32 a2, u32 a3, u32 search) {
+u32 find_keyed_entry(Game &game, u32 base, u32 count, u32 key, u32 a3, u32 search) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    const u32 end = base + (a1 << 3);
+    const u32 end = base + (count << 3);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    local_0 = a2;
+    local_0 = key;
     u32 result = 0u;
     if (base != 0u) {
         const u32 next_a2 = frame.at(0u);

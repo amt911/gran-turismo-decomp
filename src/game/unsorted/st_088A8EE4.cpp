@@ -12,8 +12,8 @@ namespace gt::game {
 using namespace structured;
 
 // Asks the object at +0xC (a1 = 0), or answers 0.0 without one.
-GT_FUNCTION(0x088A8EE4u, func_088A8EE4, Float, (Game &game, Ptr<Object_08899D84> a0)) {
-    const Ptr<Car> object = a0->fC;
+GT_FUNCTION(0x088A8EE4u, func_088A8EE4, Float, (Game &game, Ptr<Object_08899D84> self)) {
+    const Ptr<Car> object = self->fC;
     if (object == 0u) {
         return 0.0f;
     }
@@ -21,8 +21,8 @@ GT_FUNCTION(0x088A8EE4u, func_088A8EE4, Float, (Game &game, Ptr<Object_08899D84>
 }
 
 // Forwards to the object at +0xC when there is one; otherwise answers 1.
-GT_FUNCTION(0x088A9180u, func_088A9180, Word, (Game &game, Ptr<Object_08899D84> a0)) {
-    const Ptr<Car> object = a0->fC;
+GT_FUNCTION(0x088A9180u, func_088A9180, Word, (Game &game, Ptr<Object_08899D84> self)) {
+    const Ptr<Car> object = self->fC;
     if (object == 0u) {
         return 1u;
     }
@@ -30,8 +30,8 @@ GT_FUNCTION(0x088A9180u, func_088A9180, Word, (Game &game, Ptr<Object_08899D84> 
 }
 
 // Forwards to the object at +0xC when there is one; otherwise answers 1.
-GT_FUNCTION(0x088A91D4u, func_088A91D4, Word, (Game &game, Ptr<Object_08899D84> a0)) {
-    const Ptr<Car> object = a0->fC;
+GT_FUNCTION(0x088A91D4u, func_088A91D4, Word, (Game &game, Ptr<Object_08899D84> self)) {
+    const Ptr<Car> object = self->fC;
     if (object == 0u) {
         return 1u;
     }

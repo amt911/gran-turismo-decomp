@@ -21,11 +21,11 @@ u32 byte_swap_word(u32 value) {
 
 // 0x08842804: the same reader over a halfword table at +0x70, indexed by two bytes per entry. The loaded halfword (`lhu`,
 // zero-extended) is byte-reversed as a word (`wsbw`), then shifted right 16 (arithmetic, in the call's delay slot), as the asm does.
-GT_FUNCTION(0x08842804u, MReplayInfo_getResultOrder, Word, (Game &game, u32 text, u32 a1, u32 count, Ptr<Object_08842804_3> holder)) {
+GT_FUNCTION(0x08842804u, MReplayInfo_getResultOrder, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_08842804_3> holder)) {
     u32 kept_v1 = 0u;
     GT_FRAME(0x30u);
     const u32 handle = frame.at(0u) + 4u;
-    func_088418B4(game, handle, a1);
+    func_088418B4(game, handle, source);
     const Ptr<Object_0881B068> owner = word(game, handle);
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885CCDC_2> object = func_0884177C(game, owner);

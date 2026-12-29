@@ -21,10 +21,10 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_08904A04(this, a1, p): y = p[1]; unless y < this[9] (the float at +0x24): f = min(y, this[0xC]) (this[0xC] is +0x30), and func_089041C8(this, a1, this + 0x20, &v, &w, 0, the halfword at +0x4C minus 1, 0) runs with the
+// func_08904A04(this, context, p): y = p[1]; unless y < this[9] (the float at +0x24): f = min(y, this[0xC]) (this[0xC] is +0x30), and func_089041C8(this, context, this + 0x20, &v, &w, 0, the halfword at +0x4C minus 1, 0) runs with the
 // frame v = {p[0], f, p[2]} and w = {p[0], this[9], p[2]}. v0 = 0 when y < this[9], else the call's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): y below the limit (the `bc1t` lands on the epilogue with v0 = 0 from its delay slot).
-GT_FUNCTION(0x08904A04u, func_08904A04, Word, (Game &game, Ptr<Object_08903350> self, Ptr<Object_088D2D10_1> a1, Ptr<Vector3> vector)) {
+GT_FUNCTION(0x08904A04u, func_08904A04, Word, (Game &game, Ptr<Object_08903350> self, Ptr<Object_088D2D10_1> context, Ptr<Vector3> vector)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float[3], local_0, 0u);
     GT_LOCAL(float[3], local_C, 0xCu);
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08904A04u, func_08904A04, Word, (Game &game, Ptr<Object_08903350> 
     local_C[1] = limit;
     local_C[2] = z;
     local_0[2] = z;
-    return func_089041C8(game, self, a1, address_of(self->f20), &local_0[0], &local_C[0], 0u, count, 0u);
+    return func_089041C8(game, self, context, address_of(self->f20), &local_0[0], &local_C[0], 0u, count, 0u);
 }
 
 // func_08904E08(self, point, cache; float result): the best fractional position of `point` over the polyline records of a group. cache +4 (a signed
@@ -208,10 +208,10 @@ GT_FUNCTION(0x08905974u, func_08905974, Float, (Game &game, Ptr<float> a0)) {
     return value;
 }
 
-GT_FUNCTION(0x0890599Cu, func_0890599C, Void, (Game &game, Ptr<Object_0890599C> a0)) {
+GT_FUNCTION(0x0890599Cu, func_0890599C, Void, (Game &game, Ptr<Object_0890599C> value)) {
     GT_FRAME(0x10u);
     {
-        const Ptr<Object_0890599C> self = a0;
+        const Ptr<Object_0890599C> self = value;
         const u32 member = self->f0;
         if (member != 0u) {
             render::give_video_memory(game, member);
@@ -228,8 +228,8 @@ GT_FUNCTION(0x089059D4u, func_089059D4, Void, (Game &game, Ptr<Object_089059D4> 
     func_0890599C(game, address_of(self->f98));
 }
 
-GT_FUNCTION(0x08905A94u, func_08905A94, Void, (Game &game, Ptr<Object_089059D4> self, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x08905A94u, func_08905A94, Void, (Game &game, Ptr<Object_089059D4> self, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     {
         GT_FRAME(0x10u);
         func_08905A18(game, self->f48);
@@ -269,7 +269,7 @@ GT_FUNCTION(0x089061D0u, func_089061D0, Void, (Game &game, Ptr<Object_0890153C> 
     func_08906160(game, pointer_cast<Object_08906160>(self->f48.f0));
 }
 
-GT_FUNCTION(0x08906304u, func_08906304, Float, (Game &game, Ptr<Vector4> a0, Ptr<Object_08885790_position> a1)) {
+GT_FUNCTION(0x08906304u, func_08906304, Float, (Game &game, Ptr<Vector4> self, Ptr<Object_08885790_position> object)) {
     float answer_4 = 0.0f;
     float answer_3 = 0.0f;
     float answer_2 = 0.0f;
@@ -278,15 +278,15 @@ GT_FUNCTION(0x08906304u, func_08906304, Float, (Game &game, Ptr<Vector4> a0, Ptr
     float kept_f3 = 0.0f;
     float kept_f2 = 0.0f;
     float kept_f1 = 0.0f;
-    kept_f1 = float_at(game, a1);
-    kept_f3 = float_of(a1->f4);
-    answer = a0->x;
-    kept_f2 = a0->y;
-    kept_f4 = float_of(a1->f8);
+    kept_f1 = float_at(game, object);
+    kept_f3 = float_of(object->f4);
+    answer = self->x;
+    kept_f2 = self->y;
+    kept_f4 = float_of(object->f8);
     answer_2 = hot::psp_mul(answer, kept_f1);
     kept_f2 = hot::psp_mul(kept_f2, kept_f3);
-    kept_f1 = a0->z;
-    kept_f3 = a0->w;
+    kept_f1 = self->z;
+    kept_f3 = self->w;
     answer_3 = answer_2 + kept_f2;
     kept_f1 = hot::psp_mul(kept_f1, kept_f4);
     answer_4 = answer_3 + kept_f1;
@@ -299,8 +299,8 @@ GT_FUNCTION(0x0890633Cu, func_0890633C, Void, (Game &)) {
 GT_FUNCTION(0x08906344u, func_08906344, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x0890634Cu, func_0890634C, Void, (Game &game, u32 a0)) {
-    g_08CE9F3C = a0;
+GT_FUNCTION(0x0890634Cu, func_0890634C, Void, (Game &game, u32 value)) {
+    g_08CE9F3C = value;
 }
 
 GT_FUNCTION(0x08906358u, func_08906358, Void, (Game &)) {
@@ -318,20 +318,20 @@ GT_FUNCTION(0x08906370u, func_08906370, Word, (Game &)) {
 }
 
 // func_0890638C(this, x): stores x at +0x154 of *this.
-GT_FUNCTION(0x0890638Cu, func_0890638C, Void, (Game &game, Ptr<Object_08906378> a0, float f0)) {
-    const Ptr<Object_0890638C_object> object = a0->f0;
+GT_FUNCTION(0x0890638Cu, func_0890638C, Void, (Game &game, Ptr<Object_08906378> self, float f0)) {
+    const Ptr<Object_0890638C_object> object = self->f0;
     object->f154 = std::bit_cast<u32>(f0);
 }
 
 // func_08906398(holder) -> the byte at +0x158 of the object it points to.
-GT_FUNCTION(0x08906398u, func_08906398, Word, (Game &game, Ptr<Object_08906378> a0)) {
-    return a0->f0->f158;
+GT_FUNCTION(0x08906398u, func_08906398, Word, (Game &game, Ptr<Object_08906378> self)) {
+    return self->f0->f158;
 }
 
-// 0x089063A8: reads the 48-byte entry a2 of a0's table at +0x30 and tests its halfword at +0x2E: for a1 == 2 returns 1 when
+// 0x089063A8: reads the 48-byte entry a2 of table's table at +0x30 and tests its halfword at +0x2E: for a1 == 2 returns 1 when
 // bit 2 (0x4) is clear, for a1 == 1 when bit 3 (0x8) is clear, and 1 for any other a1 (leaf, no calls).
-GT_FUNCTION(0x089063A8u, func_089063A8, Word, (Game &game, Ptr<Object_088853F0_1> a0, u32 kind, u32 a2)) {
-    const Ptr<Object_089063A8_entry> entry = a0->f30 + ((a2 << 6) - (a2 << 4));
+GT_FUNCTION(0x089063A8u, func_089063A8, Word, (Game &game, Ptr<Object_088853F0_1> table, u32 kind, u32 a2)) {
+    const Ptr<Object_089063A8_entry> entry = table->f30 + ((a2 << 6) - (a2 << 4));
     if (kind == 2u) {
         return (entry->f2E & 0x4u) == 0u ? 1u : 0u;
     } else if (kind == 1u) {

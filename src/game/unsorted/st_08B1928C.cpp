@@ -20,10 +20,10 @@ namespace gt::game {
 
 using namespace structured;
 
-// Looks up the name (a1) in the scope's list at scope+0xC using strcmp; on a miss, with a2 (low byte) set, retries in the
+// Looks up the name (a1) in the scope's list at scope+0xC using strcmp; on a miss, with recurse_word (low byte) set, retries in the
 // parent scope at scope+0x30. Returns the matching list node, or 0.
-GT_FUNCTION(0x08B1928Cu, func_08B1928C, Word, (Game &game, Ptr<Object_08B1928C> scope, Ptr<u8> name, u32 a2)) {
-    u32 recurse = a2 & 0xFFu;
+GT_FUNCTION(0x08B1928Cu, func_08B1928C, Word, (Game &game, Ptr<Object_08B1928C> scope, Ptr<u8> name, u32 recurse_word)) {
+    u32 recurse = recurse_word & 0xFFu;
     for (;;) {
         GT_FRAME(0x20u);
         Ptr<Object_08B1928C_result> entry = scope->fC;
@@ -99,12 +99,12 @@ GT_FUNCTION(0x08B1A5E8u, func_08B1A5E8, Void, (Game &game, u32 phase, u32 priori
     if (priority == 0xFFFFu) func_08B1A3F4(game, pointer_cast<Object_08B19F60>(&g_08D6896C));
 }
 
-// With mode (a0) 1 or 0 and argument (a1) 0xFFFF, runs the startup sequence for that mode and tail-calls 0x08C19CEC or 0x08C19C60;
+// With mode (value) 1 or 0 and argument (a1) 0xFFFF, runs the startup sequence for that mode and tail-calls 0x08C19CEC or 0x08C19C60;
 // otherwise returns 0xFFFF for mode 1/0 and 1 for any other mode.
-GT_FUNCTION(0x08B1A904u, func_08B1A904, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x08B1A904u, func_08B1A904, Word, (Game &game, u32 value, u32 a1)) {
     {
         GT_FRAME(0x10u);
-        const u32 mode = a0;
+        const u32 mode = value;
         const u32 argument_value = a1;
         if (mode == 1u) {
             if (argument_value != 0xFFFFu) return 0xFFFFu;

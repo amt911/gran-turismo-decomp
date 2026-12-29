@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B398CCu, func_08B398CC, Void, (Game &game, Ptr<Object_08B398CC> 
 
 // (self, -, -, record, kind): when kind is 0xC, the halfword at record + 8 is below 0x20 and the signed halfword at
 // record + 0xA is non-negative, tail-calls 0x08B40B48 with a1 = the first and a2 = the second.
-GT_FUNCTION(0x08B40BE0u, func_08B40BE0, Void, (Game &game, Ptr<Object_08B08450> a0, u32, u32, Ptr<Object_08B40BE0_3> record, u32 a4)) {
+GT_FUNCTION(0x08B40BE0u, func_08B40BE0, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B40BE0_3> record, u32 a4)) {
     if (a4 != 0xCu) return;
     const u32 field = record->f8;
     if (field >= 0x20u) {
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08B40BE0u, func_08B40BE0, Void, (Game &game, Ptr<Object_08B08450> 
     }
     const s32 offset = record->fA;
     if (offset < 0) return;
-    func_08B40B48(game, a0, field, static_cast<u32>(offset));
+    func_08B40B48(game, self, field, static_cast<u32>(offset));
 }
 
 // (self, a1, -, -, kind, -, t2, t3): when kind is 0xC, calls 0x08B3F098 on self + 0x8DC with t2, t3; a non-null record gets
@@ -138,9 +138,9 @@ GT_FUNCTION(0x08B4135Cu, func_08B4135C, Void, (Game &game, Ptr<Object_08B08450> 
 
 // (self, -, -, record, kind): when kind is 0xC, finds among the records at self + 0x454 (flag byte at +0x400, key at +0x200)
 // one whose key is the halfword at record + 8, and stores the halfword at record + 0xA at +0x16 of its object.
-GT_FUNCTION(0x08B416B0u, func_08B416B0, Void, (Game &game, Ptr<Object_08B416B0> a0, u32, u32, Ptr<Object_08B416B0_3> record, u32 a4)) {
+GT_FUNCTION(0x08B416B0u, func_08B416B0, Void, (Game &game, Ptr<Object_08B416B0> self, u32, u32, Ptr<Object_08B416B0_3> record, u32 a4)) {
     if (a4 != 0xCu) return;
-    const Ptr<Object_08B416B0_base> base = address_of(a0->f454);
+    const Ptr<Object_08B416B0_base> base = address_of(self->f454);
     const u32 count = base->f480;
     if (count == 0u) return;
     const s32 key = record->f8;

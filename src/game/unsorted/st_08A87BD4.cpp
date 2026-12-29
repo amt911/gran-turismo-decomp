@@ -37,10 +37,10 @@ using namespace st_08A87BD4;
 
 // Makes a float holder from the float at self + 0x14 into a stack slot (0x08A87EEC), copies it to a1 (0x08A5BAD8)
 // when a1 is not the slot, and releases the slot.
-GT_FUNCTION(0x08A887F4u, func_08A887F4, Word, (Game &game, Ptr<Object_08A887F4> a0, u32 out)) {
+GT_FUNCTION(0x08A887F4u, func_08A887F4, Word, (Game &game, Ptr<Object_08A887F4> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    adhoc_new_float_object(game, address_of(local_0), a0->f14);
+    adhoc_new_float_object(game, address_of(local_0), self->f14);
     if (out != address_of(local_0)) {
         gt_core_holder_reset(game, out, local_0);
     }

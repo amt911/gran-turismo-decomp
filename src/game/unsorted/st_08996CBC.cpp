@@ -165,11 +165,11 @@ GT_FUNCTION(0x0899D540u, func_0899D540, Word, (Game &game, Ptr<Object_0899D044> 
 
 // Property accessor of bit 3 of the word at +0x13C of the object 0x0899DD60 finds: mode 0 stores it into the holder `out`
 // as an integer, mode 1 sets it from virtual +0x3C of the value in `values`. Other modes return 1.
-GT_FUNCTION(0x0899F4C8u, func_0899F4C8, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_0899F4C8_3> values)) {
+GT_FUNCTION(0x0899F4C8u, func_0899F4C8, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0899F4C8_3> values)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, found, 4u);
     if (mode == 0u) {
-        func_0899DD60(game, address_of(found), a1);
+        func_0899DD60(game, address_of(found), source);
         const Ptr<Object_0899F4C8_object> object = found;
         if (object == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, number, 0u);
@@ -179,7 +179,7 @@ GT_FUNCTION(0x0899F4C8u, func_0899F4C8, Word, (Game &game, u32 out, u32 a1, u32 
         return gt_core_holder_destroy(game, &found);
     }
     if (mode != 1u) return 1u;
-    func_0899DD60(game, address_of(found), a1);
+    func_0899DD60(game, address_of(found), source);
     const Ptr<Object_0899F4C8_object_v2> object = found;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = values->f0;
@@ -191,11 +191,11 @@ GT_FUNCTION(0x0899F4C8u, func_0899F4C8, Word, (Game &game, u32 out, u32 a1, u32 
 
 // Getter of bit 4 of the word at +0x13C of the object 0x0899DD60 finds: with mode (argument 2) 0, stores it into the holder
 // `out` as an integer; any other mode does nothing.
-GT_FUNCTION(0x0899F5CCu, func_0899F5CC, Void, (Game &game, u32 out, u32 a1, u32 mode)) {
+GT_FUNCTION(0x0899F5CCu, func_0899F5CC, Void, (Game &game, u32 out, u32 source, u32 mode)) {
     GT_FRAME(0x20u);
     if (mode != 0u) return;
     GT_LOCAL(u32, found, 4u);
-    func_0899DD60(game, address_of(found), a1);
+    func_0899DD60(game, address_of(found), source);
     const Ptr<Object_0899F5CC_object> object = found;
     if (object == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, number, 0u);

@@ -395,22 +395,22 @@ GT_FUNCTION(0x089D291Cu, func_089D291C, Void, (Game &game, Ptr<Object_0896E9F4_1
     gt_core_holder_destroy(game, &map.f0);
 }
 
-GT_FUNCTION(0x089D2EA8u, func_089D2EA8, Void, (Game &game, u32 a0, Ptr<Object_089D2EA8_1> a1)) {
+GT_FUNCTION(0x089D2EA8u, func_089D2EA8, Void, (Game &game, u32 a0, Ptr<Object_089D2EA8_1> object)) {
     const u32 member = a0 + 0x17Cu;
-    if (member == a1) return;
-    gt_core_holder_reset(game, member, a1->f0);
+    if (member == object) return;
+    gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x089D2FB0u, func_089D2FB0, Void, (Game &game, u32 a0, Ptr<Object_089D2FB0_1> a1)) {
+GT_FUNCTION(0x089D2FB0u, func_089D2FB0, Void, (Game &game, u32 a0, Ptr<Object_089D2FB0_1> object)) {
     const u32 member = a0 + 0x180u;
-    if (member == a1) return;
-    gt_core_holder_reset(game, member, a1->f0);
+    if (member == object) return;
+    gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x089D30B8u, func_089D30B8, Void, (Game &game, u32 a0, Ptr<Object_089D30B8_1> a1)) {
+GT_FUNCTION(0x089D30B8u, func_089D30B8, Void, (Game &game, u32 a0, Ptr<Object_089D30B8_1> object)) {
     const u32 member = a0 + 0x184u;
-    if (member == a1) return;
-    gt_core_holder_reset(game, member, a1->f0);
+    if (member == object) return;
+    gt_core_holder_reset(game, member, object->f0);
 }
 
 // Passes a member to the visitor through a temporary field descriptor, then releases its name string.

@@ -63,10 +63,10 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08827890;
 
-// Only for a positive count (a2): the text the object in the slot at a3 gives (virtual +0x3C) is looked up in the operation of
+// Only for a positive count (count): the text the object in the slot at a3 gives (virtual +0x3C) is looked up in the operation of
 // context a1; the account car parameter found (or an empty value for index -1) goes into the holder a0.
-GT_FUNCTION(0x08827890u, MRaceOperator_getSlotCarParameter, Void, (Game &game, u32 output, u32 context, u32 a2, u32 slot)) {
-    if (signed_of(a2) <= 0) return;
+GT_FUNCTION(0x08827890u, MRaceOperator_getSlotCarParameter, Void, (Game &game, u32 output, u32 context, u32 count, u32 slot)) {
+    if (signed_of(count) <= 0) return;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_0885C2C0> operation = operation_target_008(game.rt, game.ctx, frame.at(8u), context);
@@ -84,10 +84,10 @@ GT_FUNCTION(0x08827890u, MRaceOperator_getSlotCarParameter, Void, (Game &game, u
     move_holder_008(game.rt, game.ctx, output, address_of(local_4));
 }
 
-// Like 0x08827890 with the fixed car parameter, which is used without a null test: only for a positive count (a2), the
+// Like 0x08827890 with the fixed car parameter, which is used without a null test: only for a positive count (count), the
 // parameter named by the object in the slot at a3 (or an empty value for index -1) goes into the holder a0.
-GT_FUNCTION(0x088279A4u, MRaceOperator_getSlotFixedCarParameter, Void, (Game &game, u32 output, u32 context, u32 a2, u32 slot)) {
-    if (signed_of(a2) <= 0) return;
+GT_FUNCTION(0x088279A4u, MRaceOperator_getSlotFixedCarParameter, Void, (Game &game, u32 output, u32 context, u32 count, u32 slot)) {
+    if (signed_of(count) <= 0) return;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_0885C2C0> operation = operation_target_008(game.rt, game.ctx, frame.at(8u), context);

@@ -179,10 +179,10 @@ GT_FUNCTION(0x08C76328u, func_08C76328, Word, (Game &game, Ptr<Object_08C76328> 
     return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(self), from - data, to - from, object, word(game, object - 0xCu));
 }
 
-// Calls 0x08C765E8(a1, a2, a3) and stores its result in the word at a0. Returns the result.
-GT_FUNCTION(0x08C766B4u, func_08C766B4, Word, (Game &game, Ptr<Object_08C766B4> out, Ptr<u8> a1, u32 a2, u32)) {
+// Calls 0x08C765E8(begin, end, a3) and stores its result in the word at a0. Returns the result.
+GT_FUNCTION(0x08C766B4u, func_08C766B4, Word, (Game &game, Ptr<Object_08C766B4> out, Ptr<u8> begin, u32 end, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0880D054_2> result = func_08C765E8(game, a1, a2);
+    const Ptr<Object_0880D054_2> result = func_08C765E8(game, begin, end);
     out->f0 = result;
     return result;
 }
@@ -207,13 +207,13 @@ GT_FUNCTION(0x08C76AFCu, func_08C76AFC, Void, (Game &game, Ptr<Object_08C76AFC> 
 
 // Calls 0x08C7835C(a0 + 0xC), then tail-calls 0x08C54CFC(self + word(vtable - 0xC), flags) where vtable = word(self) and
 // flags is 0 if the call returned non-zero, else word(target + 0x14) | 4. v0 = vtable.
-GT_FUNCTION(0x08C78514u, func_08C78514, Word, (Game &game, Ptr<Object_08C78514> self, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08C78514u, func_08C78514, Word, (Game &game, Ptr<Object_08C78514> self, u32 name, u32 mode)) {
     u32 vtable = 0u;
     Ptr<Object_08C78514_target> target = 0u;
     u32 flags = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08C53F94> ok = func_08C7835C(game, address_of(self->fC), a1, a2);
+        const Ptr<Object_08C53F94> ok = func_08C7835C(game, address_of(self->fC), name, mode);
         vtable = self->f0;
         target = self + word(game, vtable - 0xCu);
         if (ok == 0u) flags = target->f14 | 4u;

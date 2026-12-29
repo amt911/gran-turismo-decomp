@@ -103,12 +103,12 @@ GT_FUNCTION(0x08AC2F5Cu, func_08AC2F5C, Void, (Game &game, Ptr<Object_08AC2F5C> 
 }
 
 // When the holder (a0) has a second word, tail calls virtual +0x3C of its object with that word.
-GT_FUNCTION(0x08AC2FB8u, func_08AC2FB8, Void, (Game &game, Ptr<Object_08AC2FB8> holder, float f0)) {
+GT_FUNCTION(0x08AC2FB8u, func_08AC2FB8, Void, (Game &game, Ptr<Object_08AC2FB8> holder, float speed)) {
     const u32 field_4 = holder->f4;
     if (field_4 == 0u) return;
     const Ptr<Object_08AC2FB8_object> object = holder->f0;
     const Ptr<Object_08AC2FB8_table> table = object->f0;
-    call_address(game, table->f3C, {object, field_4}, {f0});
+    call_address(game, table->f3C, {object, field_4}, {speed});
 }
 
 // Clears the record (a1), brings the source (a0) to position a2 and reads into the record with platform::dread. Returns 1 and

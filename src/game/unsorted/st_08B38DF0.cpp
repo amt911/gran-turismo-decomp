@@ -176,11 +176,11 @@ GT_FUNCTION(0x08B3ED00u, func_08B3ED00, Void, (Game &game, Ptr<Object_08B3ED00> 
     }
 }
 
-// Forwards to the handler at object+0x10, if any, with (a1, a2, word at object+0x14); returns the object otherwise.
-GT_FUNCTION(0x08B3ED24u, func_08B3ED24, Void, (Game &game, Ptr<Object_08B3ED24> object, u32 a1, u32 a2)) {
+// Forwards to the handler at object+0x10, if any, with (channel, a2, word at object+0x14); returns the object otherwise.
+GT_FUNCTION(0x08B3ED24u, func_08B3ED24, Void, (Game &game, Ptr<Object_08B3ED24> object, u32 channel, u32 a2)) {
     const u32 handler = object->f10;
     if (handler != 0u) {
-        call_address(game, handler, {a1, a2, object->f14});
+        call_address(game, handler, {channel, a2, object->f14});
     }
 }
 

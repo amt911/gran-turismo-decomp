@@ -21,32 +21,32 @@ using namespace st_08B503EC;
 
 // Evaluates 0x08B503AC(index, a, b, d) for the two indices (a1, a2): a tail call when their sum is even, else the call
 // with the float result negated.
-GT_FUNCTION(0x08B503ECu, func_08B503EC, Float, (Game &game, Ptr<float> a0, u32 index_a, u32 index_b)) {
+GT_FUNCTION(0x08B503ECu, func_08B503EC, Float, (Game &game, Ptr<float> table, u32 index_a, u32 index_b)) {
     if (((index_a + index_b) & 1u) == 0u) {
-        return func_08B503AC(game, a0, index_a, index_b);
+        return func_08B503AC(game, table, index_a, index_b);
     }
     GT_FRAME(0x10u);
-    const float result = func_08B503AC(game, a0, index_a, index_b);
+    const float result = func_08B503AC(game, table, index_a, index_b);
     return -result;
 }
 
 // Same as 0x08B503EC with worker 0x08B504F4.
-GT_FUNCTION(0x08B50660u, func_08B50660, Float, (Game &game, Ptr<u32> a0, u32 index_a, u32 index_b)) {
+GT_FUNCTION(0x08B50660u, func_08B50660, Float, (Game &game, Ptr<u32> matrix, u32 index_a, u32 index_b)) {
     if (((index_a + index_b) & 1u) == 0u) {
-        return func_08B504F4(game, a0, index_a, index_b);
+        return func_08B504F4(game, matrix, index_a, index_b);
     }
     Frame frame(game, 0x10u);
-    const float result = func_08B504F4(game, a0, index_a, index_b);
+    const float result = func_08B504F4(game, matrix, index_a, index_b);
     return -result;
 }
 
 // Same as 0x08B503EC with worker 0x08B507FC.
-GT_FUNCTION(0x08B50900u, func_08B50900, Float, (Game &game, Ptr<u32> a0, u32 index_a, u32 index_b)) {
+GT_FUNCTION(0x08B50900u, func_08B50900, Float, (Game &game, Ptr<u32> matrix, u32 index_a, u32 index_b)) {
     if (((index_a + index_b) & 1u) == 0u) {
-        return func_08B507FC(game, a0, index_a, index_b);
+        return func_08B507FC(game, matrix, index_a, index_b);
     }
     Frame frame(game, 0x10u);
-    const float result = func_08B507FC(game, a0, index_a, index_b);
+    const float result = func_08B507FC(game, matrix, index_a, index_b);
     return -result;
 }
 

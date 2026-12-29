@@ -50,24 +50,24 @@ GT_FUNCTION(0x08820B14u, func_08820B14, Word, (Game &game)) {
     return registered_object(game, &g_08CE2ADC);
 }
 
-GT_FUNCTION(0x089CF030u, func_089CF030, Word, (Game &game, Ptr<Object_0896E9F4_1> a0, u32 a1)) {
-    return record_bit(game, a0, a1, 0x20u, false, 20u, 1u);
+GT_FUNCTION(0x089CF030u, func_089CF030, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key)) {
+    return record_bit(game, self, key, 0x20u, false, 20u, 1u);
 }
 
-GT_FUNCTION(0x089CF0E0u, func_089CF0E0, Word, (Game &game, Ptr<Object_0896E9F4_1> a0, u32 a1)) {
-    return record_bit(game, a0, a1, 0x20u, false, 19u, 1u);
+GT_FUNCTION(0x089CF0E0u, func_089CF0E0, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key)) {
+    return record_bit(game, self, key, 0x20u, false, 19u, 1u);
 }
 
-GT_FUNCTION(0x089CF874u, func_089CF874, Word, (Game &game, Ptr<Object_0896E9F4_1> a0, u32 a1)) {
-    return record_bit(game, a0, a1, 0x20u, false, 18u, 1u);
+GT_FUNCTION(0x089CF874u, func_089CF874, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key)) {
+    return record_bit(game, self, key, 0x20u, false, 18u, 1u);
 }
 
-GT_FUNCTION(0x089CF924u, func_089CF924, Word, (Game &game, Ptr<Object_0896E9F4_1> a0, u32 a1)) {
-    return record_bit(game, a0, a1, 0x20u, false, 17u, 1u);
+GT_FUNCTION(0x089CF924u, func_089CF924, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key)) {
+    return record_bit(game, self, key, 0x20u, false, 17u, 1u);
 }
 
-GT_FUNCTION(0x089CFBACu, func_089CFBAC, Word, (Game &game, Ptr<Object_0896E9F4_1> a0, u32 a1)) {
-    return record_bit(game, a0, a1, 0x22u, true, 0u, 1u);
+GT_FUNCTION(0x089CFBACu, func_089CFBAC, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key)) {
+    return record_bit(game, self, key, 0x22u, true, 0u, 1u);
 }
 
 // Halfword table lookup. For a1 in 0xD..0x24 it returns the signed halfword at a0 + 2*a1 (v1 = that address). Otherwise it

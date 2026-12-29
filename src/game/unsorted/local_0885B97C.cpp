@@ -16,33 +16,33 @@ namespace {
 // Shared body of func_0885B97C and func_0885BA8C: same asm, addresses shifted only. Four optional
 // release steps on the object's fields 0x7C, 0x80, 0x84, 0x88, then an array destroy (392-byte elements, count
 // before the array), then a tail call.
-u32 release_chain_and_array(Game &game, u32 s1) {
+u32 release_chain_and_array(Game &game, u32 self) {
     GT_FRAME(0x10u);
 
-    u32 a0 = word(game, s1);
+    u32 a0 = word(game, self);
     u32 s0 = word(game, a0 + 0x7Cu);
     if (s0 != 0u) {
         func_088D5CF0(game, s0);
         func_08B64654(game, s0);
-        a0 = word(game, s1);
+        a0 = word(game, self);
     }
     s0 = word(game, a0 + 0x80u);
     if (s0 != 0u) {
         func_08894028(game, s0);
         func_08B64654(game, s0);
-        a0 = word(game, s1);
+        a0 = word(game, self);
     }
     s0 = word(game, a0 + 0x84u);
     if (s0 != 0u) {
         func_08893CC0(game, s0);
         func_08B64654(game, s0);
-        a0 = word(game, s1);
+        a0 = word(game, self);
     }
     s0 = word(game, a0 + 0x88u);
     if (s0 != 0u) {
         func_088D435C(game, s0);
         func_08B64654(game, s0);
-        a0 = word(game, s1);
+        a0 = word(game, self);
     }
 
     const u32 array = word(game, a0);
@@ -53,24 +53,24 @@ u32 release_chain_and_array(Game &game, u32 s1) {
             do {
                 end -= 0x188u;
                 func_0885D3A0(game, end);
-            } while (word(game, word(game, s1)) != end);
+            } while (word(game, word(game, self)) != end);
         }
         func_08B61FC0(game, end - 8u);
-        a0 = word(game, s1);
+        a0 = word(game, self);
     }
     func_08B64654(game, a0);
     frame.close();
-    return func_08B28DC4(game, s1 + 8u);
+    return func_08B28DC4(game, self + 8u);
 }
 
 } // namespace
 
-GT_FUNCTION(0x0885B97Cu, func_0885B97C, Word, (Game &game, Ptr<Object_0885B97C> s1)) {
-    return release_chain_and_array(game, s1);
+GT_FUNCTION(0x0885B97Cu, func_0885B97C, Word, (Game &game, Ptr<Object_0885B97C> self)) {
+    return release_chain_and_array(game, self);
 }
 
-GT_FUNCTION(0x0885BA8Cu, func_0885BA8C, Word, (Game &game, Ptr<Object_0885B97C> s1)) {
-    return release_chain_and_array(game, s1);
+GT_FUNCTION(0x0885BA8Cu, func_0885BA8C, Word, (Game &game, Ptr<Object_0885B97C> self)) {
+    return release_chain_and_array(game, self);
 }
 
 } // namespace gt::game

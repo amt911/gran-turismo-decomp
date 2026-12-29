@@ -93,8 +93,8 @@ GT_FUNCTION(0x08C44884u, func_08C44884, Word, (Game &game)) {
 }
 
 // Erases the 16-bit item at `at` from the array whose end pointer is array+4, moving the items after it down. Returns `at`.
-GT_FUNCTION(0x08C46DDCu, func_08C46DDC, Void, (Game &game, Ptr<Object_089AFA10_2> a0, Ptr<Object_08C46DDC_1> a1)) {
-    const Ptr<Object_089AFA10_2> array = a0;
+GT_FUNCTION(0x08C46DDCu, func_08C46DDC, Void, (Game &game, Ptr<Object_089AFA10_2> value, Ptr<Object_08C46DDC_1> a1)) {
+    const Ptr<Object_089AFA10_2> array = value;
     const Ptr<Object_08C46DDC_1> at = a1;
     GT_FRAME(0x10u);
     const Ptr<u8> next = address_of(at->f2);
@@ -132,9 +132,9 @@ GT_FUNCTION(0x08C49140u, func_08C49140, Void, (Game &game, Ptr<Object_08C49038> 
 }
 
 // Fills `count` consecutive 0x18-byte records starting at `dest` with a copy of the one at `source`; a null slot is skipped.
-GT_FUNCTION(0x08C4AEACu, func_08C4AEAC, Void, (Game &game, u32 slot, u32 a1, Ptr<u32> a2)) {
-    const u32 count = a1;
-    const Ptr<u32> source = a2;
+GT_FUNCTION(0x08C4AEACu, func_08C4AEAC, Void, (Game &game, u32 slot, u32 value, Ptr<u32> copy)) {
+    const u32 count = value;
+    const Ptr<u32> source = copy;
     for (u32 done = 0u; done != count; ++done, slot += 0x18u) {
         if (slot == 0u) continue;
         u32 words[6];
@@ -191,8 +191,8 @@ GT_FUNCTION(0x08C4F1B4u, func_08C4F1B4, Void, (Game &game, Ptr<Object_08C4F1B4> 
 
 // Inserts a copy of `source` before `position` in the vector (begin, end, capacity) of 0x10-byte elements
 // {text bytes +0, length +4, flags +8 / +9, word +0xC}; a full vector moves to a block of twice the elements.
-GT_FUNCTION(0x08C5086Cu, func_08C5086C, Void, (Game &game, Ptr<Object_08C5086C> a0, Ptr<Object_08C5086C_1> a1, Ptr<Object_08C5086C_2> a2)) {
-    const Ptr<Object_08C5086C> vector = a0;
+GT_FUNCTION(0x08C5086Cu, func_08C5086C, Void, (Game &game, Ptr<Object_08C5086C> header, Ptr<Object_08C5086C_1> a1, Ptr<Object_08C5086C_2> a2)) {
+    const Ptr<Object_08C5086C> vector = header;
     const Ptr<Object_08C5086C_1> position = a1;
     const Ptr<Object_08C5086C_2> source = a2;
     GT_FRAME(0x40u);

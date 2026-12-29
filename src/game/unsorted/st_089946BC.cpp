@@ -169,14 +169,14 @@ GT_FUNCTION(0x0899A984u, func_0899A984, Word, (Game &game, Ptr<Object_0899A930> 
     return methods_08CC9138;
 }
 
-// Static initialiser (a0 = 1, a1 = 0xFFFF): sets up two static objects and registers six named values, copied from the
+// Static initialiser (initialize = 1, priority = 0xFFFF): sets up two static objects and registers six named values, copied from the
 // 8-byte entries at 0x08C8C380, last entry first.
-GT_FUNCTION(0x0899AAD0u, func_0899AAD0, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x0899AAD0u, func_0899AAD0, Word, (Game &game, u32 initialize, u32 priority)) {
     u32 result = 0u;
-    if (a0 != 1u) {
+    if (initialize != 1u) {
         return 1u;
     }
-    if (a1 != 0xFFFFu) {
+    if (priority != 0xFFFFu) {
         return 0xFFFFu;
     }
     GT_FRAME(0x40u);

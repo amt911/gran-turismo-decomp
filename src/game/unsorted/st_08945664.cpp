@@ -12,9 +12,9 @@ namespace gt::game {
 using namespace structured;
 
 // The value of 0x08945EF8, scaled by 0.625 when the word at 0x08D6950C is 1.
-GT_FUNCTION(0x08945F2Cu, func_08945F2C, Float, (Game &game, Ptr<Car> a0, u32 a1)) {
+GT_FUNCTION(0x08945F2Cu, func_08945F2C, Float, (Game &game, Ptr<Car> self, u32 a1)) {
     GT_FRAME(0x10u);
-    float value = func_08945EF8(game, a0, a1);
+    float value = func_08945EF8(game, self, a1);
     if (g_08D6950C->f0 == 1u) value = value * 0.625f;
     return value;
 }

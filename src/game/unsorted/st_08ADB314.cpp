@@ -130,10 +130,10 @@ GT_FUNCTION(0x08ADC8DCu, func_08ADC8DC, Word, (Game &game, u32 self, Ptr<u32> ou
     return hits;
 }
 
-// Forwards to 0x08ADC8DC(a0, a1, 0x40, 0x08C90F28) and returns its result.
-GT_FUNCTION(0x08ADC9ACu, func_08ADC9AC, Word, (Game &game, u32 a0, Ptr<u32> a1, u32, u32, u32, u32, u32, u32)) {
+// Forwards to 0x08ADC8DC(self, output, 0x40, 0x08C90F28) and returns its result.
+GT_FUNCTION(0x08ADC9ACu, func_08ADC9AC, Word, (Game &game, u32 self, Ptr<u32> output, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    return func_08ADC8DC(game, a0, a1, 0x40u, text_08C90F28);
+    return func_08ADC8DC(game, self, output, 0x40u, text_08C90F28);
 }
 
 // a0 = self, a1 = index, a2 = output pointer. Looks up self's record 0x08C90FD0 (0x08ADB278); when it has a table at +0x28
@@ -197,9 +197,9 @@ GT_FUNCTION(0x08ADE52Cu, func_08ADE52C, Word, (Game &game, Ptr<Object_08ADDF88> 
 }
 
 // Calls 0x08ADFB98(0) and returns its result.
-GT_FUNCTION(0x08ADFC40u, func_08ADFC40, Void, (Game &game, float f0)) {
+GT_FUNCTION(0x08ADFC40u, func_08ADFC40, Void, (Game &game, float amount)) {
     GT_FRAME(0x10u);
-    func_08ADFB98(game, 0u, f0);
+    func_08ADFB98(game, 0u, amount);
 }
 
 // a0 = pointer table, a1 = count, a2 = argument. For count entries (when positive) calls 0x08ADFCEC(*table[i], a2).

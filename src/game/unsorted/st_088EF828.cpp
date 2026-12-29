@@ -99,9 +99,9 @@ GT_FUNCTION(0x088F200Cu, func_088F200C, Word, (Game &game, Ptr<Object_088F200C> 
 }
 
 // a1 = record: rotates its six floats at +0x18..+0x2C back by two, then tail-calls 0x088F2F90(a0, a1, 0x08C8A2A0 +
-// (a3 << 5), a2, a2, 4) with a3 as the new table base.
-GT_FUNCTION(0x088F3254u, func_088F3254, Void, (Game &game, Ptr<Object_088F2BA8> a0, Ptr<Object_088F2F90_1> record, u32 old_a2, u32 a3)) {
-    const Ptr<Object_088F2F90_2> table = data_08C8A2A0 + (a3 << 5);
+// (index << 5), a2, a2, 4) with index as the new table base.
+GT_FUNCTION(0x088F3254u, func_088F3254, Void, (Game &game, Ptr<Object_088F2BA8> a0, Ptr<Object_088F2F90_1> record, u32 old_a2, u32 index)) {
+    const Ptr<Object_088F2F90_2> table = data_08C8A2A0 + (index << 5);
     const float at_18 = record->f18;
     const float at_1c = record->f1C;
     const float at_20 = record->f20;

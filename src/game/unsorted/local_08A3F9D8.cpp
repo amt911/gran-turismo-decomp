@@ -111,10 +111,10 @@ GT_FUNCTION(0x08A3FA58u, func_08A3FA58, Word, (Game &game, u32 holder, u32 a1)) 
     return report_value(game, holder, a1, 0x08A3F5E4u, text_08CADA70, 0x08A85B1Cu, Reported::UnsignedByte, 0x18u, false);
 }
 
-GT_FUNCTION(0x08A601ECu, func_08A601EC, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A601EC_3> a3)) {
+GT_FUNCTION(0x08A601ECu, func_08A601EC, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A601EC_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A601EC_box> box = a3->f0;
+    const Ptr<Object_08A601EC_box> box = object->f0;
     const u32 field = operand_at(game, self + 0x14u, Operand::Word);
     if (box == 0u) gt_core_null_object_check(game);
     const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
@@ -123,10 +123,10 @@ GT_FUNCTION(0x08A601ECu, func_08A601EC, Word, (Game &game, u32 self, u32 holder,
     return gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08A86848u, func_08A86848, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A86848_3> a3)) {
+GT_FUNCTION(0x08A86848u, func_08A86848, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A86848_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A86848_box> box = a3->f0;
+    const Ptr<Object_08A86848_box> box = object->f0;
     const u32 field = operand_at(game, self + 0x14u, Operand::Word);
     if (box == 0u) gt_core_null_object_check(game);
     const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
@@ -135,10 +135,10 @@ GT_FUNCTION(0x08A86848u, func_08A86848, Word, (Game &game, u32 self, u32 holder,
     return gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08A9639Cu, func_08A9639C, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A9639C_3> a3)) {
+GT_FUNCTION(0x08A9639Cu, func_08A9639C, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A9639C_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A9639C_box> box = a3->f0;
+    const Ptr<Object_08A9639C_box> box = object->f0;
     const u32 field = operand_at(game, self + 0x14u, Operand::SignedByte);
     if (box == 0u) gt_core_null_object_check(game);
     const u32 value = call_pointer(game, box->f0->f34, {box}).v0;
@@ -151,10 +151,10 @@ GT_FUNCTION(0x08A992ACu, Array_pop, Word, (Game &game, u32 holder, u32 a1)) {
     return report_value(game, holder, a1, 0x08A98674u, text_08CB23CC, 0x08A983F0u, Reported::Object, 0u, false);
 }
 
-GT_FUNCTION(0x08AB0488u, func_08AB0488, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB0488_3> a3)) {
+GT_FUNCTION(0x08AB0488u, func_08AB0488, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB0488_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08AB0488_box> box = a3->f0;
+    const Ptr<Object_08AB0488_box> box = object->f0;
     const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedHalf);
     if (box == 0u) gt_core_null_object_check(game);
     const u32 value = call_pointer(game, box->f0->f48, {box}).v0;
@@ -163,10 +163,10 @@ GT_FUNCTION(0x08AB0488u, func_08AB0488, Word, (Game &game, u32 self, u32 holder,
     return gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08AB0508u, func_08AB0508, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB0508_3> a3)) {
+GT_FUNCTION(0x08AB0508u, func_08AB0508, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB0508_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08AB0508_box> box = a3->f0;
+    const Ptr<Object_08AB0508_box> box = object->f0;
     const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedHalf);
     if (box == 0u) gt_core_null_object_check(game);
     const u32 value = call_pointer(game, box->f0->f48, {box}).v0;

@@ -39,8 +39,8 @@ using namespace structured;
 using namespace st_088FC45C;
 
 // (object): the word at object+0x10 with its bytes reversed.
-GT_FUNCTION(0x088FDA54u, func_088FDA54, Word, (Game &game, Ptr<Object_088FDA54> a0)) {
-    return __builtin_bswap32(a0->f10);
+GT_FUNCTION(0x088FDA54u, func_088FDA54, Word, (Game &game, Ptr<Object_088FDA54> self)) {
+    return __builtin_bswap32(self->f10);
 }
 
 // (self): after 0x088FE308, 0x08963418 makes two {value, block} pairs from {0x03200000, 0x05A00000}; they are assigned to

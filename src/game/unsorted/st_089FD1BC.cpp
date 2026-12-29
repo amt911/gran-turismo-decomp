@@ -174,8 +174,8 @@ GT_FUNCTION(0x08A00E2Cu, func_08A00E2C, Void, (Game &game, Ptr<Object_08A00E2C> 
 
 // Under the lock at 0x08CF5D34, rebuilds the string held at self+0x108 from the text at +0x104 (when `force` is set or nothing is held yet),
 // then sets the word +0x114 to 1.
-GT_FUNCTION(0x08A02110u, func_08A02110, Word, (Game &game, Ptr<Object_08A02110> self, u32 a1)) {
-    const u32 force = a1 & 0xFFu;
+GT_FUNCTION(0x08A02110u, func_08A02110, Word, (Game &game, Ptr<Object_08A02110> self, u32 force_word)) {
+    const u32 force = force_word & 0xFFu;
     GT_FRAME(0x30u);
     const u32 lock = &g_08CF5D34;
     gt_libc_page_heap_heap_lock(game, lock);

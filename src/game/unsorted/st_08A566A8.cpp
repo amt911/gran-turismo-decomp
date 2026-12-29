@@ -77,11 +77,11 @@ GT_FUNCTION(0x08A569C4u, func_08A569C4, Word, (Game &game, Ptr<Object_08A54104_1
 }
 
 // Asks the helper at *holder (checked with 0x08A5BB7C(0x08CAF778)) through its virtual +0x5C into a stack holder, passes
-// it with 0x08A565C0(self, &slot, value) and releases it with 0x08A69D68(&slot). Arguments: a0 = self, a1 = holder, a2 = value.
-GT_FUNCTION(0x08A56F08u, func_08A56F08, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08A56F08_1> a1, u32 value)) {
+// it with 0x08A565C0(self, &slot, value) and releases it with 0x08A69D68(&slot). Arguments: a0 = self, object = holder, a2 = value.
+GT_FUNCTION(0x08A56F08u, func_08A56F08, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08A56F08_1> object, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 helper = a1->f0;
+    const u32 helper = object->f0;
     if (helper == 0u) gt_core_null_object_check(game);
     call_virtual(game, helper, 0x5Cu, {address_of(local_0), helper});
     func_08A565C0(game, self, address_of(local_0), value);

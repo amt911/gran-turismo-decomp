@@ -10,9 +10,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// Tail call to 0x089000C4 with self+0xC, the unchanged a1 and a2 = 0.
-GT_FUNCTION(0x0890013Cu, func_0890013C, Word, (Game &game, Ptr<Object_089000CC> a0, u32 a1)) {
-    return func_089000C4(game, address_of(a0->fC), a1, 0u);
+// Tail call to 0x089000C4 with self+0xC, the unchanged mode and a2 = 0.
+GT_FUNCTION(0x0890013Cu, func_0890013C, Word, (Game &game, Ptr<Object_089000CC> self, u32 mode)) {
+    return func_089000C4(game, address_of(self->fC), mode, 0u);
 }
 
 } // namespace gt::game

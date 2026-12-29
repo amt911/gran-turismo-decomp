@@ -14,13 +14,13 @@ using namespace structured;
 
 namespace {
 
-u32 query_slot(Game &game, u32 a0, u32 slot) {
+u32 query_slot(Game &game, u32 self, u32 slot) {
     put(game, slot, 0u);
-    return func_08A9FCD8(game, word(game, a0 + 0x14u), slot);
+    return func_08A9FCD8(game, word(game, self + 0x14u), slot);
 }
 
-u32 query_member(Game &game, u32 a0, u32 a1) {
-    return func_08B7E4CC(game, word(game, a0 + 0x14u), 0u, a1);
+u32 query_member(Game &game, u32 self, u32 a1) {
+    return func_08B7E4CC(game, word(game, self + 0x14u), 0u, a1);
 }
 
 s32 trunc_w_s(float value) {
@@ -31,31 +31,31 @@ s32 trunc_w_s(float value) {
 
 } // namespace
 
-GT_FUNCTION(0x08A6C028u, func_08A6C028, Word, (Game &game, Ptr<Object_08A6BF88> a0)) {
+GT_FUNCTION(0x08A6C028u, func_08A6C028, Word, (Game &game, Ptr<Object_08A6BF88> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 raw = query_slot(game, a0, address_of(local_0));
+    const u32 raw = query_slot(game, self, address_of(local_0));
     return static_cast<u32>(static_cast<s32>(static_cast<s8>(raw)));
 }
 
-GT_FUNCTION(0x08A6C050u, func_08A6C050, Word, (Game &game, Ptr<Object_08A6BF88> a0)) {
+GT_FUNCTION(0x08A6C050u, func_08A6C050, Word, (Game &game, Ptr<Object_08A6BF88> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 raw = query_slot(game, a0, address_of(local_0));
+    const u32 raw = query_slot(game, self, address_of(local_0));
     return static_cast<u32>(static_cast<s32>(static_cast<s16>(raw)));
 }
 
-GT_FUNCTION(0x08A6C0C0u, func_08A6C0C0, Word, (Game &game, Ptr<Object_08A6BF88> a0)) {
+GT_FUNCTION(0x08A6C0C0u, func_08A6C0C0, Word, (Game &game, Ptr<Object_08A6BF88> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 raw = query_slot(game, a0, address_of(local_0));
+    const u32 raw = query_slot(game, self, address_of(local_0));
     return raw & 0xFFu;
 }
 
-GT_FUNCTION(0x08A6C0E8u, func_08A6C0E8, Word, (Game &game, Ptr<Object_08A6BF88> a0)) {
+GT_FUNCTION(0x08A6C0E8u, func_08A6C0E8, Word, (Game &game, Ptr<Object_08A6BF88> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 raw = query_slot(game, a0, address_of(local_0));
+    const u32 raw = query_slot(game, self, address_of(local_0));
     return raw & 0xFFFFu;
 }
 
@@ -65,21 +65,21 @@ GT_FUNCTION(0x08A6C188u, func_08A6C188, Word, (Game &game, Ptr<Object_08A6C188> 
     return static_cast<u32>(static_cast<s32>(static_cast<s8>(answer)));
 }
 
-GT_FUNCTION(0x08A6C1B0u, func_08A6C1B0, Word, (Game &game, Ptr<Object_08A6C188> a0, u32 a1)) {
+GT_FUNCTION(0x08A6C1B0u, func_08A6C1B0, Word, (Game &game, Ptr<Object_08A6C188> self, u32 a1)) {
     GT_FRAME(0x10u);
-    const u32 raw = query_member(game, a0, a1);
+    const u32 raw = query_member(game, self, a1);
     return raw & 0xFFu;
 }
 
-GT_FUNCTION(0x08A6C1D8u, func_08A6C1D8, Word, (Game &game, Ptr<Object_08A6C188> a0, u32 a1)) {
+GT_FUNCTION(0x08A6C1D8u, func_08A6C1D8, Word, (Game &game, Ptr<Object_08A6C188> self, u32 a1)) {
     GT_FRAME(0x10u);
-    const u32 raw = query_member(game, a0, a1);
+    const u32 raw = query_member(game, self, a1);
     return static_cast<u32>(static_cast<s32>(static_cast<s16>(raw)));
 }
 
-GT_FUNCTION(0x08A6C200u, func_08A6C200, Word, (Game &game, Ptr<Object_08A6C188> a0, u32 a1)) {
+GT_FUNCTION(0x08A6C200u, func_08A6C200, Word, (Game &game, Ptr<Object_08A6C188> self, u32 a1)) {
     GT_FRAME(0x10u);
-    const u32 raw = query_member(game, a0, a1);
+    const u32 raw = query_member(game, self, a1);
     return raw & 0xFFFFu;
 }
 

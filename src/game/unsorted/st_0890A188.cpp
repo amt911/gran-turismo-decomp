@@ -86,8 +86,8 @@ using namespace st_0890A188;
 // Builds a 0x16C-byte task from (a0 value, a1 four words with two shared blocks, a2 text, a3 value, t0 flag, t1 user holder,
 // t2 shared pointer {object, block}), wraps it in a control block while holding the user, and hands it on.
 GT_FUNCTION(0x0890A188u, func_0890A188, Void,
-            (Game &game, u32 field_40, Ptr<Object_0889C2C0_2> source, u32 text, u32 field_58, u32 a4, Ptr<Object_0889C2C0_5> user_holder, Ptr<Object_0890A188_6> shared)) {
-    const u32 flag = a4 & 0xFFu;
+            (Game &game, u32 field_40, Ptr<Object_0889C2C0_2> source, u32 text, u32 field_58, u32 flag_word, Ptr<Object_0889C2C0_5> user_holder, Ptr<Object_0890A188_6> shared)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_8, 8u);
     const Ptr<Object_08873ADC_node> block = shared->f4;
@@ -232,9 +232,9 @@ GT_FUNCTION(0x08915DECu, func_08915DEC, Void, (Game &game, Ptr<Object_08910B8C_1
     }
 }
 
-// Calls 0x08915E94(entry, a1, a2 & 0xFF) for each entry of the counted list at a0.
-GT_FUNCTION(0x0891601Cu, func_0891601C, Void, (Game &game, Ptr<u32> list, Ptr<Object_08898918_1> context, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+// Calls 0x08915E94(entry, a1, flag_word & 0xFF) for each entry of the counted list at a0.
+GT_FUNCTION(0x0891601Cu, func_0891601C, Void, (Game &game, Ptr<u32> list, Ptr<Object_08898918_1> context, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     const s32 count = signed_of(*list);
     if (count <= 0) {

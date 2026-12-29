@@ -10,9 +10,9 @@ using namespace structured;
 
 namespace {
 
-// func_08B0CC6C / func_08B0CCEC: the object at a0 gets its vtable, the 8-byte value at a1 and the byte a2; v0 = 0x08B0C9B8.
-u32 build_object(Game &game, u32 self, u32 source, u32 a2) {
-    const u32 flag = a2 & 0xFFu;
+// func_08B0CC6C / func_08B0CCEC: the object at a0 gets its vtable, the 8-byte value at a1 and the byte flag_word; v0 = 0x08B0C9B8.
+u32 build_object(Game &game, u32 self, u32 source, u32 flag_word) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     func_08B0CBCC(game, self);
     put(game, self, methods_08CD7B68);
@@ -31,12 +31,12 @@ u32 build_object(Game &game, u32 self, u32 source, u32 a2) {
 
 } // namespace
 
-GT_FUNCTION(0x08B0CC6Cu, func_08B0CC6C, Word, (Game &game, Ptr<Object_08B0C23C> self, u32 source, u32 a2)) {
-    return build_object(game, self, source, a2);
+GT_FUNCTION(0x08B0CC6Cu, func_08B0CC6C, Word, (Game &game, Ptr<Object_08B0C23C> self, u32 source, u32 flag_word)) {
+    return build_object(game, self, source, flag_word);
 }
 
-GT_FUNCTION(0x08B0CCECu, func_08B0CCEC, Word, (Game &game, Ptr<Object_08B0C23C> self, u32 source, u32 a2)) {
-    return build_object(game, self, source, a2);
+GT_FUNCTION(0x08B0CCECu, func_08B0CCEC, Word, (Game &game, Ptr<Object_08B0C23C> self, u32 source, u32 flag_word)) {
+    return build_object(game, self, source, flag_word);
 }
 
 } // namespace gt::game

@@ -96,10 +96,10 @@ GT_FUNCTION(0x0881A7ACu, func_0881A7AC, Word, (Game &game, Ptr<Object_0881A774> 
     return gt_libc_memset(game, address_of(entries->f0[0u]), 0u, bytes);
 }
 
-// Address of the 34-byte entry of the table at a0+0x30 whose index 0x089301C4(a2, a3) gives.
-GT_FUNCTION(0x0881A880u, func_0881A880, Word, (Game &game, Ptr<Object_0881A880> object, u32, u32 a2, u32 a3)) {
+// Address of the 34-byte entry of the table at a0+0x30 whose index 0x089301C4(key, tag) gives.
+GT_FUNCTION(0x0881A880u, func_0881A880, Word, (Game &game, Ptr<Object_0881A880> object, u32, u32 key, u32 tag)) {
     GT_FRAME(0x10u);
-    const u32 index = func_089301C4(game, a2, a3);
+    const u32 index = func_089301C4(game, key, tag);
     return object->f30 + index * 34u;
 }
 
@@ -111,9 +111,9 @@ GT_FUNCTION(0x0881A9CCu, CarCollection_get_flg, Word, (Game &game, Ptr<s32> coll
     return flags >> (bit & 31u) & 1u;
 }
 
-// Counts the cars of the 30 slots (8 bytes each, from a0+0x354) up to the first whose 64-bit car code is all ones.
-GT_FUNCTION(0x0881AF30u, CarCollection_get_car_count_favorite, Word, (Game &game, u32 a0)) {
-    const u32 slots = a0 + 0x354u;
+// Counts the cars of the 30 slots (8 bytes each, from core+0x354) up to the first whose 64-bit car code is all ones.
+GT_FUNCTION(0x0881AF30u, CarCollection_get_car_count_favorite, Word, (Game &game, u32 core)) {
+    const u32 slots = core + 0x354u;
     GT_FRAME(0x20u);
     u32 count = 0u;
     for (; count < 30u; ++count) {
@@ -136,11 +136,11 @@ GT_FUNCTION(0x0881C378u, func_0881C378, Void, (Game &game, Ptr<Object_0881C378> 
 
 // With a count a2 above 0, formats into the holder a0 the favourite of the object at *a3, picked by the number that the text
 // of 0x0881BD98 stands for.
-GT_FUNCTION(0x0881E8E4u, MCarCollection_getFavoriteByIndex, Void, (Game &game, u32 destination, u32 a1, s32 count, Ptr<Object_0881E8E4_3> object_pointer)) {
+GT_FUNCTION(0x0881E8E4u, MCarCollection_getFavoriteByIndex, Void, (Game &game, u32 destination, u32 source, s32 count, Ptr<Object_0881E8E4_3> object_pointer)) {
     GT_FRAME(0x30u);
     if (count <= 0) return;
     GT_LOCAL(u32, text_holder, 4u);
-    func_0881BD98(game, &text_holder, a1);
+    func_0881BD98(game, &text_holder, source);
     const Ptr<Object_0881B068> text = text_holder;
     if (text == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881AF04> number = func_0881B068(game, text);

@@ -21,11 +21,11 @@ namespace gt::game {
 
 using namespace structured;
 
-// a1 = destination pair: calls 0x08AA1DE8 with the frame as a1 (a0 kept), then stores the resulting two words at *a1.
-GT_FUNCTION(0x08AA1EACu, func_08AA1EAC, Void, (Game &game, Ptr<Object_08AA1DE8> a0, Ptr<Object_08AA1EAC_1> out)) {
+// a1 = destination pair: calls 0x08AA1DE8 with the frame as a1 (self kept), then stores the resulting two words at *a1.
+GT_FUNCTION(0x08AA1EACu, func_08AA1EAC, Void, (Game &game, Ptr<Object_08AA1DE8> self, Ptr<Object_08AA1EAC_1> out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08AA1DE8_1, local_0, 0u);
-    func_08AA1DE8(game, a0, &local_0);
+    func_08AA1DE8(game, self, &local_0);
     const u32 low = local_0.f0;
     const u32 high = local_0.f4;
     out->f0 = low;
@@ -40,9 +40,9 @@ GT_FUNCTION(0x08AA27A4u, func_08AA27A4, Void, (Game &game, u32 self, Ptr<Object_
     call_virtual(game, object, 0xCu, {self, object});
 }
 
-// a0 = holder: calls (*a0)->vtable[0x48](*a0) and leaves its result; a null object is reported first.
-GT_FUNCTION(0x08AA2964u, func_08AA2964, Word, (Game &game, Ptr<Object_08AA2964> a0)) {
-    const u32 object = a0->f0;
+// self = holder: calls (*self)->vtable[0x48](*self) and leaves its result; a null object is reported first.
+GT_FUNCTION(0x08AA2964u, func_08AA2964, Word, (Game &game, Ptr<Object_08AA2964> self)) {
+    const u32 object = self->f0;
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     if (object == 0u) gt_core_null_object_check(game);
@@ -111,11 +111,11 @@ GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<u32> self)) {
     func_08BE6098(game, object, text_08CB2E68, 0x08AA593Cu, 0x08AA593Cu);
 }
 
-// a0, a1 = byte value: calls 0x08AA5D2C(a0, &byte, 1) and returns its result.
-GT_FUNCTION(0x08AA5D90u, func_08AA5D90, Void, (Game &game, Ptr<Object_08AA5D2C> a0, u32 a1)) {
+// holder, argument1 = byte value: calls 0x08AA5D2C(holder, &byte, 1) and returns its result.
+GT_FUNCTION(0x08AA5D90u, func_08AA5D90, Void, (Game &game, Ptr<Object_08AA5D2C> holder, u32 argument1)) {
     GT_FRAME(0x20u);
-    put8(game, frame.at(0u), a1);
-    func_08AA5D2C(game, a0, frame.at(0u), 1u);
+    put8(game, frame.at(0u), argument1);
+    func_08AA5D2C(game, holder, frame.at(0u), 1u);
 }
 
 // self = a0, half = a1: calls 0x08AA5DB4(self, half & 0xFFFF) and returns self.

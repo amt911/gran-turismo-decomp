@@ -44,11 +44,11 @@ GT_FUNCTION(0x089DC0ECu, func_089DC0EC, Void, (Game &game)) {
 // virtual +0x7C; for each index below min(count, 4) the virtual +0x84 builds a string (sp) and the virtual +0x54 of that gives a
 // float stored in the 4-float block at sp+0x20 (initially 1.0f, with -1 at +0x30); then 0x089DB588(holder, block). Other modes do
 // nothing. v0 = the last call's result (the holder's destructor).
-GT_FUNCTION(0x089DC2C0u, func_089DC2C0, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_089DC2C0_3> objects)) {
+GT_FUNCTION(0x089DC2C0u, func_089DC2C0, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_089DC2C0_3> objects)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, holder, 0x14u);
     const u32 block = frame.at(0x20);
-    func_089DB3B4(game, address_of(holder), a1);
+    func_089DB3B4(game, address_of(holder), source);
     if (mode == 0u) {
         func_08A98C1C(game, block, 4u);
         Ptr<Object_089DA8F4> owner = holder;
@@ -438,9 +438,9 @@ GT_FUNCTION(0x089DDA80u, func_089DDA80, Void, (Game &game, Ptr<Object_0880E024_1
 
 // func_089DDC94(this) -> the item count (8-byte items) of one of two vectors at +0xEC / +0xF8, chosen
 // by bit 7 of the word at +0x140.
-GT_FUNCTION(0x089DDC94u, func_089DDC94, Word, (Game &game, Ptr<Object_0880E024_1> a0)) {
-    const u32 which = (word(game, a0 + 0x140u) >> 7) & 1u;
-    return static_cast<u32>(static_cast<s32>(a0->fEC[which].f0[1u] - a0->fEC[which].f0[0u]) >> 3);
+GT_FUNCTION(0x089DDC94u, func_089DDC94, Word, (Game &game, Ptr<Object_0880E024_1> window)) {
+    const u32 which = (word(game, window + 0x140u) >> 7) & 1u;
+    return static_cast<u32>(static_cast<s32>(window->fEC[which].f0[1u] - window->fEC[which].f0[0u]) >> 3);
 }
 
 // 0x089DDCC4 (a0 = the output list, a1 = the object; v0 = the output list): the object's flag bit 7 of +0x140 selects one of two 12-byte descriptors from +0xE0 (the list of
@@ -539,11 +539,11 @@ GT_FUNCTION(0x089DDEA4u, func_089DDEA4, Void, (Game &game, u32 output, Ptr<Objec
 }
 
 // func_089DE054(effect, n): as func_089DE1BC for the first list (bit 7; +0xEC / +0xF8).
-GT_FUNCTION(0x089DE054u, func_089DE054, Void, (Game &game, Ptr<Object_0880E024_1> effect, u32 a1)) {
+GT_FUNCTION(0x089DE054u, func_089DE054, Void, (Game &game, Ptr<Object_0880E024_1> effect, u32 value)) {
     const u32 pick = (word(game, effect + 320u) >> 7) & 1u;
     {
         Ptr<Object_089E8408_current> vector = effect + 224u + pick * 12u + 12u;
-        u32 n = a1;
+        u32 n = value;
         GT_FRAME(0x20u);
         GT_LOCAL(Object_08BF1768_3, local_0, 0u);
         const Ptr<Object_089DCCD0_begin> begin = vector->f0[0u];
@@ -556,11 +556,11 @@ GT_FUNCTION(0x089DE054u, func_089DE054, Void, (Game &game, Ptr<Object_0880E024_1
 
 // func_089DE1BC(effect, n): resizes the effect's current second list (by bit 8 of +0x140; +0x104 / +0x110)
 // to n (resize_pairs).
-GT_FUNCTION(0x089DE1BCu, func_089DE1BC, Void, (Game &game, Ptr<Object_0880E024_1> effect, u32 a1)) {
+GT_FUNCTION(0x089DE1BCu, func_089DE1BC, Void, (Game &game, Ptr<Object_0880E024_1> effect, u32 value)) {
     const u32 pick = (word(game, effect + 320u) >> 8) & 1u;
     {
         Ptr<Object_089E8408_current> vector = effect + 256u + pick * 12u + 4u;
-        u32 n = a1;
+        u32 n = value;
         GT_FRAME(0x20u);
         GT_LOCAL(Object_08BF1768_3, local_0, 0u);
         const Ptr<Object_089DCCD0_begin> begin = vector->f0[0u];
@@ -762,9 +762,9 @@ GT_FUNCTION(0x089DFA40u, func_089DFA40, Word, (Game &game, u32 self, Ptr<Object_
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
 
-// Address of the a1-th 8-byte entry at +0x1E8.
-GT_FUNCTION(0x089DFA7Cu, func_089DFA7C, Word, (Game &, u32 a0, u32 a1)) {
-    return (a1 << 3) + a0 + 0x1E8u;
+// Address of the index-th 8-byte entry at +0x1E8.
+GT_FUNCTION(0x089DFA7Cu, func_089DFA7C, Word, (Game &, u32 a0, u32 index)) {
+    return (index << 3) + a0 + 0x1E8u;
 }
 
 GT_FUNCTION(0x089DFA8Cu, func_089DFA8C, Float, (Game &)) {

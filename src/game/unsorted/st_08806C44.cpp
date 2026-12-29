@@ -53,13 +53,13 @@ GT_FUNCTION(0x08809650u, func_08809650, Word, (Game &game, Ptr<Object_08809650> 
 
 // With level > 0 builds the holder 0x0880B8F8 at sp+4, checks it (0x08C9848C) and calls 0x0880C0AC on its +0xE8 member with ref,
 // releases the holder and sets the flag to 1 (else 0); then 0x08A85B1C(out, flag), copies sp to out if out != sp (0x08A5BAD8) and releases sp.
-GT_FUNCTION(0x0880C134u, MSceneFace_setSignalHandler, Word, (Game &game, u32 out, u32 a1, s32 level, Ptr<Object_0880C0AC_1> ref)) {
+GT_FUNCTION(0x0880C134u, MSceneFace_setSignalHandler, Word, (Game &game, u32 out, u32 source, s32 level, Ptr<Object_0880C0AC_1> ref)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     u32 flag = 0u;
     if (level > 0) {
         GT_LOCAL(u32, holder, 4u);
-        func_0880B8F8(game, address_of(holder), a1);
+        func_0880B8F8(game, address_of(holder), source);
         const Ptr<Object_0880C134_object> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         func_0880C0AC(game, object->fE8, ref);
@@ -74,13 +74,13 @@ GT_FUNCTION(0x0880C134u, MSceneFace_setSignalHandler, Word, (Game &game, u32 out
 // With level > 0 builds the holder 0x0880B8F8 at sp+4, calls *ref's virtual slots 0xD8 and 0xDC (0x08C98418 null check), then
 // 0x0880BA98 on the holder object's +0xE8 with the slot 0xDC result, releases the holder and flags 1 (else 0); then 0x08A85B1C(out, flag),
 // copies sp to out if out != sp and releases sp.
-GT_FUNCTION(0x0880C1DCu, MSceneFace_setExternalEnvTextureSet, Word, (Game &game, u32 out, u32 a1, s32 level, Ptr<Object_0880C1DC_3> ref)) {
+GT_FUNCTION(0x0880C1DCu, MSceneFace_setExternalEnvTextureSet, Word, (Game &game, u32 out, u32 source, s32 level, Ptr<Object_0880C1DC_3> ref)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     u32 flag = 0u;
     if (level > 0) {
         GT_LOCAL(u32, holder, 4u);
-        func_0880B8F8(game, address_of(holder), a1);
+        func_0880B8F8(game, address_of(holder), source);
         u32 object = ref->f0;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xD8u, {object});
@@ -102,7 +102,7 @@ GT_FUNCTION(0x0880C1DCu, MSceneFace_setExternalEnvTextureSet, Word, (Game &game,
 // and sp+0x10, calls slot 0x54 of args[2] (float result), then 0x0880BB94 on the holder object's +0xE8 with the two strings and that
 // float, releases the strings and the holder and sets the flag 1 (else 0); then 0x08A85B1C(out, flag), copies sp+4 to out if out != sp+4
 // and releases sp+4.
-GT_FUNCTION(0x0880C9B8u, MSceneFace_setEntityRotateVelocityY, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0880C9B8_3> args)) {
+GT_FUNCTION(0x0880C9B8u, MSceneFace_setEntityRotateVelocityY, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_0880C9B8_3> args)) {
     GT_FRAME(0x50u);
     const u32 p0 = frame.at(0u);
     const u32 p1 = frame.at(1u);
@@ -113,7 +113,7 @@ GT_FUNCTION(0x0880C9B8u, MSceneFace_setEntityRotateVelocityY, Word, (Game &game,
     const u32 empty = &g_08D74FD0;
     u32 flag = 0u;
     if (count > 0) {
-        func_0880B8F8(game, address_of(p8), a1);
+        func_0880B8F8(game, address_of(p8), source);
         const u32 first = args->f0;
         if (first == 0u) gt_core_null_object_check(game);
         call_virtual(game, first, 0xCu, {pC, first});
@@ -149,7 +149,7 @@ GT_FUNCTION(0x0880C9B8u, MSceneFace_setEntityRotateVelocityY, Word, (Game &game,
 // sp+0xC and sp+0x10, calls slot 0x54 of objects[2] (float result), then 0x0880BAD8 on the holder object's +0xE8 with the two
 // strings and that float, releases the strings and the holder and sets the flag 1 (else 0); then 0x08A85B1C(out, flag), copies sp+4
 // to out if out != sp+4 and releases sp+4.
-GT_FUNCTION(0x0880CB68u, MSceneFace_setEntityRotateY, Word, (Game &game, u32 out, u32 a1, s32 count, Ptr<Object_0880CB68_3> objects)) {
+GT_FUNCTION(0x0880CB68u, MSceneFace_setEntityRotateY, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_0880CB68_3> objects)) {
     GT_FRAME(0x50u);
     const u32 p0 = frame.at(0u);
     const u32 p1 = frame.at(1u);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x0880CB68u, MSceneFace_setEntityRotateY, Word, (Game &game, u32 out
     const u32 empty = &g_08D74FD0;
     u32 flag = 0u;
     if (count > 0) {
-        func_0880B8F8(game, address_of(p8), a1);
+        func_0880B8F8(game, address_of(p8), source);
         const u32 object0 = objects->f0;
         if (object0 == 0u) gt_core_null_object_check(game);
         call_virtual(game, object0, 0xCu, {pC, object0});

@@ -189,14 +189,14 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
 // the four floats of the block 0x089DA904(shape) — each element replaced through a temporary holder
 // at sp+0x10 / sp+0xC / sp+8 / sp+4 that 0x08A87EEC($f12) builds — and the vector replaces *out.
 // Mode 1: the object's slot 0x7C gives a count, up to four floats are read from the sub-objects the
-// object's slot 0x84 (a0 = sp, a1 = object, a2 = index) answers, each through that object's slot
+// object's slot 0x84 (a0 = sp, source = object, a2 = index) answers, each through that object's slot
 // 0x54, into sp+0x20..sp+0x2C (all 1.0 first, sp+0x30 = -1); the shape is then updated through
 // 0x089DA90C(shape, sp+0x20). Any other mode does nothing but the shape's destruction. v0 is the
 // last call's (the shape holder's destruction at sp+0x14), not a constant.
-u32 image_shape_floats(Game &game, u32 out, u32 a1, u32 mode, u32 holder_pointer) {
+u32 image_shape_floats(Game &game, u32 out, u32 source, u32 mode, u32 holder_pointer) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, shape_slot, 0x14u);
-    func_089DB3B4(game, address_of(shape_slot), a1);  // a1 is the caller's, never set here
+    func_089DB3B4(game, address_of(shape_slot), source);  // source is the caller's, never set here
       // the asm's v0 = 1 before the mode test
     if (mode == 0u) {
         func_08A98C1C(game, frame.at(0x20u), 4u);
@@ -242,11 +242,11 @@ u32 image_shape_floats(Game &game, u32 out, u32 a1, u32 mode, u32 holder_pointer
     return gt_core_holder_destroy(game, &shape_slot);
 }
 
-u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 peer, u32 a5) {
+u32 reply_exchange(Game &game, u32 self, u32 first, u32 second, u32 third, u32 peer, u32 mode_word) {
     GT_FRAME(0x5A0u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08B3F7CC, local_8, 8u);
-    const u32 mode = a5 & 0xFFu;
+    const u32 mode = mode_word & 0xFFu;
     if (u8_at(game, self + 0x8Cu) == 0u) return 0u;   // 0x08B47A7C: no message yet, nothing to destroy
     if (signed_of(peer) < 0) return 0u;
     u32 result;
@@ -572,8 +572,8 @@ GT_FUNCTION(0x089BAF40u, func_089BAF40, Void, (Game &game, Ptr<Object_08808D54> 
     scene_lookup(game, self, argument_value);
 }
 
-GT_FUNCTION(0x089DC808u, func_089DC808, Word, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_089DC808_3> holder_pointer)) {
-    return image_shape_floats(game, out, a1, mode, holder_pointer);
+GT_FUNCTION(0x089DC808u, func_089DC808, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_089DC808_3> holder_pointer)) {
+    return image_shape_floats(game, out, source, mode, holder_pointer);
 }
 
 // reads `size` bytes into `destination` through the window that `self` keeps

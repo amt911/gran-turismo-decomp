@@ -28,8 +28,8 @@ using namespace structured;
 
 // Copy-constructs the shared pointers (8 bytes each) of [first, last) at `destination`; a null cursor only skips its source.
 // Returns the destination cursor past the last one.
-GT_FUNCTION(0x08BA9338u, func_08BA9338, Void, (Game &game, Ptr<Object_08BA9338> a0, u32 last, Ptr<Object_08BA9338_2> cursor)) {
-    for (Ptr<Object_08BA9338> source = a0; source != last; ++source, ++cursor) {
+GT_FUNCTION(0x08BA9338u, func_08BA9338, Void, (Game &game, Ptr<Object_08BA9338> value, u32 last, Ptr<Object_08BA9338_2> cursor)) {
+    for (Ptr<Object_08BA9338> source = value; source != last; ++source, ++cursor) {
         if (cursor == 0u) continue;
         cursor->f0 = source->f0;
         const u32 block = source->f4;
@@ -60,8 +60,8 @@ GT_FUNCTION(0x08BAA70Cu, func_08BAA70C, Void, (Game &game, Ptr<Object_08BAA70C> 
 
 // Copy-constructs the 0xAC-byte objects of [first, last) at `destination` (vtable 0x08CC3528 at +0xA4); a null slot only
 // skips its source. Either side may be unaligned. Returns the destination cursor past the last one.
-GT_FUNCTION(0x08BAABC8u, func_08BAABC8, Void, (Game &game, Ptr<Object_08BAABC8> a0, Ptr<Object_08BAA4E0_1> last, Ptr<Object_08BAABC8_2> slot)) {
-    for (Ptr<Object_08BAABC8> source = a0; source != last; ++source, ++slot) {
+GT_FUNCTION(0x08BAABC8u, func_08BAABC8, Void, (Game &game, Ptr<Object_08BAABC8> position, Ptr<Object_08BAA4E0_1> last, Ptr<Object_08BAABC8_2> slot)) {
+    for (Ptr<Object_08BAABC8> source = position; source != last; ++source, ++slot) {
         if (slot == 0u) continue;
         for (u32 offset = 0u; offset < 0xA0u; offset += 0x10u) {
             const u32 word0 = word(game, source + offset);
@@ -81,18 +81,18 @@ GT_FUNCTION(0x08BAABC8u, func_08BAABC8, Void, (Game &game, Ptr<Object_08BAABC8> 
 }
 
 // Adds the result of 0x08894D88 to the signed byte at a1.
-GT_FUNCTION(0x08BABCBCu, func_08BABCBC, Void, (Game &game, Ptr<Object_08894B70> a0, Ptr<s8> target)) {
+GT_FUNCTION(0x08BABCBCu, func_08BABCBC, Void, (Game &game, Ptr<Object_08894B70> self, Ptr<s8> target)) {
     GT_FRAME(0x10u);
     const s32 value = *target;
-    const u32 amount = func_08894D88(game, a0);
+    const u32 amount = func_08894D88(game, self);
     *target = static_cast<u32>(value) + amount;
 }
 
 // Adds the result of 0x08894D88 to the signed byte at a1 (same code as 0x08BABCBC).
-GT_FUNCTION(0x08BABCF4u, func_08BABCF4, Void, (Game &game, Ptr<Object_08894B70> a0, Ptr<s8> target)) {
+GT_FUNCTION(0x08BABCF4u, func_08BABCF4, Void, (Game &game, Ptr<Object_08894B70> self, Ptr<s8> target)) {
     GT_FRAME(0x10u);
     const s32 value = *target;
-    const u32 amount = func_08894D88(game, a0);
+    const u32 amount = func_08894D88(game, self);
     *target = static_cast<u32>(value) + amount;
 }
 

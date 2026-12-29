@@ -211,13 +211,13 @@ GT_FUNCTION(0x089762F4u, func_089762F4, Void, (Game &game, u32 result, Ptr<Objec
 
 // With `count` (a2) > 0: takes up to two numbers from the virtual +0x54 of objects[1] and objects[2] (a3; defaults
 // 1.0 and 0.0) and passes them with a looked-up handle to 0x089772C0.
-GT_FUNCTION(0x089780E0u, MUpdateContext_setNarrowingMode, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_089780E0_3> objects)) {
+GT_FUNCTION(0x089780E0u, MUpdateContext_setNarrowingMode, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_089780E0_3> objects)) {
     GT_FRAME(0x40u);
     if (count <= 0) return;
     GT_LOCAL(u32, target_holder, 0u);
     GT_LOCAL(u32, name_holder, 4u);
     GT_LOCAL(Object_08B20920, lookup, 8u);
-    func_08978000(game, &target_holder, a1);
+    func_08978000(game, &target_holder, source);
     func_08A6C410(game, &name_holder, address_of(objects->f0));
     func_08B20920(game, &lookup, data_08C8BDAC);
     const Ptr<Object_08A6BFFC> name = name_holder;

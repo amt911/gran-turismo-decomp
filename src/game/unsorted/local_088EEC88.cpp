@@ -251,9 +251,9 @@ u32 copy_16_byte_blocks(Game &game, u32 source, u32 target, u32 end) {
 
 } // namespace
 
-// Copies the block at a1 into a0+0x48 (0x40 bytes) and again into a0+8 from a1; stores a1 at a0, the masked a2 at +0x88; returns a0+0x48.
-GT_FUNCTION(0x088EEC88u, func_088EEC88, Word, (Game &game, Ptr<Object_088EEC88> self, Ptr<Object_088EEC88_1> source, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+// Copies the block at a1 into a0+0x48 (0x40 bytes) and again into a0+8 from a1; stores a1 at a0, the masked flag_word at +0x88; returns a0+0x48.
+GT_FUNCTION(0x088EEC88u, func_088EEC88, Word, (Game &game, Ptr<Object_088EEC88> self, Ptr<Object_088EEC88_1> source, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_088EEC88_1> inline_block = address_of(self->f48);
     if (source != 0u) {
         copy_16_byte_blocks(game, source, inline_block, source + 0x40u);

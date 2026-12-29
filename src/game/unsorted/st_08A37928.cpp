@@ -123,9 +123,9 @@ GT_FUNCTION(0x08A38128u, func_08A38128, Void, (Game &game, Ptr<Object_08A37D58> 
 }
 
 // Stores two floats at +0x14 / +0x18, runs 0x08A38D28(self, 0) and keeps the float of 0x08A38BE0(self) at +0x2C.
-GT_FUNCTION(0x08A38F98u, func_08A38F98, Void, (Game &game, Ptr<Object_08A38BE0> self, float f0, float second)) {
+GT_FUNCTION(0x08A38F98u, func_08A38F98, Void, (Game &game, Ptr<Object_08A38BE0> self, float from, float second)) {
     GT_FRAME(0x10u);
-    self->f14 = f0;
+    self->f14 = from;
     self->f18 = second;
     func_08A38D28(game, self, 0.0f);
     self->f24.f8 = func_08A38BE0(game, self);
@@ -185,8 +185,8 @@ GT_FUNCTION(0x08A39FA4u, func_08A39FA4, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // (self, flag): stores the flag byte at +0x2C and, if there is an object at +0x18, passes the flag on to it.
-GT_FUNCTION(0x08A3A4A0u, func_08A3A4A0, Void, (Game &game, Ptr<Object_08A3A4A0> self, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x08A3A4A0u, func_08A3A4A0, Void, (Game &game, Ptr<Object_08A3A4A0> self, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08ABCBEC> object = self->f18;
     self->f2C = flag;
     if (object != 0u) func_08ABCBEC(game, object, flag);

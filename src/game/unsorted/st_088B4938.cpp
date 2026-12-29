@@ -193,9 +193,9 @@ GT_FUNCTION(0x088BE9C4u, func_088BE9C4, Word, (Game &game, Ptr<Object_088BBA00_1
 }
 
 // Selects entry `index` (a0) through the virtual +0x24 of the proxy at owner[0x1C] (owner = a2); returns 0 when it answers -1,
-// else 1. Without the flag (a1) the state at owner[0x24] records the choice and blinks; with it only 0x088BF94C runs.
-GT_FUNCTION(0x088BF978u, func_088BF978, Void, (Game &game, u32 index, u32 a1, Ptr<Object_088BBA00_1> owner)) {
-    const u32 flag = a1 & 0xFFu;
+// else 1. Without the flag (flag_word) the state at owner[0x24] records the choice and blinks; with it only 0x088BF94C runs.
+GT_FUNCTION(0x088BF978u, func_088BF978, Void, (Game &game, u32 index, u32 flag_word, Ptr<Object_088BBA00_1> owner)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_088BBED4> proxy = owner->f1C;
     const Ptr<Object_088BB57C> state = owner->f24;

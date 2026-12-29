@@ -136,13 +136,13 @@ static u32 invoke_with_text_097(Game &game, u32 out, u32 value, u32 mode, u32 ar
 
 // Appends `count` words of `items` to one object's vector, then stores in `out` what 0x08AB37F0 builds from another.
 // Arguments: out, unused, count, items.
-GT_FUNCTION(0x08A6CFC0u, adhoc_init_26B010_format, Void, (Game &game, u32 out, Ptr<u32> a1, u32 count, Ptr<u32> items)) {
+GT_FUNCTION(0x08A6CFC0u, adhoc_init_26B010_format, Void, (Game &game, u32 out, Ptr<u32> source, u32 count, Ptr<u32> items)) {
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, result, 0u);
     GT_LOCAL(u32, target, 4u);
     GT_LOCAL(u32, list, 8u);
-    func_08A6C410(game, &target, a1);
+    func_08A6C410(game, &target, source);
     func_08A98A70(game, &list);
     append_words_097(game.rt, game.ctx, address_of(list), count, items);
     const Ptr<Object_08A6BF88> object = target;
@@ -155,13 +155,13 @@ GT_FUNCTION(0x08A6CFC0u, adhoc_init_26B010_format, Void, (Game &game, u32 out, P
 }
 
 // Like 0x08A6CFC0, but the result comes from 0x08AB398C, which takes the list itself. Arguments: out, unused, count, items.
-GT_FUNCTION(0x08A6D10Cu, adhoc_init_26B010_build, Void, (Game &game, u32 out, Ptr<u32> a1, u32 count, u32 items)) {
+GT_FUNCTION(0x08A6D10Cu, adhoc_init_26B010_build, Void, (Game &game, u32 out, Ptr<u32> source, u32 count, u32 items)) {
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, result, 0u);
     GT_LOCAL(u32, target, 4u);
     GT_LOCAL(Object_08AB398C_2, list, 8u);
-    func_08A6C410(game, &target, a1);
+    func_08A6C410(game, &target, source);
     func_08A98A70(game, pointer_cast<u32>(&list));
     append_words_097(game.rt, game.ctx, address_of(list), count, items);
     const Ptr<Object_08A6BFFC> object = target;

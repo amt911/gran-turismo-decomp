@@ -17,10 +17,10 @@ u32 sext(u32 value, unsigned bits) {
 
 } // namespace
 
-GT_FUNCTION(0x088D4D88u, func_088D4D88, Word, (Game &game, Ptr<Object_08861CB0_1> a0)) {
+GT_FUNCTION(0x088D4D88u, func_088D4D88, Word, (Game &game, Ptr<Object_08861CB0_1> self)) {
     Ptr<Object_088D5AA8_result> answer = 0u;
     u32 kept_v1 = 0u;
-    answer = a0->f0;
+    answer = self->f0;
     kept_v1 = sext(answer->f4E, 8u);
     return kept_v1 != 0u ? answer + 0x40u : 0u;
 }

@@ -67,9 +67,9 @@ using namespace st_0883A3DC;
 
 // Fills a table of 8-byte pairs with 0x08930338 and returns the pair of entry `index` (a3): the one at +0 for selector
 // (a2) 0, the one at +0x18 for selector 1 or 2; -1 / -1 for any other selector or when the call fails.
-GT_FUNCTION(0x0883A3DCu, func_0883A3DC, DoubleWord, (Game &game, u32 a0, u32 a1, s32 selector, u32 index)) {
+GT_FUNCTION(0x0883A3DCu, func_0883A3DC, DoubleWord, (Game &game, u32 name_low, u32 name_high, s32 selector, u32 index)) {
     GT_FRAME(0x60u);
-    if (func_08930338(game, a0, a1, frame.at(0u)) != 0u) {
+    if (func_08930338(game, name_low, name_high, frame.at(0u)) != 0u) {
         const u32 entry = frame.at(0u) + index * 8u;
         if (selector == 0) {
             return pair(word(game, entry), word(game, entry + 4u));

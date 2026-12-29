@@ -65,8 +65,8 @@ GT_FUNCTION(0x0885D950u, func_0885D950, Word, (Game &game, Ptr<Object_0885D950> 
 // Creates a node with 0x08896CD8(self + 0x5BC, third, first, fourth, flag); when one is returned its word +4 takes
 // `second`, 0x088F9480 registers it with a1 = node, a2 = first, a3 = fourth, 0x0889717C(third, node, first, fourth)
 // gates 0x088F8924(node) and the byte at +0x50 is `flag`.
-GT_FUNCTION(0x0885DF24u, func_0885DF24, Void, (Game &game, Ptr<Object_0885DDD8> self, u32 first, u32 second, Ptr<Object_0885C1D0_3> third, u32 fourth, u32 a5)) {
-    const u32 flag = a5 & 0xFFu;
+GT_FUNCTION(0x0885DF24u, func_0885DF24, Void, (Game &game, Ptr<Object_0885DDD8> self, u32 first, u32 second, Ptr<Object_0885C1D0_3> third, u32 fourth, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_088F8924> node = func_08896CD8(game, address_of(self->f5BC), third, first, fourth, flag);
     if (node == 0u) return;

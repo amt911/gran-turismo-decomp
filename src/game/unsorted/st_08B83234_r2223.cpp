@@ -132,8 +132,8 @@ using namespace st_08B83234_r2223;
 
 // Forwards a0..t1 to platform::sas_set_adsr_mode(0x08D74100, a0..t1, 0x80420000) when the module at 0x08D740F8 is up and returns its
 // answer; otherwise returns the error 0x80420100.
-GT_FUNCTION(0x08B84164u, func_08B84164, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
-    const u32 arg0 = a0, arg1 = a1, arg2 = a2, arg3 = a3;
+GT_FUNCTION(0x08B84164u, func_08B84164, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 value, u32 a4, u32 a5)) {
+    const u32 arg0 = a0, arg1 = a1, arg2 = a2, arg3 = value;
     const u32 arg4 = a4, arg5 = a5;
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{31u, 0x0u}});

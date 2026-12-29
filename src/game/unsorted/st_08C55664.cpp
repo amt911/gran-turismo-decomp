@@ -121,9 +121,9 @@ GT_FUNCTION(0x08C5DC90u, func_08C5DC90, Word, (Game &game, Ptr<Object_08B610C0> 
     return func_08B610C0(game, object);
 }
 
-// Constructor: vtable 0x08CDB870 at 0, (a1 != 0) at +4, then 0x08B5C230(this) whose result goes at +8.
-GT_FUNCTION(0x08C5E0C8u, func_08C5E0C8, Word, (Game &game, Ptr<Object_08C5A5F4> self, u32 a1)) {
-    const u32 flag = a1 != 0u ? 1u : 0u;
+// Constructor: vtable 0x08CDB870 at 0, (name != 0) at +4, then 0x08B5C230(this) whose result goes at +8.
+GT_FUNCTION(0x08C5E0C8u, func_08C5E0C8, Word, (Game &game, Ptr<Object_08C5A5F4> self, u32 name)) {
+    const u32 flag = name != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
     self->f0 = methods_08CDB870;

@@ -205,8 +205,8 @@ GT_FUNCTION(0x08B7E564u, func_08B7E564, DoubleWord, (Game &game, u32 errno_out, 
     return number;
 }
 
-GT_FUNCTION(0x08B7E884u, func_08B7E884, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08B779D8(game, a0, a1);
+GT_FUNCTION(0x08B7E884u, func_08B7E884, Word, (Game &game, u32 handle, u32 object)) {
+    return func_08B779D8(game, handle, object);
 }
 
 GT_FUNCTION(0x08B7E88Cu, func_08B7E88C, Word, (Game &game, u32 code, u32 value, u32 mode)) {
@@ -222,8 +222,8 @@ GT_FUNCTION(0x08B7E89Cu, func_08B7E89C, Word, (Game &game, u32 handle, u32 buffe
 }
 
 // func_08B7E8A4(i) -> i + 32 when bit 0 of the byte at 0x08C96BD9 + i is set, else i.
-GT_FUNCTION(0x08B7E8A4u, func_08B7E8A4, Word, (Game &game, u32 a0)) {
-    return (table_08C96BD9[a0] & 1u) != 0u ? a0 + 32u : a0;
+GT_FUNCTION(0x08B7E8A4u, func_08B7E8A4, Word, (Game &game, u32 index)) {
+    return (table_08C96BD9[index] & 1u) != 0u ? index + 32u : index;
 }
 
 GT_FUNCTION(0x08B7E8C8u, func_08B7E8C8, Void, (Game &)) {

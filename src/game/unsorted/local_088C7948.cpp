@@ -39,10 +39,10 @@ u32 sprite_colour(float raw, float limit) {
 
 } // namespace
 
-// 0x088C7948 (a0 ignored, a1 = four vertices, a2 = flag): the sprite quad with alpha from raw / 8, the second vertex variant
-// when the low byte of a2 is set.
-GT_FUNCTION(0x088C7948u, func_088C7948, Void, (Game &game, Ptr<Object_088C7948>, Ptr<Object_088C7948_1> vertices, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+// 0x088C7948 (a0 ignored, a1 = four vertices, flag_word = flag): the sprite quad with alpha from raw / 8, the second vertex variant
+// when the low byte of flag_word is set.
+GT_FUNCTION(0x088C7948u, func_088C7948, Void, (Game &game, Ptr<Object_088C7948>, Ptr<Object_088C7948_1> vertices, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x90u);
     vertices->fC = 1.0f;
     render::transform_vector_with(game, 0u, frame.at(0u), vertices, 0u, 0u);

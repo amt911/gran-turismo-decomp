@@ -90,9 +90,9 @@ GT_FUNCTION(0x089A41A8u, func_089A41A8, Word, (Game &game, Ptr<Object_089A41A8> 
 }
 
 // Object (argument 0): answers whether 0x08BF63A8 on the container at +0x16C returns something other than the address at +0x170.
-GT_FUNCTION(0x089A4250u, func_089A4250, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> a1)) {
+GT_FUNCTION(0x089A4250u, func_089A4250, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> key)) {
     GT_FRAME(0x10u);
-    const u32 found = func_08BF63A8(game, address_of(self->f16C), a1);
+    const u32 found = func_08BF63A8(game, address_of(self->f16C), key);
     return found != self + 0x170u ? 1u : 0u;
 }
 

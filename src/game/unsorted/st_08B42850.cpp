@@ -154,10 +154,10 @@ GT_FUNCTION(0x08B43A38u, func_08B43A38, Void, (Game &game, Ptr<Object_08B08450> 
     }
 }
 
-// Selects entry a1 (< 0x20) of the object: 0 when it is the current id or already in use, else applies it (virtual +0xA0 true: 0x08B40B48
+// Selects entry value (< 0x20) of the object: 0 when it is the current id or already in use, else applies it (virtual +0xA0 true: 0x08B40B48
 // and 0x08B43370, answer 1) or reports it through 0x08B429D0.
-GT_FUNCTION(0x08B44420u, func_08B44420, Word, (Game &game, Ptr<Object_08B08450> object, u32 a1)) {
-    const s32 index = static_cast<s16>(a1);
+GT_FUNCTION(0x08B44420u, func_08B44420, Word, (Game &game, Ptr<Object_08B08450> object, u32 value)) {
+    const s32 index = static_cast<s16>(value);
     GT_FRAME(0x30u);
     const Ptr<s16> slot = address_of(object->f948[index]);
     if (index >= 0x20) {

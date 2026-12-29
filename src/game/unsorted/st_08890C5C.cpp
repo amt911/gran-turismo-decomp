@@ -35,11 +35,11 @@ using namespace st_08890C5C;
 
 // Resolves the entry of `self` (a0) through 0x08890AC0 and its record through 0x0888F548; when the record's flags (+4,
 // big-endian) are zero, adds the word at self+0 to the big-endian word at first+8; answers that value big-endian.
-GT_FUNCTION(0x08890C5Cu, func_08890C5C, Word, (Game &game, Ptr<u32> self, u32 a1)) {
+GT_FUNCTION(0x08890C5Cu, func_08890C5C, Word, (Game &game, Ptr<u32> self, u32 index)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    const Ptr<Object_08890C5C_first> first = func_08890AC0(game, self, a1);
+    const Ptr<Object_08890C5C_first> first = func_08890AC0(game, self, index);
     const Ptr<Object_08890C5C_answer> answer = func_0888F548(game, pointer_cast<Object_0888F53C>(self));
     u32 value = first->f8;
     if (byte_swapped_521(answer->f4) == 0u) {

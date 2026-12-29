@@ -53,10 +53,10 @@ GT_FUNCTION(0x08ABBB60u, func_08ABBB60, Word, (Game &game, Ptr<Object_08ABBB60> 
     return data_08C905F4;
 }
 
-// Forwards to virtual +0x18 of the object *a0 as (object, a0, a1, a2, the low byte of a3).
+// Forwards to virtual +0x18 of the object *a0 as (object, a0, a1, a2, the low byte of flag_word).
 // Returns 0 when a0 or the object is null.
-GT_FUNCTION(0x08ABC990u, func_08ABC990, Word, (Game &game, Ptr<Object_08ABC990> holder, u32 first, u32 second, u32 a3, float f0)) {
-    const u32 flag = a3 & 0xFFu;
+GT_FUNCTION(0x08ABC990u, func_08ABC990, Word, (Game &game, Ptr<Object_08ABC990> holder, u32 first, u32 second, u32 flag_word, float f0)) {
+    const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08ABC990_object> object = holder != 0u ? Ptr<Object_08ABC990_object>(holder->f0) : nullptr;
     if (object == 0u) {
         return 0u;

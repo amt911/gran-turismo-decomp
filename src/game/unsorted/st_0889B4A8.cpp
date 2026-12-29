@@ -58,12 +58,12 @@ using namespace structured;
 using namespace st_0889B4A8;
 
 // The body shared by 0x0889F010 and 0x0889F1DC.
-static void construct_holder_031(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5) {
-    const u32 self = a0;
+static void construct_holder_031(Game &game, u32 value, u32 a1, u32 a2, u32 a3, u32 option_word, u32 a5) {
+    const u32 self = value;
     const u32 first = a1;
     const u32 source_a = a2;
     const u32 source_b = a3;
-    const u32 option = a4 & 0xFFu;
+    const u32 option = option_word & 0xFFu;
     const u32 skip_last_step = a5 & 0xFFu;
     {
         GT_FRAME(0x30u);
@@ -138,8 +138,8 @@ GT_FUNCTION(0x0889B4A8u, func_0889B4A8, Void, (Game &game, Ptr<Object_0889A100> 
 
 // Builds a record on the stack from (first, second, x, y, the float) plus the flag bytes of (x, y) and of (y, x), and hands it
 // to 0x0889D6B8 together with target (argument 4). Does nothing when target or x is null.
-GT_FUNCTION(0x0889D738u, func_0889D738, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, Ptr<Object_0889D6B8> target, float amount)) {
-    const u32 first = a0;
+GT_FUNCTION(0x0889D738u, func_0889D738, Word, (Game &game, u32 value, u32 a1, u32 a2, u32 a3, Ptr<Object_0889D6B8> target, float amount)) {
+    const u32 first = value;
     const u32 second = a1;
     const u32 x = a2;
     const u32 y = a3;
@@ -234,9 +234,9 @@ GT_FUNCTION(0x088A045Cu, func_088A045C, Word, (Game &game, Ptr<Object_0889FC80> 
 
 // Restarts the object that entry `index` of the s16 table (self+0x10) names, if its enable byte is set and its virtual
 // +0x7C agrees; the list at self+0x54 is told before and after.
-GT_FUNCTION(0x088A1BC8u, func_088A1BC8, Word, (Game &game, Ptr<Object_08891080_2> a0, u32 a1)) {
+GT_FUNCTION(0x088A1BC8u, func_088A1BC8, Word, (Game &game, Ptr<Object_08891080_2> value, u32 a1)) {
     u32 result = 0u;
-    const Ptr<Object_08891080_2> self = a0;
+    const Ptr<Object_08891080_2> self = value;
     const u32 index = a1;
     u32 list;
     {

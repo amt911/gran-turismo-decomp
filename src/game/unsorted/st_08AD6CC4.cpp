@@ -75,9 +75,9 @@ GT_FUNCTION(0x08AD9E2Cu, func_08AD9E2C, Word, (Game &game)) {
 }
 
 // Looks up key 0x08C90C84 for argument 0 (0x08AD9E74): returns the entry's +0x28 plus its +0x38, or 0 without an entry.
-GT_FUNCTION(0x08ADA968u, func_08ADA968, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08ADA968u, func_08ADA968, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADA968_entry> entry = func_08AD9E74(game, a0, text_08C90C84);
+    const Ptr<Object_08ADA968_entry> entry = func_08AD9E74(game, index, text_08C90C84);
     Ptr<Object_0880D054_2> result = 0u;
     if (entry != 0u) {
         const u32 offset = entry->f38;
@@ -87,9 +87,9 @@ GT_FUNCTION(0x08ADA968u, func_08ADA968, Word, (Game &game, u32 a0)) {
 }
 
 // Looks up key 0x08C90C8C for argument 0 (0x08AD9E74): returns the entry's +0x28 plus its +0x3C, or 0 without an entry.
-GT_FUNCTION(0x08ADA9A0u, func_08ADA9A0, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08ADA9A0u, func_08ADA9A0, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADA9A0_entry> entry = func_08AD9E74(game, a0, text_08C90C8C);
+    const Ptr<Object_08ADA9A0_entry> entry = func_08AD9E74(game, index, text_08C90C8C);
     u32 result = 0u;
     if (entry != 0u) {
         const u32 offset = entry->f3C;
@@ -99,9 +99,9 @@ GT_FUNCTION(0x08ADA9A0u, func_08ADA9A0, Word, (Game &game, u32 a0)) {
 }
 
 // Looks up key 0x08C90CAC for argument 0 (0x08AD9E74): returns the entry's +0x2C minus its +0x40, or 0 without an entry.
-GT_FUNCTION(0x08ADAA90u, func_08ADAA90, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08ADAA90u, func_08ADAA90, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADAA90_entry> entry = func_08AD9E74(game, a0, text_08C90CAC);
+    const Ptr<Object_08ADAA90_entry> entry = func_08AD9E74(game, index, text_08C90CAC);
     u32 result = 0u;
     if (entry != 0u) {
         const u32 offset = entry->f40;
@@ -112,9 +112,9 @@ GT_FUNCTION(0x08ADAA90u, func_08ADAA90, Word, (Game &game, u32 a0)) {
 
 // Looks up key 0x08C90CCC for argument 0 (0x08AD9E74): returns the signed minimum of (+0x2C - +0x3C) and +0x40, or 0
 // without an entry.
-GT_FUNCTION(0x08ADAB3Cu, func_08ADAB3C, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08ADAB3Cu, func_08ADAB3C, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADB03C> entry = func_08AD9E74(game, a0, text_08C90CCC);
+    const Ptr<Object_08ADB03C> entry = func_08AD9E74(game, index, text_08C90CCC);
     if (entry == 0u) {
         return 0u;
     }

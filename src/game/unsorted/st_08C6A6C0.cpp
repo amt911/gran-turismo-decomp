@@ -90,8 +90,8 @@ GT_FUNCTION(0x08C6FE68u, func_08C6FE68, Word, (Game &game, u32 a0, u32 method)) 
 }
 
 // Applies the manipulator `method` to the virtual base of `self` (offset at vtable[-3]) and returns `self`.
-GT_FUNCTION(0x08C6FEA8u, func_08C6FEA8, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    const Ptr<u32> self = a0;
+GT_FUNCTION(0x08C6FEA8u, func_08C6FEA8, Word, (Game &game, Ptr<u32> value, u32 a1)) {
+    const Ptr<u32> self = value;
     const u32 method = a1;
     GT_FRAME(0x10u);
     const u32 base = self + word(game, *self - 0xCu);
@@ -134,8 +134,8 @@ GT_FUNCTION(0x08C70078u, func_08C70078, Word, (Game &game, Ptr<Object_08C70078> 
 
 // Initialises the 0x20-byte position object to invalid; if the source stream has not failed (bits 0 and 2 of +0x14), asks its
 // sink (virtual 0x10: offset 0, from the current place, output mode) for the real position. Returns the object.
-GT_FUNCTION(0x08C70444u, func_08C70444, Word, (Game &game, Ptr<Object_08C70444> a0, Ptr<Object_08C70444_1> a1)) {
-    const Ptr<Object_08C70444> object = a0;
+GT_FUNCTION(0x08C70444u, func_08C70444, Word, (Game &game, Ptr<Object_08C70444> value, Ptr<Object_08C70444_1> a1)) {
+    const Ptr<Object_08C70444> object = value;
     const Ptr<Object_08C70444_1> source = a1;
     GT_FRAME(0x50u);
     const u32 vtable = source->f0;

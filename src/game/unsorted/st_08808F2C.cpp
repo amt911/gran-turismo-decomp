@@ -49,10 +49,10 @@ using namespace st_08808F2C;
 
 // Fills the holder at `destination` from a four-entry descriptor array: looks up a node by the first object's name and the
 // second entry, selects its child list by the third, collects the children (after an optional callback at t0) that the
-// fourth entry's +0x9C method yields, attaches them to a holder (+0xA0, when the flag byte a3 is 0) and a sink (+0x88),
+// fourth entry's +0x9C method yields, attaches them to a holder (+0xA0, when the flag byte flag_word is 0) and a sink (+0x88),
 // and returns destination.
-GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08808F2C_2> array, u32 a3, u32 callback)) {
-    const u32 flag = a3 & 0xFFu;
+GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 count, Ptr<Object_08808F2C_2> array, u32 flag_word, u32 callback)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x90u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -203,20 +203,20 @@ GT_FUNCTION(0x08808F2Cu, func_08808F2C, Void, (Game &game, u32 destination, s32 
 
 // Builds into `self` (a holder) the selection of a child list through the 0x08808640 callback and flag 1; the result goes
 // through a local holder: moved into self unless self is that local, which is destroyed afterwards.
-GT_FUNCTION(0x088094DCu, adhoc_init_0049D4_loadCarArray, Word, (Game &game, u32 self, u32 a1, Ptr<Object_08808F2C_2> a2)) {
+GT_FUNCTION(0x088094DCu, adhoc_init_0049D4_loadCarArray, Word, (Game &game, u32 self, u32 count, Ptr<Object_08808F2C_2> array)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local, 0u);
-    func_08808F2C(game, address_of(local), a1, a2, 1u, 0x08808640u);
+    func_08808F2C(game, address_of(local), count, array, 1u, 0x08808640u);
     if (self != address_of(local)) gt_core_holder_reset(game, self, local);
     return gt_core_holder_destroy(game, &local);
 }
 
 // Builds into `self` (a holder) the selection of a child list through the 0x088085B8 callback and flag 0; the result goes
 // through a local holder: moved into self unless self is that local, which is destroyed afterwards.
-GT_FUNCTION(0x08809528u, adhoc_init_0049D4_loadCourseMap, Word, (Game &game, u32 self, u32 a1, Ptr<Object_08808F2C_2> a2)) {
+GT_FUNCTION(0x08809528u, adhoc_init_0049D4_loadCourseMap, Word, (Game &game, u32 self, u32 count, Ptr<Object_08808F2C_2> array)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local, 0u);
-    func_08808F2C(game, address_of(local), a1, a2, 0u, 0x088085B8u);
+    func_08808F2C(game, address_of(local), count, array, 0u, 0x088085B8u);
     if (self != address_of(local)) gt_core_holder_reset(game, self, local);
     return gt_core_holder_destroy(game, &local);
 }

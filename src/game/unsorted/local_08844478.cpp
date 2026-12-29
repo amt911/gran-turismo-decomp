@@ -141,12 +141,12 @@ u32 release_object(Game &game, u32 object) {
     return call_pointer(game, answer_2, {object}).v0;
 }
 
-// A lazily created singleton: a0 (low byte) non-zero destroys it, zero creates it when it does not exist yet. `slot` holds the
+// A lazily created singleton: destroy_word (low byte) non-zero destroys it, zero creates it when it does not exist yet. `slot` holds the
 // pointer, `size` is the allocation, `constructor` builds it; returns the pointer.
-u32 manage_singleton(Game &game, u32 a0, u32 slot, u32 size, u32 constructor, u32 message, u32 self_address) {
+u32 manage_singleton(Game &game, u32 destroy_word, u32 slot, u32 size, u32 constructor, u32 message, u32 self_address) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 destroy = a0 & 0xFFu;
+    const u32 destroy = destroy_word & 0xFFu;
     const u32 existing = word(game, slot);
     if (destroy != 0u) {
         if (existing != 0u) gt_core_object_release(game, existing);
@@ -254,8 +254,8 @@ GT_FUNCTION(0x0884F5BCu, func_0884F5BC, Void, (Game &game, Ptr<Object_0884D3E0> 
 // Sets self's vtable to 0x08CBD238, makes an 8-byte object of 0x08B62344 with 0x088A79AC (arg byte) and stores it at self+0x14.
 // Then a function-local static (guard 0x08D751E0, object 0x08D751E8 with vtable 0x08CBF2D8) is built on first use and
 // stored at self+0x18.
-GT_FUNCTION(0x08857BECu, func_08857BEC, Void, (Game &game, Ptr<Object_0881B068> self, u32 a1)) {
-    const u32 arg = a1 & 0xFFu;
+GT_FUNCTION(0x08857BECu, func_08857BEC, Void, (Game &game, Ptr<Object_0881B068> self, u32 arg_word)) {
+    const u32 arg = arg_word & 0xFFu;
     {
         GT_FRAME(0x10u);
         func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
@@ -543,16 +543,16 @@ GT_FUNCTION(0x08BDC0D0u, func_08BDC0D0, Void, (Game &game, Ptr<Object_08BDC0D0> 
     }
 }
 
-GT_FUNCTION(0x08C01CE4u, func_08C01CE4, Word, (Game &game, u32 a0)) {
-    return manage_singleton(game, a0, table_08D76DA4, 0x80u, 0x089C99DCu, text_08CA6398, 0x08C01CE4u);
+GT_FUNCTION(0x08C01CE4u, func_08C01CE4, Word, (Game &game, u32 destroy_word)) {
+    return manage_singleton(game, destroy_word, table_08D76DA4, 0x80u, 0x089C99DCu, text_08CA6398, 0x08C01CE4u);
 }
 
-GT_FUNCTION(0x08C1AA80u, func_08C1AA80, Word, (Game &game, u32 a0)) {
-    return manage_singleton(game, a0, &g_08D77158, 0x14u, 0x08A31D30u, text_08CACB38, 0x08C1AA80u);
+GT_FUNCTION(0x08C1AA80u, func_08C1AA80, Word, (Game &game, u32 destroy_word)) {
+    return manage_singleton(game, destroy_word, &g_08D77158, 0x14u, 0x08A31D30u, text_08CACB38, 0x08C1AA80u);
 }
 
-GT_FUNCTION(0x08C1B2BCu, func_08C1B2BC, Word, (Game &game, u32 a0)) {
-    return manage_singleton(game, a0, table_08D7715C, 0x28u, 0x08A35594u, text_08CACEFC, 0x08C1B2BCu);
+GT_FUNCTION(0x08C1B2BCu, func_08C1B2BC, Word, (Game &game, u32 destroy_word)) {
+    return manage_singleton(game, destroy_word, table_08D7715C, 0x28u, 0x08A35594u, text_08CACEFC, 0x08C1B2BCu);
 }
 
 } // namespace gt::game

@@ -21,24 +21,24 @@ CallResult own_call(Game &game, u32 target, std::initializer_list<u32> arguments
     return {result.v0, result.v1, result.f0};
 }
 
-// (a0 = this, a1 = a flag, a2 = an end pointer, a3 = a pointer to a member) When the flag is clear and the end is not
+// (a0 = this, child = a flag, parent = an end pointer, a3 = a pointer to a member) When the flag is clear and the end is not
 // `this + 4`, the 12-byte headers of the member and of the word at `end + 0x10` are compared with 0x08B36170 (the
 // smaller header word is the length argument). A 0x18-byte block comes from 0x08A5BC20, is initialized from the member
 // (0x08B88F44 and `second_target`) and handed to 0x08B5F2B8 with the flag, the end and `this + 4`; +0x14 counts up.
 // v0 = the block.
-u32 insert_pair(Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 second_target) {
+u32 insert_pair(Game &game, u32 self, u32 child, u32 parent, u32 a3, u32 second_target) {
     u32 kept_s5 = 0u;
     u32 kept_s4 = 0u;
     u32 kept_s3 = 0u;
     u32 kept_s6 = 0u;
     GT_FRAME(0x30u);
-    kept_s5 = a2;
+    kept_s5 = parent;
     kept_s4 = self + 4u;
     kept_s3 = a3;
     kept_s6 = 0u;
-    if (a1 == 0u && a2 != self + 4u) {
+    if (child == 0u && parent != self + 4u) {
         const u32 left = word(game, a3);
-        const u32 right = word(game, a2 + 0x10u);
+        const u32 right = word(game, parent + 0x10u);
         const u32 lhead = word(game, left - 0xCu);
         put(game, frame.at(0u), lhead);
         const u32 rhead = word(game, right - 0xCu);

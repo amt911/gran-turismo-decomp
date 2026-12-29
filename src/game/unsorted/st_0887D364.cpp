@@ -22,8 +22,8 @@ namespace gt::game {
 using namespace structured;
 
 // Tail-calls the virtual method at slot 0x24 of the child stored at this+0x50, with the child as its argument; returns when there is no child.
-GT_FUNCTION(0x0887D364u, func_0887D364, Void, (Game &game, Ptr<Object_0887D364> a0, u32 a1)) {
-    const Ptr<Object_0887D364_child> child = a0->f50;
+GT_FUNCTION(0x0887D364u, func_0887D364, Void, (Game &game, Ptr<Object_0887D364> self, u32 a1)) {
+    const Ptr<Object_0887D364_child> child = self->f50;
     if (child == 0u) return;
     const u32 method = child->f0->f24;
     call_address(game, method, {child, a1});

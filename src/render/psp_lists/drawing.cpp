@@ -384,14 +384,14 @@ GT_FUNCTION(0x08B555F8u, PspLists_set_vertices, Void, (Game &game, u32 vertices)
     append(render::base_of(vertices), render::command(Command::Vertices, vertices));
 }
 
-// Packs a0 (3 bits) and a1-a5 (2 bits each) into a word: a0 << 14 | a1 << 9 | a2 << 7 | a3 << 5 | (a4 | 4) << 2 | a5.
-GT_FUNCTION(0x08B55630u, func_08B55630, Word, (Game &, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
-    const u32 first = (a0 & 7u) << 14;
-    const u32 second = (a1 & 3u) << 9;
-    const u32 third = (a2 & 3u) << 7;
-    const u32 fourth = (a3 & 3u) << 5;
-    const u32 fifth = ((a4 & 3u) | 4u) << 2;
-    const u32 sixth = a5 & 3u;
+// Packs weights (3 bits) and weight-place (2 bits each) into a word: weights << 14 | weight << 9 | normal << 7 | colour << 5 | (texture | 4) << 2 | place.
+GT_FUNCTION(0x08B55630u, func_08B55630, Word, (Game &, u32 weights, u32 weight, u32 normal, u32 colour, u32 texture, u32 place)) {
+    const u32 first = (weights & 7u) << 14;
+    const u32 second = (weight & 3u) << 9;
+    const u32 third = (normal & 3u) << 7;
+    const u32 fourth = (colour & 3u) << 5;
+    const u32 fifth = ((texture & 3u) | 4u) << 2;
+    const u32 sixth = place & 3u;
     return first | second | third | fourth | fifth | sixth;
 }
 

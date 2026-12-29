@@ -126,10 +126,10 @@ GT_FUNCTION(0x08C3C3C8u, func_08C3C3C8, Word, (Game &game, Ptr<Object_08C3C1B4> 
     return address < base + size ? address : 0u;
 }
 
-// Constructor of the object at a0 (vtable 0x08CD6350): the base constructor 0x08B24954 with a1, a size of 8 and a2.
-GT_FUNCTION(0x08C3C4E0u, func_08C3C4E0, Void, (Game &game, Ptr<u32> self, u32 a1, u32 a2)) {
+// Constructor of the object at a0 (vtable 0x08CD6350): the base constructor 0x08B24954 with matrix, a size of 8 and a2.
+GT_FUNCTION(0x08C3C4E0u, func_08C3C4E0, Void, (Game &game, Ptr<u32> self, u32 matrix, u32 a2)) {
     GT_FRAME(0x10u);
-    func_08B24954(game, pointer_cast<Object_08B24954>(self), a1, 8u, a2);
+    func_08B24954(game, pointer_cast<Object_08B24954>(self), matrix, 8u, a2);
     *self = methods_08CD6350;
 }
 

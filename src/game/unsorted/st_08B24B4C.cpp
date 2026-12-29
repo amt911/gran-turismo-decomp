@@ -159,8 +159,8 @@ GT_FUNCTION(0x08B2A034u, func_08B2A034, Void, (Game &game, u32 color, Ptr<float>
 
 // Decodes in place a protected buffer [data, data_end) with a key, an optional extra pass (flag) and two scales, then checks the CRC-32
 // of what follows its two header words. Returns data_end - 8 when the checksum matches, else -1.
-GT_FUNCTION(0x08B2A680u, func_08B2A680, Word, (Game &game, Ptr<Object_08B2A680> data, u32 data_end, u32 key, u32 a3, float scale, float first_scale)) {
-    const u32 flag = a3 & 0xFFu;
+GT_FUNCTION(0x08B2A680u, func_08B2A680, Word, (Game &game, Ptr<Object_08B2A680> data, u32 data_end, u32 key, u32 flag_word, float scale, float first_scale)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x13E0u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08B1EDE8, local_4, 4u);
@@ -254,8 +254,8 @@ GT_FUNCTION(0x08B2C8A0u, func_08B2C8A0, Word, (Game &game, Ptr<Object_08B2C2E0> 
 
 // Moves the start of a block so that its payload (block + 0x10) is aligned: a small gap just shifts the header (+0 previous, +4 end),
 // a gap of 0x20 or more is split off and filed as a free block. Returns the block to use.
-GT_FUNCTION(0x08B2CA08u, func_08B2CA08, Word, (Game &game, Ptr<Object_08B2C2E0> pool, Ptr<Object_08B2C42C_1> block, u32 a2)) {
-    const u32 mask = a2 - 1u;
+GT_FUNCTION(0x08B2CA08u, func_08B2CA08, Word, (Game &game, Ptr<Object_08B2C2E0> pool, Ptr<Object_08B2C42C_1> block, u32 alignment)) {
+    const u32 mask = alignment - 1u;
     const u32 payload = block + 0x10u;
     const u32 aligned = (mask + payload) & ~mask;
     const u32 gap = aligned - payload;

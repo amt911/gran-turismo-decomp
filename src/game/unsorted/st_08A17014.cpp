@@ -90,9 +90,9 @@ GT_FUNCTION(0x08A17428u, func_08A17428, Void, (Game &game, u32, Ptr<Object_08A17
 }
 
 // Constructs the base of the object (a0), then clears its five words at +4..+0x14; returns what the base call returned.
-GT_FUNCTION(0x08A17C10u, func_08A17C10, Void, (Game &game, Ptr<Object_08A17C10> object, u32 a1)) {
+GT_FUNCTION(0x08A17C10u, func_08A17C10, Void, (Game &game, Ptr<Object_08A17C10> object, u32 value)) {
     GT_FRAME(0x10u);
-    func_08A17B28(game, pointer_cast<Object_08A17B28>(object), a1);
+    func_08A17B28(game, pointer_cast<Object_08A17B28>(object), value);
     object->f14 = 0u;
     object->f4 = 0u;
     object->f8 = 0u;

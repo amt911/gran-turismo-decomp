@@ -47,9 +47,9 @@ GT_FUNCTION(0x08838DA0u, func_08838DA0, Word, (Game &game)) {
     return func_08838D64(game);
 }
 
-GT_FUNCTION(0x08838DA8u, func_08838DA8, Word, (Game &game, Ptr<Object_08838DA8> a0, Ptr<Object_08838DA8_1> a1)) {
+GT_FUNCTION(0x08838DA8u, func_08838DA8, Word, (Game &game, Ptr<Object_08838DA8> object, Ptr<Object_08838DA8_1> a1)) {
     GT_FRAME(0x10u);
-    return func_08931E54(game, a0, a1);
+    return func_08931E54(game, object, a1);
 }
 
 GT_FUNCTION(0x08838DC4u, func_08838DC4, Word, (Game &game, Ptr<Object_08838DC4> self)) {
@@ -68,8 +68,8 @@ GT_FUNCTION(0x08838DCCu, func_08838DCC, Word, (Game &game, u32 phase, u32 priori
 }
 
 // Batch 158: more members of the load_then_call family (tools.family_rows), verified by synthetic cases.
-GT_FUNCTION(0x08838E28u, func_08838E28, Word, (Game &game, Ptr<Object_08838DC4> a0, Ptr<Object_08838DA8_1> a1)) {
-    const Ptr<Object_08838DA8> object = a0->f14;
+GT_FUNCTION(0x08838E28u, func_08838E28, Word, (Game &game, Ptr<Object_08838DC4> self, Ptr<Object_08838DA8_1> a1)) {
+    const Ptr<Object_08838DA8> object = self->f14;
     GT_FRAME(0x10u);
     return func_08838DA8(game, object, a1);
 }
@@ -89,20 +89,20 @@ GT_FUNCTION(0x08838E68u, func_08838E68, Word, (Game &game, Ptr<Object_08838E68> 
     return func_08838E4C(game, object, first, second, third);
 }
 
-GT_FUNCTION(0x08838E84u, func_08838E84, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x08838E84u, func_08838E84, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x08838E8Cu, func_08838E8C, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x08838E8Cu, func_08838E8C, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x08838E94u, func_08838E94, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x08838E94u, func_08838E94, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
-GT_FUNCTION(0x08838E9Cu, func_08838E9C, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x08838E9Cu, func_08838E9C, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
 GT_FUNCTION(0x08838EA4u, func_08838EA4, Word, (Game &game, u32 out, Ptr<Object_08838EA4_1> source)) {
@@ -155,10 +155,10 @@ GT_FUNCTION(0x08838FFCu, func_08838FFC, Word, (Game &game, Ptr<u32> self, u32 ot
     return func_08838F10(game, self, other);
 }
 
-GT_FUNCTION(0x08839A44u, MRaceSpec_getShuffleParams, Word, (Game &game, u32 result, u32 a1)) {
+GT_FUNCTION(0x08839A44u, MRaceSpec_getShuffleParams, Word, (Game &game, u32 result, u32 source)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, cast, 0x20u);
-    func_08838FBC(game, &cast, a1);
+    func_08838FBC(game, &cast, source);
     const Ptr<Object_08838DC4> self = cast;
     if (self == 0u) gt_core_null_object_check(game);
     const u32 record = func_08838DC4(game, self);
@@ -295,11 +295,11 @@ GT_FUNCTION(0x0883A3D4u, MSpecDB_finalize, Word, (Game &game)) {
 }
 
 // func_0883B7F8(...): func_0883B6D4(a, b, &p, &q), then func_0892C8B8(q).
-GT_FUNCTION(0x0883B7F8u, func_0883B7F8, Word, (Game &game, u32 a0, u32 a1)) {
+GT_FUNCTION(0x0883B7F8u, func_0883B7F8, Word, (Game &game, u32 count, u32 slot)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0883B6D4_2, local_0, 0u);
     GT_LOCAL(Object_0883B6D4_3, local_4, 4u);
-    (void)func_0883B6D4(game, a0, a1, &local_0, &local_4);
+    (void)func_0883B6D4(game, count, slot, &local_0, &local_4);
     return func_0892C8B8(game, local_4.f0);
 }
 
@@ -313,8 +313,8 @@ GT_FUNCTION(0x0883BA58u, MSpecDB_getDataVersion, Word, (Game &game, u32 self)) {
 }
 
 // func_088DA57C with other constants:
-GT_FUNCTION(0x0883BB48u, MSpecDB_getDataDir, Void, (Game &game, u32 a0)) {
-    MSpecDB_getVersionDir(game, a0);
+GT_FUNCTION(0x0883BB48u, MSpecDB_getDataDir, Void, (Game &game, u32 destination)) {
+    MSpecDB_getVersionDir(game, destination);
 }
 
 } // namespace gt::game

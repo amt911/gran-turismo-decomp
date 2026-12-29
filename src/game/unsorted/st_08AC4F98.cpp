@@ -40,8 +40,8 @@ using namespace structured;
 using namespace st_08AC4F98;
 
 // Sets the low byte of flag into object + 0x25B1 when the float at +0x25AC is zero, then unlocks object + 8.
-GT_FUNCTION(0x08AC4F98u, func_08AC4F98, Word, (Game &game, Ptr<Object_08AC4F98> object, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x08AC4F98u, func_08AC4F98, Word, (Game &game, Ptr<Object_08AC4F98> object, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     const u32 record = object + 8u;
     {
         GT_FRAME(0x10u);
@@ -161,8 +161,8 @@ GT_FUNCTION(0x08AC960Cu, func_08AC960C, Void, (Game &game, Ptr<Object_08AC9294> 
 
 // With both pointers non-zero, runs 0x08ABDD54 and passes its answer to 0x08B3767C(first, second, 0x08CB49A4,
 // 0x08CB49AC, answer) and returns 0; else returns 0x80001000.
-GT_FUNCTION(0x08ACA30Cu, func_08ACA30C, Word, (Game &game, Ptr<Object_08ACA300>, u32 a1, u32 a2)) {
-    const u32 first = a1;
+GT_FUNCTION(0x08ACA30Cu, func_08ACA30C, Word, (Game &game, Ptr<Object_08ACA300>, u32 value, u32 a2)) {
+    const u32 first = value;
     const u32 second = a2;
     GT_SHARED_FRAME(0x10u);
     if (first == 0u || second == 0u) {

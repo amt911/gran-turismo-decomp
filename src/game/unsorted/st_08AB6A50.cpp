@@ -332,8 +332,8 @@ GT_FUNCTION(0x08ABF590u, func_08ABF590, Word, (Game &game, Ptr<Object_08869CCC_1
 
 // Allocates a request with 0x08B0EA48, fills it from `pair`, `flag` and the four words of `block`, and passes it on to
 // `self`. Without one, tail-calls the function at block + 8 (if any) with the word at block + 0xC.
-GT_FUNCTION(0x08AC0F08u, func_08AC0F08, Word, (Game &game, Ptr<Object_08AC0248_1> self, u32 a1, Ptr<Object_08AC04B4_4> value, Ptr<Object_08AC0F08_3> pair, Ptr<Object_08AC0880_2> block, u32 a5)) {
-    const u32 flag = a5 & 0xFFu;
+GT_FUNCTION(0x08AC0F08u, func_08AC0F08, Word, (Game &game, Ptr<Object_08AC0248_1> self, u32 a1, Ptr<Object_08AC04B4_4> value, Ptr<Object_08AC0F08_3> pair, Ptr<Object_08AC0880_2> block, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     u32 request;
     {
         GT_FRAME(0x20u);

@@ -17,8 +17,8 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x088BC0BCu, func_088BC0BC, Word, (Game &game, Ptr<Object_088BBA00_1> a0, float f0)) {
-    return func_088BC000(game, a0, f0);
+GT_FUNCTION(0x088BC0BCu, func_088BC0BC, Word, (Game &game, Ptr<Object_088BBA00_1> self, float target)) {
+    return func_088BC000(game, self, target);
 }
 
 // Samples the curve of `self` for (mode, lane) from t in steps of 0.5 (at most 10 more samples) until the point has moved away from the first one,
@@ -127,17 +127,17 @@ GT_FUNCTION(0x088BC31Cu, func_088BC31C, Float, (Game &game, Ptr<Object_088BBA00_
     return result + static_cast<float>(bonus) * float_of(0x3EAAD65Cu);
 }
 
-GT_FUNCTION(0x088BC56Cu, func_088BC56C, Float, (Game &game, Ptr<Object_088BBA00_1> a0)) {
-    return func_088BC31C(game, a0);
+GT_FUNCTION(0x088BC56Cu, func_088BC56C, Float, (Game &game, Ptr<Object_088BBA00_1> self)) {
+    return func_088BC31C(game, self);
 }
 
-// 0x088BC9A8 (a0 = an object; v0 = 1 when both distances are under their thresholds, f0 = the last threshold):
-// squares the three floats at +0x6F4.. and the three at +0x6CC.. of the object at a0 + 4, takes the first sum's square
+// 0x088BC9A8 (inner = an object; v0 = 1 when both distances are under their thresholds, f0 = the last threshold):
+// squares the three floats at +0x6F4.. and the three at +0x6CC.. of the object at inner + 4, takes the first sum's square
 // root (0x08B49D7C) and answers 1 only when the second sum is below 0x3B9E0653 and that root below 0x3D567750.
-GT_FUNCTION(0x088BC9A8u, func_088BC9A8, Word, (Game &game, Ptr<Object_088BC9A8> a0)) {
+GT_FUNCTION(0x088BC9A8u, func_088BC9A8, Word, (Game &game, Ptr<Object_088BC9A8> inner)) {
     float answer_4 = 0.0f;
     float answer_3 = 0.0f;
-    const Ptr<Object_088BC31C_scale_object> object = a0->f4;
+    const Ptr<Object_088BC31C_scale_object> object = inner->f4;
     GT_FRAME(0x20u);
     const float x = object->f6F4, y = object->f6F8;
     const float z = object->f6F0;
@@ -655,10 +655,10 @@ GT_FUNCTION(0x088BF3BCu, func_088BF3BC, Void, (Game &game, Ptr<Object_088BBA00_1
     position->f4 = py_base + hot::psp_mul(current, world_y->f2C);
 }
 
-// 0x088BF94C (a0 = a byte, a1 = object): the object at word(a1 + 0x24) gets the byte at +0x15 and +0x10, and zero words at
+// 0x088BF94C (byte_word = a byte, a1 = object): the object at word(a1 + 0x24) gets the byte at +0x15 and +0x10, and zero words at
 // +0x84, +0x20, +0x54, +0x7C and +0x80; then func_088BF82C runs with the object (tail call).
-GT_FUNCTION(0x088BF94Cu, func_088BF94C, Void, (Game &game, u32 a0, Ptr<Object_088BBA00_1> self)) {
-    const u32 byte = a0 & 0xFFu;
+GT_FUNCTION(0x088BF94Cu, func_088BF94C, Void, (Game &game, u32 byte_word, Ptr<Object_088BBA00_1> self)) {
+    const u32 byte = byte_word & 0xFFu;
     const Ptr<Object_088BB57C> inner = self->f24;
     inner->f15 = byte;
     inner->f84 = 0.0f;

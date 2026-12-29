@@ -13,8 +13,8 @@ using namespace structured;
 
 namespace {
 
-bool length_fits(Game &game, u32 a2, u32 limit) {
-    const bool fits = gt_libc_strlen(game, a2) < limit;
+bool length_fits(Game &game, u32 string, u32 limit) {
+    const bool fits = gt_libc_strlen(game, string) < limit;
     return fits;
 }
 

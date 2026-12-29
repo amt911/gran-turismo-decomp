@@ -85,12 +85,12 @@ GT_FUNCTION(0x0890AD68u, func_0890AD68, Word, (Game &game, Ptr<Object_0890AD68> 
     return object;
 }
 
-// Tests bit (0x0890B06C(a1) & 31) of the word pointed to by the object read from *a0: returns 1 when set, 0 otherwise.
-GT_FUNCTION(0x0890B0B8u, func_0890B0B8, Word, (Game &game, Ptr<Object_0890B0B8> a0, u32 a1, u32, u32)) {
+// Tests bit (0x0890B06C(value) & 31) of the word pointed to by the object read from *self: returns 1 when set, 0 otherwise.
+GT_FUNCTION(0x0890B0B8u, func_0890B0B8, Word, (Game &game, Ptr<Object_0890B0B8> self, u32 value, u32, u32)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
-    const Ptr<Object_0890B0B8_object> object = a0->f0;
-    const u32 bit = func_0890B06C(game, a1);
+    const Ptr<Object_0890B0B8_object> object = self->f0;
+    const u32 bit = func_0890B06C(game, value);
     const u32 mask = 1u << (bit & 31u);
     const u32 bits = object->f0;
     return (bits & mask) != 0u ? 1u : 0u;

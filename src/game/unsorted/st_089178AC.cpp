@@ -24,22 +24,22 @@ GT_FUNCTION(0x089178ACu, func_089178AC, Void, (Game &game)) {
 }
 
 // Passes element `index` of the word array at owner + 8 on to 0x08927B04.
-GT_FUNCTION(0x08917A58u, func_08917A58, Word, (Game &game, Ptr<Object_08917A58> owner, u32 index, float f0)) {
-    return func_08927B04(game, owner->f8[index], f0);
+GT_FUNCTION(0x08917A58u, func_08917A58, Word, (Game &game, Ptr<Object_08917A58> owner, u32 index, float amount)) {
+    return func_08927B04(game, owner->f8[index], amount);
 }
 
 // Passes element `index` (the third argument) of the word array at owner + 8 on to 0x089281E4.
-GT_FUNCTION(0x08917E70u, func_08917E70, Void, (Game &game, Ptr<Object_08917E70> owner, u32 a1, u32 index)) {
-    func_089281E4(game, owner->f8[index], a1);
+GT_FUNCTION(0x08917E70u, func_08917E70, Void, (Game &game, Ptr<Object_08917E70> owner, u32 mode, u32 index)) {
+    func_089281E4(game, owner->f8[index], mode);
 }
 
 // Forwards the object at owner + 8 to 0x089281E4 when the third argument is negative, else to 0x08927550.
-GT_FUNCTION(0x08917ECCu, func_08917ECC, Void, (Game &game, Ptr<Object_0888E77C_2> owner, u32 a1, s32 selector)) {
+GT_FUNCTION(0x08917ECCu, func_08917ECC, Void, (Game &game, Ptr<Object_0888E77C_2> owner, u32 mode, s32 selector)) {
     const Ptr<Object_0891FC34_3> object = owner->f8[0u];
     if (selector < 0) {
-        func_089281E4(game, object, a1);
+        func_089281E4(game, object, mode);
     } else {
-        func_08927550(game, object, a1, static_cast<u32>(selector));
+        func_08927550(game, object, mode, static_cast<u32>(selector));
     }
 }
 

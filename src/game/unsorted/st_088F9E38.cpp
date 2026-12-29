@@ -93,12 +93,12 @@ GT_FUNCTION(0x088FA158u, func_088FA158, Void, (Game &game, Ptr<Object_08889BB4> 
 
 // Asks 0x088FAC2C about word(a0 + 4); if it answers, fills the block a1 through 0x08BBBE68, sets its +0x10/+0x14 to 0.5
 // and +0x18 to 0, and returns the index the query left, or -1 (none, or a negative status).
-GT_FUNCTION(0x088FA58Cu, func_088FA58C, Word, (Game &game, Ptr<Object_088FA58C> self, Ptr<Object_088FA58C_1> out, Ptr<Object_088FA58C_2> a2, Ptr<Object_088FA58C_3> a3)) {
+GT_FUNCTION(0x088FA58Cu, func_088FA58C, Word, (Game &game, Ptr<Object_088FA58C> self, Ptr<Object_088FA58C_1> out, Ptr<Object_088FA58C_2> from, Ptr<Object_088FA58C_3> to)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x30u), 0u);
     put(game, frame.at(0x34u), 0xFFFFFFFFu);
     u32 result = 0xFFFFFFFFu;
-    if (func_088FAC2C(game, self->f4, frame.at(0u), a2, a3) != 0u) {
+    if (func_088FAC2C(game, self->f4, frame.at(0u), from, to) != 0u) {
         func_08BBBE68(game, address_of(out->f0), frame.at(0x1Cu));
         const s32 status = s32_at(game, frame.at(0x34u));
         const u32 index = word(game, frame.at(0x30u));

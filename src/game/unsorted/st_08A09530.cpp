@@ -126,8 +126,8 @@ static u32 publish_object_083(Game &game, u32 object, u32 key, u32 member_offset
 
 // Stores `enabled` in bit 5 of the flags at self+0x1A0; when set and the vector at self+0x100 is empty, resizes it to one
 // 16-byte element per cell of the grid (bounds at +0xE8..+0xF8, step 4) and initialises each element from self+0x10C.
-GT_FUNCTION(0x08A09530u, func_08A09530, Void, (Game &game, Ptr<Object_08966878> self, u32 a1)) {
-    const u32 enabled = a1 & 0xFFu;
+GT_FUNCTION(0x08A09530u, func_08A09530, Void, (Game &game, Ptr<Object_08966878> self, u32 enabled_word)) {
+    const u32 enabled = enabled_word & 0xFFu;
     GT_FRAME(0x30u);
     const u32 flags = with_bit_field(self->f1A0, enabled, 5u, 1u);
     self->f1A0 = flags;
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08A0AD9Cu, func_08A0AD9C, Void, (Game &game, u32 color, Ptr<float>
 
 // When mode (a2) is 2, reads a target object from args (a3), stores a value in its +0x1C and replaces the weak
 // reference in its +0x20.
-GT_FUNCTION(0x08A0BC44u, func_08A0BC44, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A0BC44_3> args)) {
+GT_FUNCTION(0x08A0BC44u, func_08A0BC44, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_08A0BC44_3> args)) {
     GT_FRAME(0x30u);
     if (mode != 2u) {
         return 2u;
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08A0BC44u, func_08A0BC44, Word, (Game &game, u32, u32 a1, u32 mode
     GT_LOCAL(u32, target_handle, 0u);
     GT_LOCAL(u32, value_handle, 4u);
     GT_LOCAL(u32, object_handle, 8u);
-    func_08A0BC04(game, address_of(target_handle), a1);
+    func_08A0BC04(game, address_of(target_handle), source);
     func_089AB370(game, &value_handle, pointer_cast<Object_089AB2C4_1>(args));
     func_08969244(game, address_of(object_handle), address_of(args->f4));
     u32 target = target_handle;

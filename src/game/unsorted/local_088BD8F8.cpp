@@ -227,12 +227,12 @@ void release_binding(Game &game, u32 self, u32 argument_value) {
 }
 
 // 0x088D7DFC: for an object a0 with a word at +0x640 (else v0 = 0): fills the record at sp (0x088D671C from a0 + 4, then 0x088D4988 from a0 + 0xC when
-// a2 is non-zero, else from a1), and for a non-zero table a3 (halfwords, -1 ending it) the 0x088D9F80 entries of the buffer at sp + 8 are set to 0xFFFF and
+// mode_word is non-zero, else from a1), and for a non-zero table a3 (halfwords, -1 ending it) the 0x088D9F80 entries of the buffer at sp + 8 are set to 0xFFFF and
 // then entry (a3[i]) gets i with its bytes swapped (0x088D4D48 applies the buffer); the record is written (0x088D5028 with +0x130 + 0x5C), the
-// two calls 0x088E52CC(*(a0 + 0x640), *(a0 + 0x130)) / 0x088E65E0(*(a0 + 0x640), a2, a3) run and 0x088D5CF0(sp) closes. v0 = 1.
-u32 apply_slot_table(Game &game, u32 self, u32 source, u32 a2, u32 table) {
+// two calls 0x088E52CC(*(a0 + 0x640), *(a0 + 0x130)) / 0x088E65E0(*(a0 + 0x640), mode_word, a3) run and 0x088D5CF0(sp) closes. v0 = 1.
+u32 apply_slot_table(Game &game, u32 self, u32 source, u32 mode_word, u32 table) {
     u32 answer = 0u;
-    const u32 mode = a2 & 0xFFu;
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08861CB0_1, local_0, 0u);
     answer = word(game, self + 0x640u);
@@ -357,8 +357,8 @@ GT_FUNCTION(0x088BD8F8u, func_088BD8F8, Float, (Game &game, Ptr<Object_088BB664>
     return clamp_weighted_value(game, record, source, table_address, scene, ceiling);
 }
 
-GT_FUNCTION(0x088D7DFCu, func_088D7DFC, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 source, u32 a2, Ptr<s16> table)) {
-    return apply_slot_table(game, self, source, a2, table);
+GT_FUNCTION(0x088D7DFCu, func_088D7DFC, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 source, u32 mode_word, Ptr<s16> table)) {
+    return apply_slot_table(game, self, source, mode_word, table);
 }
 
 GT_FUNCTION(0x088D876Cu, func_088D876C, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 argument_value)) {

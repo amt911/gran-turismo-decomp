@@ -22,20 +22,20 @@ GT_FUNCTION(0x0885E6F8u, func_0885E6F8, Void, (Game &game, Ptr<Object_0885E6F8> 
 }
 
 // Passes the flag 1 to the child at +0x3F98 of the held object (argument 0 is the holder), if there is one.
-GT_FUNCTION(0x0885E794u, Organizer_enable_sounding_race, Void, (Game &game, Ptr<Object_0885E794> a0)) {
-    const Ptr<Object_08AB8858> child = a0->f0->f3F98;
+GT_FUNCTION(0x0885E794u, Organizer_enable_sounding_race, Void, (Game &game, Ptr<Object_0885E794> self)) {
+    const Ptr<Object_08AB8858> child = self->f0->f3F98;
     if (child != 0u) func_08AB8858(game, child, 1u);
 }
 
 // Passes the flag 0 to the child at +0x3F98 of the held object (argument 0 is the holder), if there is one.
-GT_FUNCTION(0x0885E7B8u, Organizer_disable_sounding_race, Void, (Game &game, Ptr<Object_0885E7B8> a0)) {
-    const Ptr<Object_08AB8858> child = a0->f0->f3F98;
+GT_FUNCTION(0x0885E7B8u, Organizer_disable_sounding_race, Void, (Game &game, Ptr<Object_0885E7B8> self)) {
+    const Ptr<Object_08AB8858> child = self->f0->f3F98;
     if (child != 0u) func_08AB8858(game, child, 0u);
 }
 
 // Returns the 64-bit value at +0x6C0 of the member at +0x5AC of the held object (argument 0 is the holder).
-GT_FUNCTION(0x0885E9D8u, func_0885E9D8, DoubleWord, (Game &game, Ptr<Object_0885E9D8> a0)) {
-    const Ptr<Object_0885E9D8_member> member = a0->f0->f5AC;
+GT_FUNCTION(0x0885E9D8u, func_0885E9D8, DoubleWord, (Game &game, Ptr<Object_0885E9D8> self)) {
+    const Ptr<Object_0885E9D8_member> member = self->f0->f5AC;
     const u32 low = member->f6C0;
     return pair(low, member->f6C4);
 }
@@ -47,14 +47,14 @@ GT_FUNCTION(0x0885EA04u, func_0885EA04, Void, (Game &game, Ptr<Object_0885EA04> 
 }
 
 // Calls 0x088DA2F4 on the member at +0x5AC of the held object, with argument 1 and two -1 values.
-GT_FUNCTION(0x0885EA48u, func_0885EA48, Word, (Game &game, Ptr<Object_0885EA48> a0)) {
-    const Ptr<Object_0885EA48_object> object = a0->f0;
+GT_FUNCTION(0x0885EA48u, func_0885EA48, Word, (Game &game, Ptr<Object_0885EA48> self)) {
+    const Ptr<Object_0885EA48_object> object = self->f0;
     return func_088DA2F4(game, object->f5AC, 0u, 0xFFFFFFFFu, 0xFFFFFFFFu);
 }
 
 // Sets the flag byte at +0x5BD of the member at +0x5AC of the held object (argument 0 is the holder).
-GT_FUNCTION(0x0885EBB0u, func_0885EBB0, Word, (Game &game, Ptr<Object_0885EBB0> a0)) {
-    const Ptr<Object_08829EB0_result> object = a0->f0;
+GT_FUNCTION(0x0885EBB0u, func_0885EBB0, Word, (Game &game, Ptr<Object_0885EBB0> self)) {
+    const Ptr<Object_08829EB0_result> object = self->f0;
     object->f5AC->f5BD = 1u;
     return object;
 }
@@ -66,30 +66,30 @@ GT_FUNCTION(0x0885EC8Cu, func_0885EC8C, Void, (Game &game, Ptr<Object_0885E4D0> 
 }
 
 // Passes the byte argument 1 to 0x088D6918 on the member at +0x5AC of the held object, if there is one.
-GT_FUNCTION(0x0885F004u, func_0885F004, Void, (Game &game, Ptr<Object_0885F004> a0, u32)) {
-    const Ptr<Object_0885F004_object> object = a0->f0;
+GT_FUNCTION(0x0885F004u, func_0885F004, Void, (Game &game, Ptr<Object_0885F004> self, u32)) {
+    const Ptr<Object_0885F004_object> object = self->f0;
     const u32 member = object->f5AC;
     if (member != 0u) func_088D6918(game);
 }
 
 // Calls 0x088D6984 on the member at +0x5AC of the held object, if there is one.
-GT_FUNCTION(0x0885F028u, func_0885F028, Void, (Game &game, Ptr<Object_0885F028> a0)) {
-    const Ptr<Object_0885F028_object> object = a0->f0;
+GT_FUNCTION(0x0885F028u, func_0885F028, Void, (Game &game, Ptr<Object_0885F028> self)) {
+    const Ptr<Object_0885F028_object> object = self->f0;
     const u32 member = object->f5AC;
     if (member != 0u) func_088D6984(game);
 }
 
 // Calls 0x088D6994 on the member at +0x5AC of the held object, if there is one.
-GT_FUNCTION(0x0885F048u, func_0885F048, Void, (Game &game, Ptr<Object_0885F048> a0)) {
-    const Ptr<Object_0885F048_object> object = a0->f0;
+GT_FUNCTION(0x0885F048u, func_0885F048, Void, (Game &game, Ptr<Object_0885F048> self)) {
+    const Ptr<Object_0885F048_object> object = self->f0;
     const u32 member = object->f5AC;
     if (member != 0u) func_088D6994(game);
 }
 
 // Calls 0x08B7C830 on the block at +0x45FB of the held object, with argument 1 and a size-like value of 0x10.
-GT_FUNCTION(0x0885F0E4u, func_0885F0E4, Word, (Game &game, Ptr<Object_0885F0E4> a0, Ptr<u8> a1)) {
-    const Ptr<u8> block = address_of(a0->f0->f45FB);
-    return static_cast<u32>(func_08B7C830(game, block, a1, 0x10u));
+GT_FUNCTION(0x0885F0E4u, func_0885F0E4, Word, (Game &game, Ptr<Object_0885F0E4> self, Ptr<u8> src)) {
+    const Ptr<u8> block = address_of(self->f0->f45FB);
+    return static_cast<u32>(func_08B7C830(game, block, src, 0x10u));
 }
 
 } // namespace gt::game

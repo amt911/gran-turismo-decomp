@@ -53,9 +53,9 @@ using namespace st_08C5F1C8;
 
 // Writes a padded number: a0 = stream state, a1 = fill char, a2 = destination, a3 = digits, t0 = total width, t1 = digit
 // count, t2 = adjust flag. With flags 0x20 the fill goes after the digits, else before; with 0x10 a sign or "0x" stays first.
-GT_FUNCTION(0x08C5F3E4u, func_08C5F3E4, Word, (Game &game, Ptr<Object_08B659B4> state, u32 a1, Ptr<u8> destination, Ptr<u8> source, u32 width, u32 length, u32 a6)) {
+GT_FUNCTION(0x08C5F3E4u, func_08C5F3E4, Word, (Game &game, Ptr<Object_08B659B4> state, u32 a1, Ptr<u8> destination, Ptr<u8> source, u32 width, u32 length, u32 internal_word)) {
     const u32 fill = static_cast<u32>(static_cast<s8>(a1));
-    const u32 internal = a6 & 0xFFu;
+    const u32 internal = internal_word & 0xFFu;
     const u32 padding = width - length;
     GT_FRAME(0x130u);
     const u32 adjust = state->fC & 0xB0u;

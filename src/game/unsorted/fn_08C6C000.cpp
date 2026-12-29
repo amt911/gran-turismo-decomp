@@ -281,7 +281,7 @@ GT_FUNCTION(0x08C6FD74u, func_08C6FD74, Void, (Game &game, Ptr<Object_08C6F458> 
 }
 
 // func_08C6FDE4: the record at a0 is set up (vtable, zeroed words), a base call on a0+0x1C, then its vtable and fields.
-GT_FUNCTION(0x08C6FDE4u, func_08C6FDE4, Word, (Game &game, Ptr<Object_08C6F458> self, Ptr<Object_08B6197C_1> a1)) {
+GT_FUNCTION(0x08C6FDE4u, func_08C6FDE4, Word, (Game &game, Ptr<Object_08C6F458> self, Ptr<Object_08B6197C_1> value)) {
     GT_FRAME(0x10u);
     self->f0[0u] = methods_08CDBDF0;
     self->f0[1u] = 0u;
@@ -293,20 +293,20 @@ GT_FUNCTION(0x08C6FDE4u, func_08C6FDE4, Word, (Game &game, Ptr<Object_08C6F458> 
     func_08B5E0EC(game, address_of(self->f1C));
     self->f24 = 0xFFFFFFFFu;
     self->f0[0u] = methods_08CDBD28;
-    self->f20 = a1;
+    self->f20 = value;
     return methods_08CDBD28;
 }
 
-GT_FUNCTION(0x08C6FE54u, func_08C6FE54, Void, (Game &game, Ptr<Object_08C6F458> a0)) {
-    a0->f0[0u] = methods_08CDBDF0;
-    func_08B5D34C(game, address_of(a0->f1C));
+GT_FUNCTION(0x08C6FE54u, func_08C6FE54, Void, (Game &game, Ptr<Object_08C6F458> self)) {
+    self->f0[0u] = methods_08CDBDF0;
+    func_08B5D34C(game, address_of(self->f1C));
 }
 
-GT_FUNCTION(0x08C6FE74u, func_08C6FE74, Word, (Game &game, Ptr<Object_08C6FE74> self, u32 a1)) {
+GT_FUNCTION(0x08C6FE74u, func_08C6FE74, Word, (Game &game, Ptr<Object_08C6FE74> self, u32 function)) {
     {
         GT_FRAME(0x10u);
         const u32 table = self->f0;
-        low_word_before(game, table); call_address(game, a1, {self + word(game, table - 0xCu)});
+        low_word_before(game, table); call_address(game, function, {self + word(game, table - 0xCu)});
     }
     return self;
 }
@@ -315,19 +315,19 @@ GT_FUNCTION(0x08C6FEDCu, func_08C6FEDC, Word, (Game &game, Ptr<u8> self)) {
     return *self;
 }
 
-// Stores a1 at +4 of the base at a0 plus the vtable offset -0xC; returns a0.
-GT_FUNCTION(0x08C6FF50u, func_08C6FF50, Word, (Game &game, Ptr<Object_08C6FF50> self, u32 a1)) {
+// Stores value at +4 of the base at a0 plus the vtable offset -0xC; returns a0.
+GT_FUNCTION(0x08C6FF50u, func_08C6FF50, Word, (Game &game, Ptr<Object_08C6FF50> self, u32 value)) {
     const u32 table = self->f0;
     const Ptr<Object_08C6FF50_base> base = self + word(game, table + 0xFFFFFFF4u);
-    base->f4 = a1;
+    base->f4 = value;
     return self;
 }
 
-// Stores a1 at +8 of the base at a0 plus the vtable offset -0xC; returns a0.
-GT_FUNCTION(0x08C6FF68u, func_08C6FF68, Word, (Game &game, Ptr<Object_08C6FF68> self, u32 a1)) {
+// Stores value at +8 of the base at a0 plus the vtable offset -0xC; returns a0.
+GT_FUNCTION(0x08C6FF68u, func_08C6FF68, Word, (Game &game, Ptr<Object_08C6FF68> self, u32 value)) {
     const u32 table = self->f0;
     const Ptr<Object_08C6FF68_base> base = self + word(game, table + 0xFFFFFFF4u);
-    base->f8 = a1;
+    base->f8 = value;
     return self;
 }
 

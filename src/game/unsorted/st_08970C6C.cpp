@@ -171,8 +171,8 @@ GT_FUNCTION(0x08974180u, func_08974180, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Advances halfword counter `index` (at +0x156) unless it is 0, going back to the start (+0x174) once it reaches start +
 // span (+0x176). Returns whether the counter was at the start.
-GT_FUNCTION(0x0897756Cu, func_0897756C, Word, (Game &game, Ptr<Object_089771F4> self, u32 a1)) {
-    const Ptr<u16> counter = address_of(self->f156[a1]);
+GT_FUNCTION(0x0897756Cu, func_0897756C, Word, (Game &game, Ptr<Object_089771F4> self, u32 index)) {
+    const Ptr<u16> counter = address_of(self->f156[index]);
     const u32 count = *counter;
     u32 at_start = 0u;
     if (count != 0u) {

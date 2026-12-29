@@ -15,9 +15,9 @@ namespace gt::game {
 using namespace structured;
 
 // Whether the object (a0) may act: marked (+0x2B4), state 1 (+4), then either (+0x1C is 1) no mirror (+0x2E4) or one
-// with byte +3 set, or (otherwise) byte +0x10 set; finally force (a1) or byte +0x2B7 clear.
-GT_FUNCTION(0x088E8920u, func_088E8920, Word, (Game &game, Ptr<Object_088E7E94> self, u32 a1)) {
-    const u32 force = a1 & 0xFFu;
+// with byte +3 set, or (otherwise) byte +0x10 set; finally force (force_word) or byte +0x2B7 clear.
+GT_FUNCTION(0x088E8920u, func_088E8920, Word, (Game &game, Ptr<Object_088E7E94> self, u32 force_word)) {
+    const u32 force = force_word & 0xFFu;
     if (self->f2B4 == 0u || self->f4 != 1u) {
         return 0u;
     }

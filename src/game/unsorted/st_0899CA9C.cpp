@@ -71,9 +71,9 @@ GT_FUNCTION(0x0899CA9Cu, func_0899CA9C, Word, (Game &game, Ptr<Object_0899C4F4> 
 }
 
 // Tells whether `code` (a1) belongs to a small set of character codes; which set depends on the answer of 0x0899D3CC.
-GT_FUNCTION(0x0899D48Cu, func_0899D48C, Word, (Game &game, Ptr<Object_0899D044> a0, u32 code)) {
+GT_FUNCTION(0x0899D48Cu, func_0899D48C, Word, (Game &game, Ptr<Object_0899D044> self, u32 code)) {
     GT_FRAME(0x10u);
-    const u32 mode = func_0899D3CC(game, a0);
+    const u32 mode = func_0899D3CC(game, self);
     bool listed;
     if (mode != 0u) {
         if (code == 0xFEE7u) listed = true;

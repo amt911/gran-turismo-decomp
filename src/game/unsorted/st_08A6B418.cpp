@@ -83,12 +83,12 @@ GT_FUNCTION(0x08A6BE64u, func_08A6BE64, Word, (Game &game, Ptr<Object_08A6BE64> 
 
 // When a2 is zero: builds a handle (0x08A6C410), an integer object from 0x08A6BFCC(handle) and moves it into self
 // (a0) unless it is the temporary; releases both. Nothing when a2 is not zero.
-GT_FUNCTION(0x08A6C620u, func_08A6C620, Void, (Game &game, u32 self, Ptr<u32> a1, u32 flag)) {
+GT_FUNCTION(0x08A6C620u, func_08A6C620, Void, (Game &game, u32 self, Ptr<u32> source, u32 flag)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, handle_holder, 0u);
     GT_LOCAL(u32, object_holder, 4u);
     if (flag != 0u) return;
-    func_08A6C410(game, &handle_holder, a1);
+    func_08A6C410(game, &handle_holder, source);
     const Ptr<Object_08A6BFCC> handle = handle_holder;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 value = func_08A6BFCC(game, handle);

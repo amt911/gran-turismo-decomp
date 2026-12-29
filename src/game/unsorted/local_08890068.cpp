@@ -47,14 +47,14 @@ u32 relocate_word(Runtime &rt, u32 address, u32 delta) {
 
 } // namespace
 
-// 0x08890068 (a0 = a pointer to a header): the header's word +4 is its own address as written by the converter (a big-endian
+// 0x08890068 (self = a pointer to a header): the header's word +4 is its own address as written by the converter (a big-endian
 // word); delta = header - that. A zero delta (already relocated) answers 0. Otherwise every pointer of the file is relocated by
 // delta: the words at +0xA0, 0xA4, 0xAC, 0xB4, 0xBC, 0xCC, 0xDC (the records), 0xEC (the words) and 0xF4 (the halfwords), the
 // pointers inside each of the (+0xD8) records of 0x20 bytes (+4, +8, +0xC and +0x14, the table of (+0x10) entries of 0x10 bytes
 // whose words +0 and +4 are relocated too), the word +8 of each of the (+0xE8) entries of 0x20 bytes at +0xEC and of each of the
 // (+0xF0) entries of 0x10 bytes at +0xF4; +4 becomes the header's own address. The counts are compared as signed values. v0 = 1.
-GT_FUNCTION(0x08890068u, func_08890068, Word, (Game &game, Ptr<Object_0888F53C> a0)) {
-    const Ptr<Object_0888F53C_1> header = a0->f0;
+GT_FUNCTION(0x08890068u, func_08890068, Word, (Game &game, Ptr<Object_0888F53C> self)) {
+    const Ptr<Object_0888F53C_1> header = self->f0;
     const u32 delta = header - __builtin_bswap32(header->f4);
     if (delta == 0u) {
         return 0u;

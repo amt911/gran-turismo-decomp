@@ -205,11 +205,11 @@ GT_FUNCTION(0x0881BAC0u, CarCollection_push_favorite, Word, (Game &game, Ptr<Obj
 
 // When `count` is positive: gets a handle from the object 0x0881BD98 returns, asks the object at *object_slot through virtual +0xDC
 // and passes both to 0x0881B660.
-GT_FUNCTION(0x0881BDD8u, MCarCollection_deserializeForTransferring, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_0881BDD8_3> object_slot)) {
+GT_FUNCTION(0x0881BDD8u, MCarCollection_deserializeForTransferring, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_0881BDD8_3> object_slot)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
     GT_LOCAL(u32, holder, 0u);
-    func_0881BD98(game, &holder, a1);
+    func_0881BD98(game, &holder, source);
     const Ptr<Object_0881B068> held = holder;
     if (held == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A774> handle = func_0881B068(game, held);

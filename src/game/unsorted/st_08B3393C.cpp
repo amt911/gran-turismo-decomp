@@ -132,9 +132,9 @@ GT_FUNCTION(0x08B34890u, func_08B34890, Word, (Game &game, Ptr<Object_08B34890> 
 }
 
 // 0x08B34890 on `object` with the flag clear.
-GT_FUNCTION(0x08B349A8u, func_08B349A8, Void, (Game &game, Ptr<Object_08B34890> a0)) {
+GT_FUNCTION(0x08B349A8u, func_08B349A8, Void, (Game &game, Ptr<Object_08B34890> object)) {
     GT_FRAME(0x10u);
-    func_08B34890(game, a0, 0u);
+    func_08B34890(game, object, 0u);
 }
 
 // Calls 0x08B3553C(1, 0xFFFF).

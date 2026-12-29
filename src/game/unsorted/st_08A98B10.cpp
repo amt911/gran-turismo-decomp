@@ -104,16 +104,16 @@ GT_FUNCTION(0x08A9D0D4u, func_08A9D0D4, Void, (Game &game, u32 object, Ptr<Objec
 }
 
 // Runs 0x08A9D0D4 on `object` with (text, name) and the value text + 0x40; returns object.
-GT_FUNCTION(0x08A9D2ACu, func_08A9D2AC, Word, (Game &game, u32 object, Ptr<Object_08A9BED4> text, Ptr<u32> a2)) {
+GT_FUNCTION(0x08A9D2ACu, func_08A9D2AC, Word, (Game &game, u32 object, Ptr<Object_08A9BED4> text, Ptr<u32> name)) {
     GT_FRAME(0x10u);
-    func_08A9D0D4(game, object, text, a2, text + 0x40u);
+    func_08A9D0D4(game, object, text, name, text + 0x40u);
     return object;
 }
 
 // Singleton at 0x08CFF6EC: a nonzero low byte of the argument forgets it; otherwise it is created (0x80 bytes) if null.
 // Returns the pointer as stored.
-GT_FUNCTION(0x08A9DCB0u, func_08A9DCB0, Word, (Game &game, u32 a0)) {
-    const u32 forget = a0 & 0xFFu;
+GT_FUNCTION(0x08A9DCB0u, func_08A9DCB0, Word, (Game &game, u32 forget_word)) {
+    const u32 forget = forget_word & 0xFFu;
     GT_FRAME(0x10u);
     if (forget != 0u) {
         g_08CFF6EC = 0u;
@@ -153,9 +153,9 @@ GT_FUNCTION(0x08A9E268u, func_08A9E268, Word, (Game &game, Ptr<Object_08A9E0F4> 
 }
 
 // Forwards to 0x08BEED1C on the member at object+0x20; returns object.
-GT_FUNCTION(0x08A9E300u, func_08A9E300, Word, (Game &game, Ptr<Object_08A9E300> object, Ptr<u8> a1, u32 a2)) {
+GT_FUNCTION(0x08A9E300u, func_08A9E300, Word, (Game &game, Ptr<Object_08A9E300> object, Ptr<u8> text, u32 count)) {
     GT_FRAME(0x10u);
-    func_08BEED1C(game, object->f20, a1, a2);
+    func_08BEED1C(game, object->f20, text, count);
     return object;
 }
 

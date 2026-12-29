@@ -52,7 +52,7 @@ using namespace st_089EBB1C;
 
 // Mode 0: `make` builds a string from the object of a new holder and `destination` takes it. Mode 1: `store` gets that object
 // and a string made from `text`. Any other mode does nothing and returns 1.
-static u32 access_property_353(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 make, u32 store) {
+static u32 access_property_353(Game &game, u32 a0, u32 source, u32 a2, u32 a3, u32 make, u32 store) {
     const u32 destination = a0;
     const u32 mode = a2;
     const u32 text = a3;
@@ -61,7 +61,7 @@ static u32 access_property_353(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 m
     GT_LOCAL(u32, holder, 4u);
     GT_LOCAL(u32, value, 8u);
     if (mode == 0u) {
-        func_089E5E50(game, address_of(holder), a1);
+        func_089E5E50(game, address_of(holder), source);
         const u32 held = holder;
         if (held == 0u) gt_core_null_object_check(game);
         call_address(game, make, {address_of(built), held});
@@ -70,7 +70,7 @@ static u32 access_property_353(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 m
         return gt_core_holder_destroy(game, &holder);
     }
     if (mode != 1u) return 1u;
-    func_089E5E50(game, address_of(holder), a1);
+    func_089E5E50(game, address_of(holder), source);
     func_08A76ABC(game, address_of(value), text);
     const u32 held = holder;
     if (held == 0u) gt_core_null_object_check(game);

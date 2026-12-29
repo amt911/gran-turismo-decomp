@@ -34,8 +34,8 @@ GT_FUNCTION(0x08BE0584u, func_08BE0584, Word, (Game &)) {
     return 0x08BE1430u;
 }
 
-GT_FUNCTION(0x08BE0590u, func_08BE0590, Word, (Game &game, Ptr<Object_08BE0590> self, u32 a1)) {
-    const u32 enable = a1 & 0xFFu;
+GT_FUNCTION(0x08BE0590u, func_08BE0590, Word, (Game &game, Ptr<Object_08BE0590> self, u32 enable_word)) {
+    const u32 enable = enable_word & 0xFFu;
     const Ptr<Object_08BE0590_result> target = self->f8;
     if (enable != 0u) {
         target->f6C = 0x08BE10C4u;
@@ -62,8 +62,8 @@ GT_FUNCTION(0x08BE05E4u, func_08BE05E4, Word, (Game &game, Ptr<Object_08BE05E4> 
     return 0x08BE0EB8u;
 }
 
-GT_FUNCTION(0x08BE0614u, func_08BE0614, Word, (Game &game, Ptr<Object_08BE0614> self, u32 a1)) {
-    const u32 enable = a1 & 0xFFu;
+GT_FUNCTION(0x08BE0614u, func_08BE0614, Word, (Game &game, Ptr<Object_08BE0614> self, u32 enable_word)) {
+    const u32 enable = enable_word & 0xFFu;
     const Ptr<Object_08BE0614_result> target = self->f8;
     if (enable != 0u) {
         target->f6C = 0x08BE0AC0u;
@@ -79,8 +79,8 @@ GT_FUNCTION(0x08BE0614u, func_08BE0614, Word, (Game &game, Ptr<Object_08BE0614> 
     return 0x08BE08B4u;
 }
 
-GT_FUNCTION(0x08BE0668u, func_08BE0668, Word, (Game &game, Ptr<Object_08BE0668> a0)) {
-    const Ptr<Object_08BE0828_2> child = a0->fC;
+GT_FUNCTION(0x08BE0668u, func_08BE0668, Word, (Game &game, Ptr<Object_08BE0668> self)) {
+    const Ptr<Object_08BE0828_2> child = self->fC;
     if (child == 0u) return child;
     {
         const Ptr<Object_08BE0668_table> table = child->f0;
@@ -90,8 +90,8 @@ GT_FUNCTION(0x08BE0668u, func_08BE0668, Word, (Game &game, Ptr<Object_08BE0668> 
     }
 }
 
-GT_FUNCTION(0x08BE068Cu, func_08BE068C, Word, (Game &game, Ptr<Object_08BE068C> a0)) {
-    const Ptr<Object_08BE079C_2> child = a0->fC;
+GT_FUNCTION(0x08BE068Cu, func_08BE068C, Word, (Game &game, Ptr<Object_08BE068C> self)) {
+    const Ptr<Object_08BE079C_2> child = self->fC;
     if (child == 0u) return child;
     {
         const Ptr<Object_08BE068C_table> table = child->f0;

@@ -79,11 +79,11 @@ void forward_as_string(Game &game, u32 self, u32 a1, u32 value) {
 // func_08847008 fills (func_08A5BB7C(0x08C9CBBC) when 0; destroyed after). With count > 0 the setter gets holder->+0's
 // virtual slot 0x3C (func_08A5BB7C(0x08C9CB80) when that object is 0), as 0/1 when `as_flag`; otherwise
 // func_08A85B1C(temp, getter(object)) builds a value object that goes to target.
-u32 script_property(Game &game, u32 target, u32 a1, u32 a2, u32 holder, u32 setter, bool as_flag, u32 getter) {
-    const bool set = signed_of(a2) > 0;
+u32 script_property(Game &game, u32 target, u32 source_holder, u32 count, u32 holder, u32 setter, bool as_flag, u32 getter) {
+    const bool set = signed_of(count) > 0;
     GT_FRAME(0x30u);
     const u32 source = frame.at(set ? 8u : 4u);
-    func_08847008(game, source, a1);
+    func_08847008(game, source, source_holder);
     const u32 value = word(game, source);
     if (value == 0u) gt_core_null_object_check(game);
     const u32 object = func_08846E50(game, value);
@@ -102,18 +102,18 @@ u32 script_property(Game &game, u32 target, u32 a1, u32 a2, u32 holder, u32 sett
     }
 }
 
-// The shared body of func_089EFF1C / func_089F00BC (target, a1, count, holder), a script property of the record r, the
+// The shared body of func_089EFF1C / func_089F00BC (target, source_holder, count, holder), a script property of the record r, the
 // word of the value object func_089EE140 fills (func_08A5BB7C(0x08CA7EB4) when 0): with count > 0 `setter`(r, &string),
 // the string filled by holder->+0's virtual slot 0xC (func_08A5BB7C(0x08CA7E0C) first when that object is 0) and released
 // after; otherwise func_08A6D2D4(temp, `getter`(r)) builds a value object that goes to target.
-u32 record_string_property(Game &game, u32 target, u32 a1, u32 a2, u32 holder, u32 getter, u32 setter) {
+u32 record_string_property(Game &game, u32 target, u32 source_holder, u32 count, u32 holder, u32 getter, u32 setter) {
     u32 answer = 0u;
     u32 kept_v1 = 0u;
     GT_FRAME(0x40u);
-    if (signed_of(a2) <= 0) {
+    if (signed_of(count) <= 0) {
         GT_LOCAL(u32, source, 0xCu);
         GT_LOCAL(u32, temporary, 0x10u);
-        func_089EE140(game, address_of(source), a1);
+        func_089EE140(game, address_of(source), source_holder);
         const u32 record = source;
         if (record == 0u) gt_core_null_object_check(game);
         func_08A6D2D4(game, &temporary, call_address(game, getter, {record}).v0);
@@ -125,7 +125,7 @@ u32 record_string_property(Game &game, u32 target, u32 a1, u32 a2, u32 holder, u
     }
     GT_LOCAL(u32, source, 8u);
     const u32 text = frame.at(4u);
-    func_089EE140(game, address_of(source), a1);
+    func_089EE140(game, address_of(source), source_holder);
     const u32 record = source;
     if (record == 0u) gt_core_null_object_check(game);
     const u32 object = word(game, holder);
@@ -144,10 +144,10 @@ u32 record_string_property(Game &game, u32 target, u32 a1, u32 a2, u32 holder, u
 // value object func_088447E8 fills (func_08A5BB7C(0x08C9C948) when 0; destroyed after); holder->+0's virtual slot 0xC
 // (func_08A5BB7C(0x08C9C908) first when that object is 0) fills a string, and func_08A85B1C(temp, func_08893B0C(r, the
 // string's characters)) builds a value object that goes to target; the string is released last.
-GT_FUNCTION(0x088451C0u, MGadgetCondition_getGadgetDBIDFromName, Void, (Game &game, u32 target, u32 a1, u32 a2, Ptr<Object_088451C0_3> holder)) {
+GT_FUNCTION(0x088451C0u, MGadgetCondition_getGadgetDBIDFromName, Void, (Game &game, u32 target, u32 a1, u32 count, Ptr<Object_088451C0_3> holder)) {
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    if (signed_of(a2) <= 0) return;
+    if (signed_of(count) <= 0) return;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, temporary, 4u);
     GT_LOCAL(u32, source, 8u);
@@ -171,37 +171,37 @@ GT_FUNCTION(0x088451C0u, MGadgetCondition_getGadgetDBIDFromName, Void, (Game &ga
     release_string(game, text, &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
 }
 
-// func_08849D4C(target, a1, count, holder): script_property with func_088D4C78 / func_088D4C6C.
-GT_FUNCTION(0x08849D4Cu, MRaceParameter_course_layout_no, Word, (Game &game, u32 target, u32 a1, u32 a2, u32 holder)) {
-    return script_property(game, target, a1, a2, holder, 0x088D4C78u, false, 0x088D4C6Cu);
+// func_08849D4C(target, source_holder, count, holder): script_property with func_088D4C78 / func_088D4C6C.
+GT_FUNCTION(0x08849D4Cu, MRaceParameter_course_layout_no, Word, (Game &game, u32 target, u32 source_holder, u32 count, u32 holder)) {
+    return script_property(game, target, source_holder, count, holder, 0x088D4C78u, false, 0x088D4C6Cu);
 }
 
-// func_0884A29C(target, a1, count, holder): script_property with func_088D4CD0 / func_088D4CDC.
-GT_FUNCTION(0x0884A29Cu, MRaceParameter_grid_sort_type, Word, (Game &game, u32 target, u32 a1, u32 a2, u32 holder)) {
-    return script_property(game, target, a1, a2, holder, 0x088D4CD0u, false, 0x088D4CDCu);
+// func_0884A29C(target, source_holder, count, holder): script_property with func_088D4CD0 / func_088D4CDC.
+GT_FUNCTION(0x0884A29Cu, MRaceParameter_grid_sort_type, Word, (Game &game, u32 target, u32 source_holder, u32 count, u32 holder)) {
+    return script_property(game, target, source_holder, count, holder, 0x088D4CD0u, false, 0x088D4CDCu);
 }
 
-// func_0884A3AC(target, a1, count, holder): script_property with func_088D4CAC (a 0/1 flag) / func_088D4C9C.
-GT_FUNCTION(0x0884A3ACu, MRaceParameter_online_on, Word, (Game &game, u32 target, u32 a1, u32 a2, u32 holder)) {
-    return script_property(game, target, a1, a2, holder, 0x088D4CACu, true, 0x088D4C9Cu);
+// func_0884A3AC(target, source_holder, count, holder): script_property with func_088D4CAC (a 0/1 flag) / func_088D4C9C.
+GT_FUNCTION(0x0884A3ACu, MRaceParameter_online_on, Word, (Game &game, u32 target, u32 source_holder, u32 count, u32 holder)) {
+    return script_property(game, target, source_holder, count, holder, 0x088D4CACu, true, 0x088D4C9Cu);
 }
 
-// func_089EFF1C(target, a1, count, holder): record_string_property with func_089EDABC / func_089EFEB4.
-GT_FUNCTION(0x089EFF1Cu, func_089EFF1C, Word, (Game &game, u32 target, u32 a1, u32 a2, u32 holder)) {
-    return record_string_property(game, target, a1, a2, holder, 0x089EDABCu, 0x089EFEB4u);
+// func_089EFF1C(target, source_holder, count, holder): record_string_property with func_089EDABC / func_089EFEB4.
+GT_FUNCTION(0x089EFF1Cu, func_089EFF1C, Word, (Game &game, u32 target, u32 source_holder, u32 count, u32 holder)) {
+    return record_string_property(game, target, source_holder, count, holder, 0x089EDABCu, 0x089EFEB4u);
 }
 
-// func_089F00BC(target, a1, count, holder): record_string_property with func_089EDAC4 / func_089F0054.
-GT_FUNCTION(0x089F00BCu, func_089F00BC, Word, (Game &game, u32 target, u32 a1, u32 a2, u32 holder)) {
-    return record_string_property(game, target, a1, a2, holder, 0x089EDAC4u, 0x089F0054u);
+// func_089F00BC(target, source_holder, count, holder): record_string_property with func_089EDAC4 / func_089F0054.
+GT_FUNCTION(0x089F00BCu, func_089F00BC, Word, (Game &game, u32 target, u32 source_holder, u32 count, u32 holder)) {
+    return record_string_property(game, target, source_holder, count, holder, 0x089EDAC4u, 0x089F0054u);
 }
 
 // func_08A1FE40(target, count, holder): nothing when count <= 0. A time in milliseconds -- holder->+0's virtual slot 0x40
 // when func_08A76F20(o, func_08A82A5C()) says the object is of that kind, else its slot 0x3C (func_08A5BB7C(0x08CAA480)
 // for a null object) -- is formatted by func_08ABE090 into a 0x80-byte frame buffer; func_08A6D2D4(temp, &string) of that
 // text builds a value object that goes to target; the string is released last.
-GT_FUNCTION(0x08A1FE40u, MAX_LAPTIME1000_GetRaceTimeString, Void, (Game &game, u32 target, u32 a1, Ptr<Object_08A1FE40_2> holder)) {
-    if (signed_of(a1) <= 0) return;
+GT_FUNCTION(0x08A1FE40u, MAX_LAPTIME1000_GetRaceTimeString, Void, (Game &game, u32 target, u32 count, Ptr<Object_08A1FE40_2> holder)) {
+    if (signed_of(count) <= 0) return;
     GT_FRAME(0xA0u);
     const u32 first = holder->f0;
     if (first == 0u) gt_core_null_object_check(game);

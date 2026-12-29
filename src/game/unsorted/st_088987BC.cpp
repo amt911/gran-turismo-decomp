@@ -48,8 +48,8 @@ using namespace structured;
 using namespace st_088987BC;
 
 // Calls the member object at +0x40's virtual slot 0x28; returns 0 (leaving v0 as the null member) when there is none.
-GT_FUNCTION(0x088987BCu, func_088987BC, Word, (Game &game, Ptr<Object_08865F04_2> a0)) {
-    const Ptr<Object_088984E4> object = word(game, a0 + 0x40u);
+GT_FUNCTION(0x088987BCu, func_088987BC, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+    const Ptr<Object_088984E4> object = word(game, self + 0x40u);
     if (object == 0u) return object;
     const Ptr<Object_08898570_vtable> vtable = object->f0;
     const u32 method = vtable->f28;
@@ -58,8 +58,8 @@ GT_FUNCTION(0x088987BCu, func_088987BC, Word, (Game &game, Ptr<Object_08865F04_2
 }
 
 // Calls the member object at +0x40's virtual slot 0x2C; returns 0 (leaving v0 as the null member) when there is none.
-GT_FUNCTION(0x088987E0u, func_088987E0, Word, (Game &game, Ptr<Object_08865F04_2> a0)) {
-    const Ptr<Object_088984E4> object = word(game, a0 + 0x40u);
+GT_FUNCTION(0x088987E0u, func_088987E0, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+    const Ptr<Object_088984E4> object = word(game, self + 0x40u);
     if (object == 0u) return object;
     const Ptr<Object_08898570_vtable> vtable = object->f0;
     const u32 method = vtable->f2C;
@@ -106,8 +106,8 @@ GT_FUNCTION(0x08898F30u, func_08898F30, Word, (Game &game, Ptr<Object_08898E64> 
 
 // Updates the flag byte at +0xB09 (and +0xB08) from a scaled float comparison through the object at self->+0x20's holder;
 // returns the byte at +0xB09, or 0.
-GT_FUNCTION(0x0889A19Cu, func_0889A19C, Word, (Game &game, Ptr<Object_0889A19C> self, u32 a1, float scale)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x0889A19Cu, func_0889A19C, Word, (Game &game, Ptr<Object_0889A19C> self, u32 flag_word, float scale)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     if (self->f8EC != 0u) {
         return 0u;

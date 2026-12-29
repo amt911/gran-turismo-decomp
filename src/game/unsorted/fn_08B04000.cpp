@@ -18,8 +18,8 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08B046B8u, func_08B046B8, Void, (Game &game, Ptr<Object_0887ACD0_1> self, float f0)) {
-    func_08B044C0(game, self->f0, f0);
+GT_FUNCTION(0x08B046B8u, func_08B046B8, Void, (Game &game, Ptr<Object_0887ACD0_1> self, float dt)) {
+    func_08B044C0(game, self->f0, dt);
 }
 
 // Looks the two indices up with func_08B01804 and, on a non-zero answer, calls one of three functions, chosen by whether `other_index` is
@@ -125,13 +125,13 @@ GT_FUNCTION(0x08B04C78u, func_08B04C78, Void, (Game &game, Ptr<Object_08B03CE4> 
     }
 }
 
-// 0x08B04D5C: inner = *this (read before the call); v = func_2FFB98(a0..a3); tail func_300C78(inner, v, a2, a3).
-GT_FUNCTION(0x08B04D5Cu, func_08B04D5C, Void, (Game &game, Ptr<Object_08B04D5C> a0, u32 a1, u32 third)) {
-    const Ptr<Object_08B03CE4> inner = a0->f0;
+// 0x08B04D5C: inner = *this (read before the call); v = func_2FFB98(self..a3); tail func_300C78(inner, v, a2, a3).
+GT_FUNCTION(0x08B04D5Cu, func_08B04D5C, Void, (Game &game, Ptr<Object_08B04D5C> self, u32 index, u32 third)) {
+    const Ptr<Object_08B03CE4> inner = self->f0;
     u32 value;
     {
         GT_FRAME(0x10u);
-        value = func_08B03B98(game, pointer_cast<Object_08B03B98>(a0), a1);
+        value = func_08B03B98(game, pointer_cast<Object_08B03B98>(self), index);
     }
     func_08B04C78(game, inner, value, third);
 }

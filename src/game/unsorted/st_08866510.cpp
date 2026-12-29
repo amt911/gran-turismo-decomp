@@ -99,10 +99,10 @@ GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, Ptr<Object_088756F0> 
     }
 }
 
-// Sets the (handle, value) pair at +0xC / +0x10 of the record at +0x4C0 of the object a0 points to (value in a2), releasing the
+// Sets the (handle, value) pair at +0xC / +0x10 of the record at +0x4C0 of the object self points to (value in a2), releasing the
 // previous handle through 08B35254 and acquiring the new one through 08B2B5E0.
-GT_FUNCTION(0x088E5C1Cu, func_088E5C1C, Void, (Game &game, Ptr<Object_088DE24C_2> a0, u32, u32 value)) {
-    const Ptr<Object_088ED494> record = address_of(a0->f0->f4C0);
+GT_FUNCTION(0x088E5C1Cu, func_088E5C1C, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32, u32 value)) {
+    const Ptr<Object_088ED494> record = address_of(self->f0->f4C0);
     GT_FRAME(0x10u);
     const u32 current = record->f10;
     if (current == value) return;

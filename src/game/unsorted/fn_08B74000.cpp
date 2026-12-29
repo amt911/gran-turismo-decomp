@@ -100,10 +100,10 @@ GT_FUNCTION(0x08B75204u, func_08B75204, Void, (Game &game, Ptr<Object_08B63574_1
     func_08B77B04(game);
 }
 
-// 0x08B75C8C (a0 = a type code): the size of a stored value for the low three bits of the code (0 and 3: 4, 2: 2, 4: 8) and 0 for
+// 0x08B75C8C (code_word = a type code): the size of a stored value for the low three bits of the code (0 and 3: 4, 2: 2, 4: 8) and 0 for
 // the code 0xFF; any other code goes to 0x08B77B04 (the fatal path).
-GT_FUNCTION(0x08B75C8Cu, func_08B75C8C, Word, (Game &game, u32 a0)) {
-    const u32 code = a0 & 0xFFu;
+GT_FUNCTION(0x08B75C8Cu, func_08B75C8C, Word, (Game &game, u32 code_word)) {
+    const u32 code = code_word & 0xFFu;
     if (code == 0xFFu) {
         return 0u;
     }
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B75C8Cu, func_08B75C8C, Word, (Game &game, u32 a0)) {
     return static_cast<u32>(func_08B77B04(game));
 }
 
-GT_FUNCTION(0x08B75D48u, func_08B75D48, Word, (Game &game, u32 source, Ptr<Object_08B75D48_1> a1)) {
+GT_FUNCTION(0x08B75D48u, func_08B75D48, Word, (Game &game, u32 source, Ptr<Object_08B75D48_1> object)) {
     Ptr<u8> result = 0u;
     u32 value = 0u;
     u32 shift = 0u;
@@ -135,13 +135,13 @@ GT_FUNCTION(0x08B75D48u, func_08B75D48, Word, (Game &game, u32 source, Ptr<Objec
     } while (static_cast<s32>(static_cast<s8>(byte)) < 0);
     if (shift < 0x20u && (byte & 0x40u) != 0u) value |= 0xFFFFFFFFu << (shift & 31u);
     result = source;
-    a1->f0 = value;
+    object->f0 = value;
     return result;
 }
 
 // Unsigned three-way comparison of the keys at +8.
-GT_FUNCTION(0x08B76080u, func_08B76080, Word, (Game &game, u32, Ptr<Object_08B76080_1> a1, Ptr<Object_08B76080_2> a2)) {
-    const u32 left = a1->f8;
+GT_FUNCTION(0x08B76080u, func_08B76080, Word, (Game &game, u32, Ptr<Object_08B76080_1> object, Ptr<Object_08B76080_2> a2)) {
+    const u32 left = object->f8;
     const u32 right = a2->f8;
     u32 result = 0u;
     if (right < left) {
@@ -221,8 +221,8 @@ GT_FUNCTION(0x08B76904u, func_08B76904, Void, (Game &game, u32 first, Ptr<Object
     func_08B768A4(game, first, second, 0u, 0u);
 }
 
-GT_FUNCTION(0x08B76A84u, func_08B76A84, Word, (Game &game, Ptr<u32> a0)) {
-    return func_08B76940(game, a0);
+GT_FUNCTION(0x08B76A84u, func_08B76A84, Word, (Game &game, Ptr<u32> key)) {
+    return func_08B76940(game, key);
 }
 
 // 0x08B2ECAC (a0, a1, a2): the three arguments go to sp+4..+0xC, func_08B2EBE4(0x08B2E930, &sp) runs and fills sp+0, which is
@@ -357,8 +357,8 @@ GT_FUNCTION(0x08B7771Cu, func_08B7771C, Void, (Game &game, u32 size)) {
     g_08D72CFC = next;
 }
 
-GT_FUNCTION(0x08B779D8u, func_08B779D8, Word, (Game &game, u32, Ptr<Object_08B779D8_1> a1)) {
-    a1->f4 = 0x2000u;
+GT_FUNCTION(0x08B779D8u, func_08B779D8, Word, (Game &game, u32, Ptr<Object_08B779D8_1> object)) {
+    object->f4 = 0x2000u;
     return 0u;
 }
 

@@ -19,8 +19,8 @@ using namespace structured;
 
 // Unpacks the 64-bit values {a, b} and {c, d} (0x08B72314) and, when both class words are at least 2, answers 0x08B72440 on
 // the two records; otherwise -1.
-static u32 compare_unpacked_426(Game &game, u32 a0, u32 a1, u32 a2, u32 a3) {
-    const u32 a = a0;
+static u32 compare_unpacked_426(Game &game, u32 value, u32 a1, u32 a2, u32 a3) {
+    const u32 a = value;
     const u32 b = a1;
     const u32 c = a2;
     const u32 d = a3;
@@ -222,9 +222,9 @@ GT_FUNCTION(0x08B6BAFCu, func_08B6BAFC, Word, (Game &game, Ptr<Object_08B6BAFC> 
     return 0u;
 }
 
-// copysign for doubles: the magnitude of {a0, a1} with the sign bit of the high word a3.
-GT_FUNCTION(0x08B6EE10u, func_08B6EE10, DoubleWord, (Game &, u32 low, u32 a1, u32, u32 a3)) {
-    const u32 high = (a1 & 0x7FFFFFFFu) | (a3 & 0x80000000u);
+// copysign for doubles: the magnitude of {a0, c_high} with the sign bit of the high word a3.
+GT_FUNCTION(0x08B6EE10u, func_08B6EE10, DoubleWord, (Game &, u32 low, u32 c_high, u32, u32 a3)) {
+    const u32 high = (c_high & 0x7FFFFFFFu) | (a3 & 0x80000000u);
     return pair(low, high);
 }
 

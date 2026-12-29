@@ -19,8 +19,8 @@ using namespace structured;
 
 namespace {
 
-u32 call_keeping_v0(Game &game, u32 v0, u32 target, std::initializer_list<u32> arguments) {
-    low_word_before(game, v0);
+u32 call_keeping_v0(Game &game, u32 value, u32 target, std::initializer_list<u32> arguments) {
+    low_word_before(game, value);
     const u32 result = call_address(game, target, arguments, {}).v0;
     return result;
 }

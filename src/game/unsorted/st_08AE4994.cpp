@@ -54,9 +54,9 @@ GT_FUNCTION(0x08AE4994u, func_08AE4994, Word, (Game &game, Ptr<Object_08AE3678> 
 
 // Gets a value from 0x08AE4A7C and sends the object (a0) the three-word block {2, value, 1} when a3 is non-zero,
 // {4, value, 0} otherwise.
-GT_FUNCTION(0x08AE4AFCu, func_08AE4AFC, Void, (Game &game, Ptr<Object_08AE3158> object, Ptr<Object_08AE3678> a1, u32 a2, u32 enabled)) {
+GT_FUNCTION(0x08AE4AFCu, func_08AE4AFC, Void, (Game &game, Ptr<Object_08AE3158> object, Ptr<Object_08AE3678> message, u32 a2, u32 enabled)) {
     GT_FRAME(0x30u);
-    const u32 value = func_08AE4A7C(game, object, a1, a2);
+    const u32 value = func_08AE4A7C(game, object, message, a2);
     const u32 type = enabled != 0u ? 2u : 4u;
     put(game, frame.at(0u), type);
     put(game, frame.at(4u), value);
@@ -109,9 +109,9 @@ GT_FUNCTION(0x08AE5BFCu, func_08AE5BFC, Void, (Game &game, Ptr<Object_08AE3678> 
 // Reads one event from the stream (a0, read function at +0x34): tag, 7-bit-group length and up to 256 data bytes.
 // Tag 0x2F sets the end flag (+0x55) and returns 1; tag 0x51 stores the 3-byte tempo / the half at +0x3E at +0x50 and
 // returns the tempo; other tags return the first data byte.
-GT_FUNCTION(0x08AE5C60u, func_08AE5C60, Void, (Game &game, Ptr<Object_08AE3678> stream, u32 a1)) {
+GT_FUNCTION(0x08AE5C60u, func_08AE5C60, Void, (Game &game, Ptr<Object_08AE3678> stream, u32 operand)) {
     GT_FRAME(0x120u);
-    const u32 tag = call_pointer(game, stream->f34, {stream, a1}).v0;
+    const u32 tag = call_pointer(game, stream->f34, {stream, operand}).v0;
     u32 length = 0u;
     u32 byte;
     do {

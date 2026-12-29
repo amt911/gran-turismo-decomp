@@ -109,8 +109,8 @@ GT_FUNCTION(0x08B54858u, func_08B54858, Void, (Game &game, Ptr<Object_08B54810> 
     head->f10.f8 = node;
 }
 
-GT_FUNCTION(0x08B54884u, func_08B54884, Word, (Game &game, Ptr<Object_08B54810> a0, u32 key)) {
-    Ptr<Object_08B54858_1> node = a0->f10.f4;
+GT_FUNCTION(0x08B54884u, func_08B54884, Word, (Game &game, Ptr<Object_08B54810> pool, u32 key)) {
+    Ptr<Object_08B54858_1> node = pool->f10.f4;
     Ptr<Object_08B54858_1> remembered = 0u;
     while (node != 0u && key != node->f8) {
         if (key < node->f8) {
@@ -159,8 +159,8 @@ GT_FUNCTION(0x08B54940u, func_08B54940, Void, (Game &game, Ptr<Object_08B54810> 
     insert_sorted(game, head, node);
 }
 
-GT_FUNCTION(0x08B54984u, func_08B54984, Word, (Game &game, Ptr<Object_08B54810> pool, Ptr<Object_08B53258> tag, u32 a2)) {
-    return pool_allocate_block(game, pool, tag, a2);
+GT_FUNCTION(0x08B54984u, func_08B54984, Word, (Game &game, Ptr<Object_08B54810> pool, Ptr<Object_08B53258> tag, u32 size)) {
+    return pool_allocate_block(game, pool, tag, size);
 }
 
 // Cleans a pool's block table (count at pool+0x10, 0x1C-byte entries): releases the blocks whose age reaches `limit`, then
@@ -344,10 +344,10 @@ GT_FUNCTION(0x08B54E98u, func_08B54E98, Word, (Game &game, Ptr<Object_08B54810> 
     return linked;
 }
 
-// func_08B54F24(object = a0, a1, a2): object[0] = a1, object[4] = a2, then the tail jump func_08B54E98(object, 0x200, a2).
-GT_FUNCTION(0x08B54F24u, func_08B54F24, Void, (Game &game, Ptr<Object_08B54810> object, u32 a1, u32 a2)) {
-    object->f0 = a1;
-    object->f4 = a2;  // the delay slot of the j
+// func_08B54F24(object = a0, start, bytes): object[0] = start, object[4] = bytes, then the tail jump func_08B54E98(object, 0x200, bytes).
+GT_FUNCTION(0x08B54F24u, func_08B54F24, Void, (Game &game, Ptr<Object_08B54810> object, u32 start, u32 bytes)) {
+    object->f0 = start;
+    object->f4 = bytes;  // the delay slot of the j
     func_08B54E98(game, object, 0x200u);
 }
 

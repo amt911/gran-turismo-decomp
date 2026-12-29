@@ -54,31 +54,31 @@ static u32 init_byte_value_811(Game &game, u32 object, u32 a1, u32 tag, u32 vtab
     return vtable;
 }
 
-// Sets the tag byte (a1) and vtable 0x08CD2868 of the object in a0, then continues in 0x08A6972C on object+8 with a2.
-GT_FUNCTION(0x08A644FCu, func_08A644FC, Void, (Game &game, Ptr<Object_08A644FC> object, u32 a1, Ptr<u32> a2)) {
+// Sets the tag byte (a1) and vtable 0x08CD2868 of the object in a0, then continues in 0x08A6972C on object+8 with source.
+GT_FUNCTION(0x08A644FCu, func_08A644FC, Void, (Game &game, Ptr<Object_08A644FC> object, u32 a1, Ptr<u32> source)) {
     put8(game, object + 4u, a1);
     const u32 header = object->f4 & 0xFFu;
     object->f0 = methods_08CD2868;
     object->f4 = header;
-    func_08A6972C(game, address_of(object->f8), a2);
+    func_08A6972C(game, address_of(object->f8), source);
 }
 
-// Sets the tag byte (a1) and vtable 0x08CD2868 of the object in a0, then continues in 0x08A6972C on object+8 with a2.
-GT_FUNCTION(0x08A64528u, func_08A64528, Word, (Game &game, Ptr<Object_08A644FC> object, u32 a1, Ptr<u32> a2)) {
+// Sets the tag byte (a1) and vtable 0x08CD2868 of the object in a0, then continues in 0x08A6972C on object+8 with source.
+GT_FUNCTION(0x08A64528u, func_08A64528, Word, (Game &game, Ptr<Object_08A644FC> object, u32 a1, Ptr<u32> source)) {
     put8(game, object + 4u, a1);
     const u32 header = object->f4 & 0xFFu;
     object->f0 = methods_08CD2868;
     object->f4 = header;
-    return func_08A6972C(game, address_of(object->f8), a2);
+    return func_08A6972C(game, address_of(object->f8), source);
 }
 
 // Sets tag 0x22 and vtable 0x08CD2DE0 of the object in a0, then continues in 0x08A6972C on object+8.
-GT_FUNCTION(0x08A66AD0u, func_08A66AD0, Void, (Game &game, Ptr<Object_08A627A8> object, Ptr<u32> a1)) {
+GT_FUNCTION(0x08A66AD0u, func_08A66AD0, Void, (Game &game, Ptr<Object_08A627A8> object, Ptr<u32> source)) {
     put8(game, object + 4u, 0x22u);
     const u32 header = object->f4 & 0xFFu;
     object->f0 = methods_08CD2DE0;
     object->f4 = header;
-    func_08A6972C(game, address_of(object->f8), a1);
+    func_08A6972C(game, address_of(object->f8), source);
 }
 
 // Constructs the value object in a0: tag 0x41, the byte a1 at +8, vtable 0x08CD35E8.

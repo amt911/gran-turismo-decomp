@@ -148,22 +148,22 @@ GT_FUNCTION(0x08925BCCu, func_08925BCC, Void, (Game &game, Ptr<Object_08925BCC> 
     object->f30 = low;
 }
 
-// Calls 0x08B2213C(element, a1, index) for the current element (0x268 bytes each, array at a0+4, index at a0+0xC).
-GT_FUNCTION(0x08925CA0u, func_08925CA0, Word, (Game &game, Ptr<Object_08925A90> self, u32 a1)) {
+// Calls 0x08B2213C(element, key, index) for the current element (0x268 bytes each, array at a0+4, index at a0+0xC).
+GT_FUNCTION(0x08925CA0u, func_08925CA0, Word, (Game &game, Ptr<Object_08925A90> self, u32 key)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08865F04_1> base = self->f4;
     const u32 index = self->fC;
-    return func_08B2213C(game, base + index * 0x268u, a1);
+    return func_08B2213C(game, base + index * 0x268u, key);
 }
 
-// Returns the low byte of 0x08B21410(part+0xF4, a1, part, index), where part is at +0x60 of the current element (0x268 bytes
+// Returns the low byte of 0x08B21410(part+0xF4, value, part, index), where part is at +0x60 of the current element (0x268 bytes
 // each, array at a0+4, index at a0+0xC).
-GT_FUNCTION(0x08925CD4u, func_08925CD4, Word, (Game &game, Ptr<Object_08925A90> self, u32 a1)) {
+GT_FUNCTION(0x08925CD4u, func_08925CD4, Word, (Game &game, Ptr<Object_08925A90> self, u32 value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08865F04_1> base = self->f4;
     const u32 index = self->fC;
     const Ptr<Object_08925CD4_part> part = pointer_cast<Object_08925CD4_part>(base[index].f60);
-    const u32 result = func_08B21410(game, part->fF4, a1);
+    const u32 result = func_08B21410(game, part->fF4, value);
     return result & 0xFFu;
 }
 

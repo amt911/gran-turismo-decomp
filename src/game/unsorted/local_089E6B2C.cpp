@@ -36,9 +36,9 @@ void drop_buffer_reference(Game &game, u32 buffer, u32 frame_slot) {
 }
 
 // Under the lock 0x08CF575C: when 0 <= a1 < 0x089E6B00(a0), bit `bit` of the word at +0x20 of the record 0x089E5814(a0, a1) is set
-// to the low bit of a2; the lock is then released by a tail call.
-void set_record_flag(Game &game, u32 self, u32 index, u32 a2, unsigned bit) {
-    const u32 flag = a2 & 0xFFu;
+// to the low bit of flag_word; the lock is then released by a tail call.
+void set_record_flag(Game &game, u32 self, u32 index, u32 flag_word, unsigned bit) {
+    const u32 flag = flag_word & 0xFFu;
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, &g_08CF575C);
@@ -96,24 +96,24 @@ u32 share_counted_buffer(Game &game, u32 destination, u32 a1) {
 
 } // namespace
 
-GT_FUNCTION(0x089E6B2Cu, func_089E6B2C, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 a2)) {
-    set_record_flag(game, self, index, a2, 20u);
+GT_FUNCTION(0x089E6B2Cu, func_089E6B2C, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 flag_word)) {
+    set_record_flag(game, self, index, flag_word, 20u);
 }
 
-GT_FUNCTION(0x089E6D0Cu, func_089E6D0C, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 a2)) {
-    set_record_flag(game, self, index, a2, 19u);
+GT_FUNCTION(0x089E6D0Cu, func_089E6D0C, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 flag_word)) {
+    set_record_flag(game, self, index, flag_word, 19u);
 }
 
-GT_FUNCTION(0x089E71ECu, func_089E71EC, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 a2)) {
-    set_record_flag(game, self, index, a2, 18u);
+GT_FUNCTION(0x089E71ECu, func_089E71EC, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 flag_word)) {
+    set_record_flag(game, self, index, flag_word, 18u);
 }
 
-GT_FUNCTION(0x089E73CCu, func_089E73CC, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 a2)) {
-    set_record_flag(game, self, index, a2, 17u);
+GT_FUNCTION(0x089E73CCu, func_089E73CC, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 flag_word)) {
+    set_record_flag(game, self, index, flag_word, 17u);
 }
 
-GT_FUNCTION(0x089E75ACu, func_089E75AC, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 a2)) {
-    set_record_flag(game, self, index, a2, 16u);
+GT_FUNCTION(0x089E75ACu, func_089E75AC, Void, (Game &game, Ptr<Object_089699D8> self, u32 index, u32 flag_word)) {
+    set_record_flag(game, self, index, flag_word, 16u);
 }
 
 GT_FUNCTION(0x08A5F2F0u, func_08A5F2F0, Word, (Game &game, Ptr<Object_08A5D750> self, Ptr<Object_08A5F2F0_1> source)) {
@@ -229,8 +229,8 @@ GT_FUNCTION(0x08C745A8u, func_08C745A8, Word, (Game &game, u32 destination, u32 
     return share_counted_buffer(game, destination, a1);
 }
 
-GT_FUNCTION(0x08C7464Cu, func_08C7464C, Word, (Game &game, u32 destination, u32 a1)) {
-    return share_counted_buffer(game, destination, a1);
+GT_FUNCTION(0x08C7464Cu, func_08C7464C, Word, (Game &game, u32 destination, u32 source)) {
+    return share_counted_buffer(game, destination, source);
 }
 
 } // namespace gt::game

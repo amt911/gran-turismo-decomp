@@ -91,24 +91,24 @@ GT_FUNCTION(0x088455D4u, func_088455D4, Void, (Game &game, Ptr<Object_08844BB8> 
     self->f14.f4 = &g_08D751A8;
 }
 
-GT_FUNCTION(0x08971A00u, func_08971A00, Word, (Game &game, Ptr<Object_08965BE0> self, u32 a1)) {
+GT_FUNCTION(0x08971A00u, func_08971A00, Word, (Game &game, Ptr<Object_08965BE0> self, u32 stream)) {
     u32 answer = 0u;
     Frame frame(game, 0x30u);
-    read_stream(game, a1, frame, kByteSlots, methods_08CCD9C0);
+    read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     answer = u8_at(game, frame.at(1u));
     return func_089666F8(game, self, answer == 0u ? 0u : 3u);
 }
 
-GT_FUNCTION(0x08975FDCu, func_08975FDC, Word, (Game &game, Ptr<Object_08974618> self, u32 a1)) {
+GT_FUNCTION(0x08975FDCu, func_08975FDC, Word, (Game &game, Ptr<Object_08974618> self, u32 stream)) {
     Frame frame(game, 0x40u);
-    read_stream(game, a1, frame, kWideSlots, methods_08CCDA08, false);
+    read_stream(game, stream, frame, kWideSlots, methods_08CCDA08, false);
     return func_08974618(game, self, frame.at(4u));
 }
 
-GT_FUNCTION(0x089EBF78u, func_089EBF78, Word, (Game &game, Ptr<Object_089EBF78> self, u32 a1)) {
+GT_FUNCTION(0x089EBF78u, func_089EBF78, Word, (Game &game, Ptr<Object_089EBF78> self, u32 stream)) {
     u32 kept_v1 = 0u;
     Frame frame(game, 0x30u);
-    read_stream(game, a1, frame, kByteSlots, methods_08CCD9C0);
+    read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
     const u32 flags = self->f150;
     kept_v1 = (flags & ~(1u << 3u)) | (flag << 3u);
@@ -116,10 +116,10 @@ GT_FUNCTION(0x089EBF78u, func_089EBF78, Word, (Game &game, Ptr<Object_089EBF78> 
     return flag;
 }
 
-GT_FUNCTION(0x089EC038u, func_089EC038, Word, (Game &game, Ptr<Object_089EC038> self, u32 a1)) {
+GT_FUNCTION(0x089EC038u, func_089EC038, Word, (Game &game, Ptr<Object_089EC038> self, u32 stream)) {
     u32 kept_v1 = 0u;
     Frame frame(game, 0x30u);
-    read_stream(game, a1, frame, kByteSlots, methods_08CCD9C0);
+    read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
     const u32 flags = self->f150;
     kept_v1 = (flags & ~(1u << 2u)) | (flag << 2u);
@@ -127,10 +127,10 @@ GT_FUNCTION(0x089EC038u, func_089EC038, Word, (Game &game, Ptr<Object_089EC038> 
     return flag;
 }
 
-GT_FUNCTION(0x089EC0F8u, func_089EC0F8, Word, (Game &game, Ptr<Object_089EC0F8> self, u32 a1)) {
+GT_FUNCTION(0x089EC0F8u, func_089EC0F8, Word, (Game &game, Ptr<Object_089EC0F8> self, u32 stream)) {
     u32 kept_v1 = 0u;
     Frame frame(game, 0x30u);
-    read_stream(game, a1, frame, kByteSlots, methods_08CCD9C0);
+    read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
     const u32 flags = self->f150;
     kept_v1 = (flags & ~(1u << 1u)) | (flag << 1u);
@@ -138,12 +138,12 @@ GT_FUNCTION(0x089EC0F8u, func_089EC0F8, Word, (Game &game, Ptr<Object_089EC0F8> 
     return flag;
 }
 
-// Reads a byte from the stream a1 into bit 0 of the word at self + 0x150 (the flag helper).
-// Reads a byte from the stream a1 (tag 0x08CCD9C0) and sets bit 0 of the word at self + 0x150 to (byte != 0).
-GT_FUNCTION(0x089EC1B8u, func_089EC1B8, Word, (Game &game, Ptr<Object_089EC1B8> self, u32 a1)) {
+// Reads a byte from the stream stream into bit 0 of the word at self + 0x150 (the flag helper).
+// Reads a byte from the stream stream (tag 0x08CCD9C0) and sets bit 0 of the word at self + 0x150 to (byte != 0).
+GT_FUNCTION(0x089EC1B8u, func_089EC1B8, Word, (Game &game, Ptr<Object_089EC1B8> self, u32 stream)) {
     u32 kept_v1 = 0u;
     Frame frame(game, 0x30u);
-    read_stream(game, a1, frame, kByteSlots, methods_08CCD9C0);
+    read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
     const u32 flags = self->f150;
     kept_v1 = (flags & ~(1u << 0u)) | (flag << 0u);
@@ -151,10 +151,10 @@ GT_FUNCTION(0x089EC1B8u, func_089EC1B8, Word, (Game &game, Ptr<Object_089EC1B8> 
     return flag;
 }
 
-GT_FUNCTION(0x08A0A7ACu, func_08A0A7AC, Word, (Game &game, Ptr<Object_08A0A7AC> self, u32 a1)) {
+GT_FUNCTION(0x08A0A7ACu, func_08A0A7AC, Word, (Game &game, Ptr<Object_08A0A7AC> self, u32 stream)) {
     u32 kept_v1 = 0u;
     Frame frame(game, 0x30u);
-    read_stream(game, a1, frame, kByteSlots, methods_08CCD9C0);
+    read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
     const u32 flags = self->f1A0;
     kept_v1 = (flags & ~(1u << 0u)) | (flag << 0u);
@@ -162,11 +162,11 @@ GT_FUNCTION(0x08A0A7ACu, func_08A0A7AC, Word, (Game &game, Ptr<Object_08A0A7AC> 
     return flag;
 }
 
-// Reads a byte from the stream a1 into bit 1 of the word at self + 0x1A0 (the flag helper).
-GT_FUNCTION(0x08A0AC10u, func_08A0AC10, Word, (Game &game, Ptr<Object_08A0AC10> self, u32 a1)) {
+// Reads a byte from the stream stream into bit 1 of the word at self + 0x1A0 (the flag helper).
+GT_FUNCTION(0x08A0AC10u, func_08A0AC10, Word, (Game &game, Ptr<Object_08A0AC10> self, u32 stream)) {
     u32 kept_v1 = 0u;
     Frame frame(game, 0x30u);
-    read_stream(game, a1, frame, kByteSlots, methods_08CCD9C0);
+    read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
     const u32 flags = self->f1A0;
     kept_v1 = (flags & ~(1u << 1u)) | (flag << 1u);

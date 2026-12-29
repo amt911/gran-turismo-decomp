@@ -42,8 +42,8 @@ using namespace structured;
 using namespace st_0892A924;
 
 // Tail call to 0x08B20BA0 with the fourth argument as the first.
-GT_FUNCTION(0x0892A924u, func_0892A924, Word, (Game &game, Ptr<Object_08929C50>, Ptr<Object_08929C50>, Ptr<Object_08929C50>, Ptr<u16> a3)) {
-    return func_08B20BA0(game, a3);
+GT_FUNCTION(0x0892A924u, func_0892A924, Word, (Game &game, Ptr<Object_08929C50>, Ptr<Object_08929C50>, Ptr<Object_08929C50>, Ptr<u16> header)) {
+    return func_08B20BA0(game, header);
 }
 
 // (size + 4) / 8 capped at 0x1000; 0 for a negative size.
@@ -99,8 +99,8 @@ GT_FUNCTION(0x0892BC60u, func_0892BC60, Word, (Game &game, Ptr<Object_0892B974> 
 }
 
 // Tail call to 0x08B20968 on the object at 0x08CF2958 with the argument.
-GT_FUNCTION(0x0892C8B8u, func_0892C8B8, Word, (Game &game, u32 a0)) {
-    return func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF2958), a0);
+GT_FUNCTION(0x0892C8B8u, func_0892C8B8, Word, (Game &game, u32 key)) {
+    return func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF2958), key);
 }
 
 // Tail call to 0x0892C974(1, 0xFFFF).
@@ -127,15 +127,15 @@ GT_FUNCTION(0x0892F820u, func_0892F820, Void, (Game &game, Ptr<Object_0892C4B8_1
     object->f10 = 0u;
 }
 
-// True when the object's pair at +8 / +0xC equals the 64-bit key in a2 / a3.
-GT_FUNCTION(0x0892F848u, func_0892F848, Word, (Game &game, Ptr<Object_0892C4B8_1> object, u32, u32 a2, u32 a3)) {
-    const bool equal = object->f8 == a2 && object->fC == a3;
+// True when the object's pair at +8 / +0xC equals the 64-bit key in pair / a3.
+GT_FUNCTION(0x0892F848u, func_0892F848, Word, (Game &game, Ptr<Object_0892C4B8_1> object, u32, u32 pair, u32 a3)) {
+    const bool equal = object->f8 == pair && object->fC == a3;
     return equal ? 1u : 0u;
 }
 
 // The first word of what the object's pointer at +0x10 refers to, widened to 64 bits.
-GT_FUNCTION(0x0892F868u, func_0892F868, Word, (Game &game, Ptr<Object_0892C4B8_1> a0)) {
-    const Ptr<Object_0892F868_target> target = a0->f10;
+GT_FUNCTION(0x0892F868u, func_0892F868, Word, (Game &game, Ptr<Object_0892C4B8_1> self)) {
+    const Ptr<Object_0892F868_target> target = self->f10;
     return target->f0[0u].f0;
 }
 

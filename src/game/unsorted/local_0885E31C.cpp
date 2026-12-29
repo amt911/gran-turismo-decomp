@@ -40,14 +40,14 @@ void release_owner(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x0885E31Cu, func_0885E31C, Void, (Game &game, Ptr<Object_0885E31C> a0)) {
+GT_FUNCTION(0x0885E31Cu, func_0885E31C, Void, (Game &game, Ptr<Object_0885E31C> self)) {
     GT_FRAME(0x10u);
-    release_owner(game, a0);
+    release_owner(game, self);
 }
 
-GT_FUNCTION(0x0889D674u, func_0889D674, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x0889D674u, func_0889D674, Void, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
-    release_owner(game, a0);
+    release_owner(game, self);
 }
 
 // Negates the two floats at self+8 (f13) and self+0 (f12), calls 0x08B4A430 with them, scales its f0 result by the float 0x4622F983 (about 10425),
@@ -95,9 +95,9 @@ GT_FUNCTION(0x088B5E24u, func_088B5E24, Word, (Game &game, Ptr<Object_088B5E24> 
     return sext(truncated, 16u);
 }
 
-GT_FUNCTION(0x088F4A40u, func_088F4A40, Void, (Game &game, Ptr<Object_088F4A38> a0)) {
+GT_FUNCTION(0x088F4A40u, func_088F4A40, Void, (Game &game, Ptr<Object_088F4A38> self)) {
     GT_FRAME(0x10u);
-    release_owner(game, a0);
+    release_owner(game, self);
 }
 
 // Creates the accessor at 0x08B796C4 when the slot at its +0x38 is still empty, then answers the signed half at self + 0xE.

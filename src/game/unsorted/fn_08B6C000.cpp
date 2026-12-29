@@ -868,19 +868,19 @@ GT_FUNCTION(0x08B6ECB0u, func_08B6ECB0, Word, (Game &, float f0)) {
     return (std::bit_cast<u32>(f0) & 0x7FFFFFFFu) > 0x7F800000u ? 1u : 0u;
 }
 
-GT_FUNCTION(0x08B6EE30u, func_08B6EE30, Float, (Game &, float f0, float f1)) {
+GT_FUNCTION(0x08B6EE30u, func_08B6EE30, Float, (Game &, float constant, float f1)) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    answer = bits_of(f0) & 0x7FFFFFFFu;
+    answer = bits_of(constant) & 0x7FFFFFFFu;
     kept_v1 = bits_of(f1) & 0x80000000u;
     answer_2 = answer | (kept_v1);
     return std::bit_cast<float>(answer_2);
 }
 
-// func_08B6EE4C(a, b) -> 0, 1 or 2 as the 64-bit a (a1:a0) is less than, equal to or greater than b (a3:a2): signed high words, unsigned low words.
-GT_FUNCTION(0x08B6EE4Cu, func_08B6EE4C, Word, (Game &, u32 low_a, u32 a1, u32 low_b, u32 a3)) {
-    const auto high_a = static_cast<s32>(a1), high_b = static_cast<s32>(a3);
+// func_08B6EE4C(a, b) -> 0, 1 or 2 as the 64-bit a (a1:a0) is less than, equal to or greater than b (value:a2): signed high words, unsigned low words.
+GT_FUNCTION(0x08B6EE4Cu, func_08B6EE4C, Word, (Game &, u32 low_a, u32 a1, u32 low_b, u32 value)) {
+    const auto high_a = static_cast<s32>(a1), high_b = static_cast<s32>(value);
     if (high_a < high_b) return 0u;
     else if (high_b < high_a) return 2u;
     else if (low_a < low_b) return 0u;

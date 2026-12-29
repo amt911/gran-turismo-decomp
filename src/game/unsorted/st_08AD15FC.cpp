@@ -25,9 +25,9 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08AD15FC;
 
-// Copies the vector at a2 (x, y, z, 0) to the stack, calls 0x08B4A774(result, a0, vector) and stores the result's x, y, z
+// Copies the vector at a2 (x, y, z, 0) to the stack, calls 0x08B4A774(result, m, vector) and stores the result's x, y, z
 // at a1 (+0, +4, +8). f2, f0, f1 end as the result's x, y, z (the registers the asm reloads last).
-GT_FUNCTION(0x08AD15FCu, func_08AD15FC, Void, (Game &game, Ptr<Object_08AD1518> a0, Ptr<Vector3> out, Ptr<Vector3> source)) {
+GT_FUNCTION(0x08AD15FCu, func_08AD15FC, Void, (Game &game, Ptr<Object_08AD1518> m, Ptr<Vector3> out, Ptr<Vector3> source)) {
     GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {31u, 0x24u}});
     const float x = source->x;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08AD15FCu, func_08AD15FC, Void, (Game &game, Ptr<Object_08AD1518> 
     put_float(game, frame.at(4u), y);
     put_float(game, frame.at(8u), z);
     put(game, frame.at(0xCu), 0u);  // the call's delay slot
-    func_08B4A774(game, frame.at(0x10u), a0, frame.at(0u));
+    func_08B4A774(game, frame.at(0x10u), m, frame.at(0u));
     const float rx = float_at(game, frame.at(0x10u));
     const float ry = float_at(game, frame.at(0x14u));
     const float rz = float_at(game, frame.at(0x18u));
@@ -82,28 +82,28 @@ GT_FUNCTION(0x08AD384Cu, func_08AD384C, Void, (Game &game, Ptr<Object_08AC9240> 
     func_08B64654(game, member);
 }
 
-// a0 = object: tail-jumps to the virtual method at slot +0x28 of the member object at a0 + 0x14, called with it as a0;
+// self = object: tail-jumps to the virtual method at slot +0x28 of the member object at self + 0x14, called with it as self;
 // v0 holds the vtable when the callee starts.
-GT_FUNCTION(0x08AD3FBCu, func_08AD3FBC, Word, (Game &game, Ptr<Object_08AD3FBC> a0)) {
-    const Ptr<Object_08AD3FBC_object> object = a0->f14;
+GT_FUNCTION(0x08AD3FBCu, func_08AD3FBC, Word, (Game &game, Ptr<Object_08AD3FBC> self)) {
+    const Ptr<Object_08AD3FBC_object> object = self->f14;
     const Ptr<Object_08AD3FBC_table> table = object->f0;
     low_word_before(game, table);
     return call_address(game, table->f28, {object}).v0;
 }
 
-// a0 = object: tail-jumps to the virtual method at slot +0x2C of the member object at a0 + 0x14, called with it as a0;
+// self = object: tail-jumps to the virtual method at slot +0x2C of the member object at self + 0x14, called with it as self;
 // v0 holds the vtable when the callee starts.
-GT_FUNCTION(0x08AD3FD0u, func_08AD3FD0, Word, (Game &game, Ptr<Object_08AD3FD0> a0)) {
-    const Ptr<Object_08AD3FD0_object> object = a0->f14;
+GT_FUNCTION(0x08AD3FD0u, func_08AD3FD0, Word, (Game &game, Ptr<Object_08AD3FD0> self)) {
+    const Ptr<Object_08AD3FD0_object> object = self->f14;
     const Ptr<Object_08AD3FD0_table> table = object->f0;
     low_word_before(game, table);
     return call_address(game, table->f2C, {object}).v0;
 }
 
-// a0 = object: tail-jumps to the virtual method at slot +0x34 of the member object at a0 + 0x14, called with it as a0;
+// self = object: tail-jumps to the virtual method at slot +0x34 of the member object at self + 0x14, called with it as self;
 // v0 holds the vtable when the callee starts.
-GT_FUNCTION(0x08AD3FE4u, func_08AD3FE4, Word, (Game &game, Ptr<Object_08AD3FE4> a0)) {
-    const Ptr<Object_08AD3FE4_object> object = a0->f14;
+GT_FUNCTION(0x08AD3FE4u, func_08AD3FE4, Word, (Game &game, Ptr<Object_08AD3FE4> self)) {
+    const Ptr<Object_08AD3FE4_object> object = self->f14;
     const Ptr<Object_08AD3FE4_table> table = object->f0;
     low_word_before(game, table);
     return call_address(game, table->f34, {object}).v0;

@@ -14,10 +14,10 @@ namespace gt::game {
 
 using namespace structured;
 
-// Looks up a0, a1, a2 with 0x0888FEF0; when found, notifies 0x088A6DE4(a2, byte-reversed word at found+4). Returns 1 if found, else 0.
-GT_FUNCTION(0x088902ECu, func_088902EC, Word, (Game &game, u32 a0, u32 a1, Ptr<Object_0881AFA0_1> third)) {
+// Looks up self, key, a2 with 0x0888FEF0; when found, notifies 0x088A6DE4(a2, byte-reversed word at found+4). Returns 1 if found, else 0.
+GT_FUNCTION(0x088902ECu, func_088902EC, Word, (Game &game, u32 self, u32 key, Ptr<Object_0881AFA0_1> third)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088902EC_found> found = func_0888FEF0(game, a0, a1);
+    const Ptr<Object_088902EC_found> found = func_0888FEF0(game, self, key);
     if (found == 0u) {
         return 0u;
     }
@@ -57,14 +57,14 @@ GT_FUNCTION(0x08891424u, func_08891424, Void, (Game &game, Ptr<Object_08891014> 
     self->f69 = 0u;
 }
 
-// Tail-calls 0x08891BF8 with the object pointed to by a0.
-GT_FUNCTION(0x08891C54u, func_08891C54, Void, (Game &game, Ptr<Object_088916C0> a0, u32 a1)) {
-    func_08891BF8(game, a0->f0, a1);
+// Tail-calls 0x08891BF8 with the object pointed to by self.
+GT_FUNCTION(0x08891C54u, func_08891C54, Void, (Game &game, Ptr<Object_088916C0> self, u32 size)) {
+    func_08891BF8(game, self->f0, size);
 }
 
-// Tail-calls 0x08892140 with the object pointed to by a0.
-GT_FUNCTION(0x088921D8u, func_088921D8, Void, (Game &game, Ptr<Object_08891534> a0)) {
-    func_08892140(game, a0->f0);
+// Tail-calls 0x08892140 with the object pointed to by self.
+GT_FUNCTION(0x088921D8u, func_088921D8, Void, (Game &game, Ptr<Object_08891534> self)) {
+    func_08892140(game, self->f0);
 }
 
 } // namespace gt::game

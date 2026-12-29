@@ -152,8 +152,8 @@ GT_FUNCTION(0x088ECF3Cu, func_088ECF3C, Void, (Game &game, Ptr<Object_088ECF3C> 
 
 // Services slot `index` (0x90 bytes each from +0x218) of the object if its id matches +0x51C: a slot marked at +0x88 goes
 // to virtual +0x78; one marked at +0x89 is given to the callback at +0x1F8 under the lock at +0x1C8 and unmarked.
-GT_FUNCTION(0x088ECFB0u, func_088ECFB0, Void, (Game &game, Ptr<Object_088ECF3C> self, u32 a1)) {
-    const Ptr<Object_088ECFB0_slot> slot = address_of(self->f218[a1]);
+GT_FUNCTION(0x088ECFB0u, func_088ECFB0, Void, (Game &game, Ptr<Object_088ECF3C> self, u32 index)) {
+    const Ptr<Object_088ECFB0_slot> slot = address_of(self->f218[index]);
     const u32 lock = self + 0x1C8u;
     u32 method = 0u;
     bool dispatch = false;

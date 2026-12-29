@@ -106,9 +106,9 @@ GT_FUNCTION(0x0888062Cu, func_0888062C, Word, (Game &game, Ptr<Object_0888062C> 
 }
 
 // Adds to the position (three floats at a0) an offset of half the float at +0x1C0 of the 184-byte row `index` (negated when
-// `flag` is set), turned into a vector by 0x08B4CA94 / 0x08B4BAF8. a0 = self, a1 = table, a2 = index, a3 = flag byte.
-GT_FUNCTION(0x0888233Cu, func_0888233C, Void, (Game &game, Ptr<Vector3> self, Ptr<Object_0888233C_1> table, u32 index, u32 a3)) {
-    const u32 flag = a3 & 0xFFu;
+// `flag` is set), turned into a vector by 0x08B4CA94 / 0x08B4BAF8. a0 = self, a1 = table, a2 = index, flag_word = flag byte.
+GT_FUNCTION(0x0888233Cu, func_0888233C, Void, (Game &game, Ptr<Vector3> self, Ptr<Object_0888233C_1> table, u32 index, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B4BAB0_1, local_0, 0u);
     GT_LOCAL(Vector4, local_10, 0x10u);
@@ -151,9 +151,9 @@ GT_FUNCTION(0x08882854u, func_08882854, Void, (Game &game, Ptr<Object_088737EC> 
 }
 
 // Clears (`set` byte 0) or sets bit `index` of the bitmap at self+0x198; setting is ignored outside [0, 0x400).
-// a0 = self, a1 = index, a2 = set.
-GT_FUNCTION(0x08884DF4u, func_08884DF4, Void, (Game &game, Ptr<Object_088737EC> self, s32 index, u32 a2)) {
-    const u32 set = a2 & 0xFFu;
+// a0 = self, a1 = index, set_word = set.
+GT_FUNCTION(0x08884DF4u, func_08884DF4, Void, (Game &game, Ptr<Object_088737EC> self, s32 index, u32 set_word)) {
+    const u32 set = set_word & 0xFFu;
     const u32 mask = 1u << (static_cast<u32>(index) & 31u);
     const Ptr<Object_08884DA0_base> bitmap = self + 0x198u;
     const Ptr<Object_08884DF4_address> address = address_of(bitmap->f0[index >> 5]);

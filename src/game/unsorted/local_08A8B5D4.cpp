@@ -12,14 +12,14 @@ using namespace structured;
 namespace {
 
 // ---- The two-argument predicate builders -----------------------------------------------------------------------------
-// Shared shape: a3's callable is invoked through vtable slot 0x58 with (a0 = the callable, a1 = the slot); the words at
-// a0-entry +0x18 / +0x1C, that answer and the v1 the virtual call left go to a comparison helper (0x08B712B0 / 0x08B71394 /
-// 0x08B6683C / 0x08B71B30), whose answer and v1 build the predicate with 0x08A8B098. 0x08A8B098 reads a0/a2/a3 only.
-u32 predicate_from_member_call(Game &game, u32 a0, u32 destination, u32 a3, u32 compare) {
+// Shared shape: a3's callable is invoked through vtable slot 0x58 with (self = the callable, a1 = the slot); the words at
+// self-entry +0x18 / +0x1C, that answer and the v1 the virtual call left go to a comparison helper (0x08B712B0 / 0x08B71394 /
+// 0x08B6683C / 0x08B71B30), whose answer and v1 build the predicate with 0x08A8B098. 0x08A8B098 reads self/a2/a3 only.
+u32 predicate_from_member_call(Game &game, u32 self, u32 destination, u32 a3, u32 compare) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 first = word(game, a0 + 0x18u);
-    const u32 second = word(game, a0 + 0x1Cu);
+    const u32 first = word(game, self + 0x18u);
+    const u32 second = word(game, self + 0x1Cu);
     const u32 callable = word(game, a3);
     if (callable == 0u) gt_core_null_object_check(game);
     const u32 vtable = word(game, callable);
@@ -93,8 +93,8 @@ u32 tree_insert(Game &game, u32 tree, u32 holder, u32 find, u32 insert, KeyKind 
 
 } // namespace
 
-GT_FUNCTION(0x08A8B5D4u, func_08A8B5D4, Word, (Game &game, Ptr<Object_08A8B5D4> a0, u32 destination, u32, Ptr<Object_08A8B5D4_3> a3)) {
-    return predicate_from_member_call(game, a0, destination, a3, 0x08B6683Cu);
+GT_FUNCTION(0x08A8B5D4u, func_08A8B5D4, Word, (Game &game, Ptr<Object_08A8B5D4> self, u32 destination, u32, Ptr<Object_08A8B5D4_3> a3)) {
+    return predicate_from_member_call(game, self, destination, a3, 0x08B6683Cu);
 }
 
 GT_FUNCTION(0x08C3216Cu, func_08C3216C, Word, (Game &game, Ptr<Object_08C313BC>, u32 tree, Ptr<Object_08C3216C_2> holder)) {

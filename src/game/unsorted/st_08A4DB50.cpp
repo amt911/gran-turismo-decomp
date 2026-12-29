@@ -69,9 +69,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// Forwards (a0, a1) to 0x08A4D79C with its third, fourth and fifth arguments zero.
-GT_FUNCTION(0x08A4DB50u, func_08A4DB50, Void, (Game &game, Ptr<Object_08A4CDD8> a0, u32 a1)) {
-    func_08A4D79C(game, a0, a1, 0u, 0u, 0u);
+// Forwards (printer, text) to 0x08A4D79C with its third, fourth and fifth arguments zero.
+GT_FUNCTION(0x08A4DB50u, func_08A4DB50, Void, (Game &game, Ptr<Object_08A4CDD8> printer, u32 text)) {
+    func_08A4D79C(game, printer, text, 0u, 0u, 0u);
 }
 
 // Constructor: builds the printf sink base of `object` (a1, a2 go to it), then sets vtable 0x08CD1EF8, member a1 at +0x20 and byte a2 at +0x24.

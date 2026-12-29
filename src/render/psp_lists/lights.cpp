@@ -74,11 +74,11 @@ GT_FUNCTION(0x08B5718Cu, func_08B5718C, Word, (Game &game, u32 a0)) {
 }
 
 // func_08B571AC(mask): sets the bits of `mask` in the word +0x44 and bit 0 of the flags.
-GT_FUNCTION(0x08B571ACu, func_08B571AC, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B571ACu, func_08B571AC, Void, (Game &game, u32 enabled)) {
     const u32 mask = render_state->switches_forced;
     const u32 flags = render_state->pending;
     render_state->pending = flags | Pending::Switches;
-    render_state->switches_forced = mask | a0;
+    render_state->switches_forced = mask | enabled;
 }
 
 // Ors a0 into the graphics state's word at +0x27C and sets bit 7 of its flag word at +0x6C; v0 ends at the state address.
@@ -134,9 +134,9 @@ GT_FUNCTION(0x08B572C8u, PspLists_set_material_shine, Word, (Game &game, u32 sid
 }
 
 // Forwards with the third argument, an integer, as a float.
-GT_FUNCTION(0x08B57300u, func_08B57300, Word, (Game &game, u32 a0, u32, u32 a2)) {
+GT_FUNCTION(0x08B57300u, func_08B57300, Word, (Game &game, u32 side, u32, u32 a2)) {
     const float next_f0 = static_cast<float>(static_cast<s32>(a2));
-    return PspLists_set_material_shine(game, a0, next_f0);
+    return PspLists_set_material_shine(game, side, next_f0);
 }
 
 // Unless `mode` is 2 or `kind` is past 4, appends the GE commands of that kind carrying `value` (low 24 bits, and for some
@@ -318,8 +318,8 @@ GT_FUNCTION(0x08B577D0u, func_08B577D0, Void, (Game &game, Ptr<render::State> st
 
 // Appends one float command to the display list at state + 0x5C: top byte (a + b) << 24 with bits 8..31 of f12;
 // v0 is the command with its top byte cleared (the shifted float bits before `ins`).
-GT_FUNCTION(0x08B577F8u, func_08B577F8, Void, (Game &game, Ptr<render::State> state, u32 a, u32 b, float f0)) {
-    const u32 float_bits = bits_of(f0);
+GT_FUNCTION(0x08B577F8u, func_08B577F8, Void, (Game &game, Ptr<render::State> state, u32 a, u32 b, float value)) {
+    const u32 float_bits = bits_of(value);
     const u32 shifted = float_bits >> 8;
     const u32 command = render::command(Command(a + b), shifted);
     const Ptr<render::List> cursor = state->list;
@@ -365,10 +365,10 @@ GT_FUNCTION(0x08B57860u, func_08B57860, Void, (Game &game, Ptr<render::State> ob
     object->pending |= render::Pending::Lights;
 }
 
-// a0 = the object, a1 = a slot index (40-byte records at +0x19C): the slot's position is the point in C000 through
+// a0 = the object, index = a slot index (40-byte records at +0x19C): the slot's position is the point in C000 through
 // the 3x3 part of the matrix at [a0 + 0xFE0]; marks the slot set (+0x26, +0x27) and the object dirty (0x400).
-GT_FUNCTION(0x08B578E8u, func_08B578E8, Void, (Game &game, Ptr<render::State> self, u32 a1)) {
-    const Ptr<render::Light> light = address_of(self->lights[a1]);
+GT_FUNCTION(0x08B578E8u, func_08B578E8, Void, (Game &game, Ptr<render::State> self, u32 index)) {
+    const Ptr<render::Light> light = address_of(self->lights[index]);
     const u32 matrix = self->matrices.world;
     vfpu::load_quad(game.rt, game.ctx, 0x04u, matrix);
     vfpu::load_quad(game.rt, game.ctx, 0x05u, matrix + 0x10u);
@@ -382,10 +382,10 @@ GT_FUNCTION(0x08B578E8u, func_08B578E8, Void, (Game &game, Ptr<render::State> se
     self->pending |= Pending::Lights;
 }
 
-// Appends GE command a2*3+a1 with the float f12 (top 24 bits) to the list at +0x5C.
-GT_FUNCTION(0x08B57938u, func_08B57938, Void, (Game &game, Ptr<render::State> self, u32 a1, u32 a2, float f0)) {
-    const u32 code = a2 * 3u + a1;
-    const u32 bits = std::bit_cast<u32>(f0);
+// Appends GE command index*3+a1 with the float f12 (top 24 bits) to the list at +0x5C.
+GT_FUNCTION(0x08B57938u, func_08B57938, Void, (Game &game, Ptr<render::State> self, u32 a1, u32 index, float value)) {
+    const u32 code = index * 3u + a1;
+    const u32 bits = std::bit_cast<u32>(value);
     const Ptr<render::List> list = self->list;
     const u32 argument_value = bits >> 8;
     const u32 command = render::command(Command(code), argument_value);
@@ -514,8 +514,8 @@ GT_FUNCTION(0x08B57DF4u, func_08B57DF4, Word, (Game &game)) {
 }
 
 // Five floats (f12..f16): f16 scales the colour (f12, f13, f14, f15) in the VFPU, then 0x08B57DF4 packs it.
-GT_FUNCTION(0x08B57E10u, func_08B57E10, Word, (Game &game, float f0, float f1, float f2, float f3, float f4)) {
-    const u32 first = std::bit_cast<u32>(f0);
+GT_FUNCTION(0x08B57E10u, func_08B57E10, Word, (Game &game, float value, float f1, float f2, float f3, float f4)) {
+    const u32 first = std::bit_cast<u32>(value);
     const u32 second = std::bit_cast<u32>(f1);
     const u32 third = std::bit_cast<u32>(f2);
     const u32 fourth = std::bit_cast<u32>(f3);

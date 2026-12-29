@@ -84,11 +84,11 @@ u32 has_wildcard(Game &game, u32 cursor) {
     return found;
 }
 
-// 0x08AE35BC: walks the chain from the node at +0x18 of a0 (links at +4; a node whose next link's word at +8 is negative ends the walk, the
+// 0x08AE35BC: walks the chain from the node at +0x18 of self (links at +4; a node whose next link's word at +8 is negative ends the walk, the
 // word being read even from address 8 for a null link) and returns 1 when a node's word at +8 equals a1, else 0.
-u32 chain_contains(Game &game, u32 a0, u32 wanted) {
+u32 chain_contains(Game &game, u32 self, u32 wanted) {
     u32 answer = 0u;
-    u32 node = word(game, a0 + 0x18u);
+    u32 node = word(game, self + 0x18u);
     if (static_cast<s32>(word(game, node + 8u)) < 0) node = 0u;
     while (node != 0u) {
         if (word(game, node + 8u) == wanted) {
@@ -136,8 +136,8 @@ GT_FUNCTION(0x08AD9CD4u, func_08AD9CD4, Word, (Game &game, u32 code, u32 value, 
     return scale_by_code(game, code, value, a3);
 }
 
-GT_FUNCTION(0x08AE35BCu, func_08AE35BC, Word, (Game &game, Ptr<Object_08AE3158> a0, u32 wanted)) {
-    return chain_contains(game, a0, wanted);
+GT_FUNCTION(0x08AE35BCu, func_08AE35BC, Word, (Game &game, Ptr<Object_08AE3158> self, u32 wanted)) {
+    return chain_contains(game, self, wanted);
 }
 
 GT_FUNCTION(0x08B18B58u, func_08B18B58, Word, (Game &game, Ptr<s8> cursor)) {

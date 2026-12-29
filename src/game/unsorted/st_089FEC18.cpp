@@ -84,14 +84,14 @@ GT_FUNCTION(0x08A00850u, func_08A00850, Word, (Game &game)) {
 
 // Script call on virtual slot +0x23C of the object 0x08A01338 returns; a2 = mode, a3 = the argument values.
 // Mode 2 calls it with (object, 0, args[0], args[1]), mode 3 with (object, args[0] by 0x089AB370, args[1], args[2]).
-GT_FUNCTION(0x08A01A24u, MComposite_replaceChild, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A01A24_3> args)) {
+GT_FUNCTION(0x08A01A24u, MComposite_replaceChild, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_08A01A24_3> args)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     if (mode == 2u) {
-        func_08A01338(game, address_of(local_8), a1);
+        func_08A01338(game, address_of(local_8), source);
         func_08969244(game, address_of(local_4), address_of(args->f0));
         func_08969244(game, address_of(local_0), address_of(args->f4));
         const Ptr<Object_08A01A24_object> object = local_8;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A01A24u, MComposite_replaceChild, Word, (Game &game, u32, u32 a1
         return gt_core_holder_destroy(game, &local_8);
     }
     if (mode != 3u) return 3u;
-    func_08A01338(game, address_of(local_0), a1);
+    func_08A01338(game, address_of(local_0), source);
     func_089AB370(game, &local_4, pointer_cast<Object_089AB2C4_1>(args));
     func_08969244(game, address_of(local_8), address_of(args->f4));
     func_08969244(game, address_of(local_C), address_of(args->f8));

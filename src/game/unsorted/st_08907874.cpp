@@ -23,11 +23,11 @@ GT_FUNCTION(0x08908098u, func_08908098, Void, (Game &game, Ptr<Object_08908098> 
 }
 
 // Smallest squared distance from the point a1 (three floats) to the `count` points of 12 bytes each (count = halfword +2
-// of a0, points pointer at a0+0xC). f0 and f6 = that distance, the largest float when there are none; v0 = the pointer
+// of self, points pointer at self+0xC). f0 and f6 = that distance, the largest float when there are none; v0 = the pointer
 // past the last point.
-GT_FUNCTION(0x08908DD0u, func_08908DD0, Float, (Game &game, Ptr<Object_08908DD0> a0, Ptr<Vector3> point)) {
-    const u32 count = a0->f2;
-    const Ptr<Vector3> points = a0->fC;
+GT_FUNCTION(0x08908DD0u, func_08908DD0, Float, (Game &game, Ptr<Object_08908DD0> self, Ptr<Vector3> point)) {
+    const u32 count = self->f2;
+    const Ptr<Vector3> points = self->fC;
     float best = float_of(0x7F7FFFFFu);
     Ptr<Vector3> cursor = points;
     if (static_cast<s32>(count) > 0) {
@@ -62,19 +62,19 @@ GT_FUNCTION(0x089099B8u, func_089099B8, Word, (Game &game, Ptr<Object_089099B8> 
     return key;
 }
 
-// Looks up index a1 in the table at word(a0+0x10) (halfword count at +0, halfword entries from +2); returns the entry
+// Looks up index a1 in the table at word(sub+0x10) (halfword count at +0, halfword entries from +2); returns the entry
 // (0 when the table is null or the index is not below the count).
-GT_FUNCTION(0x089099FCu, func_089099FC, Word, (Game &game, Ptr<Object_089099A0> a0, u32 index)) {
-    const Ptr<u16> table = a0->f10;
+GT_FUNCTION(0x089099FCu, func_089099FC, Word, (Game &game, Ptr<Object_089099A0> sub, u32 index)) {
+    const Ptr<u16> table = sub->f10;
     u32 entry = 0u;
     if (table != 0u && index < u32(*table)) entry = table[index + 1u];
     return entry;
 }
 
-// Whether bit `bit` (a1) of the word at *a0 is set.
-GT_FUNCTION(0x0890B014u, func_0890B014, Word, (Game &game, Ptr<Object_0890B014> a0, u32 a1)) {
+// Whether bit `bit` (a1) of the word at *state is set.
+GT_FUNCTION(0x0890B014u, func_0890B014, Word, (Game &game, Ptr<Object_0890B014> state, u32 a1)) {
     const u32 mask = 1u << (a1 & 31u);
-    const Ptr<Object_0890B014_word_address> word_address = a0->f0;
+    const Ptr<Object_0890B014_word_address> word_address = state->f0;
     return (word_address->f0 & mask) != 0u ? 1u : 0u;
 }
 

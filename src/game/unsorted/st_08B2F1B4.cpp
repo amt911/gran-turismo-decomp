@@ -118,11 +118,11 @@ GT_FUNCTION(0x08B2F550u, func_08B2F550, Word, (Game &game, Ptr<Object_08B2F44C> 
     return 1u;
 }
 
-// Lists the keys of the source of object a0 into the 0x98-byte records at a1 (at most a2); a3 asks for names, t0 drops keys
+// Lists the keys of the source of object a0 into the 0x98-byte records at a1 (at most a2); wants_names_word asks for names, t0 drops keys
 // missing from the object's 16-entry table. Returns the number of records, or -1 on failure or when the limit is reached.
-GT_FUNCTION(0x08B2FC48u, func_08B2FC48, Word, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2FC48_1> records, u32 limit, u32 a3, u32 a4)) {
-    const u32 wants_names = a3 & 0xFFu;
-    const u32 only_known = a4 & 0xFFu;
+GT_FUNCTION(0x08B2FC48u, func_08B2FC48, Word, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2FC48_1> records, u32 limit, u32 wants_names_word, u32 only_known_word)) {
+    const u32 wants_names = wants_names_word & 0xFFu;
+    const u32 only_known = only_known_word & 0xFFu;
     GT_FRAME(0x180u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u8, local_4, 4u);

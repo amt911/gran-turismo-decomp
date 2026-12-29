@@ -50,10 +50,10 @@ GT_FUNCTION(0x08C5E3F8u, func_08C5E3F8, Word, (Game &game, Ptr<Object_08C5A97C> 
     return member;
 }
 
-// Sets the byte at +0x74 of the sub-object (this + the offset word at vtable - 0xC) to the low byte of a1; the first time
+// Sets the byte at +0x74 of the sub-object (this + the offset word at vtable - 0xC) to the low byte of value_word; the first time
 // (flag byte +0x75 = 0) it calls 0x08C5477C(object, 0x20) and sets the flag. Returns this.
-GT_FUNCTION(0x08C6FEE4u, func_08C6FEE4, Word, (Game &game, Ptr<Object_08C6FEE4> self, u32 a1)) {
-    const u32 value = a1 & 0xFFu;
+GT_FUNCTION(0x08C6FEE4u, func_08C6FEE4, Word, (Game &game, Ptr<Object_08C6FEE4> self, u32 value_word)) {
+    const u32 value = value_word & 0xFFu;
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
     const u32 vtable = self->f0;

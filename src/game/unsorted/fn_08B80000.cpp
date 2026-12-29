@@ -35,9 +35,9 @@ GT_FUNCTION(0x08B80268u, func_08B80268, Word, (Game &game, u32 a, u32 b, u32 c))
     return func_08B7F220(game, thread, a, b, c);
 }
 
-// 0x08B802B4 (a0 = self, a1, a2): x = 0x08B796C4(self); if word(x+0x38) == 0: 0x08B78430(0x08B796C4(self)).
-// Then x2 = 0x08B796C4(self) and tail call 0x08B7F220(x2, self, a1, a2).
-GT_FUNCTION(0x08B802B4u, func_08B802B4, Word, (Game &game, u32 self, u32 a1, u32 a2)) {
+// 0x08B802B4 (a0 = self, format, arguments): x = 0x08B796C4(self); if word(x+0x38) == 0: 0x08B78430(0x08B796C4(self)).
+// Then x2 = 0x08B796C4(self) and tail call 0x08B7F220(x2, self, format, arguments).
+GT_FUNCTION(0x08B802B4u, func_08B802B4, Word, (Game &game, u32 self, u32 format, u32 arguments)) {
     u32 x2 = 0u;
     {
         GT_FRAME(0x10u);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B802B4u, func_08B802B4, Word, (Game &game, u32 self, u32 a1, u32
         }
         x2 = func_08B796C4(game);
     }
-    return func_08B7F220(game, x2, self, a1, a2);
+    return func_08B7F220(game, x2, self, format, arguments);
 }
 
 GT_FUNCTION(0x08B80438u, func_08B80438, Word, (Game &game, Ptr<Object_08B80438> reent, u32 descriptor, u32 buffer, u32 size)) {
@@ -289,14 +289,14 @@ GT_FUNCTION(0x08B815DCu, func_08B815DC, Word, (Game &, u32 a0)) {
     return static_cast<u32>(std::countl_zero(a0));
 }
 
-GT_FUNCTION(0x08B815E4u, func_08B815E4, Word, (Game &game, Ptr<Object_08B815E4> a0)) {
+GT_FUNCTION(0x08B815E4u, func_08B815E4, Word, (Game &game, Ptr<Object_08B815E4> self)) {
     u32 result = 0u;
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    kept_v1 = a0->f0;
+    kept_v1 = self->f0;
     answer = static_cast<u32>(std::countr_zero(kept_v1)); result = answer;
     kept_v1 = kept_v1 >> ((answer & 31u));
-    a0->f0 = kept_v1;
+    self->f0 = kept_v1;
     return result;
 }
 
@@ -920,23 +920,23 @@ GT_FUNCTION(0x08B83C2Cu, func_08B83C2C, Word, (Game &game, u32 a)) {
     return platform::sas_core(game, kFileState, a);
 }
 
-// func_08B83DE8 / func_08B83E24(a0): the flag word at 0x08D740F8 set: worker(0x08D74100, a0, flag) (platform::sas_set_key_on / platform::sas_set_key_off); v0 = its result, else 0x80420100.
-GT_FUNCTION(0x08B83DE8u, func_08B83DE8, Word, (Game &game, u32 a0)) {
+// func_08B83DE8 / func_08B83E24(index): the flag word at 0x08D740F8 set: worker(0x08D74100, index, flag) (platform::sas_set_key_on / platform::sas_set_key_off); v0 = its result, else 0x80420100.
+GT_FUNCTION(0x08B83DE8u, func_08B83DE8, Word, (Game &game, u32 index)) {
     constexpr u32 kFlag = &g_08D740F8;
     constexpr u32 kBlock = data_08D74100;
     const u32 flag = word(game, kFlag);
     if (flag == 0u) return 0x80420100u;
     GT_FRAME(0x10u);
-    return platform::sas_set_key_on(game, kBlock, a0);
+    return platform::sas_set_key_on(game, kBlock, index);
 }
 
-GT_FUNCTION(0x08B83E24u, func_08B83E24, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B83E24u, func_08B83E24, Void, (Game &game, u32 index)) {
     constexpr u32 kFlag = &g_08D740F8;
     constexpr u32 kBlock = data_08D74100;
     const u32 flag = word(game, kFlag);
     if (flag == 0u) return;
     GT_FRAME(0x10u);
-    platform::sas_set_key_off(game, kBlock, a0);
+    platform::sas_set_key_off(game, kBlock, index);
 }
 
 GT_FUNCTION(0x08B83EB8u, func_08B83EB8, Word, (Game &game, u32 first, u32 second)) {

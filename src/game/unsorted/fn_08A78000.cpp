@@ -124,14 +124,14 @@ GT_FUNCTION(0x08A78964u, func_08A78964, Void, (Game &game, u32 out)) {
     gt_core_holder_destroy(game, &local_4);
 }
 
-// 0x08A78A4C (a0 = object, a1 = pointer to a source): the source's virtual +0x10 goes through 0x08B85EB8 at sp+4,
+// 0x08A78A4C (a0 = object, object = pointer to a source): the source's virtual +0x10 goes through 0x08B85EB8 at sp+4,
 // 0x08A6D2D4 builds the result at sp+8 from it, the result is assigned to a0 when a0 is not sp+8, and the temporary at
 // sp+4 drops its count.
-GT_FUNCTION(0x08A78A4Cu, func_08A78A4C, Void, (Game &game, u32 self, Ptr<Object_08A78A4C_1> a1)) {
+GT_FUNCTION(0x08A78A4Cu, func_08A78A4C, Void, (Game &game, u32 self, Ptr<Object_08A78A4C_1> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    const Ptr<Object_08A78A4C_source> source = a1->f0;
+    const Ptr<Object_08A78A4C_source> source = object->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 value = call_pointer(game, source->f0->f10, {source}).v0;
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&local_4), value, frame.at(1u));
@@ -592,20 +592,20 @@ GT_FUNCTION(0x08A7B1A8u, func_08A7B1A8, Word, (Game &game, u32 self, u32 other))
     return func_08A7AF84(game, self, other);
 }
 
-GT_FUNCTION(0x08A7B1E8u, func_08A7B1E8, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A5D1A0(game, a0, a1);
+GT_FUNCTION(0x08A7B1E8u, func_08A7B1E8, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A5D1A0(game, target, source);
 }
 
-GT_FUNCTION(0x08A7B1F0u, func_08A7B1F0, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A5D1A0(game, a0, a1);
+GT_FUNCTION(0x08A7B1F0u, func_08A7B1F0, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A5D1A0(game, target, source);
 }
 
-GT_FUNCTION(0x08A7B1F8u, func_08A7B1F8, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A5D190(game, a0, a1);
+GT_FUNCTION(0x08A7B1F8u, func_08A7B1F8, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A5D190(game, target, source);
 }
 
-GT_FUNCTION(0x08A7B200u, func_08A7B200, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A5D190(game, a0, a1);
+GT_FUNCTION(0x08A7B200u, func_08A7B200, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A5D190(game, target, source);
 }
 
 // func_08A84890 with other constants:
@@ -662,20 +662,20 @@ GT_FUNCTION(0x08A7B44Cu, func_08A7B44C, Word, (Game &game, Ptr<Object_08A7B42C> 
     return func_08A7BE18(game, pointer_cast<Object_08A7BE18>(object), x);
 }
 
-GT_FUNCTION(0x08A7B49Cu, func_08A7B49C, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A5D40C(game, a0, a1);
+GT_FUNCTION(0x08A7B49Cu, func_08A7B49C, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A5D40C(game, target, source);
 }
 
-GT_FUNCTION(0x08A7B4A4u, func_08A7B4A4, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A5D40C(game, a0, a1);
+GT_FUNCTION(0x08A7B4A4u, func_08A7B4A4, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A5D40C(game, target, source);
 }
 
-GT_FUNCTION(0x08A7B4ACu, func_08A7B4AC, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A5D41C(game, a0, a1);
+GT_FUNCTION(0x08A7B4ACu, func_08A7B4AC, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A5D41C(game, target, source);
 }
 
-GT_FUNCTION(0x08A7B4B4u, func_08A7B4B4, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A5D41C(game, a0, a1);
+GT_FUNCTION(0x08A7B4B4u, func_08A7B4B4, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A5D41C(game, target, source);
 }
 
 GT_FUNCTION(0x08A7B500u, func_08A7B500, Void, (Game &game, Ptr<Object_08A7B42C> self, u32 a1, u32 argument_value)) {
@@ -707,12 +707,12 @@ GT_FUNCTION(0x08A7B5B4u, func_08A7B5B4, Void, (Game &game, Ptr<Object_08A7B42C> 
     gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08A7B604u, func_08A7B604, Word, (Game &game, Ptr<Object_08A7B42C> a0, u32, u32 a2)) {
+GT_FUNCTION(0x08A7B604u, func_08A7B604, Word, (Game &game, Ptr<Object_08A7B42C> self, u32, u32 value)) {
     GT_FRAME(0x20u);
     {
-        Ptr<u32> out = address_of(a0->f14);
+        Ptr<u32> out = address_of(self->f14);
         u32 slot = frame.at(0x0u);
-        u32 key = a2;
+        u32 key = value;
         func_08A7C3A4(game, slot, key);
         if (out != slot) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), word(game, slot));
         return gt_core_holder_destroy(game, slot);
@@ -785,15 +785,15 @@ GT_FUNCTION(0x08A7BCC0u, func_08A7BCC0, Word, (Game &, Ptr<Object_08808D54> self
 }
 
 // func_08A7BCC8(this, from): the counted-pointer assignment (func_08A6A23C) of the member at +0x18.
-GT_FUNCTION(0x08A7BCC8u, func_08A7BCC8, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<Object_08A6A23C_1> a1)) {
-    func_08A6A23C(game, address_of(a0->f18), a1);
+GT_FUNCTION(0x08A7BCC8u, func_08A7BCC8, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08A6A23C_1> from)) {
+    func_08A6A23C(game, address_of(self->f18), from);
 }
 
 // Builds a temporary on the stack, assigns it to +0x18 and destroys it.
-GT_FUNCTION(0x08A7BCD0u, func_08A7BCD0, Void, (Game &game, Ptr<Object_08A7BCD0> self, u32 a1)) {
+GT_FUNCTION(0x08A7BCD0u, func_08A7BCD0, Void, (Game &game, Ptr<Object_08A7BCD0> self, u32 key)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A6A23C_1, local_0, 0u);
-    func_08A69654(game, pointer_cast<Object_08A69654>(&local_0), a1);
+    func_08A69654(game, pointer_cast<Object_08A69654>(&local_0), key);
     func_08A6A23C(game, address_of(self->f18), &local_0);
     func_08A69D68(game, pointer_cast<u32>(&local_0));
 }
@@ -875,8 +875,8 @@ GT_FUNCTION(0x08A7BF7Cu, func_08A7BF7C, Word, (Game &game, Ptr<Object_089B3448> 
     return value;
 }
 
-GT_FUNCTION(0x08A7BFC8u, func_08A7BFC8, Word, (Game &game, Ptr<Object_089B3448> a0)) {
-    return func_08A7BF7C(game, a0);
+GT_FUNCTION(0x08A7BFC8u, func_08A7BFC8, Word, (Game &game, Ptr<Object_089B3448> self)) {
+    return func_08A7BF7C(game, self);
 }
 
 // func_08A7BFD0(this, a1, a2): a scratch object tmp (func_08A5D438 builds it, func_08A5B9EC releases it); this->vtable[0x10C / 4](this, &tmp, a2) and

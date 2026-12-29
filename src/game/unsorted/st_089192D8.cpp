@@ -63,25 +63,25 @@ GT_FUNCTION(0x0891A660u, func_0891A660, Word, (Game &game, Ptr<Object_0891A568> 
     return func_089262EC(game, pointer_cast<Object_089262EC>(self->f1F8));
 }
 
-// (a0 = owner): tail-calls virtual slot 0x14 on the member pointer at owner+0x1FC with the same arguments.
-GT_FUNCTION(0x0891C64Cu, func_0891C64C, Word, (Game &game, Ptr<Object_0891C614> a0)) {
-    const Ptr<Object_0891FC34_3> member = a0->f1FC;
+// (self = owner): tail-calls virtual slot 0x14 on the member pointer at owner+0x1FC with the same arguments.
+GT_FUNCTION(0x0891C64Cu, func_0891C64C, Word, (Game &game, Ptr<Object_0891C614> self)) {
+    const Ptr<Object_0891FC34_3> member = self->f1FC;
     const Ptr<Object_0891C64C_table> table = member->f0;
     low_word_before(game, table);
     return call_address(game, table->f14, {member}).v0;
 }
 
-// (a0 = owner): tail-calls virtual slot 0x1C on the member pointer at owner+0x1FC with the same arguments.
-GT_FUNCTION(0x0891C660u, func_0891C660, Word, (Game &game, Ptr<Object_0891C614> a0)) {
-    const Ptr<Object_0891FC34_3> member = a0->f1FC;
+// (self = owner): tail-calls virtual slot 0x1C on the member pointer at owner+0x1FC with the same arguments.
+GT_FUNCTION(0x0891C660u, func_0891C660, Word, (Game &game, Ptr<Object_0891C614> self)) {
+    const Ptr<Object_0891FC34_3> member = self->f1FC;
     const Ptr<Object_0891C64C_table> table = member->f0;
     low_word_before(game, table);
     return call_address(game, table->f1C, {member}).v0;
 }
 
-// (a0 = owner): if the member pointer at owner+0x1FC is null, returns it (v0 = 0); else tail-calls its virtual slot 0x38.
-GT_FUNCTION(0x0891C67Cu, func_0891C67C, Word, (Game &game, Ptr<Object_0891C614> a0)) {
-    const Ptr<Object_0891FC34_3> object = a0->f1FC;
+// (self = owner): if the member pointer at owner+0x1FC is null, returns it (v0 = 0); else tail-calls its virtual slot 0x38.
+GT_FUNCTION(0x0891C67Cu, func_0891C67C, Word, (Game &game, Ptr<Object_0891C614> self)) {
+    const Ptr<Object_0891FC34_3> object = self->f1FC;
     if (object == 0u) {
         return object;
     }

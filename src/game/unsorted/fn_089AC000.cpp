@@ -399,13 +399,13 @@ GT_FUNCTION(0x089AD88Cu, MRenderContext_openOSKeyboard, Word, (Game &game, u32 d
 // 0x089AD9FC (a0 = an object, a2 = a flag): when the flag is 0, 0x089AB370 fills the frame's +8 record, the word at the
 // object's +0xB8 (asserted non-null) is staged at the frame's +0 and assigned through 0x08A76AAC(frame + 4, frame), and the
 // replaced holder and both temporaries are released; v0 keeps the caller's value when the flag is set.
-GT_FUNCTION(0x089AD9FCu, MRenderContext_getCursorProject, Void, (Game &game, u32 self, u32 a1, u32 flag)) {
+GT_FUNCTION(0x089AD9FCu, MRenderContext_getCursorProject, Void, (Game &game, u32 self, u32 source, u32 flag)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (flag != 0u) return;
     GT_LOCAL(u32, record, 8u);
     GT_LOCAL(u32, staged, 4u);
-    func_089AB370(game, &record, a1);
+    func_089AB370(game, &record, source);
     const Ptr<Object_089AD9FC_object> object = record;
     if (object == 0u) gt_core_null_object_check(game);
     local_0 = object->fB8;
@@ -417,13 +417,13 @@ GT_FUNCTION(0x089AD9FCu, MRenderContext_getCursorProject, Void, (Game &game, u32
 
 // 0x089ADA98: build a handle at sp+8, unwrap it through 0x089AA5A0, release it, and when non-null build the result at
 // sp+4 through 0x08969188 and store it.
-GT_FUNCTION(0x089ADA98u, MRenderContext_getPrelightWidget, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x089ADA98u, MRenderContext_getPrelightWidget, Word, (Game &game, u32 destination, u32 source)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, handle_slot, 8u);
     GT_LOCAL(u32, result_slot, 4u);
-    func_089AB370(game, &handle_slot, a1);
+    func_089AB370(game, &handle_slot, source);
     const Ptr<Object_08809BB0_1> handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 inner = func_089AA5A0(game, handle);
@@ -438,13 +438,13 @@ GT_FUNCTION(0x089ADA98u, MRenderContext_getPrelightWidget, Word, (Game &game, u3
 // func_089ADC30(holder *out, _, n, holder): n == 0 reads the setting (func_089AA658) of the context
 // func_089AB370 gives into out; n > 0 stores the held value into it (func_089ABDCC), or resets it
 // (func_089ABF68) when nothing is held.
-GT_FUNCTION(0x089ADC30u, func_089ADC30, Void, (Game &game, u32 out, u32 a1, u32 n, Ptr<u32> holder)) {
+GT_FUNCTION(0x089ADC30u, func_089ADC30, Void, (Game &game, u32 out, u32 source, u32 n, Ptr<u32> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_089ABDCC_1, local_8, 8u);
     GT_LOCAL(u32, context, 4u);
     if (n == 0u) {
-        (void)func_089AB370(game, &context, a1);
+        (void)func_089AB370(game, &context, source);
         const Ptr<Object_08809BB0_1> settings = context;
         if (settings == 0u) (void)gt_core_null_object_check(game);
         (void)func_089AA658(game, address_of(local_0), settings);
@@ -454,7 +454,7 @@ GT_FUNCTION(0x089ADC30u, func_089ADC30, Void, (Game &game, u32 out, u32 a1, u32 
         return;
     }
     if (static_cast<s32>(n) <= 0) return;
-    (void)func_089AB370(game, &context, a1);
+    (void)func_089AB370(game, &context, source);
     if (*holder == 0u) {
         const Ptr<Object_08809BB0_1> settings = context;
         if (settings == 0u) (void)gt_core_null_object_check(game);

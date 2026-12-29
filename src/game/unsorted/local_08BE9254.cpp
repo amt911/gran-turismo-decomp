@@ -18,28 +18,28 @@ float out_float(Game &game, u32 self, u32 function, u32 position) {
 
 } // namespace
 
-GT_FUNCTION(0x08BE9254u, func_08BE9254, Float, (Game &game, u32 a0)) {
-    return out_float(game, a0, 0x08969B98u, 2u);
+GT_FUNCTION(0x08BE9254u, func_08BE9254, Float, (Game &game, u32 self)) {
+    return out_float(game, self, 0x08969B98u, 2u);
 }
 
-GT_FUNCTION(0x08BE9280u, func_08BE9280, Float, (Game &game, u32 a0)) {
-    return out_float(game, a0, 0x08969B98u, 1u);
+GT_FUNCTION(0x08BE9280u, func_08BE9280, Float, (Game &game, u32 self)) {
+    return out_float(game, self, 0x08969B98u, 1u);
 }
 
-GT_FUNCTION(0x08BE92F4u, func_08BE92F4, Float, (Game &game, u32 a0)) {
-    return out_float(game, a0, 0x0896A35Cu, 4u);
+GT_FUNCTION(0x08BE92F4u, func_08BE92F4, Float, (Game &game, u32 self)) {
+    return out_float(game, self, 0x0896A35Cu, 4u);
 }
 
-GT_FUNCTION(0x08BE9320u, func_08BE9320, Float, (Game &game, u32 a0)) {
-    return out_float(game, a0, 0x0896A35Cu, 3u);
+GT_FUNCTION(0x08BE9320u, func_08BE9320, Float, (Game &game, u32 self)) {
+    return out_float(game, self, 0x0896A35Cu, 3u);
 }
 
-GT_FUNCTION(0x08BE934Cu, func_08BE934C, Float, (Game &game, u32 a0)) {
-    return out_float(game, a0, 0x0896A35Cu, 2u);
+GT_FUNCTION(0x08BE934Cu, func_08BE934C, Float, (Game &game, u32 self)) {
+    return out_float(game, self, 0x0896A35Cu, 2u);
 }
 
-GT_FUNCTION(0x08BE9378u, func_08BE9378, Float, (Game &game, u32 a0)) {
-    return out_float(game, a0, 0x0896A35Cu, 1u);
+GT_FUNCTION(0x08BE9378u, func_08BE9378, Float, (Game &game, u32 self)) {
+    return out_float(game, self, 0x0896A35Cu, 1u);
 }
 
 } // namespace gt::game

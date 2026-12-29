@@ -14,13 +14,13 @@ namespace {
 // a0 = the text, a2 = 0 for the read shape and nonzero for the write one, a3 = a pointer to the holder: read forms the text
 // with `read_fn`, write stores the holder's virtual +0x3C result with `write_fn`. Both builders start at 0x088547C4 (the
 // string 0x08C9E188 reports a missing handle, 0x08C9E14C a missing object).
-// `a1_reloaded`: the read shape's `lw a1, 8($sp)` sits in the delay slot of `beq text, appended`, so the asm runs it on both
-// paths and the release of `appended` sees a1 = word(appended) even when the store is skipped (set for 0x088572F8 only).
-u32 text_pair(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 read_fn, u32 write_fn, bool a1_reloaded = false) {
+// `a1_reloaded`: the read shape's `lw source, 8($sp)` sits in the delay slot of `beq text, appended`, so the asm runs it on both
+// paths and the release of `appended` sees source = word(appended) even when the store is skipped (set for 0x088572F8 only).
+u32 text_pair(Game &game, u32 text, u32 source, u32 a2, u32 holder, u32 read_fn, u32 write_fn, bool a1_reloaded = false) {
     GT_FRAME(0x20u);
     if (a2 != 0u) {
         GT_LOCAL(u32, handle, 0u);
-        func_088547C4(game, &handle, a1);
+        func_088547C4(game, &handle, source);
         const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 object = func_08854678(game, owner);
@@ -31,7 +31,7 @@ u32 text_pair(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 read_fn, u32
         return gt_core_holder_destroy(game, &handle);
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, a1);
+    func_088547C4(game, &handle, source);
     const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 object = func_08854678(game, owner);
@@ -46,8 +46,8 @@ u32 text_pair(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 read_fn, u32
 
 } // namespace
 
-GT_FUNCTION(0x088572F8u, MCarParameter_quicktune_chassis_performance, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_088572F8_3> holder)) {
-    return text_pair(game, text, a1, a2, holder, 0x088A63D4u, 0x088A63F4u, true);
+GT_FUNCTION(0x088572F8u, MCarParameter_quicktune_chassis_performance, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 a2, Ptr<Object_088572F8_3> holder)) {
+    return text_pair(game, text, source, a2, holder, 0x088A63D4u, 0x088A63F4u, true);
 }
 
 } // namespace gt::game

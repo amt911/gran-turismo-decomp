@@ -236,8 +236,8 @@ GT_FUNCTION(0x08B79698u, func_08B79698, Word, (Game &game, Ptr<Object_08B6197C_1
 }
 
 // memchr: (start, byte, count) returns the address of the first matching byte, or 0.
-GT_FUNCTION(0x08B79998u, func_08B79998, Word, (Game &game, Ptr<u8> start, u32 a1, u32 count)) {
-    const u32 wanted = a1 & 0xFFu;
+GT_FUNCTION(0x08B79998u, func_08B79998, Word, (Game &game, Ptr<u8> start, u32 wanted_word, u32 count)) {
+    const u32 wanted = wanted_word & 0xFFu;
     for (u32 i = 0u; i < count; ++i) {
         if (start[i] == wanted) {
             return start + i;

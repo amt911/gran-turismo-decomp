@@ -146,11 +146,11 @@ u32 write_four_pairs(Game &game, u32 self, u32 index, float x0, float y0, float 
 // Writes four (x, y) float pairs, 8 bytes apart, at element a1 .. a1 + 3 of the table at +table_offset of the 12-byte entry picked by
 // bit `bit` of the word at self+0x140 (self + 12 * bit). Element a1 gets y0 (f13) and x0 (f12); a1+1 gets y0 and x0 + f14; a1+2 gets
 // x0 + f14 and y0 + f15; a1+3 gets y0 + f15 and x0 (f0). Every float add is `+ 0.0` where the asm adds f0 (keeps -0.0 as the asm does).
-void write_four_pairs_void(Game &game, u32 self, u32 index, float x0, float y0, float f2, float f3, unsigned bit, u32 table_offset) {
+void write_four_pairs_void(Game &game, u32 self, u32 index, float x0, float y0, float marker, float f3, unsigned bit, u32 table_offset) {
     const float zero = 0.0f;
     const auto selector = [&]() { return (word(game, self + 0x140u) >> bit) & 1u; };
     const auto pair_at = [&](u32 element) { return word(game, self + 12u * selector() + table_offset) + 8u * element; };
-    const float x1 = x0 + f2;
+    const float x1 = x0 + marker;
     const float y1 = y0 + f3;
     put_float(game, pair_at(index) + 4u, y0 + zero);
     put_float(game, pair_at(index), x0 + zero);
@@ -175,8 +175,8 @@ GT_FUNCTION(0x0899AD34u, func_0899AD34, Void, (Game &game, Ptr<Object_0899AD34> 
 }
 
 // 0x089DADCC: the table at +0xEC of the entry picked by bit 7 of self+0x140; see write_four_pairs.
-GT_FUNCTION(0x089DADCCu, func_089DADCC, Void, (Game &game, Ptr<Object_089DADCC> self, u32 index, float x0, float y0, float f2, float f3)) {
-    write_four_pairs_void(game, self, index, x0, y0, f2, f3, 7u, 0xECu);
+GT_FUNCTION(0x089DADCCu, func_089DADCC, Void, (Game &game, Ptr<Object_089DADCC> self, u32 index, float x0, float y0, float marker, float f3)) {
+    write_four_pairs_void(game, self, index, x0, y0, marker, f3, 7u, 0xECu);
 }
 
 // 0x089DAFA4: the same with bit 8 and the table at +0x104.

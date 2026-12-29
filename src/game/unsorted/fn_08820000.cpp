@@ -168,11 +168,11 @@ GT_FUNCTION(0x08821514u, adhoc_init_01D3BC_isDevelopVersion, Word, (Game &game, 
     return gt_core_holder_destroy(game, &slot);
 }
 
-// 0x08821558 (a0 = a pointer to the object pointer, a1 = a value, a2 = a byte selector): a frame pair is filled
-// with a tag (0x08CBE7B0 when a2, else 0x08CBE7E0) and a1, handed to the object's func_08A997D0, and retagged
+// 0x08821558 (a0 = a pointer to the object pointer, a1 = a value, flag = a byte selector): a frame pair is filled
+// with a tag (0x08CBE7B0 when flag, else 0x08CBE7E0) and a1, handed to the object's func_08A997D0, and retagged
 // 0x08CBE7C8; a null object is reported through func_08A5BB7C(0x08C99660) and used. v0 = 0x08CBE7C8.
-GT_FUNCTION(0x08821558u, func_08821558, Void, (Game &game, Ptr<Object_08821558> self, u32 value, u32 a2)) {
-    const u32 which = a2 & 0xFFu;
+GT_FUNCTION(0x08821558u, func_08821558, Void, (Game &game, Ptr<Object_08821558> self, u32 value, u32 flag)) {
+    const u32 which = flag & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_08A997D0> object = self->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -357,11 +357,11 @@ GT_FUNCTION(0x088221BCu, func_088221BC, Void, (Game &game, u32 self)) {
     func_08A53224(game, self, frame.at(0u));
 }
 
-GT_FUNCTION(0x088221F4u, func_088221F4, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x088221F4u, func_088221F4, Void, (Game &game, u32 loaded)) {
     GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);
-        const u32 self = a0;
+        const u32 self = loaded;
         put(game, slot, g_08CE2B10);
         func_08A53224(game, self, slot);
     }

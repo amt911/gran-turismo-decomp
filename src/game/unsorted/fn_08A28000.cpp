@@ -49,10 +49,10 @@ GT_FUNCTION(0x08A29538u, MSystemCondition_ExecGame, Word, (Game &game)) {
     return func_08B1AB54(game);
 }
 
-GT_FUNCTION(0x08A29A94u, MSystemConfiguration_isSDTV, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08A29A94u, MSystemConfiguration_isSDTV, Word, (Game &game, u32 value)) {
     GT_FRAME(0x20u);
     {
-        u32 out = a0;
+        u32 out = value;
         u32 slot = frame.at(0x0u);
         adhoc_new_integer_object(game, slot, 1u);
         if (out != slot) gt_core_holder_reset(game, out, word(game, slot));
@@ -60,10 +60,10 @@ GT_FUNCTION(0x08A29A94u, MSystemConfiguration_isSDTV, Word, (Game &game, u32 a0)
     }
 }
 
-GT_FUNCTION(0x08A29AD8u, MSystemConfiguration_is4x3, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08A29AD8u, MSystemConfiguration_is4x3, Word, (Game &game, u32 value)) {
     GT_FRAME(0x20u);
     {
-        u32 out = a0;
+        u32 out = value;
         u32 slot = frame.at(0x0u);
         adhoc_new_integer_object(game, slot, 0u);
         if (out != slot) gt_core_holder_reset(game, out, word(game, slot));
@@ -123,20 +123,20 @@ GT_FUNCTION(0x08A2A1BCu, func_08A2A1BC, Word, (Game &game, u32 phase, u32 priori
     return 0xFFFFu;
 }
 
-GT_FUNCTION(0x08A2A218u, func_08A2A218, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x08A2A218u, func_08A2A218, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x08A2A220u, func_08A2A220, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x08A2A220u, func_08A2A220, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x08A2A228u, func_08A2A228, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x08A2A228u, func_08A2A228, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
-GT_FUNCTION(0x08A2A230u, func_08A2A230, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x08A2A230u, func_08A2A230, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
 GT_FUNCTION(0x08A2A2E4u, func_08A2A2E4, Word, (Game &game, Ptr<u32> slot, u32 object)) {
@@ -567,8 +567,8 @@ GT_FUNCTION(0x08A2BA74u, func_08A2BA74, Word, (Game &game, u32 holder)) {
     return gt_core_holder_destroy(game, object_slot);
 }
 
-GT_FUNCTION(0x08A2BD50u, MSystemUtility_getAdHocScanResult, Word, (Game &game, u32 a0)) {
-    return func_08A2BA74(game, a0);
+GT_FUNCTION(0x08A2BD50u, MSystemUtility_getAdHocScanResult, Word, (Game &game, u32 holder)) {
+    return func_08A2BA74(game, holder);
 }
 
 GT_FUNCTION(0x08A2BD58u, MSystemUtility_scanAdHoc, Word, (Game &game, u32 self)) {

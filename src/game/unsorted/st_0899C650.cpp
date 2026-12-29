@@ -30,9 +30,9 @@ GT_FUNCTION(0x0899C650u, func_0899C650, Word, (Game &game)) {
 }
 
 // Runs the update for self: 0x0897006C(self), then 0x0899D0D0 and 0x0899D108 with self and the float at self+0x120; returns 1.
-GT_FUNCTION(0x0899D38Cu, func_0899D38C, Word, (Game &game, Ptr<Object_0899D044> self, Ptr<Object_08809BB0_1> a1, u32 a2)) {
+GT_FUNCTION(0x0899D38Cu, func_0899D38C, Word, (Game &game, Ptr<Object_0899D044> self, Ptr<Object_08809BB0_1> child, u32 sender)) {
     GT_FRAME(0x10u);
-    func_0897006C(game, pointer_cast<Object_08808D54>(self), a1, a2);
+    func_0897006C(game, pointer_cast<Object_08808D54>(self), child, sender);
     func_0899D0D0(game, pointer_cast<Object_0899D06C>(self), self->f120);
     func_0899D108(game, pointer_cast<Object_0899D06C>(self), self->f120);
     return 1u;

@@ -21,9 +21,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// Replaces a0 by a0->[0] and tail-calls the method at vtable slot 0x1C (v0 holds the vtable, as the asm leaves it).
-GT_FUNCTION(0x08860058u, Organizer_start_game_object_loop, Void, (Game &game, Ptr<Object_08860058> a0)) {
-    const Ptr<Object_08860058_object> object = a0->f0;
+// Replaces self by self->[0] and tail-calls the method at vtable slot 0x1C (v0 holds the vtable, as the asm leaves it).
+GT_FUNCTION(0x08860058u, Organizer_start_game_object_loop, Void, (Game &game, Ptr<Object_08860058> self)) {
+    const Ptr<Object_08860058_object> object = self->f0;
     const Ptr<Object_08860058_table> table = object->f0;
     const u32 target = table->f1C;
     call_address(game, target, {object});

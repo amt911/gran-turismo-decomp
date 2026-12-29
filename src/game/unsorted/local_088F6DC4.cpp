@@ -32,13 +32,13 @@ float psp_sqrt(float a) {
 
 } // namespace
 
-// a0[0x10] * |a1| / a2[0xC].
-GT_FUNCTION(0x088F6DC4u, func_088F6DC4, Float, (Game &game, Ptr<Object_088F6DC4> a0, Ptr<Vector3> vector, Ptr<Object_088F6DC4_2> a2)) {
+// self[0x10] * |a1| / object[0xC].
+GT_FUNCTION(0x088F6DC4u, func_088F6DC4, Float, (Game &game, Ptr<Object_088F6DC4> self, Ptr<Vector3> vector, Ptr<Object_088F6DC4_2> object)) {
     const float x = vector->x;
     const float y = vector->y;
     const float z = vector->z;
-    const float factor = a0->f10;
-    const float divisor = a2->fC;
+    const float factor = self->f10;
+    const float divisor = object->fC;
     const float length = psp_sqrt(psp_add(psp_add(hot::psp_mul(x, x), hot::psp_mul(y, y)), hot::psp_mul(z, z)));
     return hot::psp_mul(factor, length) / divisor;
 }

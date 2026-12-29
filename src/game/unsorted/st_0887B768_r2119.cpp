@@ -98,10 +98,10 @@ GT_FUNCTION(0x0887B768u, func_0887B768, Word, (Game &game, Ptr<Object_0887AA74> 
 // self = manager, key, ids = u16 id list, count, mode, flag: when 0x088D4C50(word(self+4)+4) is zero, activates the listed
 // objects (flag picks the second virtual slot); then for each id (stopping after the first report) resolves a code through
 // 0x088D6204 and the 0x0889410C limits and posts a 0x0D record through 0x088936A4(word(self+0x18)).
-GT_FUNCTION(0x0888C750u, func_0888C750, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 key, Ptr<u16> ids, u32 given_count, u32 a4, u32 a5)) {
+GT_FUNCTION(0x0888C750u, func_0888C750, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 key, Ptr<u16> ids, u32 given_count, u32 given_mode_word, u32 flag_word)) {
     u32 result = 0u;
-    const u32 given_mode = a4 & 0xFFu;
-    const u32 flag = a5 & 0xFFu;
+    const u32 given_mode = given_mode_word & 0xFFu;
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0xE0u);
     put(game, frame.at(0xA0u), key);
     put(game, frame.at(0xA4u), given_count);

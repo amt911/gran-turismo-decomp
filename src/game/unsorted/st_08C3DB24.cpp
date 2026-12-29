@@ -122,10 +122,10 @@ GT_FUNCTION(0x08C4CB9Cu, func_08C4CB9C, Void, (Game &game, u32, Ptr<Object_08C4C
     if (count == 0xFFFFFFFFu) func_08B64654(game, object);
 }
 
-// Stores a value byte (a1) into the typed value a0 according to its type tag; returns 1 when stored, 0 when no tag matched.
-GT_FUNCTION(0x08C4D2E4u, func_08C4D2E4, Word, (Game &game, Ptr<Object_08B19E30> self, u32 a1)) {
+// Stores a value byte (value_word) into the typed value a0 according to its type tag; returns 1 when stored, 0 when no tag matched.
+GT_FUNCTION(0x08C4D2E4u, func_08C4D2E4, Word, (Game &game, Ptr<Object_08B19E30> self, u32 value_word)) {
     GT_FRAME(0x20u);
-    const u32 value = a1 & 0xFFu;
+    const u32 value = value_word & 0xFFu;
     const s32 signed_value = static_cast<s8>(value);
     const u32 tag = self->f0;
     if (tag == static_cast<u32>(func_08B9DDB0(game))) {

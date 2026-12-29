@@ -43,8 +43,8 @@ GT_FUNCTION(0x08817A68u, func_08817A68, Word, (Game &game, u32 selector, u32 cod
 
 // For every row (0x22 bytes, pointer at table + 0x30, row count at table + 0) and each of its 32 entries with a flag nibble set, counts
 // those that 0x0881A8C0 does not know yet and, when `limit` is zero, records them with 0x0881B758. Returns the count.
-GT_FUNCTION(0x0881B820u, func_0881B820, Word, (Game &game, Ptr<Object_0881A880> self, Ptr<Object_0881A880> table, u32 a2)) {
-    const u32 limit = a2 & 0xFFu;
+GT_FUNCTION(0x0881B820u, func_0881B820, Word, (Game &game, Ptr<Object_0881A880> self, Ptr<Object_0881A880> table, u32 limit_word)) {
+    const u32 limit = limit_word & 0xFFu;
     GT_FRAME(0x40u);
     const s32 rows = table->f0;
     put(game, frame.at(8u), limit);

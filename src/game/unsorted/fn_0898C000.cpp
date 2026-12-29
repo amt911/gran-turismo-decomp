@@ -101,19 +101,19 @@ GT_FUNCTION(0x0898D854u, func_0898D854, Word, (Game &game, Ptr<Object_0898D854> 
     return 1u;
 }
 
-// Decrements the count at a0+0x4BC by a1 while the flag byte at a0+0x4C0 is set; clears both when the
+// Decrements the count at self+0x4BC by a1 while the flag byte at self+0x4C0 is set; clears both when the
 // count reaches zero. Returns 1 when the count was decremented, else 0.
-GT_FUNCTION(0x0898D8A0u, func_0898D8A0, Word, (Game &game, Ptr<Object_0898D854> a0, u32 a1)) {
+GT_FUNCTION(0x0898D8A0u, func_0898D8A0, Word, (Game &game, Ptr<Object_0898D854> self, u32 a1)) {
     u32 result = 0u;
-    if (a0->f4C0 != 0u) {
-        const u32 count = a0->f4BC;
+    if (self->f4C0 != 0u) {
+        const u32 count = self->f4BC;
         const u32 remaining = count - a1;
         if (static_cast<s32>(count) > 0) {
-            a0->f4BC = remaining;
+            self->f4BC = remaining;
             result = 1u;
             if (static_cast<s32>(remaining) <= 0) {
-                a0->f4C0 = 0u;
-                a0->f4BC = 0u;
+                self->f4C0 = 0u;
+                self->f4BC = 0u;
             }
         }
     }
@@ -227,20 +227,20 @@ GT_FUNCTION(0x0898E1B0u, func_0898E1B0, Word, (Game &game, u32 self, u32 handle)
     return func_0898E0C4(game, self, handle);
 }
 
-GT_FUNCTION(0x0898E1F0u, func_0898E1F0, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_0899538C(game, a0, a1);
+GT_FUNCTION(0x0898E1F0u, func_0898E1F0, Word, (Game &game, u32 target, u32 source)) {
+    return func_0899538C(game, target, source);
 }
 
-GT_FUNCTION(0x0898E1F8u, func_0898E1F8, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_0899538C(game, a0, a1);
+GT_FUNCTION(0x0898E1F8u, func_0898E1F8, Word, (Game &game, u32 target, u32 source)) {
+    return func_0899538C(game, target, source);
 }
 
-GT_FUNCTION(0x0898E200u, func_0898E200, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_0899537C(game, a0, a1);
+GT_FUNCTION(0x0898E200u, func_0898E200, Word, (Game &game, u32 target, u32 source)) {
+    return func_0899537C(game, target, source);
 }
 
-GT_FUNCTION(0x0898E208u, func_0898E208, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_0899537C(game, a0, a1);
+GT_FUNCTION(0x0898E208u, func_0898E208, Word, (Game &game, u32 target, u32 source)) {
+    return func_0899537C(game, target, source);
 }
 
 // func_0898E268(self, source): the string at self+0x12C is assigned from a frame temporary, built by func_08A399C0(temp,
@@ -261,13 +261,13 @@ GT_FUNCTION(0x0898E268u, func_0898E268, Void, (Game &game, u32 self, Ptr<u32> so
     gt_core_holder_destroy(game, &local_0);
 }
 
-// 0x0898E358 (a0 = an out record, a1 = unused, a2 unused, a3 = a pointer to an object): 0x0898E170(&temporary),
+// 0x0898E358 (a0 = an out record, source = unused, a2 unused, a3 = a pointer to an object): 0x0898E170(&temporary),
 // 0x0898D8D4(temporary, object's virtual at +0x3C), released, then the result through 0x08A85B1C into a stack slot given to a0.
-GT_FUNCTION(0x0898E358u, MTextBoxFace_scroll, Word, (Game &game, u32 out, u32 a1, u32, Ptr<Object_0898E358_3> object_pointer)) {
+GT_FUNCTION(0x0898E358u, MTextBoxFace_scroll, Word, (Game &game, u32 out, u32 source, u32, Ptr<Object_0898E358_3> object_pointer)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, slot, 4u);
-    func_0898E170(game, address_of(slot), a1);
+    func_0898E170(game, address_of(slot), source);
     const Ptr<Object_0898D854> temporary = slot;
     if (temporary == 0u) gt_core_null_object_check(game);
     const u32 object = object_pointer->f0;
@@ -280,10 +280,10 @@ GT_FUNCTION(0x0898E358u, MTextBoxFace_scroll, Word, (Game &game, u32 out, u32 a1
     return gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x0898E41Cu, func_0898E41C, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x0898E41Cu, func_0898E41C, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_0898E170(game, address_of(local_0), a1);
+    func_0898E170(game, address_of(local_0), source);
     const Ptr<Object_0898E41C_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     if (destination != object + 0x12Cu)

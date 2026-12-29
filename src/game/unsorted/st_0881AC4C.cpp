@@ -89,12 +89,12 @@ GT_FUNCTION(0x0881B0CCu, func_0881B0CC, Word, (Game &game)) {
 }
 
 // Passes to 0x0881B40C the result of 0x0881B068 and what the object of *holder (second argument) returns from virtual +0xDC.
-GT_FUNCTION(0x0881BC1Cu, func_0881BC1C, Word, (Game &game, Ptr<Object_0881B068> a0, Ptr<Object_0881BC1C_1> holder)) {
+GT_FUNCTION(0x0881BC1Cu, func_0881BC1C, Word, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_0881BC1C_1> holder)) {
     u32 owner;
     u32 value;
     {
         GT_FRAME(0x10u);
-        owner = func_0881B068(game, a0);
+        owner = func_0881B068(game, self);
         const u32 object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         value = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
@@ -109,12 +109,12 @@ GT_FUNCTION(0x0881C890u, func_0881C890, Word, (Game &game)) {
 
 // Script native (result, -, argc, argv): with arguments, stores in *result a new bool object holding what
 // MCarCollection::updateParamForFavorite answers for the entry made from argv.
-GT_FUNCTION(0x0881EE14u, MCarCollection_updateParamForFavorite, Void, (Game &game, u32 result, u32 a1, s32 argc, Ptr<Object_0881BF5C_2> argv)) {
+GT_FUNCTION(0x0881EE14u, MCarCollection_updateParamForFavorite, Void, (Game &game, u32 result, u32 source, s32 argc, Ptr<Object_0881BF5C_2> argv)) {
     GT_FRAME(0x30u);
     if (argc <= 0) return;
 
     GT_LOCAL(u32, owner_holder, 8u);
-    func_0881BD98(game, &owner_holder, a1);
+    func_0881BD98(game, &owner_holder, source);
     const Ptr<Object_0881B068> owner = owner_holder;
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> collection = func_0881B068(game, owner);
@@ -135,8 +135,8 @@ GT_FUNCTION(0x0881EE14u, MCarCollection_updateParamForFavorite, Void, (Game &gam
 }
 
 // Forwards its two arguments to 0x0881F5CC with two zeros after them.
-GT_FUNCTION(0x0881FAECu, func_0881FAEC, Word, (Game &game, Ptr<Object_0881F5CC> a0, u32 a1)) {
-    return func_0881F5CC(game, a0, a1, 0u, 0u);
+GT_FUNCTION(0x0881FAECu, func_0881FAEC, Word, (Game &game, Ptr<Object_0881F5CC> table, u32 a1)) {
+    return func_0881F5CC(game, table, a1, 0u, 0u);
 }
 
 // Forwards to 0x088209A0 with (1, 0xFFFF).

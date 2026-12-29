@@ -53,54 +53,54 @@ GT_FUNCTION(0x088FA224u, func_088FA224, Void, (Game &game, Ptr<u32> dest, u32 sr
 }
 
 // Returns the word at +0x4C of the second object (this+4), else the halfword at +0x3A of the first (this+0), else 0.
-GT_FUNCTION(0x088FAED4u, func_088FAED4, Word, (Game &game, Ptr<Object_08898918_1> a0)) {
-    const Ptr<Object_08900DE8> second = a0->f4;
+GT_FUNCTION(0x088FAED4u, func_088FAED4, Word, (Game &game, Ptr<Object_08898918_1> self)) {
+    const Ptr<Object_08900DE8> second = self->f4;
     if (second != 0u) {
         return second->f4C;
     }
-    const Ptr<Object_08903350> first = a0->f0;
+    const Ptr<Object_08903350> first = self->f0;
     return first != 0u ? u32(first->f3A) : 0u;
 }
 
 // Returns &entry index (16 bytes each) of the second object's table at +0x50, else of the first's at +0x5C, else 0.
-GT_FUNCTION(0x088FAF3Cu, func_088FAF3C, Word, (Game &game, Ptr<Object_08898918_1> a0, u32 a1)) {
-    const Ptr<Object_08900DE8> second = a0->f4;
+GT_FUNCTION(0x088FAF3Cu, func_088FAF3C, Word, (Game &game, Ptr<Object_08898918_1> self, u32 a1)) {
+    const Ptr<Object_08900DE8> second = self->f4;
     const u32 offset = a1 << 4;
     if (second != 0u) {
         return second->f50 + offset;
     }
-    const Ptr<Object_08903350> first = a0->f0;
+    const Ptr<Object_08903350> first = self->f0;
     return first != 0u ? first->f5C + offset : 0u;
 }
 
 // Returns the word at +0xAC of the second object (this+4), else the halfword at +0x52 of the first (this+0), else 0.
-GT_FUNCTION(0x088FAF74u, func_088FAF74, Word, (Game &game, Ptr<Object_08898918_1> a0)) {
-    const Ptr<Object_08900DE8> second = a0->f4;
+GT_FUNCTION(0x088FAF74u, func_088FAF74, Word, (Game &game, Ptr<Object_08898918_1> self)) {
+    const Ptr<Object_08900DE8> second = self->f4;
     if (second != 0u) {
         return second->fAC;
     }
-    const Ptr<Object_08903350> first = a0->f0;
+    const Ptr<Object_08903350> first = self->f0;
     return first != 0u ? u32(first->f52) : 0u;
 }
 
 // Returns &entry index (16 bytes each) of the second object's table at +0xB0, else of the first's at +0x90, else 0x08C8A46C.
-GT_FUNCTION(0x088FAF9Cu, func_088FAF9C, Word, (Game &game, Ptr<Object_08898918_1> a0, u32 a1)) {
-    const Ptr<Object_08900DE8> second = a0->f4;
-    const u32 offset = a1 << 4;
+GT_FUNCTION(0x088FAF9Cu, func_088FAF9C, Word, (Game &game, Ptr<Object_08898918_1> self, u32 index)) {
+    const Ptr<Object_08900DE8> second = self->f4;
+    const u32 offset = index << 4;
     if (second != 0u) {
         return second->fB0 + offset;
     }
-    const Ptr<Object_08903350> first = a0->f0;
+    const Ptr<Object_08903350> first = self->f0;
     return first != 0u ? first->f90 + offset : data_08C8A46C.address;
 }
 
 // Returns the float at +0x18 of the second object (this+4), else of the first (this+0), else 0.0.
-GT_FUNCTION(0x088FAFD8u, func_088FAFD8, Float, (Game &game, Ptr<Object_08898918_1> a0)) {
-    const Ptr<Object_08900DE8> second = a0->f4;
+GT_FUNCTION(0x088FAFD8u, func_088FAFD8, Float, (Game &game, Ptr<Object_08898918_1> self)) {
+    const Ptr<Object_08900DE8> second = self->f4;
     if (second != 0u) {
         return second->f18;
     }
-    const Ptr<Object_08903350> first = a0->f0;
+    const Ptr<Object_08903350> first = self->f0;
     return first != 0u ? float(first->f18) : 0.0f;
 }
 

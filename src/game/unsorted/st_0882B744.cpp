@@ -60,8 +60,8 @@ using namespace structured;
 using namespace st_0882B744;
 
 // The shared body of 0x0882FF98 and 0x08830100, which differ only in the `lookup` that finds the C string.
-static void assign_looked_up_string_009(Game &game, u32 a0, u32 a1, s32 argc, u32 a3, u32 lookup) {
-    const u32 out = a0;
+static void assign_looked_up_string_009(Game &game, u32 value, u32 a1, s32 argc, u32 a3, u32 lookup) {
+    const u32 out = value;
     const u32 context = a1;
     const u32 args = a3;
     GT_FRAME(0x40u);
@@ -95,8 +95,8 @@ static void assign_looked_up_string_009(Game &game, u32 a0, u32 a1, s32 argc, u3
 
 // Script native (out, context, argc, args): with two arguments or more, calls 0x0885EC80 on the context's object
 // with the values of args[0] and args[1].
-GT_FUNCTION(0x0882B744u, MOrganizer_setChangeableCarParameterAtBeginningOfSession, Void, (Game &game, u32, u32 a1, s32 argc, u32 a3)) {
-    const u32 context = a1;
+GT_FUNCTION(0x0882B744u, MOrganizer_setChangeableCarParameterAtBeginningOfSession, Void, (Game &game, u32, u32 value, s32 argc, u32 a3)) {
+    const u32 context = value;
     const u32 args = a3;
     GT_FRAME(0x30u);
     if (argc < 2) return;
@@ -111,8 +111,8 @@ GT_FUNCTION(0x0882B744u, MOrganizer_setChangeableCarParameterAtBeginningOfSessio
 }
 
 // Script native (out, context, argc, args): as 0x0882B744, but the pair of values goes to 0x0885EC8C.
-GT_FUNCTION(0x0882B834u, MOrganizer_setChangeableCarParameterAtPitWork, Void, (Game &game, u32, u32 a1, s32 argc, u32 a3)) {
-    const u32 context = a1;
+GT_FUNCTION(0x0882B834u, MOrganizer_setChangeableCarParameterAtPitWork, Void, (Game &game, u32, u32 value, s32 argc, u32 a3)) {
+    const u32 context = value;
     const u32 args = a3;
     GT_FRAME(0x30u);
     if (argc < 2) return;
@@ -158,8 +158,8 @@ GT_FUNCTION(0x0882DF7Cu, MOrganizer_getRemainMSecToStart, Void, (Game &game, u32
 }
 
 // Script native (out, context, argc, args): out = bool object of 0x08860FD8(context's object, value of args[0], value of args[1] or 0).
-GT_FUNCTION(0x0882E134u, MOrganizer_entryRace, Void, (Game &game, u32 a0, u32 a1, s32 argc, u32 a3)) {
-    const u32 out = a0;
+GT_FUNCTION(0x0882E134u, MOrganizer_entryRace, Void, (Game &game, u32 value, u32 a1, s32 argc, u32 a3)) {
+    const u32 out = value;
     const u32 context = a1;
     const u32 args = a3;
     GT_FRAME(0x30u);
@@ -208,8 +208,8 @@ GT_FUNCTION(0x0882EC60u, MOrganizer_race_display_window_num, Void, (Game &game, 
 }
 
 // Script getter (out, context): out = array of three float objects made from the three floats of the context's object.
-GT_FUNCTION(0x0882EE14u, MOrganizer_getCameraSubjectPosition, Word, (Game &game, u32 a0, u32 a1)) {
-    const u32 out = a0;
+GT_FUNCTION(0x0882EE14u, MOrganizer_getCameraSubjectPosition, Word, (Game &game, u32 value, u32 a1)) {
+    const u32 out = value;
     const u32 context = a1;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, holder, 4u);
@@ -244,8 +244,8 @@ GT_FUNCTION(0x08830100u, MOrganizer_getEntryCountry, Void, (Game &game, u32 out,
 }
 
 // Script native (out, context, argc, args): out = integer object of 0x088D6D58(context's object, value of args[0]).
-GT_FUNCTION(0x08830268u, MOrganizer_checkAcceptRaceRequest, Void, (Game &game, u32 a0, u32 a1, s32 argc, u32 a3)) {
-    const u32 out = a0;
+GT_FUNCTION(0x08830268u, MOrganizer_checkAcceptRaceRequest, Void, (Game &game, u32 value, u32 a1, s32 argc, u32 a3)) {
+    const u32 out = value;
     const u32 context = a1;
     const u32 args = a3;
     GT_FRAME(0x30u);

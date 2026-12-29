@@ -126,9 +126,9 @@ static void forward_pair_436(Game &game, u32 self, u32 first, u32 second, u32 va
     func_08AFA170(game, inner, second, table, answer);
 }
 
-// The same destructor as 0x08BCCDE4, a second copy of the same code: a0 is the composite object (see destroy_composite_436).
-GT_FUNCTION(0x08BCD6A8u, func_08BCD6A8, Void, (Game &game, Ptr<Object_08BCD6A8> a0)) {
-    destroy_composite_436(game, a0);
+// The same destructor as 0x08BCCDE4, a second copy of the same code: self is the composite object (see destroy_composite_436).
+GT_FUNCTION(0x08BCD6A8u, func_08BCD6A8, Void, (Game &game, Ptr<Object_08BCD6A8> self)) {
+    destroy_composite_436(game, self);
 }
 
 // Builds a temporary in the frame with 0x08BBD250, then returns 0x08BCE37C(word at a0, temporary) and destroys the temporary with 0x08B18A98.

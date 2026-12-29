@@ -11,9 +11,9 @@ using namespace structured;
 
 namespace {
 
-// The two-step property accessor (0x08828BA4 / 0x08828C8C): a2 > 0 writes a boolean from the source's virtual slot
+// The two-step property accessor (0x08828BA4 / 0x08828C8C): count > 0 writes a boolean from the source's virtual slot
 // 0x3C through set_fn, else reads through get_fn into the output built by 0x08A97A6C.
-void property_pair(Game &game, u32 out, u32 a1, u32 a2, u32 source, u32 get_fn, u32 set_fn) {
+void property_pair(Game &game, u32 out, u32 a1, u32 count, u32 source, u32 get_fn, u32 set_fn) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], sp, 0u);
     func_088248E4(game, &sp[1], a1);
@@ -21,7 +21,7 @@ void property_pair(Game &game, u32 out, u32 a1, u32 a2, u32 source, u32 get_fn, 
     if (object == 0u) gt_core_null_object_check(game);
     const u32 holder = word(game, object + 0x14u);
     gt_core_holder_destroy(game, &sp[1]);
-    if (static_cast<s32>(a2) > 0) {
+    if (static_cast<s32>(count) > 0) {
         const u32 node = word(game, source);
         if (node == 0u) gt_core_null_object_check(game);
         const u32 value = call_pointer(game, word(game, word(game, node) + 0x3Cu), {node}).v0;
@@ -36,8 +36,8 @@ void property_pair(Game &game, u32 out, u32 a1, u32 a2, u32 source, u32 get_fn, 
 
 } // namespace
 
-GT_FUNCTION(0x08828BA4u, MRaceOperator_expand_memory, Void, (Game &game, u32 out, u32 a1, u32 a2, Ptr<Object_08828BA4_3> source)) {
-    property_pair(game, out, a1, a2, source, 0x0885C374u, 0x0885C368u);
+GT_FUNCTION(0x08828BA4u, MRaceOperator_expand_memory, Void, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_08828BA4_3> source)) {
+    property_pair(game, out, a1, count, source, 0x0885C374u, 0x0885C368u);
 }
 
 } // namespace gt::game

@@ -215,16 +215,16 @@ GT_FUNCTION(0x08847088u, MRaceParameter_deepCopy, Void, (Game &game, u32, u32 de
     }
 }
 
-// Converts the text of a1 into a time through 0x08847008/0x08846E50 and 0x088D5D54; with mode (a2) > 0 asks the object in
+// Converts the text of source into a time through 0x08847008/0x08846E50 and 0x088D5D54; with mode (a2) > 0 asks the object in
 // *other (a3) for its virtual +0x3C (masked to 16 bits), stores that halfword and sets the time through 0x088D5AC8; otherwise
 // builds the value at the halfword of frame+0xA into `output` (a0).
-GT_FUNCTION(0x0884AE4Cu, MRaceParameter_packet_timeout_latency, Word, (Game &game, u32 output, u32 a1, s32 mode, Ptr<Object_0884AE4C_3> other)) {
+GT_FUNCTION(0x0884AE4Cu, MRaceParameter_packet_timeout_latency, Word, (Game &game, u32 output, u32 source, s32 mode, Ptr<Object_0884AE4C_3> other)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u16, local_8, 8u);
     GT_LOCAL(u16, local_A, 0xAu);
     GT_LOCAL(u16, local_C, 0xCu);
     GT_LOCAL(u32, temporary, 4u);
-    func_08847008(game, &temporary, a1);
+    func_08847008(game, &temporary, source);
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08861CB0_1> converted = func_08846E50(game, object);

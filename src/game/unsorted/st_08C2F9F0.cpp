@@ -133,8 +133,8 @@ GT_FUNCTION(0x08C32FCCu, func_08C32FCC, Word, (Game &game, Ptr<Object_08C32FCC>,
 }
 
 // Destroys every node of the list whose sentinel is the argument.
-GT_FUNCTION(0x08C35220u, func_08C35220, Void, (Game &game, u32 a0)) {
-    destroy_nodes_445(game.rt, game.ctx, a0);
+GT_FUNCTION(0x08C35220u, func_08C35220, Void, (Game &game, u32 list)) {
+    destroy_nodes_445(game.rt, game.ctx, list);
 }
 
 } // namespace gt::game

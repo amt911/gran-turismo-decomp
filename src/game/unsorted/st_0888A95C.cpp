@@ -30,8 +30,8 @@ GT_FUNCTION(0x0888A95Cu, func_0888A95C, Word, (Game &game, Ptr<Object_0888A95C> 
 
 // Builds a message record {0xB, byte at +8, value at +0xC} on the frame and posts it through 0x088936A4(word(self+0x18)); first forwards the
 // byte to 0x08891EF8 when the word at +0x1C is 1.
-GT_FUNCTION(0x0888B5CCu, func_0888B5CC, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 a1, u32 value)) {
-    const u32 byte = a1 & 0xFFu;
+GT_FUNCTION(0x0888B5CCu, func_0888B5CC, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 byte_word, u32 value)) {
+    const u32 byte = byte_word & 0xFFu;
     GT_FRAME(0xB0u);
     if (self->f1C == 1u) func_08891EF8(game, self->f14, byte);
     put(game, frame.at(0u), 0xBu);

@@ -57,8 +57,8 @@ using namespace structured;
 using namespace st_0886B344;
 
 // Copies the two words at argument 1 to +0x74 and +0x78 of the object held at argument 0 + 4.
-GT_FUNCTION(0x0886B344u, func_0886B344, Void, (Game &game, Ptr<Object_0886B344> a0, Ptr<Object_0886924C_1> a1)) {
-    const Ptr<Object_0886B344_object> object = a0->f4;
+GT_FUNCTION(0x0886B344u, func_0886B344, Void, (Game &game, Ptr<Object_0886B344> self, Ptr<Object_0886924C_1> a1)) {
+    const Ptr<Object_0886B344_object> object = self->f4;
     const u32 second = a1->f4;
     const u32 first = a1->f0;
     object->f78 = second;
@@ -66,9 +66,9 @@ GT_FUNCTION(0x0886B344u, func_0886B344, Void, (Game &game, Ptr<Object_0886B344> 
 }
 
 // Clears (flag byte 0) or sets (only for bits 0 to 13) bit `index` of the bit table at +0x32C of the object held at argument 0 + 4.
-GT_FUNCTION(0x0886B47Cu, func_0886B47C, Word, (Game &game, Ptr<Object_0886B47C> self, s32 index, u32 a2)) {
+GT_FUNCTION(0x0886B47Cu, func_0886B47C, Word, (Game &game, Ptr<Object_0886B47C> self, s32 index, u32 enable_word)) {
     u32 result = 0u;
-    const u32 enable = a2 & 0xFFu;
+    const u32 enable = enable_word & 0xFFu;
     const u32 bit = 1u << (index & 31);
     const u32 offset = static_cast<u32>(index >> 5) * 4u;
     if (enable == 0u) {
@@ -156,8 +156,8 @@ GT_FUNCTION(0x0886CBE8u, func_0886CBE8, Word, (Game &game, Ptr<Object_0886AF24> 
 
 // Updates the range block at argument 0 + 0x24 for the step in float argument 0. While lower (+0x14) <= upper (+0x1C) the value
 // takes +0x10; otherwise it is interpolated from +8 to +0x10 by the (optionally cosine-eased) ratio raised through 0x08B67720.
-GT_FUNCTION(0x08872054u, func_08872054, Void, (Game &game, Ptr<Object_08872054> a0, float step)) {
-    const Ptr<Object_08872054_block> block = address_of(a0->f24);
+GT_FUNCTION(0x08872054u, func_08872054, Void, (Game &game, Ptr<Object_08872054> self, float step)) {
+    const Ptr<Object_08872054_block> block = address_of(self->f24);
     GT_FRAME(0x20u);
     const float upper = block->f1C;
     const float lower = block->f14;

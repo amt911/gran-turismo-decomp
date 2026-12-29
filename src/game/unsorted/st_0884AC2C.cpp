@@ -92,9 +92,9 @@ namespace gt::game {
 using namespace structured;
 using namespace st_0884AC2C;
 
-// Allocates a 0x28-byte object, constructs it from a2, a3, t0, t1 and hands it to 0x08A76AB4 with a0.
-static u32 build_object_016(Game &game, u32 slot, u32 a2, u32 a3, u32 a4, u32 a5) {
-    const u32 first = a2;
+// Allocates a 0x28-byte object, constructs it from value, a3, t0, t1 and hands it to 0x08A76AB4 with a0.
+static u32 build_object_016(Game &game, u32 slot, u32 value, u32 a3, u32 a4, u32 a5) {
+    const u32 first = value;
     const u32 second = a3;
     const u32 third = a4;
     const u32 fourth = a5;

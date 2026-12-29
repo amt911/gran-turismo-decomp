@@ -148,8 +148,8 @@ GT_FUNCTION(0x08C6F250u, func_08C6F250, Word, (Game &game, u32 buffer, u32, u32 
 }
 
 // A second copy of 0x08C6F250: sprintf into a0 with the format in a2, done under the "C" locale.
-GT_FUNCTION(0x08C6F354u, func_08C6F354, Word, (Game &game, u32 buffer, u32, u32 format, u32 a3, u32 third_value, u32 fourth_value, u32, u32 first_value)) {
-    return format_in_c_locale_210(game, buffer, format, a3, third_value, fourth_value, first_value);
+GT_FUNCTION(0x08C6F354u, func_08C6F354, Word, (Game &game, u32 buffer, u32, u32 format, u32 leftover_a3, u32 third_value, u32 fourth_value, u32, u32 first_value)) {
+    return format_in_c_locale_210(game, buffer, format, leftover_a3, third_value, fourth_value, first_value);
 }
 
 } // namespace gt::game

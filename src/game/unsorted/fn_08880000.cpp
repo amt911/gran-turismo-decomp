@@ -120,8 +120,8 @@ GT_FUNCTION(0x08880330u, func_08880330, Void, (Game &game, Ptr<Object_0887F704> 
 }
 
 // func_08918AEC with other constants:
-GT_FUNCTION(0x08880738u, func_08880738, Word, (Game &game, Ptr<Object_08880738> a0)) {
-    const u32 member = a0->f30;
+GT_FUNCTION(0x08880738u, func_08880738, Word, (Game &game, Ptr<Object_08880738> self)) {
+    const u32 member = self->f30;
     if (member == 0u) return 0u;
     return func_088FBBFC(game);
 }
@@ -130,8 +130,8 @@ GT_FUNCTION(0x08880758u, func_08880758, Word, (Game &game, Ptr<Object_08880758> 
     return func_08880738(game, self->fC);
 }
 
-GT_FUNCTION(0x0888119Cu, func_0888119C, Word, (Game &game, Ptr<Object_0886AAA4_1> a0, float f0)) {
-    return func_08880D70(game, a0->fC, a0->f8, f0);
+GT_FUNCTION(0x0888119Cu, func_0888119C, Word, (Game &game, Ptr<Object_0886AAA4_1> self, float f0)) {
+    return func_08880D70(game, self->fC, self->f8, f0);
 }
 
 // func_088811F8 with other constants:
@@ -252,8 +252,8 @@ GT_FUNCTION(0x08881A54u, func_08881A54, Word, (Game &)) {
 }
 
 // func_XXXXXXXX (float_setter1): see float_setter1 (offset).
-GT_FUNCTION(0x08881A5Cu, func_08881A5C, Void, (Game &game, Ptr<Object_0887E1B0> a0, float f0)) {
-    const Ptr<Object_0888244C> pointer = pointer_cast<Object_0888244C>(a0->f0.fC);
+GT_FUNCTION(0x08881A5Cu, func_08881A5C, Void, (Game &game, Ptr<Object_0887E1B0> self, float f0)) {
+    const Ptr<Object_0888244C> pointer = pointer_cast<Object_0888244C>(self->f0.fC);
     pointer->f16E8 = std::bit_cast<u32>(f0);
 }
 
@@ -330,24 +330,24 @@ GT_FUNCTION(0x08881D04u, func_08881D04, Void, (Game &game, Ptr<Object_0887E1B0> 
 }
 
 // Sets bit 0 of the flags word.
-GT_FUNCTION(0x08881D10u, func_08881D10, Word, (Game &game, Ptr<Object_08881D10> a0, u32 a1)) {
-    const Ptr<Object_08881D10_owner> owner = a0->fC;
+GT_FUNCTION(0x08881D10u, func_08881D10, Word, (Game &game, Ptr<Object_08881D10> self, u32 a1)) {
+    const Ptr<Object_08881D10_owner> owner = self->fC;
     const u32 flags = (owner->f16EC & ~1u) | (a1 & 1u);
     owner->f16EC = flags;
     return flags;
 }
 
-GT_FUNCTION(0x08881D28u, func_08881D28, Void, (Game &game, Ptr<Object_08881D28> a0, u32 a1)) {
+GT_FUNCTION(0x08881D28u, func_08881D28, Void, (Game &game, Ptr<Object_08881D28> self, u32 a1)) {
     u32 answer = 0u;
     u32 kept_v1 = 0u;
-    kept_v1 = a0->fC;
+    kept_v1 = self->fC;
     const u32 next_a1 = a1 & (0xFFu);
     answer = ((word(game, kept_v1 + 0x16ECu) & ~(1u << 1u)) | (((next_a1) & 1u) << 1u));
     put(game, kept_v1 + 0x16ECu, answer);
 }
 
-GT_FUNCTION(0x08881D40u, func_08881D40, Void, (Game &game, Ptr<Object_0887E1B0> self, u32 index, u32 a2)) {
-    const u32 value = a2 & 0xFFu;
+GT_FUNCTION(0x08881D40u, func_08881D40, Void, (Game &game, Ptr<Object_0887E1B0> self, u32 index, u32 flag)) {
+    const u32 value = flag & 0xFFu;
     if (index < 4u) {
         put8(game, self->f0.fC + index * 184u + 0xDC4u, value);
         const Ptr<Object_0888244C> state = pointer_cast<Object_0888244C>(self->f0.fC);
@@ -357,8 +357,8 @@ GT_FUNCTION(0x08881D40u, func_08881D40, Void, (Game &game, Ptr<Object_0887E1B0> 
 }
 
 // Sets or clears flag bit 7 of the owned object; when set, also resets two factors to 1.
-GT_FUNCTION(0x08881DC4u, func_08881DC4, Void, (Game &game, Ptr<Object_08881DC4> self, u32 a1)) {
-    const u32 enable = a1 & 0xFFu;
+GT_FUNCTION(0x08881DC4u, func_08881DC4, Void, (Game &game, Ptr<Object_08881DC4> self, u32 enable_word)) {
+    const u32 enable = enable_word & 0xFFu;
     Ptr<Object_08881DC4_again> target = self->fC;
     target->f16E0 &= ~0x80u;
     if (enable != 0u) {
@@ -593,19 +593,19 @@ GT_FUNCTION(0x08882D4Cu, func_08882D4C, Word, (Game &game, Ptr<Object_0886FA90> 
 }
 
 // ---------------------------------------------------------------------------------------------------
-// 0x08883010 (a0 = object, a1 = out, a2 = a state selector or 0): 0x088818A0(a2) yields the selector (negative
+// 0x08883010 (a0 = object, a1 = out, key = a state selector or 0): 0x088818A0(key) yields the selector (negative
 // returns 0). The object's member comes from the pointer at self+0xC: its word +0x4C through 0x0889DD64, then that
 // answer's word +0x50. A ten-arm jump table (selectors 3..12) fills the string at frame+0 with a piece of the object
 // or of that member (0x08BA5174), or with one of four pieces of the object's +0x130 block (0x0888233C). Then
 // 0x08B4B114(object+0x130, out, object's 0x140/0x144/0x148 floats) produces the frame's x/y/z, selector 13 adds a
 // transform through 0x08B4E734 / 0x08882E34, and 0x08B4E9D4(out, frame+0x10) applies the 4x4 matrix at frame+0x10
 // (identity, its last column the x/y/z and 1.0). v0 = 1.
-GT_FUNCTION(0x08883010u, func_08883010, Word, (Game &game, Ptr<Object_0887E1B0> self, Ptr<Object_0887F37C_1> out, Ptr<u8> a2)) {
+GT_FUNCTION(0x08883010u, func_08883010, Word, (Game &game, Ptr<Object_0887E1B0> self, Ptr<Object_0887F37C_1> out, Ptr<u8> key)) {
     GT_FRAME(0x70u);
     GT_LOCAL(Vector3, local_0, 0u);
     u32 state = 0u;
-    if (a2 != 0u) {
-        state = func_088818A0(game, a2);
+    if (key != 0u) {
+        state = func_088818A0(game, key);
         if (signed_of(state) < 0) {
             return 0u;
         }

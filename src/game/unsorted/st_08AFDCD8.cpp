@@ -19,8 +19,8 @@ using namespace structured;
 // Constructor of a positioned object: (object, model, direction, position, velocity or null, offset or null, two flag bytes;
 // on the stack a third flag byte, a kind half and a fourth flag byte). Copies the vectors, sets the flags and runs the first update.
 GT_FUNCTION(0x08B00484u, func_08B00484, Word,
-            (Game &game, Ptr<Object_08AFD67C> object, Ptr<Object_08B00484_1> model, u32 direction, Ptr<Object_08B00484_3> position, u32 velocity, Ptr<Object_08B00484_5> offset, u32 a6, u32 a7)) {
-    const u32 base_flags = a6 & 0xFFu;
+            (Game &game, Ptr<Object_08AFD67C> object, Ptr<Object_08B00484_1> model, u32 direction, Ptr<Object_08B00484_3> position, u32 velocity, Ptr<Object_08B00484_5> offset, u32 base_flags_word, u32 a7)) {
+    const u32 base_flags = base_flags_word & 0xFFu;
     const u32 flag_10 = a7 & 0xFFu;
     Frame frame(game, 0x60u);
     object->f0 = position->f0;

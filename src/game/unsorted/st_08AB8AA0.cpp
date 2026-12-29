@@ -27,11 +27,11 @@ GT_FUNCTION(0x08AB9120u, func_08AB9120, Void, (Game &game, Ptr<Object_08A237A8> 
     dst->f8 = second_high;
 }
 
-// Builds the pair (a1, a2) in two stack slots and passes it to 0x08AB9120 with dst = a0.
-GT_FUNCTION(0x08AB9144u, func_08AB9144, Void, (Game &game, Ptr<Object_08A237A8> dst, u32 a1, u32 a2)) {
+// Builds the pair (value, a2) in two stack slots and passes it to 0x08AB9120 with dst = a0.
+GT_FUNCTION(0x08AB9144u, func_08AB9144, Void, (Game &game, Ptr<Object_08A237A8> dst, u32 value, u32 a2)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08AB9120_1, local_0, 0u);
-    local_0.f0 = a1;
+    local_0.f0 = value;
     local_0.f4 = a2;
     func_08AB9120(game, dst, &local_0);
 }
@@ -58,9 +58,9 @@ GT_FUNCTION(0x08AB9448u, func_08AB9448, Word, (Game &game, Ptr<Object_08AB9448> 
     return result;
 }
 
-// Tail call 0x08B1F9B4(0x08CFF988, a0 + 8).
-GT_FUNCTION(0x08AB95DCu, func_08AB95DC, Word, (Game &game, Ptr<Object_08AB95DC> a0)) {
-    return func_08B1F9B4(game, &g_08CFF988, address_of(a0->f8));
+// Tail call 0x08B1F9B4(0x08CFF988, self + 8).
+GT_FUNCTION(0x08AB95DCu, func_08AB95DC, Word, (Game &game, Ptr<Object_08AB95DC> self)) {
+    return func_08B1F9B4(game, &g_08CFF988, address_of(self->f8));
 }
 
 // Tail call 0x08B1F7B4(0x08CFF988, a0 + 8).
@@ -137,9 +137,9 @@ GT_FUNCTION(0x08AB9B04u, func_08AB9B04, Void, (Game &game)) {
     func_08ABA264(game);
 }
 
-// Tail call 0x08B1F9B4(0x08CFF9BC, a0 + 8).
-GT_FUNCTION(0x08AB9C28u, func_08AB9C28, Void, (Game &game, Ptr<Object_08AB9C28> a0)) {
-    func_08B1F9B4(game, &g_08CFF9BC, address_of(a0->f8));
+// Tail call 0x08B1F9B4(0x08CFF9BC, self + 8).
+GT_FUNCTION(0x08AB9C28u, func_08AB9C28, Void, (Game &game, Ptr<Object_08AB9C28> self)) {
+    func_08B1F9B4(game, &g_08CFF9BC, address_of(self->f8));
 }
 
 // Tail call 0x08B1F7B4(0x08CFF9BC, a0 + 8).

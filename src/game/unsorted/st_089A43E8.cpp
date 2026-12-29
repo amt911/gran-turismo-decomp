@@ -168,10 +168,10 @@ GT_FUNCTION(0x089A54A0u, func_089A54A0, Word, (Game &game, Ptr<Object_089A4250> 
     return result;
 }
 
-// Empties the tree at a0 + 0x16C: destroys the nodes from the root and resets the header.
-GT_FUNCTION(0x089A56E0u, func_089A56E0, Void, (Game &game, Ptr<Object_08968668> a0)) {
-    const Ptr<Object_08BF7980> tree = address_of(a0->f16C);
-    const u32 header = a0 + 0x170u;
+// Empties the tree at self + 0x16C: destroys the nodes from the root and resets the header.
+GT_FUNCTION(0x089A56E0u, func_089A56E0, Void, (Game &game, Ptr<Object_08968668> self)) {
+    const Ptr<Object_08BF7980> tree = address_of(self->f16C);
+    const u32 header = self + 0x170u;
     GT_FRAME(0x10u);
     func_08BF7980(game, tree, tree->f8);
     tree->f10 = header;

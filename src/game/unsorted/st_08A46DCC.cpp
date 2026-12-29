@@ -92,10 +92,10 @@ GT_FUNCTION(0x08A46DCCu, func_08A46DCC, Void, (Game &game, Ptr<Object_08858E20> 
 // Callback (list, count, holder pointer): for a positive count it fills a temporary through the holder's virtual +0xC,
 // converts the record 0x08B1E528 returns via 0x08B7DF7C (or makes an empty entry 0x08A76AA0), puts it into the list
 // with 0x08A5BAD8 when it is not the temporary, destroys the temporary and handles the list node through 0x08B60804/0x08B8542C.
-GT_FUNCTION(0x08A470A8u, adhoc_init_242DCC_GetInteger, Void, (Game &game, u32 list, s32 count, Ptr<Object_08A470A8_2> a2)) {
+GT_FUNCTION(0x08A470A8u, adhoc_init_242DCC_GetInteger, Void, (Game &game, u32 list, s32 count, Ptr<Object_08A470A8_2> object)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
-    const u32 holder = a2->f0;
+    const u32 holder = object->f0;
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, 0xCu, {frame.at(0xCu), holder});
     const Ptr<s8> record = func_08B1E528(game, word(game, frame.at(0xCu)));
@@ -121,10 +121,10 @@ GT_FUNCTION(0x08A470A8u, adhoc_init_242DCC_GetInteger, Void, (Game &game, u32 li
 
 // Same callback as 0x08A470A8 but for floats: the record goes through 0x08B7DC58 (giving f0) and 0x08A87EEC creates the
 // float object in the holder; otherwise 0x08A76AA0 makes an empty one.
-GT_FUNCTION(0x08A471A0u, adhoc_init_242DCC_GetFloat, Void, (Game &game, u32 list, s32 count, Ptr<Object_08A471A0_2> a2)) {
+GT_FUNCTION(0x08A471A0u, adhoc_init_242DCC_GetFloat, Void, (Game &game, u32 list, s32 count, Ptr<Object_08A471A0_2> object)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
-    const u32 holder = a2->f0;
+    const u32 holder = object->f0;
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, 0xCu, {frame.at(0xCu), holder});
     const Ptr<u8> record = func_08B1E528(game, word(game, frame.at(0xCu)));
@@ -150,10 +150,10 @@ GT_FUNCTION(0x08A471A0u, adhoc_init_242DCC_GetFloat, Void, (Game &game, u32 list
 
 // Same callback as 0x08A470A8 but for booleans: the record goes through 0x08B1E390 and 0x08A97A6C creates the boolean
 // object in the holder; otherwise 0x08A76AA0 makes an empty one.
-GT_FUNCTION(0x08A47294u, adhoc_init_242DCC_GetBool, Void, (Game &game, u32 list, s32 count, Ptr<Object_08A47294_2> a2)) {
+GT_FUNCTION(0x08A47294u, adhoc_init_242DCC_GetBool, Void, (Game &game, u32 list, s32 count, Ptr<Object_08A47294_2> object)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
-    const u32 holder = a2->f0;
+    const u32 holder = object->f0;
     if (holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, holder, 0xCu, {frame.at(0xCu), holder});
     const Ptr<u8> record = func_08B1E528(game, word(game, frame.at(0xCu)));

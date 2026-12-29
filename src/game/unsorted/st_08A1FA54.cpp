@@ -166,8 +166,8 @@ GT_FUNCTION(0x08A3676Cu, MSound_load, Word, (Game &game, u32, u32 name, s32 coun
 }
 
 // (flag): a non-zero low byte clears the global 0x08CF6750; zero creates the 0x9DC-byte object held there if missing. Returns the global.
-GT_FUNCTION(0x08A37DD0u, func_08A37DD0, Word, (Game &game, u32 a0)) {
-    const u32 flag = a0 & 0xFFu;
+GT_FUNCTION(0x08A37DD0u, func_08A37DD0, Word, (Game &game, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     if (flag != 0u) {
         g_08CF6750 = 0u;

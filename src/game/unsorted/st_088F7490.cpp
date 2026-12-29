@@ -27,7 +27,7 @@ using namespace structured;
 
 // Tail-jumps through the 8-byte entry (target, flags) of the table 0x08CDD78C indexed by the byte at self + 0x100: a zero
 // target returns; otherwise self moves by flags >> 1 and, with flags bit 0 set, the target is read at self + target.
-GT_FUNCTION(0x088F7490u, func_088F7490, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 a1)) {
+GT_FUNCTION(0x088F7490u, func_088F7490, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 state)) {
     const Ptr<Object_088F7490_entry> entry = u8_at(game, self + 0x100u) * 8u + method_08CDD78C;
     const u32 target = entry->f0;
     const u32 flags = entry->f4;
@@ -37,12 +37,12 @@ GT_FUNCTION(0x088F7490u, func_088F7490, Void, (Game &game, Ptr<Object_088F5BB8_2
     if ((flags & 1u) != 0u) {
         next = word(game, offset->f0 + target);
     }
-    call_address(game, next, {self, a1});
+    call_address(game, next, {self, state});
 }
 
 // Tail-jumps through the 8-byte entry (target, flags) of the table 0x08CDD784 indexed by the byte at self + 0x100: a zero
 // target returns; otherwise self moves by flags >> 1 and, with flags bit 0 set, the target is read at self + target.
-GT_FUNCTION(0x088F74DCu, func_088F74DC, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 a1)) {
+GT_FUNCTION(0x088F74DCu, func_088F74DC, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 state)) {
     const Ptr<Object_088F74DC_entry> entry = u8_at(game, self + 0x100u) * 8u + method_08CDD784;
     const u32 target = entry->f0;
     const u32 flags = entry->f4;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x088F74DCu, func_088F74DC, Void, (Game &game, Ptr<Object_088F5BB8_2
     if ((flags & 1u) != 0u) {
         next = word(game, offset->f0 + target);
     }
-    call_address(game, next, {self, a1});
+    call_address(game, next, {self, state});
 }
 
 // Builds a record at self: vtables, a 0x4C-byte sub-record (0x08B62344) cleared and initialised with the owner stored at

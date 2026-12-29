@@ -41,8 +41,8 @@ GT_FUNCTION(0x08AC04B4u, func_08AC04B4, Void, (Game &game, Ptr<Object_08AC032C> 
 }
 
 // Stores the request value from first/flag at this+0x1C (via 08B1554C or 08B0C650) and returns whether it is non-negative.
-GT_FUNCTION(0x08AC0584u, func_08AC0584, Void, (Game &game, Ptr<Object_08AC032C> self, Ptr<u32> first, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x08AC0584u, func_08AC0584, Void, (Game &game, Ptr<Object_08AC032C> self, Ptr<u32> first, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_08AC0584_object> object = self->f18;
     const u32 field = object->f14->fC;

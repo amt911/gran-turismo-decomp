@@ -172,10 +172,10 @@ GT_FUNCTION(0x089BF170u, func_089BF170, Word, (Game &game, Ptr<Object_089BF170> 
     return self + 0x264u;
 }
 
-// // a0 = self, a1 = value (low byte kept): locks self+0x2B0 (0x08B344E0), calls virtual +0x60 of the object at
+// // a0 = self, flag = value (low byte kept): locks self+0x2B0 (0x08B344E0), calls virtual +0x60 of the object at
 // self+0x264 with value when present, unlocks self+0x2B0 (0x08B3457C).
-GT_FUNCTION(0x089BF39Cu, func_089BF39C, Void, (Game &game, Ptr<Object_089BF39C> self, u32 a1)) {
-    const u32 value = a1 & 0xFFu;
+GT_FUNCTION(0x089BF39Cu, func_089BF39C, Void, (Game &game, Ptr<Object_089BF39C> self, u32 flag)) {
+    const u32 value = flag & 0xFFu;
     const u32 base = self + 0x2B0u;
     {
         GT_FRAME(0x10u);

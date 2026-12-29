@@ -39,9 +39,9 @@ GT_FUNCTION(0x08ABBE00u, func_08ABBE00, Word, (Game &game, Ptr<Object_08ABBE00> 
 }
 
 // Walks the list headed at 0x08D7718C (next at +0, object at +4); for each object calls its virtual slot 0x24 with
-// (object, self = a0, key = a1 & 0xFF) and returns the first nonzero result, or 0 when none is.
-GT_FUNCTION(0x08ABC318u, func_08ABC318, Word, (Game &game, u32 self, u32 a1)) {
-    const u32 key = a1 & 0xFFu;
+// (object, self = a0, key = key_word & 0xFF) and returns the first nonzero result, or 0 when none is.
+GT_FUNCTION(0x08ABC318u, func_08ABC318, Word, (Game &game, u32 self, u32 key_word)) {
+    const u32 key = key_word & 0xFFu;
     GT_FRAME(0x10u);
     Ptr<Object_08ABC318_node> node = g_08D7718C;
     while (node != 0u) {
@@ -208,9 +208,9 @@ GT_FUNCTION(0x08AC0880u, func_08AC0880, Word, (Game &game, u32 first, u32 second
     return func_08AC2C8C(game, &g_08CFFB80, first, second, third);
 }
 
-// Forwards (a0, a1, a2, a3, a4 & 0xFF) to 0x08AC0F08 with the global 0x08CFFB80 as its first argument.
-GT_FUNCTION(0x08AC0A14u, func_08AC0A14, Word, (Game &game, u32 first, Ptr<Object_08AC04B4_4> second, u32 third, Ptr<Object_08AC0880_2> fourth, u32 a4)) {
-    const u32 fifth = a4 & 0xFFu;
+// Forwards (a0, a1, a2, a3, fifth_word & 0xFF) to 0x08AC0F08 with the global 0x08CFFB80 as its first argument.
+GT_FUNCTION(0x08AC0A14u, func_08AC0A14, Word, (Game &game, u32 first, Ptr<Object_08AC04B4_4> second, u32 third, Ptr<Object_08AC0880_2> fourth, u32 fifth_word)) {
+    const u32 fifth = fifth_word & 0xFFu;
     return func_08AC0F08(game, &g_08CFFB80, first, second, third, fourth, fifth);
 }
 

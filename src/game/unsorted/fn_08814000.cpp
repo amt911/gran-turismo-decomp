@@ -158,27 +158,27 @@ GT_FUNCTION(0x08817918u, func_08817918, Word, (Game &game)) {
     return g_08CE2A94;
 }
 
-GT_FUNCTION(0x08817960u, func_08817960, Word, (Game &game, Ptr<u32> a0)) {
+GT_FUNCTION(0x08817960u, func_08817960, Word, (Game &game, Ptr<u32> value)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     {
-        const Ptr<u32> self = a0;
+        const Ptr<u32> self = value;
         *self = (result = func_08817924(game));
     }
     return result;
 }
 
-GT_FUNCTION(0x08817988u, func_08817988, Void, (Game &game, Ptr<Object_08817988> a0)) {
-    const Ptr<Object_08817988_next_a0> next_a0 = address_of(a0->f4);
+GT_FUNCTION(0x08817988u, func_08817988, Void, (Game &game, Ptr<Object_08817988> self)) {
+    const Ptr<Object_08817988_next_a0> next_a0 = address_of(self->f4);
     next_a0->fC = 0u;
     next_a0->f4 = 0u;
     next_a0->f8 = 0u;
 }
 
-// 0x08817A0C (a0 = object): v0 = the word at +0 plus one, stored back at +0.
-GT_FUNCTION(0x08817A0Cu, Calendar_incDate, Word, (Game &game, Ptr<Object_08817A0C> a0)) {
-    const u32 counter = a0->f0 + 1u;
-    a0->f0 = counter;
+// 0x08817A0C (self = object): v0 = the word at +0 plus one, stored back at +0.
+GT_FUNCTION(0x08817A0Cu, Calendar_incDate, Word, (Game &game, Ptr<Object_08817A0C> self)) {
+    const u32 counter = self->f0 + 1u;
+    self->f0 = counter;
     return counter;
 }
 
@@ -216,8 +216,8 @@ GT_FUNCTION(0x08817DC8u, func_08817DC8, Word, (Game &game, Ptr<Object_08817DC8> 
     return self->f14;
 }
 
-GT_FUNCTION(0x08817DD0u, func_08817DD0, Word, (Game &game, Ptr<Object_08817DD0> a0, u32 index)) {
-    const Ptr<Object_08817DD0_base> base = address_of(a0->f4);
+GT_FUNCTION(0x08817DD0u, func_08817DD0, Word, (Game &game, Ptr<Object_08817DD0> owner, u32 index)) {
+    const Ptr<Object_08817DD0_base> base = address_of(owner->f4);
     if (static_cast<s32>(index) < 0) return 0u;
     if (!(static_cast<s32>(index) < static_cast<s32>(base->fC))) {
         return 0u;
@@ -227,20 +227,20 @@ GT_FUNCTION(0x08817DD0u, func_08817DD0, Word, (Game &game, Ptr<Object_08817DD0> 
     return base + slot * 148u + 0x10u;
 }
 
-GT_FUNCTION(0x08817E24u, func_08817E24, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x08817E24u, func_08817E24, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x08817E2Cu, func_08817E2C, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x08817E2Cu, func_08817E2C, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x08817E34u, func_08817E34, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x08817E34u, func_08817E34, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
-GT_FUNCTION(0x08817E3Cu, func_08817E3C, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x08817E3Cu, func_08817E3C, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
 // func_0881C240 with other constants:

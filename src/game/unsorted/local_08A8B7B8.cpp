@@ -29,11 +29,11 @@ enum class PairOrder {
     Negative,                // slti a1, v0, 0
 };
 
-// a3's object method at +0x58 returns a 64-bit value; `compare` combines it with a0's +0x18/+0x1c pair and returns
+// arguments's object method at +0x58 returns a 64-bit value; `compare` combines it with a0's +0x18/+0x1c pair and returns
 // another 64-bit value whose low word the order test turns into the bool, built at sp through 0x08A97A6C.
-u32 predicate_pair_compare(Game &game, u32 self, u32 destination, u32 a3, u32 message, u32 compare, PairOrder order) {
+u32 predicate_pair_compare(Game &game, u32 self, u32 destination, u32 arguments, u32 message, u32 compare, PairOrder order) {
     GT_FRAME(0x30u);
-    const u32 object = word(game, a3);
+    const u32 object = word(game, arguments);
     const u32 low = word(game, self + 0x18u);
     const u32 high = word(game, self + 0x1Cu);
     if (object == 0u) gt_core_null_object_check(game);
@@ -85,8 +85,8 @@ u32 dispatch_builder(Game &game, u32 destination, u32 a1, u32 a2, u32 a3, u32 ho
 // 0x08A8B678: v0 < 1 (unsigned).
 // 0x08A8B718: 0 < v0 (unsigned).
 // 0x08A8B7B8: 0 < v0 (signed).
-GT_FUNCTION(0x08A8B7B8u, func_08A8B7B8, Word, (Game &game, Ptr<Object_08A8B7B8> self, u32 destination, u32, Ptr<Object_08A8B7B8_3> a3)) {
-    return predicate_pair_compare(game, self, destination, a3, text_08CB1BE8, 0x08B71A90u, PairOrder::GreaterThanZeroSigned);
+GT_FUNCTION(0x08A8B7B8u, func_08A8B7B8, Word, (Game &game, Ptr<Object_08A8B7B8> self, u32 destination, u32, Ptr<Object_08A8B7B8_3> arguments)) {
+    return predicate_pair_compare(game, self, destination, arguments, text_08CB1BE8, 0x08B71A90u, PairOrder::GreaterThanZeroSigned);
 }
 
 // Dispatches through the holder and builds the result (int or float).

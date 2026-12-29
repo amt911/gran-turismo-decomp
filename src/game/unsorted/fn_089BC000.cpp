@@ -90,16 +90,16 @@ GT_FUNCTION(0x089BCF5Cu, func_089BCF5C, Void, (Game &game, Ptr<Object_08808D54> 
     }
 }
 
-// 089BCFF0: with a1's +0x3C object carrying a +4 word, one call on the object; else two calls, the second with the sp buffer.
-GT_FUNCTION(0x089BCFF0u, func_089BCFF0, Word, (Game &game, Ptr<u32> self, Ptr<Object_089BCFF0_1> a1)) {
+// 089BCFF0: with object's +0x3C object carrying a +4 word, one call on the object; else two calls, the second with the sp buffer.
+GT_FUNCTION(0x089BCFF0u, func_089BCFF0, Word, (Game &game, Ptr<u32> self, Ptr<Object_089BCFF0_1> object)) {
     constexpr u32 kTable = text_08CA5DA8;
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_08808D54> obj = a1->f3C;
+        const Ptr<Object_08808D54> obj = object->f3C;
         if (obj != 0u && obj->f4 != 0u) {
             func_089BCE20(game, self, obj, 0u, kTable);
         } else {
-            const u32 found = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(a1));
+            const u32 found = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(object));
             func_08B85EB8(game, pointer_cast<Object_08B85EB8>(self), found, frame.at(0));
         }
     }
@@ -193,13 +193,13 @@ GT_FUNCTION(0x089BD4DCu, func_089BD4DC, Word, (Game &game, Ptr<Object_089BD4DC> 
     return result != 0u && result->f4 != 0u ? result.address : 0u;
 }
 
-GT_FUNCTION(0x089BD5D4u, func_089BD5D4, Word, (Game &game, u32 a0)) {
-    return func_089BD4DC(game, a0);
+GT_FUNCTION(0x089BD5D4u, func_089BD5D4, Word, (Game &game, u32 self)) {
+    return func_089BD4DC(game, self);
 }
 
-GT_FUNCTION(0x089BD5DCu, func_089BD5DC, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x089BD5DCu, func_089BD5DC, Word, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_089BD5DC_found> found = func_089BD5D4(game, a0);
+    const Ptr<Object_089BD5DC_found> found = func_089BD5D4(game, self);
     return found != 0u ? u32(found->f14C) : 0u;
 }
 
@@ -219,15 +219,15 @@ GT_FUNCTION(0x089BD608u, func_089BD608, Word, (Game &game, Ptr<Object_08968668> 
     return func_08965CE0(game, value);
 }
 
-GT_FUNCTION(0x089BD660u, func_089BD660, Word, (Game &game, Ptr<Object_08968668> a0)) {
-    return func_089BD608(game, a0);
+GT_FUNCTION(0x089BD660u, func_089BD660, Word, (Game &game, Ptr<Object_08968668> self)) {
+    return func_089BD608(game, self);
 }
 
 // Results of passed-through calls: func_089BD668 (the word at +0x14C of func_089BD4DC's result, 0 for
 // null), func_0894CF58 (func_0894CF40's result + 12).
-GT_FUNCTION(0x089BD668u, func_089BD668, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x089BD668u, func_089BD668, Word, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_089BD668_found> found = func_089BD4DC(game, a0);
+    const Ptr<Object_089BD668_found> found = func_089BD4DC(game, self);
     return found != 0u ? u32(found->f14C) : 0u;
 }
 
@@ -548,20 +548,20 @@ GT_FUNCTION(0x089BEBDCu, func_089BEBDC, Word, (Game &game, Ptr<Object_089BE884> 
     return result;
 }
 
-GT_FUNCTION(0x089BECC4u, func_089BECC4, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_089E118C(game, a0, a1);
+GT_FUNCTION(0x089BECC4u, func_089BECC4, Word, (Game &game, u32 target, u32 source)) {
+    return func_089E118C(game, target, source);
 }
 
-GT_FUNCTION(0x089BECCCu, func_089BECCC, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_089E118C(game, a0, a1);
+GT_FUNCTION(0x089BECCCu, func_089BECCC, Word, (Game &game, u32 target, u32 source)) {
+    return func_089E118C(game, target, source);
 }
 
-GT_FUNCTION(0x089BECD4u, func_089BECD4, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_089E119C(game, a0, a1);
+GT_FUNCTION(0x089BECD4u, func_089BECD4, Word, (Game &game, u32 target, u32 source)) {
+    return func_089E119C(game, target, source);
 }
 
-GT_FUNCTION(0x089BECDCu, func_089BECDC, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_089E119C(game, a0, a1);
+GT_FUNCTION(0x089BECDCu, func_089BECDC, Word, (Game &game, u32 target, u32 source)) {
+    return func_089E119C(game, target, source);
 }
 
 GT_FUNCTION(0x089BECE4u, func_089BECE4, Void, (Game &game, u32 out)) {
@@ -695,10 +695,10 @@ GT_FUNCTION(0x089BF400u, MMovieFace_pause, Void, (Game &game, u32, u32 a, u32 n,
     (void)gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x089BF490u, func_089BF490, Word, (Game &game, Ptr<Object_089BF490> a0)) {
+GT_FUNCTION(0x089BF490u, func_089BF490, Word, (Game &game, Ptr<Object_089BF490> value)) {
     GT_FRAME(0x10u);
     {
-        const Ptr<Object_089BF490> self = a0;
+        const Ptr<Object_089BF490> self = value;
         const u32 lock = self + 0x2B0u;
         gt_libc_page_heap_heap_lock(game, lock);
         const Ptr<Object_089BF490_object> object = self->f264;
@@ -710,10 +710,10 @@ GT_FUNCTION(0x089BF490u, func_089BF490, Word, (Game &game, Ptr<Object_089BF490> 
     }
 }
 
-GT_FUNCTION(0x089BF4FCu, func_089BF4FC, Word, (Game &game, Ptr<Object_089BF4FC> a0)) {
+GT_FUNCTION(0x089BF4FCu, func_089BF4FC, Word, (Game &game, Ptr<Object_089BF4FC> value)) {
     GT_FRAME(0x10u);
     {
-        const Ptr<Object_089BF4FC> self = a0;
+        const Ptr<Object_089BF4FC> self = value;
         const u32 lock = self + 0x2B0u;
         gt_libc_page_heap_heap_lock(game, lock);
         const Ptr<Object_089BF4FC_object> object = self->f264;
@@ -737,11 +737,11 @@ GT_FUNCTION(0x089BF8ECu, func_089BF8EC, Void, (Game &game, Ptr<Object_089BF8EC> 
 }
 
 // --- 0x089BF92C: MMovieFace::clearKey (adhoc native, registrar 0x383108) ---
-GT_FUNCTION(0x089BF92Cu, MMovieFace_clearKey, Word, (Game &game, u32, u32 a1)) {
+GT_FUNCTION(0x089BF92Cu, MMovieFace_clearKey, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     {
                                     GT_LOCAL(u32, holder, 0u);
-                                    func_089BEE4C(game, address_of(holder), a1);
+                                    func_089BEE4C(game, address_of(holder), source);
                                     const Ptr<Object_089BF8EC> object = holder;
                                     if (object == 0u) gt_core_null_object_check(game);
                                     func_089BF8EC(game, object + 0u);

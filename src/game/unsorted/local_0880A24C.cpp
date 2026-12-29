@@ -145,13 +145,13 @@ void construct_with_member_void(Game &game, u32 self) {
     put(game, self + 0x11Cu, kRecord);
 }
 
-// 0x088730B0: sets bit 2 of the flags at *(a0 + 0x5C) + 0x100 from a1, clears the four words at +0x110, and stores the string a2 into the
+// 0x088730B0: sets bit 2 of the flags at *(a0 + 0x5C) + 0x100 from on_word, clears the four words at +0x110, and stores the string a2 into the
 // string member at +0x108 (0x08B35F60 length, 0x08B945C4 assign) or, when a2 is null or empty, resets it from the empty string
 // (0x08B958A8) and drops the temporary (representation compared with 0x08D75298, freed by 0x08B93554).
-void set_flag_and_text(Game &game, u32 self, u32 a1, u32 text) {
+void set_flag_and_text(Game &game, u32 self, u32 on_word, u32 text) {
     u32 answer = 0u;
     u32 kept_s0 = 0u;
-    const u32 on = a1 & 0xFFu;
+    const u32 on = on_word & 0xFFu;
     Frame frame(game, 0x20u);
     constexpr u32 kEmpty = data_08D75298;
     const u32 settings = word(game, self + 0x5Cu);
@@ -286,7 +286,7 @@ void fill_table_entries(Game &game, u32 self, u32 argument_value) {
 // 0x08931D70: updates the pair (a2, a3) kept at +8 / +0xC of a0 (-1, -1 = none): returns 0 for a request of (-1, -1), 1 when the pair is the
 // stored one, and otherwise validates it with 0x089368DC (0 on failure), runs 0x08931B58, re-registers it (0x08936584) and returns 1 when
 // the stored word pair at *(a0 + 4) is (-1, -1) and else whether 0x08931CA0 reports success.
-u32 update_pair(Game &game, u32 self, u32 a1, u32 first, u32 second) {
+u32 update_pair(Game &game, u32 self, u32 context, u32 first, u32 second) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     GT_FRAME(0x20u);
@@ -300,12 +300,12 @@ u32 update_pair(Game &game, u32 self, u32 a1, u32 first, u32 second) {
         if (same) return 1u;
     }
     const u32 object = func_089363FC(game);
-    const bool valid = func_089368DC(game, object, a1, first, second) != 0u;
+    const bool valid = func_089368DC(game, object, context, first, second) != 0u;
     if (!valid) return 0u;
     func_08931B58(game, self);
     const u32 target = func_089363FC(game);
     const u32 stored = word(game, self + 4u);
-    func_08936584(game, target, a1, first, second, stored);
+    func_08936584(game, target, context, first, second, stored);
     const u32 current = word(game, self + 4u);
     put(game, self + 8u, first);
     put(game, self + 0xCu, second);
@@ -315,7 +315,7 @@ u32 update_pair(Game &game, u32 self, u32 a1, u32 first, u32 second) {
         const bool both = stored_second == 0xFFFFFFFFu;
         if (both) return 1u;
     }
-    return func_08931CA0(game, self, a1, stored_first, stored_second) != 0u ? 1u : 0u;
+    return func_08931CA0(game, self, context, stored_first, stored_second) != 0u ? 1u : 0u;
 }
 
 // 0x089CF9D4: walks backwards from the index kept at +0x198 over the entries the flags at +0x14C allow (bit 2 skips the check, bit 1 allows
@@ -568,8 +568,8 @@ GT_FUNCTION(0x08843978u, MRaceBuildParameter_deepCopy, Void, (Game &game, u32, u
     copy_block(game, a1, count, holder);
 }
 
-GT_FUNCTION(0x088730B0u, func_088730B0, Void, (Game &game, Ptr<Object_08872150> self, u32 a1, u32 text)) {
-    set_flag_and_text(game, self, a1, text);
+GT_FUNCTION(0x088730B0u, func_088730B0, Void, (Game &game, Ptr<Object_08872150> self, u32 on_word, u32 text)) {
+    set_flag_and_text(game, self, on_word, text);
 }
 
 GT_FUNCTION(0x08891194u, func_08891194, Void, (Game &game, Ptr<Object_08891194> self)) {
@@ -585,8 +585,8 @@ GT_FUNCTION(0x088F4AB8u, func_088F4AB8, Void, (Game &game, Ptr<Object_088F4AB8> 
     fill_table_entries(game, self, argument_value);
 }
 
-GT_FUNCTION(0x08931D70u, func_08931D70, Word, (Game &game, Ptr<Object_08838DA8> self, u32 a1, u32 first, u32 second)) {
-    return update_pair(game, self, a1, first, second);
+GT_FUNCTION(0x08931D70u, func_08931D70, Word, (Game &game, Ptr<Object_08838DA8> self, u32 context, u32 first, u32 second)) {
+    return update_pair(game, self, context, first, second);
 }
 
 GT_FUNCTION(0x089CF9D4u, func_089CF9D4, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 limit)) {

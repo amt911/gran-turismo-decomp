@@ -75,16 +75,16 @@ GT_FUNCTION(0x089D83B8u, func_089D83B8, Word, (Game &game, Ptr<Object_089D83B8> 
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
 
-GT_FUNCTION(0x089D83F4u, func_089D83F4, Float, (Game &game, Ptr<Object_089D83F4> a0)) {
+GT_FUNCTION(0x089D83F4u, func_089D83F4, Float, (Game &game, Ptr<Object_089D83F4> self)) {
     u32 answer = 0u;
-    answer = a0->f8C;
-    return float_at(game, a0 + (answer == 0u ? 0x84u : 0x88u));
+    answer = self->f8C;
+    return float_at(game, self + (answer == 0u ? 0x84u : 0x88u));
 }
 
-GT_FUNCTION(0x089D8410u, func_089D8410, Float, (Game &game, Ptr<Object_089D83F4> a0)) {
+GT_FUNCTION(0x089D8410u, func_089D8410, Float, (Game &game, Ptr<Object_089D83F4> self)) {
     u32 answer = 0u;
-    answer = a0->f8C;
-    return float_at(game, a0 + (answer == 0u ? 0x88u : 0x84u));
+    answer = self->f8C;
+    return float_at(game, self + (answer == 0u ? 0x88u : 0x84u));
 }
 
 GT_FUNCTION(0x089D846Cu, func_089D846C, Void, (Game &game, Ptr<Object_089D846C> self, u32 value)) {
@@ -187,27 +187,27 @@ GT_FUNCTION(0x089D8974u, func_089D8974, Void, (Game &game, Ptr<Object_089D83B8> 
 
 // Forwarders: func_089D8A54(key) -> func_08A0FD20(key, the table at 0x08CF6ED8); func_0894E9B4(this, a)
 // -> func_0894E87C(this, a, 0, 0.0); func_08B0EA48(a, b) -> func_08B112FC(b, a).
-GT_FUNCTION(0x089D8A54u, func_089D8A54, Void, (Game &game, Ptr<u32> a0)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8; func_08A0FD20(game, a0, kLookupTable); }
+GT_FUNCTION(0x089D8A54u, func_089D8A54, Void, (Game &game, Ptr<u32> target)) {
+    constexpr u32 kLookupTable = &g_08CF6ED8; func_08A0FD20(game, target, kLookupTable); }
 
-GT_FUNCTION(0x089D8A60u, func_089D8A60, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A0FD20(game, a0, a1);
+GT_FUNCTION(0x089D8A60u, func_089D8A60, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A0FD20(game, target, source);
 }
 
-GT_FUNCTION(0x089D8A68u, func_089D8A68, Void, (Game &game, u32 a0, u32 a1)) {
-    func_08A0FD20(game, a0, a1);
+GT_FUNCTION(0x089D8A68u, func_089D8A68, Void, (Game &game, u32 target, u32 source)) {
+    func_08A0FD20(game, target, source);
 }
 
-GT_FUNCTION(0x089D8A70u, func_089D8A70, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A0FD30(game, a0, a1);
+GT_FUNCTION(0x089D8A70u, func_089D8A70, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A0FD30(game, target, source);
 }
 
-GT_FUNCTION(0x089D8A78u, func_089D8A78, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A0FD30(game, a0, a1);
+GT_FUNCTION(0x089D8A78u, func_089D8A78, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A0FD30(game, target, source);
 }
 
-GT_FUNCTION(0x089D8A80u, func_089D8A80, Word, (Game &game, u32 a0)) {
-    return func_08A0FD20(game, a0, &g_08CF6ED8);
+GT_FUNCTION(0x089D8A80u, func_089D8A80, Word, (Game &game, u32 target)) {
+    return func_08A0FD20(game, target, &g_08CF6ED8);
 }
 
 // 0x089D8B38: call 0x08A0FD20(a0, 0x08CF6ED8); tail 0x089D8A8C(a0, a1).
@@ -732,20 +732,20 @@ GT_FUNCTION(0x089DB3F4u, func_089DB3F4, Word, (Game &game, u32 self, u32 name)) 
     return func_089DB308(game, self, name);
 }
 
-GT_FUNCTION(0x089DB434u, func_089DB434, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08969180(game, a0, a1);
+GT_FUNCTION(0x089DB434u, func_089DB434, Word, (Game &game, u32 target, u32 source)) {
+    return func_08969180(game, target, source);
 }
 
-GT_FUNCTION(0x089DB43Cu, func_089DB43C, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08969180(game, a0, a1);
+GT_FUNCTION(0x089DB43Cu, func_089DB43C, Word, (Game &game, u32 target, u32 source)) {
+    return func_08969180(game, target, source);
 }
 
-GT_FUNCTION(0x089DB444u, func_089DB444, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08969190(game, a0, a1);
+GT_FUNCTION(0x089DB444u, func_089DB444, Word, (Game &game, u32 target, u32 source)) {
+    return func_08969190(game, target, source);
 }
 
-GT_FUNCTION(0x089DB44Cu, func_089DB44C, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08969190(game, a0, a1);
+GT_FUNCTION(0x089DB44Cu, func_089DB44C, Word, (Game &game, u32 target, u32 source)) {
+    return func_08969190(game, target, source);
 }
 
 // Sequences: func_089DB55C(this): func_0896B0E4(this), then func_089DB454(this, 1); func_08999F68(this):

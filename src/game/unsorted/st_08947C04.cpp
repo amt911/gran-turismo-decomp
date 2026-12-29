@@ -28,12 +28,12 @@ GT_FUNCTION(0x08948B54u, func_08948B54, Void, (Game &game, Ptr<Object_08948B54> 
     object->f3 = 2u;
 }
 
-// Scales the float pair of the object at a0+8 by f12: the flag byte at +0x579 selects whether the sum is the pair
+// Scales the float pair of the object at car+8 by f12: the flag byte at +0x579 selects whether the sum is the pair
 // (flag clear, while the signed half at +0x58E is below the limit at cfg+0xCC) or the pair minus the limit and 0x1F4
-// (flag set); the scaled sum minus the float at +0x590 (f13) goes to 0x0894BFF4 with a0 = cfg and a1 = self.
-GT_FUNCTION(0x08949128u, func_08949128, Float, (Game &game, Ptr<Car> a0, float factor)) {
-    const Ptr<CarState> self = a0->state;
-    const Ptr<Object_0894BFA0> cfg = address_of(a0->record->f170);
+// (flag set); the scaled sum minus the float at +0x590 (f13) goes to 0x0894BFF4 with car = cfg and a1 = self.
+GT_FUNCTION(0x08949128u, func_08949128, Float, (Game &game, Ptr<Car> car, float factor)) {
+    const Ptr<CarState> self = car->state;
+    const Ptr<Object_0894BFA0> cfg = address_of(car->record->f170);
     const s32 half = self->f58E;
     bool sum = false;
     if (self->f579 == 0u) {
@@ -123,10 +123,10 @@ GT_FUNCTION(0x0894CF1Cu, func_0894CF1C, Void, (Game &game, Ptr<World> self)) {
 
 // Classifies the state byte at +0x270 of the object 0x0894CF58 returns: 0..11 through the table at 0x08C8B3E8
 // (0, 1, 3, 2, 4, 4, 4, 4, 2, 3, 2, 3), 2 for any other state.
-GT_FUNCTION(0x0894D934u, func_0894D934, Word, (Game &game, Ptr<World> a0, u32 a1)) {
+GT_FUNCTION(0x0894D934u, func_0894D934, Word, (Game &game, Ptr<World> self, u32 index)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
-    const Ptr<Object_0894D934_object> object = func_0894CF58(game, a0, a1);
+    const Ptr<Object_0894D934_object> object = func_0894CF58(game, self, index);
     const u32 state = object->f270;
     static constexpr u32 kClass[12] = {0u, 1u, 3u, 2u, 4u, 4u, 4u, 4u, 2u, 3u, 2u, 3u};
     if (state < 12u) {

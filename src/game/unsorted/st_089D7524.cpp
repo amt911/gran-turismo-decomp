@@ -55,9 +55,9 @@ GT_FUNCTION(0x089D95C4u, func_089D95C4, Word, (Game &game)) {
 }
 
 // Copies the word at src+0x10 into self+0x170+0x10 after 0x089641C4(self+0x170), unless src is already self+0x170.
-GT_FUNCTION(0x089DA90Cu, func_089DA90C, Void, (Game &game, Ptr<Object_089DA90C> a0, Ptr<Object_089DA90C_1> source)) {
+GT_FUNCTION(0x089DA90Cu, func_089DA90C, Void, (Game &game, Ptr<Object_089DA90C> holder, Ptr<Object_089DA90C_1> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_089DA90C_member> member = address_of(a0->f170);
+    const Ptr<Object_089DA90C_member> member = address_of(holder->f170);
     if (member != source) {
         func_089641C4(game, member, source);
         member->f10 = source->f10;
@@ -94,9 +94,9 @@ GT_FUNCTION(0x089DB14Cu, func_089DB14C, Word, (Game &game, Ptr<Object_089DB14C> 
 }
 
 // Copies the word at src+0x10 into self+0x190+0x10 after 0x089641C4(self+0x190), unless src is already self+0x190.
-GT_FUNCTION(0x089DB588u, func_089DB588, Void, (Game &game, Ptr<Object_089DB588> a0, Ptr<Object_089DB588_1> source)) {
+GT_FUNCTION(0x089DB588u, func_089DB588, Void, (Game &game, Ptr<Object_089DB588> owner, Ptr<Object_089DB588_1> source)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_089DB588_member> member = address_of(a0->f190);
+    const Ptr<Object_089DB588_member> member = address_of(owner->f190);
     if (member != source) {
         func_089641C4(game, member, source);
         member->f10 = source->f10;
@@ -104,9 +104,9 @@ GT_FUNCTION(0x089DB588u, func_089DB588, Void, (Game &game, Ptr<Object_089DB588> 
 }
 
 // Copies the word at other+0x10 into self+0x150+0x10 after 0x089641C4(self+0x150), unless other is already self+0x150.
-GT_FUNCTION(0x089DB5CCu, func_089DB5CC, Void, (Game &game, Ptr<Object_0880E024_1> a0, Ptr<Object_08811684_3> other)) {
+GT_FUNCTION(0x089DB5CCu, func_089DB5CC, Void, (Game &game, Ptr<Object_0880E024_1> self, Ptr<Object_08811684_3> other)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A0B050> member = address_of(a0->f150);
+    const Ptr<Object_08A0B050> member = address_of(self->f150);
     if (member != other) {
         func_089641C4(game, member, other);
         member->f10 = other->f10;

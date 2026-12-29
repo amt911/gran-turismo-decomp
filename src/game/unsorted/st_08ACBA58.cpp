@@ -13,9 +13,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// Returns 1 (in v0 and v1) when the object a0 points to has both bytes +0xA4 and +0xA5 clear; otherwise 0 in both.
-GT_FUNCTION(0x08ACBA58u, func_08ACBA58, Word, (Game &game, Ptr<Object_08A2AA84> a0)) {
-    const Ptr<Object_08ACBBA8> object = a0->f0;
+// Returns 1 (in v0 and v1) when the object self points to has both bytes +0xA4 and +0xA5 clear; otherwise 0 in both.
+GT_FUNCTION(0x08ACBA58u, func_08ACBA58, Word, (Game &game, Ptr<Object_08A2AA84> self)) {
+    const Ptr<Object_08ACBBA8> object = self->f0;
     u32 result = 1u;
     if (object->fA4 != 0u || object->fA5 != 0u) result = 0u;
     return result;
@@ -31,9 +31,9 @@ GT_FUNCTION(0x08ACC44Cu, func_08ACC44C, Word, (Game &game)) {
     return func_08ACC314(game, 0u, 0xFFFFu);
 }
 
-// Tail call of 0x08ACC8F0 with the word a0 points to.
-GT_FUNCTION(0x08ACC93Cu, func_08ACC93C, Word, (Game &game, Ptr<Object_08ACC6B4> a0)) {
-    return func_08ACC8F0(game, a0->f0);
+// Tail call of 0x08ACC8F0 with the word self points to.
+GT_FUNCTION(0x08ACC93Cu, func_08ACC93C, Word, (Game &game, Ptr<Object_08ACC6B4> self)) {
+    return func_08ACC8F0(game, self->f0);
 }
 
 // Record a0 + index (a1) * 236; if its byte +0x41D is clear, sets it, stores value (a2) at +0x3E0 and tail-calls

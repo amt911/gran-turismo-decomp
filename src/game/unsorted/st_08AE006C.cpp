@@ -99,9 +99,9 @@ GT_FUNCTION(0x08AE3110u, func_08AE3110, Word, (Game &game, Ptr<Object_08AE3110> 
 }
 
 // Calls 0x08AE4120 on self with f12 = the float at 0x08CB6128 and adds its result to the word at self +0x4C.
-GT_FUNCTION(0x08AE4144u, func_08AE4144, Void, (Game &game, Ptr<Object_08AE3678> self, u32 a1)) {
+GT_FUNCTION(0x08AE4144u, func_08AE4144, Void, (Game &game, Ptr<Object_08AE3678> self, u32 time)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08AE4120(game, self, a1, g_08CB6128);
+    const u32 result = func_08AE4120(game, self, time, g_08CB6128);
     self->f4C += result;
 }
 

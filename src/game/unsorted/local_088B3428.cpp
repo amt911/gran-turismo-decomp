@@ -299,16 +299,16 @@ GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, Ptr<CarRecord> self,
     return hot::psp_mul(score, float_of(0x3F4CCCCDu));
 }
 
-// 0x089861BC (this = a0, cursor = a1: a1[0] = the text pointer): parses `#<digits> "<text>"`. Leading white space is skipped, '#' must follow, then
+// 0x089861BC (this = a0, cursor = object: object[0] = the text pointer): parses `#<digits> "<text>"`. Leading white space is skipped, '#' must follow, then
 // white space and a digit; the digits are collected in a string (sp + 8), converted with func_08B77BFC into this[3], white space is skipped again and a
 // '"' must follow; the quoted text goes into the string again (an unterminated quote answers 0). A text equal (func_08B36170 compare, length
 // difference when equal prefixes) to the constant at 0x08CA3958 (built with func_08B85EB8) is not copied into this[1]; the text always goes to this[2]
 // (func_08B855E0). v0 = 1 when the whole form parsed, else 0 (the string temporaries released on every path).
-GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_089861BC_1> a1)) {
+GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_089861BC_1> object)) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, holder, 8u);
-    u32 cursor = a1->f0;
+    u32 cursor = object->f0;
     s32 c;
     do {
         c = *Ptr<s8>{cursor};

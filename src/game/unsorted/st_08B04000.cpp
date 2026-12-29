@@ -211,13 +211,13 @@ GT_FUNCTION(0x08B08450u, func_08B08450, Void, (Game &game, Ptr<Object_08B08450> 
     call_address(game, methods->fD8, {object});
 }
 
-// For the object that the word at a0 points to (nothing when null): 0x08B09290 on its +0x10 part, then tail-calls
+// For the object that the word at self points to (nothing when null): 0x08B09290 on its +0x10 part, then tail-calls
 // 0x08B64654 on the object.
-GT_FUNCTION(0x08B088ACu, func_08B088AC, Void, (Game &game, Ptr<Object_08B088AC> a0)) {
+GT_FUNCTION(0x08B088ACu, func_08B088AC, Void, (Game &game, Ptr<Object_08B088AC> self)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = a0->f0;
+        object = self->f0;
         if (object == 0u) return;
         func_08B09290(game);
     }

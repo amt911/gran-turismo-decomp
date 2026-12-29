@@ -414,8 +414,8 @@ GT_FUNCTION(0x088E1808u, func_088E1808, Void, (Game &game, Ptr<Object_08865F04_2
 // func_088E1ADC(self, index) -> flag bits of the index-th 0x2F8-byte record r of self->+0xC0: 1 unless r->+0xC and the byte
 // r->+0x10 are both set; 2 when r->+0xC is 0, r->+4 is not 1, or func_088E85E8(r) is 0 (asked only otherwise); 4 when a
 // second func_088E85E8(r) is 0; 8 when the signed r->+0x1FC is below -1.
-GT_FUNCTION(0x088E1ADCu, func_088E1ADC, Word, (Game &game, Ptr<Object_08865F04_2> a0, u32 a1)) {
-    const Ptr<Object_088E7E94> record = address_of(a0->fC0->f0[a1]);
+GT_FUNCTION(0x088E1ADCu, func_088E1ADC, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
+    const Ptr<Object_088E7E94> record = address_of(self->fC0->f0[index]);
     GT_FRAME(0x10u);
     const Ptr<Object_088A3710> linked = record->fC;
     u32 flags = linked != 0u && record->f10 != 0u ? 0u : 1u;

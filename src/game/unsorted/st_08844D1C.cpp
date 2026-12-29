@@ -89,11 +89,11 @@ GT_FUNCTION(0x08844D1Cu, MGadgetCondition_getUnit, Void, (Game &game, u32 a0, u3
     gt_core_holder_destroy(game, &vector);
 }
 
-// Allocates 0x1C bytes (alignment 4), builds an object there from a1 with 0x088455D4 and passes it to 0x08A76AB4 for the
-// output handle (a0).
-GT_FUNCTION(0x08845694u, func_08845694, Void, (Game &game, Ptr<u32> a0, u32 a1)) {
-    const Ptr<u32> output = a0;
-    const u32 source = a1;
+// Allocates 0x1C bytes (alignment 4), builds an object there from condition with 0x088455D4 and passes it to 0x08A76AB4 for the
+// output handle (value).
+GT_FUNCTION(0x08845694u, func_08845694, Void, (Game &game, Ptr<u32> value, u32 condition)) {
+    const Ptr<u32> output = value;
+    const u32 source = condition;
     GT_FRAME(0x20u);
     const Ptr<Object_08844BB8> object = func_08A5BC20(game, 0x1Cu, 4u);
     func_088455D4(game, object, source);

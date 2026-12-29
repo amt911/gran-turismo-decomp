@@ -94,8 +94,8 @@ GT_FUNCTION(0x08BB1A00u, func_08BB1A00, Void, (Game &game, Ptr<u32> base, u32 to
 
 // for_each over an array [first, last) of intrusive pointers: `function` gets a counted copy of each, which is dropped
 // afterwards. Returns `function`.
-GT_FUNCTION(0x08BB27BCu, func_08BB27BC, Void, (Game &game, Ptr<u32> a0, Ptr<u32> a1, u32 a2)) {
-    const Ptr<u32> first = a0;
+GT_FUNCTION(0x08BB27BCu, func_08BB27BC, Void, (Game &game, Ptr<u32> value, Ptr<u32> a1, u32 a2)) {
+    const Ptr<u32> first = value;
     const Ptr<u32> last = a1;
     const u32 function = a2;
     GT_FRAME(0x30u);
@@ -111,9 +111,9 @@ GT_FUNCTION(0x08BB27BCu, func_08BB27BC, Void, (Game &game, Ptr<u32> a0, Ptr<u32>
 
 // for_each over the nodes [first, last) of a container stepped by 0x08B5F16C: `function` gets a counted copy of the
 // intrusive pointer at node +0x10, which is dropped afterwards. Returns `function`.
-GT_FUNCTION(0x08BB295Cu, func_08BB295C, Void, (Game &game, Ptr<Object_08BB295C> a0, Ptr<Object_08BB295C> a1, u32 a2)) {
-    const Ptr<Object_08BB295C> first = a0;
-    const Ptr<Object_08BB295C> last = a1;
+GT_FUNCTION(0x08BB295Cu, func_08BB295C, Void, (Game &game, Ptr<Object_08BB295C> value, Ptr<Object_08BB295C> header, u32 a2)) {
+    const Ptr<Object_08BB295C> first = value;
+    const Ptr<Object_08BB295C> last = header;
     const u32 function = a2;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -170,9 +170,9 @@ GT_FUNCTION(0x08BBA8C0u, func_08BBA8C0, Void, (Game &game, Ptr<Object_08BBA8C0> 
 }
 
 // Copies the 0x20-byte slots [first, last) to `destination` (a null slot is skipped). Returns the end of the copy.
-GT_FUNCTION(0x08BBAF0Cu, func_08BBAF0C, Void, (Game &game, Ptr<Object_08BBA69C_1> a0, Ptr<Object_08BBA69C_1> a1, u32 destination)) {
-    const Ptr<Object_08BBA69C_1> first = a0;
-    const Ptr<Object_08BBA69C_1> last = a1;
+GT_FUNCTION(0x08BBAF0Cu, func_08BBAF0C, Void, (Game &game, Ptr<Object_08BBA69C_1> position, Ptr<Object_08BBA69C_1> finish, u32 destination)) {
+    const Ptr<Object_08BBA69C_1> first = position;
+    const Ptr<Object_08BBA69C_1> last = finish;
     for (Ptr<Object_08BBA69C_1> source = first; source != last; ++source) {
         if (destination != 0u) {
             u32 slot[8];
@@ -186,8 +186,8 @@ GT_FUNCTION(0x08BBAF0Cu, func_08BBAF0C, Void, (Game &game, Ptr<Object_08BBA69C_1
 
 // Builds a string of `length` copies of the byte `fill` in a new node from 0x08B93B20 (+0 length, +8 zeroed, +0xC the
 // characters). Returns the characters; a zero length gives the shared empty string.
-GT_FUNCTION(0x08BBD2DCu, func_08BBD2DC, Word, (Game &game, u32 length, u32 a1)) {
-    const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
+GT_FUNCTION(0x08BBD2DCu, func_08BBD2DC, Word, (Game &game, u32 length, u32 signed_byte)) {
+    const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(signed_byte)));
     GT_FRAME(0x20u);
     Ptr<u8> characters = pointer_cast<u8>(table_08D752A4);
     if (length != 0u) {

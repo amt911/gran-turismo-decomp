@@ -148,13 +148,13 @@ GT_FUNCTION(0x08C48CDCu, func_08C48CDC, Void, (Game &game, Ptr<Object_08C48CDC> 
 }
 
 // --- 0x08C48FC4: inserts the halfword index a1 into the sorted run that ends at a0, comparing against the floats at
-// +0x98 of the records *(a2) (a count, times four) in the table *(a2 + 4) index by record index. The run is walked
+// +0x98 of the records *(object) (a count, times four) in the table *(object + 4) index by record index. The run is walked
 // backwards from a0 - 2, shifting a neighbour up while the new element's float is below it. v0 = the last
 // neighbour's record address (table + neighbour * 0xF0 + count * 4), as the original leaves it.
-GT_FUNCTION(0x08C48FC4u, func_08C48FC4, Void, (Game &game, Ptr<u16> end, u32 a1, Ptr<Object_08C48FC4_2> a2)) {
+GT_FUNCTION(0x08C48FC4u, func_08C48FC4, Void, (Game &game, Ptr<u16> end, u32 a1, Ptr<Object_08C48FC4_2> object)) {
     const u32 index = static_cast<u32>(static_cast<s32>(static_cast<s16>((a1))));
-    const u32 count_offset = a2->f0 << 2u;
-    const Ptr<Object_08C48FC4_table_base> table_base = a2->f4;
+    const u32 count_offset = object->f0 << 2u;
+    const Ptr<Object_08C48FC4_table_base> table_base = object->f4;
     const u32 new_offset = (index << 8u) - (index << 4u);  // the asm's `sll 8` / `sll 4` difference
     Ptr<u16> hole = end;
     u32 position = end - 2u;
@@ -281,8 +281,8 @@ GT_FUNCTION(0x08C498D4u, func_08C498D4, Void, (Game &, u32 cursor, u32 last)) {
     while (cursor != last) cursor += 0x4u;
 }
 
-GT_FUNCTION(0x08C498E4u, func_08C498E4, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = methods_08CD79C8;
+GT_FUNCTION(0x08C498E4u, func_08C498E4, Word, (Game &game, Ptr<u32> self)) {
+    *self = methods_08CD79C8;
     return methods_08CD79C8;
 }
 
@@ -411,9 +411,9 @@ GT_FUNCTION(0x08C49EB8u, func_08C49EB8, Void, (Game &, u32 cursor, u32 last)) {
     while (cursor != last) cursor += 0x8u;
 }
 
-// Same copy as func_08C47104 (records from a0 up to a1 into a2, skipped while the destination is null); v0 = the destination after the last record.
-GT_FUNCTION(0x08C49EC8u, func_08C49EC8, Void, (Game &game, Ptr<Object_08C49EC8> a0, u32 end, Ptr<Object_08C49EC8_2> destination)) {
-    for (Ptr<Object_08C49EC8> source = a0; source != end; ++source) {
+// Same copy as func_08C47104 (records from value up to a1 into a2, skipped while the destination is null); v0 = the destination after the last record.
+GT_FUNCTION(0x08C49EC8u, func_08C49EC8, Void, (Game &game, Ptr<Object_08C49EC8> value, u32 end, Ptr<Object_08C49EC8_2> destination)) {
+    for (Ptr<Object_08C49EC8> source = value; source != end; ++source) {
         if (destination != 0u) {
             const u16 h0 = source->f0;
             const u16 h1 = source->f2;
@@ -451,8 +451,8 @@ GT_FUNCTION(0x08C49F74u, func_08C49F74, Void, (Game &game, Ptr<u8> source, u32 l
     }
 }
 
-GT_FUNCTION(0x08C4A9ECu, func_08C4A9EC, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = methods_08CD79C8;
+GT_FUNCTION(0x08C4A9ECu, func_08C4A9EC, Word, (Game &game, Ptr<u32> self)) {
+    *self = methods_08CD79C8;
     return methods_08CD79C8;
 }
 
@@ -598,11 +598,11 @@ GT_FUNCTION(0x08C4AD60u, func_08C4AD60, Void, (Game &game, Ptr<Object_08C4AD60> 
     }
 }
 
-// Fills the 0x18-byte records from a0 up to a1 (exclusive) with the six words at a2 (the same block in every record).
-// Does nothing when a0 == a1. v1 = the block's first word, v0 = its last (sixth) word, as last read.
-GT_FUNCTION(0x08C4AF5Cu, func_08C4AF5C, Void, (Game &game, Ptr<Object_08C4AF5C> a0, Ptr<Object_08C498C4_1> end, Ptr<Object_08C4AF5C_2> block)) {
-    if (end == a0) return;
-    Ptr<Object_08C4AF5C> record = a0;
+// Fills the 0x18-byte records from position up to a1 (exclusive) with the six words at a2 (the same block in every record).
+// Does nothing when position == a1. v1 = the block's first word, v0 = its last (sixth) word, as last read.
+GT_FUNCTION(0x08C4AF5Cu, func_08C4AF5C, Void, (Game &game, Ptr<Object_08C4AF5C> position, Ptr<Object_08C498C4_1> end, Ptr<Object_08C4AF5C_2> block)) {
+    if (end == position) return;
+    Ptr<Object_08C4AF5C> record = position;
     do {
         const u32 first = block->f0;
         const u32 second = block->f4;

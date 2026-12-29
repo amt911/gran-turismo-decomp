@@ -36,9 +36,9 @@ GT_FUNCTION(0x088D07F0u, func_088D07F0, Void, (Game &game, Ptr<Object_0888C228_1
     self->f14 = count;
 }
 
-// Sets the byte at +0x25 of the object (a0); when the low byte of the flag (a1) is 1, also +0x27 = 1 and copies +0x78 to +0x74.
-GT_FUNCTION(0x088D08B8u, func_088D08B8, Void, (Game &game, Ptr<Object_0888C228_1> object, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+// Sets the byte at +0x25 of the object (a0); when the low byte of the flag (flag_word) is 1, also +0x27 = 1 and copies +0x78 to +0x74.
+GT_FUNCTION(0x088D08B8u, func_088D08B8, Void, (Game &game, Ptr<Object_0888C228_1> object, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     object->f25 = 1u;
     if (flag != 1u) {
         return;
@@ -48,11 +48,11 @@ GT_FUNCTION(0x088D08B8u, func_088D08B8, Void, (Game &game, Ptr<Object_0888C228_1
     object->f74 = field_78;
 }
 
-// Sets the byte at +0x25 of the object (a0) and stores the value (a1) at +0x74; when the low byte of a2 is 1, also stores it at +0x27,
+// Sets the byte at +0x25 of the object (a0) and stores the value (a1) at +0x74; when the low byte of flag_word is 1, also stores it at +0x27,
 // the value at +0x194, and at +0x7C when it is below what is there (unsigned).
-GT_FUNCTION(0x088D08E0u, func_088D08E0, Void, (Game &game, Ptr<Object_0888C228_1> object, u32 value, u32 a2)) {
+GT_FUNCTION(0x088D08E0u, func_088D08E0, Void, (Game &game, Ptr<Object_0888C228_1> object, u32 value, u32 flag_word)) {
     object->f25 = 1u;
-    const u32 flag = a2 & 0xFFu;
+    const u32 flag = flag_word & 0xFFu;
     object->f74 = value;
     if (flag != 1u) {
         return;
@@ -238,9 +238,9 @@ GT_FUNCTION(0x088D1DACu, func_088D1DAC, Void, (Game &game, Ptr<Object_088D1D90> 
     destination->f8 = third;
 }
 
-// Gathers the first word of the sixteen 12-byte entries at +0x23C of the object (a0) into the array at a1.
-GT_FUNCTION(0x088D2674u, func_088D2674, Void, (Game &game, Ptr<Object_088D1858_2> a0, Ptr<u32> out)) {
-    const Ptr<Object_088D2674_entries> entries = a0 + 0x23Cu;
+// Gathers the first word of the sixteen 12-byte entries at +0x23C of the object (holder) into the array at a1.
+GT_FUNCTION(0x088D2674u, func_088D2674, Void, (Game &game, Ptr<Object_088D1858_2> holder, Ptr<u32> out)) {
+    const Ptr<Object_088D2674_entries> entries = holder + 0x23Cu;
     u32 value = 0u;
     for (u32 i = 0u; i < 16u; ++i) {
         value = entries[i].f0;

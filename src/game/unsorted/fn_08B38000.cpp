@@ -15,13 +15,13 @@ namespace gt::game {
 
 using namespace structured;
 
-// Index of the first 16-byte element (of the array at a0+0x14, its end at +0x18) whose byte +9 is non-zero, else -1.
-// Index of the first 16-byte entry of the array that starts at the word at a0+0x14 (length (word at a0+0x18 - start) >> 4) with a
+// Index of the first 16-byte element (of the array at self+0x14, its end at +0x18) whose byte +9 is non-zero, else -1.
+// Index of the first 16-byte entry of the array that starts at the word at self+0x14 (length (word at self+0x18 - start) >> 4) with a
 // zero byte at +9; -1 when there is none. Returns through v0 (v1 is the last loop offset, as the asm leaves it).
-GT_FUNCTION(0x08B38074u, func_08B38074, Word, (Game &game, Ptr<Object_08B37B34> a0)) {
+GT_FUNCTION(0x08B38074u, func_08B38074, Word, (Game &game, Ptr<Object_08B37B34> self)) {
     u32 kept_v1 = 0u;
-    const Ptr<Object_08B37E30_begin> begin = pointer_cast<Object_08B37E30_begin>(a0->f14.f0);
-    const u32 end = a0->f14.f4;
+    const Ptr<Object_08B37E30_begin> begin = pointer_cast<Object_08B37E30_begin>(self->f14.f0);
+    const u32 end = self->f14.f4;
     const u32 count = static_cast<u32>(static_cast<s32>((end - begin)) >> 4u);
     u32 index = 0u;
     while (index < count) {
@@ -78,11 +78,11 @@ GT_FUNCTION(0x08B388FCu, func_08B388FC, Void, (Game &game, Ptr<Object_08B388FC> 
     }
 }
 
-GT_FUNCTION(0x08B38A14u, func_08B38A14, Word, (Game &game, Ptr<Object_08B388FC> a0)) {
+GT_FUNCTION(0x08B38A14u, func_08B38A14, Word, (Game &game, Ptr<Object_08B388FC> reader)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     {
-        const Ptr<Object_08B388FC> self = a0;
+        const Ptr<Object_08B388FC> self = reader;
         for (;;) {
             const u32 c = func_08B38938(game, self); result = c;
             if (c != 0xCu && c != 0x20u && c != 0xAu && c != 0xDu && c != 9u && c != 0xBu) break;
@@ -92,9 +92,9 @@ GT_FUNCTION(0x08B38A14u, func_08B38A14, Word, (Game &game, Ptr<Object_08B388FC> 
 }
 
 // func_08B38C78 with other constants:
-GT_FUNCTION(0x08B38C00u, func_08B38C00, Word, (Game &game, Ptr<Object_08B38C00> self, u32 half, Ptr<Object_08B38C00_2> a2, Ptr<Object_08B38C00_3> a3)) {
+GT_FUNCTION(0x08B38C00u, func_08B38C00, Word, (Game &game, Ptr<Object_08B38C00> self, u32 half, Ptr<Object_08B38C00_2> object, Ptr<Object_08B38C00_3> a3)) {
     u32 result = 0u;
-    const Ptr<Object_08B38C00_first> first = a2->f4;
+    const Ptr<Object_08B38C00_first> first = object->f4;
     const Ptr<Object_08B38C00_second> second = a3->f4;
     self->f0 = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
     self->f8 = static_cast<u16>(half);
@@ -121,11 +121,11 @@ GT_FUNCTION(0x08B38C00u, func_08B38C00, Word, (Game &game, Ptr<Object_08B38C00> 
     return result;
 }
 
-// 0x08B38C78 (a0 = the record, a1 = a halfword, a2 / a3 = two shared records): vtables 0x08CDA928, 0x08CDA8E8 and
+// 0x08B38C78 (a0 = the record, a1 = a halfword, object / a3 = two shared records): vtables 0x08CDA928, 0x08CDA8E8 and
 // 0x08CDA8F8, the halfword at +8, zeros at +4 and +0x10, the shared records at +0x18 / +0x20 with one more reference
 // on each (their word +4) and the vtable 0x08CDA908 at +0x14 / +0x1C.
-GT_FUNCTION(0x08B38C78u, func_08B38C78, Void, (Game &game, Ptr<Object_08B38C00> self, u32 half, Ptr<Object_08B38C78_2> a2, Ptr<Object_08B38C78_3> a3)) {
-    const Ptr<Object_08B38C00_first> first = a2->f4;
+GT_FUNCTION(0x08B38C78u, func_08B38C78, Void, (Game &game, Ptr<Object_08B38C00> self, u32 half, Ptr<Object_08B38C78_2> object, Ptr<Object_08B38C78_3> a3)) {
+    const Ptr<Object_08B38C00_first> first = object->f4;
     const Ptr<Object_08B38C00_second> second = a3->f4;
     self->f0 = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
     self->f8 = static_cast<u16>(half);

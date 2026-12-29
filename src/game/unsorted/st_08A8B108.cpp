@@ -115,8 +115,8 @@ GT_FUNCTION(0x08A8DB94u, func_08A8DB94, Void, (Game &game, Ptr<u32> self, Ptr<Ob
 
 // Allocates a 0x24-byte record with key byte `key`, copying two fields from the record at self + 0x50, appends it to the
 // pointer list at self + 0x44 (growing it with 0x08C2ABE4 when full) and makes it the new self + 0x50.
-GT_FUNCTION(0x08A8E0E8u, func_08A8E0E8, Void, (Game &game, Ptr<Object_08A8E0E8> self, u32 a1)) {
-    const u32 key = a1 & 0xFFu;
+GT_FUNCTION(0x08A8E0E8u, func_08A8E0E8, Void, (Game &game, Ptr<Object_08A8E0E8> self, u32 key_word)) {
+    const u32 key = key_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_08A8E0E8_record> record = static_cast<u32>(func_08B62344(game, 0x24u));
     const Ptr<Object_08A8E0E8_last> source = self->f50;
@@ -151,8 +151,8 @@ GT_FUNCTION(0x08A8E0E8u, func_08A8E0E8, Void, (Game &game, Ptr<Object_08A8E0E8> 
 // Looks up `key` in self's table and applies `value` to the item found: removes-and-notifies the matching entry, or every
 // entry when value is the word at 0x08CF6FA0. `quiet` suppresses 0x08A8FA4C; `reference` names the key string unless it
 // holds the marker at 0x08CF6FDC.
-GT_FUNCTION(0x08A90034u, func_08A90034, Void, (Game &game, Ptr<Object_08A192D4_1> self, u32 a1, u32 key, Ptr<u32> value, Ptr<u32> reference)) {
-    const u32 quiet = a1 & 0xFFu;
+GT_FUNCTION(0x08A90034u, func_08A90034, Void, (Game &game, Ptr<Object_08A192D4_1> self, u32 quiet_word, u32 key, Ptr<u32> value, Ptr<u32> reference)) {
+    const u32 quiet = quiet_word & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, name_slot, 0u);
     GT_LOCAL(u32, held_slot, 4u);

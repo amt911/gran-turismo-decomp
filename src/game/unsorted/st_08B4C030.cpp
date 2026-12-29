@@ -47,10 +47,10 @@ GT_FUNCTION(0x08B4C030u, func_08B4C030, Void, (Game &game, Ptr<Vector4> object, 
 }
 
 // Has 0x08B4E734 fill the object from the second argument, then ends in 0x08B4DFF4 on the object.
-GT_FUNCTION(0x08B4E758u, func_08B4E758, Void, (Game &game, Ptr<Object_08B4DFF4> object, u32 a1)) {
+GT_FUNCTION(0x08B4E758u, func_08B4E758, Void, (Game &game, Ptr<Object_08B4DFF4> object, u32 from)) {
     {
         GT_FRAME(0x10u);
-        func_08B4E734(game, object, a1);
+        func_08B4E734(game, object, from);
     }
     func_08B4DFF4(game, object);
 }

@@ -39,10 +39,10 @@ GT_FUNCTION(0x088A5D50u, func_088A5D50, Void, (Game &game, Ptr<Object_088A5450> 
 }
 
 // `object` (a0): calls 0x08AF569C(object); returns -1 when it gives 0, else (found - word(object+0x9C)) >> 7 (signed).
-GT_FUNCTION(0x088A7C20u, func_088A7C20, Word, (Game &game, Ptr<Object_088A7C20> object, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x088A7C20u, func_088A7C20, Word, (Game &game, Ptr<Object_088A7C20> object, u32 key, u32 a2, u32 a3)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 found = func_08AF569C(game, object, a1, a2, a3);
+    const u32 found = func_08AF569C(game, object, key, a2, a3);
     if (found == 0u) {
         return 0xFFFFFFFFu;
     }
@@ -130,9 +130,9 @@ GT_FUNCTION(0x088A8710u, func_088A8710, Word, (Game &game, Ptr<Object_088A8568> 
     return returned;
 }
 
-// `owner` (a0): if its member at +8 is non-null, tail-calls that member's virtual slot 0x18 with the member as a0.
-GT_FUNCTION(0x088A95A4u, func_088A95A4, Word, (Game &game, Ptr<Object_088A95A4> a0)) {
-    const Ptr<Object_088A95A4_result> object = a0->f8;
+// `owner` (self): if its member at +8 is non-null, tail-calls that member's virtual slot 0x18 with the member as self.
+GT_FUNCTION(0x088A95A4u, func_088A95A4, Word, (Game &game, Ptr<Object_088A95A4> self)) {
+    const Ptr<Object_088A95A4_result> object = self->f8;
     if (object == 0u) return object;
     const Ptr<Object_088A95A4_table> table = object->f0;
     low_word_before(game, table);

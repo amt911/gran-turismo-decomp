@@ -58,13 +58,13 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08A0AE38;
 
-// Returns the third of the floats 0x08A0AD9C writes for the object in a0.
-GT_FUNCTION(0x08A0AE38u, func_08A0AE38, Float, (Game &game, u32 a0)) {
+// Returns the third of the floats 0x08A0AD9C writes for the object in color.
+GT_FUNCTION(0x08A0AE38u, func_08A0AE38, Float, (Game &game, u32 color)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
-    func_08A0AD9C(game, a0, &local_0, &local_4, &local_8);
+    func_08A0AD9C(game, color, &local_0, &local_4, &local_8);
     return local_8;
 }
 
@@ -104,12 +104,12 @@ GT_FUNCTION(0x08A0B000u, func_08A0B000, Word, (Game &game, Ptr<Object_08A0AF00> 
     return func_08A0AF00(game, object, replacement, second, third);
 }
 
-// Converts a1 with 0x089F9F7C and passes the result with the object in a0 on to 0x08A0B050.
-GT_FUNCTION(0x08A0B09Cu, func_08A0B09C, Void, (Game &game, Ptr<Object_08A0B050> object, u32 a1)) {
+// Converts key with 0x089F9F7C and passes the result with the object in a0 on to 0x08A0B050.
+GT_FUNCTION(0x08A0B09Cu, func_08A0B09C, Void, (Game &game, Ptr<Object_08A0B050> object, u32 key)) {
     u32 value;
     {
         GT_FRAME(0x10u);
-        value = func_089F9F7C(game, a1);
+        value = func_089F9F7C(game, key);
     }
     func_08A0B050(game, object, value);
 }

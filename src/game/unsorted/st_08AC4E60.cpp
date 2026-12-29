@@ -28,9 +28,9 @@ GT_FUNCTION(0x08AC4E60u, func_08AC4E60, Void, (Game &game, Ptr<Object_08AC4E60> 
 }
 
 // Tail-calls 0x08AC4ED4 with a0 = a1 when a1 is non-zero; otherwise returns immediately.
-GT_FUNCTION(0x08AC4F80u, func_08AC4F80, Void, (Game &game, Ptr<u32>, Ptr<Object_08AC4ED4> value, float f0)) {
+GT_FUNCTION(0x08AC4F80u, func_08AC4F80, Void, (Game &game, Ptr<u32>, Ptr<Object_08AC4ED4> value, float duration)) {
     if (value == 0u) return;
-    func_08AC4ED4(game, value, f0);
+    func_08AC4ED4(game, value, duration);
 }
 
 // If a1 (v0) is non-zero, tail-calls 0x08AC4F98(a1, low byte of a2).
@@ -88,9 +88,9 @@ GT_FUNCTION(0x08AC76C8u, func_08AC76C8, Word, (Game &game, Ptr<Object_08AC6A10>,
 }
 
 // Tail-calls 0x08AC76E8 with a0 = a1 when a1 is non-zero; otherwise returns immediately.
-GT_FUNCTION(0x08AC7798u, func_08AC7798, Void, (Game &game, Ptr<Object_08AC6A10>, Ptr<Object_08AC766C> value, float f0)) {
+GT_FUNCTION(0x08AC7798u, func_08AC7798, Void, (Game &game, Ptr<Object_08AC6A10>, Ptr<Object_08AC766C> value, float duration)) {
     if (value == 0u) return;
-    func_08AC76E8(game, value, f0);
+    func_08AC76E8(game, value, duration);
 }
 
 } // namespace gt::game

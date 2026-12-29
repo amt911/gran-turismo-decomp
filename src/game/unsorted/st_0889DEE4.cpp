@@ -99,21 +99,21 @@ GT_FUNCTION(0x0889FC10u, func_0889FC10, Word, (Game &game, Ptr<Object_0889FBA0> 
 }
 
 // Address of the 48-byte element `index` (a1) in the array at +0x8F8 of the member at +0xC.
-GT_FUNCTION(0x0889FDC4u, func_0889FDC4, Word, (Game &game, Ptr<Object_0889FC80> a0, u32 index)) {
-    const Ptr<Object_088A09DC_1> member = a0->fC;
+GT_FUNCTION(0x0889FDC4u, func_0889FDC4, Word, (Game &game, Ptr<Object_0889FC80> self, u32 index)) {
+    const Ptr<Object_088A09DC_1> member = self->fC;
     return member + index * 0x30u + 0x8F8u;
 }
 
 // The pair of words at +0x50 of the member at +0xC.
-GT_FUNCTION(0x0889FE20u, func_0889FE20, DoubleWord, (Game &game, Ptr<Object_0889FC80> a0)) {
-    const Ptr<Object_088A09DC_1> member = a0->fC;
+GT_FUNCTION(0x0889FE20u, func_0889FE20, DoubleWord, (Game &game, Ptr<Object_0889FC80> self)) {
+    const Ptr<Object_088A09DC_1> member = self->fC;
     const u32 low = member->f50;
     return pair(low, member->f54);
 }
 
 // Four-bit field (bits 21-24) of the member's flag word, or -1 when it is 15.
-GT_FUNCTION(0x088A0258u, func_088A0258, Word, (Game &game, Ptr<Object_0889FC80> a0)) {
-    const Ptr<Object_088A09DC_1> member = a0->fC;
+GT_FUNCTION(0x088A0258u, func_088A0258, Word, (Game &game, Ptr<Object_0889FC80> self)) {
+    const Ptr<Object_088A09DC_1> member = self->fC;
     const u32 field = bit_field(member->fAB8, 21u, 4u);
     return field < 0xFu ? field : 0xFFFFFFFFu;
 }
@@ -145,9 +145,9 @@ GT_FUNCTION(0x088A10B4u, func_088A10B4, Void, (Game &game, Ptr<Object_088A10B4> 
     }
 }
 
-// Jumps to one of two routines by the byte flag in a1.
-GT_FUNCTION(0x088A1308u, func_088A1308, Word, (Game &game, Ptr<Object_08891080_2> object, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+// Jumps to one of two routines by the byte flag in flag_word.
+GT_FUNCTION(0x088A1308u, func_088A1308, Word, (Game &game, Ptr<Object_08891080_2> object, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     return call_address(game, flag != 0u ? 0x088AB3D0u : 0x088AB3BCu, {object, flag}).v0;
 }
 

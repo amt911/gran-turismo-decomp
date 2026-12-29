@@ -267,8 +267,8 @@ GT_FUNCTION(0x08B6466Cu, func_08B6466C, Word, (Game &game, u32, u32, u32 first_v
 }
 
 // Stores the third argument through the fifth; returns 3.
-GT_FUNCTION(0x08B6467Cu, func_08B6467C, Word, (Game &game, u32, u32, u32 a2, u32, Ptr<Object_08B6467C_4> a4)) {
-    a4->f0 = a2;
+GT_FUNCTION(0x08B6467Cu, func_08B6467C, Word, (Game &game, u32, u32, u32 value, u32, Ptr<Object_08B6467C_4> object)) {
+    object->f0 = value;
     return 3u;
 }
 
@@ -286,8 +286,8 @@ GT_FUNCTION(0x08B646A8u, func_08B646A8, Word, (Game &, u32, u32, u32 a2, u32 a3,
 }
 
 // Constructor (vtable 0x08CDC170): object, -, buffer (null: taken from 0x08B64CC0), byte flag, enabled. Clears two 256-byte areas.
-GT_FUNCTION(0x08B650ACu, func_08B650AC, Void, (Game &game, Ptr<Object_08B64CD0> object, u32, u32 buffer, u32 a3, u32 a4)) {
-    const u32 byte_flag = a3 & 0xFFu;
+GT_FUNCTION(0x08B650ACu, func_08B650AC, Void, (Game &game, Ptr<Object_08B64CD0> object, u32, u32 buffer, u32 byte_flag_word, u32 a4)) {
+    const u32 byte_flag = byte_flag_word & 0xFFu;
     const u32 enabled = a4 != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});

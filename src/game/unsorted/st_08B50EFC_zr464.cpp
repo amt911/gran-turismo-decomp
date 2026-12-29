@@ -19,8 +19,8 @@ using namespace structured;
 // Compares two string records (each starting with a data pointer): 1 when equal, 0 when not. Equal data pointers answer 1
 // at once; otherwise the blocks behind them (+0x10) are compared (a null one answering 0), then the temporaries at sp+8 / sp+4
 // take both strings (0x08B5C4B0), are compared over the shorter length (0x08B36170) and released.
-GT_FUNCTION(0x08B5C7D0u, func_08B5C7D0, Word, (Game &game, Ptr<Object_08B5C7D0> a0, Ptr<Object_08B5C7D0_1> a1)) {
-    const Ptr<Object_08B5C7D0> left = a0;
+GT_FUNCTION(0x08B5C7D0u, func_08B5C7D0, Word, (Game &game, Ptr<Object_08B5C7D0> value, Ptr<Object_08B5C7D0_1> a1)) {
+    const Ptr<Object_08B5C7D0> left = value;
     const Ptr<Object_08B5C7D0_1> right = a1;
     GT_FRAME(0x40u);
     u32 equal;

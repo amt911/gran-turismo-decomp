@@ -211,10 +211,10 @@ GT_FUNCTION(0x0882944Cu, func_0882944C, Word, (Game &game)) {
 }
 
 // Gets a value object from 0x088297A8, converts its content and hands it through 0x0885EE58 to 0x088936D4.
-GT_FUNCTION(0x08829B34u, MOrganizer_fetchRaceDisplay, Word, (Game &game, u32, u32 a1)) {
+GT_FUNCTION(0x08829B34u, MOrganizer_fetchRaceDisplay, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
-    func_088297A8(game, &holder, a1);
+    func_088297A8(game, &holder, source);
     const Ptr<Object_0881B068> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_088294D0(game, object);

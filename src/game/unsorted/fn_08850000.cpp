@@ -17,11 +17,11 @@ using namespace structured;
 
 // 0x0885017C (a0 = output): resolves an object, copies its +0x248..+0x254 block into a 0x10-byte allocation, hands
 // it to 0x08A52AB8, then bumps the global counter at 0x08CE2CEC and returns its new value.
-GT_FUNCTION(0x0885017Cu, adhoc_init_04B808_getSettingInfoSteer, Word, (Game &game, u32 out, Ptr<Object_0881BF5C_2> a1)) {
+GT_FUNCTION(0x0885017Cu, adhoc_init_04B808_getSettingInfoSteer, Word, (Game &game, u32 out, Ptr<Object_0881BF5C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], sp, 0u);
-    // The asm reaches this jal with $a1 still the incoming value (nothing writes it first), so pass it on explicitly.
-    func_088547C4(game, &sp[1], a1);
+    // The asm reaches this jal with $source still the incoming value (nothing writes it first), so pass it on explicitly.
+    func_088547C4(game, &sp[1], source);
     const Ptr<Object_0881B068> object = sp[1];
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A5D0C> first = func_08854678(game, object);
@@ -48,11 +48,11 @@ GT_FUNCTION(0x0885017Cu, adhoc_init_04B808_getSettingInfoSteer, Word, (Game &gam
 // 0x08850684 (a0 = a result slot): 0x088547C4(frame) fills a handle (null asserts with 0x08C9D3BC); 0x08854678(handle) and
 // 0x088A6C68 give a value that 0x08B2B5E0 maps; 0x088A748C(object, mapped, value) and 0x08A44D9C(frame + 4, mapped, value, 1)
 // build a frame string that is copied into the slot (unless it is the slot) and released.
-GT_FUNCTION(0x08850684u, adhoc_init_04B808_getSettingData, Word, (Game &game, u32 slot, Ptr<Object_0881BF5C_2> a1)) {
+GT_FUNCTION(0x08850684u, adhoc_init_04B808_getSettingData, Word, (Game &game, u32 slot, Ptr<Object_0881BF5C_2> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_088547C4(game, &local_0, a1);
+    func_088547C4(game, &local_0, source);
     const Ptr<Object_0881B068> handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A748C> object = func_08854678(game, handle);
@@ -168,11 +168,11 @@ GT_FUNCTION(0x08850C74u, adhoc_init_04B808_buildEngineData, Word, (Game &game, u
 }
 
 // 0x088512FC: the conversion 0x088A5AE4 answers a float in $f0, put in $f12 for func_08A87EEC(frame+0).
-GT_FUNCTION(0x088512FCu, adhoc_init_04B808_getGTPerformanceIndex, Word, (Game &game, u32 destination, Ptr<Object_0881BF5C_2> a1)) {
+GT_FUNCTION(0x088512FCu, adhoc_init_04B808_getGTPerformanceIndex, Word, (Game &game, u32 destination, Ptr<Object_0881BF5C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    func_088547C4(game, &temporary, a1);
+    func_088547C4(game, &temporary, source);
     const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 found = func_08854678(game, object);
@@ -254,15 +254,15 @@ GT_FUNCTION(0x08851420u, adhoc_init_04B808_getGearRatioInfo, Word, (Game &game, 
 }
 
 // 0x08852AAC: the byte accessor of field 0x127, written out rather than through attribute_accessor(). The asm's
-// `lw $a1, 0($sp)` at 0x08852B84 sits in the delay slot of the `beq` at 0x08852B80, so a1 = the temporary text holds on
+// `lw $source, 0($sp)` at 0x08852B84 sits in the delay slot of the `beq` at 0x08852B80, so source = the temporary text holds on
 // both paths: the final release at 0x08852B94 is called with it when the assignment is skipped. The shared helper does
-// not model that a1, so this function keeps it explicitly.
-GT_FUNCTION(0x08852AACu, func_08852AAC, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_08852AAC_3> holder)) {
+// not model that source, so this function keeps it explicitly.
+GT_FUNCTION(0x08852AACu, func_08852AAC, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852AAC_3> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    if (static_cast<s32>(a2) > 0) {
+    if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, a1);
+        func_088547C4(game, &handle, source);
         const Ptr<Object_0881B068> owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
@@ -275,7 +275,7 @@ GT_FUNCTION(0x08852AACu, func_08852AAC, Word, (Game &game, u32 text, Ptr<Object_
         return value;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, a1);
+    func_088547C4(game, &handle, source);
     const Ptr<Object_0881B068> owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
@@ -289,15 +289,15 @@ GT_FUNCTION(0x08852AACu, func_08852AAC, Word, (Game &game, u32 text, Ptr<Object_
 }
 
 // 0x08852BB0: the byte accessor of field 0x128, written out rather than through attribute_accessor(). The asm's
-// `lw $a1, 0($sp)` at 0x08852C88 sits in the delay slot of the `beq` at 0x08852C84, so a1 = the temporary text holds on
+// `lw $source, 0($sp)` at 0x08852C88 sits in the delay slot of the `beq` at 0x08852C84, so source = the temporary text holds on
 // both paths: the final release at 0x08852C94 is called with it when the assignment is skipped. The shared helper does
-// not model that a1, so this function keeps it explicitly.
-GT_FUNCTION(0x08852BB0u, func_08852BB0, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_08852BB0_3> holder)) {
+// not model that source, so this function keeps it explicitly.
+GT_FUNCTION(0x08852BB0u, func_08852BB0, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852BB0_3> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    if (static_cast<s32>(a2) > 0) {
+    if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, a1);
+        func_088547C4(game, &handle, source);
         const Ptr<Object_0881B068> owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
@@ -310,7 +310,7 @@ GT_FUNCTION(0x08852BB0u, func_08852BB0, Word, (Game &game, u32 text, Ptr<Object_
         return value;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, a1);
+    func_088547C4(game, &handle, source);
     const Ptr<Object_0881B068> owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
@@ -324,13 +324,13 @@ GT_FUNCTION(0x08852BB0u, func_08852BB0, Word, (Game &game, u32 text, Ptr<Object_
 }
 
 // The byte accessor of field +0x129, with the registers carried from call to call.
-GT_FUNCTION(0x08852CB4u, func_08852CB4, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_08852CB4_3> holder)) {
+GT_FUNCTION(0x08852CB4u, func_08852CB4, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852CB4_3> holder)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    if (static_cast<s32>(a2) > 0) {
+    if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, a1);
+        func_088547C4(game, &handle, source);
         const Ptr<Object_0881B068> owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
@@ -345,7 +345,7 @@ GT_FUNCTION(0x08852CB4u, func_08852CB4, Word, (Game &game, u32 text, Ptr<Object_
         return result;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, a1);
+    func_088547C4(game, &handle, source);
     const Ptr<Object_0881B068> owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
@@ -360,14 +360,14 @@ GT_FUNCTION(0x08852CB4u, func_08852CB4, Word, (Game &game, u32 text, Ptr<Object_
 }
 
 // 0x08852EBC: the same accessor as attribute_accessor, with the read path's delay slot kept. The asm loads
-// $a1 = [frame + 0] (the temporary) before `beq $s1, $sp`, so $a1 is that word at the final release (0x08A5B9EC)
+// $source = [frame + 0] (the temporary) before `beq $s1, $sp`, so $source is that word at the final release (0x08A5B9EC)
 // whichever way the branch goes; it is set on the context here before the branch for the same reason.
-GT_FUNCTION(0x08852EBCu, func_08852EBC, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_08852EBC_3> holder)) {
+GT_FUNCTION(0x08852EBCu, func_08852EBC, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852EBC_3> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    if (static_cast<s32>(a2) > 0) {
+    if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, a1);
+        func_088547C4(game, &handle, source);
         const Ptr<Object_0881B068> owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
@@ -380,7 +380,7 @@ GT_FUNCTION(0x08852EBCu, func_08852EBC, Word, (Game &game, u32 text, Ptr<Object_
         return value;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, a1);
+    func_088547C4(game, &handle, source);
     const Ptr<Object_0881B068> owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);

@@ -21,8 +21,8 @@ namespace gt::game {
 using namespace structured;
 
 // func_08948170(this) -> whether this->ptrC's byte at +0x270 is 7.
-GT_FUNCTION(0x08948170u, func_08948170, Word, (Game &game, Ptr<Car> a0)) {
-    return a0->record->f270.f0 == 7u ? 1u : 0u;
+GT_FUNCTION(0x08948170u, func_08948170, Word, (Game &game, Ptr<Car> self)) {
+    return self->record->f270.f0 == 7u ? 1u : 0u;
 }
 
 // func_08948184(this): when func_08948170(this) holds, clears this->ptr8's byte at +0x77D.
@@ -277,13 +277,13 @@ GT_FUNCTION(0x08949984u, func_08949984, Void, (Game &game, Ptr<Car> self, u32 a1
     state->mass = scaled + setup->f6C;
 }
 
-GT_FUNCTION(0x089499F8u, func_089499F8, Word, (Game &game, Ptr<Object_0893C2C0> a0)) {
-    return a0->f158 == 9u ? 1u : 0u;
+GT_FUNCTION(0x089499F8u, func_089499F8, Word, (Game &game, Ptr<Object_0893C2C0> self)) {
+    return self->f158 == 9u ? 1u : 0u;
 }
 
 // func_08949A08(this) -> whether the byte at +0x281 is 9.
-GT_FUNCTION(0x08949A08u, func_08949A08, Word, (Game &game, Ptr<CarRecord> a0)) {
-    return a0->f270.f11 == 9u ? 1u : 0u;
+GT_FUNCTION(0x08949A08u, func_08949A08, Word, (Game &game, Ptr<CarRecord> self)) {
+    return self->f270.f11 == 9u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08949A18u, func_08949A18, Void, (Game &game, Ptr<Object_0893C2C0> self)) {
@@ -328,12 +328,12 @@ GT_FUNCTION(0x08949AC4u, func_08949AC4, Word, (Game &game, Ptr<Object_08949AC4> 
     return kept;
 }
 
-GT_FUNCTION(0x08949AE4u, func_08949AE4, Word, (Game &game, Ptr<Object_08949AC4> a0)) {
-    return func_08949AC4(game, a0);
+GT_FUNCTION(0x08949AE4u, func_08949AE4, Word, (Game &game, Ptr<Object_08949AC4> self)) {
+    return func_08949AC4(game, self);
 }
 
-GT_FUNCTION(0x08949AECu, func_08949AEC, Void, (Game &game, Ptr<Object_08949AC4> a0)) {
-    func_08949AC4(game, a0);
+GT_FUNCTION(0x08949AECu, func_08949AEC, Void, (Game &game, Ptr<Object_08949AC4> self)) {
+    func_08949AC4(game, self);
 }
 
 // func_08949AF4(args) -> func_0894D018(args->first, *args->ptr8 as a byte).
@@ -405,9 +405,9 @@ GT_FUNCTION(0x08949C24u, func_08949C24, Float, (Game &game, Ptr<Object_08949C24>
 }
 
 // func_08949DC4(this): for the object at +0x8, +0x594 = (float) the signed halfword at +0x58E, +0x598 = 0.
-GT_FUNCTION(0x08949DC4u, func_08949DC4, Void, (Game &game, Ptr<Car> a0)) {
+GT_FUNCTION(0x08949DC4u, func_08949DC4, Void, (Game &game, Ptr<Car> self)) {
     float kept_f0 = 0.0f;
-    const Ptr<CarState> object = a0->state;
+    const Ptr<CarState> object = self->state;
     const auto value = s32(object->f58E);
     object->f598 = 0.0f;
     kept_f0 = static_cast<float>(value);
@@ -603,7 +603,7 @@ GT_FUNCTION(0x0894A520u, func_0894A520, Float, (Game &game, Ptr<Car> self)) {
 
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
-// 0x0894A600 (a0 = self): the agent's speed / progress state machine. The float at word(self+8)+0x590 is the accumulator kept
+// 0x0894A600 (car = self): the agent's speed / progress state machine. The float at word(self+8)+0x590 is the accumulator kept
 // across frames and the byte at word(self+8)+0x5F9 selects the branch: 0 the plain accumulation through 0x0895549C(self),
 // 1 one step of 0x0894A0DC (its answer compared against 0x0895BBC4(word(self+0xC)+0x270) and scaled by word(self+8)+0x5F0),
 // 2 / 3 the throttle block (the selector byte at word(self+8)+4, or 0 when byte +0xE is set; the flag at +0x5EC; then the lane
@@ -612,8 +612,8 @@ GT_FUNCTION(0x0894A520u, func_0894A520, Float, (Game &game, Ptr<Car> self)) {
 // against 0 and against the distance at word(self+0xC)+0x23C plus ten units, then stores the lap's frames into the halfword at
 // word(self+8)+0x58E: the accumulator over 240 / 6.2831855 rounded toward zero, raised to the lap length - 1 when
 // byte(word(self+0xC)+0x281) is not 4. v0 = that halfword's value.
-GT_FUNCTION(0x0894A600u, func_0894A600, Void, (Game &game, Ptr<Car> a0)) {
-    const Ptr<Car> self = a0;               // s2
+GT_FUNCTION(0x0894A600u, func_0894A600, Void, (Game &game, Ptr<Car> car)) {
+    const Ptr<Car> self = car;               // s2
     const Ptr<CarState> state = self->state;     // s1
     const Ptr<CarRecord> lanes = self->record;   // s3
     GT_FRAME(0x40u);
@@ -1077,12 +1077,12 @@ GT_FUNCTION(0x0894B310u, func_0894B310, Void, (Game &game, Ptr<Car> car)) {
     func_0894AA7C(game, car, airborne);
 }
 
-GT_FUNCTION(0x0894BF50u, func_0894BF50, Void, (Game &game, Ptr<u8> a0)) {
-    func_0894BEFC(game, a0);
+GT_FUNCTION(0x0894BF50u, func_0894BF50, Void, (Game &game, Ptr<u8> self)) {
+    func_0894BEFC(game, self);
 }
 
-GT_FUNCTION(0x0894BF58u, func_0894BF58, Word, (Game &game, Ptr<u8> a0)) {
-    return func_0894BEFC(game, a0);
+GT_FUNCTION(0x0894BF58u, func_0894BF58, Word, (Game &game, Ptr<u8> self)) {
+    return func_0894BEFC(game, self);
 }
 
 // func_0894BF60(this, x) -> func_089468C0(this, x), after func_08958324 on a local 0x20-byte block.
@@ -1093,9 +1093,9 @@ GT_FUNCTION(0x0894BF60u, func_0894BF60, Float, (Game &game, Ptr<Object_0894161C>
     return result;
 }
 
-// 0x0894BFA0: when the flag byte at 0x08CDE690 is 0, f0 = the float at +0xD0 times f12. Otherwise the table entry (a0 + 4 * the halfword at
-// a0) gives a rational term over the float at +0xD0. v0 = that entry (or the flag's high half on the first path); v1 = the flag.
-GT_FUNCTION(0x0894BFA0u, func_0894BFA0, Float, (Game &game, Ptr<Object_0894BFA0> a0, float f0)) {
+// 0x0894BFA0: when the flag byte at 0x08CDE690 is 0, f0 = the float at +0xD0 times f12. Otherwise the table entry (body + 4 * the halfword at
+// body) gives a rational term over the float at +0xD0. v0 = that entry (or the flag's high half on the first path); v1 = the flag.
+GT_FUNCTION(0x0894BFA0u, func_0894BFA0, Float, (Game &game, Ptr<Object_0894BFA0> body, float f0)) {
     float answer_3 = 0.0f;
     float answer_2 = 0.0f;
     float answer = 0.0f;
@@ -1105,14 +1105,14 @@ GT_FUNCTION(0x0894BFA0u, func_0894BFA0, Float, (Game &game, Ptr<Object_0894BFA0>
     u32 kept_v1 = 0u;
     kept_v1 = g_08CDE690;
     if (kept_v1 == 0u) {
-        answer = a0->fD0;
+        answer = body->fD0;
         return hot::psp_mul(answer, f0);
     }
-    const u32 entry = (static_cast<u32>(a0->f0.f0) << 2) + a0;
+    const u32 entry = (static_cast<u32>(body->f0.f0) << 2) + body;
     answer_2 = std::bit_cast<float>(0x3DE38E3Au);
     kept_f2 = hot::psp_mul(f0, f0);
     kept_f1 = float_at(game, entry + 8u);
-    kept_f3 = a0->fD0;
+    kept_f3 = body->fD0;
     kept_f1 = hot::psp_mul(kept_f1, kept_f1);
     answer_3 = hot::psp_mul(kept_f1, answer_2);
     kept_f2 = kept_f2 + answer_3;

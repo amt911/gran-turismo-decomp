@@ -99,13 +99,13 @@ GT_FUNCTION(0x0886C12Cu, func_0886C12C, Void, (Game &game, Ptr<Object_0886B344> 
     }
 }
 
-// 0x0886C31C (a0 = a holder, a1 = a key): looks the key up in the tree at *(a0 + 4) + 0x1DC (0x08B93AE8); when it is absent
+// 0x0886C31C (self = a holder, a1 = a key): looks the key up in the tree at *(self + 4) + 0x1DC (0x08B93AE8); when it is absent
 // or the key is below the found entry's key (word +0x10), 0x08B940D8 inserts it; v0 = the byte at +0x14 of the entry.
-GT_FUNCTION(0x0886C31Cu, func_0886C31C, Word, (Game &game, Ptr<Object_0886AF24> a0, u32 key)) {
+GT_FUNCTION(0x0886C31Cu, func_0886C31C, Word, (Game &game, Ptr<Object_0886AF24> self, u32 key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_10, 0x10u);
     local_10 = key;
-    const Ptr<Object_0886AF24_inner> owner = a0->f4;
+    const Ptr<Object_0886AF24_inner> owner = self->f4;
     const Ptr<Object_089BA6E8_2> tree = owner + 0x1DCu;
     Ptr<Object_08B93AE8_result> entry = func_08B93AE8(game, tree, &local_10);
     const bool insert = owner + 0x1E0u == entry || static_cast<s32>(local_10) < static_cast<s32>(entry->f10);
@@ -308,9 +308,9 @@ GT_FUNCTION(0x0886E6F8u, func_0886E6F8, Word, (Game &game, Ptr<Object_0886DE00> 
 // 0x0886E888 (a0 = self): base constructor 0x0886AD04, the vtable 0x08CBF770 at +0, a 0x3C-byte block built by
 // 0x08871908(block), 0x0886FC04(block+0x14), 0x088744FC(block+0x28) and 0x0886F8B4(block+0x14, 1); the block is stored
 // at +0x70 with the guarded global 0x08D752E8 (vtable 0x08CBF7A8) at +0x74 and the tail 0x0886AAA4(self, block) runs.
-GT_FUNCTION(0x0886E888u, func_0886E888, Void, (Game &game, Ptr<Object_0886DE00> self, Ptr<u8> a1, u32 a2)) {
+GT_FUNCTION(0x0886E888u, func_0886E888, Void, (Game &game, Ptr<Object_0886DE00> self, Ptr<u8> name, u32 index)) {
     GT_FRAME(0x20u);
-    func_0886AD04(game, pointer_cast<Object_08854CAC>(self), a1, a2);
+    func_0886AD04(game, pointer_cast<Object_08854CAC>(self), name, index);
     self->f0 = methods_08CBF770;
     const Ptr<Object_08871338> block = static_cast<u32>(func_08B62344(game, 0x3Cu));
     func_08871908(game, block);

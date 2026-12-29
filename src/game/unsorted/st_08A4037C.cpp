@@ -120,10 +120,10 @@ GT_FUNCTION(0x08A40B58u, func_08A40B58, Word, (Game &game, u32 mode, u32 priorit
 }
 
 // Whether the lookup 0x08C1B84C on the container at a0 + 0x2C returns something other than a0 + 0x30 (its end).
-GT_FUNCTION(0x08A40F7Cu, func_08A40F7C, Word, (Game &game, Ptr<Object_08A40F7C> self, Ptr<Object_08A40F7C_1> a1)) {
+GT_FUNCTION(0x08A40F7Cu, func_08A40F7C, Word, (Game &game, Ptr<Object_08A40F7C> self, Ptr<Object_08A40F7C_1> key_ref)) {
     GT_FRAME(0x10u);
     const u32 end = self + 0x30u;
-    const Ptr<Object_08C1B84C_result> found = func_08C1B84C(game, address_of(self->f2C), a1);
+    const Ptr<Object_08C1B84C_result> found = func_08C1B84C(game, address_of(self->f2C), key_ref);
     return found != end ? 1u : 0u;
 }
 

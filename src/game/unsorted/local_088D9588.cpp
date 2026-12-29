@@ -76,14 +76,14 @@ void assign_count(Game &game, u32 slot, u32 count) {
 
 } // namespace
 
-// 0x088D9588 (a0 = object, a1 = a flag byte): the 64-bit deadline at +0x710/+0x714 is computed by 0x088D9C24 from the clock at
+// 0x088D9588 (a0 = object, flag_word = a flag byte): the 64-bit deadline at +0x710/+0x714 is computed by 0x088D9C24 from the clock at
 // +0x90/+0x94 when it is not set yet (a clear flag then returns 0). While the clock (+0x94 signed high word, +0x90 low) is before the
 // deadline: returns 0, or, from the waiting loop, polls 0x08B1A844 (non-zero ends the wait) and sleeps 0x2710 through 0x08B2E2B8.
 // Past the deadline the shared pairs at +0x678/+0x67C, +0x680/+0x684, +0x688/+0x68C, +0x690/+0x694 are reset to {0, 0}
 // (releasing the old counted blocks), 0x08B90024/0x08B8FE44/0x08B35254 run on the member at +0x698, the deadline is cleared and v0 = 1.
-GT_FUNCTION(0x088D9588u, func_088D9588, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
+GT_FUNCTION(0x088D9588u, func_088D9588, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 flag_word)) {
     GT_FRAME(0x50u);
-    const u32 flag = a1 & 0xFFu;
+    const u32 flag = flag_word & 0xFFu;
     const u32 deadline_low = word(game, self + 0x710u);
     const u32 deadline_high = word(game, self + 0x714u);
     bool wait = false;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x088D9588u, func_088D9588, Word, (Game &game, Ptr<Object_08865F04_2
             return 0u;
         }
     } else {
-        const u64 target = func_088D9C24(game, self, a1, self->f90, self->f94);
+        const u64 target = func_088D9C24(game, self, flag_word, self->f90, self->f94);
         high_word_before(game, static_cast<u32>(target >> 32));
         put(game, self + 0x710u, static_cast<u32>(target));
         put(game, self + 0x714u, static_cast<u32>(target >> 32));

@@ -77,9 +77,9 @@ GT_FUNCTION(0x08BDBEC4u, func_08BDBEC4, Void, (Game &game, Ptr<u32>, Ptr<Object_
     func_08B64654(game, object);
 }
 
-// Loads object from field +0xC of a0; if non-null calls 0x08916AB8(object), then tail-calls 0x08B64654(object).
-GT_FUNCTION(0x08BDBF9Cu, func_08BDBF9C, Void, (Game &game, Ptr<Object_08BDBF9C> a0)) {
-    const Ptr<Object_08916A50> object = a0->fC;
+// Loads object from field +0xC of self; if non-null calls 0x08916AB8(object), then tail-calls 0x08B64654(object).
+GT_FUNCTION(0x08BDBF9Cu, func_08BDBF9C, Void, (Game &game, Ptr<Object_08BDBF9C> self)) {
+    const Ptr<Object_08916A50> object = self->fC;
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);

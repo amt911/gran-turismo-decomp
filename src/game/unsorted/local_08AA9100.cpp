@@ -19,8 +19,8 @@ using namespace structured;
 namespace {
 
 // Pair call B: frame+0 = the static pair, frame+8 = a3's pair, frame+16 = a2's pair; calls `callee`
-// (a0, a1, &frame[0], &frame[16], t0 = &frame[8], t1 = a2[0], t2 = a2[1], t3 = pairs[0]); v0 = its result.
-u32 pair_call_b(Game &game, u32 a0, u32 a1, u32 second, u32 third, u32 pairs, u32 callee) {
+// (a0, name, &frame[0], &frame[16], t0 = &frame[8], t1 = a2[0], t2 = a2[1], t3 = pairs[0]); v0 = its result.
+u32 pair_call_b(Game &game, u32 a0, u32 name, u32 second, u32 third, u32 pairs, u32 callee) {
     Frame frame(game, 0x30u);
     const u32 third_lo = word(game, third);
     const u32 second_hi = word(game, second + 4u);
@@ -34,7 +34,7 @@ u32 pair_call_b(Game &game, u32 a0, u32 a1, u32 second, u32 third, u32 pairs, u3
     put(game, frame.at(8u), third_lo);
     put(game, frame.at(0u), static_lo);
     put(game, frame.at(4u), static_hi);
-    return call_address(game, callee, {a0, a1, frame.at(0u), frame.at(0x10u), frame.at(8u), second_lo, second_hi, static_lo}).v0;
+    return call_address(game, callee, {a0, name, frame.at(0u), frame.at(0x10u), frame.at(8u), second_lo, second_hi, static_lo}).v0;
 }
 
 // Pair call B: frame+0 = the static pair, frame+8 = a3's pair, frame+16 = a2's pair; calls `callee`
@@ -75,8 +75,8 @@ GT_FUNCTION(0x08AA9100u, func_08AA9100, Void, (Game &game, Ptr<Object_08AA9100> 
 
 // func_08AA93F0(this, h): the same with a signed halfword, tail call func_08C3131C.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null holder, as above.
-GT_FUNCTION(0x08AA93F0u, func_08AA93F0, Void, (Game &game, Ptr<Object_08AA93F0> a0, u32 a1)) {
-    const u32 holder = checked_holder(game, a0->f4);
+GT_FUNCTION(0x08AA93F0u, func_08AA93F0, Void, (Game &game, Ptr<Object_08AA93F0> self, u32 a1)) {
+    const u32 holder = checked_holder(game, self->f4);
     func_08C3131C(game, holder, static_cast<u32>(static_cast<s32>(static_cast<s16>((a1)))));
 }
 
@@ -100,8 +100,8 @@ GT_FUNCTION(0x08BF1E38u, func_08BF1E38, Void, (Game &game, Ptr<Object_08808D54> 
     pair_call_b_void(game, a0, a1, second, third, method_08C8C240, 0x08BF1D18u);
 }
 
-GT_FUNCTION(0x08BF3968u, func_08BF3968, Word, (Game &game, Ptr<Object_0899B224> a0, u32 a1, Ptr<Object_08BF3968_2> second, Ptr<Object_08BF3968_3> third)) {
-    return pair_call_b(game, a0, a1, second, third, method_08C8C3B8, 0x08BF3848u);
+GT_FUNCTION(0x08BF3968u, func_08BF3968, Word, (Game &game, Ptr<Object_0899B224> a0, u32 name, Ptr<Object_08BF3968_2> second, Ptr<Object_08BF3968_3> third)) {
+    return pair_call_b(game, a0, name, second, third, method_08C8C3B8, 0x08BF3848u);
 }
 
 GT_FUNCTION(0x08BF5E10u, func_08BF5E10, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 second, u32 third)) {

@@ -147,7 +147,7 @@ GT_FUNCTION(0x08AF92E8u, func_08AF92E8, Void, (Game &game, Ptr<Object_088853F0_1
 
 // Runs 0x08AF9E88 on every entry of the range 0x08AF9DF0 gives for self (a0), passing a2 and a3; v0 = whether any
 // answered non-zero.
-GT_FUNCTION(0x08AF9FB0u, func_08AF9FB0, Void, (Game &game, Ptr<Object_088853F0_1> self, u32 a1, Ptr<Object_08AF7FF8_1> first, u32 second)) {
+GT_FUNCTION(0x08AF9FB0u, func_08AF9FB0, Void, (Game &game, Ptr<Object_088853F0_1> self, u32 value, Ptr<Object_08AF7FF8_1> first, u32 second)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08AF9FB0u, func_08AF9FB0, Void, (Game &game, Ptr<Object_088853F0_1
     GT_LOCAL(u32, local_14, 0x14u);
     u32 any = 0u;
     if (self->f34 != 0u) {
-        const u64 range = func_08AF9DF0(game, self, a1, 0u, second);
+        const u64 range = func_08AF9DF0(game, self, value, 0u, second);
         const Ptr<Object_08AF9FB0_begin> begin = static_cast<u32>(range);
         const u32 end = static_cast<u32>(range >> 32);
         local_10 = begin;

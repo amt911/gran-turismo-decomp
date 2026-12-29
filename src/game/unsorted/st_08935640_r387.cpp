@@ -83,9 +83,9 @@ GT_FUNCTION(0x0893C80Cu, func_0893C80C, Float, (Game &game, Ptr<Car> car, u32 ta
 // Runs the record pipeline on the owner (argument 0) with the record (argument 1), the block bytes (arguments 2-5), the
 // reset kind (argument 6) and a flag byte (argument 7). Returns the answer of 0x089426C4.
 GT_FUNCTION(0x089408D0u, func_089408D0, Void,
-            (Game &game, Ptr<Car> owner, Ptr<Object_0893C2C0> record, u32 arg2, u32 arg3, u32 arg4, Ptr<Object_08940218_1> arg5, Ptr<u32> arg6, u32 a7)) {
+            (Game &game, Ptr<Car> owner, Ptr<Object_0893C2C0> record, u32 arg2, u32 arg3, u32 arg4, Ptr<Object_08940218_1> arg5, Ptr<u32> arg6, u32 colour_index)) {
     u32 answer_2 = 0u;
-    const u32 flag = a7 & 0xFFu;
+    const u32 flag = colour_index & 0xFFu;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

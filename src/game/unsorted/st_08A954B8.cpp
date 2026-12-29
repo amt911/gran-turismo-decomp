@@ -64,8 +64,8 @@ GT_FUNCTION(0x08A96060u, func_08A96060, Word, (Game &game, Ptr<u32> self, u32 a1
 
 // Method (result, -, args): makes a boolean object from what args[0] answers through virtual +0x30, hands it to `result`
 // and returns `result`.
-GT_FUNCTION(0x08A97ACCu, func_08A97ACC, Word, (Game &game, Ptr<Object_08A9737C> a0, u32, Ptr<Object_08A97ACC_2> a2)) {
-    const Ptr<Object_08A9737C> result = a0;
+GT_FUNCTION(0x08A97ACCu, func_08A97ACC, Word, (Game &game, Ptr<Object_08A9737C> value, u32, Ptr<Object_08A97ACC_2> a2)) {
+    const Ptr<Object_08A9737C> result = value;
     const Ptr<Object_08A97ACC_2> args = a2;
     GT_FRAME(0x20u);
     const u32 object = args->f0;
@@ -173,9 +173,9 @@ GT_FUNCTION(0x08A99E1Cu, Array_indexOf, Word, (Game &game, u32 a0, Ptr<Object_08
 
 // Refills the vector of smart pointers at self+0x14 from the object at *a1: resizes it to the count of virtual +0x7C, then
 // sets each element to what virtual +0x84 makes for its index.
-GT_FUNCTION(0x08A9ACC8u, func_08A9ACC8, Word, (Game &game, Ptr<Object_08A987EC> a0, Ptr<Object_08A9ACC8_1> a1)) {
+GT_FUNCTION(0x08A9ACC8u, func_08A9ACC8, Word, (Game &game, Ptr<Object_08A987EC> value, Ptr<Object_08A9ACC8_1> a1)) {
     u32 result = 0u;
-    const Ptr<Object_08A987EC> self = a0;
+    const Ptr<Object_08A987EC> self = value;
     const Ptr<Object_08A9ACC8_1> source = a1;
     GT_FRAME(0x30u);
     u32 object = source->f0;

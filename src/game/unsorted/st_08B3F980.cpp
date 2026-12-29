@@ -64,8 +64,8 @@ GT_FUNCTION(0x08B40C48u, func_08B40C48, Void, (Game &game, Ptr<Object_08B40C48> 
 // self+0x918/+0x91C as a magnitude, and either returns early (v0 = the object at self+0x930 when its +0x644 word is 0x64,
 // else 1/0 from the thresholds) or builds a record in a 0x550-byte frame with 0x08B47AB8/0x08B47AD4/0x08B47B40, stores
 // the stamp and calls 0x08B426A8(self, virtual +0x94 of self, record, 1) and 0x08B47ACC(record).
-GT_FUNCTION(0x08B42710u, func_08B42710, Void, (Game &game, Ptr<Object_08B08450> self, u32 a1)) {
-    const u32 mode = a1 & 0xFFu;
+GT_FUNCTION(0x08B42710u, func_08B42710, Void, (Game &game, Ptr<Object_08B08450> self, u32 mode_word)) {
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x550u);
     GT_LOCAL(Object_08B47B28, local_0, 0u);
     const Ptr<Object_08B46270> source = self->fB0;

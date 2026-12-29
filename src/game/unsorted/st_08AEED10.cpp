@@ -113,9 +113,9 @@ GT_FUNCTION(0x08AEF874u, func_08AEF874, Void, (Game &game, u32 index, u32 event,
 
 // (this, shared, x, flag, flag2): copies the shared pointer at shared (retaining its block), passes the copy on the stack to
 // 0x08AF188C(this, &copy, x, 0, flag, flag2) and releases the copy afterwards.
-GT_FUNCTION(0x08AF1B78u, func_08AF1B78, Void, (Game &game, Ptr<Object_08AF11A0> self, Ptr<Object_08AF1B78_1> source, u32 x, u32 a3, u32 a4)) {
-    const u32 flag = a3 & 0xFFu;
-    const u32 flag2 = a4 & 0xFFu;
+GT_FUNCTION(0x08AF1B78u, func_08AF1B78, Void, (Game &game, Ptr<Object_08AF11A0> self, Ptr<Object_08AF1B78_1> source, u32 x, u32 flag_word, u32 flag2_word)) {
+    const u32 flag = flag_word & 0xFFu;
+    const u32 flag2 = flag2_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_08AF1B78_control> control = source->f4;
     put(game, frame.at(0u), source->f0);

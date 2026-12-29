@@ -25,10 +25,10 @@ namespace gt::game {
 
 using namespace structured;
 
-// Calls 0x08AEDA20(0x08C92370) and, when it returns an object, stores the low byte of a1 into its byte at +0x3B.
-GT_FUNCTION(0x08AEDC44u, func_08AEDC44, Void, (Game &game, u32 a0, Ptr<Object_08AEDBF8_1> a1)) {
+// Calls 0x08AEDA20(0x08C92370) and, when it returns an object, stores the low byte of scope into its byte at +0x3B.
+GT_FUNCTION(0x08AEDC44u, func_08AEDC44, Void, (Game &game, u32 a0, Ptr<Object_08AEDBF8_1> scope)) {
     const u32 self = a0;
-    const Ptr<Object_08AEDBF8_1> value = a1;
+    const Ptr<Object_08AEDBF8_1> value = scope;
     GT_FRAME(0x10u);
     const Ptr<Object_08AEDA20_result> object = func_08AEDA20(game, self, text_08C92370);
     if (object != 0u) object->f3B = value;
@@ -113,10 +113,10 @@ GT_FUNCTION(0x08AF1378u, func_08AF1378, Void, (Game &game, Ptr<Object_08AF1378> 
 
 // Switches the graphics state around a draw: fills a 0x40-byte frame block, scales its +0x38 float by this[0x20], hands it
 // back, draws through 0x08AF22A4(this, a1) between state toggles and calls 0x08B58218(4) when byte this[0x24] is set.
-GT_FUNCTION(0x08AF219Cu, func_08AF219C, Word, (Game &game, Ptr<Object_08AF219C> a0, Ptr<Object_08AF1068_1> a1_given)) {
+GT_FUNCTION(0x08AF219Cu, func_08AF219C, Word, (Game &game, Ptr<Object_08AF219C> value, Ptr<Object_08AF1068_1> a1_given)) {
     u32 result = 0u;
     u32 answer = 0u;
-    const Ptr<Object_08AF219C> self = a0;
+    const Ptr<Object_08AF219C> self = value;
     const Ptr<Object_08AF1068_1> a1 = a1_given;
     GT_FRAME(0x50u);
     render::select_matrices(game, 1u);
@@ -213,8 +213,8 @@ GT_FUNCTION(0x08AF2ECCu, func_08AF2ECC, Void, (Game &game, Ptr<Object_08AF1068_1
 // Lets the handler at object[4] (or object[8]) fill a frame block through its vtable +0xC, lowers the frame's +0x30
 // float by object[0xC] and passes the block to 0x08B4E734(self, block); with no handler 0x08AF4088(self, object) runs.
 // v0 = self.
-GT_FUNCTION(0x08AF3000u, func_08AF3000, Word, (Game &game, Ptr<u32> a0, Ptr<Object_08AF3000_1> a1)) {
-    const Ptr<u32> self = a0;
+GT_FUNCTION(0x08AF3000u, func_08AF3000, Word, (Game &game, Ptr<u32> value, Ptr<Object_08AF3000_1> a1)) {
+    const Ptr<u32> self = value;
     const Ptr<Object_08AF3000_1> object = a1;
     GT_FRAME(0x50u);
     Ptr<Object_08AF3000_handler> handler = object->f4;

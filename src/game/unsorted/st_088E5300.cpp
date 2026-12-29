@@ -46,10 +46,10 @@ GT_FUNCTION(0x088E642Cu, func_088E642C, Word, (Game &game, Ptr<Object_088E642C> 
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, owner + 0xECu));
 }
 
-// If 0x088E511C(object) is nonzero, calls 0x088E6548(object) and the object's virtual +0x68(inner, a1 & 0xFF, a2). Always returns 1.
-GT_FUNCTION(0x088E65E0u, func_088E65E0, Void, (Game &game, Ptr<Object_088DE24C_2> object, u32 a1, Ptr<s16> extra)) {
+// If 0x088E511C(object) is nonzero, calls 0x088E6548(object) and the object's virtual +0x68(inner, mode & 0xFF, a2). Always returns 1.
+GT_FUNCTION(0x088E65E0u, func_088E65E0, Void, (Game &game, Ptr<Object_088DE24C_2> object, u32 mode, Ptr<s16> extra)) {
     GT_FRAME(0x10u);
-    const u32 value = a1 & 0xFFu;
+    const u32 value = mode & 0xFFu;
     if (func_088E511C(game, pointer_cast<u32>(object)) != 0u) {
         func_088E6548(game, object);
         const Ptr<Object_088EB410> inner = object->f0;

@@ -56,8 +56,8 @@ GT_FUNCTION(0x0893C60Cu, func_0893C60C, Float, (Game &game, Ptr<float> a0, Ptr<f
 }
 
 // func_0893C780(this, i) -> &this->array10[i] (stride 0x38).
-GT_FUNCTION(0x0893C780u, func_0893C780, Word, (Game &game, Ptr<Car> a0, u32 a1)) {
-    return a0->contacts + a1 * 0x38u;
+GT_FUNCTION(0x0893C780u, func_0893C780, Word, (Game &game, Ptr<Car> self, u32 index)) {
+    return self->contacts + index * 0x38u;
 }
 
 // Fade level and phase for a frame of a timed display.
@@ -218,9 +218,9 @@ GT_FUNCTION(0x0893CF04u, func_0893CF04, Void, (Game &game, Ptr<Car> self)) {
     car->f69C = static_cast<u8>(static_cast<u8>(func_0893C870(game, self, 0u)));
 }
 
-// Float table lookup: the entry for a1 >> 1 at a0 holds floats at +0x1384 (first) and +0x28 (second). When first is nonzero,
+// Float table lookup: the entry for a1 >> 1 at self holds floats at +0x1384 (first) and +0x28 (second). When first is nonzero,
 // second -= first * (1 - 0x08B499B8(0x08B4A430(a1-float, first))). Returns second, negated when a1 is even.
-GT_FUNCTION(0x0893D064u, func_0893D064, Float, (Game &game, Ptr<CarRecord> a0, u32 selector, float, float next_f0)) {
+GT_FUNCTION(0x0893D064u, func_0893D064, Float, (Game &game, Ptr<CarRecord> self, u32 selector, float, float next_f0)) {
     float answer_2 = 0.0f;
     float answer = 0.0f;
     float kept_f21 = 0.0f;
@@ -230,8 +230,8 @@ GT_FUNCTION(0x0893D064u, func_0893D064, Float, (Game &game, Ptr<CarRecord> a0, u
     GT_LOCAL(float, local_14, 0x14u);
     local_14 = kept_f21;
     local_10 = kept_f20;
-    const float first = a0->f1384[static_cast<s32>(selector) >> 1];
-    float second = a0->f28[static_cast<s32>(selector) >> 1];
+    const float first = self->f1384[static_cast<s32>(selector) >> 1];
+    float second = self->f28[static_cast<s32>(selector) >> 1];
     if (!(first == 0.0f)) {
         {
             const float result = func_08B4A430(game, next_f0, first);
@@ -662,15 +662,15 @@ GT_FUNCTION(0x0893E0F4u, func_0893E0F4, Word, (Game &)) {
 }
 
 // func_0893EB08(this): the byte at +0x12 = 1, 2 or 3 for the u16 at +0x36 below 4500, below 5000, or more.
-GT_FUNCTION(0x0893EB08u, func_0893EB08, Void, (Game &game, Ptr<Object_0893EB08> a0)) {
-    const u32 value = a0->f36[0u];
+GT_FUNCTION(0x0893EB08u, func_0893EB08, Void, (Game &game, Ptr<Object_0893EB08> self)) {
+    const u32 value = self->f36[0u];
     const u32 band = value < 4500u ? 1u : (value < 5000u ? 2u : 3u);
-    a0->f12 = static_cast<u8>(band);
+    self->f12 = static_cast<u8>(band);
 }
 
 // func_0893EB40(this) -> whether the byte at +0x11 is 3.
-GT_FUNCTION(0x0893EB40u, func_0893EB40, Word, (Game &game, Ptr<Object_0893EB08> a0)) {
-    return a0->f11 == 3u ? 1u : 0u;
+GT_FUNCTION(0x0893EB40u, func_0893EB40, Word, (Game &game, Ptr<Object_0893EB08> self)) {
+    return self->f11 == 3u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x0893EB50u, func_0893EB50, Word, (Game &)) {
@@ -714,18 +714,18 @@ GT_FUNCTION(0x0893EB68u, func_0893EB68, Float, (Game &game, Ptr<Car> object, Ptr
 }
 
 // func_0893ECA4(this) -> func_0893EB40(&the object at +0xC's +0x270).
-GT_FUNCTION(0x0893ECA4u, func_0893ECA4, Word, (Game &game, Ptr<Car> a0)) {
-    const Ptr<Object_0893EB08> target = address_of(a0->record->f270);
+GT_FUNCTION(0x0893ECA4u, func_0893ECA4, Word, (Game &game, Ptr<Car> self)) {
+    const Ptr<Object_0893EB08> target = address_of(self->record->f270);
     GT_FRAME(0x10u);
     return func_0893EB40(game, target);
 }
 
-GT_FUNCTION(0x0893ECC4u, func_0893ECC4, Float, (Game &game, Ptr<Car> a0, float f0)) {
+GT_FUNCTION(0x0893ECC4u, func_0893ECC4, Float, (Game &game, Ptr<Car> self, float f0)) {
     constexpr float kTwoPi = 6.283185482025146484375f;  // 0x40C90FDB
     float rpm = f0 * 60.0f;
     rpm = rpm / kTwoPi;
     if (rpm < 0.0f) rpm = -rpm;
-    const Ptr<Object_0893EB08> profile = address_of(a0->record->f270);
+    const Ptr<Object_0893EB08> profile = address_of(self->record->f270);
     const u32 kind = profile->f12;
     if (kind == 3u) {
         if (rpm < 1200.0f) return 399.839996337890625f;                    // 0x43C7EB85

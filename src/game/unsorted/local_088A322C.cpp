@@ -34,17 +34,17 @@ u32 virtual_call(Game &game, u32 object, u32 slot, u32 second, u32 third) {
 
 } // namespace
 
-// 0x088A322C (a0 = object): teardown. The word +0x1C is cleared; the objects at +0x54 (after 0x0894CE2C), +0x3C and +0x44 (with byte
+// 0x088A322C (value = object): teardown. The word +0x1C is cleared; the objects at +0x54 (after 0x0894CE2C), +0x3C and +0x44 (with byte
 // +0x40) are released through their virtual +4 and cleared; the one at +0x58's second word (+0x5C) through its virtual +0, then +0x58
 // is cleared and +0x5C gets the shared object 0x08D75F20 (built on first use behind the guard byte 0x08D75F18: vtable 0x08CC28B0,
 // 0x08B6441C / 0x08B64494); +0x50 gets its virtual +0xC then +4 (and +0x24 .. +0x30 cleared); the blocks at +0x10, +0xC, +0x20 are
 // freed (0x08B61FC0), the array of 0x430-byte objects at +8 destroyed from the end (virtual +0) and freed, then +0x4C, and the array of
 // 0x14-byte records at +0x60 (0x0892C0B8 each) freed, with +0x14 cleared.
-GT_FUNCTION(0x088A322Cu, func_088A322C, Void, (Game &game, Ptr<Object_088A322C> a0)) {
+GT_FUNCTION(0x088A322Cu, func_088A322C, Void, (Game &game, Ptr<Object_088A322C> value)) {
     u32 answer = 0u;
-    const Ptr<Object_088A322C> self = a0;  // s2
+    const Ptr<Object_088A322C> self = value;  // s2
     GT_FRAME(0x20u);
-    u32 current = self->f54;  // a0
+    u32 current = self->f54;  // value
     self->f1C = 0u;
     if (current != 0u) {
         func_0894CE2C(game, current);

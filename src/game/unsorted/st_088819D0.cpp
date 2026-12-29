@@ -47,12 +47,12 @@ GT_FUNCTION(0x088819D0u, func_088819D0, Word, (Game &game, Ptr<Object_088819D0> 
 }
 
 // Converts the second argument with 0x0888195C and passes it, with the low byte of the third, on to 0x08881D40 for the same object.
-GT_FUNCTION(0x08881D84u, func_08881D84, Void, (Game &game, Ptr<Object_0887E1B0> self, Ptr<u8> a1, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x08881D84u, func_08881D84, Void, (Game &game, Ptr<Object_0887E1B0> self, Ptr<u8> needle, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     u32 converted;
     {
         GT_FRAME(0x10u);
-        converted = func_0888195C(game, a1);
+        converted = func_0888195C(game, needle);
     }
     func_08881D40(game, self, converted, flag);
 }
@@ -130,8 +130,8 @@ GT_FUNCTION(0x08883AE0u, func_08883AE0, Void, (Game &game, Ptr<Object_088737EC> 
 
 // (self, owner, name, flag): once only (self+0x16F4), looks `name` up in the owner's handler, creates the 0x48-byte item object
 // as the shared pointer at self+0x4C/+0x50 and tells the handler. Returns self+0x16F4, or 0 when nothing was started.
-GT_FUNCTION(0x08883E74u, func_08883E74, Word, (Game &game, Ptr<Object_0888244C> self, Ptr<Object_0886AF24> owner, Ptr<u8> name, u32 a3)) {
-    const u32 flag = a3 & 0xFFu;
+GT_FUNCTION(0x08883E74u, func_08883E74, Word, (Game &game, Ptr<Object_0888244C> self, Ptr<Object_0886AF24> owner, Ptr<u8> name, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

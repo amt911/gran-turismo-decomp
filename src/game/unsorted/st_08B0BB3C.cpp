@@ -237,8 +237,8 @@ GT_FUNCTION(0x08B0EB48u, func_08B0EB48, Word, (Game &game, Ptr<s8> x, u32 y, u32
 // (x, flag): builds a 0x100-byte scratch object at the frame with 0x08B0E0CC, resolves an object with 0x08B0EA48(scratch, x);
 // when non-null, stores 8 (flag low byte 0) or 9 at object+0x7C, runs 0x08B0DE3C(object), then reads object+0xA8 as the
 // result around 0x08B0EA58(object). 0x08B0DDF0(scratch) closes the scratch; returns the result (0x15 when no object).
-GT_FUNCTION(0x08B0F06Cu, func_08B0F06C, Word, (Game &game, u32 x, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x08B0F06Cu, func_08B0F06C, Word, (Game &game, u32 x, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x110u);
     func_08B0E0CC(game, frame.at(0u));
     const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, frame.at(0u), x);

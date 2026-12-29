@@ -45,8 +45,8 @@ float fmul(float a, float b) {
 
 } // namespace
 
-GT_FUNCTION(0x0894AE54u, func_0894AE54, Void, (Game &game, Ptr<Car> self, u32 a1)) {
-    const bool reset = (a1 & 0xFFu) != 0u;
+GT_FUNCTION(0x0894AE54u, func_0894AE54, Void, (Game &game, Ptr<Car> self, u32 airborne)) {
+    const bool reset = (airborne & 0xFFu) != 0u;
     GT_FRAME(0x50u);
     const Ptr<CarState> state = self->state;
     const Ptr<CarRecord> shared = self->record;

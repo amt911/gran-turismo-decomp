@@ -97,10 +97,10 @@ u32 apply_binary(Binary binary, u32 field, u32 value) {
 
 } // namespace
 
-GT_FUNCTION(0x08A5FCE8u, func_08A5FCE8, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A5FCE8_3> a3)) {
+GT_FUNCTION(0x08A5FCE8u, func_08A5FCE8, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A5FCE8_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A5FCE8_box> box = a3->f0;
+    const Ptr<Object_08A5FCE8_box> box = object->f0;
     const u32 field = operand_at(game, self + 0x14u, Operand::Word);
     if (box == 0u) gt_core_null_object_check(game);
     const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
@@ -113,10 +113,10 @@ GT_FUNCTION(0x08A611C0u, adhoc_init_25D310_run, Word, (Game &game, u32 holder, u
     return report_value(game, holder, a1, 0x08A60D90u, text_08CB01D8, 0x08A61018u, Reported::Object, 0u, false);
 }
 
-GT_FUNCTION(0x08A86748u, func_08A86748, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A86748_3> a3)) {
+GT_FUNCTION(0x08A86748u, func_08A86748, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A86748_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A86748_box> box = a3->f0;
+    const Ptr<Object_08A86748_box> box = object->f0;
     const u32 field = operand_at(game, self + 0x14u, Operand::Word);
     if (box == 0u) gt_core_null_object_check(game);
     const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;

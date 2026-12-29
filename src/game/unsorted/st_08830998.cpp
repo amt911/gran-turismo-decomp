@@ -77,14 +77,14 @@ GT_FUNCTION(0x08830998u, MOrganizer_getRaceDisplayTarget, Void, (Game &game, u32
     gt_core_holder_destroy(game, &made_holder);
 }
 
-// Copies the buffer that the chain of getters after a1 describes into a new object stored in the holder a0; with no
+// Copies the buffer that the chain of getters after source describes into a new object stored in the holder a0; with no
 // buffer the holder gets the object 0x08A76AAC builds from 0x08CF6ED8.
-GT_FUNCTION(0x08830A78u, MOrganizer_getCurrentGameWorld, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x08830A78u, MOrganizer_getCurrentGameWorld, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, empty_holder, 0u);
     GT_LOCAL(u32, handle_holder, 4u);
     GT_LOCAL(u32, result_holder, 8u);
-    func_088297A8(game, &handle_holder, a1);
+    func_088297A8(game, &handle_holder, source);
     if (handle_holder == 0u) gt_core_null_object_check(game);
     gt_core_holder_destroy(game, &handle_holder);
     const Ptr<Object_08B0980C> root = func_08B0979C(game);
@@ -192,15 +192,15 @@ GT_FUNCTION(0x08835300u, func_08835300, Word, (Game &game, Ptr<Object_088350E4> 
 }
 
 // Stores in the holder a0 a new list object with one long object appended for every 64-bit id that 0x08930F8C reports
-// for the target of a1; ids with all bits set are skipped.
-GT_FUNCTION(0x0883976Cu, MRaceSpec_getAllowedCarList, Word, (Game &game, u32 destination, u32 a1)) {
+// for the target of source; ids with all bits set are skipped.
+GT_FUNCTION(0x0883976Cu, MRaceSpec_getAllowedCarList, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x220u);
     GT_LOCAL(u32, item_holder, 0u);
     GT_LOCAL(u32, handle_holder, 4u);
     GT_LOCAL(u32, list_holder, 8u);
     const u32 ids = frame.at(0x10u);
     const u32 ids_end = frame.at(0x1F0u);
-    func_08838FBC(game, &handle_holder, a1);
+    func_08838FBC(game, &handle_holder, source);
     const Ptr<Object_08838DC4> handle = handle_holder;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08930F8C> key = func_08838DC4(game, handle);
@@ -232,12 +232,12 @@ GT_FUNCTION(0x0883976Cu, MRaceSpec_getAllowedCarList, Word, (Game &game, u32 des
     return gt_core_holder_destroy(game, &list_holder);
 }
 
-// Asks 0x0883B6D4 for a pair of words about a0 / a1 and passes the first one to 0x0892C880.
-GT_FUNCTION(0x0883B820u, func_0883B820, Word, (Game &game, u32 a0, u32 a1)) {
+// Asks 0x0883B6D4 for a pair of words about count / slot and passes the first one to 0x0892C880.
+GT_FUNCTION(0x0883B820u, func_0883B820, Word, (Game &game, u32 count, u32 slot)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0883B6D4_2, local_0, 0u);
     GT_LOCAL(Object_0883B6D4_3, local_4, 4u);
-    func_0883B6D4(game, a0, a1, &local_0, &local_4);
+    func_0883B6D4(game, count, slot, &local_0, &local_4);
     return func_0892C880(game, local_0.f0);
 }
 

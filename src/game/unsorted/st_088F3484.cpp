@@ -131,9 +131,9 @@ GT_FUNCTION(0x088F5594u, func_088F5594, Word, (Game &game, Ptr<Object_088F5594> 
 
 // Looks up a target with 0x088F5C8C and, if found, passes it to 0x088F6DFC with stack copies of the point `position`
 // (w = 1), the vector `direction` and the 4-word value `colour`, plus the two floats.
-GT_FUNCTION(0x088F5D20u, func_088F5D20, Void, (Game &game, Ptr<Object_088F5AFC> a0, Ptr<u32> position, Ptr<u32> direction, Ptr<u32> colour, float first, float second)) {
+GT_FUNCTION(0x088F5D20u, func_088F5D20, Void, (Game &game, Ptr<Object_088F5AFC> self, Ptr<u32> position, Ptr<u32> direction, Ptr<u32> colour, float first, float second)) {
     GT_FRAME(0x50u);
-    const Ptr<Object_088F5BB8_2> target = func_088F5C8C(game, a0);
+    const Ptr<Object_088F5BB8_2> target = func_088F5C8C(game, self);
     if (target == 0u) return;
     const u32 position_copy = frame.at(0xCu);
     const u32 direction_copy = frame.at(0u);
@@ -267,7 +267,7 @@ GT_FUNCTION(0x088F6FC8u, func_088F6FC8, Void, (Game &game, Ptr<Object_088F6FC8> 
 
 // Calls the member-function pointer (8-byte entry: function or vtable offset, then this-adjustment * 2 | virtual bit)
 // picked by the object's byte +0x100 from the table 0x08CDD794; a null entry does nothing.
-GT_FUNCTION(0x088F7440u, func_088F7440, Void, (Game &game, u32 object, Ptr<Object_088F6FC8> a1, u32 a2)) {
+GT_FUNCTION(0x088F7440u, func_088F7440, Void, (Game &game, u32 object, Ptr<Object_088F6FC8> a1, u32 flag)) {
     constexpr Ptr<Object_088F7440_entry> table = pointer_cast<Object_088F7440_entry>(method_08CDD794);
     const Ptr<Object_088F7440_entry> entry = table + u8_at(game, object + 0x100u) * 8u;
     u32 target = entry->f0;
@@ -279,7 +279,7 @@ GT_FUNCTION(0x088F7440u, func_088F7440, Void, (Game &game, u32 object, Ptr<Objec
         const Ptr<Object_088F7440_slot> slot = word(game, object) + target;
         target = slot->f0;
     }
-    call_address(game, target, {object, a1, a2 & 0xFFu});
+    call_address(game, target, {object, a1, flag & 0xFFu});
 }
 
 // Asks `provider` (virtual +0x28) for a buffer; when there is one, stores it at +0xC of the object at owner+8 and

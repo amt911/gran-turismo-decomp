@@ -136,19 +136,19 @@ GT_FUNCTION(0x08C0C0E4u, func_08C0C0E4, Word, (Game &game, Ptr<Object_08808D54> 
     return gt_core_holder_destroy(game, &local_4.f0);
 }
 
-// Constructor: calls 0x08C1A47C(self, a1, 1), stores the float argument (f12) at self+0x18 and puts the vtable 0x08CD1DD0 at self+0.
-GT_FUNCTION(0x08C1A4B8u, func_08C1A4B8, Void, (Game &game, Ptr<Object_08C1A39C> self, u32 a1, float value)) {
+// Constructor: calls 0x08C1A47C(self, text, 1), stores the float argument (f12) at self+0x18 and puts the vtable 0x08CD1DD0 at self+0.
+GT_FUNCTION(0x08C1A4B8u, func_08C1A4B8, Void, (Game &game, Ptr<Object_08C1A39C> self, u32 text, float value)) {
     GT_FRAME(0x20u);
-    func_08C1A47C(game, pointer_cast<Object_08C1A1E4>(self), a1, 1u);
+    func_08C1A47C(game, pointer_cast<Object_08C1A1E4>(self), text, 1u);
     self->f18 = value;
     self->f0 = methods_08CD1DD0;
 }
 
-// Constructor: calls 0x08C1A4FC(self, a1, 1), stores the low byte of a2 at self+0x18 and puts the vtable 0x08CD1DE8 at self+0.
-GT_FUNCTION(0x08C1A538u, func_08C1A538, Void, (Game &game, Ptr<Object_08C1A348> self, u32 a1, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+// Constructor: calls 0x08C1A4FC(self, text, 1), stores the low byte of enabled at self+0x18 and puts the vtable 0x08CD1DE8 at self+0.
+GT_FUNCTION(0x08C1A538u, func_08C1A538, Void, (Game &game, Ptr<Object_08C1A348> self, u32 text, u32 enabled)) {
+    const u32 flag = enabled & 0xFFu;
     GT_FRAME(0x10u);
-    func_08C1A4FC(game, pointer_cast<Object_08C19C20>(self), a1, 1u);
+    func_08C1A4FC(game, pointer_cast<Object_08C19C20>(self), text, 1u);
     self->f18 = flag;
     self->f0 = methods_08CD1DE8;
 }

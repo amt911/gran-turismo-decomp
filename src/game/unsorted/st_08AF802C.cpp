@@ -42,7 +42,7 @@ GT_FUNCTION(0x08AF802Cu, func_08AF802C, Word, (Game &game, Ptr<Object_088853F0_1
 
 // For an index within the bounds at 0x08D4725C/0x08D47260, takes the object's 48-byte entry (+0x38) and tail calls
 // 0x08AF84B0(entry, 0, object +0x94), except that mode 1 with bit 9 of the entry set returns 1 and mode 2 without it returns 2.
-GT_FUNCTION(0x08AF8500u, func_08AF8500, Void, (Game &game, Ptr<Object_088853F0_1> object, s32 index, u32, u32, u32 mode, float f0)) {
+GT_FUNCTION(0x08AF8500u, func_08AF8500, Void, (Game &game, Ptr<Object_088853F0_1> object, s32 index, u32, u32, u32 mode, float amount)) {
     const Ptr<Object_08AF8500_bounds> bounds = pointer_cast<Object_08AF8500_bounds>(&g_08D4725C);
     if (index < bounds->f0) {
         return;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08AF8500u, func_08AF8500, Void, (Game &game, Ptr<Object_088853F0_1
             if (mode == 2u && flag == 0u) return;
         }
     }
-    func_08AF84B0(game, pointer_cast<Object_08AF84B0>(entry), 0u, object->f94, 0u, f0);
+    func_08AF84B0(game, pointer_cast<Object_08AF84B0>(entry), 0u, object->f94, 0u, amount);
 }
 
 // When the byte at object +7 is not 0, tail calls 0x08AFCC0C(second, object +0x28, that byte, object byte +6 if bit 7 of the

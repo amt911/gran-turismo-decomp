@@ -51,14 +51,14 @@ GT_FUNCTION(0x08B301C4u, func_08B301C4, Word, (Game &game, Ptr<Object_08B2F44C> 
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self + 0x8FCu));
 }
 
-// 0x08B19FEC: j 0x08B19FB0; lw a0, 0x0(a0)
+// 0x08B19FEC: j 0x08B19FB0; lw self, 0x0(self)
 // 0x08B2E2B8: j platform::delay_thread; nop  (platform::delay_thread is a `.sceStub.text` entry: ThreadManForUser import
 // 0xCEADEB47, `sceKernelDelayThread` in `recomp/generated/generated_registry.cpp`; the tail call hands the host HLE
-// implementation the caller's a0 unchanged, as the original does)
-// 0x08B2EFF0: j 0x08B599E0; addiu a0, zero, 0x1
+// implementation the caller's self unchanged, as the original does)
+// 0x08B2EFF0: j 0x08B599E0; addiu self, zero, 0x1
 // 0x08B3027C: j 0x08B301C4; nop
-GT_FUNCTION(0x08B3027Cu, func_08B3027C, Word, (Game &game, Ptr<Object_08B2F44C> a0)) {
-    return func_08B301C4(game, a0);
+GT_FUNCTION(0x08B3027Cu, func_08B3027C, Word, (Game &game, Ptr<Object_08B2F44C> self)) {
+    return func_08B301C4(game, self);
 }
 
 // Under the lock at object+0x8FC, opens on the object the resource described by the configuration block (its kind at +0 is 0, 1 or 2)
@@ -373,10 +373,10 @@ GT_FUNCTION(0x08B319A4u, func_08B319A4, Word, (Game &game)) {
     constexpr u32 kNetMode = &g_08D69168; return word(game, kNetMode) == 1u ? 1u : 0u; }
 
 // func_08B319B8(this, flag): with flag, the 9 bytes +0xC.. cleared and func_08B7C830(this + 0xC, flag, 9) (tail call).
-GT_FUNCTION(0x08B319B8u, func_08B319B8, Void, (Game &game, Ptr<Object_08B319B8> self, Ptr<u8> a1)) {
-    if (a1 == 0u) return;
+GT_FUNCTION(0x08B319B8u, func_08B319B8, Void, (Game &game, Ptr<Object_08B319B8> self, Ptr<u8> src)) {
+    if (src == 0u) return;
     for (u32 k = 0u; k < 9u; ++k) self->fC[k] = 0u;
-    func_08B7C830(game, address_of(self->fC[0u]), a1, 9u);
+    func_08B7C830(game, address_of(self->fC[0u]), src, 9u);
 }
 
 // 0x08B319FC: an import status (platform::net_adhocctl_get_state(sp)) maps to 0 (anything but 0x80410B08 on failure, a zero word), 3 (0x80410B08)
@@ -546,11 +546,11 @@ GT_FUNCTION(0x08B32A6Cu, func_08B32A6C, Void, (Game &)) {
 }
 
 // Type 0x48 has its own handler; the rest take the general one.
-GT_FUNCTION(0x08B32A74u, func_08B32A74, Word, (Game &game, u32 type, Ptr<u8> a1, u32 a2)) {
+GT_FUNCTION(0x08B32A74u, func_08B32A74, Word, (Game &game, u32 type, Ptr<u8> dst, u32 count)) {
     if (type == 0x48u) {
-        return static_cast<u32>(func_08B7C830(game, a1, text_08CB54B8, a2));
+        return static_cast<u32>(func_08B7C830(game, dst, text_08CB54B8, count));
     } else {
-        return func_08B219A0(game, type, a1, a2);
+        return func_08B219A0(game, type, dst, count);
     }
 }
 
@@ -735,8 +735,8 @@ GT_FUNCTION(0x08B333C8u, func_08B333C8, Word, (Game &game, Ptr<Object_08B333C8> 
     return stop;
 }
 
-GT_FUNCTION(0x08B33534u, func_08B33534, Word, (Game &game, Ptr<Object_08B333C8> a0)) {
-    return func_08B333C8(game, a0);
+GT_FUNCTION(0x08B33534u, func_08B33534, Word, (Game &game, Ptr<Object_08B333C8> self)) {
+    return func_08B333C8(game, self);
 }
 
 GT_FUNCTION(0x08B3353Cu, func_08B3353C, Word, (Game &game, Ptr<u32> self)) {
@@ -896,13 +896,13 @@ GT_FUNCTION(0x08B33948u, func_08B33948, Void, (Game &game)) {
     platform::umd_wait_drive_stat(game, 0x20u);
 }
 
-// 0x08B339FC (a0 = handle): 0x08B33950(a0); non-zero answers with the UMD medium check import platform::umd_cancel_wait_drive_stat
+// 0x08B339FC (object = handle): 0x08B33950(object); non-zero answers with the UMD medium check import platform::umd_cancel_wait_drive_stat
 // (sceUmdUser 0x6AF9B50A, no arguments), zero returns 0.
-GT_FUNCTION(0x08B339FCu, func_08B339FC, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B339FCu, func_08B339FC, Word, (Game &game, u32 object)) {
     u32 result;
     {
         GT_FRAME(0x10u);
-        result = func_08B33950(game, a0);
+        result = func_08B33950(game, object);
     }
     if (result == 0u) {
         return 0u;
@@ -923,12 +923,12 @@ GT_FUNCTION(0x08B33A24u, func_08B33A24, Word, (Game &game, u32 handle)) {
     return result;
 }
 
-GT_FUNCTION(0x08B33ACCu, func_08B33ACC, Void, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B33ACCu, func_08B33ACC, Void, (Game &game, u32 object)) {
     u32 answer = 0u;
     {
       GT_FRAME(0x10u);
       {
-          const u32 result = func_08B33A7C(game, a0);
+          const u32 result = func_08B33A7C(game, object);
           answer = result;
       }
   }

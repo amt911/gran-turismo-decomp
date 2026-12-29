@@ -203,14 +203,14 @@ u32 checked_property(Game &game, u32 argument_value, u32 mode, u32 holder) {
 // For a count a2 > 0 (signed): builds an object into the slot at sp + 4 (0x088297A8, null message 0x08C9A2F8), asks it for a value
 // (0x088294D0), releases the slot, converts the value (0x0885E710), asks the holder's member (virtual +0xC, null message 0x08C9A2B4) for a
 // string into the slot at sp + 8, hands the converted value and the string to `apply` and drops the string reference.
-void apply_member_text(Game &game, u32 a1, u32 count, u32 holder, u32 apply) {
+void apply_member_text(Game &game, u32 source, u32 count, u32 holder, u32 apply) {
     u32 answer = 0u;
     u32 kept_v1 = 0u;
     Frame frame(game, 0x20u);
     const u32 slot = frame.at(4u);
     const u32 text_slot = frame.at(8u);
     if (static_cast<s32>(count) <= 0) return;
-    func_088297A8(game, slot, a1);
+    func_088297A8(game, slot, source);
     const u32 object = word(game, slot);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = func_088294D0(game, object);
@@ -264,12 +264,12 @@ void construct_vector_array(Game &game, u32 first, u32 count, u32 source) {
 
 } // namespace
 
-GT_FUNCTION(0x0882D580u, MOrganizer_setWorldCameraMotion, Void, (Game &game, u32, u32 a1, u32 count, u32 holder)) {
-    apply_member_text(game, a1, count, holder, 0x08917960u);
+GT_FUNCTION(0x0882D580u, MOrganizer_setWorldCameraMotion, Void, (Game &game, u32, u32 source, u32 count, u32 holder)) {
+    apply_member_text(game, source, count, holder, 0x08917960u);
 }
 
-GT_FUNCTION(0x0882D66Cu, MOrganizer_setCarCameraMotion, Void, (Game &game, u32, u32 a1, u32 count, u32 holder)) {
-    apply_member_text(game, a1, count, holder, 0x08917958u);
+GT_FUNCTION(0x0882D66Cu, MOrganizer_setCarCameraMotion, Void, (Game &game, u32, u32 source, u32 count, u32 holder)) {
+    apply_member_text(game, source, count, holder, 0x08917958u);
 }
 
 GT_FUNCTION(0x0883DCD8u, MSpecDB_getMakerCode, Void, (Game &game, u32 out, u32 count, u32 argument_value)) {

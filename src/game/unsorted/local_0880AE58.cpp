@@ -135,11 +135,11 @@ GT_FUNCTION(0x08880918u, func_08880918, Word, (Game &game, Ptr<Object_0886FA90> 
 
 // 0x08927AC0 (f12 = a scale): 0x08927120() answers an object; the float at 0x08C8A884 times the scale, truncated, is passed with the
 // object to the virtual at +0x3C of the object's vtable (a tail call).
-GT_FUNCTION(0x08927AC0u, func_08927AC0, Word, (Game &game, Ptr<Object_0891FC34_3> a0, float scale)) {
+GT_FUNCTION(0x08927AC0u, func_08927AC0, Word, (Game &game, Ptr<Object_0891FC34_3> self, float scale)) {
     u32 object;
     {
         GT_FRAME(0x20u);
-        object = func_08927120(game, a0);
+        object = func_08927120(game, self);
     }
     const s32 amount = trunc_w_s(hot::psp_mul(g_08C8A884, scale));
     const u32 function = Ptr<Object_08927AC0_object>(object)->f0->f3C;

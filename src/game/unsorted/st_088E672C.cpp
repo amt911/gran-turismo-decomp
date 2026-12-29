@@ -171,11 +171,11 @@ GT_FUNCTION(0x088E9A6Cu, func_088E9A6C, Void, (Game &game, Ptr<Object_08865F04_2
 
 // Builds a 0x234-byte request on the stack (name, payload, kind, sender) and hands it with the flag (arg 1) to the
 // manager's virtual +0x28; when accepted, clears the words +0x560..+0x574 and returns 1, else 0.
-GT_FUNCTION(0x088EAC34u, func_088EAC34, Word, (Game &game, Ptr<Object_088EAA34> object, u32 a1)) {
+GT_FUNCTION(0x088EAC34u, func_088EAC34, Word, (Game &game, Ptr<Object_088EAA34> object, u32 flag_word)) {
     GT_FRAME(0x260u);
     GT_LOCAL(u8, local_5, 5u);
     const Ptr<Object_08B08450> gate_manager = object->f538;
-    const u32 flag = a1 & 0xFFu;
+    const u32 flag = flag_word & 0xFFu;
     if (call_virtual(game, gate_manager, 0x9Cu, {gate_manager}).v0 == 0u) {
         return 0u;
     }
@@ -300,9 +300,9 @@ GT_FUNCTION(0x088EBD38u, func_088EBD38, Word, (Game &game, Ptr<Object_088EB088> 
 
 // Polls the manager at +0x538 (flag = arg 1). While virtual +0xA8 is 0 it counts polls at +0x560: past 60 * index it reports
 // error 0x1F. Returns 0 (failed or waiting on +0x38), 1 (still waiting) or 2 (done, poll count cleared).
-GT_FUNCTION(0x088EBEB8u, func_088EBEB8, Word, (Game &game, Ptr<Object_088EB088> object, u32 a1)) {
+GT_FUNCTION(0x088EBEB8u, func_088EBEB8, Word, (Game &game, Ptr<Object_088EB088> object, u32 flag_word)) {
     GT_FRAME(0x10u);
-    const u32 flag = a1 & 0xFFu;
+    const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08B099A4> session = func_08B0979C(game);
     const u32 index = func_08B099A4(game, session, 0u);
     Ptr<Object_08B08450> manager = object->f538;

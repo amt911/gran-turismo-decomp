@@ -88,7 +88,7 @@ GT_FUNCTION(0x08AEE934u, func_08AEE934, Void, (Game &game, Ptr<Object_08838DA8_1
 // allocates the block kept at 0x08D42010, the two list heads at 0x08D42018/0x08D42028 are initialised and filled by
 // 0x08AD8C18, and the handles from platform::create_semaphore / platform::create_event_flag go to 0x08D42008/0x08D4200C. Returns 1, or on any failure
 // calls 0x08AEFF5C (after logging through 0x08AD83B8 when bit 0 of 0x08CDFB3C is set) and returns 0.
-GT_FUNCTION(0x08AEFE28u, func_08AEFE28, Word, (Game &game, Ptr<s8> a0)) {
+GT_FUNCTION(0x08AEFE28u, func_08AEFE28, Word, (Game &game, Ptr<s8> cursor)) {
     constexpr u32 kCount = &g_08D42014;
     constexpr u32 kBlock = &g_08D42010;
     constexpr u32 kFirstHandle = &g_08D42008;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08AEFE28u, func_08AEFE28, Word, (Game &game, Ptr<s8> a0)) {
     constexpr u32 kSecondHead = &g_08D42028;
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    func_08AD8960(game, a0, text_08C925D4, kCount, 2u);
+    func_08AD8960(game, cursor, text_08C925D4, kCount, 2u);
     const u32 block = func_08AD84B4(game, word(game, kCount) * 0x40u, 1u);
     put(game, kBlock, block);
     if (block == 0u) {

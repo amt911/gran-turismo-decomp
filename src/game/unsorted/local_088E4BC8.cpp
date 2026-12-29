@@ -31,9 +31,9 @@ s32 trunc_w_s(float value) {
 
 // Entry `index` (a1) of the table at word(self) + 0x218, 144 bytes each. When its signed halfword at +2 is positive: marks it
 // (+0x88 = 1, +0x89 = 0, +0x84 = word(table + 0x51C)) and returns that word; otherwise returns 1.
-GT_FUNCTION(0x088E4BC8u, func_088E4BC8, Void, (Game &game, Ptr<Object_088DE24C_2> a0, u32 index)) {
+GT_FUNCTION(0x088E4BC8u, func_088E4BC8, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 index)) {
     u32 answer = 0u;
-    const Ptr<Object_088EB410> table = a0->f0;
+    const Ptr<Object_088EB410> table = self->f0;
     const Ptr<Object_088E4BC8_entry> entry = table + ((index << 4) + (index << 7)) + 0x218u;
     if (static_cast<s32>(sext(entry->f2, 16u)) <= 0) return;
     entry->f88 = 1u;

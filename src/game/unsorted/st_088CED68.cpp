@@ -45,13 +45,13 @@ GT_FUNCTION(0x088CF2CCu, func_088CF2CC, Word, (Game &, Ptr<Object_088CEA34>, u32
 }
 
 // Normalises the float argument by the float at a0+0x150 into [0, 1.2], returning 0.0f below zero and 1.0f above 1.2.
-GT_FUNCTION(0x088CF4F8u, func_088CF4F8, Float, (Game &game, Ptr<Object_088CEA34> self, float f0)) {
+GT_FUNCTION(0x088CF4F8u, func_088CF4F8, Float, (Game &game, Ptr<Object_088CEA34> self, float answer)) {
     const float scale = self->f150;
     const float limit = float_of(0x3F99999Au);
     if (!(0.0f < scale)) {
         return 0.0f;
     }
-    const float value = f0 / scale;
+    const float value = answer / scale;
     if (limit < value) {
         return 1.0f;
     }

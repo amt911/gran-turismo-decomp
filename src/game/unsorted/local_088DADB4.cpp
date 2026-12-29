@@ -51,14 +51,14 @@ GT_FUNCTION(0x088DADB4u, func_088DADB4, Word, (Game &game, Ptr<Object_08865F04_2
     return whole;
 }
 
-GT_FUNCTION(0x08A58FC8u, func_08A58FC8, Void, (Game &game, Ptr<Object_08A58DEC>, Ptr<Object_08A54104_1> a1)) {
+GT_FUNCTION(0x08A58FC8u, func_08A58FC8, Void, (Game &game, Ptr<Object_08A58DEC>, Ptr<Object_08A54104_1> owner)) {
     GT_FRAME(0x10u);
-    *Ptr<u32>{owner_target(game, a1, text_08CAF864)} = 0u;
+    *Ptr<u32>{owner_target(game, owner, text_08CAF864)} = 0u;
 }
 
-GT_FUNCTION(0x08B86C5Cu, func_08B86C5C, Word, (Game &game, Ptr<Object_08A54104_1> a0)) {
+GT_FUNCTION(0x08B86C5Cu, func_08B86C5C, Word, (Game &game, Ptr<Object_08A54104_1> owner)) {
     GT_FRAME(0x10u);
-    return owner_target(game, a0, text_08C97DBC);
+    return owner_target(game, owner, text_08C97DBC);
 }
 
 } // namespace gt::game

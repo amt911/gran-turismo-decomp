@@ -188,11 +188,11 @@ GT_FUNCTION(0x08A3119Cu, MNetworkInterface_getConfig, Void, (Game &game, u32 des
     assign_string_from(game, destination, table_08C8E67C, 0x08A6D2D4u);
 }
 
-// Quantises the float at a0+0x40, truncated to an int n (result in v0): n >= 601 to a multiple of 60, 61..600 to a
+// Quantises the float at self+0x40, truncated to an int n (result in v0): n >= 601 to a multiple of 60, 61..600 to a
 // multiple of 10, 31..60 to a multiple of 5, below 31 unchanged. Each divide is the asm's mult/mfhi/sra with the sign fix.
-GT_FUNCTION(0x08A38B2Cu, func_08A38B2C, Word, (Game &game, Ptr<Object_08A38B2C> a0)) {
+GT_FUNCTION(0x08A38B2Cu, func_08A38B2C, Word, (Game &game, Ptr<Object_08A38B2C> self)) {
     float kept_f0 = 0.0f;
-    kept_f0 = a0->f40;
+    kept_f0 = self->f40;
     const s32 n = trunc_w_s(kept_f0);
     const u32 sign = static_cast<u32>(n >> 31);
     const auto mulhi = [](s32 a, u32 magic) -> u32 {

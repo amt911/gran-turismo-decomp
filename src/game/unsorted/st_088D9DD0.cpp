@@ -45,8 +45,8 @@ GT_FUNCTION(0x088D9DD0u, func_088D9DD0, Void, (Game &game, Ptr<Object_08865F04_2
 }
 
 // Forwards to the member at self+0x5C8: its virtual slot +0x18 with (member, 0), or 0 without a member.
-GT_FUNCTION(0x088DA820u, func_088DA820, Word, (Game &game, Ptr<Object_088DA820> a0)) {
-    const Ptr<Object_088DA820_member> member = a0->f5C8;
+GT_FUNCTION(0x088DA820u, func_088DA820, Word, (Game &game, Ptr<Object_088DA820> self)) {
+    const Ptr<Object_088DA820_member> member = self->f5C8;
     if (member == 0u) return 0u;
     const Ptr<Object_088DA820_table> table = member->f0;
     const u32 method = table->f18;
@@ -54,8 +54,8 @@ GT_FUNCTION(0x088DA820u, func_088DA820, Word, (Game &game, Ptr<Object_088DA820> 
 }
 
 // Forwards to the member at self+0x5C8: its virtual slot +0x3C with (member, 0), or 0 without a member.
-GT_FUNCTION(0x088DA850u, func_088DA850, Word, (Game &game, Ptr<Object_088DA850> a0)) {
-    const Ptr<Object_088DA850_member> member = a0->f5C8;
+GT_FUNCTION(0x088DA850u, func_088DA850, Word, (Game &game, Ptr<Object_088DA850> self)) {
+    const Ptr<Object_088DA850_member> member = self->f5C8;
     if (member == 0u) return 0u;
     const Ptr<Object_088DA850_table> table = member->f0;
     const u32 method = table->f3C;
@@ -119,11 +119,11 @@ GT_FUNCTION(0x088DC718u, func_088DC718, Void, (Game &game, Ptr<Object_08865F04_2
 // Message dispatch (self, kind, -, first, second, sixth, ...): kind 0 goes to the listener at self+0x134's virtual +0xC0
 // with (listener, a1, first, second) (a1 = the fourth argument register), kind 1 tail-calls 0x088DA964(self, first, sixth,
 // second), anything else answers 1.
-GT_FUNCTION(0x088DC804u, func_088DC804, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 kind, u32 sixth, u32 first, u32 second, Ptr<u32> a5)) {
+GT_FUNCTION(0x088DC804u, func_088DC804, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 kind, u32 sixth, u32 first, u32 second, Ptr<u32> pointer)) {
     if (kind == 0u) {
         const Ptr<Object_0888B208> listener = word(game, self + 0x134u);
         if (listener == 0u) return listener;
-        return call_slot(game, listener, 0xC0u, {listener, *a5, first, second}).v0;
+        return call_slot(game, listener, 0xC0u, {listener, *pointer, first, second}).v0;
     }
     if (kind == 1u) return func_088DA964(game, self, first);
     return 1u;

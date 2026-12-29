@@ -51,24 +51,24 @@ GT_FUNCTION(0x08B54104u, func_08B54104, Float, (Game &game, u32 vector, u32 firs
 
 // Loads the vector at 0x08CB6A40 and tail calls 0x08B54104 with the state block's words +0xFE0 / +0xFE4 and the
 // state's signed halfword +0x136 times the float at 0x08CB6194.
-GT_FUNCTION(0x08B54180u, func_08B54180, Float, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B54180u, func_08B54180, Float, (Game &game, u32 vector)) {
     const u32 half = static_cast<u32>(render_state->view_height);
     const u32 next_a2 = render_state->matrices.projection;
     const u32 next_a1 = render_state->matrices.world;
     vfpu::load_quad(game.rt, game.ctx, 0x00u, data_08CB6A40);
     const float count = static_cast<float>(static_cast<s32>(half));
     const float next_f0 = hot::psp_mul(count, g_08CB6194);
-    return func_08B54104(game, a0, next_a1, next_a2, next_f0);
+    return func_08B54104(game, vector, next_a1, next_a2, next_f0);
 }
 
 // PspLists_size_on_screen_with with other constants:
-GT_FUNCTION(0x08B541B4u, func_08B541B4, Float, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08B541B4u, func_08B541B4, Float, (Game &game, u32 self, u32 selector)) {
     u32 handle = 0u;
     u32 result = 0u;
     {
         GT_FRAME(0x10u);
         handle = render_state->matrices.world;
-        result = func_08B56E20(game, address_of(render_state->matrices), a1);
+        result = func_08B56E20(game, address_of(render_state->matrices), selector);
     }
     const float next_f0 = g_08CE0DD0;
     vfpu::load_quad(game.rt, game.ctx, 0u, data_08CB6A50);
@@ -91,12 +91,12 @@ GT_FUNCTION(0x08B5420Cu, PspLists_size_on_screen_with, Float, (Game &game, u32 p
 }
 
 // PspLists_size_on_screen with other constants:
-GT_FUNCTION(0x08B54264u, func_08B54264, Float, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B54264u, func_08B54264, Float, (Game &game, u32 vector)) {
     vfpu::load_column(game.rt, game.ctx, 0u, 0u, data_08CB6A70);
     const u32 next_a2 = render_state->matrices.projection;
     const float next_f0 = g_08CE0DD0;
     const u32 next_a1 = render_state->matrices.world;
-    return func_08B54104(game, a0, next_a1, next_a2, next_f0);
+    return func_08B54104(game, vector, next_a1, next_a2, next_f0);
 }
 
 // PspLists_size_on_screen: loads the vector at 0x08CB6A80 into VFPU C000 and tail-calls func_08B54104(a0, the words at

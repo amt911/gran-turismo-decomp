@@ -67,17 +67,17 @@ GT_FUNCTION(0x0887BC90u, func_0887BC90, Word, (Game &game, Ptr<Object_08869D28_1
     return func_0887B768(game, self->f4, value);
 }
 
-// Object method (a0 = object) returning float: the virtual +0x3C of object->+0x50 (tail call), or 0.0f when null.
-GT_FUNCTION(0x0887D310u, func_0887D310, Float, (Game &game, Ptr<Object_0887D310> a0)) {
-    const u32 object = a0->f50;
+// Object method (self = object) returning float: the virtual +0x3C of object->+0x50 (tail call), or 0.0f when null.
+GT_FUNCTION(0x0887D310u, func_0887D310, Float, (Game &game, Ptr<Object_0887D310> self)) {
+    const u32 object = self->f50;
     if (object == 0u) return 0.0f;
     float_before(game, 0.0f);
     return call_slot(game, object, 0x3Cu, {object}).f0;
 }
 
-// Object method (a0 = object): the virtual +0x20 of object->+0x50 (tail call); nothing when it is null.
-GT_FUNCTION(0x0887D33Cu, func_0887D33C, Void, (Game &game, Ptr<Object_0887D33C> a0, u32 a1)) {
-    const Ptr<Object_0887D33C_child> child = a0->f50;
+// Object method (self = object): the virtual +0x20 of object->+0x50 (tail call); nothing when it is null.
+GT_FUNCTION(0x0887D33Cu, func_0887D33C, Void, (Game &game, Ptr<Object_0887D33C> self, u32 a1)) {
+    const Ptr<Object_0887D33C_child> child = self->f50;
     if (child == 0u) return;
     const u32 target = child->f0->f20;
     call_address(game, target, {child, a1});

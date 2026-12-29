@@ -122,11 +122,11 @@ GT_FUNCTION(0x08AC718Cu, func_08AC718C, Void, (Game &game, Ptr<Object_08AC6FE0> 
     func_08B28DC4(game, self);
 }
 
-// (a0 = owner, a1 = name, a2 = a flag byte, f12/f13/f14 = three floats): returns 0 when a1 is null or no object is
+// (a0 = owner, a1 = name, flag_word = a flag byte, f12/f13/f14 = three floats): returns 0 when a1 is null or no object is
 // available, otherwise takes an object under the heap lock, sets it up with the name and floats and returns it.
 GT_FUNCTION(0x08AC800Cu, func_08AC800C, Word,
-            (Game &game, Ptr<Object_08AC6A10> owner, Ptr<u8> name, u32 a2, float first_value, float stored_value, float second_value)) {
-    const u32 flag = a2 & 0xFFu;
+            (Game &game, Ptr<Object_08AC6A10> owner, Ptr<u8> name, u32 flag_word, float first_value, float stored_value, float second_value)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x30u);
     if (name == 0u) {
         return 0u;

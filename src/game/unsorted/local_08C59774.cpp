@@ -11,12 +11,12 @@ namespace {
 // pair_virtual(this, pair *a, pair *b) with the member's vtable slot: a and b copied to the stack (a at +0x10, b at
 // +8), then this's virtual at that slot runs with (this, &a copy, &b copy); t2-t5 and v1 hold the words as the
 // original leaves them.
-u32 pair_virtual(Game &game, u32 self, u32 a1_given, u32 a2, u32 slot) {
+u32 pair_virtual(Game &game, u32 self, u32 a1_given, u32 second_pair, u32 slot) {
     const u32 table = word(game, self);
-    const u32 b0 = word(game, a2);
+    const u32 b0 = word(game, second_pair);
     const u32 a1 = word(game, a1_given + 4u);
     const u32 a0 = word(game, a1_given);
-    const u32 b1 = word(game, a2 + 4u);
+    const u32 b1 = word(game, second_pair + 4u);
     GT_FRAME(0x40u);
     GT_LOCAL(u32[2], local_8, 8u);
     put(game, frame.at(0x14u), a1);

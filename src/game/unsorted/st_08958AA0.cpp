@@ -78,9 +78,9 @@ GT_FUNCTION(0x089590A4u, func_089590A4, Void, (Game &game, Ptr<World> object)) {
 // Averages of the totals at +0xAC..+0xC8 of the block from 0x08959180, over three times its count (+0xA4), into the six
 // pointers a2, a3, t0-t3; the last pair covers one sample less and is zero below 2. Returns whether the count is non-zero.
 GT_FUNCTION(0x089591A0u, func_089591A0, Word,
-            (Game &game, Ptr<World> a0, u32 a1, Ptr<u32> first_out, Ptr<u32> second_out, Ptr<u32> third_out, Ptr<u32> fourth_out, Ptr<u32> fifth_out, Ptr<u32> sixth_out)) {
+            (Game &game, Ptr<World> self, u32 index, Ptr<u32> first_out, Ptr<u32> second_out, Ptr<u32> third_out, Ptr<u32> fourth_out, Ptr<u32> fifth_out, Ptr<u32> sixth_out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_089593B8> block = func_08959180(game, a0, a1);
+    const Ptr<Object_089593B8> block = func_08959180(game, self, index);
     const u32 count = block->fA4;
     const u32 samples = count * 3u;
     u32 found = 0u;
@@ -102,9 +102,9 @@ GT_FUNCTION(0x089591A0u, func_089591A0, Word,
 }
 
 // When the word at +0x9C of the block from 0x08959180 is still -1, sets it to what 0x08958D40 returns for the object.
-GT_FUNCTION(0x0895936Cu, func_0895936C, Void, (Game &game, Ptr<World> object, u32 a1)) {
+GT_FUNCTION(0x0895936Cu, func_0895936C, Void, (Game &game, Ptr<World> object, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0895936C_block> block = func_08959180(game, object, a1);
+    const Ptr<Object_0895936C_block> block = func_08959180(game, object, index);
     const u32 current = block->f9C;
     if (current == 0xFFFFFFFFu) block->f9C = func_08958D40(game, object);
 }

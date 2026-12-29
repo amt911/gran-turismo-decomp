@@ -215,9 +215,9 @@ GT_FUNCTION(0x08B72004u, func_08B72004, Float, (Game &game, u32 first, u32 secon
     return func_08B72564(game, &local_0);
 }
 
-// Tail call 0x08B767D0(a0, a1, 0, 0).
-GT_FUNCTION(0x08B7684Cu, func_08B7684C, Void, (Game &game, Ptr<u32> a0, Ptr<Object_08B5F174> a1)) {
-    func_08B767D0(game, pointer_cast<Object_08B5F174>(a0), a1, 0u, 0u);
+// Tail call 0x08B767D0(object, record, 0, 0).
+GT_FUNCTION(0x08B7684Cu, func_08B7684C, Void, (Game &game, Ptr<u32> object, Ptr<Object_08B5F174> record)) {
+    func_08B767D0(game, pointer_cast<Object_08B5F174>(object), record, 0u, 0u);
 }
 
 // Fills the record at a1 (-1, a2, a3, a0 at +0xC, flags 0x7FA at +0x10), stores platform::cpu_suspend_intr(a0) at 0x08D72CEC, pushes the record on
@@ -247,9 +247,9 @@ GT_FUNCTION(0x08B77BF4u, func_08B77BF4, DoubleWord, (Game &game, Ptr<u8> a0)) {
     return func_08B7DC1C(game, a0, 0u);
 }
 
-// Tail call 0x08B7DD9C with a2 = 0, a3 = 10 (a0, a1 unchanged).
-GT_FUNCTION(0x08B77C08u, func_08B77C08, Word, (Game &game, Ptr<u32> a0, Ptr<s8> a1)) {
-    return func_08B7DD9C(game, a0, a1, 0u, 0xAu);
+// Tail call 0x08B7DD9C with a2 = 0, a3 = 10 (errno_cell, text unchanged).
+GT_FUNCTION(0x08B77C08u, func_08B77C08, Word, (Game &game, Ptr<u32> errno_cell, Ptr<s8> text)) {
+    return func_08B7DD9C(game, errno_cell, text, 0u, 0xAu);
 }
 
 // Returns 0x08CE0000 in v0 and tail-calls 0x08B785A4 with a0 = word at 0x08CE0E60.

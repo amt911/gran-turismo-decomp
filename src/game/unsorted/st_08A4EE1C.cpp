@@ -66,16 +66,16 @@ GT_FUNCTION(0x08A50198u, func_08A50198, Word, (Game &game, u32, u32 object)) {
     return 0u;
 }
 
-// Forwards to 0x08A50FCC with the member at a0+0xC, if there is one.
-GT_FUNCTION(0x08A503C8u, func_08A503C8, Word, (Game &game, Ptr<Object_08A503C8> a0)) {
-    const Ptr<Object_08A50FCC> member = a0->fC;
+// Forwards to 0x08A50FCC with the member at self+0xC, if there is one.
+GT_FUNCTION(0x08A503C8u, func_08A503C8, Word, (Game &game, Ptr<Object_08A503C8> self)) {
+    const Ptr<Object_08A50FCC> member = self->fC;
     if (member != 0u) return func_08A50FCC(game, member);
     return member;
 }
 
-// Forwards to 0x08A50F50 with the member at a0+0xC, if there is one.
-GT_FUNCTION(0x08A503E4u, func_08A503E4, Word, (Game &game, Ptr<Object_08A503E4> a0)) {
-    const Ptr<Object_08A50F50> member = a0->fC;
+// Forwards to 0x08A50F50 with the member at self+0xC, if there is one.
+GT_FUNCTION(0x08A503E4u, func_08A503E4, Word, (Game &game, Ptr<Object_08A503E4> self)) {
+    const Ptr<Object_08A50F50> member = self->fC;
     if (member != 0u) return func_08A50F50(game, member);
     return member;
 }

@@ -30,10 +30,10 @@ GT_FUNCTION(0x0894A5BCu, func_0894A5BC, Void, (Game &game, Ptr<Car> self)) {
     owner->f6C0 = result;
 }
 
-// a0 = object, a1 = second object. Takes a value from 0x0894D048(object, -1, 1) (or -1 for a null object) into
+// world = object, a1 = second object. Takes a value from 0x0894D048(object, -1, 1) (or -1 for a null object) into
 // 0x089466A0(second, value, 1), runs 0x0895FE28(object) and a chain of plug-in initialisers, and tail-calls 0x0893BA0C.
-GT_FUNCTION(0x0894D114u, func_0894D114, Void, (Game &game, Ptr<World> a0, Ptr<Object_089426C4_5> a1)) {
-    const Ptr<World> object = a0;
+GT_FUNCTION(0x0894D114u, func_0894D114, Void, (Game &game, Ptr<World> world, Ptr<Object_089426C4_5> a1)) {
+    const Ptr<World> object = world;
     const Ptr<Object_089426C4_5> second = a1;
     {
         GT_FRAME(0x10u);

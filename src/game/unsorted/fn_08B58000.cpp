@@ -31,22 +31,22 @@ GT_FUNCTION(0x08B5B3DCu, func_08B5B3DC, Word, (Game &game, Ptr<Object_08B5B3DC> 
     return self->f4;
 }
 
-GT_FUNCTION(0x08B5B48Cu, func_08B5B48C, Word, (Game &game, Ptr<Object_08B5B3DC> self, u32 a1)) {
+GT_FUNCTION(0x08B5B48Cu, func_08B5B48C, Word, (Game &game, Ptr<Object_08B5B3DC> self, u32 source)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CDAE40;
-    return func_08C7464C(game, self + 4u, a1);
+    return func_08C7464C(game, self + 4u, source);
 }
 
-GT_FUNCTION(0x08B5B4F4u, func_08B5B4F4, Word, (Game &game, Ptr<Object_08B5B3DC> self, u32 a1)) {
+GT_FUNCTION(0x08B5B4F4u, func_08B5B4F4, Word, (Game &game, Ptr<Object_08B5B3DC> self, u32 source)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CDAE40;
-    return func_08C7464C(game, self + 4u, a1);
+    return func_08C7464C(game, self + 4u, source);
 }
 
-GT_FUNCTION(0x08B5B55Cu, func_08B5B55C, Word, (Game &game, Ptr<Object_08B5B3DC> a0)) {
+GT_FUNCTION(0x08B5B55Cu, func_08B5B55C, Word, (Game &game, Ptr<Object_08B5B3DC> value)) {
     GT_FRAME(0x20u);
     {
-        const Ptr<Object_08B5B3DC> self = a0;
+        const Ptr<Object_08B5B3DC> self = value;
         const u32 characters = self->f4;
         const u32 rep = characters - 0xCu;
         self->f0 = methods_08CDAE40;
@@ -57,10 +57,10 @@ GT_FUNCTION(0x08B5B55Cu, func_08B5B55C, Word, (Game &game, Ptr<Object_08B5B3DC> 
     }
 }
 
-GT_FUNCTION(0x08B5B5FCu, func_08B5B5FC, Word, (Game &game, Ptr<Object_08B5B3DC> a0)) {
+GT_FUNCTION(0x08B5B5FCu, func_08B5B5FC, Word, (Game &game, Ptr<Object_08B5B3DC> value)) {
     GT_FRAME(0x20u);
     {
-        const Ptr<Object_08B5B3DC> self = a0;
+        const Ptr<Object_08B5B3DC> self = value;
         const u32 characters = self->f4;
         const u32 rep = characters - 0xCu;
         self->f0 = methods_08CDAE40;
@@ -298,13 +298,13 @@ GT_FUNCTION(0x08B5BB0Cu, func_08B5BB0C, Word, (Game &game)) {
     return func_08B6085C(game, word(game, kLock), 1u);
 }
 
-// 0x08B5BE8C (a0 = a force flag): the byte at 0x08CE0E0C says the three streams are still to be set up; a set flag or a clear
+// 0x08B5BE8C (force_word = a force flag): the byte at 0x08CE0E0C says the three streams are still to be set up; a set flag or a clear
 // byte answers the byte. Otherwise 0x08B5BB0C(frame) runs, the byte is cleared, three vtable words at 0x08D72930 / 0x08D72908 /
 // 0x08D728E0 are set to 0x08CDBDF0 and the members at +0x1C are initialised with 0x08B5D34C, three buffers are filled from the
 // words 8 / 4 / 0xC of the object 0x08B796C4 answers (0x08C54438), four stream pairs are joined with 0x08C54D44 and
 // 0x08B5B714(frame) closes. v0 = the byte.
-GT_FUNCTION(0x08B5BE8Cu, func_08B5BE8C, Word, (Game &game, u32 a0)) {
-    const u32 force = a0 & 0xFFu;
+GT_FUNCTION(0x08B5BE8Cu, func_08B5BE8C, Word, (Game &game, u32 force_word)) {
+    const u32 force = force_word & 0xFFu;
     GT_FRAME(0x30u);
     const u32 pending = g_08CE0E0C;
     if (force != 0u || pending == 0u) {

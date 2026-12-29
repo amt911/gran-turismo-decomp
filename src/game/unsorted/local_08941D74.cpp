@@ -20,10 +20,10 @@ float call_taking_float(Game &game, u32 target, std::initializer_list<u32> argum
 
 } // namespace
 
-// 0x08941D74 (a0 = array base, a1 = 0xC0-byte source lanes, a2 = the lane count written so far): for three
-// blocks of 0x268 bytes at a0 + 0x4A8 + (a2*3 + i)*0x268, fill the 0x18-entry runs from the source's bytes,
+// 0x08941D74 (car_record = array base, a1 = 0xC0-byte source lanes, a2 = the lane count written so far): for three
+// blocks of 0x268 bytes at car_record + 0x4A8 + (a2*3 + i)*0x268, fill the 0x18-entry runs from the source's bytes,
 // scale them, and finish each group with the 0x08946734/0x089468C0 helpers. Returns 3.
-GT_FUNCTION(0x08941D74u, func_08941D74, Void, (Game &game, Ptr<CarRecord> a0, Ptr<Object_08941D74_1> source, u32 a2)) {
+GT_FUNCTION(0x08941D74u, func_08941D74, Void, (Game &game, Ptr<CarRecord> car_record, Ptr<Object_08941D74_1> source, u32 a2)) {
     constexpr float kScaled = std::bit_cast<float>(0x3C23D70Au);      // 0.01
     constexpr float kNegFull = std::bit_cast<float>(0xC37F0000u);     // -255.0
     constexpr float kFull = std::bit_cast<float>(0x437F0000u);        // 255.0
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08941D74u, func_08941D74, Void, (Game &game, Ptr<CarRecord> a0, Pt
     constexpr u32 kLaneFractions = table_08CDE613;
 
     GT_FRAME(0x40u);
-    Ptr<Object_08949C24> block = a0 + a2 * 3u * 0x268u + 0x4A8u;
+    Ptr<Object_08949C24> block = car_record + a2 * 3u * 0x268u + 0x4A8u;
 
     for (u32 index = 0u; index != 3u; ++index) {
         // The header bytes and the counters of the block and its source lane.

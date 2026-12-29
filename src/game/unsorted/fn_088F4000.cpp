@@ -27,8 +27,8 @@ namespace gt::game {
 using namespace structured;
 
 // func_08B77BFC with other constants:
-GT_FUNCTION(0x088F4088u, func_088F4088, Word, (Game &game, Ptr<Object_088F2BA8> a0)) {
-    return func_088F3BC4(game, a0, 0u, 4294967295u);
+GT_FUNCTION(0x088F4088u, func_088F4088, Word, (Game &game, Ptr<Object_088F2BA8> self)) {
+    return func_088F3BC4(game, self, 0u, 4294967295u);
 }
 
 // Spawns one particle of the type that spec names, on the given layer, if the type's record has enough weight and spec enough strength.
@@ -216,13 +216,13 @@ GT_FUNCTION(0x088F4A38u, func_088F4A38, Word, (Game &game, Ptr<Object_088F4A38> 
     return self->f0;
 }
 
-GT_FUNCTION(0x088F4A84u, func_088F4A84, Void, (Game &game, Ptr<Object_088F4A38> a0, u32 a1)) {
-    a0->f0->f820 = a1;
+GT_FUNCTION(0x088F4A84u, func_088F4A84, Void, (Game &game, Ptr<Object_088F4A38> self, u32 value)) {
+    self->f0->f820 = value;
 }
 
 // func_088F4A90 / func_088F4A84: the byte +0x824 of the object +0x0 = 1; its +0x820 = v.
-GT_FUNCTION(0x088F4A90u, func_088F4A90, Void, (Game &game, Ptr<Object_088F4A38> a0)) {
-    a0->f0->f824 = 1u;
+GT_FUNCTION(0x088F4A90u, func_088F4A90, Void, (Game &game, Ptr<Object_088F4A38> sound)) {
+    sound->f0->f824 = 1u;
 }
 
 GT_FUNCTION(0x088F4AA0u, func_088F4AA0, Word, (Game &game, Ptr<Object_088F4A38> self)) {
@@ -304,8 +304,8 @@ GT_FUNCTION(0x088F5C8Cu, func_088F5C8C, Word, (Game &game, Ptr<Object_088F5AFC> 
 }
 
 // func_08B1FDB0 with other constants:
-GT_FUNCTION(0x088F5CE0u, func_088F5CE0, Word, (Game &game, Ptr<Object_088F5CE0> a0)) {
-    Ptr<Object_088F5CE0_node> node = a0->f4;
+GT_FUNCTION(0x088F5CE0u, func_088F5CE0, Word, (Game &game, Ptr<Object_088F5CE0> self)) {
+    Ptr<Object_088F5CE0_node> node = self->f4;
     u32 count = 0u;
     while (node != 0u) {
         node = node->f108;
@@ -314,8 +314,8 @@ GT_FUNCTION(0x088F5CE0u, func_088F5CE0, Word, (Game &game, Ptr<Object_088F5CE0> 
     return count;
 }
 
-GT_FUNCTION(0x088F5D00u, func_088F5D00, Word, (Game &game, Ptr<Object_088F5D00> a0)) {
-    Ptr<Object_088F5D00_node> node = a0->f8;
+GT_FUNCTION(0x088F5D00u, func_088F5D00, Word, (Game &game, Ptr<Object_088F5D00> self)) {
+    Ptr<Object_088F5D00_node> node = self->f8;
     u32 count = 0u;
     while (node != 0u) {
         node = node->f108;
@@ -344,8 +344,8 @@ GT_FUNCTION(0x088F5DF0u, func_088F5DF0, Void, (Game &game, Ptr<Object_088F5AFC> 
 
 // func_088F5EA0(this, _, flag): func_088F6FC8(this + 0x20), then func_088F7440(c, this + 0x20, flag) for
 // each child c from +0x4 (next +0x108).
-GT_FUNCTION(0x088F5EA0u, func_088F5EA0, Void, (Game &game, Ptr<Object_088F5AFC> self, u32 a1, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x088F5EA0u, func_088F5EA0, Void, (Game &game, Ptr<Object_088F5AFC> self, u32 a1, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     func_088F6FC8(game, address_of(self->f20), a1);
     for (Ptr<Object_088F5BB8_2> child = self->f4.f0; child != 0u; child = child->f108)
@@ -500,9 +500,9 @@ GT_FUNCTION(0x088F6388u, func_088F6388, Void, (Game &game, Ptr<Vector3> out, Ptr
     out->z = z - hot::psp_mul(scale, other->z);
 }
 
-GT_FUNCTION(0x088F64D4u, func_088F64D4, Void, (Game &game, u32 a0, float f0)) {
+GT_FUNCTION(0x088F64D4u, func_088F64D4, Void, (Game &game, u32 self, float kOne)) {
     float kept_f0 = 0.0f;
-    for (u32 offset = 0u; offset < 0xCu; offset += 4u) { kept_f0 = float_at(game, a0 + offset); if (f0 < kept_f0) put(game, a0 + offset, bits_of(f0)); }
+    for (u32 offset = 0u; offset < 0xCu; offset += 4u) { kept_f0 = float_at(game, self + offset); if (kOne < kept_f0) put(game, self + offset, bits_of(kOne)); }
 }
 
 // 0x088F6518: fills the parameter block at a0 with the constants of the original (bit patterns: 9.8 at +0, then +4..+0x20), then calls

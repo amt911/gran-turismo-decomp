@@ -28,9 +28,9 @@ GT_FUNCTION(0x08AE4778u, func_08AE4778, Void, (Game &game, Ptr<Object_08AE3678> 
     func_08AE85E8(game, static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(object->f1A)))), frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08AE4A7Cu, func_08AE4A7C, Word, (Game &game, Ptr<Object_08AE3158>, Ptr<Object_08AE3678> a1, u32 a2)) {
+GT_FUNCTION(0x08AE4A7Cu, func_08AE4A7C, Word, (Game &game, Ptr<Object_08AE3158>, Ptr<Object_08AE3678> object, u32 a2)) {
     u32 kept_v1 = 0u;
-    kept_v1 = (a1->fB + 1u) << 24;
+    kept_v1 = (object->fB + 1u) << 24;
     return a2 | kept_v1;
 }
 
@@ -78,13 +78,13 @@ GT_FUNCTION(0x08AE56D8u, func_08AE56D8, Void, (Game &game, Ptr<Object_08AE3158> 
     }
 }
 
-GT_FUNCTION(0x08AE5BDCu, func_08AE5BDC, Void, (Game &game, Ptr<Object_08AE3678> a0, u32 a1)) {
+GT_FUNCTION(0x08AE5BDCu, func_08AE5BDC, Void, (Game &game, Ptr<Object_08AE3678> self, u32 operand)) {
     u32 answer = 0u;
     GT_FRAME(0x10u);
-    low_word_before(game, a0->f34); answer = a0->f34;
+    low_word_before(game, self->f34); answer = self->f34;
     {
                                                                    u32 target = answer;
-                                                                   call_address(game, target, {a0, a1});
+                                                                   call_address(game, target, {self, operand});
                                                                }
 }
 
@@ -172,13 +172,13 @@ GT_FUNCTION(0x08AE6520u, func_08AE6520, Word, (Game &game)) {
     return result;
 }
 
-GT_FUNCTION(0x08AE65FCu, func_08AE65FC, Word, (Game &game, Ptr<Object_08AE65FC> a0)) {
-    a0->f5 = 0x40u;
-    a0->f3 = 0x80u;
-    a0->f0 = 0u;
-    a0->f1 = 0u;
-    a0->f2 = 0x80u;
-    a0->f4 = 0x40u;
+GT_FUNCTION(0x08AE65FCu, func_08AE65FC, Word, (Game &game, Ptr<Object_08AE65FC> self)) {
+    self->f5 = 0x40u;
+    self->f3 = 0x80u;
+    self->f0 = 0u;
+    self->f1 = 0u;
+    self->f2 = 0x80u;
+    self->f4 = 0x40u;
     return 0xFFFFFF80u;
 }
 
@@ -326,11 +326,11 @@ GT_FUNCTION(0x08AE69F4u, func_08AE69F4, Word, (Game &game, u32 flag, u32 value))
     return slot->f8;
 }
 
-// 0x08AE6E94: walks the list from node = word(a0 + 4) along word(node + 4) while word(node + 8) is non-negative. The first node whose
+// 0x08AE6E94: walks the list from node = word(list + 4) along word(node + 4) while word(node + 8) is non-negative. The first node whose
 // signed half at +0x14 equals a1 is handed to 0x08AE6DCC(node, a1), whose result is returned; otherwise v0 is the last link test.
-GT_FUNCTION(0x08AE6E94u, func_08AE6E94, Void, (Game &game, Ptr<Object_08AE6BCC> a0, u32 key)) {
+GT_FUNCTION(0x08AE6E94u, func_08AE6E94, Void, (Game &game, Ptr<Object_08AE6BCC> list, u32 key)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08AE6DCC> node = a0->f4;
+    Ptr<Object_08AE6DCC> node = list->f4;
     u32 linkTest = node->f8;
     if (static_cast<s32>(linkTest) < 0) node = 0u;
     while (node != 0u) {

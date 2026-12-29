@@ -42,23 +42,23 @@ GT_FUNCTION(0x08A09268u, func_08A09268, Word, (Game &game)) {
 }
 
 // self: stores 1.0f at self+0, +4, +8, +0xC and -1 at self+0x10, then jumps to 0x08A0B09C.
-GT_FUNCTION(0x08A0B0CCu, func_08A0B0CC, Void, (Game &game, Ptr<Object_08A0B050> self, u32 a1)) {
+GT_FUNCTION(0x08A0B0CCu, func_08A0B0CC, Void, (Game &game, Ptr<Object_08A0B050> self, u32 key)) {
     self->f0 = 1.0f;
     self->f4 = 1.0f;
     self->f8 = 1.0f;
     self->fC = 1.0f;
     self->f10 = 0xFFFFFFFFu;
-    func_08A0B09C(game, self, a1);
+    func_08A0B09C(game, self, key);
 }
 
 // self: stores 1.0f at self+0, +4, +8, +0xC and -1 at self+0x10, then jumps to 0x08A0B09C.
-GT_FUNCTION(0x08A0B0F0u, func_08A0B0F0, Void, (Game &game, Ptr<Object_08A0B050> self, u32 a1)) {
+GT_FUNCTION(0x08A0B0F0u, func_08A0B0F0, Void, (Game &game, Ptr<Object_08A0B050> self, u32 key)) {
     self->f0 = 1.0f;
     self->f4 = 1.0f;
     self->f8 = 1.0f;
     self->fC = 1.0f;
     self->f10 = 0xFFFFFFFFu;
-    func_08A0B09C(game, self, a1);
+    func_08A0B09C(game, self, key);
 }
 
 // Tail-calls 0x08A0BADC(1, 0xFFFF).

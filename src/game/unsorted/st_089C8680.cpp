@@ -123,15 +123,15 @@ GT_FUNCTION(0x089C8818u, func_089C8818, Void, (Game &game, u32 out, Ptr<u32> fir
     release_string_071(game.rt, game.ctx, result, frame.at(0u));
 }
 
-// Only for mode (a2) 2: gets the handle of a1, asks the two objects in the pair at a3 for their strings (virtual +0xC)
+// Only for mode (a2) 2: gets the handle of source, asks the two objects in the pair at a3 for their strings (virtual +0xC)
 // and passes handle and strings to 0x089C8C70.
-GT_FUNCTION(0x089C8EE0u, MManager_loadGpb, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_089C8EE0_3> pair)) {
+GT_FUNCTION(0x089C8EE0u, MManager_loadGpb, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_089C8EE0_3> pair)) {
     GT_FRAME(0x30u);
     if (mode != 2u) {
         return 2u;
     }
     GT_LOCAL(u32, holder, 0xCu);
-    func_089C5850(game, &holder, a1);
+    func_089C5850(game, &holder, source);
     const Ptr<Object_089C8C70> handle = holder;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 first = pair->f0;

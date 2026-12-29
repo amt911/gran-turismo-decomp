@@ -167,9 +167,9 @@ GT_FUNCTION(0x0887DE44u, func_0887DE44, Void, (Game &game, Ptr<Object_0887D38C> 
 }
 
 // Calls 0x08882B20(self, source->field_74) and returns self.
-GT_FUNCTION(0x0887ED1Cu, func_0887ED1C, Word, (Game &game, Ptr<Object_08875418_1> self, Ptr<Object_0887ED1C_1> source, Ptr<u8> a2)) {
+GT_FUNCTION(0x0887ED1Cu, func_0887ED1C, Word, (Game &game, Ptr<Object_08875418_1> self, Ptr<Object_0887ED1C_1> source, Ptr<u8> name)) {
     GT_FRAME(0x10u);
-    func_08882B20(game, self, source->f74, a2);
+    func_08882B20(game, self, source->f74, name);
     return self;
 }
 

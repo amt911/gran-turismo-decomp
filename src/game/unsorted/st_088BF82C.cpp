@@ -277,9 +277,9 @@ GT_FUNCTION(0x088CC058u, func_088CC058, Void, (Game &game, Ptr<Object_088CB910>,
     func_08B4A890(game, output, output, offset);
 }
 
-// Returns the word at +0x38 of the object held at a0+4, or 0 when there is none (the second result word is 0).
-GT_FUNCTION(0x088CE544u, func_088CE544, DoubleWord, (Game &game, Ptr<Object_088CE240> a0)) {
-    const Ptr<Object_088CE240_object> object = a0->f4;
+// Returns the word at +0x38 of the object held at self+4, or 0 when there is none (the second result word is 0).
+GT_FUNCTION(0x088CE544u, func_088CE544, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
+    const Ptr<Object_088CE240_object> object = self->f4;
     u32 value = 0u;
     if (object != 0u) value = object->f38;
     return pair(value, 0u);

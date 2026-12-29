@@ -26,8 +26,8 @@ using namespace st_08937918;
 
 // Address of string `index` in the table at this+4 (count at +4, offsets from +0x10, each string after a 2-byte header), or 0 when
 // the index is out of range.
-GT_FUNCTION(0x08937D90u, func_08937D90, Word, (Game &game, Ptr<Object_08937B28> a0, u32 index)) {
-    const Ptr<Object_08937B60_member> table = a0->f4;
+GT_FUNCTION(0x08937D90u, func_08937D90, Word, (Game &game, Ptr<Object_08937B28> self, u32 index)) {
+    const Ptr<Object_08937B60_member> table = self->f4;
     const u32 count = table->f4;
     const u32 strings = table + 0x10u + count * 4u;
     u32 result = 0u;
@@ -37,8 +37,8 @@ GT_FUNCTION(0x08937D90u, func_08937D90, Word, (Game &game, Ptr<Object_08937B28> 
 
 // Looks `key` up in the table at this+4 (count at +4, 8-byte entries {offset, key} from +0x10) and gives the address of its string
 // (after the entries, past a 2-byte header), or 0 when the key is not there.
-GT_FUNCTION(0x08938018u, func_08938018, Word, (Game &game, Ptr<Object_08937DE8> a0, u32 key)) {
-    const Ptr<Object_08937E20_member> table = a0->f4;
+GT_FUNCTION(0x08938018u, func_08938018, Word, (Game &game, Ptr<Object_08937DE8> self, u32 key)) {
+    const Ptr<Object_08937E20_member> table = self->f4;
     const s32 count = signed_of(table->f4);
     for (s32 index = 0; index < count; ++index) {
         if (table->f10[index].f4 == key) {
@@ -98,10 +98,10 @@ GT_FUNCTION(0x08939A50u, func_08939A50, Word, (Game &game, Ptr<Object_08938E50> 
 }
 
 // When this has no block at +4, takes one from 0x08939178 and, if it starts with the 'GTST' tag, sets it up. Gives 1 when set up.
-GT_FUNCTION(0x08939D50u, func_08939D50, Void, (Game &game, Ptr<Object_08938E50> self, u32 a1)) {
+GT_FUNCTION(0x08939D50u, func_08939D50, Void, (Game &game, Ptr<Object_08938E50> self, u32 attribute)) {
     GT_FRAME(0x10u);
     if (self->f4 == 0u) {
-        const Ptr<Object_08938F18_member> block = func_08939178(game, self, a1);
+        const Ptr<Object_08938F18_member> block = func_08939178(game, self, attribute);
         self->f4 = block;
         if (block != 0u && block->f0 == 0x54535447u) {
             func_08939AE8(game, self);
@@ -167,8 +167,8 @@ GT_FUNCTION(0x0893A2ACu, func_0893A2AC, Void, (Game &game, Ptr<Object_08939F4C> 
 // Ratio of the state's (this+8) +0x5AC value to its +0x57C limit (+0x580 when negative), the limit floored at 9.8. a1, a2, a3, t0
 // and t1 are optional outputs for +0x5AC, +0x5A8, +0x57C, -(+0x580) and +0x594 scaled.
 GT_FUNCTION(0x0893AD80u, func_0893AD80, Float,
-            (Game &game, Ptr<Object_0893AD80> a0, Ptr<float> out_value, Ptr<Object_0893AD80_2> out_second, Ptr<Object_0893AD80_3> out_upper, Ptr<float> out_lower, Ptr<float> out_scaled)) {
-    const Ptr<Object_0893AD80_state> state = a0->f8;
+            (Game &game, Ptr<Object_0893AD80> child, Ptr<float> out_value, Ptr<Object_0893AD80_2> out_second, Ptr<Object_0893AD80_3> out_upper, Ptr<float> out_lower, Ptr<float> out_scaled)) {
+    const Ptr<Object_0893AD80_state> state = child->f8;
     const float value = state->f5AC;
     if (out_value != 0u) *out_value = value;
     if (out_second != 0u) out_second->f0 = state->f5A8;

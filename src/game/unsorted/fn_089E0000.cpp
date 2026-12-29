@@ -110,8 +110,8 @@ GT_FUNCTION(0x089E0478u, func_089E0478, Word, (Game &game, Ptr<Object_089E0478> 
     return func_089A5614(game, handle, name, (options >> 3) & 1u, (options >> 2) & 1u, (options >> 1) & 1u);
 }
 
-GT_FUNCTION(0x089E04ECu, func_089E04EC, Word, (Game &game, Ptr<Object_089E04EC> a0)) {
-    a0->f228 = 1u;
+GT_FUNCTION(0x089E04ECu, func_089E04EC, Word, (Game &game, Ptr<Object_089E04EC> self)) {
+    self->f228 = 1u;
     return 1u;
 }
 
@@ -266,30 +266,30 @@ GT_FUNCTION(0x089E1144u, func_089E1144, Word, (Game &game, u32 self, u32 name)) 
     return func_089E1058(game, self, name);
 }
 
-GT_FUNCTION(0x089E1184u, func_089E1184, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A0816C(game, a0, a1);
+GT_FUNCTION(0x089E1184u, func_089E1184, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A0816C(game, target, source);
 }
 
-GT_FUNCTION(0x089E118Cu, func_089E118C, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A0816C(game, a0, a1);
+GT_FUNCTION(0x089E118Cu, func_089E118C, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A0816C(game, target, source);
 }
 
-GT_FUNCTION(0x089E1194u, func_089E1194, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A0815C(game, a0, a1);
+GT_FUNCTION(0x089E1194u, func_089E1194, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A0815C(game, target, source);
 }
 
-GT_FUNCTION(0x089E119Cu, func_089E119C, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A0815C(game, a0, a1);
+GT_FUNCTION(0x089E119Cu, func_089E119C, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A0815C(game, target, source);
 }
 
 // Calls a float getter of the script object and sets two values (1.0 and the result) on the target.
-GT_FUNCTION(0x089E11A4u, func_089E11A4, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_089E11A4_3> holder)) {
+GT_FUNCTION(0x089E11A4u, func_089E11A4, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_089E11A4_3> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_089E0550_2, local_4, 4u);
     GT_LOCAL(Object_089E0550_2, local_C, 0xCu);
     if (static_cast<s32>(count) <= 0) return;
-    func_089E1104(game, address_of(local_0), a1);
+    func_089E1104(game, address_of(local_0), source);
     const Ptr<Object_089E11A4_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089E11A4_table> table = object->f0;
@@ -357,8 +357,8 @@ GT_FUNCTION(0x089E1ABCu, func_089E1ABC, Void, (Game &game, Ptr<Object_089E1ABC> 
 // func_089A50A0(temp, func_089BD4DC(self), &string, bit 3, bit 2, bit 1 of self->+0x1B0); the result is assigned to the
 // copy. Then under the lock 0x08CF55FC the three copies are assigned back (skipped when they are the same objects),
 // self->+0x224 = 1, and the copies are destroyed.
-GT_FUNCTION(0x089E1C90u, func_089E1C90, Word, (Game &game, Ptr<Object_089E1C90> self, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x089E1C90u, func_089E1C90, Word, (Game &game, Ptr<Object_089E1C90> self, u32 force)) {
+    const u32 flag = force & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

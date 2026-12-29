@@ -26,9 +26,9 @@ using namespace st_08B3A5E8_r183;
 // Manager dispatch for self with a1..a3, flags t0/t1 and the excluded id t2:t3: virtual +0xA4 and +0xA0 decide between
 // stopping, 0x08B429D0, or a walk of the entry list at self + 0x8DC that counts 0x08B40950's answers. Returns 0 or 1.
 GT_FUNCTION(0x08B42A90u, func_08B42A90, Word,
-            (Game &game, Ptr<Object_08B08450> self, u32 command, Ptr<u8> data, u32 extra, u32 forward_word, u32 a5, u32 id_low, u32 id_high)) {
+            (Game &game, Ptr<Object_08B08450> self, u32 command, Ptr<u8> data, u32 extra, u32 forward_word, u32 option_word, u32 id_low, u32 id_high)) {
     const u32 forward = forward_word & 0xFFu;
-    const u32 option = a5 & 0xFFu;
+    const u32 option = option_word & 0xFFu;
     GT_FRAME(0x40u);
     put(game, frame.at(0xCu), option);
     if (call_virtual(game, self, 0xA4u, {self, command, data, extra, forward_word, option}).v0 == 0u) {
@@ -248,10 +248,10 @@ GT_FUNCTION(0x08B44528u, func_08B44528, Word, (Game &game, Ptr<Object_08B08450> 
     return result;
 }
 
-// a0 = self, a1 = id (low halfword): when self + 0x38 is empty, 0x08B3FA98(buffer), virtual +0x54(self, id, buffer, 1)
+// a0 = self, id_word = id (low halfword): when self + 0x38 is empty, 0x08B3FA98(buffer), virtual +0x54(self, id, buffer, 1)
 // and, if that answer is not negative, virtual +0x80(self, answer) stored at +0x38. Returns 1 when a handle was stored, else 0.
-GT_FUNCTION(0x08B48308u, func_08B48308, Word, (Game &game, Ptr<Object_08B48308> self, u32 a1)) {
-    const u32 id = a1 & 0xFFFFu;
+GT_FUNCTION(0x08B48308u, func_08B48308, Word, (Game &game, Ptr<Object_08B48308> self, u32 id_word)) {
+    const u32 id = id_word & 0xFFFFu;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B3F7CC, local_0, 0u);
     if (self->f38 == 0u) {

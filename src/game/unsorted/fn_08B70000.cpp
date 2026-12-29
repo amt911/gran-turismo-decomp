@@ -417,12 +417,12 @@ GT_FUNCTION(0x08B726FCu, func_08B726FC, Word, (Game &game, Ptr<Object_08B63574_1
     return self->f4E0;
 }
 
-// 0x08B72704 (a0 = code, a1 = argument): dispatch on the low byte / 0x70 group; 0 for 0xFF, 0x50 and
+// 0x08B72704 (code_word = code, a1 = argument): dispatch on the low byte / 0x70 group; 0 for 0xFF, 0x50 and
 // the 0 / 0x10 groups, a tail call for 0x20 / 0x40 / 0x30, and a 0x08B77B04 tick before the 0x60 /
 // 0x70 default (which tail-calls 0x08B726FC).
-GT_FUNCTION(0x08B72704u, func_08B72704, Word, (Game &game, u32 a0, Ptr<Object_08B63574_1> argument_value)) {
+GT_FUNCTION(0x08B72704u, func_08B72704, Word, (Game &game, u32 code_word, Ptr<Object_08B63574_1> argument_value)) {
     GT_FRAME(0x10u);
-    const u32 code = a0 & 0xFFu;
+    const u32 code = code_word & 0xFFu;
     if (code == 0xFFu) { return 0u;  }
     const u32 group = code & 0x70u;
     if (group == 0x20u) { frame.close();
@@ -440,7 +440,7 @@ GT_FUNCTION(0x08B72704u, func_08B72704, Word, (Game &game, u32 a0, Ptr<Object_08
     return func_08B726FC(game, argument_value);
 }
 
-GT_FUNCTION(0x08B727D8u, func_08B727D8, Word, (Game &game, u32 source, Ptr<Object_08B727D8_1> a1)) {
+GT_FUNCTION(0x08B727D8u, func_08B727D8, Word, (Game &game, u32 source, Ptr<Object_08B727D8_1> object)) {
     u32 result = 0u;
     u32 value = 0u;
     u32 shift = 0u;
@@ -453,7 +453,7 @@ GT_FUNCTION(0x08B727D8u, func_08B727D8, Word, (Game &game, u32 source, Ptr<Objec
     } while (static_cast<s32>(static_cast<s8>(byte)) < 0);
     if (shift < 0x20u && (byte & 0x40u) != 0u) value |= 0xFFFFFFFFu << (shift & 31u);
     result = source;
-    a1->f0 = value;
+    object->f0 = value;
     return result;
 }
 
@@ -474,11 +474,11 @@ GT_FUNCTION(0x08B72A24u, func_08B72A24, Word, (Game &game, Ptr<Object_08B72A24> 
     return self->f4D4;
 }
 
-// 0x08B72A2C: 0x08B7721C(a0 - 1, &out) fills the word at sp + 8; the function returns 0 when that call returned 0
+// 0x08B72A2C: 0x08B7721C(self - 1, &out) fills the word at sp + 8; the function returns 0 when that call returned 0
 // and the filled word otherwise (the asm's `movz v1, zero, v0`).
-GT_FUNCTION(0x08B72A2Cu, func_08B72A2C, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B72A2Cu, func_08B72A2C, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
-    const u32 found = func_08B7721C(game, a0 - 1u, frame.at(0x0u));
+    const u32 found = func_08B7721C(game, self - 1u, frame.at(0x0u));
     const u32 out = word(game, frame.at(0x8u));
     return found == 0u ? 0u : out;
 }

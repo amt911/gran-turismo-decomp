@@ -433,24 +433,24 @@ GT_FUNCTION(0x088BB4B8u, func_088BB4B8, Float, (Game &game, u32 kind, Ptr<Object
 
 // func_088BB57C(this): the C library rand() step on the u16 seed at +0x68:
 // seed = ((seed * 1103515245 + 12345) >> 16) & 0x7FFF.
-GT_FUNCTION(0x088BB57Cu, func_088BB57C, Word, (Game &game, Ptr<Object_088BB57C> a0)) {
-    const u32 seed = a0->f68;
+GT_FUNCTION(0x088BB57Cu, func_088BB57C, Word, (Game &game, Ptr<Object_088BB57C> self)) {
+    const u32 seed = self->f68;
     const u32 next = ((seed * 1103515245u + 12345u) >> 16) & 0x7FFFu;
-    a0->f68 = static_cast<u16>(next);
+    self->f68 = static_cast<u16>(next);
     return next;
 }
 
 // func_088BB5A0(this) -> the next value of the 15-bit random generator at +0x6A
 // (x = x * 0x41C64E6D + 0x3039, bits 16..30 kept — the ANSI C rand constants).
-GT_FUNCTION(0x088BB5A0u, func_088BB5A0, Void, (Game &game, Ptr<Object_088BB57C> a0)) {
-    const u32 seed = a0->f6A;
+GT_FUNCTION(0x088BB5A0u, func_088BB5A0, Void, (Game &game, Ptr<Object_088BB57C> state)) {
+    const u32 seed = state->f6A;
     const u32 next = ((seed * 0x41C64E6Du + 0x3039u) >> 16) & 0x7FFFu;
-    a0->f6A = static_cast<u16>(next);
+    state->f6A = static_cast<u16>(next);
 }
 
-// Reads the halfword at a0+0x68: v0 = bits 8-14 (`ext`), v1 = the low byte; f0 = ((high / 2) + (low / 256) - 1) * 2 * f12.
-GT_FUNCTION(0x088BB5ECu, func_088BB5EC, Float, (Game &game, Ptr<Object_088BB57C> a0, float f0)) {
-    const u32 half = a0->f68;
+// Reads the halfword at self+0x68: v0 = bits 8-14 (`ext`), v1 = the low byte; f0 = ((high / 2) + (low / 256) - 1) * 2 * f12.
+GT_FUNCTION(0x088BB5ECu, func_088BB5EC, Float, (Game &game, Ptr<Object_088BB57C> self, float f0)) {
+    const u32 half = self->f68;
     const u32 low = half & 0xFFu;
     const u32 high = (half >> 8) & 127u;
     const float scaled_high = hot::psp_mul(static_cast<float>(static_cast<s32>(high)), std::bit_cast<float>(0x3C000000u));
@@ -526,14 +526,14 @@ GT_FUNCTION(0x088BBB68u, func_088BBB68, Word, (Game &game, Ptr<u32>, Ptr<Object_
 }
 
 // func_088BBB98(this) -> whether this->ptr24's byte at +0x6E is 60 or more.
-GT_FUNCTION(0x088BBB98u, func_088BBB98, Word, (Game &game, Ptr<Object_088BBB98> a0)) {
-    return a0->f24->f6E >= 0x3Cu ? 1u : 0u;
+GT_FUNCTION(0x088BBB98u, func_088BBB98, Word, (Game &game, Ptr<Object_088BBB98> self)) {
+    return self->f24->f6E >= 0x3Cu ? 1u : 0u;
 }
 
-GT_FUNCTION(0x088BBBACu, func_088BBBAC, Float, (Game &game, Ptr<u32>, Ptr<Object_088BBBAC_1> a1, Ptr<Object_088BBBAC_2> out)) {
+GT_FUNCTION(0x088BBBACu, func_088BBBAC, Float, (Game &game, Ptr<u32>, Ptr<Object_088BBBAC_1> object, Ptr<Object_088BBBAC_2> out)) {
     // Clamps the entry's time (kinds 3 and 4), reports in *a2 whether the clock has reached it.
-    const Ptr<Object_088BBBAC_entry> entry = a1->f24;
-    const Ptr<Object_088BBBAC_context> context = address_of(a1->f4);
+    const Ptr<Object_088BBBAC_entry> entry = object->f24;
+    const Ptr<Object_088BBBAC_context> context = address_of(object->f4);
     const u32 kind = entry->f12;
     float time = entry->f1C;
     u32 reached = 0u;
@@ -552,9 +552,9 @@ GT_FUNCTION(0x088BBBACu, func_088BBBAC, Float, (Game &game, Ptr<u32>, Ptr<Object
 
 // func_088BBC40(this) -> the virtual +0x18 of the object at +0x1C, with the byte at +0x10 of the
 // object at +0x24.
-GT_FUNCTION(0x088BBC40u, func_088BBC40, Word, (Game &game, Ptr<Object_088BBC40> a0)) {
-    const Ptr<Object_088BBC40_object> object = a0->f1C;
-    const u32 value = a0->f24->f10;
+GT_FUNCTION(0x088BBC40u, func_088BBC40, Word, (Game &game, Ptr<Object_088BBC40> self)) {
+    const Ptr<Object_088BBC40_object> object = self->f1C;
+    const u32 value = self->f24->f10;
     GT_FRAME(0x10u);
     return call_pointer(game, object->f0->f18, {object, value}).v0;
 }
@@ -562,11 +562,11 @@ GT_FUNCTION(0x088BBC40u, func_088BBC40, Word, (Game &game, Ptr<Object_088BBC40> 
 // func_088BBC70(self, count, ...): func_088C50B8(hash, self->+0x1C, byte at self->+0x24 + 0x10) starts a hash over
 // self->+0x24->+0x11 words, func_088C5324 feeds it `count` times and func_088C50C4 finishes it. A negative count skips the
 // loop and only finishes.
-GT_FUNCTION(0x088BBC70u, func_088BBC70, Word, (Game &game, Ptr<Object_088BBC40> a0, s32 count)) {
-    const Ptr<Object_088BBC70_inner> inner = a0->f24;
+GT_FUNCTION(0x088BBC70u, func_088BBC70, Word, (Game &game, Ptr<Object_088BBC40> self, s32 count)) {
+    const Ptr<Object_088BBC70_inner> inner = self->f24;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_088C50B8, hash, 0u);
-    func_088C50B8(game, &hash, a0->f1C, inner->f10);
+    func_088C50B8(game, &hash, self->f1C, inner->f10);
     u32 value = inner->f11 - 1u;
     if (count >= 0) {
         const u32 last = hash.f0;

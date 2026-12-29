@@ -25,10 +25,10 @@ namespace gt::game {
 using namespace structured;
 
 // Checks a stored checksum: 1 when the byte-swapped word at a0 equals the crc32 of the a2 (t0) bytes at a3, else 0.
-GT_FUNCTION(0x0890AE00u, func_0890AE00, Word, (Game &game, Ptr<Object_0890AE00> checksum, Ptr<u8> a1, u32 a2, Ptr<u8> data, u32 length)) {
+GT_FUNCTION(0x0890AE00u, func_0890AE00, Word, (Game &game, Ptr<Object_0890AE00> checksum, Ptr<u8> buffer, u32 a2, Ptr<u8> data, u32 length)) {
     GT_FRAME(0x10u);
     const u32 stored = checksum->f0;
-    const u32 seed = gt_game_crc32(game, 0u, a1, a2);
+    const u32 seed = gt_game_crc32(game, 0u, buffer, a2);
     const u32 crc = gt_game_crc32(game, seed, data, length);
     return __builtin_bswap32(stored) == crc ? 1u : 0u;
 }
@@ -92,11 +92,11 @@ GT_FUNCTION(0x0890EF6Cu, func_0890EF6C, Word, (Game &game, Ptr<Object_0890EF6C> 
 
 // Updates the state in a0 from the source object in a2 and pushes it to the target in a1: on a new source value (or a
 // negative byte +0x28) resets the parameters at +8..+0x14, then hands the source's three vectors and +8 to the target.
-GT_FUNCTION(0x0890FAD0u, func_0890FAD0, Void, (Game &game, Ptr<Object_0890F90C> object, Ptr<Object_0890F664_1> target, u32 source, float f0)) {
+GT_FUNCTION(0x0890FAD0u, func_0890FAD0, Void, (Game &game, Ptr<Object_0890F90C> object, Ptr<Object_0890F664_1> target, u32 source, float scale)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Vector4, local_C, 0xCu);
-    const u32 value = call_virtual(game, source, 0x24u, {source}, {f0}).v0;
+    const u32 value = call_virtual(game, source, 0x24u, {source}, {scale}).v0;
     const s32 state = object->f28;
     const u32 previous = object->f80;
     object->f80 = value;
@@ -185,11 +185,11 @@ GT_FUNCTION(0x08911594u, func_08911594, Void, (Game &game, Ptr<Object_08911594> 
     func_08B4A5E8(game, address_of(sum->f0), 1.0f / static_cast<float>(count));
 }
 
-// Calls 0x08911D88(a0, a1, a2), then tail-calls virtual +8 of the object *a1 with (object, 0, a2) when there is one.
-GT_FUNCTION(0x08911F48u, func_08911F48, Void, (Game &game, Ptr<Object_08911D88> a0, Ptr<Object_08911D88_1> holder, u32 extra)) {
+// Calls 0x08911D88(self, a1, a2), then tail-calls virtual +8 of the object *a1 with (object, 0, a2) when there is one.
+GT_FUNCTION(0x08911F48u, func_08911F48, Void, (Game &game, Ptr<Object_08911D88> self, Ptr<Object_08911D88_1> holder, u32 extra)) {
     {
         GT_FRAME(0x10u);
-        func_08911D88(game, a0, holder);
+        func_08911D88(game, self, holder);
     }
     const Ptr<Object_08911D88_answer> object = holder->f0;
     if (object == 0u) return;
@@ -251,16 +251,16 @@ GT_FUNCTION(0x08916A50u, func_08916A50, Void, (Game &game, Ptr<Object_08916A50> 
     object->f10 = 0u;
 }
 
-// Forwards to 0x089280D8 with element a1 of the pointer array at a0+8 and the argument a2.
-GT_FUNCTION(0x08917E30u, func_08917E30, Void, (Game &game, Ptr<Object_08917E30> table, u32 index, Ptr<Object_08917E30_2> a2)) {
+// Forwards to 0x089280D8 with element a1 of the pointer array at a0+8 and the argument source.
+GT_FUNCTION(0x08917E30u, func_08917E30, Void, (Game &game, Ptr<Object_08917E30> table, u32 index, Ptr<Object_08917E30_2> source)) {
     const Ptr<Object_0891FC34_3> element = table->f8[index];
-    func_089280D8(game, element, a2);
+    func_089280D8(game, element, source);
 }
 
-// Forwards to 0x089272FC with element a1 of the pointer array at a0+8 and the argument a2.
-GT_FUNCTION(0x08917E5Cu, func_08917E5C, Void, (Game &game, Ptr<Object_08917E5C> table, u32 index, u32 a2)) {
+// Forwards to 0x089272FC with element a1 of the pointer array at a0+8 and the argument value.
+GT_FUNCTION(0x08917E5Cu, func_08917E5C, Void, (Game &game, Ptr<Object_08917E5C> table, u32 index, u32 value)) {
     const Ptr<Object_089272FC> element = table->f8[index];
-    func_089272FC(game, element, a2);
+    func_089272FC(game, element, value);
 }
 
 } // namespace gt::game

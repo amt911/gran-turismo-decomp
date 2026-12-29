@@ -54,12 +54,12 @@ void shared_box(Game &game, u32 self, u32 value, u32 vtable) {
 
 // Member-function-pointer call, then a member-function-pointer tail call (37 instructions). this[0x14] / this[0x18] is the first pointer to member function
 // {function, adjust} (adjust bit 0: virtual, so `function` is a vtable offset; adjust >> 1 is added to the object), this[0x1C] / this[0x20] the second.
-// a2 = the address of the object pointer. The first call is callee(object + adjust >> 1, adjust, object, function, callee) and returns a pointer p; the tail call
+// target_holder = the address of the object pointer. The first call is callee(object + adjust >> 1, adjust, object, function, callee) and returns a pointer p; the tail call
 // is target(p + adjust2 >> 1, p) with t9 = target. The registers v0 / v1 are left as the original leaves them for the tail callee.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the virtual forms (bit 0 of the first adjust: the `bnez` lands on
 // `lw v0, 0(a0)` and the callee is *(*receiver + function); bit 0 of the second: the `beqz` is not taken, v1 = this[0x1C] is loaded before the vtable word and the
 // target is *(*a0 + v1), then the `j` into the shared epilogue); the routes only take the plain pointers.
-u32 ptmf_tail(Game &game, u32 self, u32 a2) {
+u32 ptmf_tail(Game &game, u32 self, u32 target_holder) {
     u32 target;
     u32 receiver_next;
     u32 result;
@@ -69,7 +69,7 @@ u32 ptmf_tail(Game &game, u32 self, u32 a2) {
         GT_FRAME(0x10u);
         const u32 adjust = word(game, self + 0x18u);
         const u32 function = word(game, self + 0x14u);
-        const u32 object = word(game, a2);
+        const u32 object = word(game, target_holder);
         const u32 receiver = object + static_cast<u32>((static_cast<s32>(adjust) >> 1));
         u32 callee = function;
         if ((adjust & 1u) != 0u) callee = word(game, word(game, receiver) + function);
@@ -399,8 +399,8 @@ GT_FUNCTION(0x08BF24ECu, func_08BF24EC, Word, (Game &game, u32 self, u32 object,
 }
 
 // func_08BFBCB8 with other constants:
-GT_FUNCTION(0x08BF282Cu, func_08BF282C, Word, (Game &game, Ptr<Object_08BF282C> self, u32, u32 a2)) {
-    return ptmf_tail(game, self, a2);
+GT_FUNCTION(0x08BF282Cu, func_08BF282C, Word, (Game &game, Ptr<Object_08BF282C> self, u32, u32 target_holder)) {
+    return ptmf_tail(game, self, target_holder);
 }
 
 GT_FUNCTION(0x08BF3B14u, func_08BF3B14, Word, (Game &game, Ptr<Object_08BF3AF8> self, u32 object, u32 extra)) {
@@ -425,8 +425,8 @@ GT_FUNCTION(0x08BFB8DCu, func_08BFB8DC, Void, (Game &game, Ptr<Object_08BFA998> 
 }
 
 // func_XXXXXXXX (ptmf_tail): see ptmf_tail.
-GT_FUNCTION(0x08BFBCB8u, func_08BFBCB8, Word, (Game &game, Ptr<Object_08BF282C> self, u32, u32 a2)) {
-    return ptmf_tail(game, self, a2);
+GT_FUNCTION(0x08BFBCB8u, func_08BFBCB8, Word, (Game &game, Ptr<Object_08BF282C> self, u32, u32 target_holder)) {
+    return ptmf_tail(game, self, target_holder);
 }
 
 GT_FUNCTION(0x08BFC460u, func_08BFC460, Word, (Game &game, u32 self, u32 object, u32 extra)) {
@@ -455,8 +455,8 @@ GT_FUNCTION(0x08C03A90u, func_08C03A90, Word, (Game &game, u32 self, u32 object,
     return ptmf_tail_arg_u32(game, self, object, extra);
 }
 
-GT_FUNCTION(0x08C0407Cu, func_08C0407C, Word, (Game &game, Ptr<Object_08BF282C> self, u32, u32 a2)) {
-    return ptmf_tail(game, self, a2);
+GT_FUNCTION(0x08C0407Cu, func_08C0407C, Word, (Game &game, Ptr<Object_08BF282C> self, u32, u32 target_holder)) {
+    return ptmf_tail(game, self, target_holder);
 }
 
 GT_FUNCTION(0x08C04320u, func_08C04320, Word, (Game &game, u32 self, u32 object, u32 extra)) {
@@ -476,8 +476,8 @@ GT_FUNCTION(0x08C0606Cu, func_08C0606C, Word, (Game &game, Ptr<Object_08C04620> 
 }
 
 // func_08BFBCB8 with other constants:
-GT_FUNCTION(0x08C08078u, func_08C08078, Word, (Game &game, Ptr<Object_08BF282C> self, u32, u32 a2)) {
-    return ptmf_tail(game, self, a2);
+GT_FUNCTION(0x08C08078u, func_08C08078, Word, (Game &game, Ptr<Object_08BF282C> self, u32, u32 target_holder)) {
+    return ptmf_tail(game, self, target_holder);
 }
 
 GT_FUNCTION(0x08C08BD4u, func_08C08BD4, Word, (Game &game, u32 self, u32 object, u32 extra)) {
@@ -492,8 +492,8 @@ GT_FUNCTION(0x08C097CCu, func_08C097CC, Word, (Game &game, u32 self, u32 object,
     return ptmf_tail_arg_u32(game, self, object, extra);
 }
 
-GT_FUNCTION(0x08C0A058u, func_08C0A058, Word, (Game &game, Ptr<Object_08BF282C> self, u32, u32 a2)) {
-    return ptmf_tail(game, self, a2);
+GT_FUNCTION(0x08C0A058u, func_08C0A058, Word, (Game &game, Ptr<Object_08BF282C> self, u32, u32 target_holder)) {
+    return ptmf_tail(game, self, target_holder);
 }
 
 GT_FUNCTION(0x08C0DD50u, func_08C0DD50, Void, (Game &game, Ptr<Object_0896BF44> owner, u32 node)) {
@@ -516,8 +516,8 @@ GT_FUNCTION(0x08C132E8u, func_08C132E8, Word, (Game &game, u32 self, u32 object,
     return ptmf_tail_arg_u32(game, self, object, extra);
 }
 
-GT_FUNCTION(0x08C148D0u, func_08C148D0, Word, (Game &game, Ptr<Object_08BF282C> self, u32, u32 a2)) {
-    return ptmf_tail(game, self, a2);
+GT_FUNCTION(0x08C148D0u, func_08C148D0, Word, (Game &game, Ptr<Object_08BF282C> self, u32, u32 target_holder)) {
+    return ptmf_tail(game, self, target_holder);
 }
 
 GT_FUNCTION(0x08C1572Cu, func_08C1572C, Word, (Game &game, u32 self, u32 object, u32 extra)) {

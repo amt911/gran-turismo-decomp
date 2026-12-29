@@ -34,14 +34,14 @@ u32 compare_with_virtual(Game &game, u32 self, u32 other, u32 absent) {
     return result;
 }
 
-u32 make_listener(Game &game, u32 a0, u32 a1, u32 factory, u32 vtable) {
+u32 make_listener(Game &game, u32 initialize, u32 priority, u32 factory, u32 vtable) {
     u32 answer = 0u;
     GT_FRAME(0x10u);
     answer = 1u;
-    if (a0 == 1u) {
+    if (initialize == 1u) {
         low_word_before(game, 0xFFFFu); answer = 0xFFFFu;
-        if (a1 == 0xFFFFu) {
-            const u32 object = call_address(game, factory, {a0, a1}).v0;
+        if (priority == 0xFFFFu) {
+            const u32 object = call_address(game, factory, {initialize, priority}).v0;
             put(game, object + 8u, func_08B9BF48(game));
             put(game, object + 4u, vtable);
             answer = vtable;
@@ -52,24 +52,24 @@ u32 make_listener(Game &game, u32 a0, u32 a1, u32 factory, u32 vtable) {
 
 } // namespace
 
-GT_FUNCTION(0x0886A950u, func_0886A950, Word, (Game &game, u32 a0, Ptr<u8> a1)) {
-    return compare_with_virtual(game, a0, a1, 0u);
+GT_FUNCTION(0x0886A950u, func_0886A950, Word, (Game &game, u32 self, Ptr<u8> a1)) {
+    return compare_with_virtual(game, self, a1, 0u);
 }
 
-GT_FUNCTION(0x0886AE8Cu, func_0886AE8C, Word, (Game &game, Ptr<Object_08854CAC> a0, Ptr<u8> a1)) {
-    return compare_with_virtual(game, a0, a1, 1u);
+GT_FUNCTION(0x0886AE8Cu, func_0886AE8C, Word, (Game &game, Ptr<Object_08854CAC> self, Ptr<u8> a1)) {
+    return compare_with_virtual(game, self, a1, 1u);
 }
 
-GT_FUNCTION(0x088F29ECu, func_088F29EC, Word, (Game &game, u32 a0, u32 a1)) {
-    return make_listener(game, a0, a1, 0x08BB9194u, text_08CA0B70);
+GT_FUNCTION(0x088F29ECu, func_088F29EC, Word, (Game &game, u32 initialize, u32 priority)) {
+    return make_listener(game, initialize, priority, 0x08BB9194u, text_08CA0B70);
 }
 
-GT_FUNCTION(0x088F4104u, func_088F4104, Word, (Game &game, u32 a0, u32 a1)) {
-    return make_listener(game, a0, a1, 0x08BB9194u, text_08CA0B88);
+GT_FUNCTION(0x088F4104u, func_088F4104, Word, (Game &game, u32 initialize, u32 priority)) {
+    return make_listener(game, initialize, priority, 0x08BB9194u, text_08CA0B88);
 }
 
-GT_FUNCTION(0x089062A8u, func_089062A8, Word, (Game &game, u32 a0, u32 a1)) {
-    return make_listener(game, a0, a1, 0x08BBD4A4u, text_08CA1660);
+GT_FUNCTION(0x089062A8u, func_089062A8, Word, (Game &game, u32 initialize, u32 priority)) {
+    return make_listener(game, initialize, priority, 0x08BBD4A4u, text_08CA1660);
 }
 
 // 0x08AAB760: formats a1's sign-extended byte with 0x08B37640(sp, 0x08CB3190, it) and 0x08B35F60(sp), passes the text to

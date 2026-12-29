@@ -108,20 +108,20 @@ GT_FUNCTION(0x08A1C264u, func_08A1C264, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     gt_core_holder_destroy(game, &made);
 }
 
-GT_FUNCTION(0x08A1C310u, func_08A1C310, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x08A1C310u, func_08A1C310, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x08A1C318u, func_08A1C318, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x08A1C318u, func_08A1C318, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x08A1C320u, func_08A1C320, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x08A1C320u, func_08A1C320, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
-GT_FUNCTION(0x08A1C328u, func_08A1C328, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x08A1C328u, func_08A1C328, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
 GT_FUNCTION(0x08A1C330u, func_08A1C330, Void, (Game &game, Ptr<u32> out, u32 source)) {
@@ -140,10 +140,10 @@ GT_FUNCTION(0x08A1C370u, func_08A1C370, Void, (Game &game, Ptr<u32> out, u32 sou
 }
 
 // 0x08A1C3B0: 0x08A1C370(scope), 0x08A1C0F4(scope) -> 0x08A1C0FC.
-GT_FUNCTION(0x08A1C3B0u, MUsbPspCommPSP_endUSBExportData, Word, (Game &game, u32, u32 a1)) {
+GT_FUNCTION(0x08A1C3B0u, MUsbPspCommPSP_endUSBExportData, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A1C370(game, &local_0, a1);
+    func_08A1C370(game, &local_0, source);
     const Ptr<Object_08A1C0F4> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A1C0F4(game, object);
@@ -156,10 +156,10 @@ GT_FUNCTION(0x08A1C3B0u, MUsbPspCommPSP_endUSBExportData, Word, (Game &game, u32
 // word through 0x08A5BB7C(0x08CAA224), unwrap it with 0x08A1C0F4, destroy the temporary, turn the result into text
 // with 0x08A1C11C, build the message at sp through 0x08A85B1C(sp, text), assign it to a0 and destroy sp.
 // v0 = the last destroy's. Branches: the null holder (the report), and a0 == sp (the assignment is skipped).
-GT_FUNCTION(0x08A1C408u, func_08A1C408, Word, (Game &game, u32 target, u32 a1)) {
+GT_FUNCTION(0x08A1C408u, func_08A1C408, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
-    func_08A1C370(game, temporary, a1);
+    func_08A1C370(game, temporary, source);
     u32 value = word(game, temporary);
     if (value == 0u) gt_core_null_object_check(game);
     value = func_08A1C0F4(game, value);
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08A1C55Cu, func_08A1C55C, Void, (Game &game, Ptr<Object_08A1C49C> 
 }
 
 // Mode 2: builds a text from the arguments through an object's methods; otherwise a default one.
-GT_FUNCTION(0x08A1C704u, MUsbPspCommPSP_beginUSBExportData, Void, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_08A1C704_3> args)) {
+GT_FUNCTION(0x08A1C704u, MUsbPspCommPSP_beginUSBExportData, Void, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_08A1C704_3> args)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08A1C704u, MUsbPspCommPSP_beginUSBExportData, Void, (Game &game, u
         gt_core_holder_destroy(game, &local_4);
         return;
     }
-    func_08A1C370(game, &local_C, a1);
+    func_08A1C370(game, &local_C, source);
     const Ptr<Object_08A1C0F4> owner = local_C;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 found = func_08A1C0F4(game, owner);
@@ -330,20 +330,20 @@ GT_FUNCTION(0x08A1D438u, func_08A1D438, Word, (Game &game, Ptr<Object_08A1D438> 
     return self->f14;
 }
 
-GT_FUNCTION(0x08A1D440u, func_08A1D440, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x08A1D440u, func_08A1D440, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x08A1D448u, func_08A1D448, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x08A1D448u, func_08A1D448, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x08A1D450u, func_08A1D450, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x08A1D450u, func_08A1D450, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
-GT_FUNCTION(0x08A1D458u, func_08A1D458, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x08A1D458u, func_08A1D458, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
 GT_FUNCTION(0x08A1D460u, func_08A1D460, Word, (Game &game, Ptr<u32> out, Ptr<Object_08A1D460_1> source)) {
@@ -468,10 +468,10 @@ GT_FUNCTION(0x08A1EBFCu, MAX_LAPTIME1000_SetFrameModeLetterBox, Void, (Game &)) 
 GT_FUNCTION(0x08A1EC04u, MAX_LAPTIME1000_IsFrameModeLetterBox, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08A1F130u, MAX_LAPTIME1000_GetDipSwitch, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08A1F130u, MAX_LAPTIME1000_GetDipSwitch, Word, (Game &game, u32 value)) {
     GT_FRAME(0x20u);
     {
-        u32 out = a0;
+        u32 out = value;
         u32 slot = frame.at(0x0u);
         adhoc_new_integer_object(game, slot, 0u);
         if (out != slot) gt_core_holder_reset(game, out, word(game, slot));

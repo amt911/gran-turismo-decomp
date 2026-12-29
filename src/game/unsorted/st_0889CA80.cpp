@@ -38,9 +38,9 @@ namespace gt::game {
 using namespace structured;
 using namespace st_0889CA80;
 
-// Locks the heap, clears word +0x30 of the object held at a0, and unlocks the heap in a tail call.
-GT_FUNCTION(0x0889D910u, func_0889D910, Word, (Game &game, Ptr<Object_0889D910> a0)) {
-    const Ptr<Object_0889D910_object> object = a0->f0;
+// Locks the heap, clears word +0x30 of the object held at self, and unlocks the heap in a tail call.
+GT_FUNCTION(0x0889D910u, func_0889D910, Word, (Game &game, Ptr<Object_0889D910> self)) {
+    const Ptr<Object_0889D910_object> object = self->f0;
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, object);
@@ -60,9 +60,9 @@ GT_FUNCTION(0x0889D940u, func_0889D940, Void, (Game &game, Ptr<Object_0889D940> 
 }
 
 // Configures the view at self + 0x30 (mode, byte flag, c), then tail-calls 0x0891570C(view, *a, object).
-GT_FUNCTION(0x0889DC3Cu, func_0889DC3C, Word, (Game &game, Ptr<Object_0889DB2C> self, Ptr<Object_0889DC3C_1> a, u32 object, u32 a3, u32 a4, u32 mode, u32 c)) {
-    const u32 flag = a3 & 0xFFu;
-    const u32 b = a4 & 0xFFu;
+GT_FUNCTION(0x0889DC3Cu, func_0889DC3C, Word, (Game &game, Ptr<Object_0889DB2C> self, Ptr<Object_0889DC3C_1> a, u32 object, u32 flag_word, u32 b_word, u32 mode, u32 c)) {
+    const u32 flag = flag_word & 0xFFu;
+    const u32 b = b_word & 0xFFu;
     const Ptr<Object_0891126C> view = address_of(self->f30);
     {
         GT_FRAME(0x20u);

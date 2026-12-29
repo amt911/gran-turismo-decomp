@@ -45,8 +45,8 @@ GT_FUNCTION(0x08B2F170u, func_08B2F170, Void, (Game &game)) {
 }
 
 // Sets the two words at object + 0x9638 and + 0x963C to -1.
-GT_FUNCTION(0x08B2F44Cu, func_08B2F44C, Word, (Game &game, Ptr<Object_08B2F44C> a0)) {
-    const Ptr<Object_08B2F44C_base> base = address_of(a0->f10000);
+GT_FUNCTION(0x08B2F44Cu, func_08B2F44C, Word, (Game &game, Ptr<Object_08B2F44C> self)) {
+    const Ptr<Object_08B2F44C_base> base = address_of(self->f10000);
     put(game, base - 0x69C8u, 0xFFFFFFFFu);
     put(game, base - 0x69C4u, 0xFFFFFFFFu);
     return 0x10000u;
@@ -100,9 +100,9 @@ GT_FUNCTION(0x08B2F854u, func_08B2F854, Word, (Game &game, Ptr<Object_08B2F44C> 
 
 // 1 when the id at object + 0xC is not negative and sceNetAdhocMatchingSelectTarget (platform::net_adhoc_matching_select_target) with it and the three arguments is not
 // negative either, else 0.
-GT_FUNCTION(0x08B2FE44u, func_08B2FE44, Word, (Game &game, Ptr<Object_08B2F44C> a0, u32 target, u32 option_bytes, u32 option)) {
+GT_FUNCTION(0x08B2FE44u, func_08B2FE44, Word, (Game &game, Ptr<Object_08B2F44C> self, u32 target, u32 option_bytes, u32 option)) {
     GT_FRAME(0x10u);
-    const u32 id = a0->fC;
+    const u32 id = self->fC;
     bool valid = false;
     if (signed_of(id) >= 0) valid = platform::net_adhoc_matching_select_target(game, id, target, option_bytes, option) >= 0;
     return valid ? 1u : 0u;

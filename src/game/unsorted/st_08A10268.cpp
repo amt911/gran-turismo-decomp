@@ -66,11 +66,11 @@ using namespace structured;
 using namespace st_08A10268;
 
 // When a2 > 0: reads a string holder, asks *a3 (virtual +0x3C) and stores whether the answer is non-zero at string+offset.
-static void store_answer_357(Game &game, u32 a1, s32 count, u32 holder, u32 offset) {
+static void store_answer_357(Game &game, u32 source, s32 count, u32 holder, u32 offset) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
-    func_08A12150(game, &local_0, a1);
+    func_08A12150(game, &local_0, source);
     const u32 string = local_0;
     if (string == 0u) gt_core_null_object_check(game);
     const u32 object = word(game, holder);
@@ -113,13 +113,13 @@ GT_FUNCTION(0x08A11D04u, func_08A11D04, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // a2 > 0 enables it; a3 is a holder of the object asked. The yes/no answer goes to byte +0x1D of the string.
-GT_FUNCTION(0x08A12190u, func_08A12190, Void, (Game &game, u32, u32 a1, s32 count, u32 holder)) {
-    store_answer_357(game, a1, count, holder, 0x1Du);
+GT_FUNCTION(0x08A12190u, func_08A12190, Void, (Game &game, u32, u32 source, s32 count, u32 holder)) {
+    store_answer_357(game, source, count, holder, 0x1Du);
 }
 
 // a2 > 0 enables it; a3 is a holder of the object asked. The yes/no answer goes to byte +0x1E of the string.
-GT_FUNCTION(0x08A12218u, func_08A12218, Void, (Game &game, u32, u32 a1, s32 count, u32 holder)) {
-    store_answer_357(game, a1, count, holder, 0x1Eu);
+GT_FUNCTION(0x08A12218u, func_08A12218, Void, (Game &game, u32, u32 source, s32 count, u32 holder)) {
+    store_answer_357(game, source, count, holder, 0x1Eu);
 }
 
 // Refreshes the object in a0: the two scales at +0x1B0/+0x1B4 become the size read by 0x08ACCB50 divided by 512 (1.0
@@ -213,10 +213,10 @@ GT_FUNCTION(0x08A13FC8u, func_08A13FC8, Word, (Game &game, Ptr<Object_08A12AE0> 
     return func_08ACF184(game, g_08CFFAAC, 1u);
 }
 
-// Gives the object at a0+0x18 a value: 0 when the flag in a1 (low byte) is set, otherwise the one 0x089C4FD4 reads
+// Gives the object at a0+0x18 a value: 0 when the flag in flag_word (low byte) is set, otherwise the one 0x089C4FD4 reads
 // from the object fetched by 0x089C9C34.
-GT_FUNCTION(0x08A14374u, func_08A14374, Void, (Game &game, Ptr<Object_08A14374> self, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x08A14374u, func_08A14374, Void, (Game &game, Ptr<Object_08A14374> self, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (flag != 0u) {
@@ -278,13 +278,13 @@ GT_FUNCTION(0x08A14980u, func_08A14980, Word, (Game &game, Ptr<Object_08808D54> 
     return func_08B87108(game, self, text_08CA9AF0, 0x08A14254u);
 }
 
-// When the level in a2 is positive: builds a string from the object referenced by a3 (virtual +0xC) and passes it to
+// When the level in count is positive: builds a string from the object referenced by a3 (virtual +0xC) and passes it to
 // 0x08A142B8 on the object that 0x08A14610 returns in a holder.
-GT_FUNCTION(0x08A1503Cu, MMenuGameObjectManager_setProjectRoot, Void, (Game &game, u32, u32 a1, u32 a2, Ptr<Object_08A1503C_3> reference)) {
+GT_FUNCTION(0x08A1503Cu, MMenuGameObjectManager_setProjectRoot, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08A1503C_3> reference)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, holder, 8u);
     GT_LOCAL(Object_08A142B8_1, text, 4u);
-    if (signed_of(a2) <= 0) return;
+    if (signed_of(count) <= 0) return;
     func_08A14610(game, address_of(holder), a1);
     const Ptr<Object_08A142B8> target = holder;
     if (target == 0u) gt_core_null_object_check(game);

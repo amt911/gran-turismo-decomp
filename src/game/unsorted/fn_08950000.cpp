@@ -38,19 +38,19 @@ GT_FUNCTION(0x089506D8u, func_089506D8, Void, (Game &game, Ptr<Object_089506D8> 
     }
 }
 
-GT_FUNCTION(0x08950770u, func_08950770, Word, (Game &game, Ptr<Object_0893EB08> a0)) {
-    return a0->f13 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08950770u, func_08950770, Word, (Game &game, Ptr<Object_0893EB08> self)) {
+    return self->f13 != 0u ? 1u : 0u;
 }
 
-// 0x08951280 (a0 = dst, a1 = src): three helpers on two 0x110-byte stack blocks, then 0x089511BC on the second with a2 = a1.
-GT_FUNCTION(0x08951280u, func_08951280, Void, (Game &game, Ptr<Object_0893C2C0> a0, Ptr<Object_089511BC_2> a1)) {
+// 0x08951280 (in = dst, out = src): three helpers on two 0x110-byte stack blocks, then 0x089511BC on the second with a2 = out.
+GT_FUNCTION(0x08951280u, func_08951280, Void, (Game &game, Ptr<Object_0893C2C0> in, Ptr<Object_089511BC_2> out)) {
     GT_FRAME(0x230u);
     GT_LOCAL(Object_0894BFA0, first, 0x110u);
     GT_LOCAL(Object_0893EB08, second, 0x20u);
     func_08958324(game, frame.at(0));
-    func_0894C460(game, &first, a0, 0u, 0u);
-    func_0895077C(game, a0, &second, pointer_cast<Object_0895077C_2>(&first));
-    func_089511BC(game, pointer_cast<Object_089511BC>(&second), pointer_cast<Object_089511BC_1>(&first), a1);
+    func_0894C460(game, &first, in, 0u, 0u);
+    func_0895077C(game, in, &second, pointer_cast<Object_0895077C_2>(&first));
+    func_089511BC(game, pointer_cast<Object_089511BC>(&second), pointer_cast<Object_089511BC_1>(&first), out);
 }
 
 // func_08951304(a0, a1, a2 = out, a3): a frame of 0x240 bytes holds two scratch objects (sp + 0 initialised by
@@ -139,21 +139,21 @@ GT_FUNCTION(0x089514A4u, func_089514A4, Void, (Game &game, Ptr<Object_0893C2C0> 
 }
 
 // Templates of their families (the members are the batch 150 rows below).
-GT_FUNCTION(0x089518F4u, func_089518F4, Void, (Game &game, Ptr<u16> a0, u32 a1)) {
-    *a0 = static_cast<u16>(a1);
+GT_FUNCTION(0x089518F4u, func_089518F4, Void, (Game &game, Ptr<u16> a0, u32 value)) {
+    *a0 = static_cast<u16>(value);
 }
 
 // Batch 150 rows (tools.family_rows).
-GT_FUNCTION(0x08951904u, func_08951904, Void, (Game &game, Ptr<Object_08951904> a0, u32 a1)) {
-    a0->f2 = static_cast<u16>(a1);
+GT_FUNCTION(0x08951904u, func_08951904, Void, (Game &game, Ptr<Object_08951904> self, u32 value)) {
+    self->f2 = static_cast<u16>(value);
 }
 
-// 0x08951914 (a0 = object): the halfword at +0 gets 1 through 0x089518F4, then a tail call of 0x08951904 sets the one at +2.
-GT_FUNCTION(0x08951914u, func_08951914, Void, (Game &game, Ptr<u16> a0)) {
+// 0x08951914 (self = object): the halfword at +0 gets 1 through 0x089518F4, then a tail call of 0x08951904 sets the one at +2.
+GT_FUNCTION(0x08951914u, func_08951914, Void, (Game &game, Ptr<u16> self)) {
     GT_FRAME(0x10u);
-    func_089518F4(game, a0, 1u);
+    func_089518F4(game, self, 1u);
     frame.close();
-    func_08951904(game, pointer_cast<Object_08951904>(a0), 1u);
+    func_08951904(game, pointer_cast<Object_08951904>(self), 1u);
 }
 
 // 0x08951944 (a0 = output record, a1 = parameter bytes): decodes the parameter block into the record.
@@ -377,21 +377,21 @@ GT_FUNCTION(0x08951F24u, func_08951F24, Void, (Game &game)) {
 }
 
 // func_089588F0 with other constants:
-GT_FUNCTION(0x089525C0u, func_089525C0, Word, (Game &game, Ptr<Object_089525C0> a0)) {
+GT_FUNCTION(0x089525C0u, func_089525C0, Word, (Game &game, Ptr<Object_089525C0> self)) {
     u32 kept_v1 = 0u;
-    kept_v1 = a0->f8;
+    kept_v1 = self->f8;
     return (u8_at(game, kept_v1 + 0x4u) ^ 6u) == 0u ? 1u : 0u;
 }
 
-GT_FUNCTION(0x089525D4u, func_089525D4, Void, (Game &game, Ptr<Car> a0, u32 a1)) {
+GT_FUNCTION(0x089525D4u, func_089525D4, Void, (Game &game, Ptr<Car> self, u32 mode)) {
     Ptr<CarState> answer = 0u;
-    answer = a0->state;
-    answer->f5 = static_cast<u8>(a1);
+    answer = self->state;
+    answer->f5 = static_cast<u8>(mode);
 }
 
 // Field 0x5u of the object at +0x8.
-GT_FUNCTION(0x089525E0u, func_089525E0, Word, (Game &game, Ptr<Object_089525E0> a0)) {
-    const Ptr<Object_089525E0_object> object = a0->f8;
+GT_FUNCTION(0x089525E0u, func_089525E0, Word, (Game &game, Ptr<Object_089525E0> self)) {
+    const Ptr<Object_089525E0_object> object = self->f8;
     return static_cast<u32>(object->f5);
 }
 

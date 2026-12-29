@@ -83,8 +83,8 @@ GT_FUNCTION(0x08AC3A98u, func_08AC3A98, Word, (Game &game, Ptr<Object_08AC30B4> 
 }
 
 // True when the signed byte `ch` is an ASCII letter or digit.
-GT_FUNCTION(0x08AC447Cu, func_08AC447C, Word, (Game &, u32 a0)) {
-    const u32 ch = static_cast<u32>(signed_of(a0));
+GT_FUNCTION(0x08AC447Cu, func_08AC447C, Word, (Game &, u32 character)) {
+    const u32 ch = static_cast<u32>(signed_of(character));
     const bool digit = ((ch - 0x30u) & 0xFFu) < 0xAu;
     const bool letter = ((ch - 0x41u) & 0xFFu) < 0x1Au;
     return letter || digit ? 1u : 0u;

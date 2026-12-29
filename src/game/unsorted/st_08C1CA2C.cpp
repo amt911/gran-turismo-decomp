@@ -144,8 +144,8 @@ GT_FUNCTION(0x08C20224u, func_08C20224, Word, (Game &game, Ptr<Object_08A623B8> 
 
 // Builds temporaries from the key at object + 8 (argument 0) and the table of argument 1, stores the last one through
 // 0x08A61584 and destroys them.
-GT_FUNCTION(0x08C20838u, func_08C20838, Word, (Game &game, Ptr<Object_08A622CC> a0, Ptr<Object_08A61584> context)) {
-    const Ptr<u32> key = address_of(a0->f8);
+GT_FUNCTION(0x08C20838u, func_08C20838, Word, (Game &game, Ptr<Object_08A622CC> self, Ptr<Object_08A61584> context)) {
+    const Ptr<u32> key = address_of(self->f8);
     GT_FRAME(0x30u);
     GT_LOCAL(u32, lookup, 0u);
     GT_LOCAL(Object_08A61584_1, result, 4u);

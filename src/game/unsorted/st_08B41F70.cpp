@@ -83,8 +83,8 @@ GT_FUNCTION(0x08B42974u, func_08B42974, Word, (Game &game, Ptr<Object_08B08450> 
 }
 
 // When virtual +0xA4 is true and +0xA0 false, looks up a record and passes it with arguments 1-3 and the low byte of argument 4 to 0x08B40950.
-GT_FUNCTION(0x08B429D0u, func_08B429D0, Word, (Game &game, Ptr<Object_08B08450> self, u32 event, Ptr<u8> data, u32 size, u32 a4)) {
-    const u32 flag = a4 & 0xFFu;
+GT_FUNCTION(0x08B429D0u, func_08B429D0, Word, (Game &game, Ptr<Object_08B08450> self, u32 event, Ptr<u8> data, u32 size, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x70u);
     if (call_virtual(game, self, 0xA4u, {self}).v0 != 0u && call_virtual(game, self, 0xA0u, {self}).v0 == 0u) {
         GT_LOCAL(Object_08B3E788, record, 0u);

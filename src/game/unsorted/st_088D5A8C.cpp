@@ -17,9 +17,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// Stores the requested count (a1), capped at 4, byte-swapped inside its halfwords, as a halfword at the pointer in object a0 + 0x18; returns 4.
-GT_FUNCTION(0x088D5A8Cu, RaceParameter_set_over_entry_max, Word, (Game &game, Ptr<Object_088D5A8C> a0, u32 requested)) {
-    const Ptr<Object_088D5A8C_object> object = a0->f0;
+// Stores the requested count (a1), capped at 4, byte-swapped inside its halfwords, as a halfword at the pointer in object self + 0x18; returns 4.
+GT_FUNCTION(0x088D5A8Cu, RaceParameter_set_over_entry_max, Word, (Game &game, Ptr<Object_088D5A8C> self, u32 requested)) {
+    const Ptr<Object_088D5A8C_object> object = self->f0;
     const u32 count = requested < 5u ? requested : 4u;
     const u32 swapped = ((count & 0x00FF00FFu) << 8) | ((count >> 8) & 0x00FF00FFu);
     object->f18 = swapped;
@@ -39,11 +39,11 @@ GT_FUNCTION(0x088D6FB8u, func_088D6FB8, Void, (Game &game, Ptr<Object_088D6FB8> 
     if (object != 0u) func_088E6648(game, object, first, second, third);
 }
 
-// Shuts down the service self (a0); wait (a1, low byte) enables the timed retry loops. Waits for the workers to drain,
+// Shuts down the service self (a0); wait (wait_word, low byte) enables the timed retry loops. Waits for the workers to drain,
 // runs the three-phase shutdown and clears the state; returns 1 when it ran, 0 when a phase refused.
-GT_FUNCTION(0x088D7214u, func_088D7214, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
+GT_FUNCTION(0x088D7214u, func_088D7214, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 wait_word)) {
     GT_FRAME(0x20u);
-    const u32 wait = a1 & 0xFFu;
+    const u32 wait = wait_word & 0xFFu;
     func_088DC7C0(game, self, 0u);
     const Ptr<Object_088DE24C_2> busy = self->f5E8.f28.f2C.f4;
     self->f5BC = 0u;
@@ -166,9 +166,9 @@ GT_FUNCTION(0x088D78ECu, func_088D78EC, Word, (Game &game, Ptr<Object_08865F04_2
     return 1u;
 }
 
-// Address of slot index (a1) in the table at self (a0) + 0xC0 (0x2F8 bytes each).
-GT_FUNCTION(0x088D9B9Cu, func_088D9B9C, Word, (Game &game, Ptr<Object_08865F04_2> a0, u32 index)) {
-    const Ptr<Object_088D9B9C_table> table = a0->fC0;
+// Address of slot index (a1) in the table at self (self) + 0xC0 (0x2F8 bytes each).
+GT_FUNCTION(0x088D9B9Cu, func_088D9B9C, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
+    const Ptr<Object_088D9B9C_table> table = self->fC0;
     return table + ((index << 7) - (index << 5) - index) * 8u;
 }
 
@@ -178,9 +178,9 @@ GT_FUNCTION(0x088D9C24u, func_088D9C24, DoubleWord, (Game &, Ptr<Object_08865F04
     return pair(sum, a3 + (sum < low ? 1u : 0u));
 }
 
-// Calls 0x088E5DC4 on the object at self (a0) + 0x640; returns 0 without one.
-GT_FUNCTION(0x088D9C50u, func_088D9C50, Word, (Game &game, Ptr<Object_08865F04_2> a0)) {
-    const Ptr<Object_088DE24C_2> object = a0->f5E8.f28.f2C.f4;
+// Calls 0x088E5DC4 on the object at self (self) + 0x640; returns 0 without one.
+GT_FUNCTION(0x088D9C50u, func_088D9C50, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+    const Ptr<Object_088DE24C_2> object = self->f5E8.f28.f2C.f4;
     if (object != 0u) return func_088E5DC4(game, object);
     return 0u;
 }

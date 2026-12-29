@@ -39,8 +39,8 @@ using namespace structured;
 // func_08A9C0A8(holder *out, list, bool queue) -> out: out = a new 164-byte object (func_08A7E88C with
 // 0x08CF6FDC, vtable 0x08CB6FE0, +0x38..+0xA0 cleared; func_08A924F0); queued on the list (+0x2C, under the
 // lock +0x4C) in a 12-byte node holding it (func_08A92500), or else its +0xC set from func_08A9219C.
-GT_FUNCTION(0x08A9C0A8u, func_08A9C0A8, Void, (Game &game, Ptr<Object_08A9C0A8> out, Ptr<Object_08A9C0A8_1> list, u32 a2)) {
-    const u32 queue = a2 & 0xFFu;
+GT_FUNCTION(0x08A9C0A8u, func_08A9C0A8, Void, (Game &game, Ptr<Object_08A9C0A8> out, Ptr<Object_08A9C0A8_1> list, u32 queue_word)) {
+    const u32 queue = queue_word & 0xFFu;
     GT_FRAME(0x30u);
     const Ptr<Object_089675A0> object = func_08A5BC20(game, 164u, 4u);
     (void)func_08A7E88C(game, pointer_cast<Object_08A7D4E4>(object), &g_08CF6FDC);
@@ -644,8 +644,8 @@ GT_FUNCTION(0x08A9E428u, func_08A9E428, Word, (Game &game, Ptr<Object_08A9E428> 
     return self;
 }
 
-GT_FUNCTION(0x08A9E484u, func_08A9E484, Word, (Game &game, Ptr<Object_08A9E484> self, u32 a1, u32, u32, u32, u32, u32, u32)) {
-    u32 value = a1 & 0xFFu;
+GT_FUNCTION(0x08A9E484u, func_08A9E484, Word, (Game &game, Ptr<Object_08A9E484> self, u32 value_word, u32, u32, u32, u32, u32, u32)) {
+    u32 value = value_word & 0xFFu;
     GT_FRAME(0x30u);
     GT_LOCAL(u8, temp, 0u);
     gt_libc_sprintf(game, address_of(temp), text_08CB2704, value);
@@ -666,8 +666,8 @@ GT_FUNCTION(0x08A9E4E0u, func_08A9E4E0, Word, (Game &game, Ptr<Object_08A9E4E0> 
     return self;
 }
 
-GT_FUNCTION(0x08A9E53Cu, func_08A9E53C, Word, (Game &game, Ptr<Object_08A9E53C> self, u32 a1, u32, u32, u32, u32, u32, u32)) {
-    u32 value = a1 & 0xFFFFu;
+GT_FUNCTION(0x08A9E53Cu, func_08A9E53C, Word, (Game &game, Ptr<Object_08A9E53C> self, u32 value_word, u32, u32, u32, u32, u32, u32)) {
+    u32 value = value_word & 0xFFFFu;
     GT_FRAME(0x30u);
     GT_LOCAL(u8, temp, 0u);
     gt_libc_sprintf(game, address_of(temp), text_08CB2704, value);
@@ -722,10 +722,10 @@ GT_FUNCTION(0x08A9E6A8u, func_08A9E6A8, Word, (Game &game, Ptr<Object_08A9E6A8> 
 
 // 0x08A9E700 (a0 = this): 0x08B70F28(this) answers a pair (v0, v1) handed to 0x08B3767C(sp, 0x20, 0x08CB2718, a3, v0, v1);
 // the text 0x08B35F60 formats from sp goes to the member at +0x20 through 0x08BEED1C(member, sp, text). v0 = this.
-GT_FUNCTION(0x08A9E700u, func_08A9E700, Word, (Game &game, Ptr<Object_08A9E700> self, float f0)) {
+GT_FUNCTION(0x08A9E700u, func_08A9E700, Word, (Game &game, Ptr<Object_08A9E700> self, float value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
-    const u64 pair = func_08B70F28(game, f0);
+    const u64 pair = func_08B70F28(game, value);
     gt_libc_snprintf(game, address_of(local_0), 0x20u, text_08CB2718, 0u, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
     const u32 member = self->f20;
     const u32 text = gt_libc_strlen(game, address_of(local_0));
@@ -754,17 +754,17 @@ GT_FUNCTION(0x08A9E7CCu, func_08A9E7CC, Word, (Game &game, Ptr<Object_08A9E7CC> 
     return self;
 }
 
-GT_FUNCTION(0x08A9E820u, func_08A9E820, Void, (Game &game, Ptr<Object_08A9E820> a0)) {
+GT_FUNCTION(0x08A9E820u, func_08A9E820, Void, (Game &game, Ptr<Object_08A9E820> self)) {
     constexpr u32 kVtable4918 = methods_08CD4918;
     {
-        a0->f0 = kVtable4918;
+        self->f0 = kVtable4918;
     }
-    a0->f1C = 0u;
+    self->f1C = 0u;
 }
 
-GT_FUNCTION(0x08A9E834u, func_08A9E834, Word, (Game &game, Ptr<Object_08A9E834> a0)) {
-    a0->f0 = methods_08CD4918;
-    a0->f1C = 0u;
+GT_FUNCTION(0x08A9E834u, func_08A9E834, Word, (Game &game, Ptr<Object_08A9E834> self)) {
+    self->f0 = methods_08CD4918;
+    self->f1C = 0u;
     return methods_08CD4918;
 }
 
@@ -776,9 +776,9 @@ GT_FUNCTION(0x08A9E848u, func_08A9E848, Word, (Game &game, Ptr<u32> a0)) {
 }
 
 // func_08A9E848 with other constants:
-GT_FUNCTION(0x08A9E858u, func_08A9E858, Word, (Game &game, Ptr<Object_08A9E834> a0)) {
+GT_FUNCTION(0x08A9E858u, func_08A9E858, Word, (Game &game, Ptr<Object_08A9E834> self)) {
     constexpr u32 kVtable4918 = methods_08CD4918;
-    a0->f0 = kVtable4918;
+    self->f0 = kVtable4918;
     return kVtable4918;
 }
 

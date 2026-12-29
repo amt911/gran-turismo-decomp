@@ -19,12 +19,12 @@ void clear_mark(Runtime &rt, u32 base, u32 offset) {
 
 } // namespace
 
-// Resets the six sub-lists of the object *a0; the last reset is a tail call.
-GT_FUNCTION(0x08B043D8u, func_08B043D8, Void, (Game &game, Ptr<Object_0887ACD0_1> a0)) {
+// Resets the six sub-lists of the object *self; the last reset is a tail call.
+GT_FUNCTION(0x08B043D8u, func_08B043D8, Void, (Game &game, Ptr<Object_0887ACD0_1> self)) {
     Ptr<Object_08AFD994_1> object = 0u;
     {
         GT_FRAME(0x10u);
-        object = a0->f0;
+        object = self->f0;
         clear_mark(game, object, 0x98u);
         put16(game, object + 0x98u, 0xFFFFu);
         put16(game, object + 0x1Cu, 0xFFFFu);

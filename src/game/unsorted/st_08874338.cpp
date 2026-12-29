@@ -101,10 +101,10 @@ GT_FUNCTION(0x08874338u, func_08874338, Void, (Game &game, Ptr<Object_08874338> 
     func_08B8E380(game, second_slot + 4u, second, second, 1u);
 }
 
-// Destroys the object *a0 points to: releases its five shared pointers at +0x830 from the last to the first, then its
+// Destroys the object *self points to: releases its five shared pointers at +0x830 from the last to the first, then its
 // members and the object itself.
-GT_FUNCTION(0x08875138u, func_08875138, Void, (Game &game, Ptr<Object_08875138> a0)) {
-    const Ptr<Object_08875138_object> object = a0->f0;
+GT_FUNCTION(0x08875138u, func_08875138, Void, (Game &game, Ptr<Object_08875138> self)) {
+    const Ptr<Object_08875138_object> object = self->f0;
     const u32 first_pair = object + 0x830u;
     if (object == 0u) return;
     {
@@ -122,10 +122,10 @@ GT_FUNCTION(0x08875138u, func_08875138, Void, (Game &game, Ptr<Object_08875138> 
     func_08B64654(game, object);
 }
 
-// Destroys the object *a0 points to: releases its five shared pointers at +0x830 from the last to the first, then its
+// Destroys the object *self points to: releases its five shared pointers at +0x830 from the last to the first, then its
 // members and the object itself.
-GT_FUNCTION(0x08875234u, func_08875234, Void, (Game &game, Ptr<Object_08875234> a0)) {
-    const Ptr<Object_08875234_object> object = a0->f0;
+GT_FUNCTION(0x08875234u, func_08875234, Void, (Game &game, Ptr<Object_08875234> self)) {
+    const Ptr<Object_08875234_object> object = self->f0;
     const u32 first_pair = object + 0x830u;
     if (object == 0u) return;
     {
@@ -241,12 +241,12 @@ GT_FUNCTION(0x08875AD8u, func_08875AD8, Word, (Game &game, u32 object, u32 a1)) 
     return result;
 }
 
-// Passes each non-empty item of a reader, with the byte a2, to 0x0890B0F4 on what 0x08875878(a0, 0) returns.
-GT_FUNCTION(0x088762F8u, func_088762F8, Void, (Game &game, Ptr<Object_08875878> object, u32 a1, u32 a2)) {
-    const u32 byte = a2 & 0xFFu;
+// Passes each non-empty item of a reader, with the byte byte_word, to 0x0890B0F4 on what 0x08875878(a0, 0) returns.
+GT_FUNCTION(0x088762F8u, func_088762F8, Void, (Game &game, Ptr<Object_08875878> object, u32 text, u32 byte_word)) {
+    const u32 byte = byte_word & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, reader, 4u);
-    func_08AB85F0(game, &reader, a1);
+    func_08AB85F0(game, &reader, text);
     Ptr<s8> item = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&reader));
     const Ptr<Object_0890B0F4> target = func_08875878(game, object);
     if (target != 0u) {
@@ -261,10 +261,10 @@ GT_FUNCTION(0x088762F8u, func_088762F8, Void, (Game &game, Ptr<Object_08875878> 
 
 // Reads one number and two optional strings (an empty one becomes null) and passes them to 0x0886B1AC with the first word of
 // the object (a0).
-GT_FUNCTION(0x08876BACu, func_08876BAC, Void, (Game &game, Ptr<Object_08876BAC> self, u32 a1)) {
+GT_FUNCTION(0x08876BACu, func_08876BAC, Void, (Game &game, Ptr<Object_08876BAC> self, u32 text)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, reader, 4u);
-    func_08AB85F0(game, &reader, a1);
+    func_08AB85F0(game, &reader, text);
     const Ptr<s8> number_text = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&reader));
     const u32 number = func_08B77BFC(game, number_text);
     Ptr<s8> first_text = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&reader));
@@ -296,12 +296,12 @@ GT_FUNCTION(0x08876EC0u, func_08876EC0, Void, (Game &game, Ptr<Object_088756F0> 
 
 // Reads a number and two 3-float vectors for the object (a0); with a long enough text the second vector goes from degrees to
 // radians and 0x088726B8 gets both, with the number, on the object's entry.
-GT_FUNCTION(0x08877090u, func_08877090, Void, (Game &game, Ptr<Object_088756F0> object, u32 a1)) {
+GT_FUNCTION(0x08877090u, func_08877090, Void, (Game &game, Ptr<Object_088756F0> object, u32 text)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_088726B8_1, position, 4u);
     const u32 angles = frame.at(0x10u);
     GT_LOCAL(Object_08AB85F0, reader, 0x1Cu);
-    func_08AB85F0(game, &reader, a1);
+    func_08AB85F0(game, &reader, text);
     func_088755E4(game, object, pointer_cast<float>(&position), pointer_cast<Object_088755E4_2>(&reader), 3u);
     func_088755E4(game, object, angles, pointer_cast<Object_088755E4_2>(&reader), 3u);
     const Ptr<u8> number_text = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&reader));
@@ -325,11 +325,11 @@ GT_FUNCTION(0x08877090u, func_08877090, Void, (Game &game, Ptr<Object_088756F0> 
 
 // Reads four floats for the object (a0) and, with a long enough text, sends the first, third and fourth to the object's entry
 // through 0x08AF4458, 0x08AF4468 and 0x08AF4470.
-GT_FUNCTION(0x08877658u, func_08877658, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
+GT_FUNCTION(0x08877658u, func_08877658, Void, (Game &game, Ptr<Object_088756F0> self, u32 text)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, reader, 4u);
     const u32 values = frame.at(0x14u);
-    func_08AB85F0(game, &reader, a1);
+    func_08AB85F0(game, &reader, text);
     func_088755E4(game, self, values, pointer_cast<Object_088755E4_2>(&reader), 4u);
     if (s32_at(game, address_of(reader.f8)) >= 4) {
         const u32 entry = func_088757B0(game, self, text_08CA0074);

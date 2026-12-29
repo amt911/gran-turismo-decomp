@@ -126,8 +126,8 @@ GT_FUNCTION(0x08C3CCE0u, func_08C3CCE0, Void, (Game &game, Ptr<u32> object, u32 
 }
 
 // Fills `count` words from `destination` with the word at argument 2; returns the end of the filled range.
-GT_FUNCTION(0x08C3CF6Cu, func_08C3CF6C, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08C3CF6C_2> a2)) {
-    const u32 value = a2->f0;
+GT_FUNCTION(0x08C3CF6Cu, func_08C3CF6C, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08C3CF6C_2> object)) {
+    const u32 value = object->f0;
     for (u32 i = 0u; i != count; ++i) {
         *destination = value;
         ++destination;
@@ -135,8 +135,8 @@ GT_FUNCTION(0x08C3CF6Cu, func_08C3CF6C, Void, (Game &game, Ptr<u32> destination,
 }
 
 // Fills `count` words from `destination` with the word at argument 2; returns the end of the filled range.
-GT_FUNCTION(0x08C3D074u, func_08C3D074, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08C3D074_2> a2)) {
-    const u32 value = a2->f0;
+GT_FUNCTION(0x08C3D074u, func_08C3D074, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08C3D074_2> object)) {
+    const u32 value = object->f0;
     for (u32 i = 0u; i != count; ++i) {
         *destination = value;
         ++destination;
@@ -144,8 +144,8 @@ GT_FUNCTION(0x08C3D074u, func_08C3D074, Void, (Game &game, Ptr<u32> destination,
 }
 
 // Fills the words in [first, end) with the word at argument 2; returns end, and leaves v0 alone for an empty range.
-GT_FUNCTION(0x08C3D0A4u, func_08C3D0A4, Void, (Game &game, Ptr<u32> first, Ptr<Object_08C3D0A4_1> end, Ptr<Object_08C3D0A4_2> a2)) {
-    const u32 value = a2->f0;
+GT_FUNCTION(0x08C3D0A4u, func_08C3D0A4, Void, (Game &game, Ptr<u32> first, Ptr<Object_08C3D0A4_1> end, Ptr<Object_08C3D0A4_2> object)) {
+    const u32 value = object->f0;
     if (first == end) return;
     for (Ptr<u32> cursor = first; cursor != end; ++cursor) *cursor = value;
 }

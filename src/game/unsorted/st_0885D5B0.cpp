@@ -76,20 +76,20 @@ GT_FUNCTION(0x0885DDD8u, func_0885DDD8, Word, (Game &game, Ptr<Object_0885DDD8> 
     return target;
 }
 
-// Sets the byte at a0+0x3E8C+a1 to 1.
-GT_FUNCTION(0x0885DFE4u, func_0885DFE4, Void, (Game &game, Ptr<Object_0885DD70> a0, u32 a1)) {
-    a0->f3E8C[a1] = 1u;
+// Sets the byte at self+0x3E8C+index to 1.
+GT_FUNCTION(0x0885DFE4u, func_0885DFE4, Void, (Game &game, Ptr<Object_0885DD70> self, u32 index)) {
+    self->f3E8C[index] = 1u;
 }
 
 // Forwards its second and third arguments to 0x08891124.
-GT_FUNCTION(0x0885E144u, func_0885E144, Word, (Game &game, u32, u32 a1, u32)) {
+GT_FUNCTION(0x0885E144u, func_0885E144, Word, (Game &game, u32, u32 record, u32)) {
     GT_FRAME(0x10u);
-    return func_08891124(game, a1);
+    return func_08891124(game, record);
 }
 
 // Tail call of 0x088912CC with the second and third arguments.
-GT_FUNCTION(0x0885E164u, func_0885E164, Void, (Game &game, u32, Ptr<Object_0885E164_1> a1, u32)) {
-    func_088912CC(game, a1);
+GT_FUNCTION(0x0885E164u, func_0885E164, Void, (Game &game, u32, Ptr<Object_0885E164_1> table, u32)) {
+    func_088912CC(game, table);
 }
 
 // Tail call of 0x0885E360 with (1, 0xFFFF).
@@ -102,27 +102,27 @@ GT_FUNCTION(0x0885E3F0u, func_0885E3F0, Word, (Game &game)) {
     return func_0885E360(game, 0u, 0xFFFFu);
 }
 
-// Address of byte 6 of record a1 (0x50 bytes each, from +0x4120 of the block a0 points to), or 0 when its byte +0x17 is 0.
-GT_FUNCTION(0x0885E524u, func_0885E524, Word, (Game &game, Ptr<Object_0885E524> a0, u32 a1)) {
-    const Ptr<Object_0885E524_record> record = address_of(a0->f0->f4120[a1]);
+// Address of byte 6 of record index (0x50 bytes each, from +0x4120 of the block self points to), or 0 when its byte +0x17 is 0.
+GT_FUNCTION(0x0885E524u, func_0885E524, Word, (Game &game, Ptr<Object_0885E524> self, u32 index)) {
+    const Ptr<Object_0885E524_record> record = address_of(self->f0->f4120[index]);
     return record->f17 != 0u ? record + 6u : 0u;
 }
 
-// Address of record a1 (0x50 bytes each, from +0x4120 of the block a0 points to), or 0 when its byte +0x17 is 0.
-GT_FUNCTION(0x0885E54Cu, func_0885E54C, Word, (Game &game, Ptr<Object_0885E54C> a0, u32 a1)) {
-    const Ptr<Object_0885E54C_record> record = address_of(a0->f0->f4120[a1]);
+// Address of record index (0x50 bytes each, from +0x4120 of the block self points to), or 0 when its byte +0x17 is 0.
+GT_FUNCTION(0x0885E54Cu, func_0885E54C, Word, (Game &game, Ptr<Object_0885E54C> self, u32 index)) {
+    const Ptr<Object_0885E54C_record> record = address_of(self->f0->f4120[index]);
     return record->f17 != 0u ? record.address : 0u;
 }
 
-// The word at +0x24 of record a1 (0x50 bytes each, from +0x4120 of the block a0 points to).
-GT_FUNCTION(0x0885E5A0u, func_0885E5A0, Word, (Game &game, Ptr<Object_0885E5A0> a0, u32 a1)) {
-    const Ptr<Object_0885E5A0_record> record = address_of(a0->f0->f4120[a1]);
+// The word at +0x24 of record index (0x50 bytes each, from +0x4120 of the block self points to).
+GT_FUNCTION(0x0885E5A0u, func_0885E5A0, Word, (Game &game, Ptr<Object_0885E5A0> self, u32 index)) {
+    const Ptr<Object_0885E5A0_record> record = address_of(self->f0->f4120[index]);
     return record->f24;
 }
 
-// Tail call of 0x08917848 on the member at +0x5CC of the block a0 points to, with 0.
-GT_FUNCTION(0x0885E6D0u, func_0885E6D0, Word, (Game &game, Ptr<Object_0885E6D0> a0)) {
-    return func_08917848(game, address_of(a0->f0->f5CC), 0u);
+// Tail call of 0x08917848 on the member at +0x5CC of the block self points to, with 0.
+GT_FUNCTION(0x0885E6D0u, func_0885E6D0, Word, (Game &game, Ptr<Object_0885E6D0> self)) {
+    return func_08917848(game, address_of(self->f0->f5CC), 0u);
 }
 
 } // namespace gt::game

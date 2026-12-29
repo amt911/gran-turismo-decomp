@@ -80,8 +80,8 @@ GT_FUNCTION(0x08B0B120u, func_08B0B120, Void, (Game &game, Ptr<Object_08B0B120> 
 
 // Counts up from 0 while the counter is below the byte-swapped word at self+0xC (signed compare); returns v0 = 0, v1 = the
 // count (limit + 1 when the limit is positive, else 1).
-GT_FUNCTION(0x08B0B1B8u, func_08B0B1B8, DoubleWord, (Game &game, Ptr<Object_08B0B1B8> a0)) {
-    const u32 limit = __builtin_bswap32(a0->fC);
+GT_FUNCTION(0x08B0B1B8u, func_08B0B1B8, DoubleWord, (Game &game, Ptr<Object_08B0B1B8> self)) {
+    const u32 limit = __builtin_bswap32(self->fC);
     const s32 signed_limit = static_cast<s32>(limit);
     return pair(0u, signed_limit > 0 ? limit + 1u : 1u);
 }

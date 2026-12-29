@@ -294,11 +294,11 @@ void construct_with_limits(Game &game, u32 self) {
 // 0x08AD9F10: initialises the pool record at 0x08D405FC: zeroes its eleven words, runs 0x08AD8960 with the descriptor at 0x08C90B90, allocates
 // count * 0x58 bytes (0x08AD84B4; count at +0x28) into +0x24 and, when that succeeds, links the two list heads (+4 and +0x14 point at
 // themselves, -1 sentinels), fills the block (0x08AD8C18) and sets the ready word. Returns 1 on success, 0 otherwise.
-u32 init_pool_record(Game &game, u32 a0) {
+u32 init_pool_record(Game &game, u32 cursor) {
     constexpr u32 kRecord = &g_08D405FC;
     GT_FRAME(0x10u);
     for (u32 offset = 0u; offset <= 0x28u; offset += 4u) put(game, kRecord + offset, 0u);
-    func_08AD8960(game, a0, text_08C90B90, kRecord + 0x28u, 0x20u);
+    func_08AD8960(game, cursor, text_08C90B90, kRecord + 0x28u, 0x20u);
     const u32 count = word(game, kRecord + 0x28u);
     const u32 bytes = static_cast<u32>(static_cast<s32>(count) * 0x58);
     const u32 block = func_08AD84B4(game, bytes, 1u);
@@ -410,8 +410,8 @@ GT_FUNCTION(0x089EFB10u, func_089EFB10, Void, (Game &game, Ptr<Object_089EDA30> 
     construct_with_limits(game, self);
 }
 
-GT_FUNCTION(0x08AD9F10u, func_08AD9F10, Word, (Game &game, Ptr<s8> a0)) {
-    return init_pool_record(game, a0);
+GT_FUNCTION(0x08AD9F10u, func_08AD9F10, Word, (Game &game, Ptr<s8> host)) {
+    return init_pool_record(game, host);
 }
 
 GT_FUNCTION(0x08B275A4u, func_08B275A4, Void, (Game &game, Ptr<Object_08B272A0> self)) {

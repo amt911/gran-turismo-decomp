@@ -95,13 +95,13 @@ u32 count_values_in_nodes(Game &game, u32 target, u32 node) {
     return count;
 }
 
-// 0x08ABADE0 (a0 = the owner, a1 = the request object, a2 = a flag byte, f12 / f13 = two floats): by the kind word at a1 + 4 (0: the format 0x08CB434C, 1:
+// 0x08ABADE0 (a0 = the owner, a1 = the request object, flag_word = a flag byte, f12 / f13 = two floats): by the kind word at a1 + 4 (0: the format 0x08CB434C, 1:
 // 0x08CB4358, 2: 0x08CB4368 and the word +0x10 as the extra argument; others and a null a1 give 0) a result record is made (0x08ABAD70), the target
 // 0x08AB9EF0(format) is asked for (a failure drops the record with 0x08ABA914 and gives 0), a text is formatted (0x08B3767C into sp, 0x400 bytes, with
 // 0x08AD354C and the word +8) and the target's virtual +0x28(target, text, flag, extra) with the floats answers: its result is stored in the record (a0
 // at +0, a1 at +0xC, the answer at +8) and v0 = the record, else the record is dropped and v0 = 0.
-u32 make_request_record(Game &game, u32 owner, u32 request, u32 a2, float first, float second) {
-    const u32 flag = a2 & 0xFFu;
+u32 make_request_record(Game &game, u32 owner, u32 request, u32 flag_word, float first, float second) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x430u);
     if (request == 0u) {
         return 0u;
@@ -322,11 +322,11 @@ u32 wsbw(u32 value) {
     return ((value & 0xFFu) << 24) | ((value & 0xFF00u) << 8) | ((value & 0xFF0000u) >> 8) | ((value & 0xFF000000u) >> 24);
 }
 
-// 0x08B2A438 (a0 = the 8-byte block, a1 = the data, a2 = the key word, a3 = a flag byte, f12 / f13 = two floats): mixes the block with the data and the key
+// 0x08B2A438 (a0 = the 8-byte block, a1 = the data, a2 = the key word, round_flag_word = a flag byte, f12 / f13 = two floats): mixes the block with the data and the key
 // (byte-swapped words, 0x08B29E88 / 0x08B1ECC8 / 0x08B1EDE0 / 0x08C4FF60 into the 0x9F0-byte workspace at sp + 8), runs 0x08B2A370 over the block's second word
 // with f12, with a set flag a second mixing round (0x08B2A3EC) and finally over the first word with f13. v0 = the last call's.
-void mix_block(Game &game, u32 block, u32 data, u32 key, u32 a3, float first, float second) {
-    const u32 round_flag = a3 & 0xFFu;
+void mix_block(Game &game, u32 block, u32 data, u32 key, u32 round_flag_word, float first, float second) {
+    const u32 round_flag = round_flag_word & 0xFFu;
     GT_FRAME(0xA00u);
     GT_LOCAL(u32[2], local_0, 0u);
     const u32 words = block + 8u;
@@ -672,14 +672,14 @@ void build_basis_vector(Game &game, u32 first, u32 second, u32 result) {
 // 0x0881D18C: for an index a2 of 2 or more (else v0 = 1): the checked handle 0x0881BD98 fills at sp + 8 (null reports 0x08C98F48) gives an owner (0x0881B068) and 0x0881BF5C(owner, a2, a3,
 // sp + 0x10, sp + 0xC) answers an entry index and a pair of words; a pair of -1 / -1 makes the text of nothing (0x08A97A6C with 0), otherwise the checked object a3[entry] (null reports
 // 0x08C98EFC) has its virtual +0x3C asked and 0x0881A9CC(owner, a2, pair, the word at sp + 0xC, answer) gives the text; either text is moved into a0 (0x08A5BAD8) unless it is its own slot and released.
-u32 format_indexed_entry(Game &game, u32 destination, u32 a1, u32 index, u32 array) {
+u32 format_indexed_entry(Game &game, u32 destination, u32 source, u32 index, u32 array) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_0881BF5C_4, local_C, 0xCu);
     GT_LOCAL(Object_0881BF5C_3, local_10, 0x10u);
     if (static_cast<s32>(index) < 2) return static_cast<s32>(index) < 2 ? 1u : 0u;
     GT_LOCAL(u32, handle_slot, 8u);
-    func_0881BD98(game, &handle_slot, a1);
+    func_0881BD98(game, &handle_slot, source);
     const u32 handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 owner = func_0881B068(game, handle);
@@ -705,8 +705,8 @@ u32 format_indexed_entry(Game &game, u32 destination, u32 a1, u32 index, u32 arr
 
 } // namespace
 
-GT_FUNCTION(0x0881D18Cu, MCarCollection_getFlg, Word, (Game &game, u32 destination, u32 a1, u32 index, u32 array)) {
-    return format_indexed_entry(game, destination, a1, index, array);
+GT_FUNCTION(0x0881D18Cu, MCarCollection_getFlg, Word, (Game &game, u32 destination, u32 source, u32 index, u32 array)) {
+    return format_indexed_entry(game, destination, source, index, array);
 }
 
 GT_FUNCTION(0x08887678u, func_08887678, Void, (Game &game, Ptr<Object_08887678> container, u32 argument_value, Ptr<Object_08887678_2> source)) {
@@ -733,8 +733,8 @@ GT_FUNCTION(0x089F9860u, func_089F9860, Word, (Game &game, Ptr<Object_089F78A4> 
     return insert_default_record(game, self, index);
 }
 
-GT_FUNCTION(0x08ABADE0u, func_08ABADE0, Word, (Game &game, Ptr<Object_08ABA43C> owner, Ptr<Object_08ABADE0_1> request, u32 a2, float first, float second)) {
-    return make_request_record(game, owner, request, a2, first, second);
+GT_FUNCTION(0x08ABADE0u, func_08ABADE0, Word, (Game &game, Ptr<Object_08ABA43C> owner, Ptr<Object_08ABADE0_1> request, u32 flag_word, float first, float second)) {
+    return make_request_record(game, owner, request, flag_word, first, second);
 }
 
 // 0x08AD7EB0 (a0 = the object, a1 = the side (0 or 1), a2 = a value (signed); v0 = as the asm leaves it; the result is the float stored at object + 4 + side * 16 + 0xC): each side's record at
@@ -755,8 +755,8 @@ GT_FUNCTION(0x08B0562Cu, func_08B0562C, Void, (Game &game, Ptr<Object_08B0562C> 
     build_basis_vector(game, first, second, result);
 }
 
-GT_FUNCTION(0x08B2A438u, func_08B2A438, Void, (Game &game, Ptr<Object_08B2A438> block, u32 data, u32 key, u32 a3, float first, float second)) {
-    mix_block(game, block, data, key, a3, first, second);
+GT_FUNCTION(0x08B2A438u, func_08B2A438, Void, (Game &game, Ptr<Object_08B2A438> block, u32 data, u32 key, u32 round_flag_word, float first, float second)) {
+    mix_block(game, block, data, key, round_flag_word, first, second);
 }
 
 GT_FUNCTION(0x08B7634Cu, func_08B7634C, Word, (Game &game, Ptr<Object_08B76150> target, Ptr<Object_08B7634C_1> node)) {

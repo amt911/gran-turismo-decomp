@@ -47,9 +47,9 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08ABFBBC;
 
-// Passes the object's field at +0x58 to 0x08B2235C when it is not null. a0 = object.
-GT_FUNCTION(0x08ABFBBCu, func_08ABFBBC, Word, (Game &game, Ptr<Object_08ABFBBC> a0, Ptr<Object_0892B9DC> a1)) {
-    const Ptr<Object_0892B9DC_1> field_58 = a0->f58;
+// Passes the object's field at +0x58 to 0x08B2235C when it is not null. self = object.
+GT_FUNCTION(0x08ABFBBCu, func_08ABFBBC, Word, (Game &game, Ptr<Object_08ABFBBC> self, Ptr<Object_0892B9DC> a1)) {
+    const Ptr<Object_0892B9DC_1> field_58 = self->f58;
     if (field_58 != 0u) return func_08B2235C(game, field_58, a1);
     return field_58;
 }
@@ -183,15 +183,15 @@ GT_FUNCTION(0x08AC2520u, func_08AC2520, Word, (Game &game, Ptr<Object_08AC2520> 
     return call_address(game, table->f1C, {object, argument, fixed}).v0;
 }
 
-// 1 when the pointer at a0 is not null and the word at +4 of its target is not zero, else 0.
-GT_FUNCTION(0x08AC2894u, func_08AC2894, Word, (Game &game, Ptr<Object_08AC2894> a0)) {
-    const Ptr<Object_08AC2894_object> object = a0->f0;
+// 1 when the pointer at self is not null and the word at +4 of its target is not zero, else 0.
+GT_FUNCTION(0x08AC2894u, func_08AC2894, Word, (Game &game, Ptr<Object_08AC2894> self)) {
+    const Ptr<Object_08AC2894_object> object = self->f0;
     return object != 0u && object->f4 != 0u ? 1u : 0u;
 }
 
-// The float at +4 of the object the pointer at a0 refers to, or 0 when that pointer is null.
-GT_FUNCTION(0x08AC28E8u, func_08AC28E8, Float, (Game &game, Ptr<Object_08AC28E8> a0)) {
-    const Ptr<Object_08AC28E8_object> object = a0->f0;
+// The float at +4 of the object the pointer at self refers to, or 0 when that pointer is null.
+GT_FUNCTION(0x08AC28E8u, func_08AC28E8, Float, (Game &game, Ptr<Object_08AC28E8> self)) {
+    const Ptr<Object_08AC28E8_object> object = self->f0;
     return object != 0u ? float(object->f4) : 0.0f;
 }
 

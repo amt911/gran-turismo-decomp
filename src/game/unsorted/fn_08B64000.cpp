@@ -24,13 +24,13 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08B640F4u, func_08B640F4, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = methods_08CDC070;
+GT_FUNCTION(0x08B640F4u, func_08B640F4, Word, (Game &game, Ptr<u32> self)) {
+    *self = methods_08CDC070;
     return methods_08CDC070;
 }
 
-GT_FUNCTION(0x08B64104u, func_08B64104, Word, (Game &game, Ptr<u32> a0)) {
-    *a0 = methods_08CDC070;
+GT_FUNCTION(0x08B64104u, func_08B64104, Word, (Game &game, Ptr<u32> self)) {
+    *self = methods_08CDC070;
     return methods_08CDC070;
 }
 
@@ -59,8 +59,8 @@ GT_FUNCTION(0x08B64144u, func_08B64144, Void, (Game &game, Ptr<u32> self)) {
 }
 
 // func_088CE8A4 with other constants:
-GT_FUNCTION(0x08B64178u, func_08B64178, Word, (Game &game, Ptr<Object_08B64178> a0)) {
-    const u32 first = a0->f0;
+GT_FUNCTION(0x08B64178u, func_08B64178, Word, (Game &game, Ptr<Object_08B64178> self)) {
+    const u32 first = self->f0;
     const Ptr<Object_08B64178_second> second = word(game, first + 0xFFFFFFFCu);
     return second->f4;
 }
@@ -113,16 +113,16 @@ GT_FUNCTION(0x08B64374u, func_08B64374, Void, (Game &game, Ptr<u32> self)) {
 }
 
 // func_08B64494(this): the byte +1 decremented, the byte +0 = 1, then func_08B64344 (tail call).
-GT_FUNCTION(0x08B64494u, func_08B64494, DoubleWord, (Game &game, Ptr<Object_08B64494> a0)) {
-    a0->f1 = static_cast<u8>(a0->f1 - 1u);
-    a0->f0 = 1u;
+GT_FUNCTION(0x08B64494u, func_08B64494, DoubleWord, (Game &game, Ptr<Object_08B64494> self)) {
+    self->f1 = static_cast<u8>(self->f1 - 1u);
+    self->f0 = 1u;
     return func_08B64344(game);
 }
 
-GT_FUNCTION(0x08B644ACu, func_08B644AC, Word, (Game &game, Ptr<Object_08B644AC> a0)) {
+GT_FUNCTION(0x08B644ACu, func_08B644AC, Word, (Game &game, Ptr<Object_08B644AC> self)) {
     u32 answer = 0u;
-    answer = a0->f1 - 1u;
-    a0->f1 = answer;
+    answer = self->f1 - 1u;
+    self->f1 = answer;
     return static_cast<u32>(func_08B64344(game));
 }
 
@@ -139,25 +139,25 @@ GT_FUNCTION(0x08B645CCu, func_08B645CC, Void, (Game &game)) {
     func_08B645B4(game, methods_08CE0E08[0u]);
 }
 
-GT_FUNCTION(0x08B645E4u, func_08B645E4, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B645E4u, func_08B645E4, Word, (Game &game, u32 value)) {
     u32 result = 0u;
     result = methods_08CE0E54[0u];
-    methods_08CE0E54[0u] = a0;
+    methods_08CE0E54[0u] = value;
     return result;
 }
 
-GT_FUNCTION(0x08B645F4u, func_08B645F4, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08B645F4u, func_08B645F4, Word, (Game &game, u32 value)) {
     u32 result = 0u;
     result = methods_08CE0E08[0u];
-    methods_08CE0E08[0u] = a0;
+    methods_08CE0E08[0u] = value;
     return result;
 }
 
 // func_08B64604(p): func_08B35254(p) (the free) unless p is null (tail call).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null pointer (returns).
-GT_FUNCTION(0x08B64604u, func_08B64604, Void, (Game &game, u32 a0)) {
-    if (a0 == 0u) return;
-    gt_libc_free(game, a0);
+GT_FUNCTION(0x08B64604u, func_08B64604, Void, (Game &game, u32 ptr)) {
+    if (ptr == 0u) return;
+    gt_libc_free(game, ptr);
 }
 
 GT_FUNCTION(0x08B6461Cu, func_08B6461C, Word, (Game &game, u32 a0)) {
@@ -167,9 +167,9 @@ GT_FUNCTION(0x08B6461Cu, func_08B6461C, Word, (Game &game, u32 a0)) {
 
 // func_08B64654(p): func_08B35254(p) (the free) unless p is null (tail call).
 // Branches the routes do not take (checked against the asm by hand): a null pointer (returns).
-GT_FUNCTION(0x08B64654u, func_08B64654, Void, (Game &game, u32 a0)) {
-    if (a0 == 0u) return;
-    gt_libc_free(game, a0);
+GT_FUNCTION(0x08B64654u, func_08B64654, Void, (Game &game, u32 ptr)) {
+    if (ptr == 0u) return;
+    gt_libc_free(game, ptr);
 }
 
 GT_FUNCTION(0x08B64698u, func_08B64698, Word, (Game &)) {
@@ -202,10 +202,10 @@ GT_FUNCTION(0x08B6474Cu, func_08B6474C, Void, (Game &)) {
 GT_FUNCTION(0x08B64754u, func_08B64754, Void, (Game &)) {
 }
 
-// Constructor: the vtable at 0, whether a1 was non-zero as a flag at +4, then the value 0x08B5C230 returns at +8 (also v0).
-GT_FUNCTION(0x08B6475Cu, func_08B6475C, Word, (Game &game, Ptr<Object_08B646D8> self, u32 a1)) {
+// Constructor: the vtable at 0, whether name was non-zero as a flag at +4, then the value 0x08B5C230 returns at +8 (also v0).
+GT_FUNCTION(0x08B6475Cu, func_08B6475C, Word, (Game &game, Ptr<Object_08B646D8> self, u32 name)) {
     u32 result = 0u;
-    const u32 flag = a1 != 0u ? 1u : 0u;
+    const u32 flag = name != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
     self->f4 = flag;
     self->f0 = methods_08CDC110;
@@ -478,11 +478,11 @@ GT_FUNCTION(0x08B656C4u, func_08B656C4, Void, (Game &game, Ptr<Object_08B6534C> 
 }
 
 // 0x08B659B4: writes a printf conversion spec at a1 from the flags word at a0 + 0xC (no calls): '%', then '+' for 0x800, '#' for
-// 0x400, then '.' and '*' with the byte a2 as the precision when it is non-zero; the conversion is 'f' when flags & 0x104 == 4,
+// 0x400, then '.' and '*' with the byte modifier_byte as the precision when it is non-zero; the conversion is 'f' when flags & 0x104 == 4,
 // 'e' / 'E' when it is 0x100, and 'g' / 'G' otherwise (upper case when 0x4000 is set). The string is NUL-terminated.
 // v0 is the flags & 0x4000 (0x66 on the 'f' path) and v1 is the conversion (4 on the 'f' path), as the asm leaves them.
-GT_FUNCTION(0x08B659B4u, func_08B659B4, Void, (Game &game, Ptr<Object_08B659B4> spec, Ptr<Object_08B659B4_1> buffer, u32 a2)) {
-    const s32 precision = static_cast<s8>(a2);
+GT_FUNCTION(0x08B659B4u, func_08B659B4, Void, (Game &game, Ptr<Object_08B659B4> spec, Ptr<Object_08B659B4_1> buffer, u32 modifier_byte)) {
+    const s32 precision = static_cast<s8>(modifier_byte);
     const u32 flags = spec->fC;
     buffer->f0 = '%';
     Ptr<u8> p = address_of(buffer->f1);
@@ -871,7 +871,7 @@ GT_FUNCTION(0x08B6683Cu, func_08B6683C, DoubleWord, (Game &game, u32 first_low, 
 // +0x1C) and 0x08B6E524(sp) decides, a mode of 2 skipping that call: the 0x21 case (mode 2 or a zero answer) puts 0x21 in
 // the slot 0x08B77D40 answers, a non-zero word(sp + 0x20) overwrites it with that word, and 0x08B71EC8(word(sp + 0x18),
 // word(sp + 0x1C)) finishes. f0 = f21 on the early exits, else its f0.
-GT_FUNCTION(0x08B66D54u, func_08B66D54, Float, (Game &game, float f20)) {
+GT_FUNCTION(0x08B66D54u, func_08B66D54, Float, (Game &game, float value)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -882,22 +882,22 @@ GT_FUNCTION(0x08B66D54u, func_08B66D54, Float, (Game &game, float f20)) {
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_20, 0x20u);
-    const float f21 = func_08B6A1AC(game, f20);
+    const float f21 = func_08B6A1AC(game, value);
     const u32 mode = g_08C96698;
     if (mode == 0xFFFFFFFFu) {
         return f21;
     }
-    if (func_08B6ECB0(game, f20) != 0u) {
+    if (func_08B6ECB0(game, value) != 0u) {
         return f21;
     }
-    const float probe = func_08B663A4(game, f20);
+    const float probe = func_08B663A4(game, value);
     if (!(g_08CB62B4 < probe)) {
         return f21;
     }
     local_0 = 1u;
     local_4 = text_08CB5E3C;
     local_20 = 0u;
-    const u64 argument = func_08B70F28(game, f20);  // as a double
+    const u64 argument = func_08B70F28(game, value);  // as a double
     const u32 low = static_cast<u32>(argument);
     const u32 high = static_cast<u32>(argument >> 32);
     local_8 = low;

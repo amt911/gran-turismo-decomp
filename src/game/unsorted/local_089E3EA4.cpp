@@ -85,7 +85,7 @@ GT_FUNCTION(0x089E3F70u, func_089E3F70, Word, (Game &game, u32 self, u32 stream)
     return apply_stream_vector(game, self, stream, 0x089E0270u);
 }
 
-GT_FUNCTION(0x08AF7148u, func_08AF7148, Void, (Game &game, Ptr<Object_08AF6FE0> self, Ptr<Object_08AF7148_1> a1)) {
+GT_FUNCTION(0x08AF7148u, func_08AF7148, Void, (Game &game, Ptr<Object_08AF6FE0> self, Ptr<Object_08AF7148_1> object)) {
     if (self->f17 == 0u) {
         return;
     }
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08AF7148u, func_08AF7148, Void, (Game &game, Ptr<Object_08AF6FE0> 
     const s32 weight = trunc_w_s(hot::psp_mul(ratio, 256.0f));
     const s32 count = static_cast<s32>(self->f2);
     const u32 source = entry->f4;
-    const u32 destination = a1->f4;
+    const u32 destination = object->f4;
     for (s32 k = 0; k < count; ++k) {
         const u32 offset = static_cast<u32>(k) * 4u;
         put(game, destination + offset, blend_pair(word(game, source + offset), weight));

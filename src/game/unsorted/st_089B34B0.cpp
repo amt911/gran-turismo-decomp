@@ -56,9 +56,9 @@ using namespace structured;
 using namespace st_089B34B0;
 
 // Calls 0x08BFD1D0(node, flag byte) on every node of the list at object + 0xF4 (next link at node + 0x54).
-GT_FUNCTION(0x089B34B0u, func_089B34B0, Void, (Game &game, Ptr<Object_089B34B0> object, u32 a1)) {
+GT_FUNCTION(0x089B34B0u, func_089B34B0, Void, (Game &game, Ptr<Object_089B34B0> object, u32 flag_word)) {
     GT_FRAME(0x10u);
-    const u32 flag = a1 & 0xFFu;
+    const u32 flag = flag_word & 0xFFu;
     for (Ptr<Object_08BFD1D0> node = object->fF4; node != 0u; node = node->f54) {
         func_08BFD1D0(game, node, flag);
     }

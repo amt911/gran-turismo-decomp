@@ -30,9 +30,9 @@ using namespace st_08B2F8A4;
 
 // Copies a piece found by 0x08B2F854 from the object's vector: locks the vector at object+0x8FC, copies the piece's
 // 0x1A0 bytes to dest plus the trailing pair, unlocks. v0 = 1 when the piece existed, 0 otherwise.
-GT_FUNCTION(0x08B2F8A4u, func_08B2F8A4, Word, (Game &game, Ptr<Object_08B2F44C> object, u32 a1, Ptr<Object_08B2F8A4_2> dest)) {
+GT_FUNCTION(0x08B2F8A4u, func_08B2F8A4, Word, (Game &game, Ptr<Object_08B2F44C> object, u32 index, Ptr<Object_08B2F8A4_2> dest)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B2F8A4_piece> piece = func_08B2F854(game, object, a1);
+    const Ptr<Object_08B2F8A4_piece> piece = func_08B2F854(game, object, index);
     if (piece == 0u) {
         return 0u;
     }

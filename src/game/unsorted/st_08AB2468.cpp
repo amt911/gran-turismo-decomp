@@ -75,13 +75,13 @@ GT_FUNCTION(0x08AB24BCu, func_08AB24BC, Word, (Game &game, Ptr<Object_08AB24BC> 
 // Callback for the object at `out`: builds a text from a freshly created handle (0x08AB2D80), turns the handle's value
 // (0x08AB2BCC) into a byte, converts the record at frame+4 into a text, assigns it to `out`, releases the texts and then
 // drops the record's string reference; returns 0x08D74FD0 or 0x08B8542C's result.
-GT_FUNCTION(0x08AB3168u, adhoc_init_2AF034_readChar, Void, (Game &game, u32 out, u32 a1)) {
+GT_FUNCTION(0x08AB3168u, adhoc_init_2AF034_readChar, Void, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_2, 2u);
     GT_LOCAL(u32, handle_slot, 0xCu);
     GT_LOCAL(u32, record, 4u);
     GT_LOCAL(u32, text_slot, 8u);
-    func_08AB2D80(game, address_of(handle_slot), a1);
+    func_08AB2D80(game, address_of(handle_slot), source);
     const Ptr<Object_08A70D40> handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 value = func_08AB2BCC(game, handle);
@@ -109,12 +109,12 @@ GT_FUNCTION(0x08AB3560u, func_08AB3560, Void, (Game &game, Ptr<Object_08AB34FC> 
 // Callback (owner = a0, -, flag = a2): with a non-zero flag it does nothing. Otherwise it reads a handle through
 // 0x08AB3FC0 into a frame slot, takes the object's value (0x08AB3DF0), stores it in the holder at `owner`, releases the
 // frame slots and ends with the second slot's destructor.
-GT_FUNCTION(0x08AB4000u, func_08AB4000, Void, (Game &game, u32 owner, u32 a1, u32 flag)) {
+GT_FUNCTION(0x08AB4000u, func_08AB4000, Void, (Game &game, u32 owner, u32 source, u32 flag)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, handle_slot, 4u);
     if (flag != 0u) return;
-    func_08AB3FC0(game, &handle_slot, a1);
+    func_08AB3FC0(game, &handle_slot, source);
     const Ptr<Object_08AB3DF0> handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 value = func_08AB3DF0(game, handle);

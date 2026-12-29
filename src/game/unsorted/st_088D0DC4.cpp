@@ -115,9 +115,9 @@ GT_FUNCTION(0x088D30B0u, func_088D30B0, Word, (Game &game, Ptr<Object_088D2A74> 
 
 // Sets up the object 0x088DA588(*self) from row `row` of the 24-byte table at 0x08CDD244: two virtual switches chosen by the row's
 // word +4, and, unless the row's word +0xC or the race type is set, the value 0x088D30B0(self) at object +0x10.
-GT_FUNCTION(0x088D31B0u, func_088D31B0, Void, (Game &game, Ptr<Object_088D2A74> self, u32 a1, u32 row)) {
+GT_FUNCTION(0x088D31B0u, func_088D31B0, Void, (Game &game, Ptr<Object_088D2A74> self, u32 index, u32 row)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088D31B0_object> object = func_088DA588(game, self->f0, a1);
+    const Ptr<Object_088D31B0_object> object = func_088DA588(game, self->f0, index);
     if (object == 0u) return;
     const Ptr<Object_088D31B0_entry> entry = data_08CDD244 + row * 24u;
     object->f10 = 0u;
@@ -288,11 +288,11 @@ GT_FUNCTION(0x088D5FA4u, func_088D5FA4, Void, (Game &game, Ptr<Object_08861CB0_1
     func_088D5ED0(game, object, text, static_cast<u32>(value), static_cast<u32>(value >> 32), 0u);
 }
 
-// Stores the low byte of a2 at +0xC of what 0x088F8D58 finds from self's word +0x14C, if anything.
-GT_FUNCTION(0x088D6928u, func_088D6928, Void, (Game &game, Ptr<Object_088D6928> self, u32 a1, u32 a2)) {
-    const u32 byte = a2 & 0xFFu;
+// Stores the low byte of byte_word at +0xC of what 0x088F8D58 finds from self's word +0x14C, if anything.
+GT_FUNCTION(0x088D6928u, func_088D6928, Void, (Game &game, Ptr<Object_088D6928> self, u32 value, u32 byte_word)) {
+    const u32 byte = byte_word & 0xFFu;
     GT_FRAME(0x10u);
-    const Ptr<Object_088D6928_found> found = func_088F8D58(game, self->f14C, a1);
+    const Ptr<Object_088D6928_found> found = func_088F8D58(game, self->f14C, value);
     if (found != 0u) found->fC = byte;
 }
 

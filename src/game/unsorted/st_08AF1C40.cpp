@@ -100,11 +100,11 @@ GT_FUNCTION(0x08AF2238u, func_08AF2238, Word, (Game &game, Ptr<Object_08AF2238> 
 }
 
 // Passes the object from 0x08AF26E4() on to 0x08AF1460; returns 0 when there is none.
-GT_FUNCTION(0x08AF2724u, func_08AF2724, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x08AF2724u, func_08AF2724, Word, (Game &game, u32 self)) {
     Ptr<Object_08AF1460> object = 0u;
     {
         GT_FRAME(0x10u);
-        object = func_08AF26E4(game, a0);
+        object = func_08AF26E4(game, self);
     }
     if (object == 0u) {
         return 0u;
@@ -114,9 +114,9 @@ GT_FUNCTION(0x08AF2724u, func_08AF2724, Word, (Game &game, u32 a0)) {
 
 // Takes over the three words of the record from 0x08AF296C() (leaving zeros), runs 0x08C3F8BC on the first two,
 // then frees the first if it is not null.
-GT_FUNCTION(0x08AF2D20u, func_08AF2D20, Void, (Game &game, Ptr<Object_08AF1068_1> a0)) {
+GT_FUNCTION(0x08AF2D20u, func_08AF2D20, Void, (Game &game, Ptr<Object_08AF1068_1> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08AF2D20_record> record = func_08AF296C(game, a0);
+    const Ptr<Object_08AF2D20_record> record = func_08AF296C(game, self);
     const u32 taken = frame.at(4u);  // three words, swapped with the record's
     put(game, taken + 4u, 0u);
     put(game, taken, 0u);

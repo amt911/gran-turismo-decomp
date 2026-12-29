@@ -26,20 +26,20 @@ GT_FUNCTION(0x0889349Cu, func_0889349C, Word, (Game &game, Ptr<Object_088932A0> 
 }
 
 // Returns word(rt, self) + (signed byte at word(rt, self)) * 0x26D0 + 0xFD8.
-GT_FUNCTION(0x08893768u, func_08893768, Word, (Game &game, Ptr<Object_088936D4> a0)) {
-    const Ptr<Object_088934C4> base = a0->f0;
+GT_FUNCTION(0x08893768u, func_08893768, Word, (Game &game, Ptr<Object_088936D4> self)) {
+    const Ptr<Object_088934C4> base = self->f0;
     const s32 index = base->f0;
     return static_cast<u32>(static_cast<s32>(base) + index * 0x26D0 + 0xFD8);
 }
 
 // Copies the 64-bit value at self + 0x54 into a stack temporary and calls 0x088B160C with its address.
-GT_FUNCTION(0x0889496Cu, func_0889496C, Word, (Game &game, Ptr<Object_088947F8> self, u32 a1)) {
+GT_FUNCTION(0x0889496Cu, func_0889496C, Word, (Game &game, Ptr<Object_088947F8> self, u32 value)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088947F8_1> low = self->f54;
     const u32 high = self->f58;
     put(game, frame.at(0u), low);
     put(game, frame.at(4u), high);
-    return func_088B160C(game, frame.at(0u), a1);
+    return func_088B160C(game, frame.at(0u), value);
 }
 
 // Byte-swaps the word value and stores it at +0x18 of the object at *holder after 0x08894B60 ran on it; nothing when *holder is null.
@@ -76,22 +76,22 @@ GT_FUNCTION(0x088963C4u, func_088963C4, Void, (Game &game, Ptr<Object_0889605C> 
 }
 
 // Copies the 64-bit value at self + 0x58 into a stack temporary and calls 0x088B160C with its address.
-GT_FUNCTION(0x0889658Cu, func_0889658C, Word, (Game &game, Ptr<Object_08895E74> self, u32 a1)) {
+GT_FUNCTION(0x0889658Cu, func_0889658C, Word, (Game &game, Ptr<Object_08895E74> self, u32 value)) {
     GT_FRAME(0x20u);
     const u32 low = self->f58;
     const u32 high = self->f5C;
     put(game, frame.at(0u), low);
     put(game, frame.at(4u), high);
-    return func_088B160C(game, frame.at(0u), a1);
+    return func_088B160C(game, frame.at(0u), value);
 }
 
 // Clamps value to 0..0x64 (negative values become 0, values >= 0x65 become 0x64) and stores clamped + 1 as a byte at word(self) + 0xAD.
-GT_FUNCTION(0x088970ECu, func_088970EC, Void, (Game &game, Ptr<Object_088970EC> a0, s32 value)) {
+GT_FUNCTION(0x088970ECu, func_088970EC, Void, (Game &game, Ptr<Object_088970EC> self, s32 value)) {
     u32 clamped = 0x64u;
     if (value < 0x65) {
         clamped = value < 0 ? 0u : static_cast<u32>(static_cast<s32>(static_cast<s8>(value)));
     }
-    const Ptr<Object_088970EC_target> target = a0->f0;
+    const Ptr<Object_088970EC_target> target = self->f0;
     target->fA8.f5 = clamped + 1u;
 }
 

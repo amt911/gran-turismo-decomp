@@ -96,11 +96,11 @@ GT_FUNCTION(0x08A3C930u, MMusic_playDirect, Void, (Game &game, u32, u32 self_ref
     release_string_r395(game.rt, game.ctx, text_copy, frame.at(0x0u));
 }
 
-// With a positive count (a1), takes the object from the holder a2 (0x08A5BB7C checks it for null with 0x08CADA48), asks its
+// With a positive count (count), takes the object from the holder value (0x08A5BB7C checks it for null with 0x08CADA48), asks its
 // virtual +0x3C and tail-calls 0x08B21404 with the answer. Otherwise nothing happens and v0 is unchanged.
-GT_FUNCTION(0x08A3F258u, MGamePort_SetLogitechAssignMode, Void, (Game &game, u32, u32 a1, Ptr<Object_08A3F258_2> a2)) {
-    if (signed_of(a1) > 0) {
-        const Ptr<Object_08A3F258_2> holder = a2;
+GT_FUNCTION(0x08A3F258u, MGamePort_SetLogitechAssignMode, Void, (Game &game, u32, u32 count, Ptr<Object_08A3F258_2> value)) {
+    if (signed_of(count) > 0) {
+        const Ptr<Object_08A3F258_2> holder = value;
         u32 result;
         {
             GT_FRAME(0x10u);
@@ -112,11 +112,11 @@ GT_FUNCTION(0x08A3F258u, MGamePort_SetLogitechAssignMode, Void, (Game &game, u32
     }
 }
 
-// With a positive count (a1), takes the object in the holder a2 (0x08A5BB7C checks it with 0x08CAED38), asks its virtual
+// With a positive count (count), takes the object in the holder value (0x08A5BB7C checks it with 0x08CAED38), asks its virtual
 // +0x3C and tail-calls 0x08B49858(0x08D69524, answer). Otherwise v0 is unchanged.
-GT_FUNCTION(0x08A4A2ECu, pdistd_SetLanguage, Void, (Game &game, u32, u32 a1, Ptr<Object_08A4A2EC_2> a2)) {
-    if (signed_of(a1) > 0) {
-        const Ptr<Object_08A4A2EC_2> holder = a2;
+GT_FUNCTION(0x08A4A2ECu, pdistd_SetLanguage, Void, (Game &game, u32, u32 count, Ptr<Object_08A4A2EC_2> value)) {
+    if (signed_of(count) > 0) {
+        const Ptr<Object_08A4A2EC_2> holder = value;
         u32 result;
         {
             GT_FRAME(0x10u);

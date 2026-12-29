@@ -22,9 +22,9 @@ namespace gt::game {
 using namespace structured;
 
 // The float of a 2x2 table picked by the parity of the two (incremented) indices.
-GT_FUNCTION(0x08B503ACu, func_08B503AC, Float, (Game &game, Ptr<float> table, u32 a1, u32 a2)) {
-    const s32 column = static_cast<s32>(a1 + 1u);
-    const s32 row = static_cast<s32>(a2 + 1u);
+GT_FUNCTION(0x08B503ACu, func_08B503AC, Float, (Game &game, Ptr<float> table, u32 index_a, u32 index_b)) {
+    const s32 column = static_cast<s32>(index_a + 1u);
+    const s32 row = static_cast<s32>(index_b + 1u);
     const s32 index = (row % 2) * 2 + column % 2;
     return table[index];
 }
@@ -123,28 +123,28 @@ GT_FUNCTION(0x08B50710u, func_08B50710, Void,
     for (const u32 offset : {0x8u, 0x18u, 0xCu, 0x1Cu}) put(game, out + offset, 0u);
 }
 
-GT_FUNCTION(0x08B507B8u, func_08B507B8, Void, (Game &game, Ptr<Object_0886CBE8_1> a0)) {
-    func_08B50D70(game, a0);
+GT_FUNCTION(0x08B507B8u, func_08B507B8, Void, (Game &game, Ptr<Object_0886CBE8_1> self)) {
+    func_08B50D70(game, self);
 }
 
-GT_FUNCTION(0x08B507C0u, func_08B507C0, Void, (Game &game, Ptr<Object_0886CBE8_1> a0, Ptr<float> a1)) {
-    func_08B50C8C(game, a0, a1);
+GT_FUNCTION(0x08B507C0u, func_08B507C0, Void, (Game &game, Ptr<Object_0886CBE8_1> self, Ptr<float> source)) {
+    func_08B50C8C(game, self, source);
 }
 
-GT_FUNCTION(0x08B507C8u, func_08B507C8, Float, (Game &game, Ptr<Vector4> a0)) {
-    return func_08B50C18(game, a0);
+GT_FUNCTION(0x08B507C8u, func_08B507C8, Float, (Game &game, Ptr<Vector4> self)) {
+    return func_08B50C18(game, self);
 }
 
-GT_FUNCTION(0x08B507D0u, func_08B507D0, Float, (Game &game, Ptr<Vector4> a0, Ptr<Vector4> a1)) {
-    return func_08B50BF8(game, a0, a1);
+GT_FUNCTION(0x08B507D0u, func_08B507D0, Float, (Game &game, Ptr<Vector4> self, Ptr<Vector4> source)) {
+    return func_08B50BF8(game, self, source);
 }
 
-GT_FUNCTION(0x08B507D8u, func_08B507D8, Void, (Game &game, Ptr<Object_08B507D8> a0)) {
-    func_08B50C84(game, a0);
+GT_FUNCTION(0x08B507D8u, func_08B507D8, Void, (Game &game, Ptr<Object_08B507D8> self)) {
+    func_08B50C84(game, self);
 }
 
-GT_FUNCTION(0x08B507E0u, func_08B507E0, Void, (Game &game, Ptr<Object_08B507D8> a0, Ptr<Object_08B507D8> a1)) {
-    func_08B50C20(game, a0, a1);
+GT_FUNCTION(0x08B507E0u, func_08B507E0, Void, (Game &game, Ptr<Object_08B507D8> self, Ptr<Object_08B507D8> source)) {
+    func_08B50C20(game, self, source);
 }
 
 // Loads the four floats of a0 and goes on in 08B513A0.
@@ -553,19 +553,19 @@ GT_FUNCTION(0x08B52238u, func_08B52238, Word, (Game &game, Ptr<Object_08B51EE8> 
 }
 
 // func_08B52284 with other constants:
-GT_FUNCTION(0x08B52268u, func_08B52268, Word, (Game &game, Ptr<Object_08B52268> a0)) {
+GT_FUNCTION(0x08B52268u, func_08B52268, Word, (Game &game, Ptr<Object_08B52268> self)) {
     u32 kept_v1 = 0u;
     kept_v1 = methods_08CDAC68;
-    a0->f4 = methods_08CDAC78;
-    a0->f0 = kept_v1;
+    self->f4 = methods_08CDAC78;
+    self->f0 = kept_v1;
     return methods_08CDAC78;
 }
 
-GT_FUNCTION(0x08B52284u, func_08B52284, Word, (Game &game, Ptr<Object_08B51EE8> a0)) {
+GT_FUNCTION(0x08B52284u, func_08B52284, Word, (Game &game, Ptr<Object_08B51EE8> fp)) {
     Ptr<Object_08B5168C_table> kept_v1 = 0u;
     kept_v1 = pointer_cast<Object_08B5168C_table>(methods_08CDAC68);
-    a0->f4 = methods_08CDAC78;
-    a0->f0 = kept_v1;
+    fp->f4 = methods_08CDAC78;
+    fp->f0 = kept_v1;
     return methods_08CDAC78;
 }
 

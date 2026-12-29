@@ -146,10 +146,10 @@ GT_FUNCTION(0x088771CCu, func_088771CC, Void, (Game &game, Ptr<Object_088756F0> 
     }
 }
 
-GT_FUNCTION(0x088F6F04u, func_088F6F04, Void, (Game &game, Ptr<Object_088F6F04> object, u32 source, u32 a2, float f0)) {
-    const u32 flags = a2 & 0xFFu;
+GT_FUNCTION(0x088F6F04u, func_088F6F04, Void, (Game &game, Ptr<Object_088F6F04> object, u32 source, u32 flags_word, float tick)) {
+    const u32 flags = flags_word & 0xFFu;
     const u32 kind = object->fFD;
-    const float scaled = f0 * 4096.0f;
+    const float scaled = tick * 4096.0f;
     if (kind >= 6u) {
         return;
     }

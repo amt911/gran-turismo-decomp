@@ -240,22 +240,22 @@ GT_FUNCTION(0x089F9B2Cu, func_089F9B2C, Word, (Game &, u32 first)) {
 }
 
 // func_089F9B34(this, i) -> &this->array0[i] (stride 0x20; a second copy of func_089F9B54).
-GT_FUNCTION(0x089F9B34u, func_089F9B34, Word, (Game &game, Ptr<Object_089F9B34> a0, u32 a1)) {
-    return a0->f0 + (a1 << 5);
+GT_FUNCTION(0x089F9B34u, func_089F9B34, Word, (Game &game, Ptr<Object_089F9B34> self, u32 index)) {
+    return self->f0 + (index << 5);
 }
 
 // func_089F9B34 with other constants:
-GT_FUNCTION(0x089F9B44u, func_089F9B44, Word, (Game &game, Ptr<Object_089F9B44> a0, u32 a1)) {
-    return a0->f0 + (a1 << 5);
+GT_FUNCTION(0x089F9B44u, func_089F9B44, Word, (Game &game, Ptr<Object_089F9B44> self, u32 index)) {
+    return self->f0 + (index << 5);
 }
 
 // func_089F9B54(this, i) -> &this->array0[i] (stride 0x20).
-GT_FUNCTION(0x089F9B54u, func_089F9B54, Word, (Game &game, Ptr<Object_089F9B54> a0, u32 a1)) {
-    return a0->f0 + (a1 << 5);
+GT_FUNCTION(0x089F9B54u, func_089F9B54, Word, (Game &game, Ptr<Object_089F9B54> self, u32 index)) {
+    return self->f0 + (index << 5);
 }
 
-GT_FUNCTION(0x089F9B64u, func_089F9B64, Word, (Game &game, Ptr<Object_089F9B64> a0, u32 a1)) {
-    return a0->f0 + (a1 << 5);
+GT_FUNCTION(0x089F9B64u, func_089F9B64, Word, (Game &game, Ptr<Object_089F9B64> self, u32 index)) {
+    return self->f0 + (index << 5);
 }
 
 // func_089F9B74(this): func_08BE5888(+0x0, +0x4, &local), then func_08B35254(+0x0) when it is set.
@@ -320,21 +320,21 @@ GT_FUNCTION(0x089F9F7Cu, func_089F9F7C, Word, (Game &game, u32 key)) {
 }
 
 // 0x089F9FC8: the same shape, tail call into func_089F9C6C.
-GT_FUNCTION(0x089F9FC8u, func_089F9FC8, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x089F9FC8u, func_089F9FC8, Word, (Game &game, u32 key)) {
     u32 first;
     {
         GT_FRAME(0x10u);
-        first = func_089F9F7C(game, a0);
+        first = func_089F9F7C(game, key);
     }
     return func_089F9C6C(game, first);
 }
 
 // 0x089F9FE8: the same, tail call into func_089F9CA8.
-GT_FUNCTION(0x089F9FE8u, func_089F9FE8, Word, (Game &game, u32 a0)) {
+GT_FUNCTION(0x089F9FE8u, func_089F9FE8, Word, (Game &game, u32 key)) {
     u32 first;
     {
         GT_FRAME(0x10u);
-        first = func_089F9F7C(game, a0);
+        first = func_089F9F7C(game, key);
     }
     return func_089F9CA8(game, first);
 }
@@ -470,9 +470,9 @@ GT_FUNCTION(0x089FA398u, func_089FA398, Void, (Game &game, Ptr<Object_089F9D80> 
 }
 
 // func_089FA8A0(vector) -> (end - begin) / 32: the element count of a vector of 0x20-byte items.
-GT_FUNCTION(0x089FA8A0u, func_089FA8A0, Word, (Game &game, Ptr<Object_089FA8A0> a0)) {
-    const u32 begin = a0->f0;
-    const u32 end = a0->f4;
+GT_FUNCTION(0x089FA8A0u, func_089FA8A0, Word, (Game &game, Ptr<Object_089FA8A0> self)) {
+    const u32 begin = self->f0;
+    const u32 end = self->f4;
     return static_cast<u32>(static_cast<s32>(end - begin) >> 5);
 }
 
@@ -502,25 +502,25 @@ GT_FUNCTION(0x089FAF78u, func_089FAF78, Word, (Game &game, Ptr<Object_089F9B24> 
     return (answer ^ 1u) & 0xFFu;
 }
 
-GT_FUNCTION(0x089FB374u, func_089FB374, Void, (Game &game, Ptr<Object_089FB25C> a0, u32 a1)) {
+GT_FUNCTION(0x089FB374u, func_089FB374, Void, (Game &game, Ptr<Object_089FB25C> object, u32 source)) {
     u32 kept_v1 = 0u;
     kept_v1 = 0xFFFFFFFFu;
-    a0->fC = kept_v1;
-    a0->f0 = 0u;
-    a0->f4 = 0u;
-    a0->f8 = 0u;
-    func_089FB344(game, a0, a1);
+    object->fC = kept_v1;
+    object->f0 = 0u;
+    object->f4 = 0u;
+    object->f8 = 0u;
+    func_089FB344(game, object, source);
 }
 
 // func_089FB374 with other constants:
-GT_FUNCTION(0x089FB38Cu, func_089FB38C, Void, (Game &game, Ptr<Object_089FB25C> a0, u32 a1)) {
+GT_FUNCTION(0x089FB38Cu, func_089FB38C, Void, (Game &game, Ptr<Object_089FB25C> object, u32 source)) {
     u32 kept_v1 = 0u;
     kept_v1 = 0xFFFFFFFFu;
-    a0->fC = kept_v1;
-    a0->f0 = 0u;
-    a0->f4 = 0u;
-    a0->f8 = 0u;
-    func_089FB344(game, a0, a1);
+    object->fC = kept_v1;
+    object->f0 = 0u;
+    object->f4 = 0u;
+    object->f8 = 0u;
+    func_089FB344(game, object, source);
 }
 
 // Assignment operators: func_089FB570(this, other) -> this (func_08C0E654, then the word at +0xC);

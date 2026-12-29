@@ -96,20 +96,20 @@ GT_FUNCTION(0x08A2D1B8u, func_08A2D1B8, Word, (Game &game, Ptr<Object_08A2D1B8> 
     return self->f14;
 }
 
-GT_FUNCTION(0x08A2D2D8u, func_08A2D2D8, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x08A2D2D8u, func_08A2D2D8, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x08A2D2E0u, func_08A2D2E0, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x08A2D2E0u, func_08A2D2E0, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x08A2D2E8u, func_08A2D2E8, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x08A2D2E8u, func_08A2D2E8, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
-GT_FUNCTION(0x08A2D2F0u, func_08A2D2F0, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x08A2D2F0u, func_08A2D2F0, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
 GT_FUNCTION(0x08A2D2F8u, func_08A2D2F8, Void, (Game &game, Ptr<u32> out, u32 source)) {
@@ -257,20 +257,20 @@ GT_FUNCTION(0x08A2E02Cu, func_08A2E02C, Word, (Game &game, u32 phase, u32 priori
     return 0xFFFFu;
 }
 
-GT_FUNCTION(0x08A2E088u, func_08A2E088, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x08A2E088u, func_08A2E088, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x08A2E090u, func_08A2E090, Word, (Game &game, Ptr<u32> a0, u32 a1)) {
-    return func_08A76AB4(game, a0, a1);
+GT_FUNCTION(0x08A2E090u, func_08A2E090, Word, (Game &game, Ptr<u32> target, u32 source)) {
+    return func_08A76AB4(game, target, source);
 }
 
-GT_FUNCTION(0x08A2E098u, func_08A2E098, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x08A2E098u, func_08A2E098, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
-GT_FUNCTION(0x08A2E0A0u, func_08A2E0A0, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_08A76AC4(game, a0, a1);
+GT_FUNCTION(0x08A2E0A0u, func_08A2E0A0, Word, (Game &game, u32 target, u32 source)) {
+    return func_08A76AC4(game, target, source);
 }
 
 GT_FUNCTION(0x08A2E0A8u, MPDINetwork_setUseLAN, Void, (Game &game, u32, u32, s32 count, Ptr<Object_08A2E0A8_3> argument_value)) {
@@ -505,15 +505,15 @@ GT_FUNCTION(0x08A2F628u, MPDINetwork_getMyUserIdExtra, Void, (Game &game, u32 ou
     func_08B09290(game);
 }
 
-// Fills a value at frame+4 for a2 > 0 (0x08A2D338, a0 = frame+4, a1 = a3), converts it through 0x08A2D1B8 and 0x08B09C78 (global at
+// Fills a value at frame+4 for count > 0 (0x08A2D338, a0 = frame+4, a1 = source), converts it through 0x08A2D1B8 and 0x08B09C78 (global at
 // 0x08CF6648; the fallback string 0x08CAC7A8 is built by 0x08A5BB7C when the value is zero), stores the result at frame+0 (0x08A97A6C),
 // copies it into a0 unless a0 is that slot (0x08A5BAD8), and releases both slots (0x08A5B9EC).
-GT_FUNCTION(0x08A2F6A0u, MPDINetwork_addUserList, Void, (Game &game, u32 target, u32, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08A2F6A0u, MPDINetwork_addUserList, Void, (Game &game, u32 target, u32, u32 count, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, slot, 4u);
     GT_LOCAL(u32, temp, 0u);
-    if (static_cast<s32>(a2) > 0) {
-        func_08A2D338(game, &slot, a3);
+    if (static_cast<s32>(count) > 0) {
+        func_08A2D338(game, &slot, source);
         const Ptr<Object_08A2D1B8> value = slot;
         const Ptr<Object_08B09C78> global = g_08CF6648;
         if (value == 0u) gt_core_null_object_check(game);
@@ -526,15 +526,15 @@ GT_FUNCTION(0x08A2F6A0u, MPDINetwork_addUserList, Void, (Game &game, u32 target,
     }
 }
 
-// Fills a value at frame+4 for a2 > 0 (0x08A2D338), converts it through 0x08A2D1B8 and 0x08B09D50 (global at 0x08CF6648; the
+// Fills a value at frame+4 for count > 0 (0x08A2D338), converts it through 0x08A2D1B8 and 0x08B09D50 (global at 0x08CF6648; the
 // fallback string 0x08CAC7A8 is built by 0x08A5BB7C when the value is zero), stores the result at frame+0 (0x08A97A6C), copies it into
 // a0 unless a0 is that slot (0x08A5BAD8), and releases both slots (0x08A5B9EC).
-GT_FUNCTION(0x08A2F750u, MPDINetwork_removeUserList, Void, (Game &game, u32 target, u32, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08A2F750u, MPDINetwork_removeUserList, Void, (Game &game, u32 target, u32, u32 count, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, slot, 4u);
     GT_LOCAL(u32, temp, 0u);
-    if (static_cast<s32>(a2) > 0) {
-        func_08A2D338(game, &slot, a3);
+    if (static_cast<s32>(count) > 0) {
+        func_08A2D338(game, &slot, source);
         const Ptr<Object_08A2D1B8> value = slot;
         const Ptr<Object_08B09D50> global = g_08CF6648;
         if (value == 0u) gt_core_null_object_check(game);
