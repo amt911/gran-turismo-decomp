@@ -196,6 +196,7 @@ add_library(gt_host_objs OBJECT
     host/game_window.cpp
     host/kernel_isolation.cpp
     host/ge_trace.cpp
+    host/list_log.cpp
     host/dirty_pages.cpp
     host/frame_dump.cpp
     host/image_ppm.cpp
@@ -381,6 +382,10 @@ add_executable(ge_trace_tests host/tests/ge_trace_test.cpp host/ge_trace.cpp)
 target_include_directories(ge_trace_tests PRIVATE host)
 target_link_libraries(ge_trace_tests PRIVATE psprecomp_core)
 add_test(NAME ge_trace COMMAND ge_trace_tests)
+add_executable(list_log_tests host/tests/list_log_test.cpp host/list_log.cpp)
+target_include_directories(list_log_tests PRIVATE host)
+target_link_libraries(list_log_tests PRIVATE psprecomp_core)
+add_test(NAME list_log COMMAND list_log_tests)
 add_executable(savedata_crypto_tests host/tests/savedata_crypto_test.cpp host/psp_savedata_crypto.cpp)
 target_include_directories(savedata_crypto_tests PRIVATE host)
 target_link_libraries(savedata_crypto_tests PRIVATE PkgConfig::LIBCRYPTO)

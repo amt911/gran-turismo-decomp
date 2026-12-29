@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # both_forms.sh [--sabotage] [ROUTE...]: plays routes with the game's structs in their checked form (build/) and in the plain one
 # (build-plain/: a field is a plain member, `-DGT_PLAIN_MEMORY=ON`) and compares what each leaves: the memory every 1500 vblanks, a picture every
-# 120 frames, the sound of each channel, the files it read, what it saved and the calls to the system of the PSP, in their order. When a route differs the checked form plays it once more, so that what is not repeatable shows as
+# 120 frames, the sound of each channel, the files it read, what it saved, the calls to the system of the PSP, in their order, and every list of commands
+# that it gave to the graphics chip, word for word (host/list_log.hpp). When a route differs the checked form plays it once more, so that what is not repeatable shows as
 # that and not as a difference of the plain form. --sabotage gives the plain form the same script with its first press half a second later: it must be told apart.
 # The plain form keeps the local variables of the functions in this program's own stack, so the emulated stacks are left out of its comparison
 # (tools/compare_memory.py); everything else in the memory has to be equal.
@@ -34,7 +35,7 @@ play() { # NAME BUILD LATE ROUTE: the first press of the script LATE vblanks lat
     awk -F: -v OFS=: -v late="$3" '!done && /^[0-9]+:/ { $1 += late; done = 1 } 1' "config/pad_routes/$4.pad" > "$d/script.pad"
     [ "$4" != race ] || echo ",600:CROSS:2400" >> "$d/script.pad"  # the route ends at the start of the race: here the car also drives
     case $4 in save_*) cp -rL game_files/UCES01245-GAMEDAT "$d/save/" ;; esac
-    GT_SAVEDATA_DIR=$d/save GT_FIXED_CLOCK=1262304000 GT_IO_LOG=1 GT_PAD_LOG=1 GT_FRAME_DUMP=$d/frames GT_FRAME_EVERY=120 GT_AUDIO_DUMP=$d/audio \
+    GT_SAVEDATA_DIR=$d/save GT_FIXED_CLOCK=1262304000 GT_IO_LOG=1 GT_PAD_LOG=1 GT_FRAME_DUMP=$d/frames GT_FRAME_EVERY=120 GT_AUDIO_DUMP=$d/audio GT_LIST_LOG=$d/lists \
         GT_RAM_DUMP=$d/ram:$(seq -s, 3000 1500 27000) LCS_UNCAPPED=1 GT_PAD_EXIT_AFTER=1800 GT_PAD_FILE=$d/script.pad \
         systemd-run --user --scope --quiet --slice=gt-heavy.slice -- timeout $((seconds + 100)) "$2/gt_native" --max-seconds "$seconds" --trace "$d/trace" --trace-limit "$calls" --decomp on > "$d/log" 2>&1
     echo "$? $(grep -ac '\[pad\] script done' "$d/log")" > "$d/end"
@@ -57,6 +58,11 @@ differ() { # ROUTE NAME: what differs from the first run of the checked form
         [ "$n" = "$what" ] || echo "${f##*/}: only $n of its ${what:-?} calls to the system were written (GT_FORMS_CALLS=$calls)"
     done
     what=$(cmp "$a/trace" "$b/trace" 2>&1) || echo "the calls to the system: ${what##*, }"
+    if [ ! -s "$a/lists" ] || [ ! -s "$b/lists" ]; then echo "the lists of commands: none was written"; return; fi
+    awk 'NR == FNR { first[FNR] = $0; lists = FNR; next }
+         FNR <= lists && first[FNR] != $0 { if (!bad++) { split($0, word, " "); name = "list " word[1] ", of vblank " word[3] } }
+         END { if (FNR != lists) print "the lists of commands: " lists " and " FNR
+               if (bad) print "the lists of commands: the first is " name " (" bad " of " lists " differ)" }' "$a/lists" "$b/lists"
 }
 
 running() { jobs -rp | wc -l; }
@@ -91,7 +97,7 @@ for route in "${routes[@]}"; do
         echo "$route: $files files, $(wc -l < "$out/second.$route/differ") differ between two runs of the checked form, $(wc -l < "$out/plain.$route/differ") in the plain one"
         cat "$out/second.$route/differ" "$out/plain.$route/differ" | head -n 6 | sed 's/^/    /'
     else
-        echo "$route: $files files and $(wc -l < "$out/first.$route/trace") calls to the system, the same"
+        echo "$route: $files files, $(wc -l < "$out/first.$route/trace") calls to the system and $(wc -l < "$out/first.$route/lists") lists of commands, the same"
         rm -f "$out"/{first,plain}."$route"/trace  # about 250 MB each
     fi
 done

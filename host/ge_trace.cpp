@@ -1,5 +1,7 @@
 #include "ge_trace.hpp"
 
+#include "list_walk.hpp"
+
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -54,26 +56,17 @@ void trace_ge_list(const psprecomp::GuestMemory &memory, std::uint32_t list, std
     bool texture = false, blend = false;
     std::uint32_t vaddr = 0u, tfunc = 0u, atest = 0u, ztest_on = 0u, zfunc = 0u, atest_on = 0u, blend_mode = 0u;
     std::uint32_t trx_src = 0u, trx_src_w = 0u, trx_dst = 0u, trx_dst_w = 0u, trx_pos = 0u, trx_dpos = 0u, trx_size = 0u;
-    std::vector<std::uint32_t> stack;
     std::array<std::uint32_t, 256> state{};
     std::array<bool, 256> sent{};               // commands this list sent (state[] of the others is 0, not the GE's)
     std::array<std::uint32_t, 256> printed{};   // state at the previous prim's `set` line
     std::array<bool, 256> printed_sent{};
-    std::uint32_t pc = list & 0x0FFFFFFFu;
     std::fprintf(out, "[ge] list %08x (vblank %llu)\n", list, static_cast<unsigned long long>(vblank));
-    for (int steps = 0; steps < 200000 && memory.contains(pc, 4u); ++steps) {
-        const std::uint32_t word = memory.load32(pc);
-        pc += 4u;
+    walk_list(memory, list, [&](std::uint32_t, std::uint32_t word) {
         const std::uint32_t op = word >> 24u, arg = word & 0xFFFFFFu;
         state[op] = arg;  // every command's last argument, for GT_GE_LOG_DETAIL
         sent[op] = true;
-        const std::uint32_t target = (base | arg) & 0x0FFFFFFCu;
         switch (op) {
         case 0x10: base = (arg << 8u) & 0x0F000000u; break;
-        case 0x08: pc = target; break;                              // JUMP
-        case 0x0A: stack.push_back(pc); pc = target; break;         // CALL
-        case 0x0B: if (stack.empty()) return; pc = stack.back(); stack.pop_back(); break;  // RET
-        case 0x0C: case 0x0F: return;                                // END / FINISH
         case 0x12: vtype = arg; break;
         case 0x01: vaddr = (base | arg) & 0x0FFFFFFFu; break;
         case 0xC9: tfunc = arg; break;
@@ -194,7 +187,7 @@ void trace_ge_list(const psprecomp::GuestMemory &memory, std::uint32_t list, std
         }
         default: break;
         }
-    }
+    });
 }
 
 } // namespace gt
