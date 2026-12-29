@@ -1,6 +1,6 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D6C.hpp"
 #include "gt/globals/08CB6.hpp"
-#include "gt/globals/08D6D.hpp"
 #include "gt/types/08B3.hpp"
 #include "gt/types/08A3.hpp"
 #include "gt/functions/08A3.hpp"
@@ -127,8 +127,8 @@ GT_FUNCTION(0x08B5A838u, func_08B5A838, Word, (Game &game, float red, float gree
     gt::vfpu::scale(game.ctx, 0u, 0u, 1u, 4u);
     gt::vfpu::float_to_int(game.ctx, 16u, 0u, 0u, 23u, 4u);
     gt::vfpu::pack_ints(game.ctx, 0u, 0u, 0u, 4u);
-    gt::vfpu::store_scalar(game.rt, game.ctx, 0u, &g_08D6D0C4);
-    return lui_of(&g_08D6D0C4);
+    gt::vfpu::store_scalar(game.rt, game.ctx, 0u, address_of(render_state->colour));
+    return lui_of(address_of(render_state->colour));
 }
 
 // `floorf` by bit masks: below 1 in magnitude it answers +0, -0 or -1 depending on the sign and the magnitude,

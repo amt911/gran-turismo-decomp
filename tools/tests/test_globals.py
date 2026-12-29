@@ -123,6 +123,11 @@ def test_the_table_and_the_headers():
     assert "GT_GLOBAL(Object_Pair, g_08D69174, 0x08D69174u);\nGT_TABLE(u8, text_08D69180, 0x08D69180u);\n" in made["08D69.hpp"]
 
 
+def test_the_header_of_a_struct_that_a_person_writes():
+    made = headers({0x08D6CE00: Global(0x08D6CE00, "global", "render::State", "render_state")}, {})["08D6C.hpp"]
+    assert '#include "gt/render/state.hpp"' in made and "GT_GLOBAL(render::State, render_state, 0x08D6CE00u);\n" in made
+
+
 def test_a_name_with_evidence_is_kept():
     source = "GT_FUNCTION(0x08901000u, f, Word, (Game &game)) { return word(game, 0x08D69174u); }"
     old = {0x08D69174: Global(0x08D69174, "global", "u32", "g_money")}

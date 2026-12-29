@@ -13,6 +13,14 @@ using render::Command;
 
 namespace {
 
+u32 append(std::initializer_list<u32> words) {
+    const Ptr<render::List> list = render_state->list;
+    u32 count = 0u;
+    for (const u32 value : words) list->word[count++] = value;
+    render_state->list = list + 4u * count;
+    return list + 4u * count;
+}
+
 u32 pack_floats(Game &game, u32 floats) {
     const u32 result = func_08B57E68(game, floats);
     return result;
@@ -22,7 +30,6 @@ u32 pack_floats(Game &game, u32 floats) {
 
 GT_FUNCTION(0x08B57420u, func_08B57420, Word, (Game &game, u32 mode, u32 selector, Ptr<Object_08B57420_2> floats)) {
     constexpr u32 kJumpTable = methods_08C956C8;
-    constexpr u32 kListPointer = &g_08D6CE5C;
     GT_FRAME(0x10u);
     if (mode == 2u) {
         return 2u;
@@ -33,75 +40,28 @@ GT_FUNCTION(0x08B57420u, func_08B57420, Word, (Game &game, u32 mode, u32 selecto
     switch (selector) {
     case 0u: {
         const u32 packed = pack_floats(game, floats);
-        {
-            std::initializer_list<u32> words = {render::command(Command::MaterialAmbient, packed)};
-            Ptr<u32> list = word(game, kListPointer);
-            for (const u32 value : words) {
-                *list = value;
-                ++list;
-            }
-            put(game, kListPointer, list);
-            return list;
-        }
+        return append({render::command(Command::MaterialAmbient, packed)});
     }
     case 1u: {
         const u32 packed = pack_floats(game, floats);
-        {
-            std::initializer_list<u32> words = {render::command(Command::MaterialDiffuse, packed), render::command(Command::MaterialAlpha, packed >> 24)};
-            Ptr<u32> list = word(game, kListPointer);
-            for (const u32 value : words) {
-                *list = value;
-                ++list;
-            }
-            put(game, kListPointer, list);
-            return list;
-        }
+        return append({render::command(Command::MaterialDiffuse, packed), render::command(Command::MaterialAlpha, packed >> 24)});
     }
     case 2u: {
         const u32 packed = pack_floats(game, floats);
-        {
-            std::initializer_list<u32> words = {render::command(Command::MaterialAmbient, packed), render::command(Command::MaterialDiffuse, packed), render::command(Command::MaterialAlpha, packed >> 24)};
-            Ptr<u32> list = word(game, kListPointer);
-            for (const u32 value : words) {
-                *list = value;
-                ++list;
-            }
-            put(game, kListPointer, list);
-            return list;
-        }
+        return append({render::command(Command::MaterialAmbient, packed), render::command(Command::MaterialDiffuse, packed), render::command(Command::MaterialAlpha, packed >> 24)});
     }
     case 3u: {
         const u32 packed = pack_floats(game, floats);
-        {
-            std::initializer_list<u32> words = {render::command(Command::MaterialEmitted, packed)};
-            Ptr<u32> list = word(game, kListPointer);
-            for (const u32 value : words) {
-                *list = value;
-                ++list;
-            }
-            put(game, kListPointer, list);
-            return list;
-        }
+        return append({render::command(Command::MaterialEmitted, packed)});
     }
     case 4u: {
         const u32 packed = pack_floats(game, floats);
-        {
-            std::initializer_list<u32> words = {render::command(Command::MaterialSpecular, packed)};
-            Ptr<u32> list = word(game, kListPointer);
-            for (const u32 value : words) {
-                *list = value;
-                ++list;
-            }
-            put(game, kListPointer, list);
-            return list;
-        }
+        return append({render::command(Command::MaterialSpecular, packed)});
     }
     case 11u: {
         const u32 raw = floats->f0;
         const u32 command = render::command(Command::MaterialShine, raw >> 8);
-        Ptr<u32> list = word(game, kListPointer);
-        *list = command;
-        put(game, kListPointer, list + 4u);
+        (void)append({command});
         return command;
     }
     default:

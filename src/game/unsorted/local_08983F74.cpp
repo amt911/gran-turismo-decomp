@@ -114,7 +114,7 @@ GT_FUNCTION(0x08983F74u, func_08983F74, Void, (Game &game, Ptr<Object_0897D5D0> 
 GT_FUNCTION(0x08B544B0u, func_08B544B0, Void, (Game &game, u32 target, u32 second, u32 a2, u32 count)) {
     GT_FRAME(0x10u);
     const u32 aligned = (a2 + 3u) & ~3u;  // s0
-    const Ptr<Object_08B544B0_at_> list = word(game, hot::kGuListPointer);   // t3
+    const Ptr<render::List> list = render_state->list;   // t3
     const u32 words = static_cast<u32>(signed_of(signed_of(aligned) < 0 ? aligned + 3u : aligned) >> 2);  // a2
     g_08D6CDE4 = list + 8u;
     u32 offset = 3u;       // t0
@@ -133,10 +133,10 @@ GT_FUNCTION(0x08B544B0u, func_08B544B0, Void, (Game &game, u32 target, u32 secon
         closing = (count << 2) + 2u;
     }
     const u32 end = list + (offset << 2);  // t0
-    list->f0[closing] = render::command(Command::Return);
-    list->f0[1u] = render::command(Command::Jump, end);
-    list->f0[0u] = render::base_of(end);
-    put(game, hot::kGuListPointer, end);  // the delay slot of the jal
+    list->word[closing] = render::command(Command::Return);
+    list->word[1u] = render::command(Command::Jump, end);
+    list->word[0u] = render::base_of(end);
+    render_state->list = end;  // the delay slot of the jal
     func_08B55AF8(game, 0u, target, 4u, 0x40u);
     func_08B55860(game, second, 3u, 0x10u);
     func_08B55924(game, 0u, 0x20u, 0x20u);

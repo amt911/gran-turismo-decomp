@@ -110,7 +110,7 @@ GT_FUNCTION(0x08AE94DCu, func_08AE94DC, Void, (Game &game)) {
 // graphics state, the last four the texture coordinates of the corners. Both go on as pairs of 16-bit integers.
 GT_FUNCTION(0x08B55218u, func_08B55218, Void, (Game &game, float left, float top, float right, float bottom,
                                              float start_u, float start_v, float end_u, float end_v)) {
-    constexpr Ptr<Object_08B552EC> state = pointer_cast<Object_08B552EC>(&g_08D6CE00);
+    constexpr Ptr<render::State> state = &render_state;
     // VFPU registers; a lane is its column plus 0x20 per row.
     constexpr u32 c000 = 0x00u;
     constexpr u32 c010 = 0x01u;
@@ -132,8 +132,8 @@ GT_FUNCTION(0x08B55218u, func_08B55218, Void, (Game &game, float left, float top
         vfpu::store_quad(game.rt, game.ctx, c420, frame.at(0x30u));
         vfpu::store_quad(game.rt, game.ctx, c410, frame.at(0x20u));
         vfpu::store_quad(game.rt, game.ctx, c400, frame.at(0x10u));
-        vfpu::load_quad(game.rt, game.ctx, c400, state + 0x170u);
-        vfpu::load_quad(game.rt, game.ctx, c000, state + 0x180u);
+        vfpu::load_quad(game.rt, game.ctx, c400, address_of(state->flat_scale));
+        vfpu::load_quad(game.rt, game.ctx, c000, address_of(state->flat_offset));
         vfpu::prefix(game.ctx, 1u, 0x44u);  // vpfxt X, Y, X, Y
         vfpu::binary(game.ctx, vfpu::Binary::Mul, c400, c010, c400, 4u);
         vfpu::move_to(game.ctx, bits_of(start_u), c010);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B55218u, func_08B55218, Void, (Game &game, float left, float top
         vfpu::prefix(game.ctx, 1u, 0x44u);  // vpfxt X, Y, X, Y
         vfpu::binary(game.ctx, vfpu::Binary::Add, c400, c400, c000, 4u);
         vfpu::float_to_int(game.ctx, 16u, c410, c010, 16u, 4u);
-        func_08B59118(game, state, 0xBFDu);
+        func_08B59118(game, state, render::Pending::All & ~(render::Pending::Matrices | render::Pending::Lights));
         vfpu::pack_ints(game.ctx, 3u, c410, c410, 4u);
         vfpu::float_to_int(game.ctx, 16u, c400, c400, 16u, 4u);
         vfpu::unary(game.ctx, 0u, c430, c410, 4u);

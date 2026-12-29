@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B513B0u, func_08B513B0, Float, (Game &game, float a, float b, fl
 GT_FUNCTION(0x08B599E0u, func_08B599E0, Word, (Game &game, u32 count)) {
     GT_FRAME(0x10u);
     for (s32 index = 0; index < static_cast<s32>(count); ++index) platform::display_wait_vblank_start_cb(game);
-    return g_08D6CE20;
+    return render_state->vblanks;
 }
 
 } // namespace gt::game

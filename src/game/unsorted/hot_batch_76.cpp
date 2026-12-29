@@ -41,7 +41,7 @@ namespace hot_batch_76 {
 using namespace gt::game::hot;
 
 // ---- the graphics library's display-list writers ---------------------------------------------------------------------------------------
-// (kGuState = 0x08D6CE00: write pointer +0x5C, flag word +0x6C; each command word is the opcode in the top byte.)
+// (its state is render::State, gt/render/state.hpp; the commands, gt/render/commands.hpp)
 
 // func_08B0C650(a0, a1): n = func_08B0C43C(a0, a1); -1 when n is 0, else a tail call to n->vtable[0x84 / 4](n, a0, a1, 1).
 void func_08B0C650(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {

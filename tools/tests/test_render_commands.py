@@ -1,4 +1,5 @@
-"""The game's graphics library writes its commands by their names (include/gt/render/commands.hpp): no number of one is left in its sources."""
+"""The game's graphics library writes its commands by their names (include/gt/render/commands.hpp) and keeps what it remembers in one struct
+(include/gt/render/state.hpp): no number of a command and no distance into the state is left in its sources."""
 
 from __future__ import annotations
 
@@ -61,3 +62,29 @@ def test_the_library_has_no_number_of_a_command() -> None:
                 found += [f"{path.name}, {address:08X}: {number}" for number in numbers(text, known)]
     assert functions == 389
     assert not found
+
+
+STATE = range(0x08D6CE00, 0x08D6E0F0)
+_ADDRESS = re.compile(r"(?<![0-9A-Za-z_])(?:0x|\w+_)(08D6[0-9A-F]{4})(?![0-9A-Fa-f])")
+_OBJECT = re.compile(r"Ptr<render::(?:State|Matrices|VideoMemory|Light)> (\w+)")
+
+
+def distances(function: str) -> list[str]:
+    """What is added by number to the state or to a part of it, and the places inside the state by their address."""
+    text = _COMMENT.sub("", function)
+    names = "|".join({"&render_state", *_OBJECT.findall(text)})
+    return re.findall(rf"(?<![\w>.])(?:{names}) \+ [0-9][0-9A-Fa-fx]*u?", text) + [m[0] for m in _ADDRESS.finditer(text) if int(m[1], 16) in STATE]
+
+
+def test_a_distance_is_found() -> None:
+    assert distances("Ptr<render::State> self) { put(game, self + 0x5Cu, 0u); return word(game, other + 0x5Cu); }") == ["self + 0x5Cu"]
+    assert distances("put(game, &render_state + 0x2C4u, g_08D6CE5C); // 0x08D6CE6C") == ["&render_state + 0x2C4u", "g_08D6CE5C"]
+    assert distances("x = g_08D6E0F0 + 0x08D6CDFCu; render_state->list = state + 4u;") == []
+
+
+def test_the_state_of_the_library_is_one_struct() -> None:
+    found = [f"{address:08X}: {what}" for path in sorted((ROOT / "src").rglob("*.cpp"))
+             for address, text in pieces(path.read_text()) for what in distances(text)]
+    assert not found, found[:10]
+    inside = [line for line in (ROOT / "config/globals.tsv").read_text().splitlines() if line[:4] == "08D6" and int(line[:8], 16) in STATE]
+    assert inside == ["08D6CE00\tglobal\trender::State\trender_state"]

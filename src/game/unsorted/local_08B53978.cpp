@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D6C.hpp"
 #include "gt/types/089C.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
@@ -15,17 +16,17 @@ using render::Command;
 namespace {
 
 u32 emit_primitive(Game &game, u32 prim, u32 count, u32 vertices, u32 vertex_type) {
-    const u32 list = word(game, hot::kGuListPointer);
+    const Ptr<render::List> list = render_state->list;
     const u32 base = render::base_of(vertices);
     const u32 address = render::command(Command::Vertices, vertices);
     const u32 type = render::command(Command::VertexFormat, vertex_type);
     const u32 draw = render::draw(prim, count);
     const u32 end = list + 0x10u;
-    put(game, list, base);
-    put(game, list + 4u, address);
-    put(game, list + 8u, type);
-    put(game, list + 0xCu, draw);
-    put(game, hot::kGuListPointer, end);
+    list->word[0] = base;
+    list->word[1] = address;
+    list->word[2] = type;
+    list->word[3] = draw;
+    render_state->list = end;
     // The registers as the asm leaves them.
     return end;
 }
@@ -41,8 +42,8 @@ GT_FUNCTION(0x08B53978u, func_08B53978, Void, (Game &game, u32 prim, u32 uv_matr
     if (count == 0u) return;
     const bool wide = words != 0u;
     const u32 stride = wide ? 24u : 16u;
-    const u32 vertices = word(game, hot::kGuState + 0x60u) - count * stride;
-    put(game, hot::kGuState + 0x60u, vertices);
+    const u32 vertices = render_state->vertices_top - count * stride;
+    render_state->vertices_top = vertices;
     if (colors != 0u) {
         const u32 alpha = std::bit_cast<u32>(f0);
         vfpu::unary(game.ctx, 0u, 0x01u, 0x00u, 4u);              // vmov.q C010, C000
@@ -123,9 +124,9 @@ GT_FUNCTION(0x08B53978u, func_08B53978, Void, (Game &game, u32 prim, u32 uv_matr
             vfpu::load_scalar(game.rt, game.ctx, 0x00u, uv_matrix);
             vfpu::load_scalar(game.rt, game.ctx, 0x20u, uv_matrix + 0xCu);
             vfpu::load_scalar(game.rt, game.ctx, 0x40u, uv_matrix + 0x18u);
-            vfpu::load_scalar(game.rt, game.ctx, 0x02u, hot::kGuState + 0x2C4u);
+            vfpu::load_scalar(game.rt, game.ctx, 0x02u, address_of(render_state->colour));
         } else {
-            vfpu::load_scalar(game.rt, game.ctx, 0x02u, hot::kGuState + 0x2C4u);
+            vfpu::load_scalar(game.rt, game.ctx, 0x02u, address_of(render_state->colour));
             vfpu::load_scalar(game.rt, game.ctx, 0x00u, uv_matrix);
             vfpu::load_scalar(game.rt, game.ctx, 0x20u, uv_matrix + 0xCu);
             vfpu::load_scalar(game.rt, game.ctx, 0x40u, uv_matrix + 0x18u);

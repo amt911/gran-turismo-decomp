@@ -17,18 +17,17 @@ using namespace structured;
 
 namespace {
 
-// Packs two bit widths into a word and appends it to the table at 0x08D6CE00 + 0x5C.
+// Appends the command with the size of a texture: the powers of two of its width and height.
 u32 count_leading_zeros(u32 value) { return value == 0u ? 32u : static_cast<u32>(__builtin_clz(value)); }
-void pack_bit_widths(Game &game, u32 object, u32 first_count, u32 second_count) {
-    constexpr u32 kTable = &g_08D6CE00;
-    const u32 cursor = word(game, kTable + 0x5Cu);
+void pack_bit_widths(u32 object, u32 first_count, u32 second_count) {
+    const Ptr<render::List> list = render_state->list;
     const u32 second_width = 0x20u - count_leading_zeros(second_count - 1u);
     const u32 first_width = 0x20u - count_leading_zeros(first_count - 1u);
     u32 packed = (object + 0xB8u) << 24;
     packed = (packed & ~0xFF00u) | ((second_width & 0xFFu) << 8);
     packed = (packed & ~0xFFu) | (first_width & 0xFFu);
-    put(game, cursor, packed);
-    put(game, kTable + 0x5Cu, cursor + 4u);
+    list->word[0] = packed;
+    render_state->list = list + 4u;
 }
 
 // The table, its selected record and the signed record index held in the byte at table + 8.
@@ -108,7 +107,7 @@ GT_FUNCTION(0x08932248u, func_08932248, Word, (Game &game, Ptr<Object_08932248> 
 
 // Packs the widths of two counts (a1, a2) for the object a0 and appends the word to the table cursor.
 GT_FUNCTION(0x08B55924u, func_08B55924, Void, (Game &game, u32 object, u32 first_count, u32 second_count)) {
-    pack_bit_widths(game, object, first_count, second_count);
+    pack_bit_widths(object, first_count, second_count);
 }
 
 } // namespace gt::game

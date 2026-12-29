@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B398CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D6C.hpp"
 #include "gt/globals/08C95.hpp"
 #include "gt/globals/08CB5.hpp"
 #include "gt/globals/08CDA.hpp"
@@ -212,13 +213,11 @@ GT_FUNCTION(0x08B57598u, func_08B57598, Word, (Game &game, u32 mode, u32 format,
         return 0u;
     }
     auto append = [&](std::initializer_list<u32> words) -> u32 {
-        Ptr<u32> cursor = word(game, hot::kGuListPointer);
-        for (const u32 value : words) {
-            *cursor = value;
-            ++cursor;
-        }
-        put(game, hot::kGuListPointer, cursor);
-        return cursor;
+        const Ptr<render::List> list = render_state->list;
+        u32 count = 0u;
+        for (const u32 value : words) list->word[count++] = value;
+        render_state->list = list + 4u * count;
+        return list + 4u * count;
     };
     const Ptr<u32> entry = methods_08C956F8 + format * 4u;
     // The jump table of the switch: the cases are the addresses of the original code blocks.

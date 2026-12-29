@@ -46,6 +46,7 @@ namespace gt::game {
 
 using namespace structured;
 using render::Command;
+using render::Pending;
 using namespace st_08B5240C;
 
 // Writes into the display list at *self the address `value` (when not zero; also kept at self+0x44), then one command pair
@@ -263,31 +264,31 @@ GT_FUNCTION(0x08B55378u, func_08B55378, Void, (Game &game, u32 a0, u32 a1, u32 a
     const u32 fourth = (a6 & 0xFFFFu) | (a7 << 16);
     {
         GT_FRAME(0x20u);
-        func_08B59118(game, pointer_cast<Object_08B552EC>(&g_08D6CE00), 0xBFDu);
+        func_08B59118(game, &render_state, Pending::All & ~(Pending::Matrices | Pending::Lights));
     }
-    func_08B552EC(game, pointer_cast<Object_08B552EC>(&g_08D6CE00), first, second, third, fourth);
+    func_08B552EC(game, &render_state, first, second, third, fourth);
 }
 
 // Appends the two GE commands for a color (argument 0) to the display list and updates the graphics state for drawing with
 // `mode` (argument 1) and `count` items (argument 2). Returns the number of groups (8 per group for mode 3, else 16).
 GT_FUNCTION(0x08B55860u, func_08B55860, Void, (Game &game, u32 color, u32 mode, u32 count)) {
-    const Ptr<Object_08B55860_state> state = pointer_cast<Object_08B55860_state>(&g_08D6CE00);
+    const Ptr<render::State> state = &render_state;
     const u32 group_size = mode == 3u ? 8u : 0x10u;
     const u32 group_shift = mode == 3u ? 3u : 4u;
-    const u32 flags_27c = state->f27C;
-    const u32 flags_278 = state->f278;
-    const Ptr<Object_08B55860_list> list = state->f5C;
-    const u32 field_25c = state->f25C;
-    const u32 flags_6c = state->f6C;
+    const u32 flags_27c = state->texture_changed;
+    const u32 flags_278 = state->texture_given;
+    const Ptr<render::List> list = state->list;
+    const u32 field_25c = state->palette_form;
+    const u32 flags_6c = state->pending;
     const u32 groups = static_cast<u32>(signed_of(count + group_size - 1u) >> group_shift) & 0x3Fu;
-    state->f258 = groups;
-    state->f25C = with_bit_field(field_25c, mode, 0u, 2u);
-    state->f27C = flags_27c | 0x30u;
-    state->f278 = flags_278 | 0x30u;
-    state->f6C = flags_6c | 0x80u;
-    list->f0 = render::command(Command::Palette, color);
-    list->f4 = render::command(Command::PaletteTop, (color >> 24) << 16);
-    state->f5C = list + 8u;
+    state->palette_blocks = groups;
+    state->palette_form = with_bit_field(field_25c, mode, 0u, 2u);
+    state->texture_changed = flags_27c | 0x30u;
+    state->texture_given = flags_278 | 0x30u;
+    state->pending = flags_6c | Pending::Texture;
+    list->word[0] = render::command(Command::Palette, color);
+    list->word[1] = render::command(Command::PaletteTop, (color >> 24) << 16);
+    state->list = list + 8u;
 }
 
 // Unless `mode` is 2 or `kind` is past 4, appends the GE commands of that kind carrying `value` (low 24 bits, and for some
@@ -299,90 +300,86 @@ GT_FUNCTION(0x08B5730Cu, func_08B5730C, Void, (Game &game, u32 mode, u32 kind, u
     if (kind >= 5u) {
         return;
     }
-    const Ptr<Object_08B5730C_list_pointer> list_pointer = pointer_cast<Object_08B5730C_list_pointer>(&g_08D6CE5C);
-    const Ptr<Object_08B5730C_list> list = list_pointer->f0;
+    const Ptr<render::List> list = render_state->list;
     u32 command = 0u;
     switch (kind) {
     case 0u:
     case 3u:
     case 4u:
         command = render::command(kind == 0u ? Command::MaterialAmbient : kind == 3u ? Command::MaterialEmitted : Command::MaterialSpecular, value);
-        list->f0 = command;
-        list_pointer->f0 = list + 4u;
+        list->word[0] = command;
+        render_state->list = list + 4u;
         break;
     case 1u:
         command = render::command(Command::MaterialDiffuse, value);
-        list->f0 = command;
-        list->f4 = render::command(Command::MaterialAlpha, value >> 24);
-        list_pointer->f0 = list + 8u;
+        list->word[0] = command;
+        list->word[1] = render::command(Command::MaterialAlpha, value >> 24);
+        render_state->list = list + 8u;
         break;
     default:
         command = render::command(Command::MaterialAmbient, value);
-        list->f0 = command;
-        list->f4 = render::command(Command::MaterialDiffuse, value);
-        list->f8 = render::command(Command::MaterialAlpha, value >> 24);
-        list_pointer->f0 = list + 12u;
+        list->word[0] = command;
+        list->word[1] = render::command(Command::MaterialDiffuse, value);
+        list->word[2] = render::command(Command::MaterialAlpha, value >> 24);
+        render_state->list = list + 12u;
         break;
     }
 }
 
 // Writes to the display list at self+0x5C the commands of the four 0x28-byte light slots at self+0x190 that are enabled
 // (+0x32) and changed (+0x33, cleared): position words, color words when +0x30 is set, and a type word.
-GT_FUNCTION(0x08B5985Cu, func_08B5985C, Word, (Game &game, Ptr<Object_08B5985C> self)) {
-    Ptr<Object_08B5985C_list> list = self->f5C;
+GT_FUNCTION(0x08B5985Cu, func_08B5985C, Word, (Game &game, Ptr<render::State> self)) {
+    Ptr<render::List> list = self->list;
     for (u32 index = 0u; index < 4u; ++index) {
-        if (self->f1A8[index].f1A == 0u || self->f1A8[index].f1B == 0u) continue;
+        const Ptr<render::Light> light = address_of(self->lights[index]);
+        if (light->on == 0u || light->changed == 0u) continue;
         const u32 number = index * 3u;  // three commands for each light
-        const u32 value_18 = self->f1A8[index].f0;
-        const u32 value_1c = self->f1A8[index].f4;
-        const u32 value_20 = self->f1A8[index].f8;
-        self->f1A8[index].f1B = 0u;
-        list->f0 = render::command(Command::LightPosition0X + number, value_18 >> 8);
-        list->f4 = render::command(Command::LightPosition0Y + number, value_1c >> 8);
-        list->f8 = render::command(Command::LightPosition0Z + number, value_20 >> 8);
+        const float place_x = light->place.x, place_y = light->place.y, place_z = light->place.z;
+        light->changed = 0u;
+        list->word[0] = render::command(Command::LightPosition0X + number, place_x);
+        list->word[1] = render::command(Command::LightPosition0Y + number, place_y);
+        list->word[2] = render::command(Command::LightPosition0Z + number, place_z);
+        list = list + 0xCu;
         u32 mode = 0u;
-        Ptr<Object_08B5985C_next> next = address_of(list->fC);
-        if (self->f1A8[index].f18 != 0u) {
-            const u32 value_24 = self->f1A8[index].fC;
-            const u32 value_28 = self->f1A8[index].f10;
-            const u32 value_2c = self->f1A8[index].f14;
-            list->fC.f0 = render::command(Command::LightDirection0X + number, value_24 >> 8);
-            put(game, list + 0x10u, render::command(Command::LightDirection0Y + number, value_28 >> 8));
-            put(game, list + 0x14u, render::command(Command::LightDirection0Z + number, value_2c >> 8));
-            next = address_of(list->f18);
-            mode = self->f1A8[index].f19 == 0u ? 1u : 2u;
+        if (light->near != 0u) {
+            const float direction_x = light->direction.x, direction_y = light->direction.y, direction_z = light->direction.z;
+            list->word[0] = render::command(Command::LightDirection0X + number, direction_x);
+            list->word[1] = render::command(Command::LightDirection0Y + number, direction_y);
+            list->word[2] = render::command(Command::LightDirection0Z + number, direction_z);
+            list = list + 0xCu;
+            mode = light->spot == 0u ? 1u : 2u;
         }
-        next->f0 = render::command(Command::LightType0 + index, mode << 8u | 1u);
-        list = next + 4u;
+        list->word[0] = render::command(Command::LightType0 + index, mode << 8u | 1u);
+        list = list + 4u;
     }
-    self->f5C = list;
+    self->list = list;
     return 4u;  // the loop's end value
 }
 
 // Pushes entry `index` to the front of the doubly linked list `ends` (byte 0 head, byte 1 tail, 0xFF none) of 16-byte
 // entries (+0 value, +2 previous, +3 next). Returns the entry.
-GT_FUNCTION(0x08B59B38u, func_08B59B38, Void, (Game &game, Ptr<Object_08B59B38> entries, Ptr<Object_08B59B38_1> ends, u32 value, u32 index)) {
-    const u32 head = ends->f0;
-    if (head == 0xFFu) ends->f1 = index;
-    else entries->f0[head].f2 = index;
-    const Ptr<Object_08B59B38_1> entry = address_of(entries->f0[index]);
-    entry->f3[0u] = head;
-    entry->f0 = value;
-    entry->f2 = 0xFFu;
-    ends->f0 = index;
+GT_FUNCTION(0x08B59B38u, func_08B59B38, Void, (Game &game, Ptr<render::VideoMemory> entries, Ptr<render::PieceList> ends, u32 value, u32 index)) {
+    const u32 head = ends->first;
+    if (head == 0xFFu) ends->last = index;
+    else entries->pieces[head].before = index;
+    const Ptr<render::VideoPiece> entry = address_of(entries->pieces[index]);
+    entry->after = head;
+    entry->use = value;
+    entry->before = 0xFFu;
+    ends->first = index;
 }
 
 // Appends entry `index` to the back of the doubly linked list `ends` (byte 0 head, byte 1 tail, 0xFF none) of 16-byte
 // entries (+0 value, +2 previous, +3 next). Returns the entry.
-GT_FUNCTION(0x08B59B7Cu, func_08B59B7C, Void, (Game &game, Ptr<Object_08B59B38> entries, Ptr<Object_08B59B38_1> ends, u32 value, u32 index)) {
-    const u32 tail = ends->f1;
-    if (tail == 0xFFu) ends->f0 = index;
-    else entries->f0[tail].f3[0u] = index;
-    const Ptr<Object_08B59B38_1> entry = address_of(entries->f0[index]);
-    entry->f3[0u] = 0xFFu;
-    entry->f0 = value;
-    entry->f2 = tail;
-    ends->f1 = index;
+GT_FUNCTION(0x08B59B7Cu, func_08B59B7C, Void, (Game &game, Ptr<render::VideoMemory> entries, Ptr<render::PieceList> ends, u32 value, u32 index)) {
+    const u32 tail = ends->last;
+    if (tail == 0xFFu) ends->first = index;
+    else entries->pieces[tail].after = index;
+    const Ptr<render::VideoPiece> entry = address_of(entries->pieces[index]);
+    entry->after = 0xFFu;
+    entry->use = value;
+    entry->before = tail;
+    ends->last = index;
 }
 
 } // namespace gt::game

@@ -18,10 +18,6 @@ namespace {
 
 namespace v = gt::vfpu;
 
-// The graphics library's state: +0x5C the end of the display list, +0x60 the start of the vertex memory in use (it grows down),
-// +0x170 / +0x180 the scale and offset of the 2D coordinates, +0x2C4 the depth of 2D vertices.
-constexpr u32 kGraphicsState_h00 = &g_08D6CE00;
-
 // The vector registers these functions work in (columns of matrices 0, 1 and 4) and the lanes of a column.
 enum Vector_h00 : u32 { C000 = 0x00u, C010 = 0x01u, C020 = 0x02u, C030 = 0x03u, C100 = 0x04u, C110 = 0x05u, C400 = 0x10u, C410 = 0x11u };
 constexpr u32 lane_h00(u32 column, u32 index) { return column + index * 0x20u; }
@@ -51,11 +47,11 @@ void set_vector_h00(AllegrexContext &ctx, u32 vector, const float (&values)[4]) 
 // draw them in the display list. (u, v) is the 2D point of `points` through the 3x3 matrix at `matrix`.
 void draw_points_h00(Runtime &rt, AllegrexContext &ctx, u32 primitive, u32 matrix, u32 count, u32 points, u32 colors) {
     const u32 vertex_size = colors != 0u ? 0x18u : 0x10u;
-    const u32 vertices = word(rt, kGraphicsState_h00 + 0x60u) - count * vertex_size;
-    put(rt, kGraphicsState_h00 + 0x60u, vertices);
+    const u32 vertices = render_state->vertices_top - count * vertex_size;
+    render_state->vertices_top = vertices;
 
     v::unary(ctx, 0u, C010, C000, 4u);
-    v::load_scalar(rt, ctx, C020, kGraphicsState_h00 + 0x2C4u);
+    v::load_scalar(rt, ctx, C020, address_of(render_state->colour));
     v::vector_init(ctx, lane_h00(C020, 3u), 1u, false);
     v::vector_init(ctx, lane_h00(C030, 2u), 1u, true);
     for (u32 row = 0u; row < 3u; ++row) {
@@ -87,13 +83,13 @@ void draw_points_h00(Runtime &rt, AllegrexContext &ctx, u32 primitive, u32 matri
         }
     }
 
-    const u32 list = word(rt, kGraphicsState_h00 + 0x5Cu);
+    const Ptr<render::List> list = render_state->list;
     const u32 vertex_type = colors != 0u ? 0x19Fu : 0x19Cu;
-    put(rt, list, render::base_of(vertices));
-    put(rt, list + 4u, render::command(render::Command::Vertices, vertices));
-    put(rt, list + 8u, render::command(render::Command::VertexFormat, vertex_type));
-    put(rt, list + 0xCu, render::draw(primitive, count));
-    put(rt, kGraphicsState_h00 + 0x5Cu, list + 0x10u);
+    list->word[0] = render::base_of(vertices);
+    list->word[1] = render::command(render::Command::Vertices, vertices);
+    list->word[2] = render::command(render::Command::VertexFormat, vertex_type);
+    list->word[3] = render::draw(primitive, count);
+    render_state->list = list + 0x10u;
     give(ctx, list + 0x10u);
 }
 

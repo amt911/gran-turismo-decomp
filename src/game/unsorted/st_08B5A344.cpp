@@ -3,7 +3,6 @@
 #include "gt/globals/08CB5.hpp"
 #include "gt/globals/08CB6.hpp"
 #include "gt/globals/08D6C.hpp"
-#include "gt/globals/08D6D.hpp"
 #include "gt/globals/08D6E.hpp"
 #include "gt/globals/08D72.hpp"
 #include "gt/types/08B5.hpp"
@@ -31,42 +30,42 @@ using render::Command;
 // Initialises the display state block at 0x08D6CE00: clears it, fills its settings and a 12-word command table,
 // starts the display through the 0x08C7Axxx calls and sets up two buffers. No arguments.
 GT_FUNCTION(0x08B5A344u, func_08B5A344, Void, (Game &game)) {
-    constexpr Ptr<Object_08B84B5C_2> state = &g_08D6CE00;
-    constexpr Ptr<u32> command_table = table_08D6D048;
+    constexpr Ptr<render::State> state = &render_state;
+    const Ptr<u32> command_table = address_of(render_state->texture_commands[0]);
     GT_FRAME(0x20u);
     g_08D6E0F0 = 1u;
     platform::change_current_thread_attr(game, 0u, 0x4000u);
-    gt_libc_memset(game, address_of(state->f0), 0u, 0x12F0u);
+    gt_libc_memset(game, pointer_cast<u8>(state), 0u, 0x12F0u);
 
     const float scale = g_08CB620C;
-    state->f70 = 0x20u;
-    state->fC0 = 4u;
-    state->f13C = scale;
-    state->f78 = 2u;
-    state->fF8 = 1u;
-    state->fFC = 0u;
-    state->f64 = 0u;
-    state->fC4 = scale;
-    state->f138 = 0u;
-    state->f74 = 0u;
+    state->switches = 0x20u;
+    state->depth_test = 4u;
+    state->depth_far = scale;
+    state->culled_side = 2u;
+    state->blend_source = 1u;
+    state->blend_target = 0u;
+    state->uncached = 0u;
+    state->clear_depth = scale;
+    bits(state->depth_near) = 0u;
+    state->front_face = 0u;
     for (u32 which = 0u; which != 12u; ++which) command_table[which] = render::command(Command::TextureMapping + which);
 
-    state->f25D = 0xFFu;
+    state->palette_mask = 0xFFu;
     state->f255 = 1u;
-    state->f278 = 0u;
-    state->f27C = 0u;
+    state->texture_given = 0u;
+    state->texture_changed = 0u;
     state->f12E0 = 0u;
     state->f12E4 = 0u;
     platform::display_set_mode(game, 0, 0x1E0, 0x110);
     platform::ge_list_enqueue(game, data_08C95980, 0u, -1, 0u);
     const u32 field_2C = platform::ge_edram_get_size(game);
-    state->f2C = field_2C;
+    state->video_memory_bytes = field_2C;
     const u32 field_28 = platform::ge_edram_get_addr(game);
-    state->f28 = field_28;
-    state->f4C = 1u;
+    state->video_memory = field_28;
+    state->smooth_shading = 1u;
     platform::create_lw_mutex(game, state, text_08CB5774, 0x300u, 0, 0u);
-    state->f20 = 0u;
-    state->f24 = 0u;
+    state->vblanks = 0u;
+    state->vblank_handler = 0u;
     func_08B84B5C(game, 0u, 0x08B5A330u, state);
 
     // Two (function, argument) pairs on the stack.
@@ -75,12 +74,12 @@ GT_FUNCTION(0x08B5A344u, func_08B5A344, Void, (Game &game)) {
     put(game, frame.at(0xCu), state);
     put(game, frame.at(0x0u), 0x08B5A2F8u);
     const u32 field_30 = platform::ge_set_callback(game, frame.at(0x0u));
-    state->f30 = field_30;
-    func_08B56B70(game, &g_08D6D0E0);
+    state->callback = field_30;
+    func_08B56B70(game, address_of(render_state->matrices));
 
-    const s32 bytes = signed_of(state->f2C);
-    const u32 base = state->f28;
-    func_08B59C90(game, pointer_cast<Object_08B59C14>(&g_08D6DE70), base, static_cast<u32>(bytes / 0x2000 - 1));
+    const s32 bytes = signed_of(state->video_memory_bytes);
+    const u32 base = state->video_memory;
+    func_08B59C90(game, address_of(render_state->video_blocks), base, static_cast<u32>(bytes / 0x2000 - 1));
 }
 
 // Builds the object (a0) from the source (a1) with value a2 at +0: copies two arrays of `count` references (retaining each

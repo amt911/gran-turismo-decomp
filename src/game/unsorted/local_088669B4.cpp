@@ -2,7 +2,6 @@
 #include "gt/globals/08CE2.hpp"
 #include "gt/globals/08CE6.hpp"
 #include "gt/globals/08D6C.hpp"
-#include "gt/globals/08D6D.hpp"
 #include "gt/globals/08D72.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/088D.hpp"
@@ -181,13 +180,13 @@ GT_FUNCTION(0x08B2E05Cu, func_08B2E05C, DoubleWord, (Game &game)) {
 
 // Clears in the graphics state word at 0x08D6D078 every bit set in a0; returns the state base 0x08D6CE00 in v0.
 GT_FUNCTION(0x08B57138u, func_08B57138, Word, (Game &game, u32 mask)) {
-    g_08D6D078 = g_08D6D078 & ~mask;
-    return &g_08D6CE00;
+    render_state->texture_given = render_state->texture_given & ~mask;
+    return &render_state;
 }
 
 // Stores a0 at 0x08D6D0C4 and returns the base address 0x08D70000 in v0.
 GT_FUNCTION(0x08B57DE8u, func_08B57DE8, Word, (Game &game, u32 value)) {
-    g_08D6D0C4 = value;
+    render_state->colour = value;
     return 0x08D70000u;
 }
 

@@ -2,7 +2,6 @@
 #include "gt/globals/08C95.hpp"
 #include "gt/globals/08CB6.hpp"
 #include "gt/globals/08D6C.hpp"
-#include "gt/globals/08D6D.hpp"
 #include "gt/types/08AF.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/shared.hpp"
@@ -17,6 +16,7 @@ namespace gt::game {
 
 using namespace structured;
 using render::Command;
+using render::Pending;
 
 // Forwards to 0x08B5209C with the fixed arguments (1, 0xFFFF).
 GT_FUNCTION(0x08B520E0u, func_08B520E0, Word, (Game &game)) {
@@ -46,23 +46,23 @@ GT_FUNCTION(0x08B52320u, func_08B52320, Word, (Game &game, u32 kind)) {
 // Colour-lookup upload for the block in a0: saves its 11 parameter words (block+0x18) and appends to the display list either
 // a two-word reference (block[0] set) or the base commands, one triple per row (block+0x40) and, for types 4-7, two more.
 GT_FUNCTION(0x08B52578u, func_08B52578, Word, (Game &game, Ptr<Object_08AF6CE0> block)) {
-    constexpr u32 kState = &g_08D6CE00;
+    constexpr u32 kState = &render_state;
     const Ptr<Object_08B52578_params> params = address_of(block->f18);
-    for (u32 i = 0u; i < 11u; ++i) table_08D6D048[i] = params->f0[i];
+    for (u32 i = 0u; i < 11u; ++i) render_state->texture_commands[i] = params->f0[i];
     const u32 reference = block->f0;
     if (reference != 0u) {
-        const Ptr<Object_08B52578_list> list = word(game, kState + 0x5Cu);
-        list->f0 = render::base_of(reference);
-        list->f4 = render::command(Command::Call, block->f0);
-        put(game, kState + 0x27Cu, 0x800u);
-        put(game, kState + 0x5Cu, list + 8u);
+        const Ptr<render::List> list = render_state->list;
+        list->word[0] = render::base_of(reference);
+        list->word[1] = render::command(Command::Call, block->f0);
+        render_state->texture_changed = 0x800u;
+        render_state->list = list + 8u;
     } else {
         const u32 base = block->f8;
-        const Ptr<Object_08B52578_list_v2> list = word(game, kState + 0x5Cu);
-        list->f0 = render::command(Command::TextureScaleU, base >> 8);
-        list->f4 = render::command(Command::TextureScaleV, block->fC >> 8);
-        list->f8 = render::command(Command::TextureOffsetU, block->f10 >> 8);
-        list->fC = render::command(Command::TextureOffsetV, block->f14 >> 8);
+        const Ptr<render::List> list = render_state->list;
+        list->word[0] = render::command(Command::TextureScaleU, base >> 8);
+        list->word[1] = render::command(Command::TextureScaleV, block->fC >> 8);
+        list->word[2] = render::command(Command::TextureOffsetU, block->f10 >> 8);
+        list->word[3] = render::command(Command::TextureOffsetV, block->f14 >> 8);
         u32 out = list + 0x10u;
         u32 row = block + 0x40u;
         u32 size = 0u;
@@ -85,12 +85,12 @@ GT_FUNCTION(0x08B52578u, func_08B52578, Word, (Game &game, Ptr<Object_08AF6CE0> 
             put(game, out + 4u, render::command(Command::PaletteTop, u8_at(game, block + 0x47u) << 16));
             out += 8u;
         }
-        put(game, kState + 0x27Cu, 0xFFFu);
-        put(game, kState + 0x5Cu, out);
+        render_state->texture_changed = 0xFFFu;
+        render_state->list = out;
     }
-    const u32 flags = word(game, kState + 0x6Cu);
-    put(game, kState + 0x278u, 0xFFFu);
-    put(game, kState + 0x6Cu, flags | 0x80u);
+    const u32 flags = render_state->pending;
+    render_state->texture_given = 0xFFFu;
+    render_state->pending = flags | Pending::Texture;
     return kState;
 }
 
@@ -138,17 +138,17 @@ GT_FUNCTION(0x08B54E98u, func_08B54E98, Word, (Game &game, Ptr<Object_08B54810> 
 // Stores a0 clamped to at most 0xFFFF at 0x08D6D0C0 and returns it.
 GT_FUNCTION(0x08B55570u, func_08B55570, Void, (Game &game, u32 requested)) {
     const u32 value = 0xFFFFu < requested ? 0xFFFFu : requested;
-    g_08D6D0C0 = value;
+    render_state->flat_depth = value;
 }
 
 // Keeps a0 in the graphics state (+0x2DC) and appends the command 0x12 with its low 24 bits to the display list.
 GT_FUNCTION(0x08B55678u, func_08B55678, Void, (Game &game, u32 value)) {
-    constexpr u32 kState = &g_08D6CE00;
-    const Ptr<Object_08B55678_list> list = word(game, kState + 0x5Cu);
+    constexpr u32 kState = &render_state;
+    const Ptr<render::List> list = render_state->list;
     const u32 command = render::command(Command::VertexFormat, value);
-    put(game, kState + 0x2DCu, value);
-    list->f0 = command;
-    put(game, kState + 0x5Cu, list + 4u);
+    render_state->vertex_format = value;
+    list->word[0] = command;
+    render_state->list = list + 4u;
 }
 
 // Sets field `index` (a0) of the block (a2) from `value` (a1) and returns the mask of the group changed, 0 for no field.

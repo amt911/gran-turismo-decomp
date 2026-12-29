@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B5209C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/globals/08D6C.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
@@ -60,7 +61,7 @@ GT_FUNCTION(0x08B55630u, func_08B55630, Word, (Game &, u32 a0, u32 a1, u32 a2, u
 }
 
 // self (a0): builds a 0x50-byte frame buffer with 0x08B55E30(sp) and passes it to 0x08B566E0(self, sp).
-GT_FUNCTION(0x08B55EC0u, func_08B55EC0, Void, (Game &game, Ptr<Object_08B55EC0> self, float f0, float f1, float f2, float f3, float f4, float f5)) {
+GT_FUNCTION(0x08B55EC0u, func_08B55EC0, Void, (Game &game, Ptr<render::Matrices> self, float f0, float f1, float f2, float f3, float f4, float f5)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B55E30, local_0, 0u);
     func_08B55E30(game, &local_0, f0, f1, f2, f3, f4, f5);
@@ -69,13 +70,13 @@ GT_FUNCTION(0x08B55EC0u, func_08B55EC0, Void, (Game &game, Ptr<Object_08B55EC0> 
 
 // self (a0): takes 0x40 off the slot word at self + 0xD00 + 4 * word(self + 0xD10), then ORs the 64-bit mask at
 // self + 0xD20 into the 64-bit flags at self + 0xD18 (v0 = low, v1 = high).
-GT_FUNCTION(0x08B56900u, func_08B56900, Word, (Game &game, Ptr<Object_08B56900> self)) {
-    const Ptr<u32> slot = address_of(self->fD00[self->fD10]);
-    *slot -= 0x40u;
-    const u32 flags_low = self->fD18 | self->fD20;
-    const u32 flags_high = self->fD1C | self->fD24;
-    self->fD18 = flags_low;
-    self->fD1C = flags_high;
+GT_FUNCTION(0x08B56900u, func_08B56900, Word, (Game &game, Ptr<render::Matrices> self)) {
+    const u32 stack = self->stack;
+    self->top[stack] = self->top[stack] - 0x40u;
+    const u32 flags_low = self->unsent_word | self->touches_unsent_word;
+    const u32 flags_high = self->stale | self->touches_stale;
+    self->unsent_word = flags_low;
+    self->stale = flags_high;
     return flags_low;
 }
 
@@ -83,76 +84,67 @@ GT_FUNCTION(0x08B56900u, func_08B56900, Word, (Game &game, Ptr<Object_08B56900> 
 GT_FUNCTION(0x08B572C8u, func_08B572C8, Word, (Game &game, u32 mode, float f0)) {
     if (mode == 2u) return 2u;
     const u32 bits = bits_of(f0);
-    const Ptr<u32> list = word(game, hot::kGuListPointer);
-    *list = render::command(Command::MaterialShine, bits >> 8);
-    put(game, hot::kGuListPointer, list + 4u);
+    const Ptr<render::List> list = render_state->list;
+    list->word[0] = render::command(Command::MaterialShine, bits >> 8);
+    render_state->list = list + 4u;
     return bits >> 8;
 }
 
 // object (a0), tag (a1), src (a2): writes tag << 24 at the display-list pointer (object + 0x5C), then four 16-byte rows
 // from src, each word >> 8 with (tag + 1) << 24 in the top byte; stores the advanced pointer back.
-GT_FUNCTION(0x08B59194u, func_08B59194, Void, (Game &game, Ptr<Object_08B59194> object, u32 tag, Ptr<Object_08B59194_2> src)) {
-    u32 out = object->f5C;
-    put(game, out, render::command(Command(tag)));
-    out += 4u;
-    const u32 top = render::command(Command(tag + 1u));
-    for (u32 row = 0u; row < 4u; ++row) {
-        const u32 w0 = (src->f0 >> 8) | top;
-        const u32 w1 = (src->f4 >> 8) | top;
-        const u32 w2 = (src->f8 >> 8) | top;
-        const u32 w3 = (src->fC >> 8) | top;
-        put(game, out, w0);
-        put(game, out + 4u, w1);
-        put(game, out + 8u, w2);
-        put(game, out + 0xCu, w3);
-        ++src;
-        out += 0x10u;
+GT_FUNCTION(0x08B59194u, func_08B59194, Void, (Game &game, Ptr<render::State> object, u32 tag, Ptr<render::Matrix> matrix)) {
+    const Ptr<render::List> list = object->list;
+    list->word[0] = render::command(Command(tag));
+    u32 next = 1u;
+    for (u32 i = 0u; i < 4u; ++i) {
+        const float x = matrix->column[i].x, y = matrix->column[i].y, z = matrix->column[i].z, w = matrix->column[i].w;
+        list->word[next++] = render::command(Command(tag + 1u), x);
+        list->word[next++] = render::command(Command(tag + 1u), y);
+        list->word[next++] = render::command(Command(tag + 1u), z);
+        list->word[next++] = render::command(Command(tag + 1u), w);
     }
-    object->f5C = out;
+    object->list = list + 0x44u;
 }
 
 // object (a0): clears the 30 16-byte slots from the object (byte +0x13 = 2..0x1F, byte +0x10 = 0), then sets the fixed
 // bytes and halfwords from the words at +0x20C and +0x210.
-GT_FUNCTION(0x08B59C14u, func_08B59C14, Void, (Game &game, Ptr<Object_08B59C14> object)) {
-    for (u32 slot = 0u; slot < 30u; ++slot) {
-        object->f10[slot].f3 = 2u + slot;
-        object->f10[slot].f0 = 0u;
+GT_FUNCTION(0x08B59C14u, func_08B59C14, Void, (Game &game, Ptr<render::VideoMemory> object)) {
+    for (u32 index = 1u; index < 31u; ++index) {
+        object->pieces[index].after = index + 1u;
+        object->pieces[index].use = 0u;
     }
-    const u32 high = object->f210;
-    const u32 low = object->f20C;
-    object->f204 = 0xFFFFFFFFu;
-    object->f8 = low;
-    object->f206 = 1u;
-    object->f208 = high;
-    object->f1F0 = 0u;
-    object->f1F3 = 0xFFFFFFFFu;
-    object->f0 = 1u;
-    object->f2 = 0xFFFFFFFFu;
-    object->f3 = 0xFFFFFFFFu;
-    object->f4 = 0xFFFFFFFFu;
-    object->f5 = 0xFFFFFFFFu;
-    object->f6 = high;
-    object->f201 = 0u;
-    object->f200 = 0u;
-    object->f203 = 0xFFFFFFFFu;
-    object->f202 = 0xFFFFFFFFu;
-    object->f205 = 0xFFFFFFFFu;
+    const u32 blocks = object->blocks;
+    const u32 start = object->start;
+    object->kept.first = 0xFFu;
+    object->pieces[0u].place = start;
+    object->unused = 1u;
+    object->largest = blocks;
+    object->pieces[31u].use = 0u;
+    object->pieces[31u].after = 0xFFu;
+    object->pieces[0u].use = 1u;
+    object->pieces[0u].before = 0xFFu;
+    object->pieces[0u].after = 0xFFu;
+    object->pieces[0u].next = 0xFFu;
+    object->pieces[0u].previous = 0xFFu;
+    object->pieces[0u].blocks = blocks;
+    object->free.last = 0u;
+    object->free.first = 0u;
+    object->given.last = 0xFFu;
+    object->given.first = 0xFFu;
+    object->kept.last = 0xFFu;
 }
 
 // object (a0): while the byte at object + 0x204 is not 0xFF, runs 0x08B59BC0(object, &byte, byte) then 0x08B59D6C(object, byte)
 // and re-reads the byte. Returns 0xFF when the loop never runs, else the last call's v0.
-GT_FUNCTION(0x08B59ED0u, func_08B59ED0, Word, (Game &game, Ptr<Object_08B59B38> object)) {
-    u32 result = 0u;
+GT_FUNCTION(0x08B59ED0u, func_08B59ED0, Word, (Game &game, Ptr<render::VideoMemory> object)) {
+    u32 result = 0xFFu;
     GT_FRAME(0x20u);
-    const Ptr<Object_08B59B38_1> state_address = object + 0x204u;
-    u32 state = state_address->f0;
-    result = 0xFFu;
-    if (state != 0xFFu) {
-        do {
-            func_08B59BC0(game, object, state_address, state);
-            result = func_08B59D6C(game, object, state);
-            state = state_address->f0;
-        } while (state != 0xFFu);
+    const Ptr<render::PieceList> kept = address_of(object->kept);
+    u32 index = kept->first;
+    while (index != 0xFFu) {
+        func_08B59BC0(game, object, kept, index);
+        result = func_08B59D6C(game, object, index);
+        index = kept->first;
     }
     return result;
 }

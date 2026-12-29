@@ -990,24 +990,24 @@ GT_FUNCTION(0x08B53844u, func_08B53844, Void, (Game &game, float x)) {
     const float complement = g_08CB618C - x;
     const u32 second = render::command(Command::Morph0, complement);
     const u32 first = render::command(Command::Morph1, x);
-    const Ptr<Object_08B53844_list> list = word(game, hot::kGuListPointer);
+    const Ptr<render::List> list = render_state->list;
     g_08D695C4 = x;
-    list->f0 = second;
-    list->f4 = first;
-    put(game, hot::kGuListPointer, list + 8u);
+    list->word[0] = second;
+    list->word[1] = first;
+    render_state->list = list + 8u;
 }
 
 // Writes a3's two coordinates per vertex and a colour into a new block of a1 vertices of the display list and appends
 // its draw commands: a0 the primitive, a1 the matrix, a2 the vertex count, t0 optional source colours.
 GT_FUNCTION(0x08B53EFCu, func_08B53EFC, Void, (Game &game, u32 primitive, u32 matrix, u32 count, u32 coordinates, u32 colours, float f0)) {
     if (count == 0u) return;
-    const Ptr<Object_08B53EFC_state> state = pointer_cast<Object_08B53EFC_state>(&g_08D6CE00);
+    const Ptr<render::State> state = &render_state;
     u32 vertices;
     if (colours != 0u) {
-        const u32 top = state->f60;
+        const u32 top = state->vertices_top;
         vertices = top - (count << 4);
         const u32 depth = std::bit_cast<u32>(f0);
-        state->f60 = vertices;
+        state->vertices_top = vertices;
         vfpu::unary(game.ctx, 0u, 1u, 0u, 4u);
         vfpu::unary(game.ctx, 0u, 2u, 0u, 4u);
         vfpu::load_scalar(game.rt, game.ctx, 1u, matrix);
@@ -1049,11 +1049,11 @@ GT_FUNCTION(0x08B53EFCu, func_08B53EFC, Void, (Game &game, u32 primitive, u32 ma
             } while (count != done);
         }
     } else {
-        const u32 top = state->f60;
+        const u32 top = state->vertices_top;
         vertices = top - (count << 4);
-        state->f60 = vertices;
+        state->vertices_top = vertices;
         vfpu::unary(game.ctx, 0u, 1u, 0u, 4u);
-        vfpu::load_scalar(game.rt, game.ctx, 2u, state + 0x2C4u);
+        vfpu::load_scalar(game.rt, game.ctx, 2u, address_of(state->colour));
         vfpu::load_scalar(game.rt, game.ctx, 0u, matrix);
         vfpu::load_scalar(game.rt, game.ctx, 32u, matrix + 0xCu);
         vfpu::load_scalar(game.rt, game.ctx, 64u, matrix + 0x18u);
@@ -1081,16 +1081,16 @@ GT_FUNCTION(0x08B53EFCu, func_08B53EFC, Void, (Game &game, u32 primitive, u32 ma
             } while (count != done);
         }
     }
-    const Ptr<Object_08B53EFC_list> list = state->f5C;
+    const Ptr<render::List> list = state->list;
     const u32 base = render::base_of(vertices);
     const u32 draw = render::draw(primitive, count);
     const u32 address = render::command(Command::Vertices, vertices);
     const u32 format = render::command(Command::VertexFormat, 0x00019Cu);
-    list->f0 = base;
-    list->f4 = address;
-    list->f8 = format;
-    list->fC = draw;
-    state->f5C = list + 0x10u;
+    list->word[0] = base;
+    list->word[1] = address;
+    list->word[2] = format;
+    list->word[3] = draw;
+    state->list = list + 0x10u;
 }
 
 } // namespace gt::game

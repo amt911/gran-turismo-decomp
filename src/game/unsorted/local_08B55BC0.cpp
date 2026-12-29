@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/render/state.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
@@ -24,7 +25,7 @@ u32 vector_scalar(Game &game, u32 scalar, u32 spare) {
 
 // Box visibility test (box in the VFPU, block = the graphics library's command block): the eight corners go through the block's
 // current matrix into clip coordinates; 0 when some clip plane has every corner outside it, 1 otherwise. Matrix 4 columns are kept.
-GT_FUNCTION(0x08B55BC0u, func_08B55BC0, Word, (Game &game, Ptr<Object_08B55BC0> block)) {
+GT_FUNCTION(0x08B55BC0u, func_08B55BC0, Word, (Game &game, Ptr<render::Matrices> block)) {
     // VFPU register numbers
     constexpr u32 kC000 = 0x00u;
     constexpr u32 kC010 = 0x01u;

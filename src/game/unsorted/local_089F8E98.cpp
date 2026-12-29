@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/render/state.hpp"
 #include "gt/types/089F.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/089F.hpp"
@@ -39,7 +40,7 @@ GT_FUNCTION(0x089F8E98u, func_089F8E98, Word, (Game &game, Ptr<Object_089F8E98> 
 }
 
 // Loads the unaligned 4x4 matrix of words at `source` into the VFPU registers S000..S033, then calls 0x08B5661C on `self`.
-GT_FUNCTION(0x08B56530u, func_08B56530, Void, (Game &game, Ptr<Object_08B55EC0> self, u32 source)) {
+GT_FUNCTION(0x08B56530u, func_08B56530, Void, (Game &game, Ptr<render::Matrices> self, u32 source)) {
     for (u32 column = 0u; column < 4u; ++column) {
         for (u32 row = 0u; row < 4u; ++row) {
             const u32 value = unaligned_word(game, source + 0x10u * column + 4u * row);

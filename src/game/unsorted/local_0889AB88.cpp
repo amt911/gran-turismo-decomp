@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/globals/08D6C.hpp"
 #include "gt/globals/08CA6.hpp"
 #include "gt/globals/08CE0.hpp"
 #include "gt/globals/08CE3.hpp"
@@ -315,11 +316,11 @@ void update_slot_records(Game &game, u32 object) {
     }
 }
 
-void emit_color_words(Runtime &rt, u32 low24_source, u32 high8_source) {
-    const u32 list = word(rt, hot::kGuListPointer);
-    put(rt, list, 0x5C000000u | (low24_source & 0x00FFFFFFu));
-    put(rt, list + 4u, 0x5D000000u | (high8_source & 0xFFu));
-    put(rt, hot::kGuListPointer, list + 8u);
+void emit_color_words(u32 low24_source, u32 high8_source) {
+    const Ptr<render::List> list = render_state->list;
+    list->word[0] = render::command(render::Command::AmbientColour, low24_source);
+    list->word[1] = render::command(render::Command::AmbientAlpha, high8_source & 0xFFu);
+    render_state->list = list + 8u;
 }
 
 void write_record_state(Game &game, u32 self) {
@@ -329,7 +330,7 @@ void write_record_state(Game &game, u32 self) {
     const bool colored = (flags & 0x14u) != 0u;
     if (colored) {
         const u32 color = word(game, (flags & 0x10u) != 0u ? (&g_08CE0DCC).address : (&g_08CE0DC8).address);
-        emit_color_words(game, color, color >> 24);
+        emit_color_words(color, color >> 24);
     }
     if (static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x16u)))))) >= 0) {
         const u32 found = func_08B54D28(game, &g_08D695C8, self);
@@ -338,12 +339,11 @@ void write_record_state(Game &game, u32 self) {
         func_08B550A8(game, word(game, self));
     }
     if (colored) {
-        // The byte +0x247 is read after the first word is stored (the list may overlap the state block).
-        const u32 low = word(game, hot::kGuState + 0x244u);
-        const u32 list = word(game, hot::kGuListPointer);
-        put(game, list, 0x5C000000u | (low & 0x00FFFFFFu));
-        put(game, list + 4u, 0x5D000000u | static_cast<u32>(u8_at(game, hot::kGuState + 0x247u)));
-        put(game, hot::kGuListPointer, list + 8u);
+        const u32 colour = render_state->ambient_colour;
+        const Ptr<render::List> list = render_state->list;
+        list->word[0] = render::command(render::Command::AmbientColour, colour);
+        list->word[1] = render::command(render::Command::AmbientAlpha, u32(render_state->ambient_alpha));
+        render_state->list = list + 8u;
     }
     u32 bits = word(game, self + 0x1Cu);
     if ((bits & 0xFu) != 0u) {

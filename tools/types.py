@@ -18,6 +18,7 @@ parameter of that function, `08940000.result` what it returns, `08940000.wheel` 
     split PARAMETER         it takes objects of any class     kind OBJECT OFFSET KIND     be16, float[3], [4] (the same, four of them)
     size OBJECT BYTES       known from an allocation
     words OBJECT            no struct: a pointer to it is a Ptr<u32>, one inside another struct is a word
+    written OBJECT NAME     its struct is written by a person, in the header that the reason says: the table has only the pointers to it
 """
 
 from __future__ import annotations
@@ -56,7 +57,7 @@ INSIDE_MANY, INSIDE_FAR = 6, 0x40  # nor one that knows so much of what a field 
 DEEPER = 1 << 24  # that counts as a field that is far
 COMPARED = 40  # objects of a parameter compared with each other
 DEEP = 12  # calls followed to see what is known of an object
-COMMANDS = {"block": 3, "join": 2, "split": 1, "words": 1, "size": 2, "name": 2, "field": 3, "kind": 3}
+COMMANDS = {"block": 3, "join": 2, "split": 1, "words": 1, "size": 2, "name": 2, "field": 3, "kind": 3, "written": 2}
 
 _FUNCTION = re.compile(r"^GT_FUNCTION\(\s*0x([0-9A-F]{8})u,\s*(\w+),\s*(\w+),\s*\(Game &(?:game)?([^()]*)\)\) \{", re.MULTILINE)
 _HELPER = re.compile(r"^(?:\[\[\w+\]\] )?(?:inline |static |constexpr )*[\w:<>]+ (\w+)\(Game &game([^()]*)\) \{", re.MULTILINE)
@@ -1155,7 +1156,22 @@ class Builder:
         self._pointers()
         for (of,) in self.hand.of("words"):
             self._words(self._class_of(of))
+        for of, name in self.hand.of("written"):
+            self._written(self._class_of(of), name)
         return self.types
+
+    def _written(self, computed: str, name: str) -> None:
+        t = self.types
+        for one in t.classes.values():
+            for offset, f in list(one.fields.items()):
+                if f.kind.partition("[")[0] == computed:
+                    raise ValueError(f"{name} is inside {one.name}, at {offset:#x}: say what that is first")
+                if f.kind.partition("[")[0] == f"*{computed}":
+                    one.fields[offset] = Field(offset, f"*{name}" + f.kind[len(computed) + 1:], f.name)
+        t.classes.pop(computed)
+        for places in (t.parameters, t.results, t.locals, *t.lives.values()):
+            for at in [at for at, kind in places.items() if kind == computed]:
+                places[at] = name
 
     def _words(self, name: str) -> None:
         t = self.types

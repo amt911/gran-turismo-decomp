@@ -1,4 +1,5 @@
 // Functions that share the helpers of this file.
+#include "gt/render/state.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
@@ -16,74 +17,74 @@ s32 max_of(s32 a, s32 b) {
 } // namespace
 
 // ---- 0x08B5A018 ----
-GT_FUNCTION(0x08B5A018u, func_08B5A018, Word, (Game &game, Ptr<Object_08B59B38> self, u32 budget)) {
+GT_FUNCTION(0x08B5A018u, func_08B5A018, Word, (Game &game, Ptr<render::VideoMemory> self, u32 wanted)) {
     GT_FRAME(0x20u);
     u32 index;
-    if (static_cast<s32>(u16_at(game, self + 0x208u)) < static_cast<s32>(budget)) {
-        index = self->f0[32u].f3[1u];
+    if (static_cast<s32>(u32(self->largest)) < static_cast<s32>(wanted)) {
+        index = self->kept.first;
         if (index == 0xFFu) {
             return 0xFFu;
         }
         for (;;) {
-            func_08B59BC0(game, self, self + 0x204u, index);
+            func_08B59BC0(game, self, address_of(self->kept), index);
             func_08B59D6C(game, self, index);
-            if (!(static_cast<s32>(u16_at(game, self + 0x208u)) < static_cast<s32>(budget))) break;
-            index = self->f0[32u].f3[1u];
+            if (!(static_cast<s32>(u32(self->largest)) < static_cast<s32>(wanted))) break;
+            index = self->kept.first;
             if (index == 0xFFu) {
                 return 0xFFu;
             }
         }
     }
-    index = self->f0[32u].f0;
+    index = self->free.first;
 
-    // Walk past the nodes whose delay is below the budget; `longest` ends as the largest delay seen.
+    // Walk past the free pieces that are too small; `longest` ends as the most blocks seen in one.
     s32 longest = 0;
     if (index != 0xFFu) {
-        u32 delay = self->f0[index].f6;
-        s32 over = static_cast<s32>(delay - budget);
+        u32 blocks = self->pieces[index].blocks;
+        s32 over = static_cast<s32>(blocks - wanted);
         while (over < 0) {
-            index = self->f0[index].f3[0u];
-            longest = max_of(longest, static_cast<s32>(delay));
+            index = self->pieces[index].after;
+            longest = max_of(longest, static_cast<s32>(blocks));
             if (index == 0xFFu) break;
-            delay = self->f0[index].f6;
-            over = static_cast<s32>(delay - budget);
+            blocks = self->pieces[index].blocks;
+            over = static_cast<s32>(blocks - wanted);
         }
         if (over >= 0) longest = (longest < over ? over : longest);
     }
-    const u32 offset = index << 4;
-    for (u32 next = self->f0[0u].f3[offset]; next != 0xFFu;) {
-        const Ptr<Object_08B59B38_1> node = address_of(self->f0[next]);
-        const u32 delay = node->f6;
-        next = node->f3[0u];
-        longest = max_of(longest, static_cast<s32>(delay));
+    // When none fits, `index` is 0xFF and the original goes on with what is 0xFF0 bytes after the first piece.
+    const Ptr<render::VideoPiece> entry = address_of(self->pieces[0u]) + (index << 4);
+    for (u32 next = entry->after; next != 0xFFu;) {
+        const Ptr<render::VideoPiece> node = address_of(self->pieces[next]);
+        const u32 blocks = node->blocks;
+        next = node->after;
+        longest = max_of(longest, static_cast<s32>(blocks));
     }
-    put16(game, self + 0x208u, static_cast<u32>(longest));
+    self->largest = static_cast<u32>(longest);
 
-    const Ptr<Object_08B5A018_entry> entry = self + offset;
-    if (budget == entry->f6) {
-        func_08B59BC0(game, self, address_of(self->f0[32u]), index);
+    if (wanted == entry->blocks) {
+        func_08B59BC0(game, self, address_of(self->free), index);
         return index;
     }
-    const s32 free_index = static_cast<s8>(u8_at(game, self + 0x206u));
+    const s32 free_index = static_cast<s8>(self->unused);
     if (free_index == 0xFF) {
         return 0xFFu;
     }
-    const Ptr<Object_08B59B38_1> split = address_of(self->f0[free_index]);
+    const Ptr<render::VideoPiece> split = address_of(self->pieces[free_index]);
     const u32 split_byte = static_cast<u32>(free_index) & 0xFFu;
-    put8(game, self + 0x206u, split->f3[0u]);
-    const u32 previous = entry->f4;
-    const u32 value = entry->f8;
-    split->f5 = index;
-    split->f3[1u] = previous;
-    const u32 link = entry->f4;
-    split->f8 = value;
-    split->f6 = budget;
-    if (link != 0u) self->f0[link].f5 = split_byte;
-    const u32 rest = u32(entry->f6) - budget;
-    const u32 moved = entry->f8 + (budget << 13);
-    entry->f8 = moved;
-    entry->f4 = split_byte;
-    entry->f6 = rest;
+    self->unused = split->after;
+    const u32 previous = entry->next;
+    const u32 value = entry->place;
+    split->previous = index;
+    split->next = previous;
+    const u32 link = entry->next;
+    split->place = value;
+    split->blocks = wanted;
+    if (link != 0u) self->pieces[link].previous = split_byte;
+    const u32 rest = u32(entry->blocks) - wanted;
+    const u32 moved = entry->place + (wanted << 13);
+    entry->place = moved;
+    entry->next = split_byte;
+    entry->blocks = rest;
     return static_cast<u32>(free_index);
 }
 

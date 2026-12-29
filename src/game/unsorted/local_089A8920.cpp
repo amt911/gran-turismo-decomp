@@ -90,12 +90,12 @@ GT_FUNCTION(0x08A85BF0u, func_08A85BF0, Word, (Game &game, Ptr<Object_08A8548C> 
 // The graphics library's enable / disable table: a state number maps to a bit of the state block, which func_08B54F54 sets.
 // 0x77 and 0x78 clear a byte (+0x148 / +0x240) and set a flag of the flag word (+0x6C) themselves; other states touch nothing.
 GT_FUNCTION(0x08B54FB8u, func_08B54FB8, Word, (Game &game, u32 state)) {
-    constexpr Ptr<Object_08B54F54> gu_state = pointer_cast<Object_08B54F54>(&g_08D6CE00);
+    constexpr Ptr<render::State> gu_state = &render_state;
     const auto set_bit = [&](u32 bit) { return func_08B54F54(game, gu_state, 1u << (bit & 31u)); };
-    const auto set_state_flag = [&](u32 byte_offset, u32 flag) {
-        const u32 flags = gu_state->f6C | flag;
-        gu_state->f0[byte_offset] = 0u;
-        gu_state->f6C = flags;
+    const auto set_state_flag = [&](Ptr<u8> byte, u32 flag) {
+        const u32 flags = gu_state->pending | flag;
+        *byte = 0u;
+        gu_state->pending = flags;
         return flags;
     };
     const u32 index = state - 0x64u;
@@ -105,12 +105,12 @@ GT_FUNCTION(0x08B54FB8u, func_08B54FB8, Word, (Game &game, u32 state)) {
         if (state >= 2u && index < 7u) return set_bit(index);
         return 0u;
     }
-    if (state == 0x77u) return set_state_flag(0x148u, 0x8u);
+    if (state == 0x77u) return set_state_flag(address_of(gu_state->scissor_on), render::Pending::Scissor);
     if (state < 0x78u) {
         if (state - 0x6Fu < 7u) return set_bit(index);
         return 0u;
     }
-    if (state == 0x78u) return set_state_flag(0x240u, 0x200u);
+    if (state == 0x78u) return set_state_flag(address_of(gu_state->material_from_vertex_on), render::Pending::Material);
     if (state == 0x8002u) return set_bit(0xAu);
     return 0x8002u;
 }

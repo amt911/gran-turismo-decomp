@@ -19,10 +19,7 @@ using render::Command;
 
 namespace {
 
-constexpr u32 kVertexCursor_r185 = data_08D6CE60;
-constexpr u32 kGraphicsState_r185 = &g_08D6CE00;
 constexpr u32 lane_r185(u32 column, u32 index) { return column + index * 0x20u; }
-constexpr u32 kDisplayList_r185 = &g_08D6CE5C;
 
 namespace vfpu {
 // The original's compile-time vector operations: the generic source-prefix helper differs for constant-plus-absolute lanes.
@@ -83,11 +80,11 @@ GT_FUNCTION(0x08AB18FCu, func_08AB18FC, Word, (Game &game, Ptr<Object_08AB133C> 
 // advanced list pointer (0 when count is 0).
 GT_FUNCTION(0x08B53898u, func_08B53898, Void, (Game &game, u32 primitive, u32 matrix, u32 count, u32 points)) {
     if (count == 0u) return;
-    const u32 vertices = word(game, kVertexCursor_r185) - count * 16u;
-    put(game, kVertexCursor_r185, vertices);
+    const u32 vertices = render_state->vertices_top - count * 16u;
+    render_state->vertices_top = vertices;
 
     vfpu::move_exact<0x01u, 0x00u, 4u>(game.ctx);                                  // vmov.q C010, C000
-    vfpu::load_scalar(game.rt, game.ctx, 0x02u, kGraphicsState_r185 + 0x2C4u);     // lv.s S020, 0x2C4
+    vfpu::load_scalar(game.rt, game.ctx, 0x02u, address_of(render_state->colour));  // lv.s S020, 0x2C4
     vfpu::load_scalar(game.rt, game.ctx, 0x00u, matrix);
     vfpu::load_scalar(game.rt, game.ctx, lane_r185(0x00u, 1u), matrix + 0xCu);
     vfpu::load_scalar(game.rt, game.ctx, lane_r185(0x00u, 2u), matrix + 0x18u);
@@ -111,16 +108,16 @@ GT_FUNCTION(0x08B53898u, func_08B53898, Void, (Game &game, u32 primitive, u32 ma
             vfpu::store_quad_right(game.rt, game.ctx, 0x02u, vertex);
         }
     }
-    const Ptr<Object_08B53898_list> list = word(game, kDisplayList_r185);
+    const Ptr<render::List> list = render_state->list;
     const u32 base = render::base_of(vertices);
     const u32 address = render::command(Command::Vertices, vertices);
     const u32 vertex_type = render::command(Command::VertexFormat, 0x00019Cu);
     const u32 prim = render::draw(primitive, count);
-    list->f0 = base;
-    list->f4 = address;
-    list->f8 = vertex_type;
-    list->fC = prim;
-    put(game, kDisplayList_r185, list + 0x10u);
+    list->word[0] = base;
+    list->word[1] = address;
+    list->word[2] = vertex_type;
+    list->word[3] = prim;
+    render_state->list = list + 0x10u;
 }
 
 } // namespace gt::game

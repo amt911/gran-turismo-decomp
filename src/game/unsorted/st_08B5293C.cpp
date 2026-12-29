@@ -1,7 +1,6 @@
 // Structured rewrites of functions from 08B5293C on, in address order (each was a register-style body before; same address, same behaviour).
 #include "gt/globals/08CB6.hpp"
 #include "gt/globals/08D6C.hpp"
-#include "gt/globals/08D6D.hpp"
 #include "gt/globals/08D6E.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/types/shared.hpp"
@@ -23,16 +22,16 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Appends to the display list at state+0x5C the four GE words that draw the vertices at `vertices` (BASE, VADDR, the
+// Appends to the list the four commands that draw the vertices at `vertices` (BASE, VADDR, the
 // vertex type and the primitive), moves the write pointer past them and returns where they were written.
-static u32 append_draw_644(Runtime &rt, u32 state, u32 vertices, u32 vertex_type, u32 primitive) {
-    const u32 packet = word(rt, state + 0x5Cu);
-    put(rt, packet, render::base_of(vertices));
-    put(rt, packet + 4u, render::command(render::Command::Vertices, vertices));
-    put(rt, packet + 8u, vertex_type);
-    put(rt, packet + 0xCu, primitive);
-    put(rt, state + 0x5Cu, packet + 0x10u);
-    return packet;
+static u32 append_draw_644(Ptr<render::State> state, u32 vertices, u32 vertex_type, u32 primitive) {
+    const Ptr<render::List> list = state->list;
+    list->word[0] = render::base_of(vertices);
+    list->word[1] = render::command(render::Command::Vertices, vertices);
+    list->word[2] = vertex_type;
+    list->word[3] = primitive;
+    state->list = list + 0x10u;
+    return list;
 }
 
 } // namespace
@@ -44,6 +43,7 @@ namespace gt::game {
 
 using namespace structured;
 using render::Command;
+using render::Pending;
 using namespace st_08B5293C;
 
 // Stores a rectangle in the object a0: the origin (a1, a2) at +0x10/+0x14 and the far corner origin + (a3, t0) at
@@ -78,12 +78,12 @@ GT_FUNCTION(0x08B52B70u, func_08B52B70, Word, (Game &game, Ptr<Object_08B5284C> 
 
 // Render state a0: pushes the words a1, a2, a3, t0 and the state's two words at +0x2C0 as vertex data below the pointer
 // at +0x60, then appends the draw commands for them. Returns the address of the commands.
-GT_FUNCTION(0x08B552ECu, func_08B552EC, Void, (Game &game, Ptr<Object_08B552EC> state, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    const Ptr<Object_08B552EC_end> end = state->f60;
+GT_FUNCTION(0x08B552ECu, func_08B552EC, Void, (Game &game, Ptr<render::State> state, u32 a1, u32 a2, u32 a3, u32 a4)) {
+    const Ptr<Object_08B552EC_end> end = Ptr<Object_08B552EC_end>(state->vertices_top);
     const Ptr<Object_08B552EC_end> vertices = end - 0x20u;
-    const u32 first_color = state->f2C0;
-    const u32 second_color = state->f2C4;
-    state->f60 = vertices;
+    const u32 first_color = state->flat_depth;
+    const u32 second_color = state->colour;
+    state->vertices_top = vertices;
     put(game, end - 0x20u, a3);
     put(game, end - 0x18u, a1);
     put(game, end - 4u, first_color);
@@ -92,21 +92,21 @@ GT_FUNCTION(0x08B552ECu, func_08B552EC, Void, (Game &game, Ptr<Object_08B552EC> 
     put(game, end - 8u, a2);
     put(game, end - 0x1Cu, second_color);
     put(game, end - 0x14u, first_color);
-    (void)(append_draw_644(game, state, vertices, render::command(Command::VertexFormat, 0x80011Eu), render::draw(6u, 2u)));
+    (void)(append_draw_644(state, vertices, render::command(Command::VertexFormat, 0x80011Eu), render::draw(6u, 2u)));
 }
 
 // Draws the line from the 3-float point a0 to the point a1 with the current colour: two vertices below the pointer at
 // state+0x60 and their draw commands. Returns the address of the commands.
 GT_FUNCTION(0x08B556C0u, func_08B556C0, Void, (Game &game, Ptr<Vector3> from, Ptr<Vector3> to)) {
-    const Ptr<Object_08B552EC> state = pointer_cast<Object_08B552EC>(&g_08D6CE00);
+    const Ptr<render::State> state = &render_state;
     GT_FRAME(0x10u);
-    const u32 dirty = state->f6C;
+    const u32 dirty = state->pending;
     if (dirty != 0u) func_08B59118(game, state, dirty);
-    const Ptr<Object_08B552EC_end> end = state->f60;
-    const u32 color = state->f2C4;
+    const Ptr<Object_08B552EC_end> end = Ptr<Object_08B552EC_end>(state->vertices_top);
+    const u32 color = state->colour;
     const Ptr<Object_08B552EC_end> first = end - 0x20u;
     const Ptr<Object_08B556C0_second> second = end - 0x10u;
-    state->f60 = first;
+    state->vertices_top = first;
     first->f0 = color;
     first->f4 = from->x;
     first->f8 = from->y;
@@ -116,28 +116,28 @@ GT_FUNCTION(0x08B556C0u, func_08B556C0, Void, (Game &game, Ptr<Vector3> from, Pt
     second->f4 = to->x;
     second->f8 = to->y;
     second->fC = to->z;
-    (void)(append_draw_644(game, state, first, render::command(Command::VertexFormat, 0x00019Cu), render::draw(1u, 2u)));
+    (void)(append_draw_644(state, first, render::command(Command::VertexFormat, 0x00019Cu), render::draw(1u, 2u)));
 }
 
 // Calls 0x08B566F8 on the command block 0x08D6D0E0 with a1, the low bytes of a2 and a3 as booleans, and a0 last.
 GT_FUNCTION(0x08B56790u, func_08B56790, Void, (Game &game, u32 value, u32 a1, u32 a2, u32 a3)) {
     const u32 first_flag = (a2 & 0xFFu) != 0u ? 1u : 0u;
     const u32 second_flag = (a3 & 0xFFu) != 0u ? 1u : 0u;
-    func_08B566F8(game, &g_08D6D0E0, a1, first_flag, second_flag, value);
+    func_08B566F8(game, address_of(render_state->matrices), a1, first_flag, second_flag, value);
 }
 
 // Returns the 0x40-byte item a1 of the object a0 (item 15 is the one at +0x8C0). When the item's bit is pending in the
 // mask at +0xD1C, clears it and refreshes the item first.
-GT_FUNCTION(0x08B56EC0u, func_08B56EC0, Word, (Game &game, Ptr<Object_08B55BC0> object, u32 index)) {
+GT_FUNCTION(0x08B56EC0u, func_08B56EC0, Word, (Game &game, Ptr<render::Matrices> object, u32 index)) {
     GT_FRAME(0x10u);
     const u32 item = object + index * 0x40u + 0x900u;
     const u32 bit = 1u << ((index + 0x10u) & 31u);
     if (index == 0xFu) {
-        return object + 0x8C0u;
+        return address_of(object->identity);
     }
-    const u32 pending = object->fD1C;
+    const u32 pending = object->stale;
     if ((bit & pending) != 0u) {
-        object->fD1C = pending & ~bit;
+        object->stale = pending & ~bit;
         const u32 source = func_08B56E20(game, object, index);
         func_08B57F2C(game, item, source);
     }
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08B56EC0u, func_08B56EC0, Word, (Game &game, Ptr<Object_08B55BC0> 
 GT_FUNCTION(0x08B57968u, func_08B57968, Void, (Game &game, u32 a0, u32 a1, float value)) {
     const u32 command = a1 - 6u;
     const u32 index = a0 - 0x65u;
-    const Ptr<Object_08B577F8> state = pointer_cast<Object_08B577F8>(&g_08D6CE00);
+    const Ptr<render::State> state = &render_state;
     {
         GT_FRAME(0x10u);
         if (command >= 5u) {
@@ -165,8 +165,8 @@ GT_FUNCTION(0x08B57968u, func_08B57968, Void, (Game &game, u32 a0, u32 a1, float
                 const float scaled = func_08B58178(game, value);
                 func_08B577F8(game, state, 0x8Bu, index, scaled);
             }
-            const u32 dirty = state->f6C | 0x400u;
-            state->f6C = dirty;
+            const u32 dirty = state->pending | Pending::Lights;
+            state->pending = dirty;
             return;
         }
     }
@@ -184,26 +184,26 @@ GT_FUNCTION(0x08B57968u, func_08B57968, Void, (Game &game, u32 a0, u32 a1, float
 
 // Restarts the display list for the object a0 (or, when a0 is null, the one the graphics state keeps at +0x2D4) and
 // stores what platform::ge_list_enqueue answers at state+0x34.
-GT_FUNCTION(0x08B58E84u, func_08B58E84, Void, (Game &game, Ptr<Object_08B58E84> a0)) {
-    Ptr<Object_08B58E84> object = a0;
-    const Ptr<Object_08B58E84_state> state = pointer_cast<Object_08B58E84_state>(&g_08D6CE00);
+GT_FUNCTION(0x08B58E84u, func_08B58E84, Void, (Game &game, Ptr<render::OpenList> a0)) {
+    Ptr<render::OpenList> object = a0;
+    const Ptr<render::State> state = &render_state;
     GT_FRAME(0x10u);
-    if (object == 0u) object = state->f2D4;
+    if (object == 0u) object = state->ended_list;
     platform::dcache_writeback_all(game);
     platform::ge_draw_sync(game, 0u);
-    const u32 list_id = platform::ge_list_enqueue(game, object->f8, 0u, state->f30, 0u);
-    state->f34 = list_id;
+    const u32 list_id = platform::ge_list_enqueue(game, object->start, 0u, state->callback, 0u);
+    state->sent_list = list_id;
 }
 
 // Looks up the slot of value a1 in the table a0; unless it is 0xFF, prepares that record and returns its word at
 // table + slot * 16 + 8. Returns 0 for slot 0xFF.
-GT_FUNCTION(0x08B5A270u, func_08B5A270, Word, (Game &game, Ptr<Object_08B59B38> table, u32 a1)) {
+GT_FUNCTION(0x08B5A270u, func_08B5A270, Word, (Game &game, Ptr<render::VideoMemory> table, u32 a1)) {
     GT_FRAME(0x10u);
     const u32 slot = func_08B5A018(game, table, a1);
     u32 result = 0u;
     if (slot != 0xFFu) {
-        func_08B59B38(game, table, table + 0x202u, 2u, slot);
-        result = table->f0[slot].f8;
+        func_08B59B38(game, table, address_of(table->given), 2u, slot);
+        result = table->pieces[slot].place;
     }
     return result;
 }
@@ -211,11 +211,11 @@ GT_FUNCTION(0x08B5A270u, func_08B5A270, Word, (Game &game, Ptr<Object_08B59B38> 
 // Shuts down the graphics library (state block 0x08D6CE00) and clears the byte at 0x08D6E0F0.
 GT_FUNCTION(0x08B5A4FCu, func_08B5A4FC, Word, (Game &game)) {
     u32 result = 0u;
-    const Ptr<Object_08B5A4FC_state> state = pointer_cast<Object_08B5A4FC_state>(&g_08D6CE00);
+    const Ptr<render::State> state = &render_state;
     GT_FRAME(0x10u);
     platform::delete_lw_mutex(game, state);
-    platform::ge_unset_callback(game, state->f30);
-    result = func_08B84B5C(game, state->f24, 0u, 0u);
+    platform::ge_unset_callback(game, state->callback);
+    result = func_08B84B5C(game, state->vblank_handler, 0u, 0u);
     g_08D6E0F0 = 0u;
     return result;
 }
@@ -223,15 +223,15 @@ GT_FUNCTION(0x08B5A4FCu, func_08B5A4FC, Word, (Game &game)) {
 // Draws with the current colour between the 2D points a0 and a1 (two floats each, z = 0): two vertices below the pointer
 // at state+0x60 and their draw commands. Returns the address of the commands.
 GT_FUNCTION(0x08B5A878u, func_08B5A878, Word, (Game &game, Ptr<Object_08B5A878> from, Ptr<Object_08B5A878_1> to)) {
-    const Ptr<Object_08B552EC> state = pointer_cast<Object_08B552EC>(&g_08D6CE00);
+    const Ptr<render::State> state = &render_state;
     GT_FRAME(0x10u);
-    const u32 dirty = state->f6C;
+    const u32 dirty = state->pending;
     if (dirty != 0u) func_08B59118(game, state, dirty);
-    const Ptr<Object_08B552EC_end> end = state->f60;
-    const u32 color = state->f2C4;
+    const Ptr<Object_08B552EC_end> end = Ptr<Object_08B552EC_end>(state->vertices_top);
+    const u32 color = state->colour;
     const Ptr<Object_08B552EC_end> first = end - 0x20u;
     const Ptr<Object_08B5A878_second> second = end - 0x10u;
-    state->f60 = first;
+    state->vertices_top = first;
     first->f0 = color;
     first->f4 = from->f0;
     const float from_y = from->f4;
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08B5A878u, func_08B5A878, Word, (Game &game, Ptr<Object_08B5A878> 
     const float to_y = to->f4;
     second->fC = 0u;
     second->f8 = to_y;
-    return append_draw_644(game, state, first, render::command(Command::VertexFormat, 0x00019Cu), render::draw(6u, 2u));
+    return append_draw_644(state, first, render::command(Command::VertexFormat, 0x00019Cu), render::draw(6u, 2u));
 }
 
 } // namespace gt::game
