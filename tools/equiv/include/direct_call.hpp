@@ -135,6 +135,11 @@ void enter(Returned (*function)(Game &, Parameters...), psprecomp::Runtime &rt, 
     Reader<Parameters...>::run(function, game, registers);
 }
 
+// The functions of the console (include/gt/platform/) always go through the oracle, as in the gate: their straight way to the host's answer is never taken.
+inline constexpr bool system_calls_direct = false;
+template <typename Returned, typename... Parameters>
+inline Returned system_call(Game &, std::uint32_t, Returned (*)(Parameters...), std::type_identity_t<Parameters>...) { return Returned(); }
+
 // A function with plain addresses where it takes pointers to objects (host/direct_call.hpp).
 template <typename T>
 struct InRegister { using type = T; };
