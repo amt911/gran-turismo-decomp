@@ -11,10 +11,12 @@
 # GT_FORMS_PLAIN=DIR and GT_FORMS_CHECKED=DIR compare other builds: build-based, or both with -DGT_FRAME_PATTERN=ON. Those fill every new frame with the
 # byte of the environment (GT_FRAME_PATTERN=0x5A), so a variable that the game reads before it writes it has one value in both forms and any difference
 # left is a mistake of ours. Without it such a variable differs by itself: last bits of a coordinate, the unused half of a word.
-# Before and after a change: give it two builds of the checked form. Two plain ones also differ in the addresses of variables that the game keeps in its
+# GT_FORMS_CHANGE=1 says that GT_FORMS_CHECKED is the build before a change and GT_FORMS_PLAIN the one after it, both of one form: with two checked ones
+# the whole memory has to be equal, the stacks too, and it needs no pattern. Two plain ones also differ in the addresses of variables that the game keeps in its
 # memory, which are in the stack of each program (16 bytes of distance when a frame grows).
 # GT_FORMS_PROGRAM=gt_play plays with the graphics card (without a window, no picture left out) and compares also what the card gets for each picture: its
-# draws, vertices and indices (host/draw_log.hpp). It needs a computer with the card; gt_native, the default, draws with the renderer in software.
+# draws, vertices and indices (host/draw_log.hpp). It draws in the thread of the game (LCS_GE_ASYNC=0): with the other thread, a texture that the game changes
+# while it is being drawn is read before or after, and two runs of one program differ. It needs a computer with the card; gt_native, the default, draws with the renderer in software.
 # GT_FORMS_JOBS=N runs at once (6) and GT_FORMS_SECONDS=N for each (1200): with more runs than cores each one needs longer.
 # GT_FORMS_CALLS=N calls to the system are written (40 million). A run that makes more counts as different, and says so.
 # Both builds must be there. Not a real-time gate: the runs are uncapped and their clock is fixed. Exit 1 if anything differs, 3 if a run did not reach its end.
@@ -27,7 +29,15 @@ seconds=${GT_FORMS_SECONDS:-1200}
 calls=${GT_FORMS_CALLS:-40000000}  # a route makes 10 to 13 million calls to the system
 native=${GT_FORMS_PLAIN:-build-plain}; checked=${GT_FORMS_CHECKED:-build}; program=${GT_FORMS_PROGRAM:-gt_native}
 for b in "$checked" "$native"; do [ -x $b/$program ] || { echo "$b/$program is not there: build both forms first"; exit 2; }; done
-grep -q '^GT_PLAIN_MEMORY:BOOL=ON' $native/CMakeCache.txt || { echo "$native is not the plain form"; exit 2; }
+is_plain() { grep -q '^GT_PLAIN_MEMORY:BOOL=ON' "$1/CMakeCache.txt" 2> /dev/null; }
+form=plain
+if [ -n "${GT_FORMS_CHANGE:-}" ]; then
+    is_plain "$native" || form=checked
+    is_plain "$checked" && other=plain || other=checked
+    [ $form = $other ] || { echo "$checked and $native are not of the same form"; exit 2; }
+else
+    is_plain "$native" || { echo "$native is not the plain form"; exit 2; }
+fi
 # On the disk: a dump in /tmp is memory, and counts in the limit of the slice (3 GB of old dumps slowed the runs down until they stopped).
 out=$(mktemp -d "$PWD/$native/both-forms.XXXXXX"); echo "logs and dumps: $out"
 
@@ -40,7 +50,7 @@ play() { # NAME BUILD LATE ROUTE: the first press of the script LATE vblanks lat
     local card=()
     if [ "$program" = gt_play ]; then
         printf '[Rendering]\nBackend=Vulkan\nNativeGE=true\nInternalResolutionMode=Scale\nInternalScale=1\n' > "$d/card.ini"
-        card=(env SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy PSPRECOMP_CONFIG="$d/card.ini" GT_NO_MODS=1 GT_FRAMESKIP=0 GT_GPU_NO_DROP=1 GT_DRAW_LOG="$d/draws")
+        card=(env SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy PSPRECOMP_CONFIG="$d/card.ini" GT_NO_MODS=1 GT_FRAMESKIP=0 GT_GPU_NO_DROP=1 LCS_GE_ASYNC=0 GT_DRAW_LOG="$d/draws")
     fi
     GT_SAVEDATA_DIR=$d/save GT_FIXED_CLOCK=1262304000 GT_IO_LOG=1 GT_PAD_LOG=1 GT_FRAME_DUMP=$d/frames GT_FRAME_EVERY=120 GT_AUDIO_DUMP=$d/audio GT_LIST_LOG=$d/lists \
         GT_RAM_DUMP=$d/ram:$(seq -s, 3000 1500 27000) LCS_UNCAPPED=1 GT_PAD_EXIT_AFTER=1800 GT_PAD_FILE=$d/script.pad \
@@ -62,7 +72,7 @@ differ() { # ROUTE NAME: what differs from the first run of the checked form
     [ "$program" != gt_play ] || differ_by_line "$a/draws" "$b/draws" "the pictures of the graphics card" picture
     { (cd "$a" && find ram frames audio save -type f) ; (cd "$b" && find ram frames audio save -type f); } 2> /dev/null | sort -u | while read -r f; do
         cmp -s "$a/$f" "$b/$f" && continue
-        case $2:$f in plain:ram/ram_*.bin)
+        case $2:$form:$f in plain:plain:ram/ram_*.bin)
             local n=${f#ram/ram_}
             what=$("${GT_PYTHON:-.venv/bin/python}" -m tools.compare_memory "$a/$f" "$b/$f" "$a/ram/stacks_${n%.bin}.txt" 2>&1) && continue
             echo "$f: $(tail -n 1 <<< "$what")"; continue ;;

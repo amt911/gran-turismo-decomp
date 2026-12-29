@@ -106,7 +106,7 @@ def card(tree: Path) -> Path:
         game.write_text(
             GAME
             + 'for i in 0 1 2; do echo "$i vblank $((i + 7)) draws 4 000000000000000$i"; done > "$GT_DRAW_LOG"\n'
-            + 'cp "$PSPRECOMP_CONFIG" "$(dirname "$GT_DRAW_LOG")/settings"; echo "$SDL_VIDEODRIVER $GT_NO_MODS $GT_GPU_NO_DROP $GT_FRAMESKIP" > "$(dirname "$GT_DRAW_LOG")/how"\n'
+            + 'cp "$PSPRECOMP_CONFIG" "$(dirname "$GT_DRAW_LOG")/settings"; echo "$SDL_VIDEODRIVER $GT_NO_MODS $GT_GPU_NO_DROP $GT_FRAMESKIP $LCS_GE_ASYNC" > "$(dirname "$GT_DRAW_LOG")/how"\n'
         )
         game.chmod(0o755)
     return tree
@@ -116,9 +116,10 @@ def test_what_the_graphics_card_gets_is_compared(card: Path) -> None:
     done = compare(card, GT_FORMS_PROGRAM="gt_play")
     assert done.returncode == 0, done.stdout + done.stderr
     assert "3 lists of commands and 3 pictures of the graphics card, the same" in done.stdout
-    for run in ("first.garage", "plain.garage"):  # no window, no mods, and no picture left out because the machine is late
+    for run in ("first.garage", "plain.garage"):  # no window, no mods, and no picture left out because the machine is late; and drawn at once: a
+        # texture that the game changes while another thread draws makes two runs different
         (folder,) = card.glob(f"build-plain/both-forms.*/{run}")
-        assert (folder / "how").read_text().split() == ["offscreen", "1", "1", "0"]
+        assert (folder / "how").read_text().split() == ["offscreen", "1", "1", "0", "0"]
         assert "NativeGE=true" in (folder / "settings").read_text().splitlines()
 
 
@@ -137,3 +138,27 @@ def test_two_runs_without_pictures_are_not_the_same(card: Path) -> None:
     done = compare(card, GT_FORMS_PROGRAM="gt_play")
     assert done.returncode == 1, done.stdout + done.stderr
     assert "the pictures of the graphics card: none was written" in done.stdout
+
+
+def test_two_builds_of_one_form_are_compared_only_when_asked(tree: Path) -> None:
+    (tree / "build-plain" / "CMakeCache.txt").write_text("GT_PLAIN_MEMORY:BOOL=OFF\n")
+    done = compare(tree)
+    assert done.returncode == 2 and "is not the plain form" in done.stdout
+    done = compare(tree, GT_FORMS_CHANGE="1")
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_before_and_after_a_change_the_whole_memory_counts(tree: Path) -> None:
+    """The checked form keeps the variables of its functions in the memory of the game: with two of them nothing is left out, not even the stacks."""
+    (tree / "build-plain" / "CMakeCache.txt").write_text("GT_PLAIN_MEMORY:BOOL=OFF\n")
+    for build in ("build", "build-plain"):
+        game = tree / build / "gt_native"
+        game.write_text(game.read_text() + f'mkdir -p "${{GT_RAM_DUMP%%:*}}"; echo {build} > "${{GT_RAM_DUMP%%:*}}/ram_1.bin"\n')
+    done = compare(tree, GT_FORMS_CHANGE="1", GT_PYTHON="true")  # what leaves the stacks out would say that they are the same
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "ram/ram_1.bin" in done.stdout
+
+
+def test_two_forms_are_not_a_change(tree: Path) -> None:
+    done = compare(tree, GT_FORMS_CHANGE="1")
+    assert done.returncode == 2 and "are not of the same form" in done.stdout
