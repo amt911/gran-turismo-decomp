@@ -37,6 +37,7 @@ int main() {
     constexpr std::uint32_t kList = 0x08900000u;
     memory.store32(kList, 0x21000001u);       // blend on
     memory.store32(kList + 4u, 0x0F000000u);  // FINISH
+    memory.store32(kList + 8u, 0x0C000000u);  // END
 
     gt::trace_ge_list(memory, kList, 5u);  // nothing requested: no file
     check(!std::filesystem::exists("ge_trace_vblank5.txt"), "no request, no trace file");
@@ -59,8 +60,8 @@ int main() {
     // The detail lists every state command that changed since the previous prim (here the global ambient alpha 0x5D,
     // which no fixed field shows), and not the unchanged ones again.
     constexpr std::uint32_t kStates = 0x08901000u;
-    const std::uint32_t words[] = {0x21000001u, 0x5D000040u, 0x04030003u, 0x5D000080u, 0x04030003u, 0x0F000000u};
-    for (std::uint32_t i = 0; i < 6u; ++i) memory.store32(kStates + i * 4u, words[i]);
+    const std::uint32_t words[] = {0x21000001u, 0x5D000040u, 0x04030003u, 0x5D000080u, 0x04030003u, 0x0F000000u, 0x0C000000u};
+    for (std::uint32_t i = 0; i < 7u; ++i) memory.store32(kStates + i * 4u, words[i]);
     gt::request_ge_trace();
     gt::trace_ge_list(memory, kStates, 20u);
     gt::trace_ge_list(memory, kStates, 21u);

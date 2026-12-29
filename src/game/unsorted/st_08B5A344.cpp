@@ -2,8 +2,6 @@
 #include "gt/globals/08C95.hpp"
 #include "gt/globals/08CB5.hpp"
 #include "gt/globals/08CB6.hpp"
-#include "gt/globals/08D6C.hpp"
-#include "gt/globals/08D6D.hpp"
 #include "gt/globals/08D6E.hpp"
 #include "gt/globals/08D72.hpp"
 #include "gt/types/08B5.hpp"
@@ -25,61 +23,6 @@
 namespace gt::game {
 
 using namespace structured;
-
-// Initialises the display state block at 0x08D6CE00: clears it, fills its settings and a 12-word command table,
-// starts the display through the 0x08C7Axxx calls and sets up two buffers. No arguments.
-GT_FUNCTION(0x08B5A344u, func_08B5A344, Void, (Game &game)) {
-    constexpr Ptr<Object_08B84B5C_2> state = &g_08D6CE00;
-    constexpr Ptr<u32> command_table = table_08D6D048;
-    GT_FRAME(0x20u);
-    g_08D6E0F0 = 1u;
-    platform::change_current_thread_attr(game, 0u, 0x4000u);
-    gt_libc_memset(game, address_of(state->f0), 0u, 0x12F0u);
-
-    const float scale = g_08CB620C;
-    state->f70 = 0x20u;
-    state->fC0 = 4u;
-    state->f13C = scale;
-    state->f78 = 2u;
-    state->fF8 = 1u;
-    state->fFC = 0u;
-    state->f64 = 0u;
-    state->fC4 = scale;
-    state->f138 = 0u;
-    state->f74 = 0u;
-    for (u32 command = 0xC0u; command != 0xCCu; ++command) command_table[command - 0xC0u] = command << 24;
-
-    state->f25D = 0xFFu;
-    state->f255 = 1u;
-    state->f278 = 0u;
-    state->f27C = 0u;
-    state->f12E0 = 0u;
-    state->f12E4 = 0u;
-    platform::display_set_mode(game, 0, 0x1E0, 0x110);
-    platform::ge_list_enqueue(game, data_08C95980, 0u, -1, 0u);
-    const u32 field_2C = platform::ge_edram_get_size(game);
-    state->f2C = field_2C;
-    const u32 field_28 = platform::ge_edram_get_addr(game);
-    state->f28 = field_28;
-    state->f4C = 1u;
-    platform::create_lw_mutex(game, state, text_08CB5774, 0x300u, 0, 0u);
-    state->f20 = 0u;
-    state->f24 = 0u;
-    func_08B84B5C(game, 0u, 0x08B5A330u, state);
-
-    // Two (function, argument) pairs on the stack.
-    put(game, frame.at(0x8u), 0x08B5A314u);
-    put(game, frame.at(0x4u), state);
-    put(game, frame.at(0xCu), state);
-    put(game, frame.at(0x0u), 0x08B5A2F8u);
-    const u32 field_30 = platform::ge_set_callback(game, frame.at(0x0u));
-    state->f30 = field_30;
-    func_08B56B70(game, &g_08D6D0E0);
-
-    const s32 bytes = signed_of(state->f2C);
-    const u32 base = state->f28;
-    func_08B59C90(game, pointer_cast<Object_08B59C14>(&g_08D6DE70), base, static_cast<u32>(bytes / 0x2000 - 1));
-}
 
 // Builds the object (a0) from the source (a1) with value a2 at +0: copies two arrays of `count` references (retaining each
 // non-null one) and duplicates up to six strings, stopping at the first null one.

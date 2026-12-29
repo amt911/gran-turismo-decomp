@@ -33,10 +33,12 @@
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/pixels.hpp"
 
 namespace gt::game {
 
@@ -952,22 +954,22 @@ GT_FUNCTION(0x0880B9D8u, func_0880B9D8, Word, (Game &game, Ptr<Object_0880B5E8> 
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, self);
-        func_08B56A00(game, 1u);
-        func_08B569A0(game);
-        func_08B56A00(game, 0u);
-        func_08B569A0(game);
+        render::select_matrices(game, 1u);
+        render::push_matrix(game);
+        render::select_matrices(game, 0u);
+        render::push_matrix(game);
         func_0886968C(game, self + 0x30u);
-        func_08B56A00(game, 0u);
-        func_08B56940(game);
-        func_08B56A00(game, 1u);
-        func_08B56940(game);
-        func_08B56A00(game, 0u);
-        func_08B54FB8(game, 0x6Fu);
-        func_08B54FB8(game, 0x70u);
-        func_08B54FB8(game, 0x6Au);
-        func_08B54FB8(game, 0x6Cu);
-        func_08B58AD0(game, 1u, 1u, 1u, 1u);
-        func_08B58A74(game, 0u);
+        render::select_matrices(game, 0u);
+        render::pop_matrix(game);
+        render::select_matrices(game, 1u);
+        render::pop_matrix(game);
+        render::select_matrices(game, 0u);
+        render::disable(game, 0x6Fu);
+        render::disable(game, 0x70u);
+        render::disable(game, 0x6Au);
+        render::disable(game, 0x6Cu);
+        render::set_colour_written(game, 1u, 1u, 1u, 1u);
+        render::set_depth_written(game, 0u);
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self));
 }

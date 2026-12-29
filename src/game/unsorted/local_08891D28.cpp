@@ -1,5 +1,4 @@
 // Functions that share the helpers of this file.
-#include "gt/globals/08D6C.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/088D.hpp"
 #include "gt/types/08A3.hpp"
@@ -23,7 +22,6 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
-
 
 namespace gt::game {
 
@@ -117,16 +115,6 @@ GT_FUNCTION(0x08B46270u, func_08B46270, DoubleWord, (Game &game, Ptr<Object_08B4
     const u32 high = object->f4894;
     const u64 difference = now - pair(low, high);
     return func_08B6F518(game, static_cast<u32>(difference), static_cast<u32>(difference >> 32), 1000u, 0u);
-}
-
-// Each non-null pointer receives the halfword +0x130 / +0x132 / +0x134 / +0x136 of the state (sign-extended).
-GT_FUNCTION(0x08B551D0u, func_08B551D0, Void, (Game &game, u32 first, u32 second, u32 third, u32 fourth)) {
-    const u32 outputs[] = {first, second, third, fourth};
-    Ptr<s16> source = table_08D6CF30;
-    for (const u32 out : outputs) {
-        if (out != 0u) put(game, out, static_cast<u32>(*source));
-        ++source;
-    }
 }
 
 } // namespace gt::game

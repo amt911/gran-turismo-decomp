@@ -7,12 +7,12 @@
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B0.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/pictures.hpp"
 
 #include <algorithm>
 
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08AFAF44u, func_08AFAF44, Word, (Game &game, Ptr<Object_08AFA874> 
     self->f28 = static_cast<s32>(arg5) < 2 ? 0u : arg5;
     self->fC = arg4;
     put(game, frame.at(0u), arg6);
-    const u32 result = func_08B52B70(game, address_of(self->f2C), first, second, third, arg4, arg5, 0u, 0u);
+    const u32 result = render::make_textured_picture(game, address_of(self->f2C), first, second, third, arg4, arg5, 0u, 0u);
     const u32 prepared = result != 0u ? 1u : 0u;
     if (prepared != 0u) {
         self->f4 = first;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AFB4E8u, func_08AFB4E8, Void, (Game &game, Ptr<Object_08AFA5C0> 
         func_08AFB360(game, pointer_cast<Object_08AFB068>(self));
         self->f0[0u].f0 = methods_08CD77F0;
     }
-    func_08B52B48(game, self + 0x2Cu);
+    render::reset_textured_picture(game, self + 0x2Cu);
 }
 
 // Walks the linked list starting at the halfword index in self + 0xEC (table at list + 0x44, 8 bytes per link),

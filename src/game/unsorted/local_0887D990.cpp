@@ -60,6 +60,10 @@
 #include "gt/functions/08C1.hpp"
 #include "gt/functions/08C2.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/lights.hpp"
+#include "gt/render/meshes.hpp"
+#include "gt/render/pixels.hpp"
 
 #include <bit>
 
@@ -208,8 +212,8 @@ GT_FUNCTION(0x0887D990u, func_0887D990, Void, (Game &game, Ptr<Object_0887D38C> 
 }
 
 // func_0890B92C(self, a, object): a display-list set-up. func_08AF2C0C(*self, a, 0, a3), func_08AF2864(*self), func_08AFBEF4(), then a run of graphics
-// state calls (func_08B58874 / func_08B54FB8 / func_08B57744 / func_08B57278 / func_08B58A74 / func_08B58AD0 / func_08B5877C /
-// func_08B584D0 / func_08B587A8 / func_08B57750 / func_08B53844 / func_08B581BC with fixed constants) and func_08B581F4 with
+// state calls (render::enable / render::disable / render::set_ambient / render::set_material_from_vertex / render::set_depth_written / render::set_colour_written / render::set_alpha_test_scaled /
+// render::set_blend / render::set_depth_test / render::set_separate_specular / render::set_morph / render::set_clear_depth with fixed constants) and render::set_clear_colour with
 // the three floats func_08AF1308(self->+0x20) fills. A frame record {0x08CD71A8, view, 0, scale y, scale x, ...} is built (the
 // view is self->+0x44 when self->+0x5C is set; when func_08BDADF8(0x08CE9F74) holds and (float)(owner->+0xF0) x 1e-6 is
 // below 0.0171 the flag byte 0x08CDD7F0 toggles and the scales are 0.5 / (float)(*a->+0x18 / +0x1C) or 0, the view
@@ -224,30 +228,30 @@ GT_FUNCTION(0x0890B92Cu, func_0890B92C, Word, (Game &game, Ptr<Object_08869D04_1
     func_08AF2C0C(game, self->f0, second, 0u);
     func_08AF2864(game, pointer_cast<Object_08AF2864>(self->f0));
     func_08AFBEF4(game);
-    func_08B58874(game, 0x77u);
-    func_08B58874(game, 0x69u);
-    func_08B54FB8(game, 0x65u);
-    func_08B54FB8(game, 0x66u);
-    func_08B54FB8(game, 0x67u);
-    func_08B54FB8(game, 0x68u);
-    func_08B58874(game, 0x64u);
-    func_08B57744(game, 0u, 0xFFFFFFFFu);
-    func_08B57278(game, 1u, 2u);
-    func_08B58874(game, 0x78u);
-    func_08B54FB8(game, 0x8002u);
-    func_08B54FB8(game, 0x6Fu);
-    func_08B54FB8(game, 2u);
-    func_08B58874(game, 0x70u);
-    func_08B58A74(game, 1u);
-    func_08B58AD0(game, 1u, 1u, 1u, 1u);
-    func_08B5877C(game, 6u, std::bit_cast<float>(0x3E008081u));
-    func_08B584D0(game, 0x400u, 0x306u, 0x307u);
-    func_08B587A8(game, 5u);
-    func_08B57750(game, 3u, 0u);
-    func_08B53844(game, 1.0f);
-    func_08B581BC(game, 1.0f);
+    render::enable(game, 0x77u);
+    render::enable(game, 0x69u);
+    render::disable(game, 0x65u);
+    render::disable(game, 0x66u);
+    render::disable(game, 0x67u);
+    render::disable(game, 0x68u);
+    render::enable(game, 0x64u);
+    render::set_ambient(game, 0u, 0xFFFFFFFFu);
+    render::set_material_from_vertex(game, 1u, 2u);
+    render::enable(game, 0x78u);
+    render::disable(game, 0x8002u);
+    render::disable(game, 0x6Fu);
+    render::disable(game, 2u);
+    render::enable(game, 0x70u);
+    render::set_depth_written(game, 1u);
+    render::set_colour_written(game, 1u, 1u, 1u, 1u);
+    render::set_alpha_test_scaled(game, 6u, std::bit_cast<float>(0x3E008081u));
+    render::set_blend(game, 0x400u, 0x306u, 0x307u);
+    render::set_depth_test(game, 5u);
+    render::set_separate_specular(game, 3u, 0u);
+    render::set_morph(game, 1.0f);
+    render::set_clear_depth(game, 1.0f);
     func_08AF1308(game, target_slot->f0, frame.at(0xCu));
-    func_08B581F4(game, float_at(game, frame.at(0xCu)), float_at(game, frame.at(0x10u)), float_at(game, frame.at(0x14u)), 0.0f);
+    render::set_clear_colour(game, float_at(game, frame.at(0xCu)), float_at(game, frame.at(0x10u)), float_at(game, frame.at(0x14u)), 0.0f);
     if (self->f5C != 0u) view = self->f44[0u].f0;
     const u32 record = frame.at(0x18u);
     put(game, record, methods_08CD71A8);
@@ -293,14 +297,14 @@ GT_FUNCTION(0x0890B92Cu, func_0890B92C, Word, (Game &game, Ptr<Object_08869D04_1
     const Ptr<Object_08AF1274_1> shared = self->f34;
     func_08AF1274(game, target_slot->f0, shared);
     func_08AF1274(game, self->f10, shared);
-    func_08B587F8(game, 0u);
-    func_08B587D0(game, 2u);
+    render::set_front_face(game, 0u);
+    render::set_culled_side(game, 2u);
     const Ptr<Object_08AF11A0> pipeline = target_slot->f0;
     call_virtual(game, pipeline, 0u, {pipeline, self->f0});
-    func_08B5711C(game, 0x481u);
+    render::leave_switches(game, 0x481u);
     func_08AFBF3C(game);
-    func_08B54FB8(game, 2u);
-    func_08B54FB8(game, 0x6Cu);
+    render::disable(game, 2u);
+    render::disable(game, 0x6Cu);
     pass[0] = methods_08CD7310;
     func_08AF484C(game, &pass[0]);
     put(game, record, methods_08CD7310);

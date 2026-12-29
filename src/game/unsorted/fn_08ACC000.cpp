@@ -14,12 +14,14 @@
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/platform/dialogs.hpp"
 #include "gt/platform/films.hpp"
+#include "gt/render/lists.hpp"
+#include "gt/render/start.hpp"
+#include "gt/render/video_memory.hpp"
 
 #include <bit>
 
@@ -1170,18 +1172,18 @@ GT_FUNCTION(0x08ACEF04u, func_08ACEF04, Word, (Game &game, Ptr<Object_08ACCB50> 
 // is popped).
 GT_FUNCTION(0x08ACEFD4u, func_08ACEFD4, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
     GT_FRAME(0x10u);
-    func_08B5A344(game);
+    render::start_library(game);
     func_08AF4EA8(game, self + 0xFCu);
     frame.close();
-    return func_08B599E0(game, 0x1u);
+    return render::wait_vblanks(game, 0x1u);
 }
 
 GT_FUNCTION(0x08ACF008u, func_08ACF008, Word, (Game &game)) {
-    return func_08B5A4FC(game);
+    return render::stop_library(game);
 }
 
 GT_FUNCTION(0x08ACF12Cu, func_08ACF12C, Void, (Game &game)) {
-    func_08B58EE4(game);
+    render::end_list(game);
 }
 
 GT_FUNCTION(0x08ACF134u, func_08ACF134, Word, (Game &, u32 self)) {
@@ -1224,14 +1226,14 @@ GT_FUNCTION(0x08ACF2D4u, func_08ACF2D4, Word, (Game &game, Ptr<Object_08ACEFD4> 
     func_08ABF924(game, table_08D77204, seconds);
     func_08ABF948(game, table_08D77204, seconds);
     func_08ABF96C(game, table_08D77204, seconds);
-    func_08B5A2D4(game);
+    render::lock(game);
     func_08ACF010(game, self);
     func_08ABFF20(game, &g_08D771D0, 0x08ABFC28u);
     func_08ACF12C(game);
     func_08B2E2B8(game, 0x320u);
-    func_08B590D0(game);
+    render::wait_for_list(game);
     frame.close();
-    return func_08B5A2E8(game);
+    return render::unlock(game);
 }
 
 // func_08ACF7EC(this, const shared *item): appends a copy of the shared pointer (use count +1) to the

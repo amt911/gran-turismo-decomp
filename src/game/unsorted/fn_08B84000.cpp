@@ -330,7 +330,7 @@ GT_FUNCTION(0x08B84B34u, func_08B84B34, Float, (Game &game, float input)) {
 
 // func_08B84B5C(sub = a0, handler = a1, argument = a2): the sub-interrupt 0x1E hook: with a handler, sceKernelRegisterSubIntrHandler(0x1E, sub, handler, argument) (platform::register_sub_intr_handler) and, when that did not fail (v0 >= 0), sceKernelEnableSubIntr(0x1E, sub) (platform::enable_sub_intr); without one sceKernelReleaseSubIntrHandler(0x1E, sub) (platform::release_sub_intr_handler). v0 is the last import's.
 // Branches the routes do not take (checked against the asm by hand): the release arm (no handler: sceKernelReleaseSubIntrHandler) and a failing register call (v0 < 0: no sceKernelEnableSubIntr).
-GT_FUNCTION(0x08B84B5Cu, func_08B84B5C, Word, (Game &game, u32 sub, u32 handler, Ptr<Object_08B84B5C_2> argument)) {
+GT_FUNCTION(0x08B84B5Cu, func_08B84B5C, Word, (Game &game, u32 sub, u32 handler, u32 argument)) {
     u32 returned = 0u;
     GT_FRAME(0x10u);
     if (handler == 0u) {

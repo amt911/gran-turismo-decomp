@@ -3,9 +3,9 @@
 #include "gt/types/08AF.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/08AF.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/pictures.hpp"
 
 #include <algorithm>
 
@@ -26,7 +26,7 @@ static u32 construct_and_init_623(Game &game, u32 object, u32 a1, u32 a2, u32 a3
         put(game, object + 0x28u, methods_08CD777C);
         put_float(game, object + 0x24u, 1.0f);
         for (u32 offset = 4u; offset <= 0x20u; offset += 4u) put(game, object + offset, 0u);
-        func_08B5284C(game, object + 0x2Cu);
+        render::reset_picture(game, object + 0x2Cu);
     }
     return func_08AFACCC(game, object, first, second, third, fourth, fifth);
 }
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08AFAD8Cu, func_08AFAD8C, Word, (Game &game, Ptr<Object_08AFA5C0> 
     object->f0[0u].f28 = signed_of(field_28) < 2 ? 0u : field_28;
     object->f0[0u].fC = field_0C;
     put(game, frame.at(0u), extra);
-    const u32 ok = func_08B52B70(game, object + 0x2Cu, width, height, 0u, field_0C, field_28, 0u, 0u) != 0u ? 1u : 0u;
+    const u32 ok = render::make_textured_picture(game, object + 0x2Cu, width, height, 0u, field_0C, field_28, 0u, 0u) != 0u ? 1u : 0u;
     if (ok != 0u) {
         object->f0[0u].f4 = width;
         object->f0[0u].f8 = height;

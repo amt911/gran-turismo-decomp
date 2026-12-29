@@ -25,12 +25,13 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/meshes.hpp"
+#include "gt/render/video_memory.hpp"
 
 #include <bit>
 
@@ -343,13 +344,13 @@ GT_FUNCTION(0x08866910u, func_08866910, Void, (Game &)) {
 GT_FUNCTION(0x08866918u, func_08866918, Void, (Game &)) {
 }
 
-// func_08866920(this): func_0888A24C(this + 0x4584), then func_08B52D90(1).
+// func_08866920(this): func_0888A24C(this + 0x4584), then render::age_mesh_copies(1).
 GT_FUNCTION(0x08866920u, func_08866920, Word, (Game &game, Ptr<Object_0885DD70> a0)) {
     {
         GT_FRAME(0x10u);
         (void)func_0888A24C(game, address_of(a0->f4584));
     }
-    return func_08B52D90(game, 1u);
+    return render::age_mesh_copies(game, 1u);
 }
 
 GT_FUNCTION(0x08866940u, func_08866940, Void, (Game &)) {
@@ -547,20 +548,20 @@ GT_FUNCTION(0x08867268u, func_08867268, Void, (Game &game, Ptr<Object_0885DD70> 
         const Ptr<Object_08869D04_1> current = self->f98;
         if (current != 0u) func_0890B5F0(game, current);
         if (word(game, kRecord + 4u) == 0u) return;
-        func_08B59ADC(game, word(game, kRecord));
+        render::give_video_memory(game, word(game, kRecord));
         put(game, kRecord + 4u, 0u);
         put(game, kRecord, 0u);
-        func_08B52D70(game, 0u, 0u, 0x10u);
+        render::start_mesh_copies(game, 0u, 0u, 0x10u);
         return;
     }
     if (word(game, kRecord + 4u) != 0x42000u) {
-        func_08B59ADC(game, word(game, kRecord));
+        render::give_video_memory(game, word(game, kRecord));
         put(game, kRecord + 4u, 0u);
         put(game, kRecord, 0u);
-        const u32 block = func_08B59AC8(game, 0x42000u);
+        const u32 block = render::take_video_memory(game, 0x42000u);
         put(game, kRecord + 4u, 0x42000u);
         put(game, kRecord, block);
-        func_08B52D70(game, block, 0x42000u, 0x10u);
+        render::start_mesh_copies(game, block, 0x42000u, 0x10u);
     }
     const u32 record = frame.at(0x44);
     func_0890B4FC(game);

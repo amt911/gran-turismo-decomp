@@ -5,9 +5,9 @@
 #include "gt/functions/089A.hpp"
 #include "gt/functions/089C.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/drawing.hpp"
 
 #include <algorithm>
 
@@ -66,7 +66,7 @@ GT_FUNCTION(0x089C5148u, func_089C5148, Void, (Game &game, Ptr<Object_08809BB0_1
         put(game, frame.at(0x18u), 0u);
     }
     func_089A8BF4(game, self);
-    const Ptr<Object_089C5148_block> records = func_08B550E0(game, word(game, frame.at(0x20u)) * 0x1Cu);
+    const Ptr<Object_089C5148_block> records = render::take_vertices(game, word(game, frame.at(0x20u)) * 0x1Cu);
     Ptr<Object_089C5148_block> block = records;
     if (s32_at(game, frame.at(0x20u)) > 0) {
         put(game, frame.at(0x10u), 0u);
@@ -97,9 +97,9 @@ GT_FUNCTION(0x089C5148u, func_089C5148, Void, (Game &game, Ptr<Object_08809BB0_1
             if (word(game, frame.at(0x20u)) == next) break;
         }
     }
-    func_08B555F8(game, block);
-    func_08B556A0(game, 0u, 0u, 0x103u, 0x101u, 3u, 0x103u);
-    func_08B55588(game, word(game, frame.at(0x1Cu)), word(game, frame.at(0x20u)));
+    render::set_vertices(game, block);
+    render::set_vertex_format(game, 0u, 0u, 0x103u, 0x101u, 3u, 0x103u);
+    render::draw_vertices(game, word(game, frame.at(0x1Cu)), word(game, frame.at(0x20u)));
 }
 
 // Eases from f13 towards f12: when bit 0x20 at object+0x14C is set and the gap is within |f14|, by |f14| * f15, snapping to f12 once

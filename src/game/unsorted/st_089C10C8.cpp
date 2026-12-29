@@ -9,10 +9,11 @@
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08C0.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/pixels.hpp"
 
 #include <algorithm>
 
@@ -89,12 +90,12 @@ GT_FUNCTION(0x089C4810u, func_089C4810, Word, (Game &game, Ptr<Object_08809BB0_1
             if (mode != 2u && mode != 0u) return 2u;
         }
         if (mode == 2u) {
-            func_08B54FB8(game, 0x8002u);
+            render::disable(game, 0x8002u);
             last_function = 0x08B54FB8u;
         } else {
-            func_08B58874(game, 0x8002u);
-            func_08B584D0(game, 0x400u, 0x302u, mode == 1u ? 1u : 0x303u);
-            func_08B58744(game, 6u, 0u, 0xFFu);
+            render::enable(game, 0x8002u);
+            render::set_blend(game, 0x400u, 0x302u, mode == 1u ? 1u : 0x303u);
+            render::set_alpha_test(game, 6u, 0u, 0xFFu);
             last_function = 0x08B58874u;
         }
     }

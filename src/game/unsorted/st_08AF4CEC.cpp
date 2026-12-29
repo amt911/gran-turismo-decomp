@@ -14,6 +14,7 @@
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/pictures.hpp"
 
 #include <algorithm>
 
@@ -114,7 +115,7 @@ GT_FUNCTION(0x08AFACA4u, func_08AFACA4, Word, (Game &game, Ptr<Object_08AFA3F0> 
         func_08AFAC58(game, pointer_cast<Object_08AFAC58>(self));
         const Ptr<Object_08B5284C> field = address_of(self->f2C);
         frame.close();
-        return func_08B52910(game, pointer_cast<Object_08B52910>(field));
+        return render::free_picture(game, pointer_cast<Object_08B52910>(field));
     }
 }
 

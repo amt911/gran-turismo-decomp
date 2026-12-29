@@ -8,6 +8,9 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/transforms.hpp"
 
 namespace gt::game {
 
@@ -48,7 +51,7 @@ GT_FUNCTION(0x088C9C08u, func_088C9C08, Void, (Game &game, Ptr<Object_088C9918> 
     GT_LOCAL(Object_088C98F0_1, local_20, 0x20u);
     GT_LOCAL(Object_088C98F0_1, local_30, 0x30u);
     func_08AF26F0(game, argument_value);
-    func_08B56A00(game, 0u);
+    render::select_matrices(game, 0u);
     const s32 rows = signed_of(self->f28);
     if (rows <= 0) {
         return;
@@ -63,14 +66,14 @@ GT_FUNCTION(0x088C9C08u, func_088C9C08, Void, (Game &game, Ptr<Object_088C9918> 
                 const Ptr<Object_088C9C08_record> record = self + 0xAB0u + 24u * index + block + row_offset;
                 const Ptr<Object_088C9C08_next_record> next_record = self + 0xAB0u + 24u * (index + 1u) + block + row_offset;
                 const float first_alpha = index == 0u ? 0.0f : 204.0f;
-                const Ptr<Object_088C7948_out> object = func_08B550E0(game, 0x60u);
+                const Ptr<Object_088C7948_out> object = render::take_vertices(game, 0x60u);
                 const u32 colour = pack_alpha(first_alpha);
                 func_088C98F0(game, address_of(record->fC), frame.at(0x00u));
                 func_088C98F0(game, address_of(record->f0), &local_10);
                 func_088C98F0(game, address_of(next_record->f0), &local_20);
                 func_088C98F0(game, address_of(next_record->fC), &local_30);
                 for (u32 corner = 0u; corner != 4u; ++corner)
-                    func_08B5A7F0(game, frame.at(0x10u * corner), frame.at(0x10u * corner));
+                    render::transform_vector(game, frame.at(0x10u * corner), frame.at(0x10u * corner));
                 object->f0 = 0.0f;
                 object->f4 = 0.0f;
                 object->f8 = colour;
@@ -98,12 +101,12 @@ GT_FUNCTION(0x088C9C08u, func_088C9C08, Void, (Game &game, Ptr<Object_088C9918> 
                 object->f54 = local_20.f0;
                 object->f58 = local_20.f4;
                 object->f5C = local_20.f8;
-                func_08B569A0(game);
-                func_08B56510(game);
-                func_08B555F8(game, object);
-                func_08B556A0(game, 0u, 0u, 0x103u, 0u, 3u, 0x103u);
-                func_08B55588(game, 4u, 4u);
-                func_08B56940(game);
+                render::push_matrix(game);
+                render::load_identity(game);
+                render::set_vertices(game, object);
+                render::set_vertex_format(game, 0u, 0u, 0x103u, 0u, 3u, 0x103u);
+                render::draw_vertices(game, 4u, 4u);
+                render::pop_matrix(game);
             }
             ++pass;
             block += 0x1F8u;

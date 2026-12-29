@@ -1,8 +1,6 @@
 // Functions that share the helpers of this file.
 #include "gt/globals/08CE2.hpp"
 #include "gt/globals/08CE6.hpp"
-#include "gt/globals/08D6C.hpp"
-#include "gt/globals/08D6D.hpp"
 #include "gt/globals/08D72.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/088D.hpp"
@@ -36,7 +34,6 @@
 #include "gt/platform/threads.hpp"
 #include "gt/vfpu.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -53,9 +50,7 @@ void store_float_and_call_08A238A8(Game &game, u32 object, u32 offset, float val
     func_08A238A8(game, object);
 }
 
-namespace vfpu {
-inline u32 read_scalar_bits(auto &context, u32 index) { return context.vfpu_scalar_bits(index); }
-} // namespace vfpu
+namespace vfpu {} // namespace vfpu
 
 } // namespace
 
@@ -177,28 +172,6 @@ GT_FUNCTION(0x08B19E4Cu, func_08B19E4C, Word, (Game &game, Ptr<Object_08B19E4C> 
 // Tail jump to platform::get_system_time_wide with no arguments; returns its low and high result words.
 GT_FUNCTION(0x08B2E05Cu, func_08B2E05C, DoubleWord, (Game &game)) {
     return platform::get_system_time_wide(game);
-}
-
-// Clears in the graphics state word at 0x08D6D078 every bit set in a0; returns the state base 0x08D6CE00 in v0.
-GT_FUNCTION(0x08B57138u, func_08B57138, Word, (Game &game, u32 mask)) {
-    g_08D6D078 = g_08D6D078 & ~mask;
-    return &g_08D6CE00;
-}
-
-// Stores a0 at 0x08D6D0C4 and returns the base address 0x08D70000 in v0.
-GT_FUNCTION(0x08B57DE8u, func_08B57DE8, Word, (Game &game, u32 value)) {
-    g_08D6D0C4 = value;
-    return 0x08D70000u;
-}
-
-// The vector is already in the VFPU (C000); rounds to the nearest and returns the packed scalar bits.
-GT_FUNCTION(0x08B57DF4u, func_08B57DF4, Word, (Game &game)) {
-    ::gt::vfpu::load_half(game.ctx, 1u, 0x5BF8u);
-    ::gt::vfpu::unary(game.ctx, 4u, 0u, 0u, 4u);
-    ::gt::vfpu::scale(game.ctx, 0u, 0u, 1u, 4u);
-    ::gt::vfpu::float_to_int(game.ctx, 16u, 0u, 0u, 23u, 4u);
-    ::gt::vfpu::pack_ints(game.ctx, 0u, 0u, 0u, 4u);
-    return vfpu::read_scalar_bits(game.ctx, 0u);
 }
 
 // Tail-calls platform::unlock_mutex with the word at 0x08D721B8 and 1, returning its 64-bit result.

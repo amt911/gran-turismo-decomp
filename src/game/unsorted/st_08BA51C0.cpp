@@ -6,12 +6,13 @@
 #include "gt/functions/0888.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/visibility.hpp"
 
 #include <algorithm>
 
@@ -120,13 +121,13 @@ GT_FUNCTION(0x08BA6544u, func_08BA6544, Word, (Game &game, Ptr<Object_08BA60BC> 
     {
         GT_FRAME(0x20u);
         if ((result = func_08884D6C(game, self->f8, self->f1C)) == 0u) return result;
-        func_08B569A0(game);
-        func_08B566BC(game, self->f8);
+        render::push_matrix(game);
+        render::multiply_matrix(game, self->f8);
         const Ptr<Object_088737EC> table = self->f8;
         const s32 count = s16_at(game, table + 0x9Au);
         const u32 entries = table + 0x9Cu;
         bool accepted = true;
-        if (count > 0) accepted = func_08B543B4(game, static_cast<u32>(count), entries) != 0u;
+        if (count > 0) accepted = render::any_point_visible(game, static_cast<u32>(count), entries) != 0u;
         if (accepted) {
             const u32 created = count > 0 ? func_08884B1C(game, extra) : func_08884B1C(game, extra);
             self->f18 = created;
@@ -135,7 +136,7 @@ GT_FUNCTION(0x08BA6544u, func_08BA6544, Word, (Game &game, Ptr<Object_08BA60BC> 
             func_08AFA170(game, self->f10, reference, self->f14, self->f18);
         }
     }
-    return func_08B56940(game);
+    return render::pop_matrix(game);
 }
 
 // Fills the (value, shared block) pairs in [a0, a1) with the pair at a2, keeping the reference counts.

@@ -6,8 +6,9 @@
 #include "gt/functions/08A4.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/pixels.hpp"
 
 namespace gt::game {
 
@@ -44,13 +45,13 @@ GT_FUNCTION(0x088679D4u, func_088679D4, Void, (Game &game, Ptr<Object_0885DD70> 
     const float w = float_at(game, frame.at(0xCu));
     if (depth < kZero) return;  // c.lt.s f0, f23 (unordered counts); bc1t: v0 is the second transform's result
     func_08AFBEF4(game);
-    func_08B54FB8(game, 0x6Fu);
-    func_08B54FB8(game, 0x70u);
-    func_08B54FB8(game, 0x6Cu);
-    func_08B54FB8(game, 0x6Au);
-    func_08B58874(game, 0x8002u);
-    func_08B584B4(game, 0x400u);
-    func_08B58AD0(game, 1u, 1u, 1u, 1u);
+    render::disable(game, 0x6Fu);
+    render::disable(game, 0x70u);
+    render::disable(game, 0x6Cu);
+    render::disable(game, 0x6Au);
+    render::enable(game, 0x8002u);
+    render::set_blend_operation(game, 0x400u);
+    render::set_colour_written(game, 1u, 1u, 1u, 1u);
     const Ptr<Object_088679D4_first_state> first_state = g_08CF68E8;
     first_state->f4 = kZero;
     y = y / w;

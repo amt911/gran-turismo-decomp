@@ -13,10 +13,10 @@
 #include "gt/functions/0894.hpp"
 #include "gt/functions/0895.hpp"
 #include "gt/functions/08B1.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/matrices.hpp"
 
 #include <algorithm>
 
@@ -246,15 +246,15 @@ GT_FUNCTION(0x0889B394u, func_0889B394, Void, (Game &game, Ptr<Object_0889B1FC> 
     const Ptr<Object_0889B394_handle> handle = source != 0u ? Ptr<Object_0889B394_handle>(source->f10) : nullptr;
     u32 slot = object + 0x70u;
     for (u32 index = 0u; index < 4u; ++index, slot += 0xD4u) {
-        func_08B569A0(game);
+        render::push_matrix(game);
         func_0889AB88(game, owner, index, handle);
         func_08899D84(game, owner, index);
-        if ((index & 1u) != 0u) func_08B5606C(game, 180.0f);
-        func_08B567F4(game, slot + 0x14u);
+        if ((index & 1u) != 0u) render::rotate_y(game, 180.0f);
+        render::store_matrix(game, slot + 0x14u);
         const u32 tilted = u8_at(game, slot + 0xDAu);
-        if (tilted != 0u) func_08B562E0(game, 1.0f, 1.0f, -1.0f);
-        func_08B567F4(game, slot + 0x54u);
-        func_08B56940(game);
+        if (tilted != 0u) render::scale(game, 1.0f, 1.0f, -1.0f);
+        render::store_matrix(game, slot + 0x54u);
+        render::pop_matrix(game);
     }
 }
 

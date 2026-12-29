@@ -2,8 +2,6 @@
 // multiply, plus the addresses of the graphics library's state (.bss) that the display-list writers touch.
 #pragma once
 
-#include "gt/globals/08D6C.hpp"
-#include "gt/globals/08D6D.hpp"
 #include "gt/game_memory.hpp"
 #include "guest_call.hpp"
 #include "psprecomp/runtime.hpp"
@@ -19,9 +17,6 @@
 #endif
 
 namespace gt::game::hot {
-
-// The graphics library's state block: flag word +0x6C, display-list write pointer +0x5C.
-inline constexpr std::uint32_t kGuState = &g_08D6CE00;
 
 // A `lw v0, slot(vtable); jalr v0` call: the callee starts with v0 = its own address, which one that never writes v0
 // (an empty virtual, `jr ra; nop`) returns — the caller then sees its target, not the v0 it had (synthetic cases with
@@ -46,11 +41,6 @@ inline GuestResult call_indirect(psprecomp::Runtime &rt, psprecomp::AllegrexCont
     ctx.fpr[0] = result.f0;
     return result;
 }
-inline constexpr std::uint32_t kGuFlags = kGuState + 0x6Cu;
-inline constexpr std::uint32_t kGuListPointer = kGuState + 0x5Cu;
-// Command blocks the library's helpers take in a0.
-inline constexpr std::uint32_t kGuCommandBlock = &g_08D6D0E0;
-inline constexpr std::uint32_t kGuBlock2 = &g_08D6DE70;
 
 inline std::uint32_t word(psprecomp::Runtime &rt, std::uint32_t address) { return gt::detail::by_address(rt).load32(address); }
 inline void put(psprecomp::Runtime &rt, std::uint32_t address, std::uint32_t value) { gt::detail::by_address(rt).store32(address, value); }

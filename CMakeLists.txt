@@ -196,6 +196,7 @@ add_library(gt_host_objs OBJECT
     host/game_window.cpp
     host/kernel_isolation.cpp
     host/ge_trace.cpp
+    host/list_log.cpp
     host/dirty_pages.cpp
     host/frame_dump.cpp
     host/image_ppm.cpp
@@ -381,6 +382,13 @@ add_executable(ge_trace_tests host/tests/ge_trace_test.cpp host/ge_trace.cpp)
 target_include_directories(ge_trace_tests PRIVATE host)
 target_link_libraries(ge_trace_tests PRIVATE psprecomp_core)
 add_test(NAME ge_trace COMMAND ge_trace_tests)
+add_executable(list_log_tests host/tests/list_log_test.cpp host/list_log.cpp)
+target_include_directories(list_log_tests PRIVATE host)
+target_link_libraries(list_log_tests PRIVATE psprecomp_core)
+add_test(NAME list_log COMMAND list_log_tests)
+add_executable(render_commands_tests host/tests/render_commands_test.cpp)
+target_include_directories(render_commands_tests PRIVATE include)
+add_test(NAME render_commands COMMAND render_commands_tests)
 add_executable(savedata_crypto_tests host/tests/savedata_crypto_test.cpp host/psp_savedata_crypto.cpp)
 target_include_directories(savedata_crypto_tests PRIVATE host)
 target_link_libraries(savedata_crypto_tests PRIVATE PkgConfig::LIBCRYPTO)
@@ -564,6 +572,19 @@ add_executable(guest_view_tests host/tests/guest_view_test.cpp)
 target_include_directories(guest_view_tests PRIVATE include)
 target_link_libraries(guest_view_tests PRIVATE psprecomp_core)
 add_test(NAME guest_view COMMAND guest_view_tests)
+# The game's graphics library by name: each function that writes commands, called by its name, against what config/render.tsv says that it writes.
+file(GLOB GT_RENDER_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/render/psp_lists/*.cpp")
+foreach(form checked plain)
+    add_executable(render_names_${form}_tests host/tests/render_names_test.cpp ${GT_RENDER_SOURCES} host/game_window.cpp host/direct_call.cpp
+        host/guest_call.cpp host/fiber.cpp host/kernel_isolation.cpp)
+    target_include_directories(render_names_${form}_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
+    target_link_libraries(render_names_${form}_tests PRIVATE psprecomp_core)
+    target_compile_definitions(render_names_${form}_tests PRIVATE GT_RENDER_TABLE="${CMAKE_SOURCE_DIR}/config/render.tsv"
+        GT_COMMANDS_HEADER="${CMAKE_SOURCE_DIR}/include/gt/render/commands.hpp")
+    add_test(NAME render_names_${form} COMMAND render_names_${form}_tests)
+endforeach()
+target_compile_options(render_names_checked_tests PRIVATE -UGT_PLAIN_MEMORY)
+target_compile_options(render_names_plain_tests PRIVATE ${GT_PLAIN_FLAGS} -UGT_POINTER_BASE)
 # Pointers and structs over the game's memory, in their three forms, and the mistakes the compiler refuses.
 foreach(form checked plain based)
     add_executable(typed_memory_${form}_tests host/tests/typed_memory_test.cpp host/game_window.cpp)

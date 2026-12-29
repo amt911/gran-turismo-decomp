@@ -13,12 +13,12 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B3.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/visibility.hpp"
 
 #include <algorithm>
 
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08C41D90u, func_08C41D90, Word, (Game &game, Ptr<Object_08AF9CB0>,
                 for (u32 i = 0u; i < 3u; ++i) put(game, frame.at(i * 4u), unaligned_word(game, start + 1u + i * 4u));
             }
             const float key = float_of(unaligned_word(game, start + 0xDu));
-            const float scale = func_08B5420C(game, payload, g_08CE0A08);
+            const float scale = render::size_on_screen_with(game, payload, g_08CE0A08);
             position = cursor->f0;
             ratio = psp_mul(key, scale) * 1000.0f;
         }

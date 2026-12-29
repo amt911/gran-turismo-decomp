@@ -6,7 +6,8 @@ same instructions, and one that does cannot behave differently (docs/superpowers
     .venv/bin/python -m tools.same_code --base origin/main [FILE.cpp ...]     # default: the sources that differ from the commit
 
 Prints one line per function: `same`; `moved` (the same blocks and jumps, laid out in another order: still to be checked by other means);
-`different`; or `missing` (in one side only, an error). A helper counts for every function that calls it.
+`different`; or `missing` (in one side only, an error). A helper counts for every function that calls it. A function is known by its address: it may
+have moved to another source, or have another name.
 
 Both sides are compiled with the memory behind one pointer (gt/game_memory.hpp), so an access through the `game` parameter and one through a
 Ptr<T> can come out equal.
@@ -25,14 +26,17 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import MappingProxyType
 
 ROOT = Path(__file__).resolve().parents[1]
 FRAMEWORK = ROOT / "tools/src/lcs-recomp/include"
 CACHE = Path.home() / ".cache/gt-same-code"
-FLAGS = ["-std=c++20", "-O2", "-fwrapv", "-w", "-S", "-g0"]
+# The last one: a variable of another source is read as one of the same source.
+FLAGS = ["-std=c++20", "-O2", "-fwrapv", "-w", "-S", "-g0", "-fdirect-access-external-data"]
 JOBS = 4
 
 _REGISTERED = re.compile(r"^GT_FUNCTION\(0x([0-9A-F]{8})u,\s*(\w+)", re.MULTILINE)
+_DEFINITION = re.compile(r"^#define GT_FUNCTION\((?:.*\\\n)*.*\n", re.MULTILINE)
 _ACCESSOR = re.compile(r"(\bmemory\(\) (?:const )?noexcept \{ return )memory_;")
 _LABEL = re.compile(r"^([\w.$]+):")
 _LOCAL = re.compile(r"\.L[\w.$]+")
@@ -116,11 +120,16 @@ class Code:
         return out
 
 
+def _numbered(address: int) -> str:
+    return f"func_{address:08X}"
+
+
 def _is_block(line: str) -> bool:
     return line.startswith(".LBB") and line.endswith(":")
 
 
-def _demangled(text: str) -> str:
+def _demangled(text: str, addresses: Mapping[str, int]) -> str:
+    """`addresses`: of the functions with a name of their own, which are written as the others: func_ADDRESS."""
     names = sorted(set(re.findall(r"\b_Z\w+", text)))
     if not names:
         return text
@@ -132,15 +141,18 @@ def _demangled(text: str) -> str:
         while (typed := re.sub(r"\bgt::Ptr<[^<>]*>", "unsigned int", parameters)) != parameters:
             parameters = typed
         inside = name.replace("(anonymous namespace)", "anon").replace("::", ".")  # `gt.tick` ends in the name `tick`, `gt.engine_tick` does not
+        within, dot, last = inside.rpartition(".")
+        if (m := re.fullmatch(r"(\w+?)(_body|_direct|_entry)?", last)) and m[1] in addresses:
+            inside = f"{within}{dot}{_numbered(addresses[m[1]])}{m[2] or ''}"
         return re.sub(r"[^\w.]+", "_", inside).strip("_") + "__of__" + re.sub(r"\W+", "_", parameters.replace("(anonymous namespace)", "anon")).strip("_")
 
     table = {m: readable(p, f) for m, p, f in zip(names, plain, full, strict=True)}
     return re.sub(r"\b_Z\w+", lambda m: table[m[0]], text)
 
 
-def parse(assembly: str) -> dict[str, Code]:
+def parse(assembly: str, addresses: Mapping[str, int] = MappingProxyType({})) -> dict[str, Code]:
     """The functions of clang's assembly by name. A Ptr<T> parameter counts as the address it was, so giving it a type is not a change."""
-    text = _demangled(assembly)
+    text = _demangled(assembly, addresses)
     objects = set(re.findall(r"\.type\s+([\w.$]+),@object", text))
     functions: dict[str, Code] = {}
     data: dict[str, list[str]] = {}
@@ -149,7 +161,7 @@ def parse(assembly: str) -> dict[str, Code]:
     content: list[str] | None = None
     name = ""
     for raw in text.splitlines():
-        line = raw.strip() if ".asci" in raw else raw.split("#")[0].strip()
+        line = raw.strip() if ".asci" in raw else raw.split("#")[0].strip().replace("@PLT", "")  # @PLT: the one that is called is in another source
         if not line:
             continue
         if m := _LABEL.match(line):
@@ -197,6 +209,8 @@ def _written_out(line: str, data: Mapping[str, list[str]], within: tuple[str, ..
 
     def content(m: re.Match[str]) -> str:
         label = m[0]
+        if label.split("__of__")[0].endswith("_direct"):  # whether a function may be called directly: the same wherever it is defined
+            return label
         if label not in data or label in within:
             return "self" if label in within else label
         held = "; ".join(_written_out(x, data, (*within, label)) for x in data[label])
@@ -212,10 +226,11 @@ def _find(functions: Mapping[str, Code], name: str) -> str | None:
     return min(found, key=lambda one: one[0])[1] if found else None
 
 
-def compare(old: Mapping[str, Code], new: Mapping[str, Code], names: Iterable[str]) -> dict[str, str]:
+def compare(old: Mapping[str, Code], new: Mapping[str, Code], names: Iterable[str], others: Iterable[str] = ()) -> dict[str, str]:
+    """`others`: more registered functions of the source. What they do is said in their own line, and not in that of a function that calls them."""
     names = list(names)
     pairs = {name: (_find(old, name), _find(new, name)) for name in names}
-    own = {b for _, b in pairs.values() if b}
+    own = {b for _, b in pairs.values() if b} | {b for name in others if (b := _find(new, name))}
     direct = {}
     for symbol in new:
         before = next((a for a, b in pairs.values() if b == symbol), symbol) if symbol in own else symbol
@@ -300,9 +315,27 @@ def _headers(tree: Path) -> Path | None:
     return made
 
 
+@functools.cache
+def _definition(tree: Path) -> Path | None:
+    """GT_FUNCTION again, with a body that the compiler may not look into from another function (`weak`): what comes out of a function does not depend
+    on which others are in its source."""
+    header = tree / "host/direct_call.hpp"
+    if not header.exists():
+        return None
+    macro = _DEFINITION.search(header.read_text())
+    text, found = re.subn(r"(?m)^( *)(\S.*\bname##_body parameters)$", r"\1[[gnu::weak]] \2", macro[0]) if macro else ("", 0)
+    if not found:
+        raise RuntimeError(f"{header} has no GT_FUNCTION that ends in the body")
+    made = CACHE / "headers" / f"{hashlib.sha256(text.encode()).hexdigest()[:16]}.hpp"
+    made.parent.mkdir(parents=True, exist_ok=True)
+    made.write_text(f'#include "direct_call.hpp"\n#undef GT_FUNCTION\n{text}')
+    return made
+
+
 def _assembly(tree: Path, source: str, keep: bool) -> str:
-    headers = _headers(tree)
-    command = ["clang++", *FLAGS, *_includes(tree), *(["-include-pch", str(headers)] if headers else []), str(tree / source), "-o", "-"]
+    headers, definition = _headers(tree), _definition(tree)
+    command = ["clang++", *FLAGS, *_includes(tree), *(["-include-pch", str(headers)] if headers else []),
+               *(["-include", str(definition)] if definition else []), str(tree / source), "-o", "-"]
     kept = tree / "assembly" / (hashlib.sha256(repr(command).encode()).hexdigest()[:20] + ".s")
     if keep and kept.exists():
         return kept.read_text()
@@ -315,13 +348,34 @@ def _assembly(tree: Path, source: str, keep: bool) -> str:
     return done.stdout
 
 
+@functools.cache
+def _sources(tree: Path) -> dict[str, dict[str, int]]:
+    """The registered functions of each source of a tree."""
+    return {str(path.relative_to(tree)): registered(path.read_text()) for path in sorted((tree / "src").rglob("*.cpp"))}
+
+
+@functools.cache
+def _addresses(tree: Path) -> dict[str, int]:
+    return {name: address for names in _sources(tree).values() for name, address in names.items() if name != _numbered(address)}
+
+
+@functools.cache
+def _before(base: Path, source: str) -> dict[str, Code]:
+    return parse(_assembly(base, source, True), _addresses(base))
+
+
 def compare_file(base: Path, source: str) -> list[tuple[int, str]]:
-    names = registered((base / source).read_text()) if (base / source).exists() else {}
-    names |= registered((ROOT / source).read_text())
-    if not (base / source).exists():
-        return [(address, "missing") for address in names.values()]
-    old, new = parse(_assembly(base, source, True)), parse(_assembly(ROOT, source, False))
-    return [(names[name], verdict) for name, verdict in compare(old, new, names).items()]
+    """The functions that the source has now, each with its code of before, wherever it was, and the ones that it had and are nowhere now."""
+    place = {address: where for where, names in _sources(base).items() for address in names.values()}
+    now = {address for names in _sources(ROOT).values() for address in names.values()}
+    mine = set(_sources(ROOT).get(source, {}).values())
+    verdicts = {address: "missing" for address in {*mine, *_sources(base).get(source, {}).values()} if address not in place or address not in now}
+    if mine - verdicts.keys():
+        new = parse(_assembly(ROOT, source, False), _addresses(ROOT))
+        for where in sorted({place[address] for address in mine - verdicts.keys()}):
+            these = {_numbered(address): address for address in mine if place.get(address) == where}
+            verdicts |= {these[name]: verdict for name, verdict in compare(_before(base, where), new, these, map(_numbered, mine)).items()}
+    return sorted(verdicts.items())
 
 
 def main(argv: Sequence[str] | None = None, compare_one: Callable[[Path, str], list[tuple[int, str]]] = compare_file) -> int:
@@ -329,7 +383,7 @@ def main(argv: Sequence[str] | None = None, compare_one: Callable[[Path, str], l
     parser.add_argument("--base", required=True, help="commit to compare with")
     parser.add_argument("files", nargs="*")
     options = parser.parse_args(argv)
-    files = options.files or [x for x in _git("diff", "--name-only", options.base, "--", "src").decode().split() if x.endswith(".cpp") and (ROOT / x).exists()]
+    files = options.files or [x for x in _git("diff", "--name-only", options.base, "--", "src").decode().split() if x.endswith(".cpp")]
     if not options.files:
         headers = [x for x in _git("diff", "--name-only", options.base, "--", "include", "host").decode().split() if x.endswith(".hpp")]
         if headers:
@@ -339,7 +393,8 @@ def main(argv: Sequence[str] | None = None, compare_one: Callable[[Path, str], l
         return 2
     base = _tree(options.base)
     overlay(FRAMEWORK, CACHE / "overlay")
-    _headers.cache_clear()
+    for kept in (_headers, _definition, _sources, _addresses, _before):
+        kept.cache_clear()
     try:
         for tree in (base, ROOT):
             _headers(tree)

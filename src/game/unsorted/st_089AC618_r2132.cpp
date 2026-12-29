@@ -13,9 +13,14 @@
 #include "gt/functions/08A5.hpp"
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/lights.hpp"
+#include "gt/render/lists.hpp"
+#include "gt/render/pixels.hpp"
+#include "gt/render/shapes.hpp"
+#include "gt/render/textures.hpp"
 
 #include <algorithm>
 
@@ -162,11 +167,11 @@ GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1
     GT_LOCAL(Object_08AFA5C0, local_0, 0u);
     if (signed_of(count) < 0) return;
     if (flags == 0u || self->f118 == 0u) {
-        func_08B54FB8(game, 2u);
-        func_08B59838(game);
+        render::disable(game, 2u);
+        render::send_pending(game);
         const u32 state = func_089A8B20(game, self);
         const float value = func_089A8BF4(game, self);
-        func_08B53978(game, count, state, arg2, arg3, flags, extra, value);
+        render::draw_textured_points(game, count, state, arg2, arg3, flags, extra, value);
         return;
     }
     if (self->f152 == 1) {
@@ -177,27 +182,27 @@ GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1
         local_0.f0[0].f0 = record->f0;
         const float value = func_089A8BF4(game, self);
         const u32 handle = func_08964254(game, self + 0x160u, value);
-        func_08B58874(game, 0x64u);
-        func_08B57744(game, 0u, 0xFF000000u);
-        func_08B57750(game, 3u, 1u);
-        func_08B58874(game, 0x65u);
-        func_08B57820(game, 0x65u, 0u, 0xFF000000u);
-        func_08B57820(game, 0x65u, 1u, 0xFF000000u);
-        func_08B57820(game, 0x65u, 4u, 0xFFFFFFFFu);
-        func_08B57AB8(game, 0x65u, 0xDu, pointer_cast<float>(&local_0));
-        func_08B5730C(game, 1u, 1u, handle & 0xFF000000u);
-        func_08B5730C(game, 1u, 4u, handle);
-        func_08B572C8(game, 1u, 0.0f);
-        func_08B58874(game, 2u);
+        render::enable(game, 0x64u);
+        render::set_ambient(game, 0u, 0xFF000000u);
+        render::set_separate_specular(game, 3u, 1u);
+        render::enable(game, 0x65u);
+        render::set_light_colour(game, 0x65u, 0u, 0xFF000000u);
+        render::set_light_colour(game, 0x65u, 1u, 0xFF000000u);
+        render::set_light_colour(game, 0x65u, 4u, 0xFFFFFFFFu);
+        render::set_light(game, 0x65u, 0xDu, pointer_cast<float>(&local_0));
+        render::set_material_colour(game, 1u, 1u, handle & 0xFF000000u);
+        render::set_material_colour(game, 1u, 4u, handle);
+        render::set_material_shine(game, 1u, 0.0f);
+        render::enable(game, 2u);
         func_089A8C40(game, self, 0u);
         func_089C5148(game, self, count, arg2, arg3, flags);
-        func_08B54FB8(game, 2u);
-        func_08B57750(game, 3u, 0u);
-        func_08B54FB8(game, 0x65u);
-        func_08B54FB8(game, 0x64u);
+        render::disable(game, 2u);
+        render::set_separate_specular(game, 3u, 0u);
+        render::disable(game, 0x65u);
+        render::disable(game, 0x64u);
         return;
     }
-    func_08B58874(game, 2u);
+    render::enable(game, 2u);
     func_089A8C40(game, self, 0u);
     if (0.0f < self->f170 || 0.0f < self->f174) {
         const u32 sink = func_08AFAA04(game);
@@ -207,24 +212,24 @@ GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1
         const Ptr<Object_089C5FE0_entry> entry = func_08AFAA78(game, &local_0);
         entry->fC = 1.0f;
         entry->f8 = 1.0f;
-        func_08B52578(game, pointer_cast<Object_08AF6CE0>(entry));
+        render::use_texture(game, pointer_cast<Object_08AF6CE0>(entry));
         const Ptr<u16> table = call_virtual(game, address_of(local_0), 0x48u, {address_of(local_0), 0u, 0u, 0u, 0u}).v0;
         for (u32 i = 0u; i != 0x40u; ++i) table[i] = 0xFFFFFFFFu;
-        func_08B55B90(game);
+        render::flush_texture(game);
         call_virtual(game, sink, 0x18u, {sink});
-        func_08B57DE8(game, 0xFFFFFFFFu);
+        render::set_colour(game, 0xFFFFFFFFu);
         func_089C4810(game, self, self->f178.fC);
-        func_08B55AAC(game, 2u, 0x8000u);
+        render::set_texture_option(game, 2u, 0x8000u);
         func_089C5394(game, 0.0f, 0.0f, 100.0f, 100.0f, 0.0f, 0.0f, 64.0f, 1.0f);
         func_08AFB0F8(game, &local_0);
-        func_08B54FB8(game, 2u);
+        render::disable(game, 2u);
         return;
     }
-    func_08B59838(game);
+    render::send_pending(game);
     const u32 state = func_089A8B20(game, self);
     const float value = func_089A8BF4(game, self);
-    func_08B53978(game, count, state, arg2, arg3, flags, extra, value);
-    func_08B54FB8(game, 2u);
+    render::draw_textured_points(game, count, state, arg2, arg3, flags, extra, value);
+    render::disable(game, 2u);
 }
 
 } // namespace gt::game

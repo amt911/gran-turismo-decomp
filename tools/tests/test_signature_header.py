@@ -38,6 +38,8 @@ def test_parameters_that_no_register_holds(text, what):
 def test_a_pointer_to_a_struct_is_an_integer():
     found = definitions("GT_FUNCTION(0x08850854u, func_08850854, Void, (Game &game, Ptr<Car> self, float x, Ptr<float> list, u32)) {\n")
     assert found[0x08850854].parameters == (("Ptr<Car>", "self"), ("float", "x"), ("Ptr<float>", "list"), ("u32", "a2"))
+    outside = definitions("GT_FUNCTION(0x08850854u, func_08850854, Void, (Game &game, Ptr<render::State> state)) {\n")
+    assert outside[0x08850854].parameters == (("Ptr<render::State>", "state"),)
     table = {0x08850854: signature(0x08850854, "void", 3, 1), 0x08860000: signature(0x08860000)}
     out = pages(table, {a: f"func_{a:08X}" for a in table}, found)
     assert "(Game &game, Ptr<Car> self, float x, Ptr<float> list, u32 a2), (game, self, x, list, a2))" in out["0885.hpp"]

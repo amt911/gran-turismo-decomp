@@ -27,6 +27,7 @@
 #include "gt/game/typed.hpp"
 #include "gt/platform/files.hpp"
 #include "gt/platform/memory.hpp"
+#include "gt/render/lists.hpp"
 
 namespace gt::game {
 
@@ -1176,7 +1177,7 @@ GT_FUNCTION(0x08B17A98u, func_08B17A98, Word, (Game &game, u32 a0)) {
 
 // Forwarders: func_08B17AA8 / func_08B17A98(x) -> func_08B2C248 / func_08B2C1C0(the pool at 0x08D62B80, x);
 // func_089BAC14(key) -> func_08A7C0D8(key, the table at 0x08CF6ED8); func_08A16E88(-, x) ->
-// func_08966CF0(x); func_089C4558 -> func_08B599E0; func_089F0B04(this) -> func_08B0B36C(this + 0xC).
+// func_08966CF0(x); func_089C4558 -> render::wait_vblanks; func_089F0B04(this) -> func_08B0B36C(this + 0xC).
 GT_FUNCTION(0x08B17AA8u, func_08B17AA8, Word, (Game &game, u32 a0)) {
     constexpr u32 kPool2B80 = &g_08D62B80; return func_08B2C248(game, kPool2B80, a0); }
 

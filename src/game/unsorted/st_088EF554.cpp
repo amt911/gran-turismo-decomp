@@ -12,11 +12,11 @@
 #include "gt/functions/08AF.hpp"
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/drawing.hpp"
 
 #include <algorithm>
 
@@ -257,7 +257,7 @@ GT_FUNCTION(0x088F2C60u, func_088F2C60, Void, (Game &game, Ptr<Object_088F2BA8> 
 GT_FUNCTION(0x088F2F90u, func_088F2F90, Void, (Game &game, Ptr<Object_088F2BA8>, u32 vector, Ptr<Object_088F2F90_2> pair, u32 early_colour, u32 late_colour, s32 count)) {
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_088F2F90_block> block = func_08B550E0(game, static_cast<u32>(count) * 24u);
+        const Ptr<Object_088F2F90_block> block = render::take_vertices(game, static_cast<u32>(count) * 24u);
         if (count > 0) {
             Ptr<Object_088F2F90_block> vertex = block;
             for (s32 index = 0; index != count; ++index) {
@@ -273,10 +273,10 @@ GT_FUNCTION(0x088F2F90u, func_088F2F90, Void, (Game &game, Ptr<Object_088F2BA8>,
                 ++vertex;
             }
         }
-        func_08B555F8(game, block);
-        func_08B556A0(game, 0u, 0u, 0x103u, 0u, 3u, 0x103u);
+        render::set_vertices(game, block);
+        render::set_vertex_format(game, 0u, 0u, 0x103u, 0u, 3u, 0x103u);
     }
-    func_08B55588(game, 4u, static_cast<u32>(count));
+    render::draw_vertices(game, 4u, static_cast<u32>(count));
 }
 
 // Colour of the particle described by a1 in the system a0: the record's RGB word with an alpha computed from its size,

@@ -19,6 +19,12 @@
 #include "gt/functions/08C3.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/lights.hpp"
+#include "gt/render/pictures.hpp"
+#include "gt/render/pixels.hpp"
+#include "gt/render/textures.hpp"
+#include "gt/render/transforms.hpp"
 
 #include <bit>
 #include <cmath>
@@ -452,32 +458,32 @@ GT_FUNCTION(0x08AF4F24u, func_08AF4F24, Void, (Game &game, Ptr<Object_08AF4E9C> 
 }
 
 // func_08AF4F90(this, i): under the lock at 0x08D470C4, channel i (enabled by byte +0x424 + i) gets
-// func_08B52D58 on its 212-byte block at +0x1D4 when both +0x427 and +0x426 are set, else at +0x2C;
-// +0x426 = +0x427. A disabled channel gets func_08B58B10(0).
+// render::show_picture on its 212-byte block at +0x1D4 when both +0x427 and +0x426 are set, else at +0x2C;
+// +0x426 = +0x427. A disabled channel gets render::show_screen(0).
 GT_FUNCTION(0x08AF4F90u, func_08AF4F90, Void, (Game &game, Ptr<Object_08AF4E9C> self, u32 i)) {
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, &g_08D470C4);
         if (self->f424[i] == 0u) {
-            (void)func_08B58B10(game, 0u);
+            (void)render::show_screen(game, 0u);
         } else {
             const bool both = self->f427 != 0u && self->f426 != 0u;
-            (void)func_08B52D58(game, self + i * 212u + (both ? 468u : 44u));
+            (void)render::show_picture(game, self + i * 212u + (both ? 468u : 44u));
             self->f426 = static_cast<u8>(self->f427);
         }
     }
     gt_libc_page_heap_heap_unlock(game, &g_08D470C4);
 }
 
-// func_08AF52E4(a, b, c) -> |d / func_08C3FB5C(...) * c+0x38 / s^2| from the frame func_08B5A668(0, &f, a,
-// 1, 1) and func_08B5A75C fill; -1 when the frame's +0xC is not positive.
+// func_08AF52E4(a, b, c) -> |d / func_08C3FB5C(...) * c+0x38 / s^2| from the frame render::transform_vector_with(0, &f, a,
+// 1, 1) and render::transform_point fill; -1 when the frame's +0xC is not positive.
 GT_FUNCTION(0x08AF52E4u, func_08AF52E4, Float, (Game &game, Ptr<Vector4> a, u32 b, Ptr<Object_08AF52E4_2> c)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Vector3, local_0, 0u);
-    (void)func_08B5A668(game, 0u, frame.at(12u), a, 1u, 1u);
+    (void)render::transform_vector_with(game, 0u, frame.at(12u), a, 1u, 1u);
     float result = -1.0f;
     if (!(float_at(game, frame.at(24u)) <= 0.0f)) {
-        (void)func_08B5A75C(game, pointer_cast<Vector4>(&local_0), b);
+        (void)render::transform_point(game, pointer_cast<Vector4>(&local_0), b);
         float scaled = local_0.z;
         const float divisor = func_08C3FB5C(game, &local_0, frame.at(12u));
         const float s = local_0.z;
@@ -1153,7 +1159,7 @@ GT_FUNCTION(0x08AF6474u, func_08AF6474, Void, (Game &game, Ptr<Object_08AF6474> 
 }
 
 GT_FUNCTION(0x08AF6CE0u, func_08AF6CE0, Word, (Game &game, Ptr<Object_08AF6CE0> a0)) {
-    return func_08B52578(game, a0);
+    return render::use_texture(game, a0);
 }
 
 // func_08AF6D14(p) -> whether the word at p is 0x74585333 (it adds 0x8BA7ACCD and tests for 0).
@@ -1261,7 +1267,7 @@ GT_FUNCTION(0x08AF7290u, func_08AF7290, Word, (Game &game, Ptr<Object_08AF7290> 
     return static_cast<u32>(state);
 }
 
-// func_08AF72A4(this): refreshes the cached handle +0x1C (func_08B527B4 / func_08B52814(0x88EB, +0x4,
+// func_08AF72A4(this): refreshes the cached handle +0x1C (render::copy_to_video_memory / func_08B52814(0x88EB, +0x4,
 // +0x0)) unless already valid (bit 7 of +0x8); 0 without +0x0.
 GT_FUNCTION(0x08AF72A4u, func_08AF72A4, Void, (Game &game, Ptr<Object_08AF72A4> self)) {
     Ptr<Object_0880D054_2> answer_3 = 0u;
@@ -1276,7 +1282,7 @@ GT_FUNCTION(0x08AF72A4u, func_08AF72A4, Void, (Game &game, Ptr<Object_08AF72A4> 
     if (static_cast<s32>(answer) < 0) return;
     GT_FRAME(0x10u);
     if (self->fB == 0u) {
-        answer_2 = func_08B527B4(game, 0x88EBu, self->f4, source);
+        answer_2 = render::copy_to_video_memory(game, 0x88EBu, self->f4, source);
         self->f1C = answer_2;
         self->f8 = static_cast<u8>(self->f8 | 0x80u);
     } else {
@@ -1286,7 +1292,7 @@ GT_FUNCTION(0x08AF72A4u, func_08AF72A4, Void, (Game &game, Ptr<Object_08AF72A4> 
 }
 
 // func_08AF7320(this): unless bit 5 of the flags byte at +0x8 is set, clears bit 7 (after
-// func_08B5281C(+0x1C) when it was set).
+// render::free_video_copy(+0x1C) when it was set).
 GT_FUNCTION(0x08AF7320u, func_08AF7320, Void, (Game &game, Ptr<Object_08AF7320> self)) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
@@ -1296,7 +1302,7 @@ GT_FUNCTION(0x08AF7320u, func_08AF7320, Void, (Game &game, Ptr<Object_08AF7320> 
     if ((flags & 0x80u) != 0u) {
         {
             GT_FRAME(0x10u);
-            (void)func_08B5281C(game, self->f1C);
+            (void)render::free_video_copy(game, self->f1C);
         }
         flags = self->f8;
     }
@@ -1336,14 +1342,14 @@ GT_FUNCTION(0x08AF7398u, func_08AF7398, Void, (Game &game, Ptr<Object_08AF7398> 
     }
 }
 
-// func_08AF7420(this): clears bit 7 of the first byte, calling func_08B5281C(the word at +0x8) first
+// func_08AF7420(this): clears bit 7 of the first byte, calling render::free_video_copy(the word at +0x8) first
 // when it is set.
 GT_FUNCTION(0x08AF7420u, func_08AF7420, Word, (Game &game, Ptr<Object_08AF7420> self)) {
     u32 value = self->f0;
     if ((value & 0x80u) != 0u) {
         {
             GT_FRAME(0x10u);
-            (void)func_08B5281C(game, self->f8);
+            (void)render::free_video_copy(game, self->f8);
         }
         value = self->f0;
     }
@@ -1490,16 +1496,16 @@ GT_FUNCTION(0x08AF7CC4u, func_08AF7CC4, Void, (Game &game, u32 a0)) {
     if (answer == 0u) return;
     {
         GT_FRAME(0x10u);
-        (void)func_08B571D0(game, 0xFFFFFFFFu);
-        (void)func_08B55AF8(game, 0u, entry->f0, entry->fC, entry->f4);
-        (void)func_08B55924(game, 0u, entry->f4, entry->f8);
-        (void)func_08B55820(game, 1.0f, 1.0f);
-        (void)func_08B557E0(game, 0.0f, 0.0f);
+        (void)render::resend_texture(game, 0xFFFFFFFFu);
+        (void)render::set_texture(game, 0u, entry->f0, entry->fC, entry->f4);
+        (void)render::set_texture_size(game, 0u, entry->f4, entry->f8);
+        (void)render::set_texture_scale(game, 1.0f, 1.0f);
+        (void)render::set_texture_offset(game, 0.0f, 0.0f);
         for (const auto [state, value] : {std::pair{3u, 1u}, std::pair{4u, 1u}, std::pair{2u, 0x8000u}, std::pair{0u, 0u},
                                           std::pair{8u, 0u}})
-            (void)func_08B55AAC(game, state, value);
+            (void)render::set_texture_option(game, state, value);
     }
-    func_08B55AAC(game, 9u, 0u);
+    render::set_texture_option(game, 9u, 0u);
 }
 
 // func_08AF7DF4(x in $f12, y in $f13, z in $f14): sets the global vector at 0x08D47204.
@@ -1510,13 +1516,13 @@ GT_FUNCTION(0x08AF7DF4u, func_08AF7DF4, Void, (Game &game, float f0, float f1, f
     put(game, kGlobalVec3 + 0x4u, std::bit_cast<u32>(f1));
 }
 
-// func_08AF7E0C(x, y, z): func_08B57D6C with each coordinate multiplied by the global scale.
+// func_08AF7E0C(x, y, z): render::set_fog_colour with each coordinate multiplied by the global scale.
 GT_FUNCTION(0x08AF7E0Cu, func_08AF7E0C, Void, (Game &game, float f0, float f1, float f2)) {
     constexpr u32 kScaleBy = &g_08D47204;
     const float next_f2 = hot::psp_mul(float_at(game, kScaleBy + 0x8u), f2);
     const float next_f0 = hot::psp_mul(float_at(game, kScaleBy), f0);
     const float next_f1 = hot::psp_mul(float_at(game, kScaleBy + 0x4u), f1);
-    func_08B57D6C(game, next_f0, next_f1, next_f2);
+    render::set_fog_colour(game, next_f0, next_f1, next_f2);
 }
 
 GT_FUNCTION(0x08AF7E30u, func_08AF7E30, Word, (Game &game)) {

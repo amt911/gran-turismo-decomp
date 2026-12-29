@@ -70,32 +70,4 @@ GT_FUNCTION(0x08AC16E0u, func_08AC16E0, Word, (Game &game, Ptr<Object_0887D38C> 
     return 0u;
 }
 
-GT_FUNCTION(0x08B595C8u, func_08B595C8, Word, (Game &game, Ptr<Object_08B595C8> self)) {
-    // Writes the two scissor/offset commands for the clamped, scaled view origin to the display list.
-    const float e = self->f160;
-    const float d = self->f150;
-    const float c = self->f14C;
-    const float f = self->f15C;
-    const float x_delta = hot::psp_mul(d, e);
-    float x = self->f158;
-    const float y_delta = hot::psp_mul(c, f);
-    float y = self->f154;
-    x = x + x_delta;
-    y = y + y_delta;
-    const float scale = g_08CB6208;
-    const u32 base_y = self->fAE;
-    x = hot::psp_mul(x, scale);
-    y = hot::psp_mul(y, scale);
-    const u32 base_x = self->fAC;
-    const Ptr<Object_08B595C8_result> list = self->f5C;
-    const s32 ix = trunc_w_s(x);
-    const s32 iy = trunc_w_s(y);
-    const u32 second = static_cast<u32>(ix < 15 ? ix : 15) - 8u + base_y;
-    const u32 first = static_cast<u32>(iy < 15 ? iy : 15) - 8u + base_x;
-    list->f0 = 0x4C000000u | (first & 0xFFFFu);
-    list->f4 = 0x4D000000u | (second & 0xFFFFu);
-    self->f5C = list + 8u;
-    return list + 8u;
-}
-
 } // namespace gt::game

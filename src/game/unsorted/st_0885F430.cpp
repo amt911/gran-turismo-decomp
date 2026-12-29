@@ -8,9 +8,9 @@
 #include "gt/functions/088A.hpp"
 #include "gt/functions/088D.hpp"
 #include "gt/functions/0890.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/video_memory.hpp"
 
 #include <algorithm>
 
@@ -97,7 +97,7 @@ GT_FUNCTION(0x088669F8u, func_088669F8, Word, (Game &game, u32 mode, u32 which))
         }
     } else if (mode == 0u) {
         if (which == 0xFFFFu) {
-            func_08B59ADC(game, word(game, kSlot));
+            render::give_video_memory(game, word(game, kSlot));
             put(game, kSlot + 4u, 0u);
             put(game, kSlot, 0u);
             return kSlot;

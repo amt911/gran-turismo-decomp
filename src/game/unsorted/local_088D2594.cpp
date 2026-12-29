@@ -396,42 +396,6 @@ void compose_angles_b(Game &game, u32 out, float f0_given, float f1_given, float
     put_float(game, out + 8u, f0 + f2);
 }
 
-// 0x08B54984: allocates a block of a1-tagged memory of a2 rounded up to 0x400 from the pool a0: finds a free chunk (0x08B54884); an exact
-// fit is unlinked (0x08B548E4) and tagged, a larger one is split: a node from 0x08B54810 takes the front part, the chunk shrinks and is
-// re-inserted (0x08B54940). Returns the block record or 0.
-u32 pool_allocate_block(Game &game, u32 pool, u32 tag, u32 a2) {
-    const u32 wanted = (a2 + 0x3FFu) & ~0x3FFu;
-    GT_FRAME(0x20u);
-    u32 block = func_08B54884(game, pool, wanted);
-    if (block != 0u) {
-        const u32 size = word(game, block + 8u);
-        if (wanted == size) {
-            func_08B548E4(game, pool, block);
-            put(game, block, tag);
-        } else {
-            const u32 node = func_08B54810(game, pool);
-            if (node == 0u) {
-                block = 0u;
-            } else {
-                func_08B548E4(game, pool, block);
-                const u32 start = word(game, block + 4u);
-                put(game, node + 8u, wanted);
-                put(game, node + 4u, start);
-                const u32 chunk_start = word(game, block + 4u);
-                const u32 chunk_size = word(game, block + 8u);
-                put(game, node, tag);
-                put(game, block + 4u, wanted + chunk_start);
-                put(game, block + 8u, chunk_size - wanted);
-                func_08B54940(game, pool, block);
-                block = node;
-            }
-        }
-    } else {
-        block = 0u;
-    }
-    return block;
-}
-
 } // namespace
 
 GT_FUNCTION(0x088D2594u, func_088D2594, Void, (Game &game, Ptr<Object_088D1858_2> self, u32 argument_value, Ptr<Object_088D2594_2> values)) {
@@ -460,10 +424,6 @@ GT_FUNCTION(0x08B38938u, func_08B38938, Word, (Game &game, Ptr<Object_08B388FC> 
 
 GT_FUNCTION(0x08B4C94Cu, func_08B4C94C, Void, (Game &game, Ptr<Vector4> out, float f0_given, float f1_given, float f2_given)) {
     compose_angles_b(game, out, f0_given, f1_given, f2_given);
-}
-
-GT_FUNCTION(0x08B54984u, func_08B54984, Word, (Game &game, Ptr<Object_08B54810> pool, Ptr<Object_08B53258> tag, u32 a2)) {
-    return pool_allocate_block(game, pool, tag, a2);
 }
 
 GT_FUNCTION(0x08B5DE48u, func_08B5DE48, Void, (Game &game)) {

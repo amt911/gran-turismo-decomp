@@ -1,5 +1,4 @@
 // Functions that share the helpers of this file.
-#include "gt/globals/08D6D.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/types/08A7.hpp"
 #include "gt/types/shared.hpp"
@@ -11,7 +10,6 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/vfpu.hpp"
-
 
 namespace gt::game {
 
@@ -76,42 +74,6 @@ GT_FUNCTION(0x08A74758u, func_08A74758, Word, (Game &game, Ptr<Object_08A74418> 
     }
     frame.close();
     return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), source->f0);
-}
-
-// Can any of `count` points (x y z each, at any alignment) be inside the view? 0 when all of them are outside
-// one same plane of the view volume, by the matrix 0x08B56C34 gives.
-GT_FUNCTION(0x08B543B4u, func_08B543B4, Word, (Game &game, u32 count, u32 point)) {
-    GT_FRAME(0x10u);
-    GT_LOCAL(u32, local_C, 0xCu);
-    const u32 matrix = func_08B56C34(game, pointer_cast<Object_08B55BC0>(&g_08D6D0E0));
-    for (u32 column = 0u; column < 4u; ++column)
-        vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + column * 0x10u);
-    // One sign bit for each axis: every point so far is outside of that plane.
-    u32 all_below = 0x00808080u;
-    u32 all_above = 0x00808080u;
-    do {
-        const u32 x = unaligned_word(game, point);
-        const u32 y = unaligned_word(game, point + 4u);
-        const u32 z = unaligned_word(game, point + 8u);
-        vfpu::move_to(game.ctx, x, 0x00u);
-        vfpu::move_to(game.ctx, y, 0x20u);
-        vfpu::move_to(game.ctx, z, 0x40u);
-        vfpu::transform(game.ctx, 1u, 0x24u, 0u, 4u, 3u);
-        vfpu::prefix(game.ctx, 1u, 0xF00FFu);  // the target reads as -w, -w, -w, -w
-        vfpu::compare3(game.ctx, 0u, 1u, 1u, 4u, 5u);
-        vfpu::prefix(game.ctx, 0u, 0xFFu);  // the source reads as w, w, w, w
-        vfpu::compare3(game.ctx, 1u, 1u, 1u, 4u, 5u);
-        vfpu::pack_ints(game.ctx, 1u, 0x00u, 0u, 4u);
-        vfpu::pack_ints(game.ctx, 1u, 0x20u, 1u, 4u);
-        vfpu::store_scalar(game.rt, game.ctx, 0x00u, address_of(local_C));
-        all_below &= local_C;
-        vfpu::store_scalar(game.rt, game.ctx, 0x20u, address_of(local_C));
-        all_above &= local_C;
-        if ((all_below | all_above) == 0u) return 1u;
-        point += 0xCu;
-        --count;
-    } while (count != 0u);
-    return 0u;
 }
 
 } // namespace gt::game

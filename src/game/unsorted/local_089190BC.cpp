@@ -11,7 +11,6 @@
 #include "gt/game/typed.hpp"
 #include "gt/vfpu.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -56,29 +55,6 @@ GT_FUNCTION(0x0894BFF4u, func_0894BFF4, Float, (Game &game, Ptr<Object_0894BFA0>
     }
     const float result = shaped / range;
     return result < input ? result : input;
-}
-
-// Stores the vector C000 in record `index` (40 bytes, from +0x190) at +0xC, its transform by the matrix at object->0xFE0 at +0x18,
-// and flags whether its fourth lane is not zero.
-GT_FUNCTION(0x08B57860u, func_08B57860, Void, (Game &game, Ptr<Object_08B57860> object, u32 index)) {
-    const Ptr<Object_08B57860_slot> slot = object + index * 40u + 0x190u;
-    const Ptr<Object_08B57860_entry> entry = address_of(slot->fC);
-    // The fourth lane is read through the first word, which the first lane overwrites at once.
-    vfpu::store_scalar(game.rt, game.ctx, 0x60u, entry);
-    const bool is_zero = entry->f0 == 0.0f;
-    vfpu::store_scalar(game.rt, game.ctx, 0x00u, entry);
-    vfpu::store_scalar(game.rt, game.ctx, 0x20u, slot + 0x10u);
-    vfpu::store_scalar(game.rt, game.ctx, 0x40u, slot + 0x14u);
-    const u32 matrix = object->fFE0;
-    for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, 4u + column, matrix + 0x10u * column);
-    vfpu::transform(game.ctx, 0x01u, 0x24u, 0x00u, 4u, 4u);
-    vfpu::store_scalar(game.rt, game.ctx, 0x01u, slot + 0x18u);
-    vfpu::store_scalar(game.rt, game.ctx, 0x21u, slot + 0x1Cu);
-    vfpu::store_scalar(game.rt, game.ctx, 0x41u, slot + 0x20u);
-    entry->f26 = 1u;
-    entry->f24 = is_zero ? 0u : 1u;
-    entry->f27 = 1u;
-    object->f6C |= 0x400u;
 }
 
 } // namespace gt::game

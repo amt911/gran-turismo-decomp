@@ -167,31 +167,4 @@ GT_FUNCTION(0x08A1A28Cu, func_08A1A28C, Word, (Game &game, Ptr<Object_08A1A28C> 
     return value;
 }
 
-// Transform setup of the object at a0: the four 16-bit fields +0x130/+0x132 (scaled by 16 and added to the words at
-// +0xAC/+0xAE) and +0x134/+0x136 become floats at +0x110..+0x124 through the constants at 0x08CB61E0..EC; flags |= 0x18
-// at +0x6C; +0x180/+0x184 cleared. Exit: v0 = 0x08CB0000, v1 = the flags, f0 = the last constant (as the original).
-GT_FUNCTION(0x08B589A0u, func_08B589A0, Void, (Game &game, Ptr<Object_08B589A0> self)) {
-    const float f136 = static_cast<float>(static_cast<s32>(sext(self->f136, 16)));
-    const float f134 = static_cast<float>(static_cast<s32>(sext(self->f134, 16)));
-    const u32 x = u32(self->fAC) + (sext(self->f130, 16) << 4);
-    const u32 y = u32(self->fAE) + (sext(self->f132, 16) << 4);
-    const float fx = static_cast<float>(static_cast<s32>(x));
-    const float fy = static_cast<float>(static_cast<s32>(y));
-    const float k0 = g_08CB61E0;
-    const float k1 = g_08CB61E4;
-    const float k2 = g_08CB61E8;
-    const float k3 = g_08CB61EC;
-    const u32 flags = self->f6C | 0x18u;
-    const float f110 = hot::psp_mul(f134, k1);
-    self->f6C = flags;
-    self->f114 = hot::psp_mul(f136, k2);
-    self->f120 = hot::psp_mul(fx, k0) + f110;
-    self->f124 = hot::psp_mul(fy, k0) + hot::psp_mul(f136, k1);
-    self->f174 = k3;
-    self->f110 = f110;
-    self->f170 = k3;
-    self->f180 = 0u;
-    self->f184 = 0u;
-}
-
 } // namespace gt::game

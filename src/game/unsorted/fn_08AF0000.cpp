@@ -28,6 +28,10 @@
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/platform/threads.hpp"
+#include "gt/render/drawing.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/pixels.hpp"
+#include "gt/render/transforms.hpp"
 
 #include <bit>
 
@@ -293,37 +297,37 @@ GT_FUNCTION(0x08AF0E9Cu, func_08AF0E9C, Word, (Game &game, u32 a0)) {
 }
 
 GT_FUNCTION(0x08AF0F80u, func_08AF0F80, Word, (Game &game, float f0, float f1, float f2)) {
-    return func_08B56364(game, f0, f1, f2);
+    return render::translate(game, f0, f1, f2);
 }
 
 GT_FUNCTION(0x08AF0F88u, func_08AF0F88, Word, (Game &game, float f0)) {
-    return func_08B56128(game, f0);
+    return render::rotate_x(game, f0);
 }
 
 GT_FUNCTION(0x08AF0F90u, func_08AF0F90, Word, (Game &game, float f0)) {
-    return func_08B5606C(game, f0);
+    return render::rotate_y(game, f0);
 }
 
 GT_FUNCTION(0x08AF0F98u, func_08AF0F98, Word, (Game &game, float f0)) {
-    return func_08B55FB0(game, f0);
+    return render::rotate_z(game, f0);
 }
 
 GT_FUNCTION(0x08AF0FA0u, func_08AF0FA0, Word, (Game &game, u32 a0)) {
-    return func_08B566BC(game, a0);
+    return render::multiply_matrix(game, a0);
 }
 
 GT_FUNCTION(0x08AF0FA8u, func_08AF0FA8, Word, (Game &game)) {
-    return func_08B569A0(game);
+    return render::push_matrix(game);
 }
 
 GT_FUNCTION(0x08AF0FB0u, func_08AF0FB0, Word, (Game &game)) {
-    return func_08B56940(game);
+    return render::pop_matrix(game);
 }
 
 // Position of a value inside a symmetric range, mapped to 0..1.
 GT_FUNCTION(0x08AF0FB8u, func_08AF0FB8, Float, (Game &game, u32 handle)) {
     GT_FRAME(0x30u);
-    func_08B5A558(game, 4u, frame.at(0xCu), handle, 0u, 0u);
+    render::transform_point_with(game, 4u, frame.at(0xCu), handle, 0u, 0u);
     const float half_range = float_at(game, frame.at(0x18u));
     const float position = float_at(game, frame.at(0x14u));
     float result = 0.0f;
@@ -336,7 +340,7 @@ GT_FUNCTION(0x08AF0FB8u, func_08AF0FB8, Float, (Game &game, u32 handle)) {
 }
 
 GT_FUNCTION(0x08AF1060u, func_08AF1060, Word, (Game &game, u32 a0)) {
-    return func_08B550E0(game, a0);
+    return render::take_vertices(game, a0);
 }
 
 // 0x08AF1068 (a0 = a pair of words, a1 = an argument, a2 = a mode byte): a non-zero mode converts the pair with
@@ -570,7 +574,7 @@ GT_FUNCTION(0x08AF1500u, func_08AF1500, DoubleWord, (Game &game, Ptr<Object_08AF
     return pair(static_cast<s32>(count) > 0 ? count + 1u : 0u, count);
 }
 
-// func_08AF1524(self, view): draws the layers of a scene object with its state restored afterwards. fp = func_08AF26E4(view), saved1 = func_08AF293C(view), saved2 = func_08AF2954(view). Three tests of the view and the flags of d = self[4]: s3 = (func_08AF2834(view) != 0 && d[0x311] != 0), s2 = (func_08AF2840(view) != 0 && d[0x312] != 0), s5 = (func_08AF2840(view) != 0 && d[0x313] != 0). When one of the three bytes d[0x311 .. 0x313] is set: s3 gives func_08B58AD0(1, 1, 1, 1) and func_08B581F4(d[0x314], d[0x318], d[0x31C], 0.0f), s2 gives func_08B58A74(1) and func_08B581BC(1.0f); func_08AF2864(view) and func_08B58218((s3 ? 2 : 0) | (s2 ? 4 : 0) | (s5 ? 0x10 : 0)). func_08B56A00(1), func_08B569A0(), func_08B56A00(0), func_08B569A0(); the camera c = func_08AF1248(self) (func_08B56790(6, sp + 0x80, 0, 0) when it is not null); d[0x310] = 0 after func_08AF2828(view, self). Then for every layer i < d[0x298] (records of 20 bytes at d + 0x18) whose mask word r[8] shares a bit with d[0x2AC]: func_08AF2948(view, r[8]), func_08AF2960(view, r[0xC]); with a camera and r[0x11] set: func_08B56A00(1), the matrix of the virtual slot 8 of c into func_08B4E734(sp + 0xC0, sp + 0x40) and func_08B568DC(sp + 0xC0), func_08B56A00(0), slot 0xC of c into sp and func_08B4E734(sp + 0xC0, sp), func_08B568DC(sp + 0xC0); func_08AF2864(view); the overlay d[0x2B4] (when non-null and r[0x10] is set) gets slot 8(overlay, view); the layer object r[0] gets its slot 8 (r[0], view); func_08B5380C(). At the end func_08B56A00(1), func_08B56940(), func_08B56A00(0), func_08B568DC(sp + 0x80) with a camera, func_08B56940() and the view is restored: func_08AF2828(view, fp), func_08AF2948(view, saved1), func_08AF2960(view, saved2).
+// func_08AF1524(self, view): draws the layers of a scene object with its state restored afterwards. fp = func_08AF26E4(view), saved1 = func_08AF293C(view), saved2 = func_08AF2954(view). Three tests of the view and the flags of d = self[4]: s3 = (func_08AF2834(view) != 0 && d[0x311] != 0), s2 = (func_08AF2840(view) != 0 && d[0x312] != 0), s5 = (func_08AF2840(view) != 0 && d[0x313] != 0). When one of the three bytes d[0x311 .. 0x313] is set: s3 gives render::set_colour_written(1, 1, 1, 1) and render::set_clear_colour(d[0x314], d[0x318], d[0x31C], 0.0f), s2 gives render::set_depth_written(1) and render::set_clear_depth(1.0f); func_08AF2864(view) and render::clear((s3 ? 2 : 0) | (s2 ? 4 : 0) | (s5 ? 0x10 : 0)). render::select_matrices(1), render::push_matrix(), render::select_matrices(0), render::push_matrix(); the camera c = func_08AF1248(self) (render::get_matrix(6, sp + 0x80, 0, 0) when it is not null); d[0x310] = 0 after func_08AF2828(view, self). Then for every layer i < d[0x298] (records of 20 bytes at d + 0x18) whose mask word r[8] shares a bit with d[0x2AC]: func_08AF2948(view, r[8]), func_08AF2960(view, r[0xC]); with a camera and r[0x11] set: render::select_matrices(1), the matrix of the virtual slot 8 of c into func_08B4E734(sp + 0xC0, sp + 0x40) and render::load_matrix(sp + 0xC0), render::select_matrices(0), slot 0xC of c into sp and func_08B4E734(sp + 0xC0, sp), render::load_matrix(sp + 0xC0); func_08AF2864(view); the overlay d[0x2B4] (when non-null and r[0x10] is set) gets slot 8(overlay, view); the layer object r[0] gets its slot 8 (r[0], view); func_08B5380C(). At the end render::select_matrices(1), render::pop_matrix(), render::select_matrices(0), render::load_matrix(sp + 0x80) with a camera, render::pop_matrix() and the view is restored: func_08AF2828(view, fp), func_08AF2948(view, saved1), func_08AF2960(view, saved2).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (call_set(rt, ctx, 0x08AF2834u, {view}) != 0u) s3 = byte_u(rt, word(rt, self + 4u) + 0x311u) != 0u ? 1u : 0u;`; `if (call_set(rt, ctx, 0x08AF2840u, {view}) != 0u) s2 = byte_u(rt, word(rt, self + 4u) + 0x312u) != 0u ? 1u : 0u;`; `if (call_set(rt, ctx, 0x08AF2840u, {view}) != 0u) s5 = byte_u(rt, word(rt, self + 4u) + 0x313u) != 0u ? 1u : 0u;`; `if (byte_u(rt, d0 + 0x311u) != 0u || byte_u(rt, d0 + 0x312u) != 0u || byte_u(rt, d0 + 0x313u) != 0u) {`; `if (s3 != 0u) {`; `if (s2 != 0u) {`; `const u32 mask = (s3 != 0u ? 2u : 0u) | (s2 != 0u ? 4u : 0u) | (s5 != 0u ? 0x10u : 0u);`; `if (camera != 0u) (void)call_set(rt, ctx, 0x08B56790u, {6u, frame.at(0x80u), 0u, 0u});`; `if (signed_of(layers) > 0) {`; `if (shared != 0u) {`; `if (camera != 0u && byte_u(rt, r + 0x11u) != 0u) {`; `if (overlay != 0u && byte_u(rt, r + 0x10u) != 0u) (void)call_set(rt, ctx, slot_of(rt, overlay, 8u), {overlay, view});`; `if (camera != 0u) (void)call_set(rt, ctx, 0x08B568DCu, {frame.at(0x80u)});`.
 GT_FUNCTION(0x08AF1524u, func_08AF1524, Word, (Game &game, Ptr<Object_08AF11A0> self, Ptr<Object_08AF1524_1> view)) {
     GT_SHARED_FRAME(0x140u);
@@ -590,24 +594,24 @@ GT_FUNCTION(0x08AF1524u, func_08AF1524, Word, (Game &game, Ptr<Object_08AF11A0> 
     const Ptr<Object_08AF12D0_result> d0 = self->f4;
     if (d0->f311 != 0u || d0->f312 != 0u || d0->f313 != 0u) {
         if (s3 != 0u) {
-            func_08B58AD0(game, 1u, 1u, 1u, 1u);
+            render::set_colour_written(game, 1u, 1u, 1u, 1u);
             const Ptr<Object_08AF12D0_result> d = self->f4;
-            func_08B581F4(game, d->f314[0u], d->f314[1u], d->f314[2u], 0.0f);
+            render::set_clear_colour(game, d->f314[0u], d->f314[1u], d->f314[2u], 0.0f);
         }
         if (s2 != 0u) {
-            func_08B58A74(game, 1u);
-            func_08B581BC(game, 1.0f);
+            render::set_depth_written(game, 1u);
+            render::set_clear_depth(game, 1.0f);
         }
         func_08AF2864(game, pointer_cast<Object_08AF2864>(view));
         const u32 mask = (s3 != 0u ? 2u : 0u) | (s2 != 0u ? 4u : 0u) | (s5 != 0u ? 0x10u : 0u);
-        func_08B58218(game, mask);
+        render::clear(game, mask);
     }
-    func_08B56A00(game, 1u);
-    func_08B569A0(game);
-    func_08B56A00(game, 0u);
-    func_08B569A0(game);
+    render::select_matrices(game, 1u);
+    render::push_matrix(game);
+    render::select_matrices(game, 0u);
+    render::push_matrix(game);
     const Ptr<Object_08AF1248_result> camera = func_08AF1248(game, self);
-    if (camera != 0u) (void)func_08B56790(game, 6u, frame.at(0x80u), 0u, 0u);
+    if (camera != 0u) (void)render::get_matrix(game, 6u, frame.at(0x80u), 0u, 0u);
     const Ptr<Object_08AF12D0_result> d1 = self->f4;
     d1->f310 = 0u;
     func_08AF2828(game, view, self);
@@ -626,14 +630,14 @@ GT_FUNCTION(0x08AF1524u, func_08AF1524, Word, (Game &game, Ptr<Object_08AF11A0> 
                 if (camera != 0u && r->f11 != 0u) {
                     const u32 small = frame.at(0x40u);
                     const u32 big = frame.at(0xC0u);
-                    func_08B56A00(game, 1u);
+                    render::select_matrices(game, 1u);
                     call_pointer(game, camera->f0->f8, {small, camera});
                     func_08B4E734(game, big, small);
-                    func_08B568DC(game, big);
-                    func_08B56A00(game, 0u);
+                    render::load_matrix(game, big);
+                    render::select_matrices(game, 0u);
                     call_pointer(game, camera->f0->fC, {frame.at(0u), camera});
                     func_08B4E734(game, big, frame.at(0u));
-                    func_08B568DC(game, big);
+                    render::load_matrix(game, big);
                 }
                 func_08AF2864(game, pointer_cast<Object_08AF2864>(view));
                 const Ptr<Object_08AF1274_1> overlay = self->f4->f2B4;
@@ -645,11 +649,11 @@ GT_FUNCTION(0x08AF1524u, func_08AF1524, Word, (Game &game, Ptr<Object_08AF11A0> 
             a0 = self->f4;
         }
     }
-    func_08B56A00(game, 1u);
-    func_08B56940(game);
-    func_08B56A00(game, 0u);
-    if (camera != 0u) (void)func_08B568DC(game, frame.at(0x80u));
-    func_08B56940(game);
+    render::select_matrices(game, 1u);
+    render::pop_matrix(game);
+    render::select_matrices(game, 0u);
+    if (camera != 0u) (void)render::load_matrix(game, frame.at(0x80u));
+    render::pop_matrix(game);
     func_08AF2828(game, view, fp);
     func_08AF2948(game, view, local_100);
     return func_08AF2960(game, view, local_104);
@@ -789,7 +793,7 @@ GT_FUNCTION(0x08AF2194u, func_08AF2194, Void, (Game &)) {
 
 // func_08AF22A4(this, x): func_08AF24B0(this, x) at the offset +0x18/+0x1C — directly when it is (0, 1),
 // else with the offset applied around it: to the camera func_08AF2840(x) gives (func_08AFA404, restored
-// after), or to the GU offset (func_08B58960, the previous one from func_08B551A8 restored after).
+// after), or to the GU offset (render::set_depth_range, the previous one from render::get_depth_range restored after).
 GT_FUNCTION(0x08AF22A4u, func_08AF22A4, Void, (Game &game, Ptr<Object_08AF22A4> self, Ptr<Object_08AF1068_1> x)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -800,15 +804,15 @@ GT_FUNCTION(0x08AF22A4u, func_08AF22A4, Void, (Game &game, Ptr<Object_08AF22A4> 
     }
     const Ptr<Object_08AFA404> camera = func_08AF2840(game, pointer_cast<Object_08AF2840>(x));
     if (camera == 0u) {
-        (void)func_08B551A8(game, &local_0, &local_4);
-        (void)func_08B58960(game, self->f18, self->f1C);
+        (void)render::get_depth_range(game, &local_0, &local_4);
+        (void)render::set_depth_range(game, self->f18, self->f1C);
         (void)func_08AF24B0(game, pointer_cast<Object_08AF23FC>(self), x);
-        func_08B58960(game, float_of(local_0), float_of(local_4));
+        render::set_depth_range(game, float_of(local_0), float_of(local_4));
         return;
     }
     const float saved_x = camera->f20, saved_y = camera->f24;
     (void)func_08AFA404(game, camera, self->f18, self->f1C);
-    (void)func_08B58960(game, self->f18, self->f1C);
+    (void)render::set_depth_range(game, self->f18, self->f1C);
     (void)func_08AF24B0(game, pointer_cast<Object_08AF23FC>(self), x);
     func_08AFA404(game, camera, saved_x, saved_y);
 }
@@ -1337,17 +1341,17 @@ GT_FUNCTION(0x08AF3E48u, func_08AF3E48, Word, (Game &game, Ptr<u32> out, Ptr<Obj
     return out;
 }
 
-// func_08AF3FA0(value) -> value, after func_08B56790(0, value, 0, 0).
+// func_08AF3FA0(value) -> value, after render::get_matrix(0, value, 0, 0).
 GT_FUNCTION(0x08AF3FA0u, func_08AF3FA0, Word, (Game &game, Ptr<u32> value)) {
     GT_FRAME(0x10u);
-    (void)func_08B56790(game, 0u, value, 0u, 0u);
+    (void)render::get_matrix(game, 0u, value, 0u, 0u);
     return value;
 }
 
-// func_08AF3FD8(value) -> value, after func_08B56790(1, value, 0, 0).
+// func_08AF3FD8(value) -> value, after render::get_matrix(1, value, 0, 0).
 GT_FUNCTION(0x08AF3FD8u, func_08AF3FD8, Word, (Game &game, Ptr<u32> value)) {
     GT_FRAME(0x10u);
-    (void)func_08B56790(game, 1u, value, 0u, 0u);
+    (void)render::get_matrix(game, 1u, value, 0u, 0u);
     return value;
 }
 

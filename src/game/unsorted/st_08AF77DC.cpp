@@ -13,6 +13,8 @@
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/render/matrices.hpp"
+#include "gt/render/meshes.hpp"
 
 #include <algorithm>
 
@@ -197,15 +199,15 @@ GT_FUNCTION(0x08AF8590u, func_08AF8590, Void, (Game &game, Ptr<Object_08AF8590> 
         GT_FRAME(0x10u);
         active = g_08D472FC != 0u;
         if (active) {
-            func_08B569A0(game);
+            render::push_matrix(game);
             func_08AFBD3C(game);
-            func_08B567F4(game, object);
+            render::store_matrix(game, object);
         }
     }
     if (active) {
-        func_08B56940(game);
+        render::pop_matrix(game);
     } else {
-        func_08B567F4(game, object);
+        render::store_matrix(game, object);
     }
 }
 
@@ -222,7 +224,7 @@ GT_FUNCTION(0x08AF9794u, func_08AF9794, Void, (Game &game, Ptr<Object_08AF9784> 
         value = self->f30;
         if (value == 0u) return;
     }
-    func_08B5379C(game, source->f0, value, source->f4, source->f8, source->fC);
+    render::relocate_mesh(game, source->f0, value, source->f4, source->f8, source->fC);
 }
 
 // Runs 0x08AFA208(self, a1, flag, index, a3) for every index below the count at self + 0x10.

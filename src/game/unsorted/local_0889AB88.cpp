@@ -22,12 +22,12 @@
 #include "gt/functions/08A9.hpp"
 #include "gt/functions/08B1.hpp"
 #include "gt/functions/08B4.hpp"
-#include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/render/matrices.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -105,7 +105,7 @@ void emit_record_groups(Game &game, u32 self, u32 argument_value) {
     const u32 raw_count = word(game, block + 0x48u);
     if (raw_count == 0u) return;
     const s32 count = std::min(static_cast<s32>(raw_count), 0x10);
-    func_08B569A0(game);
+    render::push_matrix(game);
     if (count > 0) {
         u32 slot = self + 0x4A0u;
         u32 group_offset = 0u;
@@ -129,9 +129,9 @@ void emit_record_groups(Game &game, u32 self, u32 argument_value) {
                     mode = 1u;
                     if (kind != 1u) {
                         mode = 2u;
-                        func_08B568DC(game, self + (static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (record + 0xEu))))) << 6) + 0x4A0u);
+                        render::load_matrix(game, self + (static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (record + 0xEu))))) << 6) + 0x4A0u);
                     } else {
-                        func_08B56510(game);
+                        render::load_identity(game);
                         func_0889AB88(game, word(game, frame.at(0x38u)), static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (record + 0xEu))))), block);
                     }
                     last_index = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (record + 0xEu)))));
@@ -146,7 +146,7 @@ void emit_record_groups(Game &game, u32 self, u32 argument_value) {
             put(game, frame.at(0x30u), group_offset);
         } while (static_cast<u32>(count) != done);
     }
-    func_08B56940(game);
+    render::pop_matrix(game);
 }
 
 // 0x089C5E4C (a0 = the destination object): reads a handle through 0x08A9DD14 (the string 0x08CA6398 reports a missing one), converts it with
@@ -315,49 +315,6 @@ void update_slot_records(Game &game, u32 object) {
     }
 }
 
-void emit_color_words(Runtime &rt, u32 low24_source, u32 high8_source) {
-    const u32 list = word(rt, hot::kGuListPointer);
-    put(rt, list, 0x5C000000u | (low24_source & 0x00FFFFFFu));
-    put(rt, list + 4u, 0x5D000000u | (high8_source & 0xFFu));
-    put(rt, hot::kGuListPointer, list + 8u);
-}
-
-void write_record_state(Game &game, u32 self) {
-    GT_FRAME(0x10u);
-    func_08B59838(game);
-    const u32 flags = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x16u))))) & 0xFFFFu;
-    const bool colored = (flags & 0x14u) != 0u;
-    if (colored) {
-        const u32 color = word(game, (flags & 0x10u) != 0u ? (&g_08CE0DCC).address : (&g_08CE0DC8).address);
-        emit_color_words(game, color, color >> 24);
-    }
-    if (static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (self + 0x16u)))))) >= 0) {
-        const u32 found = func_08B54D28(game, &g_08D695C8, self);
-        func_08B550A8(game, found);
-    } else {
-        func_08B550A8(game, word(game, self));
-    }
-    if (colored) {
-        // The byte +0x247 is read after the first word is stored (the list may overlap the state block).
-        const u32 low = word(game, hot::kGuState + 0x244u);
-        const u32 list = word(game, hot::kGuListPointer);
-        put(game, list, 0x5C000000u | (low & 0x00FFFFFFu));
-        put(game, list + 4u, 0x5D000000u | static_cast<u32>(u8_at(game, hot::kGuState + 0x247u)));
-        put(game, hot::kGuListPointer, list + 8u);
-    }
-    u32 bits = word(game, self + 0x1Cu);
-    if ((bits & 0xFu) != 0u) {
-        for (const u32 bit : {1u, 2u, 4u, 8u}) {
-            if ((bits & bit) == 0u) continue;
-            func_08B57154(game, 0x64u + (bit == 1u ? 1u : bit == 2u ? 2u : bit == 4u ? 3u : 4u));
-            bits = word(game, self + 0x1Cu);
-        }
-    }
-    const u32 enabled = word(game, self + 0x18u) & 0x1Eu;
-    if (enabled != 0u) func_08B571AC(game, enabled);
-    func_08B5711C(game, 0x1DC0u);
-}
-
 // 0x08A04570 (a0 = the destination string, a2 = mode, a3 = a pointer to a pointer): after 0x08A03E58 fills the handle on the frame (+0x10; the string
 // 0x08CA8D40 reports a missing one) and mode 0, 0x08A0AD70(temporary, handle + 0x20) and 0x08A6D2D4(temporary 2, temporary) build a string that is copied over the destination
 // (0x08A5BAD8, unless it is the destination itself) and released (0x08A5B9EC); mode 1 takes *a3 (0x08CA8D38 when missing), asks its virtual +0xC for a value, builds the
@@ -430,13 +387,13 @@ void aim_through_virtuals(Game &game, u32 object, u32 index, u32 table) {
     const float degrees = std::bit_cast<float>(0x42652EE0u);
     const float second = float_at(game, frame.at(4u));
     const float third = float_at(game, frame.at(8u));
-    func_08B56364(game, float_at(game, frame.at(0u)), second, third);
+    render::translate(game, float_at(game, frame.at(0u)), second, third);
     const float first_angle = call_pointer(game, word(game, word(game, holder) + 0x14u), {holder}).f0;
-    func_08B5606C(game, hot::psp_mul(first_angle, degrees));
+    render::rotate_y(game, hot::psp_mul(first_angle, degrees));
     const float second_angle = hot::psp_mul(call_pointer(game, word(game, word(game, holder) + 0x10u), {holder}).f0, degrees);
-    func_08B55FB0(game, hot::psp_mul(odd ? -1.0f : 1.0f, second_angle));
+    render::rotate_z(game, hot::psp_mul(odd ? -1.0f : 1.0f, second_angle));
     const float spin = call_pointer(game, word(game, word(game, part) + 0x28u), {part}).f0;
-    func_08B56364(game, hot::psp_mul(odd ? 0.5f : -0.5f, spin), 0.0f, 0.0f);
+    render::translate(game, hot::psp_mul(odd ? 0.5f : -0.5f, spin), 0.0f, 0.0f);
 }
 
 // 0x089CE23C (a0 = the object, a1 = a key): with the flag 0x10 in the word +0x14C the scale f20 = 0x089CD978 / 0x089CD19C and the offset f21 = 0x089CD910 * [+0x140] + [+0x124]
@@ -583,11 +540,6 @@ GT_FUNCTION(0x089CE23Cu, func_089CE23C, Word, (Game &game, Ptr<Object_0896E9F4_1
 
 GT_FUNCTION(0x08A04570u, func_08A04570, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<Object_08A04570_3> indirect)) {
     return convert_with_handle(game, destination, a1, mode, indirect);
-}
-
-GT_FUNCTION(0x08B5358Cu, func_08B5358C, Word, (Game &game, Ptr<Object_08B53258> a0, u32, u32, u32, float)) {
-    write_record_state(game, a0);
-    return func_08B57138(game, 0xFFFFu);
 }
 
 } // namespace gt::game

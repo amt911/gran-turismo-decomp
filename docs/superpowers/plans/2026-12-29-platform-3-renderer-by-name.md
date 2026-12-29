@@ -62,13 +62,15 @@ goes through the bits that are on and calls one writer for each from a table (fo
 - `void log_list(const GuestMemory &memory, u32 list, u64 vblank)`: with `GT_LIST_LOG=FILE`, one line for each list: number, vblank, address, how many words, their FNV-1a hash of 64 bits,
   how it ended. With `GT_LIST_WORDS=N` it also writes the words of list N, with their addresses.
 
-- [ ] Test first: a list with a jump, a call and a return gives its words in the order the chip reads them; one bit changed in the part that is called changes the hash; an endless list
+- [x] Test first: a list with a jump, a call and a return gives its words in the order the chip reads them; one bit changed in the part that is called changes the hash; an endless list
   ends as `TooLong`; an address outside ends as `OutsideMemory`; a jump without a base is counted.
-- [ ] See it fail, write it, see it pass in both forms.
-- [ ] `both_forms.sh` sets `GT_LIST_LOG` and compares the two files; a difference names the first list that differs.
-- [ ] Sabotage: one bit of one command changed in `src/` (the alpha of the blending). The three routes must say which list differs first.
-- [ ] Three routes, both forms, without the fault: equal. Written down: how many lists and words each route has.
-- [ ] Commit.
+- [x] See it fail, write it, see it pass in both forms.
+- [x] `both_forms.sh` sets `GT_LIST_LOG` and compares the two files; a difference names the first list that differs.
+- [x] Sabotage: one bit of one command changed in `src/` (the alpha of the blending). The three routes must say which list differs first.
+  *Done with bit 12 of the blending command: list 16, of vblank 33, in the three of them (8,506 of 8,530 lists differ in the race).*
+- [x] Three routes, both forms, without the fault: equal. Written down: how many lists and words each route has.
+  *Race 8,530 lists and 160,882,184 words; garage 9,467 and 84,257,086; saved game 11,658 and 124,657,776. All of them end at END.*
+- [x] Commit.
 
 ## Task 2: the commands have names
 
@@ -77,44 +79,69 @@ goes through the bits that are on and calls one writer for each from a table (fo
 **Interfaces, produced:** `enum class Command : u8` with every command that the library writes, each with its evidence in a comment; `constexpr u32 command(Command which, u32 value)`, which
 puts the number in the top byte and keeps 24 bits of the value.
 
-- [ ] Test first: `command(Command::Blend, 1u) == 0x21000001u`, and one more for each group (matrix, light, fog, texture, transfer).
-- [ ] The library's bodies say `command(Command::X, …)`. No number of a command is left in them; a pytest reads the sources and fails if one appears.
-- [ ] `tools.same_code`: all `same`. What is not goes through random inputs.
-- [ ] Commit.
+- [x] Test first: `command(Command::Blend, 1u) == 0xDF000001u`, and one more for each group (matrix, light, fog, texture, transfer).
+- [x] The library's bodies say `command(Command::X, …)`. No number of a command is left in them; a pytest reads the sources and fails if one appears.
+- [x] `tools.same_code`: all `same`. What is not goes through random inputs.
+  *14 were `different`: the same results in both modes. Two of them could not be compared before the correction of `tools/equiv` in the pull request of the host by name.*
+- [x] Commit.
 
 ## Task 3: the state is one struct
 
 **Files:** create `include/gt/render/state.hpp`; modify `config/globals.tsv` (the type of `08D6CE00`), the library's sources, `include/gt/game/hot_common.hpp` (its `kGu…` constants go).
 
-**Interfaces, produced:** `struct render::State` (0x12E8 bytes) with `list` (+0x5C), `pending` (+0x6C) and the fields that Task 2's commands explain; `enum class Pending : u32`, one bit for each
-writer of the table at `08CE0E54`; `struct render::Matrices` for the two blocks at `08D6D0E0` and `08D6DE70`.
+**Interfaces, produced:** `struct render::State` (0x12F0 bytes) with `list` (+0x5C), `pending` (+0x6C) and the fields that Task 2's commands explain; `Pending`, one bit for each
+writer of the table at `08CE0E54` (an enumeration inside a struct, so that the bits can be joined with `|`); `struct render::Matrices` for the block at `08D6D0E0`.
 
-- [ ] The 15 structs become this one. A field gets its name from the command its writer sends. One that nobody explains stays `fXX`.
-- [ ] No `kGuState + 0x…` is left, checked by the same pytest.
-- [ ] `tools.same_code`, and random inputs for what is not `same`.
-- [ ] Commit.
+*Two things were not as written here. `08D6DE70` is not a second block of matrices: it is what the library keeps of the chip's own memory, in blocks of 8 KB (`render::VideoMemory`).
+And 34 generated structs described the state, not 15. `render::List`, `Light`, `Matrix`, `OpenList`, `VideoPiece` and `PieceList` came out of it too.*
+
+- [x] The structs become this one. A field gets its name from the command its writer sends. One that nobody explains stays `fXX`.
+- [x] No `kGuState + 0x…` is left, checked by the same pytest. *It also refuses the address of anything inside the state.*
+- [x] `tools.same_code`, and random inputs for what is not `same`.
+  *898 functions: 859 `same`, 12 `moved`, 27 `different`. Of these 39, 38 gave the same results at the first try, in both modes. The other was a real fault of the change:
+  `08B571F4` (the dither pattern) wrote its four commands and did not move the end of the list. It is corrected.*
+- [x] Commit.
+- Tasks 2 and 3 together, on the laptop (`e4d5c1b96` against the commit of Task 1): race 8,530 lists, garage 9,467, saved game 11,658, every one the same as before and the same in
+  both forms of the memory, with 13.1, 10.3 and 11.5 million calls to the system.
 
 ## Task 4: `render::`
 
-**Files:** create `config/render.tsv` (address, name, area, evidence), `tools/render_names.py`, `tools/tests/test_render_names.py`, and by the tool `include/gt/render/{state,matrix,light,texture,draw,transfer}.hpp`;
+**Files:** create `config/render.tsv` (address, name, result, evidence), `tools/render_names.py`, `tools/tests/test_render_names.py`, and by the tool `include/gt/render/{state,matrix,light,texture,draw,transfer}.hpp`;
 modify `config/symbol_addrs.txt`, the 188 callers. The library's sources move to `src/render/psp_lists/`.
 
 **Interfaces, produced:** `render::NAME(Game &game, …)`, inline, with the parameters of the function that it calls, which is called `PspLists_NAME`. This is the place where step 3 puts the second backend.
 
-- [ ] Tool, test first: it refuses a name used twice, a function that the game calls and has no line, a line without evidence, and a name for a function that is not in the library.
-- [ ] A ctest calls each of the 37 + 35 functions with fixed arguments, empties the pending bits and compares the numbers of the commands that come out with the table. **It is the
+- [x] The library in its own folder: its 377 functions (the other 12 of its addresses read a stream of characters and are not graphics) in 16 sources of `src/render/psp_lists/`,
+  each one a stretch of addresses. `tools.same_code` now knows a function by its address, so it follows one that changes of source or of name (four tests more; a body cannot be put
+  inside another of its source, or what comes out would depend on which others are beside it). 377 moved: 372 the same, 5 different (a helper with another namespace, other registers),
+  the 5 equal to the original with random inputs in both modes. The 247 that stay in the sources they left: the same.
+  Ruling: the struct has the name `state.hpp`, so the headers of the functions are called as the sources (`gt/render/matrices.hpp`, `gt/render/pixels.hpp`…).
+- [x] Tool, test first: it refuses a name used twice, a function that the game calls and has no line, a line without evidence, and a name for a function that is not in the library.
+  *166 functions are called by the rest of the game. 149 have a name; 17 keep their address with the reason next to it: 14 do nothing, one returns its last argument, and
+  `08B52A48` calls itself without end, in the original too (`08B52D24` calls it).*
+  Ruling: no `area` column. The area is the source where the function is, and the first line of that source says what it is.
+  Ruling: a `result` column. `void` when no caller reads what the function leaves in v0, so that a second backend does not have to give it.
+  Ruling: three forms of evidence. `writes COMMAND…` and `numbers: …` are checked by the ctest; `read: …` is what a person read in its code.
+- [x] A ctest calls each function with fixed arguments, empties the pending bits and compares the numbers of the commands that come out with the table. **It is the
   evidence of the name**, and it fails if somebody swaps two.
-- [ ] The 102 others are read one by one. Named with the reason, or left with their address and listed in the spec.
-- [ ] The callers use `render::`. `tools.same_code`: all `same`.
-- [ ] A hook put at the address of a library function is still called (test, in both forms).
-- [ ] Commit.
+  *`host/tests/render_names_test.cpp`, in both forms of the memory: 60 names by the commands and 27 by the numbers that they leave in a matrix or a point. It found two wrong names
+  (`08B52A48`, `08B52D24`) and a parameter with its meaning the other way round (`transposed`). Where two names with the same parameters write the same command, the table gives the
+  value too. Seven swaps were tried, one at a time: all of them fail the test (an eighth does not compile). The inverse of a matrix, `08B57F2C`, is one of the last 22 functions; the original's code was run apart to see
+  that it is one, and the test puts its own there.*
+- [x] The others are read one by one. Named with the reason, or left with their address and listed in the table (62 names).
+- [x] The callers use `render::`. `tools.same_code`: all `same`.
+  *3,810 functions of the sources that changed: 3,804 `same`, 6 `different`. The 6 differ only in which `render::` function the compiler left as a call; five are equal to the original with
+  random inputs, and `08C437F8` differs from it before and after in the same way (its reading position inside the data that it reads, which only a random input can do).*
+  Ruling: the numbers that go to `enable`, `disable` and `set_light` keep their value. Names for them are another step.
+- [x] A hook put at the address of a library function is still called (test, in both forms).
+- [x] Commit.
 
 ## Task 5: close
 
-- [ ] Race, garage, saved game and the first film: the three forms of comparison (before and after, both forms, sabotage), with every list equal.
-- [ ] Processor seconds of the race, five runs of each. Nothing is expected to change; it is written down.
-- [ ] Spec, `docs/agents/decomp-workflow.md`, FINDINGS, `docs/MODS.md` (a mod may call `render::`).
-- [ ] Self-review as a separate pass. Pull request with a manual test plan and a full verdict (it changes headers, so it installs every function: about 5 hours of machine).
+- [x] Race, garage, saved game and the first film: the three forms of comparison (before and after, both forms, sabotage), with every list equal.
+- [x] Processor seconds of the race, five runs of each. Nothing is expected to change; it is written down.
+- [x] Spec, `docs/agents/decomp-workflow.md`, FINDINGS, `docs/MODS.md` (a mod may call `render::`).
+- [ ] Self-review as a separate pass (done). Pull request with a manual test plan and a full verdict (it changes headers, so it installs every function: about 5 hours of machine).
 
 ## Not in this plan
 
