@@ -35,40 +35,40 @@
 **Interfaces:** `Name(address: int, name: str, owner: str, kind: str, evidence: str)`; `read_table(text) -> dict[int, Name]`; `table_text(table) -> str`. The identifier in the sources is
 `Name.identifier`: `owner_name` when there is a class (`FunctionBinding_get_class`), `name` alone when the owner is `-`.
 
-- [ ] Tests: a line has five columns; an address twice is refused with its line number; an unknown kind is refused; `table_text(read_table(t)) == t`; the identifier with and without a class.
-- [ ] See them fail, write it, see them pass, commit.
+- [x] Tests: a line has five columns; an address twice is refused with its line number; an unknown kind is refused; `table_text(read_table(t)) == t`; the identifier with and without a class.
+- [x] See them fail, write it, see them pass, commit.
 
 ## Task 2: what is wrong with a table
 
 **Interfaces:** `problems(table, defined: Mapping[int, str], others: Mapping[int, str], sources: Mapping[str, str]) -> list[str]`. `defined`: the name that each address has now in the sources; `others`: the
 names of the three other tables.
 
-- [ ] Tests, one for each: an address that no source defines; a name without evidence; a name that is not `[a-z][a-z0-9_]*` or a class that is not `[A-Z]\w*`; two equal identifiers; an address or an identifier of
+- [x] Tests, one for each: an address that no source defines; a name without evidence; a name that is not `[a-z][a-z0-9_]*` or a class that is not `[A-Z]\w*`; two equal identifiers; an address or an identifier of
   another table; an identifier that a source already uses for something else (review focus 1: a local, a field, a macro, `new`).
-- [ ] See them fail, write it, see them pass, commit.
+- [x] See them fail, write it, see them pass, commit.
 
 ## Task 3: writing the names
 
 **Interfaces:** `rename(text: str, changes: Mapping[str, str]) -> str`, whole identifiers in code and in comments; `changes_of(table, defined) -> dict[str, str]`, from the name that a source has now to the one of
 the table, or back to `func_XXXXXXXX` for one that is named by nobody any more.
 
-- [ ] Tests: a definition, a call, `&func_…`, a comment; `func_08B64654_r04` and `0x08B64654u` are left alone; twice is the same as once (3); a name that changes and one that goes (5).
-- [ ] `main`: `--check` (exit 1 and one line for each difference) and `--write` (sources, then `tools.signature_header`). It writes nothing when `problems` says something.
-- [ ] See them fail, write it, see them pass, commit.
+- [x] Tests: a definition, a call, `&func_…`, a comment; `func_08B64654_r04` and `0x08B64654u` are left alone; twice is the same as once (3); a name that changes and one that goes (5).
+- [x] `main`: `--check` (exit 1 and one line for each difference) and `--write` (sources, then `tools.signature_header`). It writes nothing when `problems` says something.
+- [x] See them fail, write it, see them pass, commit.
 
 ## Task 4: the first names
 
 About 50 functions: those that 100 or more others call. Each one read by hand, and called when its code leaves a doubt (the spec asks for this from 20 calls on; the others come in steps 3 and 5).
 
-- [ ] The list, by number of callers; the names with their evidence in the table; `--write`; `--check` is clean.
-- [ ] `tools.same_code --base origin/main` over all the sources that changed: every function `same`.
-- [ ] Sabotage: one name written by hand in a source → `--check` fails; a call changed to another function → `same_code` says `different`.
-- [ ] The conflict (4): change a source on a branch from before, merge, take main's sources, run the tool, compare with a run without conflict.
-- [ ] Commit.
+- [x] The list, by number of callers; the names with their evidence in the table; `--write`; `--check` is clean.
+- [x] `tools.same_code --base origin/main` over all the sources that changed: every function `same`.
+- [x] Sabotage: one name written by hand in a source → `--check` fails; a call changed to another function → `same_code` says `different`.
+- [x] The conflict (4): change a source on a branch from before, merge, take main's sources, run the tool, compare with a run without conflict.
+- [x] Commit.
 
 ## Task 5: how much there is
 
 **Files:** `tools/progress.py` and its test, `README.md`, `docs/agents/reverse-engineering.md` (the kinds, how to add a name), `docs/ROADMAP.md`.
 
-- [ ] Test: `tools.progress` gives the functions with a name, and apart those whose name comes from the game.
+- [x] Test: `tools.progress` gives the functions with a name, and apart those whose name comes from the game.
 - [ ] See it fail, write it, see it pass; the documents; `tools/mods_together_check.sh` on the laptop; the pull request with its verdict.

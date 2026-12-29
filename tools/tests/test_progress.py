@@ -230,3 +230,13 @@ def test_progress_reports_scripted_imports_apart(tmp_path: Path):
     lines = progress.report({0x28: 132, 0x331F60: 120}, done, None, scripted={0x28: "x", 0x999: "not decompiled"})
     assert "verified through scripted imports: 1 (weaker tier)" in lines
     assert not any("scripted" in line for line in progress.report({0x28: 132}, {0x28: "game"}, None))
+
+
+def test_progress_says_how_many_have_a_name_and_where_the_names_come_from(tmp_path: Path):
+    (tmp_path / "a.cpp").write_text("GT_FUNCTION(0x08804028u, String_copy, Word, (Game &game)) {\n}\nGT_FUNCTION(0x08804100u, func_08804100, Word, (Game &game)) {\n}\n"
+                                    "GT_FUNCTION(0x08804200u, start_race, Word, (Game &game)) {\n}\nGT_FUNCTION(0x08804300u, PspLists_draw, Word, (Game &game)) {\n}\n")
+    names = progress.names_in(tmp_path)
+    assert names == {0x28: "String_copy", 0x200: "start_race", 0x300: "PspLists_draw"}
+    sizes = dict.fromkeys((0x28, 0x100, 0x200, 0x300), 8)
+    lines = progress.report(sizes, dict.fromkeys(sizes, "game"), None, names=names, kinds={0x28: "library", 0x200: "game"})
+    assert "with a name: 3 / 4 (75.0 %): 1 of the game, 1 of a public library, 0 ours, 1 of the tables from before" in lines
