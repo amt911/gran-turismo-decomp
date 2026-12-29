@@ -97,14 +97,14 @@ GT_FUNCTION(0x08C37078u, func_08C37078, Word, (Game &game, Ptr<Object_08C36BAC> 
     return gt_core_holder_destroy(game, &temporary);
 }
 
-// Member function chain of the object a0 on *a2, ending in a tail call that receives what 0x08AA2920(t0) returned.
-GT_FUNCTION(0x08C38290u, func_08C38290, Word, (Game &game, Ptr<Object_08C38290> object, u32 a1, u32 holder, u32 a3, u32 a4)) {
-    return member_chain_tail_r519(game, object, a1, holder, a3, a4, 0x08AA2920u);
+// Member function chain of `object` on *holder, ending in a tail call that receives what 0x08AA2920(first_argument) returned.
+GT_FUNCTION(0x08C38290u, func_08C38290, Word, (Game &game, Ptr<Object_08C38290> object, u32 second_argument, u32 holder, u32 fourth_argument, u32 first_argument)) {
+    return member_chain_tail_r519(game, object, second_argument, holder, fourth_argument, first_argument, 0x08AA2920u);
 }
 
-// Member function chain of the object a0 on *a2, ending in a tail call that receives what 0x08AA29A8(t0) returned.
-GT_FUNCTION(0x08C38400u, func_08C38400, Word, (Game &game, Ptr<Object_08C38290> object, u32 a1, u32 holder, u32 a3, u32 a4)) {
-    return member_chain_tail_r519(game, object, a1, holder, a3, a4, 0x08AA29A8u);
+// Member function chain of `object` on *holder, ending in a tail call that receives what 0x08AA29A8(first_argument) returned.
+GT_FUNCTION(0x08C38400u, func_08C38400, Word, (Game &game, Ptr<Object_08C38290> object, u32 second_argument, u32 holder, u32 fourth_argument, u32 first_argument)) {
+    return member_chain_tail_r519(game, object, second_argument, holder, fourth_argument, first_argument, 0x08AA29A8u);
 }
 
 } // namespace gt::game

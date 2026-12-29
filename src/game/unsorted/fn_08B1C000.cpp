@@ -745,59 +745,61 @@ GT_FUNCTION(0x08B1DD50u, func_08B1DD50, Word, (Game &game, Ptr<Object_08B1DD50> 
     return data_08C93340;
 }
 
-// func_08B1DDEC with other constants:
-GT_FUNCTION(0x08B1DD74u, func_08B1DD74, Word, (Game &game, Ptr<Object_08B1DD74> node, u32 a1, u32 a2, u32 a3)) {
+// the same as func_08B1DDEC: fills the node and pushes it onto the global list at 0x08D68ADC
+GT_FUNCTION(0x08B1DD74u, func_08B1DD74, Word, (Game &game, Ptr<Object_08B1DD74> node, u32 first, u32 second, u32 third)) {
     constexpr u32 kListHead8ADC = &g_08D68ADC;
-    node->f0 = a3;
-    node->f4 = a2;
-    node->f8 = a1;
+    node->f0 = third;
+    node->f4 = second;
+    node->f8 = first;
     node->fC = 0u;
     node->f10 = 0u;
-    const u32 head = word(game, kListHead8ADC);
-    node->f14 = head;
+    const u32 old_head = word(game, kListHead8ADC);
+    node->f14 = old_head;
     put(game, kListHead8ADC, node);
-    return head;
+    return old_head;
 }
 
-GT_FUNCTION(0x08B1DD9Cu, func_08B1DD9C, Word, (Game &game, Ptr<Object_08B1DD9C> node, u32 a1, u32 a2, u32 a3)) {
+// fills the node and pushes it onto the global list at 0x08D68ADC (next at +0x14)
+GT_FUNCTION(0x08B1DD9Cu, func_08B1DD9C, Word, (Game &game, Ptr<Object_08B1DD9C> node, u32 first, u32 second, u32 third)) {
     constexpr u32 kListHead8ADC = &g_08D68ADC;
-    node->f0 = a3;
-    node->f4 = a2;
-    node->f8 = a1;
+    node->f0 = third;
+    node->f4 = second;
+    node->f8 = first;
     node->fC = 0u;
     node->f10 = 0u;
-    const u32 head = word(game, kListHead8ADC);
-    node->f14 = head;
+    const u32 old_head = word(game, kListHead8ADC);
+    node->f14 = old_head;
     put(game, kListHead8ADC, node);
-    return head;
+    return old_head;
 }
 
-GT_FUNCTION(0x08B1DDC4u, func_08B1DDC4, Word, (Game &game, Ptr<Object_08B1DDC4> node, u32 a1, u32 a2, u32 a3)) {
+// fills the node and pushes it onto the global list at 0x08D68ADC (next at +0x14)
+GT_FUNCTION(0x08B1DDC4u, func_08B1DDC4, Word, (Game &game, Ptr<Object_08B1DDC4> node, u32 first, u32 second, u32 third)) {
     constexpr u32 kListHead8ADC = &g_08D68ADC;
-    node->f0 = a3;
-    node->f4 = a2;
-    node->f8 = a1;
+    node->f0 = third;
+    node->f4 = second;
+    node->f8 = first;
     node->fC = 0u;
     node->f10 = 0u;
-    const u32 head = word(game, kListHead8ADC);
-    node->f14 = head;
+    const u32 old_head = word(game, kListHead8ADC);
+    node->f14 = old_head;
     put(game, kListHead8ADC, node);
-    return head;
+    return old_head;
 }
 
-// func_08B1DDEC(node, a, b, c): fills node (c, b, a, 0, 0) and pushes it onto the global list at
+// func_08B1DDEC(node, first, second, third): fills node (third, second, first, 0, 0) and pushes it onto the global list at
 // 0x08D68ADC (next at +0x14).
-GT_FUNCTION(0x08B1DDECu, func_08B1DDEC, Word, (Game &game, Ptr<Object_08B1DDEC> node, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08B1DDECu, func_08B1DDEC, Word, (Game &game, Ptr<Object_08B1DDEC> node, u32 first, u32 second, u32 third)) {
     constexpr u32 kListHead8ADC = &g_08D68ADC;
-    node->f0 = a3;
-    node->f4 = a2;
-    node->f8 = a1;
+    node->f0 = third;
+    node->f4 = second;
+    node->f8 = first;
     node->fC = 0u;
     node->f10 = 0u;
-    const u32 head = word(game, kListHead8ADC);
-    node->f14 = head;
+    const u32 old_head = word(game, kListHead8ADC);
+    node->f14 = old_head;
     put(game, kListHead8ADC, node);
-    return head;
+    return old_head;
 }
 
 GT_FUNCTION(0x08B1DE14u, func_08B1DE14, Void, (Game &)) {
@@ -1096,22 +1098,16 @@ GT_FUNCTION(0x08B1EF70u, func_08B1EF70, Float, (Game &game, Ptr<Object_08B1EDE8>
     return hot::psp_mul(converted, std::bit_cast<float>(0x2F800000u));
 }
 
-GT_FUNCTION(0x08B1EFBCu, func_08B1EFBC, Float, (Game &game, Ptr<Object_08B1EDE8> a0, float f0, float f1)) {
-    float returned = 0.0f;
-    float answer = 0.0f;
-    float kept_f20 = 0.0f;
-    float kept_f21 = 0.0f;
-    const float f20 = kept_f20;
-    const float f21 = kept_f21;
-    { GT_FRAME(0x20u);
- GT_LOCAL(u32, local_10, 0x10u);
- GT_LOCAL(u32, local_14, 0x14u); local_14 = bits_of(f21); kept_f21 = f0; local_10 = bits_of(f20); kept_f20 = f1; {
-                                                                                                                                                                                                                                          const float result = func_08B1EF70(game, a0);
-                                                                                                                                                                                                                                          answer = result;
-                                                                                                                                                                                                                                      } kept_f20 = kept_f20 - kept_f21; kept_f20 = hot::psp_mul(kept_f20, answer); returned = kept_f21 + kept_f20; }
-    kept_f21 = f21;
-    kept_f20 = f20;
-    return returned;
+// linear interpolation from `start` to `end` by what func_08B1EF70 returns for `source`
+GT_FUNCTION(0x08B1EFBCu, func_08B1EFBC, Float, (Game &game, Ptr<Object_08B1EDE8> source, float start, float end)) {
+    GT_FRAME(0x20u);
+    GT_LOCAL(u32, local_10, 0x10u);
+    GT_LOCAL(u32, local_14, 0x14u);
+    local_14 = bits_of(0.0f);
+    local_10 = bits_of(0.0f);
+    const float fraction = func_08B1EF70(game, source);
+    const float span = end - start;
+    return start + hot::psp_mul(span, fraction);
 }
 
 // func_08B1EFF8(bits) -> bits / 2^32 as a float in [0, 1) (built from the leading-zero count:

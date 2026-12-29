@@ -551,10 +551,10 @@ GT_FUNCTION(0x08A15F08u, func_08A15F08, Word, (Game &game, Ptr<Object_08A15534> 
 }
 
 // func_08A16654 with other constants:
-GT_FUNCTION(0x08A165A0u, func_08A165A0, Void, (Game &game, Ptr<Object_08A165A0> self, u32 a1, float f0, float f1)) {
-    self->f4 = f0;
-    self->f8 = f1;
-    self->f0 = a1;
+GT_FUNCTION(0x08A165A0u, func_08A165A0, Void, (Game &game, Ptr<Object_08A165A0> self, u32 owner, float direction_x, float direction_y)) {
+    self->f4 = direction_x;
+    self->f8 = direction_y;
+    self->f0 = owner;
     self->f11 = 1u;
     self->fC = 0u;
     self->f10 = 0u;
@@ -572,12 +572,11 @@ GT_FUNCTION(0x08A165A0u, func_08A165A0, Void, (Game &game, Ptr<Object_08A165A0> 
     }
 }
 
-// func_08A16654(this, owner, x, y): a layout cursor — owner, the direction (x, y) normalised ((0, 1) when
-// zero), the rest cleared, +0x11 = 1.
-GT_FUNCTION(0x08A16654u, func_08A16654, Void, (Game &game, Ptr<Object_08A16654> self, u32 a1, float f0, float f1)) {
-    self->f4 = f0;
-    self->f8 = f1;
-    self->f0 = a1;
+// A layout cursor: the owner, the direction (x, y) normalised ((1, 0) when its length is not above zero), the rest cleared, +0x11 = 1.
+GT_FUNCTION(0x08A16654u, func_08A16654, Void, (Game &game, Ptr<Object_08A16654> self, u32 owner, float direction_x, float direction_y)) {
+    self->f4 = direction_x;
+    self->f8 = direction_y;
+    self->f0 = owner;
     self->f11 = 1u;
     self->fC = 0u;
     self->f10 = 0u;
@@ -646,8 +645,8 @@ GT_FUNCTION(0x08A16DC0u, func_08A16DC0, Void, (Game &game, Ptr<Object_08A16DC0> 
     if (height < 0.0f) size->f4 = 0.0f;
 }
 
-GT_FUNCTION(0x08A16E88u, func_08A16E88, Void, (Game &game, u32, Ptr<Object_089A26AC> a1, float f0, float f1)) {
-    func_08966CF0(game, pointer_cast<Object_08965BE0>(a1), f0, f1);
+GT_FUNCTION(0x08A16E88u, func_08A16E88, Void, (Game &game, u32, Ptr<Object_089A26AC> self, float x, float y)) {
+    func_08966CF0(game, pointer_cast<Object_08965BE0>(self), x, y);
 }
 
 // func_08865F30 with other constants:
@@ -663,107 +662,108 @@ GT_FUNCTION(0x08A16EA4u, func_08A16EA4, Void, (Game &game, u32 a0)) {
     for (const u32 offset : {0xCu, 0x0u, 0x4u, 0x8u}) put(game, a0 + offset, 0u);
 }
 
-// func_08A17104(self, obj): lays out a rectangle. Six callees fill the frame: func_0896A35C(obj, sp + 4, sp + 8, 0, 0) and func_0896B7AC(obj, sp + 0xC, sp + 0x10) the float pairs {sp[4], sp[8]} and {sp[0xC], sp[0x10]}, func_08966B20(obj, sp + 0x14, sp + 0x18, sp + 0x1C, sp + 0x20) the integers i14, i18, i1C, i20, func_08967380(obj, sp + 0x24, sp + 0x28) the floats sp[0x24] and sp[0x28],
-// func_0896726C(obj, sp + 0, sp + 1) and func_089672C8(obj, sp + 2, sp + 3) the flag bytes b0..b3, and func_089670A0(obj) runs. With self floats s0..s3 = self[0], self[4], self[8], self[0xC]: ex = (s1 - s0) - ((float)i14 + sp[0xC] + (float)i18) and ey = (s3 - s2) - ((float)i1C + sp[0x10] + (float)i20) (both kept in callee-saved f20 / f21).
-// The x pair: b0 and b2 give f12 = s0 + (float)i14, f14 = (s1 - s0) - (float)(i14 + i18); b0 alone gives f12 = (s0 + ex * sp[0x24]) + (float)i14, f14 = sp[0xC]; without b0 and with 0 < ex: f12 = sp[4] raised to s0 + (float)i14 or, when it was not below it, lowered to (s1 - (float)i18) - sp[0xC] when that is below it; f14 = sp[0xC]; otherwise f12 = s0 + (float)i14, f14 = sp[0xC].
-// The y pair is the same with b1 / b3, s2 / s3, i1C / i20, ey, sp[0x28], sp[8] and sp[0x10] (f13 and f15). func_08A17014(self, obj) is then called with f12..f15 = x, y, w, h: the result is its v0.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (b2 != 0u) {`; `if (position < floor_x) {`; `if (ceiling_x < position) position = ceiling_x;`; `if (b3 != 0u) {`; `if (position < floor_y) {`; `if (ceiling_y < position) position = ceiling_y;`
+// Lays out the rectangle of `obj` inside `self`, whose x, y, z, w are the left, right, top and bottom edges. The object gives a
+// position (func_0896A35C), a size (func_0896B7AC), four integer margins (func_08966B20), two fractions (func_08967380) and four
+// flag bytes (func_0896726C, func_089672C8). On each axis: with both flags the size fills the edges less the margins; with the
+// first flag alone the free space times the fraction moves the start; without it, if there is free space, the object's own
+// position is kept between the margins; otherwise it goes at the first margin. func_08A17014 then gets x, y, width and height.
+// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch
+// targets and delay slots included): `if (end_flag_x != 0u) {`; `if (position < lowest_x) {`; `if (highest_x < position) position = highest_x;`;
+// `if (end_flag_y != 0u) {`; `if (position < lowest_y) {`; `if (highest_y < position) position = highest_y;`
 GT_FUNCTION(0x08A17104u, func_08A17104, Void, (Game &game, Ptr<Vector4> self, Ptr<Object_08808D54> obj)) {
     GT_FRAME(0x50u);
-    GT_LOCAL(u8, local_1, 1u);
-    GT_LOCAL(u8, local_2, 2u);
-    GT_LOCAL(u8, local_3, 3u);
-    GT_LOCAL(float, local_4, 4u);
-    GT_LOCAL(float, local_8, 8u);
-    GT_LOCAL(float, local_C, 0xCu);
-    GT_LOCAL(float, local_10, 0x10u);
-    GT_LOCAL(u32, local_14, 0x14u);
-    GT_LOCAL(u32, local_18, 0x18u);
-    GT_LOCAL(u32, local_1C, 0x1Cu);
-    GT_LOCAL(u32, local_20, 0x20u);
-    GT_LOCAL(float, local_24, 0x24u);
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(obj), &local_4, &local_8, 0u, 0u);
-    func_0896B7AC(game, pointer_cast<Object_08965BE0>(obj), &local_C, &local_10);
-    func_08966B20(game, obj, &local_14, &local_18, &local_1C, &local_20);
+    GT_LOCAL(u8, start_flag_y_out, 1u);
+    GT_LOCAL(u8, end_flag_x_out, 2u);
+    GT_LOCAL(u8, end_flag_y_out, 3u);
+    GT_LOCAL(float, own_x, 4u);
+    GT_LOCAL(float, own_y, 8u);
+    GT_LOCAL(float, own_width, 0xCu);
+    GT_LOCAL(float, own_height, 0x10u);
+    GT_LOCAL(u32, left_margin, 0x14u);
+    GT_LOCAL(u32, right_margin, 0x18u);
+    GT_LOCAL(u32, top_margin, 0x1Cu);
+    GT_LOCAL(u32, bottom_margin, 0x20u);
+    GT_LOCAL(float, fraction_x, 0x24u);
+    func_0896A35C(game, pointer_cast<Object_08965BE0>(obj), &own_x, &own_y, 0u, 0u);
+    func_0896B7AC(game, pointer_cast<Object_08965BE0>(obj), &own_width, &own_height);
+    func_08966B20(game, obj, &left_margin, &right_margin, &top_margin, &bottom_margin);
     const auto integer = [&](u32 offset) { return signed_of(word(game, frame.at(offset))); };
     const auto as_float = [](s32 value) { return static_cast<float>(value); };
-    const s32 i14 = integer(0x14u), i18 = integer(0x18u), i1c = integer(0x1Cu), i20 = integer(0x20u);
-    const float s0 = self->x, s1 = self->y, s2 = self->z, s3 = self->w;
-    const float ex = (s1 - s0) - ((as_float(i14) + local_C) + as_float(i18));
-    const float ey = (s3 - s2) - ((as_float(i1c) + local_10) + as_float(i20));
-    func_08967380(game, obj, address_of(local_24), frame.at(0x28u));
-    func_0896726C(game, obj, frame.at(0u), address_of(local_1));
-    func_089672C8(game, obj, address_of(local_2), address_of(local_3));
+    const s32 left = integer(0x14u), right = integer(0x18u), top = integer(0x1Cu), bottom = integer(0x20u);
+    const float left_edge = self->x, right_edge = self->y, top_edge = self->z, bottom_edge = self->w;
+    const float free_x = (right_edge - left_edge) - ((as_float(left) + own_width) + as_float(right));
+    const float free_y = (bottom_edge - top_edge) - ((as_float(top) + own_height) + as_float(bottom));
+    func_08967380(game, obj, address_of(fraction_x), frame.at(0x28u));
+    func_0896726C(game, obj, frame.at(0u), address_of(start_flag_y_out));
+    func_089672C8(game, obj, address_of(end_flag_x_out), address_of(end_flag_y_out));
     func_089670A0(game, obj);
-    const u32 b0 = u8_at(game, frame.at(0u));
-    const u32 b1 = local_1;
-    const u32 b2 = local_2;
-    const u32 b3 = local_3;
-    float x, y, w, h;
-    // x and w (f12, f14)
-    if (b0 != 0u) {
-        if (b2 != 0u) {
-            const float lo = self->x, hi = self->y;
-            const s32 total = signed_of(local_14 + local_18);
-            w = (hi - lo) - as_float(total);
-            x = lo + as_float(integer(0x14u));
+    const u32 start_flag_x = u8_at(game, frame.at(0u));
+    const u32 start_flag_y = start_flag_y_out;
+    const u32 end_flag_x = end_flag_x_out;
+    const u32 end_flag_y = end_flag_y_out;
+    float x, y, width, height;
+    if (start_flag_x != 0u) {
+        if (end_flag_x != 0u) {
+            const float start = self->x, end = self->y;
+            const s32 margins = signed_of(left_margin + right_margin);
+            width = (end - start) - as_float(margins);
+            x = start + as_float(integer(0x14u));
         } else {
-            const float step = hot::psp_mul(ex, local_24);
-            x = (self->x + step) + as_float(integer(0x14u));
-            w = local_C;
+            const float shift = hot::psp_mul(free_x, fraction_x);
+            x = (self->x + shift) + as_float(integer(0x14u));
+            width = own_width;
         }
-    } else if (0.0f < ex) {
-        float position = local_4;
-        const float floor_x = self->x + as_float(integer(0x14u));
-        w = local_C;
-        if (position < floor_x) {
-            position = floor_x;
+    } else if (0.0f < free_x) {
+        float position = own_x;
+        const float lowest_x = self->x + as_float(integer(0x14u));
+        width = own_width;
+        if (position < lowest_x) {
+            position = lowest_x;
         } else {
-            const float ceiling_x = (self->y - as_float(integer(0x18u))) - w;
-            if (ceiling_x < position) position = ceiling_x;
+            const float highest_x = (self->y - as_float(integer(0x18u))) - width;
+            if (highest_x < position) position = highest_x;
         }
         x = position;
     } else {
         x = self->x + as_float(integer(0x14u));
-        w = local_C;
+        width = own_width;
     }
-    // y and h (f13, f15)
-    if (b1 != 0u) {
-        if (b3 != 0u) {
-            const float lo = self->z, hi = self->w;
-            const s32 total = signed_of(local_1C + local_20);
-            h = (hi - lo) - as_float(total);
-            y = lo + as_float(integer(0x1Cu));
+    if (start_flag_y != 0u) {
+        if (end_flag_y != 0u) {
+            const float start = self->z, end = self->w;
+            const s32 margins = signed_of(top_margin + bottom_margin);
+            height = (end - start) - as_float(margins);
+            y = start + as_float(integer(0x1Cu));
         } else {
-            const float step = hot::psp_mul(ey, float_at(game, frame.at(0x28u)));
-            y = (self->z + step) + as_float(integer(0x1Cu));
-            h = local_10;
+            const float shift = hot::psp_mul(free_y, float_at(game, frame.at(0x28u)));
+            y = (self->z + shift) + as_float(integer(0x1Cu));
+            height = own_height;
         }
-    } else if (0.0f < ey) {
-        float position = local_8;
-        const float floor_y = self->z + as_float(integer(0x1Cu));
-        h = local_10;
-        if (position < floor_y) {
-            position = floor_y;
+    } else if (0.0f < free_y) {
+        float position = own_y;
+        const float lowest_y = self->z + as_float(integer(0x1Cu));
+        height = own_height;
+        if (position < lowest_y) {
+            position = lowest_y;
         } else {
-            const float ceiling_y = (self->w - as_float(integer(0x20u))) - h;
-            if (ceiling_y < position) position = ceiling_y;
+            const float highest_y = (self->w - as_float(integer(0x20u))) - height;
+            if (highest_y < position) position = highest_y;
         }
         y = position;
     } else {
         y = self->z + as_float(integer(0x1Cu));
-        h = local_10;
+        height = own_height;
     }
-    func_08A17014(game, self, obj, x, y, w, h);
+    func_08A17014(game, self, obj, x, y, width, height);
 }
 
-// func_08A17414(this, a, b, c, d): stores the four floats, then func_08A17104 with the same arguments.
-GT_FUNCTION(0x08A17414u, func_08A17414, Void, (Game &game, Ptr<Vector4> self, Ptr<Object_08808D54> a1, float f0, float f1, float f2, float f3)) {
-    self->w = f3;
-    self->x = f0;
-    self->y = f1;
-    self->z = f2;
-    func_08A17104(game, self, a1);
+// func_08A17414(self, obj, x, y, z, w): stores the four floats, then func_08A17104 with self and obj.
+GT_FUNCTION(0x08A17414u, func_08A17414, Void, (Game &game, Ptr<Vector4> self, Ptr<Object_08808D54> obj, float x, float y, float z, float w)) {
+    self->w = w;
+    self->x = x;
+    self->y = y;
+    self->z = z;
+    func_08A17104(game, self, obj);
 }
 
 GT_FUNCTION(0x08A17704u, func_08A17704, Void, (Game &game)) {

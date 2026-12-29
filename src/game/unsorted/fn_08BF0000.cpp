@@ -77,12 +77,14 @@ GT_FUNCTION(0x08BF087Cu, func_08BF087C, Word, (Game &game, Ptr<Object_08BF087C> 
     return g_08D76B38;
 }
 
-GT_FUNCTION(0x08BF0898u, func_08BF0898, Word, (Game &game, u32 a0, Ptr<Object_0898DA18_1> a1, u32 a2)) {
-    return func_0898DA18(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_0898DA18 for the object that starts 0x38 bytes before `part`
+GT_FUNCTION(0x08BF0898u, func_08BF0898, Word, (Game &game, u32 part, Ptr<Object_0898DA18_1> pointer, u32 argument_value)) {
+    return func_0898DA18(game, part - 0x38u, pointer, argument_value);
 }
 
-GT_FUNCTION(0x08BF08A0u, func_08BF08A0, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    return func_0898DA54(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_0898DA54 for the object that starts 0x38 bytes before `part`
+GT_FUNCTION(0x08BF08A0u, func_08BF08A0, Word, (Game &game, u32 part, u32 first, u32 second)) {
+    return func_0898DA54(game, part - 0x38u, first, second);
 }
 
 // func_XXXXXXXX (empty container accessor): see get_empty_container (guard, object, destructor).
@@ -138,8 +140,9 @@ GT_FUNCTION(0x08BF0960u, func_08BF0960, Word, (Game &game, Ptr<Object_08BF0960> 
     return g_08D76B60;
 }
 
-GT_FUNCTION(0x08BF097Cu, func_08BF097C, Word, (Game &game, u32 a0, Ptr<Object_08993278_1> a1, u32 a2)) {
-    return func_08993278(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_08993278 for the object that starts 0x38 bytes before `part`
+GT_FUNCTION(0x08BF097Cu, func_08BF097C, Word, (Game &game, u32 part, Ptr<Object_08993278_1> pointer, u32 argument_value)) {
+    return func_08993278(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BF0984u, func_08BF0984, Word, (Game &game, Ptr<Object_08BF0960> self, u32 a1, Ptr<Object_08BF0984_2> pair)) {
@@ -196,8 +199,9 @@ GT_FUNCTION(0x08BF0A48u, func_08BF0A48, Word, (Game &game, Ptr<Object_08BF0A48> 
     return g_08D76B88;
 }
 
-GT_FUNCTION(0x08BF0A64u, func_08BF0A64, Word, (Game &game, u32 a0, Ptr<Object_089950FC_1> a1, u32 a2)) {
-    return func_089950FC(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089950FC for the object that starts 0x38 bytes before `part`
+GT_FUNCTION(0x08BF0A64u, func_08BF0A64, Word, (Game &game, u32 part, Ptr<Object_089950FC_1> pointer, u32 argument_value)) {
+    return func_089950FC(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BF0A6Cu, func_08BF0A6C, Word, (Game &game, Ptr<Object_08BF0A48> self, u32 a1, Ptr<Object_08BF0A6C_2> pair)) {
@@ -314,8 +318,9 @@ GT_FUNCTION(0x08BF0BB0u, func_08BF0BB0, Word, (Game &game, Ptr<Object_08BF0BB0> 
     return g_08D76BB0;
 }
 
-GT_FUNCTION(0x08BF0BCCu, func_08BF0BCC, Word, (Game &game, u32 a0, Ptr<Object_08995EA0_1> a1, u32 a2)) {
-    return func_08995EA0(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_08995EA0 for the object that starts 0x38 bytes before `part`
+GT_FUNCTION(0x08BF0BCCu, func_08BF0BCC, Word, (Game &game, u32 part, Ptr<Object_08995EA0_1> pointer, u32 argument_value)) {
+    return func_08995EA0(game, part - 0x38u, pointer, argument_value);
 }
 
 // func_XXXXXXXX (node initialiser): see node_init_then (the tail target).
@@ -720,8 +725,9 @@ GT_FUNCTION(0x08BF3334u, func_08BF3334, Word, (Game &game, Ptr<Object_08BF3334> 
     return g_08D76BD8;
 }
 
-GT_FUNCTION(0x08BF3350u, func_08BF3350, Word, (Game &game, u32 a0, Ptr<Object_08999708_1> a1, u32 a2)) {
-    return func_08999708(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_08999708 for the object that starts 0x38 bytes before `part`
+GT_FUNCTION(0x08BF3350u, func_08BF3350, Word, (Game &game, u32 part, Ptr<Object_08999708_1> pointer, u32 argument_value)) {
+    return func_08999708(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BF3358u, func_08BF3358, Word, (Game &game, Ptr<Object_08BF3334> self, u32 a1, Ptr<Object_08BF3358_2> pair)) {
@@ -794,8 +800,9 @@ GT_FUNCTION(0x08BF346Cu, func_08BF346C, Word, (Game &game, Ptr<Object_08BF346C> 
     return g_08D76C00;
 }
 
-GT_FUNCTION(0x08BF3488u, func_08BF3488, Word, (Game &game, u32 a0, Ptr<Object_0899AA2C_1> a1, u32 a2)) {
-    return func_0899AA2C(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_0899AA2C for the object that starts 0x38 bytes before `part`
+GT_FUNCTION(0x08BF3488u, func_08BF3488, Word, (Game &game, u32 part, Ptr<Object_0899AA2C_1> pointer, u32 argument_value)) {
+    return func_0899AA2C(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BF3490u, func_08BF3490, Word, (Game &game, Ptr<Object_08BF346C> self, u32 a1, Ptr<Object_08BF3490_2> pair)) {

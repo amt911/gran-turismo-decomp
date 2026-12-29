@@ -442,8 +442,8 @@ GT_FUNCTION(0x08AB5518u, func_08AB5518, Word, (Game &game, Ptr<Object_08AB5518> 
     return func_08C37B5C(game, a0, a1);
 }
 
-GT_FUNCTION(0x08AB5520u, func_08AB5520, Word, (Game &game, Ptr<Object_08AB5520> a0, u32 a1, u32 a2, u32 a3)) {
-    return func_08C37BB4(game, a0, a1, a2, a3);
+GT_FUNCTION(0x08AB5520u, func_08AB5520, Word, (Game &game, Ptr<Object_08AB5520> object, u32 first, u32 low_word, u32 high_word)) {
+    return func_08C37BB4(game, object, first, low_word, high_word);
 }
 
 GT_FUNCTION(0x08AB5528u, func_08AB5528, Word, (Game &game, Ptr<Object_08AB5528> a0, u32 a1)) {
@@ -459,8 +459,8 @@ GT_FUNCTION(0x08AB5538u, func_08AB5538, Word, (Game &game, Ptr<Object_08AB5538> 
     return func_08C37CC0(game, a0, a1);
 }
 
-GT_FUNCTION(0x08AB5540u, func_08AB5540, Word, (Game &game, Ptr<Object_08AB5540> a0, u32 a1, u32 a2, u32 a3)) {
-    return func_08C37D18(game, a0, a1, a2, a3);
+GT_FUNCTION(0x08AB5540u, func_08AB5540, Word, (Game &game, Ptr<Object_08AB5540> object, u32 first, u32 low_word, u32 high_word)) {
+    return func_08C37D18(game, object, first, low_word, high_word);
 }
 
 // func_08AA1E6C with other constants:
@@ -469,8 +469,8 @@ GT_FUNCTION(0x08AB5548u, func_08AB5548, Word, (Game &game, Ptr<Object_08AB5538> 
     return func_08C37CC0(game, a0, std::bit_cast<u32>(f0));
 }
 
-GT_FUNCTION(0x08AB5550u, func_08AB5550, Word, (Game &game, Ptr<Object_08AB5540> a0, u32 a1, u32 a2, u32 a3)) {
-    return func_08C37D18(game, a0, a1, a2, a3);
+GT_FUNCTION(0x08AB5550u, func_08AB5550, Word, (Game &game, Ptr<Object_08AB5540> object, u32 first, u32 low_word, u32 high_word)) {
+    return func_08C37D18(game, object, first, low_word, high_word);
 }
 
 GT_FUNCTION(0x08AB5558u, func_08AB5558, Word, (Game &game, u32 phase, u32 priority)) {

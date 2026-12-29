@@ -24,12 +24,12 @@ GT_FUNCTION(0x08C73368u, func_08C73368, Word, (Game &game, u32 out, Ptr<Object_0
     return out;
 }
 
-// First index from a2 on whose byte differs from the character a1 in the string a0 points to (length at -0xC), or -1.
-GT_FUNCTION(0x08C73830u, func_08C73830, Word, (Game &game, Ptr<Object_08C73830> a0, u32 a1, u32 a2)) {
-    const u32 text = a0->f0;
+// First index from `start` on whose byte differs from the character `skipped` in the string `string` points to (length at -0xC), or -1.
+GT_FUNCTION(0x08C73830u, func_08C73830, Word, (Game &game, Ptr<Object_08C73830> string, u32 skipped, u32 start)) {
+    const u32 text = string->f0;
     const u32 length = word(game, text - 0xCu);
-    const s32 character = static_cast<s8>(a1);
-    for (u32 index = a2; index < length; ++index) {
+    const s32 character = static_cast<s8>(skipped);
+    for (u32 index = start; index < length; ++index) {
         if (s8_at(game, text + index) != character) {
             return index;
         }
@@ -44,21 +44,21 @@ GT_FUNCTION(0x08C73F80u, func_08C73F80, Word, (Game &game, Ptr<Object_08C73F80> 
     return block + 0xCu;
 }
 
-// Stores in *a0 the result of 0x08C746F0(a1, a2 as a signed byte, a3).
-GT_FUNCTION(0x08C747B4u, func_08C747B4, Word, (Game &game, Ptr<u32> out, u32 a1, u32 a2, u32)) {
+// Stores in `*out` the result of 0x08C746F0(count, `value` as a signed byte).
+GT_FUNCTION(0x08C747B4u, func_08C747B4, Word, (Game &game, Ptr<u32> out, u32 count, u32 value, u32)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    const u32 byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(a2)));
-    *out = (result = func_08C746F0(game, a1, byte));
+    const u32 byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(value)));
+    *out = (result = func_08C746F0(game, count, byte));
     return result;
 }
 
-// Stores in *a0 the result of 0x08C746F0(a1, a2 as a signed byte, a3).
-GT_FUNCTION(0x08C747E8u, func_08C747E8, Word, (Game &game, Ptr<u32> out, u32 a1, u32 a2, u32)) {
+// Stores in `*out` the result of 0x08C746F0(count, `value` as a signed byte).
+GT_FUNCTION(0x08C747E8u, func_08C747E8, Word, (Game &game, Ptr<u32> out, u32 count, u32 value, u32)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    const u32 byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(a2)));
-    *out = (result = func_08C746F0(game, a1, byte));
+    const u32 byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(value)));
+    *out = (result = func_08C746F0(game, count, byte));
     return result;
 }
 

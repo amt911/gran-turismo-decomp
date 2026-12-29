@@ -86,22 +86,22 @@ GT_FUNCTION(0x089E519Cu, func_089E519C, Word, (Game &game, u32 mode, u32 argumen
     return func_08B28DC4(game, &g_08CF575C);
 }
 
-// 0x08B6C158 (a0/a1 = the 64-bit value, a2/a3 = a second one): the three-range polynomial described at the top.
-GT_FUNCTION(0x08B6C158u, func_08B6C158, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const DoubleWord value{a0, a1};   // s4, s5
-    const DoubleWord other{a2, a3};   // sp+0x10, sp+0x14
+// The cosine of the double `low`/`high`, corrected by the second double: the three-range polynomial described at the top.
+GT_FUNCTION(0x08B6C158u, func_08B6C158, DoubleWord, (Game &game, u32 low, u32 high, u32 tail_low, u32 tail_high)) {
+    const DoubleWord value{low, high};
+    const DoubleWord tail{tail_low, tail_high};
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    const u32 magnitude = insert_bits(value.high, 0u, 31u, 1u);   // s2: `ins s2, zero, 31, 1`
-    const bool small_constant_maybe = !(0x3E3FFFFFu < magnitude);
-    // 0x08B71DC8: the odd/even classification; a zero answer returns the constant pair at 0x08CB6818 unchanged.
-    if (small_constant_maybe && func_08B71DC8(game, value.low, value.high) == 0u) {
-        const DoubleWord answer = (DoubleWord{g_08CB6818, g_08CB681C});
-        return pair(answer.low, answer.high);
+    const u32 magnitude = insert_bits(value.high, 0u, 31u, 1u);  // the high word without its sign
+    const bool tiny = !(0x3E3FFFFFu < magnitude);
+    // A tiny value for which 0x08B71DC8 answers zero returns the constant pair at 0x08CB6818 unchanged.
+    if (tiny && func_08B71DC8(game, value.low, value.high) == 0u) {
+        const DoubleWord one = (DoubleWord{g_08CB6818, g_08CB681C});
+        return pair(one.low, one.high);
     }
-    // The eleven-step polynomial in value*value (0x08B6C1D4-0x08B6C2D4).
-    const DoubleWord square = double_operation(game, 0x08B71394u, value, value);  // s0, s1
+    // The polynomial in value*value.
+    const DoubleWord square = double_operation(game, 0x08B71394u, value, value);
     DoubleWord series = double_operation(game, 0x08B71394u, square, (DoubleWord{g_08CB6820, g_08CB6824}));
     series = double_operation(game, 0x08B71328u, series, (DoubleWord{g_08CB6828, g_08CB682C}));
     series = double_operation(game, 0x08B71394u, square, series);
@@ -112,38 +112,37 @@ GT_FUNCTION(0x08B6C158u, func_08B6C158, DoubleWord, (Game &game, u32 a0, u32 a1,
     series = double_operation(game, 0x08B712B0u, series, (DoubleWord{g_08CB6840, g_08CB6844}));
     series = double_operation(game, 0x08B71394u, square, series);
     series = double_operation(game, 0x08B71328u, series, (DoubleWord{g_08CB6848, g_08CB684C}));
-    series = double_operation(game, 0x08B71394u, square, series);  // s6, s7
+    series = double_operation(game, 0x08B71394u, square, series);
     DoubleWord result;
     if (magnitude <= 0x3FD33332u) {
-        // 0x08B6C3EC: the small-magnitude branch.
-        const DoubleWord first = double_operation(game, 0x08B71394u, square, (DoubleWord{g_08CB6850, g_08CB6854}));
-        const DoubleWord scaled = double_operation(game, 0x08B71394u, square, series);
-        const DoubleWord product = double_operation(game, 0x08B71394u, value, other);
-        const DoubleWord moved = double_operation(game, 0x08B712B0u, scaled, product);
-        const DoubleWord shifted = double_operation(game, 0x08B712B0u, first, moved);
-        result = double_operation(game, 0x08B712B0u, (DoubleWord{g_08CB6818, g_08CB681C}), shifted);
+        // The small-magnitude branch.
+        const DoubleWord half_square = double_operation(game, 0x08B71394u, square, (DoubleWord{g_08CB6850, g_08CB6854}));
+        const DoubleWord higher_terms = double_operation(game, 0x08B71394u, square, series);
+        const DoubleWord cross = double_operation(game, 0x08B71394u, value, tail);
+        const DoubleWord correction = double_operation(game, 0x08B712B0u, higher_terms, cross);
+        const DoubleWord below_one = double_operation(game, 0x08B712B0u, half_square, correction);
+        result = double_operation(game, 0x08B712B0u, (DoubleWord{g_08CB6818, g_08CB681C}), below_one);
     } else {
-        // 0x08B6C2F0: the other two share their tail; only the saved constant pair and the subtracted pair differ.
-        DoubleWord saved_pair;   // sp+0x0 / sp+0x4
-        DoubleWord stored_pair;  // s2 / s3
+        // The other two ranges share their tail; only the part taken from half the square and what is left of one differ.
+        DoubleWord remainder_of_one;
+        DoubleWord shift;
         if (magnitude <= 0x3FE90000u) {
-            // 0x08B6C4A8: the constant's exponent drops by 0x200000 and 0x08CB6818 moves into the saved slot.
-            // The pair goes through the frame: 0x08B6C4AC/(0x08B6C4B0) store it, 0x08B6C4BC/(0x08B6C4C0) load it back.
+            // The shift is the value's high word with the exponent lowered by 2; it goes through the frame.
             local_8 = 0u;
             local_C = magnitude + 0xFFE00000u;
-            stored_pair = DoubleWord{local_8, local_C};
-            saved_pair = double_operation(game, 0x08B712B0u, (DoubleWord{g_08CB6818, g_08CB681C}), stored_pair);
+            shift = DoubleWord{local_8, local_C};
+            remainder_of_one = double_operation(game, 0x08B712B0u, (DoubleWord{g_08CB6818, g_08CB681C}), shift);
         } else {
-            stored_pair = (DoubleWord{g_08CB6858, g_08CB685C});
-            saved_pair = (DoubleWord{g_08CB6860, g_08CB6864});
+            shift = (DoubleWord{g_08CB6858, g_08CB685C});
+            remainder_of_one = (DoubleWord{g_08CB6860, g_08CB6864});
         }
-        const DoubleWord first = double_operation(game, 0x08B71394u, square, (DoubleWord{g_08CB6850, g_08CB6854}));
-        const DoubleWord restored = double_operation(game, 0x08B712B0u, first, stored_pair);
-        const DoubleWord scaled = double_operation(game, 0x08B71394u, square, series);
-        const DoubleWord product = double_operation(game, 0x08B71394u, value, other);
-        const DoubleWord moved = double_operation(game, 0x08B712B0u, scaled, product);
-        const DoubleWord shifted = double_operation(game, 0x08B712B0u, restored, moved);
-        result = double_operation(game, 0x08B712B0u, saved_pair, shifted);
+        const DoubleWord half_square = double_operation(game, 0x08B71394u, square, (DoubleWord{g_08CB6850, g_08CB6854}));
+        const DoubleWord shifted_half = double_operation(game, 0x08B712B0u, half_square, shift);
+        const DoubleWord higher_terms = double_operation(game, 0x08B71394u, square, series);
+        const DoubleWord cross = double_operation(game, 0x08B71394u, value, tail);
+        const DoubleWord correction = double_operation(game, 0x08B712B0u, higher_terms, cross);
+        const DoubleWord below = double_operation(game, 0x08B712B0u, shifted_half, correction);
+        result = double_operation(game, 0x08B712B0u, remainder_of_one, below);
     }
     return pair(result.low, result.high);
 }

@@ -201,9 +201,9 @@ GT_FUNCTION(0x08B41560u, func_08B41560, Word, (Game &game, Ptr<Object_08B08450> 
 }
 
 // Calls func_08B41954 with its two arguments swapped.
-GT_FUNCTION(0x08B41AD0u, func_08B41AD0, Word, (Game &game, Ptr<Object_08B41954_1> first, Ptr<Object_08B08450> second, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+GT_FUNCTION(0x08B41AD0u, func_08B41AD0, Word, (Game &game, Ptr<Object_08B41954_1> first, Ptr<Object_08B08450> second, u32 extra_1, u32 extra_2, u32 extra_3, u32 extra_4, u32 extra_5, u32 extra_6)) {
     GT_FRAME(0x10u);
-    return func_08B41954(game, second, first, a2, a3, a4, a5, a6, a7);
+    return func_08B41954(game, second, first, extra_1, extra_2, extra_3, extra_4, extra_5, extra_6);
 }
 
 // 0x08B41FAC (a0 = object with a table at +0x8DC, a1 = a key): 0x08B3F3C8(+0x8DC) answers the first node; each node's word

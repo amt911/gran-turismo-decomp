@@ -80,28 +80,28 @@ GT_FUNCTION(0x08A32BC8u, func_08A32BC8, Word, (Game &game, Ptr<Object_08A32BC8> 
     return func_08C1ABE0(game, member, 0u, a1);
 }
 
-// Stores the seven fields of the record (argument 0) from arguments 1 to 7.
-GT_FUNCTION(0x08A33410u, func_08A33410, Void, (Game &game, Ptr<Object_08A33410> record, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    record->f1C = a7;
-    record->f14 = a1;
-    record->f16 = a2;
-    record->f17 = a3;
-    record->f18 = a4;
-    record->f19 = a5;
-    record->f1A = a6;
+// Stores the seven fields of the record.
+GT_FUNCTION(0x08A33410u, func_08A33410, Void, (Game &game, Ptr<Object_08A33410> record, u32 field_14, u32 field_16, u32 field_17, u32 field_18, u32 field_19, u32 field_1a, u32 field_1c)) {
+    record->f1C = field_1c;
+    record->f14 = field_14;
+    record->f16 = field_16;
+    record->f17 = field_17;
+    record->f18 = field_18;
+    record->f19 = field_19;
+    record->f1A = field_1a;
 }
 
-// Copies the seven fields of the record (argument 0) into the out pointers in arguments 1 to 7.
-GT_FUNCTION(0x08A33430u, func_08A33430, Word, (Game &game, Ptr<Object_08A33430> record, Ptr<u32> a1, Ptr<u32> a2, Ptr<u32> a3, Ptr<u32> a4, Ptr<u32> a5, Ptr<u32> a6, Ptr<Object_08A33430_7> a7)) {
-    *a1 = static_cast<u32>(record->f14);
-    *a2 = record->f16;
-    *a3 = record->f17;
-    *a4 = record->f18;
-    *a5 = record->f19;
-    *a6 = record->f1A;
-    const u32 last = record->f1C;
-    a7->f0 = last;
-    return last;
+// Copies the seven fields of the record into the out pointers.
+GT_FUNCTION(0x08A33430u, func_08A33430, Word, (Game &game, Ptr<Object_08A33430> record, Ptr<u32> out_14, Ptr<u32> out_16, Ptr<u32> out_17, Ptr<u32> out_18, Ptr<u32> out_19, Ptr<u32> out_1a, Ptr<Object_08A33430_7> out_1c)) {
+    *out_14 = static_cast<u32>(record->f14);
+    *out_16 = record->f16;
+    *out_17 = record->f17;
+    *out_18 = record->f18;
+    *out_19 = record->f19;
+    *out_1a = record->f1A;
+    const u32 field_1c = record->f1C;
+    out_1c->f0 = field_1c;
+    return field_1c;
 }
 
 // Builds a new 0x24-byte object, wraps it in a temporary smart pointer and assigns that to the holder in argument 0.

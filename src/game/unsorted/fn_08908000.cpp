@@ -374,62 +374,64 @@ GT_FUNCTION(0x08909C74u, func_08909C74, Word, (Game &game, Ptr<Object_08909C74> 
 }
 
 // 0x08909C84 (a0 = object): v0 = (0x08909B60(a0) - word at +0x34) >> 4, logical — the number of 16-byte entries between two pointers.
-GT_FUNCTION(0x08909C84u, func_08909C84, Word, (Game &game, Ptr<Object_08909B60> self, float f0, float f1, float f2)) {
+GT_FUNCTION(0x08909C84u, func_08909C84, Word, (Game &game, Ptr<Object_08909B60> self, float x, float y, float z)) {
     GT_FRAME(0x10u);
-    return (func_08909B60(game, self, f0, f1, f2) - self->f34) >> 4;
+    return (func_08909B60(game, self, x, y, z) - self->f34) >> 4;
 }
 
-// func_08909CB4(header = a0): rebases the pointers of a block that was built at another address. delta = header - header[4]; header[4] = header; header[0x14] += delta (the table of count = (h[0x10] as u16) * (h[0x12] as u16) entries, signed count above zero);
-// every non-zero table entry gets + delta and is the head of a zero-terminated chain of words that each get + delta too; then header[0x34] += delta and header[0x30] entries of 16 bytes each starting there have their first word += delta. v0 = the last value stored.
-// Branches the routes do not take (checked against the asm by hand): a product <= 0 (no table), a zero table entry, an empty chain and a header[0x30] of zero; every compared case had a table with non-empty chains.
+// func_08909CB4(header = a0): rebases the pointers of a block that was built at another address. delta = header - header[4]; header[4] = header;
+// header[0x14] += delta (the table of count = (h[0x10] as u16) * (h[0x12] as u16) entries, signed count above zero);
+// every non-zero table entry gets + delta and is the head of a zero-terminated chain of words that each get + delta too; then header[0x34] += delta and
+// header[0x30] entries of 16 bytes each starting there have their first word += delta. v0 = the last value stored.
+// Branches the routes do not take (checked against the asm by hand): a product <= 0 (no table), a zero table entry, an empty chain and a header[0x30] of
+// zero; every compared case had a table with non-empty chains.
 GT_FUNCTION(0x08909CB4u, func_08909CB4, Void, (Game &game, Ptr<Object_08909CB4> header)) {
-    u32 t1 = header->f10;
-    u32 t0 = header->f12;
+    u32 first_count = header->f10;
+    u32 second_count = header->f12;
     const Ptr<Object_08909CB4> old_base = header->f4;
-    Ptr<Object_08909CB4_entry> table = header->f14;
+    const Ptr<Object_08909CB4_entry> old_table = header->f14;
     header->f4 = header;
     const u32 delta = header - old_base;
-    table = delta + table;
-    const u32 product = t1 * t0;
-    header->f14 = table;  // the delay slot of the bgtz
-    u32 v0;
-    if (signed_of(product) > 0) {
+    Ptr<Object_08909CB4_entry> table = delta + old_table;
+    const u32 count = first_count * second_count;
+    header->f14 = table;
+    if (signed_of(count) > 0) {
         u32 index = 0u;
         for (;;) {
             const Ptr<Object_08909CB4_entry> entry = table + (index << 2);
-            v0 = entry->f0;
-            if (v0 != 0u) {
-                Ptr<u32> chain = delta + v0;
+            const u32 head = entry->f0;
+            if (head != 0u) {
+                Ptr<u32> chain = delta + head;
                 entry->f0 = chain;
-                v0 = *chain;
-                if (v0 != 0u) {
+                u32 link = *chain;
+                if (link != 0u) {
                     do {
-                        *chain = delta + v0;
+                        *chain = delta + link;
                         ++chain;
-                        v0 = *chain;
-                    } while (v0 != 0u);
+                        link = *chain;
+                    } while (link != 0u);
                 }
-                t1 = header->f10;
-                t0 = header->f12;
+                first_count = header->f10;
+                second_count = header->f12;
             }
             ++index;
-            if (!(signed_of(index) < signed_of(t0 * t1))) break;
-            table = header->f14;  // the delay slot of the bnel
+            if (!(signed_of(index) < signed_of(second_count * first_count))) break;
+            table = header->f14;
         }
     }
-    v0 = header->f34;
-    const u32 entries = header->f30;
-    v0 = delta + v0;
-    header->f34 = v0;
-    if (entries == 0u) {
+    const u32 old_blocks = header->f34;
+    const u32 blocks = header->f30;
+    const u32 first_block = delta + old_blocks;
+    header->f34 = first_block;
+    if (blocks == 0u) {
         return;
     }
-    Ptr<Object_08909CB4_cursor> cursor = v0;
-    for (u32 i = 1u;; ++i) {
-        v0 = delta + cursor->f0;
-        cursor->f0 = v0;
+    Ptr<Object_08909CB4_cursor> cursor = first_block;
+    for (u32 done = 1u;; ++done) {
+        const u32 moved = delta + cursor->f0;
+        cursor->f0 = moved;
         ++cursor;
-        if (entries == i) break;
+        if (blocks == done) break;
     }
 }
 
@@ -438,11 +440,11 @@ GT_FUNCTION(0x0890AE5Cu, func_0890AE5C, Void, (Game &game, u32 a0)) {
 }
 
 // 0x0890AE68 (a0 = a word stored in the opposite byte order): v0 = 1 when its byteswap equals 0x08B29E88(0), else 0.
-GT_FUNCTION(0x0890AE68u, func_0890AE68, Word, (Game &game, Ptr<Object_0890AE68> a0, Ptr<u8> a1, u32 a2)) {
+GT_FUNCTION(0x0890AE68u, func_0890AE68, Word, (Game &game, Ptr<Object_0890AE68> self, Ptr<u8> buffer, u32 length)) {
     GT_FRAME(0x10u);
-    const u32 stored = a0->f0;
-    const u32 answer = gt_game_crc32(game, 0u, a1, a2);
-    return (__builtin_bswap32(stored) ^ answer) < 1u ? 1u : 0u;
+    const u32 stored = self->f0;
+    const u32 crc = gt_game_crc32(game, 0u, buffer, length);
+    return (__builtin_bswap32(stored) ^ crc) < 1u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x0890AE9Cu, func_0890AE9C, Void, (Game &)) {

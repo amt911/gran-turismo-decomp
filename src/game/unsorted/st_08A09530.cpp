@@ -177,17 +177,17 @@ GT_FUNCTION(0x08A0A5A0u, func_08A0A5A0, Word, (Game &game, Ptr<Object_08A0761C> 
     return func_08A0761C(game, self);
 }
 
-// Passes the result of 0x0896422C to 0x08B2A034 together with the original a1, a2 and a3.
-GT_FUNCTION(0x08A0AD9Cu, func_08A0AD9C, Void, (Game &game, u32 a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3)) {
-    const Ptr<float> first = a1;
-    const Ptr<float> second = a2;
-    const Ptr<float> third = a3;
-    u32 found = 0u;
+// Passes the result of 0x0896422C for `color` to 0x08B2A034, which gets the three output pointers.
+GT_FUNCTION(0x08A0AD9Cu, func_08A0AD9C, Void, (Game &game, u32 color, Ptr<float> hue_out, Ptr<float> saturation_out, Ptr<float> value_out)) {
+    const Ptr<float> hue = hue_out;
+    const Ptr<float> saturation = saturation_out;
+    const Ptr<float> value = value_out;
+    u32 converted = 0u;
     {
         GT_FRAME(0x10u);
-        found = func_0896422C(game, a0);
+        converted = func_0896422C(game, color);
     }
-    func_08B2A034(game, found, first, second, third);
+    func_08B2A034(game, converted, hue, saturation, value);
 }
 
 // When mode (a2) is 2, reads a target object from args (a3), stores a value in its +0x1C and replaces the weak

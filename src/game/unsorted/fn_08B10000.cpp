@@ -24,31 +24,27 @@ namespace gt::game {
 
 using namespace structured;
 
-// 0x08B100A4: 0x08B10048(a0, a1, out, a2 & 0xFF) with two zeroed words on the stack; v0 is the callee's.
-GT_FUNCTION(0x08B100A4u, func_08B100A4, Word, (Game &game, u32 a0, u32 a1, u32 a2_given)) {
+// Calls 0x08B10048 with two zeroed words on the stack and the low byte of `flags`.
+GT_FUNCTION(0x08B100A4u, func_08B100A4, Word, (Game &game, u32 value0, u32 value1, u32 flags)) {
     GT_FRAME(0x20u);
-    const u32 out = frame.at(0u);
-    const u32 a2 = a2_given & 0xFFu;
-    put(game, out, 0u);
-    put(game, out + 4u, 0u);
-    return func_08B10048(game, a0, a1, out, a2);
+    const u32 zeroed = frame.at(0u);
+    const u32 flags_byte = flags & 0xFFu;
+    put(game, zeroed, 0u);
+    put(game, zeroed + 4u, 0u);
+    return func_08B10048(game, value0, value1, zeroed, flags_byte);
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// 0x08B100D0 (a0 = destination, a1 / a2 handed on, a3 = a byte flag): zero a four-word header at sp, let
-// 0x08B0F4E0(sp + 0x10, a1, a2, sp, flag) build a 0x3C-byte object at sp+0x10, and copy it to a0 (the asm copies
-// 0x30 bytes four words at a time and then the three words at +0x30 / +0x34 / +0x38 in the order +0x38, +0x00,
-// +0x04). v0 = a0. No branches.
-GT_FUNCTION(0x08B100D0u, func_08B100D0, Void, (Game &game, u32 destination, u32 a1, u32 a2, u32 a3)) {
-    const u32 flag = a3 & 0xFFu;
+// Builds a 0x3C-byte object on the stack with 0x08B0F4E0, from an empty four-word header, and copies it to `destination`.
+GT_FUNCTION(0x08B100D0u, func_08B100D0, Void, (Game &game, u32 destination, u32 key, u32 pair, u32 flag)) {
+    const u32 flag_byte = flag & 0xFFu;
     GT_FRAME(0x60u);
-    GT_LOCAL(Object_08B0F264_4, local_0, 0u);
+    GT_LOCAL(Object_08B0F264_4, header, 0u);
     const u32 built = frame.at(0x10u);
-    local_0.f0 = 0u;
-    local_0.f4 = 0u;
-    local_0.f8 = 0u;
-    local_0.fC = 0u;
-    func_08B0F4E0(game, built, a1, a2, &local_0, flag);
+    header.f0 = 0u;
+    header.f4 = 0u;
+    header.f8 = 0u;
+    header.fC = 0u;
+    func_08B0F4E0(game, built, key, pair, &header, flag_byte);
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) {
         put(game, destination + offset, word(game, built + offset));
     }
@@ -816,14 +812,14 @@ GT_FUNCTION(0x08B125A8u, func_08B125A8, Word, (Game &game, Ptr<Object_08B0CE24> 
     return 1u;
 }
 
-GT_FUNCTION(0x08B125F0u, func_08B125F0, Word, (Game &game, Ptr<Object_08B0CE24> self, Ptr<u8> a1, u32 a2, u32 a3)) {
+// base constructor, then the node at +0x4F0 goes to the head of the list g_08D77350
+GT_FUNCTION(0x08B125F0u, func_08B125F0, Word, (Game &game, Ptr<Object_08B0CE24> self, Ptr<u8> first, u32 second, u32 third)) {
     GT_FRAME(0x10u);
-    func_08B11BF0(game, self, a1, a2, a3);
-     // lui $a0, 0xA leaves the high half in a0
-    const u32 head = g_08D77350;
+    func_08B11BF0(game, self, first, second, third);
+    const u32 old_head = g_08D77350;
     const Ptr<Object_08B125F0_result> node = address_of(self->f4F0);
     node->f4 = self;
-    node->f0 = head;
+    node->f0 = old_head;
     g_08D77350 = node;
     return node;
 }

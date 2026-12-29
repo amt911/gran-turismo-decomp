@@ -89,22 +89,22 @@ GT_FUNCTION(0x08A8B7B8u, func_08A8B7B8, Word, (Game &game, Ptr<Object_08A8B7B8> 
     return predicate_pair_compare(game, self, destination, a3, text_08CB1BE8, 0x08B71A90u, PairOrder::GreaterThanZeroSigned);
 }
 
-// 0x08BFFC10 / 0x08C0AF24 / 0x08C0B060 / 0x08C0B204 / 0x08C1984C / 0x08C1B07C: dispatch through the holder in t0 and
-// build the result (int or float).
-GT_FUNCTION(0x08BFFC10u, func_08BFFC10, Word, (Game &game, u32 destination, u32 a1, u32 a2, u32 a3, u32 holder)) {
-    return dispatch_builder(game, destination, a1, a2, a3, holder, 0x089BEE4Cu, 0x08A85B1Cu, false);
+// Dispatches through the holder and builds the result (int or float).
+
+GT_FUNCTION(0x08BFFC10u, func_08BFFC10, Word, (Game &game, u32 destination, u32 first_argument, u32 second_argument, u32 third_argument, u32 holder)) {
+    return dispatch_builder(game, destination, first_argument, second_argument, third_argument, holder, 0x089BEE4Cu, 0x08A85B1Cu, false);
 }
 
-GT_FUNCTION(0x08C0B060u, func_08C0B060, Word, (Game &game, u32 destination, u32 a1, u32 a2, u32 a3, u32 holder)) {
-    return dispatch_builder(game, destination, a1, a2, a3, holder, 0x089EE140u, 0x08A87EECu, true);
+GT_FUNCTION(0x08C0B060u, func_08C0B060, Word, (Game &game, u32 destination, u32 first_argument, u32 second_argument, u32 third_argument, u32 holder)) {
+    return dispatch_builder(game, destination, first_argument, second_argument, third_argument, holder, 0x089EE140u, 0x08A87EECu, true);
 }
 
-GT_FUNCTION(0x08C0B204u, func_08C0B204, Word, (Game &game, u32 destination, u32 a1, u32 a2, u32 a3, u32 holder)) {
-    return dispatch_builder(game, destination, a1, a2, a3, holder, 0x089EE140u, 0x08A85B1Cu, false);
+GT_FUNCTION(0x08C0B204u, func_08C0B204, Word, (Game &game, u32 destination, u32 first_argument, u32 second_argument, u32 third_argument, u32 holder)) {
+    return dispatch_builder(game, destination, first_argument, second_argument, third_argument, holder, 0x089EE140u, 0x08A85B1Cu, false);
 }
 
-GT_FUNCTION(0x08C1B07Cu, func_08C1B07C, Word, (Game &game, u32 destination, u32 a1, u32 a2, u32 a3, u32 holder)) {
-    return dispatch_builder(game, destination, a1, a2, a3, holder, 0x08A33604u, 0x08A85B1Cu, false);
+GT_FUNCTION(0x08C1B07Cu, func_08C1B07C, Word, (Game &game, u32 destination, u32 first_argument, u32 second_argument, u32 third_argument, u32 holder)) {
+    return dispatch_builder(game, destination, first_argument, second_argument, third_argument, holder, 0x08A33604u, 0x08A85B1Cu, false);
 }
 
 } // namespace gt::game

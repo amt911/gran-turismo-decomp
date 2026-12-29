@@ -90,12 +90,12 @@ GT_FUNCTION(0x0886A9E0u, func_0886A9E0, Void, (Game &game, u32 self, Ptr<Object_
     call_address(game, target, {object, self + 0x64u});
 }
 
-// (self): tail-calls the virtual at +0x74 of the object at word(self + 4) with (word(table + 0x78)); v0 = table + 0x74 on return.
-GT_FUNCTION(0x0886B1ACu, func_0886B1AC, Void, (Game &game, Ptr<Object_0886AF24> self, u32 a1, u32 a2, u32 a3)) {
+// Tail-calls the virtual at +0x74 of the object at word(self + 4), if any, with the word at +0x78 as its first argument.
+GT_FUNCTION(0x0886B1ACu, func_0886B1AC, Void, (Game &game, Ptr<Object_0886AF24> self, u32 first, u32 second, u32 third)) {
     const Ptr<Object_0886AF24_inner> table = self->f4;
     const u32 target = table->f74;
     if (target == 0u) return;
-    call_address(game, target, {table->f78, a1, a2, a3});
+    call_address(game, target, {table->f78, first, second, third});
 }
 
 // (self): under guest::heap_lock(0x08CE2E30) calls 0x08B1FBEC(0x08CE2E58 + 12 * word(0x08CE2E88), self), then unlocks.

@@ -68,8 +68,9 @@ GT_FUNCTION(0x08BF409Cu, func_08BF409C, Word, (Game &game, Ptr<Object_08BF409C> 
     return g_08D76C28;
 }
 
-GT_FUNCTION(0x08BF40B8u, func_08BF40B8, Word, (Game &game, u32 a0, Ptr<Object_0899D5D4_1> a1, u32 a2)) {
-    return func_0899D5D4(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_0899D5D4 for the object that starts 0x38 bytes before `part`
+GT_FUNCTION(0x08BF40B8u, func_08BF40B8, Word, (Game &game, u32 part, Ptr<Object_0899D5D4_1> pointer, u32 argument_value)) {
+    return func_0899D5D4(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BF40C0u, func_08BF40C0, Word, (Game &game, Ptr<Object_08BF409C> self, u32 a1, Ptr<Object_08BF40C0_2> pair)) {
@@ -166,8 +167,9 @@ GT_FUNCTION(0x08BF4688u, func_08BF4688, Word, (Game &game, Ptr<Object_08BF4688> 
     return g_08D76C58;
 }
 
-GT_FUNCTION(0x08BF46A4u, func_08BF46A4, Word, (Game &game, u32 a0, Ptr<Object_089A0738_1> a1, u32 a2)) {
-    return func_089A0738(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089A0738 for a pointer to the part 0x38 bytes into the object
+GT_FUNCTION(0x08BF46A4u, func_08BF46A4, Word, (Game &game, u32 part, Ptr<Object_089A0738_1> pointer, u32 argument_value)) {
+    return func_089A0738(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BF46ACu, func_08BF46AC, Void, (Game &game, Ptr<Object_08BF4688> self, u32 a1, Ptr<Object_08BF46AC_2> pair)) {
@@ -485,8 +487,9 @@ GT_FUNCTION(0x08BF5A9Cu, func_08BF5A9C, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return g_08D76C98;
 }
 
-GT_FUNCTION(0x08BF5AB8u, func_08BF5AB8, Word, (Game &game, u32 a0, Ptr<Object_089A2BAC_1> a1, u32 a2)) {
-    return func_089A2BAC(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089A2BAC for a pointer to the part 0x38 bytes into the object
+GT_FUNCTION(0x08BF5AB8u, func_08BF5AB8, Word, (Game &game, u32 part, Ptr<Object_089A2BAC_1> pointer, u32 argument_value)) {
+    return func_089A2BAC(game, part - 0x38u, pointer, argument_value);
 }
 
 // func_08BF5ADC(head): frees (func_08A5BC54(node, 12, 4)) each node {next, ...} of the circular list that starts at head[0], up to the head.

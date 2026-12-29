@@ -37,28 +37,28 @@ u32 tagged_pair_tail(Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 a4, u32 p
 } // namespace
 
 // func_08C25A3C with other constants:
-GT_FUNCTION(0x08C2CDC4u, func_08C2CDC4, Word, (Game &game, Ptr<Object_08C2CDC4> self, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    return tagged_pair_tail(game, self, a1, a2, a3, a4, 0x08AA2920u);
+GT_FUNCTION(0x08C2CDC4u, func_08C2CDC4, Word, (Game &game, Ptr<Object_08C2CDC4> self, u32 second, u32 base_holder, u32 fourth, u32 first)) {
+    return tagged_pair_tail(game, self, second, base_holder, fourth, first, 0x08AA2920u);
 }
 
-GT_FUNCTION(0x08C37E8Cu, func_08C37E8C, Word, (Game &game, Ptr<Object_08C2CDC4> self, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    return tagged_pair_tail(game, self, a1, a2, a3, a4, 0x08AA2AFCu);
+GT_FUNCTION(0x08C37E8Cu, func_08C37E8C, Word, (Game &game, Ptr<Object_08C2CDC4> self, u32 second, u32 base_holder, u32 fourth, u32 first)) {
+    return tagged_pair_tail(game, self, second, base_holder, fourth, first, 0x08AA2AFCu);
 }
 
-GT_FUNCTION(0x08C38348u, func_08C38348, Word, (Game &game, Ptr<Object_08C2CDC4> self, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    return tagged_pair_tail(game, self, a1, a2, a3, a4, 0x08AA2964u);
+GT_FUNCTION(0x08C38348u, func_08C38348, Word, (Game &game, Ptr<Object_08C2CDC4> self, u32 second, u32 base_holder, u32 fourth, u32 first)) {
+    return tagged_pair_tail(game, self, second, base_holder, fourth, first, 0x08AA2964u);
 }
 
-GT_FUNCTION(0x08C38580u, func_08C38580, Word, (Game &game, Ptr<Object_08C2CDC4> self, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    return tagged_pair_tail(game, self, a1, a2, a3, a4, 0x08AA2A30u);
+GT_FUNCTION(0x08C38580u, func_08C38580, Word, (Game &game, Ptr<Object_08C2CDC4> self, u32 second, u32 base_holder, u32 fourth, u32 first)) {
+    return tagged_pair_tail(game, self, second, base_holder, fourth, first, 0x08AA2A30u);
 }
 
-GT_FUNCTION(0x08C38638u, func_08C38638, Word, (Game &game, Ptr<Object_08C2CDC4> self, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    return tagged_pair_tail(game, self, a1, a2, a3, a4, 0x08AA2A74u);
+GT_FUNCTION(0x08C38638u, func_08C38638, Word, (Game &game, Ptr<Object_08C2CDC4> self, u32 second, u32 base_holder, u32 fourth, u32 first)) {
+    return tagged_pair_tail(game, self, second, base_holder, fourth, first, 0x08AA2A74u);
 }
 
-GT_FUNCTION(0x08C386F0u, func_08C386F0, Word, (Game &game, Ptr<Object_08C2CDC4> self, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    return tagged_pair_tail(game, self, a1, a2, a3, a4, 0x08AA2AB8u);
+GT_FUNCTION(0x08C386F0u, func_08C386F0, Word, (Game &game, Ptr<Object_08C2CDC4> self, u32 second, u32 base_holder, u32 fourth, u32 first)) {
+    return tagged_pair_tail(game, self, second, base_holder, fourth, first, 0x08AA2AB8u);
 }
 
 } // namespace gt::game

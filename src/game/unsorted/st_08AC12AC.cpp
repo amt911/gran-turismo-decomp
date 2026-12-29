@@ -21,35 +21,35 @@ namespace gt::game {
 
 using namespace structured;
 
-// Calls 0x08AC1060(a0, a1, a2, request, flag byte) with a 16-byte request: the two words at source (a3), then two zeroes.
-GT_FUNCTION(0x08AC12ACu, func_08AC12AC, Word, (Game &game, Ptr<Object_08AC0248_1> a0, u32 a1, u32 a2, Ptr<Object_08AC12AC_3> source, u32 a4)) {
-    const u32 flags = a4 & 0xFFu;
+// Calls 08AC1060 with a 16-byte block on the stack: the two words at source, then two zeroes.
+GT_FUNCTION(0x08AC12ACu, func_08AC12AC, Word, (Game &game, Ptr<Object_08AC0248_1> self, u32 first, u32 second, Ptr<Object_08AC12AC_3> source, u32 flag_argument)) {
+    const u32 flags = flag_argument & 0xFFu;
     GT_FRAME(0x20u);
-    GT_LOCAL(Object_08AC0880_2, local_0, 0u);
+    GT_LOCAL(Object_08AC0880_2, block, 0u);
     const u32 low = source->f0;
     const u32 high = source->f4;
-    local_0.f4 = high;
-    local_0.f0 = low;
-    local_0.f8 = 0u;
-    local_0.fC = 0u;
-    return func_08AC1060(game, a0, a1, a2, &local_0, flags);
+    block.f4 = high;
+    block.f0 = low;
+    block.f8 = 0u;
+    block.fC = 0u;
+    return func_08AC1060(game, self, first, second, &block, flags);
 }
 
-// Calls 0x08AC0F08(a0, a1, a2, zeroes, value, flag byte): value is a copy of the two words at a3, the other stack blocks are zero.
-GT_FUNCTION(0x08AC12E4u, func_08AC12E4, Word, (Game &game, Ptr<Object_08AC0248_1> a0, u32 a1, Ptr<Object_08AC04B4_4> a2, Ptr<Object_08AC12E4_3> source, u32 a4)) {
-    const u32 flags = a4 & 0xFFu;
+// Calls 08AC0F08 with a zeroed pair and a 16-byte block on the stack: a copy of the two words at source, then two zeroes.
+GT_FUNCTION(0x08AC12E4u, func_08AC12E4, Word, (Game &game, Ptr<Object_08AC0248_1> self, u32 first, Ptr<Object_08AC04B4_4> value, Ptr<Object_08AC12E4_3> source, u32 flag_argument)) {
+    const u32 flags = flag_argument & 0xFFu;
     GT_FRAME(0x30u);
-    GT_LOCAL(Object_08AC0F08_3, local_0, 0u);
-    GT_LOCAL(Object_08AC0880_2, local_8, 8u);
+    GT_LOCAL(Object_08AC0F08_3, zero_pair, 0u);
+    GT_LOCAL(Object_08AC0880_2, block, 8u);
     const u32 low = source->f0;
     const u32 high = source->f4;
-    local_8.f0 = low;
-    local_8.f4 = high;
-    local_0.f0 = 0u;
-    local_0.f4 = 0u;
-    local_8.f8 = 0u;
-    local_8.fC = 0u;
-    return func_08AC0F08(game, a0, a1, a2, &local_0, &local_8, flags);
+    block.f0 = low;
+    block.f4 = high;
+    zero_pair.f0 = 0u;
+    zero_pair.f4 = 0u;
+    block.f8 = 0u;
+    block.fC = 0u;
+    return func_08AC0F08(game, self, first, value, &zero_pair, &block, flags);
 }
 
 // Makes a 0x44-byte object from a1 and a control block for it (counts 1, vtable 0x08CD65D8), stores both as the pair at a0

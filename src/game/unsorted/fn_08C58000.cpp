@@ -741,15 +741,14 @@ GT_FUNCTION(0x08C5A948u, func_08C5A948, Void, (Game &game, Ptr<Object_08C5A7B0> 
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08C5A97Cu, func_08C5A97C, Word, (Game &game, Ptr<Object_08C5A97C> a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08C5A97Cu, func_08C5A97C, Word, (Game &game, Ptr<Object_08C5A97C> self, u32 argument, u32 flag)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     {
-        u32 slot = frame.at(0x0u);
-        const Ptr<Object_08C5A97C> self = a0;
-        self->f4 = a2 != 0u ? 1u : 0u;
+        const u32 argument_slot = frame.at(0x0u);
+        self->f4 = flag != 0u ? 1u : 0u;
         self->f0 = methods_08CDB7C0;
-        put(game, slot, a1);
+        put(game, argument_slot, argument);
         self->f8 = (result = func_08B61BD0(game));
     }
     return result;

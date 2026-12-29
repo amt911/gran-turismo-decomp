@@ -150,14 +150,14 @@ GT_FUNCTION(0x08ACC6BCu, func_08ACC6BC, Word, (Game &game, Ptr<Object_08ACC6B4> 
     return result;
 }
 
-// 0x08ACC8C0 (a0 = a holder, a1 = a word, a2 = another): 0x08ACC704(*a0, 0, a1, a2, 0) — a1 is the mode, cleared.
-GT_FUNCTION(0x08ACC8C0u, func_08ACC8C0, Void, (Game &game, Ptr<Object_08ACC6B4> a0, u32 a1, u32 a2)) {
-    func_08ACC704(game, a0->f0, 0u, a1, a2, 0u);
+// 0x08ACC704 on the held object with the mode cleared, the two words passed on and no source.
+GT_FUNCTION(0x08ACC8C0u, func_08ACC8C0, Void, (Game &game, Ptr<Object_08ACC6B4> holder, u32 third, u32 fourth)) {
+    func_08ACC704(game, holder->f0, 0u, third, fourth, 0u);
 }
 
-// 0x08ACC8D8: 0x08ACC704(*a0, 1, a1, 0, a2) — the same call with the mode set and the fourth argument cleared.
-GT_FUNCTION(0x08ACC8D8u, func_08ACC8D8, Void, (Game &game, Ptr<Object_08ACC6B4> a0, u32 a1, Ptr<u8> a2)) {
-    func_08ACC704(game, a0->f0, 1u, a1, 0u, a2);
+// 0x08ACC704 on the held object with the mode set, the fourth argument cleared and a source.
+GT_FUNCTION(0x08ACC8D8u, func_08ACC8D8, Void, (Game &game, Ptr<Object_08ACC6B4> holder, u32 third, Ptr<u8> source)) {
+    func_08ACC704(game, holder->f0, 1u, third, 0u, source);
 }
 
 // ---- 0x08ACC944 ----

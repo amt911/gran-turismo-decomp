@@ -60,16 +60,16 @@ GT_FUNCTION(0x08A96B50u, func_08A96B50, Word, (Game &game, Ptr<Object_08A96B50> 
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// Calls the callback stored at self+0x14 with (a1, a2, a3, t0) if it is set; tail call.
-GT_FUNCTION(0x08A9718Cu, func_08A9718C, Void, (Game &game, Ptr<Object_08A9718C> self, u32 a1, u32 a2, u32 a3, u32 a4)) {
+// Calls the callback stored at self+0x14 with the four arguments if it is set; tail call.
+GT_FUNCTION(0x08A9718Cu, func_08A9718C, Void, (Game &game, Ptr<Object_08A9718C> self, u32 first, u32 second, u32 third, u32 fourth)) {
     const u32 callback = self->f14;
-    if (callback != 0u) call_address(game, callback, {a1, a2, a3, a4});
+    if (callback != 0u) call_address(game, callback, {first, second, third, fourth});
 }
 
-// Calls the callback stored at self+0x14 with (a1, a2, a3) if it is set; tail call.
-GT_FUNCTION(0x08A97260u, func_08A97260, Void, (Game &game, Ptr<Object_089382B0_1> self, u32 a1, u32 a2, u32 a3)) {
+// Calls the callback stored at self+0x14 with the three arguments if it is set; tail call.
+GT_FUNCTION(0x08A97260u, func_08A97260, Void, (Game &game, Ptr<Object_089382B0_1> self, u32 first, u32 second, u32 third)) {
     const u32 callback = self->f14;
-    if (callback != 0u) call_address(game, callback, {a1, a2, a3});
+    if (callback != 0u) call_address(game, callback, {first, second, third});
 }
 
 // Runs the base constructor 0x08A76ACC(self, value), stores the low byte of value at

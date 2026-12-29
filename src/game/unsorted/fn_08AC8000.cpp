@@ -483,11 +483,11 @@ GT_FUNCTION(0x08AC9110u, func_08AC9110, Word, (Game &game, Ptr<Object_08AC8BDC>,
     return object;
 }
 
-// Stores the two floats in the block that follows the header of a1's object.
-GT_FUNCTION(0x08AC911Cu, func_08AC911C, Word, (Game &game, Ptr<Object_08AC8BDC>, Ptr<Object_08AC911C_1> a1, float f0, float f1)) {
-    const Ptr<Object_08AC911C_result> block = address_of(a1->f4->f8);
-    block->f34 = f1;
-    block->f30 = f0;
+// Stores the two floats in the block that follows the header of the object's member.
+GT_FUNCTION(0x08AC911Cu, func_08AC911C, Word, (Game &game, Ptr<Object_08AC8BDC>, Ptr<Object_08AC911C_1> object, float first, float second)) {
+    const Ptr<Object_08AC911C_result> block = address_of(object->f4->f8);
+    block->f34 = second;
+    block->f30 = first;
     return block;
 }
 
@@ -505,10 +505,10 @@ GT_FUNCTION(0x08AC913Cu, func_08AC913C, Word, (Game &game, Ptr<Object_08AC8BDC>,
     return object;
 }
 
-// Forwards to the handler with the member of a1 and a2.
-GT_FUNCTION(0x08AC9148u, func_08AC9148, Word, (Game &game, Ptr<Object_08AC8BDC>, Ptr<Object_08AC9148_1> a1, u32 a2, float f0)) {
-    const Ptr<Object_08AC9148_member> member = a1->f4;
-    return func_08AD5990(game, address_of(member->f8), a2, f0);
+// Forwards to the handler with the member of the object.
+GT_FUNCTION(0x08AC9148u, func_08AC9148, Word, (Game &game, Ptr<Object_08AC8BDC>, Ptr<Object_08AC9148_1> object, u32 index, float value)) {
+    const Ptr<Object_08AC9148_member> member = object->f4;
+    return func_08AD5990(game, address_of(member->f8), index, value);
 }
 
 GT_FUNCTION(0x08AC9158u, func_08AC9158, Word, (Game &game, Ptr<Object_08AC8BDC> owner)) {
@@ -645,10 +645,10 @@ GT_FUNCTION(0x08AC93D0u, func_08AC93D0, Word, (Game &game, Ptr<Object_08AC9294>,
     return 0u;
 }
 
-GT_FUNCTION(0x08AC9470u, func_08AC9470, Word, (Game &game, Ptr<Object_08AC9294>, Ptr<Object_08AC9470_1> a1, Ptr<Object_08AC9470_1> a2, Ptr<Object_08AC9470_1> a3, Ptr<Object_08AC9470_1> a4, Ptr<Object_08AC9470_1> a5, Ptr<Object_08AC9470_1> a6, Ptr<Object_08AC9470_1> a7)) {
-    const Ptr<Object_08AD5624> object = a1->f4;
+GT_FUNCTION(0x08AC9470u, func_08AC9470, Word, (Game &game, Ptr<Object_08AC9294>, Ptr<Object_08AC9470_1> first, Ptr<Object_08AC9470_1> second, Ptr<Object_08AC9470_1> third, Ptr<Object_08AC9470_1> fourth, Ptr<Object_08AC9470_1> fifth, Ptr<Object_08AC9470_1> sixth, Ptr<Object_08AC9470_1> seventh)) {
+    const Ptr<Object_08AD5624> object = first->f4;
     GT_FRAME(0x10u);
-    return func_08AD5624(game, object, a1, a2, a3, a4, a5, a6, a7) & 0xFFu;
+    return func_08AD5624(game, object, first, second, third, fourth, fifth, sixth, seventh) & 0xFFu;
 }
 
 GT_FUNCTION(0x08AC9490u, func_08AC9490, Word, (Game &game, Ptr<Object_08AC9294> a0, Ptr<u8> a1)) {

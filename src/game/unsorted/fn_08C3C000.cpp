@@ -695,8 +695,8 @@ GT_FUNCTION(0x08C3CF3Cu, func_08C3CF3C, Word, (Game &game, Ptr<u32> self)) {
     return methods_08CD6930;
 }
 
-GT_FUNCTION(0x08C3CF94u, func_08C3CF94, Void, (Game &game, Ptr<u32> a0, u32 a1, Ptr<Object_08C3CF6C_2> a2)) {
-    func_08C3CF6C(game, a0, a1, a2);
+GT_FUNCTION(0x08C3CF94u, func_08C3CF94, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08C3CF6C_2> value)) {
+    func_08C3CF6C(game, destination, count, value);
 }
 
 GT_FUNCTION(0x08C3CF9Cu, func_08C3CF9C, Word, (Game &game, Ptr<u32> self)) {
@@ -741,8 +741,8 @@ GT_FUNCTION(0x08C3D02Cu, func_08C3D02C, Word, (Game &game, Ptr<Object_08C3CF04> 
     }
 }
 
-GT_FUNCTION(0x08C3D09Cu, func_08C3D09C, Void, (Game &game, Ptr<u32> a0, u32 a1, Ptr<Object_08C3D074_2> a2)) {
-    func_08C3D074(game, a0, a1, a2);
+GT_FUNCTION(0x08C3D09Cu, func_08C3D09C, Void, (Game &game, Ptr<u32> destination, u32 count, Ptr<Object_08C3D074_2> value)) {
+    func_08C3D074(game, destination, count, value);
 }
 
 // 0x08C3D12C (a0 = vector object {+0 begin, +4 end, +8 capacity end}, a1 = position, a2 = pointer to the value): an insert of one
@@ -1298,8 +1298,8 @@ GT_FUNCTION(0x08C3E168u, func_08C3E168, Void, (Game &game, Ptr<Object_08AD6334> 
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08C3E1CCu, func_08C3E1CC, Void, (Game &game, Ptr<Object_08C3E19C> a0, u32 a1, Ptr<Object_08C3E19C_2> a2)) {
-    func_08C3E19C(game, a0, a1, a2);
+GT_FUNCTION(0x08C3E1CCu, func_08C3E1CC, Void, (Game &game, Ptr<Object_08C3E19C> destination, u32 count, Ptr<Object_08C3E19C_2> source)) {
+    func_08C3E19C(game, destination, count, source);
 }
 
 GT_FUNCTION(0x08C3E1D4u, func_08C3E1D4, Void, (Game &game, Ptr<Object_08AD6334> self)) {
@@ -1331,49 +1331,48 @@ GT_FUNCTION(0x08C3E1D4u, func_08C3E1D4, Void, (Game &game, Ptr<Object_08AD6334> 
     self->f10 = head;
 }
 
-// --- 0x08C3E380: sift a hole down a min-heap of 8-byte (key, value) entries, then 0x08C3E2A0 back up -------------------
-// a0 = base, a1 = hole index, a2 = size. Children 2i+1/2i+2 are compared by their +4 word (signed, std::greater) with the
-// +0 words as an unsigned tie-break; the winner moves into the hole while 2*(chosen)+2 < size. When the loop stopped with
-// size == 2*chosen+2 the last entry (index size-1) also moves up. Then 0x08C3E2A0(base, chosen, a1) runs as a tail call.
-GT_FUNCTION(0x08C3E380u, func_08C3E380, Void, (Game &game, Ptr<Object_08AD6A00> base, u32 hole, u32 size, u32 a3, u32 a4, u32 a5)) {
-    u32 previous = hole;
+// Sifts a hole down a min-heap of 8-byte (key, value) entries, then calls 0x08C3E2A0 to go back up. The children 2i+1 and 2i+2 are
+// compared by their +4 word (signed, std::greater) with the +0 words as an unsigned tie-break; the winner moves into the hole while
+// 2*(chosen)+2 < size. When the loop stopped with size == 2*chosen+2 the last entry (index size-1) also moves up.
+GT_FUNCTION(0x08C3E380u, func_08C3E380, Void, (Game &game, Ptr<Object_08AD6A00> base, u32 hole, u32 size, u32 spare, u32 low, u32 high)) {
+    u32 empty = hole;
     u32 chosen = hole;
-    u32 first_child = 2u * hole + 2u;
-    while (static_cast<s32>(first_child) < static_cast<s32>(size)) {
-        const Ptr<Object_08AD6A00> second_child = base + 8u * first_child;
-        const u32 second_value = second_child->f4;
-        const u32 first_value = word(game, second_child - 4u);
+    u32 right_child = 2u * hole + 2u;
+    while (static_cast<s32>(right_child) < static_cast<s32>(size)) {
+        const Ptr<Object_08AD6A00> right = base + 8u * right_child;
+        const u32 right_value = right->f4;
+        const u32 left_value = word(game, right - 4u);
         u32 selected;
-        if (static_cast<s32>(first_value) < static_cast<s32>(second_value)) {
-            chosen = first_child - 1u;
+        if (static_cast<s32>(left_value) < static_cast<s32>(right_value)) {
+            chosen = right_child - 1u;
             selected = base + 8u * chosen;
-        } else if (second_value != first_value) {
-            chosen = first_child;
-            selected = second_child;
-        } else if (word(game, second_child - 8u) < second_child->f0) {
-            chosen = first_child - 1u;
+        } else if (right_value != left_value) {
+            chosen = right_child;
+            selected = right;
+        } else if (word(game, right - 8u) < right->f0) {
+            chosen = right_child - 1u;
             selected = base + 8u * chosen;
         } else {
-            chosen = first_child;
-            selected = second_child;
+            chosen = right_child;
+            selected = right;
         }
         const u32 key = Ptr<Object_08AD6A00>(selected)->f0;
         const u32 value = Ptr<Object_08AD6A00>(selected)->f4;
-        const Ptr<Object_08AD6A00> destination = base + 8u * previous;
+        const Ptr<Object_08AD6A00> destination = base + 8u * empty;
         destination->f0 = key;
-        previous = chosen;
-        first_child = 2u * chosen + 2u;
+        empty = chosen;
+        right_child = 2u * chosen + 2u;
         destination->f4 = value;
     }
-    if (size == first_child) {
+    if (size == right_child) {
         const u32 key = word(game, base + 8u * size - 8u);
         const u32 value = word(game, base + 8u * size - 4u);
-        const Ptr<Object_08AD6A00> destination = base + 8u * previous;
+        const Ptr<Object_08AD6A00> destination = base + 8u * empty;
         destination->f0 = key;
         chosen = size - 1u;
         destination->f4 = value;
     }
-    func_08C3E2A0(game, base, chosen, hole, a3, a4, a5);
+    func_08C3E2A0(game, base, chosen, hole, spare, low, high);
 }
 
 // ---- 0x08C3E628 ----
@@ -1558,8 +1557,13 @@ GT_FUNCTION(0x08C3ED78u, func_08C3ED78, Void, (Game &game, Ptr<Object_08C3E840> 
     }
 }
 
-// func_08C3EEE0(first = a0, last = a1, depth = a2): the quick-sort loop of the library's introsort over 8-byte elements keyed by the float at +4. Fewer than 17 elements: return (v0 = last - first, the byte distance). Depth zero or the iteration count reaching the depth: the tail jump func_08C3EE20(first, last, last). Otherwise the pivot is the median of the first, middle ((count / 2) * 8 bytes in) and last element by float key (comparisons as c.lt.s, so a NaN key picks per the asm's order), copied to the frame at sp + 0..7; func_08C3EA44(first, last, &pivot) splits at s0; func_08C3EEE0(s0, last, depth - 1) sorts the upper part (the recursion) and the loop goes on with last = s0 (v0 = s0 - first at the end of every round).
-// Branches the routes do not take (checked against the asm by hand): the whole loop: every compared case had at most 16 elements, so the pivot choice, the split calls, the recursion and both tail jumps were read from the asm only.
+// The quick-sort loop of the library's introsort over 8-byte elements keyed by the float at +4. Fewer than 17 elements: return.
+// Depth zero or the iteration count reaching the depth: the tail jump func_08C3EE20(first, last, last). Otherwise the pivot is the
+// median of the first, middle ((count / 2) * 8 bytes in) and last element by float key (comparisons as c.lt.s, so a NaN key picks
+// per the asm's order), copied to the frame at sp + 0..7; func_08C3EA44 splits there; the upper part is sorted by recursion with
+// depth - 1 and the loop goes on with the lower part.
+// Branches the routes do not take (checked against the asm by hand): the whole loop: every compared case had at most 16 elements,
+// so the pivot choice, the split calls, the recursion and both tail jumps were read from the asm only.
 GT_FUNCTION(0x08C3EEE0u, func_08C3EEE0, Void, (Game &game, Ptr<Object_08C3E840> first, Ptr<Object_08C3E840_1> last, u32 limit)) {
     GT_FRAME(0x30);
     s32 count = signed_of(last - first) >> 3;
@@ -1571,17 +1575,17 @@ GT_FUNCTION(0x08C3EEE0u, func_08C3EEE0, Void, (Game &game, Ptr<Object_08C3E840> 
     while (true) {
         const u32 half = static_cast<u32>(signed_of(static_cast<u32>(count) + (static_cast<u32>(count) >> 31)) >> 1);
         const Ptr<Object_08C3E840> middle = first + (half << 3);
-        const Ptr<Object_08C3E840> end = last - 8u;
-        const float f1 = first->f4, f0 = middle->f4, f2 = end->f4;
+        const Ptr<Object_08C3E840> tail = last - 8u;
+        const float first_key = first->f4, middle_key = middle->f4, tail_key = tail->f4;
         --depth;
         u32 pivot;
-        if (f1 < f0) {
-            if (f0 < f2) pivot = middle;
-            else if (f1 < f2) pivot = end;
+        if (first_key < middle_key) {
+            if (middle_key < tail_key) pivot = middle;
+            else if (first_key < tail_key) pivot = tail;
             else pivot = first;
         } else {
-            if (f1 < f2) pivot = first;
-            else if (f0 < f2) pivot = end;
+            if (first_key < tail_key) pivot = first;
+            else if (middle_key < tail_key) pivot = tail;
             else pivot = middle;
         }
         put(game, frame.at(4u), bits(Ptr<Object_08C3E840>(pivot)->f4));

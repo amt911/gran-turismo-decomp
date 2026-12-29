@@ -171,8 +171,8 @@ GT_FUNCTION(0x0880C584u, func_0880C584, Word, (Game &game, Ptr<Object_0880C584> 
     return gt_core_holder_destroy(game, sp + 0x24);
 }
 
-GT_FUNCTION(0x0880C838u, func_0880C838, Word, (Game &game, Ptr<Object_0880C584> a0, u32 a1, u32 a2, u32 a3)) {
-    return func_0880C584(game, a0, a1, a2, a3);
+GT_FUNCTION(0x0880C838u, func_0880C838, Word, (Game &game, Ptr<Object_0880C584> self, u32 first, u32 second, u32 third)) {
+    return func_0880C584(game, self, first, second, third);
 }
 
 // Formats a value built from two objects' fields into the output string (0 when the count is not positive).
@@ -456,45 +456,43 @@ GT_FUNCTION(0x0880DE40u, func_0880DE40, Void, (Game &game, Ptr<Object_0880DE40> 
 // 0x0880DE48: takes a 0x3C-byte record (copied out of a caller-provided block through 0x08B10170) and, unless the first
 // word is set, converts two ints to float, asks 0x08B67C24 for a sin/cos pair at the angle at +0x74, and writes the 3x3
 // basis at this+0x248 (the +0x18 / +0x1C entries are the 0.5-scaled integer centres minus the rotated ones).
-GT_FUNCTION(0x0880DE48u, func_0880DE48, Void, (Game &game, Ptr<Object_0880DE48> self, u32 arg1)) {
+GT_FUNCTION(0x0880DE48u, func_0880DE48, Void, (Game &game, Ptr<Object_0880DE48> self, u32 attribute)) {
     GT_FRAME(0x130u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_08B10170(game, frame.at(0xC0), arg1, frame.at(0x50), 0x38u, 1u);
+    func_08B10170(game, frame.at(0xC0), attribute, frame.at(0x50), 0x38u, 1u);
     for (u32 i = 0; i < 0x3Cu; ++i) {
         put8(game, frame.at(0x10) + i, u8_at(game, frame.at(0xC0) + i));
     }
     if (word(game, frame.at(0x10)) != 0u) return;
-    const u32 block = self->f24[29u];
-    func_0896A35C(game, block, 0u, 0u, frame.at(8), 0u);
+    const u32 node = self->f24[29u];
+    func_0896A35C(game, node, 0u, 0u, frame.at(8), 0u);
     func_0896A35C(game, self->f24[29u], 0u, 0u, 0u, frame.at(8));
-    const float f24 = static_cast<float>(word(game, frame.at(0x60)));
-    const float f23 = static_cast<float>(word(game, frame.at(0x64)));
-    const float f21 = float_at(game, frame.at(0x68));
-    const float f22 = float_at(game, frame.at(0x6Cu));
-    const float f20 = float_at(game, frame.at(0x70));
+    const float total_x = static_cast<float>(word(game, frame.at(0x60)));
+    const float total_y = static_cast<float>(word(game, frame.at(0x64)));
+    const float pivot_x = float_at(game, frame.at(0x68));
+    const float pivot_y = float_at(game, frame.at(0x6Cu));
+    const float scale = float_at(game, frame.at(0x70));
+    // the angle is in degrees
     func_08B67C24(game, &local_0, &local_4, hot::psp_mul(float_at(game, frame.at(0x74)), float_of(0x3C8EFA35u)));
-    const float s = local_0;
-    const float c = local_4;
+    const float sine = local_0;
+    const float cosine = local_4;
     const float half = 0.5f;
-    const float c2 = hot::psp_mul(f20, c);
-    const float s2 = hot::psp_mul(f20, s);
-    const float d1 = hot::psp_mul(f22, c2);
-    const float d2 = hot::psp_mul(f21, s2);
-    const float d3 = hot::psp_mul(f22, s2);
-    const float d4 = hot::psp_mul(f21, c2);
-    const float row = d2 + d1;
-    const float col_x = hot::psp_mul(f24, half) - (d4 - d3);
-    const float col_y = hot::psp_mul(f23, half) - row;
+    const float scaled_cosine = hot::psp_mul(scale, cosine);
+    const float scaled_sine = hot::psp_mul(scale, sine);
+    // the pivot, scaled and rotated, is taken from the centre
+    const float rotated_y = hot::psp_mul(pivot_x, scaled_sine) + hot::psp_mul(pivot_y, scaled_cosine);
+    const float offset_x = hot::psp_mul(total_x, half) - (hot::psp_mul(pivot_x, scaled_cosine) - hot::psp_mul(pivot_y, scaled_sine));
+    const float offset_y = hot::psp_mul(total_y, half) - rotated_y;
     const Ptr<Object_0880DE48_matrix> matrix = address_of(self->f248);
-    matrix->f0 = c2;
-    matrix->f4 = s2;
+    matrix->f0 = scaled_cosine;
+    matrix->f4 = scaled_sine;
     matrix->f8 = 0u;
-    matrix->fC = -s2;
-    matrix->f10 = c2;
+    matrix->fC = -scaled_sine;
+    matrix->f10 = scaled_cosine;
     matrix->f14 = 0u;
-    matrix->f18 = col_x;
-    matrix->f1C = col_y;
+    matrix->f18 = offset_x;
+    matrix->f1C = offset_y;
     matrix->f20 = 0u;
 }
 

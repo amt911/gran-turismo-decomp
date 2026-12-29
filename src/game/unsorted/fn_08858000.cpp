@@ -443,11 +443,11 @@ GT_FUNCTION(0x0885BBB0u, RaceOperator_set_window_max, Word, (Game &game, Ptr<Obj
     return object;
 }
 
-// 0x0885BBC8 (a0 = object, a2, a3): v0 = the word at +0; stores a2 at +0x28 and a3 at +0x2C of it.
-GT_FUNCTION(0x0885BBC8u, RaceOperator_set_personal_id, Word, (Game &game, Ptr<Object_0885BBC8> a0, u32, u32 a2, u32 a3)) {
-    const Ptr<Object_0885BBC8_result> holder = a0->f0;
-    holder->f28 = a2;
-    holder->f2C = a3;
+// Stores the two words of the id at +0x28 and +0x2C of the object found at +0, and returns that object.
+GT_FUNCTION(0x0885BBC8u, RaceOperator_set_personal_id, Word, (Game &game, Ptr<Object_0885BBC8> self, u32, u32 id_low, u32 id_high)) {
+    const Ptr<Object_0885BBC8_result> holder = self->f0;
+    holder->f28 = id_low;
+    holder->f2C = id_high;
     return holder;
 }
 

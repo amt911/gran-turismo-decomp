@@ -108,15 +108,15 @@ GT_FUNCTION(0x08875DB0u, func_08875DB0, Void, (Game &game, Ptr<Object_08875974> 
     }
 }
 
-// Script command (a0 = the object, its word +0 the target; a1 = the script arguments; a2, a3 = two bytes): reads five values
+// Script command (the object, its word +0 the target; the script arguments; two bytes): reads five values
 // from the arguments and, when there are any, makes a 0x7C-byte object from them and attaches it to the target.
-GT_FUNCTION(0x08876188u, func_08876188, Void, (Game &game, Ptr<Object_08875418> object, u32 a1, u32 a2, u32 a3)) {
-    const u32 flag = a2 & 0xFFu;
-    const u32 mode = a3 & 0xFFu;
+GT_FUNCTION(0x08876188u, func_08876188, Void, (Game &game, Ptr<Object_08875418> object, u32 arguments, u32 flag_argument, u32 mode_argument)) {
+    const u32 flag = flag_argument & 0xFFu;
+    const u32 mode = mode_argument & 0xFFu;
     GT_FRAME(0x60u);
     put(game, frame.at(0x20u), mode);
     const u32 values = frame.at(4u);
-    func_08AB85F0(game, values, a1);
+    func_08AB85F0(game, values, arguments);
     const u32 first = func_08AB856C(game, values);
     const Ptr<u8> second = func_08AB856C(game, values);
     const Ptr<u8> third = func_08AB856C(game, values);
@@ -133,11 +133,11 @@ GT_FUNCTION(0x08876188u, func_08876188, Void, (Game &game, Ptr<Object_08875418> 
         func_0886ADEC(game, pointer_cast<Object_0886ADEC>(made), 1u);
         func_0886B2E8(game, object->f0, made);
     }
-    const u32 holder = word(game, values);
-      // the shared empty text
-    if (holder - 0xCu != data_08D75298) {
-        if (signed_of(func_08B60804(game, holder - 0x4u, 0xFFFFFFFFu)) <= 0) {
-            func_08B93554(game, holder - 0xCu);
+    const u32 characters = word(game, values);
+    // release the text unless it is the shared empty one
+    if (characters - 0xCu != data_08D75298) {
+        if (signed_of(func_08B60804(game, characters - 0x4u, 0xFFFFFFFFu)) <= 0) {
+            func_08B93554(game, characters - 0xCu);
         }
     }
 }

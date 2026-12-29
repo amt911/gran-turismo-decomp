@@ -252,12 +252,12 @@ GT_FUNCTION(0x0889DD7Cu, func_0889DD7C, Word, (Game &game, Ptr<Object_0889DD7C> 
 GT_FUNCTION(0x0889DD8Cu, func_0889DD8C, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x0889DD94u, func_0889DD94, Void, (Game &game, Ptr<Object_0889DD7C> a0, Ptr<Object_0889DB3C_1> a1, Ptr<Object_08899D84> a2)) {
-    func_0889DB3C(game, address_of(a0->f4), a1, a2);
+GT_FUNCTION(0x0889DD94u, func_0889DD94, Void, (Game &game, Ptr<Object_0889DD7C> self, Ptr<Object_0889DB3C_1> source, Ptr<Object_08899D84> value)) {
+    func_0889DB3C(game, address_of(self->f4), source, value);
 }
 
-GT_FUNCTION(0x0889DD9Cu, func_0889DD9C, Void, (Game &game, Ptr<Object_0889DD7C> a0, u32 a1, Ptr<Object_0889DBAC_2> a2)) {
-    func_0889DBAC(game, address_of(a0->f4), a1, a2);
+GT_FUNCTION(0x0889DD9Cu, func_0889DD9C, Void, (Game &game, Ptr<Object_0889DD7C> self, u32 first, Ptr<Object_0889DBAC_2> second)) {
+    func_0889DBAC(game, address_of(self->f4), first, second);
 }
 
 // func_08BAE05C with other constants:
@@ -718,37 +718,49 @@ GT_FUNCTION(0x0889FFCCu, func_0889FFCC, Word, (Game &game, Ptr<Object_0889FC80> 
     return (flags >> 26u) & 0x7u;
 }
 
+// Weighted sum of two six-float records into `out`.
 GT_FUNCTION(0x0889FFDCu, func_0889FFDC, Void, (Game &game, Ptr<Object_0889FC80> self, Ptr<Object_0889FFDC_1> out)) {
-    // Weighted sum of two six-float records into a1.
-    const Ptr<Object_088A09DC_1> a = self->f8;
-    const Ptr<Object_088A09DC_1> b = self->fC;
-    const float wb = self->f14;
-    const float wa = self->f10;
+    const Ptr<Object_088A09DC_1> first = self->f8;
+    const Ptr<Object_088A09DC_1> second = self->fC;
+    const float second_weight = self->f14;
+    const float first_weight = self->f10;
     // every product before the sums, as the original: with two NaNs the first operand's stays
-    const float a0 = (std::isnan(wa) ? std::bit_cast<float>(std::bit_cast<u32>(wa) | 0x00400000u) : hot::psp_mul(wa, a->fA0));
-    const float b0 = (std::isnan(wb) ? std::bit_cast<float>(std::bit_cast<u32>(wb) | 0x00400000u) : hot::psp_mul(wb, b->fA0));
-    const float a5 = (std::isnan(wa) ? std::bit_cast<float>(std::bit_cast<u32>(wa) | 0x00400000u) : hot::psp_mul(wa, a->fB4));
-    const float b5 = (std::isnan(wb) ? std::bit_cast<float>(std::bit_cast<u32>(wb) | 0x00400000u) : hot::psp_mul(wb, b->fB4));
-    const float a1 = (std::isnan(wa) ? std::bit_cast<float>(std::bit_cast<u32>(wa) | 0x00400000u) : hot::psp_mul(wa, a->fA4));
-    const float b1 = (std::isnan(wb) ? std::bit_cast<float>(std::bit_cast<u32>(wb) | 0x00400000u) : hot::psp_mul(wb, b->fA4));
-    const float a2 = (std::isnan(wa) ? std::bit_cast<float>(std::bit_cast<u32>(wa) | 0x00400000u) : hot::psp_mul(wa, a->fA8));
-    const float b2 = (std::isnan(wb) ? std::bit_cast<float>(std::bit_cast<u32>(wb) | 0x00400000u) : hot::psp_mul(wb, b->fA8));
-    const float a3 = (std::isnan(wa) ? std::bit_cast<float>(std::bit_cast<u32>(wa) | 0x00400000u) : hot::psp_mul(wa, a->fAC));
-    const float b3 = (std::isnan(wb) ? std::bit_cast<float>(std::bit_cast<u32>(wb) | 0x00400000u) : hot::psp_mul(wb, b->fAC));
-    const float a4 = (std::isnan(wa) ? std::bit_cast<float>(std::bit_cast<u32>(wa) | 0x00400000u) : hot::psp_mul(wa, a->fB0));
-    const float b4 = (std::isnan(wb) ? std::bit_cast<float>(std::bit_cast<u32>(wb) | 0x00400000u) : hot::psp_mul(wb, b->fB0));
-    const float v0 = (std::isnan(a0) ? std::bit_cast<float>(std::bit_cast<u32>(a0) | 0x00400000u) : a0 + b0);
-    const float v1 = (std::isnan(a1) ? std::bit_cast<float>(std::bit_cast<u32>(a1) | 0x00400000u) : a1 + b1);
-    const float v2 = (std::isnan(a2) ? std::bit_cast<float>(std::bit_cast<u32>(a2) | 0x00400000u) : a2 + b2);
-    const float v3 = (std::isnan(a3) ? std::bit_cast<float>(std::bit_cast<u32>(a3) | 0x00400000u) : a3 + b3);
-    const float v4 = (std::isnan(a4) ? std::bit_cast<float>(std::bit_cast<u32>(a4) | 0x00400000u) : a4 + b4);
-    const float v5 = (std::isnan(a5) ? std::bit_cast<float>(std::bit_cast<u32>(a5) | 0x00400000u) : a5 + b5);
-    out->f0 = v0;
-    out->f14 = v5;
-    out->f4 = v1;
-    out->f8 = v2;
-    out->fC = v3;
-    out->f10 = v4;
+    const float first_0 = (std::isnan(first_weight) ? std::bit_cast<float>(std::bit_cast<u32>(first_weight) | 0x00400000u)
+                                                    : hot::psp_mul(first_weight, first->fA0));
+    const float second_0 = (std::isnan(second_weight) ? std::bit_cast<float>(std::bit_cast<u32>(second_weight) | 0x00400000u)
+                                                      : hot::psp_mul(second_weight, second->fA0));
+    const float first_5 = (std::isnan(first_weight) ? std::bit_cast<float>(std::bit_cast<u32>(first_weight) | 0x00400000u)
+                                                    : hot::psp_mul(first_weight, first->fB4));
+    const float second_5 = (std::isnan(second_weight) ? std::bit_cast<float>(std::bit_cast<u32>(second_weight) | 0x00400000u)
+                                                      : hot::psp_mul(second_weight, second->fB4));
+    const float first_1 = (std::isnan(first_weight) ? std::bit_cast<float>(std::bit_cast<u32>(first_weight) | 0x00400000u)
+                                                    : hot::psp_mul(first_weight, first->fA4));
+    const float second_1 = (std::isnan(second_weight) ? std::bit_cast<float>(std::bit_cast<u32>(second_weight) | 0x00400000u)
+                                                      : hot::psp_mul(second_weight, second->fA4));
+    const float first_2 = (std::isnan(first_weight) ? std::bit_cast<float>(std::bit_cast<u32>(first_weight) | 0x00400000u)
+                                                    : hot::psp_mul(first_weight, first->fA8));
+    const float second_2 = (std::isnan(second_weight) ? std::bit_cast<float>(std::bit_cast<u32>(second_weight) | 0x00400000u)
+                                                      : hot::psp_mul(second_weight, second->fA8));
+    const float first_3 = (std::isnan(first_weight) ? std::bit_cast<float>(std::bit_cast<u32>(first_weight) | 0x00400000u)
+                                                    : hot::psp_mul(first_weight, first->fAC));
+    const float second_3 = (std::isnan(second_weight) ? std::bit_cast<float>(std::bit_cast<u32>(second_weight) | 0x00400000u)
+                                                      : hot::psp_mul(second_weight, second->fAC));
+    const float first_4 = (std::isnan(first_weight) ? std::bit_cast<float>(std::bit_cast<u32>(first_weight) | 0x00400000u)
+                                                    : hot::psp_mul(first_weight, first->fB0));
+    const float second_4 = (std::isnan(second_weight) ? std::bit_cast<float>(std::bit_cast<u32>(second_weight) | 0x00400000u)
+                                                      : hot::psp_mul(second_weight, second->fB0));
+    const float sum_0 = (std::isnan(first_0) ? std::bit_cast<float>(std::bit_cast<u32>(first_0) | 0x00400000u) : first_0 + second_0);
+    const float sum_1 = (std::isnan(first_1) ? std::bit_cast<float>(std::bit_cast<u32>(first_1) | 0x00400000u) : first_1 + second_1);
+    const float sum_2 = (std::isnan(first_2) ? std::bit_cast<float>(std::bit_cast<u32>(first_2) | 0x00400000u) : first_2 + second_2);
+    const float sum_3 = (std::isnan(first_3) ? std::bit_cast<float>(std::bit_cast<u32>(first_3) | 0x00400000u) : first_3 + second_3);
+    const float sum_4 = (std::isnan(first_4) ? std::bit_cast<float>(std::bit_cast<u32>(first_4) | 0x00400000u) : first_4 + second_4);
+    const float sum_5 = (std::isnan(first_5) ? std::bit_cast<float>(std::bit_cast<u32>(first_5) | 0x00400000u) : first_5 + second_5);
+    out->f0 = sum_0;
+    out->f14 = sum_5;
+    out->f4 = sum_1;
+    out->f8 = sum_2;
+    out->fC = sum_3;
+    out->f10 = sum_4;
 }
 
 } // namespace gt::game

@@ -101,7 +101,7 @@ GT_FUNCTION(0x088C85C0u, func_088C85C0, Word, (Game &game, u32, u32 a1)) {
     return kTarget30D4 & 0xFFFF0000u;
 }
 
-// 0x088C85E4(self, out, mode; f12 = angle): reads two vectors through 0x088D32E0 (the kind chosen by two query calls),
+// Reads two points through 0x088D32E0 (the kind chosen by two query calls), at `angle` and at `angle + 1`,
 // builds an orthonormal basis with the float-vector helpers, and transforms the four rows of `out` by it. A null id
 // query clears self[8] and answers 0.
 GT_FUNCTION(0x088C85E4u, func_088C85E4, Void, (Game &game, Ptr<Object_088C85E4> self, Ptr<Object_088C85E4_1> out, u32 mode_arg, float angle)) {
@@ -116,10 +116,10 @@ GT_FUNCTION(0x088C85E4u, func_088C85E4, Void, (Game &game, Ptr<Object_088C85E4> 
         self->f8 = 0u;
         return;
     }
-    u32 masked = mode_arg & 0xFFu;
+    const u32 wanted = mode_arg & 0xFFu;
     u32 kind;
     u32 mode;
-    if (masked != 0u) {
+    if (wanted != 0u) {
         if (func_088D2C30(game, handle(), 0x9u) != 0u) {
             kind = 0x9u;
             mode = 0x8u;
@@ -143,47 +143,48 @@ GT_FUNCTION(0x088C85E4u, func_088C85E4, Void, (Game &game, Ptr<Object_088C85E4> 
         }
     }
     func_088D32E0(game, &local_C, handle(), kind, angle);
-    const float a0 = local_C.f0.x;
-    const float a1 = local_C.f0.y;
-    const float a2 = local_C.f0.z;
-    local_18[4] = a0;
-    local_18[5] = a1;
-    local_18[6] = a2;
+    const float here_x = local_C.f0.x;
+    const float here_y = local_C.f0.y;
+    const float here_z = local_C.f0.z;
+    local_18[4] = here_x;
+    local_18[5] = here_y;
+    local_18[6] = here_z;
     local_18[7] = 1.0f;
     func_088D32E0(game, &local_0, handle(), kind, angle + 1.0f);
-    const float b0 = local_0.f0.x;
-    const float b1 = local_0.f0.y;
-    const float b2 = local_0.f0.z;
+    const float ahead_x = local_0.f0.x;
+    const float ahead_y = local_0.f0.y;
+    const float ahead_z = local_0.f0.z;
     local_18[0] = local_18[4];
     local_18[1] = local_18[5];
     local_18[2] = local_18[6];
     local_18[3] = 1.0f;
-    local_38[0] = b0;
-    local_38[1] = b1;
-    local_38[2] = b2;
+    local_38[0] = ahead_x;
+    local_38[1] = ahead_y;
+    local_38[2] = ahead_z;
     local_18[7] = 1.0f;
     local_38[3] = 1.0f;
-    local_C.f0.x = b0;
-    local_C.f0.y = b1;
-    local_C.f0.z = b2;
+    local_C.f0.x = ahead_x;
+    local_C.f0.y = ahead_y;
+    local_C.f0.z = ahead_z;
+    // the up vector (0, 1, 0, 0)
     put_float(game, frame.at(0x58u), 0.0f);
     put_float(game, frame.at(0x5Cu), 1.0f);
     put_float(game, frame.at(0x60u), 0.0f);
     put_float(game, frame.at(0x64u), 0.0f);
     func_08B4A8D4(game, &local_18[0], &local_18[0], &local_38[0]);
-    const float c0 = local_18[0];
-    const float c1 = local_18[1];
-    const float c2 = local_18[2];
+    const float forward_x = local_18[0];
+    const float forward_y = local_18[1];
+    const float forward_z = local_18[2];
     local_18[7] = 1.0f;
-    local_48.x = c0;
-    local_48.y = c1;
-    local_48.z = c2;
+    local_48.x = forward_x;
+    local_48.y = forward_y;
+    local_48.z = forward_z;
     local_48.w = 0.0f;
-    const float first = func_08B4A744(game, &local_48);
-    func_08B4A6A0(game, &local_48.x, 1.0f / std::sqrt(first));
+    const float forward_length_squared = func_08B4A744(game, &local_48);
+    func_08B4A6A0(game, &local_48.x, 1.0f / std::sqrt(forward_length_squared));
     put_float(game, frame.at(0x64u), 0.0f);
-    const float second = func_08B4A744(game, frame.at(0x58u));
-    func_08B4A6A0(game, frame.at(0x58u), 1.0f / std::sqrt(second));
+    const float up_length_squared = func_08B4A744(game, frame.at(0x58u));
+    func_08B4A6A0(game, frame.at(0x58u), 1.0f / std::sqrt(up_length_squared));
     func_08B4A82C(game, frame.at(0x78u), frame.at(0x58u), pointer_cast<Vector3>(&local_48));
     for (u32 k = 0u; k < 3u; ++k) put_float(game, frame.at(0x68u + 4u * k), float_at(game, frame.at(0x78u + 4u * k)));
     put_float(game, frame.at(0x74u), 0.0f);  // the product as a direction (w = 0), then the matrix rows
@@ -203,19 +204,18 @@ GT_FUNCTION(0x088C85E4u, func_088C85E4, Void, (Game &game, Ptr<Object_088C85E4> 
     put_float(game, frame.at(0xC4u), local_18[5]);
     put_float(game, frame.at(0xC8u), local_18[6]);
     put_float(game, frame.at(0xCCu), local_18[7]);
-    // movn s2, s2 ^ 1, (s3 < 2): a small mode flips the choice taken from the argument.
-      // left in v0 to the end: func_08B4A774 does not touch it (no caller reads it)
-    if (mode < 2u) masked ^= 1u;
-    const float sign = masked != 0u ? 1.5f : -1.5f;
+    // a small mode flips the choice taken from the argument
+    const u32 choice = mode < 2u ? wanted ^ 1u : wanted;
+    const float offset_x = choice != 0u ? 1.5f : -1.5f;
     out->f0 = 0.0f;
     out->f4 = 1.0f;
     out->f8 = 0.0f;
     out->fC = 1.0f;
-    out->f10 = sign;
+    out->f10 = offset_x;
     out->f14 = 1.0f;
     out->f18 = 0.0f;
     out->f1C = 1.0f;
-    out->f20 = sign;
+    out->f20 = offset_x;
     out->f24 = 2.5f;
     out->f28 = 0.0f;
     out->f2C = 1.0f;

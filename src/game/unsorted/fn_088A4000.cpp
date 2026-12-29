@@ -338,105 +338,109 @@ GT_FUNCTION(0x088A4A9Cu, func_088A4A9C, Word, (Game &game, Ptr<Object_088A3654> 
     return gt_libc_memset(game, self + 0x1E8u, 0u, 0x80u);
 }
 
-// func_088A4D18(self): a constructor. self[0] = D_08CC29A8 (0x08CC29A8), self[4] = 0, func_088A79AC(self + 8, 0), self[0x10] = D_08CC2AC8, self[0x14] = 1375.0f (0x44AF0000), self[0x18] = 0, self[0x20] = D_08CC2CB8 and the block at self + 0x20 (b): b[4] = D_08CC2DDC, b[8] = self, b[0x18] = 1, b[0x30] = 1.0f and zeroed fields; four 0x18-byte entries from self + 0x5C ({0, 1.0f, 0, byte 0}),
-// b[0xA0] = 0x12345678, four 0x1C-byte entries from b + 0xA4 (D_08CC2DF8 / D_08CC2E78 vtable words and zeros), four 0xC-byte entries from b + 0x114 (D_08CC2E48), the fields 0x1A0-0x1BE of b, func_088AA504(b, 0), self[0x268] / [0x269], func_088AB254(self + 0x270), the block at self + 0x318 (D_08CC2C30, D_08CC2C4C, -1 halfword / words), func_08961058(self + 0x41C, self + 0x34C, self + 0x40C, 4),
-// an identity matrix at sp (func_08B4E648(sp)) handed to func_088A42BC(self, sp), the fields 0x2D8-0x2F4 and memset(self + 0x1E8, 0, 0x80). v0 = the memset's answer.
-GT_FUNCTION(0x088A4D18u, func_088A4D18, Void, (Game &game, Ptr<Object_088A3654> s2)) {
+// func_088A4D18(self): a constructor. self[0] = D_08CC29A8 (0x08CC29A8), self[4] = 0, func_088A79AC(self + 8, 0), self[0x10] = D_08CC2AC8, self[0x14] =
+// 1375.0f (0x44AF0000), self[0x18] = 0, self[0x20] = D_08CC2CB8 and the block at self + 0x20 (b): b[4] = D_08CC2DDC, b[8] = self, b[0x18] = 1, b[0x30] =
+// 1.0f and zeroed fields; four 0x18-byte entries from self + 0x5C ({0, 1.0f, 0, byte 0}),
+// b[0xA0] = 0x12345678, four 0x1C-byte entries from b + 0xA4 (D_08CC2DF8 / D_08CC2E78 vtable words and zeros), four 0xC-byte entries from b + 0x114
+// (D_08CC2E48), the fields 0x1A0-0x1BE of b, func_088AA504(b, 0), self[0x268] / [0x269], func_088AB254(self + 0x270), the block at self + 0x318 (D_08CC2C30,
+// D_08CC2C4C, -1 halfword / words), func_08961058(self + 0x41C, self + 0x34C, self + 0x40C, 4),
+// an identity matrix on the stack (func_08B4E648) handed to func_088A42BC(self, matrix), the fields 0x2D8-0x2F4 and memset(self + 0x1E8, 0, 0x80).
+GT_FUNCTION(0x088A4D18u, func_088A4D18, Void, (Game &game, Ptr<Object_088A3654> self)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_088A42BC_1, local_0, 0u);
-    s2->f0[0u] = methods_08CC29A8;
-    s2->f0[1u] = 0u;  // the delay slot of the jal
-    func_088A79AC(game, address_of(s2->f8), 0u);
-    const u32 one = 0x3F800000u;
-    s2->f10 = methods_08CC2AC8;
-    s2->f20.f0 = pointer_cast<Object_08899D84_0>(methods_08CC2CB8);
-    const Ptr<Object_08899D84> a2 = address_of(s2->f20);
-    s2->f14 = float_of(0x44AF0000u);
-    s2->f18 = 0u;
-    a2->f4 = methods_08CC2DDC;
-    a2->f18 = 1u;
-    a2->f8 = s2;
-    a2->f10 = 0u;
-    a2->f1C = 0.0f;
-    bits(a2->f30) = one;
-    a2->f34 = 0.0f;
-    a2->f38 = 0u;
-    a2->f39 = 0u;
-    for (u32 a0 = s2 + 0x5Cu, i = 0u; i != 4u; ++i, a0 += 0x18u) {
-        put(game, a0, 0u);
-        put(game, a0 + 4u, one);
-        put(game, a0 + 8u, 0u);
-        put8(game, a0 + 0xCu, 0u);
+    self->f0[0u] = methods_08CC29A8;
+    self->f0[1u] = 0u;  // the delay slot of the jal
+    func_088A79AC(game, address_of(self->f8), 0u);
+    const u32 one_bits = 0x3F800000u;
+    self->f10 = methods_08CC2AC8;
+    self->f20.f0 = pointer_cast<Object_08899D84_0>(methods_08CC2CB8);
+    const Ptr<Object_08899D84> block = address_of(self->f20);
+    self->f14 = float_of(0x44AF0000u);
+    self->f18 = 0u;
+    block->f4 = methods_08CC2DDC;
+    block->f18 = 1u;
+    block->f8 = self;
+    block->f10 = 0u;
+    block->f1C = 0.0f;
+    bits(block->f30) = one_bits;
+    block->f34 = 0.0f;
+    block->f38 = 0u;
+    block->f39 = 0u;
+    for (u32 entry = self + 0x5Cu, i = 0u; i != 4u; ++i, entry += 0x18u) {
+        put(game, entry, 0u);
+        put(game, entry + 4u, one_bits);
+        put(game, entry + 8u, 0u);
+        put8(game, entry + 0xCu, 0u);
     }
-    a2->fA0 = 0x12345678u;
-    for (u32 a0 = a2 + 0xA4u, i = 0u; i != 4u; ++i, a0 += 0x1Cu) {
-        const Ptr<Object_088A4D18_v0> v0 = a0 + 0xCu;
-        put(game, a0, methods_08CC2DF8);
-        put(game, a0 + 4u, 0u);
-        put(game, a0 + 8u, 0u);
-        put(game, a0 + 0xCu, methods_08CC2E78);
-        v0->fC = 0u;
-        v0->f4 = 0u;
-        v0->f8 = 0u;
+    block->fA0 = 0x12345678u;
+    for (u32 entry = block + 0xA4u, i = 0u; i != 4u; ++i, entry += 0x1Cu) {
+        const Ptr<Object_088A4D18_v0> inner = entry + 0xCu;
+        put(game, entry, methods_08CC2DF8);
+        put(game, entry + 4u, 0u);
+        put(game, entry + 8u, 0u);
+        put(game, entry + 0xCu, methods_08CC2E78);
+        inner->fC = 0u;
+        inner->f4 = 0u;
+        inner->f8 = 0u;
     }
-    for (u32 v1 = a2 + 0x114u, i = 0u; i != 4u; ++i, v1 += 0xCu) {
-        Ptr<Object_088A4D18_v1>(v1)->f0 = methods_08CC2E48;
-        Ptr<Object_088A4D18_v1>(v1)->f4 = 0u;
-        Ptr<Object_088A4D18_v1>(v1)->f8 = 0u;
+    for (u32 entry = block + 0x114u, i = 0u; i != 4u; ++i, entry += 0xCu) {
+        Ptr<Object_088A4D18_v1>(entry)->f0 = methods_08CC2E48;
+        Ptr<Object_088A4D18_v1>(entry)->f4 = 0u;
+        Ptr<Object_088A4D18_v1>(entry)->f8 = 0u;
     }
-    put(game, a2 + 0x1A0u, 0u);
-    put(game, a2 + 0x1A4u, 0u);
-    put(game, a2 + 0x1A8u, 0u);
-    put(game, a2 + 0x1ACu, 0u);
-    put8(game, a2 + 0x1B0u, 0u);
-    put(game, a2 + 0x1B4u, 0u);
-    put(game, a2 + 0x1B8u, 0u);
-    put16(game, a2 + 0x1BCu, 0u);
-    put16(game, a2 + 0x1BEu, 0u);
-    a2->f20[0u] = 0.0f;
-    a2->f24 = 0u;
-    a2->f28 = 0u;
-    a2->f2C = 0u;  // the delay slot of the jal
-    func_088AA504(game, a2, 0u);
-    put8(game, s2 + 0x269u, 1u);
-    put(game, s2 + 0x1E0u, 0u);
-    s2->f20.f190.f0.f34.f0 = 0u;
-    put8(game, s2 + 0x268u, 0u);
-    s2->f20.f190.f0.fB8[1u] = 0.0f;  // the delay slot of the jal
-    func_088AB254(game, s2 + 0x270u);
-    s2->f20.f190.f0.fC8[40u] = float_of(methods_08CC2C30);
-    const u32 v1 = s2 + 0x318u;
-    const Ptr<Object_088A4D18_t0> t0 = s2 + 0x32Cu;
-    const Ptr<Object_088A4D18_t1> t1 = s2 + 0x338u;
-    put8(game, s2 + 0x2F8u, 1u);
-    s2->f20.f190.f0.fC8[33u] = 0.0f;
-    s2->f20.f190.f0.fC8[38u] = 0.0f;
-    put(game, v1 + 4u, methods_08CC2C4C);
-    put16(game, v1 + 0xCu, 0xFFFFFFFFu);
-    put(game, v1 + 8u, 0u);
-    put(game, v1 + 0x10u, 0u);
-    t0->f8 = 0u;
-    t0->f4 = 0u;
-    put(game, s2 + 0x32Cu, 0u);
-    put(game, s2 + 0x338u, 0u);
-    t1->f8 = 0u;
-    t1->f4 = 0u;
-    put(game, v1 + 0x2Cu, 0xFFFFFFFFu);
-    put(game, v1 + 0x30u, 0u);  // the delay slot of the jal
-    func_08961058(game, s2 + 0x41Cu, s2 + 0x34Cu, s2 + 0x40Cu, 4u);
+    put(game, block + 0x1A0u, 0u);
+    put(game, block + 0x1A4u, 0u);
+    put(game, block + 0x1A8u, 0u);
+    put(game, block + 0x1ACu, 0u);
+    put8(game, block + 0x1B0u, 0u);
+    put(game, block + 0x1B4u, 0u);
+    put(game, block + 0x1B8u, 0u);
+    put16(game, block + 0x1BCu, 0u);
+    put16(game, block + 0x1BEu, 0u);
+    block->f20[0u] = 0.0f;
+    block->f24 = 0u;
+    block->f28 = 0u;
+    block->f2C = 0u;  // the delay slot of the jal
+    func_088AA504(game, block, 0u);
+    put8(game, self + 0x269u, 1u);
+    put(game, self + 0x1E0u, 0u);
+    self->f20.f190.f0.f34.f0 = 0u;
+    put8(game, self + 0x268u, 0u);
+    self->f20.f190.f0.fB8[1u] = 0.0f;  // the delay slot of the jal
+    func_088AB254(game, self + 0x270u);
+    self->f20.f190.f0.fC8[40u] = float_of(methods_08CC2C30);
+    const u32 base_318 = self + 0x318u;
+    const Ptr<Object_088A4D18_t0> first_triple = self + 0x32Cu;
+    const Ptr<Object_088A4D18_t1> second_triple = self + 0x338u;
+    put8(game, self + 0x2F8u, 1u);
+    self->f20.f190.f0.fC8[33u] = 0.0f;
+    self->f20.f190.f0.fC8[38u] = 0.0f;
+    put(game, base_318 + 4u, methods_08CC2C4C);
+    put16(game, base_318 + 0xCu, 0xFFFFFFFFu);
+    put(game, base_318 + 8u, 0u);
+    put(game, base_318 + 0x10u, 0u);
+    first_triple->f8 = 0u;
+    first_triple->f4 = 0u;
+    put(game, self + 0x32Cu, 0u);
+    put(game, self + 0x338u, 0u);
+    second_triple->f8 = 0u;
+    second_triple->f4 = 0u;
+    put(game, base_318 + 0x2Cu, 0xFFFFFFFFu);
+    put(game, base_318 + 0x30u, 0u);  // the delay slot of the jal
+    func_08961058(game, self + 0x41Cu, self + 0x34Cu, self + 0x40Cu, 4u);
     func_08B4E648(game, address_of(local_0));
-    func_088A42BC(game, s2, &local_0);
-    const Ptr<Object_088A3FD0_result> v0 = s2 + 0x2D8u;
-    const Ptr<Object_088A3FD8_result> v1b = s2 + 0x2E8u;
-    s2->f20.f190.f0.fC8[24u] = 0.0f;
-    v0->fC = 0u;
-    v0->f4 = 0u;
-    v0->f8 = 0u;
-    s2->f20.f190.f0.fC8[28u] = 0.0f;
-    v1b->fC = 0u;
-    v1b->f4 = 0u;
-    v1b->f8 = 0u;  // the delay slot of the jal
-    gt_libc_memset(game, s2 + 0x1E8u, 0u, 0x80u);
+    func_088A42BC(game, self, &local_0);
+    const Ptr<Object_088A3FD0_result> first_quad = self + 0x2D8u;
+    const Ptr<Object_088A3FD8_result> second_quad = self + 0x2E8u;
+    self->f20.f190.f0.fC8[24u] = 0.0f;
+    first_quad->fC = 0u;
+    first_quad->f4 = 0u;
+    first_quad->f8 = 0u;
+    self->f20.f190.f0.fC8[28u] = 0.0f;
+    second_quad->fC = 0u;
+    second_quad->f4 = 0u;
+    second_quad->f8 = 0u;  // the delay slot of the jal
+    gt_libc_memset(game, self + 0x1E8u, 0u, 0x80u);
 }
 
 // 0x088A4F94 (a0 = this): a destructor. Vtable words, 0x088A3750(this), the member at +0x318 (0x088A8420, then 0x08BAE078 / 0x08B35254 on
@@ -607,10 +611,10 @@ GT_FUNCTION(0x088A5AF4u, func_088A5AF4, Void, (Game &game, Ptr<Object_088A5AF4> 
     }
 }
 
-// 0x088A5CC0 (a0 = a holder): v0 = *a0; a0 = *(v0 + 0x4C8) + 0x690; tail call 0x08944AAC(a0).
-GT_FUNCTION(0x088A5CC0u, func_088A5CC0, Void, (Game &game, Ptr<Object_088A5CC0> a0, Ptr<float> a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
-    const Ptr<Object_088A5CC0_holder> holder = a0->f0;
-    func_08944AAC(game, address_of(holder->f4C8->f690), a1, a2, a3, a4, a5);
+// Calls func_08944AAC on the record at 0x690 of the block that the holder's 0x4C8 points to.
+GT_FUNCTION(0x088A5CC0u, func_088A5CC0, Void, (Game &game, Ptr<Object_088A5CC0> self, Ptr<float> out_first, u32 out_second, u32 out_third, u32 out_fourth, u32 out_fifth)) {
+    const Ptr<Object_088A5CC0_holder> holder = self->f0;
+    func_08944AAC(game, address_of(holder->f4C8->f690), out_first, out_second, out_third, out_fourth, out_fifth);
 }
 
 // func_088A5CD8 / CarParameter::end_info(this): func_08B64654 releases the object +0x4C4 / +0x4C8 of the object +0x0 (the second only
@@ -927,9 +931,9 @@ GT_FUNCTION(0x088A7B3Cu, func_088A7B3C, Void, (Game &game, Ptr<Object_0881AFA0_1
     func_088A5450(game, object, shared);
 }
 
-GT_FUNCTION(0x088A7C14u, func_088A7C14, Void, (Game &game, Ptr<Object_088A7C14> a0, Ptr<Object_088A386C_1> a1, u32 a2)) {
-    a0->f10[0u].f0 = a2;
-    a0->f4[0u].f4 = a1;
+GT_FUNCTION(0x088A7C14u, func_088A7C14, Void, (Game &game, Ptr<Object_088A7C14> self, Ptr<Object_088A386C_1> first, u32 second)) {
+    self->f10[0u].f0 = second;
+    self->f4[0u].f4 = first;
 }
 
 GT_FUNCTION(0x088A7C5Cu, func_088A7C5C, Void, (Game &)) {
@@ -939,9 +943,9 @@ GT_FUNCTION(0x088A7C64u, func_088A7C64, Void, (Game &)) {
 }
 
 // Pair setters: func_088A7C6C (+0x2C, +0x30), func_088A7C14 (+0x8, +0x10), func_088E7E94 (+0x24, +0x28).
-GT_FUNCTION(0x088A7C6Cu, func_088A7C6C, Void, (Game &game, Ptr<Object_088A7C14> a0, u32 a1, u32 a2)) {
-    a0->f2C[0u].f4 = a2;
-    a0->f2C[0u].f0 = a1;
+GT_FUNCTION(0x088A7C6Cu, func_088A7C6C, Void, (Game &game, Ptr<Object_088A7C14> self, u32 first, u32 second)) {
+    self->f2C[0u].f4 = second;
+    self->f2C[0u].f0 = first;
 }
 
 // 0x088A7CE8 (a0 = object, a1 = entity, a2 = id, a3 = another id, f12/f13/f14 = three floats): pushes a 3-row transform built from the

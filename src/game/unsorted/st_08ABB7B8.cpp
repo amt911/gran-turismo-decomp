@@ -66,17 +66,17 @@ GT_FUNCTION(0x08ABC990u, func_08ABC990, Word, (Game &game, Ptr<Object_08ABC990> 
     return call_address(game, table->f18, {object, holder, first, second, flag}, {f0}).v0;
 }
 
-// Forwards to virtual +0x30 of the object *a0 as (object, a0, a1, a2, the low byte of a3).
-// Returns 0 when a0 or the object is null.
-GT_FUNCTION(0x08ABC9D0u, func_08ABC9D0, Word, (Game &game, Ptr<Object_08ABC9D0> holder, u32 first, u32 second, u32 a3, float f0, float f1)) {
-    const u32 flag = a3 & 0xFFu;
+// Forwards to virtual +0x30 of the object *holder as (object, holder, first, second, the low byte of `flags`).
+// Returns 0 when the holder or the object is null.
+GT_FUNCTION(0x08ABC9D0u, func_08ABC9D0, Word, (Game &game, Ptr<Object_08ABC9D0> holder, u32 first, u32 second, u32 flags, float first_float, float second_float)) {
+    const u32 flag = flags & 0xFFu;
     const Ptr<Object_08ABC9D0_object> object = holder != 0u ? Ptr<Object_08ABC9D0_object>(holder->f0) : nullptr;
     if (object == 0u) {
         return 0u;
     }
     const Ptr<Object_08ABC9D0_table> table = object->f0;
     low_word_before(game, table);
-    return call_address(game, table->f30, {object, holder, first, second, flag}, {f0, f1}).v0;
+    return call_address(game, table->f30, {object, holder, first, second, flag}, {first_float, second_float}).v0;
 }
 
 } // namespace gt::game

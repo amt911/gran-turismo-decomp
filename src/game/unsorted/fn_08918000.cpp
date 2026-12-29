@@ -48,33 +48,34 @@ GT_FUNCTION(0x089180E8u, func_089180E8, Word, (Game &game, Ptr<Object_08917938> 
     }
 }
 
-// func_08918298(this, a, b, c): func_08928920(the object +0x8, a, b, c) (bytes), func_08927350(object, 0, 0x08CDDAD0 or, when func_08917840(this) is
-// below 2, the same; else 0x08CDDAA8), the bytes +0x18, +0x19, +0x1A = a, b, c, then func_089178A0(this) (tail call).
-GT_FUNCTION(0x08918298u, func_08918298, Void, (Game &game, Ptr<Object_0888E77C_2> self, u32 a1, u32 a2, u32 a3)) {
-    const u32 a = a1 & 255u;
-    const u32 b = a2 & 255u;
-    const u32 c = a3 & 255u;
+// Calls func_08928920(the object at +0x8, first, second, third) with the low bytes of the three, then func_08927350(that object, 0, table), where the
+// table is 0x08CDDAD0 when func_08917840(self) is below 2 and 0x08CDDAA8 otherwise, stores the three bytes at +0x18, +0x19, +0x1A and ends in
+// func_089178A0(self).
+GT_FUNCTION(0x08918298u, func_08918298, Void, (Game &game, Ptr<Object_0888E77C_2> self, u32 first, u32 second, u32 third)) {
+    const u32 first_byte = first & 255u;
+    const u32 second_byte = second & 255u;
+    const u32 third_byte = third & 255u;
     {
         GT_FRAME(0x20u);
-        (void)func_08928920(game, self->f8[0u], a, b, c);
+        (void)func_08928920(game, self->f8[0u], first_byte, second_byte, third_byte);
         const u32 level = func_08917840(game, pointer_cast<Object_08917840>(self));
         const Ptr<Object_08927350_2> table = static_cast<s32>(level) < 2 ? (&g_08CDDAD0).address : data_08CDDAA8.address;
         (void)func_08927350(game, self->f8[0u], 0u, table);
-        self->f18 = a;
+        self->f18 = first_byte;
     }
-    self->f19 = b;
-    self->f1A = c;
+    self->f19 = second_byte;
+    self->f1A = third_byte;
     func_089178A0(game, self);
 }
 
-// 0x08918340 (a0 = object, f12-f15 = four values): the four floats go to sp+0..+0xC, then func_08927758(a0[0xC], &floats).
-GT_FUNCTION(0x08918340u, func_08918340, Word, (Game &game, Ptr<Object_0888E77C_2> a0, float f0, float f1, float f2, float f3)) {
+// Puts the four values together in the frame and passes them to func_08927758 with the object's second member.
+GT_FUNCTION(0x08918340u, func_08918340, Word, (Game &game, Ptr<Object_0888E77C_2> object, float first, float second, float third, float fourth)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0891FC34_3> member = a0->f8[1u];
-    put_float(game, frame.at(0x0u), f0);
-    put_float(game, frame.at(0x4u), f1);
-    put_float(game, frame.at(0x8u), f2);
-    put_float(game, frame.at(0xCu), f3);
+    const Ptr<Object_0891FC34_3> member = object->f8[1u];
+    put_float(game, frame.at(0x0u), first);
+    put_float(game, frame.at(0x4u), second);
+    put_float(game, frame.at(0x8u), third);
+    put_float(game, frame.at(0xCu), fourth);
     return func_08927758(game, member, frame.at(0u));
 }
 
@@ -794,15 +795,14 @@ GT_FUNCTION(0x0891A698u, func_0891A698, Float, (Game &game, Ptr<Object_0891A698>
     return self->fC;
 }
 
-GT_FUNCTION(0x0891A6A0u, func_0891A6A0, Void, (Game &game, Ptr<Object_0891A698> a0, float f0, float f1)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = a0->fC;
-    kept_f0 = a0->f10;
-    bits(a0->fC) = bits_of(f0);
-    bits(a0->f10) = bits_of(f1);
-    bits(a0->f20) = bits_of(kept_f0);
-    bits(a0->f24) = bits_of(kept_f1);
+// Sets the pair at +0xC, +0x10 and keeps the values it had at +0x24, +0x20.
+GT_FUNCTION(0x0891A6A0u, func_0891A6A0, Void, (Game &game, Ptr<Object_0891A698> self, float first, float second)) {
+    const float previous_first = self->fC;
+    const float previous_second = self->f10;
+    bits(self->fC) = bits_of(first);
+    bits(self->f10) = bits_of(second);
+    bits(self->f20) = bits_of(previous_second);
+    bits(self->f24) = bits_of(previous_first);
 }
 
 // func_0891A6BC(this): +0x204 = 0.08 (0x3DA3D70A), +0x200 = 0.
@@ -852,9 +852,9 @@ GT_FUNCTION(0x0891A774u, func_0891A774, Void, (Game &game, Ptr<Object_0891A6BC> 
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x0891A7CCu, func_0891A7CC, Void, (Game &game, Ptr<Object_0891A698> a0, float f0, float f1)) {
-    bits(a0->f18) = bits_of(f1);
-    bits(a0->f14) = bits_of(f0);
+GT_FUNCTION(0x0891A7CCu, func_0891A7CC, Void, (Game &game, Ptr<Object_0891A698> self, float first, float second)) {
+    bits(self->f18) = bits_of(second);
+    bits(self->f14) = bits_of(first);
 }
 
 GT_FUNCTION(0x0891A854u, func_0891A854, Void, (Game &game, Ptr<Object_0891A854> a0, u32 a1)) {
@@ -880,10 +880,10 @@ GT_FUNCTION(0x0891A87Cu, func_0891A87C, Void, (Game &game, Ptr<Object_0891A698> 
     a0->f1C = f0;
 }
 
-GT_FUNCTION(0x0891A884u, func_0891A884, Void, (Game &game, Ptr<Object_0891A698> a0, float f0, float f1, float f2)) {
-    bits(a0->fE4) = bits_of(f0);
-    bits(a0->fEC) = bits_of(f2);
-    bits(a0->fE8) = bits_of(f1);
+GT_FUNCTION(0x0891A884u, func_0891A884, Void, (Game &game, Ptr<Object_0891A698> self, float first, float second, float third)) {
+    bits(self->fE4) = bits_of(first);
+    bits(self->fEC) = bits_of(third);
+    bits(self->fE8) = bits_of(second);
 }
 
 // 0x0891A898: copy the four floats at source + 0xD4 to dest; f0 ends as the fourth, f1 as the third.

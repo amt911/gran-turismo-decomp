@@ -100,8 +100,9 @@ GT_FUNCTION(0x08C0457Cu, func_08C0457C, Word, (Game &game, Ptr<Object_08C0457C> 
     return g_08D76E28;
 }
 
-GT_FUNCTION(0x08C04598u, func_08C04598, Word, (Game &game, u32 a0, Ptr<Object_089D83B8_1> a1, u32 a2)) {
-    return func_089D83B8(game, a0 + 0xFFFFFFC8u, a1, a2);
+// calls func_089D83B8 on the object that begins 0x38 bytes before `subobject`
+GT_FUNCTION(0x08C04598u, func_08C04598, Word, (Game &game, u32 subobject, Ptr<Object_089D83B8_1> pointer, u32 argument_value)) {
+    return func_089D83B8(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C045A0u, func_08C045A0, Word, (Game &game, Ptr<Object_08C0457C> self, u32 a1, Ptr<Object_08C045A0_2> pair)) {
@@ -422,8 +423,9 @@ GT_FUNCTION(0x08C06438u, func_08C06438, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return g_08D76E50;
 }
 
-GT_FUNCTION(0x08C06454u, func_08C06454, Word, (Game &game, u32 a0, Ptr<Object_089DA950_1> a1, u32 a2)) {
-    return func_089DA950(game, a0 + 0xFFFFFFC8u, a1, a2);
+// calls func_089DA950 on the object that begins 0x38 bytes before `subobject`
+GT_FUNCTION(0x08C06454u, func_08C06454, Word, (Game &game, u32 subobject, Ptr<Object_089DA950_1> pointer, u32 argument_value)) {
+    return func_089DA950(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C06478u, func_08C06478, Word, (Game &)) {
@@ -466,20 +468,11 @@ GT_FUNCTION(0x08C06684u, func_08C06684, Void, (Game &, u32 cursor, u32 last)) {
     while (cursor != last) cursor += 0x10u;
 }
 
-GT_FUNCTION(0x08C06694u, func_08C06694, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+// for each element from `first` up to `last`, func_0896418C gets its place in `dest` and the element; no call for a null place
+GT_FUNCTION(0x08C06694u, func_08C06694, Void, (Game &game, u32 first, u32 last, u32 dest)) {
     GT_FRAME(0x10u);
-    {
-        u32 source = a0;
-        const u32 last = a1;
-        u32 dest = a2;
-        if (source != last) {
-            do {
-                const u32 element = source;
-                source += 0x10u;
-                if (dest != 0u) func_0896418C(game, dest, element);
-                dest += 0x10u;
-            } while (source != last);
-        }
+    for (u32 element = first; element != last; element += 0x10u, dest += 0x10u) {
+        if (dest != 0u) func_0896418C(game, dest, element);
     }
 }
 
@@ -499,37 +492,19 @@ GT_FUNCTION(0x08C066F4u, func_08C066F4, Void, (Game &game, Ptr<Object_08C066F4> 
     }
 }
 
-GT_FUNCTION(0x08C0672Cu, func_08C0672C, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+// for each element from `first` up to `last`, func_0896418C gets its place in `dest` and the element; no call for a null place
+GT_FUNCTION(0x08C0672Cu, func_08C0672C, Void, (Game &game, u32 first, u32 last, u32 dest)) {
     GT_FRAME(0x10u);
-    {
-        u32 source = a0;
-        const u32 last = a1;
-        u32 dest = a2;
-        if (source != last) {
-            do {
-                const u32 element = source;
-                source += 0x10u;
-                if (dest != 0u) func_0896418C(game, dest, element);
-                dest += 0x10u;
-            } while (source != last);
-        }
+    for (u32 element = first; element != last; element += 0x10u, dest += 0x10u) {
+        if (dest != 0u) func_0896418C(game, dest, element);
     }
 }
 
-GT_FUNCTION(0x08C0685Cu, func_08C0685C, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+// for each element from `first` up to `last`, func_0896418C gets its place in `dest` and the element; no call for a null place
+GT_FUNCTION(0x08C0685Cu, func_08C0685C, Void, (Game &game, u32 first, u32 last, u32 dest)) {
     GT_FRAME(0x10u);
-    {
-        u32 source = a0;
-        const u32 last = a1;
-        u32 dest = a2;
-        if (source != last) {
-            do {
-                const u32 element = source;
-                source += 0x10u;
-                if (dest != 0u) func_0896418C(game, dest, element);
-                dest += 0x10u;
-            } while (source != last);
-        }
+    for (u32 element = first; element != last; element += 0x10u, dest += 0x10u) {
+        if (dest != 0u) func_0896418C(game, dest, element);
     }
 }
 

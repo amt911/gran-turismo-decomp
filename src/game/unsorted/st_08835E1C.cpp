@@ -46,10 +46,7 @@ using namespace st_08835E1C;
 
 // Script accessor of the float at +0x1C of the object 0x08835BD8 holds: with argc > 0 it is set from *args, otherwise it is
 // returned in `out` as a new float object. Arguments: out, context, argc, args.
-GT_FUNCTION(0x08835E1Cu, func_08835E1C, Word, (Game &game, u32 a0, u32 a1, s32 argc, Ptr<Object_08835E1C_3> a3)) {
-    const u32 out = a0;
-    const u32 context = a1;
-    const Ptr<Object_08835E1C_3> args = a3;
+GT_FUNCTION(0x08835E1Cu, func_08835E1C, Word, (Game &game, u32 out, u32 context, s32 argc, Ptr<Object_08835E1C_3> args)) {
     GT_FRAME(0x20u);
     if (argc > 0) {
         GT_LOCAL(u32, holder, 8u);
@@ -77,10 +74,7 @@ GT_FUNCTION(0x08835E1Cu, func_08835E1C, Word, (Game &game, u32 a0, u32 a1, s32 a
 
 // Script accessor of the float pair at +4/+8 of `target`: with argc > 0 it is set from the first two elements of the array
 // made from args, otherwise `out` receives a new two-element array. Arguments: out, -, argc, args, target.
-GT_FUNCTION(0x08836124u, func_08836124, Word, (Game &game, u32 a0, u32, s32 argc, Ptr<Object_0881E0AC_3> a3, Ptr<Object_08836124_4> a4)) {
-    const u32 out = a0;
-    const Ptr<Object_0881E0AC_3> args = a3;
-    const Ptr<Object_08836124_4> target = a4;
+GT_FUNCTION(0x08836124u, func_08836124, Word, (Game &game, u32 out, u32, s32 argc, Ptr<Object_0881E0AC_3> args, Ptr<Object_08836124_4> target)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, array, 8u);
     if (argc > 0) {
@@ -118,10 +112,7 @@ GT_FUNCTION(0x08836124u, func_08836124, Word, (Game &game, u32 a0, u32, s32 argc
 
 // With count > 0, takes a string from the object at *source and stores what 0x08B20A54 makes of it in *number; otherwise turns
 // *number back into a string object in `out`. Arguments: out, name, count, source, number.
-GT_FUNCTION(0x08836FD4u, func_08836FD4, Void, (Game &game, u32 a0, u32, s32 count, Ptr<Object_08836FD4_3> a3, Ptr<Object_08836FD4_4> a4)) {
-    const u32 out = a0;
-    const Ptr<Object_08836FD4_3> source = a3;
-    const Ptr<Object_08836FD4_4> number = a4;
+GT_FUNCTION(0x08836FD4u, func_08836FD4, Void, (Game &game, u32 out, u32, s32 count, Ptr<Object_08836FD4_3> source, Ptr<Object_08836FD4_4> number)) {
     GT_FRAME(0x20u);
     if (count > 0) {
         const u32 object = source->f0;
@@ -262,10 +253,7 @@ GT_FUNCTION(0x0883932Cu, func_0883932C, Word, (Game &game, u32 a0, u32 a1)) {
 
 // With count > 0, applies (second, third) to the object at *slot: an instance of the class of 0x08A6BF34 goes by its string
 // (virtual +0xC) to 0x08930E68, any other by its 64-bit value (virtual +0x50) to 0x08930EBC. Arguments: count, slot, second, third.
-GT_FUNCTION(0x0883B6D4u, func_0883B6D4, Void, (Game &game, s32 count, Ptr<Object_0883B6D4_1> a1, Ptr<Object_0883B6D4_2> a2, Ptr<Object_0883B6D4_3> a3)) {
-    const Ptr<Object_0883B6D4_1> slot = a1;
-    const Ptr<Object_0883B6D4_2> second = a2;
-    const Ptr<Object_0883B6D4_3> third = a3;
+GT_FUNCTION(0x0883B6D4u, func_0883B6D4, Void, (Game &game, s32 count, Ptr<Object_0883B6D4_1> slot, Ptr<Object_0883B6D4_2> second, Ptr<Object_0883B6D4_3> third)) {
     GT_FRAME(0x30u);
     if (count <= 0) return;
 

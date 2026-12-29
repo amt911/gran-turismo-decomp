@@ -55,16 +55,14 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08830998;
 
-// With a positive count (a2), stores in the holder a0 an integer object made from the target of a1 (through 0x0885EE58)
-// and the value that the virtual +0x3C of the object in *a3 gives.
-GT_FUNCTION(0x08830998u, MOrganizer_getRaceDisplayTarget, Void, (Game &game, u32 destination, u32 a1, u32 a2, Ptr<Object_08830998_3> a3)) {
-    const u32 count = a2;
-    const Ptr<Object_08830998_3> source = a3;
+// With a positive count, stores in the holder `destination` an integer object made from the target of the context (through 0x0885EE58)
+// and the value that the virtual +0x3C of the object in *source gives.
+GT_FUNCTION(0x08830998u, MOrganizer_getRaceDisplayTarget, Void, (Game &game, u32 destination, u32 context, u32 count, Ptr<Object_08830998_3> source)) {
     GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, made_holder, 0u);
     GT_LOCAL(u32, handle_holder, 4u);
-    func_088297A8(game, &handle_holder, a1);
+    func_088297A8(game, &handle_holder, context);
     const Ptr<Object_0881B068> handle = handle_holder;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 inner = func_088294D0(game, handle);
@@ -108,16 +106,14 @@ GT_FUNCTION(0x08830A78u, MOrganizer_getCurrentGameWorld, Word, (Game &game, u32 
     }
 }
 
-// With a positive count (a2), stores in the holder a0 an integer object holding the word at +0x7C of what 0x088DF13C
-// finds for the value of a1 and the virtual +0x3C of the object in *a3.
-GT_FUNCTION(0x088313DCu, MOrganizer_getFastestLapTime, Void, (Game &game, u32 destination, u32 a1, u32 a2, Ptr<Object_088313DC_3> a3)) {
-    const u32 count = a2;
-    const Ptr<Object_088313DC_3> source = a3;
+// With a positive count, stores in the holder `destination` an integer object holding the word at +0x7C of what 0x088DF13C
+// finds for the value of the context and the virtual +0x3C of the object in *source.
+GT_FUNCTION(0x088313DCu, MOrganizer_getFastestLapTime, Void, (Game &game, u32 destination, u32 context, u32 count, Ptr<Object_088313DC_3> source)) {
     GT_FRAME(0x30u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, made_holder, 0u);
     GT_LOCAL(u32, handle_holder, 4u);
-    func_088297A8(game, &handle_holder, a1);
+    func_088297A8(game, &handle_holder, context);
     const Ptr<Object_0881B068> handle = handle_holder;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885EDEC> inner = func_088294D0(game, handle);
@@ -132,21 +128,19 @@ GT_FUNCTION(0x088313DCu, MOrganizer_getFastestLapTime, Void, (Game &game, u32 de
     gt_core_holder_destroy(game, &made_holder);
 }
 
-// Accessor of the flag byte at +0x624 of the target of a1: with a2 > 0 it is set from the virtual +0x3C of the object in
-// *a3, otherwise the holder a0 gets it as an integer object (0 or 1).
-GT_FUNCTION(0x08833EB8u, MOrganizer_driver_name_disp, Word, (Game &game, u32 destination, u32 a1, u32 a2, Ptr<Object_08833EB8_3> a3)) {
-    const u32 mode = a2;
-    const Ptr<Object_08833EB8_3> source = a3;
+// Accessor of the flag byte at +0x624 of the target of `context`: with argc > 0 it is set from the virtual +0x3C of the object in
+// *args, otherwise the holder `destination` gets it as an integer object (0 or 1).
+GT_FUNCTION(0x08833EB8u, MOrganizer_driver_name_disp, Word, (Game &game, u32 destination, u32 context, u32 argc, Ptr<Object_08833EB8_3> args)) {
     GT_FRAME(0x30u);
-    if (signed_of(mode) > 0) {
+    if (signed_of(argc) > 0) {
         GT_LOCAL(u32, handle_holder, 8u);
-        func_088297A8(game, &handle_holder, a1);
+        func_088297A8(game, &handle_holder, context);
         const Ptr<Object_0881B068> handle = handle_holder;
         if (handle == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881B068> inner = func_088294D0(game, handle);
         const Ptr<Object_08833EB8_target> target = func_0885EDF8(game, inner);
         gt_core_holder_destroy(game, &handle_holder);
-        const u32 object = source->f0;
+        const u32 object = args->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 flag = call_virtual(game, object, 0x3Cu, {object}).v0 != 0u ? 1u : 0u;
         target->f624 = flag;
@@ -154,7 +148,7 @@ GT_FUNCTION(0x08833EB8u, MOrganizer_driver_name_disp, Word, (Game &game, u32 des
     } else {
         GT_LOCAL(u32, made_holder, 0u);
         GT_LOCAL(u32, handle_holder, 4u);
-        func_088297A8(game, &handle_holder, a1);
+        func_088297A8(game, &handle_holder, context);
         const Ptr<Object_0881B068> handle = handle_holder;
         if (handle == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881B068> inner = func_088294D0(game, handle);
@@ -166,22 +160,20 @@ GT_FUNCTION(0x08833EB8u, MOrganizer_driver_name_disp, Word, (Game &game, u32 des
     }
 }
 
-// With a positive count (a2), stores in the holder a0 a bool object made from the target of a1 (through 0x0885EDEC)
-// and the value that the virtual +0x3C of the object in *a3 gives.
-GT_FUNCTION(0x088344F4u, MOrganizer_isGettingPilotInVehicle, Void, (Game &game, u32 destination, u32 a1, u32 a2, Ptr<Object_088344F4_3> a3)) {
-    const u32 count = a2;
-    const Ptr<Object_088344F4_3> source = a3;
+// With a positive argc, stores in the holder `destination` a bool object made from the target of `context` (through 0x0885EDEC)
+// and the value that the virtual +0x3C of the object in *args gives.
+GT_FUNCTION(0x088344F4u, MOrganizer_isGettingPilotInVehicle, Void, (Game &game, u32 destination, u32 context, u32 argc, Ptr<Object_088344F4_3> args)) {
     GT_FRAME(0x30u);
-    if (signed_of(count) <= 0) return;
+    if (signed_of(argc) <= 0) return;
     GT_LOCAL(u32, made_holder, 0u);
     GT_LOCAL(u32, handle_holder, 4u);
-    func_088297A8(game, &handle_holder, a1);
+    func_088297A8(game, &handle_holder, context);
     const Ptr<Object_0881B068> handle = handle_holder;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885EDEC> inner = func_088294D0(game, handle);
     gt_core_holder_destroy(game, &handle_holder);
     const Ptr<Object_088D6958> target = func_0885EDEC(game, inner);
-    const u32 object = source->f0;
+    const u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 chosen = call_virtual(game, object, 0x3Cu, {object}).v0;
     const u32 value = func_088D6958(game, target, chosen);
@@ -249,18 +241,15 @@ GT_FUNCTION(0x0883B820u, func_0883B820, Word, (Game &game, u32 a0, u32 a1)) {
     return func_0892C880(game, local_0.f0);
 }
 
-// With a1 > 0, stores in the holder a0 an integer object (0 or 1) telling whether the record looked up for the key of a2
-// answers 0x08932988 with a nonzero value.
-GT_FUNCTION(0x0883C758u, MSpecDB_canShowCatalogPs, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    const u32 destination = a0;
-    const u32 count = a1;
-    const u32 owner = a2;
+// With argc > 0, stores in the holder `destination` an integer object (0 or 1) telling whether the record looked up for the key of
+// `args` answers 0x08932988 with a nonzero value.
+GT_FUNCTION(0x0883C758u, MSpecDB_canShowCatalogPs, Void, (Game &game, u32 destination, u32 argc, u32 args)) {
     GT_FRAME(0x1A0u);
-    if (signed_of(count) <= 0) return;
+    if (signed_of(argc) <= 0) return;
     GT_LOCAL(u32, made_holder, 0u);
     GT_LOCAL(Object_0892C9F0, query, 8u);
     func_0893600C(game, &query);
-    const u64 key = func_0883B848(game, owner);
+    const u64 key = func_0883B848(game, args);
     func_08935B10(game, address_of(query), 0u, static_cast<u32>(key), static_cast<u32>(key >> 32));
     const u32 found = func_08932988(game, pointer_cast<Object_08932988>(&query));
     adhoc_new_integer_object(game, address_of(made_holder), found != 0u ? 1u : 0u);
@@ -269,19 +258,17 @@ GT_FUNCTION(0x0883C758u, MSpecDB_canShowCatalogPs, Void, (Game &game, u32 a0, u3
     func_08932448(game);
 }
 
-// With a1 > 0, stores in the holder a0 the object 0x08A6D2D4 builds from a text of the record looked up for the key of a2.
-GT_FUNCTION(0x0883D648u, MSpecDB_getCarModelCode, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    const u32 destination = a0;
-    const u32 count = a1;
-    const u32 owner = a2;
+// With argc > 0, stores in the holder `destination` the object 0x08A6D2D4 builds from a text of the record looked up for the key
+// of `args`.
+GT_FUNCTION(0x0883D648u, MSpecDB_getCarModelCode, Void, (Game &game, u32 destination, u32 argc, u32 args)) {
     GT_FRAME(0x1B0u);
-    if (signed_of(count) <= 0) return;
+    if (signed_of(argc) <= 0) return;
     const u32 scratch = frame.at(0u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, made_holder, 8u);
     GT_LOCAL(Object_0892C9F0, query, 0x10u);
     func_0893600C(game, &query);
-    const u64 key = func_0883B848(game, owner);
+    const u64 key = func_0883B848(game, args);
     func_08935B10(game, address_of(query), 0u, static_cast<u32>(key), static_cast<u32>(key >> 32));
     const u32 characters = func_08936184(game, &query);
     func_08B85EB8(game, pointer_cast<Object_08B85EB8>(&text), characters, frame.at(1u));
@@ -292,20 +279,17 @@ GT_FUNCTION(0x0883D648u, MSpecDB_getCarModelCode, Void, (Game &game, u32 a0, u32
     func_08932448(game);
 }
 
-// With a1 >= 2, stores in the holder a0 an integer object with what 0x08935EC4 answers, for the record of the key of a2,
-// about the value of the virtual +0x3C of the object at a2+4.
-GT_FUNCTION(0x0883D73Cu, MSpecDB_getCarVariationFlag, Void, (Game &game, u32 a0, u32 a1, Ptr<Object_0883D73C_2> a2)) {
-    const u32 destination = a0;
-    const u32 count = a1;
-    const Ptr<Object_0883D73C_2> owner = a2;
+// With argc >= 2, stores in the holder `destination` an integer object with what 0x08935EC4 answers, for the record of the key of
+// `args`, about the value of the virtual +0x3C of the object at args+4.
+GT_FUNCTION(0x0883D73Cu, MSpecDB_getCarVariationFlag, Void, (Game &game, u32 destination, u32 argc, Ptr<Object_0883D73C_2> args)) {
     GT_FRAME(0x1A0u);
-    if (signed_of(count) < 2) return;
+    if (signed_of(argc) < 2) return;
     GT_LOCAL(u32, made_holder, 0u);
     GT_LOCAL(Object_0892C9F0, query, 8u);
     func_0893600C(game, &query);
-    const u64 key = func_0883B848(game, pointer_cast<Object_0883B848>(owner));
+    const u64 key = func_0883B848(game, pointer_cast<Object_0883B848>(args));
     func_08935B10(game, address_of(query), 0u, static_cast<u32>(key), static_cast<u32>(key >> 32));
-    const u32 object = owner->f4;
+    const u32 object = args->f4;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 member = call_virtual(game, object, 0x3Cu, {object}).v0;
     const u32 value = func_08935EC4(game, address_of(query), member);
@@ -315,19 +299,16 @@ GT_FUNCTION(0x0883D73Cu, MSpecDB_getCarVariationFlag, Void, (Game &game, u32 a0,
     func_08932448(game);
 }
 
-// With a1 > 0, stores in the holder a0 a long object read from the object in *a2: from its virtual +0x50, or, when it is
-// an instance of the class 0x08A6BF34 names, from the string its virtual +0xC writes (parsed by 0x08930308).
-GT_FUNCTION(0x0883E9A8u, MSpecDB_getRaceCode, Void, (Game &game, u32 a0, u32 a1, Ptr<Object_0883E9A8_2> a2)) {
-    const u32 destination = a0;
-    const u32 count = a1;
-    const Ptr<Object_0883E9A8_2> source = a2;
+// With argc > 0, stores in the holder `destination` a long object read from the object in *args: from its virtual +0x50, or, when
+// it is an instance of the class 0x08A6BF34 names, from the string its virtual +0xC writes (parsed by 0x08930308).
+GT_FUNCTION(0x0883E9A8u, MSpecDB_getRaceCode, Void, (Game &game, u32 destination, u32 argc, Ptr<Object_0883E9A8_2> args)) {
     GT_FRAME(0x20u);
-    if (signed_of(count) <= 0) return;
-    const u32 checked = source->f0;
+    if (signed_of(argc) <= 0) return;
+    const u32 checked = args->f0;
     if (checked == 0u) gt_core_null_object_check(game);
     const u32 type = func_08A6BF34(game);
     const u32 matches = gt_game_isInstanceOf(game, checked, type);
-    const u32 object = source->f0;
+    const u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     if (matches == 0u) {
         GT_LOCAL(u32, made_holder, 8u);

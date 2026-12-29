@@ -547,10 +547,10 @@ GT_FUNCTION(0x08C72E64u, func_08C72E64, Void, (Game &game, Ptr<Object_08C5457C> 
     func_08B5E0EC(game, address_of(self->f1C));
 }
 
-GT_FUNCTION(0x08C72E94u, func_08C72E94, Void, (Game &game, Ptr<Object_08C72E94> a0, u32 a1, u32 a2, u32 a3)) {
-    a0->fC = a3;
-    a0->f4 = a1;
-    a0->f8 = a2;
+GT_FUNCTION(0x08C72E94u, func_08C72E94, Void, (Game &game, Ptr<Object_08C72E94> self, u32 first, u32 second, u32 third)) {
+    self->fC = third;
+    self->f4 = first;
+    self->f8 = second;
 }
 
 GT_FUNCTION(0x08C72EA4u, func_08C72EA4, Word, (Game &game, Ptr<Object_08C72EA4> self)) {
@@ -799,12 +799,12 @@ GT_FUNCTION(0x08C73744u, func_08C73744, Word, (Game &game, Ptr<Object_08C73744> 
 }
 
 // Copies one byte for a length of 1, else jumps to the general copy.
-GT_FUNCTION(0x08C73758u, func_08C73758, Word, (Game &game, Ptr<Object_0880D054_2> a0, Ptr<u8> a1, u32 a2)) {
-    if (a2 != 1u) {
-        return gt_libc_memcpy(game, a0, a1, a2);
+GT_FUNCTION(0x08C73758u, func_08C73758, Word, (Game &game, Ptr<Object_0880D054_2> dest, Ptr<u8> from, u32 count)) {
+    if (count != 1u) {
+        return gt_libc_memcpy(game, dest, from, count);
     }
-    const u32 byte = *a1;
-    a0->f0[0u] = static_cast<u8>(byte);
+    const u32 byte = *from;
+    dest->f0[0u] = static_cast<u8>(byte);
     return byte;
 }
 
@@ -829,10 +829,10 @@ GT_FUNCTION(0x08C737C0u, func_08C737C0, Word, (Game &game, Ptr<Object_08C737C0> 
 }
 
 // find_last_of(c, pos) over a copy-on-write string.
-GT_FUNCTION(0x08C737D0u, func_08C737D0, Word, (Game &game, Ptr<Object_08C737D0> a0, u32 a1, u32 position)) {
-    const u32 data = a0->f0;
+GT_FUNCTION(0x08C737D0u, func_08C737D0, Word, (Game &game, Ptr<Object_08C737D0> self, u32 character, u32 position)) {
+    const u32 data = self->f0;
     const u32 length = word(game, data - 0xCu);
-    const s32 wanted = static_cast<s8>(a1);
+    const s32 wanted = static_cast<s8>(character);
     u32 result = 0xFFFFFFFFu;
     if (length != 0u) {
         u32 last = length - 1u;
@@ -848,24 +848,24 @@ GT_FUNCTION(0x08C737D0u, func_08C737D0, Word, (Game &game, Ptr<Object_08C737D0> 
 }
 
 // find_last_not_of(c, pos) over a copy-on-write string.
-GT_FUNCTION(0x08C7388Cu, func_08C7388C, Word, (Game &game, Ptr<Object_08C7388C> a0, u32 a1, u32 position)) {
-    const u32 data = a0->f0;
+GT_FUNCTION(0x08C7388Cu, func_08C7388C, Word, (Game &game, Ptr<Object_08C7388C> self, u32 character, u32 position)) {
+    const u32 data = self->f0;
     const u32 length = word(game, data - 0xCu);
-    const s32 wanted = static_cast<s8>(a1);
+    const s32 unwanted = static_cast<s8>(character);
     u32 result = 0xFFFFFFFFu;
     if (length != 0u) {
         u32 last = length - 1u;
         if (position < last) last = position;
-        u32 at = data + last;
-        u32 done = 0u;
+        u32 address = data + last;
+        u32 checked = 0u;
         do {
-            if (*Ptr<s8>{at} != wanted) {
-                result = last - done;
+            if (*Ptr<s8>{address} != unwanted) {
+                result = last - checked;
                 break;
             }
-            --at;
-            ++done;
-        } while (done != last + 1u);
+            --address;
+            ++checked;
+        } while (checked != last + 1u);
     }
     return result;
 }

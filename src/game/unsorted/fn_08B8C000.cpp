@@ -367,10 +367,10 @@ GT_FUNCTION(0x08B8D394u, func_08B8D394, Word, (Game &)) {
     return 24u;
 }
 
-// func_08B876C8 with other constants:
-GT_FUNCTION(0x08B8D39Cu, func_08B8D39C, Word, (Game &game, Ptr<Object_08B8D388> a0, u32 a1, u32 a2)) {
-    const u32 target = a0->f14;
-    return call_address(game, target, {a1, a2, 0u, 0u}).v0;
+// calls the function whose address is in f14 with the two arguments and two zeros
+GT_FUNCTION(0x08B8D39Cu, func_08B8D39C, Word, (Game &game, Ptr<Object_08B8D388> self, u32 first, u32 second)) {
+    const u32 target = self->f14;
+    return call_address(game, target, {first, second, 0u, 0u}).v0;
 }
 
 // 0x08B8D3F8
@@ -383,13 +383,14 @@ GT_FUNCTION(0x08B8D3F8u, func_08B8D3F8, Word, (Game &game)) {
     return &g_08D75178;
 }
 
-GT_FUNCTION(0x08B8D51Cu, func_08B8D51C, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 a2, u32)) {
+// func_08B8D470 with a copy on the stack of the pair of words at 0x08C88200
+GT_FUNCTION(0x08B8D51Cu, func_08B8D51C, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 value, u32)) {
     GT_FRAME(0x20u);
-    const u32 second = g_08C88204;
-    const u32 first = method_08C88200[0u];
-    put(game, frame.at(0u), first);
-    put(game, frame.at(4u), second);
-    return func_08B8D470(game, a0, a1, frame.at(0u), a2);
+    const u32 pair_second = g_08C88204;
+    const u32 pair_first = method_08C88200[0u];
+    put(game, frame.at(0u), pair_first);
+    put(game, frame.at(4u), pair_second);
+    return func_08B8D470(game, owner, name, frame.at(0u), value);
 }
 
 GT_FUNCTION(0x08B8D558u, func_08B8D558, Word, (Game &game, Ptr<u32> a0)) {

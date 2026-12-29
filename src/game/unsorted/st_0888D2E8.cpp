@@ -65,14 +65,14 @@ GT_FUNCTION(0x0888D82Cu, func_0888D82C, Word, (Game &game, Ptr<Object_0888B1F8> 
 }
 
 // Initializes self: vtable 0x08CC1B78 at +0, the six arguments at +4..+0x18, and zeros at +0x34 and +0x1C..+0x2C.
-GT_FUNCTION(0x0888E77Cu, func_0888E77C, Void, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_08865F04_2> a1, Ptr<Object_0888E77C_2> a2, u32 a3, Ptr<Object_0888E77C_4> a4, Ptr<Object_08865F04_2> a5, Ptr<Object_08865F04_4> a6)) {
+GT_FUNCTION(0x0888E77Cu, func_0888E77C, Void, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_08865F04_2> field_4, Ptr<Object_0888E77C_2> field_8, u32 field_C, Ptr<Object_0888E77C_4> field_10, Ptr<Object_08865F04_2> field_14, Ptr<Object_08865F04_4> field_18)) {
     self->f0 = pointer_cast<Object_0888D088_table>(methods_08CC1B78);
-    self->f4 = a1;
-    self->f8 = a2;
-    self->fC = a3;
-    self->f10 = a4;
-    self->f14 = a5;
-    self->f18 = a6;
+    self->f4 = field_4;
+    self->f8 = field_8;
+    self->fC = field_C;
+    self->f10 = field_10;
+    self->f14 = field_14;
+    self->f18 = field_18;
     self->f34 = 0u;
     self->f1C = 0u;
     self->f20 = 0u;

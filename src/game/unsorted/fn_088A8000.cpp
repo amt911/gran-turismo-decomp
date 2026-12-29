@@ -240,22 +240,22 @@ GT_FUNCTION(0x088A8BE4u, func_088A8BE4, Word, (Game &game, Ptr<Object_08899D84> 
     };
     for (const auto [function, at] : {std::pair{0x08956338u, 0u}, std::pair{0x089563A0u, 8u}, std::pair{0x08956408u, 16u}})
         (void)func_08B67C24(game, frame.at(at + 4u), frame.at(at), sample(function));
-    const float s0 = float_at(game, frame.at(0u)), c0 = float_at(game, frame.at(4u));
-    const float s1 = float_at(game, frame.at(8u)), c1 = float_at(game, frame.at(12u));
-    const float s2 = float_at(game, frame.at(16u)), c2 = float_at(game, frame.at(20u));
-    const float s1c0 = hot::psp_mul(s1, c0);
-    const float nz = hot::psp_mul(s1c0, s2) - hot::psp_mul(c1, c2);
-    const float nx = hot::psp_mul(s1c0, c2) + hot::psp_mul(c1, s2);
-    const float ny = hot::psp_mul(s1, s0);
-    plane->z = nz;
-    plane->y = ny;
-    plane->x = nx;
-    const float px = sample(0x08955FB0u);
-    const float y = plane->y;
-    const float py = sample(0x08955F44u);
-    const float x_term = hot::psp_mul(nx, px), y_term = hot::psp_mul(y, py);
-    const float z = plane->z;
-    const float z_term = hot::psp_mul(z, sample(0x08955ED8u));
+    const float first_cosine = float_at(game, frame.at(0u)), first_sine = float_at(game, frame.at(4u));
+    const float second_cosine = float_at(game, frame.at(8u)), second_sine = float_at(game, frame.at(12u));
+    const float third_cosine = float_at(game, frame.at(16u)), third_sine = float_at(game, frame.at(20u));
+    const float tilt = hot::psp_mul(second_cosine, first_sine);
+    const float normal_z = hot::psp_mul(tilt, third_cosine) - hot::psp_mul(second_sine, third_sine);
+    const float normal_x = hot::psp_mul(tilt, third_sine) + hot::psp_mul(second_sine, third_cosine);
+    const float normal_y = hot::psp_mul(second_cosine, first_cosine);
+    plane->z = normal_z;
+    plane->y = normal_y;
+    plane->x = normal_x;
+    const float position_x = sample(0x08955FB0u);
+    const float stored_y = plane->y;
+    const float position_y = sample(0x08955F44u);
+    const float x_term = hot::psp_mul(normal_x, position_x), y_term = hot::psp_mul(stored_y, position_y);
+    const float stored_z = plane->z;
+    const float z_term = hot::psp_mul(stored_z, sample(0x08955ED8u));
     plane->w = -((x_term + y_term) + z_term);
     return 1u;
 }
@@ -698,41 +698,39 @@ GT_FUNCTION(0x088A9B70u, func_088A9B70, Void, (Game &game, Ptr<Object_08899D84> 
     out->f38 = func_0893AE60(game, car, 0u, 0u, 0u, 0u);
 }
 
-// func_088A9D3C(this, out): this[2] is an object o (null: nothing happens, v0 = 0). With u = o[0xD] (a0) and the float o[0xD]... of the asm: a = func_08955E54(o[3], this[1]; f12 = o[0xD]), b = func_08956650(o[3], this[1];
-// f12 = o[0xD]), c = func_089566F0(o[3], this[1]; f12 = o[0xD]) (the object is reloaded from this[2] before each call), the vector {a, b, c} is in the frame and func_08B4ACE0(&v, this[2] + 0x150, &v)
-// transforms it in place; out[0..2] = the result.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null this[2] (the `beqz` lands on the epilogue, v0 = 0).
+// func_088A9D3C(self, out): when self->f8 is null nothing happens. Otherwise three float getters fill a vector in the frame (self->f8 is reloaded before each
+// call), func_08B4ACE0 transforms it in place with what is at self->f8 + 0x150, and the result goes to `out`.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null self->f8 (the `beqz` lands on the epilogue, v0 = 0).
 GT_FUNCTION(0x088A9D3Cu, func_088A9D3C, Void, (Game &game, Ptr<Object_088A95A4> self, Ptr<Vector3> out)) {
     GT_FRAME(0x30u);
     Ptr<Object_088A95A4_result> object = self->f8;
     if (object == 0u) return;
-    const float a = func_08955E54(game, object->fC, self->f4, object->f34);
+    const float local_x = func_08955E54(game, object->fC, self->f4, object->f34);
     object = self->f8;
-    const float b = func_08956650(game, object->fC, self->f4, object->f34);
+    const float local_y = func_08956650(game, object->fC, self->f4, object->f34);
     object = self->f8;
-    const float c = func_089566F0(game, object->fC, self->f4);
-    put_float(game, frame.at(8u), c);
-    put_float(game, frame.at(0u), a);
-    put_float(game, frame.at(4u), b);
+    const float local_z = func_089566F0(game, object->fC, self->f4);
+    put_float(game, frame.at(8u), local_z);
+    put_float(game, frame.at(0u), local_x);
+    put_float(game, frame.at(4u), local_y);
     func_08B4ACE0(game, frame.at(0u), address_of(self->f8->f150), frame.at(0u));
-    const float f2 = float_at(game, frame.at(4u)), f1 = float_at(game, frame.at(8u)), f0 = float_at(game, frame.at(0u));
-    out->y = f2;
-    out->x = f0;
-    out->z = f1;
+    const float y = float_at(game, frame.at(4u)), z = float_at(game, frame.at(8u)), x = float_at(game, frame.at(0u));
+    out->y = y;
+    out->x = x;
+    out->z = z;
 }
 
-// 0x088A9DF8 (a0 = a lookup object, a1 = an index shifted by 5, a2 and a3 = two words for the first temporary): the
-// table at +0x32C of the word at +8 of a0; 0x08BAD978(sp, entry) and 0x08BAD950(sp + 4, entry + 0x10) build on the
-// stack, and v0 = the byte at +0x1C of the entry.
-GT_FUNCTION(0x088A9DF8u, func_088A9DF8, Word, (Game &game, Ptr<Object_08899D84> self, u32 a1, u32 a2, u32 a3)) {
+// 0x088A9DF8: the entry number `entry_number` (0x20 bytes each) of the table at +0x32C of the word at self->f8. Two words are written to the frame,
+// func_08BAD978 and func_08BAD950 build on them from the entry and from entry + 0x10, and the result is the entry's byte at +0x1C.
+GT_FUNCTION(0x088A9DF8u, func_088A9DF8, Word, (Game &game, Ptr<Object_08899D84> self, u32 entry_number, u32 first_word, u32 second_word)) {
     GT_FRAME(0x20u);
-    const u32 index = a1 << 5;
-    const u32 sp = frame.at(0u);
-    put(game, sp, a2);
-    put(game, sp + 4u, a3);
-    const Ptr<Object_088A9DF8_entry> entry = word(game, self->f8 + 0x32Cu) + index;
-    func_08BAD978(game, sp, entry);
-    func_08BAD950(game, sp + 4u, address_of(entry->f10));
+    const u32 entry_offset = entry_number << 5;
+    const u32 buffer = frame.at(0u);
+    put(game, buffer, first_word);
+    put(game, buffer + 4u, second_word);
+    const Ptr<Object_088A9DF8_entry> entry = word(game, self->f8 + 0x32Cu) + entry_offset;
+    func_08BAD978(game, buffer, entry);
+    func_08BAD950(game, buffer + 4u, address_of(entry->f10));
     return entry->f1C;
 }
 
@@ -798,34 +796,34 @@ GT_FUNCTION(0x088AA05Cu, func_088AA05C, Word, (Game &game, Ptr<Object_08899D84> 
     return static_cast<u32>(static_cast<s32>(end - begin) >> 5);
 }
 
-// func_088AA074(self = a0, out = a1): when self[8] (an object) is zero, v0 = 0 and nothing else happens. Otherwise three float getters of the same shape (func_08955CC8 / func_08955DD0 / func_08955D4C, a0 = obj[0xC], a1 = self[4], f12 = obj[0x34]) give
-// s = f21, c = f20 and f14; func_08B4C804(&q, -s, c, f14) builds a quaternion on the stack, func_08B4B864(&q, self[8] + 0x190) combines it, func_08B4A744(&q) returns its squared length, and func_08B4A6A0(&q, 1.0f / sqrt(len)) scales it; the four floats
-// go to out[4], out[0], out[0xC], out[8] (in that order). v0 is the last call's.
+// func_088AA074(self, out): when self->f8 is null nothing happens. Otherwise three float getters give the angles from which func_08B4C804 builds a
+// quaternion in
+// the frame, func_08B4B864 combines it with what is at self->f8 + 0x190, and it is scaled to length 1 and written to `out`.
 // Float argument registers of the callees were checked by hand: the three getters read f12, func_08B4C804 f12 / f13 / f14, func_08B4A6A0 f12.
-// Branches the routes do not take (checked against the asm by hand): self[8] == 0 (the early return with v0 = 0).
+// Branches the routes do not take (checked against the asm by hand): self->f8 == 0 (the early return with v0 = 0).
 GT_FUNCTION(0x088AA074u, func_088AA074, Void, (Game &game, Ptr<Object_088A95A4> self, Ptr<Object_088AA074_1> out)) {
     GT_FRAME(0x30u);
-    Ptr<Object_088A95A4_result> obj = self->f8;
-    if (obj == 0u) return;
+    Ptr<Object_088A95A4_result> object = self->f8;
+    if (object == 0u) return;
     GT_LOCAL(Vector4, q, 0u);
-    const float f21 = func_08955CC8(game, obj->fC, self->f4, obj->f34);
-    obj = self->f8;
-    const float f20 = func_08955DD0(game, obj->fC, self->f4, obj->f34);
-    obj = self->f8;
-    const float f14 = func_08955D4C(game, obj->fC, self->f4, obj->f34);
-    func_08B4C804(game, address_of(q), -f21, f20, f14);
+    const float minus_angle_x = func_08955CC8(game, object->fC, self->f4, object->f34);
+    object = self->f8;
+    const float angle_y = func_08955DD0(game, object->fC, self->f4, object->f34);
+    object = self->f8;
+    const float angle_z = func_08955D4C(game, object->fC, self->f4, object->f34);
+    func_08B4C804(game, address_of(q), -minus_angle_x, angle_y, angle_z);
     func_08B4B864(game, &q, self->f8 + 0x190u);
-    const float length = func_08B4A744(game, &q);
-    const float scale = 1.0f / std::sqrt(length);
+    const float length_squared = func_08B4A744(game, &q);
+    const float scale = 1.0f / std::sqrt(length_squared);
     func_08B4A6A0(game, &q.x, scale);
-    const u32 w1 = bits(q.y);
-    const u32 w2 = bits(q.z);
-    const u32 w3 = bits(q.w);
-    const u32 w0 = bits(q.x);
-    out->f4 = w1;
-    out->f0 = w0;
-    out->fC = w3;
-    out->f8 = w2;
+    const u32 y_bits = bits(q.y);
+    const u32 z_bits = bits(q.z);
+    const u32 w_bits = bits(q.w);
+    const u32 x_bits = bits(q.x);
+    out->f4 = y_bits;
+    out->f0 = x_bits;
+    out->fC = w_bits;
+    out->f8 = z_bits;
 }
 
 // func_088AA15C(this) -> the word at +0x38 of func_088AA6D8(&this->ptr8->member270), or 0.
@@ -848,14 +846,20 @@ GT_FUNCTION(0x088AA18Cu, func_088AA18C, Void, (Game &game, Ptr<Object_08899D84> 
     for (u32 i = 0; i < 16u; i += 4u) put(game, out + i, word(game, frame.at(i)));
 }
 
-// func_088AA230(self, f12 = dt): when self[0xC] is null only self[0x38] = 0 happens. Otherwise the virtual slot 0x10 of self fills the vector sp[4..0xC], slot 0x14 (self, self + 0x190) runs, func_08B4B114(self + 0x190, self + 0x150; f12..f14 = the vector) and func_0893C320(self[0xC], self + 0x1A0, + 0x1A4, + 0x1A8, + 0x1AC). With the byte self[0x1B0] == 0 or the byte self[0x38] != 0 func_0894CA04(self[0xC][0xC] + 0x170, sp + 0x10, 0) fills a record that is copied to self[0x1B4] / [0x1B8] (floats), self[0x1BC] / [0x1BE] (halfwords) and self[0x1B0] = 1.
-// level = func_0895711C(self[0xC], sp) with sp[0] = 0 (f0): v1 = (0.1f < level), the byte self[0x9C] = v1 and s4 = v1 && the old self[0x9C] was 0 && !(level < func_08B1EFF8(func_08B1ED60(self + 0xA0))). For the four particles k at self + 0x30 + 0x18 * k: an active one (byte +0x20) integrates c = p[0xC] + p[0x1C] * dt, byte +0x18 = (not (0.0f < old p[0xC]) and 0.0f < c), p[0xC] = c, and when 1.0f < c is deactivated (byte +0x20 = 0, word +0xC = 0); an inactive one with s4 set is activated (byte +0x20 = 1) from four draws r = func_08B1EFF8(func_08B1ED60(self + 0xA0)):
-// p[0x1C] = 1.0f / (r1 * 0.1f + 0.1f), p[0xC] = -p[0x1C] * (r2 * 0x3CA3D70A + 0x3C23D70A), p[0x14] = r3 * 360.0f, p[0x10] = r4 * 0x3ECCCCCD + 0x3F4CCCCD. Finally self[0x38] = 0.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (word(rt, self + 0xCu) == 0u) {`; `if (byte_u(rt, self + 0x1B0u) == 0u || byte_u(rt, self + 0x38u) != 0u) {`; `if (std::bit_cast<float>(0x3DCCCCCDu) < level) {`; `if (spawn) {`; `if (byte_u(rt, p + 0x20u) != 0u) {`; `if (0.0f < old || c <= 0.0f) active = 0u;`; `if (1.0f < c) {`; `} else if (spawn) {`
+// func_088AA230(self, dt): when self->fC is null only self->f38 = 0 happens. Otherwise the virtual slot 0x10 of self fills a vector in the frame, slot 0x14
+// (self, self + 0x190) runs, func_08B4B114 and func_0893C320 follow. With the byte at self + 0x1B0 zero or self->f38 set, func_0894CA04 fills a record that is
+// copied to self + 0x1B4 .. 0x1BE and the byte at self + 0x1B0 is set.
+// self->f9C says whether the level of func_0895711C is above 0.1; particles may start only when it has just become so and the level is not below a random draw.
+// Each of the four particles (self->f3C) that is active advances its progress by its rate times dt and ends when the progress passes 1; an inactive one, when
+// particles may start, is started from four random draws. Finally self->f38 = 0.
+// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots
+// included): `if (word(rt, self + 0xCu) == 0u) {`; `if (byte_u(rt, self + 0x1B0u) == 0u || byte_u(rt, self + 0x38u) != 0u) {`; `if
+// (std::bit_cast<float>(0x3DCCCCCDu) < level) {`; `if (spawn) {`; `if (byte_u(rt, p + 0x20u) != 0u) {`; `if (0.0f < old || c <= 0.0f) active = 0u;`; `if
+// (1.0f < c) {`; `} else if (spawn) {`
 GT_FUNCTION(0x088AA230u, func_088AA230, Void, (Game &game, Ptr<Object_08899D84> self, float dt)) {
     GT_FRAME(0x140u);
-    GT_LOCAL(u32, local_0, 0u);
-    GT_LOCAL(Object_08948D04_1, local_10, 0x10u);
+    GT_LOCAL(u32, level_argument, 0u);
+    GT_LOCAL(Object_08948D04_1, record, 0x10u);
     if (self->fC == 0u) {
         self->f38 = 0u;
         return;
@@ -863,65 +867,67 @@ GT_FUNCTION(0x088AA230u, func_088AA230, Void, (Game &game, Ptr<Object_08899D84> 
     const Ptr<Object_088AA230_block> block = address_of(self->f190);
     call_pointer(game, self->f0->f10, {self, frame.at(4u)});
     call_pointer(game, self->f0->f14, {self, block});
-    func_08B4B114(game, address_of(block->f0), address_of(self->f150), float_at(game, frame.at(4u)), float_at(game, frame.at(8u)), float_at(game, frame.at(0xCu)));
+    func_08B4B114(game, address_of(block->f0), address_of(self->f150), float_at(game, frame.at(4u)),
+                  float_at(game, frame.at(8u)), float_at(game, frame.at(0xCu)));
     func_0893C320(game, self->fC, self + 0x1A0u, self + 0x1A4u, self + 0x1A8u, self + 0x1ACu);
     if (u8_at(game, self + 0x1B0u) == 0u || self->f38 != 0u) {
         const Ptr<Car> owner = self->fC;
-        func_0894CA04(game, address_of(owner->record->f170), &local_10, 0u);
-        const u32 half_a = local_10.f8;
-        const u32 half_b = local_10.fA;
-        put16(game, self + 0x1BCu, half_a);
-        put(game, self + 0x1B4u, bits(local_10.f0));
-        put(game, self + 0x1B8u, bits(local_10.f4));
-        put16(game, self + 0x1BEu, half_b);
+        func_0894CA04(game, address_of(owner->record->f170), &record, 0u);
+        const u32 first_half = record.f8;
+        const u32 second_half = record.fA;
+        put16(game, self + 0x1BCu, first_half);
+        put(game, self + 0x1B4u, bits(record.f0));
+        put(game, self + 0x1B8u, bits(record.f4));
+        put16(game, self + 0x1BEu, second_half);
         put8(game, self + 0x1B0u, 1u);
     }
-    local_0 = 0u;  // the delay slot of the jal
-    const float level = func_0895711C(game, self->fC, &local_0);
+    level_argument = 0u;  // the delay slot of the jal
+    const float level = func_0895711C(game, self->fC, &level_argument);
     const u32 generator = self + 0xA0u;
     const auto draw = [&]() {
         const u32 state = func_08B1ED60(game, generator);
         return func_08B1EFF8(game, state);
     };
-    u32 entered;
+    u32 above;
     bool spawn;
     if (std::bit_cast<float>(0x3DCCCCCDu) < level) {
-        entered = 1u;
+        above = 1u;
         spawn = self->f9C == 0u;
     } else {
-        entered = 0u;
+        above = 0u;
         spawn = false;
     }
-    self->f9C = entered;
+    self->f9C = above;
     if (spawn) {
         const u32 state = func_08B1ED60(game, generator);
-        const float other = func_08B1EFF8(game, state);
-        spawn = !(level < other);
+        const float threshold = func_08B1EFF8(game, state);
+        spawn = !(level < threshold);
     }
     const float tenth = std::bit_cast<float>(0x3DCCCCCDu);
-    for (u32 k = 0u; k != 4u; ++k) {
-        if (self->f3C[k].f14 != 0u) {
-            const float old = self->f3C[k].f0;
-            const float c = old + hot::psp_mul(self->f3C[k].f10, dt);
-            u32 active = 1u;
-            if (0.0f < old || c <= 0.0f) active = 0u;
-            self->f3C[k].fC = active;
-            self->f3C[k].f0 = c;
-            if (1.0f < c) {
-                self->f3C[k].f14 = 0u;
-                self->f3C[k].f0 = 0.0f;
+    for (u32 i = 0u; i != 4u; ++i) {
+        if (self->f3C[i].f14 != 0u) {
+            const float previous = self->f3C[i].f0;
+            const float progress = previous + hot::psp_mul(self->f3C[i].f10, dt);
+            u32 just_crossed_zero = 1u;
+            if (0.0f < previous || progress <= 0.0f) just_crossed_zero = 0u;
+            self->f3C[i].fC = just_crossed_zero;
+            self->f3C[i].f0 = progress;
+            if (1.0f < progress) {
+                self->f3C[i].f14 = 0u;
+                self->f3C[i].f0 = 0.0f;
             }
         } else if (spawn) {
-            self->f3C[k].f14 = 1u;
-            const float r1 = draw();
-            self->f3C[k].f10 = 1.0f / (hot::psp_mul(r1, tenth) + tenth);
-            const float r2 = draw();
-            const float speed = -self->f3C[k].f10;
-            self->f3C[k].f0 = hot::psp_mul(hot::psp_mul(r2, std::bit_cast<float>(0x3CA3D70Au)) + std::bit_cast<float>(0x3C23D70Au), speed);
-            const float r3 = draw();
-            self->f3C[k].f8 = hot::psp_mul(r3, std::bit_cast<float>(0x43B40000u));
-            const float r4 = draw();
-            self->f3C[k].f4 = hot::psp_mul(r4, std::bit_cast<float>(0x3ECCCCCDu)) + std::bit_cast<float>(0x3F4CCCCDu);
+            self->f3C[i].f14 = 1u;
+            const float rate_draw = draw();
+            self->f3C[i].f10 = 1.0f / (hot::psp_mul(rate_draw, tenth) + tenth);
+            const float delay_draw = draw();
+            const float minus_rate = -self->f3C[i].f10;
+            // starts below zero, by a random delay
+            self->f3C[i].f0 = hot::psp_mul(hot::psp_mul(delay_draw, std::bit_cast<float>(0x3CA3D70Au)) + std::bit_cast<float>(0x3C23D70Au), minus_rate);
+            const float third_draw = draw();
+            self->f3C[i].f8 = hot::psp_mul(third_draw, std::bit_cast<float>(0x43B40000u));
+            const float fourth_draw = draw();
+            self->f3C[i].f4 = hot::psp_mul(fourth_draw, std::bit_cast<float>(0x3ECCCCCDu)) + std::bit_cast<float>(0x3F4CCCCDu);
         }
     }
     self->f38 = 0u;
@@ -969,8 +975,8 @@ GT_FUNCTION(0x088AA758u, func_088AA758, Word, (Game &game, Ptr<Object_088AA698> 
     return kept_v1;
 }
 
-GT_FUNCTION(0x088AAAE0u, func_088AAAE0, Void, (Game &game, Ptr<Object_088AA698> self, u32 a1, float f0, float f1, float f2, float f3)) {
-    func_088AA774(game, self->f0, a1, f0, f1, f2, f3);
+GT_FUNCTION(0x088AAAE0u, func_088AAAE0, Void, (Game &game, Ptr<Object_088AA698> self, u32 data, float scale_x, float scale_y, float scale_z, float scale_w)) {
+    func_088AA774(game, self->f0, data, scale_x, scale_y, scale_z, scale_w);
 }
 
 // 0x088AAE08 (a0 = self, a1 = second, a2 = third): fills a 0x20-byte local (0x088A6088, 0x088A0DD4), runs 0x08BAC9EC on the
@@ -1180,9 +1186,9 @@ GT_FUNCTION(0x088AB5B4u, func_088AB5B4, Word, (Game &game, Ptr<Object_088AB4A4> 
     return func_088AB4A4(game, a0, a1, 3u);
 }
 
-// func_088AB6C4(this, a, b, c): the wheels' bounding box (their +0x18 / +0x1C and +0x7C / +0x80), y negated,
-// handed with (b, c, +0x10, a) to func_088AB5D0(&box, 0x088AC1D4, this).
-GT_FUNCTION(0x088AB6C4u, func_088AB6C4, Void, (Game &game, Ptr<Object_088AB42C> self, u32 a1, u32 a2, u32 a3)) {
+// func_088AB6C4(self, context, shape_first, shape_second): the bounding box of the points at f18 of the entries from self->f64, y negated,
+// handed with (shape_first, shape_second, self->f4.fC, context) to func_088AB5D0(box, 0x088AC1D4, self).
+GT_FUNCTION(0x088AB6C4u, func_088AB6C4, Void, (Game &game, Ptr<Object_088AB42C> self, u32 context, u32 shape_first, u32 shape_second)) {
     float max_x = self->f64.f18.f0, min_x = max_x;
     float max_y = self->f64.f18.f4, min_y = max_y;
     Ptr<Object_088AB6C4_entry> entry = address_of(self->f64);
@@ -1198,7 +1204,7 @@ GT_FUNCTION(0x088AB6C4u, func_088AB6C4, Void, (Game &game, Ptr<Object_088AB42C> 
     const u32 box = frame.at(0u);
     const u32 values[8] = {std::bit_cast<u32>(min_x), std::bit_cast<u32>(-max_y),
                                      std::bit_cast<u32>(max_x), std::bit_cast<u32>(-min_y),
-                                     a2, a3, bits(self->f4.fC), a1};
+                                     shape_first, shape_second, bits(self->f4.fC), context};
     for (u32 i = 0; i < 8u; ++i) put(game, box + 4u * i, values[i]);
     func_088AB5D0(game, box, 0x088AC1D4u, self);
 }
@@ -1234,17 +1240,27 @@ GT_FUNCTION(0x088AB868u, func_088AB868, Void, (Game &game, Ptr<Object_088AB868> 
     func_08B4AD90(game, out, a1, pointer_cast<Object_088AB868_2>(out));
 }
 
-// func_088AB884(self, a1, a2, a3): eight entries of 0x44 bytes at self + 0x64 (two points {x, y} at +0x10 and +0x18) and eight of 0x28 bytes at self + 0x284 are reset (entry byte +0x24 = 0, float +0x28 = 2.0f; second list byte +0x1D = 0, float +0x20 = 2.0f) while the bounding box of the sixteen points is taken, starting from the point {self[0x74], self[0x78]}. The block sp = {min x, -max y, max x, -min y, a2, a3, self[0x10], a1} is given to
-// func_088AB5D0(sp, 0x088ABD7C (the callback), self), which may set the entries' bytes and floats. Then the best (smallest) float is searched: for i = 0..7 an entry whose byte +0x24 is set and whose word +0x20 is zero offers its float +0x28, a second-list entry whose byte +0x1D is set offers its float +0x20 (as index i + 8); the first offer is taken when it is below 2.0f, later ones when they are strictly below the best.
-// No offer: v0 = 0. Otherwise self[0x3C8] = self[4] + best * (self[0x18] - self[4]) and v0 = 1 with: an index j below 8 sets self[0x3E8] = j, self[0x43A] = 1, self[0x3EC] = self[0x98 + 0x44 * j], self[0x3E0] / self[0x3E4] = the floats at self + 0x90 + 0x44 * j and + 4, and the byte self[0x43C] = 1 (j < 4) or self[0x43D] = 1; an index j - 8 = k below 3 or in 4..6 sets self[0x43B] = 1, self[0x3DC] = k, self[0x43C] = 1 (k < 3) and self[0x43D] = 1 (k - 4 unsigned below 3).
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (byte_u(rt, entry + 0x24u) != 0u && word(rt, entry + 0x20u) == 0u) {`; `if (offer < best) {`; `if (byte_u(rt, other + 0x1Du) != 0u) {`; `if (index < 0) {`; `if (index < 8) {`; `if (index < 4) put8(rt, self + 0x43Cu, 1u);`; `if (signed_of(k) < 3) put8(rt, self + 0x43Cu, 1u);`; `if (word(rt, self + 0x3DCu) - 4u < 3u) put8(rt, self + 0x43Du, 1u);`
-GT_FUNCTION(0x088AB884u, func_088AB884, Word, (Game &game, Ptr<Object_088AB42C> self, u32 a1, u32 a2, u32 a3)) {
+// func_088AB884(self, context, shape_first, shape_second): eight entries of 0x44 bytes at self + 0x64 (two points {x, y} at +0x10 and +0x18) and eight of
+// 0x28 bytes at self + 0x284 are reset (entry byte +0x24 = 0, float +0x28 = 2.0f; second list byte +0x1D = 0, float +0x20 = 2.0f) while the bounding box of the
+// sixteen points is taken, starting from the point {self[0x74], self[0x78]}. The block {min x, -max y, max x, -min y, shape_first, shape_second, self[0x10],
+// context} is given to func_088AB5D0(block, 0x088ABD7C (the callback), self), which may set the entries' bytes and floats. Then the best (smallest) float is
+// searched: for i = 0..7 an entry whose byte +0x24 is set and whose word +0x20 is zero offers its float +0x28, a second-list entry whose byte +0x1D is set
+// offers its float +0x20 (as index i + 8); the first offer is taken when it is below 2.0f, later ones when they are strictly below the best.
+// No offer: 0. Otherwise self[0x3C8] = self[4] + best * (self[0x18] - self[4]) and 1 with: an index j below 8 sets self[0x3E8] = j, self[0x43A] = 1,
+// self[0x3EC] = self[0x98 + 0x44 * j], self[0x3E0] / self[0x3E4] = the floats at self + 0x90 + 0x44 * j and + 4, and the byte self[0x43C] = 1 (j < 4) or
+// self[0x43D] = 1; an index j - 8 = k below 3 or in 4..6 sets self[0x43B] = 1, self[0x3DC] = k, self[0x43C] = 1 (k < 3) and self[0x43D] = 1 (k - 4 unsigned
+// below 3).
+// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots
+// included): `if (byte_u(rt, entry + 0x24u) != 0u && word(rt, entry + 0x20u) == 0u) {`; `if (offer < best) {`; `if (byte_u(rt, other + 0x1Du) != 0u) {`; `if
+// (index < 0) {`; `if (index < 8) {`; `if (index < 4) put8(rt, self + 0x43Cu, 1u);`; `if (signed_of(k) < 3) put8(rt, self + 0x43Cu, 1u);`; `if (word(rt,
+// self + 0x3DCu) - 4u < 3u) put8(rt, self + 0x43Du, 1u);`
+GT_FUNCTION(0x088AB884u, func_088AB884, Word, (Game &game, Ptr<Object_088AB42C> self, u32 context, u32 shape_first, u32 shape_second)) {
     GT_FRAME(0x40u);
     const Ptr<Object_088AB6C4_entry> entries = address_of(self->f64);
     const Ptr<Object_088AB868_2> others = self + 0x284u;
     float min_x = self->f64.f10.f0, max_x = min_x;
     float min_y = self->f64.f10.f4, max_y = min_y;
-    const float two = 2.0f;
+    const float no_offer = 2.0f;
     for (u32 i = 0u; i != 8u; ++i) {
         const Ptr<Object_088AB6C4_entry> entry = entries + 0x44u * i;
         const Ptr<Object_088AB868_2> other = others + 0x28u * i;
@@ -1256,20 +1272,20 @@ GT_FUNCTION(0x088AB884u, func_088AB884, Word, (Game &game, Ptr<Object_088AB42C> 
             if (max_y < y) max_y = y;
         }
         entry->f24 = 0u;
-        entry->f28 = two;
+        entry->f28 = no_offer;
         put8(game, other + 0x1Du, 0u);
-        other->f20 = two;
+        other->f20 = no_offer;
     }
     put_float(game, frame.at(0x18u), self->f4.fC);
     put_float(game, frame.at(0u), min_x);
     put_float(game, frame.at(4u), -max_y);
     put_float(game, frame.at(8u), max_x);
     put_float(game, frame.at(0xCu), -min_y);
-    put(game, frame.at(0x10u), a2);
-    put(game, frame.at(0x14u), a3);
-    put(game, frame.at(0x1Cu), a1);  // the delay slot of the jal
+    put(game, frame.at(0x10u), shape_first);
+    put(game, frame.at(0x14u), shape_second);
+    put(game, frame.at(0x1Cu), context);  // the delay slot of the jal
     func_088AB5D0(game, frame.at(0u), 0x088ABD7Cu, self);
-    float best = two;
+    float best = no_offer;
     s32 index = -1;
     for (u32 i = 0u; i != 8u; ++i) {
         const Ptr<Object_088AB6C4_entry> entry = entries + 0x44u * i;
@@ -1292,23 +1308,24 @@ GT_FUNCTION(0x088AB884u, func_088AB884, Word, (Game &game, Ptr<Object_088AB42C> 
     if (index < 0) {
         return 0u;
     }
-    const float from = self->f4.f0;
-    self->f3C8 = from + hot::psp_mul(best, self->f18.f0 - from);
+    // linear interpolation from self->f4.f0 to self->f18.f0
+    const float start = self->f4.f0;
+    self->f3C8 = start + hot::psp_mul(best, self->f18.f0 - start);
     if (index < 8) {
-        const u32 base = static_cast<u32>(index) * 0x44u;
+        const u32 entry_offset = static_cast<u32>(index) * 0x44u;
         bits(self->f3E0.f8) = static_cast<u32>(index);
         self->f43A = 1u;
-        bits(self->f3E0.fC) = word(game, self + base + 0x98u);
-        bits(self->f3E0.f0) = word(game, self + base + 0x80u + 0x10u);
-        bits(self->f3E0.f4) = word(game, self + base + 0x80u + 0x14u);
+        bits(self->f3E0.fC) = word(game, self + entry_offset + 0x98u);
+        bits(self->f3E0.f0) = word(game, self + entry_offset + 0x80u + 0x10u);
+        bits(self->f3E0.f4) = word(game, self + entry_offset + 0x80u + 0x14u);
         if (index < 4) self->f43C = 1u;
         else self->f43D = 1u;
         return 1u;
     }
-    const u32 k = static_cast<u32>(index) - 8u;
+    const u32 other_index = static_cast<u32>(index) - 8u;
     self->f43B = 1u;
-    self->f3DC = k;
-    if (signed_of(k) < 3) self->f43C = 1u;
+    self->f3DC = other_index;
+    if (signed_of(other_index) < 3) self->f43C = 1u;
     if (self->f3DC - 4u < 3u) self->f43D = 1u;
     return 1u;
 }

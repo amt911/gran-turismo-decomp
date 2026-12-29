@@ -168,12 +168,12 @@ GT_FUNCTION(0x088C4DBCu, func_088C4DBC, Float, (Game &game, Ptr<Object_088C4D5C>
     return func_088FBA1C(game, self->f10, address_of(query->f8), &local_0);
 }
 
-// func_088C4E68(this, a, float *out) -> y of func_088FAC80(&pair, the object at +0x10, a); x into *out.
-GT_FUNCTION(0x088C4E68u, func_088C4E68, Float, (Game &game, Ptr<Object_088C4D5C> a0, u32 a1, Ptr<u32> out, float f0)) {
-    const Ptr<Object_08898918_1> object = a0->f10;
+// func_088C4E68(self, argument, float *out) -> y of func_088FAC80(&pair, the object at +0x10, argument); x into *out.
+GT_FUNCTION(0x088C4E68u, func_088C4E68, Float, (Game &game, Ptr<Object_088C4D5C> self, u32 argument, Ptr<u32> out, float scalar)) {
+    const Ptr<Object_08898918_1> object = self->f10;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_088FAC80, local_0, 0u);
-    (void)func_088FAC80(game, &local_0, object, a1, f0);
+    (void)func_088FAC80(game, &local_0, object, argument, scalar);
     if (out != 0u) *out = bits(local_0.f0);
     return local_0.f4;
 }
@@ -243,17 +243,17 @@ GT_FUNCTION(0x088C4FFCu, func_088C4FFC, Word, (Game &game, Ptr<Object_088C4D5C> 
 }
 
 // func_088C50B8 with other constants:
-GT_FUNCTION(0x088C50ACu, func_088C50AC, Word, (Game &game, Ptr<Object_088C50AC> a0, u32 a1, u32 a2)) {
-    a0->f4 = 0u;
-    a0->f0 = 0u;
-    return func_088C5088(game, a0, a1, a2);
+GT_FUNCTION(0x088C50ACu, func_088C50AC, Word, (Game &game, Ptr<Object_088C50AC> self, u32 object, u32 mode)) {
+    self->f4 = 0u;
+    self->f0 = 0u;
+    return func_088C5088(game, self, object, mode);
 }
 
 // func_088C50B8(this): clears the words at +0x4 and +0x0, then func_088C5088(this).
-GT_FUNCTION(0x088C50B8u, func_088C50B8, Void, (Game &game, Ptr<Object_088C50B8> a0, u32 a1, u32 a2)) {
-    a0->f4 = 0u;
-    a0->f0 = 0u;
-    func_088C5088(game, a0, a1, a2);
+GT_FUNCTION(0x088C50B8u, func_088C50B8, Void, (Game &game, Ptr<Object_088C50B8> self, u32 object, u32 mode)) {
+    self->f4 = 0u;
+    self->f0 = 0u;
+    func_088C5088(game, self, object, mode);
 }
 
 GT_FUNCTION(0x088C50C4u, func_088C50C4, Word, (Game &game, Ptr<Object_088C50C4> a0, u32 a1)) {
@@ -371,14 +371,14 @@ GT_FUNCTION(0x088C544Cu, func_088C544C, Word, (Game &game, Ptr<Object_088C544C> 
     return value;
 }
 
-GT_FUNCTION(0x088C557Cu, func_088C557C, Word, (Game &game, Ptr<Object_088C541C> a0, Ptr<float> a1, u32 a2)) {
+GT_FUNCTION(0x088C557Cu, func_088C557C, Word, (Game &game, Ptr<Object_088C541C> self, Ptr<float> out, u32 index)) {
     GT_FRAME(0x10u);
-    return func_088C54AC(game, a0, a2 + 1u, a1);
+    return func_088C54AC(game, self, index + 1u, out);
 }
 
-GT_FUNCTION(0x088C55A0u, func_088C55A0, Word, (Game &game, Ptr<Object_088C541C> a0, Ptr<float> a1, u32 a2)) {
+GT_FUNCTION(0x088C55A0u, func_088C55A0, Word, (Game &game, Ptr<Object_088C541C> self, Ptr<float> out, u32 index)) {
     GT_FRAME(0x10u);
-    return func_088C54AC(game, a0, a2 + 4u, a1);
+    return func_088C54AC(game, self, index + 4u, out);
 }
 
 GT_FUNCTION(0x088C5658u, func_088C5658, Word, (Game &game, Ptr<Object_088C541C> a0, u32 a1, Ptr<Object_088C5658_2> destination)) {
@@ -605,6 +605,8 @@ GT_FUNCTION(0x088C64ACu, func_088C64AC, Void, (Game &game, Ptr<Object_088C64AC> 
     }
 }
 
+// Finds the two points of the provider's list around the requested position and, as the request's flags ask,
+// writes the point interpolated between them, a direction from their x and y, and two words of each.
 GT_FUNCTION(0x088C686Cu, func_088C686C, Word, (Game &game, u32, Ptr<Object_088C686C_1> provider, Ptr<Object_088C686C_2> request)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, local_4, 4u);
@@ -657,25 +659,24 @@ GT_FUNCTION(0x088C686Cu, func_088C686C, Word, (Game &game, u32, Ptr<Object_088C6
             probe = next_index;
         }
     }
-    const Ptr<Object_088C64AC> a = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), index);
-    const Ptr<Object_088C64AC> b = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), next_index);
+    const Ptr<Object_088C64AC> start = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), index);
+    const Ptr<Object_088C64AC> end = func_088C50C4(game, pointer_cast<Object_088C50C4>(&iterator), next_index);
     u32 flags = request->f0;
     if ((flags & 1u) != 0u) {
-        const float a4 = float(a->f4);
-        const float a8 = float(a->f8);
-        const float d8 = float(b->f8) - a8;
-        const float d4 = float(b->f4) - a4;
-        const float s8 = ratio * d8;
-        const float s4 = ratio * d4;
-        request->f2C = std::bit_cast<u32>(a8 + s8);
-        request->f28 = std::bit_cast<u32>(a4 + s4);
-        const float ac = float(a->fC);
-        const float dc = float(b->fC) - ac;
-        request->f30 = std::bit_cast<u32>(ac + ratio * dc);
+        // linear interpolation from start to end
+        const float start_x = float(start->f4);
+        const float start_y = float(start->f8);
+        const float delta_y = float(end->f8) - start_y;
+        const float delta_x = float(end->f4) - start_x;
+        request->f2C = std::bit_cast<u32>(start_y + ratio * delta_y);
+        request->f28 = std::bit_cast<u32>(start_x + ratio * delta_x);
+        const float start_z = float(start->fC);
+        const float delta_z = float(end->fC) - start_z;
+        request->f30 = std::bit_cast<u32>(start_z + ratio * delta_z);
     }
     if ((flags & 4u) != 0u) {
-        const float dx = float(b->f4) - float(a->f4);
-        const float dy = float(b->f8) - float(a->f8);
+        const float dx = float(end->f4) - float(start->f4);
+        const float dy = float(end->f8) - float(start->f8);
         const float angle = func_08B4A430(game, -dx, dy);
         func_08B498AC(game, frame.at(0u), &local_4, angle);
         const float sine = std::bit_cast<float>(word(game, (frame.at(0u))));
@@ -686,10 +687,10 @@ GT_FUNCTION(0x088C686Cu, func_088C686C, Word, (Game &game, u32, Ptr<Object_088C6
         request->f3C = 0u;
     }
     if ((flags & 2u) != 0u) {
-        request->f18 = a->f38;
-        request->f1C = a->f3C;
-        request->f20 = b->f38;
-        request->f24 = b->f3C;
+        request->f18 = start->f38;
+        request->f1C = start->f3C;
+        request->f20 = end->f38;
+        request->f24 = end->f3C;
     }
     return index;
 }

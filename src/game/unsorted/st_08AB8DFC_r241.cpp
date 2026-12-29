@@ -88,13 +88,13 @@ GT_FUNCTION(0x08AB8DFCu, func_08AB8DFC, Float, (Game &game, Ptr<u32> blocks, s32
     return ratio;
 }
 
-// Calls virtual slot +0x30 of the object (a0) with a1-a3, the low byte of t0, f12 = 0 and the incoming f12 as f13.
-GT_FUNCTION(0x08ABA618u, func_08ABA618, Word, (Game &game, Ptr<Object_08ABA43C> object, u32 a1, u32 a2, u32 a3, u32 a4, float f0)) {
-    const u32 flag = a4 & 0xFFu;
+// Calls virtual slot +0x30 of the object with the three words, the low byte of the fourth, and two floats: 0 and `number`.
+GT_FUNCTION(0x08ABA618u, func_08ABA618, Word, (Game &game, Ptr<Object_08ABA43C> object, u32 first, u32 second, u32 third, u32 flag_word, float number)) {
+    const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08ABA600_vtable> table = object->f0;
     const u32 method = table->f30;
     low_word_before(game, table);  // v0 as the target finds it
-    return call_address(game, method, {object, a1, a2, a3, flag}, {0.0f, f0}).v0;
+    return call_address(game, method, {object, first, second, third, flag}, {0.0f, number}).v0;
 }
 
 // Stores in out_a/out_b (a2, a3) the word pair at +0x3FC/+0x400 of entry i (a1, 236 bytes each) of table a0

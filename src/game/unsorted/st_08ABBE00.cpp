@@ -82,19 +82,19 @@ GT_FUNCTION(0x08ABD79Cu, func_08ABD79C, Word, (Game &game)) {
     return result;
 }
 
-// Forwards self (a0) and a1 to the virtual slot 0x10 of *self, with a2 pointing at the six words a2..t3 (also passed as
-// the first stack argument at sp+0).
-GT_FUNCTION(0x08ABDEECu, func_08ABDEEC, Word, (Game &game, u32 self, u32 second, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+// Forwards `self` and `second` to the virtual slot 0x10 of *self, with a pointer to a block of the other six words (also passed as
+// the first stack argument).
+GT_FUNCTION(0x08ABDEECu, func_08ABDEEC, Word, (Game &game, u32 self, u32 second, u32 word0, u32 word1, u32 word2, u32 word3, u32 word4, u32 word5)) {
     GT_SHARED_FRAME(0x40u);
-    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, stack_argument, 0u);
     GT_LOCAL(u32[6], args, 0x28u);
-    args[0] = a2;
-    args[1] = a3;
-    args[2] = a4;
-    args[3] = a5;
-    args[4] = a6;
-    args[5] = a7;
-    local_0 = address_of(args[0]);
+    args[0] = word0;
+    args[1] = word1;
+    args[2] = word2;
+    args[3] = word3;
+    args[4] = word4;
+    args[5] = word5;
+    stack_argument = address_of(args[0]);
     return call_virtual(game, self, 0x10u, {self, second, address_of(args[0])}).v0;
 }
 

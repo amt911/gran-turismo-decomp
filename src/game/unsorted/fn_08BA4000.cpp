@@ -111,9 +111,9 @@ GT_FUNCTION(0x08BA4688u, func_08BA4688, Word, (Game &)) {
 }
 
 // Adjustor thunk: moves the second argument back to the object start.
-GT_FUNCTION(0x08BA4694u, func_08BA4694, Word, (Game &game, u32 a0, u32 a1, Ptr<u8> a2)) {
-    const Ptr<Object_0887ED1C_1> next_a1 = a1 - (0x70u);
-    return func_0887ED1C(game, a0, next_a1, a2);
+GT_FUNCTION(0x08BA4694u, func_08BA4694, Word, (Game &game, u32 self, u32 source_part, Ptr<u8> third)) {
+    const Ptr<Object_0887ED1C_1> source = source_part - (0x70u);
+    return func_0887ED1C(game, self, source, third);
 }
 
 GT_FUNCTION(0x08BA469Cu, func_08BA469C, Void, (Game &game, u32 a0)) {
@@ -267,9 +267,9 @@ GT_FUNCTION(0x08BA4A38u, func_08BA4A38, Void, (Game &game, Ptr<Object_08BA47E0> 
 }
 
 // Adjustor thunk: moves the second argument back to the object start.
-GT_FUNCTION(0x08BA4A48u, func_08BA4A48, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    const Ptr<Object_0887FA54_1> next_a1 = a1 - (0x70u);
-    return func_0887FA54(game, a0, next_a1, a2);
+GT_FUNCTION(0x08BA4A48u, func_08BA4A48, Word, (Game &game, u32 object, u32 owner_part, u32 value)) {
+    const Ptr<Object_0887FA54_1> owner = owner_part - (0x70u);
+    return func_0887FA54(game, object, owner, value);
 }
 
 GT_FUNCTION(0x08BA4A50u, func_08BA4A50, Word, (Game &game, u32 a0)) {

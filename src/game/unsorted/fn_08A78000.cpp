@@ -538,16 +538,16 @@ GT_FUNCTION(0x08A7AF18u, func_08A7AF18, Word, (Game &game, u32 out, Ptr<Object_0
     return 1u;
 }
 
-// The member-init then tail shape: first call on this, vtable word stored at this, the member at +0x18 built from a2,
-// then a tail call with this + 0x1C and a3.
-GT_FUNCTION(0x08A7B030u, func_08A7B030, Word, (Game &game, Ptr<Object_08A7ADD0> self, u32 a1, Ptr<u32> a2, u32 a3)) {
+// The member-init then tail shape: the base is initialized on `self`, the vtable word stored in it, the member at +0x18 built from `first`,
+// then a tail call with self + 0x1C and `second`.
+GT_FUNCTION(0x08A7B030u, func_08A7B030, Word, (Game &game, Ptr<Object_08A7ADD0> self, u32 base_argument, Ptr<u32> first, u32 second)) {
     {
         GT_FRAME(0x10u);
-        func_08A5CFB8(game, pointer_cast<Object_08A5CFB8>(self), a1);
+        func_08A5CFB8(game, pointer_cast<Object_08A5CFB8>(self), base_argument);
         self->f0 = methods_08CD2758;
-        func_08A76ABC(game, self + 0x18u, a2);
+        func_08A76ABC(game, self + 0x18u, first);
     }
-    return func_08A5D424(game, self + 0x1Cu, a3);
+    return func_08A5D424(game, self + 0x1Cu, second);
 }
 
 // New objects (x, y, z) handed to a wrapper: func_08A7B0E8 (32 bytes, func_08A7B08C, func_08A5D190),
@@ -609,10 +609,10 @@ GT_FUNCTION(0x08A7B200u, func_08A7B200, Word, (Game &game, u32 a0, u32 a1)) {
 }
 
 // func_08A84890 with other constants:
-GT_FUNCTION(0x08A7B208u, func_08A7B208, Word, (Game &game, u32 self, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08A7B208u, func_08A7B208, Word, (Game &game, u32 self, u32 base_argument, u32 first, u32 second)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08A7ADD0> block = func_08A5BC20(game, 0x20u, 4u);
-    func_08A7B08C(game, block, a1, a2, a3);
+    func_08A7B08C(game, block, base_argument, first, second);
     put(game, frame.at(0u), block);
     return func_08A5D190(game, self, frame.at(0u));
 }

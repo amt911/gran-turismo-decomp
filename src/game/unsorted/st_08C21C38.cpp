@@ -104,11 +104,11 @@ GT_FUNCTION(0x08C24530u, func_08C24530, Word, (Game &game, Ptr<Object_08C24530> 
     return 0xFFFFFFFFu;
 }
 
-// Stores at out (first argument) what 0x08C19348 answers for (a1, a2 as a signed byte, a3).
-GT_FUNCTION(0x08C24838u, func_08C24838, Void, (Game &game, Ptr<Object_08C24838> out, u32 a1, u32 a2, u32)) {
+// Stores at `out` what 0x08C19348 answers for (length, `character` as a signed byte, and the fourth argument).
+GT_FUNCTION(0x08C24838u, func_08C24838, Void, (Game &game, Ptr<Object_08C24838> out, u32 length, u32 character, u32)) {
     GT_FRAME(0x10u);
-    const u32 byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(a2)));
-    out->f0 = func_08C19348(game, a1, byte);
+    const u32 signed_byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
+    out->f0 = func_08C19348(game, length, signed_byte);
 }
 
 // Makes two temporary strings from the two words at t0, runs the getter of self (a0) on the object at *a2 and then the

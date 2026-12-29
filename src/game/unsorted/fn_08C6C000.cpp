@@ -17,34 +17,34 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08C6C51Cu, func_08C6C51C, Word, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6C51C_1> first, Ptr<Object_08C6C51C_2> second, Ptr<Object_08C6B8FC_3> a3, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08C6C51Cu, func_08C6C51C, Word, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6C51C_1> first, Ptr<Object_08C6C51C_2> second, Ptr<Object_08C6B8FC_3> io, u32 error, u32 value)) {
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0u);
     put(game, sp + 0x10u, first->f0);
     put(game, sp + 0x14u, first->f4);
     put(game, sp + 8u, second->f0);
     put(game, sp + 0xCu, second->f4);
-    return static_cast<u32>(func_08C6B8FC(game, self, sp + 0x10u, sp + 8u, a3, a4, a5));
+    return static_cast<u32>(func_08C6B8FC(game, self, sp + 0x10u, sp + 8u, io, error, value));
 }
 
-GT_FUNCTION(0x08C6D258u, func_08C6D258, Word, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6D258_1> first, Ptr<Object_08C6D258_2> second, Ptr<Object_08C6B8FC_3> a3, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08C6D258u, func_08C6D258, Word, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6D258_1> first, Ptr<Object_08C6D258_2> second, Ptr<Object_08C6B8FC_3> io, u32 error, u32 value)) {
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0u);
     put(game, sp + 0x10u, first->f0);
     put(game, sp + 0x14u, first->f4);
     put(game, sp + 8u, second->f0);
     put(game, sp + 0xCu, second->f4);
-    return static_cast<u32>(func_08C6C56C(game, self, sp + 0x10u, sp + 8u, a3, a4, a5));
+    return static_cast<u32>(func_08C6C56C(game, self, sp + 0x10u, sp + 8u, io, error, value));
 }
 
-GT_FUNCTION(0x08C6E03Cu, func_08C6E03C, Word, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6E03C_1> first, Ptr<Object_08C6E03C_2> second, Ptr<Object_08C6D2A8_3> a3, u32 a4, Ptr<Object_08C6D2A8_5> a5)) {
+GT_FUNCTION(0x08C6E03Cu, func_08C6E03C, Word, (Game &game, Ptr<Object_08C59B3C> self, Ptr<Object_08C6E03C_1> first, Ptr<Object_08C6E03C_2> second, Ptr<Object_08C6D2A8_3> third, u32 fourth, Ptr<Object_08C6D2A8_5> fifth)) {
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0u);
     put(game, sp + 0x10u, first->f0);
     put(game, sp + 0x14u, first->f4);
     put(game, sp + 8u, second->f0);
     put(game, sp + 0xCu, second->f4);
-    return static_cast<u32>(func_08C6D2A8(game, self, sp + 0x10u, sp + 8u, a3, a4, a5));
+    return static_cast<u32>(func_08C6D2A8(game, self, sp + 0x10u, sp + 8u, third, fourth, fifth));
 }
 
 // Builds in the string at `output` the result of formatting each NUL-separated piece of a pattern (made from [begin, end)) with `source`,

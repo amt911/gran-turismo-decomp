@@ -44,11 +44,11 @@ GT_FUNCTION(0x088F6DC4u, func_088F6DC4, Float, (Game &game, Ptr<Object_088F6DC4>
 }
 
 // Sets the two corners of a rectangle from position and size.
-GT_FUNCTION(0x089E0440u, func_089E0440, Word, (Game &game, Ptr<Object_08966878> self, float f0, float f1, float f2, float f3)) {
-    const float right = psp_add(f0, f2);
-    const float bottom = psp_add(f1, f3);
-    const float left = psp_add(f0, 0.0f);
-    const float top = psp_add(f1, 0.0f);
+GT_FUNCTION(0x089E0440u, func_089E0440, Word, (Game &game, Ptr<Object_08966878> self, float x, float y, float width, float height)) {
+    const float right = psp_add(x, width);
+    const float bottom = psp_add(y, height);
+    const float left = psp_add(x, 0.0f);
+    const float top = psp_add(y, 0.0f);
     self->f1F8 = right;
     self->f204 = bottom;
     self->f1F4 = top;

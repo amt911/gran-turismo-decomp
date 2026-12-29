@@ -365,23 +365,23 @@ GT_FUNCTION(0x0899D610u, func_0899D610, Void, (Game &game, Ptr<Object_0899D044> 
     GT_FRAME(0x10);
     func_08A0D0CC(game, self, pointer_cast<Object_0896E9F4_1>(source));
     if (source == 0) return;
-    const Ptr<Object_08BF5ADC> first = source->f13C.f0;
+    const Ptr<Object_08BF5ADC> source_flags = source->f13C.f0;
     u32 flags = self->f13C;
-    flags = (flags & ~1u) | (first & 1u);
+    flags = (flags & ~1u) | (source_flags & 1u);
     self->f13C = flags;
-    const u32 second = (source->f13C.f0 >> 1) & 1u;
-    flags = (flags & ~2u) | (second << 1);
+    const u32 second_bit = (source->f13C.f0 >> 1) & 1u;
+    flags = (flags & ~2u) | (second_bit << 1);
     self->f13C = flags;
-    const u32 f0 = word(game, source + 0x138);
-    const u32 f1 = source->f120;
-    const u32 f2 = source->f124;
-    const u32 f3 = source->f128;
-    const u32 f4 = word(game, source + 0x134);
-    bits(self->f138) = f0;
-    bits(self->f120) = f1;
-    bits(self->f124) = f2;
-    bits(self->f128) = f3;
-    bits(self->f134) = f4;
+    const u32 value_138 = word(game, source + 0x138);
+    const u32 value_120 = source->f120;
+    const u32 value_124 = source->f124;
+    const u32 value_128 = source->f128;
+    const u32 value_134 = word(game, source + 0x134);
+    bits(self->f138) = value_138;
+    bits(self->f120) = value_120;
+    bits(self->f124) = value_124;
+    bits(self->f128) = value_128;
+    bits(self->f134) = value_134;
 }
 
 // Resets the state words, stops the current item and restarts through 0x089AB114 with the a1 object.

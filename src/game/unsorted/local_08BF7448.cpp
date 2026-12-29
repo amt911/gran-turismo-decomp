@@ -65,12 +65,14 @@ u32 insert_pair(Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 second_target)
 
 } // namespace
 
-GT_FUNCTION(0x08BF7448u, func_08BF7448, Word, (Game &game, Ptr<Object_08BF7448> self, u32 a1, Ptr<Object_08B5F174> a2, u32 a3)) {
-    return insert_pair(game, self, a1, a2, a3, 0x089FE2F0u);
+// inserts a new tree node holding a copy of `value` below `parent`
+GT_FUNCTION(0x08BF7448u, func_08BF7448, Word, (Game &game, Ptr<Object_08BF7448> self, u32 child, Ptr<Object_08B5F174> parent, u32 value)) {
+    return insert_pair(game, self, child, parent, value, 0x089FE2F0u);
 }
 
-GT_FUNCTION(0x08C016FCu, func_08C016FC, Word, (Game &game, Ptr<Object_08BF7448> self, u32 a1, Ptr<Object_08B5F174> a2, Ptr<Object_08C016FC_3> a3)) {
-    return insert_pair(game, self, a1, a2, a3, 0x089F09ECu);
+// inserts a new tree node holding a copy of `value` below `parent`
+GT_FUNCTION(0x08C016FCu, func_08C016FC, Word, (Game &game, Ptr<Object_08BF7448> self, u32 child, Ptr<Object_08B5F174> parent, Ptr<Object_08C016FC_3> value)) {
+    return insert_pair(game, self, child, parent, value, 0x089F09ECu);
 }
 
 } // namespace gt::game

@@ -141,14 +141,14 @@ GT_FUNCTION(0x08AD343Cu, func_08AD343C, Word, (Game &game, Ptr<Object_08AD343C> 
     return found;
 }
 
-// Runs 0x08AD5834(self) and 0x08AD8334(self, a1, a2, a3), then for each of the +0x28 records (16 bytes, key at +0xC):
+// Runs 0x08AD5834(self) and 0x08AD8334, then for each of the +0x28 records (16 bytes, key at +0xC):
 // the byte self[0x64 + i] is the index of the first earlier record with the same key, or a new number stored in the
-// next word of the array at self + 0x84 with a fresh 0x08ADB508(key, 0) object. Returns 1 while more remain, else 0.
-GT_FUNCTION(0x08AD5CE8u, func_08AD5CE8, Word, (Game &game, Ptr<Object_08AD5834> self, Ptr<Object_08AD5CE8_1> a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
+// next word of the array at self + 0x84 with a fresh 0x08ADB508(key) object. Returns 1 while more remain, else 0.
+GT_FUNCTION(0x08AD5CE8u, func_08AD5CE8, Word, (Game &game, Ptr<Object_08AD5834> self, Ptr<Object_08AD5CE8_1> table, u32 second, u32 third, u32, u32, u32, u32)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     func_08AD5834(game, self);
-    result = func_08AD8334(game, pointer_cast<Object_08AD7CC0>(self), a1, a2, a3);
+    result = func_08AD8334(game, pointer_cast<Object_08AD7CC0>(self), table, second, third);
     s32 total = signed_of(self->f28);
     if (total <= 0) return result;
     Ptr<u32> output = address_of(self->f84[0u]);

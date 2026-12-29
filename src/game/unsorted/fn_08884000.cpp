@@ -806,12 +806,12 @@ GT_FUNCTION(0x088871DCu, func_088871DC, Void, (Game &game, Ptr<Object_088871DC> 
     }
 }
 
-GT_FUNCTION(0x088877D4u, func_088877D4, Void, (Game &game, Ptr<Object_08887678> a0, u32 a1, Ptr<Object_08887678_2> a2)) {
-    func_08887678(game, a0, a1, a2);
+GT_FUNCTION(0x088877D4u, func_088877D4, Void, (Game &game, Ptr<Object_08887678> container, u32 argument_value, Ptr<Object_08887678_2> source)) {
+    func_08887678(game, container, argument_value, source);
 }
 
-GT_FUNCTION(0x08887F0Cu, func_08887F0C, Void, (Game &game, Ptr<Object_088870B8> a0, Ptr<Object_088877DC_1> a1, Ptr<Object_088877DC_2> a2)) {
-    func_088877DC(game, a0, a1, a2);
+GT_FUNCTION(0x08887F0Cu, func_08887F0C, Void, (Game &game, Ptr<Object_088870B8> container, Ptr<Object_088877DC_1> table_owner, Ptr<Object_088877DC_2> source)) {
+    func_088877DC(game, container, table_owner, source);
 }
 
 // Refills the vector of {word, shared holder} elements at +8 of the slot the container picks: it is resized to the

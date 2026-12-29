@@ -128,14 +128,14 @@ GT_FUNCTION(0x08928880u, func_08928880, Void, (Game &game, Ptr<Object_0891FC34_3
 
 // func_08928920(this, a, b, c): bytes +0x1FBC.. = a, b, c, +0x1FC0 = whether any is set, the state words cleared, then +0x1FDC's flag word of the
 // func_089273D8(this) record = 0 when func_089273B4(this) is non-zero, else 1; byte +0x1FC6 = 1, byte +0x2105 = 0.
-GT_FUNCTION(0x08928920u, func_08928920, Void, (Game &game, Ptr<Object_0891FC34_3> self, u32 a1, u32 a2, u32 a3)) {
-    const u32 a = a1 & 255u;
-    const u32 b = a2 & 255u;
-    const u32 c = a3 & 255u;
-    self->f1FBC = a;
-    self->f1FBD = b;
-    self->f1FBE = c;
-    self->f1FC0 = (a | b | c) == 0u ? 0u : 1u;
+GT_FUNCTION(0x08928920u, func_08928920, Void, (Game &game, Ptr<Object_0891FC34_3> self, u32 a, u32 b, u32 c)) {
+    const u32 byte_a = a & 255u;
+    const u32 byte_b = b & 255u;
+    const u32 byte_c = c & 255u;
+    self->f1FBC = byte_a;
+    self->f1FBD = byte_b;
+    self->f1FBE = byte_c;
+    self->f1FC0 = (byte_a | byte_b | byte_c) == 0u ? 0u : 1u;
     self->f1FC8 = 0u;
     self->f1FCC = 0u;
     self->f1FCD = 0u;
@@ -145,15 +145,26 @@ GT_FUNCTION(0x08928920u, func_08928920, Void, (Game &game, Ptr<Object_0891FC34_3
     self->f2184[1u].f8 = 0u;
     self->f2184[1u].fC = 0u;
     GT_FRAME(0x10u);
-    const u32 result = func_089273B4(game, self);
+    const u32 answer = func_089273B4(game, self);
     const Ptr<Object_08928920_record> record = func_089273D8(game, self);
-    record->f8 = result != 0u ? 0u : 1u;
+    record->f8 = answer != 0u ? 0u : 1u;
     self->f1FC6 = 1u;
     self->f2105 = 0u;
 }
 
-// func_08928A80(self, a, b): refreshes a scene object. self[0x1FC4] = 0, func_08925D10(self + 0x1FD4), func_08927F9C(self, a), func_089277E8(self, a), func_089283AC(self, a); then for k = 0..11: c = func_0892778C(self, k); c is skipped when it is the object func_08927120(self) or when the virtual slot 0x34 of c answers other than 1 (the slot is only asked for objects that are not the one func_08927120 gave); otherwise func_08926AE0(func_0892778C(self, k), a, b, self[0x1FB0]). func_089282E0(self); self[0x1FC4] = (self[0x1FC5] | func_08927120(self)[0xC0]) != 0 and self[0x1FC5] = 0. By self[0x1FB8]: 0xA copies the four floats func_0891A9E0(sp + 0x1C, self + 0x1B20) gives (x, y, z, w order sp[0x1C], sp[0x20], sp[0x24], sp[0x28]) to self + 0x20E4 and the four of func_0891A8C4(sp + 0xC, self + 0x1B20) to self + 0x20F4; other values: i = func_089275A8(self) and, when i >= 0, the object o = func_088DCD90(a, i) (not null: the four floats at virtual slot 0x38 of o are copied to self + 0x20E4) and self + 0x20F4 = (0, 0, 0, 1.0f). func_08928880(self, self + 0x2058); when self[0x1FC4] is set self[0x215C] = func_08927128(self); (sx, sy, sz) = func_089279B4(self, sp + 0x2C); when self[0x2114] is 0 or the three floats differ from self[0x2118 .. 0x2120] they replace them and self[0x2114] = (byte) func_088DB56C(a, self + 0x2124, (sx, sy, sz)).
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (mode == 0xAu) {`; `if (signed_of(index) >= 0) {`; `if (o != 0u) {`; `if (byte_u(rt, self + 0x2114u) != 0u && x == float_at(rt, self + 0x2118u) && y == float_at(rt, self + 0x2118u + 4u) && z == flo...`.
+// func_08928A80(self, a, b): refreshes a scene object. self[0x1FC4] = 0, func_08925D10(self + 0x1FD4), func_08927F9C(self, a), func_089277E8(self, a),
+// func_089283AC(self, a); then for k = 0..11: c = func_0892778C(self, k); c is skipped when it is the object func_08927120(self) or when the virtual
+// slot 0x34 of c answers other than 1 (the slot is only asked for objects that are not the one func_08927120 gave); otherwise
+// func_08926AE0(func_0892778C(self, k), a, b, self[0x1FB0]). func_089282E0(self); self[0x1FC4] = (self[0x1FC5] | func_08927120(self)[0xC0]) != 0 and
+// self[0x1FC5] = 0. By self[0x1FB8]: 0xA copies the four floats func_0891A9E0(sp + 0x1C, self + 0x1B20) gives (x, y, z, w order sp[0x1C], sp[0x20],
+// sp[0x24], sp[0x28]) to self + 0x20E4 and the four of func_0891A8C4(sp + 0xC, self + 0x1B20) to self + 0x20F4; other values: i = func_089275A8(self)
+// and, when i >= 0, the object o = func_088DCD90(a, i) (not null: the four floats at virtual slot 0x38 of o are copied to self + 0x20E4) and self +
+// 0x20F4 = (0, 0, 0, 1.0f). func_08928880(self, self + 0x2058); when self[0x1FC4] is set self[0x215C] = func_08927128(self); (sx, sy, sz) =
+// func_089279B4(self, sp + 0x2C); when self[0x2114] is 0 or the three floats differ from self[0x2118 .. 0x2120] they replace them and self[0x2114] =
+// (byte) func_088DB56C(a, self + 0x2124, (sx, sy, sz)).
+// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent
+// read-only review, branch targets and delay slots included): `if (mode == 0xAu) {`; `if (signed_of(index) >= 0) {`; `if (o != 0u) {`; `if (byte_u(rt,
+// self + 0x2114u) != 0u && x == float_at(rt, self + 0x2118u) && y == float_at(rt, self + 0x2118u + 4u) && z == flo...`.
 GT_FUNCTION(0x08928A80u, func_08928A80, Void, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08865F04_2> a, Ptr<u32> b)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Vector3, local_0, 0u);
@@ -167,46 +178,46 @@ GT_FUNCTION(0x08928A80u, func_08928A80, Void, (Game &game, Ptr<Object_0891FC34_3
     func_089283AC(game, self, a);
     for (u32 k = 0u; k != 0xCu; ++k) {
         const Ptr<Object_08928A80_object> object = func_0892778C(game, self, k);
-        const u32 current = func_08927120(game, self);
-        if (current != object) {
+        const u32 selected = func_08927120(game, self);
+        if (selected != object) {
             if (call_pointer(game, object->f0->f34, {object}).v0 != 1u) continue;
         }
         const Ptr<Object_08926AE0> target = func_0892778C(game, self, k);
         func_08926AE0(game, target, a, b, self->f1FB0);
     }
     func_089282E0(game, self);
-    const Ptr<Object_08928A80_scene> scene = func_08927120(game, self);
-    const u32 lit = scene->fC0;
+    const Ptr<Object_08928A80_scene> current = func_08927120(game, self);
+    const u32 current_flag = current->fC0;
     const u32 pending = self->f1FC5;
     const Ptr<Object_08927148_1> mode = self->f1FB8;
     self->f1FC5 = 0u;
-    self->f1FC4 = (pending | lit) != 0u ? 1u : 0u;
+    self->f1FC4 = (pending | current_flag) != 0u ? 1u : 0u;
     if (mode == 0xAu) {
         const Ptr<Object_0891A6BC> origin = address_of(self->f1B20);
         func_0891A9E0(game, address_of(local_1C[0]), origin);
-        const u32 f2 = local_1C[1];
-        const u32 f3 = local_1C[2];
-        const u32 f1 = local_1C[3];
-        const u32 f0 = local_1C[0];
-        self->f20E4 = f0;
-        self->f20F0 = f1;
-        self->f20E8 = f2;
-        self->f20EC = f3;
+        const u32 first_y = local_1C[1];
+        const u32 first_z = local_1C[2];
+        const u32 first_w = local_1C[3];
+        const u32 first_x = local_1C[0];
+        self->f20E4 = first_x;
+        self->f20F0 = first_w;
+        self->f20E8 = first_y;
+        self->f20EC = first_z;
         func_0891A8C4(game, address_of(local_C[0]), origin);
-        const u32 g2 = local_C[1];
-        const u32 g3 = local_C[2];
-        const u32 g1 = local_C[3];
-        const u32 g0 = local_C[0];
-        self->f20F4 = g0;
-        bits(self->f2100) = g1;
-        self->f20F8 = g2;
-        self->f20FC = g3;
+        const u32 second_y = local_C[1];
+        const u32 second_z = local_C[2];
+        const u32 second_w = local_C[3];
+        const u32 second_x = local_C[0];
+        self->f20F4 = second_x;
+        bits(self->f2100) = second_w;
+        self->f20F8 = second_y;
+        self->f20FC = second_z;
     } else {
         const u32 index = func_089275A8(game, self);
         if (signed_of(index) >= 0) {
-            const Ptr<Object_08928A80_o> o = func_088DCD90(game, a, index);
-            if (o != 0u) {
-                const Ptr<Object_08928A80_floats> floats = call_pointer(game, o->f0->f38, {o}).v0;
+            const Ptr<Object_08928A80_o> entry = func_088DCD90(game, a, index);
+            if (entry != 0u) {
+                const Ptr<Object_08928A80_floats> floats = call_pointer(game, entry->f0->f38, {entry}).v0;
                 self->f20E4 = floats->f0;
                 self->f20E8 = floats->f4;
                 self->f20EC = floats->f8;
@@ -258,21 +269,28 @@ GT_FUNCTION(0x08928D74u, func_08928D74, Void, (Game &game, Ptr<Object_0886CBE8_1
     }
 }
 
-// func_08928E24(self): the constructor of a 0x21A0-byte scene object. Eight sub-objects get their own constructors in the order func_08924DB8(self), func_0891E0F8(self + 0x290), func_0891A088(self + 0x4E0), func_0891A484(self + 0x900), func_0891C4D8(self + 0xB00), func_0891C614(self + 0xD00), func_0891A088(self + 0xF00), func_08926D60(self + 0x1320) (word [0x1320] = 0x08CC5A28 after it), func_08926D60(self + 0x1520) ([0x1520] = 0x08CC59D0), func_08926D60(self + 0x1720) ([0x1720] = 0x08CC6020), func_08918F30(self + 0x1920), func_0891C428(self + 0x1B20), func_0891E220(self + 0x1D30), func_08925AF4(self + 0x1FD4), func_08925A90(self + 0x2010) ([0x2010] = 0x08CC5990, [0x2158] = -1, [0x2154] = 0), then [0x215C] = func_08927128() (a counter), the records at 0x2160 / 0x2174 (two small tables: [0x2160] = 0x08CC6200, [0x2164] = 0x08CC6288, [0x2168] = self, [0x216C] = 0x08CC62A0, [0x2170] = self, [0x2174] = 0x08CC5928, [0x2178] = self + 0x2160, [0x217C] = self + 0x2164), the pointers to the sub-objects at 0x1F70 .. 0x1FA4 and every other field of the object zeroed or set to its default (flags 1 / 3 / 2, the floats 11.0f and 50.0f at 0x20D4 / 0x20D8). v0 = 3.
+// func_08928E24(self): the constructor of a 0x21A0-byte scene object. Eight sub-objects get their own constructors in the order func_08924DB8(self),
+// func_0891E0F8(self + 0x290), func_0891A088(self + 0x4E0), func_0891A484(self + 0x900), func_0891C4D8(self + 0xB00), func_0891C614(self + 0xD00),
+// func_0891A088(self + 0xF00), func_08926D60(self + 0x1320) (word [0x1320] = 0x08CC5A28 after it), func_08926D60(self + 0x1520) ([0x1520] = 0x08CC59D0),
+// func_08926D60(self + 0x1720) ([0x1720] = 0x08CC6020), func_08918F30(self + 0x1920), func_0891C428(self + 0x1B20), func_0891E220(self + 0x1D30),
+// func_08925AF4(self + 0x1FD4), func_08925A90(self + 0x2010) ([0x2010] = 0x08CC5990, [0x2158] = -1, [0x2154] = 0), then [0x215C] = func_08927128() (a
+// counter), the records at 0x2160 / 0x2174 (two small tables: [0x2160] = 0x08CC6200, [0x2164] = 0x08CC6288, [0x2168] = self, [0x216C] = 0x08CC62A0, [0x2170]
+// = self, [0x2174] = 0x08CC5928, [0x2178] = self + 0x2160, [0x217C] = self + 0x2164), the pointers to the sub-objects at 0x1F70 .. 0x1FA4 and every other
+// field of the object zeroed or set to its default (flags 1 / 3 / 2, the floats 11.0f and 50.0f at 0x20D4 / 0x20D8). v0 = 3.
 // Branches the compared cases do not take: none (the coverage run of the fast gate ran every branch and region).
 GT_FUNCTION(0x08928E24u, func_08928E24, Void, (Game &game, Ptr<Object_0891FC34_3> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    const Ptr<Object_0891C614> s7 = address_of(self->fD00);
-    const Ptr<u32> s6 = address_of(self->f1320);
-    const Ptr<u32> s5 = address_of(self->f1520);
-    const Ptr<u32> s4 = address_of(self->f1720);
-    const Ptr<Object_08918EF4> s3 = address_of(self->f1920);
-    const Ptr<Object_0891A6BC> s2 = address_of(self->f1B20);
-    const Ptr<Object_0891C6A0> s1 = address_of(self->f1D30);
-    const Ptr<Object_08918B40> s0 = address_of(self->fF00);
+    const Ptr<Object_0891C614> object_D00 = address_of(self->fD00);
+    const Ptr<u32> object_1320 = address_of(self->f1320);
+    const Ptr<u32> object_1520 = address_of(self->f1520);
+    const Ptr<u32> object_1720 = address_of(self->f1720);
+    const Ptr<Object_08918EF4> object_1920 = address_of(self->f1920);
+    const Ptr<Object_0891A6BC> object_1B20 = address_of(self->f1B20);
+    const Ptr<Object_0891C6A0> object_1D30 = address_of(self->f1D30);
+    const Ptr<Object_08918B40> object_F00 = address_of(self->fF00);
     local_0 = self + 0x290u;
     func_08924DB8(game, self);
     local_4 = self + 0x4E0u;
@@ -281,48 +299,48 @@ GT_FUNCTION(0x08928E24u, func_08928E24, Void, (Game &game, Ptr<Object_0891FC34_3
     func_0891A088(game, local_4);
     func_0891A484(game, local_8);
     func_0891C4D8(game, address_of(self->fB00));
-    func_0891C614(game, s7);
-    func_0891A088(game, s0);
-    func_08926D60(game, s6);
+    func_0891C614(game, object_D00);
+    func_0891A088(game, object_F00);
+    func_08926D60(game, object_1320);
     self->f1320 = methods_08CC5A28;
-    func_08926D60(game, s5);
+    func_08926D60(game, object_1520);
     self->f1520 = methods_08CC59D0;
-    func_08926D60(game, s4);
+    func_08926D60(game, object_1720);
     self->f1720 = methods_08CC6020;
-    func_08918F30(game, s3);
-    func_0891C428(game, s2);
-    func_0891E220(game, s1);
+    func_08918F30(game, object_1920);
+    func_0891C428(game, object_1B20);
+    func_0891E220(game, object_1D30);
     func_08925AF4(game, address_of(self->f1FD4));
     func_08925A90(game, address_of(self->f2010));
     self->f2124.f34 = 0xFFFFFFFFu;
     self->f2010.f0 = methods_08CC5990;
     self->f2124.f30 = 0u;
     const u32 counter = func_08927128(game);
-    const Ptr<Object_08928E24_a1> a1 = address_of(self->f2160);
+    const Ptr<Object_08928E24_a1> records_2160 = address_of(self->f2160);
     self->f215C = counter;
-    a1->f4 = methods_08CC6288;
+    records_2160->f4 = methods_08CC6288;
     self->f2160.f0 = methods_08CC6200;
-    const u32 t1 = self + 0x2164u;
-    const Ptr<Object_08928E24_a3> a3 = address_of(self->f2174);
-    a1->f8 = self;
+    const u32 second_record = self + 0x2164u;
+    const Ptr<Object_08928E24_a3> records_2174 = address_of(self->f2174);
+    records_2160->f8 = self;
     self->f216C = methods_08CC62A0;
     self->f2170 = self;
-    a3->f8 = t1;
-    a3->f4 = a1;
+    records_2174->f8 = second_record;
+    records_2174->f4 = records_2160;
     self->f2174.f0 = methods_08CC5928;
     self->f1F70[1u] = local_0;
     self->f1F70[2u] = local_8;
-    self->f1F70[5u] = s7;
+    self->f1F70[5u] = object_D00;
     self->f1F70[3u] = local_4;
-    self->f1F70[6u] = s6;
-    self->f1F70[7u] = s5;
-    self->f1F70[8u] = s4;
-    self->f1F70[12u] = s0;
-    self->f1F70[9u] = s3;
-    self->f1F70[10u] = s2;
-    self->f1F70[11u] = s1;
+    self->f1F70[6u] = object_1320;
+    self->f1F70[7u] = object_1520;
+    self->f1F70[8u] = object_1720;
+    self->f1F70[12u] = object_F00;
+    self->f1F70[9u] = object_1920;
+    self->f1F70[10u] = object_1B20;
+    self->f1F70[11u] = object_1D30;
     self->f1F70[0u] = self;
-    self->f1F70[4u] = s0;
+    self->f1F70[4u] = object_F00;
     self->f1FA4 = self;
     self->f1FB4 = self;
     self->f1FB0 = 0u;
@@ -345,36 +363,36 @@ GT_FUNCTION(0x08928E24u, func_08928E24, Void, (Game &game, Ptr<Object_0891FC34_3
     self->f2050 = 0u;
     self->f2054 = 0u;
     self->f2058.f5C.f0 = 0u;
-    const Ptr<Object_08928E24_t0> t0 = self + 0x20B4u;
-    t0->fC = 0u;
-    t0->f4 = 0u;
-    t0->f8 = 0u;
-    const Ptr<Object_08928880_1> a0 = address_of(self->f2058);
-    a0->f7C = 11.0f;
-    a0->f80 = 50.0f;
-    a0->f84 = 3u;
-    a0->f88 = 0u;
-    a0->f6C = 0u;
-    a0->f70 = 0u;
-    a0->f74 = 0u;
-    a0->f78 = 0u;
+    const Ptr<Object_08928E24_t0> group_20B4 = self + 0x20B4u;
+    group_20B4->fC = 0u;
+    group_20B4->f4 = 0u;
+    group_20B4->f8 = 0u;
+    const Ptr<Object_08928880_1> settings = address_of(self->f2058);
+    settings->f7C = 11.0f;
+    settings->f80 = 50.0f;
+    settings->f84 = 3u;
+    settings->f88 = 0u;
+    settings->f6C = 0u;
+    settings->f70 = 0u;
+    settings->f74 = 0u;
+    settings->f78 = 0u;
     self->f2104 = 0u;
     self->f2105 = 0u;
     self->f2106 = 0u;
     self->f2107 = 0u;
     self->f2114 = 0u;
     self->f2118.f0 = 0.0f;
-    const Ptr<Object_08928E24_t2> t2 = address_of(self->f2118);
-    t2->f8 = 0.0f;
-    t2->f4 = 0.0f;
+    const Ptr<Object_08928E24_t2> triple_2118 = address_of(self->f2118);
+    triple_2118->f8 = 0.0f;
+    triple_2118->f4 = 0.0f;
     self->f2180 = 0u;
-    u32 t3 = self;
-    for (u32 t4 = 0u; t4 != 2u; ++t4) {
-        put(game, t3 + 0x2184u, 0u);
-        put(game, t3 + 0x2188u, 0u);
-        put(game, t3 + 0x218Cu, 0u);
-        put(game, t3 + 0x2190u, 0u);
-        t3 += 0x10u;
+    u32 entry = self;
+    for (u32 i = 0u; i != 2u; ++i) {
+        put(game, entry + 0x2184u, 0u);
+        put(game, entry + 0x2188u, 0u);
+        put(game, entry + 0x218Cu, 0u);
+        put(game, entry + 0x2190u, 0u);
+        entry += 0x10u;
     }
     self->f2108 = 0u;
     self->f2110 = 0u;
@@ -1432,19 +1450,19 @@ GT_FUNCTION(0x0892AB6Cu, func_0892AB6C, Void, (Game &game, Ptr<Object_0892A7F0_3
     a0->f13 = static_cast<u8>(high);
 }
 
-// 0x0892B180: walks the 16-bit records between the two words at a1 (+0 cursor, +4 end): each record's two bytes feed two
+// 0x0892B180: walks the 16-bit records between the two words of `list` (+0 cursor, +4 end): each record's two bytes feed two
 // calls; returns the end word.
-GT_FUNCTION(0x0892B180u, func_0892B180, Word, (Game &game, Ptr<Object_0892AE14_1> a0, Ptr<Object_0892B0A0> list, Ptr<Object_0892B180_2> a2, Ptr<Object_0892A7F0_3> a3)) {
+GT_FUNCTION(0x0892B180u, func_0892B180, Word, (Game &game, Ptr<Object_0892AE14_1> table, Ptr<Object_0892B0A0> list, Ptr<Object_0892B180_2> owner, Ptr<Object_0892A7F0_3> parameters)) {
     GT_FRAME(0x20u);
-    const u32 a1 = func_08B21894(game, pointer_cast<Object_08B21894>(a2));
-    const u32 s3 = func_0892B0A0(game, list, a1);
+    const u32 source = func_08B21894(game, pointer_cast<Object_08B21894>(owner));
+    const u32 flags_word = func_0892B0A0(game, list, source);
     Ptr<Object_0892B0A0_cursor> cursor = list->f0;
     if (cursor != list->f4) {
         do {
-            const u32 b1 = cursor->f1;
-            const u32 b0 = cursor->f0;
-            const u32 res = func_08B21590(game, address_of(a2->f4), b1);
-            func_0892AE14(game, s3, a0, a3, b0, res, 0u);
+            const u32 second_byte = cursor->f1;
+            const u32 command = cursor->f0;
+            const u32 amount = func_08B21590(game, address_of(owner->f4), second_byte);
+            func_0892AE14(game, flags_word, table, parameters, command, amount, 0u);
             ++cursor;
         } while (list->f4 != cursor);
     }

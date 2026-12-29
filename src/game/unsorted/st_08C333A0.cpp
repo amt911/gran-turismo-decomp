@@ -16,25 +16,21 @@ namespace gt::game {
 
 using namespace structured;
 
-// Inserts the text holder a3 into the list of the owner a0 as a new 0x18-byte node (sorted by 0x08B36170 when the flag a1 is clear and
-// the node a2 is not the list head); returns the new node.
-GT_FUNCTION(0x08C333A0u, func_08C333A0, Word, (Game &game, Ptr<Object_08C333A0> a0, u32 a1, Ptr<Object_08C333A0_2> a2, Ptr<Object_08C333A0_3> a3)) {
-    const Ptr<Object_08C333A0> owner = a0;
-    const u32 flag = a1;
-    const Ptr<Object_08C333A0_2> node = a2;
-    const Ptr<Object_08C333A0_3> holder = a3;
+// Inserts the text holder into the list of `owner` as a new 0x18-byte node (sorted by 0x08B36170 when `force_left` is clear and
+// `node` is not the list head); returns the new node.
+GT_FUNCTION(0x08C333A0u, func_08C333A0, Word, (Game &game, Ptr<Object_08C333A0> owner, u32 force_left, Ptr<Object_08C333A0_2> node, Ptr<Object_08C333A0_3> holder)) {
     GT_FRAME(0x30u);
-    const u32 link = owner + 4u;
-    bool mark = true;
-    if (flag == 0u && node != link) {
-        const Ptr<Object_08838DA8_1> holder_head = holder->f0;
-        const Ptr<Object_08838DA8_1> node_head = node->f10;
-        const u32 holder_length = word(game, holder_head - 0xCu);
-        const u32 node_length = word(game, node_head - 0xCu);
+    const u32 head = owner + 4u;
+    bool left = true;
+    if (force_left == 0u && node != head) {
+        const Ptr<Object_08838DA8_1> holder_text = holder->f0;
+        const Ptr<Object_08838DA8_1> node_text = node->f10;
+        const u32 holder_length = word(game, holder_text - 0xCu);
+        const u32 node_length = word(game, node_text - 0xCu);
         const u32 shorter = node_length < holder_length ? node_length : holder_length;
-        const u32 compared = gt_libc_memcmp(game, holder_head, node_head, shorter);
-        const s32 verdict = signed_of(compared != 0u ? compared : holder_length - node_length);
-        if (verdict >= 0) mark = false;
+        const u32 compared = gt_libc_memcmp(game, holder_text, node_text, shorter);
+        const s32 order = signed_of(compared != 0u ? compared : holder_length - node_length);
+        if (order >= 0) left = false;
     }
     const Ptr<Object_08C333A0_result> made = func_08A5BC20(game, 0x18u, 4u);
     const Ptr<Object_08C333A0_part> part = address_of(made->f10);
@@ -42,7 +38,7 @@ GT_FUNCTION(0x08C333A0u, func_08C333A0, Word, (Game &game, Ptr<Object_08C333A0> 
         func_08B88F44(game, pointer_cast<Object_08B88F44>(part), address_of(holder->f0));
         part->f4 = holder->f4;
     }
-    func_08B5F2B8(game, mark ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(node), link);
+    func_08B5F2B8(game, left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(node), head);
     owner->f14 += 1u;
     return made;
 }

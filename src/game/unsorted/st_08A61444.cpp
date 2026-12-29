@@ -107,12 +107,12 @@ GT_FUNCTION(0x08A6397Cu, func_08A6397C, Word, (Game &game, Ptr<Object_08A629FC> 
 }
 
 // Runs the script machine set up by 0x08A62DC8 and stepped by 0x08A63F1C (state 2 pushes a new value 0x08A61E3C;
-// 1 returns 0x08A6158C's result, 0 returns 0x08A615C4's) and stores the result in the holder `out` (a0), which it
-// returns. a1 = machine, a2..t1 = arguments passed to 0x08A62DC8.
-GT_FUNCTION(0x08A64008u, func_08A64008, Void, (Game &game, u32 out, Ptr<Object_08A61584> machine, Ptr<u32> a2, u32 a3, u32 a4, u32 a5)) {
+// 1 returns 0x08A6158C's result, 0 returns 0x08A615C4's) and stores the result in the holder `out`, which it
+// returns. The arguments after the machine are passed to 0x08A62DC8.
+GT_FUNCTION(0x08A64008u, func_08A64008, Void, (Game &game, u32 out, Ptr<Object_08A61584> machine, Ptr<u32> holder, u32 self_value, u32 argc, u32 argv)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A61E3C_1, local_0, 0u);
-    func_08A62DC8(game, machine, a2, a3, a4, a5);
+    func_08A62DC8(game, machine, holder, self_value, argc, argv);
     func_08A76AA0(game, out);
     u32 state;
     while (true) {

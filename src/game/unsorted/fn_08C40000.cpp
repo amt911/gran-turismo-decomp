@@ -229,30 +229,30 @@ GT_FUNCTION(0x08C41D00u, func_08C41D00, Void, (Game &game, Ptr<Object_08AF7460_1
     }
 }
 
-// Binary search over the pointer table from a0 to a1 (4 bytes an entry, the halfword at +4 of each entry is the key): v0 is the
-// first entry whose key is not below word(a2) (signed compare). a3 is stored at byte 0 of the frame.
-GT_FUNCTION(0x08C422ACu, func_08C422AC, Word, (Game &game, Ptr<Object_08C422AC> a0, Ptr<u32> a1, Ptr<u32> a2, u32 a3)) {
-    const u32 next_a1 = a1 - (a0);
+// Binary search over the pointer table from `first` to `end` (4 bytes an entry, the halfword at +4 of each entry is the key): returns
+// the first entry whose key is not below the wanted word (signed compare). `spare` is stored at byte 0 of the frame.
+GT_FUNCTION(0x08C422ACu, func_08C422AC, Word, (Game &game, Ptr<Object_08C422AC> first, Ptr<u32> end, Ptr<u32> wanted, u32 spare)) {
+    const u32 length = end - (first);
     GT_FRAME(0x10u);
-    GT_LOCAL(u8, local_0, 0u);
-    u32 count = static_cast<u32>(static_cast<s32>((next_a1)) >> 2u);
-    Ptr<Object_08C422AC> base = a0;
-    local_0 = a3;
+    GT_LOCAL(u8, stored_byte, 0u);
+    u32 count = static_cast<u32>(static_cast<s32>((length)) >> 2u);
+    Ptr<Object_08C422AC> low = first;
+    stored_byte = spare;
     if (static_cast<s32>(count) > 0) {
-        const s32 key = static_cast<s32>(*a2);
+        const s32 key = static_cast<s32>(*wanted);
         u32 half = static_cast<u32>(static_cast<s32>(count) >> 1u);
         do {
-            const u32 probe = base + (half << 2);
+            const u32 probe = low + (half << 2);
             const Ptr<Object_08C422AC_entry> entry = word(game, probe);
             count -= half;
             const bool below = static_cast<s32>(entry->f4) < key;
             count -= 1u;
-            if (below) base = probe + 4u;
+            if (below) low = probe + 4u;
             else count = half;
             half = static_cast<u32>(static_cast<s32>(count) >> 1u);
         } while (static_cast<s32>(count) > 0);
     }
-    return base;
+    return low;
 }
 
 } // namespace gt::game

@@ -90,11 +90,11 @@ GT_FUNCTION(0x08AE30E0u, func_08AE30E0, Word, (Game &game, Ptr<Object_08AE30E0> 
 }
 
 // Reads one byte through 0x08ADACC8 into a one-byte stack buffer for the signed half at object +0x1C, and returns it.
-GT_FUNCTION(0x08AE3110u, func_08AE3110, Word, (Game &game, Ptr<Object_08AE3110> object, u32, u32, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+GT_FUNCTION(0x08AE3110u, func_08AE3110, Word, (Game &game, Ptr<Object_08AE3110> object, u32, u32, u32 fourth, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
     GT_FRAME(0x20u);
     const u32 buffer = frame.at(0u);
     put8(game, buffer, 0u);
-    func_08ADACC8(game, static_cast<u32>(object->f1C), buffer, 1u, a3, a4, a5, a6, a7);
+    func_08ADACC8(game, static_cast<u32>(object->f1C), buffer, 1u, fourth, fifth, sixth, seventh, eighth);
     return u8_at(game, buffer);
 }
 

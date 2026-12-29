@@ -915,8 +915,8 @@ GT_FUNCTION(0x089BA6CCu, func_089BA6CC, Void, (Game &game, Ptr<Object_08808D54> 
     a0->f4C = answer;
 }
 
-GT_FUNCTION(0x089BA6E8u, func_089BA6E8, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_089BA6E8_2> a2, u32 a3)) {
-    func_08A7ED20(game, a0, a1, a2, a3);
+GT_FUNCTION(0x089BA6E8u, func_089BA6E8, Void, (Game &game, Ptr<Object_08808D54> self, u32 value, Ptr<Object_089BA6E8_2> second, u32 node)) {
+    func_08A7ED20(game, self, value, second, node);
 }
 
 GT_FUNCTION(0x089BA6F0u, func_089BA6F0, Void, (Game &)) {

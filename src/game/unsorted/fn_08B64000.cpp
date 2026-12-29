@@ -224,29 +224,27 @@ GT_FUNCTION(0x08B647C0u, func_08B647C0, Word, (Game &game, Ptr<Object_08B646D8> 
     return result;
 }
 
-GT_FUNCTION(0x08B64824u, func_08B64824, Word, (Game &game, Ptr<Object_08B646D8> a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B64824u, func_08B64824, Word, (Game &game, Ptr<Object_08B646D8> self, u32 argument, u32 flag)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     {
-        u32 slot = frame.at(0x0u);
-        const Ptr<Object_08B646D8> self = a0;
-        self->f4 = a2 != 0u ? 1u : 0u;
+        const u32 argument_slot = frame.at(0x0u);
+        self->f4 = flag != 0u ? 1u : 0u;
         self->f0 = methods_08CDC110;
-        put(game, slot, a1);
+        put(game, argument_slot, argument);
         self->f8 = (result = func_08B61BD0(game));
     }
     return result;
 }
 
-GT_FUNCTION(0x08B64890u, func_08B64890, Word, (Game &game, Ptr<Object_08B646D8> a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B64890u, func_08B64890, Word, (Game &game, Ptr<Object_08B646D8> self, u32 argument, u32 flag)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     {
-        u32 slot = frame.at(0x0u);
-        const Ptr<Object_08B646D8> self = a0;
-        self->f4 = a2 != 0u ? 1u : 0u;
+        const u32 argument_slot = frame.at(0x0u);
+        self->f4 = flag != 0u ? 1u : 0u;
         self->f0 = methods_08CDC110;
-        put(game, slot, a1);
+        put(game, argument_slot, argument);
         self->f8 = (result = func_08B61BD0(game));
     }
     return result;
@@ -345,10 +343,10 @@ GT_FUNCTION(0x08B64CC0u, func_08B64CC0, Word, (Game &)) {
     return table_08C96BD9;
 }
 
-// Case flip by the table at +0x18: adds 0x20 to character a1 when its bit 0 is set.
-GT_FUNCTION(0x08B64E44u, func_08B64E44, Word, (Game &game, Ptr<Object_08B64E44> a0, u32 a1)) {
-    const u32 table = a0->f18;
-    const u32 character = static_cast<u32>(static_cast<s8>(a1));
+// Case flip by the table at +0x18: adds 0x20 to the character when bit 0 of its table entry is set.
+GT_FUNCTION(0x08B64E44u, func_08B64E44, Word, (Game &game, Ptr<Object_08B64E44> self, u32 code)) {
+    const u32 table = self->f18;
+    const u32 character = static_cast<u32>(static_cast<s8>(code));
     const u32 flags = static_cast<u32>(static_cast<s8>(u8_at(game, table + (character & 0xFFu))));
     u32 result = character;
     if ((flags & 1u) != 0u) result = static_cast<u32>(static_cast<s8>(character + 0x20u));
@@ -363,9 +361,9 @@ GT_FUNCTION(0x08B64F8Cu, func_08B64F8C, Void, (Game &)) {
 }
 
 // func_08B64E44 with other constants:
-GT_FUNCTION(0x08B64F94u, func_08B64F94, Word, (Game &game, Ptr<Object_08B64F94> a0, u32 a1)) {
-    const u32 table = a0->f18;
-    const u32 character = static_cast<u32>(static_cast<s8>(a1));
+GT_FUNCTION(0x08B64F94u, func_08B64F94, Word, (Game &game, Ptr<Object_08B64F94> self, u32 code)) {
+    const u32 table = self->f18;
+    const u32 character = static_cast<u32>(static_cast<s8>(code));
     const u32 flags = static_cast<u32>(static_cast<s8>(u8_at(game, table + (character & 0xFFu))));
     u32 result = character;
     if ((flags & 2u) != 0u) result = static_cast<u32>(static_cast<s8>(character + 0xFFFFFFE0u));
@@ -406,13 +404,11 @@ GT_FUNCTION(0x08B65038u, func_08B65038, Word, (Game &game, Ptr<Object_08B64CD0> 
     return func_08B5C280(game, address_of(self->f0));
 }
 
-// 0x224 (0x08B6526C, a0 = object, a1 = the pointer, a2 = a flag byte, a3 = a boolean): a copy of 0x08B6518C whose
-// arguments are all one register lower.
-GT_FUNCTION(0x08B6526Cu, func_08B6526C, Word, (Game &game, Ptr<Object_08B64CD0> self, u32 a1, u32 a2, u32 a3)) {
+// A copy of 0x08B6518C whose arguments are all one register lower: the object, a pointer, a flag byte and a boolean.
+GT_FUNCTION(0x08B6526Cu, func_08B6526C, Word, (Game &game, Ptr<Object_08B64CD0> self, u32 pointer, u32 flag_byte, u32 boolean)) {
     u32 result = 0u;
-    bool word_at_four = a3 != 0u;
-    u32 pointer = a1;
-    bool flagged = (a2 & 0xFFu) != 0u;
+    const bool word_at_four = boolean != 0u;
+    const bool flagged = (flag_byte & 0xFFu) != 0u;
     self->f0 = methods_08CDC170;
     self->f4 = word_at_four ? 1u : 0u;
     self->fC = (pointer != 0u && flagged) ? 1u : 0u;

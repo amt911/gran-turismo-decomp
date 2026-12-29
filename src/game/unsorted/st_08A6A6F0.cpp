@@ -171,14 +171,14 @@ GT_FUNCTION(0x08A7111Cu, func_08A7111C, Word, (Game &game, Ptr<Object_08A70D40> 
     return written;
 }
 
-// Initialises the object (a0) from four group sizes (a1, a2, a3, t0), see init_groups_594.
-GT_FUNCTION(0x08A726B0u, func_08A726B0, Void, (Game &game, Ptr<Object_08A726B0> object, u32 first, u32 a2, u32 a3, u32 a4)) {
-    init_groups_594(game, object, first, a2, a3, a4);
+// Initialises `object` from four group sizes, see init_groups_594.
+GT_FUNCTION(0x08A726B0u, func_08A726B0, Void, (Game &game, Ptr<Object_08A726B0> object, u32 first, u32 second, u32 third, u32 fourth)) {
+    init_groups_594(game, object, first, second, third, fourth);
 }
 
-// Initialises the object (a0) from four group sizes (a1, a2, a3, t0), see init_groups_594.
-GT_FUNCTION(0x08A727C0u, func_08A727C0, Word, (Game &game, Ptr<Object_08A726B0> object, u32 first, u32 a2, u32 a3, u32 a4)) {
-    return init_groups_594(game, object, first, a2, a3, a4);
+// Initialises `object` from four group sizes, see init_groups_594.
+GT_FUNCTION(0x08A727C0u, func_08A727C0, Word, (Game &game, Ptr<Object_08A726B0> object, u32 first, u32 second, u32 third, u32 fourth)) {
+    return init_groups_594(game, object, first, second, third, fourth);
 }
 
 // Calls 0x08A62DC8 on the object that the handle (a1) points to, with self + 0x14 and the three other arguments.

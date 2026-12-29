@@ -524,18 +524,17 @@ GT_FUNCTION(0x08AA60ACu, func_08AA60AC, Word, (Game &game, Ptr<Object_08AA5D2C> 
     return self;
 }
 
-// 0x08AA60D4 (a0 = object): calls 0x08AA5E24(object); returns the object.
-GT_FUNCTION(0x08AA60D4u, func_08AA60D4, Word, (Game &game, Ptr<Object_08AA5D2C> self, u32 a1, u32 a2, u32 a3)) {
+// Calls 0x08AA5E24 on the object; returns the object.
+GT_FUNCTION(0x08AA60D4u, func_08AA60D4, Word, (Game &game, Ptr<Object_08AA5D2C> self, u32 argument, u32 low, u32 high)) {
     GT_FRAME(0x10u);
-    func_08AA5E24(game, self, a1, a2, a3);
+    func_08AA5E24(game, self, argument, low, high);
     return self;
 }
 
-// 0x08AA60D4: 0x08AA5E24(a0); v0 = a0.
-// 0x08AA60FC: 0x08AA5E24(a0); v0 = a0.
-GT_FUNCTION(0x08AA60FCu, func_08AA60FC, Word, (Game &game, Ptr<Object_08AA5D2C> self, u32 a1, u32 a2, u32 a3)) {
+// Calls 0x08AA5E24 on the object; returns the object.
+GT_FUNCTION(0x08AA60FCu, func_08AA60FC, Word, (Game &game, Ptr<Object_08AA5D2C> self, u32 argument, u32 low, u32 high)) {
     GT_FRAME(0x10u);
-    func_08AA5E24(game, self, a1, a2, a3);
+    func_08AA5E24(game, self, argument, low, high);
     return self;
 }
 
@@ -547,10 +546,10 @@ GT_FUNCTION(0x08AA6124u, func_08AA6124, Word, (Game &game, Ptr<Object_08AA5D2C> 
     return self;
 }
 
-// 0x08AA6150 (a0 = object): calls 0x08AA5E24(object); returns the object.
-GT_FUNCTION(0x08AA6150u, func_08AA6150, Word, (Game &game, Ptr<Object_08AA5D2C> self, u32 a1, u32 a2, u32 a3)) {
+// Calls 0x08AA5E24 on the object; returns the object.
+GT_FUNCTION(0x08AA6150u, func_08AA6150, Word, (Game &game, Ptr<Object_08AA5D2C> self, u32 argument, u32 low, u32 high)) {
     GT_FRAME(0x10u);
-    func_08AA5E24(game, self, a1, a2, a3);
+    func_08AA5E24(game, self, argument, low, high);
     return self;
 }
 

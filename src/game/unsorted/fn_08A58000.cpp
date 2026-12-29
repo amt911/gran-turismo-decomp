@@ -232,35 +232,34 @@ GT_FUNCTION(0x08A58DECu, func_08A58DEC, Word, (Game &game, Ptr<Object_08A58DEC> 
     return output;
 }
 
-// 0x08A58EF0 (a0 = self, a1 = object with the value at +0x1C/+0x18, a2 = pointer to the result slot): finds the node, calls
-// the virtual at +8 of the self object's member when the node is empty, and the virtual at +0x10 of the member with the frame
-// slot; v0 is 0 when the result slot is empty, else func_08A5B9EC's.
-GT_FUNCTION(0x08A58EF0u, func_08A58EF0, Word, (Game &game, Ptr<Object_08A58DEC> self, Ptr<Object_08A58EF0_1> a1in, Ptr<u32> s2)) {
+// Finds the node and, when it holds no value yet, asks the member of `self` for one through the virtual at +8. The virtual at +0x10
+// of the member then fills a local holder. Returns 0 when the result slot is empty.
+GT_FUNCTION(0x08A58EF0u, func_08A58EF0, Word, (Game &game, Ptr<Object_08A58DEC> self, Ptr<Object_08A58EF0_1> source, Ptr<u32> result_slot)) {
     GT_FRAME(0x20u);
-    GT_LOCAL(u32, sp, 0u);
-    Ptr<Object_08A58EF0_s0> s0 = a1in->f1C;
-    if (s0 == 0u) {
-        const Ptr<Object_08A58EF0_t> t = a1in->f18;
-        if (t == 0u) (void)gt_core_null_object_check(game);
-        s0 = t->fC;
+    GT_LOCAL(u32, holder, 0u);
+    Ptr<Object_08A58EF0_s0> node = source->f1C;
+    if (node == 0u) {
+        const Ptr<Object_08A58EF0_t> owner = source->f18;
+        if (owner == 0u) (void)gt_core_null_object_check(game);
+        node = owner->fC;
     }
-    if (*s2 == 0u) {
+    if (*result_slot == 0u) {
         return 0u;
     }
     u32 value;
-    if (s0->f0 != 0u) {
-        value = s0->f0;
+    if (node->f0 != 0u) {
+        value = node->f0;
     } else {
-        const u32 obj = self->f38;
-        value = call_virtual(game, obj, 8u, {obj}).v0;
-        s0->f0 = value;
+        const u32 member = self->f38;
+        value = call_virtual(game, member, 8u, {member}).v0;
+        node->f0 = value;
     }
-    const u32 a1obj = self->f38;
-    call_virtual(game, a1obj, 0x10u, {address_of(sp), a1obj, value});
-    u32 s0b = sp;
-    if (s0b == 0u) (void)gt_core_null_object_check(game);
-    call_virtual(game, s0b, 0xF4u, {s0b, s2});
-    return gt_core_holder_destroy(game, &sp);
+    const u32 member = self->f38;
+    call_virtual(game, member, 0x10u, {address_of(holder), member, value});
+    u32 held = holder;
+    if (held == 0u) (void)gt_core_null_object_check(game);
+    call_virtual(game, held, 0xF4u, {held, result_slot});
+    return gt_core_holder_destroy(game, &holder);
 }
 
 // func_08A59014(holder *out): out = a new 60-byte node (base func_08A52660 with the symbol of 0x08CAF8D8,

@@ -168,58 +168,57 @@ GT_FUNCTION(0x08BAC270u, func_08BAC270, DoubleWord, (Game &, u32 a0, u32 a1)) {
     return pair(a0, a1);
 }
 
-// func_08BAC284(out, quaternion, vector): the vector (a2[0..2]) rotated by the quaternion {x, y, z, w} (a1[0..3]) as 2 * (R * v) with R built from half-sized products, written to out[0], out[2], out[1] in that
-// order (note the swap: the first result goes to +0, the second to +8, the third to +4). The temporaries keep the asm's register names; every multiply is the PSP's.
-// Branches: none that the compared cases skip (a straight line, or every branch took both ways).
+// `v` turned by the unit quaternion `q` {x, y, z, w}, as 2 * (R * v) with R built from half-sized products. Note the order of the writes: x, then z, then y.
 GT_FUNCTION(0x08BAC284u, func_08BAC284, Void, (Game &game, Ptr<Vector3> out, Ptr<Vector4> q, Ptr<Vector3> v)) {
-    float f0 = q->z, f7 = q->y, f4 = q->x;
-    const float f12 = hot::psp_mul(f0, f0);
-    const float f14 = hot::psp_mul(f7, f7);
-    float f1 = q->w;
-    float f6 = float_of(0x3F000000u);
-    float f5 = hot::psp_mul(f4, f4);
-    const float f11 = hot::psp_mul(f0, f1);
-    const float f15 = hot::psp_mul(f4, f1);
-    float f8 = hot::psp_mul(f4, f7);
-    f1 = hot::psp_mul(f7, f1);
-    f4 = hot::psp_mul(f4, f0);
-    f7 = hot::psp_mul(f7, f0);
-    float f10 = f6 - f12;
-    float f2 = f6 - f14;
-    float f3 = f4 - f1;
-    const float f13 = f8 + f11;
-    float f9 = f15 + f7;
-    f6 = f6 - f5;
-    f10 = f10 - f5;
-    f2 = f2 - f12;
-    f8 = f8 - f11;
-    f0 = v->x;
-    f5 = v->y;
-    f4 = f4 + f1;
-    f3 = hot::psp_mul(f0, f3);
-    f9 = hot::psp_mul(f5, f9);
-    f2 = hot::psp_mul(f0, f2);
-    f8 = hot::psp_mul(f5, f8);
-    f6 = f6 - f14;
-    f0 = hot::psp_mul(f0, f13);
-    f5 = hot::psp_mul(f5, f10);
-    f7 = f7 - f15;
-    f1 = v->z;
-    f2 = f2 + f8;
-    f0 = f0 + f5;
-    f6 = hot::psp_mul(f1, f6);
-    f4 = hot::psp_mul(f1, f4);
-    f3 = f3 + f9;
-    f1 = hot::psp_mul(f1, f7);
-    f2 = f2 + f4;
-    f3 = f3 + f6;
-    f0 = f0 + f1;
-    f2 = f2 + f2;
-    f3 = f3 + f3;
-    f0 = f0 + f0;
-    out->x = f2;
-    out->z = f3;
-    out->y = f0;
+    const float qz = q->z, qy = q->y, qx = q->x;
+    const float zz = hot::psp_mul(qz, qz);
+    const float yy = hot::psp_mul(qy, qy);
+    const float qw = q->w;
+    const float half = float_of(0x3F000000u);
+    const float xx = hot::psp_mul(qx, qx);
+    const float zw = hot::psp_mul(qz, qw);
+    const float xw = hot::psp_mul(qx, qw);
+    const float xy = hot::psp_mul(qx, qy);
+    const float yw = hot::psp_mul(qy, qw);
+    const float xz = hot::psp_mul(qx, qz);
+    const float yz = hot::psp_mul(qy, qz);
+    // half of the rotation matrix, named by row (the coordinate that comes out) and column (the coordinate of `v`)
+    const float half_less_zz = half - zz;
+    const float half_less_yy = half - yy;
+    const float row_z_x = xz - yw;
+    const float row_y_x = xy + zw;
+    const float row_z_y = xw + yz;
+    const float half_less_xx = half - xx;
+    const float row_y_y = half_less_zz - xx;
+    const float row_x_x = half_less_yy - zz;
+    const float row_x_y = xy - zw;
+    const float vx = v->x;
+    const float vy = v->y;
+    const float row_x_z = xz + yw;
+    const float z_from_x = hot::psp_mul(vx, row_z_x);
+    const float z_from_y = hot::psp_mul(vy, row_z_y);
+    const float x_from_x = hot::psp_mul(vx, row_x_x);
+    const float x_from_y = hot::psp_mul(vy, row_x_y);
+    const float row_z_z = half_less_xx - yy;
+    const float y_from_x = hot::psp_mul(vx, row_y_x);
+    const float y_from_y = hot::psp_mul(vy, row_y_y);
+    const float row_y_z = yz - xw;
+    const float vz = v->z;
+    const float x_from_xy = x_from_x + x_from_y;
+    const float y_from_xy = y_from_x + y_from_y;
+    const float z_from_z = hot::psp_mul(vz, row_z_z);
+    const float x_from_z = hot::psp_mul(vz, row_x_z);
+    const float z_from_xy = z_from_x + z_from_y;
+    const float y_from_z = hot::psp_mul(vz, row_y_z);
+    const float half_x = x_from_xy + x_from_z;
+    const float half_z = z_from_xy + z_from_z;
+    const float half_y = y_from_xy + y_from_z;
+    const float out_x = half_x + half_x;
+    const float out_z = half_z + half_z;
+    const float out_y = half_y + half_y;
+    out->x = out_x;
+    out->z = out_z;
+    out->y = out_y;
 }
 
 // --- 0x08BAC354: the same copy, 0x20 bytes per step ---------------------------------------------------------------------------
@@ -255,8 +254,9 @@ GT_FUNCTION(0x08BAC3C0u, func_08BAC3C0, Void, (Game &game, Ptr<Object_08BAC354_1
     } while (end != slot);
 }
 
-GT_FUNCTION(0x08BAC428u, func_08BAC428, Void, (Game &game, Ptr<float> a0, Ptr<float> a1, Ptr<float> a2)) {
-    for (u32 i = 0; i < 3u; ++i) a0[i] = a1[i] - a2[i];
+// The difference of two vectors of three floats: out = first - second.
+GT_FUNCTION(0x08BAC428u, func_08BAC428, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
+    for (u32 i = 0; i < 3u; ++i) out[i] = first[i] - second[i];
 }
 
 GT_FUNCTION(0x08BAC45Cu, func_08BAC45C, Void, (Game &, Ptr<Object_08BAC45C> cursor, Ptr<Object_08BAC354_1> last)) {
@@ -992,8 +992,9 @@ GT_FUNCTION(0x08BADD84u, func_08BADD84, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08BADD8Cu, func_08BADD8C, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    return func_088A1538(game, a0 + 0xFFFFFFFCu, a1, a2);
+// Adjustor thunk: moves the first argument back to the object start.
+GT_FUNCTION(0x08BADD8Cu, func_08BADD8C, Word, (Game &game, u32 self_part, u32 second, u32 third)) {
+    return func_088A1538(game, self_part + 0xFFFFFFFCu, second, third);
 }
 
 GT_FUNCTION(0x08BADD94u, func_08BADD94, Word, (Game &game, Ptr<u32> a0)) {
@@ -1363,8 +1364,8 @@ GT_FUNCTION(0x08BAE2B0u, func_08BAE2B0, Void, (Game &game, Ptr<Object_08BAE2B0> 
 }
 
 // func_08BAE2FC(d3, a3, b3): d = a + b.
-GT_FUNCTION(0x08BAE2FCu, func_08BAE2FC, Void, (Game &game, Ptr<float> a0, Ptr<float> a1, Ptr<float> a2)) {
-    for (u32 i = 0; i < 3u; ++i) a0[i] = a1[i] + a2[i];
+GT_FUNCTION(0x08BAE2FCu, func_08BAE2FC, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
+    for (u32 i = 0; i < 3u; ++i) out[i] = first[i] + second[i];
 }
 
 // Subtracts the three floats at a1 from those at a0 in place: a0[i] -= a1[i].
@@ -1374,12 +1375,14 @@ GT_FUNCTION(0x08BAE330u, func_08BAE330, Void, (Game &game, u32 dst, u32 src)) {
     }
 }
 
-GT_FUNCTION(0x08BAE38Cu, func_08BAE38C, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, float f0, float f1, float f2)) {
-    return func_088A7CE8(game, a0 + 0xFFFFFFFCu, a1, a2, a3, f0, f1, f2);
+// func_088A7CE8 for the object that starts 4 bytes before `member`
+GT_FUNCTION(0x08BAE38Cu, func_08BAE38C, Word, (Game &game, u32 member, u32 entity, u32 id, u32 other, float value_a, float value_b, float value_c)) {
+    return func_088A7CE8(game, member + 0xFFFFFFFCu, entity, id, other, value_a, value_b, value_c);
 }
 
-GT_FUNCTION(0x08BAE394u, func_08BAE394, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, float f0, float f1, float f2)) {
-    return func_088A7F1C(game, a0 + 0xFFFFFFFCu, a1, a2, a3, a4, a5, f0, f1, f2);
+// func_088A7F1C for the object that starts 4 bytes before `member`
+GT_FUNCTION(0x08BAE394u, func_08BAE394, Word, (Game &game, u32 member, u32 first, u32 second, u32 third, u32 extra, u32 fourth, float near_limit, float second_w, float third_w)) {
+    return func_088A7F1C(game, member + 0xFFFFFFFCu, first, second, third, extra, fourth, near_limit, second_w, third_w);
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.

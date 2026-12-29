@@ -217,30 +217,30 @@ GT_FUNCTION(0x088B4640u, func_088B4640, Void, (Game &game, Ptr<Object_088B4640> 
     counter->f97 = 0u;
 }
 
-// func_088B46A8(this): s1 = this + 8, s2 = this + 4; func_088B5534(s2[0x2C], s1); unless the byte (s1[1]->[3]) says kind 4 (v0 = s1[1], v1 = 4): o =
-// func_088DF13C(s1[2], s1[3]) is the address of a float; func_088B5670(s2[0x2C], s2[0x1C], f12 = *o), func_088C37C0(s2), and the tail call func_088B5D94(s2[0x28]).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the byte being 4 (the `beq` lands on the epilogue with v0 = s1[1], v1 = 4; its delay
-// slot only restores ra).
-GT_FUNCTION(0x088B46A8u, func_088B46A8, Void, (Game &game, Ptr<Object_088B46A8> a0_given)) {
-    const Ptr<Object_088C37C0> second = address_of(a0_given->f4);
-    const Ptr<Object_088B5534_1> first = a0_given + 8u;
-    u32 tail_argument;
+// func_088B46A8(self): func_088B5534 on the block at self + 4 (its f2C) and the source slot at self + 8; unless the byte at +3 of source_slot->f4 is 4,
+// func_088DF13C gives the address of a float, then func_088B5670 with that float, func_088C37C0, and the tail call func_088B5D94(block->f28).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the byte being 4 (the `beq` lands on the epilogue with
+// v0 = source_slot->f4, v1 = 4; its delay slot only restores ra).
+GT_FUNCTION(0x088B46A8u, func_088B46A8, Void, (Game &game, Ptr<Object_088B46A8> self)) {
+    const Ptr<Object_088C37C0> block = address_of(self->f4);
+    const Ptr<Object_088B5534_1> source_slot = self + 8u;
+    u32 last_object;
     {
         GT_FRAME(0x10u);
-        func_088B5534(game, second->f2C, first);
-        const Ptr<Object_088B46A8_pointer> pointer = first->f4;
-        if (static_cast<s8>(pointer->f3) == 4) {
+        func_088B5534(game, block->f2C, source_slot);
+        const Ptr<Object_088B46A8_pointer> kind_record = source_slot->f4;
+        if (static_cast<s8>(kind_record->f3) == 4) {
             return;
         }
-        const u32 a1 = first->fC;
-        const Ptr<Object_08865F04_2> a0 = first->f8;
-        const Ptr<Object_088B5534> holder = second->f2C;
-        const Ptr<float> scale = func_088DF13C(game, a0, a1);
-        func_088B5670(game, holder, second->f1C, *scale);
-        func_088C37C0(game, second);
-        tail_argument = second->f28;
+        const u32 lookup_index = source_slot->fC;
+        const Ptr<Object_08865F04_2> lookup_object = source_slot->f8;
+        const Ptr<Object_088B5534> holder = block->f2C;
+        const Ptr<float> travel = func_088DF13C(game, lookup_object, lookup_index);
+        func_088B5670(game, holder, block->f1C, *travel);
+        func_088C37C0(game, block);
+        last_object = block->f28;
     }
-    func_088B5D94(game, tail_argument);
+    func_088B5D94(game, last_object);
 }
 
 // func_088B4740(this): unless this->ptrC's signed byte at +3 is 4, func_088B75D0(this->+0x2C, this->+0x30).
@@ -249,36 +249,35 @@ GT_FUNCTION(0x088B4740u, func_088B4740, Void, (Game &game, Ptr<Object_088B4740> 
     func_088B75D0(game, self->f2C, self->f30);
 }
 
-// func_088B476C(this, other): s1 = this + 4, s0 = other + 4. Unless the byte (this[3]->[3]) says kind 4, func_088C4754(s1, s0) runs and then
-// func_088B822C(s1[0x28], s1[0x2C], s0[0x2C]). Then, unless the same byte of s0 is 4 (v0 = 4, v1 = that pointer), func_088C4754(s0, s1) runs and the tail call
-// func_088B822C(s0[0x28], s0[0x2C], s1[0x2C]) ends the function.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the first byte being 4 (the `beq` lands on the load of s0[2], skipping the first
-// two calls; its delay slot already computed s0) and the second byte being 4 (the `beq` lands on the epilogue with v0 = 4 from the `lb` and v1 = s0[2]).
-GT_FUNCTION(0x088B476Cu, func_088B476C, Word, (Game &game, Ptr<Object_088B45BC> a0_given, Ptr<Object_088B45BC> a1_given)) {
-    const Ptr<Object_088BBB98> first = address_of(a0_given->f4);
-    const Ptr<Object_088BBB98> second = address_of(a1_given->f4);
-    u32 tail_a0;
-    u32 tail_a1;
-    u32 tail_a2;
+// func_088B476C(self, other): first and second are the parts at +0x4 of the two. Unless the byte at +0x3 of the record at first's +0x8 says kind 4,
+// func_088C4754(first, second) runs and then func_088B822C with first's f28 and f2C and second's f2C. Then, unless the same byte for second is 4
+// (the function returns 4), func_088C4754(second, first) runs and the tail call func_088B822C with second's f28 and f2C and first's f2C ends the function.
+// The routes do not take the two branches for kind 4 (checked by hand against the branch targets of the original code).
+GT_FUNCTION(0x088B476Cu, func_088B476C, Word, (Game &game, Ptr<Object_088B45BC> self_given, Ptr<Object_088B45BC> other_given)) {
+    const Ptr<Object_088BBB98> first = address_of(self_given->f4);
+    const Ptr<Object_088BBB98> second = address_of(other_given->f4);
+    u32 tail_self;
+    u32 tail_other;
+    u32 tail_third;
     {
         GT_FRAME(0x10u);
         if (static_cast<s8>(first->f8->f3) != 4) {
             func_088C4754(game, first, second);
-            const Ptr<Object_088B7F74_1> a2 = second->f2C;
-            const Ptr<Object_088B723C> a0 = first->f28;
-            const Ptr<Object_088B7F74_1> a1 = first->f2C;
-            func_088B822C(game, a0, a1, a2);
+            const Ptr<Object_088B7F74_1> third = second->f2C;
+            const Ptr<Object_088B723C> target = first->f28;
+            const Ptr<Object_088B7F74_1> other = first->f2C;
+            func_088B822C(game, target, other, third);
         }
-        const Ptr<Object_088B476C_pointer> pointer = second->f8;
-        if (static_cast<s8>(pointer->f3) == 4) {
+        const Ptr<Object_088B476C_pointer> second_record = second->f8;
+        if (static_cast<s8>(second_record->f3) == 4) {
             return 4u;
         }
         func_088C4754(game, second, first);
-        tail_a1 = second->f2C;
-        tail_a2 = first->f2C;
-        tail_a0 = second->f28;
+        tail_other = second->f2C;
+        tail_third = first->f2C;
+        tail_self = second->f28;
     }
-    return func_088B822C(game, tail_a0, tail_a1, tail_a2);
+    return func_088B822C(game, tail_self, tail_other, tail_third);
 }
 
 // Copies the state of the object at +0x28 into the record at a1.
@@ -561,166 +560,166 @@ GT_FUNCTION(0x088B5E68u, func_088B5E68, Void, (Game &game, Ptr<Object_088B5E68> 
     out->f4 = std::bit_cast<u32>(y);
 }
 
-// --- 0x088B5ED4 (a0 = rect record of eight floats + outputs at +0x20..+0x3C, a1 = matrix-like record, f12/f13 = two scales): the rect's
-// 2x2 cross and dot products pick one of eight placements (the jump table at 0x08C89D9C: 0-3 the general cases, which also store 8 at
-// rect + 0x40, 4-7 the axis-aligned ones); each shifts the rect's corners by (m0, m8) and the scaled axis vectors A, B, C, D and stores
-// the eight outputs. All reads happen before the stores of the same field. v0 ends as the jump-table slot address.
+// --- 0x088B5ED4 (rect record of eight floats, which are also written back with eight more up to +0x3C; a matrix-like record; two scales): the
+// rect's 2x2 cross and dot products pick one of eight placements (the jump table at 0x08C89D9C: 0-3 the general cases, which also store 8 at
+// rect + 0x40, 4-7 the axis-aligned ones); each shifts the rect's corners by the record's (f0, f8) and the basis vector scaled by each scale and
+// stores the sixteen outputs. All reads happen before the stores of the same field. Returns the jump-table slot address.
 GT_FUNCTION(0x088B5ED4u, func_088B5ED4, Word, (Game &game, Ptr<Object_088B5ED4> rect, Ptr<Object_088B5ED4_1> basis, float scale_a, float scale_b)) {
-    const float r0 = rect->f0[0u].f0;
-    const float r4 = rect->f0[0u].f4;
-    const float r8 = rect->f8;
-    const float rc = rect->fC;
+    const float x0 = rect->f0[0u].f0;
+    const float y0 = rect->f0[0u].f4;
+    const float x1 = rect->f8;
+    const float y1 = rect->fC;
     const float basis_x = basis->f20;
     const float basis_y = basis->f28;
-    const float dx = r0 - r8;
-    const float dy = r4 - rc;
+    const float dx = x0 - x1;
+    const float dy = y0 - y1;
     const float cross = hot::psp_mul(dy, basis_x) - hot::psp_mul(dx, basis_y);
     const float dot = hot::psp_mul(dx, basis_x) + hot::psp_mul(dy, basis_y);
-    u32 selector;
+    u32 placement;
     if (cross == 0.0f) {
-        selector = (0.0f < dot) ? 4u : 5u;
+        placement = (0.0f < dot) ? 4u : 5u;
     } else if (dot == 0.0f) {
-        selector = (0.0f < cross) ? 6u : 7u;
+        placement = (0.0f < cross) ? 6u : 7u;
     } else {
-        const u32 half = (0.0f < dot) ? 0u : 2u;
-        const u32 side = (cross <= 0.0f) ? 1u : 0u;
+        const u32 dot_bit = (0.0f < dot) ? 0u : 2u;
+        const u32 cross_bit = (cross <= 0.0f) ? 1u : 0u;
         rect->f40 = 8u;
-        selector = half | side;
+        placement = dot_bit | cross_bit;
     }
-    const float D = hot::psp_mul(basis_y, scale_b);
-    const float B = hot::psp_mul(scale_a, basis_y);
-    const float C = hot::psp_mul(basis_x, scale_b);
-    const float m8 = basis->f8;
-    const float A = hot::psp_mul(basis_x, scale_a);
-    const float m0 = basis->f0;
-    const float r10 = rect->f10;
-    const float r14 = rect->f14;
-    const float r18 = rect->f18;
-    const float r1c = rect->f1C;
-    switch (selector) {
+    const float b_y = hot::psp_mul(basis_y, scale_b);
+    const float a_y = hot::psp_mul(scale_a, basis_y);
+    const float b_x = hot::psp_mul(basis_x, scale_b);
+    const float shift_y = basis->f8;
+    const float a_x = hot::psp_mul(basis_x, scale_a);
+    const float shift_x = basis->f0;
+    const float x2 = rect->f10;
+    const float y2 = rect->f14;
+    const float x3 = rect->f18;
+    const float y3 = rect->f1C;
+    switch (placement) {
     case 0: {
-        put_float(game, rect + 0x30U, (r18 - m0) - C);
-        put_float(game, rect + 0x38U, A + (r18 - m0));
-        put_float(game, rect + 0x3CU, B + (r1c - m8));
-        put_float(game, rect + 0x34U, (r1c - m8) - D);
-        put_float(game, rect + 0x28U, (r10 - m0) - C);
-        put_float(game, rect + 0x2CU, (r14 - m8) - D);
-        put_float(game, rect + 0x20U, (m0 + r10) - C);
-        put_float(game, rect + 0x24U, (m8 + r14) - D);
-        put_float(game, rect + 0x18U, (m0 + r8) - C);
-        put_float(game, rect + 0x1CU, (m8 + rc) - D);
-        put_float(game, rect + 0x10U, A + (m0 + r8));
-        put_float(game, rect + 0x14U, B + (m8 + rc));
-        put_float(game, rect + 0x8U, A + (m0 + r0));
-        put_float(game, rect + 0xCU, B + (m8 + r4));
-        put_float(game, rect + 0x0U, A + (r0 - m0));
-        put_float(game, rect + 0x4U, B + (r4 - m8));
+        put_float(game, rect + 0x30U, (x3 - shift_x) - b_x);
+        put_float(game, rect + 0x38U, a_x + (x3 - shift_x));
+        put_float(game, rect + 0x3CU, a_y + (y3 - shift_y));
+        put_float(game, rect + 0x34U, (y3 - shift_y) - b_y);
+        put_float(game, rect + 0x28U, (x2 - shift_x) - b_x);
+        put_float(game, rect + 0x2CU, (y2 - shift_y) - b_y);
+        put_float(game, rect + 0x20U, (shift_x + x2) - b_x);
+        put_float(game, rect + 0x24U, (shift_y + y2) - b_y);
+        put_float(game, rect + 0x18U, (shift_x + x1) - b_x);
+        put_float(game, rect + 0x1CU, (shift_y + y1) - b_y);
+        put_float(game, rect + 0x10U, a_x + (shift_x + x1));
+        put_float(game, rect + 0x14U, a_y + (shift_y + y1));
+        put_float(game, rect + 0x8U, a_x + (shift_x + x0));
+        put_float(game, rect + 0xCU, a_y + (shift_y + y0));
+        put_float(game, rect + 0x0U, a_x + (x0 - shift_x));
+        put_float(game, rect + 0x4U, a_y + (y0 - shift_y));
         break;
     }
     case 1: {
-        put_float(game, rect + 0x30U, A + (r18 - m0));
-        put_float(game, rect + 0x38U, A + (m0 + r18));
-        put_float(game, rect + 0x3CU, B + (m8 + r1c));
-        put_float(game, rect + 0x34U, B + (r1c - m8));
-        put_float(game, rect + 0x28U, A + (r10 - m0));
-        put_float(game, rect + 0x2CU, B + (r14 - m8));
-        put_float(game, rect + 0x20U, (r10 - m0) - C);
-        put_float(game, rect + 0x24U, (r14 - m8) - D);
-        put_float(game, rect + 0x18U, (r8 - m0) - C);
-        put_float(game, rect + 0x1CU, (rc - m8) - D);
-        put_float(game, rect + 0x10U, (m0 + r8) - C);
-        put_float(game, rect + 0x14U, (m8 + rc) - D);
-        put_float(game, rect + 0x8U, (m0 + r0) - C);
-        put_float(game, rect + 0xCU, (m8 + r4) - D);
-        put_float(game, rect + 0x0U, A + (m0 + r0));
-        put_float(game, rect + 0x4U, B + (m8 + r4));
+        put_float(game, rect + 0x30U, a_x + (x3 - shift_x));
+        put_float(game, rect + 0x38U, a_x + (shift_x + x3));
+        put_float(game, rect + 0x3CU, a_y + (shift_y + y3));
+        put_float(game, rect + 0x34U, a_y + (y3 - shift_y));
+        put_float(game, rect + 0x28U, a_x + (x2 - shift_x));
+        put_float(game, rect + 0x2CU, a_y + (y2 - shift_y));
+        put_float(game, rect + 0x20U, (x2 - shift_x) - b_x);
+        put_float(game, rect + 0x24U, (y2 - shift_y) - b_y);
+        put_float(game, rect + 0x18U, (x1 - shift_x) - b_x);
+        put_float(game, rect + 0x1CU, (y1 - shift_y) - b_y);
+        put_float(game, rect + 0x10U, (shift_x + x1) - b_x);
+        put_float(game, rect + 0x14U, (shift_y + y1) - b_y);
+        put_float(game, rect + 0x8U, (shift_x + x0) - b_x);
+        put_float(game, rect + 0xCU, (shift_y + y0) - b_y);
+        put_float(game, rect + 0x0U, a_x + (shift_x + x0));
+        put_float(game, rect + 0x4U, a_y + (shift_y + y0));
         break;
     }
     case 2: {
-        put_float(game, rect + 0x30U, (m0 + r18) - C);
-        put_float(game, rect + 0x38U, (r18 - m0) - C);
-        put_float(game, rect + 0x3CU, (r1c - m8) - D);
-        put_float(game, rect + 0x34U, (m8 + r1c) - D);
-        put_float(game, rect + 0x28U, (m0 + r10) - C);
-        put_float(game, rect + 0x2CU, (m8 + r14) - D);
-        put_float(game, rect + 0x20U, A + (m0 + r10));
-        put_float(game, rect + 0x24U, B + (m8 + r14));
-        put_float(game, rect + 0x18U, A + (m0 + r8));
-        put_float(game, rect + 0x1CU, B + (m8 + rc));
-        put_float(game, rect + 0x10U, A + (r8 - m0));
-        put_float(game, rect + 0x14U, B + (rc - m8));
-        put_float(game, rect + 0x8U, A + (r0 - m0));
-        put_float(game, rect + 0xCU, B + (r4 - m8));
-        put_float(game, rect + 0x0U, (r0 - m0) - C);
-        put_float(game, rect + 0x4U, (r4 - m8) - D);
+        put_float(game, rect + 0x30U, (shift_x + x3) - b_x);
+        put_float(game, rect + 0x38U, (x3 - shift_x) - b_x);
+        put_float(game, rect + 0x3CU, (y3 - shift_y) - b_y);
+        put_float(game, rect + 0x34U, (shift_y + y3) - b_y);
+        put_float(game, rect + 0x28U, (shift_x + x2) - b_x);
+        put_float(game, rect + 0x2CU, (shift_y + y2) - b_y);
+        put_float(game, rect + 0x20U, a_x + (shift_x + x2));
+        put_float(game, rect + 0x24U, a_y + (shift_y + y2));
+        put_float(game, rect + 0x18U, a_x + (shift_x + x1));
+        put_float(game, rect + 0x1CU, a_y + (shift_y + y1));
+        put_float(game, rect + 0x10U, a_x + (x1 - shift_x));
+        put_float(game, rect + 0x14U, a_y + (y1 - shift_y));
+        put_float(game, rect + 0x8U, a_x + (x0 - shift_x));
+        put_float(game, rect + 0xCU, a_y + (y0 - shift_y));
+        put_float(game, rect + 0x0U, (x0 - shift_x) - b_x);
+        put_float(game, rect + 0x4U, (y0 - shift_y) - b_y);
         break;
     }
     case 3: {
-        put_float(game, rect + 0x30U, A + (m0 + r18));
-        put_float(game, rect + 0x38U, (m0 + r18) - C);
-        put_float(game, rect + 0x3CU, (m8 + r1c) - D);
-        put_float(game, rect + 0x34U, B + (m8 + r1c));
-        put_float(game, rect + 0x28U, A + (m0 + r10));
-        put_float(game, rect + 0x2CU, B + (m8 + r14));
-        put_float(game, rect + 0x20U, A + (r10 - m0));
-        put_float(game, rect + 0x24U, B + (r14 - m8));
-        put_float(game, rect + 0x18U, A + (r8 - m0));
-        put_float(game, rect + 0x1CU, B + (rc - m8));
-        put_float(game, rect + 0x10U, (r8 - m0) - C);
-        put_float(game, rect + 0x14U, (rc - m8) - D);
-        put_float(game, rect + 0x8U, (r0 - m0) - C);
-        put_float(game, rect + 0xCU, (r4 - m8) - D);
-        put_float(game, rect + 0x0U, (m0 + r0) - C);
-        put_float(game, rect + 0x4U, (m8 + r4) - D);
+        put_float(game, rect + 0x30U, a_x + (shift_x + x3));
+        put_float(game, rect + 0x38U, (shift_x + x3) - b_x);
+        put_float(game, rect + 0x3CU, (shift_y + y3) - b_y);
+        put_float(game, rect + 0x34U, a_y + (shift_y + y3));
+        put_float(game, rect + 0x28U, a_x + (shift_x + x2));
+        put_float(game, rect + 0x2CU, a_y + (shift_y + y2));
+        put_float(game, rect + 0x20U, a_x + (x2 - shift_x));
+        put_float(game, rect + 0x24U, a_y + (y2 - shift_y));
+        put_float(game, rect + 0x18U, a_x + (x1 - shift_x));
+        put_float(game, rect + 0x1CU, a_y + (y1 - shift_y));
+        put_float(game, rect + 0x10U, (x1 - shift_x) - b_x);
+        put_float(game, rect + 0x14U, (y1 - shift_y) - b_y);
+        put_float(game, rect + 0x8U, (x0 - shift_x) - b_x);
+        put_float(game, rect + 0xCU, (y0 - shift_y) - b_y);
+        put_float(game, rect + 0x0U, (shift_x + x0) - b_x);
+        put_float(game, rect + 0x4U, (shift_y + y0) - b_y);
         break;
     }
     case 4: {
-        put_float(game, rect + 0x0U, r0 + (m0 + A));
-        put_float(game, rect + 0x4U, r4 + (m8 + B));
-        put_float(game, rect + 0x8U, r8 + (m0 - C));
-        put_float(game, rect + 0xCU, rc + (m8 - D));
-        put_float(game, rect + 0x10U, r10 + ((-m0) - C));
-        put_float(game, rect + 0x1CU, r1c + (B - m8));
-        put_float(game, rect + 0x14U, r14 + ((-m8) - D));
-        put_float(game, rect + 0x18U, r18 + (A - m0));
+        put_float(game, rect + 0x0U, x0 + (shift_x + a_x));
+        put_float(game, rect + 0x4U, y0 + (shift_y + a_y));
+        put_float(game, rect + 0x8U, x1 + (shift_x - b_x));
+        put_float(game, rect + 0xCU, y1 + (shift_y - b_y));
+        put_float(game, rect + 0x10U, x2 + ((-shift_x) - b_x));
+        put_float(game, rect + 0x1CU, y3 + (a_y - shift_y));
+        put_float(game, rect + 0x14U, y2 + ((-shift_y) - b_y));
+        put_float(game, rect + 0x18U, x3 + (a_x - shift_x));
         break;
     }
     case 5: {
-        put_float(game, rect + 0x0U, r0 + ((-m0) - C));
-        put_float(game, rect + 0x4U, r4 + ((-m8) - D));
-        put_float(game, rect + 0x8U, r8 + (A - m0));
-        put_float(game, rect + 0xCU, rc + (B - m8));
-        put_float(game, rect + 0x10U, r10 + (m0 + A));
-        put_float(game, rect + 0x1CU, r1c + (m8 - D));
-        put_float(game, rect + 0x14U, r14 + (m8 + B));
-        put_float(game, rect + 0x18U, r18 + (m0 - C));
+        put_float(game, rect + 0x0U, x0 + ((-shift_x) - b_x));
+        put_float(game, rect + 0x4U, y0 + ((-shift_y) - b_y));
+        put_float(game, rect + 0x8U, x1 + (a_x - shift_x));
+        put_float(game, rect + 0xCU, y1 + (a_y - shift_y));
+        put_float(game, rect + 0x10U, x2 + (shift_x + a_x));
+        put_float(game, rect + 0x1CU, y3 + (shift_y - b_y));
+        put_float(game, rect + 0x14U, y2 + (shift_y + a_y));
+        put_float(game, rect + 0x18U, x3 + (shift_x - b_x));
         break;
     }
     case 6: {
-        put_float(game, rect + 0x0U, r0 + (A - m0));
-        put_float(game, rect + 0x4U, r4 + (B - m8));
-        put_float(game, rect + 0x8U, r8 + (m0 + A));
-        put_float(game, rect + 0xCU, rc + (m8 + B));
-        put_float(game, rect + 0x10U, r10 + (m0 - C));
-        put_float(game, rect + 0x1CU, r1c + ((-m8) - D));
-        put_float(game, rect + 0x14U, r14 + (m8 - D));
-        put_float(game, rect + 0x18U, r18 + ((-m0) - C));
+        put_float(game, rect + 0x0U, x0 + (a_x - shift_x));
+        put_float(game, rect + 0x4U, y0 + (a_y - shift_y));
+        put_float(game, rect + 0x8U, x1 + (shift_x + a_x));
+        put_float(game, rect + 0xCU, y1 + (shift_y + a_y));
+        put_float(game, rect + 0x10U, x2 + (shift_x - b_x));
+        put_float(game, rect + 0x1CU, y3 + ((-shift_y) - b_y));
+        put_float(game, rect + 0x14U, y2 + (shift_y - b_y));
+        put_float(game, rect + 0x18U, x3 + ((-shift_x) - b_x));
         break;
     }
     case 7: {
-        put_float(game, rect + 0x0U, r0 + (m0 - C));
-        put_float(game, rect + 0x4U, r4 + (m8 - D));
-        put_float(game, rect + 0x8U, r8 + ((-m0) - C));
-        put_float(game, rect + 0xCU, rc + ((-m8) - D));
-        put_float(game, rect + 0x10U, r10 + (A - m0));
-        put_float(game, rect + 0x1CU, r1c + (m8 + B));
-        put_float(game, rect + 0x14U, r14 + (B - m8));
-        put_float(game, rect + 0x18U, r18 + (m0 + A));
+        put_float(game, rect + 0x0U, x0 + (shift_x - b_x));
+        put_float(game, rect + 0x4U, y0 + (shift_y - b_y));
+        put_float(game, rect + 0x8U, x1 + ((-shift_x) - b_x));
+        put_float(game, rect + 0xCU, y1 + ((-shift_y) - b_y));
+        put_float(game, rect + 0x10U, x2 + (a_x - shift_x));
+        put_float(game, rect + 0x1CU, y3 + (shift_y + a_y));
+        put_float(game, rect + 0x14U, y2 + (a_y - shift_y));
+        put_float(game, rect + 0x18U, x3 + (shift_x + a_x));
         break;
     }
     default: break;
     }
-    return methods_08C89D9C + (selector << 2);
+    return methods_08C89D9C + (placement << 2);
 }
 
 // 0x088B6600: the row of a0's 72-byte table at +0xA4 that the byte at a1 selects (row = a0 + 0xA4 + byte * 72). Byte 0xFF
@@ -863,68 +862,61 @@ GT_FUNCTION(0x088B6B48u, func_088B6B48, Float, (Game &game, Ptr<Object_088B6B48>
     return distance + std::bit_cast<float>(std::bit_cast<u32>(offset) & 0x7FFFFFFFu);
 }
 
-// 0x088B6C1C (self = a0, a1 = a 4-byte key, a2 = a 4-byte key, a3 = two floats): three lookups by a2's key, their midpoints
-// scaled by 0.5 against the third, then the same keyed by a1 and aimed at a3; v0 = 1 when the cross products have the sign
-// the original reads as a hit, else 0.
+// 0x088B6C1C (a table, two 4-byte keys, a target of two floats): three lookups by key_a's key, the point of the first seen from the midpoint of
+// the other two, then more lookups by key_a and key_b and the target; returns 1 when the cross products have the signs the original reads as a
+// hit, else 0.
 GT_FUNCTION(0x088B6C1Cu, func_088B6C1C, Word, (Game &game, Ptr<Object_088B5DA4> self, Ptr<Object_088B6C1C_1> key_b, Ptr<Object_088B6C1C_2> key_a, Ptr<Object_088B6C1C_3> target)) {
     GT_FRAME(0x60u);
-    const u32 a0 = key_a->f0;
-    const u32 a1 = key_a->f1;
-    const u32 a2 = key_a->f2;
-    put8(game, frame.at(0x14u), a0);
-    put8(game, frame.at(0x15u), a1);
-    put16(game, frame.at(0x16u), a2);
+    const u32 a_byte0 = key_a->f0;
+    const u32 a_byte1 = key_a->f1;
+    const u32 a_half = key_a->f2;
+    put8(game, frame.at(0x14u), a_byte0);
+    put8(game, frame.at(0x15u), a_byte1);
+    put16(game, frame.at(0x16u), a_half);
     const Ptr<Object_088B6C1C_first> first = func_088B6698(game, self, frame.at(0x14u));
-    put8(game, frame.at(0x10u), a0);
-    put8(game, frame.at(0x11u), a1);
-    put16(game, frame.at(0x12u), a2);
+    put8(game, frame.at(0x10u), a_byte0);
+    put8(game, frame.at(0x11u), a_byte1);
+    put16(game, frame.at(0x12u), a_half);
     const Ptr<Object_088B6600_result> second = func_088B6600(game, self, frame.at(0x10u));
-    put8(game, frame.at(0xCu), a0);
-    put8(game, frame.at(0xDu), a1);
-    put16(game, frame.at(0xEu), a2);
+    put8(game, frame.at(0xCu), a_byte0);
+    put8(game, frame.at(0xDu), a_byte1);
+    put16(game, frame.at(0xEu), a_half);
     const Ptr<Object_088B66E8_result> third = func_088B66E8(game, self, frame.at(0xCu));
-    const float half = 0.5f;
-    const float f3 = third->f4;
-    const float f4 = third->f0;
-    float f1 = second->f4 + f3;
-    float f0 = second->f0 + f4;
-    float f23 = first->f4;
-    float f22 = first->f0;
-    f1 = hot::psp_mul(f1, half);
-    f0 = hot::psp_mul(f0, half);
-    f23 = f23 - f1;
-    f22 = f22 - f0;
-    put8(game, frame.at(8u), a0);
-    put8(game, frame.at(9u), a1);
-    put16(game, frame.at(0xAu), a2);
-    const Ptr<Object_088B6C1C_fourth> fourth = func_088B6698(game, self, frame.at(8u));
-    const u32 b0 = key_b->f0;
-    const u32 b1 = key_b->f1;
-    const u32 b2 = key_b->f2;
-    put8(game, frame.at(4u), b0);
-    put8(game, frame.at(5u), b1);
-    put16(game, frame.at(6u), b2);
-    const Ptr<Object_088B6C1C_fifth> fifth = func_088B6698(game, self, frame.at(4u));
-    float f20 = fourth->f4 - fifth->f4;
-    float f21 = fourth->f0 - fifth->f0;
-    put8(game, frame.at(0u), a0);
-    put8(game, frame.at(1u), a1);
-    put16(game, frame.at(2u), a2);
-    const Ptr<Object_088B6C1C_sixth> sixth = func_088B6698(game, self, frame.at(0u));
-    float f2 = hot::psp_mul(f22, f20);
-    const float t1 = target->f4 - sixth->f4;
-    const float t0 = target->f0 - sixth->f0;
-    const float f3b = hot::psp_mul(f23, f21);
-    f21 = hot::psp_mul(f21, t1);
-    f20 = hot::psp_mul(f20, t0);
-    f2 = f2 - f3b;
-    f22 = hot::psp_mul(f22, t1);
-    f23 = hot::psp_mul(f23, t0);
-    f20 = f20 - f21;
-    f22 = f22 - f23;
-    f20 = hot::psp_mul(f2, f20);
-    f2 = hot::psp_mul(f2, f22);
-    const bool hit = !(0.0f <= f20) && !(f2 <= 0.0f);
+    const float third_y = third->f4;
+    const float third_x = third->f0;
+    const float sum_y = second->f4 + third_y;
+    const float sum_x = second->f0 + third_x;
+    const float first_y = first->f4;
+    const float first_x = first->f0;
+    const float middle_y = hot::psp_mul(sum_y, 0.5f);
+    const float middle_x = hot::psp_mul(sum_x, 0.5f);
+    const float axis_y = first_y - middle_y;
+    const float axis_x = first_x - middle_x;
+    put8(game, frame.at(8u), a_byte0);
+    put8(game, frame.at(9u), a_byte1);
+    put16(game, frame.at(0xAu), a_half);
+    const Ptr<Object_088B6C1C_fourth> a_point = func_088B6698(game, self, frame.at(8u));
+    const u32 b_byte0 = key_b->f0;
+    const u32 b_byte1 = key_b->f1;
+    const u32 b_half = key_b->f2;
+    put8(game, frame.at(4u), b_byte0);
+    put8(game, frame.at(5u), b_byte1);
+    put16(game, frame.at(6u), b_half);
+    const Ptr<Object_088B6C1C_fifth> b_point = func_088B6698(game, self, frame.at(4u));
+    const float between_y = a_point->f4 - b_point->f4;
+    const float between_x = a_point->f0 - b_point->f0;
+    put8(game, frame.at(0u), a_byte0);
+    put8(game, frame.at(1u), a_byte1);
+    put16(game, frame.at(2u), a_half);
+    const Ptr<Object_088B6C1C_sixth> start = func_088B6698(game, self, frame.at(0u));
+    const float to_target_y = target->f4 - start->f4;
+    const float to_target_x = target->f0 - start->f0;
+    const float axis_cross_between = hot::psp_mul(axis_x, between_y) - hot::psp_mul(axis_y, between_x);
+    const float target_cross_between = hot::psp_mul(between_y, to_target_x) - hot::psp_mul(between_x, to_target_y);
+    const float axis_cross_target = hot::psp_mul(axis_x, to_target_y) - hot::psp_mul(axis_y, to_target_x);
+    const float first_side = hot::psp_mul(axis_cross_between, target_cross_between);
+    const float second_side = hot::psp_mul(axis_cross_between, axis_cross_target);
+    const bool hit = !(0.0f <= first_side) && !(second_side <= 0.0f);
     return hit ? 1u : 0u;
 }
 

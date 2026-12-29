@@ -14,18 +14,18 @@ namespace gt::game {
 
 using namespace structured;
 
-// 0x08AE4778: builds a three-word record on the frame (0xF, a1, a2) and either hands it to 0x08AE4568(a0, record)
-// when a3 is set, or to 0x08AE85E8(sign-extended half at a0+0x1A, record) when it is not.
-GT_FUNCTION(0x08AE4778u, func_08AE4778, Void, (Game &game, Ptr<Object_08AE3678> a0, u32 a1, u32 a2, u32 a3)) {
+// 0x08AE4778: builds a three-word record on the frame (0xF, first, second) and either hands it to 0x08AE4568(object, record)
+// when `to_object` is set, or to 0x08AE85E8(sign-extended half at object+0x1A, record) when it is not.
+GT_FUNCTION(0x08AE4778u, func_08AE4778, Void, (Game &game, Ptr<Object_08AE3678> object, u32 first, u32 second, u32 to_object)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x0u), 0xFu);
-    put(game, frame.at(0x4u), a1);
-    put(game, frame.at(0x8u), a2);
-    if (a3 != 0u) {
-        func_08AE4568(game, a0, frame.at(0x0u));
+    put(game, frame.at(0x4u), first);
+    put(game, frame.at(0x8u), second);
+    if (to_object != 0u) {
+        func_08AE4568(game, object, frame.at(0x0u));
         return;
     }
-    func_08AE85E8(game, static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(a0->f1A)))), frame.at(0x0u));
+    func_08AE85E8(game, static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(object->f1A)))), frame.at(0x0u));
 }
 
 GT_FUNCTION(0x08AE4A7Cu, func_08AE4A7C, Word, (Game &game, Ptr<Object_08AE3158>, Ptr<Object_08AE3678> a1, u32 a2)) {
@@ -35,14 +35,14 @@ GT_FUNCTION(0x08AE4A7Cu, func_08AE4A7C, Word, (Game &game, Ptr<Object_08AE3158>,
 }
 
 // Runs a task's step callback while it asks to continue (at most 0x4000 steps).
-GT_FUNCTION(0x08AE55D0u, func_08AE55D0, Word, (Game &game, Ptr<Object_08AE3158> owner, Ptr<Object_08AE3678> task, u32 ticks, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+GT_FUNCTION(0x08AE55D0u, func_08AE55D0, Word, (Game &game, Ptr<Object_08AE3158> owner, Ptr<Object_08AE3678> task, u32 ticks, u32 argument_3, u32 argument_4, u32 argument_5, u32 argument_6, u32 argument_7)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     s32 steps = 0;
     for (;;) {
         if (task->f55 != 0u) break;
         if (static_cast<s32>(task->f4C) > 0) break;
-        if (static_cast<s32>(call_pointer(game, task->f38, {task, task, ticks, a3, a4, a5, a6, a7}).v0) <= 0) break;
+        if (static_cast<s32>(call_pointer(game, task->f38, {task, task, ticks, argument_3, argument_4, argument_5, argument_6, argument_7}).v0) <= 0) break;
         if (!(steps < 0x4000)) break;
         ++steps;
         if ((result = func_08AE4BB0(game, owner, task, 1u)) == 0u) return result;

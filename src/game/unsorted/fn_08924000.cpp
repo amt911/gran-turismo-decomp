@@ -742,12 +742,12 @@ GT_FUNCTION(0x089263ECu, func_089263EC, Void, (Game &game, Ptr<Object_08926398> 
     for (const u32 at : {24u, 36u, 40u}) put(game, self + at, 0u);
 }
 
-// func_08926440(this, a, b): +0x4 = a, +0x10 = +0x8 = b, +0xC = 0.
-GT_FUNCTION(0x08926440u, func_08926440, Void, (Game &game, Ptr<Object_08926440> a0, float f0, float f1)) {
-    a0->f4 = f0;
-    a0->f10 = f1;
-    a0->fC = 0.0f;
-    a0->f8 = std::bit_cast<u32>(f1);
+// +0x4 = first, +0x10 = +0x8 = second, +0xC = 0.
+GT_FUNCTION(0x08926440u, func_08926440, Void, (Game &game, Ptr<Object_08926440> self, float first, float second)) {
+    self->f4 = first;
+    self->f10 = second;
+    self->fC = 0.0f;
+    self->f8 = std::bit_cast<u32>(second);
 }
 
 // Static initialiser: seeds a global with 0x12345678.
@@ -792,13 +792,12 @@ GT_FUNCTION(0x08926514u, func_08926514, Word, (Game &game, Ptr<Object_08926514> 
 }
 
 // Stores three floats, the first scaled by a global factor.
-GT_FUNCTION(0x08926548u, func_08926548, Void, (Game &game, Ptr<Object_08926548> self, float f0, float f1, float f2)) {
-    float kept_f0 = 0.0f;
+GT_FUNCTION(0x08926548u, func_08926548, Void, (Game &game, Ptr<Object_08926548> self, float first, float second, float third)) {
     const float factor = g_08CDDD68;
-    self->f28 = f1;
-    kept_f0 = hot::psp_mul(factor, f0);
-    self->f24 = f2;
-    self->f20 = kept_f0;
+    self->f28 = second;
+    const float scaled_first = hot::psp_mul(factor, first);
+    self->f24 = third;
+    self->f20 = scaled_first;
 }
 
 // Newton-style refinement of the value at +0xC of the object at a0: at most five rounds (v0 counts the rounds left) of a step taken from the
@@ -1095,8 +1094,8 @@ GT_FUNCTION(0x089271E8u, func_089271E8, Void, (Game &game, Ptr<Object_0891FC34_3
     self->f1FCD = 0u;
 }
 
-GT_FUNCTION(0x089272ECu, func_089272EC, Void, (Game &game, Ptr<Object_0891FC34_3> a0, u32 a1, Ptr<Object_08865F04_1> a2)) {
-    func_08925B70(game, address_of(a0->f1FD4), a1, a2);
+GT_FUNCTION(0x089272ECu, func_089272EC, Void, (Game &game, Ptr<Object_0891FC34_3> self, u32 value, Ptr<Object_08865F04_1> extra)) {
+    func_08925B70(game, address_of(self->f1FD4), value, extra);
 }
 
 GT_FUNCTION(0x089272FCu, func_089272FC, Void, (Game &game, Ptr<Object_089272FC> a0, u32 a1)) {

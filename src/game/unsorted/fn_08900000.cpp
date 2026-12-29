@@ -57,8 +57,8 @@ GT_FUNCTION(0x089000BCu, func_089000BC, Void, (Game &game, Ptr<Object_089000BC> 
     func_0890E75C(game, pointer_cast<Object_0887C894>(a0), a1);
 }
 
-GT_FUNCTION(0x089000C4u, func_089000C4, Word, (Game &game, Ptr<Object_089000BC> a0, u32 a1, Ptr<Vector3> a2)) {
-    return func_0890E41C(game, pointer_cast<Object_0887C894>(a0), a1, a2);
+GT_FUNCTION(0x089000C4u, func_089000C4, Word, (Game &game, Ptr<Object_089000BC> self, u32 mode, Ptr<Vector3> size)) {
+    return func_0890E41C(game, pointer_cast<Object_0887C894>(self), mode, size);
 }
 
 GT_FUNCTION(0x089000CCu, func_089000CC, Word, (Game &game, Ptr<Object_089000CC> a0)) {
@@ -162,20 +162,20 @@ GT_FUNCTION(0x08900350u, func_08900350, Void, (Game &game, Ptr<Object_089000BC> 
     }
 }
 
-// func_08900414(this, out, x) -> whether out got a value: a copy of this's +0xC (func_08BD2B48) — refined by
-// func_08B19814(x) when x is given (0 when that yields nothing) — stored with func_08B18C3C.
-GT_FUNCTION(0x08900414u, func_08900414, Word, (Game &game, Ptr<Object_089000CC> self, u32 out, Ptr<s8> x, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+// func_08900414(this, out, refinement) -> whether out got a value: a copy of this's +0xC (func_08BD2B48) — refined by
+// func_08B19814(refinement) when it is given (0 when that yields nothing) — stored with func_08B18C3C.
+GT_FUNCTION(0x08900414u, func_08900414, Word, (Game &game, Ptr<Object_089000CC> self, u32 out, Ptr<s8> refinement, u32 extra_1, u32 extra_2, u32 extra_3, u32 extra_4, u32 extra_5)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B18A58, local_0, 0u);
     GT_LOCAL(Object_08B18A58, local_C, 0xCu);
-    if (x == 0u) {
-        (void)func_08BD2B48(game, pointer_cast<Object_08B9BD70>(&local_0), self + 12u, x, a3, a4, a5, a6, a7);
+    if (refinement == 0u) {
+        (void)func_08BD2B48(game, pointer_cast<Object_08B9BD70>(&local_0), self + 12u, refinement, extra_1, extra_2, extra_3, extra_4, extra_5);
         (void)func_08B18C3C(game, pointer_cast<Object_08B18C3C>(&local_0), out);
         (void)func_08B18A98(game, &local_0);
         return 1u;
     }
-    (void)func_08BD2B48(game, pointer_cast<Object_08B9BD70>(&local_C), self + 12u, x, a3, a4, a5, a6, a7);
-    (void)func_08B19814(game, frame.at(24u), &local_C, x, 0u);
+    (void)func_08BD2B48(game, pointer_cast<Object_08B9BD70>(&local_C), self + 12u, refinement, extra_1, extra_2, extra_3, extra_4, extra_5);
+    (void)func_08B19814(game, frame.at(24u), &local_C, refinement, 0u);
     (void)func_08B18A98(game, &local_C);
     if (word(game, frame.at(24u)) == 0u) {
         (void)func_08B18A98(game, frame.at(24u));
@@ -770,10 +770,10 @@ GT_FUNCTION(0x08903504u, func_08903504, Float, (Game &game, Ptr<Object_08903350>
 
 // func_08903568(a in $f12, b in $f13, period holder, raw) -> a - b, wrapped into
 // [-period/2, period/2] (one period at most) unless `raw` (a byte) is set; the period is at +0x14.
-GT_FUNCTION(0x08903568u, func_08903568, Float, (Game &game, Ptr<Object_08903350> a0, u32 a1, float f0, float f1)) {
-    float delta = f0 - f1;
-    if ((a1 & 0xFFu) == 0u) {
-        const float period = a0->f14;
+GT_FUNCTION(0x08903568u, func_08903568, Float, (Game &game, Ptr<Object_08903350> holder, u32 raw, float a, float b)) {
+    float delta = a - b;
+    if ((raw & 0xFFu) == 0u) {
+        const float period = holder->f14;
         const float half = period * 0.5f;
         if (half < delta) {
             delta = delta - period;

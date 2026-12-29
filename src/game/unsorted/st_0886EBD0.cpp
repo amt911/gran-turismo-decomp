@@ -97,13 +97,13 @@ GT_FUNCTION(0x0886F0E0u, func_0886F0E0, Void, (Game &game, Ptr<Object_0886F0E0> 
 
 // Constructor: builds the 0x1D0-byte member kept at +0x70, sets the shared static at 0x08D752F8 once (kept at +0x74) and
 // ends in 0x0886AAA4(object, member).
-GT_FUNCTION(0x0886F5FCu, func_0886F5FC, Void, (Game &game, Ptr<Object_0886E980> object, Ptr<u8> a1, Ptr<Object_0886AF24> a2)) {
+GT_FUNCTION(0x0886F5FCu, func_0886F5FC, Void, (Game &game, Ptr<Object_0886E980> object, Ptr<u8> name, Ptr<Object_0886AF24> index)) {
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D752F0);
     const Ptr<u32> shared = &g_08D752F8;
     u32 attached;
     {
         GT_FRAME(0x20u);
-        func_0886AD04(game, pointer_cast<Object_08854CAC>(object), a1, a2);
+        func_0886AD04(game, pointer_cast<Object_08854CAC>(object), name, index);
         object->f0 = methods_08CBF7D8;
         const Ptr<Object_08872150> member = static_cast<u32>(func_08B62344(game, 0x1D0u));
         func_0887347C(game, member);

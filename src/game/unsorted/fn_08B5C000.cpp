@@ -806,59 +806,60 @@ GT_FUNCTION(0x08B5F258u, func_08B5F258, Void, (Game &game, Ptr<Object_08B5F174> 
     replacement->fC.f0 = node;
 }
 
-// func_08B5F2B8(side = a0 & 0xFF, node = a1, parent = a2, header = a3): the insert-and-rebalance of a red-black tree whose header holds root / leftmost / rightmost at +4 / +8 / +0xC and whose nodes hold colour / parent / left / right at +0 / +4 / +8 / +0xC
-// (colour 0 = red). The new node is linked under `parent` (right child when side == 0, else left; the header's leftmost / rightmost / root are updated), then the red-parent fix-ups run with the two rotations func_08B5F1F8 / func_08B5F258 (a0 = grandparent, a1 = &header[4]) until
-// the node is the root or its parent is black. The root ends black; v0 = 1 on every path.
+// The insert-and-rebalance of a red-black tree whose header holds root / leftmost / rightmost at +4 / +8 / +0xC and whose nodes hold colour / parent / left /
+// right at +0 / +4 / +8 / +0xC (colour 0 = red). The new node is linked under `parent` (right child when the low byte of `side_argument` is 0, else left; the
+// header's leftmost / rightmost / root are updated), then the red-parent fix-ups run with the two rotations func_08B5F1F8 / func_08B5F258
+// (on the grandparent and &header[4]) until the node is the root or its parent is black. The root ends black.
 // Branches the routes do not take: none (all 13 branch outcomes of the coverage run were taken).
-GT_FUNCTION(0x08B5F2B8u, func_08B5F2B8, Void, (Game &game, u32 a0, Ptr<Object_08B5F2B8_1> node, Ptr<Object_08B5F2B8_1> parent, Ptr<Object_08B5F174> header)) {
+GT_FUNCTION(0x08B5F2B8u, func_08B5F2B8, Void, (Game &game, u32 side_argument, Ptr<Object_08B5F2B8_1> node, Ptr<Object_08B5F2B8_1> parent, Ptr<Object_08B5F174> header)) {
     GT_FRAME(0x20u);
-    const u32 side = a0 & 0xFFu;
+    const u32 side = side_argument & 0xFFu;
     const Ptr<Object_08B5F1F8_1> root_ref = address_of(header->f4);
     node->f4 = parent;
     node->f8 = 0u;
     node->fC = 0u;
     node->f0 = 0u;
-    u32 root;  // a0
+    u32 root;
     if (side == 0u) {
         parent->fC = node;
-        root = header->f4.f0;  // the delay slot of the bne
+        root = header->f4.f0;
         if (header->fC.f0 == parent) header->fC.f0 = pointer_cast<Object_08B5F174>(node);
     } else {
-        parent->f8 = node;  // the delay slot of the beq: both paths
+        parent->f8 = node;
         if (header == parent) {
             root = node;
             parent->fC = node;
             parent->f4 = node;
         } else {
             const Ptr<Object_08B5F2B8_1> leftmost = pointer_cast<Object_08B5F2B8_1>(header->f8.f0);
-            root = header->f4.f0;  // the delay slot of the beq below
+            root = header->f4.f0;
             if (parent == leftmost) header->f8.f0 = pointer_cast<Object_08B5F174>(node);
         }
     }
-    Ptr<Object_08B5F2B8_1> current = node;  // s2
+    Ptr<Object_08B5F2B8_1> current = node;
     while (current != root) {
-        Ptr<Object_08B5F2B8_1> s0 = current->f4;
-        if (s0->f0 != 0u) break;
-        const Ptr<Object_08B5F2B8_1> s1 = s0->f4;
-        const bool left = (s0 == s1->f8);
-        const Ptr<u32> uncle = word(game, s1 + (left ? 0xCu : 8u));
+        Ptr<Object_08B5F2B8_1> above = current->f4;
+        if (above->f0 != 0u) break;
+        const Ptr<Object_08B5F2B8_1> grandparent = above->f4;
+        const bool left = (above == grandparent->f8);
+        const Ptr<u32> uncle = word(game, grandparent + (left ? 0xCu : 8u));
         if (uncle != 0u && *uncle == 0u) {
-            s0->f0 = 1u;
+            above->f0 = 1u;
             *uncle = 1u;
-            s1->f0 = 0u;
-            current = s1;
+            grandparent->f0 = 0u;
+            current = grandparent;
             continue;
         }
         const u32 first_rotation = left ? 0x08B5F1F8u : 0x08B5F258u;
         const u32 second_rotation = left ? 0x08B5F258u : 0x08B5F1F8u;
-        if (current == word(game, s0 + (left ? 0xCu : 8u))) {
-            call_address(game, first_rotation, {s0, root_ref});
-            current = s0;
-            s0 = s0->f4;
+        if (current == word(game, above + (left ? 0xCu : 8u))) {
+            call_address(game, first_rotation, {above, root_ref});
+            current = above;
+            above = above->f4;
         }
-        s0->f0 = 1u;
-        s1->f0 = 0u;  // the delay slot of the rotation's jal
-        call_address(game, second_rotation, {s1, root_ref});
+        above->f0 = 1u;
+        grandparent->f0 = 0u;
+        call_address(game, second_rotation, {grandparent, root_ref});
         root = root_ref->f0;
     }
     Ptr<Object_08B5F2B8_1>(root)->f0 = 1u;

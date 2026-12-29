@@ -298,6 +298,6 @@ GT_DECLARE(0x0882FCF4u, MOrganizer_inSession, Word, (Game &game, u32 destination
 GT_DECLARE(0x0882FD88u, MOrganizer_isFreeRun, Word, (Game &game, u32 destination, u32 key_source), (game, destination, key_source))
 GT_DECLARE(0x0882FE1Cu, MOrganizer_getEntryMaxAtCurrentRace, Void, (Game &game, u32 result, u32 self), (game, result, self))
 GT_DECLARE(0x0882FEB0u, MOrganizer_getEntryControlType, Void, (Game &game, u32 result, u32 self, u32 argc, Ptr<Object_0882FEB0_3> argv), (game, result, self, argc, argv))
-GT_DECLARE(0x0882FF98u, MOrganizer_getEntryName, Void, (Game &game, u32 a0, u32 a1, s32 argc, u32 a3), (game, a0, a1, argc, a3))
+GT_DECLARE(0x0882FF98u, MOrganizer_getEntryName, Void, (Game &game, u32 out, u32 context, s32 argc, u32 args), (game, out, context, argc, args))
 
 } // namespace gt::game

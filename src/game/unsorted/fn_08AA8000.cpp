@@ -55,14 +55,14 @@ GT_FUNCTION(0x08AA8F88u, func_08AA8F88, Void, (Game &game, Ptr<Object_08AA8F88> 
     func_08C313AC(game, object, argument_value);
 }
 
-GT_FUNCTION(0x08AA8FD0u, func_08AA8FD0, Void, (Game &game, Ptr<Object_08AA1EA4_1> self, Ptr<Object_08AA1EA4_1> a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08AA8FD0u, func_08AA8FD0, Void, (Game &game, Ptr<Object_08AA1EA4_1> self, Ptr<Object_08AA1EA4_1> other, u32 first, u32 second)) {
     u32 target = 0u;
     {
         GT_FRAME(0x10u);
         target = self->f4;
         if (target == 0u) gt_core_null_object_check(game);
     }
-    func_08C313A4(game, target, a1, a2, a3);
+    func_08C313A4(game, target, other, first, second);
 }
 
 // ---- 0x08AA9028: obj = this->+4 (0x08A5BB7C(0x08CB30B0) when null); tail 0x08C3139C(obj, a1). ----

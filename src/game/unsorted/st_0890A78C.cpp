@@ -96,17 +96,16 @@ GT_FUNCTION(0x0890B0B8u, func_0890B0B8, Word, (Game &game, Ptr<Object_0890B0B8> 
     return (bits & mask) != 0u ? 1u : 0u;
 }
 
-// Sets (low byte of a2 non-zero) or clears bit (0x0890B06C(a1) & 31) of the word pointed to by the object read from *a0
-// before the call; returns the updated word.
-GT_FUNCTION(0x0890B0F4u, func_0890B0F4, Void, (Game &game, Ptr<Object_0890B0F4> a0, Ptr<s8> a1, u32 a2)) {
+// Sets (low byte of `enable` non-zero) or clears bit (0x0890B06C(item) & 31) of the word of the object that `holder`
+// pointed to before the call.
+GT_FUNCTION(0x0890B0F4u, func_0890B0F4, Void, (Game &game, Ptr<Object_0890B0F4> holder, Ptr<s8> item, u32 enable)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    const u32 flag = a2 & 0xFFu;
-    const Ptr<Object_0890B0F4_object> object = a0->f0;
-    const u32 index = func_0890B06C(game, a1);
-    const u32 mask = 1u << (index & 31u);
-    const u32 updated = flag != 0u ? (object->f0 | mask) : (object->f0 & ~mask);
-    object->f0 = updated;
+    const u32 flag = enable & 0xFFu;
+    const Ptr<Object_0890B0F4_object> object = holder->f0;
+    const u32 bit = func_0890B06C(game, item);
+    const u32 mask = 1u << (bit & 31u);
+    object->f0 = flag != 0u ? (object->f0 | mask) : (object->f0 & ~mask);
 }
 
 // Stores a clamped level byte at 0x08CDD81C + self*24 + index: level is 0x08B664A0() truncated to a signed byte, kept in

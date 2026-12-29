@@ -308,9 +308,9 @@ GT_FUNCTION(0x08931098u, func_08931098, Word, (Game &game)) {
     return func_08931044(game, 0x22u);
 }
 
-// func_089310A0(0, a0, a1, a2) (a tail jump; its result is returned).
-GT_FUNCTION(0x0893119Cu, func_0893119C, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    return func_089310A0(game, 0u, a0, a1, a2);
+// func_089310A0(0, index, buffer, size); its result is returned.
+GT_FUNCTION(0x0893119Cu, func_0893119C, Word, (Game &game, u32 index, u32 buffer, u32 size)) {
+    return func_089310A0(game, 0u, index, buffer, size);
 }
 
 GT_FUNCTION(0x089311CCu, func_089311CC, Word, (Game &game)) {
@@ -349,22 +349,21 @@ GT_FUNCTION(0x089312DCu, func_089312DC, Word, (Game &game, u32 a, u32 b)) {
     return 0u;
 }
 
-// 0x08931350: two text-reader calls, then a lookup on the result; v0 is 0 when the lookup finds nothing, else the value
+// 0x08931350: two text-reader calls, then a lookup on the result; 0 when the lookup finds nothing, else the value
 // at the object's +0x1EC through the last call.
-GT_FUNCTION(0x08931350u, func_08931350, Word, (Game &game, u32 self, u32 a1)) {
+GT_FUNCTION(0x08931350u, func_08931350, Word, (Game &game, u32 self, u32 key)) {
     GT_FRAME(0x30u);
-    const u32 r0 = func_089363FC(game);
-    // 0x08931380: s0 = what 0x08936578 returns (the delay slot of the next call), 0x08936544's a1
-    const u32 found = func_08936578(game, r0, a1, self, a1);
-    const Ptr<Object_089364AC> r2 = func_089363FC(game);
-    const u32 sp = frame.at(0u);
-    const u32 r4 = func_08936544(game, r2, found, 0x22u, sp);
+    const u32 reader = func_089363FC(game);
+    const u32 entry = func_08936578(game, reader, key, self, key);
+    const Ptr<Object_089364AC> owner = func_089363FC(game);
+    const u32 record = frame.at(0u);
+    const u32 found = func_08936544(game, owner, entry, 0x22u, record);
     u32 result = 0u;
-    if (r4 != 0u) {
-        const Ptr<Object_08931350_r5> r5 = func_089363FC(game);
-        const Ptr<Object_08937B28> arg0 = r5->f1EC;
-        const u32 arg1 = word(game, sp + 4u);
-        result = func_08937D90(game, arg0, arg1);
+    if (found != 0u) {
+        const Ptr<Object_08931350_r5> holder = func_089363FC(game);
+        const Ptr<Object_08937B28> object = holder->f1EC;
+        const u32 index = word(game, record + 4u);
+        result = func_08937D90(game, object, index);
     }
     return result;
 }
@@ -759,16 +758,17 @@ GT_FUNCTION(0x0893205Cu, func_0893205C, Word, (Game &game, Ptr<Object_08838DA8> 
     return result;
 }
 
-// 0x0893215C: two calls chained through v0/v1, then 0x089320A4 and 0x08932748; v0 is the value of the 0x08935640 call.
-GT_FUNCTION(0x0893215Cu, func_0893215C, Word, (Game &game, Ptr<Object_08838DA8> self, u32 a1, Ptr<Object_0892C9F0> a2)) {
+// 0x0893215C: the two words from 0x08932100 go to 0x08935640; then the value from 0x089320A4, less one unless all its bits
+// are set, goes to 0x08932748. Returns what the 0x08935640 call returned.
+GT_FUNCTION(0x0893215Cu, func_0893215C, Word, (Game &game, Ptr<Object_08838DA8> self, u32 index, Ptr<Object_0892C9F0> object)) {
     GT_FRAME(0x20u);
-    const u64 r1 = func_08932100(game, self, a1);
-    const u32 r2 = func_08935640(game, a2, a1, static_cast<u32>(r1), static_cast<u32>(r1 >> 32));
-    const u32 s3 = r2;
-    const u64 r3 = func_089320A4(game, self, a1);
-    const u32 a1f = (static_cast<u32>(r3) == 0xFFFFFFFFu && static_cast<u32>(r3 >> 32) == 0xFFFFFFFFu) ? 0xFFFFFFFFu : static_cast<u32>(r3) - 1u;
-    func_08932748(game, a2, a1f);
-    return s3;
+    const u64 id = func_08932100(game, self, index);
+    const u32 result = func_08935640(game, object, index, static_cast<u32>(id), static_cast<u32>(id >> 32));
+    const u64 entry = func_089320A4(game, self, index);
+    const u32 previous = (static_cast<u32>(entry) == 0xFFFFFFFFu && static_cast<u32>(entry >> 32) == 0xFFFFFFFFu) ? 0xFFFFFFFFu
+                                                                                                                   : static_cast<u32>(entry) - 1u;
+    func_08932748(game, object, previous);
+    return result;
 }
 
 GT_FUNCTION(0x089322BCu, func_089322BC, Word, (Game &)) {
@@ -830,10 +830,10 @@ GT_FUNCTION(0x089324DCu, func_089324DC, Word, (Game &game, Ptr<Object_089324DC> 
 }
 
 // func_089324EC(-, x, low, high) -> x clamped to [low, high] (signed).
-GT_FUNCTION(0x089324ECu, func_089324EC, Word, (Game &, Ptr<Object_0892C9F0>, u32 a1, u32 a2, u32 a3)) {
-    const auto x = static_cast<s32>(a1);
-    const auto low = static_cast<s32>(a2);
-    const auto high = static_cast<s32>(a3);
+GT_FUNCTION(0x089324ECu, func_089324EC, Word, (Game &, Ptr<Object_0892C9F0>, u32 value, u32 minimum, u32 maximum)) {
+    const auto x = static_cast<s32>(value);
+    const auto low = static_cast<s32>(minimum);
+    const auto high = static_cast<s32>(maximum);
     return static_cast<u32>(std::min(std::max(x, low), high));
 }
 
@@ -1098,81 +1098,88 @@ GT_FUNCTION(0x089338B0u, func_089338B0, DoubleWord, (Game &game)) {
     return pair(session->fC8, session->fCC);
 }
 
-// func_08933C5C(self): s2 = self[0x48], s3 = self[0x4C]; func_089368DC(func_089363FC(), s2, s3) answers 0 -> v0 = 0 and nothing else. Otherwise func_08936584(func_089363FC(), s2, s3, sp) builds a record at sp and func_089324EC(self, a, b, c) (a byte-returning conversion) maps byte triples of it to the colour bytes self[0x131] / [0x132] / [0x13A]-[0x147] (the result of each call is stored in the delay slot of the next
-// one, i.e. before it); plain copies: self[0x138] = sp[0x35], [0x139] = sp[0x38], [0x13C] = sp[0x46], [0x13D] = sp[0x47], halfwords self[0x164] = sp[0x12] and self[0x166] = sp[0x18]; with sp[0x7D] == 0 the halfword triples at sp[0..4] and sp[6..0xA] give self[0x134] and self[0x136]; with sp[0x7B] == 0 two more byte triples (sp[0x40..] and sp[0x43..]) give self[0x13A] / self[0x13B]. v0 = 1.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (usable == 0u) {`; `if (b(0x7Du) == 0u) {`; `if (b(0x7Bu) == 0u) {`
-GT_FUNCTION(0x08933C5Cu, func_08933C5C, Word, (Game &game, Ptr<Object_0892C9F0> s1)) {
+// func_08933C5C(self): the two keys are self[0x48] and self[0x4C]; func_089368DC(func_089363FC(), keys) answers 0 -> 0 and nothing else. Otherwise
+// func_08936584(func_089363FC(), keys, sp) builds a record at sp and func_089324EC(self, a, b, c) (a byte-returning conversion) maps byte triples of it to
+// the colour bytes self[0x131] / [0x132] / [0x13A]-[0x147] (the result of each call is stored before the next one);
+// plain copies: self[0x138] = sp[0x35], [0x139] = sp[0x38], [0x13C] = sp[0x46], [0x13D] = sp[0x47], halfwords self[0x164] = sp[0x12] and self[0x166] =
+// sp[0x18]; with sp[0x7D] == 0 the halfword triples at sp[0..4] and sp[6..0xA] give self[0x134] and self[0x136]; with sp[0x7B] == 0 two more byte triples
+// (sp[0x40..] and sp[0x43..]) give self[0x13A] / self[0x13B]. Returns 1.
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots
+// included): `if (usable == 0u) {`; `if (record_byte(0x7Du) == 0u) {`; `if (record_byte(0x7Bu) == 0u) {`
+GT_FUNCTION(0x08933C5Cu, func_08933C5C, Word, (Game &game, Ptr<Object_0892C9F0> self)) {
     GT_FRAME(0xC0u);
-    const u32 s2 = word(game, s1 + 0x48u);
-    const u32 s3 = word(game, s1 + 0x4Cu);  // the delay slot of the jal: read before the call runs
+    const u32 first_key = word(game, self + 0x48u);
+    const u32 second_key = word(game, self + 0x4Cu);
     const Ptr<Object_089364AC> configuration = func_089363FC(game);
-    const u32 usable = func_089368DC(game, configuration, 0u, s2, s3);
+    const u32 usable = func_089368DC(game, configuration, 0u, first_key, second_key);
     if (usable == 0u) {
         return 0u;
     }
-    const Ptr<Object_089364AC> second = func_089363FC(game);
-    func_08936584(game, second, 0u, s2, s3, frame.at(0u));
-    const auto b = [&](u32 offset) { return u8_at(game, frame.at(offset)); };
-    const auto convert = [&](u32 one, u32 two, u32 three) { return func_089324EC(game, s1, one, two, three); };
-    const u32 v1 = b(0x38u);
-    const u32 v0 = b(0x35u);
-    put8(game, s1 + 0x139u, v1);
-    put8(game, s1 + 0x138u, v0);  // the delay slot of the jal
-    u32 result = convert(b(0x1Bu), b(0x1Du), b(0x1Cu));
-    put8(game, s1 + 0x131u, result);  // the delay slot of the next jal
-    result = convert(b(0x1Eu), b(0x20u), b(0x1Fu));
-    const u32 t0 = b(0x47u);
-    const u32 v1b = b(0x46u);
-    const u32 s0 = b(0x54u);
-    const u32 a2 = b(0x57u);
-    put8(game, s1 + 0x13Du, t0);
-    put8(game, s1 + 0x13Cu, v1b);
-    put8(game, s1 + 0x132u, result);  // the delay slot of the next jal
-    result = convert(1u, a2, s0);
-    put8(game, s1 + 0x13Eu, result);
-    result = convert(1u, b(0x5Au), s0);
-    put8(game, s1 + 0x13Fu, result);
-    const u32 s0b = b(0x5Bu);
-    result = convert(1u, b(0x5Eu), s0b);
-    put8(game, s1 + 0x140u, result);
-    result = convert(1u, b(0x61u), s0b);
+    const Ptr<Object_089364AC> builder = func_089363FC(game);
+    func_08936584(game, builder, 0u, first_key, second_key, frame.at(0u));
+    const auto record_byte = [&](u32 offset) { return u8_at(game, frame.at(offset)); };
+    const auto convert = [&](u32 one, u32 two, u32 three) { return func_089324EC(game, self, one, two, three); };
+    const u32 copy_139 = record_byte(0x38u);
+    const u32 copy_138 = record_byte(0x35u);
+    put8(game, self + 0x139u, copy_139);
+    put8(game, self + 0x138u, copy_138);
+    u32 result = convert(record_byte(0x1Bu), record_byte(0x1Du), record_byte(0x1Cu));
+    put8(game, self + 0x131u, result);
+    result = convert(record_byte(0x1Eu), record_byte(0x20u), record_byte(0x1Fu));
+    const u32 copy_13d = record_byte(0x47u);
+    const u32 copy_13c = record_byte(0x46u);
+    const u32 shared_54 = record_byte(0x54u);
+    const u32 byte_57 = record_byte(0x57u);
+    put8(game, self + 0x13Du, copy_13d);
+    put8(game, self + 0x13Cu, copy_13c);
+    put8(game, self + 0x132u, result);
+    result = convert(1u, byte_57, shared_54);
+    put8(game, self + 0x13Eu, result);
+    result = convert(1u, record_byte(0x5Au), shared_54);
+    put8(game, self + 0x13Fu, result);
+    const u32 shared_5b = record_byte(0x5Bu);
+    result = convert(1u, record_byte(0x5Eu), shared_5b);
+    put8(game, self + 0x140u, result);
+    result = convert(1u, record_byte(0x61u), shared_5b);
     const u32 half_12 = u16_at(game, frame.at(0x12u));
-    const u32 s0c = b(0x62u);
-    put16(game, s1 + 0x164u, half_12);
-    put8(game, s1 + 0x141u, result);
-    result = convert(1u, b(0x65u), s0c);
-    put8(game, s1 + 0x142u, result);
-    result = convert(1u, b(0x68u), s0c);
-    const u32 s0d = b(0x69u);
-    put8(game, s1 + 0x143u, result);
-    result = convert(1u, b(0x6Cu), s0d);
-    put8(game, s1 + 0x144u, result);
-    result = convert(1u, b(0x6Fu), s0d);
-    put8(game, s1 + 0x145u, result);
-    result = convert(1u, b(0x75u), b(0x72u));
-    put8(game, s1 + 0x146u, result);
-    result = convert(1u, b(0x79u), b(0x76u));
-    put8(game, s1 + 0x147u, result);
+    const u32 shared_62 = record_byte(0x62u);
+    put16(game, self + 0x164u, half_12);
+    put8(game, self + 0x141u, result);
+    result = convert(1u, record_byte(0x65u), shared_62);
+    put8(game, self + 0x142u, result);
+    result = convert(1u, record_byte(0x68u), shared_62);
+    const u32 shared_69 = record_byte(0x69u);
+    put8(game, self + 0x143u, result);
+    result = convert(1u, record_byte(0x6Cu), shared_69);
+    put8(game, self + 0x144u, result);
+    result = convert(1u, record_byte(0x6Fu), shared_69);
+    put8(game, self + 0x145u, result);
+    result = convert(1u, record_byte(0x75u), record_byte(0x72u));
+    put8(game, self + 0x146u, result);
+    result = convert(1u, record_byte(0x79u), record_byte(0x76u));
+    put8(game, self + 0x147u, result);
     const u32 half_18 = u16_at(game, frame.at(0x18u));
-    put16(game, s1 + 0x166u, half_18);  // the delay slot of the bnez
-    if (b(0x7Du) == 0u) {
-        result = convert(static_cast<u32>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(0u)))))), static_cast<u32>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(4u)))))), static_cast<u32>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(2u)))))));
-        const u32 first = result;
-        const u32 a1 = static_cast<u32>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(6u))))));
-        const u32 a2b = static_cast<u32>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(0xAu))))));
-        const u32 a3 = static_cast<u32>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(8u))))));
-        put16(game, s1 + 0x134u, first);  // the delay slot of the second jal
-        result = func_089324EC(game, s1, a1, a2b, a3);
-        put16(game, s1 + 0x136u, result);
+    put16(game, self + 0x166u, half_18);
+    if (record_byte(0x7Du) == 0u) {
+        result = convert(static_cast<u32>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(0u)))))),
+                         static_cast<u32>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(4u)))))),
+                         static_cast<u32>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(2u)))))));
+        const u32 first_colour = result;
+        const u32 one = static_cast<u32>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(6u))))));
+        const u32 two = static_cast<u32>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(0xAu))))));
+        const u32 three = static_cast<u32>(static_cast<s32>(static_cast<s16>((u16_at(game, frame.at(8u))))));
+        put16(game, self + 0x134u, first_colour);
+        result = func_089324EC(game, self, one, two, three);
+        put16(game, self + 0x136u, result);
     }
-    if (b(0x7Bu) == 0u) {
-        result = convert(b(0x40u), b(0x42u), b(0x41u));
-        const u32 a1 = b(0x43u);
-        const u32 a2c = b(0x45u);
-        const u32 a3 = b(0x44u);
-        put8(game, s1 + 0x13Au, result);  // the delay slot of the second jal
-        result = func_089324EC(game, s1, a1, a2c, a3);
-        put8(game, s1 + 0x13Bu, result);
+    if (record_byte(0x7Bu) == 0u) {
+        result = convert(record_byte(0x40u), record_byte(0x42u), record_byte(0x41u));
+        const u32 one = record_byte(0x43u);
+        const u32 two = record_byte(0x45u);
+        const u32 three = record_byte(0x44u);
+        put8(game, self + 0x13Au, result);
+        result = func_089324EC(game, self, one, two, three);
+        put8(game, self + 0x13Bu, result);
     }
     return 1u;
 }

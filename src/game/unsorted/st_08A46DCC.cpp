@@ -188,19 +188,19 @@ GT_FUNCTION(0x08A4C88Cu, pdistd_IsMemoryStickInserted, Word, (Game &game, u32 li
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// Variadic wrapper: spills a2..t3 to the stack argument block and calls 0x08A4D79C(a0, a1, block, 1, 0, t1, t2, t3).
-GT_FUNCTION(0x08A4DB60u, func_08A4DB60, Void, (Game &game, Ptr<Object_08A4CDD8> a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+// Variadic wrapper: spills the six extra arguments to a block on the stack and calls 0x08A4D79C with that block.
+GT_FUNCTION(0x08A4DB60u, func_08A4DB60, Void, (Game &game, Ptr<Object_08A4CDD8> printer, u32 text, u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth)) {
     GT_SHARED_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[6], block, 0x28u);
-    block[0] = a2;
-    block[1] = a3;
-    block[2] = a4;
-    block[3] = a5;
-    block[4] = a6;
-    block[5] = a7;
+    block[0] = first;
+    block[1] = second;
+    block[2] = third;
+    block[3] = fourth;
+    block[4] = fifth;
+    block[5] = sixth;
     local_0 = address_of(block[0]);
-    func_08A4D79C(game, a0, a1, address_of(block[0]), 1u, 0u);
+    func_08A4D79C(game, printer, text, address_of(block[0]), 1u, 0u);
 }
 
 // Calls 0x08A4F6EC(self), then the node is *(self) - 0xC: the sentinel 0x08D75298 ends with v0 = sentinel; else

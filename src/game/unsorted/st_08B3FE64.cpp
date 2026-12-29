@@ -108,10 +108,10 @@ GT_FUNCTION(0x08B40C18u, func_08B40C18, Void, (Game &game, Ptr<Object_08B40C18> 
     if (value == 1u) self->f944 = value;
 }
 
-// (self, kind): when kind is 0xC, tail-calls the virtual method at slot +0x40 of self; otherwise returns 0xC.
-GT_FUNCTION(0x08B40D30u, func_08B40D30, Void, (Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    if (a4 != 0xCu) return;
-    call_slot(game, self, 0x40u, {self, a1, a2, a3, a4, a5, a6, a7});
+// When `kind` is 0xC, tail-calls the virtual method at slot +0x40 of `self` with the same arguments.
+GT_FUNCTION(0x08B40D30u, func_08B40D30, Void, (Game &game, u32 self, u32 second, u32 third, u32 fourth, u32 kind, u32 sixth, u32 seventh, u32 eighth)) {
+    if (kind != 0xCu) return;
+    call_slot(game, self, 0x40u, {self, second, third, fourth, kind, sixth, seventh, eighth});
 }
 
 // (self, a1, a2, source, kind): when kind is 0x18, calls 0x08B3F098 on self + 0x8DC with a1 and the words at source + 8 and

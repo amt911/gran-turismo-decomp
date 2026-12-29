@@ -297,9 +297,9 @@ GT_FUNCTION(0x0884CB58u, func_0884CB58, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-// Goes on in 0884CF78 when the count a2 is positive.
-GT_FUNCTION(0x0884D1C8u, func_0884D1C8, Void, (Game &game, u32 a0, u32 a1, u32 a2, Ptr<Object_0884CF78_3> a3)) {
-    if (static_cast<s32>(a2) > 0) MCarThin_getCarCode(game, a0, a1, a2, a3);
+// Goes on in 0884CF78 when the count is positive.
+GT_FUNCTION(0x0884D1C8u, func_0884D1C8, Void, (Game &game, u32 destination, u32 key, u32 count, Ptr<Object_0884CF78_3> values)) {
+    if (static_cast<s32>(count) > 0) MCarThin_getCarCode(game, destination, key, count, values);
 }
 
 // 0x0884D1E0 (a0 = result string, a1, a2 = mode, a3 = pointer to an object): with a2 > 0 the object (null reports 0x08A5BB7C) answers

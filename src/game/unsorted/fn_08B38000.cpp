@@ -170,55 +170,54 @@ GT_FUNCTION(0x08B38CF0u, func_08B38CF0, Word, (Game &game, Ptr<Object_08B38CF0> 
 }
 
 // func_08B39548 with other constants:
-GT_FUNCTION(0x08B394E4u, func_08B394E4, Word, (Game &game, Ptr<Object_08B394E4> record, u32 a1, u32 a2, Ptr<Object_08B394E4_3> a3)) {
-    const u32 vtable_a = methods_08CDA928;
-    const u32 vtable_b = methods_08CDA8F8;
-    const u32 vtable_c = methods_08CDA8E8;
-    const u32 vtable_d = methods_08CDA908;
-    record->f0 = vtable_a;
-    record->f8 = a1;
-    record->fA = a2;
+GT_FUNCTION(0x08B394E4u, func_08B394E4, Word, (Game &game, Ptr<Object_08B394E4> record, u32 first_half, u32 second_half, Ptr<Object_08B394E4_3> holder)) {
+    const u32 record_methods = methods_08CDA928;
+    const u32 initial_member_methods = methods_08CDA8F8;
+    const u32 second_member_methods = methods_08CDA8E8;
+    const u32 final_member_methods = methods_08CDA908;
+    record->f0 = record_methods;
+    record->f8 = first_half;
+    record->fA = second_half;
     record->f4 = 0u;
     record->f10 = 0u;
-    const Ptr<Object_08B394E4_node> node = a3->f4;
-    record->f14 = vtable_b;
-    record->fC = vtable_c;
+    const Ptr<Object_08B394E4_node> node = holder->f4;
+    record->f14 = initial_member_methods;
+    record->fC = second_member_methods;
     record->f18 = node;
-    u32 v0 = vtable_b;
+    u32 result = initial_member_methods;
     if (node != 0u) {
-        v0 = node->f4 + 1u;
-        node->f4 = v0;
+        result = node->f4 + 1u;
+        node->f4 = result;
     }
-    record->f1C = vtable_d;
-    record->f14 = vtable_d;
+    record->f1C = final_member_methods;
+    record->f14 = final_member_methods;
     record->f20 = 0u;
-    return v0;
+    return result;
 }
 
-// Initialises the record at a0: a1 and a2 as 16-bit fields at +8 and +0xA, the three vtable pointers, zeroed links, and the
-// node a3 (its count at +4 goes up by one when it is set). Leaves v0 = the node's new count (or the vtable it was on) and
-// v1 = 0x08CDA8E8.
-GT_FUNCTION(0x08B39548u, func_08B39548, Void, (Game &game, Ptr<Object_08B39548> record, u32 a1, u32 a2, Ptr<Object_08B39548_3> a3)) {
-    const u32 vtable_a = methods_08CDA928;
-    const u32 vtable_b = methods_08CDA8F8;
-    const u32 vtable_c = methods_08CDA8E8;
-    const u32 vtable_d = methods_08CDA908;
-    record->f0 = vtable_a;
-    record->f8 = a1;
-    record->fA = a2;
+// Initialises `record`: the two halves as 16-bit fields at +8 and +0xA, the three vtable pointers, zeroed links, and the node
+// that `holder` has at +4 (the node's count at +4 goes up by one when it is set).
+GT_FUNCTION(0x08B39548u, func_08B39548, Void, (Game &game, Ptr<Object_08B39548> record, u32 first_half, u32 second_half, Ptr<Object_08B39548_3> holder)) {
+    const u32 record_methods = methods_08CDA928;
+    const u32 initial_member_methods = methods_08CDA8F8;
+    const u32 second_member_methods = methods_08CDA8E8;
+    const u32 final_member_methods = methods_08CDA908;
+    record->f0 = record_methods;
+    record->f8 = first_half;
+    record->fA = second_half;
     record->f4 = 0u;
     record->f10 = 0u;
-    const Ptr<Object_08B39548_node> node = a3->f4;
-    record->f14 = vtable_b;
-    record->fC = vtable_c;
+    const Ptr<Object_08B39548_node> node = holder->f4;
+    record->f14 = initial_member_methods;
+    record->fC = second_member_methods;
     record->f18 = node;
-    u32 v0 = vtable_b;
+    u32 count = initial_member_methods;
     if (node != 0u) {
-        v0 = node->f4 + 1u;
-        node->f4 = v0;
+        count = node->f4 + 1u;
+        node->f4 = count;
     }
-    record->f1C = vtable_d;
-    record->f14 = vtable_d;
+    record->f1C = final_member_methods;
+    record->f14 = final_member_methods;
     record->f20 = 0u;
 }
 
@@ -296,10 +295,10 @@ GT_FUNCTION(0x08B39804u, func_08B39804, Void, (Game &game, Ptr<Object_08B39804> 
     func_08C50CCC(game, frame.at(4u));
 }
 
-// 0x08B3A65C: helper(0x08CB5640, a0, a1, a3), then the tail call gets (a2, a3).
-GT_FUNCTION(0x08B3A65Cu, func_08B3A65C, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth, u32 a4, u32 a5, u32 a6, u32 a7)) {
+// Calls func_08B3A5E8 with the text at 0x08CB5640 and all the arguments but `third`, then the tail call gets (third, fourth).
+GT_FUNCTION(0x08B3A65Cu, func_08B3A65C, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
     GT_SHARED_FRAME(0x10u);
-    func_08B3A5E8(game, text_08CB5640, first, second, fourth, a4, a5, a6, a7);
+    func_08B3A5E8(game, text_08CB5640, first, second, fourth, fifth, sixth, seventh, eighth);
     frame.close();
     return func_08B3A584(game, third, fourth);
 }

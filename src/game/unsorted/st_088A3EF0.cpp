@@ -24,11 +24,11 @@ namespace gt::game {
 using namespace structured;
 using namespace st_088A3EF0;
 
-// Forwards to 0x08955AD0(object at a0+0x18, 0.0f) when it exists, otherwise returns the null object value (v0 = 0).
-GT_FUNCTION(0x088A3EF0u, func_088A3EF0, Word, (Game &game, Ptr<Object_088A3654> a0, Ptr<Vector3> a1, u32 a2)) {
-    const Ptr<Car> object = a0->f18;
-    if (object != 0u) {
-        return func_08955AD0(game, object, a1, a2, 0.0f);
+// Forwards to 0x08955AD0(object at self+0x18, 0.0f) when it exists, otherwise returns 0.
+GT_FUNCTION(0x088A3EF0u, func_088A3EF0, Word, (Game &game, Ptr<Object_088A3654> self, Ptr<Vector3> out, u32 index)) {
+    const Ptr<Car> car = self->f18;
+    if (car != 0u) {
+        return func_08955AD0(game, car, out, index, 0.0f);
     }
     return 0u;
 }

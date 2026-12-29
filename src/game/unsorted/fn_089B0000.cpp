@@ -508,115 +508,110 @@ GT_FUNCTION(0x089B1820u, MRenderContext_clearPage, Void, (Game &game, u32, u32 a
 }
 
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
-// 0x089B1874 (a0 = arg0, a1 = arg1, a2 = key, a3 = source): filters a pointer list and merges it with a second one. The local vector
-// at sp+0x10 is reserved for the source's count (0x08BFB8DC(&vector, count)) and filled with the source pointers whose word at +0x60
-// has bit 0x80 clear (the fast path stores at the end word and bumps it, a full one goes to 0x08BFB9D8(&vector, end, &source[i])).
-// When nothing was kept the whole block is skipped. Otherwise the global lock 0x08CF4AA4 is taken (0x08B344E0 / 0x08B3457C), arg1 is
-// copied into the local vector at sp+0x1C (0x08BFBB38(&copy, arg1)), an array of count pairs is allocated
-// (0x08A5BC20(total * 8, 4)) and 0x08BF9240(base, total, &pair, &tag) builds it: first every copied element with its running index as
-// the second word, except the one equal to `key`, which takes the index after a gap of the local vector's size (that gap index is
-// remembered); then the local vector's elements fill the gap from there, keeping the same running index. 0x08BF933C(&temporary,
-// base, end) ranges over the result and 08BFA640 / 08BFA8F8 close it. The local vector's elements are then offered the object at
-// arg0 through their virtual word 0x160, the lock is taken again, arg1 is resized to `total` (0x08BF9B6C when it is bigger,
-// 0x08BFB68C with the element tag at sp+4 when it is smaller) and the pairs' first words are copied into arg1's array as words, the
-// lock released, and the three vectors destroyed (0x08BF8BC4 / 0x08BF8B48 and the deallocations 0x08A5BC54). v0 is that last
-// deallocation's, or the capacity difference the original shifts into v0 when the local vector's begin is null.
-GT_FUNCTION(0x089B1874u, func_089B1874, Void, (Game &game, Ptr<Object_08809BB0_1> a0, Ptr<Object_088219F8> a1, u32 a2, Ptr<Object_089B1874_3> a3)) {
-    const Ptr<Object_08809BB0_1> arg0 = a0;  // s6
-    const Ptr<Object_088219F8> arg1 = a1;  // s3
-    const u32 key = a2;   // s4
-    const Ptr<Object_089B1874_3> source = a3;  // s2
+// 0x089B1874 (self, list, key, source): filters a pointer list and merges it with a second one. The local vector of kept pointers is reserved
+// for the source's count (0x08BFB8DC(&vector, count)) and filled with the source pointers whose word at +0x60 has bit 0x80 clear (the fast
+// path stores at the end word and bumps it, a full one goes to 0x08BFB9D8(&vector, end, &source[i])). When nothing was kept the whole block is
+// skipped. Otherwise the global lock 0x08CF4AA4 is taken (0x08B344E0 / 0x08B3457C), list is copied into a second local vector
+// (0x08BFBB38(&copy, list)), an array of count pairs is allocated (0x08A5BC20(total * 8, 4)) and 0x08BF9240(pairs, total, &pair, &tag) builds
+// it: first every copied element with its running index as the second word, except the one equal to `key`, which takes the index after a gap of
+// the kept vector's size (that gap index is remembered); then the kept vector's elements fill the gap from there, keeping the same running
+// index. 0x08BF933C(&temporary, pairs, end) ranges over the result and 08BFA640 / 08BFA8F8 close it. The kept elements are then offered self
+// through their virtual word 0x160, the lock is taken again, list is resized to `total` (0x08BF9B6C when it is bigger, 0x08BFB68C with a zero
+// element when it is smaller) and the pairs' first words are copied into list's array as words, the lock released, and the three vectors
+// destroyed (0x08BF8BC4 / 0x08BF8B48 and the deallocations 0x08A5BC54). The value left in the result register is that last deallocation's, or
+// the capacity difference the original shifts into it when the kept vector's begin is null.
+GT_FUNCTION(0x089B1874u, func_089B1874, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_088219F8> list, u32 key, Ptr<Object_089B1874_3> source)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08BF9240_2, local_8, 8u);
     GT_LOCAL(Object_08BFA998, local_10, 0x10u);
-    const u32 kept = static_cast<u32>(static_cast<s32>((source->f4 - source->f0)) >> 2);  // s1
+    const u32 source_count = static_cast<u32>(static_cast<s32>((source->f4 - source->f0)) >> 2);
     local_10.f4 = 0u;
     local_10.f0 = 0u;
     local_10.f8 = 0u;
-    func_08BFB8DC(game, &local_10, kept);
-    for (u32 i = 0; i != kept; ++i) {
-        const Ptr<Object_08BFB9D8_2> address = source->f0 + (i << 2);
-        const Ptr<Object_089B1874_element> element = address->f0;
+    func_08BFB8DC(game, &local_10, source_count);
+    for (u32 i = 0; i != source_count; ++i) {
+        const Ptr<Object_08BFB9D8_2> entry = source->f0 + (i << 2);
+        const Ptr<Object_089B1874_element> element = entry->f0;
         if ((element->f60 & 0x80u) != 0u) continue;
-        const Ptr<Object_089B1874_end> end = local_10.f4;
-        if (end == local_10.f8) {
-            func_08BFB9D8(game, pointer_cast<Object_089AFA10_2>(&local_10), end, address);
+        const Ptr<Object_089B1874_end> kept_end = local_10.f4;
+        if (kept_end == local_10.f8) {
+            func_08BFB9D8(game, pointer_cast<Object_089AFA10_2>(&local_10), kept_end, entry);
             continue;
         }
-        if (end != 0u) end->f0 = element;
-        local_10.f4 = end + 4u;
+        if (kept_end != 0u) kept_end->f0 = element;
+        local_10.f4 = kept_end + 4u;
     }
     if (local_10.f0 != local_10.f4) {
         put(game, frame.at(0x1Cu), 0u);
         put(game, frame.at(0x20u), 0u);
-        put(game, frame.at(0x24u), 0u);  // delay slot of the call
+        put(game, frame.at(0x24u), 0u);
         gt_libc_page_heap_heap_lock(game, data_08CF4AA4);
-        if (frame.at(0x1Cu) != arg1) (void)func_08BFBB38(game, frame.at(0x1Cu), pointer_cast<Object_089AFA10_2>(arg1));
+        if (frame.at(0x1Cu) != list) (void)func_08BFBB38(game, frame.at(0x1Cu), pointer_cast<Object_089AFA10_2>(list));
         gt_libc_page_heap_heap_unlock(game, data_08CF4AA4);
-        const u32 copied = static_cast<u32>(static_cast<s32>((word(game, frame.at(0x20u)) - word(game, frame.at(0x1Cu)))) >> 2);
-        const u32 local = static_cast<u32>(static_cast<s32>((local_10.f4 - local_10.f0)) >> 2);
-        const u32 total = copied + local;  // s2
+        const u32 copied_count = static_cast<u32>(static_cast<s32>((word(game, frame.at(0x20u)) - word(game, frame.at(0x1Cu)))) >> 2);
+        const u32 kept_count = static_cast<u32>(static_cast<s32>((local_10.f4 - local_10.f0)) >> 2);
+        const u32 total = copied_count + kept_count;
         put(game, frame.at(0x28u), 0u);
         put(game, frame.at(0x2Cu), 0u);
-        put(game, frame.at(0x30u), 0u);  // delay slot of the call
-        const Ptr<Object_08BF9240> base0 = func_08A5BC20(game, total << 3, 4u);  // s1
-        put(game, frame.at(0x30u), base0 + (total << 3));
-        put(game, frame.at(0x28u), base0);
-        put(game, frame.at(0x2Cu), base0);
+        put(game, frame.at(0x30u), 0u);
+        const Ptr<Object_08BF9240> storage = func_08A5BC20(game, total << 3, 4u);
+        put(game, frame.at(0x30u), storage + (total << 3));
+        put(game, frame.at(0x28u), storage);
+        put(game, frame.at(0x2Cu), storage);
         local_8.f0 = 0u;
         local_8.f4 = 0u;
-        func_08BF9240(game, base0, total, &local_8);
-        const Ptr<Object_08BF8FC0_1> base = word(game, frame.at(0x28u));  // s1, reloaded after the call
-        const Ptr<Object_08BF8FC0_1> end = (total << 3) + base;         // s0
-        put(game, frame.at(0x2Cu), end);
-        // The original reloads the vector words and the pair base (s1) from the frame on every iteration.
-        u32 index = 0u;  // a2
-        u32 gap = static_cast<u32>(static_cast<s32>((word(game, frame.at(0x20u)) - word(game, frame.at(0x1Cu)))) >> 2);  // t0
+        func_08BF9240(game, storage, total, &local_8);
+        const Ptr<Object_08BF8FC0_1> pairs = word(game, frame.at(0x28u));  // reloaded after the call
+        const Ptr<Object_08BF8FC0_1> pairs_end = (total << 3) + pairs;
+        put(game, frame.at(0x2Cu), pairs_end);
+        // The original reloads the vector words and the pair base from the frame on every iteration.
+        u32 next_index = 0u;
+        u32 gap_start = static_cast<u32>(static_cast<s32>((word(game, frame.at(0x20u)) - word(game, frame.at(0x1Cu)))) >> 2);
         for (u32 i = 0; i < static_cast<u32>(static_cast<s32>((word(game, frame.at(0x20u)) - word(game, frame.at(0x1Cu)))) >> 2); ++i) {
             const u32 element = word(game, word(game, frame.at(0x1Cu)) + (i << 2));
             const Ptr<Object_089B1874_pair_base> pair_base = word(game, frame.at(0x28u));
-            u32 slot = index;
+            u32 slot = next_index;
             if (element == key) {
-                gap = index;
-                slot = index + static_cast<u32>(static_cast<s32>((local_10.f4 - local_10.f0)) >> 2);
+                gap_start = next_index;
+                slot = next_index + static_cast<u32>(static_cast<s32>((local_10.f4 - local_10.f0)) >> 2);
             }
             pair_base[slot].f4 = slot;
             pair_base[slot].f0 = element;
-            index = slot + 1u;
+            next_index = slot + 1u;
         }
         for (u32 i = 0; i < static_cast<u32>(static_cast<s32>((local_10.f4 - local_10.f0)) >> 2); ++i) {
             const u32 element = word(game, local_10.f0 + (i << 2));
             const Ptr<Object_089B1874_pair_base_v2> pair_base = word(game, frame.at(0x28u));
-            pair_base[gap + i].f4 = gap + i;
-            pair_base[gap + i].f0 = element;
+            pair_base[gap_start + i].f4 = gap_start + i;
+            pair_base[gap_start + i].f0 = element;
         }
-        func_08BF933C(game, frame.at(0x34u), base, end);
+        func_08BF933C(game, frame.at(0x34u), pairs, pairs_end);
         if (word(game, frame.at(0x3Cu)) != 0u)
-            func_08BFA640(game, base, end, word(game, frame.at(0x3Cu)), word(game, frame.at(0x38u)));
+            func_08BFA640(game, pairs, pairs_end, word(game, frame.at(0x3Cu)), word(game, frame.at(0x38u)));
         else
-            func_08BFA8F8(game, base, end);
+            func_08BFA8F8(game, pairs, pairs_end);
         func_08BF8B58(game, word(game, frame.at(0x3Cu)));
-        for (Ptr<u32> at = local_10.f0; at != local_10.f4; ++at) {
-            const Ptr<Object_089B1874_element_v2> element = *at;
-            call_pointer(game, element->f0->f160, {element, arg0});
+        for (Ptr<u32> cursor = local_10.f0; cursor != local_10.f4; ++cursor) {
+            const Ptr<Object_089B1874_element_v2> element = *cursor;
+            call_pointer(game, element->f0->f160, {element, self});
         }
         gt_libc_page_heap_heap_lock(game, data_08CF4AA4);
-        const u32 available = static_cast<u32>(static_cast<s32>((arg1->f4 - arg1->f0)) >> 2);
+        const u32 list_count = static_cast<u32>(static_cast<s32>((list->f4 - list->f0)) >> 2);
         local_4 = 0u;
-        if (total < available) {
-            func_08BF9B6C(game, pointer_cast<Object_08BF9B6C>(arg1), arg1->f0 + (total << 2), arg1->f4);
+        if (total < list_count) {
+            func_08BF9B6C(game, pointer_cast<Object_08BF9B6C>(list), list->f0 + (total << 2), list->f4);
         } else {
-            func_08BFB68C(game, arg1, arg1->f4, total - available, &local_4);
+            func_08BFB68C(game, list, list->f4, total - list_count, &local_4);
         }
-        for (u32 i = 0; i != total; ++i) bits(arg1->f0->f0[i]) = word(game, base + (i << 3));
+        for (u32 i = 0; i != total; ++i) bits(list->f0->f0[i]) = word(game, pairs + (i << 3));
         gt_libc_page_heap_heap_unlock(game, data_08CF4AA4);
         func_08BF8BC4(game, word(game, frame.at(0x28u)), word(game, frame.at(0x2Cu)));
-        const u32 pairs = word(game, frame.at(0x28u));
-        if (pairs != 0u) (void)func_08A5BC54(game, pairs);
+        const u32 pairs_storage = word(game, frame.at(0x28u));
+        if (pairs_storage != 0u) (void)func_08A5BC54(game, pairs_storage);
         func_08BF8B48(game, word(game, frame.at(0x1Cu)), word(game, frame.at(0x20u)));
-        const u32 copy = word(game, frame.at(0x1Cu));
-        if (copy != 0u) (void)func_08A5BC54(game, copy);
+        const u32 copy_begin = word(game, frame.at(0x1Cu));
+        if (copy_begin != 0u) (void)func_08A5BC54(game, copy_begin);
     }
     func_08BF8B48(game, local_10.f0, local_10.f4);
     const u32 kept_begin = local_10.f0;
@@ -952,9 +947,9 @@ GT_FUNCTION(0x089B3594u, func_089B3594, Void, (Game &game, Ptr<Object_089B3448> 
     func_089B358C(game, self);
 }
 
-// func_089B3688(this, p, q) -> func_08B488BC(this + 0x120, *p, *q).
-GT_FUNCTION(0x089B3688u, func_089B3688, Word, (Game &game, Ptr<Object_089B3448> a0, Ptr<u32> a1, Ptr<Object_089B3688_2> a2)) {
-    return func_08B488BC(game, a0 + 0x120u, *a1, a2->f0);
+// func_089B3688(self, first, second) -> func_08B488BC(self + 0x120, *first, second->f0).
+GT_FUNCTION(0x089B3688u, func_089B3688, Word, (Game &game, Ptr<Object_089B3448> self, Ptr<u32> first, Ptr<Object_089B3688_2> second)) {
+    return func_08B488BC(game, self + 0x120u, *first, second->f0);
 }
 
 GT_FUNCTION(0x089B3698u, func_089B3698, Word, (Game &game, u32 out, Ptr<Object_089B3698_1> source)) {

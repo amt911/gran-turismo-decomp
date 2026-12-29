@@ -197,14 +197,9 @@ GT_FUNCTION(0x08A50AC0u, func_08A50AC0, Void, (Game &game, Ptr<Object_08A4CDD8> 
     render::flush_texture(game);
 }
 
-// Draws the sprite a0 as a quad from (f12, f13) to (f14, f15) with texture coordinates (f16, f17) to (f18, f19), using the
-// renderer at 0x08CF68E8; without a renderer texture it uses the template 0x08CDF758 scaled by the sprite's size.
-GT_FUNCTION(0x08A50CF4u, func_08A50CF4, Void,
-            (Game &game, Ptr<Object_08A4CDD8> sprite, float f0, float f1, float f2, float f3, float f4, float f5, float f6, float f7)) {
-    const float left = f0, top = f1;
-    const float right = f2, bottom = f3;
-    const float u_left = f4, v_top = f5;
-    const float u_right = f6, v_bottom = f7;
+// Draws the sprite as a quad from (left, top) to (right, bottom) with texture coordinates (u_left, v_top) to (u_right, v_bottom),
+// using the renderer at 0x08CF68E8; without a renderer texture it uses the template 0x08CDF758 scaled by the sprite's size.
+GT_FUNCTION(0x08A50CF4u, func_08A50CF4, Void, (Game &game, Ptr<Object_08A4CDD8> sprite, float left, float top, float right, float bottom, float u_left, float v_top, float u_right, float v_bottom)) {
     GT_FRAME(0x80u);
     const u32 positions = frame.at(0u);
     const u32 coordinates = frame.at(0x20u);

@@ -11,28 +11,33 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_08B7C598(s1 = a0, s2 = a1, n = a2): a bounded case-insensitive compare of two byte strings through the table at 0x08C96BD9 (bit 0 = upper case; the first pass indexes it with the SIGN-extended byte, the last with the zero-extended one): at most n bytes; stops at the first pair whose lowered
-// (signed) values differ, at the byte n - 1, or when the byte of s1 is zero or the byte of s2 is zero; v0 = lowered(last byte of s1) - lowered(last byte of s2) (zero-extended). n == 0 returns v0 = 0.
-// Branches the routes do not take (checked against the asm by hand): n == 0, the exit at the last of n bytes, the exits on a zero byte of either string, and the upper-case adjustment (+0x20): every compared case ended at the first pair whose lowered bytes differ and with no upper-case letter in the (sign-extended) first pass.
+// func_08B7C598(first, second, count): a bounded case-insensitive compare of two byte strings through the table at 0x08C96BD9 (bit 0 = upper case;
+// the first pass indexes it with the SIGN-extended byte, the last with the zero-extended one): at most count bytes; stops at the first pair whose
+// lowered
+// (signed) values differ, at the byte count - 1, or when the byte of first is zero or the byte of second is zero; returns lowered(last byte of first)
+// - lowered(last byte of second) (zero-extended). count == 0 returns 0.
+// Branches the routes do not take (checked against the asm by hand): count == 0, the exit at the last of count bytes, the exits on a zero byte of
+// either string, and the upper-case adjustment (+0x20): every compared case ended at the first pair whose lowered bytes differ and with no upper-case
+// letter in the (sign-extended) first pass.
 GT_FUNCTION(0x08B7C598u, func_08B7C598, Word, (Game &game, u32 first, u32 second, u32 count)) {
-    const u32 kTable = table_08C96BD9;
+    const u32 case_table = table_08C96BD9;
     if (count == 0u) {
         return 0u;
     }
-    auto lower = [&](u32 c) { return (u8_at(game, kTable + c) & 1u) != 0u ? c + 0x20u : c; };
-    u32 c1 = 0u;
-    u32 c2 = 0u;
+    auto lower = [&](u32 byte) { return (u8_at(game, case_table + byte) & 1u) != 0u ? byte + 0x20u : byte; };
+    u32 first_byte = 0u;
+    u32 second_byte = 0u;
     for (u32 index = 0u;; ++index) {
-        c1 = u8_at(game, first++);
-        c2 = u8_at(game, second++);
-        const u32 s1 = static_cast<u32>(static_cast<s32>(static_cast<s8>(c1)));
-        const u32 s2 = static_cast<u32>(static_cast<s32>(static_cast<s8>(c2)));
-        if (lower(s1) != lower(s2)) break;
+        first_byte = u8_at(game, first++);
+        second_byte = u8_at(game, second++);
+        const u32 first_signed = static_cast<u32>(static_cast<s32>(static_cast<s8>(first_byte)));
+        const u32 second_signed = static_cast<u32>(static_cast<s32>(static_cast<s8>(second_byte)));
+        if (lower(first_signed) != lower(second_signed)) break;
         if (index == count - 1u) break;
-        if (s1 == 0u) break;
-        if (s2 == 0u) break;
+        if (first_signed == 0u) break;
+        if (second_signed == 0u) break;
     }
-    return lower(c1) - lower(c2);
+    return lower(first_byte) - lower(second_byte);
 }
 
 // func_08B7C6BC(a = a0, b = a1, count = a2): strncmp. The first position where the bytes differ gives the difference of the unsigned bytes (a - b); two equal zero bytes, or `count` equal bytes, give 0. (The original compares a word at a time when both pointers are aligned and falls back to this byte loop at the first word that differs;
@@ -113,15 +118,15 @@ GT_FUNCTION(0x08B7E4CCu, func_08B7E4CC, Word, (Game &game, Ptr<s8> a, Ptr<u32> b
     return func_08B7E314(game, thread, a, b, c);
 }
 
-// func_08B7E518(a0, a1, a2): a tail call of func_08B7E564(func_08B796C4(a0, a1, a2), a0, a1, a2).
+// func_08B7E518(text, end_out, base): a tail call of func_08B7E564(func_08B796C4(), text, end_out, base).
 // Branches the routes do not take: none (a straight line).
-GT_FUNCTION(0x08B7E518u, func_08B7E518, DoubleWord, (Game &game, Ptr<s8> a0, Ptr<u32> a1, u32 a2)) {
-    u32 result;
+GT_FUNCTION(0x08B7E518u, func_08B7E518, DoubleWord, (Game &game, Ptr<s8> text, Ptr<u32> end_out, u32 base)) {
+    u32 errno_out;
     {
         GT_FRAME(0x10u);
-        result = func_08B796C4(game);
+        errno_out = func_08B796C4(game);
     }
-    return func_08B7E564(game, result, a0, a1, a2);
+    return func_08B7E564(game, errno_out, text, end_out, base);
 }
 
 // strtoull(errno_out, text, end_out, base): the number, negated after a '-'; on overflow it is all ones and
@@ -204,16 +209,16 @@ GT_FUNCTION(0x08B7E884u, func_08B7E884, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08B779D8(game, a0, a1);
 }
 
-GT_FUNCTION(0x08B7E88Cu, func_08B7E88C, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    return func_08B77524(game, a0, a1, a2);
+GT_FUNCTION(0x08B7E88Cu, func_08B7E88C, Word, (Game &game, u32 code, u32 value, u32 mode)) {
+    return func_08B77524(game, code, value, mode);
 }
 
-GT_FUNCTION(0x08B7E894u, func_08B7E894, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    return func_08B7780C(game, a0, a1, a2);
+GT_FUNCTION(0x08B7E894u, func_08B7E894, Word, (Game &game, u32 handle, u32 buffer, u32 size)) {
+    return func_08B7780C(game, handle, buffer, size);
 }
 
-GT_FUNCTION(0x08B7E89Cu, func_08B7E89C, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    return func_08B778B0(game, a0, a1, a2);
+GT_FUNCTION(0x08B7E89Cu, func_08B7E89C, Word, (Game &game, u32 handle, u32 buffer, u32 size)) {
+    return func_08B778B0(game, handle, buffer, size);
 }
 
 // func_08B7E8A4(i) -> i + 32 when bit 0 of the byte at 0x08C96BD9 + i is set, else i.

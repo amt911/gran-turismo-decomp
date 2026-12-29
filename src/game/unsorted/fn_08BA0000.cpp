@@ -502,29 +502,29 @@ GT_FUNCTION(0x08BA24DCu, func_08BA24DC, Void, (Game &game, Ptr<u32> self)) {
     func_08B64654(game, self);
 }
 
-// func_08BA2534 with other constants:
-GT_FUNCTION(0x08BA24ECu, func_08BA24EC, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA24EC_1> a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
+// the same as func_08BA2534
+GT_FUNCTION(0x08BA24ECu, func_08BA24EC, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA24EC_1> source, u32 offset, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 shifted = a3 << 2;
-    const u32 offset = a1->fC;
+    const u32 index_bytes = index << 2;
+    const u32 base = source->fC;
     self->f0 = 0u;
-    const u32 where = a2 + offset + shifted;
+    const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u, shifted);
+    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
     return self;
 }
 
 // func_XXXXXXXX (init handle with an index): see init_handle_indexed (initialiser).
-GT_FUNCTION(0x08BA2534u, func_08BA2534, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA2534_1> a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08BA2534u, func_08BA2534, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA2534_1> source, u32 offset, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 shifted = a3 << 2;
-    const u32 offset = a1->fC;
+    const u32 index_bytes = index << 2;
+    const u32 base = source->fC;
     self->f0 = 0u;
-    const u32 where = a2 + offset + shifted;
+    const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u, shifted);
+    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
     return self;
 }
 
@@ -583,75 +583,81 @@ GT_FUNCTION(0x08BA267Cu, func_08BA267C, Word, (Game &game, Ptr<Object_08B9BD70> 
     return self;
 }
 
-GT_FUNCTION(0x08BA26BCu, func_08BA26BC, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA26BC_1> a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
+// empties `self`, then hands it the place `offset` bytes and `index` words past the source's fC
+GT_FUNCTION(0x08BA26BCu, func_08BA26BC, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA26BC_1> source, u32 offset, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 shifted = a3 << 2;
-    const u32 offset = a1->fC;
+    const u32 index_bytes = index << 2;
+    const u32 base = source->fC;
     self->f0 = 0u;
-    const u32 where = a2 + offset + shifted;
+    const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u, shifted);
+    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
     return self;
 }
 
-GT_FUNCTION(0x08BA2704u, func_08BA2704, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA2704_1> a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
+// empties `self`, then hands it the place `offset` bytes and `index` words past the source's fC
+GT_FUNCTION(0x08BA2704u, func_08BA2704, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA2704_1> source, u32 offset, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 shifted = a3 << 2;
-    const u32 offset = a1->fC;
+    const u32 index_bytes = index << 2;
+    const u32 base = source->fC;
     self->f0 = 0u;
-    const u32 where = a2 + offset + shifted;
+    const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u, shifted);
+    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
     return self;
 }
 
-GT_FUNCTION(0x08BA274Cu, func_08BA274C, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA274C_1> a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
+// empties `self`, then hands it the place `offset` bytes and `index` words past the source's fC
+GT_FUNCTION(0x08BA274Cu, func_08BA274C, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA274C_1> source, u32 offset, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 shifted = a3 << 2;
-    const u32 offset = a1->fC;
+    const u32 index_bytes = index << 2;
+    const u32 base = source->fC;
     self->f0 = 0u;
-    const u32 where = a2 + offset + shifted;
+    const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u, shifted);
+    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
     return self;
 }
 
-GT_FUNCTION(0x08BA2794u, func_08BA2794, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA2794_1> a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
+// empties `self`, then hands it the place `offset` bytes and `index` words past the source's fC
+GT_FUNCTION(0x08BA2794u, func_08BA2794, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA2794_1> source, u32 offset, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 shifted = a3 << 2;
-    const u32 offset = a1->fC;
+    const u32 index_bytes = index << 2;
+    const u32 base = source->fC;
     self->f0 = 0u;
-    const u32 where = a2 + offset + shifted;
+    const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u, shifted);
+    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
     return self;
 }
 
-GT_FUNCTION(0x08BA27DCu, func_08BA27DC, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA27DC_1> a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
+// empties `self`, then hands it the place `offset` bytes and `index` words past the source's fC
+GT_FUNCTION(0x08BA27DCu, func_08BA27DC, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA27DC_1> source, u32 offset, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 shifted = a3 << 2;
-    const u32 offset = a1->fC;
+    const u32 index_bytes = index << 2;
+    const u32 base = source->fC;
     self->f0 = 0u;
-    const u32 where = a2 + offset + shifted;
+    const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u, shifted);
+    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
     return self;
 }
 
-GT_FUNCTION(0x08BA2824u, func_08BA2824, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA2824_1> a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
+// empties `self`, then hands it the place `offset` bytes and `index` words past the source's fC
+GT_FUNCTION(0x08BA2824u, func_08BA2824, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA2824_1> source, u32 offset, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 shifted = a3 << 2;
-    const u32 offset = a1->fC;
+    const u32 index_bytes = index << 2;
+    const u32 base = source->fC;
     self->f0 = 0u;
-    const u32 where = a2 + offset + shifted;
+    const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u, shifted);
+    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
     return self;
 }
 
@@ -688,15 +694,16 @@ GT_FUNCTION(0x08BA28ECu, func_08BA28EC, Word, (Game &game, Ptr<Object_08B9BD70> 
     return self;
 }
 
-GT_FUNCTION(0x08BA292Cu, func_08BA292C, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA292C_1> a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
+// empties `self`, then hands it the place `offset` bytes and `index` words past the source's fC
+GT_FUNCTION(0x08BA292Cu, func_08BA292C, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BA292C_1> source, u32 offset, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 shifted = a3 << 2;
-    const u32 offset = a1->fC;
+    const u32 index_bytes = index << 2;
+    const u32 base = source->fC;
     self->f0 = 0u;
-    const u32 where = a2 + offset + shifted;
+    const u32 start = offset + base + index_bytes;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u, shifted);
+    (void)func_08B9DE60(game, self, start, 0u, index_bytes);
     return self;
 }
 

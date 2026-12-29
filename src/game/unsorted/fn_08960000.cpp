@@ -67,40 +67,35 @@ GT_FUNCTION(0x08960A48u, func_08960A48, Void, (Game &game, Ptr<Object_08960A48> 
     filter->f8 = hot::psp_mul(b, hot::psp_mul(b, -a));
 }
 
-// func_08960D4C(self): for i = 0..3, A = func_08955300(self, i): s = |A[0x30] * 0.1f|, k = (2.0f < s) ? 1.0f : s - 1.0f, g = func_08B1ECFC(f12 = 1.0f) (a float function whose v0 is the one this function returns), then with x = A[0xF8], y = A[0xFC]:
-// t = ((((k + 1.0f) * g * 2 - 1.0f) - x) * 500.0f + y * -10.0f) * 0.016668f (0x3C88AB7C); y' = y + t; x' = x + y' * 0.016668f. x' above 1.0f is 1.0f and y' becomes 0.0f; x' below -1.0f is -1.0f and y' becomes 0.0f; A[0xF8] = x', A[0xFC] = y'.
-// Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
+// For each of the four objects of func_08955300, a damped spring steps the value at +0xF8 (its speed at +0xFC) one frame towards a target
+// made from the float at +0x30 and func_08B1ECFC; the value stays within -1 and 1, and stops there.
 GT_FUNCTION(0x08960D4Cu, func_08960D4C, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x50u);
     for (u32 i = 0u; i != 4u; ++i) {
-        const Ptr<Object_08960D4C_a> a = func_08955300(game, self, i);
-        float f0 = hot::psp_mul(a->f30, std::bit_cast<float>(0x3DCCCCCDu));
-        const float x = a->fF8;
-        const float y = a->fFC;
-        float k = 1.0f;
-        if (f0 < 0.0f) f0 = -f0;
-        if (!(2.0f < f0)) k = f0 - 1.0f;
-        const float g = func_08B1ECFC(game, 1.0f);
-        float f2 = k + 1.0f;
-        const float f1 = hot::psp_mul(y, std::bit_cast<float>(0xC1200000u));
-        f2 = hot::psp_mul(f2, g);
-        f2 = f2 + f2;
-        f2 = f2 - 1.0f;
-        f2 = f2 - x;
-        f2 = hot::psp_mul(f2, std::bit_cast<float>(0x43FA0000u));
-        f2 = f2 + f1;
-        f2 = hot::psp_mul(f2, std::bit_cast<float>(0x3C88AB7Cu));
-        float new_y = y + f2;
-        float new_x = x + hot::psp_mul(new_y, std::bit_cast<float>(0x3C88AB7Cu));
-        if (1.0f < new_x) {
-            new_x = 1.0f;
-            new_y = 0.0f;
-        } else if (new_x < -1.0f) {
-            new_x = -1.0f;
-            new_y = 0.0f;
+        const Ptr<Object_08960D4C_a> part = func_08955300(game, self, i);
+        float magnitude = hot::psp_mul(part->f30, std::bit_cast<float>(0x3DCCCCCDu));
+        const float position = part->fF8;
+        const float speed = part->fFC;
+        float level = 1.0f;
+        if (magnitude < 0.0f) magnitude = -magnitude;
+        if (!(2.0f < magnitude)) level = magnitude - 1.0f;
+        const float factor = func_08B1ECFC(game, 1.0f);
+        const float raised = level + 1.0f;
+        const float damping = hot::psp_mul(speed, std::bit_cast<float>(0xC1200000u));
+        const float half_target = hot::psp_mul(raised, factor);
+        const float target = half_target + half_target - 1.0f;
+        const float acceleration = hot::psp_mul(target - position, std::bit_cast<float>(0x43FA0000u)) + damping;
+        float new_speed = speed + hot::psp_mul(acceleration, std::bit_cast<float>(0x3C88AB7Cu));
+        float new_position = position + hot::psp_mul(new_speed, std::bit_cast<float>(0x3C88AB7Cu));
+        if (1.0f < new_position) {
+            new_position = 1.0f;
+            new_speed = 0.0f;
+        } else if (new_position < -1.0f) {
+            new_position = -1.0f;
+            new_speed = 0.0f;
         }
-        a->fFC = new_y;
-        a->fF8 = new_x;
+        part->fFC = new_speed;
+        part->fF8 = new_position;
     }
 }
 
@@ -130,9 +125,9 @@ GT_FUNCTION(0x08960FC8u, func_08960FC8, Word, (Game &)) {
     return data_08CDE714;
 }
 
-// func_08960FD4(this, pair, value in $f13) -> this->rows[pair / 2].float_36C - value (rows of 0x74 bytes).
-GT_FUNCTION(0x08960FD4u, func_08960FD4, Float, (Game &game, Ptr<CarRecord> a0, u32 a1, float, float f1)) {
-    return a0->f360[static_cast<s32>(a1) >> 1].fC - f1;
+// The float of the row chosen by `pair` / 2, minus `value`
+GT_FUNCTION(0x08960FD4u, func_08960FD4, Float, (Game &game, Ptr<CarRecord> record, u32 pair, float, float value)) {
+    return record->f360[static_cast<s32>(pair) >> 1].fC - value;
 }
 
 // Initialises the two-word head and clears the other two.

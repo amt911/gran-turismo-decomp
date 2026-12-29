@@ -15,10 +15,7 @@ using namespace structured;
 
 // Applies one request to its entry of the table: patches a copy of the entry's state, updates the entry's object and stores the copy back.
 // Words of the request, of the object and of the stack block are read where the original reads them, again after calls.
-GT_FUNCTION(0x0888D9A8u, func_0888D9A8, Word, (Game &game, Ptr<Object_0888B1F8> a0, u32 a1, Ptr<Object_0888D9A8_2> a2)) {
-    const Ptr<Object_0888B1F8> self = a0;      // s1
-    const u32 argument_value = a1;  // fp
-    const Ptr<Object_0888D9A8_2> request = a2;   // s0
+GT_FUNCTION(0x0888D9A8u, func_0888D9A8, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 race_handle, Ptr<Object_0888D9A8_2> request)) {
     GT_FRAME(0x100u);
     // The saved registers' slots: a count of more than 22 in the block runs into them, here and in func_0888AD94, which copies them to the table.
     const SavedAndReloaded saved(game, frame, {{16u, 0xD0u}, {17u, 0xD4u}, {18u, 0xD8u}, {19u, 0xDCu}, {20u, 0xE0u},
@@ -33,16 +30,16 @@ GT_FUNCTION(0x0888D9A8u, func_0888D9A8, Word, (Game &game, Ptr<Object_0888B1F8> 
     if (table == 0u || table->f1C34 == 0u) return finish();
     const u32 base = frame.at(0u);
     const Ptr<Object_0888D9A8_buffer> buffer = base + 0x10u;
-    const u32 index = static_cast<u32>(static_cast<s16>(static_cast<u16>(request->f0)));  // s2: `lh`
+    const u32 index = static_cast<u32>(static_cast<s16>(static_cast<u16>(request->f0)));
     // 0x0888D9F4: the entry's state comes into the stack block.
     func_0888A878(game, address_of(buffer->f0), address_of(table->fD78[index]));
     // 0x0888DA20: patch the block: a flag byte, the request's halfword, a count of one and the request count byte.
-    const u32 byte4 = static_cast<u32>(static_cast<s8>(static_cast<u8>(request->f4)));  // `lb`
-    const s32 byte5 = static_cast<s8>(static_cast<u8>(request->f5));        // `lb`
-    const u32 fresh = byte5 != 0 ? 1u : 0u;                    // s4: `sltu s4, zero, v0`
-    const u32 old_count = buffer->f0.f13;          // a0: `lbu`
-    u32 counter_byte = (byte4 + 1u) & 0xFFu;                    // v1
-    if (fresh != 0u) counter_byte = 0u;                         // `movn v1, zero, s4`
+    const u32 request_count = static_cast<u32>(static_cast<s8>(static_cast<u8>(request->f4)));
+    const s32 new_flag = static_cast<s8>(static_cast<u8>(request->f5));
+    const u32 fresh = new_flag != 0 ? 1u : 0u;
+    const u32 old_count = buffer->f0.f13;
+    u32 counter_byte = (request_count + 1u) & 0xFFu;
+    if (fresh != 0u) counter_byte = 0u;
     buffer->f0.f11 = 1u;
     buffer->f0.f13 = counter_byte;
     buffer->f0.f14 = request->f2;
@@ -67,7 +64,7 @@ GT_FUNCTION(0x0888D9A8u, func_0888D9A8, Word, (Game &game, Ptr<Object_0888B1F8> 
         buffer->f0.f68[i] = static_cast<u32>(static_cast<s16>(static_cast<u16>(request->f50[i])));
     }
     // 0x0888DAB4: the entry's id object, then the request's word at +0x70.
-    const Ptr<Object_0888C228_1> moved = func_088DA788(game, self->f4, index);  // s3
+    const Ptr<Object_0888C228_1> moved = func_088DA788(game, self->f4, index);
     u32 request_word = request->f70;
     if (fresh != 0u) {
         // 0x0888DAE8: the stored pair decides whether the request is written back (the table's byte at +0x1C35
@@ -87,7 +84,7 @@ GT_FUNCTION(0x0888D9A8u, func_0888D9A8, Word, (Game &game, Ptr<Object_0888B1F8> 
             if (stored_low == block_low && stored_high == block_high) {
                 replace = false;
             } else {
-                bool lower;  // a1
+                bool lower;
                 if (block_high < stored_high) lower = true;
                 else if (block_high != stored_high) lower = false;
                 else lower = block_low < stored_low;
@@ -137,11 +134,11 @@ GT_FUNCTION(0x0888D9A8u, func_0888D9A8, Word, (Game &game, Ptr<Object_0888B1F8> 
     // 0x0888DC58: the block goes back, then the two id lookups must agree before the last step.
     func_0888A878(game, address_of(self->f34->fD78[index]), address_of(buffer->f0));
     func_0888AD94(game, self->f34, index, address_of(buffer->f0));
-    if (RaceParameter_race_type(game, argument_value) != 0u) return finish();
+    if (RaceParameter_race_type(game, race_handle) != 0u) return finish();
     if (func_088DA1C8(game, self->f4, index) != 1u) return finish();
     const u64 both = func_0888CAFC(game, self, index, fresh, 1u);
     const u32 first = static_cast<u32>(both);
-    const u32 second = static_cast<u32>(both >> 32);  // v1 of that call, stored in the block
+    const u32 second = static_cast<u32>(both >> 32);  // the call's high word, stored in the block
     put(game, base, first);
     put(game, base + 4u, second);
     buffer->fB0 = first;

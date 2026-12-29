@@ -192,31 +192,31 @@ GT_FUNCTION(0x08BCF9E4u, func_08BCF9E4, Void, (Game &game, u32 first, Ptr<Object
     release_block(game, local_0.f4);
 }
 
-// Constructor: a0 = object, a1 = word for +4, a2 = byte for +0x14, t0/t1 = words for +0xC and +0x10. Sets bit 16 and
+// Constructor: `word_4` goes to +4, `byte_14` to +0x14, `word_c` and `word_10` to +0xC and +0x10. Sets bit 16 and
 // clears bit 17 of the flags word at +0x14.
-GT_FUNCTION(0x08BD3650u, func_08BD3650, Void, (Game &game, Ptr<Object_08BD2DF4> object, Ptr<Object_08AF7FF8_1> a1, u32 a2, u32, u32 a4, u32 a5)) {
-    put8(game, object + 0x14u, a2);
+GT_FUNCTION(0x08BD3650u, func_08BD3650, Void, (Game &game, Ptr<Object_08BD2DF4> object, Ptr<Object_08AF7FF8_1> word_4, u32 byte_14, u32, u32 word_c, u32 word_10)) {
+    put8(game, object + 0x14u, byte_14);
     put8(game, object + 0x15u, 0u);
     const u32 flags = object->f14;
     object->f0 = methods_08CC54A8;
-    object->f4 = a1;
-    object->fC = a4;
-    object->f10 = a5;
+    object->f4 = word_4;
+    object->fC = word_c;
+    object->f10 = word_10;
     object->f14 = with_bit_field(flags | 0x10000u, 0u, 17u, 1u);
     object->f18 = 0.0f;
 }
 
-// Constructor: a0 = object, a1 = word for +4, a2 = byte for +0x24, t0 = five words copied to +0xC, t1 = word for +0x20.
+// Constructor: `word_4_value` goes to +4, `byte_24` to +0x24, the five words of `source` to +0xC, `word_20` to +0x20.
 // Sets bit 16 and clears bit 17 of the flags word at +0x24.
-GT_FUNCTION(0x08BD3F30u, func_08BD3F30, Void, (Game &game, Ptr<Object_08BD343C> object, Ptr<Object_08AF7FF8_1> a1, u32 a2, u32, Ptr<Object_08BD3F30_4> source, u32 a5)) {
+GT_FUNCTION(0x08BD3F30u, func_08BD3F30, Void, (Game &game, Ptr<Object_08BD343C> object, Ptr<Object_08AF7FF8_1> word_4_value, u32 byte_24, u32, Ptr<Object_08BD3F30_4> source, u32 word_20)) {
     object->f0 = methods_08CC54E0;
-    object->f4 = a1;
+    object->f4 = word_4_value;
     const u32 word_4 = source->f10;
     const u32 word_0 = source->f0;
     const u32 word_1 = source->f4;
     const u32 word_2 = source->f8;
     const u32 word_3 = source->fC;
-    put8(game, object + 0x24u, a2);
+    put8(game, object + 0x24u, byte_24);
     put8(game, object + 0x25u, 0u);
     const u32 flags = object->f24;
     object->fC.f0 = word_0;
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08BD3F30u, func_08BD3F30, Void, (Game &game, Ptr<Object_08BD343C> 
     bits(object->fC.f8) = word_2;
     bits(object->fC.fC) = word_3;
     object->fC.f10 = word_4;
-    object->f20 = a5;
+    object->f20 = word_20;
     object->f24 = with_bit_field(flags | 0x10000u, 0u, 17u, 1u);
     object->f28 = 0.0f;
 }

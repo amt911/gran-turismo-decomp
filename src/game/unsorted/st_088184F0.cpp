@@ -104,9 +104,9 @@ GT_FUNCTION(0x0881A880u, func_0881A880, Word, (Game &game, Ptr<Object_0881A880> 
 }
 
 // Bit t1 of the high nibble of byte 2 + t0 of the entry that 0x0881A840 finds with the same arguments.
-GT_FUNCTION(0x0881A9CCu, CarCollection_get_flg, Word, (Game &game, Ptr<s32> a0, u32 a1, u32 a2, u32 a3, u32 offset, u32 bit)) {
+GT_FUNCTION(0x0881A9CCu, CarCollection_get_flg, Word, (Game &game, Ptr<s32> collection, u32 index, u32 code_low, u32 code_high, u32 offset, u32 bit)) {
     GT_FRAME(0x10u);
-    const u32 entry = func_0881A840(game, a0, a1, a2, a3);
+    const u32 entry = func_0881A840(game, collection, index, code_low, code_high);
     const u32 flags = u8_at(game, entry + offset + 2u) >> 4;
     return flags >> (bit & 31u) & 1u;
 }

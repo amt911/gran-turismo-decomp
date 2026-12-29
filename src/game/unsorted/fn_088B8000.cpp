@@ -21,8 +21,8 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x088B822Cu, func_088B822C, Word, (Game &game, Ptr<Object_088B723C> a0, Ptr<Object_088B7F74_1> a1, Ptr<Object_088B7F74_1> a2)) {
-    return func_088B7F74(game, a0, a1, a2);
+GT_FUNCTION(0x088B822Cu, func_088B822C, Word, (Game &game, Ptr<Object_088B723C> self, Ptr<Object_088B7F74_1> other, Ptr<Object_088B7F74_1> third)) {
+    return func_088B7F74(game, self, other, third);
 }
 
 // Adds to the list `out` the nodes of `map` that a path from node key `from` may go to next (from, context, to are 4-byte node
@@ -403,14 +403,14 @@ GT_FUNCTION(0x088BADB4u, func_088BADB4, Void, (Game &game, Ptr<Object_088BA628> 
 }
 
 // Float of the slot chosen by a byte of the record.
-GT_FUNCTION(0x088BB15Cu, func_088BB15C, Float, (Game &game, Ptr<Object_088BB15C> a0, Ptr<u32> a1, u32 a2)) {
-    const Ptr<Object_088BB15C_record> record = a2 + *a1;
+GT_FUNCTION(0x088BB15Cu, func_088BB15C, Float, (Game &game, Ptr<Object_088BB15C> self, Ptr<u32> base, u32 offset)) {
+    const Ptr<Object_088BB15C_record> record = offset + *base;
     const u32 slot = record->f1318;
-    return a0->f7C[slot];
+    return self->f7C[slot];
 }
 
-GT_FUNCTION(0x088BB3F0u, func_088BB3F0, Void, (Game &game, Ptr<Object_088BB178> a0, Ptr<Object_088B2B4C_2> a1, Ptr<Object_088BB178_2> a2, Ptr<Object_088B5534_1> a3, Ptr<Object_088BA628> a4, u32 a5)) {
-    func_088BB178(game, a0, a1, a2, a3, a4, a5);
+GT_FUNCTION(0x088BB3F0u, func_088BB3F0, Void, (Game &game, Ptr<Object_088BB178> out, Ptr<Object_088B2B4C_2> base, Ptr<Object_088BB178_2> record2, Ptr<Object_088B5534_1> record3, Ptr<Object_088BA628> block, u32 offset)) {
+    func_088BB178(game, out, base, record2, record3, block, offset);
 }
 
 // func_088BB4B8(kind, curve, mode, x) -> 1 in mode 0; for kinds 3 and 5 (15 in mode 2) the curve's value
@@ -498,8 +498,8 @@ GT_FUNCTION(0x088BB704u, func_088BB704, Float, (Game &game, Ptr<Object_088BB664_
 
 // func_088BB914(a, b, rate, gain) -> the clamp to [0, 1] of rate + gain x (a - b), the difference limited to
 // the function-local static ±2.78 at 0x08CE30A4 (set on first use under the guard 0x08CE3058).
-GT_FUNCTION(0x088BB914u, func_088BB914, Float, (Game &game, float f0, float f1, float rate, float gain)) {
-    float difference = f0 - f1;
+GT_FUNCTION(0x088BB914u, func_088BB914, Float, (Game &game, float first, float second, float rate, float gain)) {
+    float difference = first - second;
     if (g_08CE3058->f0 == 0u) {
         GT_FRAME(0x20u);
         if (static_cast<u32>(func_08B6441C(game, pointer_cast<s8>(&g_08CE3058))) != 0u) {

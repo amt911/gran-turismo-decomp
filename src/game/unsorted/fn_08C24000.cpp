@@ -183,12 +183,11 @@ GT_FUNCTION(0x08C246E4u, func_08C246E4, Word, (Game &game, Ptr<Object_08C246E4> 
     }
 }
 
-// func_08C2486C(this, a, b, c): this[0] = func_08B85E00(a, b, c); func_08C00AD4(this, a, b, c): the same with b + a.
-GT_FUNCTION(0x08C2486Cu, func_08C2486C, Void, (Game &game, Ptr<Object_08C2486C> a0, Ptr<u8> a1, u32 a2, u32)) {
-    Ptr<Object_0880D054_2> answer = 0u;
+// `self->f0` = what func_08B85E00 returns for `begin` and `end`; func_08C00AD4 does the same with `end + begin` as the end.
+GT_FUNCTION(0x08C2486Cu, func_08C2486C, Void, (Game &game, Ptr<Object_08C2486C> self, Ptr<u8> begin, u32 end, u32)) {
     GT_FRAME(0x10u);
-    answer = func_08B85E00(game, a1, a2);
-    a0->f0 = answer;
+    const Ptr<Object_0880D054_2> found = func_08B85E00(game, begin, end);
+    self->f0 = found;
 }
 
 GT_FUNCTION(0x08C248A0u, func_08C248A0, Word, (Game &game, Ptr<u32> self)) {
@@ -350,20 +349,18 @@ GT_FUNCTION(0x08C24F04u, func_08C24F04, Void, (Game &game, Ptr<u32> first, u32 l
     } while (last != p);
 }
 
-GT_FUNCTION(0x08C2516Cu, func_08C2516C, Void, (Game &game, Ptr<u32> a0, u32 a1, Ptr<u32> a2)) {
+// func_08A6972C for each word from `first` up to `end`, with the word at the same position from `out`; a null place is skipped
+GT_FUNCTION(0x08C2516Cu, func_08C2516C, Void, (Game &game, Ptr<u32> first, u32 end, Ptr<u32> out)) {
     GT_FRAME(0x10u);
-    {
-        u32 source = a0;
-        const u32 last = a1;
-        u32 dest = a2;
-        if (source != last) {
-            do {
-                const Ptr<u32> element = source;
-                source += 4u;
-                if (dest != 0u) func_08A6972C(game, dest, element);
-                dest += 4u;
-            } while (source != last);
-        }
+    u32 source = first;
+    u32 dest = out;
+    if (source != end) {
+        do {
+            const Ptr<u32> element = source;
+            source += 4u;
+            if (dest != 0u) func_08A6972C(game, dest, element);
+            dest += 4u;
+        } while (source != end);
     }
 }
 
@@ -379,20 +376,18 @@ GT_FUNCTION(0x08C251D0u, func_08C251D0, Void, (Game &game, u32 p, u32 count, Ptr
     } while (count != done);
 }
 
-GT_FUNCTION(0x08C25238u, func_08C25238, Void, (Game &game, Ptr<u32> a0, u32 a1, Ptr<u32> a2)) {
+// func_08A6972C for each word from `first` up to `end`, with the word at the same position from `out`; a null place is skipped
+GT_FUNCTION(0x08C25238u, func_08C25238, Void, (Game &game, Ptr<u32> first, u32 end, Ptr<u32> out)) {
     GT_FRAME(0x10u);
-    {
-        u32 source = a0;
-        const u32 last = a1;
-        u32 dest = a2;
-        if (source != last) {
-            do {
-                const Ptr<u32> element = source;
-                source += 4u;
-                if (dest != 0u) func_08A6972C(game, dest, element);
-                dest += 4u;
-            } while (source != last);
-        }
+    u32 source = first;
+    u32 dest = out;
+    if (source != end) {
+        do {
+            const Ptr<u32> element = source;
+            source += 4u;
+            if (dest != 0u) func_08A6972C(game, dest, element);
+            dest += 4u;
+        } while (source != end);
     }
 }
 

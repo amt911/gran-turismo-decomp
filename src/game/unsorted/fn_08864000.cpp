@@ -39,10 +39,10 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x088646E4u, func_088646E4, Void, (Game &game, Ptr<Object_0885E498> self, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+GT_FUNCTION(0x088646E4u, func_088646E4, Void, (Game &game, Ptr<Object_0885E498> self, u32 count, u32 height, u32 field_6c_value, u32 extra, u32 field_80)) {
     {
         GT_FRAME(0x10u);
-        func_08863D8C(game, self->f0, a1, a2, a3, a4, a5);
+        func_08863D8C(game, self->f0, count, height, field_6c_value, extra, field_80);
     }
     const Ptr<Object_08863348> child = self->f0;
     func_088D8F8C(game, child->f5AC, address_of(child->f44A0));
@@ -79,10 +79,10 @@ GT_FUNCTION(0x08864A74u, func_08864A74, Void, (Game &game, Ptr<Object_0885E4AC> 
     func_0885F428(game, self);
 }
 
-GT_FUNCTION(0x088659D0u, func_088659D0, Void, (Game &game, Ptr<Object_0885E498> self, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x088659D0u, func_088659D0, Void, (Game &game, Ptr<Object_0885E498> self, u32 count, u32 first_word, u32 second_word)) {
     {
         GT_FRAME(0x10u);
-        func_08864B60(game, self->f0, a1, a2, a3);
+        func_08864B60(game, self->f0, count, first_word, second_word);
     }
     const Ptr<Object_08863348> child = self->f0;
     func_088D8CA8(game, child->f5AC, address_of(child->f44DC));

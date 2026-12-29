@@ -576,31 +576,35 @@ GT_FUNCTION(0x089DC808u, func_089DC808, Word, (Game &game, u32 out, u32 a1, u32 
     return image_shape_floats(game, out, a1, mode, holder_pointer);
 }
 
-GT_FUNCTION(0x08AC48D0u, func_08AC48D0, Word, (Game &game, Ptr<Object_08AC43FC> a0, u32 a1, u32 a2)) {
-    return buffered_read(game, a0, a1, a2);
+// reads `size` bytes into `destination` through the window that `self` keeps
+GT_FUNCTION(0x08AC48D0u, func_08AC48D0, Word, (Game &game, Ptr<Object_08AC43FC> self, u32 destination, u32 size)) {
+    return buffered_read(game, self, destination, size);
 }
 
 GT_FUNCTION(0x08B39148u, func_08B39148, Word, (Game &game, Ptr<Object_08B388FC> self)) {
     return token_dispatch(game, self);
 }
 
-GT_FUNCTION(0x08B477D4u, func_08B477D4, Word, (Game &game, Ptr<Object_08B46270> a0, u32 a1, Ptr<u8> a2, u32 a3, u32 a4, u32 a5)) {
-    return reply_exchange(game, a0, a1, a2, a3, a4, a5);
+GT_FUNCTION(0x08B477D4u, func_08B477D4, Word, (Game &game, Ptr<Object_08B46270> self, u32 first, Ptr<u8> second, u32 third, u32 peer, u32 mode)) {
+    return reply_exchange(game, self, first, second, third, peer, mode);
 }
 
-GT_FUNCTION(0x08BAFA9Cu, func_08BAFA9C, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, u32 a2)) {
+// inserts `key` into `tree`, trying the place at `hint` first
+GT_FUNCTION(0x08BAFA9Cu, func_08BAFA9C, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, u32 key)) {
     GT_FRAME(0x60u);
-    return insert_with_hint(game, a0, a1, a2, 0x08BAF940u, 0x08BAF828u);
+    return insert_with_hint(game, tree, hint, key, 0x08BAF940u, 0x08BAF828u);
 }
 
-GT_FUNCTION(0x08C335FCu, func_08C335FC, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, u32 a2)) {
+// inserts `key` into `tree`, trying the place at `hint` first
+GT_FUNCTION(0x08C335FCu, func_08C335FC, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, u32 key)) {
     GT_FRAME(0x60u);
-    return insert_with_hint(game, a0, a1, a2, 0x08C334A0u, 0x08C333A0u);
+    return insert_with_hint(game, tree, hint, key, 0x08C334A0u, 0x08C333A0u);
 }
 
-GT_FUNCTION(0x08C4ECB0u, func_08C4ECB0, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, u32 a2)) {
+// inserts `key` into `tree`, trying the place at `hint` first
+GT_FUNCTION(0x08C4ECB0u, func_08C4ECB0, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, u32 key)) {
     GT_FRAME(0x60u);
-    return insert_with_hint(game, a0, a1, a2, 0x08C4EB54u, 0x08C4EA54u);
+    return insert_with_hint(game, tree, hint, key, 0x08C4EB54u, 0x08C4EA54u);
 }
 
 // --- a 4x4 linear solve with partial pivoting ---

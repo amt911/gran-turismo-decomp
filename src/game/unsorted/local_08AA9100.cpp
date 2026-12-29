@@ -66,11 +66,11 @@ u32 checked_holder(Game &game, u32 holder) {
 
 } // namespace
 
-// func_08AA9100(this, a1, a2, a3): the same, tail call func_08C31384(holder, a1, a2, a3).
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null holder, as above (a2/a3 are set from the saved s-registers after the call).
-GT_FUNCTION(0x08AA9100u, func_08AA9100, Void, (Game &game, Ptr<Object_08AA9100> a0, Ptr<Object_08AA9100> a1, u32 a2, u32 a3)) {
-    const u32 holder = checked_holder(game, a0->f4);
-    func_08C31384(game, holder, a1, a2, a3);
+// Tail call of func_08C31384 with the holder of `self` (checked for null) in place of `self`.
+// Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null holder.
+GT_FUNCTION(0x08AA9100u, func_08AA9100, Void, (Game &game, Ptr<Object_08AA9100> self, Ptr<Object_08AA9100> first, u32 second, u32 third)) {
+    const u32 holder = checked_holder(game, self->f4);
+    func_08C31384(game, holder, first, second, third);
 }
 
 // func_08AA93F0(this, h): the same with a signed halfword, tail call func_08C3131C.
@@ -80,11 +80,11 @@ GT_FUNCTION(0x08AA93F0u, func_08AA93F0, Void, (Game &game, Ptr<Object_08AA93F0> 
     func_08C3131C(game, holder, static_cast<u32>(static_cast<s32>(static_cast<s16>((a1)))));
 }
 
-// func_08AA9510(this, b): the holder this[1] (a null one calls func_08A5BB7C(0x08CB30B0) first), then tail call func_08C31304(holder, (signed byte) b).
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null holder (bnez skips the jal; the lui/addiu of the message sit in the delay slot, so r4 is the message on both paths, and the code goes on after the call with a0 = the null holder).
-GT_FUNCTION(0x08AA9510u, func_08AA9510, Void, (Game &game, Ptr<Object_08AA9510> a0, u32 a1)) {
-    const Ptr<Object_08AA195C> holder = checked_holder(game, a0->f4);
-    func_08C31304(game, holder, static_cast<u32>(static_cast<s32>(static_cast<s8>((a1)))));
+// Passes `value`, taken as a signed byte, to func_08C31304 on the holder in self->f4.
+// A null holder goes through the null object check first and is still passed on.
+GT_FUNCTION(0x08AA9510u, func_08AA9510, Void, (Game &game, Ptr<Object_08AA9510> self, u32 value)) {
+    const Ptr<Object_08AA195C> holder = checked_holder(game, self->f4);
+    func_08C31304(game, holder, static_cast<u32>(static_cast<s32>(static_cast<s8>(value))));
 }
 
 // func_XXXXXXXX (pair call B): the same with a3's pair as well.

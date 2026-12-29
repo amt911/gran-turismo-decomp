@@ -209,9 +209,9 @@ GT_FUNCTION(0x08978C74u, func_08978C74, Void, (Game &game, Ptr<Object_08977674> 
     func_08A5BC54(game, self);
 }
 
-// Assigns the word at a1 to a0 unless a2 is set or both are the same.
-GT_FUNCTION(0x08979154u, func_08979154, Void, (Game &game, u32 a0, Ptr<Object_08979154_1> a1, u32 a2)) {
-    if (a2 == 0u && a0 != a1) gt_core_holder_reset(game, a0, a1->f0);
+// Assigns the word at `source` to `holder` unless `skip` is set or both are the same.
+GT_FUNCTION(0x08979154u, func_08979154, Void, (Game &game, u32 holder, Ptr<Object_08979154_1> source, u32 skip)) {
+    if (skip == 0u && holder != source) gt_core_holder_reset(game, holder, source->f0);
 }
 
 GT_FUNCTION(0x089797C0u, func_089797C0, Word, (Game &game, u32 a0, Ptr<Object_089797C0_1> end)) {

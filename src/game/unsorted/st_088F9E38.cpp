@@ -123,15 +123,15 @@ GT_FUNCTION(0x088FAEFCu, func_088FAEFC, Float, (Game &game, Ptr<Object_08898918_
     return 0.0f;
 }
 
-// Forwards the byte flag a1 to 0x089010A0 on the object at a0 + 4, else to 0x08903568 on the object at a0; 0 with neither.
-GT_FUNCTION(0x088FB100u, func_088FB100, Float, (Game &game, Ptr<Object_088FB100> self, u32 a1, float f0, float f1)) {
-    const u32 flag = a1 & 0xFFu;
+// Forwards the low byte of `flag_word` to 0x089010A0 on the second object, else to 0x08903568 on the first; 0 with neither.
+GT_FUNCTION(0x088FB100u, func_088FB100, Float, (Game &game, Ptr<Object_088FB100> self, u32 flag_word, float value, float step)) {
+    const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08900DE8> second = self->f4;
     if (second != 0u) {
-        return func_089010A0(game, second, flag, f0, f1);
+        return func_089010A0(game, second, flag, value, step);
     }
     const Ptr<Object_08903350> first = self->f0;
-    if (first != 0u) return func_08903568(game, first, flag, f0, f1);
+    if (first != 0u) return func_08903568(game, first, flag, value, step);
     return 0.0f;
 }
 

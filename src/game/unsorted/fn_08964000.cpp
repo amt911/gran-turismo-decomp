@@ -352,24 +352,17 @@ GT_FUNCTION(0x08965CE8u, func_08965CE8, Word, (Game &game, Ptr<Object_08965BE0> 
     return (holds != 0u && (self->fE4 & 2u) != 0u) ? 1u : 0u;
 }
 
-// 0x08965D34: d = f12 - the float at a0. When d <= -1 or d >= 1 the float at a0 moves to its value + d * f13 (v0 = 0); otherwise it is
-// set to f12 and v0 = 1.
-GT_FUNCTION(0x08965D34u, func_08965D34, Word, (Game &game, Ptr<float> a0, float f0, float f1)) {
-    float kept_f0 = 0.0f;
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f3 = *a0;
-    kept_f1 = f0 - kept_f3;
-    kept_f2 = hot::psp_mul(kept_f1, f1);
-    const float delta = kept_f1;
-    if (delta <= -1.0f || 1.0f <= delta) {
-        kept_f0 = kept_f3 + kept_f2;
-        *a0 = kept_f0;
+// When `target` is 1 or more away from the float at `current`, that float moves by the difference times `rate` and the result is 0;
+// otherwise it is set to `target` and the result is 1.
+GT_FUNCTION(0x08965D34u, func_08965D34, Word, (Game &game, Ptr<float> current, float target, float rate)) {
+    const float start = *current;
+    const float difference = target - start;
+    const float step = hot::psp_mul(difference, rate);
+    if (difference <= -1.0f || 1.0f <= difference) {
+        *current = start + step;
         return 0u;
     }
-    kept_f0 = 1.0f;
-    *a0 = f0;
+    *current = target;
     return 1u;
 }
 

@@ -78,14 +78,13 @@ GT_FUNCTION(0x0890B014u, func_0890B014, Word, (Game &game, Ptr<Object_0890B014> 
     return (word_address->f0 & mask) != 0u ? 1u : 0u;
 }
 
-// Sets (a2 low byte nonzero) or clears bit `bit` (a1) of the word at *a0; returns the new word in v0.
-GT_FUNCTION(0x0890B030u, func_0890B030, Void, (Game &game, Ptr<Object_0890B014> a0, u32 a1, u32 a2)) {
-    const u32 mask = 1u << (a1 & 31u);
-    const bool on = (a2 & 0xFFu) != 0u;
-    const Ptr<Object_0890B014_word_address> target = a0->f0;
+// Sets (low byte of `enable` non-zero) or clears bit `bit` of the word that `holder` points to.
+GT_FUNCTION(0x0890B030u, func_0890B030, Void, (Game &game, Ptr<Object_0890B014> holder, u32 bit, u32 enable)) {
+    const u32 mask = 1u << (bit & 31u);
+    const bool on = (enable & 0xFFu) != 0u;
+    const Ptr<Object_0890B014_word_address> target = holder->f0;
     const u32 current = target->f0;
-    const u32 value = on ? current | mask : current & ~mask;
-    target->f0 = value;
+    target->f0 = on ? current | mask : current & ~mask;
 }
 
 // Calls 0x0890B19C with 1 and 0xFFFF; takes no arguments of its own.

@@ -200,8 +200,9 @@ GT_FUNCTION(0x08C10974u, func_08C10974, Word, (Game &game, Ptr<Object_08C10974> 
     return g_08D77030;
 }
 
-GT_FUNCTION(0x08C10990u, func_08C10990, Word, (Game &game, u32 a0, Ptr<Object_08A04C3C_1> a1, u32 a2)) {
-    return func_08A04C3C(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_08A04C3C for the object that starts 0x38 bytes before `subobject`
+GT_FUNCTION(0x08C10990u, func_08C10990, Word, (Game &game, u32 subobject, Ptr<Object_08A04C3C_1> pointer, u32 argument_value)) {
+    return func_08A04C3C(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C10998u, func_08C10998, Void, (Game &game, Ptr<Object_08C10974> self, u32 a1, Ptr<Object_08C10998_2> pair)) {
@@ -512,8 +513,9 @@ GT_FUNCTION(0x08C12020u, func_08C12020, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return g_08D77070;
 }
 
-GT_FUNCTION(0x08C1203Cu, func_08C1203C, Word, (Game &game, u32 a0, Ptr<Object_08A06E58_1> a1, u32 a2)) {
-    return func_08A06E58(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_08A06E58 for the object that starts 0x38 bytes before `subobject`
+GT_FUNCTION(0x08C1203Cu, func_08C1203C, Word, (Game &game, u32 subobject, Ptr<Object_08A06E58_1> pointer, u32 argument_value)) {
+    return func_08A06E58(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 // func_08C12060(first, last): func_089F9B74(p) for each 16-byte element p of [first, last).
@@ -602,36 +604,38 @@ GT_FUNCTION(0x08C122C8u, func_08C122C8, Void, (Game &game, Ptr<Object_089E8408_c
     self->f0[1u] -= ((source - destination) & ~15u);
 }
 
-GT_FUNCTION(0x08C12458u, func_08C12458, Void, (Game &game, Ptr<Object_089F9B34> a0, u32 a1, Ptr<Object_089F9B34> a2)) {
+// copies the 16-byte elements from `first` up to `end` to `destination`
+GT_FUNCTION(0x08C12458u, func_08C12458, Void, (Game &game, Ptr<Object_089F9B34> first, u32 end, Ptr<Object_089F9B34> destination)) {
     GT_FRAME(0x10u);
     {
-        u32 source = a0;
-        const u32 last = a1;
-        u32 dest = a2;
-        if (source != last) {
+        u32 source = first;
+        const u32 source_end = end;
+        u32 target = destination;
+        if (source != source_end) {
             do {
                 const Ptr<Object_089F9B34> element = source;
                 source += 0x10u;
-                if (dest != 0u) func_089FA280(game, dest, element);
-                dest += 0x10u;
-            } while (source != last);
+                if (target != 0u) func_089FA280(game, target, element);
+                target += 0x10u;
+            } while (source != source_end);
         }
     }
 }
 
-GT_FUNCTION(0x08C124BCu, func_08C124BC, Void, (Game &game, Ptr<Object_089F9B34> a0, u32 a1, Ptr<Object_089F9B34> a2)) {
+// copies the 16-byte elements from `first` up to `end` to `destination`
+GT_FUNCTION(0x08C124BCu, func_08C124BC, Void, (Game &game, Ptr<Object_089F9B34> first, u32 end, Ptr<Object_089F9B34> destination)) {
     GT_FRAME(0x10u);
     {
-        u32 source = a0;
-        const u32 last = a1;
-        u32 dest = a2;
-        if (source != last) {
+        u32 source = first;
+        const u32 source_end = end;
+        u32 target = destination;
+        if (source != source_end) {
             do {
                 const Ptr<Object_089F9B34> element = source;
                 source += 0x10u;
-                if (dest != 0u) func_089FA280(game, dest, element);
-                dest += 0x10u;
-            } while (source != last);
+                if (target != 0u) func_089FA280(game, target, element);
+                target += 0x10u;
+            } while (source != source_end);
         }
     }
 }

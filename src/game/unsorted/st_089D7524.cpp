@@ -74,19 +74,19 @@ GT_FUNCTION(0x089DAD90u, func_089DAD90, Word, (Game &game)) {
     return func_089DA994(game, 0u, 0xFFFFu);
 }
 
-// Locks the 0x08CF5400 mutex, ORs flags into self+0x140 from the low bytes of a1/a2/a3 (0x400/0x800/0x1000),
+// Locks the 0x08CF5400 mutex, ORs flags into self+0x140 from the low bytes of the three switches (0x400/0x800/0x1000),
 // sets self+0x1BC to 1 when any is set, then unlocks and tail-calls 0x08B3457C.
-GT_FUNCTION(0x089DB14Cu, func_089DB14C, Word, (Game &game, Ptr<Object_089DB14C> self, u32 a1, u32 a2, u32 a3)) {
-    const u32 flags_a1 = a1 & 0xFFu;
-    const u32 flags_a2 = a2 & 0xFFu;
-    const u32 flags_a3 = a3 & 0xFFu;
+GT_FUNCTION(0x089DB14Cu, func_089DB14C, Word, (Game &game, Ptr<Object_089DB14C> self, u32 set_400, u32 set_800, u32 set_1000)) {
+    const u32 wants_400 = set_400 & 0xFFu;
+    const u32 wants_800 = set_800 & 0xFFu;
+    const u32 wants_1000 = set_1000 & 0xFFu;
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, &g_08CF5400);
-        if (flags_a1 != 0u) self->f140 |= 0x400u;
-        if (flags_a2 != 0u) self->f140 |= 0x800u;
-        if (flags_a3 != 0u) self->f140 |= 0x1000u;
-        if (flags_a1 != 0u || flags_a2 != 0u || flags_a3 != 0u) {
+        if (wants_400 != 0u) self->f140 |= 0x400u;
+        if (wants_800 != 0u) self->f140 |= 0x800u;
+        if (wants_1000 != 0u) self->f140 |= 0x1000u;
+        if (wants_400 != 0u || wants_800 != 0u || wants_1000 != 0u) {
             self->f1BC = 1u;
         }
     }

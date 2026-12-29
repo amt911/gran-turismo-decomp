@@ -283,13 +283,13 @@ GT_FUNCTION(0x088E8778u, func_088E8778, Word, (Game &game, Ptr<Object_088E7E94> 
     return 1u;
 }
 
-// func_088E884C(this, a, b, c) -> with the object (+0xC), not busy (+0x10) and shown (+0x2B4): the object's
-// virtual +0xCC(this + 0x2B0, a, b, c), kept in +0x11 and returned; else 0.
-GT_FUNCTION(0x088E884Cu, func_088E884C, Word, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088E884C_1> a1, u32 a2, u32 a3)) {
+// With the object (+0xC), not busy (+0x10) and shown (+0x2B4): the object's virtual +0xCC(this + 0x2B0, slot, key, list),
+// kept in +0x11 and returned; else 0.
+GT_FUNCTION(0x088E884Cu, func_088E884C, Word, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088E884C_1> slot, u32 key, u32 list)) {
     const Ptr<Object_088A3710> object = self->fC;
     if (object == 0u || self->f10 != 0u || self->f2B4 == 0u) return 0u;
     GT_FRAME(0x10u);
-    const u32 result = call_pointer(game, object->f0->fCC, {object, self + 688u, a1, a2, a3}).v0;
+    const u32 result = call_pointer(game, object->f0->fCC, {object, self + 688u, slot, key, list}).v0;
     self->f11 = result;
     return self->f11;
 }

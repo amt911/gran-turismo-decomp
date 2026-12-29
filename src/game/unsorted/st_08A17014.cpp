@@ -44,27 +44,27 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08A17014;
 
-// Four tests on the object (a1); each that answers non-zero sends the matching float (f12-f15) to 0x0896A9C4 through
-// its own pointer argument.
-GT_FUNCTION(0x08A17014u, func_08A17014, Void, (Game &game, Ptr<Vector4>, Ptr<Object_08808D54> object, float f0, float f1, float f2, float f3)) {
-    const float first = f0, second = f1;
-    const float third = f2, fourth = f3;
+// Four tests on the object; each that answers non-zero sends the matching float (x, y, width, height) to 0x0896A9C4
+// through its own pointer argument.
+GT_FUNCTION(0x08A17014u, func_08A17014, Void, (Game &game, Ptr<Vector4>, Ptr<Object_08808D54> object, float x, float y, float width, float height)) {
+    const float new_x = x, new_y = y;
+    const float new_width = width, new_height = height;
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     if (func_08966FB0(game, object) != 0u) {
-        local_0 = first;
+        local_0 = new_x;
         func_0896A9C4(game, object, &local_0, 0u, 0u, 0u);
     }
     if (func_08966FEC(game, object) != 0u) {
-        local_0 = second;
+        local_0 = new_y;
         func_0896A9C4(game, object, 0u, &local_0, 0u, 0u);
     }
     if (func_08967028(game, object) != 0u) {
-        local_0 = third;
+        local_0 = new_width;
         func_0896A9C4(game, object, 0u, 0u, &local_0, 0u);
     }
     if (func_08967064(game, object) != 0u) {
-        local_0 = fourth;
+        local_0 = new_height;
         func_0896A9C4(game, object, 0u, 0u, 0u, &local_0);
     }
 }
@@ -100,60 +100,60 @@ GT_FUNCTION(0x08A17C10u, func_08A17C10, Void, (Game &game, Ptr<Object_08A17C10> 
     object->f10 = 0u;
 }
 
-// Forwards five words (a1-t1) to 0x08966B20; the flag behind the holder (a0) swaps the second pair with the first.
-GT_FUNCTION(0x08A17CD8u, func_08A17CD8, Void, (Game &game, Ptr<Object_08A17CD8> holder, Ptr<Object_08808D54> subject, Ptr<u32> a2, Ptr<u32> a3, Ptr<u32> a4, Ptr<u32> a5)) {
-    const Ptr<u32> first_low = a2;
-    const Ptr<u32> first_high = a3;
-    const Ptr<u32> second_low = a4;
-    const Ptr<u32> second_high = a5;
+// Forwards four pointers to 0x08966B20; the flag behind the holder swaps the second pair with the first.
+GT_FUNCTION(0x08A17CD8u, func_08A17CD8, Void, (Game &game, Ptr<Object_08A17CD8> holder, Ptr<Object_08808D54> subject, Ptr<u32> out0, Ptr<u32> out1, Ptr<u32> out2, Ptr<u32> out3)) {
+    const Ptr<u32> first = out0;
+    const Ptr<u32> second = out1;
+    const Ptr<u32> third = out2;
+    const Ptr<u32> fourth = out3;
     const u32 swapped = holder->f0->f0;
     if (swapped == 0u) {
-        func_08966B20(game, subject, first_low, first_high, second_low, second_high);
+        func_08966B20(game, subject, first, second, third, fourth);
     } else {
-        func_08966B20(game, subject, second_low, second_high, first_low, first_high);
+        func_08966B20(game, subject, third, fourth, first, second);
     }
 }
 
-// Forwards five words (a1-t1) to 0x0896A35C; the flag behind the object (a0) swaps them in pairs: (a1, a3, a2, t1, t0).
-GT_FUNCTION(0x08A18010u, func_08A18010, Void, (Game &game, Ptr<Object_08A18010> object, Ptr<float> target, Ptr<float> a2, Ptr<float> a3, Ptr<float> a4, Ptr<float> a5)) {
-    const Ptr<float> first = a2;
-    const Ptr<float> second = a3;
-    const Ptr<float> third = a4;
-    const Ptr<float> fourth = a5;
-    const Ptr<u32> table = object->f0;
-    if (*table != 0u) {
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(target), second, first, fourth, third);
+// Forwards four pointers to 0x0896A35C; the flag behind the object swaps them in pairs: x with y, width with height.
+GT_FUNCTION(0x08A18010u, func_08A18010, Void, (Game &game, Ptr<Object_08A18010> object, Ptr<float> target, Ptr<float> x, Ptr<float> y, Ptr<float> width, Ptr<float> height)) {
+    const Ptr<float> x_out = x;
+    const Ptr<float> y_out = y;
+    const Ptr<float> width_out = width;
+    const Ptr<float> height_out = height;
+    const Ptr<u32> swapped = object->f0;
+    if (*swapped != 0u) {
+        func_0896A35C(game, pointer_cast<Object_08965BE0>(target), y_out, x_out, height_out, width_out);
     } else {
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(target), first, second, third, fourth);
+        func_0896A35C(game, pointer_cast<Object_08965BE0>(target), x_out, y_out, width_out, height_out);
     }
 }
 
-// Applies up to four optional float cells (a2, a3, t0, t1) to the target (a1), each behind its own test; the flag
-// behind the object (a0) swaps the cells in pairs.
-GT_FUNCTION(0x08A18270u, func_08A18270, Void, (Game &game, Ptr<Object_08A17B38> object, u32 target, u32 a2, u32 a3, u32 a4, u32 a5)) {
-    const u32 first = a2;
-    const u32 second = a3;
-    const u32 third = a4;
-    const u32 fourth = a5;
+// Applies up to four optional float cells (x, y, width, height) to the target, each behind its own test; the flag
+// behind the object swaps the cells in pairs.
+GT_FUNCTION(0x08A18270u, func_08A18270, Void, (Game &game, Ptr<Object_08A17B38> object, u32 target, u32 x_cell, u32 y_cell, u32 width_cell, u32 height_cell)) {
+    const u32 x = x_cell;
+    const u32 y = y_cell;
+    const u32 width = width_cell;
+    const u32 height = height_cell;
     GT_FRAME(0x30u);
-    const Ptr<Object_08A17D24_answer> table = object->f0;
-    const bool swapped = table->f0 != 0u;
-    apply_cell_579(game.rt, game.ctx, 0x08966FB0u, target, swapped ? second : first, 0u, frame.at(0u));
-    apply_cell_579(game.rt, game.ctx, 0x08966FECu, target, swapped ? first : second, 1u, frame.at(0u));
-    apply_cell_579(game.rt, game.ctx, 0x08967028u, target, swapped ? fourth : third, 2u, frame.at(0u));
-    apply_cell_579(game.rt, game.ctx, 0x08967064u, target, swapped ? third : fourth, 3u, frame.at(0u));
+    const Ptr<Object_08A17D24_answer> answer = object->f0;
+    const bool swapped = answer->f0 != 0u;
+    apply_cell_579(game.rt, game.ctx, 0x08966FB0u, target, swapped ? y : x, 0u, frame.at(0u));
+    apply_cell_579(game.rt, game.ctx, 0x08966FECu, target, swapped ? x : y, 1u, frame.at(0u));
+    apply_cell_579(game.rt, game.ctx, 0x08967028u, target, swapped ? height : width, 2u, frame.at(0u));
+    apply_cell_579(game.rt, game.ctx, 0x08967064u, target, swapped ? width : height, 3u, frame.at(0u));
 }
 
-// 0x08A18270 with four float values (f12-f15) instead of cells: they are stored on the stack and passed by address.
-GT_FUNCTION(0x08A1845Cu, func_08A1845C, Void, (Game &game, Ptr<Object_08A17B38> object, Ptr<Object_08808D54> target, float f0, float f1, float f2, float f3)) {
+// 0x08A18270 with four float values instead of cells: they are stored on the stack and passed by address.
+GT_FUNCTION(0x08A1845Cu, func_08A1845C, Void, (Game &game, Ptr<Object_08A17B38> object, Ptr<Object_08808D54> target, float x, float y, float width, float height)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
-    local_0 = f0;
-    local_4 = f1;
-    local_8 = f2;
-    put_float(game, frame.at(0xCu), f3);
+    local_0 = x;
+    local_4 = y;
+    local_8 = width;
+    put_float(game, frame.at(0xCu), height);
     func_08A18270(game, object, target, address_of(local_0), address_of(local_4), address_of(local_8), frame.at(0xCu));
 }
 

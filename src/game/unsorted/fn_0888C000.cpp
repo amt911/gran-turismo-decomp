@@ -407,9 +407,9 @@ GT_FUNCTION(0x0888EC10u, func_0888EC10, Void, (Game &game, Ptr<Object_0888EC10> 
 }
 
 // func_0888F374(holder) -> func_0888EE48(holder->+0).
-GT_FUNCTION(0x0888F374u, func_0888F374, Word, (Game &game, Ptr<Object_0888F374> a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x0888F374u, func_0888F374, Word, (Game &game, Ptr<Object_0888F374> holder, u32 first, u32 second)) {
     GT_FRAME(0x10u);
-    return func_0888EE48(game, a0->f0, a1, a2);
+    return func_0888EE48(game, holder->f0, first, second);
 }
 
 // func_0888F3CC with other constants:

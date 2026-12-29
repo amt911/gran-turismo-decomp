@@ -583,9 +583,17 @@ GT_FUNCTION(0x089FB954u, func_089FB954, Void, (Game &game, Ptr<Object_089A2528> 
     self->f0 = kVtable79C0;
 }
 
-// func_089FB990(self): grows a size from the chain of children starting at self[0xF8] (nothing when func_08968DE4(self), called after func_08A00AB0(), answers 0). x = y = 0.0f; for each child c (c = func_08965BCC(c) until it answers 0) with func_08A00448(self, c) non-zero: func_0896B7AC(c, sp + 0x10, sp + 0x14) and func_08966B20(c, sp, sp + 4, sp + 8, sp + 0xC) fill two floats and four words; w = sp[0x10] + (float)(sp[0] + sp[4]) and h = sp[0x14] + (float)(sp[8] + sp[0xC]); by kind = func_089670A0(c): 1 and 2 add w to x and raise y to h when y < h; 0 and 3 raise x to w when x < w and add h to y; any other kind leaves both; then func_08966BF0(c; f12 = x, f13 = y). After the chain, when 0 < x or 0 < y, func_08A0D048(self, sp, sp + 4, sp + 8, sp + 0xC) adds (float)(sp[0] + sp[4]) to x and (float)(sp[8] + sp[0xC]) to y; finally func_08966CF0(self; f12 = x, f13 = y).
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (child != 0u) {`; `if (call_set(rt, ctx, 0x08A00448u, {self, child}) != 0u) {`; `if (kind == 1u || kind == 2u) {`; `if (f20 < h) f20 = h;`; `else if (kind == 0u || kind == 3u) {`; `if (0.0f < f21 || 0.0f < f20) {`.
-GT_FUNCTION(0x089FB990u, func_089FB990, Void, (Game &game, Ptr<Object_089FB990> self, Ptr<Object_08809BB0_1> a1)) {
+// func_089FB990(self): grows a size from the chain of children starting at self[0xF8] (nothing when func_08968DE4(self), called after func_08A00AB0(),
+// answers 0). x = y = 0.0f; for each child c (c = func_08965BCC(c) until it answers 0) with func_08A00448(self, c) non-zero:
+// func_0896B7AC(c, sp + 0x10, sp + 0x14) and func_08966B20(c, sp, sp + 4, sp + 8, sp + 0xC) fill two floats and four words;
+// w = sp[0x10] + (float)(sp[0] + sp[4]) and h = sp[0x14] + (float)(sp[8] + sp[0xC]); by kind = func_089670A0(c): 1 and 2 add w to x and raise y to h
+// when y < h; 0 and 3 raise x to w when x < w and add h to y; any other kind leaves both; then func_08966BF0(c, x, y). After the chain, when 0 < x or
+// 0 < y, func_08A0D048(self, sp, sp + 4, sp + 8, sp + 0xC) adds (float)(sp[0] + sp[4]) to x and (float)(sp[8] + sp[0xC]) to y; finally
+// func_08966CF0(self, x, y).
+// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only
+// review, branch targets and delay slots included): `if (child != 0u) {`; `if (call_set(rt, ctx, 0x08A00448u, {self, child}) != 0u) {`;
+// `if (kind == 1u || kind == 2u) {`; `if (f20 < h) f20 = h;`; `else if (kind == 0u || kind == 3u) {`; `if (0.0f < f21 || 0.0f < f20) {`.
+GT_FUNCTION(0x089FB990u, func_089FB990, Void, (Game &game, Ptr<Object_089FB990> self, Ptr<Object_08809BB0_1> arg)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -593,44 +601,44 @@ GT_FUNCTION(0x089FB990u, func_089FB990, Void, (Game &game, Ptr<Object_089FB990> 
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(float, local_10, 0x10u);
     GT_LOCAL(float, local_14, 0x14u);
-    func_08A00AB0(game, pointer_cast<Object_08A00AB0>(self), a1);
+    func_08A00AB0(game, pointer_cast<Object_08A00AB0>(self), arg);
     if (func_08968DE4(game, pointer_cast<Object_08968DE4>(self)) == 0u) return;
-    float f20 = 0.0f, f21 = 0.0f;
-    const auto whole = [&](Ptr<Object_089FB990_at_whole> at) { return static_cast<float>(signed_of(at->f0 + at->f4)); };
+    float total_height = 0.0f, total_width = 0.0f;
+    const auto whole = [&](Ptr<Object_089FB990_at_whole> pair) { return static_cast<float>(signed_of(pair->f0 + pair->f4)); };
     Ptr<Object_08808D54> child = self->fF8;
     if (child != 0u) {
         for (;;) {
             if (func_08A00448(game, pointer_cast<Object_08965BE0>(self), pointer_cast<Object_08965BE0>(child)) != 0u) {
                 func_0896B7AC(game, pointer_cast<Object_08965BE0>(child), &local_10, &local_14);
                 func_08966B20(game, child, &local_0, &local_4, &local_8, &local_C);
-                const float f1 = local_14;
-                const float f3 = whole(pointer_cast<Object_089FB990_at_whole>(&local_0));
-                const float f2 = whole(pointer_cast<Object_089FB990_at_whole>(&local_8));
-                const float f0 = local_10;
-                const float h = f2 + f1;
-                const float w = f3 + f0;
-                local_14 = h;
-                local_10 = w;
+                const float inner_height = local_14;
+                const float extra_width = whole(pointer_cast<Object_089FB990_at_whole>(&local_0));
+                const float extra_height = whole(pointer_cast<Object_089FB990_at_whole>(&local_8));
+                const float inner_width = local_10;
+                const float height = extra_height + inner_height;
+                const float width = extra_width + inner_width;
+                local_14 = height;
+                local_10 = width;
                 const u32 kind = func_089670A0(game, child);
                 if (kind == 1u || kind == 2u) {
-                    f21 = f21 + w;
-                    if (f20 < h) f20 = h;
+                    total_width = total_width + width;
+                    if (total_height < height) total_height = height;
                 } else if (kind == 0u || kind == 3u) {
-                    if (f21 < w) f21 = w;
-                    f20 = f20 + h;
+                    if (total_width < width) total_width = width;
+                    total_height = total_height + height;
                 }
-                func_08966BF0(game, child, f21, f20);
+                func_08966BF0(game, child, total_width, total_height);
             }
             child = func_08965BCC(game, child);
             if (child == 0u) break;
         }
-        if (0.0f < f21 || 0.0f < f20) {
+        if (0.0f < total_width || 0.0f < total_height) {
             func_08A0D048(game, self, address_of(local_0), address_of(local_4), address_of(local_8), address_of(local_C));
-            f21 = f21 + whole(pointer_cast<Object_089FB990_at_whole>(&local_0));
-            f20 = f20 + whole(pointer_cast<Object_089FB990_at_whole>(&local_8));
+            total_width = total_width + whole(pointer_cast<Object_089FB990_at_whole>(&local_0));
+            total_height = total_height + whole(pointer_cast<Object_089FB990_at_whole>(&local_8));
         }
     }
-    func_08966CF0(game, pointer_cast<Object_08965BE0>(self), f21, f20);
+    func_08966CF0(game, pointer_cast<Object_08965BE0>(self), total_width, total_height);
 }
 
 // func_089FBC08(self, parent): lays out the children of a box widget (func_089673F4; otherwise func_08A01C30 only).

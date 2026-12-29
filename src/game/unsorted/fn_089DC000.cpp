@@ -776,22 +776,19 @@ GT_FUNCTION(0x089DFA9Cu, func_089DFA9C, Float, (Game &)) {
 }
 
 // func_089DFAAC / func_089DFAC0(this, int *a, int *b): the byte pairs at +0x208 / +0x20A.
-GT_FUNCTION(0x089DFAACu, func_089DFAAC, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<Object_089DFAAC_1> a1, Ptr<u32> a2)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = a0->f208;
-    a1->f0 = answer;
-    kept_v1 = a0->f209;
-    *a2 = kept_v1;
+GT_FUNCTION(0x089DFAACu, func_089DFAAC, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_089DFAAC_1> first_out, Ptr<u32> second_out)) {
+    const u32 first = self->f208;
+    first_out->f0 = first;
+    const u32 second = self->f209;
+    *second_out = second;
 }
 
-GT_FUNCTION(0x089DFAC0u, func_089DFAC0, Void, (Game &game, Ptr<Object_08808D54> a0, Ptr<Object_089DFAC0_1> a1, Ptr<u32> a2)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = a0->f20A;
-    a1->f0 = answer;
-    kept_v1 = a0->f20B;
-    *a2 = kept_v1;
+// The byte pair at +0x20A.
+GT_FUNCTION(0x089DFAC0u, func_089DFAC0, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_089DFAC0_1> first_out, Ptr<u32> second_out)) {
+    const u32 first = self->f20A;
+    first_out->f0 = first;
+    const u32 second = self->f20B;
+    *second_out = second;
 }
 
 } // namespace gt::game

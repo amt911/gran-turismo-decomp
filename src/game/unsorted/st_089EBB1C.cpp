@@ -98,19 +98,19 @@ static u32 rebuild_child_353(Game &game, u32 self, u32 name, u32 create, u32 fir
     return func_08B8A004(game, self, table_08CF6F24, second_handler);
 }
 
-// Property accessor (destination string, -, mode, text): mode 0 reads through 0x089E4D5C, mode 1 writes through 0x089EBB00.
-GT_FUNCTION(0x089EBB1Cu, func_089EBB1C, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    return access_property_353(game, a0, a1, a2, a3, 0x089E4D5Cu, 0x089EBB00u);
+// Property accessor (destination string, source, mode, text): mode 0 reads through 0x089E4D5C, mode 1 writes through 0x089EBB00.
+GT_FUNCTION(0x089EBB1Cu, func_089EBB1C, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 text)) {
+    return access_property_353(game, destination, source, mode, text, 0x089E4D5Cu, 0x089EBB00u);
 }
 
-// Property accessor (destination string, -, mode, text): mode 0 reads through 0x089E4D88, mode 1 writes through 0x089EBC08.
-GT_FUNCTION(0x089EBC24u, func_089EBC24, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    return access_property_353(game, a0, a1, a2, a3, 0x089E4D88u, 0x089EBC08u);
+// Property accessor (destination string, source, mode, text): mode 0 reads through 0x089E4D88, mode 1 writes through 0x089EBC08.
+GT_FUNCTION(0x089EBC24u, func_089EBC24, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 text)) {
+    return access_property_353(game, destination, source, mode, text, 0x089E4D88u, 0x089EBC08u);
 }
 
-// Property accessor (destination string, -, mode, text): mode 0 reads through 0x089E4DB4, mode 1 writes through 0x089EBD10.
-GT_FUNCTION(0x089EBD2Cu, func_089EBD2C, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    return access_property_353(game, a0, a1, a2, a3, 0x089E4DB4u, 0x089EBD10u);
+// Property accessor (destination string, source, mode, text): mode 0 reads through 0x089E4DB4, mode 1 writes through 0x089EBD10.
+GT_FUNCTION(0x089EBD2Cu, func_089EBD2C, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 text)) {
+    return access_property_353(game, destination, source, mode, text, 0x089E4DB4u, 0x089EBD10u);
 }
 
 // Destructor of `self`: frees the vector at +0x14, releases the holder at +0x10 and the strings at +8 and +4, then the base.

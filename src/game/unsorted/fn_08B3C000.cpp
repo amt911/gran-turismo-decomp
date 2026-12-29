@@ -134,10 +134,10 @@ GT_FUNCTION(0x08B3E5A4u, func_08B3E5A4, Void, (Game &game, Ptr<Object_08B3E5A4> 
     func_08B2CE7C(game, self->f5C, p4);
 }
 
-GT_FUNCTION(0x08B3E64Cu, func_08B3E64C, Void, (Game &game, Ptr<Object_08B3E280> a0, u32 a1, u32 a2, u32 a3)) {
-    a0->f54 = a3;
-    a0->f2C = a1;
-    a0->f30 = a2;
+GT_FUNCTION(0x08B3E64Cu, func_08B3E64C, Void, (Game &game, Ptr<Object_08B3E280> self, u32 value_2c, u32 value_30, u32 value_54)) {
+    self->f54 = value_54;
+    self->f2C = value_2c;
+    self->f30 = value_30;
 }
 
 GT_FUNCTION(0x08B3E70Cu, func_08B3E70C, Void, (Game &)) {
@@ -176,10 +176,10 @@ GT_FUNCTION(0x08B3E744u, func_08B3E744, Void, (Game &game, Ptr<Object_08B3E744> 
     dst->f9 = 0u;
 }
 
-GT_FUNCTION(0x08B3E778u, func_08B3E778, Void, (Game &game, Ptr<Object_08B3E778> a0, u32 a1, u32 a2, Ptr<Object_088EAA34> a3)) {
-    a0->f14 = a3;
-    a0->fC = a1;
-    a0->f10 = a2;
+GT_FUNCTION(0x08B3E778u, func_08B3E778, Void, (Game &game, Ptr<Object_08B3E778> self, u32 name, u32 second_name, Ptr<Object_088EAA34> object)) {
+    self->f14 = object;
+    self->fC = name;
+    self->f10 = second_name;
 }
 
 // Copies a 0x12-byte record a1 -> a0 (halfwords at 0 and 2 and 0x10, bytes at 4 and 5, words at 8 and 0xC), calls 0x08B3F7CC
@@ -598,14 +598,14 @@ GT_FUNCTION(0x08B3FA98u, func_08B3FA98, Void, (Game &game, Ptr<Object_08B3F7CC> 
     func_08B3F7A8(game, pointer_cast<Object_08B3F7A8>(self));
 }
 
-// 0x08B3FB28 (a0 = table, a1, a2 = key halfword): the key is a2 with its two bytes swapped (wsbh); lookup 0x08B3FAC4(a0, a1, a2);
-// v0 = 1 when found and the halfword at +2 of a0 equals the swapped key, else 0.
-GT_FUNCTION(0x08B3FB28u, func_08B3FB28, Word, (Game &game, Ptr<Object_08B3F7CC> a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    const u32 key = ((a2 & 0xFFu) << 8) | ((a2 >> 8) & 0xFFu);
+// The wanted key is the low halfword of `key` with its two bytes swapped; the lookup is func_08B3FAC4. The answer is 1 when it finds something and the
+// halfword at +2 of `table` equals the swapped key, else 0.
+GT_FUNCTION(0x08B3FB28u, func_08B3FB28, Word, (Game &game, Ptr<Object_08B3F7CC> table, u32 enabled, u32 key, u32 extra_1, u32 extra_2, u32 extra_3, u32 extra_4, u32 extra_5)) {
+    const u32 swapped_key = ((key & 0xFFu) << 8) | ((key >> 8) & 0xFFu);
     GT_FRAME(0x10u);
-    const u32 found = func_08B3FAC4(game, a0, a1, a2, a3, a4, a5, a6, a7);
+    const u32 found = func_08B3FAC4(game, table, enabled, key, extra_1, extra_2, extra_3, extra_4, extra_5);
     u32 result = 0u;
-    if (found != 0u && static_cast<u32>(a0->f2) == key) result = 1u;
+    if (found != 0u && static_cast<u32>(table->f2) == swapped_key) result = 1u;
     return result;
 }
 

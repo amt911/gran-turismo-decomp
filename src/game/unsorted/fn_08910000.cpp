@@ -131,62 +131,63 @@ GT_FUNCTION(0x089101F0u, func_089101F0, Void, (Game &game, Ptr<Object_089101F0> 
 }
 
 // Registers one 0x40-byte record from the table, then the same record on the second chain.
-GT_FUNCTION(0x089104C8u, func_089104C8, Word, (Game &game, Ptr<u8> s3, u32 s2, Ptr<u8> s6)) {
+GT_FUNCTION(0x089104C8u, func_089104C8, Word, (Game &game, Ptr<u8> dst, u32 size, Ptr<u8> source)) {
     GT_FRAME(0x50u);
     const u32 sp = frame.at(0u);
-    const Ptr<u32> s4 = sp + 0xCu;
-    const Ptr<u32> s7 = sp + 0x10u;
+    const Ptr<u32> primary_holder = sp + 0xCu;
+    const Ptr<u32> secondary_holder = sp + 0x10u;
     bool ok = false;
 
-    func_08A9FA9C(game, s4, text_08CA17F8);
+    func_08A9FA9C(game, primary_holder, text_08CA17F8);
     if (word(game, sp + 0xCu) != 0u) {
-        func_08A810F4(game, s7, s4);
+        func_08A810F4(game, secondary_holder, primary_holder);
         if (word(game, sp + 0x10u) != 0u) {
-            const u32 s0 = sp + 0x8u;
-            func_08B85EB8(game, s0, s6, sp + 0x1u);
-            const Ptr<u32> s5 = sp + 0x14u;
-            func_08A6D2D4(game, s5, s0);
-            const u32 a0v = word(game, sp + 0x8u);
-            if (a0v - 0xCu != &g_08D74FD0) {
-                if (static_cast<s32>(func_08B60804(game, a0v - 0x4u, 0xFFFFFFFFu)) <= 0) {
-                    func_08B8542C(game, a0v - 0xCu);
+            const u32 source_string = sp + 0x8u;
+            func_08B85EB8(game, source_string, source, sp + 0x1u);
+            const Ptr<u32> argument = sp + 0x14u;
+            func_08A6D2D4(game, argument, source_string);
+            // release the temporary string's shared buffer
+            const u32 characters = word(game, sp + 0x8u);
+            if (characters - 0xCu != &g_08D74FD0) {
+                if (static_cast<s32>(func_08B60804(game, characters - 0x4u, 0xFFFFFFFFu)) <= 0) {
+                    func_08B8542C(game, characters - 0xCu);
                 }
             }
-            const Ptr<Object_089104C8_s1> s1 = word(game, sp + 0x10u);
-            if (s1 == 0u) {
+            const Ptr<Object_089104C8_s1> object = word(game, sp + 0x10u);
+            if (object == 0u) {
                 gt_core_null_object_check(game);
             }
-            const u32 fn = s1->f0->f9C;
-            call_address(game, fn, {sp + 0x4u, s1, s5});
-            gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(s4), word(game, sp + 0x4u));
+            const u32 method = object->f0->f9C;
+            call_address(game, method, {sp + 0x4u, object, argument});
+            gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(primary_holder), word(game, sp + 0x4u));
             gt_core_holder_destroy(game, sp + 0x4u);
             if (word(game, sp + 0xCu) != 0u) {
-                const Ptr<u32> s1b = sp + 0x18u;
-                func_08A6C410(game, s1b, s4);
-                const Ptr<Object_08A6BFFC> p = word(game, sp + 0x18u);
-                if (p == 0u) {
+                const Ptr<u32> primary_copy = sp + 0x18u;
+                func_08A6C410(game, primary_copy, primary_holder);
+                const Ptr<Object_08A6BFFC> record = word(game, sp + 0x18u);
+                if (record == 0u) {
                     gt_core_null_object_check(game);
                 }
-                const Ptr<u8> v = func_08A6BFFC(game, p);
-                func_08B7C830(game, s3, v, s2);
-                put8(game, s3 + s2 - 1u, 0u);
-                gt_core_holder_destroy(game, s1b);
-                gt_core_holder_destroy(game, s5);
-                gt_core_holder_destroy(game, s7);
+                const Ptr<u8> text = func_08A6BFFC(game, record);
+                func_08B7C830(game, dst, text, size);
+                put8(game, dst + size - 1u, 0u);
+                gt_core_holder_destroy(game, primary_copy);
+                gt_core_holder_destroy(game, argument);
+                gt_core_holder_destroy(game, secondary_holder);
                 ok = true;
             } else {
-                gt_core_holder_destroy(game, s5);
-                gt_core_holder_destroy(game, s7);
+                gt_core_holder_destroy(game, argument);
+                gt_core_holder_destroy(game, secondary_holder);
             }
         } else {
-            gt_core_holder_destroy(game, s7);
+            gt_core_holder_destroy(game, secondary_holder);
         }
     }
     if (!ok) {
-        func_08B7C830(game, s3, s6, s2);
-        put8(game, s3 + s2 - 1u, 0u);
+        func_08B7C830(game, dst, source, size);
+        put8(game, dst + size - 1u, 0u);
     }
-    gt_core_holder_destroy(game, s4);
+    gt_core_holder_destroy(game, primary_holder);
     return ok ? 1u : 0u;
 }
 
@@ -717,8 +718,8 @@ GT_FUNCTION(0x08911B80u, func_08911B80, Void, (Game &game, Ptr<Object_08911594_1
     release_block(game, local_0.f4);
 }
 
-GT_FUNCTION(0x08911D80u, func_08911D80, Void, (Game &game, Ptr<Object_0891126C> self, Ptr<Object_0889C2C0_5> a1, Ptr<Object_0889C2C0_2> a2, u32 a3)) {
-    func_08911B80(game, self->f0, a1, a2, a3);
+GT_FUNCTION(0x08911D80u, func_08911D80, Void, (Game &game, Ptr<Object_0891126C> self, Ptr<Object_0889C2C0_5> first_option, Ptr<Object_0889C2C0_2> second_option, u32 source)) {
+    func_08911B80(game, self->f0, first_option, second_option, source);
 }
 
 // Calls 0x08911D88 with the caller's arguments. Then, when the word at a1 is set and the word at +4 of a2 is set, tail-calls the

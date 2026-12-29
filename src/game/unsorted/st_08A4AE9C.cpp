@@ -131,14 +131,15 @@ GT_FUNCTION(0x08A4CD1Cu, func_08A4CD1C, Void, (Game &game, Ptr<Object_08A4CD1C> 
     object->f98 = buffer;
 }
 
-// Dispatches on the low byte of a3: non-zero goes to 0x08A4E634, zero to 0x08A4E58C; t0's low byte is passed on.
-GT_FUNCTION(0x08A4CFCCu, func_08A4CFCC, Void, (Game &game, Ptr<Object_08A4CDD8> a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    const u32 wide = a3 & 0xFFu;
-    const u32 flag = a4 & 0xFFu;
-    if (wide != 0u) {
-        func_08A4E634(game, a0, a1, a2, flag);
+// Prints `text` with `value` (0x08A4E634) when the low byte of `style` is not zero, without it (0x08A4E58C) when it is;
+// the low byte of `measure_only` is passed on.
+GT_FUNCTION(0x08A4CFCCu, func_08A4CFCC, Void, (Game &game, Ptr<Object_08A4CDD8> printer, u32 text, u32 value, u32 style, u32 measure_only)) {
+    const u32 with_value = style & 0xFFu;
+    const u32 measure_flag = measure_only & 0xFFu;
+    if (with_value != 0u) {
+        func_08A4E634(game, printer, text, value, measure_flag);
     } else {
-        func_08A4E58C(game, a0, a1, flag);
+        func_08A4E58C(game, printer, text, measure_flag);
     }
 }
 

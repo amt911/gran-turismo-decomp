@@ -488,13 +488,12 @@ GT_FUNCTION(0x08B025D4u, func_08B025D4, Void, (Game &game, Ptr<Object_08AFD994_1
     ring->f4 = count;
 }
 
-// 0x08B02FA4: tail-calls 0x08B02F64 with a1 / a2 the signed halves at a1 + 0xEA / a2 + 0xEA, scaled by 6 and
-// added to the table at a0 + 0x7C.
-GT_FUNCTION(0x08B02FA4u, func_08B02FA4, Word, (Game &game, Ptr<Object_08AFD994_1> a0, Ptr<Object_08AFD524> a1, Ptr<Object_08AFD524> a2, Ptr<Object_08AFD524> a3, Ptr<Object_08B02F64_4> a4, Ptr<Object_08AFD524> a5, Ptr<Object_08AFD524> a6, Ptr<Object_08AFD994_1> a7)) {
-    const Ptr<Object_08C470A4> table = a0->f60.f1C;
-    const u32 first = static_cast<u32>(static_cast<s32>(static_cast<s16>(a1->fEA))) * 6u;
-    const u32 second = static_cast<u32>(static_cast<s32>(static_cast<s16>(a2->fEA))) * 6u;
-    return func_08B02F64(game, a0, table + first, table + second, a3, a4, a5, a6, a7);
+// func_08B02F64 with the two entries of the owner's table (6 elements each) that the objects' signed halfwords at +0xEA select
+GT_FUNCTION(0x08B02FA4u, func_08B02FA4, Word, (Game &game, Ptr<Object_08AFD994_1> owner, Ptr<Object_08AFD524> first, Ptr<Object_08AFD524> second, Ptr<Object_08AFD524> fourth, Ptr<Object_08B02F64_4> fifth, Ptr<Object_08AFD524> sixth, Ptr<Object_08AFD524> seventh, Ptr<Object_08AFD994_1> eighth)) {
+    const Ptr<Object_08C470A4> table = owner->f60.f1C;
+    const u32 first_offset = static_cast<u32>(static_cast<s32>(static_cast<s16>(first->fEA))) * 6u;
+    const u32 second_offset = static_cast<u32>(static_cast<s32>(static_cast<s16>(second->fEA))) * 6u;
+    return func_08B02F64(game, owner, table + first_offset, table + second_offset, fourth, fifth, sixth, seventh, eighth);
 }
 
 // 0x08B0305C: the first call's answer becomes the second argument of the tail call (a0 = this, a2/a3 pass through).
@@ -565,19 +564,19 @@ GT_FUNCTION(0x08B03170u, func_08B03170, Word, (Game &game, Ptr<Object_08B03170> 
     return best_index;
 }
 
-// 0x08B03408(dst, a1, source): copies a float3 into the stack's first three slots, appends 1.0f and calls func_08B03170.
-GT_FUNCTION(0x08B03408u, func_08B03408, Word, (Game &game, Ptr<Object_08B03170> a0, Ptr<Object_08B03408_1> a1, Ptr<Object_08B03408_2> source, Ptr<float> a3)) {
+// Copies the three words of `source` into a four-part vector on the stack, with 1.0f as the fourth, and calls func_08B03170 with it.
+GT_FUNCTION(0x08B03408u, func_08B03408, Word, (Game &game, Ptr<Object_08B03170> object, Ptr<Object_08B03408_1> owner, Ptr<Object_08B03408_2> source, Ptr<float> out)) {
     const u32 x = source->f0;
     const u32 y = source->f4;
     const u32 z = source->f8;
     {
         GT_FRAME(0x20u);
-        GT_LOCAL(Vector4, local_0, 0u);
-        bits(local_0.x) = x;
-        bits(local_0.y) = y;
-        bits(local_0.z) = z;
-        bits(local_0.w) = 0x3F800000u;
-        return func_08B03170(game, a0, address_of(a1->f0), &local_0, a3);
+        GT_LOCAL(Vector4, position, 0u);
+        bits(position.x) = x;
+        bits(position.y) = y;
+        bits(position.z) = z;
+        bits(position.w) = 0x3F800000u;
+        return func_08B03170(game, object, address_of(owner->f0), &position, out);
     }
 }
 
@@ -585,9 +584,9 @@ GT_FUNCTION(0x08B039F0u, func_08B039F0, Word, (Game &game, Ptr<Object_08B039F0> 
     return func_08B05500(game, self->f0);
 }
 
-// func_08B039F8(this): func_08B05DC4(the object +0x0 + 0xC8) (tail call).
-GT_FUNCTION(0x08B039F8u, func_08B039F8, Void, (Game &game, Ptr<Object_08B039F8> a0, u32 a1, u32 a2)) {
-    func_08B05DC4(game, address_of(a0->f0->fC8), a1, a2);
+// func_08B05DC4 on the part at +0xC8 of the object that +0x0 points to.
+GT_FUNCTION(0x08B039F8u, func_08B039F8, Void, (Game &game, Ptr<Object_08B039F8> self, u32 first, u32 second)) {
+    func_08B05DC4(game, address_of(self->f0->fC8), first, second);
 }
 
 GT_FUNCTION(0x08B03A04u, func_08B03A04, Void, (Game &game, Ptr<Object_088A386C_1> self, u32 a1)) {

@@ -19,38 +19,39 @@ struct Dbl {
 
 } // namespace
 
-GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 lx, u32 hx, u32 ly, u32 hy)) {
-    const u32 ix = hx & 0x7FFFFFFFu;
-    const u32 iy = hy & 0x7FFFFFFFu;
-    const Dbl x{lx, hx};
-    const Dbl y{ly, hy};
+// x to the power of y, in double precision done by calls
+GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 x_low, u32 x_high, u32 y_low, u32 y_high)) {
+    const u32 x_magnitude = x_high & 0x7FFFFFFFu;
+    const u32 y_magnitude = y_high & 0x7FFFFFFFu;
+    const Dbl x{x_low, x_high};
+    const Dbl y{y_low, y_high};
     Dbl answer{};
     bool to_sqrt = false;
     {
         GT_FRAME(0x90u);
         const auto load = [&](Ptr<Object_08B685B0_address_load> address) { return Dbl{address->f0, address->f4}; };
         const auto op2 = [&](u32 target, const Dbl &a, const Dbl &b) {
-            const GuestResult r = call_address(game, target, {a.lo, a.hi, b.lo, b.hi});
-            return Dbl{r.v0, r.v1};
+            const GuestResult result = call_address(game, target, {a.lo, a.hi, b.lo, b.hi});
+            return Dbl{result.v0, result.v1};
         };
         const auto add = [&](const Dbl &a, const Dbl &b) { return op2(0x08B71328u, a, b); };
         const auto sub = [&](const Dbl &a, const Dbl &b) { return op2(0x08B712B0u, a, b); };
         const auto mul = [&](const Dbl &a, const Dbl &b) { return op2(0x08B71394u, a, b); };
         const auto divd = [&](const Dbl &a, const Dbl &b) { return op2(0x08B71720u, a, b); };
         const auto absd = [&](const Dbl &a) {
-            const u64 r = func_08B6E268(game, a.lo, a.hi);
-            return Dbl{static_cast<u32>(r), static_cast<u32>(r >> 32)};
+            const u64 result = func_08B6E268(game, a.lo, a.hi);
+            return Dbl{static_cast<u32>(result), static_cast<u32>(result >> 32)};
         };
         const auto from_int = [&](s32 value) {
-            const u64 r = func_08B71CE0(game, static_cast<u32>(value));
-            return Dbl{static_cast<u32>(r), static_cast<u32>(r >> 32)};
+            const u64 result = func_08B71CE0(game, static_cast<u32>(value));
+            return Dbl{static_cast<u32>(result), static_cast<u32>(result >> 32)};
         };
         const auto compare = [&](u32 target, const Dbl &a, const Dbl &b) {
             return static_cast<s32>(call_address(game, target, {a.lo, a.hi, b.lo, b.hi}).v0);
         };
         const auto scalbn = [&](const Dbl &a, s32 exponent) {
-            const u64 r = func_08B6E74C(game, a.lo, a.hi, static_cast<u32>(exponent));
-            return Dbl{static_cast<u32>(r), static_cast<u32>(r >> 32)};
+            const u64 result = func_08B6E74C(game, a.lo, a.hi, static_cast<u32>(exponent));
+            return Dbl{static_cast<u32>(result), static_cast<u32>(result >> 32)};
         };
         const auto negated = [](const Dbl &a) { return Dbl{a.lo, a.hi ^ 0x80000000u}; };
 
@@ -90,95 +91,95 @@ GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 lx, u32 hx,
 
         u32 yisint = 0;
 
-        // The tail every non-early answer goes through: (t1 + t2) as the log2 of |x|, times y, then 2**that.
-        // t1 is passed with its low word already cleared, as the original does before its first use.
-        const auto finish = [&](const Dbl &t1z, const Dbl &t2) -> Dbl {
+        // The tail every non-early answer goes through: (log_high + log_low) as the log2 of |x|, times y, then 2 to that.
+        // log_high is passed with its low word already cleared, as the original does before its first use.
+        const auto finish = [&](const Dbl &log_high, const Dbl &log_low) -> Dbl {
             // (-1)**y is -1 for an odd integer y and x < 0; the original packs that test into one word.
-            const u32 sign_word = (hx >> 31) - 1u;  // 0 when x < 0, all ones otherwise
-            const Dbl s = ((sign_word | (yisint - 1u)) != 0u) ? one : neg_one;
-            const Dbl y1{0u, hy};  // y with its low word cleared
-            const Dbl p_l = add(mul(t1z, sub(y, y1)), mul(t2, y));
-            Dbl p_h = mul(t1z, y1);
-            Dbl z = add(p_l, p_h);
-            if (static_cast<s32>(z.hi) > 0x408FFFFF) {  // z >= 1024: overflow
-                if (((z.hi - 0x40900000u) | z.lo) != 0u) return mul(mul(s, huge), huge);
-                if (compare(0x08B71A90u, add(p_l, ovt), sub(z, p_h)) > 0) return mul(mul(s, huge), huge);
-            } else if ((z.hi & 0x7FFFFFFFu) >= 0x4090CC00u) {  // z <= -1075: underflow
-                if (((z.hi - 0xC090CC00u) | z.lo) != 0u) return mul(mul(s, tiny), tiny);
-                if (compare(0x08B71C58u, p_l, sub(z, p_h)) <= 0) return mul(mul(s, tiny), tiny);
+            const u32 sign_word = (x_high >> 31) - 1u;  // 0 when x < 0, all ones otherwise
+            const Dbl sign = ((sign_word | (yisint - 1u)) != 0u) ? one : neg_one;
+            const Dbl y_top{0u, y_high};  // y with its low word cleared
+            const Dbl product_low = add(mul(log_high, sub(y, y_top)), mul(log_low, y));
+            const Dbl product_high = mul(log_high, y_top);
+            const Dbl product = add(product_low, product_high);
+            if (static_cast<s32>(product.hi) > 0x408FFFFF) {  // product >= 1024: overflow
+                if (((product.hi - 0x40900000u) | product.lo) != 0u) return mul(mul(sign, huge), huge);
+                if (compare(0x08B71A90u, add(product_low, ovt), sub(product, product_high)) > 0) return mul(mul(sign, huge), huge);
+            } else if ((product.hi & 0x7FFFFFFFu) >= 0x4090CC00u) {  // product <= -1075: underflow
+                if (((product.hi - 0xC090CC00u) | product.lo) != 0u) return mul(mul(sign, tiny), tiny);
+                if (compare(0x08B71C58u, product_low, sub(product, product_high)) <= 0) return mul(mul(sign, tiny), tiny);
             }
-            // 2**(p_h+p_l) with |z| > 0.5 folded into the exponent.
-            const u32 i = z.hi & 0x7FFFFFFFu;
-            u32 e = (i >> 20) - 0x3FFu;
-            s32 n = 0;
-            if (i > 0x3FE00000u) {
-                const u32 rounded = z.hi + (0x00100000u >> (e + 1u));
-                e = ((rounded & 0x7FFFFFFFu) >> 20) - 0x3FFu;
-                const Dbl t{0u, rounded & ~(0x000FFFFFu >> e)};
-                n = static_cast<s32>(((rounded & 0x000FFFFFu) | 0x00100000u) >> (20u - e));
-                if (static_cast<s32>(z.hi) < 0) n = -n;
-                p_h = sub(p_h, t);
+            // 2**(product_high+product_low) with |product| > 0.5 folded into the exponent.
+            const u32 magnitude = product.hi & 0x7FFFFFFFu;
+            s32 power = 0;
+            Dbl high_left = product_high;
+            if (magnitude > 0x3FE00000u) {
+                const u32 rounded = product.hi + (0x00100000u >> ((magnitude >> 20) - 0x3FFu + 1u));
+                const u32 exponent = ((rounded & 0x7FFFFFFFu) >> 20) - 0x3FFu;
+                const Dbl whole{0u, rounded & ~(0x000FFFFFu >> exponent)};
+                power = static_cast<s32>(((rounded & 0x000FFFFFu) | 0x00100000u) >> (20u - exponent));
+                if (static_cast<s32>(product.hi) < 0) power = -power;
+                high_left = sub(high_left, whole);
             }
-            const Dbl t = add(p_l, p_h);
-            const Dbl tz{0u, t.hi};
-            const Dbl u = mul(tz, lg2_h);
-            const Dbl v = add(mul(sub(p_l, sub(tz, p_h)), lg2), mul(tz, lg2_l));
-            z = add(u, v);
-            const Dbl w = sub(v, sub(z, u));
-            const Dbl zz = mul(z, z);
-            Dbl poly = sub(mul(zz, P5), P4_abs);
-            poly = add(mul(zz, poly), P3);
-            poly = sub(mul(zz, poly), P2_abs);
-            poly = add(mul(zz, poly), P1);
-            const Dbl t1 = sub(z, mul(zz, poly));
-            const Dbl r = sub(divd(mul(z, t1), sub(t1, two)), add(w, mul(z, w)));
-            z = sub(one, sub(r, z));
-            // Multiply by 2**n by adding it to the exponent word, or through the scaling helper when the exponent
+            const Dbl rest = add(product_low, high_left);
+            const Dbl rest_top{0u, rest.hi};
+            const Dbl high_term = mul(rest_top, lg2_h);
+            const Dbl low_term = add(mul(sub(product_low, sub(rest_top, high_left)), lg2), mul(rest_top, lg2_l));
+            const Dbl reduced = add(high_term, low_term);
+            const Dbl correction = sub(low_term, sub(reduced, high_term));
+            const Dbl square = mul(reduced, reduced);
+            Dbl series = sub(mul(square, P5), P4_abs);
+            series = add(mul(square, series), P3);
+            series = sub(mul(square, series), P2_abs);
+            series = add(mul(square, series), P1);
+            const Dbl core = sub(reduced, mul(square, series));
+            const Dbl remainder = sub(divd(mul(reduced, core), sub(core, two)), add(correction, mul(reduced, correction)));
+            const Dbl mantissa = sub(one, sub(remainder, reduced));
+            // Multiply by 2**power by adding it to the exponent word, or through the scaling helper when the exponent
             // would leave the format.
-            const u32 bumped = (static_cast<u32>(n) << 20) + z.hi;
-            if ((static_cast<s32>(bumped) >> 20) <= 0) return mul(scalbn(z, n), s);
-            return mul(Dbl{z.lo, bumped}, s);
+            const u32 scaled_high = (static_cast<u32>(power) << 20) + mantissa.hi;
+            if ((static_cast<s32>(scaled_high) >> 20) <= 0) return mul(scalbn(mantissa, power), sign);
+            return mul(Dbl{mantissa.lo, scaled_high}, sign);
         };
 
-        if ((iy | ly) == 0u) {
+        if ((y_magnitude | y_low) == 0u) {
             answer = one;  // x**0 = 1
-        } else if (ix > 0x7FF00000u || (ix == 0x7FF00000u && lx != 0u) || iy > 0x7FF00000u ||
-                   (iy == 0x7FF00000u && ly != 0u)) {
+        } else if (x_magnitude > 0x7FF00000u || (x_magnitude == 0x7FF00000u && x_low != 0u) || y_magnitude > 0x7FF00000u ||
+                   (y_magnitude == 0x7FF00000u && y_low != 0u)) {
             answer = add(y, x);  // NaN in either operand answers x+y
         } else {
             // yisint: 0 when y is no integer, 1 an odd one, 2 an even one (only x < 0 cares).
-            if ((hx & 0x80000000u) != 0u) {
-                if (iy >= 0x43400000u) {
+            if ((x_high & 0x80000000u) != 0u) {
+                if (y_magnitude >= 0x43400000u) {
                     yisint = 2u;
-                } else if (iy >= 0x3FF00000u) {
-                    const u32 e = (iy >> 20) - 0x3FFu;
+                } else if (y_magnitude >= 0x3FF00000u) {
+                    const u32 e = (y_magnitude >> 20) - 0x3FFu;
                     if (e > 20u) {
-                        const u32 j = ly >> (52u - e);
-                        if ((j << (52u - e)) == ly) yisint = 2u - (j & 1u);
-                    } else if (ly == 0u) {
-                        const u32 j = iy >> (20u - e);
-                        if ((j << (20u - e)) == iy) yisint = 2u - (j & 1u);
+                        const u32 integer_bits = y_low >> (52u - e);
+                        if ((integer_bits << (52u - e)) == y_low) yisint = 2u - (integer_bits & 1u);
+                    } else if (y_low == 0u) {
+                        const u32 integer_bits = y_magnitude >> (20u - e);
+                        if ((integer_bits << (20u - e)) == y_magnitude) yisint = 2u - (integer_bits & 1u);
                     }
                 }
             }
             bool answered = false;
-            if (ly == 0u) {
-                if (iy == 0x7FF00000u) {  // y is +-inf
-                    if (((ix - 0x3FF00000u) | lx) == 0u) {
+            if (y_low == 0u) {
+                if (y_magnitude == 0x7FF00000u) {  // y is +-inf
+                    if (((x_magnitude - 0x3FF00000u) | x_low) == 0u) {
                         answer = sub(y, y);  // the original's answer for x = +-1
-                    } else if (ix > 0x3FF00000u) {
-                        answer = (hy & 0x80000000u) == 0u ? y : zero;
+                    } else if (x_magnitude > 0x3FF00000u) {
+                        answer = (y_high & 0x80000000u) == 0u ? y : zero;
                     } else {
-                        answer = (hy & 0x80000000u) != 0u ? negated(y) : zero;
+                        answer = (y_high & 0x80000000u) != 0u ? negated(y) : zero;
                     }
                     answered = true;
-                } else if (iy == 0x3FF00000u) {  // y is +-1
-                    answer = (hy & 0x80000000u) != 0u ? divd(one, x) : x;
+                } else if (y_magnitude == 0x3FF00000u) {  // y is +-1
+                    answer = (y_high & 0x80000000u) != 0u ? divd(one, x) : x;
                     answered = true;
-                } else if (hy == 0x40000000u) {  // y is 2
+                } else if (y_high == 0x40000000u) {  // y is 2
                     answer = mul(x, x);
                     answered = true;
-                } else if (hy == 0x3FE00000u && (hx & 0x80000000u) == 0u) {  // y is 0.5, x >= +0
+                } else if (y_high == 0x3FE00000u && (x_high & 0x80000000u) == 0u) {  // y is 0.5, x >= +0
                     to_sqrt = true;
                     answered = true;
                 }
@@ -186,131 +187,127 @@ GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 lx, u32 hx,
             Dbl ax{};  // |x|, computed once the answers that do not need it are gone (08B6875C)
             if (!answered) {
                 ax = absd(x);
-                if (lx == 0u) {
-                    if (ix == 0x7FF00000u || ix == 0u || ix == 0x3FF00000u) {
+                if (x_low == 0u) {
+                    if (x_magnitude == 0x7FF00000u || x_magnitude == 0u || x_magnitude == 0x3FF00000u) {
                         // x is +-0, +-inf or +-1: the answer is 1/|x| raised to the sign of the answer of |x|**y.
-                        Dbl z = ax;
-                        if ((hy & 0x80000000u) != 0u) z = divd(one, z);
-                        if ((hx & 0x80000000u) != 0u) {
-                            if (((ix - 0x3FF00000u) | yisint) == 0u) {
-                                const Dbl difference = sub(z, z);
-                                z = divd(difference, difference);  // (-1)**non-integer is NaN
+                        Dbl result = ax;
+                        if ((y_high & 0x80000000u) != 0u) result = divd(one, result);
+                        if ((x_high & 0x80000000u) != 0u) {
+                            if (((x_magnitude - 0x3FF00000u) | yisint) == 0u) {
+                                const Dbl difference = sub(result, result);
+                                result = divd(difference, difference);  // (-1)**non-integer is NaN
                             } else if (yisint == 1u) {
-                                z = negated(z);
+                                result = negated(result);
                             }
                         }
-                        answer = z;
+                        answer = result;
                         answered = true;
                     }
                 }
             }
             if (!answered) {
-                if ((hx & 0x80000000u) != 0u && yisint == 0u) {
+                if ((x_high & 0x80000000u) != 0u && yisint == 0u) {
                     const Dbl difference = sub(x, x);
                     answer = divd(difference, difference);  // (negative)**(non-integer) is NaN
                     answered = true;
                 }
             }
-            if (!answered && iy > 0x41E00000u) {  // |y| > 2**31
-                if (iy > 0x43F00000u) {           // |y| > 2**64 must overflow or underflow
-                    if (ix <= 0x3FEFFFFFu) {
-                        answer = (hy & 0x80000000u) != 0u ? inf : zero;
+            if (!answered && y_magnitude > 0x41E00000u) {  // |y| > 2**31
+                if (y_magnitude > 0x43F00000u) {           // |y| > 2**64 must overflow or underflow
+                    if (x_magnitude <= 0x3FEFFFFFu) {
+                        answer = (y_high & 0x80000000u) != 0u ? inf : zero;
                         answered = true;
-                    } else if (ix >= 0x3FF00000u) {
-                        answer = (hy & 0x80000000u) != 0u ? zero : inf;
+                    } else if (x_magnitude >= 0x3FF00000u) {
+                        answer = (y_high & 0x80000000u) != 0u ? zero : inf;
                         answered = true;
                     }
                 }
                 if (!answered) {
-                    if (ix < 0x3FEFFFFFu) {
-                        answer = (hy & 0x80000000u) != 0u ? inf : zero;
+                    if (x_magnitude < 0x3FEFFFFFu) {
+                        answer = (y_high & 0x80000000u) != 0u ? inf : zero;
                         answered = true;
-                    } else if (ix > 0x3FF00000u) {
-                        answer = (hy & 0x80000000u) != 0u ? zero : inf;
+                    } else if (x_magnitude > 0x3FF00000u) {
+                        answer = (y_high & 0x80000000u) != 0u ? zero : inf;
                         answered = true;
                     }
                 }
             }
             if (!answered) {
-                if (iy > 0x41E00000u) {
+                if (y_magnitude > 0x41E00000u) {
                     // |1-x| <= 2**-20: log(x) by x-x^2/2+x^3/3-x^4/4, and x has 20 trailing zero bits.
-                    const Dbl t = sub(ax, one);
-                    const Dbl u = mul(t, ivln2_h);
-                    const Dbl t_ivln2_l = mul(t, ivln2_l);
-                    const Dbl t2 = mul(t, t);
-                    const Dbl w = mul(t2, sub(half, mul(t, add(mul(t, neg_quarter), third))));
-                    const Dbl v = add(t_ivln2_l, mul(w, neg_ivln2));
-                    const Dbl t1 = add(u, v);
-                    const Dbl t1z{0u, t1.hi};
-                    answer = finish(t1z, sub(v, sub(t1z, u)));
+                    const Dbl off_one = sub(ax, one);
+                    const Dbl high_term = mul(off_one, ivln2_h);
+                    const Dbl low_product = mul(off_one, ivln2_l);
+                    const Dbl square = mul(off_one, off_one);
+                    const Dbl tail = mul(square, sub(half, mul(off_one, add(mul(off_one, neg_quarter), third))));
+                    const Dbl low_term = add(low_product, mul(tail, neg_ivln2));
+                    const Dbl sum = add(high_term, low_term);
+                    const Dbl sum_top{0u, sum.hi};
+                    answer = finish(sum_top, sub(low_term, sub(sum_top, high_term)));
                 } else {
-                    // The general path: s = (|x|-1)/(|x|+1) or (|x|-1.5)/(|x|+1.5), log2 by s and a polynomial.
+                    // The general path: quotient = (|x|-1)/(|x|+1) or (|x|-1.5)/(|x|+1.5), log2 by it and a polynomial.
                     Dbl scaled = ax;
-                    u32 hi = ax.hi;
-                    s32 n = 0;
-                    if (ix <= 0x000FFFFFu) {  // subnormal: scale up and remember it in n
+                    u32 scaled_high = ax.hi;
+                    s32 exponent = 0;
+                    if (x_magnitude <= 0x000FFFFFu) {  // subnormal: scale up and remember it in the exponent
                         scaled = mul(scaled, two53);
-                        hi = scaled.hi;
-                        n = -53;
+                        scaled_high = scaled.hi;
+                        exponent = -53;
                     }
-                    n += static_cast<s32>(hi >> 20) - 0x3FF;
-                    const u32 j = hi & 0x000FFFFFu;
-                    u32 interval = j | 0x3FF00000u;
-                    u32 k = 0;
-                    u32 k_bits = 0;
-                    if (j > 0x3988Eu) {
-                        if (j <= 0xBB679u) {
-                            k = 1u;
-                            k_bits = 0x00040000u;
+                    exponent += static_cast<s32>(scaled_high >> 20) - 0x3FF;
+                    const u32 fraction = scaled_high & 0x000FFFFFu;
+                    u32 interval = fraction | 0x3FF00000u;
+                    u32 index = 0;
+                    u32 index_bits = 0;
+                    if (fraction > 0x3988Eu) {
+                        if (fraction <= 0xBB679u) {
+                            index = 1u;
+                            index_bits = 0x00040000u;
                         } else {
-                            n += 1;
+                            exponent += 1;
                             interval -= 0x00100000u;
                         }
                     }
-                    const Dbl axn{scaled.lo, interval};
-                    const Dbl bp = load(data_08C96068 + 8u * k);
-                    const Dbl u = sub(axn, bp);
-                    const Dbl v = divd(one, add(axn, bp));
-                    const Dbl s = mul(u, v);
-                    const Dbl s_h{0u, s.hi};
-                    const Dbl t_h{0u, ((interval >> 1) | 0x20000000u) + 0x00080000u + k_bits};
-                    const Dbl t_l = sub(axn, sub(t_h, bp));
-                    const Dbl s_l = mul(v, sub(sub(u, mul(s_h, t_h)), mul(s_h, t_l)));
-                    const Dbl s2 = mul(s, s);
-                    Dbl r = mul(s2, L6);
-                    r = add(r, L5);
-                    r = mul(s2, r);
-                    r = add(r, L4);
-                    r = mul(s2, r);
-                    r = add(r, L3);
-                    r = mul(s2, r);
-                    r = add(r, L2);
-                    r = mul(s2, r);
-                    r = add(r, L1);
-                    r = mul(mul(s2, s2), r);
-                    r = add(r, mul(s_l, add(s, s_h)));
-                    const Dbl s_h_squared = mul(s_h, s_h);
-                    const Dbl t_h3 = add(r, add(s_h_squared, three));
-                    const Dbl t_h3z{0u, t_h3.hi};
-                    const Dbl t_l2 = sub(r, sub(sub(t_h3z, three), s_h_squared));
-                    const Dbl uu = mul(s_h, t_h3z);
-                    const Dbl vv = add(mul(s_l, t_h3z), mul(s, t_l2));
-                    const Dbl p_h = add(uu, vv);
-                    const Dbl p_hz{0u, p_h.hi};
-                    const Dbl z_h = mul(cp_h, p_hz);
-                    const Dbl p_l = sub(vv, sub(p_hz, uu));
-                    const Dbl dp_h = load(data_08C96048 + 8u * k);
-                    const Dbl z_l = add(add(mul(cp_l, p_hz), mul(p_l, cp)), load(data_08C96058 + 8u * k));
-                    const Dbl n_as_double = from_int(n);
-                    const Dbl t1 = add(add(add(z_h, z_l), dp_h), n_as_double);
-                    const Dbl t1z{0u, t1.hi};
-                    answer = finish(t1z, sub(z_l, sub(sub(sub(t1z, n_as_double), dp_h), z_h)));
+                    const Dbl normalized{scaled.lo, interval};
+                    const Dbl base = load(data_08C96068 + 8u * index);
+                    const Dbl numerator = sub(normalized, base);
+                    const Dbl reciprocal = divd(one, add(normalized, base));
+                    const Dbl quotient = mul(numerator, reciprocal);
+                    const Dbl quotient_high{0u, quotient.hi};
+                    const Dbl divisor_high{0u, ((interval >> 1) | 0x20000000u) + 0x00080000u + index_bits};
+                    const Dbl divisor_low = sub(normalized, sub(divisor_high, base));
+                    const Dbl quotient_low =
+                        mul(reciprocal, sub(sub(numerator, mul(quotient_high, divisor_high)), mul(quotient_high, divisor_low)));
+                    const Dbl square = mul(quotient, quotient);
+                    Dbl series = add(mul(square, L6), L5);
+                    series = add(mul(square, series), L4);
+                    series = add(mul(square, series), L3);
+                    series = add(mul(square, series), L2);
+                    series = add(mul(square, series), L1);
+                    Dbl tail = mul(mul(square, square), series);
+                    tail = add(tail, mul(quotient_low, add(quotient, quotient_high)));
+                    const Dbl quotient_high_squared = mul(quotient_high, quotient_high);
+                    const Dbl lead = add(tail, add(quotient_high_squared, three));
+                    const Dbl lead_top{0u, lead.hi};
+                    const Dbl lead_rest = sub(tail, sub(sub(lead_top, three), quotient_high_squared));
+                    const Dbl high_product = mul(quotient_high, lead_top);
+                    const Dbl low_product = add(mul(quotient_low, lead_top), mul(quotient, lead_rest));
+                    const Dbl sum = add(high_product, low_product);
+                    const Dbl sum_top{0u, sum.hi};
+                    const Dbl scaled_sum_high = mul(cp_h, sum_top);
+                    const Dbl sum_rest = sub(low_product, sub(sum_top, high_product));
+                    const Dbl base_log_high = load(data_08C96048 + 8u * index);
+                    const Dbl scaled_sum_low = add(add(mul(cp_l, sum_top), mul(sum_rest, cp)), load(data_08C96058 + 8u * index));
+                    const Dbl exponent_as_double = from_int(exponent);
+                    const Dbl log = add(add(add(scaled_sum_high, scaled_sum_low), base_log_high), exponent_as_double);
+                    const Dbl log_top{0u, log.hi};
+                    answer = finish(log_top, sub(scaled_sum_low, sub(sub(sub(log_top, exponent_as_double), base_log_high), scaled_sum_high)));
                 }
             }
         }
     }
     if (to_sqrt) {  // y == 0.5 and x >= +0: the original pops its frame and jumps into the square root
-        return func_08B69EBC(game, lx, hx);
+        return func_08B69EBC(game, x_low, x_high);
     }
     return pair(answer.lo, answer.hi);
 }

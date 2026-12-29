@@ -69,11 +69,7 @@ using namespace st_08BB1A00;
 
 // Sift-down of a binary heap of words at `base`: the larger child moves up into the hole until the bottom, then 0x08BB191C
 // sifts `value` up from there. `compare(a, b)` non-zero picks b, the left child.
-GT_FUNCTION(0x08BB1A00u, func_08BB1A00, Void, (Game &game, Ptr<u32> a0, u32 a1, u32 a2, u32 a3, u32 compare)) {
-    const Ptr<u32> base = a0;
-    const u32 top = a1;
-    const u32 length = a2;
-    const u32 value = a3;
+GT_FUNCTION(0x08BB1A00u, func_08BB1A00, Void, (Game &game, Ptr<u32> base, u32 top, u32 length, u32 value, u32 compare)) {
     u32 hole = top;
     {
         GT_FRAME(0x30u);
@@ -132,48 +128,40 @@ GT_FUNCTION(0x08BB295Cu, func_08BB295C, Void, (Game &game, Ptr<Object_08BB295C> 
 
 // Erases a range of 0x20-byte slots from the vector at `self` (end at +4): the slots from `from` on move down to `to`,
 // the leftover tail goes to 0x08BBA69C and the end drops. Returns `to`.
-GT_FUNCTION(0x08BBA6ACu, func_08BBA6AC, Void, (Game &game, Ptr<Object_08BBA6AC> a0, Ptr<Object_088FFFF8> a1, Ptr<u32> a2)) {
-    const Ptr<Object_08BBA6AC> self = a0;
-    const Ptr<Object_088FFFF8> to = a1;
-    const Ptr<u32> from = a2;
+GT_FUNCTION(0x08BBA6ACu, func_08BBA6AC, Void, (Game &game, Ptr<Object_08BBA6AC> self, Ptr<Object_088FFFF8> to, Ptr<u32> from)) {
     GT_FRAME(0x20u);
     const s32 count = signed_of(self->f4 - from) >> 5;
     u32 source = from;
     Ptr<Object_088FFFF8> destination = to;
     for (s32 i = 0; i < count; ++i) {
-        u32 slot[8];
-        for (u32 n = 0u; n < 8u; ++n) slot[n] = word(game, source + n * 4u);
-        for (u32 n = 0u; n < 8u; ++n) destination->f0[n] = slot[n];
+        u32 words[8];
+        for (u32 n = 0u; n < 8u; ++n) words[n] = word(game, source + n * 4u);
+        for (u32 n = 0u; n < 8u; ++n) destination->f0[n] = words[n];
         source += 0x20u;
         ++destination;
     }
     func_08BBA69C(game, destination, self->f4);
-    const Ptr<Object_08BBA69C_1> end = self->f4;
-    self->f4 = end - ((from - to) & ~0x1Fu);
+    const Ptr<Object_08BBA69C_1> old_end = self->f4;
+    self->f4 = old_end - ((from - to) & ~0x1Fu);
 }
 
 // Fills the 0x20-byte slots [first, last) with copies of the one at `source`.
-GT_FUNCTION(0x08BBA77Cu, func_08BBA77C, Void, (Game &game, Ptr<Object_08BBA69C_1> a0, Ptr<Object_08BBA69C_1> a1, Ptr<u32> a2)) {
-    const Ptr<Object_08BBA69C_1> first = a0;
-    const Ptr<Object_08BBA69C_1> last = a1;
-    const Ptr<u32> source = a2;
+GT_FUNCTION(0x08BBA77Cu, func_08BBA77C, Void, (Game &game, Ptr<Object_08BBA69C_1> first, Ptr<Object_08BBA69C_1> last, Ptr<u32> source)) {
     for (Ptr<Object_08BBA69C_1> destination = first; destination != last; ++destination) {
-        u32 slot[8];
-        for (u32 n = 0u; n < 8u; ++n) slot[n] = source[n];
-        destination->f0[0u] = slot[0];
-        destination->f0[7u] = slot[7];
-        for (u32 n = 1u; n < 7u; ++n) destination->f0[n] = slot[n];
+        u32 words[8];
+        for (u32 n = 0u; n < 8u; ++n) words[n] = source[n];
+        destination->f0[0u] = words[0];
+        destination->f0[7u] = words[7];
+        for (u32 n = 1u; n < 7u; ++n) destination->f0[n] = words[n];
     }
 }
 
 // For each entry of the list at self +0xC (virtual +8 counts, virtual +0xC describes one into a stack record), looks up
 // the object of the entry and calls 0x08AFCC14 on `target` with the object's float at +0x20.
-GT_FUNCTION(0x08BBA8C0u, func_08BBA8C0, Void, (Game &game, Ptr<Object_08BBA8C0> a0, u32 a1, u32 a2)) {
-    const Ptr<Object_08BBA8C0> self = a0;
-    const u32 target = a2;
+GT_FUNCTION(0x08BBA8C0u, func_08BBA8C0, Void, (Game &game, Ptr<Object_08BBA8C0> self, u32 count_argument, u32 target)) {
     GT_FRAME(0x30u);
     const u32 counted_list = self->fC;
-    const s32 count = signed_of(call_virtual(game, counted_list, 8u, {counted_list, a1}).v0);
+    const s32 count = signed_of(call_virtual(game, counted_list, 8u, {counted_list, count_argument}).v0);
     for (s32 i = 0; i < count; ++i) {
         const u32 list = self->fC;
         call_virtual(game, list, 0xCu, {list, static_cast<u32>(i), frame.at(0x0u)});
@@ -240,10 +228,7 @@ GT_FUNCTION(0x08BBD5F8u, func_08BBD5F8, Word, (Game &game, Ptr<Object_08BBD5F8> 
 
 // Unless self is busy (+4 object's +0x2C zero and 0x08906398 true) or `name` differs from the string at 0x08CA0DBC, runs
 // `object`'s virtual +0xC. Returns 1 when it ran, 0 otherwise.
-GT_FUNCTION(0x08BBD828u, func_08BBD828, Word, (Game &game, Ptr<Object_08BBD828> a0, Ptr<u8> a1, u32 a2)) {
-    const Ptr<Object_08BBD828> self = a0;
-    const Ptr<u8> name = a1;
-    const u32 object = a2;
+GT_FUNCTION(0x08BBD828u, func_08BBD828, Word, (Game &game, Ptr<Object_08BBD828> self, Ptr<u8> name, u32 object)) {
     GT_FRAME(0x10u);
     if (self->f4->f2C == 0u && func_08906398(game, address_of(self->f34)) != 0u) {
         return 0u;
@@ -259,10 +244,7 @@ GT_FUNCTION(0x08BBD828u, func_08BBD828, Word, (Game &game, Ptr<Object_08BBD828> 
 
 // Fills the 0x10-byte slots [first, last) from `source`: 0x08B957D8 takes each slot and the source, then the words at
 // +4, +8 and +0xC are copied.
-GT_FUNCTION(0x08BBD954u, func_08BBD954, Void, (Game &game, Ptr<Object_088B0AA0> a0, Ptr<Object_088B0AA0> a1, Ptr<Object_08BBD954_2> a2)) {
-    const Ptr<Object_088B0AA0> first = a0;
-    const Ptr<Object_088B0AA0> last = a1;
-    const Ptr<Object_08BBD954_2> source = a2;
+GT_FUNCTION(0x08BBD954u, func_08BBD954, Void, (Game &game, Ptr<Object_088B0AA0> first, Ptr<Object_088B0AA0> last, Ptr<Object_08BBD954_2> source)) {
     GT_FRAME(0x20u);
     for (u32 slot = first; slot != last; slot += 0x10u) {
         func_08B957D8(game, slot, pointer_cast<Object_088B0AA0>(source));

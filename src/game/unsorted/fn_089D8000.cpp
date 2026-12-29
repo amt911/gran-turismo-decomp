@@ -408,20 +408,20 @@ GT_FUNCTION(0x089D9F04u, func_089D9F04, Word, (Game &game, Ptr<Object_089D9F04> 
     return func_089D7580(game, result, extra);
 }
 
-GT_FUNCTION(0x089D9F7Cu, func_089D9F7C, Word, (Game &game, Ptr<Object_089D9F7C> self, u32 a1, u32 a2)) {
-    u32 s0 = a2;
-    u32 s1 = a1;
+GT_FUNCTION(0x089D9F7Cu, func_089D9F7C, Word, (Game &game, Ptr<Object_089D9F7C> self, u32 index, u32 side)) {
+    u32 result_side = side;
+    u32 wanted_index = index;
     GT_FRAME(0x20u);
     const Ptr<Object_089D9F7C_vt> vt = self->f0;
-    const u32 flag = self->f8C;
-    const u32 s3 = vt->f1D4;
-    if (flag != 0u) {
-        s0 = (a2 < 1u) ? 1u : 0u;
-        const u32 n = call_pointer(game, vt->f1C8, {self, a1, a2, vt}).v0;
-        s1 = n - a1 - 1u;
+    const u32 reversed = self->f8C;
+    const u32 lookup = vt->f1D4;
+    if (reversed != 0u) {
+        result_side = (side < 1u) ? 1u : 0u;
+        const u32 count = call_pointer(game, vt->f1C8, {self, index, side, vt}).v0;
+        wanted_index = count - index - 1u;
     }
-    const Ptr<Object_089D9F7C_result> result = call_pointer(game, s3, {self, s1, a2, vt}).v0;
-    result->f8 = s0;
+    const Ptr<Object_089D9F7C_result> result = call_pointer(game, lookup, {self, wanted_index, side, vt}).v0;
+    result->f8 = result_side;
     return result;
 }
 
@@ -542,65 +542,72 @@ GT_FUNCTION(0x089DA468u, func_089DA468, Float, (Game &game, Ptr<Object_089D83F4>
     }
 }
 
-// func_089DA5C0(self = a0, out = a1): answers 1 and stores a fraction through `out`, or 0 (nothing stored). Not applicable (v0 = 0) when self[0xA4] >= self->vtable[0x1C8](self) (signed), when self[0x90] + 1/120 (0x3C088889) is below func_089D83F4(self)'s float, or when self[0x9C] - func_089D8410(self) is below self[0x90] - 1/120.
-// Otherwise s0 = self[0xA4], f20 = self[0x94], f22 = self[0x98], f23 = func_089DA558(self, s0) and the offset f20 = (self[0x90] - f20) - func_089DA468(self, s0) when func_089DA370(self, s0) is 0, else (f22 - self[0x90]) - func_089DA4E0(self, s0). *out = 0.0f when f20 < 0 or f23 <= 0; 1.0f when f23 < f20; else
-// (the byte self[0x8C] != 0 first turns s0 into self->vtable[0x1C8](self) - s0 - 1) r = self->vtable[0x1D0](self, s0) (the slot is read before the 0x1C8 call) and *out = func_089D7294(r; f12 = f20 / f23)'s float result.
-// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (!(signed_of(s0) < signed_of(limit))) {`; `if (f20 < ctx.fpr[0]) {`; `if (f1 < f2) {`; `if (f23 < f20) {`; `if (!(0.0f < f23)) {`.
+// func_089DA5C0(self, out): answers 1 and stores a fraction through `out`, or 0 (nothing stored). Not applicable (answers 0) when
+// self[0xA4] >= self->vtable[0x1C8](self) (signed), when self[0x90] + 1/120 (0x3C088889) is below func_089D83F4(self)'s float, or
+// when self[0x9C] - func_089D8410(self) is below self[0x90] - 1/120.
+// Otherwise index = self[0xA4], length = func_089DA558(self, index) and offset = (self[0x90] - self[0x94]) -
+// func_089DA468(self, index) when func_089DA370(self, index) is 0, else (self[0x98] - self[0x90]) - func_089DA4E0(self, index).
+// *out = 0.0f when offset < 0 or length <= 0; 1.0f when length < offset; else (the byte self[0x8C] != 0 first turns index into
+// self->vtable[0x1C8](self) - index - 1) entry = self->vtable[0x1D0](self, index) (the slot is read before the 0x1C8 call) and
+// *out = func_089D7294(entry, offset / length)'s float result.
+// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent
+// read-only review): `if (!(signed_of(index) < signed_of(limit))) {`; `if (position + step < first) {`;
+// `if (self->f9C - tail < position - step) {`; `if (length < offset) {`; `if (!(0.0f < length)) {`.
 GT_FUNCTION(0x089DA5C0u, func_089DA5C0, Word, (Game &game, Ptr<Object_089D83F4> self, Ptr<float> out)) {
     GT_FRAME(0x30u);
-    Ptr<Object_089DA370_1> s0 = self->fA4;
+    Ptr<Object_089DA370_1> index = self->fA4;
     const u32 limit = call_virtual(game, self, 0x1C8u, {self}).v0;
-    if (!(signed_of(s0) < signed_of(limit))) {
+    if (!(signed_of(index) < signed_of(limit))) {
         return 0u;
     }
-    const float f21 = self->f90;
+    const float position = self->f90;
     const float step = std::bit_cast<float>(0x3C088889u);
-    float f20 = f21 + step;
-    const float answer = func_089D83F4(game, self);
-    if (f20 < answer) {
+    const float position_ahead = position + step;
+    const float first = func_089D83F4(game, self);
+    if (position_ahead < first) {
         return 0u;
     }
-    const float answer_2 = func_089D8410(game, self);
+    const float tail = func_089D8410(game, self);
     {
-        const float f1 = self->f9C - answer_2;
-        const float f2 = f21 - step;
-        if (f1 < f2) {
+        const float last = self->f9C - tail;
+        const float position_behind = position - step;
+        if (last < position_behind) {
             return 0u;
         }
     }
-    s0 = self->fA4;
-    f20 = self->f94;
-    const float f22 = self->f98;
-    const float answer_3 = func_089DA558(game, self, s0);
-    const float f23 = answer_3;
-    const u32 flag = func_089DA370(game, self, s0);
-    if (flag == 0u) {
-        const float answer_4 = func_089DA468(game, self, s0);
-        f20 = (f21 - f20) - answer_4;
+    index = self->fA4;
+    const float start = self->f94;
+    const float end = self->f98;
+    const float length = func_089DA558(game, self, index);
+    const u32 from_end = func_089DA370(game, self, index);
+    float offset;
+    if (from_end == 0u) {
+        const float delay = func_089DA468(game, self, index);
+        offset = (position - start) - delay;
     } else {
-        const float answer_5 = func_089DA4E0(game, self, s0);
-        f20 = (f22 - f21) - answer_5;
+        const float delay = func_089DA4E0(game, self, index);
+        offset = (end - position) - delay;
     }
-    if (f20 < 0.0f) {
+    if (offset < 0.0f) {
         *out = 0.0f;
         return 1u;
     }
-    if (f23 < f20) {
+    if (length < offset) {
         *out = 1.0f;
         return 1u;
     }
-    if (!(0.0f < f23)) {
+    if (!(0.0f < length)) {
         *out = 0.0f;
         return 1u;
     }
-    const u32 slot_1d0 = self->f0->f1D0;
+    const u32 entry_slot = self->f0->f1D0;
     if (self->f8C != 0u) {
         const u32 count = call_virtual(game, self, 0x1C8u, {self}).v0;
-        s0 = (count - s0) - 1u;
+        index = (count - index) - 1u;
     }
-    const Ptr<Object_089D7294> r = call_address(game, slot_1d0, {self, s0}).v0;
-    const float answer_6 = func_089D7294(game, r, f20 / f23);
-    *out = answer_6;
+    const Ptr<Object_089D7294> entry = call_address(game, entry_slot, {self, index}).v0;
+    const float fraction = func_089D7294(game, entry, offset / length);
+    *out = fraction;
     return 1u;
 }
 
@@ -661,18 +668,18 @@ GT_FUNCTION(0x089DA98Cu, func_089DA98C, Word, (Game &, u32 self)) {
 
 // func_089DAEA0(this, i, x, y, dx, dy): writes the point pair (x, y), (x + dx, y + dy) at i of the current
 // buffer (bit 7 of +0x140 picks +0xEC or +0xF8).
-GT_FUNCTION(0x089DAEA0u, func_089DAEA0, Void, (Game &game, Ptr<Object_0880E024_1> self, u32 i, float f0, float f1, float f2, float f3)) {
+GT_FUNCTION(0x089DAEA0u, func_089DAEA0, Void, (Game &game, Ptr<Object_0880E024_1> self, u32 i, float x, float y, float dx, float dy)) {
     const auto buffer = [&] { return u32(self->fEC[(word(game, self + 0x140u) >> 7) & 1u].f0[0u]); };
-    const float x0 = f0 + 0.0f;
-    const float y0 = f1 + 0.0f;
-    u32 at = buffer() + (i << 3);
-    Ptr<Object_089DAEA0_at_>(at)->f4 = std::bit_cast<u32>(y0);
-    Ptr<Object_089DAEA0_at_>(at)->f0 = std::bit_cast<u32>(x0);
-    const float x1 = f0 + f2;
-    const float y1 = f1 + f3;
-    at = buffer() + ((i + 1u) << 3);
-    Ptr<Object_089DAEA0_at__v2>(at)->f4 = std::bit_cast<u32>(y1);
-    Ptr<Object_089DAEA0_at__v2>(at)->f0 = std::bit_cast<u32>(x1);
+    const float start_x = x + 0.0f;
+    const float start_y = y + 0.0f;
+    const u32 start = buffer() + (i << 3);
+    Ptr<Object_089DAEA0_at_>(start)->f4 = std::bit_cast<u32>(start_y);
+    Ptr<Object_089DAEA0_at_>(start)->f0 = std::bit_cast<u32>(start_x);
+    const float end_x = x + dx;
+    const float end_y = y + dy;
+    const u32 end = buffer() + ((i + 1u) << 3);
+    Ptr<Object_089DAEA0_at__v2>(end)->f4 = std::bit_cast<u32>(end_y);
+    Ptr<Object_089DAEA0_at__v2>(end)->f0 = std::bit_cast<u32>(end_x);
 }
 
 // The object's size as two floats.

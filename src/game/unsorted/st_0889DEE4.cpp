@@ -152,9 +152,9 @@ GT_FUNCTION(0x088A1308u, func_088A1308, Word, (Game &game, Ptr<Object_08891080_2
 }
 
 // Stores `value` at `index` of the word array at +0x20. Arguments: object, index, value.
-GT_FUNCTION(0x088A13F4u, func_088A13F4, Void, (Game &game, Ptr<Object_088A13F4> a0, u32 a1, u32 a2)) {
-    const Ptr<u32> array = a0->f20;
-    array[a1] = a2;
+GT_FUNCTION(0x088A13F4u, func_088A13F4, Void, (Game &game, Ptr<Object_088A13F4> object, u32 index, u32 value)) {
+    const Ptr<u32> array = object->f20;
+    array[index] = value;
 }
 
 } // namespace gt::game

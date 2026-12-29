@@ -296,8 +296,8 @@ GT_FUNCTION(0x08AF0E9Cu, func_08AF0E9C, Word, (Game &game, u32 a0)) {
     return low + static_cast<u32>(static_cast<s32>(((high - low) * fraction)) >> 3);
 }
 
-GT_FUNCTION(0x08AF0F80u, func_08AF0F80, Word, (Game &game, float f0, float f1, float f2)) {
-    return render::translate(game, f0, f1, f2);
+GT_FUNCTION(0x08AF0F80u, func_08AF0F80, Word, (Game &game, float x, float y, float z)) {
+    return render::translate(game, x, y, z);
 }
 
 GT_FUNCTION(0x08AF0F88u, func_08AF0F88, Word, (Game &game, float f0)) {
@@ -473,14 +473,11 @@ GT_FUNCTION(0x08AF12B0u, func_08AF12B0, Void, (Game &game, Ptr<Object_08AF11A0> 
     for (const u32 offset : {785u, 786u, 787u}) a0->f4->f0[offset] = value;
 }
 
-// func_08AF12EC(this, x, y, z): the floats +0x314..+0x31C of the object at +4 (read again for each store).
-GT_FUNCTION(0x08AF12ECu, func_08AF12EC, Void, (Game &game, Ptr<Object_08AF11A0> a0, float f0, float f1, float f2)) {
-    Ptr<Object_08AF12D0_result> object = a0->f4;
-    object->f314[0u] = f0;
-    object = a0->f4;
-    object->f314[1u] = f1;
-    object = a0->f4;
-    object->f314[2u] = f2;
+// func_08AF12EC(self, x, y, z): the floats +0x314..+0x31C of the object at +4 (read again for each store).
+GT_FUNCTION(0x08AF12ECu, func_08AF12EC, Void, (Game &game, Ptr<Object_08AF11A0> self, float x, float y, float z)) {
+    self->f4->f314[0u] = x;
+    self->f4->f314[1u] = y;
+    self->f4->f314[2u] = z;
 }
 
 // func_08AF1308(this, float out[3]): the three floats at +0x314 of the object at +0x4.
@@ -574,37 +571,40 @@ GT_FUNCTION(0x08AF1500u, func_08AF1500, DoubleWord, (Game &game, Ptr<Object_08AF
     return pair(static_cast<s32>(count) > 0 ? count + 1u : 0u, count);
 }
 
-// func_08AF1524(self, view): draws the layers of a scene object with its state restored afterwards. fp = func_08AF26E4(view), saved1 = func_08AF293C(view), saved2 = func_08AF2954(view). Three tests of the view and the flags of d = self[4]: s3 = (func_08AF2834(view) != 0 && d[0x311] != 0), s2 = (func_08AF2840(view) != 0 && d[0x312] != 0), s5 = (func_08AF2840(view) != 0 && d[0x313] != 0). When one of the three bytes d[0x311 .. 0x313] is set: s3 gives render::set_colour_written(1, 1, 1, 1) and render::set_clear_colour(d[0x314], d[0x318], d[0x31C], 0.0f), s2 gives render::set_depth_written(1) and render::set_clear_depth(1.0f); func_08AF2864(view) and render::clear((s3 ? 2 : 0) | (s2 ? 4 : 0) | (s5 ? 0x10 : 0)). render::select_matrices(1), render::push_matrix(), render::select_matrices(0), render::push_matrix(); the camera c = func_08AF1248(self) (render::get_matrix(6, sp + 0x80, 0, 0) when it is not null); d[0x310] = 0 after func_08AF2828(view, self). Then for every layer i < d[0x298] (records of 20 bytes at d + 0x18) whose mask word r[8] shares a bit with d[0x2AC]: func_08AF2948(view, r[8]), func_08AF2960(view, r[0xC]); with a camera and r[0x11] set: render::select_matrices(1), the matrix of the virtual slot 8 of c into func_08B4E734(sp + 0xC0, sp + 0x40) and render::load_matrix(sp + 0xC0), render::select_matrices(0), slot 0xC of c into sp and func_08B4E734(sp + 0xC0, sp), render::load_matrix(sp + 0xC0); func_08AF2864(view); the overlay d[0x2B4] (when non-null and r[0x10] is set) gets slot 8(overlay, view); the layer object r[0] gets its slot 8 (r[0], view); func_08B5380C(). At the end render::select_matrices(1), render::pop_matrix(), render::select_matrices(0), render::load_matrix(sp + 0x80) with a camera, render::pop_matrix() and the view is restored: func_08AF2828(view, fp), func_08AF2948(view, saved1), func_08AF2960(view, saved2).
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (call_set(rt, ctx, 0x08AF2834u, {view}) != 0u) s3 = byte_u(rt, word(rt, self + 4u) + 0x311u) != 0u ? 1u : 0u;`; `if (call_set(rt, ctx, 0x08AF2840u, {view}) != 0u) s2 = byte_u(rt, word(rt, self + 4u) + 0x312u) != 0u ? 1u : 0u;`; `if (call_set(rt, ctx, 0x08AF2840u, {view}) != 0u) s5 = byte_u(rt, word(rt, self + 4u) + 0x313u) != 0u ? 1u : 0u;`; `if (byte_u(rt, d0 + 0x311u) != 0u || byte_u(rt, d0 + 0x312u) != 0u || byte_u(rt, d0 + 0x313u) != 0u) {`; `if (s3 != 0u) {`; `if (s2 != 0u) {`; `const u32 mask = (s3 != 0u ? 2u : 0u) | (s2 != 0u ? 4u : 0u) | (s5 != 0u ? 0x10u : 0u);`; `if (camera != 0u) (void)call_set(rt, ctx, 0x08B56790u, {6u, frame.at(0x80u), 0u, 0u});`; `if (signed_of(layers) > 0) {`; `if (shared != 0u) {`; `if (camera != 0u && byte_u(rt, r + 0x11u) != 0u) {`; `if (overlay != 0u && byte_u(rt, r + 0x10u) != 0u) (void)call_set(rt, ctx, slot_of(rt, overlay, 8u), {overlay, view});`; `if (camera != 0u) (void)call_set(rt, ctx, 0x08B568DCu, {frame.at(0x80u)});`.
+// Draws the layers of a scene object (data = self[4]) and restores the view's state afterwards.
+// First it clears what the view and the bytes data[0x311..0x313] ask for: colour (to data[0x314..0x31C]), depth (to 1) and the 0x10 bit.
+// Then, with both matrices pushed, every layer i < data[0x298] (records of 20 bytes at data + 0x18) whose mask r[8] shares a bit with
+// data[0x2AC] is drawn: with a camera and r[0x11] set the camera's two matrices are loaded first; the overlay data[0x2B4] draws when
+// r[0x10] is set, then the layer's object r[0].
 GT_FUNCTION(0x08AF1524u, func_08AF1524, Word, (Game &game, Ptr<Object_08AF11A0> self, Ptr<Object_08AF1524_1> view)) {
     GT_SHARED_FRAME(0x140u);
     GT_LOCAL(u32, local_100, 0x100u);
     GT_LOCAL(u32, local_104, 0x104u);
-    const u32 fp = func_08AF26E4(game, pointer_cast<Object_08AF26E4>(view));
-    const u32 saved1 = func_08AF293C(game, pointer_cast<Object_08AF293C>(view));
-    local_100 = saved1;
-    const u32 saved2 = func_08AF2954(game, pointer_cast<Object_08AF2954>(view));
-    local_104 = saved2;
-    u32 s3 = 0u;
-    u32 s2 = 0u;
-    u32 s5 = 0u;
-    if (func_08AF2834(game, pointer_cast<Object_08AF2834>(view)) != 0u) s3 = self->f4->f311 != 0u ? 1u : 0u;
-    if (func_08AF2840(game, pointer_cast<Object_08AF2840>(view)) != 0u) s2 = self->f4->f312 != 0u ? 1u : 0u;
-    if (func_08AF2840(game, pointer_cast<Object_08AF2840>(view)) != 0u) s5 = self->f4->f313 != 0u ? 1u : 0u;
-    const Ptr<Object_08AF12D0_result> d0 = self->f4;
-    if (d0->f311 != 0u || d0->f312 != 0u || d0->f313 != 0u) {
-        if (s3 != 0u) {
+    const u32 saved_owner = func_08AF26E4(game, pointer_cast<Object_08AF26E4>(view));
+    const u32 saved_first = func_08AF293C(game, pointer_cast<Object_08AF293C>(view));
+    local_100 = saved_first;
+    const u32 saved_second = func_08AF2954(game, pointer_cast<Object_08AF2954>(view));
+    local_104 = saved_second;
+    u32 clears_colour = 0u;
+    u32 clears_depth = 0u;
+    u32 clears_extra = 0u;
+    if (func_08AF2834(game, pointer_cast<Object_08AF2834>(view)) != 0u) clears_colour = self->f4->f311 != 0u ? 1u : 0u;
+    if (func_08AF2840(game, pointer_cast<Object_08AF2840>(view)) != 0u) clears_depth = self->f4->f312 != 0u ? 1u : 0u;
+    if (func_08AF2840(game, pointer_cast<Object_08AF2840>(view)) != 0u) clears_extra = self->f4->f313 != 0u ? 1u : 0u;
+    const Ptr<Object_08AF12D0_result> settings = self->f4;
+    if (settings->f311 != 0u || settings->f312 != 0u || settings->f313 != 0u) {
+        if (clears_colour != 0u) {
             render::set_colour_written(game, 1u, 1u, 1u, 1u);
-            const Ptr<Object_08AF12D0_result> d = self->f4;
-            render::set_clear_colour(game, d->f314[0u], d->f314[1u], d->f314[2u], 0.0f);
+            const Ptr<Object_08AF12D0_result> colour = self->f4;
+            render::set_clear_colour(game, colour->f314[0u], colour->f314[1u], colour->f314[2u], 0.0f);
         }
-        if (s2 != 0u) {
+        if (clears_depth != 0u) {
             render::set_depth_written(game, 1u);
             render::set_clear_depth(game, 1.0f);
         }
         func_08AF2864(game, pointer_cast<Object_08AF2864>(view));
-        const u32 mask = (s3 != 0u ? 2u : 0u) | (s2 != 0u ? 4u : 0u) | (s5 != 0u ? 0x10u : 0u);
-        render::clear(game, mask);
+        const u32 clear_bits = (clears_colour != 0u ? 2u : 0u) | (clears_depth != 0u ? 4u : 0u) | (clears_extra != 0u ? 0x10u : 0u);
+        render::clear(game, clear_bits);
     }
     render::select_matrices(game, 1u);
     render::push_matrix(game);
@@ -612,41 +612,41 @@ GT_FUNCTION(0x08AF1524u, func_08AF1524, Word, (Game &game, Ptr<Object_08AF11A0> 
     render::push_matrix(game);
     const Ptr<Object_08AF1248_result> camera = func_08AF1248(game, self);
     if (camera != 0u) (void)render::get_matrix(game, 6u, frame.at(0x80u), 0u, 0u);
-    const Ptr<Object_08AF12D0_result> d1 = self->f4;
-    d1->f310 = 0u;
+    const Ptr<Object_08AF12D0_result> reset_data = self->f4;
+    reset_data->f310 = 0u;
     func_08AF2828(game, view, self);
-    const Ptr<Object_08AF12D0_result> d2 = self->f4;
-    const u32 layers = d2->f298;
-    if (signed_of(layers) > 0) {
-        Ptr<Object_08AF12D0_result> a0 = d2;
-        for (u32 i = 0u; i != layers;) {
-            const Ptr<Object_08AF1524_r> r = address_of(a0->f18[i]);
-            const u32 shared = a0->f2AC & r->f8;
-            const u32 mask_word = r->f8;
+    const Ptr<Object_08AF12D0_result> first_data = self->f4;
+    const u32 layer_count = first_data->f298;
+    if (signed_of(layer_count) > 0) {
+        Ptr<Object_08AF12D0_result> data = first_data;
+        for (u32 i = 0u; i != layer_count;) {
+            const Ptr<Object_08AF1524_r> layer = address_of(data->f18[i]);
+            const u32 shared = data->f2AC & layer->f8;
+            const u32 mask_word = layer->f8;
             ++i;
             if (shared != 0u) {
                 func_08AF2948(game, view, mask_word);
-                func_08AF2960(game, view, r->fC);
-                if (camera != 0u && r->f11 != 0u) {
-                    const u32 small = frame.at(0x40u);
-                    const u32 big = frame.at(0xC0u);
+                func_08AF2960(game, view, layer->fC);
+                if (camera != 0u && layer->f11 != 0u) {
+                    const u32 source = frame.at(0x40u);
+                    const u32 converted = frame.at(0xC0u);
                     render::select_matrices(game, 1u);
-                    call_pointer(game, camera->f0->f8, {small, camera});
-                    func_08B4E734(game, big, small);
-                    render::load_matrix(game, big);
+                    call_pointer(game, camera->f0->f8, {source, camera});
+                    func_08B4E734(game, converted, source);
+                    render::load_matrix(game, converted);
                     render::select_matrices(game, 0u);
                     call_pointer(game, camera->f0->fC, {frame.at(0u), camera});
-                    func_08B4E734(game, big, frame.at(0u));
-                    render::load_matrix(game, big);
+                    func_08B4E734(game, converted, frame.at(0u));
+                    render::load_matrix(game, converted);
                 }
                 func_08AF2864(game, pointer_cast<Object_08AF2864>(view));
                 const Ptr<Object_08AF1274_1> overlay = self->f4->f2B4;
-                if (overlay != 0u && r->f10 != 0u) (void)call_address(game, overlay->f0->f8, {overlay, view});
-                const Ptr<Object_08AF1524_object> object = r->f0;
+                if (overlay != 0u && layer->f10 != 0u) (void)call_address(game, overlay->f0->f8, {overlay, view});
+                const Ptr<Object_08AF1524_object> object = layer->f0;
                 call_pointer(game, object->f0->f8, {object, view});
                 func_08B5380C(game);
             }
-            a0 = self->f4;
+            data = self->f4;
         }
     }
     render::select_matrices(game, 1u);
@@ -654,7 +654,7 @@ GT_FUNCTION(0x08AF1524u, func_08AF1524, Word, (Game &game, Ptr<Object_08AF11A0> 
     render::select_matrices(game, 0u);
     if (camera != 0u) (void)render::load_matrix(game, frame.at(0x80u));
     render::pop_matrix(game);
-    func_08AF2828(game, view, fp);
+    func_08AF2828(game, view, saved_owner);
     func_08AF2948(game, view, local_100);
     return func_08AF2960(game, view, local_104);
 }
@@ -664,15 +664,15 @@ GT_FUNCTION(0x08AF1DC8u, func_08AF1DC8, Void, (Game &game, Ptr<Object_08885F78_1
 }
 
 // func_08AF1DE0 with other constants:
-GT_FUNCTION(0x08AF1DD0u, func_08AF1DD0, Void, (Game &game, Ptr<Object_08AF1DD0> a0, u32 a1, u32 a2)) {
-    const Ptr<Object_08AF1C40> state = a0->f4;
-    func_08AF1C40(game, state, a1, state->f2A4 & a2);
+GT_FUNCTION(0x08AF1DD0u, func_08AF1DD0, Void, (Game &game, Ptr<Object_08AF1DD0> self, u32 object, u32 mask)) {
+    const Ptr<Object_08AF1C40> state = self->f4;
+    func_08AF1C40(game, state, object, state->f2A4 & mask);
 }
 
-// func_08AF1DE0(this, a, mask): func_08AF1C40(this->ptr4, a, ptr4's mask at +0x2A0 & mask).
-GT_FUNCTION(0x08AF1DE0u, func_08AF1DE0, Void, (Game &game, Ptr<Object_08AF1DE0> a0, u32 a1, u32 a2)) {
-    const Ptr<Object_08AF1C40> state = a0->f4;
-    func_08AF1C40(game, state, a1, state->f2A0 & a2);
+// func_08AF1DE0(self, object, mask): func_08AF1C40(self->ptr4, object, ptr4's mask at +0x2A0 & mask).
+GT_FUNCTION(0x08AF1DE0u, func_08AF1DE0, Void, (Game &game, Ptr<Object_08AF1DE0> self, u32 object, u32 mask)) {
+    const Ptr<Object_08AF1C40> state = self->f4;
+    func_08AF1C40(game, state, object, state->f2A0 & mask);
 }
 
 // func_08AF1DF0(this): after func_08AF1490, the +0x4 block's list is emptied (+0x4..+0x14 cleared) and its
@@ -1076,11 +1076,11 @@ GT_FUNCTION(0x08AF2A48u, func_08AF2A48, Void, (Game &game, Ptr<Object_08AF2A48> 
 }
 
 // func_08870448 with other constants:
-GT_FUNCTION(0x08AF2A70u, func_08AF2A70, Word, (Game &game, Ptr<Object_08AF2A70> a0, float f0, float f1, float f2)) {
-    const Ptr<Object_08AF2A70_result> holder = a0->f0;
-    holder->f28 = f0;
-    holder->f2C = f1;
-    holder->f30 = f2;
+GT_FUNCTION(0x08AF2A70u, func_08AF2A70, Word, (Game &game, Ptr<Object_08AF2A70> self, float x, float y, float z)) {
+    const Ptr<Object_08AF2A70_result> holder = self->f0;
+    holder->f28 = x;
+    holder->f2C = y;
+    holder->f30 = z;
     return holder;
 }
 

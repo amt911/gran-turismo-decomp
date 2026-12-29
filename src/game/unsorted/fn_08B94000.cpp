@@ -41,22 +41,22 @@ GT_FUNCTION(0x08B9432Cu, func_08B9432C, Void, (Game &game, Ptr<Object_088B0AA0> 
     self->f0 = stored;
 }
 
-// 0x08B94D30: allocates an 0x18-byte block (0x08B35DA0) and, unless the block is -0x10, stores the word at a3 in its +0x10 and fills the
-// +0x14 part through 0x08B9432C (a1 = a3 + 4). Then 0x08B5F2B8 (the insert-left flag, the block, a2, self + 4) takes it, self's counter at +0x14 goes up
-// by one, and the block is returned (v0), with the new counter in v1.
-GT_FUNCTION(0x08B94D30u, func_08B94D30, Word, (Game &game, Ptr<Object_08B93AB0> self, Ptr<Object_08B5F174> a1, Ptr<Object_08B5F174> a2, Ptr<Object_08B94D30_3> a3)) {
+// 0x08B94D30: allocates an 0x18-byte block (0x08B35DA0) and, unless the block is -0x10, stores the key of `entry` in its +0x10 and fills the
+// +0x14 part through 0x08B9432C (from entry + 4). Then 0x08B5F2B8 (the insert-left flag, the block, the parent, self + 4) takes it, self's counter at
+// +0x14 goes up by one, and the block is returned.
+GT_FUNCTION(0x08B94D30u, func_08B94D30, Word, (Game &game, Ptr<Object_08B93AB0> self, Ptr<Object_08B5F174> child, Ptr<Object_08B5F174> parent, Ptr<Object_08B94D30_3> entry)) {
     GT_FRAME(0x20u);
-    // insert_left: a child slot was given (a1), the parent is the header, or the key is below the parent's (signed).
-    const u32 left = (a1 != 0u || a2 == self + 4u || static_cast<s32>(a3->f0) < static_cast<s32>(a2->f10.f0)) ? 1u : 0u;
-    const Ptr<Object_08B5F174> block = static_cast<u32>(gt_libc_malloc(game, 0x18u));
-    if (block + 0x10u != 0u) {
-        block->f10.f0 = a3->f0;
-        func_08B9432C(game, block + 0x14u, address_of(a3->f4));
+    // insert_left: a child slot was given, the parent is the header, or the key is below the parent's (signed).
+    const u32 insert_left = (child != 0u || parent == self + 4u || static_cast<s32>(entry->f0) < static_cast<s32>(parent->f10.f0)) ? 1u : 0u;
+    const Ptr<Object_08B5F174> node = static_cast<u32>(gt_libc_malloc(game, 0x18u));
+    if (node + 0x10u != 0u) {
+        node->f10.f0 = entry->f0;
+        func_08B9432C(game, node + 0x14u, address_of(entry->f4));
     }
-    func_08B5F2B8(game, left, pointer_cast<Object_08B5F2B8_1>(block), pointer_cast<Object_08B5F2B8_1>(a2), address_of(self->f4));
+    func_08B5F2B8(game, insert_left, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(parent), address_of(self->f4));
     const u32 count = self->f4.f10.f0 + 1u;
     self->f4.f10.f0 = count;
-    return block;
+    return node;
 }
 
 // Ordered-map insert with a hint: (tree, hint node, pointer to the signed key), node key at +0x10. Returns the node placed

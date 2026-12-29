@@ -987,14 +987,13 @@ GT_FUNCTION(0x08B2EBE4u, func_08B2EBE4, Void, (Game &game, u32 function, u32 arg
     func_08B28BE0(game);
 }
 
-// ---- 0x08B2ECAC ----
-// A 0x20-byte block at sp (a0, a1 and a2 at +4, +8 and +0xC) goes to 0x08B2E930 through the exception-frame thunk
+// A 0x20-byte block on the stack (the three arguments at +4, +8 and +0xC) goes to 0x08B2E930 through the exception-frame thunk
 // 0x08B2EBE4; the word the callee leaves at the block's start is returned.
-GT_FUNCTION(0x08B2ECACu, func_08B2ECAC, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B2ECACu, func_08B2ECAC, Word, (Game &game, u32 name, u32 function, u32 third)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0x4u), a0);
-    put(game, frame.at(0x8u), a1);
-    put(game, frame.at(0xCu), a2);
+    put(game, frame.at(0x4u), name);
+    put(game, frame.at(0x8u), function);
+    put(game, frame.at(0xCu), third);
     func_08B2EBE4(game, 0x08B2E930u, frame.at(0u));
     return word(game, frame.at(0u));
 }
@@ -1006,8 +1005,8 @@ GT_FUNCTION(0x08B2ECE0u, func_08B2ECE0, Void, (Game &)) {
 GT_FUNCTION(0x08B2ECE8u, func_08B2ECE8, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08B2ED6Cu, func_08B2ED6C, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    return platform::utility_get_system_param_string(game, a0, a1, a2);
+GT_FUNCTION(0x08B2ED6Cu, func_08B2ED6C, Word, (Game &game, u32 param, u32 buffer, u32 size)) {
+    return platform::utility_get_system_param_string(game, param, buffer, size);
 }
 
 GT_FUNCTION(0x08B2ED74u, func_08B2ED74, Word, (Game &game, u32 a0, u32 a1)) {
@@ -1220,20 +1219,20 @@ GT_FUNCTION(0x08B2F948u, func_08B2F948, Word, (Game &game, Ptr<Object_08B2F44C> 
     return func_08B2F854(game, a0, a1);
 }
 
-// 0x08B2FBEC: a0's word at +0xC (a signed status) below zero returns 0 at once. Otherwise, with a2 above zero and a3
-// set, platform::net_adhoc_matching_cancel_target_with_opt(status, a1, a2, a3) runs; without them platform::net_adhoc_matching_cancel_target(status, a1) does. Either result not negative
-// returns 1, a negative one 0 (the two `bgezl` delay slots hold the 1).
-GT_FUNCTION(0x08B2FBECu, func_08B2FBEC, Word, (Game &game, Ptr<Object_08B2F44C> a0, Ptr<Object_08B2F5D0_1> a1, u32 a2, u32 a3)) {
+// A signed word at +0xC of `self` below zero returns 0 at once. Otherwise, with `option_length` above zero and `option` set,
+// platform::net_adhoc_matching_cancel_target_with_opt runs; without them platform::net_adhoc_matching_cancel_target does.
+// A result that is not negative returns 1, a negative one 0.
+GT_FUNCTION(0x08B2FBECu, func_08B2FBEC, Word, (Game &game, Ptr<Object_08B2F44C> self, Ptr<Object_08B2F5D0_1> target, u32 option_length, u32 option)) {
     GT_FRAME(0x10u);
-    const s32 status = static_cast<s32>(a0->fC);
-    if (status < 0) {
+    const s32 matching_id = static_cast<s32>(self->fC);
+    if (matching_id < 0) {
         return 0u;
     }
     s32 result;
-    if (static_cast<s32>(a2) > 0 && a3 != 0u) {
-        result = platform::net_adhoc_matching_cancel_target_with_opt(game, status, a1, a2, a3);
+    if (static_cast<s32>(option_length) > 0 && option != 0u) {
+        result = platform::net_adhoc_matching_cancel_target_with_opt(game, matching_id, target, option_length, option);
     } else {
-        result = platform::net_adhoc_matching_cancel_target(game, status, a1);
+        result = platform::net_adhoc_matching_cancel_target(game, matching_id, target);
     }
     return result >= 0 ? 1u : 0u;
 }

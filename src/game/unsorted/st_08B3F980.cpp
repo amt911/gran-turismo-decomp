@@ -24,19 +24,18 @@ GT_FUNCTION(0x08B3F980u, func_08B3F980, Word, (Game &game, Ptr<Object_08B3F7CC> 
     return compared == 0u ? 1u : 0u;
 }
 
-// Tail calls the handler at self+0x98C with (a3, word at self+0x988) when it is set and t0 is 0x348. v0 is untouched
-// without a handler, else 0x348.
-GT_FUNCTION(0x08B40B7Cu, func_08B40B7C, Void, (Game &game, Ptr<Object_08B40B7C> self, u32, u32 a2, u32 record, u32 mode, u32 a5, u32 a6, u32 a7)) {
+// Tail calls the handler at self+0x98C, with the word at self+0x988 as its second argument, when it is set and `mode` is 0x348.
+GT_FUNCTION(0x08B40B7Cu, func_08B40B7C, Void, (Game &game, Ptr<Object_08B40B7C> self, u32, u32 third, u32 record, u32 mode, u32 sixth, u32 seventh, u32 eighth)) {
     const u32 handler = self->f98C;
     if (handler == 0u) return;
     if (mode != 0x348u) return;
-    call_address(game, handler, {record, self->f988, a2, record, mode, a5, a6, a7});
+    call_address(game, handler, {record, self->f988, third, record, mode, sixth, seventh, eighth});
 }
 
-// With t0 (mode) == 0x28, halves the signed 64-bit delta of the record's +0x10 pair against the virtual +0x1C of the
-// object at self+0xB0 (plus the record's +0x18 pair) into self+0x920; a zero flag byte at record+0x20 stores -1 at
-// self+0xBC instead. The flag byte is copied to self+0xB9 and returned (0x28 when the mode differs).
-GT_FUNCTION(0x08B40C48u, func_08B40C48, Void, (Game &game, Ptr<Object_08B40C48> self, u32 a1, u32 a2, Ptr<Object_08B40C48_3> record, u32 mode, u32 a5, u32 a6, u32 a7)) {
+// When `mode` is 0x28, halves the signed 64-bit sum of the record's +0x18 pair and the difference between its +0x10 pair and what the
+// virtual +0x1C of the object at self+0xB0 returns, into self+0x920; a zero flag byte at record+0x20 stores -1 at self+0xBC instead.
+// The flag byte is then copied to self+0xB9.
+GT_FUNCTION(0x08B40C48u, func_08B40C48, Void, (Game &game, Ptr<Object_08B40C48> self, u32 second, u32 third, Ptr<Object_08B40C48_3> record, u32 mode, u32 sixth, u32 seventh, u32 eighth)) {
     GT_FRAME(0x20u);
     if (mode != 0x28u) return;
     if (record->f20 == 0u) {
@@ -48,9 +47,9 @@ GT_FUNCTION(0x08B40C48u, func_08B40C48, Void, (Game &game, Ptr<Object_08B40C48> 
         const u32 extra_low = record->f18;
         const u32 extra_high = record->f1C;
         const u64 stamp = static_cast<u64>(stamp_high) << 32 | stamp_low;
-        const GuestResult both = call_virtual(game, object, 0x1Cu, {object, a1, a2, record, mode, a5, a6, a7});
-        const u32 answer_low = both.v0;
-        const u64 answer = static_cast<u64>(both.v1) << 32 | answer_low;
+        const GuestResult returned = call_virtual(game, object, 0x1Cu, {object, second, third, record, mode, sixth, seventh, eighth});
+        const u32 answer_low = returned.v0;
+        const u64 answer = static_cast<u64>(returned.v1) << 32 | answer_low;
         const u64 extra = static_cast<u64>(extra_high) << 32 | extra_low;
         const u64 total = extra + (stamp - answer);
         const s64 half = static_cast<s64>(total + (total >> 63)) >> 1;

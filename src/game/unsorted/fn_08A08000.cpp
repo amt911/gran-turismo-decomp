@@ -576,20 +576,20 @@ GT_FUNCTION(0x08A09F84u, func_08A09F84, Void, (Game &game, Ptr<Object_089E1F4C> 
 }
 
 // 08A0A12C: four sub-objects; the first two calls are guarded by equality, the third path returns or tail-calls.
-GT_FUNCTION(0x08A0A12Cu, func_08A0A12C, Word, (Game &game, Ptr<Object_08A0A12C> self, Ptr<Object_08A0A12C_1> a1, Ptr<Object_08A0A12C_1> a2, u32 a3)) {
+GT_FUNCTION(0x08A0A12Cu, func_08A0A12C, Word, (Game &game, Ptr<Object_08A0A12C> self, Ptr<Object_08A0A12C_1> first, Ptr<Object_08A0A12C_1> second, u32 third)) {
     {
         GT_FRAME(0x10u);
-        if (self + 0xE8u != a1) {
-            func_08BEF574(game, address_of(self->fE8), a1);
+        if (self + 0xE8u != first) {
+            func_08BEF574(game, address_of(self->fE8), first);
         }
-        if (self + 0xF4u != a2) {
-            func_08BEF574(game, address_of(self->fF4), a2);
+        if (self + 0xF4u != second) {
+            func_08BEF574(game, address_of(self->fF4), second);
         }
-        if (self + 0x100u == a3) {
+        if (self + 0x100u == third) {
             return self + 0x100u;
         }
     }
-    return func_08C12E58(game, address_of(self->f100), a3);
+    return func_08C12E58(game, address_of(self->f100), third);
 }
 
 GT_FUNCTION(0x08A0AD70u, func_08A0AD70, Void, (Game &game, u32 a0, Ptr<Object_08A0AD70_1> a1)) {
@@ -626,23 +626,23 @@ GT_FUNCTION(0x08A0AE60u, func_08A0AE60, Float, (Game &game, u32 a0)) {
     return hot::psp_mul(scaled, 0.25f);
 }
 
-// 0x08A0AF00: 0x08B2A0EC(&x, &y, &z) fills three floats that are stored at self+0, self+4 and self+8, the old self+0xC float is
-// repeated at self+0xC and self+0x10 becomes -1 (returned in v0).
-GT_FUNCTION(0x08A0AF00u, func_08A0AF00, Word, (Game &game, Ptr<Object_08A0AF00> self, float f0, float f1, float f2)) {
+// func_08B2A0EC turns (hue, saturation, value) into three floats that are stored at self+0, self+4 and self+8; the float at self+0xC
+// is written back unchanged, self+0x10 becomes -1, and -1 is returned.
+GT_FUNCTION(0x08A0AF00u, func_08A0AF00, Word, (Game &game, Ptr<Object_08A0AF00> self, float hue, float saturation, float value)) {
     GT_FRAME(0x30u);
-    GT_LOCAL(float, local_0, 0u);
-    GT_LOCAL(float, local_4, 4u);
-    GT_LOCAL(float, local_8, 8u);
-    const float kept = self->fC;
-    func_08B2A0EC(game, &local_0, &local_4, &local_8, f0, f1, f2);
-    const float x = local_0;
-    const float y = local_4;
-    const float z = local_8;
+    GT_LOCAL(float, first_out, 0u);
+    GT_LOCAL(float, second_out, 4u);
+    GT_LOCAL(float, third_out, 8u);
+    const float fourth = self->fC;
+    func_08B2A0EC(game, &first_out, &second_out, &third_out, hue, saturation, value);
+    const float first = first_out;
+    const float second = second_out;
+    const float third = third_out;
     self->f10 = 0xFFFFFFFFu;
-    self->f0 = x;
-    self->f4 = y;
-    self->f8 = z;
-    self->fC = kept;
+    self->f0 = first;
+    self->f4 = second;
+    self->f8 = third;
+    self->fC = fourth;
     return 0xFFFFFFFFu;
 }
 

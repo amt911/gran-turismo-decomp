@@ -199,165 +199,176 @@ GT_FUNCTION(0x0881B0D8u, func_0881B0D8, Void, (Game &game, Ptr<Object_0881AA44> 
     for (u32 i = 0u, entry = self + 0x354u; i != 0x1Eu; ++i, entry += 8u) next = func_088A6F74(game, entry, next);
 }
 
-// func_0886CE44(self): a constructor that builds its object on the heap. self[0] = D_08CBF748 (0x08CBF748); s1 = func_08B62344(0x338) is initialised by func_08B93A70(s1); s1[0xC], [0x28], [0x2C], [0x30] (byte), [0x34], [0x44] = 0 around func_0887D080(s1 + 0x38) and func_0890B2F4(s1 + 0x60); the fields 0x68-0x84 are zeroed and func_0887DE44(s1 + 0x88, self) runs; s1[0xF8] takes D_08CC6838 and then D_08CC6850 (0x08CC6838 / 0x08CC6850)
-// around the zeroed fields 0xEC-0x108 and func_08B28DCC(s1 + 0x110); the float block at 0x138-0x17C (1.0f at 0x148, 0x160, 0x164, the pair copied to 0x16C-0x178 and the low three bits of s1[0x17C] cleared) and sixteen zero words from 0x184; the two lists at 0x1C4 / 0x1DC / 0x1F4 (self-pointing heads); memset(s1 + 0x20C, 0, 0x100) and memset(s1 + 0x30C, 0, 0x20) with 14 bytes from D_08C9F754 (0x08C9F754) copied to s1 + 0x30C;
-// zero words at 0x10-0x18 and 0x1C-0x24, two entries of (0x48, 0x50 = 0, 0x58 = s1 + 0x60), three halfwords at 0x330-0x334 and self[4] = s1. v0 = s1 + 0x330, v1 = 2, f0 = 1.0f.
+// A constructor that builds its object on the heap. self[0] = 0x08CBF748; the new object of func_08B62344(0x338) is initialised by
+// func_08B93A70; its [0xC], [0x28], [0x2C], [0x30] (byte), [0x34], [0x44] = 0 around func_0887D080(+0x38) and func_0890B2F4(+0x60); the
+// fields 0x68-0x84 are zeroed and func_0887DE44(+0x88, self) runs; [0xF8] takes 0x08CC6838 and then 0x08CC6850 around the zeroed fields
+// 0xEC-0x108 and func_08B28DCC(+0x110); the float block at 0x138-0x17C (1.0f at 0x148, 0x160, 0x164, the pair copied to 0x16C-0x178 and the
+// low three bits of [0x17C] cleared) and sixteen zero words from 0x184; the three lists at 0x1C4 / 0x1DC / 0x1F4 (self-pointing heads);
+// memset(+0x20C, 0, 0x100) and memset(+0x30C, 0, 0x20) with 14 bytes from 0x08C9F754 copied to +0x30C; zero words at 0x10-0x18 and
+// 0x1C-0x24, two entries of (0x48, 0x50 = 0, 0x58 = the object + 0x60), three halfwords at 0x330-0x334 and self[4] = the object.
 GT_FUNCTION(0x0886CE44u, func_0886CE44, Void, (Game &game, Ptr<Object_0886AF24> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CBF748;
-    const Ptr<Object_08B93A2C> s1 = static_cast<u32>(func_08B62344(game, 0x338u));
-    func_08B93A70(game, s1);
-    const Ptr<Object_0890AFC0> s3 = address_of(s1->f60);
-    s1->fC = 0u;
-    s1->f28 = 0u;
-    s1->f2C = 0u;
-    s1->f30 = 0u;
-    s1->f34 = 0u;  // the delay slot of the jal
-    func_0887D080(game, address_of(s1->f38));
-    s1->f44 = 0u;  // the delay slot of the jal
-    func_0890B2F4(game, s3);
-    s1->f68 = 0u;
-    s1->f6C = 0u;
-    s1->f70 = 0u;
-    s1->f74 = 0u;
-    s1->f78 = 0u;
-    s1->f7C = 0u;
-    s1->f80 = 0u;
-    s1->f84 = 0u;  // the delay slot of the jal
-    func_0887DE44(game, address_of(s1->f88), self);
-    s1->fF8.f0 = methods_08CC6838;
-    s1->fEC = 0u;
-    s1->fF0 = 0u;
-    s1->fF4 = 0u;
-    put(game, s1 + 0xFCu, 0u);
-    s1->fF8.f8 = 0u;
-    put(game, s1 + 0x104u, 0u);
-    s1->fF8.f10 = 0u;  // the delay slot of the jal
-    func_08B28DCC(game, s1 + 0x110u);
+    const Ptr<Object_08B93A2C> object = static_cast<u32>(func_08B62344(game, 0x338u));
+    func_08B93A70(game, object);
+    const Ptr<Object_0890AFC0> part_60 = address_of(object->f60);
+    object->fC = 0u;
+    object->f28 = 0u;
+    object->f2C = 0u;
+    object->f30 = 0u;
+    object->f34 = 0u;
+    func_0887D080(game, address_of(object->f38));
+    object->f44 = 0u;
+    func_0890B2F4(game, part_60);
+    object->f68 = 0u;
+    object->f6C = 0u;
+    object->f70 = 0u;
+    object->f74 = 0u;
+    object->f78 = 0u;
+    object->f7C = 0u;
+    object->f80 = 0u;
+    object->f84 = 0u;
+    func_0887DE44(game, address_of(object->f88), self);
+    object->fF8.f0 = methods_08CC6838;
+    object->fEC = 0u;
+    object->fF0 = 0u;
+    object->fF4 = 0u;
+    put(game, object + 0xFCu, 0u);
+    object->fF8.f8 = 0u;
+    put(game, object + 0x104u, 0u);
+    object->fF8.f10 = 0u;
+    func_08B28DCC(game, object + 0x110u);
     const u32 one = 0x3F800000u;
-    put(game, s1 + 0x150u, 0u);
-    const Ptr<Object_0886CE44_v1> v1 = address_of(s1->f15C);
-    s1->fF8.f0 = methods_08CC6850;
-    put(game, s1 + 0x138u, 0u);
-    s1->fF8.f44 = 0u;
-    put(game, s1 + 0x144u, 0u);
-    put(game, s1 + 0x148u, one);
-    put8(game, s1 + 0x14Cu, 0u);
-    put(game, s1 + 0x154u, 0u);
-    put(game, s1 + 0x158u, 0u);
-    put(game, s1 + 0x15Cu, 0u);
-    u32 cleared = v1->f20 & ~7u;
-    v1->f8 = one;
-    v1->fC = 0u;
-    const u32 pair_a = v1->f8;
-    const u32 pair_b = v1->fC;
-    v1->f20 = cleared;
-    v1->f10 = pair_a;
-    v1->f14 = pair_b;
-    v1->f4 = one;
-    v1->f18 = pair_a;
-    v1->f1C = pair_b;
-    put(game, s1 + 0x180u, 0u);
-    for (u32 i = 0u, a2 = s1 + 0x184u; i != 0x10u; ++i, a2 += 4u) put(game, a2, 0u);
-    const Ptr<Object_0886CE44_list_a> list_a = address_of(s1->f1DC);
-    const Ptr<Object_0886CE44_list_c> list_c = address_of(s1->f1F4);
-    const Ptr<Object_0886CE44_list_b> list_b = address_of(s1->f1C4);
-    const u32 t0 = s1 + 0x1C8u;
-    const u32 t1 = s1 + 0x1E0u;
-    const u32 t2 = s1 + 0x1F8u;
+    put(game, object + 0x150u, 0u);
+    const Ptr<Object_0886CE44_v1> block_15C = address_of(object->f15C);
+    object->fF8.f0 = methods_08CC6850;
+    put(game, object + 0x138u, 0u);
+    object->fF8.f44 = 0u;
+    put(game, object + 0x144u, 0u);
+    put(game, object + 0x148u, one);
+    put8(game, object + 0x14Cu, 0u);
+    put(game, object + 0x154u, 0u);
+    put(game, object + 0x158u, 0u);
+    put(game, object + 0x15Cu, 0u);
+    u32 cleared = block_15C->f20 & ~7u;
+    block_15C->f8 = one;
+    block_15C->fC = 0u;
+    const u32 pair_first = block_15C->f8;
+    const u32 pair_second = block_15C->fC;
+    block_15C->f20 = cleared;
+    block_15C->f10 = pair_first;
+    block_15C->f14 = pair_second;
+    block_15C->f4 = one;
+    block_15C->f18 = pair_first;
+    block_15C->f1C = pair_second;
+    put(game, object + 0x180u, 0u);
+    for (u32 i = 0u, zero_at = object + 0x184u; i != 0x10u; ++i, zero_at += 4u) put(game, zero_at, 0u);
+    const Ptr<Object_0886CE44_list_a> list_a = address_of(object->f1DC);
+    const Ptr<Object_0886CE44_list_c> list_c = address_of(object->f1F4);
+    const Ptr<Object_0886CE44_list_b> list_b = address_of(object->f1C4);
+    const u32 head_b = object + 0x1C8u;
+    const u32 head_a = object + 0x1E0u;
+    const u32 head_c = object + 0x1F8u;
     list_b->f14 = 0u;
-    const Ptr<u8> s0 = address_of(s1->f30C);
-    list_b->f10 = t0;
-    list_b->fC = t0;
-    list_a->f10 = t1;
-    list_a->fC = t1;
+    const Ptr<u8> text_copy = address_of(object->f30C);
+    list_b->f10 = head_b;
+    list_b->fC = head_b;
+    list_a->f10 = head_a;
+    list_a->fC = head_a;
     list_b->f4 = 0u;
     list_b->f8 = 0u;
     list_a->f4 = 0u;
     list_a->f14 = 0u;
     list_a->f8 = 0u;
-    list_c->f10 = t2;
+    list_c->f10 = head_c;
     list_c->f4 = 0u;
     list_c->f14 = 0u;
     list_c->f8 = 0u;
-    list_c->fC = t2;
-    s1->f32C = 0u;  // the delay slot of the jal
-    gt_libc_memset(game, s1 + 0x20Cu, 0u, 0x100u);
-    gt_libc_memset(game, s0, 0u, 0x20u);
+    list_c->fC = head_c;
+    object->f32C = 0u;
+    gt_libc_memset(game, object + 0x20Cu, 0u, 0x100u);
+    gt_libc_memset(game, text_copy, 0u, 0x20u);
     const Ptr<Object_0886CE44_text> text = pointer_cast<Object_0886CE44_text>(table_08C9F754);
-    const u32 w0 = (static_cast<u32>(text->f0) | static_cast<u32>(text->f1) << 8 |
+    const u32 text_word_0 = (static_cast<u32>(text->f0) | static_cast<u32>(text->f1) << 8 |
            static_cast<u32>(text->f2) << 16 | static_cast<u32>(text->f3) << 24);
-    const u32 w1 = word_unaligned(game, text + 4u);
-    const u32 w2 = word_unaligned(game, text + 8u);
-    own_put_unaligned(game, s0, w0);
-    own_put_unaligned(game, s0 + 4u, w1);
-    own_put_unaligned(game, s0 + 8u, w2);
-    s0[12u] = text->fC;
-    s0[13u] = text->fD;
-    for (u32 a3 = s1, i = 0u; i != 3u; ++i, a3 += 4u) {
-        put(game, a3 + 0x10u, 0u);
-        put(game, a3 + 0x1Cu, 0u);
+    const u32 text_word_1 = word_unaligned(game, text + 4u);
+    const u32 text_word_2 = word_unaligned(game, text + 8u);
+    own_put_unaligned(game, text_copy, text_word_0);
+    own_put_unaligned(game, text_copy + 4u, text_word_1);
+    own_put_unaligned(game, text_copy + 8u, text_word_2);
+    text_copy[12u] = text->fC;
+    text_copy[13u] = text->fD;
+    for (u32 triple_at = object, i = 0u; i != 3u; ++i, triple_at += 4u) {
+        put(game, triple_at + 0x10u, 0u);
+        put(game, triple_at + 0x1Cu, 0u);
     }
-    for (u32 v0 = s1, i = 0u; i != 2u; ++i, v0 += 4u) {
-        put(game, v0 + 0x48u, 0u);
-        put(game, v0 + 0x50u, 0u);
-        put(game, v0 + 0x58u, s3);
+    for (u32 entry_at = object, i = 0u; i != 2u; ++i, entry_at += 4u) {
+        put(game, entry_at + 0x48u, 0u);
+        put(game, entry_at + 0x50u, 0u);
+        put(game, entry_at + 0x58u, part_60);
     }
-    const Ptr<Object_0886DB78_result> tail = address_of(s1->f330);
-    s1->f330.f0 = 0u;
+    const Ptr<Object_0886DB78_result> tail = address_of(object->f330);
+    object->f330.f0 = 0u;
     tail->f4 = 0u;
     tail->f2 = 0u;
-    self->f4 = pointer_cast<Object_0886AF24_inner>(s1);
+    self->f4 = pointer_cast<Object_0886AF24_inner>(object);
 }
 
-// func_088D2320(source, dest): the packed copy of a record: dest[0] = source byte 0, then the words source[4] and source[8] at dest + 1 and dest + 5, 0xC0 bytes from source + 0xC, 0x40 from source + 0xCC (the 0x40 from source + 0x10C are skipped), 0xC0 from source + 0x14C, three words from source + 0x20C, one from source + 0x218, three from source + 0x220 and four from source + 0x304, each run packed right behind the previous one
-// (the destination offsets 9, 0xC9, 0x109, 0x1C9, 0x1D5, 0x1D9, 0x1E5 are the asm's t1, a3, t3, v1, a3, a1, a0). The copies are word-wise when both addresses are aligned and lwl/lwr/swl/swr otherwise (the same bytes). v0 = t3 + 0xEC (the end of what was written), v1 = source[0x304].
-GT_FUNCTION(0x088D2320u, func_088D2320, Void, (Game &game, Ptr<Object_088D2320> t4, Ptr<Object_088D2320_1> a1)) {
-    a1->f0 = t4->f0;
-    const u32 v0a = a1 + 1u;
-    const Ptr<Object_088D2320_t1> t1 = a1 + 9u;
-    const u32 t0 = t4 + 0xCu;
-    const u32 v1a = a1 + 5u;
-    store_word(game, v0a, t4->f4);
-    store_word(game, v1a, t4->f8);
-    copy_blocks(game, t1, t0, 0xC0u);
-    const Ptr<Object_088D2320_a3> a3 = address_of(t1->fC0);
-    copy_blocks(game, a3, t4 + 0xCCu, 0x40u);
-    const u32 t3 = a3 + 0x40u;
-    copy_blocks(game, t3, t4 + 0x14Cu, 0xC0u);
-    const Ptr<Object_088D2320_t0b> t0b = address_of(t4->f20C);
-    const u32 v0 = t4->f20C.f0;
-    const u32 a2 = t0b->f4;
-    const u32 t1b = t0b->f8;
-    const u32 v1 = t3 + 0xC0u;
-    store_word(game, v1, v0);
-    store_word(game, v1 + 4u, a2);
-    store_word(game, v1 + 8u, t1b);
-    const u32 a3b = t3 + 0xCCu;
-    const Ptr<Object_088D2320_t2> t2 = address_of(t4->f220);
-    const u32 a1b = t3 + 0xD0u;
-    store_word(game, a3b, t4->f218);
-    const u32 v1c = t4->f220.f0;
-    const u32 a3c = t2->f8;
-    const u32 a2c = t2->f4;
-    store_word(game, a1b, v1c);
-    store_word(game, a1b + 4u, a2c);
-    store_word(game, a1b + 8u, a3c);
-    const Ptr<Object_088D2320_t0c> t0c = address_of(t4->f304);
-    const u32 a0 = t3 + 0xDCu;
-    const u32 v1d = t4->f304.f0;
-    const u32 a1d = t0c->f4;
-    const u32 a3d = t0c->fC;
-    const u32 a2d = t0c->f8;
-    store_word(game, a0, v1d);
-    store_word(game, a0 + 4u, a1d);
-    store_word(game, a0 + 8u, a2d);
-    store_word(game, a0 + 0xCu, a3d);
+// The packed copy of a record: dest[0] = source byte 0, then the words source[4] and source[8] at dest + 1 and dest + 5, 0xC0 bytes from
+// source + 0xC, 0x40 from source + 0xCC (the 0x40 from source + 0x10C are skipped), 0xC0 from source + 0x14C, three words from
+// source + 0x20C, one from source + 0x218, three from source + 0x220 and four from source + 0x304, each run packed right behind the previous
+// one. The copies are word-wise when both addresses are aligned and byte-wise otherwise (the same bytes).
+GT_FUNCTION(0x088D2320u, func_088D2320, Void, (Game &game, Ptr<Object_088D2320> source, Ptr<Object_088D2320_1> dest)) {
+    dest->f0 = source->f0;
+    const u32 dest_1 = dest + 1u;
+    const Ptr<Object_088D2320_t1> dest_9 = dest + 9u;
+    const u32 source_C = source + 0xCu;
+    const u32 dest_5 = dest + 5u;
+    store_word(game, dest_1, source->f4);
+    store_word(game, dest_5, source->f8);
+    copy_blocks(game, dest_9, source_C, 0xC0u);
+    const Ptr<Object_088D2320_a3> dest_C9 = address_of(dest_9->fC0);
+    copy_blocks(game, dest_C9, source + 0xCCu, 0x40u);
+    const u32 dest_109 = dest_C9 + 0x40u;
+    copy_blocks(game, dest_109, source + 0x14Cu, 0xC0u);
+    const Ptr<Object_088D2320_t0b> words_20C = address_of(source->f20C);
+    const u32 word_20C = source->f20C.f0;
+    const u32 word_210 = words_20C->f4;
+    const u32 word_214 = words_20C->f8;
+    const u32 dest_1C9 = dest_109 + 0xC0u;
+    store_word(game, dest_1C9, word_20C);
+    store_word(game, dest_1C9 + 4u, word_210);
+    store_word(game, dest_1C9 + 8u, word_214);
+    const u32 dest_1D5 = dest_109 + 0xCCu;
+    const Ptr<Object_088D2320_t2> words_220 = address_of(source->f220);
+    const u32 dest_1D9 = dest_109 + 0xD0u;
+    store_word(game, dest_1D5, source->f218);
+    const u32 word_220 = source->f220.f0;
+    const u32 word_228 = words_220->f8;
+    const u32 word_224 = words_220->f4;
+    store_word(game, dest_1D9, word_220);
+    store_word(game, dest_1D9 + 4u, word_224);
+    store_word(game, dest_1D9 + 8u, word_228);
+    const Ptr<Object_088D2320_t0c> words_304 = address_of(source->f304);
+    const u32 dest_1E5 = dest_109 + 0xDCu;
+    const u32 word_304 = source->f304.f0;
+    const u32 word_308 = words_304->f4;
+    const u32 word_310 = words_304->fC;
+    const u32 word_30C = words_304->f8;
+    store_word(game, dest_1E5, word_304);
+    store_word(game, dest_1E5 + 4u, word_308);
+    store_word(game, dest_1E5 + 8u, word_30C);
+    store_word(game, dest_1E5 + 0xCu, word_310);
 }
 
-// func_088D671C(self, source): a constructor. self[0] = a new block func_08B62344(0x118) (func_088EF524(block + 0x82) follows it); self[4] = the shared object at D_08D75FE0, whose first word is set to D_08CC36F8 (0x08CC36F8) the first time (guard byte at D_08D75FD8: func_08B6441C acquires, func_08B64494 releases); then the 0x116 bytes of *source (its first word is a pointer)
-// are copied into the block in three runs (0x60 bytes, 0x22 from +0x60, 0x94 from +0x82), word-wise or halfword-wise like the asm (a2 | a3 aligned or not). v0 / v1 are the last loads of the copy: the two halfwords at +0x114 / +0x112, or (both addresses +0x82 aligned) the word at +0x112 and the word at +0x106.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (static_cast<s32>(sext8(byte_u(rt, guard))) == 0) {`; `if (call_set(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {`; `if (((a2 | a3) & 3u) != 0u) {`; `for (; a2 != t0; a2 += 8u, a3 += 8u) {`; `for (; a2 != t0b; a2 += 0x10u, a3 += 0x10u) {`
+// func_088D671C(self, source): a constructor. self[0] = a new block func_08B62344(0x118) (func_088EF524(block + 0x82) follows it); self[4] = the shared
+// object at D_08D75FE0, whose first word is set to D_08CC36F8 (0x08CC36F8) the first time (guard byte at D_08D75FD8: func_08B6441C acquires,
+// func_08B64494 releases); then the 0x116 bytes of *source (its first word is a pointer) are copied into the block in three runs (0x60 bytes, 0x22 from
+// +0x60, 0x94 from +0x82), word-wise or halfword-wise like the asm (both addresses word aligned or not). The last loads of the copy are the two
+// halfwords at +0x114 / +0x112, or (both addresses +0x82 aligned) the word at +0x112 and the word at +0x106.
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included):
+// `if (static_cast<s32>(sext8(byte_u(rt, guard))) == 0) {`; `if (call_set(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {`; `if (((from | to) & 3u) != 0u) {`;
+// `for (; from != end; from += 8u, to += 8u) {`; `for (; from != end; from += 0x10u, to += 0x10u) {`
 GT_FUNCTION(0x088D671Cu, func_088D671C, Void, (Game &game, Ptr<Object_08861CB0_1> self, Ptr<Object_08861CB0_1> source)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088D5AA8_result> block = static_cast<u32>(func_08B62344(game, 0x118u));
@@ -371,200 +382,209 @@ GT_FUNCTION(0x088D671Cu, func_088D671C, Void, (Game &game, Ptr<Object_08861CB0_1
             func_08B64494(game, pointer_cast<Object_08B64494>(guard));
         }
     }
-    u32 a2 = source->f0;
-    u32 a3 = self->f0;
+    const u32 first_from = source->f0;
+    const u32 first_to = self->f0;
     self->f4 = shared;
-    copy_blocks(game, a3, a2, 0x60u);
-    const Ptr<Object_088D5AA8_result> a0 = source->f0;
-    const Ptr<Object_088D5AA8_result> v1 = self->f0;
-    a2 = a0 + 0x60u;
-    a3 = v1 + 0x60u;
-    const u32 t0 = a0 + 0x80u;
-    if (((a2 | a3) & 3u) != 0u) {
-        for (; a2 != t0; a2 += 8u, a3 += 8u) {
-            const u32 h0 = u16_at(game, a2);
-            const u32 h1 = u16_at(game, a2 + 2u);
-            const u32 h2 = u16_at(game, a2 + 4u);
-            const u32 h3 = u16_at(game, a2 + 6u);
-            put16(game, a3, h0);
-            put16(game, a3 + 2u, h1);
-            put16(game, a3 + 4u, h2);
-            put16(game, a3 + 6u, h3);
+    copy_blocks(game, first_to, first_from, 0x60u);
+    const Ptr<Object_088D5AA8_result> second_source = source->f0;
+    const Ptr<Object_088D5AA8_result> second_block = self->f0;
+    u32 from = second_source + 0x60u;
+    u32 to = second_block + 0x60u;
+    const u32 second_end = second_source + 0x80u;
+    if (((from | to) & 3u) != 0u) {
+        for (; from != second_end; from += 8u, to += 8u) {
+            const u32 half0 = u16_at(game, from);
+            const u32 half1 = u16_at(game, from + 2u);
+            const u32 half2 = u16_at(game, from + 4u);
+            const u32 half3 = u16_at(game, from + 6u);
+            put16(game, to, half0);
+            put16(game, to + 2u, half1);
+            put16(game, to + 4u, half2);
+            put16(game, to + 6u, half3);
         }
     } else {
-        for (; a2 != t0; a2 += 0x10u, a3 += 0x10u) {
-            const u32 w0 = word(game, a2);
-            const u32 w1 = word(game, a2 + 4u);
-            const u32 w2 = word(game, a2 + 8u);
-            const u32 w3 = word(game, a2 + 0xCu);
-            put(game, a3, w0);
-            put(game, a3 + 4u, w1);
-            put(game, a3 + 8u, w2);
-            put(game, a3 + 0xCu, w3);
+        for (; from != second_end; from += 0x10u, to += 0x10u) {
+            const u32 word0 = word(game, from);
+            const u32 word1 = word(game, from + 4u);
+            const u32 word2 = word(game, from + 8u);
+            const u32 word3 = word(game, from + 0xCu);
+            put(game, to, word0);
+            put(game, to + 4u, word1);
+            put(game, to + 8u, word2);
+            put(game, to + 0xCu, word3);
         }
     }
-    put16(game, a3, u16_at(game, a2));
-    const Ptr<Object_088D5AA8_result> a1 = source->f0;
-    const Ptr<Object_088D5AA8_result> v1b = self->f0;
-    a2 = a1 + 0x82u;
-    a3 = v1b + 0x82u;
-    const u32 t0b = a1 + 0x112u;
-    if (((a2 | a3) & 3u) != 0u) {
-        for (; a2 != t0b; a2 += 8u, a3 += 8u) {
-            const u32 h0 = u16_at(game, a2);
-            const u32 h1 = u16_at(game, a2 + 2u);
-            const u32 h2 = u16_at(game, a2 + 4u);
-            const u32 h3 = u16_at(game, a2 + 6u);
-            put16(game, a3, h0);
-            put16(game, a3 + 2u, h1);
-            put16(game, a3 + 4u, h2);
-            put16(game, a3 + 6u, h3);
+    put16(game, to, u16_at(game, from));
+    const Ptr<Object_088D5AA8_result> third_source = source->f0;
+    const Ptr<Object_088D5AA8_result> third_block = self->f0;
+    from = third_source + 0x82u;
+    to = third_block + 0x82u;
+    const u32 third_end = third_source + 0x112u;
+    if (((from | to) & 3u) != 0u) {
+        for (; from != third_end; from += 8u, to += 8u) {
+            const u32 half0 = u16_at(game, from);
+            const u32 half1 = u16_at(game, from + 2u);
+            const u32 half2 = u16_at(game, from + 4u);
+            const u32 half3 = u16_at(game, from + 6u);
+            put16(game, to, half0);
+            put16(game, to + 2u, half1);
+            put16(game, to + 4u, half2);
+            put16(game, to + 6u, half3);
         }
-        const u32 v0 = u16_at(game, a2 + 2u);
-        const u32 v1c = u16_at(game, a2);
-        put16(game, a3 + 2u, v0);
-        put16(game, a3, v1c);
+        const u32 last_second = u16_at(game, from + 2u);
+        const u32 last_first = u16_at(game, from);
+        put16(game, to + 2u, last_second);
+        put16(game, to, last_first);
     } else {
-        for (; a2 != t0b; a2 += 0x10u, a3 += 0x10u) {
-            const u32 w0 = word(game, a2);
-            const u32 w1 = word(game, a2 + 4u);
-            const u32 w2 = word(game, a2 + 8u);
-            const u32 w3 = word(game, a2 + 0xCu);
-            put(game, a3, w0);
-            put(game, a3 + 4u, w1);
-            put(game, a3 + 8u, w2);
-            put(game, a3 + 0xCu, w3);
+        for (; from != third_end; from += 0x10u, to += 0x10u) {
+            const u32 word0 = word(game, from);
+            const u32 word1 = word(game, from + 4u);
+            const u32 word2 = word(game, from + 8u);
+            const u32 word3 = word(game, from + 0xCu);
+            put(game, to, word0);
+            put(game, to + 4u, word1);
+            put(game, to + 8u, word2);
+            put(game, to + 0xCu, word3);
         }
-        const u32 v0 = word(game, a2);
-        put(game, a3, v0);
+        const u32 last_word = word(game, from);
+        put(game, to, last_word);
     }
 }
 
-// func_0897B108(self, owner): a constructor. func_08A76ACC(self); self[0] = D_08CBB740 (0x08CBB740), self[0x14] = owner and the list head self[0x18] / self[0x1C] point at self + 0x18; func_08B28DCC(self + 0x20), func_08B28D34(self + 0x48); the fields at 0x74-0x90 are zeroed; 0x58 bytes from D_08C8BEAC go to self + 0x94 and 0x58 from D_08C8BE54 to self + 0xEC; words and halfwords from D_08C8BE40-D_08C8BE50 fill 0x14A-0x158;
-// the defaults 10 (0x168), 300 (0x16C), 1.0f (0x170), 20 (halfword 0x174), 6 (halfword 0x176), 0x00FFFFFF (0x17C); two more list heads at self + 0x184 and self + 0x18C; four func_08A76AA0 members at self + 0x19C..0x1A8; the floats 1.0f at 0x1BC, 0x1C4, 0x1D0 and 0x1D4, self[0x1F0] = -1 and the other fields up to 0x204 zero. The offsets follow the asm's base registers (v1 = self + 0x74, 0x15C, 0x1E0; a2 = self + 0x94 + 0x50, t2 = self + 0xEC + 0x50, a3 = self + 0x184, t0 = self + 0x18C). v0 = -1, v1 = self + 0x1E0, f0 = 1.0f.
-GT_FUNCTION(0x0897B108u, func_0897B108, Void, (Game &game, Ptr<Object_08977674> s1, u32 owner)) {
+// func_0897B108(self, owner): a constructor. func_08A76ACC(self); self[0] = D_08CBB740 (0x08CBB740), self[0x14] = owner and the list head self[0x18] /
+// self[0x1C] point at self + 0x18; func_08B28DCC(self + 0x20), func_08B28D34(self + 0x48); the fields at 0x74-0x90 are zeroed; 0x58 bytes from
+// D_08C8BEAC go to self + 0x94 and 0x58 from D_08C8BE54 to self + 0xEC; words and halfwords from D_08C8BE40-D_08C8BE50 fill 0x14A-0x158; the defaults 10
+// (0x168), 300 (0x16C), 1.0f (0x170), 20 (halfword 0x174), 6 (halfword 0x176), 0x00FFFFFF (0x17C); two more list heads at self + 0x184 and self + 0x18C;
+// four func_08A76AA0 members at self + 0x19C..0x1A8; the floats 1.0f at 0x1BC, 0x1C4, 0x1D0 and 0x1D4, self[0x1F0] = -1 and the other fields up to 0x204
+// zero.
+GT_FUNCTION(0x0897B108u, func_0897B108, Void, (Game &game, Ptr<Object_08977674> self, u32 owner)) {
     GT_FRAME(0x10u);
-    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(s1));
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     const u32 one = 0x3F800000u;
-    const Ptr<Object_08BEDD64> v1_18 = address_of(s1->f18);
-    s1->f0 = pointer_cast<Object_08977674_0>(methods_08CBB740);
-    s1->f18.f0 = pointer_cast<Object_08BEDD64_next>(v1_18);
-    s1->f14 = owner;
-    v1_18->f4 = v1_18;  // the delay slot of the jal
-    func_08B28DCC(game, address_of(s1->f20));
-    func_08B28D34(game, address_of(s1->f20.f28));
-    const Ptr<Object_08978950_bits> v1_74 = s1 + 0x74u;
-    v1_74->f4 = 0u;
-    s1->f20.f28.f2C.f0 = 0u;
-    s1->f20.f28.f2C.f8.f0 = 0u;
-    s1->f20.f28.f2C.f8.f4 = 0u;
-    v1_74->f10 = 0u;
-    put8(game, s1 + 0x88u, 0u);
-    put(game, s1 + 0x8Cu, 0u);
-    put(game, s1 + 0x90u, 0u);
-    u32 a3 = &g_08C8BEAC;
-    copy_blocks(game, s1 + 0x94u, a3, 0x50u);
-    a3 += 0x50u;
-    const Ptr<Object_0897B108_a2> a2 = s1 + 0x94u + 0x50u;
-    const u32 tail_4 = Ptr<Object_0897B108_a3>(a3)->f4;
-    const u32 tail_0 = Ptr<Object_0897B108_a3>(a3)->f0;
-    a2->f4 = tail_4;
-    a2->f0 = tail_0;
-    a3 = &g_08C8BE54;
-    copy_blocks(game, s1 + 0xECu, a3, 0x50u);
-    a3 += 0x50u;
-    const Ptr<Object_0897B108_t2> t2 = address_of(s1->f13C);
-    const u32 t1 = g_08C8BE4C;
-    const u32 a0_50 = Ptr<Object_0897B108_a3_v2>(a3)->f4;
-    const u32 a1_50 = Ptr<Object_0897B108_a3_v2>(a3)->f0;
-    const u32 a2_48 = g_08C8BE48;
-    const u32 v1_50 = g_08C8BE50;
-    t2->f4 = a0_50;
-    t2->f0 = a1_50;
-    put16(game, s1 + 0x14Au, v1_50);
-    put16(game, s1 + 0x154u, g_08C8BE44);
-    put(game, s1 + 0x14Cu, a2_48);
-    put(game, s1 + 0x168u, 10u);
-    put(game, s1 + 0x158u, g_08C8BE40);
-    s1->f174 = 0x14u;
-    put(game, s1 + 0x16Cu, 0x12Cu);
-    put(game, s1 + 0x150u, t1);
-    bits(s1->f170) = one;
-    s1->f176 = 6u;
-    s1->f17C = 0x00FFFFFFu;
-    put(game, s1 + 0x144u, 0u);
-    put8(game, s1 + 0x148u, 0u);
-    put8(game, s1 + 0x149u, 0u);
-    put16(game, s1 + 0x156u, 0u);
-    put(game, s1 + 0x15Cu, 0u);
-    put8(game, s1 + 0x160u, 0u);
-    put(game, s1 + 0x164u, 0u);
-    s1->f178 = 0u;
-    s1->f180 = 0u;
-    const Ptr<Object_08BEDDC4> a3_184 = address_of(s1->f184);
-    const Ptr<Object_08BEDDC4> t0_18c = address_of(s1->f18C);
-    s1->f184.f0 = pointer_cast<Object_08BEDDC4_next>(a3_184);
-    a3_184->f4 = a3_184;
-    s1->f18C.f0 = pointer_cast<Object_08BEDDC4_next>(t0_18c);
-    t0_18c->f4 = t0_18c;
-    s1->f194 = 0u;
-    s1->f198 = 0u;
-    for (u32 s0 = s1 + 0x19Cu, s2 = 4u; s2 != 0u; --s2, s0 += 4u) (void)func_08A76AA0(game, s0);
-    const Ptr<Object_0897B108_v1_1e0> v1_1e0 = address_of(s1->f1E0);
-    put(game, s1 + 0x1D4u, one);
-    s1->f1AC = 0u;
-    s1->f1B0 = 0u;
-    put8(game, s1 + 0x1B4u, 0u);
-    put8(game, s1 + 0x1B5u, 0u);
-    put(game, s1 + 0x1B8u, 0u);
-    put(game, s1 + 0x1BCu, one);
-    put(game, s1 + 0x1C0u, 0u);
-    put(game, s1 + 0x1C4u, one);
-    put(game, s1 + 0x1C8u, 0u);
-    put(game, s1 + 0x1CCu, 0u);
-    put(game, s1 + 0x1D0u, one);
-    s1->f1E0.f0 = 0u;
-    v1_1e0->f10 = 0xFFFFFFFFu;
-    v1_1e0->f4 = 0u;
-    v1_1e0->f8 = 0u;
-    v1_1e0->fC = 0u;
-    s1->f204 = 0u;
-    s1->f200 = 0u;
-    s1->f201 = 0u;
-    s1->f202 = 0u;
-    s1->f203 = 0u;
+    const Ptr<Object_08BEDD64> list = address_of(self->f18);
+    self->f0 = pointer_cast<Object_08977674_0>(methods_08CBB740);
+    self->f18.f0 = pointer_cast<Object_08BEDD64_next>(list);
+    self->f14 = owner;
+    list->f4 = list;
+    func_08B28DCC(game, address_of(self->f20));
+    func_08B28D34(game, address_of(self->f20.f28));
+    const Ptr<Object_08978950_bits> zeroed = self + 0x74u;
+    zeroed->f4 = 0u;
+    self->f20.f28.f2C.f0 = 0u;
+    self->f20.f28.f2C.f8.f0 = 0u;
+    self->f20.f28.f2C.f8.f4 = 0u;
+    zeroed->f10 = 0u;
+    put8(game, self + 0x88u, 0u);
+    put(game, self + 0x8Cu, 0u);
+    put(game, self + 0x90u, 0u);
+    u32 table = &g_08C8BEAC;
+    copy_blocks(game, self + 0x94u, table, 0x50u);
+    table += 0x50u;
+    const Ptr<Object_0897B108_a2> first_tail = self + 0x94u + 0x50u;
+    const u32 first_tail_second = Ptr<Object_0897B108_a3>(table)->f4;
+    const u32 first_tail_first = Ptr<Object_0897B108_a3>(table)->f0;
+    first_tail->f4 = first_tail_second;
+    first_tail->f0 = first_tail_first;
+    table = &g_08C8BE54;
+    copy_blocks(game, self + 0xECu, table, 0x50u);
+    table += 0x50u;
+    const Ptr<Object_0897B108_t2> second_tail = address_of(self->f13C);
+    const u32 word_150 = g_08C8BE4C;
+    const u32 second_tail_second = Ptr<Object_0897B108_a3_v2>(table)->f4;
+    const u32 second_tail_first = Ptr<Object_0897B108_a3_v2>(table)->f0;
+    const u32 word_14C = g_08C8BE48;
+    const u32 half_14A = g_08C8BE50;
+    second_tail->f4 = second_tail_second;
+    second_tail->f0 = second_tail_first;
+    put16(game, self + 0x14Au, half_14A);
+    put16(game, self + 0x154u, g_08C8BE44);
+    put(game, self + 0x14Cu, word_14C);
+    put(game, self + 0x168u, 10u);
+    put(game, self + 0x158u, g_08C8BE40);
+    self->f174 = 0x14u;
+    put(game, self + 0x16Cu, 0x12Cu);
+    put(game, self + 0x150u, word_150);
+    bits(self->f170) = one;
+    self->f176 = 6u;
+    self->f17C = 0x00FFFFFFu;
+    put(game, self + 0x144u, 0u);
+    put8(game, self + 0x148u, 0u);
+    put8(game, self + 0x149u, 0u);
+    put16(game, self + 0x156u, 0u);
+    put(game, self + 0x15Cu, 0u);
+    put8(game, self + 0x160u, 0u);
+    put(game, self + 0x164u, 0u);
+    self->f178 = 0u;
+    self->f180 = 0u;
+    const Ptr<Object_08BEDDC4> second_list = address_of(self->f184);
+    const Ptr<Object_08BEDDC4> third_list = address_of(self->f18C);
+    self->f184.f0 = pointer_cast<Object_08BEDDC4_next>(second_list);
+    second_list->f4 = second_list;
+    self->f18C.f0 = pointer_cast<Object_08BEDDC4_next>(third_list);
+    third_list->f4 = third_list;
+    self->f194 = 0u;
+    self->f198 = 0u;
+    for (u32 member = self + 0x19Cu, remaining = 4u; remaining != 0u; --remaining, member += 4u) (void)func_08A76AA0(game, member);
+    const Ptr<Object_0897B108_v1_1e0> tail_fields = address_of(self->f1E0);
+    put(game, self + 0x1D4u, one);
+    self->f1AC = 0u;
+    self->f1B0 = 0u;
+    put8(game, self + 0x1B4u, 0u);
+    put8(game, self + 0x1B5u, 0u);
+    put(game, self + 0x1B8u, 0u);
+    put(game, self + 0x1BCu, one);
+    put(game, self + 0x1C0u, 0u);
+    put(game, self + 0x1C4u, one);
+    put(game, self + 0x1C8u, 0u);
+    put(game, self + 0x1CCu, 0u);
+    put(game, self + 0x1D0u, one);
+    self->f1E0.f0 = 0u;
+    tail_fields->f10 = 0xFFFFFFFFu;
+    tail_fields->f4 = 0u;
+    tail_fields->f8 = 0u;
+    tail_fields->fC = 0u;
+    self->f204 = 0u;
+    self->f200 = 0u;
+    self->f201 = 0u;
+    self->f202 = 0u;
+    self->f203 = 0u;
 }
 
-// func_08B22694(self): the push of one value into a ring buffer, under the LwMutex at self + 4 (func_08B344E0 locks, func_08B3457C unlocks). With the buffer q = self + 0x40: a full queue (q[0x18] == q[0xC]) is grown first (func_08B24A60(q, 1)); the slot s3 = q[0x10] + q[4] * q[0x14] (the mtlo / madd pair: lo = q[0x10], lo += q[4] * q[0x14]) receives the value: with self[0x2C] non-zero its virtual slot 8
-// (a0 = a 0xED-byte buffer at sp + 0xF0, a1 = self[0x2C]) builds it and the 0xED bytes are copied to s3 (through sp: dead stack); otherwise func_08B215B8(s3, 0, 0, 0, 0) builds the default value. Then func_08B21C74(s3), func_08B24A8C(q, 1), and when self[0x64] is zero: self[0x5C] = s3 when self[0x60] is D_08D68B7C (0x08D68B7C), else the old self[0x60]; self[0x60] = s3 and self[0x68] = 1. v0 = the unlock call's answer.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (source != 0u) {`; `if (word(rt, s2 + 0x64u) == 0u) {`
-GT_FUNCTION(0x08B22694u, func_08B22694, Word, (Game &game, Ptr<Object_0892B974> s2)) {
+// func_08B22694(self): the push of one value into a ring buffer, under the LwMutex at self + 4 (func_08B344E0 locks, func_08B3457C unlocks). With the buffer
+// q = self + 0x40: a full queue (q[0x18] == q[0xC]) is grown first (func_08B24A60(q, 1)); the slot q[0x10] + q[4] * q[0x14] receives the value: with self[0x2C]
+// non-zero its virtual slot 8 (given a 0xED-byte buffer at sp + 0xF0 and self[0x2C]) builds it and the 0xED bytes are copied to the slot (through sp: dead
+// stack); otherwise func_08B215B8(slot, 0, 0, 0, 0) builds the default value. Then func_08B21C74(slot), func_08B24A8C(q, 1), and when self[0x64] is zero:
+// self[0x5C] = the slot when self[0x60] is D_08D68B7C (0x08D68B7C), else the old self[0x60]; self[0x60] = the slot and self[0x68] = 1. The result is the unlock
+// call's answer.
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included):
+// `if (source != 0u) {`; `if (word(rt, self + 0x64u) == 0u) {`
+GT_FUNCTION(0x08B22694u, func_08B22694, Word, (Game &game, Ptr<Object_0892B974> self)) {
     GT_FRAME(0x200u);
-    const u32 s4 = s2 + 4u;
-    const Ptr<Object_08B242AC> s1 = address_of(s2->f40);
-    gt_libc_page_heap_heap_lock(game, s4);
-    if (s1->f18 == s1->fC) (void)func_08B24A60(game, s1, 1u);
-    const u32 lo = s1->f10;
-    const Ptr<Object_08B21C74> s3 = lo + s1->f4 * s1->f14;  // mtlo / madd / mflo: the low word
-    const u32 source = s2->f2C;
+    const u32 mutex = self + 4u;
+    const Ptr<Object_08B242AC> queue = address_of(self->f40);
+    gt_libc_page_heap_heap_lock(game, mutex);
+    if (queue->f18 == queue->fC) (void)func_08B24A60(game, queue, 1u);
+    const u32 base = queue->f10;
+    const Ptr<Object_08B21C74> slot = base + queue->f4 * queue->f14;
+    const u32 source = self->f2C;
     if (source != 0u) {
         const u32 buffer = frame.at(0xF0u);
         call_slot(game, source, 8u, {buffer, source});
-        copy_bytes(game, s3, buffer, 0xEDu);
+        copy_bytes(game, slot, buffer, 0xEDu);
     } else {
-        func_08B215B8(game, pointer_cast<Object_08B215B8>(s3), 0u, 0u, 0u, 0u);
+        func_08B215B8(game, pointer_cast<Object_08B215B8>(slot), 0u, 0u, 0u, 0u);
     }
-    func_08B21C74(game, s3);
-    func_08B24A8C(game, s1, 1u);
-    if (s2->f40.f24 == 0u) {
-        Ptr<Object_08B21C74> v0 = s2->f40.f20;
-        const u32 v1 = v0 ^ &g_08D68B7C;
-        if (v1 == 0u) v0 = s3;  // movz v0, s3, v1
-        s2->f40.f28 = 1u;
-        s2->f40.f1C = v0;
-        s2->f40.f20 = s3;
+    func_08B21C74(game, slot);
+    func_08B24A8C(game, queue, 1u);
+    if (self->f40.f24 == 0u) {
+        Ptr<Object_08B21C74> previous = self->f40.f20;
+        const u32 difference = previous ^ &g_08D68B7C;
+        if (difference == 0u) previous = slot;
+        self->f40.f28 = 1u;
+        self->f40.f1C = previous;
+        self->f40.f20 = slot;
     }
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, s4));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, mutex));
 }
 
 // func_08B32B5C(dest, object): the answer of a virtual call is returned by value. With object[4] == 0, func_08B215B8(dest, 0, 0, 0, 0) builds the default value. Otherwise o = object[4]: the virtual slot 8 of o (a0 = a 0xED-byte buffer at sp + 0x1E0, a1 = o) fills the buffer, the 0xED bytes are copied to sp + 0xEE (halfword-wise: the address is 2 mod 4), func_08B22E94(sp + 0x2D0, sp + 0xEE, object[8]) converts them
@@ -587,91 +607,99 @@ GT_FUNCTION(0x08B32B5Cu, func_08B32B5C, Word, (Game &game, Ptr<Object_08B32A98> 
     return dest;
 }
 
-// func_08BACF7C(self, first, second): a constructor from two counted pointers {object, counter holder, word, counter holder}. self[0] / self[4] = first[0] / first[4] (a non-zero first[4] gets its counter at +4 incremented), self[8] = first[8], self[0xC] = first[0xC] (counted the same way), self[0x10..0x1C] the same from `second` (the asm's a0 = self + 0x10); self[0x20] / self[0x24] = 0; func_08BACAD4 initialises self + 0x28, self + 0x38 and self + 0x48 (s0 += 0x10) and self + 0x60 (self[0x58] / self[0x5C] = 0 first); self[0x70] and self[0x74] = 0 and four 0xD4-byte records from self + 0x78 get -1 at +0xCC and zero bytes at +0xD0..0xD2;
-// self[0x3C8] / self[0x3CC] = 0, self[0x8E0..0x8E8] = 0 (v0 = self + 0x8E0), self[0xAFC] = 0x3C888889 (a float), self[0xB00..0xB09] = 0; func_0889B088(self + 0xB0C, self), func_0889966C(self + 0xB14, self), self[0xB20] = D_08CC2318 (0x08CC2318) with the record at v1 = self + 0xB20 (+4 = self, +8 = 0, +0xC = 1) and func_08BACB08(self + 0xB30, self) (s1 + 0xC = 2); self[0xB30] = D_08CC22F8 (0x08CC22F8), func_08BACB08(self + 0xB40, self);
-// the vtable words 0x08CC2338 (0xB40), 0x08CC2358 (0xB4C), 0x08CC2318 (0xB58), 0x08CC2378 (0xB68), 0x08CC2398 (0xB74) with the back pointer self at +4 and a zero byte at +8 of each record (a2 = self + 0xB4C, a1 = 0xB58 (+0xC = 0), a3 = 0xB68, t0 = 0xB74), self[0xB80..0xB88] = 0. Ends with a tail jump to func_08B4E648(self + 0x8A0, ...) (it stores an identity matrix); v0 = 0x08CC2378 and v1 = 0x08CC2398 stay as the original leaves them.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (counted_a != 0u) increment_counter(rt, counted_a + 4u);`; `if (counted_d != 0u) increment_counter(rt, counted_d + 4u);`
-GT_FUNCTION(0x08BACF7Cu, func_08BACF7C, Void, (Game &game, Ptr<Object_088737EC> s2, Ptr<Object_0889C2C0_2> first, Ptr<Object_0889C2C0_2> second)) {
+// func_08BACF7C(self, first, second): a constructor from two counted pointers {object, counter holder, word, counter holder}. self[0] / self[4] = first[0] /
+// first[4] (a non-zero first[4] gets its counter at +4 incremented), self[8] = first[8], self[0xC] = first[0xC] (counted the same way), self[0x10..0x1C] the
+// same from `second`; self[0x20] / self[0x24] = 0; func_08BACAD4 initialises self + 0x28, self + 0x38 and self + 0x48 and self + 0x60 (self[0x58] /
+// self[0x5C] = 0 first); self[0x70] and self[0x74] = 0 and four 0xD4-byte records from self + 0x78 get -1 at +0xCC and zero bytes at +0xD0..0xD2;
+// self[0x3C8] / self[0x3CC] = 0, self[0x8E0..0x8E8] = 0, self[0xAFC] = 0x3C888889 (a float), self[0xB00..0xB09] = 0; func_0889B088(self + 0xB0C, self),
+// func_0889966C(self + 0xB14, self), self[0xB20] = D_08CC2318 (0x08CC2318) with the record at self + 0xB20 (+4 = self, +8 = 0, +0xC = 1) and
+// func_08BACB08(self + 0xB30, self) (+0xC of that record = 2); self[0xB30] = D_08CC22F8 (0x08CC22F8), func_08BACB08(self + 0xB40, self);
+// the vtable words 0x08CC2338 (0xB40), 0x08CC2358 (0xB4C), 0x08CC2318 (0xB58), 0x08CC2378 (0xB68), 0x08CC2398 (0xB74) with the back pointer self at +4 and a
+// zero byte at +8 of each record (0xB58 also +0xC = 0), self[0xB80..0xB88] = 0. Ends with a tail jump to func_08B4E648(self + 0x8A0, ...) (it stores an
+// identity matrix); v0 = 0x08CC2378 and v1 = 0x08CC2398 stay as the original leaves them.
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots
+// included): `if (counted_a != 0u) increment_counter(rt, counted_a + 4u);`; `if (counted_d != 0u) increment_counter(rt, counted_d + 4u);`
+GT_FUNCTION(0x08BACF7Cu, func_08BACF7C, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_0889C2C0_2> first, Ptr<Object_0889C2C0_2> second)) {
     GT_FRAME(0x20u);
-    s2->f0 = first->f0;
+    self->f0 = first->f0;
     const Ptr<Object_08873ADC_node> counted_a = first->f4;
-    s2->f4 = counted_a;
+    self->f4 = counted_a;
     if (counted_a != 0u) increment_counter(game, counted_a + 4u);
-    s2->f8 = first->f8;
+    self->f8 = first->f8;
     const Ptr<Object_08873ADC_node> counted_b = first->fC;
-    s2->fC.f0 = pointer_cast<Object_08874820_new_holder>(counted_b);
+    self->fC.f0 = pointer_cast<Object_08874820_new_holder>(counted_b);
     if (counted_b != 0u) increment_counter(game, counted_b + 4u);
-    const Ptr<Object_08BACF7C_a0> a0 = s2 + 0x10u;
-    s2->fC.f4 = pointer_cast<Object_08874820_new_block>(second->f0);
+    const Ptr<Object_08BACF7C_a0> second_half = self + 0x10u;
+    self->fC.f4 = pointer_cast<Object_08874820_new_block>(second->f0);
     const Ptr<Object_08873ADC_node> counted_c = second->f4;
-    s2->f14.f0 = pointer_cast<Object_08874820_new_holder>(counted_c);
+    self->f14.f0 = pointer_cast<Object_08874820_new_holder>(counted_c);
     if (counted_c != 0u) increment_counter(game, counted_c + 4u);
-    a0->f8 = second->f8;
+    second_half->f8 = second->f8;
     const Ptr<Object_08873ADC_node> counted_d = second->fC;
-    a0->fC = counted_d;
+    second_half->fC = counted_d;
     if (counted_d != 0u) increment_counter(game, counted_d + 4u);
-    s2->f20 = 0u;
-    s2->f24 = 0u;  // the delay slot of the jal
-    func_08BACAD4(game, address_of(s2->f28));
-    Ptr<Object_08909D98> s0 = address_of(s2->f38);
-    for (u32 s1 = 1u; s1 != 0xFFFFFFFFu; --s1, ++s0) (void)func_08BACAD4(game, s0);
-    put(game, s2 + 0x58u, 0u);
-    put(game, s2 + 0x5Cu, 0u);  // the delay slot of the jal
-    func_08BACAD4(game, address_of(s2->f60));
-    put8(game, s2 + 0x70u, 0u);
-    put(game, s2 + 0x74u, 0u);
-    for (u32 record = s2 + 0x78u, left = 4u; left != 0u; --left, record += 0xD4u) {
+    self->f20 = 0u;
+    self->f24 = 0u;
+    func_08BACAD4(game, address_of(self->f28));
+    Ptr<Object_08909D98> part = address_of(self->f38);
+    for (u32 more = 1u; more != 0xFFFFFFFFu; --more, ++part) (void)func_08BACAD4(game, part);
+    put(game, self + 0x58u, 0u);
+    put(game, self + 0x5Cu, 0u);
+    func_08BACAD4(game, address_of(self->f60));
+    put8(game, self + 0x70u, 0u);
+    put(game, self + 0x74u, 0u);
+    for (u32 record = self + 0x78u, left = 4u; left != 0u; --left, record += 0xD4u) {
         Ptr<Object_08BACF7C_record>(record)->fD2 = 0u;
         Ptr<Object_08BACF7C_record>(record)->fCC = 0xFFFFFFFFu;
         Ptr<Object_08BACF7C_record>(record)->fD0 = 0u;
         Ptr<Object_08BACF7C_record>(record)->fD1 = 0u;
     }
-    const Ptr<Object_0889A5BC_list> v0_8e0 = address_of(s2->f8E0);
-    s2->f3C8 = 0u;
-    s2->f3CC = 0u;
-    v0_8e0->f8 = 0u;
-    v0_8e0->f4 = 0u;
-    s2->f8E0.f0 = 0u;
-    s2->fAFC = float_of(0x3C888889u);
-    s2->f8EC = 0u;
-    s2->fB00 = 0u;
-    s2->fB04 = 0u;
-    s2->fB08 = 0u;
-    s2->fB09 = 0u;  // the delay slot of the jal
-    func_0889B088(game, address_of(s2->fB0C), s2);
-    func_0889966C(game, address_of(s2->fB14), s2);
-    const Ptr<Object_08BACF7C_v1_b20> v1_b20 = address_of(s2->fB20);
-    const Ptr<Object_08BACB08> s1_b30 = address_of(s2->fB30);
-    v1_b20->fC = 1u;
-    v1_b20->f4 = s2;
-    v1_b20->f8 = 0u;
-    s2->fB20.f0 = methods_08CC2318;  // the delay slot of the jal
-    func_08BACB08(game, s1_b30, s2);
-    s1_b30->fC = 2u;
-    s2->fB30.f0 = methods_08CC22F8;  // the delay slot of the jal
-    func_08BACB08(game, address_of(s2->fB40), s2);
-    const Ptr<Object_08BACF7C_a2> a2 = s2 + 0xB4Cu;
-    const Ptr<Object_08BACF7C_a1> a1 = address_of(s2->fB58);
-    const Ptr<Object_08BACF7C_a3> a3 = address_of(s2->fB68);
-    const Ptr<Object_08BACF7C_t0> t0 = address_of(s2->fB74);
-    s2->fB40.f0 = methods_08CC2338;
-    s2->fB40.fC = methods_08CC2358;
-    a2->f8 = 0u;
-    a2->f4 = s2;
-    a1->f8 = 0u;
-    a1->fC = 0u;
-    a1->f4 = s2;
-    a3->f8 = 0u;
-    a3->f4 = s2;
-    t0->f8 = 0u;
-    t0->f4 = s2;
-    s2->fB58.f0 = methods_08CC2318;
-    s2->fB68.f0 = methods_08CC2378;
-    s2->fB74.f0 = methods_08CC2398;
-    s2->fB80 = 0u;
-    s2->fB84 = 0u;
-    s2->fB88 = 0u;
-    func_08B4E648(game, s2 + 0x8A0u);
+    const Ptr<Object_0889A5BC_list> list_8e0 = address_of(self->f8E0);
+    self->f3C8 = 0u;
+    self->f3CC = 0u;
+    list_8e0->f8 = 0u;
+    list_8e0->f4 = 0u;
+    self->f8E0.f0 = 0u;
+    self->fAFC = float_of(0x3C888889u);
+    self->f8EC = 0u;
+    self->fB00 = 0u;
+    self->fB04 = 0u;
+    self->fB08 = 0u;
+    self->fB09 = 0u;
+    func_0889B088(game, address_of(self->fB0C), self);
+    func_0889966C(game, address_of(self->fB14), self);
+    const Ptr<Object_08BACF7C_v1_b20> record_b20 = address_of(self->fB20);
+    const Ptr<Object_08BACB08> record_b30 = address_of(self->fB30);
+    record_b20->fC = 1u;
+    record_b20->f4 = self;
+    record_b20->f8 = 0u;
+    self->fB20.f0 = methods_08CC2318;
+    func_08BACB08(game, record_b30, self);
+    record_b30->fC = 2u;
+    self->fB30.f0 = methods_08CC22F8;
+    func_08BACB08(game, address_of(self->fB40), self);
+    const Ptr<Object_08BACF7C_a2> record_b4c = self + 0xB4Cu;
+    const Ptr<Object_08BACF7C_a1> record_b58 = address_of(self->fB58);
+    const Ptr<Object_08BACF7C_a3> record_b68 = address_of(self->fB68);
+    const Ptr<Object_08BACF7C_t0> record_b74 = address_of(self->fB74);
+    self->fB40.f0 = methods_08CC2338;
+    self->fB40.fC = methods_08CC2358;
+    record_b4c->f8 = 0u;
+    record_b4c->f4 = self;
+    record_b58->f8 = 0u;
+    record_b58->fC = 0u;
+    record_b58->f4 = self;
+    record_b68->f8 = 0u;
+    record_b68->f4 = self;
+    record_b74->f8 = 0u;
+    record_b74->f4 = self;
+    self->fB58.f0 = methods_08CC2318;
+    self->fB68.f0 = methods_08CC2378;
+    self->fB74.f0 = methods_08CC2398;
+    self->fB80 = 0u;
+    self->fB84 = 0u;
+    self->fB88 = 0u;
+    func_08B4E648(game, self + 0x8A0u);
 }
 
 // func_08BD5870(self, source): a constructor from a counted pointer. self[0] = D_08CC5488 (0x08CC5488); self[4] / self[8] = source[0] / source[4] (a non-zero source[4] gets its counter at +4 incremented), self[0xC] / self[0x10] = source[8] / source[0xC] (counted the same way), self[0x14] / self[0x18] = 0; then the sub-objects of self are built from five-word values made by func_089099F4(&v, 0)

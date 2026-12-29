@@ -56,10 +56,10 @@ GT_FUNCTION(0x088EF828u, func_088EF828, Word, (Game &game, u32 dst)) {
     return tail;
 }
 
-// Forwards (a1, a2, a3, t0 & 0xFF) to 0x088DA6A8.
-GT_FUNCTION(0x088F0F24u, func_088F0F24, Void, (Game &game, Ptr<Object_088F0EF4>, Ptr<Object_08865F04_2> a1, u32 a2, u32 a3, u32 a4)) {
+// Forwards to 0x088DA6A8, with only the low byte of the last argument.
+GT_FUNCTION(0x088F0F24u, func_088F0F24, Void, (Game &game, Ptr<Object_088F0EF4>, Ptr<Object_08865F04_2> object, u32 index, u32 value, u32 flag)) {
     GT_FRAME(0x10u);
-    func_088DA6A8(game, a1, a2, a3, a4 & 0xFFu);
+    func_088DA6A8(game, object, index, value, flag & 0xFFu);
 }
 
 // a0 = object: installs the vtable 0x08CC3B48, calls 0x088F1C98(object), destroys the held member at +0xC through its

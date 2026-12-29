@@ -65,10 +65,9 @@ GT_FUNCTION(0x08B0F780u, func_08B0F780, Word, (Game &game, u32 key, u32 field_98
     return result;
 }
 
-// Has 0x08B0F264 fill a 60-byte structure (from the caller's a1-a3, a zeroed 16-byte block and the low byte of t0) and
-// copies it to `destination` (a0), which it answers.
-GT_FUNCTION(0x08B0F920u, func_08B0F920, Void, (Game &game, u32 destination, u32 a1, Ptr<Object_08AC04B4_4> a2, u32 a3, u32 a4)) {
-    const u32 flags = a4 & 0xFFu;
+// Has 0x08B0F264 fill a 60-byte structure (with zeroed ranges and the low byte of `mode_word`) and copies it to `destination`.
+GT_FUNCTION(0x08B0F920u, func_08B0F920, Void, (Game &game, u32 destination, u32 key, Ptr<Object_08AC04B4_4> config, u32 pair, u32 mode_word)) {
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, zeroed, 0u);
     const u32 result = frame.at(0x10u);
@@ -76,7 +75,7 @@ GT_FUNCTION(0x08B0F920u, func_08B0F920, Void, (Game &game, u32 destination, u32 
     zeroed.f4 = 0u;
     zeroed.f8 = 0u;
     zeroed.fC = 0u;
-    func_08B0F264(game, result, a1, a2, a3, &zeroed, flags);
+    func_08B0F264(game, result, key, config, pair, &zeroed, mode);
     copy_struct_120(game, destination, result, 60u);
 }
 

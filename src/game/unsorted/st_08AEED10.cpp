@@ -33,10 +33,10 @@ GT_FUNCTION(0x08AEEE50u, func_08AEEE50, Void, (Game &game, u32 self, Ptr<u8> cou
     func_08AEEFD4(game, self, 1u);
 }
 
-// (this, x, a, b, c, d): 0x08AEED10(this, 2, x, a, b, c, d), the command variant with the selector 2.
-GT_FUNCTION(0x08AEEEB8u, func_08AEEEB8, Void, (Game &game, u32 a0, Ptr<u8> a1, u32 a2, u32 a3, Ptr<Object_0880D054_2> a4, u32 a5)) {
+// 0x08AEED10 with 2 as its second argument: the command variant with the selector 2.
+GT_FUNCTION(0x08AEEEB8u, func_08AEEEB8, Void, (Game &game, u32 self, Ptr<u8> third, u32 fourth, u32 fifth, Ptr<Object_0880D054_2> sixth, u32 length)) {
     GT_FRAME(0x10u);
-    func_08AEED10(game, a0, 2u, a1, a2, a3, a4, a5);
+    func_08AEED10(game, self, 2u, third, fourth, fifth, sixth, length);
 }
 
 // (self, source): reads two fixed-point (12-bit) lookups of source fields +4/+8 and +0xC, multiplies them by the table row at
@@ -97,16 +97,16 @@ GT_FUNCTION(0x08AEF1D0u, func_08AEF1D0, Void, (Game &game, Ptr<Object_08AEF1D0> 
 
 // (index): runs the entry index (56 bytes) of the table at 0x08D41B6C through 0x08AEF484 in state 1 or 0x08AEF714 in state 2;
 // other states just return (v0 = state, or 2 / 1 from the tests).
-GT_FUNCTION(0x08AEF874u, func_08AEF874, Void, (Game &game, u32 a0, u32 a1, Ptr<Object_08AEDBF8_1> a2, u32 a3)) {
-    const Ptr<Object_08AEF1D0> entry = g_08D41B6C + 56u * a0;
+GT_FUNCTION(0x08AEF874u, func_08AEF874, Void, (Game &game, u32 index, u32 event, Ptr<Object_08AEDBF8_1> scope, u32 second)) {
+    const Ptr<Object_08AEF1D0> entry = g_08D41B6C + 56u * index;
     const u32 state = entry->f18;
     GT_FRAME(0x10u);
     if (state == 1u) {
-        func_08AEF484(game, entry, a1, a2, a3);
+        func_08AEF484(game, entry, event, scope, second);
         return;
     }
     if (state == 2u) {
-        func_08AEF714(game, entry, a1, a2);
+        func_08AEF714(game, entry, event, scope);
         return;
     }
 }

@@ -432,20 +432,20 @@ GT_FUNCTION(0x0897D4ACu, func_0897D4AC, Word, (Game &game, Ptr<Object_0897D4AC> 
 }
 
 // func_0897D534 with other constants:
-GT_FUNCTION(0x0897D520u, func_0897D520, Word, (Game &game, Ptr<Object_0897D520> self, u32 a1, u32 a2, u32 a3)) {
-    self->f0 = a1;
-    self->f4 = a2;
-    self->f8 = a3;
+GT_FUNCTION(0x0897D520u, func_0897D520, Word, (Game &game, Ptr<Object_0897D520> self, u32 first, u32 second, u32 third)) {
+    self->f0 = first;
+    self->f4 = second;
+    self->f8 = third;
     self->fC = 0u;
     return func_0897D4AC(game, pointer_cast<Object_0897D4AC>(self));
 }
 
 // func_0897D534(this, a, b, c): stores a, b, c and a cleared word, then func_0897D4AC with the same
-// arguments.
-GT_FUNCTION(0x0897D534u, func_0897D534, Word, (Game &game, Ptr<Object_0897D534> self, u32 a1, u32 a2, u32 a3)) {
-    self->f0 = a1;
-    self->f4 = a2;
-    self->f8 = a3;
+// object.
+GT_FUNCTION(0x0897D534u, func_0897D534, Word, (Game &game, Ptr<Object_0897D534> self, u32 first, u32 second, u32 third)) {
+    self->f0 = first;
+    self->f4 = second;
+    self->f8 = third;
     self->fC = 0u;
     return func_0897D4AC(game, pointer_cast<Object_0897D4AC>(self));
 }
@@ -571,8 +571,8 @@ GT_FUNCTION(0x0897D738u, func_0897D738, Void, (Game &game, Ptr<Object_0897D738> 
     m->f14 = 0u;
 }
 
-GT_FUNCTION(0x0897D7F4u, func_0897D7F4, Void, (Game &game, u32 a0, float f0, float f1)) {
-    func_089C3DA8(game, a0 + 0x14u, f0, f1);
+GT_FUNCTION(0x0897D7F4u, func_0897D7F4, Void, (Game &game, u32 matrix, float x, float y)) {
+    func_089C3DA8(game, matrix + 0x14u, x, y);
 }
 
 // func_0897D7FC(this) -> func_089C3DF0(this + 0x14).
@@ -1028,58 +1028,59 @@ GT_FUNCTION(0x0897F34Cu, func_0897F34C, Void, (Game &game, Ptr<Object_0897E2E0> 
     release(&buffer);
 }
 
+// Takes the first node out of the list at self + 0x1E4, keeping a copy of its string; when the string of the new first node differs, func_0897E2E0 runs.
 GT_FUNCTION(0x0897F89Cu, func_0897F89C, Word, (Game &game, Ptr<Object_0897E2E0> self)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
-    constexpr u32 kTable = &g_08CF4100;
-    constexpr u32 kList = &g_08D74FD0;
-    constexpr u32 kNode = &g_08D74FDC;
-    const Ptr<Object_089613A8> s4 = self + 0x1E4u;
-    gt_libc_page_heap_heap_lock(game, kTable);
-    put(game, sp + 4u, kNode);
-    if (self->f1E4 != s4) {
+    constexpr u32 kHeapMutex = &g_08CF4100;
+    constexpr u32 kEmptyStringHeader = &g_08D74FD0;
+    constexpr u32 kEmptyStringText = &g_08D74FDC;
+    const Ptr<Object_089613A8> list_end = self + 0x1E4u;
+    gt_libc_page_heap_heap_lock(game, kHeapMutex);
+    put(game, sp + 4u, kEmptyStringText);
+    if (self->f1E4 != list_end) {
         func_08B855E0(game, sp + 4u, self->f1E4 + 8u);
-        const Ptr<Object_0897F89C_hd> s0 = self->f1E4;
-        func_08B5C094(game, pointer_cast<Object_08B5C094>(s0));
-        const u32 node = s0->f8 - 0xCu;
-        if (node != kList) {
-            if (static_cast<s32>(func_08B60804(game, s0->f8 - 4u, 0xFFFFFFFFu)) <= 0)
-                func_08B8542C(game, node);
+        const Ptr<Object_0897F89C_hd> removed = self->f1E4;
+        func_08B5C094(game, pointer_cast<Object_08B5C094>(removed));
+        const u32 header = removed->f8 - 0xCu;
+        if (header != kEmptyStringHeader) {
+            if (static_cast<s32>(func_08B60804(game, removed->f8 - 4u, 0xFFFFFFFFu)) <= 0)
+                func_08B8542C(game, header);
         }
-        func_08A5BC54(game, s0);
+        func_08A5BC54(game, removed);
     }
-    u32 flag = 0u;
-    if (self->f1E4 != s4) {
-        const Ptr<Object_0897F89C_hd> hd = self->f1E4;
-        const u32 n1 = word(game, hd->f8 - 0xCu);
-        const Ptr<Object_08838DA8_1> s2 = word(game, sp + 4u);
-        const u32 s0b = word(game, s2 - 0xCu);
-        put(game, sp + 8u, n1);
-        put(game, sp + 0xCu, s0b);
-        const Ptr<Object_0897F89C_a3> a3 = (s0b < n1) ? sp + 0xCu : sp + 8u;
-        const u32 ret = gt_libc_memcmp(game, hd->f8, s2, a3->f0);
-        if (ret != 0u) {
-            flag = 1u;
+    u32 changed = 0u;
+    if (self->f1E4 != list_end) {
+        const Ptr<Object_0897F89C_hd> front = self->f1E4;
+        const u32 front_length = word(game, front->f8 - 0xCu);
+        const Ptr<Object_08838DA8_1> copy = word(game, sp + 4u);
+        const u32 copy_length = word(game, copy - 0xCu);
+        put(game, sp + 8u, front_length);
+        put(game, sp + 0xCu, copy_length);
+        const Ptr<Object_0897F89C_a3> shorter_length = (copy_length < front_length) ? sp + 0xCu : sp + 8u;
+        const u32 order = gt_libc_memcmp(game, front->f8, copy, shorter_length->f0);
+        if (order != 0u) {
+            changed = 1u;
         } else {
-            flag = (n1 == s0b) ? 0u : 1u;
+            changed = (front_length == copy_length) ? 0u : 1u;
         }
-        const u32 s0c = s2 - 0xCu;
-        if (kList != s0c) {
-            if (static_cast<s32>(func_08B60804(game, s2 - 4u, 0xFFFFFFFFu)) <= 0)
-                func_08B8542C(game, s0c);
+        const u32 header = copy - 0xCu;
+        if (kEmptyStringHeader != header) {
+            if (static_cast<s32>(func_08B60804(game, copy - 4u, 0xFFFFFFFFu)) <= 0)
+                func_08B8542C(game, header);
         }
     } else {
-        flag = 0u;
-        const u32 s2 = word(game, sp + 4u);
-        const u32 s0c = s2 - 0xCu;
-        if (kList != s0c) {
-            if (static_cast<s32>(func_08B60804(game, s2 - 4u, 0xFFFFFFFFu)) <= 0)
-                func_08B8542C(game, s0c);
+        changed = 0u;
+        const u32 copy = word(game, sp + 4u);
+        const u32 header = copy - 0xCu;
+        if (kEmptyStringHeader != header) {
+            if (static_cast<s32>(func_08B60804(game, copy - 4u, 0xFFFFFFFFu)) <= 0)
+                func_08B8542C(game, header);
         }
     }
-    result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kTable));
-    if (flag != 0u) return func_0897E2E0(game, self);
+    result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kHeapMutex));
+    if (changed != 0u) return func_0897E2E0(game, self);
     return result;
 }
 

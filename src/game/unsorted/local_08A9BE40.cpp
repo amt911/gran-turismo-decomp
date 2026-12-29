@@ -26,14 +26,14 @@ u32 dispatch_slot(Game &game, u32 self, u32 obj, u32 index, u32 field) {
 
 } // namespace
 
-GT_FUNCTION(0x08A9BE40u, func_08A9BE40, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08A9BE40u, func_08A9BE40, Word, (Game &game, u32 self, u32 owner, u32 index)) {
     GT_FRAME(0x20u);
-    return dispatch_slot(game, a0, a1, a2, 0x78u);
+    return dispatch_slot(game, self, owner, index, 0x78u);
 }
 
-GT_FUNCTION(0x08A9C014u, func_08A9C014, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08A9C014u, func_08A9C014, Word, (Game &game, u32 self, u32 owner, u32 index)) {
     GT_FRAME(0x20u);
-    return dispatch_slot(game, a0, a1, a2, 0x74u);
+    return dispatch_slot(game, self, owner, index, 0x74u);
 }
 
 } // namespace gt::game

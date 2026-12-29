@@ -114,17 +114,22 @@ GT_FUNCTION(0x08A946C4u, func_08A946C4, Word, (Game &game, Ptr<Object_08A94498> 
     return fill_from_record(game, self, src);
 }
 
-GT_FUNCTION(0x08ADBBD4u, func_08ADBBD4, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
-    return indexed_store(game, a0, a1, a2, a3, 0x08ADB278u, text_08C90E18, 4u, text_08C90D44, 0x255u, text_08C90E20, 0x08CE0000u, true, 0x19Cu);
+// stores the halfword `value` at `index` of the list that the lookup gives for `owner`
+GT_FUNCTION(0x08ADBBD4u, func_08ADBBD4, Word, (Game &game, u32 owner, u32 index, u32 value, u32 lookup_extra, u32, u32, u32, u32)) {
+    return indexed_store(game, owner, index, value, lookup_extra, 0x08ADB278u, text_08C90E18, 4u,
+                         text_08C90D44, 0x255u, text_08C90E20, 0x08CE0000u, true, 0x19Cu);
 }
 
-GT_FUNCTION(0x08AE0994u, func_08AE0994, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
-    return indexed_store(game, a0, a1, a2, a3, 0x08ADDCD4u, text_08C911B4, 8u, text_08C90FE4, 0x86Fu, text_08C911BC, 0x08CE0000u, false, 0xB0u);
+// stores the word `value` at `index` of the list that the lookup gives for `owner`
+GT_FUNCTION(0x08AE0994u, func_08AE0994, Word, (Game &game, u32 owner, u32 index, u32 value, u32 lookup_extra, u32, u32, u32, u32)) {
+    return indexed_store(game, owner, index, value, lookup_extra, 0x08ADDCD4u, text_08C911B4, 8u,
+                         text_08C90FE4, 0x86Fu, text_08C911BC, 0x08CE0000u, false, 0xB0u);
 }
 
 // func_08ADBBD4 with other constants:
-GT_FUNCTION(0x08AE1930u, func_08AE1930, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
-    return indexed_store(game, a0, a1, a2, a3, 0x08ADDCD4u, text_08C91318, 4u, text_08C90FE4, 0xA2Bu, text_08C911BC, 0x08CE0000u, true, 0xA8u);
+GT_FUNCTION(0x08AE1930u, func_08AE1930, Word, (Game &game, u32 owner, u32 index, u32 value, u32 lookup_extra, u32, u32, u32, u32)) {
+    return indexed_store(game, owner, index, value, lookup_extra, 0x08ADDCD4u, text_08C91318, 4u,
+                         text_08C90FE4, 0xA2Bu, text_08C911BC, 0x08CE0000u, true, 0xA8u);
 }
 
 } // namespace gt::game

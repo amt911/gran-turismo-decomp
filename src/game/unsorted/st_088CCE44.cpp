@@ -74,13 +74,13 @@ GT_FUNCTION(0x088CEDC4u, func_088CEDC4, Word, (Game &game, Ptr<Object_088CEA34> 
     return func_088CED68(game, object);
 }
 
-// Stores the four words a1..t0 at +0, +4, +8, +0xC, clears +0x124, +0xA0 and the bytes +0xA4, +0xA5, and tail-calls
+// Stores the four words at +0, +4, +8, +0xC, clears +0x124, +0xA0 and the bytes +0xA4, +0xA5, and tail-calls
 // 0x088CEA34 with the object.
-GT_FUNCTION(0x088CEF14u, func_088CEF14, Void, (Game &game, Ptr<Object_088CEA34> object, Ptr<Object_08865F04_2> a1, Ptr<Object_08861CB0_1> a2, Ptr<Object_0888B208> a3, Ptr<Object_088CEF14_4> a4)) {
-    object->f0 = a1;
-    object->f4 = a2;
-    object->f8 = a3;
-    object->fC = a4;
+GT_FUNCTION(0x088CEF14u, func_088CEF14, Void, (Game &game, Ptr<Object_088CEA34> object, Ptr<Object_08865F04_2> first, Ptr<Object_08861CB0_1> second, Ptr<Object_0888B208> third, Ptr<Object_088CEF14_4> fourth)) {
+    object->f0 = first;
+    object->f4 = second;
+    object->f8 = third;
+    object->fC = fourth;
     object->f124 = 0u;
     object->fA0 = 0u;
     object->fA4 = 0u;

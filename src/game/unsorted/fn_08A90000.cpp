@@ -35,8 +35,8 @@ namespace gt::game {
 using namespace structured;
 
 // Forwards with a zero second argument and the others shifted up.
-GT_FUNCTION(0x08A90344u, func_08A90344, Void, (Game &game, Ptr<Object_08A192D4_1> a0, u32 a1, u32 third, u32 a3)) {
-    func_08A90034(game, a0, 0u, a1, third, a3);
+GT_FUNCTION(0x08A90344u, func_08A90344, Void, (Game &game, Ptr<Object_08A192D4_1> self, u32 key, u32 third, u32 reference)) {
+    func_08A90034(game, self, 0u, key, third, reference);
 }
 
 GT_FUNCTION(0x08A9035Cu, func_08A9035C, Word, (Game &game)) {

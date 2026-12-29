@@ -52,10 +52,10 @@ GT_FUNCTION(0x08AE0104u, func_08AE0104, Word, (Game &game, u32 object, u32 a1, u
     return func_08AE006C(game, object, first_converted, second_converted);
 }
 
-// Forwards a0-a2 to 0x08AE0830 with 0 as the fourth argument.
-GT_FUNCTION(0x08AE0814u, func_08AE0814, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32, u32 a4, u32 a5, u32 a6, u32 a7)) {
+// Forwards the first three arguments to 0x08AE0830 with 0 as the fourth argument.
+GT_FUNCTION(0x08AE0814u, func_08AE0814, Word, (Game &game, u32 index, u32 first, u32 count, u32, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
     GT_FRAME(0x10u);
-    return func_08AE0830(game, a0, a1, a2, 0u, a4, a5, a6, a7);
+    return func_08AE0830(game, index, first, count, 0u, fifth, sixth, seventh, eighth);
 }
 
 // Clamps the two values (a1, a2) to [-0x80, 0x80], converts each with 0x08ADFC5C and hands them to 0x08AE22E8 with the object (a0).

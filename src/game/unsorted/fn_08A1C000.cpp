@@ -78,9 +78,9 @@ GT_FUNCTION(0x08A1C184u, func_08A1C184, Word, (Game &game, u32 phase, u32 priori
     return 0xFFFFu;
 }
 
-// 0x08A1C1E0: drops a0 and shifts the arguments down — 0x08B2D61C(a1, a2, a3). Nothing is read or written.
-GT_FUNCTION(0x08A1C1E0u, func_08A1C1E0, Word, (Game &game, u32, Ptr<u8> a1, u32 a2, u32 a3)) {
-    return func_08B2D61C(game, a1, a2, a3);
+// 0x08A1C1E0: drops the first argument and passes the other three to 0x08B2D61C. Nothing is read or written.
+GT_FUNCTION(0x08A1C1E0u, func_08A1C1E0, Word, (Game &game, u32, Ptr<u8> name, u32 field_54, u32 field_50)) {
+    return func_08B2D61C(game, name, field_54, field_50);
 }
 
 GT_FUNCTION(0x08A1C1F0u, func_08A1C1F0, Word, (Game &game, Ptr<Object_08A1C1F0> self)) {

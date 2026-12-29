@@ -119,27 +119,27 @@ GT_FUNCTION(0x08A4CDD8u, func_08A4CDD8, Void, (Game &game, Ptr<Object_08A4CDD8> 
     func_08A506B8(game, object, a1);
 }
 
-GT_FUNCTION(0x08A4CE38u, func_08A4CE38, Void, (Game &game, Ptr<Object_08A4CE38> a0, float f0, float f1, float f2, float f3)) {
+GT_FUNCTION(0x08A4CE38u, func_08A4CE38, Void, (Game &game, Ptr<Object_08A4CE38> object, float red, float green, float blue, float alpha)) {
     GT_FRAME(0x10u);
     {
-        const Ptr<Object_08A4CE38> self = a0;
-        self->f3C = func_08A4CDF4(game, f0, f1, f2, f3);
+        const Ptr<Object_08A4CE38> self = object;
+        self->f3C = func_08A4CDF4(game, red, green, blue, alpha);
     }
 }
 
-GT_FUNCTION(0x08A4CE60u, func_08A4CE60, Void, (Game &game, Ptr<Object_08A4CE60> a0, float f0, float f1, float f2, float f3)) {
+GT_FUNCTION(0x08A4CE60u, func_08A4CE60, Void, (Game &game, Ptr<Object_08A4CE60> object, float red, float green, float blue, float alpha)) {
     GT_FRAME(0x10u);
     {
-        const Ptr<Object_08A4CE60> self = a0;
-        self->f40 = func_08A4CDF4(game, f0, f1, f2, f3);
+        const Ptr<Object_08A4CE60> self = object;
+        self->f40 = func_08A4CDF4(game, red, green, blue, alpha);
     }
 }
 
-GT_FUNCTION(0x08A4CEB4u, func_08A4CEB4, Void, (Game &game, Ptr<Object_08A4CEB4> a0, float f0, float f1, float f2, float f3)) {
+GT_FUNCTION(0x08A4CEB4u, func_08A4CEB4, Void, (Game &game, Ptr<Object_08A4CEB4> object, float red, float green, float blue, float alpha)) {
     GT_FRAME(0x10u);
     {
-        const Ptr<Object_08A4CEB4> self = a0;
-        self->f44 = func_08A4CDF4(game, f0, f1, f2, f3);
+        const Ptr<Object_08A4CEB4> self = object;
+        self->f44 = func_08A4CDF4(game, red, green, blue, alpha);
     }
 }
 

@@ -121,8 +121,9 @@ GT_FUNCTION(0x08C14714u, func_08C14714, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return g_08D77098;
 }
 
-GT_FUNCTION(0x08C14730u, func_08C14730, Word, (Game &game, u32 a0, Ptr<Object_08A0D090_1> a1, u32 a2)) {
-    return func_08A0D090(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_08A0D090 for the object that starts 0x38 bytes before `subobject`
+GT_FUNCTION(0x08C14730u, func_08C14730, Word, (Game &game, u32 subobject, Ptr<Object_08A0D090_1> pointer, u32 argument_value)) {
+    return func_08A0D090(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C14754u, func_08C14754, Word, (Game &game, u32 a0)) {
@@ -171,8 +172,8 @@ GT_FUNCTION(0x08C1482Cu, func_08C1482C, Word, (Game &game, Ptr<Object_08C1482C> 
     return g_08D770C0;
 }
 
-GT_FUNCTION(0x08C14848u, func_08C14848, Word, (Game &game, u32 a0, Ptr<Object_08A0F080_1> a1, u32 a2)) {
-    return func_08A0F080(game, a0 + 0xFFFFFFC8u, a1, a2);
+GT_FUNCTION(0x08C14848u, func_08C14848, Word, (Game &game, u32 self, Ptr<Object_08A0F080_1> pointer, u32 argument_value)) {
+    return func_08A0F080(game, self + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C14850u, func_08C14850, Word, (Game &game, Ptr<Object_08C1482C> self, u32 a1, Ptr<Object_08C14850_2> pair)) {
@@ -367,19 +368,19 @@ GT_FUNCTION(0x08C15B2Cu, func_08C15B2C, Void, (Game &game, Ptr<Object_08C1486C> 
     func_08A5BC54(game, self);
 }
 
-GT_FUNCTION(0x08C15C70u, func_08C15C70, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 a2, Ptr<Object_08C15C70_3> a3)) {
+GT_FUNCTION(0x08C15C70u, func_08C15C70, Word, (Game &game, Ptr<Object_08808D54> owner, u32 source, u32 extra, Ptr<Object_08C15C70_3> pair)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C15B68_2, local_0, 0u);
     GT_LOCAL(Object_08C15B68_4, local_8, 8u);
-    const u32 t2 = a3->f4;
-    const u32 t1 = a3->f0;
-    const u32 t3 = g_08C8E17C;
-    const u32 v0 = method_08C8E178[0u];
-    local_8.f4 = t2;
-    local_8.f0 = t1;
-    local_0.f0 = v0;
-    local_0.f4 = t3;
-    return func_08C15B68(game, a0, a1, &local_0, a2, &local_8);
+    const u32 pair_second = pair->f4;
+    const u32 pair_first = pair->f0;
+    const u32 method_second = g_08C8E17C;
+    const u32 method_first = method_08C8E178[0u];
+    local_8.f4 = pair_second;
+    local_8.f0 = pair_first;
+    local_0.f0 = method_first;
+    local_0.f4 = method_second;
+    return func_08C15B68(game, owner, source, &local_0, extra, &local_8);
 }
 
 GT_FUNCTION(0x08C15CBCu, func_08C15CBC, Word, (Game &game, Ptr<u32> self)) {

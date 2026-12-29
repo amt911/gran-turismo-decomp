@@ -24,12 +24,12 @@ GT_FUNCTION(0x0885C138u, RaceOperator_get_account_personal_id, DoubleWord, (Game
     return pair(element->f38, element->f3C);
 }
 
-// 0x0885C1FC: v0 = the byte at +0x40 of the element (a2 + element address).
-// 0x0885D29C: stores a2 / a3 at +0x38 / +0x3C of the element; v0 = the element.
-GT_FUNCTION(0x0885D29Cu, RaceOperator_set_account_personal_id, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const Ptr<Object_0885D29C_element> element = element_of(game, a0, a1);
-    element->f38 = a2;
-    element->f3C = a3;
+// 0x0885C1FC returns the byte at +0x40 of the element.
+// 0x0885D29C: stores the two values at +0x38 / +0x3C of the element.
+GT_FUNCTION(0x0885D29Cu, RaceOperator_set_account_personal_id, Void, (Game &game, u32 holder, u32 index, u32 first, u32 second)) {
+    const Ptr<Object_0885D29C_element> element = element_of(game, holder, index);
+    element->f38 = first;
+    element->f3C = second;
 }
 
 } // namespace gt::game

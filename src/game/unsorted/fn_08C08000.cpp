@@ -37,8 +37,9 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08C08004u, func_08C08004, Word, (Game &game, u32 a0, Ptr<Object_089DFA40_1> a1, u32 a2)) {
-    return func_089DFA40(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089DFA40 for a caller that holds the address 0x38 bytes past the start of the object
+GT_FUNCTION(0x08C08004u, func_08C08004, Word, (Game &game, u32 inner, Ptr<Object_089DFA40_1> pointer, u32 argument_value)) {
+    return func_089DFA40(game, inner + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C08028u, func_08C08028, Word, (Game &)) {
@@ -409,8 +410,9 @@ GT_FUNCTION(0x08C09670u, func_08C09670, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return g_08D76EA0;
 }
 
-GT_FUNCTION(0x08C0968Cu, func_08C0968C, Word, (Game &game, u32 a0, Ptr<Object_089E5084_1> a1, u32 a2)) {
-    return func_089E5084(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089E5084 for a caller that holds the address 0x38 bytes past the start of the object
+GT_FUNCTION(0x08C0968Cu, func_08C0968C, Word, (Game &game, u32 inner, Ptr<Object_089E5084_1> pointer, u32 argument_value)) {
+    return func_089E5084(game, inner + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 // func_08C02440 with other constants:
@@ -743,8 +745,9 @@ GT_FUNCTION(0x08C0AAA0u, func_08C0AAA0, Word, (Game &game, Ptr<Object_08C0AAA0> 
     return g_08D76EC8;
 }
 
-GT_FUNCTION(0x08C0AABCu, func_08C0AABC, Word, (Game &game, u32 a0, Ptr<Object_089EDBFC_1> a1, u32 a2)) {
-    return func_089EDBFC(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089EDBFC for a caller that holds the address 0x38 bytes past the start of the object
+GT_FUNCTION(0x08C0AABCu, func_08C0AABC, Word, (Game &game, u32 inner, Ptr<Object_089EDBFC_1> pointer, u32 argument_value)) {
+    return func_089EDBFC(game, inner + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0AAC4u, func_08C0AAC4, Void, (Game &game, Ptr<Object_08C0AAA0> self, u32 a1, Ptr<Object_08C0AAC4_2> pair)) {
@@ -757,85 +760,94 @@ GT_FUNCTION(0x08C0AAC4u, func_08C0AAC4, Void, (Game &game, Ptr<Object_08C0AAA0> 
     func_08C0AAA0(game, self);
 }
 
-GT_FUNCTION(0x08C0ABB0u, func_08C0ABB0, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 second = g_08C8D844;
-    const u32 first = method_08C8D840[0u];
+// func_08C0AAE0 with the method stored at 08C8D840, handed over as a copy on the stack
+GT_FUNCTION(0x08C0ABB0u, func_08C0ABB0, Void, (Game &game, u32 first_argument, u32 source, u32 count, u32 argument)) {
+    const u32 method_second = g_08C8D844;
+    const u32 method_first = method_08C8D840[0u];
     GT_FRAME(0x20u);
-    put(game, frame.at(0x4u), second);
-    put(game, frame.at(0x0u), first);
-    func_08C0AAE0(game, a0, a1, a2, a3, frame.at(0x0u));
+    put(game, frame.at(0x4u), method_second);
+    put(game, frame.at(0x0u), method_first);
+    func_08C0AAE0(game, first_argument, source, count, argument, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C0ABE4u, func_08C0ABE4, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 second = g_08C8D84C;
-    const u32 first = method_08C8D848[0u];
+// func_08C0AAE0 with the method stored at 08C8D848, handed over as a copy on the stack
+GT_FUNCTION(0x08C0ABE4u, func_08C0ABE4, Void, (Game &game, u32 first_argument, u32 source, u32 count, u32 argument)) {
+    const u32 method_second = g_08C8D84C;
+    const u32 method_first = method_08C8D848[0u];
     GT_FRAME(0x20u);
-    put(game, frame.at(0x4u), second);
-    put(game, frame.at(0x0u), first);
-    func_08C0AAE0(game, a0, a1, a2, a3, frame.at(0x0u));
+    put(game, frame.at(0x4u), method_second);
+    put(game, frame.at(0x0u), method_first);
+    func_08C0AAE0(game, first_argument, source, count, argument, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C0AC18u, func_08C0AC18, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 second = g_08C8D854;
-    const u32 first = method_08C8D850[0u];
+// func_08C0AAE0 with the method stored at 08C8D850, handed over as a copy on the stack
+GT_FUNCTION(0x08C0AC18u, func_08C0AC18, Void, (Game &game, u32 first_argument, u32 source, u32 count, u32 argument)) {
+    const u32 method_second = g_08C8D854;
+    const u32 method_first = method_08C8D850[0u];
     GT_FRAME(0x20u);
-    put(game, frame.at(0x4u), second);
-    put(game, frame.at(0x0u), first);
-    func_08C0AAE0(game, a0, a1, a2, a3, frame.at(0x0u));
+    put(game, frame.at(0x4u), method_second);
+    put(game, frame.at(0x0u), method_first);
+    func_08C0AAE0(game, first_argument, source, count, argument, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C0AD1Cu, func_08C0AD1C, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 second = g_08C8D85C;
-    const u32 first = method_08C8D858[0u];
+// func_08C0AC4C with the method stored at 08C8D858, handed over as a copy on the stack
+GT_FUNCTION(0x08C0AD1Cu, func_08C0AD1C, Void, (Game &game, u32 first_argument, u32 source, u32 count, u32 argument)) {
+    const u32 method_second = g_08C8D85C;
+    const u32 method_first = method_08C8D858[0u];
     GT_FRAME(0x20u);
-    put(game, frame.at(0x4u), second);
-    put(game, frame.at(0x0u), first);
-    func_08C0AC4C(game, a0, a1, a2, a3, frame.at(0x0u));
+    put(game, frame.at(0x4u), method_second);
+    put(game, frame.at(0x0u), method_first);
+    func_08C0AC4C(game, first_argument, source, count, argument, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C0AD50u, func_08C0AD50, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 second = g_08C8D864;
-    const u32 first = method_08C8D860[0u];
+// func_08C0AC4C with the method stored at 08C8D860, handed over as a copy on the stack
+GT_FUNCTION(0x08C0AD50u, func_08C0AD50, Void, (Game &game, u32 first_argument, u32 source, u32 count, u32 argument)) {
+    const u32 method_second = g_08C8D864;
+    const u32 method_first = method_08C8D860[0u];
     GT_FRAME(0x20u);
-    put(game, frame.at(0x4u), second);
-    put(game, frame.at(0x0u), first);
-    func_08C0AC4C(game, a0, a1, a2, a3, frame.at(0x0u));
+    put(game, frame.at(0x4u), method_second);
+    put(game, frame.at(0x0u), method_first);
+    func_08C0AC4C(game, first_argument, source, count, argument, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C0AD84u, func_08C0AD84, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 second = g_08C8D86C;
-    const u32 first = method_08C8D868[0u];
+// func_08C0AC4C with the method stored at 08C8D868, handed over as a copy on the stack
+GT_FUNCTION(0x08C0AD84u, func_08C0AD84, Void, (Game &game, u32 first_argument, u32 source, u32 count, u32 argument)) {
+    const u32 method_second = g_08C8D86C;
+    const u32 method_first = method_08C8D868[0u];
     GT_FRAME(0x20u);
-    put(game, frame.at(0x4u), second);
-    put(game, frame.at(0x0u), first);
-    func_08C0AC4C(game, a0, a1, a2, a3, frame.at(0x0u));
+    put(game, frame.at(0x4u), method_second);
+    put(game, frame.at(0x0u), method_first);
+    func_08C0AC4C(game, first_argument, source, count, argument, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C0ADB8u, func_08C0ADB8, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 second = g_08C8D874;
-    const u32 first = method_08C8D870[0u];
+// func_08C0AC4C with the method stored at 08C8D870, handed over as a copy on the stack
+GT_FUNCTION(0x08C0ADB8u, func_08C0ADB8, Void, (Game &game, u32 first_argument, u32 source, u32 count, u32 argument)) {
+    const u32 method_second = g_08C8D874;
+    const u32 method_first = method_08C8D870[0u];
     GT_FRAME(0x20u);
-    put(game, frame.at(0x4u), second);
-    put(game, frame.at(0x0u), first);
-    func_08C0AC4C(game, a0, a1, a2, a3, frame.at(0x0u));
+    put(game, frame.at(0x4u), method_second);
+    put(game, frame.at(0x0u), method_first);
+    func_08C0AC4C(game, first_argument, source, count, argument, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C0ADECu, func_08C0ADEC, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 second = g_08C8D87C;
-    const u32 first = method_08C8D878[0u];
+// func_08C0AC4C with the method stored at 08C8D878, handed over as a copy on the stack
+GT_FUNCTION(0x08C0ADECu, func_08C0ADEC, Void, (Game &game, u32 first_argument, u32 source, u32 count, u32 argument)) {
+    const u32 method_second = g_08C8D87C;
+    const u32 method_first = method_08C8D878[0u];
     GT_FRAME(0x20u);
-    put(game, frame.at(0x4u), second);
-    put(game, frame.at(0x0u), first);
-    func_08C0AC4C(game, a0, a1, a2, a3, frame.at(0x0u));
+    put(game, frame.at(0x4u), method_second);
+    put(game, frame.at(0x0u), method_first);
+    func_08C0AC4C(game, first_argument, source, count, argument, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C0AEF0u, func_08C0AEF0, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 second = g_08C8D884;
-    const u32 first = method_08C8D880[0u];
+// func_08C0AE20 with the method stored at 08C8D880, handed over as a copy on the stack
+GT_FUNCTION(0x08C0AEF0u, func_08C0AEF0, Void, (Game &game, u32 first_argument, u32 source, u32 count, u32 argument)) {
+    const u32 method_second = g_08C8D884;
+    const u32 method_first = method_08C8D880[0u];
     GT_FRAME(0x20u);
-    put(game, frame.at(0x4u), second);
-    put(game, frame.at(0x0u), first);
-    func_08C0AE20(game, a0, a1, a2, a3, frame.at(0x0u));
+    put(game, frame.at(0x4u), method_second);
+    put(game, frame.at(0x0u), method_first);
+    func_08C0AE20(game, first_argument, source, count, argument, frame.at(0x0u));
 }
 
 GT_FUNCTION(0x08C0AFC4u, func_08C0AFC4, Word, (Game &game, u32 a0, u32 a1)) {
@@ -1006,8 +1018,9 @@ GT_FUNCTION(0x08C0B428u, func_08C0B428, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return g_08D76EF0;
 }
 
-GT_FUNCTION(0x08C0B444u, func_08C0B444, Word, (Game &game, u32 a0, Ptr<Object_089F17B0_1> a1, u32 a2)) {
-    return func_089F17B0(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089F17B0 for the object that starts 0x38 bytes before `subobject`
+GT_FUNCTION(0x08C0B444u, func_08C0B444, Word, (Game &game, u32 subobject, Ptr<Object_089F17B0_1> pointer, u32 argument_value)) {
+    return func_089F17B0(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0B468u, func_08C0B468, Word, (Game &game, u32 a0)) {
@@ -1076,8 +1089,9 @@ GT_FUNCTION(0x08C0B560u, func_08C0B560, Word, (Game &game, Ptr<Object_08C0B560> 
     return g_08D76F18;
 }
 
-GT_FUNCTION(0x08C0B57Cu, func_08C0B57C, Word, (Game &game, u32 a0, Ptr<Object_089F6300_1> a1, u32 a2)) {
-    return func_089F6300(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089F6300 for the object that starts 0x38 bytes before `subobject`
+GT_FUNCTION(0x08C0B57Cu, func_08C0B57C, Word, (Game &game, u32 subobject, Ptr<Object_089F6300_1> pointer, u32 argument_value)) {
+    return func_089F6300(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0B584u, func_08C0B584, Word, (Game &game, Ptr<Object_08C0B560> self, u32 a1, Ptr<Object_08C0B584_2> pair)) {

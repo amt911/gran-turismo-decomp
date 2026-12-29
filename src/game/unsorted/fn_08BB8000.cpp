@@ -74,8 +74,9 @@ GT_FUNCTION(0x08BB80DCu, func_08BB80DC, Word, (Game &game, Ptr<Object_088C5BF0_3
     return func_088C4EB0(game, a0 + 0xFFFFFFFCu);
 }
 
-GT_FUNCTION(0x08BB80E4u, func_08BB80E4, Word, (Game &game, Ptr<Object_088C5BF0_3> a0, u32 a1, Ptr<Object_088C4EB8_2> a2)) {
-    return func_088C4EB8(game, a0 + 0xFFFFFFFCu, a1, a2);
+// Adjustor thunk: moves the first argument back to the object start.
+GT_FUNCTION(0x08BB80E4u, func_08BB80E4, Word, (Game &game, Ptr<Object_088C5BF0_3> self_part, u32 index, Ptr<Object_088C4EB8_2> output)) {
+    return func_088C4EB8(game, self_part + 0xFFFFFFFCu, index, output);
 }
 
 GT_FUNCTION(0x08BB80ECu, func_08BB80EC, Word, (Game &game, Ptr<Object_088C5834> a0, Ptr<Object_088AEFD4_1> a1)) {
@@ -90,8 +91,9 @@ GT_FUNCTION(0x08BB80FCu, func_08BB80FC, Float, (Game &game, u32 a0, u32 a1)) {
     return func_088C4F9C(game, a0 + 0xFFFFFFF4u, a1);
 }
 
-GT_FUNCTION(0x08BB8104u, func_08BB8104, Word, (Game &game, u32 a0, u32 a1, Ptr<Object_088C4FFC_2> a2)) {
-    return func_088C4FFC(game, a0 + 0xFFFFFFF4u, a1, a2);
+// Adjustor thunk: moves the first argument back to the object start.
+GT_FUNCTION(0x08BB8104u, func_08BB8104, Word, (Game &game, u32 self_part, u32 index, Ptr<Object_088C4FFC_2> out)) {
+    return func_088C4FFC(game, self_part + 0xFFFFFFF4u, index, out);
 }
 
 // Thunk destructor (this - 0xC): sets the four vtables.
@@ -489,8 +491,8 @@ GT_FUNCTION(0x08BB8760u, func_08BB8760, Void, (Game &game, Ptr<u16> a0, u32 last
     for (Ptr<u16> p = a0; p != last; ++p) *p = value;
 }
 
-GT_FUNCTION(0x08BB88ECu, func_08BB88EC, Void, (Game &game, Ptr<s8> a0, u32 a1, Ptr<u32> a2)) {
-    func_08BB88FC(game, a0, a1, a2);
+GT_FUNCTION(0x08BB88ECu, func_08BB88EC, Void, (Game &game, Ptr<s8> begin, u32 end, Ptr<u32> source)) {
+    func_08BB88FC(game, begin, end, source);
 }
 
 GT_FUNCTION(0x08BB8ABCu, func_08BB8ABC, Word, (Game &game, u32 self, u32 a1)) {
@@ -1043,15 +1045,16 @@ GT_FUNCTION(0x08BBA2E0u, func_08BBA2E0, Void, (Game &game, Ptr<u32> self)) {
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08BBA2F0u, func_08BBA2F0, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BBA2F0_1> a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
+// Empties `self`, then calls func_08B9DE60 with the address of the word `index` of the table that starts at `base` plus the offset in `source`.
+GT_FUNCTION(0x08BBA2F0u, func_08BBA2F0, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BBA2F0_1> source, u32 base, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 shifted = a3 << 2;
-    const u32 offset = a1->fC;
+    const u32 byte_index = index << 2;
+    const u32 offset = source->fC;
     self->f0 = 0u;
-    const u32 where = a2 + offset + shifted;
+    const u32 start = base + offset + byte_index;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u, shifted);
+    (void)func_08B9DE60(game, self, start, 0u, byte_index);
     return self;
 }
 
@@ -1209,8 +1212,8 @@ GT_FUNCTION(0x08BBA55Cu, func_08BBA55C, Void, (Game &game, u32 a0)) {
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
-GT_FUNCTION(0x08BBA570u, func_08BBA570, Word, (Game &game, u32 a0, u32 a1, Ptr<Object_08BBA570_2> a2)) {
-    return func_08BBA578(game, a0 - 0x18u, a1, a2);
+GT_FUNCTION(0x08BBA570u, func_08BBA570, Word, (Game &game, u32 base, u32 argument, Ptr<Object_08BBA570_2> out)) {
+    return func_08BBA578(game, base - 0x18u, argument, out);
 }
 
 // Adjusts `this` by -0x18, calls its virtual +0x2C and clears two words of the a2 object; answers 1.
@@ -1407,8 +1410,8 @@ GT_FUNCTION(0x08BBAEA0u, func_08BBAEA0, Void, (Game &game, u32 dest, u32 count, 
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
-GT_FUNCTION(0x08BBAF7Cu, func_08BBAF7C, Word, (Game &game, u32 a0, u32 a1, Ptr<Object_08BBAF7C_2> a2)) {
-    return func_08BBAF84(game, a0 - 0x18u, a1, a2);
+GT_FUNCTION(0x08BBAF7Cu, func_08BBAF7C, Word, (Game &game, u32 base, u32 index, Ptr<Object_08BBAF7C_2> out)) {
+    return func_08BBAF84(game, base - 0x18u, index, out);
 }
 
 // Thunk (this - 0x18): describes entry a1 (32 bytes) of the current group into the a2 record; answers 1.
@@ -1903,9 +1906,12 @@ GT_FUNCTION(0x08BBBECCu, func_08BBBECC, Void, (Game &game, Ptr<Vector3> out, Ptr
     out->z = kept_f2;
 }
 
-GT_FUNCTION(0x08BBBF50u, func_08BBBF50, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    float kept_f0 = 0.0f;
-    for (u32 offset = 0u; offset < 0x10u; offset += 4u) { kept_f0 = hot::psp_mul(float_at(game, a1 + offset), float_at(game, a2 + offset)); put(game, a0 + offset, bits_of(kept_f0)); }
+// the product of `first` and `second`, component by component (four floats)
+GT_FUNCTION(0x08BBBF50u, func_08BBBF50, Void, (Game &game, u32 out, u32 first, u32 second)) {
+    for (u32 offset = 0u; offset < 0x10u; offset += 4u) {
+        const float product = hot::psp_mul(float_at(game, first + offset), float_at(game, second + offset));
+        put(game, out + offset, bits_of(product));
+    }
 }
 
 GT_FUNCTION(0x08BBBF94u, func_08BBBF94, Word, (Game &game, Ptr<u32> a0)) {

@@ -198,12 +198,12 @@ GT_FUNCTION(0x08C728C4u, func_08C728C4, Word, (Game &game, u32 a0, u32 a1)) {
 }
 
 // func_08AB5508 with other constants:
-GT_FUNCTION(0x08C73828u, func_08C73828, Word, (Game &game, Ptr<Object_08C737D0> a0, u32 a1, u32 a2)) {
-    return func_08C737D0(game, a0, sext(a1, 8u), a2);
+GT_FUNCTION(0x08C73828u, func_08C73828, Word, (Game &game, Ptr<Object_08C737D0> object, u32 byte, u32 position)) {
+    return func_08C737D0(game, object, sext(byte, 8u), position);
 }
 
-GT_FUNCTION(0x08C73A90u, func_08C73A90, Word, (Game &game, Ptr<Object_08C73A28> a0, u32 a1, u32 a2)) {
-    return func_08C73A28(game, a0, sext(a1, 8u), a2);
+GT_FUNCTION(0x08C73A90u, func_08C73A90, Word, (Game &game, Ptr<Object_08C73A28> holder, u32 character, u32 offset)) {
+    return func_08C73A28(game, holder, sext(character, 8u), offset);
 }
 
 } // namespace gt::game

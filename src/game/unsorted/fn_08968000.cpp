@@ -697,10 +697,10 @@ GT_FUNCTION(0x0896A8F8u, func_0896A8F8, Void, (Game &game, Ptr<Object_08965BE0> 
     }
 }
 
-// Moves a1 and a2 two places up and passes zeros in their place.
-GT_FUNCTION(0x0896AD44u, func_0896AD44, Word, (Game &game, u32 a0, Ptr<float> a1, Ptr<float> a2)) {
+// func_0896A35C asked for the width and the height only: zeros in place of x and y.
+GT_FUNCTION(0x0896AD44u, func_0896AD44, Word, (Game &game, u32 node, Ptr<float> width, Ptr<float> height)) {
     static_cast<void>(game.rt);
-    return func_0896A35C(game, a0, 0u, 0u, a1, a2);
+    return func_0896A35C(game, node, 0u, 0u, width, height);
 }
 
 // func_0896B0A8(this) -> the word at +0xA0, after func_0896AD58(this) when bit 20 of +0xE0 is set.

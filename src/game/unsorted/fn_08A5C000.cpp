@@ -406,9 +406,9 @@ GT_FUNCTION(0x08A5D83Cu, func_08A5D83C, Word, (Game &game, Ptr<Object_08A5D750> 
     return first;
 }
 
-GT_FUNCTION(0x08A5D8D4u, func_08A5D8D4, Void, (Game &game, Ptr<Object_08A5D8D4> a0, u32, u32 a2, u32 a3)) {
-    a0->f18 = a2;
-    a0->f1C = a3;
+GT_FUNCTION(0x08A5D8D4u, func_08A5D8D4, Void, (Game &game, Ptr<Object_08A5D8D4> self, u32, u32 first, u32 second)) {
+    self->f18 = first;
+    self->f1C = second;
 }
 
 GT_FUNCTION(0x08A5D8E0u, func_08A5D8E0, Void, (Game &)) {

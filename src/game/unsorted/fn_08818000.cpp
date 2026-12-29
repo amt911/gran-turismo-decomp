@@ -267,8 +267,8 @@ GT_FUNCTION(0x0881A774u, func_0881A774, Void, (Game &game, Ptr<Object_0881A774> 
     }
 }
 
-GT_FUNCTION(0x0881AA10u, func_0881AA10, Word, (Game &game, Ptr<Object_0881A880> a0, u32 a1, u32 a2, u32 a3)) {
-    return func_0881A880(game, a0, a1, a2, a3);
+GT_FUNCTION(0x0881AA10u, func_0881AA10, Word, (Game &game, Ptr<Object_0881A880> object, u32 count, u32 first_output, u32 second_output)) {
+    return func_0881A880(game, object, count, first_output, second_output);
 }
 
 GT_FUNCTION(0x0881AA7Cu, func_0881AA7C, Word, (Game &game, Ptr<Object_0881AA7C> a0)) {
@@ -310,9 +310,9 @@ GT_FUNCTION(0x0881ACC0u, func_0881ACC0, Void, (Game &game, Ptr<Object_0881A880> 
     }
 }
 
-GT_FUNCTION(0x0881AE5Cu, CarCollection_remove_favorite, Word, (Game &game, Ptr<Object_0881A880> self, u32 a1, u32 a2, u32 a3, u32 a4)) {
+GT_FUNCTION(0x0881AE5Cu, CarCollection_remove_favorite, Word, (Game &game, Ptr<Object_0881A880> self, u32 first, u32 wanted_key1, u32 wanted_key2, u32 wanted_value)) {
     GT_FRAME(0x10u);
-    const s32 index = static_cast<s32>(CarCollection_get_index_favorite(game, self, a1, a2, a3, a4));
+    const s32 index = static_cast<s32>(CarCollection_get_index_favorite(game, self, first, wanted_key1, wanted_key2, wanted_value));
     u32 done = 0u;
     if (index >= 0) {
         func_0881ACC0(game, self, static_cast<u32>(index) + 1u, 1u);

@@ -82,9 +82,9 @@ GT_FUNCTION(0x08A34D78u, func_08A34D78, Void, (Game &game, u32, u32 a1, float fi
     func_08ABC4C4(game, a1, 0x7FFFFFFFu, second, third, first);
 }
 
-// Runs 0x08A34D78 with f12 as given, followed by 0 and 1.
-GT_FUNCTION(0x08A34D98u, func_08A34D98, Void, (Game &game, u32 a0, u32 a1, float f0)) {
-    func_08A34D78(game, a0, a1, f0, 0.0f, 1.0f);
+// Runs 0x08A34D78 with `value` as given, followed by 0 and 1.
+GT_FUNCTION(0x08A34D98u, func_08A34D98, Void, (Game &game, u32 sound, u32 name, float value)) {
+    func_08A34D78(game, sound, name, value, 0.0f, 1.0f);
 }
 
 // Runs 0x08A34DBC with the float at +0x24 of the object (a0), followed by 0 and 1.

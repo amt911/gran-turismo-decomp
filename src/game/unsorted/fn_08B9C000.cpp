@@ -397,15 +397,15 @@ GT_FUNCTION(0x08B9CEACu, func_08B9CEAC, Void, (Game &game, Ptr<u32> self)) {
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08B9CFC0u, func_08B9CFC0, Word, (Game &game, Ptr<Object_08B9B0B4> a0, Ptr<Object_08B9CFC0_1> a1, u32 a2, u32, u32, u32, u32, u32)) {
+// empties `self`, then hands it the place `offset` bytes past the source's fC
+GT_FUNCTION(0x08B9CFC0u, func_08B9CFC0, Word, (Game &game, Ptr<Object_08B9B0B4> self, Ptr<Object_08B9CFC0_1> source, u32 offset, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     {
-        const Ptr<Object_08B9B0B4> self = a0;
-        const u32 begin = a1->fC + a2;
+        const u32 start = source->fC + offset;
         self->f0 = 0u;
         self->f4 = 0u;
         self->f8 = 0u;
-        func_08B9CF6C(game, pointer_cast<Object_08B9BD70>(self), begin, 0u);
+        func_08B9CF6C(game, pointer_cast<Object_08B9BD70>(self), start, 0u);
         return self;
     }
 }
@@ -442,15 +442,15 @@ GT_FUNCTION(0x08B9D140u, func_08B9D140, DoubleWord, (Game &game)) {
     return func_08B9D090(game);
 }
 
-GT_FUNCTION(0x08B9D1B0u, func_08B9D1B0, Word, (Game &game, Ptr<Object_08B9BD70> a0, Ptr<Object_08B9D1B0_1> a1, u32 a2, u32, u32, u32, u32, u32)) {
+// empties `self`, then hands it the place `offset` bytes past the source's fC
+GT_FUNCTION(0x08B9D1B0u, func_08B9D1B0, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08B9D1B0_1> source, u32 offset, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     {
-        const Ptr<Object_08B9BD70> self = a0;
-        const u32 begin = a1->fC + a2;
+        const u32 start = source->fC + offset;
         self->f0 = 0u;
         self->f4 = 0u;
         self->f8 = 0u;
-        func_08B9D15C(game, self, begin, 0u);
+        func_08B9D15C(game, self, start, 0u);
         return self;
     }
 }
@@ -475,15 +475,15 @@ GT_FUNCTION(0x08B9D36Cu, func_08B9D36C, DoubleWord, (Game &game)) {
     return func_08B9D2BC(game);
 }
 
-GT_FUNCTION(0x08B9D3DCu, func_08B9D3DC, Word, (Game &game, Ptr<Object_08B9BD70> a0, Ptr<Object_08B9D3DC_1> a1, u32 a2, u32, u32, u32, u32, u32)) {
+// empties `self`, then hands it the place `offset` bytes past the source's fC
+GT_FUNCTION(0x08B9D3DCu, func_08B9D3DC, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08B9D3DC_1> source, u32 offset, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     {
-        const Ptr<Object_08B9BD70> self = a0;
-        const u32 begin = a1->fC + a2;
+        const u32 start = source->fC + offset;
         self->f0 = 0u;
         self->f4 = 0u;
         self->f8 = 0u;
-        func_08B9D388(game, self, begin, 0u);
+        func_08B9D388(game, self, start, 0u);
         return self;
     }
 }

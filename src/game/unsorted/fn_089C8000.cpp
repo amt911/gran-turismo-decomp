@@ -204,58 +204,56 @@ GT_FUNCTION(0x089C9670u, func_089C9670, Word, (Game &game, Ptr<Object_089C72A0> 
     return func_08A780B0(game, pointer_cast<Object_0881C378>(self));
 }
 
-// Build the object in a0 (vtable + two intrusive sub-lists), hand the two heap-built 0x38-byte list holders to
+// Build the object in `self` (vtable + two intrusive sub-lists), hand the two heap-built 0x38-byte list holders to
 // func_08A76AB4, copy eight words out of the global 0x08C8CC74 into the object, then walk the global node chain
-// returned by func_0897D4AC(0) (head at 0x08CF40A0) calling each node's virtual at +4; v0 is the last such call's.
+// returned by func_0897D4AC(0) (head at 0x08CF40A0) calling each node's virtual at +4; returns the last such call's result.
 //
-// The old draft differed in two delay slots: the pointer stored at self+0x3C / +0x40 is s1, captured in the *delay*
-// slot of the func_08A7E914 call (so it is the 0x38-byte allocation, n1/n2), not the constructor's return (that is
-// object+0x20 because func_08A7E914 ends with `addiu v0, s0, 0x20`); and the chain's `lw v0, 0x4(node); jalr v0` must
-// start the callee with v0 = its own address, so it goes through call_indirect, not a plain call.
+// The pointer stored at self+0x3C / +0x40 is the 0x38-byte allocation, not what func_08A7E914 returns (that is
+// object+0x20). The chain's callee must be entered through its own address, so it goes through call_pointer, not a plain call.
 GT_FUNCTION(0x089C9834u, func_089C9834, Word, (Game &game, Ptr<Object_089C72A0> self)) {
     Ptr<Object_089C9834_result> result = 0u;
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
-    const Ptr<u32> s2 = sp + 0x8u;
+    const Ptr<u32> first_string = sp + 0x8u;
 
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBB888;
-    const Ptr<Object_0896BF44> v1 = address_of(self->f14);
-    const Ptr<Object_08B5F174> a3 = address_of(self->f14.f4);
-    const Ptr<Object_08C00980> a2 = self + 0x30u;
-    v1->f4.fC.f0 = a3;
-    v1->f4.f8.f0 = a3;
-    v1->f4.f10.f0 = 0u;
-    v1->f4.f0 = 0u;
-    v1->f4.f4.f0 = 0u;
-    self->f14.f4.f10.f8 = a2;
+    const Ptr<Object_0896BF44> lists = address_of(self->f14);
+    const Ptr<Object_08B5F174> first_end = address_of(self->f14.f4);
+    const Ptr<Object_08C00980> second_end = self + 0x30u;
+    lists->f4.fC.f0 = first_end;
+    lists->f4.f8.f0 = first_end;
+    lists->f4.f10.f0 = 0u;
+    lists->f4.f0 = 0u;
+    lists->f4.f4.f0 = 0u;
+    self->f14.f4.f10.f8 = second_end;
     self->f14.f4.f10.f4 = 0u;
-    a2->f4 = a2;  // delay slot of the call below
+    second_end->f4 = second_end;
     func_08977AE4(game, address_of(self->f38), &g_08CF6ED8);
 
-    func_08A69B3C(game, pointer_cast<Object_08A69B3C>(s2), text_08CA63AC);
-    const Ptr<Object_08A7D4E4> n1 = func_08A5BC20(game, 0x38u, 4u);
-    func_08A7E914(game, n1, s2);
-    put(game, sp + 0xCu, n1);  // delay slot of the call below; s1 = the allocation, set before the ctor ran
+    func_08A69B3C(game, pointer_cast<Object_08A69B3C>(first_string), text_08CA63AC);
+    const Ptr<Object_08A7D4E4> first_holder = func_08A5BC20(game, 0x38u, 4u);
+    func_08A7E914(game, first_holder, first_string);
+    put(game, sp + 0xCu, first_holder);
     func_08A76AB4(game, self + 0x3Cu, sp + 0xCu);
-    func_08A69D68(game, s2);
+    func_08A69D68(game, first_string);
 
     func_08A69B3C(game, sp, text_08CA63BC);
-    const Ptr<Object_08A7D4E4> n2 = func_08A5BC20(game, 0x38u, 4u);
-    func_08A7E914(game, n2, sp);
-    put(game, sp + 0x4u, n2);  // delay slot of the call below
+    const Ptr<Object_08A7D4E4> second_holder = func_08A5BC20(game, 0x38u, 4u);
+    func_08A7E914(game, second_holder, sp);
+    put(game, sp + 0x4u, second_holder);
     func_08A76AB4(game, self + 0x40u, sp + 0x4u);
     func_08A69D68(game, sp);
 
-    const Ptr<Object_089C9834_g> g = &g_08C8CC74;
-    const u32 t_a2 = g->f1C;
-    const u32 t_a3 = g->f0;
-    const u32 t_t0 = g->f4;
-    const u32 t_t1 = g->f8;
-    const u32 t_t2 = g->fC;
-    const u32 t_t3 = g->f10;
-    const u32 t_t4 = g->f14;
-    const u32 t_t5 = g->f18;
+    const Ptr<Object_089C9834_g> defaults = &g_08C8CC74;
+    const u32 word7 = defaults->f1C;
+    const u32 word0 = defaults->f0;
+    const u32 word1 = defaults->f4;
+    const u32 word2 = defaults->f8;
+    const u32 word3 = defaults->fC;
+    const u32 word4 = defaults->f10;
+    const u32 word5 = defaults->f14;
+    const u32 word6 = defaults->f18;
     const Ptr<Object_08C01C34> block = address_of(self->f48);
     const Ptr<Object_089C946C_node> list = self + 0x4Cu;
     put8(game, self + 0x46u, 1u);
@@ -267,14 +265,14 @@ GT_FUNCTION(0x089C9834u, func_089C9834, Word, (Game &game, Ptr<Object_089C72A0> 
     block->f4 = 0u;
     block->f8 = 0u;
     block->fC = list;
-    put(game, self + 0x7Cu, t_a2);
-    put(game, self + 0x60u, t_a3);
-    put(game, self + 0x64u, t_t0);
-    put(game, self + 0x68u, t_t1);
-    put(game, self + 0x6Cu, t_t2);
-    put(game, self + 0x70u, t_t3);
-    put(game, self + 0x74u, t_t4);
-    put(game, self + 0x78u, t_t5);
+    put(game, self + 0x7Cu, word7);
+    put(game, self + 0x60u, word0);
+    put(game, self + 0x64u, word1);
+    put(game, self + 0x68u, word2);
+    put(game, self + 0x6Cu, word3);
+    put(game, self + 0x70u, word4);
+    put(game, self + 0x74u, word5);
+    put(game, self + 0x78u, word6);
 
     Ptr<Object_089C9834_result> node = func_0897D4AC(game, 0u); result = node;
     while (node != 0u) {
@@ -509,14 +507,14 @@ GT_FUNCTION(0x089CB144u, func_089CB144, Void, (Game &game)) {
     func_089CAF8C(game, object);
 }
 
-// func_089CB534(self): after func_08A00AB0(self), nothing when func_08968DE4(self) is 0. With n = self->+0x120 and rows s2 =
+// func_089CB534(self): after func_08A00AB0(self), nothing when func_08968DE4(self) is 0. With n = self->+0x120 and `rows` =
 // (self->+0xF0 - 1) / n + 1 (the quotient is kept at frame +0x30) the four vectors at +0x144 (bytes, n), +0x12C (floats, n), +0x150
-// (bytes, s2) and +0x138 (floats, s2) are resized (func_08C01FB8 / 08C01DFC for bytes, func_08BEF324 / 08BEF1A8 for floats; new
+// (bytes, rows) and +0x138 (floats, rows) are resized (func_08C01FB8 / 08C01DFC for bytes, func_08BEF324 / 08BEF1A8 for floats; new
 // items 0) and cleared. Over the chain self->+0xF4, func_08968A38(...), whose items func_08A00448(self, item) accepts, the
-// item's extents (func_0896B7AC, func_08966B20) are added to the per-column maximum floats [+0x12C][s6] and per-row maxima
-// [+0x138][fp] (and the flag bytes set when func_089670DC / func_08967124 say so) with s6 counting columns and fp rows. Then the
-// counts +0x15C / +0x160 of flagged columns / rows and the sums f22 / f20 of the maxima are formed, adjusted by func_08A0D048's
-// margins (+0x124 and +0x128 spacings) when positive, and func_08966CF0(self) is called with f12 = f22, f13 = f20.
+// item's extents (func_0896B7AC, func_08966B20) are added to the per-column maximum floats [+0x12C] and per-row maxima
+// [+0x138] (and the flag bytes set when func_089670DC / func_08967124 say so). Then the counts +0x15C / +0x160 of flagged columns /
+// rows and the total width / height of the maxima are formed, adjusted by func_08A0D048's margins (+0x124 and +0x128 spacings)
+// when positive, and func_08966CF0(self) is called with that width and height.
 GT_FUNCTION(0x089CB534u, func_089CB534, Void, (Game &game, Ptr<Object_08966DA4> self, Ptr<Object_08809BB0_1> extra)) {
     GT_FRAME(0x80u);
     GT_LOCAL(u8, local_0, 0u);
@@ -530,13 +528,13 @@ GT_FUNCTION(0x089CB534u, func_089CB534, Void, (Game &game, Ptr<Object_08966DA4> 
     GT_LOCAL(u32, local_1C, 0x1Cu);
     func_08A00AB0(game, pointer_cast<Object_08A00AB0>(self), extra);
     if (func_08968DE4(game, pointer_cast<Object_08968DE4>(self)) == 0u) return;
-    const Ptr<Object_088219F8> bytes_a = address_of(self->f144);
-    const Ptr<Object_088219F8> floats_b = address_of(self->f12C);
-    const Ptr<Object_088219F8> bytes_c = address_of(self->f150);
-    const Ptr<Object_088219F8> floats_d = address_of(self->f138);
-    const s32 dividend = signed_of(self->fF0) - 1;
-    const s32 divisor = signed_of(self->f120);
-    const s32 last_row = quotient(dividend, divisor);
+    const Ptr<Object_088219F8> column_flags = address_of(self->f144);
+    const Ptr<Object_088219F8> column_widths = address_of(self->f12C);
+    const Ptr<Object_088219F8> row_flags = address_of(self->f150);
+    const Ptr<Object_088219F8> row_heights = address_of(self->f138);
+    const s32 last_item = signed_of(self->fF0) - 1;
+    const s32 per_row = signed_of(self->f120);
+    const s32 last_row = quotient(last_item, per_row);
     put(game, frame.at(0x30u), static_cast<u32>(last_row));
     const u32 rows = static_cast<u32>(last_row) + 1u;
     // vector<byte> resized to `wanted` items: grown with func_08C01FB8(vector, end, missing, &0),
@@ -559,17 +557,17 @@ GT_FUNCTION(0x089CB534u, func_089CB534, Void, (Game &game, Ptr<Object_08966DA4> 
         if (wanted < size) func_08BEF1A8(game, pointer_cast<Object_08BEF1A8>(vector), begin + (wanted << 2), end);
         else func_08BEF324(game, vector, end, wanted - size, fill);
     };
-    resize_bytes(bytes_a, self->f120, &local_1);
-    resize_floats(floats_b, self->f120, &local_8);
-    resize_bytes(bytes_c, rows, &local_0);
-    resize_floats(floats_d, rows, &local_4);
+    resize_bytes(column_flags, self->f120, &local_1);
+    resize_floats(column_widths, self->f120, &local_8);
+    resize_bytes(row_flags, rows, &local_0);
+    resize_floats(row_heights, rows, &local_4);
     for (s32 index = 0; index < signed_of(self->f120); ++index) {
-        floats_b->f0->f0[index] = 0.0f;
-        put8(game, bytes_a->f0 + static_cast<u32>(index), 0u);
+        column_widths->f0->f0[index] = 0.0f;
+        put8(game, column_flags->f0 + static_cast<u32>(index), 0u);
     }
     for (u32 index = 0u; signed_of(rows) > 0 && index != rows; ++index) {
-        floats_d->f0->f0[index] = 0.0f;
-        put8(game, bytes_c->f0 + index, 0u);
+        row_heights->f0->f0[index] = 0.0f;
+        put8(game, row_flags->f0 + index, 0u);
     }
     Ptr<Object_08808D54> item = self->fF4;
     if (item != 0u) {
@@ -579,23 +577,23 @@ GT_FUNCTION(0x089CB534u, func_089CB534, Void, (Game &game, Ptr<Object_08966DA4> 
             if (func_08A00448(game, pointer_cast<Object_08965BE0>(self), pointer_cast<Object_08965BE0>(item)) != 0u) {
                 func_0896B7AC(game, pointer_cast<Object_08965BE0>(item), &local_C, &local_10);
                 func_08966B20(game, item, &local_14, &local_18, &local_1C, frame.at(0x20u));
-                const u32 width = local_14 + local_18;
-                float f2 = static_cast<float>(signed_of(width));
-                const u32 height = local_1C + word(game, frame.at(0x20u));
-                float f1 = static_cast<float>(signed_of(height));
-                f2 = f2 + local_C;
-                float f3 = f1 + local_10;
-                local_C = f2;
-                local_10 = f3;
-                const Ptr<float> column_slot = address_of(floats_b->f0->f0[column]);
-                if (*column_slot < f2) {
-                    *column_slot = f2;
-                    f3 = local_10;
+                const u32 horizontal_extents = local_14 + local_18;
+                float item_width = static_cast<float>(signed_of(horizontal_extents));
+                const u32 vertical_extents = local_1C + word(game, frame.at(0x20u));
+                const float extents_height = static_cast<float>(signed_of(vertical_extents));
+                item_width = item_width + local_C;
+                float item_height = extents_height + local_10;
+                local_C = item_width;
+                local_10 = item_height;
+                const Ptr<float> column_width = address_of(column_widths->f0->f0[column]);
+                if (*column_width < item_width) {
+                    *column_width = item_width;
+                    item_height = local_10;
                 }
-                const Ptr<float> row_slot = address_of(floats_d->f0->f0[row]);
-                if (*row_slot < f3) *row_slot = f3;
-                if (func_089670DC(game, item) != 0u) put8(game, bytes_a->f0 + column, 1u);
-                if (func_08967124(game, item) != 0u) put8(game, bytes_c->f0 + row, 1u);
+                const Ptr<float> row_height = address_of(row_heights->f0->f0[row]);
+                if (*row_height < item_height) *row_height = item_height;
+                if (func_089670DC(game, item) != 0u) put8(game, column_flags->f0 + column, 1u);
+                if (func_08967124(game, item) != 0u) put8(game, row_flags->f0 + row, 1u);
                 ++column;
                 if (column == self->f120) {
                     ++row;
@@ -606,51 +604,49 @@ GT_FUNCTION(0x089CB534u, func_089CB534, Void, (Game &game, Ptr<Object_08966DA4> 
         } while (item != 0u);
     }
     self->f15C = 0u;
-    float f22 = 0.0f;
+    float total_width = 0.0f;
     const s32 columns = signed_of(self->f120);
     if (columns > 0) {
         for (s32 index = 0; index < columns; ++index) {
-            const float value = floats_b->f0->f0[index];
-            const s32 flagged = s8_at(game, bytes_a->f0 + static_cast<u32>(index));
-            f22 = f22 + value;
+            const float width = column_widths->f0->f0[index];
+            const s32 flagged = s8_at(game, column_flags->f0 + static_cast<u32>(index));
+            total_width = total_width + width;
             if (flagged != 0) self->f15C += 1u;
         }
     }
     self->f160 = 0u;
-    float f20 = 0.0f;
+    float total_height = 0.0f;
     if (signed_of(rows) > 0) {
         for (u32 index = 0u; index != rows; ++index) {
-            const float value = floats_d->f0->f0[index];
-            const s32 flagged = s8_at(game, bytes_c->f0 + index);
-            f20 = f20 + value;
+            const float height = row_heights->f0->f0[index];
+            const s32 flagged = s8_at(game, row_flags->f0 + index);
+            total_height = total_height + height;
             if (flagged != 0) self->f160 += 1u;
         }
     }
     const float zero = 0.0f;
-    if (zero < f22 || zero < f20) {
+    if (zero < total_width || zero < total_height) {
         func_08A0D048(game, self, address_of(local_14), address_of(local_18), address_of(local_1C), frame.at(0x20u));
-        if (zero < f22) {
-            const u32 before = local_14;
-            const u32 count = self->f120 - 1u;
+        if (zero < total_width) {
+            const u32 first_margin = local_14;
+            const u32 column_gaps = self->f120 - 1u;
             const float spacing = self->f124;
-            float f1 = static_cast<float>(signed_of(count));
-            const u32 sum = before + local_18;
-            f1 = psp_mul(f1, spacing);
-            const float f2 = static_cast<float>(signed_of(sum));
-            f1 = f1 + f22;
-            f22 = f1 + f2;
+            const float gap_count = static_cast<float>(signed_of(column_gaps));
+            const u32 margins = first_margin + local_18;
+            const float spaced = psp_mul(gap_count, spacing);
+            const float margin_width = static_cast<float>(signed_of(margins));
+            const float spaced_total = spaced + total_width;
+            total_width = spaced_total + margin_width;
         }
-        if (zero < f20) {
-            const u32 before = local_1C;
-            const u32 sum = before + word(game, frame.at(0x20u));
-            float f1 = static_cast<float>(last_row);
-            f1 = psp_mul(f1, self->f128);
-            f1 = f1 + f20;
-            const float f2 = static_cast<float>(signed_of(sum));
-            f20 = f1 + f2;
+        if (zero < total_height) {
+            const u32 first_margin = local_1C;
+            const u32 margins = first_margin + word(game, frame.at(0x20u));
+            const float spaced = psp_mul(static_cast<float>(last_row), self->f128);
+            const float spaced_total = spaced + total_height;
+            total_height = spaced_total + static_cast<float>(signed_of(margins));
         }
     }
-    func_08966CF0(game, pointer_cast<Object_08965BE0>(self), f22, f20);
+    func_08966CF0(game, pointer_cast<Object_08965BE0>(self), total_width, total_height);
 }
 
 // A constructor: 0x08A0D658(self), the vtables 0x08CC9FD8 at *self and 0x08CCA230 at self + 0x38, the constant 2 at

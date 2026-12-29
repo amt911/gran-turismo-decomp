@@ -65,12 +65,12 @@ GT_FUNCTION(0x088703D4u, func_088703D4, Word, (Game &game, Ptr<Object_088703D4> 
     return body;
 }
 
-// 0x08870448 (a0 = object, f12-f14): stores the three floats at +0x30/+0x34/+0x38 of word(a0 + 0xC); v0 = it.
-GT_FUNCTION(0x08870448u, func_08870448, Void, (Game &game, Ptr<Object_08870448> a0, float f0, float f1, float f2)) {
-    const Ptr<Object_08870448_holder> holder = a0->fC;
-    holder->f30 = f0;
-    holder->f34 = f1;
-    holder->f38 = f2;
+// Stores the three floats at +0x30/+0x34/+0x38 of the object that `object` holds at +0xC.
+GT_FUNCTION(0x08870448u, func_08870448, Void, (Game &game, Ptr<Object_08870448> object, float first, float second, float third)) {
+    const Ptr<Object_08870448_holder> holder = object->fC;
+    holder->f30 = first;
+    holder->f34 = second;
+    holder->f38 = third;
 }
 
 GT_FUNCTION(0x08870464u, func_08870464, Void, (Game &game, Ptr<Object_0886AAA4_1> self, float value)) {
@@ -163,18 +163,17 @@ GT_FUNCTION(0x088712F4u, func_088712F4, Void, (Game &)) {
 }
 
 // func_0886B130 with other constants:
-GT_FUNCTION(0x088712FCu, func_088712FC, Word, (Game &game, Ptr<Object_088712FC> a0, float f0, float f1, float f2)) {
-    float kept_f0 = 0.0f;
-    const Ptr<Object_088712FC_base> base = address_of(a0->fC->f4C);
-    kept_f0 = base->f18;
-    base->fC = 0u;
-    base->f8 = kept_f0;
-    base->f1C = f2;
-    base->f10 = f0;
-    base->f14 = f1;
-    if (f1 <= f2) base->f18 = f0;
-    const u32 flags = base->f20 | 3u;
-    base->f20 = flags;
+GT_FUNCTION(0x088712FCu, func_088712FC, Word, (Game &game, Ptr<Object_088712FC> object, float value, float second, float third)) {
+    const Ptr<Object_088712FC_base> record = address_of(object->fC->f4C);
+    const float current = record->f18;
+    record->fC = 0u;
+    record->f8 = current;
+    record->f1C = third;
+    record->f10 = value;
+    record->f14 = second;
+    if (second <= third) record->f18 = value;
+    const u32 flags = record->f20 | 3u;
+    record->f20 = flags;
     return flags;
 }
 
@@ -205,48 +204,45 @@ GT_FUNCTION(0x088714BCu, func_088714BC, Void, (Game &game, Ptr<Object_088714BC> 
     }
 }
 
-// The record X = word(a0+0xC)+4. When f14 < f13: f0 = the float at X+0x18, then f14 at X+0x1C, f12 at X+0x10, f13 at X+0x14, the word at
-// X+0x20 with its low two bits set, f0 at X+8 and 0 at X+0xC (f0 is returned). Otherwise: f12 at X+8, 0 at X+0xC, the word at X+0x20 with its
-// low two bits cleared, and the words at X+8 and X+0xC copied to X+0x10/X+0x14 and X+0x18/X+0x1C. v0 = X in both.
-GT_FUNCTION(0x08871568u, func_08871568, Void, (Game &game, Ptr<Object_08871568> a0, float f0, float f1, float f2)) {
-    float kept_f0 = 0.0f;
-const Ptr<Object_08871568_record> record = address_of(a0->fC->f4);
-u32 flags = record->f20;
-if (f2 < f1) {
-    kept_f0 = record->f18;
-    record->f1C = f2;
-    flags |= 3u;
-    record->f10 = f0;
-    record->f14 = f1;
-    record->f20 = flags;
-    record->f8 = kept_f0;
+// The record is at +4 of the object that `object` holds at +0xC. When third < second: the float at +0x18 goes to +8 and 0 to +0xC, `third`, `value`
+// and `second` are stored at +0x1C, +0x10 and +0x14, and the low two bits of the word at +0x20 are set. Otherwise: `value` at +8, 0 at +0xC, the low
+// two bits of the word at +0x20 are cleared, and the words at +8 and +0xC are copied to +0x10/+0x14 and +0x18/+0x1C.
+GT_FUNCTION(0x08871568u, func_08871568, Void, (Game &game, Ptr<Object_08871568> object, float value, float second, float third)) {
+    const Ptr<Object_08871568_record> record = address_of(object->fC->f4);
+    const u32 flags = record->f20;
+    if (third < second) {
+        const float current = record->f18;
+        record->f1C = third;
+        record->f10 = value;
+        record->f14 = second;
+        record->f20 = flags | 3u;
+        record->f8 = current;
+        record->fC = 0u;
+        return;
+    }
+    record->f8 = value;
+    const u32 cleared_flags = (flags >> 2) << 2;
     record->fC = 0u;
-    return;
-}
-record->f8 = f0;
-flags = (flags >> 2) << 2;
-record->fC = 0u;
-const u32 low = bits(record->f8);
-const u32 high = record->fC;
-record->f20 = flags;
-bits(record->f10) = low;
-bits(record->f14) = high;
-bits(record->f18) = low;
-bits(record->f1C) = high;
+    const u32 low = bits(record->f8);
+    const u32 high = record->fC;
+    record->f20 = cleared_flags;
+    bits(record->f10) = low;
+    bits(record->f14) = high;
+    bits(record->f18) = low;
+    bits(record->f1C) = high;
 }
 
-GT_FUNCTION(0x088715D8u, func_088715D8, Word, (Game &game, Ptr<Object_088715D8> a0, float f0, float f1, float f2)) {
-    float kept_f0 = 0.0f;
-    const Ptr<Object_088715D8_base> base = address_of(a0->fC->f28);
-    kept_f0 = base->f18;
-    base->fC = 0u;
-    base->f8 = kept_f0;
-    base->f1C = f2;
-    base->f10 = f0;
-    base->f14 = f1;
-    if (f1 <= f2) base->f18 = f0;
-    const u32 flags = base->f20 | 3u;
-    base->f20 = flags;
+GT_FUNCTION(0x088715D8u, func_088715D8, Word, (Game &game, Ptr<Object_088715D8> object, float value, float second, float third)) {
+    const Ptr<Object_088715D8_base> record = address_of(object->fC->f28);
+    const float current = record->f18;
+    record->fC = 0u;
+    record->f8 = current;
+    record->f1C = third;
+    record->f10 = value;
+    record->f14 = second;
+    if (second <= third) record->f18 = value;
+    const u32 flags = record->f20 | 3u;
+    record->f20 = flags;
     return flags;
 }
 
@@ -254,53 +250,53 @@ GT_FUNCTION(0x08871794u, func_08871794, Word, (Game &game, Ptr<Object_08871338> 
     GT_FRAME(0x20u);
     func_0887E1E0(game, pointer_cast<Object_0887E1B0>(self));
     self->f0 = methods_08CBF9A0;
-    const Ptr<Object_088713A4_bound_holder> o = static_cast<u32>(func_08B62344(game, 0x70u));
-    o->f0 = 0u;
-    o->f4.f0 = float_of(0x3F800000u);
-    const Ptr<Object_08871794_a2> a2 = address_of(o->f4);
-    const u32 v3 = a2->f20;
-    a2->f8 = 0u;
-    a2->fC = 0u;
-    a2->f20 = v3 & ~7u;
-    a2->f18 = 0.0f;
-    a2->f1C = 0u;
-    a2->f10 = 0u;
-    a2->f14 = 0u;
-    a2->f4 = float_of(0x40000000u);
-    o->f28.f0 = 0.0f;
-    const Ptr<Object_08871794_a1> a1 = address_of(o->f28);
-    const u32 v3a1 = a1->f20;
-    a1->f8 = 0u;
-    a1->fC = 0u;
-    a1->f20 = v3a1 & ~7u;
-    a1->f18 = 0.0f;
-    a1->f10 = 0u;
-    a1->f1C = 0u;
-    a1->f14 = 0u;
-    a1->f4 = float_of(0x3F800000u);
-    o->f4C.f0 = 0.0f;
-    const Ptr<Object_08871794_a3> a3 = address_of(o->f4C);
-    const u32 v3a3 = a3->f20;
-    a3->f8 = 0u;
-    a3->fC = 0u;
-    a3->f4 = float_of(0x3F800000u);
-    a3->f18 = 0.0f;
-    a3->f1C = 0u;
-    a3->f20 = v3a3 & ~7u;
-    a3->f10 = 0u;
-    a3->f14 = 0u;
-    a2->f20 |= 4u;
-    self->fC = o;
-    u32 v0 = static_cast<u32>(g_08D75370);
-    if (v0 == 0u) {
-        v0 = static_cast<u32>(func_08B6441C(game, &g_08D75370));
-        if (v0 != 0u) {
+    const Ptr<Object_088713A4_bound_holder> holder = static_cast<u32>(func_08B62344(game, 0x70u));
+    holder->f0 = 0u;
+    holder->f4.f0 = float_of(0x3F800000u);
+    const Ptr<Object_08871794_a2> first_entry = address_of(holder->f4);
+    const u32 first_flags = first_entry->f20;
+    first_entry->f8 = 0u;
+    first_entry->fC = 0u;
+    first_entry->f20 = first_flags & ~7u;
+    first_entry->f18 = 0.0f;
+    first_entry->f1C = 0u;
+    first_entry->f10 = 0u;
+    first_entry->f14 = 0u;
+    first_entry->f4 = float_of(0x40000000u);
+    holder->f28.f0 = 0.0f;
+    const Ptr<Object_08871794_a1> second_entry = address_of(holder->f28);
+    const u32 second_flags = second_entry->f20;
+    second_entry->f8 = 0u;
+    second_entry->fC = 0u;
+    second_entry->f20 = second_flags & ~7u;
+    second_entry->f18 = 0.0f;
+    second_entry->f10 = 0u;
+    second_entry->f1C = 0u;
+    second_entry->f14 = 0u;
+    second_entry->f4 = float_of(0x3F800000u);
+    holder->f4C.f0 = 0.0f;
+    const Ptr<Object_08871794_a3> third_entry = address_of(holder->f4C);
+    const u32 third_flags = third_entry->f20;
+    third_entry->f8 = 0u;
+    third_entry->fC = 0u;
+    third_entry->f4 = float_of(0x3F800000u);
+    third_entry->f18 = 0.0f;
+    third_entry->f1C = 0u;
+    third_entry->f20 = third_flags & ~7u;
+    third_entry->f10 = 0u;
+    third_entry->f14 = 0u;
+    first_entry->f20 |= 4u;
+    self->fC = holder;
+    u32 result = static_cast<u32>(g_08D75370);
+    if (result == 0u) {
+        result = static_cast<u32>(func_08B6441C(game, &g_08D75370));
+        if (result != 0u) {
             g_08D7537C = methods_08CBF9C8;
-            v0 = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75370)));
+            result = static_cast<u32>(func_08B64494(game, pointer_cast<Object_08B64494>(&g_08D75370)));
         }
     }
     self->f10 = &g_08D7537C;
-    return v0;
+    return result;
 }
 
 // Copy the three floats at source into the block at self+0x5C (offsets 0x18, 0x1C, 0x20; f0 gets the third).

@@ -164,11 +164,12 @@ GT_FUNCTION(0x08C00A44u, func_08C00A44, Void, (Game &game, Ptr<Object_08808D54> 
     gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08C00AD4u, func_08C00AD4, Void, (Game &game, Ptr<Object_08A44424> a0, Ptr<u8> a1, u32 a2, u32)) {
+// stores in `result` what func_08B85E00 answers for the `length` bytes at `begin`
+GT_FUNCTION(0x08C00AD4u, func_08C00AD4, Void, (Game &game, Ptr<Object_08A44424> result, Ptr<u8> begin, u32 length, u32)) {
     Ptr<Object_0880D054_2> answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08B85E00(game, a1, a2 + a1);
-    a0->f0 = answer;
+    answer = func_08B85E00(game, begin, length + begin);
+    result->f0 = answer;
 }
 
 // func_08C00FC0(o, p) -> o: func_08B88F44(o, p + 28).
@@ -243,8 +244,9 @@ GT_FUNCTION(0x08C01D9Cu, func_08C01D9C, Word, (Game &game, Ptr<Object_08C01D9C> 
     return g_08D76DB0;
 }
 
-GT_FUNCTION(0x08C01DB8u, func_08C01DB8, Word, (Game &game, u32 a0, Ptr<Object_089CA724_1> a1, u32 a2)) {
-    return func_089CA724(game, a0 + 0xFFFFFFC8u, a1, a2);
+// calls func_089CA724 on the object that begins 0x38 bytes before `subobject`
+GT_FUNCTION(0x08C01DB8u, func_08C01DB8, Word, (Game &game, u32 subobject, Ptr<Object_089CA724_1> pointer, u32 argument_value)) {
+    return func_089CA724(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C01DC0u, func_08C01DC0, Word, (Game &game, Ptr<Object_08C01D9C> self, u32 a1, Ptr<Object_08C01DC0_2> pair)) {
@@ -497,8 +499,9 @@ GT_FUNCTION(0x08C02400u, func_08C02400, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return g_08D76DD8;
 }
 
-GT_FUNCTION(0x08C0241Cu, func_08C0241C, Word, (Game &game, u32 a0, Ptr<Object_089CCA5C_1> a1, u32 a2)) {
-    return func_089CCA5C(game, a0 + 0xFFFFFFC8u, a1, a2);
+// calls func_089CCA5C on the object that begins 0x38 bytes before `subobject`
+GT_FUNCTION(0x08C0241Cu, func_08C0241C, Word, (Game &game, u32 subobject, Ptr<Object_089CCA5C_1> pointer, u32 argument_value)) {
+    return func_089CCA5C(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 // Whether the other object's id (vtable slot 0x114) is the one kept at +0x1C.
@@ -605,20 +608,11 @@ GT_FUNCTION(0x08C02614u, func_08C02614, Void, (Game &game, Ptr<u32> first, u32 l
     } while (last != p);
 }
 
-GT_FUNCTION(0x08C02658u, func_08C02658, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+// for each element from `first` up to `last`, func_08A1A718 gets its place in `dest` and the element; no call for a null place
+GT_FUNCTION(0x08C02658u, func_08C02658, Void, (Game &game, u32 first, u32 last, u32 dest)) {
     GT_FRAME(0x10u);
-    {
-        u32 source = a0;
-        const u32 last = a1;
-        u32 dest = a2;
-        if (source != last) {
-            do {
-                const u32 element = source;
-                source += 4u;
-                if (dest != 0u) func_08A1A718(game, dest, element);
-                dest += 4u;
-            } while (source != last);
-        }
+    for (u32 element = first; element != last; element += 4u, dest += 4u) {
+        if (dest != 0u) func_08A1A718(game, dest, element);
     }
 }
 
@@ -631,20 +625,11 @@ GT_FUNCTION(0x08C026B8u, func_08C026B8, Void, (Game &game, u32 at, u32 last, u32
     } while (last != at);
 }
 
-GT_FUNCTION(0x08C027C8u, func_08C027C8, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
+// for each element from `first` up to `last`, func_08A1A718 gets its place in `dest` and the element; no call for a null place
+GT_FUNCTION(0x08C027C8u, func_08C027C8, Void, (Game &game, u32 first, u32 last, u32 dest)) {
     GT_FRAME(0x10u);
-    {
-        u32 source = a0;
-        const u32 last = a1;
-        u32 dest = a2;
-        if (source != last) {
-            do {
-                const u32 element = source;
-                source += 4u;
-                if (dest != 0u) func_08A1A718(game, dest, element);
-                dest += 4u;
-            } while (source != last);
-        }
+    for (u32 element = first; element != last; element += 4u, dest += 4u) {
+        if (dest != 0u) func_08A1A718(game, dest, element);
     }
 }
 

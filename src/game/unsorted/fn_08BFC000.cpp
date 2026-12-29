@@ -174,8 +174,9 @@ GT_FUNCTION(0x08BFD1E4u, func_08BFD1E4, Word, (Game &game, Ptr<Object_08BFD1E4> 
     return g_08D76CC0;
 }
 
-GT_FUNCTION(0x08BFD200u, func_08BFD200, Word, (Game &game, u32 a0, Ptr<Object_089B3448_1> a1, u32 a2)) {
-    return func_089B3448(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089B3448 for a pointer to the part 0x38 bytes into the object
+GT_FUNCTION(0x08BFD200u, func_08BFD200, Word, (Game &game, u32 part, Ptr<Object_089B3448_1> pointer, u32 argument_value)) {
+    return func_089B3448(game, part - 0x38u, pointer, argument_value);
 }
 
 // func_XXXXXXXX (node initialiser: see node_init_then (the tail target).)
@@ -189,13 +190,14 @@ GT_FUNCTION(0x08BFD208u, func_08BFD208, Word, (Game &game, Ptr<Object_08BFD1E4> 
     return func_08BFD1E4(game, self);
 }
 
-// func_08BFD224(this, character, from): the last position <= from of the byte `character` (compared as a signed byte) in the string this[0] (length at data - 0xC); -1 when there is none or the string is empty.
-// v0 = v1 = the position.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an empty string (v0 = v1 = -1 at once) and a `from` below length - 1 (the `movn` keeps `from`).
-GT_FUNCTION(0x08BFD224u, func_08BFD224, Word, (Game &game, Ptr<u32> a0, u32 a1, u32 from)) {
-    const Ptr<Object_0897783C_object> data = *a0;
+// The last position <= `from` of the byte `character` (compared as a signed byte) in the string text[0] (length at data - 0xC); -1 when there is
+// none or the string is empty.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an empty string (-1 at once) and a `from`
+// below length - 1 (`from` is kept).
+GT_FUNCTION(0x08BFD224u, func_08BFD224, Word, (Game &game, Ptr<u32> text, u32 character, u32 from)) {
+    const Ptr<Object_0897783C_object> data = *text;
     const u32 length = word(game, data - 0xCu);
-    const s32 wanted = static_cast<s8>(a1 & 0xFFu);
+    const s32 wanted = static_cast<s8>(character & 0xFFu);
     Ptr<u8> found = 0xFFFFFFFFu;
     if (length != 0u) {
         u32 last = length - 1u;
@@ -437,8 +439,9 @@ GT_FUNCTION(0x08BFDEDCu, func_08BFDEDC, Word, (Game &game, Ptr<Object_08BFDEDC> 
     return g_08D76CE8;
 }
 
-GT_FUNCTION(0x08BFDEF8u, func_08BFDEF8, Word, (Game &game, u32 a0, Ptr<Object_089B5994_1> a1, u32 a2)) {
-    return func_089B5994(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089B5994 for a pointer to the part 0x38 bytes into the object
+GT_FUNCTION(0x08BFDEF8u, func_08BFDEF8, Word, (Game &game, u32 part, Ptr<Object_089B5994_1> pointer, u32 argument_value)) {
+    return func_089B5994(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BFDF00u, func_08BFDF00, Word, (Game &game, Ptr<Object_08BFDEDC> self, u32 a1, Ptr<Object_08BFDF00_2> pair)) {
@@ -572,8 +575,9 @@ GT_FUNCTION(0x08BFE5A4u, func_08BFE5A4, Word, (Game &game, Ptr<Object_08BFE5A4> 
     return g_08D76D10;
 }
 
-GT_FUNCTION(0x08BFE5C0u, func_08BFE5C0, Word, (Game &game, u32 a0, Ptr<Object_089B9370_1> a1, u32 a2)) {
-    return func_089B9370(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089B9370 for a pointer to the part 0x38 bytes into the object
+GT_FUNCTION(0x08BFE5C0u, func_08BFE5C0, Word, (Game &game, u32 part, Ptr<Object_089B9370_1> pointer, u32 argument_value)) {
+    return func_089B9370(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BFE5C8u, func_08BFE5C8, Word, (Game &game, Ptr<Object_08BFE5A4> self, u32 a1, Ptr<Object_08BFE5C8_2> pair)) {
@@ -646,8 +650,9 @@ GT_FUNCTION(0x08BFE6BCu, func_08BFE6BC, Word, (Game &game, Ptr<Object_08BFE6BC> 
     return g_08D76D38;
 }
 
-GT_FUNCTION(0x08BFE6D8u, func_08BFE6D8, Word, (Game &game, u32 a0, Ptr<Object_089BA54C_1> a1, u32 a2)) {
-    return func_089BA54C(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089BA54C for a pointer to the part 0x38 bytes into the object
+GT_FUNCTION(0x08BFE6D8u, func_08BFE6D8, Word, (Game &game, u32 part, Ptr<Object_089BA54C_1> pointer, u32 argument_value)) {
+    return func_089BA54C(game, part - 0x38u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BFE6E0u, func_08BFE6E0, Word, (Game &game, Ptr<Object_08BFE6BC> self, u32 a1, Ptr<Object_08BFE6E0_2> pair)) {
@@ -820,22 +825,24 @@ GT_FUNCTION(0x08BFFAD0u, func_08BFFAD0, Word, (Game &game, Ptr<Object_08BFFAD0> 
     return g_08D76D60;
 }
 
-GT_FUNCTION(0x08BFFAECu, func_08BFFAEC, Word, (Game &game, u32 a0, Ptr<Object_089BE884_1> a1, u32 a2)) {
-    return func_089BE884(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089BE884 for a pointer to the part 0x38 bytes into the object
+GT_FUNCTION(0x08BFFAECu, func_08BFFAEC, Word, (Game &game, u32 part, Ptr<Object_089BE884_1> pointer, u32 argument_value)) {
+    return func_089BE884(game, part - 0x38u, pointer, argument_value);
 }
 
-GT_FUNCTION(0x08BFFAF4u, func_08BFFAF4, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    return func_089BE8C0(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089BE8C0 for a pointer to the part 0x38 bytes into the object
+GT_FUNCTION(0x08BFFAF4u, func_08BFFAF4, Word, (Game &game, u32 part, u32 first, u32 second)) {
+    return func_089BE8C0(game, part - 0x38u, first, second);
 }
 
 // Passes two words, copied to the stack, to the worker.
-GT_FUNCTION(0x08BFFBCCu, func_08BFFBCC, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 second = g_08C8CAF0;
-    const u32 first = method_08C8CAEC[0u];
+GT_FUNCTION(0x08BFFBCCu, func_08BFFBCC, Void, (Game &game, u32 a0, u32 source, u32 count, u32 argument)) {
+    const u32 second_word = g_08C8CAF0;
+    const u32 first_word = method_08C8CAEC[0u];
     GT_FRAME(0x20u);
-    put(game, frame.at(0x4u), second);
-    put(game, frame.at(0x0u), first);
-    func_08BFFAFC(game, a0, a1, a2, a3, frame.at(0x0u));
+    put(game, frame.at(0x4u), second_word);
+    put(game, frame.at(0x0u), first_word);
+    func_08BFFAFC(game, a0, source, count, argument, frame.at(0x0u));
 }
 
 GT_FUNCTION(0x08BFFC00u, func_08BFFC00, Word, (Game &game, u32 a0)) {
@@ -924,8 +931,9 @@ GT_FUNCTION(0x08BFFDC0u, func_08BFFDC0, Word, (Game &game, Ptr<Object_08BFFDC0> 
     return g_08D76D88;
 }
 
-GT_FUNCTION(0x08BFFDDCu, func_08BFFDDC, Word, (Game &game, u32 a0, Ptr<Object_089C1778_1> a1, u32 a2)) {
-    return func_089C1778(game, a0 + 0xFFFFFFC8u, a1, a2);
+// calls func_089C1778 on the object that begins 0x38 bytes before `subobject`
+GT_FUNCTION(0x08BFFDDCu, func_08BFFDDC, Word, (Game &game, u32 subobject, Ptr<Object_089C1778_1> pointer, u32 argument_value)) {
+    return func_089C1778(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08BFFDE4u, func_08BFFDE4, Word, (Game &game, Ptr<Object_08BFFDC0> self, u32 a1, Ptr<Object_08BFFDE4_2> pair)) {

@@ -26,17 +26,17 @@ GT_FUNCTION(0x088D5A8Cu, RaceParameter_set_over_entry_max, Word, (Game &game, Pt
     return 4u;
 }
 
-// Forwards the object at self (a0) + 0x640 to 0x088E4694, or returns 0 when there is none.
-GT_FUNCTION(0x088D69B4u, func_088D69B4, Word, (Game &game, Ptr<Object_088D69B4> a0, u32 a1, u32 a2, u32 a3)) {
-    const Ptr<Object_088E4694> object = a0->f640;
-    if (object != 0u) return func_088E4694(game, object, a1, a2, a3);
+// Forwards the object at self+0x640 to 0x088E4694, or returns 0 when there is none.
+GT_FUNCTION(0x088D69B4u, func_088D69B4, Word, (Game &game, Ptr<Object_088D69B4> self, u32 first, u32 second, u32 third)) {
+    const Ptr<Object_088E4694> object = self->f640;
+    if (object != 0u) return func_088E4694(game, object, first, second, third);
     return object;
 }
 
-// Forwards the object at self (a0) + 0x640 to 0x088E6648, or returns 0 when there is none.
-GT_FUNCTION(0x088D6FB8u, func_088D6FB8, Void, (Game &game, Ptr<Object_088D6FB8> a0, u32 a1, u32 a2, u32 a3)) {
-    const Ptr<Object_088DE24C_2> object = a0->f640;
-    if (object != 0u) func_088E6648(game, object, a1, a2, a3);
+// Forwards the object at self+0x640 to 0x088E6648 when there is one.
+GT_FUNCTION(0x088D6FB8u, func_088D6FB8, Void, (Game &game, Ptr<Object_088D6FB8> self, u32 first, u32 second, u32 third)) {
+    const Ptr<Object_088DE24C_2> object = self->f640;
+    if (object != 0u) func_088E6648(game, object, first, second, third);
 }
 
 // Shuts down the service self (a0); wait (a1, low byte) enables the timed retry loops. Waits for the workers to drain,

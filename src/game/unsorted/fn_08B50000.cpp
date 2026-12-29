@@ -53,50 +53,43 @@ GT_FUNCTION(0x08B50424u, func_08B50424, Void,
     out->f2C = 0u;
 }
 
-// Passes eight floats of the object (f12-f19) and one more on the stack to 0x08B513B0.
+// Passes eight floats of the object, and one more on the stack, to 0x08B513B0.
 GT_FUNCTION(0x08B504B4u, func_08B504B4, Float, (Game &game, Ptr<Object_08B504B4> self)) {
-    const float extra = self->f20;
-    const float f12 = self->f0;
-    const float f13 = self->f4;
-    const float f14 = self->f8;
-    const float f15 = self->fC;
-    const float f16 = self->f10;
-    const float f17 = self->f14;
-    const float f18 = self->f18;
-    const float f19 = self->f1C;
+    const float ninth = self->f20;
+    const float first = self->f0, second = self->f4, third = self->f8, fourth = self->fC;
+    const float fifth = self->f10, sixth = self->f14, seventh = self->f18, eighth = self->f1C;
     Frame frame(game, 0x20u);
-    put_float(game, frame.at(0x0u), extra);
-    const float result = func_08B513B0(game, f12, f13, f14, f15, f16, f17, f18, f19);
-    return result;
+    put_float(game, frame.at(0x0u), ninth);
+    return func_08B513B0(game, first, second, third, fourth, fifth, sixth, seventh, eighth);
 }
 
 // Gathers the wrapped 3x3 neighbourhood of a 4x4 float matrix (row i, column j) and returns the callee's measure of it.
 GT_FUNCTION(0x08B504F4u, func_08B504F4, Float, (Game &game, Ptr<u32> matrix, u32 row, u32 column)) {
     Frame frame(game, 0x40u);
-    const u32 r1 = static_cast<u32>(static_cast<s32>(row + 1u) % 4);
-    const u32 r2 = static_cast<u32>(static_cast<s32>(row + 2u) % 4);
-    const u32 r3 = static_cast<u32>(static_cast<s32>(row + 3u) % 4);
-    const u32 c1 = static_cast<u32>(static_cast<s32>(column + 1u) % 4) * 4u;
-    const u32 c2 = static_cast<u32>(static_cast<s32>(column + 2u) % 4) * 4u;
-    const u32 c3 = static_cast<u32>(static_cast<s32>(column + 3u) % 4) * 4u;
-    const u32 m10 = matrix[r1 + c2];
-    const u32 m20 = matrix[r1 + c3];
-    const u32 m01 = matrix[c1 + r2];
-    const u32 m11 = matrix[c2 + r2];
-    const u32 m21 = matrix[c3 + r2];
-    const u32 m02 = matrix[c1 + r3];
-    const u32 m12 = matrix[c2 + r3];
-    const u32 m22 = matrix[c3 + r3];
-    const u32 m00 = matrix[r1 + c1];
-    put(game, frame.at(0xCu), m10);
-    put(game, frame.at(0x0u), m00);
-    put(game, frame.at(0x18u), m20);
-    put(game, frame.at(0x4u), m01);
-    put(game, frame.at(0x10u), m11);
-    put(game, frame.at(0x1Cu), m21);
-    put(game, frame.at(0x8u), m02);
-    put(game, frame.at(0x14u), m12);
-    put(game, frame.at(0x20u), m22);
+    const u32 row1 = static_cast<u32>(static_cast<s32>(row + 1u) % 4);
+    const u32 row2 = static_cast<u32>(static_cast<s32>(row + 2u) % 4);
+    const u32 row3 = static_cast<u32>(static_cast<s32>(row + 3u) % 4);
+    const u32 column1 = static_cast<u32>(static_cast<s32>(column + 1u) % 4) * 4u;  // where that column starts
+    const u32 column2 = static_cast<u32>(static_cast<s32>(column + 2u) % 4) * 4u;
+    const u32 column3 = static_cast<u32>(static_cast<s32>(column + 3u) % 4) * 4u;
+    const u32 column2_row1 = matrix[row1 + column2];
+    const u32 column3_row1 = matrix[row1 + column3];
+    const u32 column1_row2 = matrix[column1 + row2];
+    const u32 column2_row2 = matrix[column2 + row2];
+    const u32 column3_row2 = matrix[column3 + row2];
+    const u32 column1_row3 = matrix[column1 + row3];
+    const u32 column2_row3 = matrix[column2 + row3];
+    const u32 column3_row3 = matrix[column3 + row3];
+    const u32 column1_row1 = matrix[row1 + column1];
+    put(game, frame.at(0xCu), column2_row1);
+    put(game, frame.at(0x0u), column1_row1);
+    put(game, frame.at(0x18u), column3_row1);
+    put(game, frame.at(0x4u), column1_row2);
+    put(game, frame.at(0x10u), column2_row2);
+    put(game, frame.at(0x1Cu), column3_row2);
+    put(game, frame.at(0x8u), column1_row3);
+    put(game, frame.at(0x14u), column2_row3);
+    put(game, frame.at(0x20u), column3_row3);
     return func_08B504B4(game, frame.at(0x0u));
 }
 
@@ -163,69 +156,79 @@ GT_FUNCTION(0x08B507E8u, func_08B507E8, Float, (Game &game, Ptr<Vector4> vector)
     return func_08B513A0(game, next_f0, next_f1, next_f2, next_f3);
 }
 
-GT_FUNCTION(0x08B50938u, func_08B50938, Void, (Game &game, Ptr<Object_08B50938> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3)) {
-    func_08C52EE4(game, a0, a1, a2, a3);
+GT_FUNCTION(0x08B50938u, func_08B50938, Void, (Game &game, Ptr<Object_08B50938> source, Ptr<float> out3, Ptr<float> out1, Ptr<float> out2)) {
+    func_08C52EE4(game, source, out3, out1, out2);
 }
 
-GT_FUNCTION(0x08B50940u, func_08B50940, Word, (Game &game, u32 a0, Ptr<float> a1, Ptr<float> a2)) {
+GT_FUNCTION(0x08B50940u, func_08B50940, Word, (Game &game, u32 matrix, Ptr<float> out, Ptr<float> rhs)) {
     GT_FRAME(0x10u);
-    return func_08C52F8C(game, a0, a1, a2);
+    return func_08C52F8C(game, matrix, out, rhs);
 }
 
-// 0x08B5095C: 0x08C53264(caller's a0-a2).
-GT_FUNCTION(0x08B5095Cu, func_08B5095C, Word, (Game &game, Ptr<float> a0, u32 a1, Ptr<float> a2)) {
+GT_FUNCTION(0x08B5095Cu, func_08B5095C, Word, (Game &game, Ptr<float> matrix, u32 answer, Ptr<float> rhs)) {
     GT_FRAME(0x10u);
-    return func_08C53264(game, a0, a1, a2);
+    return func_08C53264(game, matrix, answer, rhs);
 }
 
-// 0x08B50978: 0x08C5355C(caller's a0-a3).
-GT_FUNCTION(0x08B50978u, func_08B50978, Word, (Game &game, Ptr<Vector4> a0, u32 a1, Ptr<Object_08B50978_2> a2)) {
+// passes its arguments on to 08C5355C
+GT_FUNCTION(0x08B50978u, func_08B50978, Word, (Game &game, Ptr<Vector4> matrix, u32 answer, Ptr<Object_08B50978_2> rhs)) {
     GT_FRAME(0x10u);
-    return func_08C5355C(game, a0, a1, a2);
+    return func_08C5355C(game, matrix, answer, rhs);
 }
 
-GT_FUNCTION(0x08B50994u, func_08B50994, Void, (Game &game, Ptr<Object_08B4F548_1> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3)) {
-    func_08C52718(game, a0, a1, a2, a3);
+// passes its arguments on to 08C52718
+GT_FUNCTION(0x08B50994u, func_08B50994, Void, (Game &game, Ptr<Object_08B4F548_1> record, Ptr<float> zero_out, Ptr<float> angle_out, Ptr<float> other_out)) {
+    func_08C52718(game, record, zero_out, angle_out, other_out);
 }
 
-GT_FUNCTION(0x08B5099Cu, func_08B5099C, Void, (Game &game, Ptr<Object_08B4F548_1> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3)) {
-    func_08C52670(game, a0, a1, a2, a3);
+// passes its arguments on to 08C52670
+GT_FUNCTION(0x08B5099Cu, func_08B5099C, Void, (Game &game, Ptr<Object_08B4F548_1> record, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> magnitude_out)) {
+    func_08C52670(game, record, first_out, second_out, magnitude_out);
 }
 
-GT_FUNCTION(0x08B509A4u, func_08B509A4, Void, (Game &game, Ptr<Object_08B509A4> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3)) {
-    func_08C5380C(game, a0, a1, a2, a3);
+// passes its arguments on to 08C5380C
+GT_FUNCTION(0x08B509A4u, func_08B509A4, Void, (Game &game, Ptr<Object_08B509A4> self, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> third_out)) {
+    func_08C5380C(game, self, first_out, second_out, third_out);
 }
 
-GT_FUNCTION(0x08B509ACu, func_08B509AC, Void, (Game &game, Ptr<Object_08B509AC> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3)) {
-    func_08C538B4(game, a0, a1, a2, a3);
+// passes its arguments on to 08C538B4
+GT_FUNCTION(0x08B509ACu, func_08B509AC, Void, (Game &game, Ptr<Object_08B509AC> self, Ptr<float> third_out, Ptr<float> second_out, Ptr<float> first_out)) {
+    func_08C538B4(game, self, third_out, second_out, first_out);
 }
 
-GT_FUNCTION(0x08B509B4u, func_08B509B4, Void, (Game &game, Ptr<Object_08B509B4> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3)) {
-    func_08C5395C(game, a0, a1, a2, a3);
+// passes its arguments on to 08C5395C
+GT_FUNCTION(0x08B509B4u, func_08B509B4, Void, (Game &game, Ptr<Object_08B509B4> self, Ptr<float> first_out, Ptr<float> third_out, Ptr<float> second_out)) {
+    func_08C5395C(game, self, first_out, third_out, second_out);
 }
 
-GT_FUNCTION(0x08B509BCu, func_08B509BC, Void, (Game &game, Ptr<Object_08B509BC> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3)) {
-    func_08C53A04(game, a0, a1, a2, a3);
+// passes its arguments on to 08C53A04
+GT_FUNCTION(0x08B509BCu, func_08B509BC, Void, (Game &game, Ptr<Object_08B509BC> params, Ptr<float> out_final, Ptr<float> out_first, Ptr<float> out_zeroed)) {
+    func_08C53A04(game, params, out_final, out_first, out_zeroed);
 }
 
-GT_FUNCTION(0x08B509C4u, func_08B509C4, Void, (Game &game, Ptr<Object_08B4F8C4_1> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3)) {
-    func_08C52868(game, a0, a1, a2, a3);
+// passes its arguments on to 08C52868
+GT_FUNCTION(0x08B509C4u, func_08B509C4, Void, (Game &game, Ptr<Object_08B4F8C4_1> matrix, Ptr<float> out_b, Ptr<float> out_a, Ptr<float> out_c)) {
+    func_08C52868(game, matrix, out_b, out_a, out_c);
 }
 
-GT_FUNCTION(0x08B509CCu, func_08B509CC, Void, (Game &game, Ptr<Object_08B4F8C4_1> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3)) {
-    func_08C527C0(game, a0, a1, a2, a3);
+// passes its arguments on to 08C527C0
+GT_FUNCTION(0x08B509CCu, func_08B509CC, Void, (Game &game, Ptr<Object_08B4F8C4_1> matrix, Ptr<float> out_b, Ptr<float> out_c, Ptr<float> out_a)) {
+    func_08C527C0(game, matrix, out_b, out_c, out_a);
 }
 
-GT_FUNCTION(0x08B509D4u, func_08B509D4, Void, (Game &game, Ptr<Object_08B509D4> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3)) {
-    func_08C53AAC(game, a0, a1, a2, a3);
+// passes its arguments on to 08C53AAC
+GT_FUNCTION(0x08B509D4u, func_08B509D4, Void, (Game &game, Ptr<Object_08B509D4> params, Ptr<float> out_first, Ptr<float> out_second, Ptr<float> out_final)) {
+    func_08C53AAC(game, params, out_first, out_second, out_final);
 }
 
-GT_FUNCTION(0x08B509DCu, func_08B509DC, Void, (Game &game, Ptr<Object_08B509DC> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3)) {
-    func_08C53B54(game, a0, a1, a2, a3);
+// passes its arguments on to 08C53B54
+GT_FUNCTION(0x08B509DCu, func_08B509DC, Void, (Game &game, Ptr<Object_08B509DC> params, Ptr<float> out_final, Ptr<float> out_second, Ptr<float> out_first)) {
+    func_08C53B54(game, params, out_final, out_second, out_first);
 }
 
-GT_FUNCTION(0x08B509E4u, func_08B509E4, Void, (Game &game, Ptr<Object_08B509E4> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3)) {
-    func_08C53BFC(game, a0, a1, a2, a3);
+// passes its arguments on to 08C53BFC
+GT_FUNCTION(0x08B509E4u, func_08B509E4, Void, (Game &game, Ptr<Object_08B509E4> params, Ptr<float> out_first, Ptr<float> out_final, Ptr<float> out_second)) {
+    func_08C53BFC(game, params, out_first, out_final, out_second);
 }
 
 // Orthographic-style projection matrix with its own scale for the diagonal.
@@ -260,22 +263,17 @@ GT_FUNCTION(0x08B50BF8u, func_08B50BF8, Float, (Game &game, Ptr<Vector4> self, P
 // Spreads a nine-float matrix into the nine-pointer setter.
 GT_FUNCTION(0x08B50C20u, func_08B50C20, Void, (Game &game, Ptr<Object_08B507D8> self, Ptr<Object_08B507D8> source)) {
     Frame frame(game, 0x20u);
-    const float f0 = source->f0;
-    const float f1 = source->f4;
-    const float f2 = source->f8;
-    const float f3 = source->fC;
-    const float f4 = source->f10;
-    const float f5 = source->f14;
-    const float f6 = source->f18;
-    const float f7 = source->f1C;
+    const float first = source->f0, second = source->f4, third = source->f8, fourth = source->fC;
+    const float fifth = source->f10, sixth = source->f14, seventh = source->f18, eighth = source->f1C;
     const u32 ninth = source->f20;
     put(game, frame.at(0x0u), self + 0x20u);
     put(game, frame.at(0x4u), ninth);
-    func_08B50DD4(game, address_of(self->f0), address_of(self->f4), address_of(self->f8), address_of(self->fC), address_of(self->f10), address_of(self->f14), address_of(self->f18), address_of(self->f1C), f0, f1, f2, f3, f4, f5, f6, f7);
+    func_08B50DD4(game, address_of(self->f0), address_of(self->f4), address_of(self->f8), address_of(self->fC), address_of(self->f10), address_of(self->f14),
+                  address_of(self->f18), address_of(self->f1C), first, second, third, fourth, fifth, sixth, seventh, eighth);
 }
 
-// Inverts the 2x2 matrix (f12 f13; f14 f15) into *a0..*a3 and returns the determinant.
-GT_FUNCTION(0x08B50D78u, func_08B50D78, Float, (Game &game, Ptr<float> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3, float a, float b, float c, float d)) {
+// Inverts the 2x2 matrix (a b; c d) into the four outputs and returns the determinant; a singular matrix leaves them untouched.
+GT_FUNCTION(0x08B50D78u, func_08B50D78, Float, (Game &game, Ptr<float> out_a, Ptr<float> out_b, Ptr<float> out_c, Ptr<float> out_d, float a, float b, float c, float d)) {
     const float ad = hot::psp_mul(a, d);
     const float minus_b = -b;
     const float bc = hot::psp_mul(b, c);
@@ -283,24 +281,22 @@ GT_FUNCTION(0x08B50D78u, func_08B50D78, Float, (Game &game, Ptr<float> a0, Ptr<f
     const float determinant = ad - bc;
     if (!(determinant == 0.0f)) {
         const float inverse = 1.0f / determinant;
-        const float m3 = hot::psp_mul(a, inverse);
-        const float m0 = hot::psp_mul(d, inverse);
-        const float m1 = hot::psp_mul(inverse, minus_b);
-        const float m2 = hot::psp_mul(inverse, minus_c);
-        *a0 = m0;
-        *a1 = m1;
-        *a2 = m2;
-        *a3 = m3;
+        const float inverse_d = hot::psp_mul(a, inverse);
+        const float inverse_a = hot::psp_mul(d, inverse);
+        const float inverse_b = hot::psp_mul(inverse, minus_b);
+        const float inverse_c = hot::psp_mul(inverse, minus_c);
+        *out_a = inverse_a;
+        *out_b = inverse_b;
+        *out_c = inverse_c;
+        *out_d = inverse_d;
     }
     return determinant;
 }
 
-// f12 * f15 - f13 * f14.
-GT_FUNCTION(0x08B513A0u, func_08B513A0, Float, (Game &game, float f0, float f1, float f2, float f3)) {
+// The determinant of the 2x2 matrix (a b; c d).
+GT_FUNCTION(0x08B513A0u, func_08B513A0, Float, (Game &game, float a, float b, float c, float d)) {
     static_cast<void>(game.rt);
-    const float left = hot::psp_mul(f0, f3);
-    const float right = hot::psp_mul(f1, f2);
-    return left - right;
+    return hot::psp_mul(a, d) - hot::psp_mul(b, c);
 }
 
 // 0x08B5156C (a0 = the object, a1 / a2 = two arguments): the vtable 0x08CDAC58 at *this, 0x08B51508(this) stored at
@@ -533,26 +529,25 @@ GT_FUNCTION(0x08B51F74u, func_08B51F74, Word, (Game &game, Ptr<Object_08B51EE8> 
 }
 
 // func_08B52238 with other constants:
-GT_FUNCTION(0x08B52208u, func_08B52208, Word, (Game &game, Ptr<Object_08B51EE8> self, Ptr<Object_08B52208_1> a1, u32 a2, u32 a3)) {
-    self->f14 = a3;
+GT_FUNCTION(0x08B52208u, func_08B52208, Word, (Game &game, Ptr<Object_08B51EE8> self, Ptr<Object_08B52208_1> source, u32 value_1c, u32 value_14)) {
+    self->f14 = value_14;
     self->f0 = pointer_cast<Object_08B5168C_table>(methods_08CDAC68);
     self->f4 = methods_08CDAC78;
-    self->f1C = a2;
-    self->f20 = a1;
-    self->f18 = a1;
+    self->f1C = value_1c;
+    self->f20 = source;
+    self->f18 = source;
     self->f24 = 0u;
     return methods_08CDAC68;
 }
 
-// 0x08B52238: initialises the object at a0 (two vtable pointers and the a1 / a2 / a3 fields, flag at +0x24
-// cleared); v0 = 0x08CDAC68.
-GT_FUNCTION(0x08B52238u, func_08B52238, Word, (Game &game, Ptr<Object_08B51EE8> self, Ptr<Object_08B52208_1> a1, u32 a2, u32 a3)) {
-    self->f14 = a3;
+// Initialises the object `self` (two vtable pointers and the fields from the other three arguments, flag at +0x24 cleared); returns 0x08CDAC68.
+GT_FUNCTION(0x08B52238u, func_08B52238, Word, (Game &game, Ptr<Object_08B51EE8> self, Ptr<Object_08B52208_1> source, u32 value_1c, u32 value_14)) {
+    self->f14 = value_14;
     self->f0 = pointer_cast<Object_08B5168C_table>(methods_08CDAC68);
     self->f4 = methods_08CDAC78;
-    self->f1C = a2;
-    self->f20 = a1;
-    self->f18 = a1;
+    self->f1C = value_1c;
+    self->f20 = source;
+    self->f18 = source;
     self->f24 = 0u;
     return methods_08CDAC68;
 }

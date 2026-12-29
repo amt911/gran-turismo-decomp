@@ -96,16 +96,16 @@ GT_FUNCTION(0x08BABCF4u, func_08BABCF4, Void, (Game &game, Ptr<Object_08894B70> 
     *target = static_cast<u32>(value) + amount;
 }
 
-// Calls 0x08961EF0 with the arguments rotated, the callback 0x0889B6B0 and, on the stack, a copy of the shared pointer at
-// t3; the copy is released afterwards.
-GT_FUNCTION(0x08BAC9ECu, func_08BAC9EC, Void, (Game &game, u32 a0, Ptr<Object_0889C2C0_2> a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, Ptr<Object_08BAC9EC_7> pair)) {
+// Calls 0x08961EF0 with the arguments rotated, the callback 0x0889B6B0 and, on the stack, a copy of the shared pointer in
+// `pair`; the copy is released afterwards.
+GT_FUNCTION(0x08BAC9ECu, func_08BAC9EC, Void, (Game &game, u32 target, Ptr<Object_0889C2C0_2> source, u32 name, u32 first_value, u32 second_value, u32 third_value, u32 fourth_value, Ptr<Object_08BAC9EC_7> pair)) {
     Frame frame(game, 0x30u);
     const u32 block = pair->f4;
     put(game, frame.at(0x10u), pair->f0);
     put(game, frame.at(0x14u), block);
     retain_block(game, block);
     put(game, frame.at(0u), frame.at(0x10u));
-    func_08961EF0(game, a1, a2, a3, a4, 0x0889B6B0u, a0, a5, a6);
+    func_08961EF0(game, source, name, first_value, second_value, 0x0889B6B0u, target, third_value, fourth_value);
     release_block(game, word(game, frame.at(0x14u)));
 }
 

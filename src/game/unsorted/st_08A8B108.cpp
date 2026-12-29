@@ -224,21 +224,21 @@ GT_FUNCTION(0x08A90A3Cu, func_08A90A3C, Word, (Game &game, Ptr<Object_08A907CC> 
 }
 
 // Stores the second, fourth, fifth and sixth arguments at +0..+0xC of `self`, clears +0x10 and continues in 0x08A920E0.
-GT_FUNCTION(0x08A920FCu, func_08A920FC, Word, (Game &game, Ptr<Object_08A920E0> self, u32 a1, u32, u32 a3, u32 a4, u32 a5)) {
-    self->f0 = a1;
-    self->f4 = a3;
-    self->f8 = a4;
-    self->fC = a5;
+GT_FUNCTION(0x08A920FCu, func_08A920FC, Word, (Game &game, Ptr<Object_08A920E0> self, u32 value_0, u32, u32 value_4, u32 value_8, u32 value_c)) {
+    self->f0 = value_0;
+    self->f4 = value_4;
+    self->f8 = value_8;
+    self->fC = value_c;
     self->f10 = 0u;
     return func_08A920E0(game, self);
 }
 
 // Stores the second, fourth, fifth and sixth arguments at +0..+0xC of `self`, clears +0x10 and continues in 0x08A920E0.
-GT_FUNCTION(0x08A92114u, func_08A92114, Word, (Game &game, Ptr<Object_08A920E0> self, u32 a1, u32, u32 a3, u32 a4, u32 a5)) {
-    self->f0 = a1;
-    self->f4 = a3;
-    self->f8 = a4;
-    self->fC = a5;
+GT_FUNCTION(0x08A92114u, func_08A92114, Word, (Game &game, Ptr<Object_08A920E0> self, u32 value_0, u32, u32 value_4, u32 value_8, u32 value_c)) {
+    self->f0 = value_0;
+    self->f4 = value_4;
+    self->f8 = value_8;
+    self->fC = value_c;
     self->f10 = 0u;
     return func_08A920E0(game, self);
 }

@@ -117,8 +117,8 @@ GT_FUNCTION(0x089B88F4u, func_089B88F4, Word, (Game &game)) {
 }
 
 // Forwards its three arguments to 0x089B8DA0 with a null fourth one.
-GT_FUNCTION(0x089B8EDCu, func_089B8EDC, Word, (Game &game, Ptr<Object_089B8804> a0, Ptr<Object_08809BB0_1> a1, Ptr<Object_08808D54> a2)) {
-    return func_089B8DA0(game, a0, a1, a2, 0u);
+GT_FUNCTION(0x089B8EDCu, func_089B8EDC, Word, (Game &game, Ptr<Object_089B8804> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object)) {
+    return func_089B8DA0(game, self, flag, object, 0u);
 }
 
 // 0x089B93AC with (1, 0xFFFF).

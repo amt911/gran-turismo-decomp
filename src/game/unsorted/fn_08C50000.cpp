@@ -49,12 +49,12 @@ using namespace structured;
 // a0-a3 go to the host HLE implementation unchanged)
 // 0x08BBFF7C: j 0x08BBFE68; addiu a0, a0, 0x98
 // 0x08C501D8: j 0x08C50034; nop
-GT_FUNCTION(0x08C501D8u, func_08C501D8, Void, (Game &game, u32 a0, u32 a1, Ptr<Object_08B1EDE8> a2, u32 a3)) {
-    func_08C50034(game, a0, a1, a2, a3);
+GT_FUNCTION(0x08C501D8u, func_08C501D8, Void, (Game &game, u32 object, u32 count, Ptr<Object_08B1EDE8> source, u32 visitor)) {
+    func_08C50034(game, object, count, source, visitor);
 }
 
-GT_FUNCTION(0x08C503D4u, func_08C503D4, Void, (Game &game, Ptr<u32> a0, u32 a1, Ptr<Object_08C503AC_2> a2)) {
-    func_08C503AC(game, a0, a1, a2);
+GT_FUNCTION(0x08C503D4u, func_08C503D4, Void, (Game &game, Ptr<u32> cursor, u32 count, Ptr<Object_08C503AC_2> third)) {
+    func_08C503AC(game, cursor, count, third);
 }
 
 // func_08B2E7DC with other constants:
@@ -872,13 +872,12 @@ GT_FUNCTION(0x08C52EE4u, func_08C52EE4, Void, (Game &game, Ptr<Object_08B50938> 
     }
 }
 
-// ---- 0x08C5355C: solve the 2x2 system (4 floats at a0, row-major) against the 2 floats at a2, writing the answer to
-// the 2 words at a1. Partial pivoting: the larger |column entry| is swapped into place (the matrix, the pair on the stack
-// and the right-hand side move together); a zero pivot gives v0 = 0, a solved system v0 = 1. ----
+// ---- 0x08C5355C: solve the 2x2 system `matrix` (4 floats, row-major) against the 2 floats of `rhs`, writing the answer to the 2 words
+// at `answer`. Partial pivoting: the larger |column entry| is swapped into place (the matrix, the pair on the stack and the
+// right-hand side move together); a zero pivot returns 0, a solved system 1. ----
 GT_FUNCTION(0x08C5355Cu, func_08C5355C, Word, (Game &game, Ptr<Vector4> matrix, u32 answer, Ptr<Object_08B50978_2> rhs)) {
-    /* The body below keeps the asm's s0-s7 names for its locals, so the register guards get their own names. */
     GT_FRAME(0x70u);
-    const u32 m = frame.at(8u);   // the four matrix floats (s4 never moves off this)
+    const u32 m = frame.at(8u);   // the four matrix floats
     const u32 v = frame.at(0u);   // the two right-hand-side floats
     put(game, frame.at(0x24u), answer);
     put_float(game, m + 0x0u, matrix->x);
@@ -887,72 +886,72 @@ GT_FUNCTION(0x08C5355Cu, func_08C5355C, Word, (Game &game, Ptr<Vector4> matrix, 
     put_float(game, m + 0xCu, matrix->w);
     put_float(game, v + 0x0u, rhs->f0);
     put_float(game, v + 0x4u, rhs->f4);
-    u32 s2 = 0u;
+    u32 step = 0u;
     float pivot_abs = 0.0f;
     for (;;) {
-        const u32 s3 = s2 + 1u;
-        const Ptr<float> s5 = m + 12u * s2;
-        const Ptr<float> s6 = v + 4u * s2;
-        const u32 fpv = 4u + 4u * s2;
-        put(game, frame.at(0x20u), s2 << 3);
-        const bool single = s3 < 2u;
-        pivot_abs = std::fabs(float(*s5));
-        if (single) {
-            Ptr<float> a0 = m + (s3 << 2) + 8u;
-            u32 a1 = frame.at(0u) + (s3 << 2);
-            u32 a2 = fpv;
-            const Ptr<float> t3 = m + (s3 << 2) + 4u;
-            const u32 t1 = m + (s2 << 3);
-            const u32 t0 = s2 << 2;
-            u32 count = s3;
+        const u32 next = step + 1u;
+        const Ptr<float> diagonal_slot = m + 12u * step;
+        const Ptr<float> pivot_rhs_slot = v + 4u * step;
+        const u32 first_below = 4u + 4u * step;
+        put(game, frame.at(0x20u), step << 3);
+        const bool has_below = next < 2u;
+        pivot_abs = std::fabs(float(*diagonal_slot));
+        if (has_below) {
+            Ptr<float> other_second = m + (next << 2) + 8u;
+            u32 other_rhs = frame.at(0u) + (next << 2);
+            u32 below = first_below;
+            const Ptr<float> second = m + (next << 2) + 4u;
+            const u32 column_base = m + (step << 3);
+            const u32 first_offset = step << 2;
+            u32 candidate_row = next;
             do {
-                const float candidate = std::fabs(float_at(game, t1 + a2));
-                const Ptr<float> a3 = m + t0;
-                count += 1u;
-                a2 += 4u;
+                const float candidate = std::fabs(float_at(game, column_base + below));
+                const Ptr<float> first = m + first_offset;
+                candidate_row += 1u;
+                below += 4u;
                 if (pivot_abs < candidate) {
-                    const float old_pair = *a3;
-                    const float new_pair = float_at(game, a0 - 8u);
+                    const float old_first = *first;
+                    const float new_first = float_at(game, other_second - 8u);
                     pivot_abs = candidate;
-                    *a3 = new_pair;
-                    put_float(game, a0 - 8u, old_pair);
-                    const float old_high = *a0;
-                    const float new_high = *t3;
-                    *t3 = old_high;
-                    *a0 = new_high;
-                    const float old_rhs = float_at(game, a1);
-                    const float new_rhs = *s6;
-                    *s6 = old_rhs;
-                    put_float(game, a1, new_rhs);
+                    *first = new_first;
+                    put_float(game, other_second - 8u, old_first);
+                    const float old_other_second = *other_second;
+                    const float old_second = *second;
+                    *second = old_other_second;
+                    *other_second = old_second;
+                    const float old_other_rhs = float_at(game, other_rhs);
+                    const float old_pivot_rhs = *pivot_rhs_slot;
+                    *pivot_rhs_slot = old_other_rhs;
+                    put_float(game, other_rhs, old_pivot_rhs);
                 }
-                ++a0;
-                a1 += 4u;
-            } while (count != 2u);
+                ++other_second;
+                other_rhs += 4u;
+            } while (candidate_row != 2u);
         }
         if (pivot_abs == 0.0f) {
             return 0u;
         }
-        if (single) {
-            const float pivot = *s5;
-            const u32 row = s2 << 3;
-            const u32 column = s2 << 2;
-            u32 distance = fpv;
-            for (u32 index = s3; index != 2u; ++index, distance += 4u) {
-                const float factor = -float_at(game, m + row + distance) / pivot;
-                func_08B4D1BC(game, m, index, s2, factor);
-                const float scale = float_at(game, v + column);
+        if (has_below) {
+            const float pivot = *diagonal_slot;
+            const u32 row_offset = step << 3;
+            const u32 rhs_offset = step << 2;
+            u32 distance = first_below;
+            for (u32 index = next; index != 2u; ++index, distance += 4u) {
+                const float factor = -float_at(game, m + row_offset + distance) / pivot;
+                func_08B4D1BC(game, m, index, step, factor);
+                const float pivot_rhs = float_at(game, v + rhs_offset);
                 const Ptr<float> slot = v + (index << 2);
-                *slot += hot::psp_mul(factor, scale);
+                *slot += hot::psp_mul(factor, pivot_rhs);
             }
         }
-        s2 = s3;
-        if (s3 != 2u) continue;
+        step = next;
+        if (next != 2u) continue;
         break;
     }
     {
         const Ptr<float> out = word(game, frame.at(0x24u));
-        u32 t1 = frame.at(0xCu);
-        u32 t2 = frame.at(0x1Cu);
+        u32 diagonals = frame.at(0xCu);
+        u32 coefficients = frame.at(0x1Cu);
         for (u32 row = 1u, column = 2u;;) {
             const u32 offset = row << 2;
             float sum = float_at(game, v + offset);
@@ -961,7 +960,7 @@ GT_FUNCTION(0x08C5355Cu, func_08C5355C, Word, (Game &game, Ptr<Vector4> matrix, 
             if (column < 2u) {
                 u32 index = column;
                 Ptr<float> source = address_of(out[column]);
-                Ptr<Object_08C5355C_factors> factors = t2;
+                Ptr<Object_08C5355C_factors> factors = coefficients;
                 do {
                     sum -= hot::psp_mul(*source, factors->f0);
                     index += 1u;
@@ -970,11 +969,11 @@ GT_FUNCTION(0x08C5355Cu, func_08C5355C, Word, (Game &game, Ptr<Vector4> matrix, 
                     *slot = sum;
                 } while (index != 2u);
             }
-            const float solved = sum / float_at(game, t1 + (row << 3));
+            const float solved = sum / float_at(game, diagonals + (row << 3));
             row -= 1u;
             column -= 1u;
-            t1 -= 4u;
-            t2 -= 0xCu;
+            diagonals -= 4u;
+            coefficients -= 0xCu;
             *slot = solved;
             if (row == 0xFFFFFFFFu) break;
         }

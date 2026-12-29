@@ -153,10 +153,10 @@ GT_FUNCTION(0x08B0C8D8u, func_08B0C8D8, Word, (Game &game, Ptr<Object_08AC0290_1
     return status;
 }
 
-// 0x08B0C8D8 with mode 0: (a0, a1, 0, a2, a3).
-GT_FUNCTION(0x08B0C99Cu, func_08B0C99C, Word, (Game &game, Ptr<Object_08AC0290_1> a0, u32 a1, u32 a2, u32 a3)) {
+// 0x08B0C8D8 with mode 0.
+GT_FUNCTION(0x08B0C99Cu, func_08B0C99C, Word, (Game &game, Ptr<Object_08AC0290_1> object, u32 name, u32 field_7c, u32 field_94)) {
     static_cast<void>(game.rt);
-    return func_08B0C8D8(game, a0, a1, 0u, a2, a3);
+    return func_08B0C8D8(game, object, name, 0u, field_7c, field_94);
 }
 
 // Constructor of the object at a0: the base one (0x08B0CBCC), then its vtable, the function at +0x18 and empty fields.

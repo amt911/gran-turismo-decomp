@@ -115,18 +115,15 @@ GT_FUNCTION(0x089E04ECu, func_089E04EC, Word, (Game &game, Ptr<Object_089E04EC> 
     return 1u;
 }
 
-// Stores the two floats at a2/a2+4 into the 8-byte record at 0x1E0 + index*8 of self (the index being a1);
-// then jumps to func_089E00E4 with v0 = that record, f0 the second float and f1 the first.
-GT_FUNCTION(0x089E0550u, func_089E0550, Void, (Game &game, Ptr<Object_08966878> a0, u32 a1, Ptr<Object_089E0550_2> a2)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = a2->f0;
-    const u32 offset = (a1 << 3) + 0x1E0u;
-    const Ptr<Object_089E0550_record> record = a0 + offset;
-    record->f8 = bits_of(kept_f1);
-    kept_f0 = a2->f4;
-    record->fC = bits_of(kept_f0);
-    func_089E00E4(game, a0);
+// Stores the two floats of `pair` into the 8-byte record at 0x1E0 + index * 8 of `self`, then calls func_089E00E4 on `self`.
+GT_FUNCTION(0x089E0550u, func_089E0550, Void, (Game &game, Ptr<Object_08966878> self, u32 index, Ptr<Object_089E0550_2> pair)) {
+    const float first = pair->f0;
+    const u32 offset = (index << 3) + 0x1E0u;
+    const Ptr<Object_089E0550_record> record = self + offset;
+    record->f8 = bits_of(first);
+    const float second = pair->f4;
+    record->fC = bits_of(second);
+    func_089E00E4(game, self);
 }
 
 // func_089E0570(out, source) -> out, after func_089E4C24(out, &source->member20C) under a lock.

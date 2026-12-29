@@ -15,10 +15,10 @@ namespace gt::game {
 
 using namespace structured;
 
-// Forwards three byte arguments to 0x08918298 on the member at +0x5CC of the object the holder (argument 0) points to.
-GT_FUNCTION(0x0885E6F8u, func_0885E6F8, Void, (Game &game, Ptr<Object_0885E6F8> a0, u32 a1, u32 a2, u32 a3)) {
-    const u32 member = a0->f0 + 0x5CCu;
-    func_08918298(game, member, a1 & 0xFFu, a2 & 0xFFu, a3 & 0xFFu);
+// Forwards three byte arguments to 0x08918298 on the member at +0x5CC of the object the holder points to.
+GT_FUNCTION(0x0885E6F8u, func_0885E6F8, Void, (Game &game, Ptr<Object_0885E6F8> holder, u32 first, u32 second, u32 third)) {
+    const u32 member = holder->f0 + 0x5CCu;
+    func_08918298(game, member, first & 0xFFu, second & 0xFFu, third & 0xFFu);
 }
 
 // Passes the flag 1 to the child at +0x3F98 of the held object (argument 0 is the holder), if there is one.
@@ -40,10 +40,10 @@ GT_FUNCTION(0x0885E9D8u, func_0885E9D8, DoubleWord, (Game &game, Ptr<Object_0885
     return pair(low, member->f6C4);
 }
 
-// Sets the halfword entry `index` (argument 1) of the table at +0x3E84 to argument 2, only if the entry is still -1.
-GT_FUNCTION(0x0885EA04u, func_0885EA04, Void, (Game &game, Ptr<Object_0885EA04> a0, u32 a1, u32 a2)) {
-    const Ptr<s16> entry = address_of(a0->f0->f3E84[a1]);
-    if (*entry == -1) *entry = a2;
+// Sets the halfword entry `index` of the table at +0x3E84 to `value`, only if the entry is still -1.
+GT_FUNCTION(0x0885EA04u, func_0885EA04, Void, (Game &game, Ptr<Object_0885EA04> holder, u32 index, u32 value)) {
+    const Ptr<s16> entry = address_of(holder->f0->f3E84[index]);
+    if (*entry == -1) *entry = value;
 }
 
 // Calls 0x088DA2F4 on the member at +0x5AC of the held object, with argument 1 and two -1 values.
@@ -59,10 +59,10 @@ GT_FUNCTION(0x0885EBB0u, func_0885EBB0, Word, (Game &game, Ptr<Object_0885EBB0> 
     return object;
 }
 
-// Calls 0x0885DFF4 on the held object with arguments 1 and 2 and a fourth argument of 1.
-GT_FUNCTION(0x0885EC8Cu, func_0885EC8C, Void, (Game &game, Ptr<Object_0885E4D0> a0, u32 a1, Ptr<Object_0881AFA0_1> a2)) {
-    const Ptr<Object_0885DFF4> object = a0->f0;
-    func_0885DFF4(game, object, a1, a2, 1u);
+// Calls 0x0885DFF4 on the held object with `index`, `argument` and a last argument of 1.
+GT_FUNCTION(0x0885EC8Cu, func_0885EC8C, Void, (Game &game, Ptr<Object_0885E4D0> holder, u32 index, Ptr<Object_0881AFA0_1> argument)) {
+    const Ptr<Object_0885DFF4> object = holder->f0;
+    func_0885DFF4(game, object, index, argument, 1u);
 }
 
 // Passes the byte argument 1 to 0x088D6918 on the member at +0x5AC of the held object, if there is one.

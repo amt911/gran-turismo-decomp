@@ -45,59 +45,59 @@ GT_FUNCTION(0x08874258u, func_08874258, Word, (Game &game, Ptr<Object_0886FA90> 
 // Constructs a 0x28-byte object with two embedded tables, a 0x68-byte object and a 0x10-byte node, then tail-calls 08B8E380.
 GT_FUNCTION(0x0887465Cu, func_0887465C, Void, (Game &game, Ptr<Object_0887465C> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0887465C_s3> s3 = address_of(self->fC);
+    const Ptr<Object_0887465C_s3> first_holder = address_of(self->fC);
 
     self->f0 = 0u;
     self->f4 = 0u;
     self->f8 = 0u;
-    const Ptr<Object_08B97374> obj = static_cast<u32>(func_08B62344(game, 0x28u));
-    obj->f0 = pointer_cast<Object_08B977B8_table>(methods_08CBFC50);
-    const u32 s4 = table_08D752A4;
-    obj->f4 = 0u;
-    obj->f8 = 0u;
-    obj->fC = s4;
-    obj->f10 = s4;
-    for (u32 off = 0x14u; off <= 0x20u; off += 8u) {
-        put(game, obj + off, 0u);
-        put(game, obj + off + 0x4u, 0u);
+    const Ptr<Object_08B97374> first = static_cast<u32>(func_08B62344(game, 0x28u));
+    first->f0 = pointer_cast<Object_08B977B8_table>(methods_08CBFC50);
+    const u32 shared_value = table_08D752A4;
+    first->f4 = 0u;
+    first->f8 = 0u;
+    first->fC = shared_value;
+    first->f10 = shared_value;
+    for (u32 offset = 0x14u; offset <= 0x20u; offset += 8u) {
+        put(game, first + offset, 0u);
+        put(game, first + offset + 0x4u, 0u);
     }
-    put8(game, obj + 0x24u, 0u);
-    put8(game, obj + 0x25u, 0u);
-    obj->f0 = pointer_cast<Object_08B977B8_table>(methods_08CBFC10);
-    obj->f24 &= ~0x10000u;
-    s3->f0 = obj;  // delay slot of the allocation below
-    const Ptr<Object_08B977B8> blk = static_cast<u32>(func_08B62344(game, 0x10u));
-    blk->f0 = methods_08CBFC90;
-    blk->f4 = 1u;
-    blk->fC = obj;
-    blk->f8 = 1u;
-    s3->f4 = blk;  // delay slot of the call below
-    func_08B8E380(game, self + 0x10u, obj, obj, 1u);
+    put8(game, first + 0x24u, 0u);
+    put8(game, first + 0x25u, 0u);
+    first->f0 = pointer_cast<Object_08B977B8_table>(methods_08CBFC10);
+    first->f24 &= ~0x10000u;
+    first_holder->f0 = first;  // delay slot of the allocation below
+    const Ptr<Object_08B977B8> first_node = static_cast<u32>(func_08B62344(game, 0x10u));
+    first_node->f0 = methods_08CBFC90;
+    first_node->f4 = 1u;
+    first_node->fC = first;
+    first_node->f8 = 1u;
+    first_holder->f4 = first_node;  // delay slot of the call below
+    func_08B8E380(game, self + 0x10u, first, first, 1u);
 
-    const Ptr<Object_08B973D0> obj2 = static_cast<u32>(func_08B62344(game, 0x68u));
-    obj2->f0 = pointer_cast<Object_08B973E0_table>(methods_08CBFB30);
-    obj2->f4 = 0u;
-    obj2->f8 = 0u;
-    obj2->fC = s4;
-    obj2->f10 = s4;
-    for (u32 off = 0x14u; off <= 0x20u; off += 8u) {
-        put(game, obj2 + off, 0u);
-        put(game, obj2 + off + 0x4u, 0u);
+    const Ptr<Object_08B973D0> second = static_cast<u32>(func_08B62344(game, 0x68u));
+    second->f0 = pointer_cast<Object_08B973E0_table>(methods_08CBFB30);
+    second->f4 = 0u;
+    second->f8 = 0u;
+    second->fC = shared_value;
+    second->f10 = shared_value;
+    for (u32 offset = 0x14u; offset <= 0x20u; offset += 8u) {
+        put(game, second + offset, 0u);
+        put(game, second + offset + 0x4u, 0u);
     }
-    put8(game, obj2 + 0x24u, 0u);
-    put8(game, obj2 + 0x25u, 0u);
-    obj2->f0 = pointer_cast<Object_08B973E0_table>(methods_08CBFAF0);
-    obj2->f24 &= ~0x10000u;
-    const u32 s0 = self + 0x18u;
-    self->f14 = obj2;  // delay slot of the allocation below
-    const Ptr<Object_08B977DC> blk2 = static_cast<u32>(func_08B62344(game, 0x10u));
-    blk2->f4 = 1u;
-    blk2->f0 = methods_08CBFBB0;
-    blk2->f8 = 1u;
-    blk2->fC = obj2;
-    self->f18 = blk2;
+    put8(game, second + 0x24u, 0u);
+    put8(game, second + 0x25u, 0u);
+    second->f0 = pointer_cast<Object_08B973E0_table>(methods_08CBFAF0);
+    second->f24 &= ~0x10000u;
+    const u32 second_holder = self + 0x18u;
+    self->f14 = second;  // delay slot of the allocation below
+    const Ptr<Object_08B977DC> second_node = static_cast<u32>(func_08B62344(game, 0x10u));
+    second_node->f4 = 1u;
+    second_node->f0 = methods_08CBFBB0;
+    second_node->f8 = 1u;
+    second_node->fC = second;
+    self->f18 = second_node;
     frame.close();
-    func_08B8E380(game, s0, obj2, obj2, 1u);
+    func_08B8E380(game, second_holder, second, second, 1u);
 }
 
 // 0x08874820 (a0 = object, a1 = key, a2 = spec string): when bit 0 of the halfword +0x26 of the record at a0 + 0xC is set, build a fresh 0x28-byte holder (vtable 0x08CBFC10) with its 16-byte reference block, swap it into the shared

@@ -465,10 +465,10 @@ GT_FUNCTION(0x08A0D0CCu, func_08A0D0CC, Void, (Game &game, u32 self, Ptr<Object_
     for (u32 offset = 0x118u; offset < 0x120u; offset += 2u) put16(game, self + offset, u16_at(game, other + offset));
 }
 
-// func_08A0D124(_, node, x, y, w, h): each of the four layout values the node allows (func_08966FB0,
-// func_08966FEC, func_08967028, func_08967064) set through func_0896A9C4 in its slot.
-GT_FUNCTION(0x08A0D124u, func_08A0D124, Void, (Game &game, Ptr<Object_08966DA4>, Ptr<Object_08808D54> node, float f0, float f1, float f2, float f3)) {
-    const float values[4] = {f0, f1, f2, f3};
+// Each of the four layout values that `node` allows (func_08966FB0, func_08966FEC, func_08967028, func_08967064) is set
+// through func_0896A9C4 in its slot.
+GT_FUNCTION(0x08A0D124u, func_08A0D124, Void, (Game &game, Ptr<Object_08966DA4>, Ptr<Object_08808D54> node, float x, float y, float width, float height)) {
+    const float values[4] = {x, y, width, height};
     constexpr u32 kAllows[4] = {0x08966FB0u, 0x08966FECu, 0x08967028u, 0x08967064u};
     GT_FRAME(0x30u);
     for (unsigned i = 0; i < 4u; ++i) {

@@ -139,9 +139,9 @@ GT_FUNCTION(0x08B5FB4Cu, func_08B5FB4C, Word, (Game &game, Ptr<Object_08B5FB4C> 
     return self;
 }
 
-// Tail call to 0x08B7E820 with the arguments shifted left: (a1, a2, a3) become (a0, a1, a2).
-GT_FUNCTION(0x08B60890u, func_08B60890, Word, (Game &game, u32, Ptr<u8> a1, Ptr<u8> a2, u32 a3)) {
-    return func_08B7E820(game, a1, a2, a3);
+// Tail call to 0x08B7E820, without the first argument.
+GT_FUNCTION(0x08B60890u, func_08B60890, Word, (Game &game, u32, Ptr<u8> destination, Ptr<u8> source, u32 room)) {
+    return func_08B7E820(game, destination, source, room);
 }
 
 // Size of the stream (a0) according to the mode word read by 0x08B7E884: when that call succeeds and the mode is

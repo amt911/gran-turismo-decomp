@@ -22,14 +22,14 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_0894C240(this, x, y) -> func_0894C178(this, (s16) x, (s16) y), at most the float at +0xFC plus 1.
-GT_FUNCTION(0x0894C240u, func_0894C240, Float, (Game &game, Ptr<Object_0894BFA0> self, u32 a1, u32 a2, Ptr<float> a3)) {
-    const auto x = static_cast<u32>(static_cast<s32>(static_cast<s16>(a1)));
-    const auto y = static_cast<u32>(static_cast<s32>(static_cast<s16>(a2)));
+// func_0894C178 of the low halves of `x_word` and `y_word` as signed numbers, at most the float at +0xFC plus 1
+GT_FUNCTION(0x0894C240u, func_0894C240, Float, (Game &game, Ptr<Object_0894BFA0> self, u32 x_word, u32 y_word, Ptr<float> output)) {
+    const auto x = static_cast<u32>(static_cast<s32>(static_cast<s16>(x_word)));
+    const auto y = static_cast<u32>(static_cast<s32>(static_cast<s16>(y_word)));
     float value;
     {
         GT_FRAME(0x10u);
-        value = func_0894C178(game, self, x, y, a3);
+        value = func_0894C178(game, self, x, y, output);
     }
     const float limit = self->fFC + 1.0f;
     if (limit < value) value = limit;
@@ -758,59 +758,58 @@ GT_FUNCTION(0x0894F6C8u, func_0894F6C8, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x50u);
     GT_LOCAL(float[2], sp, 0u);
     const Ptr<CarState> state = self->state;
-    const Ptr<CarRecord> other = self->record;
+    const Ptr<CarRecord> record = self->record;
     constexpr u32 kTable = &g_08CDE508;
     bits(sp[0]) = 0u;
     bits(sp[1]) = 0u;
     const s32 mode = state->f3;
-    const bool flag = mode == 2 || state->fE != 0u;
+    const bool alternate = mode == 2 || state->fE != 0u;
     do {
         if (state->speed <= 0.0f) break;
         float sum = 0.0f;
         for (u32 i = 0; i < 4u; ++i) {
             const Ptr<Object_0894F6C8_entry> entry = func_08955300(game, self, i);
             const u32 kind = entry->fE9;
-            const Ptr<float> slot = func_0894268C(game, other, i, kind);
-            sum = sum + *slot;
+            const Ptr<float> value = func_0894268C(game, record, i, kind);
+            sum = sum + *value;
         }
         if (func_0895B744(game, self, &sp[0], &sp[1]) != 0u) break;
-        bool clamp_path;
-        if (!flag) clamp_path = u8_at(game, kTable + 0x1ACu) != 0u || other->f270.f0 == 0xBu;
-        else clamp_path = u8_at(game, kTable + 0x1ADu) != 0u;
-        if (clamp_path) {
-            const float value = state->f564;
-            if (1.0f < value) {
-                const float rest = value - 1.0f;
-                sp[1] = rest;
-                if (1.0f < rest) sp[1] = 1.0f;
+        bool split_single_value;
+        if (!alternate) split_single_value = u8_at(game, kTable + 0x1ACu) != 0u || record->f270.f0 == 0xBu;
+        else split_single_value = u8_at(game, kTable + 0x1ADu) != 0u;
+        if (split_single_value) {
+            const float combined = state->f564;
+            if (1.0f < combined) {
+                const float above_one = combined - 1.0f;
+                sp[1] = above_one;
+                if (1.0f < above_one) sp[1] = 1.0f;
             } else {
-                sp[0] = 1.0f - value;
+                sp[0] = 1.0f - combined;
             }
             break;
         }
-        float f12 = state->f520;
-        float f22 = state->f6F8;
-        float f24 = state->f6E0;
-        if (0.0f <= hot::psp_mul(f12, f22)) {
-            if (f12 < 0.0f) {
-                f12 = -f12;
-                f22 = -f22;
-                f24 = -f24;
+        float input = state->f520;
+        float measured = state->f6F8;
+        float correction = state->f6E0;
+        if (0.0f <= hot::psp_mul(input, measured)) {
+            if (input < 0.0f) {
+                input = -input;
+                measured = -measured;
+                correction = -correction;
             }
-            float f20 = state->speed;
-            const float scale = func_08B49CC8(game, f12);
-            f20 = hot::psp_mul(f20, scale);
-            f20 = f20 / other->wheel_base;
-            if (0.0f < f20) {
-                float f1 = state->f6B8;
-                if (f1 < 0.0f) f1 = -f1;
-                f1 = f1 / sum;
-                if (float_of(0x3E4CCCCDu) < f1) {
-                    if (0.0f < hot::psp_mul(f22, f24)) f22 = f22 + hot::psp_mul(f24, 0.5f);
-                    if (f22 < f20) sp[0] = 1.0f - f22 / f20;
+            const float speed = state->speed;
+            const float scale = func_08B49CC8(game, input);
+            const float expected = hot::psp_mul(speed, scale) / record->wheel_base;
+            if (0.0f < expected) {
+                float magnitude_6B8 = state->f6B8;
+                if (magnitude_6B8 < 0.0f) magnitude_6B8 = -magnitude_6B8;
+                const float ratio_to_sum = magnitude_6B8 / sum;
+                if (float_of(0x3E4CCCCDu) < ratio_to_sum) {
+                    if (0.0f < hot::psp_mul(measured, correction)) measured = measured + hot::psp_mul(correction, 0.5f);
+                    if (measured < expected) sp[0] = 1.0f - measured / expected;
                 }
             }
-            if (!flag) {
+            if (!alternate) {
                 if (func_0895541C(game, self) != 0u && u8_at(game, kTable + 0x180u) != 0u) {
                     const float scaled = hot::psp_mul(sp[0], g_08CF2F8C);
                     sp[0] = scaled;
@@ -818,81 +817,70 @@ GT_FUNCTION(0x0894F6C8u, func_0894F6C8, Void, (Game &game, Ptr<Car> self)) {
                 }
             }
         }
-        const float f0 = state->speed;
-        float f12b = state->f6C8;
-        f12b = hot::psp_mul(f12b, f12b);
-        const float radius = func_08B49D7C(game, hot::psp_mul(f0, f0) + f12b);
-        if (radius < float_of(0x40DE38E4u)) break;
-        if (flag) {
-            float f1 = state->f6F8;
-            float f2 = state->f6B8;
-            f1 = hot::psp_mul(radius, f1);
-            const float product = hot::psp_mul(f1, f2);
+        const float forward = state->speed;
+        const float side = state->f6C8;
+        const float side_squared = hot::psp_mul(side, side);
+        const float magnitude = func_08B49D7C(game, hot::psp_mul(forward, forward) + side_squared);
+        if (magnitude < float_of(0x40DE38E4u)) break;
+        if (alternate) {
+            const float value_6F8 = state->f6F8;
+            float load = state->f6B8;
+            float turn = hot::psp_mul(magnitude, value_6F8);
+            const float product = hot::psp_mul(turn, load);
             if (0.0f <= product) break;
-            if (f1 < 0.0f) f1 = -f1;
-            if (f2 < 0.0f) f2 = -f2;
-            const float diff = f1 - f2;
-            f1 = 0.0f;
-            if (!(diff < 0.0f)) f1 = diff + diff;
-            sp[1] = f1 / sum;
+            if (turn < 0.0f) turn = -turn;
+            if (load < 0.0f) load = -load;
+            const float difference = turn - load;
+            float doubled = 0.0f;
+            if (!(difference < 0.0f)) doubled = difference + difference;
+            sp[1] = doubled / sum;
             break;
         }
         for (u32 i = 2; i < 4u; ++i) {
             const Ptr<Object_0894F6C8_entry_v2> entry = func_08955300(game, self, i);
-            float f0b = entry->f24;
-            if (f0b < 0.0f) f0b = -f0b;
-            if (sp[1] < f0b) sp[1] = f0b;
+            float absolute = entry->f24;
+            if (absolute < 0.0f) absolute = -absolute;
+            if (sp[1] < absolute) sp[1] = absolute;
         }
-        float f7 = hot::psp_mul(radius, float_of(0x3C9374BCu));
-        if (1.0f < f7) f7 = 1.0f;
-        const float degrees = float_of(0x3C8EFA35u);
-        float f5 = sp[1];
-        float low = hot::psp_mul(static_cast<float>(static_cast<s32>(u8_at(game, (kTable + 0x129u)))), degrees);
-        float high = hot::psp_mul(static_cast<float>(static_cast<s32>(u8_at(game, (kTable + 0x12Au)))), degrees);
-        high = high - low;
-        high = hot::psp_mul(f7, high);
-        const float f6 = low + high;
-        if (!(f6 <= f5)) break;
-        f5 = f5 - f6;
+        float blend = hot::psp_mul(magnitude, float_of(0x3C9374BCu));
+        if (1.0f < blend) blend = 1.0f;
+        const float radians_per_degree = float_of(0x3C8EFA35u);
+        const float peak = sp[1];
+        // the threshold and the gain are linear interpolations by `blend` between two table bytes
+        const float threshold_start = hot::psp_mul(static_cast<float>(static_cast<s32>(u8_at(game, (kTable + 0x129u)))), radians_per_degree);
+        const float threshold_end = hot::psp_mul(static_cast<float>(static_cast<s32>(u8_at(game, (kTable + 0x12Au)))), radians_per_degree);
+        const float threshold = threshold_start + hot::psp_mul(blend, threshold_end - threshold_start);
+        if (!(threshold <= peak)) break;
+        const float excess = peak - threshold;
         const float tenth = float_of(0x3DCCCCCDu);
-        float low2 = hot::psp_mul(static_cast<float>(static_cast<s32>(u8_at(game, (kTable + 0x12Bu)))), tenth);
-        float high2 = hot::psp_mul(static_cast<float>(static_cast<s32>(u8_at(game, (kTable + 0x12Cu)))), tenth);
-        const float half_pi = float_of(0x3FC90FDBu) - f6;
-        high2 = high2 - low2;
-        high2 = hot::psp_mul(f7, high2);
-        low2 = low2 + high2;
-        low2 = hot::psp_mul(low2, f5);
-        low2 = low2 / half_pi;
-        sp[1] = low2;
+        const float gain_start = hot::psp_mul(static_cast<float>(static_cast<s32>(u8_at(game, (kTable + 0x12Bu)))), tenth);
+        const float gain_end = hot::psp_mul(static_cast<float>(static_cast<s32>(u8_at(game, (kTable + 0x12Cu)))), tenth);
+        const float range = float_of(0x3FC90FDBu) - threshold;  // from the threshold to half pi
+        const float gain = gain_start + hot::psp_mul(blend, gain_end - gain_start);
+        sp[1] = hot::psp_mul(gain, excess) / range;
         const u32 busy = func_0895541C(game, self);
-        float f1 = sp[1];
+        float second = sp[1];
         if (busy != 0u && u8_at(game, kTable + 0x181u) != 0u) {
-            f1 = hot::psp_mul(f1, g_08CF2F88);
-            sp[1] = f1;
+            second = hot::psp_mul(second, g_08CF2F88);
+            sp[1] = second;
         }
-        if (1.0f < f1) sp[1] = 1.0f;
+        if (1.0f < second) sp[1] = 1.0f;
     } while (false);
     // The end section: smooth the outputs into the 0x550 / 0x558 pairs.
     const float step = func_0895549C(game, self);
     if (u8_at(game, kTable + 0x182u) != 0u) {
         const float position = state->f550;
         float velocity = state->f554;
-        float delta = sp[0] - position;
-        delta = hot::psp_mul(delta, float_of(0x43FA0000u));
-        delta = delta + hot::psp_mul(velocity, float_of(0xC1A00000u));
-        delta = hot::psp_mul(step, delta);
-        velocity = velocity + delta;
+        const float pull = hot::psp_mul(sp[0] - position, float_of(0x43FA0000u)) + hot::psp_mul(velocity, float_of(0xC1A00000u));
+        velocity = velocity + hot::psp_mul(step, pull);
         state->f554 = velocity;
         sp[0] = position + hot::psp_mul(step, velocity);
     }
     if (u8_at(game, kTable + 0x183u) != 0u) {
         const float position = state->f558;
         float velocity = state->f55C;
-        float delta = sp[1] - position;
-        delta = hot::psp_mul(delta, float_of(0x43FA0000u));
-        delta = delta + hot::psp_mul(velocity, float_of(0xC1A00000u));
-        delta = hot::psp_mul(step, delta);
-        velocity = velocity + delta;
+        const float pull = hot::psp_mul(sp[1] - position, float_of(0x43FA0000u)) + hot::psp_mul(velocity, float_of(0xC1A00000u));
+        velocity = velocity + hot::psp_mul(step, pull);
         state->f55C = velocity;
         sp[1] = position + hot::psp_mul(step, velocity);
     }
@@ -901,16 +889,16 @@ GT_FUNCTION(0x0894F6C8u, func_0894F6C8, Void, (Game &game, Ptr<Car> self)) {
     bits(state->f558) = bits(sp[1]);
     state->f730 = 0u;
     func_0894FCA8(game, self);
-    const s32 tail_mode = state->f3;
-    bool finish_b = false; // true: 0x0894F63C, false: 0x0894F5D0
-    if (tail_mode == 0) {
-        finish_b = state->fE != 0u && state->fD == 0u;
-    } else if (tail_mode == 2) {
-        finish_b = true;
+    const s32 end_mode = state->f3;
+    bool finish_with_0894F63C = false; // true: 0x0894F63C, false: 0x0894F5D0
+    if (end_mode == 0) {
+        finish_with_0894F63C = state->fE != 0u && state->fD == 0u;
+    } else if (end_mode == 2) {
+        finish_with_0894F63C = true;
     } else {
         return;
     }
-    if (finish_b) {
+    if (finish_with_0894F63C) {
         func_0894F63C(game, self);
         state->f730 = 0u;
         state->f731 = 0u;

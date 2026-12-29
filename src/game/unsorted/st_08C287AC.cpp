@@ -145,8 +145,8 @@ GT_FUNCTION(0x08C28918u, func_08C28918, Word, (Game &game, Ptr<Object_08C28918> 
 }
 
 // Vector-of-words insert (vector, position, value pointer), with the helpers 0x08C2AA90 (copy) and 0x08C2AA80 (destroy).
-GT_FUNCTION(0x08C2ABE4u, func_08C2ABE4, Void, (Game &game, Ptr<Object_08C2ABE4> a0, u32 a1, u32 a2)) {
-    insert_word_157(game, a0, a1, a2, text_08CB1CA0, 0x08C2AA90u, 0x08C2AA80u);
+GT_FUNCTION(0x08C2ABE4u, func_08C2ABE4, Void, (Game &game, Ptr<Object_08C2ABE4> vector, u32 position, u32 value)) {
+    insert_word_157(game, vector, position, value, text_08CB1CA0, 0x08C2AA90u, 0x08C2AA80u);
 }
 
 // Destroys each 4-byte smart pointer in [first, last).
@@ -177,8 +177,8 @@ GT_FUNCTION(0x08C2B500u, func_08C2B500, Void, (Game &game, Ptr<u32> a0, u32 a1, 
 }
 
 // Vector-of-words insert (vector, position, value pointer), with the helpers 0x08C2BF70 (copy) and 0x08C2BF60 (destroy).
-GT_FUNCTION(0x08C2C09Cu, func_08C2C09C, Void, (Game &game, Ptr<Object_08C2ABE4> a0, Ptr<Object_08C2C09C_1> a1, u32 a2)) {
-    insert_word_157(game, a0, a1, a2, text_08CB1E6C, 0x08C2BF70u, 0x08C2BF60u);
+GT_FUNCTION(0x08C2C09Cu, func_08C2C09C, Void, (Game &game, Ptr<Object_08C2ABE4> vector, Ptr<Object_08C2C09C_1> position, u32 value)) {
+    insert_word_157(game, vector, position, value, text_08CB1E6C, 0x08C2BF70u, 0x08C2BF60u);
 }
 
 // Copy-constructs the 12-byte records of [first, last) into `destination` and returns the end of the copies.
@@ -196,29 +196,25 @@ GT_FUNCTION(0x08C2C36Cu, func_08C2C36C, Void, (Game &game, Ptr<u32> a0, Ptr<u32>
     }
 }
 
-// Makes a 0x24-byte object (vtable 0x08CD44A8) from the name a1 and the two word pairs at a2 and a3, wraps it in a
-// smart pointer and hands that to 0x08A7C5C8 on `this`.
-GT_FUNCTION(0x08C2D27Cu, func_08C2D27C, Void, (Game &game, Ptr<Object_08808D54> a0, u32 a1, Ptr<Object_08C2D27C_2> a2, Ptr<Object_08C2D27C_3> a3)) {
-    const Ptr<Object_08808D54> self = a0;
-    const u32 source = a1;
-    const Ptr<Object_08C2D27C_2> first_pair = a2;
-    const Ptr<Object_08C2D27C_3> second_pair = a3;
+// Makes a 0x24-byte object (vtable 0x08CD44A8) from the name `text` and the two word pairs, wraps it in a
+// smart pointer and hands that to 0x08A7C5C8 on `self`.
+GT_FUNCTION(0x08C2D27Cu, func_08C2D27C, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, Ptr<Object_08C2D27C_2> first_pair, Ptr<Object_08C2D27C_3> second_pair)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, object_slot, 0u);
     GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
     GT_LOCAL(Object_08A69B3C, name, 8u);
-    const u32 first = first_pair->f0;
-    const u32 second = first_pair->f4;
-    const u32 third = second_pair->f0;
-    const u32 fourth = second_pair->f4;
-    func_08A69B3C(game, &name, source);
+    const u32 first_pair_0 = first_pair->f0;
+    const u32 first_pair_4 = first_pair->f4;
+    const u32 second_pair_0 = second_pair->f0;
+    const u32 second_pair_4 = second_pair->f4;
+    func_08A69B3C(game, &name, text);
     const Ptr<Object_08C2C8EC> object = func_08A5BC20(game, 0x24u, 4u);
     func_08A80214(game, address_of(object->f0), address_of(name));
     object->f0 = methods_08CD44A8;
-    object->f18 = second;
-    object->f14 = first;
-    object->f20 = fourth;
-    object->f1C = third;
+    object->f18 = first_pair_4;
+    object->f14 = first_pair_0;
+    object->f20 = second_pair_4;
+    object->f1C = second_pair_0;
     func_08A69D68(game, &name.f0);
     object_slot = object;
     func_08A5D414(game, &holder.f0, address_of(object_slot));

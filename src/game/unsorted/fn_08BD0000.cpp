@@ -69,20 +69,22 @@ GT_FUNCTION(0x08BD2AC4u, func_08BD2AC4, Word, (Game &game, u32 a0, u32 a1)) {
     return func_0890013C(game, a0 + 0xFFFFFFF8u, a1);
 }
 
-GT_FUNCTION(0x08BD2B04u, func_08BD2B04, Void, (Game &game, u32 a0, u32 a1, Ptr<Object_08900158_2> a2)) {
-    func_08900158(game, a0 + 0xFFFFFFF8u, a1, a2);
+// The entry of a secondary base: `this` moved to the whole object, then the function itself.
+GT_FUNCTION(0x08BD2B04u, func_08BD2B04, Void, (Game &game, u32 base, u32 x, Ptr<Object_08900158_2> control)) {
+    func_08900158(game, base - 8u, x, control);
 }
 
 GT_FUNCTION(0x08BD2B0Cu, func_08BD2B0C, Word, (Game &game, u32 a0, u32 a1)) {
     return func_089002E8(game, a0 + 0xFFFFFFFCu, a1);
 }
 
-GT_FUNCTION(0x08BD2B48u, func_08BD2B48, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 a1, Ptr<s8>, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+// clears the first three words of `self`, then runs func_08BD2B14 on it with 0 as its third value
+GT_FUNCTION(0x08BD2B48u, func_08BD2B48, Void, (Game &game, Ptr<Object_08B9BD70> self, u32 second, Ptr<s8>, u32 fourth, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
     GT_SHARED_FRAME(0x10u);
     self->f0 = 0u;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08BD2B14(game, self, a1, 0u, a3, a4, a5, a6, a7);
+    (void)func_08BD2B14(game, self, second, 0u, fourth, fifth, sixth, seventh, eighth);
 }
 
 GT_FUNCTION(0x08BD2BB8u, func_08BD2BB8, Void, (Game &game, Ptr<Object_089058D8> self)) {
@@ -206,33 +208,35 @@ GT_FUNCTION(0x08BD2DF4u, func_08BD2DF4, Void, (Game &game, Ptr<Object_08BD2DF4>,
     out->f4 = 0u;
 }
 
-GT_FUNCTION(0x08BD2E04u, func_08BD2E04, Word, (Game &game, u32 a0, Ptr<Object_08909B30_1> a1, u32 a2)) {
+// Calls func_08AF2724 on the first field of `source`; when the low byte of `flag` is set, passes the result to transform_direction_with and returns `out`,
+// else returns the result.
+GT_FUNCTION(0x08BD2E04u, func_08BD2E04, Word, (Game &game, u32 out, Ptr<Object_08909B30_1> source, u32 flag)) {
     u32 returned = 0u;
     GT_FRAME(0x10u);
     {
-        Ptr<Object_08AF1068_1> key = a1->f0;
-        const u32 self = a0;
-        const bool enabled = (a2 & 0xFFu) != 0u;
+        Ptr<Object_08AF1068_1> key = source->f0;
+        const bool enabled = (flag & 0xFFu) != 0u;
         const u32 result = func_08AF2724(game, key); returned = result;
         if (enabled) {
-            render::transform_direction_with(game, 7u, self, result, 1u, 0u);
-            return self;
+            render::transform_direction_with(game, 7u, out, result, 1u, 0u);
+            return out;
         }
     }
     return returned;
 }
 
-GT_FUNCTION(0x08BD2E5Cu, func_08BD2E5C, Word, (Game &game, u32 a0, Ptr<Object_08AF1068_1> a1, u32 a2)) {
+// Calls func_08AF2724 on `source`; when the low byte of `flag` is set, gives the result to transform_direction_with for `out` and returns `out`,
+// else returns the result.
+GT_FUNCTION(0x08BD2E5Cu, func_08BD2E5C, Word, (Game &game, u32 out, Ptr<Object_08AF1068_1> source, u32 flag)) {
     u32 returned = 0u;
     GT_FRAME(0x10u);
     {
-        Ptr<Object_08AF1068_1> key = a1;
-        const u32 self = a0;
-        const bool enabled = (a2 & 0xFFu) != 0u;
+        Ptr<Object_08AF1068_1> key = source;
+        const bool enabled = (flag & 0xFFu) != 0u;
         const u32 result = func_08AF2724(game, key); returned = result;
         if (enabled) {
-            render::transform_direction_with(game, 7u, self, result, 1u, 0u);
-            return self;
+            render::transform_direction_with(game, 7u, out, result, 1u, 0u);
+            return out;
         }
     }
     return returned;

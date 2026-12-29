@@ -57,13 +57,13 @@ GT_FUNCTION(0x08AA6298u, func_08AA6298, Word, (Game &game, u32 self, Ptr<Object_
     return self;
 }
 
-// Copies up to `count` bytes (t0) from the run that *out (argument 2) points to into the buffer word(word(self) + 0x14),
-// capped by the room (argument 3 minus *out), through 0x08A951B8; backwards when argument 1's low byte is set. Then
-// advances *out by the copied count and returns self (argument 0).
-GT_FUNCTION(0x08AA6CBCu, func_08AA6CBC, Void, (Game &game, Ptr<u32> self, u32 a1, Ptr<Object_08AA6CBC_2> out, u32 a3, u32 a4)) {
-    const bool reverse = (a1 & 0xFFu) != 0u;
-    const u32 room = a3 - out->f0;
-    const u32 count = a4 < room ? a4 : room;
+// Copies up to `width` bytes from the run that *out points to into the buffer word(word(self) + 0x14), capped by the room
+// (`limit` minus *out), through 0x08A951B8; backwards when the low byte of `reverse_flag` is set. Then advances *out by the
+// copied count.
+GT_FUNCTION(0x08AA6CBCu, func_08AA6CBC, Void, (Game &game, Ptr<u32> self, u32 reverse_flag, Ptr<Object_08AA6CBC_2> out, u32 limit, u32 width)) {
+    const bool reverse = (reverse_flag & 0xFFu) != 0u;
+    const u32 room = limit - out->f0;
+    const u32 count = width < room ? width : room;
     GT_FRAME(0x20u);
     func_08A951B8(game, self, count);
     if (count != 0u) {

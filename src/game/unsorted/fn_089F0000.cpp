@@ -108,8 +108,8 @@ GT_FUNCTION(0x089F0AFCu, func_089F0AFC, Void, (Game &game, Ptr<Object_089F0AF4> 
     func_08B0B630(game, address_of(a0->fC));
 }
 
-GT_FUNCTION(0x089F0B04u, func_089F0B04, Word, (Game &game, u32 a0, u32 a1, Ptr<u8> a2, Ptr<Object_089F0B04_3> a3)) {
-    return func_08B0B36C(game, a0 + 0xCu, a1, a2, a3);
+GT_FUNCTION(0x089F0B04u, func_089F0B04, Word, (Game &game, u32 self, u32 key, Ptr<u8> okay, Ptr<Object_089F0B04_3> size)) {
+    return func_08B0B36C(game, self + 0xCu, key, okay, size);
 }
 
 GT_FUNCTION(0x089F0B0Cu, func_089F0B0C, Word, (Game &game, u32 a0, u32 a1)) {
@@ -495,11 +495,11 @@ GT_FUNCTION(0x089F2518u, func_089F2518, Void, (Game &game, u32 out, u32 source))
 // func_089F25E0(self, object): after func_08A07B70(), byte object->+0x118 = 1 and the object's virtual slot 0x110(object,
 // (self->+0x1A0 >> 6) & 3) runs; when func_08A06EC8(self) == 1 the slot 0x108 of the object gets (object,
 // func_08A06E94(self, 0)). func_089E0570(frame +0, self) fills a frame value; nine words are gathered at frame +0x24
-// (self +0x25C / +0x24C / +0x260 / +0x254, frame word +0, self +0x258 / +0x264 / +0x250 / +0x268). f20 = func_089A8B68(object),
-// f21 = func_089A8B80(object). With only the first word set and its object's virtual slot 0x28 answering non-zero, that
+// (self +0x25C / +0x24C / +0x260 / +0x254, frame word +0, self +0x258 / +0x264 / +0x250 / +0x268). total_x = func_089A8B68(object),
+// total_y = func_089A8B80(object). With only the first word set and its object's virtual slot 0x28 answering non-zero, that
 // object (halfwords +0x12 / +0x14 as divisors of self +0x26C / +0x270) and the constant records at 0x08CDEB10 / 0x08CDEB30
 // feed three calls of func_089F2028(self, object, record, frame +4, frame +0x48 / +0x4C / +0x50). Otherwise a table of nine
-// 16-byte rectangles (frame +0x48) is built from f20 / f21 and the self +0x26C / +0x270 floats (zero where no neighbour word
+// 16-byte rectangles (frame +0x48) is built from the totals and the self +0x26C / +0x270 floats (zero where no neighbour word
 // is set) and func_089F1AEC(self, object, word, rectangle) runs for each non-zero gathered word. Then the object's virtual
 // slot 0x114, func_089A8C24(object), func_08A07CE0(self, object) and the destruction func_08A5B9EC(frame +0).
 GT_FUNCTION(0x089F25E0u, func_089F25E0, Word, (Game &game, Ptr<Object_089E1C90> self, Ptr<Object_08809BB0_1> object)) {
@@ -525,85 +525,85 @@ GT_FUNCTION(0x089F25E0u, func_089F25E0, Word, (Game &game, Ptr<Object_089E1C90> 
     put(game, frame.at(0x2Cu), self->f24C[5u].f0);
     put(game, frame.at(0x34u), local_0);
     put(game, frame.at(0x3Cu), self->f24C[6u].f0);
-    const float f20 = func_089A8B68(game, object);
-    const float f21 = func_089A8B80(game, object);
+    const float total_x = func_089A8B68(game, object);
+    const float total_y = func_089A8B80(game, object);
     u32 mask = 0u;
     for (u32 index = 0u; index < 9u; ++index) {
         if (word(game, gathered + index * 4u) != 0u) mask |= 1u << index;
     }
-    const Ptr<Object_089F2028_2> first = word(game, frame.at(0x24u));
-    const float x = float_at(game, self + 0x26Cu);
-    const float y = float_at(game, self + 0x270u);
+    const Ptr<Object_089F2028_2> first_item = word(game, frame.at(0x24u));
+    const float corner_width = float_at(game, self + 0x26Cu);
+    const float corner_height = float_at(game, self + 0x270u);
     bool use_record = false;
-    if (mask == 1u && first != 0u) {
-        use_record = call_virtual(game, first, 0x28u, {first}).v0 != 0u;
+    if (mask == 1u && first_item != 0u) {
+        use_record = call_virtual(game, first_item, 0x28u, {first_item}).v0 != 0u;
     }
     if (use_record) {
         object->f118 = 1u;
-        object->f11C = pointer_cast<Object_089E02C4_2>(first);
+        object->f11C = pointer_cast<Object_089E02C4_2>(first_item);
         const float one = float_of(0x3F800000u);
-        const float width = static_cast<float>(signed_of(static_cast<u32>(static_cast<s32>(static_cast<s16>(first->f12)))));
-        const float height = static_cast<float>(signed_of(static_cast<u32>(static_cast<s32>(static_cast<s16>(first->f14)))));
-        const float f7 = f21 - y;
-        const float ratio_x = x / width;
-        const float f1 = f20 - x;
-        const float ratio_y = y / height;
-        const u32 t1 = g_08CDEB30;
-        const u32 t2 = g_08CDEB40;
-        const u32 t3 = g_08CDEB4C;
-        const u32 t4 = g_08CDEB10;
-        const u32 t5 = g_08CDEB2C;
-        const u32 t6 = g_08CDEB20;
+        const float item_width = static_cast<float>(signed_of(static_cast<u32>(static_cast<s32>(static_cast<s16>(first_item->f12)))));
+        const float item_height = static_cast<float>(signed_of(static_cast<u32>(static_cast<s32>(static_cast<s16>(first_item->f14)))));
+        const float far_y = total_y - corner_height;
+        const float ratio_x = corner_width / item_width;
+        const float far_x = total_x - corner_width;
+        const float ratio_y = corner_height / item_height;
+        const u32 x_first = g_08CDEB30;
+        const u32 x_fifth = g_08CDEB40;
+        const u32 x_last = g_08CDEB4C;
+        const u32 y_first = g_08CDEB10;
+        const u32 y_last = g_08CDEB2C;
+        const u32 y_fifth = g_08CDEB20;
         const u32 record = frame.at(4u);
-        put(game, frame.at(4u), t1);
-        put(game, frame.at(0x14u), t2);
-        put(game, frame.at(0x20u), t3);
-        put_float(game, frame.at(0xCu), f1);
-        put(game, frame.at(0x48u), t4);
+        put(game, frame.at(4u), x_first);
+        put(game, frame.at(0x14u), x_fifth);
+        put(game, frame.at(0x20u), x_last);
+        put_float(game, frame.at(0xCu), far_x);
+        put(game, frame.at(0x48u), y_first);
         put_float(game, frame.at(0x1Cu), one - ratio_x);
-        put(game, frame.at(0x58u), t6);
+        put(game, frame.at(0x58u), y_fifth);
         put_float(game, frame.at(0x60u), one - ratio_y);
-        put(game, frame.at(0x64u), t5);
-        put_float(game, frame.at(0x50u), f7);
-        put_float(game, frame.at(8u), x);
+        put(game, frame.at(0x64u), y_last);
+        put_float(game, frame.at(0x50u), far_y);
+        put_float(game, frame.at(8u), corner_width);
         put_float(game, frame.at(0x18u), ratio_x);
-        local_4C = y;
+        local_4C = corner_height;
         put_float(game, frame.at(0x5Cu), ratio_y);
-        put_float(game, frame.at(0x10u), f20);
-        put_float(game, frame.at(0x54u), f21);
-        func_089F2028(game, self, object, first, record, frame.at(0x48u));
-        func_089F2028(game, self, object, first, record, &local_4C);
-        func_089F2028(game, self, object, first, record, frame.at(0x50u));
+        put_float(game, frame.at(0x10u), total_x);
+        put_float(game, frame.at(0x54u), total_y);
+        func_089F2028(game, self, object, first_item, record, frame.at(0x48u));
+        func_089F2028(game, self, object, first_item, record, &local_4C);
+        func_089F2028(game, self, object, first_item, record, frame.at(0x50u));
     } else {
-        const u32 e1 = word(game, frame.at(0x28u));
-        const u32 e2 = word(game, frame.at(0x2Cu));
-        const u32 e3 = word(game, frame.at(0x30u));
-        const u32 e5 = word(game, frame.at(0x38u));
-        const u32 e6 = word(game, frame.at(0x3Cu));
-        const u32 e7 = word(game, frame.at(0x40u));
-        const u32 e8 = word(game, frame.at(0x44u));
-        const float f3 = (first == 0u && e3 == 0u && e6 == 0u) ? 0.0f : x;
-        const bool reach = first != 0u || e1 != 0u || e2 != 0u;
-        const float f2 = reach ? y : 0.0f;
-        const bool skip = reach && e2 != 0u;
-        const float f0 = (skip || e5 != 0u || e8 != 0u) ? x : 0.0f;
-        const float f1 = (e6 != 0u || e7 != 0u || e8 != 0u) ? y : 0.0f;
-        const float left = f20 - f0;
-        const float bottom = f21 - f1;
+        // items 0 to 8 are the cells of a 3 x 3 grid, row by row
+        const u32 item_1 = word(game, frame.at(0x28u));
+        const u32 item_2 = word(game, frame.at(0x2Cu));
+        const u32 item_3 = word(game, frame.at(0x30u));
+        const u32 item_5 = word(game, frame.at(0x38u));
+        const u32 item_6 = word(game, frame.at(0x3Cu));
+        const u32 item_7 = word(game, frame.at(0x40u));
+        const u32 item_8 = word(game, frame.at(0x44u));
+        const float left = (first_item == 0u && item_3 == 0u && item_6 == 0u) ? 0.0f : corner_width;
+        const bool has_top_row = first_item != 0u || item_1 != 0u || item_2 != 0u;
+        const float top = has_top_row ? corner_height : 0.0f;
+        const float right_width = ((has_top_row && item_2 != 0u) || item_5 != 0u || item_8 != 0u) ? corner_width : 0.0f;
+        const float bottom_height = (item_6 != 0u || item_7 != 0u || item_8 != 0u) ? corner_height : 0.0f;
+        const float right = total_x - right_width;
+        const float bottom = total_y - bottom_height;
         const float zero = 0.0f;
-        const float values[] = {zero, zero, f3, f2, f3, zero, left, f2, left, zero, f20, f2, zero, f2, f3, bottom,
-                                f3, f2, left, bottom, left, f2, f20, bottom, zero, bottom, f3, f21, f3, bottom, left, f21,
-                                left, bottom, f20, f21};
+        const float values[] = {zero, zero, left, top,    left, zero, right, top,    right, zero, total_x, top,
+                                zero, top, left, bottom,  left, top, right, bottom,  right, top, total_x, bottom,
+                                zero, bottom, left, total_y, left, bottom, right, total_y, right, bottom, total_x, total_y};
         // Nine rectangles of four floats starting at frame +0x48.
         for (u32 index = 0u; index < 9u; ++index) {
             for (u32 member = 0u; member < 4u; ++member) {
                 put_float(game, frame.at(0x48u) + index * 0x10u + member * 4u, values[index * 4u + member]);
             }
         }
-        u32 entry = frame.at(0x48u);
-        for (u32 index = 0u; index < 9u; ++index, entry += 0x10u) {
+        u32 rectangle = frame.at(0x48u);
+        for (u32 index = 0u; index < 9u; ++index, rectangle += 0x10u) {
             const Ptr<Object_089F1AEC_2> item = word(game, gathered + index * 4u);
-            if (item != 0u) func_089F1AEC(game, self, object, item, entry);
+            if (item != 0u) func_089F1AEC(game, self, object, item, rectangle);
         }
     }
     call_virtual(game, object, 0x114u, {object});

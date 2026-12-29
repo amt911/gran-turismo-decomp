@@ -116,11 +116,11 @@ GT_FUNCTION(0x08BAAD78u, func_08BAAD78, Void, (Game &game, Ptr<Object_08BAA4E0> 
     set_record_vtables_877(game.rt, game.ctx, a0, a1);
 }
 
-// Tail call to 0x08894CC8 with the difference of two byte values (third minus second argument).
-GT_FUNCTION(0x08BABC90u, func_08BABC90, Void, (Game &game, Ptr<Object_08894B70> a0, u32 a1, u32 a2)) {
-    const u32 from = a1 & 0xFFu;
-    const u32 to = a2 & 0xFFu;
-    func_08894CC8(game, a0, to - from);
+// Calls 0x08894CC8 with the difference of two byte values (third minus second argument).
+GT_FUNCTION(0x08BABC90u, func_08BABC90, Void, (Game &game, Ptr<Object_08894B70> object, u32 current, u32 wanted)) {
+    const u32 from = current & 0xFFu;
+    const u32 to = wanted & 0xFFu;
+    func_08894CC8(game, object, to - from);
 }
 
 } // namespace gt::game

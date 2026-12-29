@@ -83,28 +83,24 @@ GT_FUNCTION(0x08C2FC7Cu, func_08C2FC7C, Word, (Game &game, Ptr<Object_08C2FC7C> 
     return made;
 }
 
-// Same insert as 0x08C333A0 for the owner a0, flag a1, node a2 and text holder a3; returns the new node.
-GT_FUNCTION(0x08C339E8u, func_08C339E8, Word, (Game &game, Ptr<Object_08C339E8> a0, u32 a1, Ptr<Object_08B5F174> a2, Ptr<Object_08C339E8_3> a3)) {
-    const Ptr<Object_08C339E8> owner = a0;
-    const u32 flag = a1;
-    const Ptr<Object_08B5F174> node = a2;
-    const Ptr<Object_08C339E8_3> holder = a3;
+// Same insert as 0x08C333A0 for the owner `tree`, flag `left`, node `parent` and text holder `holder`; returns the new node.
+GT_FUNCTION(0x08C339E8u, func_08C339E8, Word, (Game &game, Ptr<Object_08C339E8> tree, u32 left, Ptr<Object_08B5F174> parent, Ptr<Object_08C339E8_3> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<Object_08B5F174> link = address_of(owner->f4);
-    bool mark = true;
-    if (flag == 0u && node != link) {
-        const Ptr<Object_08838DA8_1> holder_head = holder->f0;
-        const Ptr<Object_08838DA8_1> node_head = node->f10.f0;
-        const u32 holder_length = word(game, holder_head - 0xCu);
-        const u32 node_length = word(game, node_head - 0xCu);
-        local_0 = holder_length;
-        local_4 = node_length;
-        const u32 shorter = node_length < holder_length ? node_length : holder_length;
-        const u32 compared = gt_libc_memcmp(game, holder_head, node_head, shorter);
-        const s32 verdict = signed_of(compared != 0u ? compared : holder_length - node_length);
-        if (verdict >= 0) mark = false;
+    const Ptr<Object_08B5F174> header = address_of(tree->f4);
+    bool insert_left = true;
+    if (left == 0u && parent != header) {
+        const Ptr<Object_08838DA8_1> text = holder->f0;
+        const Ptr<Object_08838DA8_1> parent_text = parent->f10.f0;
+        const u32 length = word(game, text - 0xCu);
+        const u32 parent_length = word(game, parent_text - 0xCu);
+        local_0 = length;
+        local_4 = parent_length;
+        const u32 shorter = parent_length < length ? parent_length : length;
+        const u32 compared = gt_libc_memcmp(game, text, parent_text, shorter);
+        const s32 order = signed_of(compared != 0u ? compared : length - parent_length);
+        if (order >= 0) insert_left = false;
     }
     const Ptr<Object_08B5F174> made = func_08A5BC20(game, 0x18u, 4u);
     const Ptr<Object_08C339E8_part> part = made + 0x10u;
@@ -112,39 +108,35 @@ GT_FUNCTION(0x08C339E8u, func_08C339E8, Word, (Game &game, Ptr<Object_08C339E8> 
         func_08B88F44(game, pointer_cast<Object_08B88F44>(part), address_of(holder->f0));
         part->f4 = holder->f4;
     }
-    func_08B5F2B8(game, mark ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(node), link);
-    owner->f4.f10.f0 += 1u;
+    func_08B5F2B8(game, insert_left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(parent), header);
+    tree->f4.f10.f0 += 1u;
     return made;
 }
 
-// Inserts the text holder a3 into the list of the owner a0 as a 0x1C-byte node (ordered by the keys at +4 and the texts),
-// flags it when the flag a1 is clear and the node a2 is not the head, links it through 0x08B5F2B8 and returns the node.
-GT_FUNCTION(0x08C34990u, func_08C34990, Word, (Game &game, Ptr<Object_08C345A8> a0, Ptr<Object_08B5F174> a1, Ptr<Object_08B5F174> a2, Ptr<Object_08C34990_3> a3)) {
-    const Ptr<Object_08C345A8> owner = a0;
-    const Ptr<Object_08B5F174> flag = a1;
-    const Ptr<Object_08B5F174> node = a2;
-    const Ptr<Object_08C34990_3> holder = a3;
+// Inserts the text holder `holder` into the list of the owner `tree` as a 0x1C-byte node (ordered by the keys at +4 and the texts),
+// flags it when the flag `left` is clear and the node `parent` is not the head, links it through 0x08B5F2B8 and returns the node.
+GT_FUNCTION(0x08C34990u, func_08C34990, Word, (Game &game, Ptr<Object_08C345A8> tree, Ptr<Object_08B5F174> left, Ptr<Object_08B5F174> parent, Ptr<Object_08C34990_3> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<Object_08B5F174> link = address_of(owner->f4);
-    bool mark = true;
-    if (flag == 0u && node != link) {
-        const u32 holder_key = holder->f4;
-        const Ptr<Object_08A5D460> node_key = node->f10.f4;
-        if (holder_key >= node_key) {
-            if (node_key < holder_key) {
-                mark = false;
+    const Ptr<Object_08B5F174> header = address_of(tree->f4);
+    bool insert_left = true;
+    if (left == 0u && parent != header) {
+        const u32 key = holder->f4;
+        const Ptr<Object_08A5D460> parent_key = parent->f10.f4;
+        if (key >= parent_key) {
+            if (parent_key < key) {
+                insert_left = false;
             } else {
-                const Ptr<Object_08838DA8_1> holder_head = holder->f0;
-                const Ptr<Object_08838DA8_1> node_head = node->f10.f0;
-                const u32 holder_length = word(game, holder_head - 0xCu);
-                const u32 node_length = word(game, node_head - 0xCu);
-                local_0 = holder_length;
-                local_4 = node_length;
-                const u32 shorter = node_length < holder_length ? node_length : holder_length;
-                const u32 compared = gt_libc_memcmp(game, holder_head, node_head, shorter);
-                if (signed_of(compared != 0u ? compared : holder_length - node_length) >= 0) mark = false;
+                const Ptr<Object_08838DA8_1> text = holder->f0;
+                const Ptr<Object_08838DA8_1> parent_text = parent->f10.f0;
+                const u32 length = word(game, text - 0xCu);
+                const u32 parent_length = word(game, parent_text - 0xCu);
+                local_0 = length;
+                local_4 = parent_length;
+                const u32 shorter = parent_length < length ? parent_length : length;
+                const u32 compared = gt_libc_memcmp(game, text, parent_text, shorter);
+                if (signed_of(compared != 0u ? compared : length - parent_length) >= 0) insert_left = false;
             }
         }
     }
@@ -155,8 +147,8 @@ GT_FUNCTION(0x08C34990u, func_08C34990, Word, (Game &game, Ptr<Object_08C345A8> 
         part->f4 = holder->f4;
         part->f8 = holder->f8;
     }
-    func_08B5F2B8(game, mark ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(node), link);
-    owner->f4.f10.f0 += 1u;
+    func_08B5F2B8(game, insert_left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(parent), header);
+    tree->f4.f10.f0 += 1u;
     return made;
 }
 

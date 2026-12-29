@@ -61,32 +61,32 @@ GT_FUNCTION(0x08C78310u, func_08C78310, Word, (Game &game, Ptr<Object_08C78310> 
     return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 4u);
 }
 
-GT_FUNCTION(0x08C78574u, func_08C78574, Word, (Game &game, Ptr<Object_08C78574> a0, u32 a1, u32 a2)) {
+// opens the buffer in `self->f4` with `mode` and 0x10u added; the virtual base gets 0 on success, else its f14 with bit 4 added
+GT_FUNCTION(0x08C78574u, func_08C78574, Word, (Game &game, Ptr<Object_08C78574> self, u32 name, u32 mode)) {
     {
         GT_FRAME(0x10u);
         {
-            const Ptr<Object_08C78574> self = a0;
-            const u32 flags = a2 | 0x10u;
-            const bool opened = func_08C7835C(game, address_of(self->f4), a1, flags) != 0u;
+            const u32 open_mode = mode | 0x10u;
+            const bool opened = func_08C7835C(game, address_of(self->f4), name, open_mode) != 0u;
             const u32 vtable = self->f0;
-            const Ptr<Object_08C78574_object> object = self + word(game, vtable - 0xCu);
+            const Ptr<Object_08C78574_object> base = self + word(game, vtable - 0xCu);
             frame.close();
-            return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(object), opened ? 0u : (object->f14 | 4u));
+            return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), opened ? 0u : (base->f14 | 4u));
         }
     }
 }
 
-GT_FUNCTION(0x08C785D8u, func_08C785D8, Word, (Game &game, Ptr<Object_08C785D8> a0, u32 a1, u32 a2)) {
+// opens the buffer in `self->f8` with `mode` and 0x8u added; the virtual base gets 0 on success, else its f14 with bit 4 added
+GT_FUNCTION(0x08C785D8u, func_08C785D8, Word, (Game &game, Ptr<Object_08C785D8> self, u32 name, u32 mode)) {
     {
         GT_FRAME(0x10u);
         {
-            const Ptr<Object_08C785D8> self = a0;
-            const u32 flags = a2 | 0x8u;
-            const bool opened = func_08C7835C(game, address_of(self->f8), a1, flags) != 0u;
+            const u32 open_mode = mode | 0x8u;
+            const bool opened = func_08C7835C(game, address_of(self->f8), name, open_mode) != 0u;
             const u32 vtable = self->f0;
-            const Ptr<Object_08C785D8_object> object = self + word(game, vtable - 0xCu);
+            const Ptr<Object_08C785D8_object> base = self + word(game, vtable - 0xCu);
             frame.close();
-            return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(object), opened ? 0u : (object->f14 | 4u));
+            return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(base), opened ? 0u : (base->f14 | 4u));
         }
     }
 }

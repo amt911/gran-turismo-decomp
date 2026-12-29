@@ -793,33 +793,31 @@ GT_FUNCTION(0x08C2B7F0u, func_08C2B7F0, Void, (Game &game, Ptr<Object_08C2B7F0> 
     vector->f0 = block;
 }
 
-// func_08C2BB8C (a0 = the object, a1 = a flag, a2 = a pointer, a3 = a record): the flag is 1, unless a1 is 0 and a2 is not the
-// object's +4 link, then it is whether the word of a3 is below the word of a2 + 0x10. 0x08A5BC20(0x24, 4) gives a block (v0);
-// when block + 0x10 is not zero, 0x08A6972C(block + 0x10, a3) runs, the words of a3 + 4 and a3 + 8 go to block + 0x14 and + 0x18,
-// 0x08B88F44(block + 0x1C, a3 + 0xC) runs and the word of a3 + 0x10 goes to block + 0x20. Then 0x08B5F2B8(flag, block, a2, link)
-// runs, the object's word +0x14 is incremented and the block is returned.
-GT_FUNCTION(0x08C2BB8Cu, func_08C2BB8C, Word, (Game &game, Ptr<Object_08C2B064> object, u32 a1, Ptr<Object_08B5F174> a2, Ptr<Object_08C2BB8C_3> a3)) {
+// Makes a 0x24-byte node from `record`, links it under `parent` with func_08B5F2B8, counts it in the object's word +0x14 and returns it.
+// The flag for func_08B5F2B8 is 1, unless `forced` is 0 and `parent` is not the object's +4 link: then it is whether the first word of
+// `record` is below the word of `parent` + 0x10. The record is only copied when the block + 0x10 is not null.
+GT_FUNCTION(0x08C2BB8Cu, func_08C2BB8C, Word, (Game &game, Ptr<Object_08C2B064> object, u32 forced, Ptr<Object_08B5F174> parent, Ptr<Object_08C2BB8C_3> record)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08B5F174> link = address_of(object->f4);
+    const Ptr<Object_08B5F174> header = address_of(object->f4);
     u32 flag = 1u;
-    if (a1 == 0u && a2 != link) {
-        flag = a3->f0 < a2->f10.f0 ? 1u : 0u;
+    if (forced == 0u && parent != header) {
+        flag = record->f0 < parent->f10.f0 ? 1u : 0u;
     }
-    const Ptr<Object_08C2BB8C_result> base = func_08A5BC20(game, 0x24u, 0x4u);
-    const Ptr<u32> inner = address_of(base->f10);
-    if (inner != 0u) {
-        func_08A6972C(game, inner, address_of(a3->f0));
-        const u32 value = a3->f4;
-        const u32 other = a3->f8;
-        base->f14 = value;
-        base->f18 = other;
-        func_08B88F44(game, base + 0x1Cu, a3 + 0xCu);
-        put(game, base + 0x20u, word(game, a3 + 0x10u));
+    const Ptr<Object_08C2BB8C_result> node = func_08A5BC20(game, 0x24u, 0x4u);
+    const Ptr<u32> contents = address_of(node->f10);
+    if (contents != 0u) {
+        func_08A6972C(game, contents, address_of(record->f0));
+        const u32 second_word = record->f4;
+        const u32 third_word = record->f8;
+        node->f14 = second_word;
+        node->f18 = third_word;
+        func_08B88F44(game, node + 0x1Cu, record + 0xCu);
+        put(game, node + 0x20u, word(game, record + 0x10u));
     }
-    func_08B5F2B8(game, flag, pointer_cast<Object_08B5F2B8_1>(base), pointer_cast<Object_08B5F2B8_1>(a2), link);
+    func_08B5F2B8(game, flag, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(parent), header);
     const u32 count = object->f4.f10.f0 + 1u;
     object->f4.f10.f0 = count;
-    return base;
+    return node;
 }
 
 GT_FUNCTION(0x08C2BF24u, func_08C2BF24, Void, (Game &, u32 cursor, u32 last)) {

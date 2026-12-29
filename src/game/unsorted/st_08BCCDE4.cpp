@@ -159,15 +159,15 @@ GT_FUNCTION(0x08BD0364u, func_08BD0364, Word, (Game &game, Ptr<Object_08BD0364> 
     return result;
 }
 
-// a0 = self, a1 / a2 = two values. 0x08AF8904(word at *(self+4)) runs, then 0x08BD2DC4(a1, the signed byte at self+0x24), and the
-// result goes with the table in *(self+4) into the tail call 0x08AFA170(*table, a2, table, answer).
-GT_FUNCTION(0x08BD3008u, func_08BD3008, Void, (Game &game, Ptr<Object_08BD2DF4> a0, u32 a1, u32 a2)) {
-    forward_pair_436(game, a0, a1, a2, 0x24u);
+// 0x08AF8904(word at *(self+4)) runs, then 0x08BD2DC4(first, the signed byte at self+0x24), and the
+// result goes with the table in *(self+4) into the tail call 0x08AFA170(*table, second, table, answer).
+GT_FUNCTION(0x08BD3008u, func_08BD3008, Void, (Game &game, Ptr<Object_08BD2DF4> self, u32 first, u32 second)) {
+    forward_pair_436(game, self, first, second, 0x24u);
 }
 
 // The same as 0x08BD3008 with the signed byte at self+0x14 instead of self+0x24.
-GT_FUNCTION(0x08BD311Cu, func_08BD311C, Void, (Game &game, Ptr<Object_08BD2DF4> a0, u32 a1, u32 a2)) {
-    forward_pair_436(game, a0, a1, a2, 0x14u);
+GT_FUNCTION(0x08BD311Cu, func_08BD311C, Void, (Game &game, Ptr<Object_08BD2DF4> self, u32 first, u32 second)) {
+    forward_pair_436(game, self, first, second, 0x14u);
 }
 
 } // namespace gt::game

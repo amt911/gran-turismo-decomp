@@ -105,26 +105,26 @@ GT_FUNCTION(0x08C5F3E4u, func_08C5F3E4, Word, (Game &game, Ptr<Object_08B659B4> 
     return gt_libc_memcpy(game, destination + padding, address_of(source[prefix]), length - prefix);
 }
 
-// Calls 0x08C6E08C(a0, copy of the pair at a1, copy of the pair at a2).
-GT_FUNCTION(0x08C6EDBCu, func_08C6EDBC, Word, (Game &game, Ptr<Object_08C59B3C> object, Ptr<Object_08C6EDBC_1> first, Ptr<Object_08C6EDBC_2> second, Ptr<Object_08C6E08C_3> a3, u32 a4, u32 a5)) {
+// Calls 0x08C6E08C with `object` and copies of the pairs at `first` and `second`.
+GT_FUNCTION(0x08C6EDBCu, func_08C6EDBC, Word, (Game &game, Ptr<Object_08C59B3C> object, Ptr<Object_08C6EDBC_1> first, Ptr<Object_08C6EDBC_2> second, Ptr<Object_08C6E08C_3> host, u32 first_extra, u32 second_extra)) {
     GT_FRAME(0x40u);
-    GT_LOCAL(Object_08C6E08C_2, local_8, 8u);
-    GT_LOCAL(Object_08C6E08C_1, local_10, 0x10u);
+    GT_LOCAL(Object_08C6E08C_2, second_copy, 8u);
+    GT_LOCAL(Object_08C6E08C_1, first_copy, 0x10u);
     const u32 second_low = second->f0;
     const u32 first_high = first->f4;
     const u32 first_low = first->f0;
     const u32 second_high = second->f4;
-    local_10.f4 = first_high;
-    local_10.f0 = first_low;
-    local_8.f4 = second_high;
-    local_8.f0 = second_low;
-    return static_cast<u32>(func_08C6E08C(game, object, &local_10, &local_8, a3, a4, a5));
+    first_copy.f4 = first_high;
+    first_copy.f0 = first_low;
+    second_copy.f4 = second_high;
+    second_copy.f0 = second_low;
+    return static_cast<u32>(func_08C6E08C(game, object, &first_copy, &second_copy, host, first_extra, second_extra));
 }
 
-// Forwards to 0x08B79618(a1, 1, a2, the word at a0+0x20).
-GT_FUNCTION(0x08C6F4CCu, func_08C6F4CC, Word, (Game &game, Ptr<Object_08C6F458> a0, u32 a1, u32 a2)) {
-    const Ptr<Object_08B6197C_1> field_20 = a0->f20;
-    return func_08B79618(game, a1, 1u, a2, field_20);
+// Forwards to 0x08B79618(data, 1, item_count, the word at owner+0x20).
+GT_FUNCTION(0x08C6F4CCu, func_08C6F4CC, Word, (Game &game, Ptr<Object_08C6F458> owner, u32 data, u32 item_count)) {
+    const Ptr<Object_08B6197C_1> stream = owner->f20;
+    return func_08B79618(game, data, 1u, item_count, stream);
 }
 
 // Calls 0x08B79698 on the word at a0+0x20 and keeps the result at a0+0x24.

@@ -21,10 +21,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// 0x088E06E8(self): gated on func_088DAA84(self); the slot walk over self+0xC0 (stride 0x2F8),
-// each slot with a flag at +4 and a per-slot callback. v0 on each exit as the asm:
-// 0 (gate closed or loop done), the object self+0x130 (its +0x40/+0x44 nonzero), or the count
-// from func_088DAA8C when self+0x660 slot span is below it.
+// 0x088E06E8(self): does nothing unless func_088DAA84(self), the object at self+0x130 has +0x40 and +0x44 zero
+// and the 16-byte span from self+0x65C to self+0x660 is not below func_088DAA8C(self); then two passes
+// over the slots of self+0xC0 (stride 0x2F8), the second on the slots with 1 at +4.
 GT_FUNCTION(0x088E06E8u, func_088E06E8, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
@@ -32,8 +31,8 @@ GT_FUNCTION(0x088E06E8u, func_088E06E8, Void, (Game &game, Ptr<Object_08865F04_2
     if (func_088DAA84(game, self) == 0u) {
         return;
     }
-    const Ptr<Object_088DC180> obj = word(game, self + 0x130u);
-    if ((obj->f40 | obj->f44) != 0u) {
+    const Ptr<Object_088DC180> table = word(game, self + 0x130u);
+    if ((table->f40 | table->f44) != 0u) {
         return;
     }
     const s32 span = (static_cast<s32>(word(game, self + 0x660u)) - static_cast<s32>(word(game, self + 0x65Cu))) >> 4;
@@ -43,12 +42,12 @@ GT_FUNCTION(0x088E06E8u, func_088E06E8, Void, (Game &game, Ptr<Object_08865F04_2
     }
 
     // Pass 1: while index < func_088D9F80(self), call func_088E86D0 on each slot (out words at sp+0, sp+4).
-    const Ptr<Object_088DE24C_2> table640 = self->f5E8.f28.f2C.f4;
+    const Ptr<Object_088DE24C_2> listener = self->f5E8.f28.f2C.f4;
     bool run_first = true;
-    if (table640 != 0u) {
-        run_first = func_088E5218(game, pointer_cast<u32>(table640)) != 0u;
+    if (listener != 0u) {
+        run_first = func_088E5218(game, pointer_cast<u32>(listener)) != 0u;
     }
-    u32 cursor = 0u;
+    u32 offset = 0u;
     s32 index = 0;
     if (run_first) {
         for (;;) {
@@ -57,8 +56,8 @@ GT_FUNCTION(0x088E06E8u, func_088E06E8, Void, (Game &game, Ptr<Object_08865F04_2
                 break;
             }
             const Ptr<Object_088D9B9C_table> base = self->fC0;
-            const u32 flag = func_088E86D0(game, base + cursor, &local_0, &local_4);
-            cursor += 0x2F8u;
+            const u32 flag = func_088E86D0(game, base + offset, &local_0, &local_4);
+            offset += 0x2F8u;
             const s32 slot = index;
             index += 1;
             if (flag != 0u) {
@@ -67,59 +66,59 @@ GT_FUNCTION(0x088E06E8u, func_088E06E8, Void, (Game &game, Ptr<Object_08865F04_2
         }
     }
 
-    // Pass 2: per slot (cursor = slot index, entry = byte offset of the slot), while cursor < func_088D9F80(self).
-    cursor = 0u;
+    // Pass 2: per slot (slot = slot index, entry = byte offset of the slot), while slot < func_088D9F80(self).
+    u32 slot = 0u;
     u32 entry = 0u;
-    for (;; cursor += 1u, entry += 0x2F8u) {
+    for (;; slot += 1u, entry += 0x2F8u) {
         const s32 n = static_cast<s32>(func_088D9F80(game, self));
-        if (!(static_cast<s32>(cursor) < n)) {
+        if (!(static_cast<s32>(slot) < n)) {
             return;
         }
         const Ptr<Object_088E7E94> e = self->fC0 + entry;
         if (e->f4 != 1u) {
             continue;
         }
-        const Ptr<Object_088DC180> obj2 = word(game, self + 0x130u);
-        const u32 s5 = static_cast<u32>(obj2->f58[cursor]);
-        const u32 s4 = static_cast<u32>(obj2->f54[cursor]);
+        const Ptr<Object_088DC180> current_table = word(game, self + 0x130u);
+        const u32 value58 = static_cast<u32>(current_table->f58[slot]);
+        const u32 other_slot = static_cast<u32>(current_table->f54[slot]);
         if (func_088E85E8(game, e) == 0u) {
             continue;
         }
-        if (func_088E8778(game, e, s5, s4) == 0u) {
+        if (func_088E8778(game, e, value58, other_slot) == 0u) {
             continue;
         }
-        const Ptr<Object_088E06E8_fp> fp = func_088F8D58(game, word(game, self + 0x14Cu), cursor);
-        func_088F8A84(game, word(game, self + 0x14Cu), cursor, s5);
-        const Ptr<Object_088E06E8_s7> s7 = func_088F8D58(game, word(game, self + 0x14Cu), cursor);
+        const Ptr<Object_088E06E8_fp> previous = func_088F8D58(game, word(game, self + 0x14Cu), slot);
+        func_088F8A84(game, word(game, self + 0x14Cu), slot, value58);
+        const Ptr<Object_088E06E8_s7> next = func_088F8D58(game, word(game, self + 0x14Cu), slot);
 
-        // Virtual call on the object at self+0x148, with the entry picked by s4 (stride 0x2F8).
-        const Ptr<Object_088E7E94> e2 = address_of(self->fC0->f0[s4]);
+        // Virtual call on the object at self+0x148, with the entry picked by other_slot (stride 0x2F8).
+        const Ptr<Object_088E7E94> other = address_of(self->fC0->f0[other_slot]);
         const Ptr<Object_08891080_2> target = word(game, self + 0x148u);
-        const Ptr<Object_0887B1F4_table_v2> vt = target->f0;
-        const u32 method = vt->f60;
-        const u32 e2_flag = (e2->f1C == 1u) ? 1u : 0u;
-        const u32 e2_t1 = e2->f2C;
-        call_address(game, method, {target, cursor, e2_flag, s7, s4, e2_t1});
+        const Ptr<Object_0887B1F4_table_v2> target_table = target->f0;
+        const u32 method = target_table->f60;
+        const u32 other_flag = (other->f1C == 1u) ? 1u : 0u;
+        const u32 other_f2C = other->f2C;
+        call_address(game, method, {target, slot, other_flag, next, other_slot, other_f2C});
 
-        if (s7 != 0u) {
-            const u32 r = func_088E85C4(game, e);
-            const Ptr<Object_088E06E8_vt7> vt7 = s7->f0;
-            if (r - 4u < 2u) {
-                call_address(game, vt7->f10, {s7, 1u});
-                call_pointer(game, s7->f0->f1C, {s7, 1u});
+        if (next != 0u) {
+            const u32 state = func_088E85C4(game, e);
+            const Ptr<Object_088E06E8_vt7> next_table = next->f0;
+            if (state - 4u < 2u) {
+                call_address(game, next_table->f10, {next, 1u});
+                call_pointer(game, next->f0->f1C, {next, 1u});
             } else {
-                const u32 flag_b = static_cast<u32>(fp->f9);
-                call_address(game, vt7->f10, {s7, flag_b});
-                call_pointer(game, s7->f0->f1C, {s7, 0u});
+                const u32 previous_flag = static_cast<u32>(previous->f9);
+                call_address(game, next_table->f10, {next, previous_flag});
+                call_pointer(game, next->f0->f1C, {next, 0u});
             }
-            s7->fC = static_cast<u8>(1u);
-            s7->fB = static_cast<u8>(0u);
+            next->fC = static_cast<u8>(1u);
+            next->fB = static_cast<u8>(0u);
         }
 
-        const Ptr<Object_0888B208> p = word(game, self + 0x134u);
-        if (p != 0u) {
-            const Ptr<Object_088DB0AC_table> vt3 = p->f0;
-            call_address(game, vt3->f18, {p, cursor, s5, s4});
+        const Ptr<Object_0888B208> observer = word(game, self + 0x134u);
+        if (observer != 0u) {
+            const Ptr<Object_088DB0AC_table> observer_table = observer->f0;
+            call_address(game, observer_table->f18, {observer, slot, value58, other_slot});
         }
     }
 }

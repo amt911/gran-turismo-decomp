@@ -402,10 +402,10 @@ GT_FUNCTION(0x08B19590u, func_08B19590, Void, (Game &game, Ptr<Object_08B194E0> 
     (void)func_08B19538(game, a, b, found, d);
 }
 
-GT_FUNCTION(0x08B1965Cu, func_08B1965C, Word, (Game &game, Ptr<Object_08B18A58> self, Ptr<Object_08B195EC_1> a1, Ptr<u8> a2, u32 a3)) {
+GT_FUNCTION(0x08B1965Cu, func_08B1965C, Word, (Game &game, Ptr<Object_08B18A58> self, Ptr<Object_08B195EC_1> source, Ptr<u8> key, u32 option)) {
     GT_FRAME(0x10u);
-    const u32 found = func_08B1935C(game, pointer_cast<Object_08B1935C>(a1), a2);
-    func_08B195EC(game, self, a1, found, a3);
+    const u32 found = func_08B1935C(game, pointer_cast<Object_08B1935C>(source), key);
+    func_08B195EC(game, self, source, found, option);
     return self;
 }
 
@@ -456,17 +456,16 @@ GT_FUNCTION(0x08B196B8u, func_08B196B8, Void, (Game &game, Ptr<Object_08B18A58> 
     func_08B18A58(game, self, source);
 }
 
-// func_08B19814(out, a, b, c) -> out: func_08B196B8 of a copy of a (func_08B18A58) with (b, c), copied into
-// out; the temporaries destroyed (func_08B18A98).
-GT_FUNCTION(0x08B19814u, func_08B19814, Void, (Game &game, Ptr<Object_08B18A58> out, Ptr<Object_08B18A58> a1, Ptr<s8> a2, u32 a3)) {
+// func_08B196B8 of a copy of `source` with (`string`, `fallback`), copied into `out`; the two temporaries are destroyed
+GT_FUNCTION(0x08B19814u, func_08B19814, Void, (Game &game, Ptr<Object_08B18A58> out, Ptr<Object_08B18A58> source, Ptr<s8> string, u32 fallback)) {
     GT_FRAME(0x40u);
-    GT_LOCAL(Object_08B18A58, local_0, 0u);
-    GT_LOCAL(Object_08B18A58, local_C, 0xCu);
-    (void)func_08B18A58(game, &local_0, a1);
-    (void)func_08B196B8(game, &local_C, &local_0, a2, a3);
-    (void)func_08B18A58(game, out, &local_C);
-    (void)func_08B18A98(game, &local_C);
-    (void)func_08B18A98(game, &local_0);
+    GT_LOCAL(Object_08B18A58, source_copy, 0u);
+    GT_LOCAL(Object_08B18A58, result, 0xCu);
+    (void)func_08B18A58(game, &source_copy, source);
+    (void)func_08B196B8(game, &result, &source_copy, string, fallback);
+    (void)func_08B18A58(game, out, &result);
+    (void)func_08B18A98(game, &result);
+    (void)func_08B18A98(game, &source_copy);
 }
 
 GT_FUNCTION(0x08B19894u, func_08B19894, Word, (Game &game)) {
@@ -668,9 +667,9 @@ GT_FUNCTION(0x08B19E30u, func_08B19E30, Word, (Game &game, Ptr<Object_08B19E30> 
 }
 
 // 0x08B19E68: 0x08C4D7D4 with all four argument registers the caller passed.
-GT_FUNCTION(0x08B19E68u, func_08B19E68, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08B19E68u, func_08B19E68, Word, (Game &game, u32 cell, u32 second, u32 low, u32 high)) {
     GT_FRAME(0x10u);
-    return func_08C4D7D4(game, a0, a1, a2, a3);
+    return func_08C4D7D4(game, cell, second, low, high);
 }
 
 GT_FUNCTION(0x08B19E84u, func_08B19E84, Void, (Game &game, u32 a0, u32 a1)) {
@@ -1134,9 +1133,9 @@ GT_FUNCTION(0x08B1AFB8u, func_08B1AFB8, Void, (Game &game, Ptr<Object_08ACD7F4_1
     for (const u32 offset : {48u, 52u, 40u, 44u}) put(game, self + offset, 0u);
 }
 
-GT_FUNCTION(0x08B1AFF4u, func_08B1AFF4, Void, (Game &game, Ptr<Object_08ACD7F4_1> a0, u32, u32 a2, u32 a3)) {
-    a0->f28.f8 = a2;
-    a0->f28.fC = a3;
+GT_FUNCTION(0x08B1AFF4u, func_08B1AFF4, Void, (Game &game, Ptr<Object_08ACD7F4_1> object, u32, u32 first, u32 second)) {
+    object->f28.f8 = first;
+    object->f28.fC = second;
 }
 
 // func_08B1B198(this) -> the 64-bit value at +0x30, read under the mutex at this.
@@ -1263,12 +1262,12 @@ GT_FUNCTION(0x08B1B900u, func_08B1B900, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08B2E7DC(game, frame.at(0u), a0, a1);
 }
 
-// ---- 0x08B1B92C: obj = 0x08B2E7DC(a0, a1, a2, a3); obj->+0xC = a3 & 0xFF; 0x08B2E214(obj); v0 = obj. ----
-GT_FUNCTION(0x08B1B92Cu, func_08B1B92C, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+// 0x08B2E7DC(info, params, third); the low byte of `tag` goes to +0xC of the object it gives, then 0x08B2E214 on the object, which is returned.
+GT_FUNCTION(0x08B1B92Cu, func_08B1B92C, Word, (Game &game, u32 info, u32 params, u32 third, u32 tag)) {
     GT_FRAME(0x10u);
-    const u32 byte = a3 & 0xFFu;
-    const Ptr<Object_08B1BA0C> object = func_08B2E7DC(game, a0, a1, a2);
-    object->fC = static_cast<u8>(byte);
+    const u32 tag_byte = tag & 0xFFu;
+    const Ptr<Object_08B1BA0C> object = func_08B2E7DC(game, info, params, third);
+    object->fC = static_cast<u8>(tag_byte);
     func_08B2E214(game, address_of(object->f0));
     return object;
 }

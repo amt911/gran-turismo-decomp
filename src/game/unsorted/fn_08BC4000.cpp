@@ -618,21 +618,22 @@ GT_FUNCTION(0x08BC6534u, func_08BC6534, DoubleWord, (Game &game)) {
     return func_08B9DDB0(game);
 }
 
-// func_08BC6550(): a function-local static built once: the guard byte at 0x08D76288 non-zero returns (v0 = the lui of the address pair); func_08B6441C(guard) answering zero returns 0 (another thread builds it); else s1 = func_08B9E208(), s0 = func_08BBD034(), v = func_08BBD42C(); s0[0x30] = s1, s0[8] = 0x08CA0ED8, s0[0x2C] = v; func_08B18DFC(func_08BBD034()) and the tail jump func_08B64494(guard) (the release).
+// A function-local static built once. Returns at once when the guard byte at 0x08D76288 is non-zero, or when func_08B6441C on the guard answers zero
+// (another thread builds it). Else it fills the object of func_08BBD034, calls func_08B18DFC on it and releases the guard with func_08B64494.
 // Branches the routes do not take (checked against the asm by hand): the contended guard (func_08B6441C answering zero).
 GT_FUNCTION(0x08BC6550u, func_08BC6550, Void, (Game &game)) {
     GT_FRAME(0x10u);
     constexpr u32 kGuard = &g_08D76288;
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, kGuard)))) != 0u) return;
     if (static_cast<u32>(func_08B6441C(game, kGuard)) == 0u) return;
-    const u32 s1 = static_cast<u32>(func_08B9E208(game));
-    const Ptr<Object_08BC6550_s0> s0 = static_cast<u32>(func_08BBD034(game));
-    const u32 made = func_08BBD42C(game);
-    s0->f30 = s1;
-    s0->f8 = text_08CA0ED8;
-    s0->f2C = made;
-    const u32 again = static_cast<u32>(func_08BBD034(game));
-    func_08B18DFC(game, again);
+    const u32 first_value = static_cast<u32>(func_08B9E208(game));
+    const Ptr<Object_08BC6550_s0> object = static_cast<u32>(func_08BBD034(game));
+    const u32 second_value = func_08BBD42C(game);
+    object->f30 = first_value;
+    object->f8 = text_08CA0ED8;
+    object->f2C = second_value;
+    const u32 object_again = static_cast<u32>(func_08BBD034(game));
+    func_08B18DFC(game, object_again);
     func_08B64494(game, kGuard);
 }
 

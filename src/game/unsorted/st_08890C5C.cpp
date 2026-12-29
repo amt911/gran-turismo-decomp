@@ -49,13 +49,13 @@ GT_FUNCTION(0x08890C5Cu, func_08890C5C, Word, (Game &game, Ptr<u32> self, u32 a1
     return byte_swapped_521(local_0);
 }
 
-// Stores five words into the object (a0): a1..a3 at +0x8C..+0x94, t0 at +0x98, t1 at +0x9C.
-GT_FUNCTION(0x08891080u, func_08891080, Void, (Game &game, Ptr<Object_08891080> object, Ptr<Object_08865F04_2> a1, Ptr<Object_08891080_2> a2, Ptr<Object_08865F04_2> a3, u32 a4, Ptr<Object_0888E77C_4> a5)) {
-    object->f8C = a1;
-    object->f90 = a2;
-    object->f94 = a3;
-    object->f98 = a4;
-    object->f9C = a5;
+// Stores five words into the object: the five arguments at +0x8C..+0x9C.
+GT_FUNCTION(0x08891080u, func_08891080, Void, (Game &game, Ptr<Object_08891080> object, Ptr<Object_08865F04_2> field_8C, Ptr<Object_08891080_2> field_90, Ptr<Object_08865F04_2> field_94, u32 field_98, Ptr<Object_0888E77C_4> field_9C)) {
+    object->f8C = field_8C;
+    object->f90 = field_90;
+    object->f94 = field_94;
+    object->f98 = field_98;
+    object->f9C = field_9C;
 }
 
 // Resets the object (a0) through 0x088DAD00(object->0x8C, 0), then tail-calls the virtual slot +0x20 of object->0x94.
@@ -70,13 +70,13 @@ GT_FUNCTION(0x088910E4u, func_088910E4, Void, (Game &game, Ptr<Object_088910E4> 
     call_address(game, vtable->f14.fC, {target});
 }
 
-// Stores five words into the object (a0): a1..a3 at +4..+0xC, t0 at +0x10, t1 at +0x14.
-GT_FUNCTION(0x08891278u, func_08891278, Void, (Game &game, Ptr<Object_08891278> object, Ptr<Object_08865F04_2> a1, Ptr<Object_08891080_2> a2, Ptr<Object_08865F04_2> a3, u32 a4, Ptr<Object_0888E77C_4> a5)) {
-    object->f4 = a1;
-    object->f8 = a2;
-    object->fC = a3;
-    object->f10 = a4;
-    object->f14 = a5;
+// Stores five words into the object: the five arguments at +4..+0x14.
+GT_FUNCTION(0x08891278u, func_08891278, Void, (Game &game, Ptr<Object_08891278> object, Ptr<Object_08865F04_2> field_4, Ptr<Object_08891080_2> field_8, Ptr<Object_08865F04_2> field_C, u32 field_10, Ptr<Object_0888E77C_4> field_14)) {
+    object->f4 = field_4;
+    object->f8 = field_8;
+    object->fC = field_C;
+    object->f10 = field_10;
+    object->f14 = field_14;
 }
 
 // Stores five words (a1..a3, t0, t1) into the object at self+0 via 0x08891080, then into self+0x14 via 0x08891278.
@@ -139,14 +139,14 @@ GT_FUNCTION(0x08891984u, func_08891984, Word, (Game &game, Ptr<Object_08891014> 
     return 0x481907FFu;
 }
 
-// Tail-calls 0x088921E0 with the pointed-to object (a0 = *a0) and a null seventh argument (t2).
-GT_FUNCTION(0x0889245Cu, func_0889245C, Word, (Game &game, Ptr<Object_0889245C> a0, Ptr<Object_088921E0_1> a1, u32 a2, u32 a3, u32 a4, Ptr<Object_08865F04_2> a5)) {
-    return func_088921E0(game, a0->f0, a1, a2, a3, a4, a5, 0u);
+// Calls 0x088921E0 with the object that `holder` points to and a zero seventh argument (the mode).
+GT_FUNCTION(0x0889245Cu, func_0889245C, Word, (Game &game, Ptr<Object_0889245C> holder, Ptr<Object_088921E0_1> data, u32 entry_index, u32 context, u32 car_table, Ptr<Object_08865F04_2> owner)) {
+    return func_088921E0(game, holder->f0, data, entry_index, context, car_table, owner, 0u);
 }
 
-// Tail-calls 0x088921E0 with the pointed-to object (a0 = *a0) and t2 = 1, the other arguments unchanged.
-GT_FUNCTION(0x08892468u, func_08892468, Void, (Game &game, Ptr<Object_08892468> a0, Ptr<Object_088921E0_1> a1, u32 a2, u32 a3, Ptr<Object_08865F04_2> a4, Ptr<Object_08865F04_2> a5)) {
-    func_088921E0(game, a0->f0, a1, a2, a3, a4, a5, 1u);
+// Calls 0x088921E0 with the object that `holder` points to and a mode of 1, the other arguments unchanged.
+GT_FUNCTION(0x08892468u, func_08892468, Void, (Game &game, Ptr<Object_08892468> holder, Ptr<Object_088921E0_1> data, u32 entry_index, u32 context, Ptr<Object_08865F04_2> car_table, Ptr<Object_08865F04_2> owner)) {
+    func_088921E0(game, holder->f0, data, entry_index, context, car_table, owner, 1u);
 }
 
 // Clears 0x26D0 bytes of the object (a0) with memset (0x08B36018) and sets the two sentinels at +0x22A8 / +0x22AC to -1;

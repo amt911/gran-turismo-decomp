@@ -16,75 +16,72 @@ using namespace structured;
 // Gcd-cycle rotate of the 4-byte reference-counted elements in [first, last) about middle; first == middle returns with
 // v0 untouched, last == middle returns last - first. Swaps go through 0x08A5BAD8, the temporary is copied by
 // 0x08A76ABC and destroyed by 0x08A5B9EC.
-GT_FUNCTION(0x08C2E514u, func_08C2E514, Void, (Game &game, Ptr<u32> a0, Ptr<u32> a1, u32 a2)) {
-    const Ptr<u32> first = a0;
-    const Ptr<u32> middle = a1;
-    const u32 last = a2;
+GT_FUNCTION(0x08C2E514u, func_08C2E514, Void, (Game &game, Ptr<u32> first, Ptr<u32> middle, u32 last)) {
     if (first == middle) return;
     if (last == middle) {
         return;
     }
     GT_FRAME(0x60u);
     const s32 total = static_cast<s32>(last - first) >> 2;
-    const s32 k = static_cast<s32>(middle - first) >> 2;
-    const s32 l = total - k;
-    put(game, frame.at(0x1Cu), static_cast<u32>(k));
-    put(game, frame.at(0x18u), static_cast<u32>(l));
-    if (k == l) {
+    const s32 left_count = static_cast<s32>(middle - first) >> 2;
+    const s32 right_count = total - left_count;
+    put(game, frame.at(0x1Cu), static_cast<u32>(left_count));
+    put(game, frame.at(0x18u), static_cast<u32>(right_count));
+    if (left_count == right_count) {
         func_08C2E14C(game, first, middle, middle);
         return;
     }
-    const s32 divisor = static_cast<s32>(func_08BF8BD4(game, static_cast<u32>(total), static_cast<u32>(k)));
+    const s32 divisor = static_cast<s32>(func_08BF8BD4(game, static_cast<u32>(total), static_cast<u32>(left_count)));
     if (divisor <= 0) return;
-    const u32 step = static_cast<u32>(k) * 4u;
-    const u32 other_step = static_cast<u32>(l) * 4u;
-    const bool forwards = k < l;
+    const u32 left_bytes = static_cast<u32>(left_count) * 4u;
+    const u32 right_bytes = static_cast<u32>(right_count) * 4u;
+    const bool forwards = left_count < right_count;
     put(game, frame.at(0x14u), 0u);
-    put(game, frame.at(0x10u), last - step);
+    put(game, frame.at(0x10u), last - left_bytes);
     put(game, frame.at(0x20u), forwards ? 1u : 0u);
-    u32 cursor = first;
-    u32 forward_limit = first + other_step;
+    u32 cycle_start = first;
+    u32 forward_limit = first + right_bytes;
     do {
-        func_08A76ABC(game, frame.at(0u), cursor);
-        Ptr<u32> resting = cursor;
+        func_08A76ABC(game, frame.at(0u), cycle_start);
+        Ptr<u32> hole = cycle_start;
         if (forwards) {
-            const s32 cycles = l / divisor;
-            if (cycles > 0) {
-                Ptr<u32> p = cursor;
-                for (s32 j = 0; j != cycles; ++j) {
-                    if (p > forward_limit) {
-                        const Ptr<u32> back = p - other_step;
-                        if (back != p) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(p), *back);
-                        p = back;
+            const s32 steps = right_count / divisor;
+            if (steps > 0) {
+                Ptr<u32> current = cycle_start;
+                for (s32 step = 0; step != steps; ++step) {
+                    if (current > forward_limit) {
+                        const Ptr<u32> back = current - right_bytes;
+                        if (back != current) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(current), *back);
+                        current = back;
                     }
-                    const Ptr<u32> next = p + step;
-                    if (next != p) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(p), *next);
-                    p = next;
+                    const Ptr<u32> next = current + left_bytes;
+                    if (next != current) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(current), *next);
+                    current = next;
                 }
-                resting = p;
+                hole = current;
             }
         } else {
-            const s32 cycles = k / divisor - 1;
-            if (cycles > 0) {
-                Ptr<u32> p = cursor;
-                for (s32 j = 0; j != cycles; ++j) {
-                    const u32 limit = word(game, frame.at(0x10u));
-                    if (p < limit) {
-                        const Ptr<u32> next = p + step;
-                        if (p != next) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(p), *next);
-                        p = next;
+            const s32 steps = left_count / divisor - 1;
+            if (steps > 0) {
+                Ptr<u32> current = cycle_start;
+                for (s32 step = 0; step != steps; ++step) {
+                    const u32 backward_limit = word(game, frame.at(0x10u));
+                    if (current < backward_limit) {
+                        const Ptr<u32> next = current + left_bytes;
+                        if (current != next) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(current), *next);
+                        current = next;
                     }
-                    const Ptr<u32> back = p - other_step;
-                    if (p != back) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(p), *back);
-                    p = back;
+                    const Ptr<u32> back = current - right_bytes;
+                    if (current != back) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(current), *back);
+                    current = back;
                 }
-                resting = p;
+                hole = current;
             }
         }
-        if (resting != frame.at(0u)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(resting), word(game, frame.at(0u)));
-        const u32 cycle = word(game, frame.at(0x14u)) + 1u;
-        cursor += 4u;
-        put(game, frame.at(0x14u), cycle);
+        if (hole != frame.at(0u)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(hole), word(game, frame.at(0u)));
+        const u32 cycles_done = word(game, frame.at(0x14u)) + 1u;
+        cycle_start += 4u;
+        put(game, frame.at(0x14u), cycles_done);
         gt_core_holder_destroy(game, frame.at(0u));
         forward_limit += 4u;
     } while (static_cast<u32>(divisor) != word(game, frame.at(0x14u)));

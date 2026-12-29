@@ -70,18 +70,16 @@ GT_FUNCTION(0x08B78E7Cu, func_08B78E7C, Word, (Game &game, Ptr<Object_08B6197C_1
     return func_08B789A4(game, value, self, second, third);
 }
 
-GT_FUNCTION(0x08B78EC8u, func_08B78EC8, Word, (Game &game, Ptr<Object_08B78EC8> a0, u32 a1, u32 a2)) {
+// makes the call and, when it fails and has left an error number, stores that number in `errno_out`
+GT_FUNCTION(0x08B78EC8u, func_08B78EC8, Word, (Game &game, Ptr<Object_08B78EC8> errno_out, u32 handle, u32 record)) {
     GT_FRAME(0x10u);
-    {
-        const Ptr<Object_08B78EC8> out = a0;
-        g_08D774A8 = 0u;
-        const u32 result = func_08B779D8(game, a1, a2);
-        if (result == 0xFFFFFFFFu) {
-            const u32 error = g_08D774A8;
-            if (error != 0u) out->f0 = error;
-        }
-        return result;
+    g_08D774A8 = 0u;
+    const u32 result = func_08B779D8(game, handle, record);
+    if (result == 0xFFFFFFFFu) {
+        const u32 error = g_08D774A8;
+        if (error != 0u) errno_out->f0 = error;
     }
+    return result;
 }
 
 // Put-area copy in the style of xsputn: self holds the stream (put +0, free run +8, flags +0xC, end +0x10, size +0x14, writer +0x1C / +0x24);
@@ -429,21 +427,16 @@ GT_FUNCTION(0x08B79F58u, func_08B79F58, Word, (Game &game, u32 key, Ptr<Object_0
     return 0u;
 }
 
-GT_FUNCTION(0x08B7A2C8u, func_08B7A2C8, Word, (Game &game, Ptr<Object_08B7865C> a0, u32 a1, u32 a2, u32 a3)) {
+// makes the call and, when it fails and has left an error number, stores that number in `errno_out`
+GT_FUNCTION(0x08B7A2C8u, func_08B7A2C8, Word, (Game &game, Ptr<Object_08B7865C> errno_out, u32 path, u32 flags, u32 mode)) {
     GT_FRAME(0x10u);
-    {
-        const Ptr<Object_08B7865C> out = a0;
-        const u32 first = a1;
-        const u32 second = a2;
-        const u32 third = a3;
-        g_08D774A8 = 0u;
-        const u32 result = func_08B7748C(game, first, second, third);
-        if (result == 0xFFFFFFFFu) {
-            const u32 error = g_08D774A8;
-            if (error != 0u) out->f0 = error;
-        }
-        return result;
+    g_08D774A8 = 0u;
+    const u32 result = func_08B7748C(game, path, flags, mode);
+    if (result == 0xFFFFFFFFu) {
+        const u32 error = g_08D774A8;
+        if (error != 0u) errno_out->f0 = error;
     }
+    return result;
 }
 
 // Records an owner and a cleared word on the object the getter returns.

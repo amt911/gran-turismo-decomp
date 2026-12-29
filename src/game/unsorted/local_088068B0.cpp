@@ -19,27 +19,26 @@ GuestResult call_virtual_checked(Game &game, u32 object, u32 message, u32 offset
 
 } // namespace
 
-// 0x088068B0 (a0 = result out, a1 = key, a2 = count, a3 = eight object pointers): with a count of 8 or more, query the objects
-// through their virtual methods, build the record in the table at the +0x1C / +0x18 object (a 10-entry table of 24-byte records,
-// +0xF0 into it when the first object's flag is set), find the record with the same (s2, s3) pair and the first one with a smaller
-// word +8, shift the records up and insert the new one; then build the result (the index or -1) at sp and move it to a0.
+// With a count of 8 or more: query the eight objects through their virtual methods, build a record in the table at the +0x1C / +0x18 object
+// (a 10-entry table of 24-byte records, +0xF0 into it when the first object's flag is set), find the record with the same pair of key words
+// and the first one with a smaller word +8, shift the records up and insert the new one; the result (the index or -1) goes to `result_out`.
 GT_FUNCTION(0x088068B0u, adhoc_init_0032F8_insert_088068B0, Void, (Game &game, u32 result_out, u32 key, s32 count, Ptr<Object_088068B0_3> objects)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
     if (count < 8) return;
     const u32 kNullMessage = text_08C97DA8;
     const u32 flag = call_virtual_checked(game, objects->f0, kNullMessage, 0x30u).v0;
-    const u32 s5 = call_virtual_checked(game, objects->f4, kNullMessage, 0x3Cu).v0;
+    const u32 order = call_virtual_checked(game, objects->f4, kNullMessage, 0x3Cu).v0;
     const GuestResult pair = call_virtual_checked(game, objects->f8, kNullMessage, 0x50u);
-    const u32 s2 = pair.v0;
-    const u32 s3 = pair.v1;
+    const u32 pair_first = pair.v0;
+    const u32 pair_second = pair.v1;
     const u32 byte0 = call_virtual_checked(game, objects->fC, kNullMessage, 0x3Cu).v0;
     const u32 byte1 = call_virtual_checked(game, objects->f10, kNullMessage, 0x3Cu).v0;
     const u32 byte2 = call_virtual_checked(game, objects->f14, kNullMessage, 0x3Cu).v0;
     const u32 byte3 = call_virtual_checked(game, objects->f18, kNullMessage, 0x3Cu).v0;
     const GuestResult last = call_virtual_checked(game, objects->f1C, kNullMessage, 0x40u);
-    const u32 s6 = last.v0;
-    const u32 s7 = last.v1;
+    const u32 last_first = last.v0;
+    const u32 last_second = last.v1;
     GT_LOCAL(u32, temporary, 4u);
     func_08A57854(game, &temporary, key);
     const Ptr<Object_088068B0_holder> holder = temporary;
@@ -56,8 +55,8 @@ GT_FUNCTION(0x088068B0u, adhoc_init_0032F8_insert_088068B0, Void, (Game &game, u
     s32 slot = 10;
     for (s32 index = 0; index < 10; ++index) {
         const Ptr<Object_088068B0_record> record = address_of(table->f0[index]);
-        if (record->f0 == s2 && record->f4 == s3) match = index;
-        if (index < slot && static_cast<s32>(record->f8) < static_cast<s32>(s5)) slot = index;
+        if (record->f0 == pair_first && record->f4 == pair_second) match = index;
+        if (index < slot && static_cast<s32>(record->f8) < static_cast<s32>(order)) slot = index;
     }
     u32 position = 0xFFFFFFFFu;
     if (!(match < slot)) {
@@ -75,11 +74,11 @@ GT_FUNCTION(0x088068B0u, adhoc_init_0032F8_insert_088068B0, Void, (Game &game, u
             }
         }
         const Ptr<Object_088068B0_record> record = address_of(table->f0[slot]);
-        record->f10 = s6;
-        record->f14 = s7;
-        record->f8 = s5;
-        record->f0 = s2;
-        record->f4 = s3;
+        record->f10 = last_first;
+        record->f14 = last_second;
+        record->f8 = order;
+        record->f0 = pair_first;
+        record->f4 = pair_second;
         record->fC = static_cast<u8>(byte0);
         record->fD = static_cast<u8>(byte1);
         record->fE = static_cast<u8>(byte2);

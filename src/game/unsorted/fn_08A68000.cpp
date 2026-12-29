@@ -1341,23 +1341,23 @@ GT_FUNCTION(0x08A6BA54u, func_08A6BA54, Word, (Game &game, Ptr<u32> self, Ptr<Ob
     return self;
 }
 
-// 0x08A6BB28 (192 B): stores into the out block at sp+4..sp+0xC through four calls, then the same member test as 0x0886C3A4
-// with a release call; v0 = 0x08D74FD0 when the test skips it.
-GT_FUNCTION(0x08A6BB28u, func_08A6BB28, Void, (Game &game, Ptr<Object_08A6BB28> holder, u32 a1)) {
+// Makes a string from `text`, converts it, hands the result to the held object, then releases both temporaries. The string's
+// shared block is freed when its count runs out, unless it is the empty one.
+GT_FUNCTION(0x08A6BB28u, func_08A6BB28, Void, (Game &game, Ptr<Object_08A6BB28> holder, u32 text)) {
     GT_FRAME(0x30u);
-    const u32 sp = frame.at(0u);
-    const Ptr<Object_08A80F84> s2 = holder->f0;
-    if (s2 == 0u) gt_core_null_object_check(game);
-    func_08B85EB8(game, sp + 4u, a1, sp + 1u);
-    func_08A6D2D4(game, sp + 8u, sp + 4u);
-    func_08A81F80(game, s2, sp + 8u);
-    gt_core_holder_destroy(game, sp + 8u);
-    const u32 v = word(game, sp + 4u);
-    const u32 s0 = v - 0xCu;
-    if (s0 == &g_08D74FD0) {
+    const u32 locals = frame.at(0u);
+    const Ptr<Object_08A80F84> target = holder->f0;
+    if (target == 0u) gt_core_null_object_check(game);
+    func_08B85EB8(game, locals + 4u, text, locals + 1u);
+    func_08A6D2D4(game, locals + 8u, locals + 4u);
+    func_08A81F80(game, target, locals + 8u);
+    gt_core_holder_destroy(game, locals + 8u);
+    const u32 characters = word(game, locals + 4u);
+    const u32 block = characters - 0xCu;
+    if (block == &g_08D74FD0) {
     } else {
-        const u32 r = func_08B60804(game, v - 4u, 0xFFFFFFFFu);
-        if (static_cast<s32>(r) <= 0) func_08B8542C(game, s0);
+        const u32 count = func_08B60804(game, characters - 4u, 0xFFFFFFFFu);
+        if (static_cast<s32>(count) <= 0) func_08B8542C(game, block);
     }
 }
 

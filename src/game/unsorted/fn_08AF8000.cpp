@@ -149,10 +149,10 @@ GT_FUNCTION(0x08AF8490u, func_08AF8490, Void, (Game &game)) {
     if (object != 0u) func_08AF8434(game, object->f0);
 }
 
-// Forwards a2 to 08B537CC with the word at +0x30 of the object at +0x2C.
-GT_FUNCTION(0x08AF84B0u, func_08AF84B0, Word, (Game &game, Ptr<Object_08AF84B0> a0, u32, u32 a2, u32 a3, float f0)) {
-    const Ptr<Object_08AF84B0_owner> owner = a0->f2C;
-    return render::draw_mesh(game, a2, owner->f30, 0u, a3, f0);
+// Draws with the word at +0x30 of the object at +0x2C, passing the other arguments on.
+GT_FUNCTION(0x08AF84B0u, func_08AF84B0, Word, (Game &game, Ptr<Object_08AF84B0> self, u32, u32 context, u32 extra, float amount)) {
+    const Ptr<Object_08AF84B0_owner> owner = self->f2C;
+    return render::draw_mesh(game, context, owner->f30, 0u, extra, amount);
 }
 
 // Looks up the two 48-byte records of an item and forwards them.
@@ -806,15 +806,15 @@ GT_FUNCTION(0x08AF9F58u, func_08AF9F58, Word, (Game &game, u32, u32 a1, Ptr<Obje
     return func_08AF9E88(game, inner, a1, a2, 0u);
 }
 
-// 08AFA064: if the object's +0x34 is set, two calls and a tail call to 08AF8434 with the same arguments; else return 0.
-GT_FUNCTION(0x08AFA064u, func_08AFA064, Void, (Game &game, Ptr<Object_088853F0_1> self, u32 a1, Ptr<Object_08AF7FF8_1> a2, u32 a3)) {
+// If the object's +0x34 is set, two calls and then func_08AF8434 on the same object; else nothing.
+GT_FUNCTION(0x08AFA064u, func_08AFA064, Void, (Game &game, Ptr<Object_088853F0_1> self, u32 first_value, Ptr<Object_08AF7FF8_1> other, u32 second_value)) {
     if (self->f34 == 0u) {
         return;
     }
     {
         GT_FRAME(0x20u);
-        func_08AF8904(game, self, a2);
-        func_08AF9FB0(game, self, a1, a2, a3);
+        func_08AF8904(game, self, other);
+        func_08AF9FB0(game, self, first_value, other, second_value);
     }
     func_08AF8434(game, self);
 }
@@ -855,10 +855,10 @@ GT_FUNCTION(0x08AFA3E8u, func_08AFA3E8, Word, (Game &)) {
     return 0u;
 }
 
-// func_08AFA404(this, x, y): stores the point at +0x20.
-GT_FUNCTION(0x08AFA404u, func_08AFA404, Void, (Game &game, Ptr<Object_08AFA404> a0, float f0, float f1)) {
-    a0->f24 = f1;
-    a0->f20 = f0;
+// Stores the point at +0x20.
+GT_FUNCTION(0x08AFA404u, func_08AFA404, Void, (Game &game, Ptr<Object_08AFA404> self, float x, float y)) {
+    self->f24 = y;
+    self->f20 = x;
 }
 
 GT_FUNCTION(0x08AFA478u, func_08AFA478, Word, (Game &game, Ptr<Object_08AFA3F0> a0)) {
@@ -947,8 +947,9 @@ GT_FUNCTION(0x08AFA7D8u, func_08AFA7D8, Void, (Game &game, u32)) {
     func_08B52D40(game);
 }
 
-GT_FUNCTION(0x08AFA7E0u, func_08AFA7E0, Word, (Game &game, Ptr<Object_08AFA7E0> a0, u32 a1, u32 a2)) {
-    return render::textured_picture_pixel(game, address_of(a0->f2C), a1, a2);
+// render::textured_picture_pixel on the picture at +0x2C.
+GT_FUNCTION(0x08AFA7E0u, func_08AFA7E0, Word, (Game &game, Ptr<Object_08AFA7E0> self, u32 first, u32 second)) {
+    return render::textured_picture_pixel(game, address_of(self->f2C), first, second);
 }
 
 GT_FUNCTION(0x08AFA7E8u, func_08AFA7E8, Word, (Game &game, Ptr<Object_08AFA7E8> a0, u32 a1, u32 first, u32 second)) {
@@ -1195,24 +1196,24 @@ GT_FUNCTION(0x08AFB2E4u, func_08AFB2E4, Void, (Game &game, Ptr<u32> self)) {
     func_08B64654(game, self);
 }
 
-GT_FUNCTION(0x08AFB39Cu, func_08AFB39C, Word, (Game &game, Ptr<Object_08AFA5C0> self, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1)) {
+GT_FUNCTION(0x08AFB39Cu, func_08AFB39C, Word, (Game &game, Ptr<Object_08AFA5C0> self, u32 argument_1, u32 argument_2, u32 argument_3, u32 argument_4, u32 argument_5)) {
     {
         GT_FRAME(0x20u);
         func_08AFB360(game, pointer_cast<Object_08AFB068>(self));
         self->f0[0u].f0 = methods_08CD77F0;
         render::reset_textured_picture(game, self + 0x2Cu);
     }
-    return func_08AFAD8C(game, self, a1, a2, a3, t0, t1);
+    return func_08AFAD8C(game, self, argument_1, argument_2, argument_3, argument_4, argument_5);
 }
 
-GT_FUNCTION(0x08AFB428u, func_08AFB428, Word, (Game &game, Ptr<Object_08AFA5C0> self, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1)) {
+GT_FUNCTION(0x08AFB428u, func_08AFB428, Word, (Game &game, Ptr<Object_08AFA5C0> self, u32 argument_1, u32 argument_2, u32 argument_3, u32 argument_4, u32 argument_5)) {
     {
         GT_FRAME(0x20u);
         func_08AFB360(game, pointer_cast<Object_08AFB068>(self));
         self->f0[0u].f0 = methods_08CD77F0;
         render::reset_textured_picture(game, self + 0x2Cu);
     }
-    return func_08AFAD8C(game, self, a1, a2, a3, t0, t1);
+    return func_08AFAD8C(game, self, argument_1, argument_2, argument_3, argument_4, argument_5);
 }
 
 GT_FUNCTION(0x08AFB4B4u, func_08AFB4B4, Void, (Game &game, Ptr<Object_08AFA5C0> self)) {
@@ -1436,21 +1437,15 @@ GT_FUNCTION(0x08AFBF3Cu, func_08AFBF3C, Void, (Game &game)) {
     render::disable(game, 108u);
 }
 
-GT_FUNCTION(0x08AFBF8Cu, func_08AFBF8C, Float, (Game &game, Ptr<Vector3> a0, Ptr<Vector3> a1, Ptr<Vector3> a2)) {
-    const float p0 = a0->x;
-    const float p1 = a0->y;
-    const float p2 = a0->z;
-    const float q0 = a1->x;
-    const float q1 = a1->y;
-    const float q2 = a1->z;
-    const float r0 = a2->x;
-    const float r1 = a2->y;
-    const float r2 = a2->z;
-    const float x = p2 * q0 - q2 * p0;
-    const float y = p1 * q2 - p2 * q1;
-    const float z = q1 * p0 - p1 * q0;
-    const float partial = y * r0 + x * r1;
-    return partial + z * r2;
+// the triple product: (a x b) . c
+GT_FUNCTION(0x08AFBF8Cu, func_08AFBF8C, Float, (Game &game, Ptr<Vector3> a, Ptr<Vector3> b, Ptr<Vector3> c)) {
+    const float ax = a->x, ay = a->y, az = a->z;
+    const float bx = b->x, by = b->y, bz = b->z;
+    const float cx = c->x, cy = c->y, cz = c->z;
+    const float cross_y = az * bx - bz * ax;
+    const float cross_x = ay * bz - az * by;
+    const float cross_z = by * ax - ay * bx;
+    return cross_x * cx + cross_y * cy + cross_z * cz;
 }
 
 } // namespace gt::game

@@ -204,14 +204,14 @@ GT_FUNCTION(0x08B70F70u, func_08B70F70, Word, (Game &game, Ptr<Object_08B70F70> 
     return out;
 }
 
-// Copies a0-a3 into the 0x20-byte frame and calls 0x08B72564(frame).
-GT_FUNCTION(0x08B72004u, func_08B72004, Float, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+// Copies the four words into the 0x20-byte frame and calls 0x08B72564(frame).
+GT_FUNCTION(0x08B72004u, func_08B72004, Float, (Game &game, u32 first, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B72564, local_0, 0u);
-    local_0.f0 = a0;
-    local_0.f4 = a1;
-    local_0.f8 = a2;
-    local_0.fC = a3;
+    local_0.f0 = first;
+    local_0.f4 = second;
+    local_0.f8 = third;
+    local_0.fC = fourth;
     return func_08B72564(game, &local_0);
 }
 

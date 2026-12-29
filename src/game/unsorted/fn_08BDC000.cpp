@@ -181,9 +181,9 @@ GT_FUNCTION(0x08BDCA14u, func_08BDCA14, Word, (Game &)) {
 }
 
 // func_0891A7CC with other constants:
-GT_FUNCTION(0x08BDCA1Cu, func_08BDCA1C, Void, (Game &game, Ptr<Object_08BDCA1C> a0, float f0, float f1)) {
-    a0->f88 = bits_of(f1);
-    a0->f84 = bits_of(f0);
+GT_FUNCTION(0x08BDCA1Cu, func_08BDCA1C, Void, (Game &game, Ptr<Object_08BDCA1C> self, float value_at_84, float value_at_88)) {
+    self->f88 = bits_of(value_at_88);
+    self->f84 = bits_of(value_at_84);
 }
 
 GT_FUNCTION(0x08BDCA28u, func_08BDCA28, Void, (Game &)) {

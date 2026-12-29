@@ -121,12 +121,12 @@ GT_FUNCTION(0x088E6F94u, func_088E6F94, Word, (Game &game, Ptr<Object_088DE24C_2
     return result;
 }
 
-// Stores a1 at +0, a2 at +4, a3 at +8 and t0 at +0xC of the object at a0.
-GT_FUNCTION(0x088E7790u, func_088E7790, Void, (Game &game, Ptr<Object_088E7790> self, Ptr<Object_08865F04_2> a1, Ptr<Object_08861CB0_1> a2, Ptr<Object_0888B208> a3, Ptr<Object_088CEF14_4> a4)) {
-    self->f0 = a1;
-    self->f4 = a2;
-    self->f8 = a3;
-    self->fC = a4;
+// Stores the four pointers in `self`, in order.
+GT_FUNCTION(0x088E7790u, func_088E7790, Void, (Game &game, Ptr<Object_088E7790> self, Ptr<Object_08865F04_2> first, Ptr<Object_08861CB0_1> second, Ptr<Object_0888B208> third, Ptr<Object_088CEF14_4> fourth)) {
+    self->f0 = first;
+    self->f4 = second;
+    self->f8 = third;
+    self->fC = fourth;
 }
 
 } // namespace gt::game

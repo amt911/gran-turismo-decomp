@@ -440,22 +440,20 @@ GT_FUNCTION(0x089C17B4u, func_089C17B4, Word, (Game &game, u32 initialise, u32 p
     return entry(&g_08CF4DAC, text_08CA6130, pointer_cast<Object_089C17B4_source_entry>(method_08C8CB1C), 0x0u);
 }
 
-// Copies the 4-float vector at a1 into a0+0x90 unless a1 already points there, then stores f12 at
-// a0+0xA0; v0 = a0+0x90.
-GT_FUNCTION(0x089C19E8u, func_089C19E8, Void, (Game &game, Ptr<Object_089C172C> a0, Ptr<Vector4> a1, float f0)) {
-    const Ptr<Object_089C1A1C_1> dest = address_of(a0->f90);
-    if (dest != a1) {
-        const Ptr<Vector4> source = a1;
+// Copies the 4-float vector at `source` into self+0x90 unless `source` already points there, then stores `factor` at self+0xA0.
+GT_FUNCTION(0x089C19E8u, func_089C19E8, Void, (Game &game, Ptr<Object_089C172C> self, Ptr<Vector4> source, float factor)) {
+    const Ptr<Object_089C1A1C_1> destination = address_of(self->f90);
+    if (destination != source) {
         const float x = source->x;
         const float w = source->w;
         const float y = source->y;
         const float z = source->z;
-        bits(a0->f90.f0) = bits_of(x);
-        bits(dest->fC) = bits_of(w);
-        bits(dest->f4) = bits_of(y);
-        bits(dest->f8) = bits_of(z);
+        bits(self->f90.f0) = bits_of(x);
+        bits(destination->fC) = bits_of(w);
+        bits(destination->f4) = bits_of(y);
+        bits(destination->f8) = bits_of(z);
     }
-    bits(a0->fA0) = bits_of(f0);
+    bits(self->fA0) = bits_of(factor);
 }
 
 // 0x089C1A1C (a0 = the object, a1 = a source box, f12 = a value): the object's word +0xCC is cleared; unless a1 is the object's box at +0xB0
@@ -565,22 +563,19 @@ GT_FUNCTION(0x089C1D64u, func_089C1D64, Void, (Game &game, Ptr<Object_089C172C> 
     block3->z = -1.0f;
 }
 
-GT_FUNCTION(0x089C1FDCu, func_089C1FDC, Void, (Game &game, Ptr<float> a0, Ptr<float> a1, float f0, float f1)) {
-    float kept_f0 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = *a0;
-    kept_f0 = *a1;
-    const bool same = kept_f1 == kept_f0;
-    const float next_f0 = hot::psp_mul(f0, f1);
-    if (same) return;
-    kept_f0 = kept_f1 + next_f0;
-    kept_f1 = std::bit_cast<float>(bits_of(next_f0) & 0x7FFFFFFFu);
-    bits(*a0) = bits_of(kept_f0);
-    kept_f2 = *a1;
-    kept_f0 = kept_f2 - kept_f0;
-    kept_f0 = std::bit_cast<float>(bits_of(kept_f0) & 0x7FFFFFFFu);
-    if (kept_f0 <= kept_f1) bits(*a0) = bits_of(kept_f2);
+// moves `value` by factor * strength, and puts it on `target` when that is no farther than the size of the step
+GT_FUNCTION(0x089C1FDCu, func_089C1FDC, Void, (Game &game, Ptr<float> value, Ptr<float> target, float factor, float strength)) {
+    const float start = *value;
+    const float goal = *target;
+    const bool arrived = start == goal;
+    const float step = hot::psp_mul(factor, strength);
+    if (arrived) return;
+    const float moved = start + step;
+    const float step_size = std::bit_cast<float>(bits_of(step) & 0x7FFFFFFFu);
+    bits(*value) = bits_of(moved);
+    const float end = *target;
+    const float distance = std::bit_cast<float>(bits_of(end - moved) & 0x7FFFFFFFu);
+    if (distance <= step_size) bits(*value) = bits_of(end);
 }
 
 // --- 0x089C2278: MMoveActor::resetGeometry (adhoc native, registrar 0x383108) ---

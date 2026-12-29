@@ -683,17 +683,17 @@ GT_FUNCTION(0x08A2240Cu, func_08A2240C, Void, (Game &game, u32 out, u32 n, Ptr<O
 }
 
 // Calls 08A22CF0 with the table at 08CAAAC0 and its 16 entries.
-GT_FUNCTION(0x08A22E08u, func_08A22E08, Void, (Game &game, u32 a0, u32 a1, u32 a2, Ptr<Object_08A22CF0_3> a3)) {
-    func_08A22CF0(game, a0, a1, a2, a3, text_08CAAAC0, 0x10u);
+GT_FUNCTION(0x08A22E08u, func_08A22E08, Void, (Game &game, u32 out, u32 second, u32 count, Ptr<Object_08A22CF0_3> holder)) {
+    func_08A22CF0(game, out, second, count, holder, text_08CAAAC0, 0x10u);
 }
 
 // func_08A22E08 with other constants:
-GT_FUNCTION(0x08A22E18u, func_08A22E18, Void, (Game &game, u32 a0, u32 a1, u32 a2, Ptr<Object_08A22CF0_3> a3)) {
-    func_08A22CF0(game, a0, a1, a2, a3, text_08CAAAC0, 0xCu);
+GT_FUNCTION(0x08A22E18u, func_08A22E18, Void, (Game &game, u32 out, u32 second, u32 count, Ptr<Object_08A22CF0_3> holder)) {
+    func_08A22CF0(game, out, second, count, holder, text_08CAAAC0, 0xCu);
 }
 
-GT_FUNCTION(0x08A22E28u, func_08A22E28, Void, (Game &game, u32 a0, u32 a1, u32 a2, Ptr<Object_08A22CF0_3> a3)) {
-    func_08A22CF0(game, a0, a1, a2, a3, text_08CAAAC0, 0x4u);
+GT_FUNCTION(0x08A22E28u, func_08A22E28, Void, (Game &game, u32 out, u32 second, u32 count, Ptr<Object_08A22CF0_3> holder)) {
+    func_08A22CF0(game, out, second, count, holder, text_08CAAAC0, 0x4u);
 }
 
 // When count > 0: reads the current record's settings and writes four text fields and one float field of the panel.

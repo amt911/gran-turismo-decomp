@@ -330,39 +330,38 @@ GT_FUNCTION(0x08B48EACu, UnitSystem_get_velocity_for_display, Float, (Game &game
     return value;
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// ---------------------------------------------------------------------------------------------------------------------
-// 0x08B49014 (a0 = object, f12/f13 = floats): 0x08B48FA0(object, f13) answers a float; the object's mode at +0x10
-// (1/2 -> one scale, 3/4 -> another, else a third) then picks a small integer through clamped float ranges.
-GT_FUNCTION(0x08B49014u, func_08B49014, Word, (Game &game, Ptr<Object_08B48FA0> self, float f20, float f1_given)) {
+// func_08B48FA0(self, input) answers a float, the reference. The mode at self + 0x10 then picks how a whole number up to 999 is
+// made: modes 3 and 4 from a million times the reference over `amount`, the others from a hundredth of `amount` over the
+// reference (modes 1 and 2 scale `amount` first).
+GT_FUNCTION(0x08B49014u, func_08B49014, Word, (Game &game, Ptr<Object_08B48FA0> self, float amount, float input)) {
     GT_FRAME(0x20u);
-    const float f1 = func_08B48FA0(game, self, f1_given);
+    const float reference = func_08B48FA0(game, self, input);
 
-    auto limit_c = [&](float f12) -> u32 {
-        if (f12 < float_of(0x3C23D70Au)) return 0u;
-        if (f1 < float_of(0x358637BDu)) return 0x3E7u;
-        const float value = (f12 * float_of(0x3C23D70Au)) / f1;
-        const s32 truncated = gt::trunc_word(value);
-        if (float_of(0x4479C000u) < value) return 0x3E7u;
-        return static_cast<u32>(truncated);
+    auto amount_over_reference = [&](float scaled_amount) -> u32 {
+        if (scaled_amount < float_of(0x3C23D70Au)) return 0u;
+        if (reference < float_of(0x358637BDu)) return 0x3E7u;
+        const float quotient = (scaled_amount * float_of(0x3C23D70Au)) / reference;
+        const s32 whole = gt::trunc_word(quotient);
+        if (float_of(0x4479C000u) < quotient) return 0x3E7u;
+        return static_cast<u32>(whole);
     };
-    auto limit_b = [&]() -> u32 {
-        if (f20 < float_of(0x3A83126Fu)) return 0x3E7u;
-        const float value = hot::psp_mul(f1, float_of(0x49742400u)) / f20;
-        const s32 truncated = gt::trunc_word(value);
-        if (float_of(0x4479C000u) <= value) return 0x3E7u;
-        return static_cast<u32>(truncated);
+    auto reference_over_amount = [&]() -> u32 {
+        if (amount < float_of(0x3A83126Fu)) return 0x3E7u;
+        const float quotient = hot::psp_mul(reference, float_of(0x49742400u)) / amount;
+        const s32 whole = gt::trunc_word(quotient);
+        if (float_of(0x4479C000u) <= quotient) return 0x3E7u;
+        return static_cast<u32>(whole);
     };
 
     const s32 mode = static_cast<s32>(self->f10);
     if (mode == 2 || mode == 1) {
-        return limit_c(hot::psp_mul(f20, float_of(0x3F1F136Au)));
+        return amount_over_reference(hot::psp_mul(amount, float_of(0x3F1F136Au)));
     } else if (mode < 3) {
-        return limit_c(f20);
+        return amount_over_reference(amount);
     } else if (mode < 5) {
-        return limit_b();
+        return reference_over_amount();
     } else {
-        return limit_c(f20);
+        return amount_over_reference(amount);
     }
 }
 
@@ -831,17 +830,19 @@ GT_FUNCTION(0x08B4A82Cu, func_08B4A82C, Void, (Game &game, Ptr<Vector3> d, Ptr<V
     d->z = hot::psp_mul(ax(), by()) - hot::psp_mul(ay(), bx());
 }
 
-GT_FUNCTION(0x08B4A890u, func_08B4A890, Void, (Game &game, Ptr<float> a0, Ptr<float> a1, Ptr<float> a2)) {
-    for (u32 i = 0; i < 4u; ++i) a0[i] = a1[i] + a2[i];
+// out = first + second, four floats component by component
+GT_FUNCTION(0x08B4A890u, func_08B4A890, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
+    for (u32 i = 0; i < 4u; ++i) out[i] = first[i] + second[i];
 }
 
-GT_FUNCTION(0x08B4A8D4u, func_08B4A8D4, Void, (Game &game, Ptr<float> a0, Ptr<float> a1, Ptr<float> a2)) {
-    for (u32 i = 0; i < 4u; ++i) a0[i] = a1[i] - a2[i];
+// out = first - second, four floats component by component
+GT_FUNCTION(0x08B4A8D4u, func_08B4A8D4, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
+    for (u32 i = 0; i < 4u; ++i) out[i] = first[i] - second[i];
 }
 
-// func_08B4A918(d4, a4, b4): d = a * b component by component.
-GT_FUNCTION(0x08B4A918u, func_08B4A918, Void, (Game &game, Ptr<float> a0, Ptr<float> a1, Ptr<float> a2)) {
-    for (u32 i = 0; i < 4u; ++i) a0[i] = hot::psp_mul(a1[i], a2[i]);
+// out = first * second, four floats component by component
+GT_FUNCTION(0x08B4A918u, func_08B4A918, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
+    for (u32 i = 0; i < 4u; ++i) out[i] = hot::psp_mul(first[i], second[i]);
 }
 
 // Component-wise division of two 4-float vectors.
@@ -858,28 +859,30 @@ GT_FUNCTION(0x08B4A9A0u, func_08B4A9A0, Float, (Game &game, Ptr<Vector3> a0, Ptr
     return sum + hot::psp_mul(a0->z, a1->z);
 }
 
-// func_08B4A9D0(d3, a3, b3): d = a x b (the cross product); the loads and stores interleave as in the original (d may overlap a or b).
+// d = a x b (the cross product); the loads and stores interleave as in the original (d may overlap a or b).
 GT_FUNCTION(0x08B4A9D0u, func_08B4A9D0, Void, (Game &game, Ptr<Vector3> d, Ptr<Vector3> a, Ptr<Vector3> b)) {
     {
-        const float b2 = b->z, b1 = b->y, a1 = a->y, a2 = a->z;
-        d->x = hot::psp_mul(a1, b2) - hot::psp_mul(a2, b1);
+        const float bz = b->z, by = b->y, ay = a->y, az = a->z;
+        d->x = hot::psp_mul(ay, bz) - hot::psp_mul(az, by);
     }
     {
-        const float b0 = b->x, b2 = b->z, a2 = a->z, a0 = a->x;
-        d->y = hot::psp_mul(a2, b0) - hot::psp_mul(a0, b2);
+        const float bx = b->x, bz = b->z, az = a->z, ax = a->x;
+        d->y = hot::psp_mul(az, bx) - hot::psp_mul(ax, bz);
     }
     {
-        const float a1 = a->y, b0 = b->x, a0 = a->x, b1 = b->y;
-        d->z = hot::psp_mul(a0, b1) - hot::psp_mul(a1, b0);
+        const float ay = a->y, bx = b->x, ax = a->x, by = b->y;
+        d->z = hot::psp_mul(ax, by) - hot::psp_mul(ay, bx);
     }
 }
 
-GT_FUNCTION(0x08B4AA34u, func_08B4AA34, Void, (Game &game, Ptr<float> a0, Ptr<float> a1, Ptr<float> a2)) {
-    for (u32 i = 0; i < 3u; ++i) a0[i] = a1[i] + a2[i];
+// out = first + second, for three components
+GT_FUNCTION(0x08B4AA34u, func_08B4AA34, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
+    for (u32 i = 0; i < 3u; ++i) out[i] = first[i] + second[i];
 }
 
-GT_FUNCTION(0x08B4AA68u, func_08B4AA68, Void, (Game &game, Ptr<float> a0, Ptr<float> a1, Ptr<float> a2)) {
-    for (u32 i = 0; i < 3u; ++i) a0[i] = a1[i] - a2[i];
+// out = first - second, for three components
+GT_FUNCTION(0x08B4AA68u, func_08B4AA68, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
+    for (u32 i = 0; i < 3u; ++i) out[i] = first[i] - second[i];
 }
 
 // Component-wise product of two 3-vectors.
@@ -937,12 +940,14 @@ GT_FUNCTION(0x08B4ABECu, func_08B4ABEC, Float, (Game &game, Ptr<Object_088AB868_
     return hot::psp_mul(ax, by) - hot::psp_mul(ay, bx);
 }
 
-GT_FUNCTION(0x08B4AC0Cu, func_08B4AC0C, Void, (Game &game, Ptr<float> a0, Ptr<float> a1, Ptr<float> a2)) {
-    for (u32 i = 0; i < 2u; ++i) a0[i] = a1[i] + a2[i];
+// out = first + second, for two components
+GT_FUNCTION(0x08B4AC0Cu, func_08B4AC0C, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
+    for (u32 i = 0; i < 2u; ++i) out[i] = first[i] + second[i];
 }
 
-GT_FUNCTION(0x08B4AC30u, func_08B4AC30, Void, (Game &game, Ptr<float> a0, Ptr<float> a1, Ptr<float> a2)) {
-    for (u32 i = 0; i < 2u; ++i) a0[i] = a1[i] - a2[i];
+// out = first - second, for two components
+GT_FUNCTION(0x08B4AC30u, func_08B4AC30, Void, (Game &game, Ptr<float> out, Ptr<float> first, Ptr<float> second)) {
+    for (u32 i = 0; i < 2u; ++i) out[i] = first[i] - second[i];
 }
 
 // func_08B4AC54(out, a, b): out = (a.x * b.x, a.y * b.y); each component is stored before the next is loaded.
@@ -1003,15 +1008,15 @@ GT_FUNCTION(0x08B4AD10u, func_08B4AD10, Void, (Game &game, Ptr<Object_08B4AD10> 
     out->f4 = y;
 }
 
-// func_08B4AD64(a0, a1, a2): copies the two floats at a2 to the stack and calls func_08B4AD10(a0, a1, the copy). v0 = its v0.
-GT_FUNCTION(0x08B4AD64u, func_08B4AD64, Void, (Game &game, Ptr<Object_08B4AD10> a0, Ptr<Object_08B4AD10_1> a1, Ptr<Object_089C5148_3> a2)) {
+// Calls func_08B4AD10 with a copy, on the stack, of the two floats at `pair`.
+GT_FUNCTION(0x08B4AD64u, func_08B4AD64, Void, (Game &game, Ptr<Object_08B4AD10> out, Ptr<Object_08B4AD10_1> vec, Ptr<Object_089C5148_3> pair)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B4AD10_2, local_0, 0u);
-    const u32 second = bits(a2->f4);
-    const u32 first = bits(a2->f0);
+    const u32 second = bits(pair->f4);
+    const u32 first = bits(pair->f0);
     bits(local_0.f4) = second;
     bits(local_0.f0) = first;
-    func_08B4AD10(game, a0, a1, &local_0);
+    func_08B4AD10(game, out, vec, &local_0);
 }
 
 // func_08B4AD90(a0, a1, v): copies the two floats of v to a frame and calls func_08B4AC9C(a0, a1, frame).
@@ -1089,179 +1094,143 @@ GT_FUNCTION(0x08B4B074u, func_08B4B074, Void, (Game &game, Ptr<Vector4> quaterni
     out->f14 = wx + yz;
 }
 
-// func_08B4B114(quaternion = a0, out = a1, t = f12-f14): the 4x4 matrix of the quaternion {x, y, z, w} (a0[0..3]) with the translation (f12, f13, f14) in the last row, written to out in the order of the
-// original (the fourth column is 0, 0, 0, 1). The temporaries keep the asm's register names.
+// The 4x4 matrix of the quaternion {x, y, z, w} with the translation in the last row, written to `out` (the fourth column is 0, 0, 0, 1).
 // Branches: none, the function is straight-line.
-GT_FUNCTION(0x08B4B114u, func_08B4B114, Void, (Game &game, Ptr<Object_0888233C_1> quaternion, Ptr<Object_08B4B114_1> out, float f0_given, float f1_given, float f2_given)) {
-    const float f2 = quaternion->f8, f1 = quaternion->f4;
-    float f5 = quaternion->f0;
-    const float f7 = f2 + f2, f6 = f1 + f1;
-    float f0 = f5 + f5;
-    const float f3 = quaternion->fC;
-    const float f16 = hot::psp_mul(f2, f7);
-    const float f11 = hot::psp_mul(f1, f6);
-    f5 = hot::psp_mul(f5, f0);
-    const float f8 = 1.0f;
-    const float f15 = hot::psp_mul(f0, f3);
-    const float f7b = hot::psp_mul(f3, f7);
-    float f1b = hot::psp_mul(f0, f1);
-    const float f3b = hot::psp_mul(f3, f6);
-    f0 = hot::psp_mul(f0, f2);
-    float f9 = f8 - f16;
-    float f2b = hot::psp_mul(f2, f6);
-    float f10 = f8 - f5;
-    float f4 = f8 - f11;
-    const float f6b = f1b + f7b;
-    const float f17 = f0 - f3b;
-    const float f18 = f15 + f2b;
-    f10 = f10 - f11;
-    f4 = f4 - f16;
-    f9 = f9 - f5;
-    f1b = f1b - f7b;
-    f0 = f0 + f3b;
-    f2b = f2b - f15;
-    out->f3C = f8;
-    out->f0 = f4;
-    out->f10 = f1b;
-    out->f20 = f0;
-    out->f30 = f0_given;
-    out->f4 = f6b;
-    out->f14 = f9;
-    out->f24 = f2b;
-    out->f34 = f1_given;
-    out->f8 = f17;
-    out->f18 = f18;
-    out->f28 = f10;
-    out->f38 = f2_given;
+GT_FUNCTION(0x08B4B114u, func_08B4B114, Void, (Game &game, Ptr<Object_0888233C_1> quaternion, Ptr<Object_08B4B114_1> out, float translation_x, float translation_y, float translation_z)) {
+    const float qz = quaternion->f8, qy = quaternion->f4, qx = quaternion->f0;
+    const float z2 = qz + qz, y2 = qy + qy, x2 = qx + qx;
+    const float qw = quaternion->fC;
+    // the doubled products of the components
+    const float zz = hot::psp_mul(qz, z2), yy = hot::psp_mul(qy, y2), xx = hot::psp_mul(qx, x2);
+    const float one = 1.0f;
+    const float xw = hot::psp_mul(x2, qw), zw = hot::psp_mul(qw, z2), xy = hot::psp_mul(x2, qy);
+    const float yw = hot::psp_mul(qw, y2), xz = hot::psp_mul(x2, qz);
+    const float one_zz = one - zz;
+    const float yz = hot::psp_mul(qz, y2);
+    const float one_xx = one - xx, one_yy = one - yy;
+    // the elements of the rotation, by row and column of `out`
+    const float m01 = xy + zw, m02 = xz - yw, m12 = xw + yz;
+    const float m22 = one_xx - yy, m00 = one_yy - zz, m11 = one_zz - xx;
+    const float m10 = xy - zw, m20 = xz + yw, m21 = yz - xw;
+    out->f3C = one;
+    out->f0 = m00;
+    out->f10 = m10;
+    out->f20 = m20;
+    out->f30 = translation_x;
+    out->f4 = m01;
+    out->f14 = m11;
+    out->f24 = m21;
+    out->f34 = translation_y;
+    out->f8 = m02;
+    out->f18 = m12;
+    out->f28 = m22;
+    out->f38 = translation_z;
     out->fC = 0u;
     out->f1C = 0u;
     out->f2C = 0u;
 }
 
-// func_08B4B114 with other constants:
-GT_FUNCTION(0x08B4B1D0u, func_08B4B1D0, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<Object_08B4B1D0_1> out, float f0_given, float f1_given, float f2_given)) {
-    const float f2 = quaternion->z, f1 = quaternion->y;
-    float f5 = quaternion->x;
-    const float f7 = f2 + f2, f6 = f1 + f1;
-    float f0 = f5 + f5;
-    const float f3 = quaternion->w;
-    const float f16 = hot::psp_mul(f2, f7);
-    const float f11 = hot::psp_mul(f1, f6);
-    f5 = hot::psp_mul(f5, f0);
-    const float f8 = 1.0f;
-    const float f15 = hot::psp_mul(f0, f3);
-    const float f7b = hot::psp_mul(f3, f7);
-    float f1b = hot::psp_mul(f0, f1);
-    const float f3b = hot::psp_mul(f3, f6);
-    f0 = hot::psp_mul(f0, f2);
-    float f9 = f8 - f16;
-    float f2b = hot::psp_mul(f2, f6);
-    float f10 = f8 - f5;
-    float f4 = f8 - f11;
-    const float f6b = f1b + f7b;
-    const float f17 = f0 - f3b;
-    const float f18 = f15 + f2b;
-    f10 = f10 - f11;
-    f4 = f4 - f16;
-    f9 = f9 - f5;
-    f1b = f1b - f7b;
-    f0 = f0 + f3b;
-    f2b = f2b - f15;
-    out->f3C = f8;
-    out->f0 = f4;
-    out->f10 = f1b;
-    out->f20 = f0;
-    out->f30 = f0_given;
-    out->f4 = f6b;
-    out->f14 = f9;
-    out->f24 = f2b;
-    out->f34 = f1_given;
-    out->f8 = f17;
-    out->f18 = f18;
-    out->f28 = f10;
-    out->f38 = f2_given;
+// The 4x4 matrix of a quaternion with a translation in the last row, as func_08B4B114 makes it, for other types.
+GT_FUNCTION(0x08B4B1D0u, func_08B4B1D0, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<Object_08B4B1D0_1> out, float translation_x, float translation_y, float translation_z)) {
+    const float qz = quaternion->z, qy = quaternion->y, qx = quaternion->x;
+    const float z2 = qz + qz, y2 = qy + qy, x2 = qx + qx;
+    const float qw = quaternion->w;
+    // the doubled products of the components
+    const float zz = hot::psp_mul(qz, z2), yy = hot::psp_mul(qy, y2), xx = hot::psp_mul(qx, x2);
+    const float one = 1.0f;
+    const float xw = hot::psp_mul(x2, qw), zw = hot::psp_mul(qw, z2), xy = hot::psp_mul(x2, qy);
+    const float yw = hot::psp_mul(qw, y2), xz = hot::psp_mul(x2, qz);
+    const float one_zz = one - zz;
+    const float yz = hot::psp_mul(qz, y2);
+    const float one_xx = one - xx, one_yy = one - yy;
+    // the elements of the rotation, by row and column of `out`
+    const float m01 = xy + zw, m02 = xz - yw, m12 = xw + yz;
+    const float m22 = one_xx - yy, m00 = one_yy - zz, m11 = one_zz - xx;
+    const float m10 = xy - zw, m20 = xz + yw, m21 = yz - xw;
+    out->f3C = one;
+    out->f0 = m00;
+    out->f10 = m10;
+    out->f20 = m20;
+    out->f30 = translation_x;
+    out->f4 = m01;
+    out->f14 = m11;
+    out->f24 = m21;
+    out->f34 = translation_y;
+    out->f8 = m02;
+    out->f18 = m12;
+    out->f28 = m22;
+    out->f38 = translation_z;
     out->fC = 0u;
     out->f1C = 0u;
     out->f2C = 0u;
 }
 
 // Quaternion to a 4x4 matrix whose fourth row is (0, 0, 0, 1).
-GT_FUNCTION(0x08B4B28Cu, func_08B4B28C, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<Object_08B4B28C_1> out, float f0, float f1, float f2)) {
+GT_FUNCTION(0x08B4B28Cu, func_08B4B28C, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<Object_08B4B28C_1> out, float fourth_x, float fourth_y, float fourth_z)) {
     const float z = quaternion->z, y = quaternion->y, x = quaternion->x;
-    const float z2 = z + z, y2 = y + y, x2 = x + x;
+    const float two_z = z + z, two_y = y + y, two_x = x + x;
     const float w = quaternion->w;
-    const float zz = hot::psp_mul(z, z2), yy = hot::psp_mul(y, y2), xx = hot::psp_mul(x, x2);
-    const float xw = hot::psp_mul(x2, w), zw = hot::psp_mul(w, z2), xy = hot::psp_mul(x2, y);
-    const float yw = hot::psp_mul(w, y2), xz = hot::psp_mul(x2, z), yz = hot::psp_mul(z, y2);
+    const float zz = hot::psp_mul(z, two_z), yy = hot::psp_mul(y, two_y), xx = hot::psp_mul(x, two_x);
+    const float xw = hot::psp_mul(two_x, w), zw = hot::psp_mul(w, two_z), xy = hot::psp_mul(two_x, y);
+    const float yw = hot::psp_mul(w, two_y), xz = hot::psp_mul(two_x, z), yz = hot::psp_mul(z, two_y);
     out->f3C = 1.0f;
     out->f0 = (1.0f - yy) - zz;
     out->f4 = xy - zw;
     out->f8 = xz + yw;
-    out->fC = f0;
+    out->fC = fourth_x;
     out->f10 = xy + zw;
     out->f14 = (1.0f - zz) - xx;
     out->f18 = yz - xw;
-    out->f1C = f1;
+    out->f1C = fourth_y;
     out->f20 = xz - yw;
     out->f24 = xw + yz;
     out->f28 = (1.0f - xx) - yy;
-    out->f2C = f2;
+    out->f2C = fourth_z;
     out->f30 = 0u;
     out->f34 = 0u;
     out->f38 = 0u;
 }
 
 // Quaternion to a 3x3 rotation with the translation in the fourth words.
-GT_FUNCTION(0x08B4B348u, func_08B4B348, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<Object_08B4B348_1> out, float f0, float f1, float f2)) {
+GT_FUNCTION(0x08B4B348u, func_08B4B348, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<Object_08B4B348_1> out, float translation_x, float translation_y, float translation_z)) {
     const float z = quaternion->z, y = quaternion->y, x = quaternion->x;
-    const float z2 = z + z, y2 = y + y, x2 = x + x;
+    const float two_z = z + z, two_y = y + y, two_x = x + x;
     const float w = quaternion->w;
-    const float zz = hot::psp_mul(z, z2), yy = hot::psp_mul(y, y2), xx = hot::psp_mul(x, x2);
-    const float xw = hot::psp_mul(x2, w), zw = hot::psp_mul(w, z2), xy = hot::psp_mul(x2, y);
-    const float yw = hot::psp_mul(w, y2), xz = hot::psp_mul(x2, z), yz = hot::psp_mul(z, y2);
-    out->f2C = f2;
+    const float zz = hot::psp_mul(z, two_z), yy = hot::psp_mul(y, two_y), xx = hot::psp_mul(x, two_x);
+    const float xw = hot::psp_mul(two_x, w), zw = hot::psp_mul(w, two_z), xy = hot::psp_mul(two_x, y);
+    const float yw = hot::psp_mul(w, two_y), xz = hot::psp_mul(two_x, z), yz = hot::psp_mul(z, two_y);
+    out->f2C = translation_z;
     out->f0 = (1.0f - yy) - zz;
     out->fC = xy - zw;
     out->f18 = xz + yw;
-    out->f24 = f0;
+    out->f24 = translation_x;
     out->f4 = xy + zw;
     out->f10 = (1.0f - zz) - xx;
     out->f1C = yz - xw;
-    out->f28 = f1;
+    out->f28 = translation_y;
     out->f8 = xz - yw;
     out->f14 = xw + yz;
     out->f20 = (1.0f - xx) - yy;
 }
 
 // Writes a 4x4 matrix derived from a quaternion (x, y, z, w) to the output.
-GT_FUNCTION(0x08B4B3F4u, func_08B4B3F4, Void, (Game &game, Ptr<Vector4> q, Ptr<Object_08B4B3F4_1> out, float f0, float f1, float f2)) {
-    const float x = q->x;
-    const float y = q->y;
-    const float z = q->z;
-    const float w = q->w;
-    const float x2 = x + x;
-    const float y2 = y + y;
-    const float z2 = z + z;
-    const float xx = hot::psp_mul(x, x2);
-    const float yy = hot::psp_mul(y, y2);
-    const float zz = hot::psp_mul(z, z2);
-    const float xw = hot::psp_mul(x2, w);
-    const float wy = hot::psp_mul(w, y2);
-    const float xy = hot::psp_mul(x2, y);
-    const float wz = hot::psp_mul(w, z2);
-    const float xz = hot::psp_mul(x2, z);
-    const float yz = hot::psp_mul(z, y2);
+GT_FUNCTION(0x08B4B3F4u, func_08B4B3F4, Void, (Game &game, Ptr<Vector4> q, Ptr<Object_08B4B3F4_1> out, float fourth_x, float fourth_y, float fourth_z)) {
+    const float x = q->x, y = q->y, z = q->z, w = q->w;
+    const float two_x = x + x, two_y = y + y, two_z = z + z;
+    const float xx = hot::psp_mul(x, two_x), yy = hot::psp_mul(y, two_y), zz = hot::psp_mul(z, two_z);
+    const float xw = hot::psp_mul(two_x, w), yw = hot::psp_mul(w, two_y), xy = hot::psp_mul(two_x, y);
+    const float zw = hot::psp_mul(w, two_z), xz = hot::psp_mul(two_x, z), yz = hot::psp_mul(z, two_y);
     const float one = std::bit_cast<float>(0x3F800000u);
-    out->f2C = f2;
+    out->f2C = fourth_z;
     out->f0 = one - yy - zz;
-    out->f4 = xy - wz;
-    out->f8 = xz + wy;
-    out->fC = f0;
-    out->f10 = xy + wz;
+    out->f4 = xy - zw;
+    out->f8 = xz + yw;
+    out->fC = fourth_x;
+    out->f10 = xy + zw;
     out->f14 = one - zz - xx;
     out->f18 = yz - xw;
-    out->f1C = f1;
-    out->f20 = xz - wy;
+    out->f1C = fourth_y;
+    out->f20 = xz - yw;
     out->f24 = xw + yz;
     out->f28 = one - xx - yy;
 }

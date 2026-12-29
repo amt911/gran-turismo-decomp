@@ -396,8 +396,8 @@ GT_FUNCTION(0x088B199Cu, func_088B199C, Word, (Game &game, Ptr<Object_088B199C> 
     return a0->f4->f324;
 }
 
-GT_FUNCTION(0x088B19A8u, func_088B19A8, Word, (Game &game, Ptr<Object_088984E4> self, u32 a1, u32 a2, float f0)) {
-    return func_088B17A8(game, self->f4, a1, a2, f0);
+GT_FUNCTION(0x088B19A8u, func_088B19A8, Word, (Game &game, Ptr<Object_088984E4> self, u32 source, u32 count, float scale)) {
+    return func_088B17A8(game, self->f4, source, count, scale);
 }
 
 GT_FUNCTION(0x088B19B0u, func_088B19B0, Word, (Game &game, Ptr<Object_088984E4> self, u32 value)) {
@@ -781,11 +781,11 @@ GT_FUNCTION(0x088B2DB0u, func_088B2DB0, Word, (Game &game, Ptr<Object_088B16E0> 
     return func_088B4F3C(game, table->f0 + (static_cast<u32>(index) << 10), value);
 }
 
-// func_088B2E4C(this) -> func_088B2DB0(the object at +0x4).
-GT_FUNCTION(0x088B2E4Cu, func_088B2E4C, Word, (Game &game, Ptr<Object_088984E4> a0, u32 a1, Ptr<Object_088B2DB0_2> a2)) {
-    const Ptr<Object_088B16E0> object = a0->f4;
+// func_088B2E4C(self) -> func_088B2DB0(the object at +0x4).
+GT_FUNCTION(0x088B2E4Cu, func_088B2E4C, Word, (Game &game, Ptr<Object_088984E4> self, u32 index, Ptr<Object_088B2DB0_2> value)) {
+    const Ptr<Object_088B16E0> object = self->f4;
     GT_FRAME(0x10u);
-    return func_088B2DB0(game, object, a1, a2);
+    return func_088B2DB0(game, object, index, value);
 }
 
 // --- 0x088B2E68: constructor of a fixed-capacity pool (a0 this, a1 capacity, a2 owner) ---------------------------------

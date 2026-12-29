@@ -96,113 +96,102 @@ GT_FUNCTION(0x08948CD4u, func_08948CD4, Void, (Game &game, Ptr<Object_08948CD4> 
     self->f12 = 0u;
 }
 
-// func_089491A0(self; f12 = t; f0 result): per-frame smoothing of a gauge. s = self[8] (the state record), r = self[0xC] + 0x170, k = func_0895549C(self) (f22). When the float r[0xFC] equals 0.0f: s[0x584] = s[0x59C] = t and the byte s[0x736] = 0, then the last step with f12 = t. Otherwise m = func_0894C240(r, s.h[0x58E], s.h[0x58E], sp) and, with d = s.h[0x58E] * s[0x584] / m, the two halfwords s.h[0x588 + 2 * i] move by trunc(k * (d - s.h[0x588 + 2 * i]) * r[0xEC + 4 * i]) (clamped to 0 when negative; skipped when r[0xE4 + 4 * i] is 0.0f), for i = 0, 1. Then q = t * func_0894C240(r, s.h[0x588], s.h[0x58A], sp), g = max(s.h[0x58E] * 2^-12 * -0.25f + 0.5f, 0.0625f), s[0x5A0] = 0 and s[0x5A4] = (q + g * (1.0f - t) + s[0x5A4]) * 0.5f; by the byte s[0x57B]: 0 sets it to 1 and s[0x5A0] = max(s[0x584] - 0.8f, 0.0f) when t < 0.75f, 1 clears it when 0.9f < t. s[0x584] = q, f12 = 1.0f (q / m when q is below m), s.h[0x58C] = max(s.h[0x588] (unsigned), s.h[0x58A]). The last step: f3 = func_08949128(self; f12); when r[0xFC] is above 0.0f and both s[0x59C] - 0.75f and f3 are above 0.0f the byte s[0x736] = clamp(trunc(x * x * 128.0f)) (1 .. 0x7F, x = s[0x59C] - 0.75f, times f3 * 0x3ADEE95C unless f3 is 588.0f or more); with either not above 0.0f the byte is 1; s[0x5A8] = f3; f0 = f3.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (signed_of(h) < 0) put16(rt, a0 + 0x588u, 0u);`; `if (g < floor_f) g = floor_f;`; `if (f1 < 0.0f) f1 = 0.0f;`; `else if (mode == 1u) {`; `if (std::bit_cast<float>(0x3F666666u) < t) put8(rt, s0 + 0x57Bu, 0u);`; `if (signed_of(low) < signed_of(high)) put16(rt, s0 + 0x58Cu, high);`; `if (f1 <= 0.0f || f3 <= 0.0f) {`; `if (!(std::bit_cast<float>(0x44130000u) <= f3)) {`; `if (signed_of(a0) < 0x80) a1 = signed_of(a0) > 0 ? (a0 & 0xFFu) : 1u;`.
+// Per-frame smoothing of a gauge toward `t`. When the table's fFC is 0, the state takes `t` directly (f584, f59C) and the byte f736 is cleared. Otherwise the
+// two halfwords f588[i] move toward their target by the rate from func_0895549C, the gauge value f584 becomes `t` times func_0894C240 of them, and f5A4, f5A0,
+// the mode byte f57B and f58C (the larger of the two halfwords) are updated. In both cases func_08949128 gives the result (stored in f5A8), and the byte f736
+// gets a level from 1 to 0x7F.
+// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only
+// review, branch targets and delay slots included): `if (signed_of(moved) < 0) state->f588[i] = 0u;`; `if (weight < lowest_weight) weight = lowest_weight;`;
+// `if (start < 0.0f) start = 0.0f;`; `else if (mode == 1u) {`; `if (0.9f < t) state->f57B = 0u;`; `if (signed_of(low) < signed_of(high)) state->f58C = high;`;
+// `if (excess <= 0.0f || result <= 0.0f) {`; `if (!(588.0f <= result)) {`; `if (signed_of(truncated) < 0x80) level = ...`.
 GT_FUNCTION(0x089491A0u, func_089491A0, Float, (Game &game, Ptr<Car> self, float t)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
-    const Ptr<CarState> s0 = self->state;
-    const Ptr<Object_0894BFA0> s2 = address_of(self->record->f170);
-    const float f22 = func_0895549C(game, self);
-    float f12;
-    float f23 = 0.0f, f3 = 0.0f;
-    if (s2->fFC == 0.0f) {
-        s0->f584 = t;
-        s0->f736 = 0u;
-        s0->f59C = t;
-        f12 = t;
+    const Ptr<CarState> state = self->state;
+    const Ptr<Object_0894BFA0> table = address_of(self->record->f170);
+    const float rate = func_0895549C(game, self);
+    float ratio;
+    float peak = 0.0f, result = 0.0f;
+    if (table->fFC == 0.0f) {
+        state->f584 = t;
+        state->f736 = 0u;
+        state->f59C = t;
+        ratio = t;
     } else {
-        const u32 a1 = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(s0->f58E))));
-        f23 = func_0894C240(game, s2, a1, a1, &local_0);
-        const u32 v0 = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(s0->f58E))));
-        const float f2_in = s0->f584;
-        bits(s0->f59C) = bits(s0->f584);
-        float f0 = static_cast<float>(signed_of(v0));
-        f0 = hot::psp_mul(f0, f2_in);
-        const float f2 = f0 / f23;
+        const u32 at = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(state->f58E))));
+        peak = func_0894C240(game, table, at, at, &local_0);
+        const u32 scale = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(state->f58E))));
+        const float previous = state->f584;
+        bits(state->f59C) = bits(state->f584);
+        const float goal = hot::psp_mul(static_cast<float>(signed_of(scale)), previous) / peak;
         for (u32 i = 0u; i != 2u; ++i) {
-            if (s2->fE4[i] == 0.0f) continue;
-            u32 h = static_cast<u32>(static_cast<s32>(static_cast<s16>(s0->f588[i])));
-            const float f1 = s2->fEC[i];
-            float g = f2 - static_cast<float>(signed_of(h));
-            g = hot::psp_mul(g, f1);
-            g = hot::psp_mul(f22, g);
-            const u32 moved = truncated_word(g);
-            h = static_cast<u32>(static_cast<s32>(static_cast<s16>((h + moved))));
-            s0->f588[i] = h;
-            if (signed_of(h) < 0) s0->f588[i] = 0u;
+            if (table->fE4[i] == 0.0f) continue;
+            const u32 position = static_cast<u32>(static_cast<s32>(static_cast<s16>(state->f588[i])));
+            const float gain = table->fEC[i];
+            const float change = hot::psp_mul(rate, hot::psp_mul(goal - static_cast<float>(signed_of(position)), gain));
+            const u32 moved = static_cast<u32>(static_cast<s32>(static_cast<s16>((position + truncated_word(change)))));
+            state->f588[i] = moved;
+            if (signed_of(moved) < 0) state->f588[i] = 0u;
         }
-        const u32 b1 = static_cast<u32>(static_cast<s32>(static_cast<s16>(s0->f588[0u])));
-        const u32 b2 = static_cast<u32>(static_cast<s32>(static_cast<s16>(s0->f588[1u])));
-        const float next = func_0894C240(game, s2, b1, b2, &local_0);
-        const u32 v = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(s0->f58E))));
-        f3 = hot::psp_mul(t, next);
-        const float half_f = 0.5f, floor_f = std::bit_cast<float>(0x3D800000u);
-        float g = static_cast<float>(signed_of(v));
-        g = hot::psp_mul(g, std::bit_cast<float>(0x39800000u));
-        g = hot::psp_mul(g, std::bit_cast<float>(0xBE800000u));
-        g = g + half_f;
-        if (g < floor_f) g = floor_f;
-        float f0b = 1.0f - t;
-        const float prev = s0->f5A4;
-        const u32 mode = s0->f57B;
-        s0->f5A0 = 0.0f;
-        f0b = hot::psp_mul(g, f0b);
-        f0b = f3 + f0b;
-        f0b = f0b + prev;
-        f0b = hot::psp_mul(f0b, half_f);
-        s0->f5A4 = f0b;
+        const u32 first = static_cast<u32>(static_cast<s32>(static_cast<s16>(state->f588[0u])));
+        const u32 second = static_cast<u32>(static_cast<s32>(static_cast<s16>(state->f588[1u])));
+        const float found = func_0894C240(game, table, first, second, &local_0);
+        const u32 scale_now = static_cast<u32>(static_cast<s32>(static_cast<s16>(u16(state->f58E))));
+        result = hot::psp_mul(t, found);
+        const float lowest_weight = 0.0625f;
+        float weight = hot::psp_mul(hot::psp_mul(static_cast<float>(signed_of(scale_now)), std::bit_cast<float>(0x39800000u)), -0.25f) + 0.5f;
+        if (weight < lowest_weight) weight = lowest_weight;
+        const float rest = 1.0f - t;
+        const float average = state->f5A4;
+        const u32 mode = state->f57B;
+        state->f5A0 = 0.0f;
+        state->f5A4 = hot::psp_mul(result + hot::psp_mul(weight, rest) + average, 0.5f);
         if (mode == 0u) {
-            if (t < std::bit_cast<float>(0x3F400000u)) {
-                float f1 = s0->f584 - std::bit_cast<float>(0x3F4CCCCDu);
-                if (f1 < 0.0f) f1 = 0.0f;
-                s0->f5A0 = f1;
-                s0->f57B = 1u;
+            if (t < 0.75f) {
+                float start = state->f584 - 0.8f;
+                if (start < 0.0f) start = 0.0f;
+                state->f5A0 = start;
+                state->f57B = 1u;
             }
         } else if (mode == 1u) {
-            if (std::bit_cast<float>(0x3F666666u) < t) s0->f57B = 0u;
+            if (0.9f < t) state->f57B = 0u;
         }
-        s0->f584 = f3;
-        f12 = 1.0f;
-        if (!(f23 <= f3)) f12 = f3 / f23;
-        const u32 low = s0->f588[0u];
-        const u32 high = static_cast<u32>(static_cast<s32>(static_cast<s16>(s0->f588[1u])));
-        s0->f58C = low;
-        if (signed_of(low) < signed_of(high)) s0->f58C = high;
+        state->f584 = result;
+        ratio = 1.0f;
+        if (!(peak <= result)) ratio = result / peak;
+        const u32 low = state->f588[0u];
+        const u32 high = static_cast<u32>(static_cast<s32>(static_cast<s16>(state->f588[1u])));
+        state->f58C = low;
+        if (signed_of(low) < signed_of(high)) state->f58C = high;
     }
-    f3 = func_08949128(game, self, f12);
-    if (!(0.0f < s2->fFC)) {
-        s0->f5A8 = f3;
-        return f3;
+    result = func_08949128(game, self, ratio);
+    if (!(0.0f < table->fFC)) {
+        state->f5A8 = result;
+        return result;
     }
-    float f1 = s0->f59C - std::bit_cast<float>(0x3F400000u);
-    if (f1 <= 0.0f || f3 <= 0.0f) {
-        s0->f736 = 1u;
+    const float excess = state->f59C - 0.75f;
+    if (excess <= 0.0f || result <= 0.0f) {
+        state->f736 = 1u;
     } else {
-        float f0 = f1;
-        if (!(std::bit_cast<float>(0x44130000u) <= f3)) {
-            f1 = hot::psp_mul(f3, f1);
-            f0 = hot::psp_mul(f1, std::bit_cast<float>(0x3ADEE95Cu));
-        }
-        f0 = hot::psp_mul(f0, f0);
-        f0 = hot::psp_mul(f0, std::bit_cast<float>(0x43000000u));
-        const u32 a0 = truncated_word(f0);
-        u32 a1 = 0x7Fu;
-        if (signed_of(a0) < 0x80) a1 = signed_of(a0) > 0 ? (a0 & 0xFFu) : 1u;
-        s0->f736 = a1;
+        float strength = excess;
+        if (!(588.0f <= result)) strength = hot::psp_mul(hot::psp_mul(result, excess), std::bit_cast<float>(0x3ADEE95Cu));
+        const u32 truncated = truncated_word(hot::psp_mul(hot::psp_mul(strength, strength), 128.0f));
+        u32 level = 0x7Fu;
+        if (signed_of(truncated) < 0x80) level = signed_of(truncated) > 0 ? (truncated & 0xFFu) : 1u;
+        state->f736 = level;
     }
-    s0->f5A8 = f3;
-    return f3;
+    state->f5A8 = result;
+    return result;
 }
 
-// Fills the 16-bit table at a2 (entries 1..n, n = byte +0x155) from a car's settings at a0: wheel data from
-// func_089515C4(self, &b0, &b1, &b2, &b3, &w0, &w1) and func_089514A4(self, b2, &radius, &x, &y) (a3 non-zero first
-// clears byte +0x156). A gear table row (0x08CDE070 + 6 * row, row 0 below 5 gears, n - 5 below 8, else 2) gives three
-// ratios interpolated by (a1 - 150) / 250; the base is 100 * byte +0xBD rpm in rad/s times the radius over a1 km/h in
-// m/s, over lh +0x150 thousandths (times lh +0x152 thousandths when byte +0x154 is 1). Entry n, n-1 .. 1 get 1000 * the
-// running value (the first one also times the first ratio), each step multiplying it by the second and that by the
-// third; entry 0 = (3 * entry 1 + entry 2) / 4, rounded toward zero.
-GT_FUNCTION(0x089494D4u, func_089494D4, Void, (Game &game, Ptr<Object_0893C2C0> self, u32 speed, Ptr<u16> out, u32 a3)) {
+// Fills the 16-bit table `out` (entries 1..n, n = byte +0x155) from a car's settings `self`: wheel data from
+// func_089515C4 and func_089514A4 (a non-zero `clear` first clears byte +0x156). A gear table row (0x08CDE070 + 6 * row,
+// row 0 below 5 gears, n - 5 below 8, else 2) gives three ratios interpolated by (speed - 150) / 250; the base is
+// 100 * byte +0xBD rpm in rad/s times the radius over `speed` km/h in m/s, over lh +0x150 thousandths (times lh +0x152
+// thousandths when byte +0x154 is 1). Entry n, n-1 .. 1 get 1000 * the running value (the first one also times the first
+// ratio), each step multiplying it by the second and that by the third; entry 0 = (3 * entry 1 + entry 2) / 4, rounded
+// toward zero.
+GT_FUNCTION(0x089494D4u, func_089494D4, Void, (Game &game, Ptr<Object_0893C2C0> self, u32 speed, Ptr<u16> out, u32 clear)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(u8, local_1, 1u);
@@ -213,7 +202,7 @@ GT_FUNCTION(0x089494D4u, func_089494D4, Void, (Game &game, Ptr<Object_0893C2C0> 
     GT_LOCAL(float, local_C, 0xCu);
     GT_LOCAL(float, local_10, 0x10u);
     GT_LOCAL(float, local_14, 0x14u);
-    if ((a3 & 0xFFu) != 0u) self->f156 = 0u;
+    if ((clear & 0xFFu) != 0u) self->f156 = 0u;
     func_089515C4(game, self, &local_0, &local_1, &local_2, &local_3, &local_10, &local_14);
     func_089514A4(game, self, local_2, &local_4, &local_8, &local_C);
     const auto gears = static_cast<s32>(self->f155);
@@ -224,31 +213,33 @@ GT_FUNCTION(0x089494D4u, func_089494D4, Void, (Game &game, Ptr<Object_0893C2C0> 
         return static_cast<float>(*at);
     };
     const float thousandth = std::bit_cast<float>(0x3A83126Fu);
-    const float meters = hot::psp_mul(static_cast<float>(static_cast<s32>(speed)), std::bit_cast<float>(0x3E8E38E4u));
+    const float meters_per_second = hot::psp_mul(static_cast<float>(static_cast<s32>(speed)), std::bit_cast<float>(0x3E8E38E4u));
     const float blend = static_cast<float>(static_cast<s32>(speed - 0x96u)) / 250.0f;
     float divisor = hot::psp_mul(half_of(address_of(self->f150)), thousandth);
     if (self->f154 == 1u) divisor = hot::psp_mul(divisor, hot::psp_mul(half_of(address_of(self->f152)), thousandth));
-    const float r1 = 200.0f / byte_of(address_of(ratios->f1)), r3 = 200.0f / byte_of(address_of(ratios->f3)), r5 = 200.0f / byte_of(address_of(ratios->f5));
-    const float r4 = 200.0f / byte_of(address_of(ratios->f4)), r0 = 200.0f / byte_of(address_of(ratios->f0)), r2 = 200.0f / byte_of(address_of(ratios->f2));
+    const float second_start = 200.0f / byte_of(address_of(ratios->f1)), third_start = 200.0f / byte_of(address_of(ratios->f3));
+    const float first_start = 200.0f / byte_of(address_of(ratios->f5));
+    const float first_end = 200.0f / byte_of(address_of(ratios->f4)), second_end = 200.0f / byte_of(address_of(ratios->f0));
+    const float third_end = 200.0f / byte_of(address_of(ratios->f2));
     const u32 rpm = self->fBD * 100u;
-    float base = hot::psp_mul(static_cast<float>(static_cast<s32>(rpm)), std::bit_cast<float>(0x3DD67750u));
-    base = hot::psp_mul(base, local_4) / meters;
-    const float first = r5 + hot::psp_mul(blend, r4 - r5);
-    float second = r1 + hot::psp_mul(blend, r0 - r1);
-    const float third = r3 + hot::psp_mul(blend, r2 - r3);
+    const float radians_per_second = hot::psp_mul(static_cast<float>(static_cast<s32>(rpm)), std::bit_cast<float>(0x3DD67750u));
+    const float base = hot::psp_mul(radians_per_second, local_4) / meters_per_second;
+    const float first = first_start + hot::psp_mul(blend, first_end - first_start);
+    float step = second_start + hot::psp_mul(blend, second_end - second_start);
+    const float step_factor = third_start + hot::psp_mul(blend, third_end - third_start);
     float value = base / divisor;
     u32 slot = out + static_cast<u32>(gears) * 2u;
     for (s32 i = 0; i < gears; ++i) {
         if (gears - i == 1) value = hot::psp_mul(value, first);
         const u32 whole = truncated_word(hot::psp_mul(value, 1000.0f));
-        value = hot::psp_mul(value, second);
-        second = hot::psp_mul(second, third);
+        value = hot::psp_mul(value, step);
+        step = hot::psp_mul(step, step_factor);
         *Ptr<u16>{slot} = static_cast<u16>(whole);
         slot -= 2u;
     }
-    const s32 one = s16(out[1u]);
-    const s32 two = s16(out[2u]);
-    const s32 sum = one * 3 + two;
+    const s32 entry_1 = s16(out[1u]);
+    const s32 entry_2 = s16(out[2u]);
+    const s32 sum = entry_1 * 3 + entry_2;
     const s32 average = (sum < 0 ? sum + 3 : sum) >> 2;
     *out = static_cast<u16>(average);
 }
@@ -444,168 +435,153 @@ GT_FUNCTION(0x08949E8Cu, func_08949E8C, Word, (Game &game, Ptr<Car> self)) {
     return truncated_word(t);
 }
 
-// func_0894A15C(self): for i = 0..3: A = func_08955300(self, i), B = func_0894268C(self[0xC], i, A[0xE9]), C = func_089554A8(self, i) (two floats); d = C[4] * A[0x30] - C[0] * A[0x2C] (f22), k = A[0x34] (f21), A[0x51] = 0.
-// B[0x250] != 0: A[0x51] / A[0x52] get the signs (+1 / -1) of the comparisons of d with k; A[0x38] = 1.0f and A[0x3C] = clamp(+-(d - k) * self[0xC][0x1348], -1, 1). B[0x250] == 0: with |k| below 1 degree (0.017453292f = 0x3C8E38E4): f = func_08949B04(0) and A[0x52] = sign(k vs d), f20 = 1 or 0 and A[0x51] = -1; otherwise ratios (d - k) * func_08949B04(0 or 1) / k or d divided into f20; A[0x38] = the last func_08949B04 result f1; f20 is clamped to [-1, 1], A[0x3C] = 0 when A[0x51] == 0, else f20 scaled by (d / (s7[0x100 or 0x101] * 0.27777779f)) when |d| is below that bound (s7 = 0x08CDE508). v0 = 4.
+// For each of the four wheels: the wheel record from func_08955300, a record from func_0894268C (car record, index, wheel
+// byte +0xE9) and two floats from func_089554A8. difference = second float * wheel +0x30 - first float * wheel +0x2C,
+// compared with reference = wheel +0x34; wheel +0x51 is cleared first.
+// Byte +0x250 of the second record non-zero: +0x51 / +0x52 get the signs (+1 / -1) of the comparisons of the difference
+// with the reference; +0x38 = 1.0f and +0x3C = clamp(+-(difference - reference) * car record +0x1348, -1, 1).
+// Byte +0x250 zero: with |reference| below 1 degree: factor = func_08949B04(0), +0x52 = sign(reference vs difference),
+// amount = 1 or 0 and +0x51 = -1; otherwise amount = (difference - reference) * func_08949B04(0 or 1) divided by the
+// reference or the difference. +0x38 = the factor; amount is clamped to [-1, 1]; +0x3C = 0 when +0x51 == 0, else the
+// amount, scaled by (x / (byte 0x08CDE508[0x100 or 0x101] * 0.27777779f)) when |x| is below that bound (x = difference
+// with 0x100, reference with 0x101).
 // Branches the compared cases do not take (checked against the asm by hand): see the PR.
 GT_FUNCTION(0x0894A15Cu, func_0894A15C, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x50u);
-    constexpr u32 kS7 = &g_08CDE508;
-    const float f25 = std::bit_cast<float>(0x3C8E38E4u);
-    const float f24 = std::bit_cast<float>(0xBC8E38E4u);
-    const float f23 = 0.0f;
-    const Ptr<CarRecord> game_object = self->record;
+    constexpr u32 kBounds = &g_08CDE508;
+    const float one_degree = std::bit_cast<float>(0x3C8E38E4u);
+    const float minus_one_degree = std::bit_cast<float>(0xBC8E38E4u);
+    const float zero = 0.0f;
+    const Ptr<CarRecord> record = self->record;
     for (u32 i = 0u; i != 4u; ++i) {
-        const Ptr<Object_0893BB3C_wheel> a = func_08955300(game, self, i);
-        const Ptr<Object_0894A15C_b> b = func_0894268C(game, game_object, i, a->fE9);
-        const Ptr<Object_0894A15C_c> c = func_089554A8(game, self, i);
-        float f1 = c->f0;
-        float f0 = c->f4;
-        const float f12 = a->f30;
-        const float f2c = a->f2C;
-        a->f51 = 0u;
-        f0 = hot::psp_mul(f0, f12);
-        f1 = hot::psp_mul(f1, f2c);
-        const float f21 = a->f34;
-        const float f22 = f0 - f1;
-        if (b->f250 != 0u) {
-            float f2 = f22 - f21;
-            if (f23 <= f21) {
-                if (f22 <= f21) {
-                    a->f52 = 1u;
-                    a->f51 = 1u;
+        const Ptr<Object_0893BB3C_wheel> wheel = func_08955300(game, self, i);
+        const Ptr<Object_0894A15C_b> wheel_record = func_0894268C(game, record, i, wheel->fE9);
+        const Ptr<Object_0894A15C_c> pair = func_089554A8(game, self, i);
+        const float first_value = pair->f0;
+        const float second_value = pair->f4;
+        const float second_scale = wheel->f30;
+        const float first_scale = wheel->f2C;
+        wheel->f51 = 0u;
+        const float second_product = hot::psp_mul(second_value, second_scale);
+        const float first_product = hot::psp_mul(first_value, first_scale);
+        const float reference = wheel->f34;
+        const float difference = second_product - first_product;
+        if (wheel_record->f250 != 0u) {
+            float excess = difference - reference;
+            if (zero <= reference) {
+                if (difference <= reference) {
+                    wheel->f52 = 1u;
+                    wheel->f51 = 1u;
                 } else {
-                    a->f52 = 0xFFFFFFFFu;
-                    a->f51 = 0xFFFFFFFFu;
+                    wheel->f52 = 0xFFFFFFFFu;
+                    wheel->f51 = 0xFFFFFFFFu;
                 }
             } else {
-                f2 = -f2;
-                if (f21 <= f22) {
-                    a->f52 = 0xFFFFFFFFu;
-                    a->f51 = 1u;
+                excess = -excess;
+                if (reference <= difference) {
+                    wheel->f52 = 0xFFFFFFFFu;
+                    wheel->f51 = 1u;
                 } else {
-                    a->f52 = 1u;
-                    a->f51 = 0xFFFFFFFFu;
+                    wheel->f52 = 1u;
+                    wheel->f51 = 0xFFFFFFFFu;
                 }
             }
-            f0 = game_object->f1348;
-            f1 = 1.0f;
-            f0 = hot::psp_mul(f2, f0);
-            a->f38 = f1;
-            if (f1 < f0) {
-                f0 = f1;
-                a->f3C = f0;
+            const float scaled = hot::psp_mul(excess, record->f1348);
+            const float one = 1.0f;
+            wheel->f38 = one;
+            if (one < scaled) {
+                wheel->f3C = one;
             } else {
-                f1 = -1.0f;
-                if (!(f0 < f1)) {
-                    a->f3C = f0;
+                const float minus_one = -1.0f;
+                if (!(scaled < minus_one)) {
+                    wheel->f3C = scaled;
                 } else {
-                    f0 = f1;
-                    a->f3C = f0;
+                    wheel->f3C = minus_one;
                 }
             }
             continue;
         }
-        float f20;
-        const auto ratio = [&]() {
-            float t = f22 - f21;
-            t = hot::psp_mul(f1, t);
-            f20 = t / f22;
-        };
-        if (f21 <= f24 || f25 <= f21) {
-            if (f23 < f21) {
-                f20 = f22 - f21;
-                if (f22 <= f21) {
-                    const float answer = func_08949B04(game, 1u, f12);
-                    f1 = answer;
-                    f20 = hot::psp_mul(f20, f1);
-                    a->f52 = 1u;
-                    f20 = f20 / f21;
-                    a->f51 = 1u;
+        float factor;
+        float amount;
+        if (reference <= minus_one_degree || one_degree <= reference) {
+            if (zero < reference) {
+                if (difference <= reference) {
+                    factor = func_08949B04(game, 1u, second_scale);
+                    amount = hot::psp_mul(difference - reference, factor) / reference;
+                    wheel->f52 = 1u;
+                    wheel->f51 = 1u;
                 } else {
-                    const float answer_2 = func_08949B04(game, 0u, f12);
-                    f1 = answer_2;
-                    if (f25 <= f22) {
-                        ratio();
+                    factor = func_08949B04(game, 0u, second_scale);
+                    if (one_degree <= difference || difference <= minus_one_degree) {
+                        amount = hot::psp_mul(factor, difference - reference) / difference;
                     } else {
-                        f20 = 0.0f;
-                        if (f22 <= f24) ratio();
+                        amount = 0.0f;
                     }
-                    a->f52 = 0xFFFFFFFFu;
-                    a->f51 = 0xFFFFFFFFu;
+                    wheel->f52 = 0xFFFFFFFFu;
+                    wheel->f51 = 0xFFFFFFFFu;
                 }
             } else {
-                f20 = f22 - f21;
-                if (f21 <= f22) {
-                    const float answer_3 = func_08949B04(game, 1u, f12);
-                    f1 = answer_3;
-                    f20 = hot::psp_mul(f20, f1);
-                    a->f52 = 0xFFFFFFFFu;
-                    f20 = f20 / f21;
-                    a->f51 = 1u;
+                if (reference <= difference) {
+                    factor = func_08949B04(game, 1u, second_scale);
+                    amount = hot::psp_mul(difference - reference, factor) / reference;
+                    wheel->f52 = 0xFFFFFFFFu;
+                    wheel->f51 = 1u;
                 } else {
-                    const float answer_4 = func_08949B04(game, 0u, f12);
-                    f1 = answer_4;
-                    if (f25 <= f22) {
-                        ratio();
+                    factor = func_08949B04(game, 0u, second_scale);
+                    if (one_degree <= difference || difference <= minus_one_degree) {
+                        amount = hot::psp_mul(factor, difference - reference) / difference;
                     } else {
-                        f20 = 0.0f;
-                        if (f22 <= f24) ratio();
+                        amount = 0.0f;
                     }
-                    a->f52 = 1u;
-                    a->f51 = 0xFFFFFFFFu;
+                    wheel->f52 = 1u;
+                    wheel->f51 = 0xFFFFFFFFu;
                 }
             }
         } else {
-            const float answer_5 = func_08949B04(game, 0u, f12);
-            f1 = answer_5;
-            if (f21 < f22) {
-                f20 = 1.0f;
-                a->f52 = 0xFFFFFFFFu;
-            } else if (f22 < f21) {
-                f20 = 1.0f;
-                a->f52 = 1u;
+            factor = func_08949B04(game, 0u, second_scale);
+            if (reference < difference) {
+                amount = 1.0f;
+                wheel->f52 = 0xFFFFFFFFu;
+            } else if (difference < reference) {
+                amount = 1.0f;
+                wheel->f52 = 1u;
             } else {
-                f20 = 0.0f;
-                a->f52 = 0u;
+                amount = 0.0f;
+                wheel->f52 = 0u;
             }
-            a->f51 = 0xFFFFFFFFu;
+            wheel->f51 = 0xFFFFFFFFu;
         }
-        // 0x0894A428: the common tail.
-        a->f38 = f1;
-        if (1.0f < f20) {
-            f20 = 1.0f;
+        wheel->f38 = factor;
+        if (1.0f < amount) {
+            amount = 1.0f;
         } else {
             const float low = -1.0f;
-            if (f20 < low) f20 = low;
+            if (amount < low) amount = low;
         }
-        const u32 sign = static_cast<u32>(static_cast<s32>(static_cast<s8>(a->f51)));
-        if (sign == 0u) {
-            f20 = 0.0f;
-            a->f3C = f20;
+        const u32 direction = static_cast<u32>(static_cast<s32>(static_cast<s8>(wheel->f51)));
+        if (direction == 0u) {
+            wheel->f3C = 0.0f;
             continue;
         }
-        float bound_d = f22;
-        u32 scale;
-        if (signed_of(sign) >= 0) {
-            bound_d = f21;
-            scale = u8_at(game, kS7 + 0x101u);
+        float measured = difference;
+        u32 bound;
+        if (signed_of(direction) >= 0) {
+            measured = reference;
+            bound = u8_at(game, kBounds + 0x101u);
         } else {
-            scale = u8_at(game, kS7 + 0x100u);
+            bound = u8_at(game, kBounds + 0x100u);
         }
-        if (scale == 0u) {
-            a->f3C = f20;
+        if (bound == 0u) {
+            wheel->f3C = amount;
             continue;
         }
-        const float converted = static_cast<float>(signed_of(scale));
-        const bool negative = bound_d < f23;
-        float limit = hot::psp_mul(converted, std::bit_cast<float>(0x3E8E38E4u));
-        if (negative) bound_d = -bound_d;
-        if (!(bound_d < limit)) {
-            a->f3C = f20;
+        const float limit = hot::psp_mul(static_cast<float>(signed_of(bound)), std::bit_cast<float>(0x3E8E38E4u));
+        if (measured < zero) measured = -measured;
+        if (!(measured < limit)) {
+            wheel->f3C = amount;
         } else {
-            limit = bound_d / limit;
-            f20 = hot::psp_mul(f20, limit);
-            a->f3C = f20;
+            const float fraction = measured / limit;
+            wheel->f3C = hot::psp_mul(amount, fraction);
         }
     }
 }

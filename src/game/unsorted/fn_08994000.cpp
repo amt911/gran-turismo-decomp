@@ -664,15 +664,12 @@ GT_FUNCTION(0x089961CCu, func_089961CC, Void, (Game &game, Ptr<Object_089961CC> 
     a0->f20 = 0u;
 }
 
-GT_FUNCTION(0x089961E4u, func_089961E4, Void, (Game &game, Ptr<Object_08995CB0> a0, u32 a1, Ptr<Object_089961E4_2> a2)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = a2->f0;
-    const u32 next_a1 = a1 << (3);
-    const Ptr<Object_089961E4_next_a0> next_a0 = a0 + (next_a1);
-    next_a0->f0 = bits_of(kept_f1);
-    kept_f0 = a2->f4;
-    next_a0->f4 = bits_of(kept_f0);
+GT_FUNCTION(0x089961E4u, func_089961E4, Void, (Game &game, Ptr<Object_08995CB0> element, u32 index, Ptr<Object_089961E4_2> source)) {
+    const float first = source->f0;
+    const Ptr<Object_089961E4_next_a0> entry = element + (index << 3);
+    entry->f0 = bits_of(first);
+    const float second = source->f4;
+    entry->f4 = bits_of(second);
 }
 
 GT_FUNCTION(0x08996200u, func_08996200, Void, (Game &game, Ptr<Object_08996200> self, u32 mode)) {

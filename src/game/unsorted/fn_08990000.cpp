@@ -614,8 +614,10 @@ GT_FUNCTION(0x08992314u, func_08992314, Word, (Game &game)) {
     return ((data_08CFC3C8) & 0xFFFF0000u);
 }
 
-// func_08992320(self, flag): re-lays the children of a panel by the margins of its three anchors (self[0x124], self[0x128] and the neighbours) and finishes with func_08A01C30(self, flag). Nothing but that when func_089673F4(self) answers 0. Otherwise func_08A0D048(self, sp + 8, sp + 0xC, sp + 0x10, sp + 0x14) (four integers: left, right, top, bottom of the frame) and func_0896A35C(self, 0, 0, sp, sp + 4) (the pair (x, y)); f24 = x - (float)sp[0xC], f23 = y - (float)sp[0x14], f22 = (float)sp[8], f21 = (float)sp[0x10]. For the anchor a = self[0x124] (when func_08A00448(self, a) answers non-zero): the pair func_0896B7AC(a, sp + 0x18, sp + 0x1C) and func_08966B20(a, 0, 0, sp + 0x10, sp + 0x14) give w = (float)(sp[0x10] + sp[0x14]) + sp[0x1C] (stored back to sp[0x1C]), and by func_089670A0(a): 3 gives f25 = self[0x138] + w (f27 = 0.0f), other values f27 = self[0x138] + w (f25 = 0.0f); no anchor gives both 0.0f. The anchor b = self[0x128] does the same with func_08966B20(b, sp + 8, sp + 0xC, 0, 0) and func_089670A0(b) == 2: f20 = self[0x134] + (...) else f26 = self[0x134] + (...), with sp[0x18]. func_08A16EA4(sp + 0x20); then for every child c of the list self[0xF4], c = func_08968A38(c) while non-zero, that func_08A00448(self, c) accepts: the rectangle (f12, f13, f14, f15) is (f26 + f22, f24 - f20, f27 + f21, f23 - f25) for the child self[0x120], (f26 + f22, f24 - f20, f21, f23) for self[0x124], (f22, f24, f27 + f21, f23 - f25) for self[0x128] and (f22, f24, f21, f23) for any other, and func_08A17414(sp + 0x20, c; f12 .. f15) runs.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (anchor_a != 0u && call_set(rt, ctx, 0x08A00448u, {self, anchor_a}) != 0u) {`; `if (kind == 3u) {`; `else {`; `if (anchor_b != 0u && call_set(rt, ctx, 0x08A00448u, {self, anchor_b}) != 0u) {`; `if (kind != 2u) {`; `if (child != 0u) {`; `if (child == word(rt, self + 0x120u)) {`; `else if (child == word(rt, self + 0x124u)) {`; `else if (child == word(rt, self + 0x128u)) {`.
+// Lays out the children of a panel inside its margins, leaving room for the two anchors (self[0x124] takes a band at the top or bottom, self[0x128] one
+// at the left or right), then runs func_08A01C30. Only the latter when func_089673F4 answers 0.
+// The child self[0x120] is kept clear of both bands, each anchor only of the other one's, and any other child gets the whole area inside the margins.
+// The fast gate does not take every branch of the anchors and of the choice by child; those were read against the asm by hand.
 GT_FUNCTION(0x08992320u, func_08992320, Void, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08809BB0_1> flag)) {
     GT_FRAME(0x70u);
     GT_LOCAL(float, local_0, 0u);
@@ -631,46 +633,44 @@ GT_FUNCTION(0x08992320u, func_08992320, Void, (Game &game, Ptr<Object_08965BE0> 
         func_08A0D048(game, self, address_of(local_8), address_of(local_C), address_of(local_10), address_of(local_14));
         func_0896A35C(game, self, 0u, 0u, &local_0, &local_4);
         const auto whole = [&](Ptr<u32> at) { return static_cast<float>(signed_of(*at)); };
-        const float f2 = whole(&local_C), f3 = whole(&local_14);
+        const float right_margin = whole(&local_C), bottom_margin = whole(&local_14);
         const Ptr<Object_08808D54> anchor_a = self->f124;
-        const float f24 = local_0 - f2;
-        const float f23 = local_4 - f3;
-        const float f22 = whole(&local_8);
-        const float f21 = whole(&local_10);
-        float f25 = 0.0f, f27 = 0.0f, f20 = 0.0f, f26 = 0.0f;
+        const float right = local_0 - right_margin;
+        const float bottom = local_4 - bottom_margin;
+        const float left = whole(&local_8);
+        const float top = whole(&local_10);
+        float bottom_band = 0.0f, top_band = 0.0f, right_band = 0.0f, left_band = 0.0f;
         if (anchor_a != 0u && func_08A00448(game, self, pointer_cast<Object_08965BE0>(anchor_a)) != 0u) {
             func_0896B7AC(game, pointer_cast<Object_08965BE0>(self->f124), &local_18, &local_1C);
             func_08966B20(game, self->f124, 0u, 0u, &local_10, &local_14);
-            const u32 sum = local_10 + local_14;
-            float w = static_cast<float>(signed_of(sum)) + local_1C;
-            local_1C = w;
+            const u32 margins = local_10 + local_14;
+            local_1C = static_cast<float>(signed_of(margins)) + local_1C;
             const u32 kind = func_089670A0(game, self->f124);
-            const float f1 = self->f138;
-            w = local_1C;
+            const float gap = self->f138;
+            const float height = local_1C;
             if (kind == 3u) {
-                f27 = 0.0f;
-                f25 = f1 + w;
+                top_band = 0.0f;
+                bottom_band = gap + height;
             } else {
-                f25 = 0.0f;
-                f27 = f1 + w;
+                bottom_band = 0.0f;
+                top_band = gap + height;
             }
         }
         const Ptr<Object_08808D54> anchor_b = self->f128;
         if (anchor_b != 0u && func_08A00448(game, self, pointer_cast<Object_08965BE0>(anchor_b)) != 0u) {
             func_0896B7AC(game, pointer_cast<Object_08965BE0>(self->f128), &local_18, &local_1C);
             func_08966B20(game, self->f128, &local_8, &local_C, 0u, 0u);
-            const u32 sum = local_8 + local_C;
-            float w = static_cast<float>(signed_of(sum)) + local_18;
-            local_18 = w;
+            const u32 margins = local_8 + local_C;
+            local_18 = static_cast<float>(signed_of(margins)) + local_18;
             const u32 kind = func_089670A0(game, self->f128);
-            const float f1 = self->f134;
-            w = local_18;
+            const float gap = self->f134;
+            const float width = local_18;
             if (kind != 2u) {
-                f20 = 0.0f;
-                f26 = f1 + w;
+                right_band = 0.0f;
+                left_band = gap + width;
             } else {
-                f26 = 0.0f;
-                f20 = f1 + w;
+                left_band = 0.0f;
+                right_band = gap + width;
             }
         }
         func_08A16EA4(game, address_of(local_20));
@@ -678,29 +678,29 @@ GT_FUNCTION(0x08992320u, func_08992320, Void, (Game &game, Ptr<Object_08965BE0> 
         if (child != 0u) {
             do {
                 if (func_08A00448(game, self, pointer_cast<Object_08965BE0>(child)) != 0u) {
-                    float r12, r13, r14, r15;
+                    float start_x, end_x, start_y, end_y;
                     if (child == self->f120) {
-                        r12 = f26 + f22;
-                        r13 = f24 - f20;
-                        r14 = f27 + f21;
-                        r15 = f23 - f25;
+                        start_x = left_band + left;
+                        end_x = right - right_band;
+                        start_y = top_band + top;
+                        end_y = bottom - bottom_band;
                     } else if (child == self->f124) {
-                        r12 = f26 + f22;
-                        r13 = f24 - f20;
-                        r14 = f21;
-                        r15 = f23;
+                        start_x = left_band + left;
+                        end_x = right - right_band;
+                        start_y = top;
+                        end_y = bottom;
                     } else if (child == self->f128) {
-                        r12 = f22;
-                        r13 = f24;
-                        r14 = f27 + f21;
-                        r15 = f23 - f25;
+                        start_x = left;
+                        end_x = right;
+                        start_y = top_band + top;
+                        end_y = bottom - bottom_band;
                     } else {
-                        r12 = f22;
-                        r13 = f24;
-                        r14 = f21;
-                        r15 = f23;
+                        start_x = left;
+                        end_x = right;
+                        start_y = top;
+                        end_y = bottom;
                     }
-                    func_08A17414(game, &local_20, child, r12, r13, r14, r15);
+                    func_08A17414(game, &local_20, child, start_x, end_x, start_y, end_y);
                 }
                 child = func_08968A38(game, child);
             } while (child != 0u);

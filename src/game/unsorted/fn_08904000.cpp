@@ -46,66 +46,75 @@ GT_FUNCTION(0x08904A04u, func_08904A04, Word, (Game &game, Ptr<Object_08903350> 
     return func_089041C8(game, self, a1, address_of(self->f20), &local_0[0], &local_C[0], 0u, count, 0u);
 }
 
-// func_08904E08(self, p, q; f0 result): the best fractional position of the point p over the polyline records of a group. q[4] (a signed key) <= 0 asks func_08904A04(self, sp, p) with sp[0x30] = 0 and sp[0x34] = -1 first (0.0f, with nothing changed, when it answers 0; its two words go to q[4] and q[0]). The group is the record self[0x7C] + 16 * q[4]: count = its halfword [2] and start = its halfword [4] (-1.0f when the range is empty). For every index k of the range the points a = self[0x60] + 40 * self[0x64][2 * k] and b = the next one (index + 1, or 0 when it equals the halfword self[0x3C]) are tried with func_08905594(sp, p, a, b, a + 0xC, b + 0xC) and, when that answers 0, func_08905594(sp, p, a + 0xC, b + 0xC, a + 0x18, b + 0x18); an answer gives sp[8] (a distance): when |sp[8]| is below the best so far (FLT_MAX at the start) the position is f = a[0x24] + (b[0x24] (+ self[0x14] when it is below a[0x24]) - a[0x24]) * sp[0] (wrapped by subtracting self[0x14] when above it) and the best becomes |sp[8]|. f0 = the last position (-1.0f when nothing was found).
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (signed_of(key) <= 0) {`; `if (call_set(rt, ctx, 0x08904A04u, {self, frame.at(0u), p}) == 0u) {`; `key = word(rt, frame.at(0x34u));`; `if (!(signed_of(start) < signed_of(end))) {`; `const u32 b = (next == limit ? 0u : next * 40u) + base;`; `if (!(f3 < f21)) continue;`; `if (g < f2) g = g + f4;`; `if (f4 < f20) f20 = f20 - f4;`.
-GT_FUNCTION(0x08904E08u, func_08904E08, Float, (Game &game, Ptr<Object_08903350> self, Ptr<Vector3> p, Ptr<Object_08904E08_2> q)) {
+// func_08904E08(self, point, cache; float result): the best fractional position of `point` over the polyline records of a group. cache +4 (a signed
+// key) <= 0 asks func_08904A04(self, scratch, point) with scratch[0x30] = 0 and scratch[0x34] = -1 first (0.0f, with nothing changed, when it answers 0;
+// its two words go to cache +4 and +0). The group is the record self[0x7C] + 16 * key: count = its halfword [2] and start = its halfword [4] (-1.0f when
+// the range is empty). For every index k of the range the points a = self[0x60] + 40 * self[0x64][2 * k] and b = the next one (index + 1, or 0 when it
+// equals the halfword self[0x3C]) are tried with func_08905594(scratch, point, a, b, a + 0xC, b + 0xC) and, when that answers 0,
+// func_08905594(scratch, point, a + 0xC, b + 0xC, a + 0x18, b + 0x18); an answer gives scratch[8] (a distance): when |scratch[8]| is below the best so far
+// (FLT_MAX at the start) the position is a[0x24] + (b[0x24] (+ self[0x14] when it is below a[0x24]) - a[0x24]) * scratch[0] (wrapped by subtracting
+// self[0x14] when above it) and the best becomes |scratch[8]|. The result is the last position (-1.0f when nothing was found).
+// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent
+// read-only review, branch targets and delay slots included): `if (signed_of(key) <= 0) {`; `if (call_set(rt, ctx, 0x08904A04u,
+// {self, frame.at(0u), p}) == 0u) {`; `key = word(rt, frame.at(0x34u));`; `if (!(signed_of(start) < signed_of(end))) {`;
+// `const u32 b = (next == limit ? 0u : next * 40u) + base;`; `if (!(magnitude < best_distance)) continue;`;
+// `if (next_position < first_position) next_position = next_position + total;`; `if (total < position) position = position - total;`.
+GT_FUNCTION(0x08904E08u, func_08904E08, Float, (Game &game, Ptr<Object_08903350> self, Ptr<Vector3> point, Ptr<Object_08904E08_2> cache)) {
     GT_FRAME(0x80u);
     GT_LOCAL(Object_088D2D10_1, local_0, 0u);
-    u32 key = q->f4;
-    float f20;
+    u32 key = cache->f4;
     if (signed_of(key) <= 0) {
         local_0.f34 = 0xFFFFFFFFu;
-        f20 = 0.0f;
         local_0.f30 = 0u;
-        if (func_08904A04(game, self, &local_0, p) == 0u) {
-            return f20;
+        if (func_08904A04(game, self, &local_0, point) == 0u) {
+            return 0.0f;
         }
         key = local_0.f34;
-        const u32 first = local_0.f30;
-        q->f4 = key;
-        q->f0 = first;
+        const u32 found = local_0.f30;
+        cache->f4 = key;
+        cache->f0 = found;
     }
     const Ptr<Object_08903B30_cell> group = self->f7C + (key << 4u);
-    f20 = -1.0f;
-    const u32 head = static_cast<u32>(static_cast<s32>(static_cast<s16>(group->f2)));
+    float position = -1.0f;
+    const u32 length = static_cast<u32>(static_cast<s32>(static_cast<s16>(group->f2)));
     const u32 start = static_cast<u32>(static_cast<s32>(static_cast<s16>(group->f4)));
-    const u32 end = start + head;
+    const u32 end = start + length;
     if (!(signed_of(start) < signed_of(end))) {
-        return f20;
+        return position;
     }
     const u32 count = end - start;
-    u32 cursor = start << 1u;
-    float f21 = std::bit_cast<float>(0x7F7FFFFFu);
-    for (u32 k = 0u; k != count; ++k, cursor += 2u) {
-        const Ptr<Object_08905000_3> base = self->f60;
+    u32 index_offset = start << 1u;
+    float best_distance = std::bit_cast<float>(0x7F7FFFFFu);
+    for (u32 k = 0u; k != count; ++k, index_offset += 2u) {
+        const Ptr<Object_08905000_3> points = self->f60;
         const u32 limit = self->f3C;
-        const u32 index = static_cast<u32>(static_cast<s32>(static_cast<s16>((u16_at(game, cursor + self->f64)))));
-        const Ptr<Object_08905000_3> a = base + index * 40u;
+        const u32 index = static_cast<u32>(static_cast<s32>(static_cast<s16>((u16_at(game, index_offset + self->f64)))));
+        const Ptr<Object_08905000_3> a = points + index * 40u;
         const u32 next = index + 1u;
-        const Ptr<Object_08904E08_b> b = (next == limit ? 0u : next * 40u) + base;
-        const Ptr<Object_08905594_2> a_c = address_of(a->fC);
-        const Ptr<Object_08904E08_b_c> b_c = address_of(b->fC);
-        float f0;
-        if (func_08905594(game, pointer_cast<Vector3>(&local_0), pointer_cast<Object_08905000_2>(p), address_of(a->f0), address_of(b->f0), pointer_cast<Vector3>(a_c), pointer_cast<Vector3>(b_c)) == 0u) {
-            f0 = local_0.f8;
-            if (func_08905594(game, pointer_cast<Vector3>(&local_0), pointer_cast<Object_08905000_2>(p), a_c, address_of(b_c->f0), address_of(a->f18), address_of(b->f18)) == 0u) continue;
-            f0 = local_0.f8;
+        const Ptr<Object_08904E08_b> b = (next == limit ? 0u : next * 40u) + points;
+        const Ptr<Object_08905594_2> a_middle = address_of(a->fC);
+        const Ptr<Object_08904E08_b_c> b_middle = address_of(b->fC);
+        float distance;
+        if (func_08905594(game, pointer_cast<Vector3>(&local_0), pointer_cast<Object_08905000_2>(point), address_of(a->f0), address_of(b->f0),
+                          pointer_cast<Vector3>(a_middle), pointer_cast<Vector3>(b_middle)) == 0u) {
+            distance = local_0.f8;
+            if (func_08905594(game, pointer_cast<Vector3>(&local_0), pointer_cast<Object_08905000_2>(point), a_middle, address_of(b_middle->f0),
+                              address_of(a->f18), address_of(b->f18)) == 0u) continue;
+            distance = local_0.f8;
         } else {
-            f0 = local_0.f8;
+            distance = local_0.f8;
         }
-        const float f3 = std::fabs(f0);
-        if (!(f3 < f21)) continue;
-        const float f2 = a->f24;
-        float g = b->f24;
-        const float f4 = self->f14;
-        if (g < f2) g = g + f4;
-        g = g - f2;
-        g = hot::psp_mul(g, local_0.f0);
-        f20 = f2 + g;
-        f21 = f3;
-        if (f4 < f20) f20 = f20 - f4;
+        const float magnitude = std::fabs(distance);
+        if (!(magnitude < best_distance)) continue;
+        const float first_position = a->f24;
+        float next_position = b->f24;
+        const float total = self->f14;
+        if (next_position < first_position) next_position = next_position + total;
+        position = first_position + hot::psp_mul(next_position - first_position, local_0.f0);
+        best_distance = magnitude;
+        if (total < position) position = position - total;
     }
-    return f20;
+    return position;
 }
 
 // func_08905500(self, a1, a2, a3) -> 0 when func_088FB728(self + 0x20, &a, &b, a2, a3) fails, otherwise
@@ -478,16 +487,18 @@ GT_FUNCTION(0x08907A44u, func_08907A44, Float, (Game &game, u32 a0, u32 a1, floa
     return call_address(game, next_a1 != 0u ? 0x08907910u : 0x08907874u, {a0, next_a1}, {f0_given}).f0;
 }
 
-// func_08907AA0(this): the whole number of rows between two floats: a = trunc(this[6] / this[5]), b = trunc(this[9][1] / this[5]) (this[9] is the pointer at +0x24); v0 = max(a - b - 1, 1).
-// Branches the routes do not take (checked against the asm by hand): the `max` answering 1 (a difference below 2); the compared cases always answer the difference.
+// func_08907AA0(this): the whole number of rows between two floats: a = trunc(this[6] / this[5]), b = trunc(this[9][1] / this[5]) (this[9] is the pointer at
+// +0x24); v0 = max(a - b - 1, 1).
+// Branches the routes do not take (checked against the asm by hand): the `max` answering 1 (a difference below 2); the compared cases always answer the
+// difference.
 GT_FUNCTION(0x08907AA0u, func_08907AA0, Word, (Game &game, Ptr<Object_08907AA0> self)) {
     const Ptr<Object_08918D88_2> other = self->f24;
-    const float f2 = self->f14, f0 = self->f18;
-    const float f1 = other->f4;
-    const float a = f0 / f2, b = f1 / f2;
-    const s32 whole = static_cast<s32>(truncated_word(a));
-    const s32 other_whole = static_cast<s32>(truncated_word(b));
-    const s32 rows = whole - other_whole - 1;
+    const float row_size = self->f14, end = self->f18;
+    const float start = other->f4;
+    const float end_rows = end / row_size, start_rows = start / row_size;
+    const s32 end_row = static_cast<s32>(truncated_word(end_rows));
+    const s32 start_row = static_cast<s32>(truncated_word(start_rows));
+    const s32 rows = end_row - start_row - 1;
     return static_cast<u32>(rows > 1 ? rows : 1);
 }
 
@@ -540,83 +551,80 @@ GT_FUNCTION(0x08907D64u, func_08907D64, Word, (Game &)) {
     return 0u;
 }
 
-// func_08907E44(self = a0, results = a1, limit = a2, first = a3, f12 / f13 / f14): grid walk. func_08907D64(self,
-// first, f12) gives the base index, func_08907D5C(self, first) the span and func_08907D6C(self, first, f12) the start
-// step; the cell table is at self + 0x30 with 0x30-byte cells. The backward walk (+ a3) then the forward acceptance
-// walk (a1) fill `results` (s5 + 4 * n) with matching cell pointers; v0 = the number stored.
-GT_FUNCTION(0x08907E44u, func_08907E44, Word,
-            (Game &game, Ptr<Object_08907D5C> self, Ptr<u32> results, u32 limit, u32 first, float f21_init, float f20, float f22)) {
+// Grid walk: from the cell that func_08907D6C picks for the start key, walks the cells backward and then forward, and stores in `results`
+// (at most `limit`) the pointers to those whose range f10..f14 holds the key. The key shifts by `period` when a walk wraps. Returns the number stored.
+GT_FUNCTION(0x08907E44u, func_08907E44, Word, (Game &game, Ptr<Object_08907D5C> self, Ptr<u32> results, u32 limit, u32 first, float start_key, float max_reach, float period)) {
     GT_FRAME(0x30u);
 
-    float f21 = f21_init;
+    float ahead_key = start_key;
 
-    const u32 r_base = func_08907D64(game);
-    const u32 r_span = func_08907D5C(game, self);
-    const u32 r_start = func_08907D6C(game, self, first, f21_init);
-    const u32 base = r_base;
-    const u32 span = r_span;
-    u32 a2v = r_start;
+    const u32 base_result = func_08907D64(game);
+    const u32 span_result = func_08907D5C(game, self);
+    const u32 start_result = func_08907D6C(game, self, first, start_key);
+    const u32 base = base_result;
+    const u32 span = span_result;
+    u32 ahead_step = start_result;
 
-    float f1 = hot::psp_mul(f22, 0.25f);
-    if (!(f1 <= f20)) f1 = f20;
-    u32 t1 = 0;
-    if (signed_of(a2v) < 0) {
+    // how far behind the first cell the backward walk goes: a quarter of the period, at most `max_reach`
+    float reach = hot::psp_mul(period, 0.25f);
+    if (!(reach <= max_reach)) reach = max_reach;
+    u32 count = 0;
+    if (signed_of(ahead_step) < 0) {
         return 0u;
     }
-    Ptr<Object_08907D6C_table> t0 = self->f30;
-    u32 a1v = base + a2v;
-    u32 a0v = a1v;
-    u32 a3v = a2v;
+    Ptr<Object_08907D6C_table> table = self->f30;
+    u32 ahead_index = base + ahead_step;
+    u32 behind_index = ahead_index;
+    u32 behind_step = ahead_step;
     Ptr<u32> output = results;
-    float f2 = float_at(game, t0 + ((a0v << 6) - (a0v << 4)) + 0x10u);
-    float f3 = f21;
+    float origin = float_at(game, table + ((behind_index << 6) - (behind_index << 4)) + 0x10u);
+    float behind_key = ahead_key;
 
     for (;;) {
         {
-            const Ptr<Object_08907E44_cell> cell = t0 + ((a0v << 6) - (a0v << 4));
-            const float value = cell->f10;
-            a3v -= 1u;
-            if ((f2 - value) < f1 && signed_of(t1) < signed_of(limit)) {
-                if (signed_of(a3v) < 0) {
-                    f2 = f2 + f22;
-                    f3 = f3 + f22;
-                    a3v += span;
+            const Ptr<Object_08907E44_cell> cell = table + ((behind_index << 6) - (behind_index << 4));
+            const float cell_start = cell->f10;
+            behind_step -= 1u;
+            if ((origin - cell_start) < reach && signed_of(count) < signed_of(limit)) {
+                if (signed_of(behind_step) < 0) {
+                    origin = origin + period;
+                    behind_key = behind_key + period;
+                    behind_step += span;
                 }
-                a0v = a3v + base;
-                const Ptr<Object_08907E44_cell2> cell2 = t0 + ((a0v << 6) - (a0v << 4));
-                if (cell2->f10 <= f3) {
-                    // the cell pointer (`addu $v0, $t0, $v1` at 08907F34) is what is tested at +0x14 and stored
-                    if (f3 < cell2->f14) {
-                        *output = cell2;
-                        t1 += 1u;
+                behind_index = behind_step + base;
+                const Ptr<Object_08907E44_cell2> previous = table + ((behind_index << 6) - (behind_index << 4));
+                if (previous->f10 <= behind_key) {
+                    if (behind_key < previous->f14) {
+                        *output = previous;
+                        count += 1u;
                         ++output;
-                        t0 = self->f30;
+                        table = self->f30;
                     }
                 }
                 continue;
             }
         }
         for (;;) {
-            const Ptr<Object_08907E44_cell_v2> cell = t0 + ((a1v << 6) - (a1v << 4));
-            const float low = cell->f10;
-            a2v += 1u;
-            const bool more = signed_of(a2v) < signed_of(span);
-            a1v = base + a2v;  // `addu $a1, $s2, $a2` sits in the delay slot of the exit branch: it runs on every iteration
-            if (!(low <= f21)) {
-                return t1;
+            const Ptr<Object_08907E44_cell_v2> cell = table + ((ahead_index << 6) - (ahead_index << 4));
+            const float cell_start = cell->f10;
+            ahead_step += 1u;
+            const bool more = signed_of(ahead_step) < signed_of(span);
+            ahead_index = base + ahead_step;
+            if (!(cell_start <= ahead_key)) {
+                return count;
             }
-            if (!(signed_of(t1) < signed_of(limit))) {
-                return t1;
+            if (!(signed_of(count) < signed_of(limit))) {
+                return count;
             }
-            if (f21 < cell->f14) {
-                results[t1] = cell;
-                t1 += 1u;
-                t0 = self->f30;
+            if (ahead_key < cell->f14) {
+                results[count] = cell;
+                count += 1u;
+                table = self->f30;
             }
             if (!more) {
-                f21 = f21 - f22;
-                a2v -= span;
-                a1v = base + a2v;
+                ahead_key = ahead_key - period;
+                ahead_step -= span;
+                ahead_index = base + ahead_step;
             }
         }
     }

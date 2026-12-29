@@ -547,63 +547,45 @@ GT_FUNCTION(0x088F6678u, func_088F6678, Word, (Game &game, Ptr<Vector4> point, P
     return 1u;
 }
 
-// 0x088F66F8 (a0 = a 3-float vector p, a1 = a 3-float vector q, written in place): q = 2 (p . q) p - q, a reflection of q about p.
+// `b` reflected about `a`, written in place: b = 2 (b . a) a - b
 GT_FUNCTION(0x088F66F8u, func_088F66F8, Void, (Game &game, Ptr<Vector3> a, Ptr<Vector3> b)) {
-    const float a0 = a->x;
-    const float a1 = a->y;
-    const float b0 = b->x;
-    const float b1 = b->y;
-    const float a2 = a->z;
-    const float b2 = b->z;
-    const float dot = hot::psp_mul(b0, a0) + hot::psp_mul(b1, a1) + hot::psp_mul(b2, a2);
+    const float ax = a->x, ay = a->y;
+    const float bx = b->x, by = b->y;
+    const float az = a->z;
+    const float bz = b->z;
+    const float dot = hot::psp_mul(bx, ax) + hot::psp_mul(by, ay) + hot::psp_mul(bz, az);
     const float twice = dot + dot;
-    const float o0 = hot::psp_mul(a0, twice) - b0;
-    b->x = o0;
-    const float o1 = hot::psp_mul(twice, a->y) - b1;
-    b->y = o1;
-    const float o2 = hot::psp_mul(twice, a->z) - b2;
-    b->z = o2;
+    b->x = hot::psp_mul(ax, twice) - bx;
+    b->y = hot::psp_mul(twice, a->y) - by;
+    b->z = hot::psp_mul(twice, a->z) - bz;
 }
 
 // Reflects a vector about a normal.
 GT_FUNCTION(0x088F6758u, func_088F6758, Void, (Game &game, Ptr<Vector3> normal, Ptr<Vector3> out, Ptr<Vector3> v)) {
-    const float v0 = v->x;
-    const float n0 = normal->x;
-    const float v1 = v->y;
-    const float n1 = normal->y;
-    const float v2 = v->z;
-    const float n2 = normal->z;
-    const float half = (hot::psp_mul(v0, n0) + hot::psp_mul(v1, n1)) + hot::psp_mul(v2, n2);
-    const float twice = half + half;
-    out->x = hot::psp_mul(n0, twice) - v0;
-    const float y = normal->y;
+    const float vx = v->x;
+    const float nx = normal->x;
     const float vy = v->y;
-    out->y = hot::psp_mul(twice, y) - vy;
-    const float z = normal->z;
+    const float ny = normal->y;
     const float vz = v->z;
-    out->z = hot::psp_mul(twice, z) - vz;
+    const float nz = normal->z;
+    const float dot = hot::psp_mul(vx, nx) + hot::psp_mul(vy, ny) + hot::psp_mul(vz, nz);
+    const float twice = dot + dot;
+    out->x = hot::psp_mul(nx, twice) - vx;
+    const float normal_y = normal->y, v_y = v->y;
+    out->y = hot::psp_mul(twice, normal_y) - v_y;
+    const float normal_z = normal->z, v_z = v->z;
+    out->z = hot::psp_mul(twice, normal_z) - v_z;
 }
 
-GT_FUNCTION(0x088F67C0u, func_088F67C0, Float, (Game &game, Ptr<Object_088F67C0> a0, float f0, float f1)) {
-    float answer_5 = 0.0f;
-    float answer_4 = 0.0f;
-    float answer_3 = 0.0f;
-    float answer_2 = 0.0f;
-    float answer = 0.0f;
-    float kept_f3 = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f3 = a0->f4;
-    if (kept_f3 == (0.0f)) return 0.0f;
-    answer = a0->f0;
-    kept_f1 = a0->f8;
-    kept_f2 = a0->fC;
-    answer_2 = hot::psp_mul(answer, f0);
-    kept_f1 = hot::psp_mul(kept_f1, f1);
-    answer_3 = answer_2 + kept_f1;
-    answer_4 = answer_3 + kept_f2;
-    answer_5 = -answer_4;
-    return answer_5 / kept_f3;
+// The height (y) of a plane at (x, z); 0 when the plane's y coefficient is 0
+GT_FUNCTION(0x088F67C0u, func_088F67C0, Float, (Game &game, Ptr<Object_088F67C0> plane, float x, float z)) {
+    const float y_coefficient = plane->f4;
+    if (y_coefficient == 0.0f) return 0.0f;
+    const float x_coefficient = plane->f0;
+    const float z_coefficient = plane->f8;
+    const float offset = plane->fC;
+    const float sum = hot::psp_mul(x_coefficient, x) + hot::psp_mul(z_coefficient, z) + offset;
+    return -sum / y_coefficient;
 }
 
 // Adds f12 times the vector at a1 to the vector at a0 (x, y, z floats). f12 ends as f12 * z of the source.
@@ -628,18 +610,17 @@ GT_FUNCTION(0x088F6804u, func_088F6804, Void, (Game &game, Ptr<Vector3> dst, Ptr
 }
 
 // func_08C46508 with other constants:
+// adds `b` to `a`
 GT_FUNCTION(0x088F6844u, func_088F6844, Void, (Game &game, Ptr<Vector3> a, Ptr<Vector3> b)) {
-    const float f1 = b->x;
-    const float f0 = a->x;
-    float f2 = a->y;
-    float f3 = a->z;
-    a->x = f0 + f1;
-    const float g1 = b->y;
-    f2 += g1;
-    a->y = f2;
-    const float g0 = b->z;
-    f3 += g0;
-    a->z = f3;
+    const float bx = b->x;
+    const float ax = a->x;
+    const float ay = a->y;
+    const float az = a->z;
+    a->x = ax + bx;
+    const float by = b->y;
+    a->y = ay + by;
+    const float bz = b->z;
+    a->z = az + bz;
 }
 
 // Scales a colour down so that no channel exceeds 1.
@@ -770,33 +751,32 @@ GT_FUNCTION(0x088F7660u, func_088F7660, Void, (Game &game, Ptr<Object_088F7660> 
     func_088F6804(game, address_of(self->f0), pair_value, step_scale);
 }
 
-// a0 = point (x, y, z floats at +0/+4/+8), f12, f13, f14 = parameters. x and z are negated and scaled by f12 (z also written
-// back); y is compared to 0 and the result (+-(y +- f14) or -0.0) times f13 is written to +4. v0 = 1 when that result is -0.0,
-// otherwise 0.
-GT_FUNCTION(0x088F77F4u, func_088F77F4, Word, (Game &game, Ptr<Vector3> self, float f0, float f1, float f2)) {
+// x and z of the point are negated and scaled by `scale`. When y is farther than `margin` from 0 on its own side, y becomes
+// y_scale times minus what is beyond the margin and 0 is returned; otherwise y becomes y_scale times -0.0 and 1 is returned.
+GT_FUNCTION(0x088F77F4u, func_088F77F4, Word, (Game &game, Ptr<Vector3> self, float scale, float y_scale, float margin)) {
     const float y = self->y;
-    const float x_out = -self->x * f0;
-    const float z_out = f0 * -self->z;
+    const float x_out = -self->x * scale;
+    const float z_out = scale * -self->z;
     self->x = x_out;
-    const float y_plus = y + f2;
-    const float y_minus = y - f2;
+    const float y_plus = y + margin;
+    const float y_minus = y - margin;
     self->z = z_out;
     const float neg_zero = std::bit_cast<float>(0x80000000u);
     float result = neg_zero;
-    u32 flag = 1u;
+    u32 within = 1u;
     if (y < 0.0f) {
         if (!(0.0f < y_plus)) {
             result = -y_plus;
-            flag = 0u;
+            within = 0u;
         }
     } else {
         if (!(y_minus < 0.0f)) {
             result = -y_minus;
-            flag = 0u;
+            within = 0u;
         }
     }
-    self->y = f1 * result;
-    return flag;
+    self->y = y_scale * result;
+    return within;
 }
 
 // 0x088F7878: wraps the angle f12 - f13 into [-180, 180) by 360 (f0 and f12 both carry it on exit).

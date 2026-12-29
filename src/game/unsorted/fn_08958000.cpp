@@ -294,50 +294,57 @@ GT_FUNCTION(0x089593DCu, func_089593DC, Void, (Game &game, Ptr<World> self, s32 
     }
 }
 
-// func_089594D8(): converts byte tables of the static block at 0x08CDE1xx into float tables around 0x08CF35xx. For i below 6: dst[0x08CF3588 + 4i] = (float)byte[0x08CDE218 + i + 8], dst[0x08CF3570 + 4i] = (float)(byte[0x08CDE218 + i] * 10). Then with b = byte[0x08CDE1FC]: word 0x08CF3550 = 6 * b; float 0x08CF354C = (100 - byte[0x08CDE1FD]) / (float)(600 * b) when 6 * b > 0, else 0. The remaining bytes of the block at 0x08CDE1F4 become floats: +0xB / 100 -> 0x08CDE22C; signed +0x1C / +0x1D / +0x1E -> 0x08CF3548 / 0x08CF3544 / 0x08CF3540 (unscaled); +0x10 -> 0x08CF3568, +0x11 -> 0x08CF355C, +0x20 -> 0x08CF3558, +0x21 -> 0x08CF3554, +0x22 -> 0x08CF3560, +0x23 -> 0x08CF356C and signed +0x1F -> 0x08CF3564, each times 0.1f. v0 = the lui of the last store's address pair.
-// Branches the routes do not take (checked against the asm by hand): a zero count byte at 0x08CDE1FC (six <= 0: no ratio).
+// func_089594D8(): converts byte tables of the static block at 0x08CDE1xx into float tables around 0x08CF35xx. For i
+// below 6: dst[0x08CF3588 + 4i] = (float)byte[0x08CDE218 + i + 8], dst[0x08CF3570 + 4i] = (float)(byte[0x08CDE218 +
+// i] * 10). Then with b = byte[0x08CDE1FC]: word 0x08CF3550 = 6 * b; float 0x08CF354C = (100 - byte[0x08CDE1FD]) /
+// (float)(600 * b) when 6 * b > 0, else 0. The remaining bytes of the block at 0x08CDE1F4 become floats: +0xB / 100
+// -> 0x08CDE22C; signed +0x1C / +0x1D / +0x1E -> 0x08CF3548 / 0x08CF3544 / 0x08CF3540 (unscaled); +0x10 ->
+// 0x08CF3568, +0x11 -> 0x08CF355C, +0x20 -> 0x08CF3558, +0x21 -> 0x08CF3554, +0x22 -> 0x08CF3560, +0x23 ->
+// 0x08CF356C and signed +0x1F -> 0x08CF3564, each times 0.1f. v0 = the lui of the last store's address pair.
+// Branches the routes do not take (checked against the asm by hand): a zero count byte at 0x08CDE1FC (six <= 0: no
+// ratio).
 GT_FUNCTION(0x089594D8u, func_089594D8, Void, (Game &game)) {
     const auto as_float = [](u32 integer) { return static_cast<float>(static_cast<s32>(integer)); };
     for (u32 i = 0u; i < 6u; ++i) {
-        const u32 low = table_08CDE218[i];
-        const u32 high = u8_at(game, table_08CDE218 + i + 8u);
-        put_float(game, data_08CF3588 + 4u * i, as_float(high));
-        put_float(game, data_08CF3570 + 4u * i, as_float(low * 10u));
+        const u32 first = table_08CDE218[i];
+        const u32 second = u8_at(game, table_08CDE218 + i + 8u);
+        put_float(game, data_08CF3588 + 4u * i, as_float(second));
+        put_float(game, data_08CF3570 + 4u * i, as_float(first * 10u));
     }
     const Ptr<Object_089594D8_base> base = &g_08CDE1F4;
     const u32 count = base->f8;
-    const u32 six = count * 8u - count * 2u;
-    g_08CF3550 = six;
+    const u32 six_per_count = count * 8u - count * 2u;
+    g_08CF3550 = six_per_count;
     bits(g_08CF354C) = 0u;
-    if (signed_of(six) > 0) {
-        const u32 scaled = count * 600u;
+    if (signed_of(six_per_count) > 0) {
+        const u32 divisor = count * 600u;
         const u32 remaining = 100u - base->f9;
-        g_08CF354C = as_float(remaining) / as_float(scaled);
+        g_08CF354C = as_float(remaining) / as_float(divisor);
     }
     const float tenth = std::bit_cast<float>(0x3DCCCCCDu);
     const float hundred = 100.0f;
-    const float f5 = as_float(static_cast<u32>(static_cast<s32>(static_cast<s8>(base->fB)))) / hundred;
-    const float f11 = as_float(static_cast<u32>(static_cast<s32>(static_cast<s8>(base->f1F))));
-    const float f4 = as_float(base->f10);
-    const float f6 = as_float(base->f11);
-    const float f9 = as_float(base->f20);
-    const float f7 = as_float(base->f21);
-    const float f8 = as_float(base->f22);
-    const float f10 = as_float(base->f23);
-    const float f12 = as_float(static_cast<u32>(static_cast<s32>(static_cast<s8>(base->f1C))));
-    const float f13 = as_float(static_cast<u32>(static_cast<s32>(static_cast<s8>(base->f1D))));
-    const float f1 = as_float(static_cast<u32>(static_cast<s32>(static_cast<s8>(base->f1E))));
-    g_08CDE22C = f5;
-    g_08CF3548 = f12;
-    g_08CF3544 = f13;
-    g_08CF3540 = f1;
-    g_08CF3568 = f4 * tenth;
-    g_08CF355C = f6 * tenth;
-    g_08CF3558 = f9 * tenth;
-    g_08CF3554 = f7 * tenth;
-    g_08CF3560 = f8 * tenth;
-    g_08CF356C = f10 * tenth;
-    g_08CF3564 = f11 * tenth;
+    const float percent_0B = as_float(static_cast<u32>(static_cast<s32>(static_cast<s8>(base->fB)))) / hundred;
+    const float byte_1F = as_float(static_cast<u32>(static_cast<s32>(static_cast<s8>(base->f1F))));
+    const float byte_10 = as_float(base->f10);
+    const float byte_11 = as_float(base->f11);
+    const float byte_20 = as_float(base->f20);
+    const float byte_21 = as_float(base->f21);
+    const float byte_22 = as_float(base->f22);
+    const float byte_23 = as_float(base->f23);
+    const float byte_1C = as_float(static_cast<u32>(static_cast<s32>(static_cast<s8>(base->f1C))));
+    const float byte_1D = as_float(static_cast<u32>(static_cast<s32>(static_cast<s8>(base->f1D))));
+    const float byte_1E = as_float(static_cast<u32>(static_cast<s32>(static_cast<s8>(base->f1E))));
+    g_08CDE22C = percent_0B;
+    g_08CF3548 = byte_1C;
+    g_08CF3544 = byte_1D;
+    g_08CF3540 = byte_1E;
+    g_08CF3568 = byte_10 * tenth;
+    g_08CF355C = byte_11 * tenth;
+    g_08CF3558 = byte_20 * tenth;
+    g_08CF3554 = byte_21 * tenth;
+    g_08CF3560 = byte_22 * tenth;
+    g_08CF356C = byte_23 * tenth;
+    g_08CF3564 = byte_1F * tenth;
 }
 
 GT_FUNCTION(0x089596A8u, func_089596A8, Void, (Game &)) {

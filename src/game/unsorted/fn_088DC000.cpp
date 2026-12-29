@@ -153,8 +153,8 @@ GT_FUNCTION(0x088DC7C0u, func_088DC7C0, Void, (Game &game, Ptr<Object_08865F04_2
     } while (!(bit < limit));
 }
 
-GT_FUNCTION(0x088DC850u, func_088DC850, Word, (Game &game, Ptr<Object_08865F04_2> a0, u32 a1, u32 a2, u32 a3, u32 a4, Ptr<u32> a5)) {
-    return func_088DC804(game, a0, a1, a2, a3, a4, a5);
+GT_FUNCTION(0x088DC850u, func_088DC850, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 kind, u32 sixth, u32 first, u32 second, Ptr<u32> pointer)) {
+    return func_088DC804(game, self, kind, sixth, first, second, pointer);
 }
 
 // func_088DC858(this, i) -> slot i's word at +0x1C, or 0 out of range.

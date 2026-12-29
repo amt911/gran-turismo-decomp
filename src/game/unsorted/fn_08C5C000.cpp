@@ -98,28 +98,22 @@ GT_FUNCTION(0x08C5D2A8u, func_08C5D2A8, Word, (Game &game, Ptr<Object_08B60910> 
     }
 }
 
-GT_FUNCTION(0x08C5D308u, func_08C5D308, Word, (Game &game, Ptr<Object_08B60910> a0, Ptr<Object_08C58EBC> a1, u32 a2)) {
+GT_FUNCTION(0x08C5D308u, func_08C5D308, Word, (Game &game, Ptr<Object_08B60910> self, Ptr<Object_08C58EBC> member, u32 flag)) {
     GT_FRAME(0x10u);
     {
-        u32 value_at_4 = a2 != 0u ? 1u : 0u;
-        Ptr<Object_08C58EBC> value_at_8 = a1;
-        const Ptr<Object_08B60910> self = a0;
-        self->f4 = value_at_4;
+        self->f4 = flag != 0u ? 1u : 0u;
         self->f0 = methods_08CDB838;
-        self->f8 = value_at_8;
+        self->f8 = member;
         return func_08B60910(game, self);
     }
 }
 
-GT_FUNCTION(0x08C5D368u, func_08C5D368, Word, (Game &game, Ptr<Object_08B60910> a0, Ptr<Object_08C58EBC> a1, u32 a2)) {
+GT_FUNCTION(0x08C5D368u, func_08C5D368, Word, (Game &game, Ptr<Object_08B60910> self, Ptr<Object_08C58EBC> member, u32 flag)) {
     GT_FRAME(0x10u);
     {
-        u32 value_at_4 = a2 != 0u ? 1u : 0u;
-        Ptr<Object_08C58EBC> value_at_8 = a1;
-        const Ptr<Object_08B60910> self = a0;
-        self->f4 = value_at_4;
+        self->f4 = flag != 0u ? 1u : 0u;
         self->f0 = methods_08CDB838;
-        self->f8 = value_at_8;
+        self->f8 = member;
         return func_08B60910(game, self);
     }
 }
@@ -264,28 +258,22 @@ GT_FUNCTION(0x08C5D8B4u, func_08C5D8B4, Word, (Game &game, Ptr<Object_08B60F40> 
     }
 }
 
-GT_FUNCTION(0x08C5D910u, func_08C5D910, Word, (Game &game, Ptr<Object_08B60F40> a0, Ptr<Object_08C595BC> a1, u32 a2)) {
+GT_FUNCTION(0x08C5D910u, func_08C5D910, Word, (Game &game, Ptr<Object_08B60F40> self, Ptr<Object_08C595BC> member, u32 flag)) {
     GT_FRAME(0x10u);
     {
-        u32 value_at_4 = a2 != 0u ? 1u : 0u;
-        Ptr<Object_08C595BC> value_at_8 = a1;
-        const Ptr<Object_08B60F40> self = a0;
-        self->f4 = value_at_4;
+        self->f4 = flag != 0u ? 1u : 0u;
         self->f0 = methods_08CDB798;
-        self->f8 = value_at_8;
+        self->f8 = member;
         return func_08B60DB8(game, pointer_cast<Object_08B60DB8>(self));
     }
 }
 
-GT_FUNCTION(0x08C5D96Cu, func_08C5D96C, Word, (Game &game, Ptr<Object_08B60F40> a0, Ptr<Object_08C595BC> a1, u32 a2)) {
+GT_FUNCTION(0x08C5D96Cu, func_08C5D96C, Word, (Game &game, Ptr<Object_08B60F40> self, Ptr<Object_08C595BC> member, u32 flag)) {
     GT_FRAME(0x10u);
     {
-        u32 value_at_4 = a2 != 0u ? 1u : 0u;
-        Ptr<Object_08C595BC> value_at_8 = a1;
-        const Ptr<Object_08B60F40> self = a0;
-        self->f4 = value_at_4;
+        self->f4 = flag != 0u ? 1u : 0u;
         self->f0 = methods_08CDB798;
-        self->f8 = value_at_8;
+        self->f8 = member;
         return func_08B60DB8(game, pointer_cast<Object_08B60DB8>(self));
     }
 }
@@ -482,15 +470,14 @@ GT_FUNCTION(0x08C5E298u, func_08C5E298, Word, (Game &game, Ptr<Object_08C5A5F4> 
     return result;
 }
 
-GT_FUNCTION(0x08C5E450u, func_08C5E450, Word, (Game &game, Ptr<Object_08C5A97C> a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08C5E450u, func_08C5E450, Word, (Game &game, Ptr<Object_08C5A97C> self, u32 value, u32 flag)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     {
-        u32 slot = frame.at(0x0u);
-        const Ptr<Object_08C5A97C> self = a0;
-        self->f4 = a2 != 0u ? 1u : 0u;
+        u32 value_slot = frame.at(0x0u);
+        self->f4 = flag != 0u ? 1u : 0u;
         self->f0 = methods_08CDB7C0;
-        put(game, slot, a1);
+        put(game, value_slot, value);
         self->f8 = (result = func_08B61BD0(game));
     }
     return result;

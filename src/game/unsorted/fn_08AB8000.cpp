@@ -247,13 +247,11 @@ GT_FUNCTION(0x08AB87B4u, func_08AB87B4, Word, (Game &game, Ptr<Object_0890F664_1
     return self->f0;
 }
 
-GT_FUNCTION(0x08AB87C0u, func_08AB87C0, Word, (Game &game, Ptr<Object_08AB87C0> a0, u32 a1, float f0)) {
-    Ptr<Object_08A22090_result> result = 0u;
-    Ptr<Object_08A22090_result> answer = 0u;
-    answer = a0->f0; result = answer;
-    answer->f27A = a1;
-    answer->f268 = bits_of(f0);
-    return result;
+GT_FUNCTION(0x08AB87C0u, func_08AB87C0, Word, (Game &game, Ptr<Object_08AB87C0> holder, u32 value, float scale)) {
+    const Ptr<Object_08A22090_result> target = holder->f0;
+    target->f27A = value;
+    target->f268 = bits_of(scale);
+    return target;
 }
 
 GT_FUNCTION(0x08AB87D0u, func_08AB87D0, Word, (Game &game, Ptr<Object_08AB87D0> self, float f0)) {
@@ -399,11 +397,11 @@ GT_FUNCTION(0x08AB8970u, func_08AB8970, Void, (Game &game, Ptr<Object_0890F664_1
     inner->f1D0.f74 = value;
 }
 
-// func_08AB897C(holder, -, flag, value in $f12): the object's block at +0x1D0: byte +0x78 = flag, float +0x70 = value.
-GT_FUNCTION(0x08AB897Cu, func_08AB897C, Word, (Game &game, Ptr<Object_0890F664_1> a0, u32, u32 a2, float f0)) {
-    const Ptr<Object_08AD1040> block = address_of(a0->f0->f1D0);
-    block->f78 = static_cast<u8>(a2);
-    block->f70 = f0;
+// Sets byte +0x78 to `flag` and float +0x70 to `value` in the block at +0x1D0 of the holder's object; returns the block's address.
+GT_FUNCTION(0x08AB897Cu, func_08AB897C, Word, (Game &game, Ptr<Object_0890F664_1> holder, u32, u32 flag, float value)) {
+    const Ptr<Object_08AD1040> block = address_of(holder->f0->f1D0);
+    block->f78 = static_cast<u8>(flag);
+    block->f70 = value;
     return block;
 }
 
@@ -432,12 +430,12 @@ GT_FUNCTION(0x08AB89BCu, func_08AB89BC, Void, (Game &game, Ptr<Object_08AB89BC> 
     func_08AD1660(game, self->f0);
 }
 
-GT_FUNCTION(0x08AB89C4u, func_08AB89C4, Void, (Game &game, Ptr<Object_08AB89C4> self, float f0, float f1, float f2)) {
-    func_08AD1990(game, self->f0, f0, f1, f2);
+GT_FUNCTION(0x08AB89C4u, func_08AB89C4, Void, (Game &game, Ptr<Object_08AB89C4> self, float x, float y, float z)) {
+    func_08AD1990(game, self->f0, x, y, z);
 }
 
-GT_FUNCTION(0x08AB89CCu, func_08AB89CC, Void, (Game &game, Ptr<Object_08AB89CC> self, float f0, float f1, float f2)) {
-    func_08AD1740(game, self->f0, f0, f1, f2);
+GT_FUNCTION(0x08AB89CCu, func_08AB89CC, Void, (Game &game, Ptr<Object_08AB89CC> self, float first, float second, float third)) {
+    func_08AD1740(game, self->f0, first, second, third);
 }
 
 GT_FUNCTION(0x08AB89D4u, func_08AB89D4, Void, (Game &)) {
@@ -1190,12 +1188,12 @@ GT_FUNCTION(0x08ABA5F8u, func_08ABA5F8, Void, (Game &)) {
 }
 
 // Virtual call: the float moves to the second float argument, the first is 0, the flag is cut to a byte.
-GT_FUNCTION(0x08ABA600u, func_08ABA600, Word, (Game &game, Ptr<Object_08ABA43C> a0, u32 a1, u32 a2, u32 a3, float next_f1)) {
-    const Ptr<Object_08ABA600_vtable> vtable = a0->f0;
+GT_FUNCTION(0x08ABA600u, func_08ABA600, Word, (Game &game, Ptr<Object_08ABA43C> object, u32 first, u32 second, u32 flag, float value)) {
+    const Ptr<Object_08ABA600_vtable> vtable = object->f0;
     low_word_before(game, vtable);
-    const float next_f0 = 0.0f;
-    const u32 next_a3 = a3 & (0xFFu);
-    return call_table(game, vtable, 0x34u, {a0, a1, a2, next_a3}, {next_f0, next_f1}).v0;
+    const float zero = 0.0f;
+    const u32 flag_byte = flag & (0xFFu);
+    return call_table(game, vtable, 0x34u, {object, first, second, flag_byte}, {zero, value}).v0;
 }
 
 // Virtual call through slot +0x38 with a zero float argument.

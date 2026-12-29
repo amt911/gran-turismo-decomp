@@ -38,32 +38,25 @@ GT_FUNCTION(0x08940120u, func_08940120, Void, (Game &game, Ptr<Car> a0)) {
     object->f58E = static_cast<u32>(whole);
 }
 
-GT_FUNCTION(0x08B28E04u, func_08B28E04, Float, (Game &, u32 a0, float f0, float f1)) {
-    float result = 0.0f;
-    float answer_3 = 0.0f;
-    float answer_2 = 0.0f;
-    float answer = 0.0f;
-    float kept_f2 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f2 = f0 / f1;
-    const u32 next_a0 = a0 & (0xFFu);
-    const bool negative = f0 < (0.0f);
-    kept_f1 = std::bit_cast<float>(trunc_w_s(kept_f2));
-    answer = static_cast<float>(static_cast<s32>(bits_of(kept_f1)));
-    answer_2 = hot::psp_mul(f1, answer);
-    answer_3 = f0 - answer_2; result = answer_3;
-    if (next_a0 == 0u) return result;
-    if (negative) return answer_3 + f1;
-    return result;
+// what is left of `dividend` after whole times `divisor`; with `wrap_negative`, a negative dividend gets one more divisor
+GT_FUNCTION(0x08B28E04u, func_08B28E04, Float, (Game &, u32 wrap_negative, float dividend, float divisor)) {
+    const float quotient = dividend / divisor;
+    const bool negative = dividend < 0.0f;
+    const float truncated = std::bit_cast<float>(trunc_w_s(quotient));  // the whole number, still as an integer
+    const float whole = static_cast<float>(static_cast<s32>(bits_of(truncated)));
+    const float remainder = dividend - hot::psp_mul(divisor, whole);
+    if ((wrap_negative & 0xFFu) == 0u) return remainder;
+    if (negative) return remainder + divisor;
+    return remainder;
 }
 
-// Stores a non-negative 16-bit value into a per-index halfword table at base+0x948 when index < 0x20; v0 = 1 when stored, else 0.
-GT_FUNCTION(0x08B40B48u, func_08B40B48, Void, (Game &game, Ptr<Object_08B08450> a0, u32 a1, u32 a2)) {
-    const u32 index = sext(a1, 16u);
-    const u32 value = sext(a2, 16u);
+// Stores a non-negative 16-bit value into a per-index halfword table at base+0x948 when index < 0x20.
+GT_FUNCTION(0x08B40B48u, func_08B40B48, Void, (Game &game, Ptr<Object_08B08450> self, u32 raw_index, u32 raw_value)) {
+    const u32 index = sext(raw_index, 16u);
+    const u32 value = sext(raw_value, 16u);
     if (static_cast<s32>(index) < 0x20) {
         if (static_cast<s32>(value) >= 0) {
-            a0->f948[index] = value;
+            self->f948[index] = value;
         }
     }
 }

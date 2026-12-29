@@ -91,15 +91,14 @@ GT_FUNCTION(0x08A44460u, func_08A44460, Void, (Game &game, Ptr<Object_08A44424> 
     self->f18 = 0u;
 }
 
-// 0x08A4449C (a0 = self, a1 / a2 = words, a3 = a byte): 0x08A76ACC(self, a1, a2, a3); self+0x1C = a3 & 0xFF,
-// self+0 = vtable 0x08CBE340, +0x14 = a1, +0x18 = a2. v0 = the vtable (the earlier draft left the base's 0x08CD3C58).
-GT_FUNCTION(0x08A4449Cu, func_08A4449C, Word, (Game &game, Ptr<Object_08A44424> self, Ptr<Object_0880D054_2> a1, u32 a2, u32 a3)) {
+// Builds the base object, then sets the vtable, the buffer, its size and the low byte of the flag; returns the vtable.
+GT_FUNCTION(0x08A4449Cu, func_08A4449C, Word, (Game &game, Ptr<Object_08A44424> self, Ptr<Object_0880D054_2> buffer, u32 size, u32 flag)) {
     GT_FRAME(0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-    self->f1C = a3 & 0xFFu;
+    self->f1C = flag & 0xFFu;
     self->f0 = pointer_cast<Object_0880D054_2>(methods_08CBE340);
-    self->f14 = a1;
-    self->f18 = a2;
+    self->f14 = buffer;
+    self->f18 = size;
     return methods_08CBE340;
 }
 
@@ -115,12 +114,12 @@ GT_FUNCTION(0x08A444FCu, func_08A444FC, Void, (Game &game, Ptr<Object_08A44424> 
     self->f18 = third;
 }
 
-GT_FUNCTION(0x08A44598u, func_08A44598, Void, (Game &game, Ptr<Object_08A44424> self, Ptr<Object_0880D054_2> a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08A44598u, func_08A44598, Void, (Game &game, Ptr<Object_08A44424> self, Ptr<Object_0880D054_2> buffer, u32 size, u32 flag)) {
     GT_FRAME(0x20u);
     func_08A4455C(game, self);
-    self->f1C = a3 & 0xFFu;
-    self->f14 = a1;
-    self->f18 = a2;
+    self->f1C = flag & 0xFFu;
+    self->f14 = buffer;
+    self->f18 = size;
 }
 
 GT_FUNCTION(0x08A445ECu, func_08A445EC, Word, (Game &game, Ptr<Object_08A44424> self)) {
@@ -235,23 +234,21 @@ GT_FUNCTION(0x08A44CCCu, func_08A44CCC, Void, (Game &game, Ptr<u32> self)) {
     func_08A76AB4(game, self, frame.at(0u));
 }
 
-// 0x08A44D1C (a0 = this, a1, a2, a3 & 0xFF): a 0x20-byte record from 0x08A5BC20, filled by 0x08A444FC, then 0x08A76AB4 with the
-// record in the stack word.
-GT_FUNCTION(0x08A44D1Cu, func_08A44D1C, Word, (Game &game, Ptr<u32> object, Ptr<Object_0880D054_2> a1, u32 a2, u32 a3_given)) {
-    const u32 a3 = a3_given & 0xFFu;
+// A new 0x20-byte record from func_08A5BC20, filled by func_08A444FC, then handed to func_08A76AB4 in a stack word.
+GT_FUNCTION(0x08A44D1Cu, func_08A44D1C, Word, (Game &game, Ptr<u32> object, Ptr<Object_0880D054_2> buffer, u32 size, u32 flag_given)) {
+    const u32 flag = flag_given & 0xFFu;
     GT_FRAME(0x30u);
     const Ptr<Object_08A44424> record = func_08A5BC20(game, 0x20u, 4u);
-    func_08A444FC(game, record, a1, a2, a3);
+    func_08A444FC(game, record, buffer, size, flag);
     put(game, frame.at(0), record);
     return func_08A76AB4(game, object, frame.at(0));
 }
 
-// func_08A44D9C(this, a, b, flag): a new 32-byte object (func_08A5BC20) constructed by func_08A444FC(object, a, b, flag), handed in a local
-// holder to func_08A76AB4(this, &holder).
-GT_FUNCTION(0x08A44D9Cu, func_08A44D9C, Void, (Game &game, Ptr<u32> self, Ptr<Object_0880D054_2> a1, u32 a2, u32 a3)) {
+// A new 32-byte object (func_08A5BC20) constructed by func_08A444FC, handed in a local holder to func_08A76AB4.
+GT_FUNCTION(0x08A44D9Cu, func_08A44D9C, Void, (Game &game, Ptr<u32> self, Ptr<Object_0880D054_2> buffer, u32 size, u32 flag)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08A44424> object = func_08A5BC20(game, 32u, 4u);
-    (void)func_08A444FC(game, object, a1, a2, a3 & 255u);
+    (void)func_08A444FC(game, object, buffer, size, flag & 255u);
     put(game, frame.at(0u), object);
     (void)func_08A76AB4(game, self, frame.at(0u));
 }

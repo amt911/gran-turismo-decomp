@@ -180,24 +180,24 @@ GT_FUNCTION(0x08B46D9Cu, func_08B46D9C, Word, (Game &game, Ptr<Object_08B46270> 
     return object->f0;
 }
 
-// 0x08B47134: when the byte at self + 0x8C is set, reads the pieces it needs: the word at word(self + 0x38) (the first of them
-// is the word that object holds) through 0x08B3F8A8 and 0x08B3FA54 (a2), 0x08B47BC0 (a1, 0) and 0x08B47BB4 (a1), then calls
-// platform::net_adhoc_pdp_send with (that word, the first result, the second result's low half, the third result, the fourth, 1000000, a3 & 0xFF).
-// Returns 1 when that call's result is non-negative and 0 otherwise (also when the byte is clear); v0 and v1 are the same value.
-GT_FUNCTION(0x08B47134u, func_08B47134, Word, (Game &game, Ptr<Object_08B46270> self, Ptr<u16> a1, u32 a2, u32 a3)) {
-    const u32 flags = a3 & 0xFFu;
+// When the byte at self + 0x8C is set, sends `message` to `destination` with platform::net_adhoc_pdp_send: the socket is the word
+// held by the object at self + 0x38, the address comes from func_08B3F8A8, the port from func_08B3FA54 (its low half), the data
+// from func_08B47BC0, the length from func_08B47BB4, the timeout is 1000000 and the flag is the low byte of `options`.
+// Returns 1 when that call's result is non-negative and 0 otherwise (also when the byte is clear).
+GT_FUNCTION(0x08B47134u, func_08B47134, Word, (Game &game, Ptr<Object_08B46270> self, Ptr<u16> message, u32 destination, u32 options)) {
+    const u32 nonblocking = options & 0xFFu;
     GT_FRAME(0x20u);
-    u32 result = 0u;
+    u32 sent = 0u;
     if (u8_at(game, self + 0x8Cu) != 0u) {
-        const u32 first_word = self->f38->f0;
-        const u32 first = func_08B3F8A8(game, a2);
-        const u32 second = func_08B3FA54(game, pointer_cast<Object_08B3FA54>(Ptr<Object_08B3F8A8>(a2)));
-        const u32 third = func_08B47BC0(game, a1, 0u);
-        const u32 fourth = func_08B47BB4(game, a1);
-        const s32 status = platform::net_adhoc_pdp_send(game, first_word, first, second & 0xFFFFu, third, fourth, 1000000, flags);
-        result = status >= 0 ? 1u : 0u;
+        const u32 socket = self->f38->f0;
+        const u32 address = func_08B3F8A8(game, destination);
+        const u32 port = func_08B3FA54(game, pointer_cast<Object_08B3FA54>(Ptr<Object_08B3F8A8>(destination)));
+        const u32 data = func_08B47BC0(game, message, 0u);
+        const u32 length = func_08B47BB4(game, message);
+        const s32 status = platform::net_adhoc_pdp_send(game, socket, address, port & 0xFFFFu, data, length, 1000000, nonblocking);
+        sent = status >= 0 ? 1u : 0u;
     }
-    return result;
+    return sent;
 }
 
 // 0x08B471FC (a0 = object, a1 = holder pointer, a2 = a flag byte): func_08B3FA98(sp + 8, a1) then
@@ -455,9 +455,9 @@ GT_FUNCTION(0x08B47E34u, func_08B47E34, Word, (Game &game, Ptr<Object_08B47E34> 
 }
 
 // func_08A5D8D4 with other constants:
-GT_FUNCTION(0x08B47E90u, func_08B47E90, Void, (Game &game, Ptr<Object_08B47E90> a0, u32, u32 a2, u32 a3)) {
-    a0->f40 = a2;
-    a0->f44 = a3;
+GT_FUNCTION(0x08B47E90u, func_08B47E90, Void, (Game &game, Ptr<Object_08B47E90> self, u32, u32 value_40, u32 value_44)) {
+    self->f40 = value_40;
+    self->f44 = value_44;
 }
 
 // ---- 0x08B47FD8 (a0 = object, a1/a2/a3 = record words): allocate two 0x10-byte blocks, fill the

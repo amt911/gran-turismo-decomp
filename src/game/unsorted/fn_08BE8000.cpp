@@ -387,8 +387,8 @@ GT_FUNCTION(0x08BE8DE8u, func_08BE8DE8, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return g_08D76A30;
 }
 
-GT_FUNCTION(0x08BE8E04u, func_08BE8E04, Word, (Game &game, u32 a0, Ptr<Object_08965DA0_1> a1, u32 a2)) {
-    return func_08965DA0(game, a0 + 0xFFFFFFC8u, a1, a2);
+GT_FUNCTION(0x08BE8E04u, func_08BE8E04, Word, (Game &game, u32 self, Ptr<Object_08965DA0_1> pointer, u32 argument_value)) {
+    return func_08965DA0(game, self + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 // Passes the float argument by address to func_08966E24.

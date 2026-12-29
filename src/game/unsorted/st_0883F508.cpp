@@ -195,18 +195,18 @@ GT_FUNCTION(0x088464ECu, func_088464EC, Word, (Game &game, u32 target, u32 key, 
     return gt_core_holder_destroy(game, &list);
 }
 
-// When `count` (a2) > 0: converts the text of a0 and of a3 through 0x08847008/0x08846E50 and hands both results to 0x088D4824.
-GT_FUNCTION(0x08847088u, MRaceParameter_deepCopy, Void, (Game &game, u32, u32 a1, u32 a2, u32 a3)) {
+// When `count` > 0: converts the text of `destination_text` and of `source_text` through 0x08847008/0x08846E50 and hands both results to 0x088D4824.
+GT_FUNCTION(0x08847088u, MRaceParameter_deepCopy, Void, (Game &game, u32, u32 destination_text, u32 count, u32 source_text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, first, 4u);
-    if (static_cast<s32>(a2) > 0) {
-        func_08847008(game, &first, a1);
+    if (static_cast<s32>(count) > 0) {
+        func_08847008(game, &first, destination_text);
         const u32 first_object = first;
         if (first_object == 0u) gt_core_null_object_check(game);
         const u32 first_result = func_08846E50(game, first_object);
         gt_core_holder_destroy(game, &first);
         GT_LOCAL(u32, second, 0u);
-        func_08847008(game, &second, a3);
+        func_08847008(game, &second, source_text);
         const u32 second_object = second;
         if (second_object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0885BE70_1> second_result = func_08846E50(game, second_object);

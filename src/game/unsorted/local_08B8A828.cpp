@@ -23,12 +23,14 @@ u32 insert_range_move(Game &game, u32 self, u32 start, u32 end, u32 move, unsign
 
 } // namespace
 
-GT_FUNCTION(0x08B8A828u, func_08B8A828, Void, (Game &game, Ptr<Object_088219F8> a0, Ptr<u8> a1, Ptr<u8> a2)) {
-    insert_range_move(game, a0, a1, a2, 0x08B8A7C0u, 1u);
+// takes the two-byte elements from `first` to `last` out of `vector`
+GT_FUNCTION(0x08B8A828u, func_08B8A828, Void, (Game &game, Ptr<Object_088219F8> vector, Ptr<u8> first, Ptr<u8> last)) {
+    insert_range_move(game, vector, first, last, 0x08B8A7C0u, 1u);
 }
 
-GT_FUNCTION(0x08BB1324u, func_08BB1324, Void, (Game &game, Ptr<Object_08BB1324> a0, Ptr<u8> a1, Ptr<u8> a2)) {
-    insert_range_move(game, a0, a1, a2, 0x08BB1314u, 2u);
+// takes the four-byte elements from `first` to `last` out of `vector`
+GT_FUNCTION(0x08BB1324u, func_08BB1324, Void, (Game &game, Ptr<Object_08BB1324> vector, Ptr<u8> first, Ptr<u8> last)) {
+    insert_range_move(game, vector, first, last, 0x08BB1314u, 2u);
 }
 
 } // namespace gt::game

@@ -1280,8 +1280,8 @@ GT_FUNCTION(0x08C4FC40u, func_08C4FC40, Void, (Game &, u32 cursor, u32 last)) {
 // 0x08B35444: j func_08C7A928; nop  (platform::total_free_mem_size is a `.sceStub.text` entry: SysMemUserForUser import 0xF919F628)
 // 0x08BBFF7C: j 0x08BBFE68; addiu a0, a0, 0x98
 // 0x08C4FD3C: j 0x08C4FC50; nop
-GT_FUNCTION(0x08C4FD3Cu, func_08C4FD3C, Void, (Game &game, u32 a0, u32 a1, Ptr<Object_08B1EDE8> a2, u32 a3)) {
-    func_08C4FC50(game, a0, a1, a2, a3);
+GT_FUNCTION(0x08C4FD3Cu, func_08C4FD3C, Void, (Game &game, u32 object, u32 count, Ptr<Object_08B1EDE8> source, u32 visitor)) {
+    func_08C4FC50(game, object, count, source, visitor);
 }
 
 } // namespace gt::game

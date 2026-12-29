@@ -111,10 +111,10 @@ GT_FUNCTION(0x0889836Cu, func_0889836C, Word, (Game &game, Ptr<Object_08865F04_2
 }
 
 // Calls 0x088F9190(this, _, x), then tail-calls virtual +0x24 of the object at this + 0x40 with (object, x); returns nothing when that is null.
-GT_FUNCTION(0x08898804u, func_08898804, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 a1, u32 x, u32 a3, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08898804u, func_08898804, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 first, u32 x, u32 second, u32 third, u32 fourth)) {
     {
         GT_FRAME(0x10u);
-        func_088F9190(game, pointer_cast<u32>(self), a1, x, a3, a4, a5);
+        func_088F9190(game, pointer_cast<u32>(self), first, x, second, third, fourth);
     }
     const Ptr<Object_088984E4> object = word(game, self + 0x40u);
     if (object == 0u) return;

@@ -672,9 +672,9 @@ GT_FUNCTION(0x08ADACC8u, func_08ADACC8, Void, (Game &game, u32 object, u32 base,
 }
 
 // Calls on with a zero inserted as the second argument.
-GT_FUNCTION(0x08ADADA4u, func_08ADADA4, Word, (Game &game, u32 self, u32 second, u32 third, u32, u32 a4, u32 a5, u32 a6, u32 a7)) {
+GT_FUNCTION(0x08ADADA4u, func_08ADADA4, Word, (Game &game, u32 self, u32 second, u32 third, u32, u32 fourth, u32 fifth, u32 sixth, u32 seventh)) {
     GT_FRAME(0x10u);
-    return func_08ADADC8(game, self, 0u, second, third, a4, a5, a6, a7);
+    return func_08ADADC8(game, self, 0u, second, third, fourth, fifth, sixth, seventh);
 }
 
 GT_FUNCTION(0x08ADAEBCu, func_08ADAEBC, Word, (Game &game, u32 a0)) {
@@ -751,17 +751,17 @@ GT_FUNCTION(0x08ADB938u, func_08ADB938, Void, (Game &game, u32 a0, Ptr<u8> argum
     }
 }
 
-GT_FUNCTION(0x08ADB988u, func_08ADB988, Word, (Game &game, u32 a0, Ptr<u8> a1, u32 a2, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08ADB988u, func_08ADB988, Word, (Game &game, u32 id, Ptr<u8> source, u32 value, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ADB938_object> rec = func_08ADB278(game, a0, text_08C90DDC);
-    if (rec == 0u) {
+    const Ptr<Object_08ADB938_object> record = func_08ADB278(game, id, text_08C90DDC);
+    if (record == 0u) {
         return 0u;
     }
-    const Ptr<u8> s2 = address_of(rec->f98);
-    rec->f8C = 2u;
-    rec->f90 = a2;
-    func_08AD89EC(game, s2, a1, 0x100u);
-    rec->f94 = s2;
+    const Ptr<u8> buffer = address_of(record->f98);
+    record->f8C = 2u;
+    record->f90 = value;
+    func_08AD89EC(game, buffer, source, 0x100u);
+    record->f94 = buffer;
     return 1u;
 }
 

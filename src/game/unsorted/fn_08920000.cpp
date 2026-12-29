@@ -28,12 +28,9 @@ GT_FUNCTION(0x08920018u, func_08920018, Word, (Game &game, Ptr<Object_0891FC34_3
     return index < 0x22u ? kAnswers[index] : 3u;
 }
 
-GT_FUNCTION(0x089200CCu, func_089200CC, Void, (Game &game, Ptr<Object_0891FC34_3> a0, Ptr<Object_08865F04_2> a1, u32 a2)) {
+GT_FUNCTION(0x089200CCu, func_089200CC, Void, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08865F04_2> object, u32 index)) {
     GT_FRAME(0x10u);
-    {
-        const Ptr<Object_0891FC34_3> self = a0;
-        self->f244 = func_08920064(game, self, a1, a2);
-    }
+    self->f244 = func_08920064(game, self, object, index);
 }
 
 // Passes on the member at +0xC with 0.0.
@@ -204,18 +201,17 @@ GT_FUNCTION(0x08920BA8u, func_08920BA8, Void, (Game &game, Ptr<Object_08920BA8> 
     for (const u32 offset : {28u, 72u, 116u, 160u, 204u}) (void)func_08926384(game, self + offset, 0.0f);
 }
 
-// 0x08920C68 (a0 = object, a2/a3 = two words): constructor. Runs the sub-object constructors, stores the vtables and the
-// fields, calls the vtable slot +8 of nine sub-objects, and returns 5.
-GT_FUNCTION(0x08920C68u, func_08920C68, Word, (Game &game, Ptr<Object_08920C68> obj, u32 a1, Ptr<Object_0891FC34_3> a2, u32 a3)) {
+// Constructor. Runs the sub-object constructors, stores the vtables and the fields, calls the vtable slot +8 of nine sub-objects, and returns 5.
+GT_FUNCTION(0x08920C68u, func_08920C68, Word, (Game &game, Ptr<Object_08920C68> obj, u32 base_argument, Ptr<Object_0891FC34_3> value_c, u32 value_8)) {
     GT_FRAME(0x30u);
-    func_08925FE4(game, pointer_cast<Object_08925FE4>(obj), a1);
+    func_08925FE4(game, pointer_cast<Object_08925FE4>(obj), base_argument);
     obj->f0 = methods_08CC5EE0;
     for (u32 i = 0; i < 3; ++i) func_08926398(game, address_of(obj->f40[i]));
     for (u32 i = 0; i < 3; ++i) func_08926398(game, address_of(obj->f40[i + 3u]));
     for (u32 i = 0; i < 3; ++i) func_08926398(game, address_of(obj->f40[i + 6u]));
 
-    obj->f8 = a3;
-    obj->fC = a2;
+    obj->f8 = value_8;
+    obj->fC = value_c;
     obj->f10 = 0.0f;
     obj->f18 = 0u;
     obj->f1C = 0u;
@@ -229,17 +225,17 @@ GT_FUNCTION(0x08920C68u, func_08920C68, Word, (Game &game, Ptr<Object_08920C68> 
     obj->f30[1u] = 0u;
     obj->f30[2u] = 0u;
 
-    const u32 pad = obj + 0x30u;
-    call_address(game, obj->f40[0u].f0->f8, {obj + 0x40u, data_08CDDCC0, 1u, pad});
-    call_pointer(game, obj->f40[1u].f0->f8, {obj + 0x6Cu, data_08CDDCC0, 1u, pad});
-    call_pointer(game, obj->f40[2u].f0->f8, {obj + 0x98u, data_08CDDCC0, 1u, pad});
-    call_pointer(game, obj->f40[3u].f0->f8, {obj + 0xC4u, data_08CDDCA8, 1u, pad});
-    call_pointer(game, obj->f40[4u].f0->f8, {obj + 0xF0u, data_08CDDCA8, 1u, pad});
-    call_pointer(game, obj->f40[5u].f0->f8, {obj + 0x11Cu, data_08CDDCA8, 1u, pad});
-    call_pointer(game, obj->f40[6u].f0->f8, {obj + 0x148u, data_08CDDC90, 1u, pad});
-    call_pointer(game, obj->f40[7u].f0->f8, {obj + 0x174u, data_08CDDC90, 1u, pad});
-    const u32 last = obj->f40[8u].f0->f8;
-    call_address(game, last, {obj + 0x1A0u, data_08CDDC78, 1u, last});
+    const u32 words_at_30 = obj + 0x30u;
+    call_address(game, obj->f40[0u].f0->f8, {obj + 0x40u, data_08CDDCC0, 1u, words_at_30});
+    call_pointer(game, obj->f40[1u].f0->f8, {obj + 0x6Cu, data_08CDDCC0, 1u, words_at_30});
+    call_pointer(game, obj->f40[2u].f0->f8, {obj + 0x98u, data_08CDDCC0, 1u, words_at_30});
+    call_pointer(game, obj->f40[3u].f0->f8, {obj + 0xC4u, data_08CDDCA8, 1u, words_at_30});
+    call_pointer(game, obj->f40[4u].f0->f8, {obj + 0xF0u, data_08CDDCA8, 1u, words_at_30});
+    call_pointer(game, obj->f40[5u].f0->f8, {obj + 0x11Cu, data_08CDDCA8, 1u, words_at_30});
+    call_pointer(game, obj->f40[6u].f0->f8, {obj + 0x148u, data_08CDDC90, 1u, words_at_30});
+    call_pointer(game, obj->f40[7u].f0->f8, {obj + 0x174u, data_08CDDC90, 1u, words_at_30});
+    const u32 last_method = obj->f40[8u].f0->f8;
+    call_address(game, last_method, {obj + 0x1A0u, data_08CDDC78, 1u, last_method});
 
     obj->f1CC = 5u;
     return 5u;
@@ -680,13 +676,13 @@ GT_FUNCTION(0x08922AD4u, func_08922AD4, Word, (Game &game, Ptr<Object_0892063C> 
     return methods_08CC5F80;
 }
 
-// func_08922B04(this): func_0892025C(this), vtable 0x08CC5F80.
-GT_FUNCTION(0x08922B04u, func_08922B04, Void, (Game &game, Ptr<Object_0892063C> a0, Ptr<Object_0891FC94> a1, Ptr<Object_0891FC34_3> a2)) {
+// Runs func_0892025C on the object, then sets its vtable to 0x08CC5F80.
+GT_FUNCTION(0x08922B04u, func_08922B04, Void, (Game &game, Ptr<Object_0892063C> self, Ptr<Object_0891FC94> first, Ptr<Object_0891FC34_3> second)) {
     {
         GT_FRAME(0x10u);
-        (void)func_0892025C(game, pointer_cast<Object_0892020C>(a0), a1, a2);
+        (void)func_0892025C(game, pointer_cast<Object_0892020C>(self), first, second);
     }
-    a0->f0 = pointer_cast<Object_0892063C_0>(methods_08CC5F80);
+    self->f0 = pointer_cast<Object_0892063C_0>(methods_08CC5F80);
 }
 
 // The parent takes this/a1/a2/a3; the vtable at +0, a2 at +0x8, the member at +0xC rebuilt, and the object continues
@@ -966,8 +962,15 @@ GT_FUNCTION(0x0892331Cu, func_0892331C, Void, (Game &game, Ptr<Object_08920BA8> 
     identity_with(0u, std::bit_cast<u32>(lift), 0xBD75C28Fu);
 }
 
-// func_08923E0C(obj = a0, src = a1): a camera orientation pass. The three floats at 0x08CF3668 + 0x58 / 0x60 / 0x54 are copied to 0x08CF2874 / 0x08CF2864 + 0x08CF2860 / 0x08CF2870. (src[0x50], src[0x54]) go to sp[0x60..]; sp[0x68] / sp[0x6C] are read without ever being written by this function (stack garbage the original reads too: the harness gives both runs the same RAM, and the decompiled frame is at the same address).
-// When obj[0x2C] == 1 the pair and sp[0x68..0x6C] become obj[0xC..0x18] and obj[0x2C] is cleared. Then func_08B4A8D4(sp + 0x50, sp + 0x50, obj + 0xC) and the two angles sp[0x50] / sp[0x54] are wrapped into [-pi, pi] (3.1415927f = 0x40490FDB, 2 pi = 0x40C90FDB), func_08B4A918(sp + 0x30, ..., 0x08CF2870), the vector obj[0x1C..0x28] is copied to sp + 0x20 and func_08B4A918 / func_08B4A8D4 / func_08B4A6A0(sp + 0x10; f12 = D_08CDDD68) / func_08B4A890 / func_08B4A6A0(sp; ...) / func_08B4A890(obj + 0xC, ...) update both vectors; obj[0xC] and obj[0x10] are wrapped again; the matrix at src + 0xC0 is built from sp + 0x80 (identity-like: 1.0f at +0, +0x14, +0x28, the position src[0x40..0x48] at sp + 0xB0) with func_08B4E9D4(src + 0xC0, sp + 0x80), func_08B4F3B0(src + 0xC0; f12 = obj[0x10]), func_08B4F2E4(src + 0xC0; f12 = obj[0xC]).
+// func_08923E0C(obj = a0, src = a1): a camera orientation pass. The three floats at 0x08CF3668 + 0x58 / 0x60 / 0x54 are copied to 0x08CF2874 / 0x08CF2864 +
+// 0x08CF2860 / 0x08CF2870. (src[0x50], src[0x54]) go to sp[0x60..]; sp[0x68] / sp[0x6C] are read without ever being written by this function (stack garbage
+// the original reads too: the harness gives both runs the same RAM, and the decompiled frame is at the same address).
+// When obj[0x2C] == 1 the pair and sp[0x68..0x6C] become obj[0xC..0x18] and obj[0x2C] is cleared. Then func_08B4A8D4(sp + 0x50, sp + 0x50, obj + 0xC) and
+// the two angles sp[0x50] / sp[0x54] are wrapped into [-pi, pi] (3.1415927f = 0x40490FDB, 2 pi = 0x40C90FDB), func_08B4A918(sp + 0x30, ..., 0x08CF2870), the
+// vector obj[0x1C..0x28] is copied to sp + 0x20 and func_08B4A918 / func_08B4A8D4 / func_08B4A6A0(sp + 0x10; f12 = D_08CDDD68) / func_08B4A890 /
+// func_08B4A6A0(sp; ...) / func_08B4A890(obj + 0xC, ...) update both vectors; obj[0xC] and obj[0x10] are wrapped again; the matrix at src + 0xC0 is built
+// from sp + 0x80 (identity-like: 1.0f at +0, +0x14, +0x28, the position src[0x40..0x48] at sp + 0xB0) with func_08B4E9D4(src + 0xC0, sp + 0x80),
+// func_08B4F3B0(src + 0xC0; f12 = obj[0x10]), func_08B4F2E4(src + 0xC0; f12 = obj[0xC]).
 GT_FUNCTION(0x08923E0Cu, func_08923E0C, Word, (Game &game, Ptr<Object_089211A0> obj, Ptr<Object_08923E0C_1> src)) {
     GT_FRAME(0xF0u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
@@ -976,128 +979,129 @@ GT_FUNCTION(0x08923E0Cu, func_08923E0C, Word, (Game &game, Ptr<Object_089211A0> 
     const float kMinusPi = std::bit_cast<float>(0xC0490FDBu);
     constexpr u32 kBase = &g_08CF3668;
     g_08CF2874 = float_at(game, kBase + 0x58u);
-    const float k60 = float_at(game, kBase + 0x60u);
-    const float k54 = float_at(game, kBase + 0x54u);
-    g_08CF2864 = k60;
-    g_08CF2870 = k54;
-    g_08CF2860 = k60;
-    float f0 = src->f50;
-    float f1 = src->f54;
+    const float shared_scale = float_at(game, kBase + 0x60u);
+    const float third_scale = float_at(game, kBase + 0x54u);
+    g_08CF2864 = shared_scale;
+    g_08CF2870 = third_scale;
+    g_08CF2860 = shared_scale;
+    const float source_x = src->f50;
+    const float source_y = src->f54;
     const u32 flag = obj->f2C;
-    put_float(game, at(0x60u), f0);
-    put_float(game, at(0x64u), f1);
-    const Ptr<Vector4> s4 = address_of(obj->fC);
-    float f3 = float_at(game, at(0x68u));
-    float f2 = float_at(game, at(0x6Cu));
+    put_float(game, at(0x60u), source_x);
+    put_float(game, at(0x64u), source_y);
+    const Ptr<Vector4> angles = address_of(obj->fC);
+    const float source_z = float_at(game, at(0x68u));
+    const float source_w = float_at(game, at(0x6Cu));
     if (flag == 1u) {
-        obj->fC.x = f0;
-        s4->y = f1;
-        s4->z = f3;
-        s4->w = f2;
+        obj->fC.x = source_x;
+        angles->y = source_y;
+        angles->z = source_z;
+        angles->w = source_w;
         obj->f2C = 0u;
     }
-    f0 = float_at(game, at(0x60u));
-    f1 = float_at(game, at(0x64u));
-    put_float(game, at(0x50u), f0);
-    put_float(game, at(0x54u), f1);
-    put_float(game, at(0x5Cu), f2);
-    put_float(game, at(0x58u), f3);
-    func_08B4A8D4(game, at(0x50u), at(0x50u), address_of(s4->x));
-    f2 = float_at(game, at(0x50u));
-    f1 = float_at(game, at(0x54u));
-    put_float(game, at(0x74u), f1);
-    f0 = float_at(game, at(0x58u));
-    f1 = float_at(game, at(0x5Cu));
-    put_float(game, at(0x70u), f2);
-    put_float(game, at(0x78u), f0);
-    put_float(game, at(0x7Cu), f1);
-    if (kPi < f2) {
-        put_float(game, at(0x70u), f2 - kTwoPi);
-    } else if (f2 < kMinusPi) {
-        put_float(game, at(0x70u), f2 + kTwoPi);
+    const float target_x = float_at(game, at(0x60u));
+    const float target_y = float_at(game, at(0x64u));
+    put_float(game, at(0x50u), target_x);
+    put_float(game, at(0x54u), target_y);
+    put_float(game, at(0x5Cu), source_w);
+    put_float(game, at(0x58u), source_z);
+    func_08B4A8D4(game, at(0x50u), at(0x50u), address_of(angles->x));
+    const float offset_x = float_at(game, at(0x50u));
+    const float offset_y = float_at(game, at(0x54u));
+    put_float(game, at(0x74u), offset_y);
+    const float offset_z = float_at(game, at(0x58u));
+    const float offset_w = float_at(game, at(0x5Cu));
+    put_float(game, at(0x70u), offset_x);
+    put_float(game, at(0x78u), offset_z);
+    put_float(game, at(0x7Cu), offset_w);
+    if (kPi < offset_x) {
+        put_float(game, at(0x70u), offset_x - kTwoPi);
+    } else if (offset_x < kMinusPi) {
+        put_float(game, at(0x70u), offset_x + kTwoPi);
     }
-    f1 = float_at(game, at(0x74u));
-    if (kPi < f1) {
-        f1 = f1 - kTwoPi;
-        put_float(game, at(0x74u), f1);
-    } else if (f1 < kMinusPi) {
-        f1 = f1 + kTwoPi;
-        put_float(game, at(0x74u), f1);
+    float wrapped_y = float_at(game, at(0x74u));
+    if (kPi < wrapped_y) {
+        wrapped_y = wrapped_y - kTwoPi;
+        put_float(game, at(0x74u), wrapped_y);
+    } else if (wrapped_y < kMinusPi) {
+        wrapped_y = wrapped_y + kTwoPi;
+        put_float(game, at(0x74u), wrapped_y);
     }
-    f0 = float_at(game, at(0x70u));
-    put_float(game, at(0x34u), f1);
-    f1 = float_at(game, at(0x7Cu));
-    put_float(game, at(0x30u), f0);
-    const Ptr<Vector4> s0 = address_of(obj->f1C);
-    f0 = float_at(game, at(0x78u));
-    put_float(game, at(0x3Cu), f1);
-    put_float(game, at(0x38u), f0);
+    const float wrapped_x = float_at(game, at(0x70u));
+    put_float(game, at(0x34u), wrapped_y);
+    const float wrapped_w = float_at(game, at(0x7Cu));
+    put_float(game, at(0x30u), wrapped_x);
+    const Ptr<Vector4> rate = address_of(obj->f1C);
+    const float wrapped_z = float_at(game, at(0x78u));
+    put_float(game, at(0x3Cu), wrapped_w);
+    put_float(game, at(0x38u), wrapped_z);
     func_08B4A918(game, at(0x30u), at(0x30u), &g_08CF2870);
-    f2 = s0->z;
-    f3 = s0->w;
-    f0 = obj->f1C.x;
-    f1 = s0->y;
-    put_float(game, at(0x28u), f2);
-    put_float(game, at(0x2Cu), f3);
-    put_float(game, at(0x20u), f0);
-    put_float(game, at(0x24u), f1);
+    const float rate_z = rate->z;
+    const float rate_w = rate->w;
+    const float rate_x = obj->f1C.x;
+    const float rate_y = rate->y;
+    put_float(game, at(0x28u), rate_z);
+    put_float(game, at(0x2Cu), rate_w);
+    put_float(game, at(0x20u), rate_x);
+    put_float(game, at(0x24u), rate_y);
     func_08B4A918(game, at(0x20u), at(0x20u), &g_08CF2860);
-    f0 = float_at(game, at(0x30u));
-    f1 = float_at(game, at(0x34u));
-    put_float(game, at(0x40u), f0);
-    f0 = float_at(game, at(0x38u));
-    put_float(game, at(0x44u), f1);
-    f1 = float_at(game, at(0x3Cu));
-    put_float(game, at(0x48u), f0);
-    put_float(game, at(0x4Cu), f1);
+    const float first_x = float_at(game, at(0x30u));
+    const float first_y = float_at(game, at(0x34u));
+    put_float(game, at(0x40u), first_x);
+    const float first_z = float_at(game, at(0x38u));
+    put_float(game, at(0x44u), first_y);
+    const float first_w = float_at(game, at(0x3Cu));
+    put_float(game, at(0x48u), first_z);
+    put_float(game, at(0x4Cu), first_w);
     func_08B4A8D4(game, at(0x40u), at(0x40u), at(0x20u));
-    f2 = float_at(game, at(0x40u));
-    f3 = float_at(game, at(0x44u));
-    f0 = float_at(game, at(0x48u));
-    f1 = float_at(game, at(0x4Cu));
+    const float change_x = float_at(game, at(0x40u));
+    const float change_y = float_at(game, at(0x44u));
+    const float change_z = float_at(game, at(0x48u));
+    const float change_w = float_at(game, at(0x4Cu));
     const float scale = g_08CDDD68;
-    put_float(game, at(0x10u), f2);
-    put_float(game, at(0x14u), f3);
-    put_float(game, at(0x18u), f0);
-    put_float(game, at(0x1Cu), f1);
-    put_float(game, at(0x70u), f2);
-    put_float(game, at(0x74u), f3);
-    put_float(game, at(0x78u), f0);
-    put_float(game, at(0x7Cu), f1);
+    put_float(game, at(0x10u), change_x);
+    put_float(game, at(0x14u), change_y);
+    put_float(game, at(0x18u), change_z);
+    put_float(game, at(0x1Cu), change_w);
+    put_float(game, at(0x70u), change_x);
+    put_float(game, at(0x74u), change_y);
+    put_float(game, at(0x78u), change_z);
+    put_float(game, at(0x7Cu), change_w);
     func_08B4A6A0(game, at(0x10u), scale);
-    func_08B4A890(game, address_of(s0->x), address_of(s0->x), at(0x10u));
-    f0 = s0->y;
-    f1 = s0->z;
-    f2 = obj->f1C.x;
-    f3 = s0->w;
-    const float scale2 = g_08CDDD68;
-    put_float(game, at(4u), f0);
-    put_float(game, at(8u), f1);
-    put_float(game, at(0u), f2);
-    put_float(game, at(0xCu), f3);
-    func_08B4A6A0(game, at(0u), scale2);
-    func_08B4A890(game, address_of(s4->x), address_of(s4->x), at(0u));
-    f1 = s4->x;
-    if (kPi < f1) {
-        s4->x = f1 - kTwoPi;
-    } else if (f1 < kMinusPi) {
-        s4->x = f1 + kTwoPi;
+    func_08B4A890(game, address_of(rate->x), address_of(rate->x), at(0x10u));
+    const float new_rate_y = rate->y;
+    const float new_rate_z = rate->z;
+    const float new_rate_x = obj->f1C.x;
+    const float new_rate_w = rate->w;
+    const float step_scale = g_08CDDD68;
+    put_float(game, at(4u), new_rate_y);
+    put_float(game, at(8u), new_rate_z);
+    put_float(game, at(0u), new_rate_x);
+    put_float(game, at(0xCu), new_rate_w);
+    func_08B4A6A0(game, at(0u), step_scale);
+    func_08B4A890(game, address_of(angles->x), address_of(angles->x), at(0u));
+    const float angle_x = angles->x;
+    if (kPi < angle_x) {
+        angles->x = angle_x - kTwoPi;
+    } else if (angle_x < kMinusPi) {
+        angles->x = angle_x + kTwoPi;
     }
-    f1 = s4->y;
-    const Ptr<float> s1 = address_of(s4->y);
-    if (kPi < f1) {
-        s4->y = f1 - kTwoPi;
-    } else if (f1 < kMinusPi) {
-        s4->y = f1 + kTwoPi;
+    const float angle_y = angles->y;
+    const Ptr<float> angle_y_slot = address_of(angles->y);
+    if (kPi < angle_y) {
+        angles->y = angle_y - kTwoPi;
+    } else if (angle_y < kMinusPi) {
+        angles->y = angle_y + kTwoPi;
     }
-    const Ptr<Object_08923E0C_v0> v0 = address_of(src->f40);
-    f2 = src->f40.f0;
-    f3 = v0->f8;
-    f1 = v0->f4;
+    const Ptr<Object_08923E0C_v0> position = address_of(src->f40);
+    const float position_x = src->f40.f0;
+    const float position_z = position->f8;
+    const float position_y = position->f4;
     const u32 matrix = src + 0xC0u;
-    put_float(game, at(0xB0u), f2);
-    put_float(game, at(0xB4u), f1);
-    put_float(game, at(0xB8u), f3);
+    // an identity matrix with the position as its last row
+    put_float(game, at(0xB0u), position_x);
+    put_float(game, at(0xB4u), position_y);
+    put_float(game, at(0xB8u), position_z);
     put_float(game, at(0xBCu), 1.0f);
     put_float(game, at(0x80u), 1.0f);
     put_float(game, at(0x94u), 1.0f);
@@ -1112,8 +1116,8 @@ GT_FUNCTION(0x08923E0Cu, func_08923E0C, Word, (Game &game, Ptr<Object_089211A0> 
     put(game, at(0x9Cu), 0u);
     put(game, at(0xACu), 0u);
     func_08B4E9D4(game, matrix, at(0x80u));
-    func_08B4F3B0(game, matrix, *s1);
-    return func_08B4F2E4(game, matrix, s4->x);
+    func_08B4F3B0(game, matrix, *angle_y_slot);
+    return func_08B4F2E4(game, matrix, angles->x);
 }
 
 } // namespace gt::game

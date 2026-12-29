@@ -187,29 +187,29 @@ GT_FUNCTION(0x08AE3B24u, func_08AE3B24, Word, (Game &game, Ptr<Object_08AE3B24> 
     return result;
 }
 
-// Sends the node's slot (+0x1A) a six-word message built on the stack: {0, a1, the halfword at *(+0x24), a2, a3, t0}.
-GT_FUNCTION(0x08AE4488u, func_08AE4488, Void, (Game &game, Ptr<Object_08AE3678> object, u32 a1, u32 a2, u32 a3, u32 a4)) {
+// Sends the node's slot (+0x1A) a six-word message built on the stack: {0, value1, the halfword at *(+0x24), value2, value3, value4}.
+GT_FUNCTION(0x08AE4488u, func_08AE4488, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value1, u32 value2, u32 value3, u32 value4)) {
     GT_FRAME(0x50u);
-    put(game, frame.at(4u), a1);
+    put(game, frame.at(4u), value1);
     put(game, frame.at(0u), 0u);
     const Ptr<s16> half_pointer = object->f24;
     const s32 slot = object->f1A;
     const s32 half = *half_pointer;
-    put(game, frame.at(0xCu), a2);
+    put(game, frame.at(0xCu), value2);
     put(game, frame.at(8u), static_cast<u32>(half));
-    put(game, frame.at(0x10u), a3);
-    put(game, frame.at(0x14u), a4);
+    put(game, frame.at(0x10u), value3);
+    put(game, frame.at(0x14u), value4);
     func_08AE85E8(game, static_cast<u32>(slot), frame.at(0u));
 }
 
-// Sends message 0xF {0xF, a1, a2, a3}: to the object through 0x08AE4568 when t0 is non-zero, else to its slot (+0x1A).
-GT_FUNCTION(0x08AE47C4u, func_08AE47C4, Void, (Game &game, Ptr<Object_08AE3678> object, u32 a1, u32 a2, u32 a3, u32 a4)) {
+// Sends message 0xF {0xF, value1, value2, value3}: to the object through 0x08AE4568 when `to_object` is non-zero, else to its slot (+0x1A).
+GT_FUNCTION(0x08AE47C4u, func_08AE47C4, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value1, u32 value2, u32 value3, u32 to_object)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0u), 0xFu);
-    put(game, frame.at(4u), a1);
-    put(game, frame.at(8u), a2);
-    put(game, frame.at(0xCu), a3);
-    if (a4 != 0u) {
+    put(game, frame.at(4u), value1);
+    put(game, frame.at(8u), value2);
+    put(game, frame.at(0xCu), value3);
+    if (to_object != 0u) {
         func_08AE4568(game, object, frame.at(0u));
     } else {
         func_08AE85E8(game, static_cast<u32>(object->f1A), frame.at(0u));

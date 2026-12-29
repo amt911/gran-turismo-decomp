@@ -83,29 +83,29 @@ GT_FUNCTION(0x088A0114u, func_088A0114, Float, (Game &game, Ptr<Object_0889FC80>
     return hot::psp_mul(first_weight, a) + weighted;
 }
 
-GT_FUNCTION(0x088A0148u, func_088A0148, Void, (Game &game, Ptr<Object_0889FC80> self, Ptr<Vector3> out, u32 a2_given)) {
+GT_FUNCTION(0x088A0148u, func_088A0148, Void, (Game &game, Ptr<Object_0889FC80> self, Ptr<Vector3> out, u32 frame_index)) {
     // Blends the three floats of one of four key frames from two tracks with the weights at +0x10/+0x14.
-    const u32 slot = static_cast<u32>(static_cast<s32>(a2_given) % 4);
+    const u32 slot = static_cast<u32>(static_cast<s32>(frame_index) % 4);
     const u32 offset = (slot << 4) + 0x130u;
     const Ptr<Object_088A0148_track_a> track_a = self->f8 + offset;
     const Ptr<Object_088A0148_track_b> track_b = self->fC + offset;
     const float weight_a = self->f10;
     const float weight_b = self->f14;
-    const float a0 = track_a->f8;
-    const float b0 = track_b->f8;
-    const float x = hot::psp_mul(a0, weight_a) + hot::psp_mul(b0, weight_b);
-    const float a1 = track_a->fC;
-    const float b1 = track_b->fC;
-    const float a2 = track_a->f10;
-    const float b2 = track_b->f10;
+    const float a_x = track_a->f8;
+    const float b_x = track_b->f8;
+    const float x = hot::psp_mul(a_x, weight_a) + hot::psp_mul(b_x, weight_b);
+    const float a_y = track_a->fC;
+    const float b_y = track_b->fC;
+    const float a_z = track_a->f10;
+    const float b_z = track_b->f10;
     out->x = x;
     const float y_weight_a = self->f10;
     const float y_weight_b = self->f14;
-    out->y = hot::psp_mul(a1, y_weight_a) + hot::psp_mul(b1, y_weight_b);
+    out->y = hot::psp_mul(a_y, y_weight_a) + hot::psp_mul(b_y, y_weight_b);
     const float z_weight_b = self->f14;
     const float z_weight_a = self->f10;
-    const float z_b = hot::psp_mul(b2, z_weight_b);
-    out->z = hot::psp_mul(a2, z_weight_a) + z_b;
+    const float b_z_term = hot::psp_mul(b_z, z_weight_b);
+    out->z = hot::psp_mul(a_z, z_weight_a) + b_z_term;
 }
 
 // Bit field of a word in the object at a0+0x8.
@@ -1023,8 +1023,8 @@ GT_FUNCTION(0x088A3978u, func_088A3978, Word, (Game &game, Ptr<Object_088A3654> 
     return func_088A8420(game, a0 + 792u);
 }
 
-GT_FUNCTION(0x088A3980u, func_088A3980, Void, (Game &game, Ptr<Object_088A3654> a0, u32 a1, u32 a2)) {
-    func_088A7C6C(game, a0 + 792u, a1, a2);
+GT_FUNCTION(0x088A3980u, func_088A3980, Void, (Game &game, Ptr<Object_088A3654> self, u32 first, u32 second)) {
+    func_088A7C6C(game, self + 792u, first, second);
 }
 
 // Sets up an object's sub-block at +0x20, runs its virtual +0x30, then dispatches a list of

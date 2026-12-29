@@ -75,11 +75,11 @@ GT_FUNCTION(0x08BAB48Cu, func_08BAB48C, Word, (Game &game, Ptr<Object_088CE240> 
     return methods_08CBF368;
 }
 
-// Passes on to 0x08894CC8 with a0, the difference of the signed bytes a2 - a1, and the sign-extended a2.
-GT_FUNCTION(0x08BABCA0u, func_08BABCA0, Void, (Game &game, Ptr<Object_08894B70> a0, u32 a1, u32 a2)) {
-    const s32 from = static_cast<s8>(a1);
-    const s32 to = static_cast<s8>(a2);
-    func_08894CC8(game, a0, static_cast<u32>(to - from));
+// Calls 0x08894CC8 with the difference of two signed byte values (third minus second argument).
+GT_FUNCTION(0x08BABCA0u, func_08BABCA0, Void, (Game &game, Ptr<Object_08894B70> object, u32 current, u32 wanted)) {
+    const s32 from = static_cast<s8>(current);
+    const s32 to = static_cast<s8>(wanted);
+    func_08894CC8(game, object, static_cast<u32>(to - from));
 }
 
 // Finds the string key at *a1 in the tree map in a0 (root at +8, end node at +4): the node whose key is equal, else the end

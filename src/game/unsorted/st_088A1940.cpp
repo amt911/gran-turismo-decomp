@@ -26,15 +26,15 @@ GT_FUNCTION(0x088A26D4u, func_088A26D4, Word, (Game &game, Ptr<Object_08891080_2
     return func_088A258C(game, object, a1, 0u);
 }
 
-// Calls 0x088A26E0 with this, a1 and a pointer to a small struct on the stack: a2 (count?) at +4, zero bytes at +8/+9 and 0 at +0.
-GT_FUNCTION(0x088A2898u, func_088A2898, Word, (Game &game, Ptr<Object_08891080_2> a0, u32 a1, u32 a2)) {
+// Calls 0x088A26E0 with this, the key and a pointer to a small struct on the stack: the value (count?) at +4, zero bytes at +8/+9 and 0 at +0.
+GT_FUNCTION(0x088A2898u, func_088A2898, Word, (Game &game, Ptr<Object_08891080_2> self, u32 key, u32 value)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(4u), a2);
+    put(game, frame.at(4u), value);
     put8(game, frame.at(8u), 0u);
     put8(game, frame.at(9u), 0u);
-    const u32 record = frame.at(0u);
-    put(game, record, 0u);
-    return func_088A26E0(game, a0, a1, record);
+    const u32 args = frame.at(0u);
+    put(game, args, 0u);
+    return func_088A26E0(game, self, key, args);
 }
 
 // Returns 0x088AB5B4(this+0x1E4, other+0x1E4) when this+0x1E4 is set (the other value is 0 if a1 is null), otherwise 0.
@@ -67,14 +67,14 @@ GT_FUNCTION(0x088A3B60u, func_088A3B60, Float, (Game &game, Ptr<Object_088A3654>
     return -1.0f;
 }
 
-// Forwards to 0x089444F8(object at this+0x18, a1, a2, a3) when it exists; otherwise stores 0 at *a2 and *a3 and returns 0.
-GT_FUNCTION(0x088A3BACu, func_088A3BAC, Word, (Game &game, Ptr<Object_088A3B8C> a0, u32 a1, Ptr<u32> a2, Ptr<u32> a3)) {
-    const Ptr<Car> object = a0->f18;
-    if (object != 0u) {
-        return func_089444F8(game, object, a1, a2, a3);
+// Forwards to 0x089444F8(object at this+0x18, total and the two outputs) when it exists; otherwise stores 0 in both outputs and returns 0.
+GT_FUNCTION(0x088A3BACu, func_088A3BAC, Word, (Game &game, Ptr<Object_088A3B8C> self, u32 total, Ptr<u32> first_out, Ptr<u32> second_out)) {
+    const Ptr<Car> car = self->f18;
+    if (car != 0u) {
+        return func_089444F8(game, car, total, first_out, second_out);
     }
-    *a3 = 0u;
-    *a2 = 0u;
+    *second_out = 0u;
+    *first_out = 0u;
     return 0u;
 }
 

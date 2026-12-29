@@ -105,11 +105,11 @@ GT_FUNCTION(0x08C4AF2Cu, func_08C4AF2C, Void, (Game &game, Ptr<u16> first, u32 e
     }
 }
 
-// Initialises a GUI object (a0): calls 0x08B2B6A4, stores vtable 0x08CD7EB0 at its head, then tail-calls 0x08C4C964.
-GT_FUNCTION(0x08C4C9DCu, func_08C4C9DC, Void, (Game &game, Ptr<Object_08C4C920> self, u32 a1, u32 a2, u32 a3)) {
+// Initialises a GUI object (`self`): calls 0x08B2B6A4, stores vtable 0x08CD7EB0 at its head, then tail-calls 0x08C4C964.
+GT_FUNCTION(0x08C4C9DCu, func_08C4C9DC, Void, (Game &game, Ptr<Object_08C4C920> self, u32 second_argument, u32 third_argument, u32 fourth_argument)) {
     {
         GT_FRAME(0x10u);
-        func_08B2B6A4(game, pointer_cast<Object_08AD68C8>(self), a1, a2, a3);
+        func_08B2B6A4(game, pointer_cast<Object_08AD68C8>(self), second_argument, third_argument, fourth_argument);
         self->f0 = methods_08CD7EB0;
     }
     func_08C4C964(game, self);

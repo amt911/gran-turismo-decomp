@@ -28,9 +28,9 @@ GT_FUNCTION(0x089A6F84u, func_089A6F84, Void, (Game &game, Ptr<Object_089A6C20> 
     gt_libc_page_heap_heap_unlock(game, data_08CF4994);
 }
 
-// Forwards (a0, a2, a3) to 0x08978080: the second argument is dropped and the last two move down one.
-GT_FUNCTION(0x089A890Cu, MRenderContext_sync, Word, (Game &game, u32 a0, u32, u32 a2, Ptr<Object_08978080_2> a3)) {
-    return MUpdateContext_Sync(game, a0, a2, a3);
+// Forwards to 0x08978080: the second argument is dropped and the last two move down one.
+GT_FUNCTION(0x089A890Cu, MRenderContext_sync, Word, (Game &game, u32 out, u32, u32 count, Ptr<Object_08978080_2> slot)) {
+    return MUpdateContext_Sync(game, out, count, slot);
 }
 
 // Tail-calls 0x089A91D4 with (1, 0xFFFF).

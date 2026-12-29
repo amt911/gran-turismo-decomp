@@ -55,8 +55,9 @@ GT_FUNCTION(0x088390FCu, func_088390FC, Void, (Game &game, Ptr<Object_0883909C> 
     destroy_with_vtable(game, self, methods_08CBDAB8);
 }
 
-GT_FUNCTION(0x08C4B3C0u, func_08C4B3C0, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    return copy_blocks_of_0x70_in_16_byte_chunks(game, a0, a1, a2);
+// copies the 0x70-byte blocks from `source` up to `limit` to `destination`; returns the end of the copy
+GT_FUNCTION(0x08C4B3C0u, func_08C4B3C0, Word, (Game &game, u32 source, u32 limit, u32 destination)) {
+    return copy_blocks_of_0x70_in_16_byte_chunks(game, source, limit, destination);
 }
 
 } // namespace gt::game

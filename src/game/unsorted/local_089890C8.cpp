@@ -184,10 +184,11 @@ GT_FUNCTION(0x089F63BCu, func_089F63BC, Word, (Game &game, u32 a0, u32 a1)) {
     return static_init(game, a0, a1, init);
 }
 
-GT_FUNCTION(0x08B94A58u, func_08B94A58, Word, (Game &game, Ptr<Object_0896BF44> a0, Ptr<Object_08B5F174> a1, Ptr<Object_08B94A58_2> a2)) {
+// inserts `key` into `tree`, trying the place at `hint` first
+GT_FUNCTION(0x08B94A58u, func_08B94A58, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, Ptr<Object_08B94A58_2> key)) {
     const HintInsert & callees = {0x08B948FCu, 0x08B947FCu};
     GT_FRAME(0x60u);
-    return insert_with_hint(game, a0, a1, a2, callees);
+    return insert_with_hint(game, tree, hint, key, callees);
 }
 
 GT_FUNCTION(0x08C47208u, func_08C47208, Word, (Game &game, Ptr<u32> first, u32 last, u32 value_address)) {

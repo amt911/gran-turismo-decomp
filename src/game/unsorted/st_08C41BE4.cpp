@@ -67,12 +67,9 @@ using namespace st_08C41BE4;
 
 // Runs 0x08C4130C(object), then for each of the `count` words of *array calls 0x08C412A4(object, slot) and
 // 0x08AF98C0(word, object). Does nothing more when *array is null.
-GT_FUNCTION(0x08C41BE4u, func_08C41BE4, Void, (Game &game, Ptr<Object_08AF7460_1> a0, Ptr<Object_08C4130C_1> a1, u32 a2)) {
-    const Ptr<Object_08AF7460_1> object = a0;
-    const Ptr<Object_08C4130C_1> array = a1;
-    const u32 count = a2;
+GT_FUNCTION(0x08C41BE4u, func_08C41BE4, Void, (Game &game, Ptr<Object_08AF7460_1> object, Ptr<Object_08C4130C_1> array, u32 count)) {
     GT_FRAME(0x20u);
-    func_08C4130C(game, object, a1);
+    func_08C4130C(game, object, array);
     if (array->f0 == 0u) return;
     for (u32 i = 0u; i != count; ++i) {
         func_08C412A4(game, object, address_of(array->f0[i]));
@@ -111,29 +108,26 @@ GT_FUNCTION(0x08C46DDCu, func_08C46DDC, Void, (Game &game, Ptr<Object_089AFA10_2
 
 // Sorts the 16-bit values [first, last) with the two-word comparator: 0x08C49038 sorts up to the first 16, then
 // 0x08C48FC4 inserts each of the others.
-GT_FUNCTION(0x08C49140u, func_08C49140, Void, (Game &game, Ptr<Object_08C49038> a0, Ptr<Object_08C46E38_1> a1, Ptr<Object_08C49140_2> a2)) {
-    const Ptr<Object_08C49038> first = a0;
-    const Ptr<Object_08C46E38_1> last = a1;
-    const Ptr<Object_08C49140_2> comparator = a2;
+GT_FUNCTION(0x08C49140u, func_08C49140, Void, (Game &game, Ptr<Object_08C49038> first, Ptr<Object_08C46E38_1> last, Ptr<Object_08C49140_2> comparator)) {
     GT_FRAME(0x20u);
-    const bool small = (signed_of(last - first) >> 1) < 0x11;
-    const u32 second_word = comparator->f4;
-    const u32 first_word = comparator->f0;
-    put(game, frame.at(0xCu), second_word);
-    put(game, frame.at(8u), first_word);
-    if (small) {
+    const bool short_range = (signed_of(last - first) >> 1) < 0x11;
+    const u32 comparator_second = comparator->f4;
+    const u32 comparator_first = comparator->f0;
+    put(game, frame.at(0xCu), comparator_second);
+    put(game, frame.at(8u), comparator_first);
+    if (short_range) {
         func_08C49038(game, first, last, frame.at(8u));
         return;
     }
     u32 cursor = first + 0x20u;
     func_08C49038(game, first, cursor, frame.at(8u));
-    const u32 reloaded = word(game, frame.at(0xCu));
-    put(game, frame.at(0u), first_word);
-    put(game, frame.at(4u), reloaded);
+    const u32 second_again = word(game, frame.at(0xCu));
+    put(game, frame.at(0u), comparator_first);
+    put(game, frame.at(4u), second_again);
     while (cursor != last) {
-        const Ptr<Object_08C46E38_1> at = cursor;
+        const Ptr<Object_08C46E38_1> current = cursor;
         cursor += 2u;
-        func_08C48FC4(game, pointer_cast<u16>(at), static_cast<u32>(s16_at(game, at)), frame.at(0u));
+        func_08C48FC4(game, pointer_cast<u16>(current), static_cast<u32>(s16_at(game, current)), frame.at(0u));
     }
 }
 
@@ -151,19 +145,16 @@ GT_FUNCTION(0x08C4AEACu, func_08C4AEAC, Void, (Game &game, u32 slot, u32 a1, Ptr
 
 // Erases [dest, source) from the array of 16-bit pairs whose end pointer is array+4: copies the pairs from `source` down to
 // `dest`, calls 0x08C4B164 on what is left over and moves the end back. Returns `dest`.
-GT_FUNCTION(0x08C4B174u, func_08C4B174, Void, (Game &game, Ptr<Object_089E8408_current> a0, Ptr<Object_08C4B164> a1, Ptr<Object_08C4B014> a2)) {
-    const Ptr<Object_089E8408_current> array = a0;
-    const Ptr<Object_08C4B164> dest = a1;
-    const Ptr<Object_08C4B014> source = a2;
+GT_FUNCTION(0x08C4B174u, func_08C4B174, Void, (Game &game, Ptr<Object_089E8408_current> array, Ptr<Object_08C4B164> dest, Ptr<Object_08C4B014> source)) {
     GT_FRAME(0x20u);
     const s32 pairs = signed_of(array->f0[1u] - source) >> 2;
     Ptr<Object_08C4B164> out = dest;
     Ptr<Object_08C4B014> in = source;
     for (s32 i = 0; i < pairs; ++i, ++in, ++out) {
-        const u32 low = in->f0;
-        const u32 high = in->f2;
-        out->f0 = low;
-        out->f2 = high;
+        const u32 first_half = in->f0;
+        const u32 second_half = in->f2;
+        out->f0 = first_half;
+        out->f2 = second_half;
     }
     func_08C4B164(game, out, array->f0[1u]);
     const Ptr<Object_08C4B014> end = array->f0[1u];

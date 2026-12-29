@@ -281,15 +281,16 @@ GT_FUNCTION(0x08BCE02Cu, func_08BCE02C, Word, (Game &game, Ptr<Object_08B9BD70> 
     return self;
 }
 
-GT_FUNCTION(0x08BCE06Cu, func_08BCE06C, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE06C_1> a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
+// Empties `self`, then calls func_08B9DE60 with the address of the word `index` of the table that starts at `base` plus the offset in `source`.
+GT_FUNCTION(0x08BCE06Cu, func_08BCE06C, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE06C_1> source, u32 base, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 shifted = a3 << 2;
-    const u32 offset = a1->fC;
+    const u32 byte_index = index << 2;
+    const u32 offset = source->fC;
     self->f0 = 0u;
-    const u32 where = a2 + offset + shifted;
+    const u32 start = base + offset + byte_index;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u, shifted);
+    (void)func_08B9DE60(game, self, start, 0u, byte_index);
     return self;
 }
 
@@ -403,15 +404,16 @@ GT_FUNCTION(0x08BCE2F4u, func_08BCE2F4, Word, (Game &game, Ptr<Object_08B9BD70> 
     return self;
 }
 
-GT_FUNCTION(0x08BCE334u, func_08BCE334, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE334_1> a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
+// Empties `self`, then calls func_08B9DE60 with the address of the word `index` of the table that starts at `base` plus the offset in `source`.
+GT_FUNCTION(0x08BCE334u, func_08BCE334, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BCE334_1> source, u32 base, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 shifted = a3 << 2;
-    const u32 offset = a1->fC;
+    const u32 byte_index = index << 2;
+    const u32 offset = source->fC;
     self->f0 = 0u;
-    const u32 where = a2 + offset + shifted;
+    const u32 start = base + offset + byte_index;
     self->f4 = 0u;
     self->f8 = 0u;
-    (void)func_08B9DE60(game, self, where, 0u, shifted);
+    (void)func_08B9DE60(game, self, start, 0u, byte_index);
     return self;
 }
 

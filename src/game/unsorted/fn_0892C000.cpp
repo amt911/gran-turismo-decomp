@@ -48,17 +48,17 @@ GT_FUNCTION(0x0892C790u, func_0892C790, Word, (Game &game, Ptr<Object_0892C790> 
     return a0->f8 + a1 * 576u;
 }
 
-// Byte a1 of the array at +0xC.
-GT_FUNCTION(0x0892C7A8u, func_0892C7A8, Word, (Game &game, Ptr<Object_0892C7A8> a0, u32 a1)) {
-    const Ptr<s8> element = a0->fC + a1;
+// Byte `index` of the array at +0xC.
+GT_FUNCTION(0x0892C7A8u, func_0892C7A8, Word, (Game &game, Ptr<Object_0892C7A8> self, u32 index)) {
+    const Ptr<s8> element = self->fC + index;
     return static_cast<u32>(*element);
 }
 
-// Signed byte at *(self+0x10) + index; returns it in v0 and the address in v1.
-GT_FUNCTION(0x0892C7B8u, func_0892C7B8, Word, (Game &game, Ptr<Object_0892C7B8> a0, u32 a1)) {
-    const u32 base = a0->f10;
-    const Ptr<s8> address = base + a1;
-    return static_cast<u32>(*address);
+// Signed byte at *(self+0x10) + index.
+GT_FUNCTION(0x0892C7B8u, func_0892C7B8, Word, (Game &game, Ptr<Object_0892C7B8> self, u32 index)) {
+    const u32 base = self->f10;
+    const Ptr<s8> element = base + index;
+    return static_cast<u32>(*element);
 }
 
 // func_0892C7C8(first, second) -> the byte at +0x16 of the record func_08936584(func_089363FC(), a1, first, second, record)
@@ -750,11 +750,11 @@ GT_FUNCTION(0x0892FA50u, func_0892FA50, Word, (Game &game, Ptr<Object_0892C4B8_1
     return func_0892F95C(game, self, argument_value, 0u) == ~u64{0} ? 1u : 0u;
 }
 
-// 0x0892FABC (a0, a1, a2): 0x0892F95C's v0:v1 pair; v0 = 1 unless both are 0xFFFFFFFF (then 0).
-GT_FUNCTION(0x0892FABCu, func_0892FABC, Word, (Game &game, Ptr<Object_0892C4B8_1> a0, u32 a1, u32 a2)) {
+// The pair func_0892F95C(object, key, value) gives: 1 unless both of its words are 0xFFFFFFFF (then 0).
+GT_FUNCTION(0x0892FABCu, func_0892FABC, Word, (Game &game, Ptr<Object_0892C4B8_1> object, u32 key, u32 value)) {
     GT_FRAME(0x10u);
-    const u64 result = func_0892F95C(game, a0, a1, a2);
-    return (static_cast<u32>(result) != 0xFFFFFFFFu || static_cast<u32>(result >> 32) != 0xFFFFFFFFu) ? 1u : 0u;
+    const u64 pair = func_0892F95C(game, object, key, value);
+    return (static_cast<u32>(pair) != 0xFFFFFFFFu || static_cast<u32>(pair >> 32) != 0xFFFFFFFFu) ? 1u : 0u;
 }
 
 // Whether a byte of a 32-entry table indexed from one is set.

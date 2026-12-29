@@ -171,21 +171,21 @@ GT_FUNCTION(0x08C1CC2Cu, func_08C1CC2C, Void, (Game &game, Ptr<Object_08C1CC2C> 
     } while (node != 0u);
 }
 
-// 0x08C1CC84 (a0 = first entry, a1 = one past the last, a2 = a key pointer; v0 = the entry to insert before): lower bound over
-// 32-bit entries; the key is the 16-bit value at a2, compared as a signed word with each entry.
-GT_FUNCTION(0x08C1CC84u, func_08C1CC84, Word, (Game &game, Ptr<u32> a0, u32 a1, Ptr<u16> a2)) {
-    Ptr<u32> begin = a0;
-    s32 count = static_cast<s32>(a1 - a0) >> 2;
+// Lower bound over the 32-bit entries from `first` up to `end`: returns the entry to insert before.
+// The key is the 16-bit value at `key_pointer`, compared as a signed word with each entry.
+GT_FUNCTION(0x08C1CC84u, func_08C1CC84, Word, (Game &game, Ptr<u32> first, u32 end, Ptr<u16> key_pointer)) {
+    Ptr<u32> begin = first;
+    s32 count = static_cast<s32>(end - first) >> 2;
     if (count <= 0) {
         return begin;
     }
-    const s32 key = static_cast<s32>(*a2);
+    const s32 key = static_cast<s32>(*key_pointer);
     while (count > 0) {
         const s32 half = count >> 1;
-        const u32 entry = begin + static_cast<u32>(half) * 4u;
-        const bool before = static_cast<s32>(word(game, entry)) < key;
+        const u32 middle = begin + static_cast<u32>(half) * 4u;
+        const bool before = static_cast<s32>(word(game, middle)) < key;
         count = count - half - 1;
-        if (before) begin = entry + 4u;
+        if (before) begin = middle + 4u;
         else count = half;
     }
     return begin;
@@ -205,21 +205,21 @@ GT_FUNCTION(0x08C1CCD0u, func_08C1CCD0, Word, (Game &game, Ptr<u32> a0, u32 key,
     return below ? 0u : 1u;
 }
 
-// 0x08C1CD28 (a0 = first entry, a1 = one past the last, a2 = a key pointer; v0 = the entry to insert before): lower bound over
-// 32-bit entries; the key is the word at a2, compared as a signed word with each entry.
-GT_FUNCTION(0x08C1CD28u, func_08C1CD28, Word, (Game &game, Ptr<u32> a0, u32 a1, Ptr<u32> a2)) {
-    Ptr<u32> begin = a0;
-    s32 count = static_cast<s32>(a1 - a0) >> 2;
+// Lower bound over the 32-bit entries from `first` up to `end`: returns the entry to insert before.
+// The key is the word at `key_pointer`, compared as a signed word with each entry.
+GT_FUNCTION(0x08C1CD28u, func_08C1CD28, Word, (Game &game, Ptr<u32> first, u32 end, Ptr<u32> key_pointer)) {
+    Ptr<u32> begin = first;
+    s32 count = static_cast<s32>(end - first) >> 2;
     if (count <= 0) {
         return begin;
     }
-    const s32 key = static_cast<s32>(*a2);
+    const s32 key = static_cast<s32>(*key_pointer);
     while (count > 0) {
         const s32 half = count >> 1;
-        const u32 entry = begin + static_cast<u32>(half) * 4u;
-        const bool before = static_cast<s32>(word(game, entry)) < key;
+        const u32 middle = begin + static_cast<u32>(half) * 4u;
+        const bool before = static_cast<s32>(word(game, middle)) < key;
         count = count - half - 1;
-        if (before) begin = entry + 4u;
+        if (before) begin = middle + 4u;
         else count = half;
     }
     return begin;

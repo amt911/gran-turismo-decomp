@@ -149,22 +149,22 @@ GT_FUNCTION(0x08C596A4u, func_08C596A4, Void, (Game &game, Ptr<Object_08C595BC> 
     func_08B64654(game, object);
 }
 
-// Calls virtual +0xC of the object with a copy of the (word, byte) record at a1, a2 and the signed byte a3; returns the
-// call's v0 and, in v1, the stack word whose low byte is the call's v1.
-GT_FUNCTION(0x08C59BE8u, func_08C59BE8, DoubleWord, (Game &game, Ptr<Object_08C59BE8> object, Ptr<Object_08C59BE8_1> record, u32 a2, u32 a3)) {
-    const u32 flag = static_cast<u32>(static_cast<s8>(a3));
+// Calls virtual +0xC of the object with a copy of the (word, byte) record, `argument` and the signed byte `byte_argument`;
+// returns the call's first result word and, second, the stack word whose low byte is the call's second result word.
+GT_FUNCTION(0x08C59BE8u, func_08C59BE8, DoubleWord, (Game &game, Ptr<Object_08C59BE8> object, Ptr<Object_08C59BE8_1> record, u32 argument, u32 byte_argument)) {
+    const u32 signed_byte = static_cast<u32>(static_cast<s8>(byte_argument));
     GT_FRAME(0x30u);
     const Ptr<Object_08C59BE8_table> table = object->f0;
-    const u32 tag = record->f4;
-    const u32 value = record->f0;
+    const u32 record_byte = record->f4;
+    const u32 record_word = record->f0;
     const u32 method = table->fC;
-    put8(game, frame.at(0xCu), tag);
-    put(game, frame.at(0x8u), value);
-    high_word_before(game, tag);
-    const GuestResult both = call_pointer(game, method, {object, frame.at(0x8u), a2, flag});
-    const u32 result = both.v0;
-    put8(game, frame.at(4u), both.v1);
-    return pair(result, word(game, frame.at(4u)));
+    put8(game, frame.at(0xCu), record_byte);
+    put(game, frame.at(0x8u), record_word);
+    high_word_before(game, record_byte);
+    const GuestResult returned = call_pointer(game, method, {object, frame.at(0x8u), argument, signed_byte});
+    const u32 first_result = returned.v0;
+    put8(game, frame.at(4u), returned.v1);
+    return pair(first_result, word(game, frame.at(4u)));
 }
 
 // Forwards to virtual +0x10 of the object with the arguments unchanged.

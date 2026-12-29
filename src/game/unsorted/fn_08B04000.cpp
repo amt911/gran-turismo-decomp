@@ -22,48 +22,47 @@ GT_FUNCTION(0x08B046B8u, func_08B046B8, Void, (Game &game, Ptr<Object_0887ACD0_1
     func_08B044C0(game, self->f0, f0);
 }
 
-// func_08B04908: a2 < 0 or a1 < a2 or not, calls func_08B01804 on *a0; on a non-zero answer tail-calls one of three
-// callees with the scaled values (240 * a1 or 240 * a2 added to the field at **a0).
-GT_FUNCTION(0x08B04908u, func_08B04908, Word, (Game &game, Ptr<Object_08B04908> holder, u32 a1, u32 a2, u32 a3)) {
-    u32 result = 0u;
+// Looks the two indices up with func_08B01804 and, on a non-zero answer, calls one of three functions, chosen by whether `other_index` is
+// negative, above `index` or neither. One index is passed as its 240-byte entry, counted from the address in the owner's first word.
+GT_FUNCTION(0x08B04908u, func_08B04908, Word, (Game &game, Ptr<Object_08B04908> holder, u32 index, u32 other_index, u32 extra)) {
     u32 target = 0u;
-    u32 next[5] = {0u, 0u, 0u, 0u, 0u};
-    bool with_t0 = true;
+    u32 arguments[5] = {0u, 0u, 0u, 0u, 0u};
+    bool has_fifth_argument = true;
     {
         GT_FRAME(0x20u);
-        if (static_cast<s32>(a2) < 0) {
-            const u32 r = func_08B01804(game, holder->f0, a1, a2); result = r;
-            if (r == 0u) return result;
+        if (static_cast<s32>(other_index) < 0) {
+            const u32 found = func_08B01804(game, holder->f0, index, other_index);
+            if (found == 0u) return 0u;
             target = 0x08B046C0u;
-            next[0] = holder->f0;
-            next[1] = holder->f0->f0.f0 + a1 * 240u;
-            next[2] = r;
-            next[3] = a3;
-            with_t0 = false;
-        } else if (static_cast<s32>(a1) < static_cast<s32>(a2)) {
-            const u32 r = func_08B01804(game, holder->f0, a1, a2); result = r;
-            if (r == 0u) return result;
+            arguments[0] = holder->f0;
+            arguments[1] = holder->f0->f0.f0 + index * 240u;
+            arguments[2] = found;
+            arguments[3] = extra;
+            has_fifth_argument = false;
+        } else if (static_cast<s32>(index) < static_cast<s32>(other_index)) {
+            const u32 found = func_08B01804(game, holder->f0, index, other_index);
+            if (found == 0u) return 0u;
             target = 0x08B047D0u;
-            next[0] = holder->f0;
-            next[1] = holder->f0->f0.f0 + a1 * 240u;
-            next[2] = a2;
-            next[3] = r;
-            next[4] = a3;
+            arguments[0] = holder->f0;
+            arguments[1] = holder->f0->f0.f0 + index * 240u;
+            arguments[2] = other_index;
+            arguments[3] = found;
+            arguments[4] = extra;
         } else {
-            const u32 r = func_08B01804(game, holder->f0, a2, a1); result = r;
-            if (r == 0u) return result;
+            const u32 found = func_08B01804(game, holder->f0, other_index, index);
+            if (found == 0u) return 0u;
             target = 0x08B03CE4u;
-            next[0] = holder->f0;
-            next[1] = a1;
-            next[2] = holder->f0->f0.f0 + a2 * 240u;
-            next[3] = r;
-            next[4] = a3;
+            arguments[0] = holder->f0;
+            arguments[1] = index;
+            arguments[2] = holder->f0->f0.f0 + other_index * 240u;
+            arguments[3] = found;
+            arguments[4] = extra;
         }
     }
-    if (with_t0) {
-        return call_address(game, target, {next[0], next[1], next[2], next[3], next[4]}).v0;
+    if (has_fifth_argument) {
+        return call_address(game, target, {arguments[0], arguments[1], arguments[2], arguments[3], arguments[4]}).v0;
     } else {
-        return call_address(game, target, {next[0], next[1], next[2], next[3]}).v0;
+        return call_address(game, target, {arguments[0], arguments[1], arguments[2], arguments[3]}).v0;
     }
 }
 
@@ -162,11 +161,11 @@ GT_FUNCTION(0x08B055ECu, func_08B055EC, Void, (Game &game, Ptr<Vector4> self)) {
 }
 
 // Stores the squares of two floats.
-GT_FUNCTION(0x08B05618u, func_08B05618, Void, (Game &game, Ptr<Object_08B05618> a0, float f0, float f1)) {
-    const float next_f0 = hot::psp_mul(f0, f0);
-    const float next_f1 = hot::psp_mul(f1, f1);
-    a0->f44 = next_f0;
-    a0->f48 = next_f1;
+GT_FUNCTION(0x08B05618u, func_08B05618, Void, (Game &game, Ptr<Object_08B05618> self, float first, float second)) {
+    const float first_squared = hot::psp_mul(first, first);
+    const float second_squared = hot::psp_mul(second, second);
+    self->f44 = first_squared;
+    self->f48 = second_squared;
 }
 
 GT_FUNCTION(0x08B05788u, func_08B05788, Word, (Game &game, Ptr<Object_089AFA10_2> object, Ptr<Object_08AFD524> entry, u32 value)) {
@@ -232,16 +231,15 @@ GT_FUNCTION(0x08B05DC4u, func_08B05DC4, Void, (Game &game, Ptr<Object_08B05DC4> 
     else func_08C4B8C0(game, fourth, fourth_end, second_wanted - fourth_size, address_of(local_0));
 }
 
-// 0x08B05F9C (a0 = object, a1 = other, f12/f13/f14): result = (first + second) - clamp(f14, -f13,
-// f13) * f12, where first / second are the two 0x08BBBEC4 samples.
-GT_FUNCTION(0x08B05F9Cu, func_08B05F9C, Float, (Game &game, Ptr<Object_08B057F0_1> self, Ptr<Object_08AFD524> object, float f23, float f21, float f22)) {
+// The sum of the two 0x08BBBEC4 samples, minus `weight` clamped to [-cap, cap] times `scale`.
+GT_FUNCTION(0x08B05F9Cu, func_08B05F9C, Float, (Game &game, Ptr<Object_08B057F0_1> self, Ptr<Object_08AFD524> object, float scale, float cap, float weight)) {
     GT_FRAME(0x20u);
     const float first = func_08BBBEC4(game, address_of(self->f0), address_of(object->f38));
     const float second = func_08BBBEC4(game, address_of(self->fC), address_of(object->f50));
     const float sum = first + second;
-    float clamped = (f22 < -f21) ? -f21 : f22;
-    if (!(clamped < f21)) clamped = f21;
-    return sum - clamped * f23;
+    float clamped = (weight < -cap) ? -cap : weight;
+    if (!(clamped < cap)) clamped = cap;
+    return sum - clamped * scale;
 }
 
 // Finishes the transform `self`: converts the float at word(source+0xD8)+0x60 into the record at self+0x30, packs source+0x5C into self+0xC,

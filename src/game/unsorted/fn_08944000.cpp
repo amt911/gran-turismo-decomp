@@ -90,27 +90,23 @@ GT_FUNCTION(0x08944484u, func_08944484, Void, (Game &game, Ptr<Car> a0)) {
     }
 }
 
-// func_089444F8(a0, a1, a2, a3): -1 unless 1 <= a1 <= 6. With i = a1 - 1: *a2 (when a2 is non-null) and *a3 (when a3 is non-null) are filled, from the
-// bytes +0x16 / +0x17 of the record at a0[3] + 0x270 when i is 1, else from the signed byte tables at 0x08CF2AF0 + i / 0x08CF2AE8 + i. The result is the
-// signed byte at a0[2] + i + 0x540.
-// Branches the routes do not take (checked against the asm by hand, reading the targets): a1 outside 1..6 (blez / the slti fall to the `jr ra` with v0 = -1) and
-// i == 1 (the bne to the table path falls through: a0 + 0x270 is formed in the delay slot of the beqz a2, the bytes +0x16 / +0x17 are zero-extended
-// (lbu) and stored; the beql a3 skips to the result with the delay slot v0 = i + a0[2]). The routes only take the table path (i != 1) with a1 in range.
-GT_FUNCTION(0x089444F8u, func_089444F8, Word, (Game &game, Ptr<Car> self, s32 a1, Ptr<u32> a2, Ptr<u32> a3)) {
-    const Ptr<CarState> base = self->state;
-    if (a1 <= 0 || a1 >= 7) {
+// -1 unless 1 <= number <= 6. The two outputs that are not null are filled, for number 2 from the bytes +0x16 / +0x17 of the record at +0x270,
+// else from the signed byte tables at 0x08CF2AF0 and 0x08CF2AE8. The result is the signed byte at +0x540 + number - 1 of the car state.
+GT_FUNCTION(0x089444F8u, func_089444F8, Word, (Game &game, Ptr<Car> self, s32 number, Ptr<u32> first_out, Ptr<u32> second_out)) {
+    const Ptr<CarState> state = self->state;
+    if (number <= 0 || number >= 7) {
         return 0xFFFFFFFFu;
     }
-    const u32 i = static_cast<u32>(a1 - 1);
-    if (i == 1u) {
+    const u32 index = static_cast<u32>(number - 1);
+    if (index == 1u) {
         const Ptr<Object_0893EB08> record = address_of(self->record->f270);
-        if (a2 != 0u) *a2 = record->f16;
-        if (a3 != 0u) *a3 = record->f17;
+        if (first_out != 0u) *first_out = record->f16;
+        if (second_out != 0u) *second_out = record->f17;
     } else {
-        if (a2 != 0u) *a2 = static_cast<u32>(table_08CF2AF0[i]);
-        if (a3 != 0u) *a3 = static_cast<u32>(table_08CF2AE8[i]);
+        if (first_out != 0u) *first_out = static_cast<u32>(table_08CF2AF0[index]);
+        if (second_out != 0u) *second_out = static_cast<u32>(table_08CF2AE8[index]);
     }
-    return static_cast<u32>(base->f540[i]);
+    return static_cast<u32>(state->f540[index]);
 }
 
 // func_08944588(this) -> 1 when this->ptr8's signed byte at +3 is 2 or its byte at +0xE is set,
@@ -202,43 +198,35 @@ GT_FUNCTION(0x08945654u, func_08945654, Void, (Game &game, Ptr<CarState> a0)) {
     a0->f570 = kept_f0;
 }
 
-GT_FUNCTION(0x08945DB0u, func_08945DB0, Void, (Game &game, Ptr<Car> a0)) {
-    float answer = 0.0f;
-    {
-        GT_FRAME(0x20u);
-        const Ptr<CarState> record = a0->state;
-        float f20 = record->f714;
-        {
-            const float result = func_0895549C(game, a0);
-            answer = result;
-        }
-        float f0 = hot::psp_mul(answer, std::bit_cast<float>(0x42DE38E4u));
-        float f1 = record->f718;
-        const bool first = f1 < f20;
-        const float f2 = f0 + f1;
-        f1 = f1 - f0;
-        float clamped = f1;
-        if (first) {
-            clamped = f2;
-            if (f20 < f2) clamped = f20;
-        } else if (f1 < f20) {
-            clamped = f20;
-        }
-        record->f718 = clamped;
-
-        float f5 = record->f720;
-        float f3 = record->f71C;
-        const float rate = std::bit_cast<float>(0x3C88AB7Cu);
-        f0 = record->f6B8 - f5;
-        f0 = hot::psp_mul(f0, std::bit_cast<float>(0x43480000u));
-        f0 = f0 + hot::psp_mul(f3, std::bit_cast<float>(0xC1A00000u));
-        f0 = hot::psp_mul(f0, rate);
-        f3 = f3 + f0;
-        const float f4 = hot::psp_mul(f3, rate);
-        record->f71C = f3;
-        f5 = f5 + f4;
-        record->f720 = f5;
+GT_FUNCTION(0x08945DB0u, func_08945DB0, Void, (Game &game, Ptr<Car> car)) {
+    GT_FRAME(0x20u);
+    const Ptr<CarState> state = car->state;
+    const float limit = state->f714;
+    const float answer = func_0895549C(game, car);
+    // f718 moves toward f714 by at most `step`
+    const float step = hot::psp_mul(answer, std::bit_cast<float>(0x42DE38E4u));
+    const float current = state->f718;
+    const bool below = current < limit;
+    const float up = step + current;
+    const float down = current - step;
+    float next = down;
+    if (below) {
+        next = up;
+        if (limit < up) next = limit;
+    } else if (down < limit) {
+        next = limit;
     }
+    state->f718 = next;
+
+    // damped spring from f720 (value) and f71C (its rate of change) toward f6B8
+    const float value = state->f720;
+    const float change = state->f71C;
+    const float time_step = std::bit_cast<float>(0x3C88AB7Cu);
+    const float acceleration = hot::psp_mul(state->f6B8 - value, 200.0f) + hot::psp_mul(change, -20.0f);
+    const float next_change = change + hot::psp_mul(acceleration, time_step);
+    const float moved = hot::psp_mul(next_change, time_step);
+    state->f71C = next_change;
+    state->f720 = value + moved;
 }
 
 // Copies the eight words of the block at a1 (+0x00..+0x1C) to fields +0x4D0..+0x4EC of the block at word(a0 + 8), and clears
@@ -534,9 +522,9 @@ GT_FUNCTION(0x08946B38u, func_08946B38, Float, (Game &game, Ptr<Object_08946B38>
     }
 }
 
-// func_08946C58(value in $f12, this, pair) -> value / this->floats_328[pair / 2].
-GT_FUNCTION(0x08946C58u, func_08946C58, Float, (Game &game, Ptr<CarRecord> a0, u32 a1, float f0)) {
-    return f0 / a0->f270.fB8[static_cast<s32>(a1) >> 1];
+// `value` divided by the float of the car record chosen by `pair` / 2
+GT_FUNCTION(0x08946C58u, func_08946C58, Float, (Game &game, Ptr<CarRecord> record, u32 pair, float value)) {
+    return value / record->f270.fB8[static_cast<s32>(pair) >> 1];
 }
 
 // func_08946D80(this): the car's (+0x8) steering loads +0x57C / +0x580 (func_0894BF60 / func_0894BFA0 of

@@ -163,20 +163,18 @@ GT_FUNCTION(0x08860080u, func_08860080, Void, (Game &game, Ptr<Object_08860080> 
     }
 }
 
-// 0x08860484: sets the busy byte at *a0+0x3FDB, calls 0x08860080, then 0x088D7DFC with the object's field at +0x5AC and a3 = *a0 + 0x3E7C,
-// clears the busy byte again and leaves *a0 in v1.
-GT_FUNCTION(0x08860484u, func_08860484, Word, (Game &game, Ptr<Object_08860484> holder, u32 a1, u32 a2_given)) {
-    u32 result = 0u;
-    const u32 a2 = a2_given & 0xFFu;
+// Sets the busy byte at object +0x3FDB, calls 0x08860080, then 0x088D7DFC with the object's field at +0x5AC and the address of its +0x3E7C,
+// and clears the busy byte again.
+GT_FUNCTION(0x08860484u, func_08860484, Word, (Game &game, Ptr<Object_08860484> holder, u32 source, u32 given)) {
+    const u32 low_byte = given & 0xFFu;
     GT_FRAME(0x20u);
-    const Ptr<Object_08860080> p = holder->f0;
-    p->f3FDB = static_cast<u8>(1);
-    const Ptr<Object_08865F04_2> field = p->f5AC;
-    // The asm reloads a0 = *holder after the busy-byte store (lw a0, 0(a0)), so a store that lands on the
-    // holder word is seen by the first callee: read it here, not the p cached above.
+    const Ptr<Object_08860080> object = holder->f0;
+    object->f3FDB = static_cast<u8>(1);
+    const Ptr<Object_08865F04_2> field = object->f5AC;
+    // The holder is read again after the busy-byte store, so a store that lands on the holder word is seen by the first callee.
     func_08860080(game, holder->f0, 0u);
-    const Ptr<s16> a3 = address_of(holder->f0->f3E7C);
-    result = func_088D7DFC(game, field, a1, a2, a3);
+    const Ptr<s16> table = address_of(holder->f0->f3E7C);
+    const u32 result = func_088D7DFC(game, field, source, low_byte, table);
     const Ptr<Object_08860080> current = holder->f0;
     current->f3FDB = static_cast<u8>(0);
     return result;

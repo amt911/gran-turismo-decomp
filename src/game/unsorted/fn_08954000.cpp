@@ -102,51 +102,51 @@ GT_FUNCTION(0x08954870u, func_08954870, Void, (Game &game, Ptr<Car> self)) {
     func_0895469C(game, self);
 }
 
-// func_08954898(): a leaf that converts the six 8-byte records at D_08CDE160 (0x08CDE160, bytes b0..b7) into the six 0x1C-byte float records at D_08CF334C (0x08CF334C): +0 = 10 * b0 * 0x3E8E38E4, +4 = 10 * b1 * 0x3E8E38E4, +8 = 5 * b2 * 0x3A83126F, +0xC = (signed b3) * 0x3C8EFA35, +0x10 = b5 / 100.0f, +0x14 = b6 * 0x3A83126F, +0x18 = b7 * 0x3A83126F; then from the bytes at D_08CDE160 + 0x30..0x32 the floats +0xA8 = b30 * 0x3A83126F, +0xAC = b31 * 0x3C8EFA35, +0xB0 = b32 * 0x3A83126F, +0xB8 = record0[8], and
-// +0xB4 = 0 (the float 0.0 bits) when d = record2[8] - record0[8] is 0.0f, else 1.0f / d; +0xBC = the word at +0xC, +0xC0 = the word at +0x7C, +0xC4 = the word at +0x44, +0xC8 = the word at +0x60 (copies of words the loop stored); then for i = 0..2 (p = 0x08CF340C + 4 * i): d = p[0] - p[-4]; p[0x18] = 0 (the integer 0) when d == 0.0f else 1.0f / (d * 3.0f); p[0xC] = (float)i / 3.0f; the last store is +0xD8 = 1.0f (it overwrites i = 0's p[0x18]). v0 = 0x08CF334C.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (d0 == 0.0f) put_float(rt, out + 0xB4u, 0.0f);`; `if (d == 0.0f) put(rt, p + 0x18u, 0u);`
+// Converts the six 8-byte records at 0x08CDE160 into the six 0x1C-byte float records at 0x08CF334C, then the three bytes that follow them into
+// floats, with the inverse of a difference (0 when it is zero), four copies of words of the records, and a small table at 0x08CF340C.
 GT_FUNCTION(0x08954898u, func_08954898, Void, (Game &game)) {
     const Ptr<Object_08954898_in> table = &g_08CDE160;
     const Ptr<Object_08954898_out> out = &g_08CF334C;
-    const float k_ten = std::bit_cast<float>(0x3E8E38E4u), k_milli = std::bit_cast<float>(0x3A83126Fu), k_angle = std::bit_cast<float>(0x3C8EFA35u);
+    const float over_3_6 = std::bit_cast<float>(0x3E8E38E4u), milli = std::bit_cast<float>(0x3A83126Fu);
+    const float radians_per_degree = std::bit_cast<float>(0x3C8EFA35u);
     for (u32 i = 0u; i != 6u; ++i) {
         const Ptr<Object_08954898_in> in = table + 8u * i;
-        const Ptr<Object_08954898_o> o = address_of(out->f0[i]);
+        const Ptr<Object_08954898_o> record = address_of(out->f0[i]);
         const auto byte_at = [&](u32 k) { return static_cast<float>(static_cast<s32>(in->f0[k])); };
-        const float f6 = byte_at(5u) / 100.0f;
-        const float f1 = static_cast<float>(static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(in->f3)))));
-        o->f0 = hot::psp_mul(static_cast<float>(static_cast<s32>(10u * in->f0[0u])), k_ten);
-        o->f4 = hot::psp_mul(static_cast<float>(static_cast<s32>(10u * in->f0[1u])), k_ten);
-        o->f8 = hot::psp_mul(static_cast<float>(static_cast<s32>(5u * in->f2)), k_milli);
-        o->fC = hot::psp_mul(f1, k_angle);
-        o->f10 = f6;
-        o->f14 = hot::psp_mul(byte_at(6u), k_milli);
-        o->f18 = hot::psp_mul(byte_at(7u), k_milli);
+        const float hundredth = byte_at(5u) / 100.0f;
+        const float signed_byte = static_cast<float>(static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(in->f3)))));
+        record->f0 = hot::psp_mul(static_cast<float>(static_cast<s32>(10u * in->f0[0u])), over_3_6);
+        record->f4 = hot::psp_mul(static_cast<float>(static_cast<s32>(10u * in->f0[1u])), over_3_6);
+        record->f8 = hot::psp_mul(static_cast<float>(static_cast<s32>(5u * in->f2)), milli);
+        record->fC = hot::psp_mul(signed_byte, radians_per_degree);
+        record->f10 = hundredth;
+        record->f14 = hot::psp_mul(byte_at(6u), milli);
+        record->f18 = hot::psp_mul(byte_at(7u), milli);
     }
     const auto byte_float = [&](u32 k) { return static_cast<float>(static_cast<s32>(table->f0[k])); };
-    const float f6 = out->f0[0u].f8;
-    const float d0 = out->f0[2u].f8 - f6;
-    out->fAC = hot::psp_mul(byte_float(0x31u), k_angle);
-    out->fA8 = hot::psp_mul(byte_float(0x30u), k_milli);
-    out->fB0 = hot::psp_mul(byte_float(0x32u), k_milli);
-    out->fB8 = f6;
-    if (d0 == 0.0f) out->fB4 = 0.0f;
-    else out->fB4 = 1.0f / d0;
-    const u32 w_0c = bits(out->f0[0u].fC);
-    const u32 w_7c = bits(out->f0[4u].fC);
-    const u32 w_44 = bits(out->f0[2u].fC);
-    const u32 w_60 = bits(out->f0[3u].fC);
-    out->fC8 = w_60;
-    out->fBC = w_0c;
-    out->fC0 = w_7c;
-    out->fC4 = w_44;
-    Ptr<float> p = table_08CF340C;
-    for (u32 i = 0u; i != 3u; ++i, ++p) {
-        const float d = *p - float_at(game, p - 4u);
-        const float scaled = hot::psp_mul(d, 3.0f);
-        if (d == 0.0f) p[6u] = 0.0f;
-        else p[6u] = 1.0f / scaled;
-        p[3u] = static_cast<float>(static_cast<s32>(i)) / 3.0f;
+    const float start = out->f0[0u].f8;
+    const float span = out->f0[2u].f8 - start;
+    out->fAC = hot::psp_mul(byte_float(0x31u), radians_per_degree);
+    out->fA8 = hot::psp_mul(byte_float(0x30u), milli);
+    out->fB0 = hot::psp_mul(byte_float(0x32u), milli);
+    out->fB8 = start;
+    if (span == 0.0f) out->fB4 = 0.0f;
+    else out->fB4 = 1.0f / span;
+    const u32 first_word = bits(out->f0[0u].fC);
+    const u32 second_word = bits(out->f0[4u].fC);
+    const u32 third_word = bits(out->f0[2u].fC);
+    const u32 fourth_word = bits(out->f0[3u].fC);
+    out->fC8 = fourth_word;
+    out->fBC = first_word;
+    out->fC0 = second_word;
+    out->fC4 = third_word;
+    Ptr<float> point = table_08CF340C;
+    for (u32 i = 0u; i != 3u; ++i, ++point) {
+        const float step = *point - float_at(game, point - 4u);
+        const float three_steps = hot::psp_mul(step, 3.0f);
+        if (step == 0.0f) point[6u] = 0.0f;
+        else point[6u] = 1.0f / three_steps;
+        point[3u] = static_cast<float>(static_cast<s32>(i)) / 3.0f;
     }
     out->fD8 = 1.0f;
 }

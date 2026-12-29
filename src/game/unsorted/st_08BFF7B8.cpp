@@ -110,18 +110,18 @@ GT_FUNCTION(0x08C0BCDCu, func_08C0BCDC, Word, (Game &game, Ptr<Object_08C0BCDC> 
     return call_pointer(game, second_target, {second_self, first}).v0;
 }
 
-// Builds a 0x24-byte node (0x08A5BC20) with vtable 0x08CCFC48, the word pair at *a2 at +0x14/+0x18 and the pair at *t0
-// at +0x1C/+0x20, around a temporary at frame+8 (0x08A69B3C / 0x08A69D68), and stores it through *a0.
-GT_FUNCTION(0x08C0C0E4u, func_08C0C0E4, Word, (Game &game, Ptr<Object_08808D54> destination, u32 a1, Ptr<Object_08C0C0E4_2> a2, u32, Ptr<Object_08C0C0E4_4> a4)) {
-    const u32 first = a2->f0;
-    const u32 second = a2->f4;
-    const u32 third = a4->f0;
-    const u32 fourth = a4->f4;
+// Builds a 0x24-byte node (0x08A5BC20) with vtable 0x08CCFC48, the word pair at *first_pair at +0x14/+0x18 and the pair at *second_pair
+// at +0x1C/+0x20, around a temporary at frame+8 (0x08A69B3C / 0x08A69D68), and stores it through *destination.
+GT_FUNCTION(0x08C0C0E4u, func_08C0C0E4, Word, (Game &game, Ptr<Object_08808D54> destination, u32 text, Ptr<Object_08C0C0E4_2> first_pair, u32, Ptr<Object_08C0C0E4_4> second_pair)) {
+    const u32 first = first_pair->f0;
+    const u32 second = first_pair->f4;
+    const u32 third = second_pair->f0;
+    const u32 fourth = second_pair->f4;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
     GT_LOCAL(Object_08A69B3C, local_8, 8u);
-    func_08A69B3C(game, &local_8, a1);
+    func_08A69B3C(game, &local_8, text);
     const Ptr<Object_08BEB08C> node = func_08A5BC20(game, 0x24u, 4u);
     func_08A98220(game, address_of(node->f0), address_of(local_8));
     node->f0 = methods_08CCFC48;

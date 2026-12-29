@@ -311,21 +311,21 @@ GT_FUNCTION(0x08C55410u, func_08C55410, Void, (Game &game, u32 a0)) {
     func_08C5541C(game, a0 + 0xFFFFFFF8u);
 }
 
-// 0x08C5541C: links the 0xC-byte record at a0 to the two entries of the table at 0x08CDB0E0 (their pointers are the table's
-// words, relative to the entries' own +-0xC), sets the vtable 0x08CDB088 at +0xC, and tail-calls 0x08B6543C(a0+0xC, linked a1, linked a2, a3).
+// 0x08C5541C: links the 0xC-byte record `self` to the two entries of the table at 0x08CDB0E0 (their pointers are the table's
+// words, relative to the entries' own +-0xC), sets the vtable 0x08CDB088 at +0xC, and tail-calls 0x08B6543C on self+0xC.
 GT_FUNCTION(0x08C5541Cu, func_08C5541C, Void, (Game &game, Ptr<Object_08C550E4> self)) {
     const Ptr<Object_08C5541C_table> table = pointer_cast<Object_08C5541C_table>(&g_08CDB0E0);
-    const u32 link_a = table->fC;
-    const u32 link_b = table->f4;
-    const u32 link_c = table->f8;
-    const Ptr<Object_08C5541C_a1> a1 = self + word(game, link_a - 0xCu);
-    const Ptr<Object_08C5541C_a2> a2 = self + word(game, link_b - 0xCu);
-    const u32 t0 = table->f10;
-    self->f8 = link_a;
-    a1->f8 = t0;
+    const u32 first_link = table->fC;
+    const u32 second_link = table->f4;
+    const u32 second_entry_value = table->f8;
+    const Ptr<Object_08C5541C_a1> first_entry = self + word(game, first_link - 0xCu);
+    const Ptr<Object_08C5541C_a2> second_entry = self + word(game, second_link - 0xCu);
+    const u32 first_entry_value = table->f10;
+    self->f8 = first_link;
+    first_entry->f8 = first_entry_value;
     self->f4 = 0u;
-    self->f0 = link_b;
-    a2->f0 = link_c;
+    self->f0 = second_link;
+    second_entry->f0 = second_entry_value;
     self->fC.f0 = methods_08CDB088;
     func_08B6543C(game, address_of(self->fC));
 }

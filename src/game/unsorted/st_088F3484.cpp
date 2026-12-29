@@ -326,14 +326,13 @@ GT_FUNCTION(0x088F9970u, func_088F9970, Void, (Game &game, Ptr<Object_088F95A8> 
 
 // Creates an entry through 0x08B03BD0 (name defaults to the string at 0x08C8A444), sets it up according to which options
 // are zero, appends its packed key / id word to the owner's vector and returns the id (0 on failure).
-GT_FUNCTION(0x088F9CE4u, func_088F9CE4, Word,
-            (Game &game, Ptr<Object_088DAF78_1> self, Ptr<Object_088A82F8_2> a1, u32 key, Ptr<Vector3> a3, u32 name, Ptr<Vector3> first_option, Ptr<Vector3> second_option, u32 a7)) {
+GT_FUNCTION(0x088F9CE4u, func_088F9CE4, Word, (Game &game, Ptr<Object_088DAF78_1> self, Ptr<Object_088A82F8_2> record, u32 key, Ptr<Vector3> pair, u32 name, Ptr<Vector3> first_option, Ptr<Vector3> second_option, u32 mode)) {
     Frame frame(game, 0x40u);
-    const Ptr<Object_088A386C_1> manager = self->f0->f1C;
+    const Ptr<Object_088A386C_1> pool = self->f0->f1C;
     put(game, frame.at(4u), 0x1000u);
     put(game, frame.at(8u), 1u);
     put(game, frame.at(0u), 0u);
-    const u32 id = func_08B03BD0(game, manager, a1, a3, name != 0u ? name : data_08C8A444.address, first_option, second_option, a7 & 0xFFu, 0u);
+    const u32 id = func_08B03BD0(game, pool, record, pair, name != 0u ? name : data_08C8A444.address, first_option, second_option, mode & 0xFFu, 0u);
     if (signed_of(id) < 0) {
         return 0u;
     }

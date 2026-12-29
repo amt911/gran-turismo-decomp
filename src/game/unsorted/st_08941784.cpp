@@ -59,16 +59,9 @@ GT_FUNCTION(0x0894D114u, func_0894D114, Void, (Game &game, Ptr<World> a0, Ptr<Ob
     func_0893BA0C(game);
 }
 
-// (world, i, a, b, source, tint, colour) -> whether car i was loaded: checks i < world->count and the slot from
-// 0x0894CF40, binds it (0x089555B4), copies the setup, completes it (0x08957478) and builds it (0x089408D0) with the tint.
-GT_FUNCTION(0x0894D2E0u, func_0894D2E0, Void, (Game &game, Ptr<World> a0, u32 a1, u32 a2, u32 a3, Ptr<Object_088A6068_1> a4, Ptr<u8> a5, Ptr<Object_0894D2E0_6> a6)) {
-    const Ptr<World> world = a0;
-    const u32 i = a1;
-    const u32 a = a2;
-    const u32 b = a3;
-    const Ptr<Object_088A6068_1> source = a4;
-    const Ptr<u8> tint = a5;
-    const Ptr<Object_0894D2E0_6> colour = a6;
+// Whether car i was loaded: checks i < world->count and the slot from 0x0894CF40, binds it (0x089555B4), copies the
+// setup from `source`, completes it (0x08957478) and builds it (0x089408D0) with the tint.
+GT_FUNCTION(0x0894D2E0u, func_0894D2E0, Void, (Game &game, Ptr<World> world, u32 i, u32 type_source, u32 build_option, Ptr<Object_088A6068_1> source, Ptr<u8> tint, Ptr<Object_0894D2E0_6> colour)) {
     GT_FRAME(0x6D0u);
     if (!(signed_of(i) < signed_of(world->f8))) {
         return;
@@ -78,19 +71,19 @@ GT_FUNCTION(0x0894D2E0u, func_0894D2E0, Void, (Game &game, Ptr<World> a0, u32 a1
         return;
     }
     slot->f8 = 0u;
-    const u32 index = colour != 0u ? u32(colour->f1) : 255u;
-    const u32 kind = func_0894D2C0(game, a);
+    const u32 colour_index = colour != 0u ? u32(colour->f1) : 255u;
+    const u32 type = func_0894D2C0(game, type_source);
     const Ptr<Car> car = func_0894CFF8(game, world, i);
     func_089555B4(game, car, world, i);
     const u32 setup = frame.at(16u);
-    for (u32 k = 0u; k < 1680u; k += 4u) put(game, setup + k, word(game, source + k));
-    const u32 base = func_0894D048(game, world);
-    func_08957478(game, setup, index, base);
+    for (u32 offset = 0u; offset < 1680u; offset += 4u) put(game, setup + offset, word(game, source + offset));
+    const u32 world_mode = func_0894D048(game, world);
+    func_08957478(game, setup, colour_index, world_mode);
     func_0894BF50(game, frame.at(0u));
     if (tint != 0u) {
-        for (u32 k = 0u; k < 16u; ++k) put8(game, frame.at(k), tint[k]);
+        for (u32 byte = 0u; byte < 16u; ++byte) put8(game, frame.at(byte), tint[byte]);
     }
-    func_089408D0(game, car, setup, kind, b, i, frame.at(0u), 0u, index);
+    func_089408D0(game, car, setup, type, build_option, i, frame.at(0u), 0u, colour_index);
 }
 
 // a0 = object, state record = word(object + 8). Raises the limit at record + 0x534 from the manager's count through

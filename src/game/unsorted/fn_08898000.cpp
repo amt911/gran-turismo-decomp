@@ -40,10 +40,10 @@ GT_FUNCTION(0x088981E0u, func_088981E0, Void, (Game &game, Ptr<Object_088981E0> 
     func_08898110(game, address_of(a0->f20), a1);
 }
 
-// 0x088981FC: a0 + 0x20 (addiu in the jal delay slot) is the callee's object; v0 = func_088977E4(a0 + 0x20).
-GT_FUNCTION(0x088981FCu, func_088981FC, Word, (Game &game, Ptr<Object_088981FC> a0, Ptr<Object_088977E4_1> a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+// 0x088981FC: calls func_088977E4 on the object at self + 0x20 with the other arguments unchanged.
+GT_FUNCTION(0x088981FCu, func_088981FC, Word, (Game &game, Ptr<Object_088981FC> self, Ptr<Object_088977E4_1> object, u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth)) {
     GT_FRAME(0x10u);
-    return func_088977E4(game, address_of(a0->f20), a1, a2, a3, a4, a5, a6, a7);
+    return func_088977E4(game, address_of(self->f20), object, first, second, third, fourth, fifth, sixth);
 }
 
 GT_FUNCTION(0x08898218u, func_08898218, Word, (Game &)) {
@@ -122,12 +122,12 @@ GT_FUNCTION(0x088982C4u, func_088982C4, Void, (Game &game, Ptr<Object_08865F04_2
     put(game, self + 56u, second);
 }
 
-GT_FUNCTION(0x088984C4u, func_088984C4, Word, (Game &game, Ptr<Object_08865F04_2> a0, u32 a1, u32 a2)) {
-    return func_088F8CC0(game, a0, a1, a2);
+GT_FUNCTION(0x088984C4u, func_088984C4, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 first, u32 index)) {
+    return func_088F8CC0(game, self, first, index);
 }
 
-GT_FUNCTION(0x088984CCu, func_088984CC, Word, (Game &game, Ptr<Object_08865F04_2> a0, u32 a1, u32 a2)) {
-    return func_088F8D0C(game, a0, a1, a2);
+GT_FUNCTION(0x088984CCu, func_088984CC, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 car, u32 slot)) {
+    return func_088F8D0C(game, self, car, slot);
 }
 
 GT_FUNCTION(0x088984D4u, func_088984D4, Word, (Game &game, Ptr<Object_08865F04_2> a0, u32 a1)) {
@@ -206,11 +206,11 @@ GT_FUNCTION(0x08898570u, func_08898570, Void, (Game &game, Ptr<Object_08865F04_2
 }
 
 // Sets the two words of the attached object, when there is one.
-GT_FUNCTION(0x08898648u, func_08898648, Word, (Game &game, Ptr<Object_08898648> a0, u32 a1, u32 a2)) {
-    const Ptr<Object_08898648_result> attached = a0->f30;
+GT_FUNCTION(0x08898648u, func_08898648, Word, (Game &game, Ptr<Object_08898648> self, u32 first, u32 second)) {
+    const Ptr<Object_08898648_result> attached = self->f30;
     if (attached != 0u) {
-        attached->f8 = a2;
-        attached->f4 = a1;
+        attached->f8 = second;
+        attached->f4 = first;
     }
     return attached;
 }

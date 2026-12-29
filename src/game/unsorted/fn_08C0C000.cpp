@@ -69,19 +69,19 @@ GT_FUNCTION(0x08C0C0A8u, func_08C0C0A8, Void, (Game &game, Ptr<Object_08BEB08C> 
 }
 
 // func_XXXXXXXX (call with pair): see call_with_pair.
-GT_FUNCTION(0x08C0C1ECu, func_08C0C1EC, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 a2, Ptr<Object_08C0C1EC_3> a3)) {
+GT_FUNCTION(0x08C0C1ECu, func_08C0C1EC, Word, (Game &game, Ptr<Object_08808D54> destination, u32 first, u32 second, Ptr<Object_08C0C1EC_3> pair)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C0C0E4_2, local_0, 0u);
     GT_LOCAL(Object_08C0C0E4_4, local_8, 8u);
-    const u32 t2 = a3->f4;
-    const u32 t1 = a3->f0;
-    const u32 t3 = g_08C8DA00;
-    const u32 v0 = method_08C8D9FC[0u];
-    local_8.f4 = t2;
-    local_8.f0 = t1;
-    local_0.f0 = v0;
-    local_0.f4 = t3;
-    return func_08C0C0E4(game, a0, a1, &local_0, a2, &local_8);
+    const u32 pair_second = pair->f4;
+    const u32 pair_first = pair->f0;
+    const u32 method_second = g_08C8DA00;
+    const u32 method_first = method_08C8D9FC[0u];
+    local_8.f4 = pair_second;
+    local_8.f0 = pair_first;
+    local_0.f0 = method_first;
+    local_0.f4 = method_second;
+    return func_08C0C0E4(game, destination, first, &local_0, second, &local_8);
 }
 
 GT_FUNCTION(0x08C0C238u, func_08C0C238, Word, (Game &game, Ptr<u32> self)) {
@@ -118,8 +118,9 @@ GT_FUNCTION(0x08C0C30Cu, func_08C0C30C, Word, (Game &game, Ptr<Object_08C0C30C> 
     return g_08D76F48;
 }
 
-GT_FUNCTION(0x08C0C328u, func_08C0C328, Word, (Game &game, u32 a0, Ptr<Object_089F78CC_1> a1, u32 a2)) {
-    return func_089F78CC(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089F78CC for the object that starts 0x38 bytes before `subobject`
+GT_FUNCTION(0x08C0C328u, func_08C0C328, Word, (Game &game, u32 subobject, Ptr<Object_089F78CC_1> pointer, u32 argument_value)) {
+    return func_089F78CC(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0C330u, func_08C0C330, Void, (Game &game, Ptr<Object_08C0C30C> self, u32 a1, Ptr<Object_08C0C330_2> pair)) {
@@ -626,8 +627,9 @@ GT_FUNCTION(0x08C0ECACu, func_08C0ECAC, Word, (Game &game, Ptr<Object_08C0ECAC> 
     return g_08D76F88;
 }
 
-GT_FUNCTION(0x08C0ECC8u, func_08C0ECC8, Word, (Game &game, u32 a0, Ptr<Object_089FC908_1> a1, u32 a2)) {
-    return func_089FC908(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089FC908 for the object that starts 0x38 bytes before `subobject`
+GT_FUNCTION(0x08C0ECC8u, func_08C0ECC8, Word, (Game &game, u32 subobject, Ptr<Object_089FC908_1> pointer, u32 argument_value)) {
+    return func_089FC908(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0ECD0u, func_08C0ECD0, Word, (Game &game, Ptr<Object_08C0ECAC> self, u32 a1, Ptr<Object_08C0ECD0_2> pair)) {
@@ -694,8 +696,9 @@ GT_FUNCTION(0x08C0EE58u, func_08C0EE58, Word, (Game &game, Ptr<Object_08C0ECAC> 
     return g_08D76FB0;
 }
 
-GT_FUNCTION(0x08C0EE74u, func_08C0EE74, Word, (Game &game, u32 a0, Ptr<Object_089FE4F8_1> a1, u32 a2)) {
-    return func_089FE4F8(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089FE4F8 for the object that starts 0x38 bytes before `subobject`
+GT_FUNCTION(0x08C0EE74u, func_08C0EE74, Word, (Game &game, u32 subobject, Ptr<Object_089FE4F8_1> pointer, u32 argument_value)) {
+    return func_089FE4F8(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0EE7Cu, func_08C0EE7C, Word, (Game &game, Ptr<Object_08C0ECAC> self, u32 a1, Ptr<Object_08C0ECD0_2> pair)) {
@@ -736,8 +739,9 @@ GT_FUNCTION(0x08C0EF40u, func_08C0EF40, Word, (Game &game, Ptr<Object_08C0ECAC> 
     return g_08D76FD8;
 }
 
-GT_FUNCTION(0x08C0EF5Cu, func_08C0EF5C, Word, (Game &game, u32 a0, Ptr<Object_089FF214_1> a1, u32 a2)) {
-    return func_089FF214(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_089FF214 for the object that starts 0x38 bytes before `subobject`
+GT_FUNCTION(0x08C0EF5Cu, func_08C0EF5C, Word, (Game &game, u32 subobject, Ptr<Object_089FF214_1> pointer, u32 argument_value)) {
+    return func_089FF214(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0EF64u, func_08C0EF64, Word, (Game &game, Ptr<Object_08C0ECAC> self, u32 a1, Ptr<Object_08C0ECD0_2> pair)) {
@@ -846,8 +850,9 @@ GT_FUNCTION(0x08C0F5BCu, func_08C0F5BC, Word, (Game &game, Ptr<Object_08C0F5BC> 
     return g_08D77000;
 }
 
-GT_FUNCTION(0x08C0F5D8u, func_08C0F5D8, Word, (Game &game, u32 a0, Ptr<Object_08A0048C_1> a1, u32 a2)) {
-    return func_08A0048C(game, a0 + 0xFFFFFFC8u, a1, a2);
+// func_08A0048C for the object that starts 0x38 bytes before `subobject`
+GT_FUNCTION(0x08C0F5D8u, func_08C0F5D8, Word, (Game &game, u32 subobject, Ptr<Object_08A0048C_1> pointer, u32 argument_value)) {
+    return func_08A0048C(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C0F5E0u, func_08C0F5E0, Word, (Game &game, Ptr<Object_08C0F5BC> self, u32 a1, Ptr<Object_08C0F5E0_2> pair)) {

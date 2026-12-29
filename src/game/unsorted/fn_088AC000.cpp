@@ -197,16 +197,15 @@ GT_FUNCTION(0x088ACD24u, func_088ACD24, Void, (Game &game, Ptr<Object_088AB42C> 
     }
 }
 
-GT_FUNCTION(0x088AD9B8u, func_088AD9B8, Void, (Game &game, Ptr<Object_088AB45C> a0, float f0, float f1, float f2, float f3, float f4, float f5)) {
-    float kept_f0 = 0.0f;
-    bits(a0->f41C) = bits_of(f0);
-    bits(a0->f420) = bits_of(f1);
-    bits(a0->f424) = bits_of(f2);
-    bits(a0->f428) = bits_of(f3);
-    a0->f42C = bits_of(f4);
-    kept_f0 = hot::psp_mul(g_08CDD104, f5);
-    a0->f430 = bits_of(kept_f0);
-    func_088AD76C(game, a0);
+GT_FUNCTION(0x088AD9B8u, func_088AD9B8, Void, (Game &game, Ptr<Object_088AB45C> object, float first, float second, float third, float fourth, float fifth, float sixth)) {
+    bits(object->f41C) = bits_of(first);
+    bits(object->f420) = bits_of(second);
+    bits(object->f424) = bits_of(third);
+    bits(object->f428) = bits_of(fourth);
+    object->f42C = bits_of(fifth);
+    const float scaled_sixth = hot::psp_mul(g_08CDD104, sixth);
+    object->f430 = bits_of(scaled_sixth);
+    func_088AD76C(game, object);
 }
 
 // 0x088AD9E0 (a0 = object): the per-frame pass over the eight 0x44-byte slots at a0+0x44*k (flags word +0x84, node at

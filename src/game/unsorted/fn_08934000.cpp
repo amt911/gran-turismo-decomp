@@ -152,21 +152,22 @@ GT_FUNCTION(0x08935CCCu, func_08935CCC, Word, (Game &game, Ptr<Object_0892C9F0> 
     return value;
 }
 
-// 08935E38: the count from 0893273C; for each index call 08935D44 into the frame and compare the masked word at +0x10 with a2.
-GT_FUNCTION(0x08935E38u, func_08935E38, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    u32 result = 0xFFFFFFFFu;
+// The first index, below the count func_0893273C gives, whose entry (func_08935D44 writes it into the frame) has a word at +0x10 that,
+// masked with `mask`, equals `wanted`; 0xFFFFFFFF when there is none.
+GT_FUNCTION(0x08935E38u, func_08935E38, Word, (Game &game, u32 object, u32 mask, u32 wanted)) {
+    u32 found = 0xFFFFFFFFu;
     {
         GT_FRAME(0x40u);
-        const s32 count = static_cast<s32>(func_0893273C(game, a0));
+        const s32 count = static_cast<s32>(func_0893273C(game, object));
         for (u32 i = 0; count > 0 && i < static_cast<u32>(count); ++i) {
-            func_08935D44(game, a0, i, frame.at(0));
-            if ((word(game, frame.at(0x10u)) & a1) == a2) {
-                result = i;
+            func_08935D44(game, object, i, frame.at(0));
+            if ((word(game, frame.at(0x10u)) & mask) == wanted) {
+                found = i;
                 break;
             }
         }
     }
-    return result;
+    return found;
 }
 
 // func_08935F64(this): v0 = 0; when the signed byte this[0x10] is not -1, tail call func_08935F44(this, that byte).
@@ -207,12 +208,12 @@ GT_FUNCTION(0x0893601Cu, func_0893601C, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08932450(game, a0, a1);
 }
 
-GT_FUNCTION(0x08936024u, func_08936024, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    return func_08935B10(game, a0, a1, a2, a3);
+GT_FUNCTION(0x08936024u, func_08936024, Word, (Game &game, u32 self, u32 first, u32 second, u32 third)) {
+    return func_08935B10(game, self, first, second, third);
 }
 
-GT_FUNCTION(0x0893602Cu, func_0893602C, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    return func_08935B10(game, a0, a1, a2, a3);
+GT_FUNCTION(0x0893602Cu, func_0893602C, Word, (Game &game, u32 self, u32 first, u32 second, u32 third)) {
+    return func_08935B10(game, self, first, second, third);
 }
 
 GT_FUNCTION(0x08936034u, func_08936034, Word, (Game &game, u32 a0, Ptr<Object_08838DA8_1> a1)) {
@@ -311,28 +312,25 @@ GT_FUNCTION(0x08936578u, func_08936578, Word, (Game &game, u32, u32, u32 a2, u32
 
 // func_089365F8(this, a, b, c): func_0893651C(this, func_08936578(this, a, b, c), func_0893656C(this, a, b, c)) (tail call);
 // func_089368DC(...): the same with func_08936894 and a result.
-GT_FUNCTION(0x089365F8u, func_089365F8, Word, (Game &game, Ptr<Object_089364AC> self, u32 a1, u32 a2, u32 a3)) {
-    u32 first;
-    u32 second;
+GT_FUNCTION(0x089365F8u, func_089365F8, Word, (Game &game, Ptr<Object_089364AC> self, u32 a, u32 b, u32 c)) {
+    u32 from_656C;
+    u32 from_6578;
     {
         GT_FRAME(0x20u);
-        first = func_0893656C(game, self, a1, a2, a3);
-        second = func_08936578(game, self, a1, a2, a3);
+        from_656C = func_0893656C(game, self, a, b, c);
+        from_6578 = func_08936578(game, self, a, b, c);
     }
-    return func_0893651C(game, self, second, first);
+    return func_0893651C(game, self, from_6578, from_656C);
 }
 
-// func_0893665C(this, a1, a2, a3): i = func_0893656C(this, ...); k = func_08936578(this, a1, a2, a3); h = this[i + 0x4F]; no handler (0) answers -1,
-// otherwise the tail call func_08938770(h, k, a2, a3).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): no handler (the `beqz` lands on the epilogue; v0 = -1 comes from the instruction before the
-// branch, v1 = 0).
-GT_FUNCTION(0x0893665Cu, func_0893665C, Word, (Game &game, Ptr<Object_0893665C> self, u32 a1, u32 a2, u32 a3)) {
+// Looks up the index and the key of the request; the handler of that index answers for the key. With no handler the answer is -1.
+GT_FUNCTION(0x0893665Cu, func_0893665C, Word, (Game &game, Ptr<Object_0893665C> self, u32 context, u32 id_low, u32 id_high)) {
     u32 handler;
     u32 key;
     {
         GT_FRAME(0x20u);
-        const u32 index = func_0893656C(game, self, a1, a2, a3);
-        key = func_08936578(game, self, a1, a2, a3);
+        const u32 index = func_0893656C(game, self, context, id_low, id_high);
+        key = func_08936578(game, self, context, id_low, id_high);
         handler = self->f13C[index];
         if (handler == 0u) return 0xFFFFFFFFu;
     }
@@ -359,11 +357,11 @@ GT_FUNCTION(0x08936718u, func_08936718, Word, (Game &game, Ptr<Object_089366FC> 
     return answer < 1u ? 1u : 0u;
 }
 
-GT_FUNCTION(0x089368DCu, func_089368DC, Word, (Game &game, Ptr<Object_089364AC> self, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x089368DCu, func_089368DC, Word, (Game &game, Ptr<Object_089364AC> self, u32 context, u32 id_low, u32 id_high)) {
     GT_FRAME(0x20u);
-    const u32 first = func_0893656C(game, self, a1, a2, a3);
-    const u32 second = func_08936578(game, self, a1, a2, a3);
-    return func_08936894(game, self, second, first);
+    const u32 index = func_0893656C(game, self, context, id_low, id_high);
+    const u32 key = func_08936578(game, self, context, id_low, id_high);
+    return func_08936894(game, self, key, index);
 }
 
 // Sets the mode of `self` to the one named `name` (0 if none of the nine matches) and, when it changes, gives every shown

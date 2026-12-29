@@ -391,10 +391,9 @@ GT_FUNCTION(0x088CCBCCu, func_088CCBCC, Void, (Game &game, Ptr<Object_088CB668> 
     self->f635 = 1u;
 }
 
-// 0x088CD2FC (a0 = object, a1 = index): builds the normal/tangent frame of element `index` (stride 40 at +0x30) from its own
-// floats and the next element's (index+1, or index-35 when that reaches 0x24), normalises both, and writes three vectors at
-// +0x640, +0x64C and +0x658 of the 36-byte slot. The 0x46 element takes the other operand order. v0 = object + index * 40.
-// Fix over the old draft: the element floats are +8 / +0xC / +0x10 (the old draft read +0x14 / +0x18).
+// Builds the frame of element `index` (stride 40 at +0x30) from its own floats and the next element's (index + 1, or
+// index - 35 when that reaches 0x24), normalises both directions, and writes three values to the 36-byte slot at +0x640,
+// +0x64C and +0x658. Index 0x46 takes the two points in the other order.
 GT_FUNCTION(0x088CD2FCu, func_088CD2FC, Void, (Game &game, Ptr<Object_088CB9B0> object, u32 index)) {
     GT_FRAME(0xD0u);
     GT_LOCAL(float[3], local_0, 0u);
@@ -409,41 +408,37 @@ GT_FUNCTION(0x088CD2FCu, func_088CD2FC, Void, (Game &game, Ptr<Object_088CB9B0> 
     GT_LOCAL(Vector3, local_6C, 0x6Cu);
     GT_LOCAL(Vector3, local_78, 0x78u);
     GT_LOCAL(Vector3, local_84, 0x84u);
-    const u32 s7 = index << 3;
-    const u32 s6 = index << 5;
-    const Ptr<Object_088CD2FC_element> element = object + (s7 + s6 + 0x30u);
-    const u32 limit = (signed_of(index + 1u) < 0x24) ? (index + 1u) : (index - 0x23u);
-    const Ptr<Object_088CD2FC_next> next = address_of(object->f30[limit]);
+    const u32 index_times_8 = index << 3;
+    const u32 index_times_32 = index << 5;
+    const Ptr<Object_088CD2FC_element> element = object + (index_times_8 + index_times_32 + 0x30u);
+    const u32 next_index = (signed_of(index + 1u) < 0x24) ? (index + 1u) : (index - 0x23u);
+    const Ptr<Object_088CD2FC_next> next = address_of(object->f30[next_index]);
     const float one = 1.0f;
 
-    const float f7 = element->f8;
-    const float f6 = element->fC;
-    const float f5 = element->f10;
-    const float f4 = next->f8;
-    const float f3 = next->fC;
-    const float f2 = next->f10;
-    local_48[0] = f7;
-    local_48[1] = f6;
-    local_48[2] = f5;
-    local_54[0] = f4;
-    local_54[1] = f3;
-    local_54[2] = f2;
+    const float x = element->f8, y = element->fC, z = element->f10;
+    const float next_x = next->f8, next_y = next->fC, next_z = next->f10;
+    local_48[0] = x;
+    local_48[1] = y;
+    local_48[2] = z;
+    local_54[0] = next_x;
+    local_54[1] = next_y;
+    local_54[2] = next_z;
     local_60.x = next->f14;
     local_60.y = next->f18;
     local_60.z = next->f1C;
 
     if (index == 0x46u) {
-        local_3C[0] = f4;
-        local_3C[1] = f3;
-        local_3C[2] = f2;
+        local_3C[0] = next_x;
+        local_3C[1] = next_y;
+        local_3C[2] = next_z;
         func_08B4AA68(game, &local_3C[0], &local_3C[0], &local_48[0]);
         local_78.x = local_3C[0];
         local_78.y = local_3C[1];
         local_78.z = local_3C[2];
     } else {
-        local_30[0] = f7;
-        local_30[1] = f6;
-        local_30[2] = f5;
+        local_30[0] = x;
+        local_30[1] = y;
+        local_30[2] = z;
         func_08B4AA68(game, &local_30[0], &local_30[0], &local_54[0]);
         local_78.x = local_30[0];
         local_78.y = local_30[1];
@@ -459,9 +454,9 @@ GT_FUNCTION(0x088CD2FCu, func_088CD2FC, Void, (Game &game, Ptr<Object_088CB9B0> 
     local_6C.x = local_84.x;
     local_6C.y = local_84.y;
     local_6C.z = local_84.z;
-    const u32 slot = (index << 2) + s6;
-    const Ptr<Vector3> out0 = object + (slot + 0x640u);
-    const Ptr<Vector3> out1 = object + (slot + 0x64Cu);
+    const u32 slot = (index << 2) + index_times_32;
+    const Ptr<Vector3> first_out = object + (slot + 0x640u);
+    const Ptr<Vector3> second_out = object + (slot + 0x64Cu);
 
     const float third_length = std::sqrt(func_08B4A720(game, &local_6C));
     func_08B4A5E8(game, &local_6C.x, one / third_length);
@@ -474,9 +469,9 @@ GT_FUNCTION(0x088CD2FCu, func_088CD2FC, Void, (Game &game, Ptr<Object_088CB9B0> 
     local_24[1] = local_48[1];
     local_24[2] = local_48[2];
     func_08B4AA68(game, &local_24[0], &local_24[0], &local_18[0]);
-    out0->y = local_24[1];
-    out0->x = local_24[0];
-    out0->z = local_24[2];
+    first_out->y = local_24[1];
+    first_out->x = local_24[0];
+    first_out->z = local_24[2];
 
     local_0[0] = local_6C.x;
     local_0[1] = local_6C.y;
@@ -487,9 +482,9 @@ GT_FUNCTION(0x088CD2FCu, func_088CD2FC, Void, (Game &game, Ptr<Object_088CB9B0> 
     local_C[1] = local_48[1];
     local_C[2] = local_48[2];
     func_08B4AA34(game, &local_C[0], &local_C[0], &local_0[0]);
-    out1->y = local_C[1];
-    out1->x = local_C[0];
-    out1->z = local_C[2];
+    second_out->y = local_C[1];
+    second_out->x = local_C[0];
+    second_out->z = local_C[2];
     put_float(game, object + slot + 0x658u, object->f58[index].f0);
 }
 

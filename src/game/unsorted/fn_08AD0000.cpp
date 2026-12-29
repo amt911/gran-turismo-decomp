@@ -509,8 +509,8 @@ GT_FUNCTION(0x08AD11C4u, func_08AD11C4, Void, (Game &game, Ptr<Object_08AD11C4> 
     bits(a0->f4) = bits_of(kept_f0);
 }
 
-GT_FUNCTION(0x08AD1518u, func_08AD1518, Void, (Game &game, Ptr<Object_08AD1518> a0, u32 a1, u32 a2)) {
-    func_08B4ACE0(game, a1, a0, a2);
+GT_FUNCTION(0x08AD1518u, func_08AD1518, Void, (Game &game, Ptr<Object_08AD1518> self, u32 out, u32 argument)) {
+    func_08B4ACE0(game, out, self, argument);
 }
 
 // func_08AD1528(this): func_08B4E648(this + 0x40), then func_08B4E734(this, entry i (80 bytes) at
@@ -568,16 +568,14 @@ GT_FUNCTION(0x08AD16C0u, func_08AD16C0, Void, (Game &game, Ptr<Object_08AD1528> 
     func_08AD1660(game, object);
 }
 
-// func_08AD1740(this, x, y, z): transforms (x, y, z) by the current entry (func_08B4A774), then
-// func_08B4AA34(its +0x40, its +0x40, &result).
-GT_FUNCTION(0x08AD1740u, func_08AD1740, Void, (Game &game, Ptr<Object_08AD1740> self, float f0, float f1, float f2)) {
+// Transforms (x, y, z) by the current entry (func_08B4A774), then func_08B4AA34(the entry's +0x40, the same, &result).
+GT_FUNCTION(0x08AD1740u, func_08AD1740, Void, (Game &game, Ptr<Object_08AD1740> self, float x, float y, float z)) {
     const Ptr<Object_08AD1740_entry> entry = address_of(self->f80[self->f1C0]);
     GT_FRAME(0x30u);
-    put(game, frame.at(12u), std::bit_cast<u32>(f0));
-    put(game, frame.at(16u), std::bit_cast<u32>(f1));
-    put(game, frame.at(20u), std::bit_cast<u32>(f2));
+    put(game, frame.at(12u), std::bit_cast<u32>(x));
+    put(game, frame.at(16u), std::bit_cast<u32>(y));
+    put(game, frame.at(20u), std::bit_cast<u32>(z));
     put(game, frame.at(24u), 0u);
-      // what the original has in v0; both callees can leave it alone
     func_08B4A774(game, frame.at(12u), entry, frame.at(12u));
     for (u32 i = 0; i < 3u; ++i) put(game, frame.at(4u * i), word(game, frame.at(12u + 4u * i)));
     func_08B4AA34(game, address_of(entry->f40), address_of(entry->f40), frame.at(0u));
@@ -720,9 +718,9 @@ GT_FUNCTION(0x08AD1C88u, func_08AD1C88, Word, (Game &game, Ptr<Object_08AD1BE4> 
     return call_pointer(game, self->f0->f40, {self, address_of(local_0)}).v0;
 }
 
-// Stores f12 at +0x54 when the flag byte is clear.
-GT_FUNCTION(0x08AD1CCCu, func_08AD1CCC, Void, (Game &game, Ptr<Object_08AD1BE4> a0, u32 a1, float f0)) {
-    if ((a1 & 0xFFu) == 0u) a0->f54 = f0;
+// Stores `value` at +0x54 when the flag byte is clear.
+GT_FUNCTION(0x08AD1CCCu, func_08AD1CCC, Void, (Game &game, Ptr<Object_08AD1BE4> self, u32 flag, float value)) {
+    if ((flag & 0xFFu) == 0u) self->f54 = value;
 }
 
 // 0x08AD1CE0 (a0 = object): with the member +0x1C set, 1 when its virtual +0x24 answers non-zero; otherwise 0.
@@ -753,14 +751,13 @@ GT_FUNCTION(0x08AD1D38u, func_08AD1D38, Word, (Game &game, Ptr<Object_08AD1BE4> 
     return result;
 }
 
-// func_08AD1D70(this, a, b, c) -> func_08AD650C(the word at +0x29C of the object at +0x78, this + 0x44,
-// a, b, c), 0 without the object (as func_08AD1D38).
-GT_FUNCTION(0x08AD1D70u, func_08AD1D70, Word, (Game &game, Ptr<Object_08AD1BE4> self, u32 a1, u32 a2, u32 a3)) {
+// func_08AD650C(the word at +0x29C of the object at +0x78, self + 0x44, key, busy, extra), 0 without the object (as func_08AD1D38).
+GT_FUNCTION(0x08AD1D70u, func_08AD1D70, Word, (Game &game, Ptr<Object_08AD1BE4> self, u32 key, u32 busy, u32 extra)) {
     const Ptr<Object_08AD1518> object = self->f78;
     u32 result = 0u;
     if (object != 0u) {
         GT_FRAME(0x10u);
-        result = func_08AD650C(game, object->f29C.f0, address_of(self->f44), a1, a2, a3);
+        result = func_08AD650C(game, object->f29C.f0, address_of(self->f44), key, busy, extra);
     }
     return result;
 }
@@ -1258,57 +1255,58 @@ GT_FUNCTION(0x08AD28A8u, func_08AD28A8, Void, (Game &game, Ptr<Object_08AD1518> 
     call_pointer(game, slot, {entry, 1u}, {hot::psp_mul(answer, state_block->f74)});
 }
 
-// func_08AD2B50(self, f12 = dt): under the lock self + 0x40B0 (func_08B344E0, released by the tail call func_08B3457C). With the byte self[0x279] set it is cleared and the chain of 124-byte records starting at index (signed halfword) self[0x2A4 + 6] (record k at self + 0x2A4 + 0xC + 124 * k, the next index is the signed halfword at +0xE, the chain ends at a negative one) runs the virtual slot 0x58 of every record.
-// Then p = self + 0x1D0: func_08AD1040(p), s5 = the byte p[0x79] (cleared before func_08AD2204(self)), func_08AD2438(self, 0; f12 = dt, f13 = (self[0x278] ? 1.0f : 0.0f) * p[0x70]); the bit set s4 = func_08AD6EBC(self[0x29C]) and func_08AD5EC8(self[0x29C]); for every index s1 >= 0 of s4 (func_08B2A868(s4, 0), then (s4, s1 + 1)): q = func_08C3DCC4(self[0x29C] + 8, s1), func_08AD28A8(self, q) and, when the byte q[0x21] is zero, the virtual slot 0x10 of q answers a float (f0) added squared to f20.
-// self[0x26C] = sqrt(f20); with s5 non-zero func_08AD11C4(self + 0x27C); self[0x27C] = self[0x26C]; func_08AD1374(self + 0x27C; f12 = dt); func_08AD665C(self[0x29C]; f12 = self[0x280] * self[0x264]), func_08AD5ED0(self[0x29C]), func_08AD2108(self) and the unlock.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (index >= 0) {`; `while (record != 0u) {`; `if (index < 0) break;`; `if (byte_u(rt, q + 0x21u) == 0u) {`
+// One step of `dt`, under the lock at self + 0x40B0.
+// With the byte at +0x279 set, it is cleared and every record of the chain of 124-byte records runs its virtual slot 0x58
+// (each record holds the index of the next one; a negative index ends the chain).
+// Then the parts are updated; every record of the set from func_08AD6EBC whose byte +0x21 is zero adds the square of what
+// its virtual slot 0x10 answers, and the square root of that sum goes to +0x26C.
 GT_FUNCTION(0x08AD2B50u, func_08AD2B50, Void, (Game &game, Ptr<Object_08AD1518> self, float dt)) {
     GT_FRAME(0x30u);
     const u32 lock = self + 0x40B0u;
     gt_libc_page_heap_heap_lock(game, lock);
-    const Ptr<Object_08C3DAA0> base = address_of(self->f2A4);
-    const Ptr<Object_08AD1040> current_record = address_of(self->f1D0);
+    const Ptr<Object_08C3DAA0> records = address_of(self->f2A4);
+    const Ptr<Object_08AD1040> part_address = address_of(self->f1D0);
     if (self->f279 != 0u) {
         self->f279 = 0u;
-        s32 index = signed_of(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, base + 6u)))));
+        s32 index = static_cast<s16>(u16_at(game, records + 6u));
         if (index >= 0) {
-            Ptr<Object_08AD2B50_record> record = base + ((static_cast<u32>(index) << 7u) - (static_cast<u32>(index) << 2u)) + 0xCu;
+            Ptr<Object_08AD2B50_record> record = records + ((static_cast<u32>(index) << 7u) - (static_cast<u32>(index) << 2u)) + 0xCu;
             while (record != 0u) {
                 call_pointer(game, record->f0->f58, {record});
-                index = signed_of(static_cast<u32>(static_cast<s32>(static_cast<s16>(record->fE))));
-                record = base + ((static_cast<u32>(index) << 7u) - (static_cast<u32>(index) << 2u)) + 0xCu;
+                index = static_cast<s16>(record->fE);
+                record = records + ((static_cast<u32>(index) << 7u) - (static_cast<u32>(index) << 2u)) + 0xCu;
                 if (index < 0) break;
             }
         }
     }
-    const Ptr<Object_08AD1040> p = current_record;
-    func_08AD1040(game, p);
-    const u32 s5 = p->f79;
-    p->f79 = 0u;
+    const Ptr<Object_08AD1040> part = part_address;
+    func_08AD1040(game, part);
+    const u32 pending = part->f79;
+    part->f79 = 0u;
     func_08AD2204(game, self);
-    const float scale = self->f278 != 0u ? 1.0f : 0.0f;
-    func_08AD2438(game, self, 0u, dt, hot::psp_mul(scale, p->f70));
-    float sum = 0.0f;
+    const float factor = self->f278 != 0u ? 1.0f : 0.0f;
+    func_08AD2438(game, self, 0u, dt, hot::psp_mul(factor, part->f70));
+    float sum_of_squares = 0.0f;
     const u32 set = func_08AD6EBC(game, self->f29C.f0);
     func_08AD5EC8(game);
-    s32 s1 = signed_of(func_08B2A868(game, set, 0u));
-    while (s1 >= 0) {
-        const Ptr<Object_08AD28A8_1> q = func_08C3DCC4(game, self->f29C.f0 + 8u, static_cast<u32>(s1));
-        func_08AD28A8(game, self, q);
-        if (q->f21 == 0u) {
-            const float r = call_slot(game, q, 0x10u, {q}).f0;
-            sum = sum + hot::psp_mul(r, r);
+    s32 member = signed_of(func_08B2A868(game, set, 0u));
+    while (member >= 0) {
+        const Ptr<Object_08AD28A8_1> entry = func_08C3DCC4(game, self->f29C.f0 + 8u, static_cast<u32>(member));
+        func_08AD28A8(game, self, entry);
+        if (entry->f21 == 0u) {
+            const float answer = call_slot(game, entry, 0x10u, {entry}).f0;
+            sum_of_squares = sum_of_squares + hot::psp_mul(answer, answer);
         }
-        s1 = signed_of(func_08B2A868(game, set, static_cast<u32>(s1) + 1u));
+        member = signed_of(func_08B2A868(game, set, static_cast<u32>(member) + 1u));
     }
-    const float root = std::sqrt(sum);
+    const float root = std::sqrt(sum_of_squares);
     self->f26C = root;
-    const Ptr<Object_08AD11C4> velocity = address_of(self->f27C);
-    if (s5 != 0u) (void)func_08AD11C4(game, velocity);
-    velocity->f0 = bits(self->f26C);
-    func_08AD1374(game, pointer_cast<Object_08AD1374>(velocity), dt);
-    const float f0 = velocity->f4;
-    func_08AD665C(game, self->f29C.f0, hot::psp_mul(f0, self->f264));
+    const Ptr<Object_08AD11C4> state = address_of(self->f27C);
+    if (pending != 0u) (void)func_08AD11C4(game, state);
+    state->f0 = bits(self->f26C);
+    func_08AD1374(game, pointer_cast<Object_08AD1374>(state), dt);
+    const float level = state->f4;
+    func_08AD665C(game, self->f29C.f0, hot::psp_mul(level, self->f264));
     func_08AD5ED0(game);
     func_08AD2108(game, self);
     gt_libc_page_heap_heap_unlock(game, lock);

@@ -169,10 +169,10 @@ GT_FUNCTION(0x08C74F6Cu, func_08C74F6C, Word, (Game &game, u32 self, Ptr<u8> sec
 }
 
 // 0x08C7506C: the replace with a signed-byte source length (see relative_tail_with_signed_length), through 0x08C74FAC.
-GT_FUNCTION(0x08C7506Cu, func_08C7506C, Word, (Game &game, Ptr<Object_08C7506C> a0, u32 position, u32 count, u32 a3, u32 a4)) {
-    const u32 data = a0->f0;
-    const s32 length = static_cast<s8>(a4 & 0xFFu);
-    return func_08C74FAC(game, a0, position - data, count - position, a3, static_cast<u32>(length));
+GT_FUNCTION(0x08C7506Cu, func_08C7506C, Word, (Game &game, Ptr<Object_08C7506C> self, u32 position, u32 count, u32 source, u32 source_length)) {
+    const u32 data = self->f0;
+    const s32 signed_length = static_cast<s8>(source_length & 0xFFu);
+    return func_08C74FAC(game, self, position - data, count - position, source, static_cast<u32>(signed_length));
 }
 
 // 0x08C750C0 (a0 = a pointer to a buffer pointer, a1 = an end pointer, a2 = a signed byte): 0x08C74FAC(object, end - base,
@@ -259,11 +259,10 @@ GT_FUNCTION(0x08C752BCu, func_08C752BC, Word, (Game &game, Ptr<Object_08C752BC> 
     return func_08C74D38(game, pointer_cast<Object_08C74D38>(self), position, 0u, source, count);
 }
 
-// 0x08C75504 (a2 = holder): a2 = *a2, a3 = *(a2 - 0xC); j 0x08C752BC — a0-a1 pass through, a2 is the unwrapped
-// object and a3 the word before it (the load is the delay slot).
-GT_FUNCTION(0x08C75504u, func_08C75504, Word, (Game &game, u32 a0, u32 a1, Ptr<Object_08C75504_2> a2)) {
-    const Ptr<u8> object = a2->f0;
-    return func_08C752BC(game, a0, a1, object, word(game, object - 0xCu));
+// 0x08C75504: jumps to 0x08C752BC with the data that `holder` points to and, as the count, the word 0xC bytes before that data.
+GT_FUNCTION(0x08C75504u, func_08C75504, Word, (Game &game, u32 self, u32 position, Ptr<Object_08C75504_2> holder)) {
+    const Ptr<u8> source = holder->f0;
+    return func_08C752BC(game, self, position, source, word(game, source - 0xCu));
 }
 
 // 0x08C75524: with the word at a0 pointing at the 0x08D77498 descriptor (its -0xC header) nothing is done and v0 keeps the
@@ -387,10 +386,10 @@ GT_FUNCTION(0x08C7623Cu, func_08C7623C, Word, (Game &game, Ptr<Object_08C7623C> 
     return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(a0), position - data, count - position, source, source_length - source);
 }
 
-// 0x08C76264: the replace of count bytes at a1 (an address inside the data of the holder a0) with t0 bytes of a3.
-GT_FUNCTION(0x08C76264u, func_08C76264, Word, (Game &game, Ptr<Object_08C76264> a0, u32 position, u32 count, u32 a3, u32 a4)) {
-    const u32 data = a0->f0;
-    return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(a0), position - data, count - position, a3, a4);
+// 0x08C76264: the replace, in the data of the holder `self`, of the bytes from the address `position` up to the address `count` with those of `source`.
+GT_FUNCTION(0x08C76264u, func_08C76264, Word, (Game &game, Ptr<Object_08C76264> self, u32 position, u32 count, u32 source, u32 source_length)) {
+    const u32 data = self->f0;
+    return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(self), position - data, count - position, source, source_length);
 }
 
 GT_FUNCTION(0x08C76274u, func_08C76274, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth)) {

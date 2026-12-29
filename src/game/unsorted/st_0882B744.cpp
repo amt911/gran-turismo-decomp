@@ -234,13 +234,13 @@ GT_FUNCTION(0x0882EE14u, MOrganizer_getCameraSubjectPosition, Word, (Game &game,
 }
 
 // Script native (out, context, argc, args): out = the string that 0x0885E524 finds for args[0] in the context's object, or an empty one.
-GT_FUNCTION(0x0882FF98u, MOrganizer_getEntryName, Void, (Game &game, u32 a0, u32 a1, s32 argc, u32 a3)) {
-    assign_looked_up_string_009(game, a0, a1, argc, a3, 0x0885E524u);
+GT_FUNCTION(0x0882FF98u, MOrganizer_getEntryName, Void, (Game &game, u32 out, u32 context, s32 argc, u32 args)) {
+    assign_looked_up_string_009(game, out, context, argc, args, 0x0885E524u);
 }
 
 // Script native (out, context, argc, args): out = the string that 0x0885E54C finds for args[0] in the context's object, or an empty one.
-GT_FUNCTION(0x08830100u, MOrganizer_getEntryCountry, Void, (Game &game, u32 a0, u32 a1, s32 argc, u32 a3)) {
-    assign_looked_up_string_009(game, a0, a1, argc, a3, 0x0885E54Cu);
+GT_FUNCTION(0x08830100u, MOrganizer_getEntryCountry, Void, (Game &game, u32 out, u32 context, s32 argc, u32 args)) {
+    assign_looked_up_string_009(game, out, context, argc, args, 0x0885E54Cu);
 }
 
 // Script native (out, context, argc, args): out = integer object of 0x088D6D58(context's object, value of args[0]).

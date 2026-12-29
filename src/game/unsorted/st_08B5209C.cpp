@@ -12,19 +12,20 @@ namespace gt::game {
 
 using namespace structured;
 
-// a1 (s8): looks up the record from 0x08B51F38; returns 1 when the record exists, has byte +0xC set and byte +4 equals a1, else 0.
-GT_FUNCTION(0x08B520F8u, func_08B520F8, Word, (Game &game, Ptr<Object_08B51EE8> a0, u32 a1)) {
-    const s32 wanted = static_cast<s8>(a1);
+// Looks up the record from 0x08B51F38; returns 1 when the record exists and its byte +4 (taken as 0 while byte +0xC is clear) equals
+// the signed byte `wanted_byte`, else 0.
+GT_FUNCTION(0x08B520F8u, func_08B520F8, Word, (Game &game, Ptr<Object_08B51EE8> object, u32 wanted_byte)) {
+    const s32 wanted = static_cast<s8>(wanted_byte);
     GT_FRAME(0x10u);
-    const Ptr<Object_08B520F8_record> record = func_08B51F38(game, a0);
+    const Ptr<Object_08B520F8_record> record = func_08B51F38(game, object);
     u32 result = 1u;
     if (record == 0u) {
         result = 0u;
     } else {
         const u32 flag = record->fC;
-        s32 value = 0;
-        if (flag != 0u) value = record->f4;
-        if (value != wanted) result = 0u;
+        s32 current = 0;
+        if (flag != 0u) current = record->f4;
+        if (current != wanted) result = 0u;
     }
     return result;
 }

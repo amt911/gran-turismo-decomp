@@ -74,10 +74,10 @@ GT_FUNCTION(0x08889D4Cu, func_08889D4C, Word, (Game &game, Ptr<Object_08889BB4> 
     return link;
 }
 
-// func_0888A23C(self, a1, a3): tail-calls 0x0888A0F4(node+8, a1, node, a3) with node = word(self).
-GT_FUNCTION(0x0888A23Cu, func_0888A23C, Word, (Game &game, Ptr<Object_0888A23C> a0, u32 a1, u32, u32 a3)) {
-    const Ptr<Object_08867D0C_1> node = a0->f0;
-    return func_0888A0F4(game, address_of(node->f8), a1, node, a3);
+// Tail-calls 0x0888A0F4(node + 8, first, node, second) with the node that `self` points to first.
+GT_FUNCTION(0x0888A23Cu, func_0888A23C, Word, (Game &game, Ptr<Object_0888A23C> self, u32 first, u32, u32 second)) {
+    const Ptr<Object_08867D0C_1> node = self->f0;
+    return func_0888A0F4(game, address_of(node->f8), first, node, second);
 }
 
 // func_0888B29C(self): builds a 0x18-byte record in the frame (0x1B, 0, 0, 0, byte 0) and calls 0x088936A4(word(self+0x18), record).

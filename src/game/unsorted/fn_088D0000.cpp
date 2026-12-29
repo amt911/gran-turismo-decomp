@@ -231,9 +231,9 @@ GT_FUNCTION(0x088D0578u, func_088D0578, Void, (Game &game, u32 a0)) {
     func_088D0514(game, a0);
 }
 
-// func_088D0580(this, i, x): the float table at +0x0, entry i.
-GT_FUNCTION(0x088D0580u, func_088D0580, Void, (Game &game, Ptr<u32> a0, u32 a1, float f0)) {
-    a0[a1] = std::bit_cast<u32>(f0);
+// sets entry `index` of the float table to `value`
+GT_FUNCTION(0x088D0580u, func_088D0580, Void, (Game &game, Ptr<u32> table, u32 index, float value)) {
+    table[index] = std::bit_cast<u32>(value);
 }
 
 // func_088D05BC(this, a, b): the value of func_088DCD28(a, b)'s virtual +0x1C, offered (func_088D04FC) to
@@ -462,8 +462,9 @@ GT_FUNCTION(0x088D1010u, func_088D1010, Word, (Game &game, Ptr<Object_088D1010> 
     return word(game, base + 0x80u) - kept_v1;
 }
 
-// func_088D176C(source = a0, dest = a1): 0x1CC bytes at source go to dest (16-byte turns of four loads and four stores up to 0x1C0, then three words; with swl/swr stores, i.e. byte-exact unaligned ones, when either address is not word aligned). v0 = dest + func_088D06A4() (a constant 0x1D0).
-// Branches the routes do not take (checked against the asm by hand): the unaligned arm (the swl/swr stores); source and destination were always word aligned.
+// Copies 0x1CC bytes from `source` to `dest` (16-byte turns of four loads and four stores up to 0x1C0, then three words; byte by byte stores
+// when either address is not word aligned). Returns dest + func_088D06A4() (a constant 0x1D0).
+// Branches the routes do not take (checked against the asm by hand): the unaligned arm; source and destination were always word aligned.
 GT_FUNCTION(0x088D176Cu, func_088D176C, Word, (Game &game, Ptr<Object_088D176C> source, Ptr<Object_088A220C_2> dest)) {
     GT_FRAME(0x10u);
     const bool unaligned = ((source | dest) & 3u) != 0u;
@@ -475,26 +476,26 @@ GT_FUNCTION(0x088D176Cu, func_088D176C, Word, (Game &game, Ptr<Object_088D176C> 
         }
     };
     for (u32 offset = 0u; offset < 0x1C0u; offset += 0x10u) {
-        const u32 w0 = word(game, source + offset);
-        const u32 w1 = word(game, source + offset + 4u);
-        const u32 w2 = word(game, source + offset + 8u);
-        const u32 w3 = word(game, source + offset + 0xCu);
-        store(dest + offset, w0);
-        store(dest + offset + 4u, w1);
-        store(dest + offset + 8u, w2);
-        store(dest + offset + 0xCu, w3);
+        const u32 first = word(game, source + offset);
+        const u32 second = word(game, source + offset + 4u);
+        const u32 third = word(game, source + offset + 8u);
+        const u32 fourth = word(game, source + offset + 0xCu);
+        store(dest + offset, first);
+        store(dest + offset + 4u, second);
+        store(dest + offset + 8u, third);
+        store(dest + offset + 0xCu, fourth);
     }
-    const u32 t0 = source->f1C0;
-    const u32 t1 = source->f1C4;
-    const u32 t2 = source->f1C8;
+    const u32 tail_first = source->f1C0;
+    const u32 tail_second = source->f1C4;
+    const u32 tail_third = source->f1C8;
     if (unaligned) {
-        store(address_of(dest->f1C0), t0);
-        store(address_of(dest->f1C4), t1);
-        store(address_of(dest->f1C8), t2);
+        store(address_of(dest->f1C0), tail_first);
+        store(address_of(dest->f1C4), tail_second);
+        store(address_of(dest->f1C8), tail_third);
     } else {
-        dest->f1C8.f0 = t2;
-        dest->f1C0.f0 = t0;
-        dest->f1C4.f0 = t1;
+        dest->f1C8.f0 = tail_third;
+        dest->f1C0.f0 = tail_first;
+        dest->f1C4.f0 = tail_second;
     }
     const u32 size = func_088D06A4(game);
     return dest + size;
@@ -592,24 +593,26 @@ GT_FUNCTION(0x088D1A90u, func_088D1A90, Void, (Game &game, Ptr<Object_0888C228_1
     for (u32 i = 0u; i < 4u; ++i) self->f184[i].f0 = kNoTime;
 }
 
-// func_088D1BD0(object = a0, vector = a1, a2, source = a3, t0, f12 = step): vector[1] += 3.0f; r = func_088FBA1C(source, vector, sp + 0xC) (the frame words at +0xC / +0x10 start as 0 / -1); when r >= 0 object[0] and object[1] = r (0.0f when r is not above zero), g = func_088FAFD8(source), and when func_088FB100(source, 0, f12 = object[0], f13 = g) is above zero the four words +0x10 .. +0x1C are 1. With step != 0: n = trunc(step / func_088FB028(source)) + (step > 0) goes to the four words, otherwise nothing (step == 0 leaves them); with byte t0 == 1 the four words are zeroed. Then v = func_088FB1B4(source, f12 = object[0]) goes to object[0x30] and [0x2C], func_088D201C(a2) to [0x70] and the four words +0x184 .. +0x190 become 0x481907FF (v0).
-// Branches the routes do not take (checked against the asm by hand): step != 0 (the func_088FB028 division and the count) and mode == 1 (the four words zeroed); r < 0 (the object[0] block skipped).
-GT_FUNCTION(0x088D1BD0u, func_088D1BD0, Word, (Game &game, Ptr<Object_0888C228_1> object, Ptr<Vector3> vector, u32 a2, Ptr<Object_08898918_1> source, u32 a4, float step)) {
+// Raises vector->y by 3 and asks func_088FBA1C about the vector (its pair of words starts as 0 and -1). When the answer is not negative, stores it
+// (0 when not above zero) in the first two words of `object`, and when func_088FB100 then answers above zero sets the four words +0x10 .. +0x1C to 1.
+// With `step` not zero those four words get trunc(step / func_088FB028(source)), plus 1 for a positive step; a mode byte of 1 zeroes them.
+// Ends by filling +0x30 / +0x2C, +0x70 and the four words from +0x184.
+GT_FUNCTION(0x088D1BD0u, func_088D1BD0, Word, (Game &game, Ptr<Object_0888C228_1> object, Ptr<Vector3> vector, u32 third, Ptr<Object_08898918_1> source, u32 mode_word, float step)) {
     GT_FRAME(0x50);
     GT_LOCAL(Object_088FBA1C_2, local_C, 0xCu);
-    const u32 mode = a4 & 0xFFu;
+    const u32 mode = mode_word & 0xFFu;
     vector->y += std::bit_cast<float>(0x40400000u);
     local_C.f4 = 0xFFFFFFFFu;
     local_C.f0 = 0u;
-    const float r = func_088FBA1C(game, source, vector, &local_C);
-    if (0.0f <= r) {
-        const float clipped = (0.0f < r) ? r : 0.0f;
+    const float found = func_088FBA1C(game, source, vector, &local_C);
+    if (0.0f <= found) {
+        const float clipped = (0.0f < found) ? found : 0.0f;
         object->f0 = clipped;
         object->f4 = clipped;
-        const float f20 = object->f0;
-        const float g = func_088FAFD8(game, source);
-        const float h = func_088FB100(game, pointer_cast<Object_088FB100>(source), 0u, f20, g);
-        if (0.0f < h) {
+        const float position = object->f0;
+        const float source_value = func_088FAFD8(game, source);
+        const float answer = func_088FB100(game, pointer_cast<Object_088FB100>(source), 0u, position, source_value);
+        if (0.0f < answer) {
             object->f1C = 1u;
             object->f10 = 1u;
             object->f14 = 1u;
@@ -617,9 +620,8 @@ GT_FUNCTION(0x088D1BD0u, func_088D1BD0, Word, (Game &game, Ptr<Object_0888C228_1
         }
     }
     if (!(step == 0.0f)) {
-        const float scale = func_088FB028(game, pointer_cast<Object_088FB028>(source));
-        const float quotient = step / scale;
-        u32 count = truncated_word(quotient);
+        const float divisor = func_088FB028(game, pointer_cast<Object_088FB028>(source));
+        u32 count = truncated_word(step / divisor);
         if (0.0f < step) ++count;
         object->f10 = count;
         object->f1C = count;
@@ -635,8 +637,8 @@ GT_FUNCTION(0x088D1BD0u, func_088D1BD0, Word, (Game &game, Ptr<Object_0888C228_1
     const u32 made = func_088FB1B4(game, source, object->f0);
     object->f30 = made;
     object->f2C = made;
-    const u32 third = func_088D201C(game, a2);
-    object->f70 = third;
+    const u32 from_third = func_088D201C(game, third);
+    object->f70 = from_third;
     for (u32 i = 0u; i < 4u; ++i) object->f184[i].f0 = 0x481907FFu;
     return 0x481907FFu;
 }
@@ -650,16 +652,17 @@ GT_FUNCTION(0x088D1D90u, func_088D1D90, Word, (Game &game, Ptr<Object_088D1D90> 
     return 0x481907FFu;
 }
 
-// If the signed word at +8 of a0 is below a3, stores a3, a1 and a2 at +8, +0 and +4 and returns 0; otherwise returns -1 when that word differs from a3, else 1.
-GT_FUNCTION(0x088D1DCCu, func_088D1DCC, Word, (Game &game, Ptr<Object_088D1D90> self, u32 a1, u32 a2, u32 a3)) {
+// When the signed word at +8 is below `key`, stores `key`, `first` and `second` at +8, +0 and +4 and returns 0;
+// otherwise returns -1 when that word differs from `key`, else 1.
+GT_FUNCTION(0x088D1DCCu, func_088D1DCC, Word, (Game &game, Ptr<Object_088D1D90> self, u32 first, u32 second, u32 key)) {
     const u32 current = self->f8;
-    if (static_cast<s32>(current) < static_cast<s32>(a3)) {
-        self->f8 = a3;
-        self->f0 = a1;
-        self->f4 = a2;
+    if (static_cast<s32>(current) < static_cast<s32>(key)) {
+        self->f8 = key;
+        self->f0 = first;
+        self->f4 = second;
         return 0u;
     }
-    return (current ^ a3) != 0u ? 0xFFFFFFFFu : 1u;
+    return (current ^ key) != 0u ? 0xFFFFFFFFu : 1u;
 }
 
 GT_FUNCTION(0x088D1E04u, func_088D1E04, Void, (Game &)) {
@@ -909,14 +912,14 @@ GT_FUNCTION(0x088D2C28u, func_088D2C28, Float, (Game &game, Ptr<Object_088C9544_
     return func_088DA460(game, self->f0);
 }
 
-GT_FUNCTION(0x088D2D08u, func_088D2D08, Float, (Game &game, u32 a0, u32 a1, float f0)) {
-    return func_088D2C8C(game, a0, a1, f0);
+GT_FUNCTION(0x088D2D08u, func_088D2D08, Float, (Game &game, u32 self, u32 value, float scale)) {
+    return func_088D2C8C(game, self, value, scale);
 }
 
-// func_088D2D10(this) -> func_088DB56C(*this).
-GT_FUNCTION(0x088D2D10u, func_088D2D10, Word, (Game &game, Ptr<Object_088D2D10> a0, Ptr<Object_088D2D10_1> a1, Ptr<Vector3> a2)) {
+// func_088DB56C on the object that `self` points to first.
+GT_FUNCTION(0x088D2D10u, func_088D2D10, Word, (Game &game, Ptr<Object_088D2D10> self, Ptr<Object_088D2D10_1> object, Ptr<Vector3> vector)) {
     GT_FRAME(0x10u);
-    return func_088DB56C(game, a0->f0, a1, a2);
+    return func_088DB56C(game, self->f0, object, vector);
 }
 
 // Wraps the angle f12 by whole turns.

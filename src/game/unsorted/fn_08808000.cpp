@@ -335,17 +335,17 @@ GT_FUNCTION(0x08809B30u, func_08809B30, Word, (Game &game, u32 phase, u32 priori
     return 0xFFFFu;
 }
 
-// Store the four floats f12-f15 into the block reached by self+0x118 (offsets 8..0x14); the block is re-read per
+// Store the four floats, as bits, into the block reached by self+0x118 (offsets 8..0x14); the block is re-read per
 // store, as the original does.
-GT_FUNCTION(0x08809B8Cu, func_08809B8C, Void, (Game &game, Ptr<Object_08809B8C> self, float f0, float f1, float f2, float f3)) {
-    const Ptr<Object_08809B8C_first> first = self->f118;
-    first->f8 = bits_of(f0);
-    const Ptr<Object_08809B8C_first> second = self->f118;
-    second->fC = bits_of(f1);
-    const Ptr<Object_08809B8C_first> third = self->f118;
-    third->f10 = bits_of(f2);
-    const Ptr<Object_08809B8C_first> fourth = self->f118;
-    fourth->f14 = bits_of(f3);
+GT_FUNCTION(0x08809B8Cu, func_08809B8C, Void, (Game &game, Ptr<Object_08809B8C> self, float first, float second, float third, float fourth)) {
+    const Ptr<Object_08809B8C_first> block_for_first = self->f118;
+    block_for_first->f8 = bits_of(first);
+    const Ptr<Object_08809B8C_first> block_for_second = self->f118;
+    block_for_second->fC = bits_of(second);
+    const Ptr<Object_08809B8C_first> block_for_third = self->f118;
+    block_for_third->f10 = bits_of(third);
+    const Ptr<Object_08809B8C_first> block_for_fourth = self->f118;
+    block_for_fourth->f14 = bits_of(fourth);
 }
 
 // func_08809BB0(this, x): func_08969B98(this, the record +0x118's fields +0x8..+0x14) when its +0x0 is

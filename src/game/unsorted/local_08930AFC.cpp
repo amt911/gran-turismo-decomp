@@ -52,12 +52,12 @@ u32 lazy_global(Game &game, u32 guard, u32 object) {
 
 } // namespace
 
-GT_FUNCTION(0x08930AFCu, func_08930AFC, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    return lookup_forward_tail(game, a0, a1, a2, 0x08930918u, 0x08930170u, 0x08930A9Cu);
+GT_FUNCTION(0x08930AFCu, func_08930AFC, Word, (Game &game, u32 first, u32 second, u32 third)) {
+    return lookup_forward_tail(game, first, second, third, 0x08930918u, 0x08930170u, 0x08930A9Cu);
 }
 
-GT_FUNCTION(0x0893124Cu, func_0893124C, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    return lookup_forward_tail(game, a0, a1, a2, 0x08930918u, 0x08930170u, 0x089311ECu);
+GT_FUNCTION(0x0893124Cu, func_0893124C, Word, (Game &game, u32 first, u32 second, u32 third)) {
+    return lookup_forward_tail(game, first, second, third, 0x08930918u, 0x08930170u, 0x089311ECu);
 }
 
 GT_FUNCTION(0x08B8E7A4u, func_08B8E7A4, Word, (Game &game)) {

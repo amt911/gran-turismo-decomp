@@ -65,10 +65,10 @@ GT_FUNCTION(0x08AC406Cu, func_08AC406C, Word, (Game &game, Ptr<Object_08AC406C> 
     return result;
 }
 
-GT_FUNCTION(0x08AC416Cu, func_08AC416C, Word, (Game &game, Ptr<Object_08AC416C> a0, Ptr<Object_08AC406C_1> a1, u32 a2)) {
-    const Ptr<Object_08AC406C> object = a0->f0;
+GT_FUNCTION(0x08AC416Cu, func_08AC416C, Word, (Game &game, Ptr<Object_08AC416C> formatter, Ptr<Object_08AC406C_1> source, u32 length)) {
+    const Ptr<Object_08AC406C> object = formatter->f0;
     GT_FRAME(0x10u);
-    return func_08AC406C(game, object, a1, a2);
+    return func_08AC406C(game, object, source, length);
 }
 
 // 0x08AC4188 (a0 = self): resets the object's fields, calls two setup functions, then tail-calls 0x08AC30AC on self+0xC94.
@@ -140,14 +140,14 @@ GT_FUNCTION(0x08AC43FCu, func_08AC43FC, Void, (Game &game, Ptr<Object_08AC43FC> 
     func_08B64654(game, self);
 }
 
-// 0x08AC4440: five zero words at +0x120..+0x130 of the object, then func_08B0C99C on the object + 8 (tail call).
-GT_FUNCTION(0x08AC4440u, func_08AC4440, Word, (Game &game, Ptr<Object_08AC43FC> self, u32 a1, u32 a2, u32 a3)) {
+// Five zero words at +0x120..+0x130 of the object, then func_08B0C99C on the object + 8 (tail call).
+GT_FUNCTION(0x08AC4440u, func_08AC4440, Word, (Game &game, Ptr<Object_08AC43FC> self, u32 first, u32 second, u32 third)) {
     self->f8.f20.fF8.f0 = 0u;
     self->f8.f20.fF8.f4 = 0u;
     put(game, self + 0x128u, 0u);
     put(game, self + 0x12Cu, 0u);
     put(game, self + 0x130u, 0u);
-    return func_08B0C99C(game, address_of(self->f8), a1, a2, a3);
+    return func_08B0C99C(game, address_of(self->f8), first, second, third);
 }
 
 GT_FUNCTION(0x08AC4464u, func_08AC4464, Word, (Game &game, Ptr<Object_08AC43FC> a0)) {

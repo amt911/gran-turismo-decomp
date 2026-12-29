@@ -201,12 +201,12 @@ GT_FUNCTION(0x08BDAFA4u, func_08BDAFA4, Word, (Game &game, Ptr<u32> self)) {
     return func_08B1E0EC(game, pointer_cast<Object_08B1E0C0>(self));
 }
 
-// func_08BDAFB4(object, a1, value): func_08BDAF74(object, a1, value), then the vtable D_08CC56A8 into object[0] and the sign-extended byte of value at object[0x10]. v0 = the vtable.
-GT_FUNCTION(0x08BDAFB4u, func_08BDAFB4, Void, (Game &game, Ptr<Object_08BDAFB4> object, u32 a1, u32 a2)) {
-    const u32 value = static_cast<u32>(static_cast<s32>(static_cast<s8>(a2 & 0xFFu)));
+// Calls func_08BDAF74 on the start of `object`, then stores the low byte of `value` at 0x10 and the vtable D_08CC56A8 at 0.
+GT_FUNCTION(0x08BDAFB4u, func_08BDAFB4, Void, (Game &game, Ptr<Object_08BDAFB4> object, u32 source, u32 value)) {
+    const u32 extended = static_cast<u32>(static_cast<s32>(static_cast<s8>(value & 0xFFu)));
     GT_FRAME(0x10u);
-    func_08BDAF74(game, address_of(object->f0), a1);
-    object->f10 = static_cast<u8>(value);
+    func_08BDAF74(game, address_of(object->f0), source);
+    object->f10 = static_cast<u8>(extended);
     object->f0 = methods_08CC56A8;
 }
 
@@ -411,22 +411,20 @@ GT_FUNCTION(0x08BDB4F8u, func_08BDB4F8, Void, (Game &game, Ptr<u32> self)) {
     func_08B64654(game, self);
 }
 
-// 0x08BDB668 (a0 = the table, a1 = hole, a2 = count): sifts the hole down the heap of 8-byte entries: of the two children
-// of `child` (2 * hole + 2 and the next index) the larger one (at +4, signed; on a tie the smaller word at +0, unsigned)
-// moves into the hole, and the walk continues; when the hole ends where count == 2 * hole + 2 the last node moves up and the
-// hole becomes count - 1. It ends in the tail call 0x08BDB598(table, hole, the original index).
-GT_FUNCTION(0x08BDB668u, func_08BDB668, Void, (Game &game, Ptr<Object_08BDB598> table, u32 index, s32 count, u32 a3, u32 a4, u32 a5)) {
+// Sifts the hole at `index` down the heap of `count` 8-byte entries in `table`: of the two children the one with the larger word at +4 (signed; on a tie
+// the one with the smaller word at +0, unsigned) moves into the hole, and the walk continues. When the hole ends where count == 2 * hole + 2 the last
+// entry moves up and the hole becomes count - 1. It ends in the call of func_08BDB598 with the hole and the original index.
+GT_FUNCTION(0x08BDB668u, func_08BDB668, Void, (Game &game, Ptr<Object_08BDB598> table, u32 index, s32 count, u32 spare, u32 low, u32 high)) {
     u32 hole = index;
-    u32 child = index * 2u + 2u;   // sll / addiu
-      // the slt, until a value is moved
+    u32 child = index * 2u + 2u;  // the second of the two children
     if (static_cast<s32>(child) < count) {
         for (;;) {
             const Ptr<Object_08BDB598> slot = table + (child << 3);
-            const u32 left_key = word(game, slot - 4u);
-            const u32 right_key = slot->f4;
-            if (static_cast<s32>(right_key) < static_cast<s32>(left_key)) {
+            const u32 first_key = word(game, slot - 4u);
+            const u32 second_key = slot->f4;
+            if (static_cast<s32>(second_key) < static_cast<s32>(first_key)) {
                 --child;
-            } else if (left_key == right_key && slot->f0 < word(game, slot - 8u)) {
+            } else if (first_key == second_key && slot->f0 < word(game, slot - 8u)) {
                 --child;
             }
             const Ptr<Object_08BDB598> chosen = table + (child << 3);
@@ -439,15 +437,14 @@ GT_FUNCTION(0x08BDB668u, func_08BDB668, Void, (Game &game, Ptr<Object_08BDB598> 
             child = next_child;
         }
     }
-    const u32 next = hole * 2u + 2u;
-    if (count == static_cast<s32>(next)) {
-        const Ptr<Object_08BDB598> last = table + (static_cast<u32>(count) << 3);
-          // sll / addu v0 = the last node's address
-        table[hole].f0 = word(game, last - 8u);
-        table[hole].f4 = word(game, last - 4u);
+    const u32 past_children = hole * 2u + 2u;
+    if (count == static_cast<s32>(past_children)) {
+        const Ptr<Object_08BDB598> end = table + (static_cast<u32>(count) << 3);
+        table[hole].f0 = word(game, end - 8u);
+        table[hole].f4 = word(game, end - 4u);
         hole = static_cast<u32>(count - 1);
     }
-    func_08BDB598(game, table, hole, index, a3, a4, a5);
+    func_08BDB598(game, table, hole, index, spare, low, high);
 }
 
 // 0x08BDB7D4: the partition step of a quicksort over 8-byte records (key at +4, value at +0) with the pivot

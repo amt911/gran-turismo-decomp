@@ -222,20 +222,20 @@ GT_FUNCTION(0x08AE0D40u, func_08AE0D40, Word, (Game &game, u32 a0, u32 low, u32 
     return object;
 }
 
-// 0x08AE0DF8 (a0 = object, a1, a2): lookup 0x08ADDCD4(a0, 0x08C91298); when found, +0xE7 gets a2 and +0xE6 gets a1, both -1 when
-// a1 | a2 is negative (the sign of the OR decides, the a2 store is skipped on that path). v0 = the found pointer.
-GT_FUNCTION(0x08AE0DF8u, func_08AE0DF8, Word, (Game &game, u32 a0, u32 s1, u32 s0, u32, u32, u32, u32, u32)) {
+// Looks up the entry `index` with 0x08ADDCD4; when found, +0xE7 gets `second` and +0xE6 gets `first`, both -1 when either is negative.
+// Returns the found pointer.
+GT_FUNCTION(0x08AE0DF8u, func_08AE0DF8, Word, (Game &game, u32 index, u32 first, u32 second, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, a0, text_08C91298);
+    const Ptr<Object_08ADDF88> found = func_08ADDCD4(game, index, text_08C91298);
     if (found != 0u) {
-        if ((s0 | s1) & 0x80000000u) {
-            s0 = 0xFFFFFFFFu;
-            s1 = 0xFFFFFFFFu;
+        u32 stored_first = first;
+        if ((second | first) & 0x80000000u) {
+            stored_first = 0xFFFFFFFFu;
             found->fE7 = 0xFFu;
         } else {
-            found->fE7 = s0;
+            found->fE7 = second;
         }
-        found->fE6 = s1;
+        found->fE6 = stored_first;
     }
     return found;
 }
@@ -599,38 +599,38 @@ GT_FUNCTION(0x08AE29B0u, func_08AE29B0, Word, (Game &game, Ptr<Object_08AE29B0> 
 }
 
 // Allocates a voice id and, when one is free, starts it with the object's four parameters.
-GT_FUNCTION(0x08AE2A6Cu, func_08AE2A6C, Word, (Game &game, Ptr<Object_08AE2A6C> self, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+GT_FUNCTION(0x08AE2A6Cu, func_08AE2A6C, Word, (Game &game, Ptr<Object_08AE2A6C> self, u32 argument_1, u32 argument_2, u32 argument_3, u32 argument_4, u32 argument_5, u32 argument_6, u32 argument_7)) {
     self->f98 = 0xFFFFFFFFu;
     GT_FRAME(0x30u);
-    const u32 id = func_08AE2F08(game, self, a1, a2, a3, a4, a5, a6, a7);
+    const u32 id = func_08AE2F08(game, self, argument_1, argument_2, argument_3, argument_4, argument_5, argument_6, argument_7);
     if (static_cast<s32>(id) < 0) return 0u;
-    const u32 last = self->f18;
+    const u32 field_18 = self->f18;
     self->f98 = id;
-    const u32 second = self->f14;
+    const u32 field_14 = self->f14;
     const u32 pan = static_cast<u32>(self->f12);
-    put(game, frame.at(0x10u), last);
+    put(game, frame.at(0x10u), field_18);
     put(game, frame.at(0x0u), 0u);
     put(game, frame.at(0x8u), pan);
-    put(game, frame.at(0xCu), second);
+    put(game, frame.at(0xCu), field_14);
     put(game, frame.at(0x4u), 0u);
     func_08AE3BE8(game, id, frame.at(0x0u));
     return 1u;
 }
 
 // Allocates a voice id and, when one is free, starts it with the object's two parameters.
-GT_FUNCTION(0x08AE2AD8u, func_08AE2AD8, Word, (Game &game, Ptr<Object_08AE2A6C> self, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+GT_FUNCTION(0x08AE2AD8u, func_08AE2AD8, Word, (Game &game, Ptr<Object_08AE2A6C> self, u32 argument_1, u32 argument_2, u32 argument_3, u32 argument_4, u32 argument_5, u32 argument_6, u32 argument_7)) {
     self->f98 = 0xFFFFFFFFu;
     GT_FRAME(0x30u);
-    const u32 id = func_08AE2F08(game, self, a1, a2, a3, a4, a5, a6, a7);
+    const u32 id = func_08AE2F08(game, self, argument_1, argument_2, argument_3, argument_4, argument_5, argument_6, argument_7);
     u32 started = 0u;
     if (static_cast<s32>(id) >= 0) {
         self->f98 = id;
-        const u32 first = self->f14;
-        const u32 second = self->f18;
+        const u32 field_14 = self->f14;
+        const u32 field_18 = self->f18;
         put(game, frame.at(0x0u), 1u);
-        put(game, frame.at(0x8u), first);
+        put(game, frame.at(0x8u), field_14);
         put(game, frame.at(0x4u), 0u);
-        put(game, frame.at(0xCu), second);
+        put(game, frame.at(0xCu), field_18);
         func_08AE3BE8(game, id, frame.at(0x0u));
         started = 1u;
     }
@@ -638,12 +638,12 @@ GT_FUNCTION(0x08AE2AD8u, func_08AE2AD8, Word, (Game &game, Ptr<Object_08AE2A6C> 
 }
 
 // func_08AE2B40 / func_08AE28A4(this): release the handle at +0x98 through func_08AE2FE8 / func_08AE6B34.
-GT_FUNCTION(0x08AE2B40u, func_08AE2B40, Word, (Game &game, Ptr<Object_08AE2B40> self, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+GT_FUNCTION(0x08AE2B40u, func_08AE2B40, Word, (Game &game, Ptr<Object_08AE2B40> self, u32 argument_1, u32 argument_2, u32 argument_3, u32 argument_4, u32 argument_5, u32 argument_6, u32 argument_7)) {
     const u32 handle = self->f98;
     if (static_cast<s32>(handle) < 0) return handle;
     {
         GT_FRAME(0x10u);
-        (void)func_08AE2FE8(game, handle, a1, a2, a3, a4, a5, a6, a7);
+        (void)func_08AE2FE8(game, handle, argument_1, argument_2, argument_3, argument_4, argument_5, argument_6, argument_7);
     }
     self->f98 = 0xFFFFFFFFu;
     return 0xFFFFFFFFu;
@@ -857,9 +857,9 @@ GT_FUNCTION(0x08AE3A64u, func_08AE3A64, Word, (Game &game, Ptr<Object_08AE3A64> 
     return result;
 }
 
-GT_FUNCTION(0x08AE3B08u, func_08AE3B08, DoubleWord, (Game &game, Ptr<Object_08AE3568> a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+GT_FUNCTION(0x08AE3B08u, func_08AE3B08, DoubleWord, (Game &game, Ptr<Object_08AE3568> object, u32 argument_1, u32 argument_2, u32 argument_3, u32 argument_4, u32 argument_5, u32 argument_6, u32 argument_7)) {
     GT_FRAME(0x10u);
-    return func_08AE3568(game, a0, a1, a2, a3, a4, a5, a6, a7);
+    return func_08AE3568(game, object, argument_1, argument_2, argument_3, argument_4, argument_5, argument_6, argument_7);
 }
 
 // Sets or clears bit 9 of the flags at +0xC, as the word at a1+4 says.

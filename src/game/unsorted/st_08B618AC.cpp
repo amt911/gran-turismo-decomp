@@ -260,9 +260,9 @@ GT_FUNCTION(0x08B62804u, func_08B62804, Word, (Game &game, Ptr<Object_08B626D0> 
 }
 
 // Stores the third argument through the fifth and the sixth through the eighth; returns 3.
-GT_FUNCTION(0x08B6466Cu, func_08B6466C, Word, (Game &game, u32, u32, u32 a2, u32, Ptr<Object_08B6466C_4> a4, u32 a5, u32, Ptr<Object_08B6466C_7> a7)) {
-    a4->f0 = a2;
-    a7->f0 = a5;
+GT_FUNCTION(0x08B6466Cu, func_08B6466C, Word, (Game &game, u32, u32, u32 first_value, u32, Ptr<Object_08B6466C_4> first_out, u32 second_value, u32, Ptr<Object_08B6466C_7> second_out)) {
+    first_out->f0 = first_value;
+    second_out->f0 = second_value;
     return 3u;
 }
 
@@ -273,9 +273,9 @@ GT_FUNCTION(0x08B6467Cu, func_08B6467C, Word, (Game &game, u32, u32, u32 a2, u32
 }
 
 // Stores the third argument through the fifth and the sixth through the eighth; returns 3.
-GT_FUNCTION(0x08B64688u, func_08B64688, Word, (Game &game, u32, u32, u32 a2, u32, Ptr<Object_08B64688_4> a4, u32 a5, u32, Ptr<Object_08B64688_7> a7)) {
-    a4->f0 = a2;
-    a7->f0 = a5;
+GT_FUNCTION(0x08B64688u, func_08B64688, Word, (Game &game, u32, u32, u32 first_value, u32, Ptr<Object_08B64688_4> first_out, u32 second_value, u32, Ptr<Object_08B64688_7> second_out)) {
+    first_out->f0 = first_value;
+    second_out->f0 = second_value;
     return 3u;
 }
 

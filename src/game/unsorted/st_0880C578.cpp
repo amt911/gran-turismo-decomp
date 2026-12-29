@@ -140,9 +140,9 @@ GT_FUNCTION(0x08818C2Cu, func_08818C2C, Word, (Game &game)) {
 }
 
 // Calls 0x0881AB64 with the object and its member at +0x1C4.
-GT_FUNCTION(0x0881AC30u, func_0881AC30, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 a2, Ptr<Object_0881A880> a3, u32 a4)) {
+GT_FUNCTION(0x0881AC30u, func_0881AC30, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 key, Ptr<Object_0881A880> tag, u32 extra)) {
     GT_FRAME(0x10u);
-    func_0881AB64(game, object, address_of(object->f1C4), a2, a3, a4);
+    func_0881AB64(game, object, address_of(object->f1C4), key, tag, extra);
 }
 
 } // namespace gt::game

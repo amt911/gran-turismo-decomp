@@ -189,11 +189,11 @@ GT_FUNCTION(0x08858A54u, func_08858A54, Void, (Game &game, Ptr<Object_088589F4> 
     func_08A5BC54(game, self);
 }
 
-// Stores a2 at +0x18 of record a1 (0x188 bytes each) of the table held by a0; returns the record.
-GT_FUNCTION(0x0885C0E8u, RaceOperator_set_account_point, Void, (Game &game, Ptr<Object_0885C0E8> a0, u32 a1, u32 a2)) {
-    const Ptr<Object_0885C0E8_table> table = a0->f0;
-    const Ptr<Object_0885C0E8_record> record = table->f0 + a1 * 0x188u;
-    record->f18 = a2;
+// Stores the point at +0x18 of record `index` (0x188 bytes each) of the table held by the holder.
+GT_FUNCTION(0x0885C0E8u, RaceOperator_set_account_point, Void, (Game &game, Ptr<Object_0885C0E8> holder, u32 index, u32 point)) {
+    const Ptr<Object_0885C0E8_table> table = holder->f0;
+    const Ptr<Object_0885C0E8_record> record = table->f0 + index * 0x188u;
+    record->f18 = point;
 }
 
 // Returns the word at +0x18 of record a1 (0x188 bytes each) of the table held by a0.

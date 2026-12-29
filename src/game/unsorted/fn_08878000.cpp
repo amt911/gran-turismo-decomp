@@ -147,20 +147,20 @@ GT_FUNCTION(0x0887AAACu, func_0887AAAC, Word, (Game &)) {
     return 0u;
 }
 
-// Forwards a2 to 088A5974 on the member +8 of the object of slot a1 (56 bytes each, +0x60).
-GT_FUNCTION(0x0887AAB4u, func_0887AAB4, Word, (Game &game, Ptr<Object_0887AA74> a0, u32 a1, u32 a2)) {
-    const u32 slot = a1 * 56u + a0;
-    const u32 object = a0->f60[a1].f0;
-    if (object == 0u) return slot;
-    return CarParameter_set_quality_flag(game, object + 0x8u, a2);
+// Forwards `flag` to 088A5974 on the member +8 of the object of slot `index` (56 bytes each, +0x60).
+GT_FUNCTION(0x0887AAB4u, func_0887AAB4, Word, (Game &game, Ptr<Object_0887AA74> self, u32 index, u32 flag)) {
+    const u32 slot_base = index * 56u + self;
+    const u32 object = self->f60[index].f0;
+    if (object == 0u) return slot_base;
+    return CarParameter_set_quality_flag(game, object + 0x8u, flag);
 }
 
-// Forwards a2 to 088A41E8 on the object of slot a1 (56 bytes each, +0x60).
-GT_FUNCTION(0x0887AAE4u, func_0887AAE4, Word, (Game &game, Ptr<Object_0887AA74> a0, u32 a1, u32 a2)) {
-    const u32 slot = a1 * 56u + a0;
-    const Ptr<Object_088A41E8> object = a0->f60[a1].f0;
-    if (object == 0u) return slot;
-    return func_088A41E8(game, object, a2);
+// Forwards `value` to 088A41E8 on the object of slot `index` (56 bytes each, +0x60).
+GT_FUNCTION(0x0887AAE4u, func_0887AAE4, Word, (Game &game, Ptr<Object_0887AA74> self, u32 index, u32 value)) {
+    const u32 slot_base = index * 56u + self;
+    const Ptr<Object_088A41E8> object = self->f60[index].f0;
+    if (object == 0u) return slot_base;
+    return func_088A41E8(game, object, value);
 }
 
 // Calls 088A41F4 on the object of slot a1 (56 bytes each, +0x60); 0 when empty.
@@ -174,8 +174,8 @@ GT_FUNCTION(0x0887AC3Cu, func_0887AC3C, Void, (Game &game, Ptr<Object_08869D28_1
     func_0887AB44(game, self->f4, a1, f0);
 }
 
-GT_FUNCTION(0x0887ACB0u, func_0887ACB0, Word, (Game &game, Ptr<Object_08869D28_1> self, u32 a1, u32 a2, u32 a3)) {
-    return func_0887AA74(game, self->f4, a1, a2, a3);
+GT_FUNCTION(0x0887ACB0u, func_0887ACB0, Word, (Game &game, Ptr<Object_08869D28_1> self, u32 limit, u32 second, u32 third)) {
+    return func_0887AA74(game, self->f4, limit, second, third);
 }
 
 GT_FUNCTION(0x0887ACB8u, func_0887ACB8, Word, (Game &game, Ptr<Object_08869D28_1> self, u32 a1, u32 a2)) {
@@ -373,14 +373,14 @@ GT_FUNCTION(0x0887B2ECu, func_0887B2EC, Void, (Game &game, Ptr<Object_0887AA74> 
     }
 }
 
-// Passes element `a1` (56 bytes each, from +0x2C) on with a2 and a3.
-GT_FUNCTION(0x0887B740u, func_0887B740, Void, (Game &game, Ptr<Object_0887AA74> a0, u32 a1, u32 a2, u32 a3)) {
-    const Ptr<Object_0887B740_element> element = a1 * 56u + a0;
-    func_0887B40C(game, address_of(element->f2C), a2, a3);
+// Passes element `index` (56 bytes each, from +0x2C) on with `first` and `second`.
+GT_FUNCTION(0x0887B740u, func_0887B740, Void, (Game &game, Ptr<Object_0887AA74> self, u32 index, u32 first, u32 second)) {
+    const Ptr<Object_0887B740_element> element = index * 56u + self;
+    func_0887B40C(game, address_of(element->f2C), first, second);
 }
 
-GT_FUNCTION(0x0887B760u, func_0887B760, Void, (Game &game, Ptr<Object_08869D28_1> self, u32 a1, u32 a2, u32 a3)) {
-    func_0887B740(game, self->f4, a1, a2, a3);
+GT_FUNCTION(0x0887B760u, func_0887B760, Void, (Game &game, Ptr<Object_08869D28_1> self, u32 index, u32 first, u32 second)) {
+    func_0887B740(game, self->f4, index, first, second);
 }
 
 GT_FUNCTION(0x0887BCCCu, func_0887BCCC, Word, (Game &game, Ptr<Object_0887BCCC> self)) {

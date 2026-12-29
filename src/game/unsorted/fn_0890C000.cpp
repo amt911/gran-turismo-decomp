@@ -59,8 +59,13 @@ GT_FUNCTION(0x0890E3A4u, func_0890E3A4, Word, (Game &game, u32 a0, float x, floa
     return render::set_fog_range(game, p, q);
 }
 
-// func_0890E41C(self, mode, size): sets up a pass of four draw-state objects (the ids 0x65 .. 0x68 of render::set_light / render::set_light_colour / render::set_light_number, with the matrices render::store_matrix writes to sp + 0x50 and sp + 0x90). func_08AF83AC(), render::select_matrices(1), render::store_matrix(sp + 0x50), then func_08AF2924(mode): non-zero gives func_08AF4B4C(sp + 0x50; f12 = self[4], f13 = self[0xC]) and render::load_matrix(sp + 0x50); zero gives f20 = self[4] * func_08B84A2C(0.30...f (0x3E9C88BB), self[8]) and func_08AF4B4C(sp + 0x50; f12 = f20 * func_08B84A2C(sp[0x64], self[8]), f13 = self[0xC]) and render::load_matrix. Then render::select_matrices(0), func_08AF7DF4(self[0x20], self[0x24], self[0x28]), func_08AF7E0C(1.0f, 1.0f, 1.0f) and func_0890E3A4(0; self[0x30], self[0x34], self[0x38]). The records at sp, sp + 0x10 and sp + 0x20 come from func_0890E370(sp + 16 * k, src; f12 = 0.5f (or the entry 0.5f * size[k] for k = 0, 1 and size[2] for k = 2 when size is not null)) with src = self + 0x4C, self + 0x5C (s0 + 0x20, s0 = self + 0x3C) and self + 0x6C (k = 2 only when size is not null; else s3 stays s0 + 0x30 itself). Eleven render::set_light / render::set_light_colour / render::set_light_number calls bind them to the ids 0x65, 0x66 and 0x67 (0x67 also gets the four floats sp[0x98], sp[0xA8], sp[0xB8], 0.0f), 180.0f is the f12 of every render::set_light_number; render::set_mesh_lights(1, 0, 1, 2), render::enable(0x65), render::disable(0x66 .. 0x68), the vector (self[0x3DC], self[0x3E0], self[0x3E4], 1.0f) goes to render::set_ambient_from(0, sp + 0x40), render::enable(0x64) and the tail of the function is render::set_mesh_ambient(self[0x10] three times, 1.0f); v0 = its result.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (size != 0u) half = psp_mul(float_at(rt, size), half);`; `if (size != 0u) half = psp_mul(float_at(rt, size + 4u), half);`; `if (size != 0u) s3 = call_setf(rt, ctx, 0x0890E370u, {frame.at(0x20u), s3}, {float_at(rt, size + 8u)}).v0;`.
+// func_0890E41C(self, mode, size): sets up a pass of four draw-state objects, the ids 0x65 .. 0x68. The projection matrix is rebuilt for near self+4 and far
+// self+0xC
+// (when func_08AF2924(mode) answers zero, the near plane is first scaled by two factors that depend on self+8), then the view is placed from self+0x20 and
+// self+0x30.
+// Up to three vectors are scaled by 0.5 (times size, when it is not null) and bound as lights to 0x65, 0x66 and 0x67; 0x67 also gets a vector taken from the
+// stored matrix.
+// 0x65 is enabled and 0x66 .. 0x68 disabled, the ambient colour comes from self+0x3DC, and the result is that of setting the mesh ambient to self+0x10.
 GT_FUNCTION(0x0890E41Cu, func_0890E41C, Word, (Game &game, Ptr<Object_0887C894> self, u32 mode, Ptr<Vector3> size)) {
     GT_FRAME(0x100u);
     GT_LOCAL(Vector4, local_0, 0u);
@@ -73,37 +78,37 @@ GT_FUNCTION(0x0890E41Cu, func_0890E41C, Word, (Game &game, Ptr<Object_0887C894> 
     if (func_08AF2924(game, mode) != 0u) {
         func_08AF4B4C(game, &matrix, self->f4, self->fC);
     } else {
-        float f20 = self->f4;
-        const float scale = func_08B84A2C(game, std::bit_cast<float>(0x3E9C88BBu), self->f8);
-        f20 = hot::psp_mul(f20, scale);
-        const float factor = func_08B84A2C(game, matrix.f14, self->f8);
-        func_08AF4B4C(game, &matrix, hot::psp_mul(f20, factor), self->fC);
+        const float base = self->f4;
+        const float first_factor = func_08B84A2C(game, std::bit_cast<float>(0x3E9C88BBu), self->f8);
+        const float scaled = hot::psp_mul(base, first_factor);
+        const float second_factor = func_08B84A2C(game, matrix.f14, self->f8);
+        func_08AF4B4C(game, &matrix, hot::psp_mul(scaled, second_factor), self->fC);
     }
     render::load_matrix(game, address_of(matrix));
     render::select_matrices(game, 0u);
     func_08AF7DF4(game, self->f20, self->f24, self->f28);
-    const Ptr<Object_0890E41C_s0> s0 = address_of(self->f3C);
+    const Ptr<Object_0890E41C_s0> part = address_of(self->f3C);
     func_08AF7E0C(game, 1.0f, 1.0f, 1.0f);
     func_0890E3A4(game, 0u, self->f30, self->f34, self->f38);
-    float half = 0.5f;
-    if (size != 0u) half = hot::psp_mul(size->x, half);
-    const Ptr<Vector4> id_65_0 = func_0890E370(game, &local_0, self + 0x4Cu, half);
-    half = 0.5f;
-    if (size != 0u) half = hot::psp_mul(size->y, half);
-    const Ptr<Vector4> id_65_1 = func_0890E370(game, &local_10, address_of(s0->f20), half);
-    Ptr<Vector4> s3 = address_of(s0->f30);
-    if (size != 0u) s3 = func_0890E370(game, &local_20, s3, size->z);
-    render::set_light(game, 0x65u, 0u, address_of(id_65_0->x));
-    render::set_light(game, 0x65u, 1u, address_of(id_65_1->x));
-    render::set_light(game, 0x65u, 4u, address_of(s3->x));
-    render::set_light(game, 0x65u, 0xDu, pointer_cast<float>(s0));
-    const float turn = std::bit_cast<float>(0x43340000u);
-    render::set_light_number(game, 0x65u, 7u, turn);
-    render::set_light(game, 0x66u, 0u, address_of(id_65_0->x));
-    render::set_light(game, 0x66u, 1u, address_of(id_65_1->x));
+    float half_x = 0.5f;
+    if (size != 0u) half_x = hot::psp_mul(size->x, half_x);
+    const Ptr<Vector4> vector_0 = func_0890E370(game, &local_0, self + 0x4Cu, half_x);
+    float half_y = 0.5f;
+    if (size != 0u) half_y = hot::psp_mul(size->y, half_y);
+    const Ptr<Vector4> vector_1 = func_0890E370(game, &local_10, address_of(part->f20), half_y);
+    Ptr<Vector4> vector_4 = address_of(part->f30);
+    if (size != 0u) vector_4 = func_0890E370(game, &local_20, vector_4, size->z);
+    render::set_light(game, 0x65u, 0u, address_of(vector_0->x));
+    render::set_light(game, 0x65u, 1u, address_of(vector_1->x));
+    render::set_light(game, 0x65u, 4u, address_of(vector_4->x));
+    render::set_light(game, 0x65u, 0xDu, pointer_cast<float>(part));
+    const float half_turn = std::bit_cast<float>(0x43340000u);
+    render::set_light_number(game, 0x65u, 7u, half_turn);
+    render::set_light(game, 0x66u, 0u, address_of(vector_0->x));
+    render::set_light(game, 0x66u, 1u, address_of(vector_1->x));
     render::set_light_colour(game, 0x66u, 4u, 0u);
-    render::set_light(game, 0x66u, 0xDu, pointer_cast<float>(s0));
-    render::set_light_number(game, 0x66u, 7u, turn);
+    render::set_light(game, 0x66u, 0xDu, pointer_cast<float>(part));
+    render::set_light_number(game, 0x66u, 7u, half_turn);
     render::select_matrices(game, 0u);
     render::store_matrix(game, frame.at(0x90u));
     put(game, frame.at(0x30u), word(game, frame.at(0x98u)));
@@ -112,9 +117,9 @@ GT_FUNCTION(0x0890E41Cu, func_0890E41C, Word, (Game &game, Ptr<Object_0887C894> 
     put(game, frame.at(0x3Cu), 0u);
     render::set_light_colour(game, 0x67u, 0u, 0u);
     render::set_light_colour(game, 0x67u, 1u, 0u);
-    render::set_light(game, 0x67u, 4u, address_of(s3->x));
+    render::set_light(game, 0x67u, 4u, address_of(vector_4->x));
     render::set_light(game, 0x67u, 0xDu, frame.at(0x30u));
-    render::set_light_number(game, 0x67u, 7u, turn);
+    render::set_light_number(game, 0x67u, 7u, half_turn);
     render::set_mesh_lights(game, 1u, 0u, 1u, 2u);
     render::enable(game, 0x65u);
     render::disable(game, 0x66u);
@@ -126,8 +131,8 @@ GT_FUNCTION(0x0890E41Cu, func_0890E41C, Word, (Game &game, Ptr<Object_0887C894> 
     put_float(game, frame.at(0x4Cu), 1.0f);
     render::set_ambient_from(game, 0u, frame.at(0x40u));
     render::enable(game, 0x64u);
-    const float size_value = self->f10;
-    return render::set_mesh_ambient(game, size_value, size_value, size_value, 1.0f);
+    const float mesh_ambient = self->f10;
+    return render::set_mesh_ambient(game, mesh_ambient, mesh_ambient, mesh_ambient, 1.0f);
 }
 
 // Static constructor: builds the two singletons' records.

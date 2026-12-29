@@ -292,11 +292,11 @@ GT_FUNCTION(0x08A94FACu, func_08A94FAC, Word, (Game &game, Ptr<u32> a0, u32 a1))
     return func_08A94CF4(game, a0, a1);
 }
 
-GT_FUNCTION(0x08A95050u, func_08A95050, Word, (Game &game, Ptr<u32> self, Ptr<u8> a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08A95050u, func_08A95050, Word, (Game &game, Ptr<u32> self, Ptr<u8> source, u32 size, u32 extra)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08A94498> block = func_08A5BC20(game, 0x24u, 4u);
-    func_08A94564(game, block, a1, a2, a3);
-    put(game, frame.at(0u), block);
+    const Ptr<Object_08A94498> record = func_08A5BC20(game, 0x24u, 4u);
+    func_08A94564(game, record, source, size, extra);
+    put(game, frame.at(0u), record);
     return func_08A76AB4(game, self, frame.at(0u));
 }
 
@@ -438,16 +438,11 @@ GT_FUNCTION(0x08A95A60u, func_08A95A60, Word, (Game &game)) {
     return ((data_08D07680) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08A95AACu, func_08A95AAC, Void, (Game &game, Ptr<Object_08A95A6C> a0, u32 a1)) {
+GT_FUNCTION(0x08A95AACu, func_08A95AAC, Void, (Game &game, Ptr<Object_08A95A6C> self, u32 value)) {
     GT_FRAME(0x10u);
-    {
-        u32 value = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
-        const Ptr<Object_08A95A6C> self = a0;
-        func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
-        if (1u == 2u) put16(game, self + 0x14u, static_cast<u16>(value));
-        else self->f14 = static_cast<u8>(value);
-        self->f0 = pointer_cast<Object_08A95A6C_0>(methods_08CD21A8);
-    }
+    func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
+    self->f14 = static_cast<u8>(value);
+    self->f0 = pointer_cast<Object_08A95A6C_0>(methods_08CD21A8);
 }
 
 // ---- 0x08A95B74: as 0x08A5F4C0 with the unsigned byte at +0x14. ----

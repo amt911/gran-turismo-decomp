@@ -165,9 +165,10 @@ GT_FUNCTION(0x08B08998u, func_08B08998, Word, (Game &, u32 a0, u32 a1)) {
     return next_a1 != 0u ? a0 + 0x44u : 0u;
 }
 
-GT_FUNCTION(0x08B089A8u, func_08B089A8, Void, (Game &game, Ptr<Object_08B089A8> a0, u32 a1, u32 a2)) {
-    const u32 next_a2 = a2 & (0xFFu);
-    if (next_a2 != 0u) a0->f40 = a1;
+// Stores `value` when the low byte of `type` is not zero.
+GT_FUNCTION(0x08B089A8u, func_08B089A8, Void, (Game &game, Ptr<Object_08B089A8> self, u32 value, u32 type)) {
+    const u32 type_byte = type & 0xFFu;
+    if (type_byte != 0u) self->f40 = value;
 }
 
 GT_FUNCTION(0x08B089D4u, func_08B089D4, Word, (Game &)) {
@@ -815,18 +816,19 @@ GT_FUNCTION(0x08B0A458u, func_08B0A458, Word, (Game &game, Ptr<Object_08B0980C> 
     return result;
 }
 
-// 08B0A650: a lookup (3065F0-style) returns an object; with a1 == 2 a method at slot +0xCC runs first; then the +0xF0 method.
-GT_FUNCTION(0x08B0A650u, func_08B0A650, Word, (Game &game, Ptr<Object_08B0A5F0> obj, u32 a1, u32 a2, u32 a3)) {
+// Looks up the target of `obj` and, when there is one, calls its method at slot +0xF0. With `kind` 2 the method at slot +0xCC
+// runs first and its result is passed on.
+GT_FUNCTION(0x08B0A650u, func_08B0A650, Word, (Game &game, Ptr<Object_08B0A5F0> obj, u32 kind, u32 value, u32 extra)) {
     u32 result = 0u;
     {
         GT_FRAME(0x20u);
         const Ptr<Object_08B0A5F0_result> target = func_08B0A5F0(game, obj);
         if (target != 0u) {
-            u32 second_arg = 0xFFFFFFFFu;
-            if (a1 == 2u) {
-                second_arg = call_pointer(game, target->f0->fCC, {target, a2, 0xFFFFFFFFu, a3}).v0;
+            u32 argument = 0xFFFFFFFFu;
+            if (kind == 2u) {
+                argument = call_pointer(game, target->f0->fCC, {target, value, 0xFFFFFFFFu, extra}).v0;
             }
-            result = call_pointer(game, target->f0->fF0, {target, second_arg, a3, a3}).v0;
+            result = call_pointer(game, target->f0->fF0, {target, argument, extra, extra}).v0;
         }
     }
     return result;
@@ -1103,11 +1105,11 @@ GT_FUNCTION(0x08B0B1D8u, func_08B0B1D8, Void, (Game &game, Ptr<Object_08B0B1D8> 
     if (answer != 0u) a0->f0 = kept_v1;
 }
 
-// 0x08B0B34C (a0 = object): 0x08B0B2E0(word at +4) when it is set; otherwise v0 = 0 with v1 holding that word.
-GT_FUNCTION(0x08B0B34Cu, func_08B0B34C, Word, (Game &game, Ptr<Object_08B0B34C> a0, u32 a1, Ptr<u32> a2)) {
-    const Ptr<Object_08B0B2E0> member = a0->f4;
+// Looks `key` up in the member at +4; 0 when there is no member.
+GT_FUNCTION(0x08B0B34Cu, func_08B0B34C, Word, (Game &game, Ptr<Object_08B0B34C> self, u32 key, Ptr<u32> out)) {
+    const Ptr<Object_08B0B2E0> member = self->f4;
     if (member == 0u) return 0u;
-    return func_08B0B2E0(game, member, a1, a2);
+    return func_08B0B2E0(game, member, key, out);
 }
 
 GT_FUNCTION(0x08B0B428u, func_08B0B428, Word, (Game &game, u32 a0, u32 a1)) {
@@ -1115,15 +1117,15 @@ GT_FUNCTION(0x08B0B428u, func_08B0B428, Word, (Game &game, u32 a0, u32 a1)) {
     return func_08B0B34C(game, a0, a1, 0u) != 0u ? 1u : 0u;
 }
 
-// 0x08B0B4CC (a0 = holder): with word[+0] zero, 0x08B0B448(word[+4], a1, a2, a3) gives v0; otherwise 0.
-GT_FUNCTION(0x08B0B4CCu, func_08B0B4CC, Word, (Game &game, Ptr<Object_08B0B4CC> a0, u32 a1, u32 a2, u32 a3)) {
+// When the word at +0 is zero and there is an object at +4, the result of 0x08B0B448 on that object; otherwise 0.
+GT_FUNCTION(0x08B0B4CCu, func_08B0B4CC, Word, (Game &game, Ptr<Object_08B0B4CC> self, u32 key, u32 first, u32 second)) {
     GT_FRAME(0x10u);
-    u32 value = 0u;
-    if (a0->f0 == 0u) {
-        const Ptr<Object_08B0B448> inner = a0->f4;
-        if (inner != 0u) value = func_08B0B448(game, inner, a1, a2, a3);
+    u32 result = 0u;
+    if (self->f0 == 0u) {
+        const Ptr<Object_08B0B448> inner = self->f4;
+        if (inner != 0u) result = func_08B0B448(game, inner, key, first, second);
     }
-    return value;
+    return result;
 }
 
 // 0x08B0B6E8 (a0 = object, a1 = record): 0x08B0B630(a0, a1); with a1 null v0 = 0x33620000 (only the lui ran), else

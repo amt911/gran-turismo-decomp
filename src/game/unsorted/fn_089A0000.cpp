@@ -841,11 +841,11 @@ GT_FUNCTION(0x089A354Cu, func_089A354C, Void, (Game &game, u32 out, Ptr<Object_0
     func_089A34A0(game, out, source);
 }
 
-// func_089A3868(this, owner, x, y) -> func_08A16708(&cursor, &items, this) for a cursor func_08A16654 starts;
+// func_089A3868(this, mode, dx, dy) -> func_08A16708(&cursor, &items, this) for a cursor func_08A16654 starts;
 // the cursor's and the item vectors are destroyed afterwards.
-GT_FUNCTION(0x089A3868u, func_089A3868, Word, (Game &game, Ptr<Object_08968668> self, u32 a1, float f0, float f1)) {
+GT_FUNCTION(0x089A3868u, func_089A3868, Word, (Game &game, Ptr<Object_08968668> self, u32 mode, float dx, float dy)) {
     GT_FRAME(0x70u);
-    (void)func_08A16654(game, frame.at(16u), a1, f0, f1);
+    (void)func_08A16654(game, frame.at(16u), mode, dx, dy);
     for (const u32 at : {4u, 8u, 12u}) put(game, frame.at(at), 0u);
     const u32 result = func_08A16708(game, frame.at(16u), frame.at(4u), self);
     (void)func_08BF5B38(game, word(game, frame.at(4u)), word(game, frame.at(8u)));

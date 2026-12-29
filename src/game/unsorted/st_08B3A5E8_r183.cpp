@@ -90,16 +90,17 @@ GT_FUNCTION(0x08B42A90u, func_08B42A90, Word,
     }
 }
 
-// Creates a voice for this = a0: a1, a2, a3, t2 are init words, t0, t1 init bytes, t3 a flag. Initialises the voice, registers it
-// and puts a 0xC-byte node {voice, previous, next} for its id into the table at this + 0x454. Returns the id, or -1.
-GT_FUNCTION(0x08B43014u, func_08B43014, Word, (Game &game, Ptr<Object_08B08450> self, u32 a1, u32 a2, u32 third, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    const u32 byte_t0 = a4 & 0xFFu;
-    const u32 byte_t1 = a5 & 0xFFu;
-    u32 flag = a7 & 0xFFu;
+// Creates a voice for `self`: the name, size, third word and source are init words, the two bytes init bytes, and the last byte a flag.
+// Initialises the voice, registers it and puts a 0xC-byte node {voice, previous, next} for its id into the table at self + 0x454.
+// Returns the id, or -1.
+GT_FUNCTION(0x08B43014u, func_08B43014, Word, (Game &game, Ptr<Object_08B08450> self, u32 name, u32 size, u32 third, u32 first_byte_word, u32 second_byte_word, u32 source, u32 flag_word)) {
+    const u32 first_byte = first_byte_word & 0xFFu;
+    const u32 second_byte = second_byte_word & 0xFFu;
+    u32 flag = flag_word & 0xFFu;
     Frame frame(game, 0x50u);
-    put(game, frame.at(0x14u), a1);
-    put(game, frame.at(0x18u), a2);
-    put(game, frame.at(0x1Cu), a6);
+    put(game, frame.at(0x14u), name);
+    put(game, frame.at(0x18u), size);
+    put(game, frame.at(0x1Cu), source);
     if (signed_of(call_virtual(game, self, 0x90u, {self}).v0) < 0) {
         return 0xFFFFFFFFu;
     }
@@ -116,23 +117,23 @@ GT_FUNCTION(0x08B43014u, func_08B43014, Word, (Game &game, Ptr<Object_08B08450> 
     const Ptr<Object_08B3E280> voice = func_08B2CB18(game, pool, 0x60u, 0x10u);
     if (voice != 0u) {
         const u32 short_id = static_cast<u32>(static_cast<s32>(static_cast<s16>(id)));
-        const Ptr<u8> first = word(game, frame.at(0x14u));
-        const u32 second = word(game, frame.at(0x18u));
-        const Ptr<u8> value_t2 = word(game, frame.at(0x1Cu));
+        const Ptr<u8> stored_name = word(game, frame.at(0x14u));
+        const u32 stored_size = word(game, frame.at(0x18u));
+        const Ptr<u8> stored_source = word(game, frame.at(0x1Cu));
         put(game, frame.at(0u), kind);
         put(game, frame.at(8u), 0xFFFFFFFFu);
         put(game, frame.at(4u), flag);
         put(game, frame.at(0xCu), pool);
-        func_08B3E45C(game, voice, short_id, first, value_t2, second, third, byte_t0, byte_t1);
+        func_08B3E45C(game, voice, short_id, stored_name, stored_source, stored_size, third, first_byte, second_byte);
     }
     const u32 voice_id = static_cast<u32>(voice->f0);
     const u32 voice_group = static_cast<u32>(voice->f28);
-    const u32 current = call_virtual(game, self, 0x90u, {self}).v0;
-    const u32 short_current = static_cast<u32>(static_cast<s32>(static_cast<s16>(current)));
+    const u32 current_kind = call_virtual(game, self, 0x90u, {self}).v0;
+    const u32 short_kind = static_cast<u32>(static_cast<s32>(static_cast<s16>(current_kind)));
     const Ptr<Object_08B41560_table> table = self + 0x454u;
-    const Ptr<u8> value = word(game, frame.at(0x1Cu));
+    const Ptr<u8> payload = word(game, frame.at(0x1Cu));
     put(game, frame.at(0u), 0xFFFFFFFFu);
-    func_08B42E74(game, self, voice_id, voice_group, short_current, 0u, 0u, value, flag);
+    func_08B42E74(game, self, voice_id, voice_group, short_kind, 0u, 0u, payload, flag);
     const Ptr<Object_08B43014_node> node = func_08B2CB18(game, pool, 0xCu, 0x10u);
     if (node != 0u) {
         node->f0 = voice;

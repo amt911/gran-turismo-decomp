@@ -86,23 +86,23 @@ GT_FUNCTION(0x08B4FA78u, func_08B4FA78, Void, (Game &game, Ptr<Object_08B4FA78> 
     result->f8 = z;
 }
 
-// Blends into the quaternion a0 (0x08B4FA78, same arguments) and normalises it; one of zero length becomes (0, 0, 0, 1).
-GT_FUNCTION(0x08B4FBBCu, func_08B4FBBC, Void, (Game &game, Ptr<Vector4> object, Ptr<Object_088A09DC_1> a1, Ptr<Object_088A09DC_1> a2, float f0)) {
+// Blends two quaternions into `quaternion` (0x08B4FA78) and normalises it; one of zero length becomes (0, 0, 0, 1).
+GT_FUNCTION(0x08B4FBBCu, func_08B4FBBC, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<Object_088A09DC_1> first, Ptr<Object_088A09DC_1> second, float weight)) {
     float inverse_length;
     {
         GT_FRAME(0x10u);
-        func_08B4FA78(game, pointer_cast<Object_08B4FA78>(object), a1, a2, f0);
-        const float length_squared = func_08B4A744(game, object);
+        func_08B4FA78(game, pointer_cast<Object_08B4FA78>(quaternion), first, second, weight);
+        const float length_squared = func_08B4A744(game, quaternion);
         if (length_squared == 0.0f) {
-            object->w = 1.0f;
-            object->z = 0.0f;
-            object->x = 0.0f;
-            object->y = 0.0f;
+            quaternion->w = 1.0f;
+            quaternion->z = 0.0f;
+            quaternion->x = 0.0f;
+            quaternion->y = 0.0f;
             return;
         }
         inverse_length = 1.0f / std::sqrt(length_squared);
     }
-    func_08B4A6A0(game, address_of(object->x), inverse_length);
+    func_08B4A6A0(game, address_of(quaternion->x), inverse_length);
 }
 
 // Builds into a0 the rotation given by the vectors a1, a2, a3, t0: it aligns by the normalised crosses a1 x a2 and a3 x t0,
@@ -153,12 +153,12 @@ GT_FUNCTION(0x08B5168Cu, func_08B5168C, Word, (Game &game, Ptr<Object_08B51508> 
     return call_address(game, table->f4, {held, held}).v0;
 }
 
-// Sets four fields of the object a0: +0xC from the fifth argument, +0x10, +4 and +8 from a1, a2 and a3.
-GT_FUNCTION(0x08B51740u, func_08B51740, Void, (Game &game, Ptr<Object_08B51508> object, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    object->fC = a4;
-    object->f10 = a1;
-    object->f4 = a2;
-    object->f8 = a3;
+// Sets four fields of the object.
+GT_FUNCTION(0x08B51740u, func_08B51740, Void, (Game &game, Ptr<Object_08B51508> object, u32 value_10, u32 value_4, u32 value_8, u32 value_c)) {
+    object->fC = value_c;
+    object->f10 = value_10;
+    object->f4 = value_4;
+    object->f8 = value_8;
 }
 
 // Calls 0x08B520F8 with the signed byte a1 until it succeeds (returns 1); gives up with 0 when 0x08B51F74 answers nonzero.

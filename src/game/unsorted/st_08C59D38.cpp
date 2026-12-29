@@ -85,24 +85,25 @@ static u32 format_in_c_locale_210(Game &game, u32 buffer, u32 format, u32 a3, u3
     return written;
 }
 
-// Calls 0x08C5942C(t1, signed byte a3, a1, a2, t2, *t3 + t2), then stores its result minus t1 at *t3 and returns it.
-GT_FUNCTION(0x08C59E34u, func_08C59E34, Word, (Game &game, Ptr<Object_08B659B4>, u32 a1, u32 a2, u32 a3, Ptr<Object_08B659B4>, u32 base, Ptr<u8> step, Ptr<Object_08C59E34_7> slot)) {
-    const u32 value = slot->f0;
-    const u32 mode = static_cast<u32>(static_cast<s32>(static_cast<s8>(a3)));
+// Calls 0x08C5942C(base, signed byte `separator`, groups, group_count, step, *slot + step), then stores its result minus
+// `base` at *slot and returns it.
+GT_FUNCTION(0x08C59E34u, func_08C59E34, Word, (Game &game, Ptr<Object_08B659B4>, u32 groups, u32 group_count, u32 separator, Ptr<Object_08B659B4>, u32 base, Ptr<u8> step, Ptr<Object_08C59E34_7> slot)) {
+    const u32 source_length = slot->f0;
+    const u32 signed_separator = static_cast<u32>(static_cast<s32>(static_cast<s8>(separator)));
     GT_FRAME(0x10u);
-    const u32 end = func_08C5942C(game, base, mode, a1, a2, step, value + step);
-    const u32 length = end - base;
-    slot->f0 = length;
-    return length;
+    const u32 output_end = func_08C5942C(game, base, signed_separator, groups, group_count, step, source_length + step);
+    const u32 output_length = output_end - base;
+    slot->f0 = output_length;
+    return output_length;
 }
 
-// Calls 0x08C5F3E4(a3, signed byte a1, t0, t1, a2, *t2, 1) and then stores a2 at t2.
-GT_FUNCTION(0x08C5F858u, func_08C5F858, Word, (Game &game, u32, u32 a1, u32 value, Ptr<Object_08B659B4> a3, Ptr<u8> a4, Ptr<u8> a5, Ptr<Object_08C5F858_6> slot)) {
+// Calls 0x08C5F3E4(state, fill as a signed byte, destination, source, width, *length, 1) and then stores width in *length.
+GT_FUNCTION(0x08C5F858u, func_08C5F858, Word, (Game &game, u32, u32 fill, u32 width, Ptr<Object_08B659B4> state, Ptr<u8> destination, Ptr<u8> source, Ptr<Object_08C5F858_6> length)) {
     u32 result = 0u;
-    const u32 mode = static_cast<u32>(static_cast<s32>(static_cast<s8>(a1)));
+    const u32 fill_character = static_cast<u32>(static_cast<s32>(static_cast<s8>(fill)));
     GT_FRAME(0x10u);
-    result = func_08C5F3E4(game, a3, mode, a4, a5, value, slot->f0, 1u);
-    slot->f0 = value;
+    result = func_08C5F3E4(game, state, fill_character, destination, source, width, length->f0, 1u);
+    length->f0 = width;
     return result;
 }
 

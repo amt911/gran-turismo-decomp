@@ -143,10 +143,10 @@ GT_FUNCTION(0x08AF322Cu, func_08AF322C, Void, (Game &game, Ptr<Object_08AF322C> 
     out->fC = (c + c) - 1.0f;
 }
 
-// With x = (f13 + f14) * f12 / 2 and y = (f15 + f16) / 2, returns (x - y) / (x * y + 1).
-GT_FUNCTION(0x08AF3270u, func_08AF3270, Float, (Game &, float scale, float f1, float f2, float f3, float f4)) {
-    const float x = psp_mul(f1 + f2, scale) * 0.5f;
-    const float y = (f3 + f4) * 0.5f;
+// With x = (window_low + window_high) * scale / 2 and y = (lower + upper) / 2, returns (x - y) / (x * y + 1).
+GT_FUNCTION(0x08AF3270u, func_08AF3270, Float, (Game &, float scale, float window_low, float window_high, float lower, float upper)) {
+    const float x = psp_mul(window_low + window_high, scale) * 0.5f;
+    const float y = (lower + upper) * 0.5f;
     return (x - y) / (psp_mul(x, y) + 1.0f);
 }
 

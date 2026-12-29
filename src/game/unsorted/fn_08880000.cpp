@@ -85,11 +85,11 @@ GT_FUNCTION(0x088800F4u, func_088800F4, Void, (Game &game, Ptr<Object_0887F704> 
 
 // 08880330: object setup: vtable stores, a 0x78-byte sub-object at +0x70 and +0x74, one-time init of 0x08D75E10, then
 // four 0886AAA4 registrations and a tail call into 0886AAA4 for the last one. The sub-object is read back from +0x74 before each.
-GT_FUNCTION(0x08880330u, func_08880330, Void, (Game &game, Ptr<Object_0887F704> self, Ptr<u8> a1, u32 a2)) {
-    u32 sub;
+GT_FUNCTION(0x08880330u, func_08880330, Void, (Game &game, Ptr<Object_0887F704> self, Ptr<u8> name, u32 index)) {
+    u32 last_item;
     {
         GT_FRAME(0x20u);
-        func_0886AD04(game, pointer_cast<Object_08854CAC>(self), a1, a2);
+        func_0886AD04(game, pointer_cast<Object_08854CAC>(self), name, index);
         self->f0 = pointer_cast<Object_08BA47E0>(methods_08CC11C8);
         self->f70 = methods_08CC1204;
         const Ptr<Object_0887F7C8_member> block = static_cast<u32>(func_08B62344(game, 0x78u));
@@ -101,22 +101,22 @@ GT_FUNCTION(0x08880330u, func_08880330, Void, (Game &game, Ptr<Object_0887F704> 
         func_0886FDB0(game, address_of(block->f64));
         func_0886F8BC(game);
         self->f74.f0 = pointer_cast<Object_0887F704_member_cell_0>(block);
-        const Ptr<s8> flag = &g_08D75E08;
-        const Ptr<Object_08BA4900> slot = pointer_cast<Object_08BA4900>(&g_08D75E10);
-        if (*flag == 0) {
-            if (static_cast<u32>(func_08B6441C(game, flag)) != 0u) {
-                slot->f0 = methods_08CC1270;
-                func_08B64494(game, pointer_cast<Object_08B64494>(flag));
+        const Ptr<s8> guard = &g_08D75E08;
+        const Ptr<Object_08BA4900> shared = pointer_cast<Object_08BA4900>(&g_08D75E10);
+        if (*guard == 0) {
+            if (static_cast<u32>(func_08B6441C(game, guard)) != 0u) {
+                shared->f0 = methods_08CC1270;
+                func_08B64494(game, pointer_cast<Object_08B64494>(guard));
             }
         }
-        const Ptr<Object_0887F7C8_member> first = pointer_cast<Object_0887F7C8_member>(self->f74.f0);
-        self->f74.f4 = pointer_cast<Object_0887F704_member>(slot);
-        func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), address_of(first->f4));
+        const Ptr<Object_0887F7C8_member> members = pointer_cast<Object_0887F7C8_member>(self->f74.f0);
+        self->f74.f4 = pointer_cast<Object_0887F704_member>(shared);
+        func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), address_of(members->f4));
         func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), self->f74.f0 + 0x14u);
         func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), self->f74.f0 + 0x28u);
-        sub = self->f74.f0 + 0x3Cu;
+        last_item = self->f74.f0 + 0x3Cu;
     }
-    func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), sub);
+    func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), last_item);
 }
 
 // func_08918AEC with other constants:

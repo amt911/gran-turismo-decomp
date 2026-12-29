@@ -185,15 +185,15 @@ GT_FUNCTION(0x088ECFB0u, func_088ECFB0, Void, (Game &game, Ptr<Object_088ECF3C> 
     }
 }
 
-// Packs (a2, a3, a1 halfword, t0 byte, t1 byte) into a 12-byte record on the stack and sends its address with size 0x10
-// to virtual +0xF4 of the +0x538 helper of the object (a0).
-GT_FUNCTION(0x088ED088u, func_088ED088, Word, (Game &game, Ptr<Object_088ED088> self, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
+// Packs (two words, a halfword, two bytes) into a 12-byte record on the stack and sends its address with size 0x10
+// to virtual +0xF4 of the +0x538 helper of the object.
+GT_FUNCTION(0x088ED088u, func_088ED088, Word, (Game &game, Ptr<Object_088ED088> self, u32 halfword, u32 first_word, u32 second_word, u32 first_byte, u32 second_byte)) {
     GT_FRAME(0x20u);
-    put(game, frame.at(0u), a2);
-    put(game, frame.at(4u), a3);
-    put16(game, frame.at(8u), a1);
-    put8(game, frame.at(0xAu), a4);
-    put8(game, frame.at(0xBu), a5);
+    put(game, frame.at(0u), first_word);
+    put(game, frame.at(4u), second_word);
+    put16(game, frame.at(8u), halfword);
+    put8(game, frame.at(0xAu), first_byte);
+    put8(game, frame.at(0xBu), second_byte);
     const u32 helper = self->f538;
     return call_virtual(game, helper, 0xF4u, {helper, 0u, 0xFFFFFFFFu, 5u, frame.at(0u), 0x10u}).v0;
 }

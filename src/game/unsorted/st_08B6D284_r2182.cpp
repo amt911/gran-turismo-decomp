@@ -11,18 +11,12 @@ namespace gt::game {
 
 using namespace structured;
 
-// Soft-float polynomial in x^2 for the double x = a1:a0 and y = a3:a2, flag t0, through the helpers 0x08B71394 (product),
-// 0x08B712B0 (sum) and 0x08B71328 (difference) with the constants at 0x08CB68A0..0x08CB68D4. When |x| <= 0x3E3FFFFF in
-// the high word and 0x08B71DC8(x, y) answers 0, the result is x. With t0 set: x + (square*(y/2 + cube*poly) - cube*c8);
-// otherwise x - cube*(square*poly + c8). Result pair in v1:v0.
-GT_FUNCTION(0x08B6D284u, func_08B6D284, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 use_y)) {
-    u64 both_11 = 0u;
-    u64 both_10 = 0u;
-    u64 both_9 = 0u;
-    u64 both_7 = 0u;
-    u64 both_5 = 0u;
-    const u32 x_low = a0, x_high = a1;
-    const u32 y_low = a2, y_high = a3;
+// Sine of x + y for a small x, y being the tail of x (the shape of fdlibm's __kernel_sin), in soft-float doubles through
+// 0x08B71394 (product), 0x08B712B0 (difference) and 0x08B71328 (sum) with the constants at 0x08CB68A0..0x08CB68D4.
+// When |x| <= 0x3E3FFFFF in the high word and 0x08B71DC8(x) answers 0, the result is x.
+// With square = x*x, cube = square*x and poly a polynomial in square: with use_y set the result is
+// x - ((square*(y*c8D0 - cube*poly) - y) + cube*c8C8), otherwise x + cube*(square*poly - c8C8).
+GT_FUNCTION(0x08B6D284u, func_08B6D284, DoubleWord, (Game &game, u32 x_low, u32 x_high, u32 y_low, u32 y_high, u32 use_y)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -35,80 +29,47 @@ GT_FUNCTION(0x08B6D284u, func_08B6D284, DoubleWord, (Game &game, u32 a0, u32 a1,
             return pair(x_low, x_high);
         }
     }
-    const u64 both = func_08B71394(game, x_low, x_high, x_low, x_high);
-    const u32 square_low = static_cast<u32>(both);
-    const u32 square_high = static_cast<u32>(both >> 32);
-    const u64 both_2 = func_08B71394(game, x_low, x_high, square_low, square_high);
-    const u32 cube_low = static_cast<u32>(both_2);
-    const u32 cube_high = static_cast<u32>(both_2 >> 32);
-    local_0 = cube_low;
-    local_4 = cube_high;
-    const u64 both_3 = func_08B71394(game, square_low, square_high, g_08CB68A0, g_08CB68A4);
-    u32 poly_low = static_cast<u32>(both_3);
-    u32 poly_high = static_cast<u32>(both_3 >> 32);
-    const u32 c8a8_low = g_08CB68A8, c8a8_high = g_08CB68AC;
-    const u64 both_4 = func_08B712B0(game, poly_low, poly_high, c8a8_low, c8a8_high);
-    const u32 sum_low = static_cast<u32>(both_4);
-    const u32 sum_high = static_cast<u32>(both_4 >> 32);
-    poly_low = static_cast<u32>(both_5 = func_08B71394(game, square_low, square_high, sum_low, sum_high));
-    poly_high = static_cast<u32>(both_5 >> 32);
-    const u32 c8b0_low = g_08CB68B0, c8b0_high = g_08CB68B4;
-    const u64 both_6 = func_08B71328(game, poly_low, poly_high, c8b0_low, c8b0_high);
-    const u32 diff1_low = static_cast<u32>(both_6);
-    const u32 diff1_high = static_cast<u32>(both_6 >> 32);
-    poly_low = static_cast<u32>(both_7 = func_08B71394(game, square_low, square_high, diff1_low, diff1_high));
-    poly_high = static_cast<u32>(both_7 >> 32);
-    const u32 c8b8_low = g_08CB68B8, c8b8_high = g_08CB68BC;
-    const u64 both_8 = func_08B712B0(game, poly_low, poly_high, c8b8_low, c8b8_high);
-    const u32 sum2_low = static_cast<u32>(both_8);
-    const u32 sum2_high = static_cast<u32>(both_8 >> 32);
-    poly_low = static_cast<u32>(both_9 = func_08B71394(game, square_low, square_high, sum2_low, sum2_high));
-    poly_high = static_cast<u32>(both_9 >> 32);
-    const u32 c8c0_low = g_08CB68C0, c8c0_high = g_08CB68C4;
-    poly_low = static_cast<u32>(both_10 = func_08B71328(game, poly_low, poly_high, c8c0_low, c8c0_high));
-    poly_high = static_cast<u32>(both_10 >> 32);
-    const u32 first_low = local_8, first_high = local_C;
+    const u64 square = func_08B71394(game, x_low, x_high, x_low, x_high);
+    const u32 square_low = static_cast<u32>(square), square_high = static_cast<u32>(square >> 32);
+    const u64 cube = func_08B71394(game, x_low, x_high, square_low, square_high);
+    local_0 = static_cast<u32>(cube);
+    local_4 = static_cast<u32>(cube >> 32);
+
+    // the polynomial, by Horner's rule
+    const u64 product_1 = func_08B71394(game, square_low, square_high, g_08CB68A0, g_08CB68A4);
+    const u32 coefficient_2_low = g_08CB68A8, coefficient_2_high = g_08CB68AC;
+    const u64 step_1 = func_08B712B0(game, static_cast<u32>(product_1), static_cast<u32>(product_1 >> 32), coefficient_2_low, coefficient_2_high);
+    const u64 product_2 = func_08B71394(game, square_low, square_high, static_cast<u32>(step_1), static_cast<u32>(step_1 >> 32));
+    const u32 coefficient_3_low = g_08CB68B0, coefficient_3_high = g_08CB68B4;
+    const u64 step_2 = func_08B71328(game, static_cast<u32>(product_2), static_cast<u32>(product_2 >> 32), coefficient_3_low, coefficient_3_high);
+    const u64 product_3 = func_08B71394(game, square_low, square_high, static_cast<u32>(step_2), static_cast<u32>(step_2 >> 32));
+    const u32 coefficient_4_low = g_08CB68B8, coefficient_4_high = g_08CB68BC;
+    const u64 step_3 = func_08B712B0(game, static_cast<u32>(product_3), static_cast<u32>(product_3 >> 32), coefficient_4_low, coefficient_4_high);
+    const u64 product_4 = func_08B71394(game, square_low, square_high, static_cast<u32>(step_3), static_cast<u32>(step_3 >> 32));
+    const u32 coefficient_5_low = g_08CB68C0, coefficient_5_high = g_08CB68C4;
+    const u64 poly = func_08B71328(game, static_cast<u32>(product_4), static_cast<u32>(product_4 >> 32), coefficient_5_low, coefficient_5_high);
+    const u32 poly_low = static_cast<u32>(poly), poly_high = static_cast<u32>(poly >> 32);
+
+    const u32 tail_low = local_8, tail_high = local_C;
     if (use_y != 0u) {
-        const u32 half_low =
-            static_cast<u32>(both_11 = func_08B71394(game, first_low, first_high, g_08CB68D0, g_08CB68D4));
-        const u32 half_high = static_cast<u32>(both_11 >> 32);
-        const u64 both_12 = func_08B71394(game, local_0, local_4, poly_low, poly_high);
-        const u32 term_low = static_cast<u32>(both_12);
-        const u32 term_high = static_cast<u32>(both_12 >> 32);
-        const u64 both_13 = func_08B712B0(game, half_low, half_high, term_low, term_high);
-        const u32 mixed_low = static_cast<u32>(both_13);
-        const u32 mixed_high = static_cast<u32>(both_13 >> 32);
-        const u64 both_14 = func_08B71394(game, square_low, square_high, mixed_low, mixed_high);
-        const u32 square_mixed_low = static_cast<u32>(both_14);
-        const u32 square_mixed_high = static_cast<u32>(both_14 >> 32);
-        const u64 both_15 = func_08B712B0(game, square_mixed_low, square_mixed_high, local_8, local_C);
-        const u32 added_low = static_cast<u32>(both_15);
-        const u32 added_high = static_cast<u32>(both_15 >> 32);
-        const u32 c8c8_low = g_08CB68C8, c8c8_high = g_08CB68CC;
-        const u64 both_16 = func_08B71394(game, local_0, local_4, c8c8_low, c8c8_high);
-        const u32 scaled_low = static_cast<u32>(both_16);
-        const u32 scaled_high = static_cast<u32>(both_16 >> 32);
-        const u64 both_17 = func_08B71328(game, added_low, added_high, scaled_low, scaled_high);
-        const u32 correction_low = static_cast<u32>(both_17);
-        const u32 correction_high = static_cast<u32>(both_17 >> 32);
-        const u64 both_18 = func_08B712B0(game, x_low, x_high, correction_low, correction_high);
-        const u32 result_low = static_cast<u32>(both_18);
-        const u32 result_high = static_cast<u32>(both_18 >> 32);
-        return pair(result_low, result_high);
+        const u64 scaled_tail = func_08B71394(game, tail_low, tail_high, g_08CB68D0, g_08CB68D4);
+        const u64 cube_poly = func_08B71394(game, local_0, local_4, poly_low, poly_high);
+        const u64 inner = func_08B712B0(game, static_cast<u32>(scaled_tail), static_cast<u32>(scaled_tail >> 32),
+                                        static_cast<u32>(cube_poly), static_cast<u32>(cube_poly >> 32));
+        const u64 square_inner = func_08B71394(game, square_low, square_high, static_cast<u32>(inner), static_cast<u32>(inner >> 32));
+        const u64 less_tail = func_08B712B0(game, static_cast<u32>(square_inner), static_cast<u32>(square_inner >> 32), local_8, local_C);
+        const u32 coefficient_1_low = g_08CB68C8, coefficient_1_high = g_08CB68CC;
+        const u64 first_term = func_08B71394(game, local_0, local_4, coefficient_1_low, coefficient_1_high);
+        const u64 correction = func_08B71328(game, static_cast<u32>(less_tail), static_cast<u32>(less_tail >> 32),
+                                             static_cast<u32>(first_term), static_cast<u32>(first_term >> 32));
+        const u64 result = func_08B712B0(game, x_low, x_high, static_cast<u32>(correction), static_cast<u32>(correction >> 32));
+        return pair(static_cast<u32>(result), static_cast<u32>(result >> 32));
     } else {
-        const u64 both_19 = func_08B71394(game, square_low, square_high, poly_low, poly_high);
-        const u32 square_poly_low = static_cast<u32>(both_19);
-        const u32 square_poly_high = static_cast<u32>(both_19 >> 32);
-        const u64 both_20 = func_08B712B0(game, square_poly_low, square_poly_high, g_08CB68C8, g_08CB68CC);
-        const u32 with_c8_low = static_cast<u32>(both_20);
-        const u32 with_c8_high = static_cast<u32>(both_20 >> 32);
-        const u64 both_21 = func_08B71394(game, local_0, local_4, with_c8_low, with_c8_high);
-        const u32 correction_low = static_cast<u32>(both_21);
-        const u32 correction_high = static_cast<u32>(both_21 >> 32);
-        const u64 both_22 = func_08B71328(game, x_low, x_high, correction_low, correction_high);
-        const u32 result_low = static_cast<u32>(both_22);
-        const u32 result_high = static_cast<u32>(both_22 >> 32);
-        return pair(result_low, result_high);
+        const u64 square_poly = func_08B71394(game, square_low, square_high, poly_low, poly_high);
+        const u64 inner = func_08B712B0(game, static_cast<u32>(square_poly), static_cast<u32>(square_poly >> 32), g_08CB68C8, g_08CB68CC);
+        const u64 correction = func_08B71394(game, local_0, local_4, static_cast<u32>(inner), static_cast<u32>(inner >> 32));
+        const u64 result = func_08B71328(game, x_low, x_high, static_cast<u32>(correction), static_cast<u32>(correction >> 32));
+        return pair(static_cast<u32>(result), static_cast<u32>(result >> 32));
     }
 }
 

@@ -664,14 +664,14 @@ GT_FUNCTION(0x08AB2FF8u, func_08AB2FF8, Void, (Game &game, Ptr<Object_08AB2AE8> 
     func_08A5BC54(game, self);
 }
 
-// 0x08AB34FC: this->vtable = 0x08CD5768; this+0x20..+0x28 = a1..a3, this+0x2C = 0; v0 = the vtable word.
-GT_FUNCTION(0x08AB34FCu, func_08AB34FC, Word, (Game &game, Ptr<Object_08AB34FC> self, u32 a1, u32 a2, Ptr<u32> a3)) {
+// Runs func_08A9E820 on the object, sets its vtable to 0x08CD5768, stores the three arguments at +0x20..+0x28 and 0 at +0x2C; returns the vtable word.
+GT_FUNCTION(0x08AB34FCu, func_08AB34FC, Word, (Game &game, Ptr<Object_08AB34FC> self, u32 first, u32 second, Ptr<u32> third)) {
     GT_FRAME(0x20u);
     func_08A9E820(game, pointer_cast<Object_08A9E820>(self));
     self->f0 = methods_08CD5768;
-    self->f20 = a1;
-    self->f24 = a2;
-    self->f28 = a3;
+    self->f20 = first;
+    self->f24 = second;
+    self->f28 = third;
     self->f2C = 0u;
     return methods_08CD5768;
 }

@@ -139,22 +139,23 @@ GT_FUNCTION(0x08AF4254u, func_08AF4254, Float, (Game &game, Ptr<Object_08AF4254>
     return call_pointer(game, method, {child}).f0;
 }
 
-GT_FUNCTION(0x08AF42FCu, func_08AF42FC, Void, (Game &game, Ptr<Object_08872548_1> a0, float f0, float f1, float f2)) {
-    bits(a0->f2C.z) = bits_of(f2);
-    bits(a0->f2C.x) = bits_of(f0);
-    bits(a0->f2C.y) = bits_of(f1);
+GT_FUNCTION(0x08AF42FCu, func_08AF42FC, Void, (Game &game, Ptr<Object_08872548_1> self, float x, float y, float z)) {
+    bits(self->f2C.z) = bits_of(z);
+    bits(self->f2C.x) = bits_of(x);
+    bits(self->f2C.y) = bits_of(y);
 }
 
-GT_FUNCTION(0x08AF430Cu, func_08AF430C, Void, (Game &game, Ptr<Object_08872548_1> a0, float f0, float f1, float f2)) {
-    bits(a0->f20.z) = bits_of(f2);
-    bits(a0->f20.x) = bits_of(f0);
-    bits(a0->f20.y) = bits_of(f1);
+GT_FUNCTION(0x08AF430Cu, func_08AF430C, Void, (Game &game, Ptr<Object_08872548_1> self, float x, float y, float z)) {
+    bits(self->f20.z) = bits_of(z);
+    bits(self->f20.x) = bits_of(x);
+    bits(self->f20.y) = bits_of(y);
 }
 
-GT_FUNCTION(0x08AF431Cu, func_08AF431C, Void, (Game &game, Ptr<Object_08872548_1> a0, float f0, float f1, float f2)) {
-    bits(a0->f14.z) = bits_of(f2);
-    bits(a0->f14.x) = bits_of(f0);
-    bits(a0->f14.y) = bits_of(f1);
+// Sets the vector at +0x14 of the object.
+GT_FUNCTION(0x08AF431Cu, func_08AF431C, Void, (Game &game, Ptr<Object_08872548_1> self, float x, float y, float z)) {
+    bits(self->f14.z) = bits_of(z);
+    bits(self->f14.x) = bits_of(x);
+    bits(self->f14.y) = bits_of(y);
 }
 
 // func_08AF432C(a0, a1): func_08B509EC with the eight floats a1[5..12] (f12-f19) and a1[13] on the stack. v0 = a0.
@@ -1508,21 +1509,21 @@ GT_FUNCTION(0x08AF7CC4u, func_08AF7CC4, Void, (Game &game, u32 a0)) {
     render::set_texture_option(game, 9u, 0u);
 }
 
-// func_08AF7DF4(x in $f12, y in $f13, z in $f14): sets the global vector at 0x08D47204.
-GT_FUNCTION(0x08AF7DF4u, func_08AF7DF4, Void, (Game &game, float f0, float f1, float f2)) {
+// Sets the global vector at 0x08D47204.
+GT_FUNCTION(0x08AF7DF4u, func_08AF7DF4, Void, (Game &game, float x, float y, float z)) {
     constexpr u32 kGlobalVec3 = &g_08D47204;
-    put(game, kGlobalVec3 + 0x8u, std::bit_cast<u32>(f2));
-    put(game, kGlobalVec3, std::bit_cast<u32>(f0));
-    put(game, kGlobalVec3 + 0x4u, std::bit_cast<u32>(f1));
+    put(game, kGlobalVec3 + 0x8u, std::bit_cast<u32>(z));
+    put(game, kGlobalVec3, std::bit_cast<u32>(x));
+    put(game, kGlobalVec3 + 0x4u, std::bit_cast<u32>(y));
 }
 
-// func_08AF7E0C(x, y, z): render::set_fog_colour with each coordinate multiplied by the global scale.
-GT_FUNCTION(0x08AF7E0Cu, func_08AF7E0C, Void, (Game &game, float f0, float f1, float f2)) {
+// render::set_fog_colour with each part of the colour multiplied by the global scale.
+GT_FUNCTION(0x08AF7E0Cu, func_08AF7E0C, Void, (Game &game, float red, float green, float blue)) {
     constexpr u32 kScaleBy = &g_08D47204;
-    const float next_f2 = hot::psp_mul(float_at(game, kScaleBy + 0x8u), f2);
-    const float next_f0 = hot::psp_mul(float_at(game, kScaleBy), f0);
-    const float next_f1 = hot::psp_mul(float_at(game, kScaleBy + 0x4u), f1);
-    render::set_fog_colour(game, next_f0, next_f1, next_f2);
+    const float scaled_blue = hot::psp_mul(float_at(game, kScaleBy + 0x8u), blue);
+    const float scaled_red = hot::psp_mul(float_at(game, kScaleBy), red);
+    const float scaled_green = hot::psp_mul(float_at(game, kScaleBy + 0x4u), green);
+    render::set_fog_colour(game, scaled_red, scaled_green, scaled_blue);
 }
 
 GT_FUNCTION(0x08AF7E30u, func_08AF7E30, Word, (Game &game)) {
@@ -1604,11 +1605,11 @@ GT_FUNCTION(0x08AF7F00u, func_08AF7F00, Word, (Game &game, u32 a0)) {
 }
 
 // Stores four floats into globals.
-GT_FUNCTION(0x08AF7F10u, func_08AF7F10, Void, (Game &game, float f0, float f1, float f2, float f3)) {
-    g_08CE0A1C = f0;
-    g_08D47270 = f1;
-    g_08D4726C = f2;
-    g_08CE0A18 = f3;
+GT_FUNCTION(0x08AF7F10u, func_08AF7F10, Void, (Game &game, float first, float second, float third, float fourth)) {
+    g_08CE0A1C = first;
+    g_08D47270 = second;
+    g_08D4726C = third;
+    g_08CE0A18 = fourth;
 }
 
 GT_FUNCTION(0x08AF7F34u, func_08AF7F34, Void, (Game &game, u32 a0)) {

@@ -58,21 +58,16 @@ namespace gt::game {
 using namespace structured;
 using namespace st_089424EC;
 
-// Looks something up with 0x08944A70(a0..a3), configures the result and a1 by a3, then continues in 0x089426C4 with a0, a1,
-// the result and a2.
-GT_FUNCTION(0x08944100u, func_08944100, Void, (Game &game, Ptr<CarRecord> a0, Ptr<Object_0893C2C0> a1, u32 a2, u32 a3)) {
-    const Ptr<CarRecord> first = a0;
-    const Ptr<Object_0893C2C0> second = a1;
-    const u32 third = a2;
-    const u32 kind = a3;
-    u32 found;
+// Gets the engine data from 0x08944A70, configures it and `rec` by `selection`, then continues in 0x089426C4.
+GT_FUNCTION(0x08944100u, func_08944100, Void, (Game &game, Ptr<CarRecord> record, Ptr<Object_0893C2C0> rec, u32 torque_mode, u32 selection)) {
+    u32 engine_data;
     {
         GT_FRAME(0x20u);
-        found = func_08944A70(game);
-        func_089466A0(game, found, kind, (kind + 1u) != 0u ? 1u : 0u);
-        func_08957478(game, second, 0x7Fu, kind);
+        engine_data = func_08944A70(game);
+        func_089466A0(game, engine_data, selection, (selection + 1u) != 0u ? 1u : 0u);
+        func_08957478(game, rec, 0x7Fu, selection);
     }
-    func_089426C4(game, first, second, 0u, 0u, 0x7Fu, found, third);
+    func_089426C4(game, record, rec, 0u, 0u, 0x7Fu, engine_data, torque_mode);
 }
 
 // For the four records of object a0: takes the length of the pair at +0x2C / +0x30, stores a 0..1 intensity at +0x70 and,
@@ -114,14 +109,14 @@ GT_FUNCTION(0x08947918u, func_08947918, Float, (Game &game, Ptr<Car> object, Ptr
     return car->f5F4 * 0.25f;
 }
 
-// Adds f12, scaled by the global factor at 0x08CF2EC0, to the signed byte at +0x77D of the object at a0 + 8, clamped to
+// Adds `amount`, scaled by the global factor at 0x08CF2EC0, to the signed byte at +0x77D of the car's state, clamped to
 // -100..100.
-GT_FUNCTION(0x08947B50u, func_08947B50, Void, (Game &game, Ptr<Car> a0, float f0)) {
+GT_FUNCTION(0x08947B50u, func_08947B50, Void, (Game &game, Ptr<Car> car, float amount)) {
     const float factor = g_08CF2EC0;
-    const Ptr<Object_0893F010_base> block = address_of(a0->state->f778);
-    const u32 current = static_cast<u32>(s8_at(game, block + 5u));
-    const u32 delta = static_cast<u32>(gt::trunc_word(psp_mul(factor, f0)));
-    const s32 sum = signed_of(current + delta);
+    const Ptr<Object_0893F010_base> block = address_of(car->state->f778);
+    const u32 previous = static_cast<u32>(s8_at(game, block + 5u));
+    const u32 delta = static_cast<u32>(gt::trunc_word(psp_mul(factor, amount)));
+    const s32 sum = signed_of(previous + delta);
     s32 clamped = 100;
     if (sum < 101) clamped = sum < -100 ? -100 : static_cast<s8>(sum);
     put8(game, block + 5u, static_cast<u32>(clamped));
@@ -184,33 +179,28 @@ GT_FUNCTION(0x0894CD28u, func_0894CD28, Void, (Game &game, Ptr<World> container,
     }
 }
 
-// Updates the type byte (+3 of the record) of entry a1 of the list a0 to what 0x0894D2C0(a2) says, notifying the list when
-// type 4 is left or entered; with a3 != 0 also calls 0x089405AC(entry, a3, t0). Returns 1, or 0 when it cannot.
-GT_FUNCTION(0x0894D9D0u, func_0894D9D0, Word, (Game &game, Ptr<World> a0, u32 a1, u32 a2, Ptr<Object_08940218_1> a3, Ptr<Object_088A6068_1> a4)) {
-    const Ptr<World> list = a0;
-    const u32 index = a1;
-    const u32 source = a2;
-    const Ptr<Object_08940218_1> extra = a3;
-    const Ptr<Object_088A6068_1> extra_option = a4;
+// Updates the type byte (+3 of the car's state) of entry `index` of `list` to what 0x0894D2C0(type_source) says, notifying
+// the list when type 4 is left or entered; with `extra` != 0 also calls 0x089405AC. Returns 1, or 0 when it cannot.
+GT_FUNCTION(0x0894D9D0u, func_0894D9D0, Word, (Game &game, Ptr<World> list, u32 index, u32 type_source, Ptr<Object_08940218_1> extra, Ptr<Object_088A6068_1> extra_option)) {
     GT_FRAME(0x20u);
     if (signed_of(index) >= signed_of(list->f8)) {
         return 0u;
     }
-    const Ptr<Object_08BDFFB0> system = func_0894CF40(game, a0, a1);
-    if (system->f4 == 0u) {
+    const Ptr<Object_08BDFFB0> slot = func_0894CF40(game, list, index);
+    if (slot->f4 == 0u) {
         return 0u;
     }
     const Ptr<Car> entry = func_0894CFF8(game, list, index);
-    const Ptr<CarState> record = entry->state;
-    const u32 type = func_0894D2C0(game, source);
-    const s32 old_type = record->f3;
+    const Ptr<CarState> state = entry->state;
+    const u32 type = func_0894D2C0(game, type_source);
+    const s32 old_type = state->f3;
     if (type != static_cast<u32>(old_type)) {
         if (old_type == 4) {
             func_08958DF8(game, list, index);
         } else if (type == 4u) {
             func_08958E98(game, list, index);
         }
-        record->f3 = type;
+        state->f3 = type;
     }
     if (extra != 0u) {
         func_089405AC(game, entry, extra, extra_option);

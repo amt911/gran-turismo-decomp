@@ -167,9 +167,9 @@ GT_FUNCTION(0x08B0C880u, func_08B0C880, Word, (Game &game, Ptr<Object_08AC0290_1
     return result;
 }
 
-// func_08B0C9AC(a, b, c): func_08B0C8D8(a, b, c, 0, 0) (tail call).
-GT_FUNCTION(0x08B0C9ACu, func_08B0C9AC, Word, (Game &game, Ptr<Object_08AC0290_1> a0, u32 a1, Ptr<Object_08AC04B4_4> a2)) {
-    return func_08B0C8D8(game, a0, a1, a2, 0u, 0u);
+// 0x08B0C8D8 with its last two fields zero.
+GT_FUNCTION(0x08B0C9ACu, func_08B0C9AC, Word, (Game &game, Ptr<Object_08AC0290_1> object, u32 name, Ptr<Object_08AC04B4_4> mode)) {
+    return func_08B0C8D8(game, object, name, mode, 0u, 0u);
 }
 
 // Starts or continues a transfer request on a stream; returns the transferred amount or -1 with the error in request+4.
@@ -989,8 +989,9 @@ GT_FUNCTION(0x08B0EC2Cu, func_08B0EC2C, Void, (Game &game)) {
     func_08B17F18(game);
 }
 
-GT_FUNCTION(0x08B0F824u, func_08B0F824, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    return func_08B0F780(game, a0, a1, a2, 2u);
+// 0x08B0F780 with 2 as its last argument.
+GT_FUNCTION(0x08B0F824u, func_08B0F824, Word, (Game &game, u32 key, u32 field_98, u32 field_9C)) {
+    return func_08B0F780(game, key, field_98, field_9C, 2u);
 }
 
 GT_FUNCTION(0x08B0F82Cu, func_08B0F82C, Word, (Game &game, u32 first)) {
@@ -998,72 +999,75 @@ GT_FUNCTION(0x08B0F82Cu, func_08B0F82C, Word, (Game &game, u32 first)) {
     return func_08B0F824(game, first, 0u, 0u);
 }
 
-GT_FUNCTION(0x08B0F838u, func_08B0F838, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    func_08B0F780(game, a0, a1, a2, 3u);
+// 0x08B0F780 with 3 as its last argument; the result is dropped.
+GT_FUNCTION(0x08B0F838u, func_08B0F838, Void, (Game &game, u32 key, u32 field_98, u32 field_9C)) {
+    func_08B0F780(game, key, field_98, field_9C, 3u);
 }
 
-// 0x08B0FB90 / 0x08B0FDEC: the 8-byte value at a2 is copied to the frame, a2 = frame, a3 is a byte.
-// 0x08B0FB90 puts the pair at +8 (the high word at +0xC); 0x08B0FDEC puts it at +0 (the high word at +4).
-GT_FUNCTION(0x08B0FB90u, func_08B0FB90, Word, (Game &game, u32 a0, u32 a1, Ptr<Object_08B0FB90_2> src, u32 a3)) {
+// Copies the 8-byte value at `src` to bytes +8..+0xF of a zeroed local block and passes the block to 0x08B0F8F0 with the low
+// byte of `flags`.
+GT_FUNCTION(0x08B0FB90u, func_08B0FB90, Word, (Game &game, u32 first, u32 second, Ptr<Object_08B0FB90_2> src, u32 flags)) {
     GT_FRAME(0x20u);
-    const u32 flags = a3 & 0xFFu;
-    const u32 lo = src->f0;
-    const u32 hi = src->f4;
-    GT_LOCAL(Object_08B0F840_3, sp, 0u);
-    sp.fC = hi;
-    sp.f8 = lo;
-    sp.f0 = 0u;
-    sp.f4 = 0u;
-    return func_08B0F8F0(game, a0, a1, &sp, flags);
+    const u32 flags_byte = flags & 0xFFu;
+    const u32 low = src->f0;
+    const u32 high = src->f4;
+    GT_LOCAL(Object_08B0F840_3, block, 0u);
+    block.fC = high;
+    block.f8 = low;
+    block.f0 = 0u;
+    block.f4 = 0u;
+    return func_08B0F8F0(game, first, second, &block, flags_byte);
 }
 
-GT_FUNCTION(0x08B0FDECu, func_08B0FDEC, Word, (Game &game, u32 a0, u32 a1, Ptr<Object_08B0FDEC_2> src, u32 a3)) {
+// Copies the 8-byte value at `src` to bytes +0..+7 of a zeroed local block and passes the block to 0x08B0F8F0 with the low
+// byte of `flags`.
+GT_FUNCTION(0x08B0FDECu, func_08B0FDEC, Word, (Game &game, u32 first, u32 second, Ptr<Object_08B0FDEC_2> src, u32 flags)) {
     GT_FRAME(0x20u);
-    const u32 flags = a3 & 0xFFu;
-    const u32 lo = src->f0;
-    const u32 hi = src->f4;
-    GT_LOCAL(Object_08B0F840_3, sp, 0u);
-    sp.f0 = lo;
-    sp.f4 = hi;
-    sp.f8 = 0u;
-    sp.fC = 0u;
-    return func_08B0F8F0(game, a0, a1, &sp, flags);
+    const u32 flags_byte = flags & 0xFFu;
+    const u32 low = src->f0;
+    const u32 high = src->f4;
+    GT_LOCAL(Object_08B0F840_3, block, 0u);
+    block.f0 = low;
+    block.f4 = high;
+    block.f8 = 0u;
+    block.fC = 0u;
+    return func_08B0F8F0(game, first, second, &block, flags_byte);
 }
 
-// 0x08B0FE5C (164 B): copies the 8-byte record at a2 to a local buffer, calls 0x08B0F570 on it, then copies the 0x3C bytes
-// at sp+0x10 to a0's block. v0 = a0, v1 = the last word loaded.
-GT_FUNCTION(0x08B0FE5Cu, func_08B0FE5C, Word, (Game &game, Ptr<Object_08B0FE5C> dest, u32 a1, Ptr<Object_08B0FE5C_2> source, u32 a3)) {
-    const u32 next_a3 = a3 & (0xFFu);
+// Copies the 8-byte record at `source` to the stack, has func_08B0F570 build a 0x3C-byte block from it and copies that
+// block to `dest`, which it returns.
+GT_FUNCTION(0x08B0FE5Cu, func_08B0FE5C, Word, (Game &game, Ptr<Object_08B0FE5C> dest, u32 key, Ptr<Object_08B0FE5C_2> source, u32 option)) {
+    const u32 option_byte = option & (0xFFu);
     GT_FRAME(0x60u);
-    const u32 sp = frame.at(0u);
-    const u32 source_lo = source->f0;
-    const u32 source_hi = source->f4;
-    put(game, sp + 4u, source_hi);
-    put(game, sp, source_lo);
-    put(game, sp + 8u, 0u);
-    put(game, sp + 0xCu, 0u);
-    func_08B0F570(game, sp + 0x10u, a1, sp, next_a3);
-    Ptr<Object_08B0FE5C_src> src = sp + 0x10u;
-    const u32 end = sp + 0x40u;
-    Ptr<Object_08B0FE5C> out = dest;
-    while (src != end) {
-        const u32 w0 = src->f0;
-        const u32 w1 = src->f4;
-        const u32 w2 = src->f8;
-        const u32 w3 = src->fC;
-        out->f0 = w0;
-        out->f4 = w1;
-        out->f8 = w2;
-        out->fC = w3;
-        ++src;
-        ++out;
+    const u32 record = frame.at(0u);
+    const u32 record_first = source->f0;
+    const u32 record_second = source->f4;
+    put(game, record + 4u, record_second);
+    put(game, record, record_first);
+    put(game, record + 8u, 0u);
+    put(game, record + 0xCu, 0u);
+    func_08B0F570(game, record + 0x10u, key, record, option_byte);
+    Ptr<Object_08B0FE5C_src> from = record + 0x10u;
+    const u32 end = record + 0x40u;
+    Ptr<Object_08B0FE5C> to = dest;
+    while (from != end) {
+        const u32 word_0 = from->f0;
+        const u32 word_1 = from->f4;
+        const u32 word_2 = from->f8;
+        const u32 word_3 = from->fC;
+        to->f0 = word_0;
+        to->f4 = word_1;
+        to->f8 = word_2;
+        to->fC = word_3;
+        ++from;
+        ++to;
     }
-    const u32 t2 = src->f8;
-    const u32 t0 = src->f0;
-    const u32 t1 = src->f4;
-    out->f8 = t2;
-    out->f0 = t0;
-    out->f4 = t1;
+    const u32 last_2 = from->f8;
+    const u32 last_0 = from->f0;
+    const u32 last_1 = from->f4;
+    to->f8 = last_2;
+    to->f0 = last_0;
+    to->f4 = last_1;
     return dest;
 }
 

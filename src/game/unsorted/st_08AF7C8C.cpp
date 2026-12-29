@@ -39,16 +39,16 @@ GT_FUNCTION(0x08AF7C8Cu, func_08AF7C8C, Word, (Game &game, u32 index, u32 field_
     return 0x08D40000u;
 }
 
-// Tail call to 0x08B52B08 with a pointer to arg0+0x2C, arg1, arg2 and a3 = 0.
-GT_FUNCTION(0x08AFA57Cu, func_08AFA57C, Word, (Game &game, Ptr<Object_08AFA3F0> a0, u32 a1, u32 a2)) {
-    return render::picture_pixel(game, address_of(a0->f2C), a1, a2);
+// The pixel of the picture held at +0x2C of the object.
+GT_FUNCTION(0x08AFA57Cu, func_08AFA57C, Word, (Game &game, Ptr<Object_08AFA3F0> object, u32 first, u32 second)) {
+    return render::picture_pixel(game, address_of(object->f2C), first, second);
 }
 
-// Loads the pointer at arg0+0x4C and tail-calls 0x08AFC7C8 with it (v0 holds it too); returns v0 = 0 when it is null.
-GT_FUNCTION(0x08AFC88Cu, func_08AFC88C, Void, (Game &game, Ptr<Object_08AFC88C> a0, u32 a1, Ptr<u8> a2)) {
-    const Ptr<Object_08AFC7C8> pointer = a0->f4C;
-    if (pointer == 0u) return;
-    func_08AFC7C8(game, pointer, a1, a2);
+// Passes `byte` and `name` on to the object at +0x4C, when there is one.
+GT_FUNCTION(0x08AFC88Cu, func_08AFC88C, Void, (Game &game, Ptr<Object_08AFC88C> object, u32 byte, Ptr<u8> name)) {
+    const Ptr<Object_08AFC7C8> target = object->f4C;
+    if (target == 0u) return;
+    func_08AFC7C8(game, target, byte, name);
 }
 
 // As 0x08B063FC for the two-sided blocks: a0 the object, a2 / a3 / t0 the sources, a1 the table for 0x08B06978, t1 / t2 the

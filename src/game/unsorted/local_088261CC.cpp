@@ -196,13 +196,13 @@ GT_FUNCTION(0x088A7628u, func_088A7628, Word, (Game &game, Ptr<Object_088A7628> 
 }
 
 // Reads the bit fields of a table into out with 0x089383E4 (see read_bit_fields); returns the count.
-GT_FUNCTION(0x08938428u, func_08938428, Void, (Game &game, Ptr<Object_089382B0> a0, u32 a1, u32 a2)) {
-    (void)(read_bit_fields(game, a0, a1, a2, 0x089383E4u));
+GT_FUNCTION(0x08938428u, func_08938428, Void, (Game &game, Ptr<Object_089382B0> self, u32 table, u32 out)) {
+    (void)(read_bit_fields(game, self, table, out, 0x089383E4u));
 }
 
 // Same as 0x08938428 with callee 0x08939370.
-GT_FUNCTION(0x089393B4u, func_089393B4, Void, (Game &game, Ptr<Object_089382B0> a0, Ptr<u8> a1, Ptr<u8> a2)) {
-    (void)(read_bit_fields(game, a0, a1, a2, 0x08939370u));
+GT_FUNCTION(0x089393B4u, func_089393B4, Void, (Game &game, Ptr<Object_089382B0> self, Ptr<u8> table, Ptr<u8> out)) {
+    (void)(read_bit_fields(game, self, table, out, 0x08939370u));
 }
 
 // Destroys the bound result of a holder (see destroy_bound_result, getter 0x08B1D900).

@@ -79,21 +79,21 @@ GT_FUNCTION(0x08BA8D88u, func_08BA8D88, Word, (Game &game, u32 a0)) {
 }
 
 // Adjustor thunk: moves the second argument back to the object start.
-GT_FUNCTION(0x08BA8E48u, func_08BA8E48, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    const u32 next_a1 = a1 - (0x8u);
-    return func_088885E4(game, a0, next_a1, a2);
+GT_FUNCTION(0x08BA8E48u, func_08BA8E48, Word, (Game &game, u32 out, u32 object_part, u32 second)) {
+    const u32 object = object_part - (0x8u);
+    return func_088885E4(game, out, object, second);
 }
 
 // Adjustor thunk: moves the second argument back to the object start.
-GT_FUNCTION(0x08BA8E50u, func_08BA8E50, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    const Ptr<Object_08888640_1> next_a1 = a1 - (0x8u);
-    return func_08888640(game, a0, next_a1, a2);
+GT_FUNCTION(0x08BA8E50u, func_08BA8E50, Word, (Game &game, u32 out, u32 self_part, u32 index)) {
+    const Ptr<Object_08888640_1> self = self_part - (0x8u);
+    return func_08888640(game, out, self, index);
 }
 
 // Adjustor thunk: moves the second argument back to the object start.
-GT_FUNCTION(0x08BA8E58u, func_08BA8E58, Word, (Game &game, Ptr<Object_08888694> a0, u32 a1, u32 a2)) {
-    const u32 next_a1 = a1 - (0x8u);
-    return func_08888694(game, a0, next_a1, a2);
+GT_FUNCTION(0x08BA8E58u, func_08BA8E58, Word, (Game &game, Ptr<Object_08888694> out, u32 object_part, u32 second)) {
+    const u32 object = object_part - (0x8u);
+    return func_08888694(game, out, object, second);
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
@@ -267,11 +267,11 @@ GT_FUNCTION(0x08BAA43Cu, func_08BAA43C, Word, (Game &)) {
 }
 
 // func_08BAA444(this, a, b, p*) -> this: this[0] = a, this[1] = b, this[2] = p[0], this[3] = p[1].
-GT_FUNCTION(0x08BAA444u, func_08BAA444, Void, (Game &game, Ptr<Object_08BAA444> self, Ptr<Object_08889D90_1> a1, Ptr<Object_08867D0C_1> a2, Ptr<Object_08BAA444_3> a3)) {
-    const u32 third = a3->f0;
-    const u32 fourth = a3->f4;
-    self->f0 = a1;
-    self->f4 = a2;
+GT_FUNCTION(0x08BAA444u, func_08BAA444, Void, (Game &game, Ptr<Object_08BAA444> self, Ptr<Object_08889D90_1> first, Ptr<Object_08867D0C_1> second, Ptr<Object_08BAA444_3> pair)) {
+    const u32 third = pair->f0;
+    const u32 fourth = pair->f4;
+    self->f0 = first;
+    self->f4 = second;
     self->fC = fourth;
     self->f8 = third;
 }

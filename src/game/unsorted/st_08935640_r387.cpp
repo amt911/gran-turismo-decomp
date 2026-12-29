@@ -37,14 +37,8 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08935640_r387;
 
-// The three axes (x, y, z, three floats each) of the rotation by the angles *a, *b, *c (sin / cos from 0x08B498AC).
-GT_FUNCTION(0x0893C3E4u, func_0893C3E4, Void, (Game &game, Ptr<Vector3> a0, Ptr<Vector3> a1, Ptr<Object_0893C3E4_2> a2, Ptr<float> a3, Ptr<float> a4, Ptr<float> a5)) {
-    const Ptr<Vector3> x_axis = a0;
-    const Ptr<Vector3> y_axis = a1;
-    const Ptr<Object_0893C3E4_2> z_axis = a2;
-    const Ptr<float> angle_a = a3;
-    const Ptr<float> angle_b = a4;
-    const Ptr<float> angle_c = a5;
+// The three axes (x, y, z, three floats each) of the rotation by the angles *angle_a, *angle_b, *angle_c (sin / cos from 0x08B498AC).
+GT_FUNCTION(0x0893C3E4u, func_0893C3E4, Void, (Game &game, Ptr<Vector3> x_axis, Ptr<Vector3> y_axis, Ptr<Object_0893C3E4_2> z_axis, Ptr<float> angle_a, Ptr<float> angle_b, Ptr<float> angle_c)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -59,33 +53,30 @@ GT_FUNCTION(0x0893C3E4u, func_0893C3E4, Void, (Game &game, Ptr<Vector3> a0, Ptr<
     const float sin_b = local_8, cos_b = local_C;
     const float sin_c = local_10, cos_c = local_14;
     const float sin_a_cos_b = mul_r387(sin_a, cos_b), sin_a_sin_b = mul_r387(sin_a, sin_b);
-    const float y0 = sub_r387(mul_r387(cos_c, cos_b), mul_r387(sin_a_sin_b, sin_c));
-    const float y1 = add_r387(mul_r387(sin_c, cos_b), mul_r387(sin_a_sin_b, cos_c));
-    const float z1 = sub_r387(mul_r387(sin_c, sin_b), mul_r387(sin_a_cos_b, cos_c));
-    const float z0 = add_r387(mul_r387(cos_c, sin_b), mul_r387(sin_a_cos_b, sin_c));
-    y_axis->x = y0;
+    const float y_axis_x = sub_r387(mul_r387(cos_c, cos_b), mul_r387(sin_a_sin_b, sin_c));
+    const float y_axis_y = add_r387(mul_r387(sin_c, cos_b), mul_r387(sin_a_sin_b, cos_c));
+    const float z_axis_y = sub_r387(mul_r387(sin_c, sin_b), mul_r387(sin_a_cos_b, cos_c));
+    const float z_axis_x = add_r387(mul_r387(cos_c, sin_b), mul_r387(sin_a_cos_b, sin_c));
+    y_axis->x = y_axis_x;
     y_axis->z = mul_r387(neg_r387(cos_a), sin_b);
-    y_axis->y = y1;
+    y_axis->y = y_axis_y;
     x_axis->x = mul_r387(neg_r387(sin_c), cos_a);
     x_axis->y = mul_r387(cos_c, cos_a);
     x_axis->z = sin_a;
     z_axis->f0[2u] = mul_r387(cos_a, cos_b);
-    z_axis->f0[0u] = z0;
-    z_axis->f0[1u] = z1;
+    z_axis->f0[0u] = z_axis_x;
+    z_axis->f0[1u] = z_axis_y;
 }
 
-// Blend over the slot at (word(self + 8) + index * 4): 0x08955300(self, index, f12) gives an offset whose float is added
-// to the slot's +0x10; the result adds the slot's +0x34 times f12.
-GT_FUNCTION(0x0893C80Cu, func_0893C80C, Float, (Game &game, Ptr<Car> a0, u32 a1, u32 a2, float scale)) {
+// The slot's +0x10, plus the float at `slot_index` of the table that 0x08955300 gives, plus the slot's +0x34 times `scale`.
+GT_FUNCTION(0x0893C80Cu, func_0893C80C, Float, (Game &game, Ptr<Car> car, u32 table_key, u32 slot_index, float scale)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}, {53u, 0x14u}});
-    const Ptr<Car> self = a0;
-    const u32 index = a2;
-    const u32 scaled_index = index * 4u;
-    const Ptr<Object_0893C80C_slot> slot = self->state + scaled_index;
+    const u32 slot_offset = slot_index * 4u;
+    const Ptr<Object_0893C80C_slot> slot = car->state + slot_offset;
     const float base = slot->f10;
-    const u32 offset = func_08955300(game, self, a1);
-    const float sum = add_r387(base, float_at(game, scaled_index + offset));
+    const u32 table = func_08955300(game, car, table_key);
+    const float sum = add_r387(base, float_at(game, slot_offset + table));
     return add_r387(sum, mul_r387(slot->f34, scale));
 }
 

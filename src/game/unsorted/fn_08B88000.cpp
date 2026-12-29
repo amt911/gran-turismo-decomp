@@ -1426,16 +1426,15 @@ GT_FUNCTION(0x08B89F60u, func_08B89F60, Void, (Game &game, Ptr<u32> self)) {
     func_08B64654(game, self);
 }
 
-// func_08B8A004(a, b, c) (14 instructions): func_08B89F70(a, b, &frame, c, static[0], static[1]) with the frame = {static[0], static[1]} and the static pair at 0x08C87E04
-// (a2 = the frame, a3 = the old a2, t0 = static[0], t1 = static[1]). v0 = the call's.
+// func_08B89F70 with a copy on the stack of the pair of words at 0x08C87E04
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): none (straight line).
-GT_FUNCTION(0x08B8A004u, func_08B8A004, Word, (Game &game, Ptr<Object_08808D54> a0, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08B8A004u, func_08B8A004, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32 value)) {
     GT_FRAME(0x20u);
-    const u32 second = g_08C87E08;
-    const u32 first = method_08C87E04[0u];
-    put(game, frame.at(0u), first);
-    put(game, frame.at(4u), second);
-    return func_08B89F70(game, a0, a1, frame.at(0u), a2);
+    const u32 pair_second = g_08C87E08;
+    const u32 pair_first = method_08C87E04[0u];
+    put(game, frame.at(0u), pair_first);
+    put(game, frame.at(4u), pair_second);
+    return func_08B89F70(game, owner, name, frame.at(0u), value);
 }
 
 // func_08B8A03C(vector, position, value): the libstdc++ vector::_M_insert_aux for 4-byte value objects (copied by
@@ -1881,78 +1880,77 @@ GT_FUNCTION(0x08B8B7B4u, func_08B8B7B4, Void, (Game &game, Ptr<Object_08B8B630> 
     }
 }
 
-// 0x08B8B9E8 (a0 = first element, a1 = one past the last; 24 bytes each): the destructor of an array of elements. For
-// every element but the last (the count is (byte length >> 3) / 3 through the 0xAAAAAAAB magic) it copies the pair at
-// 0x08B8B9E8's own words 0/4 into the element's words 0/4, runs 0x08B8A654 over a fresh 0x08A5BC20 block, destroys the
-// element with 0x08B8AD88, and finally 0x08B8A644 / 0x08A5BC54 release the two blocks. v0 = the loop test that ended it.
+// The destructor of an array of elements of 24 bytes each, from `begin` up to `end`, walked from the last element down. The number of elements left is the
+// byte length divided by 24 (a shift by 3, then the 0xAAAAAAAB product that divides by 3), and the walk stops when fewer than 2 are left. For each
+// other element it keeps a copy of the element (its pair at words 0/4 and its array of 16-bit values, in a fresh 0x08A5BC20 block), gives it the pair of
+// the first element, destroys its array with 0x08B8AD88 (with the array of the first element), runs 0x08B8B7B4 from the first element with a second copy,
+// and releases both blocks with 0x08B8A644 / 0x08A5BC54.
 GT_FUNCTION(0x08B8B9E8u, func_08B8B9E8, Void, (Game &game, Ptr<Object_08B8B33C_1> begin, Ptr<Object_08B8B9E8_1> end)) {
     GT_FRAME(0x70u);
-    u32 s4 = end - begin;
-    const Ptr<Object_088219F8> s7 = address_of(begin->f8);
-    const Ptr<Object_08B8B33C_1> s6 = begin;
-    u32 s5 = s4 - 0x18u;
-    u32 s3 = end - 0x18u;
-    u32 s2 = end;
-    u32 v0 = 0u;
-    constexpr u32 kMagic = 0xAAAAAAABu;
+    u32 bytes_left = end - begin;
+    const Ptr<Object_088219F8> first_array = address_of(begin->f8);
+    const Ptr<Object_08B8B33C_1> first_element = begin;
+    u32 bytes_below = bytes_left - 0x18u;
+    u32 pair_slot = end - 0x18u;
+    u32 current = end;
+    constexpr u32 kInverseOf3 = 0xAAAAAAABu;
     for (;;) {
-        s2 -= 0x18u;
-        const Ptr<Object_088219F8> element = address_of(Ptr<Object_08B8B9E8_1>(s2)->f8);
-        const u32 quotient = (static_cast<u32>(static_cast<s64>(static_cast<s32>(static_cast<u32>(static_cast<s32>(s4) >> (3u & 31u)))) *
-                            static_cast<s64>(static_cast<s32>(kMagic))));
-        v0 = (static_cast<s32>(quotient) < 2) ? 1u : 0u;
-        if (v0 != 0u) break;
-        s4 -= 0x18u;
-        const u32 low = Ptr<Object_08B8B9E8_s3>(s3)->f0;
-        const u32 high = Ptr<Object_08B8B9E8_s3>(s3)->f4;
+        current -= 0x18u;
+        const Ptr<Object_088219F8> array = address_of(Ptr<Object_08B8B9E8_1>(current)->f8);
+        const u32 count_left = (static_cast<u32>(static_cast<s64>(static_cast<s32>(static_cast<u32>(static_cast<s32>(bytes_left) >> (3u & 31u)))) *
+                               static_cast<s64>(static_cast<s32>(kInverseOf3))));
+        if (static_cast<s32>(count_left) < 2) break;
+        bytes_left -= 0x18u;
+        const u32 pair_first = Ptr<Object_08B8B9E8_s3>(pair_slot)->f0;
+        const u32 pair_second = Ptr<Object_08B8B9E8_s3>(pair_slot)->f4;
         put(game, frame.at(0x30u), 0u);
-        put(game, frame.at(0x24u), high);
-        put(game, frame.at(0x20u), low);
-        const u32 from = Ptr<Object_08B8B9E8_1>(s2)->f8.f0;
-        const Ptr<u8> to = element->f4;
+        put(game, frame.at(0x24u), pair_second);
+        put(game, frame.at(0x20u), pair_first);
+        const u32 data_begin = Ptr<Object_08B8B9E8_1>(current)->f8.f0;
+        const Ptr<u8> data_end = array->f4;
         put(game, frame.at(0x2Cu), 0u);
-        const u32 size = (to - from) & ~1u;
+        const u32 size = (data_end - data_begin) & ~1u;
         put(game, frame.at(0x28u), 0u);
         const u32 block = func_08A5BC20(game, size, 4u);
         put(game, frame.at(0x28u), block);
         put(game, frame.at(0x2Cu), block);
         put(game, frame.at(0x30u), block + size);
-        const u32 copied = func_08B8A654(game, pointer_cast<u16>(Ptr<Object_08B8B9E8_1>(s2)->f8.f0), element->f4, block);
-        const u32 own = s6->f0;
-        const u32 own_high = s6->f4;
-        Ptr<Object_08B8B9E8_s3>(s3)->f0 = own;
-        Ptr<Object_08B8B9E8_s3>(s3)->f4 = own_high;
-        s3 -= 0x18u;
-        put(game, frame.at(0x2Cu), copied);
-        if (element != s7) func_08B8AD88(game, element, s7);
-        const u32 count = (static_cast<u32>(static_cast<s64>(static_cast<s32>(static_cast<u32>(static_cast<s32>(s5) >> (3u & 31u)))) *
-                            static_cast<s64>(static_cast<s32>(kMagic))));
-        const u32 base = word(game, frame.at(0x28u));
-        const u32 held = word(game, frame.at(0x2Cu));
-        const u32 third = word(game, frame.at(0x24u));
-        const u32 first = word(game, frame.at(0x20u));
-        const u32 inner = (held - base) & ~1u;
-        put(game, frame.at(0xCu), third);
-        s5 -= 0x18u;
-        put(game, frame.at(8u), first);
+        const u32 block_end = func_08B8A654(game, pointer_cast<u16>(Ptr<Object_08B8B9E8_1>(current)->f8.f0), array->f4, block);
+        const u32 first_pair_first = first_element->f0;
+        const u32 first_pair_second = first_element->f4;
+        Ptr<Object_08B8B9E8_s3>(pair_slot)->f0 = first_pair_first;
+        Ptr<Object_08B8B9E8_s3>(pair_slot)->f4 = first_pair_second;
+        pair_slot -= 0x18u;
+        put(game, frame.at(0x2Cu), block_end);
+        if (array != first_array) func_08B8AD88(game, array, first_array);
+        const u32 count_below = (static_cast<u32>(static_cast<s64>(static_cast<s32>(static_cast<u32>(static_cast<s32>(bytes_below) >> (3u & 31u)))) *
+                                static_cast<s64>(static_cast<s32>(kInverseOf3))));
+        const u32 kept_begin = word(game, frame.at(0x28u));
+        const u32 kept_end = word(game, frame.at(0x2Cu));
+        const u32 kept_second = word(game, frame.at(0x24u));
+        const u32 kept_first = word(game, frame.at(0x20u));
+        const u32 kept_size = (kept_end - kept_begin) & ~1u;
+        put(game, frame.at(0xCu), kept_second);
+        bytes_below -= 0x18u;
+        put(game, frame.at(8u), kept_first);
         put(game, frame.at(0x10u), 0u);
         put(game, frame.at(0x14u), 0u);
         put(game, frame.at(0x18u), 0u);
-        const u32 block2 = func_08A5BC20(game, inner, 4u);
-        put(game, frame.at(0x18u), block2 + inner);
-        put(game, frame.at(0x10u), block2);
-        put(game, frame.at(0x14u), block2);
-        const u32 copied2 = func_08B8A654(game, word(game, frame.at(0x28u)), word(game, frame.at(0x2Cu)), block2);
-        put(game, frame.at(0x14u), copied2);
-        // The end stays `copied2` (saved above): 0x08B8B7B4 answers nothing the original keeps.
-        func_08B8B7B4(game, pointer_cast<Object_08B8B630>(s6), 0u, count, frame.at(8u));
+        const u32 copy_block = func_08A5BC20(game, kept_size, 4u);
+        put(game, frame.at(0x18u), copy_block + kept_size);
+        put(game, frame.at(0x10u), copy_block);
+        put(game, frame.at(0x14u), copy_block);
+        const u32 copy_block_end = func_08B8A654(game, word(game, frame.at(0x28u)), word(game, frame.at(0x2Cu)), copy_block);
+        put(game, frame.at(0x14u), copy_block_end);
+        // The end stays `copy_block_end` (saved above): 0x08B8B7B4 answers nothing the original keeps.
+        func_08B8B7B4(game, pointer_cast<Object_08B8B630>(first_element), 0u, count_below, frame.at(8u));
         func_08B8A644(game, word(game, frame.at(0x10u)), word(game, frame.at(0x14u)));
-        const u32 live2 = word(game, frame.at(0x10u));
-        if (live2 != 0u) func_08A5BC54(game, live2);
-        const u32 held2 = word(game, frame.at(0x28u));
-        func_08B8A644(game, held2, word(game, frame.at(0x2Cu)));
-        const u32 live = word(game, frame.at(0x28u));
-        if (live != 0u) func_08A5BC54(game, live);
+        const u32 copy_to_free = word(game, frame.at(0x10u));
+        if (copy_to_free != 0u) func_08A5BC54(game, copy_to_free);
+        const u32 kept_data = word(game, frame.at(0x28u));
+        func_08B8A644(game, kept_data, word(game, frame.at(0x2Cu)));
+        const u32 kept_to_free = word(game, frame.at(0x28u));
+        if (kept_to_free != 0u) func_08A5BC54(game, kept_to_free);
     }
 }
 

@@ -165,10 +165,11 @@ GT_FUNCTION(0x08C76250u, func_08C76250, Word, (Game &game, Ptr<Object_08C76250> 
     return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(self), from - data, to - from, source, source_end - source);
 }
 
-// Replaces all of the buffer a0 with the contents of the buffer a3 (a1, a2 and t0 are passed through untouched).
-GT_FUNCTION(0x08C7631Cu, func_08C7631C, Word, (Game &game, u32 a0, u32 a1, u32 a2, Ptr<Object_08C7631C_3> a3)) {
-    const u32 source = a3->f0;
-    return func_08C75FF8(game, a0, a1, a2, source, word(game, source - 0xCu));
+// Replaces all of the buffer `self` with the contents of the buffer `other` (`position` and `count` are passed through untouched).
+GT_FUNCTION(0x08C7631Cu, func_08C7631C, Word, (Game &game, u32 self, u32 position, u32 count, Ptr<Object_08C7631C_3> other)) {
+    const u32 source = other->f0;
+    const u32 source_length = word(game, source - 0xCu);
+    return func_08C75FF8(game, self, position, count, source, source_length);
 }
 
 // Replaces the bytes [a1, a2) of the buffer a0 with all of the buffer object (a3 points to it).

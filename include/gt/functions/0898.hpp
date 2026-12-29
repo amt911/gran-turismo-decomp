@@ -32,7 +32,7 @@ GT_DECLARE(0x08981334u, func_08981334, Word, (Game &game, u32 object, u32 lookup
 GT_DECLARE(0x08981438u, func_08981438, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08981438_3> source_holder), (game, result, a1, mode, source_holder))
 GT_DECLARE(0x0898152Cu, func_0898152C, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08981438_3> source_holder), (game, result, a1, mode, source_holder))
 GT_DECLARE(0x08981620u, func_08981620, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_08981620_3> source), (game, out, a1, count, source))
-GT_DECLARE(0x08981718u, func_08981718, Word, (Game &game, u32 a0, u32 a1, s32 count, Ptr<Object_08981718_3> a3), (game, a0, a1, count, a3))
+GT_DECLARE(0x08981718u, func_08981718, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_08981718_3> entries), (game, out, source, count, entries))
 GT_DECLARE(0x08981810u, func_08981810, Word, (Game &game, u32 result, u32 a1, u32 mode, Ptr<Object_08981438_3> source_holder), (game, result, a1, mode, source_holder))
 GT_DECLARE(0x08981904u, func_08981904, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source), (game, holder, key, mode, source))
 GT_DECLARE(0x08981A28u, func_08981A28, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder), (game, out, source, mode, holder))

@@ -644,9 +644,9 @@ GT_FUNCTION(0x08ADF460u, func_08ADF460, Word, (Game &game, u32 a, u32 b, u32 c, 
 }
 
 // Forwards three arguments with a fixed id and name.
-GT_FUNCTION(0x08ADF518u, func_08ADF518, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08ADF518u, func_08ADF518, Word, (Game &game, u32 key, u32 fourth, u32 flags, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    return func_08ADEBA0(game, 0x4u, 0xFFFFFFFFu, a0, a1, a2, text_08C91108);
+    return func_08ADEBA0(game, 0x4u, 0xFFFFFFFFu, key, fourth, flags, text_08C91108);
 }
 
 // 0x08ADF83C (a0, f12): found = 0x08ADDD88(a0, 0x08C91130, f12); when it is non-null, 0x08ADF670(found, 0, f12);

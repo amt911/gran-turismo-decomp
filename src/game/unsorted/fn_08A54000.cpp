@@ -647,8 +647,8 @@ GT_FUNCTION(0x08A5657Cu, func_08A5657C, Void, (Game &game, Ptr<Object_08A54104_1
     call_pointer(game, object->f0->f168, {object});
 }
 
-GT_FUNCTION(0x08A5677Cu, func_08A5677C, Word, (Game &game, Ptr<Object_08A54104_1> a0, u32 a1, u32 a2)) {
-    return func_08A5670C(game, a0, a1, a2);
+GT_FUNCTION(0x08A5677Cu, func_08A5677C, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 arg1, u32 arg2)) {
+    return func_08A5670C(game, self, arg1, arg2);
 }
 
 GT_FUNCTION(0x08A567FCu, func_08A567FC, Word, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08A56504_1> a1, u32 a2)) {
@@ -718,15 +718,15 @@ GT_FUNCTION(0x08A56E8Cu, func_08A56E8C, Word, (Game &game, Ptr<Object_08A54104_1
     return out;
 }
 
-// 0x08A57784 (a0 = this, a1, a2, a3): the vtable, the two sub-objects at +0x14 and +0x18, and the word a3 at +0x1C.
-GT_FUNCTION(0x08A57784u, func_08A57784, Word, (Game &game, Ptr<Object_08A54104_1> self, Ptr<u32> a1, u32 a2, u32 a3)) {
+// Sets the vtable, builds the two sub-objects at +0x14 and +0x18, and stores the third argument at +0x1C.
+GT_FUNCTION(0x08A57784u, func_08A57784, Word, (Game &game, Ptr<Object_08A54104_1> self, Ptr<u32> first, u32 second, u32 third)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = pointer_cast<Object_08A56CD8_table>(methods_08CB7730);
-    func_08A52A98(game, address_of(self->f14), a1);
-    result = func_08A56010(game, self + 0x18u, a2);
-    self->f1C = a3;
+    func_08A52A98(game, address_of(self->f14), first);
+    result = func_08A56010(game, self + 0x18u, second);
+    self->f1C = third;
     return result;
 }
 
@@ -787,14 +787,14 @@ GT_FUNCTION(0x08A579FCu, func_08A579FC, Void, (Game &game, Ptr<Object_08A54104_1
     func_08A77FF8(game, pointer_cast<Object_08A77FF8>(self));
 }
 
-// 0x08A57AD4 (a0 = self, a1, a2, a3): as 0x08A5DE78, with the incoming a1 passed to the constructor.
-GT_FUNCTION(0x08A57AD4u, func_08A57AD4, Word, (Game &game, Ptr<u32> self, Ptr<u32> a1, u32 a2, u32 a3)) {
+// A new 0x20-byte object built by func_08A57714, handed in a stack word to func_08A76AB4.
+GT_FUNCTION(0x08A57AD4u, func_08A57AD4, Word, (Game &game, Ptr<u32> self, Ptr<u32> first, u32 second, u32 third)) {
     GT_FRAME(0x30u);
-    const u32 sp = frame.at(0u);
-    const Ptr<Object_08A54104_1> block = func_08A5BC20(game, 0x20u, 4u);
-    func_08A57714(game, block, a1, a2, a3);
-    put(game, sp, block);
-    return func_08A76AB4(game, self, sp);
+    const u32 slot = frame.at(0u);
+    const Ptr<Object_08A54104_1> object = func_08A5BC20(game, 0x20u, 4u);
+    func_08A57714(game, object, first, second, third);
+    put(game, slot, object);
+    return func_08A76AB4(game, self, slot);
 }
 
 // 0x08A57EE0 (a0 = object): vtable 0x08CD2100; if the hook at +0x14 is set, v0 = the member at +0xC and, when that is

@@ -71,15 +71,15 @@ using namespace structured;
 using namespace st_0881AC4C;
 
 // Calls 0x0881AB64 with the object and the address of its field +0x34.
-GT_FUNCTION(0x0881AC4Cu, func_0881AC4C, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 a2, Ptr<Object_0881A880> a3, u32 a4)) {
+GT_FUNCTION(0x0881AC4Cu, func_0881AC4C, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 key, Ptr<Object_0881A880> tag, u32 extra)) {
     GT_FRAME(0x10u);
-    func_0881AB64(game, object, address_of(object->f34), a2, a3, a4);
+    func_0881AB64(game, object, address_of(object->f34), key, tag, extra);
 }
 
 // The 8-byte entry at collection + 0x354 of the favourite index of the collection, or null when that index is negative.
-GT_FUNCTION(0x0881AEC8u, CarCollection_get_favorite, Word, (Game &game, Ptr<Object_0881A880> collection, u32 a1, u32 a2, u32 a3, u32 a4)) {
+GT_FUNCTION(0x0881AEC8u, CarCollection_get_favorite, Word, (Game &game, Ptr<Object_0881A880> collection, u32 first, u32 wanted_key1, u32 wanted_key2, u32 wanted_value)) {
     GT_FRAME(0x10u);
-    const s32 index = signed_of(CarCollection_get_index_favorite(game, collection, a1, a2, a3, a4));
+    const s32 index = signed_of(CarCollection_get_index_favorite(game, collection, first, wanted_key1, wanted_key2, wanted_value));
     return index < 0 ? 0u : collection + static_cast<u32>(index) * 8u + 0x354u;
 }
 

@@ -94,16 +94,16 @@ GT_FUNCTION(0x08869E84u, func_08869E84, Word, (Game &game, Ptr<Object_08869D04> 
     return result != 0u ? 1u : 0u;
 }
 
-// Forwards to 0x0886B47C on the member at +0x4238 of the object held at a0+4, with a2 cut to a byte.
-GT_FUNCTION(0x08869F34u, func_08869F34, Word, (Game &game, Ptr<Object_08869F34> a0, u32 a1, u32 a2)) {
-    const u32 member = a0->f4 + 0x4238u;
-    return func_0886B47C(game, member, a1, a2 & 0xFFu);
+// Forwards to 0x0886B47C on the member at +0x4238 of the object held at holder+4, with `value` cut to a byte.
+GT_FUNCTION(0x08869F34u, func_08869F34, Word, (Game &game, Ptr<Object_08869F34> holder, u32 index, u32 value)) {
+    const u32 member = holder->f4 + 0x4238u;
+    return func_0886B47C(game, member, index, value & 0xFFu);
 }
 
-// Forwards to 0x0886B4FC on the member at +0x4238 of the object held at a0+4, with a2 cut to a halfword.
-GT_FUNCTION(0x08869F64u, func_08869F64, Void, (Game &game, Ptr<Object_08869D04> a0, u32 a1, u32 a2)) {
-    const Ptr<Object_0886AF24> member = address_of(a0->f4->f4238);
-    func_0886B4FC(game, member, a1, a2 & 0xFFFFu);
+// Forwards to 0x0886B4FC on the member at +0x4238 of the object held at holder+4, with `second` cut to a halfword.
+GT_FUNCTION(0x08869F64u, func_08869F64, Void, (Game &game, Ptr<Object_08869D04> holder, u32 first, u32 second)) {
+    const Ptr<Object_0886AF24> member = address_of(holder->f4->f4238);
+    func_0886B4FC(game, member, first, second & 0xFFFFu);
 }
 
 // Constructs the object in a0: vtable, the handle for id 0x4244 at +4, and at +8 the static object at 0x08D752D8,

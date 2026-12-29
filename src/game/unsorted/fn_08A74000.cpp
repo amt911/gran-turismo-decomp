@@ -420,11 +420,11 @@ GT_FUNCTION(0x08A758BCu, func_08A758BC, Void, (Game &game, u32 self, u32 x, Ptr<
     func_08A982BC(game, self, frame.at(0u));
 }
 
-GT_FUNCTION(0x08A7593Cu, func_08A7593C, Word, (Game &game, u32 self, u32 a1, Ptr<Object_08808D54> a2, u32 a3)) {
+GT_FUNCTION(0x08A7593Cu, func_08A7593C, Word, (Game &game, u32 self, u32 holder, Ptr<Object_08808D54> name, u32 argument)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08A7531C> block = func_08A5BC20(game, 0x1Cu, 4u);
-    func_08A75738(game, block, a1, a2, a3);
-    put(game, frame.at(0u), block);
+    const Ptr<Object_08A7531C> object = func_08A5BC20(game, 0x1Cu, 4u);
+    func_08A75738(game, object, holder, name, argument);
+    put(game, frame.at(0u), object);
     return func_08A982BC(game, self, frame.at(0u));
 }
 
