@@ -17,13 +17,13 @@ nothing goes in that the chip cannot do.
 
 ## What was measured (2026-12-28)
 
-**Drawing.** All the code that writes commands of the chip is one library that came with the game, at `08B52000`–`08B5A000`.
+**Drawing.** All the code that writes commands of the chip is one library that came with the game, at `08B52000`–`08B5A900`. (Counted again on 2026-12-29 from the jumps of the program: the first count, from the sources, missed some.)
 
 | | |
 | --- | --- |
-| Functions of the library | 368 (28 KB), all decompiled |
-| Its functions that the rest of the game calls | 166, from 857 places in 171 functions |
-| The most used | `08B54FB8` and `08B58874`, switch a state on and off (156 places); the current matrix (`08B568DC`, `08B56940`…); the leaf that draws a mesh (`08B550A8`) |
+| Functions of the library | 389, all decompiled |
+| Its functions that the rest of the game calls | 174, from 962 places in 188 functions |
+| The most used | `08B54FB8` and `08B58874`, switch a state on and off (175 places); one field of the texture's state (`08B55AAC`); the current matrix (`08B56A00`, `08B569A0`, `08B56940`) |
 | Commands that are not written by code | the meshes in `GT.VOL` are themselves lists of commands, drawn with a jump into them |
 
 **The system.** 329 functions of 36 libraries, called from 760 places in 351 functions.
@@ -40,7 +40,7 @@ nothing goes in that the chip cannot do.
 
 ## Approaches for the drawing
 
-1. **Cut at the library's 166 functions** (recommended). They become `include/gt/render/`: names, types, one class that keeps the state. The game calls
+1. **Cut at the library's 174 functions** (recommended). They become `include/gt/render/`: names, types, one class that keeps the state. The game calls
    it, and behind it there are backends. It is the narrowest place there is, and the calls already are one command or a few.
 2. **Cut higher**, at "draw this car", "draw this track". More speed and more freedom, but there is no way to compare with the original call by call, and a
    PSP backend would be written twice. The user's rule leaves it out. A mod can still build it on top.
@@ -55,7 +55,7 @@ nothing goes in that the chip cannot do.
 - Mechanical, by a tool, as with the calls between functions. The two forms of the game do the same calls in the same order, and the traces already compare that.
 
 ### Step 2: the renderer by name
-- The 166 functions get a name each **from the command they write**, which is the evidence: `0x21` is blending on or off, `0x3A` the world matrix.
+- The 174 functions get a name each **from the command they write**, which is the evidence: `0x21` is blending on or off, `0x3A` the world matrix.
 - The state that the library keeps (`08D6CE00`) becomes a C++ class with named fields.
 - **Backend 1, `PspLists`**: what the library does today, the same words in the same order. It is the reference, and it is what a PSP version uses.
 
