@@ -16,9 +16,11 @@
 #include "ge_renderer.hpp"
 
 #include <array>
+#include <bit>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <set>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -98,6 +100,20 @@ struct Seen {
     bool operator==(const Seen &) const = default;
 };
 
+constexpr u32 kLit = 0x000122u, kShiny = 0x000130u;  // with a normal: halfword coordinates; or none, and a colour of 16 bits
+lcs::GeTransformState place;                          // where the model and the camera are
+
+u32 float24(float value) { return std::bit_cast<u32>(value) >> 8u; }
+
+// One light with a direction, and, for what shines, the coordinates of the texture out of the normals and two lights.
+void light(std::array<u32, 256> &commands, bool shines) {
+    commands[0x17u] = commands[0x18u] = 1u;
+    commands[0x57u] = commands[0x56u] = 0xC0B0A0u, commands[0x54u] = 0x101010u, commands[0x5Cu] = 0x202020u, commands[0x5Du] = 0xFFu;
+    commands[0x63u] = float24(0.5f), commands[0x64u] = float24(0.25f), commands[0x65u] = float24(1.0f);
+    commands[0x90u] = 0xF0E0D0u, commands[0x66u] = float24(-1.0f), commands[0x67u] = float24(0.5f);
+    if (shines) commands[0xC0u] = 2u, commands[0xC1u] = 1u << 8u;
+}
+
 std::array<u32, 256> start(u32 type, u32 material) {
     std::array<u32, 256> commands{};
     commands[0x12u] = type, commands[0x55u] = material, commands[0x58u] = 0xFFu, commands[0x9Du] = 512u, commands[0x50u] = 1u;
@@ -107,7 +123,6 @@ std::array<u32, 256> start(u32 type, u32 material) {
 // Draws the list as the reader does (host/gt_ge_exec.cpp): each word, and after a strip what follows it at once, when `groups`.
 Seen play(psprecomp::GuestMemory &memory, std::array<u32, 256> commands, std::uint64_t revision, bool groups) {
     card.clear(), indices.clear();
-    const lcs::GeTransformState transform{};
     u32 vertices = kVertices;
     for (u32 pc = kList;;) {
         const u32 word = memory.load32(pc), command = word >> 24u, data = word & 0xFFFFFFu;
@@ -117,9 +132,9 @@ Seen play(psprecomp::GuestMemory &memory, std::array<u32, 256> commands, std::ui
         if (command != 4u) continue;
         lcs::GeRenderStats stats{};
         std::string error;
-        check(lcs::render_ge_primitive(memory, commands, transform, vertices, 0u, data, stats, error, 1u, revision, revision, revision), "a strip is drawn: " + error);
+        check(lcs::render_ge_primitive(memory, commands, place, vertices, 0u, data, stats, error, 1u, revision, revision, revision), "a strip is drawn: " + error);
         vertices = stats.next_vertex_address;
-        if (groups) pc += 4u * lcs::ge_renderer_following_strips(memory, commands, pc, vertices, revision);
+        if (groups) pc += 4u * lcs::ge_renderer_following_strips(memory, commands, pc, vertices, revision, place);
     }
     return {card, indices, commands, vertices};
 }
@@ -140,7 +155,8 @@ int main() {
     const auto strip = [](u32 count) { return 0x04040000u | count; };
     const auto level = [](u32 value) { return 0xC8000000u | value; };
     const auto both = [&](const std::string &what, u32 type = kColoured, u32 material = 0x102030u) {
-        const auto commands = start(type, material);
+        auto commands = start(type, material);
+        if (type == kLit || type == kShiny) light(commands, type == kShiny);
         const Seen alone = play(memory, commands, ++revision, false);
         const int before = appended;
         const Seen first = play(memory, commands, ++revision, true), again = play(memory, commands, ++revision, true);
@@ -168,6 +184,28 @@ int main() {
     both("the colour of the material", kPlain, 0x102030u);
     both("another colour, with the same bytes", kPlain, 0x405060u);
     both("the same bytes with the colour in the vertices", kColoured);
+
+    // What has lights: its colours change with the place of the model, and it goes at once all the same.
+    place.world = {1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f};
+    const auto colours = [] {
+        std::set<u32> all;
+        for (const Vertex &v : card) all.insert(std::get<5>(v));
+        return all;
+    };
+    const auto numbers = [] {
+        std::set<float> all;
+        for (const Vertex &v : card) all.insert(std::get<3>(v));
+        return all;
+    };
+    check(both("a model with a light", kLit) == 2, "one with a light goes at once");
+    const auto before_turning = colours();
+    check(before_turning.size() > 8u, "each vertex has its light: " + std::to_string(before_turning.size()));
+    place.world = {0.0f, 1.0f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 3.0f, 0.0f, 0.0f};
+    both("the same one, turned", kLit);
+    check(colours() != before_turning, "the light falls on another side");
+    check(both("one that shines", kShiny) == 2, "one that shines goes at once");
+    check(numbers().size() > 8u, "each vertex has its place in the reflection: " + std::to_string(numbers().size()));
+    both("a coloured one after it", kColoured);
 
     full = true;
     asked = 0;

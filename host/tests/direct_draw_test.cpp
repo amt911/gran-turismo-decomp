@@ -60,7 +60,7 @@ void flush_ge_deferred_rasterization(psprecomp::GuestMemory &) {}
 void ge_renderer_forget_content_hashes() noexcept {}
 void ge_gpu_backend_note_guest_write(u32, u32) noexcept {}
 void lcs_set_ge_command(u32) {}
-u32 ge_renderer_following_strips(const psprecomp::GuestMemory &, std::array<u32, 256> &, u32, u32 &, std::uint64_t) { return 0u; }
+u32 ge_renderer_following_strips(const psprecomp::GuestMemory &, std::array<u32, 256> &, u32, u32 &, std::uint64_t, const GeTransformState &) { return 0u; }
 }  // namespace lcs
 namespace gt::texture_dump {
 bool enabled() noexcept { return false; }

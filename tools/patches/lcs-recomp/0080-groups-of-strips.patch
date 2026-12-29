@@ -3,7 +3,20 @@ the same byte by byte. A race sends 15,496 strips a picture, of 1,305 different 
 
 --- a/lcs/host/ge_renderer.cpp
 +++ b/lcs/host/ge_renderer.cpp
-@@ -5174,7 +5174,7 @@
+@@ -4313,6 +4313,12 @@
+     GeGpuDrawDescriptor draw{};
+     GeGpuHardwareTransform hw{};
+     Color material{};
++    // GT patch 0080: a strip with lights or with coordinates out of its normals. Its vertices are worked out one by one (decode_model_vertex_for_gpu), but
++    // the ones that follow it can go with it to the card.
++    bool worked_out{};
++    bool lighting{};
++    PreparedLighting lights{};
++    std::uint32_t uv_generation{};
+ };
+ 
+ FastStripCache &fast_strip_cache() noexcept {
+@@ -5174,7 +5180,7 @@
                  job.submit == HwDrawJob::Submit::Indexed && !layout.through && layout.morph_count == 1u &&
                  layout.weight_type == 0u && layout.normal_type == 0u && layout.position_type != 0u &&
                  !lighting_on && uv_generation == 0u && !flat_shading && contiguous_raw != nullptr && count >= 3u &&
@@ -12,7 +25,31 @@ the same byte by byte. A race sends 15,496 strips a picture, of 1,305 different 
              const std::uint64_t write_clock = entry_clock;
              if (fastpath_verify_enabled() && strip_eligible && fast.eligible && fast.revision == draw_state_revision &&
                  fast.layout_type == layout.type && fast.dual_pass == g_dual_pass && fast.write_clock == write_clock) {
-@@ -5467,6 +5467,162 @@
+@@ -5206,7 +5212,22 @@
+                                  int(check_indices == job.triangle_indices), int(check_draw == general_draw),
+                                  int(std::memcmp(&check_hw, &general_hw, sizeof check_hw) == 0));
+             }
+-            if (strip_eligible) {
++            const bool strip_worked_out = !strip_eligible && fast_candidate && !indexed && job.submit == HwDrawJob::Submit::Indexed && !layout.through &&
++                layout.morph_count == 1u && layout.weight_type == 0u && layout.position_type != 0u && !flat_shading && contiguous_raw != nullptr &&
++                count >= 3u && fast_0115_raw == nullptr && (!effective_draw.texture_enabled || sampled_texture_ready);
++            fast.worked_out = strip_worked_out;
++            if (strip_worked_out) {
++                fast.eligible = false;
++                fast.revision = draw_state_revision;
++                fast.write_clock = write_clock;
++                fast.layout_type = layout.type;
++                fast.dual_pass = g_dual_pass;
++                std::memcpy(static_cast<void *>(&fast.draw), &effective_draw, sizeof effective_draw);
++                fast.hw = hw;
++                fast.lighting = cpu_lighting_effective;
++                if (cpu_lighting_effective) fast.lights = prepared_lighting;
++                fast.uv_generation = uv_generation;
++            } else if (strip_eligible) {
+                 fast.eligible = true;
+                 fast.revision = draw_state_revision;
+                 fast.write_clock = write_clock;
+@@ -5467,6 +5488,192 @@
                   data24(commands[0xDFu]), passes, total, bit7);
  }
  
@@ -64,7 +101,10 @@ the same byte by byte. A race sends 15,496 strips a picture, of 1,305 different 
 +    return end;
 +}
 +
-+void build_group(StripGroup &group, const std::array<std::uint32_t, 256> &commands, const FastStripCache &fast, const VertexLayout &layout) {
++// Whether the vertices could be worked out.
++bool build_group(StripGroup &group, const psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands, const FastStripCache &fast,
++                 const VertexLayout &layout, const GeTransformState &place, std::uint32_t vertex_address, const std::uint8_t *words, std::size_t bytes,
++                 const std::uint8_t *raw) {
 +    static thread_local std::vector<GeGpuVertex> vertices;
 +    static thread_local std::vector<std::uint32_t> indices;
 +    GeGpuStrips &strips = group.strips;
@@ -72,18 +112,30 @@ the same byte by byte. A race sends 15,496 strips a picture, of 1,305 different 
 +    strips.finite = true;
 +    group.level_words.push_back(0u);
 +    std::uint32_t level = 0u;
-+    const std::uint8_t *raw = group.raw.data();
-+    for (std::size_t at = 0u; at < group.words.size(); at += 4u) {
-+        const std::uint32_t word = word_at(group.words.data() + at), count = word & 0xFFFFu;
++    for (std::size_t at = 0u; at < bytes; at += 4u) {
++        const std::uint32_t word = word_at(words + at), count = word & 0xFFFFu;
 +        if (word >> 24u == 0xC8u) {
 +            auto which = std::find(group.level_words.begin() + 1, group.level_words.end(), data24(word));
 +            if (which == group.level_words.end()) which = group.level_words.insert(which, data24(word));
 +            level = static_cast<std::uint32_t>(which - group.level_words.begin());
 +            continue;
 +        }
-+        GeGpuDrawDescriptor draw;
-+        GeGpuHardwareTransform hw;
-+        fast_strip_inputs(fast, commands, layout, raw, count, draw, hw, vertices, indices);
++        if (fast.worked_out) {
++            static thread_local std::string error;
++            vertices.resize(count);
++            for (std::uint32_t n = 0u; n < count; ++n) {
++                const std::uint32_t offset = n * layout.stride;
++                if (!decode_model_vertex_for_gpu(memory, vertex_address + offset, layout, place, commands, fast.lighting, fast.lighting ? &fast.lights : nullptr,
++                                                 fast.uv_generation, vertices[n], error, raw + offset))
++                    return false;
++            }
++            indices.clear();
++            for (std::uint32_t n = 0u; n + 2u < count; ++n) indices.insert(indices.end(), {n + (n & 1u), n + 1u - (n & 1u), n + 2u});
++        } else {
++            GeGpuDrawDescriptor draw;
++            GeGpuHardwareTransform hw;
++            fast_strip_inputs(fast, commands, layout, raw, count, draw, hw, vertices, indices);
++        }
 +        const std::uint32_t first = static_cast<std::uint32_t>(strips.vertices.size());
 +        strips.parts.push_back({first, count, level});
 +        for (const GeGpuVertex &v : vertices) {
@@ -95,16 +147,18 @@ the same byte by byte. A race sends 15,496 strips a picture, of 1,305 different 
 +        }
 +        for (const std::uint32_t index : indices) strips.indices.push_back(first + index);
 +        raw += static_cast<std::size_t>(count) * layout.stride;
++        vertex_address += count * layout.stride;
 +    }
++    return true;
 +}
 +
 +}  // namespace
 +
 +std::uint32_t ge_renderer_following_strips(const psprecomp::GuestMemory &memory, std::array<std::uint32_t, 256> &commands, std::uint32_t list,
-+                                           std::uint32_t &vertex_address, std::uint64_t draw_state_revision) {
++                                           std::uint32_t &vertex_address, std::uint64_t draw_state_revision, const GeTransformState &place) {
 +    // The same conditions as a strip of the fast path (patch 0049): the draw before had this state, and nothing that it read has changed.
 +    const FastStripCache &fast = fast_strip_cache();
-+    if (!strip_groups_enabled() || !fastpath_enabled() || fastpath_verify_enabled() || draw_state_revision == 0u || !fast.eligible ||
++    if (!strip_groups_enabled() || !fastpath_enabled() || fastpath_verify_enabled() || draw_state_revision == 0u || !(fast.eligible || fast.worked_out) ||
 +        fast.revision != draw_state_revision || fast.dual_pass != g_dual_pass || g_dual_pass != DualPass::None ||
 +        g_frameskip.load(std::memory_order_relaxed) || !ge_gpu_backend_active() || fast.write_clock != ge_gpu_backend_write_clock())
 +        return 0u;
@@ -116,37 +170,50 @@ the same byte by byte. A race sends 15,496 strips a picture, of 1,305 different 
 +    static thread_local struct { std::uint32_t begin, end; std::uint64_t revision; } refused{};
 +    if (refused.revision == draw_state_revision && list > refused.begin && list < refused.end) return 0u;
 +
-+    const auto found = strip_groups().find(list);
-+    StripGroup *group = found == strip_groups().end() ? nullptr : &found->second;
-+    const auto same = [&memory](std::uint32_t address, const std::vector<std::uint8_t> &bytes) {
-+        const std::uint8_t *now = memory.raw_pointer(address, bytes.size());
-+        return now != nullptr && std::memcmp(now, bytes.data(), bytes.size()) == 0;
-+    };
-+    if (group != nullptr && group->changes >= kChangesAlways && ++group->changes < kChangesAlways + kTryAgain) return 0u;
-+    if (group == nullptr || group->layout_type != layout.type || group->material != material || !same(list, group->words) || !same(vertex_address, group->raw)) {
++    const auto look = [&](const std::uint8_t *&words, std::size_t &bytes, const std::uint8_t *&raw, std::uint32_t &vertices) {
 +        const std::size_t most = std::min<std::size_t>(kLongestGroup * 4u, 0x1000u - (list & 0xFFFu));  // a piece of a page is always there
-+        const std::uint8_t *words = memory.raw_pointer(list, most);
-+        std::uint32_t vertices = 0u;
-+        const std::size_t bytes = words == nullptr ? 0u : length_of_group(words, most, vertices);
-+        const std::uint8_t *raw = bytes == 0u ? nullptr : memory.raw_pointer(vertex_address, static_cast<std::size_t>(vertices) * layout.stride);
-+        if (raw == nullptr) return 0u;
-+        static thread_local std::size_t kept = 0u;
-+        if (group == nullptr) {
-+            if (kept + vertices > kMostGroupVertices) strip_groups().clear(), kept = 0u;
-+            group = &strip_groups()[list];
-+        } else {
-+            if (group->changes >= kChangesAlways) group->changes = kChangesAlways - 1u;
-+            ++group->changes;
-+            kept -= group->strips.vertices.size();
-+        }
-+        kept += vertices;
-+        group->words.assign(words, words + bytes);
-+        group->raw.assign(raw, raw + static_cast<std::size_t>(vertices) * layout.stride);
-+        group->layout_type = layout.type;
-+        group->material = material;
-+        build_group(*group, commands, fast, layout);
++        words = memory.raw_pointer(list, most);
++        bytes = words == nullptr ? 0u : length_of_group(words, most, vertices);
++        raw = bytes == 0u ? nullptr : memory.raw_pointer(vertex_address, static_cast<std::size_t>(vertices) * layout.stride);
++        return raw != nullptr;
++    };
++    const std::uint8_t *words = nullptr, *raw = nullptr;
++    std::size_t bytes = 0u;
++    std::uint32_t vertices = 0u;
++    static thread_local StripGroup worked_out;  // what has lights changes with the place of the model: it is not kept
++    StripGroup *group = &worked_out;
++    if (fast.worked_out) {
++        if (!look(words, bytes, raw, vertices) || !build_group(worked_out, memory, commands, fast, layout, place, vertex_address, words, bytes, raw)) return 0u;
 +    } else {
-+        group->changes = 0u;
++        const auto found = strip_groups().find(list);
++        group = found == strip_groups().end() ? nullptr : &found->second;
++        const auto same = [&memory](std::uint32_t address, const std::vector<std::uint8_t> &kept) {
++            const std::uint8_t *now = memory.raw_pointer(address, kept.size());
++            return now != nullptr && std::memcmp(now, kept.data(), kept.size()) == 0;
++        };
++        if (group != nullptr && group->changes >= kChangesAlways && ++group->changes < kChangesAlways + kTryAgain) return 0u;
++        if (group == nullptr || group->layout_type != layout.type || group->material != material || !same(list, group->words) || !same(vertex_address, group->raw)) {
++            if (!look(words, bytes, raw, vertices)) return 0u;
++            static thread_local std::size_t kept = 0u;
++            if (group == nullptr) {
++                if (kept + vertices > kMostGroupVertices) strip_groups().clear(), kept = 0u;
++                group = &strip_groups()[list];
++            } else {
++                if (group->changes >= kChangesAlways) group->changes = kChangesAlways - 1u;
++                ++group->changes;
++                kept -= group->strips.vertices.size();
++            }
++            kept += vertices;
++            group->words.assign(words, words + bytes);
++            group->raw.assign(raw, raw + static_cast<std::size_t>(vertices) * layout.stride);
++            group->layout_type = layout.type;
++            group->material = material;
++            (void)build_group(*group, memory, commands, fast, layout, place, vertex_address, words, bytes, raw);
++        } else {
++            group->changes = 0u;
++        }
++        words = group->words.data(), bytes = group->words.size();
++        vertices = static_cast<std::uint32_t>(group->strips.vertices.size());
 +    }
 +    const std::uint32_t before = commands[0xC8u];
 +    group->level_words.front() = data24(before);
@@ -160,16 +227,16 @@ the same byte by byte. A race sends 15,496 strips a picture, of 1,305 different 
 +    GeGpuHardwareTransform transform = fast.hw;
 +    transform.primitive = 3u;  // strips go as a list of triangles (fast_strip_inputs)
 +    if (!ge_gpu_backend_append_strips(fast.draw, transform, group->strips, levels)) {
-+        refused = {list, list + static_cast<std::uint32_t>(group->words.size()), draw_state_revision};
++        refused = {list, list + static_cast<std::uint32_t>(bytes), draw_state_revision};
 +        return 0u;
 +    }
-+    for (std::size_t at = 0u; at < group->words.size(); at += 4u) {
-+        const std::uint32_t word = word_at(group->words.data() + at);
++    for (std::size_t at = 0u; at < bytes; at += 4u) {
++        const std::uint32_t word = word_at(words + at);
 +        commands[word >> 24u] = data24(word);
 +    }
-+    vertex_address += static_cast<std::uint32_t>(group->raw.size());
++    vertex_address += vertices * layout.stride;
 +    g_fastpath_draws.fetch_add(group->strips.parts.size(), std::memory_order_relaxed);
-+    return static_cast<std::uint32_t>(group->words.size() / 4u);
++    return static_cast<std::uint32_t>(bytes / 4u);
 +}
 +
  bool render_ge_primitive(psprecomp::GuestMemory &memory,
@@ -185,7 +252,7 @@ the same byte by byte. A race sends 15,496 strips a picture, of 1,305 different 
 +// card at once. Gives how many words were done, 0 for none; `commands` and `vertex_address` are left as those words leave them. The group is kept, and used
 +// again while the words and the vertices in the memory are the same, byte by byte.
 +std::uint32_t ge_renderer_following_strips(const psprecomp::GuestMemory &memory, std::array<std::uint32_t, 256> &commands, std::uint32_t list,
-+                                           std::uint32_t &vertex_address, std::uint64_t draw_state_revision);
++                                           std::uint32_t &vertex_address, std::uint64_t draw_state_revision, const GeTransformState &transform);
  std::uint64_t ge_renderer_fastpath_draws() noexcept;
  std::uint64_t ge_renderer_fastpath_verified() noexcept;
  std::uint64_t ge_renderer_fastpath_mismatches() noexcept;
