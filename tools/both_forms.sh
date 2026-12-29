@@ -50,7 +50,7 @@ play() { # NAME BUILD LATE ROUTE: the first press of the script LATE vblanks lat
     mkdir -p "$d/save"
     awk -F: -v OFS=: -v late="$3" '!done && /^[0-9]+:/ { $1 += late; done = 1 } 1' "config/pad_routes/$4.pad" > "$d/script.pad"
     [ "$4" != race ] || echo ",600:CROSS:2400" >> "$d/script.pad"  # the route ends at the start of the race: here the car also drives
-    case $4 in save_*) cp -rL game_files/UCES01245-GAMEDAT "$d/save/" ;; esac
+    case $4 in save_* | perf_*) cp -rL game_files/UCES01245-GAMEDAT "$d/save/" ;; esac
     local card=()
     if [ "$program" = gt_play ]; then
         printf '[Rendering]\nBackend=Vulkan\nNativeGE=true\nInternalResolutionMode=Scale\nInternalScale=1\n' > "$d/card.ini"

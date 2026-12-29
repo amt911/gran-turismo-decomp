@@ -193,3 +193,15 @@ def test_the_same_program_with_lists_and_without(card: Path) -> None:
 def test_without_lists_only_with_the_graphics_card(tree: Path) -> None:
     done = compare(tree, GT_FORMS_DIRECT="1")
     assert done.returncode == 2 and "gt_play" in done.stdout
+
+
+@pytest.mark.parametrize(("route", "has"), [("garage", False), ("save_garage", True), ("perf_race", True)])
+def test_the_routes_that_need_the_saved_game_have_it(tree: Path, route: str, has: bool) -> None:
+    saved = tree / "game_files" / "UCES01245-GAMEDAT"
+    saved.mkdir(parents=True)
+    (saved / "PARAM.SFO").write_text("x")
+    shutil.copy(tree / "config/pad_routes/garage.pad", tree / f"config/pad_routes/{route}.pad") if route != "garage" else None
+    done = subprocess.run(["bash", str(tree / "tools" / "both_forms.sh"), route], env={**os.environ, "PATH": f"{tree / 'bin'}:{os.environ['PATH']}"},
+                          text=True, capture_output=True, timeout=60)
+    out = Path(done.stdout.split("logs and dumps: ")[1].splitlines()[0])
+    assert (out / f"first.{route}" / "save" / "UCES01245-GAMEDAT" / "PARAM.SFO").is_file() is has
