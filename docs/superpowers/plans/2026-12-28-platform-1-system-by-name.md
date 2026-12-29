@@ -115,4 +115,5 @@ inline s32 close(Game &game, s32 file) { return signed_of(call_address(game, stu
 
 - [x] The spec's results, `docs/agents/decomp-workflow.md` (how to call the system in new code), FINDINGS; the wrong names that this corrects in comments
   (`0x08C7A8B0` is `sceKernelLockLwMutex`, not `sceKernelLockMutex`; `0x08C7B158` is `sceUsbStop`).
-- [ ] Self-review as a separate pass (no subagents: modo eficiente), pull request with a manual test plan, full verdict.
+- [x] Self-review as a separate pass (no subagents: modo eficiente), pull request with a manual test plan, full verdict.
+  The review found that `tools.host_answers`, on main since #1641, still read the table that this branch deletes: a merge without conflicts that did not work.
