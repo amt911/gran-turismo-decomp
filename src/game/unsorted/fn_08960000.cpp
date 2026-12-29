@@ -159,7 +159,7 @@ GT_FUNCTION(0x089612E4u, func_089612E4, Word, (Game &game, Ptr<Object_089612E4> 
 }
 
 // func_089613A8(list, key, flag): in the circular list at list (next at +0, entries {key +8, flag byte +0xC}), the entry
-// with key gets its flag OR-ed with flag (stored as 0/1); when there is none a 0x10-byte node from func_08B35DA0 gets
+// with key gets its flag OR-ed with flag (stored as 0/1); when there is none a 0x10-byte node from gt_libc_malloc gets
 // {key, flag & 0xFF} and func_08B5C078(node, list) links it.
 GT_FUNCTION(0x089613A8u, func_089613A8, Void, (Game &game, Ptr<Object_089613A8> list, Ptr<Object_088FC214_1> key, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;

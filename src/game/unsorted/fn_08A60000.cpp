@@ -800,7 +800,7 @@ GT_FUNCTION(0x08A62C54u, func_08A62C54, Void, (Game &game, Ptr<Object_08A61584> 
 // func_08A62DC8(vm, holder, self_value, argc, argv): the script VM calls the function in `holder` (its first word).
 // A 0x24-byte call frame (vtable D_08CD36C0, allocate_memory) keeps the VM's state: +0x30 code, +0x34 function, +0x38,
 // +0x3C locals, +0x48 stack mark, +0x18, and two empty strings. The VM then takes the function (+0x30 = its code
-// object +0x14 when that has a +4, else 0; +0x34 = the function, func_08A5BA28), func_08A61DD4(vm, 0), new locals
+// object +0x14 when that has a +4, else 0; +0x34 = the function, gt_core_object_retain), func_08A61DD4(vm, 0), new locals
 // func_08A72818(code+0x18, captures, code+0x14, code+0x10) at +0x3C, depth +0x40 + 1, stack mark +0x48 and an empty
 // result at +0x4C (Holder_make_empty). Each parameter (12-byte entries at function+0x18: +4 the local's index, +8 the
 // default) gets its argument (func_08A84910(value, parameter, &argument, &scratch), func_08A729A4(locals, index,

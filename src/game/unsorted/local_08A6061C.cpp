@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A6069Cu, func_08A6069C, Void, (Game &game, u32 self, u32 out, u3
     held_value_op(game, self, out, holder, with_words<func_08A5FA8C>, [](u32 a, u32 b) { return a | b; });
 }
 
-// func_08A867C8(this, holder *out, _, holder): out = an int value (func_08A85B1C) of this's +0x14 shifted left by the held object's
+// func_08A867C8(this, holder *out, _, holder): out = an int value (adhoc_new_integer_object) of this's +0x14 shifted left by the held object's
 // virtual +0x4C.
 GT_FUNCTION(0x08A867C8u, func_08A867C8, Void, (Game &game, u32 self, u32 out, u32, u32 holder)) {
     held_value_op(game, self, out, holder, adhoc_new_integer_object, [](u32 a, u32 b) { return a << (b & 31u); });

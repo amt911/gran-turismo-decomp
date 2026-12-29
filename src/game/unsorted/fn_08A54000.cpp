@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A543C8u, func_08A543C8, Word, (Game &game, Ptr<Object_08A530B8> 
 }
 
 // *result (built empty by Holder_make_empty) = func_08A57B54 over the entry the map at a1 + 0x38 finds for a3
-// (func_08C1D1AC; the end is a1 + 0x3C, then nothing more): the entry's object +0x14 (func_08A5BB7C reports
+// (func_08C1D1AC; the end is a1 + 0x3C, then nothing more): the entry's object +0x14 (gt_core_null_object_check reports
 // 0x08CAF594 when null), its word +0x10 plus a base (a2's word +0x1C, or else the word +0xC of the object at a2 + 0x18,
 // 0x08CAF540 reported when null), and a2 + 0x18. Returns result.
 GT_FUNCTION(0x08A54A58u, func_08A54A58, Word, (Game &game, Ptr<Object_08A530B8> result, Ptr<Object_08A54A58_1> owner, Ptr<Object_08A54A58_2> source, u32 key)) {
@@ -621,7 +621,7 @@ GT_FUNCTION(0x08A56450u, func_08A56450, Word, (Game &game, Ptr<Object_08A54104_1
     return self;
 }
 
-// func_08A564C0(this): the virtual +0x168 of the object at +0x14 (func_08A5BB7C(message) when null; tail call).
+// func_08A564C0(this): the virtual +0x168 of the object at +0x14 (gt_core_null_object_check(message) when null; tail call).
 GT_FUNCTION(0x08A564C0u, func_08A564C0, Void, (Game &game, Ptr<Object_08A54104_1> self)) {
     const Ptr<Object_08A56358_result> object = self->f14;
     if (object == 0u) {
@@ -631,7 +631,7 @@ GT_FUNCTION(0x08A564C0u, func_08A564C0, Void, (Game &game, Ptr<Object_08A54104_1
     call_pointer(game, object->f0->f168, {object});
 }
 
-// func_08A5657C(this): the virtual +0x168 of the object at +0x14 (func_08A5BB7C(message) when null; tail call).
+// func_08A5657C(this): the virtual +0x168 of the object at +0x14 (gt_core_null_object_check(message) when null; tail call).
 GT_FUNCTION(0x08A5657Cu, func_08A5657C, Void, (Game &game, Ptr<Object_08A54104_1> self)) {
     const Ptr<Object_08A56358_result> object = self->f14;
     if (object == 0u) {

@@ -375,7 +375,7 @@ GT_FUNCTION(0x08A34EACu, func_08A34EAC, Word, (Game &game, u32 phase, u32 priori
     return 0xFFFFu;
 }
 
-// func_08A34F44(this, name): unless name is 0x08CACEF4 (func_08B35FD8), func_08A3A348(+0x1C, name).
+// func_08A34F44(this, name): unless name is 0x08CACEF4 (gt_libc_strcmp), func_08A3A348(+0x1C, name).
 GT_FUNCTION(0x08A34F44u, func_08A34F44, Void, (Game &game, Ptr<Object_08A34F44> self, Ptr<u8> name)) {
     u32 target;
     {
@@ -514,7 +514,7 @@ GT_FUNCTION(0x08A35694u, MSound_stopStream, Word, (Game &game, u32, u32 source))
                                 }
 }
 
-// func_08A35774(_, a, n, b): with n > 0: func_08A3A9D0(&local, b), a holder made by func_08A354EC(&holder, a) (func_08A5BB7C(message)
+// func_08A35774(_, a, n, b): with n > 0: func_08A3A9D0(&local, b), a holder made by func_08A354EC(&holder, a) (gt_core_null_object_check(message)
 // when null) whose object's +0x1C takes the local; both released.
 GT_FUNCTION(0x08A35774u, func_08A35774, Void, (Game &game, u32, u32 a, u32 count, u32 b)) {
     if (static_cast<s32>(count) <= 0) return;
@@ -556,8 +556,8 @@ GT_FUNCTION(0x08A35978u, func_08A35978, Word, (Game &game, u32 destination, u32 
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// func_08A359DC(this): a holder made by func_08A354EC (func_08A5BB7C(message) when its object is null); unless this is
-// the object's +0x18, func_08A5BAD8(this, the object's +0x18); the holder released (func_08A5B9EC).
+// func_08A359DC(this): a holder made by func_08A354EC (gt_core_null_object_check(message) when its object is null); unless this is
+// the object's +0x18, gt_core_holder_reset(this, the object's +0x18); the holder released (gt_core_holder_destroy).
 GT_FUNCTION(0x08A359DCu, func_08A359DC, Void, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -580,7 +580,7 @@ GT_FUNCTION(0x08A35A40u, func_08A35A40, Void, (Game &game, u32 out, u32 source))
 }
 
 // func_08A35AA4(holder *out, a, n, holder): the target func_08A354EC gives; with n > 0 its float +0x24 takes
-// the held object's (virtual +0x54), else out = func_08A87EEC of it.
+// the held object's (virtual +0x54), else out = adhoc_new_float_object of it.
 GT_FUNCTION(0x08A35AA4u, func_08A35AA4, Void, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_08A35AA4_3> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -670,7 +670,7 @@ GT_FUNCTION(0x08A35EECu, MSound_getEffectCodeList, Void, (Game &game, u32 destin
 
 // 0x08A36104: with two or more entries in the list at a3: the virtual +0xC of entry 0 writes frame+8, that of entry 1 writes frame+0xC;
 // func_08A354EC(frame+4, a1) fills frame+4 and func_08A351B4(*frame+4, frame+8, frame+0xC) takes it (null pointers go through 0x08CACF04).
-// Then func_08A5B9EC releases frame+4, and the two pieces at frame+0xC and frame+8 are released with exchange_and_add and String_free_block
+// Then gt_core_holder_destroy releases frame+4, and the two pieces at frame+0xC and frame+8 are released with exchange_and_add and String_free_block
 // unless they are the empty header 0x08D74FD0.
 GT_FUNCTION(0x08A36104u, MSound_startStream, Void, (Game &game, u32, u32 arg1, s32 count, Ptr<Object_08A36104_3> list)) {
     GT_FRAME(0x20u);

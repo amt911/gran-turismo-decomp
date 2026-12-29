@@ -93,9 +93,9 @@ GT_FUNCTION(0x08C74884u, func_08C74884, Void, (Game &game, u32 ptr)) {
 // --- the length/byte step of a string replace (0x08C74B68) ---------------------------------------------------------------
 // func_08C74B68(self = a0, position = a1, count = a2, inserted = a3): the new length is length + inserted - count; when the
 // capacity is short or the word -4 of the data is positive, func_08C74398(new length, capacity, frame) reallocates and the
-// head [0, position) and the tail [position + count, ..) (one byte inline, else func_08B79A88) move into the new block;
+// head [0, position) and the tail [position + count, ..) (one byte inline, else gt_libc_memcpy) move into the new block;
 // otherwise, with inserted equal to count the tail already sits right, else it moves by (inserted - count) bytes
-// (func_08B79BAC). The old rep is released (empty rep 0x08D77498) and the new length and the terminator byte at
+// (gt_libc_memmove). The old rep is released (empty rep 0x08D77498) and the new length and the terminator byte at
 // 0x08CDBE28 are stored. v0 = data + new length.
 GT_FUNCTION(0x08C74B68u, func_08C74B68, Word, (Game &game, Ptr<Object_08C74B68> self, u32 position, u32 count, u32 inserted)) {
     GT_FRAME(0x30u);

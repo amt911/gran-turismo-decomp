@@ -356,7 +356,7 @@ GT_FUNCTION(0x08957478u, func_08957478, Void, (Game &game, Ptr<Object_0893C2C0> 
     }
 }
 
-// func_089AE690(out, unused, count, args): out is assigned a value object built from the arguments. count == 2:
+// MRenderContext_translate(out, unused, count, args): out is assigned a value object built from the arguments. count == 2:
 // func_089A354C(frame +0x40, args) fills a string; with args->+4 == 0 the value is the literal 0x08C8C74C (String_from_text +
 // StringObject_make), else func_08A6C410(frame +0x3C, args + 4) fills a second string, func_089BD608(frame +0x40's object) and
 // func_089B4754(that, +0x3C's object, func_08A6BF80(...)) look something up and, when found, its text becomes the value;
@@ -439,7 +439,7 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
 
 // func_08BB3B64(vector, position, value): the libstdc++ vector<word>::_M_insert_aux with the pool allocator inlined (the
 // allocator of func_08BB6964: state 0x08D75F5C, first-use set-up behind the guard byte 0x08D75F50). With room: the last word
-// is copied one past the end, the end moves and [position, end - 1) is moved up one word (func_08B79BAC) before
+// is copied one past the end, the end moves and [position, end - 1) is moved up one word (gt_libc_memmove) before
 // *position = *value. Full: size words double (a word at the maximum 0x3FFFFFFF, throw_length_error(0x08CA0A48); -4 bytes on
 // overflow); (bytes + 7) / 8 + 1 units are taken from the pool's ring (split or unlinked; a pass without fit asks
 // func_08B2B4D8(0x10, units * 8) for more, records it with func_08BB13D4 and merges it into the ring), the prefix is copied

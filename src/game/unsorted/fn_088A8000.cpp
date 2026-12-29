@@ -1326,7 +1326,7 @@ GT_FUNCTION(0x088AB884u, func_088AB884, Word, (Game &game, Ptr<Object_088AB42C> 
 }
 
 // func_088ABB20(this): constructor — vtable 0x08CC2ED8, +0x3C4 = 1.0, +0x3C8 = 2.0, other members and bytes cleared,
-// func_08B36018(+0x4, 189, 72) and func_08B36018(+0x4C, 189, 72) (tail call).
+// gt_libc_memset(+0x4, 189, 72) and gt_libc_memset(+0x4C, 189, 72) (tail call).
 GT_FUNCTION(0x088ABB20u, func_088ABB20, Void, (Game &game, Ptr<Object_088AB42C> self)) {
     self->f0 = methods_08CC2ED8;
     self->f3C4 = float_of(0x3F800000u);

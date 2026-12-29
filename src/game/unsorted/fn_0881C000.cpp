@@ -85,7 +85,7 @@ GT_FUNCTION(0x0881D2ECu, MCarCollection_setFlg, Word, (Game &game, u32 destinati
     return func_0881AA10(game, handle, static_cast<u32>(count), first_output, second_output);
 }
 
-// func_0881DCA8(this) — like car_collection::MCarCollection_getMyAllCarCount (0x0881D7F0): a holder made by func_0881BD98 (func_08A5BB7C(message) when null), v = func_0881B068(object),
+// MCarCollection_getNewlyGainedCars(this) — like car_collection::MCarCollection_getMyAllCarCount (0x0881D7F0): a holder made by func_0881BD98 (gt_core_null_object_check(message) when null), v = func_0881B068(object),
 // released; a local from func_0881DB64(&local, v) assigned to this and released.
 GT_FUNCTION(0x0881DCA8u, MCarCollection_getNewlyGainedCars, Void, (Game &game, u32 self, u32 receiver)) {
     GT_FRAME(0x20u);
@@ -302,9 +302,9 @@ GT_FUNCTION(0x0881F2D8u, func_0881F2D8, Word, (Game &game, u32 text, u32 source,
     return gt_core_holder_destroy(game, frame.at(0u));
 }
 
-// func_0881F8A8(target, key, count, args): with x = args->+0's and y = args->+4's virtual slot 0x30 (0 when count is below 1
-// / 2; func_08A5BB7C(0x08C98EFC) first for a null object) and r = func_0881B068(w) for the word w of the value object
-// func_0881BD98(temp, key) fills (func_08A5BB7C(0x08C98F48) when 0; destroyed after): func_08A85B1C(temp,
+// MCarCollection_getListupCount(target, key, count, args): with x = args->+0's and y = args->+4's virtual slot 0x30 (0 when count is below 1
+// / 2; gt_core_null_object_check(0x08C98EFC) first for a null object) and r = func_0881B068(w) for the word w of the value object
+// func_0881BD98(temp, key) fills (gt_core_null_object_check(0x08C98F48) when 0; destroyed after): adhoc_new_integer_object(temp,
 // func_0881F5CC(r, 0, x, y)) builds a value object that goes to target.
 GT_FUNCTION(0x0881F8A8u, MCarCollection_getListupCount, Word, (Game &game, u32 target, u32 key, u32 count, Ptr<Object_0881F8A8_3> args)) {
     GT_FRAME(0x30u);

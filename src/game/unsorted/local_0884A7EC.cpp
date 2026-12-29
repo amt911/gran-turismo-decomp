@@ -20,7 +20,7 @@ namespace {
 //  Read: the converted value goes to `get`, the text at sp is built with 0x08A85B1C, 0x08A5BAD8 assigns it over a0 when
 //  a0 is not sp, and the text is released. v0 = the last call's result on that path.
 // `read_path_reloads_a1`: the read path's `lw $source, 0($sp)` sits in the delay slot of the `beq` that skips the output
-// assignment, so source holds the text word on both outcomes (func_0884A7EC). The other callers keep their own source.
+// assignment, so source holds the text word on both outcomes (MRaceParameter_disable_collision). The other callers keep their own source.
 u32 convert_and_assign(Game &game, u32 output, u32 source, s32 mode, u32 holder, u32 set, u32 get, bool flag, bool read_path_reloads_a1 = false) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);

@@ -689,7 +689,7 @@ GT_FUNCTION(0x08893AC8u, func_08893AC8, Void, (Game &game, Ptr<Object_08893AC8> 
     for (const u32 offset : {0x143u, 0x144u, 0x145u, 0x146u, 0x147u}) self->f0[offset] = 0u;
 }
 
-// func_08893B0C(text) -> the index of the first of the 10 strings listed at 0x08CDD054 that func_08B35FD8(text, string)
+// func_08893B0C(text) -> the index of the first of the 10 strings listed at 0x08CDD054 that gt_libc_strcmp(text, string)
 // calls equal (0), or -1.
 GT_FUNCTION(0x08893B0Cu, func_08893B0C, Word, (Game &game, u32, Ptr<u8> text)) {
     constexpr u32 kStrings = table_08CDD054;
@@ -703,7 +703,7 @@ GT_FUNCTION(0x08893B0Cu, func_08893B0C, Word, (Game &game, u32, Ptr<u8> text)) {
 }
 
 // func_08893C40(dst, src): the object *dst takes src's +0x4, and its smaller 32-byte-element count's worth of
-// the data +0x8 is copied (func_08B79A88, tail call).
+// the data +0x8 is copied (gt_libc_memcpy, tail call).
 GT_FUNCTION(0x08893C40u, func_08893C40, Word, (Game &game, Ptr<Object_08893C40> self, Ptr<Object_08893C40_1> object)) {
     const Ptr<Object_08893C40_from> from = object->f0;
     const Ptr<Object_08893C40_target> to = self->f0;

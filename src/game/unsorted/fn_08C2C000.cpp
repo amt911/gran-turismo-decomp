@@ -69,8 +69,8 @@ GT_FUNCTION(0x08C2C4E0u, func_08C2C4E0, Void, (Game &game, Ptr<u32> first, Ptr<u
 // func_08C2C56C(vector, position, count, value): the libstdc++ vector<12-byte element>::insert(position, count, value) for an
 // element {value object +0, word +4, value object +8}. Nothing when count == 0. With room: the value is copied to a frame
 // element (Symbol_copy at frame +0xC, word +0x10, Holder_copy_3 at frame +0x14); the elements after the position move up by
-// count (func_08C2C46C for the tail, then func_08A6A23C + word + func_08A5BAD8 assignments backwards) or, when fewer follow,
-// func_08C2C2F0 / func_08C2C36C; func_08C2C4E0 fills; both frame objects are destroyed (func_08A5B9EC, Symbol_release). Full:
+// count (func_08C2C46C for the tail, then func_08A6A23C + word + gt_core_holder_reset assignments backwards) or, when fewer follow,
+// func_08C2C2F0 / func_08C2C36C; func_08C2C4E0 fills; both frame objects are destroyed (gt_core_holder_destroy, Symbol_release). Full:
 // size + max(size, count) elements (maximum 0x15555555, throw_length_error(0x08CB1E84) beyond; allocate_memory allocates),
 // func_08C2B76C / func_08C2C3F0 / func_08C2B76C build the new range, func_08C2AE8C destroys the old one, free_memory frees it
 // and begin / end / capacity are updated.

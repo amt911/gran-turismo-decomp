@@ -257,7 +257,7 @@ GT_FUNCTION(0x089F9B64u, func_089F9B64, Word, (Game &game, Ptr<Object_089F9B64> 
     return self->f0 + (index << 5);
 }
 
-// func_089F9B74(this): func_08BE5888(+0x0, +0x4, &local), then func_08B35254(+0x0) when it is set.
+// func_089F9B74(this): func_08BE5888(+0x0, +0x4, &local), then gt_libc_free(+0x0) when it is set.
 GT_FUNCTION(0x089F9B74u, func_089F9B74, Void, (Game &game, Ptr<Object_089F9B34> self)) {
     GT_FRAME(0x20u);
     (void)func_08BE5888(game, self->f0, self->f4);
@@ -445,7 +445,7 @@ GT_FUNCTION(0x089FA30Cu, func_089FA30C, Word, (Game &game, Ptr<Object_089FA30C> 
 }
 
 // 0x089FA398 (a0 = the output record, a1 = the source range): a buffer of (source->+4 - source->+0) bytes rounded down
-// to 0x20 is allocated by func_08B35840(0x10, size); the record gets {buffer, buffer, buffer + size, -1} and
+// to 0x20 is allocated by gt_libc_memalign(0x10, size); the record gets {buffer, buffer, buffer + size, -1} and
 // func_08C0D7F8(source->+0, source->+4, buffer, sp) copies the range in, its answer going to +4; v0 = that answer.
 GT_FUNCTION(0x089FA398u, func_089FA398, Void, (Game &game, Ptr<Object_089F9D80> target, Ptr<Object_089FA398_1> range)) {
     GT_FRAME(0x20u);

@@ -876,7 +876,7 @@ GT_FUNCTION(0x08A5A724u, func_08A5A724, Word, (Game &game, u32 object, u32 argum
 }
 
 // func_08A5A7D4(this, _, x) -> this = a value func_08A577FC builds from &x (as func_08A531C0);
-// func_08AA20B0(this, flag) -> this = func_08A97A6C(flag).
+// func_08AA20B0(this, flag) -> this = adhoc_new_bool_object(flag).
 GT_FUNCTION(0x08A5A7D4u, func_08A5A7D4, Word, (Game &game, Ptr<Object_08A56884> self, u32, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);

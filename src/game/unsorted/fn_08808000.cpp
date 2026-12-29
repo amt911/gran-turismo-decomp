@@ -424,7 +424,7 @@ GT_FUNCTION(0x08809DBCu, func_08809DBC, Void, (Game &game, u32 out, u32 source))
     func_08809D10(game, out, source);
 }
 
-// func_08809DFC(): a holder made by func_08809DBC, released; the object's +0x118 pair: func_0885F3AC(first, 0) when set,
+// MRenderControl_end(): a holder made by func_08809DBC, released; the object's +0x118 pair: func_0885F3AC(first, 0) when set,
 // then both words cleared.
 GT_FUNCTION(0x08809DFCu, MRenderControl_end, Void, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);

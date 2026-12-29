@@ -45,7 +45,7 @@ u32 call_name(Game &game, u32 child, u32 out_slot) {
 // not empty, ">", the value, and one recursive write per child (with "\n" after the value and the indentation before the
 // closing tag when there are children) followed by "</" + name + ">\n"; when both are empty, " />\n" instead. Every
 // temporary string is released through its use count, and the "HObject" / "MDomNodeList" / "MDomNode" / "HArray" checks are
-// func_08A5BB7C calls (a `jr ra` stub in this build, so the code continues with the null pointer, as the original does).
+// gt_core_null_object_check calls (a `jr ra` stub in this build, so the code continues with the null pointer, as the original does).
 GT_FUNCTION(0x08A425E4u, func_08A425E4, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A40FB0_1> node, Ptr<u32> name, u32 depth)) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     GT_FRAME(0xE0u);

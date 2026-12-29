@@ -206,7 +206,7 @@ GT_FUNCTION(0x08A7C82Cu, func_08A7C82C, Void, (Game &game, Ptr<Object_08808D54> 
     gt_core_holder_destroy(game, &local_0.f0);
 }
 
-// func_08A7C868(this) -> func_08A5B9EC(&local), after func_08A74A4C(&local) and func_08A7C5C8(this,
+// func_08A7C868(this) -> gt_core_holder_destroy(&local), after func_08A74A4C(&local) and func_08A7C5C8(this,
 // &local): a temporary built, filled and destroyed.
 GT_FUNCTION(0x08A7C868u, func_08A7C868, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1, u32 a2)) {
     GT_FRAME(0x20u);
@@ -293,7 +293,7 @@ GT_FUNCTION(0x08A7CB5Cu, func_08A7CB5C, Void, (Game &game, Ptr<Object_08808D54> 
     Symbol_release(game, &local_0.f0);
 }
 
-// func_08A7CBA8(this) -> func_08A5B9EC(&local), with the local built by func_08A7B544 and filled by
+// func_08A7CBA8(this) -> gt_core_holder_destroy(&local), with the local built by func_08A7B544 and filled by
 // func_08A7C5C8(this, &local) (as func_08A7C868).
 GT_FUNCTION(0x08A7CBA8u, func_08A7CBA8, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1, u32 a2)) {
     GT_FRAME(0x20u);
@@ -454,7 +454,7 @@ GT_FUNCTION(0x08A7D418u, func_08A7D418, Word, (Game &game, u32 result, Ptr<Objec
     return result;
 }
 
-// func_08A7D4E4(this): destructor — vtable, func_08C00860(this + 0x20, +0x28), func_08A5B930(+0x1C),
+// func_08A7D4E4(this): destructor — vtable, func_08C00860(this + 0x20, +0x28), gt_core_object_release_weak(+0x1C),
 // Symbol_release(this + 0x18), then SlotObject_destroy(this).
 GT_FUNCTION(0x08A7D4E4u, func_08A7D4E4, Word, (Game &game, Ptr<Object_08A7D4E4> self)) {
     self->f0 = methods_08CB6DA8;
@@ -862,7 +862,7 @@ GT_FUNCTION(0x08A7E914u, func_08A7E914, Void, (Game &game, Ptr<Object_08A7D4E4> 
 }
 
 // func_08A7E99C(result, holder, type, key): when the word type->+0 is the table type 0x08CF6FA0, holder->+0
-// (func_08A5BB7C(0x08CB1360) when 0) fills a frame tree map through func_08A7D1F8, and every (key +0x10, value +0x14) node
+// (gt_core_null_object_check(0x08CB1360) when 0) fills a frame tree map through func_08A7D1F8, and every (key +0x10, value +0x14) node
 // in order (func_08B5F100 steps) goes to func_08A7E360(result, &key, &value); func_08C00860 frees the tree. Otherwise
 // holder->+0's virtual slot 0x10C(object, &value, type) fills a value object, and when it is set func_08A7E360(result,
 // type when key->+0 is the type 0x08CF6FDC else key, &value); the value object is destroyed.
@@ -910,9 +910,9 @@ GT_FUNCTION(0x08A7EAD8u, func_08A7EAD8, Void, (Game &game, Ptr<Object_08808D54> 
     (void)Symbol_release(game, &local_4.f0);
 }
 
-// func_08A7EB58(_, first, mode, pair): mode 2 builds values from pair and first (func_08A7C3A4), takes the value
+// Module_import(_, first, mode, pair): mode 2 builds values from pair and first (func_08A7C3A4), takes the value
 // (pair+4)->slot 0x5C and calls func_08A7E99C(first value's object, pair value, it, 0x08CF6FDC); mode 3 takes the
-// slot-0x5C values of pair+4 and pair+8 and passes both. Null objects go to func_08A5BB7C with the message
+// slot-0x5C values of pair+4 and pair+8 and passes both. Null objects go to gt_core_null_object_check with the message
 // 0x08CB1360 / 0x08CB1350 first. Any other mode returns 3.
 GT_FUNCTION(0x08A7EB58u, Module_import, Word, (Game &game, u32, u32 first, u32 mode, Ptr<Object_08A7EB58_3> pair)) {
     GT_FRAME(0x40u);
@@ -1007,7 +1007,7 @@ GT_FUNCTION(0x08A7F870u, func_08A7F870, Word, (Game &game, u32 self, Ptr<Object_
 // slot 0x10C(object, out, probe) until out is set. If out is still empty a default value (allocate_memory(0x38, 4) block,
 // func_08A7E914, Holder_copy, func_08A7B544) is assigned and func_08A7C5C8(self, out) runs. For n >= 2 each further index i (1 ..
 // n - 1) is offered the same way (func_08A7C28C(iterator, frame + 0x60), slot 0x10C(object, out, probe(seq, i)); func_08A7C5C8
-// fallback) until out is set; the frame values are destroyed (func_08A5B9EC / Symbol_release).
+// fallback) until out is set; the frame values are destroyed (gt_core_holder_destroy / Symbol_release).
 GT_FUNCTION(0x08A7FD4Cu, func_08A7FD4C, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08A7FD4C_1> out, Ptr<u32> seq)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(u32, local_0, 0u);

@@ -410,7 +410,7 @@ GT_FUNCTION(0x088DDB6Cu, func_088DDB6C, Void, (Game &game, Ptr<Object_08865F04_2
 
 // func_088DE24C(self, wait, value) -> 1 with the lock self + 0xC8 held, or 0. While self->+0x640 is set the caller must
 // pass func_088E412C(wait) (0 otherwise), and func_088E4160() runs when it cleared meanwhile. The lock is taken
-// (func_08B344E0) when wait, else tried (func_08B3453C; on failure func_088E4160 runs again when needed and the result
+// (gt_libc_page_heap_heap_lock) when wait, else tried (func_08B3453C; on failure func_088E4160 runs again when needed and the result
 // is 0). Taken with +0x640 set again after a clear: released, and retried when wait (0 otherwise). On success the byte
 // +0x5B4 records whether +0x640 was set, and +0x640 = value when value is nonzero.
 GT_FUNCTION(0x088DE24Cu, func_088DE24C, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 wait_word, Ptr<Object_088DE24C_2> value)) {

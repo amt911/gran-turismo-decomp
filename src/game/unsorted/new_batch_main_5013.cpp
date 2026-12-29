@@ -383,8 +383,8 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // (0xB6DB6DB7 after an arithmetic >> 4, so element = 0x70). Detailed shape as func_08BF1298: room path (the value to the
 // frame temporary at +0xC, func_08C4AD04 constructing the last `count` elements past the end, the backwards element copy,
 // func_08C4B078 filling) or the tail path (func_08C4AE48, func_08C4B0D0, func_08C4B078), and the full path
-// (func_08B35DA0 allocation with throw_length_error(0x08CB4AFC) beyond 0x2492492, func_08C4B3C0 prefix and tail,
-// func_08C4B35C copies, func_08C498B4 destruction, func_08B35254 free). v0 = block + bytes on the full path, the last
+// (gt_libc_malloc allocation with throw_length_error(0x08CB4AFC) beyond 0x2492492, func_08C4B3C0 prefix and tail,
+// func_08C4B35C copies, func_08C498B4 destruction, gt_libc_free free). v0 = block + bytes on the full path, the last
 // call's answer otherwise, and the caller's own v0 when count is 0.
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -412,7 +412,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // virtual self[0][0xC] and answers 0. The credit loop (self[0x60], clamped to 0xFFFF, against `left`) stores the progress
 // in self[0x5C..0x7C], asks func_08B28524(self) and walks the buffer by each credit until `left` is used up, summing into
 // self[0x70]; self[0x58] says whether a record was completed (self[0x57] and the credit test decide). A completed record
-// then runs func_08B27874(self, 0) and func_08B2797C(self), and the state 1 (func_08B29E88) / 2 (func_08B27E80) answer is
+// then runs func_08B27874(self, 0) and func_08B2797C(self), and the state 1 (gt_game_crc32) / 2 (func_08B27E80) answer is
 // stored at self[0xA0] / self[0x9C] and written big-endian into the buffer when self[0x58] is set (8 and 4 bytes, the
 // second block 4 bytes of self[0x70] / the first 4 are not). The virtual self[0][0xC] runs once more when a record was
 // written, then self[0x98] = 1, self[0x94] = the bytes written since self[0x88] and v0 = 1; the failure paths answer 0.

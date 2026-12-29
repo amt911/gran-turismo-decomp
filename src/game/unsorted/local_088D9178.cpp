@@ -53,7 +53,7 @@ void assign_block(Game &game, u32 slot, u32 value) {
 // head func_08B90024(object + 0x65C, stack + 0x10) is drained into the seven-word temporary at stack + 0x10, whose
 // words +0x1C / +0x20 / +0x24 / +0x28 are then swapped into the object: +0x668 (plain store), the shared pointer at
 // +0x66C, +0x670 (plain store) and the shared pointer at +0x674. The temporary's two blocks are released, the list at
-// stack + 0x10 is given back to func_08B8FE44 / func_08B35254, the deadline pair is cleared and v0 = 1.
+// stack + 0x10 is given back to func_08B8FE44 / gt_libc_free, the deadline pair is cleared and v0 = 1.
 // The path where the list head is the stack temporary itself (object + 0x65C == stack + 0x10) skips the collection.
 GT_FUNCTION(0x088D9178u, func_088D9178, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 argument1)) {
     const u32 flag = argument1 & 0xFFu;

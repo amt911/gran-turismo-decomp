@@ -275,7 +275,7 @@ GT_FUNCTION(0x08C345A8u, func_08C345A8, Void, (Game &game, Ptr<Object_08C345A8> 
 
 // func_08C34770(map, key): the lower bound of a key in a sorted tree (nodes: left +8, right +0xC, string +0x10, number +0x14; the header at map + 4, the root at map + 8; the key's number at key[1] and its
 // string at key[0], the strings are 1-byte-character strings with their length at data - 0xC). Nodes with a smaller number go right, with a bigger one left (and become the answer); equal numbers compare the
-// strings with func_08B36170 (memcmp of the shorter length, a tie broken by the length difference): a negative answer goes right, else left. v0 = the last node that went left, or the header.
+// strings with gt_libc_memcmp (memcmp of the shorter length, a tie broken by the length difference): a negative answer goes right, else left. v0 = the last node that went left, or the header.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the key's string shorter than the node's (`movz` keeps the key length), a non-zero memcmp answer (it replaces the length difference) and a negative order (go right). The compared cases only see equal strings or a longer key.
 GT_FUNCTION(0x08C34770u, func_08C34770, Word, (Game &game, Ptr<Object_08C345A8> map, Ptr<Object_08C34770_1> key)) {
     GT_FRAME(0x30u);
@@ -438,7 +438,7 @@ GT_FUNCTION(0x08C35D44u, func_08C35D44, Word, (Game &game, u32 forward, u32 back
 
 // 0x08C36358: a loop over the 12-byte records from a0 to a1. Its count is (a1 - a0) / 12, taken with the asm's multiply by 0xAAAAAAAB;
 // below two it returns at once with v0 = 0xAAAAAAAB and v1 = 1. Otherwise each pass moves the record at the back and the one at the
-// front through frame+0x4 and frame+0x10 (func_08AAE214, func_08A5BAD8, func_08C36114, func_08A5B9EC), until the count is below two.
+// front through frame+0x4 and frame+0x10 (func_08AAE214, gt_core_holder_reset, func_08C36114, gt_core_holder_destroy), until the count is below two.
 GT_FUNCTION(0x08C36358u, func_08C36358, Void, (Game &game, Ptr<Object_08C35F34> first, Ptr<Object_08C356C8_1> last)) {
     const u32 span = last - first;
     GT_FRAME(0x50u);

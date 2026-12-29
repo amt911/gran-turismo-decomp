@@ -825,7 +825,7 @@ GT_FUNCTION(0x088A746Cu, CarParameter_quality_flag, Word, (Game &game, Ptr<Objec
     return __builtin_bswap32(word(game, value + 48u));
 }
 
-// When the byte at +0x4CC of the object is set, it is cleared and func_088A5A0C runs on this. Then the child at +4 (if
+// When the byte at +0x4CC of the object is set, it is cleared and CarParameter_end_info runs on this. Then the child at +4 (if
 // any) is released through its vtable slot 0 with the word at +0 as argument, and both words are cleared.
 GT_FUNCTION(0x088A75A0u, func_088A75A0, Word, (Game &game, Ptr<Object_088A75A0> self)) {
     GT_FRAME(0x10u);

@@ -676,7 +676,7 @@ GT_FUNCTION(0x089BEF60u, func_089BEF60, Word, (Game &game, Ptr<Object_089BE884> 
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
 }
 
-// func_089BF400(_, a, n, x): with n > 0: the virtual +0x3C of the object *x > 0 gives a flag; a holder made by func_089BEE4C(&local, a)
+// MMovieFace_pause(_, a, n, x): with n > 0: the virtual +0x3C of the object *x > 0 gives a flag; a holder made by func_089BEE4C(&local, a)
 // whose object goes to func_089BF39C(object, flag); released.
 GT_FUNCTION(0x089BF400u, MMovieFace_pause, Void, (Game &game, u32, u32 a, u32 n, Ptr<Object_089BF400_3> x)) {
     if (static_cast<s32>(n) <= 0) return;

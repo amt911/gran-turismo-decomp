@@ -20,7 +20,7 @@ namespace {
 //  Read: the converted value goes to `get`, the text at sp is built with 0x08A85B1C, 0x08A5BAD8 assigns it over a0 when
 //  a0 is not sp, and the text is released. v0 = the last call's result on that path.
 // `text_in_a1`: the read path's `lw source, 0(sp)` sits in the beq's delay slot, so source holds the built text on both branches
-// and reaches the release call at the end (func_0884A07C only; the other users keep their own register state).
+// and reaches the release call at the end (MRaceParameter_auto_end_session_with_finish only; the other users keep their own register state).
 u32 convert_and_assign(Game &game, u32 output, u32 source, s32 mode, u32 holder, u32 set, u32 get, bool flag, bool text_in_a1 = false) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);

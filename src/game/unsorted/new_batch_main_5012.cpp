@@ -179,7 +179,7 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 // ---------------------------------------------------------------------------------------------------
 // 0x088EC7D8 (a0 = object, a1 = a {text, length, .., byte +9, word +0x1C} record, a2 / a3 = two output
 // words): the object's +0x538 holder runs its virtual 0xD4; when the record has a text and a length a
-// block is built on the stack (`length` bytes of the text through func_08B79A88 and, behind them, the
+// block is built on the stack (`length` bytes of the text through gt_libc_memcpy and, behind them, the
 // word 3 and two zero bytes), and the holder's 0x68 virtual with (the signed half at 0x08CDD3AC, the
 // table 0x08CA0B44, 0, that block, 0) gives the first id (s4, -1 when skipped), whose 0x74 virtual
 // result goes to *a2. The holder's 0x68 with (the signed half at self+0x58C, 0x08CA0B34, 0, 0, 0) gives
@@ -237,7 +237,7 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 // 0x088B0818 (a0 = object with a tree at +8 under the lock +0x20, a1 = a key string, a2 = a pair
 // {object, control block}): under the lock, a null pair does nothing. The key is copy-constructed at
 // frame +4 (func_08B93CD8) and looked up (func_08BAEE1C); the end marker is self+0xC. At a node the
-// key's cell is compared with the node's key cell (+0x10) through func_08B36170 over the shorter
+// key's cell is compared with the node's key cell (+0x10) through gt_libc_memcmp over the shorter
 // length, a non-zero answer used as is and otherwise the length difference: below zero inserts.
 // func_08B9432C copy-constructs the pair at frame +0x10, func_08BAFA9C inserts it with the found node
 // as the hint and the temporary's control block (frame +0x18) and key cell (frame +0x10) are
@@ -250,13 +250,13 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 // 0x089DEBD4 (a0 = object, a1 = a holder whose word is an object with a count): the object's +0x140
 // word, xor 0x80 and shifted right 7, picks one of its 12-byte vectors at +0xE0 + 0xC * bit + 0xC
 // (begin, end, capacity). The holder's object answers its count through the 0x7C virtual (a null one is
-// reported by func_08A5BB7C first): with a count the vector is resized to it (func_08BF1080 when it
+// reported by gt_core_null_object_check first): with a count the vector is resized to it (func_08BF1080 when it
 // already holds more, otherwise func_08BF1768), and for every index two floats are fetched: the object's
 // 0x84 virtual fills a temporary (index), that temporary's 0x84 (0) fills another, whose 0x54 virtual
-// answers the float stored at the entry's +0 (func_08A5B9EC releases it); then the first temporary's
+// answers the float stored at the entry's +0 (gt_core_holder_destroy releases it); then the first temporary's
 // 0x84 (1) and 0x54 give the float at the entry's +4. Both temporaries are released each round. v0 is
 // the holder when the loop ends. A zero count instead empties the vector (its three words swapped with
-// a zero vector on the frame, func_08BF0BF0) and frees its storage (func_08B35254).
+// a zero vector on the frame, func_08BF0BF0) and frees its storage (gt_libc_free).
 
 } // namespace
 } // namespace new_batch_main_224

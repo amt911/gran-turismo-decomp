@@ -623,7 +623,7 @@ GT_FUNCTION(0x08911788u, func_08911788, Word, (Game &game, Ptr<Object_089110C0> 
 // Holder_copy from 0x08CF6ED8); when the first is set the second is assigned from func_08A7C3A4's result and, if that
 // is set too, an array value is looked up (Holder_make_empty, Symbol_from_text(0x08CA1954), func_08A7BFD0) and, when found,
 // four pairs of floats at 0x08CF1B10.. are filled from the virtual slot 0x54 of the two objects at its +0x14 entries
-// (func_08A98674 element lookups, func_08A5BB7C(0x08CA192C) for null). Then 16 groups (stride 0x798) of 3 entries
+// (func_08A98674 element lookups, gt_core_null_object_check(0x08CA192C) for null). Then 16 groups (stride 0x798) of 3 entries
 // (stride 0x288) from 0x08CEA190: entry->+0x10/+0x14 = the 64-bit result of func_08B1CE38(entry) and the byte +0x281 =
 // the 8 flag bytes at +0x69 + 0x4C k (k = 0..7) packed into bits 7 - k. Last, byte 0x08CF1BA1 = 1 and the value objects
 // are destroyed.

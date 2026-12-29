@@ -304,7 +304,7 @@ GT_FUNCTION(0x089B4D94u, func_089B4D94, Word, (Game &game, Ptr<Object_08968ED8> 
     return func_089E2430(game, pointer_cast<Object_08966878>(self));
 }
 
-// func_089B4DD8(this): vtables +0x0 = 0x08CCB198, +0x38 = 0x08CCB3D4, the holder +0x22C released (func_08A5B9EC),
+// func_089B4DD8(this): vtables +0x0 = 0x08CCB198, +0x38 = 0x08CCB3D4, the holder +0x22C released (gt_core_holder_destroy),
 // func_089E2430(this), then free_memory(this, 576, 4) (tail call).
 GT_FUNCTION(0x089B4DD8u, func_089B4DD8, Void, (Game &game, Ptr<Object_08968ED8> self)) {
     self->f0 = methods_08CCB198;

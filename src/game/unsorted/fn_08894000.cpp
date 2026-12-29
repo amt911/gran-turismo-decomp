@@ -355,7 +355,7 @@ GT_FUNCTION(0x08895A88u, func_08895A88, Word, (Game &game, Ptr<Object_08894B70> 
     return call_address(game, self->f14 == 1u ? 0x08894F64u : 0x088955D4u, {self, state}).v0;
 }
 
-// 0x08895BFC(self): zeroes the func_08B36018 range word(self) + 0x20 .. word(self + 4), then fills the record
+// 0x08895BFC(self): zeroes the gt_libc_memset range word(self) + 0x20 .. word(self + 4), then fills the record
 // func_08894B60 returns with zeros (and the byte-swapped word at +0x14), resets the object's counters and zeroes the
 // two func_0892B440 blocks.
 GT_FUNCTION(0x08895BFCu, func_08895BFC, Void, (Game &game, Ptr<Object_08894B70> self)) {
@@ -558,7 +558,7 @@ GT_FUNCTION(0x088963A4u, func_088963A4, Word, (Game &game, Ptr<Object_08895E74> 
     return func_0892BB84(game, member);
 }
 
-// func_08896524(_, _, buffer) -> buffer + func_08898230(): the func_08898230() bytes of buffer cleared (func_08B36018).
+// func_08896524(_, _, buffer) -> buffer + func_08898230(): the func_08898230() bytes of buffer cleared (gt_libc_memset).
 GT_FUNCTION(0x08896524u, func_08896524, Word, (Game &game, Ptr<Object_08895E74>, Ptr<Object_08895E74>, Ptr<u8> buffer)) {
     GT_FRAME(0x10u);
     const u32 size = func_08898230(game);

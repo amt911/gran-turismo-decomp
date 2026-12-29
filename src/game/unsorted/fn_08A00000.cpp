@@ -379,7 +379,7 @@ GT_FUNCTION(0x08A00B0Cu, func_08A00B0C, Word, (Game &game, Ptr<Object_08A00B0C> 
 }
 
 // func_08A00B6C(this, x): for each node from func_08A00B0C(this, x) (next: func_08968A98), the virtual
-// +0x234(this, x, node) with the node retained around it (func_08A5BA28 / func_08A5B970).
+// +0x234(this, x, node) with the node retained around it (gt_core_object_retain / gt_core_object_release).
 GT_FUNCTION(0x08A00B6Cu, func_08A00B6C, Void, (Game &game, Ptr<Object_08A00B0C> self, u32 x)) {
     GT_FRAME(0x20u);
     Ptr<Object_08808D54> node = func_08A00B0C(game, self);

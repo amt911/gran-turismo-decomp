@@ -33,7 +33,7 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 } // namespace
 
 // 0x088185F4 (value = the destination string): func_08817FCC fills a temporary at sp + 4, func_08817A54 converts it, the
-// temporary is destroyed and the word at +0x10 of the converted record goes through func_08A85B1C into the string at sp,
+// temporary is destroyed and the word at +0x10 of the converted record goes through adhoc_new_integer_object into the string at sp,
 // which is assigned to value and destroyed. A null object trips the assert at 0x08C98D6C.
 GT_FUNCTION(0x088185F4u, MCalendar_getEventSize, Word, (Game &game, u32 value, u32)) {
     GT_FRAME(0x20u);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x0881D87Cu, MCarCollection_getMyCarTypeCount, Word, (Game &game, u3
 
 // 0x088258D4 (destination = the destination string): func_088248E4 fills a temporary at sp + 4 whose null trips the assert at
 // 0x08C99B4C, the word at +0x14 of it is kept, the temporary destroyed, and func_0885BDA8 of that word formatted by
-// func_08A97A6C into sp. The string is assigned to destination and destroyed.
+// adhoc_new_bool_object into sp. The string is assigned to destination and destroyed.
 GT_FUNCTION(0x088258D4u, MRaceOperator_joinRace, Word, (Game &game, u32 destination, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x0882629Cu, MRaceOperator_forwardSeries, Word, (Game &game, u32 des
     }
 }
 
-// 0x08826328: the same wrapper, reading through func_0885BD24 and formatting with func_08A85B1C.
+// 0x08826328: the same wrapper, reading through RaceOperator_get_current_series_race_number and formatting with adhoc_new_integer_object.
 GT_FUNCTION(0x08826328u, MRaceOperator_getCurrentSeriesRaceNumber, Word, (Game &game, u32 destination, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08826328u, MRaceOperator_getCurrentSeriesRaceNumber, Word, (Game &
     }
 }
 
-// 0x088263B4: the same wrapper, reading through func_0885BD30 and formatting with func_08A85B1C.
+// 0x088263B4: the same wrapper, reading through RaceOperator_get_max_series_race and formatting with adhoc_new_integer_object.
 GT_FUNCTION(0x088263B4u, MRaceOperator_getMaxSeriesRace, Word, (Game &game, u32 destination, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);

@@ -46,13 +46,13 @@ u32 call_virtual_v1(Game &game, u32 object, u32 slot, std::initializer_list<u32>
 
 } // namespace
 
-//REG HOT116(0x08A4AFB4u, func_08A4AFB4, Word);
+//REG HOT116(0x08A4AFB4u, pdistd_ReadFile, Word);
 // func_08AA3F44(target, source): a path normaliser over the libstdc++ strings: `source` (a holder of a string pointer) is trimmed
 // of leading and trailing white space (form feed, space, line feed, carriage return, tab, vertical tab), copied
 // (func_08C309B4 range constructor into frame +4) with every '\' replaced by '/' (func_08C30980 with the two characters
 // in frame +3 / +2), given a trailing '/' when it is longer than one character and lacks it (func_08B864EC reserves; the
 // representation's count and length words are written by hand), then assigned to the string at target + 4 (func_08B86674(string,
-// length, 0), func_08B79BAC copies the characters). The copy-on-write strings are made unique with func_08B88FF8 where
+// length, 0), gt_libc_memmove copies the characters). The copy-on-write strings are made unique with func_08B88FF8 where
 // their count word is not negative; the temporary is released (exchange_and_add / String_free_block unless the empty rep 0x08D74FD0).
 GT_FUNCTION(0x08AA3F44u, func_08AA3F44, Void, (Game &game, Ptr<Object_08AA3F44> target, Ptr<Object_08A5CC14> holder)) {
     GT_FRAME(0x30u);

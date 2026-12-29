@@ -229,7 +229,7 @@ GT_FUNCTION(0x08B76A84u, func_08B76A84, Word, (Game &game, Ptr<u32> key)) {
 // 0x08B48BFC (a0 = holder): v0 = one of three words next to 0x08CB5660 by the holder's first word: 1 -> 0x08CB5660,
 // 0 -> 0x08CB5668, anything else -> 0x08CB5664.
 // 0x08B76A8C (a0 = holder): with the holder's word zero v0 = 0 and the function returns; otherwise func_08B76A84() runs and
-// func_08B35254(its result) is a tail call.
+// gt_libc_free(its result) is a tail call.
 GT_FUNCTION(0x08B76A8Cu, func_08B76A8C, Void, (Game &game, Ptr<Object_08B76A8C> self)) {
     u32 value;
     {

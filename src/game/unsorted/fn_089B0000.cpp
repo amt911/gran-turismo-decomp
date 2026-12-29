@@ -190,7 +190,7 @@ GT_FUNCTION(0x089B0950u, func_089B0950, Void, (Game &game, Ptr<Object_08809BB0_1
 }
 
 // func_089B0EAC(this, a1): a constructor. SlotObject_construct(this); this[0] = D_08CBB598; this[0x14] = a1; the fields take the zeros, -1 (this[0x5C], this[0xB4]), 1 (the bytes this[0x60], 0x6E, 0xF8, 0xF9, 0x120, 0x138), 5 (this[0x70]), 2 (this[0x124]), floats (this[0xA8] / this[0xAC] = D_08CDE764 / D_08CDE760, this[0xD8] = this[0xDC] = 0.5f, this[0xE0] = -22.5f, this[0xE4] / this[0xE8] = those globals times 0.5f, this[0x110] = 0.0166667f,
-// this[0x160] and the three words after it = 1.0f); this[0x17C] = this + 0x178 (and this[0x178] too); func_089A7644(this + 0x68, 0) and func_089B4108(this + 0xB8, ..) run in between, this[0x58] and this[0xB0] take two blocks from func_08B35840(0x10, 0x400) / func_08B35840(0x10, 0x1000). $f0-$f3 end as the original leaves them. v0 = the second block.
+// this[0x160] and the three words after it = 1.0f); this[0x17C] = this + 0x178 (and this[0x178] too); func_089A7644(this + 0x68, 0) and func_089B4108(this + 0xB8, ..) run in between, this[0x58] and this[0xB0] take two blocks from gt_libc_memalign(0x10, 0x400) / gt_libc_memalign(0x10, 0x1000). $f0-$f3 end as the original leaves them. v0 = the second block.
 GT_FUNCTION(0x089B0EACu, func_089B0EAC, Void, (Game &game, Ptr<Object_089A8CA8> self, u32 argument)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));

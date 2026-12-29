@@ -989,13 +989,13 @@ GT_FUNCTION(0x08BDDAA0u, func_08BDDAA0, Void, (Game &game, Ptr<Object_08BDDAA0> 
 
 // func_08BDF434(vector, position, count, value): the libstdc++ vector::insert(position, count, value) for 0x1C-byte
 // elements {word +0, halfword vector +4..+0xC, halfword vector +0x10..+0x18}. Nothing for count 0. The value is first copied
-// to a frame element (frame +0x10; each halfword vector gets a block from func_08B35DA0 and func_08BDD8D8 / func_08BDD910
+// to a frame element (frame +0x10; each halfword vector gets a block from gt_libc_malloc and func_08BDD8D8 / func_08BDD910
 // copy into it). With room: when more than `count` elements follow the position the last `count` move up (func_08BDE70C),
 // the middle ones are assigned backwards (word, then func_08BDDFDC and func_08BDEC3C on the two vectors) and func_08BDEDEC
 // fills; otherwise func_08BDE5B0 fills the overflow, func_08BDE44C moves the tail and func_08BDEDEC fills the rest. Without
 // room a block of size + max(size, count) elements (throw_length_error(0x08CA1ABC) beyond 0x09249249) takes the prefix
 // (func_08BDE18C), the new elements (func_08BDE2F0) and the suffix (func_08BDE18C); the old range is destroyed
-// (func_08BDD7D8), freed (func_08B35254) and begin / end / capacity updated. The frame element's vectors are destroyed
+// (func_08BDD7D8), freed (gt_libc_free) and begin / end / capacity updated. The frame element's vectors are destroyed
 // (func_08BDD7C8 / func_08BDD7B8) and freed at the end of the room paths.
 GT_FUNCTION(0x08BDF434u, func_08BDF434, Void, (Game &game, Ptr<Object_0892A454> vector, Ptr<Object_08BDE44C> position, u32 count, Ptr<Object_08BDF434_3> value)) {
     GT_FRAME(0x60u);
@@ -1191,12 +1191,12 @@ GT_FUNCTION(0x08BDFA4Cu, func_08BDFA4C, Void, (Game &game, Ptr<Object_0892A698> 
 //REG HOT116(0x08BDC338u, func_08BDC338, Word);
 // func_08BDFB84(vector, position, count, value): the libstdc++ vector<16-byte element>::insert(position, count, value) for an
 // element {halfword +0, inner vector of 28-byte records at +4 (begin, end, capacity)}. Nothing when count == 0. The value is
-// first copied to a frame element (halfword at frame +0x10, inner vector at +0x14 duplicated by func_08B35DA0 /
+// first copied to a frame element (halfword at frame +0x10, inner vector at +0x14 duplicated by gt_libc_malloc /
 // func_08BDEAD8). With room: the elements after the position move up by count (func_08BDEF64 for the tail, then halfword copy
 // + func_08BDF848 inner-vector assignment backwards) or, when fewer follow, func_08BDF33C / func_08BDF244; func_08BDFB18 fills;
-// the frame copy is destroyed (func_08BDD7D8) and freed (func_08B35254). Full: size + max(size, count) elements (maximum
-// 0x0FFFFFFF, throw_length_error(0x08CA1ABC) beyond; func_08B35DA0 allocates), func_08BDF054 / func_08BDF14C / func_08BDF054 build the
-// new range, func_08BDD878 destroys the old one, func_08B35254 frees it and begin / end / capacity are updated.
+// the frame copy is destroyed (func_08BDD7D8) and freed (gt_libc_free). Full: size + max(size, count) elements (maximum
+// 0x0FFFFFFF, throw_length_error(0x08CA1ABC) beyond; gt_libc_malloc allocates), func_08BDF054 / func_08BDF14C / func_08BDF054 build the
+// new range, func_08BDD878 destroys the old one, gt_libc_free frees it and begin / end / capacity are updated.
 GT_FUNCTION(0x08BDFB84u, func_08BDFB84, Void, (Game &game, Ptr<Object_0892A698> vector, Ptr<Object_08BDD878_1> position, u32 count, Ptr<Object_0892A68C> value)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_C, 0xCu);

@@ -885,7 +885,7 @@ GT_FUNCTION(0x08AC6AF0u, func_08AC6AF0, Void, (Game &game, Ptr<Object_08AC6A10> 
 // 0x08AC6B24: six records of 0x1C bytes from 0x08CFFD90 are torn down: the word at +4 goes to func_08B28C74, the
 // byte at +0xC is cleared before that call (the asm loads $a0 at +4, stores the zero, then `jal`), the word at +0 goes
 // to func_08B1B99C, and the words at +4 and +8 (re-read after those calls) go to func_08B28BE0 + operator_delete when
-// non-null; the function ends with a tail call of func_08B35254(func_08B2B6F4(0x08CFFD58)).
+// non-null; the function ends with a tail call of gt_libc_free(func_08B2B6F4(0x08CFFD58)).
 GT_FUNCTION(0x08AC6B24u, func_08AC6B24, Void, (Game &game)) {
     GT_FRAME(0x20u);
     Ptr<Object_08AC6B24_record> record = pointer_cast<Object_08AC6B24_record>(&g_08CFFD90);

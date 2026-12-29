@@ -223,7 +223,7 @@ GT_FUNCTION(0x088B859Cu, func_088B859C, Void, (Game &game, Ptr<Object_088B6C1C_2
 }
 
 // func_088BA424(cursor, source, size) -> the cursor advanced by size after copying size bytes to it: 1, 2,
-// 4 and 8 bytes byte by byte (little-endian), any other size with func_08B79A88.
+// 4 and 8 bytes byte by byte (little-endian), any other size with gt_libc_memcpy.
 GT_FUNCTION(0x088BA424u, func_088BA424, Void, (Game &game, Ptr<Object_088BA424> cursor, Ptr<Object_088BA424_1> source, u32 size)) {
     const Ptr<Object_088BA424_at_> at = cursor->f0;
     const auto put_word = [&](Ptr<u8> to, u32 value) {

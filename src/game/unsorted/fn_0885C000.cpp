@@ -93,7 +93,7 @@ GT_FUNCTION(0x0885C3BCu, RaceOperator_get_memory_assign_for_replay, Word, (Game 
     return self->f0 + static_cast<std::uint32_t>(228);
 }
 
-// func_0885C538(self): under the lock at self+8, func_0885E430(self->+4), then func_0885C3C8(self); self->+0->+0x30 and
+// func_0885C538(self): under the lock at self+8, func_0885E430(self->+4), then RaceOperator_clear(self); self->+0->+0x30 and
 // +0x34 are cleared and eight 8-byte entries at +0x38 store -1 in both words. v0 is the last entry's address.
 GT_FUNCTION(0x0885C538u, func_0885C538, Word, (Game &game, Ptr<Object_0885C3C8> self)) {
     GT_FRAME(0x10u);
@@ -357,8 +357,8 @@ GT_FUNCTION(0x0885D56Cu, func_0885D56C, Word, (Game &game, Ptr<Object_0885D4CC> 
     return entry;
 }
 
-// 0x0885D5E0: sets up the object at a0: its first four bytes are the constant at 0x08C9F588; func_088A719C runs on +0x50 and +0x120;
-// the flags and -1 words at +0x15..+0x30 are set and func_08B36018 clears +0x4..+0x14; then func_0889793C runs on the two entries at
+// 0x0885D5E0: sets up the object at a0: its first four bytes are the constant at 0x08C9F588; CarParameter_clear runs on +0x50 and +0x120;
+// the flags and -1 words at +0x15..+0x30 are set and gt_libc_memset clears +0x4..+0x14; then CarDriverParameter_set_default runs on the two entries at
 // +0x58 and +0x128 (stride 0x30), with the flag bytes at +0x40 and the words at +0x44, and on two entries from +0xB8 with words at +0x118.
 GT_FUNCTION(0x0885D5E0u, func_0885D5E0, Word, (Game &game, Ptr<Object_0885D5E0> object)) {
     GT_FRAME(0x30u);
@@ -458,7 +458,7 @@ GT_FUNCTION(0x0885DD1Cu, func_0885DD1C, Void, (Game &game, Ptr<Object_0885DD1C> 
     }
 }
 
-// func_0885DD70(this): 192 bytes from +0x3E90 cleared (func_08B36018), then 8 records of 24 bytes there get the bytes +8 and
+// func_0885DD70(this): 192 bytes from +0x3E90 cleared (gt_libc_memset), then 8 records of 24 bytes there get the bytes +8 and
 // +9 = -1 and the half +0xA = 1.
 GT_FUNCTION(0x0885DD70u, func_0885DD70, Void, (Game &game, Ptr<Object_0885DD70> self)) {
     const Ptr<Object_0885DD70_base> base = address_of(self->f3E90);
@@ -708,7 +708,7 @@ GT_FUNCTION(0x0885E764u, func_0885E764, Word, (Game &game, Ptr<Object_0885E764> 
     return call_address(game, callback, {object}).v0;
 }
 
-// func_0885E778(object = self): the same with 1: block[0x9C] = 1. v0 = 1, v1 = object[0].
+// Organizer_enable_rendering_race(object = self): the same with 1: block[0x9C] = 1. v0 = 1, v1 = object[0].
 GT_FUNCTION(0x0885E778u, Organizer_enable_rendering_race, Void, (Game &game, Ptr<Object_0885E778> self)) {
     const Ptr<Object_0885E778_block> block = self->f0;
     block->f9C = 1u;
@@ -763,7 +763,7 @@ GT_FUNCTION(0x0885E8DCu, func_0885E8DC, Word, (Game &game, Ptr<Object_0885E8DC> 
     return result;
 }
 
-// func_0885E91C(object = core): v0 = (func_088D7FF8(object[0][0x5AC]) != 0).
+// Organizer_has_loading_car_done(object = core): v0 = (func_088D7FF8(object[0][0x5AC]) != 0).
 // Branches the routes do not take (checked against the asm by hand): the callee answering zero (v0 = 0).
 GT_FUNCTION(0x0885E91Cu, Organizer_has_loading_car_done, Word, (Game &game, Ptr<Object_0885E91C> core)) {
     GT_FRAME(0x10u);
@@ -778,7 +778,7 @@ GT_FUNCTION(0x0885E9B8u, func_0885E9B8, Word, (Game &game, Ptr<Object_0885E9B8> 
     return func_088D9E58(game, answer->f5AC);
 }
 
-// func_0885E9EC(object = core) / func_0885E9F8(object = core): v0 = object[0]; the tail jump func_088DAD14 / func_088DAD54(v0[0x5AC]).
+// Organizer_set_application_end_session_second(object = core) / Organizer_set_no_input_limit_second(object = core): v0 = object[0]; the tail jump func_088DAD14 / func_088DAD54(v0[0x5AC]).
 GT_FUNCTION(0x0885E9ECu, Organizer_set_application_end_session_second, Void, (Game &game, Ptr<Object_0885E9EC> core, u32 end_session_seconds)) {
     const Ptr<Object_0885E9EC_block> block = core->f0;
     func_088DAD14(game, block->f5AC, end_session_seconds);
@@ -1444,7 +1444,7 @@ GT_FUNCTION(0x0885FC4Cu, Organizer_enter_course, Void, (Game &game, Ptr<Object_0
 
 // 0x0885FCA4 (a0 = a holder): the object at the holder's word + 0x5AC is set up by func_088D6AD0, then at most 0x1C2
 // rounds wait for it: func_088D6B38 answers 1 (return 1), func_08B1A844 answers non-zero (return 0), the poll
-// func_088D4C9C on its block at +4 non-zero with its byte at +0x5BC zero returns 0, and sleep_microseconds(0x186A0)
+// RaceParameter_online_on on its block at +4 non-zero with its byte at +0x5BC zero returns 0, and sleep_microseconds(0x186A0)
 // ends each round. A loop that runs out answers 0.
 GT_FUNCTION(0x0885FCA4u, func_0885FCA4, Word, (Game &game, Ptr<Object_0885FCA4> holder)) {
     GT_FRAME(0x10u);

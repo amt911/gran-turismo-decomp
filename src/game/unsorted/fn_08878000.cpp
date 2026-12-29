@@ -356,7 +356,7 @@ GT_FUNCTION(0x0887B2E4u, func_0887B2E4, Word, (Game &game, Ptr<Object_08869D28_1
     return func_0887B1F4(game, self->f4, index);
 }
 
-// func_0887B2EC(this = a0): func_0887B0DC(this), then the 24 records of 0x38 bytes that end at this + 0x56C are destroyed from the last to the first (the array starts at this + 0x2C): for record r, func_08B8ED98(r + 0x1C), func_08B8FE44(r[4], r[5], sp), the block r[4] (when not null) freed with func_08B35254 and func_08B8ED98(r). v0 is the last call's.
+// func_0887B2EC(this = a0): func_0887B0DC(this), then the 24 records of 0x38 bytes that end at this + 0x56C are destroyed from the last to the first (the array starts at this + 0x2C): for record r, func_08B8ED98(r + 0x1C), func_08B8FE44(r[4], r[5], sp), the block r[4] (when not null) freed with gt_libc_free and func_08B8ED98(r). v0 is the last call's.
 GT_FUNCTION(0x0887B2ECu, func_0887B2EC, Void, (Game &game, Ptr<Object_0887AA74> self)) {
     GT_FRAME(0x20u);
     func_0887B0DC(game, self);

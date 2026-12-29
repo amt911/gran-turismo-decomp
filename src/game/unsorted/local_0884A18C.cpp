@@ -11,7 +11,7 @@ using namespace structured;
 
 namespace {
 
-// Same as convert_and_assign, for func_0884A18C only. The read path's `lw source, 0(sp)` sits in the delay slot of the
+// Same as convert_and_assign, for MRaceParameter_immediate_finish only. The read path's `lw source, 0(sp)` sits in the delay slot of the
 // `beq s1, sp` before the optional 0x08A5BAD8 call, so it runs on both paths: source = word(sp) reaches the 0x08A5B9EC
 // release that follows (this helper used to leave source stale there).
 u32 convert_and_assign_loading_a1(Game &game, u32 output, u32 source, s32 mode, u32 holder, u32 set, u32 get, bool flag) {

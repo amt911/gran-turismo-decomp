@@ -32,7 +32,7 @@ namespace {
 // func_08BF3EA4 (its template, named there). Symbol_from_text(sp + 8); a 0x2C-byte object from allocate_memory(0x2C, 4)
 // initialised by func_08A98220(object, sp + 8) gets the vtable and the three two-word pairs first / second / third at
 // +0x14 / +0x1C / +0x24; Symbol_release(sp + 8) releases the temporary; the object goes into a counted pointer on the
-// stack (func_08A5D414), func_08A7C5C8(out, pointer) takes it and func_08A5B9EC releases the pointer (its v0 back).
+// stack (func_08A5D414), func_08A7C5C8(out, pointer) takes it and gt_core_holder_destroy releases the pointer (its v0 back).
 // The original tests first[0] against 0x08B867AC and first[1] against 0 on the way, and stores the same two words on
 // every path.
 u32 bound_node_u32(Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third, u32 vtable) {
@@ -64,7 +64,7 @@ u32 bound_node_u32(Game &game, u32 destination, u32 text, u32 first, u32 second,
 // func_08BF3EA4 (its template, named there). Symbol_from_text(sp + 8); a 0x2C-byte object from allocate_memory(0x2C, 4)
 // initialised by func_08A98220(object, sp + 8) gets the vtable and the three two-word pairs first / second / third at
 // +0x14 / +0x1C / +0x24; Symbol_release(sp + 8) releases the temporary; the object goes into a counted pointer on the
-// stack (func_08A5D414), func_08A7C5C8(out, pointer) takes it and func_08A5B9EC releases the pointer (its v0 back).
+// stack (func_08A5D414), func_08A7C5C8(out, pointer) takes it and gt_core_holder_destroy releases the pointer (its v0 back).
 // The original tests first[0] against 0x08B867AC and first[1] against 0 on the way, and stores the same two words on
 // every path.
 void bound_node_void(Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third, u32 vtable) {

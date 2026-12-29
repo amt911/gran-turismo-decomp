@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B3A37Cu, func_08B3A37C, Word, (Game &game, Ptr<Object_08B3A37C> 
 }
 
 // func_08C338D4(map, key): map operator[] for a string key. func_08C31D6C() answers the lower bound node; when it is not the header (map + 4) and the key does not compare below that node's key
-// (func_08B36170 on the lengths' minimum, the length difference breaking a tie) the answer is node + 0x14. Otherwise a temporary key string (String_copy(&temp, key), value word 0) is
+// (gt_libc_memcmp on the lengths' minimum, the length difference breaking a tie) the answer is node + 0x14. Otherwise a temporary key string (String_copy(&temp, key), value word 0) is
 // inserted by func_08C335FC(map, node, &temp), the temporary is released and the answer is the new node + 0x14.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty temporary string (release_string returns at once) and a release that frees the string (exchange_and_add answering 0 or less: String_free_block(rep, &frame)).
 GT_FUNCTION(0x08C338D4u, func_08C338D4, Word, (Game &game, Ptr<Object_0896BF44> map, Ptr<u32> key)) {

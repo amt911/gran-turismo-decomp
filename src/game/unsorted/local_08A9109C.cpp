@@ -33,7 +33,7 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
 } // namespace
 
 // func_08A9109C(function, stream): loads a script function from a bytecode stream (version at stream+0x28; the code
-// object is function+0x30, func_08A5BB7C("...") when null). Version < 8: the code gets that version (+0x34) and its name
+// object is function+0x30, gt_core_null_object_check("...") when null). Version < 8: the code gets that version (+0x34) and its name
 // (+0x28, func_08AA69A0), and the parameters (12-byte entries at function+0x18: name, index, value) are read as names
 // only (index = position), their count at code+0xC. Version >= 8: a flag byte (+0x38), the real version (+0x34, also
 // stream+0x28 until the end), the name (from v9 a stream string when +0x38 is set, before v9 a C string), from v12

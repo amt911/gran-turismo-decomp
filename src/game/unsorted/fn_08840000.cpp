@@ -252,9 +252,9 @@ GT_FUNCTION(0x08841A60u, func_08841A60, Void, (Game &game, Ptr<Object_08841A00> 
     free_memory(game, self);
 }
 
-// func_08841AD0(target, replay_info, count, holder): nothing when count <= 0. Otherwise r = func_0884177C(w) for the word w of the
-// value object func_088418B4 fills (func_08A5BB7C(0x08C9C584) when 0), which is destroyed; with o = holder->+0
-// (func_08A5BB7C(0x08C9C520) when 0), func_08A85B1C(temp, func_0888F374(r, o's slot 0xDC (o, 0), o's slot 0xD8)) builds
+// MReplayInfo_initialize(target, replay_info, count, holder): nothing when count <= 0. Otherwise r = func_0884177C(w) for the word w of the
+// value object func_088418B4 fills (gt_core_null_object_check(0x08C9C584) when 0), which is destroyed; with o = holder->+0
+// (gt_core_null_object_check(0x08C9C520) when 0), adhoc_new_integer_object(temp, func_0888F374(r, o's slot 0xDC (o, 0), o's slot 0xD8)) builds
 // a value object that goes to target.
 GT_FUNCTION(0x08841AD0u, MReplayInfo_initialize, Void, (Game &game, u32 target, u32 replay_info, u32 count, Ptr<Object_08841AD0_3> holder)) {
     if (signed_of(count) <= 0) return;

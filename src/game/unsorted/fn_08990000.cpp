@@ -226,8 +226,8 @@ GT_FUNCTION(0x08990F2Cu, func_08990F2C, Word, (Game &game, Ptr<Object_0898D854> 
 }
 
 // func_089910CC(this): allocates a 1232-byte object (allocate_memory(1232, 4)), constructs it (func_08990FFC), wraps
-// it in a local holder (func_0899537C), hands the holder's pointer to this (func_08A5BAD8) unless this is the
-// local itself, then releases the local (func_08A5B9EC).
+// it in a local holder (func_0899537C), hands the holder's pointer to this (gt_core_holder_reset) unless this is the
+// local itself, then releases the local (gt_core_holder_destroy).
 GT_FUNCTION(0x089910CCu, func_089910CC, Void, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -1270,7 +1270,7 @@ GT_FUNCTION(0x08993E5Cu, func_08993E5C, Void, (Game &game, Ptr<Object_08993DEC> 
     self->f148 = 0u;
 }
 
-// Destructors with two vtables: func_08993ECC (func_08A5B930(the object at +0x144) when set, then
+// Destructors with two vtables: func_08993ECC (gt_core_object_release_weak(the object at +0x144) when set, then
 // func_08A0DD40(this)); func_08994FD4 (after func_089946BC, clears +0x120..+0x128).
 GT_FUNCTION(0x08993ECCu, func_08993ECC, Word, (Game &game, Ptr<Object_08993DEC> self)) {
     const u32 object = self->f144;

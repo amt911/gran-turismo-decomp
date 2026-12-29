@@ -101,7 +101,7 @@ GT_FUNCTION(0x08B344D8u, func_08B344D8, Word, (Game &game, u32 mutex)) {
     return platform::delete_lw_mutex(game, mutex);
 }
 
-// func_08B344EC(m) -> the nesting count: a recursive lock built on func_08B344E0 (heap_lock) with the owner (func_08B2E0B0()) in +0x20
+// func_08B344EC(m) -> the nesting count: a recursive lock built on gt_libc_page_heap_heap_lock (heap_lock) with the owner (func_08B2E0B0()) in +0x20
 // and the count in +0x24; the owner is set when the count becomes 1.
 // Branches the routes do not take (checked against the asm by hand): a nested lock (count != 1: the owner is not stored).
 GT_FUNCTION(0x08B344ECu, func_08B344EC, Word, (Game &game, Ptr<Object_08B344EC> m)) {
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08B3453Cu, func_08B3453C, Word, (Game &game, u32 mutex)) {
     return is_error ? 0u : 1u;
 }
 
-// func_08B34584(m): the matching unlock: count - 1 stored, func_08B3457C (heap_unlock) on m, and func_08B2E0A4(owner) (tail call) when it reaches 0.
+// func_08B34584(m): the matching unlock: count - 1 stored, gt_libc_page_heap_heap_unlock (heap_unlock) on m, and func_08B2E0A4(owner) (tail call) when it reaches 0.
 // Branches the routes do not take (checked against the asm by hand): a nested unlock (count != 0: returns without the tail call).
 GT_FUNCTION(0x08B34584u, func_08B34584, Word, (Game &game, Ptr<Object_08B34584> m)) {
     u32 result = 0u;

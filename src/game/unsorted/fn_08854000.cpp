@@ -246,8 +246,8 @@ GT_FUNCTION(0x088548B0u, MCarParameter_clear, Word, (Game &game, u32, Ptr<Object
 }
 
 // 0x088549C4 (a0 = destination, source = the first key, a3 = the second key): two lookups, each func_088547C4(cell,
-// key) + func_08854678(holder) (the holder reported through func_08A5BB7C(0x08C9E188) when null) +
-// func_08A5B9EC(cell), then func_088A6C48(first, second) combines them. v0 = that last answer.
+// key) + func_08854678(holder) (the holder reported through gt_core_null_object_check(0x08C9E188) when null) +
+// gt_core_holder_destroy(cell), then CarParameter_set_changeable_params(first, second) combines them. v0 = that last answer.
 GT_FUNCTION(0x088549C4u, MCarParameter_setChangeableParams, Word, (Game &game, u32, Ptr<Object_0881BF5C_2> source, u32, Ptr<Object_0881BF5C_2> second_key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -395,7 +395,7 @@ GT_FUNCTION(0x0885576Cu, MCarParameter_getSize, Word, (Game &game, u32 self)) {
     return gt_core_holder_destroy(game, &temporary);
 }
 
-// func_088563A0(holder *out, _, n, holder): with n <= 0, out = the value func_08A85B1C makes of the list's
+// MCarParameter_color(holder *out, _, n, holder): with n <= 0, out = the value adhoc_new_integer_object makes of the list's
 // current item (CarParameter::color); else the list selects the held object's index (virtual +0x3C) when in
 // range (CarParameter::set_color). The list is func_08854678 of the object func_088547C4 gives.
 GT_FUNCTION(0x088563A0u, MCarParameter_color, Void, (Game &game, u32 out, Ptr<Object_0881BF5C_2> source, u32 n, Ptr<Object_088563A0_3> holder)) {
@@ -496,7 +496,7 @@ GT_FUNCTION(0x08856AD8u, MCarParameter_getTorqueString, Void, (Game &game, u32 r
     }
 }
 
-// func_088571F8(holder *out, a, n, holder): the list func_088547C4 gives; with n == 0 out = func_08A85B1C of
+// MCarParameter_quicktune_tcs(holder *out, a, n, holder): the list func_088547C4 gives; with n == 0 out = adhoc_new_integer_object of
 // its size (CarParameter::quicktune_tcs), else it is resized to the held object's value (virtual +0x3C, CarParameter::set_quicktune_tcs).
 GT_FUNCTION(0x088571F8u, MCarParameter_quicktune_tcs, Void, (Game &game, u32 out, Ptr<Object_0881BF5C_2> source, u32 argument_count, Ptr<Object_088571F8_3> holder)) {
     GT_FRAME(0x20u);

@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A24A54u, MEngineSound_getMufflerToneInfo, Word, (Game &game, u32
     return gt_core_holder_destroy(game, &local_4);
 }
 
-// func_08A24A54 with other constants:
+// MEngineSound_getMufflerToneInfo with other constants:
 GT_FUNCTION(0x08A24B0Cu, MEngineSound_getEngineToneInfo, Word, (Game &game, u32 out, u32 key)) {
     // Builds a string for a1 through two temporaries and assigns it to the string at a0.
     GT_FRAME(0x20u);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A25054u, func_08A25054, Void, (Game &game, Ptr<Object_08A25054> 
     func_08A24E54(game, self->f14);
 }
 
-// func_08979A20 with other constants:
+// MUpdateContext_clearTickCallback with other constants:
 GT_FUNCTION(0x08A2505Cu, MEngineSound_load, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -345,7 +345,7 @@ GT_FUNCTION(0x08A26EA8u, MSystemPatch_clear, Word, (Game &game)) {
     return func_08B0D874(game);
 }
 
-// func_08A26E28 with other constants:
+// MSystemPatch_startInstall with other constants:
 GT_FUNCTION(0x08A26EB0u, MSystemPatch_startPrepare, Word, (Game &game)) {
     static_cast<void>(game.rt);
     return func_08A26DB0(game, pointer_cast<Object_08A26DB0>(&g_08CF64FC), 0x08B0D9B0u);

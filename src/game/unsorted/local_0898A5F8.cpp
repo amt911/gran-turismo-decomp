@@ -96,7 +96,7 @@ void assign_counted_void(Game &game, u32 self, u32 other) {
 // string_tree_insert(insert): func_08C011A0, func_08C0DEF8 (87 instructions, one function twice; the members differ in the insert callee, the row holds it).
 //
 // func_X(this, key) with `key` a pointer to a string-data pointer t (t[-0xC] its length), a linked structure with the first node at this[8], the header node this + 4 and a node pointer this[0xC] (compared with the last node of the descent)
-// and nodes that hold their string-data pointer at +0x10 and two links at +8 and +0xC. With compare(a, b, n) = func_08B36170 (called with the first n = min(lengths) characters; its non-zero answer wins over the length difference):
+// and nodes that hold their string-data pointer at +0x10 and two links at +8 and +0xC. With compare(a, b, n) = gt_libc_memcmp (called with the first n = min(lengths) characters; its non-zero answer wins over the length difference):
 //   descent: from the first node while the node is non-null, d = compare(t, node text) or, when it is 0, length(t) - length(node text); d < 0 follows the link at +8, otherwise the one at +0xC; the last node visited is `last` (this + 4 for an empty tree);
 //   a descent that ended on the link at +8 (and an empty tree) continues at the check with `last` = func_08B5F174(last) unless last == this[0xC], in which case insert(this, 0, last, key) is called at once;
 //   the check: d = compare(last text, t) or the length difference (last's minus t's); d >= 0 means the key is already there (v0 = last, the flag 0), otherwise insert(this, 0, last, key) gives v0 and the flag is 1.
@@ -167,7 +167,7 @@ u64 string_tree_insert(Game &game, u32 self, u32 key, u32 insert) {
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // refresh_then(final): func_0898A5F8 and func_0898A7A8 (108 instructions, one function twice; they differ only in the call they end with, the row holds it: func_089660A0 / func_089699D8).
 //
-// func_X(this, a1), with r = this + 0xF0 and h = the word at D_08CF68E8: when the byte r[0xC4] (this[0x1B4]) is non-zero: r[0xBC] = r[0x40], r[0xC0] = r[0x44] (floats), r[0xC4] = 0, func_08983B2C(r, h, this) runs, s = this[0x1E0] (null: func_08A5BB7C(D_08CA39B4) first)
+// func_X(this, a1), with r = this + 0xF0 and h = the word at D_08CF68E8: when the byte r[0xC4] (this[0x1B4]) is non-zero: r[0xBC] = r[0x40], r[0xC0] = r[0x44] (floats), r[0xC4] = 0, func_08983B2C(r, h, this) runs, s = this[0x1E0] (null: gt_core_null_object_check(D_08CA39B4) first)
 // is turned into a holder at sp + 4 by func_089CC040, String_assign(this + 0x1F4, holder) takes it over and the holder's text t (the header at t - 0xC; the shared empty header D_08D74FD0 excepted) is released: exchange_and_add(t - 4, -1) and, when that does not answer a positive value,
 // String_free_block(t - 0xC, sp); func_08A4D79C(h, this[0x1F4], 0, 0, 1) runs, this[0x1EC] = h[0x34] and this[0x1F0] = h[0x38] (floats, h read again each time); when the byte this[0x1E9] is non-zero func_0896A35C(this, 0, 0, sp + 8, sp + 0xC) fills two floats (x, y) and
 // r[0xBC] = (x / this[0x1EC]) * r[0x40] when x < this[0x1EC], r[0xC0] = (y / this[0x1F0]) * r[0x44] when y < this[0x1F0]. Then func_08988F24(this, 1). In every case the function ends with final(this, a1).

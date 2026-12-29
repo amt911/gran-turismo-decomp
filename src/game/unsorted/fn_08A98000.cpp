@@ -285,7 +285,7 @@ GT_FUNCTION(0x08A98C7Cu, func_08A98C7C, Word, (Game &game, Ptr<u32> self, u32 ar
 }
 
 // 0x08A98CDC: binary search of the table at object+0x14 between indices lo (a2) and hi (a3). The middle entry's virtual +0xC writes
-// frame+4, then func_08B35FD8(key, entry) decides: 0 is the match, above 0 searches (mid+1, hi), below 0 searches (lo, mid). On a match
+// frame+4, then gt_libc_strcmp(key, entry) decides: 0 is the match, above 0 searches (mid+1, hi), below 0 searches (lo, mid). On a match
 // or a search interval the entry's count is read with exchange_and_add and it is released with String_free_block unless it is the empty header
 // 0x08D74FD0. Returns the index found, or -1 when lo == hi.
 GT_FUNCTION(0x08A98CDCu, func_08A98CDC, Word, (Game &game, Ptr<Object_08A98CDC> object, Ptr<u8> key, u32 lo, u32 hi)) {
@@ -335,7 +335,7 @@ GT_FUNCTION(0x08A991ECu, func_08A991EC, Word, (Game &game, u32 out)) {
 
 // 0x08A99728 (a0 = holder, a1 = a record whose word at +0x14 is an array, a2 = first index, a3 = last): ArrayObject_make
 // runs first; when a2 < a3 the elements [a2, a3) are moved one by one from the array the holder's word at +0x14
-// points at into the record's array, each destination released through func_08A5BAD8 first (a0 = the source element,
+// points at into the record's array, each destination released through gt_core_holder_reset first (a0 = the source element,
 // a1 = the destination's word). v0 = a0.
 GT_FUNCTION(0x08A99728u, func_08A99728, Void, (Game &game, Ptr<u32> holder, Ptr<Object_0881B068> record, u32 first, u32 last)) {
     GT_FRAME(0x20u);
@@ -557,7 +557,7 @@ GT_FUNCTION(0x08A9AAD4u, func_08A9AAD4, Void, (Game &game, Ptr<Object_08A9AAD4> 
 }
 
 // Calls each element of the vector at self+0x14..+0x18 through the element's virtual +0xCC with (element, sp, 1, &slot), the
-// element read through a1 (null reports 0x08CB2328); Holder_make_empty runs first and func_08A5B9EC(sp) last.
+// element read through a1 (null reports 0x08CB2328); Holder_make_empty runs first and gt_core_holder_destroy(sp) last.
 GT_FUNCTION(0x08A9ABA0u, func_08A9ABA0, Void, (Game &game, Ptr<Object_08A9ABA0> self, Ptr<Object_08A9ABA0_1> element_pointer)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);

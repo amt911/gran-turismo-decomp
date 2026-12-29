@@ -217,10 +217,10 @@ GT_FUNCTION(0x08A9C998u, func_08A9C998, Word, (Game &game, u32, Ptr<Object_08A9C
     return gt_core_holder_destroy(game, &local_C);
 }
 
-// func_08A9CB38(this, key, value): func_08B344E0(this + 0x4C); n = func_08C2FB58(this + 0xC, key) (a lower-bound search; this + 0x10 is the end node). When n is not the end node the key string's length (the word at data - 0xC) is compared with the one of n's key (n[0x10]): func_08B36170(key data, n's key data,
+// func_08A9CB38(this, key, value): gt_libc_page_heap_heap_lock(this + 0x4C); n = func_08C2FB58(this + 0xC, key) (a lower-bound search; this + 0x10 is the end node). When n is not the end node the key string's length (the word at data - 0xC) is compared with the one of n's key (n[0x10]): gt_libc_memcmp(key data, n's key data,
 // the smaller length) gives r (r, or when it is 0 the length difference, is the answer): a non-negative answer stores value at n[0x14]. Otherwise (the end node, or a negative answer) a new node comes from func_08C2FED8(this + 0xC, n, h) with the holder h at sp + 0xC filled by String_copy(h, key) (sp[0x10] = 0 first), its value is stored at [0x14], and
-// h's string data is released (exchange_and_add(data - 4, -1), then String_free_block(data - 0xC, sp) when that is not positive; skipped when it is D_08D74FD0 + 0xC). func_08B3457C(this + 0x4C) ends the function.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the key being found with a non-negative answer (0x08A9CBDC bgezl: node[0x14] = value, 0x08A9CC48) never happened (every case inserted a new node), func_08B36170 never returned 0 (the length difference, 0x08A9CBD8, was never the answer) and the string data was never released by String_free_block (0x08A9CC38-0x08A9CC40: its reference count was never <= 0 at 0x08A9CC20-0x08A9CC24 bgtz, which was always taken). Read from the asm only: those three paths.
+// h's string data is released (exchange_and_add(data - 4, -1), then String_free_block(data - 0xC, sp) when that is not positive; skipped when it is D_08D74FD0 + 0xC). gt_libc_page_heap_heap_unlock(this + 0x4C) ends the function.
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the key being found with a non-negative answer (0x08A9CBDC bgezl: node[0x14] = value, 0x08A9CC48) never happened (every case inserted a new node), gt_libc_memcmp never returned 0 (the length difference, 0x08A9CBD8, was never the answer) and the string data was never released by String_free_block (0x08A9CC38-0x08A9CC40: its reference count was never <= 0 at 0x08A9CC20-0x08A9CC24 bgtz, which was always taken). Read from the asm only: those three paths.
 GT_FUNCTION(0x08A9CB38u, func_08A9CB38, Void, (Game &game, Ptr<Object_08A9CB38> self, Ptr<u32> key, Ptr<Object_08A5D460> value)) {
     GT_FRAME(0x50u);
     constexpr u32 empty = &g_08D74FD0;
@@ -464,7 +464,7 @@ GT_FUNCTION(0x08A9D8ACu, func_08A9D8AC, Void, (Game &game, Ptr<u32> key, Ptr<Obj
 // to func_08A7E99C(target object, &found, 0x08CF6FA0, 0x08CF6FDC) and returns 1. Otherwise creates a 0x38-byte entry
 // (allocate_memory / func_08A7E914), and if func_08A9D890(self, key, &found) accepts it, registers it (func_08A9BF4C),
 // collects its members into a stack tree (func_08A7D1F8) and passes each node's +0x10 / +0x14 to target->slot 0x110;
-// returns 1 then, 0 when not accepted. Null objects go to func_08A5BB7C(0x08CB2570) first.
+// returns 1 then, 0 when not accepted. Null objects go to gt_core_null_object_check(0x08CB2570) first.
 GT_FUNCTION(0x08A9D93Cu, func_08A9D93C, Word, (Game &game, Ptr<Object_08A9BED4> self, u32 key, Ptr<Object_08A9D93C_2> target)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);

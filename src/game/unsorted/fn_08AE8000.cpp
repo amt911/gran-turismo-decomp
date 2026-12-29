@@ -517,7 +517,7 @@ GT_FUNCTION(0x08AE9F58u, func_08AE9F58, Word, (Game &game, u32 index)) {
     return word(game, offset + table + 0x1Cu);
 }
 
-// func_08AE9F78(const word *a, const word *b) -> func_08B35FD8(*a, *b).
+// func_08AE9F78(const word *a, const word *b) -> gt_libc_strcmp(*a, *b).
 GT_FUNCTION(0x08AE9F78u, func_08AE9F78, Word, (Game &game, Ptr<Object_08AE9F78> self, Ptr<Object_08AE9F78_1> object)) {
     const Ptr<u8> a = self->f0;
     const Ptr<u8> b = object->f0;

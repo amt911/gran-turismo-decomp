@@ -341,8 +341,8 @@ GT_FUNCTION(0x089B8BACu, func_089B8BAC, Void, (Game &game, Ptr<Object_089B8804> 
     func_089B8A6C(game, list, node, node);
 }
 
-// func_089B8BB4(a, b, c): c retained (func_08A5BA28) for func_089B8BAC(a, c) and func_089BA4D8(c, b)
-// (when b), then released (func_08A5B970).
+// func_089B8BB4(a, b, c): c retained (gt_core_object_retain) for func_089B8BAC(a, c) and func_089BA4D8(c, b)
+// (when b), then released (gt_core_object_release).
 GT_FUNCTION(0x089B8BB4u, func_089B8BB4, Word, (Game &game, Ptr<Object_089B8804> a, Ptr<Object_08809BB0_1> b, Ptr<Object_08808D54> c)) {
     {
         GT_FRAME(0x10u);
@@ -385,8 +385,8 @@ GT_FUNCTION(0x089B8DA0u, func_089B8DA0, Word, (Game &game, Ptr<Object_089B8804> 
     return gt_core_object_release(game, pointer_cast<Object_08A5B970>(object));
 }
 
-// func_089B8E5C(a0, a1, object, other): func_08A5BA28(object); func_089B8BB4(a0, a1, other); func_089B8DA0(a0, a1, object,
-// other->+0x54 read before); then a tail jump to func_08A5B970(object).
+// func_089B8E5C(a0, a1, object, other): gt_core_object_retain(object); func_089B8BB4(a0, a1, other); func_089B8DA0(a0, a1, object,
+// other->+0x54 read before); then a tail jump to gt_core_object_release(object).
 GT_FUNCTION(0x089B8E5Cu, func_089B8E5C, Word, (Game &game, Ptr<Object_089B8804> first, Ptr<Object_08809BB0_1> second, Ptr<Object_08808D54> object, Ptr<Object_08808D54> other)) {
     GT_FRAME(0x20u);
     gt_core_object_retain(game, object);
@@ -1045,8 +1045,8 @@ GT_FUNCTION(0x089BACA0u, func_089BACA0, Word, (Game &game, Ptr<Object_089BACA0> 
 }
 
 // func_089BACAC(this, name): a lookup of `name` (a string cell: its length is the word at data - 0xC) in the registry s4 = this[0x4C]. With an empty name or a null registry: sp = func_08A69654(sp, name), func_08A7BCC8(this, sp), Symbol_release(sp) and done. Otherwise p = func_08A7BCC0(this, name), the pair of holders sp + 0x1C = Symbol_copy(_, p) and
-// sp + 0x20 = func_08A69654(_, name), func_08A5D438(sp + 0x24) and func_08A7D5FC(s4, sp + 0x24, sp + 0x1C) find the entry e = sp[0x24]. With an entry: Holder_make_empty(sp + 0x28), its virtual slot 0x1C (e, sp + 0x28, sp + 0x18 (Holder_make_empty first)) fills sp + 0x28 and sp + 0x18 is destroyed; when sp[0x28] is this itself and the two holders differ (sp[0x1C] != sp[0x20]) func_08A5BA28(this), func_08A7DE18(s4, sp + 0x1C),
-// func_08A7F5FC(sp + 0x14, s4, sp + 0x20), func_08A7BCC8(this, sp + 0x14) (destroyed with Symbol_release), func_08A18F14(sp + 0x10, this), func_08A7C5C8(s4, sp + 0x10) (destroyed) and func_08A5B970(this) run; when sp[0x28] is something else the same without func_08A5BA28 / func_08A7DE18 (func_08A7F5FC(sp + 0xC, s4, sp + 0x20), func_08A7BCC8(this, sp + 0xC), Symbol_release(sp + 0xC),
+// sp + 0x20 = func_08A69654(_, name), func_08A5D438(sp + 0x24) and func_08A7D5FC(s4, sp + 0x24, sp + 0x1C) find the entry e = sp[0x24]. With an entry: Holder_make_empty(sp + 0x28), its virtual slot 0x1C (e, sp + 0x28, sp + 0x18 (Holder_make_empty first)) fills sp + 0x28 and sp + 0x18 is destroyed; when sp[0x28] is this itself and the two holders differ (sp[0x1C] != sp[0x20]) gt_core_object_retain(this), func_08A7DE18(s4, sp + 0x1C),
+// func_08A7F5FC(sp + 0x14, s4, sp + 0x20), func_08A7BCC8(this, sp + 0x14) (destroyed with Symbol_release), func_08A18F14(sp + 0x10, this), func_08A7C5C8(s4, sp + 0x10) (destroyed) and gt_core_object_release(this) run; when sp[0x28] is something else the same without gt_core_object_retain / func_08A7DE18 (func_08A7F5FC(sp + 0xC, s4, sp + 0x20), func_08A7BCC8(this, sp + 0xC), Symbol_release(sp + 0xC),
 // func_08A18F14(sp + 8, this), func_08A7C5C8(s4, sp + 8), destroy); sp + 0x28 is destroyed. Without an entry: func_08A7BCC8(this, sp + 0x20) when the holders differ, then func_08A18F14(sp + 4, this), func_08A7C5C8(s4, sp + 4), destroy. At the end sp + 0x24 is destroyed and the holders sp + 0x20 / sp + 0x1C get Symbol_release. v0 = the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (word(rt, word(rt, name) - 0xCu) == 0u || registry == 0u) {`; `if (word(rt, found) != 0u) {`; `if (entry == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA5CA0u});`; `if (word(rt, result) != self) {`; `} else if (word(rt, first) != word(rt, second)) {`; `if (word(rt, first) != word(rt, second)) (void)call_set(rt, ctx, 0x08A7BCC8u, {self, second});`
 GT_FUNCTION(0x089BACACu, func_089BACAC, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u32> name)) {
@@ -1326,7 +1326,7 @@ GT_FUNCTION(0x089BB8F4u, func_089BB8F4, Void, (Game &game, Ptr<Object_08808D54> 
 
 // Makes the 0x240-byte list at self+0x5C on first use (words +0x10 and +0xC point to block+4; +0x14, +0x4, +0x8 cleared).
 // Then func_08A7BCC0(*param), Symbol_copy(sp+8, that), func_089FCC10(sp+0xC, param), func_08BFE9FC(list, sp+8); the
-// byte of its v1 result goes to a stack temporary; then func_08A5B9EC(sp+0xC) and Symbol_release(sp+8). Returns the last v0.
+// byte of its v1 result goes to a stack temporary; then gt_core_holder_destroy(sp+0xC) and Symbol_release(sp+8). Returns the last v0.
 GT_FUNCTION(0x089BB9DCu, func_089BB9DC, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_089BB9DC_1> param)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);

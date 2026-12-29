@@ -384,7 +384,7 @@ GT_FUNCTION(0x088056A4u, func_088056A4, Void, (Game &game)) {
 }
 
 // 0x08805774: func_08AB7754(a0..a3) runs under a 0x10 frame, then the table word 0x08D6950C and the pointer word 0x08D69524
-// go to func_08B49414 as a0 / a1 (tail call).
+// go to UnitSystem_set_unit_system_by_language as a0 / a1 (tail call).
 GT_FUNCTION(0x08805774u, func_08805774, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
@@ -558,7 +558,7 @@ GT_FUNCTION(0x0880602Cu, adhoc_init_0022D0_getBoardSR, Void, (Game &game, u32 ou
 
 // --- 180-byte group ---------------------------------------------------------------------------------------
 // 0x088062D0 (a0 = a pointer to the object pointer): three method registrations func_08B87108(holder, name,
-// handler) with the holder re-read (and reported through func_08A5BB7C(0x08C97DCC) when null) before each; the
+// handler) with the holder re-read (and reported through gt_core_null_object_check(0x08C97DCC) when null) before each; the
 // third is a tail call.
 GT_FUNCTION(0x088062D0u, func_088062D0, Void, (Game &game, Ptr<Object_088062D0> self)) {
     Ptr<Object_08808D54> object = 0u;

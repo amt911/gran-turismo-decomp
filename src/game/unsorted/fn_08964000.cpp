@@ -59,8 +59,8 @@ GT_FUNCTION(0x0896428Cu, adhoc_init_1605C4_LoadKanjiFont, Void, (Game &)) {
 GT_FUNCTION(0x08964294u, adhoc_init_1605C4_UnloadKanjiFont, Void, (Game &)) {
 }
 
-// func_0896432C / func_089643BC(this, mode, x): mode 0: func_08A87EEC(&local, the float at 0x08CDE764 / 0x08CDE760), the local assigned to
-// this and released; mode 1: that float = the float virtual +0x54 of the object *x (func_08A5BB7C(message) when null).
+// func_0896432C / func_089643BC(this, mode, x): mode 0: adhoc_new_float_object(&local, the float at 0x08CDE764 / 0x08CDE760), the local assigned to
+// this and released; mode 1: that float = the float virtual +0x54 of the object *x (gt_core_null_object_check(message) when null).
 GT_FUNCTION(0x0896432Cu, func_0896432C, Void, (Game &game, u32 self, u32 mode, Ptr<Object_0896432C_2> object_holder)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
@@ -253,7 +253,7 @@ GT_FUNCTION(0x089658F0u, func_089658F0, Word, (Game &game, Ptr<Object_089658F0> 
     return 0u;
 }
 
-// func_08965A3C(this): destructor — vtable, func_08A5B930(the object at +0x20) when set, then
+// func_08965A3C(this): destructor — vtable, gt_core_object_release_weak(the object at +0x20) when set, then
 // func_089BA380(this).
 GT_FUNCTION(0x08965A3Cu, func_08965A3C, Word, (Game &game, Ptr<Object_08965984> self)) {
     const u32 object = self->f20;

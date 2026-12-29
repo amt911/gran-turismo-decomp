@@ -309,12 +309,12 @@ GT_FUNCTION(0x0890B92Cu, func_0890B92C, Word, (Game &game, Ptr<Object_08869D04_1
     return func_08AF484C(game, record);
 }
 
-// func_08998838(self): func_08A02218(self); the object self->+0x154 (when set) is released (func_08A5B930) and cleared with
+// func_08998838(self): func_08A02218(self); the object self->+0x154 (when set) is released (gt_core_object_release_weak) and cleared with
 // self->+0x130; Holder_make_empty(slot) / Symbol_from_text(name, 0x08CA4408) / func_08A7BFD0(self, slot, name) fill a frame value
 // and self->+0x130 takes the one func_08A01338 makes from it, its flag word +0xE0 getting bit 0x02000000. The two vector
 // triples at self->+0x158 and +0x164 are emptied (func_08BF0F4C on the range, free_memory on the block) and self->+0x170 /
 // +0x174 cleared; self->+0x12C bit 2 is cleared and bits 3-4 set to 2, self->+0x178 = 1.0, +0x17C = 0, and func_08A7BFD0(self,
-// self + 0x180, name 0x08CA4410) runs. The chain self->+0x90, +0x54, ... is searched for an entry func_08A76F20 accepts whose
+// self + 0x180, name 0x08CA4410) runs. The chain self->+0x90, +0x54, ... is searched for an entry gt_game_isInstanceOf accepts whose
 // name string (+0x78) equals the string 0x08CA4420; its holder goes through func_089D8A68 to self->+0x184. Last, the object
 // self->+0x184 gets virtual slot 0x198, self->+0x188 = its float +0x9C and slot 0x1B8.
 GT_FUNCTION(0x08998838u, func_08998838, Word, (Game &game, Ptr<Object_089699D8> self, u32 a1)) {
@@ -409,7 +409,7 @@ GT_FUNCTION(0x08998838u, func_08998838, Word, (Game &game, Ptr<Object_089699D8> 
 }
 
 // func_089C06C0(self, target): nothing (returns the byte) when the byte self->+0x2AC is set. Under the lock at self + 0x2B0
-// (func_08B344E0 / func_08B3457C): with o = self->+0x264 (virtual slot 0x20 first): when self->+0x2A8 >= 0 and o's slot
+// (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock): with o = self->+0x264 (virtual slot 0x20 first): when self->+0x2A8 >= 0 and o's slot
 // 0x4C equals it, a string made by String_from_text from self + 0x268 goes through ArrayObject_make / func_0899C764(tmp,
 // target, self, str, obj) / func_089A9324(target, tmp), the temporaries are destroyed and self->+0x2A8 = -1. Then if o's
 // slot 0x48 is non-zero the same with the string 0x08CA5F04 (checking byte self->+0x242 afterwards); if that byte is clear
@@ -457,12 +457,12 @@ GT_FUNCTION(0x089C06C0u, func_089C06C0, Word, (Game &game, Ptr<Object_089BE884> 
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, lock));
 }
 
-// func_089FB5B4(self, target): with n = self->+8 > 0: a block of n 32-byte elements (func_08B35840(16, bytes)) is filled with
+// func_089FB5B4(self, target): with n = self->+8 > 0: a block of n 32-byte elements (gt_libc_memalign(16, bytes)) is filled with
 // a template {1.0, 1.0, 1.0, 1.0, -1} by func_08BE6028; for each element target's virtual slot 8 gets a frame record {0x08CCE190,
 // empty string, -1, element} (its string released after, the record's vtable word set to 0x08CCD990); then func_089FA398 /
 // func_089FB570(self->+0xC, .) / func_089F9B74 consume the range, which is destroyed (func_08BE5888) and freed
-// (func_08B35254). With n <= 0: the strings String_copy(self + 4) and String_from_text(0x08CA86A0) are compared by length and
-// func_08B36170 (a non-zero difference ends it); equal ones ask func_08987A74(target, empty string) twice and, when that
+// (gt_libc_free). With n <= 0: the strings String_copy(self + 4) and String_from_text(0x08CA86A0) are compared by length and
+// gt_libc_memcmp (a non-zero difference ends it); equal ones ask func_08987A74(target, empty string) twice and, when that
 // answers 0x102, run func_089FB374 / func_089FB570 / func_089F9B74 on self->+0xC; then func_0898682C(target, 1).
 GT_FUNCTION(0x089FB5B4u, func_089FB5B4, Void, (Game &game, Ptr<Object_089FB5B4> self, Ptr<Object_08970758_1> target)) {
     GT_FRAME(0xC0u);
@@ -535,9 +535,9 @@ GT_FUNCTION(0x089FB5B4u, func_089FB5B4, Void, (Game &game, Ptr<Object_089FB5B4> 
     release_string(game, address_of(local_18[0]), kEmptyString, kStringFree, frame.at(0u));
 }
 
-// func_08A43398(a0, key, count, args): nothing when count <= 0. With count 1: func_08A40E90(tmp1, key) gives a target
+// MDomNode_addAttribute(a0, key, count, args): nothing when count <= 0. With count 1: func_08A40E90(tmp1, key) gives a target
 // (checked), args[0]'s virtual slot 0xC fills tmp2, func_08A40C14(tmp3, 0x08CF6ED8) a constant, func_08A430A8(target, tmp2,
-// tmp3) takes them. With count >= 2: when func_08A76F20(args[1], func_08A40AD0()) holds, the same with tmp3 made from slot
+// tmp3) takes them. With count >= 2: when gt_game_isInstanceOf(args[1], func_08A40AD0()) holds, the same with tmp3 made from slot
 // 0xC of args[1] by func_08A40E90 (via the address args + 4); otherwise both args[0] and args[1] fill a pair of temporaries
 // for func_08A43288(target, tmp_a, tmp_b). Temporaries are destroyed or released (strings) on the way out.
 GT_FUNCTION(0x08A43398u, MDomNode_addAttribute, Void, (Game &game, u32, u32 key, u32 count, Ptr<Object_08A43398_3> args)) {
@@ -692,7 +692,7 @@ GT_FUNCTION(0x08C160CCu, func_08C160CC, Void, (Game &game, Ptr<Object_08A15F08_1
 // Otherwise a message string is assembled: func_08A9DD14 / func_08A9BCB0 / func_08A7C0F0 / func_08A98A70 / func_08A7BFD0 build
 // a list object, String_append_text appends the literal 0x08CB0370 (19 bytes), the path string (func_08B89054), the literal
 // 0x08CB0384 (26) and, when the list holds elements, 0x08CB03A0 (4) and for each element the literal 0x08CB03A8 (1)
-// followed by that element's virtual slot 0xC string (appended with func_08B35F60 as its length). Strings and value
+// followed by that element's virtual slot 0xC string (appended with gt_libc_strlen as its length). Strings and value
 // objects are released/destroyed on the way out.
 GT_FUNCTION(0x08C227FCu, func_08C227FC, Word, (Game &game, u32, Ptr<Object_08A61584> key)) {
     GT_FRAME(0x50u);

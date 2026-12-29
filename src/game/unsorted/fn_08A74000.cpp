@@ -339,7 +339,7 @@ GT_FUNCTION(0x08A752D4u, func_08A752D4, Void, (Game &game, Ptr<Object_08A74E6C> 
     else free_memory_2(game, self);
 }
 
-// func_08A75410(this, b, p) -> func_08A79DD4(*p, b, this + 0x14, this + 0x18) (func_08A5BB7C(message)
+// func_08A75410(this, b, p) -> func_08A79DD4(*p, b, this + 0x14, this + 0x18) (gt_core_null_object_check(message)
 // when *p is null).
 GT_FUNCTION(0x08A75410u, func_08A75410, Word, (Game &game, Ptr<Object_08A7531C> self, Ptr<Object_08A75410_1> b, Ptr<Object_08A75410_2> holder)) {
     const Ptr<Object_08A79DD4> object = holder->f0;
@@ -519,7 +519,7 @@ GT_FUNCTION(0x08A75C80u, func_08A75C80, Word, (Game &game, Ptr<Object_08A75C80> 
 }
 
 // Vector copy constructors: func_08A75D04(dst, src) (words, func_08C250A0), func_089FA280(dst, src)
-// (32-byte elements via func_08B35840(16, n) and func_08C0D7F8, plus +0xC).
+// (32-byte elements via gt_libc_memalign(16, n) and func_08C0D7F8, plus +0xC).
 GT_FUNCTION(0x08A75D04u, func_08A75D04, Word, (Game &game, Ptr<u32> dst, Ptr<Object_08A75D04_1> src)) {
     dst[1u] = 0u;
     *dst = 0u;
@@ -710,7 +710,7 @@ GT_FUNCTION(0x08A76A94u, func_08A76A94, Word, (Game &game)) {
     return g_08CFF40C;
 }
 
-// Holder_make_empty(key): func_08A5BAB8(key, the table at 0x08CF6ED8).
+// Holder_make_empty(key): gt_core_holder_copy_2(key, the table at 0x08CF6ED8).
 GT_FUNCTION(0x08A76AA0u, Holder_make_empty, Word, (Game &game, u32 target)) {
     constexpr u32 kLookupTable = &g_08CF6ED8; return gt_core_holder_copy_2(game, target, kLookupTable); }
 

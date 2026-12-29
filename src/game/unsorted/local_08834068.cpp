@@ -26,7 +26,7 @@ u32 build_and_unwrap(Game &game, u32 build, u32 temporary, u32 source, u32 messa
 } // namespace
 
 // 0x08833FCC / 0x08834068(target): func_0885EDF8 of the value, the temporary destroyed, then 0x088D698C / 0x088D699C
-// of that word gives the value object at frame +0 (func_08A85B1C) that the target receives.
+// of that word gives the value object at frame +0 (adhoc_new_integer_object) that the target receives.
 GT_FUNCTION(0x08834068u, MOrganizer_getCrowdDebugFlag, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);

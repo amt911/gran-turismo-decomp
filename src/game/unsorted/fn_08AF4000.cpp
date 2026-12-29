@@ -1172,7 +1172,7 @@ GT_FUNCTION(0x08AF6E90u, func_08AF6E90, Word, (Game &game, Ptr<Object_0890153C> 
 }
 
 // func_08AF6EA8(this, name) -> the index of the entry (152 bytes, name at +0x94, count at +0x14) whose name
-// func_08B35FD8 matches, or -1.
+// gt_libc_strcmp matches, or -1.
 GT_FUNCTION(0x08AF6EA8u, func_08AF6EA8, Word, (Game &game, Ptr<Object_088C7844_1> self, Ptr<u8> name)) {
     const auto count = static_cast<s32>(self->f14);
     GT_FRAME(0x20u);

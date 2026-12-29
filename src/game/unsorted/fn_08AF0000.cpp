@@ -670,7 +670,7 @@ GT_FUNCTION(0x08AF1DE0u, func_08AF1DE0, Void, (Game &game, Ptr<Object_08AF1DE0> 
 }
 
 // func_08AF1DF0(this): after func_08AF1490, the +0x4 block's list is emptied (+0x4..+0x14 cleared) and its
-// nodes freed (func_08B35254, next +0x84) along with the first node's chain (next +0x80); then the
+// nodes freed (gt_libc_free, next +0x84) along with the first node's chain (next +0x80); then the
 // block's +0x2B0..+0x2BC are cleared.
 GT_FUNCTION(0x08AF1DF0u, func_08AF1DF0, Void, (Game &game, Ptr<Object_08AF1DF0> self)) {
     GT_FRAME(0x10u);

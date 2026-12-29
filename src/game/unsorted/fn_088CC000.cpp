@@ -1527,7 +1527,7 @@ GT_FUNCTION(0x088CFA94u, func_088CFA94, Word, (Game &game, Ptr<Object_088CFA94> 
 // words +0x140 to +0x154 cleared; +0x158 = func_088DA788(self->+0, self->+0x10)->+0xC; +0x124 = func_088FDA60(t) when
 // t = func_088FE2FC(self->+0xC) is set, then 1 when the byte +0x95 is set; func_088CF328(self). When
 // e = func_088984C4(self->+0->+0x14C, self->+0x10, 0) is set, +0xA0 is cleared if the byte +0xA4 differs from
-// func_08897014(e + 0x20) or the byte +0xA5 differs from +0x95.
+// CarDriverParameter_physics_pro(e + 0x20) or the byte +0xA5 differs from +0x95.
 GT_FUNCTION(0x088CFDC8u, func_088CFDC8, Void, (Game &game, Ptr<Object_088CEA34> self)) {
     GT_FRAME(0x10u);
     self->f98 = 2u;

@@ -70,7 +70,7 @@ GT_FUNCTION(0x08BDA3DCu, func_08BDA3DC, Void, (Game &game, Ptr<u32> self)) {
 }
 
 // 0x08BDA6D8 (a0 = a range, a1 = the range's end, a2 = a key holder, value = a byte): a partition step. The left cursor
-// advances while func_08B35FD8(range's word, key) < 0, the right one steps back while func_08B35FD8(key, its word) < 0;
+// advances while gt_libc_strcmp(range's word, key) < 0, the right one steps back while gt_libc_strcmp(key, its word) < 0;
 // while the left is below the right the two 8-byte elements are swapped and the walk goes on. v0 = the left cursor
 // when it reaches the right one.
 GT_FUNCTION(0x08BDA6D8u, func_08BDA6D8, Word, (Game &game, Ptr<Object_08BDA6D8> holder, Ptr<Object_08BDA4F0> end, Ptr<Object_08BDA6D8_2> key_holder, Ptr<u8> value)) {

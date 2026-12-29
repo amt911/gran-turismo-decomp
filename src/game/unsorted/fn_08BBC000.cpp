@@ -1430,7 +1430,7 @@ GT_FUNCTION(0x08BBE774u, func_08BBE774, Void, (Game &game, Ptr<Object_08BBE774> 
     self->f4 = new_size;
 }
 
-// Allocates a 0x28-byte object through func_08B35DA0 and copies the 0x20-byte record at a2 into it (the shared handle at
+// Allocates a 0x28-byte object through gt_libc_malloc and copies the 0x20-byte record at a2 into it (the shared handle at
 // record+8 gets one more reference, word-by-word and the flags at +0x1C / +0xC), then func_08B5C078(object, a1) and returns the object.
 GT_FUNCTION(0x08BBE958u, func_08BBE958, Word, (Game &game, Ptr<Object_089613A8>, Ptr<Object_089613A8> out_arg, Ptr<Object_08BBE958_2> source)) {
     GT_FRAME(0x20u);

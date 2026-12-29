@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B40158u, func_08B40158, Word, (Game &game, u32 argument_value)) 
 }
 
 // Clears the state word at 0x08D6CE00-based global (0x0900 bank: -0x3000 / -0x3004 slots) and releases each non-null
-// object through func_08B1B99C and func_08B35254.
+// object through func_08B1B99C and gt_libc_free.
 GT_FUNCTION(0x08B401DCu, func_08B401DC, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 first = g_08D69500;
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08B41FACu, func_08B41FAC, Void, (Game &game, Ptr<Object_08B08450> 
 }
 
 // func_08B4211C (232 bytes): teardown of the object at a0: two sub-objects, the 0xB0 owner (two virtual
-// calls, then a release), a pending slot at 0x930, then a tail call to func_08B3457C with a0 = self + 0x12C.
+// calls, then a release), a pending slot at 0x930, then a tail call to gt_libc_page_heap_heap_unlock with a0 = self + 0x12C.
 GT_FUNCTION(0x08B4211Cu, func_08B4211C, Word, (Game &game, Ptr<Object_08B08450> self)) {
     const Ptr<Object_08ACD7F4_1> part = address_of(self->f12C);
     {

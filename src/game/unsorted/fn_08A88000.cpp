@@ -92,7 +92,7 @@ GT_FUNCTION(0x08A88160u, func_08A88160, Void, (Game &game, Ptr<Object_08A88160> 
     gt_core_holder_destroy(game, &local_0);
 }
 
-// func_08A881E0(this, out, _, holder): out = a float value (func_08A87EEC) of this +0x14 over what the held
+// func_08A881E0(this, out, _, holder): out = a float value (adhoc_new_float_object) of this +0x14 over what the held
 // object's virtual +0x54 returns (asked twice).
 GT_FUNCTION(0x08A881E0u, func_08A881E0, Void, (Game &game, Ptr<Object_08A881E0> self, u32 out, u32, Ptr<Object_08A881E0_3> holder)) {
     GT_FRAME(0x40u);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A881E0u, func_08A881E0, Void, (Game &game, Ptr<Object_08A881E0> 
     gt_core_holder_destroy(game, &local_0);
 }
 
-// func_08A8836C(this, holder *out, _, holder): out = a float value (func_08A87EEC) of func_08B67720(this's
+// func_08A8836C(this, holder *out, _, holder): out = a float value (adhoc_new_float_object) of func_08B67720(this's
 // +0x14, the held object's virtual +0x54).
 GT_FUNCTION(0x08A8836Cu, func_08A8836C, Void, (Game &game, Ptr<Object_08A8836C> self, u32 out, u32, Ptr<Object_08A8836C_3> object)) {
     const Ptr<Object_08A8836C_held> held = object->f0;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A883F8u, func_08A883F8, Void, (Game &game, Ptr<Object_08A883F8> 
     gt_core_holder_destroy(game, &local_0);
 }
 
-// func_08A88488(this, holder *out, _, holder): out = a bool value (func_08A97A6C): whether this's float +0x14
+// func_08A88488(this, holder *out, _, holder): out = a bool value (adhoc_new_bool_object): whether this's float +0x14
 // differs from the held object's virtual +0x54 (true for NaN).
 GT_FUNCTION(0x08A88488u, func_08A88488, Void, (Game &game, Ptr<Object_08A88488> self, u32 out, u32, Ptr<Object_08A88488_3> other_holder)) {
     const Ptr<Object_08A88488_object> object = other_holder->f0;
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08A88758u, func_08A88758, Word, (Game &game, Ptr<Object_08A88758> 
     }
 }
 
-// func_08A887AC(self, target): func_08A87EEC(temp, -self->+0x14 as a float) builds a value object that goes to target.
+// func_08A887AC(self, target): adhoc_new_float_object(temp, -self->+0x14 as a float) builds a value object that goes to target.
 GT_FUNCTION(0x08A887ACu, func_08A887AC, Word, (Game &game, Ptr<Object_08A887AC> self, u32 target)) {
     const float value = -self->f14;
     GT_FRAME(0x20u);

@@ -123,7 +123,7 @@ GT_FUNCTION(0x08AA9288u, func_08AA9288, Void, (Game &game, Ptr<Object_08AA9288> 
     func_08C31344(game, object, argument);
 }
 
-// func_08AA92D0(this, x) -> func_08C3133C(the object at +0x4, x) (func_08A5BB7C(message) when null).
+// func_08AA92D0(this, x) -> func_08C3133C(the object at +0x4, x) (gt_core_null_object_check(message) when null).
 GT_FUNCTION(0x08AA92D0u, func_08AA92D0, Void, (Game &game, Ptr<Object_08AA92D0> self, u32 x)) {
     const Ptr<Object_08AA1B3C> object = self->f4;
     if (object == 0u) {
@@ -332,8 +332,8 @@ GT_FUNCTION(0x08AAB5F0u, func_08AAB5F0, Word, (Game &game, Ptr<u32> self)) {
     return kVtable4FDC;
 }
 
-// func_08AAB604(self, value) -> self: func_08B37640 formats value with the pattern at 0x08CB318C into a frame buffer, then
-// String_append_text(self, buffer, func_08B35F60(buffer)).
+// func_08AAB604(self, value) -> self: gt_libc_sprintf formats value with the pattern at 0x08CB318C into a frame buffer, then
+// String_append_text(self, buffer, gt_libc_strlen(buffer)).
 GT_FUNCTION(0x08AAB604u, func_08AAB604, Word, (Game &game, u32 self, Ptr<Object_08A54104_1> value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, buffer, 0u);
@@ -404,7 +404,7 @@ GT_FUNCTION(0x08AAB850u, func_08AAB850, Void, (Game &game, u32 self, u32 input_v
 }
 
 // func_08AAB8A0(out, x) -> out, set by String_append_text(out, text, its length) to x formatted with the
-// format at 0x08CB3190 (func_08B37640 / func_08B35F60).
+// format at 0x08CB3190 (gt_libc_sprintf / gt_libc_strlen).
 GT_FUNCTION(0x08AAB8A0u, func_08AAB8A0, Void, (Game &game, u32 out, u32 x)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
@@ -423,7 +423,7 @@ GT_FUNCTION(0x08AAB8F0u, func_08AAB8F0, Word, (Game &game, u32 self, u32 input_v
     return self;
 }
 
-// func_08AAB98C(this) -> this: a local made by func_08B37640(&local, 0x08CB31A0), func_08B35F60(&local) -> n, then
+// func_08AAB98C(this) -> this: a local made by gt_libc_sprintf(&local, 0x08CB31A0), gt_libc_strlen(&local) -> n, then
 // String_append_text(this, &local, n).
 GT_FUNCTION(0x08AAB98Cu, func_08AAB98C, Void, (Game &game, u32 self, u32, u32, u32)) {
     GT_FRAME(0x30u);
@@ -444,7 +444,7 @@ GT_FUNCTION(0x08AABA34u, func_08AABA34, Word, (Game &game, u32 self, u32, u32 ar
     return self;
 }
 
-// func_08AABA8C(self, text) -> self: String_append_text(self, text, func_08B35F60(text)).
+// func_08AABA8C(self, text) -> self: String_append_text(self, text, gt_libc_strlen(text)).
 GT_FUNCTION(0x08AABA8Cu, func_08AABA8C, Word, (Game &game, u32 self, Ptr<u8> text)) {
     GT_FRAME(0x10u);
     const u32 length = gt_libc_strlen(game, text);

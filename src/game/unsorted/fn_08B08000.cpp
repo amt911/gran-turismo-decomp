@@ -904,7 +904,7 @@ GT_FUNCTION(0x08B0ABB8u, func_08B0ABB8, Word, (Game &game)) {
     return func_08B0ABAC(game);
 }
 
-// func_08B0ABC0(_, a, b): under the lock 0x08D473E8 (func_08B344E0 / func_08B3457C): 0x08D47348 = a, 0x08D47344 = b.
+// func_08B0ABC0(_, a, b): under the lock 0x08D473E8 (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock): 0x08D47348 = a, 0x08D47344 = b.
 GT_FUNCTION(0x08B0ABC0u, func_08B0ABC0, Void, (Game &game, u32, u32 a, u32 b)) {
     {
         GT_FRAME(0x10u);
@@ -915,7 +915,7 @@ GT_FUNCTION(0x08B0ABC0u, func_08B0ABC0, Void, (Game &game, u32, u32 a, u32 b)) {
     gt_libc_page_heap_heap_unlock(game, &g_08D473E8);
 }
 
-// func_08B0ACDC(holder): a manager object m = operator_new(0x2A450) is built: m[0] = 0, m[0xB4..0xC0] = 0, func_08B09F98(m + 0xD4), func_08B08B1C(m + 0x100), the words m[0x104..0x118] and the bytes m[0x11C], m[0x11D] = 0, func_08B2F31C(m + 0x120), func_08B451A0(m + 0x9770); the bytes m[4..0x17] are cleared, func_08B36018(m + 0x18, 0, 0x18) and func_08B36018(m + 0x30, 0, 0x80);
+// func_08B0ACDC(holder): a manager object m = operator_new(0x2A450) is built: m[0] = 0, m[0xB4..0xC0] = 0, func_08B09F98(m + 0xD4), func_08B08B1C(m + 0x100), the words m[0x104..0x118] and the bytes m[0x11C], m[0x11D] = 0, func_08B2F31C(m + 0x120), func_08B451A0(m + 0x9770); the bytes m[4..0x17] are cleared, gt_libc_memset(m + 0x18, 0, 0x18) and gt_libc_memset(m + 0x30, 0, 0x80);
 // m[0xCC] = 0x1E, m[0xC8] = m[0xC4] = 0x3C, m[0xD0] = 0x5A, m[0x110] = m + 0x9770, the bytes m[0xB0..0xB2] = 0; holder[0] = m. The guarded static at D_08D77340 (cxa_guard_acquire / cxa_guard_release; first time: D_08D77348 = D_08CD7B20) is read into holder[4] = D_08D77348; D_08D473BC takes `holder` when it was zero. v0 = the new D_08D473BC.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (byte_u(rt, guard) == 0u)`; `if (call_set(rt, ctx, 0x08B6441Cu, {guard}) != 0u)`; `if (current == 0u) current = holder;`
 GT_FUNCTION(0x08B0ACDCu, func_08B0ACDC, Void, (Game &game, Ptr<Object_08B0ACDC> holder)) {

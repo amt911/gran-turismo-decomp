@@ -840,7 +840,7 @@ GT_FUNCTION(0x08A3F320u, func_08A3F320, Void, (Game &game, Ptr<u32> out, Ptr<Obj
 }
 
 // 0x08A3F458 (a0 = the destination, record = the record whose byte table sits at +0x14, holder = the holder of the object):
-// the virtual slot 0x3C of *holder is looked up in the byte table of record+0x14 by func_08B21590, func_08A85B1C formats the
+// the virtual slot 0x3C of *holder is looked up in the byte table of record+0x14 by func_08B21590, adhoc_new_integer_object formats the
 // answer into the string at sp, Holder_copy_3 hands that string to a0 and it is destroyed. v0 = a0. A null *holder trips
 // the assert at 0x08CADA48.
 GT_FUNCTION(0x08A3F458u, func_08A3F458, Word, (Game &game, Ptr<Object_08A3E9E0> target, u32 record, Ptr<Object_08A3F458_2> holder)) {

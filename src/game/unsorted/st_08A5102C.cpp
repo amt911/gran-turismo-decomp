@@ -221,8 +221,8 @@ GT_FUNCTION(0x08A55B48u, func_08A55B48, Void, (Game &game, Ptr<Object_08A55AD0>,
 }
 
 // Buffer constructor: base func_08A5B828, vtable 0x08CD2100, +0xC data, +0x10 size, +0x14 name;
-// without data it allocates `size` bytes with allocate(16, size) or func_08B35840, clears them
-// with func_08B36018 and a missing name becomes 0x08B35254.
+// without data it allocates `size` bytes with allocate(16, size) or gt_libc_memalign, clears them
+// with gt_libc_memset and a missing name becomes 0x08B35254.
 GT_FUNCTION(0x08A56018u, func_08A56018, Void, (Game &game, Ptr<Object_08A56018> self, Ptr<u8> data, u32 size, u32 name, u32 allocate)) {
     GT_FRAME(0x20u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
@@ -238,7 +238,7 @@ GT_FUNCTION(0x08A56018u, func_08A56018, Void, (Game &game, Ptr<Object_08A56018> 
 }
 
 // Same buffer constructor as func_08A56018, returning Word: v0 = 0x08CD2100 on the paths that
-// do not allocate, else the result of func_08B36018, or 0x08B35254 when the name was null.
+// do not allocate, else the result of gt_libc_memset, or 0x08B35254 when the name was null.
 GT_FUNCTION(0x08A560DCu, func_08A560DC, Word, (Game &game, Ptr<Object_08A56018> self, Ptr<u8> data, u32 size, u32 name, u32 allocate)) {
     GT_FRAME(0x20u);
     func_08A5B828(game, pointer_cast<Object_08A5B828>(self));

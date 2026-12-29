@@ -128,7 +128,7 @@ GT_FUNCTION(0x088E06E8u, func_088E06E8, Void, (Game &game, Ptr<Object_08865F04_2
 // count is the answer. Otherwise: +0x5D0 released, the clock stored at +0xB8 / +0xBC, +0x2C set to -1 and the flags
 // +0x45 / +0x50 / +0x26 / +0x1F / +0x5B9 cleared, the world +0x148, camera +0x14C, warner +0x134 and sound +0x154
 // shut down, the observer +0x5C8 and viewer +0x630 told (their slots), the mixer +0x5CC closed, one byte per car
-// (+0x78..) from func_088D4D14, then the session +0x640 is fed its results (func_088E4360 with codes 0xD, 0x12, 0x14,
+// (+0x78..) from RaceParameter_delay_start_second, then the session +0x640 is fed its results (func_088E4360 with codes 0xD, 0x12, 0x14,
 // 0x16, 0xC, 0x4F and the deadline minus now as 64 bits through 0x4E) and finishes; +0x24 becomes 1 and +0x27 the
 // "not in state 2" flag. Last the race's counters at (+0x130)+0x30..0x34 / +0x13 / +0xF are cleared, (+0x130)+0x14 is
 // bumped, and +0x5C1 / +0x23 / +0x22 are cleared; the answer is that bumped counter.
@@ -238,7 +238,7 @@ GT_FUNCTION(0x088E0CB8u, func_088E0CB8, Void, (Game &game, Ptr<Object_08865F04_2
         call_virtual(game, second, 0x5Cu, {second, 0u});
     }
 
-    // One byte per car from func_088D4D14(body, i) at +0x78 + i; the count is asked again every round and the
+    // One byte per car from RaceParameter_delay_start_second(body, i) at +0x78 + i; the count is asked again every round and the
     // pointer advances in the loop's back edge (the asm bumps it in the branch's delay slot).
     u32 byte_at = self;
     for (u32 i = 0u; static_cast<s32>(i) < static_cast<s32>(func_088D9F80(game, self)); ++i) {

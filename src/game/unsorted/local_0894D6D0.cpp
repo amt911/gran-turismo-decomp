@@ -121,9 +121,9 @@ GT_FUNCTION(0x0894D6D0u, func_0894D6D0, Void, (Game &game, Ptr<World> self, u32 
     }
 }
 
-// func_089AECEC(a0, a1, mode, pair): mode 1 or 2 only (else v0 = 2 and nothing). A value object `result` in the frame
-// (func_089C9C34; func_08A5BB7C(0x08CA518C) when its word is 0). Mode 1: a string from String_from_text into a frame slot,
-// then the virtual slot 0xC of *pair (func_08A5BB7C(0x08CA50BC) for null) fills a second string; func_089C9024(result's
+// MRenderContext_unloadGpb(a0, a1, mode, pair): mode 1 or 2 only (else v0 = 2 and nothing). A value object `result` in the frame
+// (func_089C9C34; gt_core_null_object_check(0x08CA518C) when its word is 0). Mode 1: a string from String_from_text into a frame slot,
+// then the virtual slot 0xC of *pair (gt_core_null_object_check(0x08CA50BC) for null) fills a second string; func_089C9024(result's
 // word, first, second). Mode 2: slot 0xC of *pair and of pair->+4 fill two strings, same func_089C9024. The strings are
 // released (empty rep 0x08D74FD0, free String_free_block), last the value object is destroyed.
 GT_FUNCTION(0x089AECECu, MRenderContext_unloadGpb, Word, (Game &game, u32, u32, u32 mode, Ptr<Object_089AECEC_3> pair)) {
@@ -241,7 +241,7 @@ GT_FUNCTION(0x08A6A40Cu, func_08A6A40C, Void, (Game &game, u32 result, Ptr<Objec
 // set the name string made from *self + 4 (String_copy) loses its trailing digits (func_08B8D96C substring, assigned
 // with String_assign) and then, for counters 0, 1, 2..: func_08A69654(copy, name), func_08A6A23C(self, copy),
 // Symbol_release(copy), func_08A7D5FC again; while the object's word is set the name is rebuilt as prefix + the counter
-// formatted by func_08B3767C (template 0x08CB14A4, 0x20-byte buffer; func_08B35F60 length, String_append_text append) and
+// formatted by gt_libc_snprintf (template 0x08CB14A4, 0x20-byte buffer; gt_libc_strlen length, String_append_text append) and
 // assigned. Strings released (empty rep 0x08D74FD0, free String_free_block), the object destroyed; returns self.
 GT_FUNCTION(0x08A7F5FCu, func_08A7F5FC, Void, (Game &game, Ptr<u32> self, Ptr<Object_08808D54> table, Ptr<u32> key)) {
     GT_FRAME(0x80u);

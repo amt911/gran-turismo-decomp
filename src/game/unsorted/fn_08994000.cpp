@@ -275,7 +275,7 @@ GT_FUNCTION(0x08994C80u, func_08994C80, Void, (Game &game, u32 out, u32 source, 
 }
 
 // func_08994E10(this): vtables +0x0 = 0x08CC8EC0, +0x38 = 0x08CC9118, the holders +0x11C and +0x118 released
-// (func_08A5B9EC), func_08A0298C(this), then free_memory(this, 288, 4) (tail call).
+// (gt_core_holder_destroy), func_08A0298C(this), then free_memory(this, 288, 4) (tail call).
 GT_FUNCTION(0x08994E10u, func_08994E10, Void, (Game &game, Ptr<Object_08994660> self)) {
     self->f0 = methods_08CC8EC0;
     self->f38 = methods_08CC9118;
@@ -1149,7 +1149,7 @@ GT_FUNCTION(0x08997B2Cu, func_08997B2C, Void, (Game &game, Ptr<Object_089699D8> 
 // func_089AA910): the cursor's position (func_089AA95C) is kept inside the middle of the view (func_08969B98: 3/8 margin,
 // 1/4 band) by scrolling the content (func_0896A35C / func_0896A9C4 per axis, clamped to its size), then handed back
 // (func_089AA9BC). Modes 0 and 2 ease the content toward the target by the rate (snapping inside +-0.01); mode 0 ends,
-// once still and func_08969330 agrees, by releasing self+0x154 (func_08A5B930). Mode 3, under the lock 0x08CF4598,
+// once still and func_08969330 agrees, by releasing self+0x154 (gt_core_object_release_weak). Mode 3, under the lock 0x08CF4598,
 // steps the flag state self+0x12C (bits 3-4: 0 start (flips bit 2, restarts the animation self+0x184, func_089D87E0 /
 // func_08A0F0CC), 1 running (progress +0x178 by +0x128 over the path length +0x170), 2 done (func_0899C97C through
 // func_0897783C)), then places the content at the point (func_08996A18) of the path list self+0x150 + 12 * bit 2

@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A90B18u, func_08A90B18, Word, (Game &game, Ptr<Object_08A907CC> 
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-// func_08A90BF4(this, x): the smart pointer at +0x14 = x (func_08A5BA08 retains, func_08A5B930 releases).
+// func_08A90BF4(this, x): the smart pointer at +0x14 = x (gt_core_object_retain_weak retains, gt_core_object_release_weak releases).
 GT_FUNCTION(0x08A90BF4u, func_08A90BF4, Void, (Game &game, Ptr<Object_08A90BF4> self, u32 x)) {
     {
         GT_FRAME(0x10u);
@@ -867,7 +867,7 @@ GT_FUNCTION(0x08A93474u, func_08A93474, Word, (Game &game, Ptr<Object_08A93474> 
 }
 
 // 0x08A93578 (a0 = self, a1 = source): when the source's member at +0x14 has an entry, builds the entry's value through
-// func_08A7BDB0 / func_08B35F60 into self; the final call is func_08B8A4C0 on (self, 0x08CB2080, 9) when the self's slot is empty.
+// func_08A7BDB0 / gt_libc_strlen into self; the final call is func_08B8A4C0 on (self, 0x08CB2080, 9) when the self's slot is empty.
 GT_FUNCTION(0x08A93578u, func_08A93578, Word, (Game &game, Ptr<u32> self, Ptr<Object_08A93578_1> src)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A93578_s0> entry = src->f4->f30;

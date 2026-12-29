@@ -1155,7 +1155,7 @@ GT_FUNCTION(0x08ABA57Cu, func_08ABA57C, Void, (Game &game)) {
     gt_libc_free(game, handle);
 }
 
-// func_08ABA5A8(this, name) -> 0x08CFFA8C (and the slot takes this, its +0x4 cleared) when func_08B35FD8(name,
+// func_08ABA5A8(this, name) -> 0x08CFFA8C (and the slot takes this, its +0x4 cleared) when gt_libc_strcmp(name,
 // 0x08CB4328) is 0, else 0.
 GT_FUNCTION(0x08ABA5A8u, func_08ABA5A8, Word, (Game &game, Ptr<Object_08ABA43C> self, Ptr<u8> name)) {
     GT_FRAME(0x10u);
@@ -1546,7 +1546,7 @@ GT_FUNCTION(0x08ABB3FCu, func_08ABB3FC, Word, (Game &)) {
     return 0u;
 }
 
-// func_08ABB404(this, name) -> 0 when this's name (virtual +0x8) differs from name (func_08B35FD8);
+// func_08ABB404(this, name) -> 0 when this's name (virtual +0x8) differs from name (gt_libc_strcmp);
 // otherwise virtual +0x28.
 GT_FUNCTION(0x08ABB404u, func_08ABB404, Word, (Game &game, Ptr<Object_08ABB404> self, Ptr<u8> name)) {
     {

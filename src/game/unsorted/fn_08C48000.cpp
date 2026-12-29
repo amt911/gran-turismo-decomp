@@ -818,9 +818,9 @@ GT_FUNCTION(0x08C4B5C8u, func_08C4B5C8, Void, (Game &game, Ptr<float> self, Ptr<
 // when count == 0. The value (6 words) is copied to frame +0xC first. With room (capacity +8 - end +4, in elements): the elements
 // after the position are moved up by count (func_08C4AD94 for the tail copy, a backward word-by-word copy for the middle,
 // func_08C4AF5C fills) or, when fewer than count follow, func_08C4AEAC / func_08C4AFB4 / func_08C4AF5C. Full: a block of size
-// + max(size, count) elements (throw_length_error(0x08CB4AFC) beyond the maximum 0x0AAAAAAA; func_08B35DA0 allocates) receives
+// + max(size, count) elements (throw_length_error(0x08CB4AFC) beyond the maximum 0x0AAAAAAA; gt_libc_malloc allocates) receives
 // the front (func_08C4B568), the new elements (func_08C4B50C) and the back (func_08C4B568); the old range is destroyed
-// (func_08C498C4), the old block freed (func_08B35254) and begin / end / capacity updated.
+// (func_08C498C4), the old block freed (gt_libc_free) and begin / end / capacity updated.
 GT_FUNCTION(0x08C4BD80u, func_08C4BD80, Void, (Game &game, Ptr<Object_08C4B43C> vector, Ptr<Object_08C4AF5C> position, u32 count, Ptr<u32> value)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_8, 8u);

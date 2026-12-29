@@ -276,8 +276,8 @@ GT_FUNCTION(0x088666E8u, func_088666E8, Word, (Game &)) {
     return 48u;
 }
 
-// 0x088666F0: copies the record at a1 into a0: words and bytes field by field, a 16-byte block from +0x18 to +0x22 after func_08B36018
-// clears +0x22..+0x32, +0x1C..+0x1F from the word at +0x28, func_08B36018 on +0x20 (fill -1, 2 bytes), then the bytes +0x2C and +0x2D
+// 0x088666F0: copies the record at a1 into a0: words and bytes field by field, a 16-byte block from +0x18 to +0x22 after gt_libc_memset
+// clears +0x22..+0x32, +0x1C..+0x1F from the word at +0x28, gt_libc_memset on +0x20 (fill -1, 2 bytes), then the bytes +0x2C and +0x2D
 // go to +0x20 and +0x21. Returns a1 + 0x30 (v0), with v1 the byte at +0x2C.
 GT_FUNCTION(0x088666F0u, func_088666F0, Word, (Game &game, Ptr<Object_08866510_2> dst, Ptr<Object_08866510> src)) {
     GT_FRAME(0x20u);

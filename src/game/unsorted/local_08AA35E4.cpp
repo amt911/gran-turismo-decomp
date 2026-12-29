@@ -11,8 +11,8 @@ using namespace structured;
 namespace {
 
 // float_name_assign(this, _, other) with the member's message, slot, converter and maker: o = *other (null:
-// func_08A5BB7C(message) first), t = maker(converter(o's float virtual at that slot (o))); unless this is t itself,
-// func_08A5BAD8(this, t's word); t destroyed (func_08A5B9EC; its v0 back).
+// gt_core_null_object_check(message) first), t = maker(converter(o's float virtual at that slot (o))); unless this is t itself,
+// gt_core_holder_reset(this, t's word); t destroyed (gt_core_holder_destroy; its v0 back).
 u32 float_name_assign_u32(Game &game, u32 self, u32 arguments, u32 message, u32 slot, u32 converter, u32 maker) {
     u32 answer = 0u;
     u32 vtable = 0u;

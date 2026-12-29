@@ -718,7 +718,7 @@ GT_FUNCTION(0x08A81F34u, adhoc_init_27E3E4_clear, Word, (Game &game, u32, u32 so
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// func_08A82170(holder *out, a, n, x): with n == 1, out = func_08A8207C of the object func_08A810F4 gives
+// adhoc_init_27E3E4_find(holder *out, a, n, x): with n == 1, out = func_08A8207C of the object func_08A810F4 gives
 // and x.
 GT_FUNCTION(0x08A82170u, adhoc_init_27E3E4_find, Void, (Game &game, u32 out, u32 source, u32 argument_count, u32 x)) {
     if (argument_count != 1u) return;
@@ -738,7 +738,7 @@ GT_FUNCTION(0x08A82170u, adhoc_init_27E3E4_find, Void, (Game &game, u32 out, u32
 // self+0x14 (func_08C287AC). A hit is checked first: (self+0x14)'s object +0x2C gets slot 0xCC(fresh, 2, {key, entry
 // value}) and the fresh value's slot 0x30 decides; zero keeps the hit. A miss, or a non-zero answer, inserts {key, empty}
 // at the found place (func_08C28D70). Both calls on the map take it
-// from frame+0x20. Returns the node's value address (+0x14). Null objects go to func_08A5BB7C(0x08CB15A0).
+// from frame+0x20. Returns the node's value address (+0x14). Null objects go to gt_core_null_object_check(0x08CB15A0).
 GT_FUNCTION(0x08A8220Cu, func_08A8220C, Word, (Game &game, Ptr<Object_08A8220C> self, u32 key)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_20, 0x20u);
@@ -845,8 +845,8 @@ GT_FUNCTION(0x08A82594u, func_08A82594, Word, (Game &game, Ptr<Object_08A80F84> 
 }
 
 // func_08A82864(this, key, out): a lookup in the map at this + 0x14 (a tree whose end node is this + 0x18). func_08A818A0(sp + 4, this, key) makes a key holder (nothing else happens when sp[4] is 0); n = func_08C287AC(this + 0x14, sp + 4) is the node found. When it is not the end node an array of two holders (sp + 0x14, sp + 0x18) is made (Holder_make_empty each, sp[0x14] = sp[4] and sp[0x18] = n[0x10]
-// assigned with func_08A5BAD8 unless the destination is the source), o = this[0x14][0x2C] (null: func_08A5BB7C(D_08CB15A0 (0x08CB15A0)) first) runs its virtual slot 0xCC with (sp + 8, 2, the array) and p = sp[8] (null: D_08CB15A0) its virtual slot 0x30; the array is destroyed from its end and sp + 8 too. A non-zero answer (or the end node found) inserts: holders sp + 0xC (a copy of sp + 4) and
-// sp + 0x10 (a copy of sp[0]) and n' = func_08C28D70(sp[0x20] (this + 0x14), n, sp + 0xC), all three destroyed. Then *out (func_08A5BAD8(n + 0x14, *out) unless it is out) is assigned and sp + 4 destroyed. v0 = the last callee's.
+// assigned with gt_core_holder_reset unless the destination is the source), o = this[0x14][0x2C] (null: gt_core_null_object_check(D_08CB15A0 (0x08CB15A0)) first) runs its virtual slot 0xCC with (sp + 8, 2, the array) and p = sp[8] (null: D_08CB15A0) its virtual slot 0x30; the array is destroyed from its end and sp + 8 too. A non-zero answer (or the end node found) inserts: holders sp + 0xC (a copy of sp + 4) and
+// sp + 0x10 (a copy of sp[0]) and n' = func_08C28D70(sp[0x20] (this + 0x14), n, sp + 0xC), all three destroyed. Then *out (gt_core_holder_reset(n + 0x14, *out) unless it is out) is assigned and sp + 4 destroyed. v0 = the last callee's.
 // The delay slot of the jal after the insertion call sets s1 (the destination of the final assignment) to its result.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (word(rt, frame.at(4u)) != 0u) {`; `if (pair != holder) (void)call_set(rt, ctx, 0x08A5BAD8u, {pair, word(rt, frame.at(4u))});`; `if (frame.at(0x18u) != node + 0x10u) (void)call_set(rt, ctx, 0x08A5BAD8u, {frame.at(0x18u), word(rt, node +...`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB15A0u});`; `if (insert) {`; `if (target != out) (void)call_set(rt, ctx, 0x08A5BAD8u, {target, word(rt, out)});`
 GT_FUNCTION(0x08A82864u, func_08A82864, Word, (Game &game, Ptr<Object_08A80F84> self, u32 key, Ptr<Object_08A82864_2> out)) {

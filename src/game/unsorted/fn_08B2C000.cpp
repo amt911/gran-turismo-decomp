@@ -831,7 +831,7 @@ GT_FUNCTION(0x08B2E758u, func_08B2E758, Void, (Game &game)) {
     } while (index < static_cast<s32>(g_08D68D88->f0));
 }
 
-// func_08B2E7DC(info, params, prio) -> a new 24-byte thread record: a thread (name from func_08B37640(.., "%s", counter 0x08D773FC + 1)) is created
+// func_08B2E7DC(info, params, prio) -> a new 24-byte thread record: a thread (name from gt_libc_sprintf(.., "%s", counter 0x08D773FC + 1)) is created
 // with entry 0x08B2E620, priority func_08B2E2C0(prio) and a stack of 5120 or (params +0x4 rounded up to 16) + 1024 bytes (func_08C7AA18, retried with
 // func_08B2E064 while it fails with -1), then started/queried (func_08C7AA80 on a 108-byte block) and the record filled from the info.
 GT_FUNCTION(0x08B2E7DCu, func_08B2E7DC, Word, (Game &game, Ptr<Object_08B2E7DC> info, Ptr<Object_08B2E7DC_1> params, u32 priority_level)) {

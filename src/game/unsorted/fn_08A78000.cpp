@@ -254,7 +254,7 @@ GT_FUNCTION(0x08A79A0Cu, func_08A79A0C, Void, (Game &game, u32 out, Ptr<u32> lef
     gt_core_holder_destroy(game, &local_0);
 }
 
-// func_08A79A5C(target, left, right): func_08A97A6C(temp, left->+0 != right->+0) builds a value object that goes to target.
+// func_08A79A5C(target, left, right): adhoc_new_bool_object(temp, left->+0 != right->+0) builds a value object that goes to target.
 GT_FUNCTION(0x08A79A5Cu, func_08A79A5C, Word, (Game &game, u32 target, Ptr<u32> left, Ptr<u32> right)) {
     const u32 differ = *left != *right ? 1u : 0u;
     GT_FRAME(0x20u);
@@ -872,7 +872,7 @@ GT_FUNCTION(0x08A7BFC8u, func_08A7BFC8, Word, (Game &game, Ptr<Object_089B3448> 
     return func_08A7BF7C(game, self);
 }
 
-// func_08A7BFD0(this, output, key): a scratch object tmp (func_08A5D438 builds it, func_08A5B9EC releases it); this->vtable[0x10C / 4](this, &tmp, key) and
+// func_08A7BFD0(this, output, key): a scratch object tmp (func_08A5D438 builds it, gt_core_holder_destroy releases it); this->vtable[0x10C / 4](this, &tmp, key) and
 // this->vtable[0x114 / 4](this, output, &tmp), then v0 = (tmp[0] != 0).
 GT_FUNCTION(0x08A7BFD0u, func_08A7BFD0, Word, (Game &game, Ptr<Object_08A7BFD0> self, u32 output, u32 key)) {
     GT_FRAME(0x20u);

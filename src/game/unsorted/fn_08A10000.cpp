@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A101D8u, func_08A101D8, Void, (Game &game)) {
     func_08A10020(game, result);
 }
 
-// func_08A101F8(this): destructor — two vtables, +0x74 released (func_08A5B930), the members
+// func_08A101F8(this): destructor — two vtables, +0x74 released (gt_core_object_release_weak), the members
 // +0x70..+0x64 released, then func_089BBAC8(this).
 GT_FUNCTION(0x08A101F8u, func_08A101F8, Word, (Game &game, Ptr<Object_089FF574> self)) {
     const u32 object = word(game, self + 0x74u);

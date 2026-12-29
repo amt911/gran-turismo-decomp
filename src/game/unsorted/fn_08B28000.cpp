@@ -25,7 +25,7 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_08B28030(this): frees +0xA4 (func_08B35254) when set and clears it.
+// func_08B28030(this): frees +0xA4 (gt_libc_free) when set and clears it.
 GT_FUNCTION(0x08B28030u, func_08B28030, Void, (Game &game, Ptr<Object_08B272A0> self)) {
     const Ptr<Object_08B27F4C_1> block = self->fA4;
     if (block == 0u) return;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B28524u, func_08B28524, Word, (Game &game, Ptr<Object_08B272A0> 
     return result;
 }
 
-// func_08B28628(this) -> 1 when func_08B35DA0(func_08B285C8(this, n) + 0x2D1C) gives a block (stored at +0xA4; then func_08B27F4C(this, block) and
+// func_08B28628(this) -> 1 when gt_libc_malloc(func_08B285C8(this, n) + 0x2D1C) gives a block (stored at +0xA4; then func_08B27F4C(this, block) and
 // func_08B28090(this, block + 0x2D1C, n)), else 0; n = the word +0x6C, or (byte +0x57 clear) +0x60 clamped to 65535.
 GT_FUNCTION(0x08B28628u, func_08B28628, Word, (Game &game, Ptr<Object_08B272A0> self)) {
     u32 n = self->f6C;
@@ -1208,7 +1208,7 @@ GT_FUNCTION(0x08B2B490u, func_08B2B490, Void, (Game &game, u32 amount)) {
     RecursiveLock_release(game, &g_08D68CC8);
 }
 
-// func_08B2B4D8(alignment, size) -> the block func_08B35840(alignment, size) gives; while it gives none: func_08B2E064() and, the first time, the
+// func_08B2B4D8(alignment, size) -> the block gt_libc_memalign(alignment, size) gives; while it gives none: func_08B2E064() and, the first time, the
 // retry mode func_08B2B490(1) (and func_08B2B490(-1) at the end).
 GT_FUNCTION(0x08B2B4D8u, func_08B2B4D8, Word, (Game &game, u32 alignment, u32 size)) {
     GT_FRAME(0x20u);
@@ -1225,7 +1225,7 @@ GT_FUNCTION(0x08B2B4D8u, func_08B2B4D8, Word, (Game &game, u32 alignment, u32 si
     return block;
 }
 
-// func_08B2B5E0(size): the same with func_08B35DA0(size).
+// func_08B2B5E0(size): the same with gt_libc_malloc(size).
 GT_FUNCTION(0x08B2B5E0u, func_08B2B5E0, Word, (Game &game, u32 size)) {
     GT_FRAME(0x10u);
     bool retrying = false;
@@ -1401,7 +1401,7 @@ GT_FUNCTION(0x08B2BA24u, func_08B2BA24, Word, (Game &game, Ptr<Object_08B2B918> 
 }
 
 // func_08B2BA34(this, at): removes the 8-byte entry `at` from the array whose start is at +0x44
-// (func_08B79BAC moves the earlier entries up), one less at +0x48.
+// (gt_libc_memmove moves the earlier entries up), one less at +0x48.
 GT_FUNCTION(0x08B2BA34u, func_08B2BA34, Void, (Game &game, Ptr<Object_08B2B918> self, Ptr<Object_08B2BA34_1> removed_entry)) {
     const Ptr<Object_08B2B9BC_entries> start = self->f0.f28.f1C;
     self->f0.f28.f1C = start + 8u;

@@ -114,7 +114,7 @@ GT_FUNCTION(0x089785BCu, func_089785BC, Void, (Game &game, Ptr<Object_089771F4> 
     }
 }
 
-// func_089786D0(_, a, n, holder): the target func_08978000 makes for a gets the held object's value
+// MUpdateContext_leaveEventLoop(_, a, n, holder): the target func_08978000 makes for a gets the held object's value
 // (virtual +0x3C, or -1 for n <= 0) through func_089785BC.
 GT_FUNCTION(0x089786D0u, MUpdateContext_leaveEventLoop, Void, (Game &game, u32, u32 a, u32 n, Ptr<Object_089786D0_3> holder)) {
     GT_FRAME(0x20u);
@@ -135,7 +135,7 @@ GT_FUNCTION(0x089786D0u, MUpdateContext_leaveEventLoop, Void, (Game &game, u32, 
 // func_0897876C(self, key): under the lock at self + 0x20, func_08BEDE74(self + 0x18, key, &list) collects nodes into a
 // frame list (a circular head at frame +0); then for each node, while the last bit of the bit vector at self + 0x74
 // (begin word / bit at +0x74 / +0x78, end at +0x7C / +0x80) is set and the vector is not empty, the node's object (+8;
-// func_08A5BB7C(0x08CA2F7C) when 0) gets its virtual slot 0x108. func_08BEDD64(&list) frees the list.
+// gt_core_null_object_check(0x08CA2F7C) when 0) gets its virtual slot 0x108. func_08BEDD64(&list) frees the list.
 GT_FUNCTION(0x0897876Cu, func_0897876C, Void, (Game &game, Ptr<Object_089771F4> self, u32 key)) {
     GT_FRAME(0x30u);
     const u32 list = frame.at(0u);

@@ -117,7 +117,7 @@ GT_FUNCTION(0x08C00860u, func_08C00860, Void, (Game &game, Ptr<Object_08C00860> 
 }
 
 // func_08C008DC(text, needle, position, length) -> the last index <= position (and <= size - length) where the length
-// bytes of needle sit in the shared string text->+0 (size at -0xC), compared by func_08B36170; -1 when none or when the
+// bytes of needle sit in the shared string text->+0 (size at -0xC), compared by gt_libc_memcmp; -1 when none or when the
 // string is shorter than length.
 GT_FUNCTION(0x08C008DCu, func_08C008DC, Word, (Game &game, Ptr<Object_08C008DC> self, Ptr<Object_08838DA8_1> needle, u32 position, u32 length)) {
     const u32 data = self->f0;
@@ -594,7 +594,7 @@ GT_FUNCTION(0x08C0260Cu, func_08C0260C, Word, (Game &game, Ptr<Object_08C0260C> 
     return String_assign(game, address_of(self->f150), a1);
 }
 
-// func_08C02614 / func_08B876E0 (first, last): func_08A5B9EC(p) for each word p of [first, last), as func_08C1D3AC.
+// func_08C02614 / func_08B876E0 (first, last): gt_core_holder_destroy(p) for each word p of [first, last), as func_08C1D3AC.
 GT_FUNCTION(0x08C02614u, func_08C02614, Void, (Game &game, Ptr<u32> first, u32 last, u32)) {
     if (first == last) return;
     GT_FRAME(0x10u);

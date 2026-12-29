@@ -325,8 +325,8 @@ GT_FUNCTION(0x08825808u, func_08825808, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-// func_08825848(this): a holder made by func_088248E4 (func_08A5BB7C(message) when null); func_0885BD3C(the object's +0x14) goes to
-// func_08A97A6C(&local, .) whose local is assigned to this and released.
+// MRaceOperator_buildRace(this): a holder made by func_088248E4 (gt_core_null_object_check(message) when null); RaceOperator_build_race(the object's +0x14) goes to
+// adhoc_new_bool_object(&local, .) whose local is assigned to this and released.
 GT_FUNCTION(0x08825848u, MRaceOperator_buildRace, Void, (Game &game, u32 self, u32 receiver)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
@@ -344,7 +344,7 @@ GT_FUNCTION(0x08825848u, MRaceOperator_buildRace, Void, (Game &game, u32 self, u
     }
 }
 
-// func_08825B74(out = a0): the resolver is func_0885BFE0.
+// MRaceOperator_allocateResource(out = a0): the resolver is func_0885BFE0.
 GT_FUNCTION(0x08825B74u, MRaceOperator_allocateResource, Word, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x20);
     GT_LOCAL(u32, local_0, 0u);
@@ -360,8 +360,8 @@ GT_FUNCTION(0x08825B74u, MRaceOperator_allocateResource, Word, (Game &game, u32 
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// func_08826C50(out): func_088248E4(sp + 4); u = sp[4] (null: func_08A5BB7C(D_08C99B4C) first), s4 = u[0x14]; func_08A5B9EC(sp + 4); n = func_0885C2B4(s4); ArrayObject_make(sp + 8, n); then for i from 0 while i < n and i < 4 (n <= 0 skips the loop): item = func_0885C1AC(s4, i), ArrayObject_make(sp + 0xC, 2),
-// the destination d = sp[8][0x14] + 4 * i gets func_08857EE4(sp, item, 0), the holder sp copied to d with func_08A5BAD8(d, sp[0]) unless d is sp, and func_08A5B9EC on sp and sp + 0xC. After the loop the holder sp + 8 is copied to `out` with func_08A5BAD8(out, sp[8]) unless it is `out`, and func_08A5B9EC(sp + 8) ends the function.
+// MRaceOperator_getAccountFixedCarParameterList(out): func_088248E4(sp + 4); u = sp[4] (null: gt_core_null_object_check(D_08C99B4C) first), s4 = u[0x14]; gt_core_holder_destroy(sp + 4); n = func_0885C2B4(s4); ArrayObject_make(sp + 8, n); then for i from 0 while i < n and i < 4 (n <= 0 skips the loop): item = RaceOperator_get_account_fixed_car_parameter(s4, i), ArrayObject_make(sp + 0xC, 2),
+// the destination d = sp[8][0x14] + 4 * i gets func_08857EE4(sp, item, 0), the holder sp copied to d with gt_core_holder_reset(d, sp[0]) unless d is sp, and gt_core_holder_destroy on sp and sp + 0xC. After the loop the holder sp + 8 is copied to `out` with gt_core_holder_reset(out, sp[8]) unless it is `out`, and gt_core_holder_destroy(sp + 8) ends the function.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the null check of u (0x08826C90; D_08C99B4C), n <= 0 (0x08826CCC blez), the destination equal to sp (0x08826D2C beq), the loop ending by `i == n` (0x08826CE4 beq) rather than by `i == 4` (0x08826D4C) and `out` equal to sp + 8 (0x08826D54) never occurred.
 GT_FUNCTION(0x08826C50u, MRaceOperator_getAccountFixedCarParameterList, Word, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x40u);

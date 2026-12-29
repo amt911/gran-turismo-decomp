@@ -38,7 +38,7 @@ GT_FUNCTION(0x08938088u, func_08938088, Word, (Game &game, Ptr<Object_08937DE8> 
 }
 
 // func_089380D8(this, key) -> the index of key among the sorted names (func_08938088 compares, with key's
-// length func_08B35F60), or -1.
+// length gt_libc_strlen), or -1.
 GT_FUNCTION(0x089380D8u, func_089380D8, Word, (Game &game, Ptr<Object_08937DE8> self, Ptr<Object_08838DA8_1> key)) {
     GT_FRAME(0x20u);
     const u32 length = gt_libc_strlen(game, key);
@@ -539,7 +539,7 @@ GT_FUNCTION(0x0893A210u, func_0893A210, Word, (Game &game, Ptr<Object_08939F4C> 
 
 // 0x0893A4AC (a0 = object, a1, a2, a3): func_08939F4C(a0), func_0893A210(a0) gives a handle; a1 is stored where
 // func_0893A0D0(a0, handle) answers, a2 where func_0893A3A4(a0, handle) answers, 1 where func_0893A104(a0, handle)
-// answers; func_08B79A88 gets func_0893A3DC(a0, handle), a3 and the object's word at +4; the work continues in the
+// answers; gt_libc_memcpy gets func_0893A3DC(a0, handle), a3 and the object's word at +4; the work continues in the
 // tail call func_08939F54(a0).
 GT_FUNCTION(0x0893A4ACu, func_0893A4AC, Void, (Game &game, Ptr<Object_08939F4C> self, u32 first, u32 second, Ptr<u8> source)) {
     GT_FRAME(0x20u);

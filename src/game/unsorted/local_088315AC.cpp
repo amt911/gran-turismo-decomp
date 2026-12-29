@@ -26,7 +26,7 @@ u32 build_and_unwrap(Game &game, u32 build, u32 temporary, u32 source, u32 messa
 } // namespace
 
 // 0x088315AC(target): the temporary at frame +4 (message 0x08C9A2F8) unwrapped and destroyed, func_0885EDEC of it
-// and func_088D5D98 of that + 4 give the word of the value object at frame +0 that the target receives.
+// and RaceParameter_race_limit_laps of that + 4 give the word of the value object at frame +0 that the target receives.
 GT_FUNCTION(0x088315ACu, MOrganizer_getCurrentRaceLaps, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);

@@ -804,7 +804,7 @@ GT_FUNCTION(0x08C73758u, func_08C73758, Word, (Game &game, Ptr<Object_0880D054_2
     return byte;
 }
 
-// Copies the byte at source to a0 when count == 1, else tail-calls func_08B79BAC.
+// Copies the byte at source to a0 when count == 1, else tail-calls gt_libc_memmove.
 GT_FUNCTION(0x08C73774u, func_08C73774, Word, (Game &game, Ptr<u8> self, Ptr<u8> source, u32 count)) {
     if (count == 1u) {
         const u32 value = *source;

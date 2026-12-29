@@ -195,7 +195,7 @@ GT_FUNCTION(0x089D0BA0u, func_089D0BA0, Word, (Game &game, u32 out)) {
 }
 
 // func_089D1720(this, a1): func_08994B6C(this); this[0x1A4] = func_089CFCCC(this, this[0x198]); func_089CFE68(this, a1, 0); the vectors at this + 0x160 and this + 0x16C are cleared and released (func_08C02614 destroys their elements, free_memory frees the blocks); two temporaries made by func_08969188(&t, D_08CF6ED8)
-// go to func_089CDA4C(this, a1, &t) and func_089CDDF8(this, a1, &t) and are destroyed (func_08A5B9EC); then the string slots this[0x17C], this[0x180] and this[0x184] each take a fresh Holder_copy_2(&t, D_08CF6ED8) value (func_08A5BAD8(slot, *t)) and the temporary is destroyed. v0 = the last call's result.
+// go to func_089CDA4C(this, a1, &t) and func_089CDDF8(this, a1, &t) and are destroyed (gt_core_holder_destroy); then the string slots this[0x17C], this[0x180] and this[0x184] each take a fresh Holder_copy_2(&t, D_08CF6ED8) value (gt_core_holder_reset(slot, *t)) and the temporary is destroyed. v0 = the last call's result.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (self + slot != frame.at(temp)) (void)call_set(rt, ctx, 0x08A5BAD8u, {self + slot, word(rt, frame.at(temp))`
 GT_FUNCTION(0x089D1720u, func_089D1720, Word, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08809BB0_1> extra)) {
     GT_FRAME(0x50u);

@@ -580,7 +580,7 @@ GT_FUNCTION(0x08BAB0A0u, func_08BAB0A0, Void, (Game &game, Ptr<Object_08BAAD9C> 
 
 // 0x08BAB554 (a0 = object): the destructor. Vtable 0x08CC1A10 at +0; the three 0x50-byte records from +0x10
 // (ignored when the object is at 0xFFFFFFF0) run func_08BAA4E0(word(+0x40), word(+0x44), sp) and release their
-// +0x40 through func_08B35254; the member at +0xC gets its virtual 0 (a1 = the word at +8) and both slots are
+// +0x40 through gt_libc_free; the member at +0xC gets its virtual 0 (a1 = the word at +8) and both slots are
 // cleared; the vtable 0x08CBF368 goes to +0 and the tail call operator_delete(a0) ends it.
 GT_FUNCTION(0x08BAB554u, func_08BAB554, Void, (Game &game, Ptr<Object_088CE240> self)) {
     GT_FRAME(0x20u);

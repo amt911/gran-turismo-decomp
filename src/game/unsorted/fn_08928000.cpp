@@ -1550,7 +1550,7 @@ GT_FUNCTION(0x0892B4B0u, func_0892B4B0, Void, (Game &game, u32 dst, u32 src)) {
     }
 }
 
-// func_0892B538(a, b) -> whether the 32 bytes at a and b are equal (func_08B36170(a, b, 32) == 0).
+// func_0892B538(a, b) -> whether the 32 bytes at a and b are equal (gt_libc_memcmp(a, b, 32) == 0).
 GT_FUNCTION(0x0892B538u, func_0892B538, Word, (Game &game, Ptr<Object_08838DA8_1> source, Ptr<Object_08838DA8_1> buffer)) {
     GT_FRAME(0x10u);
     return gt_libc_memcmp(game, source, buffer, 32u) == 0u ? 1u : 0u;

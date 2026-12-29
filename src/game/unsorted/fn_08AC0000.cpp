@@ -1105,7 +1105,7 @@ GT_FUNCTION(0x08AC2E2Cu, func_08AC2E2C, Word, (Game &game, Ptr<Object_08AC2CB8> 
 }
 
 // func_08AC2E7C(this): func_08AC2CB8(this), LightMutex_create(this + 0x18C), bytes +0x1B4 / +0x1B5 = 0, and 128 bytes
-// cleared at +0x1B6 and at +0x236 (func_08B36018).
+// cleared at +0x1B6 and at +0x236 (gt_libc_memset).
 GT_FUNCTION(0x08AC2E7Cu, func_08AC2E7C, Void, (Game &game, Ptr<Object_08AC2CB8> self)) {
     {
         GT_FRAME(0x10u);

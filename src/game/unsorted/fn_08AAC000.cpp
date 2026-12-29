@@ -257,9 +257,9 @@ GT_FUNCTION(0x08AAC958u, func_08AAC958, Word, (Game &game, u32, Ptr<Object_08AAC
 }
 
 // func_08AACAF8(self, key): returns self->+0x80 when the key string (a libstdc++ string slot) is empty or compares equal
-// to the string String_from_text(0x08CB3374) makes (length difference, func_08B36170 on the common length; that string
-// released). Otherwise under the lock at self + 0x84 (func_08B344E0 / func_08B3457C) the map at self + 0x68 (end self + 0x6C)
-// is searched with a copy of the key (String_copy, hash func_08B29E88(0, text, length) at frame +0x14): func_08C34FE8
+// to the string String_from_text(0x08CB3374) makes (length difference, gt_libc_memcmp on the common length; that string
+// released). Otherwise under the lock at self + 0x84 (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock) the map at self + 0x68 (end self + 0x6C)
+// is searched with a copy of the key (String_copy, hash gt_game_crc32(0, text, length) at frame +0x14): func_08C34FE8
 // finds an entry whose +0x18 is the result; else a 12-byte node (func_08A69520(0xC), key copy at +4, 0x1A at +8) is made and
 // func_08C34770 (lower bound) / func_08C34C58 (insert at the hint, with the key copy as frame +0x18) put it into the map
 // (the entry's +0x18 = the node; an existing entry with an equal hash and key gets the node directly). The key copy is
@@ -738,7 +738,7 @@ GT_FUNCTION(0x08AAE994u, func_08AAE994, Void, (Game &game, Ptr<Object_08AAE288> 
 // every not-yet-flagged element (byte +8 clear) gets one: func_08AAE358 + a virtual call (vtable +0x20) on the
 // element's object into frame +0x40, or the pair at +0x1C / +0x18 when it is not the same object, plus the
 // String_from_text key copy and a node from allocate_memory / func_08A5B828 (vtable 0x08CD5E58) built with
-// String_copy and func_08AB6F54; the temporaries are then released (func_08A5B9EC / func_08AB70EC / func_08B5C094
+// String_copy and func_08AB6F54; the temporaries are then released (gt_core_holder_destroy / func_08AB70EC / func_08B5C094
 // / free_memory / exchange_and_add / String_free_block) and the element is flagged. Null pointers reach the library's
 // diagnostic at 0x08A5BB7C with the message addresses 0x08CB39CC / 0x08CB39D8 / 0x08CB39A4. After an element's parent
 // is read, the list that is tested and appended to is the one held in the slot at frame +0x3C, in both branches.

@@ -24,11 +24,11 @@ namespace gt::game {
 using namespace structured;
 
 // 0x08B301C4 (a0 = an object with a state byte at +4, a lock at +0x8FC and a handle at +0x12A8): func_08B30110(a0)
-// first; with the byte at +4 set, the func_08B2E0B0 / func_08B35214 / func_08B344E0 lock sequence, func_08C7AE88,
-// func_08B2F17C(0x1800, 1) stored at 0x08D69164, func_08B3457C, and func_08B2E0A4 — which takes the *older*
+// first; with the byte at +4 set, the func_08B2E0B0 / func_08B35214 / gt_libc_page_heap_heap_lock lock sequence, func_08C7AE88,
+// func_08B2F17C(0x1800, 1) stored at 0x08D69164, gt_libc_page_heap_heap_unlock, and func_08B2E0A4 — which takes the *older*
 // answer, the delay slot's `move s1, v0` runs before func_08B35214 (the trap this body keeps). Then the lock at
 // +0x8FC, func_08B2F548(a0), the handle -1, and the byte at +4 and the word at +0x14 cleared. Ends in a tail call
-// of func_08B3457C(lock).
+// of gt_libc_page_heap_heap_unlock(lock).
 GT_FUNCTION(0x08B301C4u, func_08B301C4, Word, (Game &game, Ptr<Object_08B2F44C> self)) {
     {
         GT_FRAME(0x20u);

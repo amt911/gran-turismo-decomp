@@ -296,7 +296,7 @@ GT_FUNCTION(0x089364ACu, func_089364AC, DoubleWord, (Game &game, Ptr<Object_0893
     return pair(low, high);
 }
 
-// Forwarders: func_0893656C(-, -, a, b) -> func_089304C0(a, b); func_08A618AC(this, x): func_08AA6404 on
+// Forwarders: func_0893656C(-, -, a, b) -> SpecDB_extract_table_number(a, b); func_08A618AC(this, x): func_08AA6404 on
 // (x, this + 8) and (x, this + 12); func_08A06F7C(this): func_089FB570(this + 0x10C), then
 // func_08A06ED8(this); func_08A004D0(this): func_089675A0(this), then func_089B8BA0(this + 0xE8);
 // func_0896A824(this, b): func_0896A7B0(this, b & 0xFF), then func_089689C8(this, b & 0xFF).
@@ -584,7 +584,7 @@ GT_FUNCTION(0x089378D4u, func_089378D4, Void, (Game &game, Ptr<Object_089364AC> 
 }
 
 // func_08937A60(const char *name, mask) -> whether the bit the table 0x08C8B364 ({name, bit} pairs, ended by a
-// null name) gives for name (func_08B35FD8 == 0) is set in mask; false for an unknown name.
+// null name) gives for name (gt_libc_strcmp == 0) is set in mask; false for an unknown name.
 GT_FUNCTION(0x08937A60u, func_08937A60, Word, (Game &game, Ptr<u8> name, u32 mask)) {
     GT_FRAME(0x20u);
     for (Ptr<Object_08937A60_entry> entry = &g_08C8B364; entry->f0 != 0u; ++entry) {

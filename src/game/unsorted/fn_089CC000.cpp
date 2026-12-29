@@ -65,7 +65,7 @@ GT_FUNCTION(0x089CC6C0u, func_089CC6C0, Void, (Game &game, Ptr<u32> out)) {
     gt_core_holder_copy_2(game, pointer_cast<Object_08A5BAB8>(out), &local_0);
 }
 
-// 0x089CC710 (size 0x18): func_089CC678, then func_08A5BAB8(this, &block).
+// 0x089CC710 (size 0x18): func_089CC678, then gt_core_holder_copy_2(this, &block).
 GT_FUNCTION(0x089CC710u, func_089CC710, Word, (Game &game, u32 container)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A5BAB8_1, local_0, 0u);
@@ -398,7 +398,7 @@ GT_FUNCTION(0x089CE694u, func_089CE694, Void, (Game &game, Ptr<Object_0896E9F4_1
     }
 }
 
-// func_089CE914(this, x): under the lock 0x08CF5134 (func_08B344E0 / func_08B3457C): func_089CE820(this, x).
+// func_089CE914(this, x): under the lock 0x08CF5134 (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock): func_089CE820(this, x).
 GT_FUNCTION(0x089CE914u, func_089CE914, Void, (Game &game, Ptr<Object_0896E9F4_1> self, u32 x)) {
     {
         GT_FRAME(0x10u);

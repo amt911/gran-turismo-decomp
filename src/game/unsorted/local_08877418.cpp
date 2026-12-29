@@ -57,7 +57,7 @@ u32 release_string(Game &game, u32 frame0, u32 chars, u32 empty, u32 drop, u32 s
 // Pointer-to-member chain with a returned holder (54 instructions): this = a0, a1 = the destination holder, a2 = the address of a pointer to an object o. The first
 // pointer {this[0x14], this[0x18]} is called on o as in "pointer-to-member chain, then a fill" and returns p; the second {this[0x1C], this[0x20]} is called on p
 // with a0 = &h0 (the frame slot the callee fills: a hidden return slot), a1 = p + adjust >> 1; then fill(&h1, &h0) (the frame's second slot), h1 is assigned to a1
-// (func_08A5BAD8) unless a1 is h1 itself, and h1, h0 are released. v0 = the last release's.
+// (gt_core_holder_reset) unless a1 is h1 itself, and h1, h0 are released. v0 = the last release's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): both virtual forms (adjust bit 0: the `bnez` / `beqz` land on the
 // vtable loads; the second also sets a1 = p + adjust >> 1 in its non-virtual arm after `lw v0, 0x1C(s0)`) and the destination being h1 itself (the `beq` lands on
 // the release of h1; its delay slot only sets a0).

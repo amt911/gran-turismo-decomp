@@ -429,7 +429,7 @@ GT_FUNCTION(0x08AD0A30u, func_08AD0A30, Void, (Game &game, Ptr<Object_08AD097C> 
 }
 
 // func_08AD0C10(this): under the lock +0x4, the eight slots +0x74.. are emptied, each object closed
-// (func_08AF75A0) and freed (func_08B35254).
+// (func_08AF75A0) and freed (gt_libc_free).
 GT_FUNCTION(0x08AD0C10u, func_08AD0C10, Void, (Game &game, Ptr<Object_08AD097C> self)) {
     {
         GT_FRAME(0x20u);
@@ -1460,7 +1460,7 @@ GT_FUNCTION(0x08AD30B0u, func_08AD30B0, Word, (Game &game, Ptr<Object_08AD1528> 
 }
 
 // func_08AD3310(const vector *v, name) -> the first 32-byte entry whose name (+0x10) is name
-// (func_08B35FD8), else 0.
+// (gt_libc_strcmp), else 0.
 GT_FUNCTION(0x08AD3310u, func_08AD3310, Word, (Game &game, Ptr<Object_08AD3310> vector, Ptr<u8> name)) {
     const auto count = static_cast<s32>(vector->f4);
     GT_FRAME(0x20u);

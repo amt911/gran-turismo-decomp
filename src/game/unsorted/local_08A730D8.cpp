@@ -16,7 +16,7 @@ namespace {
 
 // --- "assign the holder's value, or insert it" (4 instances) ----------------------------------------------
 // (a0 = the destination, a1 = a pointer to the holder pointer): a null holder assigns 0; else the object is
-// compared against the kind `kind_getter` answers (func_08A76F20) — of that kind, the holder's value is
+// compared against the kind `kind_getter` answers (gt_game_isInstanceOf) — of that kind, the holder's value is
 // assigned; otherwise `insert` fills a frame value object (the holder's pointer), which is assigned when it is
 // non-null. v0 = 1 except when nothing was inserted.
 u32 assign_or_insert(Game &game, u32 out, u32 holder_ref, u32 kind_getter, u32 insert) {

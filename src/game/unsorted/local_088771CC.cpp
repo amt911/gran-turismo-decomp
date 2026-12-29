@@ -233,7 +233,7 @@ GT_FUNCTION(0x08C2F54Cu, func_08C2F54C, Void, (Game &game, Ptr<Object_08808D54> 
 
 // func_08C746F0(count = a0, character = fill_byte & 0xFF): a counted string of `count` copies of the byte `character`, at the end
 // of a block from func_08C74398(count, 0): block[0] = count, block[8] = 0, a single character is stored inline (the jal's
-// delay slot) instead of letting func_08B36018(chars, character, count) fill it, and the byte at 0x08CDBE28 terminates it.
+// delay slot) instead of letting gt_libc_memset(chars, character, count) fill it, and the byte at 0x08CDBE28 terminates it.
 // count == 0 returns the shared empty string at 0x08D77498 + 0xC and allocates nothing. v0 = the characters.
 GT_FUNCTION(0x08C746F0u, func_08C746F0, Word, (Game &game, u32 count, u32 fill_byte)) {
     const u32 empty_text = table_08D774A4;

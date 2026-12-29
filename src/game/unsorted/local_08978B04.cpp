@@ -15,7 +15,7 @@ using namespace structured;
 namespace {
 
 // 0x08978B04 and 0x08978BBC (a0 = an object; the two bodies are byte-identical): a destructor. Vtable 0x08CBB740
-// at +0; the four reference cells at +0x1A8, +0x1A4, +0x1A0 and +0x19C are released with func_08A5B9EC in that
+// at +0; the four reference cells at +0x1A8, +0x1A4, +0x1A0 and +0x19C are released with gt_core_holder_destroy in that
 // (descending) order; func_08BEDDC4 runs on +0x18C and +0x184; the block at +0x74, its end at +0x84 rounded down
 // to words, is released with free_memory; then func_08B28BE0(+0x48), LightMutex_delete_mutex(+0x20), func_08BEDD64(+0x18)
 // and the work ends in a tail call of SlotObject_destroy(a0). (The original also tests `a0 + 0x19C` for null and skips

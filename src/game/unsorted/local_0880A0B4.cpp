@@ -645,7 +645,7 @@ void null_check(Game &game, u32 object, u32 message) {
 }
 
 // out = the shared object at `global` (Holder_copy), created on first use: `size` bytes built by
-// `construct`, retained (func_08A5BA28) and registered under `name` (func_08A9BACC) with the registry
+// `construct`, retained (gt_core_object_retain) and registered under `name` (func_08A9BACC) with the registry
 // func_08A9DD14 gives (`message` when it is missing).
 void shared_singleton(Game &game, u32 out, u32 global, u32 size, u32 construct, u32 message, u32 name) {
     GT_FRAME(0x20u);
@@ -665,7 +665,7 @@ void shared_singleton(Game &game, u32 out, u32 global, u32 size, u32 construct, 
     Holder_copy(game, out, frame.at(4u));
 }
 
-// out = an int value (func_08A85B1C) from this +0x14 (mine) and what *holder's virtual `slot` returns
+// out = an int value (adhoc_new_integer_object) from this +0x14 (mine) and what *holder's virtual `slot` returns
 // (other): `op` '*', '+', '-', '&' or '|' combines them; 'g' (other >= mine), 'l' (other < mine), 'L'
 // (other <= mine) and 'n' (other != mine) compare them (signed).
 void int_value_op(Game &game, u32 self, u32 out, u32 arguments, char op, u32 slot = 0x3Cu) {
@@ -907,7 +907,7 @@ void read_color_into(Game &game, u32 self, u32 visitor, u32 offset) {
 }
 
 // out = a bool value comparing this's string (+0x14) with the one the held object's virtual +0xC gives — by
-// memcmp (func_08B36170) over the shorter length, then by length: 'l' (mine < other), '=' or '!'.
+// memcmp (gt_libc_memcmp) over the shorter length, then by length: 'l' (mine < other), '=' or '!'.
 void string_compare_value(Game &game, u32 self, u32 out, u32 arguments, char mode) {
     const u32 object = word(game, arguments);
     GT_FRAME(0x40u);
@@ -1134,7 +1134,7 @@ void push_value(Game &game, u32 vector, u32 item) {
 }
 
 // A float setting of the options object (func_0899DD60): mode 0 reads it (`get`) into out as a value
-// (func_08A87EEC), mode 1 sets it (`set`) from the held object's virtual +0x54.
+// (adhoc_new_float_object), mode 1 sets it (`set`) from the held object's virtual +0x54.
 void float_setting(Game &game, u32 out, u32 source, u32 mode, u32 holder, u32 get, u32 set) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -1359,34 +1359,34 @@ GT_FUNCTION(0x08845B38u, func_08845B38, Void, (Game &game, Ptr<Object_08845A78> 
     destructor_with_pair_void(game, self, methods_08CBD678, 0u, 20u, 0x08A780B0u, 28u);
 }
 
-// func_088492F8(holder *out, a, n, holder): an integer setting of the target func_08847008 gives
+// MRaceParameter_race_limit_laps(holder *out, a, n, holder): an integer setting of the target func_08847008 gives
 // (func_08846E50; race_parameter::race_limit_laps / race_parameter::set_race_limit_laps).
 GT_FUNCTION(0x088492F8u, MRaceParameter_race_limit_laps, Void, (Game &game, u32 out, u32 source, u32 n, u32 holder)) {
     target_setting_void(game, out, source, n, holder, {0x08847008u, 0x08846E50u, text_08C9CBBC, text_08C9CB80, 0x088D5D98u, 0x088D5AB8u, false, 8u});
 }
 
-// func_0884DF90(holder *out, a, n, holder): a boolean setting of the target func_0884D660 gives
+// MCarDriverParameter_manual(holder *out, a, n, holder): a boolean setting of the target func_0884D660 gives
 // (CarDriverParameter::manual / CarDriverParameter::set_manual).
 GT_FUNCTION(0x0884DF90u, MCarDriverParameter_manual, Void, (Game &game, u32 out, u32 source, u32 n, u32 holder)) {
     target_setting_void(game, out, source, n, holder, {0x0884D660u, 0x0884D3D8u, text_08C9D198, text_08C9D158, 0x08896FC0u, 0x08896FD0u, true, 4u});
 }
 
-// func_0884E088(holder *out, a, n, holder): a boolean setting (CarDriverParameter::assist_asm / CarDriverParameter::set_assist_asm).
+// MCarDriverParameter_assist_asm(holder *out, a, n, holder): a boolean setting (CarDriverParameter::assist_asm / CarDriverParameter::set_assist_asm).
 GT_FUNCTION(0x0884E088u, MCarDriverParameter_assist_asm, Void, (Game &game, u32 out, u32 source, u32 n, u32 holder)) {
     target_setting_void(game, out, source, n, holder, {0x0884D660u, 0x0884D3D8u, text_08C9D198, text_08C9D158, 0x08896FF8u, 0x08897008u, true, 4u});
 }
 
-// func_0884E4FC(holder *out, a, n, holder): a boolean setting (CarDriverParameter::physics_pro / CarDriverParameter::set_physics_pro).
+// MCarDriverParameter_physics_pro(holder *out, a, n, holder): a boolean setting (CarDriverParameter::physics_pro / CarDriverParameter::set_physics_pro).
 GT_FUNCTION(0x0884E4FCu, MCarDriverParameter_physics_pro, Void, (Game &game, u32 out, u32 source, u32 n, u32 holder)) {
     target_setting_void(game, out, source, n, holder, {0x0884D660u, 0x0884D3D8u, text_08C9D198, text_08C9D158, 0x08897014u, 0x08897024u, true, 4u});
 }
 
-// func_0884E6EC(holder *out, a, n, holder): an integer setting (CarDriverParameter::active_steering / CarDriverParameter::set_active_steering).
+// MCarDriverParameter_active_steering(holder *out, a, n, holder): an integer setting (CarDriverParameter::active_steering / CarDriverParameter::set_active_steering).
 GT_FUNCTION(0x0884E6ECu, MCarDriverParameter_active_steering, Void, (Game &game, u32 out, u32 source, u32 n, u32 holder)) {
     target_setting_void(game, out, source, n, holder, {0x0884D660u, 0x0884D3D8u, text_08C9D198, text_08C9D158, 0x08897048u, 0x08897054u, false, 4u});
 }
 
-// func_08854908(_, a, n, holder): for n > 0, the list of the object func_088547C4 gives for a takes the one
+// MCarParameter_deepCopy(_, a, n, holder): for n > 0, the list of the object func_088547C4 gives for a takes the one
 // given for the holder (func_08854678 of each, CarParameter::deep_copy).
 GT_FUNCTION(0x08854908u, MCarParameter_deepCopy, Void, (Game &game, u32, u32 target_holder, u32 count, u32 holder)) {
     if (static_cast<s32>(count) <= 0) return;
@@ -3219,7 +3219,7 @@ GT_FUNCTION(0x0899BD6Cu, func_0899BD6C, Void, (Game &game, u32, u32 source, u32 
 }
 
 // func_0899E9A8(holder *out, _, mode, holder): the options' (func_0899DD60) rounded value (func_0899D064,
-// half away from zero) read into out (func_08A85B1C) in mode 0; set from the held object's virtual +0x54
+// half away from zero) read into out (adhoc_new_integer_object) in mode 0; set from the held object's virtual +0x54
 // (func_0899D06C) in mode 1.
 GT_FUNCTION(0x0899E9A8u, func_0899E9A8, Void, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0899E9A8_3> holder)) {
     GT_FRAME(0x30u);
@@ -3275,7 +3275,7 @@ GT_FUNCTION(0x089A0400u, func_089A0400, Void, (Game &game, u32 self, u32 visitor
 }
 
 // Deleting destructors of display nodes (184 bytes): func_089A1180 (8-byte elements, func_08BE5C0C),
-// func_08974E28 (func_08BE5BC0, storage released with func_08B35254).
+// func_08974E28 (func_08BE5BC0, storage released with gt_libc_free).
 GT_FUNCTION(0x089A1180u, func_089A1180, Void, (Game &game, Ptr<Object_089A0710> self)) {
     delete_node_with_vector(game, self, methods_08CCB3F0, methods_08CCB5DC, 0x08BE5C0Cu, 3u, false);
 }
@@ -3339,7 +3339,7 @@ GT_FUNCTION(0x089A572Cu, func_089A572C, Void, (Game &game, Ptr<Object_08968668> 
 }
 
 // func_089A5868(this): the deleting destructor of a 400-byte class (vtables 0x08CBAD20 / 0x08CBAF78): its
-// trees +0x16C (func_08BF7980) and +0x154 (func_08BF738C), local +0x150, object +0x144 (func_08A5B930),
+// trees +0x16C (func_08BF7980) and +0x154 (func_08BF738C), local +0x150, object +0x144 (gt_core_object_release_weak),
 // member +0x13C (func_08BF5ADC), strings +0x130, +0x12C, +0x128; base func_089A29E4.
 GT_FUNCTION(0x089A5868u, func_089A5868, Void, (Game &game, Ptr<Object_08968668> self)) {
     self->f0 = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
@@ -3551,7 +3551,7 @@ GT_FUNCTION(0x089B4754u, func_089B4754, Word, (Game &game, Ptr<Object_089B3448> 
     return result;
 }
 
-// func_089B8C6C(list, node, before): retains node (func_08A5BA28), detaches it from a previous parent
+// func_089B8C6C(list, node, before): retains node (gt_core_object_retain), detaches it from a previous parent
 // (+0x48, func_089B8BAC), links it before `before` (or last) in the list (head +0xC, tail +0x10, links
 // +0x50 / +0x54) under the node lock, counts it (+0x8) and tells it (func_089BA6CC); then the node's
 // virtual +0x108 gets its name (func_08A7BDB0) and the list's owner (+0x4) its virtual +0x188(node).
@@ -4624,8 +4624,8 @@ GT_FUNCTION(0x08A1B6B0u, func_08A1B6B0, Void, (Game &game, Ptr<Object_08A1B650> 
     destructor_with_pair_void(game, self, methods_08CD0C48, 0u, 20u, 0x08A780B0u, 28u);
 }
 
-// func_08A25B9C(this, n, x): with n > 0: the float virtual +0x54 of the object *x goes to func_08B48F04(0x08D6950C, .); that + 0.5 truncated
-// to an int goes to func_08A85B1C(&local, .), the local assigned to this and released.
+// MUnit_GetPowerForDisplay(this, n, x): with n > 0: the float virtual +0x54 of the object *x goes to UnitSystem_get_power_for_display(0x08D6950C, .); that + 0.5 truncated
+// to an int goes to adhoc_new_integer_object(&local, .), the local assigned to this and released.
 GT_FUNCTION(0x08A25B9Cu, MUnit_GetPowerForDisplay, Void, (Game &game, u32 self, u32 count, Ptr<Object_08A25B9C_2> x)) {
     if (static_cast<s32>(count) <= 0) return;
     GT_FRAME(0x20u);
@@ -4695,7 +4695,7 @@ GT_FUNCTION(0x08A419E0u, func_08A419E0, Void, (Game &game, Ptr<Object_08A419E0> 
     }
 }
 
-// func_08A41CB0(holder *out, a, n, holder): for n > 0, the entry of the table func_08A40E90 gives named by the
+// MDomNode_getAttribute(holder *out, a, n, holder): for n > 0, the entry of the table func_08A40E90 gives named by the
 // held object's string (virtual +0xC, func_08A40FB0); out = StringObject_make of a copy of its name (+0x44), or,
 // without one and n >= 2, the second argument.
 GT_FUNCTION(0x08A41CB0u, MDomNode_getAttribute, Void, (Game &game, u32 out, u32 source, u32 value, Ptr<Object_08A41CB0_3> holder)) {
@@ -4831,7 +4831,7 @@ GT_FUNCTION(0x08A56BD4u, func_08A56BD4, Word, (Game &game, Ptr<Object_08A54104_1
 }
 
 // func_08A5A924(this, handle *out): out = func_08B29E00 of out with this's label — its object's name
-// (+0x38, func_08A7BDB0) followed by +0x3C formatted with 0x08CAFB80 (func_08B37640).
+// (+0x38, func_08A7BDB0) followed by +0x3C formatted with 0x08CAFB80 (gt_libc_sprintf).
 GT_FUNCTION(0x08A5A924u, func_08A5A924, Void, (Game &game, Ptr<Object_08A56884> self, Ptr<Object_08A5A924_1> out)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u8, local_8, 8u);
@@ -4845,7 +4845,7 @@ GT_FUNCTION(0x08A5A924u, func_08A5A924, Void, (Game &game, Ptr<Object_08A56884> 
     release_string(game, word(game, frame.at(4u)));
 }
 
-// func_08A5BD90(): under the lock func_08A5BC88() (func_08B344E0 / func_08B3457C): the entry of the current thread (key func_08B2E750()) in the map at 0x08CFF120
+// func_08A5BD90(): under the lock func_08A5BC88() (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock): the entry of the current thread (key func_08B2E750()) in the map at 0x08CFF120
 // is removed — its object's string released, the object freed (operator_delete), the node freed (func_08B5F444 -> free_memory(node, 24, 4)) and the count
 // +0x14 decremented.
 GT_FUNCTION(0x08A5BD90u, func_08A5BD90, Void, (Game &game)) {
@@ -5115,7 +5115,7 @@ GT_FUNCTION(0x08A6DC5Cu, func_08A6DC5C, Void, (Game &game, Ptr<Object_08A6BF88> 
     string_compare_value(game, self, out, arguments, 'l');
 }
 
-// func_08A6E3D0(holder *out, const holder *a, n, const holder *b): out = whether the string of a (virtual
+// adhoc_init_26B010_beginWith(holder *out, const holder *a, n, const holder *b): out = whether the string of a (virtual
 // +0xC) starts with b's (each character read through func_08B88FF8 when the string is shared); false for
 // n <= 0.
 GT_FUNCTION(0x08A6E3D0u, adhoc_init_26B010_beginWith, Void, (Game &game, u32 out, u32 a, u32 value, u32 b)) {
@@ -5167,7 +5167,7 @@ GT_FUNCTION(0x08A7004Cu, func_08A7004C, Void, (Game &game, Ptr<Object_08A6BF88> 
     release_string(game, local_4);
 }
 
-// func_08A700F0(this, _, holder) -> this: the virtual +0xC of the object *holder (func_08A5BB7C(message) when null) fills a string local; StringObject_make makes a
+// func_08A700F0(this, _, holder) -> this: the virtual +0xC of the object *holder (gt_core_null_object_check(message) when null) fills a string local; StringObject_make makes a
 // second local from it, Holder_copy_3(this, .) takes it; both released.
 GT_FUNCTION(0x08A700F0u, func_08A700F0, Word, (Game &game, Ptr<Object_08A6BF88> self, Ptr<Object_08A6BF88>, Ptr<Object_08A700F0_2> holder)) {
     const Ptr<Object_08A700F0_object> object = holder->f0;
@@ -5438,7 +5438,7 @@ GT_FUNCTION(0x08AA6740u, func_08AA6740, Void, (Game &game, Ptr<Object_08AA6740> 
     self->f28 = 12u;
 }
 
-// func_08AACD84(this, entry): under the lock at +0x84, the pair {entry's name, its hash (func_08B29E88)} is
+// func_08AACD84(this, entry): under the lock at +0x84, the pair {entry's name, its hash (gt_game_crc32)} is
 // inserted into the table at +0x68 (func_08C34904).
 GT_FUNCTION(0x08AACD84u, func_08AACD84, Void, (Game &game, Ptr<Object_08AACD84> self, Ptr<Object_08A69528> entry)) {
     GT_FRAME(0x30u);

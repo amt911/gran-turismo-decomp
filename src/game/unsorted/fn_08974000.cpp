@@ -636,8 +636,8 @@ GT_FUNCTION(0x089761DCu, func_089761DC, Void, (Game &game, Ptr<Object_089761DC> 
 }
 
 // func_089763C0(self = a0, stream = a1): compares the string at self + 4 with the literal D_08CA2E30 (both built by
-// String_copy / String_from_text, compared by func_08B36170 with the min length; the result falls back to the length
-// difference when func_08B36170 answers 0), releases the two temporaries, and unless they differ parses three floats
+// String_copy / String_from_text, compared by gt_libc_memcmp with the min length; the result falls back to the length
+// difference when gt_libc_memcmp answers 0), releases the two temporaries, and unless they differ parses three floats
 // with func_08987A74 / func_08B77BF4 / func_08B71EC8, stopping at -1 or code 0x7D, and writes them to the block at
 // self + 0xC. Return value left as the original leaves it.
 GT_FUNCTION(0x089763C0u, func_089763C0, Void, (Game &game, Ptr<Object_089763C0> self, Ptr<Object_08970758_1> stream)) {

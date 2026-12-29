@@ -80,7 +80,7 @@ GT_FUNCTION(0x0896DBC4u, func_0896DBC4, Void, (Game &game, u32 out, Ptr<Object_0
 // destroying both frame objects; the ten floats at +0xA4..+0xC8; String_assign(self + 0xCC, other + 0xCC); the bit fields of
 // the word at +0xE0 one at a time (bits 0-14, 16, 17, 18-20, 21-22, 23, 24, 25) and of +0xE4 (bits 0-1 copied, bit 2 set, bits
 // 3-4 cleared); when bit 17 is set and other has a block at +0xD0 it is copied to self's (created by func_08968FE4 when
-// missing; func_08A5BAD8 for the value object at +0x24); the floats +0xD4..+0xDC; func_0896890C(self); finally the 0x32 bytes at
+// missing; gt_core_holder_reset for the value object at +0x24); the floats +0xD4..+0xDC; func_0896890C(self); finally the 0x32 bytes at
 // the +0x80 blocks when both exist.
 GT_FUNCTION(0x0896E9F4u, func_0896E9F4, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_0896E9F4_1> other)) {
     GT_FRAME(0x30u);

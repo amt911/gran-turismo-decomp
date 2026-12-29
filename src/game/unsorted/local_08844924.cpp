@@ -125,7 +125,7 @@ u32 return_to_class(Game &game, u32 key, u32 item, u32 key_slot) {
 
 } // namespace
 
-// func_08844924(a0, a1, count, record): nothing when count < 3. Otherwise func_088447E8(temp1) gives an object (checked
+// MGadgetCondition_setUnit(a0, a1, count, record): nothing when count < 3. Otherwise func_088447E8(temp1) gives an object (checked
 // against 0x08C9C948) whose func_08844634 result is kept; record->+4's virtual slot 0x3C goes to a byte at frame +0x18 while
 // func_08A98674(temp1, record + 8) builds a value object; its +0x14 table gives three floats (virtual slot 0x54 of entries
 // 0..2, each checked) to frame +0xC / +0x10 / +0x14; func_08A98674(temp2, record + 0xC) and the same four slot-0x54 floats
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08844924u, MGadgetCondition_setUnit, Void, (Game &game, u32, u32 a
 
 // func_08845CB0(target, a, flag, b): the flag selects the shape. Zero: the object func_088458D0 yields (checked against
 // 0x08C9CA90) goes through func_08845798 and func_08894140; ArrayObject_make(temp, 2) gives a record r whose first word is
-// kept; func_08A85B1C builds a value object from r->+0 into the table entry (temp->+0x14)->+0x14 (assigned unless it is
+// kept; adhoc_new_integer_object builds a value object from r->+0 into the table entry (temp->+0x14)->+0x14 (assigned unless it is
 // the frame temporary); when r->+0 is 9 the same is done for a second record (ArrayObject_make(temp2, 1) with r->+4) and
 // the entry (temp->+0x14)->+0x14 + 4; the result of the first record's temporary is assigned to target and all are
 // destroyed. Non-zero: func_08A98674(temp2, b), func_088458D0 / func_08845798 / func_0889414C give a destination d; the

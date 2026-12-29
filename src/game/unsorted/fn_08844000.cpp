@@ -455,7 +455,7 @@ GT_FUNCTION(0x0884642Cu, func_0884642C, Void, (Game &game, Ptr<u32> self, Ptr<Ob
 
 // func_088467D4(out, owner, set, value): a script property of the game condition (literal "MGameCondition"): a record of
 // a kind and three integers, func_08894100 (read) / func_0889410C (write) of func_08845798 on func_088458D0's
-// object. Reading (`set` 0) builds [kind, [v1, v2, v3]] (ArrayObject_make arrays of func_08A85B1C integers; the inner
+// object. Reading (`set` 0) builds [kind, [v1, v2, v3]] (ArrayObject_make arrays of adhoc_new_integer_object integers; the inner
 // array only for kinds 1-4) into `out`. Writing takes the array `value` (func_08A98674): the kind from its element 0
 // and, for kinds 1-4 and a non-empty element 1, up to three integers from element 1 through slot 0x3C of each.
 GT_FUNCTION(0x088467D4u, func_088467D4, Word, (Game &game, u32 out, u32 owner, u32 set, Ptr<Object_0881E0AC_3> value)) {

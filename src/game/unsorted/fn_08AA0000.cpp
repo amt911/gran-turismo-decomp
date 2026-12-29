@@ -346,7 +346,7 @@ GT_FUNCTION(0x08AA206Cu, func_08AA206C, Void, (Game &game, u32 self, u32 value))
     gt_core_holder_destroy(game, holder);
 }
 
-// func_08AA20F4(this) -> this, with a temporary built by func_08A85B1C (as func_08AA2C90).
+// func_08AA20F4(this) -> this, with a temporary built by adhoc_new_integer_object (as func_08AA2C90).
 GT_FUNCTION(0x08AA20F4u, func_08AA20F4, Void, (Game &game, u32 self, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -410,7 +410,7 @@ GT_FUNCTION(0x08AA26D8u, func_08AA26D8, Void, (Game &game, u32 self, Ptr<Object_
     gt_core_holder_destroy(game, &local_0);
 }
 
-// The slot at a1 holds an object (func_08A5BB7C asserts when it is empty); the object's vtable slot 0x5C is called with
+// The slot at a1 holds an object (gt_core_null_object_check asserts when it is empty); the object's vtable slot 0x5C is called with
 // (this, object). The result is this.
 GT_FUNCTION(0x08AA274Cu, func_08AA274C, Word, (Game &game, u32 value, Ptr<Object_08AA274C_1> slot)) {
     {

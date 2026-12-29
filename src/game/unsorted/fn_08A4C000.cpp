@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A4C538u, pdistd_CheckRights, Word, (Game &game, u32 self)) {
     return gt_core_holder_destroy(game, &temporary);
 }
 
-// func_08A4C76C(target): the 64-bit result of func_08B2E05C() goes to func_08A83160(temp, a1, low, high); the value object
+// pdistd_GetSystemTimeMicroSecond(target): the 64-bit result of func_08B2E05C() goes to func_08A83160(temp, a1, low, high); the value object
 // goes to target.
 GT_FUNCTION(0x08A4C76Cu, pdistd_GetSystemTimeMicroSecond, Word, (Game &game, u32 target)) {
     GT_FRAME(0x20u);
@@ -325,9 +325,9 @@ GT_FUNCTION(0x08A4D420u, func_08A4D420, Void, (Game &game, Ptr<Object_08A4CD1C> 
 }
 
 // func_08A4D57C(dest = a0, text = a1): scans a zero-terminated string for '*' items. dest[0x20] / dest[0x24] start as 1.0f; each '*' is followed by a number (func_08A4CD7C(p, &n, p, 100) parses it into a stack word, default 100) and optionally ',' and a second number
-// (default: the first); the two numbers times 0.01f (cvt.s.w then mul.s) become dest[0x20] and dest[0x24]; the scan goes on after the last number. Afterwards the text up to the first '*' (copied by func_08B79A88 into the stack buffer sp+8 and terminated there) goes to
+// (default: the first); the two numbers times 0.01f (cvt.s.w then mul.s) become dest[0x20] and dest[0x24]; the scan goes on after the last number. Afterwards the text up to the first '*' (copied by gt_libc_memcpy into the stack buffer sp+8 and terminated there) goes to
 // func_08A4CDD8(dest, buffer); text with no '*' goes to it whole; a prefix of 0x3F or more bytes is dropped and v0 = 0. a1 == 0 returns at once with v0 untouched.
-// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand): a1 == 0; EVERY '*' path (the loop only ever saw text without '*': `c != '*'` was never false, so the number parsing, the ',' pair, the 0.01f scale stores, the prefix copy through func_08B79A88 and the 0x3F-byte limit never ran) -
+// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand): a1 == 0; EVERY '*' path (the loop only ever saw text without '*': `c != '*'` was never false, so the number parsing, the ',' pair, the 0.01f scale stores, the prefix copy through gt_libc_memcpy and the 0x3F-byte limit never ran) -
 // weakest proof of the batch. The only compared path is: dest[0x20] = dest[0x24] = 1.0f, scan to the terminator, func_08A4CDD8(dest, text).
 GT_FUNCTION(0x08A4D57Cu, func_08A4D57C, Void, (Game &game, Ptr<Object_08A4CDD8> dest, Ptr<Object_08A4D57C_1> text)) {
     if (text == 0u) return;

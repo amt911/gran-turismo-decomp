@@ -314,7 +314,7 @@ GT_FUNCTION(0x08A467F0u, func_08A467F0, Word, (Game &game, Ptr<Object_08A467F0> 
     return gt_core_holder_destroy(game, &local_C);
 }
 
-// func_08A47388(this): func_08B86FB0(the object *this, 0x08CAEB9C, 0x08A47638) (tail call; func_08A5BB7C(message)
+// func_08A47388(this): func_08B86FB0(the object *this, 0x08CAEB9C, 0x08A47638) (tail call; gt_core_null_object_check(message)
 // when the object is null).
 GT_FUNCTION(0x08A47388u, func_08A47388, Void, (Game &game, Ptr<Object_08858E20> self)) {
     const Ptr<Object_08808D54> object = self->f0;

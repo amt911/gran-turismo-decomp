@@ -216,9 +216,9 @@ GT_FUNCTION(0x08C295D0u, func_08C295D0, Word, (Game &game, Ptr<Object_08C28648> 
 }
 
 // func_08C297C8(this): ArrayObject_make(&holder, 2) fills a holder on the frame; for three string-like members the target takes the holder's value unless it already is it:
-// func_08A5BAD8(holder[0x14], this[0x14][0x10]) when holder[0x14] differs from this[0x14] + 0x10; then func_08A5BAD8(holder[0x14] + 4, this[0x14][0x14]) (unless equal to this[0x14] + 0x14)
-// and func_08A5BAD8(this + 4, holder[0]) (unless this + 4 is the holder itself). this[0x14] = func_08B5F16C(this[0x14]) and func_08A5B9EC(&holder) ends.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the equal cases: the holder's target already being this[0x14] + 0x10, its +4 word already being this[0x14] + 0x14, and this + 4 being the holder itself (each skips its func_08A5BAD8 call).
+// gt_core_holder_reset(holder[0x14], this[0x14][0x10]) when holder[0x14] differs from this[0x14] + 0x10; then gt_core_holder_reset(holder[0x14] + 4, this[0x14][0x14]) (unless equal to this[0x14] + 0x14)
+// and gt_core_holder_reset(this + 4, holder[0]) (unless this + 4 is the holder itself). this[0x14] = func_08B5F16C(this[0x14]) and gt_core_holder_destroy(&holder) ends.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the equal cases: the holder's target already being this[0x14] + 0x10, its +4 word already being this[0x14] + 0x14, and this + 4 being the holder itself (each skips its gt_core_holder_reset call).
 GT_FUNCTION(0x08C297C8u, func_08C297C8, Word, (Game &game, Ptr<Object_08C28634> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
@@ -555,7 +555,7 @@ GT_FUNCTION(0x08C2AAC0u, func_08C2AAC0, Void, (Game &, u32 cursor, u32 last)) {
     while (cursor != last) cursor += 0x4u;
 }
 
-// func_08C2AE8C(first, last): for each 12-byte element [first, last): func_08A5B9EC(p + 8), then Symbol_release(p).
+// func_08C2AE8C(first, last): for each 12-byte element [first, last): gt_core_holder_destroy(p + 8), then Symbol_release(p).
 GT_FUNCTION(0x08C2AE8Cu, func_08C2AE8C, Void, (Game &game, Ptr<u32> first, u32 last, u32)) {
     if (first == last) return;
     GT_FRAME(0x10u);
@@ -656,7 +656,7 @@ GT_FUNCTION(0x08C2B064u, func_08C2B064, Word, (Game &game, Ptr<Object_08C2B064> 
 // --- func_08C2B54C ---
 // 0x08C2B54C (a0 = a vector, a1 = another vector): the libstdc++ vector<12-byte element>::operator=(const vector&) —
 // returns a0. An element is {refcounted word +0, word +4, refcounted word +8}; the copy assignment of an element is
-// func_08A6A23C for the first member and func_08A5BAD8 for the second (skipped when it is the same member). With room
+// func_08A6A23C for the first member and gt_core_holder_reset for the second (skipped when it is the same member). With room
 // the first min(n, size) elements are assigned and the surplus destroyed (func_08C2B500), or the size elements are
 // assigned and the rest copy-constructed from the source's tail (func_08C2AED8); without room a block of the source's
 // size is made (allocate_memory(bytes, 4)), the source copy-constructed into it, the old range destroyed

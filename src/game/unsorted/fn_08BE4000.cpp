@@ -1370,7 +1370,7 @@ GT_FUNCTION(0x08BE6028u, func_08BE6028, Void, (Game &game, Ptr<Object_08BE6028> 
 
 // func_08BE6098(target, text, a2, a3): a holder on the frame (Symbol_from_text), a 0x1C-byte object from allocate_memory(0x1C, 4) built by func_08A725A0(object, &holder) gets the vtable D_08CCD5D8,
 // object[5] = a2 and object[6] = a3; the holder is destroyed (Symbol_release), the object goes into a smart pointer (func_08A5D414(&p, &object)), func_08A7C5C8(target, &p) takes it and
-// func_08A5B9EC(&p) ends.
+// gt_core_holder_destroy(&p) ends.
 GT_FUNCTION(0x08BE6098u, func_08BE6098, Void, (Game &game, Ptr<Object_08808D54> target, u32 text, u32 third, u32 fourth)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A69B3C, holder, 8u);
@@ -1472,8 +1472,8 @@ GT_FUNCTION(0x08BE642Cu, func_08BE642C, Void, (Game &game, Ptr<Object_08BE642C> 
 // element (frame +0xC, vtable word + 11 words); the elements after the position move up by count (func_08BE642C for the tail,
 // then the 11 words backwards) or, when fewer follow, func_08BE6674 / func_08BE65E0; func_08BE5F04 fills; the frame element's vtable
 // word is rewritten and it is destroyed (func_089D6684). Full: size + max(size, count) elements (maximum 0x05555555,
-// throw_length_error(0x08CA2338) beyond; func_08B35840(0x10, bytes) allocates), func_08BE64BC / func_08BE654C / func_08BE64BC build the
-// new range, func_08BE5BC0 destroys the old one, func_08B35254 frees it and begin / end / capacity are updated.
+// throw_length_error(0x08CA2338) beyond; gt_libc_memalign(0x10, bytes) allocates), func_08BE64BC / func_08BE654C / func_08BE64BC build the
+// new range, func_08BE5BC0 destroys the old one, gt_libc_free frees it and begin / end / capacity are updated.
 GT_FUNCTION(0x08BE6708u, func_08BE6708, Void, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_08BE5F04> position, u32 count, Ptr<Object_08BE654C_2> value)) {
     GT_FRAME(0x80u);
     GT_LOCAL(u32, local_40, 0x40u);
@@ -1739,7 +1739,7 @@ GT_FUNCTION(0x08BE7420u, func_08BE7420, Void, (Game &game, Ptr<Object_089D5B74> 
     free_memory(game, self);
 }
 
-// func_08BE7474(this): vtable 0x08CC9628, the weak release of this[9] when set (func_08A5B930), func_08965A3C(this), the free of 60 bytes.
+// func_08BE7474(this): vtable 0x08CC9628, the weak release of this[9] when set (gt_core_object_release_weak), func_08965A3C(this), the free of 60 bytes.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): this[9] == 0 (no weak release).
 GT_FUNCTION(0x08BE7474u, func_08BE7474, Void, (Game &game, Ptr<Object_089D503C> self)) {
     const u32 held = self->f24;

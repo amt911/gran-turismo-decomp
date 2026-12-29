@@ -52,7 +52,7 @@ u32 string_assign(Game &game, u32 self, u32 source_string, u32 empty, u32 clone,
 }
 
 // Vector erase of reference-counted pointers (50 instructions; vector<holder>::erase(first, last)): a0 = the vector {begin, end, ...}, a1 = the destination
-// (first), a2 = the first element kept. The elements from a2 to the end are assigned one by one to the destination and up (func_08A5BAD8(dst, *src), skipped when
+// (first), a2 = the first element kept. The elements from a2 to the end are assigned one by one to the destination and up (gt_core_holder_reset(dst, *src), skipped when
 // the two addresses are the same), then `destroy`(dst_end, end, &frame) destroys what is left, and end -= (a2 - a1) & ~3. v0 = the destination.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a positive count (the `blez` falls into the loop; the `beq` skips the assignment when
 // source and destination are the same, its delay slot sets a0; the `bne` repeats until the counter reaches the count). The compared cases have nothing to move.
@@ -73,7 +73,7 @@ void vector_erase_pointers(Game &game, u32 self, u32 destination, u32 from, u32 
 
 // Erase a string-keyed subtree with a holder (44 instructions, recursive through its own address; batch 78's "erase_str" plus a holder in each node): a0 = the owner,
 // a1 = a node (null: nothing, v0 untouched). For each node, from the first: erase(owner, node[3]); the holder at node + holder_offset is released
-// (func_08A5B9EC), the left child node[2] is read before that call; unless the string at node[4] is the shared empty one (0x08D74FD0 + 0xC),
+// (gt_core_holder_destroy), the left child node[2] is read before that call; unless the string at node[4] is the shared empty one (0x08D74FD0 + 0xC),
 // exchange_and_add(string - 4, -1) drops its count and, when the answer is not positive, String_free_block(string - 0xC, &frame) frees it; then the node is freed with
 // free_memory(node, node_size, 4) and the walk goes on with the left child. v0 = the last free's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty string (the `beq` lands on the free of the node, a0 = string - 4 from

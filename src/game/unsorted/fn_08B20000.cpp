@@ -760,7 +760,7 @@ GT_FUNCTION(0x08B220CCu, func_08B220CC, Word, (Game &game, Ptr<Object_08B220CC> 
     return result;
 }
 
-// func_08B221B4(this, other): under the lock +0x4 (func_08B344E0 / func_08B3457C): func_08B1FBEC(this + 0x2C,
+// func_08B221B4(this, other): under the lock +0x4 (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock): func_08B1FBEC(this + 0x2C,
 // other + 0x34).
 GT_FUNCTION(0x08B221B4u, func_08B221B4, Word, (Game &game, Ptr<Object_08B21AAC> self, Ptr<Object_08A18764> object)) {
     {
@@ -1026,7 +1026,7 @@ GT_FUNCTION(0x08B22DB8u, func_08B22DB8, Word, (Game &game, u32 phase, u32 priori
 // func_08B215B8(out, object+2, values, bits, func_08B218A4(object)). Values are 16-bit lists {+2 count, +4 values};
 // bit arrays are {+2 tag, +4 bit count, +5 bits}. The flag func_08C19BEC(0x08D68C74) picks bit 5 / 6 for targets 0xFE
 // and 0xFF.
-// Program params+0 (when present) fills a local value list (sp+0x24, cleared by func_08B36018) with words
+// Program params+0 (when present) fills a local value list (sp+0x24, cleared by gt_libc_memset) with words
 // {op:4, source:8, target:8, channel:8}: the input (object's value `source`, or for op 4 the local `target`) is
 // sign-extended at the channel's bit (params+8, 4-byte {bit, key table}) and mapped through the channel's key table
 // (params+0xC, 8-byte {x0, x1, y0, y1} rows up to an all-zero row; the last row whose [x0, x1] holds the input wins:

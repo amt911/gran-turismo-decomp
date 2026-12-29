@@ -1424,7 +1424,7 @@ GT_FUNCTION(0x08C1BC9Cu, func_08C1BC9C, Word, (Game &game, Ptr<Object_0896BF44> 
 }
 
 // func_08C1BE44(map, force_left, hint, key): inserts a node into the red-black tree whose header is map + 4. The node goes left (flag 1) when force_left is set, the hint is the header, or the key string
-// compares below the hint's key (func_08B36170 on the lengths' minimum, the length difference breaking a tie); a node of 0x18 bytes is allocated (allocate_memory(0x18, 4)), its key copy-constructed
+// compares below the hint's key (gt_libc_memcmp on the lengths' minimum, the length difference breaking a tie); a node of 0x18 bytes is allocated (allocate_memory(0x18, 4)), its key copy-constructed
 // (String_copy(node + 0x10, key), func_08A40C44(node + 0x14, key + 4)), func_08B5F2B8(flag, node, hint, header) links and rebalances it, map[5] is incremented. v0 = the node.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): force_left set or the hint being the header (the node goes left without a comparison, s6 = 1), a comparison that answers 0 (the length difference decides) and a null allocation (the key copy is skipped).
 GT_FUNCTION(0x08C1BE44u, func_08C1BE44, Word, (Game &game, Ptr<Object_08C1BE44> map, u32 force_left, Ptr<Object_08C1BE44_2> hint, Ptr<u32> key)) {

@@ -731,7 +731,7 @@ GT_FUNCTION(0x08BEDD5Cu, func_08BEDD5C, Word, (Game &)) {
     return 36u;
 }
 
-// func_08BEDD64(list): the nodes {next, prev, holder at +8} (12 bytes) other than the head are destroyed one by one (func_08A5B9EC(node + 8), then
+// func_08BEDD64(list): the nodes {next, prev, holder at +8} (12 bytes) other than the head are destroyed one by one (gt_core_holder_destroy(node + 8), then
 // freed).
 GT_FUNCTION(0x08BEDD64u, func_08BEDD64, Void, (Game &game, Ptr<Object_08BEDD64> head)) {
     Ptr<Object_08BEDD64_next> node = head->f0;
@@ -748,7 +748,7 @@ GT_FUNCTION(0x08BEDD64u, func_08BEDD64, Void, (Game &game, Ptr<Object_08BEDD64> 
 }
 
 // func_08BEDDC4(list): destroys a circular list of {next, prev, holder at +8} nodes (12 bytes) other than the head `list`:
-// each node's holder is destroyed (func_08A5B9EC(node + 8)) and the node freed (free_memory(node, 12, 4)).
+// each node's holder is destroyed (gt_core_holder_destroy(node + 8)) and the node freed (free_memory(node, 12, 4)).
 GT_FUNCTION(0x08BEDDC4u, func_08BEDDC4, Void, (Game &game, Ptr<Object_08BEDDC4> head)) {
     Ptr<Object_08BEDDC4_next> node = head->f0;
     if (node == head) return;
@@ -860,7 +860,7 @@ GT_FUNCTION(0x08BEE5A4u, func_08BEE5A4, Void, (Game &game, Ptr<u32> self)) {
 }
 
 // 0x08BEE82C (a0 = the list head, a1 = the key): walks the list from word(a0) while func_089FD6E0(key, node's word at
-// +8) answers nonzero: func_08B5C094(node), func_08A5B9EC(node + 8) and free_memory(node, 0xC, 4) free it. A head that
+// +8) answers nonzero: func_08B5C094(node), gt_core_holder_destroy(node + 8) and free_memory(node, 0xC, 4) free it. A head that
 // is the list itself returns it; otherwise v0 = the node that closed the walk.
 GT_FUNCTION(0x08BEE82Cu, func_08BEE82C, Void, (Game &game, Ptr<Object_089FD5AC> list, u32 key)) {
     GT_FRAME(0x20u);
@@ -976,7 +976,7 @@ GT_FUNCTION(0x08BEEC00u, func_08BEEC00, Void, (Game &game, Ptr<Object_08BEEA94> 
 // String_append_text(self, text, count) -> self: the libstdc++ copy-on-write string append(text, count). Over the maximum size
 // throw_length_error(0x08CA3454) reports the length error; when the capacity is short or the rep is shared the rep is
 // reallocated by func_08B864EC(self, new length) (text keeps its offset when it points into the old buffer); the count
-// bytes are copied (one inline, otherwise func_08B79A88), and the rep's count and length are updated and the string ends
+// bytes are copied (one inline, otherwise gt_libc_memcpy), and the rep's count and length are updated and the string ends
 // with the terminator byte at 0x08CB7430.
 GT_FUNCTION(0x08BEED1Cu, String_append_text, Void, (Game &game, Ptr<Object_08BEED1C> self, Ptr<u8> text, u32 count)) {
     if (count == 0u) return;
@@ -1126,9 +1126,9 @@ GT_FUNCTION(0x08BEF1A8u, func_08BEF1A8, Void, (Game &game, Ptr<Object_08BEF1A8> 
 // Capacity < count: a new block allocate_memory(count * 4, 4), func_08BEF08C(other.begin, other.end, block, sp) copies, func_08BEEA84(begin, end, sp+3)
 // destroys the old range, the old block is released with free_memory(begin, capacity bytes, 4) when it exists, begin = block,
 // capacity-end = block + count * 4, end = begin + count * 4.
-// Size >= count: func_08B79BAC(begin, other.begin, count * 4) (a memmove), func_08BEF140(begin + count * 4, end, sp+2) destroys the tail,
+// Size >= count: gt_libc_memmove(begin, other.begin, count * 4) (a memmove), func_08BEF140(begin + count * 4, end, sp+2) destroys the tail,
 // end = begin + count * 4.
-// Size < count: func_08B79BAC(begin, other.begin, size * 4), then func_08BEF08C(other.begin + ((end - begin) & ~3), other.end, end, sp+1) copies the
+// Size < count: gt_libc_memmove(begin, other.begin, size * 4), then func_08BEF08C(other.begin + ((end - begin) & ~3), other.end, end, sp+1) copies the
 // rest; end = begin + count * 4.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review):
 // `other == self`; releasing an old block; the path where the size is not below the count.

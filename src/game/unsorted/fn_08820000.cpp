@@ -103,7 +103,7 @@ GT_FUNCTION(0x08820B68u, func_08820B68, Word, (Game &game, u32 event_callback)) 
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08CE2AE0));
 }
 
-// func_08820BD4(): func_08B0ABC0(func_08B0979C(), 0, 0); func_08820A54(0); then a tail jump to func_08820B68(0).
+// adhoc_init_01CC98_clearEventCallback(): func_08B0ABC0(func_08B0979C(), 0, 0); func_08820A54(0); then a tail jump to func_08820B68(0).
 GT_FUNCTION(0x08820BD4u, adhoc_init_01CC98_clearEventCallback, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 object = func_08B0979C(game);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08820BD4u, adhoc_init_01CC98_clearEventCallback, Word, (Game &game
 }
 
 // func_08820C98(this): func_08B86FB0(the object *this, 0x08C99394, 0x08820C0C) and then (tail call) (the object, 0x08C993A8,
-// 0x08820BD4); func_08A5BB7C(message) when the object is null.
+// 0x08820BD4); gt_core_null_object_check(message) when the object is null.
 GT_FUNCTION(0x08820C98u, func_08820C98, Word, (Game &game, Ptr<Object_088175B8> self)) {
     {
         GT_FRAME(0x10u);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08821514u, adhoc_init_01D3BC_isDevelopVersion, Word, (Game &game, 
 
 // 0x08821558 (a0 = a pointer to the object pointer, a1 = a value, flag = a byte selector): a frame pair is filled
 // with a tag (0x08CBE7B0 when flag, else 0x08CBE7E0) and a1, handed to the object's func_08A997D0, and retagged
-// 0x08CBE7C8; a null object is reported through func_08A5BB7C(0x08C99660) and used. v0 = 0x08CBE7C8.
+// 0x08CBE7C8; a null object is reported through gt_core_null_object_check(0x08C99660) and used. v0 = 0x08CBE7C8.
 GT_FUNCTION(0x08821558u, func_08821558, Void, (Game &game, Ptr<Object_08821558> self, u32 value, u32 flag)) {
     const u32 which = flag & 0xFFu;
     GT_FRAME(0x20u);
@@ -214,7 +214,7 @@ GT_FUNCTION(0x0882160Cu, adhoc_init_01D3BC_sortLabelList, Void, (Game &game, u32
     gt_core_holder_destroy(game, &slot);
 }
 
-// func_08821C4C(count, args): builds a sorted table from a script list and hands it to a result. For each element of
+// adhoc_init_01D3BC_sortCarCodeListByName(count, args): builds a sorted table from a script list and hands it to a result. For each element of
 // the list func_08A98674(args) the element's 64-bit key (slot 0x84 then 0x50) is printed into a 128-byte buffer
 // (func_08930A9C) and parsed into half-words (func_08821A98); the table entry (0x18 bytes: the key and that half-word
 // vector, copied twice by value through func_08B8A654 as the original does) is assigned in place (func_08B8AD88). The

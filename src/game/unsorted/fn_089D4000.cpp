@@ -510,8 +510,8 @@ GT_FUNCTION(0x089D6070u, func_089D6070, Word, (Game &game, u32 self, u32 source)
 }
 
 // func_089D6284(target, record_source, mode, holder): a record r is the word of a value object func_089D5DF4 fills
-// (func_08A5BB7C(0x08CA6E2C) when 0). Mode 0: func_08A85B1C(temp, r->+0x2C) builds a value object that goes to target.
-// Mode 1: r->+0x2C = holder->+0's virtual slot 0x3C (func_08A5BB7C(0x08CA6DE0) first when that object is 0). Other modes:
+// (gt_core_null_object_check(0x08CA6E2C) when 0). Mode 0: adhoc_new_integer_object(temp, r->+0x2C) builds a value object that goes to target.
+// Mode 1: r->+0x2C = holder->+0's virtual slot 0x3C (gt_core_null_object_check(0x08CA6DE0) first when that object is 0). Other modes:
 // nothing (v0 = 1).
 GT_FUNCTION(0x089D6284u, func_089D6284, Word, (Game &game, u32 target, u32 record_source, u32 mode, Ptr<Object_089D6284_3> holder)) {
     GT_FRAME(0x20u);

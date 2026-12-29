@@ -453,7 +453,7 @@ GT_FUNCTION(0x08AF92BCu, func_08AF92BC, Void, (Game &game, Ptr<Object_08AF92BC> 
 }
 
 // func_08AF93DC(this, state, a, b): prepares a playback state for this track — its owner, counters and the
-// value tables cleared (func_08B36018 over the +0x10 slices of each +0x58 entry and the +0x14 table),
+// value tables cleared (gt_libc_memset over the +0x10 slices of each +0x58 entry and the +0x14 table),
 // func_08AF80BC(this, 0, state), func_08AF92E8(this, state, a, b), +0x22 cleared.
 GT_FUNCTION(0x08AF93DCu, func_08AF93DC, Void, (Game &game, Ptr<Object_088853F0_1> self, Ptr<Object_08AF7FF8_1> state, Ptr<Object_08AF92E8_2> a, u32 b)) {
     state->f0 = self;

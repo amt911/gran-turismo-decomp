@@ -23,7 +23,7 @@ namespace gt::game {
 using namespace structured;
 
 // func_088B4080(this, force): when forced or dirty (+0x13), the range +0x0 .. +0x0 + +0x4 is filled with -1
-// (func_08BB16EC), the bitmap +0x8 of +0xC bits cleared (func_08B36018) and +0x10..+0x13 reset.
+// (func_08BB16EC), the bitmap +0x8 of +0xC bits cleared (gt_libc_memset) and +0x10..+0x13 reset.
 GT_FUNCTION(0x088B4080u, func_088B4080, Void, (Game &game, Ptr<Object_088B3D38> self, u32 force)) {
     if ((force & 255u) == 0u && u8_at(game, self + 19u) == 0u) return;
     GT_FRAME(0x20u);

@@ -150,7 +150,7 @@ GT_FUNCTION(0x08B645F4u, func_08B645F4, Word, (Game &game, u32 value)) {
     return result;
 }
 
-// func_08B64604(p): func_08B35254(p) (the free) unless p is null (tail call).
+// func_08B64604(p): gt_libc_free(p) (the free) unless p is null (tail call).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null pointer (returns).
 GT_FUNCTION(0x08B64604u, func_08B64604, Void, (Game &game, u32 ptr)) {
     if (ptr == 0u) return;
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08B6461Cu, operator_new_array, Word, (Game &game, u32 byte_count))
     return operator_new(game, byte_count);
 }
 
-// operator_delete(p): func_08B35254(p) (the free) unless p is null (tail call).
+// operator_delete(p): gt_libc_free(p) (the free) unless p is null (tail call).
 // Branches the routes do not take (checked against the asm by hand): a null pointer (returns).
 GT_FUNCTION(0x08B64654u, operator_delete, Void, (Game &game, u32 ptr)) {
     if (ptr == 0u) return;

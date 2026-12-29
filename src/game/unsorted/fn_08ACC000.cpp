@@ -359,7 +359,7 @@ GT_FUNCTION(0x08ACCF00u, func_08ACCF00, Void, (Game &game, Ptr<Object_08ACCF00> 
     }
 }
 
-// func_08ACCF90(this, n, buffer, size): with buffer: func_08B36018(buffer, 0, n * size); then the word at +0x2004 of each of the
+// func_08ACCF90(this, n, buffer, size): with buffer: gt_libc_memset(buffer, 0, n * size); then the word at +0x2004 of each of the
 // n 8200-byte entries from this = 0.
 GT_FUNCTION(0x08ACCF90u, func_08ACCF90, Void, (Game &game, Ptr<Object_08ACCF90> self, u32 n, Ptr<u8> buffer, u32 size)) {
     GT_FRAME(0x10u);
@@ -371,8 +371,8 @@ GT_FUNCTION(0x08ACCF90u, func_08ACCF90, Void, (Game &game, Ptr<Object_08ACCF90> 
     for (u32 i = 0u; i != n; ++i) self[i].f2004 = 0u;
 }
 
-// func_08ACD174(this, x): for each of the +0x32C entries (240 bytes from +0x4A0), under its lock (func_08B344E0 /
-// func_08B3457C): the float x at +0x4F8 of the 240-byte step.
+// func_08ACD174(this, x): for each of the +0x32C entries (240 bytes from +0x4A0), under its lock (gt_libc_page_heap_heap_lock /
+// gt_libc_page_heap_heap_unlock): the float x at +0x4F8 of the 240-byte step.
 GT_FUNCTION(0x08ACD174u, func_08ACD174, Void, (Game &game, Ptr<Object_08ACCB50> self, float value)) {
     const u32 x = std::bit_cast<u32>(value);
     if (static_cast<s32>(self->f32C) <= 0) return;
@@ -665,7 +665,7 @@ GT_FUNCTION(0x08ACDC00u, func_08ACDC00, Void, (Game &game, Ptr<Object_08ACCB50>,
 }
 
 // func_08ACDD14(self): tears down the two channel lists: func_08ACD55C(self, i) for i < self+0x328 and func_08ACDC90(self, i)
-// for i < self+0x32C, then per 0xEC-byte slot of the first kind releases +0x410 (func_08B35254) and the handles +0x3EC /
+// for i < self+0x32C, then per 0xEC-byte slot of the first kind releases +0x410 (gt_libc_free) and the handles +0x3EC /
 // +0x3F4 on the device self+0x244 (after func_08C7AD50), and per 0xF0-byte slot of the second +0x4D4 and +0x4DC. Then
 // stops self+0x40 if +0x160 is set, zeroes the counters, closes the device if +0x162 is set and frees +0x31C / +0x30C / +0x314.
 GT_FUNCTION(0x08ACDD14u, func_08ACDD14, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
@@ -1011,7 +1011,7 @@ GT_FUNCTION(0x08ACE964u, func_08ACE964, Word, (Game &game, Ptr<Object_08ACCB50> 
 }
 
 // 0x08ACEA8C (a0 unused, a1 = the object at +0xD8 float / +0xE4 buffer / +0xE8 handle / +0xED byte):
-// func_08B35840(0x40, 0x2000) allocates the buffer (stored at +0xE4) that func_08B36018 clears and func_08AF0508
+// gt_libc_memalign(0x40, 0x2000) allocates the buffer (stored at +0xE4) that gt_libc_memset clears and func_08AF0508
 // (0, 2, buffer, 0x2000) registers; func_08AF0A74(0, f12 = f13 = the float at +0xD8) starts it, the byte at +0xED
 // is set, and a four-word descriptor on the frame (0, 0x2800, 0x08ACE6D4, the object) goes to
 // func_08B1B92C(descriptor + 8, descriptor, func_08B2E134(func_08B2E314(3, -1)), 0), whose answer is the handle at
@@ -1232,7 +1232,7 @@ GT_FUNCTION(0x08ACF2D4u, func_08ACF2D4, Word, (Game &game, Ptr<Object_08ACEFD4> 
 }
 
 // func_08ACF7EC(this, const shared *item): appends a copy of the shared pointer (use count +1) to the
-// current bank's queue (sound_queue by +0xF8), starting a 136-byte chunk (func_08B35DA0) when needed.
+// current bank's queue (sound_queue by +0xF8), starting a 136-byte chunk (gt_libc_malloc) when needed.
 GT_FUNCTION(0x08ACF7ECu, func_08ACF7EC, Void, (Game &game, Ptr<Object_08ACEFD4> self, Ptr<Object_08ACF7EC_1> item)) {
     const u32 queue = (self + 128u + self->fB8.f28.f18 * 24u);
     const Ptr<Object_08ACF49C_chunk> chunk = queue + 20u;

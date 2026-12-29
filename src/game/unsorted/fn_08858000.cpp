@@ -29,9 +29,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_08858090(out, key, count, list): s5 = 0, or with count >= 2 the virtual slot 0x30 of list[1] (null: func_08A5BB7C(D_08C9E14C (0x08C9E14C)) first) answers it. The holder sp[0xC] = func_088547C4(sp + 0xC, key) (null: func_08A5BB7C(D_08C9E188 (0x08C9E188)) first) is given to func_08857FC4(sp[0xC], s5) and destroyed. With count <= 0 that is all (v0 = the destroy call's).
-// Otherwise o = list[0]: null gives *out = func_08A97A6C(sp + 8, 0) (assigned with func_08A5BAD8 unless it is out, destroyed); else when func_08A76F20(o, func_0884C458()) answers zero func_08855990(out, key, count, list) ends, and otherwise t = func_0884C868(sp + 0x10, list), s1 = func_08854678(func_088547C4(sp + 4, key)'s object (null: D_08C9E188 first)) with sp + 4 destroyed,
-// func_088A58A4(s1, _, sp[0x10][0x18], sp[0x10][0x1C]) (null: func_08A5BB7C(D_08C9E548 (0x08C9E548)) first) and func_088A599C(s1, halfword sp[0x10][0x20]), then *out = func_08A97A6C(sp, 1) (assigned unless it is out) and sp and sp + 0x10 are destroyed. v0 = the last callee's.
+// func_08858090(out, key, count, list): s5 = 0, or with count >= 2 the virtual slot 0x30 of list[1] (null: gt_core_null_object_check(D_08C9E14C (0x08C9E14C)) first) answers it. The holder sp[0xC] = func_088547C4(sp + 0xC, key) (null: gt_core_null_object_check(D_08C9E188 (0x08C9E188)) first) is given to func_08857FC4(sp[0xC], s5) and destroyed. With count <= 0 that is all (v0 = the destroy call's).
+// Otherwise o = list[0]: null gives *out = adhoc_new_bool_object(sp + 8, 0) (assigned with gt_core_holder_reset unless it is out, destroyed); else when gt_game_isInstanceOf(o, func_0884C458()) answers zero MCarParameter_setCarCode(out, key, count, list) ends, and otherwise t = func_0884C868(sp + 0x10, list), s1 = func_08854678(func_088547C4(sp + 4, key)'s object (null: D_08C9E188 first)) with sp + 4 destroyed,
+// func_088A58A4(s1, _, sp[0x10][0x18], sp[0x10][0x1C]) (null: gt_core_null_object_check(D_08C9E548 (0x08C9E548)) first) and CarParameter_set_color(s1, halfword sp[0x10][0x20]), then *out = adhoc_new_bool_object(sp, 1) (assigned unless it is out) and sp and sp + 0x10 are destroyed. v0 = the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (!(signed_of(count) < 2)) {`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9E14Cu});`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9E188u});`; `if (first == 0u) {`; `if (out != made) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, made)});`; `if (call_set(rt, ctx, 0x08A76F20u, {first, scene}) == 0u) {`; `const u32 record = frame.at(0x10u), temporary = frame.at(4u);`; `if (source == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9E548u});`
 GT_FUNCTION(0x08858090u, func_08858090, Void, (Game &game, u32 out, Ptr<Object_0881BF5C_2> key, u32 count, Ptr<Object_08855990_3> list)) {
     GT_FRAME(0x40u);
@@ -82,9 +82,9 @@ GT_FUNCTION(0x08858090u, func_08858090, Void, (Game &game, u32 out, Ptr<Object_0
     gt_core_holder_destroy(game, &record);
 }
 
-// func_08858298(out, key): s5 = func_088546F0(key), the holder sp[0x1C] = func_08A813F4(sp + 0x1C) (its object o: null: func_08A5BB7C(D_08C9E554 (0x08C9E554))) and two callbacks are run on o by their virtual slot 0xA0 (read before the call that builds their argument): first Symbol_from_text(sp + 8, D_08C9E55C (0x08C9E55C)) names a new 0x18-byte block (allocate_memory(0x18, 4), SlotObject_construct(block), block[0] = D_08CB6B88 (0x08CB6B88),
-// Symbol_copy(block + 0x14, sp + 8), Holder_copy(sp + 0x18, sp + 0xC) with sp[0xC] = block) and slot 0xA0(o, sp + 0x18, sp + 0x14) runs with sp + 0x14 = func_08A85B1C(sp + 0x14, func_088A747C(s5)); then sp + 0x20 = func_08A950D0(sp + 0x20, 0, func_088A6C78(), 0x10) and func_088A6F74(s5, sp[0x20][0x14]) follow, and the same again with D_08C9E564 (0x08C9E564) on the holder re-read (null: the same
-// handler): the slot 0xA0(o, sp + 0x10, sp + 0x20). Then Holder_copy_3(out, sp + 0x1C) and the holders sp + 0x10, sp + 0x20, sp + 0x1C are destroyed (func_08A5B9EC); v0 = out.
+// func_08858298(out, key): s5 = func_088546F0(key), the holder sp[0x1C] = func_08A813F4(sp + 0x1C) (its object o: null: gt_core_null_object_check(D_08C9E554 (0x08C9E554))) and two callbacks are run on o by their virtual slot 0xA0 (read before the call that builds their argument): first Symbol_from_text(sp + 8, D_08C9E55C (0x08C9E55C)) names a new 0x18-byte block (allocate_memory(0x18, 4), SlotObject_construct(block), block[0] = D_08CB6B88 (0x08CB6B88),
+// Symbol_copy(block + 0x14, sp + 8), Holder_copy(sp + 0x18, sp + 0xC) with sp[0xC] = block) and slot 0xA0(o, sp + 0x18, sp + 0x14) runs with sp + 0x14 = adhoc_new_integer_object(sp + 0x14, func_088A747C(s5)); then sp + 0x20 = func_08A950D0(sp + 0x20, 0, func_088A6C78(), 0x10) and func_088A6F74(s5, sp[0x20][0x14]) follow, and the same again with D_08C9E564 (0x08C9E564) on the holder re-read (null: the same
+// handler): the slot 0xA0(o, sp + 0x10, sp + 0x20). Then Holder_copy_3(out, sp + 0x1C) and the holders sp + 0x10, sp + 0x20, sp + 0x1C are destroyed (gt_core_holder_destroy); v0 = out.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9E554u});`
 GT_FUNCTION(0x08858298u, func_08858298, Word, (Game &game, Ptr<Object_0881B068> out, Ptr<Object_088546F0> key)) {
     GT_FRAME(0x60u);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08858298u, func_08858298, Word, (Game &game, Ptr<Object_0881B068> 
 
 // Reads the attribute named at 0x08C9E55C of the object *a1; when its virtual slot 0x3C is 0x65 (func_088A57F4), the
 // attribute named at 0x08C9E564 goes, through its virtual slot 0xDC(it, 0), to func_088A6DE4(func_08854678(self), ...).
-// The object and the attributes report 0x08C9E14C through func_08A5BB7C when null.
+// The object and the attributes report 0x08C9E14C through gt_core_null_object_check when null.
 GT_FUNCTION(0x088584A0u, func_088584A0, Word, (Game &game, Ptr<Object_0881B068> self, u32 holder)) {
     GT_FRAME(0x50u);
     const auto checked = [&](u32 object) {
@@ -420,7 +420,7 @@ GT_FUNCTION(0x0885AEF0u, func_0885AEF0, Word, (Game &game, Ptr<Object_0885AEF0> 
         if (head == 0u) gt_core_null_object_check(game);
         const u32 object = cursor->f0;
         const u32 argument_value = cursor->f4;
-        ++cursor;  // the delay slot of the jal to func_08A85B1C
+        ++cursor;  // the delay slot of the jal to adhoc_new_integer_object
         adhoc_new_integer_object(game, sp + 8u, argument_value);
         func_08B86E98(game, head, object, sp + 8u);
         gt_core_holder_destroy(game, sp + 8u);

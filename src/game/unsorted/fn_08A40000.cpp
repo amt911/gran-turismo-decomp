@@ -370,8 +370,8 @@ GT_FUNCTION(0x08A41168u, func_08A41168, Word, (Game &game, Ptr<Object_08A41088> 
 // 0x08A411A8 (a0 = object with a word vector at +0x14/+0x18, a1 = holder pointer, a2 = a value): the holder's
 // index (virtual +0x3C) picks an element of the vector (each 4 bytes); a negative index leaves v0 = the index
 // and an index past the end leaves v0 = the vector's begin (the asm's v0 at that point); otherwise
-// func_08A40E90(sp, a2) fills a value object that func_08A5BAD8 assigns to the element unless it is the frame
-// address, and func_08A5B9EC releases it.
+// func_08A40E90(sp, a2) fills a value object that gt_core_holder_reset assigns to the element unless it is the frame
+// address, and gt_core_holder_destroy releases it.
 GT_FUNCTION(0x08A411A8u, func_08A411A8, Word, (Game &game, Ptr<Object_08A41088> self, Ptr<Object_08A411A8_1> holder_ref, u32 argument_value)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
@@ -426,7 +426,7 @@ GT_FUNCTION(0x08A4148Cu, func_08A4148C, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-// func_08A414CC(holder *out): out = an int value (func_08A85B1C) of func_08A40BF8 of the object
+// func_08A414CC(holder *out): out = an int value (adhoc_new_integer_object) of func_08A40BF8 of the object
 // func_08A40CF8 gives.
 GT_FUNCTION(0x08A414CCu, func_08A414CC, Void, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x20u);
@@ -500,7 +500,7 @@ GT_FUNCTION(0x08A416BCu, func_08A416BC, Void, (Game &game, Ptr<u32> self, Ptr<Ob
     }
 }
 
-// func_08A41B28(holder *out): out = func_08A419E0 of the map func_08A40E90 gives (asserting 0x08CADBFC).
+// MDomNode_getAttributeMap(holder *out): out = func_08A419E0 of the map func_08A40E90 gives (asserting 0x08CADBFC).
 GT_FUNCTION(0x08A41B28u, MDomNode_getAttributeMap, Void, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);

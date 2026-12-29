@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A9421Cu, func_08A9421C, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-// func_08A942E4(this): vtable 0x08CD3B28, func_08A93704(this), the holders +0x20 and +0x1C released (func_08A5B9EC),
+// func_08A942E4(this): vtable 0x08CD3B28, func_08A93704(this), the holders +0x20 and +0x1C released (gt_core_holder_destroy),
 // func_08A72308(this), then free_memory(this, 40, 4) (tail call).
 GT_FUNCTION(0x08A942E4u, func_08A942E4, Void, (Game &game, Ptr<Object_08A93698> self)) {
     self->f0 = pointer_cast<Object_08A93698_0>(methods_08CD3B28);
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08A94928u, func_08A94928, Word, (Game &game, Ptr<Object_08A94498> 
     return address;
 }
 
-// func_08A94948(buffer, offset, const void *data, length): grows the buffer (+0x14 storage via func_08B35840
+// func_08A94948(buffer, offset, const void *data, length): grows the buffer (+0x14 storage via gt_libc_memalign
 // of +0x20, +0x18 capacity, +0x1C used; the old contents copied and freed) to offset + length, then copies
 // data in.
 GT_FUNCTION(0x08A94948u, func_08A94948, Void, (Game &game, Ptr<Object_08A94498> buffer, u32 offset, Ptr<u8> data, u32 length)) {
@@ -336,9 +336,9 @@ GT_FUNCTION(0x08A95220u, func_08A95220, Word, (Game &game, Ptr<Object_08A95220> 
     return released;
 }
 
-// func_08A954B8(this, out, a2, args): a = the virtual slot 0xD8 of this[0] called with (this); o = args[0] (null: func_08A5BB7C(D_08CB211C) first); b = the virtual slot 0xD8 of o[0] with (o). a != b: func_08A97A6C(sp, 1), the holder sp copied to `out` with func_08A5BAD8(out, sp[0]) unless it is `out`, func_08A5B9EC(sp).
-// a == b: x = the slot 0xDC of this[0] with (this, 0); o again (args[0], null: func_08A5BB7C(D_08CB211C) first) with its slot 0xDC as (o, 0) gives y; z = the slot 0xD8 of this[0] with (this); r = func_08B36170(x, y, z); func_08A97A6C(sp + 4, r != 0); the holder sp + 4 is copied to `out` with func_08A5BAD8(out, sp[4]) unless it is `out`; func_08A5B9EC(sp + 4).
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the null checks of args[0] (0x08A954F4, 0x08A95538; D_08CB211C) and the unequal answers (0x08A95518 bne taken: func_08A97A6C(sp, 1) and the copy of sp) never occurred, `out` equal to sp + 4 (0x08A95594) never either, and func_08B36170 always returned non-zero (a1 = 1).
+// func_08A954B8(this, out, a2, args): a = the virtual slot 0xD8 of this[0] called with (this); o = args[0] (null: gt_core_null_object_check(D_08CB211C) first); b = the virtual slot 0xD8 of o[0] with (o). a != b: adhoc_new_bool_object(sp, 1), the holder sp copied to `out` with gt_core_holder_reset(out, sp[0]) unless it is `out`, gt_core_holder_destroy(sp).
+// a == b: x = the slot 0xDC of this[0] with (this, 0); o again (args[0], null: gt_core_null_object_check(D_08CB211C) first) with its slot 0xDC as (o, 0) gives y; z = the slot 0xD8 of this[0] with (this); r = gt_libc_memcmp(x, y, z); adhoc_new_bool_object(sp + 4, r != 0); the holder sp + 4 is copied to `out` with gt_core_holder_reset(out, sp[4]) unless it is `out`; gt_core_holder_destroy(sp + 4).
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the null checks of args[0] (0x08A954F4, 0x08A95538; D_08CB211C) and the unequal answers (0x08A95518 bne taken: adhoc_new_bool_object(sp, 1) and the copy of sp) never occurred, `out` equal to sp + 4 (0x08A95594) never either, and gt_libc_memcmp always returned non-zero (a1 = 1).
 GT_FUNCTION(0x08A954B8u, func_08A954B8, Word, (Game &game, Ptr<Object_08A954B8> self, u32 out, u32 a2, Ptr<Object_08A954B8_3> args)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, p0, 0u);
@@ -402,7 +402,7 @@ GT_FUNCTION(0x08A9563Cu, func_08A9563C, Word, (Game &game, Ptr<Object_08A94498> 
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-// func_08A956C4(this): deleting destructor — vtable 0x08CBE0E0, the block +0x14 freed (func_08B35254), base
+// func_08A956C4(this): deleting destructor — vtable 0x08CBE0E0, the block +0x14 freed (gt_libc_free), base
 // SlotObject_destroy, 36 bytes.
 GT_FUNCTION(0x08A956C4u, func_08A956C4, Void, (Game &game, Ptr<Object_08A94498> self)) {
     self->f0 = pointer_cast<Object_08A93794_answer>(methods_08CBE0E0);
@@ -585,7 +585,7 @@ GT_FUNCTION(0x08A95F3Cu, func_08A95F3C, Word, (Game &game, Ptr<u32> self, u32 ar
     return func_08A95E4C(game, self, argument_value);
 }
 
-// func_08A9600C(this, holder): the byte +0x14 = the virtual +0x34 of the object *holder (func_08A5BB7C(message) when
+// func_08A9600C(this, holder): the byte +0x14 = the virtual +0x34 of the object *holder (gt_core_null_object_check(message) when
 // null).
 GT_FUNCTION(0x08A9600Cu, func_08A9600C, Void, (Game &game, Ptr<Object_08A95A6C> self, Ptr<Object_08A9600C_1> holder)) {
     const Ptr<Object_08A9600C_object> object = holder->f0;
@@ -673,7 +673,7 @@ GT_FUNCTION(0x08A962E0u, func_08A962E0, Void, (Game &game, Ptr<Object_08A95A6C> 
     free_memory(game, self);
 }
 
-// func_08A969C8(this, holder *out): out = a bool value (func_08A97A6C): whether the byte +0x14 is
+// func_08A969C8(this, holder *out): out = a bool value (adhoc_new_bool_object): whether the byte +0x14 is
 // zero (sltiu 1 of the sign-extended byte).
 GT_FUNCTION(0x08A969C8u, func_08A969C8, Void, (Game &game, Ptr<Object_08A969C8> self, u32 out)) {
     const auto value = s32(self->f14);
@@ -969,8 +969,8 @@ GT_FUNCTION(0x08A97C30u, func_08A97C30, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-// func_08A97C70(this, out, _, x): the holder byte flag (+0x14 > 0) xor the virtual +0x30 of the object *x (func_08A5BB7C(message) when
-// null) -> whether that is 0 goes to func_08A97A6C(&local, .), the local assigned to out and released.
+// func_08A97C70(this, out, _, x): the holder byte flag (+0x14 > 0) xor the virtual +0x30 of the object *x (gt_core_null_object_check(message) when
+// null) -> whether that is 0 goes to adhoc_new_bool_object(&local, .), the local assigned to out and released.
 GT_FUNCTION(0x08A97C70u, func_08A97C70, Void, (Game &game, Ptr<Object_08A97C70> self, u32 out, u32, Ptr<Object_08A97C70_3> x)) {
     const u32 flag = self->f14 != 0u ? 1u : 0u;
     const Ptr<Object_08A97C70_object> object = x->f0;
@@ -985,7 +985,7 @@ GT_FUNCTION(0x08A97C70u, func_08A97C70, Void, (Game &game, Ptr<Object_08A97C70> 
     }
 }
 
-// func_08A97CF8(this, holder *out, _, holder): out = a bool value (func_08A97A6C) of whether this's flag
+// func_08A97CF8(this, holder *out, _, holder): out = a bool value (adhoc_new_bool_object) of whether this's flag
 // (+0x14) differs from the held object's (virtual +0x30).
 GT_FUNCTION(0x08A97CF8u, func_08A97CF8, Void, (Game &game, Ptr<Object_08A97CF8> self, u32 out, u32, Ptr<Object_08A97CF8_3> holder)) {
     const Ptr<Object_08A97CF8_object> object = holder->f0;
@@ -999,8 +999,8 @@ GT_FUNCTION(0x08A97CF8u, func_08A97CF8, Void, (Game &game, Ptr<Object_08A97CF8> 
     gt_core_holder_destroy(game, &local_0);
 }
 
-// func_08A97D80(this, out): builds a value with func_08A97A6C(&t, whether the byte at +0x14 is clear)
-// and hands it to func_08A5BAD8(out, t).
+// func_08A97D80(this, out): builds a value with adhoc_new_bool_object(&t, whether the byte at +0x14 is clear)
+// and hands it to gt_core_holder_reset(out, t).
 GT_FUNCTION(0x08A97D80u, func_08A97D80, Void, (Game &game, Ptr<Object_08A97D80> self, u32 out)) {
     const u32 clear = self->f14 == 0u ? 1u : 0u;
     GT_FRAME(0x20u);

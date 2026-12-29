@@ -1728,8 +1728,8 @@ GT_FUNCTION(0x08BBBA34u, func_08BBBA34, Void, (Game &, u32 cursor, u32 last)) {
 // func_08BBBA44(vector, position, value): the libstdc++ vector::_M_insert_aux for 4-byte elements of two halfwords: with
 // room, the last element is copied one past the end, [position, end - 1) moves up one element (halfword pairs, from the
 // back) and *position = *value (unaligned); full, a block of twice the size (one element at least; throw_length_error
-// (0x08CA0C70) at the maximum) from func_08B35DA0 gets the halves around the new element (func_08BBB848), the old range is
-// destroyed (func_08BBB6E8) and freed (func_08B35254), and begin / end / capacity updated.
+// (0x08CA0C70) at the maximum) from gt_libc_malloc gets the halves around the new element (func_08BBB848), the old range is
+// destroyed (func_08BBB6E8) and freed (gt_libc_free), and begin / end / capacity updated.
 GT_FUNCTION(0x08BBBA44u, func_08BBBA44, Void, (Game &game, Ptr<Object_08BBB6F8> vector, Ptr<Object_08BBB6E8> position, Ptr<Object_08BBBA44_2> value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);

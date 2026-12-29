@@ -282,7 +282,7 @@ GT_FUNCTION(0x089F1120u, func_089F1120, Word, (Game &game, Ptr<Object_089F0C90> 
     return func_089FDE00(game, pointer_cast<Object_089FDE00>(self));
 }
 
-// func_089F11A0: allocates count words, copies the source list into it, and calls func_08A5BAD8 for each slot that differs.
+// func_089F11A0: allocates count words, copies the source list into it, and calls gt_core_holder_reset for each slot that differs.
 GT_FUNCTION(0x089F11A0u, func_089F11A0, Word, (Game &game, Ptr<Object_089F0C90> self, Ptr<u32> allocator, u32 count, Ptr<u32> source0)) {
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0);
@@ -496,7 +496,7 @@ GT_FUNCTION(0x089F2518u, func_089F2518, Void, (Game &game, u32 out, u32 source))
 // feed three calls of func_089F2028(self, object, record, frame +4, frame +0x48 / +0x4C / +0x50). Otherwise a table of nine
 // 16-byte rectangles (frame +0x48) is built from the totals and the self +0x26C / +0x270 floats (zero where no neighbour word
 // is set) and func_089F1AEC(self, object, word, rectangle) runs for each non-zero gathered word. Then the object's virtual
-// slot 0x114, func_089A8C24(object), func_08A07CE0(self, object) and the destruction func_08A5B9EC(frame +0).
+// slot 0x114, func_089A8C24(object), func_08A07CE0(self, object) and the destruction gt_core_holder_destroy(frame +0).
 GT_FUNCTION(0x089F25E0u, func_089F25E0, Word, (Game &game, Ptr<Object_089E1C90> self, Ptr<Object_08809BB0_1> object)) {
     GT_FRAME(0x110u);
     GT_LOCAL(u32, local_0, 0u);
@@ -729,7 +729,7 @@ GT_FUNCTION(0x089F30A0u, func_089F30A0, Void, (Game &game, Ptr<Object_089F30A0> 
 // func_089F3108(self, force): func_089E1C90(self, force & 0xFF), then for each of the eight name strings at
 // self+0x22C..0x248 the value object at self+0x24C..0x268 is (re)built when `force` or the slot is still 0: a non-empty
 // name goes through func_089A50A0(temp, func_089BD4DC(self), &name, 0, 0, 1), an empty one gives
-// func_089E4C14(temp, D_08CF6ED8) (as func_089F37AC does); func_08A5BAD8(slot, *temp) stores it and func_08A5B9EC
+// func_089E4C14(temp, D_08CF6ED8) (as func_089F37AC does); gt_core_holder_reset(slot, *temp) stores it and gt_core_holder_destroy
 // destroys the temporary (sp + 0x3C - 8k for a name, sp + 0x38 - 8k for the default).
 // v0 = the last call's answer, or the last slot when it is kept.
 GT_FUNCTION(0x089F3108u, func_089F3108, Word, (Game &game, Ptr<Object_089E1C90> self, u32 force_word)) {

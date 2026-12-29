@@ -85,7 +85,8 @@ def declared(header: str) -> dict[int, str]:
 def changes_of(table: Mapping[int, Name], defined: Mapping[int, str], others: Mapping[int, str]) -> dict[str, str]:
     """From the name that each function has in the sources to the one it should have. One that nobody names goes back to its address."""
     wanted = {a: table[a].identifier if a in table else others.get(a, f"func_{a:08X}") for a in defined}
-    return {name: wanted[a] for a, name in defined.items() if name != wanted[a]}
+    by_address = {f"func_{a:08X}": name for a, name in wanted.items() if name != f"func_{a:08X}"}  # a source that a conflict brought back
+    return by_address | {name: wanted[a] for a, name in defined.items() if name != wanted[a]}
 
 
 def rename(text: str, changes: Mapping[str, str]) -> str:
@@ -159,7 +160,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over t
         return int(bool(new)) or signature_header.main(["--check"])
     for path, text in new.items():
         Path(path).write_text(text)
-    print(f"{len(changes)} names changed in {len(new)} files")
+    print(f"{len(table)} names, {len(new)} files changed")
     return signature_header.main([])
 
 

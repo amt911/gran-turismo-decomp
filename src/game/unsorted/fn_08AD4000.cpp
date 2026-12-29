@@ -278,7 +278,7 @@ GT_FUNCTION(0x08AD44A4u, func_08AD44A4, Void, (Game &)) {
 GT_FUNCTION(0x08AD44ACu, func_08AD44AC, Void, (Game &)) {
 }
 
-// func_08AD454C(this): the 4 x 16 bytes from +0x9C cleared, func_08B36018(this, 0, 128), then +0x80 = 0x08AD45EC, +0xDC = 0, bytes
+// func_08AD454C(this): the 4 x 16 bytes from +0x9C cleared, gt_libc_memset(this, 0, 128), then +0x80 = 0x08AD45EC, +0xDC = 0, bytes
 // +0x85 and +0x84 = 0, +0xE4 = +0xE0 = 0.
 GT_FUNCTION(0x08AD454Cu, func_08AD454C, Void, (Game &game, Ptr<Object_08AD454C> self)) {
     for (u32 offset = 0u; offset < 64u; offset += 4u) put(game, self + 156u + offset, 0u);

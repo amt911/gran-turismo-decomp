@@ -121,10 +121,10 @@ GT_FUNCTION(0x08830554u, MOrganizer_getEntriedCarParameters, Word, (Game &game, 
     return gt_core_holder_destroy(game, &result);
 }
 
-// func_0883074C(target, receiver, count, args): nothing when count <= 0. With r = func_088294D0(w) for the word w of the value
-// object func_088297A8 fills (func_08A5BB7C(0x08C9A2F8) when 0; destroyed after) and i = args->+0's virtual slot 0x3C
+// MOrganizer_getEntriedCarParameter(target, receiver, count, args): nothing when count <= 0. With r = func_088294D0(w) for the word w of the value
+// object func_088297A8 fills (gt_core_null_object_check(0x08C9A2F8) when 0; destroyed after) and i = args->+0's virtual slot 0x3C
 // (nothing when negative): e = func_0885EC28(r, i); when e is set func_08857EE4(temp, e, count >= 2 ? args->+4's virtual
-// slot 0x30 : 0) builds a value object that goes to target (func_08A5BB7C(0x08C9A2B4) first for a null argument object).
+// slot 0x30 : 0) builds a value object that goes to target (gt_core_null_object_check(0x08C9A2B4) first for a null argument object).
 GT_FUNCTION(0x0883074Cu, MOrganizer_getEntriedCarParameter, Void, (Game &game, u32 target, u32 receiver, u32 count, Ptr<Object_0883074C_3> args)) {
     if (signed_of(count) <= 0) return;
     GT_FRAME(0x30u);
@@ -451,10 +451,10 @@ GT_FUNCTION(0x08831648u, func_08831648, Word, (Game &game, u32, Ptr<Object_08831
     return sent;
 }
 
-// func_08832C48(result, source, count, values): copies the 0x26D0-byte block func_08893768 of the object found
+// MOrganizer_getRaceDisplayReport(result, source, count, values): copies the 0x26D0-byte block func_08893768 of the object found
 // through func_088297A8 / func_088294D0 / func_0885EE58 into a fresh zeroed allocation; with count > 0 and a non-zero
 // values[0]->slot 0x3C, func_08892C28(copy, values[1]->slot 0x3C, values[2]->slot 0x3C) adjusts it. Then
-// result = func_08A52AB8(..., func_088221BC's object, copy, -1, 0x08829348, 0). Null objects go to func_08A5BB7C first.
+// result = func_08A52AB8(..., func_088221BC's object, copy, -1, 0x08829348, 0). Null objects go to gt_core_null_object_check first.
 GT_FUNCTION(0x08832C48u, MOrganizer_getRaceDisplayReport, Word, (Game &game, u32 result, u32 source, u32 count, Ptr<u32> values)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -524,9 +524,9 @@ GT_FUNCTION(0x08832E2Cu, MOrganizer_getRaceDisplayState, Word, (Game &game, u32 
     return gt_core_holder_destroy(game, &loaded);
 }
 
-// func_08832FC4(target): e = func_08893768(func_0885EE58(func_088294D0(w))) for the word w of the value object
-// func_088297A8 fills (func_08A5BB7C(0x08C9A2F8) when 0; destroyed after); an array value object of n = e->+4 (signed
-// halfword) elements is made by ArrayObject_make in the frame, element i set from func_08A85B1C(temp, the signed halfword
+// MOrganizer_getCarOrderList(target): e = func_08893768(func_0885EE58(func_088294D0(w))) for the word w of the value object
+// func_088297A8 fills (gt_core_null_object_check(0x08C9A2F8) when 0; destroyed after); an array value object of n = e->+4 (signed
+// halfword) elements is made by ArrayObject_make in the frame, element i set from adhoc_new_integer_object(temp, the signed halfword
 // e->+(0x558 + 2i)); the array goes to target.
 GT_FUNCTION(0x08832FC4u, MOrganizer_getCarOrderList, Word, (Game &game, u32 target, u32 receiver)) {
     GT_FRAME(0x30u);

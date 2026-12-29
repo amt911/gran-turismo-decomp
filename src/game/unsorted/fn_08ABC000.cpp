@@ -1052,7 +1052,7 @@ GT_FUNCTION(0x08ABE044u, func_08ABE044, Word, (Game &game)) {
     return result;
 }
 
-// func_08ABE090(milliseconds, buffer, size): formats a time with the formatter func_08B3767C(buffer, size, pattern, ...):
+// func_08ABE090(milliseconds, buffer, size): formats a time with the formatter gt_libc_snprintf(buffer, size, pattern, ...):
 // "h, m, s, ms" with the pattern 0x08CB4644 when the hours are nonzero, otherwise "m, s, ms" with 0x08CB4658; the value
 // 0x481907FF (no time) copies 0x08CB4638 through libc_strncpy instead. The divisions are the compiler's multiply-high
 // forms of / 1000 and / 60. A leaf ending in a tail jump.
@@ -1069,7 +1069,7 @@ GT_FUNCTION(0x08ABE090u, func_08ABE090, Void, (Game &game, u32 total, Ptr<u8> bu
     gt_libc_snprintf(game, buffer, size, text_08CB4658, minute, second, millis, millis);
 }
 
-// func_08ABE178(milliseconds, buffer, size): the signed form of func_08ABE090: formats through func_08B3767C(buffer, size,
+// func_08ABE178(milliseconds, buffer, size): the signed form of func_08ABE090: formats through gt_libc_snprintf(buffer, size,
 // pattern, ...): "s, ms" with 0x08CB4670 while the minutes are not positive, "m, s, ms" with 0x08CB4658 while the hours
 // are not positive, otherwise "h, m, s, ms" with 0x08CB4644; 0x481907FF copies 0x08CB4668 through libc_strncpy. The
 // divisions are the compiler's signed multiply-high forms of / 1000 and / 60. A leaf ending in a tail jump.
@@ -1708,7 +1708,7 @@ GT_FUNCTION(0x08ABFD0Cu, func_08ABFD0C, Void, (Game &game, Ptr<Object_08A1AA24> 
 
 // 0x08ABFDD0(self, key): takes the lock at self + 0xC, walks the binary tree at self + 4 down its +0x10 keys (signed)
 // looking for the first node whose key is not below key->+0x10, then func_08B1FA04(self, node, key) and a tail call of
-// the unlock func_08B3457C(self + 0xC). A missing tree calls with a null node.
+// the unlock gt_libc_page_heap_heap_unlock(self + 0xC). A missing tree calls with a null node.
 GT_FUNCTION(0x08ABFDD0u, func_08ABFDD0, Void, (Game &game, Ptr<Object_08ABFDD0> self, Ptr<Object_0886B5A4> key)) {
     {
         GT_FRAME(0x10u);

@@ -592,8 +592,8 @@ GT_FUNCTION(0x08B11AC0u, func_08B11AC0, Word, (Game &game, Ptr<Object_08B0CE24> 
 
 // func_08B11BF0 (a0 = self, a1, a2, a3 passed on): initialises the object at self. It runs func_08B11830 with the arguments as they came in and
 // then func_08B0D800(self + 0xA0), sets the two vtable words, the fields at 0x1AC, 0x1B0, 0x1B4, 0x230-0x27C, 0x2D0, 0x4D4, 0x10, then calls
-// LightMutex_create for +0x1B8 and +0x1E0, func_08B2BD24 for +0x280, func_08B2EDD4 for +0x4D8, libc_strncpy for +0xAC (a2 = 0x80), func_08B36018
-// for +0x12C (a2 = 0x80) and tail-calls func_08B36018(self + 0x2D4, 0, 0x200).
+// LightMutex_create for +0x1B8 and +0x1E0, func_08B2BD24 for +0x280, func_08B2EDD4 for +0x4D8, libc_strncpy for +0xAC (a2 = 0x80), gt_libc_memset
+// for +0x12C (a2 = 0x80) and tail-calls gt_libc_memset(self + 0x2D4, 0, 0x200).
 GT_FUNCTION(0x08B11BF0u, func_08B11BF0, Void, (Game &game, Ptr<Object_08B0CE24> self, Ptr<u8> arg1, Ptr<u8> arg2, u32 arg3)) {
     GT_FRAME(0x20u);
     const u32 minus_one = 0xFFFFFFFFu;

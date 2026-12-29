@@ -288,8 +288,8 @@ GT_FUNCTION(0x08C1CE44u, func_08C1CE44, Void, (Game &game, Ptr<Object_08C1CC2C> 
 }
 
 // func_08C1CFD0(map, key): insert_unique for the string-keyed tree (header map + 4, root map[2], leftmost map[3], key at node[4]). The key's characters ([[key]]) walk down from the root with
-// func_08B35FD8 (a negative answer goes left, node[2], otherwise right, node[3]) to the last node s1. Going left from a node that is not the leftmost moves to its predecessor
-// (func_08B5F174); when the node's key then compares below the key's (func_08B35FD8(node chars, key chars) < 0) or the tree is empty / the leftmost was reached,
+// gt_libc_strcmp (a negative answer goes left, node[2], otherwise right, node[3]) to the last node s1. Going left from a node that is not the leftmost moves to its predecessor
+// (func_08B5F174); when the node's key then compares below the key's (gt_libc_strcmp(node chars, key chars) < 0) or the tree is empty / the leftmost was reached,
 // func_08C1CF0C(map, 0, s1, key) inserts and the answer is {node, 1}; otherwise {node, 0}. The bool is a byte stored to the frame and read back as a word (v1 = that word, the three upper bytes
 // being what the frame held before).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): going left from a node that is not the leftmost (the predecessor func_08B5F174 and the comparison) and an equal key (the comparison not below 0: {node, 0}, no insertion); the compared cases insert after going right and at the leftmost node.
@@ -370,7 +370,7 @@ GT_FUNCTION(0x08C1D218u, func_08C1D218, Void, (Game &game, Ptr<Object_08C1D204> 
     operator_delete(game, self);
 }
 
-// func_08C1D3AC(first, last): func_08A5B9EC(p) for each word p of [first, last).
+// func_08C1D3AC(first, last): gt_core_holder_destroy(p) for each word p of [first, last).
 GT_FUNCTION(0x08C1D3ACu, func_08C1D3AC, Void, (Game &game, Ptr<u32> first, u32 last, u32)) {
     if (first == last) return;
     GT_FRAME(0x10u);
@@ -427,7 +427,7 @@ GT_FUNCTION(0x08C1D7A4u, func_08C1D7A4, Void, (Game &game, Ptr<Object_0881B068> 
     Symbol_release(game, &local_0);
 }
 
-// func_08C1DA0C(first, last): destroys the 8-byte entries [first, last) (nothing when they are equal: v0 stays): the holder at +4 (func_08A5B9EC) and the string at +0, released
+// func_08C1DA0C(first, last): destroys the 8-byte entries [first, last) (nothing when they are equal: v0 stays): the holder at +4 (gt_core_holder_destroy) and the string at +0, released
 // unless it is the shared empty one (exchange_and_add(data - 4, -1) <= 0 frees it with String_free_block(rep, &frame)).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an empty range (v0 stays), the shared empty string, and a release that frees the string (exchange_and_add answering 0 or less: String_free_block(rep, &frame)).
 GT_FUNCTION(0x08C1DA0Cu, func_08C1DA0C, Void, (Game &game, u32 entry, u32 last, u32)) {
@@ -472,7 +472,7 @@ GT_FUNCTION(0x08C1DB0Cu, func_08C1DB0C, Word, (Game &game, Ptr<Object_08C1D0C8> 
     return func_08A5BB5C(game, address_of(self->f0));
 }
 
-// func_08C1DB44(this): vtable 0x08CD1F48, func_08A5B9EC(this + 12), func_08A5BB5C(this), the free of 24 bytes.
+// func_08C1DB44(this): vtable 0x08CD1F48, gt_core_holder_destroy(this + 12), func_08A5BB5C(this), the free of 24 bytes.
 GT_FUNCTION(0x08C1DB44u, func_08C1DB44, Void, (Game &game, Ptr<Object_08C1D0C8> self)) {
     self->f0 = methods_08CD1F48;
     {
@@ -495,9 +495,9 @@ GT_FUNCTION(0x08C1DD4Cu, func_08C1DD4C, Void, (Game &game, Ptr<Object_08C1D198> 
     operator_delete(game, self);
 }
 
-// func_08C1DD98(this): a string-like object t at sp + 0x10 is made by ArrayObject_make(t, 2); with the owner o = this[0x14] and the parts p = this[8] and q = o[0x14] (a null one calls func_08A5BB7C with its own message, then the original reads through it) the position s6 = p[0x1C] + q[0x10] (or p[0x18][0xC] + q[0x10] when
-// p[0x1C] is zero) is computed; a new counted node n (allocate_memory(0x18, 4), SlotObject_construct, n[0] = D_08CB6B88, Symbol_copy(n + 0x14, o + 0x10)) is stored through Holder_copy into the slot s2 = t[0x14] with func_08A5BAD8 (when s2 differs from the temporary at sp + 0xC), the temporary is destroyed, func_08A57B54(sp + 4, o[0x14] + 0xC, this[8] + 0x18, s6)
-// and func_08A56884(sp + 8, [sp + 4]) follow and s2 = t[0x14] + 4 takes sp[8]; the temporaries are destroyed; this + 4 takes t unless they are the same cell; this[0x14] = func_08B5F16C(this[0x14]); t is destroyed. v0 = the result of the last func_08A5B9EC.
+// func_08C1DD98(this): a string-like object t at sp + 0x10 is made by ArrayObject_make(t, 2); with the owner o = this[0x14] and the parts p = this[8] and q = o[0x14] (a null one calls gt_core_null_object_check with its own message, then the original reads through it) the position s6 = p[0x1C] + q[0x10] (or p[0x18][0xC] + q[0x10] when
+// p[0x1C] is zero) is computed; a new counted node n (allocate_memory(0x18, 4), SlotObject_construct, n[0] = D_08CB6B88, Symbol_copy(n + 0x14, o + 0x10)) is stored through Holder_copy into the slot s2 = t[0x14] with gt_core_holder_reset (when s2 differs from the temporary at sp + 0xC), the temporary is destroyed, func_08A57B54(sp + 4, o[0x14] + 0xC, this[8] + 0x18, s6)
+// and func_08A56884(sp + 8, [sp + 4]) follow and s2 = t[0x14] + 4 takes sp[8]; the temporaries are destroyed; this + 4 takes t unless they are the same cell; this[0x14] = func_08B5F16C(this[0x14]); t is destroyed. v0 = the result of the last gt_core_holder_destroy.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (value == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {message});`; `if (slot != temp_a) (void)call_set(rt, ctx, 0x08A5BAD8u, {slot, word(rt, temp_a)});`; `if (second_slot != temp_c) (void)call_set(rt, ctx, 0x08A5BAD8u, {second_slot, word(rt, temp_c)});`; `if (self + 4u != text) (void)call_set(rt, ctx, 0x08A5BAD8u, {self + 4u, word(rt, text)});`
 GT_FUNCTION(0x08C1DD98u, func_08C1DD98, Word, (Game &game, Ptr<Object_08C1D198> self)) {
     GT_FRAME(0x50u);
@@ -1511,7 +1511,7 @@ GT_FUNCTION(0x08C1FC50u, func_08C1FC50, Word, (Game &game, Ptr<Object_08C1FC40> 
     return destination;
 }
 
-// func_08C1FE90(this, handle): s = func_08A6158C(handle); o = *func_08A6158C(handle) (null: the assert func_08A5BB7C); the frame gets a holder from o's slot
+// func_08C1FE90(this, handle): s = func_08A6158C(handle); o = *func_08A6158C(handle) (null: the assert gt_core_null_object_check); the frame gets a holder from o's slot
 // 0x70 (frame, o, s), which is handed to func_08A61584(handle, &holder) and released. v0 / v1 / f0 are the release's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the null object (the assert, then the code goes on with a
 // null object).
@@ -1528,9 +1528,9 @@ GT_FUNCTION(0x08C1FE90u, func_08C1FE90, Word, (Game &game, u32, Ptr<Object_08A61
     return gt_core_holder_destroy(game, &local_0.f0);
 }
 
-// func_08C1FF70(this, key): holder = func_08A6159C(key, 2); object = the word at func_08A61594(key) (func_08A5BB7C(0x08CB0284) first when null);
+// func_08C1FF70(this, key): holder = func_08A6159C(key, 2); object = the word at func_08A61594(key) (gt_core_null_object_check(0x08CB0284) first when null);
 // then vtable[40](object, holder, holder + 4) (tail call).
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null object (the func_08A5BB7C call, and the
+// Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null object (the gt_core_null_object_check call, and the
 // tail call goes on with the null object).
 GT_FUNCTION(0x08C1FF70u, func_08C1FF70, Word, (Game &game, u32, Ptr<Object_08A61584> key)) {
     u32 holder;

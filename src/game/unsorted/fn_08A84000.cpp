@@ -37,7 +37,7 @@ using namespace structured;
 // 0x08A840F4 (a0 = the counted value's low word at +0x18 / high word at +0x1C, a1 = destination, a3 = holder
 // pointer): the holder's virtual +0x4C is the shift count; the 64-bit value is shifted right by it (the asm's
 // sllv/srlv/srav with the movn pair for counts >= 32) and func_08A83160(sp, count & 0x20, low, high) builds a
-// value object that func_08A5BAD8 assigns to a1 unless it is the frame address; func_08A5B9EC releases it.
+// value object that gt_core_holder_reset assigns to a1 unless it is the frame address; gt_core_holder_destroy releases it.
 GT_FUNCTION(0x08A840F4u, func_08A840F4, Word, (Game &game, Ptr<Object_08A840F4> pair_value, u32 out, u32, Ptr<Object_08A840F4_3> holder_ref)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -731,7 +731,7 @@ GT_FUNCTION(0x08A85D3Cu, func_08A85D3C, Void, (Game &game, Ptr<Object_08A8548C> 
     free_memory(game, self);
 }
 
-// func_08A86110(this, out, _, p): out = func_08A85B1C(whether +0x14 equals *p's virtual +0x3C).
+// func_08A86110(this, out, _, p): out = adhoc_new_integer_object(whether +0x14 equals *p's virtual +0x3C).
 GT_FUNCTION(0x08A86110u, func_08A86110, Void, (Game &game, Ptr<Object_08A86110> self, u32 destination, u32, Ptr<Object_08A86110_3> other_holder)) {
     const Ptr<Object_08A86110_object> object = other_holder->f0;
     const u32 value = self->f14;
@@ -752,7 +752,7 @@ GT_FUNCTION(0x08A86110u, func_08A86110, Void, (Game &game, Ptr<Object_08A86110> 
     }
 }
 
-// func_08A8631C(this, out, _, p): out = func_08A85B1C(whether +0x14 is below *p's virtual +0x3C).
+// func_08A8631C(this, out, _, p): out = adhoc_new_integer_object(whether +0x14 is below *p's virtual +0x3C).
 GT_FUNCTION(0x08A8631Cu, func_08A8631C, Void, (Game &game, Ptr<Object_08A8631C> self, u32 destination, u32, Ptr<Object_08A8631C_3> limit_holder)) {
     const Ptr<Object_08A8631C_object> object = limit_holder->f0;
     const auto value = static_cast<s32>(self->f14);
@@ -773,7 +773,7 @@ GT_FUNCTION(0x08A8631Cu, func_08A8631C, Void, (Game &game, Ptr<Object_08A8631C> 
     }
 }
 
-// Values assigned to *out built by func_08A85B1C: func_08A86420(this, out) (whether +0x14 is 0),
+// Values assigned to *out built by adhoc_new_integer_object: func_08A86420(this, out) (whether +0x14 is 0),
 // func_08A86468 (its negation).
 GT_FUNCTION(0x08A86420u, func_08A86420, Void, (Game &game, Ptr<Object_08A86420> self, u32 out)) {
     u32 x = self->f14 == 0u ? 1u : 0u;
@@ -832,7 +832,7 @@ GT_FUNCTION(0x08A8654Cu, func_08A8654C, Word, (Game &game, Ptr<Object_08A8654C> 
     }
 }
 
-// func_08A865A0(this, out): out = a value func_08A85B1C builds from the counter at +0x14, post-incremented.
+// func_08A865A0(this, out): out = a value adhoc_new_integer_object builds from the counter at +0x14, post-incremented.
 GT_FUNCTION(0x08A865A0u, func_08A865A0, Void, (Game &game, Ptr<Object_08A865A0> self, u32 value)) {
     const u32 count = self->f14;
     self->f14 = count + 1u;
@@ -846,7 +846,7 @@ GT_FUNCTION(0x08A865A0u, func_08A865A0, Void, (Game &game, Ptr<Object_08A865A0> 
     }
 }
 
-// func_08A865F4(this, holder *out): out = the value func_08A85B1C makes of the counter +0x14, which is then
+// func_08A865F4(this, holder *out): out = the value adhoc_new_integer_object makes of the counter +0x14, which is then
 // decremented (post-decrement).
 GT_FUNCTION(0x08A865F4u, func_08A865F4, Void, (Game &game, Ptr<Object_08A865F4> self, u32 out)) {
     GT_FRAME(0x20u);
@@ -858,7 +858,7 @@ GT_FUNCTION(0x08A865F4u, func_08A865F4, Void, (Game &game, Ptr<Object_08A865F4> 
     gt_core_holder_destroy(game, &local_0);
 }
 
-// func_08A868C8(this, holder *out): out = the value func_08A85B1C makes of ~+0x14.
+// func_08A868C8(this, holder *out): out = the value adhoc_new_integer_object makes of ~+0x14.
 GT_FUNCTION(0x08A868C8u, func_08A868C8, Void, (Game &game, Ptr<Object_08A868C8> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -1340,7 +1340,7 @@ GT_FUNCTION(0x08A87E8Cu, func_08A87E8C, Word, (Game &game, Ptr<u32> self, float 
     return Holder_copy(game, self, frame.at(0u));
 }
 
-// func_08A87F4C(holder *out, _, holder) -> out: out = a float value (func_08A87EEC) of what the held object's
+// func_08A87F4C(holder *out, _, holder) -> out: out = a float value (adhoc_new_float_object) of what the held object's
 // virtual +0x54 returns.
 GT_FUNCTION(0x08A87F4Cu, func_08A87F4C, Word, (Game &game, Ptr<Object_08A876C8> out, u32, Ptr<Object_08A87F4C_2> holder)) {
     const Ptr<Object_08A87F4C_object> object = holder->f0;

@@ -91,7 +91,7 @@ GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> 
 }
 
 // func_08B905CC(self = a0): destructor of the shared-pointer list: func_08B8FE44(self + 0x20 word, self + 0x24 word,
-// frame) runs first, func_08B35254 frees the +0x20 object, then the four owned controls at +0x1C / +0x14 / +0xC / +4
+// frame) runs first, gt_libc_free frees the +0x20 object, then the four owned controls at +0x1C / +0x14 / +0xC / +4
 // are released in that order. Return value left as the original leaves it.
 GT_FUNCTION(0x08B905CCu, func_08B905CC, Void, (Game &game, Ptr<Object_08B905CC> self)) {
     GT_FRAME(0x20u);

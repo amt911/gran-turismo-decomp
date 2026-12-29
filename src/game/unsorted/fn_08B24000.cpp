@@ -92,10 +92,10 @@ GT_FUNCTION(0x08B242ACu, func_08B242AC, Word, (Game &game, Ptr<Object_08B242AC> 
     return result;
 }
 
-// func_08B2432C(this, buffer, length): drains a buffer source. Each round locks (func_08B344E0(this + 0x1C)); this[0x9C] (a stop flag) set or length == 0 ends it. Otherwise
+// func_08B2432C(this, buffer, length): drains a buffer source. Each round locks (gt_libc_page_heap_heap_lock(this + 0x1C)); this[0x9C] (a stop flag) set or length == 0 ends it. Otherwise
 // n = func_08B24B4C(this, buffer, length) is taken: length -= n, total += n, buffer += n * this[0x14] (the byte stride); with the stop flag set after the call or n == 0 the
-// func_08B28C74(this + 0x70) wake-up runs; func_08B3457C(this + 0x1C) unlocks and func_08B28C44(this + 0x44) signals before the next round. v0 = the total.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): everything after the first round: every compared case drains the whole length at once (remaining == 0 after func_08B24B4C, the `beqz` to the unlock) or sees the stop flag. The continuing round is read from the asm only: buffer += n * this[0x14] (mtlo / madd / mflo, the low 32 bits), the stop flag re-read after the call (set: the wake-up only when n == 0), func_08B3457C, func_08B28C74(this + 0x70) and func_08B28C44(this + 0x44), then the jump back.
+// func_08B28C74(this + 0x70) wake-up runs; gt_libc_page_heap_heap_unlock(this + 0x1C) unlocks and func_08B28C44(this + 0x44) signals before the next round. v0 = the total.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): everything after the first round: every compared case drains the whole length at once (remaining == 0 after func_08B24B4C, the `beqz` to the unlock) or sees the stop flag. The continuing round is read from the asm only: buffer += n * this[0x14] (mtlo / madd / mflo, the low 32 bits), the stop flag re-read after the call (set: the wake-up only when n == 0), gt_libc_page_heap_heap_unlock, func_08B28C74(this + 0x70) and func_08B28C44(this + 0x44), then the jump back.
 GT_FUNCTION(0x08B2432Cu, func_08B2432C, Void, (Game &game, Ptr<Object_08B2432C> self, u32 cursor, u32 remaining)) {
     u32 total = 0u;
     const u32 lock = self + 0x1Cu;

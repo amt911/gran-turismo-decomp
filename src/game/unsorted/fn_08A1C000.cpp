@@ -383,7 +383,7 @@ GT_FUNCTION(0x08A1E03Cu, MSaveDataUtilPSP_getNeedSizeKB, Void, (Game &game, u32 
     func_08A1D910(game, 0x8u, first, second, third, fourth);
 }
 
-// func_08A1E03C with other constants:
+// MSaveDataUtilPSP_getNeedSizeKB with other constants:
 GT_FUNCTION(0x08A1E05Cu, MSaveDataUtilPSP_fixedSave, Void, (Game &game, u32 first, u32 second, u32 third, Ptr<Object_08A1D910_4> fourth)) {
     func_08A1D910(game, 0x3u, first, second, third, fourth);
 }

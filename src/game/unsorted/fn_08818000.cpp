@@ -220,7 +220,7 @@ GT_FUNCTION(0x0881A5B4u, func_0881A5B4, Void, (Game &game, Ptr<Object_08817A5C> 
     slot->f4 = &g_08D75120;
 }
 
-// Holders made by a builder (build_and_assign): func_0881A6C4 (func_0881A664(local, 0)), func_08809608 (func_08808F2C(local,
+// Holders made by a builder (build_and_assign): func_0881A6C4 (func_0881A664(local, 0)), adhoc_init_0049D4_load_map_and_array (func_08808F2C(local,
 // a, b, 0, 0)), func_089FCE88 (func_089FCE28(local, 0x08C8DAF8)).
 GT_FUNCTION(0x0881A6C4u, func_0881A6C4, Void, (Game &game, u32 self)) {
     std::initializer_list<u32> arguments = {0u};
@@ -326,7 +326,7 @@ GT_FUNCTION(0x0881AF04u, CarCollection_get_favorite_by_index, Word, (Game &, Ptr
     return 0u;
 }
 
-// func_0881AF28(): v0 = 0x1E.
+// CarCollection_get_favorite_size(): v0 = 0x1E.
 GT_FUNCTION(0x0881AF28u, CarCollection_get_favorite_size, Word, (Game &)) {
     return 0x1Eu;
 }

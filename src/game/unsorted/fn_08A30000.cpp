@@ -662,7 +662,7 @@ GT_FUNCTION(0x08A325D8u, func_08A325D8, Word, (Game &game, Ptr<u32> object, u32 
     return func_08A324EC(game, object, argument_value);
 }
 
-// func_08A32618(this, source, length): a temporary holder (on the stack) is filled by func_08A40C24(holder, this[0x40C] - 4), func_08A322A8(this, source, length) runs and func_08A5B9EC(holder) destroys the holder;
+// func_08A32618(this, source, length): a temporary holder (on the stack) is filled by func_08A40C24(holder, this[0x40C] - 4), func_08A322A8(this, source, length) runs and gt_core_holder_destroy(holder) destroys the holder;
 // v0 is that last call's.
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
 GT_FUNCTION(0x08A32618u, func_08A32618, Word, (Game &game, Ptr<Object_08A322A8> self, Ptr<u8> source, u32 length)) {

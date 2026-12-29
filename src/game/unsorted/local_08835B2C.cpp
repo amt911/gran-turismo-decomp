@@ -50,7 +50,7 @@ u32 map_insert(Game &game, u32 map, u32 holder, u32 key_function) {
 // a1 = the argument `prepare` takes in a0 (with a1 = the pair at sp+8 it fills), a2 = the holder. With no node,
 // `erase` runs on the pair at sp+4 with the two words `prepare` returned, the holder is released when it is not
 // that pair, and the temporary is destroyed. With a node, `erase` runs on the frame and the node's virtual at
-// vtable + 0xF4 (a0 = node, a1 = the frame) does the work before the same destruction. v0 = func_08A5B9EC's.
+// vtable + 0xF4 (a0 = node, a1 = the frame) does the work before the same destruction. v0 = gt_core_holder_destroy's.
 u32 map_erase(Game &game, u32 argument_value, u32 holder, u32 prepare, u32 erase) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -72,7 +72,7 @@ u32 map_erase(Game &game, u32 argument_value, u32 holder, u32 prepare, u32 erase
 // --- assign into a string object (2 addresses) ---------------------------------------------------------------
 // a0 = the string object, a1 = a value passed through, a2 = an offset added to the object's data pointer. The
 // first call (a0 = data + offset, a1 = the object's length, a2 = a1) returns the destination block; its byte
-// content (0xC) is copied when the length is 1 (func_08B79A88 otherwise), the length is stored at +0, a marker byte
+// content (0xC) is copied when the length is 1 (gt_libc_memcpy otherwise), the length is stored at +0, a marker byte
 // (the const char at `marker`) follows the content, +8 is zeroed, and v0 = the block + 0xC.
 u32 string_assign(Game &game, u32 self, u32 value, u32 offset, u32 first_call, u32 marker) {
     GT_FRAME(0x10u);

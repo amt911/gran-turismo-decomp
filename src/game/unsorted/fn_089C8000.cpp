@@ -100,7 +100,7 @@ GT_FUNCTION(0x089C8A00u, func_089C8A00, Word, (Game &game, u32 out, Ptr<Object_0
 }
 
 // 0x089C946C (a0 = object): the ring at +0x48 (its sentinel at +0x4C) is emptied under the global lock 0x08CF4E98: every node
-// from the word at +0x54 releases its +0x14 through 0x089F0AFC (a null one reported through func_08A5BB7C(0x08CA638C)) and the
+// from the word at +0x54 releases its +0x14 through 0x089F0AFC (a null one reported through gt_core_null_object_check(0x08CA638C)) and the
 // next node comes from 0x08B5F100; then 0x08C01C34(ring, ring's +8), the ring reset to empty and the lock released by tail call.
 GT_FUNCTION(0x089C946Cu, func_089C946C, Void, (Game &game, Ptr<Object_089C72A0> self)) {
     GT_FRAME(0x20u);
@@ -736,7 +736,7 @@ GT_FUNCTION(0x089CBFDCu, func_089CBFDC, Void, (Game &game, Ptr<Object_089CBF70> 
     String_assign(game, owner + 0x10u, name);
 }
 
-// func_089CBFE4(a0, a1): String_from_text(a0, a1[5], &tmp) between func_08B344E0 and func_08B3457C of the object at 0x08CF4F40. v0 = a0.
+// func_089CBFE4(a0, a1): String_from_text(a0, a1[5], &tmp) between gt_libc_page_heap_heap_lock and gt_libc_page_heap_heap_unlock of the object at 0x08CF4F40. v0 = a0.
 GT_FUNCTION(0x089CBFE4u, func_089CBFE4, Void, (Game &game, u32 out, Ptr<Object_089CBF70> source)) {
     GT_FRAME(0x20u);
     (void)gt_libc_page_heap_heap_lock(game, &g_08CF4F40);

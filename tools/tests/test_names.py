@@ -66,7 +66,8 @@ def test_a_name_that_is_there_already_is_no_clash():
 
 def test_the_changes_go_from_what_the_source_says_to_what_the_table_says():
     defined = {0x08B64654: "func_08B64654", 0x08C00000: "old", 0x08900000: "gone", 0x08A00000: "func_08A00000", 0x08D00000: "Other_name"}
-    assert changes_of(table(), defined, {0x08D00000: "Other_name"}) == {"func_08B64654": "StringStream_release", "old": "copy_words", "gone": "func_08900000"}
+    assert changes_of(table(), defined, {0x08D00000: "Other_name"}) == {
+        "func_08B64654": "StringStream_release", "func_08C00000": "copy_words", "func_08D00000": "Other_name", "old": "copy_words", "gone": "func_08900000"}
 
 
 def test_whole_identifiers_change_in_the_code_and_in_the_comments():
@@ -97,3 +98,9 @@ def test_a_function_that_is_only_declared_can_have_a_name_too():
 def test_the_constant_with_the_address_changes_with_the_function():
     text = "call_address(game, func_08B64654_address, {}); func_08B64654_addresses = 1;"
     assert rename(text, {"func_08B64654": "StringStream_release"}) == "call_address(game, StringStream_release_address, {}); func_08B64654_addresses = 1;"
+
+
+def test_a_call_by_the_address_changes_although_the_function_has_its_name_already():
+    """After a conflict: the source that was taken calls func_ADDRESS, and the function is defined with its name in another one."""
+    changes = changes_of(table(), {0x08B64654: "StringStream_release", 0x08C00000: "copy_words", 0x08C00010: "func_08C00010", 0x08C00020: "Old_name"}, {0x08C00020: "Old_name"})
+    assert rename("func_08B64654(game); func_08C00010(game); func_08C00020(game);", changes) == "StringStream_release(game); func_08C00010(game); Old_name(game);"

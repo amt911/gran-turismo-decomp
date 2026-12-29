@@ -555,7 +555,7 @@ GT_FUNCTION(0x08AA6150u, func_08AA6150, Word, (Game &game, Ptr<Object_08AA5D2C> 
 
 // Smart-pointer forwarders: func_08AA61D8(p, a, b) -> the virtual +0x110 of *p; func_08AA9240(this, x)
 // -> func_08C312E4(the object at +0x4, x); func_08AA9D34(this) -> func_08A71B00(the object at +0x4,
-// func_08AA9BEC(this)). Null objects go through func_08A5BB7C(message) first.
+// func_08AA9BEC(this)). Null objects go through gt_core_null_object_check(message) first.
 GT_FUNCTION(0x08AA61D8u, func_08AA61D8, Void, (Game &game, Ptr<Object_08AA61D8> self, u32 a, u32 b)) {
     const Ptr<Object_08AA61D8_object> object = self->f0;
     if (object == 0u) {

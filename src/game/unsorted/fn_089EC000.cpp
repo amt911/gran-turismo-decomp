@@ -848,9 +848,9 @@ GT_FUNCTION(0x089EE874u, func_089EE874, Void, (Game &game, u32 out, u32 source, 
     gt_core_holder_destroy(game, &local_0);
 }
 
-// func_089EE95C(target, source_value, count, holder): a value object made by func_089EE140 holds a record r (its word; func_08A5BB7C
-// (0x08CA7EB4) when 0). With count > 0, r->+0x258 = holder->+0's virtual slot 0x54 (a float; func_08A5BB7C(0x08CA7E0C)
-// first when that object is 0); otherwise func_08A85B1C(temp, trunc(r->+0x258)) builds a value object that goes to target.
+// func_089EE95C(target, source_value, count, holder): a value object made by func_089EE140 holds a record r (its word; gt_core_null_object_check
+// (0x08CA7EB4) when 0). With count > 0, r->+0x258 = holder->+0's virtual slot 0x54 (a float; gt_core_null_object_check(0x08CA7E0C)
+// first when that object is 0); otherwise adhoc_new_integer_object(temp, trunc(r->+0x258)) builds a value object that goes to target.
 GT_FUNCTION(0x089EE95Cu, func_089EE95C, Word, (Game &game, u32 target, u32 source_value, u32 count, Ptr<Object_089EE95C_3> holder)) {
     GT_FRAME(0x20u);
     if (signed_of(count) > 0) {

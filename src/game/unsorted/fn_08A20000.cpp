@@ -654,7 +654,7 @@ GT_FUNCTION(0x08A223C4u, func_08A223C4, Void, (Game &game, Ptr<Object_08A21E6C> 
     free_memory(game, self);
 }
 
-// func_08A2240C(out, n, x): a holder made by func_08A22304; with n > 0 the object *x (func_08A5BB7C(message) when null) gives
+// func_08A2240C(out, n, x): a holder made by func_08A22304; with n > 0 the object *x (gt_core_null_object_check(message) when null) gives
 // the size through its virtual +0x3C (else 128); func_08AB86B0(the holder's object + 0x14, size); the holder is assigned to out and released.
 GT_FUNCTION(0x08A2240Cu, func_08A2240C, Void, (Game &game, u32 out, u32 n, Ptr<Object_08A2240C_2> x)) {
     GT_FRAME(0x30u);

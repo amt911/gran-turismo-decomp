@@ -124,7 +124,7 @@ struct GrowRow {
     u32 limit;
     unsigned shift;
     bool plain;
-    u32 align = 0u;  // non-zero: the block comes from func_08B35840(align, bytes) (no zero check) and is freed like the plain one
+    u32 align = 0u;  // non-zero: the block comes from gt_libc_memalign(align, bytes) (no zero check) and is freed like the plain one
 };
 
 u32 fill_insert_grow(Game &game, const Frame &frame, u32 vector, u32 position, u32 count, u32 value, const GrowRow &g) {
@@ -182,7 +182,7 @@ u32 fill_insert_grow(Game &game, const Frame &frame, u32 vector, u32 position, u
 
 } // namespace
 
-// func_0881B0D8(self, dest): the packed copy of a record with a table: 0x30 bytes of self, then func_08B79A88(dest + 0x30, self[0x30], n * 34) with n = self[0], then 0x190 bytes from self + 0x34 and 0x190 from self + 0x1C4 right behind the table (dest + 0x30 + n * 34), and for the 30 eight-byte entries from self + 0x354
+// func_0881B0D8(self, dest): the packed copy of a record with a table: 0x30 bytes of self, then gt_libc_memcpy(dest + 0x30, self[0x30], n * 34) with n = self[0], then 0x190 bytes from self + 0x34 and 0x190 from self + 0x1C4 right behind the table (dest + 0x30 + n * 34), and for the 30 eight-byte entries from self + 0x354
 // func_088A6F74(entry, cursor) with the cursor starting behind the second block and each call's answer the next cursor. v0 = the last answer.
 GT_FUNCTION(0x0881B0D8u, func_0881B0D8, Void, (Game &game, Ptr<Object_0881AA44> self, Ptr<Object_0881B0D8_1> dest)) {
     GT_FRAME(0x10u);
@@ -550,7 +550,7 @@ GT_FUNCTION(0x0897B108u, func_0897B108, Void, (Game &game, Ptr<Object_08977674> 
     self->f203 = 0u;
 }
 
-// func_08B22694(self): the push of one value into a ring buffer, under the LwMutex at self + 4 (func_08B344E0 locks, func_08B3457C unlocks). With the buffer
+// func_08B22694(self): the push of one value into a ring buffer, under the LwMutex at self + 4 (gt_libc_page_heap_heap_lock locks, gt_libc_page_heap_heap_unlock unlocks). With the buffer
 // q = self + 0x40: a full queue (q[0x18] == q[0xC]) is grown first (func_08B24A60(q, 1)); the slot q[0x10] + q[4] * q[0x14] receives the value: with self[0x2C]
 // non-zero its virtual slot 8 (given a 0xED-byte buffer at sp + 0xF0 and self[0x2C]) builds it and the 0xED bytes are copied to the slot (through sp: dead
 // stack); otherwise func_08B215B8(slot, 0, 0, 0, 0) builds the default value. Then func_08B21C74(slot), func_08B24A8C(q, 1), and when self[0x64] is zero:
@@ -747,7 +747,7 @@ GT_FUNCTION(0x08BD5870u, func_08BD5870, Void, (Game &game, Ptr<Object_08BD2D60> 
 }
 
 // func_08BF1768(vector, position, count, value): func_08C4BB10 for 8-byte elements (two floats copied with lwc1 / swc1, the temporary at sp + 0xC, the count at sp + 0x20): move_tail func_08BF0C9C, fill_uninit func_08BF0E04, copy_uninit func_08BF0DCC, fill func_08BF0DA0, the element move loop copies two words per element.
-// Without room fill_insert_grow runs with the aligned allocator func_08B35840(0x10, bytes), limit 0x1FFFFFFF, message D_08CA43C8, copy func_08BF114C, fill func_08BF111C and destroy func_08BF0BF0.
+// Without room fill_insert_grow runs with the aligned allocator gt_libc_memalign(0x10, bytes), limit 0x1FFFFFFF, message D_08CA43C8, copy func_08BF114C, fill func_08BF111C and destroy func_08BF0BF0.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (count == 0u) return;`; `if (room < count) {`; `const u32 temp = frame.at(0xCu);`; `if (count < tail) {`; `if (signed_of(moves) > 0) {`; `for (u32 i = 0u; i != moves; ++i, source -= 8u, dest -= 8u) {`
 GT_FUNCTION(0x08BF1768u, func_08BF1768, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08BF0DA0> position, u32 count, Ptr<Object_08BF1768_3> value)) {
     Frame frame(game, 0x50u);
@@ -794,7 +794,7 @@ GT_FUNCTION(0x08BF1768u, func_08BF1768, Void, (Game &game, Ptr<Object_089E8408_c
 }
 
 // func_08C0E3B8(vector, position, count, value): func_08C4BB10 for 32-byte elements: the temporary at sp + 0x10 is built by func_0896418C(&temp, value) and takes the word value[0x10] at sp + 0x20; the count is at sp + 0x30; move_tail func_08C0D9E0, fill_uninit func_08BE6028, copy_uninit func_08C0D968, fill func_08C0DB4C; the element move is Vector4_assign(dest, source) (unless they are the same address) plus the word at +0x10.
-// Without room fill_insert_grow runs with the aligned allocator func_08B35840(0x10, bytes), limit 0x07FFFFFF, message D_08CA8644, copy func_08C0D880, fill func_08C0D8F8 and destroy func_08BE5888.
+// Without room fill_insert_grow runs with the aligned allocator gt_libc_memalign(0x10, bytes), limit 0x07FFFFFF, message D_08CA8644, copy func_08C0D880, fill func_08C0D8F8 and destroy func_08BE5888.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (room < count) {`; `const u32 temp = frame.at(0x10u);`; `if (count < tail) {`; `if (signed_of(moves) > 0) {`; `for (u32 i = 0u; i != moves; ++i, word_source -= 0x20u, word_dest -= 0x20u) {`; `if (dest != source) {`
 GT_FUNCTION(0x08C0E3B8u, func_08C0E3B8, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08BE6028> position, u32 count, Ptr<Object_08C0E3B8_3> value)) {
     Frame frame(game, 0x70u);
@@ -890,7 +890,7 @@ GT_FUNCTION(0x08C16984u, func_08C16984, Void, (Game &game, Ptr<Object_08C16984> 
 
 // func_08C4BB10(vector, position, count, value): the insertion of `count` copies of the 4-byte element *value (read with lwl / lwr) before `position`, for a vector {begin, end, capacity} of elements that the original moves halfword-wise. Nothing happens for count == 0 (v0 untouched). With room (capacity - end >= count elements) the value is copied to sp + 8 and, with
 // tail = (end - position) >> 2: count < tail moves the last `count` elements up with func_08C4AD60(end - 4 * count, end, end, sp + 6), grows the end, copies the elements between `position` and the old end up by `count` places from the back (two halfwords each) and fills [position, position + 4 * count) with func_08C4B014; otherwise func_08C4ADF0(end, count - tail, &temp, sp + 5) fills past the end,
-// the end grows by (count - tail) * 4, func_08C4B040(position, end, new end, sp + 4) copies the tail, the end grows by tail * 4 and func_08C4B014(position, end, &temp) fills. v0 = the last call's answer. Without room fill_insert_grow does it (plain allocator func_08B35DA0, limit 0x3FFFFFFF, message D_08CB4AFC).
+// the end grows by (count - tail) * 4, func_08C4B040(position, end, new end, sp + 4) copies the tail, the end grows by tail * 4 and func_08C4B014(position, end, &temp) fills. v0 = the last call's answer. Without room fill_insert_grow does it (plain allocator gt_libc_malloc, limit 0x3FFFFFFF, message D_08CB4AFC).
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (count == 0u) return;`; `if (room < count) {`; `const u32 temp = frame.at(8u);`; `if (count < tail) {`; `if (signed_of(moves) > 0) {`; `for (u32 i = 0u; i != moves; ++i) {`
 GT_FUNCTION(0x08C4BB10u, func_08C4BB10, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08C4B014> position, u32 count, Ptr<Object_08C4BB10_3> value)) {
     Frame frame(game, 0x40u);

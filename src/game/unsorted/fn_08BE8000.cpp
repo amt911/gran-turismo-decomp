@@ -197,7 +197,7 @@ GT_FUNCTION(0x08BE8700u, func_08BE8700, Void, (Game &game, Ptr<Object_08BE5A78> 
     vector->f0 = pointer_cast<Object_089A0774>(block);
 }
 
-// func_08BE8B78(this): this[0] = vtable 0x08CC9628; when this[0x24] is not null func_08A5B930(this[0x24]); func_08965A3C(this); then the tail call
+// func_08BE8B78(this): this[0] = vtable 0x08CC9628; when this[0x24] is not null gt_core_object_release_weak(this[0x24]); func_08965A3C(this); then the tail call
 // free_memory(this, 0x40, 4) frees the block.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null this[0x24] (the `beqz` lands on `jal func_08965A3C`; its delay slot only
 // sets a0 = v1).

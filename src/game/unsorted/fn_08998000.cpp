@@ -607,7 +607,7 @@ GT_FUNCTION(0x0899A440u, func_0899A440, Word, (Game &game, Ptr<Object_08999708> 
     return func_089FC750(game, pointer_cast<Object_089FBB78>(self));
 }
 
-// func_0899A4E0(this): destructor — vtable 0x08CCBBA8, +0x38 = 0x08CCBE00, func_08A5B930(the member +0x138) when
+// func_0899A4E0(this): destructor — vtable 0x08CCBBA8, +0x38 = 0x08CCBE00, gt_core_object_release_weak(the member +0x138) when
 // set, func_089FC750(this), then free_memory(this, 320, 4) (tail call).
 GT_FUNCTION(0x0899A4E0u, func_0899A4E0, Void, (Game &game, Ptr<Object_08999708> self)) {
     self->f0 = methods_08CCBBA8;
@@ -1005,8 +1005,8 @@ GT_FUNCTION(0x0899BD1Cu, func_0899BD1C, Word, (Game &game, u32 out)) {
 }
 
 // func_0899BEC0(this): builds an array of this[0x2C] vector's count + 1 words from a holder made by Holder_copy_3(sp + 0x10, this + 0x38) (nothing happens when that holder is empty); the array {sp[0x18] begin, sp[0x1C] end, sp[0x20] capacity} is allocated with allocate_memory(bytes, 4), filled by func_08B85AF4(begin, count, sp + 4, sp + 1), its first word
-// is set from this[0x28] through the func_089AB244(sp + 0xC, sp + 8) holder and the words 1.. are copied (func_08A5BAD8(dest, *source) when dest != source) from the vector at this + 0x2C ({begin, end}); the holder's object o (sp[0x10]; null: func_08A5BB7C(D_08CA46E0) first) then runs its virtual slot 0xCC with (sp + 0x14, count, array begin), the array is destroyed
-// (func_08A5B9EC, func_08B856B0(begin, end, sp), the block freed with free_memory(begin, bytes, 4)) and the holder at sp + 0x10 is destroyed. v0 = 0.
+// is set from this[0x28] through the func_089AB244(sp + 0xC, sp + 8) holder and the words 1.. are copied (gt_core_holder_reset(dest, *source) when dest != source) from the vector at this + 0x2C ({begin, end}); the holder's object o (sp[0x10]; null: gt_core_null_object_check(D_08CA46E0) first) then runs its virtual slot 0xCC with (sp + 0x14, count, array begin), the array is destroyed
+// (gt_core_holder_destroy, func_08B856B0(begin, end, sp), the block freed with free_memory(begin, bytes, 4)) and the holder at sp + 0x10 is destroyed. v0 = 0.
 // The delay slots of the jals run before the call (sp[0x1C] = begin before Holder_make_empty, sp[8] = this[0x28] before func_089AB244).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (word(rt, frame.at(0x10u)) != 0u) {`; `if (begin != frame.at(0xCu)) (void)call_set(rt, ctx, 0x08A5BAD8u, {begin, word(rt, frame.at(0xCu))});`; `if (!(index < total)) break;`; `const u32 to = word(rt, frame.at(0x18u)) + cursor;`; `if (to != from) {`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA46E0u});`; `if (free_begin != 0u) (void)call_set(rt, ctx, 0x08A5BC54u, {free_begin, bytes, 4u});`
 GT_FUNCTION(0x0899BEC0u, func_0899BEC0, Word, (Game &game, Ptr<Object_0899BB20> self)) {

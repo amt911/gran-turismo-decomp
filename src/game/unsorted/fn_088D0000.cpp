@@ -1030,7 +1030,7 @@ GT_FUNCTION(0x088D32E0u, func_088D32E0, Void, (Game &game, Ptr<Object_088D32E0> 
     bits(out->f0.x) = x;
 }
 
-// func_088D3E98(out, obj, a2, a3): func_088D2F9C(out, obj, a2, a3); n = a3 < 0 ? a2 : a2 - a3; k = obj[0][0x61C]; r = func_088D2B34(obj). Without r: spacing = 20.0f and base_offset = -400.0f (0xC3C80000). With it, by func_088D62FC(obj[0] + 4) (asked once, and again unless the first answer is 1):
+// func_088D3E98(out, obj, a2, a3): func_088D2F9C(out, obj, a2, a3); n = a3 < 0 ? a2 : a2 - a3; k = obj[0][0x61C]; r = func_088D2B34(obj). Without r: spacing = 20.0f and base_offset = -400.0f (0xC3C80000). With it, by RaceParameter_race_type(obj[0] + 4) (asked once, and again unless the first answer is 1):
 // answer 1 or 2: spacing = 0.0f, base_offset = (float)(-10 * r[0x19]); other: spacing = (float)r[0x25], base_offset = (float)(-10 * r[0x23]); base_offset == 0 becomes -400.0f and spacing == 0 becomes 20.0f. out[0x18] = v = base_offset - spacing * (float)n, then func_088D2BC8(k; f12 = v) gives a float w; func_088D390C(k, out, out + 0xC, 6; f12 = w, f13 = 0.0f); out[0x1C] = func_088D30B0(obj), out[0x20] = 1 (byte); v0 = out.
 // Branches the compared cases do not take (checked against the asm by hand, branch targets and delay slots included): see the PR.
 GT_FUNCTION(0x088D3E98u, func_088D3E98, Void, (Game &game, Ptr<Object_088D2F9C> out, Ptr<Object_088D2A74> obj, u32 arg2, u32 arg3)) {

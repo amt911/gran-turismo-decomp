@@ -248,7 +248,7 @@ void vector_reserve_void(Game &game, u32 self, u32 n, u32 message, u32 copy, u32
 }
 
 // Vector reserve through malloc (61 instructions) of a vector whose elements are 1 << shift bytes (words, or pairs of words): the same protocol as
-// vector_reserve, but the block comes from func_08B35DA0(n << shift) (no alignment argument) and the old one is freed with func_08B35254(old) when it is not null;
+// vector_reserve, but the block comes from gt_libc_malloc(n << shift) (no alignment argument) and the old one is freed with gt_libc_free(old) when it is not null;
 // the length limit is 0x3FFFFFFF >> (shift - 2). copy(begin, end, block, &frame) and destroy(this[0], this[1], &frame + 1) are the member's. v0 = the new end,
 // or 0 when the capacity was enough.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the length error (the callee does not return) and the whole growth
@@ -286,7 +286,7 @@ void reserve_malloc_void(Game &game, u32 self, u32 n, u32 message, u32 copy, u32
 
 // Tree find (66 instructions): a0 = the tree (header at +4, root at +8), a1 = the address of the key's character pointer (the string's length is the word
 // before its characters). Each node holds its key pointer at +0x10, left child +8, right child +0xC. The walk of tree_lower_bound (batch 77) finds the
-// candidate; then, when it is not the header, the key is compared with the candidate's the other way round (func_08B36170(key, candidate key, min(lengths)),
+// candidate; then, when it is not the header, the key is compared with the candidate's the other way round (gt_libc_memcmp(key, candidate key, min(lengths)),
 // the length difference when it is 0) and the candidate is the answer when the order is not negative, else the header. v0 = the node or the header.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): an empty tree (the `beqz` on the root lands on the comparison of the
 // candidate with the header, equal: v0 = the header). Both directions of the walk, a candidate and the final comparison occur in the compared cases.

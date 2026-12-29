@@ -41,7 +41,7 @@ void release_cell(Game &game, u32 data, u32 flag, u32 empty, u32 dispose) {
 }
 
 // 0x08A5E164 / 0x08A5E1FC(self, target, hole, holder): adds (or subtracts, 0x08A5E1FC) the 64-bit word at holder->+0's
-// virtual slot 0x50 to self's 64-bit [s0 = +0x18, s1 = +0x1C], and func_08A5DEE8 makes the temporary at frame +0 from
+// virtual slot 0x50 to self's 64-bit [s0 = +0x18, s1 = +0x1C], and adhoc_new_long_object makes the temporary at frame +0 from
 // the two halves (its a1 passed on), which the target receives. A null holder is reported as 0x08CB0080.
 u32 value_add_sub(Game &game, u32 self, u32 target, u32 holder, bool subtract) {
     GT_FRAME(0x30u);

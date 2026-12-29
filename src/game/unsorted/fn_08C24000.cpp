@@ -582,7 +582,7 @@ GT_FUNCTION(0x08C25BFCu, func_08C25BFC, Void, (Game &game, u32 owner, Ptr<Object
 }
 
 // func_08C25CCC(target, a1, a2, key): two holders on the frame are built from key (Holder_copy_3(&a, key), Holder_copy_3(&b, key + 4)); the target's virtual slot 5 runs with
-// (a1, &a, &b) and the holders are destroyed (func_08A5B9EC(&b), func_08A5B9EC(&a)).
+// (a1, &a, &b) and the holders are destroyed (gt_core_holder_destroy(&b), gt_core_holder_destroy(&a)).
 GT_FUNCTION(0x08C25CCCu, func_08C25CCC, Word, (Game &game, Ptr<Object_08C25A28> target, u32 second, u32, Ptr<Object_08C25CCC_3> key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, first, 4u);

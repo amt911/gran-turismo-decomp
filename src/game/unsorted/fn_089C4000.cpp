@@ -609,7 +609,7 @@ GT_FUNCTION(0x089C59E8u, func_089C59E8, Word, (Game &game, u32 self, u32 argumen
     return func_089C593C(game, self, argument_value);
 }
 
-// func_089C5A28(this, holder, flag): with flag, the virtual +0x154 of the object *holder (this) (func_08A5BB7C(message) when null); func_089C4BB0(the
+// func_089C5A28(this, holder, flag): with flag, the virtual +0x154 of the object *holder (this) (gt_core_null_object_check(message) when null); func_089C4BB0(the
 // object *holder), then func_08A7DE18(the object this +0x3C, func_08A7BCC0(the object *holder)) (tail call).
 GT_FUNCTION(0x089C5A28u, func_089C5A28, Void, (Game &game, Ptr<Object_089C4FD4> self, Ptr<Object_089C5A28_1> holder, u32 flag)) {
     u32 target;
@@ -722,8 +722,8 @@ GT_FUNCTION(0x089C5D04u, func_089C5D04, Void, (Game &game, Ptr<u32> self, Ptr<Ob
     (void)Symbol_release(game, &local_0.f0);
 }
 
-// func_089C5D80(_, _, n, x): with n > 0: func_089C5850(&a, ...), func_089B3840(&b, x); the flag is 1, or for n == 2 the virtual +0x30 of the object x +0x4
-// (func_08A5BB7C(message) when null; it also replaces the object); func_089C5A28(object, &b, flag); both locals released.
+// MManager_unloadProject(_, _, n, x): with n > 0: func_089C5850(&a, ...), func_089B3840(&b, x); the flag is 1, or for n == 2 the virtual +0x30 of the object x +0x4
+// (gt_core_null_object_check(message) when null; it also replaces the object); func_089C5A28(object, &b, flag); both locals released.
 GT_FUNCTION(0x089C5D80u, MManager_unloadProject, Void, (Game &game, u32, u32 source, u32 n, Ptr<Object_089C5D80_3> x)) {
     if (static_cast<s32>(n) <= 0) return;
     GT_FRAME(0x30u);

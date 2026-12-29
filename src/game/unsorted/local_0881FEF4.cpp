@@ -384,9 +384,9 @@ GT_FUNCTION(0x08A076B4u, func_08A076B4, Void, (Game &game, Ptr<Object_08A076B4> 
 }
 
 // 0x08A8D574 (owner = a0, vector = a1, mode = a2): the work func_08A8DAB4 hands over after it appended one item to the
-// vector at owner + 0x14. A temporary holder (sp + 0x3C) starts empty (func_08A5BAB8 with the empty rep 0x08CF6ED8).
+// vector at owner + 0x14. A temporary holder (sp + 0x3C) starts empty (gt_core_holder_copy_2 with the empty rep 0x08CF6ED8).
 // Item 0 of `vector` is probed twice: when its word is one of the two empty reps (0x08CF6F04, then 0x08CF6F18) the
-// temporary takes owner + 0x24 or owner + 0x20 through func_08A5BAD8. Otherwise the scope at owner + 0x20 goes into the
+// temporary takes owner + 0x24 or owner + 0x20 through gt_core_holder_reset. Otherwise the scope at owner + 0x20 goes into the
 // key's holder (func_08AAE3A8) and is walked: while the scope's table at +0x24 (func_08C2B010) has no entry for item 0
 // the walk moves to the parent (func_08AAE358, only while the vector holds two or more items) and ends at a null scope.
 // An entry found is taken as the temporary (its word at +0x14) and, when that word's +0x14 is 8, the item is inserted
@@ -394,9 +394,9 @@ GT_FUNCTION(0x08A076B4u, func_08A076B4, Void, (Game &game, Ptr<Object_08A076B4> 
 // The result holder (sp + 0x40) then starts empty (func_08AAE204); an empty temporary makes its source owner + 0x20 and
 // walks every item from 0, a filled one starts at item 1 and has its virtual slot 0x18 called once more at the end. Each
 // step inserts through func_08A8D308 and asks the temporary's virtual slot 0x18 (a holder written at sp + 0x44 / sp) to
-// move on. Finally the result goes back into owner + 0x20 (func_08A5BAD8, unless empty or its own address) and both
-// temporaries are released (func_08A5B9EC); v0 is that last release's. A null scope in either walk is reported through
-// func_08A5BB7C (0x08CB1D54 on the walk, 0x08CB1D60 on the temporary) and read through anyway, as the original does.
+// move on. Finally the result goes back into owner + 0x20 (gt_core_holder_reset, unless empty or its own address) and both
+// temporaries are released (gt_core_holder_destroy); v0 is that last release's. A null scope in either walk is reported through
+// gt_core_null_object_check (0x08CB1D54 on the walk, 0x08CB1D60 on the temporary) and read through anyway, as the original does.
 GT_FUNCTION(0x08A8D574u, func_08A8D574, Word, (Game &game, Ptr<Object_08A192D4_1> owner, Ptr<Object_08A8D574_1> vector, u32 mode)) {
     GT_FRAME(0x90u);
     GT_LOCAL(u32, local_0, 0u);

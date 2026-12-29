@@ -381,7 +381,7 @@ GT_FUNCTION(0x08A70F74u, func_08A70F74, Word, (Game &game, Ptr<u32> target)) {
     return Holder_copy(game, target, &g_08CF6ED8);
 }
 
-// func_08A704C8 with other constants:
+// adhoc_init_26C820_close with other constants:
 GT_FUNCTION(0x08A70F80u, adhoc_init_26D844_close, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
@@ -902,7 +902,7 @@ GT_FUNCTION(0x08A72B94u, func_08A72B94, Void, (Game &game, Ptr<Object_08A726B0> 
     free_memory(game, self);
 }
 
-// func_08A72BD8(array, i, const holder *h) -> &items[i] after storing *h there (func_08A5BAD8),
+// func_08A72BD8(array, i, const holder *h) -> &items[i] after storing *h there (gt_core_holder_reset),
 // unless it is h itself.
 GT_FUNCTION(0x08A72BD8u, func_08A72BD8, Word, (Game &game, Ptr<Object_08A726B0> registry, u32 key, Ptr<Object_08A72BD8_2> source)) {
     const u32 item = registry->f0 + (key << 2);

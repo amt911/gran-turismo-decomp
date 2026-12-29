@@ -799,7 +799,7 @@ GT_FUNCTION(0x08B855B0u, func_08B855B0, Word, (Game &game, Ptr<Object_08A987EC> 
     return self;
 }
 
-// func_08B856B0(first, last): func_08A5B9EC(p) for each word p in [first, last) (nothing when first == last).
+// func_08B856B0(first, last): gt_core_holder_destroy(p) for each word p in [first, last) (nothing when first == last).
 GT_FUNCTION(0x08B856B0u, func_08B856B0, Void, (Game &game, Ptr<u32> first, u32 last, u32)) {
     if (first == last) return;
     GT_FRAME(0x10u);
@@ -907,7 +907,7 @@ GT_FUNCTION(0x08B85CB8u, func_08B85CB8, Word, (Game &game, Ptr<Object_089675A0> 
     return func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(self));
 }
 
-// String_from_text(out, s, n): out = func_08B85E00(s, end, n, s), end = s + func_08B35F60(s, -1) for a non-null s else -1.
+// String_from_text(out, s, n): out = func_08B85E00(s, end, n, s), end = s + gt_libc_strlen(s, -1) for a non-null s else -1.
 // Branches the routes do not take (checked against the asm by hand): a null string (end = -1).
 GT_FUNCTION(0x08B85EB8u, String_from_text, Void, (Game &game, Ptr<Object_08B85EB8> out, Ptr<u8> s, u32 n)) {
     GT_FRAME(0x10u);
@@ -1731,7 +1731,7 @@ GT_FUNCTION(0x08B876E0u, func_08B876E0, Void, (Game &game, Ptr<u32> first, u32 l
     } while (last != p);
 }
 
-// Destroy an object with two holders (20 instructions): this[0] = vtable; the holders at this + 0x18 and this + 0x14 are released (func_08A5B9EC), then
+// Destroy an object with two holders (20 instructions): this[0] = vtable; the holders at this + 0x18 and this + 0x14 are released (gt_core_holder_destroy), then
 // SlotObject_destroy(this) and the free tail call (this, 0x1C, 4). v0 / v1 / f0 are SlotObject_destroy's.
 // Branches: none, the function is straight-line.
 GT_FUNCTION(0x08B87724u, func_08B87724, Void, (Game &game, Ptr<Object_08B87654> self)) {

@@ -79,7 +79,7 @@ GT_FUNCTION(0x0892C810u, func_0892C810, Word, (Game &game, Ptr<u8> self, Ptr<Obj
     return func_08937A60(game, self, u8_at(game, frame.at(22u)));
 }
 
-// func_0892C8A4 with other constants:
+// SpecDB_get_tuner_id with other constants:
 GT_FUNCTION(0x0892C86Cu, func_0892C86C, Word, (Game &game, Ptr<u8> name)) {
     return func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CF2960), name, 0xFFFFFFFFu);
 }
@@ -584,7 +584,7 @@ GT_FUNCTION(0x0892EEC0u, func_0892EEC0, Word, (Game &game, Ptr<Object_0892EEC0> 
     return result;
 }
 
-// func_0892EFB4(object = a0): clears object[0] .. [0x34] (fourteen words), memsets (func_08B36018) [0x38, +0x1B0) and [0x1E8, +0x60) to zero, clears the words [0x248], [0x24C], [0x250], [0x254], [0x258], [0x25C] .. [0x28C], memsets [0x290, +0x70), clears [0x300], [0x304] .. [0x314]. v0 is the last memset's answer.
+// func_0892EFB4(object = a0): clears object[0] .. [0x34] (fourteen words), memsets (gt_libc_memset) [0x38, +0x1B0) and [0x1E8, +0x60) to zero, clears the words [0x248], [0x24C], [0x250], [0x254], [0x258], [0x25C] .. [0x28C], memsets [0x290, +0x70), clears [0x300], [0x304] .. [0x314]. v0 is the last memset's answer.
 GT_FUNCTION(0x0892EFB4u, func_0892EFB4, Void, (Game &game, Ptr<Object_0892EFB4> object)) {
     GT_FRAME(0x10u);
     for (u32 offset = 0u; offset <= 0x34u; offset += 4u) put(game, object + offset, 0u);

@@ -538,9 +538,9 @@ GT_FUNCTION(0x08BF5C14u, func_08BF5C14, Word, (Game &)) {
     return 44u;
 }
 
-// func_08BF5C1C(a, b): returns 0x40000 (left in v0) unless func_08A76F20(b, func_08965B18(a)) answers nonzero and b's word +0xE0 has bit 18 set;
+// func_08BF5C1C(a, b): returns 0x40000 (left in v0) unless gt_game_isInstanceOf(b, func_08965B18(a)) answers nonzero and b's word +0xE0 has bit 18 set;
 // then func_089A2FCC(a's word +4, b) (tail call).
-// Branches the routes do not take (checked against the asm by hand, reading the branch targets): func_08A76F20 answering nonzero with bit 18 set (the
+// Branches the routes do not take (checked against the asm by hand, reading the branch targets): gt_game_isInstanceOf answering nonzero with bit 18 set (the
 // tail call).
 GT_FUNCTION(0x08BF5C1Cu, func_08BF5C1C, Word, (Game &game, Ptr<Object_08BF5C1C> a, Ptr<Object_089A2FCC_1> b)) {
     u32 answer;

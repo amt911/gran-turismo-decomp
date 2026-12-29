@@ -295,7 +295,7 @@ GT_FUNCTION(0x08A2ADB4u, MSystemUtility_connectAdHoc, Word, (Game &game, u32 sel
     return func_08ACC0F4(game, &state);
 }
 
-// func_08A2ADB4 with other constants:
+// MSystemUtility_connectAdHoc with other constants:
 GT_FUNCTION(0x08A2AEDCu, MSystemUtility_createAdHoc, Word, (Game &game, u32 self, u32 mode, Ptr<Object_08A2AEDC_2> holder)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_C, 0xCu);

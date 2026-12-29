@@ -300,7 +300,7 @@ GT_FUNCTION(0x08B882E0u, func_08B882E0, Word, (Game &game, Ptr<Object_08A3A480> 
     return value;
 }
 
-// func_08B882FC(object): a deleting destructor. The vtable D_08CBAF98 goes into object[0]; the members at +0x34, +0x30, +0x2C, +0x28, +0x24, +0x20 and +0x14 are destroyed by func_08A5B9EC,
+// func_08B882FC(object): a deleting destructor. The vtable D_08CBAF98 goes into object[0]; the members at +0x34, +0x30, +0x2C, +0x28, +0x24, +0x20 and +0x14 are destroyed by gt_core_holder_destroy,
 // SlotObject_destroy(object) follows and the tail call is free_memory(object, 0x3C, 4) (the free).
 GT_FUNCTION(0x08B882FCu, func_08B882FC, Void, (Game &game, Ptr<Object_089A6C20> object)) {
     {
@@ -1438,7 +1438,7 @@ GT_FUNCTION(0x08B8A004u, func_08B8A004, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // func_08B8A03C(vector, position, value): the libstdc++ vector::_M_insert_aux for 4-byte value objects (copied by
-// Holder_copy_3, assigned by func_08A5BAD8, destroyed by func_08A5B9EC): with room, the last element is copy-constructed one
+// Holder_copy_3, assigned by gt_core_holder_reset, destroyed by gt_core_holder_destroy): with room, the last element is copy-constructed one
 // past the end, the others move up by assignment (from the back) and *position = a frame copy of value; full, a block of
 // twice the size (one element at least; throw_length_error(0x08C98DA4) at the maximum) from allocate_memory gets the halves
 // around a copy of value (func_08B859C4), the old range is destroyed (func_08B85754) and freed (free_memory).
@@ -1576,7 +1576,7 @@ GT_FUNCTION(0x08B8A420u, func_08B8A420, Word, (Game &game, Ptr<Object_08A2D540> 
 // func_08B8A4C0(self, text, count) -> self: the libstdc++ copy-on-write string assign(text, count). Over the maximum size
 // throw_length_error(0x08C99400) reports the length error. When text lies outside the buffer or the rep is shared, a tail
 // jump to func_08B8A43C(self, 0, length, text, count) (the general replace); otherwise in place: count bytes moved from
-// text (one inline; func_08B79A88 when they cannot overlap, func_08B79BAC when they can; nothing when text is the start),
+// text (one inline; gt_libc_memcpy when they cannot overlap, gt_libc_memmove when they can; nothing when text is the start),
 // then the rep's count and length are set and the terminator byte at 0x08CB7430 written.
 GT_FUNCTION(0x08B8A4C0u, func_08B8A4C0, Void, (Game &game, Ptr<u32> self, Ptr<u8> text, u32 count)) {
     GT_FRAME(0x10u);

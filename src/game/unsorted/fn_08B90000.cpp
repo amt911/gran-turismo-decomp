@@ -852,7 +852,7 @@ GT_FUNCTION(0x08B93AE8u, func_08B93AE8, Word, (Game &game, Ptr<Object_089BA6E8_2
     return position;
 }
 
-// func_08B93CD8(out, s, n): as String_from_text with func_08B93C20: out = func_08B93C20(s, end, n, s), end = s + func_08B35F60(s, -1) or -1 for a null
+// func_08B93CD8(out, s, n): as String_from_text with func_08B93C20: out = func_08B93C20(s, end, n, s), end = s + gt_libc_strlen(s, -1) or -1 for a null
 // s. Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null string (end = -1).
 GT_FUNCTION(0x08B93CD8u, func_08B93CD8, Void, (Game &game, Ptr<Object_08B93CD8> out, Ptr<u8> s, u32 n)) {
     GT_FRAME(0x10u);

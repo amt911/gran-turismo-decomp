@@ -300,7 +300,7 @@ GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, Ptr<CarRecord> self,
 
 // 0x089861BC (this = a0, cursor = object: object[0] = the text pointer): parses `#<digits> "<text>"`. Leading white space is skipped, '#' must follow, then
 // white space and a digit; the digits are collected in a string (sp + 8), converted with func_08B77BFC into this[3], white space is skipped again and a
-// '"' must follow; the quoted text goes into the string again (an unterminated quote answers 0). A text equal (func_08B36170 compare, length
+// '"' must follow; the quoted text goes into the string again (an unterminated quote answers 0). A text equal (gt_libc_memcmp compare, length
 // difference when equal prefixes) to the constant at 0x08CA3958 (built with String_from_text) is not copied into this[1]; the text always goes to this[2]
 // (String_assign). v0 = 1 when the whole form parsed, else 0 (the string temporaries released on every path).
 GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_089861BC_1> object)) {

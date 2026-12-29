@@ -496,7 +496,7 @@ GT_FUNCTION(0x08C3A060u, func_08C3A060, DoubleWord, (Game &game, Ptr<Object_08C3
 // 0x08C3A1A4 (a0 = object, a1 = the output, object = a pointer to a base, a3 unused): two indexed lookups through the
 // size/pointer pairs at a0+0x14/+0x18 and a0+0x1C/+0x20 (an odd size selects the word at [at + pointer]), then
 // func_08C3141C builds a temporary at sp; the temporary is assigned to a1 when a1 is not sp and released with
-// func_08A5B9EC. v0 = that last answer.
+// gt_core_holder_destroy. v0 = that last answer.
 GT_FUNCTION(0x08C3A1A4u, func_08C3A1A4, Word, (Game &game, Ptr<Object_08C3A1A4> self, u32 out, Ptr<Object_08C3A1A4_2> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);

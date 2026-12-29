@@ -167,7 +167,7 @@ GT_FUNCTION(0x08850C74u, adhoc_init_04B808_buildEngineData, Word, (Game &game, u
     return gt_core_holder_destroy(game, &table_ref);
 }
 
-// 0x088512FC: the conversion 0x088A5AE4 answers a float in $f0, put in $f12 for func_08A87EEC(frame+0).
+// 0x088512FC: the conversion 0x088A5AE4 answers a float in $f0, put in $f12 for adhoc_new_float_object(frame+0).
 GT_FUNCTION(0x088512FCu, adhoc_init_04B808_getGTPerformanceIndex, Word, (Game &game, u32 destination, Ptr<Object_0881BF5C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);

@@ -494,7 +494,7 @@ GT_FUNCTION(0x08AB55B4u, func_08AB55B4, Word, (Game &game, u32 out, Ptr<Object_0
 
 // 0x08AB5620 (a0 = an object, a1 = a pointer to a holder pointer): a null holder ends the function with no work.
 // Otherwise the holder's virtual +0xDC is called with (holder, 0) while the object's +0x108 slot is fetched as the
-// tail target, the holder is re-read (reported through func_08A5BB7C(0x08CB3EC4) when null and read anyway) and its
+// tail target, the holder is re-read (reported through gt_core_null_object_check(0x08CB3EC4) when null and read anyway) and its
 // virtual +0xD8 called; the object's +0x108 handler ends the function with (a0, the first answer, the second).
 GT_FUNCTION(0x08AB5620u, func_08AB5620, Void, (Game &game, Ptr<Object_08AB5620> self, Ptr<Object_08AB5620_1> holder_pointer)) {
     GT_FRAME(0x20u);
@@ -875,7 +875,7 @@ GT_FUNCTION(0x08AB6528u, func_08AB6528, Void, (Game &game, Ptr<Object_08AB5E94> 
     free_memory(game, self);
 }
 
-// func_08A4C76C with other constants:
+// pdistd_GetSystemTimeMicroSecond with other constants:
 GT_FUNCTION(0x08AB6964u, adhoc_init_2B29B0_GetMicroSecond, Word, (Game &game, u32 target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);

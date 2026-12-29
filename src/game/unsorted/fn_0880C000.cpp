@@ -679,7 +679,7 @@ GT_FUNCTION(0x0880F0C0u, func_0880F0C0, Void, (Game &game, Ptr<Object_0880F0C0> 
     func_0880EFB4(game, out, source);
 }
 
-// func_0880F100(_, _, n, x): with n > 0: a holder made by func_0880F0C0 (func_08A5BB7C(message) when null); its +0xE8 member and a second holder
+// func_0880F100(_, _, n, x): with n > 0: a holder made by func_0880F0C0 (gt_core_null_object_check(message) when null); its +0xE8 member and a second holder
 // func_088297A8(&h2, x) whose object's func_088294D0 goes to func_0880DB8C(member, .); both holders released.
 GT_FUNCTION(0x0880F100u, func_0880F100, Void, (Game &game, u32, u32 source, u32 n, u32 x)) {
     if (static_cast<s32>(n) <= 0) return;
@@ -699,7 +699,7 @@ GT_FUNCTION(0x0880F100u, func_0880F100, Void, (Game &game, u32, u32 source, u32 
     (void)gt_core_holder_destroy(game, &first.f0);
 }
 
-// func_0880F2C8(_, _, n, x): with n > 0: a holder made by func_0880F0C0 (func_08A5BB7C(message) when null) and the object of *x (likewise);
+// func_0880F2C8(_, _, n, x): with n > 0: a holder made by func_0880F0C0 (gt_core_null_object_check(message) when null) and the object of *x (likewise);
 // func_08893638(the member +0x4 of the holder's +0xE8 when set, the virtual +0x3C of the object) ; released.
 GT_FUNCTION(0x0880F2C8u, func_0880F2C8, Void, (Game &game, u32, u32 source, u32 n, Ptr<Object_0880F2C8_3> x)) {
     if (static_cast<s32>(n) <= 0) return;

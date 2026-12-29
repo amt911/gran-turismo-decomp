@@ -880,7 +880,7 @@ GT_FUNCTION(0x08C32874u, func_08C32874, Void, (Game &game, Ptr<Object_08C312CC>,
 }
 
 // 0x08C328B4 (a0 = holder, a1 = object, a2 = the output holder): func_08A950D0 builds a 0x10-byte record at sp
-// from the holder's word at +8; the object at a1 + 4 (reported through func_08A5BB7C against 0x08CB30B0 when null)
+// from the holder's word at +8; the object at a1 + 4 (reported through gt_core_null_object_check against 0x08CB30B0 when null)
 // takes its virtual at vtable +0x110 with a0 = the object, a1 = the record's word at +0x14 and a2 = the holder's
 // word at +8. The output is released when it is not sp, then the record: v0 = that destruction's answer.
 GT_FUNCTION(0x08C328B4u, func_08C328B4, Word, (Game &game, Ptr<Object_08C312D4> holder, Ptr<Object_08C328B4_1> owner, u32 out)) {
