@@ -88,6 +88,7 @@
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace gt {
@@ -1400,6 +1401,8 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
 gt::host::Drawn draw(std::uint32_t list) {
     auto &rt = gt::host::console();
     const auto picture = gt::draw::picture_of(list);
+    static bool said = false;
+    if (picture != nullptr && !std::exchange(said, true)) std::fprintf(stderr, "[ge] the first picture without a list of commands\n");  // tools/gpu_gate.sh looks for it
     if (picture == nullptr) {
         gt::trace_ge_list(rt.memory(), list, display_vblank_index);
         gt::log_list(rt.memory(), list, display_vblank_index);
