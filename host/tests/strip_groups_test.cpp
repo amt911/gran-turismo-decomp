@@ -102,6 +102,7 @@ struct Seen {
 
 constexpr u32 kLit = 0x000122u, kShiny = 0x000130u;  // with a normal: halfword coordinates; or none, and a colour of 16 bits
 lcs::GeTransformState place;                          // where the model and the camera are
+u32 light_colour = 0xF0E0D0u;
 
 u32 float24(float value) { return std::bit_cast<u32>(value) >> 8u; }
 
@@ -110,7 +111,7 @@ void light(std::array<u32, 256> &commands, bool shines) {
     commands[0x17u] = commands[0x18u] = 1u;
     commands[0x57u] = commands[0x56u] = 0xC0B0A0u, commands[0x54u] = 0x101010u, commands[0x5Cu] = 0x202020u, commands[0x5Du] = 0xFFu;
     commands[0x63u] = float24(0.5f), commands[0x64u] = float24(0.25f), commands[0x65u] = float24(1.0f);
-    commands[0x90u] = 0xF0E0D0u, commands[0x66u] = float24(-1.0f), commands[0x67u] = float24(0.5f);
+    commands[0x90u] = light_colour, commands[0x66u] = float24(-1.0f), commands[0x67u] = float24(0.5f);
     if (shines) commands[0xC0u] = 2u, commands[0xC1u] = 1u << 8u;
 }
 
@@ -203,6 +204,10 @@ int main() {
     place.world = {0.0f, 1.0f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 3.0f, 0.0f, 0.0f};
     both("the same one, turned", kLit);
     check(colours() != before_turning, "the light falls on another side");
+    const auto of_one_light = colours();
+    light_colour = 0x204060u;
+    both("the same one with another light", kLit);
+    check(colours() != of_one_light, "the light has another colour");
     check(both("one that shines", kShiny) == 2, "one that shines goes at once");
     check(numbers().size() > 8u, "each vertex has its place in the reflection: " + std::to_string(numbers().size()));
     both("a coloured one after it", kColoured);
