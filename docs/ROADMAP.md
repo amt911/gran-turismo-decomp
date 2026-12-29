@@ -69,7 +69,7 @@ Dividida en **2a** (headless, comparada con PPSSPP) y **2b** (gráficos, audio, 
 - [x] `sceAtrac` completo para GT (`SetDataAndGetID`, `SetData`, `GetAtracID`, `GetNextSample`,
       `GetMaxSample`, `IsSecondBufferNeeded`). La música de GT.VOL está cifrada como los vídeos: hoy
       se "decodifica" silencio llevando toda la contabilidad (muestras, frames, bucles, streaming).
-- [x] `sceLibFont` real: lector PGF propio (`host/pgf.cpp`, con tests) + HLE (`host/font_hle.cpp`)
+- [x] `sceLibFont` real: lector PGF propio (`host/pgf.cpp`, con tests) + HLE (`host/platform/fonts.cpp`)
       con las fuentes del firmware del usuario (las de PPSSPP). Sin glifos, la maquetación de texto
       leía un glifo nulo (`NULL+4`) en la pantalla de título (FINDINGS).
 - [x] **Menú principal alcanzado** (2026-10-10): título → menú con sus 8 iconos, minutos sin fallos.

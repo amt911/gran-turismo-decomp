@@ -1,4 +1,4 @@
-// PSMF (PSP movie container) header parsing for the scePsmf HLE (host/psmf_hle.cpp). Pure: no
+// PSMF (PSP movie container) header parsing for the scePsmf HLE (host/platform/films.cpp). Pure: no
 // runtime, unit-tested in host/tests/psmf_test.cpp. Layout as documented by PPSSPP's scePsmf.
 #pragma once
 
