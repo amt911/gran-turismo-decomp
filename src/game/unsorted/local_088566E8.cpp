@@ -48,7 +48,7 @@ u32 wait_pair_value(Game &game, u32 arg0, u32 a1, u32 prepare, u32 name, u32 loo
 // (a0 = this) A local pair (0x088547C4 / 0x08854678, released) goes through `lookup`, which fills two floats at
 // sp+0xC and sp+0x10; two entries are waited for (0x08A98C1C), the first scaled value goes through 0x08A87EEC, the
 // second quantity through 0x08A85B1C, and the pair's three parts are released.
-u32 scaled_pair_value(Game &game, u32 arg0, u32 a1, u32 lookup) {
+u32 scaled_pair_value(Game &game, u32 arg0, u32 source, u32 lookup) {
     u32 kept_s4 = 0u;
     u32 kept_s0 = 0u;
     GT_FRAME(0x40u);
@@ -59,7 +59,7 @@ u32 scaled_pair_value(Game &game, u32 arg0, u32 a1, u32 lookup) {
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
     kept_s4 = arg0;
-    func_088547C4(game, &local_8, a1);
+    func_088547C4(game, &local_8, source);
     const u32 local = local_8;
     kept_s0 = local;
     if (local == 0u) gt_core_null_object_check(game);
@@ -81,16 +81,16 @@ u32 scaled_pair_value(Game &game, u32 arg0, u32 a1, u32 lookup) {
 
 } // namespace
 
-GT_FUNCTION(0x088566E8u, MCarParameter_getPower, Word, (Game &game, u32 arg0, u32 a1)) {
-    return scaled_pair_value(game, arg0, a1, 0x088A5A48u);
+GT_FUNCTION(0x088566E8u, MCarParameter_getPower, Word, (Game &game, u32 arg0, u32 source)) {
+    return scaled_pair_value(game, arg0, source, 0x088A5A48u);
 }
 
-GT_FUNCTION(0x088569CCu, MCarParameter_getTorque, Word, (Game &game, u32 arg0, u32 a1)) {
-    return scaled_pair_value(game, arg0, a1, 0x088A5A6Cu);
+GT_FUNCTION(0x088569CCu, MCarParameter_getTorque, Word, (Game &game, u32 arg0, u32 source)) {
+    return scaled_pair_value(game, arg0, source, 0x088A5A6Cu);
 }
 
-GT_FUNCTION(0x0896E8F0u, MWidget_getAllocateSize, Word, (Game &game, u32 arg0, u32 a1)) {
-    return wait_pair_value(game, arg0, a1, 0x08969244u, text_08CA2880, 0x0896B7ACu, false);
+GT_FUNCTION(0x0896E8F0u, MWidget_getAllocateSize, Word, (Game &game, u32 arg0, u32 source)) {
+    return wait_pair_value(game, arg0, source, 0x08969244u, text_08CA2880, 0x0896B7ACu, false);
 }
 
 } // namespace gt::game

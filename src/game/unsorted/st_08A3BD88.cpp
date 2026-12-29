@@ -198,11 +198,11 @@ GT_FUNCTION(0x08A4094Cu, func_08A4094C, Void, (Game &game, Ptr<Object_08A3EC10> 
 
 // With `argc` (a2) above 0: stores in the holder `out` (a0) an integer object made from what 0x08A40F7C answers for the
 // string of the script argument at `args` (a3).
-GT_FUNCTION(0x08A41BA8u, MDomNode_hasAttribute, Void, (Game &game, u32 out, u32 a1, s32 argc, Ptr<Object_08A41BA8_3> args)) {
+GT_FUNCTION(0x08A41BA8u, MDomNode_hasAttribute, Void, (Game &game, u32 out, u32 source, s32 argc, Ptr<Object_08A41BA8_3> args)) {
     GT_FRAME(0x30u);
     if (argc <= 0) return;
     GT_LOCAL(u32, current, 8u);
-    func_08A40E90(game, &current, a1);
+    func_08A40E90(game, &current, source);
     const Ptr<Object_08A40F7C> object = current;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = args->f0;
@@ -219,10 +219,10 @@ GT_FUNCTION(0x08A41BA8u, MDomNode_hasAttribute, Void, (Game &game, u32 out, u32 
 }
 
 // Stores in the holder `out` (a0) an object made from the string that 0x08B88F44 reads from the current object's +0x44.
-GT_FUNCTION(0x08A41F4Cu, func_08A41F4C, Word, (Game &game, u32 out, u32 a1)) {
+GT_FUNCTION(0x08A41F4Cu, func_08A41F4C, Word, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, current, 4u);
-    func_08A40E90(game, &current, a1);
+    func_08A40E90(game, &current, source);
     const Ptr<Object_08A41F4C_object> object = current;
     if (object == 0u) gt_core_null_object_check(game);
     GT_LOCAL(Object_08B88F44, text, 8u);
@@ -237,11 +237,11 @@ GT_FUNCTION(0x08A41F4Cu, func_08A41F4C, Word, (Game &game, u32 out, u32 a1)) {
 
 // With `argc` (a2) above 0: stores in the holder `out` (a0) an object made from the string that 0x08A425E4 builds for
 // the string of the script argument at `args` (a3).
-GT_FUNCTION(0x08A42E10u, MDomNode_dump, Void, (Game &game, u32 out, u32 a1, s32 argc, Ptr<Object_08A42E10_3> args)) {
+GT_FUNCTION(0x08A42E10u, MDomNode_dump, Void, (Game &game, u32 out, u32 source, s32 argc, Ptr<Object_08A42E10_3> args)) {
     GT_FRAME(0x40u);
     if (argc <= 0) return;
     GT_LOCAL(u32, current, 8u);
-    func_08A40E90(game, &current, a1);
+    func_08A40E90(game, &current, source);
     const Ptr<Object_08A40FB0_1> object = current;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = args->f0;

@@ -39,12 +39,12 @@ GT_FUNCTION(0x089C4DCCu, func_089C4DCC, Word, (Game &game)) {
     return func_089C4CD0(game, 0u, 0xFFFFu);
 }
 
-// Calls 0x089C4FD4, then tail-calls 0x089785BC with its result as a0 and a1 = -1.
-GT_FUNCTION(0x089C4FDCu, func_089C4FDC, Void, (Game &game, Ptr<Object_089C4FD4> a0)) {
+// Calls 0x089C4FD4, then tail-calls 0x089785BC with its result as self and a1 = -1.
+GT_FUNCTION(0x089C4FDCu, func_089C4FDC, Void, (Game &game, Ptr<Object_089C4FD4> self)) {
     u32 value;
     {
         GT_FRAME(0x10u);
-        value = func_089C4FD4(game, a0);
+        value = func_089C4FD4(game, self);
     }
     func_089785BC(game, value, 0xFFFFFFFFu);
 }

@@ -37,9 +37,9 @@ using namespace structured;
 
 // func_089E81CC(this, x) -> 1: func_089702C8(this, x); with a pending index (+0x1A4 >= 0), func_089E6EEC(this,
 // x) and func_089E7C4C(this, it); then func_089E7C4C(this, +0x19C).
-GT_FUNCTION(0x089E81CCu, func_089E81CC, Word, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> x, u32 a2)) {
+GT_FUNCTION(0x089E81CCu, func_089E81CC, Word, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> x, u32 owner)) {
     GT_FRAME(0x10u);
-    (void)func_089702C8(game, pointer_cast<Object_08808D54>(self), x, a2);
+    (void)func_089702C8(game, pointer_cast<Object_08808D54>(self), x, owner);
     const u32 pending = word(game, self + 420u);
     if (static_cast<s32>(pending) >= 0) {
         (void)func_089E6EEC(game, self, x);
@@ -343,22 +343,22 @@ GT_FUNCTION(0x089EB580u, func_089EB580, Word, (Game &game, Ptr<Object_0899AFCC> 
     return result;
 }
 
-GT_FUNCTION(0x089EBB00u, func_089EBB00, Void, (Game &game, u32 a0, Ptr<Object_089EBB00_1> a1)) {
-    const u32 member = a0 + 0x184u;
-    if (member == a1) return;
-    gt_core_holder_reset(game, member, a1->f0);
+GT_FUNCTION(0x089EBB00u, func_089EBB00, Void, (Game &game, u32 owner, Ptr<Object_089EBB00_1> object)) {
+    const u32 member = owner + 0x184u;
+    if (member == object) return;
+    gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x089EBC08u, func_089EBC08, Void, (Game &game, u32 a0, Ptr<Object_089EBC08_1> a1)) {
-    const u32 member = a0 + 0x188u;
-    if (member == a1) return;
-    gt_core_holder_reset(game, member, a1->f0);
+GT_FUNCTION(0x089EBC08u, func_089EBC08, Void, (Game &game, u32 owner, Ptr<Object_089EBC08_1> object)) {
+    const u32 member = owner + 0x188u;
+    if (member == object) return;
+    gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x089EBD10u, func_089EBD10, Void, (Game &game, u32 a0, Ptr<Object_089EBD10_1> a1)) {
-    const u32 member = a0 + 0x18Cu;
-    if (member == a1) return;
-    gt_core_holder_reset(game, member, a1->f0);
+GT_FUNCTION(0x089EBD10u, func_089EBD10, Void, (Game &game, u32 owner, Ptr<Object_089EBD10_1> object)) {
+    const u32 member = owner + 0x18Cu;
+    if (member == object) return;
+    gt_core_holder_reset(game, member, object->f0);
 }
 
 } // namespace gt::game

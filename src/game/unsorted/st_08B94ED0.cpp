@@ -129,16 +129,15 @@ GT_FUNCTION(0x08B958E8u, func_08B958E8, Void, (Game &game, Ptr<u32>, Ptr<Object_
 
 // Reverse character search: (pointer to a text pointer, character, start position). Returns the last index at or before
 // the start where the character is, or -1.
-GT_FUNCTION(0x08B99550u, func_08B99550, Word, (Game &game, Ptr<Object_089F09EC_1> a0, u32 a1, u32 a2)) {
-    const Ptr<Object_0880D054_2> data = a0->f0;
-    const u32 length = word(game, data - 0xCu);
-    const s32 wanted = static_cast<s8>(a1);
+GT_FUNCTION(0x08B99550u, func_08B99550, Word, (Game &game, Ptr<Object_089F09EC_1> text, u32 character, u32 start)) {
+    const Ptr<Object_0880D054_2> characters = text->f0;
+    const u32 length = word(game, characters - 0xCu);
+    const s32 wanted = static_cast<s8>(character);
     if (length != 0u) {
-        const u32 from = a2;
         u32 last = length - 1u;
-        if (from < last) last = from;
+        if (start < last) last = start;
         for (u32 index = last; index != 0xFFFFFFFFu; --index) {
-            if (s8_at(game, data + index) == wanted) {
+            if (s8_at(game, characters + index) == wanted) {
                 return index;
             }
         }

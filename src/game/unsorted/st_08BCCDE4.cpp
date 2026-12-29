@@ -126,16 +126,16 @@ static void forward_pair_436(Game &game, u32 self, u32 first, u32 second, u32 va
     func_08AFA170(game, inner, second, table, answer);
 }
 
-// The same destructor as 0x08BCCDE4, a second copy of the same code: a0 is the composite object (see destroy_composite_436).
-GT_FUNCTION(0x08BCD6A8u, func_08BCD6A8, Void, (Game &game, Ptr<Object_08BCD6A8> a0)) {
-    destroy_composite_436(game, a0);
+// The same destructor as 0x08BCCDE4, a second copy of the same code: self is the composite object (see destroy_composite_436).
+GT_FUNCTION(0x08BCD6A8u, func_08BCD6A8, Void, (Game &game, Ptr<Object_08BCD6A8> self)) {
+    destroy_composite_436(game, self);
 }
 
 // Builds a temporary in the frame with 0x08BBD250, then returns 0x08BCE37C(word at a0, temporary) and destroys the temporary with 0x08B18A98.
-GT_FUNCTION(0x08BCF5D8u, func_08BCF5D8, Void, (Game &game, Ptr<Object_08BCF5D8> self, Ptr<Object_089000BC> a1)) {
+GT_FUNCTION(0x08BCF5D8u, func_08BCF5D8, Void, (Game &game, Ptr<Object_08BCF5D8> self, Ptr<Object_089000BC> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B18A58, slot, 0u);
-    func_08BBD250(game, pointer_cast<Object_08B9BD70>(&slot), a1);
+    func_08BBD250(game, pointer_cast<Object_08B9BD70>(&slot), source);
     func_08BCE37C(game, self->f0, &slot);
     func_08B18A98(game, &slot);
 }
@@ -159,15 +159,15 @@ GT_FUNCTION(0x08BD0364u, func_08BD0364, Word, (Game &game, Ptr<Object_08BD0364> 
     return result;
 }
 
-// a0 = self, a1 / a2 = two values. 0x08AF8904(word at *(self+4)) runs, then 0x08BD2DC4(a1, the signed byte at self+0x24), and the
-// result goes with the table in *(self+4) into the tail call 0x08AFA170(*table, a2, table, answer).
-GT_FUNCTION(0x08BD3008u, func_08BD3008, Void, (Game &game, Ptr<Object_08BD2DF4> a0, u32 a1, u32 a2)) {
-    forward_pair_436(game, a0, a1, a2, 0x24u);
+// 0x08AF8904(word at *(self+4)) runs, then 0x08BD2DC4(first, the signed byte at self+0x24), and the
+// result goes with the table in *(self+4) into the tail call 0x08AFA170(*table, second, table, answer).
+GT_FUNCTION(0x08BD3008u, func_08BD3008, Void, (Game &game, Ptr<Object_08BD2DF4> self, u32 first, u32 second)) {
+    forward_pair_436(game, self, first, second, 0x24u);
 }
 
 // The same as 0x08BD3008 with the signed byte at self+0x14 instead of self+0x24.
-GT_FUNCTION(0x08BD311Cu, func_08BD311C, Void, (Game &game, Ptr<Object_08BD2DF4> a0, u32 a1, u32 a2)) {
-    forward_pair_436(game, a0, a1, a2, 0x14u);
+GT_FUNCTION(0x08BD311Cu, func_08BD311C, Void, (Game &game, Ptr<Object_08BD2DF4> self, u32 first, u32 second)) {
+    forward_pair_436(game, self, first, second, 0x14u);
 }
 
 } // namespace gt::game

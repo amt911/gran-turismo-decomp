@@ -48,8 +48,8 @@ GT_FUNCTION(0x08A5F780u, func_08A5F780, Word, (Game &game)) {
 
 // Stores into the holder target a new bool object from 0x08A97A6C telling whether self+0x14 equals virtual slot 0x4C
 // of the object at *holder (a null object is reported through 0x08A5BB7C), then destroys the temporary holder.
-GT_FUNCTION(0x08A600E4u, func_08A600E4, Word, (Game &game, Ptr<Object_08A600E4> self, u32 target, u32, Ptr<Object_08A600E4_3> a3)) {
-    const u32 object = a3->f0;
+GT_FUNCTION(0x08A600E4u, func_08A600E4, Word, (Game &game, Ptr<Object_08A600E4> self, u32 target, u32, Ptr<Object_08A600E4_3> object_holder)) {
+    const u32 object = object_holder->f0;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 expected = self->f14;
@@ -62,8 +62,8 @@ GT_FUNCTION(0x08A600E4u, func_08A600E4, Word, (Game &game, Ptr<Object_08A600E4> 
 
 // Stores into the holder out a new bool object from 0x08A97A6C telling whether self+0x14 differs from virtual slot 0x4C
 // of the object at *holder (a null object is reported through 0x08A5BB7C), then destroys the temporary holder.
-GT_FUNCTION(0x08A60168u, func_08A60168, Word, (Game &game, Ptr<Object_08A60168> self, u32 out, u32, Ptr<Object_08A60168_3> a3)) {
-    const u32 object = a3->f0;
+GT_FUNCTION(0x08A60168u, func_08A60168, Word, (Game &game, Ptr<Object_08A60168> self, u32 out, u32, Ptr<Object_08A60168_3> object_holder)) {
+    const u32 object = object_holder->f0;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 mine = self->f14;

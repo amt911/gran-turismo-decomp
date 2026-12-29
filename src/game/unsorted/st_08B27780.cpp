@@ -185,15 +185,14 @@ GT_FUNCTION(0x08B29CBCu, func_08B29CBC, Word, (Game &game, Ptr<Object_08B2933C> 
     return frame.at(0u) + index;
 }
 
-// Swaps `count` (a3) bytes between the buffer at a2 and the one at a0 + t0. Returns the last byte taken from the second one.
-GT_FUNCTION(0x08B2A330u, func_08B2A330, Void, (Game &game, u32 a0, u32, u32 buffer, u32 count, u32 a4)) {
-    u32 other = a0 + a4;
+// Swaps `count` (a3) bytes between the buffer at a2 and the one at base + t0. Returns the last byte taken from the second one.
+GT_FUNCTION(0x08B2A330u, func_08B2A330, Void, (Game &game, u32 base, u32, u32 buffer, u32 count, u32 offset)) {
+    u32 other = base + offset;
     if (count == 0u) return;
     const u32 end = buffer + count;
-    u32 taken = 0u;
     do {
         const u32 kept = *Ptr<u8>{buffer};
-        taken = *Ptr<u8>{other};
+        const u32 taken = *Ptr<u8>{other};
         *Ptr<u8>{buffer} = taken;
         *Ptr<u8>{other} = kept;
         ++buffer;
@@ -202,9 +201,9 @@ GT_FUNCTION(0x08B2A330u, func_08B2A330, Void, (Game &game, u32 a0, u32, u32 buff
 }
 
 // Scales the unsigned difference a1 - a3 by f12, truncates it, and runs the byte swap 0x08B2A330 with that offset in t0.
-GT_FUNCTION(0x08B2A370u, func_08B2A370, Void, (Game &game, u32 base, u32 high, Ptr<u8> buffer, u32 low, float f0)) {
+GT_FUNCTION(0x08B2A370u, func_08B2A370, Void, (Game &game, u32 base, u32 high, Ptr<u8> buffer, u32 low, float scale)) {
     const u32 difference = high - low;
-    const float scaled = psp_mul(static_cast<float>(difference), f0);
+    const float scaled = psp_mul(static_cast<float>(difference), scale);
       // what an empty swap returns
     func_08B2A330(game, base, high, buffer, low, static_cast<u32>(gt::trunc_word(scaled)));
 }
@@ -212,10 +211,9 @@ GT_FUNCTION(0x08B2A370u, func_08B2A370, Void, (Game &game, u32 base, u32 high, P
 // With t0 = 0 tail-jumps to 0x08C4FD3C with the callback 0x08B2A3D0; otherwise keeps (a3, t0) on the stack and gives their address to
 // 0x08C4FD6C with the same callback.
 GT_FUNCTION(0x08B2A3ECu, func_08B2A3EC, Void, (Game &game, Ptr<u8> first, u32 second, Ptr<Object_08B1EDE8> third, u32 context, u32 extra)) {
-    Ptr<Object_08C4FD6C_4> pair = 0u;
     {
         GT_FRAME(0x20u);
-        pair = frame.at(0u);
+        const Ptr<Object_08C4FD6C_4> pair = frame.at(0u);
         if (extra != 0u) {
             put(game, frame.at(0u), context);
             put(game, frame.at(4u), extra);

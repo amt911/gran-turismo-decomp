@@ -25,15 +25,15 @@ using namespace structured;
 
 namespace {
 
-// Shape A: s0 = *a1; if s0 == 0 return 0; f = first(a0); if match(s0, f) == 0 return 0; destroy(a0, *a1); return 1.
+// Shape A: held_object = *a1; if held_object == 0 return 0; f = first(a0); if match(held_object, f) == 0 return 0; destroy(a0, *a1); return 1.
 u32 lookup_then_match(Game &game, u32 self, u32 block, u32 first) {
     GT_FRAME(0x10u);
-    const u32 s0 = word(game, block);
-    if (s0 == 0u) {
+    const u32 held_object = word(game, block);
+    if (held_object == 0u) {
         low_word_before(game, 0u); return 0u;
     }
     const u32 found = call_address(game, first, {self, block}).v0;
-    if (gt_game_isInstanceOf(game, s0, found) == 0u) {
+    if (gt_game_isInstanceOf(game, held_object, found) == 0u) {
         return 0u;
     }
     gt_core_holder_reset(game, self, word(game, block));

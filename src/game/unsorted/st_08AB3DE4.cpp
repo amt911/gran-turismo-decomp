@@ -35,9 +35,9 @@ GT_FUNCTION(0x08AB4FE0u, func_08AB4FE0, Word, (Game &game)) {
     return func_08AB4EE8(game, g_08CFF928);
 }
 
-// Tail-calls 0x08C37B00(a0, (s16)a1).
-GT_FUNCTION(0x08AB5510u, func_08AB5510, Word, (Game &game, Ptr<Object_08AB5510> a0, u32 a1)) {
-    return func_08C37B00(game, a0, static_cast<u32>(static_cast<s32>(static_cast<s16>(a1))));
+// Tail-calls 0x08C37B00(object, (s16)value).
+GT_FUNCTION(0x08AB5510u, func_08AB5510, Word, (Game &game, Ptr<Object_08AB5510> object, u32 value)) {
+    return func_08C37B00(game, object, static_cast<u32>(static_cast<s32>(static_cast<s16>(value))));
 }
 
 // Tail-calls 0x08AB5558 with a0 = 1 and a1 = 0xFFFF; no arguments read.

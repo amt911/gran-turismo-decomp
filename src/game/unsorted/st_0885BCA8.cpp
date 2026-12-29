@@ -22,17 +22,17 @@ namespace gt::game {
 using namespace structured;
 using namespace st_0885BCA8;
 
-// Reads the 8-byte entry `index` (a1) of the table whose base word is at *table (a0), starting at +0x38: v0:v1.
-GT_FUNCTION(0x0885BCA8u, RaceOperator_get_series_course_code, DoubleWord, (Game &game, Ptr<Object_0885BCA8> table, u32 a1)) {
-    const u32 entry = table->f0 + a1 * 8u;
+// Reads the 8-byte entry `index` (index) of the table whose base word is at *table (a0), starting at +0x38: v0:v1.
+GT_FUNCTION(0x0885BCA8u, RaceOperator_get_series_course_code, DoubleWord, (Game &game, Ptr<Object_0885BCA8> table, u32 index)) {
+    const u32 entry = table->f0 + index * 8u;
     return pair(word(game, entry + 0x38u), word(game, entry + 0x3Cu));
 }
 
-// Clears the +0x78 word of *object (a0) and writes the byte flag (a1 & 0xFF) to +0x16; a nonzero flag clears +0x15 and
+// Clears the +0x78 word of *object (operator_object) and writes the byte flag (mode & 0xFF) to +0x16; a nonzero flag clears +0x15 and
 // sets +0x17 to 1, a zero flag clears +0x17. Returns the object pointer.
-GT_FUNCTION(0x0885BE34u, RaceOperator_set_replay_mode, Void, (Game &game, Ptr<Object_0885BE34> a0, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
-    const Ptr<Object_0885BE34_object> object = a0->f0;
+GT_FUNCTION(0x0885BE34u, RaceOperator_set_replay_mode, Void, (Game &game, Ptr<Object_0885BE34> operator_object, u32 mode)) {
+    const u32 flag = mode & 0xFFu;
+    const Ptr<Object_0885BE34_object> object = operator_object->f0;
     object->f78 = 0u;
     object->f16 = flag;
     if (flag != 0u) {
@@ -83,9 +83,9 @@ GT_FUNCTION(0x0885C2C8u, func_0885C2C8, Word, (Game &game, Ptr<Object_0885C2C8> 
     return 0u;
 }
 
-// Decrements the +0x30 word of *object (a0) when it is positive; returns the old value.
-GT_FUNCTION(0x0885C88Cu, func_0885C88C, Word, (Game &game, Ptr<Object_0885C88C> a0)) {
-    const Ptr<Object_0885C88C_object> object = a0->f0;
+// Decrements the +0x30 word of *object (member) when it is positive; returns the old value.
+GT_FUNCTION(0x0885C88Cu, func_0885C88C, Word, (Game &game, Ptr<Object_0885C88C> member)) {
+    const Ptr<Object_0885C88C_object> object = member->f0;
     const u32 value = object->f30;
     if (static_cast<s32>(value) > 0) object->f30 = value - 1u;
     return value;

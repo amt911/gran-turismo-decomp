@@ -104,7 +104,7 @@ GT_FUNCTION(0x08AD12B4u, func_08AD12B4, Void, (Game &game, Ptr<Object_08AD12B4> 
 }
 
 // Clamps two floats to a range, scales them to integers and passes them on.
-GT_FUNCTION(0x08AE0180u, func_08AE0180, Word, (Game &game, u32 a0, u32, u32, u32, u32, u32, u32, u32, float x, float y)) {
+GT_FUNCTION(0x08AE0180u, func_08AE0180, Word, (Game &game, u32 owner, u32, u32, u32, u32, u32, u32, u32, float x, float y)) {
     GT_FRAME(0x10u);
     float clamped_x = g_08CB6078;
     if (x < clamped_x) {
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08AE0180u, func_08AE0180, Word, (Game &game, u32 a0, u32, u32, u32
     const float scale = g_08CB6080;
     const u32 second = truncate_word(hot::psp_mul(clamped_y, scale));
     const u32 first = truncate_word(hot::psp_mul(clamped_x, scale));
-    return func_08AE006C(game, a0, first, second);
+    return func_08AE006C(game, owner, first, second);
 }
 
 GT_FUNCTION(0x08AE1FC4u, func_08AE1FC4, Word, (Game &game, float x, float y)) {

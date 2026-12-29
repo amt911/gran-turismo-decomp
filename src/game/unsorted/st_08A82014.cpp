@@ -28,8 +28,8 @@ GT_FUNCTION(0x08A82E3Cu, func_08A82E3C, Word, (Game &game)) {
 
 // Adds the virtual slot 0x40 of the object in `holder` (+0, checked) to the 64-bit field at self+0x18, builds a value object
 // from the sum through 0x08A83160 and assigns it to `target` (a1) with holder_reset, then destroys the temporary.
-GT_FUNCTION(0x08A833DCu, func_08A833DC, Word, (Game &game, Ptr<Object_08A833DC> self, u32 target, u32, Ptr<Object_08A833DC_3> a3)) {
-    const u32 object = a3->f0;
+GT_FUNCTION(0x08A833DCu, func_08A833DC, Word, (Game &game, Ptr<Object_08A833DC> self, u32 target, u32, Ptr<Object_08A833DC_3> holder)) {
+    const u32 object = holder->f0;
     const u32 low = self->f18;
     const u32 high = self->f1C;
     GT_FRAME(0x30u);

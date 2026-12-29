@@ -108,8 +108,8 @@ GT_FUNCTION(0x08B113B4u, func_08B113B4, Void, (Game &game)) {
 }
 
 // Constructor of the object at `self`: resets it like 08B11918 (0x08CD7CA8, sub-objects, 0x08B64654 tail).
-GT_FUNCTION(0x08B119F8u, func_08B119F8, Void, (Game &game, Ptr<Object_08B11830> a0)) {
-    reset_object_406(game, a0);
+GT_FUNCTION(0x08B119F8u, func_08B119F8, Void, (Game &game, Ptr<Object_08B11830> self)) {
+    reset_object_406(game, self);
 }
 
 } // namespace gt::game

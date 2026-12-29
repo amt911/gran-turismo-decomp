@@ -92,9 +92,9 @@ namespace gt::game {
 using namespace structured;
 using namespace st_0884AC2C;
 
-// Allocates a 0x28-byte object, constructs it from a2, a3, t0, t1 and hands it to 0x08A76AB4 with a0.
-static u32 build_object_016(Game &game, u32 slot, u32 a2, u32 a3, u32 a4, u32 a5) {
-    const u32 first = a2;
+// Allocates a 0x28-byte object, constructs it from value, a3, t0, t1 and hands it to 0x08A76AB4 with a0.
+static u32 build_object_016(Game &game, u32 slot, u32 value, u32 a3, u32 a4, u32 a5) {
+    const u32 first = value;
     const u32 second = a3;
     const u32 third = a4;
     const u32 fourth = a5;
@@ -105,22 +105,22 @@ static u32 build_object_016(Game &game, u32 slot, u32 a2, u32 a3, u32 a4, u32 a5
     return func_08A76AB4(game, slot, frame.at(0u));
 }
 
-// Builds a 0x28-byte object from a2, a3, t0, t1 and passes it to 0x08A76AB4 with the slot a0.
-GT_FUNCTION(0x0884CC98u, func_0884CC98, Word, (Game &game, u32 slot, u32, u32 a2, u32 a3, u32 a4, u32 a5)) {
-    return build_object_016(game, slot, a2, a3, a4, a5);
+// Builds a 0x28-byte object from the four values and passes it to 0x08A76AB4 with `slot`.
+GT_FUNCTION(0x0884CC98u, func_0884CC98, Word, (Game &game, u32 slot, u32, u32 first, u32 second, u32 third, u32 fourth)) {
+    return build_object_016(game, slot, first, second, third, fourth);
 }
 
-// Builds a 0x28-byte object from a2, a3, t0, t1 and passes it to 0x08A76AB4 with the slot a0.
-GT_FUNCTION(0x0884CD28u, func_0884CD28, Void, (Game &game, u32 slot, u32, u32 a2, u32 a3, u32 a4, u32 a5)) {
-    build_object_016(game, slot, a2, a3, a4, a5);
+// Builds a 0x28-byte object from four words and passes it to 0x08A76AB4 with the slot.
+GT_FUNCTION(0x0884CD28u, func_0884CD28, Void, (Game &game, u32 slot, u32, u32 first, u32 second, u32 third, u32 fourth)) {
+    build_object_016(game, slot, first, second, third, fourth);
 }
 
 // The 8 bytes at +0x80 of a looked-up record: with a2 > 0 copies them from the string the value object in *a3 gives,
 // else builds a value from them and stores it in *a0.
-GT_FUNCTION(0x0884EFACu, MCarDriverParameter_region, Void, (Game &game, u32 output, u32 a1, s32 mode, Ptr<Object_0884EFAC_3> source)) {
+GT_FUNCTION(0x0884EFACu, MCarDriverParameter_region, Void, (Game &game, u32 output, u32 script_context, s32 mode, Ptr<Object_0884EFAC_3> source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, holder, 0xCu);
-    func_0884D660(game, &holder, a1);
+    func_0884D660(game, &holder, script_context);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_0884D3D8(game, object);

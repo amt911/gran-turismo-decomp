@@ -22,9 +22,9 @@ using namespace structured;
 // Reference-counted pointer assignment: retains *other through 0x08B6085C(*other, 1), drops the old *self with
 // 0x08B60804(old, -1) and, when that answers 1 and old is non-null, releases it with 0x08B5CC1C/0x08B64654; then
 // *self = *other and returns self.
-GT_FUNCTION(0x08B5D1E0u, func_08B5D1E0, Word, (Game &game, Ptr<Object_08B5C450> a0, Ptr<Object_08B5D1E0_1> a1)) {
-    const Ptr<Object_08B5C450> self = a0;
-    const Ptr<Object_08B5D1E0_1> other = a1;
+GT_FUNCTION(0x08B5D1E0u, func_08B5D1E0, Word, (Game &game, Ptr<Object_08B5C450> value, Ptr<Object_08B5D1E0_1> source)) {
+    const Ptr<Object_08B5C450> self = value;
+    const Ptr<Object_08B5D1E0_1> other = source;
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     func_08B6085C(game, pointer_cast<Object_08B60804>(other->f0), 1u);
@@ -37,10 +37,10 @@ GT_FUNCTION(0x08B5D1E0u, func_08B5D1E0, Word, (Game &game, Ptr<Object_08B5C450> 
     return self;
 }
 
-// Drops a reference on the word *a0 with 0x08B60804(*a0, -1); when that answers 1 and the word is non-null, calls
+// Drops a reference on the word *self with 0x08B60804(*self, -1); when that answers 1 and the word is non-null, calls
 // 0x08B5CC1C and tail-calls 0x08B64654 with it.
-GT_FUNCTION(0x08B5D2BCu, func_08B5D2BC, Void, (Game &game, Ptr<Object_08B5D2BC> a0)) {
-    const Ptr<Object_08B5CC1C> pointer = a0->f0;
+GT_FUNCTION(0x08B5D2BCu, func_08B5D2BC, Void, (Game &game, Ptr<Object_08B5D2BC> self)) {
+    const Ptr<Object_08B5CC1C> pointer = self->f0;
     {
         GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
@@ -50,11 +50,11 @@ GT_FUNCTION(0x08B5D2BCu, func_08B5D2BC, Void, (Game &game, Ptr<Object_08B5D2BC> 
     func_08B64654(game, pointer);
 }
 
-// Calls 0x08B5D6B0(a0, a1, element) for every word of the zero-terminated list at a2.
-GT_FUNCTION(0x08B5D72Cu, func_08B5D72C, Void, (Game &game, Ptr<Object_08B5D3DC> a0, Ptr<Object_08B5D6B0_1> a1, Ptr<Object_08B5D72C_2> a2)) {
+// Calls 0x08B5D6B0(a0, a1, element) for every word of the zero-terminated list at element_list.
+GT_FUNCTION(0x08B5D72Cu, func_08B5D72C, Void, (Game &game, Ptr<Object_08B5D3DC> a0, Ptr<Object_08B5D6B0_1> a1, Ptr<Object_08B5D72C_2> element_list)) {
     const Ptr<Object_08B5D3DC> self = a0;
     const Ptr<Object_08B5D6B0_1> value = a1;
-    const Ptr<Object_08B5D72C_2> list = a2;
+    const Ptr<Object_08B5D72C_2> list = element_list;
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     u32 element = list->f0;
@@ -71,9 +71,9 @@ GT_FUNCTION(0x08B5D72Cu, func_08B5D72C, Void, (Game &game, Ptr<Object_08B5D3DC> 
 // replaces the word at 0x08D6E120 with it; builds a smart pointer at sp+4 with 0x08B5C4B0, runs 0x08B79794(0) when
 // 0x08C73E84 finds it unequal to 0x08CB57CC, releases the pointed block, then platform::cpu_resume_intr and 0x08B5C14C close and
 // returns self.
-GT_FUNCTION(0x08B5DF40u, func_08B5DF40, Word, (Game &game, Ptr<Object_08B5C14C> a0, Ptr<Object_08B5DF40_1> a1)) {
-    const Ptr<Object_08B5C14C> self = a0;
-    const Ptr<Object_08B5DF40_1> pointer = a1;
+GT_FUNCTION(0x08B5DF40u, func_08B5DF40, Word, (Game &game, Ptr<Object_08B5C14C> value, Ptr<Object_08B5DF40_1> source)) {
+    const Ptr<Object_08B5C14C> self = value;
+    const Ptr<Object_08B5DF40_1> pointer = source;
     GT_FRAME(0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
     func_08B5DE48(game);

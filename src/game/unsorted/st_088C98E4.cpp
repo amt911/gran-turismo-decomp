@@ -131,8 +131,8 @@ GT_FUNCTION(0x088CBE60u, func_088CBE60, Word, (Game &game)) {
 }
 
 // Passes on to 0x088CD208 with the third argument as the second.
-GT_FUNCTION(0x088CD2F4u, func_088CD2F4, Void, (Game &game, Ptr<Object_088CB414> a0, u32, Ptr<Object_088CB668_1> a2)) {
-    func_088CD208(game, a0, a2);
+GT_FUNCTION(0x088CD2F4u, func_088CD2F4, Void, (Game &game, Ptr<Object_088CB414> self, u32, Ptr<Object_088CB668_1> a2)) {
+    func_088CD208(game, self, a2);
 }
 
 // Copies what the virtual getters of the source (a1) answer into the record (a0): flags, numbers, a float and, for each
@@ -175,27 +175,27 @@ GT_FUNCTION(0x088CD9C8u, func_088CD9C8, Void, (Game &game, Ptr<Object_088CD9C8> 
     }
 }
 
-// The 64-bit field at +8 of the object at a0+4, 0 without one.
-GT_FUNCTION(0x088CE3CCu, func_088CE3CC, DoubleWord, (Game &game, Ptr<Object_088CE240> a0)) {
-    const Ptr<Object_088CE240_object> object = a0->f4;
+// The 64-bit field at +8 of the object at self+4, 0 without one.
+GT_FUNCTION(0x088CE3CCu, func_088CE3CC, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
+    const Ptr<Object_088CE240_object> object = self->f4;
     if (object == 0u) {
         return pair(0u, 0u);
     }
     return pair(object->f8, object->fC);
 }
 
-// The 64-bit field at +0x10 of the object at a0+4, 0 without one.
-GT_FUNCTION(0x088CE50Cu, func_088CE50C, DoubleWord, (Game &game, Ptr<Object_088CE240> a0)) {
-    const Ptr<Object_088CE240_object> object = a0->f4;
+// The 64-bit field at +0x10 of the object at self+4, 0 without one.
+GT_FUNCTION(0x088CE50Cu, func_088CE50C, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
+    const Ptr<Object_088CE240_object> object = self->f4;
     if (object == 0u) {
         return pair(0u, 0u);
     }
     return pair(object->f10, object->f14);
 }
 
-// The 64-bit field at +0x6C0 of the object at a0+4.
-GT_FUNCTION(0x088CE810u, func_088CE810, DoubleWord, (Game &game, Ptr<Object_08867D0C_1> a0)) {
-    const Ptr<Object_08865F04_2> object = a0->f4;
+// The 64-bit field at +0x6C0 of the object at self+4.
+GT_FUNCTION(0x088CE810u, func_088CE810, DoubleWord, (Game &game, Ptr<Object_08867D0C_1> self)) {
+    const Ptr<Object_08865F04_2> object = self->f4;
     return pair(word(game, object + 0x6C0u), word(game, object + 0x6C4u));
 }
 

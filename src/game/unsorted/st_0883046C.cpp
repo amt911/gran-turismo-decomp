@@ -198,13 +198,13 @@ GT_FUNCTION(0x088341ECu, MOrganizer_pauseHandleAvailable, Void, (Game &game, u32
 
 // When count (a2) > 0, hands the string made from the first argument of the list (a3) to 0x088350E4 of the current
 // record; when there is a second one of the class 0x088292D0 gives, it is assigned to the record's +0x7C.
-GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 a1, s32 count, Ptr<Object_088355B4_3> list)) {
+GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_088355B4_3> list)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     if (count <= 0) return;
-    func_088354AC(game, address_of(local_0), a1);
+    func_088354AC(game, address_of(local_0), source);
     func_08969244(game, address_of(local_4), address_of(list->f0));
     const Ptr<Object_088350E4> record = local_0;
     u32 name = local_4;

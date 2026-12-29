@@ -12,15 +12,15 @@ using namespace structured;
 
 namespace {
 
-// attribute_accessor for func_088537E0 only. The original's read path loads a1 with the word at sp+0 in the delay slot of
-// its `beq` at 0x088538B4 (slot 0x088538B8), which runs on both branches, so a1 at the final 0x08A5B9EC call (0x088538C4)
-// is that word whether or not 0x08A5BAD8 was called. attribute_accessor does not reload a1, so this copy does.
-u32 attribute_accessor_reload_a1(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 field) {
+// attribute_accessor for func_088537E0 only. The original's read path loads source with the word at sp+0 in the delay slot of
+// its `beq` at 0x088538B4 (slot 0x088538B8), which runs on both branches, so source at the final 0x08A5B9EC call (0x088538C4)
+// is that word whether or not 0x08A5BAD8 was called. attribute_accessor does not reload source, so this copy does.
+u32 attribute_accessor_reload_a1(Game &game, u32 text, u32 source, u32 count, u32 holder, u32 field) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    if (static_cast<s32>(a2) > 0) {
+    if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, a1);
+        func_088547C4(game, &handle, source);
         const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 middle = func_08854678(game, owner);
@@ -34,7 +34,7 @@ u32 attribute_accessor_reload_a1(Game &game, u32 text, u32 a1, u32 a2, u32 holde
         return value;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, a1);
+    func_088547C4(game, &handle, source);
     const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 middle = func_08854678(game, owner);
@@ -48,8 +48,8 @@ u32 attribute_accessor_reload_a1(Game &game, u32 text, u32 a1, u32 a2, u32 holde
 
 } // namespace
 
-GT_FUNCTION(0x088537E0u, func_088537E0, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_088537E0_3> holder)) {
-    return attribute_accessor_reload_a1(game, text, a1, a2, holder, 0x11Au);
+GT_FUNCTION(0x088537E0u, func_088537E0, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_088537E0_3> holder)) {
+    return attribute_accessor_reload_a1(game, text, source, count, holder, 0x11Au);
 }
 
 } // namespace gt::game

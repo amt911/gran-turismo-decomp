@@ -213,8 +213,8 @@ GT_FUNCTION(0x08896970u, func_08896970, Word, (Game &game, Ptr<Object_08895E74> 
 
 // Factory: kind = guest::type(key); if -1 returns 0; else calls table[kind] (table at self+4) with (word(self), key, a, b,
 // flag & 0xFF), and when that returns an object calls 0x08897470(object+0x20, key) and returns the object.
-GT_FUNCTION(0x08896CD8u, func_08896CD8, Word, (Game &game, Ptr<u32> self, Ptr<Object_0885C1D0_3> key, u32 a, u32 b, u32 a4)) {
-    const u32 flag = a4 & 0xFFu;
+GT_FUNCTION(0x08896CD8u, func_08896CD8, Word, (Game &game, Ptr<u32> self, Ptr<Object_0885C1D0_3> key, u32 a, u32 b, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     const u32 kind = CarDriverParameter_type(game, key);
     if (kind == 0xFFFFFFFFu) {

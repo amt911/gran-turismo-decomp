@@ -20,11 +20,11 @@ using namespace structured;
 
 namespace {
 
-u32 chained_lookup(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 spill) {
+u32 chained_lookup(Game &game, u32 self, u32 a1, u32 a2, u32 a3, u32 spill) {
     u32 result = data_08C8B264;
     GT_FRAME(0x20u);
     const u32 first = func_089363FC(game);
-    const u64 second = func_08932558(game, a0);
+    const u64 second = func_08932558(game, self);
     const u32 third = func_08936578(game, first, a1, static_cast<u32>(second), static_cast<u32>(second >> 32));
     const u32 fourth = func_089363FC(game);
     const u32 fifth = func_08936544(game, fourth, third, 0x27u, frame.at(0));
@@ -35,9 +35,9 @@ u32 chained_lookup(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 spill) {
     return result;
 }
 
-u32 indexed_store(Game &game, u32 a0, u32 index, u32 value, u32 a3, u32 lookup, u32 name, u32 limit, u32 flagged_table, u32 flagged_b, u32 flagged_c, u32 flagged_zero_result, bool halfword_store, u32 store_offset) {
+u32 indexed_store(Game &game, u32 owner, u32 index, u32 value, u32 lookup_extra, u32 lookup, u32 name, u32 limit, u32 flagged_table, u32 flagged_b, u32 flagged_c, u32 flagged_zero_result, bool halfword_store, u32 store_offset) {
     GT_FRAME(0x10u);
-    const u32 base = call_address(game, lookup, {a0, name, value, a3}).v0;
+    const u32 base = call_address(game, lookup, {owner, name, value, lookup_extra}).v0;
     if (base == 0u) return 0u;
     if (index < limit) {
         const u32 slot = halfword_store ? base + (index << 1) : base + (index << 2);
@@ -49,61 +49,61 @@ u32 indexed_store(Game &game, u32 a0, u32 index, u32 value, u32 a3, u32 lookup, 
         return slot;
     }
     if ((g_08CDFB3C->f0 & 1u) != 0u) {
-        // a0 = the global's pointer; t0 = index (the fifth argument).
+        // owner = the global's pointer; t0 = index (the fifth argument).
         return func_08AD83B8(game, g_08CDFB40->f0, flagged_table, flagged_b, flagged_c, index);
     }
     return flagged_zero_result;
 }
 
 // 08A94630 / 08A946C4 (the same code): fills the object's header from a source record, one call, and a tail call to 08B79A88
-// when the source's +0x14 is set; else v0 is 0.
+// when the source's +0x14 is set; else data_size is 0.
 u32 fill_from_record(Game &game, u32 self, u32 src) {
     u32 result = 0u;
     bool tail = false;
-    u32 t0 = 0u;
-    u32 t1 = 0u;
-    u32 t2 = 0u;
+    u32 copy_destination = 0u;
+    u32 copy_source = 0u;
+    u32 copy_size = 0u;
     {
         GT_FRAME(0x10u);
         func_08A782D8(game, self, src);
-        const u32 v0 = word(game, src + 0x1Cu);
+        const u32 data_size = word(game, src + 0x1Cu);
         const u32 x = word(game, src + 0x20u);
         put(game, self, methods_08CBE0E0);
         put(game, self + 0x14u, 0u);
-        put(game, self + 0x18u, v0);
-        put(game, self + 0x1Cu, v0);
+        put(game, self + 0x18u, data_size);
+        put(game, self + 0x1Cu, data_size);
         put(game, self + 0x20u, x);
-        if (v0 != 0u) {
-            const u32 r1 = static_cast<u32>(gt_libc_memalign(game, x, v0));
-            put(game, self + 0x14u, r1);
+        if (data_size != 0u) {
+            const u32 buffer = static_cast<u32>(gt_libc_memalign(game, x, data_size));
+            put(game, self + 0x14u, buffer);
             const u32 next = word(game, src + 0x14u);
             if (next != 0u) {
                 tail = true;
-                t0 = r1;
-                t1 = next;
-                t2 = word(game, src + 0x1Cu);
+                copy_destination = buffer;
+                copy_source = next;
+                copy_size = word(game, src + 0x1Cu);
             }
         }
     }
     if (tail) {
-        return gt_libc_memcpy(game, t0, t1, t2);
+        return gt_libc_memcpy(game, copy_destination, copy_source, copy_size);
     }
     return result;
 }
 
 } // namespace
 
-GT_FUNCTION(0x0893431Cu, func_0893431C, Word, (Game &game, u32 a0)) {
-    return chained_lookup(game, a0, 0u, 0u, 0u, 8u);
+GT_FUNCTION(0x0893431Cu, func_0893431C, Word, (Game &game, u32 self)) {
+    return chained_lookup(game, self, 0u, 0u, 0u, 8u);
 }
 
 // func_0893431C with other constants:
-GT_FUNCTION(0x0893603Cu, func_0893603C, Word, (Game &game, u32 a0)) {
-    return chained_lookup(game, a0, 0u, 0u, 0u, 0u);
+GT_FUNCTION(0x0893603Cu, func_0893603C, Word, (Game &game, u32 self)) {
+    return chained_lookup(game, self, 0u, 0u, 0u, 0u);
 }
 
-GT_FUNCTION(0x089360C8u, func_089360C8, Word, (Game &game, u32 a0)) {
-    return chained_lookup(game, a0, 0u, 0u, 0u, 4u);
+GT_FUNCTION(0x089360C8u, func_089360C8, Word, (Game &game, u32 self)) {
+    return chained_lookup(game, self, 0u, 0u, 0u, 4u);
 }
 
 GT_FUNCTION(0x08A94630u, func_08A94630, Word, (Game &game, Ptr<Object_08A94498> self, Ptr<Object_08A5D7F0_1> src)) {
@@ -114,17 +114,22 @@ GT_FUNCTION(0x08A946C4u, func_08A946C4, Word, (Game &game, Ptr<Object_08A94498> 
     return fill_from_record(game, self, src);
 }
 
-GT_FUNCTION(0x08ADBBD4u, func_08ADBBD4, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
-    return indexed_store(game, a0, a1, a2, a3, 0x08ADB278u, text_08C90E18, 4u, text_08C90D44, 0x255u, text_08C90E20, 0x08CE0000u, true, 0x19Cu);
+// stores the halfword `value` at `index` of the list that the lookup gives for `owner`
+GT_FUNCTION(0x08ADBBD4u, func_08ADBBD4, Word, (Game &game, u32 owner, u32 index, u32 value, u32 lookup_extra, u32, u32, u32, u32)) {
+    return indexed_store(game, owner, index, value, lookup_extra, 0x08ADB278u, text_08C90E18, 4u,
+                         text_08C90D44, 0x255u, text_08C90E20, 0x08CE0000u, true, 0x19Cu);
 }
 
-GT_FUNCTION(0x08AE0994u, func_08AE0994, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
-    return indexed_store(game, a0, a1, a2, a3, 0x08ADDCD4u, text_08C911B4, 8u, text_08C90FE4, 0x86Fu, text_08C911BC, 0x08CE0000u, false, 0xB0u);
+// stores the word `value` at `index` of the list that the lookup gives for `owner`
+GT_FUNCTION(0x08AE0994u, func_08AE0994, Word, (Game &game, u32 owner, u32 index, u32 value, u32 lookup_extra, u32, u32, u32, u32)) {
+    return indexed_store(game, owner, index, value, lookup_extra, 0x08ADDCD4u, text_08C911B4, 8u,
+                         text_08C90FE4, 0x86Fu, text_08C911BC, 0x08CE0000u, false, 0xB0u);
 }
 
 // func_08ADBBD4 with other constants:
-GT_FUNCTION(0x08AE1930u, func_08AE1930, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32)) {
-    return indexed_store(game, a0, a1, a2, a3, 0x08ADDCD4u, text_08C91318, 4u, text_08C90FE4, 0xA2Bu, text_08C911BC, 0x08CE0000u, true, 0xA8u);
+GT_FUNCTION(0x08AE1930u, func_08AE1930, Word, (Game &game, u32 owner, u32 index, u32 value, u32 lookup_extra, u32, u32, u32, u32)) {
+    return indexed_store(game, owner, index, value, lookup_extra, 0x08ADDCD4u, text_08C91318, 4u,
+                         text_08C90FE4, 0xA2Bu, text_08C911BC, 0x08CE0000u, true, 0xA8u);
 }
 
 } // namespace gt::game

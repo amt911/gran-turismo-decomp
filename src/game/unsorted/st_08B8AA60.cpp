@@ -257,18 +257,18 @@ GT_FUNCTION(0x08B8F680u, func_08B8F680, Void, (Game &game, Ptr<Object_08B8F680> 
 }
 
 // Uninitialized copy of the 16-byte entries (two shared pointers) [first, last) to argument 2; returns the end of the copy.
-GT_FUNCTION(0x08B8F7A0u, func_08B8F7A0, Word, (Game &game, u32 a0, u32 a1, Ptr<Object_08B8F680> a2)) {
-    return copy_shared_entries_137(game.rt, game.ctx, a0, a1, a2);
+GT_FUNCTION(0x08B8F7A0u, func_08B8F7A0, Word, (Game &game, u32 a0, u32 last, Ptr<Object_08B8F680> destination)) {
+    return copy_shared_entries_137(game.rt, game.ctx, a0, last, destination);
 }
 
 // Uninitialized copy of the 16-byte entries (two shared pointers) [first, last) to argument 2; returns the end of the copy.
-GT_FUNCTION(0x08B8FFA8u, func_08B8FFA8, Void, (Game &game, Ptr<Object_088E884C_1> a0, Ptr<Object_08B8F680> a1, u32 a2)) {
-    (void)(copy_shared_entries_137(game.rt, game.ctx, a0, a1, a2));
+GT_FUNCTION(0x08B8FFA8u, func_08B8FFA8, Void, (Game &game, Ptr<Object_088E884C_1> a0, Ptr<Object_08B8F680> last, u32 destination)) {
+    (void)(copy_shared_entries_137(game.rt, game.ctx, a0, last, destination));
 }
 
 // Uninitialized copy of the 16-byte entries (two shared pointers) [first, last) to argument 2; returns the end of the copy.
-GT_FUNCTION(0x08B9045Cu, func_08B9045C, Void, (Game &game, u32 a0, u32 a1, u32 a2)) {
-    (void)(copy_shared_entries_137(game.rt, game.ctx, a0, a1, a2));
+GT_FUNCTION(0x08B9045Cu, func_08B9045C, Void, (Game &game, u32 a0, u32 last, u32 destination)) {
+    (void)(copy_shared_entries_137(game.rt, game.ctx, a0, last, destination));
 }
 
 } // namespace gt::game

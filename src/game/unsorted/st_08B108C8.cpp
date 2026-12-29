@@ -58,9 +58,9 @@ GT_FUNCTION(0x08B12570u, func_08B12570, Word, (Game &game)) {
     return func_08B12490(game, 1u, 0xFFFFu);
 }
 
-// Puts value + 1 (value = a0) in a local that 0x08B12268 gets by address, and returns that local plus the call's result.
-GT_FUNCTION(0x08B1257Cu, func_08B1257C, Word, (Game &game, Ptr<Object_08B1257C> a0)) {
-    const u32 next = a0 + 1u;
+// Puts value + 1 (value = node) in a local that 0x08B12268 gets by address, and returns that local plus the call's result.
+GT_FUNCTION(0x08B1257Cu, func_08B1257C, Word, (Game &game, Ptr<Object_08B1257C> node)) {
+    const u32 next = node + 1u;
     GT_FRAME(0x20u);
     put(game, frame.at(0u), next);
     const u32 result = func_08B12268(game, frame.at(0u));

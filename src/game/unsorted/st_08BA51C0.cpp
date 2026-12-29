@@ -55,9 +55,9 @@ static void fill_pairs_140(Game &game, u32 first, u32 last, u32 source) {
     }
 }
 
-// Copy-constructs the pairs of [a0, a1) at a2 (a null cursor skips the record) and returns the cursor past the last one.
-static u32 copy_construct_pairs_140(Game &game, u32 a0, u32 end, u32 destination) {
-    for (u32 source = a0; source != end; source += 8u, destination += 8u) {
+// Copy-constructs the pairs of [value, a1) at a2 (a null cursor skips the record) and returns the cursor past the last one.
+static u32 copy_construct_pairs_140(Game &game, u32 value, u32 end, u32 destination) {
+    for (u32 source = value; source != end; source += 8u, destination += 8u) {
         if (destination == 0u) continue;
         put(game, destination, word(game, source));
         const u32 block = word(game, source + 4u);
@@ -149,34 +149,34 @@ GT_FUNCTION(0x08BA7880u, func_08BA7880, Void, (Game &game, Ptr<Object_08BA76B8_1
     fill_pairs_140(game, first, last, source);
 }
 
-// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
-GT_FUNCTION(0x08BA7F84u, func_08BA7F84, Word, (Game &game, u32 a0, u32 end, Ptr<Object_08BA76B8> destination)) {
-    return copy_construct_pairs_140(game, a0, end, destination);
+// Copy-constructs the shared pairs of [value, a1) at a2; returns the end of the copy.
+GT_FUNCTION(0x08BA7F84u, func_08BA7F84, Word, (Game &game, u32 value, u32 end, Ptr<Object_08BA76B8> destination)) {
+    return copy_construct_pairs_140(game, value, end, destination);
 }
 
-// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
-GT_FUNCTION(0x08BA8074u, func_08BA8074, Void, (Game &game, u32 a0, u32 end, Ptr<Object_08BA8074_2> destination)) {
-    copy_construct_pairs_140(game, a0, end, destination);
+// Copy-constructs the shared pairs of [value, a1) at a2; returns the end of the copy.
+GT_FUNCTION(0x08BA8074u, func_08BA8074, Void, (Game &game, u32 value, u32 end, Ptr<Object_08BA8074_2> destination)) {
+    copy_construct_pairs_140(game, value, end, destination);
 }
 
-// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
-GT_FUNCTION(0x08BA9158u, func_08BA9158, Word, (Game &game, u32 a0, u32 end, Ptr<Object_08BA8D90> destination)) {
-    return copy_construct_pairs_140(game, a0, end, destination);
+// Copy-constructs the shared pairs of [value, a1) at a2; returns the end of the copy.
+GT_FUNCTION(0x08BA9158u, func_08BA9158, Word, (Game &game, u32 value, u32 end, Ptr<Object_08BA8D90> destination)) {
+    return copy_construct_pairs_140(game, value, end, destination);
 }
 
-// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
-GT_FUNCTION(0x08BA91A8u, func_08BA91A8, Void, (Game &game, u32 a0, Ptr<Object_08BA8D90_1> end, Ptr<Object_08BA8D90_1> destination)) {
-    copy_construct_pairs_140(game, a0, end, destination);
+// Copy-constructs the shared pairs of [value, a1) at a2; returns the end of the copy.
+GT_FUNCTION(0x08BA91A8u, func_08BA91A8, Void, (Game &game, u32 value, Ptr<Object_08BA8D90_1> end, Ptr<Object_08BA8D90_1> destination)) {
+    copy_construct_pairs_140(game, value, end, destination);
 }
 
-// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
-GT_FUNCTION(0x08BA9248u, func_08BA9248, Void, (Game &game, u32 a0, u32 end, Ptr<Object_08BA8074_2> destination)) {
-    copy_construct_pairs_140(game, a0, end, destination);
+// Copy-constructs the shared pairs of [value, a1) at a2; returns the end of the copy.
+GT_FUNCTION(0x08BA9248u, func_08BA9248, Void, (Game &game, u32 value, u32 end, Ptr<Object_08BA8074_2> destination)) {
+    copy_construct_pairs_140(game, value, end, destination);
 }
 
-// Copy-constructs the shared pairs of [a0, a1) at a2; returns the end of the copy.
-GT_FUNCTION(0x08BA92E8u, func_08BA92E8, Word, (Game &game, u32 a0, u32 end, Ptr<Object_08BA8074_2> destination)) {
-    return copy_construct_pairs_140(game, a0, end, destination);
+// Copy-constructs the shared pairs of [value, a1) at a2; returns the end of the copy.
+GT_FUNCTION(0x08BA92E8u, func_08BA92E8, Word, (Game &game, u32 value, u32 end, Ptr<Object_08BA8074_2> destination)) {
+    return copy_construct_pairs_140(game, value, end, destination);
 }
 
 } // namespace gt::game

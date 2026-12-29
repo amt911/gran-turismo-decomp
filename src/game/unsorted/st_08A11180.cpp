@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A11180u, func_08A11180, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Event handler: when a2 is 2, builds three holders from a3, stores the first field into the target's +0x1C and swaps
 // the target's weak handle at +0x20.
-GT_FUNCTION(0x08A11A98u, func_08A11A98, Word, (Game &game, u32, u32 a1, u32 kind, Ptr<Object_08A11A98_3> source)) {
+GT_FUNCTION(0x08A11A98u, func_08A11A98, Word, (Game &game, u32, u32 target_reference, u32 kind, Ptr<Object_08A11A98_3> source)) {
     GT_FRAME(0x30u);
     if (kind != 2u) {
         return 2u;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A11A98u, func_08A11A98, Word, (Game &game, u32, u32 a1, u32 kind
     GT_LOCAL(u32, target_holder, 0u);
     GT_LOCAL(u32, value_holder, 4u);
     GT_LOCAL(u32, handle_holder, 8u);
-    func_08A11A58(game, address_of(target_holder), a1);
+    func_08A11A58(game, address_of(target_holder), target_reference);
     func_089AB370(game, &value_holder, pointer_cast<Object_089AB2C4_1>(source));
     func_08969244(game, address_of(handle_holder), address_of(source->f4));
 
@@ -272,10 +272,10 @@ GT_FUNCTION(0x08A12E88u, func_08A12E88, Void, (Game &game, Ptr<Object_08A12AE0> 
     func_08ACCF90(game, ring_area, 0x80u, 0u, 0x2000u);
 }
 
-// Sets the flag byte (a1) at +0x1F4 of the object in a0, clearing +0x1F5 with it, between 0x08B34888 and 0x08B34B24 on
+// Sets the flag byte (flag_word) at +0x1F4 of the object in a0, clearing +0x1F5 with it, between 0x08B34888 and 0x08B34B24 on
 // its member at +0x10.
-GT_FUNCTION(0x08A13604u, func_08A13604, Void, (Game &game, Ptr<Object_08A13604> self, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x08A13604u, func_08A13604, Void, (Game &game, Ptr<Object_08A13604> self, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08ACD404_1> guard = address_of(self->f10);
     {
         GT_FRAME(0x10u);

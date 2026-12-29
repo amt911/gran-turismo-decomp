@@ -208,11 +208,11 @@ GT_FUNCTION(0x08A21AF8u, func_08A21AF8, Word, (Game &game, Ptr<Object_08808D54> 
 
 // With a count (a2) above 0, gets an object through 0x08A21818 and hands it (0x08A215F0) the text made by virtual +0xC of
 // the object at *a3.
-GT_FUNCTION(0x08A21D5Cu, func_08A21D5C, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08A21D5C_3> handle)) {
+GT_FUNCTION(0x08A21D5Cu, func_08A21D5C, Void, (Game &game, u32, u32 object_reference, u32 count, Ptr<Object_08A21D5C_3> handle)) {
     GT_FRAME(0x20u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, holder, 4u);
-    func_08A21818(game, &holder, a1);
+    func_08A21818(game, &holder, object_reference);
     const Ptr<Object_08A21D5C_source> source = handle->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A21D5C_vtable> vtable = source->f0;

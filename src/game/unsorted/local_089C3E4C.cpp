@@ -81,10 +81,9 @@ GT_FUNCTION(0x089C3E4Cu, func_089C3E4C, Void, (Game &game, Ptr<Object_089C3E4C> 
         }
     }
     // The nine values go transposed into the matrix the object points at (+0xC).
-    Ptr<u32> destination = 0u;
     for (u32 row = 0u; row < 3u; ++row) {
         for (u32 column = 0u; column < 3u; ++column) {
-            destination = self->fC + row * 4u + column * 0xCu;
+            Ptr<u32> destination = self->fC + row * 4u + column * 0xCu;
             *destination = word(game, values + (row * 3u + column) * 4u);
         }
     }
@@ -93,8 +92,8 @@ GT_FUNCTION(0x089C3E4Cu, func_089C3E4C, Void, (Game &game, Ptr<Object_089C3E4C> 
 }
 
 // ---- 0x089C9F24 ----
-GT_FUNCTION(0x089C9F24u, func_089C9F24, Word, (Game &game, Ptr<Object_089C4FD4> self, Ptr<Object_089C9F24_1> holder, u32 source, u32 a3)) {
-    const u32 flag = a3 & 0xFFu;
+GT_FUNCTION(0x089C9F24u, func_089C9F24, Word, (Game &game, Ptr<Object_089C4FD4> self, Ptr<Object_089C9F24_1> holder, u32 source, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_8, 8u);
     // The holder's word, asserting when it is null.

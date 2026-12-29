@@ -73,11 +73,9 @@ GT_FUNCTION(0x0898D81Cu, func_0898D81C, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x0898D824u, func_0898D824, Word, (Game &game)) {
-    u32 result = 0u;
-    u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08A9212C(game); result = answer;
-    g_08CF4370 = answer;
+    const u32 result = func_08A9212C(game);
+    g_08CF4370 = result;
     return result;
 }
 
@@ -87,33 +85,33 @@ GT_FUNCTION(0x0898D848u, func_0898D848, Word, (Game &game)) {
 }
 
 // 0x0898D854: available = word(a0+0x4A8) - word(a0+0x4BC) - word(a0+0x4AC); not positive returns 0. Otherwise the
-// cursor at +0x4BC advances by a1 when a1 is below that, or to the end otherwise, the flag byte at +0x4C0 becomes 1
+// cursor at +0x4BC advances by amount when amount is below that, or to the end otherwise, the flag byte at +0x4C0 becomes 1
 // and the function returns 1.
-GT_FUNCTION(0x0898D854u, func_0898D854, Word, (Game &game, Ptr<Object_0898D854> object, u32 a1)) {
+GT_FUNCTION(0x0898D854u, func_0898D854, Word, (Game &game, Ptr<Object_0898D854> object, u32 amount)) {
     const u32 begin = object->f4BC;
     const s32 available = static_cast<s32>(object->f4A8 - begin - object->f4AC);
     if (available <= 0) {
         return 0u;
     }
-    const bool fits = static_cast<s32>(a1) < available;
-    object->f4BC = fits ? begin + a1 : begin + static_cast<u32>(available);
+    const bool fits = static_cast<s32>(amount) < available;
+    object->f4BC = fits ? begin + amount : begin + static_cast<u32>(available);
     object->f4C0 = 1u;
     return 1u;
 }
 
-// Decrements the count at a0+0x4BC by a1 while the flag byte at a0+0x4C0 is set; clears both when the
+// Decrements the count at self+0x4BC by amount while the flag byte at self+0x4C0 is set; clears both when the
 // count reaches zero. Returns 1 when the count was decremented, else 0.
-GT_FUNCTION(0x0898D8A0u, func_0898D8A0, Word, (Game &game, Ptr<Object_0898D854> a0, u32 a1)) {
+GT_FUNCTION(0x0898D8A0u, func_0898D8A0, Word, (Game &game, Ptr<Object_0898D854> self, u32 amount)) {
     u32 result = 0u;
-    if (a0->f4C0 != 0u) {
-        const u32 count = a0->f4BC;
-        const u32 remaining = count - a1;
+    if (self->f4C0 != 0u) {
+        const u32 count = self->f4BC;
+        const u32 remaining = count - amount;
         if (static_cast<s32>(count) > 0) {
-            a0->f4BC = remaining;
+            self->f4BC = remaining;
             result = 1u;
             if (static_cast<s32>(remaining) <= 0) {
-                a0->f4C0 = 0u;
-                a0->f4BC = 0u;
+                self->f4C0 = 0u;
+                self->f4BC = 0u;
             }
         }
     }
@@ -149,10 +147,10 @@ GT_FUNCTION(0x0898D910u, func_0898D910, Word, (Game &game, Ptr<Object_0898D854> 
     return answer;
 }
 
-// 0x0898D9E8: adds a3 to the accumulator at a1, subtracting a2 once when the sum is not below a2 and clamping
+// 0x0898D9E8: adds increment to the accumulator at a1, subtracting a2 once when the sum is not below a2 and clamping
 // a negative result by adding a2; v0 = 1 when the sum was below a2, 0 otherwise.
-GT_FUNCTION(0x0898D9E8u, func_0898D9E8, Void, (Game &game, Ptr<Object_0898D854>, Ptr<Object_0898D9E8_1> address, u32 modulus, u32 a3)) {
-    u32 value = address->f0 + a3;
+GT_FUNCTION(0x0898D9E8u, func_0898D9E8, Void, (Game &game, Ptr<Object_0898D854>, Ptr<Object_0898D9E8_1> address, u32 modulus, u32 increment)) {
+    u32 value = address->f0 + increment;
     const bool below = static_cast<s32>(value) < static_cast<s32>(modulus);
     address->f0 = value;
     if (!below) {
@@ -227,20 +225,20 @@ GT_FUNCTION(0x0898E1B0u, func_0898E1B0, Word, (Game &game, u32 self, u32 handle)
     return func_0898E0C4(game, self, handle);
 }
 
-GT_FUNCTION(0x0898E1F0u, func_0898E1F0, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_0899538C(game, a0, a1);
+GT_FUNCTION(0x0898E1F0u, func_0898E1F0, Word, (Game &game, u32 target, u32 source)) {
+    return func_0899538C(game, target, source);
 }
 
-GT_FUNCTION(0x0898E1F8u, func_0898E1F8, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_0899538C(game, a0, a1);
+GT_FUNCTION(0x0898E1F8u, func_0898E1F8, Word, (Game &game, u32 target, u32 source)) {
+    return func_0899538C(game, target, source);
 }
 
-GT_FUNCTION(0x0898E200u, func_0898E200, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_0899537C(game, a0, a1);
+GT_FUNCTION(0x0898E200u, func_0898E200, Word, (Game &game, u32 target, u32 source)) {
+    return func_0899537C(game, target, source);
 }
 
-GT_FUNCTION(0x0898E208u, func_0898E208, Word, (Game &game, u32 a0, u32 a1)) {
-    return func_0899537C(game, a0, a1);
+GT_FUNCTION(0x0898E208u, func_0898E208, Word, (Game &game, u32 target, u32 source)) {
+    return func_0899537C(game, target, source);
 }
 
 // func_0898E268(self, source): the string at self+0x12C is assigned from a frame temporary, built by func_08A399C0(temp,
@@ -261,13 +259,13 @@ GT_FUNCTION(0x0898E268u, func_0898E268, Void, (Game &game, u32 self, Ptr<u32> so
     gt_core_holder_destroy(game, &local_0);
 }
 
-// 0x0898E358 (a0 = an out record, a1 = unused, a2 unused, a3 = a pointer to an object): 0x0898E170(&temporary),
+// 0x0898E358 (a0 = an out record, source = unused, a2 unused, a3 = a pointer to an object): 0x0898E170(&temporary),
 // 0x0898D8D4(temporary, object's virtual at +0x3C), released, then the result through 0x08A85B1C into a stack slot given to a0.
-GT_FUNCTION(0x0898E358u, MTextBoxFace_scroll, Word, (Game &game, u32 out, u32 a1, u32, Ptr<Object_0898E358_3> object_pointer)) {
+GT_FUNCTION(0x0898E358u, MTextBoxFace_scroll, Word, (Game &game, u32 out, u32 source, u32, Ptr<Object_0898E358_3> object_pointer)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, slot, 4u);
-    func_0898E170(game, address_of(slot), a1);
+    func_0898E170(game, address_of(slot), source);
     const Ptr<Object_0898D854> temporary = slot;
     if (temporary == 0u) gt_core_null_object_check(game);
     const u32 object = object_pointer->f0;
@@ -280,10 +278,10 @@ GT_FUNCTION(0x0898E358u, MTextBoxFace_scroll, Word, (Game &game, u32 out, u32 a1
     return gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x0898E41Cu, func_0898E41C, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x0898E41Cu, func_0898E41C, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_0898E170(game, address_of(local_0), a1);
+    func_0898E170(game, address_of(local_0), source);
     const Ptr<Object_0898E41C_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     if (destination != object + 0x12Cu)
@@ -291,14 +289,14 @@ GT_FUNCTION(0x0898E41Cu, func_0898E41C, Word, (Game &game, u32 destination, u32 
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// 0x0898F454 (a0 = the output string, a1 unused, a2 = a count, a3 = pointer to the source object): the 0x08981620 shape, but
+// 0x0898F454 (a0 = the output string, key unused, a2 = a count, a3 = pointer to the source object): the 0x08981620 shape, but
 // the looked-up object's field block sits at +0x130 (the flag byte at +0x1F4, the floats at +0x1EC and +0x170), so it is
 // written out instead of going through update_float_field.
-GT_FUNCTION(0x0898F454u, func_0898F454, Word, (Game &game, u32 out, u32 a1, u32 count, Ptr<Object_0898F454_3> source)) {
+GT_FUNCTION(0x0898F454u, func_0898F454, Word, (Game &game, u32 out, u32 key, u32 count, Ptr<Object_0898F454_3> source)) {
     GT_FRAME(0x20u);
     if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 0u);
-        func_0898E170(game, address_of(handle), a1);
+        func_0898E170(game, address_of(handle), key);
         const Ptr<Object_0898F454_holder> holder = handle;
         if (holder == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0898F454_object> object = source->f0;
@@ -311,14 +309,14 @@ GT_FUNCTION(0x0898F454u, func_0898F454, Word, (Game &game, u32 out, u32 a1, u32 
         return gt_core_holder_destroy(game, &handle);
     }
     GT_LOCAL(u32, handle, 4u);
-    func_0898E170(game, address_of(handle), a1);
+    func_0898E170(game, address_of(handle), key);
     const Ptr<Object_0898F454_object_v2> object = handle;
     if (object == 0u) gt_core_null_object_check(game);
     const float value = object->f1EC;
     GT_LOCAL(u32, text, 8u);
     adhoc_new_float_object(game, address_of(text), value);
-    // The original loads a1 = the temporary's word in the `beq` delay slot, so it holds that value at the next call
-    // whether or not the assignment runs (its $a1 is not the previous callee's anymore); the decompiled side has to
+    // The original loads key = the temporary's word in the `beq` delay slot, so it holds that value at the next call
+    // whether or not the assignment runs (its $key is not the previous callee's anymore); the decompiled side has to
     // set it the same way, before the branch.
     const u32 appended = text;
     if (out != address_of(text)) gt_core_holder_reset(game, out, appended);

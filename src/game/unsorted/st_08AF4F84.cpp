@@ -20,8 +20,8 @@ GT_FUNCTION(0x08AF4F84u, func_08AF4F84, Word, (Game &game)) {
 }
 
 // Returns 1 when the word at +0 is the tag "3SXT" or "3SXt" (0x54585333 / 0x74585333), else 0.
-GT_FUNCTION(0x08AF6CE8u, func_08AF6CE8, Word, (Game &game, Ptr<Object_08AF6CE8> a0)) {
-    const u32 tag = a0->f0;
+GT_FUNCTION(0x08AF6CE8u, func_08AF6CE8, Word, (Game &game, Ptr<Object_08AF6CE8> self)) {
+    const u32 tag = self->f0;
     return ((tag + 0xABA7ACCDu) == 0u ? 1u : 0u) | ((tag + 0x8BA7ACCDu) == 0u ? 1u : 0u);
 }
 

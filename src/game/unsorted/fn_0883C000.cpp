@@ -30,16 +30,16 @@ GT_FUNCTION(0x0883D8C8u, MSpecDB_getCarYear, Void, (Game &game, u32 destination,
     }
 }
 
-GT_FUNCTION(0x0883DA48u, MSpecDB_CarCode32ToCarCode64, Void, (Game &game, u32 self, u32 a1, Ptr<Object_0883DA48_2> a2)) {
-    if (static_cast<s32>(a1) <= 0) return;
+GT_FUNCTION(0x0883DA48u, MSpecDB_CarCode32ToCarCode64, Void, (Game &game, u32 self, u32 count, Ptr<Object_0883DA48_2> arguments)) {
+    if (static_cast<s32>(count) <= 0) return;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_0883DA48_object> object = a2->f0;
+    const Ptr<Object_0883DA48_object> object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0883DA48_table> table = object->f0;
     const u32 raw = call_pointer(game, table->f3C, {object}).v0;
     const u64 value = SpecDB_car_code_32_to_64(game, raw);
-    adhoc_new_long_object(game, &local_0, a1, static_cast<u32>(value), static_cast<u32>(value >> 32));
+    adhoc_new_long_object(game, &local_0, count, static_cast<u32>(value), static_cast<u32>(value >> 32));
     if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
     gt_core_holder_destroy(game, &local_0);
 }
@@ -81,16 +81,16 @@ GT_FUNCTION(0x0883E3E0u, MSpecDB_getCourseLabelList, Word, (Game &game, u32 obje
     return gt_core_holder_destroy(game, &handle);
 }
 
-GT_FUNCTION(0x0883E924u, MSpecDB_CourseCode32ToCourseCode64, Void, (Game &game, u32 self, u32 a1, Ptr<Object_0883E924_2> a2)) {
-    if (static_cast<s32>(a1) <= 0) return;
+GT_FUNCTION(0x0883E924u, MSpecDB_CourseCode32ToCourseCode64, Void, (Game &game, u32 self, u32 count, Ptr<Object_0883E924_2> arguments)) {
+    if (static_cast<s32>(count) <= 0) return;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_0883E924_object> object = a2->f0;
+    const Ptr<Object_0883E924_object> object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0883E924_table> table = object->f0;
     const u32 raw = call_pointer(game, table->f3C, {object}).v0;
     const u64 value = SpecDB_course_code_32_to_64(game, raw);
-    adhoc_new_long_object(game, &local_0, a1, static_cast<u32>(value), static_cast<u32>(value >> 32));
+    adhoc_new_long_object(game, &local_0, count, static_cast<u32>(value), static_cast<u32>(value >> 32));
     if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
     gt_core_holder_destroy(game, &local_0);
 }

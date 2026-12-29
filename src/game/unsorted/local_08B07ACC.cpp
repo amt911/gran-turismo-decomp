@@ -23,9 +23,9 @@ float psp_div(float a, float b) {
 
 } // namespace
 
-GT_FUNCTION(0x08B07ACCu, func_08B07ACC, Void, (Game &game, Ptr<Object_089AFA10_2> self, Ptr<Object_08AFD994_1> record, Ptr<s16> list, float f0)) {
-    float kept_f21 = 0.0f;
-    float kept_f20 = 0.0f;
+GT_FUNCTION(0x08B07ACCu, func_08B07ACC, Void, (Game &game, Ptr<Object_089AFA10_2> self, Ptr<Object_08AFD994_1> record, Ptr<s16> list, float scale_divisor)) {
+    float saved_float_high = 0.0f;
+    float saved_float_low = 0.0f;
     GT_FRAME(0xF0u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -50,13 +50,13 @@ GT_FUNCTION(0x08B07ACCu, func_08B07ACC, Void, (Game &game, Ptr<Object_089AFA10_2
     GT_LOCAL(u32, local_54, 0x54u);
     GT_LOCAL(u32, local_58, 0x58u);
     GT_LOCAL(u32, local_5C, 0x5Cu);
-    const float scale = psp_div(1.0f, f0);
+    const float scale = psp_div(1.0f, scale_divisor);
     const float step = hot::psp_mul(scale, self->f4C);
     const s32 limit = signed_of(((static_cast<u32>(signed_of((self->f4 - self->f0)) >> 4)) * 0xB6DB6DB7u) - 6u);
     // The prologue's float spills are ordinary stores (the memory check at a call compares them): f21 and f20 are
     // saved before the body renames them.
-    put_float(game, frame.at(0xE4u), kept_f21);
-    put_float(game, frame.at(0xE0u), kept_f20);
+    put_float(game, frame.at(0xE4u), saved_float_high);
+    put_float(game, frame.at(0xE0u), saved_float_low);
     self->f34 = 0u;
     self->f38 = 0u;
     self->f3C = 0u;

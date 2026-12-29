@@ -21,36 +21,36 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08B6D6B4;
 
-// (a, b, c, d): stores the four words in the frame, converts (a, b) into sp + 0x10 and (c, d) into sp + 0x28 with
-// 0x08B72314, flips sp + 0x2C, combines the two with 0x08B70F70 into sp + 0x40 and hands the result to 0x08B72030.
-GT_FUNCTION(0x08B712B0u, func_08B712B0, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
+// The first double minus the second, each given as two words: unpacks both with 0x08B72314, flips the sign of the second,
+// adds them with 0x08B70F70 and packs the result with 0x08B72030.
+GT_FUNCTION(0x08B712B0u, func_08B712B0, DoubleWord, (Game &game, u32 first_low, u32 first_high, u32 second_low, u32 second_high)) {
     GT_FRAME(0x70u);
     GT_LOCAL(Object_08B72314, local_0, 0u);
     GT_LOCAL(Object_08B72314, local_8, 8u);
     GT_LOCAL(Object_08B70F70, local_10, 0x10u);
     GT_LOCAL(Object_08B70F70, local_28, 0x28u);
     GT_LOCAL(Object_08B70F70, local_40, 0x40u);
-    local_0.f0 = a0;
-    local_0.f4 = a1;
-    local_8.f0 = a2;
-    local_8.f4 = a3;
+    local_0.f0 = first_low;
+    local_0.f4 = first_high;
+    local_8.f0 = second_low;
+    local_8.f4 = second_high;
     func_08B72314(game, &local_0, pointer_cast<Object_08B72314_1>(&local_10));
     func_08B72314(game, &local_8, pointer_cast<Object_08B72314_1>(&local_28));
     local_28.f4 = local_28.f4 ^ 1u;
-    const Ptr<Object_08B70F70> result = func_08B70F70(game, &local_10, &local_28, &local_40);
-    return func_08B72030(game, result);
+    const Ptr<Object_08B70F70> difference = func_08B70F70(game, &local_10, &local_28, &local_40);
+    return func_08B72030(game, difference);
 }
 
-// Builds a 0x20-byte record at sp (a0, a1, a2, t0, t1 in the words at +0, +4, +8, +0x10, +0x14) and passes it to 0x08B72030.
-GT_FUNCTION(0x08B71E98u, func_08B71E98, DoubleWord, (Game &game, u32 a0, u32 a1, u32 a2, u32, u32 a4, u32 a5)) {
+// Builds a 0x20-byte record on the stack (the words at +0, +4, +8, +0x10, +0x14) and passes it to 0x08B72030.
+GT_FUNCTION(0x08B71E98u, func_08B71E98, DoubleWord, (Game &game, u32 word_0, u32 word_4, u32 word_8, u32, u32 word_10, u32 word_14)) {
     GT_FRAME(0x30u);
-    GT_LOCAL(Object_08B70F70, local_0, 0u);
-    local_0.f0 = a0;
-    local_0.f4 = a1;
-    local_0.f8 = a2;
-    local_0.f10 = a4;
-    local_0.f14 = a5;
-    return func_08B72030(game, &local_0);
+    GT_LOCAL(Object_08B70F70, record, 0u);
+    record.f0 = word_0;
+    record.f4 = word_4;
+    record.f8 = word_8;
+    record.f10 = word_10;
+    record.f14 = word_14;
+    return func_08B72030(game, &record);
 }
 
 // (record, out): clears a 0x4E8-byte frame buffer with memset, sets the buffer's +0x4D0 to record + 1, runs 0x08B7394C on

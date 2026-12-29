@@ -17,9 +17,9 @@ namespace gt::game {
 using namespace structured;
 
 // Counts the entries of an 8-byte-stride list: the word at +4 of each entry, up to the first that is zero.
-GT_FUNCTION(0x08B208C8u, func_08B208C8, Word, (Game &game, Ptr<Object_08B208C8> a0)) {
+GT_FUNCTION(0x08B208C8u, func_08B208C8, Word, (Game &game, Ptr<Object_08B208C8> value)) {
     u32 count = 0u;
-    for (Ptr<Object_08B208C8> entry = a0; entry->f4 != 0u; ++entry) ++count;
+    for (Ptr<Object_08B208C8> entry = value; entry->f4 != 0u; ++entry) ++count;
     return count;
 }
 

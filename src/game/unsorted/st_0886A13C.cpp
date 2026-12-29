@@ -51,14 +51,14 @@ using namespace st_0886A13C;
 
 // Drains the ring of 132-byte messages of the object (a0) until 0x08875090(a0 + 8) answers or the ring is empty:
 // tag 0 goes to 0x088750AC, tag 1 to 0x088750C8. Returns 0 if one of those handlers answered 0, else 1.
-GT_FUNCTION(0x0886A13Cu, func_0886A13C, Void, (Game &game, Ptr<Object_0886A13C> self, float f0)) {
+GT_FUNCTION(0x0886A13Cu, func_0886A13C, Void, (Game &game, Ptr<Object_0886A13C> self, float step)) {
     GT_FRAME(0x420u);
     GT_LOCAL(u8, local_0, 0u);
     const Ptr<Object_08875088> channel = address_of(self->f8);
     const Ptr<Object_0886A13C_ring> ring = address_of(self->fC);
     const u32 lock = self + 0x4210u;
     u32 result = 1u;
-    func_08875088(game, channel, f0);
+    func_08875088(game, channel, step);
     while (func_08875090(game, channel) == 0u) {
         gt_libc_page_heap_heap_lock(game, lock);
         const u32 tail = ring->f4202;

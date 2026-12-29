@@ -46,7 +46,6 @@ constexpr u32 kDescriptions[71] = {
 // +0xC, then its per-type tail call).
 // v0: 0xFFFF on every early return, otherwise the last call's result (the tail callee's on mode 0).
 GT_FUNCTION(0x089675C8u, func_089675C8, Word, (Game &game, u32 mode, u32 key)) {
-    u32 result = 0u;
     constexpr u32 kKey = 0xFFFFu;
     constexpr u32 kEntryCount = 71u;
     constexpr u32 kFirstEntry = data_08CF3EE0;  // the entry structures, stepping down by 0x10
@@ -63,7 +62,7 @@ GT_FUNCTION(0x089675C8u, func_089675C8, Word, (Game &game, u32 mode, u32 key)) {
             func_08B28DCC(game, &g_08CF3F18);
             func_08B28DCC(game, &g_08CF3EF0);
             func_08A92114(game, &g_08CF3A64, text_08CA24BC, 0xF0u, 0x08965B9Cu, 0x0896D650u, 0x08965BC0u);
-            result = func_0897D534(game, kRegistry, text_08CA24BC, 0x0896C068u, 0x0896BA78u);
+            u32 result = func_0897D534(game, kRegistry, text_08CA24BC, 0x0896C068u, 0x0896BA78u);
             for (u32 index = 0u; index < kEntryCount; ++index) {
                 const Ptr<Object_089675C8_source> source = kFirstPair - 8u * index;
                 const u32 stage = frame.at(kFirstSlot - 8u * index);

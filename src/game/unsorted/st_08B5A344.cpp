@@ -27,7 +27,6 @@ using namespace structured;
 // Builds the object (a0) from the source (a1) with value a2 at +0: copies two arrays of `count` references (retaining each
 // non-null one) and duplicates up to six strings, stopping at the first null one.
 GT_FUNCTION(0x08B5CFFCu, func_08B5CFFC, Word, (Game &game, Ptr<Object_08B5CFFC> object, Ptr<Object_08B5CFFC_1> source, u32 value)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     u32 count = source->f8;
@@ -68,7 +67,8 @@ GT_FUNCTION(0x08B5CFFCu, func_08B5CFFC, Word, (Game &game, Ptr<Object_08B5CFFC> 
         } while (index < count);
     }
 
-    const u32 strings = static_cast<u32>(func_08B6461C(game, 0x18u)); result = strings;
+    const u32 strings = static_cast<u32>(func_08B6461C(game, 0x18u));
+    u32 result = strings;
     object->f10 = strings;
     for (u32 offset = 0u; offset != 0x18u; offset += 4u) put(game, strings + offset, 0u);
 
@@ -91,11 +91,12 @@ GT_FUNCTION(0x08B5CFFCu, func_08B5CFFC, Word, (Game &game, Ptr<Object_08B5CFFC> 
     return result;
 }
 
-// Compares the text (a0, a1 = its length) backwards against the string at *a2 (length at string - 0xC): answers whether
-// it matches, also checking the text byte after the compared part against the string's first byte.
-GT_FUNCTION(0x08B60568u, func_08B60568, Word, (Game &game, u32 text, u32 a1, Ptr<Object_08B60568_2> a2)) {
-    const Ptr<s8> pattern = a2->f0;
-    const u32 text_last = a1 - 1u;
+// Compares the text, read forwards, against the string at *expected (its length at string - 0xC), read backwards from the end of
+// the shorter of the two: answers whether it matches, also checking the text byte after the compared part against the string's
+// first byte.
+GT_FUNCTION(0x08B60568u, func_08B60568, Word, (Game &game, u32 text, u32 length, Ptr<Object_08B60568_2> expected)) {
+    const Ptr<s8> pattern = expected->f0;
+    const u32 text_last = length - 1u;
     u32 remaining = word(game, pattern - 0xCu) - 1u;
     GT_FRAME(0x10u);
     const u32 count = text_last < remaining ? text_last : remaining;
@@ -110,19 +111,19 @@ GT_FUNCTION(0x08B60568u, func_08B60568, Word, (Game &game, u32 text, u32 a1, Ptr
         } while (done != count && match);
     }
 
-    const s32 next = s8_at(game, text + count);
+    const s32 following = s8_at(game, text + count);
     if (remaining != 0u && match) {
         // The rest of the pattern must all be that byte.
         for (u32 step = 0u;; ++step) {
-            match = s8_at(game, pattern + remaining - step) == next;
+            match = s8_at(game, pattern + remaining - step) == following;
             if (step == remaining - 1u || !match) break;
         }
     }
 
-    if (next <= 0) {
+    if (following <= 0) {
         return match ? 1u : 0u;
     }
-    return match && next >= *pattern ? 1u : 0u;
+    return match && following >= *pattern ? 1u : 0u;
 }
 
 // Creates an object from a2 and, unless 0x08B61534 reports the slot (a0) busy, stores in it what 0x08B78750 makes of a1 and

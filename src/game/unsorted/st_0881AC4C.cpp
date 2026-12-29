@@ -71,15 +71,15 @@ using namespace structured;
 using namespace st_0881AC4C;
 
 // Calls 0x0881AB64 with the object and the address of its field +0x34.
-GT_FUNCTION(0x0881AC4Cu, func_0881AC4C, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 a2, Ptr<Object_0881A880> a3, u32 a4)) {
+GT_FUNCTION(0x0881AC4Cu, func_0881AC4C, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 key, Ptr<Object_0881A880> tag, u32 extra)) {
     GT_FRAME(0x10u);
-    func_0881AB64(game, object, address_of(object->f34), a2, a3, a4);
+    func_0881AB64(game, object, address_of(object->f34), key, tag, extra);
 }
 
 // The 8-byte entry at collection + 0x354 of the favourite index of the collection, or null when that index is negative.
-GT_FUNCTION(0x0881AEC8u, CarCollection_get_favorite, Word, (Game &game, Ptr<Object_0881A880> collection, u32 a1, u32 a2, u32 a3, u32 a4)) {
+GT_FUNCTION(0x0881AEC8u, CarCollection_get_favorite, Word, (Game &game, Ptr<Object_0881A880> collection, u32 first, u32 wanted_key1, u32 wanted_key2, u32 wanted_value)) {
     GT_FRAME(0x10u);
-    const s32 index = signed_of(CarCollection_get_index_favorite(game, collection, a1, a2, a3, a4));
+    const s32 index = signed_of(CarCollection_get_index_favorite(game, collection, first, wanted_key1, wanted_key2, wanted_value));
     return index < 0 ? 0u : collection + static_cast<u32>(index) * 8u + 0x354u;
 }
 
@@ -89,12 +89,12 @@ GT_FUNCTION(0x0881B0CCu, func_0881B0CC, Word, (Game &game)) {
 }
 
 // Passes to 0x0881B40C the result of 0x0881B068 and what the object of *holder (second argument) returns from virtual +0xDC.
-GT_FUNCTION(0x0881BC1Cu, func_0881BC1C, Word, (Game &game, Ptr<Object_0881B068> a0, Ptr<Object_0881BC1C_1> holder)) {
+GT_FUNCTION(0x0881BC1Cu, func_0881BC1C, Word, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_0881BC1C_1> holder)) {
     u32 owner;
     u32 value;
     {
         GT_FRAME(0x10u);
-        owner = func_0881B068(game, a0);
+        owner = func_0881B068(game, self);
         const u32 object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         value = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
@@ -109,12 +109,12 @@ GT_FUNCTION(0x0881C890u, func_0881C890, Word, (Game &game)) {
 
 // Script native (result, -, argc, argv): with arguments, stores in *result a new bool object holding what
 // MCarCollection::updateParamForFavorite answers for the entry made from argv.
-GT_FUNCTION(0x0881EE14u, MCarCollection_updateParamForFavorite, Void, (Game &game, u32 result, u32 a1, s32 argc, Ptr<Object_0881BF5C_2> argv)) {
+GT_FUNCTION(0x0881EE14u, MCarCollection_updateParamForFavorite, Void, (Game &game, u32 result, u32 source, s32 argc, Ptr<Object_0881BF5C_2> argv)) {
     GT_FRAME(0x30u);
     if (argc <= 0) return;
 
     GT_LOCAL(u32, owner_holder, 8u);
-    func_0881BD98(game, &owner_holder, a1);
+    func_0881BD98(game, &owner_holder, source);
     const Ptr<Object_0881B068> owner = owner_holder;
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> collection = func_0881B068(game, owner);
@@ -135,8 +135,8 @@ GT_FUNCTION(0x0881EE14u, MCarCollection_updateParamForFavorite, Void, (Game &gam
 }
 
 // Forwards its two arguments to 0x0881F5CC with two zeros after them.
-GT_FUNCTION(0x0881FAECu, func_0881FAEC, Word, (Game &game, Ptr<Object_0881F5CC> a0, u32 a1)) {
-    return func_0881F5CC(game, a0, a1, 0u, 0u);
+GT_FUNCTION(0x0881FAECu, func_0881FAEC, Word, (Game &game, Ptr<Object_0881F5CC> table, u32 result)) {
+    return func_0881F5CC(game, table, result, 0u, 0u);
 }
 
 // Forwards to 0x088209A0 with (1, 0xFFFF).

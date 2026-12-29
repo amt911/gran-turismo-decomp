@@ -21,9 +21,9 @@ namespace gt::game {
 using namespace structured;
 
 // Compares the 6 bytes at self + 0x10 with zero via guest::memcmp; returns 1 when all are zero, else 0.
-GT_FUNCTION(0x08B3F940u, func_08B3F940, Word, (Game &game, Ptr<Object_08B3F7CC> self, Ptr<Object_08838DA8_1> a1)) {
+GT_FUNCTION(0x08B3F940u, func_08B3F940, Word, (Game &game, Ptr<Object_08B3F7CC> self, Ptr<Object_08838DA8_1> reference)) {
     GT_FRAME(0x10u);
-    const u32 mismatch = gt_libc_memcmp(game, self + 0x10u, a1, 6u);
+    const u32 mismatch = gt_libc_memcmp(game, self + 0x10u, reference, 6u);
     return mismatch < 1u ? 1u : 0u;
 }
 
@@ -46,8 +46,8 @@ GT_FUNCTION(0x08B40860u, func_08B40860, Word, (Game &game, Ptr<Object_08B40148> 
 
 // Builds a 4-byte descriptor at frame+0, fills [out + 8] with the (v0, v1) pair from the object's vtable slot 0x3C,
 // then calls the object's vtable slot 0x64(self, out, descriptor, flag).
-GT_FUNCTION(0x08B42618u, func_08B42618, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B42618_1> value, Ptr<Object_08B42618_2> out, u32 a3)) {
-    const u32 flag = a3 & 0xFFu;
+GT_FUNCTION(0x08B42618u, func_08B42618, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B42618_1> value, Ptr<Object_08B42618_2> out, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
     const Ptr<Object_08B46270> member = self->fB0;
     const GuestResult both = call_virtual(game, member, 0x3Cu, {member});
@@ -89,10 +89,10 @@ GT_FUNCTION(0x08B46880u, func_08B46880, Void, (Game &game, Ptr<Object_08B46270> 
 }
 
 // Calls 0x08B47AD4(self, size), then tail-calls guest::memcpy(self + 0x18, buffer, the halfword at self).
-GT_FUNCTION(0x08B47AE8u, func_08B47AE8, Void, (Game &game, Ptr<Object_08B47AE8> self, Ptr<u8> buffer, u32 a2)) {
+GT_FUNCTION(0x08B47AE8u, func_08B47AE8, Void, (Game &game, Ptr<Object_08B47AE8> self, Ptr<u8> buffer, u32 value)) {
     {
         GT_FRAME(0x10u);
-        func_08B47AD4(game, address_of(self->f0), a2);
+        func_08B47AD4(game, address_of(self->f0), value);
     }
     gt_libc_memcpy(game, address_of(self->f18), buffer, self->f0);
 }

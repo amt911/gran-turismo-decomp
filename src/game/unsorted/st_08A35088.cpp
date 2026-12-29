@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A350C4u, func_08A350C4, Void, (Game &game, Ptr<Object_08A34DBC> 
 
 // `self` (a0) has a member at +0x18 (asserted non-null): runs 0x08A3A73C(member, a1, 0) and then tail-calls
 // 0x08A3A5BC(member, a2, a3, t0 & 0xFF) with the incoming f12 unchanged.
-GT_FUNCTION(0x08A3523Cu, func_08A3523C, Void, (Game &game, Ptr<Object_08A3523C> self, u32 first, u32 second, u32 third, Ptr<Object_08A3523C_4> a4, float f0)) {
+GT_FUNCTION(0x08A3523Cu, func_08A3523C, Void, (Game &game, Ptr<Object_08A3523C> self, u32 first, u32 second, u32 third, Ptr<Object_08A3523C_4> a4, float scale)) {
     const u32 fourth = a4 & 0xFFu;
     u32 member;
     {
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A3523Cu, func_08A3523C, Void, (Game &game, Ptr<Object_08A3523C> 
         member = self->f18;
         if (member == 0u) gt_core_null_object_check(game);
     }
-    func_08A3A5BC(game, member, second, third, fourth, f0);
+    func_08A3A5BC(game, member, second, third, fourth, scale);
 }
 
 // Destructor of `self`: sets vtable 0x08CCE588, runs the base destructor 0x08A35114, releases the three holders at
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A39B70u, MPipe_clear, Word, (Game &game, u32, u32 key)) {
 // When `self` has a member at +0x14 and none at +0x18 yet: starts 0x08ABC990(member, - , word(+0x1C), float(+0x20),
 // byte(+0x24)) and stores its result at +0x18, then clears the byte at +0x2C. Returns the member's word when it exists
 // and the member at +0x18 already does, or the word at +0x18 left by the call; with no member at +0x14 v0 is left alone.
-GT_FUNCTION(0x08A3A348u, func_08A3A348, Void, (Game &game, Ptr<Object_08A3A348> self, Ptr<u8> a1)) {
+GT_FUNCTION(0x08A3A348u, func_08A3A348, Void, (Game &game, Ptr<Object_08A3A348> self, Ptr<u8> name)) {
     GT_FRAME(0x10u);
     const u32 member = self->f14;
     if (member == 0u) return;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08A3A348u, func_08A3A348, Void, (Game &game, Ptr<Object_08A3A348> 
     if (existing != 0u) {
         return;
     }
-    const u32 handle = func_08ABC990(game, member, a1, self->f1C, self->f24, self->f20);
+    const u32 handle = func_08ABC990(game, member, name, self->f1C, self->f24, self->f20);
     self->f18 = handle;
     self->f2C = 0u;
 }

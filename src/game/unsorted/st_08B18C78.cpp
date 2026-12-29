@@ -125,10 +125,10 @@ GT_FUNCTION(0x08B1BCFCu, func_08B1BCFC, Word, (Game &game, Ptr<Object_08B1BCFC> 
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, object));
 }
 
-// Bit writer: appends the low `count` (t0) bits of the 64-bit value in a2:a3, most significant first. The stream has the output
+// Bit writer: appends the low `count` (t0) bits of the 64-bit value in value_low:value_high, most significant first. The stream has the output
 // pointer at +4, the byte being filled at +8 and the bits already in it at +0xC. Returns that byte.
-GT_FUNCTION(0x08B1CA60u, func_08B1CA60, Void, (Game &game, Ptr<Object_08B1C920> stream, u32, u32 a2, u32 a3, u32 count)) {
-    u64 value = (static_cast<u64>(a3) << 32 | a2) << ((0x40u - count) & 63u);
+GT_FUNCTION(0x08B1CA60u, func_08B1CA60, Void, (Game &game, Ptr<Object_08B1C920> stream, u32, u32 value_low, u32 value_high, u32 count)) {
+    u64 value = (static_cast<u64>(value_high) << 32 | value_low) << ((0x40u - count) & 63u);
     u32 pending = stream->f8;
     u32 cursor = stream->f4;
     u32 bits = stream->fC;
@@ -157,10 +157,9 @@ GT_FUNCTION(0x08B1CA60u, func_08B1CA60, Void, (Game &game, Ptr<Object_08B1C920> 
 
 // Constructor: vtable 0x08CD9350, 0x08B28DCC(object+4, first, second), then first at +0x2C, second at +0x30 and 0 at +0x34.
 GT_FUNCTION(0x08B1CF70u, func_08B1CF70, Word, (Game &game, Ptr<Object_08B1CEF0> object, Ptr<Object_08B1CF70_1> first, u32 second)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     object->f0 = pointer_cast<Object_08AD3638_vtable>(methods_08CD9350);
-    result = func_08B28DCC(game, address_of(object->f4));
+    const u32 result = func_08B28DCC(game, address_of(object->f4));
     object->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(first);
     object->f4.f28.f4 = second;
     object->f4.f28.f8 = 0u;

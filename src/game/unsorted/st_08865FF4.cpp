@@ -185,16 +185,16 @@ GT_FUNCTION(0x08869514u, func_08869514, Void, (Game &game, Ptr<Object_08869254> 
     call_virtual(game, last_listener, 0x30u, {last_listener, 0u});
 }
 
-// Jumps to 0x0886B9AC for the member at +0x4238 of the object in word +4 of a0, with 0 and the constant at 0x08C9F654.
-GT_FUNCTION(0x08869D58u, func_08869D58, Word, (Game &game, Ptr<Object_08869D04> a0)) {
-    const Ptr<Object_0886A13C> object = a0->f4;
+// Jumps to 0x0886B9AC for the member at +0x4238 of the object in word +4 of self, with 0 and the constant at 0x08C9F654.
+GT_FUNCTION(0x08869D58u, func_08869D58, Word, (Game &game, Ptr<Object_08869D04> self)) {
+    const Ptr<Object_0886A13C> object = self->f4;
     return func_0886B9AC(game, address_of(object->f4238), 0u, text_08C9F654);
 }
 
-// a0 = this, a1 = text, a2 = flag byte. With the flag, appends the text to the 128-entry ring (0x84 bytes each) of the object
+// a0 = this, a1 = text, flag_word = flag byte. With the flag, appends the text to the 128-entry ring (0x84 bytes each) of the object
 // in word +4, under its lock, unless the ring is full; without it, jumps to 0x088750C8 for the member at +8.
-GT_FUNCTION(0x0886A074u, func_0886A074, Void, (Game &game, Ptr<Object_0886A074> self, Ptr<u8> text, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x0886A074u, func_0886A074, Void, (Game &game, Ptr<Object_0886A074> self, Ptr<u8> text, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     if (flag == 0u) {
         const Ptr<Object_0886A074_member_owner> member_owner = self->f4;
         func_088750C8(game, address_of(member_owner->f8), text);
@@ -243,9 +243,8 @@ GT_FUNCTION(0x0886A658u, func_0886A658, Void, (Game &game, Ptr<Object_08869C6C> 
 // a0 = this, a1 = index, a2 = value: stores the value in the array at +0x10 and forwards (index, value) to the virtual +0x14
 // of each of the eight children at +0x24.
 GT_FUNCTION(0x0886A8B8u, func_0886A8B8, Word, (Game &game, Ptr<Object_0886A8B8> self, u32 index, u32 value)) {
-    Ptr<Object_0886A8B8_result> result = 0u;
     GT_FRAME(0x20u);
-    result = address_of(self->f0[index]);
+    Ptr<Object_0886A8B8_result> result = address_of(self->f0[index]);
     self->f10[index] = value;
     for (u32 i = 0u; i < 8u; ++i) {
         const Ptr<Object_0886A8B8_result> child = self->f24[i];
@@ -276,10 +275,10 @@ GT_FUNCTION(0x0886AA0Cu, func_0886AA0C, Void, (Game &game, Ptr<Object_0886AA0C> 
     self->f24[index] = 0u;
 }
 
-// a0 = this, a1 = flag byte: passes the three parts of the member at +0x1C to this's virtual +8, refreshes +4 and +0x64 from
+// a0 = this, flag_word = flag byte: passes the three parts of the member at +0x1C to this's virtual +8, refreshes +4 and +0x64 from
 // that member and stores the flag at +0x20.
-GT_FUNCTION(0x0886ADECu, func_0886ADEC, Void, (Game &game, Ptr<Object_0886ADEC> self, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x0886ADECu, func_0886ADEC, Void, (Game &game, Ptr<Object_0886ADEC> self, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     for (u32 i = 0u; i < 3u; ++i) {
         const Ptr<Object_0886ADEC_methods> methods = self->f0;

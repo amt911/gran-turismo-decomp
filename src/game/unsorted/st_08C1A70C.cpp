@@ -110,10 +110,10 @@ GT_FUNCTION(0x08C201ACu, func_08C201AC, Word, (Game &game, u32, Ptr<Object_08A61
     return func_08A61584(game, value, first);
 }
 
-// Takes the object at *a1 (reported when null through 0x08A5BB7C(0x08CB06B8)), calls its virtual method at offset 0x48
+// Takes the object at *object_holder (reported when null through 0x08A5BB7C(0x08CB06B8)), calls its virtual method at offset 0x48
 // and stores the low half of the answer at a0+0x14; returns the answer.
-GT_FUNCTION(0x08C24790u, func_08C24790, Word, (Game &game, Ptr<Object_08AAFBB8> self, Ptr<Object_08C24790_1> a1)) {
-    const u32 object = a1->f0;
+GT_FUNCTION(0x08C24790u, func_08C24790, Word, (Game &game, Ptr<Object_08AAFBB8> self, Ptr<Object_08C24790_1> object_holder)) {
+    const u32 object = object_holder->f0;
     GT_FRAME(0x10u);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, object, 0x48u, {object}).v0;

@@ -14,8 +14,8 @@ namespace gt::game {
 using namespace structured;
 
 // Builds a block {0, 0, w0, w1} from the record at a3 and calls 0x08B0F840(a0, a1, a2, &block, t0 & 0xFF).
-GT_FUNCTION(0x08B0FBC8u, func_08B0FBC8, Word, (Game &game, u32 value0, u32 value1, u32 value2, Ptr<Object_08B0FBC8_3> record, u32 a4)) {
-    const u32 mode = a4 & 0xFFu;
+GT_FUNCTION(0x08B0FBC8u, func_08B0FBC8, Word, (Game &game, u32 value0, u32 value1, u32 value2, Ptr<Object_08B0FBC8_3> record, u32 mode_word)) {
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B0F840_3, local_0, 0u);
     local_0.f0 = 0u;
@@ -26,8 +26,8 @@ GT_FUNCTION(0x08B0FBC8u, func_08B0FBC8, Word, (Game &game, u32 value0, u32 value
 }
 
 // Copies the record at a3 to the top of a block {w0, w1, 0, 0} and calls 0x08B0F840(a0, a1, a2, &block, t0 & 0xFF).
-GT_FUNCTION(0x08B0FE24u, func_08B0FE24, Word, (Game &game, u32 value0, u32 value1, u32 value2, Ptr<Object_08B0FE24_3> record, u32 a4)) {
-    const u32 mode = a4 & 0xFFu;
+GT_FUNCTION(0x08B0FE24u, func_08B0FE24, Word, (Game &game, u32 value0, u32 value1, u32 value2, Ptr<Object_08B0FE24_3> record, u32 mode_word)) {
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B0F840_3, local_0, 0u);
     local_0.f0 = record->f0;
@@ -37,17 +37,17 @@ GT_FUNCTION(0x08B0FE24u, func_08B0FE24, Word, (Game &game, u32 value0, u32 value
     return func_08B0F840(game, value0, value1, value2, &local_0, mode);
 }
 
-// Builds a zeroed 16-byte block on the stack and calls 0x08B0F840(a0, a1, a2, &block, a3 & 0xFF).
-GT_FUNCTION(0x08B10048u, func_08B10048, Word, (Game &game, u32 value0, u32 value1, u32 value2, u32 a3)) {
-    const u32 mode = a3 & 0xFFu;
+// Builds a zeroed 16-byte block on the stack and calls 0x08B0F840(a0, a1, a2, &block, mode_word & 0xFF).
+GT_FUNCTION(0x08B10048u, func_08B10048, Word, (Game &game, u32 value0, u32 value1, u32 value2, u32 mode_word)) {
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(game, frame.at(offset), 0u);
     return func_08B0F840(game, value0, value1, value2, frame.at(0u), mode);
 }
 
 // Builds a 16-byte block {a2, a3} on the stack and calls 0x08B10048(a0, a1, &block, t0 & 0xFF).
-GT_FUNCTION(0x08B1007Cu, func_08B1007C, Word, (Game &game, u32 value0, u32 value1, u32 first, u32 second, u32 a4)) {
-    const u32 mode = a4 & 0xFFu;
+GT_FUNCTION(0x08B1007Cu, func_08B1007C, Word, (Game &game, u32 value0, u32 value1, u32 first, u32 second, u32 mode_word)) {
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
     put(game, frame.at(0u), first);
     put(game, frame.at(4u), second);

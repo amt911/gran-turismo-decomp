@@ -26,14 +26,14 @@ GT_FUNCTION(0x08A242ECu, func_08A242EC, Word, (Game &game)) {
     return func_08A24038(game, g_08CF64E8);
 }
 
-// Tail call to 0x08A24A2C with a0 = the word at a0+0x14, a1 = the incoming a1.
-GT_FUNCTION(0x08A24A4Cu, func_08A24A4C, Void, (Game &game, Ptr<Object_08A24A4C> a0, u32 a1)) {
-    func_08A24A2C(game, a0->f14, a1);
+// Tail call to 0x08A24A2C with self = the word at self+0x14, target = the incoming target.
+GT_FUNCTION(0x08A24A4Cu, func_08A24A4C, Void, (Game &game, Ptr<Object_08A24A4C> self, u32 target)) {
+    func_08A24A2C(game, self->f14, target);
 }
 
-// Tail call to 0x08A24AE4 with a0 = the word at a0+0x14, a1 = the incoming a1.
-GT_FUNCTION(0x08A24B04u, func_08A24B04, Void, (Game &game, Ptr<Object_08A24B04> a0, u32 a1)) {
-    func_08A24AE4(game, a0->f14, a1);
+// Tail call to 0x08A24AE4 with self = the word at self+0x14, target = the incoming target.
+GT_FUNCTION(0x08A24B04u, func_08A24B04, Void, (Game &game, Ptr<Object_08A24B04> self, u32 target)) {
+    func_08A24AE4(game, self->f14, target);
 }
 
 // Registers the 28 methods of the script module `self` (a0): builds a name string at frame+0 and a 0x38-byte

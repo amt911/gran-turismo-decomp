@@ -72,64 +72,45 @@ GT_FUNCTION(0x08B4B86Cu, func_08B4B86C, Void, (Game &game, Ptr<Vector4> quaterni
     }
 }
 
-// Inverts the 3x3 matrix given by f12-f19 (a..h) and the stack float at sp+4 (w) into the nine floats pointed to by
-// a0-a3, t0-t3 and the stack word at sp+0; f0 returns the determinant (0: nothing written).
-GT_FUNCTION(0x08B50DD4u, func_08B50DD4, Void,
-            (Game &game, Ptr<float> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3, Ptr<float> a4, Ptr<float> a5, Ptr<float> a6, Ptr<float> a7, float a, float b, float c, float d, float e, float f, float g, float h)) {
+// Inverts the 3x3 matrix with rows (a b c), (d e f), (g h w), w being the float on the stack, by its cofactors, into the nine floats
+// pointed to, row by row (the last pointer is on the stack too); writes nothing when the determinant is 0.
+GT_FUNCTION(0x08B50DD4u, func_08B50DD4, Void, (Game &game, Ptr<float> out00, Ptr<float> out01, Ptr<float> out02, Ptr<float> out10, Ptr<float> out11, Ptr<float> out12, Ptr<float> out20, Ptr<float> out21, float a, float b, float c, float d, float e, float f, float g, float h)) {
     Frame frame(game, 0x10u);
     const float w = float_at(game, frame.at(0x14u));
     const float minus_c = -c;
-    const float bf = mul_r535(b, f);
-    const float cd = mul_r535(c, d);
-    const float fa = mul_r535(f, a);
-    const float minus_ce = mul_r535(minus_c, e);
-    const float gbf = mul_r535(g, bf);
-    const float cdh = mul_r535(cd, h);
-    const float first = mul_r535(minus_ce, g);
-    const float bd = mul_r535(b, d);
-    const float hfa = mul_r535(h, fa);
-    const float ea = mul_r535(e, a);
-    float determinant = add_r535(first, gbf);
-    const float eg = mul_r535(e, g);
-    const float minus_cg = mul_r535(minus_c, g);
-    determinant = add_r535(determinant, cdh);
-    const float bdw = mul_r535(bd, w);
-    const float dw = mul_r535(d, w);
-    const float ew = mul_r535(e, w);
-    determinant = determinant - hfa;
-    const float gf = mul_r535(g, f);
-    const float bd2 = mul_r535(b, d);
-    const float gb = mul_r535(g, b);
-    const float bw = mul_r535(b, w);
-    const float ha = mul_r535(h, a);
-    determinant = determinant - bdw;
-    const float aw = mul_r535(a, w);
-    const float wea = mul_r535(w, ea);
-    const float ch = mul_r535(c, h);
-    const float fh = mul_r535(f, h);
-    const float dh = mul_r535(d, h);
-    determinant = add_r535(determinant, wea);
-    const float m3 = ch - bw;
-    const float m2 = ew - fh;
-    const float m4 = add_r535(minus_ce, bf);
-    const float m5 = gf - dw;
-    const float m6 = add_r535(minus_cg, aw);
-    const float m7 = cd - fa;
-    const float m8 = dh - eg;
-    const float m1 = gb - ha;
-    const float m9 = ea - bd2;
+    const float bf = mul_r535(b, f), cd = mul_r535(c, d), fa = mul_r535(f, a), minus_ce = mul_r535(minus_c, e);
+    const float gbf = mul_r535(g, bf), cdh = mul_r535(cd, h), minus_ceg = mul_r535(minus_ce, g);
+    const float bd = mul_r535(b, d), hfa = mul_r535(h, fa), ea = mul_r535(e, a);
+    float sum = add_r535(minus_ceg, gbf);
+    const float eg = mul_r535(e, g), minus_cg = mul_r535(minus_c, g);
+    sum = add_r535(sum, cdh);
+    const float bdw = mul_r535(bd, w), dw = mul_r535(d, w), ew = mul_r535(e, w);
+    sum = sum - hfa;
+    const float gf = mul_r535(g, f), bd_again = mul_r535(b, d), gb = mul_r535(g, b), bw = mul_r535(b, w), ha = mul_r535(h, a);
+    sum = sum - bdw;
+    const float aw = mul_r535(a, w), wea = mul_r535(w, ea), ch = mul_r535(c, h), fh = mul_r535(f, h), dh = mul_r535(d, h);
+    const float determinant = add_r535(sum, wea);
+    const float cofactor01 = ch - bw;
+    const float cofactor00 = ew - fh;
+    const float cofactor02 = add_r535(minus_ce, bf);
+    const float cofactor10 = gf - dw;
+    const float cofactor11 = add_r535(minus_cg, aw);
+    const float cofactor12 = cd - fa;
+    const float cofactor20 = dh - eg;
+    const float cofactor21 = gb - ha;
+    const float cofactor22 = ea - bd_again;
     if (determinant == 0.0f) return;
     const float inverse = 1.0f / determinant;
-    const Ptr<float> last = word(game, frame.at(0x10u));
-    *a0 = mul_r535(inverse, m2);
-    *a1 = mul_r535(inverse, m3);
-    *a2 = mul_r535(inverse, m4);
-    *a3 = mul_r535(inverse, m5);
-    *a4 = mul_r535(inverse, m6);
-    *a5 = mul_r535(inverse, m7);
-    *a6 = mul_r535(inverse, m8);
-    *a7 = mul_r535(inverse, m1);
-    *last = mul_r535(inverse, m9);
+    const Ptr<float> out22 = word(game, frame.at(0x10u));
+    *out00 = mul_r535(inverse, cofactor00);
+    *out01 = mul_r535(inverse, cofactor01);
+    *out02 = mul_r535(inverse, cofactor02);
+    *out10 = mul_r535(inverse, cofactor10);
+    *out11 = mul_r535(inverse, cofactor11);
+    *out12 = mul_r535(inverse, cofactor12);
+    *out20 = mul_r535(inverse, cofactor20);
+    *out21 = mul_r535(inverse, cofactor21);
+    *out22 = mul_r535(inverse, cofactor22);
 }
 
 // Float math wrapper around exp (f12 = x): reports overflow/underflow through matherr and errno and returns the result.

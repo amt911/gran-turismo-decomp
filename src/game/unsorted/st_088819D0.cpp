@@ -47,12 +47,12 @@ GT_FUNCTION(0x088819D0u, func_088819D0, Word, (Game &game, Ptr<Object_088819D0> 
 }
 
 // Converts the second argument with 0x0888195C and passes it, with the low byte of the third, on to 0x08881D40 for the same object.
-GT_FUNCTION(0x08881D84u, func_08881D84, Void, (Game &game, Ptr<Object_0887E1B0> self, Ptr<u8> a1, u32 a2)) {
-    const u32 flag = a2 & 0xFFu;
+GT_FUNCTION(0x08881D84u, func_08881D84, Void, (Game &game, Ptr<Object_0887E1B0> self, Ptr<u8> needle, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     u32 converted;
     {
         GT_FRAME(0x10u);
-        converted = func_0888195C(game, a1);
+        converted = func_0888195C(game, needle);
     }
     func_08881D40(game, self, converted, flag);
 }
@@ -130,8 +130,8 @@ GT_FUNCTION(0x08883AE0u, func_08883AE0, Void, (Game &game, Ptr<Object_088737EC> 
 
 // (self, owner, name, flag): once only (self+0x16F4), looks `name` up in the owner's handler, creates the 0x48-byte item object
 // as the shared pointer at self+0x4C/+0x50 and tells the handler. Returns self+0x16F4, or 0 when nothing was started.
-GT_FUNCTION(0x08883E74u, func_08883E74, Word, (Game &game, Ptr<Object_0888244C> self, Ptr<Object_0886AF24> owner, Ptr<u8> name, u32 a3)) {
-    const u32 flag = a3 & 0xFFu;
+GT_FUNCTION(0x08883E74u, func_08883E74, Word, (Game &game, Ptr<Object_0888244C> self, Ptr<Object_0886AF24> owner, Ptr<u8> name, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -275,8 +275,8 @@ GT_FUNCTION(0x08884D38u, func_08884D38, Void, (Game &game, Ptr<Object_088737EC> 
 
 // (self, value): puts the low 12 bits of `value` into the word at +0x78 and, with an object at +0x44, passes them sign-extended
 // to 0x08AF8FF0. Returns the new word.
-GT_FUNCTION(0x08884EB4u, func_08884EB4, Void, (Game &game, Ptr<Object_088737EC> self, u32 a1)) {
-    const u32 packed = with_bit_field(word(game, self + 0x78u), a1, 0u, 12u);
+GT_FUNCTION(0x08884EB4u, func_08884EB4, Void, (Game &game, Ptr<Object_088737EC> self, u32 new_value)) {
+    const u32 packed = with_bit_field(word(game, self + 0x78u), new_value, 0u, 12u);
     const Ptr<Object_08AF7FF8_1> object = bits(self->f38.fC);
     put(game, self + 0x78u, packed);
     if (object != 0u) func_08AF8FF0(game, object, static_cast<u32>(signed_of(packed << 20u) >> 20));

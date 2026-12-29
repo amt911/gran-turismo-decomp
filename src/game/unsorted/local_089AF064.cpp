@@ -134,13 +134,13 @@ void vector_insert(Game &game, u32 vector, u32 position, u32 value_pointer, u32 
     put(game, vector, buffer);
 }
 
-// 0x089AF064 and 0x089AF1CC share this body (their last call differs, `final_call`). a2 must be 1, else v0 = 1 and nothing runs. Otherwise:
+// 0x089AF064 and 0x089AF1CC share this body (their last call differs, `final_call`). extra_argument must be 1, else v0 = 1 and nothing runs. Otherwise:
 // 0x089AB370 fills the frame's slot 4, 0x089FD934 and 0x08BF9104 find an entry (stored at slot 0), an object of 12 bytes comes from 0x08B62344
 // (and 0x08BF99BC when the entry needs it), its vtable words are set, and 0x08A76ABC, 0x08A5BB7C (when slot 4 is zero), `final_call`,
 // 0x08A5B9EC, 0x089FD82C and 0x08A5B9EC run with the registers the asm passes.
-u32 build_then_call(Game &game, u32 a1_in, u32 a2_given, u32 a3_in, u32 final_call) {
+u32 build_then_call(Game &game, u32 object_holder, u32 argument_count, u32 argument_holder, u32 final_call) {
     GT_FRAME(0x50u);
-    if (a2_given != 1u) {
+    if (argument_count != 1u) {
         return 1u;
     }
     const u32 slot0 = frame.at(0x0u);
@@ -150,9 +150,9 @@ u32 build_then_call(Game &game, u32 a1_in, u32 a2_given, u32 a3_in, u32 final_ca
     const u32 slot14 = frame.at(0x14u);
     GT_LOCAL(u32[5], slot18, 0x18u);
     GT_LOCAL(u32, slot2c, 0x2Cu);
-    u32 a1 = a1_in;
-    u32 a2 = 1u;
-    func_089AB370(game, &slot4, a1);
+    u32 call_argument = object_holder;
+    u32 extra_argument = 1u;
+    func_089AB370(game, &slot4, call_argument);
     put(game, slot10, methods_08CCFD88);
     slot18[4] = 0u;
     slot18[0] = 0u;
@@ -161,28 +161,28 @@ u32 build_then_call(Game &game, u32 a1_in, u32 a2_given, u32 a3_in, u32 final_ca
     slot18[3] = address_of(slot18[0]);
     const u32 entry = func_089FD934(game);
     put(game, slot0, entry);
-    a1 = slot0;
-    const u32 found = func_08BF9104(game, slot14, a1);
-    a1 = found;
-    u32 s1 = found;
+    call_argument = slot0;
+    const u32 found = func_08BF9104(game, slot14, call_argument);
+    call_argument = found;
+    u32 entry_node = found;
     const bool fresh = found == address_of(slot18[0]) || word(game, slot0) < word(game, found + 0x10u);
     if (fresh) {
         put(game, slot8, word(game, slot0));
         put(game, frame.at(0xCu), 0u);
-        a2 = slot8;
-        s1 = func_08BF99BC(game, slot14, a1, a2);
+        extra_argument = slot8;
+        entry_node = func_08BF99BC(game, slot14, call_argument, extra_argument);
     }
     const u32 obj = static_cast<u32>(func_08B62344(game, 0xCu));
     put(game, obj, methods_08CCED78);
     put(game, obj + 0x4u, 0x08BFAD84u);
     put(game, obj + 0x8u, 0u);
-    put(game, s1 + 0x14u, obj);
-    a1 = a3_in;
+    put(game, entry_node + 0x14u, obj);
+    call_argument = argument_holder;
     put(game, slot10, methods_08CCED68);
-    func_08A76ABC(game, address_of(slot2c), a1);
-    const u32 s0 = slot4;
-    if (s0 == 0u) gt_core_null_object_check(game);
-    call_address(game, final_call, {word(game, s0 + 0x14u), slot10, a2, a3_in});
+    func_08A76ABC(game, address_of(slot2c), call_argument);
+    const u32 target_object = slot4;
+    if (target_object == 0u) gt_core_null_object_check(game);
+    call_address(game, final_call, {word(game, target_object + 0x14u), slot10, extra_argument, argument_holder});
     put(game, slot10, methods_08CCED68);
     gt_core_holder_destroy(game, &slot2c);
     func_089FD82C(game, slot10);
@@ -192,13 +192,13 @@ u32 build_then_call(Game &game, u32 a1_in, u32 a2_given, u32 a3_in, u32 final_ca
 } // namespace
 
 // 0x089AF064: see build_then_call.
-GT_FUNCTION(0x089AF064u, MRenderContext_filterEvent, Word, (Game &game, u32, u32 a1_in, u32 a2_given, u32 a3_in)) {
-    return build_then_call(game, a1_in, a2_given, a3_in, 0x0897C0E4u);
+GT_FUNCTION(0x089AF064u, MRenderContext_filterEvent, Word, (Game &game, u32, u32 object_holder, u32 argument_count, u32 argument_holder)) {
+    return build_then_call(game, object_holder, argument_count, argument_holder, 0x0897C0E4u);
 }
 
 // 0x089AF1CC: see build_then_call (the same body as 0x089AF064, with the call 0x0897876C last).
-GT_FUNCTION(0x089AF1CCu, MRenderContext_flushEvent, Word, (Game &game, u32, u32 a1_in, u32 a2_given, u32 a3_in)) {
-    return build_then_call(game, a1_in, a2_given, a3_in, 0x0897876Cu);
+GT_FUNCTION(0x089AF1CCu, MRenderContext_flushEvent, Word, (Game &game, u32, u32 object_holder, u32 argument_count, u32 argument_holder)) {
+    return build_then_call(game, object_holder, argument_count, argument_holder, 0x0897876Cu);
 }
 
 GT_FUNCTION(0x08C3F648u, func_08C3F648, Void, (Game &game, Ptr<Object_08C3F648> self, u32 position, Ptr<Object_08C3F648_2> value)) {

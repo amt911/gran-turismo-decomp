@@ -18,16 +18,15 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_089503E0(this): blends the pair at +0x750 of the object at +0x8 towards +0x534 / +0x538 by the
-// factors at 0x08CDE09C / 0x08CDE098 (PSP float products).
-GT_FUNCTION(0x089503E0u, func_089503E0, Void, (Game &game, Ptr<Car> a0)) {
-    const Ptr<CarState> object = a0->state;
-    const float k1 = g_08CDE09C;
-    const float k2 = g_08CDE098;
-    const float x = hot::psp_mul(object->f534, k1) + hot::psp_mul(object->f750, 1.0f - k1);
-    object->f750 = x;
-    const float y = hot::psp_mul(object->brake, k2) + hot::psp_mul(object->f754, 1.0f - k2);
-    object->f754 = y;
+// The pair at +0x750 of the car state moves towards +0x534 / +0x538: a linear interpolation by the factors at 0x08CDE09C / 0x08CDE098.
+GT_FUNCTION(0x089503E0u, func_089503E0, Void, (Game &game, Ptr<Car> car)) {
+    const Ptr<CarState> state = car->state;
+    const float first_weight = g_08CDE09C;
+    const float second_weight = g_08CDE098;
+    const float first = hot::psp_mul(state->f534, first_weight) + hot::psp_mul(state->f750, 1.0f - first_weight);
+    state->f750 = first;
+    const float second = hot::psp_mul(state->brake, second_weight) + hot::psp_mul(state->f754, 1.0f - second_weight);
+    state->f754 = second;
 }
 
 // Remaps the two bytes at +0x168 through an 8-entry table.
@@ -39,37 +38,41 @@ GT_FUNCTION(0x089506D8u, func_089506D8, Void, (Game &game, Ptr<Object_089506D8> 
     }
 }
 
-GT_FUNCTION(0x08950770u, func_08950770, Word, (Game &game, Ptr<Object_0893EB08> a0)) {
-    return a0->f13 != 0u ? 1u : 0u;
+GT_FUNCTION(0x08950770u, func_08950770, Word, (Game &game, Ptr<Object_0893EB08> self)) {
+    return self->f13 != 0u ? 1u : 0u;
 }
 
-// 0x08951280 (a0 = dst, a1 = src): three helpers on two 0x110-byte stack blocks, then 0x089511BC on the second with a2 = a1.
-GT_FUNCTION(0x08951280u, func_08951280, Void, (Game &game, Ptr<Object_0893C2C0> a0, Ptr<Object_089511BC_2> a1)) {
+// 0x08951280 (in = dst, out = src): three helpers on two 0x110-byte stack blocks, then 0x089511BC on the second with a2 = out.
+GT_FUNCTION(0x08951280u, func_08951280, Void, (Game &game, Ptr<Object_0893C2C0> in, Ptr<Object_089511BC_2> out)) {
     GT_FRAME(0x230u);
     GT_LOCAL(Object_0894BFA0, first, 0x110u);
     GT_LOCAL(Object_0893EB08, second, 0x20u);
     func_08958324(game, frame.at(0));
-    func_0894C460(game, &first, a0, 0u, 0u);
-    func_0895077C(game, a0, &second, pointer_cast<Object_0895077C_2>(&first));
-    func_089511BC(game, pointer_cast<Object_089511BC>(&second), pointer_cast<Object_089511BC_1>(&first), a1);
+    func_0894C460(game, &first, in, 0u, 0u);
+    func_0895077C(game, in, &second, pointer_cast<Object_0895077C_2>(&first));
+    func_089511BC(game, pointer_cast<Object_089511BC>(&second), pointer_cast<Object_089511BC_1>(&first), out);
 }
 
-// func_08951304(a0, a1, a2 = out, a3): a frame of 0x240 bytes holds two scratch objects (sp + 0 initialised by func_08958324, sp + 0x20 and sp + 0x110): func_08958324(sp); func_0894C460(sp + 0x110, a0, 0, 0); func_0895077C(a0, sp + 0x20, sp + 0x110, 0); func_0894CA04(sp + 0x110, a2, a3 or sp when a3 is zero); func_089511BC(sp + 0x20, sp + 0x110, a1); then the float at *a2 gets func_08947A30(sp + 0x20) added (f0) and the sum is stored back; v0 = the sum truncated toward zero.
-// Branches the routes do not take (checked against the asm by hand): a3 != 0 (the caller's own pointer instead of the frame).
-GT_FUNCTION(0x08951304u, func_08951304, Void, (Game &game, Ptr<Object_0893C2C0> s4, Ptr<Object_089511BC_2> s5, Ptr<Object_08948D04_1> s3, u32 a3)) {
+// func_08951304(a0, a1, a2 = out, a3): a frame of 0x240 bytes holds two scratch objects (sp + 0 initialised by
+// func_08958324, sp + 0x20 and sp + 0x110): func_08958324(sp); func_0894C460(sp + 0x110, a0, 0, 0);
+// func_0895077C(a0, sp + 0x20, sp + 0x110, 0); func_0894CA04(sp + 0x110, a2, a3 or sp when a3 is zero);
+// func_089511BC(sp + 0x20, sp + 0x110, a1); then the float at *a2 gets func_08947A30(sp + 0x20) added (f0) and the
+// sum is stored back; v0 = the sum truncated toward zero.
+// Branches the routes do not take (checked against the asm by hand): a3 != 0 (the caller's own pointer instead of
+// the frame).
+GT_FUNCTION(0x08951304u, func_08951304, Void, (Game &game, Ptr<Object_0893C2C0> in, Ptr<Object_089511BC_2> out, Ptr<Object_08948D04_1> result, u32 extra)) {
     GT_FRAME(0x240);
-    const u32 s0 = a3 != 0u ? a3 : frame.at(0u);
-    GT_LOCAL(Object_0893EB08, s2, 0x20u);
-    GT_LOCAL(Object_0894BFA0, s1, 0x110u);
+    const u32 extra_or_frame = extra != 0u ? extra : frame.at(0u);
+    GT_LOCAL(Object_0893EB08, second_scratch, 0x20u);
+    GT_LOCAL(Object_0894BFA0, first_scratch, 0x110u);
     func_08958324(game, frame.at(0u));
-    func_0894C460(game, &s1, s4, 0u, 0u);
-    func_0895077C(game, s4, &s2, pointer_cast<Object_0895077C_2>(&s1));
-    func_0894CA04(game, &s1, s3, s0);
-    func_089511BC(game, pointer_cast<Object_089511BC>(&s2), pointer_cast<Object_089511BC_1>(&s1), s5);
-    float sum = s3->f0;
-    const float added = func_08947A30(game, &s2);
-    sum = sum + added;
-    s3->f0 = sum;
+    func_0894C460(game, &first_scratch, in, 0u, 0u);
+    func_0895077C(game, in, &second_scratch, pointer_cast<Object_0895077C_2>(&first_scratch));
+    func_0894CA04(game, &first_scratch, result, extra_or_frame);
+    func_089511BC(game, pointer_cast<Object_089511BC>(&second_scratch), pointer_cast<Object_089511BC_1>(&first_scratch), out);
+    const float before = result->f0;
+    const float added = func_08947A30(game, &second_scratch);
+    result->f0 = before + added;
 }
 
 // 0x089513D8: two steps over four byte tables (0x08CDE0DC, 0x08CDE0D8, 0x08CDE0D4 and 0x08CDE0D0, one byte each): each byte divided
@@ -106,12 +109,12 @@ GT_FUNCTION(0x089513D8u, func_089513D8, Void, (Game &game)) {
     } while (source_a != end);
 }
 
-// Three parameters of entry a1 of the byte tables at a0 + 0x1C8..0x1E4 (a car's settings): *a3 = 5 * byte +0x1C8
+// Three parameters of entry entry_index of the byte tables at table_base + 0x1C8..0x1E4 (a car's settings): *a3 = 5 * byte +0x1C8
 // thousandths (10 when 0), times the percentage byte +0x1E4 when it is neither 0 nor 100; *t0 = that * byte +0x1CC * 0.05,
 // less half the signed byte +0x1E2 in units of 0.0254 when it is not 0 (bounded so the sum keeps 0.0254, and the result
 // at least 0.0127); *a2, returned, = byte +0x1CA * 0.0254 * 0.05 plus *t0 before that adjustment.
-GT_FUNCTION(0x089514A4u, func_089514A4, Void, (Game &game, Ptr<Object_0893C2C0> a0, u32 a1, Ptr<float> total_out, Ptr<float> base_out, Ptr<float> part_out)) {
-    const Ptr<Object_089514A4_entry> entry = a1 + a0;
+GT_FUNCTION(0x089514A4u, func_089514A4, Void, (Game &game, Ptr<Object_0893C2C0> table_base, u32 entry_index, Ptr<float> total_out, Ptr<float> base_out, Ptr<float> part_out)) {
+    const Ptr<Object_089514A4_entry> entry = entry_index + table_base;
     const float inch = std::bit_cast<float>(0x3CD013A9u), twentieth = std::bit_cast<float>(0x3D4CCCCDu);
     const u32 steps = entry->f1C8 * 5u;
     const float units = steps == 0u ? 10.0f : static_cast<float>(static_cast<s32>(steps));
@@ -136,21 +139,21 @@ GT_FUNCTION(0x089514A4u, func_089514A4, Void, (Game &game, Ptr<Object_0893C2C0> 
 }
 
 // Templates of their families (the members are the batch 150 rows below).
-GT_FUNCTION(0x089518F4u, func_089518F4, Void, (Game &game, Ptr<u16> a0, u32 a1)) {
-    *a0 = static_cast<u16>(a1);
+GT_FUNCTION(0x089518F4u, func_089518F4, Void, (Game &game, Ptr<u16> destination, u32 value)) {
+    *destination = static_cast<u16>(value);
 }
 
 // Batch 150 rows (tools.family_rows).
-GT_FUNCTION(0x08951904u, func_08951904, Void, (Game &game, Ptr<Object_08951904> a0, u32 a1)) {
-    a0->f2 = static_cast<u16>(a1);
+GT_FUNCTION(0x08951904u, func_08951904, Void, (Game &game, Ptr<Object_08951904> self, u32 value)) {
+    self->f2 = static_cast<u16>(value);
 }
 
-// 0x08951914 (a0 = object): the halfword at +0 gets 1 through 0x089518F4, then a tail call of 0x08951904 sets the one at +2.
-GT_FUNCTION(0x08951914u, func_08951914, Void, (Game &game, Ptr<u16> a0)) {
+// 0x08951914 (self = object): the halfword at +0 gets 1 through 0x089518F4, then a tail call of 0x08951904 sets the one at +2.
+GT_FUNCTION(0x08951914u, func_08951914, Void, (Game &game, Ptr<u16> self)) {
     GT_FRAME(0x10u);
-    func_089518F4(game, a0, 1u);
+    func_089518F4(game, self, 1u);
     frame.close();
-    func_08951904(game, pointer_cast<Object_08951904>(a0), 1u);
+    func_08951904(game, pointer_cast<Object_08951904>(self), 1u);
 }
 
 // 0x08951944 (a0 = output record, a1 = parameter bytes): decodes the parameter block into the record.
@@ -374,21 +377,19 @@ GT_FUNCTION(0x08951F24u, func_08951F24, Void, (Game &game)) {
 }
 
 // func_089588F0 with other constants:
-GT_FUNCTION(0x089525C0u, func_089525C0, Word, (Game &game, Ptr<Object_089525C0> a0)) {
-    u32 kept_v1 = 0u;
-    kept_v1 = a0->f8;
-    return (u8_at(game, kept_v1 + 0x4u) ^ 6u) == 0u ? 1u : 0u;
+GT_FUNCTION(0x089525C0u, func_089525C0, Word, (Game &game, Ptr<Object_089525C0> self)) {
+    const u32 value = self->f8;
+    return (u8_at(game, value + 0x4u) ^ 6u) == 0u ? 1u : 0u;
 }
 
-GT_FUNCTION(0x089525D4u, func_089525D4, Void, (Game &game, Ptr<Car> a0, u32 a1)) {
-    Ptr<CarState> answer = 0u;
-    answer = a0->state;
-    answer->f5 = static_cast<u8>(a1);
+GT_FUNCTION(0x089525D4u, func_089525D4, Void, (Game &game, Ptr<Car> self, u32 mode)) {
+    const Ptr<CarState> answer = self->state;
+    answer->f5 = static_cast<u8>(mode);
 }
 
 // Field 0x5u of the object at +0x8.
-GT_FUNCTION(0x089525E0u, func_089525E0, Word, (Game &game, Ptr<Object_089525E0> a0)) {
-    const Ptr<Object_089525E0_object> object = a0->f8;
+GT_FUNCTION(0x089525E0u, func_089525E0, Word, (Game &game, Ptr<Object_089525E0> self)) {
+    const Ptr<Object_089525E0_object> object = self->f8;
     return static_cast<u32>(object->f5);
 }
 

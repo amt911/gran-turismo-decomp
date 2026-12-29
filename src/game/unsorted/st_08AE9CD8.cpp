@@ -126,8 +126,8 @@ GT_FUNCTION(0x08AF7504u, func_08AF7504, Void, (Game &game, Ptr<Object_0890153C> 
 
 // (object, value, selector, index, extra): checks index < u16_at(object + 0x10) and the state bits 0/1 of the 0x30-byte entry.
 // Selector 0 with entry byte +0x13 set calls 0x08AFCC0C; a non-zero selector stores value in the frame and calls 0x08C44434.
-GT_FUNCTION(0x08AFA208u, func_08AFA208, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 value, u32 a2, u32 index, Ptr<Object_08AF7FF8_1> extra)) {
-    const u32 selector = a2 & 0xFFu;
+GT_FUNCTION(0x08AFA208u, func_08AFA208, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 value, u32 selector_word, u32 index, Ptr<Object_08AF7FF8_1> extra)) {
+    const u32 selector = selector_word & 0xFFu;
     GT_FRAME(0x20u);
     if (index >= object->f10) {
         return;

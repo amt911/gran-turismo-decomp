@@ -52,10 +52,9 @@ using namespace st_08AAE250;
 
 // a0 = the object: releases the weak reference at +0xC through 0x08A5B930 and clears the field.
 GT_FUNCTION(0x08AAE250u, func_08AAE250, Word, (Game &game, Ptr<Object_08AAE250> self)) {
-    Ptr<Object_08AAE5F0> result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_08AAE5F0> weak = self->fC;
-    result = weak;
+    Ptr<Object_08AAE5F0> result = weak;
     if (weak != 0u) result = gt_core_object_release_weak(game, weak);
     self->fC = 0u;
     return result;
@@ -85,8 +84,8 @@ GT_FUNCTION(0x08AB3034u, func_08AB3034, Word, (Game &game, Ptr<Object_08808D54> 
 // (array of row pointers, rows, columns, stride in words, float outputs at t0/t1/t2): folds the min, max and squared sums of
 // the rows, then writes max(|max|, |min|), sqrt(largest row sum/columns) and, if t2 is set, sqrt(total/(rows*columns)).
 GT_FUNCTION(0x08AB8FD8u, func_08AB8FD8, Void,
-            (Game &game, Ptr<u32> array, s32 rows, s32 columns, u32 a3, Ptr<float> peak_output, Ptr<float> row_output, Ptr<float> total_output)) {
-    const u32 stride = a3 * 4u;
+            (Game &game, Ptr<u32> array, s32 rows, s32 columns, u32 word_stride, Ptr<float> peak_output, Ptr<float> row_output, Ptr<float> total_output)) {
+    const u32 stride = word_stride * 4u;
     GT_FRAME(0x30u);
     float minimum = 0.0f;
     float maximum = 0.0f;

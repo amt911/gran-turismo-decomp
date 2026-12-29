@@ -17,7 +17,7 @@ using namespace structured;
 
 // When argc > 0: creates an object from args[0], places it with the scaled floats that 0x08969B98 reads from the 0x08809DBC object, then stores
 // it and args[1]'s virtual +0x3C result (0 when argc < 2) at that object's +0x118 pointer. Arguments: a2 = argc, a3 = args.
-GT_FUNCTION(0x08809E90u, MRenderControl_begin, Void, (Game &game, u32, u32 a1, s32 argc, Ptr<Object_08809E90_3> args)) {
+GT_FUNCTION(0x08809E90u, MRenderControl_begin, Void, (Game &game, u32, u32 source, s32 argc, Ptr<Object_08809E90_3> args)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -26,7 +26,7 @@ GT_FUNCTION(0x08809E90u, MRenderControl_begin, Void, (Game &game, u32, u32 a1, s
     GT_LOCAL(float, local_10, 0x10u);
     GT_LOCAL(float, local_14, 0x14u);
     if (argc <= 0) return;
-    func_08809DBC(game, address_of(local_4), a1);
+    func_08809DBC(game, address_of(local_4), source);
     const Ptr<Object_08809E90_object> object = local_4;
     gt_core_holder_destroy(game, &local_4);
     const Ptr<Object_08809E90_target> target = object->f118;

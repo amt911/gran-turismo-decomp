@@ -32,35 +32,38 @@ using namespace structured;
 // Scales the float vector at a1 (x, y, z, w) by the scalar f12 into the vector at a0; w is copied, not scaled.
 // Products are taken in the operand order of the original. v0 = a0.
 GT_FUNCTION(0x0890E370u, func_0890E370, Word, (Game &game, Ptr<Vector4> dst, Ptr<Vector4> src, float scale)) {
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
-    kept_f1 = src->x;
-    kept_f1 = hot::psp_mul(kept_f1, scale);
-    bits(dst->x) = bits_of(kept_f1);
-    kept_f0 = src->y;
-    kept_f0 = hot::psp_mul(scale, kept_f0);
-    bits(dst->y) = bits_of(kept_f0);
-    kept_f1 = src->z;
-    const float next_f0 = hot::psp_mul(scale, kept_f1);
-    bits(dst->z) = bits_of(next_f0);
-    kept_f0 = src->w;
-    bits(dst->w) = bits_of(kept_f0);
+    float scaled_x = src->x;
+    scaled_x = hot::psp_mul(scaled_x, scale);
+    bits(dst->x) = bits_of(scaled_x);
+    float scaled_y = src->y;
+    scaled_y = hot::psp_mul(scale, scaled_y);
+    bits(dst->y) = bits_of(scaled_y);
+    scaled_x = src->z;
+    const float scaled_z = hot::psp_mul(scale, scaled_x);
+    bits(dst->z) = bits_of(scaled_z);
+    scaled_y = src->w;
+    bits(dst->w) = bits_of(scaled_y);
     return dst;
 }
 
 // func_0890E3A4(flag, x, y, z) -> render::set_fog_range(p, (y - p * k) / (1 - k)) for k = min(z, 0.99) and p =
 // flag ? -1000000 : x.
-GT_FUNCTION(0x0890E3A4u, func_0890E3A4, Word, (Game &game, u32 a0, float x, float y, float z)) {
+GT_FUNCTION(0x0890E3A4u, func_0890E3A4, Word, (Game &game, u32 open_start, float x, float y, float z)) {
     const float limit = std::bit_cast<float>(0x3F7D70A4u);
     const float k = z < limit ? z : limit;
-    const float p = (a0 & 0xFFu) != 0u ? -1000000.0f : x;
+    const float p = (open_start & 0xFFu) != 0u ? -1000000.0f : x;
     const float q = (y - hot::psp_mul(p, k)) / (1.0f - k);
     GT_FRAME(0x30u);
     return render::set_fog_range(game, p, q);
 }
 
-// func_0890E41C(self, mode, size): sets up a pass of four draw-state objects (the ids 0x65 .. 0x68 of render::set_light / render::set_light_colour / render::set_light_number, with the matrices render::store_matrix writes to sp + 0x50 and sp + 0x90). func_08AF83AC(), render::select_matrices(1), render::store_matrix(sp + 0x50), then func_08AF2924(mode): non-zero gives func_08AF4B4C(sp + 0x50; f12 = self[4], f13 = self[0xC]) and render::load_matrix(sp + 0x50); zero gives f20 = self[4] * func_08B84A2C(0.30...f (0x3E9C88BB), self[8]) and func_08AF4B4C(sp + 0x50; f12 = f20 * func_08B84A2C(sp[0x64], self[8]), f13 = self[0xC]) and render::load_matrix. Then render::select_matrices(0), func_08AF7DF4(self[0x20], self[0x24], self[0x28]), func_08AF7E0C(1.0f, 1.0f, 1.0f) and func_0890E3A4(0; self[0x30], self[0x34], self[0x38]). The records at sp, sp + 0x10 and sp + 0x20 come from func_0890E370(sp + 16 * k, src; f12 = 0.5f (or the entry 0.5f * size[k] for k = 0, 1 and size[2] for k = 2 when size is not null)) with src = self + 0x4C, self + 0x5C (s0 + 0x20, s0 = self + 0x3C) and self + 0x6C (k = 2 only when size is not null; else s3 stays s0 + 0x30 itself). Eleven render::set_light / render::set_light_colour / render::set_light_number calls bind them to the ids 0x65, 0x66 and 0x67 (0x67 also gets the four floats sp[0x98], sp[0xA8], sp[0xB8], 0.0f), 180.0f is the f12 of every render::set_light_number; render::set_mesh_lights(1, 0, 1, 2), render::enable(0x65), render::disable(0x66 .. 0x68), the vector (self[0x3DC], self[0x3E0], self[0x3E4], 1.0f) goes to render::set_ambient_from(0, sp + 0x40), render::enable(0x64) and the tail of the function is render::set_mesh_ambient(self[0x10] three times, 1.0f); v0 = its result.
-// Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand and by an independent read-only review, branch targets and delay slots included): `if (size != 0u) half = psp_mul(float_at(rt, size), half);`; `if (size != 0u) half = psp_mul(float_at(rt, size + 4u), half);`; `if (size != 0u) s3 = call_setf(rt, ctx, 0x0890E370u, {frame.at(0x20u), s3}, {float_at(rt, size + 8u)}).v0;`.
+// func_0890E41C(self, mode, size): sets up a pass of four draw-state objects, the ids 0x65 .. 0x68. The projection matrix is rebuilt for near self+4 and far
+// self+0xC
+// (when func_08AF2924(mode) answers zero, the near plane is first scaled by two factors that depend on self+8), then the view is placed from self+0x20 and
+// self+0x30.
+// Up to three vectors are scaled by 0.5 (times size, when it is not null) and bound as lights to 0x65, 0x66 and 0x67; 0x67 also gets a vector taken from the
+// stored matrix.
+// 0x65 is enabled and 0x66 .. 0x68 disabled, the ambient colour comes from self+0x3DC, and the result is that of setting the mesh ambient to self+0x10.
 GT_FUNCTION(0x0890E41Cu, func_0890E41C, Word, (Game &game, Ptr<Object_0887C894> self, u32 mode, Ptr<Vector3> size)) {
     GT_FRAME(0x100u);
     GT_LOCAL(Vector4, local_0, 0u);
@@ -73,37 +76,37 @@ GT_FUNCTION(0x0890E41Cu, func_0890E41C, Word, (Game &game, Ptr<Object_0887C894> 
     if (func_08AF2924(game, mode) != 0u) {
         func_08AF4B4C(game, &matrix, self->f4, self->fC);
     } else {
-        float f20 = self->f4;
-        const float scale = func_08B84A2C(game, std::bit_cast<float>(0x3E9C88BBu), self->f8);
-        f20 = hot::psp_mul(f20, scale);
-        const float factor = func_08B84A2C(game, matrix.f14, self->f8);
-        func_08AF4B4C(game, &matrix, hot::psp_mul(f20, factor), self->fC);
+        const float base = self->f4;
+        const float first_factor = func_08B84A2C(game, std::bit_cast<float>(0x3E9C88BBu), self->f8);
+        const float scaled = hot::psp_mul(base, first_factor);
+        const float second_factor = func_08B84A2C(game, matrix.f14, self->f8);
+        func_08AF4B4C(game, &matrix, hot::psp_mul(scaled, second_factor), self->fC);
     }
     render::load_matrix(game, address_of(matrix));
     render::select_matrices(game, 0u);
     func_08AF7DF4(game, self->f20, self->f24, self->f28);
-    const Ptr<Object_0890E41C_s0> s0 = address_of(self->f3C);
+    const Ptr<Object_0890E41C_s0> part = address_of(self->f3C);
     func_08AF7E0C(game, 1.0f, 1.0f, 1.0f);
     func_0890E3A4(game, 0u, self->f30, self->f34, self->f38);
-    float half = 0.5f;
-    if (size != 0u) half = hot::psp_mul(size->x, half);
-    const Ptr<Vector4> id_65_0 = func_0890E370(game, &local_0, self + 0x4Cu, half);
-    half = 0.5f;
-    if (size != 0u) half = hot::psp_mul(size->y, half);
-    const Ptr<Vector4> id_65_1 = func_0890E370(game, &local_10, address_of(s0->f20), half);
-    Ptr<Vector4> s3 = address_of(s0->f30);
-    if (size != 0u) s3 = func_0890E370(game, &local_20, s3, size->z);
-    render::set_light(game, 0x65u, 0u, address_of(id_65_0->x));
-    render::set_light(game, 0x65u, 1u, address_of(id_65_1->x));
-    render::set_light(game, 0x65u, 4u, address_of(s3->x));
-    render::set_light(game, 0x65u, 0xDu, pointer_cast<float>(s0));
-    const float turn = std::bit_cast<float>(0x43340000u);
-    render::set_light_number(game, 0x65u, 7u, turn);
-    render::set_light(game, 0x66u, 0u, address_of(id_65_0->x));
-    render::set_light(game, 0x66u, 1u, address_of(id_65_1->x));
+    float half_x = 0.5f;
+    if (size != 0u) half_x = hot::psp_mul(size->x, half_x);
+    const Ptr<Vector4> vector_0 = func_0890E370(game, &local_0, self + 0x4Cu, half_x);
+    float half_y = 0.5f;
+    if (size != 0u) half_y = hot::psp_mul(size->y, half_y);
+    const Ptr<Vector4> vector_1 = func_0890E370(game, &local_10, address_of(part->f20), half_y);
+    Ptr<Vector4> vector_4 = address_of(part->f30);
+    if (size != 0u) vector_4 = func_0890E370(game, &local_20, vector_4, size->z);
+    render::set_light(game, 0x65u, 0u, address_of(vector_0->x));
+    render::set_light(game, 0x65u, 1u, address_of(vector_1->x));
+    render::set_light(game, 0x65u, 4u, address_of(vector_4->x));
+    render::set_light(game, 0x65u, 0xDu, pointer_cast<float>(part));
+    const float half_turn = std::bit_cast<float>(0x43340000u);
+    render::set_light_number(game, 0x65u, 7u, half_turn);
+    render::set_light(game, 0x66u, 0u, address_of(vector_0->x));
+    render::set_light(game, 0x66u, 1u, address_of(vector_1->x));
     render::set_light_colour(game, 0x66u, 4u, 0u);
-    render::set_light(game, 0x66u, 0xDu, pointer_cast<float>(s0));
-    render::set_light_number(game, 0x66u, 7u, turn);
+    render::set_light(game, 0x66u, 0xDu, pointer_cast<float>(part));
+    render::set_light_number(game, 0x66u, 7u, half_turn);
     render::select_matrices(game, 0u);
     render::store_matrix(game, frame.at(0x90u));
     put(game, frame.at(0x30u), word(game, frame.at(0x98u)));
@@ -112,9 +115,9 @@ GT_FUNCTION(0x0890E41Cu, func_0890E41C, Word, (Game &game, Ptr<Object_0887C894> 
     put(game, frame.at(0x3Cu), 0u);
     render::set_light_colour(game, 0x67u, 0u, 0u);
     render::set_light_colour(game, 0x67u, 1u, 0u);
-    render::set_light(game, 0x67u, 4u, address_of(s3->x));
+    render::set_light(game, 0x67u, 4u, address_of(vector_4->x));
     render::set_light(game, 0x67u, 0xDu, frame.at(0x30u));
-    render::set_light_number(game, 0x67u, 7u, turn);
+    render::set_light_number(game, 0x67u, 7u, half_turn);
     render::set_mesh_lights(game, 1u, 0u, 1u, 2u);
     render::enable(game, 0x65u);
     render::disable(game, 0x66u);
@@ -126,8 +129,8 @@ GT_FUNCTION(0x0890E41Cu, func_0890E41C, Word, (Game &game, Ptr<Object_0887C894> 
     put_float(game, frame.at(0x4Cu), 1.0f);
     render::set_ambient_from(game, 0u, frame.at(0x40u));
     render::enable(game, 0x64u);
-    const float size_value = self->f10;
-    return render::set_mesh_ambient(game, size_value, size_value, size_value, 1.0f);
+    const float mesh_ambient = self->f10;
+    return render::set_mesh_ambient(game, mesh_ambient, mesh_ambient, mesh_ambient, 1.0f);
 }
 
 // Static constructor: builds the two singletons' records.
@@ -297,31 +300,31 @@ GT_FUNCTION(0x0890E900u, func_0890E900, Word, (Game &game, Ptr<u32> block, u32 o
 }
 
 // func_0892A3E4 with other constants:
-GT_FUNCTION(0x0890F1A0u, func_0890F1A0, Void, (Game &game, Ptr<Object_0890F1A0> a0)) {
-    a0->f8 = 0u;
-    a0->f0 = 0u;
-    a0->f4 = 0u;
+GT_FUNCTION(0x0890F1A0u, func_0890F1A0, Void, (Game &game, Ptr<Object_0890F1A0> self)) {
+    self->f8 = 0u;
+    self->f0 = 0u;
+    self->f4 = 0u;
 }
 
 // func_0890F1B0(this): +0x8 = +0x0 = +0x4 = 0.
-GT_FUNCTION(0x0890F1B0u, func_0890F1B0, Void, (Game &game, Ptr<Object_0890F10C> a0)) {
-    a0->f8 = 0u;
-    a0->f0 = 0u;
-    a0->f4 = 0u;
+GT_FUNCTION(0x0890F1B0u, func_0890F1B0, Void, (Game &game, Ptr<Object_0890F10C> self)) {
+    self->f8 = 0u;
+    self->f0 = 0u;
+    self->f4 = 0u;
 }
 
 GT_FUNCTION(0x0890F65Cu, func_0890F65C, Void, (Game &)) {
 }
 
 // 0x0890F90C (a0 = object, a1 = argument, a2 = holder with a vtable, f12 = scale): the holder's virtuals +0x6C and +0x7C and the object's bytes
-// +0 / +1 pick a pair (f1, f2): (10, 0) | (0.5, 1) | (1, 0); it is stored at +0x18 + {0xC, 4, 8}; then 0x082B47B4(a1, f12 = x * x * y with
+// +0 / +1 pick a pair (zw_value, y_value): (10, 0) | (0.5, 1) | (1, 0); it is stored at +0x18 + {0xC, 4, 8}; then 0x082B47B4(a1, f12 = x * x * y with
 // x = +0x18, y = +4), 0x082B4BDC(a0 + 8, scale) and a tail call of 0x082B4BDC(a0 + 0x18, scale).
 GT_FUNCTION(0x0890F90Cu, func_0890F90C, Void, (Game &game, Ptr<Object_0890F90C> object, Ptr<Object_0890F664_1> argument_value, Ptr<Object_08867D0C_1> holder, float scale)) {
     const Ptr<Vector4> block = address_of(object->f18);
     {
         GT_FRAME(0x20u);
-        float f1;
-        float f2;
+        float zw_value;
+        float y_value;
         const u32 first = call_pointer(game, holder->f0->f6C, {holder}, {scale}).v0;
         bool far_pair = false;
         if (first == 0u) {
@@ -335,18 +338,18 @@ GT_FUNCTION(0x0890F90Cu, func_0890F90C, Void, (Game &game, Ptr<Object_0890F90C> 
             }
         }
         if (far_pair) {
-            f1 = 10.0f;
-            f2 = 0.0f;
+            zw_value = 10.0f;
+            y_value = 0.0f;
         } else if (object->f1 != 0u) {
-            f1 = 0.5f;
-            f2 = 1.0f;
+            zw_value = 0.5f;
+            y_value = 1.0f;
         } else {
-            f1 = 1.0f;
-            f2 = 0.0f;
+            zw_value = 1.0f;
+            y_value = 0.0f;
         }
-        block->w = f1;
-        block->y = f2;
-        block->z = f1;
+        block->w = zw_value;
+        block->y = y_value;
+        block->z = zw_value;
         const float x = object->f18.x;
         const float y = object->f4;
         const float product = hot::psp_mul(x, hot::psp_mul(x, y));
@@ -397,7 +400,6 @@ GT_FUNCTION(0x0890FA6Cu, func_0890FA6C, Word, (Game &game, Ptr<Object_0890F878> 
 // +0x28 / +0x29 = 0xFF, +0x2A, +0x8, +0x18 = 0, +0x80 / +0x84 = 0xDEADBEEF); then, when the list has items
 // (virtual +0x8), func_0890F90C(this, a, b, x) and func_0890FC28(this, a, b, list, x).
 GT_FUNCTION(0x0890FDA4u, func_0890FDA4, Void, (Game &game, Ptr<Object_0890F90C> self, Ptr<Object_0890F664_1> a, Ptr<Object_08867D0C_1> b, Ptr<Object_08867DE8_2> list, float x)) {
-    u32 answer = 0u;
     if (a == 0u || list == 0u) return;
     {
         GT_FRAME(0x30u);
@@ -412,7 +414,7 @@ GT_FUNCTION(0x0890FDA4u, func_0890FDA4, Void, (Game &game, Ptr<Object_0890F90C> 
             self->f80 = 0xDEADBEEFu;
             self->f84 = 0xDEADBEEFu;
         }
-        answer = call_pointer(game, list->f0->f8, {list}).v0;
+        const u32 answer = call_pointer(game, list->f0->f8, {list}).v0;
         if (static_cast<s32>(answer) <= 0) return;
         (void)func_0890F90C(game, self, a, b, x);
     }

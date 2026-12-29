@@ -89,11 +89,11 @@ GT_FUNCTION(0x08A5767Cu, func_08A5767C, Word, (Game &game, Ptr<Object_08A54104_1
 
 // (holder): puts into the holder a new integer object with the number that virtual +0x7C of the object from
 // 0x08A57854 returns.
-GT_FUNCTION(0x08A57E50u, func_08A57E50, Word, (Game &game, u32 holder, u32 a1)) {
+GT_FUNCTION(0x08A57E50u, func_08A57E50, Word, (Game &game, u32 holder, u32 object_source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, source, 0u);
     GT_LOCAL(u32, integer, 4u);
-    func_08A57854(game, &source, a1);
+    func_08A57854(game, &source, object_source);
     const u32 object = source;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 number = call_virtual(game, object, 0x7Cu, {object}).v0;

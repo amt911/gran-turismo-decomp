@@ -21,15 +21,15 @@ GT_FUNCTION(0x08B6C020u, func_08B6C020, Float, (Game &, float value)) {
     const u32 bits = std::bit_cast<u32>(value);
     const u32 magnitude = bits & ~(1u << 31u);
     if (magnitude > 0x7F7FFFFFu) {
-        const float next_f0 = value + hot::psp_mul(value, value);
-        return next_f0;
+        const float non_finite_result = value + hot::psp_mul(value, value);
+        return non_finite_result;
     }
     if (magnitude == 0u) {
         return value;
     }
     if (static_cast<s32>(bits) < 0) {
-        const float next_f0_2 = std::bit_cast<float>(0xFFC00000u);
-        return next_f0_2;
+        const float quiet_nan = std::bit_cast<float>(0xFFC00000u);
+        return quiet_nan;
     }
     u32 exponent = bits >> 23;
     u32 mantissa = bits;
@@ -64,8 +64,8 @@ GT_FUNCTION(0x08B6C020u, func_08B6C020, Float, (Game &, float value)) {
     }
     if (remainder != 0u) answer = answer + (answer & 1u);
     const u32 result = (static_cast<u32>(static_cast<s32>(answer) >> 1) + 0x3F000000u) + (half << 23);
-    const float next_f0_3 = std::bit_cast<float>(result);
-    return next_f0_3;
+    const float square_root = std::bit_cast<float>(result);
+    return square_root;
 }
 
 // Payne-Hanek range reduction of x by a multiple of pi/2 into y, returning the quadrant (n & 7).
@@ -539,62 +539,41 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, Ptr<Ob
     return finish();
 }
 
-// func_08B6D564(f12 = x, f13 = tail; f0 result): a cosine-style polynomial in x * x from the constants at 0x08CB64C0..0x08CB64E4 (0x08CB64C0 is the value returned for a tiny x). a = |x| as integer bits. When a <= 0x31FFFFFF and trunc(x) == 0 the answer is the float at 0x08CB64C0. Otherwise p = ((((C4 * x^2 + C8) * x^2 - CC) * x^2 + D0) * x^2 - D4) * x^2 + D8, r = x^2 * p (the original multiplies in this order):
-// a <= 0x3E999999: C0 - (DC * x^2 - (x^2 * r - x * tail)); a above that: the bits a + 0xFF000000 are read as a float h (an exponent step down by two); a > 0x3F480000: E4 - ((DC * x^2 - E0) - (x^2 * r - x * tail)); otherwise (C0 - h) - ((DC * x^2 - h) - (x^2 * r - x * tail)). Products use the PSP multiply.
-// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (!above_tiny && ctx.fpu_float_to_word_ct<1u>(x) == 0u) {`; `if (above_high) {`.
+// A cosine-style polynomial in x * x from the constants at 0x08CB64C0..0x08CB64E4 (0x08CB64C0 is the value returned for a tiny x). The magnitude is |x| as
+// integer bits. When it is at most 0x31FFFFFF and
+// trunc(x) == 0 the answer is the float at 0x08CB64C0. Otherwise p = ((((C4 * x^2 + C8) * x^2 - CC) * x^2 + D0) * x^2 - D4) * x^2 + D8, r = x^2 * p (the
+// original multiplies in this order):
+// magnitude <= 0x3E999999: C0 - (DC * x^2 - (x^2 * r - x * tail)); above that: the bits magnitude + 0xFF000000 are read as a float h (an exponent step
+// down by two); magnitude > 0x3F480000:
+// E4 - ((DC * x^2 - E0) - (x^2 * r - x * tail)); otherwise (C0 - h) - ((DC * x^2 - h) - (x^2 * r - x * tail)). Products use the PSP multiply.
+// Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if
+// (!above_tiny && ctx.fpu_float_to_word_ct<1u>(x) == 0u) {`; `if (above_high) {`.
 GT_FUNCTION(0x08B6D564u, func_08B6D564, Float, (Game &game, float x, float tail)) {
-    u32 a0 = std::bit_cast<u32>(x) & 0x7FFFFFFFu;
-    const bool above_tiny = signed_of(a0) > 0x31FFFFFF;
-    const bool above_mid = signed_of(a0) > 0x3E999999;
-    const bool above_high = signed_of(a0) > 0x3F480000;
+    const u32 magnitude = std::bit_cast<u32>(x) & 0x7FFFFFFFu;
+    const bool above_tiny = signed_of(magnitude) > 0x31FFFFFF;
+    const bool above_mid = signed_of(magnitude) > 0x3E999999;
+    const bool above_high = signed_of(magnitude) > 0x3F480000;
     if (!above_tiny && truncated_word(x) == 0u) {
         return g_08CB64C0;
     }
-    const float f3 = hot::psp_mul(x, x);
-    float f0 = hot::psp_mul(f3, g_08CB64C4);
-    f0 = f0 + g_08CB64C8;
-    f0 = hot::psp_mul(f3, f0);
-    f0 = f0 - g_08CB64CC;
-    f0 = hot::psp_mul(f3, f0);
-    f0 = f0 + g_08CB64D0;
-    f0 = hot::psp_mul(f3, f0);
-    f0 = f0 - g_08CB64D4;
-    f0 = hot::psp_mul(f3, f0);
-    f0 = f0 + g_08CB64D8;
-    float f1 = hot::psp_mul(f3, f0);
+    const float xx = hot::psp_mul(x, x);
+    const float inner = hot::psp_mul(xx, hot::psp_mul(xx, g_08CB64C4) + g_08CB64C8) - g_08CB64CC;
+    const float middle = hot::psp_mul(xx, inner) + g_08CB64D0;
+    const float polynomial = hot::psp_mul(xx, hot::psp_mul(xx, middle) - g_08CB64D4) + g_08CB64D8;
+    const float series = hot::psp_mul(xx, polynomial);
     if (!above_mid) {
-        f0 = hot::psp_mul(x, tail);
-        f1 = hot::psp_mul(f3, f1);
-        f1 = f1 - f0;
-        f0 = g_08CB64DC;
-        f0 = hot::psp_mul(f3, f0);
-        f0 = f0 - f1;
-        return g_08CB64C0 - f0;
+        const float correction = hot::psp_mul(xx, series) - hot::psp_mul(x, tail);
+        return g_08CB64C0 - (hot::psp_mul(xx, g_08CB64DC) - correction);
     }
-    a0 += 0xFF000000u;
-    float f4 = std::bit_cast<float>(a0);
     if (above_high) {
-        f4 = g_08CB64E0;
-        f0 = g_08CB64DC;
-        f1 = hot::psp_mul(f3, f1);
-        const float f2 = hot::psp_mul(x, tail);
-        f0 = hot::psp_mul(f3, f0);
-        const float f5 = g_08CB64E4;
-        f1 = f1 - f2;
-        f0 = f0 - f4;
-        f0 = f0 - f1;
-        return f5 - f0;
+        const float offset = g_08CB64E0;
+        const float correction = hot::psp_mul(xx, series) - hot::psp_mul(x, tail);
+        return g_08CB64E4 - ((hot::psp_mul(xx, g_08CB64DC) - offset) - correction);
     }
-    f0 = g_08CB64C0;
-    f1 = hot::psp_mul(f3, f1);
-    const float f5 = f0 - f4;
-    f0 = g_08CB64DC;
-    const float f2 = hot::psp_mul(x, tail);
-    f0 = hot::psp_mul(f3, f0);
-    f1 = f1 - f2;
-    f0 = f0 - f4;
-    f0 = f0 - f1;
-    return f5 - f0;
+    const float offset = std::bit_cast<float>(magnitude + 0xFF000000u);
+    const float start = g_08CB64C0 - offset;
+    const float correction = hot::psp_mul(xx, series) - hot::psp_mul(x, tail);
+    return start - ((hot::psp_mul(xx, g_08CB64DC) - offset) - correction);
 }
 
 // Single-float argument reduction (__kernel_rem_pio2f style): a0 = weights, a1 = out, a2 = bit, a3 = count, t0 = table
@@ -853,71 +832,52 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, P
     }
 }
 
-// func_08B6DEF8(approximate = a0, x = f12, y = f13): the kernel of a sine / cosine on a small angle. |x| below 2^-27 (and truncating to 0) answers x. Otherwise z = x * x, p = the polynomial of
-// the constants at 0x08CB6504..0x08CB6514 evaluated on z, q = x * z; with a0 == 0 the result is x + q * (z * p - c6), else x - (z * (y * c7 - q * p) - y + q * c6).
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): none that matter: below 2^-27 the truncation is always 0 (answers x), and both that arm and the polynomial arm (a0 == 0 and a0 != 0) are taken.
-GT_FUNCTION(0x08B6DEF8u, func_08B6DEF8, Float, (Game &game, u32 a0, float x, float y)) {
-    const bool full = a0 != 0u;
+// The kernel of a sine / cosine on a small angle. |x| below 2^-27 (and truncating to 0) answers x. Otherwise z = x * x, p = the polynomial of the
+// constants at 0x08CB6504..0x08CB6514 evaluated on z,
+// q = x * z; with use_y == 0 the result is x + q * (z * p - c6), else x - (z * (y * c7 - q * p) - y + q * c6).
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): none that matter: below 2^-27 the truncation is always 0
+// (answers x), and both that arm and the polynomial
+// arm (use_y == 0 and use_y != 0) are taken.
+GT_FUNCTION(0x08B6DEF8u, func_08B6DEF8, Float, (Game &game, u32 use_y, float x, float y)) {
     const u32 magnitude = bits_of(x) & 0x7FFFFFFFu;
     if (!(static_cast<s32>(0x31FFFFFFu) < static_cast<s32>(magnitude)) && truncated_word(x) == 0u) {
         return x;
     }
-    const float z = hot::psp_mul(x, x);
-    float p = hot::psp_mul(z, g_08CB6504);
-    const float q = hot::psp_mul(x, z);
-    p = p - g_08CB6508;
-    p = hot::psp_mul(z, p);
-    p = p + g_08CB650C;
-    p = hot::psp_mul(z, p);
-    p = p - g_08CB6510;
-    p = hot::psp_mul(z, p);
-    p = p + g_08CB6514;
-    if (full) {
-        const float f2 = hot::psp_mul(q, p);
-        float f0 = g_08CB651C;
-        const float f1 = g_08CB6518;
-        f0 = hot::psp_mul(y, f0);
-        const float f1b = hot::psp_mul(q, f1);
-        f0 = f0 - f2;
-        f0 = hot::psp_mul(z, f0);
-        f0 = f0 - y;
-        f0 = f0 + f1b;
-        x = x - f0;
-    } else {
-        float f0 = hot::psp_mul(z, p);
-        f0 = f0 - g_08CB6518;
-        f0 = hot::psp_mul(q, f0);
-        x = x + f0;
+    const float xx = hot::psp_mul(x, x);
+    const float xxx = hot::psp_mul(x, xx);
+    const float inner = hot::psp_mul(xx, hot::psp_mul(xx, g_08CB6504) - g_08CB6508) + g_08CB650C;
+    const float polynomial = hot::psp_mul(xx, hot::psp_mul(xx, inner) - g_08CB6510) + g_08CB6514;
+    if (use_y != 0u) {
+        const float series = hot::psp_mul(xxx, polynomial);
+        const float scaled = hot::psp_mul(xx, hot::psp_mul(y, g_08CB651C) - series);
+        return x - ((scaled - y) + hot::psp_mul(xxx, g_08CB6518));
     }
-    return x;
+    return x + hot::psp_mul(xxx, hot::psp_mul(xx, polynomial) - g_08CB6518);
 }
 
 GT_FUNCTION(0x08B6E524u, func_08B6E524, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08B6EC94u, func_08B6EC94, Word, (Game &, float f0)) {
-    return (std::bit_cast<u32>(f0) & 0x7FFFFFFFu) > 0x7F7FFFFFu ? 0u : 1u;
+GT_FUNCTION(0x08B6EC94u, func_08B6EC94, Word, (Game &, float value)) {
+    return (std::bit_cast<u32>(value) & 0x7FFFFFFFu) > 0x7F7FFFFFu ? 0u : 1u;
 }
 
 // func_08B6ECB0(x) -> whether x is a NaN; func_08B6EC94(x) -> whether it is finite (the absolute bits against 0x7F800000).
-GT_FUNCTION(0x08B6ECB0u, func_08B6ECB0, Word, (Game &, float f0)) {
-    return (std::bit_cast<u32>(f0) & 0x7FFFFFFFu) > 0x7F800000u ? 1u : 0u;
+GT_FUNCTION(0x08B6ECB0u, func_08B6ECB0, Word, (Game &, float value)) {
+    return (std::bit_cast<u32>(value) & 0x7FFFFFFFu) > 0x7F800000u ? 1u : 0u;
 }
 
-GT_FUNCTION(0x08B6EE30u, func_08B6EE30, Float, (Game &, float f0, float f1)) {
-    u32 answer_2 = 0u;
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
-    answer = bits_of(f0) & 0x7FFFFFFFu;
-    kept_v1 = bits_of(f1) & 0x80000000u;
-    answer_2 = answer | (kept_v1);
+GT_FUNCTION(0x08B6EE30u, func_08B6EE30, Float, (Game &, float constant, float sign_source)) {
+    const u32 answer = bits_of(constant) & 0x7FFFFFFFu;
+    const u32 value = bits_of(sign_source) & 0x80000000u;
+    const u32 answer_2 = answer | value;
     return std::bit_cast<float>(answer_2);
 }
 
-// func_08B6EE4C(a, b) -> 0, 1 or 2 as the 64-bit a (a1:a0) is less than, equal to or greater than b (a3:a2): signed high words, unsigned low words.
-GT_FUNCTION(0x08B6EE4Cu, func_08B6EE4C, Word, (Game &, u32 low_a, u32 a1, u32 low_b, u32 a3)) {
-    const auto high_a = static_cast<s32>(a1), high_b = static_cast<s32>(a3);
+// func_08B6EE4C(a, b) -> 0, 1 or 2 as the 64-bit a (a1:a0) is less than, equal to or greater than b (value:a2): signed high words, unsigned low words.
+GT_FUNCTION(0x08B6EE4Cu, func_08B6EE4C, Word, (Game &, u32 low_a, u32 a1, u32 low_b, u32 value)) {
+    const auto high_a = static_cast<s32>(a1), high_b = static_cast<s32>(value);
     if (high_a < high_b) return 0u;
     else if (high_b < high_a) return 2u;
     else if (low_a < low_b) return 0u;
@@ -954,24 +914,23 @@ GT_FUNCTION(0x08B6EF68u, func_08B6EF68, Float, (Game &game, u32 low, u32 high)) 
     return func_08B71EC8(game, sum_low, static_cast<u32>(both_5 >> 32));
 }
 
-// func_08B6F518(a0:a1 = n, a2:a3 = d) -> v0:v1: signed 64-bit division, libgcc's divdi3 shape over the same unsigned
-// core as func_08B702B4: the magnitudes are divided and the quotient negated when exactly one sign is negative; a zero
-// divisor takes the core's `d0 = 1 / d0` step, which the Allegrex divu answers with 0xFFFFFFFF.
-GT_FUNCTION(0x08B6F518u, func_08B6F518, DoubleWord, (Game &, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    u64 n = (u64{a1} << 32) | a0;
-    u64 d = (u64{a3} << 32) | a2;
+// Signed 64-bit division, libgcc's divdi3 shape over the same unsigned core as func_08B702B4: the magnitudes are divided and the quotient negated when
+// exactly one sign is negative; a zero divisor takes the core's `d0 = 1 / d0` step, which the Allegrex divu answers with 0xFFFFFFFF.
+GT_FUNCTION(0x08B6F518u, func_08B6F518, DoubleWord, (Game &, u32 dividend_low, u32 dividend_high, u32 divisor_low, u32 divisor_high)) {
+    u64 dividend = (u64{dividend_high} << 32) | dividend_low;
+    u64 divisor = (u64{divisor_high} << 32) | divisor_low;
     bool negative = false;
-    if (signed_of(a1) < 0) {
+    if (signed_of(dividend_high) < 0) {
         negative = !negative;
-        n = 0u - n;
+        dividend = 0u - dividend;
     }
-    if (signed_of(a3) < 0) {
+    if (signed_of(divisor_high) < 0) {
         negative = !negative;
-        d = 0u - d;
+        divisor = 0u - divisor;
     }
-    u64 q = n / (d != 0u ? d : 0xFFFFFFFFu);
-    if (negative) q = 0u - q;
-    return pair(static_cast<u32>(q), static_cast<u32>(q >> 32));
+    u64 quotient = dividend / (divisor != 0u ? divisor : 0xFFFFFFFFu);
+    if (negative) quotient = 0u - quotient;
+    return pair(static_cast<u32>(quotient), static_cast<u32>(quotient >> 32));
 }
 
 // Signed 64-bit remainder of the dividend pair by the divisor pair, with the console's break on a zero divisor.

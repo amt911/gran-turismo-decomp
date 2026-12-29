@@ -43,9 +43,9 @@ GT_FUNCTION(0x08A5EC30u, func_08A5EC30, Word, (Game &game, Ptr<Object_08A5EC30> 
 
 // Converts the word at self+0x14 through 0x08B71CE0 and, when that word is negative, passes the 64-bit result and the
 // double 2^31 (0x41F00000:0) to 0x08B71328. Returns the last call's result.
-GT_FUNCTION(0x08A5F5A0u, func_08A5F5A0, DoubleWord, (Game &game, Ptr<Object_08A5F3B8> a0)) {
+GT_FUNCTION(0x08A5F5A0u, func_08A5F5A0, DoubleWord, (Game &game, Ptr<Object_08A5F3B8> self)) {
     GT_FRAME(0x10u);
-    const Ptr<u8> value = a0->f14;
+    const Ptr<u8> value = self->f14;
     const u64 both = func_08B71CE0(game, value);
     const u32 low = static_cast<u32>(both);
     const u32 high = static_cast<u32>(both >> 32);
@@ -53,10 +53,10 @@ GT_FUNCTION(0x08A5F5A0u, func_08A5F5A0, DoubleWord, (Game &game, Ptr<Object_08A5
     return func_08B71328(game, low, high, 0u, 0x41F00000u);
 }
 
-// Callback (a1 = destination, a2 = kind, a3 = value): only kind 1 acts; it builds the value into the frame slot, converts
+// Callback (a1 = destination, kind = kind, a3 = value): only kind 1 acts; it builds the value into the frame slot, converts
 // it into the holder at frame 0, hands the holder and the slot to 0x08A61444 and destroys both. Returns 1.
-GT_FUNCTION(0x08A614A8u, adhoc_init_25D310_append, Word, (Game &game, u32, u32 destination, u32 a2, u32 value)) {
-    if (a2 != 1u) return 1u;
+GT_FUNCTION(0x08A614A8u, adhoc_init_25D310_append, Word, (Game &game, u32, u32 destination, u32 kind, u32 value)) {
+    if (kind != 1u) return 1u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, scratch, 4u);

@@ -46,14 +46,14 @@ void release(Game &game, u32 value) {
 
 } // namespace
 
-GT_FUNCTION(0x0889CA80u, func_0889CA80, Void, (Game &game, Ptr<Object_0889CA80> out, Ptr<Object_0889CA80_1> host, Ptr<Object_0889C2C0_2> block_a, Ptr<Object_0889C2C0_2> block_b, u32 a4, Ptr<Object_0889C2C0_5> user)) {
+GT_FUNCTION(0x0889CA80u, func_0889CA80, Void, (Game &game, Ptr<Object_0889CA80> out, Ptr<Object_0889CA80_1> host, Ptr<Object_0889C2C0_2> block_a, Ptr<Object_0889C2C0_2> block_b, u32 flag_word, Ptr<Object_0889C2C0_5> user)) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     GT_FRAME(0x80u);
     GT_LOCAL(Object_0890A78C_5, local_4, 4u);
     GT_LOCAL(Object_08BAC9EC_7, local_C, 0xCu);
     GT_LOCAL(Object_0890A78C_5, local_14, 0x14u);
-    const u32 flag = a4 & 0xFFu;
+    const u32 flag = flag_word & 0xFFu;
     GT_LOCAL(u8, buffer, 0x24u);
     const Ptr<Object_088737EC> object = static_cast<u32>(func_08B62344(game, 0xBA0u));
     func_08BACF7C(game, object, block_a, block_b);

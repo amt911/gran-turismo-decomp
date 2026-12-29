@@ -35,9 +35,9 @@ using namespace st_08946130;
 
 // Scaled ratio of the sub-record's (+8 of argument 0) +57C/+580 fields, times what 0x08947BA4 returns (called with f0 = 1 - ratio), less 1.
 // -1 when the limit at +530/+534 is not above the ratio or the byte at +5F8 is not above the one at 0x08CDE05B; 0 by the other two bytes.
-GT_FUNCTION(0x08947E60u, func_08947E60, Float, (Game &game, Ptr<Car> a0)) {
+GT_FUNCTION(0x08947E60u, func_08947E60, Float, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x20u);
-    const Ptr<CarState> record = a0->state;
+    const Ptr<CarState> record = self->state;
     const float scale = static_cast<float>(record->f58E);
     const float unit = float_of(0x38DBC304u);
     const float pad = g_08CF2EA4;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08947E60u, func_08947E60, Float, (Game &game, Ptr<Car> a0)) {
     const float complement = 1.0f - ratio;
     const float arg = (limit - ratio + (limit - ratio)) / complement;
     // f12 is still the function's own; f0 holds the complement, which a callee that leaves f0 alone hands back.
-    const float response = func_08947BA4(game, a0);
+    const float response = func_08947BA4(game, self);
     const float scaled = mul_r285(arg, response);
     const s32 byte_at_5f8 = static_cast<s32>(record->f5F8);
     if (!(g_08CDE05B < byte_at_5f8)) {

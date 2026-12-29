@@ -165,23 +165,24 @@ GT_FUNCTION(0x08C76250u, func_08C76250, Word, (Game &game, Ptr<Object_08C76250> 
     return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(self), from - data, to - from, source, source_end - source);
 }
 
-// Replaces all of the buffer a0 with the contents of the buffer a3 (a1, a2 and t0 are passed through untouched).
-GT_FUNCTION(0x08C7631Cu, func_08C7631C, Word, (Game &game, u32 a0, u32 a1, u32 a2, Ptr<Object_08C7631C_3> a3)) {
-    const u32 source = a3->f0;
-    return func_08C75FF8(game, a0, a1, a2, source, word(game, source - 0xCu));
+// Replaces all of the buffer `self` with the contents of the buffer `other` (`position` and `count` are passed through untouched).
+GT_FUNCTION(0x08C7631Cu, func_08C7631C, Word, (Game &game, u32 self, u32 position, u32 count, Ptr<Object_08C7631C_3> other)) {
+    const u32 source = other->f0;
+    const u32 source_length = word(game, source - 0xCu);
+    return func_08C75FF8(game, self, position, count, source, source_length);
 }
 
-// Replaces the bytes [a1, a2) of the buffer a0 with all of the buffer object (a3 points to it).
-GT_FUNCTION(0x08C76328u, func_08C76328, Word, (Game &game, Ptr<Object_08C76328> self, u32 from, u32 to, Ptr<Object_08C76328_3> a3)) {
-    const u32 object = a3->f0;
+// Replaces the bytes [a1, a2) of the buffer a0 with all of the buffer object (replacement points to it).
+GT_FUNCTION(0x08C76328u, func_08C76328, Word, (Game &game, Ptr<Object_08C76328> self, u32 from, u32 to, Ptr<Object_08C76328_3> replacement)) {
+    const u32 object = replacement->f0;
     const u32 data = self->f0;
     return func_08C75FF8(game, pointer_cast<Object_08C75FF8>(self), from - data, to - from, object, word(game, object - 0xCu));
 }
 
-// Calls 0x08C765E8(a1, a2, a3) and stores its result in the word at a0. Returns the result.
-GT_FUNCTION(0x08C766B4u, func_08C766B4, Word, (Game &game, Ptr<Object_08C766B4> out, Ptr<u8> a1, u32 a2, u32)) {
+// Calls 0x08C765E8(begin, end, a3) and stores its result in the word at a0. Returns the result.
+GT_FUNCTION(0x08C766B4u, func_08C766B4, Word, (Game &game, Ptr<Object_08C766B4> out, Ptr<u8> begin, u32 end, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0880D054_2> result = func_08C765E8(game, a1, a2);
+    const Ptr<Object_0880D054_2> result = func_08C765E8(game, begin, end);
     out->f0 = result;
     return result;
 }
@@ -206,14 +207,13 @@ GT_FUNCTION(0x08C76AFCu, func_08C76AFC, Void, (Game &game, Ptr<Object_08C76AFC> 
 
 // Calls 0x08C7835C(a0 + 0xC), then tail-calls 0x08C54CFC(self + word(vtable - 0xC), flags) where vtable = word(self) and
 // flags is 0 if the call returned non-zero, else word(target + 0x14) | 4. v0 = vtable.
-GT_FUNCTION(0x08C78514u, func_08C78514, Word, (Game &game, Ptr<Object_08C78514> self, u32 a1, u32 a2)) {
-    u32 vtable = 0u;
+GT_FUNCTION(0x08C78514u, func_08C78514, Word, (Game &game, Ptr<Object_08C78514> self, u32 name, u32 mode)) {
     Ptr<Object_08C78514_target> target = 0u;
     u32 flags = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08C53F94> ok = func_08C7835C(game, address_of(self->fC), a1, a2);
-        vtable = self->f0;
+        const Ptr<Object_08C53F94> ok = func_08C7835C(game, address_of(self->fC), name, mode);
+        const u32 vtable = self->f0;
         target = self + word(game, vtable - 0xCu);
         if (ok == 0u) flags = target->f14 | 4u;
     }

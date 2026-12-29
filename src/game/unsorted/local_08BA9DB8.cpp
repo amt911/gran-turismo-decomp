@@ -39,7 +39,6 @@ void release(Game &game, u32 block) {
 } // namespace
 
 GT_FUNCTION(0x08BA9DB8u, func_08BA9DB8, Void, (Game &game, Ptr<Object_08BA9710> vector, Ptr<Object_08BA8D90_1> position, u32 count, Ptr<Object_08BA9108_2> value)) {
-    u32 answer = 0u;
     GT_FRAME(0x60u);
     put(game, frame.at(0x20u), count);
     if (count == 0u) return;
@@ -86,33 +85,32 @@ GT_FUNCTION(0x08BA9DB8u, func_08BA9DB8, Void, (Game &game, Ptr<Object_08BA9710> 
     put(game, frame.at(0x10u), block);
     put(game, element, value->f0);
     if (block != 0u) {
-                         Ptr<Object_08BA9DB8_address> address = address_of(block->f4);
-                         address->f0 += 1u;
-                     }
-    const Ptr<Object_08BA8D90_1> old_end = end;
-    const u32 after = static_cast<u32>(static_cast<s32>(old_end - position) >> 3);
+        Ptr<Object_08BA9DB8_address> address = address_of(block->f4);
+        address->f0 += 1u;
+    }
+    const u32 after = static_cast<u32>(static_cast<s32>(end - position) >> 3);
     if (count < after) {
         // Fewer new elements than follow the position: the last `count` go up past the end, the rest are assigned
         // backwards (shared-pointer assignment), the new value fills the gap.
-        func_08BA91A8(game, old_end - (count << 3), old_end, old_end);
+        func_08BA91A8(game, end - (count << 3), end, end);
         const u32 moved = word(game, frame.at(0x20u));
         vector->f4 = vector->f4 + (moved << 3);
-        u32 source = old_end - (moved << 3);
-        u32 target = old_end;
-         // what the fill below finds in v0 when nothing is assigned
+        u32 source = end - (moved << 3);
+        u32 target = end;
+        // what the fill below finds in v0 when nothing is assigned
         const s32 middle = static_cast<s32>(source - position) >> 3;
         for (s32 step = 0; step < middle; ++step) {
             source -= 8u;
             target -= 8u;
             const u32 old_block = Ptr<Object_08BA8D90_1>(target)->f4.f0;
-            answer = Ptr<Object_08BA9DB8_source>(source)->f0;
+            const u32 answer = Ptr<Object_08BA9DB8_source>(source)->f0;
             Ptr<Object_08BA8D90_1>(target)->f0 = answer;
             const Ptr<Object_08BA9DB8_new_block> new_block = Ptr<Object_08BA9DB8_source>(source)->f4;
             if (new_block == old_block) continue;
             if (new_block != 0u) {
-                                     Ptr<Object_08BA9DB8_address_v2> address = address_of(new_block->f4);
-                                     address->f0 += 1u;
-                                 }
+                Ptr<Object_08BA9DB8_address_v2> address = address_of(new_block->f4);
+                address->f0 += 1u;
+            }
             const Ptr<Object_08BA9DB8_held> previous = Ptr<Object_08BA8D90_1>(target)->f4.f0;
             if (previous != 0u) release(game, previous);
             Ptr<Object_08BA8D90_1>(target)->f4.f0 = new_block;
@@ -122,13 +120,13 @@ GT_FUNCTION(0x08BA9DB8u, func_08BA9DB8, Void, (Game &game, Ptr<Object_08BA9710> 
     } else {
         // At least as many new elements as follow: the surplus is constructed at the end, the followers move up behind
         // it, the value overwrites the old range.
-        func_08BA9068(game, old_end, count - after, element);
+        func_08BA9068(game, end, count - after, element);
         const Ptr<Object_08BA8D90_1> grown = vector->f4 + ((word(game, frame.at(0x20u)) - after) << 3);
         vector->f4 = grown;
-        func_08BA90B8(game, position, old_end, grown);
+        func_08BA90B8(game, position, end, grown);
         vector->f4 = vector->f4 + (after << 3);
-         // the fill leaves v0 alone for an empty range
-        func_08BA9600(game, position, old_end, element);
+        // the fill leaves v0 alone for an empty range
+        func_08BA9600(game, position, end, element);
     }
 
     // Release the frame element's block (`lw s0, 0x10($sp)`: the word stored above).

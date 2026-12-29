@@ -10,19 +10,19 @@ namespace gt::game {
 
 using namespace structured;
 
-// Tail call to 0x08B50BF8 with a0 copied into a1 in the delay slot (a0 stays as it was).
-GT_FUNCTION(0x08B50C18u, func_08B50C18, Float, (Game &game, Ptr<Vector4> a0)) {
-    return func_08B50BF8(game, a0, a0);
+// Tail call to 0x08B50BF8 with self copied into a1 in the delay slot (self stays as it was).
+GT_FUNCTION(0x08B50C18u, func_08B50C18, Float, (Game &game, Ptr<Vector4> self)) {
+    return func_08B50BF8(game, self, self);
 }
 
-// Tail call to 0x08B50C20 with a0 copied into a1 in the delay slot (a0 stays as it was).
-GT_FUNCTION(0x08B50C84u, func_08B50C84, Void, (Game &game, Ptr<Object_08B507D8> a0)) {
-    func_08B50C20(game, a0, a0);
+// Tail call to 0x08B50C20 with self copied into a1 in the delay slot (self stays as it was).
+GT_FUNCTION(0x08B50C84u, func_08B50C84, Void, (Game &game, Ptr<Object_08B507D8> self)) {
+    func_08B50C20(game, self, self);
 }
 
-// Tail call to 0x08B50C8C with a0 copied into a1 in the delay slot (a0 stays as it was).
-GT_FUNCTION(0x08B50D70u, func_08B50D70, Void, (Game &game, Ptr<Object_0886CBE8_1> a0)) {
-    func_08B50C8C(game, a0, address_of(a0->f0));
+// Tail call to 0x08B50C8C with self copied into a1 in the delay slot (self stays as it was).
+GT_FUNCTION(0x08B50D70u, func_08B50D70, Void, (Game &game, Ptr<Object_0886CBE8_1> self)) {
+    func_08B50C8C(game, self, address_of(self->f0));
 }
 
 } // namespace gt::game

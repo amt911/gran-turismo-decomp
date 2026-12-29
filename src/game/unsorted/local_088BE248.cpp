@@ -56,19 +56,18 @@ void assign_reference(Game &game, u32 slot, u32 control) {
 
 } // namespace
 
-// 0x088BE248 (a0 = object, a1 = input, a2 = float out; f0 result): a clamped steering-like value from the wheel set
-// (object +4 -> pair of objects at +0/+4), the input's floats (+0, +4, +8, +0xC) and local-static limits; the result is
-// clamped to +-the float at +0x78 of the first object of the pair. Stores a 0..1 ratio through a2 when it saturates.
+// A clamped steering-like value from the wheel set (object +4 -> pair of objects at +0/+4), the input's floats (+0, +4, +8, +0xC) and local-static
+// limits; the result is clamped to +-the float at +0x78 of the first object of the pair. Stores a 0..1 ratio through `out` when it saturates.
 GT_FUNCTION(0x088BE248u, func_088BE248, Float, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Vector4> input, Ptr<float> out)) {
     GT_FRAME(0x60u);
-    const u32 sp = frame.at(0u);
+    const u32 stack = frame.at(0u);
     init_static_float(game, data_08CE3070, &g_08CE30B8, 0x3F490FDBu);
     init_static_float(game, data_08CE3068, &g_08CE30B4, 0x3F060A92u);
-    const Ptr<Object_088BC9A8> pair_value = address_of(self->f4);
-    const Ptr<Object_088BB57C> s5 = self->f24;
-    const float lean = pair_value->f4->f6C4;
+    const Ptr<Object_088BC9A8> pair = address_of(self->f4);
+    const Ptr<Object_088BB57C> extra = self->f24;
+    const float lean = pair->f4->f6C4;
     s32 sign = 1;
-    float f2 = 0.0f;
+    float value = 0.0f;
     bool skip_all = false; // |lean| small: the result is the clamp of 0
     if (float_of(0x3F0E38E4u) < lean) {
         sign = 1;
@@ -79,164 +78,151 @@ GT_FUNCTION(0x088BE248u, func_088BE248, Float, (Game &game, Ptr<Object_088BBA00_
     }
     if (!skip_all) {
         if (bits(input->w) == 1u) {
-            float f22 = 0.0f;
-            u32 s2 = 0;
+            float average_fB8 = 0.0f;
+            u32 entries = 0;
             for (u32 i = 0; i < 4u; ++i) {
                 if (i >= 2u) continue;
-                const Ptr<Object_088BC31C_scale_object> a1 = pair_value->f4;
-                const u32 kind = u8_at(game, a1 + stride_280(i) + 0x159u);
-                const Ptr<Object_088BE248_r> r = func_0894268C(game, pair_value->f0, i, kind);
-                ++s2;
-                f22 = f22 + r->fB8;
+                const Ptr<Object_088BC31C_scale_object> second = pair->f4;
+                const u32 kind = u8_at(game, second + stride_280(i) + 0x159u);
+                const Ptr<Object_088BE248_r> entry = func_0894268C(game, pair->f0, i, kind);
+                ++entries;
+                average_fB8 = average_fB8 + entry->fB8;
             }
-            if (s2 != 0u) f22 = f22 / static_cast<float>(static_cast<s32>(s2));
-            const Ptr<Object_088BC31C_scale_object> a3 = pair_value->f4;
+            if (entries != 0u) average_fB8 = average_fB8 / static_cast<float>(static_cast<s32>(entries));
+            const Ptr<Object_088BC31C_scale_object> second = pair->f4;
             float sum = 0.0f;
             u32 counted = 0;
             for (u32 i = 0; i < 4u; ++i) {
                 if (i >= 2u) continue;
-                sum = sum + float_at(game, a3 + stride_280(i) + 0x98u);
+                sum = sum + float_at(game, second + stride_280(i) + 0x98u);
                 ++counted;
             }
-            float f24 = 0.0f;
-            if (counted != 0u) f24 = sum / static_cast<float>(static_cast<s32>(counted)) + f24;
-            float f20 = 0.0f;
-            if (s5->fF != 0u || s5->f6D != 0u) {
+            float offset = 0.0f;
+            if (counted != 0u) offset = sum / static_cast<float>(static_cast<s32>(counted)) + offset;
+            float amount = 0.0f;
+            if (extra->fF != 0u || extra->f6D != 0u) {
                 const float steer = input->z;
-                f20 = f22;
+                amount = average_fB8;
                 if (!(float_of(0x3FB2B8C2u) < steer)) {
-                    if (steer < float_of(0xBFB2B8C2u)) f20 = -f22;
-                    else f20 = 0.0f;
+                    if (steer < float_of(0xBFB2B8C2u)) amount = -average_fB8;
+                    else amount = 0.0f;
                 }
             }
-            if (f20 != 0.0f) {
-                f2 = f20 + f24;
+            if (amount != 0.0f) {
+                value = amount + offset;
             } else {
-                float f1 = a3->f6D0;
-                float f12 = a3->f6CC;
-                float fx = input->x;
-                f1 = hot::psp_mul(f1, f1);
-                f12 = hot::psp_mul(f12, f12);
-                float fy = input->y;
-                fx = hot::psp_mul(fx, fx);
-                fy = hot::psp_mul(fy, fy);
-                f12 = f12 + f1;
-                const float f23 = fx + fy;
-                const float f21 = func_08B49D7C(game, f12);
-                const Ptr<Object_088BC31C_scale_object> a_now = pair_value->f4;
-                float sa; // the f0 register after the rotation
-                if (f21 < float_of(0x3FB1C71Du)) {
-                    func_08B498AC(game, sp + 8u, sp + 0xCu, a_now->f704);
-                    float c0 = float_at(game, sp + 8u);
-                    const float c1 = float_at(game, sp + 0xCu);
-                    c0 = -c0;
-                    put_float(game, sp + 4u, c1);
-                    put_float(game, sp, c0);
-                    sa = c0;
+                const float second_y = second->f6D0, second_x = second->f6CC;
+                const float input_x = input->x, input_y = input->y;
+                const float second_squared = hot::psp_mul(second_x, second_x) + hot::psp_mul(second_y, second_y);
+                const float input_squared = hot::psp_mul(input_x, input_x) + hot::psp_mul(input_y, input_y);
+                const float second_length = func_08B49D7C(game, second_squared);
+                const Ptr<Object_088BC31C_scale_object> after_length = pair->f4;
+                float minus_sine;
+                if (second_length < float_of(0x3FB1C71Du)) {
+                    func_08B498AC(game, stack + 8u, stack + 0xCu, after_length->f704);
+                    const float sine = float_at(game, stack + 8u);
+                    const float cosine = float_at(game, stack + 0xCu);
+                    minus_sine = -sine;
+                    put_float(game, stack + 4u, cosine);
+                    put_float(game, stack, minus_sine);
                 } else {
-                    const float g12 = -a_now->f6CC;
-                    const float g13 = a_now->f6D0;
-                    const float angle = func_08B4A430(game, g12, g13);
-                    func_08B498AC(game, sp, sp + 4u, angle);
-                    sa = -float_at(game, sp);
-                    put_float(game, sp, sa);
+                    const float minus_x = -after_length->f6CC;
+                    const float y = after_length->f6D0;
+                    const float angle = func_08B4A430(game, minus_x, y);
+                    func_08B498AC(game, stack, stack + 4u, angle);
+                    minus_sine = -float_at(game, stack);
+                    put_float(game, stack, minus_sine);
                 }
-                float f3 = hot::psp_mul(input->y, sa);
-                float f2a = input->x;
-                const Ptr<Object_088BC31C_scale_object> a1 = pair_value->f4;
-                float f1b = hot::psp_mul(f21, float_of(0xC0000000u));
-                f2a = hot::psp_mul(f2a, float_at(game, sp + 4u));
-                const float f7 = 0.0f;
-                const float roll = a1->f6C4;
-                const float f6 = f2a - f3;
-                f1b = hot::psp_mul(f6, f1b);
-                float f2b = f1b / f23;
-                if (roll < f7) f2b = -f2b;
-                const Ptr<Object_088BB4B8_1> v0 = self->f14;
-                const Ptr<Object_088BB664_1> a0 = self->f18;
-                const float f5 = a1->f6F8;
-                float f4 = a0->f14;
-                if (v0->f2 != 0u) {
-                    float f0 = a1->f6B0;
-                    f0 = f0 - f22;
-                    f0 = -f0;
-                    float f3b = f0 / f22;
-                    bool second = true; // fall into the 0x088BE60C check
-                    if (1.0f < f3b) {
-                        f3b = 1.0f;
-                        f4 = hot::psp_mul(f4, f3b);
-                        second = false;
-                    } else if (f3b < -1.0f) {
-                        f3b = -1.0f;
-                    } else if (!(f3b < f7)) {
-                        f4 = hot::psp_mul(f4, f3b);
-                        second = false;
+                const float y_part = hot::psp_mul(input->y, minus_sine);
+                const float raw_x = input->x;
+                const Ptr<Object_088BC31C_scale_object> current = pair->f4;
+                const float minus_twice_length = hot::psp_mul(second_length, float_of(0xC0000000u));
+                const float x_part = hot::psp_mul(raw_x, float_at(game, stack + 4u));
+                const float lean_now = current->f6C4;
+                const float across = x_part - y_part;
+                float rate = hot::psp_mul(across, minus_twice_length) / input_squared;
+                if (lean_now < 0.0f) rate = -rate;
+                const Ptr<Object_088BB4B8_1> switch_object = self->f14;
+                const Ptr<Object_088BB664_1> gain_object = self->f18;
+                const float threshold = current->f6F8;
+                float gain = gain_object->f14;
+                if (switch_object->f2 != 0u) {
+                    const float difference = current->f6B0 - average_fB8;
+                    float share = -difference / average_fB8;
+                    bool check_direction = true;
+                    if (1.0f < share) {
+                        share = 1.0f;
+                        gain = hot::psp_mul(gain, share);
+                        check_direction = false;
+                    } else if (share < -1.0f) {
+                        share = -1.0f;
+                    } else if (!(share < 0.0f)) {
+                        gain = hot::psp_mul(gain, share);
+                        check_direction = false;
                     }
-                    if (second) {
-                        const float f0b = hot::psp_mul(f6, s5->f24);
-                        if (!(0.0f <= f0b)) {
-                            f4 = hot::psp_mul(f4, f3b);
+                    if (check_direction) {
+                        const float direction = hot::psp_mul(across, extra->f24);
+                        if (!(0.0f <= direction)) {
+                            gain = hot::psp_mul(gain, share);
                         } else {
-                            f3b = 1.0f;
-                            f4 = hot::psp_mul(f4, f3b);
+                            share = 1.0f;
+                            gain = hot::psp_mul(gain, share);
                         }
                     }
                 }
-                f2 = f20 + f24; // the value the paths that leave early use
-                if (0.0f < f2b) {
-                    if (f5 < f2b) {
-                        float f0 = f2b - f5;
-                        f0 = hot::psp_mul(f4, f0);
-                        f20 = f20 + f0;
-                        f2 = f20 + f24;
-                        if (f22 < f20) {
-                            *out = f20 / f22;
+                value = amount + offset; // the value the paths that leave early use
+                if (0.0f < rate) {
+                    if (threshold < rate) {
+                        const float excess = rate - threshold;
+                        amount = amount + hot::psp_mul(gain, excess);
+                        value = amount + offset;
+                        if (average_fB8 < amount) {
+                            *out = amount / average_fB8;
                             const u32 kind = func_088B1A0C(game, self->f0);
-                            if (!(kind - 2u < 2u)) f20 = f22;
-                            f2 = f20 + f24;
+                            if (!(kind - 2u < 2u)) amount = average_fB8;
+                            value = amount + offset;
                         }
                     }
-                } else if (f2b < 0.0f && f2b < f5) {
-                    float f0 = f5 - f2b;
-                    const float f21b = -f22;
-                    f0 = hot::psp_mul(f4, f0);
-                    f20 = f20 - f0;
-                    f2 = f20 + f24;
-                    if (f20 < f21b) {
-                        *out = (-f20) / f22;
+                } else if (rate < 0.0f && rate < threshold) {
+                    const float shortfall = threshold - rate;
+                    const float lowest = -average_fB8;
+                    amount = amount - hot::psp_mul(gain, shortfall);
+                    value = amount + offset;
+                    if (amount < lowest) {
+                        *out = (-amount) / average_fB8;
                         const u32 kind = func_088B1A0C(game, self->f0);
-                        if (!(kind - 2u < 2u)) f20 = f21b;
-                        f2 = f20 + f24;
+                        if (!(kind - 2u < 2u)) amount = lowest;
+                        value = amount + offset;
                     }
                 }
             }
             const float limit = g_08CE30B8;
-            if (limit < f2) {
-                f2 = limit;
+            if (limit < value) {
+                value = limit;
             } else {
-                const float neg = -limit;
-                if (f2 < neg) f2 = neg;
+                const float negative_limit = -limit;
+                if (value < negative_limit) value = negative_limit;
             }
         } else {
             init_static_float(game, data_08CE3060, &g_08CE30B0, 0x3EB2B8C2u);
-            const float f1 = g_08CE30B0;
-            f2 = input->z;
-            if (f2 < -f1) {
-                f2 = -g_08CE30B4;
-            } else if (f1 < f2) {
-                f2 = g_08CE30B4;
+            const float full_input = g_08CE30B0;
+            value = input->z;
+            if (value < -full_input) {
+                value = -g_08CE30B4;
+            } else if (full_input < value) {
+                value = g_08CE30B4;
             } else {
-                const float ratio = g_08CE30B4 / f1;
-                f2 = hot::psp_mul(f2, ratio);
+                const float ratio = g_08CE30B4 / full_input;
+                value = hot::psp_mul(value, ratio);
             }
         }
-        if (sign == -1) f2 = -f2;
+        if (sign == -1) value = -value;
     }
-    const float limit = pair_value->f0->f78;
-    float result = limit;
-    if (!(limit < f2)) {
-        result = -limit;
-        if (!(f2 < result)) result = f2;
+    const float bound = pair->f0->f78;
+    float result = bound;
+    if (!(bound < value)) {
+        result = -bound;
+        if (!(value < result)) result = value;
     }
     return result;
 }

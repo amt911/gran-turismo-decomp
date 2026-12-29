@@ -56,10 +56,10 @@ static u32 destroy_object_with_vectors_573(Game &game, u32 self) {
 
 // Shared constructor body: base constructor 0x08965984, vtable 0x08CC9628, a weakly retained target at +0x24,
 // three words (a3, t0, t1) at +0x28 and two floats (f12, f13) at +0x34.
-static u32 construct_with_target_573(Game &game, u32 self, u32 a1, u32 target, u32 field_28, u32 field_2c, u32 field_30, float field_34, float field_38) {
+static u32 construct_with_target_573(Game &game, u32 self, u32 owner, u32 target, u32 field_28, u32 field_2c, u32 field_30, float field_34, float field_38) {
     u32 result = 0u;
     GT_FRAME(0x30u);
-    func_08965984(game, self, a1, target);
+    func_08965984(game, self, owner, target);
     put(game, self, methods_08CC9628);
     put(game, self + 0x24u, target);
     result = methods_08CC9628;
@@ -199,13 +199,13 @@ GT_FUNCTION(0x089D57ACu, func_089D57AC, Void, (Game &game, u32 out, u32 source))
 }
 
 // Constructor: (self, _, target, a3, t0, t1, f12, f13); same code as 089D6418.
-GT_FUNCTION(0x089D6378u, func_089D6378, Void, (Game &game, Ptr<Object_089D5B74> self, Ptr<Object_08809BB0_1> a1, Ptr<Object_08968668> target, u32 field_28, u32 field_2c, u32 field_30, float field_34, float field_38)) {
-    construct_with_target_573(game, self, a1, target, field_28, field_2c, field_30, field_34, field_38);
+GT_FUNCTION(0x089D6378u, func_089D6378, Void, (Game &game, Ptr<Object_089D5B74> self, Ptr<Object_08809BB0_1> owner, Ptr<Object_08968668> target, u32 field_28, u32 field_2c, u32 field_30, float field_34, float field_38)) {
+    construct_with_target_573(game, self, owner, target, field_28, field_2c, field_30, field_34, field_38);
 }
 
 // Constructor: (self, _, target, a3, t0, t1, f12, f13); same code as 089D6378.
-GT_FUNCTION(0x089D6418u, func_089D6418, Word, (Game &game, Ptr<Object_089D5B74> self, u32 a1, u32 target, u32 field_28, u32 field_2c, u32 field_30, float field_34, float field_38)) {
-    return construct_with_target_573(game, self, a1, target, field_28, field_2c, field_30, field_34, field_38);
+GT_FUNCTION(0x089D6418u, func_089D6418, Word, (Game &game, Ptr<Object_089D5B74> self, u32 owner, u32 target, u32 field_28, u32 field_2c, u32 field_30, float field_34, float field_38)) {
+    return construct_with_target_573(game, self, owner, target, field_28, field_2c, field_30, field_34, field_38);
 }
 
 } // namespace gt::game

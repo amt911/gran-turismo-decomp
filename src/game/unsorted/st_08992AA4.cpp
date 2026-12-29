@@ -30,15 +30,15 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08992AA4;
 
-// Fills the holder `out` with the value object for `text` of `owner` and returns `out`: a1 owner, a2 text, a3 and t0 two
-// byte flags stored at +0x10 / +0x11 of the object, t1 whether to look it up first and register it afterwards.
-GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<u32> out, Ptr<Object_089A41A8> owner, Ptr<u32> text, u32 a3, u32 a4, u32 a5)) {
-    const u32 flag_a = a3 & 0xFFu;
-    const u32 flag_b = a4 & 0xFFu;
-    u32 cached = a5 & 0xFFu;
+// Fills the holder `out` with the value object for `text` of `owner`: two byte flags are stored at +0x10 / +0x11 of the object,
+// and the last argument says whether to look it up first and register it afterwards.
+GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<u32> out, Ptr<Object_089A41A8> owner, Ptr<u32> text, u32 first_word, u32 second_word, u32 cache_word)) {
+    const u32 first_flag = first_word & 0xFFu;
+    const u32 second_flag = second_word & 0xFFu;
+    u32 use_cache = cache_word & 0xFFu;
     GT_FRAME(0x60u);
     func_089E4C14(game, out, &g_08CF6ED8);
-    if (cached != 0u) {
+    if (use_cache != 0u) {
         if (func_089A41A8(game, owner, out, text) != 0u || func_089A4284(game, owner, out, text) != 0u) {
             return;
         }
@@ -47,20 +47,20 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     if ((owner->f138 & 2u) != 0u) put(game, frame.at(0x20u), func_08B3544C(game));
     func_08B85EB8(game, frame.at(4u), text_08CA4EF8, frame.at(1u));
     const Ptr<Object_08838DA8_1> chars = *text;
-    const Ptr<Object_08838DA8_1> other = word(game, frame.at(4u));
+    const Ptr<Object_08838DA8_1> other_chars = word(game, frame.at(4u));
     const u32 length = word(game, chars - 0xCu);
-    const u32 other_length = word(game, other - 0xCu);
+    const u32 other_length = word(game, other_chars - 0xCu);
     put(game, frame.at(0x14u), length);
     put(game, frame.at(0x18u), other_length);
-    u32 difference = length - other_length;
-    const u32 order = gt_libc_memcmp(game, chars, other, other_length < length ? other_length : length);
-    if (order != 0u) difference = order;
-    const u32 other_header = other - 0xCu;
-    if (other_header != &g_08D74FD0 && signed_of(func_08B60804(game, other - 4u, 0xFFFFFFFFu)) <= 0) {
+    u32 comparison = length - other_length;  // of the lengths, unless the common part differs
+    const u32 order = gt_libc_memcmp(game, chars, other_chars, other_length < length ? other_length : length);
+    if (order != 0u) comparison = order;
+    const u32 other_header = other_chars - 0xCu;
+    if (other_header != &g_08D74FD0 && signed_of(func_08B60804(game, other_chars - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08B8542C(game, other_header);
     }
     u32 temporary;
-    if (difference == 0u) {
+    if (comparison == 0u) {
         temporary = frame.at(0x10u);
         func_089F52BC(game, temporary, owner);
     } else {
@@ -71,10 +71,10 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     gt_core_holder_destroy(game, temporary);
     Ptr<Object_0881B068> object = *out;
     if (object == 0u) gt_core_null_object_check(game);
-    object->f0[0u].f10 = flag_a;
+    object->f0[0u].f10 = first_flag;
     object = *out;
     if (object == 0u) gt_core_null_object_check(game);
-    object->f0[0u].f11 = flag_b;
+    object->f0[0u].f11 = second_flag;
     object = *out;
     if (object == 0u) gt_core_null_object_check(game);
     if (call_virtual(game, object, 0x18u, {object, text}).v0 == 0u) {
@@ -82,10 +82,10 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<u32> out, Ptr<Obj
         func_089E4C14(game, &fallback, &g_08CF6ED8);
         if (out != address_of(fallback)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), fallback);
         gt_core_holder_destroy(game, &fallback);
-        cached = 0u;
+        use_cache = 0u;
     }
     if ((owner->f138 & 2u) != 0u) func_08B3544C(game);
-    if (cached != 0u) func_089A4EFC(game, owner, text, out);
+    if (use_cache != 0u) func_089A4EFC(game, owner, text, out);
 }
 
 } // namespace gt::game

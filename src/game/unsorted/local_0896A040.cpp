@@ -38,14 +38,14 @@ u32 chain_walk(Game &game, u32 self, u32 visit, u32 step) {
 
 } // namespace
 
-GT_FUNCTION(0x0896A040u, func_0896A040, Word, (Game &game, Ptr<Object_0896A040> a0)) {
+GT_FUNCTION(0x0896A040u, func_0896A040, Word, (Game &game, Ptr<Object_0896A040> self)) {
     GT_FRAME(0x10u);
-    return chain_walk(game, a0, 0x08969F64u, 0x08968A38u);
+    return chain_walk(game, self, 0x08969F64u, 0x08968A38u);
 }
 
-GT_FUNCTION(0x0896A300u, func_0896A300, Word, (Game &game, Ptr<Object_0896A040> a0)) {
+GT_FUNCTION(0x0896A300u, func_0896A300, Word, (Game &game, Ptr<Object_0896A040> self)) {
     GT_FRAME(0x10u);
-    return chain_walk(game, a0, 0x0896A254u, 0x08968A38u);
+    return chain_walk(game, self, 0x0896A254u, 0x08968A38u);
 }
 
 // The eight list-of-items answers (0x08B0D0C8 slot 0x50, 0x08B0D120 0x3C, 0x08B0D25C 0x14, 0x08B0D2B4 0x18, 0x08B0D30C 0x2C,

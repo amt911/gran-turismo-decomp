@@ -38,7 +38,7 @@ void release_member_void(Game &game, u32 self, bool has_first_call, u32 first_ca
 enum class Field { Word, Half, UnsignedByte, Float };
 
 u32 copy_field_at_14(Game &game, u32 dst, u32 src, Field kind) {
-    float kept_f0 = 0.0f;
+    float float_value = 0.0f;
     GT_FRAME(0x10u);
     if (dst != src) {
         func_08A781D4(game, dst, src);
@@ -59,8 +59,8 @@ u32 copy_field_at_14(Game &game, u32 dst, u32 src, Field kind) {
             break;
         }
         case Field::Float: {
-            kept_f0 = std::bit_cast<float>(word(game, src + 0x14u));
-            put(game, dst + 0x14u, std::bit_cast<u32>(kept_f0));
+            float_value = std::bit_cast<float>(word(game, src + 0x14u));
+            put(game, dst + 0x14u, std::bit_cast<u32>(float_value));
             break;
         }
         }

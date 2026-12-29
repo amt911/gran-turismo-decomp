@@ -206,9 +206,9 @@ GT_FUNCTION(0x08C4FE98u, func_08C4FE98, Void, (Game &game, Ptr<u8> data, u32 len
     } while (data != end);
 }
 
-// Fills a1 words starting at a0 with the word that a2 points to; returns the end of the filled range.
-GT_FUNCTION(0x08C503ACu, func_08C503AC, Void, (Game &game, Ptr<u32> cursor, u32 count, Ptr<Object_08C503AC_2> a2)) {
-    const u32 value = a2->f0;
+// Fills a1 words starting at a0 with the word that object points to; returns the end of the filled range.
+GT_FUNCTION(0x08C503ACu, func_08C503AC, Void, (Game &game, Ptr<u32> cursor, u32 count, Ptr<Object_08C503AC_2> object)) {
+    const u32 value = object->f0;
     for (u32 i = 0u; i != count; ++i) {
         *cursor = value;
         ++cursor;
@@ -235,10 +235,10 @@ GT_FUNCTION(0x08C54B74u, func_08C54B74, Word, (Game &game, Ptr<Object_08C54674> 
     return construct_892(game, object, value);
 }
 
-// Calls 0x08C54CFC(a0, a1 | the flags at a0+0x14).
-GT_FUNCTION(0x08C54D80u, func_08C54D80, Word, (Game &game, Ptr<Object_08C54D80> object, u32 a1)) {
+// Calls 0x08C54CFC(a0, added_flags | the flags at a0+0x14).
+GT_FUNCTION(0x08C54D80u, func_08C54D80, Word, (Game &game, Ptr<Object_08C54D80> object, u32 added_flags)) {
     const u32 flags = object->f14;
-    return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(object), flags | a1);
+    return func_08C54CFC(game, pointer_cast<Object_08C54CFC>(object), flags | added_flags);
 }
 
 // Constructor of the object a0: base constructor on the part at +0xC, the vtables (two of them placed by the offsets

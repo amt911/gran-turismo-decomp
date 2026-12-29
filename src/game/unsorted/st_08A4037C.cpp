@@ -92,12 +92,12 @@ GT_FUNCTION(0x08A4085Cu, func_08A4085C, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Handler: when the count in a2 is positive, builds two holders (the second from a3) and passes them to 0x08A4094C.
-GT_FUNCTION(0x08A40A54u, func_08A40A54, Void, (Game &game, u32, u32 a1, s32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x08A40A54u, func_08A40A54, Void, (Game &game, u32, u32 target_source, s32 count, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
     GT_LOCAL(u32, target_holder, 0u);
     GT_LOCAL(Object_08A4094C_1, value_holder, 4u);
-    func_08A3F76C(game, &target_holder, a1);
+    func_08A3F76C(game, &target_holder, target_source);
     func_08A6C410(game, pointer_cast<u32>(&value_holder), source);
     const Ptr<Object_08A3EC10> object = target_holder;
     if (object == 0u) gt_core_null_object_check(game);
@@ -120,10 +120,10 @@ GT_FUNCTION(0x08A40B58u, func_08A40B58, Word, (Game &game, u32 mode, u32 priorit
 }
 
 // Whether the lookup 0x08C1B84C on the container at a0 + 0x2C returns something other than a0 + 0x30 (its end).
-GT_FUNCTION(0x08A40F7Cu, func_08A40F7C, Word, (Game &game, Ptr<Object_08A40F7C> self, Ptr<Object_08A40F7C_1> a1)) {
+GT_FUNCTION(0x08A40F7Cu, func_08A40F7C, Word, (Game &game, Ptr<Object_08A40F7C> self, Ptr<Object_08A40F7C_1> key_ref)) {
     GT_FRAME(0x10u);
     const u32 end = self + 0x30u;
-    const Ptr<Object_08C1B84C_result> found = func_08C1B84C(game, address_of(self->f2C), a1);
+    const Ptr<Object_08C1B84C_result> found = func_08C1B84C(game, address_of(self->f2C), key_ref);
     return found != end ? 1u : 0u;
 }
 

@@ -22,11 +22,11 @@ using namespace structured;
 
 // (holder, first, second): 0x089312DC(bswap(word(*holder + 0x2C)), bswap(word(*holder + 0x28))) runs and its answer is the fourth
 // argument of the tail call 0x08B3767C(first, second, 0x08CA0AAC, answer).
-GT_FUNCTION(0x088D5FDCu, func_088D5FDC, Void, (Game &game, Ptr<Object_088D5FDC> a0, u32 first, u32 second)) {
+GT_FUNCTION(0x088D5FDCu, func_088D5FDC, Void, (Game &game, Ptr<Object_088D5FDC> self, u32 first, u32 second)) {
     u32 result;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088D5FDC_record> record = a0->f0;
+        const Ptr<Object_088D5FDC_record> record = self->f0;
         const u32 high = __builtin_bswap32(record->f28);
         const u32 low = __builtin_bswap32(record->f2C);
         result = func_089312DC(game, low, high);
@@ -36,11 +36,11 @@ GT_FUNCTION(0x088D5FDCu, func_088D5FDC, Void, (Game &game, Ptr<Object_088D5FDC> 
 
 // (holder, first, second): like 0x088D5FDC, the fourth argument of the tail call 0x08B3767C is the answer of 0x089312DC and the
 // format is 0x08CA0AB4.
-GT_FUNCTION(0x088D6048u, func_088D6048, Void, (Game &game, Ptr<Object_088D5FDC> a0, u32 first, u32 second)) {
+GT_FUNCTION(0x088D6048u, func_088D6048, Void, (Game &game, Ptr<Object_088D5FDC> self, u32 first, u32 second)) {
     u32 result;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088D5FDC_record> record = a0->f0;
+        const Ptr<Object_088D5FDC_record> record = self->f0;
         const u32 high = __builtin_bswap32(record->f28);
         const u32 low = __builtin_bswap32(record->f2C);
         result = func_089312DC(game, low, high);
@@ -50,9 +50,9 @@ GT_FUNCTION(0x088D6048u, func_088D6048, Void, (Game &game, Ptr<Object_088D5FDC> 
 
 // (holder): 0x0892FFE0(bswap(word(*holder + 0x2C)), bswap(word(*holder + 0x28)), 0x08CE9BE8, 0x40) runs; v0 = 0x08CE9BE8 unless
 // it answers 0, then 0.
-GT_FUNCTION(0x088D60B4u, func_088D60B4, Word, (Game &game, Ptr<Object_08861CB0_1> a0)) {
+GT_FUNCTION(0x088D60B4u, func_088D60B4, Word, (Game &game, Ptr<Object_08861CB0_1> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088D5AA8_result> record = a0->f0;
+    const Ptr<Object_088D5AA8_result> record = self->f0;
     const u32 high = __builtin_bswap32(record->f28);
     const u32 low = __builtin_bswap32(record->f2C);
     const u32 answer = func_0892FFE0(game, low, high, table_08CE9BE8, 0x40u);
@@ -182,9 +182,9 @@ GT_FUNCTION(0x088D88A8u, func_088D88A8, Void, (Game &game, Ptr<Object_08865F04_2
 // (object, clear, stop): byte(object + 0x5B4) = 0; when clear (low byte) is non-zero word(object + 0x640) = 0; 0x08B3457C runs on
 // object + 0xC8 (v0 = its answer); when the old word +0x640 was non-zero and stop (low byte) is zero the tail call is
 // 0x088E4160(object + 0xC8).
-GT_FUNCTION(0x088D9BBCu, func_088D9BBC, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 a1, u32 a2)) {
-    const u32 clear = a1 & 0xFFu;
-    const u32 stop = a2 & 0xFFu;
+GT_FUNCTION(0x088D9BBCu, func_088D9BBC, Void, (Game &game, Ptr<Object_08865F04_2> object, u32 clear_word, u32 stop_word)) {
+    const u32 clear = clear_word & 0xFFu;
+    const u32 stop = stop_word & 0xFFu;
     bool tail = false;
     {
         GT_FRAME(0x10u);

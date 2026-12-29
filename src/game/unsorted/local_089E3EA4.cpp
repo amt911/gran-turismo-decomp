@@ -34,8 +34,8 @@ void drop_string_reference(Game &game, Frame &frame, u32 data, u32 empty_text, u
 // f0 / f1) and calls `target(self, x, y)`.
 u32 apply_stream_vector(Game &game, u32 self, u32 stream, u32 target) {
     u32 returned = 0u;
-    float kept_f0 = 0.0f;
-    float kept_f1 = 0.0f;
+    float x_value = 0.0f;
+    float y_value = 0.0f;
     constexpr u32 kEmptyStreamText = &g_08D74FD0;
     Frame frame(game, 0x30u);
     const u32 vtable = word(game, stream);
@@ -47,14 +47,14 @@ u32 apply_stream_vector(Game &game, u32 self, u32 stream, u32 target) {
     const u32 data = word(game, frame.at(0x10u));
     put(game, frame.at(0xCu), methods_08CCD990);
     drop_string_reference(game, frame, data, kEmptyStreamText, 0x08B8542Cu);
-    kept_f0 = float_at(game, frame.at(4u));
-    kept_f1 = float_at(game, frame.at(8u));
-    const u32 next_a1 = static_cast<u32>(trunc_w_s(kept_f0));
-    kept_f0 = std::bit_cast<float>(next_a1);
-    const u32 next_a2 = static_cast<u32>(trunc_w_s(kept_f1));
-    kept_f1 = std::bit_cast<float>(next_a2);
+    x_value = float_at(game, frame.at(4u));
+    y_value = float_at(game, frame.at(8u));
+    const u32 truncated_x = static_cast<u32>(trunc_w_s(x_value));
+    x_value = std::bit_cast<float>(truncated_x);
+    const u32 truncated_y = static_cast<u32>(trunc_w_s(y_value));
+    y_value = std::bit_cast<float>(truncated_y);
     {
-        const GuestResult result = call_address(game, target, {self, next_a1, next_a2});
+        const GuestResult result = call_address(game, target, {self, truncated_x, truncated_y});
         returned = result.v0;
     }
     return returned;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x089E3F70u, func_089E3F70, Word, (Game &game, u32 self, u32 stream)
     return apply_stream_vector(game, self, stream, 0x089E0270u);
 }
 
-GT_FUNCTION(0x08AF7148u, func_08AF7148, Void, (Game &game, Ptr<Object_08AF6FE0> self, Ptr<Object_08AF7148_1> a1)) {
+GT_FUNCTION(0x08AF7148u, func_08AF7148, Void, (Game &game, Ptr<Object_08AF6FE0> self, Ptr<Object_08AF7148_1> object)) {
     if (self->f17 == 0u) {
         return;
     }
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08AF7148u, func_08AF7148, Void, (Game &game, Ptr<Object_08AF6FE0> 
     const s32 weight = trunc_w_s(hot::psp_mul(ratio, 256.0f));
     const s32 count = static_cast<s32>(self->f2);
     const u32 source = entry->f4;
-    const u32 destination = a1->f4;
+    const u32 destination = object->f4;
     for (s32 k = 0; k < count; ++k) {
         const u32 offset = static_cast<u32>(k) * 4u;
         put(game, destination + offset, blend_pair(word(game, source + offset), weight));

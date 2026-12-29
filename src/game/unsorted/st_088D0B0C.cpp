@@ -83,7 +83,7 @@ GT_FUNCTION(0x088D2C8Cu, func_088D2C8C, Float, (Game &game, Ptr<Object_088D2C8C>
 
 // (self): calls 0x08B09298(self + slot * 40) for slot = s8(self + 0x79) (wrapping to 0 and clearing it when it is 3 or
 // more), then advances byte +0x79 and, while byte +0x78 is below 3, byte +0x78; v0 = the new +0x79.
-GT_FUNCTION(0x088D45D8u, func_088D45D8, Void, (Game &game, Ptr<Object_088D45D8> self, Ptr<Object_088D45D8_1> a1)) {
+GT_FUNCTION(0x088D45D8u, func_088D45D8, Void, (Game &game, Ptr<Object_088D45D8> self, Ptr<Object_088D45D8_1> from)) {
     GT_FRAME(0x10u);
     const s32 pick = s8(self->f79);
     u32 index = static_cast<u32>(pick);
@@ -91,7 +91,7 @@ GT_FUNCTION(0x088D45D8u, func_088D45D8, Void, (Game &game, Ptr<Object_088D45D8> 
         self->f79 = 0u;
         index = 0u;
     }
-    func_08B09298(game, self + index * 40u, a1);
+    func_08B09298(game, self + index * 40u, from);
     const s32 count = self->f78;
     const u32 next = self->f79 + 1u;
     self->f79 = next;

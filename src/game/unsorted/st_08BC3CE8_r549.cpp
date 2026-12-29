@@ -120,11 +120,7 @@ GT_FUNCTION(0x08BC3F18u, func_08BC3F18, Word, (Game &game, u32, Ptr<Object_08BC3
 // Looks up the node for `key` in the manager held by `pair`, creates a 0x10-byte handle and a counted block (0x08CC55E0)
 // copying the pair's block, attaches them to the node and returns {handle, block} in *out; {0, 0} when no manager or the
 // node is the manager's sentinel, releasing the lock 0x08BBCFA0(pair) on every exit past the null manager.
-GT_FUNCTION(0x08BD837Cu, func_08BD837C, Void, (Game &game, Ptr<Object_08BD837C> a0, Ptr<Object_08BBCFA0> a1, u32 a2, u32, u32 a4)) {
-    const Ptr<Object_08BD837C> out = a0;
-    const Ptr<Object_08BBCFA0> pair = a1;
-    const u32 key = a2;
-    const u32 pool_argument = a4;
+GT_FUNCTION(0x08BD837Cu, func_08BD837C, Void, (Game &game, Ptr<Object_08BD837C> out, Ptr<Object_08BBCFA0> pair, u32 key, u32, u32 pool_argument)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (pair->f0 == 0u) {

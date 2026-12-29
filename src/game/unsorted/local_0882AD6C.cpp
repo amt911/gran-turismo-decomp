@@ -20,14 +20,14 @@ using namespace structured;
 
 namespace {
 
-// Four wrappers share this body. With a2 > 0: 0x088297A8 fills the text pointer at frame + 0 (0x088294D0 converts the pointer it
+// Four wrappers share this body. With count > 0: 0x088297A8 fills the text pointer at frame + 0 (0x088294D0 converts the pointer it
 // holds, 0x08A5B9EC releases the temporary), `convert` makes an argument of the conversion; the object a3 points at (checked)
-// answers its virtual at `slot`, and `forward` gets both. With a2 <= 0 nothing happens and v0 is what it was on entry.
-void forward_converted_text(Game &game, u32 a1, u32 a2, u32 holder, u32 convert, u32 slot, u32 forward) {
+// answers its virtual at `slot`, and `forward` gets both. With count <= 0 nothing happens and v0 is what it was on entry.
+void forward_converted_text(Game &game, u32 text_source, u32 count, u32 holder, u32 convert, u32 slot, u32 forward) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, text, 0u);
-    if (static_cast<s32>(a2) > 0) {
-        func_088297A8(game, &text, a1);
+    if (static_cast<s32>(count) > 0) {
+        func_088297A8(game, &text, text_source);
         const u32 source = text;
         {
             if (source == 0u) {
@@ -65,13 +65,13 @@ u32 make_counted_string(Game &game, u32 begin, u32 end, u32 empty_rep, u32 alloc
     return text;
 }
 
-// `count` (a1) records of 12 bytes at a0, each built from the same range at a2 (begin at +0, end at +4): a block of the range's length
+// `count` (a1) records of 12 bytes at value, each built from the same range at a2 (begin at +0, end at +4): a block of the range's length
 // rounded down to 32 bytes from 0x08B35840 (16, size), then 0x08C0D7F8 (begin, end, block, frame + 0) fills it. The range pointer
 // does not move between records, as in the original.
-void build_blocks(Game &game, u32 a0, u32 count, u32 range) {
+void build_blocks(Game &game, u32 value, u32 count, u32 range) {
     GT_FRAME(0x30u);
     if (count != 0u) {
-        u32 record = a0;
+        u32 record = value;
         u32 done = 0u;
         do {
             const u32 size = (word(game, range + 4u) - word(game, range)) & ~0x1Fu;
@@ -109,36 +109,36 @@ u64 read_eight_bytes(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x0882AD6Cu, MOrganizer_setUseAutoInCarReplay, Void, (Game &game, u32, u32 a1, u32 a2, u32 holder)) {
-    forward_converted_text(game, a1, a2, holder, 0x0885E710u, 0x30u, 0x08917ACCu);
+GT_FUNCTION(0x0882AD6Cu, MOrganizer_setUseAutoInCarReplay, Void, (Game &game, u32, u32 text_source, u32 count, u32 holder)) {
+    forward_converted_text(game, text_source, count, holder, 0x0885E710u, 0x30u, 0x08917ACCu);
 }
 
-GT_FUNCTION(0x0882AEB8u, MOrganizer_noDispBackMirror, Void, (Game &game, u32, u32 a1, u32 a2, u32 holder)) {
-    forward_converted_text(game, a1, a2, holder, 0x0885E710u, 0x30u, 0x08917970u);
+GT_FUNCTION(0x0882AEB8u, MOrganizer_noDispBackMirror, Void, (Game &game, u32, u32 text_source, u32 count, u32 holder)) {
+    forward_converted_text(game, text_source, count, holder, 0x0885E710u, 0x30u, 0x08917970u);
 }
 
-GT_FUNCTION(0x0882B090u, MOrganizer_setCameraTargetV, Void, (Game &game, u32, u32 a1, u32 a2, u32 holder)) {
-    forward_converted_text(game, a1, a2, holder, 0x0885E710u, 0x3Cu, 0x08917AC0u);
+GT_FUNCTION(0x0882B090u, MOrganizer_setCameraTargetV, Void, (Game &game, u32, u32 text_source, u32 count, u32 holder)) {
+    forward_converted_text(game, text_source, count, holder, 0x0885E710u, 0x3Cu, 0x08917AC0u);
 }
 
-GT_FUNCTION(0x0882BBBCu, MOrganizer_removeCourseGadget, Void, (Game &game, u32, u32 a1, u32 a2, u32 holder)) {
-    forward_converted_text(game, a1, a2, holder, 0x0885EDF8u, 0x3Cu, 0x088E0B78u);
+GT_FUNCTION(0x0882BBBCu, MOrganizer_removeCourseGadget, Void, (Game &game, u32, u32 text_source, u32 count, u32 holder)) {
+    forward_converted_text(game, text_source, count, holder, 0x0885EDF8u, 0x3Cu, 0x088E0B78u);
 }
 
-GT_FUNCTION(0x08B956D8u, func_08B956D8, Word, (Game &game, Ptr<u8> a0, u32 a1)) {
-    return make_counted_string(game, a0, a1, data_08D75298, 0x08B93B20u, &g_08CBF760);
+GT_FUNCTION(0x08B956D8u, func_08B956D8, Word, (Game &game, Ptr<u8> begin, u32 end)) {
+    return make_counted_string(game, begin, end, data_08D75298, 0x08B93B20u, &g_08CBF760);
 }
 
-GT_FUNCTION(0x08BEEC3Cu, func_08BEEC3C, Word, (Game &game, Ptr<u8> a0, u32 a1)) {
-    return make_counted_string(game, a0, a1, &g_08D74FD0, 0x08B8543Cu, &g_08CB7430);
+GT_FUNCTION(0x08BEEC3Cu, func_08BEEC3C, Word, (Game &game, Ptr<u8> begin, u32 end)) {
+    return make_counted_string(game, begin, end, &g_08D74FD0, 0x08B8543Cu, &g_08CB7430);
 }
 
-GT_FUNCTION(0x08C0E1ACu, func_08C0E1AC, Void, (Game &game, Ptr<Object_08C0DCF0> a0, u32 count, Ptr<Object_08C0E1AC_2> range)) {
-    build_blocks(game, a0, count, range);
+GT_FUNCTION(0x08C0E1ACu, func_08C0E1AC, Void, (Game &game, Ptr<Object_08C0DCF0> inserted, u32 count, Ptr<Object_08C0E1AC_2> range)) {
+    build_blocks(game, inserted, count, range);
 }
 
-GT_FUNCTION(0x08C0E30Cu, func_08C0E30C, Void, (Game &game, Ptr<Object_08C0DCF0> a0, u32 count, u32 range)) {
-    build_blocks(game, a0, count, range);
+GT_FUNCTION(0x08C0E30Cu, func_08C0E30C, Void, (Game &game, Ptr<Object_08C0DCF0> end, u32 count, u32 range)) {
+    build_blocks(game, end, count, range);
 }
 
 GT_FUNCTION(0x08C39C2Cu, func_08C39C2C, DoubleWord, (Game &game, Ptr<Object_08AB5F5C> self)) {

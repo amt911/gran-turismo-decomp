@@ -55,8 +55,8 @@ GT_FUNCTION(0x088FBF58u, func_088FBF58, Void, (Game &game, Ptr<Object_088FBC04> 
 }
 
 // Destructor (through the this-adjusting entry at -0xC): releases three shared pointers and frees the object.
-GT_FUNCTION(0x08BC1048u, func_08BC1048, Void, (Game &game, u32 a0)) {
-    const Ptr<Object_088F200C> self = a0 - 0xCu;
+GT_FUNCTION(0x08BC1048u, func_08BC1048, Void, (Game &game, u32 subobject)) {
+    const Ptr<Object_088F200C> self = subobject - 0xCu;
     {
         GT_FRAME(0x20u);
         const u32 begin = self + 0x10u;
@@ -83,8 +83,8 @@ GT_FUNCTION(0x08BC1048u, func_08BC1048, Void, (Game &game, u32 a0)) {
 }
 
 // Destructor (through the this-adjusting entry at -0xC): releases three shared pointers, restores the base vtables.
-GT_FUNCTION(0x08BC23E8u, func_08BC23E8, Word, (Game &game, u32 a0)) {
-    const Ptr<Object_088F200C> self = a0 - 0xCu;
+GT_FUNCTION(0x08BC23E8u, func_08BC23E8, Word, (Game &game, u32 subobject)) {
+    const Ptr<Object_088F200C> self = subobject - 0xCu;
     GT_FRAME(0x20u);
     const u32 begin = self + 0x10u;
     u32 cursor = self + 0x28u;

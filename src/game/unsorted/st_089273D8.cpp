@@ -40,9 +40,9 @@ GT_FUNCTION(0x08927EACu, func_08927EAC, Word, (Game &game, Ptr<Object_0891FC34_3
 }
 
 // Reciprocal of the integer at +0x94 of the block 0x089277B4 returns for argument 0.
-GT_FUNCTION(0x08928124u, func_08928124, Float, (Game &game, Ptr<Object_0891FC34_3> a0)) {
+GT_FUNCTION(0x08928124u, func_08928124, Float, (Game &game, Ptr<Object_0891FC34_3> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08928124_block> block = func_089277B4(game, a0);
+    const Ptr<Object_08928124_block> block = func_089277B4(game, self);
     return 1.0f / static_cast<float>(block->f94);
 }
 
@@ -64,9 +64,9 @@ GT_FUNCTION(0x089289D0u, func_089289D0, Word, (Game &game, Ptr<Object_0891FC34_3
 }
 
 // The angle in degrees at +0x80 of the block 0x08927120 returns for argument 0, in radians.
-GT_FUNCTION(0x08928D44u, func_08928D44, Float, (Game &game, Ptr<Object_0891FC34_3> a0)) {
+GT_FUNCTION(0x08928D44u, func_08928D44, Float, (Game &game, Ptr<Object_0891FC34_3> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08928D44_block> block = func_08927120(game, a0);
+    const Ptr<Object_08928D44_block> block = func_08927120(game, self);
     return block->f80 * float_of(0x3C8EFA35u);
 }
 

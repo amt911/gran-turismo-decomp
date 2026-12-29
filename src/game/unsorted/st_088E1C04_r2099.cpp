@@ -13,13 +13,13 @@ namespace gt::game {
 
 using namespace structured;
 
-// Advances the connection self (a0) with flag (a1 & 0xFF): its virtual +0x34 marks it (sets +0x530 = 3 when clear)
+// Advances the connection self (a0) with flag (flag_word & 0xFF): its virtual +0x34 marks it (sets +0x530 = 3 when clear)
 // and returns 1; else the sink at +0x538 takes the pending object at +0xA8 through its virtual +0x3C and, on success,
 // virtual +0x5C gets the data from 0x08B08AC0(pending) with its size from 0x088D4808 and the counters are cleared.
-GT_FUNCTION(0x088EB234u, func_088EB234, Word, (Game &game, Ptr<Object_088EB088> self, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x088EB234u, func_088EB234, Word, (Game &game, Ptr<Object_088EB088> self, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
-    if (call_virtual(game, self, 0x34u, {self, a1}).v0 != 0u) {
+    if (call_virtual(game, self, 0x34u, {self, flag_word}).v0 != 0u) {
         if (self->f530 == 0u) self->f530 = 3u;
         return 1u;
     }

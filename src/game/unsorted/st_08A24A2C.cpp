@@ -18,16 +18,16 @@ namespace gt::game {
 
 using namespace structured;
 
-// Forwards to 0x08A24584(a1, word at a0+0x38) when the flag byte at a0+0x41 is set; otherwise returns with v0 = 0.
-GT_FUNCTION(0x08A24A2Cu, func_08A24A2C, Void, (Game &game, Ptr<Object_08A24A2C> a0, u32 target)) {
-    const Ptr<Object_08A24A2C_member> member = address_of(a0->f34);
+// Forwards to 0x08A24584(a1, word at self+0x38) when the flag byte at self+0x41 is set; otherwise returns with v0 = 0.
+GT_FUNCTION(0x08A24A2Cu, func_08A24A2C, Void, (Game &game, Ptr<Object_08A24A2C> self, u32 target)) {
+    const Ptr<Object_08A24A2C_member> member = address_of(self->f34);
     const u32 flag = member->fD;
     if (flag != 0u) func_08A24584(game, target, member->f4);
 }
 
-// Forwards to 0x08A24584(a1, word at a0+0x14) when the flag byte at a0+0x1D is set; otherwise returns with v0 = 0.
-GT_FUNCTION(0x08A24AE4u, func_08A24AE4, Void, (Game &game, Ptr<Object_08A24AE4> a0, u32 target)) {
-    const Ptr<Object_08A24AE4_member> member = address_of(a0->f10);
+// Forwards to 0x08A24584(a1, word at self+0x14) when the flag byte at self+0x1D is set; otherwise returns with v0 = 0.
+GT_FUNCTION(0x08A24AE4u, func_08A24AE4, Void, (Game &game, Ptr<Object_08A24AE4> self, u32 target)) {
+    const Ptr<Object_08A24AE4_member> member = address_of(self->f10);
     const u32 flag = member->fD;
     if (flag != 0u) func_08A24584(game, target, member->f4);
 }

@@ -75,20 +75,20 @@ GT_FUNCTION(0x08BAB48Cu, func_08BAB48C, Word, (Game &game, Ptr<Object_088CE240> 
     return methods_08CBF368;
 }
 
-// Passes on to 0x08894CC8 with a0, the difference of the signed bytes a2 - a1, and the sign-extended a2.
-GT_FUNCTION(0x08BABCA0u, func_08BABCA0, Void, (Game &game, Ptr<Object_08894B70> a0, u32 a1, u32 a2)) {
-    const s32 from = static_cast<s8>(a1);
-    const s32 to = static_cast<s8>(a2);
-    func_08894CC8(game, a0, static_cast<u32>(to - from));
+// Calls 0x08894CC8 with the difference of two signed byte values (third minus second argument).
+GT_FUNCTION(0x08BABCA0u, func_08BABCA0, Void, (Game &game, Ptr<Object_08894B70> object, u32 current, u32 wanted)) {
+    const s32 from = static_cast<s8>(current);
+    const s32 to = static_cast<s8>(wanted);
+    func_08894CC8(game, object, static_cast<u32>(to - from));
 }
 
-// Finds the string key at *a1 in the tree map in a0 (root at +8, end node at +4): the node whose key is equal, else the end
+// Finds the string key at *a1 in the tree map in self (root at +8, end node at +4): the node whose key is equal, else the end
 // node. Each string keeps its length 0xC bytes before its characters; node: +8 / +0xC children, +0x10 key.
-GT_FUNCTION(0x08BAED18u, func_08BAED18, Word, (Game &game, Ptr<Object_08BAED18> a0, Ptr<Object_08BAED18_1> key_ref)) {
-    const Ptr<Object_08BAED18_result> end = address_of(a0->f4);
+GT_FUNCTION(0x08BAED18u, func_08BAED18, Word, (Game &game, Ptr<Object_08BAED18> self, Ptr<Object_08BAED18_1> key_ref)) {
+    const Ptr<Object_08BAED18_result> end = address_of(self->f4);
     GT_FRAME(0x30u);
     Ptr<Object_08BAED18_result> found = end;
-    Ptr<Object_08BAED18_result> node = a0->f4.f4;
+    Ptr<Object_08BAED18_result> node = self->f4.f4;
     if (node != 0u) {
         const Ptr<Object_08838DA8_1> key = key_ref->f0;
         do {
@@ -145,11 +145,11 @@ GT_FUNCTION(0x08BAEEBCu, func_08BAEEBC, Word, (Game &game, Ptr<Object_08BAEEBC> 
     return static_cast<u32>(func_08B34B24(game, lock));
 }
 
-// Shared-pointer assignment: a0 = the pointer, a1 = the source. Retains the new block, releases the old one, stores the new
+// Shared-pointer assignment: a0 = the pointer, object = the source. Retains the new block, releases the old one, stores the new
 // one and returns a0.
-GT_FUNCTION(0x08BAEF98u, func_08BAEF98, Void, (Game &game, Ptr<Object_08BAEF98> self, Ptr<Object_08BAEF98> a1)) {
+GT_FUNCTION(0x08BAEF98u, func_08BAEF98, Void, (Game &game, Ptr<Object_08BAEF98> self, Ptr<Object_08BAEF98> object)) {
     GT_FRAME(0x10u);
-    const u32 incoming = a1->f0;
+    const u32 incoming = object->f0;
     if (incoming != self->f0) {
         retain_block(game, incoming);
         release_block(game, self->f0);
@@ -203,9 +203,9 @@ GT_FUNCTION(0x08BB1544u, func_08BB1544, Word, (Game &game)) {
     return block;
 }
 
-// Fills the bytes of [a0, a1) with the byte at a2.
-GT_FUNCTION(0x08BB16ECu, func_08BB16EC, Void, (Game &game, Ptr<u8> a0, u32 end, Ptr<Object_08BB16EC_2> a2)) {
-    const u32 value = a2->f0;
+// Fills the bytes of [a0, a1) with the byte at object.
+GT_FUNCTION(0x08BB16ECu, func_08BB16EC, Void, (Game &game, Ptr<u8> a0, u32 end, Ptr<Object_08BB16EC_2> object)) {
+    const u32 value = object->f0;
     for (u32 cursor = a0; cursor != end; ++cursor) *Ptr<u8>{cursor} = value;
 }
 

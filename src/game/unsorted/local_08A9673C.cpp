@@ -24,13 +24,13 @@ u32 load_field(Runtime &rt, u32 address, FieldKind kind) {
     return 0u;
 }
 
-// `this + 0x14` holds the left operand; a3 is a holder whose word 0 is the right operand, asked through its vtable slot
+// `this + 0x14` holds the left operand; arguments is a holder whose word 0 is the right operand, asked through its vtable slot
 // `slot` with (object). The two are compared (xor ==/!= 0, `>=` in the field's own signedness, or multiplied), the
 // result is built into a stack value object by `emit` and assigned to the caller's holder (a1).
-u32 compare_field(Game &game, u32 self, u32 out, u32 a3, u32 slot, FieldKind kind, CompareOp op, u32 message, u32 emit) {
+u32 compare_field(Game &game, u32 self, u32 out, u32 arguments, u32 slot, FieldKind kind, CompareOp op, u32 message, u32 emit) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 object = word(game, a3);
+    const u32 object = word(game, arguments);
     const u32 field = load_field(game, self + 0x14u, kind);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 table = word(game, object);
@@ -58,12 +58,12 @@ u32 compare_field(Game &game, u32 self, u32 out, u32 a3, u32 slot, FieldKind kin
 
 } // namespace
 
-GT_FUNCTION(0x08A9673Cu, func_08A9673C, Word, (Game &game, u32 self, u32 out, u32, u32 a3)) {
-    return compare_field(game, self, out, a3, 0x34u, FieldKind::Byte, CompareOp::NotEqual, text_08CB21E8, 0x08A97A6Cu);
+GT_FUNCTION(0x08A9673Cu, func_08A9673C, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
+    return compare_field(game, self, out, arguments, 0x34u, FieldKind::Byte, CompareOp::NotEqual, text_08CB21E8, 0x08A97A6Cu);
 }
 
-GT_FUNCTION(0x08A96944u, func_08A96944, Word, (Game &game, u32 self, u32 out, u32, u32 a3)) {
-    return compare_field(game, self, out, a3, 0x34u, FieldKind::Byte, CompareOp::ResultAtLeast, text_08CB21E8, 0x08A97A6Cu);
+GT_FUNCTION(0x08A96944u, func_08A96944, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
+    return compare_field(game, self, out, arguments, 0x34u, FieldKind::Byte, CompareOp::ResultAtLeast, text_08CB21E8, 0x08A97A6Cu);
 }
 
 } // namespace gt::game

@@ -52,12 +52,9 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08C34650;
 
-// Erases the nodes [a1, a2) of the list a0: the whole list through 0x08C345A8 when a1 is the first node and a2 the sentinel,
-// otherwise unlinks each node, releases its record and frees it while counting a0's +0x14 down.
-GT_FUNCTION(0x08C34650u, func_08C34650, Void, (Game &game, Ptr<Object_08C345A8> a0, Ptr<Object_08B5F174> a1, Ptr<Object_08B5F174> a2)) {
-    const Ptr<Object_08C345A8> list = a0;
-    const Ptr<Object_08B5F174> first = a1;
-    const Ptr<Object_08B5F174> end = a2;
+// Erases the nodes [first, end) of `list`: the whole list through 0x08C345A8 when `first` is the first node and `end` the sentinel,
+// otherwise unlinks each node, releases its record and frees it while counting the list's +0x14 down.
+GT_FUNCTION(0x08C34650u, func_08C34650, Void, (Game &game, Ptr<Object_08C345A8> list, Ptr<Object_08B5F174> first, Ptr<Object_08B5F174> end)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08B5F174> sentinel = address_of(list->f4);
     if (list->f4.f8.f0 == first && end == sentinel) {
@@ -91,10 +88,7 @@ GT_FUNCTION(0x08C34650u, func_08C34650, Void, (Game &game, Ptr<Object_08C345A8> 
 
 // Inserts the 0x54-byte element *value before `position` in the vector {begin, end, capacity end}, doubling the storage
 // when it is full.
-GT_FUNCTION(0x08C47924u, func_08C47924, Void, (Game &game, Ptr<Object_089AFA10_2> a0, Ptr<Object_08C46F94_1> a1, u32 a2)) {
-    const Ptr<Object_089AFA10_2> vector = a0;
-    const Ptr<Object_08C46F94_1> position = a1;
-    const u32 value = a2;
+GT_FUNCTION(0x08C47924u, func_08C47924, Void, (Game &game, Ptr<Object_089AFA10_2> vector, Ptr<Object_08C46F94_1> position, u32 value)) {
     GT_FRAME(0x80u);
     // Exact divisions by 0x54: a shift, then the inverse of 21.
     constexpr u32 kInverse21 = 0x3CF3CF3Du;
@@ -147,10 +141,7 @@ GT_FUNCTION(0x08C47924u, func_08C47924, Void, (Game &game, Ptr<Object_089AFA10_2
 
 // Takes a slot index from source[+8] (0x08C46D74), counts pool[+4] down, links the node source[+0xC] to it (or records
 // the index in the pool's halfwords), and fills out = {source byte, source[+4], slot address or 0, node}. Returns out.
-GT_FUNCTION(0x08C48004u, func_08C48004, Void, (Game &game, Ptr<Object_08C48004> a0, Ptr<Object_08C48004_1> a1, Ptr<Object_08C48004_2> a2)) {
-    const Ptr<Object_08C48004> out = a0;
-    const Ptr<Object_08C48004_1> pool = a1;
-    const Ptr<Object_08C48004_2> source = a2;
+GT_FUNCTION(0x08C48004u, func_08C48004, Void, (Game &game, Ptr<Object_08C48004> out, Ptr<Object_08C48004_1> pool, Ptr<Object_08C48004_2> source)) {
     GT_FRAME(0x20u);
     const u32 links = pool + 0xCu;
     const Ptr<Object_08C46DA4> node = source->fC;

@@ -55,18 +55,18 @@ void subdivide_pairs(Game &game, float left, float top, float right, float botto
 } // namespace
 
 // Steps between two line segments (see subdivide_pairs); takes the eight corner coordinates.
-GT_FUNCTION(0x0890E7DCu, func_0890E7DC, Void, (Game &game, float f0, float f1, float f2, float f3, float f4, float f5, float f6, float f7)) {
-    subdivide_pairs(game, f0, f1, f2, f3, f4, f5, f6, f7);
+GT_FUNCTION(0x0890E7DCu, func_0890E7DC, Void, (Game &game, float left, float top, float right, float bottom, float start_u, float start_v, float end_u, float end_v)) {
+    subdivide_pairs(game, left, top, right, bottom, start_u, start_v, end_u, end_v);
 }
 
 // Copy of 0890E7DC (see subdivide_pairs); takes the eight corner coordinates.
-GT_FUNCTION(0x089C5394u, func_089C5394, Void, (Game &game, float f0, float f1, float f2, float f3, float f4, float f5, float f6, float f7)) {
-    subdivide_pairs(game, f0, f1, f2, f3, f4, f5, f6, f7);
+GT_FUNCTION(0x089C5394u, func_089C5394, Void, (Game &game, float left, float top, float right, float bottom, float start_u, float start_v, float end_u, float end_v)) {
+    subdivide_pairs(game, left, top, right, bottom, start_u, start_v, end_u, end_v);
 }
 
 // Copy of 0890E7DC (see subdivide_pairs); takes the eight corner coordinates.
-GT_FUNCTION(0x08AF5040u, func_08AF5040, Void, (Game &game, float f0, float f1, float f2, float f3, float f4, float f5, float f6, float f7)) {
-    subdivide_pairs(game, f0, f1, f2, f3, f4, f5, f6, f7);
+GT_FUNCTION(0x08AF5040u, func_08AF5040, Void, (Game &game, float left, float top, float right, float bottom, float start_u, float start_v, float end_u, float end_v)) {
+    subdivide_pairs(game, left, top, right, bottom, start_u, start_v, end_u, end_v);
 }
 
 } // namespace gt::game

@@ -59,7 +59,7 @@ using namespace st_08AEDD28;
 // Mixes the active voices' samples into the output buffer for `frames` frames: fetches each voice's samples (or resamples
 // them into 0x08D46040), optionally passes them to the callback at block+0x490, scales by +0x40/+0x42 and mixes or
 // overwrites the output, then 0x08AED010 ends the voice. Returns the caller's mode word from stack slot 8.
-GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> output, u32 frames_in, u32 a2)) {
+GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> output, u32 frames_in, u32 value)) {
     constexpr u32 kBlock = &g_08D41AD0;
     constexpr u32 kTable = data_08D42040;
     constexpr u32 kMix = data_08D46040;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> 
     GT_LOCAL(u32, local_10, 0x10u);
     local_0 = output;
     local_4 = frames_in;
-    local_8 = a2;
+    local_8 = value;
     if (signed_of(word(game, kBlock + 0x47Cu)) <= 0) {
         return local_8;
     }

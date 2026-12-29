@@ -86,10 +86,10 @@ using namespace st_08C6A6C0_r2071;
 
 // Reads a bool from stream A {node, character} (B = end): as 0/1, or with format bit 0 by the item's two names (+0x1C false, +0x14
 // true). *out gets the value, flags gets 4 on failure (name path also 2 at a boundary). Returns A's {node, character}.
-GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C59B3C> a0, Ptr<Object_08C6A6C0_1> a1, Ptr<Object_08C6A6C0_2> a2, Ptr<Object_08C699FC_3> format, u32 a4, u32 a5)) {
-    const Ptr<Object_08C59B3C> context = a0;
-    const Ptr<Object_08C6A6C0_1> stream_a = a1;
-    const Ptr<Object_08C6A6C0_2> stream_b = a2;
+GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C59B3C> value, Ptr<Object_08C6A6C0_1> begin_iterator, Ptr<Object_08C6A6C0_2> end_iterator, Ptr<Object_08C699FC_3> format, u32 state_flags, u32 bool_output)) {
+    const Ptr<Object_08C59B3C> context = value;
+    const Ptr<Object_08C6A6C0_1> stream_a = begin_iterator;
+    const Ptr<Object_08C6A6C0_2> stream_b = end_iterator;
     GT_FRAME(0x80u);
     GT_LOCAL(u32, local_30, 0x30u);
     GT_LOCAL(u32, local_34, 0x34u);
@@ -107,10 +107,10 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C5
     const u32 b_start = stream_b->f0;
     u32 a_value = stream_a->f4;
     u32 b_value = stream_b->f4;
-    local_3C = a5;
+    local_3C = bool_output;
     local_40 = 0u;
     local_44 = 0u;
-    local_38 = a4;
+    local_38 = state_flags;
 
     if ((format_flags & 1u) == 0u) {
         // Without the flag the value is parsed as a number: only 0 and 1 are valid.
@@ -269,11 +269,11 @@ GT_FUNCTION(0x08C6A6C0u, func_08C6A6C0, DoubleWord, (Game &game, Ptr<Object_08C5
     return pair(node, a_value);
 }
 
-// Compares the string *a0 (length at -0xC) with the C string a1: memcmp of the shorter length, else the difference of the lengths.
-GT_FUNCTION(0x08C73E84u, func_08C73E84, Word, (Game &game, Ptr<Object_08C73E84> a0, Ptr<Object_08838DA8_1> text)) {
+// Compares the string *self (length at -0xC) with the C string a1: memcmp of the shorter length, else the difference of the lengths.
+GT_FUNCTION(0x08C73E84u, func_08C73E84, Word, (Game &game, Ptr<Object_08C73E84> self, Ptr<Object_08838DA8_1> text)) {
     GT_FRAME(0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
-    const Ptr<Object_08838DA8_1> data = a0->f0;
+    const Ptr<Object_08838DA8_1> data = self->f0;
     const u32 length = word(game, data - 0xCu);
     put(game, frame.at(0u), length);
     const u32 text_length = gt_libc_strlen(game, text);

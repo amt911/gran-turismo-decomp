@@ -217,10 +217,10 @@ GT_FUNCTION(0x0891FDE8u, func_0891FDE8, Word, (Game &game, Ptr<Object_0891FC34_3
 
 // Constructs the object: 0x08925FE4(self), vtable 0x08CC5EC0, 0x08926398 on the five members (+0x1C, +0x48, +0x74, +0xA0, +0xCC),
 // stores a2 at +8, then 0x08926488(member, name, 1) on each with its name string, the last one as a tail call.
-GT_FUNCTION(0x08922CF8u, func_08922CF8, Void, (Game &game, Ptr<Object_08920BA8> self, Ptr<Object_0891FC34> a1, Ptr<Object_0891FC34_3> extra)) {
+GT_FUNCTION(0x08922CF8u, func_08922CF8, Void, (Game &game, Ptr<Object_08920BA8> self, Ptr<Object_0891FC34> value, Ptr<Object_0891FC34_3> extra)) {
     {
         GT_FRAME(0x20u);
-        func_08925FE4(game, pointer_cast<Object_08925FE4>(self), a1);
+        func_08925FE4(game, pointer_cast<Object_08925FE4>(self), value);
         self->f0 = methods_08CC5EC0;
         for (u32 i = 0u; i < 5u; ++i) func_08926398(game, address_of(self->f1C[i]));
         self->f8 = extra;

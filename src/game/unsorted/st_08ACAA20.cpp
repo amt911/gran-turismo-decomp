@@ -119,20 +119,20 @@ GT_FUNCTION(0x08ACC070u, func_08ACC070, Word, (Game &game, Ptr<Object_08ACB910> 
     return func_08ACBC78(game, object, &block);
 }
 
-// Runs platform::psmf_specify_stream on the member at +0x2C8 of the object (a0) and, if that succeeds, platform::psmf_get_ep_with_timestamp with `value` (a2) and a scratch
+// Runs platform::psmf_specify_stream on the member at +0x2C8 of the object (object) and, if that succeeds, platform::psmf_get_ep_with_timestamp with `value` (a2) and a scratch
 // buffer. Returns 1 only when both returned 0.
-GT_FUNCTION(0x08ACCE9Cu, func_08ACCE9C, Word, (Game &game, Ptr<Object_08ACCB50> a0, u32 a1, u32 value)) {
-    const u32 member = a0 + 0x2C8u;
+GT_FUNCTION(0x08ACCE9Cu, func_08ACCE9C, Word, (Game &game, Ptr<Object_08ACCB50> object, u32 stream_number, u32 value)) {
+    const u32 member = object + 0x2C8u;
     GT_FRAME(0x20u);
     bool done = false;
-    if (platform::psmf_specify_stream(game, member, a1) == 0) done = platform::psmf_get_ep_with_timestamp(game, member, value, frame.at(0u)) == 0;
+    if (platform::psmf_specify_stream(game, member, stream_number) == 0) done = platform::psmf_get_ep_with_timestamp(game, member, value, frame.at(0u)) == 0;
     return done ? 1u : 0u;
 }
 
-// Sets (flag a1 nonzero) or clears the byte at +0x50C of every 0xF0-byte entry of the object (a0, count at +0x32C) under the
+// Sets (flag flag_word nonzero) or clears the byte at +0x50C of every 0xF0-byte entry of the object (a0, count at +0x32C) under the
 // entry's mutex at +0x4A0; when clearing, 0x08B28C74 then runs on every entry at +0x448.
-GT_FUNCTION(0x08ACD2ECu, func_08ACD2EC, Void, (Game &game, Ptr<Object_08ACCB50> object, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x08ACD2ECu, func_08ACD2EC, Void, (Game &game, Ptr<Object_08ACCB50> object, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     const s32 count = signed_of(object->f32C);
     if (count <= 0) {

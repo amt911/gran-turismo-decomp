@@ -17,12 +17,12 @@ using namespace structured;
 namespace {
 
 // Bound-call node constructor (0x08BF3848 / 0x08BEA858 / 0x08C06C3C, the family of hot batch 161): a0 = out,
-// a1 = text, a2 / a3 / t0 = three two-word pairs. 0x08A69B3C(stack + 8, text) builds a temporary, 0x08A5BC20(0x2C, 4)
+// text = text, a2 / a3 / t0 = three two-word pairs. 0x08A69B3C(stack + 8, text) builds a temporary, 0x08A5BC20(0x2C, 4)
 // allocates the node and 0x08A98220(node, temporary) initialises it; the vtable goes in word 0 and the pairs at
 // +0x14/+0x18, +0x1C/+0x20, +0x24/+0x28. The original tests the first pair against 0x08B867AC / 0 and stores the same
 // words on every path. 0x08A69D68(temporary, pair[0]), the node into the stack word, 0x08A5D414(&slot, &node),
 // 0x08A7C5C8(out, &slot) and 0x08A5B9EC(&slot) finish it.
-void bound_node(Game &game, u32 self, u32 a1, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
+void bound_node(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
@@ -33,7 +33,7 @@ void bound_node(Game &game, u32 self, u32 a1, u32 pair_value, u32 third, u32 fou
     const u32 fourth_first = word(game, fourth);
     const u32 third_second = word(game, third + 4u);
     const u32 fourth_second = word(game, fourth + 4u);
-    func_08A69B3C(game, &local_8, a1);
+    func_08A69B3C(game, &local_8, text);
     const u32 node = func_08A5BC20(game, 0x2Cu, 4u);
     func_08A98220(game, node, address_of(local_8));
     put(game, node, vtable);
@@ -52,8 +52,8 @@ void bound_node(Game &game, u32 self, u32 a1, u32 pair_value, u32 third, u32 fou
 
 } // namespace
 
-GT_FUNCTION(0x08BEA858u, func_08BEA858, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1, Ptr<Object_08BEA858_2> pair_value, Ptr<Object_08BEA858_3> third, Ptr<Object_08BEA858_4> fourth)) {
-    bound_node(game, self, a1, pair_value, third, fourth, methods_08CCDC90);
+GT_FUNCTION(0x08BEA858u, func_08BEA858, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, Ptr<Object_08BEA858_2> pair_value, Ptr<Object_08BEA858_3> third, Ptr<Object_08BEA858_4> fourth)) {
+    bound_node(game, self, text, pair_value, third, fourth, methods_08CCDC90);
 }
 
 } // namespace gt::game

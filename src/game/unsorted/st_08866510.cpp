@@ -73,10 +73,10 @@ GT_FUNCTION(0x08866510u, func_08866510, Void, (Game &game, Ptr<Object_08866510> 
 
 // Builds a temporary text, converts it to a float and a string, and when the frame count at +0xC is positive looks up an
 // entry (0x088756F0 with 0x08CA0088), takes its part 2 and calls 0x08881A5C with the float; then releases the text.
-GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, Ptr<Object_088756F0> self, u32 a1)) {
+GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
     GT_FRAME(0x40u);
     const u32 text = frame.at(4u);
-    func_08AB85F0(game, text, a1);
+    func_08AB85F0(game, text, source);
     const Ptr<u8> value = func_08AB856C(game, text);
     const u64 both = func_08B77BF4(game, value);
     const u32 low = static_cast<u32>(both);
@@ -99,10 +99,10 @@ GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, Ptr<Object_088756F0> 
     }
 }
 
-// Sets the (handle, value) pair at +0xC / +0x10 of the record at +0x4C0 of the object a0 points to (value in a2), releasing the
+// Sets the (handle, value) pair at +0xC / +0x10 of the record at +0x4C0 of the object self points to (value in a2), releasing the
 // previous handle through 08B35254 and acquiring the new one through 08B2B5E0.
-GT_FUNCTION(0x088E5C1Cu, func_088E5C1C, Void, (Game &game, Ptr<Object_088DE24C_2> a0, u32, u32 value)) {
-    const Ptr<Object_088ED494> record = address_of(a0->f0->f4C0);
+GT_FUNCTION(0x088E5C1Cu, func_088E5C1C, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32, u32 value)) {
+    const Ptr<Object_088ED494> record = address_of(self->f0->f4C0);
     GT_FRAME(0x10u);
     const u32 current = record->f10;
     if (current == value) return;

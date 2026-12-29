@@ -22,12 +22,12 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08B42E74;
 
-// With a1 (short) below 0x20 and a2 (short) non-negative: asks the object's virtual +0xA0 and sends a 0xC-byte block on
-// the stack (inverse of that answer, -1, a1, a2) to 0x08B42A90(this, 0x4E2B, block, 0xC, 1, 1, 0, 0). Else v0 = 0.
-GT_FUNCTION(0x08B43370u, func_08B43370, Void, (Game &game, Ptr<Object_08B08450> self, u32 a1, u32 a2)) {
+// With index (short) below 0x20 and value (short) non-negative: asks the object's virtual +0xA0 and sends a 0xC-byte block on
+// the stack (inverse of that answer, -1, index, value) to 0x08B42A90(this, 0x4E2B, block, 0xC, 1, 1, 0, 0). Else v0 = 0.
+GT_FUNCTION(0x08B43370u, func_08B43370, Void, (Game &game, Ptr<Object_08B08450> self, u32 index, u32 value)) {
     GT_FRAME(0x20u);
-    const u32 small = static_cast<u32>(static_cast<s32>(static_cast<s16>(a1)));
-    const u32 length = static_cast<u32>(static_cast<s32>(static_cast<s16>(a2)));
+    const u32 small = static_cast<u32>(static_cast<s32>(static_cast<s16>(index)));
+    const u32 length = static_cast<u32>(static_cast<s32>(static_cast<s16>(value)));
     if (signed_of(small) < 0x20 && signed_of(length) >= 0) {
         put(game, frame.at(0u), 0u);
         put(game, frame.at(4u), 0u);
@@ -59,11 +59,11 @@ GT_FUNCTION(0x08B434D0u, func_08B434D0, Void, (Game &game, Ptr<Object_08B08450> 
     func_08B43370(game, self, static_cast<u32>(s16(record->f8)), static_cast<u32>(record->fA));
 }
 
-// With a1 (short) below 0x20 and the table half at self + 0x948 + 2*a1 equal to the virtual +0x90 answer: when the
+// With raw_index (short) below 0x20 and the table half at self + 0x948 + 2*raw_index equal to the virtual +0x90 answer: when the
 // virtual +0xA0 answers nonzero calls 0x08B40B48 and 0x08B43370 and returns 1; else sends 0x08B429D0(self, 0xA, block, 0xC, 1).
 // Otherwise returns 0. a0 = self.
-GT_FUNCTION(0x08B44348u, func_08B44348, Word, (Game &game, Ptr<Object_08B08450> self, u32 a1)) {
-    const u32 index = static_cast<u32>(static_cast<s32>(static_cast<s16>(a1)));
+GT_FUNCTION(0x08B44348u, func_08B44348, Word, (Game &game, Ptr<Object_08B08450> self, u32 raw_index)) {
+    const u32 index = static_cast<u32>(static_cast<s32>(static_cast<s16>(raw_index)));
     GT_FRAME(0x30u);
     if (signed_of(index) >= 0x20) {
         return 0u;

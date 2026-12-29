@@ -160,7 +160,6 @@ GT_FUNCTION(0x08B04000u, func_08B04000, Void, (Game &game, Ptr<Object_08AFD994_1
 // Walks a chain of 84-byte nodes of the object (a0) from the index at record(a3)+4 and reports each node of kind < 3
 // to the listener (t0) through its virtual +8, with the word a1 and the 240-byte element number a2.
 GT_FUNCTION(0x08B047D0u, func_08B047D0, Word, (Game &game, Ptr<Object_08B03CE4> object, Ptr<Object_08B047D0_1> value, u32 slot, Ptr<Object_08B047D0_3> record, u32 listener)) {
-    Ptr<Object_08B046C0_result> result = 0u;
     GT_FRAME(0x60u);
     const s32 first = record->f4;
     if (first < 0) {
@@ -168,7 +167,7 @@ GT_FUNCTION(0x08B047D0u, func_08B047D0, Word, (Game &game, Ptr<Object_08B03CE4> 
     }
     Ptr<Object_08B046C0_result> node = object->f60 + static_cast<u32>(first * 84);
     const u32 element = object->f0 + slot * 240u;
-    result = static_cast<u32>(first * 84);
+    Ptr<Object_08B046C0_result> result = static_cast<u32>(first * 84);
     while (node != 0u) {
         if (node->f50 < 3u) {
             call_virtual(game, listener, 8u, {listener, value, element, node + 0xCu, node + 0x18u, node}, {node->f34, node->f24, node->f2C});
@@ -211,13 +210,13 @@ GT_FUNCTION(0x08B08450u, func_08B08450, Void, (Game &game, Ptr<Object_08B08450> 
     call_address(game, methods->fD8, {object});
 }
 
-// For the object that the word at a0 points to (nothing when null): 0x08B09290 on its +0x10 part, then tail-calls
+// For the object that the word at self points to (nothing when null): 0x08B09290 on its +0x10 part, then tail-calls
 // 0x08B64654 on the object.
-GT_FUNCTION(0x08B088ACu, func_08B088AC, Void, (Game &game, Ptr<Object_08B088AC> a0)) {
+GT_FUNCTION(0x08B088ACu, func_08B088AC, Void, (Game &game, Ptr<Object_08B088AC> self)) {
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = a0->f0;
+        object = self->f0;
         if (object == 0u) return;
         func_08B09290(game);
     }

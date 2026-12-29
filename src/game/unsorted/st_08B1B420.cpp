@@ -206,12 +206,11 @@ GT_FUNCTION(0x08B20A78u, func_08B20A78, Void, (Game &game, u32 object, Ptr<Objec
 // Static constructor / destructor of the two objects at 0x08D68B50 and 0x08D68B60: argument 0 is 1 to build and 0 to
 // destroy (in reverse order), argument 1 is the priority, which must be 0xFFFF.
 GT_FUNCTION(0x08B212D8u, func_08B212D8, Word, (Game &game, u32 construct, u32 priority)) {
-    u32 result = 0u;
     const Ptr<Object_08B20D10> first = &g_08D68B50;
     {
         GT_FRAME(0x10u);
         if (construct != 1u) {
-            result = 0xFFFFu;
+            u32 result = 0xFFFFu;
             if (construct == 0u && priority == 0xFFFFu) {
                 for (u32 object = first + 0x10u;; object -= 0x10u) {
                     result = call_virtual(game, object, 0u, {object}).v0;

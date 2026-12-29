@@ -46,14 +46,14 @@ void release_string(Game &game, u32 data, u32 holder, u32 sink, u32 free_functio
 
 } // namespace
 
-// 0x0883FB1C (a0 = out, a1 = mode, a2 = pair of objects): nothing for mode < 2. Otherwise the count is the first object's virtual
+// 0x0883FB1C (a0 = out, a1 = mode, value = pair of objects): nothing for mode < 2. Otherwise the count is the first object's virtual
 // +0x7C; the second object's virtual +0xC fills a list at sp+4 (then 0x08A98A70(sp+8)). For each index below the count the first
 // object's virtual +0x84 builds a value at sp+0xC, 0x0883B7F8 and 0x08B85EB8 make a string at sp+0x10 and 0x08B36170 compares it
 // with the list's: when it answers 0 and the lengths agree, the entry of the object at sp+8 is assigned (0x08B8A03C) or appended
 // (0x08A76ABC). Then the object at a0 is assigned from sp+8 (0x08A5BAD8) and the list released.
-GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game, u32 out, s32 mode, Ptr<Object_0883FB1C_2> a2)) {
+GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game, u32 out, s32 mode, Ptr<Object_0883FB1C_2> value)) {
     constexpr u32 kEmptyString = &g_08D74FD0;
-    const Ptr<Object_0883FB1C_2> pair_value = a2;  // s5
+    const Ptr<Object_0883FB1C_2> pair_value = value;  // s5
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode < 2) return;

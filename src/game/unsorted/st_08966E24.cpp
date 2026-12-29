@@ -87,8 +87,8 @@ GT_FUNCTION(0x08968538u, func_08968538, Word, (Game &game)) {
 }
 
 // Calls func_08965DDC(this, flag & 0xFF) (twice when bit 12 of this[0xE0] is set), then follows the chain func_08965CE0 returns while non-null.
-GT_FUNCTION(0x089687D8u, func_089687D8, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x089687D8u, func_089687D8, Void, (Game &game, Ptr<Object_08808D54> self, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     for (;;) {
         Ptr<Object_08808D54> next = 0u;
         {
@@ -105,8 +105,8 @@ GT_FUNCTION(0x089687D8u, func_089687D8, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Calls func_08966050(this, flag & 0xFF), then follows the chain func_08965CE0 returns while bit 12 of this[0xE0] is set.
-GT_FUNCTION(0x08968850u, func_08968850, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x08968850u, func_08968850, Void, (Game &game, Ptr<Object_08808D54> self, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     for (;;) {
         Ptr<Object_08808D54> next = 0u;
         {
@@ -125,14 +125,14 @@ GT_FUNCTION(0x08968850u, func_08968850, Void, (Game &game, Ptr<Object_08808D54> 
 // count 2: fills three slots (0x08969244; 0x089AB370(holder); 0x08A0FD80(holder+4)) and calls the virtual with
 // (block, slot1, slot2), destroying them in reverse.
 // Any other count does nothing and returns 2.
-GT_FUNCTION(0x08969658u, MWidget_appendActor, Word, (Game &game, u32, Ptr<Object_0880B184_2> a1, u32 count, Ptr<Object_08969500_3> holder)) {
+GT_FUNCTION(0x08969658u, MWidget_appendActor, Word, (Game &game, u32, Ptr<Object_0880B184_2> source, u32 count, Ptr<Object_08969500_3> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}});
     if (count == 1u) {
-        func_08969244(game, address_of(local_4), a1);
+        func_08969244(game, address_of(local_4), source);
         func_08A0FD80(game, address_of(local_0), holder);
         const u32 block = local_4;
         if (block == 0u) gt_core_null_object_check(game);
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08969658u, MWidget_appendActor, Word, (Game &game, u32, Ptr<Object
         return gt_core_holder_destroy(game, &local_4);
     }
     if (count != 2u) return 2u;
-    func_08969244(game, address_of(local_0), a1);
+    func_08969244(game, address_of(local_0), source);
     func_089AB370(game, &local_4, pointer_cast<Object_089AB2C4_1>(holder));
     func_08A0FD80(game, address_of(local_8), holder + 4u);
     const u32 block = local_0;

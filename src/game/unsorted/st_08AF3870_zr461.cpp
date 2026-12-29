@@ -64,8 +64,8 @@ using namespace st_08AF3870_zr461;
 
 // Calls 0x08B0F570(record, value1, &block, flag) with block {0, 0, pair.lo, pair.hi} from the pair at a2, then copies the
 // 0x3C-byte record (built at frame+0x10) to result and returns result.
-GT_FUNCTION(0x08B0FC00u, func_08B0FC00, Word, (Game &game, u32 result, u32 value1, Ptr<Object_08B0FC00_2> pair, u32 a3)) {
-    const u32 flag = a3 & 0xFFu;
+GT_FUNCTION(0x08B0FC00u, func_08B0FC00, Word, (Game &game, u32 result, u32 value1, Ptr<Object_08B0FC00_2> pair, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
@@ -80,8 +80,8 @@ GT_FUNCTION(0x08B0FC00u, func_08B0FC00, Word, (Game &game, u32 result, u32 value
 
 // Calls 0x08B0F4E0(record, value1, value2, &block, flag) with block {0, 0, pair.lo, pair.hi} from the pair at a3, then
 // copies the 0x3C-byte record (built at frame+0x10) to result and returns result.
-GT_FUNCTION(0x08B0FCA4u, func_08B0FCA4, Word, (Game &game, u32 result, u32 value1, u32 value2, Ptr<Object_08B0FCA4_3> pair, u32 a4)) {
-    const u32 flag = a4 & 0xFFu;
+GT_FUNCTION(0x08B0FCA4u, func_08B0FCA4, Word, (Game &game, u32 result, u32 value1, u32 value2, Ptr<Object_08B0FCA4_3> pair, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});

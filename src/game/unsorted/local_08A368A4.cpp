@@ -19,8 +19,8 @@ using namespace structured;
 
 namespace {
 
-u32 call_keeping_v0(Game &game, u32 v0, u32 target, std::initializer_list<u32> arguments) {
-    low_word_before(game, v0);
+u32 call_keeping_v0(Game &game, u32 value, u32 target, std::initializer_list<u32> arguments) {
+    low_word_before(game, value);
     const u32 result = call_address(game, target, arguments, {}).v0;
     return result;
 }
@@ -42,14 +42,13 @@ u32 crc_chain(Runtime &rt, u32 source, u32 state, u32 table) {
 } // namespace
 
 // ---------------------------------------------------------------------------------------------------------
-// 0x08A368A4 (a0 = unused, a1 = owner of the three sub-objects, a2 = mode, a3 = source record):
-// picks the sub-objects of the source block by mode -- 2 only +4, 3 the +8 one, 4 the +0xC one, 5 the
-// +0x10 one whose virtual at 0x54 gives the scale and then the +0xC one -- and reads, in the original's
-// fall-through order, the virtual 0x30 of the +0xC object (a byte), 0x3C of the +8 object and 0xC of the
-// +4 object (an output smart pointer in the frame), then scales both smart-pointer results through
-// 0x08B855E0 into frame slots and hands them to 0x08A354EC / 0x08A3523C with the two sub-object values and
-// the scale in f12; the temporaries are released and v0 is the last call's (or the mode word on the early
-// exit: 2 below 4, else 5). a0 is ignored.
+// Starts a stream for `owner` from the sub-objects of the source record, picked by mode: 2 takes only +4,
+// 3 adds the +8 one, 4 adds the +0xC one, 5 adds the +0x10 one, whose virtual at 0x54 gives the scale.
+// In that fall-through order it reads the virtual 0x30 of the +0xC object (a byte), 0x3C of the +8 object
+// and 0xC of the +4 object and then of the +0 object (each an output smart pointer in the frame), passes both
+// smart-pointer results through 0x08B855E0 into frame slots and hands them to 0x08A354EC / 0x08A3523C with
+// the two sub-object values and the scale; then the temporaries are released. The second argument of the
+// function is ignored.
 GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner, u32 mode, Ptr<Object_08A368A4_3> source)) {
     GT_FRAME(0x50u);
     const u32 sp = frame.at(0u);
@@ -57,65 +56,59 @@ GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner
     put(game, sp + 0x10u, kEmpty + 0xCu);
     put(game, sp + 0x14u, kEmpty + 0xCu);
 
-    Ptr<Object_08A368A4_s0> s0 = 0u;
-    Ptr<Object_08A3523C_4> s1 = 0u;
-    u32 s5 = 0xFFFFFFFFu;
-    Ptr<Object_08A3523C_4> s6 = 0u;
-    float f20 = 1.0f;
+    Ptr<Object_08A368A4_s0> object = 0u;
+    Ptr<Object_08A3523C_4> byte_of_fourth = 0u;
+    u32 value_of_third = 0xFFFFFFFFu;
+    float scale = 1.0f;
     u32 step = 0u;  // 3 = only the +0xC object, 2 = the +8 object, 1 = the +4 object, 0 = none
     if (mode == 2u) {
         step = 1u;
     } else if (mode == 3u) {
-        s1 = 0u;
         step = 2u;
     } else if (mode == 4u) {
-        s0 = source->fC;
+        object = source->fC;
         step = 3u;
     } else if (mode == 5u) {
-        s0 = source->f10;
-        if (s0 == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A368A4_vtable> vtable = s0->f0;
-        const float answer = call_pointer(game, vtable->f54, {s0}).f0;
-        f20 = answer;
-        s0 = source->fC;
+        object = source->f10;
+        if (object == 0u) gt_core_null_object_check(game);
+        const Ptr<Object_08A368A4_vtable> vtable = object->f0;
+        scale = call_pointer(game, vtable->f54, {object}).f0;
+        object = source->fC;
         step = 3u;
-    } else {
-          // the asm's `slti` is signed
     }
 
     if (step == 3u) {
-        if (s0 == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A368A4_vtable> vtable = s0->f0;
-        s1 = call_pointer(game, vtable->f30, {s0}).v0 & 0xFFu;
+        if (object == 0u) gt_core_null_object_check(game);
+        const Ptr<Object_08A368A4_vtable> vtable = object->f0;
+        byte_of_fourth = call_pointer(game, vtable->f30, {object}).v0 & 0xFFu;
         step = 2u;
     }
     if (step == 2u) {
-        s0 = source->f8;
-        if (s0 == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A368A4_vtable> vtable = s0->f0;
-        s6 = s1;
-        s5 = call_pointer(game, vtable->f3C, {s0}).v0;
+        object = source->f8;
+        if (object == 0u) gt_core_null_object_check(game);
+        const Ptr<Object_08A368A4_vtable> vtable = object->f0;
+        value_of_third = call_pointer(game, vtable->f3C, {object}).v0;
         step = 1u;
     }
     if (step == 1u) {
-        s1 = source->f4;
-        if (s1 == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A368A4_second_vtable> vtable = s1->f0;
-        call_keeping_v0(game, vtable, vtable->fC, {sp + 0xCu, s1});
+        const Ptr<Object_08A3523C_4> second_object = source->f4;
+        if (second_object == 0u) gt_core_null_object_check(game);
+        const Ptr<Object_08A368A4_second_vtable> second_vtable = second_object->f0;
+        call_keeping_v0(game, second_vtable, second_vtable->fC, {sp + 0xCu, second_object});
         func_08B855E0(game, sp + 0x14u, sp + 0xCu);
         release_reference(game, word(game, sp + 0xCu), sp + 3u);
 
-        s1 = source->f0;
-        if (s1 == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A368A4_second_vtable> second_vtable = s1->f0;
-        call_keeping_v0(game, second_vtable, second_vtable->fC, {sp + 8u, s1});
+        const Ptr<Object_08A3523C_4> first_object = source->f0;
+        if (first_object == 0u) gt_core_null_object_check(game);
+        const Ptr<Object_08A368A4_second_vtable> first_vtable = first_object->f0;
+        call_keeping_v0(game, first_vtable, first_vtable->fC, {sp + 8u, first_object});
         func_08B855E0(game, sp + 0x10u, sp + 8u);
         release_reference(game, word(game, sp + 8u), sp + 2u);
 
         func_08A354EC(game, sp + 4u, owner);
-        const Ptr<Object_08A3523C> first = word(game, sp + 4u);
-        if (first == 0u) gt_core_null_object_check(game);
-        func_08A3523C(game, first, word(game, sp + 0x10u), word(game, sp + 0x14u), s5, s6, f20);
+        const Ptr<Object_08A3523C> stream = word(game, sp + 4u);
+        if (stream == 0u) gt_core_null_object_check(game);
+        func_08A3523C(game, stream, word(game, sp + 0x10u), word(game, sp + 0x14u), value_of_third, byte_of_fourth, scale);
         gt_core_holder_destroy(game, sp + 4u);
         release_reference(game, word(game, sp + 0x14u), sp + 1u);
     }

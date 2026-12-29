@@ -21,8 +21,8 @@ using namespace structured;
 using namespace st_08ABCBEC;
 
 // Tail-calls the virtual +0x24 of *holder with (object, holder, low byte of flag) when both holder and *holder are set.
-GT_FUNCTION(0x08ABCBECu, func_08ABCBEC, Void, (Game &game, Ptr<Object_08ABCBEC> holder, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x08ABCBECu, func_08ABCBEC, Void, (Game &game, Ptr<Object_08ABCBEC> holder, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     if (holder == 0u) return;
     const Ptr<Object_08ABCBEC_object> object = holder->f0;
     if (object == 0u) return;
@@ -32,8 +32,8 @@ GT_FUNCTION(0x08ABCBECu, func_08ABCBEC, Void, (Game &game, Ptr<Object_08ABCBEC> 
 }
 
 // Tail-calls the virtual +0x40 of the global object at 0x08CFFAAC with the low byte of the argument.
-GT_FUNCTION(0x08ABCE94u, func_08ABCE94, Word, (Game &game, u32 a0)) {
-    const u32 value = a0 & 0xFFu;
+GT_FUNCTION(0x08ABCE94u, func_08ABCE94, Word, (Game &game, u32 value_word)) {
+    const u32 value = value_word & 0xFFu;
     const Ptr<Object_08ABCE94_object> object = g_08CFFAAC;
     const Ptr<Object_08ABCE94_table> table = object->f0;
     low_word_before(game, table);
@@ -66,8 +66,8 @@ GT_FUNCTION(0x08ABE760u, func_08ABE760, Void, (Game &game, u32 value, Ptr<u8> se
 }
 
 // Tail-calls the virtual +8 of the member object at +0x58, if there is one.
-GT_FUNCTION(0x08ABFA18u, func_08ABFA18, Word, (Game &game, Ptr<Object_08ABFA18> a0)) {
-    const Ptr<Object_08ABFA18_result> object = a0->f58;
+GT_FUNCTION(0x08ABFA18u, func_08ABFA18, Word, (Game &game, Ptr<Object_08ABFA18> self)) {
+    const Ptr<Object_08ABFA18_result> object = self->f58;
     if (object == 0u) return object;
     const Ptr<Object_08ABFA18_table> table = object->f0;
     low_word_before(game, table);
@@ -75,8 +75,8 @@ GT_FUNCTION(0x08ABFA18u, func_08ABFA18, Word, (Game &game, Ptr<Object_08ABFA18> 
 }
 
 // Tail-calls the virtual +0xC of the member object at +0x58, if there is one.
-GT_FUNCTION(0x08ABFA3Cu, func_08ABFA3C, Word, (Game &game, Ptr<Object_08ABFA3C> a0)) {
-    const Ptr<Object_08ABFA3C_result> object = a0->f58;
+GT_FUNCTION(0x08ABFA3Cu, func_08ABFA3C, Word, (Game &game, Ptr<Object_08ABFA3C> self)) {
+    const Ptr<Object_08ABFA3C_result> object = self->f58;
     if (object == 0u) return object;
     const Ptr<Object_08ABFA3C_table> table = object->f0;
     low_word_before(game, table);

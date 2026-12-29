@@ -133,7 +133,6 @@ GT_FUNCTION(0x08B0DF18u, func_08B0DF18, Void, (Game &game, Ptr<Object_08B0DF18> 
 // 0x08C4C7E0 sub-objects at +0x3C and +0x5C (each given self as a1), the field defaults, 0x08B0CE58 on +0xA8, more
 // defaults up to +0xF4.
 GT_FUNCTION(0x08B0E0CCu, func_08B0E0CC, Word, (Game &game, Ptr<Object_08B0DC34> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     self->f0 = methods_08CD7C38;
     func_08B28D34(game, address_of(self->f4));
@@ -160,7 +159,7 @@ GT_FUNCTION(0x08B0E0CCu, func_08B0E0CC, Word, (Game &game, Ptr<Object_08B0DC34> 
     put(game, self + 0x9Cu, 0u);
     put(game, self + 0xA0u, 0u);
     put(game, self + 0xA4u, 0u);
-    result = func_08B0CE58(game, self + 0xA8u);
+    const u32 result = func_08B0CE58(game, self + 0xA8u);
     self->fF4 = 0u;
     put8(game, self + 0xE8u, 0u);
     put8(game, self + 0xE9u, 0u);
@@ -237,8 +236,8 @@ GT_FUNCTION(0x08B0EB48u, func_08B0EB48, Word, (Game &game, Ptr<s8> x, u32 y, u32
 // (x, flag): builds a 0x100-byte scratch object at the frame with 0x08B0E0CC, resolves an object with 0x08B0EA48(scratch, x);
 // when non-null, stores 8 (flag low byte 0) or 9 at object+0x7C, runs 0x08B0DE3C(object), then reads object+0xA8 as the
 // result around 0x08B0EA58(object). 0x08B0DDF0(scratch) closes the scratch; returns the result (0x15 when no object).
-GT_FUNCTION(0x08B0F06Cu, func_08B0F06C, Word, (Game &game, u32 x, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x08B0F06Cu, func_08B0F06C, Word, (Game &game, u32 x, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x110u);
     func_08B0E0CC(game, frame.at(0u));
     const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, frame.at(0u), x);

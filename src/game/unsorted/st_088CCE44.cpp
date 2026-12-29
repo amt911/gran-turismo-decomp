@@ -16,24 +16,24 @@ namespace gt::game {
 using namespace structured;
 
 // Looks up the object at word[a0 + 4] with 0x088DA5F4 and tail-calls its virtual +8 method with (object, 0).
-GT_FUNCTION(0x088CE770u, func_088CE770, Word, (Game &game, Ptr<Object_08867D0C_1> holder, u32 a1)) {
+GT_FUNCTION(0x088CE770u, func_088CE770, Word, (Game &game, Ptr<Object_08867D0C_1> holder, u32 limit)) {
     u32 result = 0u;
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = (result = func_088DA5F4(game, holder->f4, a1));
+        object = (result = func_088DA5F4(game, holder->f4, limit));
     }
     if (object == 0u) return result;
     return call_pointer(game, Ptr<Object_088CE770_object>(object)->f0->f8, {object, 0u}).v0;
 }
 
 // Looks up the object at word[a0 + 4] with 0x088DA5F4 and tail-calls its virtual +8 method with (object, 1).
-GT_FUNCTION(0x088CE7B0u, func_088CE7B0, Word, (Game &game, Ptr<Object_08867D0C_1> holder, u32 a1)) {
+GT_FUNCTION(0x088CE7B0u, func_088CE7B0, Word, (Game &game, Ptr<Object_08867D0C_1> holder, u32 limit)) {
     u32 result = 0u;
     u32 object;
     {
         GT_FRAME(0x10u);
-        object = (result = func_088DA5F4(game, holder->f4, a1));
+        object = (result = func_088DA5F4(game, holder->f4, limit));
     }
     if (object == 0u) return result;
     return call_pointer(game, Ptr<Object_088CE7B0_object>(object)->f0->f8, {object, 1u}).v0;
@@ -74,13 +74,13 @@ GT_FUNCTION(0x088CEDC4u, func_088CEDC4, Word, (Game &game, Ptr<Object_088CEA34> 
     return func_088CED68(game, object);
 }
 
-// Stores the four words a1..t0 at +0, +4, +8, +0xC, clears +0x124, +0xA0 and the bytes +0xA4, +0xA5, and tail-calls
+// Stores the four words at +0, +4, +8, +0xC, clears +0x124, +0xA0 and the bytes +0xA4, +0xA5, and tail-calls
 // 0x088CEA34 with the object.
-GT_FUNCTION(0x088CEF14u, func_088CEF14, Void, (Game &game, Ptr<Object_088CEA34> object, Ptr<Object_08865F04_2> a1, Ptr<Object_08861CB0_1> a2, Ptr<Object_0888B208> a3, Ptr<Object_088CEF14_4> a4)) {
-    object->f0 = a1;
-    object->f4 = a2;
-    object->f8 = a3;
-    object->fC = a4;
+GT_FUNCTION(0x088CEF14u, func_088CEF14, Void, (Game &game, Ptr<Object_088CEA34> object, Ptr<Object_08865F04_2> first, Ptr<Object_08861CB0_1> second, Ptr<Object_0888B208> third, Ptr<Object_088CEF14_4> fourth)) {
+    object->f0 = first;
+    object->f4 = second;
+    object->f8 = third;
+    object->fC = fourth;
     object->f124 = 0u;
     object->fA0 = 0u;
     object->fA4 = 0u;
@@ -176,20 +176,20 @@ GT_FUNCTION(0x088CFCD4u, func_088CFCD4, Word, (Game &game, Ptr<Object_088CEA34> 
 }
 
 // Calls 0x088D04FC(object + 0x98, object + 0x88), then tail-calls 0x088D04F0(object + 0x88).
-GT_FUNCTION(0x088D0674u, func_088D0674, Void, (Game &game, Ptr<Object_088D0590> a0)) {
-    const Ptr<Object_088D04F0> second = address_of(a0->f88);
+GT_FUNCTION(0x088D0674u, func_088D0674, Void, (Game &game, Ptr<Object_088D0590> self)) {
+    const Ptr<Object_088D04F0> second = address_of(self->f88);
     {
         GT_FRAME(0x10u);
-        func_088D04FC(game, address_of(a0->f98), second);
+        func_088D04FC(game, address_of(self->f98), second);
     }
     func_088D04F0(game, second);
 }
 
-// Calls 0x088FB100(a1, 0) with the floats at object + 0 and + 4; sets byte +0x3C to 0 when the result is >= 0 (not NaN),
+// Calls 0x088FB100(clock, 0) with the floats at object + 0 and + 4; sets byte +0x3C to 0 when the result is >= 0 (not NaN),
 // else 1; v0 = 1.
-GT_FUNCTION(0x088D0A60u, func_088D0A60, Void, (Game &game, Ptr<Object_0888C228_1> object, Ptr<Object_08898918_1> a1)) {
+GT_FUNCTION(0x088D0A60u, func_088D0A60, Void, (Game &game, Ptr<Object_0888C228_1> object, Ptr<Object_08898918_1> clock)) {
     GT_FRAME(0x10u);
-    const float result = func_088FB100(game, pointer_cast<Object_088FB100>(a1), 0u, object->f0, object->f4);
+    const float result = func_088FB100(game, pointer_cast<Object_088FB100>(clock), 0u, object->f0, object->f4);
     object->f3C = 0.0f <= result ? 0u : 1u;
 }
 

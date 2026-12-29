@@ -43,11 +43,10 @@ GT_FUNCTION(0x08936268u, func_08936268, Word, (Game &game, Ptr<Object_08936238> 
 
 // Calls virtual +4 of the object held in the global at 0x08CF298C (when there is one) and clears that global.
 GT_FUNCTION(0x089363BCu, func_089363BC, Word, (Game &game)) {
-    Ptr<Object_0883A3D4_result> result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_089363BC_global> global = pointer_cast<Object_089363BC_global>(&g_08CF298C);
     const Ptr<Object_0883A3D4_result> object = global->f0;
-    result = object;
+    Ptr<Object_0883A3D4_result> result = object;
     if (object != 0u) {
         const Ptr<Object_089363BC_vtable> vtable = object->f0;
         low_word_before(game, vtable);
@@ -57,40 +56,40 @@ GT_FUNCTION(0x089363BCu, func_089363BC, Word, (Game &game)) {
     return result;
 }
 
-// Passes entry `index` (a2) of the pointer table at owner+0x8C to 0x08938018, or answers 0 when the entry is null.
-GT_FUNCTION(0x0893651Cu, func_0893651C, Word, (Game &game, Ptr<Object_089364AC> owner, u32 a1, u32 a2)) {
-    const Ptr<Object_08937DE8> object = owner->f8C[a2];
+// Passes entry `index` (from_656C) of the pointer table at owner+0x8C to 0x08938018, or answers 0 when the entry is null.
+GT_FUNCTION(0x0893651Cu, func_0893651C, Word, (Game &game, Ptr<Object_089364AC> owner, u32 key, u32 from_656C)) {
+    const Ptr<Object_08937DE8> object = owner->f8C[from_656C];
     if (object == 0u) return 0u;
-    return func_08938018(game, object, a1);
+    return func_08938018(game, object, key);
 }
 
-// Calls 0x08938CB4(entry `index` (a2) of the table at owner+0x13C, a1, a3), or answers 0 when the entry is null.
-GT_FUNCTION(0x08936544u, func_08936544, Word, (Game &game, Ptr<Object_089364AC> owner, u32 a1, u32 index, Ptr<Object_0880D054_2> a3)) {
+// Calls 0x08938CB4(entry `index` (a2) of the table at owner+0x13C, key, destination), or answers 0 when the entry is null.
+GT_FUNCTION(0x08936544u, func_08936544, Word, (Game &game, Ptr<Object_089364AC> owner, u32 key, u32 index, Ptr<Object_0880D054_2> destination)) {
     const Ptr<Object_089382B0> object = owner->f13C[index];
     if (object == 0u) {
         return 0u;
     }
-    return func_08938CB4(game, object, a1, a3);
+    return func_08938CB4(game, object, key, destination);
 }
 
 // 1 when entry `index` (a2, below 0x2C) of the table at owner+0x13C is set and 0x08938684 on it does not return -1, else 0.
-GT_FUNCTION(0x08936894u, func_08936894, Word, (Game &game, Ptr<Object_089364AC> owner, u32 a1, u32 index)) {
+GT_FUNCTION(0x08936894u, func_08936894, Word, (Game &game, Ptr<Object_089364AC> owner, u32 key, u32 index)) {
     GT_FRAME(0x10u);
     if (index < 0x2Cu) {
         const Ptr<Object_089382B0> object = owner->f13C[index];
         if (object != 0u) {
-            const u32 found = func_08938684(game, object, a1);
+            const u32 found = func_08938684(game, object, key);
             return found + 1u != 0u ? 1u : 0u;
         }
     }
     return 0u;
 }
 
-// Loads the 15-word header of a1 into `object`: block at +4, its word +0x10 at +8. For a 'BDTG' block it also sets up the object
+// Loads the 15-word header of attribute into `object`: block at +4, its word +0x10 at +8. For a 'BDTG' block it also sets up the object
 // and returns object+8, otherwise -1.
-GT_FUNCTION(0x08938BECu, func_08938BEC, Word, (Game &game, Ptr<Object_089382B0> object, u32 a1)) {
+GT_FUNCTION(0x08938BECu, func_08938BEC, Word, (Game &game, Ptr<Object_089382B0> object, u32 attribute)) {
     GT_FRAME(0x90u);
-    func_08938DC8(game, frame.at(0x40u), a1);
+    func_08938DC8(game, frame.at(0x40u), attribute);
     copy_words_755(game, frame.at(0x40u), frame.at(0u), 15u);
     const Ptr<Object_08938AA4_1> block = word(game, frame.at(0x20u));
     const Ptr<Object_08938B0C_3> field_10 = word(game, frame.at(0x10u));
@@ -105,10 +104,10 @@ GT_FUNCTION(0x08938BECu, func_08938BEC, Word, (Game &game, Ptr<Object_089382B0> 
     return object->f8;
 }
 
-// Fills the 15-word structure at `output` (a0) with what 0x08B10204 builds from a1, and returns `output`.
-GT_FUNCTION(0x08938DC8u, func_08938DC8, Void, (Game &game, u32 output, u32 a1)) {
+// Fills the 15-word structure at `output` (a0) with what 0x08B10204 builds from attribute, and returns `output`.
+GT_FUNCTION(0x08938DC8u, func_08938DC8, Void, (Game &game, u32 output, u32 attribute)) {
     GT_FRAME(0x50u);
-    func_08B10204(game, frame.at(0u), a1, 1u);
+    func_08B10204(game, frame.at(0u), attribute, 1u);
     copy_words_755(game, frame.at(0u), output, 15u);
 }
 
@@ -170,9 +169,9 @@ GT_FUNCTION(0x08939AE8u, func_08939AE8, Void, (Game &game, Ptr<Object_08938E50> 
 }
 
 // Increments the counter whose address 0x0893A104 returns, saturating at 0x7FFFFFFF.
-GT_FUNCTION(0x0893A13Cu, func_0893A13C, Void, (Game &game, Ptr<Object_08939F4C> a0, u32 a1)) {
+GT_FUNCTION(0x0893A13Cu, func_0893A13C, Void, (Game &game, Ptr<Object_08939F4C> table, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0893A13C_counter> counter = func_0893A104(game, a0, a1);
+    const Ptr<Object_0893A13C_counter> counter = func_0893A104(game, table, index);
     const u32 value = counter->f0;
     if (value != 0x7FFFFFFFu) counter->f0 = value + 1u;
 }

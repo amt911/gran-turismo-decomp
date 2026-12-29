@@ -78,9 +78,9 @@ GT_FUNCTION(0x089590A4u, func_089590A4, Void, (Game &game, Ptr<World> object)) {
 // Averages of the totals at +0xAC..+0xC8 of the block from 0x08959180, over three times its count (+0xA4), into the six
 // pointers a2, a3, t0-t3; the last pair covers one sample less and is zero below 2. Returns whether the count is non-zero.
 GT_FUNCTION(0x089591A0u, func_089591A0, Word,
-            (Game &game, Ptr<World> a0, u32 a1, Ptr<u32> first_out, Ptr<u32> second_out, Ptr<u32> third_out, Ptr<u32> fourth_out, Ptr<u32> fifth_out, Ptr<u32> sixth_out)) {
+            (Game &game, Ptr<World> self, u32 index, Ptr<u32> first_out, Ptr<u32> second_out, Ptr<u32> third_out, Ptr<u32> fourth_out, Ptr<u32> fifth_out, Ptr<u32> sixth_out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_089593B8> block = func_08959180(game, a0, a1);
+    const Ptr<Object_089593B8> block = func_08959180(game, self, index);
     const u32 count = block->fA4;
     const u32 samples = count * 3u;
     u32 found = 0u;
@@ -102,9 +102,9 @@ GT_FUNCTION(0x089591A0u, func_089591A0, Word,
 }
 
 // When the word at +0x9C of the block from 0x08959180 is still -1, sets it to what 0x08958D40 returns for the object.
-GT_FUNCTION(0x0895936Cu, func_0895936C, Void, (Game &game, Ptr<World> object, u32 a1)) {
+GT_FUNCTION(0x0895936Cu, func_0895936C, Void, (Game &game, Ptr<World> object, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0895936C_block> block = func_08959180(game, object, a1);
+    const Ptr<Object_0895936C_block> block = func_08959180(game, object, index);
     const u32 current = block->f9C;
     if (current == 0xFFFFFFFFu) block->f9C = func_08958D40(game, object);
 }
@@ -160,10 +160,10 @@ GT_FUNCTION(0x0895EB5Cu, func_0895EB5C, Word, (Game &game, Ptr<Car> object)) {
     return found;
 }
 
-// Fills the parameter block a0 with floats and bytes converted from the raw tables at 0x08CDE508; a1 is a selector (-1
+// Fills the parameter block a0 with floats and bytes converted from the raw tables at 0x08CDE508; selector_argument is a selector (-1
 // acts as 0), and with selector 3 row 5 of the 24-row tables is replaced by row 15.
-GT_FUNCTION(0x0895FA54u, func_0895FA54, Void, (Game &game, Ptr<Object_0895FA54> params, u32 a1)) {
-    const u32 selector = a1 == 0xFFFFFFFFu ? 0u : a1;
+GT_FUNCTION(0x0895FA54u, func_0895FA54, Void, (Game &game, Ptr<Object_0895FA54> params, u32 selector_argument)) {
+    const u32 selector = selector_argument == 0xFFFFFFFFu ? 0u : selector_argument;
     GT_FRAME(0x10u);
     const Ptr<Object_0895FA54_table> table = pointer_cast<Object_0895FA54_table>(&g_08CDE508);
     const float five_thousandths = float_of(0x3BA3D70Au);
@@ -202,7 +202,6 @@ GT_FUNCTION(0x0895FA54u, func_0895FA54, Void, (Game &game, Ptr<Object_0895FA54> 
     const u32 hundredths = table->f22;
     params->f144 = hundredths != 0u ? static_cast<float>(hundredths) / 100.0f : 1.0f;
 
-    u32 last = 0u;
     for (u32 i = 0u; i < 24u; ++i) {
         const u32 row = selector == 3u && i == 5u ? 15u : i;
         const Ptr<u8> pair = table + 0x50u + i;
@@ -214,7 +213,7 @@ GT_FUNCTION(0x0895FA54u, func_0895FA54, Void, (Game &game, Ptr<Object_0895FA54> 
         params->f1A8[i] = static_cast<float>(table->f68[row]) * float_of(0x3A83126Fu);
         params->f208[i] = float_of(0x40C90FDBu) /
                       (static_cast<float>(table->fB0[row]) * float_of(0x3DCCCCCDu));
-        last = table->fC8[row];
+        const u32 last = table->fC8[row];
         params->f268[i] = last;
         params->f280[i] = table->fE0[row];
     }

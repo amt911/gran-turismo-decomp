@@ -20,10 +20,9 @@ namespace gt::game {
 using namespace structured;
 
 // Runs 0x08926488 on the object (argument 1 passed on, third argument 1) and then clears its field +0x2C.
-GT_FUNCTION(0x089264E8u, func_089264E8, Word, (Game &game, Ptr<Object_089264E8> object, Ptr<Object_08926488_1> a1)) {
-    u32 result = 0u;
+GT_FUNCTION(0x089264E8u, func_089264E8, Word, (Game &game, Ptr<Object_089264E8> object, Ptr<Object_08926488_1> src)) {
     GT_FRAME(0x10u);
-    result = func_08926488(game, pointer_cast<Object_08926488>(object), a1, 1u);
+    const u32 result = func_08926488(game, pointer_cast<Object_08926488>(object), src, 1u);
     object->f2C = 0u;
     return result;
 }
@@ -168,7 +167,6 @@ GT_FUNCTION(0x08927F9Cu, func_08927F9C, Void, (Game &game, Ptr<Object_0891FC34_3
 // Sets the mode (+0x1FB8) to argument 1 and applies it. Modes 0 and 3 depend on 0x089273B4; other modes go to 0x08927148,
 // except mode 5 with a zero answer, which selects entry 3 and records mode 3.
 GT_FUNCTION(0x089281E4u, func_089281E4, Word, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08927148_1> mode)) {
-    u32 result = 0u;
     u32 next_function = 0x08927148u;
     Ptr<Object_08927148_1> next_argument = mode;
     {
@@ -189,7 +187,7 @@ GT_FUNCTION(0x089281E4u, func_089281E4, Word, (Game &game, Ptr<Object_0891FC34_3
         } else {
             const u32 answer = func_089273B4(game, self);
             if (answer == 0u && mode == 5u) {
-                result = func_08927148(game, self, 3u);
+                const u32 result = func_08927148(game, self, 3u);
                 self->f1FB8 = 3u;
                 return result;
             }
@@ -203,10 +201,10 @@ GT_FUNCTION(0x089281E4u, func_089281E4, Word, (Game &game, Ptr<Object_0891FC34_3
 }
 
 // Returns the value at +4 of the entry when the name at +0 equals argument 1, else 0.
-GT_FUNCTION(0x08929D98u, func_08929D98, Word, (Game &game, Ptr<Object_08929D98> entry, Ptr<u8> a1)) {
+GT_FUNCTION(0x08929D98u, func_08929D98, Word, (Game &game, Ptr<Object_08929D98> entry, Ptr<u8> name)) {
     GT_FRAME(0x10u);
     u32 value = 0u;
-    if (gt_libc_strcmp(game, entry->f0, a1) == 0u) value = entry->f4;
+    if (gt_libc_strcmp(game, entry->f0, name) == 0u) value = entry->f4;
     return value;
 }
 

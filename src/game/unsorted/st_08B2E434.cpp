@@ -81,10 +81,9 @@ GT_FUNCTION(0x08B2F690u, func_08B2F690, Void, (Game &game, Ptr<Object_08B2F44C> 
 
 // When the byte at self+5 is set, calls 0x08B2F44C(self) and sets the byte at self+6; v0 is 1 on the call path.
 GT_FUNCTION(0x08B2FE7Cu, func_08B2FE7C, Word, (Game &game, Ptr<Object_08B2F44C> self)) {
-    u32 result = 0u;
     GT_FRAME(0x10u);
     const u32 flag = self->f5;
-    result = flag;
+    u32 result = flag;
     if (flag != 0u) {
         func_08B2F44C(game, self);
         result = 1u;

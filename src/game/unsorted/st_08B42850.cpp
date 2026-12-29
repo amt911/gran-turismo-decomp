@@ -19,18 +19,18 @@ namespace gt::game {
 using namespace structured;
 
 // Fills the next record of a stack builder with `bounds` (+8/+0xC), the object's 64-bit value (virtual +0x8C) and their difference, then applies it
-// through 0x08B42618. Arguments: object, a1 and (t2, t3) for the count query, a3 = bounds; t0 must be 0x10.
-GT_FUNCTION(0x08B42850u, func_08B42850, Void, (Game &game, Ptr<Object_08B08450> object, u32 a1, u32, Ptr<Object_08B42850_3> bounds, u32 a4, u32, u32 a6, u32 a7)) {
+// through 0x08B42618. `size` must be 0x10; `selector` and the two wanted words go to the slot query.
+GT_FUNCTION(0x08B42850u, func_08B42850, Void, (Game &game, Ptr<Object_08B08450> object, u32 selector, u32, Ptr<Object_08B42850_3> bounds, u32 size, u32, u32 wanted_first, u32 wanted_second)) {
     GT_FRAME(0x550u);
-    if (a4 != 0x10u) {
+    if (size != 0x10u) {
         return;
     }
-    const Ptr<Object_08B42618_1> count = func_08B3F098(game, address_of(object->f8DC), a1, a6, a7);
-    if (count == 0u) return;
+    const Ptr<Object_08B42618_1> slot = func_08B3F098(game, address_of(object->f8DC), selector, wanted_first, wanted_second);
+    if (slot == 0u) return;
 
-    const GuestResult both = call_virtual(game, object, 0x8Cu, {object, 0u});
-    const u32 low = both.v0;
-    const u32 high = both.v1;
+    const GuestResult clock = call_virtual(game, object, 0x8Cu, {object, 0u});
+    const u32 now_low = clock.v0;
+    const u32 now_high = clock.v1;
     GT_LOCAL(Object_08B47B28, builder, 0u);
     func_08B47AB8(game, pointer_cast<u8>(&builder));
     builder.f14 = 0x2712u;
@@ -47,19 +47,19 @@ GT_FUNCTION(0x08B42850u, func_08B42850, Void, (Game &game, Ptr<Object_08B08450> 
     record->f4 = 0u;
     const u32 start_low = bounds->f8;
     const u32 start_high = bounds->fC;
-    record->f10 = low;
-    record->f14 = high;
+    record->f10 = now_low;
+    record->f14 = now_high;
     record->f8 = start_low;
     record->fC = start_high;
-    // 64-bit (high:low) - bounds, read again after the stores.
+    // 64-bit now - bounds, read again after the stores.
     const u32 base_low = bounds->f8;
     const u32 base_high = bounds->fC;
-    const u32 difference_low = low - base_low;
-    const u32 borrow = low < difference_low ? 1u : 0u;
-    const u32 difference_high = high - base_high - borrow;
+    const u32 difference_low = now_low - base_low;
+    const u32 borrow = now_low < difference_low ? 1u : 0u;
+    const u32 difference_high = now_high - base_high - borrow;
     put(game, record + 0x18u, difference_low);
     record->f1C = difference_high;
-    func_08B42618(game, object, count, pointer_cast<Object_08B42618_2>(&builder), 1u);
+    func_08B42618(game, object, slot, pointer_cast<Object_08B42618_2>(&builder), 1u);
     func_08B47ACC(game);
 }
 
@@ -76,14 +76,14 @@ GT_FUNCTION(0x08B42D10u, func_08B42D10, Void, (Game &game, Ptr<Object_08B08450> 
     func_08B42A90(game, object, 0x4E28u, frame.at(0u), 0xCu, 1u, 1u, 0u, 0u);
 }
 
-// For a record (a3, size t0 = 0xC): when entry +8 (< 0x20, with +0xA >= 0) is the one the object holds at +0x948 and matches the current
-// selection, runs 0x08B40B48 and then 0x08B43370(object, entry, value). a1 and (t2, t3) go to the selection query.
-GT_FUNCTION(0x08B4341Cu, func_08B4341C, Void, (Game &game, Ptr<Object_08B08450> object, u32 a1, u32, Ptr<Object_08B4341C_3> record, u32 a4, u32, u32 a6, u32 a7)) {
+// For a record of size 0xC: when entry +8 (< 0x20, with +0xA >= 0) is the one the object holds at +0x948 and matches the current selection,
+// runs 0x08B40B48 and then 0x08B43370(object, entry, value). `selector` and the two wanted words go to the selection query.
+GT_FUNCTION(0x08B4341Cu, func_08B4341C, Void, (Game &game, Ptr<Object_08B08450> object, u32 selector, u32, Ptr<Object_08B4341C_3> record, u32 size, u32, u32 wanted_first, u32 wanted_second)) {
     u32 entry = 0u;
     u32 value = 0u;
     {
         GT_FRAME(0x10u);
-        if (a4 != 0xCu) {
+        if (size != 0xCu) {
             return;
         }
         if (record->f8 >= 0x20u) {
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B4341Cu, func_08B4341C, Void, (Game &game, Ptr<Object_08B08450> 
         if (requested < 0) {
             return;
         }
-        const Ptr<Object_08B42618_1> selection = func_08B3F098(game, address_of(object->f8DC), a1, a6, a7);
+        const Ptr<Object_08B42618_1> selection = func_08B3F098(game, address_of(object->f8DC), selector, wanted_first, wanted_second);
         if (selection == 0u) return;
         const u32 index = record->f8;
         const u32 selected = selection->f0;
@@ -154,10 +154,10 @@ GT_FUNCTION(0x08B43A38u, func_08B43A38, Void, (Game &game, Ptr<Object_08B08450> 
     }
 }
 
-// Selects entry a1 (< 0x20) of the object: 0 when it is the current id or already in use, else applies it (virtual +0xA0 true: 0x08B40B48
+// Selects entry value (< 0x20) of the object: 0 when it is the current id or already in use, else applies it (virtual +0xA0 true: 0x08B40B48
 // and 0x08B43370, answer 1) or reports it through 0x08B429D0.
-GT_FUNCTION(0x08B44420u, func_08B44420, Word, (Game &game, Ptr<Object_08B08450> object, u32 a1)) {
-    const s32 index = static_cast<s16>(a1);
+GT_FUNCTION(0x08B44420u, func_08B44420, Word, (Game &game, Ptr<Object_08B08450> object, u32 value)) {
+    const s32 index = static_cast<s16>(value);
     GT_FRAME(0x30u);
     const Ptr<s16> slot = address_of(object->f948[index]);
     if (index >= 0x20) {
@@ -188,10 +188,10 @@ GT_FUNCTION(0x08B44420u, func_08B44420, Word, (Game &game, Ptr<Object_08B08450> 
 
 // Adds a request (a3, size t0 = 0x58) to the manager: takes a pool record, fills it, drops it when its id is already listed, else sets its
 // state (+0x28) from the clock and the listed entry, registers it and notifies the manager.
-GT_FUNCTION(0x08B44C10u, func_08B44C10, Void, (Game &game, Ptr<Object_08B08450> manager, u32, u32, Ptr<Object_08B44C10_3> request, u32 a4)) {
+GT_FUNCTION(0x08B44C10u, func_08B44C10, Void, (Game &game, Ptr<Object_08B08450> manager, u32, u32, Ptr<Object_08B44C10_3> request, u32 request_size)) {
     GT_FRAME(0x80u);
     GT_LOCAL(Object_08B40A74_3, local_0, 0u);
-    if (a4 != 0x58u) {
+    if (request_size != 0x58u) {
         return;
     }
     const Ptr<Object_08B2C2E0> pool = address_of(manager->fCC);
@@ -274,9 +274,9 @@ GT_FUNCTION(0x08B44C10u, func_08B44C10, Void, (Game &game, Ptr<Object_08B08450> 
 // Marks the entry of id a1 for the request a3 (size t0 = 0x58) as state 2 if its state (+0x28) is below 2, adding the request first
 // (0x08B44C10) when there is no entry.
 GT_FUNCTION(0x08B44E64u, func_08B44E64, Void,
-            (Game &game, Ptr<Object_08B08450> manager, u32 id, u32 extra, Ptr<Object_08B44C10_3> request, u32 a4, u32, u32 stack_low, u32 stack_high)) {
+            (Game &game, Ptr<Object_08B08450> manager, u32 id, u32 extra, Ptr<Object_08B44C10_3> request, u32 request_size, u32, u32 stack_low, u32 stack_high)) {
     GT_FRAME(0x20u);
-    if (a4 != 0x58u) {
+    if (request_size != 0x58u) {
         return;
     }
     const Ptr<Object_08B3EBF4> table = address_of(manager->f8DC);

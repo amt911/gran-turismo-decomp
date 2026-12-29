@@ -106,7 +106,6 @@ GT_FUNCTION(0x0888EE48u, func_0888EE48, Word, (Game &game, Ptr<Object_0888EA68> 
 }
 
 GT_FUNCTION(0x08A2E8CCu, func_08A2E8CC, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 make = table->f108;  // the slot, read before the call (its delay slot)
@@ -123,7 +122,7 @@ GT_FUNCTION(0x08A2E8CCu, func_08A2E8CC, Word, (Game &game, Ptr<Object_08808D54> 
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, holder);
-    result = func_08B8850C(game, self, &g_08CF6F14, 0x08C1AA40u);
+    u32 result = func_08B8850C(game, self, &g_08CF6F14, 0x08C1AA40u);
     for (const auto &registration : kRegistrations)
         result = func_08B87108(game, self, registration[0], registration[1]);
     return result;

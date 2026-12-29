@@ -84,10 +84,10 @@ GT_FUNCTION(0x0888B980u, func_0888B980, Word, (Game &game, Ptr<Object_0888B1F8> 
     return func_088936A4(game, pointer_cast<Object_088936A4>(sink), frame.at(0u));
 }
 
-// Per-frame pass over the list self[0x58][0x10] (a0 = self, a1 = flag byte): virtual 0xA8 of self[0xB04] fills four 0x10-byte entries;
+// Per-frame pass over the list self[0x58][0x10] (a0 = self, flag_word = flag byte): virtual 0xA8 of self[0xB04] fills four 0x10-byte entries;
 // when some entry's first float is above 0, links a stack record into self[0xB88][0x68] and draws each element whose entry is lit.
-GT_FUNCTION(0x0889B810u, func_0889B810, Void, (Game &game, Ptr<Object_0889B810> self, u32 a1)) {
-    const u32 flag = a1 & 0xFFu;
+GT_FUNCTION(0x0889B810u, func_0889B810, Void, (Game &game, Ptr<Object_0889B810> self, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0xA0u);
     const Ptr<Object_0889B810_holder> holder = self->f58;
     put(game, frame.at(0x50u), flag);

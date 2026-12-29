@@ -24,15 +24,15 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08A554BC;
 
-// With a2 == 2, takes the value at *a3 (holder) and the object *a3's +4 (pointer_slot), asks the object's virtual +0x5C to fill
+// With kind == 2, takes the value at *a3 (holder) and the object *a3's +4 (pointer_slot), asks the object's virtual +0x5C to fill
 // the frame, then passes the value, the frame and the object's +4 record to 0x08A565C0 and releases both; v0 = 2 otherwise.
-GT_FUNCTION(0x08A57930u, adhoc_init_254118_setMember, Word, (Game &game, u32, u32 a1, u32 a2, Ptr<Object_08A57930_3> holder)) {
+GT_FUNCTION(0x08A57930u, adhoc_init_254118_setMember, Word, (Game &game, u32, u32 source, u32 kind, Ptr<Object_08A57930_3> holder)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08A57930_3> pointer_slot = holder;
     GT_LOCAL(u32, slot, 4u);
     GT_LOCAL(u32, scratch, 0u);
-    if (a2 != 2u) return 2u;
-    func_08A57854(game, &slot, a1);
+    if (kind != 2u) return 2u;
+    func_08A57854(game, &slot, source);
     const Ptr<Object_08A54104_1> value = slot;
     if (value == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A57930_object> object = pointer_slot->f0;
@@ -45,15 +45,15 @@ GT_FUNCTION(0x08A57930u, adhoc_init_254118_setMember, Word, (Game &game, u32, u3
     return gt_core_holder_destroy(game, &slot);
 }
 
-// a0 = out, a1, a2 = mode, a3 = extra. Mode 0: takes a holder at frame+4, a result holder at frame+8 made from its object, stores
+// a0 = out, source, a2 = mode, a3 = extra. Mode 0: takes a holder at frame+4, a result holder at frame+8 made from its object, stores
 // it in out (unless out is frame+8) and releases both. Mode 1: takes a holder at frame, calls 0x08A56824(object, extra), releases it.
-GT_FUNCTION(0x08A57D74u, func_08A57D74, Word, (Game &game, u32 out, u32 a1, u32 mode, u32 extra)) {
+GT_FUNCTION(0x08A57D74u, func_08A57D74, Word, (Game &game, u32 out, u32 source, u32 mode, u32 extra)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode == 0u) {
         GT_LOCAL(u32, first, 4u);
         GT_LOCAL(u32, second, 8u);
-        func_08A57854(game, &first, a1);
+        func_08A57854(game, &first, source);
         const Ptr<Object_08A54104_1> object = first;
         if (object == 0u) gt_core_null_object_check(game);
         func_08A56884(game, pointer_cast<Object_08A56884>(&second), object);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A57D74u, func_08A57D74, Word, (Game &game, u32 out, u32 a1, u32 
         return gt_core_holder_destroy(game, &first);
     }
     if (mode != 1u) return 1u;
-    func_08A57854(game, &local_0, a1);
+    func_08A57854(game, &local_0, source);
     const Ptr<Object_08A54104_1> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A56824(game, object, extra);

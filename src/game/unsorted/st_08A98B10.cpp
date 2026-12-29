@@ -65,12 +65,12 @@ GT_FUNCTION(0x08A98B10u, func_08A98B10, Word, (Game &game, Ptr<Object_08A987EC> 
 
 // Builds `object` from (text, name, value): when the last four characters of *name compare equal to the string made from
 // 0x08CB2698, the default holder is replaced by one made from `text` and `name`; then 0x08A9C1C0 constructs it. Returns object.
-GT_FUNCTION(0x08A9D0D4u, func_08A9D0D4, Void, (Game &game, u32 object, Ptr<Object_08A9BED4> text, Ptr<u32> name, u32 a3)) {
+GT_FUNCTION(0x08A9D0D4u, func_08A9D0D4, Void, (Game &game, u32 object, Ptr<Object_08A9BED4> text, Ptr<u32> name, u32 value)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B8D96C, local_10, 0x10u);
     GT_LOCAL(Object_08A5BAD8, holder, 0x14u);
     GT_LOCAL(u32, extra, 8u);
-    put(game, frame.at(0x20u), a3);
+    put(game, frame.at(0x20u), value);
     func_08A90470(game, &holder.f0, &g_08CF6ED8);
     const u32 length = word(game, *name - 0xCu);
     if (signed_of(length) >= 4) {
@@ -104,16 +104,16 @@ GT_FUNCTION(0x08A9D0D4u, func_08A9D0D4, Void, (Game &game, u32 object, Ptr<Objec
 }
 
 // Runs 0x08A9D0D4 on `object` with (text, name) and the value text + 0x40; returns object.
-GT_FUNCTION(0x08A9D2ACu, func_08A9D2AC, Word, (Game &game, u32 object, Ptr<Object_08A9BED4> text, Ptr<u32> a2)) {
+GT_FUNCTION(0x08A9D2ACu, func_08A9D2AC, Word, (Game &game, u32 object, Ptr<Object_08A9BED4> text, Ptr<u32> name)) {
     GT_FRAME(0x10u);
-    func_08A9D0D4(game, object, text, a2, text + 0x40u);
+    func_08A9D0D4(game, object, text, name, text + 0x40u);
     return object;
 }
 
 // Singleton at 0x08CFF6EC: a nonzero low byte of the argument forgets it; otherwise it is created (0x80 bytes) if null.
 // Returns the pointer as stored.
-GT_FUNCTION(0x08A9DCB0u, func_08A9DCB0, Word, (Game &game, u32 a0)) {
-    const u32 forget = a0 & 0xFFu;
+GT_FUNCTION(0x08A9DCB0u, func_08A9DCB0, Word, (Game &game, u32 forget_word)) {
+    const u32 forget = forget_word & 0xFFu;
     GT_FRAME(0x10u);
     if (forget != 0u) {
         g_08CFF6EC = 0u;
@@ -136,11 +136,11 @@ GT_FUNCTION(0x08A9E0F4u, func_08A9E0F4, Word, (Game &game, Ptr<Object_08A9E0F4> 
 }
 
 // Stores the third argument at object+0x24 and tail-calls the virtual method at vtable slot 0x20.
-GT_FUNCTION(0x08A9E20Cu, func_08A9E20C, Void, (Game &game, Ptr<Object_08A9E20C> object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08A9E20Cu, func_08A9E20C, Void, (Game &game, Ptr<Object_08A9E20C> object, u32 value, u32 arguments)) {
     const Ptr<Object_08A9E20C_table> table = object->f0;
-    object->f24 = a2;
+    object->f24 = arguments;
     const u32 target = table->f20;
-    call_address(game, target, {object, a1, a2});
+    call_address(game, target, {object, value, arguments});
 }
 
 // Takes the next word of the stream (cursor at stream+0x24) and hands it to 0x08B85EB8 with `object`; returns object.
@@ -153,9 +153,9 @@ GT_FUNCTION(0x08A9E268u, func_08A9E268, Word, (Game &game, Ptr<Object_08A9E0F4> 
 }
 
 // Forwards to 0x08BEED1C on the member at object+0x20; returns object.
-GT_FUNCTION(0x08A9E300u, func_08A9E300, Word, (Game &game, Ptr<Object_08A9E300> object, Ptr<u8> a1, u32 a2)) {
+GT_FUNCTION(0x08A9E300u, func_08A9E300, Word, (Game &game, Ptr<Object_08A9E300> object, Ptr<u8> text, u32 count)) {
     GT_FRAME(0x10u);
-    func_08BEED1C(game, object->f20, a1, a2);
+    func_08BEED1C(game, object->f20, text, count);
     return object;
 }
 

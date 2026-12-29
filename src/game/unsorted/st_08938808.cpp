@@ -29,17 +29,16 @@ GT_FUNCTION(0x0893A414u, func_0893A414, Word, (Game &game, Ptr<Object_08939F4C> 
     return ran;
 }
 
-// Converts four byte channels arg4..arg7 (a0..a3 point at the outputs): a0 = arg4 * 0.01, a1 = arg5 * 5 * 9.8,
-// a2 = arg6 * 0.01, a3 = arg7 * 5 * 9.8.
-GT_FUNCTION(0x089416D4u, func_089416D4, Void, (Game &game, Ptr<float> a0, Ptr<float> a1, Ptr<float> a2, Ptr<float> a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    const float arg4 = static_cast<float>(static_cast<s32>(a4 & 0xFFu));
-    const float arg5 = static_cast<float>(static_cast<s32>(a5 & 0xFFu));
-    const float arg6 = static_cast<float>(static_cast<s32>(a6 & 0xFFu));
-    const float arg7 = static_cast<float>(static_cast<s32>(a7 & 0xFFu));
-    *a0 = arg4 * 0.01f;
-    *a1 = arg5 * 5.0f * 9.8f;
-    *a2 = arg6 * 0.01f;
-    *a3 = arg7 * 5.0f * 9.8f;
+// Converts four bytes into four floats: the first and third as hundredths, the second and fourth as byte * 5 * 9.8.
+GT_FUNCTION(0x089416D4u, func_089416D4, Void, (Game &game, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> third_out, Ptr<float> fourth_out, u32 first_channel, u32 second_channel, u32 third_channel, u32 fourth_channel)) {
+    const float first = static_cast<float>(static_cast<s32>(first_channel & 0xFFu));
+    const float second = static_cast<float>(static_cast<s32>(second_channel & 0xFFu));
+    const float third = static_cast<float>(static_cast<s32>(third_channel & 0xFFu));
+    const float fourth = static_cast<float>(static_cast<s32>(fourth_channel & 0xFFu));
+    *first_out = first * 0.01f;
+    *second_out = second * 5.0f * 9.8f;
+    *third_out = third * 0.01f;
+    *fourth_out = fourth * 5.0f * 9.8f;
 }
 
 } // namespace gt::game

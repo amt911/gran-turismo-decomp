@@ -248,20 +248,20 @@ GT_FUNCTION(0x08B6AF7Cu, func_08B6AF7C, Float, (Game &game, float x)) {
     const float dk = static_cast<float>(k);               // f7
     const float z = hot::psp_mul(s, s);                        // f4
     const float w = hot::psp_mul(z, z);                        // f3
-    // t2 = z*(Lg1 + w*(Lg3 + w*(Lg5 + w*Lg7))); t1 = w*(Lg2 + w*(Lg4 + w*Lg6)).
+    // odd_terms = z*(Lg1 + w*(Lg3 + w*(Lg5 + w*Lg7))); even_terms = w*(Lg2 + w*(Lg4 + w*Lg6)).
     float chain = hot::psp_mul(w, g_08CB63E8);  // w * Lg7
     chain = chain + g_08CB63EC;            // + Lg5
     chain = hot::psp_mul(w, chain);
     chain = chain + g_08CB63F0;            // + Lg3
     chain = hot::psp_mul(w, chain);
     chain = chain + g_08CB63F4;            // + Lg1
-    const float t2 = hot::psp_mul(z, chain);
+    const float odd_terms = hot::psp_mul(z, chain);
     float other = hot::psp_mul(w, g_08CB63DC);  // w * Lg6
     other = other + g_08CB63E0;            // + Lg4
     other = hot::psp_mul(w, other);
     other = other + g_08CB63E4;            // + Lg2
-    const float t1 = hot::psp_mul(w, other);
-    const float r_sum = t1 + t2;  // f1 = R
+    const float even_terms = hot::psp_mul(w, other);
+    const float r_sum = even_terms + odd_terms;  // f1 = R
 
     const u32 selector = (mantissa + 0xFFCF5C30u) | (0x35C288u - mantissa);
     if (static_cast<s32>(selector) > 0) {

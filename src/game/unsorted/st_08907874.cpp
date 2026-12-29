@@ -23,11 +23,11 @@ GT_FUNCTION(0x08908098u, func_08908098, Void, (Game &game, Ptr<Object_08908098> 
 }
 
 // Smallest squared distance from the point a1 (three floats) to the `count` points of 12 bytes each (count = halfword +2
-// of a0, points pointer at a0+0xC). f0 and f6 = that distance, the largest float when there are none; v0 = the pointer
+// of self, points pointer at self+0xC). f0 and f6 = that distance, the largest float when there are none; v0 = the pointer
 // past the last point.
-GT_FUNCTION(0x08908DD0u, func_08908DD0, Float, (Game &game, Ptr<Object_08908DD0> a0, Ptr<Vector3> point)) {
-    const u32 count = a0->f2;
-    const Ptr<Vector3> points = a0->fC;
+GT_FUNCTION(0x08908DD0u, func_08908DD0, Float, (Game &game, Ptr<Object_08908DD0> self, Ptr<Vector3> point)) {
+    const u32 count = self->f2;
+    const Ptr<Vector3> points = self->fC;
     float best = float_of(0x7F7FFFFFu);
     Ptr<Vector3> cursor = points;
     if (static_cast<s32>(count) > 0) {
@@ -48,44 +48,43 @@ GT_FUNCTION(0x08908DD0u, func_08908DD0, Float, (Game &game, Ptr<Object_08908DD0>
     return best;
 }
 
-// Resets the record at a0: unless its key (word at a0) already equals a1, stores key = a1, zeroes +0x10 and puts the
+// Resets the record at a0: unless its key (word at a0) already equals new_key, stores key = new_key, zeroes +0x10 and puts the
 // largest float (0x7F7FFFFF) at +4, +8 and +0xC. f0 = that float on every path; v0 = the old key.
-GT_FUNCTION(0x089099B8u, func_089099B8, Word, (Game &game, Ptr<Object_089099B8> self, u32 a1)) {
+GT_FUNCTION(0x089099B8u, func_089099B8, Word, (Game &game, Ptr<Object_089099B8> self, u32 new_key)) {
     const u32 key = self->f0;
     const float largest = float_of(0x7F7FFFFFu);
-    if (key == a1) return key;
+    if (key == new_key) return key;
     self->f4 = largest;
-    self->f0 = a1;
+    self->f0 = new_key;
     self->f10 = 0u;
     self->fC = largest;
     self->f8 = largest;
     return key;
 }
 
-// Looks up index a1 in the table at word(a0+0x10) (halfword count at +0, halfword entries from +2); returns the entry
+// Looks up index a1 in the table at word(sub+0x10) (halfword count at +0, halfword entries from +2); returns the entry
 // (0 when the table is null or the index is not below the count).
-GT_FUNCTION(0x089099FCu, func_089099FC, Word, (Game &game, Ptr<Object_089099A0> a0, u32 index)) {
-    const Ptr<u16> table = a0->f10;
+GT_FUNCTION(0x089099FCu, func_089099FC, Word, (Game &game, Ptr<Object_089099A0> sub, u32 index)) {
+    const Ptr<u16> table = sub->f10;
     u32 entry = 0u;
     if (table != 0u && index < u32(*table)) entry = table[index + 1u];
     return entry;
 }
 
-// Whether bit `bit` (a1) of the word at *a0 is set.
-GT_FUNCTION(0x0890B014u, func_0890B014, Word, (Game &game, Ptr<Object_0890B014> a0, u32 a1)) {
-    const u32 mask = 1u << (a1 & 31u);
-    const Ptr<Object_0890B014_word_address> word_address = a0->f0;
+// Whether bit `bit` (bit_index) of the word at *state is set.
+GT_FUNCTION(0x0890B014u, func_0890B014, Word, (Game &game, Ptr<Object_0890B014> state, u32 bit_index)) {
+    const u32 mask = 1u << (bit_index & 31u);
+    const Ptr<Object_0890B014_word_address> word_address = state->f0;
     return (word_address->f0 & mask) != 0u ? 1u : 0u;
 }
 
-// Sets (a2 low byte nonzero) or clears bit `bit` (a1) of the word at *a0; returns the new word in v0.
-GT_FUNCTION(0x0890B030u, func_0890B030, Void, (Game &game, Ptr<Object_0890B014> a0, u32 a1, u32 a2)) {
-    const u32 mask = 1u << (a1 & 31u);
-    const bool on = (a2 & 0xFFu) != 0u;
-    const Ptr<Object_0890B014_word_address> target = a0->f0;
+// Sets (low byte of `enable` non-zero) or clears bit `bit` of the word that `holder` points to.
+GT_FUNCTION(0x0890B030u, func_0890B030, Void, (Game &game, Ptr<Object_0890B014> holder, u32 bit, u32 enable)) {
+    const u32 mask = 1u << (bit & 31u);
+    const bool on = (enable & 0xFFu) != 0u;
+    const Ptr<Object_0890B014_word_address> target = holder->f0;
     const u32 current = target->f0;
-    const u32 value = on ? current | mask : current & ~mask;
-    target->f0 = value;
+    target->f0 = on ? current | mask : current & ~mask;
 }
 
 // Calls 0x0890B19C with 1 and 0xFFFF; takes no arguments of its own.

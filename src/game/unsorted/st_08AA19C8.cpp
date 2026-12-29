@@ -100,10 +100,10 @@ GT_FUNCTION(0x08AA1F40u, func_08AA1F40, Void, (Game &game, Ptr<Object_08A71B00> 
     call_address(game, method, {stream, body, n});
 }
 
-// Builds a temporary integer object from the signed byte a1 (0x08A85B1C), assigns it to self (0x08A76ABC),
+// Builds a temporary integer object from the signed byte integer_value (0x08A85B1C), assigns it to self (0x08A76ABC),
 // destroys the temporary; returns self.
-GT_FUNCTION(0x08AA2134u, func_08AA2134, Word, (Game &game, u32 self, u32 a1)) {
-    const u32 byte_value = static_cast<u32>(signed_of(a1 << 24) >> 24);
+GT_FUNCTION(0x08AA2134u, func_08AA2134, Word, (Game &game, u32 self, u32 integer_value)) {
+    const u32 byte_value = static_cast<u32>(signed_of(integer_value << 24) >> 24);
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     GT_LOCAL(u32, temporary, 0u);

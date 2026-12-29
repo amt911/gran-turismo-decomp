@@ -175,12 +175,12 @@ void rebase_big_endian_object(Game &game, u32 self) {
     for (u32 index = 0u; index < wsbw(word(game, self + 0x18u)); ++index) rebase_entry(wsbw(word(game, self + 0x24u)) + index * 4u);
 }
 
-// 0x08B46FB0 (a0 = the object, a1 / a2 / a3 = the arguments passed on): with a non-zero byte +0x8C, platform::net_adhoc_pdp_create(object + 0x70, 0, 0x2000, 0) opens a handle (negative gives v0 = 0), the object's virtual
+// 0x08B46FB0 (a0 = the object, a1 / a2 / flags_word = the arguments passed on): with a non-zero byte +0x8C, platform::net_adhoc_pdp_create(object + 0x70, 0, 0x2000, 0) opens a handle (negative gives v0 = 0), the object's virtual
 // +0xA0 gives a slot whose word +0 keeps it, the slot's block (+4) is set up from object + 0x70 (0x08B3F8C0), its bytes +0x30 / +0x32 set and the packet at sp + 6 assembled (0x08B36018, 0x08B3FA98,
 // 0x08B3F8C0, 0x08B3FA3C, 0x08B3F8A0, 0x08B3FA54) and handed to platform::net_adhoc_pdp_send(handle, size, length, a1, a2, 1000000, 1); the slot is passed to the virtual +0xA8, marked -1 first when it failed. v0 = 1 on success.
-u32 start_transfer(Game &game, u32 object, u32 first, u32 second, u32 a3) {
+u32 start_transfer(Game &game, u32 object, u32 first, u32 second, u32 flags_word) {
     u32 answer = 0u;
-    const u32 flags = a3 & 0xFFFFu;
+    const u32 flags = flags_word & 0xFFFFu;
     GT_FRAME(0x50u);
     GT_LOCAL(u8, local_0, 0u);
     const u32 stream = object + 0x70u;
@@ -305,7 +305,7 @@ u32 pick_record_by_priority(Game &game, u32 self, s32 key) {
 // 0x088F360C (a0 passed on, a1 = the array of 16-byte records, a2 = the first index, a3 = the last): a quicksort by the float at +8 of each record (pivot = the middle one, records swapped as four words); the
 // left part is sorted by a recursive call, the loop goes on with the right part. v0 = first + last of the final range, v1 = the last scan count (or the callee's), f0 the last float read.
 void sort_records_by_float(Game &game, u32 object, u32 base, s32 low, s32 high) {
-    float kept_f0 = 0.0f;
+    float scanned_key = 0.0f;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -318,20 +318,20 @@ void sort_records_by_float(Game &game, u32 object, u32 base, s32 low, s32 high) 
         s32 i = low;
         s32 j = high;
         for (;;) {
-            kept_f0 = float_at(game, record(i) + 8u);
-            while (kept_f0 < pivot) {
+            scanned_key = float_at(game, record(i) + 8u);
+            while (scanned_key < pivot) {
                 ++i;
-                kept_f0 = float_at(game, record(i) + 8u);
+                scanned_key = float_at(game, record(i) + 8u);
             }
-            kept_f0 = float_at(game, record(j) + 8u);
+            scanned_key = float_at(game, record(j) + 8u);
             u32 passes = 0u;
-            if (pivot < kept_f0) {
+            if (pivot < scanned_key) {
                 u32 address = record(j) - 8u;
                 bool again;
                 do {
-                    kept_f0 = float_at(game, address);
+                    scanned_key = float_at(game, address);
                     ++passes;
-                    again = pivot < kept_f0;
+                    again = pivot < scanned_key;
                     address -= 16u;
                 } while (again);
             }
@@ -350,8 +350,8 @@ void sort_records_by_float(Game &game, u32 object, u32 base, s32 low, s32 high) 
             put(game, left + 4u, word(game, right + 4u));
             put(game, left + 0xCu, word(game, right + 0xCu));
             put(game, left + 8u, word(game, right + 8u));
-            const u32 r0 = word(game, right);
-            put(game, left, r0);
+            const u32 right_head_word = word(game, right);
+            put(game, left, right_head_word);
             put(game, right + 0xCu, wc);
             put(game, right, w0);
             put(game, right + 4u, w4);
@@ -406,14 +406,14 @@ void announce_list_node(Game &game, u32 object, u32 key, u32 record, u32 kind, u
     }
 }
 
-// 0x08915E94 (a0 = the object, a1 = a source, a2 = a flag byte): f0 = 1.0 for a zero flag, else 0.0, stored at +0xC (+0x1C and +0x2C cleared); with the flag set 0x088FBA1C(source, object + 0x10 / + 0x20, sp) is read twice into
+// 0x08915E94 (a0 = the object, a1 = a source, flag_word = a flag byte): f0 = 1.0 for a zero flag, else 0.0, stored at +0xC (+0x1C and +0x2C cleared); with the flag set 0x088FBA1C(source, object + 0x10 / + 0x20, sp) is read twice into
 // {non-zero flag byte, float} records at sp + 8 / sp + 0x10; when both are non-zero the two floats (sp + 0xC, sp + 0x14) are ordered so the distance between them is
 // at most half of 0x088FB028(source): the lower goes to +0x1C and the higher to +0x2C, or the other way round when the span is shorter than that half.
-void init_float_pair(Game &game, u32 object, u32 source, u32 a2) {
+void init_float_pair(Game &game, u32 object, u32 source, u32 flag_word) {
     float answer_5 = 0.0f;
     u32 answer_2 = 0u;
     u32 answer = 0u;
-    const u32 flag = a2 & 0xFFu;
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x50u);
     put_float(game, object + 0xCu, (flag != 0u ? 0.0f : 1.0f));
     put(game, object + 0x1Cu, 0u);
@@ -477,8 +477,8 @@ GT_FUNCTION(0x088FDDF8u, func_088FDDF8, Void, (Game &game, Ptr<Object_088FDA54> 
     rebase_big_endian_object(game, self);
 }
 
-GT_FUNCTION(0x08915E94u, func_08915E94, Void, (Game &game, Ptr<Object_08915E94> object, Ptr<Object_08898918_1> source, u32 a2)) {
-    init_float_pair(game, object, source, a2);
+GT_FUNCTION(0x08915E94u, func_08915E94, Void, (Game &game, Ptr<Object_08915E94> object, Ptr<Object_08898918_1> source, u32 flag)) {
+    init_float_pair(game, object, source, flag);
 }
 
 GT_FUNCTION(0x08AE9798u, func_08AE9798, Word, (Game &game, Ptr<Object_08AE9798> self, s32 key)) {
@@ -493,14 +493,13 @@ GT_FUNCTION(0x08B441C4u, func_08B441C4, Void, (Game &game, Ptr<Object_08B08450> 
     announce_list_node(game, object, key, record, kind, low, high);
 }
 
-GT_FUNCTION(0x08B46FB0u, func_08B46FB0, Word, (Game &game, Ptr<Object_08B46270> object, u32 first, u32 second, u32 a3)) {
-    return start_transfer(game, object, first, second, a3);
+GT_FUNCTION(0x08B46FB0u, func_08B46FB0, Word, (Game &game, Ptr<Object_08B46270> object, u32 first, u32 second, u32 flags_word)) {
+    return start_transfer(game, object, first, second, flags_word);
 }
 
 GT_FUNCTION(0x08B72564u, func_08B72564, Float, (Game &game, Ptr<Object_08B72564> self)) {
-    float result = 0.0f;
     const PackedFloat packed = pack_soft_float(self->f0, self->f4, static_cast<s32>(self->f8), self->fC);
-    result = std::bit_cast<float>(packed.bits);
+    const float result = std::bit_cast<float>(packed.bits);
     return result;
 }
 

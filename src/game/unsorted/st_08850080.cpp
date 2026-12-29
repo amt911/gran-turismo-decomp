@@ -87,11 +87,11 @@ GT_FUNCTION(0x08850080u, adhoc_init_04B808_getSettingInfoRacingModify, Word, (Ga
     return counter;
 }
 
-// Accessor of the halfword at +0x118 of a block: with a2 > 0 it is set from the virtual +0x3C of the object held at a3,
+// Accessor of the halfword at +0x118 of a block: with count > 0 it is set from the virtual +0x3C of the object held at a3,
 // otherwise it is boxed as an integer object into the holder a0. a1 is what the block is found from.
-GT_FUNCTION(0x088536DCu, func_088536DC, Word, (Game &game, u32 text, u32 source, u32 a2, Ptr<Object_088536DC_3> holder)) {
+GT_FUNCTION(0x088536DCu, func_088536DC, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_088536DC_3> holder)) {
     u32 result = 0u;
-    const bool write = signed_of(a2) > 0;
+    const bool write = signed_of(count) > 0;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (write) {
@@ -112,11 +112,11 @@ GT_FUNCTION(0x088536DCu, func_088536DC, Word, (Game &game, u32 text, u32 source,
     return result;
 }
 
-// Accessor of the halfword at +0x11C of a block: with a2 > 0 it is set from the virtual +0x3C of the object held at a3,
+// Accessor of the halfword at +0x11C of a block: with count > 0 it is set from the virtual +0x3C of the object held at a3,
 // otherwise it is boxed as an integer object into the holder a0. a1 is what the block is found from.
-GT_FUNCTION(0x088538E4u, func_088538E4, Word, (Game &game, u32 text, u32 source, u32 a2, Ptr<Object_088538E4_3> holder)) {
+GT_FUNCTION(0x088538E4u, func_088538E4, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_088538E4_3> holder)) {
     u32 result = 0u;
-    const bool write = signed_of(a2) > 0;
+    const bool write = signed_of(count) > 0;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (write) {
@@ -153,10 +153,10 @@ GT_FUNCTION(0x08856E5Cu, MCarParameter_getPWR, Word, (Game &game, u32 target, Pt
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// Constructor of the object a0: vtable 0x08CBD238, an 8-byte member at +0x14 built from a1 and the byte a2, and at +0x18
+// Constructor of the object a0: vtable 0x08CBD238, an 8-byte member at +0x14 built from a1 and the byte mode_word, and at +0x18
 // the address of the static 0x08D751E8, which is initialised the first time.
-GT_FUNCTION(0x08857E1Cu, func_08857E1C, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_08857B24_1> count, u32 a2)) {
-    const u32 mode = a2 & 0xFFu;
+GT_FUNCTION(0x08857E1Cu, func_08857E1C, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_08857B24_1> count, u32 mode_word)) {
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
     func_08A76ACC(game, pointer_cast<Object_08A76ACC>(self));
     self->f0[0u].f0 = methods_08CBD238;
@@ -189,31 +189,30 @@ GT_FUNCTION(0x08858A54u, func_08858A54, Void, (Game &game, Ptr<Object_088589F4> 
     func_08A5BC54(game, self);
 }
 
-// Stores a2 at +0x18 of record a1 (0x188 bytes each) of the table held by a0; returns the record.
-GT_FUNCTION(0x0885C0E8u, RaceOperator_set_account_point, Void, (Game &game, Ptr<Object_0885C0E8> a0, u32 a1, u32 a2)) {
-    const Ptr<Object_0885C0E8_table> table = a0->f0;
-    const Ptr<Object_0885C0E8_record> record = table->f0 + a1 * 0x188u;
-    record->f18 = a2;
+// Stores the point at +0x18 of record `index` (0x188 bytes each) of the table held by the holder.
+GT_FUNCTION(0x0885C0E8u, RaceOperator_set_account_point, Void, (Game &game, Ptr<Object_0885C0E8> holder, u32 index, u32 point)) {
+    const Ptr<Object_0885C0E8_table> table = holder->f0;
+    const Ptr<Object_0885C0E8_record> record = table->f0 + index * 0x188u;
+    record->f18 = point;
 }
 
-// Returns the word at +0x18 of record a1 (0x188 bytes each) of the table held by a0.
-GT_FUNCTION(0x0885C110u, RaceOperator_get_account_point, Word, (Game &game, Ptr<Object_0885C110> a0, u32 a1)) {
-    const Ptr<Object_0885C110_table> table = a0->f0;
-    const Ptr<Object_0885C110_record> record = table->f0 + a1 * 0x188u;
+// Returns the word at +0x18 of record index (0x188 bytes each) of the table held by self.
+GT_FUNCTION(0x0885C110u, RaceOperator_get_account_point, Word, (Game &game, Ptr<Object_0885C110> self, u32 index)) {
+    const Ptr<Object_0885C110_table> table = self->f0;
+    const Ptr<Object_0885C110_record> record = table->f0 + index * 0x188u;
     return record->f18;
 }
 
 // Dispatches record a1 of the table held by a0, with a2: to 0x0885DD1C when its word +0x1C is -1 or its byte +0x15 is set,
 // otherwise to 0x0885EC8C (0x0885E4D0 answers 4 or 5) or 0x0885EC80.
 GT_FUNCTION(0x0885C978u, func_0885C978, Void, (Game &game, Ptr<Object_0885C2C0> holder, u32 index, Ptr<Object_0881AFA0_1> value)) {
-    Ptr<Object_0885C978_table> table = 0u;
     Ptr<Object_0885DD1C> record = 0u;
     u32 key = 0u;
     bool direct = true;
     bool special = false;
     {
         GT_FRAME(0x10u);
-        table = holder->f0;
+        const Ptr<Object_0885C978_table> table = holder->f0;
         record = table->f0 + index * 0x188u;
         key = record->f1C;
         if (key == 0xFFFFFFFFu) {

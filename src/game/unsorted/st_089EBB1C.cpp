@@ -52,16 +52,16 @@ using namespace st_089EBB1C;
 
 // Mode 0: `make` builds a string from the object of a new holder and `destination` takes it. Mode 1: `store` gets that object
 // and a string made from `text`. Any other mode does nothing and returns 1.
-static u32 access_property_353(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 make, u32 store) {
-    const u32 destination = a0;
-    const u32 mode = a2;
-    const u32 text = a3;
+static u32 access_property_353(Game &game, u32 result_holder, u32 source, u32 access_mode, u32 input_text, u32 make, u32 store) {
+    const u32 destination = result_holder;
+    const u32 mode = access_mode;
+    const u32 text = input_text;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, built, 0u);
     GT_LOCAL(u32, holder, 4u);
     GT_LOCAL(u32, value, 8u);
     if (mode == 0u) {
-        func_089E5E50(game, address_of(holder), a1);
+        func_089E5E50(game, address_of(holder), source);
         const u32 held = holder;
         if (held == 0u) gt_core_null_object_check(game);
         call_address(game, make, {address_of(built), held});
@@ -70,7 +70,7 @@ static u32 access_property_353(Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 m
         return gt_core_holder_destroy(game, &holder);
     }
     if (mode != 1u) return 1u;
-    func_089E5E50(game, address_of(holder), a1);
+    func_089E5E50(game, address_of(holder), source);
     func_08A76ABC(game, address_of(value), text);
     const u32 held = holder;
     if (held == 0u) gt_core_null_object_check(game);
@@ -98,19 +98,19 @@ static u32 rebuild_child_353(Game &game, u32 self, u32 name, u32 create, u32 fir
     return func_08B8A004(game, self, table_08CF6F24, second_handler);
 }
 
-// Property accessor (destination string, -, mode, text): mode 0 reads through 0x089E4D5C, mode 1 writes through 0x089EBB00.
-GT_FUNCTION(0x089EBB1Cu, func_089EBB1C, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    return access_property_353(game, a0, a1, a2, a3, 0x089E4D5Cu, 0x089EBB00u);
+// Property accessor (destination string, source, mode, text): mode 0 reads through 0x089E4D5C, mode 1 writes through 0x089EBB00.
+GT_FUNCTION(0x089EBB1Cu, func_089EBB1C, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 text)) {
+    return access_property_353(game, destination, source, mode, text, 0x089E4D5Cu, 0x089EBB00u);
 }
 
-// Property accessor (destination string, -, mode, text): mode 0 reads through 0x089E4D88, mode 1 writes through 0x089EBC08.
-GT_FUNCTION(0x089EBC24u, func_089EBC24, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    return access_property_353(game, a0, a1, a2, a3, 0x089E4D88u, 0x089EBC08u);
+// Property accessor (destination string, source, mode, text): mode 0 reads through 0x089E4D88, mode 1 writes through 0x089EBC08.
+GT_FUNCTION(0x089EBC24u, func_089EBC24, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 text)) {
+    return access_property_353(game, destination, source, mode, text, 0x089E4D88u, 0x089EBC08u);
 }
 
-// Property accessor (destination string, -, mode, text): mode 0 reads through 0x089E4DB4, mode 1 writes through 0x089EBD10.
-GT_FUNCTION(0x089EBD2Cu, func_089EBD2C, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3)) {
-    return access_property_353(game, a0, a1, a2, a3, 0x089E4DB4u, 0x089EBD10u);
+// Property accessor (destination string, source, mode, text): mode 0 reads through 0x089E4DB4, mode 1 writes through 0x089EBD10.
+GT_FUNCTION(0x089EBD2Cu, func_089EBD2C, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 text)) {
+    return access_property_353(game, destination, source, mode, text, 0x089E4DB4u, 0x089EBD10u);
 }
 
 // Destructor of `self`: frees the vector at +0x14, releases the holder at +0x10 and the strings at +8 and +4, then the base.
@@ -142,8 +142,6 @@ GT_FUNCTION(0x089ECE50u, func_089ECE50, Void, (Game &game, Ptr<Object_089EC798> 
 // Sets the float at self+0x258 to 1 and copies 0x804 bytes from `source` to self+0x264, between 0x08B34880 and 0x08B34B1C on 0x08CF587C.
 GT_FUNCTION(0x089EDA30u, func_089EDA30, Void, (Game &game, Ptr<Object_089EDA30> self, Ptr<Object_089EDA30_1> source)) {
     const u32 end = source + 0x800u;
-    u32 last_word = 0u;
-    u32 last_fourth = 0u;
     {
         GT_FRAME(0x10u);
         func_08B34880(game, &g_08CF587C);
@@ -154,7 +152,7 @@ GT_FUNCTION(0x089EDA30u, func_089EDA30, Void, (Game &game, Ptr<Object_089EDA30> 
             const u32 first = word(game, from);
             const u32 second = word(game, from + 4u);
             const u32 third = word(game, from + 8u);
-            last_fourth = word(game, from + 0xCu);
+            const u32 last_fourth = word(game, from + 0xCu);
             to->f0 = first;
             to->f4 = second;
             to->f8 = third;
@@ -162,7 +160,7 @@ GT_FUNCTION(0x089EDA30u, func_089EDA30, Void, (Game &game, Ptr<Object_089EDA30> 
             from += 0x10u;
             ++to;
         } while (from != end);
-        last_word = word(game, from);
+        const u32 last_word = word(game, from);
         to->f0 = last_word;
     }
     func_08B34B1C(game, &g_08CF587C);

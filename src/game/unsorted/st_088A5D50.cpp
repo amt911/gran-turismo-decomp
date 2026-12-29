@@ -39,10 +39,10 @@ GT_FUNCTION(0x088A5D50u, func_088A5D50, Void, (Game &game, Ptr<Object_088A5450> 
 }
 
 // `object` (a0): calls 0x08AF569C(object); returns -1 when it gives 0, else (found - word(object+0x9C)) >> 7 (signed).
-GT_FUNCTION(0x088A7C20u, func_088A7C20, Word, (Game &game, Ptr<Object_088A7C20> object, u32 a1, u32 a2, u32 a3)) {
+GT_FUNCTION(0x088A7C20u, func_088A7C20, Word, (Game &game, Ptr<Object_088A7C20> object, u32 key, u32 a2, u32 a3)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 found = func_08AF569C(game, object, a1, a2, a3);
+    const u32 found = func_08AF569C(game, object, key, a2, a3);
     if (found == 0u) {
         return 0xFFFFFFFFu;
     }
@@ -87,7 +87,6 @@ GT_FUNCTION(0x088A86BCu, func_088A86BC, Void, (Game &game, Ptr<Object_088A8568> 
 // floats at object+0xC and +0x10 (0x08B4A6A0, 0x08B4A890), writes the result through 0x08BADAA8 and returns 0 in v0
 // (1 if any float is non-zero) and the last float read in f0.
 GT_FUNCTION(0x088A8710u, func_088A8710, Word, (Game &game, Ptr<Object_088A8568> object, u32 slot)) {
-    u32 returned = 0u;
     GT_FRAME(0x60u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{20u, 0x50u}, {31u, 0x4Cu}, {18u, 0x48u}, {17u, 0x44u}, {16u, 0x40u}});
@@ -126,13 +125,13 @@ GT_FUNCTION(0x088A8710u, func_088A8710, Word, (Game &game, Ptr<Object_088A8568> 
         return 1u;
     }
     last = result->w;
-    returned = last == 0.0f ? 0u : 1u;
+    const u32 returned = last == 0.0f ? 0u : 1u;
     return returned;
 }
 
-// `owner` (a0): if its member at +8 is non-null, tail-calls that member's virtual slot 0x18 with the member as a0.
-GT_FUNCTION(0x088A95A4u, func_088A95A4, Word, (Game &game, Ptr<Object_088A95A4> a0)) {
-    const Ptr<Object_088A95A4_result> object = a0->f8;
+// `owner` (self): if its member at +8 is non-null, tail-calls that member's virtual slot 0x18 with the member as self.
+GT_FUNCTION(0x088A95A4u, func_088A95A4, Word, (Game &game, Ptr<Object_088A95A4> self)) {
+    const Ptr<Object_088A95A4_result> object = self->f8;
     if (object == 0u) return object;
     const Ptr<Object_088A95A4_table> table = object->f0;
     low_word_before(game, table);

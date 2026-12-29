@@ -28,9 +28,9 @@ GT_FUNCTION(0x089A6F84u, func_089A6F84, Void, (Game &game, Ptr<Object_089A6C20> 
     gt_libc_page_heap_heap_unlock(game, data_08CF4994);
 }
 
-// Forwards (a0, a2, a3) to 0x08978080: the second argument is dropped and the last two move down one.
-GT_FUNCTION(0x089A890Cu, MRenderContext_sync, Word, (Game &game, u32 a0, u32, u32 a2, Ptr<Object_08978080_2> a3)) {
-    return MUpdateContext_Sync(game, a0, a2, a3);
+// Forwards to 0x08978080: the second argument is dropped and the last two move down one.
+GT_FUNCTION(0x089A890Cu, MRenderContext_sync, Word, (Game &game, u32 out, u32, u32 count, Ptr<Object_08978080_2> slot)) {
+    return MUpdateContext_Sync(game, out, count, slot);
 }
 
 // Tail-calls 0x089A91D4 with (1, 0xFFFF).
@@ -111,12 +111,12 @@ GT_FUNCTION(0x089ADF28u, func_089ADF28, Word, (Game &game, u32 self)) {
 
 // Only mode 1 (a2) does anything: fills a value object at frame +0 with 0x089AB370, calls 0x089AFF3C(word, value) where the
 // value is 0 if holder->+0 is zero else the word of 0x08969244(temp, holder) (destroyed after), then destroys the first.
-GT_FUNCTION(0x089AFF8Cu, func_089AFF8C, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_0880B184_2> holder)) {
+GT_FUNCTION(0x089AFF8Cu, func_089AFF8C, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_0880B184_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, first, 0u);
     GT_LOCAL(u32, second, 4u);
     if (mode != 1u) return 1u;
-    func_089AB370(game, &first, a1);
+    func_089AB370(game, &first, source);
     const bool empty = holder->f0 == 0u;
     if (empty) {
         const Ptr<Object_08809BB0_1> object = first;

@@ -115,12 +115,12 @@ GT_FUNCTION(0x0883CCC8u, MSpecDB_getCarCatalogTqRpm, Void, (Game &game, u32 targ
 // tokens (func_08B77BF4 to double, func_08B71EC8 to float) collected in a frame vector<float> (inline, or func_08B9A5C4
 // when full). When the tokenizer counted at least 2 tokens, func_0887CCA8(func_0886AFA8(self->+0) + 4, count, floats,
 // name) takes them. The vector is destroyed (func_08B9A574) and freed (func_08B35254), and the string released.
-GT_FUNCTION(0x08877B68u, func_08877B68, Void, (Game &game, Ptr<Object_08877B68> self, u32 a1)) {
+GT_FUNCTION(0x08877B68u, func_08877B68, Void, (Game &game, Ptr<Object_08877B68> self, u32 text)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_088755E4_2, tokens, 0x14u);
     const u32 floats = frame.at(8u);
     GT_LOCAL(Object_08B9A5C4_2, scratch, 4u);
-    func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&tokens), a1);
+    func_08AB85F0(game, pointer_cast<Object_08AB85F0>(&tokens), text);
     const Ptr<s8> name = func_08AB856C(game, &tokens);
     put(game, floats, 0u);
     put(game, floats + 4u, 0u);
@@ -229,17 +229,15 @@ GT_FUNCTION(0x089C9024u, func_089C9024, Void, (Game &game, Ptr<Object_0881B068> 
 }
 
 // func_089EF70C with other constants:
-GT_FUNCTION(0x089EF570u, func_089EF570, Void, (Game &game, u32 target, u32 second, u32 a2, Ptr<Object_089EF570_3> args)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
+GT_FUNCTION(0x089EF570u, func_089EF570, Void, (Game &game, u32 target, u32 second, u32 count, Ptr<Object_089EF570_3> args)) {
     GT_FRAME(0x40u);
-    if (signed_of(a2) > 0) {
+    if (signed_of(count) > 0) {
         const Ptr<Object_089EF570_object> object = args->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x14u);
         GT_LOCAL(u32, source, 0x10u);
-        kept_v1 = object->f0;
-        answer = word(game, kept_v1 + 0xCu);
+        const u32 value = object->f0;
+        const u32 answer = word(game, value + 0xCu);
         call_pointer(game, answer, {text, object});
         func_089EE140(game, address_of(source), second);
         const Ptr<Object_089EF570_record> record = source;
@@ -271,17 +269,15 @@ GT_FUNCTION(0x089EF570u, func_089EF570, Void, (Game &game, u32 target, u32 secon
 // string args->+0's virtual slot 0xC fills, -1) (func_08A5BB7C(0x08CA7E0C) first for a null object; the string is
 // released after); otherwise func_08A6D2D4(temp, &string of func_08B20968(0x08CF5874, r->+0x22C)) builds a value object
 // that goes to target.
-GT_FUNCTION(0x089EF70Cu, func_089EF70C, Void, (Game &game, u32 target, u32 second, u32 a2, Ptr<Object_089EF70C_3> args)) {
-    u32 answer = 0u;
-    u32 kept_v1 = 0u;
+GT_FUNCTION(0x089EF70Cu, func_089EF70C, Void, (Game &game, u32 target, u32 second, u32 count, Ptr<Object_089EF70C_3> args)) {
     GT_FRAME(0x40u);
-    if (signed_of(a2) > 0) {
+    if (signed_of(count) > 0) {
         const Ptr<Object_089EF70C_object> object = args->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x14u);
         GT_LOCAL(u32, source, 0x10u);
-        kept_v1 = object->f0;
-        answer = word(game, kept_v1 + 0xCu);
+        const u32 value = object->f0;
+        const u32 answer = word(game, value + 0xCu);
         call_pointer(game, answer, {text, object});
         func_089EE140(game, address_of(source), second);
         const Ptr<Object_089EF70C_record> record = source;

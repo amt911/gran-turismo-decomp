@@ -86,11 +86,10 @@ GT_FUNCTION(0x08B753BCu, func_08B753BC, Word, (Game &game, Ptr<Object_08B753BC> 
 // Sifts element `a3` down the heap of `t0` words at `a2`; `a1` is the comparison (negative: first is below second) and
 // `a0` its context.
 GT_FUNCTION(0x08B76150u, func_08B76150, Word, (Game &game, Ptr<Object_08B76150> context, u32 compare, Ptr<Object_08B76150_2> base, u32 parent, s32 count)) {
-    u32 result = 0u;
     GT_FRAME(0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
     u32 child = parent * 2u + 1u;
-    result = parent * 2u;
+    u32 result = parent * 2u;
     while (signed_of(child) < count) {
         u32 child_slot = base + child * 4u;
         const u32 right = child + 1u;

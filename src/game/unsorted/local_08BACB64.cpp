@@ -95,14 +95,14 @@ void destroy_chain_08BD_void(Game &game, u32 self, bool trailing) {
 
 } // namespace
 
-// 0x08BACB64 (a0 = an object holding a sub-object at +0xC): destructor of the sub-object — clears its owner's back-pointer at
+// 0x08BACB64 (self = an object holding a sub-object at +0xC): destructor of the sub-object — clears its owner's back-pointer at
 // +0x48 when it still names the holder at +0x20/+8, installs the member vtables 0x08CC1730 at 0xB74, 0xB68, 0xB58, 0xB4C,
 // 0xB40, 0xB30, 0xB20 (each destroyed by 0x08AF20E8), 0x08CC22B0 at 0xB14 and 0x08CC2288 at 0xB0C (0x08AF86DC), runs
 // 0x08BAC238 over the pair at 0x8E0/0x8E4 and frees 0x8E0, destroys the blocks at 0x60, 0x48, 0x38, 0x28 with 0x08909D98,
 // releases the holders at 0x5C, 0x24, 0x1C, 0x14, 0x0C and 0x04, and ends in 0x08B64654(sub). v0 = that last result; a null
 // sub-object returns without touching v0.
-GT_FUNCTION(0x08BACB64u, func_08BACB64, Void, (Game &game, Ptr<Object_08BACAE8> a0)) {
-    const Ptr<Object_088737EC> sub = a0->fC;
+GT_FUNCTION(0x08BACB64u, func_08BACB64, Void, (Game &game, Ptr<Object_08BACAE8> self)) {
+    const Ptr<Object_088737EC> sub = self->fC;
     if (sub == 0u) return;
     GT_FRAME(0x20u);
     const Ptr<Object_08AF8590> owner = sub->f60.f8[0u];

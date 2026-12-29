@@ -31,12 +31,12 @@ u32 load_field(Runtime &rt, u32 address, Field kind) {
     return u8_at(rt, address);
 }
 
-u32 attribute_accessor_keeping_a1(Game &game, u32 text, u32 a1, u32 a2, u32 holder, u32 field, Field kind) {
-    u32 kept_v1 = 0u;
+u32 attribute_accessor_keeping_a1(Game &game, u32 text, u32 source, u32 count, u32 holder, u32 field, Field kind) {
+    u32 vtable = 0u;
     GT_FRAME(0x20u);
-    if (static_cast<s32>(a2) > 0) {
+    if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, a1);
+        func_088547C4(game, &handle, source);
         const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 converted = func_08854678(game, owner);
@@ -44,15 +44,15 @@ u32 attribute_accessor_keeping_a1(Game &game, u32 text, u32 a1, u32 a2, u32 hold
         const u32 object = CarParameter_selected_block_address(game, converted);
         const u32 subject = word(game, holder);
         if (subject == 0u) gt_core_null_object_check(game);
-        kept_v1 = word(game, subject);
-        const u32 vtable_slot = word(game, kept_v1 + 0x3Cu);
+        vtable = word(game, subject);
+        const u32 vtable_slot = word(game, vtable + 0x3Cu);
           // jalr v0: the callee starts with v0 = its own address
         const GuestResult result = call_pointer(game, vtable_slot, {subject});
         store_field(game, object + field, result.v0, kind);
         return result.v0;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, a1);
+    func_088547C4(game, &handle, source);
     const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08854678(game, owner);
@@ -61,7 +61,7 @@ u32 attribute_accessor_keeping_a1(Game &game, u32 text, u32 a1, u32 a2, u32 hold
     GT_LOCAL(u32, appended, 0u);
     adhoc_new_integer_object(game, address_of(appended), load_field(game, object + field, kind));
     const u32 line = appended;
-      // lw a1 in the beq's delay slot: set even when the assignment is skipped
+      // lw source in the beq's delay slot: set even when the assignment is skipped
     if (text != address_of(appended)) gt_core_holder_reset(game, text, line);
     return gt_core_holder_destroy(game, &appended);
 }
@@ -69,8 +69,8 @@ u32 attribute_accessor_keeping_a1(Game &game, u32 text, u32 a1, u32 a2, u32 hold
 } // namespace
 
 // --- the attribute accessors (one per field) ---
-GT_FUNCTION(0x0885269Cu, func_0885269C, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> a1, u32 a2, Ptr<Object_0885269C_3> holder)) {
-    return attribute_accessor_keeping_a1(game, text, a1, a2, holder, 0x139u, Field::SignedByte);
+GT_FUNCTION(0x0885269Cu, func_0885269C, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_0885269C_3> holder)) {
+    return attribute_accessor_keeping_a1(game, text, source, count, holder, 0x139u, Field::SignedByte);
 }
 
 } // namespace gt::game

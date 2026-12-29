@@ -124,9 +124,9 @@ GT_FUNCTION(0x08BF0E34u, func_08BF0E34, Void, (Game &game, u32 element, u32 last
     } while (element != last);
 }
 
-// Copies the 0x24-byte elements of [a0, a1) to a2 (a null destination slot is skipped). Returns the end of the destination.
-GT_FUNCTION(0x08BF0F5Cu, func_08BF0F5C, Void, (Game &game, u32 a0, u32 last, u32 destination)) {
-    for (u32 element = a0; element != last; element += 0x24u, destination += 0x24u) {
+// Copies the 0x24-byte elements of [value, a1) to a2 (a null destination slot is skipped). Returns the end of the destination.
+GT_FUNCTION(0x08BF0F5Cu, func_08BF0F5C, Void, (Game &game, u32 value, u32 last, u32 destination)) {
+    for (u32 element = value; element != last; element += 0x24u, destination += 0x24u) {
         if (destination != 0u) copy_element_150(game, destination, element);
     }
 }
@@ -212,16 +212,16 @@ GT_FUNCTION(0x08BF5FE8u, func_08BF5FE8, Void, (Game &game, u32 holder, u32 text,
     construct_holder_150(game, holder, text, first_pair, second_pair, third_pair, methods_08CCE7F0);
 }
 
-// a0 = invoker with two bound member functions, a1 = pointer to a word, a2 = value. Calls the first on *a1, then tail calls the
+// a0 = invoker with two bound member functions, object = pointer to a word, a2 = value. Calls the first on *object, then tail calls the
 // second on that result with what 0x08B8C590 makes of the value.
-GT_FUNCTION(0x08BF6664u, func_08BF6664, Word, (Game &game, Ptr<Object_08BF6664> invoker, Ptr<Object_08BF6664_1> a1, u32 value)) {
+GT_FUNCTION(0x08BF6664u, func_08BF6664, Word, (Game &game, Ptr<Object_08BF6664> invoker, Ptr<Object_08BF6664_1> object, u32 value)) {
     u32 self;
     u32 target;
     u32 converted;
     {
         GT_FRAME(0x10u);
         const u32 delta = invoker->f18;
-        const u32 base = a1->f0;
+        const u32 base = object->f0;
         const u32 pointer = invoker->f14;
         const Ptr<Object_08BF6664_first_self> first_self = base + static_cast<u32>(signed_of(delta) >> 1);
         u32 first_target = pointer;

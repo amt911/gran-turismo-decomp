@@ -69,10 +69,10 @@ u32 release_counted(Game &game, u32 counted) {
 
 } // namespace
 
-GT_FUNCTION(0x08876D70u, func_08876D70, Void, (Game &game, Ptr<Object_08876D70> self, u32 a1)) {
+GT_FUNCTION(0x08876D70u, func_08876D70, Void, (Game &game, Ptr<Object_08876D70> self, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, text, 4u);
-    func_08AB85F0(game, &text, a1);
+    func_08AB85F0(game, &text, source);
     const Ptr<s8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
     func_08B77BFC(game, name);
     func_0886AFA8(game, self->f0);
@@ -80,20 +80,20 @@ GT_FUNCTION(0x08876D70u, func_08876D70, Void, (Game &game, Ptr<Object_08876D70> 
     release_string(game, text.f0, frame.at(0u));
 }
 
-GT_FUNCTION(0x08877964u, func_08877964, Void, (Game &game, Ptr<Object_08877964> self, u32 a1)) {
+GT_FUNCTION(0x08877964u, func_08877964, Void, (Game &game, Ptr<Object_08877964> self, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, text, 4u);
-    func_08AB85F0(game, &text, a1);
+    func_08AB85F0(game, &text, source);
     const Ptr<u8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
     const u32 found = func_088755B4(game, self, name);
     func_0886B47C(game, self->f0, 3u, (found ^ 1u) & 0xFFu);
     release_string(game, text.f0, frame.at(0u));
 }
 
-GT_FUNCTION(0x088781B4u, func_088781B4, Void, (Game &game, Ptr<Object_088781B4> self, u32 a1)) {
+GT_FUNCTION(0x088781B4u, func_088781B4, Void, (Game &game, Ptr<Object_088781B4> self, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, text, 4u);
-    func_08AB85F0(game, &text, a1);
+    func_08AB85F0(game, &text, source);
     const Ptr<u8> name = func_08AB856C(game, pointer_cast<Object_088755E4_2>(&text));
     const u32 found = func_088755B4(game, self, name);
     func_0886B47C(game, self->f0, 4u, (found ^ 1u) & 0xFFu);

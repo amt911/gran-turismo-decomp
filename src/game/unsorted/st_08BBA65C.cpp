@@ -33,11 +33,11 @@ GT_FUNCTION(0x08BBA67Cu, func_08BBA67C, Void, (Game &game, Ptr<u32>, Ptr<Object_
     call_address(game, vtable->f8, {object, object});
 }
 
-// Calls 0x08BBD2DC with a1, the signed byte in a2 and a3, and stores its answer at the address in a0.
-GT_FUNCTION(0x08BBD380u, func_08BBD380, Void, (Game &game, Ptr<Object_08BBD380> out, u32 a1, u32 a2, u32)) {
+// Calls 0x08BBD2DC with `length` and the signed byte in `value`, and stores its answer at `out`.
+GT_FUNCTION(0x08BBD380u, func_08BBD380, Void, (Game &game, Ptr<Object_08BBD380> out, u32 length, u32 value, u32)) {
     GT_FRAME(0x10u);
-    const u32 byte = static_cast<u32>(static_cast<s8>(a2));
-    out->f0 = func_08BBD2DC(game, a1, byte);
+    const u32 signed_byte = static_cast<u32>(static_cast<s8>(value));
+    out->f0 = func_08BBD2DC(game, length, signed_byte);
 }
 
 // Runs the member-function pointer at +0x30/+0x34 of the object (a0) while holding the shared block at +0x2C. Unless a flag

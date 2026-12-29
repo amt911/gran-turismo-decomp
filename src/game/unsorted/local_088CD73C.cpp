@@ -37,7 +37,7 @@ GT_FUNCTION(0x088CD73Cu, func_088CD73C, Void, (Game &game, Ptr<Object_0888A2A8> 
         remember(result);
         return result;
     };
-    // These getters are reached through a1, so v1 (the second result word) keeps what it held before the call.
+    // These getters are reached through the table pointer, so the second result word keeps what it held before the call.
     const auto get_keeping_high = [&](u32 slot) {
         const Ptr<Object_088CD73C_table> table = source->f0;
         const GuestResult result = call_pointer(game, word(game, table + slot), {source, table});
@@ -48,9 +48,9 @@ GT_FUNCTION(0x088CD73Cu, func_088CD73C, Void, (Game &game, Ptr<Object_0888A2A8> 
     settings->f25 = get(0xCu).v0;
     settings->f26 = get(0x10u).v0;
     settings->f27 = get(0x14u).v0;
-    const GuestResult r38 = get(0x38u);
-    settings->f0 = r38.v0;
-    settings->f4 = r38.v1;
+    const GuestResult pair_38 = get(0x38u);
+    settings->f0 = pair_38.v0;
+    settings->f4 = pair_38.v1;
     settings->f34 = get(0x3Cu).v0;
     set_setting_bits_r01(game, settings, get(0x40u).v0, 16u, 1u);
     set_setting_bits_r01(game, settings, get_keeping_high(0x44u).v0, 17u, 1u);
@@ -59,9 +59,9 @@ GT_FUNCTION(0x088CD73Cu, func_088CD73C, Void, (Game &game, Ptr<Object_0888A2A8> 
     settings->f28 = get_keeping_high(0x50u).v0;
     settings->f2A = get(0x54u).v0;
     set_setting_bits_r01(game, settings, get(0x58u).v0, 14u, 1u);
-    const GuestResult r5c = get_keeping_high(0x5Cu);
-    settings->f8 = r5c.v0;
-    settings->fC = r5c.v1;
+    const GuestResult pair_5c = get_keeping_high(0x5Cu);
+    settings->f8 = pair_5c.v0;
+    settings->fC = pair_5c.v1;
     settings->f2C = get(0x60u).v0;
     settings->f18 = get(0x64u).v0;
     set_setting_bits_r01(game, settings, get(0x68u).v0, 18u, 1u);
@@ -69,12 +69,12 @@ GT_FUNCTION(0x088CD73Cu, func_088CD73C, Void, (Game &game, Ptr<Object_0888A2A8> 
     set_setting_bits_r01(game, settings, get_keeping_high(0x70u).v0, 19u, 1u);
     set_setting_bits_r01(game, settings, get_keeping_high(0x78u).v0, 20u, 1u);
     set_setting_bits_r01(game, settings, get_keeping_high(0x7Cu).v0, 21u, 1u);
-    const GuestResult r80 = get_keeping_high(0x80u);
-    settings->f10 = r80.v0;
-    settings->f14 = r80.v1;
-    const GuestResult r84 = get(0x84u);
-    const u32 low = r84.v0;
-    const u32 high = r84.v1;
+    const GuestResult pair_80 = get_keeping_high(0x80u);
+    settings->f10 = pair_80.v0;
+    settings->f14 = pair_80.v1;
+    const GuestResult pair_84 = get(0x84u);
+    const u32 low = pair_84.v0;
+    const u32 high = pair_84.v1;
     settings->f38 = low;
     local_4 = high;
     local_14 = high;

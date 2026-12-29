@@ -12,21 +12,18 @@ namespace gt::game {
 
 using namespace structured;
 
-// One-time setup of `obj` (a0): if the flag byte at +0x60 is clear it is set to 1 and the object built by 0x08B1B92C
-// from a callback record (0x08B1A284, obj) and a1, a2, 0 is stored at +0x5C; either way v0 is the flag byte's old value.
-GT_FUNCTION(0x08B19F10u, func_08B19F10, Void, (Game &game, Ptr<Object_08B19F10> a0, u32 a1, u32 a2)) {
-    const Ptr<Object_08B19F10> obj = a0;
-    const u32 first = a1;
-    const u32 second = a2;
+// One-time setup of the object: if the flag byte at +0x60 is clear it is set to 1, and what 0x08B1B92C builds from a callback
+// record (0x08B1A284, object), `first` and `second` is stored at +0x5C.
+GT_FUNCTION(0x08B19F10u, func_08B19F10, Void, (Game &game, Ptr<Object_08B19F10> object, u32 first, u32 second)) {
     GT_FRAME(0x20u);
-    const u32 flag = u8_at(game, obj + 0x60u);
-    if (flag != 0u) {
+    const u32 already_set_up = u8_at(game, object + 0x60u);
+    if (already_set_up != 0u) {
         return;
     }
-    put8(game, obj + 0x60u, 1u);
+    put8(game, object + 0x60u, 1u);
     put(game, frame.at(0u), 0x08B1A284u);
-    put(game, frame.at(4u), obj);
-    put(game, obj + 0x5Cu, func_08B1B92C(game, frame.at(0u), first, second, 0u));
+    put(game, frame.at(4u), object);
+    put(game, object + 0x5Cu, func_08B1B92C(game, frame.at(0u), first, second, 0u));
 }
 
 // Tail call of 0x08B1A5E8 with a0 = 0 and a1 = 0xFFFF.
@@ -49,12 +46,12 @@ GT_FUNCTION(0x08B1A9B8u, func_08B1A9B8, Word, (Game &game)) {
     return func_08B1A904(game, 0u, 0xFFFFu);
 }
 
-// Decodes the UTF-8 character at the cursor *a0: its byte length comes from the table at 0x08C9316C indexed by the
+// Decodes the UTF-8 character at the cursor *value: its byte length comes from the table at 0x08C9316C indexed by the
 // lead byte, and the code point is returned in v0 (lead & 0x7F for 1 byte, the two-byte or three-byte form otherwise,
-// 0 for an unknown length). When a1's low byte is nonzero the cursor advances by that length.
-GT_FUNCTION(0x08B1AE1Cu, func_08B1AE1C, Word, (Game &game, Ptr<Object_08B1AE1C> a0, u32 a1)) {
-    const Ptr<Object_08B1AE1C> cursor = a0;
-    const u32 advance = a1 & 0xFFu;
+// 0 for an unknown length). When advance_word's low byte is nonzero the cursor advances by that length.
+GT_FUNCTION(0x08B1AE1Cu, func_08B1AE1C, Word, (Game &game, Ptr<Object_08B1AE1C> value, u32 advance_word)) {
+    const Ptr<Object_08B1AE1C> cursor = value;
+    const u32 advance = advance_word & 0xFFu;
     const Ptr<Object_08B1AE1C_text> text = cursor->f0;
     const u32 lead = text->f0;
     const s32 length = table_08C9316C[lead];
@@ -70,14 +67,11 @@ GT_FUNCTION(0x08B1AE1Cu, func_08B1AE1C, Word, (Game &game, Ptr<Object_08B1AE1C> 
     return code;
 }
 
-// Linear combination of three inputs: (a0 * 0xF0) * 15 + a1 * 60 + a2, all 32-bit.
-GT_FUNCTION(0x08B1B5E0u, func_08B1B5E0, Word, (Game &, u32 a0, u32 a1, u32 a2)) {
-    const u32 first = a0;
-    const u32 second = a1;
-    const u32 third = a2;
-    const u32 scaled = (first << 8) - (first << 4);
-    const u32 other = (second << 6) - (second << 2);
-    return ((scaled << 4) - scaled) + other + third;
+// Three base-60 digits as one number, all 32-bit.
+GT_FUNCTION(0x08B1B5E0u, func_08B1B5E0, Word, (Game &, u32 first, u32 second, u32 third)) {
+    const u32 first_240 = (first << 8) - (first << 4);
+    const u32 second_60 = (second << 6) - (second << 2);
+    return ((first_240 << 4) - first_240) + second_60 + third;
 }
 
 // Splits a0 (seconds) into three byte fields: hours = a0 / 3600, minutes = (a0 mod 3600) / 60, seconds = the rest

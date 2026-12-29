@@ -125,8 +125,8 @@ GT_FUNCTION(0x08A20858u, func_08A20858, Void, (Game &game, Ptr<Object_08A20858> 
 
 // (self, which, flag byte, two floats): first ends what self holds at +0x18 (virtuals +0x34 / +0x38 of the object at +0x14), then
 // starts anew through virtual +0x2C, keeps its handle at +0x18 and returns whether there is one.
-GT_FUNCTION(0x08A208CCu, func_08A208CC, Word, (Game &game, Ptr<Object_08A208CC> self, u32 which, u32 a2, float first, float second)) {
-    const u32 flags = a2 & 0xFFu;
+GT_FUNCTION(0x08A208CCu, func_08A208CC, Word, (Game &game, Ptr<Object_08A208CC> self, u32 which, u32 flags_word, float first, float second)) {
+    const u32 flags = flags_word & 0xFFu;
     GT_FRAME(0x30u);
     const u32 handle = self->f18;
     const u32 player = self->f14;

@@ -29,13 +29,13 @@ using namespace structured;
 
 // Common body of 0x08969500 and 0x08969880: mode 2 builds three holders from the two words at argument 3, mode 3 four
 // holders from three words, and hands their contents to the virtual at `slot` of the first object.
-static u32 forward_holders_053(Game &game, u32 a1, u32 mode, u32 source, u32 slot) {
+static u32 forward_holders_053(Game &game, u32 target_source, u32 mode, u32 source, u32 slot) {
     GT_FRAME(0x30u);
     if (mode == 2u) {
         GT_LOCAL(u32, target_holder, 8u);
         GT_LOCAL(u32, first_holder, 4u);
         GT_LOCAL(u32, second_holder, 0u);
-        func_08969244(game, address_of(target_holder), a1);
+        func_08969244(game, address_of(target_holder), target_source);
         func_08A0FD80(game, address_of(first_holder), source);
         func_08A0FD80(game, address_of(second_holder), source + 4u);
         const u32 object = target_holder;
@@ -50,7 +50,7 @@ static u32 forward_holders_053(Game &game, u32 a1, u32 mode, u32 source, u32 slo
     GT_LOCAL(u32, first_holder, 4u);
     GT_LOCAL(u32, second_holder, 8u);
     GT_LOCAL(u32, third_holder, 0xCu);
-    func_08969244(game, address_of(target_holder), a1);
+    func_08969244(game, address_of(target_holder), target_source);
     func_089AB370(game, &first_holder, source);
     func_08A0FD80(game, address_of(second_holder), source + 4u);
     func_08A0FD80(game, address_of(third_holder), source + 8u);
@@ -303,14 +303,14 @@ GT_FUNCTION(0x089668D8u, func_089668D8, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Script method: argument 2 is the value count (2 or 3), argument 3 the values; calls virtual +0x1C0 of the target object
 // with them. Any other count answers 3.
-GT_FUNCTION(0x08969500u, MWidget_insertActor, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08969500_3> source)) {
-    return forward_holders_053(game, a1, mode, source, 0x1C0u);
+GT_FUNCTION(0x08969500u, MWidget_insertActor, Word, (Game &game, u32, u32 target, u32 mode, Ptr<Object_08969500_3> source)) {
+    return forward_holders_053(game, target, mode, source, 0x1C0u);
 }
 
 // Script method: argument 2 is the value count (2 or 3), argument 3 the values; calls virtual +0x1CC of the target object
 // with them. Any other count answers 3.
-GT_FUNCTION(0x08969880u, MWidget_replaceActor, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08969500_3> source)) {
-    return forward_holders_053(game, a1, mode, source, 0x1CCu);
+GT_FUNCTION(0x08969880u, MWidget_replaceActor, Word, (Game &game, u32, u32 target, u32 mode, Ptr<Object_08969500_3> source)) {
+    return forward_holders_053(game, target, mode, source, 0x1CCu);
 }
 
 } // namespace gt::game

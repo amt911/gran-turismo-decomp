@@ -31,8 +31,8 @@ using namespace st_08BE6200;
 
 // Copies the object at `source` into the field at `object + 0x140`: runs 0x089641C4 on the destination
 // first and copies the word at +0x10 when the source differs from the destination.
-GT_FUNCTION(0x08BE6200u, func_08BE6200, Void, (Game &game, Ptr<Object_0898D854> a0, Ptr<Object_08BE6200_1> source)) {
-    const Ptr<Object_08BE5CA4_member> slot = address_of(a0->f140);
+GT_FUNCTION(0x08BE6200u, func_08BE6200, Void, (Game &game, Ptr<Object_0898D854> self, Ptr<Object_08BE6200_1> source)) {
+    const Ptr<Object_08BE5CA4_member> slot = address_of(self->f140);
     GT_FRAME(0x10u);
     if (source != slot) {
         func_089641C4(game, slot, source);
@@ -88,33 +88,33 @@ GT_FUNCTION(0x08BE8BCCu, func_08BE8BCC, Word, (Game &game, Ptr<Object_089D503C> 
     return func_08965A3C(game, pointer_cast<Object_08965984>(object));
 }
 
-// Stores the float argument f12 in a stack slot and calls 0x08966E24(a0, 0, &slot).
-GT_FUNCTION(0x08BE8E4Cu, func_08BE8E4C, Word, (Game &game, Ptr<Object_08808D54> a0, float f0)) {
+// Stores the float argument f12 in a stack slot and calls 0x08966E24(self, 0, &slot).
+GT_FUNCTION(0x08BE8E4Cu, func_08BE8E4C, Word, (Game &game, Ptr<Object_08808D54> self, float value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
-    local_0 = f0;
-    return func_08966E24(game, a0, 0u, &local_0);
+    local_0 = value;
+    return func_08966E24(game, self, 0u, &local_0);
 }
 
-// Calls 0x0896A860(a0, 0, &slot) and returns the float it left in the slot.
-GT_FUNCTION(0x08BE93A4u, func_08BE93A4, Float, (Game &game, Ptr<Object_08965BE0> a0)) {
+// Calls 0x0896A860(object, 0, &slot) and returns the float it left in the slot.
+GT_FUNCTION(0x08BE93A4u, func_08BE93A4, Float, (Game &game, Ptr<Object_08965BE0> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
-    func_0896A860(game, a0, 0u, &local_0);
+    func_0896A860(game, object, 0u, &local_0);
     return local_0;
 }
 
-// Calls 0x0896A860(a0, &slot, 0) and returns the float it left in the slot.
-GT_FUNCTION(0x08BE93C8u, func_08BE93C8, Float, (Game &game, Ptr<Object_08965BE0> a0)) {
+// Calls 0x0896A860(object, &slot, 0) and returns the float it left in the slot.
+GT_FUNCTION(0x08BE93C8u, func_08BE93C8, Float, (Game &game, Ptr<Object_08965BE0> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
-    func_0896A860(game, a0, &local_0, 0u);
+    func_0896A860(game, object, &local_0, 0u);
     return local_0;
 }
 
 // Fills the float array [first, end) with the float at *source; v0 = the final `first`.
-GT_FUNCTION(0x08BEF068u, func_08BEF068, Void, (Game &game, Ptr<float> first, u32 end, Ptr<float> a2)) {
-    const float value = *a2;
+GT_FUNCTION(0x08BEF068u, func_08BEF068, Void, (Game &game, Ptr<float> first, u32 end, Ptr<float> source)) {
+    const float value = *source;
     if (end == first) return;
     do {
         *first = value;

@@ -83,7 +83,6 @@ GT_FUNCTION(0x08871338u, func_08871338, Void, (Game &game, Ptr<Object_08871338> 
 // and binds the new child to self.
 GT_FUNCTION(0x088713A4u, func_088713A4, Void, (Game &game, Ptr<Object_08871338> self, u32 flag, u32 object)) {
     Ptr<Object_088713A4_attached> child = 0u;
-    Ptr<Object_088713A4_table> table = 0u;
     u32 target = 0u;
     {
         GT_FRAME(0x20u);
@@ -112,7 +111,7 @@ GT_FUNCTION(0x088713A4u, func_088713A4, Void, (Game &game, Ptr<Object_08871338> 
         const Ptr<Object_088713A4_attached> named = named_holder->f0;
         call_virtual(game, named, 0x18u, {named, 0x08B96774u, named_holder});
         child = self->fC->f0;
-        table = child->f0;
+        const Ptr<Object_088713A4_table> table = child->f0;
         target = table->f28;
     }
     call_address(game, target, {child});
@@ -173,8 +172,8 @@ GT_FUNCTION(0x08872150u, func_08872150, Void, (Game &game, Ptr<Object_08872150> 
 
 // Builds two 4-float vectors, {0, 0, -f12, 1} and {0, 1, 0, 0}, transforms both by the matrix made from the position (a1) and the
 // three angles (a2), and hands the position and both results to the member at self+0xC.
-GT_FUNCTION(0x088726B8u, func_088726B8, Void, (Game &game, u32 self, Ptr<Object_088726B8_1> position, Ptr<Vector3> angles, float f0)) {
-    const float depth = -f0;
+GT_FUNCTION(0x088726B8u, func_088726B8, Void, (Game &game, u32 self, Ptr<Object_088726B8_1> position, Ptr<Vector3> angles, float number)) {
+    const float depth = -number;
     GT_FRAME(0xD0u);
     GT_LOCAL(Object_08AF43D0_1, point, 0u);
     const u32 up = frame.at(0x10u);
@@ -239,10 +238,10 @@ GT_FUNCTION(0x088728C0u, func_088728C0, Void, (Game &game, Ptr<Object_08872054> 
     self->f74 = 0u;
 }
 
-// Sets bit 1 of the flags of the object at self+0x5C to enabled (a1), then assigns the C string (a2) to its member at +0x104 when
+// Sets bit 1 of the flags of the object at self+0x5C to enabled (enabled_word), then assigns the C string (a2) to its member at +0x104 when
 // it is not empty; otherwise 0x08B958A8 builds a temporary string from that member, which is released at once.
-GT_FUNCTION(0x08873194u, func_08873194, Void, (Game &game, Ptr<Object_08872150> self, u32 a1, Ptr<u8> source)) {
-    const u32 enabled = a1 & 0xFFu;
+GT_FUNCTION(0x08873194u, func_08873194, Void, (Game &game, Ptr<Object_08872150> self, u32 enabled_word, Ptr<u8> source)) {
+    const u32 enabled = enabled_word & 0xFFu;
     GT_FRAME(0x20u);
     const u32 empty_string = data_08D75298;
     const Ptr<Object_08872548> object = self->f5C.f0;

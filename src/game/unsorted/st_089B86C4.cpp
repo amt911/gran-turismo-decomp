@@ -77,9 +77,8 @@ GT_FUNCTION(0x089B86C4u, func_089B86C4, Word, (Game &game, Ptr<Object_089B86C4> 
 
 // Removes the nodes first..last (arguments 1 and 2) from the list (argument 0): notifies each, unlinks the chain, then releases each node.
 GT_FUNCTION(0x089B8A6Cu, func_089B8A6C, Word, (Game &game, Ptr<Object_089B8804> list, Ptr<Object_08808D54> first, Ptr<Object_08808D54> last)) {
-    u32 result = 0u;
     GT_FRAME(0x20u);
-    result = first | last;
+    u32 result = first | last;
     if ((first | last) == 0u) return result;
     for (Ptr<Object_08808D54> node = first; node != 0u; node = node->f54) {
         const Ptr<Object_08808D54> owner = list->f4;
@@ -218,12 +217,12 @@ GT_FUNCTION(0x089BCE20u, func_089BCE20, Void, (Game &game, Ptr<u32> out, Ptr<Obj
 }
 
 // Opens an object (0x089BB3A8), turns the value 0x089BD4DC gets from it into a holder and assigns that to the destination (argument 0).
-GT_FUNCTION(0x089BDF0Cu, func_089BDF0C, Word, (Game &game, u32 destination, u32 a1)) {
+GT_FUNCTION(0x089BDF0Cu, func_089BDF0C, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, opened, 0u);
     GT_LOCAL(u32, holder, 8u);
-    func_089BB3A8(game, address_of(opened), a1);
+    func_089BB3A8(game, address_of(opened), source);
     const u32 object = opened;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 result = func_089BD4DC(game, object);
@@ -242,15 +241,15 @@ GT_FUNCTION(0x089BE26Cu, func_089BE26C, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Under the lock at +0x2B0, forwards arguments 1-3 to virtual +0x5C of the object at +0x264; returns its result, or 0 without one.
-GT_FUNCTION(0x089BF318u, func_089BF318, Word, (Game &game, Ptr<Object_089BF318> self, u32 a1, u32 third, u32 fourth)) {
+GT_FUNCTION(0x089BF318u, func_089BF318, Word, (Game &game, Ptr<Object_089BF318> self, u32 context, u32 third, u32 fourth)) {
     GT_FRAME(0x20u);
     const u32 lock = self + 0x2B0u;
     gt_libc_page_heap_heap_lock(game, lock);
     const u32 object = self->f264;
     u32 result = 0u;
     if (object != 0u) {
-        // a1 is not set again after the lock call: the method gets what that left there.
-        result = call_virtual(game, object, 0x5Cu, {object, a1, third, fourth}).v0;
+        // context is not set again after the lock call: the method gets what that left there.
+        result = call_virtual(game, object, 0x5Cu, {object, context, third, fourth}).v0;
     }
     gt_libc_page_heap_heap_unlock(game, lock);
     return result;

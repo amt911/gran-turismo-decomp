@@ -52,9 +52,9 @@ u32 release_holder(Game &game, u32 self, u32 vtable) {
 
 } // namespace
 
-GT_FUNCTION(0x08BC97C8u, func_08BC97C8, Word, (Game &game, Ptr<Object_08B8E338> a0)) {
+GT_FUNCTION(0x08BC97C8u, func_08BC97C8, Word, (Game &game, Ptr<Object_08B8E338> self)) {
     GT_FRAME(0x20u);
-    return release_holder(game, a0, methods_08CC5240);
+    return release_holder(game, self, methods_08CC5240);
 }
 
 } // namespace gt::game

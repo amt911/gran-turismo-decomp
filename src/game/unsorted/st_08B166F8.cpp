@@ -179,8 +179,8 @@ GT_FUNCTION(0x08B195ECu, func_08B195EC, Void, (Game &game, Ptr<Object_08B18A58> 
 
 // Writes the UTF-8 form (1 to 3 bytes) of the 16-bit character (argument 1) at argument 0; returns the position after it, or
 // argument 0 itself when the flag byte (argument 2) is zero.
-GT_FUNCTION(0x08B1AC90u, func_08B1AC90, Word, (Game &game, Ptr<Object_08B1AC90> out, u32 code, u32 a2)) {
-    const u32 advance = a2 & 0xFFu;
+GT_FUNCTION(0x08B1AC90u, func_08B1AC90, Word, (Game &game, Ptr<Object_08B1AC90> out, u32 code, u32 advance_word)) {
+    const u32 advance = advance_word & 0xFFu;
     const u32 length = 3u - (code < 0x800u ? 1u : 0u) - (code < 0x80u ? 1u : 0u);
     const u32 last = (code & 0x3Fu) | 0xFFFFFF80u;
     if (length == 2u) {

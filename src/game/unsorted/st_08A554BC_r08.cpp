@@ -159,13 +159,13 @@ GT_FUNCTION(0x08ACF010u, func_08ACF010, Void, (Game &game, Ptr<Object_08ACEFD4> 
     render::enable(game, 0x6Du);
 }
 
-// Module initialiser for (initialize (a0) 1, priority (a1) 0xFFFF): registers the 2-byte table 0x08C90808 at
+// Module initialiser for (initialize (initialize) 1, priority (priority) 0xFFFF): registers the 2-byte table 0x08C90808 at
 // 0x08D40580 and clears 0x08D4056C and the two 0x44-byte entries from 0x08D404E4.
-GT_FUNCTION(0x08AD4FE8u, func_08AD4FE8, Word, (Game &game, u32 a0, u32 a1)) {
-    if (a0 != 1u) {
+GT_FUNCTION(0x08AD4FE8u, func_08AD4FE8, Word, (Game &game, u32 initialize, u32 priority)) {
+    if (initialize != 1u) {
         return 1u;
     }
-    if (a1 != 0xFFFFu) {
+    if (priority != 0xFFFFu) {
         return 0xFFFFu;
     }
     GT_FRAME(0x10u);

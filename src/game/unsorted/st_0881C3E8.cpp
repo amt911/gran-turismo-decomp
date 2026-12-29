@@ -80,11 +80,11 @@ GT_FUNCTION(0x0881CBE8u, func_0881CBE8, Void, (Game &game, Ptr<Object_0881CAEC> 
 
 // For a positive count (argument 2): looks up a 64-bit id with argument 3 and returns in *argument 0 a boolean object,
 // false when the id is -1, else what 0x0881B758 answers for it.
-GT_FUNCTION(0x0881CDC4u, MCarCollection_addCar, Void, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
+GT_FUNCTION(0x0881CDC4u, MCarCollection_addCar, Void, (Game &game, u32 out, u32 owner_holder, u32 count, u32 source)) {
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, temporary, 8u);
-    func_0881BD98(game, &temporary, a1);
+    func_0881BD98(game, &temporary, owner_holder);
     const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> owner = func_0881B068(game, object);
@@ -110,11 +110,11 @@ GT_FUNCTION(0x0881CDC4u, MCarCollection_addCar, Void, (Game &game, u32 out, u32 
 
 // For a positive count (argument 2): looks up a 64-bit id with argument 3 and returns in *argument 0 a boolean object,
 // false when the id is -1, else what 0x0881B9B4 answers for it.
-GT_FUNCTION(0x0881CEF4u, MCarCollection_removeCar, Void, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
+GT_FUNCTION(0x0881CEF4u, MCarCollection_removeCar, Void, (Game &game, u32 out, u32 owner_holder, u32 count, u32 source)) {
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, temporary, 8u);
-    func_0881BD98(game, &temporary, a1);
+    func_0881BD98(game, &temporary, owner_holder);
     const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> owner = func_0881B068(game, object);
@@ -139,11 +139,11 @@ GT_FUNCTION(0x0881CEF4u, MCarCollection_removeCar, Void, (Game &game, u32 out, u
 
 // For a positive count (argument 2): selects the 64-bit id looked up with argument 3, keeping it at +0x10 and its extra word
 // at +0xC of the owner, and returns in *argument 0 a boolean object: true only when 0x0881A8C0 accepts the id.
-GT_FUNCTION(0x0881D004u, MCarCollection_rideCar, Void, (Game &game, u32 out, u32 a1, u32 count, u32 source)) {
+GT_FUNCTION(0x0881D004u, MCarCollection_rideCar, Void, (Game &game, u32 out, u32 owner_holder, u32 count, u32 source)) {
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, temporary, 0xCu);
-    func_0881BD98(game, &temporary, a1);
+    func_0881BD98(game, &temporary, owner_holder);
     const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A774> owner = func_0881B068(game, object);

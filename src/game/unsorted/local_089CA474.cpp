@@ -232,15 +232,15 @@ GT_FUNCTION(0x08B0225Cu, func_08B0225C, Word, (Game &game, Ptr<Object_08AFD994_1
     return member_record(game, member, base, base);
 }
 
-// 0x08C57080 (a0 = stream object, a1 = output bytes, a2 = limit, a3 = delimiter byte): 0x08C55FDC(sp, self, 1) writes
+// 0x08C57080 (a0 = stream object, a1 = output bytes, a2 = limit, adjusted = delimiter byte): 0x08C55FDC(sp, self, 1) writes
 // a status byte at sp; a zero byte ends with no data. Otherwise the buffer at self + word(self[0] - 0xC) + 0x78 is
 // peeked and its characters copied to the output until the delimiter, end of buffer or the limit; each copy bumps the
 // counter at self + 4. The end sets (self + word(self[0] - 0xC)) + 0x14 to its old value OR-ed with 2 (end of buffer),
 // 4 (nothing copied) or 0. v0 = self on every exit, as the asm leaves it.
-GT_FUNCTION(0x08C57080u, func_08C57080, Word, (Game &game, Ptr<Object_08C57080> self, Ptr<u8> output, s32 limit, u32 a3)) {
+GT_FUNCTION(0x08C57080u, func_08C57080, Word, (Game &game, Ptr<Object_08C57080> self, Ptr<u8> output, s32 limit, u32 adjusted)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
-    const u32 delimiter = a3 & 0xFFu;
+    const u32 delimiter = adjusted & 0xFFu;
     self->f4 = 0u;
     func_08C55FDC(game, &local_0, pointer_cast<Object_08C55FDC_1>(self), 1u);
     u32 state = 0u;

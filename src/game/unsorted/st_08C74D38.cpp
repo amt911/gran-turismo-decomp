@@ -30,17 +30,17 @@ GT_FUNCTION(0x08C74D38u, func_08C74D38, Word, (Game &game, Ptr<Object_08C74D38> 
     return self;
 }
 
-// String member (a0 = string, a1 = value, a2 = a signed byte): tail-calls 0x08C74FAC(a0, 0, length, value, (s32)(s8)a2).
-GT_FUNCTION(0x08C75158u, func_08C75158, Word, (Game &game, Ptr<u32> string, u32 value, u32 a2)) {
-    const u32 filler = static_cast<u32>(static_cast<s32>(static_cast<s8>(a2)));
+// String member (a0 = string, a1 = value, filler_byte = a signed byte): tail-calls 0x08C74FAC(a0, 0, length, value, (s32)(s8)filler_byte).
+GT_FUNCTION(0x08C75158u, func_08C75158, Word, (Game &game, Ptr<u32> string, u32 value, u32 filler_byte)) {
+    const u32 filler = static_cast<u32>(static_cast<s32>(static_cast<s8>(filler_byte)));
     const u32 length = word(game, *string - 0xCu);
     return func_08C74FAC(game, string, 0u, length, value, filler);
 }
 
-// String member (a0 = string, a1 = end position, a2 = value, a3 = a signed byte): tail-calls 0x08C74FAC(a0, a1 - data, 0,
-// value, (s32)(s8)a3) with the string data.
-GT_FUNCTION(0x08C751B0u, func_08C751B0, Word, (Game &game, Ptr<Object_08C751B0> string, u32 end, u32 value, u32 a3)) {
-    const u32 filler = static_cast<u32>(static_cast<s32>(static_cast<s8>(a3)));
+// String member (a0 = string, a1 = end position, a2 = value, filler_byte = a signed byte): tail-calls 0x08C74FAC(a0, a1 - data, 0,
+// value, (s32)(s8)filler_byte) with the string data.
+GT_FUNCTION(0x08C751B0u, func_08C751B0, Word, (Game &game, Ptr<Object_08C751B0> string, u32 end, u32 value, u32 filler_byte)) {
+    const u32 filler = static_cast<u32>(static_cast<s32>(static_cast<s8>(filler_byte)));
     const u32 data = string->f0;
     return func_08C74FAC(game, string, end - data, 0u, value, filler);
 }

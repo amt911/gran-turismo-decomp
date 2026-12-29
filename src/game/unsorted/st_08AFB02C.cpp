@@ -71,12 +71,12 @@ GT_FUNCTION(0x08AFC360u, func_08AFC360, Void, (Game &game, u32 buffer, u32 count
 
 // Scales the ints of the object at [a0] (+0x18 by f13, +0x14 by f12), stores the truncated values at +8 and +4,
 // and tail-calls the object's virtual +0x34 with (object, 0, 0, y, x). Does nothing when the object is null.
-GT_FUNCTION(0x08AFCF50u, func_08AFCF50, Word, (Game &game, Ptr<Object_08AFCE94> self, float f0, float f1)) {
+GT_FUNCTION(0x08AFCF50u, func_08AFCF50, Word, (Game &game, Ptr<Object_08AFCE94> self, float scale_x, float scale_y)) {
     const Ptr<Object_08AFCE94_1> object = self->f0;
       // also what the virtual method finds in v0
     if (object == 0u) return self;
-    const float scaled_x = static_cast<float>(static_cast<s32>(bits_of(self->f18))) * f1;
-    const float scaled_y = static_cast<float>(static_cast<s32>(bits_of(self->f14))) * f0;
+    const float scaled_x = static_cast<float>(static_cast<s32>(bits_of(self->f18))) * scale_y;
+    const float scaled_y = static_cast<float>(static_cast<s32>(bits_of(self->f14))) * scale_x;
     const Ptr<Object_08AFCED4_table> table = object->f0;
     const s32 x = gt::trunc_word(scaled_x);
     const s32 y = gt::trunc_word(scaled_y);

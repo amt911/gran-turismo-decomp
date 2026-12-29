@@ -11,12 +11,12 @@ namespace gt::game {
 
 using namespace structured;
 
-// Inserts (key = a2 & 0xFFFF, tag = t0) into the table at a1 (4-byte entries: key halfword, tag byte, up to 100, a zero key
+// Inserts (key = key_word & 0xFFFF, tag = t0) into the table at a1 (4-byte entries: key halfword, tag byte, up to 100, a zero key
 // ends it): the last entry with that key and tag is replaced, or the entry is appended at the first zero key (or slot 100),
 // shifting the entries after the replaced one down. Returns 1. With no match before a non-zero key at slot 99, slot 0 is dropped.
-GT_FUNCTION(0x0881AA94u, func_0881AA94, Void, (Game &game, u32, Ptr<Object_0881AA94_1> table, u32 a2, u32, u32 a4)) {
-    const u32 key = a2 & 0xFFFFu;
-    const u32 tag = a4 & 0xFFu;
+GT_FUNCTION(0x0881AA94u, func_0881AA94, Void, (Game &game, u32, Ptr<Object_0881AA94_1> table, u32 key_word, u32, u32 tag_word)) {
+    const u32 key = key_word & 0xFFFFu;
+    const u32 tag = tag_word & 0xFFu;
     Ptr<Object_0881AA94_1> destination = 0u;
     s32 best = -1;
     u32 index = 0u;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x0881AA94u, func_0881AA94, Void, (Game &game, u32, Ptr<Object_0881A
         }
     }
     if (best >= 0) destination = table + (last * 4u);
-    destination->f2 = a4;
+    destination->f2 = tag_word;
     destination->f0 = key;
 }
 

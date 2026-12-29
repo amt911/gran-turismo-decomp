@@ -200,10 +200,10 @@ GT_FUNCTION(0x08BD75B4u, func_08BD75B4, Void, (Game &game, Ptr<Object_08BD75B4> 
     release_block(game, shared);
 }
 
-// Insertion sort of the 8-byte pairs in [a0, a1), ordered by the string their first word points to. a2 is a comparator byte.
-GT_FUNCTION(0x08BDA574u, func_08BDA574, Void, (Game &game, Ptr<Object_08BDA574> first, Ptr<Object_08BDA4F0> last, Ptr<Object_08BDA574> a2)) {
+// Insertion sort of the 8-byte pairs in [a0, a1), ordered by the string their first word points to. comparator is a comparator byte.
+GT_FUNCTION(0x08BDA574u, func_08BDA574, Void, (Game &game, Ptr<Object_08BDA574> first, Ptr<Object_08BDA4F0> last, Ptr<Object_08BDA574> comparator)) {
     GT_FRAME(0x40u);
-    put8(game, frame.at(0x10u), a2);
+    put8(game, frame.at(0x10u), comparator);
     if (first == last) return;
     for (u32 element = first + 8u; element != last; element += 8u) {
         const Ptr<u8> key = word(game, element);
@@ -258,12 +258,12 @@ GT_FUNCTION(0x08BDA64Cu, func_08BDA64C, Void, (Game &game, Ptr<Object_08BDA574> 
 
 // Heap push: moves the hole at index a1 of the pair heap a0 up while its parent's string sorts before the new one (not above
 // index a2), then stores the pair at a3 there. t0 is a comparator byte.
-GT_FUNCTION(0x08BDA784u, func_08BDA784, Void, (Game &game, Ptr<Object_08BDA784> base, s32 hole, s32 top, Ptr<Object_08BDA784_3> pair, Ptr<Object_08BDA784> a4)) {
+GT_FUNCTION(0x08BDA784u, func_08BDA784, Void, (Game &game, Ptr<Object_08BDA784> base, s32 hole, s32 top, Ptr<Object_08BDA784_3> pair, Ptr<Object_08BDA784> node)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u8, local_0, 0u);
     const u32 before = static_cast<u32>(hole) - 1u;
     s32 parent = signed_of(before) / 2;
-    local_0 = a4;
+    local_0 = node;
     const Ptr<u8> key = pair->f0;
     const u32 value = pair->f4;
     Ptr<Object_08BDA784> slot = base + static_cast<u32>(hole) * 8u;

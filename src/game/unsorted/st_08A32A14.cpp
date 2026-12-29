@@ -59,49 +59,49 @@ using namespace structured;
 using namespace st_08A32A14;
 
 // Clears the head of the object and the three words at +0x408, then continues in 0x08C1ABE0(object + 0x408, 0, argument 1).
-GT_FUNCTION(0x08A32A14u, func_08A32A14, Word, (Game &game, Ptr<Object_08A32A14> object, Ptr<u32> a1)) {
+GT_FUNCTION(0x08A32A14u, func_08A32A14, Word, (Game &game, Ptr<Object_08A32A14> object, Ptr<u32> value)) {
     const Ptr<Object_08C1ABE0> member = address_of(object->f408);
     member->f0 = 0u;
     object->f0 = 0u;
     object->f4 = 0u;
     member->f4 = 0u;
     member->f8 = 0u;
-    return func_08C1ABE0(game, member, 0u, a1);
+    return func_08C1ABE0(game, member, 0u, value);
 }
 
 // Clears the head of the object and the three words at +0x408, then continues in 0x08C1ABE0(object + 0x408, 0, argument 1).
-GT_FUNCTION(0x08A32BC8u, func_08A32BC8, Word, (Game &game, Ptr<Object_08A32BC8> object, Ptr<u32> a1)) {
+GT_FUNCTION(0x08A32BC8u, func_08A32BC8, Word, (Game &game, Ptr<Object_08A32BC8> object, Ptr<u32> value)) {
     const Ptr<Object_08C1ABE0> member = address_of(object->f408);
     member->f0 = 0u;
     object->f0 = 0u;
     object->f4 = 0u;
     member->f4 = 0u;
     member->f8 = 0u;
-    return func_08C1ABE0(game, member, 0u, a1);
+    return func_08C1ABE0(game, member, 0u, value);
 }
 
-// Stores the seven fields of the record (argument 0) from arguments 1 to 7.
-GT_FUNCTION(0x08A33410u, func_08A33410, Void, (Game &game, Ptr<Object_08A33410> record, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
-    record->f1C = a7;
-    record->f14 = a1;
-    record->f16 = a2;
-    record->f17 = a3;
-    record->f18 = a4;
-    record->f19 = a5;
-    record->f1A = a6;
+// Stores the seven fields of the record.
+GT_FUNCTION(0x08A33410u, func_08A33410, Void, (Game &game, Ptr<Object_08A33410> record, u32 field_14, u32 field_16, u32 field_17, u32 field_18, u32 field_19, u32 field_1a, u32 field_1c)) {
+    record->f1C = field_1c;
+    record->f14 = field_14;
+    record->f16 = field_16;
+    record->f17 = field_17;
+    record->f18 = field_18;
+    record->f19 = field_19;
+    record->f1A = field_1a;
 }
 
-// Copies the seven fields of the record (argument 0) into the out pointers in arguments 1 to 7.
-GT_FUNCTION(0x08A33430u, func_08A33430, Word, (Game &game, Ptr<Object_08A33430> record, Ptr<u32> a1, Ptr<u32> a2, Ptr<u32> a3, Ptr<u32> a4, Ptr<u32> a5, Ptr<u32> a6, Ptr<Object_08A33430_7> a7)) {
-    *a1 = static_cast<u32>(record->f14);
-    *a2 = record->f16;
-    *a3 = record->f17;
-    *a4 = record->f18;
-    *a5 = record->f19;
-    *a6 = record->f1A;
-    const u32 last = record->f1C;
-    a7->f0 = last;
-    return last;
+// Copies the seven fields of the record into the out pointers.
+GT_FUNCTION(0x08A33430u, func_08A33430, Word, (Game &game, Ptr<Object_08A33430> record, Ptr<u32> out_14, Ptr<u32> out_16, Ptr<u32> out_17, Ptr<u32> out_18, Ptr<u32> out_19, Ptr<u32> out_1a, Ptr<Object_08A33430_7> out_1c)) {
+    *out_14 = static_cast<u32>(record->f14);
+    *out_16 = record->f16;
+    *out_17 = record->f17;
+    *out_18 = record->f18;
+    *out_19 = record->f19;
+    *out_1a = record->f1A;
+    const u32 field_1c = record->f1C;
+    out_1c->f0 = field_1c;
+    return field_1c;
 }
 
 // Builds a new 0x24-byte object, wraps it in a temporary smart pointer and assigns that to the holder in argument 0.
@@ -149,11 +149,11 @@ GT_FUNCTION(0x08A34FB8u, func_08A34FB8, Void, (Game &game, Ptr<Object_08A34FB8> 
 }
 
 // Continues in 0x08A3A6FC with the object at argument 0 + 0x18.
-GT_FUNCTION(0x08A3533Cu, func_08A3533C, Void, (Game &game, Ptr<Object_08A3533C> a0)) {
+GT_FUNCTION(0x08A3533Cu, func_08A3533C, Void, (Game &game, Ptr<Object_08A3533C> self)) {
     Ptr<Object_08A3A480> object = 0u;
     {
         GT_FRAME(0x10u);
-        object = a0->f18;
+        object = self->f18;
         if (object == 0u) gt_core_null_object_check(game);
     }
     func_08A3A6FC(game, object);
@@ -173,11 +173,11 @@ GT_FUNCTION(0x08A35594u, func_08A35594, Void, (Game &game, Ptr<Object_08A34DBC> 
 }
 
 // Only when argument 2 is 1: asks the object at *argument 3 (virtual +0x30) for a byte and hands it to a new object made from argument 1.
-GT_FUNCTION(0x08A356E0u, MSound_pauseStream, Word, (Game &game, u32, u32 source, u32 a2, Ptr<Object_08A356E0_3> a3)) {
+GT_FUNCTION(0x08A356E0u, MSound_pauseStream, Word, (Game &game, u32, u32 source, u32 argument_count, Ptr<Object_08A356E0_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    if (a2 != 1u) return 1u;
-    const u32 provider = a3->f0;
+    if (argument_count != 1u) return 1u;
+    const u32 provider = object->f0;
     if (provider == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, provider, 0x30u, {provider}).v0 & 0xFFu;
     func_08A354EC(game, &local_0, source);
@@ -188,8 +188,8 @@ GT_FUNCTION(0x08A356E0u, MSound_pauseStream, Word, (Game &game, u32, u32 source,
 }
 
 // Continues in 0x08B48A74(object + 0x14, *argument 1, 0, -1).
-GT_FUNCTION(0x08A36E44u, func_08A36E44, Void, (Game &game, Ptr<Object_08A36E44> a0, Ptr<Object_08A36E44_1> a1)) {
-    func_08B48A74(game, address_of(a0->f14), a1->f0, 0u, 0xFFFFFFFFu);
+GT_FUNCTION(0x08A36E44u, func_08A36E44, Void, (Game &game, Ptr<Object_08A36E44> scoped, Ptr<Object_08A36E44_1> object)) {
+    func_08B48A74(game, address_of(scoped->f14), object->f0, 0u, 0xFFFFFFFFu);
 }
 
 // Sets up the object in argument 0: passes a text to its virtual +0x108, installs a new handle at +0x38 and registers its handlers.

@@ -53,12 +53,12 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08844D1C;
 
-// With count (a2) > 0, gives `output` (a0) a pair: the vector of the three floats and the byte at +0xC of the record that
-// the object of `self_handle` (a1) has for the value held by `holder` (a3).
-GT_FUNCTION(0x08844D1Cu, MGadgetCondition_getUnit, Void, (Game &game, u32 a0, u32 a1, s32 count, u32 a3)) {
-    const u32 output = a0;
-    const u32 self_handle = a1;
-    const u32 holder = a3;
+// With count (a2) > 0, gives `output` (destination) a pair: the vector of the three floats and the byte at +0xC of the record that
+// the object of `self_handle` (object_handle) has for the value held by `holder` (key_holder).
+GT_FUNCTION(0x08844D1Cu, MGadgetCondition_getUnit, Void, (Game &game, u32 destination, u32 object_handle, s32 count, u32 key_holder)) {
+    const u32 output = destination;
+    const u32 self_handle = object_handle;
+    const u32 holder = key_holder;
     GT_FRAME(0x40u);
     if (count <= 0) return;
     GT_LOCAL(u32, vector, 0x14u);
@@ -89,11 +89,11 @@ GT_FUNCTION(0x08844D1Cu, MGadgetCondition_getUnit, Void, (Game &game, u32 a0, u3
     gt_core_holder_destroy(game, &vector);
 }
 
-// Allocates 0x1C bytes (alignment 4), builds an object there from a1 with 0x088455D4 and passes it to 0x08A76AB4 for the
-// output handle (a0).
-GT_FUNCTION(0x08845694u, func_08845694, Void, (Game &game, Ptr<u32> a0, u32 a1)) {
-    const Ptr<u32> output = a0;
-    const u32 source = a1;
+// Allocates 0x1C bytes (alignment 4), builds an object there from condition with 0x088455D4 and passes it to 0x08A76AB4 for the
+// output handle (value).
+GT_FUNCTION(0x08845694u, func_08845694, Void, (Game &game, Ptr<u32> value, u32 condition)) {
+    const Ptr<u32> output = value;
+    const u32 source = condition;
     GT_FRAME(0x20u);
     const Ptr<Object_08844BB8> object = func_08A5BC20(game, 0x1Cu, 4u);
     func_088455D4(game, object, source);
@@ -101,12 +101,12 @@ GT_FUNCTION(0x08845694u, func_08845694, Void, (Game &game, Ptr<u32> a0, u32 a1))
     func_08A76AB4(game, output, frame.at(0u));
 }
 
-// Flag attribute (getter 0x088D47D4, setter 0x088D47DC) of the object of `self_handle` (a1): with count (a2) > 0 sets it
-// from the value held by `holder` (a3), otherwise gives it to `output` (a0).
-GT_FUNCTION(0x0884A4BCu, func_0884A4BC, Void, (Game &game, u32 a0, u32 a1, s32 count, u32 a3)) {
-    const u32 output = a0;
-    const u32 self_handle = a1;
-    const u32 holder = a3;
+// Flag attribute (getter 0x088D47D4, setter 0x088D47DC) of the object of `self_handle` (object_handle): with count (a2) > 0 sets it
+// from the value held by `holder` (value_holder), otherwise gives it to `output` (destination).
+GT_FUNCTION(0x0884A4BCu, func_0884A4BC, Void, (Game &game, u32 destination, u32 object_handle, s32 count, u32 value_holder)) {
+    const u32 output = destination;
+    const u32 self_handle = object_handle;
+    const u32 holder = value_holder;
     GT_FRAME(0x30u);
     if (count > 0) {
         const u32 self = self_object_015(game.rt, game.ctx, frame.at(8u), self_handle, 0x08847008u, 0x08846E50u, text_08C9CBBC);

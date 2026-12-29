@@ -14,11 +14,11 @@ namespace gt::game {
 
 using namespace structured;
 
-// Builds the car of entry a2 of the data a1 for the object a0 (a3 = context, t0 = car table, t1 = owner of the parts,
-// t2 = mode): sets up its parameter, fills one part per 16-byte item of the entry, then applies the item values.
-GT_FUNCTION(0x088921E0u, func_088921E0, Word, (Game &game, u32 a0, Ptr<Object_088921E0_1> a1, u32 a2, u32 context, u32 a4, Ptr<Object_08865F04_2> owner, u32 a6)) {
-    const u32 entry_offset = a2 * 32u;
-    const u32 mode = a6 & 0xFFu;
+// Builds the car of entry `entry_index` of `data` for the object `target` (`owner` is the owner of the parts):
+// sets up its parameter, fills one part per 16-byte item of the entry, then applies the item values.
+GT_FUNCTION(0x088921E0u, func_088921E0, Word, (Game &game, u32 target, Ptr<Object_088921E0_1> data, u32 entry_index, u32 context, u32 car_table, Ptr<Object_08865F04_2> owner, u32 mode_word)) {
+    const u32 entry_offset = entry_index * 32u;
+    const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x90u);
     GT_LOCAL(Object_0881AFA0_1, parameter, 0u);
     const u32 item = frame.at(0x8u);
@@ -28,11 +28,11 @@ GT_FUNCTION(0x088921E0u, func_088921E0, Word, (Game &game, u32 a0, Ptr<Object_08
     const u32 header_slot = frame.at(0x48u);
     const u32 table_slot = frame.at(0x4Cu);
     const u32 count_slot = frame.at(0x50u);
-    put(game, header_slot, a1);
-    const u32 data = a1->fDC;
-    put(game, object_slot, a0);
-    const Ptr<Object_088921E0_entry> entry = __builtin_bswap32(data) + entry_offset;
-    put(game, table_slot, a4);
+    put(game, header_slot, data);
+    const u32 entries = data->fDC;
+    put(game, object_slot, target);
+    const Ptr<Object_088921E0_entry> entry = __builtin_bswap32(entries) + entry_offset;
+    put(game, table_slot, car_table);
 
     func_088A79AC(game, &parameter, 0u);
     const Ptr<Object_088A3654> found = func_088DCD28(game, word(game, table_slot), context);
@@ -51,9 +51,9 @@ GT_FUNCTION(0x088921E0u, func_088921E0, Word, (Game &game, u32 a0, Ptr<Object_08
     for (s32 index = 0; index < signed_of(__builtin_bswap32(entry->f10)); ++index) {
         const Ptr<Object_088981E0> part = func_088984C4(game, owner, context, static_cast<u32>(index));
         func_08897B8C(game, item);
-        const u32 value = source->f0;
+        const u32 item_word = source->f0;
         CarParameter_car_code(game, address_of(parameter));
-        func_08897F60(game, item, __builtin_bswap32(value));
+        func_08897F60(game, item, __builtin_bswap32(item_word));
         if (mode != 0u) {
             func_08897470(game, address_of(part->f20), item);
         } else {
@@ -64,8 +64,8 @@ GT_FUNCTION(0x088921E0u, func_088921E0, Word, (Game &game, u32 a0, Ptr<Object_08
     }
 
     if (mode == 1u) {
-        const u32 value = __builtin_bswap32(entry->f8);
-        func_088A13F4(game, word(game, word(game, object_slot) + 0x90u), context, value);
+        const u32 entry_value = __builtin_bswap32(entry->f8);
+        func_088A13F4(game, word(game, word(game, object_slot) + 0x90u), context, entry_value);
         func_088DD714(game, word(game, table_slot), context, context);
     }
     func_088A2240(game, word(game, word(game, object_slot) + 0x90u), context, __builtin_bswap32(entry->f8));
@@ -73,16 +73,16 @@ GT_FUNCTION(0x088921E0u, func_088921E0, Word, (Game &game, u32 a0, Ptr<Object_08
     if (header->fE4 != 0u) {
         const Ptr<Object_088921E0_object> object = word(game, object_slot);
         const u32 flag = header->f68;
-        const u32 value = __builtin_bswap32(entry->fC);
-        func_088DA7AC(game, object->f8C, context, value, flag != 0u ? 1u : 0u);
+        const u32 entry_value = __builtin_bswap32(entry->fC);
+        func_088DA7AC(game, object->f8C, context, entry_value, flag != 0u ? 1u : 0u);
     }
 
     Ptr<Object_088921E0_record> record = word(game, items_slot);
     s32 index = 0;
     for (; index < signed_of(__builtin_bswap32(word(game, word(game, count_slot)))); ++index) {
         const u32 part = func_088984C4(game, owner, context, static_cast<u32>(index));
-        const u32 value = __builtin_bswap32(record->f4);
-        call_virtual(game, part, 0x70u, {part, context, value});
+        const u32 record_value = __builtin_bswap32(record->f4);
+        call_virtual(game, part, 0x70u, {part, context, record_value});
         ++record;
     }
     return func_088A7548(game, &parameter);

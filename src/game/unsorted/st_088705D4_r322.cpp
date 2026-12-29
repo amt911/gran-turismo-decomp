@@ -21,7 +21,6 @@ using namespace structured;
 // Per-frame update of the record at self+0xC with the owner at self+8: applies its three pending values and its pending block,
 // then advances the angle at record+0x90 by (object's virtual +0x1C) * 0x0886B0F8(owner) * record[0x94] and rotates by it.
 GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, Ptr<Object_088705D4> self, Ptr<Object_088705D4_1> object)) {
-    u32 result = 0u;
     GT_FRAME(0xD0u);
     GT_LOCAL(u32, local_80, 0x80u);
     const Ptr<Object_0886CBE8_1> record = self->fC;
@@ -96,7 +95,7 @@ GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, Ptr<Object_088705D4> 
     put(game, frame.at(4u), y);
     put(game, frame.at(8u), z);
     put(game, frame.at(0xCu), w);
-    result = func_08B4F174(game, current, current->f90 * float_of(0x3C8EFA35u));
+    const u32 result = func_08B4F174(game, current, current->f90 * float_of(0x3C8EFA35u));
     bits(current->f30.f0[0u]) = word(game, frame.at(0u));
     bits(current->f30.f0[1u]) = word(game, frame.at(4u));
     bits(current->f30.f0[2u]) = word(game, frame.at(8u));

@@ -50,8 +50,8 @@ using namespace structured;
 using namespace st_08969F64;
 
 // The body of 0x08969F64 and 0x0896A09C, which differ in the kind that is left alone / handed to 0x08966040.
-static void refresh_tree_054(Game &game, u32 self, u32 a1, u32 done_kind, u32 recurse) {
-    const bool recursive = (a1 & 0xFFu) != 0u;
+static void refresh_tree_054(Game &game, u32 self, u32 recursive_flag, u32 done_kind, u32 recurse) {
+    const bool recursive = (recursive_flag & 0xFFu) != 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -76,16 +76,16 @@ static void refresh_tree_054(Game &game, u32 self, u32 a1, u32 done_kind, u32 re
     }
 }
 
-// Unless the object's kind is already 3: takes its four floats, sets kind 3 and puts them back. With the flag (a1 low byte)
+// Unless the object's kind is already 3: takes its four floats, sets kind 3 and puts them back. With the flag (recursive_flag low byte)
 // and virtual +0x19C true, does the same for every node from self+0xF4 on.
-GT_FUNCTION(0x08969F64u, func_08969F64, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1)) {
-    refresh_tree_054(game, self, a1, 3u, 0x08969F64u);
+GT_FUNCTION(0x08969F64u, func_08969F64, Void, (Game &game, Ptr<Object_08808D54> self, u32 recursive_flag)) {
+    refresh_tree_054(game, self, recursive_flag, 3u, 0x08969F64u);
 }
 
-// Unless the object's kind is already 1: takes its four floats, sets kind 1 and puts them back. With the flag (a1 low byte)
+// Unless the object's kind is already 1: takes its four floats, sets kind 1 and puts them back. With the flag (recursive_flag low byte)
 // and virtual +0x19C true, does the same for every node from self+0xF4 on.
-GT_FUNCTION(0x0896A09Cu, func_0896A09C, Void, (Game &game, Ptr<Object_08808D54> self, u32 a1)) {
-    refresh_tree_054(game, self, a1, 1u, 0x0896A09Cu);
+GT_FUNCTION(0x0896A09Cu, func_0896A09C, Void, (Game &game, Ptr<Object_08808D54> self, u32 recursive_flag)) {
+    refresh_tree_054(game, self, recursive_flag, 1u, 0x0896A09Cu);
 }
 
 // Rebuilds the matrix held at self+0xA0 (made if missing) from the object's translation, pivot, scale, shear and rotation

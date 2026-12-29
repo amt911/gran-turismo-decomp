@@ -115,9 +115,9 @@ GT_FUNCTION(0x088D10E4u, func_088D10E4, Void, (Game &game, Ptr<Object_0888C228_1
 
 // For the object 0x088DA588 finds (owner argument 0, argument 1), applies the 24-byte table entry of kind argument 2:
 // runs its virtual slots for modes 0 and 2, raises the owner's byte flag when the entry asks, and clears object+0x10.
-GT_FUNCTION(0x088D2E78u, func_088D2E78, Void, (Game &game, Ptr<Object_088D2A74> self, u32 a1, u32 kind)) {
+GT_FUNCTION(0x088D2E78u, func_088D2E78, Void, (Game &game, Ptr<Object_088D2A74> self, u32 id, u32 kind)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088D2E78_object> object = func_088DA588(game, self->f0, a1);
+    const Ptr<Object_088D2E78_object> object = func_088DA588(game, self->f0, id);
     const Ptr<Object_08861CB0_1> race = address_of(self->f0->f4[0u]);
     const Ptr<Object_088D2E78_entry> entry = data_08CDD244 + kind * 24u;
     if (object == 0u) return;
@@ -181,8 +181,8 @@ GT_FUNCTION(0x088D3D10u, func_088D3D10, Void, (Game &game, Ptr<Object_088D2F9C> 
 
 // Stores the 64-bit value (arguments 2 and 3) byte-swapped into the block of argument 0. With the flag (argument 4) it only
 // stores; otherwise, when the value changes, it also updates the halfword at +0x1A (course max entry, or 8 for -1).
-GT_FUNCTION(0x088D5ED0u, func_088D5ED0, Void, (Game &game, Ptr<Object_08861CB0_1> object, Ptr<Object_08838DA8_1>, u32 low, u32 high, u32 a4)) {
-    const u32 flag = a4 & 0xFFu;
+GT_FUNCTION(0x088D5ED0u, func_088D5ED0, Void, (Game &game, Ptr<Object_08861CB0_1> object, Ptr<Object_08838DA8_1>, u32 low, u32 high, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     if (flag != 0u) {
         const Ptr<Object_088D5AA8_result> block = object->f0;
@@ -213,9 +213,9 @@ GT_FUNCTION(0x088D5ED0u, func_088D5ED0, Void, (Game &game, Ptr<Object_08861CB0_1
 
 // When the object of argument 0 (from 0x088D9B9C) is idle (+0x1C is 0) and in state 5, moves it to state 3 under the lock
 // at +0xC8. Returns 1 when it did, else 0.
-GT_FUNCTION(0x088D75E0u, func_088D75E0, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 a1)) {
+GT_FUNCTION(0x088D75E0u, func_088D75E0, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088E7E94> object = func_088D9B9C(game, self, a1);
+    const Ptr<Object_088E7E94> object = func_088D9B9C(game, self, index);
     if (object->f1C == 0u && func_088E85C4(game, object) == 5u) {
         gt_libc_page_heap_heap_lock(game, self + 0xC8u);
         func_088E8A44(game, object, 3u);

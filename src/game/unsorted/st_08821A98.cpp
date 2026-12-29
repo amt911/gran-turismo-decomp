@@ -101,10 +101,10 @@ GT_FUNCTION(0x0885BFE0u, func_0885BFE0, Word, (Game &game, Ptr<Object_0885BFE0> 
 // Registers the slot at table + 0x1C + 4*index under a mutex, creates a record if the slot is free, waits for the pending
 // record to finish, submits a new one built from (source, third) and waits for it to finish. t0 is the extra finish
 // argument. Returns 1 on success, 0 on failure or timeout.
-GT_FUNCTION(0x0885CCDCu, func_0885CCDC, Word, (Game &game, Ptr<Object_0885CCDC> owner, u32 index, Ptr<Object_0885CCDC_2> source, u32 third, u32 a4)) {
+GT_FUNCTION(0x0885CCDCu, func_0885CCDC, Word, (Game &game, Ptr<Object_0885CCDC> owner, u32 index, Ptr<Object_0885CCDC_2> source, u32 third, u32 value)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
-    local_0 = a4;  // sw t0, 0(sp): the last call reads it back
+    local_0 = value;  // sw t0, 0(sp): the last call reads it back
     const u32 lock = owner + 8u;
     const u32 slot_offset = index * 4u;
     gt_libc_page_heap_heap_lock(game, lock);

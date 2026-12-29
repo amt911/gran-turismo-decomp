@@ -237,9 +237,8 @@ GT_FUNCTION(0x088C10B0u, func_088C10B0, Word, (Game &game, Ptr<Object_088BBA00_1
     local_4 = accumulated;
     local_0 = self->f4.f4->f704;
     const float answer_3 = func_0893C60C(game, &local_4, &local_0);
-    const float answer = answer_3;
-    out->f8 = answer;
-    const float magnitude = std::fabs(answer);
+    out->f8 = answer_3;
+    const float magnitude = std::fabs(answer_3);
     const Ptr<Object_088BC000_result> settings = pointer_cast<Object_088BC000_result>(self->f4.f4);
     const u32 mode = state->fF;
     const float measured = settings->f6C4;
@@ -280,24 +279,21 @@ GT_FUNCTION(0x088C10B0u, func_088C10B0, Word, (Game &game, Ptr<Object_088BBA00_1
     }
     const u32 bits = state->f97;
     const u32 answer_2 = func_088C0DCC(game, self, 0u, bits & 1u, bits & 2u, magnitude, angle);
-    const u32 verdict = answer_2;
     const u32 previous = state->fF;
-    if (verdict != previous) {
+    if (answer_2 != previous) {
         state->f6C = 0xFFFFFFB4u;  // the asm's v0 = -0x4C, stored as a byte
-        state->fF = verdict;
+        state->fF = answer_2;
     }
     return 0xFFFFFFB4u;
 }
 
-GT_FUNCTION(0x088C12A8u, func_088C12A8, Word, (Game &game, Ptr<Object_088BBA00_1> a0, Ptr<Object_088C10B0_1> a1)) {
-    return func_088C10B0(game, a0, a1);
+GT_FUNCTION(0x088C12A8u, func_088C12A8, Word, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Object_088C10B0_1> out)) {
+    return func_088C10B0(game, self, out);
 }
 
 // 0x088C12B0.
-GT_FUNCTION(0x088C12B0u, func_088C12B0, Word, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Object_088C12B0_1> arg, u32 a2, float f0_given, float f1)) {
-    const u32 mode = a2 & 0xFFu;
-    const float entry_factor = f0_given;  // $f23
-    const float blend = f1;         // $f22
+GT_FUNCTION(0x088C12B0u, func_088C12B0, Word, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Object_088C12B0_1> arg, u32 flags, float factor_in, float blend)) {
+    const u32 mode = flags & 0xFFu;
     GT_FRAME(0x70u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -305,45 +301,43 @@ GT_FUNCTION(0x088C12B0u, func_088C12B0, Word, (Game &game, Ptr<Object_088BBA00_1
     GT_LOCAL(float, local_C, 0xCu);
     GT_LOCAL(float, local_10, 0x10u);
 
-    const Ptr<Object_088BC9A8> s5 = address_of(self->f4);
-    const Ptr<Object_088BB57C> s2 = self->f24;
-    const Ptr<Object_088BB664_1> s6 = self->f18;
+    const Ptr<Object_088BC9A8> part = address_of(self->f4);
+    const Ptr<Object_088BB57C> record = self->f24;
+    const Ptr<Object_088BB664_1> params = self->f18;
 
-    float f20 = 0.0f;
-    float f21 = 0.0f;
-    u32 a1 = 0u;
-    u32 s7 = 0u;
+    float base = 0.0f;
+    float target = 0.0f;
+    u32 follow_up = 0u;
+    u32 action = 0u;
     u32 counter = 0u;
 
     if (arg->fC == 1u) {
-        // ---- the long body, 0x088C1328 .. 0x088C1E18 ----
-        if (arg->f10 == 1u) s2->f2C = float_of(0x3DB851ECu);  // 0x088C1334
-        const u32 state = s2->f10;
-        s2->f14 = 0u;  // 0x088C1350, the delay slot of the state check: runs for every state
+        // ---- the long body ----
+        if (arg->f10 == 1u) record->f2C = float_of(0x3DB851ECu);
+        const u32 state = record->f10;
+        record->f14 = 0u;  // runs for every state
 
-        // The byte at s2 + 0xF selects the follow-up block: path A (the "else" below) reaches the dispatch through
-        // 0x088C1458, which pre-selects s2's own factors for a +0xF byte of 2; paths B (states 3 and 4) enter at
-        // 0x088C1648 and keep f20 as their block left it.
+        // The byte at +0xF of the record selects the follow-up block: the states other than 3 and 4 may there replace the base
+        // by one of the record's own factors; states 3 and 4 keep the base as their block left it.
         bool from_1458 = false;
 
         if (state == 4u) {
-            // 0x088C1354: f20 = f21 = 6.944…, the +0xF byte, s7 = 3, and s2 + 0x14 = 1.
-            f20 = float_of(0x40DE38E4u);
-            f21 = f20;
-            a1 = s2->fF;
-            s7 = 3u;
-            s2->f14 = 1u;
+            // base and target 6.944, action 3
+            base = float_of(0x40DE38E4u);
+            target = base;
+            follow_up = record->fF;
+            action = 3u;
+            record->f14 = 1u;
         } else if (state == 3u) {
-            // ---- 0x088C14D8 .. 0x088C1644 ----
             const Ptr<Object_088BBED4> object = self->f1C;
-            f20 = call_pointer(game, object->f0->f14, {object}).f0;
+            const float length = call_pointer(game, object->f0->f14, {object}).f0;
             const Ptr<float> entry = func_088DF13C(game, self->f4.f8, self->f4.fC);
-            f21 = *entry;
-            if (f21 < hot::psp_mul(f20, float_of(0x3F000000u))) f21 = f21 + f20;
+            float position = *entry;
+            if (position < hot::psp_mul(length, float_of(0x3F000000u))) position = position + length;
             const u32 answered =
                 call_pointer(game, object->f0->f3C, {object, address_of(local_8)}).v0;
             if (answered == 0u) {
-                bits(local_8) = 0u;  // 0x088C1534, the delay slot of the `beql` at 0x088C1530
+                bits(local_8) = 0u;
                 bits(local_10) = 0u;
                 bits(local_C) = 0u;
             } else {
@@ -351,468 +345,445 @@ GT_FUNCTION(0x088C12B0u, func_088C12B0, Word, (Game &game, Ptr<Object_088BBA00_1
                 call_pointer(game, object->f0->f38, {object, address_of(local_10)});
             }
             const float limit = local_C;
-            if (f21 < limit) {
-                // 0x088C1580
-                f20 = s2->f18;
-                s7 = s2->f12;
-                f21 = s2->f1C;
-                a1 = s2->fF;
+            if (position < limit) {
+                base = record->f18;
+                action = record->f12;
+                target = record->f1C;
+                follow_up = record->fF;
             } else {
                 const float blended = hot::psp_mul(local_10, float_of(0x3F19999Au)) +
                                       hot::psp_mul(limit, float_of(0x3ECCCCCDu));
-                if (f21 < blended) {
-                    // 0x088C15BC
-                    f20 = s2->f18;
-                    s7 = s2->f12;
-                    f21 = s2->f1C;
-                    a1 = s2->fF;
-                } else if (!(f21 < local_8)) {
-                    // 0x088C163C
-                    f20 = s2->f18;
-                    f21 = s2->f1C;
-                    s7 = s2->f12;
-                    a1 = s2->fF;
+                if (position < blended) {
+                    base = record->f18;
+                    action = record->f12;
+                    target = record->f1C;
+                    follow_up = record->fF;
+                } else if (!(position < local_8)) {
+                    base = record->f18;
+                    target = record->f1C;
+                    action = record->f12;
+                    follow_up = record->fF;
                 } else {
-                    // 0x088C15E0..0x088C1644: s2 + 0x14 = 1, then s7 = 1 unless s2's own factor is smaller.
-                    const float global = g_08CE304C;
-                    const float rate = s6->f38;
-                    f20 = rate + global;
-                    s2->f14 = 1u;
-                    s7 = 1u;
-                    if (s2->f18 < f20) {
-                        f20 = s2->f18;
-                        s7 = s2->f12;
-                        s2->f14 = 0u;
+                    // action 1, unless the record's own factor is smaller
+                    const float global_term = g_08CE304C;
+                    const float margin = params->f38;
+                    base = margin + global_term;
+                    record->f14 = 1u;
+                    action = 1u;
+                    if (record->f18 < base) {
+                        base = record->f18;
+                        action = record->f12;
+                        record->f14 = 0u;
                     }
-                    f21 = s2->f1C;
-                    const float sum = global + rate;
-                    if (f21 >= sum) f21 = sum;
-                    a1 = s2->fF;
+                    target = record->f1C;
+                    const float sum = global_term + margin;
+                    if (target >= sum) target = sum;
+                    follow_up = record->fF;
                 }
             }
         } else {
-            // ---- 0x088C1380: neither state 3 nor 4 ----
+            // ---- neither state 3 nor 4 ----
             from_1458 = true;
-            const s32 at_51 = s2->f51;
-            f20 = s2->f18;
-            f21 = s2->f1C;
-            s7 = s2->f12;
-            if (at_51 != -1 && s16(s2->fC) < 0x78 && mode == 0u) {
-                // 0x088C13AC: a1 still holds the signed byte at s2 + 0x51 — both `lbu a1, 0xF(s2)` delay slots
-                // (0x088C13A0, 0x088C13A8) belong to likely branches that leave for 0x088C1458.
-                const Ptr<Object_088C12B0_engine> engine = func_088B29FC(game, self->f0, static_cast<u32>(at_51));
+            const s32 index_51 = record->f51;
+            base = record->f18;
+            target = record->f1C;
+            action = record->f12;
+            if (index_51 != -1 && s16(record->fC) < 0x78 && mode == 0u) {
+                const Ptr<Object_088C12B0_engine> engine = func_088B29FC(game, self->f0, static_cast<u32>(index_51));
                 float speed = 0.0f;
                 if (engine != 0u) speed = engine->fC->f6C4;
                 float limit;
-                if (s2->f96 == 0) {
+                if (record->f96 == 0) {
                     limit = (float_of(0x3F000000u) < arg->f14) ? speed - float_of(0x4031C71Du)
                                                                          : speed - float_of(0x3FB1C71Du);
                 } else {
                     limit = speed - float_of(0x40B1C71Du);
                 }
                 if (limit < float_of(0x41055556u)) limit = float_of(0x41055556u);
-                s7 = 4u;
-                if (limit < f21) f21 = limit;
+                action = 4u;
+                if (limit < target) target = limit;
             }
-            a1 = s2->fF;
+            follow_up = record->fF;
         }
 
-        // ---- 0x088C1648 / 0x088C1458: the byte at s2 + 0xF picks the follow-up ----
+        // ---- the byte at +0xF of the record picks the follow-up ----
         bool direct = false;
-        if ((a1 & 0xFFu) == 2u) {
+        if ((follow_up & 0xFFu) == 2u) {
             if (from_1458) {
-                // 0x088C1468: the only path that replaces f20 here.
-                f20 = (std::fabs(float(arg->f8)) < float_of(0x3FB2B8C2u)) ? float_of(0x415E38E4u)
+                // the only path that replaces the base here
+                base = (std::fabs(float(arg->f8)) < float_of(0x3FB2B8C2u)) ? float_of(0x415E38E4u)
                                                                              : float_of(0x40B1C71Du);
             }
             direct = true;
-        } else if (s2->f6E >= 0x3Cu) {
-            // 0x088C14A8: the same clamp, then the same call as the +0xF == 2 path.
-            if (float_of(0x41B1C71Du) < f20) f20 = float_of(0x41B1C71Du);
+        } else if (record->f6E >= 0x3Cu) {
+            // clamped, then the same call as for a byte of 2
+            if (float_of(0x41B1C71Du) < base) base = float_of(0x41B1C71Du);
             direct = true;
         }
 
         if (direct) {
-            // 0x088C1670: skip the counter clamp entirely (0x088C1684 jumps to 0x088C1BF0).
-            func_088BE83C(game, self, f20, float_of(0xBF000000u));
-            s2->f16 = 0u;
+            // skips the counter clamp
+            func_088BE83C(game, self, base, float_of(0xBF000000u));
+            record->f16 = 0u;
         } else {
-            // ---- 0x088C2230: the jump table at 0x08C89DFC, case = s7, s7 >= 5 falls through the switch ----
-            switch (s7) {
+            // ---- one case for each action ----
+            switch (action) {
             case 0u: {
-                // 0x088C1B78
-                s2->f28 = 1.0f;
-                s2->f16 = 0u;
-                GT_LOCAL(Object_088C50B8, scratch, 0x14u);
-                func_088C50B8(game, &scratch, self->f1C, s2->f10);
-                const u32 base = scratch.f0;
-                const u32 index = s2->f11;
-                // 0x088C1BB4, the `movn a1, v0, v1` in the call's delay slot.
-                const u32 slot = (index != 0u) ? (index - 1u) : (base - 1u);
-                const Ptr<Object_088C12B0_found> found = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), slot);
-                if (found->f0 == 0u) {
-                    // 0x088C1BC8: the sign of the next byte picks whether the byte at s2 + 0x95 is replaced.
-                    const s32 following = found->f1;
-                    if (following > 0) s2->f95 = static_cast<u32>(following);
+                    record->f28 = 1.0f;
+                    record->f16 = 0u;
+                    GT_LOCAL(Object_088C50B8, scratch, 0x14u);
+                    func_088C50B8(game, &scratch, self->f1C, record->f10);
+                    const u32 count = scratch.f0;
+                    const u32 index = record->f11;
+                    const u32 slot = (index != 0u) ? (index - 1u) : (count - 1u);
+                    const Ptr<Object_088C12B0_found> found = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), slot);
+                    if (found->f0 == 0u) {
+                        // the byte at +0x95 is replaced only by a positive next byte
+                        const s32 following = found->f1;
+                        if (following > 0) record->f95 = static_cast<u32>(following);
+                    }
+                    counter = record->f16;
+                    break;
                 }
-                counter = s2->f16;
-                break;
-            }
             case 1u:
             case 2u: {
-                // ---- 0x088C16DC .. 0x088C1B74 ----
-                const float magnitude = std::fabs(float(arg->f8));
-                const float range = s6->f50;
-                bool proceed = false;
-                float proximity = 0.0f;  // $f27
-                if (magnitude < range) {
-                    proximity = (range - magnitude) / range;
-                    proceed = !(proximity <= 0.0f) && s2->f11 != 0u && !(f21 <= f20) &&
-                              arg->f18 == 0u;
-                }
-                if (!proceed) {
-                    f21 = f20;  // 0x088C1704 and friends: the delay slot of every early exit
-                } else {
-                    // 0x088C1748: the two neighbouring entries of the table at word(a0 + 0x1C)
-                    GT_LOCAL(Object_088C50B8, scratch, 0x14u);
-                    func_088C50B8(game, &scratch, self->f1C, s2->f10);
-                    const u32 base = scratch.f0;
-                    const u32 index = s2->f11;
-                    const u32 picked = ((base ^ index) == 0u) ? 0u : index;  // 0x088C1770, `movz a1, zero, v0`
-                    const u32 first = func_088C5324(game, &scratch.f0, picked);
-                    const Ptr<Object_088C12B0_first_slot> first_slot = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), first);
-                    float lower = first_slot->f14;  // $f26
-                    const u32 back = s2->f11 - 1u;
-                    // 0x088C179C, the `movn a1, s0, v0` in the call's delay slot.
-                    const u32 wrapped = (static_cast<s32>(back) < 0) ? (back + base) : back;
-                    const u32 second = func_088C52A0(game, &scratch.f0, wrapped);
-                    const Ptr<Object_088C12B0_second_slot> second_slot = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), second);
-                    const float upper = second_slot->f14;  // $f24
-                    if (lower < upper) {
-                        const Ptr<Object_088BBED4> object = self->f1C;
-                        lower = lower + call_pointer(game, object->f0->f14, {object}).f0;
+                    const float distance = std::fabs(float(arg->f8));
+                    const float range = params->f50;
+                    bool proceed = false;
+                    float proximity = 0.0f;
+                    if (distance < range) {
+                        proximity = (range - distance) / range;
+                        proceed = !(proximity <= 0.0f) && record->f11 != 0u && !(target <= base) &&
+                                  arg->f18 == 0u;
                     }
-                    bool boost = false;
-                    if (!(lower <= upper)) {
-                        const Ptr<float> at = func_088DF13C(game, self->f4.f8, self->f4.fC);
-                        boost = !(*at < upper);
-                    }
-                    if (!boost) {
-                        f21 = f20;
+                    if (!proceed) {
+                        target = base;
                     } else {
-                        const Ptr<float> at = func_088DF13C(game, self->f4.f8, self->f4.fC);
-                        const float position = (*at - upper) / (lower - upper);  // $f0
-                        float weight;  // $f1
-                        if (float_of(0x3F800000u) < position) {
-                            weight = float_of(0x3E99999Au) / float_of(0x3E99999Au);  // 0x088C1868: `div.s $f1, $f3, $f0`, 0.3 / 0.3
-                        } else if (position < float_of(0x3F333333u)) {
-                            weight = 0.0f;
+                        // the two neighbouring entries of the table of the object at +0x1C
+                        GT_LOCAL(Object_088C50B8, scratch, 0x14u);
+                        func_088C50B8(game, &scratch, self->f1C, record->f10);
+                        const u32 count = scratch.f0;
+                        const u32 index = record->f11;
+                        const u32 picked = ((count ^ index) == 0u) ? 0u : index;
+                        const u32 first = func_088C5324(game, &scratch.f0, picked);
+                        const Ptr<Object_088C12B0_first_slot> first_slot = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), first);
+                        float end = first_slot->f14;
+                        const u32 back = record->f11 - 1u;
+                        const u32 wrapped = (static_cast<s32>(back) < 0) ? (back + count) : back;
+                        const u32 second = func_088C52A0(game, &scratch.f0, wrapped);
+                        const Ptr<Object_088C12B0_second_slot> second_slot = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), second);
+                        const float start = second_slot->f14;
+                        if (end < start) {
+                            const Ptr<Object_088BBED4> object = self->f1C;
+                            end = end + call_pointer(game, object->f0->f14, {object}).f0;
+                        }
+                        bool boost = false;
+                        if (!(end <= start)) {
+                            const Ptr<float> at = func_088DF13C(game, self->f4.f8, self->f4.fC);
+                            boost = !(*at < start);
+                        }
+                        if (!boost) {
+                            target = base;
                         } else {
-                            weight = (position - float_of(0x3F333333u)) / float_of(0x3E99999Au);
-                        }
-                        f21 = f20 + hot::psp_mul(hot::psp_mul(weight, proximity), f21 - f20);
-                    }
-                }
-
-                // ---- 0x088C1888: the speed blend ----
-                const Ptr<Object_088C12B0_entry_v2> entry = func_088DF13C(game, self->f4.f8, self->f4.fC);
-                const u32 extra = arg->f18;
-                if (entry->f54 != 0u) {
-                    // 0x088C1910 -> 0x088C1918
-                    if (extra != 0u) f21 = hot::psp_mul(f21, float_of(0x3F733333u));
-                } else if (static_cast<s32>(s2->f16) < static_cast<s32>(s6->f3C) ||
-                           extra != 0u) {  // 0x088C18B4: a set +0x18 word takes the scaling, never the addition
-                    if (extra != 0u) f21 = hot::psp_mul(f21, float_of(0x3F733333u));
-                } else {
-                    // 0x088C18BC
-                    f21 = f21 + s6->f30;
-                    if (s6->f4C != 0u) {
-                        const float travel = std::fabs(float(arg->f8));
-                        const float limit = s6->f50;
-                        if (travel < limit) {
-                            f21 = f21 + hot::psp_mul(s6->f54, limit - travel) / limit;
+                            const Ptr<float> at = func_088DF13C(game, self->f4.f8, self->f4.fC);
+                            const float fraction = (*at - start) / (end - start);
+                            float weight;
+                            if (float_of(0x3F800000u) < fraction) {
+                                weight = float_of(0x3E99999Au) / float_of(0x3E99999Au);  // 0.3 / 0.3
+                            } else if (fraction < float_of(0x3F333333u)) {
+                                weight = 0.0f;
+                            } else {
+                                weight = (fraction - float_of(0x3F333333u)) / float_of(0x3E99999Au);
+                            }
+                            target = base + hot::psp_mul(hot::psp_mul(weight, proximity), target - base);
                         }
                     }
-                }
-                const float gain = f21 - f20;  // $f25
 
-                if (!(gain <= 0.0f) && s6->f97 != 0u) {
-                    // ---- 0x088C194C: the wheel-slip correction ----
-                    const Ptr<Object_088C12B0_engine_v2> engine = func_088B29FC(game, self->f0, self->f4.fC);
-                    const u32 lane = ((engine->f3FC ^ 1u) != 0u ? 1u : 0u) << 1;
-                    const Ptr<Object_088BC000_result> table = pointer_cast<Object_088BC000_result>(self->f4.f4);
-                    const Ptr<Object_088C12B0_wheel0> wheel0 = address_of(table->f70[lane]);
-                    const Ptr<Object_088C12B0_wheel0> wheel1 = address_of(table->f70[lane + 1u]);
-                    const float product0 = hot::psp_mul(wheel0->f58, wheel0->f68);
-                    const float product1 = hot::psp_mul(wheel1->f58, wheel1->f68);
-                    const float spin0 = std::fabs(float(table->f70[lane].f74));
-                    const float spin1 = std::fabs(float(table->f70[lane + 1u].f74));
-                    float slip0 = 0.0f;
-                    float slip1 = 0.0f;
-                    if (0.0f < product0) slip0 = spin0 / product0;
-                    if (0.0f < product1) slip1 = spin1 / product1;
-                    const Ptr<Object_088BB4B8_1> body = self->f14;
-                    const float slip = hot::psp_mul(slip0 + slip1, float_of(0xBF000000u)) + 1.0f;  // $f24
-                    if (slip < body->f258) {
-                        const u32 steps = s6->f97 - 1u;
-                        const float curve = func_089468C0(game, address_of(body->f240), static_cast<float>(steps) / 100.0f);
-                        const float current = body->f258;
-                        float value = curve + hot::psp_mul(slip / current, hot::psp_mul(curve - 1.0f, float_of(0xC0000000u)));
-                        value = hot::psp_mul(curve, value);
-                        f21 = f20 + hot::psp_mul(gain, value);
+                    // ---- the speed blend ----
+                    const Ptr<Object_088C12B0_entry_v2> entry = func_088DF13C(game, self->f4.f8, self->f4.fC);
+                    const u32 extra = arg->f18;
+                    if (entry->f54 != 0u) {
+                        if (extra != 0u) target = hot::psp_mul(target, float_of(0x3F733333u));
+                    } else if (static_cast<s32>(record->f16) < static_cast<s32>(params->f3C) ||
+                               extra != 0u) {  // a set +0x18 word takes the scaling, never the addition
+                        if (extra != 0u) target = hot::psp_mul(target, float_of(0x3F733333u));
+                    } else {
+                        target = target + params->f30;
+                        if (params->f4C != 0u) {
+                            const float travel = std::fabs(float(arg->f8));
+                            const float limit = params->f50;
+                            if (travel < limit) {
+                                target = target + hot::psp_mul(params->f54, limit - travel) / limit;
+                            }
+                        }
                     }
-                }
-                // 0x088C1A84: f12 = f21 on every path here.
-                func_088BE83C(game, self, f21, float_of(0xBF000000u));
+                    const float gain = target - base;
 
-                if (u8(s2->f96) != 0u) {
-                    counter = s2->f16 + 1u;
-                } else {
-                    // 0x088C1AA4: four wheel entries, s2 + 0x96 from their average against the table's value.
-                    float total = 0.0f;
-                    u32 index = 0u;
-                    u32 offset = 0x70u;
-                    do {
-                        const Ptr<Object_088C12B0_node> node = self->f4.f4 + offset;
-                        const u32 value =
-                            func_0894268C(game, self->f4.f0, index, node->fE9);
-                        index += 1u;
-                        offset += 0x118u;
-                        total = total + float_at(game, value);
-                    } while (index != 4u);
-                    const Ptr<Object_088BC000_result> table = pointer_cast<Object_088BC000_result>(self->f4.f4);
-                    float ratio = table->f720 / hot::psp_mul(total, float_of(0x3E800000u));  // 0.25
-                    if (ratio < 0.0f) ratio = -ratio;
-                    if (float_of(0x3F666666u) < ratio) s2->f96 = 5u;
-                    else if (float_of(0x3F000000u) < ratio) s2->f96 = (s7 == 1u) ? 4u : 3u;
-                    counter = s2->f16 + 1u;
+                    if (!(gain <= 0.0f) && params->f97 != 0u) {
+                        // ---- the wheel-slip correction ----
+                        const Ptr<Object_088C12B0_engine_v2> engine = func_088B29FC(game, self->f0, self->f4.fC);
+                        const u32 first_wheel = ((engine->f3FC ^ 1u) != 0u ? 1u : 0u) << 1;
+                        const Ptr<Object_088BC000_result> table = pointer_cast<Object_088BC000_result>(self->f4.f4);
+                        const Ptr<Object_088C12B0_wheel0> wheel0 = address_of(table->f70[first_wheel]);
+                        const Ptr<Object_088C12B0_wheel0> wheel1 = address_of(table->f70[first_wheel + 1u]);
+                        const float product0 = hot::psp_mul(wheel0->f58, wheel0->f68);
+                        const float product1 = hot::psp_mul(wheel1->f58, wheel1->f68);
+                        const float spin0 = std::fabs(float(table->f70[first_wheel].f74));
+                        const float spin1 = std::fabs(float(table->f70[first_wheel + 1u].f74));
+                        float slip0 = 0.0f;
+                        float slip1 = 0.0f;
+                        if (0.0f < product0) slip0 = spin0 / product0;
+                        if (0.0f < product1) slip1 = spin1 / product1;
+                        const Ptr<Object_088BB4B8_1> body = self->f14;
+                        const float slip = hot::psp_mul(slip0 + slip1, float_of(0xBF000000u)) + 1.0f;
+                        if (slip < body->f258) {
+                            const u32 steps = params->f97 - 1u;
+                            const float curve = func_089468C0(game, address_of(body->f240), static_cast<float>(steps) / 100.0f);
+                            const float threshold = body->f258;
+                            const float raised = curve + hot::psp_mul(slip / threshold, hot::psp_mul(curve - 1.0f, float_of(0xC0000000u)));
+                            const float share = hot::psp_mul(curve, raised);
+                            target = base + hot::psp_mul(gain, share);
+                        }
+                    }
+                    func_088BE83C(game, self, target, float_of(0xBF000000u));
+
+                    if (u8(record->f96) != 0u) {
+                        counter = record->f16 + 1u;
+                    } else {
+                        // four wheel entries: the byte at +0x96 comes from the table's value against their average
+                        float total = 0.0f;
+                        u32 index = 0u;
+                        u32 offset = 0x70u;
+                        do {
+                            const Ptr<Object_088C12B0_node> node = self->f4.f4 + offset;
+                            const u32 value =
+                                func_0894268C(game, self->f4.f0, index, node->fE9);
+                            index += 1u;
+                            offset += 0x118u;
+                            total = total + float_at(game, value);
+                        } while (index != 4u);
+                        const Ptr<Object_088BC000_result> table = pointer_cast<Object_088BC000_result>(self->f4.f4);
+                        float ratio = table->f720 / hot::psp_mul(total, float_of(0x3E800000u));  // 0.25
+                        if (ratio < 0.0f) ratio = -ratio;
+                        if (float_of(0x3F666666u) < ratio) record->f96 = 5u;
+                        else if (float_of(0x3F000000u) < ratio) record->f96 = (action == 1u) ? 4u : 3u;
+                        counter = record->f16 + 1u;
+                    }
+                    record->f16 = counter;
+                    break;
                 }
-                s2->f16 = counter;
-                break;
-            }
             case 3u: {
-                // 0x088C168C
-                func_088BE83C(game, self, f21, float_of(0xC0000000u));
-                s2->f16 = 0u;
-                counter = 0u;  // 0x088C16A4, the `v1 = 0` before the jump
-                break;
-            }
+                    func_088BE83C(game, self, target, float_of(0xC0000000u));
+                    record->f16 = 0u;
+                    counter = 0u;
+                    break;
+                }
             case 4u: {
-                // 0x088C16B0
-                func_088BE83C(game, self, f21, float_of(0xBF800000u));
-                counter = s2->f16 + 1u;
-                s2->f16 = counter;
-                break;
-            }
+                    func_088BE83C(game, self, target, float_of(0xBF800000u));
+                    counter = record->f16 + 1u;
+                    record->f16 = counter;
+                    break;
+                }
             default:
-                // 0x088C2230: s7 >= 5 skips the jump table and only keeps the counter.
-                counter = s2->f16;
+                // any other action only keeps the counter
+                counter = record->f16;
                 break;
             }
-            // ---- 0x088C1BD8: the counter clamp ----
-            if ((counter & 0xFFFFu) >= 0x1771u) s2->f16 = 0x1770u;
+            // ---- the counter clamp ----
+            if ((counter & 0xFFFFu) >= 0x1771u) record->f16 = 0x1770u;
         }
 
-        // ---- 0x088C1BF0 ----
-        s2->f28 = hot::psp_mul(s2->f28, entry_factor);
+        record->f28 = hot::psp_mul(record->f28, factor_in);
 
-        // ---- 0x088C1BFC ----
-        if (s6->f97 != 0u) {
-            const u32 steps = s6->f97 - 1u;
-            s2->fA8 = func_089468C0(game, address_of(self->f14->f24C), static_cast<float>(steps) / 100.0f);
+        if (params->f97 != 0u) {
+            const u32 steps = params->f97 - 1u;
+            record->fA8 = func_089468C0(game, address_of(self->f14->f24C), static_cast<float>(steps) / 100.0f);
         }
-        // ---- 0x088C1C34: five gates, then the "extend" block ----
+        // ---- five gates, then the "extend" block ----
         bool extend = false;
-        if (s2->fF == 0u && s2->f6D == 0u &&
-            s2->f20 == 0.0f && u8(s2->f96) != 0u &&
-            ((s2->f10 - 3u) & 0xFFu) >= 2u) {
+        if (record->fF == 0u && record->f6D == 0u &&
+            record->f20 == 0.0f && u8(record->f96) != 0u &&
+            ((record->f10 - 3u) & 0xFFu) >= 2u) {
             extend = true;
         }
         if (extend) {
-            // 0x088C1C70
             const u32 result = func_088C4A08(game, self);
-            // 0x088C1C88 uses the unsigned conversion (`bgez` + the srl trick), so the value is (float)(u32)result.
+            // the result is converted as unsigned
             float limit = float_of(0x41200000u);  // 10.0
             if (result != 0u) {
                 limit = hot::psp_mul(hot::psp_mul(static_cast<float>(result), float_of(0x3C23D70Au)), float_of(0x41200000u)) +
                         float_of(0x41200000u);
             }
-            const u32 at_12 = s2->f12;
-            if (at_12 == 2u) {
-                // 0x088C1CDC
-                const float held = s2->f5C;
+            const u32 selector = record->f12;
+            if (selector == 2u) {
+                const float held = record->f5C;
                 if (!(float_of(0x40A00000u) <= held)) {
                     const s32 bound = gt::trunc_word(limit + hot::psp_mul(held, float_of(0x41F00000u)));
-                    if (!(static_cast<s32>(s2->f4B) < bound)) {
-                        const u32 at_10 = s2->f10;
-                        if (at_10 == 1u) func_088BF978(game, 6u, 0u, self);
-                        else if (at_10 == 6u) func_088BF978(game, 2u, 0u, self);  // 0x088C1D38: a0 = 2
+                    if (!(static_cast<s32>(record->f4B) < bound)) {
+                        const u32 current_state = record->f10;
+                        if (current_state == 1u) func_088BF978(game, 6u, 0u, self);
+                        else if (current_state == 6u) func_088BF978(game, 2u, 0u, self);
                     }
                 }
-            } else if (at_12 == 1u) {
-                // 0x088C1D44
-                const float held = s2->f58;
+            } else if (selector == 1u) {
+                const float held = record->f58;
                 if (held < float_of(0x40A00000u)) {
                     const s32 bound = gt::trunc_word(limit + hot::psp_mul(held, float_of(0x41F00000u)));
-                    if (!(static_cast<s32>(s2->f4A) < bound)) {
-                        const u32 at_10 = s2->f10;
-                        if (at_10 == 2u) func_088BF978(game, 6u, 0u, self);
-                        else if (at_10 == 6u) func_088BF978(game, 1u, 0u, self);
+                    if (!(static_cast<s32>(record->f4A) < bound)) {
+                        const u32 current_state = record->f10;
+                        if (current_state == 2u) func_088BF978(game, 6u, 0u, self);
+                        else if (current_state == 6u) func_088BF978(game, 1u, 0u, self);
                     }
                 }
             }
         }
 
-        // ---- 0x088C1DBC ----
         {
-            const s32 divided = static_cast<s32>(s2->f8) / 3;  // 0x088C1DC4: the 0x55555556 multiply
+            const s32 divided = static_cast<s32>(record->f8) / 3;
             const u32 result = func_088DA1C8(game, self->f4.f8, self->f4.fC);
             const u32 threshold = (result + 1u) * 100u + 0x1388u;
             if (static_cast<s32>(threshold) < divided) func_088BFA4C(game, self, mode);
         }
     } else {
-        // ---- 0x088C1E1C .. 0x088C1E58: the short path (word(a1 + 0xC) == -1 fills s2 + 0x3A) ----
+        // ---- the short path (a word of -1 at +0xC also sets +0x3A of the record) ----
         if (arg->fC == 0xFFFFFFFFu) {
-            s2->f3A = 1u;
-            s2->f28 = 1.0f;
+            record->f3A = 1u;
+            record->f28 = 1.0f;
         } else {
-            s2->f28 = 0.0f;
+            record->f28 = 0.0f;
         }
-        if (arg->f10 == 0u) s2->f2C = 0.0f;
-        else s2->f2C = 1.0f;
-        s2->f16 = 0u;
+        if (arg->f10 == 0u) record->f2C = 0.0f;
+        else record->f2C = 1.0f;
+        record->f16 = 0u;
     }
 
-    // ---- 0x088C1E5C: blend the two factors, then the rate damping ----
-    if (!(blend <= 0.0f)) {  // 0x088C1E60: `c.le.s $f22, $f1` then `bc1tl`, so only f22 <= 0 leaves here
+    // ---- blend the two factors, then the rate damping ----
+    if (!(blend <= 0.0f)) {
         if (self->f4.f4->f5F8 >= 2u) {
-            const float t = blend - 1.0f;  // $f13
-            float keep = 1.0f - hot::psp_mul(t, s6->f18);
+            const float over = blend - 1.0f;
+            float keep = 1.0f - hot::psp_mul(over, params->f18);
             if (keep < 0.0f) keep = 0.0f;
-            s2->f28 = hot::psp_mul(keep, s2->f28);
-            const float rise = hot::psp_mul(t, s6->f1C) + s2->f2C;
-            s2->f2C = rise;
-            if (1.0f < rise) s2->f2C = 1.0f;
+            record->f28 = hot::psp_mul(keep, record->f28);
+            const float rise = hot::psp_mul(over, params->f1C) + record->f2C;
+            record->f2C = rise;
+            if (1.0f < rise) record->f2C = 1.0f;
         }
     }
 
-    // ---- 0x088C1EE0: the timer / recovery states ----
-    const u32 timer_state = s2->fA5;
+    // ---- the timer / recovery states ----
+    const u32 timer_state = record->fA5;
     if (timer_state == 5u) {
-        const u32 value = s2->fA7;
+        const u32 value = record->fA7;
         const bool instant = (value ^ 0xFFu) < 1u;
         float rate = float_of(0x41B1C71Du);  // 22.22
         if (!instant) rate = hot::psp_mul(static_cast<float>(value), float_of(0x3E8E38E4u));
-        float scale = 1.0f;  // $f20
-        const u32 held = s2->f52;
+        float scale = 1.0f;
+        const u32 held = record->f52;
         if (held != 0u) {
             if (!instant) {
-                s2->f52 = held - 1u;
+                record->f52 = held - 1u;
             } else {
-                // 0x088C1F5C
                 const Ptr<Object_088BC000_result> body = pointer_cast<Object_088BC000_result>(self->f4.f4);
                 rate = body->f6C4 - float_of(0x3E8E38E4u);
                 if (held < 0x1Eu) scale = hot::psp_mul(static_cast<float>(held), float_of(0x3D08AB7Cu));
-                s2->f52 = held - 1u;
+                record->f52 = held - 1u;
             }
         }
-        const float answered = func_088BCB80(game, s5, 0u, rate);
+        const float answered = func_088BCB80(game, part, 0u, rate);
         const float bounded = hot::psp_mul(scale, answered);
-        if (bounded < s2->f28) s2->f28 = bounded;
-    } else if (timer_state == 6u || s2->f6F != 0u) {
+        if (bounded < record->f28) record->f28 = bounded;
+    } else if (timer_state == 6u || record->f6F != 0u) {
         func_088BD0C4(game, self, 0.0f);
     }
 
-    // ---- 0x088C1FE4: only two kinds of caller continue, and only with the block free ----
+    // ---- only two kinds of caller continue, and only with the block free ----
     const u32 kind = func_088B1A0C(game, self->f0);
     if (!(kind - 2u < 2u)) {
-        return 0u;  // 0x088C2274 with v0 = the `sltiu` answer
+        return 0u;
     }
     const Ptr<CarRecord> block = self->f4.f0;
     if (block->f270.f0 != 0u) {
         return block;
     }
     if (arg->f1C == 0u || arg->fC != 1u) {
-        const u32 bits = s2->f2 & ~0x100u;  // 0x088C2224, `ins v0, zero, 8, 1`
-        s2->f2 = bits;
-        return bits;
+        const u32 cleared = record->f2 & ~0x100u;
+        record->f2 = cleared;
+        return cleared;
     }
 
-    // ---- 0x088C2028: bit 8 of the halfword at s2 + 2 tracks the stability test ----
-    const u32 tag = s2->f2;
+    // ---- bit 8 of the halfword at +2 of the record tracks the stability test ----
+    const u32 tag = record->f2;
     const Ptr<Object_088BC000_result> body = pointer_cast<Object_088BC000_result>(self->f4.f4);
-    bool flag = ((tag >> 8) & 1u) != 0u;  // 0x088C2040, `ext s0, v0, 8, 1` in the delay slot: always taken
-    float f20b = body->f70[2u].f3C;
+    bool flag = ((tag >> 8) & 1u) != 0u;
+    float least = body->f70[2u].f3C;
     const float other = body->f70[3u].f3C;
-    if (!(f20b < other)) f20b = other;  // 0x088C2044
+    if (!(least < other)) least = other;
     local_4 = body->f704;
     local_0 = body->f6D8;
     const float measured = func_0893C60C(game, &local_4, &local_0);
-    const float magnitude = std::fabs(measured);  // $f2
+    const float magnitude = std::fabs(measured);
 
-    const bool guard = (float_of(0xBECCCCCDu) <= f20b) || (magnitude <= float_of(0x3E32B8C2u));
-    float f4 = s2->f28;  // $f4, the running value of the field (0x088C20A0 / 0x088C20F8 / 0x088C2114)
+    const bool guard = (float_of(0xBECCCCCDu) <= least) || (magnitude <= float_of(0x3E32B8C2u));
+    float factor = record->f28;  // the running value of the field
     if (!guard || flag) {
-        // ---- 0x088C20A8: the damping ----
+        // ---- the damping ----
         const Ptr<Object_088BC000_result> rate_body = pointer_cast<Object_088BC000_result>(self->f4.f4);
         const float wheel_rate = rate_body->f520;
-        const float push = hot::psp_mul(wheel_rate, rate_body->f6F8);  // $f1
+        const float push = hot::psp_mul(wheel_rate, rate_body->f6F8);
         bool damp = false;
-        if (f20b < float_of(0xBD4CCCCDu)) damp = true;
+        if (least < float_of(0xBD4CCCCDu)) damp = true;
         else if (float_of(0x3E860A92u) <= magnitude) damp = true;
         else {
-            // 0x088C20EC: the branch's delay slot (`addu s0, zero, zero`) belongs to the branch, so a `push` that
-            // is not negative leaves the flag at 0 all the way to 0x088C2210.
+            // a `push` that is not negative clears the flag
             damp = push < 0.0f;
             if (!damp) flag = false;
         }
         if (damp) {
-            if (f20b < float_of(0xBECCCCCDu)) {
-                f4 = f4 - (float_of(0xBECCCCCDu) - f20b);
-                s2->f28 = f4;
+            if (least < float_of(0xBECCCCCDu)) {
+                factor = factor - (float_of(0xBECCCCCDu) - least);
+                record->f28 = factor;
             }
-            // 0x088C2128: the average of the two sensor values, damped by the first threshold
+            // the average of the two sensor values, damped by the first threshold
             const Ptr<Object_088BC000_result> body2 = pointer_cast<Object_088BC000_result>(self->f4.f4);
             const float average =
                 std::fabs(hot::psp_mul(body2->f70[2u].f24 + body2->f70[3u].f24, float_of(0x3F000000u)));
             if (float_of(0x3E32B8C2u) < average) {
-                f4 = f4 - (average - float_of(0x3E32B8C2u)) / float_of(0x3DB2B8C2u);
-                s2->f28 = f4;
+                factor = factor - (average - float_of(0x3E32B8C2u)) / float_of(0x3DB2B8C2u);
+                record->f28 = factor;
             }
-            const float gain = body2->f6F8;
-            const float signed_push = hot::psp_mul(gain, body2->f520);
-            flag = true;  // 0x088C219C, the delay slot of `bc1f`
+            const float turn = body2->f6F8;
+            const float signed_push = hot::psp_mul(turn, body2->f520);
+            flag = true;
             if (signed_push < 0.0f) {
-                float speed = gain;
-                if (speed < 0.0f) speed = -speed;
-                const float excess = speed - float_of(0x3DB2B8C2u);
-                flag = true;  // 0x088C21CC
+                float size = turn;
+                if (size < 0.0f) size = -size;
+                const float excess = size - float_of(0x3DB2B8C2u);
+                flag = true;
                 if (excess > 0.0f) {
-                    f4 = f4 - excess / float_of(0x3E32B8C2u);
-                    s2->f28 = f4;
+                    factor = factor - excess / float_of(0x3E32B8C2u);
+                    record->f28 = factor;
                 }
             }
         }
     }
 
-    // ---- 0x088C21DC: clamp the value into [0, 1] (both stores are delay slots of likely branches, so each
-    // one runs only with its branch: 0x088C21F8 when 1 < f4, 0x088C220C when f4 < 0) ----
-    if (1.0f < f4) {
-        f4 = 1.0f;  // 0x088C21F4, `mov.s $f4, $f0` with $f0 = the 1.0 loaded at 0x088C21DC
-        s2->f28 = 1.0f;
+    // ---- clamp the value into [0, 1] ----
+    if (1.0f < factor) {
+        factor = 1.0f;
+        record->f28 = 1.0f;
     }
-    if (f4 < 0.0f) s2->f28 = 0.0f;
-    u32 bits = s2->f2;
-    if (flag) bits |= 0x100u;  // 0x088C2218
-    else bits &= ~0x100u;      // 0x088C2224
-    s2->f2 = bits;
-    return bits;
+    if (factor < 0.0f) record->f28 = 0.0f;
+    u32 updated = record->f2;
+    if (flag) updated |= 0x100u;
+    else updated &= ~0x100u;
+    record->f2 = updated;
+    return updated;
 }
 
 // Forwards with the third argument cut to a byte.
-GT_FUNCTION(0x088C22C0u, func_088C22C0, Word, (Game &game, Ptr<Object_088BBA00_1> a0, Ptr<Object_088C12B0_1> a1, u32 a2, float f0, float f1)) {
-    const u32 next_a2 = a2 & (0xFFu);
-    return func_088C12B0(game, a0, a1, next_a2, f0, f1);
+GT_FUNCTION(0x088C22C0u, func_088C22C0, Word, (Game &game, Ptr<Object_088BBA00_1> self, Ptr<Object_088C12B0_1> arg, u32 value, float first, float second)) {
+    const u32 low_byte = value & 0xFFu;
+    return func_088C12B0(game, self, arg, low_byte, first, second);
 }
 
 // func_08837498 with other constants:
@@ -994,8 +965,8 @@ GT_FUNCTION(0x088C2A9Cu, func_088C2A9C, Void, (Game &game, Ptr<Object_088BBA00_1
     }
 }
 
-GT_FUNCTION(0x088C2E18u, func_088C2E18, Void, (Game &game, Ptr<Object_088BBA00_1> a0)) {
-    func_088C2A9C(game, a0);
+GT_FUNCTION(0x088C2E18u, func_088C2E18, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
+    func_088C2A9C(game, self);
 }
 
 // func_088C3088(this, other): unless the byte (other[2]->[3]) says kind 4 (v0 = other[2], v1 = 4): func_088C2E18(other); when other[9]->[2] > 0 also
@@ -1020,23 +991,20 @@ GT_FUNCTION(0x088C3088u, func_088C3088, Word, (Game &game, Ptr<u32>, Ptr<Object_
     return func_088BCA94(game, other);
 }
 
-// func_088C3118(unused, obj, out): float result f0 = f20 and *out = f21 - f20 (when out is set). With obj->+0x24 (path), +0x1C
-// (a), +0x18 (b), obj->+4 (world), obj->+8 / +0xC and the parameter block at obj + 4 all set: f21 = block->+4->+0x6C4 and, when
-// one of the path bytes +0xF / +0x6D / +0xA5 is set, f20 = world->+0x1360. Otherwise f20 = path->+0x18 and for kind byte
-// +0x12 of 3 or 4 a walk over the path's stretches (func_088C50B8 / 088C5324 / 088C50C4 on a frame list, func_088B1A0C,
-// func_088BD288, func_088BD23C, func_08B49D7C) lowers f20 to min(f20, f12) with f12 the position reached, f20 + ...
-// for other kinds the stretch ends (func_088C52A0, func_088DF13C) interpolate f20 += ratio * (path->+0x1C - path->+0x18).
-// Zero when any pointer is missing.
+// Returns how far along the path `obj` has reached and writes to `out`, when it is set, the total minus that. With the path,
+// the list, the geometry, the world, the parameter block and its two pointers all set, the total is block->f6C4. When one of
+// the path bytes fF / f6D / fA5 is set, the result is world->f1360. Otherwise it starts at path->f18: for kinds 3 and 4 a
+// walk over the path's stretches finds a position and the result is the smaller of the two; for other kinds the ends of the
+// stretch before the selected one are used to add a part of path->f1C - path->f18. Zero when any pointer is missing.
 GT_FUNCTION(0x088C3118u, func_088C3118, Float, (Game &game, Ptr<u32>, Ptr<Object_088C3118_1> obj, Ptr<float> out)) {
-    Ptr<Object_08865F04_2> answer = 0u;
     GT_FRAME(0x60u);
     const Ptr<Object_088BC9A8> params = address_of(obj->f4);
     const Ptr<Object_088C3118_path> path = obj->f24;
     const u32 list = obj->f1C;
-    const Ptr<Object_088BB664_1> second = obj->f18;
-    float f20 = 0.0f;
-    float f21 = 0.0f;
-    bool usable = path != 0u && list != 0u && second != 0u;
+    const Ptr<Object_088BB664_1> geometry = obj->f18;
+    float reached = 0.0f;
+    float total = 0.0f;
+    bool usable = path != 0u && list != 0u && geometry != 0u;
     Ptr<Object_088C3118_world> world = 0u;
     Ptr<Object_088BC31C_scale_object> block = 0u;
     if (usable) {
@@ -1048,11 +1016,11 @@ GT_FUNCTION(0x088C3118u, func_088C3118, Float, (Game &game, Ptr<u32>, Ptr<Object
         usable = block != 0u;
     }
     if (usable) {
-        answer = params->f8;
-        usable = answer != 0u;
+        const Ptr<Object_08865F04_2> entries = params->f8;
+        usable = entries != 0u;
     }
     if (usable) {
-        f21 = block->f6C4;
+        total = block->f6C4;
         u32 flag = path->fF;
         bool plain = flag != 0u;
         if (!plain) {
@@ -1065,10 +1033,10 @@ GT_FUNCTION(0x088C3118u, func_088C3118, Float, (Game &game, Ptr<u32>, Ptr<Object
             }
         }
         if (plain) {
-            f20 = world->f1360;
+            reached = world->f1360;
         } else {
             const u32 kind = path->f12;
-            f20 = path->f18;
+            reached = path->f18;
             const bool walk = ((kind - 3u) & 0xFFu) < 2u;
             GT_LOCAL(Object_088C50B8, scratch, 0u);
             if (walk) {
@@ -1077,95 +1045,96 @@ GT_FUNCTION(0x088C3118u, func_088C3118, Float, (Game &game, Ptr<u32>, Ptr<Object
                 if ((scratch.f0 ^ selector) == 0u) selector = 0u;
                 const u32 cursor = func_088C5324(game, &scratch.f0, selector);
                 const Ptr<Object_088C3118_first> first = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), cursor);
-                f20 = first->f4;
-                f20 = f20 - params->f4->f10;
+                const float first_value = first->f4;
+                const float first_delta = first_value - params->f4->f10;
                 const Ptr<Object_088C3118_again> again = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), cursor);
-                float f12 = again->f8;
-                f20 = hot::psp_mul(f20, f20);
-                f12 = f12 - params->f4->f14;
-                f12 = hot::psp_mul(f12, f12);
-                float f23 = func_08B49D7C(game, f20 + f12);
-                const float f26 = path->f1C;
-                if (!(0.0f < f23)) {
-                    f12 = f26;
+                const float second_value = again->f8;
+                const float first_squared = hot::psp_mul(first_delta, first_delta);
+                const float second_delta = second_value - params->f4->f14;
+                float left = func_08B49D7C(game, first_squared + hot::psp_mul(second_delta, second_delta));
+                const float end = path->f1C;
+                float found;
+                if (!(0.0f < left)) {
+                    found = end;
                 } else {
-                    const float f27 = 0.0f;
-                    float f24 = f26;
-                    const float f25 = std::bit_cast<float>(0x4031C71Du);
+                    const float zero = 0.0f;
+                    float mark = end;
+                    const float spacing = std::bit_cast<float>(0x4031C71Du);
                     for (;;) {
-                        const Ptr<Object_088BD288> previous = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), cursor);
-                        const float f22 = f24 + f25;
+                        const Ptr<Object_088BD288> holder = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), cursor);
+                        const float next_mark = mark + spacing;
                         const Ptr<Object_088984E4> owner = obj->f0;
-                        const Ptr<Object_088BB4B8_1> extra = obj->f14;
-                        const u32 what = func_088B1A0C(game, owner);
-                        const u32 t0 = what == 2u ? 1u : (what == 3u ? 2u : 0u);
-                        f20 = func_088BD288(game, previous, params, second, extra, t0, f22, f24);
+                        const Ptr<Object_088BB4B8_1> density_record = obj->f14;
+                        const u32 code = func_088B1A0C(game, owner);
+                        const u32 mode = code == 2u ? 1u : (code == 3u ? 2u : 0u);
+                        const float scale = func_088BD288(game, holder, params, geometry, density_record, mode, next_mark, mark);
                         const u32 item = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), cursor);
-                        const float f0 = func_088BD23C(game, item, f20);
-                        if (f0 < f23) {
-                            f23 = f23 - f0;
-                            const bool more = f27 < f23;
-                            f24 = f22;
+                        const float length = func_088BD23C(game, item, scale);
+                        if (length < left) {
+                            left = left - length;
+                            const bool more = zero < left;
+                            mark = next_mark;
                             if (more) continue;
-                            f12 = f26;
+                            found = end;
                             break;
                         }
-                        f12 = f22;
-                        if (0.0f < f0) f12 = f24 + hot::psp_mul(f23, f25) / f0;
+                        found = next_mark;
+                        if (0.0f < length) found = mark + hot::psp_mul(left, spacing) / length;
                         break;
                     }
                 }
-                f20 = path->f18;
-                if (!(f20 < f12)) f20 = f12;
-            } else if (f20 < path->f1C) {
+                reached = path->f18;
+                if (!(reached < found)) reached = found;
+            } else if (reached < path->f1C) {
                 func_088C50B8(game, &scratch, list, path->f10);
-                u32 s0 = scratch.f0;
+                const u32 count = scratch.f0;
                 u32 selector = path->f11;
-                if ((s0 ^ selector) == 0u) selector = 0u;
+                if ((count ^ selector) == 0u) selector = 0u;
                 const u32 cursor = func_088C5324(game, &scratch.f0, selector);
                 const Ptr<Object_088C3118_first_v2> first = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), cursor);
-                u32 previous_index = path->f11;
-                float f23 = first->f14;
-                previous_index -= 1u;
+                const u32 selected = path->f11;
+                float upper = first->f14;
+                const u32 previous_index = selected - 1u;
                 const bool negative = signed_of(previous_index) < 0;
-                s0 += previous_index;
-                const u32 wrapped = func_088C52A0(game, &scratch.f0, negative ? s0 : previous_index);
+                const u32 from_end = count + previous_index;
+                const u32 wrapped = func_088C52A0(game, &scratch.f0, negative ? from_end : previous_index);
                 const Ptr<Object_088C3118_last> last = func_088C50C4(game, pointer_cast<Object_088C50C4>(&scratch), wrapped);
-                const float f22 = last->f14;
-                if (f23 < f22) {
-                    const float answer_2 = call_virtual(game, list, 0x14u, {list}).f0;
-                    f23 = f23 + answer_2;
+                const float lower = last->f14;
+                if (upper < lower) {
+                    const float wrap_length = call_virtual(game, list, 0x14u, {list}).f0;
+                    upper = upper + wrap_length;
                 }
-                bool adjust = !(f23 <= f22);
+                bool adjust = !(upper <= lower);
                 if (adjust) {
                     const Ptr<float> entry = func_088DF13C(game, params->f8, params->fC);
-                    if (*entry < f22) adjust = false;
+                    if (*entry < lower) adjust = false;
                 }
                 if (adjust) {
                     const Ptr<float> entry = func_088DF13C(game, params->f8, params->fC);
-                    const float span = f23 - f22;
+                    const float span = upper - lower;
                     const float one = 1.0f;
-                    float ratio = *entry - f22;
-                    float f3 = std::bit_cast<float>(0x3E99999Au);
-                    ratio = ratio / span;
-                    float f2 = 0.0f;
+                    const float offset = *entry - lower;
+                    float above = std::bit_cast<float>(0x3E99999Au);
+                    const float ratio = offset / span;
+                    float weight = 0.0f;
                     bool scale = true;
                     if (!(one < ratio)) {
                         const float seven_tenths = std::bit_cast<float>(0x3F333333u);
                         if (ratio < seven_tenths) scale = false;
-                        else f3 = ratio - seven_tenths;
+                        else above = ratio - seven_tenths;
                     }
-                    if (scale) f2 = f3 / std::bit_cast<float>(0x3E99999Au);
-                    const float f0 = path->f1C - path->f18;
-                    f20 = f20 + hot::psp_mul(f2, f0);
+                    // from 0 at seven tenths of the stretch to 1 at its end
+                    if (scale) weight = above / std::bit_cast<float>(0x3E99999Au);
+                    const float range = path->f1C - path->f18;
+                    reached = reached + hot::psp_mul(weight, range);
                 }
             }
         }
     } else {
-        f21 = f20;
+        total = reached;
     }
-    if (out != 0u) *out = f21 - f20;
-    return f20;
+    if (out != 0u) *out = total - reached;
+    return reached;
 }
 
 // func_088C36E4(state): +0x24's byte +0x50 = how many cars precede this one in the chain (func_088B29FC from
@@ -1197,8 +1166,8 @@ GT_FUNCTION(0x088C36E4u, func_088C36E4, Void, (Game &game, Ptr<Object_088BBB98> 
 
 // func_088C37C0(this): resets this->ptr24's tracking state (ids to 0xFF, distances to 1000.0f,
 // counters cleared).
-GT_FUNCTION(0x088C37C0u, func_088C37C0, Void, (Game &game, Ptr<Object_088C37C0> a0)) {
-    const Ptr<Object_088C37C0_q> q = a0->f24;
+GT_FUNCTION(0x088C37C0u, func_088C37C0, Void, (Game &game, Ptr<Object_088C37C0> self)) {
+    const Ptr<Object_088C37C0_q> q = self->f24;
     constexpr u32 kThousand = 0x447A0000u;  // 1000.0f
     q->fA1 = 0xFFu;
     q->f9C = kThousand;
@@ -1217,9 +1186,9 @@ GT_FUNCTION(0x088C37C0u, func_088C37C0, Void, (Game &game, Ptr<Object_088C37C0> 
 
 // func_088C3808(a, b) -> |(b.x - a.x) * a.dx + (b.y - a.y) * a.dy|: b's distance along a's direction
 // (positions at +0x10/+0x14 and direction at +0x1C/+0x20 of each ptr8).
-GT_FUNCTION(0x088C3808u, func_088C3808, Float, (Game &game, Ptr<Object_088BBB98> a0, Ptr<Object_088BBB98> a1)) {
-    const Ptr<Object_088B476C_pointer> a = a0->f8;
-    const Ptr<Object_088B476C_pointer> b = a1->f8;
+GT_FUNCTION(0x088C3808u, func_088C3808, Float, (Game &game, Ptr<Object_088BBB98> self, Ptr<Object_088BBB98> object)) {
+    const Ptr<Object_088B476C_pointer> a = self->f8;
+    const Ptr<Object_088B476C_pointer> b = object->f8;
     float dx = b->f10 - a->f10;
     float dy = b->f14 - a->f14;
     dy = dy * a->f20;
@@ -1231,10 +1200,10 @@ GT_FUNCTION(0x088C3808u, func_088C3808, Float, (Game &game, Ptr<Object_088BBB98>
 
 // func_088C3858(this, other): keeps the nearest — when func_088C3808(this, other) is below
 // this->ptr24's float at +0x98, stores it there and other's id byte (+0x10) at +0xA0.
-GT_FUNCTION(0x088C3858u, func_088C3858, Void, (Game &game, Ptr<Object_088BBB98> a0, Ptr<Object_088BBB98> other)) {
-    const Ptr<Object_088C38AC_2> best = a0->f24;
+GT_FUNCTION(0x088C3858u, func_088C3858, Void, (Game &game, Ptr<Object_088BBB98> self, Ptr<Object_088BBB98> other)) {
+    const Ptr<Object_088C38AC_2> best = self->f24;
     GT_FRAME(0x10u);
-    const float distance = func_088C3808(game, a0, other);
+    const float distance = func_088C3808(game, self, other);
     if (distance < best->f98) {
         best->f98 = distance;
         best->fA0 = static_cast<u8>(other->f10);

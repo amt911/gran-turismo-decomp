@@ -229,10 +229,10 @@ GT_FUNCTION(0x08A7B770u, func_08A7B770, Word, (Game &game, Ptr<Object_08A7B42C> 
 
 // Resolves a target (0x08A7C3A4) and sends it a pair through 0x08C2045C: mode 1 takes the first part from virtual +0x5C
 // of the object in `source` and an empty second part; mode 2 takes the second part from `source` + 4.
-GT_FUNCTION(0x08A7C6D4u, Module_defineStatic, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A7C6D4_3> source)) {
+GT_FUNCTION(0x08A7C6D4u, Module_defineStatic, Word, (Game &game, u32, u32 target_reference, u32 mode, Ptr<Object_08A7C6D4_3> source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, target_holder, 0x10u);
-    func_08A7C3A4(game, &target_holder, a1);
+    func_08A7C3A4(game, &target_holder, target_reference);
     if (mode == 1u) {
         const Ptr<Object_08808D54> target = target_holder;
         check_object_098(game.rt, game.ctx, target, text_08CB1360);
@@ -266,10 +266,10 @@ GT_FUNCTION(0x08A7C6D4u, Module_defineStatic, Word, (Game &game, u32, u32 a1, u3
 
 // Resolves a target (0x08A7C3A4) and applies a value to it: mode 1 hands `source` itself to 0x08A7CCB8; mode 2 hands the
 // name (virtual +0x5C) of the object in `source` and the value at `source` + 4 to 0x08A7CB20.
-GT_FUNCTION(0x08A7CD30u, Module_defineClass, Word, (Game &game, u32, u32 a1, u32 mode, Ptr<Object_08A7CD30_3> source)) {
+GT_FUNCTION(0x08A7CD30u, Module_defineClass, Word, (Game &game, u32, u32 target_reference, u32 mode, Ptr<Object_08A7CD30_3> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, target_holder, 0xCu);
-    func_08A7C3A4(game, &target_holder, a1);
+    func_08A7C3A4(game, &target_holder, target_reference);
     if (mode == 1u) {
         const Ptr<Object_08808D54> target = target_holder;
         GT_LOCAL(Object_08A7CCB8_1, value, 8u);

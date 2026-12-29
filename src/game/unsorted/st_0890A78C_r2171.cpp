@@ -73,10 +73,10 @@ using namespace st_0890A78C_r2171;
 
 // Counted-pointer constructor of a 0x14C-byte object: retains the counted body of the {block, body} pair (t1),
 // allocates and fills the object from a0 (+0x40), a1 (four words at +0x44, counted ones at +4/+0xC retained),
-// a2 (builds +0x54 through 0x08B93CD8), flag a3 (+0x64 through 0x0890AD68) and t0 (holder whose word is the control
+// a2 (builds +0x54 through 0x08B93CD8), flag flag_word (+0x64 through 0x0890AD68) and t0 (holder whose word is the control
 // block), then builds a 0x14-byte holder for the object and releases the block's extra counts; v0: last call.
-GT_FUNCTION(0x0890A78Cu, func_0890A78C, Void, (Game &game, u32 at_40, Ptr<Object_0889C2C0_2> source, u32 built_from, u32 a3, Ptr<Object_0889C2C0_5> holder_slot, Ptr<Object_0890A78C_5> pair)) {
-    const u32 flag = a3 & 0xFFu;
+GT_FUNCTION(0x0890A78Cu, func_0890A78C, Void, (Game &game, u32 at_40, Ptr<Object_0889C2C0_2> source, u32 built_from, u32 flag_word, Ptr<Object_0889C2C0_5> holder_slot, Ptr<Object_0890A78C_5> pair)) {
+    const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_8, 8u);
     Saved saved(game.rt, game.ctx, frame, {{19u, 0x1Cu}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u},

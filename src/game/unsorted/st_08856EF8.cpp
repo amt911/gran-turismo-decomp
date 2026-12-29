@@ -48,11 +48,11 @@ using namespace st_08856EF8;
 
 // The script accessor of one tuning value of a car: with `writing` clear it boxes what `getter` gives into `result`,
 // else it passes the number held by `holder` to `setter`.
-static u32 quicktune_attribute_019(Game &game, u32 result, u32 a1, u32 writing, u32 holder, u32 getter, u32 setter) {
+static u32 quicktune_attribute_019(Game &game, u32 result, u32 source, u32 writing, u32 holder, u32 getter, u32 setter) {
     GT_FRAME(0x20u);
     if (writing == 0u) {
         GT_LOCAL(u32, handle, 4u);
-        func_088547C4(game, &handle, a1);
+        func_088547C4(game, &handle, source);
         const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 parameter = func_08854678(game, owner);
@@ -65,7 +65,7 @@ static u32 quicktune_attribute_019(Game &game, u32 result, u32 a1, u32 writing, 
         return gt_core_holder_destroy(game, &handle);
     }
     GT_LOCAL(u32, handle, 0u);
-    func_088547C4(game, &handle, a1);
+    func_088547C4(game, &handle, source);
     const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 parameter = func_08854678(game, owner);
@@ -77,18 +77,18 @@ static u32 quicktune_attribute_019(Game &game, u32 result, u32 a1, u32 writing, 
 }
 
 // Script attribute quicktune_power: a2 = 0 reads it into the holder a0, else writes it from the holder a3.
-GT_FUNCTION(0x08856EF8u, MCarParameter_quicktune_power, Word, (Game &game, u32 result, u32 a1, u32 writing, u32 holder)) {
-    return quicktune_attribute_019(game, result, a1, writing, holder, guest::quicktune_power, guest::set_quicktune_power);
+GT_FUNCTION(0x08856EF8u, MCarParameter_quicktune_power, Word, (Game &game, u32 result, u32 source, u32 writing, u32 holder)) {
+    return quicktune_attribute_019(game, result, source, writing, holder, guest::quicktune_power, guest::set_quicktune_power);
 }
 
 // Script attribute quicktune_weight: a2 = 0 reads it into the holder a0, else writes it from the holder a3.
-GT_FUNCTION(0x08856FF8u, MCarParameter_quicktune_weight, Word, (Game &game, u32 result, u32 a1, u32 writing, u32 holder)) {
-    return quicktune_attribute_019(game, result, a1, writing, holder, guest::quicktune_weight, guest::set_quicktune_weight);
+GT_FUNCTION(0x08856FF8u, MCarParameter_quicktune_weight, Word, (Game &game, u32 result, u32 source, u32 writing, u32 holder)) {
+    return quicktune_attribute_019(game, result, source, writing, holder, guest::quicktune_weight, guest::set_quicktune_weight);
 }
 
 // Script attribute quicktune_maxspeed: a2 = 0 reads it into the holder a0, else writes it from the holder a3.
-GT_FUNCTION(0x088570F8u, MCarParameter_quicktune_maxspeed, Word, (Game &game, u32 result, u32 a1, u32 writing, u32 holder)) {
-    return quicktune_attribute_019(game, result, a1, writing, holder, guest::quicktune_maxspeed, guest::set_quicktune_maxspeed);
+GT_FUNCTION(0x088570F8u, MCarParameter_quicktune_maxspeed, Word, (Game &game, u32 result, u32 source, u32 writing, u32 holder)) {
+    return quicktune_attribute_019(game, result, source, writing, holder, guest::quicktune_maxspeed, guest::set_quicktune_maxspeed);
 }
 
 // Sets up the object a0: passes it a temporary string through its virtual +0x108, takes a weak reference to the object
@@ -167,7 +167,6 @@ GT_FUNCTION(0x0885C3C8u, RaceOperator_clear, Word, (Game &game, Ptr<Object_0885C
 // Constructor of the race operator at a0: allocates its 0x138-byte object, four 0x188-byte entries and four parts, then
 // clears it with MRaceOperator::clear.
 GT_FUNCTION(0x0885C5C0u, func_0885C5C0, Word, (Game &game, Ptr<Object_0885C3C8> self)) {
-    Ptr<Object_0885C3C8_first_owner> cleared = 0u;
     {
         GT_FRAME(0x20u);
         self->f4 = 0u;
@@ -194,17 +193,17 @@ GT_FUNCTION(0x0885C5C0u, func_0885C5C0, Word, (Game &game, Ptr<Object_0885C3C8> 
         attach_part_019(game.rt, game.ctx, self, 8u, 0x08894444u, 0x80u);
         attach_part_019(game.rt, game.ctx, self, 8u, 0x08893F7Cu, 0x84u);
         attach_part_019(game.rt, game.ctx, self, 0x88u, 0x088D441Cu, 0x88u);
-        cleared = self->f0;
+        const Ptr<Object_0885C3C8_first_owner> cleared = self->f0;
         cleared->f28 = 0xFFFFFFFFu;
         cleared->f2C = 0u;
     }
     return RaceOperator_clear(game, self);
 }
 
-// Under the mutex at a0 + 8, adds a record to the table of up to four (a1, a2, the byte a3, t0 and t1 describe it) and
+// Under the mutex at a0 + 8, adds a record to the table of up to four (a1, a2, the byte object_argument, t0 and t1 describe it) and
 // stamps it with the personal id and its index. Returns the index, or -1 when the table is full.
-GT_FUNCTION(0x0885CBCCu, func_0885CBCC, Word, (Game &game, Ptr<Object_0885CBCC> self, Ptr<u8> source, u32 parameter, u32 a3, Ptr<Object_0881AFA0_1> entries, Ptr<u32> extra)) {
-    const u32 flag = a3 & 0xFFu;
+GT_FUNCTION(0x0885CBCCu, func_0885CBCC, Word, (Game &game, Ptr<Object_0885CBCC> self, Ptr<u8> source, u32 parameter, u32 object_argument, Ptr<Object_0881AFA0_1> entries, Ptr<u32> extra)) {
+    const u32 flag = object_argument & 0xFFu;
     GT_FRAME(0x30u);
     const u32 mutex = self + 8u;
     gt_libc_page_heap_heap_lock(game, mutex);
@@ -235,10 +234,10 @@ GT_FUNCTION(0x0885DA7Cu, func_0885DA7C, Word, (Game &game, Ptr<Object_0885D4CC> 
     return entry;
 }
 
-// Fills the record a0: copies the car parameter a2 (if any) with the target flag a1, and takes the two entries of the list
+// Fills the record a0: copies the car parameter a2 (if any) with the target flag target_word, and takes the two entries of the list
 // a3 (if any), marking at +0x40 which were taken.
-GT_FUNCTION(0x0885DBF4u, func_0885DBF4, Void, (Game &game, Ptr<Object_0885D480> record, u32 a1, Ptr<Object_0881AFA0_1> parameter, Ptr<u32> list)) {
-    const u32 target = a1 & 0xFFu;
+GT_FUNCTION(0x0885DBF4u, func_0885DBF4, Void, (Game &game, Ptr<Object_0885D480> record, u32 target_word, Ptr<Object_0881AFA0_1> parameter, Ptr<u32> list)) {
+    const u32 target = target_word & 0xFFu;
     GT_FRAME(0x30u);
     record->f16 = 1u;
     if (parameter != 0u) {

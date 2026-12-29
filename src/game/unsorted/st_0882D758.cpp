@@ -16,10 +16,10 @@ namespace gt::game {
 
 using namespace structured;
 
-// Builds an 8-byte holder for the byte `kind` (a1) and makes it the one of `self` (a0) at +0x14: the old helper at +0x18
+// Builds an 8-byte holder for the byte `kind` (named) and makes it the one of `self` (a0) at +0x14: the old helper at +0x18
 // releases the previous holder and is replaced by the static one at 0x08D751E8, set up once.
-GT_FUNCTION(0x08857FC4u, func_08857FC4, Void, (Game &game, Ptr<Object_08857FC4> self, u32 a1)) {
-    const u32 kind = a1 & 0xFFu;
+GT_FUNCTION(0x08857FC4u, func_08857FC4, Void, (Game &game, Ptr<Object_08857FC4> self, u32 named)) {
+    const u32 kind = named & 0xFFu;
     GT_FRAME(0x10u);
     const Ptr<Object_0881AFA0_1> holder = static_cast<u32>(func_08B62344(game, 8u));
     func_088A79AC(game, holder, kind);

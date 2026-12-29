@@ -31,16 +31,16 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08AC79B0;
 
-// a0 = holder of an object pointer, a1 = buffer, a3 passed through: with a null object returns 0x80001002,
+// a0 = holder of an object pointer, out = buffer, a3 passed through: with a null object returns 0x80001002,
 // otherwise tail-calls 0x08ACA378(object, [holder+4], buffer, a3).
-GT_FUNCTION(0x08ACA438u, func_08ACA438, Word, (Game &game, Ptr<Object_08ACA438> holder, Ptr<Object_08ACA378_2> a1)) {
+GT_FUNCTION(0x08ACA438u, func_08ACA438, Word, (Game &game, Ptr<Object_08ACA438> holder, Ptr<Object_08ACA378_2> out)) {
     const Ptr<Object_08ACA378> object = holder->f0;
     if (object == 0u) {
         return 0x80001002u;
     }
     const u32 extra = holder->f4;
       // v0 still holds the object pointer
-    return func_08ACA378(game, object, extra, a1);
+    return func_08ACA378(game, object, extra, out);
 }
 
 // Takes the global lock at 0x08D69170 (0x08B319A4, else 0x08B327AC), reads the record of self (a0) through

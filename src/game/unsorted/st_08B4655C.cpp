@@ -131,13 +131,12 @@ GT_FUNCTION(0x08B47E9Cu, func_08B47E9C, Word, (Game &game, Ptr<Object_08B47E9C> 
 // entry's pending value at +0x40 (if any) and then the entry itself.
 GT_FUNCTION(0x08B4845Cu, func_08B4845C, Void, (Game &game, Ptr<Object_08B4845C> self, Ptr<Object_08B4845C_1> entry)) {
     u32 index;
-    Ptr<Object_08B4845C_table> table = 0u;
     u32 handler = 0u;
     {
         GT_FRAME(0x10u);
         index = entry->f0;
         if (signed_of(index) >= 0) {
-            table = self->f0;
+            const Ptr<Object_08B4845C_table> table = self->f0;
             handler = table->fA4;
         } else {
             const u32 pending = entry->f40;
@@ -151,10 +150,10 @@ GT_FUNCTION(0x08B4845Cu, func_08B4845C, Void, (Game &game, Ptr<Object_08B4845C> 
     func_08B2CE7C(game, self->f28, entry);
 }
 
-// Binary search for `key` in the table that a0 points at: 0x10-byte entries from table + 0x10, their count at +0xC.
+// Binary search for `key` in the table that self points at: 0x10-byte entries from table + 0x10, their count at +0xC.
 // Returns null when there is no table.
-GT_FUNCTION(0x08B48814u, func_08B48814, Word, (Game &game, Ptr<Object_08B487AC> a0, u32 key)) {
-    const Ptr<Object_08B489D0> table = a0->f0;
+GT_FUNCTION(0x08B48814u, func_08B48814, Word, (Game &game, Ptr<Object_08B487AC> self, u32 key)) {
+    const Ptr<Object_08B489D0> table = self->f0;
     if (table == 0u) {
         return 0u;
     }

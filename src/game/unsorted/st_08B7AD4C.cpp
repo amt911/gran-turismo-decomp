@@ -85,18 +85,13 @@ GT_FUNCTION(0x08B83B24u, func_08B83B24, Void, (Game &game, Ptr<u8> destination, 
     } while (true);
 }
 
-// Calls platform::sas_set_volume(0x08D74100, a, b, c, d, e) when the word at 0x08D740F8 is nonzero, else returns 0x80420100.
-GT_FUNCTION(0x08B83F40u, func_08B83F40, Void, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4)) {
-    const u32 a = a0;
-    const u32 b = a1;
-    const u32 c = a2;
-    const u32 d = a3;
-    const u32 e = a4;
+// Calls platform::sas_set_volume on the core at 0x08D74100 when the word at 0x08D740F8 is nonzero.
+GT_FUNCTION(0x08B83F40u, func_08B83F40, Void, (Game &game, u32 voice, u32 left, u32 right, u32 effect_left, u32 effect_right)) {
     GT_FRAME(0x10u);
     if (g_08D740F8 == 0u) {
         return;
     }
-    platform::sas_set_volume(game, data_08D74100, a, b, c, d, e);
+    platform::sas_set_volume(game, data_08D74100, voice, left, right, effect_left, effect_right);
 }
 
 // Asks the object's vtable slots +0x78, then +0x90 and +0xAC (each only while the earlier ones answered 0) and returns 1
@@ -123,11 +118,11 @@ GT_FUNCTION(0x08B85200u, func_08B85200, Word, (Game &game, Ptr<Object_08B85200> 
     return call_address(game, target, {self}).v0;
 }
 
-// this (a0) has a member at +0x14; holder (a1) holds the object (its word), which must exist (0x08C97BA4 checks otherwise).
+// this (self) has a member at +0x14; holder (a1) holds the object (its word), which must exist (0x08C97BA4 checks otherwise).
 // The object's virtual at vtable +0x5C fills a stack record with (record, object); the member takes it (0x08A6A23C) and
 // the record is released (0x08A69D68, whose v0 is returned).
-GT_FUNCTION(0x08B85860u, func_08B85860, Void, (Game &game, Ptr<Object_08A695FC> a0, Ptr<Object_08B85860_1> holder)) {
-    const Ptr<u32> member = address_of(a0->f14);
+GT_FUNCTION(0x08B85860u, func_08B85860, Void, (Game &game, Ptr<Object_08A695FC> self, Ptr<Object_08B85860_1> holder)) {
+    const Ptr<u32> member = address_of(self->f14);
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A6A23C_1, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {31u, 0x18u}, {16u, 0x10u}});

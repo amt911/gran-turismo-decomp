@@ -38,20 +38,16 @@ void release_counted(Game &game, u32 object) {
 
 } // namespace
 
-// ----------------------------------------------------------------------------------------------------------------------------------------------------
-// 0x0890F1C0 (a0 = out, a1 = owner, a2 = key) -> 0 or 1: 0x08B0EC60(frame +0x60, owner) fills a 0x3C-byte record that is copied
-// to frame +0x18; a non-zero first word returns 0. 0x089624EC(key) answers its argument, a pair {object +0, counted block +4} (an
-// empty one zeroes frame +0x10 / +0x14). Otherwise, under the lock at object +0x6C (0x08B34888 / 0x08B34B24),
-// 0x08B2CB18(object + 8, record word +0x10, 0x80) gives a handle, stored at frame +0x10; the block's use count rises four times
-// and falls three (releases), a 0x18-byte control block {vtable 0x08CC2F90, counts 1 / 1, handle, object, block} is allocated
-// (0x08B62344) at frame +0x14 and 0x08B8E380(frame +0x14, handle, handle) links it. `out` is assigned {frame +0x10, frame
-// +0x14} like a shared pointer (a changed block counts up, the old one is released); frame +0x14 is released again. When out's
-// first word is non-zero a closure {0x0890EF6C, out, pointer, record word +0x10} is registered with
-// 0x08AC0C38(owner, closure pointer, closure, 1), 0x08AC0B50() runs and the answer is 1, else 0.
-GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> a0, u32 a1, u32 a2)) {
-    const Ptr<Object_0890F1C0> out = a0;    // s5
-    const u32 owner = a1;  // s6
-    const u32 key = a2;    // s1
+// 0x0890F1C0 (out, owner, key): 0x08B0EC60(frame +0x60, owner) fills a record that is copied to frame +0x18; a non-zero first word
+// returns at once. 0x089624EC(key) answers its argument, a pair {object +0, counted block +4} (an empty one zeroes frame +0x10 /
+// +0x14). Otherwise, under the lock at object +0x6C (0x08B34888 / 0x08B34B24), 0x08B2CB18(object + 8, record word +0x10, 0x80) gives
+// a handle, stored at frame +0x10; the block's use count rises four times and falls three (releases), a 0x18-byte control block
+// {vtable 0x08CC2F90, counts 1 / 1, handle, object, block} is allocated (0x08B62344) at frame +0x14 and
+// 0x08B8E380(frame +0x14, handle, handle) links it. `out` is assigned {frame +0x10, frame +0x14} like a shared pointer (a changed
+// block counts up, the old one is released); frame +0x14 is released again. When out's first word is non-zero a closure
+// {0x0890EF6C, out, pointer, record word +0x10} is registered with 0x08AC0C38(owner, closure pointer, closure, 1) and
+// 0x08AC0B50() runs.
+GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> out, u32 owner, u32 key)) {
     GT_FRAME(0xD0u);
     GT_LOCAL(Object_08AC0C38_2, local_0, 0u);
     GT_LOCAL(u32[3], local_8, 8u);
@@ -68,35 +64,35 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
     put(game, to + 8u, word(game, from + 8u));
     put(game, to, word(game, from));
     put(game, to + 4u, word(game, from + 4u));
-    const u32 record = word(game, frame.at(0x28u));  // s2 / s7
+    const u32 size = word(game, frame.at(0x28u));  // record word +0x10
     if (word(game, frame.at(0x18u)) != 0u) {         // the record's first word says "already done"
         return;
     }
     const Ptr<Object_0890F1C0_pair_value> pair_value = func_089624EC(game, key);  // answers its a0: the pair_value is the key itself
-    const Ptr<Object_08BBD3B4> shared = pair_value->f0;                   // s1
+    const Ptr<Object_08BBD3B4> shared = pair_value->f0;
     if (shared == 0u) {
         local_8[2] = 0u;
         local_14 = 0u;
     } else {
         const Ptr<Object_08ACD404_1> lock = address_of(shared->f6C);
         func_08B34888(game, lock);
-        const u32 handle = func_08B2CB18(game, address_of(shared->f8), record, 0x80u);  // s2
+        const u32 handle = func_08B2CB18(game, address_of(shared->f8), size, 0x80u);
         func_08B34B24(game, lock);
-        const Ptr<Object_088AFBA4_owner_v2> block = pair_value->f4;  // s1
-        const Ptr<Object_08BBD3B4> object = pair_value->f0;      // s3
+        const Ptr<Object_088AFBA4_owner_v2> block = pair_value->f4;
+        const Ptr<Object_08BBD3B4> object = pair_value->f0;
         if (block != 0u) {
-                             Ptr<Object_0890F1C0_address> address = address_of(block->f4);
-                             address->f0 += 1u;
+                             Ptr<Object_0890F1C0_address> use_count = address_of(block->f4);
+                             use_count->f0 += 1u;
                          }
         local_8[2] = handle;
         if (block != 0u) {
             {
-                Ptr<Object_0890F1C0_address> address = address_of(block->f4);
-                address->f0 += 1u;
+                Ptr<Object_0890F1C0_address> use_count = address_of(block->f4);
+                use_count->f0 += 1u;
             }
             {
-                Ptr<Object_0890F1C0_address> address = address_of(block->f4);
-                address->f0 += 1u;
+                Ptr<Object_0890F1C0_address> use_count = address_of(block->f4);
+                use_count->f0 += 1u;
             }
         }
         const Ptr<Object_08BAEEBC> control = static_cast<u32>(func_08B62344(game, 0x18u));
@@ -107,14 +103,14 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
         control->f10 = object;
         control->f14 = block;
         if (block != 0u) {
-                             Ptr<Object_0890F1C0_address> address = address_of(block->f4);
-                             address->f0 += 1u;
+                             Ptr<Object_0890F1C0_address> use_count = address_of(block->f4);
+                             use_count->f0 += 1u;
                          }
         local_14 = control;
         if (block != 0u) release_counted(game, block);
         if (local_14 == 0u) {
             // the allocation failed: the object gives the handle back
-            const Ptr<Object_08ACD404_1> inner_lock = address_of(object->f6C);  // s4
+            const Ptr<Object_08ACD404_1> inner_lock = address_of(object->f6C);
             func_08B34888(game, inner_lock);
             func_08B2CE7C(game, address_of(object->f8), handle);
             const u32 count = func_08B2D1A8(game, address_of(object->f8));
@@ -126,27 +122,27 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
         if (block != 0u) release_counted(game, block);
     }
     // out = {frame +0x10, frame +0x14}, a shared-pointer assignment
-    Ptr<Object_088AFBA4_owner_v2> control = local_14;  // s0
+    Ptr<Object_088AFBA4_owner_v2> held = local_14;
     const Ptr<Object_088AFBA4_owner_v2> previous = out->f4;
     out->f0 = local_8[2];
-    if (control != previous) {
-        if (control != 0u) {
-                               Ptr<Object_0890F1C0_address> address = address_of(control->f4);
-                               address->f0 += 1u;
+    if (held != previous) {
+        if (held != 0u) {
+                               Ptr<Object_0890F1C0_address> use_count = address_of(held->f4);
+                               use_count->f0 += 1u;
                            }
         const Ptr<Object_088AFBA4_owner_v2> old = out->f4;
         if (old != 0u) release_counted(game, old);
-        out->f4 = control;
-        control = local_14;
+        out->f4 = held;
+        held = local_14;
     }
-    if (control != 0u) release_counted(game, control);
-    const u32 pointer = out->f0;  // s1's slot: the result
+    if (held != 0u) release_counted(game, held);
+    const u32 pointer = out->f0;
     if (pointer == 0u) {
         return;
     }
     local_8[0] = pointer;
     local_0.f0 = 0x0890EF6Cu;
-    local_8[1] = record;
+    local_8[1] = size;
     local_0.f4 = out;
     func_08AC0C38(game, owner, address_of(local_8[0]), &local_0, 1u);
     func_08AC0B50(game);

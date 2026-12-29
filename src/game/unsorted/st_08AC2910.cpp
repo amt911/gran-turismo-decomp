@@ -95,8 +95,8 @@ GT_FUNCTION(0x08AC2F90u, func_08AC2F90, Void, (Game &game, Ptr<Object_08AC2F90> 
 
 // Copies the 0x120-byte block at base + 0xC94 to destination when length >= 0x118, word-wise when both are aligned, else
 // byte-wise. Returns 1 when copied, else 0.
-GT_FUNCTION(0x08AC3490u, func_08AC3490, Word, (Game &game, Ptr<Object_08AC3490> base, Ptr<Object_08AC3490_1> destination, u32 a2)) {
-    if (signed_of(a2) < 0x118) {
+GT_FUNCTION(0x08AC3490u, func_08AC3490, Word, (Game &game, Ptr<Object_08AC3490> base, Ptr<Object_08AC3490_1> destination, u32 length)) {
+    if (signed_of(length) < 0x118) {
         return 0u;
     }
     const Ptr<Object_08AC3490_end> end = address_of(base->fDA4);

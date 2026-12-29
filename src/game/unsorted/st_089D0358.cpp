@@ -31,12 +31,12 @@ GT_FUNCTION(0x089D0358u, func_089D0358, Word, (Game &game, Ptr<Object_0896E9F4_1
 
 // (destination, unused, mode, source handle): mode 0 assigns destination a new float object made from the float at +0x138 of the
 // object from 0x089CD62C; mode 1 stores two virtual +0x54 results of the source object at +0x138 and +0x13C of that object.
-GT_FUNCTION(0x089D15E0u, func_089D15E0, Word, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<Object_089D15E0_3> source)) {
+GT_FUNCTION(0x089D15E0u, func_089D15E0, Word, (Game &game, u32 destination, u32 target_handle, u32 mode, Ptr<Object_089D15E0_3> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, holder, 4u);
     if (mode == 0u) {
-        func_089CD62C(game, address_of(holder), a1);
+        func_089CD62C(game, address_of(holder), target_handle);
         const Ptr<Object_089D15E0_object> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         adhoc_new_float_object(game, address_of(temporary), object->f138);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x089D15E0u, func_089D15E0, Word, (Game &game, u32 destination, u32 
     if (mode != 1u) {
         return 1u;
     }
-    func_089CD62C(game, address_of(holder), a1);
+    func_089CD62C(game, address_of(holder), target_handle);
     for (u32 offset = 0x138u; offset <= 0x13Cu; offset += 4u) {
         const u32 owner = holder;
         if (owner == 0u) gt_core_null_object_check(game);

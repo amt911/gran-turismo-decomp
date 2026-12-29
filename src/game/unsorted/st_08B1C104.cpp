@@ -30,10 +30,10 @@ GT_FUNCTION(0x08B1C104u, func_08B1C104, Word, (Game &game, Ptr<Object_08B1BE30> 
     return 1u;
 }
 
-// Calls 0x08B1BE38 on a1, then 0x08B1C140(self, first_result); returns first_result when the second is nonzero, else -1.
-GT_FUNCTION(0x08B1C158u, func_08B1C158, Word, (Game &game, Ptr<u32> self, Ptr<Object_08B1BE38> a1)) {
+// Calls 0x08B1BE38 on key, then 0x08B1C140(self, first_result); returns first_result when the second is nonzero, else -1.
+GT_FUNCTION(0x08B1C158u, func_08B1C158, Word, (Game &game, Ptr<u32> self, Ptr<Object_08B1BE38> key)) {
     GT_FRAME(0x10u);
-    const u32 first_result = func_08B1BE38(game, a1);
+    const u32 first_result = func_08B1BE38(game, key);
     const u32 second = func_08B1C140(game, self, first_result);
     return second != 0u ? first_result : 0xFFFFFFFFu;
 }
@@ -117,40 +117,40 @@ GT_FUNCTION(0x08B1C820u, func_08B1C820, Void, (Game &game, Ptr<Object_08B1C500> 
     func_08B1C68C(game, self, arg1, lo, hi);
 }
 
-// Variadic format wrapper: spills a2..t3 to a va_list at sp+0x28, calls 0x08B375C8(word(self), word(self+4), arg1, va_list),
-// then 0x08B1CB80(self).
-GT_FUNCTION(0x08B1CCC0u, func_08B1CCC0, Word, (Game &game, Ptr<Object_08B1262C> self, u32 arg1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+// Variadic format wrapper: puts the six values in a va_list on the stack, formats into the buffer of `self` (+0) with its size (+4),
+// then calls 0x08B1CB80(self).
+GT_FUNCTION(0x08B1CCC0u, func_08B1CCC0, Word, (Game &game, Ptr<Object_08B1262C> self, u32 format, u32 value_1, u32 value_2, u32 value_3, u32 value_4, u32 value_5, u32 value_6)) {
     GT_SHARED_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[6], local_28, 0x28u);
-    local_28[0] = a2;
-    local_28[1] = a3;
-    local_28[2] = a4;
-    local_28[3] = a5;
-    local_28[4] = a6;
-    local_28[5] = a7;
+    local_28[0] = value_1;
+    local_28[1] = value_2;
+    local_28[2] = value_3;
+    local_28[3] = value_4;
+    local_28[4] = value_5;
+    local_28[5] = value_6;
     local_0 = address_of(local_28[0]);
-    gt_libc_vsnprintf(game, self->f0, self->f4, arg1, address_of(local_28[0]));
+    gt_libc_vsnprintf(game, self->f0, self->f4, format, address_of(local_28[0]));
     return func_08B1CB80(game, self);
 }
 
-// Variadic format wrapper: spills a2..t3 to a va_list at sp+0x28, calls 0x08B375C8(word(self)+word(self+8), word(self+4)-word(self+8),
-// arg1, va_list), then 0x08B1CB80(self).
-GT_FUNCTION(0x08B1CD20u, func_08B1CD20, Word, (Game &game, Ptr<Object_08B1262C> self, u32 arg1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+// Variadic format wrapper: puts the six values in a va_list on the stack, formats into the buffer of `self` (+0) from the offset at +8,
+// with what is left of its size (+4), then calls 0x08B1CB80(self).
+GT_FUNCTION(0x08B1CD20u, func_08B1CD20, Word, (Game &game, Ptr<Object_08B1262C> self, u32 format, u32 value_1, u32 value_2, u32 value_3, u32 value_4, u32 value_5, u32 value_6)) {
     GT_SHARED_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[6], local_28, 0x28u);
-    const u32 third = self->f8;
-    const u32 second = self->f4;
-    const Ptr<u8> first = self->f0;
-    local_28[0] = a2;
-    local_28[1] = a3;
-    local_28[2] = a4;
-    local_28[3] = a5;
-    local_28[4] = a6;
-    local_28[5] = a7;
+    const u32 offset = self->f8;
+    const u32 size = self->f4;
+    const Ptr<u8> buffer = self->f0;
+    local_28[0] = value_1;
+    local_28[1] = value_2;
+    local_28[2] = value_3;
+    local_28[3] = value_4;
+    local_28[4] = value_5;
+    local_28[5] = value_6;
     local_0 = address_of(local_28[0]);
-    gt_libc_vsnprintf(game, first + third, second - third, arg1, address_of(local_28[0]));
+    gt_libc_vsnprintf(game, buffer + offset, size - offset, format, address_of(local_28[0]));
     return func_08B1CB80(game, self);
 }
 

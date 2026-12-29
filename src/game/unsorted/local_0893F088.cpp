@@ -28,387 +28,385 @@ float curve(Game &game, u32 self, float x) {
 
 } // namespace
 
-GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, Ptr<Car> a0)) {
+// The car's engine for one frame: steps its speed (in radians per second) and returns its torque plus the torque of the coupling
+GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, Ptr<Car> car)) {
     constexpr float kSixty = 60.0f;
     constexpr float kTwoPi = std::bit_cast<float>(0x40C90FDBu);
     constexpr float kTick = std::bit_cast<float>(0x38DBC304u);
     GT_FRAME(0x70u);
-    const Ptr<Car> self = a0;  // s3
-    const Ptr<CarState> obj = self->state;  // s0
-    const Ptr<CarRecord> owner0 = self->record;
-    const Ptr<Object_0893EB08> cfg = address_of(owner0->f270);  // s1 until the kind test
-    const Ptr<Object_0893F088_st> st = obj + 0x778u;  // s2
+    const Ptr<Car> self = car;
+    const Ptr<CarState> state = self->state;
+    const Ptr<CarRecord> first_record = self->record;
+    const Ptr<Object_0893EB08> setup = address_of(first_record->f270);
+    const Ptr<Object_0893F088_st> engine_state = state + 0x778u;
 
-    // f30: frame time.
-    float f30 = func_0895549C(game, self);
-    float f1 = obj->f5EC;
-    const u32 unit = self->record->f170.fCE;
-    const float f25 = hot::psp_mul((static_cast<float>(unit)), float_of(0x3DD67750u));
-    u32 vc = (f1 == 0.0f) ? 1u : 0u;  // [sp+0xC]
+    const float frame_time = func_0895549C(game, self);
+    const float f5ec = state->f5EC;
+    const u32 minimum_rpm = self->record->f170.fCE;
+    const float minimum_rate = hot::psp_mul((static_cast<float>(minimum_rpm)), float_of(0x3DD67750u));
+    const bool f5ec_is_zero = f5ec == 0.0f;
 
-    const u32 dir = obj->f5F8;  // a1 / s4
-    float f23 = hot::psp_mul((obj->f5FC[cfg->f2]), cfg->f58[dir]);
-    if (dir == 0u) f23 = -f23;
+    const u32 dir = state->f5F8;
+    float driven_rate = hot::psp_mul((state->f5FC[setup->f2]), setup->f58[dir]);
+    if (dir == 0u) driven_rate = -driven_rate;
 
-    u32 s6 = 0u;
-    if (vc != 0u) {
-        if (float_of(0x3F4CCCCDu) < obj->brake && 0.0f < obj->throttle) s6 = 1u;
+    u32 brake_and_throttle = 0u;
+    if (f5ec_is_zero) {
+        if (float_of(0x3F4CCCCDu) < state->brake && 0.0f < state->throttle) brake_and_throttle = 1u;
     }
 
-    // Gear/mode hysteresis on the byte at st+9 from the value at st+4.
-    float x = hot::psp_mul(st->f4, (8.0f)) + 0.5f;
-    u32 mode = st->f9;
+    // Mode with hysteresis, driven by the level kept in the engine state.
+    const float level = hot::psp_mul(engine_state->f4, (8.0f)) + 0.5f;
+    u32 mode = engine_state->f9;
     if (mode == 1u) {
-        if (float_of(0x40D9999Au) <= x) { mode = 0u; st->f9 = 0u; }
-        else if (x < float_of(0x3FC00000u)) { mode = 2u; st->f9 = 2u; }
+        if (float_of(0x40D9999Au) <= level) { mode = 0u; engine_state->f9 = 0u; }
+        else if (level < 1.5f) { mode = 2u; engine_state->f9 = 2u; }
     } else if (mode == 0u) {
-        if (x < float_of(0x40C66666u)) { mode = 1u; st->f9 = 1u; }
+        if (level < float_of(0x40C66666u)) { mode = 1u; engine_state->f9 = 1u; }
     } else if (mode == 2u) {
-        if (float_of(0x40200000u) <= x) { mode = 1u; st->f9 = 1u; }
+        if (2.5f <= level) { mode = 1u; engine_state->f9 = 1u; }
     }
-    const u32 s7 = (mode == 2u) ? 1u : 0u;
-    const u32 v8 = (mode != 0u) ? 1u : 0u;  // [sp+8]
-    const u32 kind = cfg->f12;
+    const bool in_mode_two = mode == 2u;
+    const bool in_a_mode = mode != 0u;
+    const u32 kind = setup->f12;
 
-    float f21 = obj->speed;
-    u32 slide = 0u;  // s1
-    if (kind == 3u) slide = !(f21 < float_of(0x3CE38E3Au)) ? 1u : 0u;
+    float speed = state->speed;
+    u32 slide = 0u;
+    if (kind == 3u) slide = !(speed < float_of(0x3CE38E3Au)) ? 1u : 0u;
 
-    const float f31_zero = 0.0f;
-    float f31 = f31_zero;
-    float f28 = 0.0f;
+    float slide_demand = 0.0f;
+    float slide_excess = 0.0f;
     if (dir == 0u) {
         slide = 0u;
     } else if (slide != 0u) {
-        const float a = obj->f534;
-        const float f22c = float_of(0x3DCCCCCDu);
-        const float t = (a >= f22c) ? table(game, data_08CDDF9C, f21) : table(game, data_08CDDF48, f21);
-        if (a >= f22c) f31 = hot::psp_mul(t, (a - f22c)) / float_of(0x3F666666u);
-        else f31 = hot::psp_mul(t, (a - f22c)) / float_of(0xBDCCCCCDu);
-        if (!(f31 <= 0.0f)) {
-            float f2 = hot::psp_mul(obj->f57C, (hot::psp_mul(obj->f590, kSixty) / kTwoPi));
-            f2 = hot::psp_mul(f2, kTick);
-            if (f2 < f31) {
-                if (f21 < 0.0f) {
-                    f28 = f31 - 0.0f;
-                } else if (!(f21 < float_of(0x40B1C71Du))) {
-                    f28 = f31 - float_of(0x41C80000u);
+        const float slide_input = state->f534;
+        const float threshold = float_of(0x3DCCCCCDu);
+        const float scale = (slide_input >= threshold) ? table(game, data_08CDDF9C, speed) : table(game, data_08CDDF48, speed);
+        if (slide_input >= threshold) slide_demand = hot::psp_mul(scale, (slide_input - threshold)) / float_of(0x3F666666u);
+        else slide_demand = hot::psp_mul(scale, (slide_input - threshold)) / float_of(0xBDCCCCCDu);
+        if (!(slide_demand <= 0.0f)) {
+            const float current_power = hot::psp_mul(hot::psp_mul(state->f57C, (hot::psp_mul(state->f590, kSixty) / kTwoPi)), kTick);
+            if (current_power < slide_demand) {
+                if (speed < 0.0f) {
+                    slide_excess = slide_demand - 0.0f;
+                } else if (!(speed < float_of(0x40B1C71Du))) {
+                    slide_excess = slide_demand - 25.0f;
                 } else {
-                    f28 = f31 - hot::psp_mul(f21, float_of(0x40900000u));
+                    slide_excess = slide_demand - hot::psp_mul(speed, 4.5f);
                 }
-                if (f28 < 0.0f) f28 = 0.0f;
+                if (slide_excess < 0.0f) slide_excess = 0.0f;
             } else {
-                f28 = f31;
+                slide_excess = slide_demand;
             }
         } else {
-            f28 = 0.0f;
+            slide_excess = 0.0f;
         }
     }
 
-    // f27: smoothed lateral factor.
-    const float f22in = obj->f534;
-    float f22 = f22in;
-    float f27 = f22in;
+    // The input, faded out when moving the wrong way for `dir`.
+    const float input = state->f534;
+    float faded_input = input;
     {
-        const float f0 = (dir != 0u) ? f21 : -f21;
+        const float wrong_way_speed = (dir != 0u) ? speed : -speed;
         const float limit = float_of(0x40855556u);
-        if (!(f0 <= limit)) {
-            float t = (limit - f0) / limit;
-            float k = 0.0f;
-            if (!(0.0f < t)) {
-                if (t < -1.0f) k = float_of(0xBF4CCCCDu);
-                else k = hot::psp_mul(t, float_of(0x3F4CCCCDu));
+        if (!(wrong_way_speed <= limit)) {
+            const float over = (limit - wrong_way_speed) / limit;
+            float blend = 0.0f;
+            if (!(0.0f < over)) {
+                if (over < -1.0f) blend = float_of(0xBF4CCCCDu);
+                else blend = hot::psp_mul(over, float_of(0x3F4CCCCDu));
             }
-            f27 = k + hot::psp_mul(f22in, (1.0f - k));
+            faded_input = blend + hot::psp_mul(input, (1.0f - blend));
         }
     }
 
-    // f20 / f26: steering contribution.
-    float f20;
-    const float f538 = obj->brake;
-    bool check_curve;  // true when the "0 <= f20" shortcut did not apply
-    if (!(f538 <= 0.0f) && vc == 0u) {  // c.le.s + bc1t: a NaN takes this path
-        const float f2m = hot::psp_mul(f538, (-4.0f));
-        const float mag = (f23 < 0.0f) ? -f23 : f23;
-        float f0 = hot::psp_mul(mag, float_of(0x3CC391D1u));
-        if (1.0f < f0) f0 = 1.0f;
-        f20 = hot::psp_mul(f0, f2m);
-        if (f20 < -1.0f) f20 = -1.0f;
-        check_curve = !(0.0f <= f20);
+    // How much of the curve is asked for: from the brake when it is pressed, otherwise from the input.
+    float demand;
+    const float brake = state->brake;
+    bool negative_demand;
+    if (!(brake <= 0.0f) && !f5ec_is_zero) {
+        const float brake_demand = hot::psp_mul(brake, (-4.0f));
+        const float magnitude = (driven_rate < 0.0f) ? -driven_rate : driven_rate;
+        float fraction = hot::psp_mul(magnitude, float_of(0x3CC391D1u));
+        if (1.0f < fraction) fraction = 1.0f;
+        demand = hot::psp_mul(fraction, brake_demand);
+        if (demand < -1.0f) demand = -1.0f;
+        negative_demand = !(0.0f <= demand);
     } else {
-        f20 = f27;
-        if (f23 < 0.0f) {
-            float f0 = hot::psp_mul((f23 / float_of(0x43517084u) + 1.0f), (4.0f));
-            if (1.0f < f0) f0 = 1.0f;
-            else if (f0 < 0.0f) f0 = 0.0f;
-            f20 = hot::psp_mul(f27, f0);
+        demand = faded_input;
+        if (driven_rate < 0.0f) {
+            float fraction = hot::psp_mul((driven_rate / float_of(0x43517084u) + 1.0f), (4.0f));
+            if (1.0f < fraction) fraction = 1.0f;
+            else if (fraction < 0.0f) fraction = 0.0f;
+            demand = hot::psp_mul(faded_input, fraction);
         }
-        check_curve = !(0.0f <= f20);
+        negative_demand = !(0.0f <= demand);
     }
-    float f26 = 0.0f;
-    if (!check_curve || float_of(0x3DD67750u) <= f23 || f23 <= float_of(0xBDD67750u)) {
-        f26 = hot::psp_mul(curve(game, self, f23), f20);
+    float torque = 0.0f;
+    if (!negative_demand || float_of(0x3DD67750u) <= driven_rate || driven_rate <= float_of(0xBDD67750u)) {
+        torque = hot::psp_mul(curve(game, self, driven_rate), demand);
     }
-    if (s6 != 0u) f26 = 0.0f;
-    if (obj->fD != 0u) f26 = 0.0f;
-    if (slide != 0u) f26 = 0.0f;
+    if (brake_and_throttle != 0u) torque = 0.0f;
+    if (state->fD != 0u) torque = 0.0f;
+    if (slide != 0u) torque = 0.0f;
 
-    const float f29 = hot::psp_mul(f23, kSixty) / kTwoPi;
-    float f24 = hot::psp_mul(hot::psp_mul(f26, f29), kTick);
-    if (f23 < 0.0f) f24 = -f24;
+    const float driven_rpm = hot::psp_mul(driven_rate, kSixty) / kTwoPi;
+    float power = hot::psp_mul(hot::psp_mul(torque, driven_rpm), kTick);
+    if (driven_rate < 0.0f) power = -power;
 
-    u32 v4 = (s6 == 0u && 0.0f < f26) ? 1u : 0u;  // [sp+4]
-    u32 v0s = (f26 < 0.0f && vc == 0u) ? 1u : 0u;  // [sp+0]
+    u32 pulling = (brake_and_throttle == 0u && 0.0f < torque) ? 1u : 0u;
+    u32 holding_back = (torque < 0.0f && !f5ec_is_zero) ? 1u : 0u;
 
-    const Ptr<CarRecord> owner = self->record;
-    const u32 cls = owner->f270.f12;
-    f20 = (cls == 3u) ? float_of(0x4402E653u) : (cls == 2u) ? float_of(0x43EB9E95u) : float_of(0x43D17084u);
-    float f2 = (dir == 1u) ? f22in : 0.0f;
-    float f5 = f20;
-    u32 s5 = 1u;
-    if (s6 == 0u) {
-        s5 = 0u;
-        f5 = 0.0f;
-        if (!(f21 < 0.0f)) {
-            bool tbl_path = false;
-            if (!(f21 >= float_of(0x419B8E39u))) {
-                if (slide != 0u) tbl_path = true;
-                else if (float_of(0x41200000u) <= f24) f5 = hot::psp_mul(f20, f2);
+    const Ptr<CarRecord> record = self->record;
+    const u32 record_kind = record->f270.f12;
+    const float top_rate = (record_kind == 3u) ? float_of(0x4402E653u) : (record_kind == 2u) ? float_of(0x43EB9E95u) : float_of(0x43D17084u);
+    const float first_dir_input = (dir == 1u) ? input : 0.0f;
+    float target_rate = top_rate;
+    u32 decoupled = 1u;
+    if (brake_and_throttle == 0u) {
+        decoupled = 0u;
+        target_rate = 0.0f;
+        if (!(speed < 0.0f)) {
+            bool from_table = false;
+            if (!(speed >= float_of(0x419B8E39u))) {
+                if (slide != 0u) from_table = true;
+                else if (10.0f <= power) target_rate = hot::psp_mul(top_rate, first_dir_input);
             } else {
-                if (slide != 0u) tbl_path = true;
-                else f5 = hot::psp_mul(f20, f2);
+                if (slide != 0u) from_table = true;
+                else target_rate = hot::psp_mul(top_rate, first_dir_input);
             }
-            if (tbl_path) {
-                const float t = table(game, &g_08CDDF3C, f28);
-                f5 = (f20 < t) ? f20 : t;
-                f21 = obj->speed;
-                s5 = 0u;
+            if (from_table) {
+                const float table_rate = table(game, &g_08CDDF3C, slide_excess);
+                target_rate = (top_rate < table_rate) ? top_rate : table_rate;
+                speed = state->speed;
+                decoupled = 0u;
             }
         }
     }
-    (void)f2;
 
-    f28 = 0.0f;
-    const float f104 = float_of(0x42D17084u);
-    if (float_of(0x419B8E39u) <= f21) {
-        if (f5 < f104) {
-            if (v8 != 0u) { f28 = f104; f5 = f104; f2 = -f104; s5 = 1u; }
-            else { f5 = f104; f2 = float_of(0x42D388AEu); }
+    float margin = 0.0f;
+    float lowest_rate;
+    const float rate_1000_rpm = float_of(0x42D17084u);
+    if (float_of(0x419B8E39u) <= speed) {
+        if (target_rate < rate_1000_rpm) {
+            if (in_a_mode) { margin = rate_1000_rpm; target_rate = rate_1000_rpm; lowest_rate = -rate_1000_rpm; decoupled = 1u; }
+            else { target_rate = rate_1000_rpm; lowest_rate = float_of(0x42D388AEu); }
         } else {
-            f2 = -f104;
+            lowest_rate = -rate_1000_rpm;
         }
     } else {
-        f2 = -f104;
+        lowest_rate = -rate_1000_rpm;
     }
-    if (f5 < f25 && s7 == 0u) {
-        f5 = 0.0f;
-        if (obj->throttle == 0.0f) f2 = float_of(0x42D388AEu);
+    if (target_rate < minimum_rate && !in_mode_two) {
+        target_rate = 0.0f;
+        if (state->throttle == 0.0f) lowest_rate = float_of(0x42D388AEu);
     }
-    const float f6 = obj->f590;
-    u32 at_limit = (f6 < f2) ? 1u : 0u;  // fp
+    const float previous_rate = state->f590;
+    u32 below_lowest = (previous_rate < lowest_rate) ? 1u : 0u;
 
-    if (v8 != 0u && s6 == 0u) {
-        f28 = float_of(0x43517084u);
-        if (s7 == 0u) f28 = f104;
-        if (f5 < f25) s5 = 1u;
-        const float f0 = f28 + f5;
-        at_limit = 0u;
-        if (!(f20 < f0)) {
-            f5 = f0;
+    if (in_a_mode && brake_and_throttle == 0u) {
+        margin = float_of(0x43517084u);
+        if (!in_mode_two) margin = rate_1000_rpm;
+        if (target_rate < minimum_rate) decoupled = 1u;
+        const float raised_rate = margin + target_rate;
+        below_lowest = 0u;
+        if (!(top_rate < raised_rate)) {
+            target_rate = raised_rate;
         } else {
-            if (s7 == 0u) f28 = f20 - f5;
-            f5 = f20;
+            if (!in_mode_two) margin = top_rate - target_rate;
+            target_rate = top_rate;
         }
     }
-    f1 = hot::psp_mul((f5 - f23), float_of(0x40200000u));
-    const float f4in = st->f0;
-    float lim_hi = float_of(0x4482E653u), lim_lo = float_of(0xC482E653u);
-    if (owner->f270.f12 != 3u) { lim_lo = float_of(0xC42A2B6Bu); lim_hi = float_of(0x442A2B6Bu); }
-    float f3 = f5 + f1;
-    if (lim_hi < f3 || f3 < lim_lo) {
-        f3 = (lim_hi < f3) ? lim_hi : lim_lo;
-        f5 = f23 + (f3 - f23) / float_of(0x40600000u);
-        if (f5 < f25) f5 = 0.0f;
+    const float lead = hot::psp_mul((target_rate - driven_rate), 2.5f);
+    const float held_rate = engine_state->f0;
+    float highest = float_of(0x4482E653u), lowest = float_of(0xC482E653u);
+    if (record->f270.f12 != 3u) { lowest = float_of(0xC42A2B6Bu); highest = float_of(0x442A2B6Bu); }
+    float wanted_rate = target_rate + lead;
+    if (highest < wanted_rate || wanted_rate < lowest) {
+        wanted_rate = (highest < wanted_rate) ? highest : lowest;
+        target_rate = driven_rate + (wanted_rate - driven_rate) / 3.5f;
+        if (target_rate < minimum_rate) target_rate = 0.0f;
     }
 
-    const float big = float_of(0x45A39FE7u);
-    float push;
-    if (f25 <= f6) {
-        if (f6 <= f25) { push = big; if (!(f5 == 0.0f)) push = 0.0f; }
-        else push = 0.0f;
+    const float fastest_step = float_of(0x45A39FE7u);
+    float step;
+    if (minimum_rate <= previous_rate) {
+        if (previous_rate <= minimum_rate) { step = fastest_step; if (!(target_rate == 0.0f)) step = 0.0f; }
+        else step = 0.0f;
     } else {
-        if (f5 < f25) { push = big; if (!(f5 == 0.0f)) push = 0.0f; }
-        else push = big;
+        if (target_rate < minimum_rate) { step = fastest_step; if (!(target_rate == 0.0f)) step = 0.0f; }
+        else step = fastest_step;
     }
 
-    float f4 = f4in;
-    if (f4in < f3) {
-        if (push == 0.0f) push = float_of(0x4482E653u);
-        f4 = f4in + hot::psp_mul(push, f30);
-        if (f3 < f4) f4 = f3;
-    } else if (f3 < f4in) {
-        if (push == 0.0f) push = float_of(0x4402E653u);
-        f4 = f4in - hot::psp_mul(push, f30);
-        if (f4 < f3) f4 = f3;
+    // Move the held rate towards the wanted one without passing it.
+    float next_rate = held_rate;
+    if (held_rate < wanted_rate) {
+        if (step == 0.0f) step = float_of(0x4482E653u);
+        next_rate = held_rate + hot::psp_mul(step, frame_time);
+        if (wanted_rate < next_rate) next_rate = wanted_rate;
+    } else if (wanted_rate < held_rate) {
+        if (step == 0.0f) step = float_of(0x4402E653u);
+        next_rate = held_rate - hot::psp_mul(step, frame_time);
+        if (next_rate < wanted_rate) next_rate = wanted_rate;
     }
-    float f1b = f4 - f23;
-    st->f0 = f4;
-    u32 s4 = 1u;
-    f1b = f1b / float_of(0x40600000u);
-    f4 = f23 + f1b;
-    obj->f590 = f4;
-    if (!(f25 <= f4)) s4 = 0u;
+    const float ahead = next_rate - driven_rate;
+    engine_state->f0 = next_rate;
+    u32 coupled = 1u;
+    const float new_rate = driven_rate + ahead / 3.5f;
+    state->f590 = new_rate;
+    if (!(minimum_rate <= new_rate)) coupled = 0u;
 
-    f22 = 0.0f;
-    if (s4 == 0u || at_limit != 0u) {
-        f20 = f22;
-        f4 = obj->f590;
+    float coupling_torque = 0.0f;
+    float coupling_power;
+    float current_rate;
+    if (coupled == 0u || below_lowest != 0u) {
+        coupling_power = coupling_torque;
+        current_rate = state->f590;
     } else {
-        float f12 = 1.0f;
+        float share = 1.0f;
         if (slide == 0u) {
-            const float f0 = f5 / float_of(0x43D17084u);
-            f12 = f0 + 0.0f;
-            if (1.0f < f12) f12 = 1.0f;
+            const float fraction = target_rate / float_of(0x43D17084u);
+            share = fraction + 0.0f;
+            if (1.0f < share) share = 1.0f;
         }
-        f22 = func_089491A0(game, self, f12);
+        coupling_torque = func_089491A0(game, self, share);
         if (slide == 0u) {
-            if (hot::psp_mul(f27, f22) < 0.0f) f22 = 0.0f;
+            if (hot::psp_mul(faded_input, coupling_torque) < 0.0f) coupling_torque = 0.0f;
         }
-        f4 = obj->f590;
-        f20 = hot::psp_mul((hot::psp_mul(f22, (hot::psp_mul(f4, kSixty) / kTwoPi))), kTick);
+        current_rate = state->f590;
+        coupling_power = hot::psp_mul((hot::psp_mul(coupling_torque, (hot::psp_mul(current_rate, kSixty) / kTwoPi))), kTick);
     }
-    if (slide != 0u) f24 = f31 - f20;
+    if (slide != 0u) power = slide_demand - coupling_power;
 
     {
-        const Ptr<CarRecord> own2 = self->record;
-        const float f3b = self->state->f590;
-        const float f0 = hot::psp_mul((static_cast<float>(own2->f170.fCE)), float_of(0x3DD67750u));
-        f5 = 0.0f;
-        if (!(f3b < f0) && !(f20 <= 0.0f)) {
-            const float f12 = hot::psp_mul(f4, kSixty) / kTwoPi;
-            if (own2->f270.f12 == 1u) f5 = hot::psp_mul(f20, table(game, data_08CDE010, f12));
-            else f5 = hot::psp_mul(f20, table(game, data_08CDDFCC, f12));
+        const Ptr<CarRecord> gain_record = self->record;
+        const float state_rate = self->state->f590;
+        const float record_minimum_rate = hot::psp_mul((static_cast<float>(gain_record->f170.fCE)), float_of(0x3DD67750u));
+        float gain = 0.0f;
+        if (!(state_rate < record_minimum_rate) && !(coupling_power <= 0.0f)) {
+            const float rpm = hot::psp_mul(current_rate, kSixty) / kTwoPi;
+            if (gain_record->f270.f12 == 1u) gain = hot::psp_mul(coupling_power, table(game, data_08CDE010, rpm));
+            else gain = hot::psp_mul(coupling_power, table(game, data_08CDDFCC, rpm));
         }
+        state->f5C4 += hot::psp_mul(gain, frame_time);
     }
-    obj->f5C4 += hot::psp_mul(f5, f30);
-    float f3x = 0.0f;
-    f21 = 0.0f;
-    if (0.0f < f20) {
-        bool tick_f21 = false;
-        if (s5 != 0u) {
-            f3x = f22;
-            f22 = 0.0f;
+
+    // Part of the coupling's torque and power is taken away from what it gives back.
+    float taken_torque = 0.0f;
+    float taken_power = 0.0f;
+    if (0.0f < coupling_power) {
+        bool power_from_torque = false;
+        if (decoupled != 0u) {
+            taken_torque = coupling_torque;
+            coupling_torque = 0.0f;
             if (slide != 0u) {
-                f21 = f20;
-                f20 = 0.0f;
-                f24 = f24 + f21;
-                f3x = 0.0f;
+                taken_power = coupling_power;
+                coupling_power = 0.0f;
+                power = power + taken_power;
+                taken_torque = 0.0f;
             } else {
-                tick_f21 = true;
+                power_from_torque = true;
             }
         } else if (slide != 0u) {
-            f21 = hot::psp_mul(f28, f20) / obj->f590;
-            if (f20 < f21) f21 = f20;
-            else if (f21 < 0.0f) f21 = 0.0f;
-            f20 = f20 - f21;
-            f24 = f24 + f21;
-            f3x = 0.0f;
+            taken_power = hot::psp_mul(margin, coupling_power) / state->f590;
+            if (coupling_power < taken_power) taken_power = coupling_power;
+            else if (taken_power < 0.0f) taken_power = 0.0f;
+            coupling_power = coupling_power - taken_power;
+            power = power + taken_power;
+            taken_torque = 0.0f;
         } else {
-            float t = hot::psp_mul(f28, f22) / obj->f590;
-            if (f22 < t) t = f22;
-            else if (t < 0.0f) t = 0.0f;
-            f22 = f22 - t;
-            f3x = t + f22 / float_of(0x40600000u);
-            tick_f21 = true;
+            float part = hot::psp_mul(margin, coupling_torque) / state->f590;
+            if (coupling_torque < part) part = coupling_torque;
+            else if (part < 0.0f) part = 0.0f;
+            coupling_torque = coupling_torque - part;
+            taken_torque = part + coupling_torque / 3.5f;
+            power_from_torque = true;
         }
-        if (tick_f21) {
-            f21 = 0.0f;
-            if (0.0f < f3x) f21 = hot::psp_mul((hot::psp_mul((hot::psp_mul(obj->f590, kSixty) / kTwoPi), f3x)), kTick);
+        if (power_from_torque) {
+            taken_power = 0.0f;
+            if (0.0f < taken_torque) taken_power = hot::psp_mul((hot::psp_mul((hot::psp_mul(state->f590, kSixty) / kTwoPi), taken_torque)), kTick);
         }
     }
-    // Second pass over the motion terms (label FD38).
-    float f22l = f22;
-    if (s4 != 0u && s5 == 0u) {
+    if (coupled != 0u && decoupled == 0u) {
         if (slide != 0u) {
-            f22l = 0.0f;
-            if (!(f29 < float_of(0x42C80000u))) f22l = f20 / hot::psp_mul(f29, kTick);
+            coupling_torque = 0.0f;
+            if (!(driven_rpm < 100.0f)) coupling_torque = coupling_power / hot::psp_mul(driven_rpm, kTick);
         } else {
-            f22l = hot::psp_mul(f22l, float_of(0x40200000u)) / float_of(0x40600000u);
+            coupling_torque = hot::psp_mul(coupling_torque, 2.5f) / 3.5f;
         }
     }
-    f22 = f22l;
     u32 moving;
     if (slide != 0u) {
-        moving = (0.0f < f21) ? 1u : 0u;
-        if (0.0f < f31 && 0.0f < f20) moving = 1u;
+        moving = (0.0f < taken_power) ? 1u : 0u;
+        if (0.0f < slide_demand && 0.0f < coupling_power) moving = 1u;
     } else {
-        moving = (0.0f < f3x) ? 1u : 0u;
+        moving = (0.0f < taken_torque) ? 1u : 0u;
     }
 
-    if (s7 != 0u && f21 < f24) {
-        float r = f21 / f24;
-        if (r < 0.0f) r = -r;
-        f26 = hot::psp_mul(f26, r);
-        f24 = f21;
+    if (in_mode_two && taken_power < power) {
+        float ratio = taken_power / power;
+        if (ratio < 0.0f) ratio = -ratio;
+        torque = hot::psp_mul(torque, ratio);
+        power = taken_power;
     }
     if (slide != 0u) {
-        const float f2c = curve(game, self, f23);
-        const float f1c = hot::psp_mul(f29, kTick);
-        float f0 = hot::psp_mul(f2c, f1c);
-        if (f0 < 0.0f) f0 = -f0;
-        if (f0 < f24) {
-            f26 = f2c;
-            f24 = f0;
+        const float curve_torque = curve(game, self, driven_rate);
+        const float power_per_torque = hot::psp_mul(driven_rpm, kTick);
+        float power_limit = hot::psp_mul(curve_torque, power_per_torque);
+        if (power_limit < 0.0f) power_limit = -power_limit;
+        if (power_limit < power) {
+            torque = curve_torque;
+            power = power_limit;
         } else {
-            f0 = -f0;
-            f26 = -f2c;
-            if (f24 < f0) {
-                f24 = f0;
-            } else if (f29 <= float_of(0xBDD67750u) || float_of(0x3DD67750u) <= f29) {
-                f26 = f24 / f1c;
+            power_limit = -power_limit;
+            torque = -curve_torque;
+            if (power < power_limit) {
+                power = power_limit;
+            } else if (driven_rpm <= float_of(0xBDD67750u) || float_of(0x3DD67750u) <= driven_rpm) {
+                torque = power / power_per_torque;
             } else {
-                f26 = f2c;
-                if (!(0.0f <= f24)) f26 = -f2c;
+                torque = curve_torque;
+                if (!(0.0f <= power)) torque = -curve_torque;
             }
         }
     }
 
+    float level_change;
     {
-        const Ptr<CarRecord> own3 = self->record;
-        float f0 = hot::psp_mul((f21 - f24), float_of(0x447A0000u));
-        f0 = f0 / ((own3->f270.f12 == 3u) ? float_of(0x43FA0000u) : float_of(0x43890000u));
-        f0 = hot::psp_mul(f30, f0);
-        const float inc = f0 / float_of(0x46B6D000u);
-        const float sum = inc + st->f4;
-        st->f4 = sum;
-        if (1.0f < sum) st->f4 = 1.0f;
-        else if (sum < 0.0f) st->f4 = 0.0f;
-        f1 = inc;
+        const Ptr<CarRecord> level_record = self->record;
+        float change = hot::psp_mul((taken_power - power), 1000.0f);
+        change = change / ((level_record->f270.f12 == 3u) ? 500.0f : 274.0f);
+        change = hot::psp_mul(frame_time, change);
+        level_change = change / float_of(0x46B6D000u);
+        const float new_level = level_change + engine_state->f4;
+        engine_state->f4 = new_level;
+        if (1.0f < new_level) engine_state->f4 = 1.0f;
+        else if (new_level < 0.0f) engine_state->f4 = 0.0f;
     }
 
     if (slide == 0u) {
-        if (at_limit != 0u) s4 = 0u;
+        if (below_lowest != 0u) coupled = 0u;
     } else {
-        if (s6 == 0u && 0.0f < f24) v4 = 1u;
-        if (f24 < 0.0f && vc == 0u) v0s = 1u;
-        if (at_limit != 0u) s4 = 0u;
+        if (brake_and_throttle == 0u && 0.0f < power) pulling = 1u;
+        if (power < 0.0f && !f5ec_is_zero) holding_back = 1u;
+        if (below_lowest != 0u) coupled = 0u;
     }
 
-    st->f8 = 0u;
-    if (s6 != 0u) {
-        st->f8 = 5u;
-    } else if (s4 != 0u && s5 == 0u && 0.0f < f22 && 0.0f < f31) {
-        st->f8 = 5u;
-    } else if (v4 != 0u) {
-        st->f8 |= 4u;
-    } else if (v0s != 0u && f31 < 0.0f) {
-        st->f8 = 2u;
+    engine_state->f8 = 0u;
+    if (brake_and_throttle != 0u) {
+        engine_state->f8 = 5u;
+    } else if (coupled != 0u && decoupled == 0u && 0.0f < coupling_torque && 0.0f < slide_demand) {
+        engine_state->f8 = 5u;
+    } else if (pulling != 0u) {
+        engine_state->f8 |= 4u;
+    } else if (holding_back != 0u && slide_demand < 0.0f) {
+        engine_state->f8 = 2u;
     }
-    if (moving != 0u || st->f9 != 0u) st->f8 |= 8u;
-    if (0.0f < f1) st->f8 |= 0x10u;
-    else if (f1 < 0.0f) st->f8 |= 0x20u;
+    if (moving != 0u || engine_state->f9 != 0u) engine_state->f8 |= 8u;
+    if (0.0f < level_change) engine_state->f8 |= 0x10u;
+    else if (level_change < 0.0f) engine_state->f8 |= 0x20u;
 
-    return f26 + f22;
+    return torque + coupling_torque;
 }
 
 } // namespace gt::game

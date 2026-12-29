@@ -64,29 +64,29 @@ GT_FUNCTION(0x088A693Cu, func_088A693C, Word, (Game &game, Ptr<Object_088A693C> 
 }
 
 // Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-GT_FUNCTION(0x088A8F70u, func_088A8F70, Float, (Game &game, Ptr<Object_08899D84> a0)) {
-    const Ptr<Car> object = a0->fC;
+GT_FUNCTION(0x088A8F70u, func_088A8F70, Float, (Game &game, Ptr<Object_08899D84> self)) {
+    const Ptr<Car> object = self->fC;
     if (object == 0u) return 0.0f;
     return func_0895596C(game, object);
 }
 
 // Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-GT_FUNCTION(0x088A8F90u, func_088A8F90, Float, (Game &game, Ptr<Object_08899D84> a0)) {
-    const Ptr<Car> object = a0->fC;
+GT_FUNCTION(0x088A8F90u, func_088A8F90, Float, (Game &game, Ptr<Object_08899D84> self)) {
+    const Ptr<Car> object = self->fC;
     if (object == 0u) return 0.0f;
     return func_08955960(game, object);
 }
 
 // Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-GT_FUNCTION(0x088A902Cu, func_088A902C, Float, (Game &game, Ptr<Object_08899D84> a0)) {
-    const Ptr<Car> object = a0->fC;
+GT_FUNCTION(0x088A902Cu, func_088A902C, Float, (Game &game, Ptr<Object_08899D84> self)) {
+    const Ptr<Car> object = self->fC;
     if (object == 0u) return 0.0f;
     return func_08955334(game, object);
 }
 
 // Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-GT_FUNCTION(0x088A93F0u, func_088A93F0, Float, (Game &game, Ptr<Object_08899D84> a0)) {
-    const Ptr<Car> object = a0->fC;
+GT_FUNCTION(0x088A93F0u, func_088A93F0, Float, (Game &game, Ptr<Object_08899D84> self)) {
+    const Ptr<Car> object = self->fC;
     if (object == 0u) return 0.0f;
     return func_08946688(game);
 }

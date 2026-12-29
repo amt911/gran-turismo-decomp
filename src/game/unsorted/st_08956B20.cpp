@@ -97,17 +97,17 @@ GT_FUNCTION(0x08956B20u, func_08956B20, Void, (Game &game, Ptr<Car> self)) {
     func_089503E0(game, self);
 }
 
-// The float at +0x318 + 4 * (index / 2) of the table at object + 0xC; a0 = object, a1 = index.
-GT_FUNCTION(0x08956E6Cu, func_08956E6C, Float, (Game &game, Ptr<Car> a0, u32 a1)) {
-    const Ptr<CarRecord> table = a0->record;
-    const s32 pair = signed_of(a1) >> 1;
+// The float at +0x318 + 4 * (index / 2) of the table at object + 0xC; self = object, half_index = index.
+GT_FUNCTION(0x08956E6Cu, func_08956E6C, Float, (Game &game, Ptr<Car> self, u32 half_index)) {
+    const Ptr<CarRecord> table = self->record;
+    const s32 pair = signed_of(half_index) >> 1;
     return table->f270.fA8[pair];
 }
 
-// The float at +0x328 + 4 * (index / 2) of the table at object + 0xC; a0 = object, a1 = index.
-GT_FUNCTION(0x08956E84u, func_08956E84, Float, (Game &game, Ptr<Car> a0, u32 a1)) {
-    const Ptr<CarRecord> table = a0->record;
-    const s32 pair = signed_of(a1) >> 1;
+// The float at +0x328 + 4 * (index / 2) of the table at object + 0xC; self = object, half_index = index.
+GT_FUNCTION(0x08956E84u, func_08956E84, Float, (Game &game, Ptr<Car> self, u32 half_index)) {
+    const Ptr<CarRecord> table = self->record;
+    const s32 pair = signed_of(half_index) >> 1;
     return table->f270.fB8[pair];
 }
 
@@ -161,9 +161,9 @@ GT_FUNCTION(0x08957930u, func_08957930, Float, (Game &game, Ptr<Car> self, u32 i
     return result;
 }
 
-// Where f12 falls between the two limits at +0x1410 and +0x1414 of the table at object (a0) + 0xC, as 0..1.
-GT_FUNCTION(0x08957AD4u, func_08957AD4, Float, (Game &game, Ptr<Car> a0, float value)) {
-    const Ptr<CarRecord> table = a0->record;
+// Where f12 falls between the two limits at +0x1410 and +0x1414 of the table at object (self) + 0xC, as 0..1.
+GT_FUNCTION(0x08957AD4u, func_08957AD4, Float, (Game &game, Ptr<Car> self, float value)) {
+    const Ptr<CarRecord> table = self->record;
     const float low = table->f1410;
     const float high = table->f1414;
     if (value <= low) {
@@ -248,14 +248,14 @@ GT_FUNCTION(0x08958DF8u, func_08958DF8, Void, (Game &game, Ptr<World> owner, u32
     call_virtual(game, target, 8u, {target, passed, address_of(local_0)});
 }
 
-// f12 eased by the gain at 0x08CF3548 while it pushes state[+0x708] towards state[+0x6FC] (a0 = car object).
-GT_FUNCTION(0x08959AC0u, func_08959AC0, Float, (Game &game, Ptr<Car> a0, float f0)) {
-    return eased_760(game, a0, 0x6FCu, 0x708u, &g_08CF3548, f0);
+// f12 eased by the gain at 0x08CF3548 while it pushes state[+0x708] towards state[+0x6FC] (car = car object).
+GT_FUNCTION(0x08959AC0u, func_08959AC0, Float, (Game &game, Ptr<Car> car, float pitch)) {
+    return eased_760(game, car, 0x6FCu, 0x708u, &g_08CF3548, pitch);
 }
 
-// f12 eased by the gain at 0x08CF3544 while it pushes state[+0x70C] towards state[+0x700] (a0 = car object).
-GT_FUNCTION(0x08959B0Cu, func_08959B0C, Float, (Game &game, Ptr<Car> a0, float f0)) {
-    return eased_760(game, a0, 0x700u, 0x70Cu, &g_08CF3544, f0);
+// f12 eased by the gain at 0x08CF3544 while it pushes state[+0x70C] towards state[+0x700] (car = car object).
+GT_FUNCTION(0x08959B0Cu, func_08959B0C, Float, (Game &game, Ptr<Car> car, float roll)) {
+    return eased_760(game, car, 0x700u, 0x70Cu, &g_08CF3544, roll);
 }
 
 } // namespace gt::game

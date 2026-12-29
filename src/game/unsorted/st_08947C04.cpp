@@ -16,28 +16,24 @@ namespace gt::game {
 
 using namespace structured;
 
-// Records two bytes (a1 at +0x16, a2 at +0x17) on the object (a0) and sets its byte at +3 to 2 when the signed byte
-// there is below 2; v0 is that test (1 when it is set, 0 otherwise).
-GT_FUNCTION(0x08948B54u, func_08948B54, Void, (Game &game, Ptr<Object_08948B54> a0, u32 a1, u32 a2)) {
-    const Ptr<Object_08948B54> self = a0;
-    const u32 first = a1;
-    const u32 second = a2;
-    const s32 level = self->f3;
-    self->f16 = first;
-    const u32 below = level < 2 ? 1u : 0u;
-    self->f17 = second;
-    if (below == 0u) {
+// Records two bytes on the object (at +0x16 and +0x17) and sets its byte at +3 to 2 when the signed byte there is below 2.
+GT_FUNCTION(0x08948B54u, func_08948B54, Void, (Game &game, Ptr<Object_08948B54> object, u32 first, u32 second)) {
+    const s32 level = object->f3;
+    object->f16 = first;
+    const bool below = level < 2;
+    object->f17 = second;
+    if (!below) {
         return;
     }
-    self->f3 = 2u;
+    object->f3 = 2u;
 }
 
-// Scales the float pair of the object at a0+8 by f12: the flag byte at +0x579 selects whether the sum is the pair
+// Scales the float pair of the object at car+8 by f12: the flag byte at +0x579 selects whether the sum is the pair
 // (flag clear, while the signed half at +0x58E is below the limit at cfg+0xCC) or the pair minus the limit and 0x1F4
-// (flag set); the scaled sum minus the float at +0x590 (f13) goes to 0x0894BFF4 with a0 = cfg and a1 = self.
-GT_FUNCTION(0x08949128u, func_08949128, Float, (Game &game, Ptr<Car> a0, float factor)) {
-    const Ptr<CarState> self = a0->state;
-    const Ptr<Object_0894BFA0> cfg = address_of(a0->record->f170);
+// (flag set); the scaled sum minus the float at +0x590 (f13) goes to 0x0894BFF4 with car = cfg and a1 = self.
+GT_FUNCTION(0x08949128u, func_08949128, Float, (Game &game, Ptr<Car> car, float factor)) {
+    const Ptr<CarState> self = car->state;
+    const Ptr<Object_0894BFA0> cfg = address_of(car->record->f170);
     const s32 half = self->f58E;
     bool sum = false;
     if (self->f579 == 0u) {
@@ -127,10 +123,10 @@ GT_FUNCTION(0x0894CF1Cu, func_0894CF1C, Void, (Game &game, Ptr<World> self)) {
 
 // Classifies the state byte at +0x270 of the object 0x0894CF58 returns: 0..11 through the table at 0x08C8B3E8
 // (0, 1, 3, 2, 4, 4, 4, 4, 2, 3, 2, 3), 2 for any other state.
-GT_FUNCTION(0x0894D934u, func_0894D934, Word, (Game &game, Ptr<World> a0, u32 a1)) {
+GT_FUNCTION(0x0894D934u, func_0894D934, Word, (Game &game, Ptr<World> self, u32 index)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
-    const Ptr<Object_0894D934_object> object = func_0894CF58(game, a0, a1);
+    const Ptr<Object_0894D934_object> object = func_0894CF58(game, self, index);
     const u32 state = object->f270;
     static constexpr u32 kClass[12] = {0u, 1u, 3u, 2u, 4u, 4u, 4u, 4u, 2u, 3u, 2u, 3u};
     if (state < 12u) {
@@ -139,38 +135,34 @@ GT_FUNCTION(0x0894D934u, func_0894D934, Word, (Game &game, Ptr<World> a0, u32 a1
     return 2u;
 }
 
-// Mixes the value for the index a1 of the object a0 with x (f12), y (f13) and the low byte of a2: index < 2 gives
-// x * [+0x1390] scaled by the side float +0x138 (the other side when x < 0); otherwise kind +0x146C = 1 gives
-// -x * [+0x1468] scaled, 5 with a2 set gives y scaled, anything else 0; the offset float at +0x1398 + (index >> 1) * 4
-// is subtracted for an even index and added for an odd one (f0, f1).
-GT_FUNCTION(0x0894E87Cu, func_0894E87C, Float, (Game &game, Ptr<CarRecord> object, s32 index, u32 a2, float f0, float f1)) {
-    const u32 flag = a2 & 0xFFu;
-    const float x = f0, y = f1;
+// Mixes the value for `index` of `object` with x, y and the low byte of the flag argument: index < 2 gives x * [+0x1390] scaled by the side
+// float +0x138 (the other side when x < 0); otherwise kind +0x146C = 1 gives -x * [+0x1468] scaled, 5 with the flag set gives y scaled,
+// anything else 0; the offset float at +0x1398 + (index >> 1) * 4 is subtracted for an even index and added for an odd one.
+GT_FUNCTION(0x0894E87Cu, func_0894E87C, Float, (Game &game, Ptr<CarRecord> object, s32 index, u32 flag_word, float x, float y)) {
+    const u32 flag = flag_word & 0xFFu;
     const u32 side = static_cast<u32>(index) & 1u;
     float value = 0.0f;
     if (index < 2) {
-        value = x * object->f1390;
-        value = value * object->f138[(x >= 0.0f) ? side : 1u - side];
+        const float scaled = x * object->f1390;
+        value = scaled * object->f138[(x >= 0.0f) ? side : 1u - side];
     } else {
         const u32 kind = object->f146C;
         if (kind == 1u) {
-            value = -x * object->f1468;
-            value = value * object->f138[(x >= 0.0f) ? side : 1u - side];
+            const float scaled = -x * object->f1468;
+            value = scaled * object->f138[(x >= 0.0f) ? side : 1u - side];
         } else if (kind == 5u) {
             if (flag != 0u) {
-                value = y;
-                value = value * object->f138[(x >= 0.0f) ? side : 1u - side];
+                value = y * object->f138[(x >= 0.0f) ? side : 1u - side];
             }
         }
     }
     const float offset = object->f1398[index >> 1];
-    value = side == 0u ? value - offset : value + offset;
-    return value;
+    return side == 0u ? value - offset : value + offset;
 }
 
-// Calls 0x0894E87C with the same a0 and a1, a2 = 0 and y (f13) = 0.
-GT_FUNCTION(0x0894E9B4u, func_0894E9B4, Float, (Game &game, Ptr<CarRecord> a0, u32 a1, float f0)) {
-    return func_0894E87C(game, a0, a1, 0u, f0, 0.0f);
+// Calls 0x0894E87C with the same object and index, a zero flag and y = 0.
+GT_FUNCTION(0x0894E9B4u, func_0894E9B4, Float, (Game &game, Ptr<CarRecord> object, u32 index, float x)) {
+    return func_0894E87C(game, object, index, 0u, x, 0.0f);
 }
 
 } // namespace gt::game

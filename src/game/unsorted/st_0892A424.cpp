@@ -102,10 +102,10 @@ GT_FUNCTION(0x0892B7E8u, func_0892B7E8, Void, (Game &game, Ptr<Object_0892B758> 
     func_0892B558(game, value, kind, count);
 }
 
-// a0 = object, a1 = count (signed byte): stores the count at +0, allocates blocks of count * 576 bytes (+4, +8) and of
+// a0 = object, value = count (signed byte): stores the count at +0, allocates blocks of count * 576 bytes (+4, +8) and of
 // count bytes (+0xC, +0x10) with 0x08B6461C, and fills the two byte blocks with 0xFF.
-GT_FUNCTION(0x0892BF7Cu, func_0892BF7C, Void, (Game &game, Ptr<Object_088A3710_1> object, u32 a1)) {
-    const s32 count = static_cast<s8>(a1);
+GT_FUNCTION(0x0892BF7Cu, func_0892BF7C, Void, (Game &game, Ptr<Object_088A3710_1> object, u32 value)) {
+    const s32 count = static_cast<s8>(value);
     GT_FRAME(0x10u);
     object->f0 = static_cast<u32>(count);
     u32 block = static_cast<u32>(func_08B6461C(game, static_cast<u32>(count) * 576u));

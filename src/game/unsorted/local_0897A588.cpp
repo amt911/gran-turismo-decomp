@@ -56,14 +56,14 @@ void release_string(Game &game, u32 address, u32 pad) {
 // both strings and destroys the pair (0x08A5B9EC). A null object or pair reports through 0x08A5BB7C and the code goes on.
 // v0: the mode that does nothing answers 2, any other mode answers the last callee's v0 (the `addiu v0, zero, 1` at the top is
 // overwritten by the pair constructor), so the return contract here is Void, as the commented registration line says.
-void unload_gpb(Game &game, u32 a1, u32 mode, u32 objects, u32 pair_ctor, u32 empty_pair_message, u32 null_object_message, u32 name) {
+void unload_gpb(Game &game, u32 source, u32 mode, u32 objects, u32 pair_ctor, u32 empty_pair_message, u32 null_object_message, u32 name) {
     GT_FRAME(0x40u);
     u32 pair_value;
     if (mode == 1u) {
         pair_value = frame.at(0x1Cu);
         GT_LOCAL(Object_08B85EB8, holder, 0x18u);
         GT_LOCAL(u32, result, 0x14u);
-        call_address(game, pair_ctor, {pair_value, a1});
+        call_address(game, pair_ctor, {pair_value, source});
         const u32 first = word(game, pair_value);
         if (first == 0u) (void)gt_core_null_object_check(game);
         func_08B85EB8(game, &holder, name, frame.at(4u));
@@ -77,7 +77,7 @@ void unload_gpb(Game &game, u32 a1, u32 mode, u32 objects, u32 pair_ctor, u32 em
         pair_value = frame.at(0x10u);
         GT_LOCAL(u32, first_holder, 0xCu);
         GT_LOCAL(u32, second_holder, 8u);
-        call_address(game, pair_ctor, {pair_value, a1});
+        call_address(game, pair_ctor, {pair_value, source});
         const u32 pair_word = word(game, pair_value);
         if (pair_word == 0u) (void)gt_core_null_object_check(game);
         const u32 first = word(game, objects);
@@ -97,12 +97,12 @@ void unload_gpb(Game &game, u32 a1, u32 mode, u32 objects, u32 pair_ctor, u32 em
 
 } // namespace
 
-GT_FUNCTION(0x0897A588u, MUpdateContext_unloadGpb, Void, (Game &game, u32, u32 a1, u32 mode, u32 objects)) {
-    unload_gpb(game, a1, mode, objects, 0x089C9C34u, text_08CA3268, text_08CA2F84, table_08C8BDBC);
+GT_FUNCTION(0x0897A588u, MUpdateContext_unloadGpb, Void, (Game &game, u32, u32 source, u32 mode, u32 objects)) {
+    unload_gpb(game, source, mode, objects, 0x089C9C34u, text_08CA3268, text_08CA2F84, table_08C8BDBC);
 }
 
-GT_FUNCTION(0x089C9238u, MManager_unloadGpb, Void, (Game &game, u32, u32 a1, u32 mode, u32 objects)) {
-    unload_gpb(game, a1, mode, objects, 0x089C5850u, text_08CA63A0, text_08CA6304, table_08C8CC2C);
+GT_FUNCTION(0x089C9238u, MManager_unloadGpb, Void, (Game &game, u32, u32 source, u32 mode, u32 objects)) {
+    unload_gpb(game, source, mode, objects, 0x089C5850u, text_08CA63A0, text_08CA6304, table_08C8CC2C);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------

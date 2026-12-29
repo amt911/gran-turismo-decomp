@@ -62,9 +62,9 @@ static u32 destroy_buffer_owner_328(Game &game, u32 object) {
 // Builds a polygon outline: one block of fixed rows / coordinate pairs, then the corners from `corner` up to `last`
 // (both arguments plus one, modulo 4). Returns the number of points.
 GT_FUNCTION(0x088F3484u, func_088F3484, Word,
-            (Game &game, Ptr<Object_088F2BA8> owner, u32 a1, u32 a2, Ptr<u32> rows, Ptr<Object_088F3484_4> pairs, Ptr<u32> second_block, Ptr<u32> first_block, Ptr<Object_088F3484_7> corner_rows)) {
-    u32 corner = (a1 + 1u) & 3u;
-    const u32 last = (a2 + 1u) & 3u;
+            (Game &game, Ptr<Object_088F2BA8> owner, u32 start_corner, u32 end_corner, Ptr<u32> rows, Ptr<Object_088F3484_4> pairs, Ptr<u32> second_block, Ptr<u32> first_block, Ptr<Object_088F3484_7> corner_rows)) {
+    u32 corner = (start_corner + 1u) & 3u;
+    const u32 last = (end_corner + 1u) & 3u;
     for (u32 i = 0u; i < 3u; ++i) rows[i] = first_block[i];
     for (u32 i = 0u; i < 2u; ++i) pairs->f0[i] = first_block[i + 3u];
     for (u32 i = 0u; i < 3u; ++i) rows[i + 3u] = second_block[i];
@@ -101,10 +101,9 @@ GT_FUNCTION(0x088F40CCu, func_088F40CC, Word, (Game &game, Ptr<Object_088F2BA8> 
 GT_FUNCTION(0x088F5594u, func_088F5594, Word, (Game &game, Ptr<Object_088F5594> out)) {
     constexpr Ptr<s8> guard = pointer_cast<s8>(table_08D76128);
     constexpr Ptr<u32> instance = table_08D76130;
-    Ptr<Object_08BB8EAC> object = 0u;
     {
         GT_FRAME(0x10u);
-        object = static_cast<u32>(func_08B62344(game, 0x828u));
+        const Ptr<Object_08BB8EAC> object = static_cast<u32>(func_08B62344(game, 0x828u));
         object->f404 = 0u;
         object->f80C = 0u;
         object->f810 = methods_08CC3DF0;
@@ -131,9 +130,9 @@ GT_FUNCTION(0x088F5594u, func_088F5594, Word, (Game &game, Ptr<Object_088F5594> 
 
 // Looks up a target with 0x088F5C8C and, if found, passes it to 0x088F6DFC with stack copies of the point `position`
 // (w = 1), the vector `direction` and the 4-word value `colour`, plus the two floats.
-GT_FUNCTION(0x088F5D20u, func_088F5D20, Void, (Game &game, Ptr<Object_088F5AFC> a0, Ptr<u32> position, Ptr<u32> direction, Ptr<u32> colour, float first, float second)) {
+GT_FUNCTION(0x088F5D20u, func_088F5D20, Void, (Game &game, Ptr<Object_088F5AFC> self, Ptr<u32> position, Ptr<u32> direction, Ptr<u32> colour, float first, float second)) {
     GT_FRAME(0x50u);
-    const Ptr<Object_088F5BB8_2> target = func_088F5C8C(game, a0);
+    const Ptr<Object_088F5BB8_2> target = func_088F5C8C(game, self);
     if (target == 0u) return;
     const u32 position_copy = frame.at(0xCu);
     const u32 direction_copy = frame.at(0u);
@@ -147,9 +146,9 @@ GT_FUNCTION(0x088F5D20u, func_088F5D20, Void, (Game &game, Ptr<Object_088F5AFC> 
 
 // Updates a camera object from the viewport `view`: loads its matrices, stores transposed copies and the eye position,
 // then derives the clip planes, the screen scale factors and the field of view.
-GT_FUNCTION(0x088F6FC8u, func_088F6FC8, Void, (Game &game, Ptr<Object_088F6FC8> camera, u32 a1)) {
+GT_FUNCTION(0x088F6FC8u, func_088F6FC8, Void, (Game &game, Ptr<Object_088F6FC8> camera, u32 viewport_index)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_088F6FC8_viewport> viewport = func_08AF2834(game, a1);
+    const Ptr<Object_088F6FC8_viewport> viewport = func_08AF2834(game, viewport_index);
     render::select_matrices(game, 1u);
     render::store_matrix(game, camera);
     render::select_matrices(game, 0u);
@@ -267,7 +266,7 @@ GT_FUNCTION(0x088F6FC8u, func_088F6FC8, Void, (Game &game, Ptr<Object_088F6FC8> 
 
 // Calls the member-function pointer (8-byte entry: function or vtable offset, then this-adjustment * 2 | virtual bit)
 // picked by the object's byte +0x100 from the table 0x08CDD794; a null entry does nothing.
-GT_FUNCTION(0x088F7440u, func_088F7440, Void, (Game &game, u32 object, Ptr<Object_088F6FC8> a1, u32 a2)) {
+GT_FUNCTION(0x088F7440u, func_088F7440, Void, (Game &game, u32 object, Ptr<Object_088F6FC8> camera, u32 flag)) {
     constexpr Ptr<Object_088F7440_entry> table = pointer_cast<Object_088F7440_entry>(method_08CDD794);
     const Ptr<Object_088F7440_entry> entry = table + u8_at(game, object + 0x100u) * 8u;
     u32 target = entry->f0;
@@ -279,7 +278,7 @@ GT_FUNCTION(0x088F7440u, func_088F7440, Void, (Game &game, u32 object, Ptr<Objec
         const Ptr<Object_088F7440_slot> slot = word(game, object) + target;
         target = slot->f0;
     }
-    call_address(game, target, {object, a1, a2 & 0xFFu});
+    call_address(game, target, {object, camera, flag & 0xFFu});
 }
 
 // Asks `provider` (virtual +0x28) for a buffer; when there is one, stores it at +0xC of the object at owner+8 and
@@ -326,14 +325,13 @@ GT_FUNCTION(0x088F9970u, func_088F9970, Void, (Game &game, Ptr<Object_088F95A8> 
 
 // Creates an entry through 0x08B03BD0 (name defaults to the string at 0x08C8A444), sets it up according to which options
 // are zero, appends its packed key / id word to the owner's vector and returns the id (0 on failure).
-GT_FUNCTION(0x088F9CE4u, func_088F9CE4, Word,
-            (Game &game, Ptr<Object_088DAF78_1> self, Ptr<Object_088A82F8_2> a1, u32 key, Ptr<Vector3> a3, u32 name, Ptr<Vector3> first_option, Ptr<Vector3> second_option, u32 a7)) {
+GT_FUNCTION(0x088F9CE4u, func_088F9CE4, Word, (Game &game, Ptr<Object_088DAF78_1> self, Ptr<Object_088A82F8_2> record, u32 key, Ptr<Vector3> pair, u32 name, Ptr<Vector3> first_option, Ptr<Vector3> second_option, u32 mode)) {
     Frame frame(game, 0x40u);
-    const Ptr<Object_088A386C_1> manager = self->f0->f1C;
+    const Ptr<Object_088A386C_1> pool = self->f0->f1C;
     put(game, frame.at(4u), 0x1000u);
     put(game, frame.at(8u), 1u);
     put(game, frame.at(0u), 0u);
-    const u32 id = func_08B03BD0(game, manager, a1, a3, name != 0u ? name : data_08C8A444.address, first_option, second_option, a7 & 0xFFu, 0u);
+    const u32 id = func_08B03BD0(game, pool, record, pair, name != 0u ? name : data_08C8A444.address, first_option, second_option, mode & 0xFFu, 0u);
     if (signed_of(id) < 0) {
         return 0u;
     }

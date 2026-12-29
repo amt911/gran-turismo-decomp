@@ -54,8 +54,8 @@ GT_FUNCTION(0x08AC899Cu, func_08AC899C, Void, (Game &game, u32 id, u32 value)) {
 
 // For each of `count` (a3) entries of the pointer list a2: when 0x08ADC4E0 finds the entry in the source a1, adds it to
 // the destination a0 as item base (t1) + i, with flags built from the three words found and the top byte t0.
-GT_FUNCTION(0x08AC963Cu, func_08AC963C, Void, (Game &game, Ptr<Object_08AC9240> destination, u32 source, Ptr<u32> list, u32 count, u32 a4, u32 base)) {
-    const u32 top = a4 << 24;
+GT_FUNCTION(0x08AC963Cu, func_08AC963C, Void, (Game &game, Ptr<Object_08AC9240> destination, u32 source, Ptr<u32> list, u32 count, u32 top_byte, u32 base)) {
+    const u32 top = top_byte << 24;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

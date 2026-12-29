@@ -124,8 +124,8 @@ GT_FUNCTION(0x08B40FD4u, func_08B40FD4, Word, (Game &game, Ptr<Object_08B08450> 
 
 // When the object (a0) reports ready (virtual +0x24), sets up the record held in slot a2 with type byte t1, copies t0
 // bytes from a3 into the object. Returns 1 when it ran, 0 when not ready.
-GT_FUNCTION(0x08B41084u, func_08B41084, Word, (Game &game, Ptr<Object_08B08450> object, u32 a1, Ptr<Object_08B41084_2> slot, Ptr<u8> data, u32 size, u32 a5)) {
-    const u32 type = a5 & 0xFFu;
+GT_FUNCTION(0x08B41084u, func_08B41084, Word, (Game &game, Ptr<Object_08B08450> object, u32 a1, Ptr<Object_08B41084_2> slot, Ptr<u8> data, u32 size, u32 type_word)) {
+    const u32 type = type_word & 0xFFu;
     GT_FRAME(0x20u);
     if (call_virtual(game, object, 0x24u, {object, a1}).v0 == 0u) {
         return 0u;
@@ -145,9 +145,9 @@ GT_FUNCTION(0x08B41084u, func_08B41084, Word, (Game &game, Ptr<Object_08B08450> 
     return 1u;
 }
 
-// Hands the record held in slot a1, with type byte a2, to the object (a0, virtual +0x34). Returns 1 when accepted.
-GT_FUNCTION(0x08B4115Cu, func_08B4115C, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B4115C_1> slot, u32 a2)) {
-    const u32 type = a2 & 0xFFu;
+// Hands the record held in slot a1, with type byte type_word, to the object (a0, virtual +0x34). Returns 1 when accepted.
+GT_FUNCTION(0x08B4115Cu, func_08B4115C, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B4115C_1> slot, u32 type_word)) {
+    const u32 type = type_word & 0xFFu;
     GT_FRAME(0x10u);
     const u32 record = slot->f0;
     const u32 kind = func_08B08A58(game, pointer_cast<Object_08B08A58>(slot));
@@ -165,8 +165,8 @@ GT_FUNCTION(0x08B4115Cu, func_08B4115C, Word, (Game &game, Ptr<Object_08B08450> 
 
 // Under the lock of the object (a0): finds the record for a1 and passes it with a2, a3, t0 and byte t1 to 0x08B40950.
 // Returns that result, or 0 when there is no record.
-GT_FUNCTION(0x08B411D4u, func_08B411D4, Word, (Game &game, Ptr<Object_08B08450> object, u32 key, u32 data, u32 size, u32 extra, u32 a5)) {
-    const u32 type = a5 & 0xFFu;
+GT_FUNCTION(0x08B411D4u, func_08B411D4, Word, (Game &game, Ptr<Object_08B08450> object, u32 key, u32 data, u32 size, u32 extra, u32 type_word)) {
+    const u32 type = type_word & 0xFFu;
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f12C);
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, lock);
@@ -370,10 +370,10 @@ GT_FUNCTION(0x08B41AF4u, func_08B41AF4, Word, (Game &game, Ptr<Object_08B08450> 
     return 1u;
 }
 
-// Under the lock of the object (a0): removes (0x08B41AF4) every record of group a1 (signed halfword) whose byte +8 is
+// Under the lock of the object (a0): removes (0x08B41AF4) every record of group value (signed halfword) whose byte +8 is
 // clear, walking the chain from the first live slot. Returns 0 when a removal fails, else 1.
-GT_FUNCTION(0x08B41E58u, func_08B41E58, Void, (Game &game, Ptr<Object_08B08450> object, u32 a1)) {
-    const s32 group = static_cast<s16>(a1);
+GT_FUNCTION(0x08B41E58u, func_08B41E58, Void, (Game &game, Ptr<Object_08B08450> object, u32 value)) {
+    const s32 group = static_cast<s16>(value);
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f12C);
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, lock);

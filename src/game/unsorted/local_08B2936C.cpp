@@ -56,9 +56,8 @@ GT_FUNCTION(0x08B2936Cu, func_08B2936C, Void, (Game &game, Ptr<u32> input, u32 o
         x[14] ^= rotr(x[13] + x[12], 19);
         x[15] ^= rotr(x[14] + x[13], 14);
     }
-    u32 last_input = 0u;
     for (u32 i = 0; i < 16u; ++i) {
-        last_input = input[i];
+        const u32 last_input = input[i];
         const u32 sum = x[i] + last_input;
         for (u32 b = 0; b < 4u; ++b) put8(game, output + 4u * i + b, static_cast<u8>(sum >> (8u * b)));
     }

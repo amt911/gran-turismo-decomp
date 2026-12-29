@@ -71,13 +71,13 @@ GT_FUNCTION(0x08935D44u, func_08935D44, Void, (Game &game, Ptr<Object_08932730> 
     }
 }
 
-// Has 0x08B10170 build a 0x3C-byte block from a1-a3, stores a2 and a3 at +4 and +8 of widget a0 and hands a copy of the
+// Has 0x08B10170 build a 0x3C-byte block from attribute-a3, stores a2 and a3 at +4 and +8 of widget a0 and hands a copy of the
 // block to 0x08937DCC. Answers a3 when that succeeds, else -1.
-GT_FUNCTION(0x08937F60u, func_08937F60, Word, (Game &game, Ptr<Object_08937F60> widget, u32 a1, u32 field_4, u32 field_8)) {
+GT_FUNCTION(0x08937F60u, func_08937F60, Word, (Game &game, Ptr<Object_08937F60> widget, u32 attribute, u32 field_4, u32 field_8)) {
     GT_FRAME(0xA0u);
     const u32 built = frame.at(0x40u);
     const u32 copy = frame.at(0u);
-    func_08B10170(game, built, a1, field_4, field_8, 1u);
+    func_08B10170(game, built, attribute, field_4, field_8, 1u);
     for (u32 offset = 0u; offset != 0x30u; offset += 4u) put(game, copy + offset, word(game, built + offset));
     const u32 first = word(game, built + 0x30u);
     const u32 third = word(game, built + 0x38u);

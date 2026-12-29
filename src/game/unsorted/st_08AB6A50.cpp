@@ -266,10 +266,10 @@ GT_FUNCTION(0x08ABD5ECu, func_08ABD5EC, Word, (Game &game, Ptr<u32> array, s32 c
 // Walks the node list at self + 0x144; each node with bit 15 of +4 set is unlinked and pushed back on the free stack
 // of its pool (self + 0x1C, 16 bytes each). A pool whose count reaches 0 is torn down.
 GT_FUNCTION(0x08ABED84u, func_08ABED84, Word, (Game &game, Ptr<Object_08869CCC_1> self)) {
-    Ptr<Object_08ABF7EC_1> result = 0u;
     const Ptr<Object_08ABF6E0> list = self + 0x144u;
     GT_FRAME(0x20u);
-    Ptr<Object_08ABF7EC_1> node = func_08ABF868(game, list); result = node;
+    Ptr<Object_08ABF7EC_1> node = func_08ABF868(game, list);
+    Ptr<Object_08ABF7EC_1> result = node;
     if (node == 0u) return result;
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f1C.f100);
     const Ptr<Object_08ABEAEC_slot_base> pools = address_of(self->f1C);
@@ -332,8 +332,8 @@ GT_FUNCTION(0x08ABF590u, func_08ABF590, Word, (Game &game, Ptr<Object_08869CCC_1
 
 // Allocates a request with 0x08B0EA48, fills it from `pair`, `flag` and the four words of `block`, and passes it on to
 // `self`. Without one, tail-calls the function at block + 8 (if any) with the word at block + 0xC.
-GT_FUNCTION(0x08AC0F08u, func_08AC0F08, Word, (Game &game, Ptr<Object_08AC0248_1> self, u32 a1, Ptr<Object_08AC04B4_4> value, Ptr<Object_08AC0F08_3> pair, Ptr<Object_08AC0880_2> block, u32 a5)) {
-    const u32 flag = a5 & 0xFFu;
+GT_FUNCTION(0x08AC0F08u, func_08AC0F08, Word, (Game &game, Ptr<Object_08AC0248_1> self, u32 a1, Ptr<Object_08AC04B4_4> value, Ptr<Object_08AC0F08_3> pair, Ptr<Object_08AC0880_2> block, u32 flag_word)) {
+    const u32 flag = flag_word & 0xFFu;
     u32 request;
     {
         GT_FRAME(0x20u);

@@ -58,12 +58,12 @@ namespace gt::game {
 using namespace structured;
 using namespace st_088C41AC_zr445;
 
-// Swept overlap of two oriented boxes: box_a (a0), box_b (a1), index (a2), flag (a3 & 0xFF), result (t0, weight at
+// Swept overlap of two oriented boxes: box_a (a0), box_b (a1), index (a2), flag (qualifies & 0xFF), result (t0, weight at
 // +0x44, byte +0x51). With |B.y - A.y| <= 5 and, with the flag clear, B in front of A along A's +0x40 direction,
 // clips the relative motion (B - A at +0x64 / +0x6C) on the x and z extents of both boxes; on a hit (t_enter <=
 // t_exit) raises result->+0x44 (and sets +0x51 = index unless -1) to 2, 1.5 / t_enter or 0. v0: 3 behind, -1 after.
-GT_FUNCTION(0x088C41ACu, func_088C41AC, Void, (Game &game, Ptr<Object_088B7F74_1> box_a, Ptr<Object_088B7F74_1> box_b, u32 index, u32 a3, Ptr<Object_088C38AC_2> result)) {
-    const u32 flag = a3 & 0xFFu;
+GT_FUNCTION(0x088C41ACu, func_088C41AC, Void, (Game &game, Ptr<Object_088B7F74_1> box_a, Ptr<Object_088B7F74_1> box_b, u32 index, u32 qualifies, Ptr<Object_088C38AC_2> result)) {
+    const u32 flag = qualifies & 0xFFu;
     const Ptr<Object_088B75D8_1> position_a = address_of(box_a->f28);
     const Ptr<Object_088B75D8_1> position_b = address_of(box_b->f28);
     const float dy = position_b->f4 - position_a->f4;

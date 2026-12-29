@@ -53,14 +53,14 @@ GT_FUNCTION(0x08932B74u, func_08932B74, Word, (Game &game, Ptr<Object_08932B74> 
     return static_cast<u32>(byte_2a);
 }
 
-// Tail-calls 0x08934E38 with the words at object +0xE8 and +0xEC and the original a1.
-GT_FUNCTION(0x08934EC8u, func_08934EC8, Word, (Game &game, Ptr<Object_08934EC8> object, u32 a1)) {
-    return func_08934E38(game, object->fE8, object->fEC, a1);
+// Tail-calls 0x08934E38 with the words at object +0xE8 and +0xEC and the original target.
+GT_FUNCTION(0x08934EC8u, func_08934EC8, Word, (Game &game, Ptr<Object_08934EC8> object, u32 target)) {
+    return func_08934E38(game, object->fE8, object->fEC, target);
 }
 
-// Tail-calls 0x08934ED8 with the words at object +0xF8 and +0xFC and the original a1.
-GT_FUNCTION(0x08934F68u, func_08934F68, Word, (Game &game, Ptr<Object_08934F68> object, u32 a1)) {
-    return func_08934ED8(game, object->fF8, object->fFC, a1);
+// Tail-calls 0x08934ED8 with the words at object +0xF8 and +0xFC and the original target.
+GT_FUNCTION(0x08934F68u, func_08934F68, Word, (Game &game, Ptr<Object_08934F68> object, u32 target)) {
+    return func_08934ED8(game, object->fF8, object->fFC, target);
 }
 
 // Calls 0x0893273C(self, mask) for a count, then 0x08935D44(self, i, frame); returns the first i whose frame word +0x10 matches mask, else -1.
@@ -79,18 +79,18 @@ GT_FUNCTION(0x08935EC4u, func_08935EC4, Word, (Game &game, u32 self, u32 mask)) 
     return 0xFFFFFFFFu;
 }
 
-// Fills a 0x30-byte frame with 0x08935D44(a0, a1) and calls 0x08937D90 with the manager's +0x1EC table and the frame's first word.
-GT_FUNCTION(0x08936154u, func_08936154, Word, (Game &game, Ptr<Object_0892C9F0> a0, u32 a1)) {
+// Fills a 0x30-byte frame with 0x08935D44(object, position) and calls 0x08937D90 with the manager's +0x1EC table and the frame's first word.
+GT_FUNCTION(0x08936154u, func_08936154, Word, (Game &game, Ptr<Object_0892C9F0> object, u32 position)) {
     GT_FRAME(0x30u);
-    func_08935D44(game, pointer_cast<Object_08932730>(a0), a1, frame.at(0u));
+    func_08935D44(game, pointer_cast<Object_08932730>(object), position, frame.at(0u));
     const Ptr<Object_08936154_manager> manager = func_089363FC(game);
     return func_08937D90(game, manager->f1EC, word(game, frame.at(0u)));
 }
 
 // Same as 0x08936154 but passes the frame word at +0xC to 0x08937D90.
-GT_FUNCTION(0x08936238u, func_08936238, Word, (Game &game, Ptr<Object_08936238> a0, u32 a1)) {
+GT_FUNCTION(0x08936238u, func_08936238, Word, (Game &game, Ptr<Object_08936238> object, u32 position)) {
     GT_FRAME(0x30u);
-    func_08935D44(game, pointer_cast<Object_08932730>(a0), a1, frame.at(0u));
+    func_08935D44(game, pointer_cast<Object_08932730>(object), position, frame.at(0u));
     const Ptr<Object_08936238_manager> manager = func_089363FC(game);
     return func_08937D90(game, manager->f1EC, word(game, frame.at(0xCu)));
 }

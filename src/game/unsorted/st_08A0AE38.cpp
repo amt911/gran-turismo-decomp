@@ -58,13 +58,13 @@ namespace gt::game {
 using namespace structured;
 using namespace st_08A0AE38;
 
-// Returns the third of the floats 0x08A0AD9C writes for the object in a0.
-GT_FUNCTION(0x08A0AE38u, func_08A0AE38, Float, (Game &game, u32 a0)) {
+// Returns the third of the floats 0x08A0AD9C writes for the object in color.
+GT_FUNCTION(0x08A0AE38u, func_08A0AE38, Float, (Game &game, u32 color)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
-    func_08A0AD9C(game, a0, &local_0, &local_4, &local_8);
+    func_08A0AD9C(game, color, &local_0, &local_4, &local_8);
     return local_8;
 }
 
@@ -104,12 +104,12 @@ GT_FUNCTION(0x08A0B000u, func_08A0B000, Word, (Game &game, Ptr<Object_08A0AF00> 
     return func_08A0AF00(game, object, replacement, second, third);
 }
 
-// Converts a1 with 0x089F9F7C and passes the result with the object in a0 on to 0x08A0B050.
-GT_FUNCTION(0x08A0B09Cu, func_08A0B09C, Void, (Game &game, Ptr<Object_08A0B050> object, u32 a1)) {
+// Converts key with 0x089F9F7C and passes the result with the object in a0 on to 0x08A0B050.
+GT_FUNCTION(0x08A0B09Cu, func_08A0B09C, Void, (Game &game, Ptr<Object_08A0B050> object, u32 key)) {
     u32 value;
     {
         GT_FRAME(0x10u);
-        value = func_089F9F7C(game, a1);
+        value = func_089F9F7C(game, key);
     }
     func_08A0B050(game, object, value);
 }
@@ -135,11 +135,10 @@ GT_FUNCTION(0x08A0BF5Cu, func_08A0BF5C, Word, (Game &game, Ptr<Object_08808D54> 
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38, registers a handler and then
 // five named entries, each with a copy of its 8-byte value on the stack.
 GT_FUNCTION(0x08A0CDA4u, func_08A0CDA4, Word, (Game &game, Ptr<Object_08808D54> object)) {
-    u32 result = 0u;
     GT_FRAME(0x40u);
     apply_text_356(game.rt, game.ctx, object, text_08CA9454, frame.at(4u), frame.at(1u), frame.at(0u));
     replace_resource_356(game.rt, game.ctx, object, 0x08965418u);
-    result = func_08B8A004(game, object, table_08CF6F24, 0x08A0CBA4u);
+    u32 result = func_08B8A004(game, object, table_08CF6F24, 0x08A0CBA4u);
 
     struct Entry {
         u32 source;

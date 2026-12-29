@@ -17,21 +17,17 @@ namespace gt::game {
 
 using namespace structured;
 
-// Appends a 20-byte record to the pool this[1] (+0x18, index at +0x298): holder[0], the counted pointer holder[4] (old one
+// Appends a 20-byte record to the pool self[1] (+0x18, index at +0x298): holder[0], the counted pointer holder[4] (old one
 // released), mask, value, bytes flag_a and flag_b; then asks holder[0]->vtable[0xC]() three times and ORs mask into the
-// pool's +0x29C/+0x2A0/+0x2A4/+0x2A8 depending on the answers (always, <=0, <2, <3). v0 = updated +0x2A8 or the last test.
-GT_FUNCTION(0x08AF188Cu, func_08AF188C, Void, (Game &game, Ptr<Object_08AF11A0> a0, Ptr<Object_08AF188C_1> a1, u32 a2, u32 a3, u32 a4, u32 a5)) {
-    const Ptr<Object_08AF11A0> self = a0;
-    const Ptr<Object_08AF188C_1> holder = a1;
-    const u32 mask = a2;
-    const u32 value = a3;
-    const u32 flag_a = a4 & 0xFFu;
-    const u32 flag_b = a5 & 0xFFu;
+// pool's +0x29C/+0x2A0/+0x2A4/+0x2A8 depending on the answers (always, <=0, <2, <3).
+GT_FUNCTION(0x08AF188Cu, func_08AF188C, Void, (Game &game, Ptr<Object_08AF11A0> self, Ptr<Object_08AF188C_1> holder, u32 mask, u32 value, u32 first_flag, u32 second_flag)) {
+    const u32 flag_a = first_flag & 0xFFu;
+    const u32 flag_b = second_flag & 0xFFu;
     GT_FRAME(0x40u);
-    GT_LOCAL(u32, local_0, 0u);
+    GT_LOCAL(u32, value_on_stack, 0u);
     const Ptr<Object_08AF12D0_result> pool = self->f4;
     const u32 index = pool->f298;
-    local_0 = value;
+    value_on_stack = value;
     pool->f298 = index + 1u;
     const Ptr<Object_08AF1524_r> record = address_of(pool->f18[index]);
     const Ptr<Object_08AF1524_object> object = holder->f0;
@@ -47,7 +43,7 @@ GT_FUNCTION(0x08AF188Cu, func_08AF188C, Void, (Game &game, Ptr<Object_08AF11A0> 
     }
     record->f11 = flag_b;
     record->f10 = flag_a;
-    record->fC = local_0;
+    record->fC = value_on_stack;
     record->f8 = mask;
     if (shared != 0u) {
         release_block(game, shared);
@@ -151,7 +147,7 @@ GT_FUNCTION(0x08AF92E8u, func_08AF92E8, Void, (Game &game, Ptr<Object_088853F0_1
 
 // Runs 0x08AF9E88 on every entry of the range 0x08AF9DF0 gives for self (a0), passing a2 and a3; v0 = whether any
 // answered non-zero.
-GT_FUNCTION(0x08AF9FB0u, func_08AF9FB0, Void, (Game &game, Ptr<Object_088853F0_1> self, u32 a1, Ptr<Object_08AF7FF8_1> first, u32 second)) {
+GT_FUNCTION(0x08AF9FB0u, func_08AF9FB0, Void, (Game &game, Ptr<Object_088853F0_1> self, u32 value, Ptr<Object_08AF7FF8_1> first, u32 second)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -159,7 +155,7 @@ GT_FUNCTION(0x08AF9FB0u, func_08AF9FB0, Void, (Game &game, Ptr<Object_088853F0_1
     GT_LOCAL(u32, local_14, 0x14u);
     u32 any = 0u;
     if (self->f34 != 0u) {
-        const u64 range = func_08AF9DF0(game, self, a1, 0u, second);
+        const u64 range = func_08AF9DF0(game, self, value, 0u, second);
         const Ptr<Object_08AF9FB0_begin> begin = static_cast<u32>(range);
         const u32 end = static_cast<u32>(range >> 32);
         local_10 = begin;

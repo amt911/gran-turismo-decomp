@@ -50,9 +50,9 @@ void register_entry(Game &game, const Frame &frame, u32 manager_slot, u32 name_s
 
 } // namespace
 
-GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> a0)) {
+GT_FUNCTION(0x088072F8u, func_088072F8, Void, (Game &game, Ptr<Object_08805D60> self)) {
     Frame frame(game, 0x1C0u);
-    put(game, frame.at(0x180u), a0);
+    put(game, frame.at(0x180u), self);
 
     // descriptor 0x168: built from (0x08C97E60, 0x488) and handed to the target's setup call
     func_08B86F3C(game, frame.at(0x168u), text_08C97E60, 0x10488u);

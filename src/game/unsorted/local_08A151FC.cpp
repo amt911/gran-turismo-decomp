@@ -40,16 +40,16 @@ GT_FUNCTION(0x08A151FCu, func_08A151FC, Word, (Game &game, u32 arg0)) {
     const Ptr<Object_08C15DA4> obj = func_08A5BC20(game, 0x1B0u, 4u);
     func_08A2A154(game, pointer_cast<Object_08A2A154>(obj));
     obj->f0 = methods_08CD04B0;
-    const Ptr<Object_08A1A8C0> s2 = address_of(obj->f18);
-    func_08A1A914(game, s2);
+    const Ptr<Object_08A1A8C0> embedded_object = address_of(obj->f18);
+    func_08A1A914(game, embedded_object);
     func_08B28D34(game, obj + 0xACu);
     func_08B28D34(game, obj + 0xD8u);
 
-    const Ptr<u8> s1 = obj + 0x10Du;
+    const Ptr<u8> text_buffer = obj + 0x10Du;
     put(game, obj + 0x104u, 0u);
     put(game, obj + 0x108u, 0u);
     put8(game, obj + 0x10Cu, 0u);
-    copy_bytes(game, data_08C8E2B0, s1, 0x80u);
+    copy_bytes(game, data_08C8E2B0, text_buffer, 0x80u);
 
     const Ptr<Object_08A151FC_table> table = &g_08C8E290;
     own_put_unaligned(game, obj + 0x18Du, table->f0);
@@ -60,10 +60,10 @@ GT_FUNCTION(0x08A151FCu, func_08A151FC, Word, (Game &game, u32 arg0)) {
     own_put_unaligned(game, obj + 0x1A1u, table->f14);
     own_put_unaligned(game, obj + 0x1A5u, table->f18);
     own_put_unaligned(game, obj + 0x1A9u, table->f1C);
-    gt_libc_memset(game, s1, 0u, 0x80u);
+    gt_libc_memset(game, text_buffer, 0u, 0x80u);
     gt_libc_memset(game, obj + 0x18Du, 0u, 0x20u);
-    func_08B7C830(game, s1, text_08CA9A84, 0x80u);
-    obj->f14 = s2;
+    func_08B7C830(game, text_buffer, text_08CA9A84, 0x80u);
+    obj->f14 = embedded_object;
 
     put(game, sp, obj);  // delay slot of the call below
     return func_08A2A218(game, arg0, sp);

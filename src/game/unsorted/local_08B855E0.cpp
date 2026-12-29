@@ -16,17 +16,17 @@ using namespace structured;
 namespace {
 
 // String assignment (52 instructions; basic_string::operator=(const basic_string &) of the 1-byte-character string with its reference-counted
-// representation at data - 0xC: {length, capacity, refcount}): this = a0 (one word, the data pointer), a1 = the source (the address of its data pointer).
+// representation at data - 0xC: {length, capacity, refcount}): this = a0 (one word, the data pointer), source_string = the source (the address of its data pointer).
 // The same representation: nothing happens (v0 = this). Otherwise the source's share is taken: when its refcount (rep + 8, signed) is not negative the data
 // is shared (the count is raised with func_08B6085C(data - 4, 1) unless it is the empty representation `empty`), else `clone`(rep, &frame, 0) makes a copy;
 // the old representation of this loses a reference (func_08B60804(data - 4, -1)) unless it is the empty one and is freed with `release`(rep, &frame) when
 // the count answers not-positive; this[0] = the new data. v0 = this.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the source being the shared empty representation (the `beql` is taken: its likely delay
 // slot sets s3 = the source data and the code goes straight to the release of the old one, with v1 still the old data pointer).
-u32 string_assign(Game &game, u32 self, u32 a1, u32 empty, u32 clone, u32 release) {
+u32 string_assign(Game &game, u32 self, u32 source_string, u32 empty, u32 clone, u32 release) {
     GT_FRAME(0x30u);
     u32 current = word(game, self);
-    const u32 source = word(game, a1);
+    const u32 source = word(game, source_string);
     const u32 source_rep = source - 0xCu;
     if (current - 0xCu == source_rep) {
         low_word_before(game, self); return self;
@@ -99,8 +99,8 @@ void erase_release(Game &game, u32 owner, u32 node, u32 self_address, u32 holder
 } // namespace
 
 // func_XXXXXXXX (string_assign): see string_assign (empty representation, clone, release).
-GT_FUNCTION(0x08B855E0u, func_08B855E0, Word, (Game &game, Ptr<u32> self, Ptr<u32> a1)) {
-    return string_assign(game, self, a1, &g_08D74FD0, 0x08B854DCu, 0x08B8542Cu);
+GT_FUNCTION(0x08B855E0u, func_08B855E0, Word, (Game &game, Ptr<u32> self, Ptr<u32> source)) {
+    return string_assign(game, self, source, &g_08D74FD0, 0x08B854DCu, 0x08B8542Cu);
 }
 
 // func_XXXXXXXX (vector_erase_pointers): see vector_erase_pointers (destroy).
@@ -108,8 +108,8 @@ GT_FUNCTION(0x08B85798u, func_08B85798, Void, (Game &game, Ptr<Object_089E8408_c
     vector_erase_pointers(game, self, destination, from, 0x08B85754u);
 }
 
-GT_FUNCTION(0x08B957D8u, func_08B957D8, Word, (Game &game, Ptr<Object_088B0AA0> self, Ptr<Object_088B0AA0> a1)) {
-    return string_assign(game, self, a1, data_08D75298, 0x08B94288u, 0x08B93554u);
+GT_FUNCTION(0x08B957D8u, func_08B957D8, Word, (Game &game, Ptr<Object_088B0AA0> self, Ptr<Object_088B0AA0> source)) {
+    return string_assign(game, self, source, data_08D75298, 0x08B94288u, 0x08B93554u);
 }
 
 GT_FUNCTION(0x08C012FCu, func_08C012FC, Void, (Game &game, Ptr<Object_0896BF44> owner, Ptr<Object_08B5F174> node)) {

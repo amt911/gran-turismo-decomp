@@ -77,18 +77,18 @@ GT_FUNCTION(0x08C54728u, func_08C54728, Word, (Game &game, Ptr<Object_08C54674> 
     return methods_08CDB088;
 }
 
-// Tail-calls the function pointer in a1 with a0 as its argument (t9 = a1, a0 passed through).
-GT_FUNCTION(0x08C55554u, func_08C55554, Word, (Game &game, u32 a0, u32 target)) {
-    return call_address(game, target, {a0, target}).v0;
+// Tail-calls the function pointer in a1 with callback_argument as its argument (t9 = a1, callback_argument passed through).
+GT_FUNCTION(0x08C55554u, func_08C55554, Word, (Game &game, u32 callback_argument, u32 target)) {
+    return call_address(game, target, {callback_argument, target}).v0;
 }
 
-// (a0 = object, a1 = a signed byte): the object's +4 word is cleared and 0x08C55FDC(frame, object, 1) is run; when the frame's
+// (a0 = object, putback_byte = a signed byte): the object's +4 word is cleared and 0x08C55FDC(frame, object, 1) is run; when the frame's
 // first byte is zero the object is returned. Otherwise the object's stream at +0x78 (through the vtable's -0xC adjust) is
 // inspected: with room left (word +4 < word +8) the byte before the end is dropped when it matches the argument; when not, the
 // stream's virtual +0x2C is called with the argument's low byte. A -1 answer from it runs 0x08C54CFC(object + adjust, word +0x14 | 1)
 // first. The object is the return value.
-GT_FUNCTION(0x08C56804u, func_08C56804, Word, (Game &game, Ptr<Object_08C56804> object, u32 a1)) {
-    const s32 value = static_cast<s32>(static_cast<s8>(a1));
+GT_FUNCTION(0x08C56804u, func_08C56804, Word, (Game &game, Ptr<Object_08C56804> object, u32 putback_byte)) {
+    const s32 value = static_cast<s32>(static_cast<s8>(putback_byte));
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});

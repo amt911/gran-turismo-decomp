@@ -45,8 +45,8 @@ using namespace st_088DDB6C;
 
 // Releases car slot `index` (argument 1) of the race object (argument 0); with the flag (argument 2, low byte) the world
 // and the session are told too. Returns 1 when done, 0 when the object or the slot refuses.
-GT_FUNCTION(0x088DEDE0u, func_088DEDE0, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index, u32 a2)) {
-    const u32 notify = a2 & 0xFFu;
+GT_FUNCTION(0x088DEDE0u, func_088DEDE0, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index, u32 notify_word)) {
+    const u32 notify = notify_word & 0xFFu;
     GT_FRAME(0x30u);
     if (func_088DE24C(game, object, 0u, 0u) == 0u) {
         return 0u;
@@ -100,15 +100,15 @@ GT_FUNCTION(0x088E494Cu, func_088E494C, Word, (Game &game, Ptr<Object_088E494C> 
 }
 
 // 0 only when the object held by argument 0 has byte +0x554 clear and byte +0x525 set, else 1.
-GT_FUNCTION(0x088E4A30u, func_088E4A30, Word, (Game &game, Ptr<Object_088DE24C_2> a0)) {
-    const Ptr<Object_088EB410> object = a0->f0;
+GT_FUNCTION(0x088E4A30u, func_088E4A30, Word, (Game &game, Ptr<Object_088DE24C_2> self)) {
+    const Ptr<Object_088EB410> object = self->f0;
     const bool result = object->f554 != 0u || object->f525 == 0u;
     return result ? 1u : 0u;
 }
 
 // Address of record `index` (argument 1, 0x90 bytes each) in the table at +0x218 of the object held by argument 0.
-GT_FUNCTION(0x088E4C08u, func_088E4C08, Word, (Game &game, Ptr<Object_088DE24C_2> a0, u32 index)) {
-    const Ptr<Object_088EB410> object = a0->f0;
+GT_FUNCTION(0x088E4C08u, func_088E4C08, Word, (Game &game, Ptr<Object_088DE24C_2> self, u32 index)) {
+    const Ptr<Object_088EB410> object = self->f0;
     return object + index * 0x90u + 0x218u;
 }
 
