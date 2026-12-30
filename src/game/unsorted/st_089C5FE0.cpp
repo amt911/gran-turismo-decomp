@@ -169,7 +169,7 @@ GT_FUNCTION(0x089CC068u, func_089CC068, Word, (Game &game, Ptr<Object_089CBF70> 
 
 // Destructor part: stores the vtable 0x08CCF240, releases the counted strings at +0x14, +0x10 and +0x0C (each unless its
 // header is the empty block 0x08D74FD0, with the count call and free as in 0x089CC068), then calls 0x08A5BB5C(self).
-GT_FUNCTION(0x089CC4C0u, func_089CC4C0, Word, (Game &game, Ptr<Object_089CBF70> self)) {
+GT_FUNCTION(0x089CC4C0u, Class_08CCF240_destroy, Word, (Game &game, Ptr<Object_089CBF70> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_08989264_table>(methods_08CCF240);
     const auto drop_string = [&](Ptr<u32> address, u32 pad) {

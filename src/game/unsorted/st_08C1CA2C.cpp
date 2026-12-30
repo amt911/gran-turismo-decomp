@@ -61,7 +61,7 @@ GT_FUNCTION(0x08C1CDCCu, func_08C1CDCC, Word, (Game &game, Ptr<Object_08A4F76C> 
 }
 
 // Destructor of an object with holders at +4 and +8: sets its vtable, destroys +8, sets the base vtable, destroys +4.
-GT_FUNCTION(0x08C1DD08u, func_08C1DD08, Word, (Game &game, Ptr<Object_08C1D198> object)) {
+GT_FUNCTION(0x08C1DD08u, Class_08CD1F18_destroy, Word, (Game &game, Ptr<Object_08C1D198> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CD1F18;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08C1DD08u, func_08C1DD08, Word, (Game &game, Ptr<Object_08C1D198> 
 }
 
 // Destructor of an object with holders at +4 and +8: sets its vtable, destroys +8, sets the base vtable, destroys +4.
-GT_FUNCTION(0x08C1EB1Cu, func_08C1EB1C, Word, (Game &game, Ptr<Object_08C1E594> object)) {
+GT_FUNCTION(0x08C1EB1Cu, Class_08CD22B8_destroy, Word, (Game &game, Ptr<Object_08C1E594> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CD22B8;
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08C21C84u, func_08C21C84, Word, (Game &game, Ptr<Object_08A64AEC> 
 }
 
 // Destructor of an object with holders at +4 and +8: sets its vtable, destroys +8, sets the base vtable, destroys +4.
-GT_FUNCTION(0x08C28558u, func_08C28558, Word, (Game &game, Ptr<Object_08C2822C> object)) {
+GT_FUNCTION(0x08C28558u, Class_08CD4168_destroy, Word, (Game &game, Ptr<Object_08C2822C> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CD4168;

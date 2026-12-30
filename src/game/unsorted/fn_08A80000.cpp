@@ -99,12 +99,12 @@ GT_FUNCTION(0x08A8036Cu, func_08A8036C, Word, (Game &game, Ptr<u32> self)) {
     return func_08A5D638(game, pointer_cast<Object_08A5D638>(self));
 }
 
-GT_FUNCTION(0x08A8037Cu, func_08A8037C, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08A8037Cu, Class_08CD4120_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD4120;
     return func_08A5D638(game, pointer_cast<Object_08A5D638>(self));
 }
 
-GT_FUNCTION(0x08A8038Cu, func_08A8038C, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08A8038Cu, Class_08CD4120_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD4120;
     GuestResult result;
     {

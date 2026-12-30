@@ -104,7 +104,7 @@ void destroy_then_delete_2b1c(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08BC2B1Cu, func_08BC2B1C, Void, (Game &game, Ptr<Object_088FC794> self)) {
+GT_FUNCTION(0x08BC2B1Cu, Class_08CC4310_destroy_and_free, Void, (Game &game, Ptr<Object_088FC794> self)) {
     destroy_then_delete_2b1c(game, self);
 }
 

@@ -861,7 +861,7 @@ GT_FUNCTION(0x08C3BAC4u, func_08C3BAC4, Word, (Game &)) {
     return 32u;
 }
 
-GT_FUNCTION(0x08C3BD78u, func_08C3BD78, Word, (Game &game, Ptr<Object_08AB7190> self)) {
+GT_FUNCTION(0x08C3BD78u, Class_08CD5E30_destroy, Word, (Game &game, Ptr<Object_08AB7190> self)) {
     self->f0 = methods_08CD5E30;
     {
         GT_FRAME(0x10u);

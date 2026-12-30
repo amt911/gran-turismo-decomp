@@ -245,13 +245,13 @@ GT_FUNCTION(0x089B8874u, func_089B8874, Word, (Game &game, Ptr<Object_089B8804> 
     return methods_08CCEF10;
 }
 
-GT_FUNCTION(0x089B8884u, func_089B8884, Word, (Game &game, Ptr<Object_089B8804> self)) {
+GT_FUNCTION(0x089B8884u, Class_08CCEF10_destroy, Word, (Game &game, Ptr<Object_089B8804> self)) {
     constexpr u32 kVtableEF10 = methods_08CCEF10;
     self->f0 = kVtableEF10;
     return kVtableEF10;
 }
 
-GT_FUNCTION(0x089B8894u, func_089B8894, Void, (Game &game, Ptr<Object_089B8804> self)) {
+GT_FUNCTION(0x089B8894u, Class_08CCEF10_destroy_and_free, Void, (Game &game, Ptr<Object_089B8804> self)) {
     self->f0 = methods_08CCEF10;
     operator_delete(game, self);
 }
@@ -573,7 +573,7 @@ GT_FUNCTION(0x089B9990u, mNodeGroup_destroy_and_free, Void, (Game &game, Ptr<mNo
         GT_FRAME(0x10u);
         self->f0 = methods_08CCA7C8;
         self->f38 = methods_08CCA978;
-        func_089B8884(game, address_of(self->f64));
+        Class_08CCEF10_destroy(game, address_of(self->f64));
         func_089BBAC8(game, pointer_cast<mNode>(self));
     }
     free_memory(game, self);

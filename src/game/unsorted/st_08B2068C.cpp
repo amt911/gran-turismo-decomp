@@ -105,7 +105,7 @@ GT_FUNCTION(0x08B21BF8u, func_08B21BF8, Word, (Game &game, Ptr<Object_0892B9DC> 
 }
 
 // Installs both vtables, releases the part at +0x2C, then tail-calls 0x08B28DC4 on +0x4.
-GT_FUNCTION(0x08B22AF0u, func_08B22AF0, Word, (Game &game, Ptr<Object_08B21AAC> self)) {
+GT_FUNCTION(0x08B22AF0u, Class_08CD9588_destroy, Word, (Game &game, Ptr<Object_08B21AAC> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD9588;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08B22AF0u, func_08B22AF0, Word, (Game &game, Ptr<Object_08B21AAC> 
 
 // Sets the vtables 0x08CD9588 at +0 and 0x08CD95A0 at +0x2C, calls 0x08B1FD74 on +0x2C and 0x08B28DC4 on +4, then
 // tail-jumps to 0x08B64654 with this as a0.
-GT_FUNCTION(0x08B22B34u, func_08B22B34, Void, (Game &game, Ptr<Object_08B21AAC> self)) {
+GT_FUNCTION(0x08B22B34u, Class_08CD9588_destroy_and_free, Void, (Game &game, Ptr<Object_08B21AAC> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD9588;

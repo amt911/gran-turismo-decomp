@@ -188,7 +188,7 @@ GT_FUNCTION(0x08872054u, func_08872054, Void, (Game &game, Ptr<Object_08872054> 
 }
 
 // Destructor (vtable 0x08CBFA98): 0x088740A8 on the block at +0x0C, the owner at +0x10 releases it, then 0x08B64654(object).
-GT_FUNCTION(0x088741E4u, func_088741E4, Void, (Game &game, Ptr<Object_088738E8> object)) {
+GT_FUNCTION(0x088741E4u, Class_08CBFA98_destroy_and_free, Void, (Game &game, Ptr<Object_088738E8> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088737EC> held = object->fC;

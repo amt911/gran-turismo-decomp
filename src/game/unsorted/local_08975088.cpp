@@ -55,7 +55,7 @@ GT_FUNCTION(0x08975088u, func_08975088, Void, (Game &game, Ptr<Object_0896BF44> 
 
 // Sets the vtable of `self` to 0x08CC6910 and drops a reference on the object at +0x10: its last one hands over and releases
 // the pair at +0x34 / +0x38. Ends with the base vtable 0x08CBF488 in `self`, which is also the result.
-GT_FUNCTION(0x08BE2D10u, func_08BE2D10, Word, (Game &game, Ptr<Object_08BE0668> self)) {
+GT_FUNCTION(0x08BE2D10u, Class_08CC6910_destroy, Word, (Game &game, Ptr<Object_08BE0668> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CC6910;
     const Ptr<Object_0890A188_user> object = self->f10;

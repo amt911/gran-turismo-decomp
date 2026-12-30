@@ -274,7 +274,155 @@
 088589F4	destroy	mCarObject	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08858A54	destroy_and_free	mCarObject	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08858BD4	fill_class	mCarObject	ours	the second function in the record 08CE2D28 of the class, by ClassRecord_enlist
+08865EE4	destroy	Class_08CBF5D8	ours	place 00 of the method table 08CBF5D8, which it puts in the object first
+08865EF4	destroy_and_free	Class_08CBF5D8	ours	place 04 of the method table 08CBF5D8, which it puts in the object first, and then it frees the object
+08869C6C	destroy_and_free	Class_08CBF680	ours	place 04 of the method table 08CBF680, which it puts in the object first, and then it frees the object
+0886A2EC	destroy	Class_08CBF680	ours	place 00 of the method table 08CBF680, which it puts in the object first
+0886A86C	destroy	Class_08CBF710	ours	place 00 of the method table 08CBF710, which it puts in the object first
+0886A880	destroy_and_free	Class_08CBF710	ours	place 04 of the method table 08CBF710, which it puts in the object first, and then it frees the object
+0886D0CC	destroy_and_free	Class_08CBF748	ours	place 04 of the method table 08CBF748, which it puts in the object first, and then it frees the object
+0886D88C	destroy	Class_08CBF748	ours	place 00 of the method table 08CBF748, which it puts in the object first
+0886DE00	destroy_and_free	Class_08CBF770	ours	place 04 of the method table 08CBF770, which it puts in the object first, and then it frees the object
+0886E648	destroy	Class_08CBF770	ours	place 00 of the method table 08CBF770, which it puts in the object first
+0886E980	destroy_and_free	Class_08CBF7D8	ours	place 04 of the method table 08CBF7D8, which it puts in the object first, and then it frees the object
+0886F268	destroy	Class_08CBF7D8	ours	place 00 of the method table 08CBF7D8, which it puts in the object first
+0886F9B4	destroy_and_free	Class_08CBF8E0	ours	place 04 of the method table 08CBF8E0, which it puts in the object first, and then it frees the object
+0886FAF8	destroy	Class_08CBF840	ours	place 00 of the method table 08CBF840, which it puts in the object first
+0886FB60	destroy_and_free	Class_08CBF840	ours	place 04 of the method table 08CBF840, which it puts in the object first, and then it frees the object
+0886FCA4	destroy	Class_08CBF868	ours	place 00 of the method table 08CBF868, which it puts in the object first
+0886FD0C	destroy_and_free	Class_08CBF868	ours	place 04 of the method table 08CBF868, which it puts in the object first, and then it frees the object
+0886FE50	destroy	Class_08CBF890	ours	place 00 of the method table 08CBF890, which it puts in the object first
+0886FEB8	destroy_and_free	Class_08CBF890	ours	place 04 of the method table 08CBF890, which it puts in the object first, and then it frees the object
+0886FFFC	destroy	Class_08CBF8B8	ours	place 00 of the method table 08CBF8B8, which it puts in the object first
+08870064	destroy_and_free	Class_08CBF8B8	ours	place 04 of the method table 08CBF8B8, which it puts in the object first, and then it frees the object
+088701A8	destroy	Class_08CBF8E0	ours	place 00 of the method table 08CBF8E0, which it puts in the object first
+08870218	destroy_and_free	Class_08CBF948	ours	place 04 of the method table 08CBF948, which it puts in the object first, and then it frees the object
+0887104C	destroy	Class_08CBF948	ours	place 00 of the method table 08CBF948, which it puts in the object first
+08871338	destroy_and_free	Class_08CBF9A0	ours	place 04 of the method table 08CBF9A0, which it puts in the object first, and then it frees the object
+0887172C	destroy	Class_08CBF9A0	ours	place 00 of the method table 08CBF9A0, which it puts in the object first
+08872150	destroy_and_free	Class_08CBFA00	ours	place 04 of the method table 08CBFA00, which it puts in the object first, and then it frees the object
+088733F4	destroy	Class_08CBFA00	ours	place 00 of the method table 08CBFA00, which it puts in the object first
+088741E4	destroy_and_free	Class_08CBFA98	ours	place 04 of the method table 08CBFA98, which it puts in the object first, and then it frees the object
+088742C8	destroy	Class_08CBFA98	ours	place 00 of the method table 08CBFA98, which it puts in the object first
+0887AC44	destroy_and_free	Class_08CBFDA8	ours	place 04 of the method table 08CBFDA8, which it puts in the object first, and then it frees the object
+0887AD7C	destroy	Class_08CBFDA8	ours	place 00 of the method table 08CBFDA8, which it puts in the object first
+0887C538	destroy_and_free	Class_08CBFE88	ours	place 04 of the method table 08CBFE88, which it puts in the object first, and then it frees the object
+0887C644	destroy	Class_08CBFE88	ours	place 00 of the method table 08CBFE88, which it puts in the object first
+0887E290	destroy_and_free	Class_08CC0FE8	ours	place 04 of the method table 08CC0FE8, which it puts in the object first, and then it frees the object
+0887E2F8	destroy_and_free	Class_08CC1020	ours	place 04 of the method table 08CC1020, which it puts in the object first, and then it frees the object
+0887E360	destroy_and_free	Class_08CC1058	ours	place 04 of the method table 08CC1058, which it puts in the object first, and then it frees the object
+0887E3C8	destroy_and_free	Class_08CC1090	ours	place 04 of the method table 08CC1090, which it puts in the object first, and then it frees the object
+0887E430	destroy	Class_08CC1020	ours	place 00 of the method table 08CC1020, which it puts in the object first
+0887E630	destroy	Class_08CC0FE8	ours	place 00 of the method table 08CC0FE8, which it puts in the object first
+0887E690	destroy	Class_08CC1058	ours	place 00 of the method table 08CC1058, which it puts in the object first
+0887E7C0	destroy	Class_08CC1090	ours	place 00 of the method table 08CC1090, which it puts in the object first
+0887E908	destroy_and_free	Class_08CC10C8	ours	place 04 of the method table 08CC10C8, which it puts in the object first, and then it frees the object
+0887E9B4	destroy	Class_08CC10C8	ours	place 00 of the method table 08CC10C8, which it puts in the object first
+0887ED48	destroy_and_free	Class_08CC1130	ours	place 04 of the method table 08CC1130, which it puts in the object first, and then it frees the object
+0887F458	destroy	Class_08CC1130	ours	place 00 of the method table 08CC1130, which it puts in the object first
+0887F704	destroy_and_free	Class_08CC11C8	ours	place 04 of the method table 08CC11C8, which it puts in the object first, and then it frees the object
+0887FBE0	destroy	Class_08CC11C8	ours	place 00 of the method table 08CC11C8, which it puts in the object first
+08880808	destroy_and_free	Class_08CC12A0	ours	place 04 of the method table 08CC12A0, which it puts in the object first, and then it frees the object
+08880980	destroy	Class_08CC12A0	ours	place 00 of the method table 08CC12A0, which it puts in the object first
+08882928	destroy_and_free	Class_08CC1460	ours	place 04 of the method table 08CC1460, which it puts in the object first, and then it frees the object
+08882DC0	destroy	Class_08CC1460	ours	place 00 of the method table 08CC1460, which it puts in the object first
+08885E48	destroy_and_free	Class_08CC16E8	ours	place 04 of the method table 08CC16E8, which it puts in the object first, and then it frees the object
+08885EB0	destroy	Class_08CC16E8	ours	place 00 of the method table 08CC16E8, which it puts in the object first
+088946C4	destroy	Class_08CC1E08	ours	place 00 of the method table 08CC1E08, which it puts in the object first
+088946D4	destroy_and_free	Class_08CC1E08	ours	place 04 of the method table 08CC1E08, which it puts in the object first, and then it frees the object
+088948A8	destroy	Class_08CC1EA0	ours	place 00 of the method table 08CC1EA0, which it puts in the object first
+088948B8	destroy_and_free	Class_08CC1EA0	ours	place 04 of the method table 08CC1EA0, which it puts in the object first, and then it frees the object
+08896B40	destroy	Class_08CC1F60	ours	place 00 of the method table 08CC1F60, which it puts in the object first
+08896BE0	destroy_and_free	Class_08CC1F60	ours	place 04 of the method table 08CC1F60, which it puts in the object first, and then it frees the object
+088983DC	destroy	Class_08CC20A8	ours	place 00 of the method table 08CC20A8, which it puts in the object first
+0889844C	destroy_and_free	Class_08CC20A8	ours	place 04 of the method table 08CC20A8, which it puts in the object first, and then it frees the object
+0889E9F4	destroy	Class_08CC2420	ours	place 00 of the method table 08CC2420, which it puts in the object first
+0889ED00	destroy_and_free	Class_08CC2420	ours	place 04 of the method table 08CC2420, which it puts in the object first, and then it frees the object
+088A0FE4	destroy	Class_08CC27C0	ours	place 00 of the method table 08CC27C0, which it puts in the object first
+088A0FF4	destroy_and_free	Class_08CC27C0	ours	place 04 of the method table 08CC27C0, which it puts in the object first, and then it frees the object
+088A1138	destroy	Class_08CC27D0	ours	place 00 of the method table 08CC27D0, which it puts in the object first
+088A1148	destroy_and_free	Class_08CC27D0	ours	place 04 of the method table 08CC27D0, which it puts in the object first, and then it frees the object
+088A11F8	destroy_and_free	Class_08CC27E8	ours	place 04 of the method table 08CC27E8, which it puts in the object first, and then it frees the object
+088A3070	destroy	Class_08CC27E8	ours	place 00 of the method table 08CC27E8, which it puts in the object first
+088A34BC	destroy_and_free	Class_08CC2800	ours	place 04 of the method table 08CC2800, which it puts in the object first, and then it frees the object
+088A3544	destroy	Class_08CC2800	ours	place 00 of the method table 08CC2800, which it puts in the object first
+088A48C8	destroy_and_free	Class_08CC29A8	ours	place 04 of the method table 08CC29A8, which it puts in the object first, and then it frees the object
+088A5160	destroy	Class_08CC29A8	ours	place 00 of the method table 08CC29A8, which it puts in the object first
+088A5388	destroy	Class_08CC2BD0	ours	place 00 of the method table 08CC2BD0, which it puts in the object first
+088A53E4	destroy_and_free	Class_08CC2BD0	ours	place 04 of the method table 08CC2BD0, which it puts in the object first, and then it frees the object
+088AB43C	destroy	Class_08CC2ED8	ours	place 00 of the method table 08CC2ED8, which it puts in the object first
+088AB44C	destroy_and_free	Class_08CC2ED8	ours	place 04 of the method table 08CC2ED8, which it puts in the object first, and then it frees the object
+088B1938	destroy_and_free	Class_08CC30D0	ours	place 04 of the method table 08CC30D0, which it puts in the object first, and then it frees the object
+088B230C	destroy_and_free	Class_08CC30A0	ours	place 04 of the method table 08CC30A0, which it puts in the object first, and then it frees the object
+088B2714	destroy	Class_08CC30D0	ours	place 00 of the method table 08CC30D0, which it puts in the object first
+088B32FC	destroy	Class_08CC30A0	ours	place 00 of the method table 08CC30A0, which it puts in the object first
+088C56A8	destroy_and_free	Class_08CC3348	ours	place 04 of the method table 08CC3348, which it puts in the object first, and then it frees the object
+088C6354	destroy	Class_08CC3348	ours	place 00 of the method table 08CC3348, which it puts in the object first
+088EAAD4	destroy	Class_08CC3800	ours	place 00 of the method table 08CC3800, which it puts in the object first
+088EAAE4	destroy_and_free	Class_08CC3800	ours	place 04 of the method table 08CC3800, which it puts in the object first, and then it frees the object
+088EB178	destroy	Class_08CC38B8	ours	place 00 of the method table 08CC38B8, which it puts in the object first
+088EB188	destroy_and_free	Class_08CC38B8	ours	place 04 of the method table 08CC38B8, which it puts in the object first, and then it frees the object
+088ED1EC	destroy	Class_08CC3970	ours	place 00 of the method table 08CC3970, which it puts in the object first
+088ED2AC	destroy_and_free	Class_08CC3970	ours	place 04 of the method table 08CC3970, which it puts in the object first, and then it frees the object
+088EF280	destroy	Class_08CC3A38	ours	place 00 of the method table 08CC3A38, which it puts in the object first
+088EF290	destroy_and_free	Class_08CC3A38	ours	place 04 of the method table 08CC3A38, which it puts in the object first, and then it frees the object
+088EF93C	destroy_and_free	Class_08CC3A50	ours	place 04 of the method table 08CC3A50, which it puts in the object first, and then it frees the object
+088F0AD8	destroy	Class_08CC3A50	ours	place 00 of the method table 08CC3A50, which it puts in the object first
+088F1CC0	destroy_and_free	Class_08CC3B48	ours	place 04 of the method table 08CC3B48, which it puts in the object first, and then it frees the object
+088F2078	destroy	Class_08CC3B48	ours	place 00 of the method table 08CC3B48, which it puts in the object first
+088F6250	destroy_and_free	Class_08CC3E50	ours	place 04 of the method table 08CC3E50, which it puts in the object first, and then it frees the object
+088F6284	destroy	Class_08CC3E50	ours	place 00 of the method table 08CC3E50, which it puts in the object first
+088F898C	destroy	Class_08CC3EC8	ours	place 00 of the method table 08CC3EC8, which it puts in the object first
+088F899C	destroy_and_free	Class_08CC3EC8	ours	place 04 of the method table 08CC3EC8, which it puts in the object first, and then it frees the object
+089185DC	destroy_and_free	Class_08CC58E0	ours	place 04 of the method table 08CC58E0, which it puts in the object first, and then it frees the object
+08918998	destroy	Class_08CC58E0	ours	place 00 of the method table 08CC58E0, which it puts in the object first
+0891A344	destroy	Class_08CC5AE8	ours	place 00 of the method table 08CC5AE8, which it puts in the object first
+0891A3C8	destroy_and_free	Class_08CC5AE8	ours	place 04 of the method table 08CC5AE8, which it puts in the object first, and then it frees the object
+0891A4C4	destroy	Class_08CC5B98	ours	place 00 of the method table 08CC5B98, which it puts in the object first
+0891A4D4	destroy_and_free	Class_08CC5B98	ours	place 04 of the method table 08CC5B98, which it puts in the object first, and then it frees the object
+0891A5B8	destroy	Class_08CC5BF0	ours	place 00 of the method table 08CC5BF0, which it puts in the object first
+0891A608	destroy_and_free	Class_08CC5BF0	ours	place 04 of the method table 08CC5BF0, which it puts in the object first, and then it frees the object
+0891A724	destroy	Class_08CC5C48	ours	place 00 of the method table 08CC5C48, which it puts in the object first
+0891A774	destroy_and_free	Class_08CC5C48	ours	place 04 of the method table 08CC5C48, which it puts in the object first, and then it frees the object
+0891C588	destroy	Class_08CC5CC0	ours	place 00 of the method table 08CC5CC0, which it puts in the object first
+0891C598	destroy_and_free	Class_08CC5CC0	ours	place 04 of the method table 08CC5CC0, which it puts in the object first, and then it frees the object
+0891C6B0	destroy	Class_08CC5D70	ours	place 00 of the method table 08CC5D70, which it puts in the object first
+0891C6C0	destroy_and_free	Class_08CC5D70	ours	place 04 of the method table 08CC5D70, which it puts in the object first, and then it frees the object
+0891FDE8	destroy	Class_08CC5DC8	ours	place 00 of the method table 08CC5DC8, which it puts in the object first
+0891FE68	destroy_and_free	Class_08CC5DC8	ours	place 04 of the method table 08CC5DC8, which it puts in the object first, and then it frees the object
+08925B48	destroy	Class_08CC6078	ours	place 00 of the method table 08CC6078, which it puts in the object first
+08925B58	destroy_and_free	Class_08CC6078	ours	place 04 of the method table 08CC6078, which it puts in the object first, and then it frees the object
+089260A8	destroy	Class_08CC60B8	ours	place 00 of the method table 08CC60B8, which it puts in the object first
+089260B8	destroy_and_free	Class_08CC60B8	ours	place 04 of the method table 08CC60B8, which it puts in the object first, and then it frees the object
+08926250	destroy	Class_08CC6110	ours	place 00 of the method table 08CC6110, which it puts in the object first
+0892629C	destroy_and_free	Class_08CC6110	ours	place 04 of the method table 08CC6110, which it puts in the object first, and then it frees the object
+08929A48	destroy	Class_08CC62D0	ours	place 00 of the method table 08CC62D0, which it puts in the object first
+08929A58	destroy_and_free	Class_08CC62D0	ours	place 04 of the method table 08CC62D0, which it puts in the object first, and then it frees the object
+08929CB0	destroy	Class_08CC62F8	ours	place 00 of the method table 08CC62F8, which it puts in the object first
+08929CC0	destroy_and_free	Class_08CC62F8	ours	place 04 of the method table 08CC62F8, which it puts in the object first, and then it frees the object
+08929DF0	destroy	Class_08CC6318	ours	place 00 of the method table 08CC6318, which it puts in the object first
+08929E00	destroy_and_free	Class_08CC6318	ours	place 04 of the method table 08CC6318, which it puts in the object first, and then it frees the object
+0892B974	destroy_and_free	Class_08CC6740	ours	place 04 of the method table 08CC6740, which it puts in the object first, and then it frees the object
+0892BC60	destroy	Class_08CC6740	ours	place 00 of the method table 08CC6740, which it puts in the object first
+0892FC8C	destroy_and_free	Class_08CC6798	ours	place 04 of the method table 08CC6798, which it puts in the object first, and then it frees the object
+0892FCC0	destroy	Class_08CC6798	ours	place 00 of the method table 08CC6798, which it puts in the object first
+08931BFC	destroy_and_free	Class_08CC67A8	ours	place 04 of the method table 08CC67A8, which it puts in the object first, and then it frees the object
+08931C38	destroy	Class_08CC67A8	ours	place 00 of the method table 08CC67A8, which it puts in the object first
 089363FC	instance	SpecDB	ours	gives 08CF298C, the object of 940 bytes with the tables where the numbers of SpecDB_extract_table_number are looked up
+08936ED0	destroy	Class_08CC67B8	ours	place 00 of the method table 08CC67B8, which it puts in the object first
+08936FAC	destroy_and_free	Class_08CC67B8	ours	place 04 of the method table 08CC67B8, which it puts in the object first, and then it frees the object
+08937B8C	destroy	Class_08CC67C8	ours	place 00 of the method table 08CC67C8, which it puts in the object first
+08937BB8	destroy_and_free	Class_08CC67C8	ours	place 04 of the method table 08CC67C8, which it puts in the object first, and then it frees the object
+08937E4C	destroy	Class_08CC67D8	ours	place 00 of the method table 08CC67D8, which it puts in the object first
+08937E78	destroy_and_free	Class_08CC67D8	ours	place 04 of the method table 08CC67D8, which it puts in the object first, and then it frees the object
+089385F4	destroy	Class_08CC67E8	ours	place 00 of the method table 08CC67E8, which it puts in the object first
+08938638	destroy_and_free	Class_08CC67E8	ours	place 04 of the method table 08CC67E8, which it puts in the object first, and then it frees the object
+08938F88	destroy_and_free	Class_08CC67F8	ours	place 04 of the method table 08CC67F8, which it puts in the object first, and then it frees the object
+08938FCC	destroy	Class_08CC67F8	ours	place 00 of the method table 08CC67F8, which it puts in the object first
+0893A02C	destroy_and_free	Class_08CC6808	ours	place 04 of the method table 08CC6808, which it puts in the object first, and then it frees the object
+0893A068	destroy	Class_08CC6808	ours	place 00 of the method table 08CC6808, which it puts in the object first
+0894CEB8	destroy_and_free	Class_08CC6818	ours	place 04 of the method table 08CC6818, which it puts in the object first, and then it frees the object
+0894CEF8	destroy	Class_08CC6818	ours	place 00 of the method table 08CC6818, which it puts in the object first
 089641C4	assign	Vector4	ours	copies 16 bytes with the vector unit unless both are the same one
 08965418	the_class	mWidgetEvent	ours	gives the word 08CF3A4C, where the class is kept
 08965424	make_class	mWidgetEvent	ours	the first function in the record 08CF3A38 of the class, by ClassRecord_enlist
@@ -346,6 +494,8 @@
 08979060	repeat_speed	mUpdateContext	game	the text at 08CA300C, an attribute that 08979D50 registers for mUpdateContext
 08979154	device	mUpdateContext	game	the text at 08CA301C, an attribute that 08979D50 registers for mUpdateContext
 0897A238	fill_class	mUpdateContext	ours	the second function in the record 08CF404C of the class, by ClassRecord_enlist
+0897D558	destroy	Class_08CCE0F8	ours	place 00 of the method table 08CCE0F8, which it puts in the object first
+0897D568	destroy_and_free	Class_08CCE0F8	ours	place 04 of the method table 08CCE0F8, which it puts in the object first, and then it frees the object
 0897D6C0	the_class	mTransform	ours	gives the word 08CF40BC, where the class is kept
 0897D6D4	make_class	mTransform	ours	the first function in the record 08CF40A8 of the class, by ClassRecord_enlist
 0897D6F8	forget_class	mTransform	ours	the third function in the record 08CF40A8 of the class, by ClassRecord_enlist
@@ -396,6 +546,8 @@
 08981F34	parse_enable	mToolTipFace	game	the text at 08CA3674, an attribute that 0897EBCC registers for mToolTipFace
 0898203C	wordwrap	mToolTipFace	game	the text at 08CA3684, an attribute that 0897EBCC registers for mToolTipFace
 0898325C	destroy	mToolTipFace	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
+08985FE4	destroy	Class_08CCE1A8	ours	place 00 of the method table 08CCE1A8, which it puts in the object first
+08986058	destroy_and_free	Class_08CCE1A8	ours	place 04 of the method table 08CCE1A8, which it puts in the object first, and then it frees the object
 08988ED8	the_class	mTextFace	ours	gives the word 08CF42F4, where the class is kept
 08988EEC	make_class	mTextFace	ours	the first function in the record 08CF42E0 of the class, by ClassRecord_enlist
 08988F10	forget_class	mTextFace	ours	the third function in the record 08CF42E0 of the class, by ClassRecord_enlist
@@ -657,6 +809,8 @@
 089B7178	destroy	mOptionMenu	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 089B71CC	destroy_and_free	mOptionMenu	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089B8574	fill_class	mOptionMenu	ours	the second function in the record 08CF4BEC of the class, by ClassRecord_enlist
+089B8884	destroy	Class_08CCEF10	ours	place 00 of the method table 08CCEF10, which it puts in the object first
+089B8894	destroy_and_free	Class_08CCEF10	ours	place 04 of the method table 08CCEF10, which it puts in the object first, and then it frees the object
 089B92A4	the_class	mNodeGroup	ours	gives the word 08CF4C7C, where the class is kept
 089B92B8	make_class	mNodeGroup	ours	the first function in the record 08CF4C68 of the class, by ClassRecord_enlist
 089B92DC	forget_class	mNodeGroup	ours	the third function in the record 08CF4C68 of the class, by ClassRecord_enlist
@@ -696,6 +850,8 @@
 089C0450	audio_track	mMovieFace	game	the text at 08CA6020, an attribute that 089C09AC registers for mMovieFace
 089C0D9C	fill_class	mMovieFace	ours	the second function in the record 08CF4D60 of the class, by ClassRecord_enlist
 089C0EA8	movie_name	mMovieFace	game	the text at 08CA5F74, an attribute that 089C09AC registers for mMovieFace
+089C1674	destroy_and_free	Class_08CCEFF8	ours	place 04 of the method table 08CCEFF8, which it puts in the object first, and then it frees the object
+089C16D8	destroy	Class_08CCEFF8	ours	place 00 of the method table 08CCEFF8, which it puts in the object first
 089C16E8	the_class	mMoveActor	ours	gives the word 08CF4DA4, where the class is kept
 089C16FC	make_class	mMoveActor	ours	the first function in the record 08CF4D90 of the class, by ClassRecord_enlist
 089C1720	forget_class	mMoveActor	ours	the third function in the record 08CF4D90 of the class, by ClassRecord_enlist
@@ -743,6 +899,8 @@
 089CAF80	fill_class	mMBox	ours	the second function in the record 08CF4ED0 of the class, by ClassRecord_enlist
 089CB164	destroy_and_free	mMBox	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089CB2B4	destroy	mMBox	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
+089CC3D4	destroy_and_free	Class_08CCF240	ours	place 04 of the method table 08CCF240, which it puts in the object first, and then it frees the object
+089CC4C0	destroy	Class_08CCF240	ours	place 00 of the method table 08CCF240, which it puts in the object first
 089CC898	the_class	mListBox	ours	gives the word 08CF4F8C, where the class is kept
 089CC8A4	make_class	mListBox	ours	the first function in the record 08CF4F78 of the class, by ClassRecord_enlist
 089CC8C8	forget_class	mListBox	ours	the third function in the record 08CF4F78 of the class, by ClassRecord_enlist
@@ -781,6 +939,8 @@
 089D6190	keysym	mKeyEvent	game	the text at 08CA6E44, an attribute that 089D64B8 registers for mKeyEvent
 089D6284	state	mKeyEvent	game	the text at 08CA6E4C, an attribute that 089D64B8 registers for mKeyEvent
 089D6608	fill_class	mKeyEvent	ours	the second function in the record 08CF51B0 of the class, by ClassRecord_enlist
+089D6694	destroy	Class_08CCF440	ours	place 00 of the method table 08CCF440, which it puts in the object first
+089D66A4	destroy_and_free	Class_08CCF440	ours	place 04 of the method table 08CCF440, which it puts in the object first, and then it frees the object
 089D8374	the_class	mInterpolator	ours	gives the word 08CF5294, where the class is kept
 089D8388	make_class	mInterpolator	ours	the first function in the record 08CF5280 of the class, by ClassRecord_enlist
 089D83AC	forget_class	mInterpolator	ours	the third function in the record 08CF5280 of the class, by ClassRecord_enlist
@@ -817,6 +977,8 @@
 089E2DA4	fill_class	mImageFace	ours	the second function in the record 08CF5460 of the class, by ClassRecord_enlist
 089E30BC	emission_path	mImageFace	game	the text at 08CA7864, an attribute that 089E2860 registers for mImageFace
 089E35AC	shadow_path	mImageFace	game	the text at 08CA7874, an attribute that 089E2860 registers for mImageFace
+089E4B7C	destroy_and_free	Class_08CCF8B0	ours	place 04 of the method table 08CCF8B0, which it puts in the object first, and then it frees the object
+089E4CA8	destroy	Class_08CCF8B0	ours	place 00 of the method table 08CCF8B0, which it puts in the object first
 089E4D18	the_class	mIconBox	ours	gives the word 08CF564C, where the class is kept
 089E4D24	make_class	mIconBox	ours	the first function in the record 08CF5638 of the class, by ClassRecord_enlist
 089E4D48	forget_class	mIconBox	ours	the third function in the record 08CF5638 of the class, by ClassRecord_enlist
@@ -828,6 +990,8 @@
 089EBB1C	update_notify	mIconBox	game	the text at 08CA7A88, an attribute that 089E8CF4 registers for mIconBox; also update_callback
 089EBC24	visible_notify	mIconBox	game	the text at 08CA7A98, an attribute that 089E8CF4 registers for mIconBox; also visible_callback
 089EBD2C	focus_notify	mIconBox	game	the text at 08CA7AA8, an attribute that 089E8CF4 registers for mIconBox; also focus_callback
+089ECD64	destroy	Class_08CCFA30	ours	place 00 of the method table 08CCFA30, which it puts in the object first
+089ECE50	destroy_and_free	Class_08CCFA30	ours	place 04 of the method table 08CCFA30, which it puts in the object first, and then it frees the object
 089ECF9C	the_class	mHScrollbar	ours	gives the word 08CF579C, where the class is kept
 089ECFB0	make_class	mHScrollbar	ours	the first function in the record 08CF5788 of the class, by ClassRecord_enlist
 089ECFD4	forget_class	mHScrollbar	ours	the third function in the record 08CF5788 of the class, by ClassRecord_enlist
@@ -857,6 +1021,8 @@
 089EFF1C	head_image_path	mGraphFace	game	the text at 08CA7E68, an attribute that 089EF278 registers for mGraphFace
 089F00BC	tail_image_path	mGraphFace	game	the text at 08CA7E78, an attribute that 089EF278 registers for mGraphFace
 089F01F4	copy_from	mGraphFace	ours	place 1C of the method table: calls the one of the parent with another object, and then copies the fields that the class adds
+089F0A5C	destroy_and_free	Class_08CCFA50	ours	place 04 of the method table 08CCFA50, which it puts in the object first, and then it frees the object
+089F0BB8	destroy	Class_08CCFA50	ours	place 00 of the method table 08CCFA50, which it puts in the object first
 089F0BF0	the_class	mFunctionEvent	ours	gives the word 08CF58C0, where the class is kept
 089F0BFC	make_class	mFunctionEvent	ours	the first function in the record 08CF58AC of the class, by ClassRecord_enlist
 089F0C20	forget_class	mFunctionEvent	ours	the third function in the record 08CF58AC of the class, by ClassRecord_enlist
@@ -872,6 +1038,8 @@
 089F3F30	destroy	mFrameImageFace	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 089F4140	destroy_and_free	mFrameImageFace	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089F4500	fill_class	mFrameImageFace	ours	the second function in the record 08CF58D8 of the class, by ClassRecord_enlist
+089F53F0	destroy	Class_08CCFB80	ours	place 00 of the method table 08CCFB80, which it puts in the object first
+089F5400	destroy_and_free	Class_08CCFB80	ours	place 04 of the method table 08CCFB80, which it puts in the object first, and then it frees the object
 089F543C	the_class	mFocusLeaveEvent	ours	gives the word 08CF59AC, where the class is kept
 089F5448	make_class	mFocusLeaveEvent	ours	the first function in the record 08CF5998 of the class, by ClassRecord_enlist
 089F546C	forget_class	mFocusLeaveEvent	ours	the third function in the record 08CF5998 of the class, by ClassRecord_enlist
@@ -917,6 +1085,8 @@
 089FCFB8	destroy	mExternalNode	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 089FD040	destroy_and_free	mExternalNode	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 089FD2B4	fill_class	mExternalNode	ours	the second function in the record 08CF5B74 of the class, by ClassRecord_enlist
+089FD794	destroy_and_free	Class_08CCFD88	ours	place 04 of the method table 08CCFD88, which it puts in the object first, and then it frees the object
+089FD8B0	destroy	Class_08CCFD88	ours	place 00 of the method table 08CCFD88, which it puts in the object first
 089FD934	the_class	mEvent	ours	gives the word 08CF5BBC, where the class is kept
 089FD940	make_class	mEvent	ours	the first function in the record 08CF5BA8 of the class, by ClassRecord_enlist
 089FD964	forget_class	mEvent	ours	the third function in the record 08CF5BA8 of the class, by ClassRecord_enlist
@@ -931,6 +1101,8 @@
 089FDFB0	forget_class	mEnterEvent	ours	the third function in the record 08CF5BC4 of the class, by ClassRecord_enlist
 089FDFF0	enlist_class	mEnterEvent	ours	calls ClassRecord_enlist for the record 08CF5BC4
 089FE114	fill_class	mEnterEvent	ours	the second function in the record 08CF5BC4 of the class, by ClassRecord_enlist
+089FE390	destroy_and_free	Class_08CCFD98	ours	place 04 of the method table 08CCFD98, which it puts in the object first, and then it frees the object
+089FE404	destroy	Class_08CCFD98	ours	place 00 of the method table 08CCFD98, which it puts in the object first
 089FE414	the_class	mDBox	ours	gives the word 08CF5C08, where the class is kept
 089FE428	make_class	mDBox	ours	the first function in the record 08CF5BF4 of the class, by ClassRecord_enlist
 089FE44C	forget_class	mDBox	ours	the third function in the record 08CF5BF4 of the class, by ClassRecord_enlist
@@ -1068,11 +1240,23 @@
 08A122E0	sync_mpeg	mStream	game	the text at 08CA997C, an attribute that 08A123E8 registers for mStream
 08A12364	repeat	mStream	game	the text at 08CA9988, an attribute that 08A123E8 registers for mStream
 08A124F0	fill_class	mStream	ours	the second function in the record 08CF61F8 of the class, by ClassRecord_enlist
+08A12868	destroy	Class_08CD03E0	ours	place 00 of the method table 08CD03E0, which it puts in the object first
+08A1289C	destroy_and_free	Class_08CD03E0	ours	place 04 of the method table 08CD03E0, which it puts in the object first, and then it frees the object
+08A13844	destroy_and_free	Class_08CD0418	ours	place 04 of the method table 08CD0418, which it puts in the object first, and then it frees the object
+08A13F1C	destroy	Class_08CD0418	ours	place 00 of the method table 08CD0418, which it puts in the object first
 08A141AC	the_class	mMenuGameObjectManager	ours	gives the word 08CF6230, where the class is kept
 08A141B8	make_class	mMenuGameObjectManager	ours	the first function in the record 08CF621C of the class, by ClassRecord_enlist
 08A141DC	forget_class	mMenuGameObjectManager	ours	the third function in the record 08CF621C of the class, by ClassRecord_enlist
 08A1425C	enlist_class	mMenuGameObjectManager	ours	calls ClassRecord_enlist for the record 08CF621C
 08A14B08	fill_class	mMenuGameObjectManager	ours	the second function in the record 08CF621C of the class, by ClassRecord_enlist
+08A18824	destroy	Class_08CD05F0	ours	place 00 of the method table 08CD05F0, which it puts in the object first
+08A18834	destroy_and_free	Class_08CD05F0	ours	place 04 of the method table 08CD05F0, which it puts in the object first, and then it frees the object
+08A190FC	destroy	Class_08CD0618	ours	place 00 of the method table 08CD0618, which it puts in the object first
+08A19134	destroy_and_free	Class_08CD0618	ours	place 04 of the method table 08CD0618, which it puts in the object first, and then it frees the object
+08A19DD4	destroy	Class_08CD0658	ours	place 00 of the method table 08CD0658, which it puts in the object first
+08A19E50	destroy_and_free	Class_08CD0658	ours	place 04 of the method table 08CD0658, which it puts in the object first, and then it frees the object
+08A1A840	destroy	Class_08CD0678	ours	place 00 of the method table 08CD0678, which it puts in the object first
+08A1A878	destroy_and_free	Class_08CD0678	ours	place 04 of the method table 08CD0678, which it puts in the object first, and then it frees the object
 08A1B2DC	the_class	mVoucher	ours	gives the word 08CF6428, where the class is kept
 08A1B2E8	make_class	mVoucher	ours	the first function in the record 08CF6414 of the class, by ClassRecord_enlist
 08A1B30C	forget_class	mVoucher	ours	the third function in the record 08CF6414 of the class, by ClassRecord_enlist
@@ -1348,6 +1532,8 @@
 08A45110	destroy	mBlob	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08A45144	destroy_and_free	mBlob	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08A45324	fill_class	mBlob	ours	the second function in the record 08CF689C of the class, by ClassRecord_enlist
+08A4DF28	destroy	Class_08CD1EF8	ours	place 00 of the method table 08CD1EF8, which it puts in the object first
+08A4DF38	destroy_and_free	Class_08CD1EF8	ours	place 04 of the method table 08CD1EF8, which it puts in the object first, and then it frees the object
 08A51C88	the_class	stULong	ours	gives the word 08CF6D78, where the class is kept
 08A51C9C	make_class	stULong	ours	the first function in the record 08CF6D64 of the class, by ClassRecord_enlist
 08A51CC0	forget_class	stULong	ours	the third function in the record 08CF6D64 of the class, by ClassRecord_enlist
@@ -1381,6 +1567,8 @@
 08A558B0	forget_class	stShort	ours	the third function in the record 08CF6DF0 of the class, by ClassRecord_enlist
 08A558BC	enlist_class	stShort	ours	calls ClassRecord_enlist for the record 08CF6DF0
 08A55C98	fill_class	stShort	ours	the second function in the record 08CF6DF0 of the class, by ClassRecord_enlist
+08A55FA0	destroy	Class_08CD20C0	ours	place 00 of the method table 08CD20C0, which it puts in the object first
+08A55FB0	destroy_and_free	Class_08CD20C0	ours	place 04 of the method table 08CD20C0, which it puts in the object first, and then it frees the object
 08A55FEC	the_class	stRecord	ours	gives the word 08CF6E24, where the class is kept
 08A561A8	make_class	stRecord	ours	the first function in the record 08CF6E10 of the class, by ClassRecord_enlist
 08A561CC	forget_class	stRecord	ours	the third function in the record 08CF6E10 of the class, by ClassRecord_enlist
@@ -1407,6 +1595,8 @@
 08A575DC	to_double	stRecord	ours	place 58 of the method table: in hLong: calls the conversion of a long into a double
 08A5767C	to_string	stRecord	ours	place 0C of the method table: String_copy to `out`: "(", the class, ": ", the address; the number, in the numbers
 08A57E50	size	stRecord	game	the text at 08CAF850, an attribute that 08A58118 registers for stRecord
+08A57F2C	destroy	Class_08CD2100	ours	place 00 of the method table 08CD2100, which it puts in the object first
+08A57F78	destroy_and_free	Class_08CD2100	ours	place 04 of the method table 08CD2100, which it puts in the object first, and then it frees the object
 08A58014	destroy	stRecord	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08A58054	destroy_and_free	stRecord	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08A582C4	fill_class	stRecord	ours	the second function in the record 08CF6E10 of the class, by ClassRecord_enlist
@@ -1440,6 +1630,8 @@
 08A5A4BC	forget_class	stArray	ours	the third function in the record 08CF6EBC of the class, by ClassRecord_enlist
 08A5A4E8	enlist_class	stArray	ours	calls ClassRecord_enlist for the record 08CF6EBC
 08A5AB58	fill_class	stArray	ours	the second function in the record 08CF6EBC of the class, by ClassRecord_enlist
+08A5B898	destroy_and_free	Class_08CD2318	ours	place 04 of the method table 08CD2318, which it puts in the object first, and then it frees the object
+08A5BB6C	destroy	Class_08CD2318	ours	place 00 of the method table 08CD2318, which it puts in the object first
 08A5BB84	free_memory_2	-	ours	the same body as free_memory
 08A5BC14	allocate_memory_16	-	ours	memalign(16, size), tried again until there is a block
 08A5BC20	allocate_memory	-	ours	memalign(alignment, size), at least 4, 8 or 16 by the size, tried again until there is a block
@@ -1451,6 +1643,8 @@
 08A5D184	fill_class	hVariable	ours	the second function in the record 08CFF168 of the class, by ClassRecord_enlist
 08A5D38C	destroy	hVariable	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08A5D3C4	destroy_and_free	hVariable	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
+08A5D544	destroy_and_free	Class_08CD2578	ours	place 04 of the method table 08CD2578, which it puts in the object first, and then it frees the object
+08A5D684	destroy	Class_08CD2578	ours	place 00 of the method table 08CD2578, which it puts in the object first
 08A5D70C	the_class	hULong	ours	gives the word 08CFF19C, where the class is kept
 08A5D720	make_class	hULong	ours	the first function in the record 08CFF188 of the class, by ClassRecord_enlist
 08A5D744	forget_class	hULong	ours	the third function in the record 08CFF188 of the class, by ClassRecord_enlist
@@ -1513,6 +1707,52 @@
 08A62170	fill_class	hThread	ours	the second function in the record 08CFF1E0 of the class, by ClassRecord_enlist
 08A63A6C	destroy	hThread	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08A63B5C	destroy_and_free	hThread	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
+08A64594	destroy_and_free	Class_08CD2CF0	ours	place 04 of the method table 08CD2CF0, which it puts in the object first, and then it frees the object
+08A645CC	destroy	Class_08CD2CF0	ours	place 00 of the method table 08CD2CF0, which it puts in the object first
+08A646A0	destroy_and_free	Class_08CD2BB0	ours	place 04 of the method table 08CD2BB0, which it puts in the object first, and then it frees the object
+08A646E4	destroy	Class_08CD2BB0	ours	place 00 of the method table 08CD2BB0, which it puts in the object first
+08A64840	destroy_and_free	Class_08CD2B38	ours	place 04 of the method table 08CD2B38, which it puts in the object first, and then it frees the object
+08A64878	destroy	Class_08CD2B38	ours	place 00 of the method table 08CD2B38, which it puts in the object first
+08A6494C	destroy_and_free	Class_08CD2A20	ours	place 04 of the method table 08CD2A20, which it puts in the object first, and then it frees the object
+08A64990	destroy	Class_08CD2A20	ours	place 00 of the method table 08CD2A20, which it puts in the object first
+08A64AEC	destroy_and_free	Class_08CD28E0	ours	place 04 of the method table 08CD28E0, which it puts in the object first, and then it frees the object
+08A64B24	destroy	Class_08CD28E0	ours	place 00 of the method table 08CD28E0, which it puts in the object first
+08A64BF8	destroy	Class_08CD2868	ours	place 00 of the method table 08CD2868, which it puts in the object first
+08A64C38	destroy_and_free	Class_08CD2868	ours	place 04 of the method table 08CD2868, which it puts in the object first, and then it frees the object
+08A64F10	destroy	Class_08CD2908	ours	place 00 of the method table 08CD2908, which it puts in the object first
+08A64F50	destroy_and_free	Class_08CD2908	ours	place 04 of the method table 08CD2908, which it puts in the object first, and then it frees the object
+08A65074	destroy	Class_08CD2930	ours	place 00 of the method table 08CD2930, which it puts in the object first
+08A650B4	destroy_and_free	Class_08CD2930	ours	place 04 of the method table 08CD2930, which it puts in the object first, and then it frees the object
+08A651D8	destroy	Class_08CD2958	ours	place 00 of the method table 08CD2958, which it puts in the object first
+08A65218	destroy_and_free	Class_08CD2958	ours	place 04 of the method table 08CD2958, which it puts in the object first, and then it frees the object
+08A65494	destroy	Class_08CD29A8	ours	place 00 of the method table 08CD29A8, which it puts in the object first
+08A654E4	destroy_and_free	Class_08CD29A8	ours	place 04 of the method table 08CD29A8, which it puts in the object first, and then it frees the object
+08A65894	destroy	Class_08CD2A48	ours	place 00 of the method table 08CD2A48, which it puts in the object first
+08A658E4	destroy_and_free	Class_08CD2A48	ours	place 04 of the method table 08CD2A48, which it puts in the object first, and then it frees the object
+08A65F90	destroy	Class_08CD2BD8	ours	place 00 of the method table 08CD2BD8, which it puts in the object first
+08A65FD0	destroy_and_free	Class_08CD2BD8	ours	place 04 of the method table 08CD2BD8, which it puts in the object first, and then it frees the object
+08A66604	destroy	Class_08CD2D18	ours	place 00 of the method table 08CD2D18, which it puts in the object first
+08A6667C	destroy_and_free	Class_08CD2D18	ours	place 04 of the method table 08CD2D18, which it puts in the object first, and then it frees the object
+08A66A1C	destroy	Class_08CD2DB8	ours	place 00 of the method table 08CD2DB8, which it puts in the object first
+08A66A5C	destroy_and_free	Class_08CD2DB8	ours	place 04 of the method table 08CD2DB8, which it puts in the object first, and then it frees the object
+08A66B80	destroy	Class_08CD2DE0	ours	place 00 of the method table 08CD2DE0, which it puts in the object first
+08A66BC0	destroy_and_free	Class_08CD2DE0	ours	place 04 of the method table 08CD2DE0, which it puts in the object first, and then it frees the object
+08A66CE4	destroy	Class_08CD2E08	ours	place 00 of the method table 08CD2E08, which it puts in the object first
+08A66D24	destroy_and_free	Class_08CD2E08	ours	place 04 of the method table 08CD2E08, which it puts in the object first, and then it frees the object
+08A66E88	destroy	Class_08CD2E30	ours	place 00 of the method table 08CD2E30, which it puts in the object first
+08A66EC8	destroy_and_free	Class_08CD2E30	ours	place 04 of the method table 08CD2E30, which it puts in the object first, and then it frees the object
+08A66FEC	destroy	Class_08CD2E58	ours	place 00 of the method table 08CD2E58, which it puts in the object first
+08A6702C	destroy_and_free	Class_08CD2E58	ours	place 04 of the method table 08CD2E58, which it puts in the object first, and then it frees the object
+08A67190	destroy	Class_08CD2E80	ours	place 00 of the method table 08CD2E80, which it puts in the object first
+08A671D0	destroy_and_free	Class_08CD2E80	ours	place 04 of the method table 08CD2E80, which it puts in the object first, and then it frees the object
+08A6732C	destroy	Class_08CD2EA8	ours	place 00 of the method table 08CD2EA8, which it puts in the object first
+08A673A4	destroy_and_free	Class_08CD2EA8	ours	place 04 of the method table 08CD2EA8, which it puts in the object first, and then it frees the object
+08A67504	destroy	Class_08CD2ED0	ours	place 00 of the method table 08CD2ED0, which it puts in the object first
+08A67544	destroy_and_free	Class_08CD2ED0	ours	place 04 of the method table 08CD2ED0, which it puts in the object first, and then it frees the object
+08A67668	destroy	Class_08CD2EF8	ours	place 00 of the method table 08CD2EF8, which it puts in the object first
+08A676A8	destroy_and_free	Class_08CD2EF8	ours	place 04 of the method table 08CD2EF8, which it puts in the object first, and then it frees the object
+08A67D04	destroy	Class_08CD3010	ours	place 00 of the method table 08CD3010, which it puts in the object first
+08A67D44	destroy_and_free	Class_08CD3010	ours	place 04 of the method table 08CD3010, which it puts in the object first, and then it frees the object
 08A68CD4	the_class	hTextWriter	ours	gives the word 08CFF304, where the class is kept
 08A68CE8	make_class	hTextWriter	ours	the first function in the record 08CFF2F0 of the class, by ClassRecord_enlist
 08A68D0C	forget_class	hTextWriter	ours	the third function in the record 08CFF2F0 of the class, by ClassRecord_enlist
@@ -1604,6 +1844,8 @@
 08A72328	destroy_and_free	hStream	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08A724A8	fill_class	hStream	ours	the second function in the record 08CFF3A0 of the class, by ClassRecord_enlist
 08A724B4	source	hStream	game	the text at 08CB0AF0, an attribute that 08A72364 registers for hStream
+08A72664	destroy	Class_08CD3990	ours	place 00 of the method table 08CD3990, which it puts in the object first
+08A72674	destroy_and_free	Class_08CD3990	ours	place 04 of the method table 08CD3990, which it puts in the object first, and then it frees the object
 08A72CB4	the_class	hShort	ours	gives the word 08CFF3D8, where the class is kept
 08A72CC8	make_class	hShort	ours	the first function in the record 08CFF3C4 of the class, by ClassRecord_enlist
 08A72CEC	forget_class	hShort	ours	the third function in the record 08CFF3C4 of the class, by ClassRecord_enlist
@@ -1627,6 +1869,14 @@
 08A742EC	fill_class	hShort	ours	the second function in the record 08CFF3C4 of the class, by ClassRecord_enlist
 08A742F8	to_string	hShort	ours	place 0C of the method table: String_copy to `out`: "(", the class, ": ", the address; the number, in the numbers
 08A74394	to_symbol	hShort	ours	place 5C of the method table: in hObject: the empty symbol; in the others: the symbol of the text that place 0C gives
+08A74628	destroy	Class_08CD3A18	ours	place 00 of the method table 08CD3A18, which it puts in the object first
+08A74660	destroy_and_free	Class_08CD3A18	ours	place 04 of the method table 08CD3A18, which it puts in the object first, and then it frees the object
+08A74DEC	destroy	Class_08CD3A58	ours	place 00 of the method table 08CD3A58, which it puts in the object first
+08A74E24	destroy_and_free	Class_08CD3A58	ours	place 04 of the method table 08CD3A58, which it puts in the object first, and then it frees the object
+08A7529C	destroy	Class_08CD3AA0	ours	place 00 of the method table 08CD3AA0, which it puts in the object first
+08A752D4	destroy_and_free	Class_08CD3AA0	ours	place 04 of the method table 08CD3AA0, which it puts in the object first, and then it frees the object
+08A75524	destroy	Class_08CD3AE8	ours	place 00 of the method table 08CD3AE8, which it puts in the object first
+08A75564	destroy_and_free	Class_08CD3AE8	ours	place 04 of the method table 08CD3AE8, which it puts in the object first, and then it frees the object
 08A76A94	the_class	hObject	ours	gives the word 08CFF40C, where the class is kept
 08A76AA0	make_empty	Holder	ours	copies the holder at 08CF6ED8, which holds nothing
 08A76AAC	copy_2	Holder	ours	the same body as Holder::copy, another instance of the template
@@ -1676,6 +1926,8 @@
 08A7B2C8	destroy	hModuleVariable	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08A7B308	destroy_and_free	hModuleVariable	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08A7B420	fill_class	hModuleVariable	ours	the second function in the record 08CFF414 of the class, by ClassRecord_enlist
+08A7B6F0	destroy	Class_08CD40C8	ours	place 00 of the method table 08CD40C8, which it puts in the object first
+08A7B728	destroy_and_free	Class_08CD40C8	ours	place 04 of the method table 08CD40C8, which it puts in the object first, and then it frees the object
 08A7BC7C	the_class	hModule	ours	gives the word 08CFF448, where the class is kept
 08A7BC90	make_class	hModule	ours	the first function in the record 08CFF434 of the class, by ClassRecord_enlist
 08A7BCB4	forget_class	hModule	ours	the third function in the record 08CFF434 of the class, by ClassRecord_enlist
@@ -1685,6 +1937,8 @@
 08A7D594	destroy_and_free	hModule	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08A7F134	fill_class	hModule	ours	the second function in the record 08CFF434 of the class, by ClassRecord_enlist
 08A7F258	name	hModule	game	the text at 08CB13E0, an attribute that 08A7EF54 registers for hModule
+08A8037C	destroy	Class_08CD4120	ours	place 00 of the method table 08CD4120, which it puts in the object first
+08A8038C	destroy_and_free	Class_08CD4120	ours	place 04 of the method table 08CD4120, which it puts in the object first, and then it frees the object
 08A803C8	the_class	hMethodObject	ours	gives the word 08CFF490, where the class is kept
 08A803DC	make_class	hMethodObject	ours	the first function in the record 08CFF47C of the class, by ClassRecord_enlist
 08A80400	forget_class	hMethodObject	ours	the third function in the record 08CFF47C of the class, by ClassRecord_enlist
@@ -1765,6 +2019,8 @@
 08A86AB0	fill_class	hInt	ours	the second function in the record 08CFF508 of the class, by ClassRecord_enlist
 08A86ABC	to_string	hInt	ours	place 0C of the method table: String_copy to `out`: "(", the class, ": ", the address; the number, in the numbers
 08A86B58	to_symbol	hInt	ours	place 5C of the method table: in hObject: the empty symbol; in the others: the symbol of the text that place 0C gives
+08A86D34	destroy	Class_08CD42B8	ours	place 00 of the method table 08CD42B8, which it puts in the object first
+08A86D44	destroy_and_free	Class_08CD42B8	ours	place 04 of the method table 08CD42B8, which it puts in the object first, and then it frees the object
 08A86D80	the_class	hFunctionObject	ours	gives the word 08CFF53C, where the class is kept
 08A86D94	make_class	hFunctionObject	ours	the first function in the record 08CFF528 of the class, by ClassRecord_enlist
 08A86DB8	forget_class	hFunctionObject	ours	the third function in the record 08CFF528 of the class, by ClassRecord_enlist
@@ -1855,6 +2111,8 @@
 08A907C0	fill_class	hCode	ours	the second function in the record 08CFF5EC of the class, by ClassRecord_enlist
 08A90950	destroy_and_free	hCode	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08A90A3C	destroy	hCode	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
+08A91F08	destroy	Class_08CD43D8	ours	place 00 of the method table 08CD43D8, which it puts in the object first
+08A91F40	destroy_and_free	Class_08CD43D8	ours	place 04 of the method table 08CD43D8, which it puts in the object first, and then it frees the object
 08A92114	enlist	ClassRecord	ours	fills a record and puts it first in the list at 08CFF610; 190 classes are registered by their name through it
 08A9219C	the_class	hClass	ours	gives the word 08CFF628, where the class is kept
 08A921B0	make_class	hClass	ours	the first function in the record 08CFF614 of the class, by ClassRecord_enlist
@@ -1924,6 +2182,8 @@
 08A97FBC	destroy_and_free	hBool	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08A98188	fill_class	hBool	ours	the second function in the record 08CFF690 of the class, by ClassRecord_enlist
 08A98194	to_symbol	hBool	ours	place 5C of the method table: in hObject: the empty symbol; in the others: the symbol of the text that place 0C gives
+08A982E4	destroy	Class_08CD4730	ours	place 00 of the method table 08CD4730, which it puts in the object first
+08A982F4	destroy_and_free	Class_08CD4730	ours	place 04 of the method table 08CD4730, which it puts in the object first, and then it frees the object
 08A98330	the_class	hArray	ours	gives the word 08CFF6C4, where the class is kept
 08A98344	make_class	hArray	ours	the first function in the record 08CFF6B0 of the class, by ClassRecord_enlist
 08A98368	forget_class	hArray	ours	the third function in the record 08CFF6B0 of the class, by ClassRecord_enlist
@@ -1944,6 +2204,12 @@
 08A9B798	forget_class	hAny	ours	the third function in the record 08CFF6CC of the class, by ClassRecord_enlist
 08A9B7AC	enlist_class	hAny	ours	calls ClassRecord_enlist for the record 08CFF6CC
 08A9B8D0	fill_class	hAny	ours	the second function in the record 08CFF6CC of the class, by ClassRecord_enlist
+08A9DDCC	destroy_and_free	Class_08CD48C0	ours	place 04 of the method table 08CD48C0, which it puts in the object first, and then it frees the object
+08A9DEE4	destroy	Class_08CD48C0	ours	place 00 of the method table 08CD48C0, which it puts in the object first
+08A9E858	destroy	Class_08CD4918	ours	place 00 of the method table 08CD4918, which it puts in the object first
+08A9E868	destroy_and_free	Class_08CD4918	ours	place 04 of the method table 08CD4918, which it puts in the object first, and then it frees the object
+08AA961C	destroy_and_free	Class_08CD5358	ours	place 04 of the method table 08CD5358, which it puts in the object first, and then it frees the object
+08AA96B4	destroy	Class_08CD5358	ours	place 00 of the method table 08CD5358, which it puts in the object first
 08AABAD4	the_class	stUShort	ours	gives the word 08CFF834, where the class is kept
 08AABAE8	make_class	stUShort	ours	the first function in the record 08CFF820 of the class, by ClassRecord_enlist
 08AABB0C	forget_class	stUShort	ours	the third function in the record 08CFF820 of the class, by ClassRecord_enlist
@@ -1959,6 +2225,10 @@
 08AAC49C	forget_class	stBool	ours	the third function in the record 08CFF858 of the class, by ClassRecord_enlist
 08AAC4A8	enlist_class	stBool	ours	calls ClassRecord_enlist for the record 08CFF858
 08AAC888	fill_class	stBool	ours	the second function in the record 08CFF858 of the class, by ClassRecord_enlist
+08AAE7D4	destroy_and_free	Class_08CD55E8	ours	place 04 of the method table 08CD55E8, which it puts in the object first, and then it frees the object
+08AAE874	destroy	Class_08CD55E8	ours	place 00 of the method table 08CD55E8, which it puts in the object first
+08AAE994	destroy_and_free	Class_08CD5618	ours	place 04 of the method table 08CD5618, which it puts in the object first, and then it frees the object
+08AAEA28	destroy	Class_08CD5618	ours	place 00 of the method table 08CD5618, which it puts in the object first
 08AAF4B0	the_class	hVoid	ours	gives the word 08CFF898, where the class is kept
 08AAF4C4	make_class	hVoid	ours	the first function in the record 08CFF884 of the class, by ClassRecord_enlist
 08AAF4E8	forget_class	hVoid	ours	the third function in the record 08CFF884 of the class, by ClassRecord_enlist
@@ -2018,6 +2288,8 @@
 08AB2FE8	destroy	hTextReader	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08AB2FF8	destroy_and_free	hTextReader	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08AB315C	fill_class	hTextReader	ours	the second function in the record 08CFF8D8 of the class, by ClassRecord_enlist
+08AB35D4	destroy	Class_08CD5768	ours	place 00 of the method table 08CD5768, which it puts in the object first
+08AB35E4	destroy_and_free	Class_08CD5768	ours	place 04 of the method table 08CD5768, which it puts in the object first, and then it frees the object
 08AB3D48	the_class	hRegexp	ours	gives the word 08CFF90C, where the class is kept
 08AB3D5C	make_class	hRegexp	ours	the first function in the record 08CFF8F8 of the class, by ClassRecord_enlist
 08AB3D80	forget_class	hRegexp	ours	the third function in the record 08CFF8F8 of the class, by ClassRecord_enlist
@@ -2035,6 +2307,8 @@
 08AB4E9C	destroy	hNumeric	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08AB4EAC	destroy_and_free	hNumeric	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08AB4FE0	fill_class	hNumeric	ours	the second function in the record 08CFF914 of the class, by ClassRecord_enlist
+08AB5264	destroy	Class_08CD5798	ours	place 00 of the method table 08CD5798, which it puts in the object first
+08AB5354	destroy_and_free	Class_08CD5798	ours	place 04 of the method table 08CD5798, which it puts in the object first, and then it frees the object
 08AB5454	the_class	hBinaryWriter	ours	gives the word 08CFF948, where the class is kept
 08AB5468	make_class	hBinaryWriter	ours	the first function in the record 08CFF934 of the class, by ClassRecord_enlist
 08AB548C	forget_class	hBinaryWriter	ours	the third function in the record 08CFF934 of the class, by ClassRecord_enlist
@@ -2053,23 +2327,276 @@
 08AB6958	fill_class	hBinaryReader	ours	the second function in the record 08CFF950 of the class, by ClassRecord_enlist
 08AB856C	next_word	Tokenizer	ours	the next word of the text, or an empty one at the end; 08AB8430 finds it
 08AB85F0	start	Tokenizer	ours	a string of its own with the text, the cursor at its start, no words read, and the blanks skipped
+08AB9194	destroy	Class_08CD5F28	ours	place 00 of the method table 08CD5F28, which it puts in the object first
+08AB91A4	destroy_and_free	Class_08CD5F28	ours	place 04 of the method table 08CD5F28, which it puts in the object first, and then it frees the object
+08AB9404	destroy	Class_08CD5F38	ours	place 00 of the method table 08CD5F38, which it puts in the object first
+08AB9414	destroy_and_free	Class_08CD5F38	ours	place 04 of the method table 08CD5F38, which it puts in the object first, and then it frees the object
+08AB94F4	destroy	Class_08CD5F48	ours	place 00 of the method table 08CD5F48, which it puts in the object first
+08AB9504	destroy_and_free	Class_08CD5F48	ours	place 04 of the method table 08CD5F48, which it puts in the object first, and then it frees the object
+08AB9E40	destroy	Class_08CD5FB8	ours	place 00 of the method table 08CD5FB8, which it puts in the object first
+08AB9E50	destroy_and_free	Class_08CD5FB8	ours	place 04 of the method table 08CD5FB8, which it puts in the object first, and then it frees the object
+08ABA504	destroy	Class_08CD6018	ours	place 00 of the method table 08CD6018, which it puts in the object first
+08ABA53C	destroy_and_free	Class_08CD6018	ours	place 04 of the method table 08CD6018, which it puts in the object first, and then it frees the object
+08ABB110	destroy	Class_08CD60C8	ours	place 00 of the method table 08CD60C8, which it puts in the object first
+08ABB120	destroy_and_free	Class_08CD60C8	ours	place 04 of the method table 08CD60C8, which it puts in the object first, and then it frees the object
+08ABB3A0	destroy	Class_08CD6140	ours	place 00 of the method table 08CD6140, which it puts in the object first
+08ABB3B0	destroy_and_free	Class_08CD6140	ours	place 04 of the method table 08CD6140, which it puts in the object first, and then it frees the object
+08ABBCE8	destroy	Class_08CD61C0	ours	place 00 of the method table 08CD61C0, which it puts in the object first
+08ABBCF8	destroy_and_free	Class_08CD61C0	ours	place 04 of the method table 08CD61C0, which it puts in the object first, and then it frees the object
+08ABC76C	destroy	Class_08CD6248	ours	place 00 of the method table 08CD6248, which it puts in the object first
+08ABC77C	destroy_and_free	Class_08CD6248	ours	place 04 of the method table 08CD6248, which it puts in the object first, and then it frees the object
+08ABCF44	destroy	Class_08CD62B8	ours	place 00 of the method table 08CD62B8, which it puts in the object first
+08ABCF5C	destroy_and_free	Class_08CD62B8	ours	place 04 of the method table 08CD62B8, which it puts in the object first, and then it frees the object
+08ABD208	destroy_and_free	Class_08CD6308	ours	place 04 of the method table 08CD6308, which it puts in the object first, and then it frees the object
+08ABD240	destroy	Class_08CD6308	ours	place 00 of the method table 08CD6308, which it puts in the object first
+08ABDEA0	destroy	Class_08CD6370	ours	place 00 of the method table 08CD6370, which it puts in the object first
+08ABDEB4	destroy_and_free	Class_08CD6370	ours	place 04 of the method table 08CD6370, which it puts in the object first, and then it frees the object
+08ABF6C0	destroy	Class_08CD6420	ours	place 00 of the method table 08CD6420, which it puts in the object first
+08ABF6D0	destroy_and_free	Class_08CD6420	ours	place 04 of the method table 08CD6420, which it puts in the object first, and then it frees the object
+08ABF8E0	destroy	Class_08CD6430	ours	place 00 of the method table 08CD6430, which it puts in the object first
+08ABF8F0	destroy_and_free	Class_08CD6430	ours	place 04 of the method table 08CD6430, which it puts in the object first, and then it frees the object
+08AC0EA4	destroy	Class_08CD6500	ours	place 00 of the method table 08CD6500, which it puts in the object first
+08AC0EB4	destroy_and_free	Class_08CD6500	ours	place 04 of the method table 08CD6500, which it puts in the object first, and then it frees the object
+08AC1364	destroy_and_free	Class_08CD6530	ours	place 04 of the method table 08CD6530, which it puts in the object first, and then it frees the object
+08AC20A4	destroy	Class_08CD6530	ours	place 00 of the method table 08CD6530, which it puts in the object first
+08AC43FC	destroy_and_free	Class_08CD6690	ours	place 04 of the method table 08CD6690, which it puts in the object first, and then it frees the object
+08AC45B0	destroy	Class_08CD66B8	ours	place 00 of the method table 08CD66B8, which it puts in the object first
+08AC45C0	destroy_and_free	Class_08CD66B8	ours	place 04 of the method table 08CD66B8, which it puts in the object first, and then it frees the object
+08AC64FC	destroy	Class_08CD6690	ours	place 00 of the method table 08CD6690, which it puts in the object first
+08AC6AE0	destroy	Class_08CD6740	ours	place 00 of the method table 08CD6740, which it puts in the object first
+08AC6AF0	destroy_and_free	Class_08CD6740	ours	place 04 of the method table 08CD6740, which it puts in the object first, and then it frees the object
+08AC85DC	destroy	Class_08CD67A0	ours	place 00 of the method table 08CD67A0, which it puts in the object first
+08AC85EC	destroy_and_free	Class_08CD67A0	ours	place 04 of the method table 08CD67A0, which it puts in the object first, and then it frees the object
+08AC8C4C	destroy	Class_08CD67F0	ours	place 00 of the method table 08CD67F0, which it puts in the object first
+08AC8C5C	destroy_and_free	Class_08CD67F0	ours	place 04 of the method table 08CD67F0, which it puts in the object first, and then it frees the object
+08AC9304	destroy	Class_08CD6890	ours	place 00 of the method table 08CD6890, which it puts in the object first
+08AC9314	destroy_and_free	Class_08CD6890	ours	place 04 of the method table 08CD6890, which it puts in the object first, and then it frees the object
+08ACE4F4	destroy_and_free	Class_08CD6B28	ours	place 04 of the method table 08CD6B28, which it puts in the object first, and then it frees the object
+08ACEF04	destroy	Class_08CD6B28	ours	place 00 of the method table 08CD6B28, which it puts in the object first
+08ACF5DC	destroy_and_free	Class_08CD6B38	ours	place 04 of the method table 08CD6B38, which it puts in the object first, and then it frees the object
+08ACFCF8	destroy	Class_08CD6B38	ours	place 00 of the method table 08CD6B38, which it puts in the object first
+08AD1DEC	destroy_and_free	Class_08CD6C70	ours	place 04 of the method table 08CD6C70, which it puts in the object first, and then it frees the object
+08AD1E28	destroy	Class_08CD6C70	ours	place 00 of the method table 08CD6C70, which it puts in the object first
+08AD53D8	destroy_and_free	Class_08CD6E90	ours	place 04 of the method table 08CD6E90, which it puts in the object first, and then it frees the object
+08AD540C	destroy	Class_08CD6E90	ours	place 00 of the method table 08CD6E90, which it puts in the object first
+08AD589C	destroy_and_free	Class_08CD6EA0	ours	place 04 of the method table 08CD6EA0, which it puts in the object first, and then it frees the object
+08AD58D8	destroy	Class_08CD6EA0	ours	place 00 of the method table 08CD6EA0, which it puts in the object first
+08AD7E08	destroy	Class_08CD6FC8	ours	place 00 of the method table 08CD6FC8, which it puts in the object first
+08AD7E18	destroy_and_free	Class_08CD6FC8	ours	place 04 of the method table 08CD6FC8, which it puts in the object first, and then it frees the object
+08AF485C	destroy	Class_08CD72F8	ours	place 00 of the method table 08CD72F8, which it puts in the object first
+08AF486C	destroy_and_free	Class_08CD72F8	ours	place 04 of the method table 08CD72F8, which it puts in the object first, and then it frees the object
+08AF6444	destroy	Class_08CD7348	ours	place 00 of the method table 08CD7348, which it puts in the object first
+08AF6454	destroy_and_free	Class_08CD7348	ours	place 04 of the method table 08CD7348, which it puts in the object first, and then it frees the object
+08AF86EC	destroy	Class_08CD7360	ours	place 00 of the method table 08CD7360, which it puts in the object first
+08AF86FC	destroy_and_free	Class_08CD7360	ours	place 04 of the method table 08CD7360, which it puts in the object first, and then it frees the object
+08AFB068	destroy_and_free	Class_08CD7798	ours	place 04 of the method table 08CD7798, which it puts in the object first, and then it frees the object
+08AFB09C	destroy	Class_08CD7798	ours	place 00 of the method table 08CD7798, which it puts in the object first
+08AFB0BC	destroy_and_free	Class_08CD77F0	ours	place 04 of the method table 08CD77F0, which it puts in the object first, and then it frees the object
+08AFB0F8	destroy	Class_08CD77F0	ours	place 00 of the method table 08CD77F0, which it puts in the object first
+08AFB160	destroy_and_free	Class_08CD78A0	ours	place 04 of the method table 08CD78A0, which it puts in the object first, and then it frees the object
+08AFB19C	destroy	Class_08CD78A0	ours	place 00 of the method table 08CD78A0, which it puts in the object first
+08AFB204	destroy_and_free	Class_08CD7848	ours	place 04 of the method table 08CD7848, which it puts in the object first, and then it frees the object
+08AFB240	destroy	Class_08CD7848	ours	place 00 of the method table 08CD7848, which it puts in the object first
+08AFB2A8	destroy	Class_08CD76F8	ours	place 00 of the method table 08CD76F8, which it puts in the object first
+08AFB2E4	destroy_and_free	Class_08CD76F8	ours	place 04 of the method table 08CD76F8, which it puts in the object first, and then it frees the object
+08AFBAB0	destroy	Class_08CD7738	ours	place 00 of the method table 08CD7738, which it puts in the object first
+08AFBAFC	destroy_and_free	Class_08CD7738	ours	place 04 of the method table 08CD7738, which it puts in the object first, and then it frees the object
+08B08354	destroy	Class_08CD79E0	ours	place 00 of the method table 08CD79E0, which it puts in the object first
+08B08368	destroy_and_free	Class_08CD79E0	ours	place 04 of the method table 08CD79E0, which it puts in the object first, and then it frees the object
+08B08430	destroy	Class_08CD79F8	ours	place 00 of the method table 08CD79F8, which it puts in the object first
+08B08440	destroy_and_free	Class_08CD79F8	ours	place 04 of the method table 08CD79F8, which it puts in the object first, and then it frees the object
+08B0C1E8	destroy	Class_08CD7B50	ours	place 00 of the method table 08CD7B50, which it puts in the object first
+08B0C1F8	destroy_and_free	Class_08CD7B50	ours	place 04 of the method table 08CD7B50, which it puts in the object first, and then it frees the object
+08B0C24C	destroy	Class_08CD7B68	ours	place 00 of the method table 08CD7B68, which it puts in the object first
+08B0C25C	destroy_and_free	Class_08CD7B68	ours	place 04 of the method table 08CD7B68, which it puts in the object first, and then it frees the object
+08B0C7C4	destroy_and_free	Class_08CD7B80	ours	place 04 of the method table 08CD7B80, which it puts in the object first, and then it frees the object
+08B0C808	destroy	Class_08CD7B80	ours	place 00 of the method table 08CD7B80, which it puts in the object first
+08B0CEC4	destroy	Class_08CD7B98	ours	place 00 of the method table 08CD7B98, which it puts in the object first
+08B0CED4	destroy_and_free	Class_08CD7B98	ours	place 04 of the method table 08CD7B98, which it puts in the object first, and then it frees the object
+08B0DCA8	destroy	Class_08CD7C08	ours	place 00 of the method table 08CD7C08, which it puts in the object first
+08B0DCE0	destroy_and_free	Class_08CD7C08	ours	place 04 of the method table 08CD7C08, which it puts in the object first, and then it frees the object
+08B0DDF0	destroy	Class_08CD7C38	ours	place 00 of the method table 08CD7C38, which it puts in the object first
+08B0DE04	destroy_and_free	Class_08CD7C38	ours	place 04 of the method table 08CD7C38, which it puts in the object first, and then it frees the object
+08B0E920	destroy	Class_08CD7C68	ours	place 00 of the method table 08CD7C68, which it puts in the object first
+08B0E964	destroy_and_free	Class_08CD7C68	ours	place 04 of the method table 08CD7C68, which it puts in the object first, and then it frees the object
+08B11988	destroy	Class_08CD7CA8	ours	place 00 of the method table 08CD7CA8, which it puts in the object first
+08B119F8	destroy_and_free	Class_08CD7CA8	ours	place 04 of the method table 08CD7CA8, which it puts in the object first, and then it frees the object
+08B11D7C	destroy	Class_08CD7D60	ours	place 00 of the method table 08CD7D60, which it puts in the object first
+08B11DD8	destroy_and_free	Class_08CD7D60	ours	place 04 of the method table 08CD7D60, which it puts in the object first, and then it frees the object
+08B14C2C	destroy	Class_08CD8ED0	ours	place 00 of the method table 08CD8ED0, which it puts in the object first
+08B14C3C	destroy_and_free	Class_08CD8ED0	ours	place 04 of the method table 08CD8ED0, which it puts in the object first, and then it frees the object
+08B14D68	destroy	Class_08CD8FA0	ours	place 00 of the method table 08CD8FA0, which it puts in the object first
+08B14D78	destroy_and_free	Class_08CD8FA0	ours	place 04 of the method table 08CD8FA0, which it puts in the object first, and then it frees the object
+08B15944	destroy	Class_08CD9070	ours	place 00 of the method table 08CD9070, which it puts in the object first
+08B15954	destroy_and_free	Class_08CD9070	ours	place 04 of the method table 08CD9070, which it puts in the object first, and then it frees the object
+08B159F4	destroy	Class_08CD9088	ours	place 00 of the method table 08CD9088, which it puts in the object first
+08B15A2C	destroy_and_free	Class_08CD9088	ours	place 04 of the method table 08CD9088, which it puts in the object first, and then it frees the object
+08B1667C	destroy	Class_08CD90B8	ours	place 00 of the method table 08CD90B8, which it puts in the object first
+08B1668C	destroy_and_free	Class_08CD90B8	ours	place 04 of the method table 08CD90B8, which it puts in the object first, and then it frees the object
+08B170C0	destroy	Class_08CD9188	ours	place 00 of the method table 08CD9188, which it puts in the object first
+08B170D0	destroy_and_free	Class_08CD9188	ours	place 04 of the method table 08CD9188, which it puts in the object first, and then it frees the object
+08B17178	destroy	Class_08CD91A0	ours	place 00 of the method table 08CD91A0, which it puts in the object first
+08B171D8	destroy_and_free	Class_08CD91A0	ours	place 04 of the method table 08CD91A0, which it puts in the object first, and then it frees the object
+08B17CBC	destroy	Class_08CD91C8	ours	place 00 of the method table 08CD91C8, which it puts in the object first
+08B17DCC	destroy_and_free	Class_08CD91C8	ours	place 04 of the method table 08CD91C8, which it puts in the object first, and then it frees the object
+08B18010	destroy	Class_08CD9270	ours	place 00 of the method table 08CD9270, which it puts in the object first
+08B18048	destroy_and_free	Class_08CD9270	ours	place 04 of the method table 08CD9270, which it puts in the object first, and then it frees the object
+08B1A77C	destroy	Class_08CD9328	ours	place 00 of the method table 08CD9328, which it puts in the object first
+08B1A78C	destroy_and_free	Class_08CD9328	ours	place 04 of the method table 08CD9328, which it puts in the object first, and then it frees the object
+08B1C764	destroy_and_free	Class_08CD9340	ours	place 04 of the method table 08CD9340, which it puts in the object first, and then it frees the object
+08B1C7A8	destroy	Class_08CD9340	ours	place 00 of the method table 08CD9340, which it puts in the object first
+08B1D034	destroy	Class_08CD9350	ours	place 00 of the method table 08CD9350, which it puts in the object first
+08B1D048	destroy_and_free	Class_08CD9350	ours	place 04 of the method table 08CD9350, which it puts in the object first, and then it frees the object
+08B1E0FC	destroy	Class_08CD9360	ours	place 00 of the method table 08CD9360, which it puts in the object first
+08B1E10C	destroy_and_free	Class_08CD9360	ours	place 04 of the method table 08CD9360, which it puts in the object first, and then it frees the object
+08B1E12C	destroy	Class_08CD9370	ours	place 00 of the method table 08CD9370, which it puts in the object first
+08B1E13C	destroy_and_free	Class_08CD9370	ours	place 04 of the method table 08CD9370, which it puts in the object first, and then it frees the object
+08B1F8B0	destroy	Class_08CD9488	ours	place 00 of the method table 08CD9488, which it puts in the object first
+08B1F8E8	destroy_and_free	Class_08CD9488	ours	place 04 of the method table 08CD9488, which it puts in the object first, and then it frees the object
+08B1FD84	destroy	Class_08CD9498	ours	place 00 of the method table 08CD9498, which it puts in the object first
+08B1FD94	destroy_and_free	Class_08CD9498	ours	place 04 of the method table 08CD9498, which it puts in the object first, and then it frees the object
+08B20D6C	destroy	Class_08CD94F8	ours	place 00 of the method table 08CD94F8, which it puts in the object first
+08B20D7C	destroy_and_free	Class_08CD94F8	ours	place 04 of the method table 08CD94F8, which it puts in the object first, and then it frees the object
+08B219D0	destroy	Class_08CD9518	ours	place 00 of the method table 08CD9518, which it puts in the object first
+08B219E0	destroy_and_free	Class_08CD9518	ours	place 04 of the method table 08CD9518, which it puts in the object first, and then it frees the object
+08B22414	destroy_and_free	Class_08CD9538	ours	place 04 of the method table 08CD9538, which it puts in the object first, and then it frees the object
+08B2246C	destroy	Class_08CD9538	ours	place 00 of the method table 08CD9538, which it puts in the object first
+08B2250C	destroy_and_free	Class_08CD9560	ours	place 04 of the method table 08CD9560, which it puts in the object first, and then it frees the object
+08B22540	destroy	Class_08CD9560	ours	place 00 of the method table 08CD9560, which it puts in the object first
+08B22AF0	destroy	Class_08CD9588	ours	place 00 of the method table 08CD9588, which it puts in the object first
+08B22B34	destroy_and_free	Class_08CD9588	ours	place 04 of the method table 08CD9588, which it puts in the object first, and then it frees the object
+08B22D24	destroy	Class_08CD95C0	ours	place 00 of the method table 08CD95C0, which it puts in the object first
+08B22D34	destroy_and_free	Class_08CD95C0	ours	place 04 of the method table 08CD95C0, which it puts in the object first, and then it frees the object
+08B23BA8	destroy_and_free	Class_08CD95E0	ours	place 04 of the method table 08CD95E0, which it puts in the object first, and then it frees the object
+08B23D68	destroy	Class_08CD95E0	ours	place 00 of the method table 08CD95E0, which it puts in the object first
+08B241A0	destroy	Class_08CD9600	ours	place 00 of the method table 08CD9600, which it puts in the object first
+08B241E8	destroy_and_free	Class_08CD9600	ours	place 04 of the method table 08CD9600, which it puts in the object first, and then it frees the object
+08B24884	destroy	Class_08CD9610	ours	place 00 of the method table 08CD9610, which it puts in the object first
+08B248BC	destroy_and_free	Class_08CD9610	ours	place 04 of the method table 08CD9610, which it puts in the object first, and then it frees the object
+08B24A1C	destroy	Class_08CD9620	ours	place 00 of the method table 08CD9620, which it puts in the object first
+08B24A2C	destroy_and_free	Class_08CD9620	ours	place 04 of the method table 08CD9620, which it puts in the object first, and then it frees the object
+08B24D4C	destroy	Class_08CD9630	ours	place 00 of the method table 08CD9630, which it puts in the object first
+08B24D5C	destroy_and_free	Class_08CD9630	ours	place 04 of the method table 08CD9630, which it puts in the object first, and then it frees the object
+08B24DB4	destroy	Class_08CD9648	ours	place 00 of the method table 08CD9648, which it puts in the object first
+08B24DC4	destroy_and_free	Class_08CD9648	ours	place 04 of the method table 08CD9648, which it puts in the object first, and then it frees the object
+08B27280	destroy	Class_08CD9660	ours	place 00 of the method table 08CD9660, which it puts in the object first
+08B27290	destroy_and_free	Class_08CD9660	ours	place 04 of the method table 08CD9660, which it puts in the object first, and then it frees the object
+08B27FEC	destroy	Class_08CD9678	ours	place 00 of the method table 08CD9678, which it puts in the object first
+08B27FFC	destroy_and_free	Class_08CD9678	ours	place 04 of the method table 08CD9678, which it puts in the object first, and then it frees the object
 08B28D34	reset	RecursiveLock	ours	nobody has the lock and nobody waits: the owner at -1 and the rest at zero, on the block that acquire and release use
 08B28DC4	delete_mutex	LightMutex	ours	sceKernelDeleteLwMutex
 08B28DCC	create	LightMutex	ours	sceKernelCreateLwMutex on the block that it gets, with two words of its own at zero
+08B2B020	destroy	Class_08CDA690	ours	place 00 of the method table 08CDA690, which it puts in the object first
+08B2B030	destroy_and_free	Class_08CDA690	ours	place 04 of the method table 08CDA690, which it puts in the object first, and then it frees the object
+08B2B0B8	destroy	Class_08CDA6C0	ours	place 00 of the method table 08CDA6C0, which it puts in the object first
+08B2B0C8	destroy_and_free	Class_08CDA6C0	ours	place 04 of the method table 08CDA6C0, which it puts in the object first, and then it frees the object
+08B2B71C	destroy	Class_08CDA6F0	ours	place 00 of the method table 08CDA6F0, which it puts in the object first
+08B2B72C	destroy_and_free	Class_08CDA6F0	ours	place 04 of the method table 08CDA6F0, which it puts in the object first, and then it frees the object
+08B2C3BC	destroy	Class_08CDA710	ours	place 00 of the method table 08CDA710, which it puts in the object first
+08B2C3F0	destroy_and_free	Class_08CDA710	ours	place 04 of the method table 08CDA710, which it puts in the object first, and then it frees the object
 08B2E2B8	sleep_microseconds	-	ours	sceKernelDelayThread
+08B2FF20	destroy	Class_08CDA720	ours	place 00 of the method table 08CDA720, which it puts in the object first
+08B2FF8C	destroy_and_free	Class_08CDA720	ours	place 04 of the method table 08CDA720, which it puts in the object first, and then it frees the object
+08B32598	destroy_and_free	Class_08CDA730	ours	place 04 of the method table 08CDA730, which it puts in the object first, and then it frees the object
+08B32994	destroy	Class_08CDA730	ours	place 00 of the method table 08CDA730, which it puts in the object first
+08B32B08	destroy	Class_08CDA820	ours	place 00 of the method table 08CDA820, which it puts in the object first
+08B32B28	destroy_and_free	Class_08CDA820	ours	place 04 of the method table 08CDA820, which it puts in the object first, and then it frees the object
+08B32F64	destroy	Class_08CDA840	ours	place 00 of the method table 08CDA840, which it puts in the object first
+08B32F9C	destroy_and_free	Class_08CDA840	ours	place 04 of the method table 08CDA840, which it puts in the object first, and then it frees the object
+08B335AC	destroy	Class_08CDA860	ours	place 00 of the method table 08CDA860, which it puts in the object first
+08B335BC	destroy_and_free	Class_08CDA860	ours	place 04 of the method table 08CDA860, which it puts in the object first, and then it frees the object
 08B34888	acquire	RecursiveLock	ours	takes the lock, or one level more when the thread has it; waits in its queue when another does
 08B34B24	release	RecursiveLock	ours	one level less of the lock; at zero it wakes the ones that wait
+08B362C8	destroy	Class_08CDA878	ours	place 00 of the method table 08CDA878, which it puts in the object first
+08B362D8	destroy_and_free	Class_08CDA878	ours	place 04 of the method table 08CDA878, which it puts in the object first, and then it frees the object
+08B37364	destroy	Class_08CDA898	ours	place 00 of the method table 08CDA898, which it puts in the object first
+08B37374	destroy_and_free	Class_08CDA898	ours	place 04 of the method table 08CDA898, which it puts in the object first, and then it frees the object
+08B374FC	destroy	Class_08CDA8B8	ours	place 00 of the method table 08CDA8B8, which it puts in the object first
+08B3750C	destroy_and_free	Class_08CDA8B8	ours	place 04 of the method table 08CDA8B8, which it puts in the object first, and then it frees the object
+08B37AE0	destroy_and_free	Class_08CDA8D8	ours	place 04 of the method table 08CDA8D8, which it puts in the object first, and then it frees the object
+08B37B14	destroy	Class_08CDA8D8	ours	place 00 of the method table 08CDA8D8, which it puts in the object first
+08B38D70	destroy	Class_08CDA928	ours	place 00 of the method table 08CDA928, which it puts in the object first
+08B38DF0	destroy_and_free	Class_08CDA928	ours	place 04 of the method table 08CDA928, which it puts in the object first, and then it frees the object
+08B3E028	destroy	Class_08CDA960	ours	place 00 of the method table 08CDA960, which it puts in the object first
+08B3E038	destroy_and_free	Class_08CDA960	ours	place 04 of the method table 08CDA960, which it puts in the object first, and then it frees the object
+08B3E164	destroy	Class_08CDA980	ours	place 00 of the method table 08CDA980, which it puts in the object first
+08B3E174	destroy_and_free	Class_08CDA980	ours	place 04 of the method table 08CDA980, which it puts in the object first, and then it frees the object
+08B42310	destroy_and_free	Class_08CDA9A0	ours	place 04 of the method table 08CDA9A0, which it puts in the object first, and then it frees the object
+08B44818	destroy	Class_08CDA9A0	ours	place 00 of the method table 08CDA9A0, which it puts in the object first
+08B469E0	destroy	Class_08CDAAB8	ours	place 00 of the method table 08CDAAB8, which it puts in the object first
+08B46A3C	destroy_and_free	Class_08CDAAB8	ours	place 04 of the method table 08CDAAB8, which it puts in the object first, and then it frees the object
+08B486F8	destroy	Class_08CDAB78	ours	place 00 of the method table 08CDAB78, which it puts in the object first
+08B48748	destroy_and_free	Class_08CDAB78	ours	place 04 of the method table 08CDAB78, which it puts in the object first, and then it frees the object
+08B516F4	destroy_and_free	Class_08CDAC58	ours	place 04 of the method table 08CDAC58, which it puts in the object first, and then it frees the object
+08B52284	destroy	Class_08CDAC68	ours	place 00 of the method table 08CDAC68, which it puts in the object first
+08B522A0	destroy_and_free	Class_08CDAC68	ours	place 04 of the method table 08CDAC68, which it puts in the object first, and then it frees the object
 08B5ADDC	throw_length_error	-	library	libstdc++ __throw_length_error: String::append_text calls it with its name when there is no room
+08B5B3E4	destroy_and_free	Class_08CDAE40	ours	place 04 of the method table 08CDAE40, which it puts in the object first, and then it frees the object
+08B5B5FC	destroy	Class_08CDAE40	ours	place 00 of the method table 08CDAE40, which it puts in the object first
+08B5C290	destroy	Class_08CDAE78	ours	place 00 of the method table 08CDAE78, which it puts in the object first
+08B5C2A0	destroy_and_free	Class_08CDAE78	ours	place 04 of the method table 08CDAE78, which it puts in the object first, and then it frees the object
 08B5C2B0	index_of	LocaleId	library	libstdc++ locale::id::_M_id: numbered the first time with a counter, and gives the number less one
+08B5E950	destroy_and_free	Class_08CDAEE0	ours	place 04 of the method table 08CDAEE0, which it puts in the object first, and then it frees the object
+08B5ECB8	destroy	Class_08CDAEC8	ours	place 00 of the method table 08CDAEC8, which it puts in the object first
+08B5ED58	destroy_and_free	Class_08CDAEC8	ours	place 04 of the method table 08CDAEC8, which it puts in the object first, and then it frees the object
+08B5F060	destroy	Class_08CDAEE0	ours	place 00 of the method table 08CDAEE0, which it puts in the object first
 08B60804	exchange_and_add	-	library	libstdc++ __exchange_and_add: adds with the interrupts off and gives what was there before
+08B60A94	destroy	Class_08CDB800	ours	place 00 of the method table 08CDB800, which it puts in the object first
+08B60AF8	destroy_and_free	Class_08CDB800	ours	place 04 of the method table 08CDB800, which it puts in the object first, and then it frees the object
+08B60BC8	destroy	Class_08CDB838	ours	place 00 of the method table 08CDB838, which it puts in the object first
+08B60C2C	destroy_and_free	Class_08CDB838	ours	place 04 of the method table 08CDB838, which it puts in the object first, and then it frees the object
+08B60F40	destroy	Class_08CDB798	ours	place 00 of the method table 08CDB798, which it puts in the object first
+08B60FA4	destroy_and_free	Class_08CDB798	ours	place 04 of the method table 08CDB798, which it puts in the object first, and then it frees the object
 08B61FC0	operator_delete_array	-	library	libstdc++ operator delete[]: calls operator delete
 08B62344	operator_new	-	library	libstdc++ operator new(size): the callers build an object in what it gives
+08B6240C	destroy	Class_08CDBE58	ours	place 00 of the method table 08CDBE58, which it puts in the object first
+08B6241C	destroy_and_free	Class_08CDBE58	ours	place 04 of the method table 08CDBE58, which it puts in the object first, and then it frees the object
+08B625AC	destroy	Class_08CDBF58	ours	place 00 of the method table 08CDBF58, which it puts in the object first
+08B625BC	destroy_and_free	Class_08CDBF58	ours	place 04 of the method table 08CDBF58, which it puts in the object first, and then it frees the object
+08B625DC	destroy	Class_08CDBF78	ours	place 00 of the method table 08CDBF78, which it puts in the object first
+08B625EC	destroy_and_free	Class_08CDBF78	ours	place 04 of the method table 08CDBF78, which it puts in the object first, and then it frees the object
+08B62630	destroy	Class_08CDBF90	ours	place 00 of the method table 08CDBF90, which it puts in the object first
+08B62640	destroy_and_free	Class_08CDBF90	ours	place 04 of the method table 08CDBF90, which it puts in the object first, and then it frees the object
+08B6268C	destroy	Class_08CDBFA8	ours	place 00 of the method table 08CDBFA8, which it puts in the object first
+08B6269C	destroy_and_free	Class_08CDBFA8	ours	place 04 of the method table 08CDBFA8, which it puts in the object first, and then it frees the object
+08B626E0	destroy	Class_08CDBFD8	ours	place 00 of the method table 08CDBFD8, which it puts in the object first
+08B626F0	destroy_and_free	Class_08CDBFD8	ours	place 04 of the method table 08CDBFD8, which it puts in the object first, and then it frees the object
+08B62734	destroy	Class_08CDC008	ours	place 00 of the method table 08CDC008, which it puts in the object first
+08B62744	destroy_and_free	Class_08CDC008	ours	place 04 of the method table 08CDC008, which it puts in the object first, and then it frees the object
+08B64104	destroy	Class_08CDC070	ours	place 00 of the method table 08CDC070, which it puts in the object first
+08B64114	destroy_and_free	Class_08CDC070	ours	place 04 of the method table 08CDC070, which it puts in the object first, and then it frees the object
+08B64134	destroy	Class_08CDC088	ours	place 00 of the method table 08CDC088, which it puts in the object first
+08B64144	destroy_and_free	Class_08CDC088	ours	place 04 of the method table 08CDC088, which it puts in the object first, and then it frees the object
+08B64364	destroy	Class_08CDC0D0	ours	place 00 of the method table 08CDC0D0, which it puts in the object first
+08B64374	destroy_and_free	Class_08CDC0D0	ours	place 04 of the method table 08CDC0D0, which it puts in the object first, and then it frees the object
 08B6441C	cxa_guard_acquire	-	library	libstdc++ __cxa_guard_acquire: 1 when the static variable has to be built, with the lock taken
 08B64494	cxa_guard_release	-	library	libstdc++ __cxa_guard_release: marks the static variable as built and leaves the lock
 08B6461C	operator_new_array	-	library	libstdc++ operator new[]: calls operator new
 08B64654	operator_delete	-	library	libstdc++ operator delete(void *): gives the block back when there is one
+08B646D8	destroy_and_free	Class_08CDC110	ours	place 04 of the method table 08CDC110, which it puts in the object first, and then it frees the object
+08B64968	destroy	Class_08CDC110	ours	place 00 of the method table 08CDC110, which it puts in the object first
+08B64F08	destroy_and_free	Class_08CDC170	ours	place 04 of the method table 08CDC170, which it puts in the object first, and then it frees the object
+08B65038	destroy	Class_08CDC170	ours	place 00 of the method table 08CDC170, which it puts in the object first
+08B654BC	destroy	Class_08CDC1B8	ours	place 00 of the method table 08CDC1B8, which it puts in the object first
+08B6553C	destroy_and_free	Class_08CDC1B8	ours	place 04 of the method table 08CDC1B8, which it puts in the object first, and then it frees the object
 08B77B1C	libc_atexit	-	library	newlib atexit: blocks of 32 functions in the _reent record at +0x148
 08B7C830	libc_strncpy	-	library	newlib strncpy: at most count bytes, and zeros after the end
+08B84CC4	destroy	Class_08CB6AE0	ours	place 00 of the method table 08CB6AE0, which it puts in the object first
+08B84CD4	destroy_and_free	Class_08CB6AE0	ours	place 04 of the method table 08CB6AE0, which it puts in the object first, and then it frees the object
+08B84D08	destroy	Class_08CB6B10	ours	place 00 of the method table 08CB6B10, which it puts in the object first
+08B84D18	destroy_and_free	Class_08CB6B10	ours	place 04 of the method table 08CB6B10, which it puts in the object first, and then it frees the object
+08B84D4C	destroy	Class_08CB6AF8	ours	place 00 of the method table 08CB6AF8, which it puts in the object first
+08B84D5C	destroy	Class_08CB6AC8	ours	place 00 of the method table 08CB6AC8, which it puts in the object first
+08B84D6C	destroy_and_free	Class_08CB6AF8	ours	place 04 of the method table 08CB6AF8, which it puts in the object first, and then it frees the object
+08B84DC0	destroy_and_free	Class_08CB6AC8	ours	place 04 of the method table 08CB6AC8, which it puts in the object first, and then it frees the object
+08B84F14	destroy	Class_08CB6B40	ours	place 00 of the method table 08CB6B40, which it puts in the object first
+08B84F24	destroy_and_free	Class_08CB6B40	ours	place 04 of the method table 08CB6B40, which it puts in the object first, and then it frees the object
+08B84F58	destroy	Class_08CB6B70	ours	place 00 of the method table 08CB6B70, which it puts in the object first
+08B84F68	destroy_and_free	Class_08CB6B70	ours	place 04 of the method table 08CB6B70, which it puts in the object first, and then it frees the object
+08B84F9C	destroy	Class_08CB6B58	ours	place 00 of the method table 08CB6B58, which it puts in the object first
+08B84FAC	destroy	Class_08CB6B28	ours	place 00 of the method table 08CB6B28, which it puts in the object first
+08B84FBC	destroy_and_free	Class_08CB6B58	ours	place 04 of the method table 08CB6B58, which it puts in the object first, and then it frees the object
+08B85010	destroy_and_free	Class_08CB6B28	ours	place 04 of the method table 08CB6B28, which it puts in the object first, and then it frees the object
 08B8506C	is_simple_value	hObject	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
 08B85074	number_rank	hObject	ours	place 2C of the method table: grows with the number type: unsigned byte 1, short 2, unsigned short 3, int 4, unsigned int 5, long 6, unsigned long 7, float 8, double 10; 12 if it is no number
 08B8507C	has_items	hObject	ours	place 6C of the method table: 1 in the classes with their own places 70 and 74
@@ -2213,6 +2740,8 @@
 08B87660	object_size	hMapArray	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08B87668	get_class	hMapArray	ours	place 24 of the method table: the class that the object says, or this one
 08B87724	destroy_and_free	hMapArray	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
+08B87924	destroy	Class_08CB8CE8	ours	place 00 of the method table 08CB8CE8, which it puts in the object first
+08B87934	destroy_and_free	Class_08CB8CE8	ours	place 04 of the method table 08CB8CE8, which it puts in the object first, and then it frees the object
 08B87970	destroy	mDomNodeList	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08B879E8	destroy_and_free	mDomNodeList	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08B87A70	destroy	hMapArray	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
@@ -2336,6 +2865,16 @@
 08B88A64	object_size	hBool	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08B88A6C	is_simple_value	hBool	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
 08B88B18	get_class	hBool	ours	place 24 of the method table: the class that the object says, or this one
+08B88B34	destroy	Class_08CBCDC0	ours	place 00 of the method table 08CBCDC0, which it puts in the object first
+08B88B44	destroy_and_free	Class_08CBCDC0	ours	place 04 of the method table 08CBCDC0, which it puts in the object first, and then it frees the object
+08B88BE4	destroy	Class_08CBCD78	ours	place 00 of the method table 08CBCD78, which it puts in the object first
+08B88BF4	destroy_and_free	Class_08CBCD78	ours	place 04 of the method table 08CBCD78, which it puts in the object first, and then it frees the object
+08B88C48	destroy	Class_08CBCD30	ours	place 00 of the method table 08CBCD30, which it puts in the object first
+08B88C58	destroy_and_free	Class_08CBCD30	ours	place 04 of the method table 08CBCD30, which it puts in the object first, and then it frees the object
+08B88D68	destroy	Class_08CBCD60	ours	place 00 of the method table 08CBCD60, which it puts in the object first
+08B88D78	destroy_and_free	Class_08CBCD60	ours	place 04 of the method table 08CBCD60, which it puts in the object first, and then it frees the object
+08B88DAC	destroy	Class_08CBCD48	ours	place 00 of the method table 08CBCD48, which it puts in the object first
+08B88DBC	destroy_and_free	Class_08CBCD48	ours	place 04 of the method table 08CBCD48, which it puts in the object first, and then it frees the object
 08B88F44	copy	String	library	libstdc++ basic_string(const basic_string &): shares the characters and counts one more
 08B89174	empty_text	mInterpolator	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B89180	object_size	mInterpolator	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
@@ -2401,6 +2940,8 @@
 08B89CA4	empty_text	mCalendar	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B89CB0	object_size	mCalendar	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08B89CB8	get_class	mCalendar	ours	place 24 of the method table: the class that the object says, or this one
+08B89CF0	destroy	Class_08CBE300	ours	place 00 of the method table 08CBE300, which it puts in the object first
+08B89D00	destroy_and_free	Class_08CBE300	ours	place 04 of the method table 08CBE300, which it puts in the object first, and then it frees the object
 08B89DFC	length	hByteData	ours	place 7C of the method table: hString: the length of its text; mColorObject: 4
 08B89E7C	get_item	hByteData	ours	place 70 of the method table: hArray: the element of an index object; hMap: of a key
 08B8A1FC	empty_text	mBlob	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
@@ -2415,12 +2956,20 @@
 08B8A40C	empty_text	mPDINetworkUserId	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B8A418	object_size	mPDINetworkUserId	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08B8A420	get_class	mPDINetworkUserId	ours	place 24 of the method table: the class that the object says, or this one
+08B8A5E0	destroy	Class_08CBE7C8	ours	place 00 of the method table 08CBE7C8, which it puts in the object first
+08B8A5F0	destroy_and_free	Class_08CBE7C8	ours	place 04 of the method table 08CBE7C8, which it puts in the object first, and then it frees the object
 08B8C2D4	empty_text	mSoundContext	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B8C2E0	object_size	mSoundContext	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08B8C2E8	get_class	mSoundContext	ours	place 24 of the method table: the class that the object says, or this one
+08B8C624	destroy	Class_08CBEA10	ours	place 00 of the method table 08CBEA10, which it puts in the object first
+08B8C634	destroy_and_free	Class_08CBEA10	ours	place 04 of the method table 08CBEA10, which it puts in the object first, and then it frees the object
+08B8C670	destroy	Class_08CBE980	ours	place 00 of the method table 08CBE980, which it puts in the object first
+08B8C680	destroy_and_free	Class_08CBE980	ours	place 04 of the method table 08CBE980, which it puts in the object first, and then it frees the object
 08B8CF08	empty_text	hIterator	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B8CF14	object_size	hIterator	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08B8CF7C	get_class	hIterator	ours	place 24 of the method table: the class that the object says, or this one
+08B8D578	destroy	Class_08CBEB68	ours	place 00 of the method table 08CBEB68, which it puts in the object first
+08B8D588	destroy_and_free	Class_08CBEB68	ours	place 04 of the method table 08CBEB68, which it puts in the object first, and then it frees the object
 08B8DFCC	empty_text	stObject	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08B8DFD8	object_size	stObject	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08B8DFF4	get_class	stObject	ours	place 24 of the method table: the class that the object says, or this one
@@ -2432,7 +2981,342 @@
 08B8E064	get_class	mGraphFace	ours	place 24 of the method table: the class that the object says, or this one
 08B8E080	destroy	stObject	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08B8E0D8	destroy_and_free	stObject	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
+08B8E338	destroy	Class_08CBF488	ours	place 00 of the method table 08CBF488, which it puts in the object first
+08B8E348	destroy_and_free	Class_08CBF488	ours	place 04 of the method table 08CBF488, which it puts in the object first, and then it frees the object
+08B8E3A8	destroy	Class_08CBF428	ours	place 00 of the method table 08CBF428, which it puts in the object first
+08B8E3B8	destroy_and_free	Class_08CBF428	ours	place 04 of the method table 08CBF428, which it puts in the object first, and then it frees the object
+08B8E3C8	destroy	Class_08CBF518	ours	place 00 of the method table 08CBF518, which it puts in the object first
+08B8E3D8	destroy_and_free	Class_08CBF518	ours	place 04 of the method table 08CBF518, which it puts in the object first, and then it frees the object
+08B8E3E8	destroy	Class_08CBF548	ours	place 00 of the method table 08CBF548, which it puts in the object first
+08B8E3F8	destroy_and_free	Class_08CBF548	ours	place 04 of the method table 08CBF548, which it puts in the object first, and then it frees the object
+08B8E408	destroy	Class_08CBF4A0	ours	place 00 of the method table 08CBF4A0, which it puts in the object first
+08B8E418	destroy_and_free	Class_08CBF4A0	ours	place 04 of the method table 08CBF4A0, which it puts in the object first, and then it frees the object
+08B8E428	destroy	Class_08CBF578	ours	place 00 of the method table 08CBF578, which it puts in the object first
+08B8E438	destroy_and_free	Class_08CBF578	ours	place 04 of the method table 08CBF578, which it puts in the object first, and then it frees the object
+08B8E448	destroy	Class_08CBF560	ours	place 00 of the method table 08CBF560, which it puts in the object first
+08B8E458	destroy_and_free	Class_08CBF560	ours	place 04 of the method table 08CBF560, which it puts in the object first, and then it frees the object
+08B8E468	destroy	Class_08CBF500	ours	place 00 of the method table 08CBF500, which it puts in the object first
+08B8E478	destroy_and_free	Class_08CBF500	ours	place 04 of the method table 08CBF500, which it puts in the object first, and then it frees the object
+08B8E488	destroy	Class_08CBF4D0	ours	place 00 of the method table 08CBF4D0, which it puts in the object first
+08B8E498	destroy_and_free	Class_08CBF4D0	ours	place 04 of the method table 08CBF4D0, which it puts in the object first, and then it frees the object
+08B8E4B0	destroy	Class_08CBF368	ours	place 00 of the method table 08CBF368, which it puts in the object first
+08B8E4C0	destroy_and_free	Class_08CBF368	ours	place 04 of the method table 08CBF368, which it puts in the object first, and then it frees the object
 08B93554	free_memory_3	-	ours	the same body as free_memory
+08B93888	destroy	Class_08CBF6E8	ours	place 00 of the method table 08CBF6E8, which it puts in the object first
+08B93898	destroy_and_free	Class_08CBF6E8	ours	place 04 of the method table 08CBF6E8, which it puts in the object first, and then it frees the object
+08B93A2C	destroy	Class_08CBF758	ours	place 00 of the method table 08CBF758, which it puts in the object first
+08B93A3C	destroy_and_free	Class_08CBF758	ours	place 04 of the method table 08CBF758, which it puts in the object first, and then it frees the object
+08B97344	destroy	Class_08CBFB70	ours	place 00 of the method table 08CBFB70, which it puts in the object first
+08B97354	destroy_and_free	Class_08CBFB70	ours	place 04 of the method table 08CBFB70, which it puts in the object first, and then it frees the object
+08B978F0	destroy_and_free	Class_08CBFB30	ours	place 04 of the method table 08CBFB30, which it puts in the object first, and then it frees the object
+08B97A30	destroy	Class_08CBFB30	ours	place 00 of the method table 08CBFB30, which it puts in the object first
+08B97B68	destroy_and_free	Class_08CBFC50	ours	place 04 of the method table 08CBFC50, which it puts in the object first, and then it frees the object
+08B97CA8	destroy	Class_08CBFC50	ours	place 00 of the method table 08CBFC50, which it puts in the object first
+08B98B8C	destroy	Class_08CBFBC8	ours	place 00 of the method table 08CBFBC8, which it puts in the object first
+08B98D98	destroy_and_free	Class_08CBFBC8	ours	place 04 of the method table 08CBFBC8, which it puts in the object first, and then it frees the object
+08B99974	destroy_and_free	Class_08CBFCF8	ours	place 04 of the method table 08CBFCF8, which it puts in the object first, and then it frees the object
+08B99AF4	destroy_and_free	Class_08CBFD38	ours	place 04 of the method table 08CBFD38, which it puts in the object first, and then it frees the object
+08B99C34	destroy	Class_08CBFD38	ours	place 00 of the method table 08CBFD38, which it puts in the object first
+08B9A0C0	destroy	Class_08CBFCF8	ours	place 00 of the method table 08CBFCF8, which it puts in the object first
+08B9A880	destroy	Class_08CBFDE8	ours	place 00 of the method table 08CBFDE8, which it puts in the object first
+08B9A890	destroy_and_free	Class_08CBFDE8	ours	place 04 of the method table 08CBFDE8, which it puts in the object first, and then it frees the object
+08B9ABB0	destroy	Class_08CBFEB0	ours	place 00 of the method table 08CBFEB0, which it puts in the object first
+08B9ABC0	destroy_and_free	Class_08CBFEB0	ours	place 04 of the method table 08CBFEB0, which it puts in the object first, and then it frees the object
+08B9AD48	destroy	Class_08CBFF70	ours	place 00 of the method table 08CBFF70, which it puts in the object first
+08B9AD58	destroy_and_free	Class_08CBFF70	ours	place 04 of the method table 08CBFF70, which it puts in the object first, and then it frees the object
+08B9AD68	destroy	Class_08CBFF88	ours	place 00 of the method table 08CBFF88, which it puts in the object first
+08B9AD78	destroy_and_free	Class_08CBFF88	ours	place 04 of the method table 08CBFF88, which it puts in the object first, and then it frees the object
+08B9AD88	destroy	Class_08CC00C0	ours	place 00 of the method table 08CC00C0, which it puts in the object first
+08B9AD98	destroy_and_free	Class_08CC00C0	ours	place 04 of the method table 08CC00C0, which it puts in the object first, and then it frees the object
+08B9AE20	destroy_and_free	Class_08CBFF08	ours	place 04 of the method table 08CBFF08, which it puts in the object first, and then it frees the object
+08B9C038	destroy	Class_08CBFF08	ours	place 00 of the method table 08CBFF08, which it puts in the object first
+08BA3C74	destroy	Class_08CC0F88	ours	place 00 of the method table 08CC0F88, which it puts in the object first
+08BA3DAC	destroy_and_free	Class_08CC0F88	ours	place 04 of the method table 08CC0F88, which it puts in the object first, and then it frees the object
+08BA4668	destroy	Class_08CC1180	ours	place 00 of the method table 08CC1180, which it puts in the object first
+08BA4678	destroy_and_free	Class_08CC1180	ours	place 04 of the method table 08CC1180, which it puts in the object first, and then it frees the object
+08BA47C0	destroy	Class_08CC1238	ours	place 00 of the method table 08CC1238, which it puts in the object first
+08BA47D0	destroy_and_free	Class_08CC1238	ours	place 04 of the method table 08CC1238, which it puts in the object first, and then it frees the object
+08BA5134	destroy	Class_08CC16A0	ours	place 00 of the method table 08CC16A0, which it puts in the object first
+08BA5144	destroy_and_free	Class_08CC16A0	ours	place 04 of the method table 08CC16A0, which it puts in the object first, and then it frees the object
+08BA56EC	destroy	Class_08CC1488	ours	place 00 of the method table 08CC1488, which it puts in the object first
+08BA5748	destroy_and_free	Class_08CC1488	ours	place 04 of the method table 08CC1488, which it puts in the object first, and then it frees the object
+08BA5F5C	destroy	Class_08CC1798	ours	place 00 of the method table 08CC1798, which it puts in the object first
+08BA5F6C	destroy_and_free	Class_08CC1798	ours	place 04 of the method table 08CC1798, which it puts in the object first, and then it frees the object
+08BA6678	destroy	Class_08CC1800	ours	place 00 of the method table 08CC1800, which it puts in the object first
+08BA67B0	destroy_and_free	Class_08CC1800	ours	place 04 of the method table 08CC1800, which it puts in the object first, and then it frees the object
+08BA6C60	destroy	Class_08CC1768	ours	place 00 of the method table 08CC1768, which it puts in the object first
+08BA6E6C	destroy_and_free	Class_08CC1768	ours	place 04 of the method table 08CC1768, which it puts in the object first, and then it frees the object
+08BA7990	destroy_and_free	Class_08CC1918	ours	place 04 of the method table 08CC1918, which it puts in the object first, and then it frees the object
+08BA8AA8	destroy	Class_08CC18E0	ours	place 00 of the method table 08CC18E0, which it puts in the object first
+08BA8B74	destroy_and_free	Class_08CC18E0	ours	place 04 of the method table 08CC18E0, which it puts in the object first, and then it frees the object
+08BA8C48	destroy	Class_08CC1918	ours	place 00 of the method table 08CC1918, which it puts in the object first
+08BA8E68	destroy_and_free	Class_08CC19B0	ours	place 04 of the method table 08CC19B0, which it puts in the object first, and then it frees the object
+08BAA17C	destroy	Class_08CC1950	ours	place 00 of the method table 08CC1950, which it puts in the object first
+08BAA1F8	destroy_and_free	Class_08CC1950	ours	place 04 of the method table 08CC1950, which it puts in the object first, and then it frees the object
+08BAA27C	destroy	Class_08CC19B0	ours	place 00 of the method table 08CC19B0, which it puts in the object first
+08BAA388	destroy	Class_08CC1AA8	ours	place 00 of the method table 08CC1AA8, which it puts in the object first
+08BAA398	destroy_and_free	Class_08CC1AA8	ours	place 04 of the method table 08CC1AA8, which it puts in the object first, and then it frees the object
+08BAB48C	destroy	Class_08CC1A10	ours	place 00 of the method table 08CC1A10, which it puts in the object first
+08BAB554	destroy_and_free	Class_08CC1A10	ours	place 04 of the method table 08CC1A10, which it puts in the object first, and then it frees the object
+08BAB624	destroy	Class_08CC1C48	ours	place 00 of the method table 08CC1C48, which it puts in the object first
+08BAB634	destroy_and_free	Class_08CC1C48	ours	place 04 of the method table 08CC1C48, which it puts in the object first, and then it frees the object
+08BABEFC	destroy_and_free	Class_08CC2020	ours	place 04 of the method table 08CC2020, which it puts in the object first, and then it frees the object
+08BABF40	destroy	Class_08CC2020	ours	place 00 of the method table 08CC2020, which it puts in the object first
+08BABF80	destroy	Class_08CC20E8	ours	place 00 of the method table 08CC20E8, which it puts in the object first
+08BABF90	destroy_and_free	Class_08CC20E8	ours	place 04 of the method table 08CC20E8, which it puts in the object first, and then it frees the object
+08BABFF8	destroy	Class_08CC2158	ours	place 00 of the method table 08CC2158, which it puts in the object first
+08BAC008	destroy_and_free	Class_08CC2158	ours	place 04 of the method table 08CC2158, which it puts in the object first, and then it frees the object
+08BAC018	destroy	Class_08CC2128	ours	place 00 of the method table 08CC2128, which it puts in the object first
+08BAC028	destroy_and_free	Class_08CC2128	ours	place 04 of the method table 08CC2128, which it puts in the object first, and then it frees the object
+08BAC048	destroy	Class_08CC2140	ours	place 00 of the method table 08CC2140, which it puts in the object first
+08BAC058	destroy_and_free	Class_08CC2140	ours	place 04 of the method table 08CC2140, which it puts in the object first, and then it frees the object
+08BAC068	destroy	Class_08CC2170	ours	place 00 of the method table 08CC2170, which it puts in the object first
+08BAC078	destroy_and_free	Class_08CC2170	ours	place 04 of the method table 08CC2170, which it puts in the object first, and then it frees the object
+08BAC0B0	destroy	Class_08CC23E0	ours	place 00 of the method table 08CC23E0, which it puts in the object first
+08BAC0C0	destroy_and_free	Class_08CC23E0	ours	place 04 of the method table 08CC23E0, which it puts in the object first, and then it frees the object
+08BAC104	destroy	Class_08CC2288	ours	place 00 of the method table 08CC2288, which it puts in the object first
+08BAC114	destroy_and_free	Class_08CC2288	ours	place 04 of the method table 08CC2288, which it puts in the object first, and then it frees the object
+08BAC148	destroy	Class_08CC22B0	ours	place 00 of the method table 08CC22B0, which it puts in the object first
+08BAC158	destroy_and_free	Class_08CC22B0	ours	place 04 of the method table 08CC22B0, which it puts in the object first, and then it frees the object
+08BAC18C	destroy	Class_08CC2260	ours	place 00 of the method table 08CC2260, which it puts in the object first
+08BAC19C	destroy_and_free	Class_08CC2260	ours	place 04 of the method table 08CC2260, which it puts in the object first, and then it frees the object
+08BAD448	destroy	Class_08CC24F0	ours	place 00 of the method table 08CC24F0, which it puts in the object first
+08BAD458	destroy_and_free	Class_08CC24F0	ours	place 04 of the method table 08CC24F0, which it puts in the object first, and then it frees the object
+08BAD468	destroy	Class_08CC2548	ours	place 00 of the method table 08CC2548, which it puts in the object first
+08BAD478	destroy_and_free	Class_08CC2548	ours	place 04 of the method table 08CC2548, which it puts in the object first, and then it frees the object
+08BAD568	destroy_and_free	Class_08CC2530	ours	place 04 of the method table 08CC2530, which it puts in the object first, and then it frees the object
+08BAD614	destroy	Class_08CC2530	ours	place 00 of the method table 08CC2530, which it puts in the object first
+08BAD6DC	destroy_and_free	Class_08CC2460	ours	place 04 of the method table 08CC2460, which it puts in the object first, and then it frees the object
+08BAD7F0	destroy	Class_08CC2460	ours	place 00 of the method table 08CC2460, which it puts in the object first
+08BAD900	destroy	Class_08CC2760	ours	place 00 of the method table 08CC2760, which it puts in the object first
+08BAD910	destroy_and_free	Class_08CC2760	ours	place 04 of the method table 08CC2760, which it puts in the object first, and then it frees the object
+08BAD920	destroy	Class_08CC2790	ours	place 00 of the method table 08CC2790, which it puts in the object first
+08BAD930	destroy_and_free	Class_08CC2790	ours	place 04 of the method table 08CC2790, which it puts in the object first, and then it frees the object
+08BAD9B4	destroy_and_free	Class_08CC2590	ours	place 04 of the method table 08CC2590, which it puts in the object first, and then it frees the object
+08BADB0C	destroy	Class_08CC2590	ours	place 00 of the method table 08CC2590, which it puts in the object first
+08BADC3C	destroy	Class_08CC28F8	ours	place 00 of the method table 08CC28F8, which it puts in the object first
+08BADC4C	destroy_and_free	Class_08CC28F8	ours	place 04 of the method table 08CC28F8, which it puts in the object first, and then it frees the object
+08BADD2C	destroy	Class_08CC28E0	ours	place 00 of the method table 08CC28E0, which it puts in the object first
+08BADD3C	destroy_and_free	Class_08CC28E0	ours	place 04 of the method table 08CC28E0, which it puts in the object first, and then it frees the object
+08BADD5C	destroy	Class_08CC2990	ours	place 00 of the method table 08CC2990, which it puts in the object first
+08BADD6C	destroy_and_free	Class_08CC2990	ours	place 04 of the method table 08CC2990, which it puts in the object first, and then it frees the object
+08BADE7C	destroy	Class_08CC2AD8	ours	place 00 of the method table 08CC2AD8, which it puts in the object first
+08BADE8C	destroy_and_free	Class_08CC2AD8	ours	place 04 of the method table 08CC2AD8, which it puts in the object first, and then it frees the object
+08BADE9C	destroy	Class_08CC2AE8	ours	place 00 of the method table 08CC2AE8, which it puts in the object first
+08BADEAC	destroy_and_free	Class_08CC2AE8	ours	place 04 of the method table 08CC2AE8, which it puts in the object first, and then it frees the object
+08BADFD8	destroy	Class_08CC2AB0	ours	place 00 of the method table 08CC2AB0, which it puts in the object first
+08BADFE8	destroy_and_free	Class_08CC2AB0	ours	place 04 of the method table 08CC2AB0, which it puts in the object first, and then it frees the object
+08BADFF8	destroy	Class_08CC2A98	ours	place 00 of the method table 08CC2A98, which it puts in the object first
+08BAE008	destroy_and_free	Class_08CC2A98	ours	place 04 of the method table 08CC2A98, which it puts in the object first, and then it frees the object
+08BAE1B8	destroy	Class_08CC2BE8	ours	place 00 of the method table 08CC2BE8, which it puts in the object first
+08BAE3A4	destroy_and_free	Class_08CC2C30	ours	place 04 of the method table 08CC2C30, which it puts in the object first, and then it frees the object
+08BAE450	destroy	Class_08CC2C30	ours	place 00 of the method table 08CC2C30, which it puts in the object first
+08BAE598	destroy	Class_08CC2CB8	ours	place 00 of the method table 08CC2CB8, which it puts in the object first
+08BAE6AC	destroy_and_free	Class_08CC2CB8	ours	place 04 of the method table 08CC2CB8, which it puts in the object first, and then it frees the object
+08BAEBAC	destroy	Class_08CC2F48	ours	place 00 of the method table 08CC2F48, which it puts in the object first
+08BAEBBC	destroy_and_free	Class_08CC2F48	ours	place 04 of the method table 08CC2F48, which it puts in the object first, and then it frees the object
+08BAEC24	destroy	Class_08CC3000	ours	place 00 of the method table 08CC3000, which it puts in the object first
+08BAEC34	destroy_and_free	Class_08CC3000	ours	place 04 of the method table 08CC3000, which it puts in the object first, and then it frees the object
+08BAF3C4	destroy_and_free	Class_08CC2FE0	ours	place 04 of the method table 08CC2FE0, which it puts in the object first, and then it frees the object
+08BAF4A8	destroy	Class_08CC2FE0	ours	place 00 of the method table 08CC2FE0, which it puts in the object first
+08BAFF8C	destroy	Class_08CC2F78	ours	place 00 of the method table 08CC2F78, which it puts in the object first
+08BB017C	destroy_and_free	Class_08CC2F78	ours	place 04 of the method table 08CC2F78, which it puts in the object first, and then it frees the object
+08BB0360	destroy	Class_08CC2FA8	ours	place 00 of the method table 08CC2FA8, which it puts in the object first
+08BB0408	destroy_and_free	Class_08CC2FA8	ours	place 04 of the method table 08CC2FA8, which it puts in the object first, and then it frees the object
+08BB04B4	destroy	Class_08CC2F90	ours	place 00 of the method table 08CC2F90, which it puts in the object first
+08BB055C	destroy_and_free	Class_08CC2F90	ours	place 04 of the method table 08CC2F90, which it puts in the object first, and then it frees the object
+08BB0608	destroy	Class_08CC2FC0	ours	place 00 of the method table 08CC2FC0, which it puts in the object first
+08BB0860	destroy_and_free	Class_08CC2FC0	ours	place 04 of the method table 08CC2FC0, which it puts in the object first, and then it frees the object
+08BB0AC0	destroy	Class_08CC3030	ours	place 00 of the method table 08CC3030, which it puts in the object first
+08BB0AD0	destroy_and_free	Class_08CC3030	ours	place 04 of the method table 08CC3030, which it puts in the object first, and then it frees the object
+08BB0BC0	destroy	Class_08CC3138	ours	place 00 of the method table 08CC3138, which it puts in the object first
+08BB0BD0	destroy_and_free	Class_08CC3138	ours	place 04 of the method table 08CC3138, which it puts in the object first, and then it frees the object
+08BB0C08	destroy	Class_08CC31A0	ours	place 00 of the method table 08CC31A0, which it puts in the object first
+08BB0C18	destroy_and_free	Class_08CC31A0	ours	place 04 of the method table 08CC31A0, which it puts in the object first, and then it frees the object
+08BB1710	destroy	Class_08CC3240	ours	place 00 of the method table 08CC3240, which it puts in the object first
+08BB1720	destroy_and_free	Class_08CC3240	ours	place 04 of the method table 08CC3240, which it puts in the object first, and then it frees the object
+08BB17AC	destroy	Class_08CC3200	ours	place 00 of the method table 08CC3200, which it puts in the object first
+08BB17BC	destroy_and_free	Class_08CC3200	ours	place 04 of the method table 08CC3200, which it puts in the object first, and then it frees the object
+08BB8158	destroy	Class_08CC33C0	ours	place 00 of the method table 08CC33C0, which it puts in the object first
+08BB8168	destroy_and_free	Class_08CC33C0	ours	place 04 of the method table 08CC33C0, which it puts in the object first, and then it frees the object
+08BB81F8	destroy	Class_08CC33A8	ours	place 00 of the method table 08CC33A8, which it puts in the object first
+08BB8208	destroy_and_free	Class_08CC33A8	ours	place 04 of the method table 08CC33A8, which it puts in the object first, and then it frees the object
+08BB85A0	destroy	Class_08CC3728	ours	place 00 of the method table 08CC3728, which it puts in the object first
+08BB85B0	destroy_and_free	Class_08CC3728	ours	place 04 of the method table 08CC3728, which it puts in the object first, and then it frees the object
+08BB86E4	destroy	Class_08CC3A20	ours	place 00 of the method table 08CC3A20, which it puts in the object first
+08BB86F4	destroy_and_free	Class_08CC3A20	ours	place 04 of the method table 08CC3A20, which it puts in the object first, and then it frees the object
+08BB8730	destroy	Class_08CC3AA8	ours	place 00 of the method table 08CC3AA8, which it puts in the object first
+08BB8740	destroy_and_free	Class_08CC3AA8	ours	place 04 of the method table 08CC3AA8, which it puts in the object first, and then it frees the object
+08BB8E8C	destroy	Class_08CC3BD0	ours	place 00 of the method table 08CC3BD0, which it puts in the object first
+08BB8E9C	destroy_and_free	Class_08CC3BD0	ours	place 04 of the method table 08CC3BD0, which it puts in the object first, and then it frees the object
+08BB922C	destroy_and_free	Class_08CC3BF8	ours	place 04 of the method table 08CC3BF8, which it puts in the object first, and then it frees the object
+08BB9374	destroy	Class_08CC3BF8	ours	place 00 of the method table 08CC3BF8, which it puts in the object first
+08BBA338	destroy	Class_08CC3E08	ours	place 00 of the method table 08CC3E08, which it puts in the object first
+08BBA348	destroy_and_free	Class_08CC3E08	ours	place 04 of the method table 08CC3E08, which it puts in the object first, and then it frees the object
+08BBA460	destroy	Class_08CC3E60	ours	place 00 of the method table 08CC3E60, which it puts in the object first
+08BBA470	destroy_and_free	Class_08CC3E60	ours	place 04 of the method table 08CC3E60, which it puts in the object first, and then it frees the object
+08BBA498	destroy	Class_08CC4040	ours	place 00 of the method table 08CC4040, which it puts in the object first
+08BBA4A8	destroy_and_free	Class_08CC4040	ours	place 04 of the method table 08CC4040, which it puts in the object first, and then it frees the object
+08BBA518	destroy	Class_08CC4020	ours	place 00 of the method table 08CC4020, which it puts in the object first
+08BBA528	destroy_and_free	Class_08CC4020	ours	place 04 of the method table 08CC4020, which it puts in the object first, and then it frees the object
+08BBA5F0	destroy_and_free	Class_08CC3F38	ours	place 04 of the method table 08CC3F38, which it puts in the object first, and then it frees the object
+08BBB008	destroy	Class_08CC3F08	ours	place 00 of the method table 08CC3F08, which it puts in the object first
+08BBB070	destroy_and_free	Class_08CC3F08	ours	place 04 of the method table 08CC3F08, which it puts in the object first, and then it frees the object
+08BBB0DC	destroy	Class_08CC3F38	ours	place 00 of the method table 08CC3F38, which it puts in the object first
+08BBBD1C	destroy	Class_08CC40C0	ours	place 00 of the method table 08CC40C0, which it puts in the object first
+08BBBD9C	destroy_and_free	Class_08CC40C0	ours	place 04 of the method table 08CC40C0, which it puts in the object first, and then it frees the object
+08BBBFC4	destroy	Class_08CC52E0	ours	place 00 of the method table 08CC52E0, which it puts in the object first
+08BBBFD4	destroy_and_free	Class_08CC52E0	ours	place 04 of the method table 08CC52E0, which it puts in the object first, and then it frees the object
+08BBBFE4	destroy	Class_08CC5288	ours	place 00 of the method table 08CC5288, which it puts in the object first
+08BBBFF4	destroy_and_free	Class_08CC5288	ours	place 04 of the method table 08CC5288, which it puts in the object first, and then it frees the object
+08BBC004	destroy	Class_08CC4358	ours	place 00 of the method table 08CC4358, which it puts in the object first
+08BBC014	destroy_and_free	Class_08CC4358	ours	place 04 of the method table 08CC4358, which it puts in the object first, and then it frees the object
+08BBC024	destroy	Class_08CC4338	ours	place 00 of the method table 08CC4338, which it puts in the object first
+08BBC034	destroy_and_free	Class_08CC4338	ours	place 04 of the method table 08CC4338, which it puts in the object first, and then it frees the object
+08BBC06C	destroy	Class_08CC4320	ours	place 00 of the method table 08CC4320, which it puts in the object first
+08BBC07C	destroy_and_free	Class_08CC4320	ours	place 04 of the method table 08CC4320, which it puts in the object first, and then it frees the object
+08BBD5F8	destroy	Class_08CC52D0	ours	place 00 of the method table 08CC52D0, which it puts in the object first
+08BBD66C	destroy_and_free	Class_08CC52D0	ours	place 04 of the method table 08CC52D0, which it puts in the object first, and then it frees the object
+08BC02E4	destroy_and_free	Class_08CC5220	ours	place 04 of the method table 08CC5220, which it puts in the object first, and then it frees the object
+08BC03C8	destroy	Class_08CC5220	ours	place 00 of the method table 08CC5220, which it puts in the object first
+08BC04A8	destroy_and_free	Class_08CC51D0	ours	place 04 of the method table 08CC51D0, which it puts in the object first, and then it frees the object
+08BC0554	destroy	Class_08CC51D0	ours	place 00 of the method table 08CC51D0, which it puts in the object first
+08BC05FC	destroy_and_free	Class_08CC4388	ours	place 04 of the method table 08CC4388, which it puts in the object first, and then it frees the object
+08BC06A8	destroy	Class_08CC4388	ours	place 00 of the method table 08CC4388, which it puts in the object first
+08BC12AC	destroy	Class_08CC5200	ours	place 00 of the method table 08CC5200, which it puts in the object first
+08BC1538	destroy_and_free	Class_08CC5200	ours	place 04 of the method table 08CC5200, which it puts in the object first, and then it frees the object
+08BC1E90	destroy_and_free	Class_08CC5270	ours	place 04 of the method table 08CC5270, which it puts in the object first, and then it frees the object
+08BC1F40	destroy	Class_08CC5270	ours	place 00 of the method table 08CC5270, which it puts in the object first
+08BC26B0	destroy	Class_08CC4310	ours	place 00 of the method table 08CC4310, which it puts in the object first
+08BC2B1C	destroy_and_free	Class_08CC4310	ours	place 04 of the method table 08CC4310, which it puts in the object first, and then it frees the object
+08BC39C8	destroy	Class_08CC4F50	ours	place 00 of the method table 08CC4F50, which it puts in the object first
+08BC3A40	destroy_and_free	Class_08CC4F50	ours	place 04 of the method table 08CC4F50, which it puts in the object first, and then it frees the object
+08BC3B48	destroy	Class_08CC4F08	ours	place 00 of the method table 08CC4F08, which it puts in the object first
+08BC3BC0	destroy_and_free	Class_08CC4F08	ours	place 04 of the method table 08CC4F08, which it puts in the object first, and then it frees the object
+08BC7138	destroy	Class_08CC52B8	ours	place 00 of the method table 08CC52B8, which it puts in the object first
+08BC71E0	destroy_and_free	Class_08CC52B8	ours	place 04 of the method table 08CC52B8, which it puts in the object first, and then it frees the object
+08BC77F4	destroy	Class_08CC5258	ours	place 00 of the method table 08CC5258, which it puts in the object first
+08BC789C	destroy_and_free	Class_08CC5258	ours	place 04 of the method table 08CC5258, which it puts in the object first, and then it frees the object
+08BC97C8	destroy	Class_08CC5240	ours	place 00 of the method table 08CC5240, which it puts in the object first
+08BC98FC	destroy_and_free	Class_08CC5240	ours	place 04 of the method table 08CC5240, which it puts in the object first, and then it frees the object
+08BCF86C	destroy	Class_08CC53F8	ours	place 00 of the method table 08CC53F8, which it puts in the object first
+08BCF8E0	destroy_and_free	Class_08CC53F8	ours	place 04 of the method table 08CC53F8, which it puts in the object first, and then it frees the object
+08BD014C	destroy_and_free	Class_08CC53C0	ours	place 04 of the method table 08CC53C0, which it puts in the object first, and then it frees the object
+08BD0230	destroy	Class_08CC53C0	ours	place 00 of the method table 08CC53C0, which it puts in the object first
+08BD045C	destroy	Class_08CC53A0	ours	place 00 of the method table 08CC53A0, which it puts in the object first
+08BD06E8	destroy_and_free	Class_08CC53A0	ours	place 04 of the method table 08CC53A0, which it puts in the object first, and then it frees the object
+08BD2378	destroy	Class_08CC53E0	ours	place 00 of the method table 08CC53E0, which it puts in the object first
+08BD24AC	destroy_and_free	Class_08CC53E0	ours	place 04 of the method table 08CC53E0, which it puts in the object first, and then it frees the object
+08BD3A78	destroy_and_free	Class_08CC5550	ours	place 04 of the method table 08CC5550, which it puts in the object first, and then it frees the object
+08BD3B5C	destroy	Class_08CC5550	ours	place 00 of the method table 08CC5550, which it puts in the object first
+08BD3FC4	destroy	Class_08CC5530	ours	place 00 of the method table 08CC5530, which it puts in the object first
+08BD4118	destroy_and_free	Class_08CC5530	ours	place 04 of the method table 08CC5530, which it puts in the object first, and then it frees the object
+08BD5108	destroy	Class_08CC5570	ours	place 00 of the method table 08CC5570, which it puts in the object first
+08BD523C	destroy_and_free	Class_08CC5570	ours	place 04 of the method table 08CC5570, which it puts in the object first, and then it frees the object
+08BD5394	destroy	Class_08CC5488	ours	place 00 of the method table 08CC5488, which it puts in the object first
+08BD5600	destroy_and_free	Class_08CC5488	ours	place 04 of the method table 08CC5488, which it puts in the object first, and then it frees the object
+08BD6054	destroy	Class_08CC55F8	ours	place 00 of the method table 08CC55F8, which it puts in the object first
+08BD60C8	destroy_and_free	Class_08CC55F8	ours	place 04 of the method table 08CC55F8, which it puts in the object first, and then it frees the object
+08BD6140	destroy_and_free	Class_08CC55C8	ours	place 04 of the method table 08CC55C8, which it puts in the object first, and then it frees the object
+08BD6274	destroy	Class_08CC55C8	ours	place 00 of the method table 08CC55C8, which it puts in the object first
+08BD63A0	destroy_and_free	Class_08CC5648	ours	place 04 of the method table 08CC5648, which it puts in the object first, and then it frees the object
+08BD64D4	destroy	Class_08CC5648	ours	place 00 of the method table 08CC5648, which it puts in the object first
+08BD6718	destroy	Class_08CC55E0	ours	place 00 of the method table 08CC55E0, which it puts in the object first
+08BD67B8	destroy_and_free	Class_08CC55E0	ours	place 04 of the method table 08CC55E0, which it puts in the object first, and then it frees the object
+08BD6BC0	destroy_and_free	Class_08CC55A8	ours	place 04 of the method table 08CC55A8, which it puts in the object first, and then it frees the object
+08BD6CA4	destroy	Class_08CC55A8	ours	place 00 of the method table 08CC55A8, which it puts in the object first
+08BD71C4	destroy_and_free	Class_08CC5628	ours	place 04 of the method table 08CC5628, which it puts in the object first, and then it frees the object
+08BD72A8	destroy	Class_08CC5628	ours	place 00 of the method table 08CC5628, which it puts in the object first
+08BD972C	destroy	Class_08CC5608	ours	place 00 of the method table 08CC5608, which it puts in the object first
+08BD99B4	destroy_and_free	Class_08CC5608	ours	place 04 of the method table 08CC5608, which it puts in the object first, and then it frees the object
+08BD9C44	destroy	Class_08CC5588	ours	place 00 of the method table 08CC5588, which it puts in the object first
+08BDA004	destroy_and_free	Class_08CC5588	ours	place 04 of the method table 08CC5588, which it puts in the object first, and then it frees the object
+08BDAEAC	destroy	Class_08CC5690	ours	place 00 of the method table 08CC5690, which it puts in the object first
+08BDAEDC	destroy_and_free	Class_08CC5690	ours	place 04 of the method table 08CC5690, which it puts in the object first, and then it frees the object
+08BDB03C	destroy	Class_08CC56C0	ours	place 00 of the method table 08CC56C0, which it puts in the object first
+08BDB04C	destroy_and_free	Class_08CC56C0	ours	place 04 of the method table 08CC56C0, which it puts in the object first, and then it frees the object
+08BDB080	destroy	Class_08CC56A8	ours	place 00 of the method table 08CC56A8, which it puts in the object first
+08BDB090	destroy_and_free	Class_08CC56A8	ours	place 04 of the method table 08CC56A8, which it puts in the object first, and then it frees the object
+08BDC8B8	destroy	Class_08CC5A98	ours	place 00 of the method table 08CC5A98, which it puts in the object first
+08BDC8C8	destroy_and_free	Class_08CC5A98	ours	place 04 of the method table 08CC5A98, which it puts in the object first, and then it frees the object
+08BDC928	destroy	Class_08CC5990	ours	place 00 of the method table 08CC5990, which it puts in the object first
+08BDC938	destroy_and_free	Class_08CC5990	ours	place 04 of the method table 08CC5990, which it puts in the object first, and then it frees the object
+08BDC9B4	destroy	Class_08CC5950	ours	place 00 of the method table 08CC5950, which it puts in the object first
+08BDC9C4	destroy_and_free	Class_08CC5950	ours	place 04 of the method table 08CC5950, which it puts in the object first, and then it frees the object
+08BDC9D4	destroy	Class_08CC5A80	ours	place 00 of the method table 08CC5A80, which it puts in the object first
+08BDC9E4	destroy_and_free	Class_08CC5A80	ours	place 04 of the method table 08CC5A80, which it puts in the object first, and then it frees the object
+08BDCA30	destroy	Class_08CC5A28	ours	place 00 of the method table 08CC5A28, which it puts in the object first
+08BDCA40	destroy_and_free	Class_08CC5A28	ours	place 04 of the method table 08CC5A28, which it puts in the object first, and then it frees the object
+08BDCAB4	destroy	Class_08CC59D0	ours	place 00 of the method table 08CC59D0, which it puts in the object first
+08BDCAC4	destroy_and_free	Class_08CC59D0	ours	place 04 of the method table 08CC59D0, which it puts in the object first, and then it frees the object
+08BDCB38	destroy	Class_08CC5978	ours	place 00 of the method table 08CC5978, which it puts in the object first
+08BDCB48	destroy_and_free	Class_08CC5978	ours	place 04 of the method table 08CC5978, which it puts in the object first, and then it frees the object
+08BDCC28	destroy	Class_08CC5B40	ours	place 00 of the method table 08CC5B40, which it puts in the object first
+08BDCC38	destroy_and_free	Class_08CC5B40	ours	place 04 of the method table 08CC5B40, which it puts in the object first, and then it frees the object
+08BDCCCC	destroy	Class_08CC5CA0	ours	place 00 of the method table 08CC5CA0, which it puts in the object first
+08BDCCF0	destroy_and_free	Class_08CC5CA0	ours	place 04 of the method table 08CC5CA0, which it puts in the object first, and then it frees the object
+08BDCD40	destroy	Class_08CC5D18	ours	place 00 of the method table 08CC5D18, which it puts in the object first
+08BDCD50	destroy_and_free	Class_08CC5D18	ours	place 04 of the method table 08CC5D18, which it puts in the object first, and then it frees the object
+08BDCDCC	destroy	Class_08CC5F60	ours	place 00 of the method table 08CC5F60, which it puts in the object first
+08BDCDDC	destroy_and_free	Class_08CC5F60	ours	place 04 of the method table 08CC5F60, which it puts in the object first, and then it frees the object
+08BDCE18	destroy	Class_08CC6020	ours	place 00 of the method table 08CC6020, which it puts in the object first
+08BDCE28	destroy_and_free	Class_08CC6020	ours	place 04 of the method table 08CC6020, which it puts in the object first, and then it frees the object
+08BDCE5C	destroy	Class_08CC6000	ours	place 00 of the method table 08CC6000, which it puts in the object first
+08BDCE6C	destroy_and_free	Class_08CC6000	ours	place 04 of the method table 08CC6000, which it puts in the object first, and then it frees the object
+08BDCEA0	destroy	Class_08CC5FE0	ours	place 00 of the method table 08CC5FE0, which it puts in the object first
+08BDCEB0	destroy_and_free	Class_08CC5FE0	ours	place 04 of the method table 08CC5FE0, which it puts in the object first, and then it frees the object
+08BDCEE4	destroy	Class_08CC5FA0	ours	place 00 of the method table 08CC5FA0, which it puts in the object first
+08BDCEF4	destroy_and_free	Class_08CC5FA0	ours	place 04 of the method table 08CC5FA0, which it puts in the object first, and then it frees the object
+08BDCF5C	destroy	Class_08CC5F40	ours	place 00 of the method table 08CC5F40, which it puts in the object first
+08BDCF6C	destroy_and_free	Class_08CC5F40	ours	place 04 of the method table 08CC5F40, which it puts in the object first, and then it frees the object
+08BDCFA0	destroy	Class_08CC5F20	ours	place 00 of the method table 08CC5F20, which it puts in the object first
+08BDCFB0	destroy_and_free	Class_08CC5F20	ours	place 04 of the method table 08CC5F20, which it puts in the object first, and then it frees the object
+08BDCFE4	destroy	Class_08CC5F00	ours	place 00 of the method table 08CC5F00, which it puts in the object first
+08BDCFF4	destroy_and_free	Class_08CC5F00	ours	place 04 of the method table 08CC5F00, which it puts in the object first, and then it frees the object
+08BDD028	destroy	Class_08CC5EE0	ours	place 00 of the method table 08CC5EE0, which it puts in the object first
+08BDD140	destroy_and_free	Class_08CC5EE0	ours	place 04 of the method table 08CC5EE0, which it puts in the object first, and then it frees the object
+08BDD260	destroy	Class_08CC5E80	ours	place 00 of the method table 08CC5E80, which it puts in the object first
+08BDD270	destroy_and_free	Class_08CC5E80	ours	place 04 of the method table 08CC5E80, which it puts in the object first, and then it frees the object
+08BDD2A4	destroy	Class_08CC5E60	ours	place 00 of the method table 08CC5E60, which it puts in the object first
+08BDD2B4	destroy_and_free	Class_08CC5E60	ours	place 04 of the method table 08CC5E60, which it puts in the object first, and then it frees the object
+08BDD2E8	destroy	Class_08CC5E40	ours	place 00 of the method table 08CC5E40, which it puts in the object first
+08BDD2F8	destroy_and_free	Class_08CC5E40	ours	place 04 of the method table 08CC5E40, which it puts in the object first, and then it frees the object
+08BDD32C	destroy	Class_08CC5E20	ours	place 00 of the method table 08CC5E20, which it puts in the object first
+08BDD33C	destroy_and_free	Class_08CC5E20	ours	place 04 of the method table 08CC5E20, which it puts in the object first, and then it frees the object
+08BDD380	destroy	Class_08CC5EA0	ours	place 00 of the method table 08CC5EA0, which it puts in the object first
+08BDD39C	destroy_and_free	Class_08CC5EA0	ours	place 04 of the method table 08CC5EA0, which it puts in the object first, and then it frees the object
+08BDD3DC	destroy	Class_08CC5EC0	ours	place 00 of the method table 08CC5EC0, which it puts in the object first
+08BDD408	destroy_and_free	Class_08CC5EC0	ours	place 04 of the method table 08CC5EC0, which it puts in the object first, and then it frees the object
+08BDD458	destroy	Class_08CC5FC0	ours	place 00 of the method table 08CC5FC0, which it puts in the object first
+08BDD558	destroy_and_free	Class_08CC5FC0	ours	place 04 of the method table 08CC5FC0, which it puts in the object first, and then it frees the object
+08BDD660	destroy	Class_08CC6130	ours	place 00 of the method table 08CC6130, which it puts in the object first
+08BDD670	destroy_and_free	Class_08CC6130	ours	place 04 of the method table 08CC6130, which it puts in the object first, and then it frees the object
+08BDFFB0	destroy	Class_08CC6828	ours	place 00 of the method table 08CC6828, which it puts in the object first
+08BDFFC0	destroy_and_free	Class_08CC6828	ours	place 04 of the method table 08CC6828, which it puts in the object first, and then it frees the object
+08BE0010	destroy	Class_08CC6838	ours	place 00 of the method table 08CC6838, which it puts in the object first
+08BE0128	destroy_and_free	Class_08CC6838	ours	place 04 of the method table 08CC6838, which it puts in the object first, and then it frees the object
+08BE0238	destroy_and_free	Class_08CC6850	ours	place 04 of the method table 08CC6850, which it puts in the object first, and then it frees the object
+08BE03BC	destroy	Class_08CC6850	ours	place 00 of the method table 08CC6850, which it puts in the object first
+08BE06B0	destroy	Class_08CC68C0	ours	place 00 of the method table 08CC68C0, which it puts in the object first
+08BE0724	destroy_and_free	Class_08CC68C0	ours	place 04 of the method table 08CC68C0, which it puts in the object first, and then it frees the object
+08BE0C14	destroy_and_free	Class_08CC6888	ours	place 04 of the method table 08CC6888, which it puts in the object first, and then it frees the object
+08BE0CF8	destroy	Class_08CC6888	ours	place 00 of the method table 08CC6888, which it puts in the object first
+08BE1218	destroy_and_free	Class_08CC68F0	ours	place 04 of the method table 08CC68F0, which it puts in the object first, and then it frees the object
+08BE12FC	destroy	Class_08CC68F0	ours	place 00 of the method table 08CC68F0, which it puts in the object first
+08BE1AD4	destroy	Class_08CC68D0	ours	place 00 of the method table 08CC68D0, which it puts in the object first
+08BE1DA4	destroy_and_free	Class_08CC68D0	ours	place 04 of the method table 08CC68D0, which it puts in the object first, and then it frees the object
+08BE207C	destroy	Class_08CC6868	ours	place 00 of the method table 08CC6868, which it puts in the object first
+08BE241C	destroy_and_free	Class_08CC6868	ours	place 04 of the method table 08CC6868, which it puts in the object first, and then it frees the object
+08BE2D10	destroy	Class_08CC6910	ours	place 00 of the method table 08CC6910, which it puts in the object first
+08BE2E44	destroy_and_free	Class_08CC6910	ours	place 04 of the method table 08CC6910, which it puts in the object first, and then it frees the object
+08BE38CC	destroy	Class_08CC68A8	ours	place 00 of the method table 08CC68A8, which it puts in the object first
+08BE3A00	destroy_and_free	Class_08CC68A8	ours	place 04 of the method table 08CC68A8, which it puts in the object first, and then it frees the object
+08BE41B0	destroy_and_free	Class_08CC6928	ours	place 04 of the method table 08CC6928, which it puts in the object first, and then it frees the object
+08BE41E4	destroy	Class_08CC6928	ours	place 00 of the method table 08CC6928, which it puts in the object first
+08BE41F4	destroy_and_free	Class_08CC6940	ours	place 04 of the method table 08CC6940, which it puts in the object first, and then it frees the object
+08BE4228	destroy	Class_08CC6940	ours	place 00 of the method table 08CC6940, which it puts in the object first
+08BE4238	destroy_and_free	Class_08CC6958	ours	place 04 of the method table 08CC6958, which it puts in the object first, and then it frees the object
+08BE426C	destroy	Class_08CC6958	ours	place 00 of the method table 08CC6958, which it puts in the object first
 08BE4C0C	empty_text	mWidgetEvent	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08BE4C18	object_size	mWidgetEvent	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08BE4C28	get_class	mWidgetEvent	ours	place 24 of the method table: the class that the object says, or this one
@@ -2613,6 +3497,10 @@
 08BE5858	empty_text	hCompiler	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08BE5864	object_size	hCompiler	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08BE586C	get_class	hCompiler	ours	place 24 of the method table: the class that the object says, or this one
+08BE71FC	destroy	Class_08CCD5D8	ours	place 00 of the method table 08CCD5D8, which it puts in the object first
+08BE720C	destroy_and_free	Class_08CCD5D8	ours	place 04 of the method table 08CCD5D8, which it puts in the object first, and then it frees the object
+08BE7248	destroy	Class_08CCD598	ours	place 00 of the method table 08CCD598, which it puts in the object first
+08BE7258	destroy_and_free	Class_08CCD598	ours	place 04 of the method table 08CCD598, which it puts in the object first, and then it frees the object
 08BE7294	destroy	mButtonEvent	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08BE72A4	destroy_and_free	mButtonEvent	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08BE72E0	destroy_and_free	mButtonReleaseEvent	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
@@ -2650,18 +3538,64 @@
 08BE8DB8	empty_text	hStreamWriter	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08BE8DC4	object_size	hStreamWriter	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08BE8DCC	get_class	hStreamWriter	ours	place 24 of the method table: the class that the object says, or this one
+08BE9828	destroy	Class_08CCDDD8	ours	place 00 of the method table 08CCDDD8, which it puts in the object first
+08BE9838	destroy_and_free	Class_08CCDDD8	ours	place 04 of the method table 08CCDDD8, which it puts in the object first, and then it frees the object
+08BE990C	destroy	Class_08CCDC48	ours	place 00 of the method table 08CCDC48, which it puts in the object first
+08BE991C	destroy_and_free	Class_08CCDC48	ours	place 04 of the method table 08CCDC48, which it puts in the object first, and then it frees the object
+08BE99A4	destroy	Class_08CCDBB8	ours	place 00 of the method table 08CCDBB8, which it puts in the object first
+08BE99B4	destroy_and_free	Class_08CCDBB8	ours	place 04 of the method table 08CCDBB8, which it puts in the object first, and then it frees the object
+08BE9A3C	destroy	Class_08CCDAE0	ours	place 00 of the method table 08CCDAE0, which it puts in the object first
+08BE9A4C	destroy_and_free	Class_08CCDAE0	ours	place 04 of the method table 08CCDAE0, which it puts in the object first, and then it frees the object
+08BE9A88	destroy_and_free	Class_08CCD990	ours	place 04 of the method table 08CCD990, which it puts in the object first, and then it frees the object
+08BE9AFC	destroy	Class_08CCD990	ours	place 00 of the method table 08CCD990, which it puts in the object first
 08BE9B60	erase_subtree	StringTree	library	libstdc++ _Rb_tree::_M_erase for a set of strings: the right side by itself, the string, the node, and on to the left
+08BEC864	destroy	Class_08CCDE00	ours	place 00 of the method table 08CCDE00, which it puts in the object first
+08BEC874	destroy_and_free	Class_08CCDE00	ours	place 04 of the method table 08CCDE00, which it puts in the object first, and then it frees the object
 08BEDC78	empty_text	hTextWriter	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08BEDC84	object_size	hTextWriter	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08BEDC8C	get_class	hTextWriter	ours	place 24 of the method table: the class that the object says, or this one
+08BEDCA8	destroy	Class_08CCE030	ours	place 00 of the method table 08CCE030, which it puts in the object first
+08BEDCB8	destroy_and_free	Class_08CCE030	ours	place 04 of the method table 08CCE030, which it puts in the object first, and then it frees the object
+08BEDCD0	destroy	Class_08CCDFF8	ours	place 00 of the method table 08CCDFF8, which it puts in the object first
+08BEDCE0	destroy_and_free	Class_08CCDFF8	ours	place 04 of the method table 08CCDFF8, which it puts in the object first, and then it frees the object
+08BEEBF0	destroy	Class_08CCE118	ours	place 00 of the method table 08CCE118, which it puts in the object first
+08BEEC00	destroy_and_free	Class_08CCE118	ours	place 04 of the method table 08CCE118, which it puts in the object first, and then it frees the object
 08BEED1C	append_text	String	library	libstdc++ basic_string::append(const char *, count): its text at 08CA3454 is 'basic_string::append'
+08BEF228	destroy_and_free	Class_08CCE158	ours	place 04 of the method table 08CCE158, which it puts in the object first, and then it frees the object
+08BEF6F4	destroy	Class_08CCE158	ours	place 00 of the method table 08CCE158, which it puts in the object first
+08BEFEF8	destroy	Class_08CCE210	ours	place 00 of the method table 08CCE210, which it puts in the object first
+08BEFF08	destroy_and_free	Class_08CCE210	ours	place 04 of the method table 08CCE210, which it puts in the object first, and then it frees the object
+08BF3C48	destroy	Class_08CCE540	ours	place 00 of the method table 08CCE540, which it puts in the object first
+08BF3C58	destroy_and_free	Class_08CCE540	ours	place 04 of the method table 08CCE540, which it puts in the object first, and then it frees the object
 08BF406C	empty_text	mSound	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08BF4078	object_size	mSound	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08BF4080	get_class	mSound	ours	place 24 of the method table: the class that the object says, or this one
+08BF4644	destroy	Class_08CCE6E0	ours	place 00 of the method table 08CCE6E0, which it puts in the object first
+08BF4654	destroy_and_free	Class_08CCE6E0	ours	place 04 of the method table 08CCE6E0, which it puts in the object first, and then it frees the object
+08BF599C	destroy	Class_08CCE7D8	ours	place 00 of the method table 08CCE7D8, which it puts in the object first
+08BF59AC	destroy_and_free	Class_08CCE7D8	ours	place 04 of the method table 08CCE7D8, which it puts in the object first, and then it frees the object
+08BF7D28	destroy	Class_08CCEA30	ours	place 00 of the method table 08CCEA30, which it puts in the object first
+08BF7D38	destroy_and_free	Class_08CCEA30	ours	place 04 of the method table 08CCEA30, which it puts in the object first, and then it frees the object
+08BF7D74	destroy	Class_08CCE9A0	ours	place 00 of the method table 08CCE9A0, which it puts in the object first
+08BF7D84	destroy_and_free	Class_08CCE9A0	ours	place 04 of the method table 08CCE9A0, which it puts in the object first, and then it frees the object
+08BF7DC0	destroy	Class_08CCE910	ours	place 00 of the method table 08CCE910, which it puts in the object first
+08BF7DD0	destroy_and_free	Class_08CCE910	ours	place 04 of the method table 08CCE910, which it puts in the object first, and then it frees the object
+08BF8A10	destroy	Class_08CCEAA0	ours	place 00 of the method table 08CCEAA0, which it puts in the object first
+08BF8A20	destroy_and_free	Class_08CCEAA0	ours	place 04 of the method table 08CCEAA0, which it puts in the object first, and then it frees the object
+08BF8A38	destroy	Class_08CCEA78	ours	place 00 of the method table 08CCEA78, which it puts in the object first
+08BF8A48	destroy_and_free	Class_08CCEA78	ours	place 04 of the method table 08CCEA78, which it puts in the object first, and then it frees the object
+08BF8B04	destroy	Class_08CCEAB8	ours	place 00 of the method table 08CCEAB8, which it puts in the object first
+08BF8B14	destroy_and_free	Class_08CCEAB8	ours	place 04 of the method table 08CCEAB8, which it puts in the object first, and then it frees the object
+08BF97A4	destroy	Class_08CCED68	ours	place 00 of the method table 08CCED68, which it puts in the object first
+08BF97DC	destroy_and_free	Class_08CCED68	ours	place 04 of the method table 08CCED68, which it puts in the object first, and then it frees the object
 08BFFCB0	interlace	mMovieFace	game	the text at 08CA608C, an attribute that 089C09AC registers for mMovieFace
 08C007DC	empty_text	hFileStream	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C007E8	object_size	hFileStream	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C007F0	get_class	hFileStream	ours	place 24 of the method table: the class that the object says, or this one
+08C0247C	destroy	Class_08CCF268	ours	place 00 of the method table 08CCF268, which it puts in the object first
+08C0248C	destroy_and_free	Class_08CCF268	ours	place 04 of the method table 08CCF268, which it puts in the object first, and then it frees the object
+08C096EC	destroy	Class_08CCF8E8	ours	place 00 of the method table 08CCF8E8, which it puts in the object first
+08C096FC	destroy_and_free	Class_08CCF8E8	ours	place 04 of the method table 08CCF8E8, which it puts in the object first, and then it frees the object
 08C0AFC4	action_enabled	mGraphFace	game	the text at 08CA7F7C, an attribute that 089EF278 registers for mGraphFace
 08C0AFF8	turn_back	mGraphFace	game	the text at 08CA7F70, an attribute that 089EF278 registers for mGraphFace
 08C0B02C	repeat	mGraphFace	game	the text at 08CA7F68, an attribute that 089EF278 registers for mGraphFace
@@ -2674,11 +3608,21 @@
 08C0B3C4	empty_text	hMethodObject	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C0B3D0	object_size	hMethodObject	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C0B40C	get_class	hMethodObject	ours	place 24 of the method table: the class that the object says, or this one
+08C0C284	destroy	Class_08CCFC90	ours	place 00 of the method table 08CCFC90, which it puts in the object first
+08C0C2C4	destroy_and_free	Class_08CCFC90	ours	place 04 of the method table 08CCFC90, which it puts in the object first, and then it frees the object
+08C10A14	destroy	Class_08CCFF88	ours	place 00 of the method table 08CCFF88, which it puts in the object first
+08C10A24	destroy_and_free	Class_08CCFF88	ours	place 04 of the method table 08CCFF88, which it puts in the object first, and then it frees the object
+08C12628	destroy	Class_08CD00C8	ours	place 00 of the method table 08CD00C8, which it puts in the object first
+08C12638	destroy_and_free	Class_08CD00C8	ours	place 04 of the method table 08CD00C8, which it puts in the object first, and then it frees the object
+08C15D30	destroy	Class_08CD04A0	ours	place 00 of the method table 08CD04A0, which it puts in the object first
+08C15D70	destroy_and_free	Class_08CD04A0	ours	place 04 of the method table 08CD04A0, which it puts in the object first, and then it frees the object
 08C15DA4	empty_text	mMenuGameObjectManager	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C15DB0	object_size	mMenuGameObjectManager	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C15DB8	destroy_and_free	mMenuGameObjectManager	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08C15E14	get_class	mMenuGameObjectManager	ours	place 24 of the method table: the class that the object says, or this one
 08C15E30	destroy	mMenuGameObjectManager	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
+08C18CE4	destroy	Class_08CD05C0	ours	place 00 of the method table 08CD05C0, which it puts in the object first
+08C18CF4	destroy_and_free	Class_08CD05C0	ours	place 04 of the method table 08CD05C0, which it puts in the object first, and then it frees the object
 08C18F60	empty_text	mEngineSound	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C18F6C	object_size	mEngineSound	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C18F74	get_class	mEngineSound	ours	place 24 of the method table: the class that the object says, or this one
@@ -2706,6 +3650,12 @@
 08C19A24	engine_rpm	mEngineSound	game	the text at 08CAADDC, an attribute that 08A24038 registers for mEngineSound
 08C19B40	muffler_data_path	mEngineSound	game	the text at 08CAADC8, an attribute that 08A24038 registers for mEngineSound
 08C19B74	engine_data_path	mEngineSound	game	the text at 08CAADB4, an attribute that 08A24038 registers for mEngineSound
+08C19C60	destroy	Class_08CD0E18	ours	place 00 of the method table 08CD0E18, which it puts in the object first
+08C19C70	destroy_and_free	Class_08CD0E18	ours	place 04 of the method table 08CD0E18, which it puts in the object first, and then it frees the object
+08C19D74	destroy	Class_08CD0E48	ours	place 00 of the method table 08CD0E48, which it puts in the object first
+08C19D84	destroy_and_free	Class_08CD0E48	ours	place 04 of the method table 08CD0E48, which it puts in the object first, and then it frees the object
+08C19DB8	destroy	Class_08CD0E30	ours	place 00 of the method table 08CD0E30, which it puts in the object first
+08C19DC8	destroy_and_free	Class_08CD0E30	ours	place 04 of the method table 08CD0E30, which it puts in the object first, and then it frees the object
 08C19E14	empty_text	mCipher	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C19E20	object_size	mCipher	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C19E28	get_class	mCipher	ours	place 24 of the method table: the class that the object says, or this one
@@ -2750,6 +3700,22 @@
 08C1A094	empty_text	mRText	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C1A0A0	object_size	mRText	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C1A0A8	get_class	mRText	ours	place 24 of the method table: the class that the object says, or this one
+08C1A2C4	destroy	Class_08CD1D40	ours	place 00 of the method table 08CD1D40, which it puts in the object first
+08C1A2D4	destroy	Class_08CD1D88	ours	place 00 of the method table 08CD1D88, which it puts in the object first
+08C1A2E4	destroy	Class_08CD1DA0	ours	place 00 of the method table 08CD1DA0, which it puts in the object first
+08C1A2F4	destroy	Class_08CD1DB8	ours	place 00 of the method table 08CD1DB8, which it puts in the object first
+08C1A304	destroy_and_free	Class_08CD1D88	ours	place 04 of the method table 08CD1D88, which it puts in the object first, and then it frees the object
+08C1A348	destroy	Class_08CD1DE8	ours	place 00 of the method table 08CD1DE8, which it puts in the object first
+08C1A358	destroy_and_free	Class_08CD1DE8	ours	place 04 of the method table 08CD1DE8, which it puts in the object first, and then it frees the object
+08C1A39C	destroy	Class_08CD1DD0	ours	place 00 of the method table 08CD1DD0, which it puts in the object first
+08C1A3AC	destroy_and_free	Class_08CD1DD0	ours	place 04 of the method table 08CD1DD0, which it puts in the object first, and then it frees the object
+08C1A3E0	destroy_and_free	Class_08CD1D40	ours	place 04 of the method table 08CD1D40, which it puts in the object first, and then it frees the object
+08C1A414	destroy_and_free	Class_08CD1DA0	ours	place 04 of the method table 08CD1DA0, which it puts in the object first, and then it frees the object
+08C1A448	destroy_and_free	Class_08CD1DB8	ours	place 04 of the method table 08CD1DB8, which it puts in the object first, and then it frees the object
+08C1A674	destroy	Class_08CD1D70	ours	place 00 of the method table 08CD1D70, which it puts in the object first
+08C1A684	destroy_and_free	Class_08CD1D70	ours	place 04 of the method table 08CD1D70, which it puts in the object first, and then it frees the object
+08C1A6B8	destroy	Class_08CD1D58	ours	place 00 of the method table 08CD1D58, which it puts in the object first
+08C1A6C8	destroy_and_free	Class_08CD1D58	ours	place 04 of the method table 08CD1D58, which it puts in the object first, and then it frees the object
 08C1B11C	dow	mTime	game	the text at 08CACDD8, an attribute that 08A33D28 registers for mTime
 08C1B150	second	mTime	game	the text at 08CACD90, an attribute that 08A33D28 registers for mTime
 08C1B184	minute	mTime	game	the text at 08CACD88, an attribute that 08A33D28 registers for mTime
@@ -2758,16 +3724,30 @@
 08C1B220	month	mTime	game	the text at 08CACD74, an attribute that 08A33D28 registers for mTime
 08C1B254	year	mTime	game	the text at 08CACD6C, an attribute that 08A33D28 registers for mTime
 08C1B288	racetime1000	mTime	game	the text at 08CACD5C, an attribute that 08A33D28 registers for mTime
+08C1B4A0	destroy	Class_08CD1E60	ours	place 00 of the method table 08CD1E60, which it puts in the object first
+08C1B50C	destroy_and_free	Class_08CD1E60	ours	place 04 of the method table 08CD1E60, which it puts in the object first, and then it frees the object
+08C1B54C	destroy	Class_08CD1E70	ours	place 00 of the method table 08CD1E70, which it puts in the object first
+08C1B55C	destroy_and_free	Class_08CD1E70	ours	place 04 of the method table 08CD1E70, which it puts in the object first, and then it frees the object
+08C1D204	destroy	Class_08CD1F30	ours	place 00 of the method table 08CD1F30, which it puts in the object first
+08C1D218	destroy_and_free	Class_08CD1F30	ours	place 04 of the method table 08CD1F30, which it puts in the object first, and then it frees the object
+08C1DB0C	destroy	Class_08CD1F48	ours	place 00 of the method table 08CD1F48, which it puts in the object first
+08C1DB44	destroy_and_free	Class_08CD1F48	ours	place 04 of the method table 08CD1F48, which it puts in the object first, and then it frees the object
+08C1DD08	destroy	Class_08CD1F18	ours	place 00 of the method table 08CD1F18, which it puts in the object first
+08C1DD4C	destroy_and_free	Class_08CD1F18	ours	place 04 of the method table 08CD1F18, which it puts in the object first, and then it frees the object
 08C1DFEC	empty_text	hShort	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C1DFF8	object_size	hShort	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C1E000	is_simple_value	hShort	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
 08C1E008	number_rank	hShort	ours	place 2C of the method table: grows with the number type: unsigned byte 1, short 2, unsigned short 3, int 4, unsigned int 5, long 6, unsigned long 7, float 8, double 10; 12 if it is no number
 08C1E0B0	get_class	hShort	ours	place 24 of the method table: the class that the object says, or this one
+08C1E3B8	destroy	Class_08CD2188	ours	place 00 of the method table 08CD2188, which it puts in the object first
+08C1E3C8	destroy_and_free	Class_08CD2188	ours	place 04 of the method table 08CD2188, which it puts in the object first, and then it frees the object
 08C1E3F8	empty_text	hByte	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C1E404	object_size	hByte	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C1E40C	is_simple_value	hByte	ours	place 28 of the method table: 1 in symbol, text, truth value and numbers; 0 in all the others
 08C1E414	number_rank	hByte	ours	place 2C of the method table: grows with the number type: unsigned byte 1, short 2, unsigned short 3, int 4, unsigned int 5, long 6, unsigned long 7, float 8, double 10; 12 if it is no number
 08C1E4BC	get_class	hByte	ours	place 24 of the method table: the class that the object says, or this one
+08C1EB1C	destroy	Class_08CD22B8	ours	place 00 of the method table 08CD22B8, which it puts in the object first
+08C1EB60	destroy_and_free	Class_08CD22B8	ours	place 04 of the method table 08CD22B8, which it puts in the object first, and then it frees the object
 08C1EBF8	empty_text	hStringStream	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C1EC04	object_size	hStringStream	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C1EC14	get_class	hStringStream	ours	place 24 of the method table: the class that the object says, or this one
@@ -2780,6 +3760,8 @@
 08C1F5A8	empty_text	hModuleVariable	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C1F5B4	object_size	hModuleVariable	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C1F5CC	get_class	hModuleVariable	ours	place 24 of the method table: the class that the object says, or this one
+08C1F600	destroy	Class_08CD3638	ours	place 00 of the method table 08CD3638, which it puts in the object first
+08C1F610	destroy_and_free	Class_08CD3638	ours	place 04 of the method table 08CD3638, which it puts in the object first, and then it frees the object
 08C1F970	empty_text	hVoid	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C1F97C	object_size	hVoid	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C1F984	get_class	hVoid	ours	place 24 of the method table: the class that the object says, or this one
@@ -2791,6 +3773,10 @@
 08C1FA74	empty_text	hElementVariable	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C1FA80	object_size	hElementVariable	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C1FA90	get_class	hElementVariable	ours	place 24 of the method table: the class that the object says, or this one
+08C2148C	destroy	Class_08CD3680	ours	place 00 of the method table 08CD3680, which it puts in the object first
+08C2149C	destroy_and_free	Class_08CD3680	ours	place 04 of the method table 08CD3680, which it puts in the object first, and then it frees the object
+08C2268C	destroy	Class_08CD36C0	ours	place 00 of the method table 08CD36C0, which it puts in the object first
+08C2273C	destroy_and_free	Class_08CD36C0	ours	place 04 of the method table 08CD36C0, which it puts in the object first, and then it frees the object
 08C22CE4	destroy	hVoid	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08C22D58	destroy_and_free	hVoid	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08C24464	empty_text	hUByte	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
@@ -2809,6 +3795,20 @@
 08C25914	empty_text	hByteStream	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C25920	object_size	hByteStream	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C25930	get_class	hByteStream	ours	place 24 of the method table: the class that the object says, or this one
+08C2815C	destroy	Class_08CD4108	ours	place 00 of the method table 08CD4108, which it puts in the object first
+08C281AC	destroy_and_free	Class_08CD4108	ours	place 04 of the method table 08CD4108, which it puts in the object first, and then it frees the object
+08C28558	destroy	Class_08CD4168	ours	place 00 of the method table 08CD4168, which it puts in the object first
+08C2859C	destroy_and_free	Class_08CD4168	ours	place 04 of the method table 08CD4168, which it puts in the object first, and then it frees the object
+08C29860	destroy	Class_08CD41C8	ours	place 00 of the method table 08CD41C8, which it puts in the object first
+08C298A4	destroy_and_free	Class_08CD41C8	ours	place 04 of the method table 08CD41C8, which it puts in the object first, and then it frees the object
+08C2D7C0	destroy	Class_08CD4580	ours	place 00 of the method table 08CD4580, which it puts in the object first
+08C2D7D0	destroy_and_free	Class_08CD4580	ours	place 04 of the method table 08CD4580, which it puts in the object first, and then it frees the object
+08C2D894	destroy	Class_08CD4610	ours	place 00 of the method table 08CD4610, which it puts in the object first
+08C2D8A4	destroy_and_free	Class_08CD4610	ours	place 04 of the method table 08CD4610, which it puts in the object first, and then it frees the object
+08C2DE50	destroy	Class_08CD48A8	ours	place 00 of the method table 08CD48A8, which it puts in the object first
+08C2DE90	destroy_and_free	Class_08CD48A8	ours	place 04 of the method table 08CD48A8, which it puts in the object first, and then it frees the object
+08C30258	destroy	Class_08CD48E0	ours	place 00 of the method table 08CD48E0, which it puts in the object first
+08C30268	destroy_and_free	Class_08CD48E0	ours	place 04 of the method table 08CD48E0, which it puts in the object first, and then it frees the object
 08C30428	empty_text	hNumeric	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C30434	object_size	hNumeric	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C3043C	get_class	hNumeric	ours	place 24 of the method table: the class that the object says, or this one
@@ -2831,6 +3831,8 @@
 08C30758	destroy	stUByte	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
 08C30768	destroy_and_free	stUByte	ours	place 04 of the method table: the same as place 00, and then frees the object: in the 199 classes it calls one function more, that gives the memory back
 08C307A4	destroy	stUShort	ours	place 00 of the method table: puts the tables of the class and of its parent back and gives up the fields
+08C30888	destroy	Class_08CD4FD0	ours	place 00 of the method table 08CD4FD0, which it puts in the object first
+08C30898	destroy_and_free	Class_08CD4FD0	ours	place 04 of the method table 08CD4FD0, which it puts in the object first, and then it frees the object
 08C30CB4	empty_text	hTextReader	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C30CC0	object_size	hTextReader	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C30CC8	get_class	hTextReader	ours	place 24 of the method table: the class that the object says, or this one
@@ -2840,4 +3842,175 @@
 08C30D14	empty_text	hBinaryWriter	ours	place 10 of the method table: gives the address of a text; it is empty in the 199 classes
 08C30D20	object_size	hBinaryWriter	ours	place 14 of the method table: gives a number: the size that the class is registered with, in the 199 classes
 08C30D28	get_class	hBinaryWriter	ours	place 24 of the method table: the class that the object says, or this one
+08C312A4	destroy	Class_08CD5388	ours	place 00 of the method table 08CD5388, which it puts in the object first
+08C312B4	destroy_and_free	Class_08CD5388	ours	place 04 of the method table 08CD5388, which it puts in the object first, and then it frees the object
+08C3BD78	destroy	Class_08CD5E30	ours	place 00 of the method table 08CD5E30, which it puts in the object first
+08C3BDB0	destroy_and_free	Class_08CD5E30	ours	place 04 of the method table 08CD5E30, which it puts in the object first, and then it frees the object
+08C3BDF8	destroy_and_free	Class_08CD5E80	ours	place 04 of the method table 08CD5E80, which it puts in the object first, and then it frees the object
+08C3BE94	destroy_and_free	Class_08CD5E58	ours	place 04 of the method table 08CD5E58, which it puts in the object first, and then it frees the object
+08C3BF2C	destroy	Class_08CD5E80	ours	place 00 of the method table 08CD5E80, which it puts in the object first
+08C3BFB8	destroy	Class_08CD5E58	ours	place 00 of the method table 08CD5E58, which it puts in the object first
+08C3C0B0	destroy	Class_08CD5FA8	ours	place 00 of the method table 08CD5FA8, which it puts in the object first
+08C3C0C0	destroy	Class_08CD5F98	ours	place 00 of the method table 08CD5F98, which it puts in the object first
+08C3C0D0	destroy_and_free	Class_08CD5FA8	ours	place 04 of the method table 08CD5FA8, which it puts in the object first, and then it frees the object
+08C3C104	destroy_and_free	Class_08CD5F98	ours	place 04 of the method table 08CD5F98, which it puts in the object first, and then it frees the object
+08C3C170	destroy	Class_08CD6008	ours	place 00 of the method table 08CD6008, which it puts in the object first
+08C3C180	destroy_and_free	Class_08CD6008	ours	place 04 of the method table 08CD6008, which it puts in the object first, and then it frees the object
+08C3C274	destroy	Class_08CD60A8	ours	place 00 of the method table 08CD60A8, which it puts in the object first
+08C3C284	destroy	Class_08CD6090	ours	place 00 of the method table 08CD6090, which it puts in the object first
+08C3C294	destroy_and_free	Class_08CD60A8	ours	place 04 of the method table 08CD60A8, which it puts in the object first, and then it frees the object
+08C3C2C8	destroy_and_free	Class_08CD6090	ours	place 04 of the method table 08CD6090, which it puts in the object first, and then it frees the object
+08C3C46C	destroy	Class_08CD6360	ours	place 00 of the method table 08CD6360, which it puts in the object first
+08C3C4AC	destroy_and_free	Class_08CD6360	ours	place 04 of the method table 08CD6360, which it puts in the object first, and then it frees the object
+08C3C518	destroy	Class_08CD6350	ours	place 00 of the method table 08CD6350, which it puts in the object first
+08C3C528	destroy_and_free	Class_08CD6350	ours	place 04 of the method table 08CD6350, which it puts in the object first, and then it frees the object
+08C3C5E0	destroy	Class_08CD64A8	ours	place 00 of the method table 08CD64A8, which it puts in the object first
+08C3C5F0	destroy_and_free	Class_08CD64A8	ours	place 04 of the method table 08CD64A8, which it puts in the object first, and then it frees the object
+08C3C690	destroy	Class_08CD64E8	ours	place 00 of the method table 08CD64E8, which it puts in the object first
+08C3C6A0	destroy_and_free	Class_08CD64E8	ours	place 04 of the method table 08CD64E8, which it puts in the object first, and then it frees the object
+08C3C740	destroy	Class_08CD64B8	ours	place 00 of the method table 08CD64B8, which it puts in the object first
+08C3C784	destroy_and_free	Class_08CD64B8	ours	place 04 of the method table 08CD64B8, which it puts in the object first, and then it frees the object
+08C3C7D0	destroy	Class_08CD6578	ours	place 00 of the method table 08CD6578, which it puts in the object first
+08C3C7E0	destroy_and_free	Class_08CD6578	ours	place 04 of the method table 08CD6578, which it puts in the object first, and then it frees the object
+08C3CADC	destroy	Class_08CD6628	ours	place 00 of the method table 08CD6628, which it puts in the object first
+08C3CAEC	destroy_and_free	Class_08CD6628	ours	place 04 of the method table 08CD6628, which it puts in the object first, and then it frees the object
+08C3CC20	destroy	Class_08CD6718	ours	place 00 of the method table 08CD6718, which it puts in the object first
+08C3CC30	destroy_and_free	Class_08CD6718	ours	place 04 of the method table 08CD6718, which it puts in the object first, and then it frees the object
+08C3CC54	destroy	Class_08CD6708	ours	place 00 of the method table 08CD6708, which it puts in the object first
+08C3CC9C	destroy_and_free	Class_08CD6708	ours	place 04 of the method table 08CD6708, which it puts in the object first, and then it frees the object
+08C3CCD0	destroy	Class_08CD6790	ours	place 00 of the method table 08CD6790, which it puts in the object first
+08C3CD18	destroy_and_free	Class_08CD6790	ours	place 04 of the method table 08CD6790, which it puts in the object first, and then it frees the object
+08C3CD7C	destroy	Class_08CD6870	ours	place 00 of the method table 08CD6870, which it puts in the object first
+08C3CD8C	destroy_and_free	Class_08CD6870	ours	place 04 of the method table 08CD6870, which it puts in the object first, and then it frees the object
+08C3CF9C	destroy	Class_08CD6930	ours	place 00 of the method table 08CD6930, which it puts in the object first
+08C3CFAC	destroy	Class_08CD6918	ours	place 00 of the method table 08CD6918, which it puts in the object first
+08C3CFBC	destroy_and_free	Class_08CD6930	ours	place 04 of the method table 08CD6930, which it puts in the object first, and then it frees the object
+08C3CFF0	destroy_and_free	Class_08CD6918	ours	place 04 of the method table 08CD6918, which it puts in the object first, and then it frees the object
+08C3D628	destroy	Class_08CD69D8	ours	place 00 of the method table 08CD69D8, which it puts in the object first
+08C3D638	destroy	Class_08CD69C8	ours	place 00 of the method table 08CD69C8, which it puts in the object first
+08C3D6E0	destroy_and_free	Class_08CD69D8	ours	place 04 of the method table 08CD69D8, which it puts in the object first, and then it frees the object
+08C3D714	destroy_and_free	Class_08CD69C8	ours	place 04 of the method table 08CD69C8, which it puts in the object first, and then it frees the object
+08C3DA80	destroy	Class_08CD6BE8	ours	place 00 of the method table 08CD6BE8, which it puts in the object first
+08C3DA90	destroy_and_free	Class_08CD6BE8	ours	place 04 of the method table 08CD6BE8, which it puts in the object first, and then it frees the object
+08C3DFCC	destroy	Class_08CD6D20	ours	place 00 of the method table 08CD6D20, which it puts in the object first
+08C3DFDC	destroy_and_free	Class_08CD6D20	ours	place 04 of the method table 08CD6D20, which it puts in the object first, and then it frees the object
+08C3E06C	destroy	Class_08CD6D70	ours	place 00 of the method table 08CD6D70, which it puts in the object first
+08C3E07C	destroy_and_free	Class_08CD6D70	ours	place 04 of the method table 08CD6D70, which it puts in the object first, and then it frees the object
+08C3E0C4	destroy	Class_08CD6ED8	ours	place 00 of the method table 08CD6ED8, which it puts in the object first
+08C3E0D4	destroy_and_free	Class_08CD6ED8	ours	place 04 of the method table 08CD6ED8, which it puts in the object first, and then it frees the object
+08C3E108	destroy	Class_08CD6F68	ours	place 00 of the method table 08CD6F68, which it puts in the object first
+08C3E118	destroy_and_free	Class_08CD6F68	ours	place 04 of the method table 08CD6F68, which it puts in the object first, and then it frees the object
+08C3E128	destroy	Class_08CD6FA8	ours	place 00 of the method table 08CD6FA8, which it puts in the object first
+08C3E168	destroy_and_free	Class_08CD6FA8	ours	place 04 of the method table 08CD6FA8, which it puts in the object first, and then it frees the object
+08C3F3EC	destroy	Class_08CD70B0	ours	place 00 of the method table 08CD70B0, which it puts in the object first
+08C3F3FC	destroy_and_free	Class_08CD70B0	ours	place 04 of the method table 08CD70B0, which it puts in the object first, and then it frees the object
+08C3F524	destroy_and_free	Class_08CD70F8	ours	place 04 of the method table 08CD70F8, which it puts in the object first, and then it frees the object
+08C3F7A8	destroy	Class_08CD70F8	ours	place 00 of the method table 08CD70F8, which it puts in the object first
+08C3F804	destroy	Class_08CD7118	ours	place 00 of the method table 08CD7118, which it puts in the object first
+08C3F814	destroy_and_free	Class_08CD7118	ours	place 04 of the method table 08CD7118, which it puts in the object first, and then it frees the object
+08C3F9C4	destroy	Class_08CD71E8	ours	place 00 of the method table 08CD71E8, which it puts in the object first
+08C3F9D4	destroy_and_free	Class_08CD71E8	ours	place 04 of the method table 08CD71E8, which it puts in the object first, and then it frees the object
+08C3FB18	destroy	Class_08CD7310	ours	place 00 of the method table 08CD7310, which it puts in the object first
+08C3FB28	destroy_and_free	Class_08CD7310	ours	place 04 of the method table 08CD7310, which it puts in the object first, and then it frees the object
+08C446B0	destroy_and_free	Class_08CD78F8	ours	place 04 of the method table 08CD78F8, which it puts in the object first, and then it frees the object
+08C45CE0	destroy	Class_08CD78F8	ours	place 00 of the method table 08CD78F8, which it puts in the object first
+08C4C5E8	destroy	Class_08CD7B10	ours	place 00 of the method table 08CD7B10, which it puts in the object first
+08C4C5F8	destroy_and_free	Class_08CD7B10	ours	place 04 of the method table 08CD7B10, which it puts in the object first, and then it frees the object
+08C4C7E8	destroy	Class_08CD7C98	ours	place 00 of the method table 08CD7C98, which it puts in the object first
+08C4C7F8	destroy_and_free	Class_08CD7C98	ours	place 04 of the method table 08CD7C98, which it puts in the object first, and then it frees the object
+08C4C894	destroy	Class_08CD7D50	ours	place 00 of the method table 08CD7D50, which it puts in the object first
+08C4C8A4	destroy_and_free	Class_08CD7D50	ours	place 04 of the method table 08CD7D50, which it puts in the object first, and then it frees the object
+08C4C920	destroy	Class_08CD7EB0	ours	place 00 of the method table 08CD7EB0, which it puts in the object first
+08C4C930	destroy_and_free	Class_08CD7EB0	ours	place 04 of the method table 08CD7EB0, which it puts in the object first, and then it frees the object
+08C4F028	destroy	Class_08CD9428	ours	place 00 of the method table 08CD9428, which it puts in the object first
+08C4F038	destroy_and_free	Class_08CD9428	ours	place 04 of the method table 08CD9428, which it puts in the object first, and then it frees the object
+08C4F1B4	destroy_and_free	Class_08CD93D8	ours	place 04 of the method table 08CD93D8, which it puts in the object first, and then it frees the object
+08C4F9A8	destroy	Class_08CD93D8	ours	place 00 of the method table 08CD93D8, which it puts in the object first
+08C4FA04	destroy	Class_08CD9460	ours	place 00 of the method table 08CD9460, which it puts in the object first
+08C4FA14	destroy_and_free	Class_08CD9460	ours	place 04 of the method table 08CD9460, which it puts in the object first, and then it frees the object
+08C4FA6C	destroy	Class_08CD94D0	ours	place 00 of the method table 08CD94D0, which it puts in the object first
+08C4FA7C	destroy_and_free	Class_08CD94D0	ours	place 04 of the method table 08CD94D0, which it puts in the object first, and then it frees the object
+08C4FAD4	destroy	Class_08CD95A0	ours	place 00 of the method table 08CD95A0, which it puts in the object first
+08C4FAE4	destroy_and_free	Class_08CD95A0	ours	place 04 of the method table 08CD95A0, which it puts in the object first, and then it frees the object
+08C4FB20	destroy	Class_08CD95B0	ours	place 00 of the method table 08CD95B0, which it puts in the object first
+08C4FB60	destroy_and_free	Class_08CD95B0	ours	place 04 of the method table 08CD95B0, which it puts in the object first, and then it frees the object
+08C4FBFC	destroy	Class_08CD95F0	ours	place 00 of the method table 08CD95F0, which it puts in the object first
+08C4FC0C	destroy_and_free	Class_08CD95F0	ours	place 04 of the method table 08CD95F0, which it puts in the object first, and then it frees the object
+08C50524	destroy	Class_08CDA7A8	ours	place 00 of the method table 08CDA7A8, which it puts in the object first
+08C50534	destroy_and_free	Class_08CDA7A8	ours	place 04 of the method table 08CDA7A8, which it puts in the object first, and then it frees the object
+08C5068C	destroy_and_free	Class_08CDA8F8	ours	place 04 of the method table 08CDA8F8, which it puts in the object first, and then it frees the object
+08C523DC	destroy	Class_08CDAC48	ours	place 00 of the method table 08CDAC48, which it puts in the object first
+08C523EC	destroy_and_free	Class_08CDAC48	ours	place 04 of the method table 08CDAC48, which it puts in the object first, and then it frees the object
+08C52420	destroy	Class_08CDAC38	ours	place 00 of the method table 08CDAC38, which it puts in the object first
+08C52430	destroy_and_free	Class_08CDAC38	ours	place 04 of the method table 08CDAC38, which it puts in the object first, and then it frees the object
+08C53CA4	destroy	Class_08CDAC78	ours	place 00 of the method table 08CDAC78, which it puts in the object first
+08C53CB4	destroy_and_free	Class_08CDAC78	ours	place 04 of the method table 08CDAC78, which it puts in the object first, and then it frees the object
+08C53CF4	destroy	Class_08CDAE00	ours	place 00 of the method table 08CDAE00, which it puts in the object first
+08C53D04	destroy_and_free	Class_08CDAE00	ours	place 04 of the method table 08CDAE00, which it puts in the object first, and then it frees the object
+08C53D38	destroy	Class_08CDADC8	ours	place 00 of the method table 08CDADC8, which it puts in the object first
+08C53D48	destroy_and_free	Class_08CDADC8	ours	place 04 of the method table 08CDADC8, which it puts in the object first, and then it frees the object
+08C53D7C	destroy	Class_08CDAD88	ours	place 00 of the method table 08CDAD88, which it puts in the object first
+08C53D8C	destroy_and_free	Class_08CDAD88	ours	place 04 of the method table 08CDAD88, which it puts in the object first, and then it frees the object
+08C53DC0	destroy	Class_08CDAD50	ours	place 00 of the method table 08CDAD50, which it puts in the object first
+08C53DD0	destroy_and_free	Class_08CDAD50	ours	place 04 of the method table 08CDAD50, which it puts in the object first, and then it frees the object
+08C53E04	destroy	Class_08CDAD18	ours	place 00 of the method table 08CDAD18, which it puts in the object first
+08C53E14	destroy_and_free	Class_08CDAD18	ours	place 04 of the method table 08CDAD18, which it puts in the object first, and then it frees the object
+08C53E48	destroy	Class_08CDACE0	ours	place 00 of the method table 08CDACE0, which it puts in the object first
+08C53E58	destroy_and_free	Class_08CDACE0	ours	place 04 of the method table 08CDACE0, which it puts in the object first, and then it frees the object
+08C53E8C	destroy	Class_08CDACA8	ours	place 00 of the method table 08CDACA8, which it puts in the object first
+08C53E9C	destroy_and_free	Class_08CDACA8	ours	place 04 of the method table 08CDACA8, which it puts in the object first, and then it frees the object
+08C54684	destroy	Class_08CDB088	ours	place 00 of the method table 08CDB088, which it puts in the object first
+08C54694	destroy_and_free	Class_08CDB088	ours	place 04 of the method table 08CDB088, which it puts in the object first, and then it frees the object
 08C54CFC	clear	Ios	library	libstdc++ basic_ios::clear(state): its text at 08CB57D0 is 'basic_ios::clear'
+08C58EBC	destroy	Class_08CDBAB8	ours	place 00 of the method table 08CDBAB8, which it puts in the object first
+08C58F44	destroy_and_free	Class_08CDBAB8	ours	place 04 of the method table 08CDBAB8, which it puts in the object first, and then it frees the object
+08C5905C	destroy	Class_08CDBAC8	ours	place 00 of the method table 08CDBAC8, which it puts in the object first
+08C590E4	destroy_and_free	Class_08CDBAC8	ours	place 04 of the method table 08CDBAC8, which it puts in the object first, and then it frees the object
+08C59184	destroy	Class_08CDB890	ours	place 00 of the method table 08CDB890, which it puts in the object first
+08C59194	destroy_and_free	Class_08CDB890	ours	place 04 of the method table 08CDB890, which it puts in the object first, and then it frees the object
+08C591D8	destroy	Class_08CDB8C8	ours	place 00 of the method table 08CDB8C8, which it puts in the object first
+08C591E8	destroy_and_free	Class_08CDB8C8	ours	place 04 of the method table 08CDB8C8, which it puts in the object first, and then it frees the object
+08C592E4	destroy	Class_08CDB900	ours	place 00 of the method table 08CDB900, which it puts in the object first
+08C592F4	destroy_and_free	Class_08CDB900	ours	place 04 of the method table 08CDB900, which it puts in the object first, and then it frees the object
+08C593E8	destroy	Class_08CDB918	ours	place 00 of the method table 08CDB918, which it puts in the object first
+08C593F8	destroy_and_free	Class_08CDB918	ours	place 04 of the method table 08CDB918, which it puts in the object first, and then it frees the object
+08C59630	destroy	Class_08CDBAD8	ours	place 00 of the method table 08CDBAD8, which it puts in the object first
+08C596A4	destroy_and_free	Class_08CDBAD8	ours	place 04 of the method table 08CDBAD8, which it puts in the object first, and then it frees the object
+08C59730	destroy	Class_08CDB930	ours	place 00 of the method table 08CDB930, which it puts in the object first
+08C59740	destroy_and_free	Class_08CDB930	ours	place 04 of the method table 08CDB930, which it puts in the object first, and then it frees the object
+08C59B4C	destroy	Class_08CDB958	ours	place 00 of the method table 08CDB958, which it puts in the object first
+08C59B5C	destroy_and_free	Class_08CDB958	ours	place 04 of the method table 08CDB958, which it puts in the object first, and then it frees the object
+08C59EA0	destroy	Class_08CDB998	ours	place 00 of the method table 08CDB998, which it puts in the object first
+08C59EB0	destroy_and_free	Class_08CDB998	ours	place 04 of the method table 08CDB998, which it puts in the object first, and then it frees the object
+08C5A130	destroy	Class_08CDB7F0	ours	place 00 of the method table 08CDB7F0, which it puts in the object first
+08C5A1C4	destroy_and_free	Class_08CDB7F0	ours	place 04 of the method table 08CDB7F0, which it puts in the object first, and then it frees the object
+08C5A270	destroy	Class_08CDB7E0	ours	place 00 of the method table 08CDB7E0, which it puts in the object first
+08C5A280	destroy_and_free	Class_08CDB7E0	ours	place 04 of the method table 08CDB7E0, which it puts in the object first, and then it frees the object
+08C5A320	destroy	Class_08CDB9C8	ours	place 00 of the method table 08CDB9C8, which it puts in the object first
+08C5A330	destroy_and_free	Class_08CDB9C8	ours	place 04 of the method table 08CDB9C8, which it puts in the object first, and then it frees the object
+08C5A540	destroy	Class_08CDB9F8	ours	place 00 of the method table 08CDB9F8, which it puts in the object first
+08C5A550	destroy_and_free	Class_08CDB9F8	ours	place 04 of the method table 08CDB9F8, which it puts in the object first, and then it frees the object
+08C5A648	destroy	Class_08CDB870	ours	place 00 of the method table 08CDB870, which it puts in the object first
+08C5A69C	destroy_and_free	Class_08CDB870	ours	place 04 of the method table 08CDB870, which it puts in the object first, and then it frees the object
+08C5A718	destroy	Class_08CDBA48	ours	place 00 of the method table 08CDBA48, which it puts in the object first
+08C5A728	destroy_and_free	Class_08CDBA48	ours	place 04 of the method table 08CDBA48, which it puts in the object first, and then it frees the object
+08C5A76C	destroy	Class_08CDB738	ours	place 00 of the method table 08CDB738, which it puts in the object first
+08C5A77C	destroy_and_free	Class_08CDB738	ours	place 04 of the method table 08CDB738, which it puts in the object first, and then it frees the object
+08C5A938	destroy	Class_08CDBA68	ours	place 00 of the method table 08CDBA68, which it puts in the object first
+08C5A948	destroy_and_free	Class_08CDBA68	ours	place 04 of the method table 08CDBA68, which it puts in the object first, and then it frees the object
+08C5AA88	destroy	Class_08CDB7C0	ours	place 00 of the method table 08CDB7C0, which it puts in the object first
+08C5AADC	destroy_and_free	Class_08CDB7C0	ours	place 04 of the method table 08CDB7C0, which it puts in the object first, and then it frees the object
+08C5B6FC	destroy	Class_08CDB768	ours	place 00 of the method table 08CDB768, which it puts in the object first
+08C5B70C	destroy_and_free	Class_08CDB768	ours	place 04 of the method table 08CDB768, which it puts in the object first, and then it frees the object
+08C5B740	destroy	Class_08CDBAE8	ours	place 00 of the method table 08CDBAE8, which it puts in the object first
+08C5B750	destroy_and_free	Class_08CDBAE8	ours	place 04 of the method table 08CDBAE8, which it puts in the object first, and then it frees the object
+08C72BF8	destroy	Class_08CDBDF0	ours	place 00 of the method table 08CDBDF0, which it puts in the object first
+08C72C0C	destroy_and_free	Class_08CDBDF0	ours	place 04 of the method table 08CDBDF0, which it puts in the object first, and then it frees the object
+08C7863C	destroy_and_free	Class_08CDC298	ours	place 04 of the method table 08CDC298, which it puts in the object first, and then it frees the object
+08C786B4	destroy	Class_08CDC298	ours	place 00 of the method table 08CDC298, which it puts in the object first
+08C78744	destroy_and_free	Class_08CDC454	ours	place 04 of the method table 08CDC454, which it puts in the object first, and then it frees the object
+08C79828	destroy	Class_08CDC314	ours	place 00 of the method table 08CDC314, which it puts in the object first
+08C798FC	destroy_and_free	Class_08CDC314	ours	place 04 of the method table 08CDC314, which it puts in the object first, and then it frees the object
+08C79ED8	destroy	Class_08CDC374	ours	place 00 of the method table 08CDC374, which it puts in the object first
+08C79FA4	destroy_and_free	Class_08CDC374	ours	place 04 of the method table 08CDC374, which it puts in the object first, and then it frees the object
+08C7A730	destroy	Class_08CDC454	ours	place 00 of the method table 08CDC454, which it puts in the object first

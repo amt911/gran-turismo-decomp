@@ -635,7 +635,7 @@ GT_FUNCTION(0x08A7B2C8u, hModuleVariable_destroy, Word, (Game &game, Ptr<hModule
 }
 
 // Deleting destructors: hModuleVariable_destroy_and_free / hLocalVariable_destroy_and_free / hElementVariable_destroy_and_free (two members, func_08A5D354, 32
-// bytes); func_08A7B728 / func_08A91F40 (as func_08A19134); func_08A650B4 / func_08A67D44 (script
+// bytes); Class_08CD40C8_destroy_and_free / Class_08CD43D8_destroy_and_free (as Class_08CD0618_destroy_and_free); Class_08CD2930_destroy_and_free / Class_08CD3010_destroy_and_free (script
 // values over Symbol_release, 12 bytes).
 GT_FUNCTION(0x08A7B308u, hModuleVariable_destroy_and_free, Void, (Game &game, Ptr<hModuleVariable> self)) {
     self->f0 = methods_08CD2758;
@@ -733,7 +733,7 @@ GT_FUNCTION(0x08A7B6B8u, func_08A7B6B8, Word, (Game &game, Ptr<Object_08A7B42C> 
     return func_08A5D638(game, self + 0x0u);
 }
 
-GT_FUNCTION(0x08A7B6F0u, func_08A7B6F0, Word, (Game &game, Ptr<Object_08A7B42C> self)) {
+GT_FUNCTION(0x08A7B6F0u, Class_08CD40C8_destroy, Word, (Game &game, Ptr<Object_08A7B42C> self)) {
     self->f0 = methods_08CD40C8;
     {
         GT_FRAME(0x10u);
@@ -742,7 +742,7 @@ GT_FUNCTION(0x08A7B6F0u, func_08A7B6F0, Word, (Game &game, Ptr<Object_08A7B42C> 
     return func_08A5D638(game, pointer_cast<Object_08A5D638>(self));
 }
 
-GT_FUNCTION(0x08A7B728u, func_08A7B728, Void, (Game &game, Ptr<Object_08A7B42C> self)) {
+GT_FUNCTION(0x08A7B728u, Class_08CD40C8_destroy_and_free, Void, (Game &game, Ptr<Object_08A7B42C> self)) {
     self->f0 = methods_08CD40C8;
     {
         GT_FRAME(0x10u);

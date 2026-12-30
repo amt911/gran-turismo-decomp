@@ -26,7 +26,7 @@ using namespace st_08BD4118;
 
 // Destroys a counted object (a0 = this): installs vtables 0x08CC5530 / 0x08CC5550 releasing the counted members at +0x84 and +0x2C,
 // drops the weak reference on the object at +0x24 (virtual +0xC on last), installs 0x08CC3000 and tail-calls 0x08B64654(this).
-GT_FUNCTION(0x08BD4118u, func_08BD4118, Void, (Game &game, Ptr<Object_08BD3FC4> self)) {
+GT_FUNCTION(0x08BD4118u, Class_08CC5530_destroy_and_free, Void, (Game &game, Ptr<Object_08BD3FC4> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC5530;
     release_block(game, self->f84);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08BDB598u, func_08BDB598, Void, (Game &game, Ptr<Object_08BDB598> 
 
 // Destroys an object (a0 = this): installs the vtable 0x08CC5EE0, calls the first virtual of three runs of three 0x2C-byte
 // entries at this + 0x1A0, +0x11C and +0x98 (downward), then tail-calls 0x08925F98(this).
-GT_FUNCTION(0x08BDD028u, func_08BDD028, Word, (Game &game, Ptr<Object_08920C68> self)) {
+GT_FUNCTION(0x08BDD028u, Class_08CC5EE0_destroy, Word, (Game &game, Ptr<Object_08920C68> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CC5EE0;
     for (u32 index = 0u; index < 3u; ++index) {

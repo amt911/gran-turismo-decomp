@@ -122,7 +122,7 @@ using namespace st_08BD64D4;
 
 // Destructor of the object in a0: drops one use of the shared state at +0x10 (or, with no count at +0x2C, tears the state
 // down), then continues in the base destructor 0x08BAEF88.
-GT_FUNCTION(0x08BD64D4u, func_08BD64D4, Word, (Game &game, Ptr<Object_08BD5ED8> self)) {
+GT_FUNCTION(0x08BD64D4u, Class_08CC5648_destroy, Word, (Game &game, Ptr<Object_08BD5ED8> self)) {
     {
         GT_FRAME(0x20u);
         const Ptr<Object_0890A188_user> state = self->f10;

@@ -186,7 +186,7 @@ GT_FUNCTION(0x08AB9D48u, func_08AB9D48, Word, (Game &game, u32 initialize, u32 p
             func_08B1F878(game, &g_08CFF988);
             g_08CFF9BC->f0 = methods_08CD5FA8;
             func_08B1F878(game, &g_08CFF9BC);
-            func_08B1C7A8(game, &g_08CFF9F0);
+            Class_08CD9340_destroy(game, &g_08CFF9F0);
             low_word_before(game, methods_08CD5F98);
             g_08CFFA10 = methods_08CD5F98;
             last = 0x08B1FD74u;

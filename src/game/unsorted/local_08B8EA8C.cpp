@@ -346,15 +346,15 @@ GT_FUNCTION(0x08BA9878u, func_08BA9878, Void, (Game &game, Ptr<Object_08B8EA8C> 
 }
 
 // func_XXXXXXXX (release_dtor): see release_dtor.
-GT_FUNCTION(0x08BB0408u, func_08BB0408, Void, (Game &game, Ptr<Object_08BAED0C> self)) {
+GT_FUNCTION(0x08BB0408u, Class_08CC2FA8_destroy_and_free, Void, (Game &game, Ptr<Object_08BAED0C> self)) {
     release_dtor(game, self, methods_08CC2FA8);
 }
 
-GT_FUNCTION(0x08BB055Cu, func_08BB055C, Void, (Game &game, Ptr<Object_08BAEEBC> self)) {
+GT_FUNCTION(0x08BB055Cu, Class_08CC2F90_destroy_and_free, Void, (Game &game, Ptr<Object_08BAEEBC> self)) {
     release_dtor(game, self, methods_08CC2F90);
 }
 
-GT_FUNCTION(0x08BC71E0u, func_08BC71E0, Void, (Game &game, Ptr<Object_08BC1FE8> self)) {
+GT_FUNCTION(0x08BC71E0u, Class_08CC52B8_destroy_and_free, Void, (Game &game, Ptr<Object_08BC1FE8> self)) {
     release_dtor(game, self, methods_08CC52B8);
 }
 

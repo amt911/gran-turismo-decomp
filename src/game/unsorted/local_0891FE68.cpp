@@ -22,9 +22,9 @@ u32 call_vtable_in_v0(Game &game, u32 object, u32 slot, std::initializer_list<u3
 
 } // namespace
 
-// func_0891FE68(self), a destructor: the 13 slots +0x250 .. +0x280 each release their object through its second virtual
+// Class_08CC5DC8_destroy_and_free(self), a destructor: the 13 slots +0x250 .. +0x280 each release their object through its second virtual
 // slot and are cleared; then func_08925FF8(self) and a tail jump to operator_delete(self).
-GT_FUNCTION(0x0891FE68u, func_0891FE68, Void, (Game &game, Ptr<Object_0891FC34_3> self)) {
+GT_FUNCTION(0x0891FE68u, Class_08CC5DC8_destroy_and_free, Void, (Game &game, Ptr<Object_0891FC34_3> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_0891C64C_table>(methods_08CC5DC8);
     u32 slot = self;

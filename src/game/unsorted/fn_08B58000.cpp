@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B5B55Cu, func_08B5B55C, Word, (Game &game, Ptr<Object_08B5B3DC> 
     }
 }
 
-GT_FUNCTION(0x08B5B5FCu, func_08B5B5FC, Word, (Game &game, Ptr<Object_08B5B3DC> value)) {
+GT_FUNCTION(0x08B5B5FCu, Class_08CDAE40_destroy, Word, (Game &game, Ptr<Object_08B5B3DC> value)) {
     GT_FRAME(0x20u);
     {
         const Ptr<Object_08B5B3DC> self = value;

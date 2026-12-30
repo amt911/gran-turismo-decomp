@@ -672,12 +672,12 @@ GT_FUNCTION(0x08B11FF8u, func_08B11FF8, DoubleWord, (Game &game, Ptr<Object_08B0
     return pair(id, state);
 }
 
-// 0x08B1202C (data, source): func_08B26B74(&buffer[0x1840], data, source, 0) fills the buffer, which func_08B24DB4(&buffer) then releases.
+// 0x08B1202C (data, source): func_08B26B74(&buffer[0x1840], data, source, 0) fills the buffer, which Class_08CD9648_destroy(&buffer) then releases.
 GT_FUNCTION(0x08B1202Cu, func_08B1202C, Void, (Game &game, Ptr<u8> data, u32 source)) {
     GT_FRAME(0x1840u);
     GT_LOCAL(Object_08B24DA4, local_0, 0u);
     func_08B26B74(game, &local_0, data, source, 0u);
-    func_08B24DB4(game, &local_0);
+    Class_08CD9648_destroy(game, &local_0);
 }
 
 GT_FUNCTION(0x08B1205Cu, func_08B1205C, Word, (Game &, s32 n)) {

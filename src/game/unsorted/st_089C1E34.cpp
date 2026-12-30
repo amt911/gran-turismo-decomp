@@ -27,7 +27,7 @@ GT_FUNCTION(0x089C6AB4u, mUpdateContextPSP_destroy_and_free, Void, (Game &game, 
         if (member != 0u && member != inline_member) {
             call_virtual(game, member, 0u, {member});
         }
-        func_08B22AF0(game, address_of(self->f208));
+        Class_08CD9588_destroy(game, address_of(self->f208));
         func_08978B04(game, pointer_cast<mUpdateContext>(self));
     }
     free_memory(game, self);

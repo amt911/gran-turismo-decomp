@@ -31,7 +31,7 @@ using namespace st_088ED1EC;
 
 // Resets self's vtable to 0x08CC3970 and drops what it owns: the buffers at +0x120 and +0x544, the objects at +0x118 and
 // +0xAC (destroy then free), the listener at +0x114 (virtual slot 4), and the three containers at +0x1C8, +0xEC and +0xC4.
-GT_FUNCTION(0x088ED1ECu, func_088ED1EC, Word, (Game &game, Ptr<Object_088ED078> self)) {
+GT_FUNCTION(0x088ED1ECu, Class_08CC3970_destroy, Word, (Game &game, Ptr<Object_088ED078> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC3970;

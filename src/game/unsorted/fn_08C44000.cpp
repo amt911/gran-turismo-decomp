@@ -119,11 +119,11 @@ GT_FUNCTION(0x08C446A0u, func_08C446A0, Word, (Game &game, u32 self, Ptr<Object_
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
 GT_FUNCTION(0x08C446A8u, func_08C446A8, Void, (Game &game, u32 self)) {
-    func_08C446B0(game, self - 0xD4u);
+    Class_08CD78F8_destroy_and_free(game, self - 0xD4u);
 }
 
 // Thunk from the second base: resets both vtables, runs the base clean-up and frees the object.
-GT_FUNCTION(0x08C446B0u, func_08C446B0, Void, (Game &game, Ptr<Object_08AFA88C> self)) {
+GT_FUNCTION(0x08C446B0u, Class_08CD78F8_destroy_and_free, Void, (Game &game, Ptr<Object_08AFA88C> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD78F8;
@@ -603,20 +603,20 @@ GT_FUNCTION(0x08C45CC0u, func_08C45CC0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C45CC8u, func_08C45CC8, Word, (Game &game, u32 self)) {
-    return func_08AFBAB0(game, self + 0xFFFFFFD8u);
+    return Class_08CD7738_destroy(game, self + 0xFFFFFFD8u);
 }
 
 GT_FUNCTION(0x08C45CD0u, func_08C45CD0, Void, (Game &game, u32 self)) {
-    func_08AFBAFC(game, self + 0xFFFFFFD8u);
+    Class_08CD7738_destroy_and_free(game, self + 0xFFFFFFD8u);
 }
 
 // Thunk: adjusts this by -0xD4.
 GT_FUNCTION(0x08C45CD8u, func_08C45CD8, Word, (Game &game, u32 self)) {
-    return func_08C45CE0(game, self - 0xD4u);
+    return Class_08CD78F8_destroy(game, self - 0xD4u);
 }
 
 // Destructor: leaves the base's tables and destroys the base.
-GT_FUNCTION(0x08C45CE0u, func_08C45CE0, Word, (Game &game, Ptr<Object_08AFA88C> self)) {
+GT_FUNCTION(0x08C45CE0u, Class_08CD78F8_destroy, Word, (Game &game, Ptr<Object_08AFA88C> self)) {
     self->fD4 = methods_08CBF428;
     self->f0 = methods_08CD78F8;
     return func_08AFB12C(game, pointer_cast<Object_08AFA5C0>(self));

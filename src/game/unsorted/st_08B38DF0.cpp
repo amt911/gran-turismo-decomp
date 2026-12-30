@@ -44,7 +44,7 @@ using namespace st_08B38DF0;
 
 // Destructor of `object`: releases the members at +0x1C and +0x14 and the counted buffer at +0x10, then runs
 // 0x08B64654 on the object.
-GT_FUNCTION(0x08B38DF0u, func_08B38DF0, Void, (Game &game, Ptr<Object_08B38C00> object)) {
+GT_FUNCTION(0x08B38DF0u, Class_08CDA928_destroy_and_free, Void, (Game &game, Ptr<Object_08B38C00> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = pointer_cast<Object_08B38C00_0>(methods_08CDA928);

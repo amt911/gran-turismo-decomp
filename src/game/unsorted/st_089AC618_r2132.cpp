@@ -221,7 +221,7 @@ GT_FUNCTION(0x089C5FE0u, func_089C5FE0, Void, (Game &game, Ptr<Object_08809BB0_1
         func_089C4810(game, self, self->f178.fC);
         render::set_texture_option(game, 2u, 0x8000u);
         func_089C5394(game, 0.0f, 0.0f, 100.0f, 100.0f, 0.0f, 0.0f, 64.0f, 1.0f);
-        func_08AFB0F8(game, &local_0);
+        Class_08CD77F0_destroy(game, &local_0);
         render::disable(game, 2u);
         return;
     }

@@ -55,7 +55,7 @@ GT_FUNCTION(0x08BC1DFCu, func_08BC1DFC, Void, (Game &game, Ptr<Object_08BC1DFC> 
 
 // Destroys the holder at a0: its vtable becomes 0x08CC5270, and an object held at +4 is moved into a temporary in the frame (through
 // 0x08B93CD8 and 0x08BC1CB4) and released the same way as in 0x08BC1DFC. The vtable ends as 0x08CC5288, which is the answer.
-GT_FUNCTION(0x08BC1F40u, func_08BC1F40, Word, (Game &game, Ptr<Object_08BC1DFC> self)) {
+GT_FUNCTION(0x08BC1F40u, Class_08CC5270_destroy, Word, (Game &game, Ptr<Object_08BC1DFC> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B93CD8, moved, 4u);
     const Ptr<Object_08BBCFA0> held = self->f4;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08BC1F40u, func_08BC1F40, Word, (Game &game, Ptr<Object_08BC1DFC> 
 // +0x2C, +0x1C, +0x14 and +0xC and the pair at +0x528, and takes one use from the owner at +4. When that was the last use, the
 // held block at owner+0x38 is handed on: its table's first entry is tail-called with the block and the released pointer, else
 // the owner is passed to 0x08B64654.
-GT_FUNCTION(0x08BC26B0u, func_08BC26B0, Void, (Game &game, Ptr<Object_088FC794> self)) {
+GT_FUNCTION(0x08BC26B0u, Class_08CC4310_destroy, Void, (Game &game, Ptr<Object_088FC794> self)) {
     Ptr<Object_088FC794_object> owner = pointer_cast<Object_088FC794_object>(self->f4.f0);
     Ptr<Object_08BC26B0_block> block = 0u;
     u32 released = 0u;

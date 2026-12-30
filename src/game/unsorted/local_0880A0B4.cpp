@@ -2316,7 +2316,7 @@ GT_FUNCTION(0x0896B410u, func_0896B410, Void, (Game &game, Ptr<Object_0896B260> 
 }
 
 // func_0896BC0C(this): destructor — two vtables, func_08965B78(+0x80), func_08968F98(+0xD0), the string
-// +0xCC released, the member +0xA0, func_089B8884(this + 0x84), then func_089BBAC8(this).
+// +0xCC released, the member +0xA0, Class_08CCEF10_destroy(this + 0x84), then func_089BBAC8(this).
 GT_FUNCTION(0x0896BC0Cu, func_0896BC0C, Word, (Game &game, Ptr<mWidget> self)) {
     self->f0 = methods_08CB92F8;
     self->f38 = methods_08CB9530;
@@ -2328,7 +2328,7 @@ GT_FUNCTION(0x0896BC0Cu, func_0896BC0C, Word, (Game &game, Ptr<mWidget> self)) {
     release_string(game, self->fCC);
     GT_FRAME(0x20u);
     (void)gt_core_holder_destroy(game, address_of(self->fA0));
-    (void)func_089B8884(game, address_of(self->f84));
+    (void)Class_08CCEF10_destroy(game, address_of(self->f84));
     return func_089BBAC8(game, pointer_cast<mNode>(self));
 }
 
@@ -2883,8 +2883,8 @@ GT_FUNCTION(0x08985BA4u, func_08985BA4, Void, (Game &game, Ptr<Object_0897D5D0> 
     put8(game, self + 53u, static_cast<u8>(value));
 }
 
-// func_08985FE4(this): destructor — vtable 0x08CCE1A8, the string +0x30, base func_089ECC78.
-GT_FUNCTION(0x08985FE4u, func_08985FE4, Void, (Game &game, Ptr<Object_08970758_1> self)) {
+// Class_08CCE1A8_destroy(this): destructor — vtable 0x08CCE1A8, the string +0x30, base func_089ECC78.
+GT_FUNCTION(0x08985FE4u, Class_08CCE1A8_destroy, Void, (Game &game, Ptr<Object_08970758_1> self)) {
     self->f0 = pointer_cast<Object_089FB5B4_vtable>(methods_08CCE1A8);
     GT_FRAME(0x20u);
     release_string(game, self->f30);
@@ -3765,9 +3765,9 @@ GT_FUNCTION(0x089CC2C4u, func_089CC2C4, Void, (Game &game, Ptr<Object_089CBF70> 
     gt_libc_page_heap_heap_unlock(game, &g_08CF4F40);
 }
 
-// func_089CC3D4(this): deleting destructor of a 24-byte record with three strings (+0x14, +0x10, +0xC): vtable
+// Class_08CCF240_destroy_and_free(this): deleting destructor of a 24-byte record with three strings (+0x14, +0x10, +0xC): vtable
 // 0x08CCF240, base func_08A5BB5C.
-GT_FUNCTION(0x089CC3D4u, func_089CC3D4, Void, (Game &game, Ptr<Object_089CBF70> self)) {
+GT_FUNCTION(0x089CC3D4u, Class_08CCF240_destroy_and_free, Void, (Game &game, Ptr<Object_089CBF70> self)) {
     self->f0 = pointer_cast<Object_08989264_table>(methods_08CCF240);
     GT_FRAME(0x20u);
     for (const u32 at : {20u, 16u, 12u}) release_string(game, word(game, self + at));
@@ -4343,7 +4343,7 @@ GT_FUNCTION(0x08A00314u, func_08A00314, Void, (Game &game, u32 self, u32 visitor
 }
 
 // mComposite_destroy_and_free(this): deleting destructor — vtables 0x08CB9A00 / 0x08CB9C58, the values +0x10C / +0x108,
-// the string +0x104, func_089B8884(this + 0xE8), func_0896BC0C(this), then 288 bytes freed.
+// the string +0x104, Class_08CCEF10_destroy(this + 0xE8), func_0896BC0C(this), then 288 bytes freed.
 GT_FUNCTION(0x08A0284Cu, mComposite_destroy_and_free, Void, (Game &game, Ptr<mComposite> self)) {
     self->f0 = methods_08CB9A00;
     self->f38 = methods_08CB9C58;
@@ -4351,13 +4351,13 @@ GT_FUNCTION(0x08A0284Cu, mComposite_destroy_and_free, Void, (Game &game, Ptr<mCo
     (void)gt_core_holder_destroy(game, self + 0x10Cu);
     (void)gt_core_holder_destroy(game, address_of(self->f108));
     release_string(game, self->f104);
-    (void)func_089B8884(game, address_of(self->fE8));
+    (void)Class_08CCEF10_destroy(game, address_of(self->fE8));
     (void)func_0896BC0C(game, pointer_cast<mWidget>(self));
     free_memory(game, self);
 }
 
 // func_08A0298C(this): destructor — two vtables, the values +0x10C / +0x108, the string +0x104,
-// func_089B8884(this + 0xE8), then func_0896BC0C(this).
+// Class_08CCEF10_destroy(this + 0xE8), then func_0896BC0C(this).
 GT_FUNCTION(0x08A0298Cu, func_08A0298C, Word, (Game &game, Ptr<mComposite> self)) {
     self->f0 = methods_08CB9A00;
     self->f38 = methods_08CB9C58;
@@ -4368,7 +4368,7 @@ GT_FUNCTION(0x08A0298Cu, func_08A0298C, Word, (Game &game, Ptr<mComposite> self)
     }
     release_string(game, self->f104);
     GT_FRAME(0x20u);
-    (void)func_089B8884(game, address_of(self->fE8));
+    (void)Class_08CCEF10_destroy(game, address_of(self->fE8));
     return func_0896BC0C(game, pointer_cast<mWidget>(self));
 }
 
@@ -4574,9 +4574,9 @@ GT_FUNCTION(0x08A16EB8u, func_08A16EB8, Void, (Game &game, Ptr<Vector4> out, Ptr
       // the last integer the original keeps in v0
 }
 
-// func_08A19DD4(this): destructor — vtable 0x08CD0658, the holder +0x24, the name +0x4, then base
+// Class_08CD0658_destroy(this): destructor — vtable 0x08CD0658, the holder +0x24, the name +0x4, then base
 // func_0897D548.
-GT_FUNCTION(0x08A19DD4u, func_08A19DD4, Void, (Game &game, Ptr<Object_08A19688> self)) {
+GT_FUNCTION(0x08A19DD4u, Class_08CD0658_destroy, Void, (Game &game, Ptr<Object_08A19688> self)) {
     self->f0 = methods_08CD0658;
     GT_FRAME(0x20u);
     (void)gt_core_holder_destroy(game, address_of(self->f24));
@@ -5016,7 +5016,7 @@ GT_FUNCTION(0x08A63848u, func_08A63848, Void, (Game &game, Ptr<Object_08A63848> 
     attach_component_void(game, self, source, 8u, table_08CF7008, false);
 }
 
-GT_FUNCTION(0x08A6667Cu, func_08A6667C, Void, (Game &game, Ptr<Object_08A61740> self)) {
+GT_FUNCTION(0x08A6667Cu, Class_08CD2D18_destroy_and_free, Void, (Game &game, Ptr<Object_08A61740> self)) {
     constexpr u32 kScriptValueBase = methods_08CD3638;
     self->f0 = methods_08CD2D18;
     release_string(game, self->f8);
@@ -5025,8 +5025,8 @@ GT_FUNCTION(0x08A6667Cu, func_08A6667C, Void, (Game &game, Ptr<Object_08A61740> 
     free_memory_2(game, self);
 }
 
-// func_08A673A4(this): deleting destructor of a 12-byte script value holding a string (+0x8).
-GT_FUNCTION(0x08A673A4u, func_08A673A4, Void, (Game &game, Ptr<Object_08A61800> self)) {
+// Class_08CD2EA8_destroy_and_free(this): deleting destructor of a 12-byte script value holding a string (+0x8).
+GT_FUNCTION(0x08A673A4u, Class_08CD2EA8_destroy_and_free, Void, (Game &game, Ptr<Object_08A61800> self)) {
     constexpr u32 kScriptValueBase = methods_08CD3638;
     self->f0 = methods_08CD2EA8;
     GT_FRAME(0x20u);
@@ -5073,7 +5073,7 @@ GT_FUNCTION(0x08A6A308u, func_08A6A308, Void, (Game &game, u32, u32 a1, u32 mode
     gt_core_holder_destroy(game, &local_C);
 }
 
-// Destructors releasing a string: hString_destroy_and_free (+0x14, then SlotObject_destroy, 24 bytes), func_08A6667C (+0x8,
+// Destructors releasing a string: hString_destroy_and_free (+0x14, then SlotObject_destroy, 24 bytes), Class_08CD2D18_destroy_and_free (+0x8,
 // a script value, 12 bytes), func_0898A428 (sets the state +0x1E8 = 2 when func_0898944C's name is empty).
 GT_FUNCTION(0x08A6D508u, hString_destroy_and_free, Void, (Game &game, Ptr<hString> self)) {
     self->f0 = pointer_cast<u8>(methods_08CB7328);
@@ -5326,14 +5326,14 @@ GT_FUNCTION(0x08A866C8u, func_08A866C8, Void, (Game &game, Ptr<hInt> self, u32 o
 }
 
 // hFileStream_destroy_and_free(this): deleting destructor — vtable 0x08CCF110, func_08A88DA4, the owned buffer +0x138
-// deleted when +0x144 says so, func_08B0C808(+0x20), the string +0x1C, func_08A72308, 328 bytes freed.
+// deleted when +0x144 says so, Class_08CD7B80_destroy(+0x20), the string +0x1C, func_08A72308, 328 bytes freed.
 GT_FUNCTION(0x08A89258u, hFileStream_destroy_and_free, Void, (Game &game, Ptr<Object_08A88C48> self)) {
     self->f0 = pointer_cast<Object_08A88C48_table>(methods_08CCF110);
     GT_FRAME(0x20u);
     (void)func_08A88DA4(game, self);
     if (u8_at(game, self + 324u) != 0u)
         if (const Ptr<u8> buffer = self->f20.f20.fF8.f0; buffer != 0u) (void)operator_delete_array(game, buffer);
-    (void)func_08B0C808(game, address_of(self->f20));
+    (void)Class_08CD7B80_destroy(game, address_of(self->f20));
     release_string(game, self->f1C);
     (void)func_08A72308(game, pointer_cast<hStream>(self));
     free_memory(game, self);
@@ -5484,7 +5484,7 @@ GT_FUNCTION(0x08AAD93Cu, func_08AAD93C, Void, (Game &game, u32 table, Ptr<Object
 }
 
 // func_08AB37F0(holder *out, x) -> out: out = the name (StringObject_make) a builder (func_08AB3560 /
-// func_08AB35D4) writes for x's +0x14 (func_08A9E8E8).
+// Class_08CD5768_destroy) writes for x's +0x14 (func_08A9E8E8).
 GT_FUNCTION(0x08AB37F0u, func_08AB37F0, Void, (Game &game, u32 out, Ptr<hString> x, u32 count, Ptr<u32> items)) {
     constexpr u32 kEmptyString = &g_08D74FDC;
     GT_FRAME(0x60u);
@@ -5494,7 +5494,7 @@ GT_FUNCTION(0x08AB37F0u, func_08AB37F0, Void, (Game &game, u32 out, Ptr<hString>
     (void)func_08AB3560(game, &local_8, address_of(local_4), count, items);
     (void)func_08A9E8E8(game, address_of(local_8), x->f14);
     (void)StringObject_make(game, out, &local_4);
-    (void)func_08AB35D4(game, &local_8);
+    (void)Class_08CD5768_destroy(game, &local_8);
     release_string(game, local_4);
 }
 
@@ -5517,9 +5517,9 @@ GT_FUNCTION(0x08AB38ACu, func_08AB38AC, Word, (Game &game, Ptr<Object_08AB34FC> 
     return out;
 }
 
-// func_08AB5354(this): deleting destructor — vtable 0x08CD5798, strings +0x2C / +0x28, the vector +0x1C
+// Class_08CD5798_destroy_and_free(this): deleting destructor — vtable 0x08CD5798, strings +0x2C / +0x28, the vector +0x1C
 // (func_08C2BF24, storage freed), base func_08A5BB5C, 60 bytes.
-GT_FUNCTION(0x08AB5354u, func_08AB5354, Void, (Game &game, Ptr<Object_08AB500C> self)) {
+GT_FUNCTION(0x08AB5354u, Class_08CD5798_destroy_and_free, Void, (Game &game, Ptr<Object_08AB500C> self)) {
     self->f0 = methods_08CD5798;
     GT_FRAME(0x30u);
     release_string(game, self->f2C);

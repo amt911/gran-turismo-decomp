@@ -224,8 +224,8 @@ GT_FUNCTION(0x08929F14u, func_08929F14, Void, (Game &game, u32 mode, u32 priorit
         func_08BDD878(game, g_08CF2900->f0, g_08CF2904);
         const u32 block = g_08CF2900->f0;
         if (block != 0u) gt_libc_free(game, block);
-        func_08929DF0(game, table_08CF290C);
-        func_08929CB0(game, &g_08CF2910);
+        Class_08CC6318_destroy(game, table_08CF290C);
+        Class_08CC62F8_destroy(game, &g_08CF2910);
     }
 }
 

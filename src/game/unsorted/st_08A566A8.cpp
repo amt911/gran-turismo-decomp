@@ -90,7 +90,7 @@ GT_FUNCTION(0x08A56F08u, func_08A56F08, Void, (Game &game, Ptr<Object_08A54104_1
 
 // Installs vtable 0x08CD2100, calls the release hook at +0x14 on the pointer at +0x0C when both are set, calls 0x08A5BB5C(self)
 // and tail-calls 0x08A5BC54(self, 0x18, 4). Argument: a0 = self.
-GT_FUNCTION(0x08A57F78u, func_08A57F78, Void, (Game &game, Ptr<Object_08A56018> self)) {
+GT_FUNCTION(0x08A57F78u, Class_08CD2100_destroy_and_free, Void, (Game &game, Ptr<Object_08A56018> self)) {
     {
         GT_FRAME(0x10u);
         const u32 release = self->f14;

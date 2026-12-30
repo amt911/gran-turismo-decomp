@@ -1116,7 +1116,7 @@ GT_FUNCTION(0x08A5B87Cu, func_08A5B87C, Void, (Game &game, Ptr<Object_08A5B87C> 
 }
 
 // Constructor: vtable, then the base setup with sizes 12 and 4.
-GT_FUNCTION(0x08A5B898u, func_08A5B898, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08A5B898u, Class_08CD2318_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD2318;
     free_memory(game, self);
 }
@@ -1153,7 +1153,7 @@ GT_FUNCTION(0x08A5BB5Cu, func_08A5BB5C, Word, (Game &game, Ptr<u32> list)) {
     return kEmptyListVtable;
 }
 
-GT_FUNCTION(0x08A5BB6Cu, func_08A5BB6C, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08A5BB6Cu, Class_08CD2318_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD2318;
     return methods_08CD2318;
 }

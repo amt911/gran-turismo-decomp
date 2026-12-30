@@ -391,12 +391,12 @@ GT_FUNCTION(0x08AC0E94u, func_08AC0E94, Void, (Game &game, Ptr<u32> self)) {
     func_08B0E8DC(game, pointer_cast<Object_08B0E85C>(self));
 }
 
-GT_FUNCTION(0x08AC0EA4u, func_08AC0EA4, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08AC0EA4u, Class_08CD6500_destroy, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD6500;
     func_08B0E8DC(game, pointer_cast<Object_08B0E85C>(self));
 }
 
-GT_FUNCTION(0x08AC0EB4u, func_08AC0EB4, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08AC0EB4u, Class_08CD6500_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD6500;
     {
         GT_FRAME(0x10u);
@@ -672,7 +672,7 @@ GT_FUNCTION(0x08AC1E18u, func_08AC1E18, Word, (Game &game, Ptr<Object_0887D38C> 
 // (the word at the element) gets its first function called with the element's address. Then 0x08B61FC0(last - 4) releases the
 // array and the list word is cleared. With the flag set only the list word is cleared. Last: halfword self + 0x3C = 0,
 // 0x08AC2680(self + 4), and self's word = 0x08CD6578.
-GT_FUNCTION(0x08AC20A4u, func_08AC20A4, Word, (Game &game, Ptr<Object_0887D38C> object)) {
+GT_FUNCTION(0x08AC20A4u, Class_08CD6530_destroy, Word, (Game &game, Ptr<Object_0887D38C> object)) {
     GT_FRAME(0x10u);
     object->f0 = pointer_cast<Object_08C3C850_vtable>(methods_08CD6530);
     const Ptr<Object_08AC2204> begin = object->f38;

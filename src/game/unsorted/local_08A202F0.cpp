@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A21A04u, MSoundEffect_getEffectCodeList, Word, (Game &game, u32 
 }
 
 // Deletes a script value with members at +0x18, +0xC and +0x8.
-GT_FUNCTION(0x08A654E4u, func_08A654E4, Void, (Game &game, Ptr<Object_08A62518> object)) {
+GT_FUNCTION(0x08A654E4u, Class_08CD29A8_destroy_and_free, Void, (Game &game, Ptr<Object_08A62518> object)) {
     delete_value28(game, object, methods_08CD29A8, [&] {
         gt_core_holder_destroy(game, address_of(object->f18));
         func_08A75A88(game, object + 0xCu);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A654E4u, func_08A654E4, Void, (Game &game, Ptr<Object_08A62518> 
 }
 
 // Deletes a script value with members at +0x18, +0x14 and +0x8.
-GT_FUNCTION(0x08A658E4u, func_08A658E4, Void, (Game &game, Ptr<Object_08A625E8> object)) {
+GT_FUNCTION(0x08A658E4u, Class_08CD2A48_destroy_and_free, Void, (Game &game, Ptr<Object_08A625E8> object)) {
     delete_value28(game, object, methods_08CD2A48, [&] {
         Symbol_release(game, object + 0x18u);
         Symbol_release(game, object + 0x14u);

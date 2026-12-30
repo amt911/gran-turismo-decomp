@@ -516,7 +516,7 @@ GT_FUNCTION(0x08A39DACu, func_08A39DAC, Word, (Game &game, Ptr<Object_08A398F4> 
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CCC730;
-        func_08C1B4A0(game, address_of(self->f14));
+        Class_08CD1E60_destroy(game, address_of(self->f14));
     }
     return SlotObject_destroy(game, self + 0x0u);
 }
@@ -525,7 +525,7 @@ GT_FUNCTION(0x08A39DE4u, mPipe_destroy, Word, (Game &game, Ptr<Object_08A398F4> 
     self->f0 = methods_08CCC730;
     {
         GT_FRAME(0x10u);
-        func_08C1B4A0(game, address_of(self->f14));
+        Class_08CD1E60_destroy(game, address_of(self->f14));
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
@@ -535,7 +535,7 @@ GT_FUNCTION(0x08A39E1Cu, mPipe_destroy_and_free, Void, (Game &game, Ptr<Object_0
         GT_FRAME(0x10u);
         {
             self->f0 = methods_08CCC730;
-            func_08C1B4A0(game, address_of(self->f14));
+            Class_08CD1E60_destroy(game, address_of(self->f14));
             SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
         }
     }

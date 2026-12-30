@@ -424,7 +424,7 @@ GT_FUNCTION(0x089FD82Cu, func_089FD82C, Void, (Game &game, Ptr<Object_089FD794> 
 // 0x089FD8B0 (a0 = object): stores the vtable word, then walks the list at +0x10 down to the sentinel a0 + 8, calling
 // the virtual at +4 of each node's word +0x14 and advancing with 0x08B5F100(node); then tail-calls 0x08BF913C with
 // (a0 + 4, word(a0 + 0xC)) — note the advance's result is what sits in v0 when the loop ends.
-GT_FUNCTION(0x089FD8B0u, func_089FD8B0, Void, (Game &game, Ptr<Object_089FD794> self)) {
+GT_FUNCTION(0x089FD8B0u, Class_08CCFD88_destroy, Void, (Game &game, Ptr<Object_089FD794> self)) {
     const Ptr<Object_08BF913C> list = address_of(self->f4);  // s2
     const u32 sentinel = self + 8u;  // s1
     GT_FRAME(0x10u);
@@ -684,7 +684,7 @@ GT_FUNCTION(0x089FE2F8u, func_089FE2F8, Void, (Game &game, Ptr<Object_089E4B34> 
     self->f10 = 0u;
 }
 
-GT_FUNCTION(0x089FE390u, func_089FE390, Void, (Game &game, Ptr<Object_089E4B34> self)) {
+GT_FUNCTION(0x089FE390u, Class_08CCFD98_destroy_and_free, Void, (Game &game, Ptr<Object_089E4B34> self)) {
     {
         GT_FRAME(0x10u);
         {
@@ -709,7 +709,7 @@ GT_FUNCTION(0x089FE3F4u, func_089FE3F4, Word, (Game &game, Ptr<Object_089E4B34> 
     return func_08A5BB5C(game, address_of(self->f0));
 }
 
-GT_FUNCTION(0x089FE404u, func_089FE404, Word, (Game &game, Ptr<Object_089E4B34> self)) {
+GT_FUNCTION(0x089FE404u, Class_08CCFD98_destroy, Word, (Game &game, Ptr<Object_089E4B34> self)) {
     self->f0 = methods_08CCFD98;
     return func_08A5BB5C(game, address_of(self->f0));
 }
@@ -1186,14 +1186,14 @@ GT_FUNCTION(0x089FFC9Cu, func_089FFC9C, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-// func_089FFD5C(this): destructor — vtables at +0x0 / +0x38, func_089B8884(this + 0x78), then
+// func_089FFD5C(this): destructor — vtables at +0x0 / +0x38, Class_08CCEF10_destroy(this + 0x78), then
 // func_08A101F8(this).
 GT_FUNCTION(0x089FFD5Cu, func_089FFD5C, Word, (Game &game, Ptr<mCompositeActor> self)) {
     self->f0 = methods_08CC73A8;
     self->f38 = methods_08CC7588;
     {
         GT_FRAME(0x10u);
-        func_089B8884(game, address_of(self->f78));
+        Class_08CCEF10_destroy(game, address_of(self->f78));
     }
     return func_08A101F8(game, pointer_cast<mActor>(self));
 }
@@ -1203,7 +1203,7 @@ GT_FUNCTION(0x089FFDE4u, mCompositeActor_destroy_and_free, Void, (Game &game, Pt
         GT_FRAME(0x10u);
         self->f0 = methods_08CC73A8;
         self->f38 = methods_08CC7588;
-        func_089B8884(game, address_of(self->f78));
+        Class_08CCEF10_destroy(game, address_of(self->f78));
         func_08A101F8(game, pointer_cast<mActor>(self));
     }
     free_memory(game, self);

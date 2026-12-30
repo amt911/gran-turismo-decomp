@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A893A8u, func_08A893A8, Word, (Game &game, Ptr<Object_08A88C48> 
         const Ptr<u8> owned = self->f20.f20.fF8.f0;
         if (owned != 0u) operator_delete_array(game, owned);
     }
-    func_08B0C808(game, address_of(self->f20));
+    Class_08CD7B80_destroy(game, address_of(self->f20));
     const u32 data = self->f1C;
     const u32 header = data - 0xCu;
     if (header != &g_08D74FD0) {  // not the shared empty one

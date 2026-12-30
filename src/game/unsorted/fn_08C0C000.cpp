@@ -99,8 +99,8 @@ GT_FUNCTION(0x08C0C248u, func_08C0C248, Void, (Game &game, Ptr<u32> self)) {
     free_memory(game, self);
 }
 
-// func_08C0C284(this): vtable 0x08CCFC90, func_089F9B74(this + 48), func_089F9B74(this + 32), then func_089D6684(this) (tail call).
-GT_FUNCTION(0x08C0C284u, func_08C0C284, Word, (Game &game, Ptr<Object_089F7908> self)) {
+// Class_08CCFC90_destroy(this): vtable 0x08CCFC90, func_089F9B74(this + 48), func_089F9B74(this + 32), then func_089D6684(this) (tail call).
+GT_FUNCTION(0x08C0C284u, Class_08CCFC90_destroy, Word, (Game &game, Ptr<Object_089F7908> self)) {
     self->f0 = methods_08CCFC90;
     {
         GT_FRAME(0x10u);

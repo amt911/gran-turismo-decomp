@@ -115,10 +115,10 @@ GT_FUNCTION(0x08B1A904u, func_08B1A904, Word, (Game &game, u32 value, u32 argume
         }
         if (mode != 0u) return 1u;
         if (argument_value != 0xFFFFu) return 0xFFFFu;
-        func_08C19DB8(game, &g_08D689D0);
+        Class_08CD0E30_destroy(game, &g_08D689D0);
         LightMutex_delete_mutex(game, &g_08D689E4);
         frame.close();
-        return func_08C19C60(game, &g_08D68A0C);
+        return Class_08CD0E18_destroy(game, &g_08D68A0C);
     }
 }
 

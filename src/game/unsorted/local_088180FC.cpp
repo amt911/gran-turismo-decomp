@@ -100,7 +100,7 @@ GT_FUNCTION(0x08AD075Cu, func_08AD075C, Word, (Game &game, Ptr<Object_08AD075C> 
         func_08B1A3F4(game, self + 0x368u);
         release_pair(game, self + 0x360u);
     }
-    return func_08B0C808(game, address_of(self->f248));
+    return Class_08CD7B80_destroy(game, address_of(self->f248));
 }
 
 } // namespace gt::game

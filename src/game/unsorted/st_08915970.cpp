@@ -76,7 +76,7 @@ GT_FUNCTION(0x08917F78u, func_08917F78, Void, (Game &game, Ptr<Object_08917F78> 
 // Tears the object at a0 down: vtable 0x08CC58E0, and when the sub-object at +8 is set, resets its vtables and slots and
 // calls their teardown routines, drops the sub-object and clears +8; then sets vtable 0x08CC5A98, slot +0x1C and clears
 // +0xC. Tail-calls 0x08B64654(object).
-GT_FUNCTION(0x089185DCu, func_089185DC, Void, (Game &game, Ptr<Object_0888E77C_2> object)) {
+GT_FUNCTION(0x089185DCu, Class_08CC58E0_destroy_and_free, Void, (Game &game, Ptr<Object_0888E77C_2> object)) {
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
@@ -89,9 +89,9 @@ GT_FUNCTION(0x089185DCu, func_089185DC, Void, (Game &game, Ptr<Object_0888E77C_2
             sub->f2160.f0 = methods_08CBF428;
             sub->f2010.f0 = methods_08CC5990;
             func_08925AE4(game, address_of(sub->f2010));
-            func_08925B48(game, address_of(sub->f1FD4));
-            func_0891C6B0(game, address_of(sub->f1D30));
-            func_0891A724(game, address_of(sub->f1B20));
+            Class_08CC6078_destroy(game, address_of(sub->f1FD4));
+            Class_08CC5D70_destroy(game, address_of(sub->f1D30));
+            Class_08CC5C48_destroy(game, address_of(sub->f1B20));
             sub->f1920.f0 = methods_08CC5B40;
             func_08925FF8(game, address_of(sub->f1920.f0));
             sub->f1720 = methods_08CC6020;
@@ -100,14 +100,14 @@ GT_FUNCTION(0x089185DCu, func_089185DC, Void, (Game &game, Ptr<Object_0888E77C_2
             func_08925FF8(game, address_of(sub->f1520));
             sub->f1320 = methods_08CC5A28;
             func_08925FF8(game, address_of(sub->f1320));
-            func_0891A344(game, address_of(sub->fF00));
+            Class_08CC5AE8_destroy(game, address_of(sub->fF00));
             sub->fD00.f0 = methods_08CC5D18;
             func_08925FF8(game, address_of(sub->fD00.f0));
-            func_0891A5B8(game, address_of(sub->fB00));
-            func_0891A4C4(game, address_of(sub->f900));
-            func_0891A344(game, address_of(sub->f4E0));
-            func_0891C588(game, address_of(sub->f290));
-            func_0891FDE8(game, sub);
+            Class_08CC5BF0_destroy(game, address_of(sub->fB00));
+            Class_08CC5B98_destroy(game, address_of(sub->f900));
+            Class_08CC5AE8_destroy(game, address_of(sub->f4E0));
+            Class_08CC5CC0_destroy(game, address_of(sub->f290));
+            Class_08CC5DC8_destroy(game, sub);
             operator_delete(game, sub);
             object->f8[0u] = 0u;
         }
@@ -120,7 +120,7 @@ GT_FUNCTION(0x089185DCu, func_089185DC, Void, (Game &game, Ptr<Object_0888E77C_2
 
 // Same teardown as 0x089185DC without the tail call: vtable 0x08CC58E0, the sub-object at +8 (if set) reset and dropped,
 // then vtable 0x08CC5A98, slot +0x1C = 0x08CC5A80, +0xC = 0; v0 = 0x08CC5A98, v1 = 0x08CC5A80.
-GT_FUNCTION(0x08918998u, func_08918998, Word, (Game &game, Ptr<Object_0888E77C_2> object)) {
+GT_FUNCTION(0x08918998u, Class_08CC58E0_destroy, Word, (Game &game, Ptr<Object_0888E77C_2> object)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     object->f0 = pointer_cast<Object_0888E77C_2_0>(methods_08CC58E0);
@@ -132,9 +132,9 @@ GT_FUNCTION(0x08918998u, func_08918998, Word, (Game &game, Ptr<Object_0888E77C_2
         sub->f2160.f0 = methods_08CBF428;
         sub->f2010.f0 = methods_08CC5990;
         func_08925AE4(game, address_of(sub->f2010));
-        func_08925B48(game, address_of(sub->f1FD4));
-        func_0891C6B0(game, address_of(sub->f1D30));
-        func_0891A724(game, address_of(sub->f1B20));
+        Class_08CC6078_destroy(game, address_of(sub->f1FD4));
+        Class_08CC5D70_destroy(game, address_of(sub->f1D30));
+        Class_08CC5C48_destroy(game, address_of(sub->f1B20));
         sub->f1920.f0 = methods_08CC5B40;
         func_08925FF8(game, address_of(sub->f1920.f0));
         sub->f1720 = methods_08CC6020;
@@ -143,14 +143,14 @@ GT_FUNCTION(0x08918998u, func_08918998, Word, (Game &game, Ptr<Object_0888E77C_2
         func_08925FF8(game, address_of(sub->f1520));
         sub->f1320 = methods_08CC5A28;
         func_08925FF8(game, address_of(sub->f1320));
-        func_0891A344(game, address_of(sub->fF00));
+        Class_08CC5AE8_destroy(game, address_of(sub->fF00));
         sub->fD00.f0 = methods_08CC5D18;
         func_08925FF8(game, address_of(sub->fD00.f0));
-        func_0891A5B8(game, address_of(sub->fB00));
-        func_0891A4C4(game, address_of(sub->f900));
-        func_0891A344(game, address_of(sub->f4E0));
-        func_0891C588(game, address_of(sub->f290));
-        func_0891FDE8(game, sub);
+        Class_08CC5BF0_destroy(game, address_of(sub->fB00));
+        Class_08CC5B98_destroy(game, address_of(sub->f900));
+        Class_08CC5AE8_destroy(game, address_of(sub->f4E0));
+        Class_08CC5CC0_destroy(game, address_of(sub->f290));
+        Class_08CC5DC8_destroy(game, sub);
         operator_delete(game, sub);
         object->f8[0u] = 0u;
     }

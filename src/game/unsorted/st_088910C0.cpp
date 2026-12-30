@@ -41,7 +41,7 @@ GT_FUNCTION(0x08891E08u, func_08891E08, Word, (Game &game, Ptr<Object_08865F04_2
 
 // Destructor: stores vtable 0x08CC20A8, releases the objects at +0x38 and +0x30 through their slot +4 and clears both slots,
 // calls 0x088F897C(self) and tail-calls 0x08B64654(self).
-GT_FUNCTION(0x0889844Cu, func_0889844C, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x0889844Cu, Class_08CC20A8_destroy_and_free, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_088910E4>(methods_08CC20A8);

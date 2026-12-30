@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B0C174u, func_08B0C174, Void, (Game &game, Ptr<Object_08B0B294> 
     if (found != 0u) {
         func_08B0C778(game, frame.at(0u));
     }
-    func_08B0C808(game, frame.at(0u));
+    Class_08CD7B80_destroy(game, frame.at(0u));
 }
 
 // (phase, priority): answers 0xFFFF; for phase 1 (or 0) with priority 0xFFFF tail-calls 0x08B34DA8 (or 0x08B34DA0)
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08B0E5B8u, func_08B0E5B8, Void, (Game &game, Ptr<Object_08AC0248_1
 
 // (self): sets self's vtable to 0x08CD7C68 and self+0xF8's to 0x08CD7C98, runs 0x08B1FD74(self+0xF8) and
 // 0x08B0DDDC(self), then tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08B0E964u, func_08B0E964, Void, (Game &game, Ptr<Object_08B0E85C> self)) {
+GT_FUNCTION(0x08B0E964u, Class_08CD7C68_destroy_and_free, Void, (Game &game, Ptr<Object_08B0E85C> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD7C68;
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08B0EB48u, func_08B0EB48, Word, (Game &game, Ptr<s8> x, u32 y, u32
         call_virtual(game, object, 0x10u, {object});
         func_08B0EA58(game, object);
     }
-    func_08B0DDF0(game, frame.at(0u));
+    Class_08CD7C38_destroy(game, frame.at(0u));
     return result;
 }
 
@@ -249,7 +249,7 @@ GT_FUNCTION(0x08B0F06Cu, func_08B0F06C, Word, (Game &game, u32 x, u32 flag_word)
         result = word(game, object + 0xA8u);
         func_08B0EA58(game, object);
     }
-    func_08B0DDF0(game, frame.at(0u));
+    Class_08CD7C38_destroy(game, frame.at(0u));
     return result;
 }
 

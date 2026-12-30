@@ -887,7 +887,7 @@ GT_FUNCTION(0x089C6A58u, mUpdateContextPSP_destroy, Word, (Game &game, Ptr<Objec
             const u32 target = inner->f0;
             low_word_before(game, inner); call_address(game, target, {member});
         }
-        func_08B22AF0(game, address_of(self->f208));
+        Class_08CD9588_destroy(game, address_of(self->f208));
     }
     return func_08978B04(game, pointer_cast<mUpdateContext>(self));
 }
@@ -897,7 +897,7 @@ GT_FUNCTION(0x089C6B20u, func_089C6B20, Word, (Game &game, Ptr<Object_08809BB0_1
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
-        func_08AFB0F8(game, self + 0x188u);
+        Class_08CD77F0_destroy(game, self + 0x188u);
     }
     return func_089AE074(game, pointer_cast<Object_089A8CA8>(self));
 }
@@ -907,7 +907,7 @@ GT_FUNCTION(0x089C6B58u, mRenderContextPSP_destroy, Word, (Game &game, Ptr<Objec
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
-        func_08AFB0F8(game, self + 0x188u);
+        Class_08CD77F0_destroy(game, self + 0x188u);
     }
     return func_089AE074(game, pointer_cast<Object_089A8CA8>(self));
 }
@@ -918,7 +918,7 @@ GT_FUNCTION(0x089C6B90u, mRenderContextPSP_destroy_and_free, Void, (Game &game, 
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
-        func_08AFB0F8(game, self + 0x188u);
+        Class_08CD77F0_destroy(game, self + 0x188u);
         func_089AE074(game, pointer_cast<Object_089A8CA8>(self));
     }
     free_memory(game, self);

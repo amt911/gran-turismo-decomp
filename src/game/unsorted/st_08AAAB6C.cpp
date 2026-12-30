@@ -49,7 +49,7 @@ using namespace st_08AAAB6C;
 
 // Destructor: releases the string at +0x18, the member at +0x10 and the weak reference at +0xC, then the base and the
 // 0x24-byte storage of the object.
-GT_FUNCTION(0x08AAE7D4u, func_08AAE7D4, Void, (Game &game, Ptr<Object_08AAE250> self)) {
+GT_FUNCTION(0x08AAE7D4u, Class_08CD55E8_destroy_and_free, Void, (Game &game, Ptr<Object_08AAE250> self)) {
     GT_FRAME(0x20u);
     const u32 text = self->f18;
     self->f0 = methods_08CD55E8;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AAE7D4u, func_08AAE7D4, Void, (Game &game, Ptr<Object_08AAE250> 
 
 // Destructor: destroys the elements of the vector at +0x3C and frees its storage, then tears down the member at +0x24 and
 // the base of the object.
-GT_FUNCTION(0x08AAEA28u, func_08AAEA28, Word, (Game &game, Ptr<Object_08AAE288> self)) {
+GT_FUNCTION(0x08AAEA28u, Class_08CD5618_destroy, Word, (Game &game, Ptr<Object_08AAE288> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08AAEA28_elements> elements = address_of(self->f3C);
     self->f0 = methods_08CD5618;
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08AB3330u, func_08AB3330, Void, (Game &game, Ptr<Object_08AB3330> 
 }
 
 // Destructor: releases the strings at +0x2C and +0x28, destroys the vector at +0x1C and frees its storage, then the base.
-GT_FUNCTION(0x08AB5264u, func_08AB5264, Word, (Game &game, Ptr<Object_08AB500C> self)) {
+GT_FUNCTION(0x08AB5264u, Class_08CD5798_destroy, Word, (Game &game, Ptr<Object_08AB500C> self)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08C37A54> elements = address_of(self->f1C);
     const u32 second_text = self->f2C;

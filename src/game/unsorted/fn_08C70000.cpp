@@ -418,12 +418,12 @@ GT_FUNCTION(0x08C72BE4u, func_08C72BE4, Void, (Game &game, Ptr<Object_08C5457C> 
     func_08B5D34C(game, address_of(self->f1C));
 }
 
-GT_FUNCTION(0x08C72BF8u, func_08C72BF8, Void, (Game &game, Ptr<Object_08C5457C> self)) {
+GT_FUNCTION(0x08C72BF8u, Class_08CDBDF0_destroy, Void, (Game &game, Ptr<Object_08C5457C> self)) {
     self->f0 = methods_08CDBDF0;
     func_08B5D34C(game, address_of(self->f1C));
 }
 
-GT_FUNCTION(0x08C72C0Cu, func_08C72C0C, Void, (Game &game, Ptr<Object_08C5457C> self)) {
+GT_FUNCTION(0x08C72C0Cu, Class_08CDBDF0_destroy_and_free, Void, (Game &game, Ptr<Object_08C5457C> self)) {
     self->f0 = methods_08CDBDF0;
     {
         GT_FRAME(0x10u);

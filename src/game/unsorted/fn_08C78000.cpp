@@ -93,7 +93,7 @@ GT_FUNCTION(0x08C785D8u, func_08C785D8, Word, (Game &game, Ptr<Object_08C785D8> 
 
 // Initialises the object at a0: vtable 0x08CDC298 at +0, a member at +0x24 (0x08B61708), vtable 0x08CDBDF0 at +0x1C
 // with a call on it (0x08B5D34C); then tail-calls 0x08B64654 with a0 = the object.
-GT_FUNCTION(0x08C7863Cu, func_08C7863C, Void, (Game &game, Ptr<Object_08C7863C> self)) {
+GT_FUNCTION(0x08C7863Cu, Class_08CDC298_destroy_and_free, Void, (Game &game, Ptr<Object_08C7863C> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CDC298;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08C7863Cu, func_08C7863C, Void, (Game &game, Ptr<Object_08C7863C> 
 
 // 0x08C786B4: destructor-shaped — puts 0x08CDC298 at *a0, runs 0x08C78130(a0), releases a0+0x24, replaces the word with
 // 0x08CDBDF0 and tail-calls 0x08B5D34C(a0+0x1C).
-GT_FUNCTION(0x08C786B4u, func_08C786B4, Void, (Game &game, Ptr<Object_08C7863C> self)) {
+GT_FUNCTION(0x08C786B4u, Class_08CDC298_destroy, Void, (Game &game, Ptr<Object_08C7863C> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CDC298;
@@ -123,16 +123,16 @@ GT_FUNCTION(0x08C786B4u, func_08C786B4, Void, (Game &game, Ptr<Object_08C7863C> 
 // 0x08C78724 (a0 = an object of a virtual base): tail call 0x08C78744(this + *(*(this) - 0xC)).
 GT_FUNCTION(0x08C78724u, func_08C78724, Void, (Game &game, Ptr<Object_08C78724> self)) {
     const u32 offset = word(game, self->f0 - 0xCu);
-    func_08C78744(game, self + offset);
+    Class_08CDC454_destroy_and_free(game, self + offset);
 }
 
 // 0x08C78738: `addiu self, self, -8`, then 0x08C78744(self - 8) — a second-base adjustment with nothing loaded (the offset
 // member at -0xC of the first base is not read here). v0 is not written.
 GT_FUNCTION(0x08C78738u, func_08C78738, Void, (Game &game, u32 self)) {
-    func_08C78744(game, self - 8u);
+    Class_08CDC454_destroy_and_free(game, self - 8u);
 }
 
-// 0x08C787F8: the same destructor shape as func_08C786B4, calling the same helpers.
+// 0x08C787F8: the same destructor shape as Class_08CDC298_destroy, calling the same helpers.
 GT_FUNCTION(0x08C787F8u, func_08C787F8, Void, (Game &game, Ptr<Object_08C5457C> self)) {
     {
         GT_FRAME(0x10u);
@@ -335,7 +335,7 @@ GT_FUNCTION(0x08C7978Cu, func_08C7978C, Word, (Game &game, Ptr<Object_08C7978C> 
     const u32 primary_displacement = word(game, primary - 0xCu);
     self->f0 = primary;
     put(game, self + primary_displacement, source_sub);
-    func_08C786B4(game, address_of(self->f8));
+    Class_08CDC298_destroy(game, address_of(self->f8));
     const u32 secondary = source->f4;
     const u32 last = source->f8;
     const u32 displacement = word(game, secondary - 0xCu);
@@ -348,21 +348,21 @@ GT_FUNCTION(0x08C7978Cu, func_08C7978C, Word, (Game &game, Ptr<Object_08C7978C> 
 // 0x08C79814: the same adjustment, tail call 0x08C79828.
 GT_FUNCTION(0x08C79814u, func_08C79814, Void, (Game &game, Ptr<u32> self)) {
     const u32 offset = word(game, *self - 0xCu);
-    func_08C79828(game, self + offset);
+    Class_08CDC314_destroy(game, self + offset);
 }
 
 // 0x08C798E8: the same adjustment, tail call 0x08C798FC.
 GT_FUNCTION(0x08C798E8u, func_08C798E8, Void, (Game &game, Ptr<u32> self)) {
     const u32 offset = word(game, *self - 0xCu);
-    func_08C798FC(game, self + offset);
+    Class_08CDC314_destroy_and_free(game, self + offset);
 }
 
 // A derived destructor: vtable stores, a member release at this + 0xAC, then a chain destructor.
-GT_FUNCTION(0x08C798FCu, func_08C798FC, Void, (Game &game, Ptr<Object_08C79828> self)) {
+GT_FUNCTION(0x08C798FCu, Class_08CDC314_destroy_and_free, Void, (Game &game, Ptr<Object_08C79828> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CDC314;
     self->fAC.f0 = methods_08CDC328;
-    func_08C786B4(game, address_of(self->f8));
+    Class_08CDC298_destroy(game, address_of(self->f8));
     const Ptr<Object_08C798FC_base> base = pointer_cast<Object_08C798FC_base>(&g_08CDC2F8);
     const u32 first = base->f4;
     const u32 second = base->f8;
@@ -399,22 +399,22 @@ GT_FUNCTION(0x08C799C4u, func_08C799C4, Word, (Game &game, Ptr<Object_08C799C4> 
 // 0x08C79EC4: the same adjustment, tail call 0x08C79ED8.
 GT_FUNCTION(0x08C79EC4u, func_08C79EC4, Void, (Game &game, Ptr<u32> self)) {
     const u32 offset = word(game, *self - 0xCu);
-    func_08C79ED8(game, self + offset);
+    Class_08CDC374_destroy(game, self + offset);
 }
 
 // 0x08C79F90: the same adjustment, tail call 0x08C79FA4.
 GT_FUNCTION(0x08C79F90u, func_08C79F90, Void, (Game &game, Ptr<u32> self)) {
     const u32 offset = word(game, *self - 0xCu);
-    func_08C79FA4(game, self + offset);
+    Class_08CDC374_destroy_and_free(game, self + offset);
 }
 
 // A derived constructor: two vtable stores, a base constructor at this + 4, an RTTI/offset word fix-up, then a base
 // constructor at this + 0xA8 and a chain constructor.
-GT_FUNCTION(0x08C79FA4u, func_08C79FA4, Void, (Game &game, Ptr<Object_08C79A90> self)) {
+GT_FUNCTION(0x08C79FA4u, Class_08CDC374_destroy_and_free, Void, (Game &game, Ptr<Object_08C79A90> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CDC374;
     self->fA8.f0 = methods_08CDC388;
-    func_08C786B4(game, address_of(self->f4));
+    Class_08CDC298_destroy(game, address_of(self->f4));
     const Ptr<Object_08C79FA4_base> base = pointer_cast<Object_08C79FA4_base>(&g_08CDC358);
     const u32 first = base->f4;
     const u32 second = base->f8;
@@ -554,12 +554,12 @@ GT_FUNCTION(0x08C7A710u, func_08C7A710, Void, (Game &game, Ptr<Object_08C78724> 
     const u32 vtable = self->f0;
     const u32 answer = word(game, vtable - 0xCu);
     const Ptr<Object_08C553B0> base_object = self + answer;
-    func_08C7A730(game, base_object);
+    Class_08CDC454_destroy(game, base_object);
 }
 
 // 0x08C7A724: tail call 0x08C7A730(self - 8).
 GT_FUNCTION(0x08C7A724u, func_08C7A724, Void, (Game &game, u32 self)) {
-    func_08C7A730(game, self - 8u);
+    Class_08CDC454_destroy(game, self - 8u);
 }
 
 } // namespace gt::game

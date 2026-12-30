@@ -1,7 +1,7 @@
 // Main session batch 989: functions from the 608/612/616-byte band of main23's list that were never drafted.
 // Written from `tools.disasm` one function at a time. Role words in the comments describe access shapes; none is a game name.
 //
-// Written 6: func_08BB0860 (destructor of a six-member record), func_089112C8 (global table init/deinit switch),
+// Written 6: Class_08CC2FC0_destroy_and_free (destructor of a six-member record), func_089112C8 (global table init/deinit switch),
 // func_088C2E20 and func_088C6EB4 (state-machine steps of one family), func_088DC974 (selection sort over an index list),
 // func_08B6AB30 (a float kernel: range reduction + polynomial, no guest call at all).
 //

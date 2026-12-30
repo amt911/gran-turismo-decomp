@@ -133,7 +133,7 @@ GT_FUNCTION(0x08C5921Cu, func_08C5921C, Word, (Game &game, Ptr<Object_08C5921C> 
 
 // Destructor: sets the vtable 0x08CDBAD8, frees the three buffers at +8, +0x14 and +0x1C when the flag at +0x64 says
 // they are owned, then runs the base destructors.
-GT_FUNCTION(0x08C596A4u, func_08C596A4, Void, (Game &game, Ptr<Object_08C595BC> object)) {
+GT_FUNCTION(0x08C596A4u, Class_08CDBAD8_destroy_and_free, Void, (Game &game, Ptr<Object_08C595BC> object)) {
     {
         GT_FRAME(0x10u);
         const u32 owns_buffers = object->f64;

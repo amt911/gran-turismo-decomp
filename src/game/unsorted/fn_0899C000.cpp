@@ -127,8 +127,8 @@ GT_FUNCTION(0x0899C4B4u, func_0899C4B4, Void, (Game &game, u32 out, u32 source))
 
 // Deleting destructors: mScriptEvent_destroy_and_free (members +0x28 / +0x24, +0x20 released, func_089BA380, 44 bytes),
 // hIterator_destroy_and_free (the +0x14 object deleted, SlotObject_destroy, 24 bytes), mOptionMenu_destroy_and_free (two vtables,
-// members +0x134 / +0x130 / +0x12C, func_089A29E4, 384 bytes); script values func_08A654E4 /
-// func_08A658E4 (28 bytes).
+// members +0x134 / +0x130 / +0x12C, func_089A29E4, 384 bytes); script values Class_08CD29A8_destroy_and_free /
+// Class_08CD2A48_destroy_and_free (28 bytes).
 GT_FUNCTION(0x0899C4F4u, mScriptEvent_destroy_and_free, Void, (Game &game, Ptr<mScriptEvent> self)) {
     self->f0 = methods_08CBCAB0;
     {

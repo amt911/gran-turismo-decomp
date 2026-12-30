@@ -111,7 +111,7 @@ GT_FUNCTION(0x08BAC9ECu, func_08BAC9EC, Void, (Game &game, u32 target, Ptr<Objec
 
 // Destructor: destroys the four 0xC-byte members ending at +0x144 and the four 0x1C-byte members ending at +0x114, last
 // first, and leaves the base vtables.
-GT_FUNCTION(0x08BAE598u, func_08BAE598, Void, (Game &game, Ptr<Object_08899D84> self)) {
+GT_FUNCTION(0x08BAE598u, Class_08CC2CB8_destroy, Void, (Game &game, Ptr<Object_08899D84> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_08899D84_0>(methods_08CC2CB8);
     self->f4 = methods_08CC2DDC;

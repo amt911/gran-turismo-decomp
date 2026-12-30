@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A17EBCu, func_08A17EBC, Void, (Game &game, Ptr<Object_08A17EBC> 
 
 // (self): sets the vtable 0x08CD0658, destroys the holder at +0x24, releases the buffer at +4 unless it is the empty
 // body 0x08D74FD0, then calls 0x0897D548 and 0x08B64654 on self.
-GT_FUNCTION(0x08A19E50u, func_08A19E50, Void, (Game &game, Ptr<Object_08A19688> self)) {
+GT_FUNCTION(0x08A19E50u, Class_08CD0658_destroy_and_free, Void, (Game &game, Ptr<Object_08A19688> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD0658;
     gt_core_holder_destroy(game, address_of(self->f24));

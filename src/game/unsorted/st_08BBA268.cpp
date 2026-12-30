@@ -90,7 +90,7 @@ GT_FUNCTION(0x08BBA268u, func_08BBA268, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 // Destructor of a node with vtable 0x08CC3F38: destroys the next node of its link, then continues in 0x08B64654(self).
-GT_FUNCTION(0x08BBA5F0u, func_08BBA5F0, Void, (Game &game, Ptr<Object_088F957C> self)) {
+GT_FUNCTION(0x08BBA5F0u, Class_08CC3F38_destroy_and_free, Void, (Game &game, Ptr<Object_088F957C> self)) {
     {
         GT_FRAME(0x10u);
         unlink_next_434(game.rt, game.ctx, self, methods_08CC3F38);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08BBA5F0u, func_08BBA5F0, Void, (Game &game, Ptr<Object_088F957C> 
 }
 
 // Destructor of a node with vtable 0x08CC3F08: destroys the next node of its link, then continues in 0x08B64654(self).
-GT_FUNCTION(0x08BBB070u, func_08BBB070, Void, (Game &game, Ptr<Object_088F95A8> self)) {
+GT_FUNCTION(0x08BBB070u, Class_08CC3F08_destroy_and_free, Void, (Game &game, Ptr<Object_088F95A8> self)) {
     {
         GT_FRAME(0x10u);
         unlink_next_434(game.rt, game.ctx, self, methods_08CC3F08);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08BBB070u, func_08BBB070, Void, (Game &game, Ptr<Object_088F95A8> 
 }
 
 // Deleting destructor of the object `self`: releases its two members, then passes it to 0x08B64654.
-GT_FUNCTION(0x08BBBD9Cu, func_08BBBD9C, Void, (Game &game, Ptr<Object_08BBB988> self)) {
+GT_FUNCTION(0x08BBBD9Cu, Class_08CC40C0_destroy_and_free, Void, (Game &game, Ptr<Object_08BBB988> self)) {
     GT_FRAME(0x20u);
     destroy_members_434(game.rt, game.ctx, self, frame.at(0u));
     operator_delete(game, self);

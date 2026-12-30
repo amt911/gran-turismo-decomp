@@ -39,7 +39,7 @@ GT_FUNCTION(0x08BDDCC8u, func_08BDDCC8, Void, (Game &game, Ptr<Object_08BDDCC8> 
 
 // Stores vtable 0x08CC68C0 into the object, calls the method at the table entry indexed by flags>>1 (direct at +0xC when
 // flags bit 0 is clear, else the entry's pointer offset by +0xC), then stores vtable 0x08CC52E0; leaves 0x08CC52E0 in v0.
-GT_FUNCTION(0x08BE06B0u, func_08BE06B0, Word, (Game &game, Ptr<Object_08BE06B0> self)) {
+GT_FUNCTION(0x08BE06B0u, Class_08CC68C0_destroy, Word, (Game &game, Ptr<Object_08BE06B0> self)) {
     GT_FRAME(0x10u);
     const u32 flags = self->f10;
     self->f0 = methods_08CC68C0;

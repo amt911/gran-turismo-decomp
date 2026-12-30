@@ -326,7 +326,7 @@ GT_FUNCTION(0x08A9AB10u, Array_erase, Word, (Game &game, u32, u32 key, u32 count
     return answer_into_handle(game, key, count, list, 0x08A98674u, text_08CB23CC, text_08CB2328, 0x3Cu, 0x08A9AAD4u);
 }
 
-GT_FUNCTION(0x08AAE874u, func_08AAE874, Word, (Game &game, Ptr<Object_08AAE250> self)) {
+GT_FUNCTION(0x08AAE874u, Class_08CD55E8_destroy, Word, (Game &game, Ptr<Object_08AAE250> self)) {
     GT_FRAME(0x20u);
     const u32 buffer = self->f18;
     self->f0 = methods_08CD55E8;
@@ -385,11 +385,11 @@ GT_FUNCTION(0x08B4C4D0u, func_08B4C4D0, Void, (Game &game, u32 out, float first_
     half_angle_products(game, out, first_angle, second_angle, 4u, 0u, 8u, 0xCu);
 }
 
-GT_FUNCTION(0x08C58F44u, func_08C58F44, Void, (Game &game, Ptr<Object_08C58EBC> self)) {
+GT_FUNCTION(0x08C58F44u, Class_08CDBAB8_destroy_and_free, Void, (Game &game, Ptr<Object_08C58EBC> self)) {
     destroy_members_then_free(game, self, methods_08CDBAB8);
 }
 
-GT_FUNCTION(0x08C590E4u, func_08C590E4, Void, (Game &game, Ptr<Object_08C5905C> self)) {
+GT_FUNCTION(0x08C590E4u, Class_08CDBAC8_destroy_and_free, Void, (Game &game, Ptr<Object_08C5905C> self)) {
     destroy_members_then_free(game, self, methods_08CDBAC8);
 }
 

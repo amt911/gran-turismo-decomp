@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A777CCu, func_08A777CC, Word, (Game &game, u32 out, u32 key)) {
     check_object_098(game.rt, game.ctx, object, text_08CB0E7C);
     Holder_copy_3(game, out, address_of(object->f20));
     gt_core_holder_destroy(game, &key_holder);
-    func_08AA96B4(game, &lookup);
+    Class_08CD5358_destroy(game, &lookup);
     gt_core_holder_destroy(game, &found);
     return out;
 }

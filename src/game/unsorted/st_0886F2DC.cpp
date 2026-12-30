@@ -48,7 +48,7 @@ using namespace st_0886F2DC;
 // Resets `self` (a0): sets the vtable 0x08CBF948, calls virtual slot 0x2C of the child at self[0xC][0x80] and clears
 // it, calls virtual slot 0 with (object, self[0xC]) for the object at self[0x10] and clears both fields, then sets the
 // vtable 0x08CBF428. Leaves 0x08CBF428 in v0.
-GT_FUNCTION(0x0887104Cu, func_0887104C, Word, (Game &game, Ptr<Object_08870210> self)) {
+GT_FUNCTION(0x0887104Cu, Class_08CBF948_destroy, Word, (Game &game, Ptr<Object_08870210> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     self->f0 = methods_08CBF948;

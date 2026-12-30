@@ -953,12 +953,12 @@ GT_FUNCTION(0x08BF3C00u, func_08BF3C00, DoubleWord, (Game &game, Ptr<Object_08BF
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08BF3C48u, func_08BF3C48, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08BF3C48u, Class_08CCE540_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CCE540;
     return func_08A982D4(game, self);
 }
 
-GT_FUNCTION(0x08BF3C58u, func_08BF3C58, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08BF3C58u, Class_08CCE540_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CCE540;
     GuestResult result;
     {

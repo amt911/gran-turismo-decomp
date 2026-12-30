@@ -334,7 +334,7 @@ GT_FUNCTION(0x0887A830u, func_0887A830, Void, (Game &game, Ptr<Object_088756F0> 
 
 // Destructor of `a0`: releases the object at +8 (virtual +0, with the word at +4), clears both, sets the base table
 // and continues in 0x08B64654.
-GT_FUNCTION(0x0887AC44u, func_0887AC44, Void, (Game &game, Ptr<Object_08869D28_1> self)) {
+GT_FUNCTION(0x0887AC44u, Class_08CBFDA8_destroy_and_free, Void, (Game &game, Ptr<Object_08869D28_1> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBFDA8;

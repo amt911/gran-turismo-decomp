@@ -56,7 +56,7 @@ GT_FUNCTION(0x088756F0u, func_088756F0, Word, (Game &game, Ptr<Object_088756F0> 
 
 // Destructor of this: sets its vtable, frees the block at +0xC, calls vtable slot 4 of the object at +8, destroys the array
 // at +4 from its last 0x7C-byte element to its first and frees its header, then tail-calls 0x08B64654(this).
-GT_FUNCTION(0x088A11F8u, func_088A11F8, Void, (Game &game, Ptr<Object_088A11F8> self)) {
+GT_FUNCTION(0x088A11F8u, Class_08CC27E8_destroy_and_free, Void, (Game &game, Ptr<Object_088A11F8> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_089590A4_table>(methods_08CC27E8);
     const Ptr<s8> block = self->fC;

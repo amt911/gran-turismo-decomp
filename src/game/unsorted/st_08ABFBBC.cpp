@@ -91,7 +91,7 @@ GT_FUNCTION(0x08AC1264u, func_08AC1264, Word, (Game &game, Ptr<Object_08AC0248_1
 }
 
 // Destructor of the object in a0: destroys its element array and the member at +4, then continues in the base release 0x08B64654.
-GT_FUNCTION(0x08AC1364u, func_08AC1364, Void, (Game &game, Ptr<Object_0887D38C> self)) {
+GT_FUNCTION(0x08AC1364u, Class_08CD6530_destroy_and_free, Void, (Game &game, Ptr<Object_0887D38C> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08C3C850_vtable>(methods_08CD6530);

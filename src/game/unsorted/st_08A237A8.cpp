@@ -203,9 +203,9 @@ GT_FUNCTION(0x08A29688u, func_08A29688, Word, (Game &game, u32 phase, u32 priori
     } else {
         {
             GT_FRAME(0x10u);
-            func_08C19C60(game, &g_08CF6540);
+            Class_08CD0E18_destroy(game, &g_08CF6540);
         }
-        return func_08BDB080(game, &g_08CF6558);
+        return Class_08CC56A8_destroy(game, &g_08CF6558);
     }
 }
 

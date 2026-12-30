@@ -510,12 +510,12 @@ GT_FUNCTION(0x08C02440u, func_08C02440, Word, (Game &game, Ptr<Object_08C02440> 
     return id == kept ? 1u : 0u;
 }
 
-GT_FUNCTION(0x08C0247Cu, func_08C0247C, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08C0247Cu, Class_08CCF268_destroy, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CCF268;
     func_089FD82C(game, pointer_cast<Object_089FD794>(self));
 }
 
-GT_FUNCTION(0x08C0248Cu, func_08C0248C, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08C0248Cu, Class_08CCF268_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CCF268;
     {
         GT_FRAME(0x10u);

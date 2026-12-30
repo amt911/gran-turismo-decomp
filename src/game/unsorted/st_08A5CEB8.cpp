@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A5CEB8u, func_08A5CEB8, Void, (Game &game, u32 self, u32 second,
 
 // Destructor: installs the vtable 0x08CD2578, drops the weak reference at +0x10, clears the queue at +0x0C and the base,
 // then tail-calls 0x08A5BC54(self, 0x14, 4).
-GT_FUNCTION(0x08A5D544u, func_08A5D544, Void, (Game &game, Ptr<Object_08A5D544> self)) {
+GT_FUNCTION(0x08A5D544u, Class_08CD2578_destroy_and_free, Void, (Game &game, Ptr<Object_08A5D544> self)) {
     {
         GT_FRAME(0x10u);
         const u32 block = self->f10;

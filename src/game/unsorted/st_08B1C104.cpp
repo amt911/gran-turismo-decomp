@@ -70,7 +70,7 @@ GT_FUNCTION(0x08B1C388u, func_08B1C388, Void, (Game &game, u32 phase, u32 priori
         return;
     }
     if (phase != 0u) return;
-    if (priority == 0xFFFFu) func_08B1C7A8(game, &g_08D68A30);
+    if (priority == 0xFFFFu) Class_08CD9340_destroy(game, &g_08D68A30);
 }
 
 // With priority 0xFFFF, tail-calls 0x08B1C548 (phase 1) or 0x08B1C7A8 (phase 0) with 0x08D68A50; otherwise returns 0xFFFF.
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B1C40Cu, func_08B1C40C, Void, (Game &game, u32 phase, u32 priori
         return;
     }
     if (phase != 0u) return;
-    if (priority == 0xFFFFu) func_08B1C7A8(game, &g_08D68A50);
+    if (priority == 0xFFFFu) Class_08CD9340_destroy(game, &g_08D68A50);
 }
 
 // With priority 0xFFFF, tail-calls 0x08B1C548 (phase 1) or 0x08B1C7A8 (phase 0) with 0x08D68A70; otherwise returns 0xFFFF.
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08B1C4A4u, func_08B1C4A4, Void, (Game &game, u32 phase, u32 priori
         return;
     }
     if (phase != 0u) return;
-    if (priority == 0xFFFFu) func_08B1C7A8(game, &g_08D68A70);
+    if (priority == 0xFFFFu) Class_08CD9340_destroy(game, &g_08D68A70);
 }
 
 // Calls 0x08B34D40(self+4); stores at self+0x10/0x14 a 64-bit amount (hi, lo): as it is when positive or hi==0&&lo!=0, else self-amount;

@@ -16,7 +16,7 @@ using namespace structured;
 
 // Resets the camera object `self` (a0): vtable 0x08CC5AE8, destroys the member at +0x204 (virtual +4) and clears it,
 // writes 0x08CC6130 to +0x20C and ten spring slots, then tail-calls 0x08925FF8(self) with 0x08CC6130 in v0.
-GT_FUNCTION(0x0891A344u, func_0891A344, Word, (Game &game, Ptr<Object_08918B40> self)) {
+GT_FUNCTION(0x0891A344u, Class_08CC5AE8_destroy, Word, (Game &game, Ptr<Object_08918B40> self)) {
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});

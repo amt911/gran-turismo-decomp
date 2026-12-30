@@ -80,7 +80,7 @@ GT_FUNCTION(0x0880451Cu, func_0880451C, Word, (Game &game, u32 phase, u32 priori
     if (phase == 1u) {
         return func_08B2AFE0(game, table_08CE141C);
     } else if (phase == 0u) {
-        return func_08B2B020(game, table_08CE141C);
+        return Class_08CDA690_destroy(game, table_08CE141C);
     }
     return 0xFFFFu;
 }
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08805034u, func_08805034, Word, (Game &game, u32 phase, u32 priori
     if (phase == 1u) {
         return func_08ACFA08(game, &g_08CE1F38);
     } else if (phase == 0u) {
-        return func_08ACFCF8(game, &g_08CE1F38);
+        return Class_08CD6B38_destroy(game, &g_08CE1F38);
     }
     return 0xFFFFu;
 }

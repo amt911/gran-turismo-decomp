@@ -51,19 +51,19 @@ u64 total_over_list(Game &game, u32 slot) {
 } // namespace
 
 // Destructor of `self`: releases the handle held at +0x70.
-GT_FUNCTION(0x0887E290u, func_0887E290, Void, (Game &game, Ptr<Object_0887E1F8> self)) {
+GT_FUNCTION(0x0887E290u, Class_08CC0FE8_destroy_and_free, Void, (Game &game, Ptr<Object_0887E1F8> self)) {
     release_slot(game, self, methods_08CC0FE8, 0x70u, with_words<func_0886A858>);
     operator_delete(game, self);
 }
 
 // Destructor of `self`: releases the handle held at +0x70.
-GT_FUNCTION(0x0887E2F8u, func_0887E2F8, Void, (Game &game, Ptr<Object_0887E218> self)) {
+GT_FUNCTION(0x0887E2F8u, Class_08CC1020_destroy_and_free, Void, (Game &game, Ptr<Object_0887E218> self)) {
     release_slot(game, self, methods_08CC1020, 0x70u, with_words<func_0886A858>);
     operator_delete(game, self);
 }
 
 // Destructor of `self`: releases the handle held at +0x70.
-GT_FUNCTION(0x0887E3C8u, func_0887E3C8, Void, (Game &game, Ptr<Object_0887E268> self)) {
+GT_FUNCTION(0x0887E3C8u, Class_08CC1090_destroy_and_free, Void, (Game &game, Ptr<Object_0887E268> self)) {
     release_slot(game, self, methods_08CC1090, 0x70u, with_words<func_0886A858>);
     operator_delete(game, self);
 }

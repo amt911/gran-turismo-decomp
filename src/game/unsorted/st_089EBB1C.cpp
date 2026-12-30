@@ -114,7 +114,7 @@ GT_FUNCTION(0x089EBD2Cu, mIconBox_focus_notify, Word, (Game &game, u32 destinati
 }
 
 // Destructor of `self`: frees the vector at +0x14, releases the holder at +0x10 and the strings at +8 and +4, then the base.
-GT_FUNCTION(0x089ECE50u, func_089ECE50, Void, (Game &game, Ptr<Object_089EC798> self)) {
+GT_FUNCTION(0x089ECE50u, Class_08CCFA30_destroy_and_free, Void, (Game &game, Ptr<Object_089EC798> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CCFA30;
     func_089EC798(game, self);

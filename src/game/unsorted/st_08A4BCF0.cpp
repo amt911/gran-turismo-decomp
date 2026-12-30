@@ -202,7 +202,7 @@ GT_FUNCTION(0x08A4E58Cu, func_08A4E58C, Void, (Game &game, Ptr<Object_08A4CDD8> 
         func_08A4E084(game, &scratch, text, length);
     }
     func_08A4E6F4(game, object, 0u, inverted);
-    func_08A4DF28(game, &scratch);
+    Class_08CD1EF8_destroy(game, &scratch);
 }
 
 } // namespace gt::game

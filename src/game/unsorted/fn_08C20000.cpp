@@ -385,13 +385,13 @@ GT_FUNCTION(0x08C21340u, func_08C21340, Void, (Game &game, Ptr<Object_08C1F654> 
     if (last != 0u) other->f18 = last;
 }
 
-GT_FUNCTION(0x08C2148Cu, func_08C2148C, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08C2148Cu, Class_08CD3680_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD3680;
     return methods_08CD3680;
 }
 
-// func_08A5B898 with other constants:
-GT_FUNCTION(0x08C2149Cu, func_08C2149C, Void, (Game &game, Ptr<u32> self)) {
+// Class_08CD2318_destroy_and_free with other constants:
+GT_FUNCTION(0x08C2149Cu, Class_08CD3680_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD3680;
     free_memory(game, self);
 }
@@ -779,7 +779,7 @@ GT_FUNCTION(0x08C225FCu, func_08C225FC, Word, (Game &game, u32, Ptr<Object_08A61
 
 // 0x08C2268C (a0 = an object): sets its vtable to 0x08CD36C0, releases the counted strings at +0x1C and then +0x18 (release_string_data,
 // with the frame's two scratch slots), and sets the vtable to 0x08CD3680, which v0 returns.
-GT_FUNCTION(0x08C2268Cu, func_08C2268C, Word, (Game &game, Ptr<Object_08C1F654> object)) {
+GT_FUNCTION(0x08C2268Cu, Class_08CD36C0_destroy, Word, (Game &game, Ptr<Object_08C1F654> object)) {
     GT_FRAME(0x20u);
     object->f0 = methods_08CD36C0;
     {

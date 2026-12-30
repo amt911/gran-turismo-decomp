@@ -71,7 +71,7 @@ GT_FUNCTION(0x08BEF178u, func_08BEF178, Word, (Game &game, Ptr<float> value, u32
 
 // Destructor of an object: sets its table, runs 0x08BEEA84 on the vectors at +0xE4 and +0xCC and frees their storage,
 // releases the string at +0x30, then runs the base destructors 0x0897D548 and 0x08B64654.
-GT_FUNCTION(0x08BEF228u, func_08BEF228, Void, (Game &game, Ptr<Object_0897D5D0> object)) {
+GT_FUNCTION(0x08BEF228u, Class_08CCE158_destroy_and_free, Void, (Game &game, Ptr<Object_0897D5D0> object)) {
     GT_FRAME(0x20u);
     object->f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCE158);
     func_08BEEA84(game, object->fE4.f0, object->fE4.f4);

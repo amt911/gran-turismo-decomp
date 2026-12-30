@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B15CB8u, func_08B15CB8, Void, (Game &game, Ptr<Object_08B15CB8> 
         to->f8 = word(game, from + 8u);
         func_08B0EA58(game, record);
     }
-    func_08B159F4(game, &local_0);
+    Class_08CD9088_destroy(game, &local_0);
 }
 
 // Stores a record into target + 0xA8: when target + 0x7C is 1, 0x08B0CE58 builds it in the frame with words +0x10 = -1 and +0x14 = 0
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08B17118u, func_08B17118, Word, (Game &game, Ptr<Object_08B17118> 
 
 // Same as 0x08B17118: sets the vtable 0x08CD91A0, initialises the six sub-objects at +0x18D4..+0x19B0 with 0x08B28BE0, then
 // tail-calls 0x08B17FD8(object).
-GT_FUNCTION(0x08B17178u, func_08B17178, Word, (Game &game, Ptr<Object_08B17118> self)) {
+GT_FUNCTION(0x08B17178u, Class_08CD91A0_destroy, Word, (Game &game, Ptr<Object_08B17118> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD91A0;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08B17240u, func_08B17240, Void, (Game &game, Ptr<Object_08B17240> 
 }
 
 // Installs the vtables 0x08CD91C8 at +0 and 0x08CD7C98 at +0xA0, calls 0x08B1FD74(self + 0xA0), then tail-calls 0x08B11918(self).
-GT_FUNCTION(0x08B17CBCu, func_08B17CBC, Void, (Game &game, Ptr<Object_08B179F0> self)) {
+GT_FUNCTION(0x08B17CBCu, Class_08CD91C8_destroy, Void, (Game &game, Ptr<Object_08B179F0> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD91C8;

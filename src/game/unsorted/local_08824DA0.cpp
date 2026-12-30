@@ -89,7 +89,7 @@ GT_FUNCTION(0x089069ACu, func_089069AC, Word, (Game &game, Ptr<Object_089069AC> 
 }
 
 // Destructor of the object without freeing it: releases its two members and leaves the base vtable.
-GT_FUNCTION(0x08BBBD1Cu, func_08BBBD1C, Word, (Game &game, Ptr<Object_08BBB988> self)) {
+GT_FUNCTION(0x08BBBD1Cu, Class_08CC40C0_destroy, Word, (Game &game, Ptr<Object_08BBB988> self)) {
     GT_FRAME(0x20u);
     const u32 list_begin = word(game, self + 0x10u);
     const u32 list_end = self->f10.f4;

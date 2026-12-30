@@ -94,7 +94,7 @@ GT_FUNCTION(0x08AA8E00u, func_08AA8E00, Word, (Game &game, u32 initialize, u32 p
 // Destructor of `self` (argument 0): stores the vtable 0x08CD5358, tears down the list at +0x38 through 0x08C2FBF8 with a
 // stack output, frees its buffer (0x08A5BC54, element size 4) when set, then +0x20 (0x08C32A04), +8 (0x08C3295C),
 // +4 (0x08A5B9EC) and the object itself (0x08B64654).
-GT_FUNCTION(0x08AA961Cu, func_08AA961C, Void, (Game &game, Ptr<Object_08AA961C> self)) {
+GT_FUNCTION(0x08AA961Cu, Class_08CD5358_destroy_and_free, Void, (Game &game, Ptr<Object_08AA961C> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08AA961C_list> list = self + 0x38u;
     self->f0 = methods_08CD5358;

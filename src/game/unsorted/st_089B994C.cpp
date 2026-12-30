@@ -36,7 +36,7 @@ GT_FUNCTION(0x089B994Cu, mNodeGroup_destroy, Word, (Game &game, Ptr<mNodeGroup> 
         GT_FRAME(0x10u);
         self->f0 = methods_08CCA7C8;
         self->f38 = methods_08CCA978;
-        func_089B8884(game, address_of(self->f64));
+        Class_08CCEF10_destroy(game, address_of(self->f64));
     }
     return func_089BBAC8(game, pointer_cast<mNode>(self));
 }

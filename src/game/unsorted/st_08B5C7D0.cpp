@@ -23,7 +23,7 @@ GT_FUNCTION(0x08B608A0u, func_08B608A0, Word, (Game &game, u32 value, u32, u32, 
 
 // Stores the vtable 0x08CDB800 at [self], calls virtual slot +4 of the object at self+8 when set, calls 0x08B5C280(self)
 // and tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08B60AF8u, func_08B60AF8, Void, (Game &game, Ptr<Object_08B60A94> self)) {
+GT_FUNCTION(0x08B60AF8u, Class_08CDB800_destroy_and_free, Void, (Game &game, Ptr<Object_08B60A94> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08C5905C> inner = self->f8;
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B60AF8u, func_08B60AF8, Void, (Game &game, Ptr<Object_08B60A94> 
 }
 
 // Same as 08B60AF8 with the vtable 0x08CDB838.
-GT_FUNCTION(0x08B60C2Cu, func_08B60C2C, Void, (Game &game, Ptr<Object_08B60910> self)) {
+GT_FUNCTION(0x08B60C2Cu, Class_08CDB838_destroy_and_free, Void, (Game &game, Ptr<Object_08B60910> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08C58EBC> inner = self->f8;
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B60C2Cu, func_08B60C2C, Void, (Game &game, Ptr<Object_08B60910> 
 }
 
 // Same as 08B60AF8 with the vtable 0x08CDB798.
-GT_FUNCTION(0x08B60FA4u, func_08B60FA4, Void, (Game &game, Ptr<Object_08B60F40> self)) {
+GT_FUNCTION(0x08B60FA4u, Class_08CDB798_destroy_and_free, Void, (Game &game, Ptr<Object_08B60F40> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08C595BC> inner = self->f8;

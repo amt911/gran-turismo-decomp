@@ -144,7 +144,7 @@ GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destina
         if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
         gt_core_holder_destroy(game, &text);
     }
-    func_08931C38(game, &state);
+    Class_08CC67A8_destroy(game, &state);
 }
 
 // Calls 0x08841784 with the fixed arguments 1 and 0xFFFF.

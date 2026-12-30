@@ -450,19 +450,19 @@ GT_FUNCTION(0x0897D534u, func_0897D534, Word, (Game &game, Ptr<Object_0897D534> 
     return func_0897D4AC(game, pointer_cast<Object_0897D4AC>(self));
 }
 
-// func_0897D548 / func_089B8884(object): sets its vtable (base destructors).
+// func_0897D548 / Class_08CCEF10_destroy(object): sets its vtable (base destructors).
 GT_FUNCTION(0x0897D548u, func_0897D548, Word, (Game &game, Ptr<u32> object)) {
     constexpr u32 kVtableE0F8 = methods_08CCE0F8;
     *object = kVtableE0F8;
     return kVtableE0F8;
 }
 
-GT_FUNCTION(0x0897D558u, func_0897D558, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x0897D558u, Class_08CCE0F8_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CCE0F8;
     return methods_08CCE0F8;
 }
 
-GT_FUNCTION(0x0897D568u, func_0897D568, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x0897D568u, Class_08CCE0F8_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CCE0F8;
     operator_delete(game, self);
 }

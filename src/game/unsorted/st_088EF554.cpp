@@ -148,7 +148,7 @@ GT_FUNCTION(0x088EF8C4u, func_088EF8C4, Word, (Game &game)) {
 }
 
 // Destructor of `object`: releases its members and continues in 0x08B64654.
-GT_FUNCTION(0x088EF93Cu, func_088EF93C, Void, (Game &game, Ptr<Object_088DB5CC_1> object)) {
+GT_FUNCTION(0x088EF93Cu, Class_08CC3A50_destroy_and_free, Void, (Game &game, Ptr<Object_088DB5CC_1> object)) {
     {
         GT_FRAME(0x10u);
         release_members_327(game.rt, game.ctx, object);
@@ -177,7 +177,7 @@ GT_FUNCTION(0x088EFC74u, func_088EFC74, Void, (Game &game, Ptr<Object_088DB5CC_1
 }
 
 // Destructor of `object` without the base step: releases its members.
-GT_FUNCTION(0x088F0AD8u, func_088F0AD8, Word, (Game &game, Ptr<Object_088DB5CC_1> object)) {
+GT_FUNCTION(0x088F0AD8u, Class_08CC3A50_destroy, Word, (Game &game, Ptr<Object_088DB5CC_1> object)) {
     GT_FRAME(0x10u);
     release_members_327(game.rt, game.ctx, object);
     return methods_08CC3AA8;

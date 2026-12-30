@@ -41,7 +41,7 @@ using namespace st_08870218;
 
 // Destructor of the object at self: releases the child at +0x80 of the object at self+0xC (virtual +0x2C), then the object at
 // self+0x10 (virtual +0, with the one at self+0xC), and continues in the base destructor 0x08B64654.
-GT_FUNCTION(0x08870218u, func_08870218, Void, (Game &game, Ptr<Object_08870210> self)) {
+GT_FUNCTION(0x08870218u, Class_08CBF948_destroy_and_free, Void, (Game &game, Ptr<Object_08870210> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0886CBE8_1> owner = self->fC;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08870218u, func_08870218, Void, (Game &game, Ptr<Object_08870210> 
 
 // Destructor of a node: releases the object at self+0x10 (virtual +0, with the one at self+0xC), clears both links and continues
 // in the base destructor 0x08B64654.
-GT_FUNCTION(0x08871338u, func_08871338, Void, (Game &game, Ptr<Object_08871338> self)) {
+GT_FUNCTION(0x08871338u, Class_08CBF9A0_destroy_and_free, Void, (Game &game, Ptr<Object_08871338> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBF9A0;
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08871908u, func_08871908, Void, (Game &game, Ptr<Object_08871338> 
 
 // Destructor of the object at self: releases the object at self+0x60 (virtual +0, with the value at self+0x5C), destroys the
 // member at self+0xC and continues in the base destructor 0x08B64654.
-GT_FUNCTION(0x08872150u, func_08872150, Void, (Game &game, Ptr<Object_08872150> self)) {
+GT_FUNCTION(0x08872150u, Class_08CBFA00_destroy_and_free, Void, (Game &game, Ptr<Object_08872150> self)) {
     {
         GT_FRAME(0x10u);
         self->fC.f0 = pointer_cast<Object_08872548_table>(methods_08CBFA2C);

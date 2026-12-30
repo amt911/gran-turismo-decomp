@@ -18,7 +18,7 @@ namespace gt::game {
 using namespace structured;
 
 // Resets the object at `self`: 0x08CD7CA8 vtable, then the sub-objects at +0x64, +0x58, +0x4C, +0x40 and (tail call) +0x14.
-GT_FUNCTION(0x08B11988u, func_08B11988, Void, (Game &game, Ptr<Object_08B11830> self)) {
+GT_FUNCTION(0x08B11988u, Class_08CD7CA8_destroy, Void, (Game &game, Ptr<Object_08B11830> self)) {
     constexpr u32 kVtable = methods_08CD7CA8;
     constexpr u32 kMemberVtable = methods_08CD7C98;
     {

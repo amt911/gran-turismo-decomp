@@ -132,7 +132,7 @@ GT_FUNCTION(0x08B17698u, func_08B17698, Word, (Game &game, u32 mode, u32 priorit
             GT_FRAME(0x10u);
             func_08B28BE0(game);
         }
-        return func_08B17178(game, &g_08D6112C);
+        return Class_08CD91A0_destroy(game, &g_08D6112C);
     } else {
         return 1u;
     }
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08B17D00u, func_08B17D00, Void, (Game &game, u32 mode, u32 priorit
     } else if (mode == 0u) {
         if (priority != 0xFFFFu) return;
         func_08B2B910(game, &g_08D62B80);
-        func_08B17CBC(game, &g_08D62BD8);
+        Class_08CD91C8_destroy(game, &g_08D62BD8);
     }
 }
 

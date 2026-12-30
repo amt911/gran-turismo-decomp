@@ -166,7 +166,7 @@ GT_FUNCTION(0x08C27DC8u, func_08C27DC8, Void, (Game &game, Ptr<Object_089BA6E8_2
 }
 
 // Destructor of the object (a0): releases its members at +0xC and +8, then the base part at +4, and ends in 0x08B64654.
-GT_FUNCTION(0x08C281ACu, func_08C281AC, Void, (Game &game, Ptr<Object_08C27D08> self)) {
+GT_FUNCTION(0x08C281ACu, Class_08CD4108_destroy_and_free, Void, (Game &game, Ptr<Object_08C27D08> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD4108;

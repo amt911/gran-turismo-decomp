@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B64C80u, func_08B64C80, Word, (Game &game, Ptr<Object_08B64C80> 
 // object = a0. Installs the vtable at 0x08CDC170, initialises the member at object + 8 through 0x08B61BC8, releases the pointer
 // at object + 0x18 through 0x08B61FC0 when the byte at object + 0xC is set and the pointer is there, calls 0x08B5C280 on the
 // object and tail-calls 0x08B64654 with a0 = the object.
-GT_FUNCTION(0x08B64F08u, func_08B64F08, Void, (Game &game, Ptr<Object_08B64CD0> object)) {
+GT_FUNCTION(0x08B64F08u, Class_08CDC170_destroy_and_free, Void, (Game &game, Ptr<Object_08B64CD0> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CDC170;

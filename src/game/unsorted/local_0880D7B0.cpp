@@ -146,7 +146,7 @@ GT_FUNCTION(0x08858994u, func_08858994, Word, (Game &game, u32 self)) {
 }
 
 // func_08818430 with other constants:
-GT_FUNCTION(0x08869C6Cu, func_08869C6C, Void, (Game &game, Ptr<Object_08869C6C> self)) {
+GT_FUNCTION(0x08869C6Cu, Class_08CBF680_destroy_and_free, Void, (Game &game, Ptr<Object_08869C6C> self)) {
     release_member_then_tail_void(game, self, methods_08CBF680, 0x4u, 0x08B64654u);
 }
 

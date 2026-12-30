@@ -215,7 +215,7 @@ GT_FUNCTION(0x08C5942Cu, func_08C5942C, Word, (Game &game, u32 output, u32 value
 
 // Destructor: releases the pointer at +0x10 unless it is what 0x08B5C274 returns, calls virtual +4 of the object at +8,
 // destroys the member at +0xC and ends in the base teardown 0x08B64654.
-GT_FUNCTION(0x08C5A1C4u, func_08C5A1C4, Void, (Game &game, Ptr<Object_08B610C0> object)) {
+GT_FUNCTION(0x08C5A1C4u, Class_08CDB7F0_destroy_and_free, Void, (Game &game, Ptr<Object_08B610C0> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CDB7F0;

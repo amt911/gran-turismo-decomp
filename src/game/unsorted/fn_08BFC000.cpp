@@ -242,7 +242,7 @@ GT_FUNCTION(0x08BFD308u, func_08BFD308, Word, (Game &game, u32 self)) {
     return mProject_destroy(game, self + 0xFFFFFFC8u);
 }
 
-// func_08BE9AFC with other constants:
+// Class_08CCD990_destroy with other constants:
 GT_FUNCTION(0x08BFD310u, func_08BFD310, Void, (Game &game, Ptr<Object_08A189C0> self)) {
     const u32 text = self->f4;
     const u32 rep = text - 0xCu;

@@ -149,9 +149,9 @@ GT_FUNCTION(0x08ABA6A4u, func_08ABA6A4, Word, (Game &game, u32 selector, u32 val
     {
         GT_FRAME(0x10u);
         LightMutex_delete_mutex(game, &g_08CFFA2C);
-        func_08C3C274(game, pointer_cast<Object_08C3C1B4>(&g_08CFFA54));
+        Class_08CD60A8_destroy(game, pointer_cast<Object_08C3C1B4>(&g_08CFFA54));
     }
-    return func_08C3C284(game, &g_08CFFA70);
+    return Class_08CD6090_destroy(game, &g_08CFFA70);
 }
 
 // Initialises the global command buffer at 0x08CFFB2C with 0x08B7C830(0x08CFFB2C, self = a0, 0x10) and records its

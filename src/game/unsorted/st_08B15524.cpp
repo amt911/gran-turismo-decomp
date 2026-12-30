@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B16C5Cu, func_08B16C5C, Word, (Game &game, u32 object, Ptr<Objec
 }
 
 // Sets the vtable at +0 of `object`, resets six sub-objects at +0x18D4..+0x19B0, then tail-calls 0x08B64654(object).
-GT_FUNCTION(0x08B171D8u, func_08B171D8, Void, (Game &game, Ptr<Object_08B17118> object)) {
+GT_FUNCTION(0x08B171D8u, Class_08CD91A0_destroy_and_free, Void, (Game &game, Ptr<Object_08B17118> object)) {
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});

@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B0EC60u, func_08B0EC60, Void, (Game &game, u32 self, u32 target)
         copy_3c(game, self, block + 0xA8u);
         func_08B0EA58(game, block);
     }
-    func_08B0DDF0(game, frame.at(0u));
+    Class_08CD7C38_destroy(game, frame.at(0u));
 }
 
 } // namespace gt::game

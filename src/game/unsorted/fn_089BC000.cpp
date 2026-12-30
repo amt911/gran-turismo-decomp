@@ -791,7 +791,7 @@ GT_FUNCTION(0x089BFD4Cu, func_089BFD4C, Word, (Game &game, Ptr<Object_089BE884> 
         self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCA7A8);
         LightMutex_delete_mutex(game, self + 0x2B0u);
         gt_core_holder_destroy(game, self + 0x264u);
-        func_08A19DD4(game, self + 0x22Cu);
+        Class_08CD0658_destroy(game, self + 0x22Cu);
     }
     return func_089E2430(game, pointer_cast<mImageFace>(self));
 }
@@ -804,13 +804,13 @@ GT_FUNCTION(0x089BFDA0u, mMovieFace_destroy, Word, (Game &game, Ptr<Object_089BE
     self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCA7A8);
     LightMutex_delete_mutex(game, self + 0x2B0u);
     gt_core_holder_destroy(game, self + 0x264u);
-    func_08A19DD4(game, self + 0x22Cu);
+    Class_08CD0658_destroy(game, self + 0x22Cu);
     frame.close();
     return func_089E2430(game, pointer_cast<mImageFace>(self));
 }
 
 // mMovieFace_destroy_and_free(this): vtables +0x0 = 0x08CCA568, +0x38 = 0x08CCA7A8, LightMutex_delete_mutex(+0x2B0), the holder +0x264
-// released, func_08A19DD4(+0x22C), func_089E2430(this), then free_memory(this, 736, 4) (tail call).
+// released, Class_08CD0658_destroy(+0x22C), func_089E2430(this), then free_memory(this, 736, 4) (tail call).
 GT_FUNCTION(0x089BFDF4u, mMovieFace_destroy_and_free, Void, (Game &game, Ptr<Object_089BE884> self)) {
     self->f0 = methods_08CCA568;
     self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCA7A8);
@@ -818,7 +818,7 @@ GT_FUNCTION(0x089BFDF4u, mMovieFace_destroy_and_free, Void, (Game &game, Ptr<Obj
         GT_FRAME(0x10u);
         (void)LightMutex_delete_mutex(game, self + 688u);
         (void)gt_core_holder_destroy(game, self + 612u);
-        (void)func_08A19DD4(game, self + 556u);
+        (void)Class_08CD0658_destroy(game, self + 556u);
         (void)func_089E2430(game, pointer_cast<mImageFace>(self));
     }
     free_memory(game, self);

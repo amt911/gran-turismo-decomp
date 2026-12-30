@@ -244,9 +244,9 @@ GT_FUNCTION(0x0894CCC4u, func_0894CCC4, Void, (Game &game, Ptr<World> self)) {
     self->f20 = 0u;
 }
 
-// func_0894CEB8(this): this[0] = 0x08CC6818 (also when this[1] is null); a set this[1] calls func_0894CE2C(this); then operator delete(this) (tail call).
+// Class_08CC6818_destroy_and_free(this): this[0] = 0x08CC6818 (also when this[1] is null); a set this[1] calls func_0894CE2C(this); then operator delete(this) (tail call).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): this[1] set (the routes see only null: the call func_0894CE2C(this) is checked against the asm only; the store of this[0] sits in the delay slot of the beqz so it happens either way).
-GT_FUNCTION(0x0894CEB8u, func_0894CEB8, Void, (Game &game, Ptr<World> self)) {
+GT_FUNCTION(0x0894CEB8u, Class_08CC6818_destroy_and_free, Void, (Game &game, Ptr<World> self)) {
     const Ptr<Object_08BDFFB0> member = self->f4;
     self->f0 = methods_08CC6818;
     if (member != 0u) {

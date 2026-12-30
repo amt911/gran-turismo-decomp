@@ -401,7 +401,7 @@ GT_FUNCTION(0x0886A7B0u, func_0886A7B0, Void, (Game &game, Ptr<Object_0886A7B0> 
         GT_FRAME(0x10u);
         func_0886BFC0(game, sub);
         self->f4240 = methods_08CBF6E8;
-        func_0886D88C(game, sub);
+        Class_08CBF748_destroy(game, sub);
         LightMutex_delete_mutex(game, self + 0x4210u);
     }
     func_08875138(game, address_of(self->f8));
@@ -410,20 +410,20 @@ GT_FUNCTION(0x0886A7B0u, func_0886A7B0, Void, (Game &game, Ptr<Object_0886A7B0> 
 // vtable_tail rows
 GT_FUNCTION(0x0886A858u, func_0886A858, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     self->f0 = pointer_cast<Object_0887C5AC_vtable>(methods_08CBF710);
-    return func_0887C644(game, address_of(self->f64));
+    return Class_08CBFE88_destroy(game, address_of(self->f64));
 }
 
 // func_0887D080 with other constants:
-GT_FUNCTION(0x0886A86Cu, func_0886A86C, Word, (Game &game, Ptr<Object_08854CAC> self)) {
+GT_FUNCTION(0x0886A86Cu, Class_08CBF710_destroy, Word, (Game &game, Ptr<Object_08854CAC> self)) {
     self->f0 = pointer_cast<Object_0887C5AC_vtable>(methods_08CBF710);
-    return func_0887C644(game, address_of(self->f64));
+    return Class_08CBFE88_destroy(game, address_of(self->f64));
 }
 
-GT_FUNCTION(0x0886A880u, func_0886A880, Void, (Game &game, Ptr<Object_08854CAC> self)) {
+GT_FUNCTION(0x0886A880u, Class_08CBF710_destroy_and_free, Void, (Game &game, Ptr<Object_08854CAC> self)) {
     self->f0 = pointer_cast<Object_0887C5AC_vtable>(methods_08CBF710);
     {
         GT_FRAME(0x10u);
-        func_0887C644(game, address_of(self->f64));
+        Class_08CBFE88_destroy(game, address_of(self->f64));
     }
     operator_delete(game, self);
 }

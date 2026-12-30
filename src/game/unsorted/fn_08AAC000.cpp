@@ -716,7 +716,7 @@ GT_FUNCTION(0x08AAE5F0u, func_08AAE5F0, Void, (Game &game, Ptr<Object_08AAE5F0> 
 // +0x3C, +0x40, +0x44 into the frame, frees the array those delimit (last - first as a word count times 4, when the
 // first is not null), releases the member pair around +0x24, runs func_08AAE904 and frees self (0x48 bytes,
 // alignment 4).
-GT_FUNCTION(0x08AAE994u, func_08AAE994, Void, (Game &game, Ptr<Object_08AAE288> self)) {
+GT_FUNCTION(0x08AAE994u, Class_08CD5618_destroy_and_free, Void, (Game &game, Ptr<Object_08AAE288> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD5618;
     func_08C2ADCC(game, self->f3C.f0, self->f3C.f4, frame.at(0u));

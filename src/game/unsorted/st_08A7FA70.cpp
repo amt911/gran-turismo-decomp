@@ -296,7 +296,7 @@ GT_FUNCTION(0x08A89308u, hFileStream_destroy, Word, (Game &game, Ptr<Object_08A8
         const Ptr<u8> handle = self->f20.f20.fF8.f0;
         if (handle != 0u) operator_delete_array(game, handle);
     }
-    func_08B0C808(game, address_of(self->f20));
+    Class_08CD7B80_destroy(game, address_of(self->f20));
     release_text_099(game.rt, game.ctx, self->f1C, frame.at(0x0u));
     return func_08A72308(game, pointer_cast<hStream>(self));
 }

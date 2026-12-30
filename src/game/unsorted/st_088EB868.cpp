@@ -200,7 +200,7 @@ GT_FUNCTION(0x088ED088u, func_088ED088, Word, (Game &game, Ptr<Object_088ED088> 
 
 // Destructor of the object (a0): sets its vtable, releases the objects and sub-objects it holds, then frees it with
 // 0x08B64654.
-GT_FUNCTION(0x088ED2ACu, func_088ED2AC, Void, (Game &game, Ptr<Object_088ED078> self)) {
+GT_FUNCTION(0x088ED2ACu, Class_08CC3970_destroy_and_free, Void, (Game &game, Ptr<Object_088ED078> self)) {
     {
         GT_FRAME(0x10u);
         Ptr<Object_088EEF20> object = pointer_cast<Object_088EEF20>(self->fEC.f28.fC);

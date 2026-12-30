@@ -957,12 +957,12 @@ GT_FUNCTION(0x08A86D24u, func_08A86D24, Word, (Game &game, Ptr<u32> self)) {
     return func_08A5D638(game, pointer_cast<Object_08A5D638>(self));
 }
 
-GT_FUNCTION(0x08A86D34u, func_08A86D34, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08A86D34u, Class_08CD42B8_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD42B8;
     return func_08A5D638(game, pointer_cast<Object_08A5D638>(self));
 }
 
-GT_FUNCTION(0x08A86D44u, func_08A86D44, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08A86D44u, Class_08CD42B8_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD42B8;
     GuestResult result;
     {
@@ -1168,9 +1168,9 @@ GT_FUNCTION(0x08A874D8u, hFunctionObject_destroy, Word, (Game &game, Ptr<hFuncti
 }
 
 // Deleting destructors that release the member at +0x14 then run a base destructor, freeing 24 bytes
-// aligned to 4: hFunctionObject_destroy_and_free (SlotObject_destroy), func_08A19134 (func_08A5D638), func_08A74E24
-// (func_08A8036C), func_08A752D4 (func_08A86D24), func_08A74660 (func_08A72654); and with the member at
-// +0xC over func_08A64554, freeing 16: func_08A646A0, func_08A6494C.
+// aligned to 4: hFunctionObject_destroy_and_free (SlotObject_destroy), Class_08CD0618_destroy_and_free (func_08A5D638), Class_08CD3A58_destroy_and_free
+// (func_08A8036C), Class_08CD3AA0_destroy_and_free (func_08A86D24), Class_08CD3A18_destroy_and_free (func_08A72654); and with the member at
+// +0xC over func_08A64554, freeing 16: Class_08CD2BB0_destroy_and_free, Class_08CD2A20_destroy_and_free.
 GT_FUNCTION(0x08A87510u, hFunctionObject_destroy_and_free, Void, (Game &game, Ptr<hFunctionObject> self)) {
     self->f0 = methods_08CBEF70;
     {

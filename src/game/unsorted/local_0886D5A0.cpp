@@ -68,7 +68,7 @@ GT_FUNCTION(0x0886D5A0u, func_0886D5A0, Void, (Game &game, Ptr<Object_0886AF24> 
 }
 
 // Destroys the object at self and, when it has a subobject, frees that subobject too.
-GT_FUNCTION(0x0886D88Cu, func_0886D88C, Void, (Game &game, Ptr<Object_0886AF24> self)) {
+GT_FUNCTION(0x0886D88Cu, Class_08CBF748_destroy, Void, (Game &game, Ptr<Object_0886AF24> self)) {
     const Ptr<Object_08B93A2C> inner = destroy_body(game, self, false);
     if (inner != 0u) return operator_delete(game, inner);
 }

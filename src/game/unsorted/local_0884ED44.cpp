@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A19834u, func_08A19834, Word, (Game &game, u32 initialise, u32 p
 }
 
 // Destructor of self: drops the helper object, destroys the eight embedded members and releases four shared holders.
-GT_FUNCTION(0x08BD5394u, func_08BD5394, Void, (Game &game, Ptr<Object_08BD2D60> self)) {
+GT_FUNCTION(0x08BD5394u, Class_08CC5488_destroy, Void, (Game &game, Ptr<Object_08BD2D60> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0890153C> helper = self->f13C;
     self->f0 = methods_08CC5488;

@@ -141,7 +141,7 @@ GT_FUNCTION(0x089C4DE0u, func_089C4DE0, Void, (Game &game, Ptr<Object_089C4DE0> 
     if (packed) {
         GT_LOCAL(Object_08B24DA4, stream, 0u);
         func_08B26B74(game, &stream, buffer, data, 1u);
-        func_08B24DB4(game, &stream);
+        Class_08CD9648_destroy(game, &stream);
     } else {
         gt_libc_memcpy(game, buffer, data, size);
     }

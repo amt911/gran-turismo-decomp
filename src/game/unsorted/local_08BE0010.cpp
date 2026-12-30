@@ -42,7 +42,7 @@ static u64 release_children_660(Game &game, u32 object, u32 initial) {
 } // namespace
 
 // Destructor of `object` (a0): releases what is at +0x18 (0x08B28DC4) and the shared blocks at +0x10 and +8.
-GT_FUNCTION(0x08BE0010u, func_08BE0010, Word, (Game &game, Ptr<Object_08961468> object)) {
+GT_FUNCTION(0x08BE0010u, Class_08CC6838_destroy, Word, (Game &game, Ptr<Object_08961468> object)) {
     GT_FRAME(0x10u);
     object->f0 = methods_08CC6838;
     const u32 initial = LightMutex_delete_mutex(game, object + 0x18u);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08BE0010u, func_08BE0010, Word, (Game &game, Ptr<Object_08961468> 
 }
 
 // Destructor of a derived `object` (a0): releases the shared block at +0x44, then does what 08BE0010 does.
-GT_FUNCTION(0x08BE03BCu, func_08BE03BC, Word, (Game &game, Ptr<Object_0896147C> object)) {
+GT_FUNCTION(0x08BE03BCu, Class_08CC6850_destroy, Word, (Game &game, Ptr<Object_0896147C> object)) {
     GT_FRAME(0x10u);
     const u32 extra_block = object->f44;
     object->f0 = methods_08CC6850;

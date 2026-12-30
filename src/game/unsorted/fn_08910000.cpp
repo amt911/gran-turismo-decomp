@@ -524,9 +524,9 @@ GT_FUNCTION(0x089112C8u, func_089112C8, Word, (Game &game, u32 phase, u32 tag)) 
         if (phase != 0u) return 0xFFFFu;
         if (tag != 0xFFFFu) return 0xFFFFu;
         GT_FRAME(0x10u);
-        func_08B84D4C(game, &g_08CF1C08);
+        Class_08CB6AF8_destroy(game, &g_08CF1C08);
         frame.close();
-        return func_08B84D4C(game, &g_08CF1C1C);
+        return Class_08CB6AF8_destroy(game, &g_08CF1C1C);
     }
     if (tag != 0xFFFFu) {
         return 0xFFFFu;

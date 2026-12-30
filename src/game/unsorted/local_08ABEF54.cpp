@@ -20,7 +20,7 @@ namespace {
 u32 destroy_entry_array(Game &game, u32 self) {
     GT_FRAME(0x40u);
     put(game, self, methods_08CD6390);
-    func_08ABF6C0(game, self + 0x144u);
+    Class_08CD6420_destroy(game, self + 0x144u);
     LightMutex_delete_mutex(game, self + 0x11Cu);
     for (u32 index = 0u; index != 16u; ++index) {
         const u32 third = self + 0x110u - index * 0x10u;

@@ -40,8 +40,8 @@ GT_FUNCTION(0x08C4C6A4u, func_08C4C6A4, Void, (Game &game, Ptr<u32>, Ptr<Object_
             operator_delete(game, handle);
             put(game, object + offset, 0u);
         }
-        func_08B44818(game, address_of(object->f9770));
-        func_08B2FF20(game, address_of(object->f120));
+        Class_08CDA9A0_destroy(game, address_of(object->f9770));
+        Class_08CDA720_destroy(game, address_of(object->f120));
         func_08B088AC(game, address_of(object->f100));
     }
     operator_delete(game, object);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08C4C6A4u, func_08C4C6A4, Void, (Game &game, Ptr<u32>, Ptr<Object_
 
 // Reinitialises the object at a0: stores the 0x08CD93D8 vtable, calls 0x08C4F124(+8, +0xC, sp), frees +8 with guest::free
 // when set, then stores the 0x08CD9428 vtable and returns it.
-GT_FUNCTION(0x08C4F9A8u, func_08C4F9A8, Word, (Game &game, Ptr<Object_08C4F1B4> self)) {
+GT_FUNCTION(0x08C4F9A8u, Class_08CD93D8_destroy, Word, (Game &game, Ptr<Object_08C4F1B4> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_08C4F1B4_0>(methods_08CD93D8);
     func_08C4F124(game, word(game, self + 8u), self->f8.f4);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08C4F9A8u, func_08C4F9A8, Word, (Game &game, Ptr<Object_08C4F1B4> 
 
 // Sets the vtable 0x08CDA8F8 on the object at a0; when its +4 owner is set, drops the owner's count at +4 by one and, if
 // that reaches zero, calls the owner's virtual slot +4. Tail-calls 0x08B64654(a0).
-GT_FUNCTION(0x08C5068Cu, func_08C5068C, Void, (Game &game, Ptr<Object_08C5068C> self)) {
+GT_FUNCTION(0x08C5068Cu, Class_08CDA8F8_destroy_and_free, Void, (Game &game, Ptr<Object_08C5068C> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B379E0_owner> owner = self->f4;

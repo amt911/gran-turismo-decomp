@@ -113,8 +113,8 @@ GT_FUNCTION(0x08A24C50u, func_08A24C50, Void, (Game &game, Ptr<Object_08A237A8> 
     func_08A237A8(game, self);
     own_release_block(game, self->f68.f0, frame.at(1u));
     own_release_block(game, self->f64.f0, frame.at(0u));
-    func_08AB9194(game, address_of(self->f34));
-    func_08AB9194(game, address_of(self->f10));
+    Class_08CD5F28_destroy(game, address_of(self->f34));
+    Class_08CD5F28_destroy(game, address_of(self->f10));
     func_08AB9118(game);
 }
 

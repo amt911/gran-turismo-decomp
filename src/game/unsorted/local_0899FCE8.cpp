@@ -211,11 +211,11 @@ GT_FUNCTION(0x08BBEFC8u, func_08BBEFC8, Void, (Game &game, Ptr<Object_088B0AA0> 
     construct_records(game, dest, count, source);
 }
 
-GT_FUNCTION(0x08BC3A40u, func_08BC3A40, Void, (Game &game, Ptr<Object_08BBE3D0> self)) {
+GT_FUNCTION(0x08BC3A40u, Class_08CC4F50_destroy_and_free, Void, (Game &game, Ptr<Object_08BBE3D0> self)) {
     release_counted_buffer_then_base(game, self, methods_08CC4F50, &g_08D77498, 0x08C74884u);
 }
 
-GT_FUNCTION(0x08BC3BC0u, func_08BC3BC0, Void, (Game &game, Ptr<Object_08BBDC2C> self)) {
+GT_FUNCTION(0x08BC3BC0u, Class_08CC4F08_destroy_and_free, Void, (Game &game, Ptr<Object_08BBDC2C> self)) {
     release_counted_buffer_then_base(game, self, methods_08CC4F08, data_08D75298, 0x08B93554u);
 }
 
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08C5A09Cu, func_08C5A09C, Word, (Game &game, Ptr<Object_08B610C0> 
     return release_members_then_base(game, self);
 }
 
-GT_FUNCTION(0x08C5A130u, func_08C5A130, Word, (Game &game, Ptr<Object_08B610C0> self)) {
+GT_FUNCTION(0x08C5A130u, Class_08CDB7F0_destroy, Word, (Game &game, Ptr<Object_08B610C0> self)) {
     return release_members_then_base(game, self);
 }
 

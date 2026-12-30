@@ -219,7 +219,7 @@ GT_FUNCTION(0x08C3BBB8u, func_08C3BBB8, Void, (Game &game, Ptr<Object_08B8A03C> 
 
 // Destructor of the object at argument 0: destroys and frees the vector at +0x14, then the base part (vtable 0x08CD5E30,
 // holder at +0xC, 0x08A5BB5C).
-GT_FUNCTION(0x08C3BF2Cu, func_08C3BF2C, Word, (Game &game, Ptr<Object_08AB70A4> object)) {
+GT_FUNCTION(0x08C3BF2Cu, Class_08CD5E80_destroy, Word, (Game &game, Ptr<Object_08AB70A4> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C3BDF8_list> vector = object + 0x14u;
     object->f0 = methods_08CD5E80;

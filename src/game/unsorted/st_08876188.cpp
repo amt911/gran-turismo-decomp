@@ -36,7 +36,7 @@ using namespace st_08876188;
 // Destructor of the object at self (a0): first calls 0x08882854(word(self+0xC), word(self+8)), then, when the object
 // at self+0x10 is set, calls its vtable slot 0 with (object, word(self+0xC)); clears self+0xC and self+0x10 and stores
 // the base vtable 0x08CBF428 at self. Leaves v0 = 0x08CBF428.
-GT_FUNCTION(0x08882DC0u, func_08882DC0, Word, (Game &game, Ptr<Object_08881A4C> self)) {
+GT_FUNCTION(0x08882DC0u, Class_08CC1460_destroy, Word, (Game &game, Ptr<Object_08881A4C> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {31u, 8u}});
     const Ptr<Object_088737EC> first = self->fC;

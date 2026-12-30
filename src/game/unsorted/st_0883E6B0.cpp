@@ -111,7 +111,7 @@ GT_FUNCTION(0x0883F10Cu, MSpecDB_getCourseInRaceSet, Void, (Game &game, u32 targ
         gt_core_holder_destroy(game, &holder);
     }
     release_string_013(game.rt, game.ctx, word(game, name), scratch);
-    func_08931C38(game, &lookup);
+    Class_08CC67A8_destroy(game, &lookup);
 }
 
 // With a positive count, looks up the name given by the object in `*slot`; if found, puts its integer value in the holder `target`.
@@ -133,7 +133,7 @@ GT_FUNCTION(0x0883F1FCu, MSpecDB_getNumberOfLapsInRaceSet, Void, (Game &game, u3
         gt_core_holder_destroy(game, &holder);
     }
     release_string_013(game.rt, game.ctx, word(game, name), scratch);
-    func_08931C38(game, &lookup);
+    Class_08CC67A8_destroy(game, &lookup);
 }
 
 // With two or more arguments in `slots`, looks up the name from the first and puts in `target` the integer found for the second.
@@ -156,7 +156,7 @@ GT_FUNCTION(0x0883F2E8u, MSpecDB_getPrizeInRaceSet, Void, (Game &game, u32 targe
         gt_core_holder_destroy(game, &holder);
     }
     release_string_013(game.rt, game.ctx, word(game, name), scratch);
-    func_08931C38(game, &lookup);
+    Class_08CC67A8_destroy(game, &lookup);
 }
 
 // From level 3 on, finds the long id for `source` (its key and the two objects at +4 / +8) and, unless -1, boxes it into `target`.

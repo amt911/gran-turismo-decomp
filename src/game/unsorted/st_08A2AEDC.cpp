@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A2C754u, MDynRes_setFloat, Void, (Game &game, u32 result, s32 co
     adhoc_new_float_object(game, address_of(value), answer);
     if (result != address_of(value)) gt_core_holder_reset(game, result, value);
     gt_core_holder_destroy(game, &value);
-    func_08C1A2C4(game, &record);
+    Class_08CD1D40_destroy(game, &record);
 
     const u32 characters = text;
     release_string_088(game.rt, game.ctx, characters, frame.at(0u));
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A2C87Cu, MDynRes_setBool, Void, (Game &game, u32 result, s32 cou
     adhoc_new_integer_object(game, address_of(value), answer);
     if (result != address_of(value)) gt_core_holder_reset(game, result, value);
     gt_core_holder_destroy(game, &value);
-    func_08C19C60(game, &record);
+    Class_08CD0E18_destroy(game, &record);
 
     const u32 characters = text;
     release_string_088(game.rt, game.ctx, characters, frame.at(0u));
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A2C9A4u, MDynRes_setString, Void, (Game &game, u32 result, s32 c
         const u32 characters = text;
         release_string_088(game.rt, game.ctx, characters, frame.at(2u));
     }
-    func_08C1A2D4(game, &scratch);
+    Class_08CD1D88_destroy(game, &scratch);
     release_string_088(game.rt, game.ctx, second_text, frame.at(1u));
     release_string_088(game.rt, game.ctx, first_text, frame.at(0u));
 }
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08A2CB48u, MDynRes_importBlob, Void, (Game &game, u32 result, s32 
     GT_LOCAL(Object_08C1A254, first_parser, 0x28u);
     func_08C1A254(game, &first_parser, first_text);
     const Ptr<Object_0880D054_2> first = func_08C1A18C(game, pointer_cast<Object_08C1A18C>(&first_parser));
-    func_08C1A2E4(game, &first_parser);
+    Class_08CD1DA0_destroy(game, &first_parser);
 
     GT_LOCAL(u32, second_text, 0xCu);
     const u32 second_object = script_object_088(game.rt, game.ctx, arguments + 4u);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08A2CB48u, MDynRes_importBlob, Void, (Game &game, u32 result, s32 
     GT_LOCAL(Object_08C1A28C, second_parser, 0x10u);
     func_08C1A28C(game, &second_parser, second_text);
     const u32 second = func_08C1A1B8(game, pointer_cast<Object_08C1A1B8>(&second_parser));
-    func_08C1A2F4(game, &second_parser);
+    Class_08CD1DB8_destroy(game, &second_parser);
 
     if (first != 0u) {
         GT_LOCAL(u32, value, 4u);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08A2CCC8u, MDynRes_importFloat, Void, (Game &game, u32 result, s32
     GT_LOCAL(Object_08C1A39C, record, 0xCu);
     func_08C1A4B8(game, &record, text, amount);
     const float answer = func_08C1A13C(game, pointer_cast<Object_08C1A13C>(&record));
-    func_08C1A39C(game, &record);
+    Class_08CD1DD0_destroy(game, &record);
 
     GT_LOCAL(u32, value, 4u);
     adhoc_new_float_object(game, address_of(value), answer);
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08A2CDFCu, MDynRes_importBool, Void, (Game &game, u32 result, s32 
     GT_LOCAL(Object_08C1A348, record, 0xCu);
     func_08C1A538(game, &record, text, enabled);
     const u32 answer = func_08C19BEC(game, pointer_cast<Object_08C19BEC>(&record));
-    func_08C1A348(game, &record);
+    Class_08CD1DE8_destroy(game, &record);
 
     GT_LOCAL(u32, value, 4u);
     adhoc_new_integer_object(game, address_of(value), answer);
@@ -245,7 +245,7 @@ GT_FUNCTION(0x08A2CF30u, MDynRes_importString, Void, (Game &game, u32 result, s3
     GT_LOCAL(Object_08C1A21C, scratch, 0x10u);
     func_08C1A21C(game, &scratch, input);
     const u32 converted = func_08C1A0C4(game, pointer_cast<Object_08C1A0C4>(&scratch));
-    func_08C1A2D4(game, &scratch);
+    Class_08CD1D88_destroy(game, &scratch);
     if (converted != 0u) {
         GT_LOCAL(u32, text, 4u);
         GT_LOCAL(u32, value, 8u);

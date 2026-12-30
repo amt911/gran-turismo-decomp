@@ -288,7 +288,7 @@ GT_FUNCTION(0x08BE476Cu, func_08BE476C, Void, (Game &game, Ptr<Object_08BE476C> 
     if (holder == 0u && object != 0u) {
         func_08BE427C(game, object + 0x98u);
         func_08B28BE0(game);
-        func_08B2C3BC(game, address_of(object->f8));
+        Class_08CDA710_destroy(game, address_of(object->f8));
         const Ptr<Object_08BE476C_counted> counted = object->f4;
         if (counted != 0u) release(game, counted);
         operator_delete(game, object);

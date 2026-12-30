@@ -52,7 +52,7 @@ GT_FUNCTION(0x089FFDA0u, mCompositeActor_destroy, Word, (Game &game, Ptr<mCompos
         GT_FRAME(0x10u);
         object->f0 = methods_08CC73A8;
         object->f38 = methods_08CC7588;
-        func_089B8884(game, address_of(object->f78));
+        Class_08CCEF10_destroy(game, address_of(object->f78));
     }
     return func_08A101F8(game, pointer_cast<mActor>(object));
 }

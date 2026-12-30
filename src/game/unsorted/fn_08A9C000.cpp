@@ -775,13 +775,13 @@ GT_FUNCTION(0x08A9E848u, func_08A9E848, Word, (Game &game, Ptr<u32> self)) {
 }
 
 // func_08A9E848 with other constants:
-GT_FUNCTION(0x08A9E858u, func_08A9E858, Word, (Game &game, Ptr<Object_08A9E834> self)) {
+GT_FUNCTION(0x08A9E858u, Class_08CD4918_destroy, Word, (Game &game, Ptr<Object_08A9E834> self)) {
     constexpr u32 kVtable4918 = methods_08CD4918;
     self->f0 = kVtable4918;
     return kVtable4918;
 }
 
-GT_FUNCTION(0x08A9E868u, func_08A9E868, Void, (Game &game, Ptr<Object_08A9E834> self)) {
+GT_FUNCTION(0x08A9E868u, Class_08CD4918_destroy_and_free, Void, (Game &game, Ptr<Object_08A9E834> self)) {
     self->f0 = methods_08CD4918;
     operator_delete(game, self);
 }

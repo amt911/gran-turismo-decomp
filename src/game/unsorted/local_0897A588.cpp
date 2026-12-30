@@ -159,7 +159,7 @@ GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, Ptr<u32> container, P
         const Ptr<Object_089C9CE4_lock> lock = iterator;
         if (lock == 0u) (void)gt_core_null_object_check(game);
         call_pointer(game, lock->f0->f11C, {lock});
-        func_08985FE4(game, record);
+        Class_08CCE1A8_destroy(game, record);
     }
     if (settled == 0u) {
         GT_LOCAL(u32, fallback, 4u);

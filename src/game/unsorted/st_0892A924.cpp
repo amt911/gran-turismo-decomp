@@ -84,7 +84,7 @@ GT_FUNCTION(0x0892BB9Cu, func_0892BB9C, Void, (Game &game, Ptr<Object_0892B974> 
 
 // Destructor step of the object: sets its class table, hands the value at +0x260 to the owner at +0x264 (first virtual) and
 // clears both, then continues in 0x08B22550.
-GT_FUNCTION(0x0892BC60u, func_0892BC60, Word, (Game &game, Ptr<Object_0892B974> object)) {
+GT_FUNCTION(0x0892BC60u, Class_08CC6740_destroy, Word, (Game &game, Ptr<Object_0892B974> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CC6740;

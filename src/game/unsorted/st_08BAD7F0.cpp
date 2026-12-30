@@ -19,7 +19,7 @@ using namespace structured;
 
 // Destructor: sets the vtable at +0 to 0x08CC2F78, releases the shared pointers at +0x28, +0x20, +0x14 and +0xC, then
 // tail-calls the base destructor 0x08B64654(self).
-GT_FUNCTION(0x08BB017Cu, func_08BB017C, Void, (Game &game, Ptr<Object_088AFB34> self)) {
+GT_FUNCTION(0x08BB017Cu, Class_08CC2F78_destroy_and_free, Void, (Game &game, Ptr<Object_088AFB34> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08BA3C50_answer>(methods_08CC2F78);
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08BB017Cu, func_08BB017C, Void, (Game &game, Ptr<Object_088AFB34> 
 // Destructor: sets the vtable at +0 to 0x08CC2FC0, disposes the member at +0x58 (unless it is 0x08D75298, through
 // 0x08B60804(holder - 4, -1) and 0x08B93554(holder - 0xC, sp)), releases the shared pointers at +0x54, +0x4C, +0x3C and
 // +0x2C, releases the second count of the one at +0x24, sets vtable 0x08CC3000 and calls 0x08B64654(self) for the result.
-GT_FUNCTION(0x08BB0860u, func_08BB0860, Void, (Game &game, Ptr<Object_088B0418> self)) {
+GT_FUNCTION(0x08BB0860u, Class_08CC2FC0_destroy_and_free, Void, (Game &game, Ptr<Object_088B0418> self)) {
     GT_FRAME(0x20u);
     const u32 holder = self->f58;
     const u32 object = holder - 0xCu;

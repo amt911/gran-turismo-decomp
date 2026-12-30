@@ -65,22 +65,22 @@ GT_FUNCTION(0x0883B950u, func_0883B950, DoubleWord, (Game &game, Ptr<Object_0883
 }
 
 // Destructor (vtable 0x08CBF840).
-GT_FUNCTION(0x0886FAF8u, func_0886FAF8, Word, (Game &game, Ptr<Object_0886F824> object)) {
+GT_FUNCTION(0x0886FAF8u, Class_08CBF840_destroy, Word, (Game &game, Ptr<Object_0886F824> object)) {
     return destroy_owned(game, object, methods_08CBF840);
 }
 
 // Destructor (vtable 0x08CBF890).
-GT_FUNCTION(0x0886FE50u, func_0886FE50, Word, (Game &game, Ptr<Object_0886FDB0> object)) {
+GT_FUNCTION(0x0886FE50u, Class_08CBF890_destroy, Word, (Game &game, Ptr<Object_0886FDB0> object)) {
     return destroy_owned(game, object, methods_08CBF890);
 }
 
 // Destructor (vtable 0x08CBF8B8).
-GT_FUNCTION(0x0886FFFCu, func_0886FFFC, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x0886FFFCu, Class_08CBF8B8_destroy, Word, (Game &game, u32 object)) {
     return destroy_owned(game, object, methods_08CBF8B8);
 }
 
 // Destructor (vtable 0x08CBF8E0).
-GT_FUNCTION(0x088701A8u, func_088701A8, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x088701A8u, Class_08CBF8E0_destroy, Word, (Game &game, u32 object)) {
     return destroy_owned(game, object, methods_08CBF8E0);
 }
 

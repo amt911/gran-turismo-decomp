@@ -562,7 +562,7 @@ GT_FUNCTION(0x08A12790u, func_08A12790, Word, (Game &game, Ptr<Object_08A1256C> 
     return 1u;
 }
 
-GT_FUNCTION(0x08A12868u, func_08A12868, Word, (Game &game, Ptr<Object_08A1256C> self)) {
+GT_FUNCTION(0x08A12868u, Class_08CD03E0_destroy, Word, (Game &game, Ptr<Object_08A1256C> self)) {
     self->f0 = pointer_cast<Object_08A1256C_0>(methods_08CD03E0);
     {
         GT_FRAME(0x10u);
@@ -571,8 +571,8 @@ GT_FUNCTION(0x08A12868u, func_08A12868, Word, (Game &game, Ptr<Object_08A1256C> 
     return func_089E4C98(game, pointer_cast<Object_089E4AEC>(self));
 }
 
-// func_08A1289C(this): deleting destructor (vtable, func_08A1256C, func_089E4C98, 40 bytes freed).
-GT_FUNCTION(0x08A1289Cu, func_08A1289C, Void, (Game &game, Ptr<Object_08A1256C> self)) {
+// Class_08CD03E0_destroy_and_free(this): deleting destructor (vtable, func_08A1256C, func_089E4C98, 40 bytes freed).
+GT_FUNCTION(0x08A1289Cu, Class_08CD03E0_destroy_and_free, Void, (Game &game, Ptr<Object_08A1256C> self)) {
     constexpr u32 kVtable03E0 = methods_08CD03E0;
     self->f0 = kVtable03E0;
     {
@@ -1013,7 +1013,7 @@ GT_FUNCTION(0x08A13784u, func_08A13784, Void, (Game &game, Ptr<Object_08A12AE0> 
 // 0x08A13844 (a0 = the object): constructor-shaped - the vtable 0x08CD0418 at +0, 0x08ACF184(word(0x08CFFAAC), 0), the byte at
 // +0x41 set, then 0x08A1371C(this), the members at +0x10, +0x3C (through its word), this again, +0x240, +0x200, +0x178, +0x140,
 // +0xA0, +0x5C and +0x10 again each torn down, 0x089C16C8(this), and the tail call 0x08A5BC54(this, 0x7C0, 4).
-GT_FUNCTION(0x08A13844u, func_08A13844, Void, (Game &game, Ptr<Object_08A12AE0> self)) {
+GT_FUNCTION(0x08A13844u, Class_08CD0418_destroy_and_free, Void, (Game &game, Ptr<Object_08A12AE0> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_08A12AE0_0>(methods_08CD0418);
     func_08ACF184(game, g_08CFFAAC, 0u);
@@ -1022,12 +1022,12 @@ GT_FUNCTION(0x08A13844u, func_08A13844, Void, (Game &game, Ptr<Object_08A12AE0> 
     func_08B28C74(game, address_of(self->f10));
     func_08B1B99C(game, self->f10.f2C.f0);
     func_08A12AE0(game, self);
-    func_08ACEF04(game, address_of(self->f240));
+    Class_08CD6B28_destroy(game, address_of(self->f240));
     func_08B28BE0(game);
-    func_08A19DD4(game, self + 0x178u);
-    func_08A19DD4(game, self + 0x140u);
-    func_08B241A0(game, self + 0xA0u);
-    func_08C15D30(game, self + 0x5Cu);
+    Class_08CD0658_destroy(game, self + 0x178u);
+    Class_08CD0658_destroy(game, self + 0x140u);
+    Class_08CD9600_destroy(game, self + 0xA0u);
+    Class_08CD04A0_destroy(game, self + 0x5Cu);
     func_08B28BE0(game);
     func_089C16C8(game, pointer_cast<u32>(self));
     frame.close();

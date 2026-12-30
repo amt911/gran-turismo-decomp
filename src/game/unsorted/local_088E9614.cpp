@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A65844u, func_08A65844, Word, (Game &game, Ptr<Object_08A65844> 
 GT_FUNCTION(0x08AC64BCu, func_08AC64BC, Word, (Game &game, Ptr<Object_08AC64BC> self)) {
     GT_FRAME(0x10u);
     put_table(game, self, methods_08CD6690);
-    func_08B0C808(game, address_of(self->f8));
+    Class_08CD7B80_destroy(game, address_of(self->f8));
     return put_table(game, self, methods_08CD6718);
 }
 

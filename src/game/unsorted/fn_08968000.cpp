@@ -814,7 +814,7 @@ GT_FUNCTION(0x0896BA78u, func_0896BA78, Word, (Game &game)) {
 
 // 0x0896BABC (a0 = object): the destructor. Store the vtable 0x08CB92F8 and 0x08CB9530 at +0x38, func_08965B78 on
 // the word at +0x80, func_08968F98 on the word at +0xD0, then the object at +0xCC - 0xC is released when it is not the
-// table 0x08D74FD0 (exchange_and_add answers > 0, else String_free_block); release +0xA0, func_089B8884(+0x84),
+// table 0x08D74FD0 (exchange_and_add answers > 0, else String_free_block); release +0xA0, Class_08CCEF10_destroy(+0x84),
 // func_089BBAC8(a0), and free_memory(a0, 0xF0, 4). v0 = the last answer.
 GT_FUNCTION(0x0896BABCu, mWidget_destroy_and_free, Void, (Game &game, Ptr<mWidget> self)) {
     GT_FRAME(0x20u);
@@ -829,7 +829,7 @@ GT_FUNCTION(0x0896BABCu, mWidget_destroy_and_free, Void, (Game &game, Ptr<mWidge
         if (static_cast<s32>(code) <= 0) String_free_block(game, tail);
     }
     gt_core_holder_destroy(game, address_of(self->fA0));
-    func_089B8884(game, address_of(self->f84));
+    Class_08CCEF10_destroy(game, address_of(self->f84));
     func_089BBAC8(game, pointer_cast<mNode>(self));
     free_memory(game, self);
 }
@@ -850,7 +850,7 @@ GT_FUNCTION(0x0896BB6Cu, mWidget_destroy, Word, (Game &game, Ptr<mWidget> self))
         if (static_cast<s32>(status) <= 0) String_free_block(game, first);
     }
     gt_core_holder_destroy(game, address_of(self->fA0));
-    func_089B8884(game, address_of(self->f84));
+    Class_08CCEF10_destroy(game, address_of(self->f84));
     return func_089BBAC8(game, pointer_cast<mNode>(self));
 }
 

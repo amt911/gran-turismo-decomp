@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A4E634u, func_08A4E634, Void, (Game &game, Ptr<Object_08A4CDD8> 
     if ((flags & 0x1000u) != 0u) func_08B36358(game, pointer_cast<Object_08B36358>(&sink), text, value);
     else func_08A4E084(game, &sink, text, gt_libc_strlen(game, text));
     func_08A4E6F4(game, object, 0u, inverted);
-    func_08A4DF28(game, &sink);
+    Class_08CD1EF8_destroy(game, &sink);
 }
 
 } // namespace gt::game

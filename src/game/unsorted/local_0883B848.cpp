@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A56784u, func_08A56784, Void, (Game &game, Ptr<Object_08A54104_1
 
 // Destructor of `self`: stores its table word, releases the members and the two shared texts at +0x48 and +0x44, then finishes
 // with func_08A5BB5C and returns its result.
-GT_FUNCTION(0x08A9DEE4u, func_08A9DEE4, Word, (Game &game, Ptr<Object_08A9CEFC> self)) {
+GT_FUNCTION(0x08A9DEE4u, Class_08CD48C0_destroy, Word, (Game &game, Ptr<Object_08A9CEFC> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD48C0;
     func_08A9DCB0(game, 1u);

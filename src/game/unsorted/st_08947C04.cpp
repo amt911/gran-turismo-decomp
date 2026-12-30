@@ -108,7 +108,7 @@ GT_FUNCTION(0x0894CE2Cu, func_0894CE2C, Void, (Game &game, Ptr<Object_0894CE2C> 
 }
 
 // Sets the vtable at a0 to 0x08CC6818 and, with a member at a0+4, tail-calls 0x0894CE2C(a0, member).
-GT_FUNCTION(0x0894CEF8u, func_0894CEF8, Void, (Game &game, Ptr<World> self)) {
+GT_FUNCTION(0x0894CEF8u, Class_08CC6818_destroy, Void, (Game &game, Ptr<World> self)) {
     const Ptr<Object_08BDFFB0> member = self->f4;
     self->f0 = methods_08CC6818;
     if (member != 0u) func_0894CE2C(game, pointer_cast<Object_0894CE2C>(self));

@@ -25,7 +25,7 @@ namespace gt::game {
 using namespace structured;
 
 // Constructor-like initialiser: sets vtable 0x08CD2B38 at self, runs 0x08A64554(self), then tail-calls 0x08A5BB84(self, 0xC).
-GT_FUNCTION(0x08A64840u, func_08A64840, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08A64840u, Class_08CD2B38_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     {
         GT_FRAME(0x10u);
         *self = methods_08CD2B38;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A64B44u, func_08A64B44, Void, (Game &game, Ptr<Object_08A64AEC> 
 }
 
 // Sets vtable 0x08CD29A8 at self, destroys the members at self+0x18 and self+0xC, builds self+8, then sets vtable 0x08CD3638.
-GT_FUNCTION(0x08A65494u, func_08A65494, Word, (Game &game, Ptr<Object_08A62518> self)) {
+GT_FUNCTION(0x08A65494u, Class_08CD29A8_destroy, Word, (Game &game, Ptr<Object_08A62518> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD29A8;
     gt_core_holder_destroy(game, address_of(self->f18));
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A65494u, func_08A65494, Word, (Game &game, Ptr<Object_08A62518> 
 }
 
 // Sets vtable 0x08CD2A48 at self, builds self+0x18 and self+0x14, destroys self+8, then sets vtable 0x08CD3638.
-GT_FUNCTION(0x08A65894u, func_08A65894, Word, (Game &game, Ptr<Object_08A625E8> self)) {
+GT_FUNCTION(0x08A65894u, Class_08CD2A48_destroy, Word, (Game &game, Ptr<Object_08A625E8> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD2A48;
     Symbol_release(game, self + 0x18u);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A65894u, func_08A65894, Word, (Game &game, Ptr<Object_08A625E8> 
 }
 
 // Sets vtable 0x08CD2E08 at self, builds self+8, sets vtable 0x08CD3638, then tail-calls 0x08A5BB84(self, 0x14).
-GT_FUNCTION(0x08A66D24u, func_08A66D24, Void, (Game &game, Ptr<Object_08A61778> self)) {
+GT_FUNCTION(0x08A66D24u, Class_08CD2E08_destroy_and_free, Void, (Game &game, Ptr<Object_08A61778> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD2E08;

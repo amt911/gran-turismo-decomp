@@ -647,7 +647,7 @@ GT_FUNCTION(0x08BC7734u, func_08BC7734, Void, (Game &game, Ptr<Object_08BBD540> 
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08BC789Cu, func_08BC789C, Void, (Game &game, Ptr<Object_08BC207C> self)) {
+GT_FUNCTION(0x08BC789Cu, Class_08CC5258_destroy_and_free, Void, (Game &game, Ptr<Object_08BC207C> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08BC789C_shared> shared = self->f14;
