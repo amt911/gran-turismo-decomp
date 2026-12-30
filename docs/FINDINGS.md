@@ -5002,3 +5002,38 @@ The first explanation was another one, and also true: the hash of a texture that
 differed, not fewer. Rule: an explanation is tried by taking its cause away; if the difference stays, there is another one.
 
 Found: 2026-12-29 · tools/patches/lcs-recomp/0078-no-gaps-in-what-is-compared.patch, host/draw_log.hpp
+
+## A test whose graphics card says yes to everything proved nothing (2026-12-29)
+
+The strips of a model go to the graphics card in groups (patch 0080). The unit test passed and three routes gave the same 29,662 pictures as before, and none of the two meant anything: with
+lists nobody asked for a group, not once, and without them the card refused all 2,028,243, because one field of the transform had the PSP's kind of strip and not the card's. Each refusal
+prepared again what was left of its model, and the race never ended. The card of the test took whatever it was given.
+
+Later, with lights: the first sabotage (the lights of the first draw for ever) was not seen, since the light of the test never changed. And what looked like a wrong picture, 2,951 of them, was the
+same vertices in 656 draws and not 662: a draw that has just looked at the content of its texture says so, and the next one did not join it.
+
+Rules: something that stands in for a part refuses what the part refuses. "The same as before" counts only when a counter says that the new code ran. A measure of speed without a change
+is the first sign that it did not.
+
+Found: 2026-12-29 · host/tests/strip_groups_test.cpp, tools/patches/lcs-recomp/0080-groups-of-strips.patch
+
+## The graphics gate was not looking at what we changed (2026-12-29)
+
+`tools/gpu_gate.sh` compares what the card draws with the software renderer. Two things were wrong with it, and one hid the other:
+
+- It wrote no picture. SDL (2.32 over SDL 3) now gives Vulkan a window to present to with `SDL_VIDEODRIVER=offscreen`, so the pictures went there and none came back. It ended with
+  2, as it should. With `dummy` there is no such window and they come back (patch 0066).
+- Once repaired it passed, 79 of 79, and that said nothing: without `--decomp on` gt_play runs the recompiled code, which writes its lists in the PSP's memory whatever `Direct` says.
+
+Now it plays our code, the game says when it hands over its first picture without a list, and the gate fails when it should have and did not.
+Rule: a check of a new way of doing something has to show that the new way was used. Before a green result is believed, look for what only the new code can leave.
+
+Found: 2026-12-29 · tools/gpu_gate.sh, host/gt_kernel.cpp
+
+## What saves work in drawing hides draws from who looks at each one (2026-12-30)
+
+`GT_TEXTURE_DUMP` keeps the part of each texture that the game shows, from the vertices of every draw. The groups of strips (patch 0080) give the card all the strips after the first at
+once, without going through the reader's draw command, so with the graphics card the dump saw one strip of each group and left the rest of the texture transparent. No comparison of pictures
+sees it: the picture is right. Whoever adds a shortcut to `host/gt_ge_exec.cpp` has to look for what hangs from command `0x04`. The dump turns the groups off.
+
+Found: 2026-12-30 · host/gt_ge_exec.cpp, host/tests/direct_draw_test.cpp, before it reached main

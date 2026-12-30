@@ -31,7 +31,9 @@
 #include "vblank_pacer.hpp"
 #include "lcs_profile.hpp"
 #include "display_window.hpp"
+#include "draw/direct.hpp"
 #include "lcs_ge_exec.hpp"
+#include "lcs_render_config.hpp"
 #include "ge_renderer.hpp"
 #include "ge_gpu_backend.hpp"
 #include "lcs_audio_output.hpp"
@@ -86,6 +88,7 @@
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 namespace gt {
@@ -997,7 +1000,7 @@ std::uint32_t g_ge_last_list_address = 0u;
 // GT_FRAMESKIP=1 (gt_play's default): when the host is late, a frame's draws into the screen
 // framebuffers are not rasterized (render-to-texture draws are), so the game and its sound keep the
 // PSP's pace on a slow CPU; the window keeps showing the last complete image. At most
-// kMaxSkippedFrames in a row. Off in gt_native, whose frame dumps must show every frame.
+// kMaxSkippedFrames in a row. GT_FRAMESKIP=every:N leaves out one of each N, late or not, so that two runs can be compared. Off in gt_native, whose frame dumps must show every frame.
 bool frameskip_enabled() {
     static const bool enabled = [] {
         const char *text = std::getenv("GT_FRAMESKIP");
@@ -1038,6 +1041,14 @@ bool g_skip_frame = false;  // decided at each vblank wait, used by the lists en
 bool skip_next_frame() {
     constexpr unsigned kMaxSkippedFrames = 4u;  // vblank waits: GT makes two per refresh
     static unsigned in_a_row = 0u;
+    static const unsigned long every = [] {
+        const char *text = std::getenv("GT_FRAMESKIP");
+        return text != nullptr && std::strncmp(text, "every:", 6u) == 0 ? std::strtoul(text + 6, nullptr, 10) : 0ul;
+    }();
+    if (every != 0ul) {
+        static unsigned long asked = 0ul;
+        return ++asked % every == 0ul;
+    }
     if (!frameskip_enabled() || !g_host_late || in_a_row >= kMaxSkippedFrames) {
         in_a_row = 0u;
         return false;
@@ -1046,8 +1057,9 @@ bool skip_next_frame() {
     return true;
 }
 
+// `picture`: what the library wrote for that list, when it draws without lists.
 void execute_ge_list_frame(psprecomp::Runtime &rt, std::uint32_t list_address, std::uint64_t vblank,
-                           bool skip_screen_draws = false) {
+                           const gt::render::Picture *picture = nullptr, bool skip_screen_draws = false) {
     if (perf_log_enabled() && list_address != g_ge_last_list_address) {
         perf_ge_frames.fetch_add(1u);
         if (skip_screen_draws) perf_frames_skipped.fetch_add(1u);
@@ -1061,7 +1073,8 @@ void execute_ge_list_frame(psprecomp::Runtime &rt, std::uint32_t list_address, s
     ge_set_frameskip(skip_screen_draws, g_screen_buffers[0], g_screen_buffers[1]);
     const auto list_begin = std::chrono::steady_clock::now();
     const std::int64_t frame_log_list_us = gt::frame_log() != nullptr ? gt::frame_log_now_us() : 0;
-    execute_ge_list_rendered(rt.memory(), list_address);
+    if (picture != nullptr) execute_picture_rendered(rt.memory(), *picture);
+    else execute_ge_list_rendered(rt.memory(), list_address);
     if (gt::FrameLog *log = gt::frame_log())  // GT_FRAME_LOG: the GE worker's time on this list
         log->add_span({'L', frame_log_list_us, gt::frame_log_now_us(), 0});
     if (perf_log_enabled())
@@ -1387,9 +1400,15 @@ void install_gt_additions(psprecomp::Runtime &runtime) {
 // Draws a list of the game: here, or in the GE thread when there is one. A list of the vblank's own handler is only read.
 gt::host::Drawn draw(std::uint32_t list) {
     auto &rt = gt::host::console();
-    gt::trace_ge_list(rt.memory(), list, display_vblank_index);
-    gt::log_list(rt.memory(), list, display_vblank_index);
+    const auto picture = gt::draw::picture_of(list);
+    static bool said = false;
+    if (picture != nullptr && !std::exchange(said, true)) std::fprintf(stderr, "[ge] the first picture without a list of commands\n");  // tools/gpu_gate.sh looks for it
+    if (picture == nullptr) {
+        gt::trace_ge_list(rt.memory(), list, display_vblank_index);
+        gt::log_list(rt.memory(), list, display_vblank_index);
+    }
     const auto read = [&]() -> gt::host::Drawn {
+        if (picture != nullptr) return {true, 0u};  // `end_list` always writes its end, with the number 0
         const GeListPrescan scan = prescan_ge_list(rt.memory(), list);
         return {scan.finished, scan.finish_argument};
     };
@@ -1397,10 +1416,6 @@ gt::host::Drawn draw(std::uint32_t list) {
     cap_frame_rate(list);
     ge_worker_wait_idle(0);
     lcs_menu_enqueue();
-    if (!ge_async_enabled()) {
-        execute_ge_list_frame(rt, list, display_vblank_index);
-        return {rendered_list_finished(), rendered_finish_argument()};
-    }
     // One decision per frame (from one flip to the next): a frame whose lists straddle a vblank
     // wait is either drawn whole or skipped whole, never shown half drawn.
     static std::uint64_t decided_flips = ~std::uint64_t{0};
@@ -1409,8 +1424,12 @@ gt::host::Drawn draw(std::uint32_t list) {
         decided_flips = flips;
         skip = g_skip_frame;
     }
+    if (!ge_async_enabled()) {
+        execute_ge_list_frame(rt, list, display_vblank_index, picture.get(), skip);
+        return {rendered_list_finished(), rendered_finish_argument()};
+    }
     const gt::host::Drawn drawn = read();
-    ge_worker_submit([&rt, list, vblank = display_vblank_index, skipped = skip] { execute_ge_list_frame(rt, list, vblank, skipped); });
+    ge_worker_submit([&rt, list, picture, vblank = display_vblank_index, skipped = skip] { execute_ge_list_frame(rt, list, vblank, picture.get(), skipped); });
     return drawn;
 }
 
@@ -1418,6 +1437,9 @@ gt::host::Drawn draw(std::uint32_t list) {
 
 void install_profile(psprecomp::Runtime &runtime, std::uint32_t user_arena_start) {
     start_threads();
+    const char *reads_lists = gt::draw::who_reads_lists();
+    if (reads_lists != nullptr && rendering_direct()) std::fprintf(stderr, "[ge] %s reads the lists of commands: the game draws with them (Direct=false)\n", reads_lists);
+    gt::draw::use_direct(rendering_direct() && reads_lists == nullptr);
     lcs_menu_init(runtime);
 
     ThreadRecord module_thread{};

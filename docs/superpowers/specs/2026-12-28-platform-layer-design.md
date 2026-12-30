@@ -150,3 +150,14 @@ risk: several days. 4 and 5 are smaller. **It does not fit before the end of Dec
 - **Where the second backend goes:** `include/gt/render/*.hpp` has one inline function for each name, and today each calls `game::PspLists_…`. Step 3 changes what is inside.
 - 48 of the 149 give a result that somebody reads. The other hundred are `void`, so a second backend does not have to give what the PSP's one leaves in the register.
 - The numbers that the game passes (`enable(101)`, `set_light(…, 13, …)`) still have no names.
+
+## Results: step 3, drawing without lists (2026-12-30)
+
+| | |
+| --- | --- |
+| How | the library writes its commands in one place (`render::write`), and that place has two outputs: the list in memory, or a C++ object with the commands of the picture (`render::Picture`) that goes to the card as it is |
+| By default | with the graphics card and our code (`--decomp on`) no list is written. `[Rendering] Direct=false`, `GT_LIST_LOG` and `GT_GE_LOG` bring the lists back |
+| Models | the strips with one state go to the card in one group, kept while their bytes are the same; the ones with lights are worked out each time |
+| Speed | a race on the laptop, not held to the speed of the PSP: the drawing thread 34.5 s before and 28.4 s now, the whole race 46.3 s and 40.4 s (median of five). Nearly all of it is the groups of strips; the lists cost little |
+| Same picture | `race`, `garage`, `save_garage` and `perf_tt_newyork`: the card gets the same 45,277 pictures with lists and without, and before and after. Against the renderer in software, 1,005 of 1,005 pictures pass |
+| Put off | names for the state of a draw (task 5 of the plan). The models are still read in the format of the disc: `render::Mesh` was not needed |

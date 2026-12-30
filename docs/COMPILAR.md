@@ -141,6 +141,8 @@ el vblank de cada frame volcado (`[gpu-dump] frame N vblank V`); `GT_GE_LOG_DETA
 donde suelen esconderse las diferencias (tipo de vértice, luces, función de textura, mapeo, mezcla, test alfa/z).
 `GT_LIST_LOG=FICHERO` escribe una línea por cada lista que el juego manda a la gráfica, con un resumen de todas sus órdenes, para comparar dos
 ejecuciones; `GT_LIST_WORDS=N` añade las órdenes de la lista N, una por línea con su dirección.
+Con la tarjeta gráfica (`NativeGE=true`) el juego ya no escribe esas listas: `[Rendering] Direct=false` las vuelve a usar, y `GT_LIST_LOG` o `GT_GE_LOG` también,
+porque las leen (el programa lo dice al empezar). `GT_GE_NO_STRIP_GROUPS=1` da los modelos a la tarjeta tira a tira, para medir lo que se gana.
 `GT_DRAW_LOG=FICHERO` (solo `gt_play` con `NativeGE=true`) escribe una línea por imagen con lo que recibe la tarjeta gráfica: dibujos, vértices e índices, con un
 resumen de cada uno; `GT_DRAW_WORDS=N` añade la imagen N entera, campo a campo. Para comparar dos ejecuciones hay que dibujar en el hilo del juego
 (`LCS_GE_ASYNC=0`). Antes y después de un cambio: `GT_FORMS_CHANGE=1 GT_FORMS_PROGRAM=gt_play GT_FORMS_CHECKED=ANTES GT_FORMS_PLAIN=DESPUÉS tools/both_forms.sh`.
