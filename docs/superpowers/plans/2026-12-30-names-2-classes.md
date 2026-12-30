@@ -13,9 +13,10 @@ reach the structs through `config/types_by_hand.tsv` (`name`, `join`), which `to
 
 ## What was measured first (2026-12-30), and what it changes
 
-- **The 190 names of the game fit completely.** Each is registered with its name as text and its size (`ClassRecord_enlist`); the class itself is kept 0x14 bytes after the record; the place `0x24` of its method table
-  gives that class. All 190 have exactly one table, and the parent of 186 has a name too (`mRaceDisplayFace` < `mWidget` < … < `hObject`). Nine more classes of the same kind have no name.
-- Their tables hold 2,184 functions; 1,872 are in only one of them. 835 functions write one of these tables into an object: constructors and destructors.
+- **The game names 199 classes, not 190, and they fit completely.** Each is registered with its name as text and its size (`ClassRecord_enlist`); the class itself is kept 0x14 bytes after the record; the place `0x24` of its method table
+  gives that class; and the function that fills the class asks for its parent. All 199 have one table, and all but `hObject` a parent with a name (`mRaceDisplayFace` < `mWidget` < … < `hObject`). Read from the
+  program alone, the 198 parents are the ones that the running game has in memory. (The design said 190: nine are registered by code of another shape.)
+- The tables of the 190 hold 2,184 functions; 1,872 are in only one of them. 835 functions write one of these tables into an object: constructors and destructors.
 - In all, 1,678 tables are used by the sources; 9,139 functions are in only one table, so their class is known even when its name is not.
 - **The design expected that joining the structs of a class would leave "a few thousand" of the 21,569. It does not.** The methods of one table already share their struct nearly always: joining them removes about 150.
   Joining the structs of functions with the same shape removes 1,300 more. The rest are what one single function knows of an object (14,158 structs are used by one function, and 12,558 have one field), and the
@@ -45,9 +46,9 @@ reach the structs through `config/types_by_hand.tsv` (`name`, `join`), which `to
 **Interfaces:** `GameClass(table: int, name: str, parent: str, size: int, kind: str, evidence: str)`; `read_table(text) -> dict[int, GameClass]`; `table_text(table) -> str`;
 `of_the_game(program: Program) -> dict[int, GameClass]`, where `Program` gives the words of the code, the texts and the method tables.
 
-- [ ] Tests: six columns; a table twice, a name twice and an unknown kind are refused with the line; `table_text(read_table(t)) == t`; a small program made by hand with two classes, one the parent of the other.
-- [ ] See them fail, write it, see them pass.
-- [ ] `--write` puts the 190 in; `--check` compares. With the real ELF: 190 classes, only `hObject` without a parent or with one that has no name listed in the output. Commit.
+- [x] Tests: six columns; a table twice, a name twice and an unknown kind are refused with the line; `table_text(read_table(t)) == t`; a small program made by hand with two classes, one the parent of the other.
+- [x] See them fail, write it, see them pass.
+- [x] `--write` puts the 199 in; `--check` compares. With the real ELF: 199 classes, only `hObject` without a parent. Commit.
 
 ## Task 2: whose is each function
 
