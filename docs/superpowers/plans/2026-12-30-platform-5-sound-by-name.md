@@ -28,11 +28,11 @@ rest of the game calls them as `gt::sound::`. The songs (ATRAC3) and MP3 are cal
 
 ## Tasks
 
-- [ ] 1. `tools/render_names.py`: the table, the folder, the headers, the prefix and the namespace of a library come from one record (`Library`), with two of them: `render` and `sound`. Its tests run for
+- [x] 1. `tools/render_names.py`: the table, the folder, the headers, the prefix and the namespace of a library come from one record (`Library`), with two of them: `render` and `sound`. Its tests run for
   both; `--check` of the drawing gives what it gives today, and its headers do not change in one byte.
 - [ ] 2. `config/sound.tsv`: the functions of the library that the rest of the game calls, with the evidence `calls sas_set_key_on` or `read: ...`. A test compares each `calls` with the source.
-- [ ] 3. `--write`: names, headers in `include/gt/sound/` (`voices.hpp`, `echo.hpp`, `channels.hpp`), and the calls of the game. `tools.same_code`: all `same`.
-- [ ] 4. The library moves to `src/sound/`. `same_code` again.
+- [ ] 3. The library moves to `src/sound/`, one source for each header (the tool takes the header from the source). `tools.same_code`: all `same`.
+- [ ] 4. `--write`: names, headers in `include/gt/sound/` (`voices.hpp`, `echo.hpp`, `channels.hpp`), and the calls of the game. `tools.same_code`: all `same`.
 - [ ] 5. Playing: garage, race, saved game and the first film, before against after: sound, memory and files equal. Sabotage: `key_on` one voice further changes the sound, and only what depends on it.
 - [ ] 6. FACTS, ROADMAP, README; a verdict; the PR.
 

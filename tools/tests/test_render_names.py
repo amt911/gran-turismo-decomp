@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from tools.render_names import Function, commands_of, header, main, problems, read_library, read_table, rewrite, symbols, table_text
+from tools.render_names import SOUND, Function, bodies, calls_in, commands_of, header, main, problems, read_library, read_table, rewrite, symbols, table_text
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -162,3 +162,36 @@ def test_commands_go_out_through_one_place():
         if words:
             found[source.name] = len(words)
     assert found == left
+
+
+# The sound library of the game: the same tool with another record.
+
+KEY_ON = Function(0x08B83DE8, "key_on", "u32", "calls sas_set_key_on")
+PITCH = Function(0x08B83FA4, "set_pitch", "void", "calls sas_set_pitch")
+SOUND_TABLE = {f.address: f for f in (KEY_ON, PITCH)}
+SOUND_SOURCES = {"voices": "GT_FUNCTION(0x08B83DE8u, SoundLibrary_key_on, Word, (Game &game, u32 voice)) {\n    return platform::sas_set_key_on(game, kBlock, voice);\n}\n"
+                           "GT_FUNCTION(0x08B83FA4u, SoundLibrary_set_pitch, Void, (Game &game, u32 voice, u32 pitch)) {\n    platform::sas_set_pitch(game, kBlock, voice, pitch);\n}\n"}
+SOUND_LIBRARY = read_library(SOUND_SOURCES)
+
+
+def test_the_sound_library_has_its_own_folder_names_and_headers():
+    made = header("voices", "The voices.", SOUND_TABLE, SOUND_LIBRARY, SOUND)
+    assert "namespace gt::sound {" in made and "config/sound.tsv" in made and '#include "gt/functions/08B8.hpp"' in made and "render" not in made.replace("tools/render_names.py", "")
+    assert "inline u32 key_on(Game &game, u32 voice) { return game::SoundLibrary_key_on(game, voice); }" in made
+    text = '#include "gt/functions/08B8.hpp"\n\nvoid f(Game &game) { func_08B83DE8(game, 3u); func_08B58978(game, 0u, 0u); }\n'
+    assert rewrite(text, SOUND_TABLE, SOUND_LIBRARY, library_of=SOUND) == (
+        '#include "gt/sound/voices.hpp"\n\nvoid f(Game &game) { sound::key_on(game, 3u); func_08B58978(game, 0u, 0u); }\n')
+    assert symbols("", SOUND_TABLE, SOUND) == "SoundLibrary::key_on = 0x08B83DE8; // config/sound.tsv\nSoundLibrary::set_pitch = 0x08B83FA4; // config/sound.tsv\n"
+    assert table_text(SOUND_TABLE, SOUND).startswith("# The functions of the game's sound library") and read_table(table_text(SOUND_TABLE, SOUND)) == SOUND_TABLE
+
+
+def test_a_call_that_the_table_says_has_to_be_in_the_source():
+    calls = {a: calls_in(text) for text in SOUND_SOURCES.values() for a, text in bodies(text).items()}
+    assert calls == {0x08B83DE8: {"sas_set_key_on"}, 0x08B83FA4: {"sas_set_pitch"}}
+    assert problems(SOUND_TABLE, SOUND_LIBRARY, set(SOUND_TABLE), (), SOUND, calls) == []
+    wrong = {**SOUND_TABLE, KEY_ON.address: replace(KEY_ON, evidence="calls sas_set_key_off")}
+    assert problems(wrong, SOUND_LIBRARY, set(wrong), (), SOUND, calls) == ["key_on: its source does not call sas_set_key_off"]
+    nothing = {**SOUND_TABLE, KEY_ON.address: replace(KEY_ON, evidence="calls")}
+    assert problems(nothing, SOUND_LIBRARY, set(nothing), (), SOUND, calls) == ["key_on: the evidence is `calls FUNCTION...` or `read: ...`"]
+    drawing = {**SOUND_TABLE, KEY_ON.address: replace(KEY_ON, evidence="writes ScissorStart")}
+    assert problems(drawing, SOUND_LIBRARY, set(drawing), {"ScissorStart"}, SOUND, calls) == ["key_on: the evidence is `calls FUNCTION...` or `read: ...`"]
