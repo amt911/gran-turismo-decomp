@@ -36,9 +36,10 @@ std::map<u32, std::function<void(psprecomp::AllegrexContext &)>> functions;
 std::string happened;
 
 void a_function(psprecomp::Runtime &, psprecomp::AllegrexContext &ctx) {
-    const auto work = functions.at(ctx.pc);  // a copy: the thread may be forgotten in the middle
+    const u32 at = ctx.pc;
+    const auto work = functions.at(at);  // a copy: the thread may be forgotten in the middle
     work(ctx);
-    ctx.pc = ctx.gpr[31];
+    if (ctx.pc == at) ctx.pc = ctx.gpr[31];  // else it jumped to another one
 }
 u32 function(psprecomp::Runtime &rt, std::function<void(psprecomp::AllegrexContext &)> work) {
     const u32 at = kCode + 16u * static_cast<u32>(functions.size());
@@ -302,6 +303,28 @@ void time_goes_on() {
         for (int n = 0; n < 19; ++n) host::signal_semaphore(gate, 1), gt::count_call(rt, *gt::call_place.registers);
         check(virtual_time_us - before == 19u, "nineteen times there and back, four calls each: " + std::to_string(virtual_time_us - before));
         host::signal_semaphore(gate, 1);
+    });
+    game([](auto &rt) {  // two of the same number that pause in turns: two calls each. What is called for a list that was drawn is two more, and its return
+        const u32 drawn = function(rt, [](psprecomp::AllegrexContext &) {});
+        started(rt, 32u, [] {
+            for (int n = 0; n < 20; ++n) host::delay_thread(0u), gt::count_call(host::console(), *gt::call_place.registers);
+        });
+        const std::uint64_t before = virtual_time_us;
+        for (int n = 0; n < 20; ++n) call_after_drawing(drawn, 0u, 0u), host::delay_thread(0u), gt::count_call(rt, *gt::call_place.registers);
+        check(virtual_time_us - before == 30u, "twenty times six calls: " + std::to_string(virtual_time_us - before));
+    });
+    game([](auto &rt) {  // a function that waits and then jumps to another one: the change of turn four, the wait's own function and the other one, and once more between them
+        const u32 other = function(rt, [](psprecomp::AllegrexContext &) {});
+        const u32 jumps = function(rt, [other](psprecomp::AllegrexContext &ctx) {
+            host::delay_thread(0u), gt::count_call(host::console(), ctx);
+            ctx.pc = other;
+        });
+        started(rt, 32u, [] {
+            for (int n = 0; n < 20; ++n) host::delay_thread(0u), gt::count_call(host::console(), *gt::call_place.registers);
+        });
+        const std::uint64_t before = virtual_time_us;
+        for (int n = 0; n < 20; ++n) (void)gt::call_guest(rt, *gt::call_place.registers, jumps, {});
+        check(virtual_time_us - before == 35u, "twenty times seven calls: " + std::to_string(virtual_time_us - before));
     });
     set_tick(0u);
     stop_after(0.02);

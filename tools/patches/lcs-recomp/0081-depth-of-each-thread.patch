@@ -1,6 +1,6 @@
 --- a/include/psprecomp/runtime.hpp
 +++ b/include/psprecomp/runtime.hpp
-@@ -99,6 +99,13 @@
+@@ -99,6 +99,15 @@
      // GT patch 0050: the scheduler boundary the dispatcher runs after each outer dispatch (virtual time, preemption,
      // the wall-clock limit), for a host loop that dispatches guest code itself. False when it switched PSP threads.
      bool dispatch_boundary(AllegrexContext &ctx) { return account_dispatch_work(ctx, true); }
@@ -11,6 +11,8 @@
 +        chain_depth_ = depth;
 +        return before;
 +    }
++    // After a change of turn the calls inside each other are given up until this says that the host goes on with the code where it was.
++    void chain_again() noexcept { chain_context_invalidated_ = false; }
      void register_hle(std::string library, std::uint32_t nid, HleFunction function);
      [[nodiscard]] bool has_function(std::uint32_t address) const;
      [[nodiscard]] std::size_t function_count() const noexcept;

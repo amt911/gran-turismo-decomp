@@ -38,6 +38,9 @@ std::chrono::steady_clock::time_point began;
 constexpr int kFromAnAnswer = 2, kFromTheLoop = 1, kFromACall = 1;
 int calls_to_count = 0;
 int left_if_a_tick_gives = kFromACall;
+// The turn was lost (turn_lost_in_count) at the call that the console makes in the game or at its return: the turn that the thread gives
+// next counts one call and not two, as the console did when it went on with the thread from outside of all its calls.
+bool lost_around_a_call = false;
 bool arriving = false;
 
 // ---- A thread that reads the disc goes on when the one that got its turn has had it.
@@ -146,22 +149,21 @@ Gave give_turn(const std::string &reason, int counted, bool reads = false) {
     auto &runtime = host::console();
     if (!arriving) turn_is_over(mine);
     if (reads) reading.push_back({mine, next});
-    // The recompiled code gives up its calls when it sees that the thread changed. It did not: its calls are on this stack.
+    // Recompiled code that sees that the thread changed gives up its calls, and call_guest goes on with it where it was. It could stay, now that its calls are on this
+    // stack, but that is one more call that the clock has always counted.
     const CallPlace place = call_place;
-    const std::uint64_t changes = psprecomp::g_runtime_thread_switch_generation_fast;
     const u32 chained = runtime.exchange_chain_depth(0u);
     calls_to_count = counted;
     turns::give(next);
     call_place = place;
-    psprecomp::g_runtime_thread_switch_generation_fast = changes;
     (void)runtime.exchange_chain_depth(chained);
     arrive();
     return Gave::ToAnother;
 }
 
 // For an answer of the console: who called it does not count the call again.
-Gave give_turn_from_answer(const std::string &reason, bool reads = false) {
-    const Gave gave = give_turn(reason, kFromAnAnswer, reads);
+Gave give_turn_from_answer(const std::string &reason, bool reads = false, int counted = kFromAnAnswer) {
+    const Gave gave = give_turn(reason, counted, reads);
     if (gave == Gave::ToAnother) call_counted = true;
     return gave;
 }
@@ -174,24 +176,24 @@ bool in_a_case() {
     return true;
 }
 
-Gave wait_for(ThreadState as, const std::string &reason) {
+Gave wait_for(ThreadState as, const std::string &reason, int counted = kFromAnAnswer) {
     auto &runtime = host::console();
     if (runtime.stopped()) throw GuestStopped{};
     ThreadRecord &thread = running();
     thread.state = as;
     thread.waits_for = reason;
-    const Gave gave = give_turn_from_answer(reason);
+    const Gave gave = give_turn_from_answer(reason, false, counted);
     if (gave == Gave::ToNobody) runtime.stop("PSP scheduler deadlock while waiting for " + reason);
     return gave;
 }
 
-Gave pause_for(u32 microseconds, u32 answer, const std::string &reason) {
+Gave pause_for(u32 microseconds, u32 answer, const std::string &reason, int counted = kFromAnAnswer) {
     check_time_limit(0x100u);
     ThreadRecord &thread = running();
     thread.answer = answer;
     thread.delay_until_us = virtual_time_us + microseconds;
     thread.delay_sequence = thread_table.next_delay_sequence++;
-    return wait_for(ThreadState::Delayed, reason);
+    return wait_for(ThreadState::Delayed, reason, counted);
 }
 
 // The end of so many calls: the clock goes on, who has waited enough is ready, and who goes before the one that runs has the turn.
@@ -202,7 +204,7 @@ void tick(psprecomp::Runtime &runtime, psprecomp::AllegrexContext &) {
     check_time_limit(0x1000u);
     if (runtime.stopped() || !outranked()) return;
     ready(thread_table.current_uid);
-    (void)give_turn("timer-preempt", left_if_a_tick_gives);
+    if (give_turn("timer-preempt", std::exchange(counted_from_outside, false) ? 0 : left_if_a_tick_gives) == Gave::ToAnother) turn_lost_in_count = true;
 }
 
 // ---- What the console calls in the game
@@ -262,7 +264,8 @@ std::pair<u32, const SubInterruptRecord *> vblank_function(u32 first) {
             try {
                 function(runtime, registers);
             } catch (const JumpedOut &jump) {
-                registers = jump.registers;
+                registers = jump.registers;  // counted already
+                continue;
             } catch (const psprecomp::Error &error) {
                 throw psprecomp::Error(std::string(error.what()) + " in the thread " + running().name + ", in what it called at " + psprecomp::hex32(at) + " (pc=" +
                                        psprecomp::hex32(registers.pc) + ", sp=" + psprecomp::hex32(registers.gpr[29]) + ", ra=" + psprecomp::hex32(registers.gpr[31]) + ")");
@@ -376,21 +379,22 @@ void threads::pause_and_hear(u32 microseconds) {
     if (in_a_case()) return;
     auto &runtime = host::console();
     const s32 mine = thread_table.current_uid;
+    int counted = kFromAnAnswer;
     if (const auto heard = after_drawing.find(mine); heard != after_drawing.end() && !heard->second.empty() && !in_handler()) {
         const AfterDrawing call = heard->second.front();
         heard->second.pop_front();
-        call_game(Handler::Drawing, call.function, {call.number, call.argument});
+        if (call_game(Handler::Drawing, call.function, {call.number, call.argument}); lost_around_a_call) counted = kFromTheLoop;
     }
     // The functions of the vblank run once in each one, on the first wait that ends at it. A longer pause does not take them with it, or every vblank before its
     // end would go without them and the counter of pictures would stop (docs/FINDINGS.md, 2026-10-22).
     const std::uint64_t ends_at = (virtual_time_us + microseconds) / kVblankPeriodUs;
     auto [slot, function] = vblank_function(0u);
     if (ends_at != virtual_time_us / kVblankPeriodUs + 1u || (last_vblank_heard && ends_at <= *last_vblank_heard) || function == nullptr || in_handler()) {
-        (void)pause_for(microseconds, 0u, "delay");
+        (void)pause_for(microseconds, 0u, "delay", counted);
         return;
     }
     last_vblank_heard = ends_at;
-    if (pause_for(microseconds, 0u, "vblank-interrupt") != Gave::ToAnother) count_call(runtime, *call_place.registers);
+    if (pause_for(microseconds, 0u, "vblank-interrupt", counted) != Gave::ToAnother) count_call(runtime, *call_place.registers);
     call_counted = false;
     while (function != nullptr && !runtime.stopped()) {
         call_game(Handler::Vblank, function->handler, {slot, function->argument});
@@ -402,10 +406,20 @@ void threads::pause_and_hear(u32 microseconds) {
 u32 threads::call_game(Handler as, u32 function, std::initializer_list<u32> arguments) {
     if (in_a_case()) return 0u;
     const s32 mine = thread_table.current_uid;
+    turn_lost_in_count = false;
     if (as != Handler::Vblank) count_call(host::console(), *call_place.registers);  // the call of the console; the vblank comes after a wait, which counts it
+    const bool lost_before = std::exchange(turn_lost_in_count, false);
+    const std::uint64_t changes = psprecomp::runtime_thread_switch_generation();
     psprecomp::AllegrexContext registers = *call_place.registers;
     running().handler = as;
+    called_from_outside = as == Handler::Vblank;
     const u32 result = call_guest_with(host::console(), registers, function, {arguments.begin(), arguments.size()}, {}).v0;
+    lost_around_a_call = lost_before || turn_lost_in_count;
+    if (as != Handler::Vblank && !lost_around_a_call && !psprecomp::runtime_thread_switch_generation_matches(changes)) {  // as call_guest
+        lost_around_a_call = counted_from_outside = true;
+        count_call(host::console(), *call_place.registers);
+        counted_from_outside = false;
+    }
     running().handler = Handler::None;
     turn_is_over(mine);
     go_on_after_reading();

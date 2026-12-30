@@ -26,10 +26,15 @@ struct Inside {
 
 CallPlace call_place;
 bool call_counted = false;
+bool turn_lost_in_count = false;
+bool counted_from_outside = false;
+bool called_from_outside = false;
 
 void count_call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    turn_lost_in_count = false;
     if (std::exchange(call_counted, false)) return;
     (void)rt.dispatch_boundary(ctx);
+    rt.chain_again();
 }
 
 GuestResult call_guest_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &caller, std::uint32_t address,
@@ -45,6 +50,8 @@ GuestResult call_guest_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
     }
     const Inside inside(ctx);
     const std::uint32_t depth = call_place.depth;
+    const std::uint64_t changes = psprecomp::runtime_thread_switch_generation();
+    bool outside = std::exchange(called_from_outside, false);
     const std::uint32_t sentinel = kernel_isolated() ? kCallReturnSentinel : kCallReturns + 4u * depth;
     ctx.gpr[31] = sentinel;
     ctx.pc = address;
@@ -63,12 +70,23 @@ GuestResult call_guest_with(psprecomp::Runtime &rt, psprecomp::AllegrexContext &
             function(rt, ctx);
         } catch (const JumpedOut &jump) {
             if (jump.depth != depth) throw;
-            ctx = jump.registers;
+            ctx = jump.registers;  // it returned, and that was counted where it was seen
+            continue;
         }
         ctx.gpr[0] = 0u;
         if (kernel_isolation_broken()) return {};  // a harness case gave up; its result is discarded
         if (rt.stopped()) return {};  // the callee stopped the runtime: this call ends, the next one throws
+        counted_from_outside = outside;
         count_call(rt, ctx);
+        counted_from_outside = false;
+        // The callee goes on somewhere else (a jump to another function, a longjmp) after the turn changed inside it. The clock has always counted that twice: the
+        // console went on with such a thread from outside of all its calls, until this one returns.
+        if (ctx.pc == sentinel || outside || psprecomp::runtime_thread_switch_generation_matches(changes)) continue;
+        outside = true;
+        if (turn_lost_in_count) continue;
+        counted_from_outside = true;
+        count_call(rt, ctx);
+        counted_from_outside = false;
     }
     // The callee's VFPU state reaches the caller: no calling convention saves the VFPU, and GT's graphics library
     // leaves matrices there for later calls (a decompiled caller lost them before, unseen until the harness

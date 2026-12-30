@@ -25,7 +25,10 @@ extern CallPlace call_place;
 
 // After each call: the console's clock goes on, and a thread that goes before this one may run.
 void count_call(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx);
+extern bool counted_from_outside;  // the call that is counted now goes on from outside of the thread's calls (call_guest)
+extern bool called_from_outside;   // and so does the next call by address, when it returns
 extern bool call_counted;  // the next one is counted already
+extern bool turn_lost_in_count;  // the last one cost this thread the turn
 
 // Runs the guest function at `address` as a nested call and returns its v0. Arguments go in
 // a0-a3, t0-t3 (EABI); the callee's stack frame goes below the caller's sp. Everything else starts
