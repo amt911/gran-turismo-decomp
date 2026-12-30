@@ -113,7 +113,7 @@ GT_FUNCTION(0x08830D6Cu, MOrganizer_reloadCourse, Void, (Game &game, u32 destina
     if (count <= 0) return;
     const Ptr<Object_0885E9B8> context = script_context_010(game.rt, game.ctx, frame.at(8u), source);
     const u32 probe = checked_object_010(game.rt, game.ctx, pointer);
-    const u32 string_class = func_08A6BF34(game);
+    const u32 string_class = hString_the_class(game);
     const bool is_string = gt_game_isInstanceOf(game, probe, string_class) != 0u;
     const u32 object = checked_object_010(game.rt, game.ctx, pointer);
     u32 low = 0u;
@@ -216,7 +216,7 @@ GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 source, s32 
     if (count >= 2) {
         const u32 second = list->f4.f0;
         if (second == 0u) gt_core_null_object_check(game);
-        const u32 wanted_class = func_088292D0(game);
+        const u32 wanted_class = mOrganizer_the_class(game);
         if (gt_game_isInstanceOf(game, second, wanted_class) != 0u) {
             func_088297A8(game, &local_8, address_of(list->f4));
             const u32 current = local_0;
@@ -240,7 +240,7 @@ GT_FUNCTION(0x088357A0u, func_088357A0, Word, (Game &game, Ptr<Object_08808D54> 
     call_address(game, method, {object, frame.at(4u)});
     release_string_010(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
 
-    const Ptr<Object_08808D54> found = func_08A0F03C(game);
+    const Ptr<Object_08808D54> found = mActor_the_class(game);
     if (found != 0u) gt_core_object_retain_weak(game, found);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

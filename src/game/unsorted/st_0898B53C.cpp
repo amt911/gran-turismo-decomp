@@ -89,7 +89,7 @@ static u32 float_attribute_060(Game &game, u32 destination, u32 context, u32 mod
 
 // Script accessor of a string attribute of the object 0x089896CC finds. a0 = result holder, a2 = mode (0 reads +0x120 into a0,
 // 1 sets +0x120 and the flag +0x1B4 from the script value *a3), a3 = pointer to the value.
-GT_FUNCTION(0x0898B53Cu, func_0898B53C, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898B53C_3> source_cell)) {
+GT_FUNCTION(0x0898B53Cu, mTextFace_font, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898B53C_3> source_cell)) {
     GT_FRAME(0x40u);
     if (mode == 0u) {
         GT_LOCAL(u32, object_holder, 0xCu);
@@ -120,7 +120,7 @@ GT_FUNCTION(0x0898B53Cu, func_0898B53C, Word, (Game &game, u32 destination, u32 
 
 // Script accessor of an optional integer (flag at +0x128, value at +0x12C) of the object 0x089896CC finds. a0 = result holder,
 // a2 = mode (0 reads it, -1 when unset; 1 sets it from the script value *a3, a negative one unsets it), a3 = pointer to the value.
-GT_FUNCTION(0x0898BDB4u, func_0898BDB4, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898BDB4_3> source_cell)) {
+GT_FUNCTION(0x0898BDB4u, mTextFace_align, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898BDB4_3> source_cell)) {
     GT_FRAME(0x30u);
     if (mode != 0u) {
         if (mode != 1u) return 1u;
@@ -166,28 +166,28 @@ GT_FUNCTION(0x0898BDB4u, func_0898BDB4, Word, (Game &game, u32 destination, u32 
 }
 
 // Script accessor of the float attribute at +0x1AC. a0 = result holder, a2 = mode (0 get, 1 set), a3 = pointer to the value.
-GT_FUNCTION(0x0898C258u, func_0898C258, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898C258_3> source_cell)) {
+GT_FUNCTION(0x0898C258u, mTextFace_current_scale_x, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898C258_3> source_cell)) {
     return float_attribute_060(game, destination, context, mode, source_cell, 0x1ACu);
 }
 
 // Script accessor of the float attribute at +0x1B0. a0 = result holder, a2 = mode (0 get, 1 set), a3 = pointer to the value.
-GT_FUNCTION(0x0898C34Cu, func_0898C34C, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898C258_3> source_cell)) {
+GT_FUNCTION(0x0898C34Cu, mTextFace_current_scale_y, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898C258_3> source_cell)) {
     return float_attribute_060(game, destination, context, mode, source_cell, 0x1B0u);
 }
 
 // Script accessor of the float attribute at +0x138. a0 = result holder, a2 = mode (0 get, 1 set), a3 = pointer to the value.
-GT_FUNCTION(0x0898C630u, func_0898C630, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898C258_3> source_cell)) {
+GT_FUNCTION(0x0898C630u, mTextFace_shadow_value, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898C258_3> source_cell)) {
     return float_attribute_060(game, destination, context, mode, source_cell, 0x138u);
 }
 
 // Script accessor of the float attribute at +0x160. a0 = result holder, a2 = mode (0 get, 1 set), a3 = pointer to the value.
-GT_FUNCTION(0x0898C948u, func_0898C948, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898C258_3> source_cell)) {
+GT_FUNCTION(0x0898C948u, mTextFace_outline_value, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898C258_3> source_cell)) {
     return float_attribute_060(game, destination, context, mode, source_cell, 0x160u);
 }
 
 // Script accessor of a float computed by 0x089833AC from the object's part at +0xF0. a0 = result holder, a2 = mode (0 get;
 // 1 only calls virtual +0x54 of the value *a3 and stores nothing), a3 = pointer to the value.
-GT_FUNCTION(0x0898CC60u, func_0898CC60, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898CC60_3> source_cell)) {
+GT_FUNCTION(0x0898CC60u, mTextFace_line_height, Word, (Game &game, u32 destination, u32 context, u32 mode, Ptr<Object_0898CC60_3> source_cell)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, object_holder, 4u);
@@ -215,7 +215,7 @@ GT_FUNCTION(0x0898CC60u, func_0898CC60, Word, (Game &game, u32 destination, u32 
 
 // Destructor of the object in a0: releases its strings at +0x1F4 and +0x120, the holder at +0x1E0 and the vectors at +0x1D4
 // and +0x1BC, then destroys the part at +0xF0 and the base.
-GT_FUNCTION(0x0898D6D8u, func_0898D6D8, Word, (Game &game, Ptr<Object_08969B48> object)) {
+GT_FUNCTION(0x0898D6D8u, mTextFace_destroy, Word, (Game &game, Ptr<Object_08969B48> object)) {
     GT_FRAME(0x30u);
     const u32 title = object->f1F4;
     object->f0 = methods_08CBC030;
@@ -290,9 +290,9 @@ GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<mTextBoxFace> log
 
 // Copy assignment of the log in a0 from the one in a1: the base, the part at +0x130, the ring of 128 strings (+0x228) with their
 // heights (+0x428) and the layout fields from +0x4A8 to +0x4C0. A null source copies only what 0x08995138 does.
-GT_FUNCTION(0x0898DF5Cu, func_0898DF5C, Void, (Game &game, Ptr<mTextBoxFace> log, Ptr<Object_0896E9F4_1> other)) {
+GT_FUNCTION(0x0898DF5Cu, mTextBoxFace_copy_from, Void, (Game &game, Ptr<mTextBoxFace> log, Ptr<Object_0896E9F4_1> other)) {
     GT_FRAME(0x30u);
-    func_08995138(game, pointer_cast<mScrollRange>(log), other);
+    mScrollRange_copy_from(game, pointer_cast<mScrollRange>(log), other);
     if (other == 0u) return;
     func_0898449C(game, log + 0x130u, other + 0x130u);
     const u32 begin = other->f220;

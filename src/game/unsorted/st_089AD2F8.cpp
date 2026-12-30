@@ -116,7 +116,7 @@ GT_FUNCTION(0x089AD2F8u, func_089AD2F8, Void, (Game &game, Ptr<Object_08809BB0_1
 
 // a0 = output, a2 = selector, a3 = pointer to the source object: selector > 0 stores the source's virtual slot 0x3C at
 // +0x248 of the object 0x089BEE4C looks up; otherwise builds the output from that object's +0x248.
-GT_FUNCTION(0x089C0450u, func_089C0450, Void, (Game &game, u32 out, u32 source, s32 selector, Ptr<Object_089C0450_3> source_holder)) {
+GT_FUNCTION(0x089C0450u, mMovieFace_audio_track, Void, (Game &game, u32 out, u32 source, s32 selector, Ptr<Object_089C0450_3> source_holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_8, 8u);

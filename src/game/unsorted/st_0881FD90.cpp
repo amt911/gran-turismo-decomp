@@ -126,7 +126,7 @@ GT_FUNCTION(0x0882C16Cu, func_0882C16C, Word, (Game &game, Ptr<mOrganizer> objec
 
 // Same initialisation as 0x0882C16C (vtable 0x08CBBBC0, +0x14 cleared, entry at +0x1C released through its vtable slot 0),
 // then tail-calls 0x08A2A4B0(object).
-GT_FUNCTION(0x0882C1D0u, func_0882C1D0, Word, (Game &game, Ptr<mOrganizer> object)) {
+GT_FUNCTION(0x0882C1D0u, mOrganizer_destroy, Word, (Game &game, Ptr<mOrganizer> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CBBBC0;

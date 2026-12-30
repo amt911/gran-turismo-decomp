@@ -85,24 +85,24 @@ GT_FUNCTION(0x089CC7A8u, func_089CC7A8, Void, (Game &game, Ptr<Object_089CC7A8> 
     gt_libc_page_heap_heap_unlock(game, kLock);
 }
 
-GT_FUNCTION(0x089CC898u, func_089CC898, Word, (Game &game)) {
+GT_FUNCTION(0x089CC898u, mListBox_the_class, Word, (Game &game)) {
     return g_08CF4F8C;
 }
 
-GT_FUNCTION(0x089CC8A4u, func_089CC8A4, Word, (Game &game)) {
+GT_FUNCTION(0x089CC8A4u, mListBox_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF4F8C = result;
     return result;
 }
 
-GT_FUNCTION(0x089CC8C8u, func_089CC8C8, Word, (Game &game)) {
+GT_FUNCTION(0x089CC8C8u, mListBox_forget_class, Word, (Game &game)) {
     g_08CF4F8C = 0u;
     return ((data_08CFCF8C) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089CC8D4u, func_089CC8D4, Word, (Game &game)) {
-    return func_089CC898(game);
+    return mListBox_the_class(game);
 }
 
 GT_FUNCTION(0x089CC8DCu, func_089CC8DC, Void, (Game &game, u32 self, Ptr<Object_089CC8DC_1> object)) {
@@ -670,7 +670,7 @@ GT_FUNCTION(0x089CFE68u, func_089CFE68, Void, (Game &game, Ptr<Object_0896E9F4_1
         put(game, frame.at(0x2Cu), 0u);
         put(game, frame.at(0x30u), frame.at(0x28u));
         put(game, frame.at(0x34u), frame.at(0x28u));
-        const u32 key = func_089B9E60(game);
+        const u32 key = mNodeEvent_the_class(game);
         local_0 = key;
         const Ptr<Object_08B5F174> node = func_08BF9104(game, frame.at(0x24u), address_of(local_0));
         Ptr<Object_08B5F174> entry = node;

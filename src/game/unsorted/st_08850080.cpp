@@ -89,7 +89,7 @@ GT_FUNCTION(0x08850080u, adhoc_init_04B808_getSettingInfoRacingModify, Word, (Ga
 
 // Accessor of the halfword at +0x118 of a block: with count > 0 it is set from the virtual +0x3C of the object held at a3,
 // otherwise it is boxed as an integer object into the holder a0. a1 is what the block is found from.
-GT_FUNCTION(0x088536DCu, func_088536DC, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_088536DC_3> holder)) {
+GT_FUNCTION(0x088536DCu, mCarParameter_Gear8th, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_088536DC_3> holder)) {
     u32 result = 0u;
     const bool write = signed_of(count) > 0;
     GT_FRAME(0x20u);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x088536DCu, func_088536DC, Word, (Game &game, u32 text, u32 source,
 
 // Accessor of the halfword at +0x11C of a block: with count > 0 it is set from the virtual +0x3C of the object held at a3,
 // otherwise it is boxed as an integer object into the holder a0. a1 is what the block is found from.
-GT_FUNCTION(0x088538E4u, func_088538E4, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_088538E4_3> holder)) {
+GT_FUNCTION(0x088538E4u, mCarParameter_Gear10th, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_088538E4_3> holder)) {
     u32 result = 0u;
     const bool write = signed_of(count) > 0;
     GT_FRAME(0x20u);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08857E1Cu, func_08857E1C, Void, (Game &game, Ptr<Object_0881B068> 
 
 // Destructor of the object a0 (vtable 0x08CBD128): releases the member at +0x18 through its first virtual function, runs
 // the base destructor and frees the block through 0x08A5BC54.
-GT_FUNCTION(0x08858A54u, func_08858A54, Void, (Game &game, Ptr<mCarObject> self)) {
+GT_FUNCTION(0x08858A54u, mCarObject_destroy_and_free, Void, (Game &game, Ptr<mCarObject> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBD128;

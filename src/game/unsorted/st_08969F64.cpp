@@ -182,7 +182,7 @@ GT_FUNCTION(0x0896D72Cu, func_0896D72C, Void, (Game &game, Ptr<Object_08965B24> 
 
 // Mode (a2) 0: stores into the holder a0 an object made from field +0x90 of the current object. Mode 1: resets the current
 // object's part at +0x84 and, when *a3 is set, applies the value made from a3 to it. a1 goes on to 0x08969244.
-GT_FUNCTION(0x0896DFCCu, func_0896DFCC, Word, (Game &game, u32 out, Ptr<Object_0880B184_2> handed, u32 mode, Ptr<Object_08969500_3> source)) {
+GT_FUNCTION(0x0896DFCCu, mWidget_actor, Word, (Game &game, u32 out, Ptr<Object_0880B184_2> handed, u32 mode, Ptr<Object_08969500_3> source)) {
     constexpr u32 object_name = text_08CA2880;
     GT_FRAME(0x40u);
     if (mode == 0u) {
@@ -215,7 +215,7 @@ GT_FUNCTION(0x0896DFCCu, func_0896DFCC, Word, (Game &game, u32 out, Ptr<Object_0
 
 // Property accessor on the current object (from a1). Mode (a2) 0: stores into the holder a0 an array of its four numbers.
 // Mode 1: reads an array from a3 and, if it has four elements, sets the four numbers from them.
-GT_FUNCTION(0x0896E614u, func_0896E614, Word, (Game &game, u32 out, Ptr<Object_0880B184_2> handed, u32 mode, Ptr<Object_0881E0AC_3> source)) {
+GT_FUNCTION(0x0896E614u, mWidget_pack_pad, Word, (Game &game, u32 out, Ptr<Object_0880B184_2> handed, u32 mode, Ptr<Object_0881E0AC_3> source)) {
     constexpr u32 object_name = text_08CA2880;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_18, 0x18u);

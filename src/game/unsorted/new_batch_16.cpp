@@ -2,7 +2,7 @@
 // Delay slots are read as "before the branch / call". The callee-saved registers the original keeps values in are set
 // where the asm sets them (a callee may read them) and put back at the end; `v0` (or `f0` for the float ones) ends as
 // the asm leaves it on every path. No names: none has evidence.
-// Audits: `tools.sp_loads` reports one load the C++ models (func_08A41414 reloads s0 from sp + 0, the word a callee
+// Audits: `tools.sp_loads` reports one load the C++ models (mDomNodeList_push reloads s0 from sp + 0, the word a callee
 // stored there); `tools.literal_check` needs the eight `--allow` literals listed in the batch report.
 #include "gt/globals/08CDC.hpp"
 #include "decomp_registry.hpp"

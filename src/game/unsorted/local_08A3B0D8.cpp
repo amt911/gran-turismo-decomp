@@ -21,7 +21,7 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 
 } // namespace
 
-GT_FUNCTION(0x08A3B0D8u, func_08A3B0D8, Word, (Game &game, u32 destination_holder, u32)) {
+GT_FUNCTION(0x08A3B0D8u, mMusic_number, Word, (Game &game, u32 destination_holder, u32)) {
     GT_FRAME(0x20u);
     {
         const u32 out = destination_holder;

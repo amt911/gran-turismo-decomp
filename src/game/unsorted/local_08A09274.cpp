@@ -35,7 +35,7 @@ u32 assign_bool_582(Game &game, u32 target, u32 slot, u32 value) {
 } // namespace
 
 // Writes the path's name (mode 0) or passes it to the owner object (mode 1); source is forwarded to the name lookup.
-GT_FUNCTION(0x08A09274u, func_08A09274, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_08A09274_3> args)) {
+GT_FUNCTION(0x08A09274u, mColorFace_blend_func_name, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_08A09274_3> args)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);

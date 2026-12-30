@@ -54,32 +54,32 @@ u32 row_update(Game &game, Lookup lookup, u32 offset, u32 holder, u32 key, u32 m
 } // namespace
 
 // Row update of the member at +0x140 of the rows that func_0897E844 looks up (see row_update).
-GT_FUNCTION(0x08981904u, func_08981904, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
+GT_FUNCTION(0x08981904u, mToolTipFace_shadow_color, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
     return row_update(game, func_0897E844, 0x140u, holder, key, mode, source);
 }
 
 // Row update of the member at +0x170 of the rows that func_0897E844 looks up (see row_update).
-GT_FUNCTION(0x08981C1Cu, func_08981C1C, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
+GT_FUNCTION(0x08981C1Cu, mToolTipFace_outline_color, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
     return row_update(game, func_0897E844, 0x170u, holder, key, mode, source);
 }
 
 // Row update of the member at +0x140 of the rows that func_089896CC looks up (see row_update).
-GT_FUNCTION(0x0898C724u, func_0898C724, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
+GT_FUNCTION(0x0898C724u, mTextFace_shadow_color, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
     return row_update(game, func_089896CC, 0x140u, holder, key, mode, source);
 }
 
 // Row update of the member at +0x170 of the rows that func_089896CC looks up (see row_update).
-GT_FUNCTION(0x0898CA3Cu, func_0898CA3C, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
+GT_FUNCTION(0x0898CA3Cu, mTextFace_outline_color, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
     return row_update(game, func_089896CC, 0x170u, holder, key, mode, source);
 }
 
 // Row update of the member at +0x180 of the rows that func_0898E170 looks up (see row_update).
-GT_FUNCTION(0x0898F738u, func_0898F738, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
+GT_FUNCTION(0x0898F738u, mTextBoxFace_shadow_color, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
     return row_update(game, func_0898E170, 0x180u, holder, key, mode, source);
 }
 
 // Row update of the member at +0x1B0 of the rows that func_0898E170 looks up (see row_update).
-GT_FUNCTION(0x0898FA50u, func_0898FA50, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
+GT_FUNCTION(0x0898FA50u, mTextBoxFace_outline_color, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
     return row_update(game, func_0898E170, 0x1B0u, holder, key, mode, source);
 }
 

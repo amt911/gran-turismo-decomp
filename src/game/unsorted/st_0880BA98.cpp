@@ -131,7 +131,7 @@ GT_FUNCTION(0x0880D054u, func_0880D054, Word, (Game &game, Ptr<Object_0880B5D8> 
 
 // When `count` is positive: gets a temporary owner handle from 0x0880F0C0, asks the object at *slot (virtual +0x3C) for a
 // value, stores it at +0x290 of the owner's member at +0xE8 and destroys the handle.
-GT_FUNCTION(0x0880F1F4u, func_0880F1F4, Void, (Game &game, u32, u32 first, s32 count, Ptr<Object_0880F1F4_3> slot)) {
+GT_FUNCTION(0x0880F1F4u, mRaceDisplayFace_setRemainMaxTime, Void, (Game &game, u32, u32 first, s32 count, Ptr<Object_0880F1F4_3> slot)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0880F0C0, local_0, 0u);
     if (count <= 0) return;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x0880F1F4u, func_0880F1F4, Void, (Game &game, u32, u32 first, s32 c
 }
 
 // Destructor step of a node: restores its two vtables, destroys the object held at +0xE8/+0xEC and goes on in 0x0896BC0C.
-GT_FUNCTION(0x0880F5C8u, func_0880F5C8, Word, (Game &game, Ptr<mRaceDisplayFace> self)) {
+GT_FUNCTION(0x0880F5C8u, mRaceDisplayFace_destroy, Word, (Game &game, Ptr<mRaceDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CB97A8;

@@ -48,21 +48,21 @@ GT_FUNCTION(0x08907A60u, func_08907A60, Float, (Game &game, Ptr<Object_08907A60>
 }
 
 // The float at +0x14 as an unsigned byte.
-GT_FUNCTION(0x08A878C0u, func_08A878C0, Word, (Game &game, Ptr<hFloat> self)) {
+GT_FUNCTION(0x08A878C0u, hFloat_to_uint8, Word, (Game &game, Ptr<hFloat> self)) {
     const float value = self->f14;
     const u32 number = 2147483648.0f <= value ? trunc_w_s(value - 2147483648.0f) | 0x80000000u : trunc_w_s(value);
     return number & 0xFFu;
 }
 
-// func_08A878C0 with other constants:
-GT_FUNCTION(0x08A878F8u, func_08A878F8, Word, (Game &game, Ptr<hFloat> self)) {
+// hFloat_to_uint8 with other constants:
+GT_FUNCTION(0x08A878F8u, hFloat_to_uint16, Word, (Game &game, Ptr<hFloat> self)) {
     const float value = self->f14;
     const u32 number = 2147483648.0f <= value ? trunc_w_s(value - 2147483648.0f) | 0x80000000u : trunc_w_s(value);
     return number & 0xFFFFu;
 }
 
 // The float at +0x14 as an unsigned word.
-GT_FUNCTION(0x08A87930u, func_08A87930, Word, (Game &game, Ptr<hFloat> self)) {
+GT_FUNCTION(0x08A87930u, hFloat_to_uint32, Word, (Game &game, Ptr<hFloat> self)) {
     const float value = self->f14;
     const u32 number = 2147483648.0f <= value ? trunc_w_s(value - 2147483648.0f) | 0x80000000u : trunc_w_s(value);
     return number;

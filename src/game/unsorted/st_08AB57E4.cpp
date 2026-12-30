@@ -23,7 +23,7 @@ using namespace structured;
 
 // (destination, -, mode, object): copies the text carried by the holder in mode 0 (through the 0x1C field) or, in mode 1,
 // stores the result of the object's virtual +0x3C (word at object+0) into the holder's +0x1C; any other mode returns 1.
-GT_FUNCTION(0x08AB57E4u, func_08AB57E4, Word, (Game &game, u32 destination, u32 holder_source, u32 mode, Ptr<Object_08AB57E4_3> object)) {
+GT_FUNCTION(0x08AB57E4u, hBinaryWriter_endian, Word, (Game &game, u32 destination, u32 holder_source, u32 mode, Ptr<Object_08AB57E4_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode == 0u) {

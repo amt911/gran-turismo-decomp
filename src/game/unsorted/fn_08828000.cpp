@@ -58,24 +58,24 @@ GT_FUNCTION(0x08828494u, MRaceOperator_race_parameter, Void, (Game &game, u32 ou
     RaceOperator_set_race_parameter(game, list, index);
 }
 
-GT_FUNCTION(0x088292D0u, func_088292D0, Word, (Game &game)) {
+GT_FUNCTION(0x088292D0u, mOrganizer_the_class, Word, (Game &game)) {
     return g_08CE2B54;
 }
 
-GT_FUNCTION(0x088292DCu, func_088292DC, Word, (Game &game)) {
+GT_FUNCTION(0x088292DCu, mOrganizer_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CE2B54 = result;
     return result;
 }
 
-GT_FUNCTION(0x08829300u, func_08829300, Word, (Game &game)) {
+GT_FUNCTION(0x08829300u, mOrganizer_forget_class, Word, (Game &game)) {
     g_08CE2B54 = 0u;
     return ((data_08CEAB54) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0882930Cu, func_0882930C, Word, (Game &game)) {
-    return func_088292D0(game);
+    return mOrganizer_the_class(game);
 }
 
 GT_FUNCTION(0x08829314u, func_08829314, Word, (Game &game, Ptr<Object_08829314> self)) {

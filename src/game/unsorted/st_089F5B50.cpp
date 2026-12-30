@@ -25,31 +25,31 @@ using namespace st_089F5B50;
 
 // Tail call to 0x089F5B00 with a0 = 1 and a1 = 0xFFFF (a priority of 0xFFFF for group 1).
 GT_FUNCTION(0x089F5B50u, func_089F5B50, Word, (Game &game)) {
-    return func_089F5B00(game, 1u, 0xFFFFu);
+    return mFocusEnterEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x089F5DFC with a0 = the word at 0x08CF59C8; v0 holds 0x08CF0000 on entry.
-GT_FUNCTION(0x089F5EF4u, func_089F5EF4, Word, (Game &game)) {
+GT_FUNCTION(0x089F5EF4u, mFocusEnterEvent_fill_class, Word, (Game &game)) {
     return func_089F5DFC(game, g_08CF59C8);
 }
 
 // Tail call to 0x089F63BC with a0 = 1 and a1 = 0xFFFF.
 GT_FUNCTION(0x089F65E4u, func_089F65E4, Word, (Game &game)) {
-    return func_089F63BC(game, 1u, 0xFFFFu);
+    return mFadeActor_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x089F7298 with a0 = the word at 0x08CF59F4; v0 holds 0x08CF0000 on entry.
-GT_FUNCTION(0x089F7534u, func_089F7534, Word, (Game &game)) {
+GT_FUNCTION(0x089F7534u, mFadeActor_fill_class, Word, (Game &game)) {
     return func_089F7298(game, g_08CF59F4);
 }
 
 // Tail call to 0x089F7944 with a0 = 1 and a1 = 0xFFFF.
 GT_FUNCTION(0x089F7B08u, func_089F7B08, Word, (Game &game)) {
-    return func_089F7944(game, 1u, 0xFFFFu);
+    return mFaceColorInterpolator_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x089F8F9C with a0 = the word at 0x08CF5AB0; v0 holds 0x08CF0000 on entry.
-GT_FUNCTION(0x089F9164u, func_089F9164, Word, (Game &game)) {
+GT_FUNCTION(0x089F9164u, mFaceColorInterpolator_fill_class, Word, (Game &game)) {
     return func_089F8F9C(game, g_08CF5AB0);
 }
 
@@ -77,7 +77,7 @@ GT_FUNCTION(0x089FAEC0u, func_089FAEC0, Word, (Game &game, Ptr<Object_089F9B24> 
 
 // Tail call to 0x089FC45C with a0 = 1 and a1 = 0xFFFF.
 GT_FUNCTION(0x089FC4ACu, func_089FC4AC, Word, (Game &game)) {
-    return func_089FC45C(game, 1u, 0xFFFFu);
+    return mFBox_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

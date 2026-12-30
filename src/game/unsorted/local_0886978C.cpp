@@ -54,7 +54,7 @@ GT_FUNCTION(0x0886978Cu, func_0886978C, Void, (Game &game, Ptr<Object_0886978C> 
 }
 
 // Stores into the float array at base + 0x20, element index, what virtual slot 0x54 of the object in `holder` returns.
-GT_FUNCTION(0x08A03C80u, func_08A03C80, Word, (Game &game, Ptr<mColorObject> base, u32 index, Ptr<Object_08A03C80_2> holder)) {
+GT_FUNCTION(0x08A03C80u, mColorObject_set_element, Word, (Game &game, Ptr<mColorObject> base, u32 index, Ptr<Object_08A03C80_2> holder)) {
     GT_FRAME(0x10u);
     const u32 offset = index * 4u;
     const Ptr<float> element = base + 0x20u + offset;

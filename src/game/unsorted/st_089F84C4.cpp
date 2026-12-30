@@ -48,7 +48,7 @@ using namespace st_089F84C4;
 
 // (list, object, mode, point): mode 0 resolves the object's handle, builds a holder from it and stores that in the list;
 // mode 1 applies the point to the resolved object. Other modes do nothing and return 1.
-GT_FUNCTION(0x089F84C4u, func_089F84C4, Void, (Game &game, u32 list, u32 object, u32 mode, u32 point)) {
+GT_FUNCTION(0x089F84C4u, mFaceColorInterpolator_end_value, Void, (Game &game, u32 list, u32 object, u32 mode, u32 point)) {
     GT_FRAME(0x50u);
     const auto resolve = [&](Ptr<Object_089F7E5C> handle) {
         func_089F7E5C(game, handle, object);

@@ -65,17 +65,17 @@ GT_FUNCTION(0x08B8C25Cu, func_08B8C25C, Void, (Game &game, u32 owner)) {
     Holder_copy_6(game, owner, frame.at(4u));
 }
 
-GT_FUNCTION(0x08B8C2D4u, func_08B8C2D4, Word, (Game &)) {
+GT_FUNCTION(0x08B8C2D4u, mSoundContext_empty_text, Word, (Game &)) {
     return data_08C87FDC;
 }
 
-GT_FUNCTION(0x08B8C2E0u, func_08B8C2E0, Word, (Game &)) {
+GT_FUNCTION(0x08B8C2E0u, mSoundContext_object_size, Word, (Game &)) {
     return 24u;
 }
 
-GT_FUNCTION(0x08B8C2E8u, func_08B8C2E8, Word, (Game &game, Ptr<mSoundContext> self)) {
+GT_FUNCTION(0x08B8C2E8u, mSoundContext_get_class, Word, (Game &game, Ptr<mSoundContext> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_08A21E28(game);
+    if (value == 0u) return mSoundContext_the_class(game);
     return value;
 }
 
@@ -274,11 +274,11 @@ GT_FUNCTION(0x08B8CA10u, func_08B8CA10, Void, (Game &game, Ptr<u32> self)) {
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08B8CF08u, func_08B8CF08, Word, (Game &)) {
+GT_FUNCTION(0x08B8CF08u, hIterator_empty_text, Word, (Game &)) {
     return data_08C881F0;
 }
 
-GT_FUNCTION(0x08B8CF14u, func_08B8CF14, Word, (Game &)) {
+GT_FUNCTION(0x08B8CF14u, hIterator_object_size, Word, (Game &)) {
     return 24u;
 }
 
@@ -305,9 +305,9 @@ GT_FUNCTION(0x08B8CF74u, func_08B8CF74, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08B8CF7Cu, func_08B8CF7C, Word, (Game &game, Ptr<hIterator> self)) {
+GT_FUNCTION(0x08B8CF7Cu, hIterator_get_class, Word, (Game &game, Ptr<hIterator> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_08A84C8C(game);
+    if (value == 0u) return hIterator_the_class(game);
     return value;
 }
 
@@ -620,11 +620,11 @@ GT_FUNCTION(0x08B8DFBCu, func_08B8DFBC, Void, (Game &game, Ptr<u32> self)) {
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08B8DFCCu, func_08B8DFCC, Word, (Game &)) {
+GT_FUNCTION(0x08B8DFCCu, stObject_empty_text, Word, (Game &)) {
     return data_08C885E4;
 }
 
-GT_FUNCTION(0x08B8DFD8u, func_08B8DFD8, Word, (Game &)) {
+GT_FUNCTION(0x08B8DFD8u, stObject_object_size, Word, (Game &)) {
     return 60u;
 }
 
@@ -636,17 +636,17 @@ GT_FUNCTION(0x08B8DFE8u, func_08B8DFE8, Word, (Game &game)) {
     return g_08CDF7C4;
 }
 
-GT_FUNCTION(0x08B8DFF4u, func_08B8DFF4, Word, (Game &game, Ptr<stObject> self)) {
+GT_FUNCTION(0x08B8DFF4u, stObject_get_class, Word, (Game &game, Ptr<stObject> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_08A588CC(game);
+    if (value == 0u) return stObject_the_class(game);
     return value;
 }
 
-GT_FUNCTION(0x08B8E010u, func_08B8E010, Word, (Game &)) {
+GT_FUNCTION(0x08B8E010u, hFunctionObject_empty_text, Word, (Game &)) {
     return data_08C885E4;
 }
 
-GT_FUNCTION(0x08B8E01Cu, func_08B8E01C, Word, (Game &)) {
+GT_FUNCTION(0x08B8E01Cu, hFunctionObject_object_size, Word, (Game &)) {
     return 24u;
 }
 
@@ -658,23 +658,23 @@ GT_FUNCTION(0x08B8E02Cu, func_08B8E02C, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08B8E034u, func_08B8E034, Word, (Game &game, Ptr<hFunctionObject> self)) {
+GT_FUNCTION(0x08B8E034u, hFunctionObject_get_class, Word, (Game &game, Ptr<hFunctionObject> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_08A86D80(game);
+    if (value == 0u) return hFunctionObject_the_class(game);
     return value;
 }
 
-GT_FUNCTION(0x08B8E050u, func_08B8E050, Word, (Game &)) {
+GT_FUNCTION(0x08B8E050u, mGraphFace_empty_text, Word, (Game &)) {
     return data_08C885E4;
 }
 
-GT_FUNCTION(0x08B8E05Cu, func_08B8E05C, Word, (Game &)) {
+GT_FUNCTION(0x08B8E05Cu, mGraphFace_object_size, Word, (Game &)) {
     return 3696u;
 }
 
-GT_FUNCTION(0x08B8E064u, func_08B8E064, Word, (Game &game, Ptr<mGraphFace> self)) {
+GT_FUNCTION(0x08B8E064u, mGraphFace_get_class, Word, (Game &game, Ptr<mGraphFace> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_089ED9E4(game);
+    if (value == 0u) return mGraphFace_the_class(game);
     return value;
 }
 

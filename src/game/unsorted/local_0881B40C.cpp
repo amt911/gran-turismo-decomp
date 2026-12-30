@@ -196,10 +196,10 @@ GT_FUNCTION(0x089645C4u, func_089645C4, Word, (Game &game, Ptr<Object_089645C4> 
         } while (word(game, following + 4u) != 0u);
     }
     object = checked_object(game, handle);
-    Ptr<Object_08808D54> extra = func_089C4100(game);
+    Ptr<Object_08808D54> extra = mUpdateContextPSP_the_class(game);
     func_08A7CC30(game, object, extra);
     object = checked_object(game, handle);
-    extra = func_089C40F4(game);
+    extra = mRenderContextPSP_the_class(game);
     func_08A7CC30(game, object, extra);
     object = checked_object(game, handle);
     func_08991490(game, pointer_cast<u32>(&local_0));

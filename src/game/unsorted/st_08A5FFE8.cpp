@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A6222Cu, func_08A6222C, Word, (Game &game, u32 self, Ptr<Object_
 }
 
 // Allocates a 0x18-byte object, copies the part at +0x14 of `source` (a1) into it, and stores it in the holder `out` (a0).
-GT_FUNCTION(0x08A6AC10u, func_08A6AC10, Word, (Game &game, Ptr<hSymbol> out, Ptr<Object_08A6AC10_1> source)) {
+GT_FUNCTION(0x08A6AC10u, hSymbol_copy_of_value, Word, (Game &game, Ptr<hSymbol> out, Ptr<Object_08A6AC10_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08A6AC10u, func_08A6AC10, Word, (Game &game, Ptr<hSymbol> out, Ptr
 }
 
 // In mode (a2) 1, describes the object held by a3 as a string and attaches it to the object made from a1.
-GT_FUNCTION(0x08A6B160u, func_08A6B160, Void, (Game &game, u32, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x08A6B160u, hStringStream_open, Void, (Game &game, u32, u32 source, u32 mode, u32 holder)) {
     attach_described_string_096(game, source, mode, holder);
 }
 

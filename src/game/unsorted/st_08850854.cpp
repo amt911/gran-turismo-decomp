@@ -100,42 +100,42 @@ GT_FUNCTION(0x08851670u, adhoc_init_04B808_equalSettings, Word, (Game &game, u32
 }
 
 // Reads or writes the byte at +0x142 of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x08852188u, func_08852188, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+GT_FUNCTION(0x08852188u, mCarParameter_RearDamperF1B, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
     return block_attribute_017(game, output, source, count, new_value_holder, 0x142u, false);
 }
 
 // Reads or writes the byte at +0x12A of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x08852DB8u, func_08852DB8, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+GT_FUNCTION(0x08852DB8u, mCarParameter_RearCl, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
     return block_attribute_017(game, output, source, count, new_value_holder, 0x12Au, false);
 }
 
 // Reads or writes the halfword at +0x10E of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x088531C8u, func_088531C8, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+GT_FUNCTION(0x088531C8u, mCarParameter_Gear3rd, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
     return block_attribute_017(game, output, source, count, new_value_holder, 0x10Eu, true);
 }
 
 // Reads or writes the halfword at +0x110 of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x088532CCu, func_088532CC, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+GT_FUNCTION(0x088532CCu, mCarParameter_Gear4th, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
     return block_attribute_017(game, output, source, count, new_value_holder, 0x110u, true);
 }
 
 // Reads or writes the halfword at +0x112 of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x088533D0u, func_088533D0, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+GT_FUNCTION(0x088533D0u, mCarParameter_Gear5th, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
     return block_attribute_017(game, output, source, count, new_value_holder, 0x112u, true);
 }
 
 // Reads or writes the halfword at +0x11E of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x088539E8u, func_088539E8, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+GT_FUNCTION(0x088539E8u, mCarParameter_Gear11th, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
     return block_attribute_017(game, output, source, count, new_value_holder, 0x11Eu, true);
 }
 
 // Reads or writes the byte at +0x155 of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x08853BF0u, func_08853BF0, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+GT_FUNCTION(0x08853BF0u, mCarParameter_steerLimit, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
     return block_attribute_017(game, output, source, count, new_value_holder, 0x155u, false);
 }
 
 // Reads or writes the byte at +0x161 of a block: a0 output, a1 block source, count > 0 writes, a3 new value's holder.
-GT_FUNCTION(0x08853CF4u, func_08853CF4, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
+GT_FUNCTION(0x08853CF4u, mCarParameter_FrontBrakeBalanceLevel, Word, (Game &game, u32 output, u32 source, u32 count, u32 new_value_holder)) {
     return block_attribute_017(game, output, source, count, new_value_holder, 0x161u, false);
 }
 

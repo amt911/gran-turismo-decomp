@@ -44,7 +44,7 @@ u32 flag_or_factor(Game &game, u32 output, u32 object_holder, s32 mode, u32 sour
 
 } // namespace
 
-GT_FUNCTION(0x0898BF40u, func_0898BF40, Word, (Game &game, u32 output, u32 object_holder, s32 mode, Ptr<Object_0898BF40_3> source)) {
+GT_FUNCTION(0x0898BF40u, mTextFace_clut, Word, (Game &game, u32 output, u32 object_holder, s32 mode, Ptr<Object_0898BF40_3> source)) {
     return flag_or_factor(game, output, object_holder, mode, source, 0x089896CCu, text_08CA39F0, text_08CA39E8, 0x160u);
 }
 

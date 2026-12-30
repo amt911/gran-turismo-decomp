@@ -112,7 +112,7 @@ GT_FUNCTION(0x08B8509Cu, func_08B8509C, Word, (Game &game, u32 self)) {
 }
 
 // Tail-calls the object's virtual function at vtable slot +0xA0 with the same arguments (the object in a0).
-GT_FUNCTION(0x08B85200u, func_08B85200, Word, (Game &game, Ptr<Object_08B85200> self)) {
+GT_FUNCTION(0x08B85200u, hModule_set_item, Word, (Game &game, Ptr<Object_08B85200> self)) {
     const u32 target = self->f0->fA0;
     low_word_before(game, self->f0);
     return call_address(game, target, {self}).v0;

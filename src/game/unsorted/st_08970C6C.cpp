@@ -159,7 +159,7 @@ GT_FUNCTION(0x08974180u, func_08974180, Word, (Game &game, Ptr<Object_08808D54> 
     call_address(game, method, {self, name});
     const u32 text = word(game, name);
     release_string_341(game.rt, game.ctx, text, frame.at(0u));
-    const Ptr<Object_08808D54> current = func_08A76A94(game);
+    const Ptr<Object_08808D54> current = hObject_the_class(game);
     if (current != 0u) gt_core_object_retain_weak(game, current);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -295,7 +295,7 @@ GT_FUNCTION(0x08978950u, func_08978950, Word, (Game &game, Ptr<mUpdateContext> s
 
 // Script accessor for the halfword at +0x174 of the target that 0x08978000 looks up from the second argument: mode (third)
 // 0 puts it as a new integer object into the holder (first), mode 1 sets it from the value at the fourth.
-GT_FUNCTION(0x08978F6Cu, func_08978F6C, Word, (Game &game, u32 result, u32 source, u32 mode, Ptr<Object_08978F6C_3> values)) {
+GT_FUNCTION(0x08978F6Cu, mUpdateContext_repeat_start, Word, (Game &game, u32 result, u32 source, u32 mode, Ptr<Object_08978F6C_3> values)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, holder, 4u);

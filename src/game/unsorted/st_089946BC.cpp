@@ -71,7 +71,7 @@ GT_FUNCTION(0x089946BCu, func_089946BC, Void, (Game &game, Ptr<mScrollable> self
 }
 
 // Destructor of the object in a0: its two vtables, the holders at +0x11C and +0x118, then the base destructor.
-GT_FUNCTION(0x08994DC4u, func_08994DC4, Word, (Game &game, Ptr<mScrollable> self)) {
+GT_FUNCTION(0x08994DC4u, mScrollable_destroy, Word, (Game &game, Ptr<mScrollable> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC8EC0;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08995794u, func_08995794, Word, (Game &game, Ptr<Object_08808D54> 
         if (count <= 0) String_free_block(game, header);
     }
 
-    const Ptr<Object_08808D54> fresh = func_08994488(game);
+    const Ptr<Object_08808D54> fresh = mScrollable_the_class(game);
     if (fresh != 0u) gt_core_object_retain_weak(game, fresh);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -171,7 +171,7 @@ GT_FUNCTION(0x0899A984u, func_0899A984, Word, (Game &game, Ptr<mScrollArea> self
 
 // Static initialiser (initialize = 1, priority = 0xFFFF): sets up two static objects and registers six named values, copied from the
 // 8-byte entries at 0x08C8C380, last entry first.
-GT_FUNCTION(0x0899AAD0u, func_0899AAD0, Word, (Game &game, u32 initialize, u32 priority)) {
+GT_FUNCTION(0x0899AAD0u, mScrollArea_enlist_class, Word, (Game &game, u32 initialize, u32 priority)) {
     if (initialize != 1u) {
         return 1u;
     }

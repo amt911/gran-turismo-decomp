@@ -45,12 +45,12 @@ GT_FUNCTION(0x0896DCD4u, MWidget_countActor, Word, (Game &game, u32 holder, u32 
 }
 
 // 0x089C3A14: the same shape as 0x0896DCD4 with 0x089C39D4, 0x08CA62A0 and the float at +0x28 (0x08A87EEC).
-GT_FUNCTION(0x089C3A14u, func_089C3A14, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x089C3A14u, mMotionEvent_y, Word, (Game &game, u32 holder, u32 source)) {
     return report_value(game, holder, source, 0x089C39D4u, text_08CA62A0, Reported::Float, 0x28u, false);
 }
 
-// func_089C3A14 with other constants:
-GT_FUNCTION(0x089C3AF4u, func_089C3AF4, Word, (Game &game, u32 holder, u32 source)) {
+// mMotionEvent_y with other constants:
+GT_FUNCTION(0x089C3AF4u, mMotionEvent_x, Word, (Game &game, u32 holder, u32 source)) {
     return report_value(game, holder, source, 0x089C39D4u, text_08CA62A0, Reported::Float, 0x24u, false);
 }
 

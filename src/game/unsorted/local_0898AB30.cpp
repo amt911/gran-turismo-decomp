@@ -53,7 +53,7 @@ void pass_text(Game &game, Frame &frame, u32 script, u32 holder, void (*setter)(
 
 // Script accessor (destination, script, mode, holder): mode 0 stores the current object's text (0x089893DC) in the destination;
 // mode 1 sets it from the holder's string (0x0898949C).
-GT_FUNCTION(0x0898AB30u, func_0898AB30, Word, (Game &game, u32 destination, u32 script, u32 mode, u32 holder)) {
+GT_FUNCTION(0x0898AB30u, mTextFace_localized_text_page, Word, (Game &game, u32 destination, u32 script, u32 mode, u32 holder)) {
     Frame frame(game, 0x40u);
     const u32 work = frame.at(0x10u);
     if (mode == 0u) {
@@ -74,7 +74,7 @@ GT_FUNCTION(0x0898AB30u, func_0898AB30, Word, (Game &game, u32 destination, u32 
 
 // Script method (result, script, count, arguments): with no argument the result takes the current object's value (0x08989414);
 // with arguments the first one's string is set on that object (0x0898A220).
-GT_FUNCTION(0x0898ACF0u, func_0898ACF0, Void, (Game &game, u32 result, u32 script, u32 count, u32 arguments)) {
+GT_FUNCTION(0x0898ACF0u, mTextFace_key, Void, (Game &game, u32 result, u32 script, u32 count, u32 arguments)) {
     Frame frame(game, 0x40u);
     const u32 work = frame.at(0x10u);
     if (count == 0u) {

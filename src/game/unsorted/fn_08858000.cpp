@@ -30,7 +30,7 @@ namespace gt::game {
 using namespace structured;
 
 // func_08858090(out, key, count, list): s5 = 0, or with count >= 2 the virtual slot 0x30 of list[1] (null: gt_core_null_object_check(D_08C9E14C (0x08C9E14C)) first) answers it. The holder sp[0xC] = func_088547C4(sp + 0xC, key) (null: gt_core_null_object_check(D_08C9E188 (0x08C9E188)) first) is given to func_08857FC4(sp[0xC], s5) and destroyed. With count <= 0 that is all (v0 = the destroy call's).
-// Otherwise o = list[0]: null gives *out = adhoc_new_bool_object(sp + 8, 0) (assigned with gt_core_holder_reset unless it is out, destroyed); else when gt_game_isInstanceOf(o, func_0884C458()) answers zero MCarParameter_setCarCode(out, key, count, list) ends, and otherwise t = func_0884C868(sp + 0x10, list), s1 = func_08854678(func_088547C4(sp + 4, key)'s object (null: D_08C9E188 first)) with sp + 4 destroyed,
+// Otherwise o = list[0]: null gives *out = adhoc_new_bool_object(sp + 8, 0) (assigned with gt_core_holder_reset unless it is out, destroyed); else when gt_game_isInstanceOf(o, mCarThin_the_class()) answers zero MCarParameter_setCarCode(out, key, count, list) ends, and otherwise t = func_0884C868(sp + 0x10, list), s1 = func_08854678(func_088547C4(sp + 4, key)'s object (null: D_08C9E188 first)) with sp + 4 destroyed,
 // func_088A58A4(s1, _, sp[0x10][0x18], sp[0x10][0x1C]) (null: gt_core_null_object_check(D_08C9E548 (0x08C9E548)) first) and CarParameter_set_color(s1, halfword sp[0x10][0x20]), then *out = adhoc_new_bool_object(sp, 1) (assigned unless it is out) and sp and sp + 0x10 are destroyed. v0 = the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (!(signed_of(count) < 2)) {`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9E14Cu});`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9E188u});`; `if (first == 0u) {`; `if (out != made) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, made)});`; `if (call_set(rt, ctx, 0x08A76F20u, {first, scene}) == 0u) {`; `const u32 record = frame.at(0x10u), temporary = frame.at(4u);`; `if (source == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C9E548u});`
 GT_FUNCTION(0x08858090u, func_08858090, Void, (Game &game, u32 out, Ptr<Object_0881BF5C_2> key, u32 count, Ptr<Object_08855990_3> list)) {
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08858090u, func_08858090, Void, (Game &game, u32 out, Ptr<Object_0
         gt_core_holder_destroy(game, &made);
         return;
     }
-    const u32 scene = func_0884C458(game);
+    const u32 scene = mCarThin_the_class(game);
     if (gt_game_isInstanceOf(game, first, scene) == 0u) {
         MCarParameter_setCarCode(game, out, key, count, list);
         return;
@@ -200,25 +200,25 @@ GT_FUNCTION(0x088584A0u, func_088584A0, Word, (Game &game, Ptr<Object_0881B068> 
     return gt_core_holder_destroy(game, &first);
 }
 
-GT_FUNCTION(0x088586B4u, func_088586B4, Word, (Game &game)) {
+GT_FUNCTION(0x088586B4u, mCarObject_the_class, Word, (Game &game)) {
     return g_08CE2D3C;
 }
 
 // More function-local statics (func_08A9212C() stored in a word, static_init_store).
-GT_FUNCTION(0x088586C0u, func_088586C0, Word, (Game &game)) {
+GT_FUNCTION(0x088586C0u, mCarObject_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CE2D3C = result;
     return result;
 }
 
-GT_FUNCTION(0x088586E4u, func_088586E4, Word, (Game &game)) {
+GT_FUNCTION(0x088586E4u, mCarObject_forget_class, Word, (Game &game)) {
     g_08CE2D3C = 0u;
     return ((data_08CEAD3C) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x088586F0u, func_088586F0, Word, (Game &game)) {
-    return func_088586B4(game);
+    return mCarObject_the_class(game);
 }
 
 GT_FUNCTION(0x088586F8u, func_088586F8, Void, (Game &)) {
@@ -227,7 +227,7 @@ GT_FUNCTION(0x088586F8u, func_088586F8, Void, (Game &)) {
 GT_FUNCTION(0x08858700u, func_08858700, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08858708u, func_08858708, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08858708u, mCarObject_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;

@@ -72,7 +72,7 @@ using namespace st_089FD1BC;
 GT_FUNCTION(0x089FD1BCu, func_089FD1BC, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     call_with_name_355(game.rt, game.ctx, self, text_08CA878C, frame.at(4u), frame.at(1u), frame.at(0u));
-    const Ptr<Object_08808D54> made = func_089BA3DC(game);
+    const Ptr<Object_08808D54> made = mNode_the_class(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x089FD1BCu, func_089FD1BC, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x089FDE5Cu, func_089FDE5C, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     call_with_name_355(game.rt, game.ctx, self, text_08CA8818, frame.at(4u), frame.at(1u), frame.at(0u));
-    const Ptr<Object_08808D54> made = func_08A76A94(game);
+    const Ptr<Object_08808D54> made = hObject_the_class(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);

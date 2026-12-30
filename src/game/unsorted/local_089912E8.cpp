@@ -30,7 +30,7 @@ void release_string(Game &game, u32 chars, u32 scratch) {
 
 } // namespace
 
-GT_FUNCTION(0x089912E8u, func_089912E8, Word, (Game &game, Ptr<mTextBoxFace> self)) {
+GT_FUNCTION(0x089912E8u, mTextBoxFace_destroy, Word, (Game &game, Ptr<mTextBoxFace> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, ref, 4u);
     self->f0 = methods_08CCC840;

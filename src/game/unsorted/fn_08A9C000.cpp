@@ -38,7 +38,7 @@ using namespace structured;
 
 // func_08A9C0A8(holder *out, list, bool queue) -> out: out = a new 164-byte object (func_08A7E88C with
 // 0x08CF6FDC, vtable 0x08CB6FE0, +0x38..+0xA0 cleared; func_08A924F0); queued on the list (+0x2C, under the
-// lock +0x4C) in a 12-byte node holding it (func_08A92500), or else its +0xC set from func_08A9219C.
+// lock +0x4C) in a 12-byte node holding it (func_08A92500), or else its +0xC set from hClass_the_class.
 GT_FUNCTION(0x08A9C0A8u, func_08A9C0A8, Void, (Game &game, Ptr<Object_08A9C0A8> out, Ptr<Object_08A9C0A8_1> list, u32 queue_word)) {
     const u32 queue = queue_word & 0xFFu;
     GT_FRAME(0x30u);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A9C0A8u, func_08A9C0A8, Void, (Game &game, Ptr<Object_08A9C0A8> 
     } else {
         const Ptr<Object_08A9C0A8_held> held = out->f0;
         if (held == 0u) (void)gt_core_null_object_check(game);
-        held->fC = func_08A9219C(game);
+        held->fC = hClass_the_class(game);
     }
 }
 

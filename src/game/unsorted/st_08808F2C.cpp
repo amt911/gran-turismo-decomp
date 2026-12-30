@@ -242,7 +242,7 @@ GT_FUNCTION(0x0880AD24u, func_0880AD24, Void, (Game &game, u32 out, u32 source))
 
 // Destroys the object at `self`: stores the vtables 0x08CBA3A0 and 0x08CBA5D8, releases the member at +0xEC through its
 // first virtual with the pointer at +0xE8, clears both words and tail-calls 0x0896BC0C(self).
-GT_FUNCTION(0x0880AEC4u, func_0880AEC4, Word, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
+GT_FUNCTION(0x0880AEC4u, mSpectatorDisplayFace_destroy, Word, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBA3A0;
@@ -260,7 +260,7 @@ GT_FUNCTION(0x0880AEC4u, func_0880AEC4, Word, (Game &game, Ptr<mSpectatorDisplay
 // Frees the object at `self`: stores the vtables 0x08CBA3A0 and 0x08CBA5D8, releases the member at +0xEC through its
 // first virtual with the pointer at +0xE8, clears both words, calls 0x0896BC0C(self) and tail-calls
 // 0x08A5BC54(self, 0xF0, 4).
-GT_FUNCTION(0x0880AF30u, func_0880AF30, Void, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
+GT_FUNCTION(0x0880AF30u, mSpectatorDisplayFace_destroy_and_free, Void, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBA3A0;
@@ -278,7 +278,7 @@ GT_FUNCTION(0x0880AF30u, func_0880AF30, Void, (Game &game, Ptr<mSpectatorDisplay
 
 // Registers the service setup for mode a0: 1 runs 0x08B88BA0 then tail-calls 0x08A92114 with six arguments, 0 tail-calls
 // 0x08B88C48, and when a1 is not 0xFFFF (or a0 is neither 0 nor 1) returns 0xFFFF or 1.
-GT_FUNCTION(0x0880B678u, func_0880B678, Word, (Game &game, u32 mode, u32 flag)) {
+GT_FUNCTION(0x0880B678u, mSceneFace_enlist_class, Word, (Game &game, u32 mode, u32 flag)) {
     u32 tail = 0u;
     {
         GT_FRAME(0x10u);

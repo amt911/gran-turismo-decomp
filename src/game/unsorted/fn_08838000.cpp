@@ -25,24 +25,24 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08838D64u, func_08838D64, Word, (Game &game)) {
+GT_FUNCTION(0x08838D64u, mRaceSpec_the_class, Word, (Game &game)) {
     return g_08CE2C14;
 }
 
-GT_FUNCTION(0x08838D70u, func_08838D70, Word, (Game &game)) {
+GT_FUNCTION(0x08838D70u, mRaceSpec_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CE2C14 = result;
     return result;
 }
 
-GT_FUNCTION(0x08838D94u, func_08838D94, Word, (Game &game)) {
+GT_FUNCTION(0x08838D94u, mRaceSpec_forget_class, Word, (Game &game)) {
     g_08CE2C14 = 0u;
     return ((data_08CEAC14) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08838DA0u, func_08838DA0, Word, (Game &game)) {
-    return func_08838D64(game);
+    return mRaceSpec_the_class(game);
 }
 
 GT_FUNCTION(0x08838DA8u, func_08838DA8, Word, (Game &game, Ptr<Object_08838DA8> object, Ptr<Object_08838DA8_1> text)) {
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08838DC4u, func_08838DC4, Word, (Game &game, Ptr<Object_08838DC4> 
     return self->f14;
 }
 
-GT_FUNCTION(0x08838DCCu, func_08838DCC, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08838DCCu, mRaceSpec_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08839FDCu, MRaceSpec_initialize, Void, (Game &game, u32 out, u32 k
     if (count <= 0) return;
     Ptr<Object_08839FDC_object> object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 probe = func_08A6BF34(game);
+    const u32 probe = hString_the_class(game);
     u32 text = 0u;
     if (gt_game_isInstanceOf(game, object, probe) == 0u) {
         func_08838FBC(game, &local_C, key);

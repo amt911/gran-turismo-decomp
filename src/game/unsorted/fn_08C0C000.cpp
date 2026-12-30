@@ -195,11 +195,11 @@ GT_FUNCTION(0x08C0C5F8u, func_08C0C5F8, DoubleWord, (Game &game, Ptr<Object_08C0
 }
 
 GT_FUNCTION(0x08C0C640u, func_08C0C640, Void, (Game &game, u32 self)) {
-    func_089F85E0(game, self + 0xFFFFFFC8u);
+    mFaceColorInterpolator_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0C648u, func_08C0C648, Word, (Game &game, u32 self)) {
-    return func_089F8674(game, self + 0xFFFFFFC8u);
+    return mFaceColorInterpolator_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0C758u, func_08C0C758, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08C0C758_2> source)) {
@@ -611,11 +611,11 @@ GT_FUNCTION(0x08C0EBC0u, func_08C0EBC0, Void, (Game &game, Ptr<Object_08C0E874> 
 }
 
 GT_FUNCTION(0x08C0EC9Cu, func_08C0EC9C, Word, (Game &game, u32 self)) {
-    return func_089FC76C(game, self + 0xFFFFFFC8u);
+    return mFBox_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0ECA4u, func_08C0ECA4, Void, (Game &game, u32 self)) {
-    func_089FC788(game, self + 0xFFFFFFC8u);
+    mFBox_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0ECACu, func_08C0ECAC, Word, (Game &game, Ptr<Object_08C0ECAC> node)) {
@@ -642,11 +642,11 @@ GT_FUNCTION(0x08C0ECD0u, func_08C0ECD0, Word, (Game &game, Ptr<Object_08C0ECAC> 
 }
 
 GT_FUNCTION(0x08C0ECECu, func_08C0ECEC, Word, (Game &game, u32 self)) {
-    return func_089FCFB8(game, self + 0xFFFFFFC8u);
+    return mExternalNode_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0ECF4u, func_08C0ECF4, Void, (Game &game, u32 self)) {
-    func_089FD040(game, self + 0xFFFFFFC8u);
+    mExternalNode_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0ECFCu, func_08C0ECFC, Word, (Game &game)) {
@@ -711,11 +711,11 @@ GT_FUNCTION(0x08C0EE7Cu, func_08C0EE7C, Word, (Game &game, Ptr<Object_08C0ECAC> 
 }
 
 GT_FUNCTION(0x08C0EE98u, func_08C0EE98, Word, (Game &game, u32 self)) {
-    return func_089FE9AC(game, self + 0xFFFFFFC8u);
+    return mDBox_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0EEA0u, func_08C0EEA0, Void, (Game &game, u32 self)) {
-    func_089FE9C8(game, self + 0xFFFFFFC8u);
+    mDBox_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0EF28u, func_08C0EF28, Word, (Game &game, u32 self)) {
@@ -773,11 +773,11 @@ GT_FUNCTION(0x08C0F02Cu, func_08C0F02C, DoubleWord, (Game &game, Ptr<Object_08C0
 }
 
 GT_FUNCTION(0x08C0F074u, func_08C0F074, Word, (Game &game, u32 self)) {
-    return func_089FFDA0(game, self + 0xFFFFFFC8u);
+    return mCompositeActor_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0F07Cu, func_08C0F07C, Void, (Game &game, u32 self)) {
-    func_089FFDE4(game, self + 0xFFFFFFC8u);
+    mCompositeActor_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0F084u, func_08C0F084, Word, (Game &game)) {
@@ -919,11 +919,11 @@ GT_FUNCTION(0x08C0FB70u, func_08C0FB70, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08C0FDA0u, func_08C0FDA0, Void, (Game &game, u32 self)) {
-    func_08A0284C(game, self + 0xFFFFFFC8u);
+    mComposite_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0FDA8u, func_08C0FDA8, Word, (Game &game, u32 self)) {
-    return func_08A028F4(game, self + 0xFFFFFFC8u);
+    return mComposite_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C0FDB0u, func_08C0FDB0, Word, (Game &game, Ptr<u32> self)) {

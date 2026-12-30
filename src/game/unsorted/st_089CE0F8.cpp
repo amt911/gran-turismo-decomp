@@ -156,7 +156,7 @@ GT_FUNCTION(0x089D1118u, MListBox_getItemVisible, Word, (Game &game, u32 target,
 
 // Mode (third argument) 0: formats the current value with 0x089CC8DC into the destination holder (first argument).
 // Mode 1: builds a string from the text (fourth argument) and hands it to 0x089D2EA8 with the current value.
-GT_FUNCTION(0x089D2EC4u, func_089D2EC4, Word, (Game &game, u32 destination, u32 target_handle, u32 mode, Ptr<u32> text)) {
+GT_FUNCTION(0x089D2EC4u, mListBox_update_notify, Word, (Game &game, u32 destination, u32 target_handle, u32 mode, Ptr<u32> text)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, built, 0u);
     GT_LOCAL(u32, source, 4u);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x089D2EC4u, func_089D2EC4, Word, (Game &game, u32 destination, u32 
 
 // Mode (third argument) 0: formats the current value with 0x089CC908 into the destination holder (first argument).
 // Mode 1: builds a string from the text (fourth argument) and hands it to 0x089D2FB0 with the current value.
-GT_FUNCTION(0x089D2FCCu, func_089D2FCC, Word, (Game &game, u32 destination, u32 target_handle, u32 mode, Ptr<u32> text)) {
+GT_FUNCTION(0x089D2FCCu, mListBox_visible_notify, Word, (Game &game, u32 destination, u32 target_handle, u32 mode, Ptr<u32> text)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, built, 0u);
     GT_LOCAL(u32, source, 4u);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x089D64B8u, func_089D64B8, Word, (Game &game, Ptr<Object_08808D54> 
         const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (references <= 0) String_free_block(game, header);
     }
-    const Ptr<Object_08808D54> handle = func_08965418(game);
+    const Ptr<Object_08808D54> handle = mWidgetEvent_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -234,7 +234,7 @@ GT_FUNCTION(0x089D64B8u, func_089D64B8, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Destructor of the object: sets its vtables, drops the reference of the string at +0x78 (unless it is the shared empty
 // one) and runs the base destructor 0x08A101F8.
-GT_FUNCTION(0x089D8CB0u, func_089D8CB0, Word, (Game &game, Ptr<mInterpolator> object)) {
+GT_FUNCTION(0x089D8CB0u, mInterpolator_destroy, Word, (Game &game, Ptr<mInterpolator> object)) {
     GT_FRAME(0x20u);
     const u32 data = object->f78;
     object->f0 = methods_08CBCDE0;

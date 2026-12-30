@@ -205,7 +205,7 @@ GT_FUNCTION(0x0881F048u, MCarCollection_getMyCarCountEachMaker, Word, (Game &gam
 
 // Accessor of a two-word attribute of the object held by `source`. With a positive count, asks `holder`'s object (virtual 0x50) for the
 // value and stores it at +0x18/+0x1C; otherwise builds a long from those two words and leaves it in `out`.
-GT_FUNCTION(0x0881F0D8u, func_0881F0D8, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_0881F0D8_3> holder)) {
+GT_FUNCTION(0x0881F0D8u, mCarCollection_money, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_0881F0D8_3> holder)) {
     GT_FRAME(0x30u);
     if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
@@ -237,7 +237,7 @@ GT_FUNCTION(0x0881F0D8u, func_0881F0D8, Word, (Game &game, u32 out, u32 source, 
 // 0x0881F1DC (a0 = the text, count = 0 to read and > 0 to write, a3 = a pointer to the holder of the object, field +0x20).
 // Written out here rather than through `member_accessor`, which the sibling accessors share: this one's calls pass $source
 // on as the previous callee left it.
-GT_FUNCTION(0x0881F1DCu, func_0881F1DC, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_0881F1DC_3> holder)) {
+GT_FUNCTION(0x0881F1DCu, mCarCollection_days, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_0881F1DC_3> holder)) {
     GT_FRAME(0x30u);
     if (static_cast<s32>(count) > 0) {
         const u32 handle = frame.at(0u) + 8u;
@@ -272,7 +272,7 @@ GT_FUNCTION(0x0881F1DCu, func_0881F1DC, Word, (Game &game, u32 text, u32 source,
 // back), and the exit's v0 / v1 / f0 are the last callee's. In the read path the `beq`'s delay slot (0881F3A4) loads
 // source = word(sp) before either outcome, so the fall-through's final 0x08A5B9EC (0881F3B0) sees that word; on the taken
 // path 0x08A5BAD8 (0881F3A8) runs in between and the final call sees its source instead.
-GT_FUNCTION(0x0881F2D8u, func_0881F2D8, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_0881F2D8_3> holder)) {
+GT_FUNCTION(0x0881F2D8u, mCarCollection_give_car_num, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_0881F2D8_3> holder)) {
     GT_FRAME(0x30u);
     if (static_cast<s32>(count) > 0) {
         const u32 handle = frame.at(0u) + 8u;

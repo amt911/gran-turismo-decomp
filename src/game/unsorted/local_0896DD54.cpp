@@ -58,12 +58,12 @@ u32 convert_vector(Game &game, u32 destination, u32 source, u32 mode, u32 extra,
 
 } // namespace
 
-GT_FUNCTION(0x0896DD54u, func_0896DD54, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 extra)) {
+GT_FUNCTION(0x0896DD54u, mWidget_window_geometry, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 extra)) {
     return convert_vector(game, destination, source, mode, extra, 0x0896A35Cu, 0x0896A9C4u);
 }
 
 // Same shape as 0x0896DD54 (convert_vector), with the callees 0x08969B98 (mode 0) and 0x08969D2C (mode 1).
-GT_FUNCTION(0x0896DE90u, func_0896DE90, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 extra)) {
+GT_FUNCTION(0x0896DE90u, mWidget_screen_geometry, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 extra)) {
     return convert_vector(game, destination, source, mode, extra, 0x08969B98u, 0x08969D2Cu);
 }
 

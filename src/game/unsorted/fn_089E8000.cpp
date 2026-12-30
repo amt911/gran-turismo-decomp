@@ -124,7 +124,7 @@ GT_FUNCTION(0x089E8408u, func_089E8408, Void, (Game &game, Ptr<mIconBox> self, P
         put(game, frame.at(0x2Cu), 0u);
         put(game, frame.at(0x30u), frame.at(0x28u));
         put(game, frame.at(0x34u), frame.at(0x28u));
-        const u32 key = func_089B9E60(game);
+        const u32 key = mNodeEvent_the_class(game);
         local_0 = key;
         const Ptr<Object_08B5F174> node = func_08BF9104(game, frame.at(0x24u), address_of(local_0));
         Ptr<Object_08B5F174> entry = node;

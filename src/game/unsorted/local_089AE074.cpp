@@ -62,7 +62,7 @@ GT_FUNCTION(0x089AE074u, func_089AE074, Word, (Game &game, Ptr<Object_089A8CA8> 
     return destroy_with_vectors(game, self);
 }
 
-GT_FUNCTION(0x089AE21Cu, func_089AE21C, Word, (Game &game, Ptr<Object_089A8CA8> self)) {
+GT_FUNCTION(0x089AE21Cu, mRenderContext_destroy, Word, (Game &game, Ptr<Object_089A8CA8> self)) {
     return destroy_with_vectors(game, self);
 }
 

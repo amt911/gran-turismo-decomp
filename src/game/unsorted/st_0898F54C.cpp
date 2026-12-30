@@ -99,7 +99,7 @@ static u32 float_property_344(Game &game, u32 out, u32 receiver, u32 mode, u32 s
 
 // Float property at holder +0x1F0: with count (a2) <= 0 returns it as a new float object in *a0; otherwise sets it (and its
 // copy at +0x174, flag +0x1F4) from the virtual +0x54 of the object at *a3.
-GT_FUNCTION(0x0898F54Cu, func_0898F54C, Word, (Game &game, u32 out, u32 receiver, s32 count, Ptr<Object_0898F54C_3> source)) {
+GT_FUNCTION(0x0898F54Cu, mTextBoxFace_scale_y, Word, (Game &game, u32 out, u32 receiver, s32 count, Ptr<Object_0898F54C_3> source)) {
     GT_FRAME(0x20u);
     if (count > 0) {
         GT_LOCAL(u32, handle, 0u);
@@ -130,12 +130,12 @@ GT_FUNCTION(0x0898F54Cu, func_0898F54C, Word, (Game &game, u32 out, u32 receiver
 }
 
 // Get (a2 == 0, result in *a0) or set (a2 == 1, from the object at *a3) the float property at +0x178.
-GT_FUNCTION(0x0898F644u, func_0898F644, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_0898F644_3> source)) {
+GT_FUNCTION(0x0898F644u, mTextBoxFace_shadow_value, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_0898F644_3> source)) {
     return float_property_344(game, out, receiver, mode, source, 0x0898E170u, text_08CA3CB8, text_08CA3C7C, 0x178u);
 }
 
 // Get (a2 == 0, result in *a0) or set (a2 == 1, from the object at *a3) the float property at +0x1A0.
-GT_FUNCTION(0x0898F95Cu, func_0898F95C, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_0898F644_3> source)) {
+GT_FUNCTION(0x0898F95Cu, mTextBoxFace_outline_value, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_0898F644_3> source)) {
     return float_property_344(game, out, receiver, mode, source, 0x0898E170u, text_08CA3CB8, text_08CA3C7C, 0x1A0u);
 }
 
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08992008u, func_08992008, Word, (Game &game, Ptr<mSequenceActor> o
 
 // Destructor: restores the class vtables, drops the weak reference at +0x144, runs the base destructor and tail-calls
 // 0x08A5BC54(object, 0x150, 4).
-GT_FUNCTION(0x08993F6Cu, func_08993F6C, Void, (Game &game, Ptr<mScrollbar> object)) {
+GT_FUNCTION(0x08993F6Cu, mScrollbar_destroy_and_free, Void, (Game &game, Ptr<mScrollbar> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f144;
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08993F6Cu, func_08993F6C, Void, (Game &game, Ptr<mScrollbar> objec
 GT_FUNCTION(0x08993FCCu, func_08993FCC, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     apply_string_344(game.rt, game.ctx, frame, object, text_08CA4160);
-    const u32 created = func_08A0CF80(game);
+    const u32 created = mBox_the_class(game);
     replace_weak_member_344(game.rt, game.ctx, object, created);
     return func_08B878E8(game, object, text_08CA416C, 0x08993CACu, 0x08993CACu);
 }
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08994D78u, func_08994D78, Word, (Game &game, Ptr<mScrollable> obje
 GT_FUNCTION(0x08994E6Cu, func_08994E6C, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     apply_string_344(game.rt, game.ctx, frame, object, text_08CA41DC);
-    const u32 created = func_08A003B4(game);
+    const u32 created = mComposite_the_class(game);
     replace_weak_member_344(game.rt, game.ctx, object, created);
     func_08B8850C(game, object, &g_08CF6F14, 0x08994B2Cu);
     func_08B878E8(game, object, text_08CA41E8, 0x08994C80u, 0x08994C80u);
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08994E6Cu, func_08994E6C, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Get (a2 == 0, result in *a0) or set (a2 == 1, from the object at *a3) the float property at +0x128.
-GT_FUNCTION(0x089954A0u, func_089954A0, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_0898F644_3> source)) {
+GT_FUNCTION(0x089954A0u, mScrollRange_spacing, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_0898F644_3> source)) {
     return float_property_344(game, out, receiver, mode, source, 0x08995460u, text_08CA4294, text_08CA4208, 0x128u);
 }
 

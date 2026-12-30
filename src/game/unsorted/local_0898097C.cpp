@@ -56,75 +56,75 @@ u32 flagged_byte_property(Game &game, u32 result, u32 source, u32 mode, u32 valu
 
 } // namespace
 
-GT_FUNCTION(0x0898097Cu, func_0898097C, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x0898097Cu, mToolTipFace_alpha_proportional, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x0897E844u, text_08CA3400, 0x124u, text_08CA3390, 0xF0u, 0xC4u, 0x34u);
 }
 
-GT_FUNCTION(0x08980A84u, func_08980A84, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x08980A84u, mToolTipFace_num_proportional, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x0897E844u, text_08CA3400, 0x125u, text_08CA3390, 0xF0u, 0xC4u, 0x35u);
 }
 
-GT_FUNCTION(0x08980B8Cu, func_08980B8C, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x08980B8Cu, mToolTipFace_multiline, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x0897E844u, text_08CA3400, 0x126u, text_08CA3390, 0xF0u, 0xC4u, 0x36u);
 }
 
-GT_FUNCTION(0x08980C94u, func_08980C94, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x08980C94u, mToolTipFace_equalized, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x0897E844u, text_08CA3400, 0x127u, text_08CA3390, 0xF0u, 0xC4u, 0x37u);
 }
 
-GT_FUNCTION(0x08981F34u, func_08981F34, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x08981F34u, mToolTipFace_parse_enable, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x0897E844u, text_08CA3400, 0x198u, text_08CA3390, 0xF0u, 0xC4u, 0xA8u);
 }
 
-GT_FUNCTION(0x0898203Cu, func_0898203C, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x0898203Cu, mToolTipFace_wordwrap, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x0897E844u, text_08CA3400, 0x199u, text_08CA3390, 0xF0u, 0xC4u, 0xA9u);
 }
 
-GT_FUNCTION(0x0898B79Cu, func_0898B79C, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x0898B79Cu, mTextFace_alpha_proportional, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x089896CCu, text_08CA39F0, 0x124u, text_08CA39E8, 0xF0u, 0xC4u, 0x34u);
 }
 
-GT_FUNCTION(0x0898B8A4u, func_0898B8A4, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x0898B8A4u, mTextFace_num_proportional, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x089896CCu, text_08CA39F0, 0x125u, text_08CA39E8, 0xF0u, 0xC4u, 0x35u);
 }
 
-GT_FUNCTION(0x0898B9ACu, func_0898B9AC, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x0898B9ACu, mTextFace_multiline, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x089896CCu, text_08CA39F0, 0x126u, text_08CA39E8, 0xF0u, 0xC4u, 0x36u);
 }
 
-GT_FUNCTION(0x0898BAB4u, func_0898BAB4, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x0898BAB4u, mTextFace_equalized, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x089896CCu, text_08CA39F0, 0x127u, text_08CA39E8, 0xF0u, 0xC4u, 0x37u);
 }
 
-GT_FUNCTION(0x0898CD54u, func_0898CD54, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x0898CD54u, mTextFace_parse_enable, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x089896CCu, text_08CA39F0, 0x198u, text_08CA39E8, 0xF0u, 0xC4u, 0xA8u);
 }
 
-GT_FUNCTION(0x0898CE5Cu, func_0898CE5C, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x0898CE5Cu, mTextFace_wordwrap, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x089896CCu, text_08CA39F0, 0x199u, text_08CA39E8, 0xF0u, 0xC4u, 0xA9u);
 }
 
-GT_FUNCTION(0x0898E7B0u, func_0898E7B0, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x0898E7B0u, mTextBoxFace_alpha_proportional, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x0898E170u, text_08CA3CB8, 0x164u, text_08CA3C7C, 0x130u, 0xC4u, 0x34u);
 }
 
-GT_FUNCTION(0x0898E8B8u, func_0898E8B8, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x0898E8B8u, mTextBoxFace_num_proportional, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x0898E170u, text_08CA3CB8, 0x165u, text_08CA3C7C, 0x130u, 0xC4u, 0x35u);
 }
 
-GT_FUNCTION(0x0898E9C0u, func_0898E9C0, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x0898E9C0u, mTextBoxFace_multiline, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x0898E170u, text_08CA3CB8, 0x166u, text_08CA3C7C, 0x130u, 0xC4u, 0x36u);
 }
 
-GT_FUNCTION(0x0898EAC8u, func_0898EAC8, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x0898EAC8u, mTextBoxFace_equalized, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x0898E170u, text_08CA3CB8, 0x167u, text_08CA3C7C, 0x130u, 0xC4u, 0x37u);
 }
 
-GT_FUNCTION(0x0898FD68u, func_0898FD68, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x0898FD68u, mTextBoxFace_parse_enable, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x0898E170u, text_08CA3CB8, 0x1D8u, text_08CA3C7C, 0x130u, 0xC4u, 0xA8u);
 }
 
-GT_FUNCTION(0x0898FE70u, func_0898FE70, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x0898FE70u, mTextBoxFace_wordwrap, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value_holder)) {
     return flagged_byte_property(game, result, source, mode, value_holder, 0x0898E170u, text_08CA3CB8, 0x1D9u, text_08CA3C7C, 0x130u, 0xC4u, 0xA9u);
 }
 

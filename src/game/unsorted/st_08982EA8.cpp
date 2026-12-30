@@ -226,7 +226,7 @@ GT_FUNCTION(0x0898A220u, func_0898A220, Void, (Game &game, Ptr<Object_08969B48> 
 }
 
 // Script accessor of the float at +0x1B0: with a2 > 0 sets it (and +0x134) from the object at *a3, else returns it boxed in a0.
-GT_FUNCTION(0x0898C538u, func_0898C538, Word, (Game &game, u32 result, u32 receiver, s32 count, Ptr<Object_0898C538_3> source)) {
+GT_FUNCTION(0x0898C538u, mTextFace_scale_y, Word, (Game &game, u32 result, u32 receiver, s32 count, Ptr<Object_0898C538_3> source)) {
     GT_FRAME(0x20u);
     if (count <= 0) {
         GT_LOCAL(u32, finder, 4u);
@@ -280,7 +280,7 @@ GT_FUNCTION(0x0898DB58u, func_0898DB58, Word, (Game &game, Ptr<mTextBoxFace> sel
 
 // Script accessor of the float at +0x1A0 as a flag: with a2 > 0 sets it to 1.0 when virtual +0x3C of *a3 answers 0 (else 0.0),
 // else returns in a0 a boxed integer saying whether it is <= 0.
-GT_FUNCTION(0x0898EF54u, func_0898EF54, Word, (Game &game, u32 result, u32 receiver, s32 count, Ptr<Object_0898EF54_3> source)) {
+GT_FUNCTION(0x0898EF54u, mTextBoxFace_clut, Word, (Game &game, u32 result, u32 receiver, s32 count, Ptr<Object_0898EF54_3> source)) {
     GT_FRAME(0x20u);
     if (count <= 0) {
         GT_LOCAL(u32, finder, 4u);
@@ -307,7 +307,7 @@ GT_FUNCTION(0x0898EF54u, func_0898EF54, Word, (Game &game, u32 result, u32 recei
 }
 
 // Script accessor of the float at +0x1F0: a2 == 0 returns it boxed in a0, a2 == 1 sets it from the object at *a3.
-GT_FUNCTION(0x0898F360u, func_0898F360, Word, (Game &game, u32 result, u32 receiver, u32 count, Ptr<Object_0898F360_3> source)) {
+GT_FUNCTION(0x0898F360u, mTextBoxFace_current_scale_y, Word, (Game &game, u32 result, u32 receiver, u32 count, Ptr<Object_0898F360_3> source)) {
     GT_FRAME(0x20u);
     if (count == 0u) {
         GT_LOCAL(u32, finder, 4u);

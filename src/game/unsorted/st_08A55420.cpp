@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A56DDCu, func_08A56DDC, Word, (Game &game, Ptr<Object_08A54104_1
 
 // (self): if self's virtual at +0x28 answers non-zero, wraps self into a stack record and returns the result of the
 // wrapped object's virtual at +0x40; otherwise returns 0x08A76DC8(self)'s 64-bit result.
-GT_FUNCTION(0x08A57264u, func_08A57264, DoubleWord, (Game &game, Ptr<Object_08A54104_1> self)) {
+GT_FUNCTION(0x08A57264u, stRecord_to_int64, DoubleWord, (Game &game, Ptr<Object_08A54104_1> self)) {
     u32 result = 0u;
     u32 result_high = 0u;
     {
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08A57264u, func_08A57264, DoubleWord, (Game &game, Ptr<Object_08A5
             result_high = both.v1;
             gt_core_holder_destroy(game, &local_0);
         } else {
-            const u64 both_2 = func_08A76DC8(game);
+            const u64 both_2 = hObject_to_int64(game);
             result = static_cast<u32>(both_2);
             result_high = static_cast<u32>(both_2 >> 32);
         }
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A57264u, func_08A57264, DoubleWord, (Game &game, Ptr<Object_08A5
 }
 
 // (self): like 08A57264 with the wrapped object's virtual at +0x50 and 0x08A76DEC(self) on the zero path.
-GT_FUNCTION(0x08A574A8u, func_08A574A8, DoubleWord, (Game &game, Ptr<Object_08A54104_1> self)) {
+GT_FUNCTION(0x08A574A8u, stRecord_to_uint64, DoubleWord, (Game &game, Ptr<Object_08A54104_1> self)) {
     u32 result = 0u;
     u32 result_high = 0u;
     {
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A574A8u, func_08A574A8, DoubleWord, (Game &game, Ptr<Object_08A5
             result_high = both.v1;
             gt_core_holder_destroy(game, &local_0);
         } else {
-            const u64 both_2 = func_08A76DEC(game);
+            const u64 both_2 = hObject_to_uint64(game);
             result = static_cast<u32>(both_2);
             result_high = static_cast<u32>(both_2 >> 32);
         }
@@ -127,13 +127,13 @@ GT_FUNCTION(0x08A574A8u, func_08A574A8, DoubleWord, (Game &game, Ptr<Object_08A5
 
 // (self): if self's virtual at +0x28 answers non-zero, wraps self and returns the wrapped object's virtual at +0x54 as a
 // float; otherwise returns 0x08A76DF8(self)'s float.
-GT_FUNCTION(0x08A57548u, func_08A57548, Float, (Game &game, Ptr<Object_08A54104_1> self)) {
+GT_FUNCTION(0x08A57548u, stRecord_to_float, Float, (Game &game, Ptr<Object_08A54104_1> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     float result = 0.0f;
     const u32 found = call_virtual(game, self, 0x28u, {self}).v0;
     if (found == 0u) {
-        result = func_08A76DF8(game);
+        result = hObject_to_float(game);
     } else {
         func_08A56884(game, pointer_cast<stArray>(&local_0), self);
         const Ptr<Object_08A57548_record> record = local_0;

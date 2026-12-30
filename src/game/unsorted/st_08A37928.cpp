@@ -60,7 +60,7 @@ using namespace st_08A37928;
 
 // Destructor: deletes the member at +0x18 through its vtable slot 0 (with the word at +0x14), runs the base destructor
 // 0x08A780B0 and tail-calls 0x08A5BC54(self, 0x1C, 4).
-GT_FUNCTION(0x08A37928u, func_08A37928, Void, (Game &game, Ptr<mRecorder> self)) {
+GT_FUNCTION(0x08A37928u, mRecorder_destroy_and_free, Void, (Game &game, Ptr<mRecorder> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD17F0;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A37EE8u, func_08A37EE8, Word, (Game &game, Ptr<u32> self)) {
 }
 
 // Destructor: sets the vtable 0x08CD16E0, calls 0x08A37DD0(1) and tail-calls the base destructor 0x08A780B0.
-GT_FUNCTION(0x08A380F0u, func_08A380F0, Word, (Game &game, Ptr<mRandom> self)) {
+GT_FUNCTION(0x08A380F0u, mRandom_destroy, Word, (Game &game, Ptr<mRandom> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD16E0;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08A380F0u, func_08A380F0, Word, (Game &game, Ptr<mRandom> self)) {
 }
 
 // Deleting destructor: as 0x08A380F0, then tail-calls 0x08A5BC54(self, 0x9DC, 4).
-GT_FUNCTION(0x08A38128u, func_08A38128, Void, (Game &game, Ptr<mRandom> self)) {
+GT_FUNCTION(0x08A38128u, mRandom_destroy_and_free, Void, (Game &game, Ptr<mRandom> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD16E0;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A38F98u, func_08A38F98, Void, (Game &game, Ptr<Object_08A38BE0> 
 
 // (out string, -, count, source pointer): for a positive count hands the source's virtual +0x54 float to 0x08A38D28 on
 // the looked-up object; otherwise formats that object's float at +0x20 into `out`.
-GT_FUNCTION(0x08A395B4u, func_08A395B4, Word, (Game &game, u32 out, u32 object_reference, s32 count, Ptr<Object_08A395B4_3> source)) {
+GT_FUNCTION(0x08A395B4u, mProgress_value, Word, (Game &game, u32 out, u32 object_reference, s32 count, Ptr<Object_08A395B4_3> source)) {
     GT_FRAME(0x20u);
     if (count > 0) {
         GT_LOCAL(u32, holder, 8u);

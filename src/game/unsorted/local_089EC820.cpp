@@ -87,7 +87,7 @@ GT_FUNCTION(0x089EC820u, func_089EC820, Word, (Game &game, Ptr<Object_08985DD4> 
 
 // When the virtual +0x160 of the +0x14 object holds: self's virtual +0x88 with the result of the virtual +0x4C of the object held by `holder`,
 // and `x`. Else, when the +0x14 object's virtual +0x164 holds: self's virtual +0xA0(holder, x).
-GT_FUNCTION(0x08A56CD8u, func_08A56CD8, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08A56CD8_1> holder, u32 x)) {
+GT_FUNCTION(0x08A56CD8u, stRecord_set_item, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08A56CD8_1> holder, u32 x)) {
     GT_FRAME(0x20u);
     const Saved saved(game, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {31u, 0x10u}, {16u, 0x0u}});
     u32 target = 0u;

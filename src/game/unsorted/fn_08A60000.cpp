@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A6089Cu, func_08A6089C, Word, (Game &game, Ptr<Object_08A6089C> 
     return gt_core_holder_destroy(game, &slot);
 }
 
-GT_FUNCTION(0x08A60A90u, func_08A60A90, Word, (Game &game, Ptr<hUInt> out, Ptr<Object_08A60A90_1> source)) {
+GT_FUNCTION(0x08A60A90u, hUInt_to_string, Word, (Game &game, Ptr<hUInt> out, Ptr<Object_08A60A90_1> source)) {
     // Returns in a0 a string built from a1's field, releasing the temporary.
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
@@ -158,31 +158,31 @@ GT_FUNCTION(0x08A60A90u, func_08A60A90, Word, (Game &game, Ptr<hUInt> out, Ptr<O
     return out;
 }
 
-GT_FUNCTION(0x08A60BB0u, func_08A60BB0, Word, (Game &game)) {
+GT_FUNCTION(0x08A60BB0u, hThreadGroup_the_class, Word, (Game &game)) {
     return g_08CFF1D4;
 }
 
-GT_FUNCTION(0x08A60BBCu, func_08A60BBC, Word, (Game &game)) {
+GT_FUNCTION(0x08A60BBCu, hThreadGroup_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CFF1D4 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A60BE0u, func_08A60BE0, Word, (Game &game)) {
+GT_FUNCTION(0x08A60BE0u, hThreadGroup_forget_class, Word, (Game &game)) {
     g_08CFF1D4 = 0u;
     return ((data_08D071D4) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A60BECu, func_08A60BEC, Word, (Game &game)) {
-    return func_08A60BB0(game);
+    return hThreadGroup_the_class(game);
 }
 
 GT_FUNCTION(0x08A60BF4u, func_08A60BF4, Word, (Game &, Ptr<Object_08A60BF4> self)) {
     return self + 20u;
 }
 
-GT_FUNCTION(0x08A60BFCu, func_08A60BFC, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A60BFCu, hThreadGroup_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -296,7 +296,7 @@ GT_FUNCTION(0x08A61240u, func_08A61240, Word, (Game &game, Ptr<hThreadGroup> sel
 
 // 0x08A612C0 (a0 = this): the vtable at +0, 0x08C1F510(this + 0x18), 0x08A5B9EC(this + 0x14), 0x08A780B0(this), then
 // the release of the whole object in a tail call.
-GT_FUNCTION(0x08A612C0u, func_08A612C0, Void, (Game &game, Ptr<hThreadGroup> self)) {
+GT_FUNCTION(0x08A612C0u, hThreadGroup_destroy_and_free, Void, (Game &game, Ptr<hThreadGroup> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD2468;
     func_08C1F510(game, self + 0x18u);
@@ -318,7 +318,7 @@ GT_FUNCTION(0x08A6152Cu, func_08A6152C, Word, (Game &game, Ptr<hThreadGroup> sel
     return head;
 }
 
-GT_FUNCTION(0x08A61578u, func_08A61578, Word, (Game &game)) {
+GT_FUNCTION(0x08A61578u, hThread_the_class, Word, (Game &game)) {
     return g_08CFF1F4;
 }
 
@@ -362,17 +362,17 @@ GT_FUNCTION(0x08A615D4u, func_08A615D4, Void, (Game &game, Ptr<Object_08A61584> 
 }
 
 GT_FUNCTION(0x08A615DCu, func_08A615DC, Word, (Game &game)) {
-    return func_08A61578(game);
+    return hThread_the_class(game);
 }
 
-GT_FUNCTION(0x08A615E4u, func_08A615E4, Word, (Game &game)) {
+GT_FUNCTION(0x08A615E4u, hThread_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CFF1F4 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A61608u, func_08A61608, Word, (Game &game)) {
+GT_FUNCTION(0x08A61608u, hThread_forget_class, Word, (Game &game)) {
     g_08CFF1F4 = 0u;
     return ((data_08D071F4) & 0xFFFF0000u);
 }
@@ -705,7 +705,7 @@ GT_FUNCTION(0x08A61E3Cu, func_08A61E3C, Word, (Game &game, Ptr<Object_08A61584> 
 
 // 0x08A61E58 (a0 = the caller's holder): builds a temporary at sp, and when the object its word 0 points to has a
 // non-zero word at +0x50, emits a true bool into sp + 4; then resets a0 and destroys both holders.
-GT_FUNCTION(0x08A61E58u, func_08A61E58, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A61E58u, hThread_is_alive, Word, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x20u);
     const u32 temp = frame.at(0u) + 4u;
     func_08A61C18(game, frame.at(0u), source);

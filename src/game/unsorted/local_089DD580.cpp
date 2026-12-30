@@ -33,12 +33,12 @@ u32 bind_by_mode(Game &game, u32 target, u32 source, u32 mode, u32 argument, u32
 } // namespace
 
 // Fills a holder from `source` and binds it by `mode`, using the first callback when mode is 0 or the second when mode is 1.
-GT_FUNCTION(0x089DD580u, func_089DD580, Word, (Game &game, u32 target, u32 source, u32 mode, u32 argument)) {
+GT_FUNCTION(0x089DD580u, mImageShape_color, Word, (Game &game, u32 target, u32 source, u32 mode, u32 argument)) {
     return bind_by_mode(game, target, source, mode, argument, 0x089DCADCu, 0x089DCE68u);
 }
 
 // Fills a holder from `source` and binds it by `mode`, using the first callback when mode is 0 or the second when mode is 1.
-GT_FUNCTION(0x089DE5C0u, func_089DE5C0, Word, (Game &game, u32 target, u32 source, u32 mode, u32 argument)) {
+GT_FUNCTION(0x089DE5C0u, mImageShape_texcoord, Word, (Game &game, u32 target, u32 source, u32 mode, u32 argument)) {
     return bind_by_mode(game, target, source, mode, argument, 0x089DDEA4u, 0x089DE324u);
 }
 

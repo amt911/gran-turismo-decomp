@@ -105,7 +105,7 @@ GT_FUNCTION(0x08858AC4u, func_08858AC4, Word, (Game &game, Ptr<Object_08808D54> 
         const s32 uses = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }
-    const Ptr<Object_08808D54> shared = func_08A76A94(game);
+    const Ptr<Object_08808D54> shared = hObject_the_class(game);
     if (shared != 0u) gt_core_object_retain_weak(game, shared);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

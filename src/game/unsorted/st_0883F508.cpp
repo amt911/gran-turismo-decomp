@@ -80,7 +80,7 @@ GT_FUNCTION(0x088424D8u, MReplayInfo_getDriverParameter, Word, (Game &game, u32 
 
 // Destructor of the object `self` (a0): sets vtable 0x08CBD898, releases the member pair at +0x14 through its first
 // member's vtable entry 0, calls 0x08A780B0(self) and tail-calls 0x08A5BC54(self, 0x1C, 4) to free the object.
-GT_FUNCTION(0x08843B60u, func_08843B60, Void, (Game &game, Ptr<mRaceBuildParameter> self)) {
+GT_FUNCTION(0x08843B60u, mRaceBuildParameter_destroy_and_free, Void, (Game &game, Ptr<mRaceBuildParameter> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBD898;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08845F08u, func_08845F08, Word, (Game &game, Ptr<Object_08808D54> 
         const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) String_free_block(game, header);
     }
-    const Ptr<Object_08808D54> handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08845F08u, func_08845F08, Word, (Game &game, Ptr<Object_08808D54> 
 // Handler `target` (a0) for the key `key` (a1), direction `flag` (a2), `value` (a3): with flag == 0 builds the value list
 // (two value objects, then one per bit set in the bit set of the key) and assigns it to `target`; otherwise each entry of
 // `value`'s list table (+0x14) through virtual +0x3C sets a bit of the key's bit set.
-GT_FUNCTION(0x088464ECu, func_088464EC, Word, (Game &game, u32 target, u32 key, u32 flag, Ptr<Object_0881E0AC_3> value)) {
+GT_FUNCTION(0x088464ECu, mGameCondition_failure_condition, Word, (Game &game, u32 target, u32 key, u32 flag, Ptr<Object_0881E0AC_3> value)) {
     GT_FRAME(0x50u);
     if (flag == 0u) {
         GT_LOCAL(u32, holder, 8u);

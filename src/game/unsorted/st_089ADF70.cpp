@@ -156,7 +156,7 @@ GT_FUNCTION(0x089AFC78u, func_089AFC78, Void, (Game &game, Ptr<Object_08809BB0_1
     put(game, frame.at(0x18u), 0u);
     put(game, frame.at(0x1Cu), end_node);
     put(game, frame.at(0x20u), end_node);
-    key_slot = func_089B9E60(game);  // a0 is not set for this call
+    key_slot = mNodeEvent_the_class(game);  // a0 is not set for this call
     Ptr<Object_08B5F174> node = func_08BF9104(game, tree, address_of(key_slot));
     if (node == end_node || key_slot < node->f10.f0) {
         entry[0] = key_slot;
@@ -260,7 +260,7 @@ GT_FUNCTION(0x089B1D10u, MRenderContext_insertPage, Word, (Game &game, u32, u32 
 
 // Static initialiser shape: only for (argument 0, argument 1) == (1, 0xFFFF) it registers three static objects, the last
 // with a copy of the two words at 0x08C8C914.
-GT_FUNCTION(0x089B35BCu, func_089B35BC, Word, (Game &game, u32 initialise, u32 priority)) {
+GT_FUNCTION(0x089B35BCu, mProject_enlist_class, Word, (Game &game, u32 initialise, u32 priority)) {
     GT_FRAME(0x20u);
     if (initialise != 1u) {
         return 1u;

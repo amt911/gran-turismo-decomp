@@ -146,7 +146,7 @@ GT_FUNCTION(0x089A8F34u, func_089A8F34, Word, (Game &game, Ptr<Object_08809BB0_1
 
 // Mode (argument 0), id (argument 1): with id 0xFFFF, mode 1 runs 0x08B28DCC on seven names (last to first) and tail-calls 0x08A92114;
 // mode 0 runs 0x08B28DC4 on the same names, first to last. Anything else does nothing.
-GT_FUNCTION(0x089A91D4u, func_089A91D4, Word, (Game &game, u32 mode, u32 id)) {
+GT_FUNCTION(0x089A91D4u, mRenderContext_enlist_class, Word, (Game &game, u32 mode, u32 id)) {
     {
         GT_FRAME(0x10u);
         if (mode != 1u && mode != 0u) {

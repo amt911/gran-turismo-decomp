@@ -121,7 +121,7 @@ GT_FUNCTION(0x08A3AD70u, MMusic_fadeout, Word, (Game &game, u32, u32 source, s32
 }
 
 // Destructor: sets the class vtable, runs 0x08A3A6FC, destroys the holders at +0x34 and +0x30 and goes on to 0x08A780B0.
-GT_FUNCTION(0x08A3AEA4u, func_08A3AEA4, Word, (Game &game, Ptr<mMusic> self)) {
+GT_FUNCTION(0x08A3AEA4u, mMusic_destroy, Word, (Game &game, Ptr<mMusic> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBB9A0;
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08A3E7FCu, func_08A3E7FC, Void, (Game &game, Ptr<mGpb> self, u32 s
 
 // Stores in holder a0 a new integer object made from what 0x08B21410 answers for a1+0x14 and the virtual +0x3C of the
 // object in holder a2. Returns a0.
-GT_FUNCTION(0x08A3F3CCu, func_08A3F3CC, Word, (Game &game, Ptr<mGameInputButton> result, Ptr<Object_08A3F3CC_1> source, Ptr<Object_08A3F3CC_2> holder)) {
+GT_FUNCTION(0x08A3F3CCu, mGameInputButton_get_item, Word, (Game &game, Ptr<mGameInputButton> result, Ptr<Object_08A3F3CC_1> source, Ptr<Object_08A3F3CC_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 object = holder->f0;
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08A3F3CCu, func_08A3F3CC, Word, (Game &game, Ptr<mGameInputButton>
 }
 
 // Destructor: sets the class vtable, releases the text at +0x108, runs 0x08A780B0 and frees the 0x10C bytes of the object.
-GT_FUNCTION(0x08A40080u, func_08A40080, Void, (Game &game, Ptr<mGamePort> self)) {
+GT_FUNCTION(0x08A40080u, mGamePort_destroy_and_free, Void, (Game &game, Ptr<mGamePort> self)) {
     GT_FRAME(0x20u);
     const u32 text = self->f108;
     self->f0 = methods_08CD12A0;

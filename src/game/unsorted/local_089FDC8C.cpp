@@ -38,7 +38,7 @@ u32 report_value(Game &game, u32 holder, u32 source, u32 constructor, u32 error_
 
 // 0x089FDC8C: the same shape as 0x0896DCD4 with 0x089FDB7C, 0x08CA8818 and the word at +0x14, but the object is
 // built at sp and the value at sp + 4 (that temporary is the one released first).
-GT_FUNCTION(0x089FDC8Cu, func_089FDC8C, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x089FDC8Cu, mEvent_serial, Word, (Game &game, u32 holder, u32 source)) {
     return report_value(game, holder, source, 0x089FDB7Cu, text_08CA8818, Reported::Word, 0x14u, true);
 }
 

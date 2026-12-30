@@ -74,7 +74,7 @@ GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output
         hand_over_018(game.rt, game.ctx, output, frame.at(0x10u));
         return;
     }
-    const u32 text_class = func_08A6BF34(game);
+    const u32 text_class = hString_the_class(game);
     u32 answer;
     if (gt_game_isInstanceOf(game, object, text_class) == 0u) {
         const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(0xCu), key, text_08C9E188);

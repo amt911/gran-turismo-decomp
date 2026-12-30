@@ -232,7 +232,7 @@ GT_FUNCTION(0x08A08F7Cu, func_08A08F7C, Word, (Game &game, Ptr<Object_08808D54> 
         const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, representation);
     }
-    const Ptr<Object_08808D54> handle = func_08965B18(game);
+    const Ptr<Object_08808D54> handle = mWidget_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -539,13 +539,13 @@ GT_FUNCTION(0x08A09DD0u, func_08A09DD0, Void, (Game &game, Ptr<Object_08A09DD0> 
     if (local_4[0] != 0u) gt_libc_free(game, local_4[0]);
 }
 
-// func_08A09F84(this, const source *other): func_0896E9F4(this, other); with other, its lists +0xE8 / +0xF4
+// mColorFace_copy_from(this, const source *other): mWidget_copy_from(this, other); with other, its lists +0xE8 / +0xF4
 // (func_08BEF574) and +0x100 (func_08C12E58) when flagged (0x20 of +0x1A0), the list +0x10C
 // (func_089FB570), the floats +0x11C / +0x120 / +0x150..+0x158, the three colour blocks +0x130 / +0x160 /
 // +0x180 (Vector4_assign and their +0x10) and the flag bits 0-7 of +0x1A0 are copied.
-GT_FUNCTION(0x08A09F84u, func_08A09F84, Void, (Game &game, Ptr<Object_089E1F4C> self, Ptr<Object_0896E9F4_1> other)) {
+GT_FUNCTION(0x08A09F84u, mColorFace_copy_from, Void, (Game &game, Ptr<Object_089E1F4C> self, Ptr<Object_0896E9F4_1> other)) {
     GT_FRAME(0x20u);
-    (void)func_0896E9F4(game, pointer_cast<Object_08808D54>(self), other);
+    (void)mWidget_copy_from(game, pointer_cast<Object_08808D54>(self), other);
     if (other == 0u) return;
     if ((other->fF0.fB0 & 32u) != 0u && self != other) {
         (void)func_08BEF574(game, address_of(self->fE8), address_of(other->fE8));
@@ -704,24 +704,24 @@ GT_FUNCTION(0x08A0B240u, func_08A0B240, Word, (Game &game, u32 self, u32 other))
     return (answer ^ 1u) & 0xFFu;
 }
 
-GT_FUNCTION(0x08A0B9B8u, func_08A0B9B8, Word, (Game &game)) {
+GT_FUNCTION(0x08A0B9B8u, mCancelEvent_the_class, Word, (Game &game)) {
     return g_08CF5FD8;
 }
 
-GT_FUNCTION(0x08A0B9C4u, func_08A0B9C4, Word, (Game &game)) {
+GT_FUNCTION(0x08A0B9C4u, mCancelEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF5FD8 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A0B9E8u, func_08A0B9E8, Word, (Game &game)) {
+GT_FUNCTION(0x08A0B9E8u, mCancelEvent_forget_class, Word, (Game &game)) {
     g_08CF5FD8 = 0u;
     return ((data_08CFDFD8) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A0B9F4u, func_08A0B9F4, Word, (Game &game)) {
-    return func_08A0B9B8(game);
+    return mCancelEvent_the_class(game);
 }
 
 GT_FUNCTION(0x08A0B9FCu, func_08A0B9FC, Word, (Game &game, Ptr<mCancelEvent> self, u32 x, u32 value)) {
@@ -737,7 +737,7 @@ GT_FUNCTION(0x08A0BA2Cu, func_08A0BA2C, Void, (Game &game, Ptr<mCancelEvent> sel
     self->f0 = methods_08CC7070;
 }
 
-GT_FUNCTION(0x08A0BADCu, func_08A0BADC, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A0BADCu, mCancelEvent_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -825,12 +825,12 @@ GT_FUNCTION(0x08A0BF00u, func_08A0BF00, Word, (Game &game, Ptr<mCancelEvent> sel
     return func_08965A3C(game, pointer_cast<Object_08965984>(self));
 }
 
-GT_FUNCTION(0x08A0BF10u, func_08A0BF10, Word, (Game &game, Ptr<mCancelEvent> self)) {
+GT_FUNCTION(0x08A0BF10u, mCancelEvent_destroy, Word, (Game &game, Ptr<mCancelEvent> self)) {
     self->f0 = methods_08CC7070;
     return func_08965A3C(game, pointer_cast<Object_08965984>(self));
 }
 
-GT_FUNCTION(0x08A0BF20u, func_08A0BF20, Void, (Game &game, Ptr<mCancelEvent> self)) {
+GT_FUNCTION(0x08A0BF20u, mCancelEvent_destroy_and_free, Void, (Game &game, Ptr<mCancelEvent> self)) {
     self->f0 = methods_08CC7070;
     GuestResult result;
     {

@@ -23,7 +23,7 @@ using namespace structured;
 // header sits 0xC below it and is not the 0x08D74FD0 sentinel has its count at -4 lowered through 0x08B60804 and is
 // destroyed by 0x08B8542C when that reaches zero. v0 is the last answer on every exit (0x08D74FD0 on the two paths
 // that load it before the first release).
-GT_FUNCTION(0x08A43958u, func_08A43958, Void, (Game &game, Ptr<mDomNode> output, Ptr<Object_08A43958_1> first_input, Ptr<Object_08A43958_2> second_holder)) {
+GT_FUNCTION(0x08A43958u, mDomNode_set_item, Void, (Game &game, Ptr<mDomNode> output, Ptr<Object_08A43958_1> first_input, Ptr<Object_08A43958_2> second_holder)) {
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0u);
     // The inline release: v0 is left as the last call left it (or as it was, on the sentinel path).
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A43958u, func_08A43958, Void, (Game &game, Ptr<mDomNode> output,
     // `word(a2)` is read once, before the first call (the original keeps it in s0).
     const u32 second_word = second_holder->f0;
     if (second_word != 0u) {
-        const u32 remembered = func_08A40AD0(game);
+        const u32 remembered = mDomNode_the_class(game);
         const u32 asked = gt_game_isInstanceOf(game, second_word, remembered);
         const u32 source = first_input->f0;
         if (asked != 0u) {

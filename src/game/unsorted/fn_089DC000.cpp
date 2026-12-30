@@ -44,7 +44,7 @@ GT_FUNCTION(0x089DC0ECu, func_089DC0EC, Void, (Game &game)) {
 // virtual +0x7C; for each index below min(count, 4) the virtual +0x84 builds a string (sp) and the virtual +0x54 of that gives a
 // float stored in the 4-float block at sp+0x20 (initially 1.0f, with -1 at +0x30); then 0x089DB588(holder, block). Other modes do
 // nothing. v0 = the last call's result (the holder's destructor).
-GT_FUNCTION(0x089DC2C0u, func_089DC2C0, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_089DC2C0_3> objects)) {
+GT_FUNCTION(0x089DC2C0u, mImageShape_outline_color, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_089DC2C0_3> objects)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, holder, 0x14u);
     const u32 block = frame.at(0x20);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x089DC2C0u, func_089DC2C0, Word, (Game &game, u32 out, u32 source, 
 // destination (release 0x08A5BAD8 unless it is the frame vector, then 0x08A5B9EC). Mode 1 fills the four floats of
 // frame +0x20 from the 0x54 virtual of the 0x84 virtual of a3's object for each index below its 0x7C count (and
 // below 4) and hands them to 0x089DB5CC(a3's object, frame + 0x20). Any other mode only releases the temporary.
-GT_FUNCTION(0x089DC564u, func_089DC564, Void, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<Object_089DC564_3> source)) {
+GT_FUNCTION(0x089DC564u, mImageShape_base_color, Void, (Game &game, u32 destination, u32 a1, u32 mode, Ptr<Object_089DC564_3> source)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u32, local_20, 0x20u);
@@ -382,12 +382,12 @@ GT_FUNCTION(0x089DCE68u, func_089DCE68, Void, (Game &game, Ptr<Object_089DCE68> 
     } while (index != total);
 }
 
-// func_089DDA80(self, other): the copy assignment of an object. func_0896E9F4(self, other) first; a null `other` ends there (v0 = that answer). Otherwise self[0xE8] = other[0xE8]; for the two blocks of three vectors at 0xEC, 0x104 (func_08C07E24(self + k, other + k) when they differ) and 0x11C (func_08C070FC), twice with a step of 0xC; String_assign(self + 0x134, other + 0x134);
+// mImageShape_copy_from(self, other): the copy assignment of an object. mWidget_copy_from(self, other) first; a null `other` ends there (v0 = that answer). Otherwise self[0xE8] = other[0xE8]; for the two blocks of three vectors at 0xEC, 0x104 (func_08C07E24(self + k, other + k) when they differ) and 0x11C (func_08C070FC), twice with a step of 0xC; String_assign(self + 0x134, other + 0x134);
 // the flag bits 0-6 of self[0x140] come from other[0x140] and bits 7-12 are cleared; self[0x144] = other[0x144]; the members at 0x150, 0x170 and 0x190 are assigned with Vector4_assign(self + k, other + k) when they differ, each followed by self[k + 0x10] = other[k + 0x10]; self[0x1B0] / self[0x1B4] = other's, self[0x1B8] and self[0x1BC] = 0. v0 = the last call's answer, or other[0x144] when no call ran after it.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (other == 0u) return;`; `if (a != a_other) (void)call_set(rt, ctx, 0x08C07E24u, {a, a_other});`; `if (b != b_other) (void)call_set(rt, ctx, 0x08C07E24u, {b, b_other});`; `if (c != c_other) (void)call_set(rt, ctx, 0x08C070FCu, {c, c_other});`; `if (member != member_other) {`; `if (self + offset != other + offset) {`
-GT_FUNCTION(0x089DDA80u, func_089DDA80, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_0896E9F4_1> other)) {
+GT_FUNCTION(0x089DDA80u, mImageShape_copy_from, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_0896E9F4_1> other)) {
     GT_FRAME(0x30u);
-    func_0896E9F4(game, pointer_cast<Object_08808D54>(self), other);
+    mWidget_copy_from(game, pointer_cast<Object_08808D54>(self), other);
     if (other == 0u) return;
     const u32 answer = other->fE8.f0;
     self->fE8 = answer;
@@ -709,22 +709,22 @@ GT_FUNCTION(0x089DE9B0u, func_089DE9B0, Word, (Game &game, u32 out)) {
     return Holder_copy_7(game, out, block);
 }
 
-GT_FUNCTION(0x089DF9E4u, func_089DF9E4, Word, (Game &game)) {
+GT_FUNCTION(0x089DF9E4u, mImageFace_the_class, Word, (Game &game)) {
     return g_08CF5474;
 }
 
 GT_FUNCTION(0x089DF9F0u, func_089DF9F0, Word, (Game &game)) {
-    return func_089DF9E4(game);
+    return mImageFace_the_class(game);
 }
 
-GT_FUNCTION(0x089DF9F8u, func_089DF9F8, Word, (Game &game)) {
+GT_FUNCTION(0x089DF9F8u, mImageFace_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF5474 = result;
     return result;
 }
 
-GT_FUNCTION(0x089DFA1Cu, func_089DFA1C, Word, (Game &game)) {
+GT_FUNCTION(0x089DFA1Cu, mImageFace_forget_class, Word, (Game &game)) {
     g_08CF5474 = 0u;
     return ((data_08CFD474) & 0xFFFF0000u);
 }

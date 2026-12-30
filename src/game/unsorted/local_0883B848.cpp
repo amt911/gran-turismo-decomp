@@ -35,12 +35,12 @@ void forward_member_call(Game &game, u32 out, u32 source, u32 extra, u32 slot) {
 } // namespace
 
 // A 64-bit id of the object held at `holder`: of its name (virtual +0xC, func_08930170) when the object is of the class
-// func_08A6BF34 names, else what its virtual +0x50 gives.
+// hString_the_class names, else what its virtual +0x50 gives.
 GT_FUNCTION(0x0883B848u, func_0883B848, DoubleWord, (Game &game, Ptr<Object_0883B848> holder)) {
     GT_FRAME(0x20u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 wanted = func_08A6BF34(game);
+    const u32 wanted = hString_the_class(game);
     const bool named = gt_game_isInstanceOf(game, object, wanted) != 0u;
     const u32 held = holder->f0;
     if (held == 0u) gt_core_null_object_check(game);

@@ -17,32 +17,32 @@ namespace gt::game {
 using namespace structured;
 
 // Runs 0x08A55774 on the object held in the global at 0x08CF6DE8.
-GT_FUNCTION(0x08A5586Cu, func_08A5586C, Word, (Game &game)) {
+GT_FUNCTION(0x08A5586Cu, stString_fill_class, Word, (Game &game)) {
     return func_08A55774(game, g_08CF6DE8);
 }
 
 // Runs 0x08A558BC with the constants (1, 0xFFFF).
 GT_FUNCTION(0x08A5590Cu, func_08A5590C, Word, (Game &game)) {
-    return func_08A558BC(game, 1u, 0xFFFFu);
+    return stShort_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Runs 0x08A55BB8 on the object held in the global at 0x08CF6E04.
-GT_FUNCTION(0x08A55C98u, func_08A55C98, Word, (Game &game)) {
+GT_FUNCTION(0x08A55C98u, stShort_fill_class, Word, (Game &game)) {
     return func_08A55BB8(game, g_08CF6E04);
 }
 
 // Runs 0x08A561E0 with the constants (1, 0xFFFF).
 GT_FUNCTION(0x08A56230u, func_08A56230, Word, (Game &game)) {
-    return func_08A561E0(game, 1u, 0xFFFFu);
+    return stRecord_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // (result, object): if the object's virtual +0x28 answers 0, 0x08A76E0C fills the result. Otherwise 0x08A56884 builds a
 // held value from the object and that value's virtual +0x5C writes the result. Returns result.
-GT_FUNCTION(0x08A56A24u, func_08A56A24, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A54104_1> object)) {
+GT_FUNCTION(0x08A56A24u, stRecord_to_symbol, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A54104_1> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (call_virtual(game, object, 0x28u, {object}).v0 == 0u) {
-        func_08A76E0C(game, pointer_cast<u32>(result));
+        hObject_to_symbol(game, pointer_cast<u32>(result));
     } else {
         func_08A56884(game, pointer_cast<stArray>(&local_0), object);
         const u32 value = local_0;
@@ -72,11 +72,11 @@ GT_FUNCTION(0x08A56F80u, func_08A56F80, Word, (Game &game, Ptr<Object_08A54104_1
 
 // (result, object): if the object's virtual +0x28 answers 0, 0x08A78490 fills the result. Otherwise 0x08A56884 builds a
 // held value from the object and that value's virtual +0xC writes the result. Returns result.
-GT_FUNCTION(0x08A5767Cu, func_08A5767C, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A54104_1> object)) {
+GT_FUNCTION(0x08A5767Cu, stRecord_to_string, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A54104_1> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (call_virtual(game, object, 0x28u, {object}).v0 == 0u) {
-        func_08A78490(game, result, object);
+        hObject_to_string(game, result, object);
     } else {
         func_08A56884(game, pointer_cast<stArray>(&local_0), object);
         const u32 value = local_0;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A5767Cu, func_08A5767C, Word, (Game &game, Ptr<Object_08A54104_1
 
 // (holder): puts into the holder a new integer object with the number that virtual +0x7C of the object from
 // 0x08A57854 returns.
-GT_FUNCTION(0x08A57E50u, func_08A57E50, Word, (Game &game, u32 holder, u32 object_source)) {
+GT_FUNCTION(0x08A57E50u, stRecord_size, Word, (Game &game, u32 holder, u32 object_source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, source, 0u);
     GT_LOCAL(u32, integer, 4u);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A57E50u, func_08A57E50, Word, (Game &game, u32 holder, u32 objec
 }
 
 // Runs 0x08A58118 on the object held in the global at 0x08CF6E24.
-GT_FUNCTION(0x08A582C4u, func_08A582C4, Word, (Game &game)) {
+GT_FUNCTION(0x08A582C4u, stRecord_fill_class, Word, (Game &game)) {
     return func_08A58118(game, g_08CF6E24);
 }
 

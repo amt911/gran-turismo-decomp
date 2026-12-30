@@ -97,7 +97,7 @@ GT_FUNCTION(0x0880D1E0u, func_0880D1E0, Word, (Game &game, Ptr<Object_0880B5D8> 
 
 // 0x089FD040(self): destructor. Stores the vtables 0x08CC7808 at +0 and 0x08CC79A4 at +0x38, destroys self + 0x68,
 // releases the string at self->+0x64 (0x08D74FD0 / String_free_block), runs func_089BBAC8(self) and frees self (0x6C bytes).
-GT_FUNCTION(0x089FD040u, func_089FD040, Void, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x089FD040u, mExternalNode_destroy_and_free, Void, (Game &game, Ptr<Object_08808D54> self)) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x089FD040u, func_089FD040, Void, (Game &game, Ptr<Object_08808D54> 
 // 0x08A028F4(self): destructor. Stores the vtables 0x08CB9A00 at +0 and 0x08CB9C58 at +0x38, destroys self + 0x10C
 // and self + 0x108, releases the string at self->+0x104 (0x08D74FD0 / String_free_block), runs func_089B8884(self + 0xE8)
 // and func_0896BC0C(self).
-GT_FUNCTION(0x08A028F4u, func_08A028F4, Word, (Game &game, Ptr<mComposite> self)) {
+GT_FUNCTION(0x08A028F4u, mComposite_destroy, Word, (Game &game, Ptr<mComposite> self)) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);

@@ -47,7 +47,7 @@ GT_FUNCTION(0x089F2C30u, MFrameImageFace_getTLImagePath, Word, (Game &game, u32 
 
 // 0x08A406E4: the object func_08A3F684 builds at frame+4 (null trips 0x08CADA84); func_08A4064C formats it into the
 // string at frame+0 with a 0x80-byte buffer at frame+8.
-GT_FUNCTION(0x08A406E4u, func_08A406E4, Word, (Game &game, u32 target, u32)) {
+GT_FUNCTION(0x08A406E4u, mGameInputData_name, Word, (Game &game, u32 target, u32)) {
     GT_FRAME(0xA0u);
     const Ptr<Object_08A4064C_1> object = produce(game, 0x08A3F684u, frame.at(4u), text_08CADA84);
     func_08A4064C(game, frame.at(0u), object, frame.at(8u), 0x80u);

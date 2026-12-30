@@ -37,7 +37,7 @@ GT_FUNCTION(0x08A08EF8u, func_08A08EF8, Word, (Game &game, Ptr<Object_089E1F4C> 
 }
 
 // Tail-calls 0x08A08F7C with the object stored at global 0x08CF5E44.
-GT_FUNCTION(0x08A09268u, func_08A09268, Word, (Game &game)) {
+GT_FUNCTION(0x08A09268u, mColorFace_fill_class, Word, (Game &game)) {
     return func_08A08F7C(game, g_08CF5E44);
 }
 
@@ -63,31 +63,31 @@ GT_FUNCTION(0x08A0B0F0u, func_08A0B0F0, Void, (Game &game, Ptr<Object_08A0B050> 
 
 // Tail-calls 0x08A0BADC(1, 0xFFFF).
 GT_FUNCTION(0x08A0BB2Cu, func_08A0BB2C, Word, (Game &game)) {
-    return func_08A0BADC(game, 1u, 0xFFFFu);
+    return mCancelEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08A0BF5C with the object stored at global 0x08CF5FD8.
-GT_FUNCTION(0x08A0C054u, func_08A0C054, Word, (Game &game)) {
+GT_FUNCTION(0x08A0C054u, mCancelEvent_fill_class, Word, (Game &game)) {
     return func_08A0BF5C(game, g_08CF5FD8);
 }
 
 // Tail-calls 0x08A0C124(1, 0xFFFF).
 GT_FUNCTION(0x08A0C174u, func_08A0C174, Word, (Game &game)) {
-    return func_08A0C124(game, 1u, 0xFFFFu);
+    return mButtonReleaseEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08A0C338 with the object stored at global 0x08CF5FF4.
-GT_FUNCTION(0x08A0C418u, func_08A0C418, Word, (Game &game)) {
+GT_FUNCTION(0x08A0C418u, mButtonReleaseEvent_fill_class, Word, (Game &game)) {
     return func_08A0C338(game, g_08CF5FF4);
 }
 
 // Tail-calls 0x08A0C580(1, 0xFFFF).
 GT_FUNCTION(0x08A0C5D0u, func_08A0C5D0, Word, (Game &game)) {
-    return func_08A0C580(game, 1u, 0xFFFFu);
+    return mButtonPressEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08A0C794 with the object stored at global 0x08CF6010.
-GT_FUNCTION(0x08A0C874u, func_08A0C874, Word, (Game &game)) {
+GT_FUNCTION(0x08A0C874u, mButtonPressEvent_fill_class, Word, (Game &game)) {
     return func_08A0C794(game, g_08CF6010);
 }
 

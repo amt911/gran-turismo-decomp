@@ -109,7 +109,7 @@ u32 register_scripts(Game &game, Frame &frame, u32 (*registrar)(Game &, u32, u32
 
 // Registers a class when (mode, tag) is (1, 0xFFFF): locks 0x08CF5134 and 0x08CF510C, sets up the class table,
 // registers 23 natives; (0, 0xFFFF) unlocks and tail-calls 0x08B28DC4; other pairs answer 0xFFFF.
-GT_FUNCTION(0x089CCAA4u, func_089CCAA4, Word, (Game &game, u32 mode, u32 tag)) {
+GT_FUNCTION(0x089CCAA4u, mListBox_enlist_class, Word, (Game &game, u32 mode, u32 tag)) {
     bool unregistering = false;
     const u32 answer = registration_mode(mode, tag, unregistering);
     if (answer == 0xFFFFu) return answer;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x089CCAA4u, func_089CCAA4, Word, (Game &game, u32 mode, u32 tag)) {
 
 // Registers a second class for (1, 0xFFFF): locks 0x08CF55FC, sets up the class table and 23 natives;
 // (0, 0xFFFF) unlocks and tail-calls 0x08B28DC4; other pairs answer 0xFFFF.
-GT_FUNCTION(0x089DFAD4u, func_089DFAD4, Word, (Game &game, u32 mode, u32 tag)) {
+GT_FUNCTION(0x089DFAD4u, mImageFace_enlist_class, Word, (Game &game, u32 mode, u32 tag)) {
     bool unregistering = false;
     const u32 answer = registration_mode(mode, tag, unregistering);
     if (answer == 0xFFFFu) return answer;

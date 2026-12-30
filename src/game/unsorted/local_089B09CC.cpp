@@ -211,7 +211,7 @@ GT_FUNCTION(0x089B09CCu, func_089B09CC, Word, (Game &game, Ptr<Object_08809BB0_1
 }
 
 // Fills the point list of a named object from a script value (indexed pairs or a registered resource) and stores it.
-GT_FUNCTION(0x089EED04u, func_089EED04, Word, (Game &game, u32 self, u32 object_holder, s32 count, Ptr<Object_0881E0AC_3> values)) {
+GT_FUNCTION(0x089EED04u, mGraphFace_points, Word, (Game &game, u32 self, u32 object_holder, s32 count, Ptr<Object_0881E0AC_3> values)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -227,7 +227,7 @@ GT_FUNCTION(0x089EED04u, func_089EED04, Word, (Game &game, u32 self, u32 object_
     if (count > 0) {
         u32 value = values->f0;
         if (value == 0u) gt_core_null_object_check(game);
-        const u32 array_class = func_08A98330(game);
+        const u32 array_class = hArray_the_class(game);
         if (gt_game_isInstanceOf(game, value, array_class) != 0u) {
             const Ptr<Object_089EED04_target> target = local_18;
             if (target == 0u) gt_core_null_object_check(game);
@@ -272,7 +272,7 @@ GT_FUNCTION(0x089EED04u, func_089EED04, Word, (Game &game, u32 self, u32 object_
         } else {
             value = values->f0;
             if (value == 0u) gt_core_null_object_check(game);
-            const u32 resource_class = func_08A443E0(game);
+            const u32 resource_class = mBlob_the_class(game);
             if (gt_game_isInstanceOf(game, value, resource_class) != 0u) {
                 func_08A449B8(game, &local_8, values);
                 const Ptr<Object_089EED04_holder> holder = local_8;

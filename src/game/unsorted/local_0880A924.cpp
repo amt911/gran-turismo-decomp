@@ -68,147 +68,147 @@ u32 named_member_refresh(Game &game, u32 self, u32 name, u32 (*getter)(Game &), 
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x0880A924u, func_0880A924, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08C982DC, func_08965B18, 0x0880A864u);
+    return named_member_refresh(game, self, text_08C982DC, mWidget_the_class, 0x0880A864u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x0880DA5Cu, func_0880DA5C, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08C98650, func_08965B18, 0x0880D99Cu);
+    return named_member_refresh(game, self, text_08C98650, mWidget_the_class, 0x0880D99Cu);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08976BE4u, func_08976BE4, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CA2EBC, func_08993234, 0x08976B24u);
+    return named_member_refresh(game, self, text_08CA2EBC, mScrollbar_the_class, 0x08976B24u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08977108u, func_08977108, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CA2F28, func_089FE414, 0x08977048u);
+    return named_member_refresh(game, self, text_08CA2F28, mDBox_the_class, 0x08977048u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x089921F0u, func_089921F0, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CA4030, func_089FF128, 0x08992130u);
+    return named_member_refresh(game, self, text_08CA4030, mCompositeActor_the_class, 0x08992130u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08992E7Cu, func_08992E7C, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CA40A8, func_08A0CF80, 0x08993068u);
+    return named_member_refresh(game, self, text_08CA40A8, mBox_the_class, 0x08993068u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x089A2A64u, func_089A2A64, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CA4BD4, func_08A0CF80, 0x089A29A4u);
+    return named_member_refresh(game, self, text_08CA4BD4, mBox_the_class, 0x089A29A4u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x089B56F8u, func_089B56F8, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CA58AC, func_089FF128, 0x089B5638u);
+    return named_member_refresh(game, self, text_08CA58AC, mCompositeActor_the_class, 0x089B5638u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x089CAEA0u, func_089CAEA0, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CA674C, func_08A0CF80, 0x089CBB98u);
+    return named_member_refresh(game, self, text_08CA674C, mBox_the_class, 0x089CBB98u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x089D52D0u, func_089D52D0, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CA6D34, func_089D5B30, 0x089D53BCu);
+    return named_member_refresh(game, self, text_08CA6D34, mKeyEvent_the_class, 0x089D53BCu);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x089ED3D4u, func_089ED3D4, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CA7D54, func_08993234, 0x089ED314u);
+    return named_member_refresh(game, self, text_08CA7D54, mScrollbar_the_class, 0x089ED314u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x089ED8F8u, func_089ED8F8, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CA7DC0, func_089FE414, 0x089ED838u);
+    return named_member_refresh(game, self, text_08CA7DC0, mDBox_the_class, 0x089ED838u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x089FC7D0u, func_089FC7D0, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CA870C, func_08A0CF80, 0x089FC710u);
+    return named_member_refresh(game, self, text_08CA870C, mBox_the_class, 0x089FC710u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08A0398Cu, func_08A0398C, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CA8CF8, func_08A003B4, 0x08A038CCu);
+    return named_member_refresh(game, self, text_08CA8CF8, mComposite_the_class, 0x08A038CCu);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08A0C338u, func_08A0C338, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CA9358, func_08A0C918, 0x08A0C424u);
+    return named_member_refresh(game, self, text_08CA9358, mButtonEvent_the_class, 0x08A0C424u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08A0C794u, func_08A0C794, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CA93D8, func_08A0C918, 0x08A0C880u);
+    return named_member_refresh(game, self, text_08CA93D8, mButtonEvent_the_class, 0x08A0C880u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08A2A50Cu, func_08A2A50C, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CABC1C, func_08A76A94, 0x08A2A470u);
+    return named_member_refresh(game, self, text_08CABC1C, hObject_the_class, 0x08A2A470u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08A31FD8u, func_08A31FD8, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CACB40, func_08A76A94, 0x08A32224u);
+    return named_member_refresh(game, self, text_08CACB40, hObject_the_class, 0x08A32224u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08A51FD0u, func_08A51FD0, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CAF428, func_08A5261C, 0x08A520BCu);
+    return named_member_refresh(game, self, text_08CAF428, stType_the_class, 0x08A520BCu);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08A52494u, func_08A52494, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CAF4A0, func_08A5261C, 0x08A52580u);
+    return named_member_refresh(game, self, text_08CAF4A0, stType_the_class, 0x08A52580u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08A55BB8u, func_08A55BB8, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CAF740, func_08A5261C, 0x08A55CA4u);
+    return named_member_refresh(game, self, text_08CAF740, stType_the_class, 0x08A55CA4u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08A594A8u, func_08A594A8, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CAF980, func_08A5261C, 0x08A59594u);
+    return named_member_refresh(game, self, text_08CAF980, stType_the_class, 0x08A59594u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08A5996Cu, func_08A5996C, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CAF9F8, func_08A5261C, 0x08A59A58u);
+    return named_member_refresh(game, self, text_08CAF9F8, stType_the_class, 0x08A59A58u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08A59E34u, func_08A59E34, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CAFA70, func_08A5261C, 0x08A59F20u);
+    return named_member_refresh(game, self, text_08CAFA70, stType_the_class, 0x08A59F20u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08A5A2FCu, func_08A5A2FC, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CAFAE8, func_08A5261C, 0x08A5A3E8u);
+    return named_member_refresh(game, self, text_08CAFAE8, stType_the_class, 0x08A5A3E8u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08A8E554u, func_08A8E554, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CB1D84, func_08A76A94, 0x08A8C6E4u);
+    return named_member_refresh(game, self, text_08CB1D84, hObject_the_class, 0x08A8C6E4u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08AABE14u, func_08AABE14, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CB322C, func_08A5261C, 0x08AABF00u);
+    return named_member_refresh(game, self, text_08CB322C, stType_the_class, 0x08AABF00u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08AAC2DCu, func_08AAC2DC, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CB32A8, func_08A5261C, 0x08AAC3C8u);
+    return named_member_refresh(game, self, text_08CB32A8, stType_the_class, 0x08AAC3C8u);
 }
 
 // Refreshes the named member of `self` (see named_member_refresh).
 GT_FUNCTION(0x08AAC7A8u, func_08AAC7A8, Word, (Game &game, u32 self)) {
-    return named_member_refresh(game, self, text_08CB3320, func_08A5261C, 0x08AAC894u);
+    return named_member_refresh(game, self, text_08CB3320, stType_the_class, 0x08AAC894u);
 }
 
 } // namespace gt::game

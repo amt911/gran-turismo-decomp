@@ -91,7 +91,7 @@ GT_FUNCTION(0x089DA4E0u, func_089DA4E0, Float, (Game &game, Ptr<Object_089D83F4>
 
 // Static constructor / destructor of this unit: (selector, id). Only id 0xFFFF does anything; selector 1 builds the statics
 // and registers the twelve named entries, selector 0 destroys them.
-GT_FUNCTION(0x089DA994u, func_089DA994, Word, (Game &game, u32 selector, u32 id)) {
+GT_FUNCTION(0x089DA994u, mImageShape_enlist_class, Word, (Game &game, u32 selector, u32 id)) {
     {
         GT_FRAME(0x70u);
         if (selector == 1u) {
@@ -228,7 +228,7 @@ GT_FUNCTION(0x089E0188u, func_089E0188, Word, (Game &game, Ptr<mImageFace> objec
 
 // Destructor: restores the vtables, destroys the six holders from +0x220 down to +0x20C, releases the strings at +0x1AC,
 // +0x1A8 and +0x1A4, then runs the base destructor 0x08A08B2C.
-GT_FUNCTION(0x089E2548u, func_089E2548, Word, (Game &game, Ptr<mImageFace> object)) {
+GT_FUNCTION(0x089E2548u, mImageFace_destroy, Word, (Game &game, Ptr<mImageFace> object)) {
     GT_FRAME(0x20u);
     object->f0 = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
     object->f38 = methods_08CBC71C;

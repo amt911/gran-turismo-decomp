@@ -187,7 +187,7 @@ GT_FUNCTION(0x089788CCu, func_089788CC, Void, (Game &game, Ptr<Object_089788CC> 
 // first), the lists at +0x18C / +0x184 with 0x08BEDDC4, the buffer at +0x74 (end at +0x84, size rounded to words) freed with
 // 0x08A5BC54, then 0x08B28BE0(+0x48), 0x08B28DC4(+0x20), 0x08BEDD64(+0x18), 0x08A780B0(this) and a tail call
 // 0x08A5BC54(this, 0x210, 4).
-GT_FUNCTION(0x08978C74u, func_08978C74, Void, (Game &game, Ptr<mUpdateContext> self)) {
+GT_FUNCTION(0x08978C74u, mUpdateContext_destroy_and_free, Void, (Game &game, Ptr<mUpdateContext> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08977674_0>(methods_08CBB740);
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08978C74u, func_08978C74, Void, (Game &game, Ptr<mUpdateContext> s
 }
 
 // Assigns the word at `source` to `holder` unless `skip` is set or both are the same.
-GT_FUNCTION(0x08979154u, func_08979154, Void, (Game &game, u32 holder, Ptr<Object_08979154_1> source, u32 skip)) {
+GT_FUNCTION(0x08979154u, mUpdateContext_device, Void, (Game &game, u32 holder, Ptr<Object_08979154_1> source, u32 skip)) {
     if (skip == 0u && holder != source) gt_core_holder_reset(game, holder, source->f0);
 }
 
@@ -273,7 +273,7 @@ GT_FUNCTION(0x08979D50u, func_08979D50, Word, (Game &game, Ptr<Object_08808D54> 
         if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
     }
 
-    const Ptr<Object_08808D54> found = func_08A76A94(game);
+    const Ptr<Object_08808D54> found = hObject_the_class(game);
     if (found != 0u) gt_core_object_retain_weak(game, found);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -509,7 +509,7 @@ GT_FUNCTION(0x0897BC08u, func_0897BC08, Void, (Game &game, Ptr<Object_089771F4> 
     const Ptr<Object_0897BC08_end_bit> end_bit = address_of(stack->fC);   // +0xC
     const Ptr<Object_0897BC08_limit> limit = address_of(stack->f10);    // +0x10
 
-    u32 state = func_089D5B30(game);
+    u32 state = mKeyEvent_the_class(game);
     func_0897BB18(game, self, state);
 
     const Ptr<u32> old_end = end_word->f0;
@@ -640,7 +640,7 @@ GT_FUNCTION(0x0897BC08u, func_0897BC08, Void, (Game &game, Ptr<Object_089771F4> 
         end_bit->f0 = 0x1Fu;
         end_word->f0 = word_pointer - 4u;
     }
-    state = func_089D5B30(game);
+    state = mKeyEvent_the_class(game);
     func_0897BB18(game, self, state);
     const Ptr<u32> end_now = end_word->f0;
     const Ptr<Object_0897BC08_begin_now> begin_now = begin_word->f0;

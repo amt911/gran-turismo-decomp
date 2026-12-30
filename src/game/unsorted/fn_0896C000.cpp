@@ -57,8 +57,8 @@ GT_FUNCTION(0x0896D98Cu, func_0896D98C, Word, (Game &game, Ptr<Object_08808D54> 
     return func_0896D850(game, self, 0x0u);
 }
 
-// Holders from members (holder_from_member): func_0896DBC4 (+0x90 of func_08969244's object).
-GT_FUNCTION(0x0896DBC4u, func_0896DBC4, Void, (Game &game, u32 out, Ptr<Object_0880B184_2> source)) {
+// Holders from members (holder_from_member): mWidget_first_actor (+0x90 of func_08969244's object).
+GT_FUNCTION(0x0896DBC4u, mWidget_first_actor, Void, (Game &game, u32 out, Ptr<Object_0880B184_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x0896DBC4u, func_0896DBC4, Void, (Game &game, u32 out, Ptr<Object_0
 }
 
 //REG HOT116(0x08892C28u, func_08892C28, Word);
-// func_0896E9F4(self, other): the copy-assignment self = other after func_089BD1E0(self). Nothing more when other is 0. Copies
+// mWidget_copy_from(self, other): the copy-assignment self = other after mNode_copy_from(self). Nothing more when other is 0. Copies
 // the 16 bytes at +0x70 (unless same), runs func_089B8BA0(self + 0x84), then for every node of other's chain (+0x90, next at +0x54)
 // func_08A77444(frame, node), func_08A0FD80(frame +4, frame) and func_089B8C6C(self + 0x84, frame word +4, self->+0x90),
 // destroying both frame objects; the ten floats at +0xA4..+0xC8; String_assign(self + 0xCC, other + 0xCC); the bit fields of
@@ -82,11 +82,11 @@ GT_FUNCTION(0x0896DBC4u, func_0896DBC4, Void, (Game &game, u32 out, Ptr<Object_0
 // 3-4 cleared); when bit 17 is set and other has a block at +0xD0 it is copied to self's (created by func_08968FE4 when
 // missing; gt_core_holder_reset for the value object at +0x24); the floats +0xD4..+0xDC; func_0896890C(self); finally the 0x32 bytes at
 // the +0x80 blocks when both exist.
-GT_FUNCTION(0x0896E9F4u, func_0896E9F4, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_0896E9F4_1> other)) {
+GT_FUNCTION(0x0896E9F4u, mWidget_copy_from, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_0896E9F4_1> other)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08969500_3, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_089BD1E0(game, pointer_cast<mNode>(self), other);
+    mNode_copy_from(game, pointer_cast<mNode>(self), other);
     if (other == 0u) return;
     const auto insert = [](u32 destination, u32 source, unsigned position, unsigned size) {
         const u32 mask = ((1u << size) - 1u) << position;

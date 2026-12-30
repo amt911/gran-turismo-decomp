@@ -53,24 +53,24 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x089C40A0u, func_089C40A0, Word, (Game &game)) {
+GT_FUNCTION(0x089C40A0u, mManager_the_class, Word, (Game &game)) {
     return g_08CF4E90;
 }
 
-GT_FUNCTION(0x089C40ACu, func_089C40AC, Word, (Game &game)) {
+GT_FUNCTION(0x089C40ACu, mManager_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF4E90 = result;
     return result;
 }
 
-GT_FUNCTION(0x089C40D0u, func_089C40D0, Word, (Game &game)) {
+GT_FUNCTION(0x089C40D0u, mManager_forget_class, Word, (Game &game)) {
     g_08CF4E90 = 0u;
     return ((data_08CFCE90) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089C40DCu, func_089C40DC, Word, (Game &game)) {
-    return func_089C40A0(game);
+    return mManager_the_class(game);
 }
 
 GT_FUNCTION(0x089C40E4u, MManager_registerComponents, Void, (Game &)) {
@@ -79,28 +79,28 @@ GT_FUNCTION(0x089C40E4u, MManager_registerComponents, Void, (Game &)) {
 GT_FUNCTION(0x089C40ECu, MManager_setBufferDecryptManager, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x089C40F4u, func_089C40F4, Word, (Game &game)) {
+GT_FUNCTION(0x089C40F4u, mRenderContextPSP_the_class, Word, (Game &game)) {
     return g_08CF4E60;
 }
 
-GT_FUNCTION(0x089C4100u, func_089C4100, Word, (Game &game)) {
+GT_FUNCTION(0x089C4100u, mUpdateContextPSP_the_class, Word, (Game &game)) {
     return g_08CF4E78;
 }
 
-GT_FUNCTION(0x089C410Cu, func_089C410C, Word, (Game &game)) {
+GT_FUNCTION(0x089C410Cu, mUpdateContextPSP_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF4E78 = result;
     return result;
 }
 
-GT_FUNCTION(0x089C4130u, func_089C4130, Word, (Game &game)) {
+GT_FUNCTION(0x089C4130u, mUpdateContextPSP_forget_class, Word, (Game &game)) {
     g_08CF4E78 = 0u;
     return ((data_08CFCE78) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089C413Cu, func_089C413C, Word, (Game &game)) {
-    return func_089C4100(game);
+    return mUpdateContextPSP_the_class(game);
 }
 
 // func_089C4180 with other constants:
@@ -215,14 +215,14 @@ GT_FUNCTION(0x089C4558u, func_089C4558, Word, (Game &game, u32 vblank_count)) {
     return render::wait_vblanks(game, vblank_count);
 }
 
-GT_FUNCTION(0x089C4560u, func_089C4560, Word, (Game &game)) {
+GT_FUNCTION(0x089C4560u, mRenderContextPSP_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF4E60 = result;
     return result;
 }
 
-GT_FUNCTION(0x089C4584u, func_089C4584, Word, (Game &game)) {
+GT_FUNCTION(0x089C4584u, mRenderContextPSP_forget_class, Word, (Game &game)) {
     g_08CF4E60 = 0u;
     return ((data_08CFCE60) & 0xFFFF0000u);
 }
@@ -877,7 +877,7 @@ GT_FUNCTION(0x089C688Cu, func_089C688C, Void, (Game &game, Ptr<Object_089C4FD4> 
 
 // 0x089C6A58 (a0 = an object): installs the vtable 0x08CCD338, destroys the member at +0x240 through its first vtable
 // word (unless it is empty or the end marker at +0x4D0), 0x08B22AF0(object + 0x208), tail call 0x08978B04(object).
-GT_FUNCTION(0x089C6A58u, func_089C6A58, Word, (Game &game, Ptr<Object_089771F4> self)) {
+GT_FUNCTION(0x089C6A58u, mUpdateContextPSP_destroy, Word, (Game &game, Ptr<Object_089771F4> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08977320_table>(methods_08CCD338);
@@ -903,7 +903,7 @@ GT_FUNCTION(0x089C6B20u, func_089C6B20, Word, (Game &game, Ptr<Object_08809BB0_1
 }
 
 // ---- the member-only destructors ----
-GT_FUNCTION(0x089C6B58u, func_089C6B58, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089C6B58u, mRenderContextPSP_destroy, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
@@ -914,7 +914,7 @@ GT_FUNCTION(0x089C6B58u, func_089C6B58, Word, (Game &game, Ptr<Object_08809BB0_1
 
 // 0x089C6B90 (a0 = object): vtable 0x08CCD190 stored at +0, 0x08AFB0F8(object + 0x188), 0x089AE074(object), then a tail
 // call of 0x08A5BC54(object, 0x260, 4).
-GT_FUNCTION(0x089C6B90u, func_089C6B90, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
+GT_FUNCTION(0x089C6B90u, mRenderContextPSP_destroy_and_free, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08988F44_answer>(methods_08CCD190);

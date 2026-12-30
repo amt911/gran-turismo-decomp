@@ -72,7 +72,7 @@ GT_FUNCTION(0x089A4648u, func_089A4648, Word, (Game &game, Ptr<Object_08808D54> 
         const u32 remaining = exchange_and_add(game, built - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(remaining) <= 0) String_free_block(game, representation);
     }
-    const Ptr<Object_08808D54> handle = func_089A24E4(game);
+    const Ptr<Object_08808D54> handle = mSBox_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -311,22 +311,22 @@ GT_FUNCTION(0x089A5D80u, func_089A5D80, Word, (Game &game, u32 out)) {
     return func_089A274C(game, out, block);
 }
 
-GT_FUNCTION(0x089A6920u, func_089A6920, Word, (Game &game)) {
+GT_FUNCTION(0x089A6920u, mRootTransition_the_class, Word, (Game &game)) {
     return g_08CF498C;
 }
 
 GT_FUNCTION(0x089A692Cu, func_089A692C, Word, (Game &game)) {
-    return func_089A6920(game);
+    return mRootTransition_the_class(game);
 }
 
-GT_FUNCTION(0x089A6934u, func_089A6934, Word, (Game &game)) {
+GT_FUNCTION(0x089A6934u, mRootTransition_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF498C = result;
     return result;
 }
 
-GT_FUNCTION(0x089A6958u, func_089A6958, Word, (Game &game)) {
+GT_FUNCTION(0x089A6958u, mRootTransition_forget_class, Word, (Game &game)) {
     g_08CF498C = 0u;
     return ((data_08CFC98C) & 0xFFFF0000u);
 }

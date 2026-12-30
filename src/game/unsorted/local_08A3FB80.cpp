@@ -69,7 +69,7 @@ u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 a
 
 } // namespace
 
-GT_FUNCTION(0x08A3FB80u, func_08A3FB80, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A3FB80u, mGameInputData_button, Word, (Game &game, u32 out, u32 source)) {
     return frame_pair_assign(game, out, source, 0x08A3F684u, text_08CADA84);
 }
 

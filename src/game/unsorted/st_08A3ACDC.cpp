@@ -37,27 +37,27 @@ GT_FUNCTION(0x08A3ACDCu, MMusic_pause, Word, (Game &game, u32, u32 second, u32 m
 }
 
 // Tail call to 0x08A3B5CC with the global word at 0x08CF67A0.
-GT_FUNCTION(0x08A3B8B8u, func_08A3B8B8, Word, (Game &game)) {
+GT_FUNCTION(0x08A3B8B8u, mMusic_fill_class, Word, (Game &game)) {
     return func_08A3B5CC(game, g_08CF67A0);
 }
 
 // Tail call to 0x08A3CBE4(1, 0xFFFF).
 GT_FUNCTION(0x08A3CC34u, func_08A3CC34, Word, (Game &game)) {
-    return func_08A3CBE4(game, 1u, 0xFFFFu);
+    return mMonitor_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08A3D1D0 with the global word at 0x08CF67BC.
-GT_FUNCTION(0x08A3D388u, func_08A3D388, Word, (Game &game)) {
+GT_FUNCTION(0x08A3D388u, mMonitor_fill_class, Word, (Game &game)) {
     return func_08A3D1D0(game, g_08CF67BC);
 }
 
 // Tail call to 0x08A3D788(1, 0xFFFF).
 GT_FUNCTION(0x08A3D7D8u, func_08A3D7D8, Word, (Game &game)) {
-    return func_08A3D788(game, 1u, 0xFFFFu);
+    return mGpb_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08A3DC54 with the global word at 0x08CF67DC.
-GT_FUNCTION(0x08A3DE10u, func_08A3DE10, Word, (Game &game)) {
+GT_FUNCTION(0x08A3DE10u, mGpb_fill_class, Word, (Game &game)) {
     return func_08A3DC54(game, g_08CF67DC);
 }
 
@@ -94,12 +94,12 @@ GT_FUNCTION(0x08A3EF04u, func_08A3EF04, Void, (Game &game)) {
 }
 
 // Tail call to 0x08A4037C with the global word at 0x08CF67F8.
-GT_FUNCTION(0x08A40518u, func_08A40518, Word, (Game &game)) {
+GT_FUNCTION(0x08A40518u, mGamePort_fill_class, Word, (Game &game)) {
     return func_08A4037C(game, g_08CF67F8);
 }
 
 // Tail call to 0x08A40524 with the global word at 0x08CF6810.
-GT_FUNCTION(0x08A40640u, func_08A40640, Word, (Game &game)) {
+GT_FUNCTION(0x08A40640u, mGameInputData_fill_class, Word, (Game &game)) {
     return func_08A40524(game, g_08CF6810);
 }
 

@@ -79,7 +79,7 @@ GT_FUNCTION(0x0884D6A0u, MCarDriverParameter_setAISkill, Void, (Game &game, u32,
 
 // a0 = text holder, count = direction (> 0 writes), a3 = object holder. Reads or writes the u16 at +0x136 of the
 // object returned by 0x088A6608 (write) or 0x088A65E8 (read) through a virtual slot-0x3C value or an integer object.
-GT_FUNCTION(0x08851A6Cu, func_08851A6C, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08851A6C_3> holder)) {
+GT_FUNCTION(0x08851A6Cu, mCarParameter_RearRideheight, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08851A6C_3> holder)) {
     GT_FRAME(0x20u);
     if (signed_of(count) > 0) {
         GT_LOCAL(u32, handle, 8u);

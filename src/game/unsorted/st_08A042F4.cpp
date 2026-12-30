@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A06E9Cu, func_08A06E9C, Word, (Game &game, Ptr<Object_08A06E9C> 
 
 // Destructor of `object`: resets its vtables, destroys the member at +0x10C, frees the buffers of the vectors at +0x100,
 // +0xF4 and +0xE8, then runs 0x0896BC0C on the object.
-GT_FUNCTION(0x08A08A38u, func_08A08A38, Word, (Game &game, Ptr<Object_089E1F4C> object)) {
+GT_FUNCTION(0x08A08A38u, mColorFace_destroy, Word, (Game &game, Ptr<Object_089E1F4C> object)) {
     GT_FRAME(0x20u);
     object->f0 = methods_08CBC288;
     object->f38 = methods_08CBC4C0;

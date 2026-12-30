@@ -56,24 +56,24 @@ GT_FUNCTION(0x089A889Cu, func_089A889C, Word, (Game &game, u32 owner, Ptr<Object
     return gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x089A88B8u, func_089A88B8, Word, (Game &game)) {
+GT_FUNCTION(0x089A88B8u, mRenderContext_the_class, Word, (Game &game)) {
     return g_08CF49D4;
 }
 
-GT_FUNCTION(0x089A88C4u, func_089A88C4, Word, (Game &game)) {
+GT_FUNCTION(0x089A88C4u, mRenderContext_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF49D4 = result;
     return result;
 }
 
-GT_FUNCTION(0x089A88E8u, func_089A88E8, Word, (Game &game)) {
+GT_FUNCTION(0x089A88E8u, mRenderContext_forget_class, Word, (Game &game)) {
     g_08CF49D4 = 0u;
     return ((data_08CFC9D4) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089A88F4u, func_089A88F4, Word, (Game &game)) {
-    return func_089A88B8(game);
+    return mRenderContext_the_class(game);
 }
 
 GT_FUNCTION(0x089A88FCu, func_089A88FC, Word, (Game &)) {
@@ -83,7 +83,7 @@ GT_FUNCTION(0x089A88FCu, func_089A88FC, Word, (Game &)) {
 GT_FUNCTION(0x089A8904u, func_089A8904, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x089A8918u, func_089A8918, Void, (Game &)) {
+GT_FUNCTION(0x089A8918u, mRenderContext_transition, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x089A8970u, func_089A8970, Void, (Game &)) {
@@ -1068,7 +1068,7 @@ GT_FUNCTION(0x089AB444u, MRenderContext_flushKeyEvent, Word, (Game &game, u32, u
     const Ptr<Object_089AB444_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08978D3C> member = object->f14;
-    const u32 value = func_089D5B30(game);
+    const u32 value = mKeyEvent_the_class(game);
     func_08978D3C(game, member, value);
     return gt_core_holder_destroy(game, &local_0);
 }
@@ -1081,7 +1081,7 @@ GT_FUNCTION(0x089AB49Cu, MRenderContext_filterWidgetEvent, Word, (Game &game, u3
     const Ptr<Object_089AB49C_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089771F4> member = object->f14;
-    const u32 value = func_08965418(game);
+    const u32 value = mWidgetEvent_the_class(game);
     func_0897BB18(game, member, value);
     return gt_core_holder_destroy(game, &local_0);
 }
@@ -1094,7 +1094,7 @@ GT_FUNCTION(0x089AB4F4u, MRenderContext_flushWidgetEvent, Word, (Game &game, u32
     const Ptr<Object_089AB4F4_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08978D3C> member = object->f14;
-    const u32 value = func_08965418(game);
+    const u32 value = mWidgetEvent_the_class(game);
     func_08978D3C(game, member, value);
     return gt_core_holder_destroy(game, &local_0);
 }

@@ -922,3 +922,5 @@ callee behind a pointer is taken to read).
 - The class is kept 0x14 bytes after its record. The place `0x24` of the method table (`get_class`) gives it, and each class has one table. The function that fills a class asks for the one of its parent; only `hObject` has none.
   *(verified: the 198 parents are the ones that the running game has in memory at +0x38 of each class)*
 - The bytes are the size of the whole object. *(verified: in the 136 classes whose allocation is in the code, the same number is asked for)*
+- All the classes have the same meaning in the first places of the method table: 00 destroys, 04 destroys and frees, 14 gives the size of the object, 24 its class, 30 to 58 its value as each type of number, 70 and 74 read and write an item,
+  7C is the length. `config/class_places.tsv` has them with what each one rests on. *(verified: place 14 gives the registered size in the 199 classes; place 04 calls one function more than place 00 in all of them)*

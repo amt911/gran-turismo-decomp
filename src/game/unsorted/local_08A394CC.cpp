@@ -34,7 +34,7 @@ inline constexpr u32 lui_of(u32 address) { return (address + 0x8000u) & 0xFFFF00
 
 // With a positive flag (a2) stores the number the source object (*a3) reports through virtual +0x54 in the float at +0x1C
 // of the current object; otherwise makes a new float object from that field and puts it in the holder a0.
-GT_FUNCTION(0x08A394CCu, func_08A394CC, Void, (Game &game, u32 out, u32 holder_source, u32 flag, Ptr<Object_08A394CC_3> source)) {
+GT_FUNCTION(0x08A394CCu, mProgress_offset, Void, (Game &game, u32 out, u32 holder_source, u32 flag, Ptr<Object_08A394CC_3> source)) {
     const s32 set = signed_of(flag);
     GT_FRAME(0x20u);
     if (set > 0) {

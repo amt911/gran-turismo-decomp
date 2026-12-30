@@ -149,7 +149,7 @@ GT_FUNCTION(0x089CFD28u, func_089CFD28, Void, (Game &game, Ptr<Object_0896E9F4_1
 }
 
 // Destructor of the object in a0 (same code as 089D05FC).
-GT_FUNCTION(0x089D04F4u, func_089D04F4, Word, (Game &game, Ptr<Object_0896E9F4_1> self)) {
+GT_FUNCTION(0x089D04F4u, mListBox_destroy, Word, (Game &game, Ptr<Object_0896E9F4_1> self)) {
     return destroy_object_with_vectors_573(game, self);
 }
 

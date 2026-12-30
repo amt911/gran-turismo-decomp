@@ -116,7 +116,7 @@ GT_FUNCTION(0x089E75ACu, func_089E75AC, Void, (Game &game, Ptr<Object_089699D8> 
     set_record_flag(game, self, index, flag_word, 16u);
 }
 
-GT_FUNCTION(0x08A5F2F0u, func_08A5F2F0, Word, (Game &game, Ptr<hULong> self, Ptr<Object_08A5F2F0_1> source)) {
+GT_FUNCTION(0x08A5F2F0u, hULong_to_symbol, Word, (Game &game, Ptr<hULong> self, Ptr<Object_08A5F2F0_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A5F2F0u, func_08A5F2F0, Word, (Game &game, Ptr<hULong> self, Ptr
     return self;
 }
 
-GT_FUNCTION(0x08A60B2Cu, func_08A60B2C, Word, (Game &game, Ptr<hUInt> self, Ptr<Object_08A60B2C_1> source)) {
+GT_FUNCTION(0x08A60B2Cu, hUInt_to_symbol, Word, (Game &game, Ptr<hUInt> self, Ptr<Object_08A60B2C_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A60B2Cu, func_08A60B2C, Word, (Game &game, Ptr<hUInt> self, Ptr<
     return self;
 }
 
-GT_FUNCTION(0x08A74394u, func_08A74394, Word, (Game &game, Ptr<hShort> self, Ptr<Object_08A74394_1> source)) {
+GT_FUNCTION(0x08A74394u, hShort_to_symbol, Word, (Game &game, Ptr<hShort> self, Ptr<Object_08A74394_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08A74394u, func_08A74394, Word, (Game &game, Ptr<hShort> self, Ptr
     return self;
 }
 
-GT_FUNCTION(0x08A84440u, func_08A84440, Word, (Game &game, Ptr<hLong> self, Ptr<Object_08A84440_1> source)) {
+GT_FUNCTION(0x08A84440u, hLong_to_symbol, Word, (Game &game, Ptr<hLong> self, Ptr<Object_08A84440_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08A84440u, func_08A84440, Word, (Game &game, Ptr<hLong> self, Ptr<
     return self;
 }
 
-GT_FUNCTION(0x08A86B58u, func_08A86B58, Word, (Game &game, Ptr<hInt> self, Ptr<Object_08A86B58_1> source)) {
+GT_FUNCTION(0x08A86B58u, hInt_to_symbol, Word, (Game &game, Ptr<hInt> self, Ptr<Object_08A86B58_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
@@ -161,8 +161,8 @@ GT_FUNCTION(0x08A86B58u, func_08A86B58, Word, (Game &game, Ptr<hInt> self, Ptr<O
     return self;
 }
 
-// func_08A5F2F0 with other constants:
-GT_FUNCTION(0x08A88B80u, func_08A88B80, Word, (Game &game, Ptr<hFloat> self, Ptr<Object_08A88B80_1> source)) {
+// hULong_to_symbol with other constants:
+GT_FUNCTION(0x08A88B80u, hFloat_to_symbol, Word, (Game &game, Ptr<hFloat> self, Ptr<Object_08A88B80_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
@@ -171,8 +171,8 @@ GT_FUNCTION(0x08A88B80u, func_08A88B80, Word, (Game &game, Ptr<hFloat> self, Ptr
     return self;
 }
 
-// func_08A5F2F0 with other constants:
-GT_FUNCTION(0x08A8BF00u, func_08A8BF00, Word, (Game &game, Ptr<hDouble> self, Ptr<Object_08A8BF00_1> source)) {
+// hULong_to_symbol with other constants:
+GT_FUNCTION(0x08A8BF00u, hDouble_to_symbol, Word, (Game &game, Ptr<hDouble> self, Ptr<Object_08A8BF00_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08A8BF00u, func_08A8BF00, Word, (Game &game, Ptr<hDouble> self, Pt
     return self;
 }
 
-GT_FUNCTION(0x08A97108u, func_08A97108, Word, (Game &game, Ptr<hByte> self, Ptr<Object_08A97108_1> source)) {
+GT_FUNCTION(0x08A97108u, hByte_to_symbol, Word, (Game &game, Ptr<hByte> self, Ptr<Object_08A97108_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08A97E4Cu, func_08A97E4C, Word, (Game &game, Ptr<Object_08A97DC8> 
     return store_flag_string(game, self, destination, list, false, 1u);
 }
 
-GT_FUNCTION(0x08A98194u, func_08A98194, Word, (Game &game, Ptr<hBool> self, Ptr<Object_08A98194_1> source)) {
+GT_FUNCTION(0x08A98194u, hBool_to_symbol, Word, (Game &game, Ptr<hBool> self, Ptr<Object_08A98194_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08A98194u, func_08A98194, Word, (Game &game, Ptr<hBool> self, Ptr<
     return self;
 }
 
-GT_FUNCTION(0x08AB1274u, func_08AB1274, Word, (Game &game, Ptr<hUShort> self, Ptr<Object_08AB1274_1> source)) {
+GT_FUNCTION(0x08AB1274u, hUShort_to_symbol, Word, (Game &game, Ptr<hUShort> self, Ptr<Object_08AB1274_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08AB1274u, func_08AB1274, Word, (Game &game, Ptr<hUShort> self, Pt
     return self;
 }
 
-GT_FUNCTION(0x08AB2A20u, func_08AB2A20, Word, (Game &game, Ptr<hUByte> self, Ptr<Object_08AB2A20_1> source)) {
+GT_FUNCTION(0x08AB2A20u, hUByte_to_symbol, Word, (Game &game, Ptr<hUByte> self, Ptr<Object_08AB2A20_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
     call_pointer(game, source->f0->fC, {address_of(scratch)});

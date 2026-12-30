@@ -210,15 +210,15 @@ GT_FUNCTION(0x0880A130u, func_0880A130, Word, (Game &game, Ptr<Object_08808D54> 
     return register_script_object(game, self, {text_08C98254, 0x08A003B4u, 0x0880A464u, 0x08B87108u, text_08C98264, 0x08809E90u, text_08C9826C, 0x08809DFCu});
 }
 
-GT_FUNCTION(0x089804F8u, func_089804F8, Word, (Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder)) {
+GT_FUNCTION(0x089804F8u, mToolTipFace_color, Word, (Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder)) {
     return string_property(game, out, filler_argument, mode, holder, {0x0897E844u, text_08CA3400, 0u}, 0x100u, text_08CA36A8);
 }
 
-GT_FUNCTION(0x0898B318u, func_0898B318, Word, (Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder)) {
+GT_FUNCTION(0x0898B318u, mTextFace_color, Word, (Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder)) {
     return string_property(game, out, filler_argument, mode, holder, {0x089896CCu, text_08CA39F0, 0u}, 0x100u, text_08CA3C54);
 }
 
-GT_FUNCTION(0x0898E480u, func_0898E480, Word, (Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder)) {
+GT_FUNCTION(0x0898E480u, mTextBoxFace_color, Word, (Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder)) {
     return string_property(game, out, filler_argument, mode, holder, {0x0898E170u, text_08CA3CB8, 0u}, 0x140u, text_08CA3CF4);
 }
 

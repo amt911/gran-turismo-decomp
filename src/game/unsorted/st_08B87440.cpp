@@ -44,7 +44,7 @@ using namespace structured;
 using namespace st_08B87440;
 
 // Destructor: sets its own table, destroys the holder at +0x38, then sets the base table and tail-calls 0x08A7D4E4 on the object (a0).
-GT_FUNCTION(0x08B87440u, func_08B87440, Word, (Game &game, Ptr<stArray> object)) {
+GT_FUNCTION(0x08B87440u, stArray_destroy, Word, (Game &game, Ptr<stArray> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = pointer_cast<Object_08B86DFC_table>(methods_08CB8400);

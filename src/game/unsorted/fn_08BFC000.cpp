@@ -235,11 +235,11 @@ GT_FUNCTION(0x08BFD2F8u, func_08BFD2F8, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08BFD300u, func_08BFD300, Void, (Game &game, u32 self)) {
-    func_089B3ED8(game, self + 0xFFFFFFC8u);
+    mProject_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFD308u, func_08BFD308, Word, (Game &game, u32 self)) {
-    return func_089B3F78(game, self + 0xFFFFFFC8u);
+    return mProject_destroy(game, self + 0xFFFFFFC8u);
 }
 
 // func_08BE9AFC with other constants:
@@ -327,11 +327,11 @@ GT_FUNCTION(0x08BFD4F8u, func_08BFD4F8, DoubleWord, (Game &game, Ptr<Object_08BF
 }
 
 GT_FUNCTION(0x08BFD540u, func_08BFD540, Word, (Game &game, u32 self)) {
-    return func_089B4D94(game, self + 0xFFFFFFC8u);
+    return mProgressFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFD548u, func_08BFD548, Void, (Game &game, u32 self)) {
-    func_089B4DD8(game, self + 0xFFFFFFC8u);
+    mProgressFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFD550u, func_08BFD550, Void, (Game &game, Ptr<Object_08808D54> target, u32 source, u32 extra)) {
@@ -420,11 +420,11 @@ GT_FUNCTION(0x08BFDC6Cu, func_08BFDC6C, Word, (Game &game, Ptr<Object_08BFDC6C> 
 }
 
 GT_FUNCTION(0x08BFDEC4u, func_08BFDEC4, Word, (Game &game, u32 self)) {
-    return func_089B5694(game, self + 0xFFFFFFC8u);
+    return mParallelActor_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFDECCu, func_08BFDECC, Void, (Game &game, u32 self)) {
-    func_089B56B0(game, self + 0xFFFFFFC8u);
+    mParallelActor_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFDED4u, func_08BFDED4, Word, (Game &game, Ptr<Object_08BFDED4> self)) {
@@ -482,11 +482,11 @@ GT_FUNCTION(0x08BFDFD0u, func_08BFDFD0, DoubleWord, (Game &game, Ptr<Object_08BF
 }
 
 GT_FUNCTION(0x08BFE1D0u, func_08BFE1D0, Word, (Game &game, u32 self)) {
-    return func_089B7178(game, self + 0xFFFFFFC8u);
+    return mOptionMenu_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFE1D8u, func_08BFE1D8, Void, (Game &game, u32 self)) {
-    func_089B71CC(game, self + 0xFFFFFFC8u);
+    mOptionMenu_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFE2E8u, func_08BFE2E8, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08BFE2E8_2> source)) {
@@ -591,11 +591,11 @@ GT_FUNCTION(0x08BFE5C8u, func_08BFE5C8, Word, (Game &game, Ptr<Object_08BFE5A4> 
 }
 
 GT_FUNCTION(0x08BFE5E4u, func_08BFE5E4, Word, (Game &game, u32 self)) {
-    return func_089B994C(game, self + 0xFFFFFFC8u);
+    return mNodeGroup_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFE5ECu, func_08BFE5EC, Void, (Game &game, u32 self)) {
-    func_089B9990(game, self + 0xFFFFFFC8u);
+    mNodeGroup_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFE5F4u, func_08BFE5F4, Word, (Game &game)) {
@@ -723,11 +723,11 @@ GT_FUNCTION(0x08BFED5Cu, func_08BFED5C, DoubleWord, (Game &game, Ptr<Object_08BF
 }
 
 GT_FUNCTION(0x08BFEE20u, func_08BFEE20, Word, (Game &game, u32 self)) {
-    return func_089BBB3C(game, self + 0xFFFFFFC8u);
+    return mNode_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFEE28u, func_08BFEE28, Void, (Game &game, u32 self)) {
-    func_089BBBB0(game, self + 0xFFFFFFC8u);
+    mNode_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFF128u, func_08BFF128, Word, (Game &game, Ptr<u32> self)) {
@@ -846,15 +846,15 @@ GT_FUNCTION(0x08BFFBCCu, func_08BFFBCC, Void, (Game &game, u32 destination, u32 
 }
 
 GT_FUNCTION(0x08BFFC00u, func_08BFFC00, Word, (Game &game, u32 self)) {
-    return func_089BFDA0(game, self + 0xFFFFFFC8u);
+    return mMovieFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BFFC08u, func_08BFFC08, Void, (Game &game, u32 self)) {
-    func_089BFDF4(game, self + 0xFFFFFFC8u);
+    mMovieFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 // func_08BFFBCC with other constants:
-GT_FUNCTION(0x08BFFCB0u, func_08BFFCB0, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08BFFCB0u, mMovieFace_interlace, Word, (Game &game, u32 destination, u32 source)) {
     const u32 second = g_08C8CB08;
     const u32 first = method_08C8CB04[0u];
     GT_FRAME(0x20u);

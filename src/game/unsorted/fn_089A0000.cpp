@@ -45,22 +45,22 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x089A06CCu, func_089A06CC, Word, (Game &game)) {
+GT_FUNCTION(0x089A06CCu, mScalarInterpolator_the_class, Word, (Game &game)) {
     return g_08CF47C8;
 }
 
 GT_FUNCTION(0x089A06D8u, func_089A06D8, Word, (Game &game)) {
-    return func_089A06CC(game);
+    return mScalarInterpolator_the_class(game);
 }
 
-GT_FUNCTION(0x089A06E0u, func_089A06E0, Word, (Game &game)) {
+GT_FUNCTION(0x089A06E0u, mScalarInterpolator_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF47C8 = result;
     return result;
 }
 
-GT_FUNCTION(0x089A0704u, func_089A0704, Word, (Game &game)) {
+GT_FUNCTION(0x089A0704u, mScalarInterpolator_forget_class, Word, (Game &game)) {
     g_08CF47C8 = 0u;
     return ((data_08CFC7C8) & 0xFFFF0000u);
 }
@@ -110,8 +110,8 @@ GT_FUNCTION(0x089A0774u, func_089A0774, Word, (Game &game, Ptr<Object_089A0774> 
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
 
-// func_08974388 with other constants:
-GT_FUNCTION(0x089A07B0u, func_089A07B0, Word, (Game &game, u32 initialise, u32 priority)) {
+// mVectorInterpolator_enlist_class with other constants:
+GT_FUNCTION(0x089A07B0u, mScalarInterpolator_enlist_class, Word, (Game &game, u32 initialise, u32 priority)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08BF46E4_2, local_0, 0u);
     GT_LOCAL(Object_08BF46E4_2, local_8, 8u);
@@ -287,7 +287,7 @@ GT_FUNCTION(0x089A0E24u, func_089A0E24, Void, (Game &game, Ptr<mScalarInterpolat
     }
 }
 
-GT_FUNCTION(0x089A1214u, func_089A1214, Word, (Game &game, Ptr<mScalarInterpolator> self)) {
+GT_FUNCTION(0x089A1214u, mScalarInterpolator_destroy, Word, (Game &game, Ptr<mScalarInterpolator> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CCB3F0;
     self->f38 = methods_08CCB5DC;
@@ -347,10 +347,10 @@ GT_FUNCTION(0x089A16ACu, func_089A16AC, Void, (Game &game)) {
     func_089A131C(game, object);
 }
 
-GT_FUNCTION(0x089A1934u, func_089A1934, Word, (Game &game, Ptr<mScalarInterpolator> self, Ptr<Object_08835168_1> other)) {
+GT_FUNCTION(0x089A1934u, mScalarInterpolator_copy_from, Word, (Game &game, Ptr<mScalarInterpolator> self, Ptr<Object_08835168_1> other)) {
     {
         GT_FRAME(0x10u);
-        (void)func_089D8974(game, pointer_cast<mInterpolator>(self), other);
+        (void)mInterpolator_copy_from(game, pointer_cast<mInterpolator>(self), other);
     }
     if (other == 0u || self + 0xA8u == other + 0xA8u) return other + 0xA8u;
     return func_08BF4CF0(game, address_of(self->fA8), address_of(other->fA8));
@@ -452,22 +452,22 @@ GT_FUNCTION(0x089A22ECu, func_089A22EC, Word, (Game &game, Ptr<Object_089A0A40> 
     return func_089A0A40(game, self, local_4);
 }
 
-GT_FUNCTION(0x089A24E4u, func_089A24E4, Word, (Game &game)) {
+GT_FUNCTION(0x089A24E4u, mSBox_the_class, Word, (Game &game)) {
     return g_08CF4834;
 }
 
 GT_FUNCTION(0x089A24F0u, func_089A24F0, Word, (Game &game)) {
-    return func_089A24E4(game);
+    return mSBox_the_class(game);
 }
 
-GT_FUNCTION(0x089A24F8u, func_089A24F8, Word, (Game &game)) {
+GT_FUNCTION(0x089A24F8u, mSBox_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF4834 = result;
     return result;
 }
 
-GT_FUNCTION(0x089A251Cu, func_089A251C, Word, (Game &game)) {
+GT_FUNCTION(0x089A251Cu, mSBox_forget_class, Word, (Game &game)) {
     g_08CF4834 = 0u;
     return ((data_08CFC834) & 0xFFFF0000u);
 }
@@ -514,7 +514,7 @@ GT_FUNCTION(0x089A25A0u, func_089A25A0, Void, (Game &game, Ptr<Object_08966DA4> 
     }
 }
 
-GT_FUNCTION(0x089A2650u, func_089A2650, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x089A2650u, mSBox_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -600,7 +600,7 @@ GT_FUNCTION(0x089A29A4u, func_089A29A4, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-GT_FUNCTION(0x089A2A1Cu, func_089A2A1C, Void, (Game &game, Ptr<mSBox> self)) {
+GT_FUNCTION(0x089A2A1Cu, mSBox_destroy_and_free, Void, (Game &game, Ptr<mSBox> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBAAA8;
@@ -610,22 +610,22 @@ GT_FUNCTION(0x089A2A1Cu, func_089A2A1C, Void, (Game &game, Ptr<mSBox> self)) {
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x089A2B50u, func_089A2B50, Word, (Game &game)) {
+GT_FUNCTION(0x089A2B50u, mRootWindow_the_class, Word, (Game &game)) {
     return g_08CF4860;
 }
 
 GT_FUNCTION(0x089A2B5Cu, func_089A2B5C, Word, (Game &game)) {
-    return func_089A2B50(game);
+    return mRootWindow_the_class(game);
 }
 
-GT_FUNCTION(0x089A2B64u, func_089A2B64, Word, (Game &game)) {
+GT_FUNCTION(0x089A2B64u, mRootWindow_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF4860 = result;
     return result;
 }
 
-GT_FUNCTION(0x089A2B88u, func_089A2B88, Word, (Game &game)) {
+GT_FUNCTION(0x089A2B88u, mRootWindow_forget_class, Word, (Game &game)) {
     g_08CF4860 = 0u;
     return ((data_08CFC860) & 0xFFFF0000u);
 }

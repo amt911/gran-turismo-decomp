@@ -12,7 +12,7 @@ using namespace structured;
 
 namespace {
 
-// attribute_accessor for func_088534D4 only. The read path's `lw source, 0x0(sp)` (0x088535AC) sits in the delay slot of
+// attribute_accessor for mCarParameter_Gear6th only. The read path's `lw source, 0x0(sp)` (0x088535AC) sits in the delay slot of
 // the `beq s1, sp` (0x088535A8), so it runs on both tails: source holds the word at sp before 0x08A5BAD8 is called and is
 // still that word at the final 0x08A5B9EC. attribute_accessor never reloads it, so this copy does (evidenced by the
 // same asm at 0x088535D8..0x088536D4, proved with this fix).
@@ -50,7 +50,7 @@ u32 attribute_accessor_reload_a1(Game &game, u32 text, u32 source, u32 count, u3
 
 } // namespace
 
-GT_FUNCTION(0x088534D4u, func_088534D4, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_088534D4_3> holder)) {
+GT_FUNCTION(0x088534D4u, mCarParameter_Gear6th, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_088534D4_3> holder)) {
     return attribute_accessor_reload_a1(game, text, source, count, holder, 0x114u);
 }
 

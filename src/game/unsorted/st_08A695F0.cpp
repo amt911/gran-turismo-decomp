@@ -20,11 +20,11 @@ using namespace structured;
 
 // Forwards the constants 1 and 0xFFFF to 0x08A695A0.
 GT_FUNCTION(0x08A695F0u, func_08A695F0, Word, (Game &game)) {
-    return func_08A695A0(game, 1u, 0xFFFFu);
+    return hSymbol_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Loads the field at +0x14 of the object, then the word at +4 of that field, and forwards it to 0x08B77BF4.
-GT_FUNCTION(0x08A695FCu, func_08A695FC, DoubleWord, (Game &game, Ptr<hSymbol> self)) {
+GT_FUNCTION(0x08A695FCu, hSymbol_to_double, DoubleWord, (Game &game, Ptr<hSymbol> self)) {
     const Ptr<Object_08A695FC_field> field = self->f14;
     const Ptr<Object_08838DA8_1> inner = field->f4;
     return func_08B77BF4(game, pointer_cast<u8>(inner));
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A697B4u, func_08A697B4, Void, (Game &game, Ptr<Object_08A697B4> 
 // Builds a value from holder->+0 (via its virtual +0x5C into frame +4), wraps a 0x18-byte block constructed with it (vtable
 // 0x08CB6B88, 0x08A6972C at +0x14) in a temporary holder (0x08A76AB4 / 0x08A76ABC), destroys the temporary and the frame
 // value, and returns result.
-GT_FUNCTION(0x08A69D84u, func_08A69D84, Word, (Game &game, Ptr<hSymbol> result, u32, Ptr<Object_08A69D84_2> holder)) {
+GT_FUNCTION(0x08A69D84u, hSymbol_converted, Word, (Game &game, Ptr<hSymbol> result, u32, Ptr<Object_08A69D84_2> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, value, 4u);
@@ -85,24 +85,24 @@ GT_FUNCTION(0x08A6A220u, func_08A6A220, Void, (Game &game, Ptr<Object_08A6A220> 
 }
 
 // Loads the object at 0x08CFF320 into a0 and tail-calls 0x08A6A94C; v0 holds 0x08D00000.
-GT_FUNCTION(0x08A6AB5Cu, func_08A6AB5C, Word, (Game &game)) {
+GT_FUNCTION(0x08A6AB5Cu, hSymbol_fill_class, Word, (Game &game)) {
     const Ptr<Object_08808D54> object = g_08CFF320;
     return func_08A6A94C(game, object);
 }
 
 // Forwards the constants 1 and 0xFFFF to 0x08A6ACFC.
 GT_FUNCTION(0x08A6AD4Cu, func_08A6AD4C, Word, (Game &game)) {
-    return func_08A6ACFC(game, 1u, 0xFFFFu);
+    return hStringStream_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Loads the object at 0x08CFF33C into a0 and tail-calls 0x08A6B044; v0 holds 0x08D00000.
-GT_FUNCTION(0x08A6B154u, func_08A6B154, Word, (Game &game)) {
+GT_FUNCTION(0x08A6B154u, hStringStream_fill_class, Word, (Game &game)) {
     const Ptr<Object_08808D54> object = g_08CFF33C;
     return func_08A6B044(game, object);
 }
 
 // Calls 0x08A9FB90(object->+0x14, frame_zero) with a zeroed stack word and returns its result.
-GT_FUNCTION(0x08A6C004u, func_08A6C004, Word, (Game &game, Ptr<hString> self)) {
+GT_FUNCTION(0x08A6C004u, hString_to_bool, Word, (Game &game, Ptr<hString> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08838DA8_1> object = self->f14;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08A6C004u, func_08A6C004, Word, (Game &game, Ptr<hString> self)) {
 }
 
 // Calls 0x08A9FCD8(object->+0x14, frame_zero) with a zeroed stack word and returns its result.
-GT_FUNCTION(0x08A6C110u, func_08A6C110, Word, (Game &game, Ptr<hString> self)) {
+GT_FUNCTION(0x08A6C110u, hString_to_uint32, Word, (Game &game, Ptr<hString> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08838DA8_1> object = self->f14;

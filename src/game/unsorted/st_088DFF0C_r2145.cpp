@@ -42,12 +42,12 @@ GT_FUNCTION(0x08A8964Cu, func_08A8964C, Word, (Game &game, Ptr<Object_08808D54> 
     // 0x08A719AC gets whatever the release left in the first two argument registers.
     Ptr<Object_08808D54> result = 0u;
     if (base == &g_08D74FD0) {
-        result = func_08A719AC(game);
+        result = hStream_the_class(game);
     } else if (signed_of(exchange_and_add(game, head - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, base);
-        result = func_08A719AC(game);
+        result = hStream_the_class(game);
     } else {
-        result = func_08A719AC(game);
+        result = hStream_the_class(game);
     }
     if (result != 0u) gt_core_object_retain_weak(game, result);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);

@@ -66,11 +66,11 @@ GT_FUNCTION(0x08A2982Cu, func_08A2982C, Void, (Game &game, Ptr<u32> self)) {
 
 // Tail call with a0 = 1 and a1 = 0xFFFF (the script initializer for the low-priority slot).
 GT_FUNCTION(0x08A2A20Cu, func_08A2A20C, Word, (Game &game)) {
-    return func_08A2A1BC(game, 1u, 0xFFFFu);
+    return mGameObjectManager_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call 0x08A2A50C with the global object at 0x08CF6580; v0 holds 0x08CF0000 on entry to the callee.
-GT_FUNCTION(0x08A2A5ECu, func_08A2A5EC, Word, (Game &game)) {
+GT_FUNCTION(0x08A2A5ECu, mGameObjectManager_fill_class, Word, (Game &game)) {
     const u32 object = g_08CF6580;
     return func_08A2A50C(game, object);
 }
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A2AA84u, func_08A2AA84, Word, (Game &game, Ptr<Object_08A2AA84> 
 
 // Tail call with a0 = 1 and a1 = 0xFFFF.
 GT_FUNCTION(0x08A2D1ACu, func_08A2D1AC, Word, (Game &game)) {
-    return func_08A2D15C(game, 1u, 0xFFFFu);
+    return mPDINetworkUserId_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Combines `value` with `self` through 0x08B0979C, builds a handle at frame+0 (0x08A2D338, checked with
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A2D434u, MPDINetworkUserId_isMe, Word, (Game &game, u32 self, u3
 }
 
 // Tail call 0x08A2D610 with the global object at 0x08CF6624; v0 holds 0x08CF0000 on entry to the callee.
-GT_FUNCTION(0x08A2D758u, func_08A2D758, Word, (Game &game)) {
+GT_FUNCTION(0x08A2D758u, mPDINetworkUserId_fill_class, Word, (Game &game)) {
     const Ptr<Object_08808D54> object = g_08CF6624;
     return func_08A2D610(game, object);
 }

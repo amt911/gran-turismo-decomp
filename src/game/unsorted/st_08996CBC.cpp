@@ -70,7 +70,7 @@ GT_FUNCTION(0x0899B224u, func_0899B224, Word, (Game &game, Ptr<Object_0899B224> 
     String_from_text(game, &text, text_08CA46AC, frame.at(1u));
     call_address(game, method, {object, address_of(text)});
     release_string_345(game.rt, game.ctx, address_of(text), frame.at(0u));
-    const u32 handle = func_08994488(game);
+    const u32 handle = mScrollable_the_class(game);
     u32 result = handle;
     if (handle != 0u) result = gt_core_object_retain_weak(game, handle);
     const u32 old = object->f38;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x0899C0C4u, func_0899C0C4, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, &text, text_08CA4750, frame.at(1u));
     call_address(game, method, {object, address_of(text)});
     release_string_345(game.rt, game.ctx, address_of(text), frame.at(0u));
-    const Ptr<Object_08808D54> handle = func_08973B48(game);
+    const Ptr<Object_08808D54> handle = mWatcher_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x0899D540u, func_0899D540, Word, (Game &game, Ptr<mScaleBar> self, 
 
 // Property accessor of bit 3 of the word at +0x13C of the object 0x0899DD60 finds: mode 0 stores it into the holder `out`
 // as an integer, mode 1 sets it from virtual +0x3C of the value in `values`. Other modes return 1.
-GT_FUNCTION(0x0899F4C8u, func_0899F4C8, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0899F4C8_3> values)) {
+GT_FUNCTION(0x0899F4C8u, mScaleBar_popup, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0899F4C8_3> values)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, found, 4u);
     if (mode == 0u) {
@@ -191,7 +191,7 @@ GT_FUNCTION(0x0899F4C8u, func_0899F4C8, Word, (Game &game, u32 out, u32 source, 
 
 // Getter of bit 4 of the word at +0x13C of the object 0x0899DD60 finds: with mode (argument 2) 0, stores it into the holder
 // `out` as an integer; any other mode does nothing.
-GT_FUNCTION(0x0899F5CCu, func_0899F5CC, Void, (Game &game, u32 out, u32 source, u32 mode)) {
+GT_FUNCTION(0x0899F5CCu, mScaleBar_cancel, Void, (Game &game, u32 out, u32 source, u32 mode)) {
     GT_FRAME(0x20u);
     if (mode != 0u) return;
     GT_LOCAL(u32, found, 4u);

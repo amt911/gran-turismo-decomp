@@ -62,15 +62,15 @@ u32 print_int64(Game &game, u32 out, u32 width, u32 offset) {
 
 } // namespace
 
-GT_FUNCTION(0x08841ECCu, func_08841ECC, Word, (Game &game, u32 out, u32 width)) {
+GT_FUNCTION(0x08841ECCu, mReplayInfo_recorded_datetime, Word, (Game &game, u32 out, u32 width)) {
     return print_int64(game, out, width, 0x18u);
 }
 
-GT_FUNCTION(0x08842148u, func_08842148, Word, (Game &game, u32 out, u32 width)) {
+GT_FUNCTION(0x08842148u, mReplayInfo_filesystem_version, Word, (Game &game, u32 out, u32 width)) {
     return print_int64(game, out, width, 0xF8u);
 }
 
-GT_FUNCTION(0x08A3FD58u, func_08A3FD58, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A3FD58u, mGamePort_button, Word, (Game &game, u32 out, u32 source)) {
     return frame_pair_assign(game, out, source, 0x08A3F76Cu, text_08CADA50);
 }
 

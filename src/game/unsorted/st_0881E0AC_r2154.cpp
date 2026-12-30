@@ -143,7 +143,7 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
     u32 strings = 0u;
     const u32 first = arguments->f0[0u].f0[0u];
     if (first == 0u) gt_core_null_object_check(game);
-    const u32 string_class = func_08A6BF34(game);
+    const u32 string_class = hString_the_class(game);
     if (gt_game_isInstanceOf(game, first, string_class) != 0u) {
         const u32 source = arguments->f0[0u].f0[0u];
         if (source == 0u) gt_core_null_object_check(game);
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
         if (count >= 2) {
             const u32 second = arguments->f4;
             if (second == 0u) gt_core_null_object_check(game);
-            const u32 second_class = func_08A6BF34(game);
+            const u32 second_class = hString_the_class(game);
             if (gt_game_isInstanceOf(game, second, second_class) != 0u) {
                 const u32 second_source = arguments->f4;
                 if (second_source == 0u) gt_core_null_object_check(game);

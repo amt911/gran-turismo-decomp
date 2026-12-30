@@ -35,7 +35,7 @@ void release_string(Game &game, u32 field) {
 
 // With a positive `count`, stores what the method at +0x3C of the object in `holder` returns as the halfword at +0x10A
 // of the selected block; otherwise makes `text` an integer object of that halfword. `source` locates the block.
-GT_FUNCTION(0x08852FC0u, func_08852FC0, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852FC0_3> holder)) {
+GT_FUNCTION(0x08852FC0u, mCarParameter_Gear1st, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852FC0_3> holder)) {
     GT_FRAME(0x20u);
     if (signed_of(count) > 0) {
         GT_LOCAL(u32, handle, 8u);

@@ -34,7 +34,7 @@ using namespace structured;
 namespace {
 
 // The start every script object's registration shares: builds the string `text` in the frame, has the object's virtual +0x108 take it,
-// drops it, and keeps a new handle (func_08A76A94) at +0x38 of the object in place of the old one.
+// drops it, and keeps a new handle (hObject_the_class) at +0x38 of the object in place of the old one.
 static void open_script_object(Game &game, Frame &frame, u32 object, u32 text) {
     const u32 slot = frame.at(4u);
     const u32 take_name = word(game, word(game, object) + 0x108u);
@@ -44,7 +44,7 @@ static void open_script_object(Game &game, Frame &frame, u32 object, u32 text) {
     if (data - 0xCu != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, data - 0xCu);
     }
-    const u32 handle = func_08A76A94(game);
+    const u32 handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const u32 previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

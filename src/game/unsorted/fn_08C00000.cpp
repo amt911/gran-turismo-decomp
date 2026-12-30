@@ -88,17 +88,17 @@ GT_FUNCTION(0x08C007D4u, func_08C007D4, Word, (Game &game, u32 self)) {
     return func_089C2CA8(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C007DCu, func_08C007DC, Word, (Game &)) {
+GT_FUNCTION(0x08C007DCu, hFileStream_empty_text, Word, (Game &)) {
     return table_08C8CC2C;
 }
 
-GT_FUNCTION(0x08C007E8u, func_08C007E8, Word, (Game &)) {
+GT_FUNCTION(0x08C007E8u, hFileStream_object_size, Word, (Game &)) {
     return 328u;
 }
 
-GT_FUNCTION(0x08C007F0u, func_08C007F0, Word, (Game &game, Ptr<Object_08A88C48> self)) {
+GT_FUNCTION(0x08C007F0u, hFileStream_get_class, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_08A88C04(game);
+    if (value == 0u) return hFileStream_the_class(game);
     return value;
 }
 
@@ -325,11 +325,11 @@ GT_FUNCTION(0x08C02250u, func_08C02250, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08C02258u, func_08C02258, Void, (Game &game, u32 self)) {
-    func_089CB164(game, self + 0xFFFFFFC8u);
+    mMBox_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C02260u, func_08C02260, Word, (Game &game, u32 self)) {
-    return func_089CB2B4(game, self + 0xFFFFFFC8u);
+    return mMBox_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C02268u, func_08C02268, Word, (Game &)) {
@@ -766,11 +766,11 @@ GT_FUNCTION(0x08C035A4u, func_08C035A4, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08C035ACu, func_08C035AC, Void, (Game &game, u32 self)) {
-    func_089D03DC(game, self + 0xFFFFFFC8u);
+    mListBox_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C035B4u, func_08C035B4, Word, (Game &game, u32 self)) {
-    return func_089D04F4(game, self + 0xFFFFFFC8u);
+    return mListBox_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C035BCu, func_08C035BC, Word, (Game &game, Ptr<u32> self)) {

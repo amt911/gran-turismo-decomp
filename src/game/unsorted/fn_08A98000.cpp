@@ -90,27 +90,27 @@ GT_FUNCTION(0x08A982F4u, func_08A982F4, Void, (Game &game, Ptr<u32> self)) {
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08A98330u, func_08A98330, Word, (Game &game)) {
+GT_FUNCTION(0x08A98330u, hArray_the_class, Word, (Game &game)) {
     return g_08CFF6C4;
 }
 
 GT_FUNCTION(0x08A9833Cu, func_08A9833C, Word, (Game &game)) {
-    return func_08A98330(game);
+    return hArray_the_class(game);
 }
 
-GT_FUNCTION(0x08A98344u, func_08A98344, Word, (Game &game)) {
+GT_FUNCTION(0x08A98344u, hArray_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CFF6C4 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A98368u, func_08A98368, Word, (Game &game)) {
+GT_FUNCTION(0x08A98368u, hArray_forget_class, Word, (Game &game)) {
     g_08CFF6C4 = 0u;
     return ((data_08D076C4) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08A98374u, func_08A98374, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A98374u, hArray_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -199,8 +199,8 @@ GT_FUNCTION(0x08A987ECu, func_08A987EC, Word, (Game &game, Ptr<hArray> self, u32
     return first;
 }
 
-// func_08A988B4(this): deleting destructor (the vector at +0x14 destroyed and freed, SlotObject_destroy, 36 bytes).
-GT_FUNCTION(0x08A988B4u, func_08A988B4, Void, (Game &game, Ptr<hArray> self)) {
+// hArray_destroy_and_free(this): deleting destructor (the vector at +0x14 destroyed and freed, SlotObject_destroy, 36 bytes).
+GT_FUNCTION(0x08A988B4u, hArray_destroy_and_free, Void, (Game &game, Ptr<hArray> self)) {
     self->f0 = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
     GT_FRAME(0x20u);
     (void)func_08B856B0(game, self->f14.f0[0u], self->f14.f0[1u], frame.at(0u));
@@ -380,9 +380,9 @@ GT_FUNCTION(0x08A997D0u, func_08A997D0, Void, (Game &game, Ptr<Object_08A997D0> 
     func_08C2E8F4(game, begin, end, compare);
 }
 
-// func_08A9997C(holder *out, const x *x, holder) -> out: x's method (+0x84 of its +0x0) applied to the held
+// hArray_get_item(holder *out, const x *x, holder) -> out: x's method (+0x84 of its +0x0) applied to the held
 // object's virtual +0x4C; an out whose virtual +0x28 holds is then replaced by its virtual +0x60 value.
-GT_FUNCTION(0x08A9997Cu, func_08A9997C, Word, (Game &game, Ptr<hArray> out, Ptr<Object_08A9997C_1> x, Ptr<Object_08A9997C_2> holder)) {
+GT_FUNCTION(0x08A9997Cu, hArray_get_item, Word, (Game &game, Ptr<hArray> out, Ptr<Object_08A9997C_1> x, Ptr<Object_08A9997C_2> holder)) {
     const u32 method = x->f0->f84;
     const Ptr<Object_08A9997C_object> object = holder->f0;
     GT_FRAME(0x30u);
@@ -483,8 +483,8 @@ GT_FUNCTION(0x08A9A1A0u, func_08A9A1A0, Void, (Game &game, u32 destination, Ptr<
     drop(word(game, joined));
 }
 
-// func_08A9A414(this, list, i) -> this, after Holder_copy_3(this, &list->items[i]) (items at +0x14).
-GT_FUNCTION(0x08A9A414u, func_08A9A414, Word, (Game &game, Ptr<hArray> self, Ptr<Object_08A9A414_1> object, u32 index)) {
+// hArray_get_element(this, list, i) -> this, after Holder_copy_3(this, &list->items[i]) (items at +0x14).
+GT_FUNCTION(0x08A9A414u, hArray_get_element, Word, (Game &game, Ptr<hArray> self, Ptr<Object_08A9A414_1> object, u32 index)) {
     const u32 item = object->f14 + (index << 2);
     {
         GT_FRAME(0x10u);
@@ -657,7 +657,7 @@ GT_FUNCTION(0x08A9B1C4u, func_08A9B1C4, Word, (Game &game, u32, Ptr<Object_0881E
 // resized to the source's element count (0x08B85798 trims it, 0x08B85F30 appends the missing slots), through a temporary 0x08A76AA0(frame) destroyed by
 // 0x08A5B9EC; then every source element is copied into its slot: 0x08A5BB7C(0x08CB2328) when the element is null, 0x08A77444(temp, element) and, unless
 // the slot is the temporary itself, 0x08A5BAD8(slot, temporary's word at frame +4), the temporary being 0x08A5B9EC'd after each. v0 = the last callee's.
-GT_FUNCTION(0x08A9B2C0u, func_08A9B2C0, Void, (Game &game, Ptr<hArray> self, Ptr<Object_08A9B2C0_1> other)) {
+GT_FUNCTION(0x08A9B2C0u, hArray_copy_from, Void, (Game &game, Ptr<hArray> self, Ptr<Object_08A9B2C0_1> other)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     if (other == 0u) return;
@@ -702,7 +702,7 @@ GT_FUNCTION(0x08A9B404u, func_08A9B404, Word, (Game &game, Ptr<Object_08808D54> 
         const s32 remaining = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, representation);
     }
-    const Ptr<Object_08808D54> handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -745,7 +745,7 @@ GT_FUNCTION(0x08A9B748u, func_08A9B748, Void, (Game &game, u32 target, u32 sourc
     gt_core_holder_copy_2(game, target, source);
 }
 
-GT_FUNCTION(0x08A9B750u, func_08A9B750, Word, (Game &game)) {
+GT_FUNCTION(0x08A9B750u, hAny_the_class, Word, (Game &game)) {
     return g_08CFF6E0;
 }
 
@@ -761,23 +761,23 @@ GT_FUNCTION(0x08A9B76Cu, func_08A9B76C, Word, (Game &game, u32 target, u32 sourc
     return gt_core_holder_copy(game, target, source);
 }
 
-GT_FUNCTION(0x08A9B774u, func_08A9B774, Word, (Game &game)) {
+GT_FUNCTION(0x08A9B774u, hAny_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CFF6E0 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A9B798u, func_08A9B798, Word, (Game &game)) {
+GT_FUNCTION(0x08A9B798u, hAny_forget_class, Word, (Game &game)) {
     g_08CFF6E0 = 0u;
     return ((data_08D076E0) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A9B7A4u, func_08A9B7A4, Word, (Game &game)) {
-    return func_08A9B750(game);
+    return hAny_the_class(game);
 }
 
-GT_FUNCTION(0x08A9B7ACu, func_08A9B7AC, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A9B7ACu, hAny_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;

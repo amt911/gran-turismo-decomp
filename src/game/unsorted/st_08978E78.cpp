@@ -207,7 +207,7 @@ GT_FUNCTION(0x0897E2E0u, func_0897E2E0, Word, (Game &game, Ptr<mToolTipFace> sel
 
 // Static constructor / destructor of the globals at 0x08CF40C4..0x08CF4100: a0 = 1 constructs, a0 = 0 destroys, both only when
 // the priority a1 is 0xFFFF.
-GT_FUNCTION(0x0897E594u, func_0897E594, Word, (Game &game, u32 construct, u32 priority)) {
+GT_FUNCTION(0x0897E594u, mToolTipFace_enlist_class, Word, (Game &game, u32 construct, u32 priority)) {
     {
         GT_FRAME(0x20u);
         GT_LOCAL(Object_08BEEA60_2, local_0, 0u);

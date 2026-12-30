@@ -51,7 +51,7 @@ using namespace st_08A32678;
 
 // Script method with (-, source, argument count, argument array): builds a target from source and passes it two values read from
 // args[0] (virtuals +0xDC and +0xD8) and a flag, which is 0 only when a second argument exists and its integer is not 1.
-GT_FUNCTION(0x08A32678u, func_08A32678, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A32678_3> args)) {
+GT_FUNCTION(0x08A32678u, mXml_parse, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A32678_3> args)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A32BF4u, func_08A32BF4, Word, (Game &game, Ptr<Object_08808D54> 
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }
-    const Ptr<Object_08808D54> object = func_08A76A94(game);
+    const Ptr<Object_08808D54> object = hObject_the_class(game);
     if (object != 0u) gt_core_object_retain_weak(game, object);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

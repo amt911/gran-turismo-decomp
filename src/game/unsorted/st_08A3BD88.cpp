@@ -219,7 +219,7 @@ GT_FUNCTION(0x08A41BA8u, MDomNode_hasAttribute, Void, (Game &game, u32 out, u32 
 }
 
 // Stores in the holder `out` (a0) an object made from the string that 0x08B88F44 reads from the current object's +0x44.
-GT_FUNCTION(0x08A41F4Cu, func_08A41F4C, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A41F4Cu, mDomNode_value, Word, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, current, 4u);
     func_08A40E90(game, &current, source);

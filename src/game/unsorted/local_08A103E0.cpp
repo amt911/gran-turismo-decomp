@@ -24,7 +24,7 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 
 } // namespace
 
-GT_FUNCTION(0x08A103E0u, func_08A103E0, Word, (Game &game, u32 value, u32)) {
+GT_FUNCTION(0x08A103E0u, mActor_prev_actor, Word, (Game &game, u32 value, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     {

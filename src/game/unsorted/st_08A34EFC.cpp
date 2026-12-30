@@ -15,41 +15,41 @@ using namespace structured;
 
 // Tail-calls 0x08A34EAC with a0 = 1 and a1 = 0xFFFF.
 GT_FUNCTION(0x08A34EFCu, func_08A34EFC, Word, (Game &game)) {
-    return func_08A34EAC(game, 1u, 0xFFFFu);
+    return mSound_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08A35C30 with a0 = the pointer stored at 0x08CF66F4; v0 is set to 0x08CF0000.
-GT_FUNCTION(0x08A35EE0u, func_08A35EE0, Word, (Game &game)) {
+GT_FUNCTION(0x08A35EE0u, mSound_fill_class, Word, (Game &game)) {
     return func_08A35C30(game, g_08CF66F4);
 }
 
 // Tail-calls 0x08A36DE8 with a0 = 1 and a1 = 0xFFFF.
 GT_FUNCTION(0x08A36E38u, func_08A36E38, Word, (Game &game)) {
-    return func_08A36DE8(game, 1u, 0xFFFFu);
+    return mRText_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08A37258 with a0 = the pointer stored at 0x08CF6710; v0 is set to 0x08CF0000.
-GT_FUNCTION(0x08A37398u, func_08A37398, Word, (Game &game)) {
+GT_FUNCTION(0x08A37398u, mRText_fill_class, Word, (Game &game)) {
     return func_08A37258(game, g_08CF6710);
 }
 
 // Tail-calls 0x08A37654 with a0 = 1 and a1 = 0xFFFF.
 GT_FUNCTION(0x08A376A4u, func_08A376A4, Word, (Game &game)) {
-    return func_08A37654(game, 1u, 0xFFFFu);
+    return mRecorder_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08A37998 with a0 = the pointer stored at 0x08CF672C; v0 is set to 0x08CF0000.
-GT_FUNCTION(0x08A37AD8u, func_08A37AD8, Word, (Game &game)) {
+GT_FUNCTION(0x08A37AD8u, mRecorder_fill_class, Word, (Game &game)) {
     return func_08A37998(game, g_08CF672C);
 }
 
 // Tail-calls 0x08A37E34 with a0 = 1 and a1 = 0xFFFF.
 GT_FUNCTION(0x08A37E84u, func_08A37E84, Word, (Game &game)) {
-    return func_08A37E34(game, 1u, 0xFFFFu);
+    return mRandom_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08A388AC with a0 = the pointer stored at 0x08CF6748; v0 is set to 0x08CF0000.
-GT_FUNCTION(0x08A38A20u, func_08A38A20, Word, (Game &game)) {
+GT_FUNCTION(0x08A38A20u, mRandom_fill_class, Word, (Game &game)) {
     return func_08A388AC(game, g_08CF6748);
 }
 
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A38C1Cu, func_08A38C1C, Float, (Game &game, Ptr<Object_08A38BE0>
 
 // Tail-calls 0x08A38CCC with a0 = 1 and a1 = 0xFFFF.
 GT_FUNCTION(0x08A38D1Cu, func_08A38D1C, Word, (Game &game)) {
-    return func_08A38CCC(game, 1u, 0xFFFFu);
+    return mProgress_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

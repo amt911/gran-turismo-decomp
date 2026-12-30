@@ -60,53 +60,53 @@ GT_FUNCTION(0x08A89448u, func_08A89448, Void, (Game &game, Ptr<Object_08A88C48> 
 }
 
 // Tail call to 0x08A8964C with the global pointer at 0x08CFF574 (v0 = 0x08D00000 is left in place for it).
-GT_FUNCTION(0x08A89744u, func_08A89744, Word, (Game &game)) {
+GT_FUNCTION(0x08A89744u, hFileStream_fill_class, Word, (Game &game)) {
     return func_08A8964C(game, g_08CFF574);
 }
 
 // Tail call to 0x08A8990C with arguments 1 and 0xFFFF.
 GT_FUNCTION(0x08A8995Cu, func_08A8995C, Word, (Game &game)) {
-    return func_08A8990C(game, 1u, 0xFFFFu);
+    return hException_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08A89B78 with the global pointer at 0x08CFF590 (v0 = 0x08D00000 is left in place for it).
-GT_FUNCTION(0x08A89C90u, func_08A89C90, Word, (Game &game)) {
+GT_FUNCTION(0x08A89C90u, hException_fill_class, Word, (Game &game)) {
     return func_08A89B78(game, g_08CFF590);
 }
 
 // Tail call to 0x08A8A1B8 with arguments 1 and 0xFFFF.
 GT_FUNCTION(0x08A8A208u, func_08A8A208, Word, (Game &game)) {
-    return func_08A8A1B8(game, 1u, 0xFFFFu);
+    return hElementVariable_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08A8A720 with the global pointer at 0x08CFF5AC (v0 = 0x08D00000 is left in place for it).
-GT_FUNCTION(0x08A8A7E8u, func_08A8A7E8, Word, (Game &game)) {
+GT_FUNCTION(0x08A8A7E8u, hElementVariable_fill_class, Word, (Game &game)) {
     return func_08A8A720(game, g_08CFF5AC);
 }
 
 // Tail call to 0x08A8AC90 with arguments 1 and 0xFFFF.
 GT_FUNCTION(0x08A8ACE0u, func_08A8ACE0, Word, (Game &game)) {
-    return func_08A8AC90(game, 1u, 0xFFFFu);
+    return hDouble_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08A8BD64 with the global pointer at 0x08CFF5C8 (v0 = 0x08D00000 is left in place for it).
-GT_FUNCTION(0x08A8BEF4u, func_08A8BEF4, Word, (Game &game)) {
+GT_FUNCTION(0x08A8BEF4u, hDouble_fill_class, Word, (Game &game)) {
     return func_08A8BD64(game, g_08CFF5C8);
 }
 
 // Tail call to 0x08A8C010 with arguments 1 and 0xFFFF.
 GT_FUNCTION(0x08A8C060u, func_08A8C060, Word, (Game &game)) {
-    return func_08A8C010(game, 1u, 0xFFFFu);
+    return hCompiler_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08A8E554 with the global pointer at 0x08CFF5E4 (v0 = 0x08D00000 is left in place for it).
-GT_FUNCTION(0x08A8E634u, func_08A8E634, Word, (Game &game)) {
+GT_FUNCTION(0x08A8E634u, hCompiler_fill_class, Word, (Game &game)) {
     return func_08A8E554(game, g_08CFF5E4);
 }
 
 // Tail call to 0x08A903A0 with arguments 1 and 0xFFFF.
 GT_FUNCTION(0x08A903F0u, func_08A903F0, Word, (Game &game)) {
-    return func_08A903A0(game, 1u, 0xFFFFu);
+    return hCode_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

@@ -69,7 +69,7 @@ u32 attribute_accessor_keeping_a1(Game &game, u32 text, u32 source, u32 count, u
 } // namespace
 
 // --- the attribute accessors (one per field) ---
-GT_FUNCTION(0x0885269Cu, func_0885269C, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_0885269C_3> holder)) {
+GT_FUNCTION(0x0885269Cu, mCarParameter_RearToe, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_0885269C_3> holder)) {
     return attribute_accessor_keeping_a1(game, text, source, count, holder, 0x139u, Field::SignedByte);
 }
 

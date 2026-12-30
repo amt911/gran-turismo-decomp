@@ -42,7 +42,7 @@ GT_FUNCTION(0x08BE6200u, func_08BE6200, Void, (Game &game, Ptr<mTextBoxFace> sel
 }
 
 // Sets the object's vtable to 0x08CC9628, releases the weak pointer at +0x24 if any, then tail-calls 0x08965A3C(object).
-GT_FUNCTION(0x08BE73DCu, func_08BE73DC, Word, (Game &game, Ptr<mKeyEvent> object)) {
+GT_FUNCTION(0x08BE73DCu, mKeyEvent_destroy, Word, (Game &game, Ptr<mKeyEvent> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f24;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08BE73DCu, func_08BE73DC, Word, (Game &game, Ptr<mKeyEvent> object
 
 // Deleting destructor: vtable 0x08CCBA90, destroys the members at +0x3C and +0x38, the vector at +0x2C (elements via
 // 0x08B856B0, storage freed when non-null), runs 0x08974124 and frees the object (0x48 bytes, 4).
-GT_FUNCTION(0x08BE764Cu, func_08BE764C, Void, (Game &game, Ptr<mScriptWatcher> object)) {
+GT_FUNCTION(0x08BE764Cu, mScriptWatcher_destroy_and_free, Void, (Game &game, Ptr<mScriptWatcher> object)) {
     GT_FRAME(0x20u);
     object->f0 = methods_08CCBA90;
     gt_core_holder_destroy(game, object + 0x3Cu);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08BE764Cu, func_08BE764C, Void, (Game &game, Ptr<mScriptWatcher> o
 }
 
 // Sets the object's vtable to 0x08CC9628, releases the weak pointer at +0x24 if any, then tail-calls 0x08965A3C(object).
-GT_FUNCTION(0x08BE8B34u, func_08BE8B34, Word, (Game &game, Ptr<mKeyPressEvent> object)) {
+GT_FUNCTION(0x08BE8B34u, mKeyPressEvent_destroy, Word, (Game &game, Ptr<mKeyPressEvent> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f24;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08BE8B34u, func_08BE8B34, Word, (Game &game, Ptr<mKeyPressEvent> o
 }
 
 // Sets the object's vtable to 0x08CC9628, releases the weak pointer at +0x24 if any, then tail-calls 0x08965A3C(object).
-GT_FUNCTION(0x08BE8BCCu, func_08BE8BCC, Word, (Game &game, Ptr<mKeyReleaseEvent> object)) {
+GT_FUNCTION(0x08BE8BCCu, mKeyReleaseEvent_destroy, Word, (Game &game, Ptr<mKeyReleaseEvent> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f24;

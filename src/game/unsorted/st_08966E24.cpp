@@ -78,12 +78,12 @@ GT_FUNCTION(0x089671B4u, func_089671B4, Word, (Game &game, Ptr<Object_08965BE0> 
 
 // Tail call to 0x089675C8(1, 0xFFFF).
 GT_FUNCTION(0x0896852Cu, func_0896852C, Word, (Game &game)) {
-    return func_089675C8(game, 1u, 0xFFFFu);
+    return mWidget_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x089675C8(0, 0xFFFF).
 GT_FUNCTION(0x08968538u, func_08968538, Word, (Game &game)) {
-    return func_089675C8(game, 0u, 0xFFFFu);
+    return mWidget_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Calls func_08965DDC(this, flag & 0xFF) (twice when bit 12 of this[0xE0] is set), then follows the chain func_08965CE0 returns while non-null.
@@ -164,13 +164,13 @@ GT_FUNCTION(0x0896BA38u, func_0896BA38, Word, (Game &game, Ptr<mNode> self)) {
 }
 
 // Tail call to 0x0896C088(word at 0x08CF3A78), leaving v0 = 0x08CF0000 for the callee.
-GT_FUNCTION(0x0896D650u, func_0896D650, Word, (Game &game)) {
+GT_FUNCTION(0x0896D650u, mWidget_fill_class, Word, (Game &game)) {
     return func_0896C088(game, g_08CF3A78);
 }
 
 // Tail call to 0x08973CD0(1, 0xFFFF).
 GT_FUNCTION(0x08973D20u, func_08973D20, Word, (Game &game)) {
-    return func_08973CD0(game, 1u, 0xFFFFu);
+    return mWatcher_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

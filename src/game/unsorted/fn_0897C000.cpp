@@ -521,22 +521,22 @@ GT_FUNCTION(0x0897D6B8u, func_0897D6B8, Word, (Game &game)) {
     return func_08BEE9BC(game);
 }
 
-GT_FUNCTION(0x0897D6C0u, func_0897D6C0, Word, (Game &game)) {
+GT_FUNCTION(0x0897D6C0u, mTransform_the_class, Word, (Game &game)) {
     return g_08CF40BC;
 }
 
 GT_FUNCTION(0x0897D6CCu, func_0897D6CC, Word, (Game &game)) {
-    return func_0897D6C0(game);
+    return mTransform_the_class(game);
 }
 
-GT_FUNCTION(0x0897D6D4u, func_0897D6D4, Word, (Game &game)) {
+GT_FUNCTION(0x0897D6D4u, mTransform_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF40BC = result;
     return result;
 }
 
-GT_FUNCTION(0x0897D6F8u, func_0897D6F8, Word, (Game &game)) {
+GT_FUNCTION(0x0897D6F8u, mTransform_forget_class, Word, (Game &game)) {
     g_08CF40BC = 0u;
     return ((data_08CFC0BC) & 0xFFFF0000u);
 }
@@ -586,7 +586,7 @@ GT_FUNCTION(0x0897D80Cu, func_0897D80C, Void, (Game &game, Ptr<Object_0897D704> 
     func_089C3D4C(game, address_of(matrix->f14), shear);
 }
 
-GT_FUNCTION(0x0897D814u, func_0897D814, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x0897D814u, mTransform_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -727,12 +727,12 @@ GT_FUNCTION(0x0897E228u, func_0897E228, Word, (Game &game, Ptr<mTransform> self)
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x0897E238u, func_0897E238, Word, (Game &game, Ptr<mTransform> self)) {
+GT_FUNCTION(0x0897E238u, mTransform_destroy, Word, (Game &game, Ptr<mTransform> self)) {
     self->f0 = methods_08CB8E48;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x0897E248u, func_0897E248, Void, (Game &game, Ptr<mTransform> self)) {
+GT_FUNCTION(0x0897E248u, mTransform_destroy_and_free, Void, (Game &game, Ptr<mTransform> self)) {
     self->f0 = methods_08CB8E48;
     GuestResult result;
     {
@@ -742,22 +742,22 @@ GT_FUNCTION(0x0897E248u, func_0897E248, Void, (Game &game, Ptr<mTransform> self)
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x0897E284u, func_0897E284, Word, (Game &game)) {
+GT_FUNCTION(0x0897E284u, mToolTipFace_the_class, Word, (Game &game)) {
     return g_08CF40E8;
 }
 
 GT_FUNCTION(0x0897E290u, func_0897E290, Word, (Game &game)) {
-    return func_0897E284(game);
+    return mToolTipFace_the_class(game);
 }
 
-GT_FUNCTION(0x0897E298u, func_0897E298, Word, (Game &game)) {
+GT_FUNCTION(0x0897E298u, mToolTipFace_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF40E8 = result;
     return result;
 }
 
-GT_FUNCTION(0x0897E2BCu, func_0897E2BC, Word, (Game &game)) {
+GT_FUNCTION(0x0897E2BCu, mToolTipFace_forget_class, Word, (Game &game)) {
     g_08CF40E8 = 0u;
     return ((data_08CFC0E8) & 0xFFFF0000u);
 }
@@ -766,7 +766,7 @@ GT_FUNCTION(0x0897E2C8u, func_0897E2C8, Word, (Game &, u32 self)) {
     return self + 480u;
 }
 
-GT_FUNCTION(0x0897E2D0u, func_0897E2D0, Void, (Game &)) {
+GT_FUNCTION(0x0897E2D0u, mToolTipFace_lock, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x0897E2D8u, func_0897E2D8, Void, (Game &)) {
@@ -819,10 +819,10 @@ GT_FUNCTION(0x0897E6A4u, func_0897E6A4, Void, (Game &game, Ptr<Object_0897E6A4> 
 }
 
 // Copy step: base part, then the members at +0x1E0 and +0xF0 when there is a source.
-GT_FUNCTION(0x0897E6ACu, func_0897E6AC, Void, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_0896E9F4_1> source)) {
+GT_FUNCTION(0x0897E6ACu, mToolTipFace_copy_from, Void, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_0896E9F4_1> source)) {
     {
         GT_FRAME(0x10u);
-        func_0896E9F4(game, pointer_cast<Object_08808D54>(self), source);
+        mWidget_copy_from(game, pointer_cast<Object_08808D54>(self), source);
         if (source == 0u) return;
         String_assign(game, address_of(self->f1E0), address_of(source->f1E0));
     }
@@ -937,7 +937,7 @@ GT_FUNCTION(0x0897EBCCu, func_0897EBCC, Word, (Game &game, Ptr<Object_08808D54> 
     }
 
     // The new holder (retained when there is one) replaces the one at +0x38, which is released when there is one.
-    const Ptr<Object_08808D54> replacement = func_08965B18(game);
+    const Ptr<Object_08808D54> replacement = mWidget_the_class(game);
     if (replacement != 0u) gt_core_object_retain_weak(game, replacement);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);

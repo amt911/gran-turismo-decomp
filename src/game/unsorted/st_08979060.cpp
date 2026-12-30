@@ -84,7 +84,7 @@ static u32 combine_entries_342(Game &game, u32 value, u32 source, u32 argument_c
 
 // Property accessor for the signed halfword at +0x176: with no arguments returns it as a new integer in *out,
 // with one sets it from the object in the argument list.
-GT_FUNCTION(0x08979060u, func_08979060, Word, (Game &game, u32 out, u32 source, u32 count, u32 entries)) {
+GT_FUNCTION(0x08979060u, mUpdateContext_repeat_speed, Word, (Game &game, u32 out, u32 source, u32 count, u32 entries)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 4u);
     if (count == 0u) {
@@ -193,7 +193,7 @@ GT_FUNCTION(0x0897E0ACu, func_0897E0AC, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, &text, text_08CA334C, frame.at(1u));
     call_address(game, set_text, {object, address_of(text)});
     release_text_342(game.rt, game.ctx, address_of(text), frame.at(0u));
-    const Ptr<Object_08808D54> handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -218,7 +218,7 @@ GT_FUNCTION(0x0897E404u, func_0897E404, Void, (Game &game, Ptr<mToolTipFace> sel
 }
 
 // Stores in the holder a0 the object 0x08A6D2D4 builds from a temporary string made by 0x0897F134.
-GT_FUNCTION(0x0897FDE0u, func_0897FDE0, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x0897FDE0u, mToolTipFace_value, Word, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, holder, 4u);
     GT_LOCAL(u32, text, 8u);
@@ -236,7 +236,7 @@ GT_FUNCTION(0x0897FDE0u, func_0897FDE0, Word, (Game &game, u32 out, u32 source))
 
 // Property accessor for the float at +0x1B0: with no arguments (count <= 0) returns it as a new float in *out, else sets
 // the fields at +0x134 / +0x1B0 (and the flag at +0x1B4) from virtual +0x54 of the object in the argument list.
-GT_FUNCTION(0x08981718u, func_08981718, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_08981718_3> entries)) {
+GT_FUNCTION(0x08981718u, mToolTipFace_scale_y, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_08981718_3> entries)) {
     GT_FRAME(0x20u);
     if (count <= 0) {
         GT_LOCAL(u32, holder, 4u);

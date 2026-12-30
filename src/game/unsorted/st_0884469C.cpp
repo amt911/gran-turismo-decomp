@@ -40,41 +40,41 @@ using namespace st_0884469C;
 
 // Calls 0x0884464C with the arguments (1, 0xFFFF).
 GT_FUNCTION(0x0884469Cu, func_0884469C, Word, (Game &game)) {
-    return func_0884464C(game, 1u, 0xFFFFu);
+    return mGadgetCondition_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08844EF0 on the object held in the global at 0x08CE2C70.
-GT_FUNCTION(0x08845090u, func_08845090, Word, (Game &game)) {
+GT_FUNCTION(0x08845090u, mGadgetCondition_fill_class, Word, (Game &game)) {
     return func_08844EF0(game, g_08CE2C70);
 }
 
 // Calls 0x088457A0 with the arguments (1, 0xFFFF).
 GT_FUNCTION(0x088457F0u, func_088457F0, Word, (Game &game)) {
-    return func_088457A0(game, 1u, 0xFFFFu);
+    return mGameCondition_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08845F08 on the object held in the global at 0x08CE2C8C.
-GT_FUNCTION(0x08846070u, func_08846070, Word, (Game &game)) {
+GT_FUNCTION(0x08846070u, mGameCondition_fill_class, Word, (Game &game)) {
     return func_08845F08(game, g_08CE2C8C);
 }
 
 // Calls 0x08846E6C with the arguments (1, 0xFFFF).
 GT_FUNCTION(0x08846EBCu, func_08846EBC, Word, (Game &game)) {
-    return func_08846E6C(game, 1u, 0xFFFFu);
+    return mRaceParameter_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08847C90 on the object held in the global at 0x08CE2CA8.
-GT_FUNCTION(0x0884838Cu, func_0884838C, Word, (Game &game)) {
+GT_FUNCTION(0x0884838Cu, mRaceParameter_fill_class, Word, (Game &game)) {
     return func_08847C90(game, g_08CE2CA8);
 }
 
 // Calls 0x0884C6D4 with the arguments (1, 0xFFFF).
 GT_FUNCTION(0x0884C724u, func_0884C724, Word, (Game &game)) {
-    return func_0884C6D4(game, 1u, 0xFFFFu);
+    return mCarThin_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x0884CDB8 on the object held in the global at 0x08CE2CC4.
-GT_FUNCTION(0x0884CF6Cu, func_0884CF6C, Word, (Game &game)) {
+GT_FUNCTION(0x0884CF6Cu, mCarThin_fill_class, Word, (Game &game)) {
     return func_0884CDB8(game, g_08CE2CC4);
 }
 
@@ -98,7 +98,7 @@ GT_FUNCTION(0x0884CF78u, MCarThin_getCarCode, Word, (Game &game, u32 destination
     }
     u32 value = values->f0;
     if (value == 0u) gt_core_null_object_check(game);
-    const u32 kind = func_08A6BF34(game);
+    const u32 kind = hString_the_class(game);
     if (gt_game_isInstanceOf(game, value, kind) != 0u) {
         value = values->f0;
         if (value == 0u) gt_core_null_object_check(game);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x0884CF78u, MCarThin_getCarCode, Word, (Game &game, u32 destination
 
 // Calls 0x0884D3EC with the arguments (1, 0xFFFF).
 GT_FUNCTION(0x0884D43Cu, func_0884D43C, Word, (Game &game)) {
-    return func_0884D3EC(game, 1u, 0xFFFFu);
+    return mCarDriverParameter_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

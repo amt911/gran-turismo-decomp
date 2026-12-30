@@ -54,7 +54,7 @@ u32 register_script_object(Game &game, u32 self, u32 frame_bytes, u32 text, cons
     String_from_text(game, slot, text, frame.at(1u));
     call_address(game, name_method, {self, slot});
     drop_string_reference(game, frame, word(game, slot));
-    const u32 handle = func_08A76A94(game);
+    const u32 handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const u32 previous = word(game, self + 0x38u);
     result = previous;

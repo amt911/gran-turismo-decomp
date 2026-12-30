@@ -121,7 +121,7 @@ GT_FUNCTION(0x089B8A6Cu, func_089B8A6C, Word, (Game &game, Ptr<Object_089B8804> 
 }
 
 // Static initializer of this file: runs only for (initialize = 1, priority = 0xFFFF) and registers its class and two entries.
-GT_FUNCTION(0x089B93ACu, func_089B93AC, Word, (Game &game, u32 initialize, u32 priority)) {
+GT_FUNCTION(0x089B93ACu, mNodeGroup_enlist_class, Word, (Game &game, u32 initialize, u32 priority)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08BFE5C8_2, local_0, 0u);
     GT_LOCAL(Object_08BFE5C8_2, local_8, 8u);
@@ -217,7 +217,7 @@ GT_FUNCTION(0x089BCE20u, func_089BCE20, Void, (Game &game, Ptr<u32> out, Ptr<Obj
 }
 
 // Opens an object (0x089BB3A8), turns the value 0x089BD4DC gets from it into a holder and assigns that to the destination (argument 0).
-GT_FUNCTION(0x089BDF0Cu, func_089BDF0C, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x089BDF0Cu, mNode_root_window, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, opened, 0u);
@@ -314,7 +314,7 @@ GT_FUNCTION(0x089C0094u, MMovieFace_setSeekPts, Void, (Game &game, u32 destinati
 
 // A boolean property (byte +0x243 of the object for argument 1): with a positive count (argument 2) sets it from virtual +0x3C of
 // the object at *argument 3; otherwise assigns it, as an integer object, to the destination (argument 0).
-GT_FUNCTION(0x089C0270u, func_089C0270, Word, (Game &game, u32 destination, u32 context, s32 count, Ptr<Object_089C0270_3> source)) {
+GT_FUNCTION(0x089C0270u, mMovieFace_AC3, Word, (Game &game, u32 destination, u32 context, s32 count, Ptr<Object_089C0270_3> source)) {
     GT_FRAME(0x20u);
     if (count > 0) {
         GT_LOCAL(u32, target_holder, 8u);

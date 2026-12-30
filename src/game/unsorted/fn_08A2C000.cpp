@@ -52,22 +52,22 @@ GT_FUNCTION(0x08A2C594u, func_08A2C594, Void, (Game &game, Ptr<u32> object)) {
     }
 }
 
-GT_FUNCTION(0x08A2D108u, func_08A2D108, Word, (Game &game)) {
+GT_FUNCTION(0x08A2D108u, mPDINetworkUserId_the_class, Word, (Game &game)) {
     return g_08CF6624;
 }
 
 GT_FUNCTION(0x08A2D114u, func_08A2D114, Word, (Game &game)) {
-    return func_08A2D108(game);
+    return mPDINetworkUserId_the_class(game);
 }
 
-GT_FUNCTION(0x08A2D11Cu, func_08A2D11C, Word, (Game &game)) {
+GT_FUNCTION(0x08A2D11Cu, mPDINetworkUserId_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF6624 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A2D140u, func_08A2D140, Word, (Game &game)) {
+GT_FUNCTION(0x08A2D140u, mPDINetworkUserId_forget_class, Word, (Game &game)) {
     g_08CF6624 = 0u;
     return ((data_08CFE624) & 0xFFFF0000u);
 }
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A2D14Cu, func_08A2D14C, Word, (Game &game, Ptr<Object_08A2D14C> 
 GT_FUNCTION(0x08A2D154u, func_08A2D154, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08A2D15Cu, func_08A2D15C, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A2D15Cu, mPDINetworkUserId_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -190,22 +190,22 @@ GT_FUNCTION(0x08A2DCE0u, func_08A2DCE0, Void, (Game &game, Ptr<u32> self, Ptr<Ob
     Holder_copy(game, self, frame.at(0u));
 }
 
-GT_FUNCTION(0x08A2DDA0u, func_08A2DDA0, Word, (Game &game)) {
+GT_FUNCTION(0x08A2DDA0u, mPDINetwork_the_class, Word, (Game &game)) {
     return g_08CF6640;
 }
 
 GT_FUNCTION(0x08A2DDACu, func_08A2DDAC, Word, (Game &game)) {
-    return func_08A2DDA0(game);
+    return mPDINetwork_the_class(game);
 }
 
-GT_FUNCTION(0x08A2DDB4u, func_08A2DDB4, Word, (Game &game)) {
+GT_FUNCTION(0x08A2DDB4u, mPDINetwork_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF6640 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A2DDD8u, func_08A2DDD8, Word, (Game &game)) {
+GT_FUNCTION(0x08A2DDD8u, mPDINetwork_forget_class, Word, (Game &game)) {
     g_08CF6640 = 0u;
     return ((data_08CFE640) & 0xFFFF0000u);
 }
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08A2E000u, MPDINetwork_getLastErrorPacked, Word, (Game &game)) {
     return func_08B0A1B8(game);
 }
 
-GT_FUNCTION(0x08A2E02Cu, func_08A2E02C, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A2E02Cu, mPDINetwork_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -601,7 +601,7 @@ GT_FUNCTION(0x08A2FB84u, MPDINetwork_sendAdHocMatchingData, Void, (Game &game, u
         // a1 (the argument beside a0) is never read by 0x08B30660: it zeroes it at entry.
         return func_08B30660(game, matching_manager, 0u, target_low, target_high, data, data_size, arg_t2, arg_t3);
     };
-    if (gt_game_isInstanceOf(game, lookup, func_08A443E0(game)) != 0u) {
+    if (gt_game_isInstanceOf(game, lookup, mBlob_the_class(game)) != 0u) {
         GT_LOCAL(u32, temporary, 0x20u);
         func_08A449B8(game, &temporary, record + 4u);
         const Ptr<Object_08B2F44C> matching_manager = func_08B09A04(game, g_08CF6648);
@@ -620,7 +620,7 @@ GT_FUNCTION(0x08A2FB84u, MPDINetwork_sendAdHocMatchingData, Void, (Game &game, u
     }
     const Ptr<Object_08A2FB84_lookup> lookup_again = record->f4;
     require(lookup_again);
-    if (gt_game_isInstanceOf(game, lookup_again, func_08A6BF34(game)) != 0u) {
+    if (gt_game_isInstanceOf(game, lookup_again, hString_the_class(game)) != 0u) {
         const Ptr<Object_08A2FB84_lookup> object_4 = record->f4;
         require(object_4);
         const u32 temporary = frame.at(0x20u);
@@ -669,7 +669,7 @@ GT_FUNCTION(0x08A2FE90u, MPDINetwork_sendAdHocMatchingDataAll, Void, (Game &game
     }
     Ptr<Object_08A2FE90_first> first = arguments->f0;
     if (first == 0u) gt_core_null_object_check(game);
-    const u32 expected = func_08A443E0(game);
+    const u32 expected = mBlob_the_class(game);
     const u32 matches = gt_game_isInstanceOf(game, first, expected);
     GT_LOCAL(u32, temp_a, 0x10u);
     GT_LOCAL(u32, temp_b, 0xCu);
@@ -696,7 +696,7 @@ GT_FUNCTION(0x08A2FE90u, MPDINetwork_sendAdHocMatchingDataAll, Void, (Game &game
     }
     first = arguments->f0;
     if (first == 0u) gt_core_null_object_check(game);
-    const u32 other = func_08A6BF34(game);
+    const u32 other = hString_the_class(game);
     const u32 other_matches = gt_game_isInstanceOf(game, first, other);
     if (other_matches == 0u) {
         adhoc_new_bool_object(game, address_of(temp_d), 0u);

@@ -31,7 +31,7 @@ using namespace st_08AB6414;
 
 // (destination, source, mode, object): mode 0 copies the text at +0x24 of the source holder's value into `destination`;
 // mode 1 stores the result of the object's virtual +0x3C into that +0x24. Any other mode returns 1.
-GT_FUNCTION(0x08AB6414u, func_08AB6414, Word, (Game &game, u32 destination, u32 source, u32 mode, Ptr<Object_08AB6414_3> object)) {
+GT_FUNCTION(0x08AB6414u, hBinaryReader_endian, Word, (Game &game, u32 destination, u32 source, u32 mode, Ptr<Object_08AB6414_3> object)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, holder, 4u);

@@ -31,7 +31,7 @@ namespace gt::game {
 using namespace structured;
 
 // Installs the vtables 0x08CCA7C8 at self and 0x08CCA978 at self+0x38, calls 0x089B8884(self+0x64), then tail-calls 0x089BBAC8 with self.
-GT_FUNCTION(0x089B994Cu, func_089B994C, Word, (Game &game, Ptr<mNodeGroup> self)) {
+GT_FUNCTION(0x089B994Cu, mNodeGroup_destroy, Word, (Game &game, Ptr<mNodeGroup> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CCA7C8;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x089B994Cu, func_089B994C, Word, (Game &game, Ptr<mNodeGroup> self)
 
 // // a0 = 1 and a1 = 0xFFFF registers a static object: two setup calls, then six 8-byte table entries copied to
 // the frame and each registered with 0x08BFE6E0. Otherwise v0 is the tested argument's 1 or 0xFFFF.
-GT_FUNCTION(0x089BA75Cu, func_089BA75C, Word, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x089BA75Cu, mNode_enlist_class, Word, (Game &game, u32 first, u32 second)) {
     GT_FRAME(0x40u);
     if (first != 1u) {
         return 1u;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x089BB87Cu, func_089BB87C, Word, (Game &game, Ptr<mNode> self)) {
 
 // // a0 = self: installs vtables at +0 and +0x38, calls 0x08A69D68(self+0x58), releases the objects at +0x40 and
 // +0x3C (0x08A5B930), calls 0x0897D548(self+0x38), then tail-calls 0x08A7D4E4(self).
-GT_FUNCTION(0x089BBB3Cu, func_089BBB3C, Word, (Game &game, Ptr<mNode> self)) {
+GT_FUNCTION(0x089BBB3Cu, mNode_destroy, Word, (Game &game, Ptr<mNode> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x089BBB3Cu, func_089BBB3C, Word, (Game &game, Ptr<mNode> self)) {
 
 // // a0 = self: installs vtables at +0 and +0x38, calls 0x08A69D68(self+0x58), releases +0x40 and +0x3C
 // (0x08A5B930), calls 0x0897D548(self+0x38) and 0x08A7D4E4(self), then tail-calls 0x08A5BC54(self, 100, 4).
-GT_FUNCTION(0x089BBBB0u, func_089BBBB0, Void, (Game &game, Ptr<mNode> self)) {
+GT_FUNCTION(0x089BBBB0u, mNode_destroy_and_free, Void, (Game &game, Ptr<mNode> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);

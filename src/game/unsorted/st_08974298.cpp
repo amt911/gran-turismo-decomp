@@ -16,13 +16,13 @@ namespace gt::game {
 using namespace structured;
 
 // Hands the object held in the global at 0x08CF3F7C to 0x08974180.
-GT_FUNCTION(0x08974298u, func_08974298, Word, (Game &game)) {
+GT_FUNCTION(0x08974298u, mWatcher_fill_class, Word, (Game &game)) {
     return func_08974180(game, g_08CF3F7C);
 }
 
 // Calls 0x08974388 with 1 and 0xFFFF.
 GT_FUNCTION(0x0897454Cu, func_0897454C, Word, (Game &game)) {
-    return func_08974388(game, 1u, 0xFFFFu);
+    return mVectorInterpolator_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Copies the two floats at `source` to +0x20/+0x24 of every 0x30-byte row (table at object+0xA8); the row count is virtual +0x1C8. Returns 0.
@@ -58,27 +58,27 @@ GT_FUNCTION(0x089751CCu, func_089751CC, Word, (Game &game, Ptr<Object_0897434C> 
 }
 
 // Hands the object held in the global at 0x08CF3FB8 to 0x089757A4.
-GT_FUNCTION(0x0897596Cu, func_0897596C, Word, (Game &game)) {
+GT_FUNCTION(0x0897596Cu, mVectorInterpolator_fill_class, Word, (Game &game)) {
     return func_089757A4(game, g_08CF3FB8);
 }
 
 // Calls 0x08976870 with 1 and 0xFFFF.
 GT_FUNCTION(0x089768C0u, func_089768C0, Word, (Game &game)) {
-    return func_08976870(game, 1u, 0xFFFFu);
+    return mVScrollbar_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Hands the object held in the global at 0x08CF4028 to 0x08976BE4.
-GT_FUNCTION(0x08976CC4u, func_08976CC4, Word, (Game &game)) {
+GT_FUNCTION(0x08976CC4u, mVScrollbar_fill_class, Word, (Game &game)) {
     return func_08976BE4(game, g_08CF4028);
 }
 
 // Calls 0x08976D94 with 1 and 0xFFFF.
 GT_FUNCTION(0x08976DE4u, func_08976DE4, Word, (Game &game)) {
-    return func_08976D94(game, 1u, 0xFFFFu);
+    return mVBox_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Hands the object held in the global at 0x08CF4044 to 0x08977108.
-GT_FUNCTION(0x089771E8u, func_089771E8, Word, (Game &game)) {
+GT_FUNCTION(0x089771E8u, mVBox_fill_class, Word, (Game &game)) {
     return func_08977108(game, g_08CF4044);
 }
 

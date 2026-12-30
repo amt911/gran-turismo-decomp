@@ -379,7 +379,7 @@ GT_FUNCTION(0x0894D6C0u, func_0894D6C0, Void, (Game &game)) {
 }
 
 // Constants and plain readers: func_0894D6C8 (2448), func_088F8A9C (8), func_088FE2A4 (the byte at
-// +0x8), func_08A7AD8C (the word at kGlobalF428), race_parameter::delay_start_second(this, i) (the signed byte at +0x58 + i
+// +0x8), hModuleVariable_the_class (the word at kGlobalF428), race_parameter::delay_start_second(this, i) (the signed byte at +0x58 + i
 // of *this), func_08ACCC60 (whether the int at +0x32C is positive).
 GT_FUNCTION(0x0894D6C8u, func_0894D6C8, Word, (Game &)) {
     return 2448u;

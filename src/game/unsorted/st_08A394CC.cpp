@@ -24,17 +24,17 @@ using namespace structured;
 using namespace st_08A394CC;
 
 // Calls 0x08A3972C on the object held in the global at 0x08CF6768.
-GT_FUNCTION(0x08A398A4u, func_08A398A4, Word, (Game &game)) {
+GT_FUNCTION(0x08A398A4u, mProgress_fill_class, Word, (Game &game)) {
     return func_08A3972C(game, g_08CF6768);
 }
 
 // Calls 0x08A3995C with (1, 0xFFFF).
 GT_FUNCTION(0x08A399ACu, func_08A399AC, Word, (Game &game)) {
-    return func_08A3995C(game, 1u, 0xFFFFu);
+    return mPipe_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08A39FA4 on the object held in the global at 0x08CF6784.
-GT_FUNCTION(0x08A3A0E4u, func_08A3A0E4, Word, (Game &game)) {
+GT_FUNCTION(0x08A3A0E4u, mPipe_fill_class, Word, (Game &game)) {
     return func_08A39FA4(game, g_08CF6784);
 }
 
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A3A7C8u, func_08A3A7C8, Void, (Game &game, Ptr<Object_08A3A7C8> 
 
 // Calls 0x08A3A83C with (1, 0xFFFF).
 GT_FUNCTION(0x08A3A88Cu, func_08A3A88C, Word, (Game &game)) {
-    return func_08A3A83C(game, 1u, 0xFFFFu);
+    return mMusic_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Constructor of the object (a0): base constructor, table 0x08CBB9A0, default fields and the two members at +0x30 and

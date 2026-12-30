@@ -180,7 +180,7 @@ GT_FUNCTION(0x08B85394u, func_08B85394, Word, (Game &game, Ptr<hAny> self)) {
 }
 
 // Asks the object held by `holder` (a1) through slot 0x4C and passes the answer and `value` (a2) to slot 0x88 of `self` (a0).
-GT_FUNCTION(0x08B85948u, func_08B85948, Word, (Game &game, Ptr<hString> self, u32 holder, u32 value)) {
+GT_FUNCTION(0x08B85948u, hString_set_item, Word, (Game &game, Ptr<hString> self, u32 holder, u32 value)) {
     return forward_answer_429(game, self, holder, value, text_08C97BA4);
 }
 
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08B85E00u, func_08B85E00, Word, (Game &game, Ptr<u8> begin, u32 en
 }
 
 // The same as 0x08B85948 with another report message for a null object.
-GT_FUNCTION(0x08B89BB0u, func_08B89BB0, Word, (Game &game, Ptr<hByteData> self, u32 holder, u32 value)) {
+GT_FUNCTION(0x08B89BB0u, hByteData_set_item, Word, (Game &game, Ptr<hByteData> self, u32 holder, u32 value)) {
     return forward_answer_429(game, self, holder, value, text_08C98D34);
 }
 

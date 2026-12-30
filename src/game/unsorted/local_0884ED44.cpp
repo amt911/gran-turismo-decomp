@@ -68,7 +68,7 @@ GT_FUNCTION(0x0884ED44u, MCarDriverParameter_setGroveAIParameter, Void, (Game &g
 
     Ptr<u32> value = arguments->f0;
     if (value == 0u) gt_core_null_object_check(game);
-    const u32 kind = func_08A6BF34(game);
+    const u32 kind = hString_the_class(game);
     const u32 matches = gt_game_isInstanceOf(game, value, kind);
     value = arguments->f0;
 

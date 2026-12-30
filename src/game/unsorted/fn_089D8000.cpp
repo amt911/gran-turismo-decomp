@@ -36,22 +36,22 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x089D8374u, func_089D8374, Word, (Game &game)) {
+GT_FUNCTION(0x089D8374u, mInterpolator_the_class, Word, (Game &game)) {
     return g_08CF5294;
 }
 
 GT_FUNCTION(0x089D8380u, func_089D8380, Word, (Game &game)) {
-    return func_089D8374(game);
+    return mInterpolator_the_class(game);
 }
 
-GT_FUNCTION(0x089D8388u, func_089D8388, Word, (Game &game)) {
+GT_FUNCTION(0x089D8388u, mInterpolator_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF5294 = result;
     return result;
 }
 
-GT_FUNCTION(0x089D83ACu, func_089D83AC, Word, (Game &game)) {
+GT_FUNCTION(0x089D83ACu, mInterpolator_forget_class, Word, (Game &game)) {
     g_08CF5294 = 0u;
     return ((data_08CFD294) & 0xFFFF0000u);
 }
@@ -88,7 +88,7 @@ GT_FUNCTION(0x089D846Cu, func_089D846C, Void, (Game &game, Ptr<Object_089D846C> 
 }
 
 // Registers the two classes and seven members when phase is 1 and magic is 0xFFFF; otherwise returns 1 or 0xFFFF.
-GT_FUNCTION(0x089D84E8u, func_089D84E8, Word, (Game &game, u32 phase, u32 magic)) {
+GT_FUNCTION(0x089D84E8u, mInterpolator_enlist_class, Word, (Game &game, u32 phase, u32 magic)) {
     GT_FRAME(0x50u);
     if (phase != 1u) return 1u;
     if (magic != 0xFFFFu) return 0xFFFFu;
@@ -169,10 +169,10 @@ GT_FUNCTION(0x089D87E0u, func_089D87E0, Void, (Game &game, Ptr<Object_089D83F4> 
     self->f9C = total;
 }
 
-GT_FUNCTION(0x089D8974u, func_089D8974, Void, (Game &game, Ptr<mInterpolator> self, Ptr<Object_08835168_1> other)) {
+GT_FUNCTION(0x089D8974u, mInterpolator_copy_from, Void, (Game &game, Ptr<mInterpolator> self, Ptr<Object_08835168_1> other)) {
     {
         GT_FRAME(0x10u);
-        func_08A0F560(game, pointer_cast<mActor>(self), other);
+        mActor_copy_from(game, pointer_cast<mActor>(self), other);
         if (other == 0u) return;
         (void)String_assign(game, address_of(self->f78), address_of(other->f78));
     }
@@ -226,7 +226,7 @@ GT_FUNCTION(0x089D8B78u, func_089D8B78, Word, (Game &game, u32 self, u32 other))
 
 // 0x089D8C20 (a0 = the object): the vtables 0x08CBCDE0 at *this and 0x08CBCFCC at +0x38, the block at +0x78
 // released, then 0x08A101F8(this) and 0x08A5BC54(this, 0xA8, 4).
-GT_FUNCTION(0x089D8C20u, func_089D8C20, Void, (Game &game, Ptr<mInterpolator> self)) {
+GT_FUNCTION(0x089D8C20u, mInterpolator_destroy_and_free, Void, (Game &game, Ptr<mInterpolator> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CBCDE0;
     self->f38 = methods_08CBCFCC;
@@ -265,7 +265,7 @@ GT_FUNCTION(0x089D8DB0u, func_089D8DB0, Word, (Game &game, Ptr<mInterpolator> se
 }
 
 // func_089D8E2C(this): base func_08A0FDD8, two vtables, an empty string at +0x78, the rest cleared;
-// func_089D8974(this, other): func_08A0F560, then other's string (String_assign) and fields +0x7C..+0x8D.
+// mInterpolator_copy_from(this, other): mActor_copy_from, then other's string (String_assign) and fields +0x7C..+0x8D.
 GT_FUNCTION(0x089D8E2Cu, func_089D8E2C, Void, (Game &game, Ptr<mInterpolator> self)) {
     constexpr u32 kEmptyString = &g_08D74FDC;
     {
@@ -605,22 +605,22 @@ GT_FUNCTION(0x089DA5C0u, func_089DA5C0, Word, (Game &game, Ptr<Object_089D83F4> 
     return 1u;
 }
 
-GT_FUNCTION(0x089DA8B0u, func_089DA8B0, Word, (Game &game)) {
+GT_FUNCTION(0x089DA8B0u, mImageShape_the_class, Word, (Game &game)) {
     return g_08CF5330;
 }
 
 GT_FUNCTION(0x089DA8BCu, func_089DA8BC, Word, (Game &game)) {
-    return func_089DA8B0(game);
+    return mImageShape_the_class(game);
 }
 
-GT_FUNCTION(0x089DA8C4u, func_089DA8C4, Word, (Game &game)) {
+GT_FUNCTION(0x089DA8C4u, mImageShape_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF5330 = result;
     return result;
 }
 
-GT_FUNCTION(0x089DA8E8u, func_089DA8E8, Word, (Game &game)) {
+GT_FUNCTION(0x089DA8E8u, mImageShape_forget_class, Word, (Game &game)) {
     g_08CF5330 = 0u;
     return ((data_08CFD330) & 0xFFFF0000u);
 }
@@ -784,7 +784,7 @@ GT_FUNCTION(0x089DB7D0u, func_089DB7D0, Word, (Game &game, Ptr<Object_08808D54> 
         if (static_cast<s32>(remaining) <= 0) String_free_block(game, representation);
     }
 
-    const Ptr<Object_08808D54> handle = func_08965B18(game);
+    const Ptr<Object_08808D54> handle = mWidget_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -836,7 +836,7 @@ GT_FUNCTION(0x089DB7D0u, func_089DB7D0, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Destructor: releases the strings and the two ranges of records, then the base and the memory.
-GT_FUNCTION(0x089DBB68u, func_089DBB68, Void, (Game &game, Ptr<mImageShape> self)) {
+GT_FUNCTION(0x089DBB68u, mImageShape_destroy_and_free, Void, (Game &game, Ptr<mImageShape> self)) {
     GT_FRAME(0x30u);
     self->f0 = methods_08CBC738;
     self->f38 = methods_08CBC970;

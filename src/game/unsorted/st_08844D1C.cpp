@@ -103,7 +103,7 @@ GT_FUNCTION(0x08845694u, func_08845694, Void, (Game &game, Ptr<u32> value, u32 c
 
 // Flag attribute (getter 0x088D47D4, setter 0x088D47DC) of the object of `self_handle` (object_handle): with count (a2) > 0 sets it
 // from the value held by `holder` (value_holder), otherwise gives it to `output` (destination).
-GT_FUNCTION(0x0884A4BCu, func_0884A4BC, Void, (Game &game, u32 destination, u32 object_handle, s32 count, u32 value_holder)) {
+GT_FUNCTION(0x0884A4BCu, mRaceParameter_is_lan, Void, (Game &game, u32 destination, u32 object_handle, s32 count, u32 value_holder)) {
     const u32 output = destination;
     const u32 self_handle = object_handle;
     const u32 holder = value_holder;

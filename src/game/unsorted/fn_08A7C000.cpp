@@ -467,7 +467,7 @@ GT_FUNCTION(0x08A7D4E4u, func_08A7D4E4, Word, (Game &game, Ptr<hModule> self)) {
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x08A7D53Cu, func_08A7D53C, Word, (Game &game, Ptr<hModule> self)) {
+GT_FUNCTION(0x08A7D53Cu, hModule_destroy, Word, (Game &game, Ptr<hModule> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CB6DA8;
@@ -479,9 +479,9 @@ GT_FUNCTION(0x08A7D53Cu, func_08A7D53C, Word, (Game &game, Ptr<hModule> self)) {
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-// func_08A7D594(this): deleting destructor of func_08A7E914's objects — the tree +0x20 erased (func_08C00860),
+// hModule_destroy_and_free(this): deleting destructor of func_08A7E914's objects — the tree +0x20 erased (func_08C00860),
 // the reference +0x1C released, the value +0x18 destroyed, base SlotObject_destroy, 56 bytes freed.
-GT_FUNCTION(0x08A7D594u, func_08A7D594, Void, (Game &game, Ptr<hModule> self)) {
+GT_FUNCTION(0x08A7D594u, hModule_destroy_and_free, Void, (Game &game, Ptr<hModule> self)) {
     self->f0 = methods_08CB6DA8;
     {
         GT_FRAME(0x10u);

@@ -19,8 +19,8 @@ u32 held_object(Game &game, u32 source, u32 holder) {
 
 } // namespace
 
-// func_0880F1A8(): func_0880DE40(object->+0xE8) on the held object.
-GT_FUNCTION(0x0880F1A8u, func_0880F1A8, Word, (Game &game, u32, u32 source)) {
+// mRaceDisplayFace_end(): func_0880DE40(object->+0xE8) on the held object.
+GT_FUNCTION(0x0880F1A8u, mRaceDisplayFace_end, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_0880F1A8_object> object = held_object(game, source, address_of(local_0));
@@ -28,8 +28,8 @@ GT_FUNCTION(0x0880F1A8u, func_0880F1A8, Word, (Game &game, u32, u32 source)) {
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// func_0880F27C(): clears the byte at (object->+0xE8)+8 on the held object.
-GT_FUNCTION(0x0880F27Cu, func_0880F27C, Word, (Game &game, u32, u32 source)) {
+// mRaceDisplayFace_toStop(): clears the byte at (object->+0xE8)+8 on the held object.
+GT_FUNCTION(0x0880F27Cu, mRaceDisplayFace_toStop, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_0880F27C_object> object = held_object(game, source, address_of(local_0));

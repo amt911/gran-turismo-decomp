@@ -39,7 +39,7 @@ u32 query_cell_into(Game &game, u32 out, u32 second, u32 cell, u32 slot, u32 con
 } // namespace
 
 // Query of the object at *cell (slot 0x40), its answer passed to 0x08A83160 and copied into `out`.
-GT_FUNCTION(0x08A831D0u, func_08A831D0, Word, (Game &game, Ptr<hLong> out, u32 second, u32 cell)) {
+GT_FUNCTION(0x08A831D0u, hLong_converted, Word, (Game &game, Ptr<hLong> out, u32 second, u32 cell)) {
     return query_cell_into(game, out, second, cell, 0x40u, 0x08A83160u);
 }
 

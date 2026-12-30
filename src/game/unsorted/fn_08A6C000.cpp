@@ -25,8 +25,8 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_08A6C078(this) -> func_08A9FCD8(the word at +0x14, &local) with the local cleared first.
-GT_FUNCTION(0x08A6C078u, func_08A6C078, Word, (Game &game, Ptr<hString> self)) {
+// hString_to_int32(this) -> func_08A9FCD8(the word at +0x14, &local) with the local cleared first.
+GT_FUNCTION(0x08A6C078u, hString_to_int32, Word, (Game &game, Ptr<hString> self)) {
     const Ptr<Object_08838DA8_1> object = self->f14;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -34,17 +34,17 @@ GT_FUNCTION(0x08A6C078u, func_08A6C078, Word, (Game &game, Ptr<hString> self)) {
     return func_08A9FCD8(game, object, &local_0);
 }
 
-// func_08A6C09C(this) -> func_08A9F9CC(the object +0x14, &out) with *out = 0 first.
-GT_FUNCTION(0x08A6C09Cu, func_08A6C09C, Word, (Game &game, Ptr<hString> self)) {
+// hString_to_int64(this) -> func_08A9F9CC(the object +0x14, &out) with *out = 0 first.
+GT_FUNCTION(0x08A6C09Cu, hString_to_int64, Word, (Game &game, Ptr<hString> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     local_0 = 0u;
     return static_cast<u32>(func_08A9F9CC(game, self->f14, &local_0));
 }
 
-// func_08A6C134(this) -> func_08A9F9CC(the object at +0x14, &local), with the local word cleared. func_08A9F9CC parses a 64-bit integer (v0 low,
+// hString_to_uint64(this) -> func_08A9F9CC(the object at +0x14, &local), with the local word cleared. func_08A9F9CC parses a 64-bit integer (v0 low,
 // v1 high), so this is DoubleWord: with only v0 taken, callers reading v1 got garbage and `--decomp on` died in the race load (FINDINGS 2026-10-19).
-GT_FUNCTION(0x08A6C134u, func_08A6C134, DoubleWord, (Game &game, Ptr<hString> self)) {
+GT_FUNCTION(0x08A6C134u, hString_to_uint64, DoubleWord, (Game &game, Ptr<hString> self)) {
     const Ptr<Object_08838DA8_1> object = self->f14;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -53,9 +53,9 @@ GT_FUNCTION(0x08A6C134u, func_08A6C134, DoubleWord, (Game &game, Ptr<hString> se
     return pair(static_cast<u32>(parsed), static_cast<u32>(parsed >> 32));
 }
 
-// func_08A6C158(this) -> func_08B71EC8(the 64-bit func_08B77BF4(the word at +0x14)). The float comes back in $f0 (func_08B71EC8 narrows a double), so this
+// hString_to_float(this) -> func_08B71EC8(the 64-bit func_08B77BF4(the word at +0x14)). The float comes back in $f0 (func_08B71EC8 narrows a double), so this
 // is Float: registered DoubleWord and without f0, `--decomp on` drew every parsed float as 0 (black screens, FINDINGS 2026-10-19).
-GT_FUNCTION(0x08A6C158u, func_08A6C158, Float, (Game &game, Ptr<hString> self)) {
+GT_FUNCTION(0x08A6C158u, hString_to_float, Float, (Game &game, Ptr<hString> self)) {
     const Ptr<Object_08838DA8_1> object = self->f14;
     GT_FRAME(0x10u);
     const u64 wide = func_08B77BF4(game, pointer_cast<u8>(object));
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A6C158u, func_08A6C158, Float, (Game &game, Ptr<hString> self)) 
     return result;
 }
 
-GT_FUNCTION(0x08A6C180u, func_08A6C180, DoubleWord, (Game &game, Ptr<hString> self)) {
+GT_FUNCTION(0x08A6C180u, hString_to_double, DoubleWord, (Game &game, Ptr<hString> self)) {
     return func_08B77BF4(game, self->f14);
 }
 
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A6C248u, func_08A6C248, DoubleWord, (Game &game, Ptr<Object_08A6
 }
 
 // Static constructor/destructor: builds a table and a string (a0 = 1), releases the string (a0 = 0).
-GT_FUNCTION(0x08A6C258u, func_08A6C258, Void, (Game &game, u32 construct, u32 priority)) {
+GT_FUNCTION(0x08A6C258u, hString_enlist_class, Void, (Game &game, u32 construct, u32 priority)) {
     GT_FRAME(0x20u);
     if (construct == 1u && priority == 0xFFFFu) {
         ClassRecord_enlist(game, &g_08CFF34C, text_08CB06EC, 0x18u, 0x08A6BF48u, 0x08A6F4CCu, 0x08A6BF6Cu);
@@ -163,8 +163,8 @@ GT_FUNCTION(0x08A6C490u, func_08A6C490, Word, (Game &game, u32 self, Ptr<Object_
     return result;
 }
 
-// func_08A6C4FC(out, object) -> out, after String_copy(out, &object->name14).
-GT_FUNCTION(0x08A6C4FCu, func_08A6C4FC, Word, (Game &game, Ptr<hString> out, Ptr<Object_08A6C4FC_1> object)) {
+// hString_to_string(out, object) -> out, after String_copy(out, &object->name14).
+GT_FUNCTION(0x08A6C4FCu, hString_to_string, Word, (Game &game, Ptr<hString> out, Ptr<Object_08A6C4FC_1> object)) {
     GT_FRAME(0x10u);
     (void)String_copy(game, pointer_cast<Object_08B88F44>(out), address_of(object->f14));
     return out;
@@ -192,11 +192,11 @@ GT_FUNCTION(0x08A6C5C8u, func_08A6C5C8, Void, (Game &game, Ptr<Object_08A6C5C8> 
     String_assign(game, address_of(handle->f14), destination);
 }
 
-// func_089FCA20 with other constants:
-GT_FUNCTION(0x08A6C5D0u, func_08A6C5D0, Void, (Game &game, Ptr<hString> self, Ptr<Object_0896E9F4_1> other)) {
+// mExternalNode_copy_from with other constants:
+GT_FUNCTION(0x08A6C5D0u, hString_copy_from, Void, (Game &game, Ptr<hString> self, Ptr<Object_0896E9F4_1> other)) {
     {
         GT_FRAME(0x10u);
-        func_08A7A3D4(game, pointer_cast<Object_08A7A3D4>(self), other);
+        hObject_copy_from(game, pointer_cast<Object_08A7A3D4>(self), other);
     }
     if (other != 0u) String_assign(game, address_of(self->f14), address_of(other->f14));
 }
@@ -265,7 +265,7 @@ GT_FUNCTION(0x08A6D420u, func_08A6D420, Word, (Game &game, Ptr<hString> self)) {
 }
 
 // 0x08A6D494: stores the vtable 0x08CB7328, releases the shared string at +0x14, then calls 0x08A780B0(self).
-GT_FUNCTION(0x08A6D494u, func_08A6D494, Word, (Game &game, Ptr<hString> value)) {
+GT_FUNCTION(0x08A6D494u, hString_destroy, Word, (Game &game, Ptr<hString> value)) {
     GT_FRAME(0x20u);
     {
         const Ptr<hString> self = value;
@@ -406,7 +406,7 @@ GT_FUNCTION(0x08A6F010u, func_08A6F010, Word, (Game &game, Ptr<Object_08808D54> 
     if (representation != &g_08D74FD0) {
         if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, representation);
     }
-    const Ptr<Object_08808D54> handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

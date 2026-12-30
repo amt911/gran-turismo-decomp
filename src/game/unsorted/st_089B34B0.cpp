@@ -73,7 +73,7 @@ GT_FUNCTION(0x089B3BB0u, func_089B3BB0, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, name, text_08CA567C, frame.at(1u));
     call_address(game, method, {object, name});
     release_string_348(game.rt, game.ctx, word(game, name), frame.at(0u));
-    const Ptr<Object_08808D54> child = func_08A003B4(game);
+    const Ptr<Object_08808D54> child = mComposite_the_class(game);
     if (child != 0u) gt_core_object_retain_weak(game, child);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -234,7 +234,7 @@ GT_FUNCTION(0x089B99E4u, func_089B99E4, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, name, text_08CA5B6C, frame.at(1u));
     call_address(game, method, {object, name});
     release_string_348(game.rt, game.ctx, word(game, name), frame.at(0u));
-    const Ptr<Object_08808D54> child = func_089BA3DC(game);
+    const Ptr<Object_08808D54> child = mNode_the_class(game);
     if (child != 0u) gt_core_object_retain_weak(game, child);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

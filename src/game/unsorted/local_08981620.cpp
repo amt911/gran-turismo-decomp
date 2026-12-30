@@ -48,7 +48,7 @@ u32 update_float_field_a1(Game &game, u32 out, u32 object_holder, u32 count, u32
 
 } // namespace
 
-GT_FUNCTION(0x08981620u, func_08981620, Word, (Game &game, u32 out, u32 object_holder, u32 count, Ptr<Object_08981620_3> source)) {
+GT_FUNCTION(0x08981620u, mToolTipFace_scale_x, Word, (Game &game, u32 out, u32 object_holder, u32 count, Ptr<Object_08981620_3> source)) {
     return update_float_field_a1(game, out, object_holder, count, source, 0x0897E844u, 0x1ACu, 0xBCu, 0x40u, text_08CA3400, text_08CA3390);
 }
 

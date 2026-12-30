@@ -36,24 +36,24 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x089D4CA0u, func_089D4CA0, Word, (Game &game)) {
+GT_FUNCTION(0x089D4CA0u, mLeaveEvent_the_class, Word, (Game &game)) {
     return g_08CF5170;
 }
 
-GT_FUNCTION(0x089D4CACu, func_089D4CAC, Word, (Game &game)) {
+GT_FUNCTION(0x089D4CACu, mLeaveEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF5170 = result;
     return result;
 }
 
-GT_FUNCTION(0x089D4CD0u, func_089D4CD0, Word, (Game &game)) {
+GT_FUNCTION(0x089D4CD0u, mLeaveEvent_forget_class, Word, (Game &game)) {
     g_08CF5170 = 0u;
     return ((data_08CFD170) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089D4CDCu, func_089D4CDC, Word, (Game &game)) {
-    return func_089D4CA0(game);
+    return mLeaveEvent_the_class(game);
 }
 
 // Virtual +0x1E8 of the object in a2, with a0 passed as the third argument; 0 for none.
@@ -67,7 +67,7 @@ GT_FUNCTION(0x089D4CE4u, func_089D4CE4, Word, (Game &game, Ptr<mLeaveEvent> self
     return call_pointer(game, target, {object, a1, self}).v0;
 }
 
-GT_FUNCTION(0x089D4D10u, func_089D4D10, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x089D4D10u, mLeaveEvent_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -119,27 +119,27 @@ GT_FUNCTION(0x089D4FB8u, func_089D4FB8, Void, (Game &game, u32 out, u32 source))
     func_089D4EAC(game, out, source);
 }
 
-GT_FUNCTION(0x089D4FF8u, func_089D4FF8, Word, (Game &game)) {
+GT_FUNCTION(0x089D4FF8u, mKeyReleaseEvent_the_class, Word, (Game &game)) {
     return g_08CF518C;
 }
 
-GT_FUNCTION(0x089D5004u, func_089D5004, Word, (Game &game)) {
+GT_FUNCTION(0x089D5004u, mKeyReleaseEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF518C = result;
     return result;
 }
 
-GT_FUNCTION(0x089D5028u, func_089D5028, Word, (Game &game)) {
+GT_FUNCTION(0x089D5028u, mKeyReleaseEvent_forget_class, Word, (Game &game)) {
     g_08CF518C = 0u;
     return ((data_08CFD18C) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089D5034u, func_089D5034, Word, (Game &game)) {
-    return func_089D4FF8(game);
+    return mKeyReleaseEvent_the_class(game);
 }
 
-GT_FUNCTION(0x089D50BCu, func_089D50BC, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x089D50BCu, mKeyReleaseEvent_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -194,27 +194,27 @@ GT_FUNCTION(0x089D52C8u, func_089D52C8, Word, (Game &game, u32 target, u32 sourc
     return func_089D5E8C(game, target, source);
 }
 
-GT_FUNCTION(0x089D5458u, func_089D5458, Word, (Game &game)) {
+GT_FUNCTION(0x089D5458u, mKeyPressEvent_the_class, Word, (Game &game)) {
     return g_08CF51A8;
 }
 
-GT_FUNCTION(0x089D5464u, func_089D5464, Word, (Game &game)) {
+GT_FUNCTION(0x089D5464u, mKeyPressEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF51A8 = result;
     return result;
 }
 
-GT_FUNCTION(0x089D5488u, func_089D5488, Word, (Game &game)) {
+GT_FUNCTION(0x089D5488u, mKeyPressEvent_forget_class, Word, (Game &game)) {
     g_08CF51A8 = 0u;
     return ((data_08CFD1A8) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089D5494u, func_089D5494, Word, (Game &game)) {
-    return func_089D5458(game);
+    return mKeyPressEvent_the_class(game);
 }
 
-GT_FUNCTION(0x089D551Cu, func_089D551C, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x089D551Cu, mKeyPressEvent_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -263,7 +263,7 @@ GT_FUNCTION(0x089D55E4u, func_089D55E4, Word, (Game &game, u32 out, Ptr<Object_0
 
 // 0x089D57EC (a0 = self): fetches a pointer into the frame slot through 0x089D57AC; a null pointer makes 0x08A5BB7C report 0x08CA6DB0;
 // then 0x08A85B1C on (slot, the byte +0x3C != 0), 0x08A5BAD8 on (self, word) when the slot differs from self, and 0x08A5B9EC twice.
-GT_FUNCTION(0x089D57ECu, func_089D57EC, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x089D57ECu, mKeyPressEvent_repeat, Word, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
     GT_LOCAL(u32, out, 4u);
@@ -332,24 +332,24 @@ GT_FUNCTION(0x089D5A90u, func_089D5A90, Void, (Game &game, u32 result)) {
     gt_core_holder_destroy(game, &temporary);
 }
 
-GT_FUNCTION(0x089D5B30u, func_089D5B30, Word, (Game &game)) {
+GT_FUNCTION(0x089D5B30u, mKeyEvent_the_class, Word, (Game &game)) {
     return g_08CF51C4;
 }
 
-GT_FUNCTION(0x089D5B3Cu, func_089D5B3C, Word, (Game &game)) {
+GT_FUNCTION(0x089D5B3Cu, mKeyEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF51C4 = result;
     return result;
 }
 
-GT_FUNCTION(0x089D5B60u, func_089D5B60, Word, (Game &game)) {
+GT_FUNCTION(0x089D5B60u, mKeyEvent_forget_class, Word, (Game &game)) {
     g_08CF51C4 = 0u;
     return ((data_08CFD1C4) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089D5B6Cu, func_089D5B6C, Word, (Game &game)) {
-    return func_089D5B30(game);
+    return mKeyEvent_the_class(game);
 }
 
 GT_FUNCTION(0x089D5B74u, func_089D5B74, Word, (Game &)) {
@@ -376,7 +376,7 @@ GT_FUNCTION(0x089D5BD0u, func_089D5BD0, Word, (Game &game, Ptr<Object_089D5BD0> 
     return result;
 }
 
-GT_FUNCTION(0x089D5C34u, func_089D5C34, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x089D5C34u, mKeyEvent_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -394,10 +394,10 @@ GT_FUNCTION(0x089D5C90u, func_089D5C90, Void, (Game &game, Ptr<Object_089D5C90> 
     {
         GT_FRAME(0x10u);
         target = self->f1C;
-        const u32 first = func_089D5B30(game);
+        const u32 first = mKeyEvent_the_class(game);
         func_089A930C(game, target, first);
         target = self->f1C;
-        value = func_08A0C918(game);
+        value = mButtonEvent_the_class(game);
     }
     func_089A930C(game, target, value);
 }
@@ -495,7 +495,7 @@ GT_FUNCTION(0x089D5E94u, func_089D5E94, Word, (Game &game, u32, u32 source, u32 
 
 // 0x089D6070: calls 0x089D5DF4(sp) (a pair of words at sp); with the first word as a pointer, calls 0x08A85B1C(sp+4, word(record+0x2C) & 0xF),
 // 0x08A5BAD8(a0, word(sp+4)) when a0 != sp+4, then 0x08A5B9EC(sp+4) and 0x08A5B9EC(sp).
-GT_FUNCTION(0x089D6070u, func_089D6070, Word, (Game &game, u32 self, u32 source)) {
+GT_FUNCTION(0x089D6070u, mKeyEvent_port, Word, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     const Ptr<u32> pair_value = sp + 4u;
@@ -509,11 +509,11 @@ GT_FUNCTION(0x089D6070u, func_089D6070, Word, (Game &game, u32 self, u32 source)
     return gt_core_holder_destroy(game, sp);
 }
 
-// func_089D6284(target, record_source, mode, holder): a record r is the word of a value object func_089D5DF4 fills
+// mKeyEvent_state(target, record_source, mode, holder): a record r is the word of a value object func_089D5DF4 fills
 // (gt_core_null_object_check(0x08CA6E2C) when 0). Mode 0: adhoc_new_integer_object(temp, r->+0x2C) builds a value object that goes to target.
 // Mode 1: r->+0x2C = holder->+0's virtual slot 0x3C (gt_core_null_object_check(0x08CA6DE0) first when that object is 0). Other modes:
 // nothing (v0 = 1).
-GT_FUNCTION(0x089D6284u, func_089D6284, Word, (Game &game, u32 target, u32 record_source, u32 mode, Ptr<Object_089D6284_3> holder)) {
+GT_FUNCTION(0x089D6284u, mKeyEvent_state, Word, (Game &game, u32 target, u32 record_source, u32 mode, Ptr<Object_089D6284_3> holder)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, source, 4u);

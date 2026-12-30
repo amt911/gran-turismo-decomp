@@ -85,12 +85,12 @@ u32 vector_property_t4065(Game &game, u32 out, u32 receiver, u32 mode, u32 sourc
 } // namespace
 
 // Script property of four floats: a0 is the result holder, a1 the receiver, a2 the argument count (0 get, 1 set), a3 the arguments.
-GT_FUNCTION(0x0896E0ECu, func_0896E0EC, Word, (Game &game, u32 out, u32 receiver, u32 argc, u32 argv)) {
+GT_FUNCTION(0x0896E0ECu, mWidget_navigate_source, Word, (Game &game, u32 out, u32 receiver, u32 argc, u32 argv)) {
     return vector_property_t4065(game, out, receiver, argc, argv, with_words<func_0896B260>, with_words<func_0896B324>);
 }
 
 // Script property of four floats: a0 is the result holder, a1 the receiver, a2 the mode (0 get, 1 set), a3 the source array.
-GT_FUNCTION(0x0896E380u, func_0896E380, Word, (Game &game, u32 out, u32 receiver, u32 mode, u32 source)) {
+GT_FUNCTION(0x0896E380u, mWidget_navigate_target, Word, (Game &game, u32 out, u32 receiver, u32 mode, u32 source)) {
     return vector_property_t4065(game, out, receiver, mode, source, with_words<func_0896B410>, with_words<func_0896B4D4>);
 }
 

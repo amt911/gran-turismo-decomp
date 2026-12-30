@@ -37,12 +37,12 @@ u32 move_slot_reference(Game &game, u32 target, u32 source, u32 mode, u32 holder
 } // namespace
 
 // Reads (mode 0) or writes (mode 1) the counted reference at +0x1F4 of the object obtained from `source`.
-GT_FUNCTION(0x089800E8u, func_089800E8, Word, (Game &game, u32 target, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x089800E8u, mToolTipFace_on_phase10_end, Word, (Game &game, u32 target, u32 source, u32 mode, u32 holder)) {
     return move_slot_reference(game, target, source, mode, holder, 0x1F4u);
 }
 
 // Reads (mode 0) or writes (mode 1) the counted reference at +0x1F8 of the object obtained from `source`.
-GT_FUNCTION(0x089801B4u, func_089801B4, Word, (Game &game, u32 target, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x089801B4u, mToolTipFace_on_phase12_end, Word, (Game &game, u32 target, u32 source, u32 mode, u32 holder)) {
     return move_slot_reference(game, target, source, mode, holder, 0x1F8u);
 }
 

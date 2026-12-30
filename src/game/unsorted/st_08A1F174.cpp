@@ -62,7 +62,7 @@ using namespace st_08A1F174;
 
 // (out, object_reference, level, ref): with level > 0, stores the float that virtual +0x54 of the object at *ref returns into +0x1C of
 // the object of 0x08A20CC8's holder and destroys it; otherwise copies that object's +0x1C float into `out` as a float object.
-GT_FUNCTION(0x08A20EC0u, func_08A20EC0, Word, (Game &game, u32 out, u32 object_reference, s32 level, Ptr<u32> reference)) {
+GT_FUNCTION(0x08A20EC0u, mStreamPlayer_delay, Word, (Game &game, u32 out, u32 object_reference, s32 level, Ptr<u32> reference)) {
     GT_FRAME(0x20u);
     if (level > 0) {
         GT_LOCAL(u32, holder, 8u);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08A213C0u, MStreamPlayer_load, Void, (Game &game, u32 out, u32 key
 
 // (out, object_reference, count, source): builds a temporary holder at 0x08A21818; with count > 0 stores virtual +0x54 of the object at
 // *source into its object's +0x1C, otherwise makes a float object from +0x1C and assigns it to `out`; destroys both.
-GT_FUNCTION(0x08A21928u, func_08A21928, Word, (Game &game, u32 out, u32 object_reference, s32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x08A21928u, mSoundEffect_default_volume, Word, (Game &game, u32 out, u32 object_reference, s32 count, Ptr<u32> source)) {
     GT_FRAME(0x30u);
     const u32 result = frame.at(0u);
     GT_LOCAL(u32, holder, 4u);

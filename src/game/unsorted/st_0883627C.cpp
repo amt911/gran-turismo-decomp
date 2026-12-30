@@ -28,52 +28,52 @@ using namespace structured;
 using namespace st_0883627C;
 
 // Tail call to 0x08836124 with t0 = 0x08CF1B30 (other arguments pass through).
-GT_FUNCTION(0x0883627Cu, func_0883627C, Word, (Game &game, u32 out, u32 context, u32 argc, u32 args)) {
+GT_FUNCTION(0x0883627Cu, mRaceSound_muffler_hpf_freq, Word, (Game &game, u32 out, u32 context, u32 argc, u32 args)) {
     return func_08836124(game, out, context, argc, args, pointer_cast<Object_08836124_4>(&g_08CF1B30));
 }
 
 // Tail call to 0x08836124 with t0 = 0x08CF1B4C.
-GT_FUNCTION(0x08836288u, func_08836288, Word, (Game &game, u32 out, u32 context, u32 argc, u32 args)) {
+GT_FUNCTION(0x08836288u, mRaceSound_muffler_lpf_freq, Word, (Game &game, u32 out, u32 context, u32 argc, u32 args)) {
     return func_08836124(game, out, context, argc, args, pointer_cast<Object_08836124_4>(&g_08CF1B4C));
 }
 
 // Calls 0x08836124 with the same four arguments and the address 0x08CF1B68 as the last one.
-GT_FUNCTION(0x08836294u, func_08836294, Word, (Game &game, u32 first, u32 second, u32 count, u32 source)) {
+GT_FUNCTION(0x08836294u, mRaceSound_engine_hpf_freq, Word, (Game &game, u32 first, u32 second, u32 count, u32 source)) {
     return func_08836124(game, first, second, count, source, pointer_cast<Object_08836124_4>(&g_08CF1B68));
 }
 
 // Calls 0x08836124 with the same four arguments and the address 0x08CF1B84 as the last one.
-GT_FUNCTION(0x088362A0u, func_088362A0, Word, (Game &game, u32 first, u32 second, u32 count, u32 source)) {
+GT_FUNCTION(0x088362A0u, mRaceSound_engine_lpf_freq, Word, (Game &game, u32 first, u32 second, u32 count, u32 source)) {
     return func_08836124(game, first, second, count, source, pointer_cast<Object_08836124_4>(&g_08CF1B84));
 }
 
 // Calls 0x088362AC with the same four arguments and the address 0x08CF1B30 as the last one.
-GT_FUNCTION(0x08836514u, func_08836514, Word, (Game &game, u32 result, u32 second, u32 count, u32 source)) {
+GT_FUNCTION(0x08836514u, mRaceSound_muffler_hpf_gain, Word, (Game &game, u32 result, u32 second, u32 count, u32 source)) {
     return func_088362AC(game, result, second, count, source, &g_08CF1B30);
 }
 
 // Calls 0x088362AC with the same four arguments and the address 0x08CF1B4C as the last one.
-GT_FUNCTION(0x08836520u, func_08836520, Word, (Game &game, u32 result, u32 second, u32 count, u32 source)) {
+GT_FUNCTION(0x08836520u, mRaceSound_muffler_lpf_gain, Word, (Game &game, u32 result, u32 second, u32 count, u32 source)) {
     return func_088362AC(game, result, second, count, source, &g_08CF1B4C);
 }
 
 // Calls 0x088362AC with the same four arguments and the address 0x08CF1B68 as the last one.
-GT_FUNCTION(0x0883652Cu, func_0883652C, Word, (Game &game, u32 result, u32 second, u32 count, u32 source)) {
+GT_FUNCTION(0x0883652Cu, mRaceSound_engine_hpf_gain, Word, (Game &game, u32 result, u32 second, u32 count, u32 source)) {
     return func_088362AC(game, result, second, count, source, &g_08CF1B68);
 }
 
 // Calls 0x088362AC with the same four arguments and the address 0x08CF1B84 as the last one.
-GT_FUNCTION(0x08836538u, func_08836538, Word, (Game &game, u32 result, u32 second, u32 count, u32 source)) {
+GT_FUNCTION(0x08836538u, mRaceSound_engine_lpf_gain, Word, (Game &game, u32 result, u32 second, u32 count, u32 source)) {
     return func_088362AC(game, result, second, count, source, &g_08CF1B84);
 }
 
 // Calls 0x08836FD4 with the same four arguments and the address 0x08CF1B30 as the last one.
-GT_FUNCTION(0x08837114u, func_08837114, Void, (Game &game, u32 first, u32 second, u32 count, u32 source)) {
+GT_FUNCTION(0x08837114u, mRaceSound_muffler_hpf_type, Void, (Game &game, u32 first, u32 second, u32 count, u32 source)) {
     func_08836FD4(game, first, second, count, source, pointer_cast<Object_08836FD4_4>(&g_08CF1B30));
 }
 
 // Calls 0x08836FD4 with the same four arguments and the address 0x08CF1B68 as the last one.
-GT_FUNCTION(0x08837120u, func_08837120, Void, (Game &game, u32 first, u32 second, u32 count, u32 source)) {
+GT_FUNCTION(0x08837120u, mRaceSound_engine_hpf_type, Void, (Game &game, u32 first, u32 second, u32 count, u32 source)) {
     func_08836FD4(game, first, second, count, source, pointer_cast<Object_08836FD4_4>(&g_08CF1B68));
 }
 

@@ -26,21 +26,21 @@ GT_FUNCTION(0x08985DD4u, func_08985DD4, Word, (Game &game, Ptr<Object_08985DD4> 
 
 // Tail call 0x089890C8 with (1, 0xFFFF).
 GT_FUNCTION(0x08989258u, func_08989258, Word, (Game &game)) {
-    return func_089890C8(game, 1u, 0xFFFFu);
+    return mTextFace_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call 0x08989B34 with the word at 0x08CF42F4; v0 holds 0x08CF0000 at entry.
-GT_FUNCTION(0x0898A0C0u, func_0898A0C0, Word, (Game &game)) {
+GT_FUNCTION(0x0898A0C0u, mTextFace_fill_class, Word, (Game &game)) {
     return func_08989B34(game, g_08CF42F4);
 }
 
 // Tail call 0x0898DABC with (1, 0xFFFF).
 GT_FUNCTION(0x0898DB4Cu, func_0898DB4C, Word, (Game &game)) {
-    return func_0898DABC(game, 1u, 0xFFFFu);
+    return mTextBoxFace_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call 0x08990190 with the word at 0x08CF4370; v0 holds 0x08CF0000 at entry.
-GT_FUNCTION(0x089905C0u, func_089905C0, Word, (Game &game)) {
+GT_FUNCTION(0x089905C0u, mTextBoxFace_fill_class, Word, (Game &game)) {
     return func_08990190(game, g_08CF4370);
 }
 
@@ -75,11 +75,11 @@ GT_FUNCTION(0x08990FFCu, func_08990FFC, Void, (Game &game, Ptr<mTextBoxFace> sel
 
 // Tail call 0x089916E8 with (1, 0xFFFF).
 GT_FUNCTION(0x08991738u, func_08991738, Word, (Game &game)) {
-    return func_089916E8(game, 1u, 0xFFFFu);
+    return mSyncTimer_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call 0x08991794 with the word at 0x08CF4390; v0 holds 0x08CF0000 at entry.
-GT_FUNCTION(0x0899185Cu, func_0899185C, Word, (Game &game)) {
+GT_FUNCTION(0x0899185Cu, mSyncTimer_fill_class, Word, (Game &game)) {
     return func_08991794(game, g_08CF4390);
 }
 

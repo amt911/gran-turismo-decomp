@@ -26,7 +26,7 @@ using namespace structured;
 using namespace st_08A32D08;
 
 // Forwards the word at 0x08CF66A0 to 0x08A32BF4.
-GT_FUNCTION(0x08A32D08u, func_08A32D08, Word, (Game &game)) {
+GT_FUNCTION(0x08A32D08u, mXml_fill_class, Word, (Game &game)) {
     return func_08A32BF4(game, g_08CF66A0);
 }
 
@@ -39,11 +39,11 @@ GT_FUNCTION(0x08A331D4u, func_08A331D4, Word, (Game &game, Ptr<Object_08A331D4> 
 
 // Runs 0x08A33274 with the arguments 1 and 0xFFFF.
 GT_FUNCTION(0x08A332C4u, func_08A332C4, Word, (Game &game)) {
-    return func_08A33274(game, 1u, 0xFFFFu);
+    return mTime_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Forwards the word at 0x08CF66BC to 0x08A33D28.
-GT_FUNCTION(0x08A33FA0u, func_08A33FA0, Word, (Game &game)) {
+GT_FUNCTION(0x08A33FA0u, mTime_fill_class, Word, (Game &game)) {
     return func_08A33D28(game, g_08CF66BC);
 }
 
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A3412Cu, func_08A3412C, Void, (Game &game, Ptr<Object_08A3412C> 
 
 // Runs 0x08A34148 with the arguments 1 and 0xFFFF.
 GT_FUNCTION(0x08A34198u, func_08A34198, Word, (Game &game)) {
-    return func_08A34148(game, 1u, 0xFFFFu);
+    return mThread_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Passes the member at +0x14 of the object to 0x08B2E214; 0x08A341A4 runs on the object first when the member is null.
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A3420Cu, func_08A3420C, Void, (Game &game, Ptr<Object_08A341A4> 
 }
 
 // Forwards the word at 0x08CF66D8 to 0x08A34BAC.
-GT_FUNCTION(0x08A34D28u, func_08A34D28, Word, (Game &game)) {
+GT_FUNCTION(0x08A34D28u, mThread_fill_class, Word, (Game &game)) {
     return func_08A34BAC(game, g_08CF66D8);
 }
 

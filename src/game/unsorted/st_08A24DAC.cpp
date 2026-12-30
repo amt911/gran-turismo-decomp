@@ -162,7 +162,7 @@ GT_FUNCTION(0x08A2E748u, func_08A2E748, Word, (Game &game, Ptr<mPDINetwork> obje
 }
 
 // Destructor of the object, the same code as 0x08A2E748: drops the singleton, then 0x08A780B0(object).
-GT_FUNCTION(0x08A2E7C4u, func_08A2E7C4, Word, (Game &game, Ptr<mPDINetwork> object)) {
+GT_FUNCTION(0x08A2E7C4u, mPDINetwork_destroy, Word, (Game &game, Ptr<mPDINetwork> object)) {
     return destroy_with_singleton_582(game, object);
 }
 

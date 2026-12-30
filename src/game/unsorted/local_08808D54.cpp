@@ -31,7 +31,7 @@ GT_FUNCTION(0x08808D54u, func_08808D54, Word, (Game &game, Ptr<Object_08808D54> 
         const u32 uses = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(uses) <= 0) String_free_block(game, header);
     }
-    const Ptr<Object_08808D54> result = func_08A76A94(game);
+    const Ptr<Object_08808D54> result = hObject_the_class(game);
     if (result != 0u) gt_core_object_retain_weak(game, result);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

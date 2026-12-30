@@ -99,7 +99,7 @@ u32 apply_binary(Binary binary, u32 field, u32 value) {
 
 } // namespace
 
-GT_FUNCTION(0x08A3B160u, func_08A3B160, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A3B160u, mMusic_crossfade_time, Word, (Game &game, u32 holder, u32 source)) {
     return report_value(game, holder, source, 0x08A3A9D0u, text_08CAD544, 0x08A87EECu, Reported::Float, 0x28u, true);
 }
 

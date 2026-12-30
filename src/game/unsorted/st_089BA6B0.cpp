@@ -38,7 +38,7 @@ GT_FUNCTION(0x089BA6B0u, func_089BA6B0, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Tail call 0x089BA75C(1, 0xFFFF).
 GT_FUNCTION(0x089BA91Cu, func_089BA91C, Word, (Game &game)) {
-    return func_089BA75C(game, 0x1u, 0xFFFFu);
+    return mNode_enlist_class(game, 0x1u, 0xFFFFu);
 }
 
 // Whether object (a0) +0x58 differs from the word at 0x08CF6FDC.
@@ -144,7 +144,7 @@ GT_FUNCTION(0x089BC7E4u, func_089BC7E4, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Tail call 0x089BE4BC(word at 0x08CF4CE4), with v0 = 0x08CF0000.
-GT_FUNCTION(0x089BE7E4u, func_089BE7E4, Word, (Game &game)) {
+GT_FUNCTION(0x089BE7E4u, mNode_fill_class, Word, (Game &game)) {
     return func_089BE4BC(game, g_08CF4CE4);
 }
 
@@ -156,11 +156,11 @@ GT_FUNCTION(0x089BE874u, func_089BE874, Void, (Game &game, Ptr<Object_089BE874> 
 
 // Tail call 0x089BE978(1, 0xFFFF).
 GT_FUNCTION(0x089BEA08u, func_089BEA08, Word, (Game &game)) {
-    return func_089BE978(game, 0x1u, 0xFFFFu);
+    return mMovieFace_enlist_class(game, 0x1u, 0xFFFFu);
 }
 
 // Tail call 0x089C09AC(word at 0x08CF4D74), with v0 = 0x08CF0000.
-GT_FUNCTION(0x089C0D9Cu, func_089C0D9C, Word, (Game &game)) {
+GT_FUNCTION(0x089C0D9Cu, mMovieFace_fill_class, Word, (Game &game)) {
     return func_089C09AC(game, g_08CF4D74);
 }
 

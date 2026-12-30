@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A1BCC4u, func_08A1BCC4, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, text, text_08CAA104, frame.at(1u));
     call_pointer(game, method, {object, text});
     release_string_085(game.rt, game.ctx, word(game, text), scratch);
-    const Ptr<Object_08808D54> context = func_08A76A94(game);
+    const Ptr<Object_08808D54> context = hObject_the_class(game);
     if (context != 0u) gt_core_object_retain_weak(game, context);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08A1D728u, func_08A1D728, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, text, text_08CAA370, frame.at(1u));
     call_pointer(game, method, {object, text});
     release_string_085(game.rt, game.ctx, word(game, text), scratch);
-    const Ptr<Object_08808D54> context = func_08A76A94(game);
+    const Ptr<Object_08808D54> context = hObject_the_class(game);
     if (context != 0u) gt_core_object_retain_weak(game, context);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

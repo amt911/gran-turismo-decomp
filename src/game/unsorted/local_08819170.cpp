@@ -425,9 +425,9 @@ GT_FUNCTION(0x089D2C68u, func_089D2C68, Word, (Game &game, Ptr<Object_0896E9F4_1
     return result;
 }
 
-// func_089F4140(this): a destructor. this[0] = D_08CC8288 (0x08CC8288), this[0x38] = D_08CC84C4 (0x08CC84C4); gt_core_holder_destroy on the members this + 0x268, 0x264, 0x260, 0x25C, 0x258, 0x254, 0x250, 0x24C (in that order); the string cells this[0x248], [0x244], [0x240], [0x23C], [0x238], [0x234], [0x230], [0x22C] are released (release_cell, the flag
+// mFrameImageFace_destroy_and_free(this): a destructor. this[0] = D_08CC8288 (0x08CC8288), this[0x38] = D_08CC84C4 (0x08CC84C4); gt_core_holder_destroy on the members this + 0x268, 0x264, 0x260, 0x25C, 0x258, 0x254, 0x250, 0x24C (in that order); the string cells this[0x248], [0x244], [0x240], [0x23C], [0x238], [0x234], [0x230], [0x22C] are released (release_cell, the flag
 // operand sp + 7, 6, 5, 4, 3, 2, 1, 0 in that order); func_089E2430(this) and free_memory(this, 0x280, 4) free the object (its v0 is the result).
-GT_FUNCTION(0x089F4140u, func_089F4140, Void, (Game &game, Ptr<Object_089E1C90> self)) {
+GT_FUNCTION(0x089F4140u, mFrameImageFace_destroy_and_free, Void, (Game &game, Ptr<Object_089E1C90> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_089F177C_table>(methods_08CC8288);
     self->f38 = methods_08CC84C4;
@@ -437,11 +437,11 @@ GT_FUNCTION(0x089F4140u, func_089F4140, Void, (Game &game, Ptr<Object_089E1C90> 
     free_memory(game, self);
 }
 
-// func_08A233B0(a0, a1, count, list): nothing happens (v0 is left as it was) when count < 3. Otherwise the two 0x44-byte records at sp + 8 are zeroed, s2 = func_08ABC2B8(D_08CAAC44 (0x08CAAC44)) (0: v0 = 0, done) and func_08ABC608(s2, sp + 8) (0: done); then the list's objects (list[0], [4], [8], [0xC], [0x10], [0x14], each null: gt_core_null_object_check(D_08CAAA48) first) are asked:
+// mSoundContext_setOutputModeParameter(a0, a1, count, list): nothing happens (v0 is left as it was) when count < 3. Otherwise the two 0x44-byte records at sp + 8 are zeroed, s2 = func_08ABC2B8(D_08CAAC44 (0x08CAAC44)) (0: v0 = 0, done) and func_08ABC608(s2, sp + 8) (0: done); then the list's objects (list[0], [4], [8], [0xC], [0x10], [0x14], each null: gt_core_null_object_check(D_08CAAA48) first) are asked:
 // the virtual slot 0x3C of [0], [4], [8] gives the index i, a value p and a value q; the slot 0xC of [0xC] fills the string sp[4] (a0 = sp + 4, a1 = the object), r = func_08B20A54(D_08CF64C4 (0x08CF64C4), sp[4], -1); the slot 0x3C of [0x10] gives s and the slot 0x54 of [0x14] a float f. The record i (sp + 8 + i * 0x44) gets [0] = p + (q << 10), [4] = r, [8] = s, [0x10] = f;
 // func_08ABBE30(s2, sp + 8) follows and the string sp[4] is released (flag sp); on the early-out paths v0 = 0 (func_08ABC2B8 / func_08ABC608 answered 0), after release_cell's skip path v0 = D_08D74FD0 (0x08D74FD0) as the asm leaves it, otherwise the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (signed_of(count) < 3) return;`; `if (handle == 0u) return;`; `if (call_set(rt, ctx, 0x08ABC608u, {handle, records}) == 0u) return;`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CAAA48u});`
-GT_FUNCTION(0x08A233B0u, func_08A233B0, Void, (Game &game, u32, u32, u32 count, Ptr<Object_08A233B0_3> list)) {
+GT_FUNCTION(0x08A233B0u, mSoundContext_setOutputModeParameter, Void, (Game &game, u32, u32, u32 count, Ptr<Object_08A233B0_3> list)) {
     GT_FRAME(0xC0u);
     GT_LOCAL(u32, local_4, 4u);
     if (signed_of(count) < 3) return;
@@ -514,7 +514,7 @@ GT_FUNCTION(0x08A26940u, MUnit_GetCourseLengthString, Void, (Game &game, u32 out
     number_text_tail(game, frame, out, count, list, 0x08B48E78u);
 }
 
-// MDomNode_addNode(a0, name, count, list): nothing happens when count < 2 (signed; v0 is left as it was). Otherwise o = list[1] (null: gt_core_null_object_check(D_08CADB98 (0x08CADB98)) first) and k = gt_game_isInstanceOf(o, func_08A40AD0()). Non-zero: an object sp[0x18] = func_08A40E90(sp + 0x18, name) (its first word s2 null: gt_core_null_object_check(D_08CADBFC (0x08CADBFC))), the
+// MDomNode_addNode(a0, name, count, list): nothing happens when count < 2 (signed; v0 is left as it was). Otherwise o = list[1] (null: gt_core_null_object_check(D_08CADB98 (0x08CADB98)) first) and k = gt_game_isInstanceOf(o, mDomNode_the_class()). Non-zero: an object sp[0x18] = func_08A40E90(sp + 0x18, name) (its first word s2 null: gt_core_null_object_check(D_08CADBFC (0x08CADBFC))), the
 // virtual slot 0xC of list[0] (null: D_08CADB98) fills the string sp + 0x14, func_08A40E90(sp + 0x10, list + 4), func_08A42F54(s2, sp + 0x14, sp + 0x10); sp + 0x10 is destroyed, sp + 0x14 released (flag sp + 2) and sp + 0x18 destroyed. Zero: func_08A40E90(sp + 0xC, name), s2 = sp[0xC] (null: D_08CADBFC), the slot 0xC of list[0] fills sp + 8 and of list[1] sp + 4,
 // func_08A436A0(s2, sp + 8, sp + 4); sp + 4 is released (flag sp + 1), sp + 8 (flag sp) and sp + 0xC destroyed. v0 = the last callee's (gt_core_holder_destroy).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (signed_of(count) < 2) return;`; `if (second == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADB98u});`; `if (known != 0u) {`; `if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADBFCu});`; `if (first == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADB98u});`; `} else {`; `if (next == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADB98u});`
@@ -525,7 +525,7 @@ GT_FUNCTION(0x08A43724u, MDomNode_addNode, Void, (Game &game, u32, u32 name, u32
     if (signed_of(count) < 2) return;
     const Ptr<Object_08A43724_next> second = list->f4;
     if (second == 0u) (void)gt_core_null_object_check(game);
-    const u32 scene = func_08A40AD0(game);
+    const u32 scene = mDomNode_the_class(game);
     const u32 known = gt_game_isInstanceOf(game, second, scene);
     u32 destroyed;
     if (known != 0u) {

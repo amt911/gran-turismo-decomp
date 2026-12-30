@@ -169,7 +169,7 @@ GT_FUNCTION(0x08AB4090u, func_08AB4090, Void, (Game &game, Ptr<u32> result, Ptr<
 
 // Destructor of the object a0 (vtable 0x08CD4A58): releases the string at +0x24, then 0x08B1E9F0 on +0x14 and the base
 // 0x08A780B0.
-GT_FUNCTION(0x08AB4724u, func_08AB4724, Word, (Game &game, Ptr<hRegexp> object)) {
+GT_FUNCTION(0x08AB4724u, hRegexp_destroy, Word, (Game &game, Ptr<hRegexp> object)) {
     GT_FRAME(0x20u);
     const u32 data = object->f24;
     const u32 header = data - 0xCu;

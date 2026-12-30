@@ -84,7 +84,7 @@ GT_FUNCTION(0x0897767Cu, func_0897767C, Word, (Game &game, Ptr<mUpdateContext> s
 
 // Calls 0x089776D8 with (1, 0xFFFF).
 GT_FUNCTION(0x08977754u, func_08977754, Void, (Game &game)) {
-    func_089776D8(game, 1u, 0xFFFFu);
+    mUpdateContext_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Counts the nonzero words among the four at +0x19C of the object.
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08979820u, MUpdateContext_addTickCallback, Void, (Game &game, u32 
 }
 
 // Calls 0x08979D50 on the object the global at 0x08CF4060 points to.
-GT_FUNCTION(0x0897A238u, func_0897A238, Word, (Game &game)) {
+GT_FUNCTION(0x0897A238u, mUpdateContext_fill_class, Word, (Game &game)) {
     return func_08979D50(game, g_08CF4060);
 }
 

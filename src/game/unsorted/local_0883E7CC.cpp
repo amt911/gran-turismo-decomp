@@ -30,7 +30,7 @@ void release_string(Game &game, u32 data) {
 } // namespace
 
 // MSpecDB_getCourseCode(holder *out, n, holder): for n > 0, out = the value adhoc_new_long_object makes of the held
-// object's 64-bit id — of its name (virtual +0xC, func_08931014) when it is of the class func_08A6BF34
+// object's 64-bit id — of its name (virtual +0xC, func_08931014) when it is of the class hString_the_class
 // names (gt_game_isInstanceOf), else its virtual +0x50.
 GT_FUNCTION(0x0883E7CCu, MSpecDB_getCourseCode, Void, (Game &game, u32 out, u32 count, Ptr<Object_0883E7CC_2> holder)) {
     if (static_cast<s32>(count) <= 0) return;
@@ -46,7 +46,7 @@ GT_FUNCTION(0x0883E7CCu, MSpecDB_getCourseCode, Void, (Game &game, u32 out, u32 
         gt_core_holder_destroy(game, frame.at(slot));
     };
     const u32 object = held();
-    const u32 class_id = func_08A6BF34(game);
+    const u32 class_id = hString_the_class(game);
     if (gt_game_isInstanceOf(game, object, class_id) != 0u) {
         const u32 named = held();
         (void)call_virtual(game, named, 0xCu, {frame.at(0xCu), named});

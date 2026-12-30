@@ -257,7 +257,7 @@ GT_FUNCTION(0x08851420u, adhoc_init_04B808_getGearRatioInfo, Word, (Game &game, 
 // `lw $source, 0($sp)` at 0x08852B84 sits in the delay slot of the `beq` at 0x08852B80, so source = the temporary text holds on
 // both paths: the final release at 0x08852B94 is called with it when the assignment is skipped. The shared helper does
 // not model that source, so this function keeps it explicitly.
-GT_FUNCTION(0x08852AACu, func_08852AAC, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852AAC_3> holder)) {
+GT_FUNCTION(0x08852AACu, mCarParameter_FrontABS, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852AAC_3> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {
@@ -292,7 +292,7 @@ GT_FUNCTION(0x08852AACu, func_08852AAC, Word, (Game &game, u32 text, Ptr<Object_
 // `lw $source, 0($sp)` at 0x08852C88 sits in the delay slot of the `beq` at 0x08852C84, so source = the temporary text holds on
 // both paths: the final release at 0x08852C94 is called with it when the assignment is skipped. The shared helper does
 // not model that source, so this function keeps it explicitly.
-GT_FUNCTION(0x08852BB0u, func_08852BB0, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852BB0_3> holder)) {
+GT_FUNCTION(0x08852BB0u, mCarParameter_RearABS, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852BB0_3> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {
@@ -324,7 +324,7 @@ GT_FUNCTION(0x08852BB0u, func_08852BB0, Word, (Game &game, u32 text, Ptr<Object_
 }
 
 // The byte accessor of field +0x129, with the registers carried from call to call.
-GT_FUNCTION(0x08852CB4u, func_08852CB4, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852CB4_3> holder)) {
+GT_FUNCTION(0x08852CB4u, mCarParameter_FrontCl, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852CB4_3> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {
@@ -362,7 +362,7 @@ GT_FUNCTION(0x08852CB4u, func_08852CB4, Word, (Game &game, u32 text, Ptr<Object_
 // 0x08852EBC: the same accessor as attribute_accessor, with the read path's delay slot kept. The asm loads
 // $source = [frame + 0] (the temporary) before `beq $s1, $sp`, so $source is that word at the final release (0x08A5B9EC)
 // whichever way the branch goes; it is set on the context here before the branch for the same reason.
-GT_FUNCTION(0x08852EBCu, func_08852EBC, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852EBC_3> holder)) {
+GT_FUNCTION(0x08852EBCu, mCarParameter_GearReverse, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852EBC_3> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {

@@ -99,17 +99,17 @@ static u32 rebuild_child_353(Game &game, u32 self, u32 name, u32 create, u32 fir
 }
 
 // Property accessor (destination string, source, mode, text): mode 0 reads through 0x089E4D5C, mode 1 writes through 0x089EBB00.
-GT_FUNCTION(0x089EBB1Cu, func_089EBB1C, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 text)) {
+GT_FUNCTION(0x089EBB1Cu, mIconBox_update_notify, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 text)) {
     return access_property_353(game, destination, source, mode, text, 0x089E4D5Cu, 0x089EBB00u);
 }
 
 // Property accessor (destination string, source, mode, text): mode 0 reads through 0x089E4D88, mode 1 writes through 0x089EBC08.
-GT_FUNCTION(0x089EBC24u, func_089EBC24, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 text)) {
+GT_FUNCTION(0x089EBC24u, mIconBox_visible_notify, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 text)) {
     return access_property_353(game, destination, source, mode, text, 0x089E4D88u, 0x089EBC08u);
 }
 
 // Property accessor (destination string, source, mode, text): mode 0 reads through 0x089E4DB4, mode 1 writes through 0x089EBD10.
-GT_FUNCTION(0x089EBD2Cu, func_089EBD2C, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 text)) {
+GT_FUNCTION(0x089EBD2Cu, mIconBox_focus_notify, Word, (Game &game, u32 destination, u32 source, u32 mode, u32 text)) {
     return access_property_353(game, destination, source, mode, text, 0x089E4DB4u, 0x089EBD10u);
 }
 
@@ -210,7 +210,7 @@ GT_FUNCTION(0x089F0F5Cu, func_089F0F5C, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Destructor of `self`: destroys the range at +0x20, frees its storage, releases the holder at +0x1C and runs 0x089FDE00.
-GT_FUNCTION(0x089F10A0u, func_089F10A0, Word, (Game &game, Ptr<mFunctionEvent> self)) {
+GT_FUNCTION(0x089F10A0u, mFunctionEvent_destroy, Word, (Game &game, Ptr<mFunctionEvent> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CBA5F8;
     func_08B856B0(game, self->f20, self->f24, frame.at(0x0u));

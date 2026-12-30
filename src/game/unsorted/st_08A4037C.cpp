@@ -202,7 +202,7 @@ GT_FUNCTION(0x08A449F8u, func_08A449F8, Void, (Game &game, u32, u32 source, s32 
 
 // When the count in a2 is not positive: makes a holder from a1, wraps its object's +0x18 word in a new integer object and
 // stores that in the holder at a0.
-GT_FUNCTION(0x08A44ADCu, func_08A44ADC, Void, (Game &game, u32 destination, u32 source, s32 count)) {
+GT_FUNCTION(0x08A44ADCu, mBlob_size, Void, (Game &game, u32 destination, u32 source, s32 count)) {
     GT_FRAME(0x20u);
     if (count > 0) return;
     GT_LOCAL(u32, holder, 0u);

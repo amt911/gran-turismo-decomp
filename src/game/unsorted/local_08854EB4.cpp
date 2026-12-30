@@ -39,7 +39,7 @@ GT_FUNCTION(0x08854EB4u, func_08854EB4, Word, (Game &game, Ptr<Object_08808D54> 
     call_pointer(game, set_name, {object, address_of(name)});
     release_string_018(game, address_of(name));
 
-    const Ptr<Object_08808D54> parent = func_08A76A94(game);
+    const Ptr<Object_08808D54> parent = hObject_the_class(game);
     if (parent != 0u) gt_core_object_retain_weak(game, parent);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

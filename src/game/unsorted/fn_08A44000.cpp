@@ -30,12 +30,12 @@ GT_FUNCTION(0x08A44280u, func_08A44280, Word, (Game &game, Ptr<mCipher> self)) {
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x08A44290u, func_08A44290, Word, (Game &game, Ptr<mCipher> self)) {
+GT_FUNCTION(0x08A44290u, mCipher_destroy, Word, (Game &game, Ptr<mCipher> self)) {
     self->f0 = methods_08CD0E60;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x08A442A0u, func_08A442A0, Void, (Game &game, Ptr<mCipher> self)) {
+GT_FUNCTION(0x08A442A0u, mCipher_destroy_and_free, Void, (Game &game, Ptr<mCipher> self)) {
     self->f0 = methods_08CD0E60;
     GuestResult result;
     {
@@ -45,24 +45,24 @@ GT_FUNCTION(0x08A442A0u, func_08A442A0, Void, (Game &game, Ptr<mCipher> self)) {
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08A443E0u, func_08A443E0, Word, (Game &game)) {
+GT_FUNCTION(0x08A443E0u, mBlob_the_class, Word, (Game &game)) {
     return g_08CF68B0;
 }
 
-GT_FUNCTION(0x08A443ECu, func_08A443EC, Word, (Game &game)) {
+GT_FUNCTION(0x08A443ECu, mBlob_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF68B0 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A44410u, func_08A44410, Word, (Game &game)) {
+GT_FUNCTION(0x08A44410u, mBlob_forget_class, Word, (Game &game)) {
     g_08CF68B0 = 0u;
     return ((data_08CFE8B0) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08A4441Cu, func_08A4441C, Word, (Game &game)) {
-    return func_08A443E0(game);
+    return mBlob_the_class(game);
 }
 
 // func_08A44460 with other constants:
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08A445F4u, func_08A445F4, Word, (Game &game, Ptr<mBlob> self, u32 
     return address;
 }
 
-GT_FUNCTION(0x08A446B4u, func_08A446B4, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A446B4u, mBlob_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08A449B8u, func_08A449B8, Void, (Game &game, Ptr<u32> self, u32 se
     func_08A447A0(game, self, second);
 }
 
-GT_FUNCTION(0x08A44C28u, func_08A44C28, Word, (Game &game, Ptr<mBlob> out, Ptr<Object_08A44C28_1> source)) {
+GT_FUNCTION(0x08A44C28u, mBlob_to_string, Word, (Game &game, Ptr<mBlob> out, Ptr<Object_08A44C28_1> source)) {
     GT_FRAME(0x20u);
     const u32 handle = source->f14;
     if (handle == 0u) out->f0 = pointer_cast<Object_0880D054_2>(&g_08D74FDC);
@@ -259,7 +259,7 @@ GT_FUNCTION(0x08A4509Cu, func_08A4509C, Word, (Game &game, u32 out)) {
     return gt_core_holder_destroy(game, &made);
 }
 
-GT_FUNCTION(0x08A45110u, func_08A45110, Word, (Game &game, Ptr<mBlob> self)) {
+GT_FUNCTION(0x08A45110u, mBlob_destroy, Word, (Game &game, Ptr<mBlob> self)) {
     self->f0 = pointer_cast<Object_0880D054_2>(methods_08CBE340);
     {
         GT_FRAME(0x10u);
@@ -268,8 +268,8 @@ GT_FUNCTION(0x08A45110u, func_08A45110, Word, (Game &game, Ptr<mBlob> self)) {
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-// func_08A45144(this): deleting destructor — vtable 0x08CBE340, func_08A4455C, base SlotObject_destroy, 32 bytes.
-GT_FUNCTION(0x08A45144u, func_08A45144, Void, (Game &game, Ptr<mBlob> self)) {
+// mBlob_destroy_and_free(this): deleting destructor — vtable 0x08CBE340, func_08A4455C, base SlotObject_destroy, 32 bytes.
+GT_FUNCTION(0x08A45144u, mBlob_destroy_and_free, Void, (Game &game, Ptr<mBlob> self)) {
     self->f0 = pointer_cast<Object_0880D054_2>(methods_08CBE340);
     {
         GT_FRAME(0x10u);

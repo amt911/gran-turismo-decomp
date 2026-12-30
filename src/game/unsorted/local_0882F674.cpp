@@ -58,24 +58,24 @@ GT_FUNCTION(0x0882FCF4u, MOrganizer_inSession, Word, (Game &game, u32 destinatio
 // 0x0882FD88: convert 0x0885EBFC.
 // 0x08833AFC: convert 0x08862A90.
 // 0x08839204: create 0x08838FBC, lookup 0x08838DC4, convert 0x08931784, insert 0x08A85B1C, text 0x08C9BBF8.
-GT_FUNCTION(0x08839204u, func_08839204, Word, (Game &game, u32 destination, u32 key_source)) {
+GT_FUNCTION(0x08839204u, mRaceSpec_entry_num, Word, (Game &game, u32 destination, u32 key_source)) {
     return insert_converted(game, destination, key_source, {0x08838FBCu, 0x08838DC4u, 0x08931784u, 0x08A85B1Cu, text_08C9BBF8});
 }
 
 // 0x08839298: convert 0x0893205C.
-GT_FUNCTION(0x08839298u, func_08839298, Word, (Game &game, u32 destination, u32 key_source)) {
+GT_FUNCTION(0x08839298u, mRaceSpec_registerd_num, Word, (Game &game, u32 destination, u32 key_source)) {
     return insert_converted(game, destination, key_source, {0x08838FBCu, 0x08838DC4u, 0x0893205Cu, 0x08A85B1Cu, text_08C9BBF8});
 }
 
 // 0x08839440: convert 0x08931790.
 // 0x088394D4: convert 0x0893170C.
-GT_FUNCTION(0x088394D4u, func_088394D4, Word, (Game &game, u32 destination, u32 key_source)) {
+GT_FUNCTION(0x088394D4u, mRaceSpec_penalty_level, Word, (Game &game, u32 destination, u32 key_source)) {
     return insert_converted(game, destination, key_source, {0x08838FBCu, 0x08838DC4u, 0x0893170Cu, 0x08A85B1Cu, text_08C9BBF8});
 }
 
 // 0x08839568: convert 0x089318B8.
 // 0x088395FC: convert 0x089318C4.
-GT_FUNCTION(0x088395FCu, func_088395FC, Word, (Game &game, u32 destination, u32 key_source)) {
+GT_FUNCTION(0x088395FCu, mRaceSpec_weight_limit, Word, (Game &game, u32 destination, u32 key_source)) {
     return insert_converted(game, destination, key_source, {0x08838FBCu, 0x08838DC4u, 0x089318C4u, 0x08A85B1Cu, text_08C9BBF8});
 }
 
@@ -85,7 +85,7 @@ GT_FUNCTION(0x088398D4u, MRaceSpec_getInitialSlotID, Word, (Game &game, u32 dest
 }
 
 // 0x08841C70: create 0x088418B4, lookup 0x0884177C, convert 0x0888EB90, insert 0x08A5FA8C, text 0x08C9C584.
-GT_FUNCTION(0x08841C70u, func_08841C70, Word, (Game &game, u32 destination, u32 key_source)) {
+GT_FUNCTION(0x08841C70u, mReplayInfo_buffer_size, Word, (Game &game, u32 destination, u32 key_source)) {
     return insert_converted(game, destination, key_source, {0x088418B4u, 0x0884177Cu, 0x0888EB90u, 0x08A5FA8Cu, text_08C9C584});
 }
 

@@ -49,9 +49,9 @@ using namespace st_08825C00;
 
 // Calls 0x08A0F560(target, source); when source is not null, copies its float +0x84 and bytes +0x80, +0x81 into the target
 // and clears the target's word +0x78.
-GT_FUNCTION(0x08835168u, func_08835168, Void, (Game &game, Ptr<mRaceFadeActor> target, Ptr<Object_08835168_1> source)) {
+GT_FUNCTION(0x08835168u, mRaceFadeActor_copy_from, Void, (Game &game, Ptr<mRaceFadeActor> target, Ptr<Object_08835168_1> source)) {
     GT_FRAME(0x10u);
-    func_08A0F560(game, pointer_cast<mActor>(target), source);
+    mActor_copy_from(game, pointer_cast<mActor>(target), source);
     if (source == 0u) return;
     const float value = float_at(game, source + 0x84u);
     const u32 byte_80 = u8_at(game, source + 0x80u);

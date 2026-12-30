@@ -25,7 +25,7 @@ using namespace structured;
 using namespace st_08A1D904;
 
 // Tail call to 0x08A1D728 with a0 = the word at 0x08CF6460; no arguments of its own.
-GT_FUNCTION(0x08A1D904u, func_08A1D904, Word, (Game &game)) {
+GT_FUNCTION(0x08A1D904u, mSaveDataUtilPSP_fill_class, Word, (Game &game)) {
     return func_08A1D728(game, g_08CF6460);
 }
 
@@ -36,11 +36,11 @@ GT_FUNCTION(0x08A1EC0Cu, MAX_LAPTIME1000_ClearFontCache, Word, (Game &game)) {
 
 // Tail call to 0x08A20AE4 with a0 = 1, a1 = 0xFFFF; takes no arguments.
 GT_FUNCTION(0x08A20B34u, func_08A20B34, Word, (Game &game)) {
-    return func_08A20AE4(game, 1u, 0xFFFFu);
+    return mStreamPlayer_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08A21054 with a0 = the word at 0x08CF6484; no arguments of its own.
-GT_FUNCTION(0x08A211B0u, func_08A211B0, Word, (Game &game)) {
+GT_FUNCTION(0x08A211B0u, mStreamPlayer_fill_class, Word, (Game &game)) {
     return func_08A21054(game, g_08CF6484);
 }
 
@@ -58,27 +58,27 @@ GT_FUNCTION(0x08A21550u, func_08A21550, Void, (Game &game, Ptr<mSoundEffect> sel
 
 // Tail call to 0x08A21634 with a0 = 1, a1 = 0xFFFF; takes no arguments.
 GT_FUNCTION(0x08A21684u, func_08A21684, Word, (Game &game)) {
-    return func_08A21634(game, 1u, 0xFFFFu);
+    return mSoundEffect_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08A21AF8 with a0 = the word at 0x08CF64A0; no arguments of its own.
-GT_FUNCTION(0x08A21C3Cu, func_08A21C3C, Word, (Game &game)) {
+GT_FUNCTION(0x08A21C3Cu, mSoundEffect_fill_class, Word, (Game &game)) {
     return func_08A21AF8(game, g_08CF64A0);
 }
 
 // Tail call to 0x08A21EE4 with a0 = 1, a1 = 0xFFFF; takes no arguments.
 GT_FUNCTION(0x08A21F78u, func_08A21F78, Void, (Game &game)) {
-    func_08A21EE4(game, 1u, 0xFFFFu);
+    mSoundContext_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08A22E38 with a0 = the word at 0x08CF64BC; no arguments of its own.
-GT_FUNCTION(0x08A2310Cu, func_08A2310C, Word, (Game &game)) {
+GT_FUNCTION(0x08A2310Cu, mSoundContext_fill_class, Word, (Game &game)) {
     return func_08A22E38(game, g_08CF64BC);
 }
 
 // Tail call to 0x08A239C0 with a0 = 1, a1 = 0xFFFF; takes no arguments.
 GT_FUNCTION(0x08A23A10u, func_08A23A10, Word, (Game &game)) {
-    return func_08A239C0(game, 1u, 0xFFFFu);
+    return mEngineSound_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

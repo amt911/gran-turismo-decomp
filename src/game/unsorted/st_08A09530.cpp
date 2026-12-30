@@ -220,7 +220,7 @@ GT_FUNCTION(0x08A0BC44u, func_08A0BC44, Word, (Game &game, u32, u32 source, u32 
 
 // Destructor of the object in a0: releases the weak owner (+0x74) and the holders at +0x70..+0x64, runs the base
 // destructor 0x089BBAC8 and frees the 0x78-byte block.
-GT_FUNCTION(0x08A102D8u, func_08A102D8, Void, (Game &game, Ptr<mActor> self)) {
+GT_FUNCTION(0x08A102D8u, mActor_destroy_and_free, Void, (Game &game, Ptr<mActor> self)) {
     {
         GT_FRAME(0x10u);
         const u32 owner = word(game, self + 0x74u);
@@ -238,7 +238,7 @@ GT_FUNCTION(0x08A102D8u, func_08A102D8, Void, (Game &game, Ptr<mActor> self)) {
 
 // (out, source, mode, args). Mode 0: puts a bool object made from bit 19 of the source object's +0x60 into the holder `out`.
 // Mode 1: asks args[0] (virtual +0x30) and calls virtual +0x1B4 (yes) or +0x1B0 (no) of the source object.
-GT_FUNCTION(0x08A10468u, func_08A10468, Word, (Game &game, u32 out, Ptr<Object_08969500_3> source, u32 mode, Ptr<Object_08A10468_3> args)) {
+GT_FUNCTION(0x08A10468u, mActor_pause, Word, (Game &game, u32 out, Ptr<Object_08969500_3> source, u32 mode, Ptr<Object_08A10468_3> args)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, holder, 8u);

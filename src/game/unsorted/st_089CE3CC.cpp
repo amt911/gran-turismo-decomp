@@ -147,7 +147,7 @@ GT_FUNCTION(0x089CF584u, func_089CF584, Void, (Game &game, Ptr<u32> object, Ptr<
 
 // Takes the object of the local holder 089CD62C fills. Kind (a2) 0: assigns a text made from it to the holder a0. Kind 1:
 // the object behind *a3 writes a string (virtual +0xC) that 089CD344 stores in it. Other kinds do nothing.
-GT_FUNCTION(0x089D0BE0u, func_089D0BE0, Word, (Game &game, u32 out, u32 target_handle, u32 kind, Ptr<Object_089D0BE0_3> source)) {
+GT_FUNCTION(0x089D0BE0u, mListBox_magnify_type_name, Word, (Game &game, u32 out, u32 target_handle, u32 kind, Ptr<Object_089D0BE0_3> source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, holder, 0x10u);
     func_089CD62C(game, address_of(holder), target_handle);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x089D0BE0u, func_089D0BE0, Word, (Game &game, u32 out, u32 target_h
 
 // Property accessor on the object 089CD62C supplies. Mode (a2) 0: reads it into the holder a0. Mode 1: stores the value
 // built from a3. Other modes only answer 1.
-GT_FUNCTION(0x089D30D4u, func_089D30D4, Word, (Game &game, u32 out, u32 target_handle, u32 mode, Ptr<u32> source)) {
+GT_FUNCTION(0x089D30D4u, mListBox_focus_notify, Word, (Game &game, u32 out, u32 target_handle, u32 mode, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 4u);
     if (mode == 0u) {

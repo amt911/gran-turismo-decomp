@@ -50,7 +50,7 @@ static u32 race_attribute(Game &game, u32 output, u32 self_handle, u32 count, u3
 } // namespace
 
 // Integer attribute of the object of `self_handle`: with `count` zero gives it to `output`, otherwise sets it from `holder`.
-GT_FUNCTION(0x08845BA8u, func_08845BA8, Word, (Game &game, u32 output, u32 self_handle, u32 count, u32 holder)) {
+GT_FUNCTION(0x08845BA8u, mGameCondition_game_mode, Word, (Game &game, u32 output, u32 self_handle, u32 count, u32 holder)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(count == 0u ? 8u : 0u);
     func_088458D0(game, temporary, self_handle);

@@ -64,22 +64,22 @@ GT_FUNCTION(0x0898D52Cu, func_0898D52C, Void, (Game &game, u32 out)) {
     gt_core_holder_destroy(game, &local_4);
 }
 
-GT_FUNCTION(0x0898D810u, func_0898D810, Word, (Game &game)) {
+GT_FUNCTION(0x0898D810u, mTextBoxFace_the_class, Word, (Game &game)) {
     return g_08CF4370;
 }
 
 GT_FUNCTION(0x0898D81Cu, func_0898D81C, Word, (Game &game)) {
-    return func_0898D810(game);
+    return mTextBoxFace_the_class(game);
 }
 
-GT_FUNCTION(0x0898D824u, func_0898D824, Word, (Game &game)) {
+GT_FUNCTION(0x0898D824u, mTextBoxFace_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF4370 = result;
     return result;
 }
 
-GT_FUNCTION(0x0898D848u, func_0898D848, Word, (Game &game)) {
+GT_FUNCTION(0x0898D848u, mTextBoxFace_forget_class, Word, (Game &game)) {
     g_08CF4370 = 0u;
     return ((data_08CFC370) & 0xFFFF0000u);
 }
@@ -278,7 +278,7 @@ GT_FUNCTION(0x0898E358u, MTextBoxFace_scroll, Word, (Game &game, u32 out, u32 so
     return gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x0898E41Cu, func_0898E41C, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x0898E41Cu, mTextBoxFace_pipe, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     func_0898E170(game, address_of(local_0), source);
@@ -292,7 +292,7 @@ GT_FUNCTION(0x0898E41Cu, func_0898E41C, Word, (Game &game, u32 destination, u32 
 // 0x0898F454 (a0 = the output string, key unused, a2 = a count, a3 = pointer to the source object): the 0x08981620 shape, but
 // the looked-up object's field block sits at +0x130 (the flag byte at +0x1F4, the floats at +0x1EC and +0x170), so it is
 // written out instead of going through update_float_field.
-GT_FUNCTION(0x0898F454u, func_0898F454, Word, (Game &game, u32 out, u32 key, u32 count, Ptr<Object_0898F454_3> source)) {
+GT_FUNCTION(0x0898F454u, mTextBoxFace_scale_x, Word, (Game &game, u32 out, u32 key, u32 count, Ptr<Object_0898F454_3> source)) {
     GT_FRAME(0x20u);
     if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 0u);

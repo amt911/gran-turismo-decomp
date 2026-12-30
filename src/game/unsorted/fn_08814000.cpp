@@ -153,7 +153,7 @@ GT_FUNCTION(0x088175B8u, func_088175B8, Word, (Game &game, Ptr<Object_088175B8> 
     return func_08820C98(game, host);
 }
 
-GT_FUNCTION(0x08817918u, func_08817918, Word, (Game &game)) {
+GT_FUNCTION(0x08817918u, mCalendar_the_class, Word, (Game &game)) {
     return g_08CE2A94;
 }
 
@@ -181,20 +181,20 @@ GT_FUNCTION(0x08817A0Cu, Calendar_incDate, Word, (Game &game, Ptr<Object_08817A0
     return counter;
 }
 
-GT_FUNCTION(0x08817A1Cu, func_08817A1C, Word, (Game &game)) {
+GT_FUNCTION(0x08817A1Cu, mCalendar_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CE2A94 = result;
     return result;
 }
 
-GT_FUNCTION(0x08817A40u, func_08817A40, Word, (Game &game)) {
+GT_FUNCTION(0x08817A40u, mCalendar_forget_class, Word, (Game &game)) {
     g_08CE2A94 = 0u;
     return ((data_08CEAA94) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x08817A4Cu, func_08817A4C, Word, (Game &game)) {
-    return func_08817918(game);
+    return mCalendar_the_class(game);
 }
 
 GT_FUNCTION(0x08817A54u, func_08817A54, Word, (Game &game, Ptr<Object_08817A54> self)) {

@@ -251,7 +251,7 @@ GT_FUNCTION(0x0881A708u, func_0881A708, Word, (Game &game, Ptr<u32> self, u32 ar
     return Holder_copy(game, self, frame.at(0u));
 }
 
-GT_FUNCTION(0x0881A768u, func_0881A768, Word, (Game &game)) {
+GT_FUNCTION(0x0881A768u, mCarCollection_the_class, Word, (Game &game)) {
     return g_08CE2AC0;
 }
 
@@ -331,20 +331,20 @@ GT_FUNCTION(0x0881AF28u, CarCollection_get_favorite_size, Word, (Game &)) {
     return 0x1Eu;
 }
 
-GT_FUNCTION(0x0881B030u, func_0881B030, Word, (Game &game)) {
+GT_FUNCTION(0x0881B030u, mCarCollection_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CE2AC0 = result;
     return result;
 }
 
-GT_FUNCTION(0x0881B054u, func_0881B054, Word, (Game &game)) {
+GT_FUNCTION(0x0881B054u, mCarCollection_forget_class, Word, (Game &game)) {
     g_08CE2AC0 = 0u;
     return ((data_08CEAAC0) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x0881B060u, func_0881B060, Word, (Game &game)) {
-    return func_0881A768(game);
+    return mCarCollection_the_class(game);
 }
 
 GT_FUNCTION(0x0881B068u, func_0881B068, Word, (Game &game, Ptr<Object_0881B068> self)) {
@@ -355,7 +355,7 @@ GT_FUNCTION(0x0881B070u, func_0881B070, Word, (Game &game)) {
     return g_08CDF7C4;
 }
 
-GT_FUNCTION(0x0881B07Cu, func_0881B07C, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x0881B07Cu, mCarCollection_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -478,10 +478,10 @@ GT_FUNCTION(0x0881BF5Cu, func_0881BF5C, Word, (Game &game, Ptr<s32> owner, u32 m
     const auto is_a = [&](u32 object, u32 type) { return gt_game_isInstanceOf(game, object, type) != 0u; };
 
     u32 object = checked_object(args);
-    bool direct = is_a(object, func_08A5D70C(game));
+    bool direct = is_a(object, hULong_the_class(game));
     if (!direct) {
         object = checked_object(args);
-        direct = is_a(object, func_08A82A5C(game));
+        direct = is_a(object, hLong_the_class(game));
     }
     if (direct) {
         object = checked_object(args);
@@ -491,10 +491,10 @@ GT_FUNCTION(0x0881BF5Cu, func_0881BF5C, Word, (Game &game, Ptr<s32> owner, u32 m
         return finish();
     }
     object = checked_object(args);
-    bool indexed = is_a(object, func_08A85448(game));
+    bool indexed = is_a(object, hInt_the_class(game));
     if (!indexed) {
         object = checked_object(args);
-        indexed = is_a(object, func_08A5F374(game));
+        indexed = is_a(object, hUInt_the_class(game));
     }
     if (indexed) {
         object = checked_object(args);
@@ -512,7 +512,7 @@ GT_FUNCTION(0x0881BF5Cu, func_0881BF5C, Word, (Game &game, Ptr<s32> owner, u32 m
         return finish();
     }
     object = checked_object(args);
-    if (is_a(object, func_08854634(game))) {
+    if (is_a(object, mCarParameter_the_class(game))) {
         GT_LOCAL(u32, holder, 0u);
         func_088547C4(game, &holder, args);
         const Ptr<Object_0881B068> inner = holder;

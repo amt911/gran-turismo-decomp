@@ -37,7 +37,7 @@ GT_FUNCTION(0x089D5970u, func_089D5970, Word, (Game &game, Ptr<Object_08808D54> 
             String_free_block(game, text);
         }
     }
-    const Ptr<Object_08808D54> found = func_089D5B30(game);
+    const Ptr<Object_08808D54> found = mKeyEvent_the_class(game);
     if (found != 0u) gt_core_object_retain_weak(game, found);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x089DA210u, func_089DA210, Word, (Game &game, Ptr<Object_089DA210> 
 
 // Formats or parses the value at +0xE8 of the object 0x089DB3B4 builds in the frame: a0 result string, a2 mode (0: format the
 // number into a0; 1: parse object a3's slot-0xC string into +0xE8). Returns 0x08A5B9EC's result.
-GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 target_handle, u32 mode, Ptr<Object_089DC10C_3> holder)) {
+GT_FUNCTION(0x089DC10Cu, mImageShape_prim_mode, Word, (Game &game, u32 result, u32 target_handle, u32 mode, Ptr<Object_089DC10C_3> holder)) {
     constexpr u32 kEmptyString = &g_08D74FD0;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_4, 4u);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x089DC10Cu, func_089DC10C, Word, (Game &game, u32 result, u32 targe
 
 // Mode a2 0 passes the object 0x089DB3B4 builds in the frame to 0x089DDCC4 with the output slot sp, copies the slot into a0
 // (08A5BAD8) when a0 is not the slot and releases it; mode 1 passes the object and a3 to 0x089DEBD4. Releases the object.
-GT_FUNCTION(0x089DF050u, func_089DF050, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_089DCE68_1> arg)) {
+GT_FUNCTION(0x089DF050u, mImageShape_vertex, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_089DCE68_1> arg)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, object_slot, 4u);

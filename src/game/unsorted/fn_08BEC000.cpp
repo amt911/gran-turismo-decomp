@@ -331,11 +331,11 @@ GT_FUNCTION(0x08BECBFCu, func_08BECBFC, DoubleWord, (Game &game, Ptr<Object_08BE
 }
 
 GT_FUNCTION(0x08BECC44u, func_08BECC44, Void, (Game &game, u32 self)) {
-    func_08974E28(game, self + 0xFFFFFFC8u);
+    mVectorInterpolator_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BECC4Cu, func_08BECC4C, Word, (Game &game, u32 self)) {
-    return func_08974E9C(game, self + 0xFFFFFFC8u);
+    return mVectorInterpolator_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BECD5Cu, func_08BECD5C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08BECD5C_2> source)) {
@@ -625,32 +625,32 @@ GT_FUNCTION(0x08BED92Cu, func_08BED92C, Void, (Game &game, Ptr<Object_08BE9A88> 
 }
 
 GT_FUNCTION(0x08BEDC58u, func_08BEDC58, Word, (Game &game, u32 self)) {
-    return func_08976B80(game, self + 0xFFFFFFC8u);
+    return mVScrollbar_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BEDC60u, func_08BEDC60, Void, (Game &game, u32 self)) {
-    func_08976B9C(game, self + 0xFFFFFFC8u);
+    mVScrollbar_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BEDC68u, func_08BEDC68, Word, (Game &game, u32 self)) {
-    return func_089770A4(game, self + 0xFFFFFFC8u);
+    return mVBox_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BEDC70u, func_08BEDC70, Void, (Game &game, u32 self)) {
-    func_089770C0(game, self + 0xFFFFFFC8u);
+    mVBox_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BEDC78u, func_08BEDC78, Word, (Game &)) {
+GT_FUNCTION(0x08BEDC78u, hTextWriter_empty_text, Word, (Game &)) {
     return table_08C8BDBC;
 }
 
-GT_FUNCTION(0x08BEDC84u, func_08BEDC84, Word, (Game &)) {
+GT_FUNCTION(0x08BEDC84u, hTextWriter_object_size, Word, (Game &)) {
     return 28u;
 }
 
-GT_FUNCTION(0x08BEDC8Cu, func_08BEDC8C, Word, (Game &game, Ptr<hTextWriter> self)) {
+GT_FUNCTION(0x08BEDC8Cu, hTextWriter_get_class, Word, (Game &game, Ptr<hTextWriter> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_08A68CD4(game);
+    if (value == 0u) return hTextWriter_the_class(game);
     return value;
 }
 
@@ -1029,7 +1029,7 @@ GT_FUNCTION(0x08BEEE28u, func_08BEEE28, Void, (Game &game, Ptr<Object_089613A8> 
 }
 
 GT_FUNCTION(0x08BEEEC8u, func_08BEEEC8, Void, (Game &game, u32 self)) {
-    func_0897EA6C(game, self + 0xFFFFFFC8u);
+    mToolTipFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
 // func_08BEEF60(p, q): swaps the words *p and *q (two string data pointers) after resetting a negative count (word +8 of data - 12) to 0 in each; v0
@@ -1070,7 +1070,7 @@ GT_FUNCTION(0x08BEF020u, func_08BEF020, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08BEF028u, func_08BEF028, Word, (Game &game, u32 self)) {
-    return func_0898325C(game, self + 0xFFFFFFC8u);
+    return mToolTipFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08BEF030u, func_08BEF030, Word, (Game &game, Ptr<Object_08BE8DE8> node)) {

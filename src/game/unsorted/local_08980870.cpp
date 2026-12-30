@@ -47,17 +47,17 @@ u32 bool_property(Game &game, u32 out, u32 source, u32 mode, u32 holder, void (*
 } // namespace
 
 // Bool property at object byte 0x124 / record 0xF0: read into `out` (mode 0) or set from `holder` (mode 1).
-GT_FUNCTION(0x08980870u, func_08980870, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x08980870u, mToolTipFace_proportional, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
     return bool_property(game, out, source, mode, holder, func_0897E844, 0x124u, 0xF0u);
 }
 
 // Bool property at object byte 0x124 / record 0xF0: read into `out` (mode 0) or set from `holder` (mode 1).
-GT_FUNCTION(0x0898B690u, func_0898B690, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x0898B690u, mTextFace_proportional, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
     return bool_property(game, out, source, mode, holder, func_089896CC, 0x124u, 0xF0u);
 }
 
 // Bool property at object byte 0x164 / record 0x130: read into `out` (mode 0) or set from `holder` (mode 1).
-GT_FUNCTION(0x0898E6A4u, func_0898E6A4, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x0898E6A4u, mTextBoxFace_proportional, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
     return bool_property(game, out, source, mode, holder, func_0898E170, 0x164u, 0x130u);
 }
 

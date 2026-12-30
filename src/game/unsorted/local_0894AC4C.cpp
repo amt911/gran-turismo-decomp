@@ -118,7 +118,7 @@ GT_FUNCTION(0x0894AC4Cu, func_0894AC4C, Void, (Game &game, Ptr<Car> self)) {
     target->speed = next;
 }
 
-GT_FUNCTION(0x089F3F30u, func_089F3F30, Word, (Game &game, Ptr<Object_089E1C90> self)) {
+GT_FUNCTION(0x089F3F30u, mFrameImageFace_destroy, Word, (Game &game, Ptr<Object_089E1C90> self)) {
     return destroy_object_with_members(game, self);
 }
 

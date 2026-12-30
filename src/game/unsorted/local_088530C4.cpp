@@ -12,7 +12,7 @@ using namespace structured;
 
 namespace {
 
-// func_088530C4 only: the accessor above with source kept. The original never writes source before its calls, so every call that
+// mCarParameter_Gear2nd only: the accessor above with source kept. The original never writes source before its calls, so every call that
 // sets no source passes the entry value; the read path loads source = word(sp) in the delay slot of the beq, before the second
 // assign and the final release. The shared helper above leaves source out and is used by the other accessors.
 u32 attribute_accessor_keep_a1(Game &game, u32 text, u32 source, u32 count, u32 holder, u32 field) {
@@ -49,7 +49,7 @@ u32 attribute_accessor_keep_a1(Game &game, u32 text, u32 source, u32 count, u32 
 
 } // namespace
 
-GT_FUNCTION(0x088530C4u, func_088530C4, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_088530C4_3> holder)) {
+GT_FUNCTION(0x088530C4u, mCarParameter_Gear2nd, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_088530C4_3> holder)) {
     return attribute_accessor_keep_a1(game, text, source, count, holder, 0x10Cu);
 }
 

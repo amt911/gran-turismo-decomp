@@ -69,7 +69,7 @@ GT_FUNCTION(0x089B4E2Cu, func_089B4E2C, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 data = word(game, frame.at(4u));
     release_text_068(game.rt, game.ctx, data, frame.at(0u));
 
-    const Ptr<Object_08808D54> found = func_089DF9E4(game);
+    const Ptr<Object_08808D54> found = mImageFace_the_class(game);
     if (found != 0u) gt_core_object_retain_weak(game, found);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x089B4E2Cu, func_089B4E2C, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Static registration: only for (1, 0xFFFF). Registers two classes and two constant pairs; other arguments do nothing.
-GT_FUNCTION(0x089B5A3Cu, func_089B5A3C, Word, (Game &game, u32 initialize, u32 priority)) {
+GT_FUNCTION(0x089B5A3Cu, mOptionMenu_enlist_class, Word, (Game &game, u32 initialize, u32 priority)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08BFDF00_2, local_0, 0u);
     GT_LOCAL(Object_08BFDF00_2, local_8, 8u);

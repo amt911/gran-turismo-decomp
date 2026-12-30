@@ -46,7 +46,7 @@ GT_FUNCTION(0x089C151Cu, MMovieFace_load, Void, (Game &game, u32, u32 receiver, 
 
 // Jumps to 0x089C17B4 with (1, 0xFFFF).
 GT_FUNCTION(0x089C19DCu, func_089C19DC, Word, (Game &game)) {
-    return func_089C17B4(game, 1u, 0xFFFFu);
+    return mMoveActor_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x089C1A1C on the object (a0) with its field at +0x90 and the float at +0xA0.
@@ -65,17 +65,17 @@ GT_FUNCTION(0x089C2CA8u, func_089C2CA8, Word, (Game &game, Ptr<mMoveActor> objec
 }
 
 // Jumps to 0x089C2D2C with the global object at 0x08CF4DA4.
-GT_FUNCTION(0x089C2FA0u, func_089C2FA0, Word, (Game &game)) {
+GT_FUNCTION(0x089C2FA0u, mMoveActor_fill_class, Word, (Game &game)) {
     return func_089C2D2C(game, g_08CF4DA4);
 }
 
 // Jumps to 0x089C3754 with (1, 0xFFFF).
 GT_FUNCTION(0x089C37A4u, func_089C37A4, Word, (Game &game)) {
-    return func_089C3754(game, 1u, 0xFFFFu);
+    return mMotionEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Jumps to 0x089C37B0 with the global object at 0x08CF4E40.
-GT_FUNCTION(0x089C38B0u, func_089C38B0, Word, (Game &game)) {
+GT_FUNCTION(0x089C38B0u, mMotionEvent_fill_class, Word, (Game &game)) {
     return func_089C37B0(game, g_08CF4E40);
 }
 

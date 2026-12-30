@@ -22,11 +22,19 @@ So this goes first: it is exact and needs no model. The shapes and the places of
 
 ## Tasks
 
-- [ ] 1. `Program.calls` forgets the registers that a call or an instruction it does not follow may change. `tools.classes --check` still gives the 199.
-- [ ] 2. `tools/registered.py`: attributes and methods with their class, from the function that registers them. Tests with a small program made by hand.
-- [ ] 3. The roles: `make_class`, `fill_class`, `forget_class`, `enlist_class`, `the_class`, `get_class`.
-- [ ] 4. Write them, `tools.names --write`, `same_code` over all the sources, docs, verdict.
+- [x] 1. `Program.calls` forgets the registers that a call or an instruction it does not follow may change. `tools.classes --check` still gives the 199.
+- [x] 2. `tools/registered.py`: attributes and methods with their class, from the function that registers them. Tests with a small program made by hand.
+- [x] 3. The roles: `make_class`, `fill_class`, `forget_class`, `enlist_class`, `the_class`, `get_class`.
+- [x] 4. The places of the method tables that all the classes have from `hObject`: `config/class_places.tsv` says what each one is for (30 places). Added while doing it: the size of the object, place 14, is the registered one in the
+  199 classes, so these places can be told exactly. The places that only the windows, the actors and so on have are for the next part.
+- [x] 5. Write them, `tools.names --write`, `same_code` over all the sources, docs, verdict.
 
 ## Review focus
 
 - A handler that two classes register. - An attribute and a method with the same name in one class. - A text that is a word of C++ (`default`, `delete`). - A register left over from the call before. - A second run changes nothing.
+
+## Result
+
+- 2,792 names: 444 of the game and 2,348 of ours, all with the class of the game in front. With the ones of before, 4,667 of the 36,009 functions have a name.
+- Left without a name: 354 of the 1,882 calls that register, whose text or function the code does not say for certain (many of those functions are in the older tables), and places 08, 18, 20, 64 and 8C to 98, which are not clear.
+- `tools.same_code` said `different` for 22 functions first: a table inside a function has the name of the function in its symbol. Corrected with a test.

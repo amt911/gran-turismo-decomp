@@ -162,7 +162,7 @@ GT_FUNCTION(0x08A21818u, func_08A21818, Void, (Game &game, Ptr<u32> out, u32 sou
 }
 
 // Static initialiser (mode 1, priority 0xFFFF): builds the table at 0x08CF64A8 with 0x08A92114 and runs 0x08B2095C on two more.
-GT_FUNCTION(0x08A21EE4u, func_08A21EE4, Void, (Game &game, u32 mode, u32 priority)) {
+GT_FUNCTION(0x08A21EE4u, mSoundContext_enlist_class, Void, (Game &game, u32 mode, u32 priority)) {
     {
         GT_FRAME(0x10u);
         if (mode != 1u) {
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A23E9Cu, func_08A23E9C, Word, (Game &game, Ptr<Object_0881C378> 
 }
 
 // Destructor of `self` (same code as 0x08A23E9C): releases its helper, then tail calls 0x08A780B0.
-GT_FUNCTION(0x08A23F00u, func_08A23F00, Word, (Game &game, Ptr<mEngineSound> self)) {
+GT_FUNCTION(0x08A23F00u, mEngineSound_destroy, Word, (Game &game, Ptr<mEngineSound> self)) {
     {
         GT_FRAME(0x10u);
         release_helper_581(game.rt, game.ctx, self);
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08A23F00u, func_08A23F00, Word, (Game &game, Ptr<mEngineSound> sel
 }
 
 // Deleting destructor of `self`: releases its helper, runs 0x08A780B0 and frees the 0x1C bytes through 0x08A5BC54.
-GT_FUNCTION(0x08A23F64u, func_08A23F64, Void, (Game &game, Ptr<mEngineSound> self)) {
+GT_FUNCTION(0x08A23F64u, mEngineSound_destroy_and_free, Void, (Game &game, Ptr<mEngineSound> self)) {
     {
         GT_FRAME(0x10u);
         release_helper_581(game.rt, game.ctx, self);

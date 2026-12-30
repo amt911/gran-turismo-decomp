@@ -72,7 +72,7 @@ u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
         if (static_cast<s32>(cleanup) <= 0) String_free_block(game, block);
     }
 
-    const u32 replacement = func_08A76A94(game);
+    const u32 replacement = hObject_the_class(game);
     if (replacement != 0u) gt_core_object_retain_weak(game, replacement);
 
     const u32 previous = word(game, owner + 0x38u);

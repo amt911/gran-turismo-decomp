@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A04354u, MColorObject_interpolate, Void, (Game &game, u32 result
 
 // Script accessor: mode 0 assigns to `result` an integer object with the field +0x30 of the object behind `source`; mode 1
 // turns the value that (*value_holder) answers (virtual +0x3C) into an object and copies it to that field's block at +0x20.
-GT_FUNCTION(0x08A04704u, func_08A04704, Word, (Game &game, u32 result, u32 source, u32 mode, Ptr<Object_08A04704_3> value_holder)) {
+GT_FUNCTION(0x08A04704u, mColorObject_color_index, Word, (Game &game, u32 result, u32 source, u32 mode, Ptr<Object_08A04704_3> value_holder)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, holder, 0xCu);
     func_08A03E58(game, &holder, source);
@@ -153,12 +153,12 @@ GT_FUNCTION(0x08A04704u, func_08A04704, Word, (Game &game, u32 result, u32 sourc
 }
 
 // Script accessor (result, source, mode, value): mode 0 reads through 0x08A04FB4, mode 1 writes through 0x08A05490.
-GT_FUNCTION(0x08A05528u, func_08A05528, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value)) {
+GT_FUNCTION(0x08A05528u, mColorInterpolator_start_value, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value)) {
     return access_property_082(game, result, source, mode, value, 0x08A04FB4u, 0x08A05490u);
 }
 
 // Script accessor (result, source, mode, value): mode 0 reads through 0x08A04FD0, mode 1 writes through 0x08A05640.
-GT_FUNCTION(0x08A056D8u, func_08A056D8, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value)) {
+GT_FUNCTION(0x08A056D8u, mColorInterpolator_end_value, Word, (Game &game, u32 result, u32 source, u32 mode, u32 value)) {
     return access_property_082(game, result, source, mode, value, 0x08A04FD0u, 0x08A05640u);
 }
 
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08A06244u, func_08A06244, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, name, text_08CA8EB0, frame.at(1u));
     call_address(game, set_name, {self, name});
     release_string_082(game.rt, game.ctx, word(game, name), frame.at(0u));
-    const Ptr<Object_08808D54> parent = func_089D8374(game);
+    const Ptr<Object_08808D54> parent = mInterpolator_the_class(game);
     if (parent != 0u) gt_core_object_retain_weak(game, parent);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -302,7 +302,7 @@ GT_FUNCTION(0x08A082A8u, MColorFace_setAlpha, Void, (Game &game, u32, u32 source
 
 // Script accessor (result, source, mode, value) of the 2-bit field at bits 6-7 of +0x1A0: mode 0 reads it as an integer
 // object, mode 1 writes it from (*value).
-GT_FUNCTION(0x08A085B0u, func_08A085B0, Word, (Game &game, u32 result, u32 source, u32 mode, Ptr<Object_08A085B0_3> value)) {
+GT_FUNCTION(0x08A085B0u, mColorFace_blend_func, Word, (Game &game, u32 result, u32 source, u32 mode, Ptr<Object_08A085B0_3> value)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, holder, 4u);
