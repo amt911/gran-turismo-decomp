@@ -5070,3 +5070,12 @@ the call that is reached is known, and a C++ exception (`JumpedOut`) ends the on
 Three mistakes of the old scheduler that the new tests showed, none of them seen in the game: a thread suspended by another one while it slept for a time stopped the program with "deadlock" if it
 was the first to wake; a thread that waited for a semaphore could be woken by `sceKernelWakeupThread`; and a case of the harness that went on for real gave back the return address
 of another case that had begun inside it.
+
+### A system call that gives the turn must leave `pc` at who called (2026-12-30)
+
+The stub of a system call in the recompiled code goes back to who called only when no other thread had the turn during the answer: with the old scheduler a changed thread meant that the registers
+were another thread's. With a C++ stack for each thread the answer comes back to its own thread, the stub saw a changed turn, left `pc` where it was and asked again: `sceKernelStartThread` twice, then
+"PSP scheduler deadlock while waiting for sleep". Only `--decomp off` and `--decomp diff` go through those stubs, so eight equal routes with `--decomp on` did not show it and every route of the gate
+did. The answers by number (`go_back` in `host/platform/by_number.cpp`) set `pc` themselves now. With the original functions the clock may be some counts of calls away from the old scheduler's (the
+first time 64 µs, at the 15th turn): the recompiled code leaves its calls one by one after a changed turn. With `--decomp on` 46,783 turns are the same.
+**Rule:** a change of the scheduler or of the system calls is tried in the three modes before its verdict.
