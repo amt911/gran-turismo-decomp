@@ -5019,3 +5019,11 @@ Now it plays our code, the game says when it hands over its first picture withou
 Rule: a check of a new way of doing something has to show that the new way was used. Before a green result is believed, look for what only the new code can leave.
 
 Found: 2026-12-29 · tools/gpu_gate.sh, host/gt_kernel.cpp
+
+## What saves work in drawing hides draws from who looks at each one (2026-12-30)
+
+`GT_TEXTURE_DUMP` keeps the part of each texture that the game shows, from the vertices of every draw. The groups of strips (patch 0080) give the card all the strips after the first at
+once, without going through the reader's draw command, so with the graphics card the dump saw one strip of each group and left the rest of the texture transparent. No comparison of pictures
+sees it: the picture is right. Whoever adds a shortcut to `host/gt_ge_exec.cpp` has to look for what hangs from command `0x04`. The dump turns the groups off.
+
+Found: 2026-12-30 · host/gt_ge_exec.cpp, host/tests/direct_draw_test.cpp, before it reached main

@@ -39,6 +39,7 @@ Set `GT_TEXTURE_DUMP=<folder>` on any run of `build/gt_native` or `build/gt_play
 (a second run into the same folder only adds new ones; delete a PNG to have it written again).
 
 - Texels the game never draws (the rest of a power-of-two texture: whatever memory follows) are left transparent.
+- With the graphics card, models go to it strip by strip while the dump is on (it looks at each one), so the game is somewhat slower.
 - Movie pictures (a texture changing many times a second) are not written.
 - `vram/` holds textures read from video memory; some are pictures the game drew itself, not textures.
 - `GT_TEXTURE_DUMP_LIKE_PPSSPP=1` writes whole textures and movie pictures, as PPSSPP does.

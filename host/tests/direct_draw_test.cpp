@@ -34,6 +34,8 @@ struct Draw {
 };
 std::vector<Draw> draws;
 bool first_matrix = true;  // of this list
+bool dumping = false;      // GT_TEXTURE_DUMP
+u32 dumped = 0u;           // draws that the dump has seen
 
 constexpr u32 kListBytes = 0x10000u, kPoints = 0x09100000u, kModel = 0x09110000u, kPixels = 0x09120000u;
 
@@ -60,12 +62,17 @@ void flush_ge_deferred_rasterization(psprecomp::GuestMemory &) {}
 void ge_renderer_forget_content_hashes() noexcept {}
 void ge_gpu_backend_note_guest_write(u32, u32) noexcept {}
 void lcs_set_ge_command(u32) {}
-u32 ge_renderer_following_strips(const psprecomp::GuestMemory &, std::array<u32, 256> &, u32, u32 &, std::uint64_t, const GeTransformState &) { return 0u; }
+// As the renderer: the strips that follow, all at once and without coming back for each.
+u32 ge_renderer_following_strips(const psprecomp::GuestMemory &memory, std::array<u32, 256> &, u32 list, u32 &, std::uint64_t, const GeTransformState &) {
+    u32 words = 0u;
+    while (memory.load32(list + 4u * words) >> 24u == 0x04u) ++words;
+    return words;
+}
 }  // namespace lcs
 namespace gt::texture_dump {
-bool enabled() noexcept { return false; }
+bool enabled() noexcept { return dumping; }
 void on_clut_load(const psprecomp::GuestMemory &, const std::array<u32, 256> &) {}
-void on_textured_draw(const psprecomp::GuestMemory &, const std::array<u32, 256> &, u32, u32, u32) {}
+void on_textured_draw(const psprecomp::GuestMemory &, const std::array<u32, 256> &, u32, u32, u32) { ++dumped; }
 }  // namespace gt::texture_dump
 
 namespace {
@@ -202,6 +209,23 @@ void everything(Game &game) {
     setenv("GT_LIST_LOG", "x", 1);
     check(std::string(gt::draw::who_reads_lists()) == "GT_LIST_LOG", "who writes what is in the lists needs them");
     unsetenv("GT_LIST_LOG");
+
+    // The dump of textures keeps the part of each one that the game shows, so it has to see every strip of a model, not only the first of a group.
+    const auto strips = [&](bool dump) {
+        const std::array<u32, 6> model = {0x1E000001u, render::draw(4u, 4u), render::draw(4u, 5u), render::draw(4u, 6u), render::command(Command::Return), 0u};
+        for (u32 n = 0u; n < model.size(); ++n) memory.store32(kModel + 4u * n, model[n]);
+        dumping = dump, dumped = 0u;
+        begin(game, true);
+        render::begin_list(game);
+        render::write_call(&render_state, kModel);
+        render::end_list(game);
+        send(game);
+        dumping = false;
+        return draws.size();
+    };
+    check(strips(false) == 1u, "the strips of a model go in a group");
+    check(strips(true) == 3u && dumped == 3u, "the dump of textures sees each strip: " + std::to_string(dumped) + " of 3");
+    data();
 
     // What is not a picture of the library is still read from memory.
     check(gt::draw::picture_of(kModel) == nullptr, "a list that the library did not write has no picture");

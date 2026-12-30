@@ -151,10 +151,10 @@ renderer stops taking the 256 numbers, which is when nothing reads lists any mor
 
 ## Task 6: it is the way to play
 
-- [ ] `tools/gpu_gate.sh`: the same pictures pass as before on the race, the dealer and the garage.
-- [ ] What reads the lists still works or says that it needs them: the dump of textures, the mods' drawing, the dents, `GT_LIST_LOG`. A line for each in `docs/MODS.md` or `docs/COMPILAR.md`.
-- [ ] `Direct` is on by default with the graphics card; `Direct=false` goes back to the lists.
-- [ ] Results in the spec, FINDINGS, ROADMAP. Pull request with its manual test plan and the full check.
+- [x] `tools/gpu_gate.sh`: the same pictures pass as before on the race, the dealer and the garage. (445 of 445, 269 of 269 and 291 of 291, without lists.)
+- [x] What reads the lists still works or says that it needs them. `GT_LIST_LOG` and `GT_GE_LOG` bring the lists back and the game says so (`docs/COMPILAR.md`). The mods that draw and the dents work without lists. The dump of textures works without lists, but not with groups of strips: it saw only the first strip of each group, so now it turns the groups off (`docs/TEXTURE_DUMP.md`).
+- [x] `Direct` is on by default with the graphics card; `Direct=false` goes back to the lists.
+- [x] Results in the spec, FINDINGS, ROADMAP. Pull request with its manual test plan and the full check.
 
 ## Cost, honestly
 
