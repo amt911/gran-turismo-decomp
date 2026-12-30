@@ -130,7 +130,7 @@ the kernel (a semaphore, an LwMutex under contention). Recompiled code survives 
 to the dispatcher with everything in guest registers; a native C++ frame can't.
 **Fix / workaround.** Fibers (`host/fiber.cpp`): each decompiled call from the dispatcher runs on its
 own native stack; `call_guest` suspends it on a thread switch and resumes it when the thread
-returns to the fiber's return address. To the menu: 3 fibers, 41 suspensions, no stop.
+returns to the fiber's return address. To the menu: 3 fibers, 41 suspensions, no stop. (Until 2026-12-30: now each thread of the game has its own C++ stack, `host/platform/turns.cpp`.)
 **Why it isn't obvious.** In `--decomp diff` the same function never blocked — the sampled calls
 happened not to dispose anything that waits.
 

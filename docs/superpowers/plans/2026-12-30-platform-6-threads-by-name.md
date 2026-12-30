@@ -43,5 +43,5 @@ of the vblank, the callback of the drawing, the packets of a film) is a normal c
   each one: it waits, it is woken, the time runs out, it is deleted meanwhile.
 - [x] 4. The threads run from their own loop (`run_thread`: the function at `pc` until the thread returns), the first one too. `call_guest`, a direct call and the harness lose their return addresses and their suspensions.
   `fiber.*` is deleted.
-- [ ] 5. Against the logs of task 1: turns, sound, memory and files the same; `both_forms.sh`; the time of a race. Sabotage: `ready` that puts a thread one place further back changes the log.
+- [x] 5. Against the logs of task 1: turns, sound, memory and files the same; `both_forms.sh`; the time of a race. Sabotage: `ready` that puts a thread one place further back changes the log.
 - [ ] 6. FACTS, ROADMAP, README, the design's table; a verdict with every function; the PR.

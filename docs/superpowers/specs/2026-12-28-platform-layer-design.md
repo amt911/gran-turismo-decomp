@@ -161,3 +161,15 @@ risk: several days. 4 and 5 are smaller. **It does not fit before the end of Dec
 | Speed | a race on the laptop, not held to the speed of the PSP: the drawing thread 34.5 s before and 28.4 s now, the whole race 46.3 s and 40.4 s (median of five). Nearly all of it is the groups of strips; the lists cost little |
 | Same picture | `race`, `garage`, `save_garage` and `perf_tt_newyork`: the card gets the same 45,277 pictures with lists and without, and before and after. Against the renderer in software, 1,005 of 1,005 pictures pass |
 | Put off | names for the state of a draw (task 5 of the plan). The models are still read in the format of the disc: `render::Mesh` was not needed |
+
+## Results: step 5, the threads (2026-12-30)
+
+| | |
+| --- | --- |
+| How | each thread of the game has a C++ stack (`host/platform/turns.cpp`). A function that waits has simply not returned yet; before, the registers of the PSP were put away and the dispatcher went on with another copy of them |
+| Order | who runs, and when, is as it was: `host/platform/scheduler.cpp` keeps the queue of who is ready, and the clock that goes on with the calls |
+| Names | `platform::wait_semaphore`, `platform::sleep_thread`… are C++ functions with parameters; the 34 answers that step 1 left with registers are gone |
+| Gone | `host/fiber.cpp`, which gave a stack to a function only when it had to wait, and about 1,200 lines of `gt_kernel.cpp` |
+| The same game | eight routes with the program of before and this one (`race`, `garage`, `save_garage`, `save_dealer`, `options`, `challenge`, `save_replay_tt` and the film of the start): the same pictures, sound, files, saves, lists, calls to the system and turns, more than 800,000 of them. In the memory only our own return addresses differ, which the PSP keeps in its stacks: 37,563 words, each `0x1xx` before and `0x0BAExxxx` now. The last turn, as the program ends, is not written any more |
+| Speed | a race without a limit of speed, drawn in software (median of five): 56.3 s before and 57.1 s now, 1.5 % more |
+| Checked to fail | ten mistakes put in the scheduler, one at a time: the tests tell each of them |
