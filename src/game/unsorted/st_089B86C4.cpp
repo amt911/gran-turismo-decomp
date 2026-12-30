@@ -68,7 +68,7 @@ using namespace structured;
 using namespace st_089B86C4;
 
 // Reads a byte from the stream (argument 1) and stores it at +0x144 of the object (argument 0).
-GT_FUNCTION(0x089B86C4u, mOptionMenu_load_repeat, Word, (Game &game, Ptr<Object_089B86C4> self, u32 stream)) {
+GT_FUNCTION(0x089B86C4u, mOptionMenu_load_repeat, Word, (Game &game, Ptr<mOptionMenu> self, u32 stream)) {
     Frame frame(game, 0x30u);
     const u32 value = read_byte_069(game.rt, game.ctx, frame, stream);
     self->repeat = value;

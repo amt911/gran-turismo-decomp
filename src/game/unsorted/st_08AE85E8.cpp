@@ -7,10 +7,10 @@
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08B7.hpp"
-#include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/sound/channels.hpp"
 
 #include <algorithm>
 
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08AEB3BCu, shut_down_sound_system, Void, (Game &game)) {
     if (word(game, kBase + 0x498u) != 0u) shut_down_sas(game);
     shut_down_channels(game);
     shut_down_sound_session(game);
-    release_audio_channels(game);
+    sound::release_channels(game);
     platform::delete_lw_mutex(game, kBase + 0x10u);
     const s32 handle = signed_of(word(game, kBase + 0xCu));
     if (handle >= 0) {

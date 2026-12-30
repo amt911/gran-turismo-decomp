@@ -287,11 +287,11 @@ GT_FUNCTION(0x08BFD414u, func_08BFD414, Word, (Game &game, Ptr<Object_08BFD400> 
     return call_address(game, handler, {a1}).v0;
 }
 
-GT_FUNCTION(0x08BFD420u, mProgressFace_get_raw_mode, Word, (Game &game, Ptr<Object_08BFD420> self)) {
+GT_FUNCTION(0x08BFD420u, mProgressFace_get_raw_mode, Word, (Game &game, Ptr<mProgressFace> self)) {
     return self->raw_mode;
 }
 
-GT_FUNCTION(0x08BFD428u, mProgressFace_set_raw_mode, Void, (Game &game, Ptr<Object_08BFD428> self, u32 value)) {
+GT_FUNCTION(0x08BFD428u, mProgressFace_set_raw_mode, Void, (Game &game, Ptr<mProgressFace> self, u32 value)) {
     self->raw_mode = value;
 }
 

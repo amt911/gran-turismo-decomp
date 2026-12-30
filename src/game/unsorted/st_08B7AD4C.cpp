@@ -70,30 +70,6 @@ GT_FUNCTION(0x08B81F40u, convert_double_to_big_integer, Word, (Game &game, Ptr<O
     return base;
 }
 
-// Copies `count` (a2) bytes from source (a1) to destination (a0); does nothing when count is zero.
-GT_FUNCTION(0x08B83B24u, copy_bytes_2, Void, (Game &game, Ptr<u8> destination, Ptr<u8> source, u32 count)) {
-    if (count == 0u) return;
-    u32 index = 0u;
-    do {
-        const u32 value = *source;
-        index += 1u;
-        const u32 more = index < count ? 1u : 0u;
-        *destination = value;
-        ++source;
-        ++destination;
-        if (more == 0u) break;
-    } while (true);
-}
-
-// Calls platform::sas_set_volume on the core at 0x08D74100 when the word at 0x08D740F8 is nonzero.
-GT_FUNCTION(0x08B83F40u, set_voice_volume_2, Void, (Game &game, u32 voice, u32 left, u32 right, u32 effect_left, u32 effect_right)) {
-    GT_FRAME(0x10u);
-    if (g_08D740F8 == 0u) {
-        return;
-    }
-    platform::sas_set_volume(game, data_08D74100, voice, left, right, effect_left, effect_right);
-}
-
 // Asks the object's vtable slots +0x78, then +0x90 and +0xAC (each only while the earlier ones answered 0) and returns 1
 // when one of them answered non-zero, else 0.
 GT_FUNCTION(0x08B8509Cu, hObject_is_any_check_true, Word, (Game &game, u32 self)) {

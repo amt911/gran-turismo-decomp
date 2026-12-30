@@ -9,9 +9,10 @@
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
-#include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/platform/threads.hpp"
+#include "gt/sound/echo.hpp"
+#include "gt/sound/voices.hpp"
 
 
 namespace gt::game {
@@ -64,17 +65,17 @@ GT_FUNCTION(0x08AEC030u, initialize_sas_system, Word, (Game &game, u32 count, u3
     const auto cleanup = [&]() -> u32 {
         if (static_cast<s32>(handle_address->f0) >= 0) platform::delete_semaphore(game, handle_address->f0);
         if (records_address->f0 != 0u) call_hook_if_non_null(game, records_address->f0);
-        mark_sas_stopped(game);
+        sound::stop_voices(game);
         return 0u;
     };
     handle_address->f0 = 0xFFFFFFFFu;
-    const u32 opened = initialize_sas(game, name);
+    const u32 opened = sound::start_voices(game, name);
     if (static_cast<s32>(opened) < 0) {
         log(0x553u, text_08C920BC);
         return cleanup();
     }
-    set_reverb_switches(game, 1u, 0u);
-    set_reverb_volume(game, 0u, 0u);
+    sound::switch_echo(game, 1u, 0u);
+    sound::set_echo_volume(game, 0u, 0u);
     g_08D41F84 = count;
     const u32 records = allocate_aligned_block_2(game, count * 0x6Cu, 1u);
     records_address->f0 = records;

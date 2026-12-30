@@ -7,9 +7,9 @@
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B3.hpp"
-#include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/platform/threads.hpp"
+#include "gt/sound/channels.hpp"
 
 namespace gt::game {
 
@@ -27,7 +27,7 @@ u32 teardown_block(Game &game) {
     if (word(game, kBlock + 0x498u) != 0u) (void)shut_down_sas(game);
     shut_down_channels(game);
     shut_down_sound_session(game);
-    release_audio_channels(game);
+    sound::release_channels(game);
     platform::delete_lw_mutex(game, kBlock + 0x10u);
     const u32 sema = word(game, kBlock + 0xCu);
     if (!(static_cast<s32>(sema) < 0)) platform::delete_semaphore(game, sema);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08AEAD38u, initialize_audio_system, Word, (Game &game, Ptr<s8> han
     }
         return teardown_block(game);
     }
-    if (initialize_audio_output(game) != 0u) {
+    if (sound::start_channels(game) != 0u) {
         if ((word(game, kDebugFlags) & 1u) != 0u) {
         log_formatted_message(game, word(game, kDebugContext), kDebugFile, 0x224u, text_08C91F5C);
     }

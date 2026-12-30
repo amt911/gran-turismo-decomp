@@ -5,10 +5,10 @@
 #include "gt/types/08AE.hpp"
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
-#include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/platform/threads.hpp"
 #include "gt/game/structured.hpp"
+#include "gt/sound/voices.hpp"
 
 #include <algorithm>
 
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08AEC1A4u, shut_down_sas, Void, (Game &game)) {
         platform::delete_semaphore(game, handle);
         put(game, kState + 0x49Cu, 0xFFFFFFFFu);
     }
-    mark_sas_stopped(game);
+    sound::stop_voices(game);
     const u32 pending = word(game, kState + 0x4B0u);
     if (pending == 0u) return;
     call_hook_if_non_null(game, pending);

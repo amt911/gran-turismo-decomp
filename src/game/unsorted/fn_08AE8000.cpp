@@ -11,12 +11,12 @@
 #include "gt/functions/08AD.hpp"
 #include "gt/functions/08AE.hpp"
 #include "gt/functions/08B3.hpp"
-#include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/platform/memory.hpp"
 #include "gt/platform/screen.hpp"
 #include "gt/platform/sound.hpp"
 #include "gt/platform/threads.hpp"
+#include "gt/sound/channels.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -790,9 +790,9 @@ GT_FUNCTION(0x08AEBD10u, run_audio_output_thread, Word, (Game &game, u32, Ptr<Ob
         }
     }
     if (g_08D41AD4 == 0u) {
-        set_output_sample_count(game, job->f14, job->f10);
-        set_output_volume(game, job->f14, 0x8000u, 0x8000u);
-        set_output_channel_config(game, job->f14, 0u);
+        sound::set_channel_length(game, job->f14, job->f10);
+        sound::set_channel_volume(game, job->f14, 0x8000u, 0x8000u);
+        sound::set_channel_format(game, job->f14, 0u);
         if ((g_08CDFB3C->f0 & 0x4u) != 0u) print_formatted_message(game, text_08C9202C);
     }
     if (g_08D41B60 != 0u) {
@@ -822,14 +822,14 @@ GT_FUNCTION(0x08AEBD10u, run_audio_output_thread, Word, (Game &game, u32, Ptr<Ob
             if (g_08D41AD4 != 0u) {
                 platform::audio_output2_output_blocking(game, 0x8000u, buffer);
             } else {
-                output_panned_audio_blocking(game, job->f14, 0x8000u, 0x8000u, buffer);
+                sound::play_and_wait(game, job->f14, 0x8000u, 0x8000u, buffer);
             }
             side ^= 1u;
         } while (g_08D41B60 != 0u);
     }
     const u32 mode = g_08D41AD4;
     if (mode == 0u) {
-        output_panned_audio_blocking(game, job->f14, 0x8000u, 0x8000u, 0u);
+        sound::play_and_wait(game, job->f14, 0x8000u, 0x8000u, 0u);
     } else if (mode == 1u) {
         platform::audio_output2_output_blocking(game, 0x8000u, 0u);
         platform::audio_output2_release(game);

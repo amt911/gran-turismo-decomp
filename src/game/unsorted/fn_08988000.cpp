@@ -61,7 +61,7 @@ GT_FUNCTION(0x08988F2Cu, mTextFace_get_text_color, Word, (Game &, u32 self)) {
     return self + 256u;
 }
 
-GT_FUNCTION(0x08988F34u, mTextFace_get_shadow_distance, Float, (Game &game, Ptr<Object_08988F34> self)) {
+GT_FUNCTION(0x08988F34u, mTextFace_get_shadow_distance, Float, (Game &game, Ptr<mTextFace> self)) {
     return self->shadow_distance;
 }
 

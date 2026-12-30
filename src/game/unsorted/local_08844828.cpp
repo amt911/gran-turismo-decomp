@@ -306,7 +306,7 @@ GT_FUNCTION(0x08999214u, read_second_flag_bit, Word, (Game &game, Ptr<Object_089
     return (flags & ~(1u << 1u)) | ((value & 1u) << 1u);
 }
 
-GT_FUNCTION(0x08999370u, mScrollClip_load_edge_scroll_x, Word, (Game &game, Ptr<Object_08999370> self, Ptr<Object_08999370_1> source_stream)) {
+GT_FUNCTION(0x08999370u, mScrollClip_load_edge_scroll_x, Word, (Game &game, Ptr<mScrollClip> self, Ptr<Object_08999370_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -419,7 +419,7 @@ GT_FUNCTION(0x089BE400u, mNode_load_me_component, Word, (Game &game, Ptr<mNode> 
 }
 
 // Reads a byte from the stream source_stream into bit 5 of the word at self + 0x14C.
-GT_FUNCTION(0x089D3EF0u, mListBox_load_linear_interpolate, Word, (Game &game, Ptr<Object_089D3EF0> self, Ptr<Object_089D3EF0_1> source_stream)) {
+GT_FUNCTION(0x089D3EF0u, mListBox_load_linear_interpolate, Word, (Game &game, Ptr<mListBox> self, Ptr<Object_089D3EF0_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -447,7 +447,7 @@ GT_FUNCTION(0x089D3EF0u, mListBox_load_linear_interpolate, Word, (Game &game, Pt
     return (flags & ~(1u << 5u)) | ((value & 1u) << 5u);
 }
 
-GT_FUNCTION(0x089D3FACu, mListBox_load_adjust_scale, Word, (Game &game, Ptr<Object_089D3FAC> self, Ptr<Object_089D3FAC_1> source_stream)) {
+GT_FUNCTION(0x089D3FACu, mListBox_load_adjust_scale, Word, (Game &game, Ptr<mListBox> self, Ptr<Object_089D3FAC_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -475,7 +475,7 @@ GT_FUNCTION(0x089D3FACu, mListBox_load_adjust_scale, Word, (Game &game, Ptr<Obje
     return (flags & ~(1u << 4u)) | ((value & 1u) << 4u);
 }
 
-GT_FUNCTION(0x089D41E0u, mListBox_load_repeat, Word, (Game &game, Ptr<Object_089D41E0> self, Ptr<Object_089D41E0_1> source_stream)) {
+GT_FUNCTION(0x089D41E0u, mListBox_load_repeat, Word, (Game &game, Ptr<mListBox> self, Ptr<Object_089D41E0_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {
@@ -503,7 +503,7 @@ GT_FUNCTION(0x089D41E0u, mListBox_load_repeat, Word, (Game &game, Ptr<Object_089
     return (flags & ~(1u << 1u)) | ((value & 1u) << 1u);
 }
 
-GT_FUNCTION(0x089D44ECu, mListBox_load_keep_alignment, Word, (Game &game, Ptr<Object_089D44EC> self, Ptr<Object_089D44EC_1> source_stream)) {
+GT_FUNCTION(0x089D44ECu, mListBox_load_keep_alignment, Word, (Game &game, Ptr<mListBox> self, Ptr<Object_089D44EC_1> source_stream)) {
     constexpr u32 kEmptyRepresentation = &g_08D74FD0;
     GT_FRAME(0x30u);
     {

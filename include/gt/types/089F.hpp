@@ -216,12 +216,6 @@ GT_STRUCT(Object_089F2E98, 0x244) {
     GT_MEMBER(u32, f234, 0x234);
 };
 
-GT_STRUCT(Object_089F2F00, 0x248) {
-    GT_STRUCT_BEGIN(Object_089F2F00, 0x248)
-    GT_MEMBER(u32, f60, 0x60);
-    GT_MEMBER(u32, f238, 0x238);
-};
-
 GT_STRUCT(Object_089F2F68, 0x24c) {
     GT_STRUCT_BEGIN(Object_089F2F68, 0x24c)
     GT_MEMBER(u32, f60, 0x60);
@@ -1251,6 +1245,12 @@ GT_STRUCT(mFocusLeaveEvent, 0x24) {
     GT_STRUCT_BEGIN(mFocusLeaveEvent, 0x24)
     GT_MEMBER(u32, f0, 0x0);
     GT_MEMBER(u32, fC, 0xc);
+};
+
+GT_STRUCT(mFrameImageFace, 0x280) {
+    GT_STRUCT_BEGIN(mFrameImageFace, 0x280)
+    GT_MEMBER(u32, f60, 0x60);
+    GT_MEMBER(u32, f238, 0x238);
 };
 
 GT_STRUCT(mFunctionEvent, 0x2c) {

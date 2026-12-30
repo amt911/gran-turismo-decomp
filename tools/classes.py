@@ -421,10 +421,13 @@ def name_structs(program: Program, table: Mapping[int, GameClass], elf: Path, jo
         by_hand = now + "".join(f"{line}\n" for line in lines) if join else with_lines(
             now, sorted({*(line for line in now.splitlines() if line.startswith("class\t")), *lines}, key=lambda line: line.split("\t")[2]))
         with tempfile.TemporaryDirectory() as folder:  # nothing is written before all is known to be right
-            (trial := Path(folder) / BY_HAND.name).write_text(by_hand)
+            trial = Path(folder) / BY_HAND.name
+            trial.write_text("".join(line for line in by_hand.splitlines(keepends=True) if not join or not line.startswith("field\t")))  # a field that is lost has no place for its name
             after = compute(trial, Rodata.from_elf(elf.read_bytes()))
-        if not join or not (wrong := changed_by(lines, before, after)):
-            break
+            if not join or not (wrong := changed_by(lines, before, after)):
+                trial.write_text(by_hand)
+                after = compute(trial, Rodata.from_elf(elf.read_bytes()))
+                break
         lines = [line for line in lines if line not in wrong]
         left += [f"{before.parameters[int(line.split(chr(9))[2][:8], 16), 0]}: with it a field is lost in {after.parameters[int(line.split(chr(9))[1][:8], 16), 0]}" for line in wrong]
     if join:

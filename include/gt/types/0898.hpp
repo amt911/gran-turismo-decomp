@@ -596,13 +596,9 @@ GT_STRUCT(Object_08988D50, 0x14) {
     GT_MEMBER(u32, fC, 0xc);
 };
 
-GT_STRUCT(Object_08988F2C, 0x0) {
-    GT_STRUCT_BEGIN(Object_08988F2C, 0x0)
-};
-
-GT_STRUCT(Object_08988F34, 0x13c) {
-    GT_STRUCT_BEGIN(Object_08988F34, 0x13c)
-    GT_MEMBER(float, shadow_distance, 0x138);
+GT_STRUCT(Object_08988F2C_result, 0x14) {
+    GT_STRUCT_BEGIN(Object_08988F2C_result, 0x14)
+    GT_MEMBER(u32, f10, 0x10);
 };
 
 GT_STRUCT(Object_08988F3C, 0x13c) {
@@ -694,16 +690,6 @@ GT_STRUCT(Object_089897D0_object, 0x1d0) {
 GT_STRUCT(Object_0898991C_3, 0x4) {
     GT_STRUCT_BEGIN(Object_0898991C_3, 0x4)
     GT_MEMBER(u32, f0, 0x0);
-};
-
-GT_STRUCT(Object_089899A8_member, 0x14) {
-    GT_STRUCT_BEGIN(Object_089899A8_member, 0x14)
-    GT_MEMBER(u32, f10, 0x10);
-};
-
-GT_STRUCT(Object_089899A8, 0x114) {
-    GT_STRUCT_BEGIN(Object_089899A8, 0x114)
-    GT_MEMBER(Object_089899A8_member, text_color, 0x100);
 };
 
 GT_STRUCT(Object_089899A8_1, 0x14) {
@@ -887,16 +873,6 @@ GT_STRUCT(Object_0898CC60_3, 0x4) {
 GT_STRUCT(Object_0898CC60_object, 0x1b4) {
     GT_STRUCT_BEGIN(Object_0898CC60_object, 0x1b4)
     GT_MEMBER(Object_089833AC, fF0, 0xf0);
-};
-
-GT_STRUCT(Object_0898CF64, 0x1e4) {
-    GT_STRUCT_BEGIN(Object_0898CF64, 0x1e4)
-    GT_MEMBER(u32, f1E0, 0x1e0);
-};
-
-GT_STRUCT(Object_0898D328, 0x1e8) {
-    GT_STRUCT_BEGIN(Object_0898D328, 0x1e8)
-    GT_MEMBER(u32, blend, 0x1e4);
 };
 
 GT_STRUCT(Object_0898D910_2, 0x2c) {
@@ -1154,6 +1130,14 @@ GT_STRUCT(mTextBoxFace, 0x4d0) {
     GT_MEMBER(float, f4B8, 0x4b8);
     GT_MEMBER(u32, f4BC, 0x4bc);
     GT_MEMBER(u8, f4C0, 0x4c0);
+};
+
+GT_STRUCT(mTextFace, 0x200) {
+    GT_STRUCT_BEGIN(mTextFace, 0x200)
+    GT_MEMBER(Object_08988F2C_result, text_color, 0x100);
+    GT_MEMBER(float, shadow_distance, 0x138);
+    GT_MEMBER(u32, f1E0, 0x1e0);
+    GT_MEMBER(u32, blend, 0x1e4);
 };
 
 }  // namespace gt::game

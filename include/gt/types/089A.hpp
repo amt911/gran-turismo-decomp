@@ -411,11 +411,6 @@ GT_STRUCT(Object_089A54A0_2, 0x4) {
     GT_MEMBER(u32, f0, 0x0);
 };
 
-GT_STRUCT(Object_089A5F94, 0x124) {
-    GT_STRUCT_BEGIN(Object_089A5F94, 0x124)
-    GT_MEMBER(u32, f120, 0x120);
-};
-
 GT_STRUCT(Object_089A6160, 0x13c) {
     GT_STRUCT_BEGIN(Object_089A6160, 0x13c)
     GT_MEMBER(u32, f138, 0x138);
@@ -1112,6 +1107,13 @@ GT_STRUCT(mRootTransition, 0x3c) {
     GT_MEMBER(u32, on_page_in_start, 0x30);
     GT_MEMBER(u32, on_page_in_end, 0x34);
     GT_MEMBER(u32, f38, 0x38);
+};
+
+GT_STRUCT(mRootWindow, 0x190) {
+    GT_STRUCT_BEGIN(mRootWindow, 0x190)
+    GT_MEMBER(u32, f120, 0x120);
+    GT_MEMBER(u32, navigate_sound, 0x128);
+    GT_MEMBER(u32, display_priority, 0x134);
 };
 
 GT_STRUCT(mSBox, 0x120) {
