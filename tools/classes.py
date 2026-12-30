@@ -22,10 +22,11 @@ from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, S
 from dataclasses import dataclass
 from pathlib import Path
 
+from tools import names as names_table
 from tools import signature_header, types_header
 from tools.equiv.tables import Rodata
 from tools.family_members import R_MIPS_HI16, _sections, elf_relocations
-from tools.names import rename
+from tools.names import Name, rename
 from tools.progress import LOAD_BASE, load_functions
 from tools.types import BY_HAND, TABLE as TYPES, Types, compute, load_types, write_table
 
@@ -268,9 +269,17 @@ def joined(in_tables: Mapping[int, str], built: Mapping[int, str]) -> dict[int, 
     return {function: name for function, name in built.items() if name not in either} | dict(in_tables)
 
 
+def registered_for(names: Mapping[int, Name], classes: Mapping[int, GameClass]) -> dict[int, str]:
+    """What the game registers with a text for one of its classes (tools/registered.py)."""
+    known = {c.name for c in classes.values()}
+    return {address: n.owner for address, n in names.items() if n.kind == "game" and n.owner in known}
+
+
 def classes_of_functions(program: Program, classes: Mapping[int, GameClass], sources: Iterable[str], globals_table: str) -> dict[int, str]:
     """Function -> its class, for all the game."""
-    return joined(owners(methods(program, {*starts_of_tables(globals_table), *classes}), classes), builders(sources, classes))
+    in_tables = owners(methods(program, {*starts_of_tables(globals_table), *classes}), classes)
+    said = registered_for(names_table.read_table(names_table.TABLE.read_text()), classes)
+    return said | joined(in_tables, builders(sources, classes))
 
 
 # --- one struct for each class ---------------------------------------------------------------------------------------------

@@ -5,7 +5,8 @@ from pathlib import Path
 import pytest
 
 from tools import classes
-from tools.classes import GameClass, Program, builders, joined, lines_by_hand, methods, of_the_game, owners, read_table, renamed, starts_of_tables, table_text, with_lines
+from tools.classes import GameClass, Program, builders, joined, lines_by_hand, methods, of_the_game, owners, read_table, registered_for, renamed, starts_of_tables, table_text, with_lines
+from tools.names import Name
 from tools.types import Class, Field, Types
 
 TEXT = "08CB97A8\tmFace\tmWidget\t0xf0\tgame\tthe text at 08C98650\n08CC0000\tThing\t-\t-\tours\twhat it does\n"
@@ -237,6 +238,13 @@ def test_check_and_write(tmp_path, capsys, monkeypatch):
 
 
 ELF, FUNCTIONS = Path("extracted/EBOOT.elf"), Path("recomp/analysis/functions.tsv")
+
+
+def test_what_the_game_registers_for_a_class_is_of_that_class():
+    classes = {0x10: GameClass(0x10, "mNode", "-", 8, "game", "x")}
+    names = {1: Name(1, "get_name", "mNode", "game", "the text"), 2: Name(2, "get_page", "adhoc_init_x", "game", "the text"),
+             3: Name(3, "keep", "mNode", "ours", "the text"), 4: Name(4, "map", "-", "game", "the text")}
+    assert registered_for(names, classes) == {1: "mNode"}
 
 
 @pytest.mark.skipif(not (ELF.is_file() and FUNCTIONS.is_file()), reason="needs the game of the user")
