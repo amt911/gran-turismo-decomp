@@ -18,6 +18,7 @@ mkdir -p "$GT_FRAME_DUMP"; for i in $(seq 12); do echo "$i" > "$GT_FRAME_DUMP/$i
 for i in $(seq 0 9); do [ "$i" -lt "$limit" ] && echo "$i 0x08c7a898"; done > "$trace"
 mkdir -p "$GT_AUDIO_DUMP"; echo "${SOUND:-the same}" > "$GT_AUDIO_DUMP/channel_0.wav"
 [ -n "${NO_LISTS:-}" ] || for i in 0 1 2; do echo "$i vblank $((i + 7)) list 08900000 words 9 hash 000000000000000$i finished"; done > "$GT_LIST_LOG"
+for i in 1 2 3; do [ -z "${GT_SCHED_LOG:-}" ] || echo "[sched] a -> b (1->2, delay) prio=32 t=$i"; done
 echo "[pad] script done"; echo "Traced 10 import calls to $trace"
 """
 
@@ -25,7 +26,8 @@ echo "[pad] script done"; echo "Traced 10 import calls to $trace"
 @pytest.fixture
 def tree(tmp_path: Path) -> Path:
     (tmp_path / "tools").mkdir()
-    shutil.copy(SCRIPT, tmp_path / "tools")
+    for script in (SCRIPT, SCRIPT.with_name("turns_compare.py")):
+        shutil.copy(script, tmp_path / "tools")
     routes = tmp_path / "config" / "pad_routes"
     routes.mkdir(parents=True)
     (routes / "garage.pad").write_text("600:START,\n")
@@ -44,7 +46,7 @@ def tree(tmp_path: Path) -> Path:
 
 
 def compare(tree: Path, **more: str) -> subprocess.CompletedProcess[str]:
-    env = {**os.environ, "PATH": f"{tree / 'bin'}:{os.environ['PATH']}", **more}
+    env = {**os.environ, "PATH": f"{tree / 'bin'}:{os.environ['PATH']}", "GT_PYTHON": sys.executable, **more}
     return subprocess.run(["bash", str(tree / "tools" / "both_forms.sh"), "garage"], env=env, text=True, capture_output=True, timeout=60)
 
 
@@ -83,6 +85,14 @@ def test_the_lists_are_told_before_the_files(tree: Path) -> None:
     plain.write_text(plain.read_text().replace("hash 000000000000000$i", "hash 1").replace('echo "$i" > "$GT_FRAME_DUMP', 'echo "x" > "$GT_FRAME_DUMP'))
     done = compare(tree)
     assert "the lists of commands: the first is list 0, of vblank 7 (3 of 3 differ)" in done.stdout, done.stdout
+
+
+def test_the_first_turn_of_a_thread_that_differs_is_told(tree: Path) -> None:
+    plain = tree / "build-plain" / "gt_native"
+    plain.write_text(plain.read_text().replace("prio=32 t=$i", "prio=32 t=$((i > 1 ? 9 : 1))"))
+    done = compare(tree)
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "the turns of the threads: " in done.stdout and "t=9" in done.stdout
 
 
 def test_a_list_too_many_is_not_the_same(tree: Path) -> None:

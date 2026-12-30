@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # both_forms.sh [--sabotage] [ROUTE...]: plays routes with the game's structs in their checked form (build/) and in the plain one
 # (build-plain/: a field is a plain member, `-DGT_PLAIN_MEMORY=ON`) and compares what each leaves: the memory every 1500 vblanks, a picture every
-# 120 frames, the sound of each channel, the files it read, what it saved, the calls to the system of the PSP, in their order, and every list of commands
+# 120 frames, the sound of each channel, the files it read, what it saved, the calls to the system of the PSP, in their order, the turns of the threads (tools/turns_compare.py), and every list of commands
 # that it gave to the graphics chip, word for word (host/list_log.hpp). When a route differs the checked form plays it once more, so that what is not repeatable shows as
 # that and not as a difference of the plain form. --sabotage gives the plain form the same script with its first press half a second later: it must be told apart.
 # The plain form keeps the local variables of the functions in this program's own stack, so the emulated stacks are left out of its comparison
@@ -57,7 +57,7 @@ play() { # NAME BUILD LATE ROUTE: the first press of the script LATE vblanks lat
         if [ -n "$direct" ] && [ "$1" = plain ]; then echo Direct=true; lists=; else echo Direct=false; fi >> "$d/card.ini"
         card=(env SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy PSPRECOMP_CONFIG="$d/card.ini" GT_NO_MODS=1 GT_FRAMESKIP="${GT_FORMS_SKIP:-0}" GT_GPU_NO_DROP=1 LCS_GE_ASYNC=0 GT_DRAW_LOG="$d/draws")
     fi
-    GT_SAVEDATA_DIR=$d/save GT_FIXED_CLOCK=1262304000 GT_IO_LOG=1 GT_PAD_LOG=1 GT_FRAME_DUMP=$d/frames GT_FRAME_EVERY=120 GT_AUDIO_DUMP=$d/audio GT_LIST_LOG=$lists \
+    GT_SAVEDATA_DIR=$d/save GT_FIXED_CLOCK=1262304000 GT_IO_LOG=1 GT_SCHED_LOG=1 GT_PAD_LOG=1 GT_FRAME_DUMP=$d/frames GT_FRAME_EVERY=120 GT_AUDIO_DUMP=$d/audio GT_LIST_LOG=$lists \
         GT_RAM_DUMP=$d/ram:$(seq -s, 3000 1500 27000) LCS_UNCAPPED=1 GT_PAD_EXIT_AFTER=1800 GT_PAD_FILE=$d/script.pad \
         systemd-run --user --scope --quiet --slice=gt-heavy.slice -- timeout $((seconds + 100)) "${card[@]}" "$2/$program" --max-seconds "$seconds" --trace "$d/trace" --trace-limit "$calls" --decomp on > "$d/log" 2>&1
     echo "$? $(grep -ac '\[pad\] script done' "$d/log")" > "$d/end"
@@ -88,6 +88,7 @@ differ() { # ROUTE NAME: what differs from the first run of the checked form
         esac
         echo "$f"
     done
+    what=$("${GT_PYTHON:-.venv/bin/python}" -m tools.turns_compare "$a/log" "$b/log" 2>&1) || echo "the turns of the threads: $(tr -s ' \n' ' ' <<< "$what")"
     diff <(grep -a '\[io\]' "$a/log") <(grep -a '\[io\]' "$b/log") > /dev/null || echo "the files it read"
     for f in "$a" "$b"; do
         what=$(sed -n 's/^Traced \([0-9]*\) import calls.*/\1/p' "$f/log"); n=$(wc -l < "$f/trace")
