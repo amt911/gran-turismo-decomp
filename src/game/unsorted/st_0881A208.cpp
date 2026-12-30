@@ -93,7 +93,7 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
 // Allocates 0x1C bytes, constructs an object there with 0x0881A5B4(memory, source) and hands the pointer to 0x08A76AB4 for `holder`.
 GT_FUNCTION(0x0881A664u, func_0881A664, Void, (Game &game, Ptr<u32> holder, u32 source)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08817A5C> memory = allocate_memory(game, 0x1Cu, 4u);
+    const Ptr<mCalendar> memory = allocate_memory(game, 0x1Cu, 4u);
     func_0881A5B4(game, memory);
     put(game, frame.at(0u), memory);
     Holder_copy(game, holder, frame.at(0u));

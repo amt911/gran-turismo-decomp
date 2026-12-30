@@ -1047,12 +1047,6 @@ GT_STRUCT(Object_08AABB74_1, 0x4) {
     GT_MEMBER(u32, f0, 0x0);
 };
 
-GT_STRUCT(Object_08AABD2C, 0x10) {
-    GT_STRUCT_BEGIN(Object_08AABD2C, 0x10)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
-};
-
 GT_STRUCT(Object_08AABD2C_2, 0x20) {
     GT_STRUCT_BEGIN(Object_08AABD2C_2, 0x20)
     GT_MEMBER(Ptr<Object_08AABD2C_node>, f18, 0x18);
@@ -1083,12 +1077,6 @@ GT_STRUCT(Object_08AABDA4_owner, 0x10) {
 GT_STRUCT(Object_08AAC03C_1, 0x4) {
     GT_STRUCT_BEGIN(Object_08AAC03C_1, 0x4)
     GT_MEMBER(u32, f0, 0x0);
-};
-
-GT_STRUCT(Object_08AAC1F4, 0x10) {
-    GT_STRUCT_BEGIN(Object_08AAC1F4, 0x10)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
 };
 
 GT_STRUCT(Object_08AAC1F4_2, 0x20) {
@@ -1136,12 +1124,6 @@ GT_STRUCT(Object_08AAC504_1, 0x4) {
 GT_STRUCT(Object_08AAC570_1, 0x4) {
     GT_STRUCT_BEGIN(Object_08AAC570_1, 0x4)
     GT_MEMBER(u32, f0, 0x0);
-};
-
-GT_STRUCT(Object_08AAC6BC, 0x10) {
-    GT_STRUCT_BEGIN(Object_08AAC6BC, 0x10)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
 };
 
 GT_STRUCT(Object_08AAC6BC_2, 0x20) {
@@ -1472,24 +1454,9 @@ GT_STRUCT(Object_08AAEE04_table, 0x8) {
     GT_MEMBER(u32, f4, 0x4);
 };
 
-GT_STRUCT(Object_08AAF720, 0x1c) {
-    GT_STRUCT_BEGIN(Object_08AAF720, 0x1c)
-    GT_MEMBER(u32, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(u32, f14, 0x14);
-    GT_MEMBER(u32, f18, 0x18);
-};
-
 GT_STRUCT(Object_08AAF720_1, 0x1c) {
     GT_STRUCT_BEGIN(Object_08AAF720_1, 0x1c)
     GT_MEMBER(u32, f18, 0x18);
-};
-
-GT_STRUCT(Object_08AAFBB8, 0x18) {
-    GT_STRUCT_BEGIN(Object_08AAFBB8, 0x18)
-    GT_MEMBER(Ptr<Object_08AAFBB8_0>, f0, 0x0);
-    GT_MEMBER(u32, fC, 0xc);
-    GT_MEMBER(u16, f14, 0x14);
 };
 
 GT_STRUCT(Object_08AAFBB8_0, 0xdc) {
@@ -1510,6 +1477,39 @@ GT_STRUCT(Object_08AAFD14, 0x16) {
 GT_STRUCT(Object_08AAFF4C_1, 0x4) {
     GT_STRUCT_BEGIN(Object_08AAFF4C_1, 0x4)
     GT_MEMBER(u32, f0, 0x0);
+};
+
+GT_STRUCT(hUShort, 0x18) {
+    GT_STRUCT_BEGIN(hUShort, 0x18)
+    GT_MEMBER(Ptr<Object_08AAFBB8_0>, f0, 0x0);
+    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u16, f14, 0x14);
+};
+
+GT_STRUCT(hVoid, 0x1c) {
+    GT_STRUCT_BEGIN(hVoid, 0x1c)
+    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, fC, 0xc);
+    GT_MEMBER(u32, f14, 0x14);
+    GT_MEMBER(u32, f18, 0x18);
+};
+
+GT_STRUCT(stBool, 0x38) {
+    GT_STRUCT_BEGIN(stBool, 0x38)
+    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, fC, 0xc);
+};
+
+GT_STRUCT(stUByte, 0x38) {
+    GT_STRUCT_BEGIN(stUByte, 0x38)
+    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, fC, 0xc);
+};
+
+GT_STRUCT(stUShort, 0x38) {
+    GT_STRUCT_BEGIN(stUShort, 0x38)
+    GT_MEMBER(u32, f0, 0x0);
+    GT_MEMBER(u32, fC, 0xc);
 };
 
 }  // namespace gt::game

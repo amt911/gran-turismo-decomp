@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A8C174u, func_08A8C174, Void, (Game &game, Ptr<Object_08A192D4_1
 
 // Fills the record at a0 (vtable 0x08CBE0E0, +0x14 = 0, +0x18 / +0x1C = size a2, +0x20 = a3); for a size != 0 allocates a
 // buffer into +0x14 and tail-calls memcpy from a1 (a1 != 0) or memset to zero (a1 = 0) on it.
-GT_FUNCTION(0x08A94564u, func_08A94564, Void, (Game &game, Ptr<Object_08A94498> record, Ptr<u8> source, u32 size, u32 extra)) {
+GT_FUNCTION(0x08A94564u, func_08A94564, Void, (Game &game, Ptr<hByteData> record, Ptr<u8> source, u32 size, u32 extra)) {
     Ptr<Object_0880D054_2> buffer = 0u;
     {
         GT_FRAME(0x20u);

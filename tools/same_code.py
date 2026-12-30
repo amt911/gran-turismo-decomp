@@ -130,16 +130,19 @@ def _is_block(line: str) -> bool:
 
 def _demangled(text: str, addresses: Mapping[str, int]) -> str:
     """`addresses`: of the functions with a name of their own, which are written as the others: func_ADDRESS."""
-    names = sorted(set(re.findall(r"\b_Z\w+", text)))
+    names = sorted(set(re.findall(r"\b_Z[\w$]+", text)))
     if not names:
         return text
     plain, full = (subprocess.run(["c++filt", *flag], input="\n".join(names), capture_output=True, text=True, check=True).stdout.splitlines()
                    for flag in (["-p"], []))
 
+    def untyped(signature: str) -> str:
+        while (typed := re.sub(r"\bgt::Ptr<[^<>]*>", "unsigned int", signature)) != signature:
+            signature = typed
+        return signature
+
     def readable(name: str, whole: str) -> str:
-        parameters = whole.replace(name, "", 1)
-        while (typed := re.sub(r"\bgt::Ptr<[^<>]*>", "unsigned int", parameters)) != parameters:
-            parameters = typed
+        parameters, name = untyped(whole.replace(name, "", 1)), untyped(name)  # a lambda or a table inside a function has the parameters of that one in its name
         inside = name.replace("(anonymous namespace)", "anon").replace("::", ".")  # `gt.tick` ends in the name `tick`, `gt.engine_tick` does not
         within, dot, last = inside.rpartition(".")
         if (m := re.fullmatch(r"(\w+?)(_body|_direct|_entry)?", last)) and m[1] in addresses:
@@ -149,7 +152,7 @@ def _demangled(text: str, addresses: Mapping[str, int]) -> str:
         return re.sub(r"[^\w.]+", "_", inside).strip("_") + "__of__" + re.sub(r"\W+", "_", parameters.replace("(anonymous namespace)", "anon")).strip("_")
 
     table = {m: readable(p, f) for m, p, f in zip(names, plain, full, strict=True)}
-    return re.sub(r"\b_Z\w+", lambda m: table[m[0]], text)
+    return re.sub(r"\b_Z[\w$]+", lambda m: table[m[0]], text)
 
 
 def parse(assembly: str, addresses: Mapping[str, int] = MappingProxyType({})) -> dict[str, Code]:

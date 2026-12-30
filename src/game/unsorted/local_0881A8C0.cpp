@@ -157,7 +157,7 @@ GT_FUNCTION(0x0898D9C0u, func_0898D9C0, Void, (Game &game, Ptr<Object_0898D9C0> 
 
 // Bounds-checks index against the signed +0x154 field and low against the +0x158 field, then returns the low
 // word of the accumulator (hi:lo) + index * word(object+0x158) with lo seeded from low; -1 when either fails.
-GT_FUNCTION(0x089E4DE0u, func_089E4DE0, Word, (Game &game, Ptr<Object_0899AFCC> object, u32 index_word, u32 low)) {
+GT_FUNCTION(0x089E4DE0u, func_089E4DE0, Word, (Game &game, Ptr<mIconBox> object, u32 index_word, u32 low)) {
     const s32 index = static_cast<s32>(index_word);
     if (index < static_cast<s32>(object->f154)) {
         const u32 stride = object->f158;

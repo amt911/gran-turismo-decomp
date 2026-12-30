@@ -31,14 +31,14 @@ namespace gt::game {
 using namespace structured;
 
 // Installs the vtables 0x08CCA7C8 at self and 0x08CCA978 at self+0x38, calls 0x089B8884(self+0x64), then tail-calls 0x089BBAC8 with self.
-GT_FUNCTION(0x089B994Cu, func_089B994C, Word, (Game &game, Ptr<Object_089B92E8> self)) {
+GT_FUNCTION(0x089B994Cu, func_089B994C, Word, (Game &game, Ptr<mNodeGroup> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CCA7C8;
         self->f38 = methods_08CCA978;
         func_089B8884(game, address_of(self->f64));
     }
-    return func_089BBAC8(game, pointer_cast<Object_0896BA38>(self));
+    return func_089BBAC8(game, pointer_cast<mNode>(self));
 }
 
 // // a0 = 1 and a1 = 0xFFFF registers a static object: two setup calls, then six 8-byte table entries copied to
@@ -77,9 +77,9 @@ GT_FUNCTION(0x089BA75Cu, func_089BA75C, Word, (Game &game, u32 first, u32 second
 // // a0 = self, a1 = 0x08CF6FDC: builds the subobject 0x08A7E88C(self, 0x08CF6FDC), installs vtables at +0 and
 // +0x38, clears +0x3C..+0x54, initializes +0x58 via 0x08A696E4, clears +0x5C and the low ten bits of the word at
 // +0x60 (v0 = that word).
-GT_FUNCTION(0x089BB87Cu, func_089BB87C, Word, (Game &game, Ptr<Object_0896BA38> self)) {
+GT_FUNCTION(0x089BB87Cu, func_089BB87C, Word, (Game &game, Ptr<mNode> self)) {
     GT_FRAME(0x10u);
-    func_08A7E88C(game, pointer_cast<Object_08A7D4E4>(self), &g_08CF6FDC);
+    func_08A7E88C(game, pointer_cast<hModule>(self), &g_08CF6FDC);
     self->f0 = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
     self->f38 = methods_08CB90F4;
     self->f3C = 0u;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x089BB87Cu, func_089BB87C, Word, (Game &game, Ptr<Object_0896BA38> 
 
 // // a0 = self: installs vtables at +0 and +0x38, calls 0x08A69D68(self+0x58), releases the objects at +0x40 and
 // +0x3C (0x08A5B930), calls 0x0897D548(self+0x38), then tail-calls 0x08A7D4E4(self).
-GT_FUNCTION(0x089BBB3Cu, func_089BBB3C, Word, (Game &game, Ptr<Object_0896BA38> self)) {
+GT_FUNCTION(0x089BBB3Cu, func_089BBB3C, Word, (Game &game, Ptr<mNode> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
@@ -110,12 +110,12 @@ GT_FUNCTION(0x089BBB3Cu, func_089BBB3C, Word, (Game &game, Ptr<Object_0896BA38> 
         if (second != 0u) gt_core_object_release_weak(game, second);
         func_0897D548(game, address_of(self->f38));
     }
-    return func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(self));
+    return func_08A7D4E4(game, pointer_cast<hModule>(self));
 }
 
 // // a0 = self: installs vtables at +0 and +0x38, calls 0x08A69D68(self+0x58), releases +0x40 and +0x3C
 // (0x08A5B930), calls 0x0897D548(self+0x38) and 0x08A7D4E4(self), then tail-calls 0x08A5BC54(self, 100, 4).
-GT_FUNCTION(0x089BBBB0u, func_089BBBB0, Void, (Game &game, Ptr<Object_0896BA38> self)) {
+GT_FUNCTION(0x089BBBB0u, func_089BBBB0, Void, (Game &game, Ptr<mNode> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x089BBBB0u, func_089BBBB0, Void, (Game &game, Ptr<Object_0896BA38> 
         const Ptr<Object_089BBB3C_second> second = self->f3C;
         if (second != 0u) gt_core_object_release_weak(game, second);
         func_0897D548(game, address_of(self->f38));
-        func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(self));
+        func_08A7D4E4(game, pointer_cast<hModule>(self));
     }
     free_memory(game, self);
 }
@@ -149,7 +149,7 @@ GT_FUNCTION(0x089BEA14u, func_089BEA14, Word, (Game &game, Ptr<Object_089BEA14> 
 // clears byte +0x268 and words +0x2D8/+0x2DC.
 GT_FUNCTION(0x089BEC50u, func_089BEC50, Void, (Game &game, Ptr<Object_089BE884> self)) {
     GT_FRAME(0x10u);
-    func_089E20D0(game, pointer_cast<Object_08966878>(self));
+    func_089E20D0(game, pointer_cast<mImageFace>(self));
     self->f0 = methods_08CCA568;
     self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCA7A8);
     func_08A19CC0(game, self + 0x22Cu);
@@ -219,7 +219,7 @@ GT_FUNCTION(0x089BFB70u, func_089BFB70, Word, (Game &game, Ptr<Object_089BE884> 
     const Ptr<Object_08ACD7F4_1> base = self + 0x2B0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_089E0288(game, pointer_cast<Object_08966878>(self), a1);
+    func_089E0288(game, pointer_cast<mImageFace>(self), a1);
     gt_libc_page_heap_heap_lock(game, base);
     if (word(game, self + 0x264u) == 0u) {
         func_089C5680(game, address_of(local_0), self + 0x22Cu);

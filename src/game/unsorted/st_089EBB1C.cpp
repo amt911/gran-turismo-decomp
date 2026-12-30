@@ -140,7 +140,7 @@ GT_FUNCTION(0x089ECE50u, func_089ECE50, Void, (Game &game, Ptr<Object_089EC798> 
 }
 
 // Sets the float at self+0x258 to 1 and copies 0x804 bytes from `source` to self+0x264, between 0x08B34880 and 0x08B34B1C on 0x08CF587C.
-GT_FUNCTION(0x089EDA30u, func_089EDA30, Void, (Game &game, Ptr<Object_089EDA30> self, Ptr<Object_089EDA30_1> source)) {
+GT_FUNCTION(0x089EDA30u, func_089EDA30, Void, (Game &game, Ptr<mGraphFace> self, Ptr<Object_089EDA30_1> source)) {
     const u32 end = source + 0x800u;
     {
         GT_FRAME(0x10u);
@@ -210,7 +210,7 @@ GT_FUNCTION(0x089F0F5Cu, func_089F0F5C, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Destructor of `self`: destroys the range at +0x20, frees its storage, releases the holder at +0x1C and runs 0x089FDE00.
-GT_FUNCTION(0x089F10A0u, func_089F10A0, Word, (Game &game, Ptr<Object_089F0C90> self)) {
+GT_FUNCTION(0x089F10A0u, func_089F10A0, Word, (Game &game, Ptr<mFunctionEvent> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CBA5F8;
     func_08B856B0(game, self->f20, self->f24, frame.at(0x0u));
@@ -221,7 +221,7 @@ GT_FUNCTION(0x089F10A0u, func_089F10A0, Word, (Game &game, Ptr<Object_089F0C90> 
     } else {
         gt_core_holder_destroy(game, address_of(self->f1C));
     }
-    return func_089FDE00(game, pointer_cast<Object_089FDE00>(self));
+    return func_089FDE00(game, pointer_cast<mEvent>(self));
 }
 
 // Rebuilds the child of `self` (string 0x08CA82D8, factory 0x089FEDFC, handlers 0x089F59B8 and 0x089F5660).
@@ -235,7 +235,7 @@ GT_FUNCTION(0x089F5DFCu, func_089F5DFC, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Runs 0x08A105B8 on `self` and, when bit 9 of its flags at +0x60 is set, clears the word at +0x78.
-GT_FUNCTION(0x089F65F0u, func_089F65F0, Word, (Game &game, Ptr<Object_089F6128> self)) {
+GT_FUNCTION(0x089F65F0u, func_089F65F0, Word, (Game &game, Ptr<mFadeActor> self)) {
     GT_FRAME(0x10u);
     func_08A105B8(game, pointer_cast<Object_08A105B8>(self));
     const u32 flag = self->f60 & 0x200u;

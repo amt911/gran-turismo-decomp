@@ -147,7 +147,7 @@ GT_FUNCTION(0x089DC564u, func_089DC564, Void, (Game &game, u32 destination, u32 
             put_float(game, buffer + index * 4u, value);
             gt_core_holder_destroy(game, frame.at(0u));
         }
-        Ptr<Object_0880E024_1> built = local_14;
+        Ptr<mImageShape> built = local_14;
         if (built == 0u) (void)gt_core_null_object_check(game);
         func_089DB5CC(game, built, buffer);
     }
@@ -194,7 +194,7 @@ GT_FUNCTION(0x089DCADCu, func_089DCADC, Void, (Game &game, u32 object, Ptr<Objec
 
 // func_089DCCD0(this, n): resizes the vector of float[4] at +0x11C (+0x128 with bit 9 of +0x140) to n:
 // shrinking erases the tail (func_08C06570), growing appends (1, 1, 1, 1) values (func_08C0729C).
-GT_FUNCTION(0x089DCCD0u, func_089DCCD0, Void, (Game &game, Ptr<Object_0880E024_1> self, u32 n)) {
+GT_FUNCTION(0x089DCCD0u, func_089DCCD0, Void, (Game &game, Ptr<mImageShape> self, u32 n)) {
     const Ptr<Object_089E8408_current> vector = self + 284u + 12u * ((word(game, self + 320u) >> 9) & 1u);
     GT_FRAME(0x20u);
     const u32 one = std::bit_cast<u32>(1.0f);
@@ -385,7 +385,7 @@ GT_FUNCTION(0x089DCE68u, func_089DCE68, Void, (Game &game, Ptr<Object_089DCE68> 
 // func_089DDA80(self, other): the copy assignment of an object. func_0896E9F4(self, other) first; a null `other` ends there (v0 = that answer). Otherwise self[0xE8] = other[0xE8]; for the two blocks of three vectors at 0xEC, 0x104 (func_08C07E24(self + k, other + k) when they differ) and 0x11C (func_08C070FC), twice with a step of 0xC; String_assign(self + 0x134, other + 0x134);
 // the flag bits 0-6 of self[0x140] come from other[0x140] and bits 7-12 are cleared; self[0x144] = other[0x144]; the members at 0x150, 0x170 and 0x190 are assigned with Vector4_assign(self + k, other + k) when they differ, each followed by self[k + 0x10] = other[k + 0x10]; self[0x1B0] / self[0x1B4] = other's, self[0x1B8] and self[0x1BC] = 0. v0 = the last call's answer, or other[0x144] when no call ran after it.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (other == 0u) return;`; `if (a != a_other) (void)call_set(rt, ctx, 0x08C07E24u, {a, a_other});`; `if (b != b_other) (void)call_set(rt, ctx, 0x08C07E24u, {b, b_other});`; `if (c != c_other) (void)call_set(rt, ctx, 0x08C070FCu, {c, c_other});`; `if (member != member_other) {`; `if (self + offset != other + offset) {`
-GT_FUNCTION(0x089DDA80u, func_089DDA80, Void, (Game &game, Ptr<Object_0880E024_1> self, Ptr<Object_0896E9F4_1> other)) {
+GT_FUNCTION(0x089DDA80u, func_089DDA80, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_0896E9F4_1> other)) {
     GT_FRAME(0x30u);
     func_0896E9F4(game, pointer_cast<Object_08808D54>(self), other);
     if (other == 0u) return;
@@ -436,7 +436,7 @@ GT_FUNCTION(0x089DDA80u, func_089DDA80, Void, (Game &game, Ptr<Object_0880E024_1
 
 // func_089DDC94(this) -> the item count (8-byte items) of one of two vectors at +0xEC / +0xF8, chosen
 // by bit 7 of the word at +0x140.
-GT_FUNCTION(0x089DDC94u, func_089DDC94, Word, (Game &game, Ptr<Object_0880E024_1> window)) {
+GT_FUNCTION(0x089DDC94u, func_089DDC94, Word, (Game &game, Ptr<mImageShape> window)) {
     const u32 which = (word(game, window + 0x140u) >> 7) & 1u;
     return static_cast<u32>(static_cast<s32>(window->fEC[which].f0[1u] - window->fEC[which].f0[0u]) >> 3);
 }
@@ -537,7 +537,7 @@ GT_FUNCTION(0x089DDEA4u, func_089DDEA4, Void, (Game &game, u32 output, Ptr<Objec
 }
 
 // func_089DE054(effect, n): as func_089DE1BC for the first list (bit 7; +0xEC / +0xF8).
-GT_FUNCTION(0x089DE054u, func_089DE054, Void, (Game &game, Ptr<Object_0880E024_1> effect, u32 value)) {
+GT_FUNCTION(0x089DE054u, func_089DE054, Void, (Game &game, Ptr<mImageShape> effect, u32 value)) {
     const u32 pick = (word(game, effect + 320u) >> 7) & 1u;
     {
         Ptr<Object_089E8408_current> vector = effect + 224u + pick * 12u + 12u;
@@ -554,7 +554,7 @@ GT_FUNCTION(0x089DE054u, func_089DE054, Void, (Game &game, Ptr<Object_0880E024_1
 
 // func_089DE1BC(effect, n): resizes the effect's current second list (by bit 8 of +0x140; +0x104 / +0x110)
 // to n (resize_pairs).
-GT_FUNCTION(0x089DE1BCu, func_089DE1BC, Void, (Game &game, Ptr<Object_0880E024_1> effect, u32 value)) {
+GT_FUNCTION(0x089DE1BCu, func_089DE1BC, Void, (Game &game, Ptr<mImageShape> effect, u32 value)) {
     const u32 pick = (word(game, effect + 320u) >> 8) & 1u;
     {
         Ptr<Object_089E8408_current> vector = effect + 256u + pick * 12u + 4u;
@@ -630,10 +630,10 @@ GT_FUNCTION(0x089DE324u, func_089DE324, Void, (Game &game, Ptr<Object_089DE324> 
 
 // 0x089DE688: constructor-shaped. Calls 0x0896BDF8(this), sets the vtables, clears three record tables, then two
 // 0x089E4BB8 sub-inits, and fills the four slots at +0x150..+0x1B8. v0 = the masked word at +0x140.
-GT_FUNCTION(0x089DE688u, func_089DE688, Word, (Game &game, Ptr<Object_0880E024_1> self)) {
+GT_FUNCTION(0x089DE688u, func_089DE688, Word, (Game &game, Ptr<mImageShape> self)) {
     constexpr u32 kOneFloat = 0x3F800000u;
     GT_FRAME(0x10u);
-    func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
+    func_0896BDF8(game, pointer_cast<mWidget>(self));
     self->f0 = methods_08CBC738;
     self->f38 = methods_08CBC970;
     self->fE8 = g_08C8CC04;
@@ -686,7 +686,7 @@ GT_FUNCTION(0x089DE688u, func_089DE688, Word, (Game &game, Ptr<Object_0880E024_1
 
 GT_FUNCTION(0x089DE920u, func_089DE920, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0880E024_1> object = allocate_memory(game, 0x1C0u, 0x4u);
+    const Ptr<mImageShape> object = allocate_memory(game, 0x1C0u, 0x4u);
     func_089DE7D4(game, object);
     put(game, frame.at(0u), object);
     Holder_copy_7(game, out, frame.at(0u));
@@ -703,7 +703,7 @@ GT_FUNCTION(0x089DE970u, func_089DE970, Word, (Game &game, u32 out)) {
 GT_FUNCTION(0x089DE9B0u, func_089DE9B0, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     const u32 block = frame.at(0u);
-    const Ptr<Object_0880E024_1> object = allocate_memory(game, 0x1C0u, 4u);
+    const Ptr<mImageShape> object = allocate_memory(game, 0x1C0u, 4u);
     func_089DE7D4(game, object);
     put(game, block, object);
     return Holder_copy_7(game, out, block);

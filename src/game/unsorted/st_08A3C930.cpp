@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A3C930u, MMusic_playDirect, Void, (Game &game, u32, u32 self_ref
         call_address(game, method, {address_of(text_out), text});
         String_assign(game, &text_copy, &text_out);
         release_string_r395(game.rt, game.ctx, text_out, frame.at(0x1u));
-        const Ptr<Object_08A3A480> target = cast_out;
+        const Ptr<mMusic> target = cast_out;
         if (target == 0u) gt_core_null_object_check(game);
         func_08A3A520(game, target, text_copy, flag, value);
     }

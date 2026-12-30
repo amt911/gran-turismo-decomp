@@ -164,7 +164,7 @@ GT_FUNCTION(0x08AA4468u, func_08AA4468, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, text_08CB2CDC);
-    const Ptr<Object_08A7D4E4> record = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> record = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, record, &local_0.f0);
     put(game, frame.at(4u), record);
     Holder_copy(game, out, frame.at(4u));

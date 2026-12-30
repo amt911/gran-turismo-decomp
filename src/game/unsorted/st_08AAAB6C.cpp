@@ -124,7 +124,7 @@ GT_FUNCTION(0x08AAF9C8u, func_08AAF9C8, Word, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08AB022Cu, func_08AB022C, Void, (Game &game, Ptr<u32> destination, u32 value_word)) {
     const u32 value = value_word & 0xFFFFu;
     GT_FRAME(0x20u);
-    const Ptr<Object_08AAFBB8> object = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hUShort> object = allocate_memory(game, 0x18u, 4u);
     func_08AAFBF8(game, object, value);
     put(game, frame.at(0u), object);
     Holder_copy(game, destination, frame.at(0u));
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08AB022Cu, func_08AB022C, Void, (Game &game, Ptr<u32> destination,
 GT_FUNCTION(0x08AB19B0u, func_08AB19B0, Void, (Game &game, Ptr<u32> destination, u32 value_word)) {
     const u32 value = value_word & 0xFFu;
     GT_FRAME(0x20u);
-    const Ptr<Object_08AB133C> object = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hUByte> object = allocate_memory(game, 0x18u, 4u);
     func_08AB137C(game, object, value);
     put(game, frame.at(0u), object);
     Holder_copy(game, destination, frame.at(0u));
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08AB27D8u, func_08AB27D8, Word, (Game &game, Ptr<Object_08808D54> 
 // Makes a 0x28-byte object from argument 1 and stores it through 0x08A70EC8 into argument 0.
 GT_FUNCTION(0x08AB2F10u, func_08AB2F10, Void, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08AB2AE8> object = allocate_memory(game, 0x28u, 4u);
+    const Ptr<hTextReader> object = allocate_memory(game, 0x28u, 4u);
     func_08AB2B1C(game, object, source);
     put(game, frame.at(0u), object);
     func_08A70EC8(game, destination, frame.at(0u));
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08AB5264u, func_08AB5264, Word, (Game &game, Ptr<Object_08AB500C> 
 // Makes a 0x20-byte object from argument 1 and stores it through 0x08A7026C into argument 0.
 GT_FUNCTION(0x08AB5A08u, func_08AB5A08, Void, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08AB5498> object = allocate_memory(game, 0x20u, 4u);
+    const Ptr<hBinaryWriter> object = allocate_memory(game, 0x20u, 4u);
     func_08AB54CC(game, object, source);
     put(game, frame.at(0u), object);
     func_08A7026C(game, destination, frame.at(0u));
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08AB5A08u, func_08AB5A08, Void, (Game &game, u32 destination, u32 
 // Makes a 0x28-byte object from argument 1 and stores it through 0x08A70EC8 into argument 0.
 GT_FUNCTION(0x08AB634Cu, func_08AB634C, Void, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08AB5E94> object = allocate_memory(game, 0x28u, 4u);
+    const Ptr<hBinaryReader> object = allocate_memory(game, 0x28u, 4u);
     func_08AB5EC8(game, object, source);
     put(game, frame.at(0u), object);
     func_08A70EC8(game, destination, frame.at(0u));

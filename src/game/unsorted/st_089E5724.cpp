@@ -74,7 +74,7 @@ GT_FUNCTION(0x089E5724u, func_089E5724, Float, (Game &game, Ptr<Object_089699D8>
 
 // Under the lock, visits the cells in columns +0x1B8..+0x1BC and rows +0x1C0..+0x1C4 of `self` (a1 goes on to
 // 08A01B7C) and hands on the object of every cell but the one in +0x19C, which is done last unless it is that of +0x190.
-GT_FUNCTION(0x089E5BF4u, func_089E5BF4, Word, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> target)) {
+GT_FUNCTION(0x089E5BF4u, func_089E5BF4, Word, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> target)) {
     u32 result = 0u;
     constexpr u32 lock = &g_08CF575C;
     {
@@ -127,7 +127,7 @@ GT_FUNCTION(0x089E5BF4u, func_089E5BF4, Word, (Game &game, Ptr<Object_0899AFCC> 
 
 // Under the lock, hands the global holder's object over to `self` (a1 = a value bound to it, a2 = the holder of the new
 // object): the old one is detached, the new one set up, and +0x15C takes it. +0x19C is -1 meanwhile.
-GT_FUNCTION(0x089E5E90u, func_089E5E90, Void, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> value, Ptr<u32> source)) {
+GT_FUNCTION(0x089E5E90u, func_089E5E90, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> value, Ptr<u32> source)) {
     constexpr u32 lock = &g_08CF575C;
     constexpr u32 global_holder = &g_08CF6ED8;
     GT_FRAME(0x40u);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x089E5E90u, func_089E5E90, Void, (Game &game, Ptr<Object_0899AFCC> 
 
 // Calls 089E5E90(self, a1, holder) with a holder made from a2 (and then runs 0896A35C on the object 089E5D98 gives for
 // self), or, when a2 is 0, with a copy of the global holder.
-GT_FUNCTION(0x089E6050u, func_089E6050, Void, (Game &game, Ptr<Object_0899AFCC> self, Ptr<Object_08809BB0_1> value, Ptr<Object_089BB55C_1> key)) {
+GT_FUNCTION(0x089E6050u, func_089E6050, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> value, Ptr<Object_089BB55C_1> key)) {
     GT_FRAME(0x30u);
     if (key != 0u) {
         GT_LOCAL(Object_0880B184_2, record, 8u);
@@ -201,7 +201,7 @@ GT_FUNCTION(0x089E6050u, func_089E6050, Void, (Game &game, Ptr<Object_0899AFCC> 
 
 // Like 089E5E90 for the holder at +0x190 of `owner` (a1 = a value bound to the object, a2 = the holder of the new one):
 // it also clears bit 14 of the new object's +0xE0 and gives the value the owner's holder (089AB114).
-GT_FUNCTION(0x089E6218u, func_089E6218, Void, (Game &game, Ptr<Object_0899AFCC> owner, Ptr<Object_08809BB0_1> value, Ptr<u32> source)) {
+GT_FUNCTION(0x089E6218u, func_089E6218, Void, (Game &game, Ptr<mIconBox> owner, Ptr<Object_08809BB0_1> value, Ptr<u32> source)) {
     constexpr u32 lock = &g_08CF575C;
     constexpr u32 global_holder = &g_08CF6ED8;
     GT_FRAME(0x40u);
@@ -294,7 +294,7 @@ GT_FUNCTION(0x089E7AF4u, func_089E7AF4, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 
 // Moves forward from the current entry of `self` over a1 accepted entries (089E6C80 rejects, 089E7520 accepts), wrapping
 // when bit 1 of +0x150 is set, and selects the last one with 089E7C4C. Returns 1 when it did, else 0.
-GT_FUNCTION(0x089E7D1Cu, func_089E7D1C, Word, (Game &game, Ptr<Object_0899AFCC> self, s32 remaining)) {
+GT_FUNCTION(0x089E7D1Cu, func_089E7D1C, Word, (Game &game, Ptr<mIconBox> self, s32 remaining)) {
     GT_FRAME(0x20u);
     const u32 group = func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self));
     u32 index = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
@@ -325,7 +325,7 @@ GT_FUNCTION(0x089E7D1Cu, func_089E7D1C, Word, (Game &game, Ptr<Object_0899AFCC> 
 
 // Moves backward from the current entry of `self` over a1 accepted entries (089E6C80 rejects, 089E7520 accepts), wrapping
 // when bit 1 of +0x150 is set, and selects the last one with 089E7C4C. Returns 1 when it did, else 0.
-GT_FUNCTION(0x089E7E4Cu, func_089E7E4C, Word, (Game &game, Ptr<Object_0899AFCC> self, s32 remaining)) {
+GT_FUNCTION(0x089E7E4Cu, func_089E7E4C, Word, (Game &game, Ptr<mIconBox> self, s32 remaining)) {
     GT_FRAME(0x20u);
     const u32 group = func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self));
     u32 index = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));

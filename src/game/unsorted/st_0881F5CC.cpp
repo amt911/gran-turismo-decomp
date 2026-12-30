@@ -107,7 +107,7 @@ GT_FUNCTION(0x0881FDECu, func_0881FDEC, Void, (Game &game, Ptr<Object_088175B8> 
     GT_LOCAL(u32, object_slot, 4u);
     GT_LOCAL(u32, holder, 8u);
     Symbol_from_text(game, &name, text_08C99304);
-    const Ptr<Object_08A7D4E4> object = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, object, &name.f0);
     object_slot = object;
     Holder_copy(game, &holder, address_of(object_slot));
@@ -253,7 +253,7 @@ GT_FUNCTION(0x0882222Cu, func_0882222C, Void, (Game &game, Ptr<Object_0882222C> 
     GT_LOCAL(Object_08A69B3C, child_name, 0x14u);
     GT_LOCAL(u32, list_holder, 0x18u);
     Symbol_from_text(game, &list_name, text_08C99708);
-    const Ptr<Object_08A530B8> list_object = allocate_memory(game, 0x5Cu, 4u);
+    const Ptr<stStructure> list_object = allocate_memory(game, 0x5Cu, 4u);
     func_08A54F3C(game, list_object, address_of(list_name), 0x10u);
     list_slot = list_object;
     Holder_copy_6(game, address_of(list_holder), address_of(list_slot));
@@ -261,7 +261,7 @@ GT_FUNCTION(0x0882222Cu, func_0882222C, Void, (Game &game, Ptr<Object_0882222C> 
     const Ptr<Object_0881B068> list = list_holder;
     if (list == 0u) gt_core_null_object_check(game);
     Symbol_from_text(game, &child_name, text_08C99728);
-    const Ptr<Object_08A59D4C> child = allocate_memory(game, 0x38u, 4u);
+    const Ptr<stFloat> child = allocate_memory(game, 0x38u, 4u);
     Symbol_from_text(game, &name, text_08C99730);
     func_08A52660(game, pointer_cast<Object_08A52660>(child), address_of(name));
     Symbol_release(game, &name.f0);

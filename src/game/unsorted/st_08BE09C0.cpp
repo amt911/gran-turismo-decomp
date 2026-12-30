@@ -250,7 +250,7 @@ GT_FUNCTION(0x08BE64BCu, func_08BE64BC, Word, (Game &game, u32 from, u32 last, u
 
 // Resizes the vector of 0x30-byte entries at a0 + 0xA8 to a1 entries: 0x08BE5A78 cuts the tail, 0x08BE6708 appends
 // copies of a default entry built on the stack.
-GT_FUNCTION(0x08BE6A8Cu, func_08BE6A8C, Word, (Game &game, Ptr<Object_089742E8> self, u32 size)) {
+GT_FUNCTION(0x08BE6A8Cu, func_08BE6A8C, Word, (Game &game, Ptr<mVectorInterpolator> self, u32 size)) {
     const Ptr<Object_08BE5A78> vector = address_of(self->fA8);
     GT_FRAME(0x40u);
     const u32 entry = frame.at(0u);

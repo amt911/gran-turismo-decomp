@@ -65,7 +65,7 @@ u32 copy_node_08A7E4F0(Game &game, u32 self, u32 src) {
 
 } // namespace
 
-GT_FUNCTION(0x08A7E4F0u, func_08A7E4F0, Word, (Game &game, Ptr<Object_08A7D4E4> self, Ptr<Object_08A5D7F0_1> src)) {
+GT_FUNCTION(0x08A7E4F0u, func_08A7E4F0, Word, (Game &game, Ptr<hModule> self, Ptr<Object_08A5D7F0_1> src)) {
     return copy_node_08A7E4F0(game, self, src);
 }
 

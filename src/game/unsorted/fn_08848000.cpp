@@ -185,7 +185,7 @@ GT_FUNCTION(0x0884865Cu, MRaceParameter_setParamsWithRaceSpec, Void, (Game &game
 }
 
 // The same shape as func_08A1C8A8, with another flag (0x08D751C0), vtable and sub-object size 8.
-GT_FUNCTION(0x08848A48u, func_08848A48, Word, (Game &game, Ptr<Object_08846E60> self, u32 source)) {
+GT_FUNCTION(0x08848A48u, func_08848A48, Word, (Game &game, Ptr<mRaceParameter> self, u32 source)) {
     constexpr u32 kHi0x08D7 = 0x08D70000u;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08848A48u, func_08848A48, Word, (Game &game, Ptr<Object_08846E60> 
 // Constructor: vtable 0x08CBD568u at +0; a member of 0x8u bytes from 0x08B62344, built by 0x088D65DCu, at +0x14u.
 // Its function-local static at 0x08D751C8u (guard byte 0x08D751C0u; first use: 0x08B6441C takes the guard, then vtable 0x08CBED98u and 0x08B64494 releases it)
 // is stored at +0x14u+4. v0/v1 are 0x08D70000u unless a call left them.
-GT_FUNCTION(0x08848B00u, func_08848B00, Void, (Game &game, Ptr<Object_08846E60> self)) {
+GT_FUNCTION(0x08848B00u, func_08848B00, Void, (Game &game, Ptr<mRaceParameter> self)) {
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -235,7 +235,7 @@ GT_FUNCTION(0x08848B00u, func_08848B00, Void, (Game &game, Ptr<Object_08846E60> 
 
 GT_FUNCTION(0x08848BB0u, func_08848BB0, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08846E60> object = allocate_memory(game, 0x1Cu, 0x4u);
+    const Ptr<mRaceParameter> object = allocate_memory(game, 0x1Cu, 0x4u);
     func_08848B00(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08848BB0u, func_08848BB0, Void, (Game &game, Ptr<u32> out)) {
 
 GT_FUNCTION(0x08848C00u, func_08848C00, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08846E60> block = allocate_memory(game, 0x1Cu, 4u);
+    const Ptr<mRaceParameter> block = allocate_memory(game, 0x1Cu, 4u);
     func_08848B00(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));

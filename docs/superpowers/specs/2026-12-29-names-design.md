@@ -53,7 +53,8 @@ Each one is a pull request, or several, that can be merged on its own.
    headers, refuses two equal names, and `--check` fails if the source and the table differ. `symbol_addrs.txt`, `render.tsv` and `platform.tsv` stay as they are; it reads them. An old name
    (`func_08B64654`) still finds its function: the address stays in the first line, and mods hook by address.
 2. **Classes.** `config/classes.tsv`: method table, class, parent, where the name comes from. The 190 of the game first; the others get theirs from what they are (`FunctionBinding`, `StringStream`) or, until somebody
-   knows, `Class_08CD4120`. Then all the methods of a class receive the same struct: a script joins them (21,569 structs should become a few thousand).
+   knows, `Class_08CD4120`. Then all the methods of a class receive the same struct: a script joins them (21,569 structs should become a few thousand). *Measured on 2026-12-30: the game names 199 classes, not 190; and joining by class takes only about 150 structs
+   away, because most are what one single function knows of its object. So this step counts the functions that belong to a class with a name, 2,789 so far, and not the structs.*
 3. **Methods and shapes.** The meaning of each place in the big families of tables (about 300 places), and one name for each of the 512 biggest shapes: getters, setters, constructors, forwarders, containers.
    Expected: 20,000 of the 34,000 functions.
 4. **Libraries.** libstdc++, libgcc, newlib and Sony's sound library: compared with the public source where there is one.

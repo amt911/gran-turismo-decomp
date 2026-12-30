@@ -91,7 +91,7 @@ GT_FUNCTION(0x0892D6A4u, func_0892D6A4, Void, (Game &game, Ptr<Object_0892C9F0>,
 }
 
 // 0x08C1E04C: a half at +0x14 from the object's vtable slot 0x38.
-GT_FUNCTION(0x08C1E04Cu, func_08C1E04C, Word, (Game &game, Ptr<Object_08A72CF8> self, Ptr<Object_08C1E04C_1> holder)) {
+GT_FUNCTION(0x08C1E04Cu, func_08C1E04C, Word, (Game &game, Ptr<hShort> self, Ptr<Object_08C1E04C_1> holder)) {
     GT_FRAME(0x10u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08C1E04Cu, func_08C1E04C, Word, (Game &game, Ptr<Object_08A72CF8> 
 }
 
 // 0x08C1E458: a byte at +0x14 from the object's vtable slot 0x34.
-GT_FUNCTION(0x08C1E458u, func_08C1E458, Word, (Game &game, Ptr<Object_08A95A6C> self, Ptr<Object_08C1E458_1> holder)) {
+GT_FUNCTION(0x08C1E458u, func_08C1E458, Word, (Game &game, Ptr<hByte> self, Ptr<Object_08C1E458_1> holder)) {
     GT_FRAME(0x10u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);

@@ -216,7 +216,7 @@ GT_FUNCTION(0x089F5660u, func_089F5660, Word, (Game &game, u32, u32 second, u32 
 }
 
 // Stores the item at self+0x78 and, when it is an instance of the class 0x08A06E14 names for self, also at self+0x9C.
-GT_FUNCTION(0x089F6218u, func_089F6218, Void, (Game &game, Ptr<Object_089F6128> self, Ptr<Object_08808D54> item)) {
+GT_FUNCTION(0x089F6218u, func_089F6218, Void, (Game &game, Ptr<mFadeActor> self, Ptr<Object_08808D54> item)) {
     GT_FRAME(0x10u);
     self->f78 = item;
     const u32 type = func_08A06E14(game);
@@ -296,12 +296,12 @@ GT_FUNCTION(0x089F7298u, func_089F7298, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Address of byte 0x30 of the object's current 64-byte record.
-GT_FUNCTION(0x089F7CB4u, func_089F7CB4, Word, (Game &game, Ptr<Object_089F78A4> object)) {
+GT_FUNCTION(0x089F7CB4u, func_089F7CB4, Word, (Game &game, Ptr<mFaceColorInterpolator> object)) {
     return record_address_079(game, object, 0x30u);
 }
 
 // Address of byte 0x20 of the object's current 64-byte record.
-GT_FUNCTION(0x089F7EFCu, func_089F7EFC, Word, (Game &game, Ptr<Object_089F78A4> object)) {
+GT_FUNCTION(0x089F7EFCu, func_089F7EFC, Word, (Game &game, Ptr<mFaceColorInterpolator> object)) {
     return record_address_079(game, object, 0x20u);
 }
 

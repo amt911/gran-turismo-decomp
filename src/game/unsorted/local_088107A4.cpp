@@ -29,7 +29,7 @@ void set_quad(Game &game, u32 object, u32 slot, u32 record) {
 
 // Draws the time-like number `value` and the count high_limit - low_limit - 1 into the quads of `object` (text at self + 0x224,
 // tables at self + 0x23C); `compared` picks the table of the final call when it equals value.
-GT_FUNCTION(0x088107A4u, func_088107A4, Void, (Game &game, Ptr<Object_088107A4> self, Ptr<Object_0880E024_1> object, u32 value, u32 compared, u32 high_limit, u32 low_limit)) {
+GT_FUNCTION(0x088107A4u, func_088107A4, Void, (Game &game, Ptr<Object_088107A4> self, Ptr<mImageShape> object, u32 value, u32 compared, u32 high_limit, u32 low_limit)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     local_0 = compared;  // read back before the final call

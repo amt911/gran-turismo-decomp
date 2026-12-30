@@ -33,7 +33,7 @@ GT_FUNCTION(0x08965A80u, func_08965A80, Word, (Game &game, Ptr<Object_08965984> 
         const u32 member = self->f20;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
-    return func_089BA380(game, pointer_cast<Object_089B9EE4>(self));
+    return func_089BA380(game, pointer_cast<mNodeEvent>(self));
 }
 
 // Tail-calls the virtual +0x20C of `self`; v0 holds the vtable on entry to the callee, as the original leaves it.

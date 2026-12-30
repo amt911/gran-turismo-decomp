@@ -61,14 +61,14 @@ GT_FUNCTION(0x089E126Cu, func_089E126C, Void, (Game &game, u32, u32 source, u32 
     const Ptr<Object_089E126C_object> object = out->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const float first = call_pointer(game, object->f0->f54, {object}).f0;
-    const Ptr<Object_08966878> node = slot;
+    const Ptr<mImageFace> node = slot;
     local_C.f0 = 1.0f;
     local_C.f4 = first;
     bits(local_4.f0) = 0u;
     local_4.f4 = first;
     if (node == 0u) gt_core_null_object_check(game);
     func_089E0550(game, node, 3u, &local_4);
-    const Ptr<Object_08966878> second = slot;
+    const Ptr<mImageFace> second = slot;
     if (second == 0u) gt_core_null_object_check(game);
     func_089E0550(game, second, 2u, &local_C);
     gt_core_holder_destroy(game, &slot);

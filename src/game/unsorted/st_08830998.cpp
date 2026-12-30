@@ -183,7 +183,7 @@ GT_FUNCTION(0x088344F4u, MOrganizer_isGettingPilotInVehicle, Void, (Game &game, 
 }
 
 // Runs 0x08A105B8 on the object a0, then clears its word at +0x78 if bit 0x200 of the flags at +0x60 is set.
-GT_FUNCTION(0x08835300u, func_08835300, Word, (Game &game, Ptr<Object_088350E4> object)) {
+GT_FUNCTION(0x08835300u, func_08835300, Word, (Game &game, Ptr<mRaceFadeActor> object)) {
     GT_FRAME(0x10u);
     func_08A105B8(game, pointer_cast<Object_08A105B8>(object));
     const u32 flag = object->f60 & 0x200u;

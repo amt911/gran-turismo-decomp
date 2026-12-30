@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A8D308u, func_08A8D308, Void, (Game &game, Ptr<u32> result, Ptr<
 // self = a0. When the object at self+0x30 (reporting 0x08CB1E08 when null) has a non-empty range at +0x1C/+0x20, makes
 // a 0x3C-byte block (0x08A5BC20 with 4), initialises it (0x08AB50FC), copies its holder into self+0x30 via a stack
 // slot, and releases the slot. Then weak-releases the owner at self+0x14 (0x08A5B930) and clears it.
-GT_FUNCTION(0x08A90888u, func_08A90888, Void, (Game &game, Ptr<Object_08A907CC> self)) {
+GT_FUNCTION(0x08A90888u, func_08A90888, Void, (Game &game, Ptr<hCode> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A5BAB8, slot, 4u);
     GT_LOCAL(Object_08A5BAB8_1, block_slot, 0u);

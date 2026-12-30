@@ -105,14 +105,14 @@ GT_FUNCTION(0x089FD040u, func_089FD040, Void, (Game &game, Ptr<Object_08808D54> 
     put(game, self + 0x38u, methods_08CC79A4);
     gt_core_holder_destroy(game, self + 0x68u);
     release_cell(game, word(game, self + 0x64u), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
-    func_089BBAC8(game, pointer_cast<Object_0896BA38>(self));
+    func_089BBAC8(game, pointer_cast<mNode>(self));
     free_memory(game, self);
 }
 
 // 0x08A028F4(self): destructor. Stores the vtables 0x08CB9A00 at +0 and 0x08CB9C58 at +0x38, destroys self + 0x10C
 // and self + 0x108, releases the string at self->+0x104 (0x08D74FD0 / String_free_block), runs func_089B8884(self + 0xE8)
 // and func_0896BC0C(self).
-GT_FUNCTION(0x08A028F4u, func_08A028F4, Word, (Game &game, Ptr<Object_08970758> self)) {
+GT_FUNCTION(0x08A028F4u, func_08A028F4, Word, (Game &game, Ptr<mComposite> self)) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A028F4u, func_08A028F4, Word, (Game &game, Ptr<Object_08970758> 
     gt_core_holder_destroy(game, address_of(self->f108));
     release_cell(game, self->f104, frame.at(0u), kEmptyStringRep, kStringRepDestroy);
     func_089B8884(game, address_of(self->fE8));
-    return func_0896BC0C(game, pointer_cast<Object_0896BABC>(self));
+    return func_0896BC0C(game, pointer_cast<mWidget>(self));
 }
 
 // 0x08A238A8(self): for each of the two objects at self + 0x5C and self + 0x60, when present: func_08ABB72C(f12 =

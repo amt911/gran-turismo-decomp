@@ -24,14 +24,14 @@ using namespace structured;
 
 // 0x089A1298 (object): stores vtable 0x08CCB3F0 and +0x38 0x08CCB5DC; resets the shared range (constructor 0x08BE5C0C),
 // releases it through 0x08A5BC54 when present and answers 0x089D8D30(object).
-GT_FUNCTION(0x089A1298u, func_089A1298, Word, (Game &game, Ptr<Object_089A0710> object)) {
+GT_FUNCTION(0x089A1298u, func_089A1298, Word, (Game &game, Ptr<mScalarInterpolator> object)) {
     GT_FRAME(0x20u);
     object->f0 = methods_08CCB3F0;
     object->f38 = methods_08CCB5DC;
     func_08BE5C0C(game, pointer_cast<Object_08BE5C0C>(object->fA8.f0), object->fA8.f4, frame.at(0u));
     const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(object->fA8.f0);
     if (begin != 0u) free_memory(game, begin);
-    return func_089D8D30(game, pointer_cast<Object_089D83B8>(object));
+    return func_089D8D30(game, pointer_cast<mInterpolator>(object));
 }
 
 // (a, b, round, limit, scale): 64-bit integer of the entry's word +0xC times `scale` (soft double), passed through 0x08ADCF48

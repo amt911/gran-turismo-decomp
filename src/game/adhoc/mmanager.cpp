@@ -20,7 +20,7 @@ GT_FUNCTION(0x089C7EC0u, MManager_registerClass, Void, (Game &game, u32, u32 sel
     GT_LOCAL(Object_089C7CD4_1, class_holder, 4u);
     func_089C5850(game, &manager_holder, self);
     func_08A92548(game, address_of(class_holder), argument);
-    const Ptr<Object_089C72A0> manager = manager_holder;
+    const Ptr<mManager> manager = manager_holder;
     if (manager == 0u) gt_core_null_object_check(game);  // and the registration goes on with the null manager
     func_089C7CD4(game, manager, &class_holder);
     gt_core_holder_destroy(game, pointer_cast<u32>(&class_holder));

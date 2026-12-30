@@ -93,7 +93,7 @@ GT_FUNCTION(0x08BE6B5Cu, func_08BE6B5C, Void, (Game &game, Ptr<Object_08BE6B5C> 
 // Sets the vtable 0x08CCBA90 at self (a0) and destroys the members at self+0x3C and self+0x38. Then 0x08B856B0 reads the range at
 // self+0x2C..+0x34 into a frame buffer, the storage from its begin (size: the range rounded down to words) goes to 0x08A5BC54
 // when begin is not null, and 0x08974124(self) ends the function.
-GT_FUNCTION(0x08BE75C4u, func_08BE75C4, Word, (Game &game, Ptr<Object_0899BB20> self)) {
+GT_FUNCTION(0x08BE75C4u, func_08BE75C4, Word, (Game &game, Ptr<mScriptWatcher> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CCBA90;
     gt_core_holder_destroy(game, self + 0x3Cu);
@@ -102,14 +102,14 @@ GT_FUNCTION(0x08BE75C4u, func_08BE75C4, Word, (Game &game, Ptr<Object_0899BB20> 
     func_08B856B0(game, range->f0[0u], range->f0[1u], frame.at(0u));
     const Ptr<Object_08BF0C9C_1> begin = range->f0[0u];
     if (begin != 0u) free_memory(game, begin);
-    return func_08974124(game, pointer_cast<Object_08973B94>(self));
+    return func_08974124(game, pointer_cast<mWatcher>(self));
 }
 
 // Element `index` of the vector at self+0xA8 (64-byte records; begin word +0xA8, end word +0xAC). It runs 0x089D76A8 on a scratch
 // object, stores the vtable 0x08CCFC90 in it and destroys the two halves at +0x20 and +0x30 with 0x089FA09C. The record is then
 // inserted (0x08BE5CB8 below the count (end - begin) / 64, else 0x08BE8700), the halves are destroyed with 0x089F9B74 and
 // 0x089D6684 destroys the scratch object; its result is returned.
-GT_FUNCTION(0x08BE8A4Cu, func_08BE8A4C, Word, (Game &game, Ptr<Object_089F78A4> self, u32 index)) {
+GT_FUNCTION(0x08BE8A4Cu, func_08BE8A4C, Word, (Game &game, Ptr<mFaceColorInterpolator> self, u32 index)) {
     const Ptr<Object_08BE5A78> vector = address_of(self->fA8);
     const u32 vtable = methods_08CCFC90;
     GT_FRAME(0x60u);

@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A9AC60u, Array_each, Word, (Game &game, u32, Ptr<Object_0881E0AC
 
 // Sets element `i` of the vector at this+0x14 to *value (growing it with 0x08A9AF28 when out of range); a different slot
 // is reset through guest::holder_reset.
-GT_FUNCTION(0x08A9AFD4u, func_08A9AFD4, Word, (Game &game, Ptr<Object_08A987EC> self, u32 index, Ptr<Object_08A9AFD4_2> value)) {
+GT_FUNCTION(0x08A9AFD4u, func_08A9AFD4, Word, (Game &game, Ptr<hArray> self, u32 index, Ptr<Object_08A9AFD4_2> value)) {
     GT_FRAME(0x10u);
     Ptr<u32> base = self->f14.f0[0u];
     const s32 count = signed_of(self->f14.f0[1u] - base) >> 2;

@@ -50,18 +50,18 @@ GT_FUNCTION(0x089C19DCu, func_089C19DC, Word, (Game &game)) {
 }
 
 // Calls 0x089C1A1C on the object (a0) with its field at +0x90 and the float at +0xA0.
-GT_FUNCTION(0x089C1AD4u, func_089C1AD4, Void, (Game &game, Ptr<Object_089C172C> object)) {
+GT_FUNCTION(0x089C1AD4u, func_089C1AD4, Void, (Game &game, Ptr<mMoveActor> object)) {
     func_089C1A1C(game, object, address_of(object->f90), object->fA0);
 }
 
 // Asks 0x08C00754 for its record; when the record's word at +0x14 is zero, jumps to 0x08A10154 with the object (a0).
-GT_FUNCTION(0x089C2CA8u, func_089C2CA8, Word, (Game &game, Ptr<Object_089C172C> object)) {
+GT_FUNCTION(0x089C2CA8u, func_089C2CA8, Word, (Game &game, Ptr<mMoveActor> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089C2CA8_record> record = func_08C00754(game);
         if (record->f14 != 0u) return record;
     }
-    return func_08A10154(game, pointer_cast<Object_0896BA38>(object));
+    return func_08A10154(game, pointer_cast<mNode>(object));
 }
 
 // Jumps to 0x089C2D2C with the global object at 0x08CF4DA4.

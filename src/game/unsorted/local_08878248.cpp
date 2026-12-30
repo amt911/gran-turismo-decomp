@@ -175,7 +175,7 @@ GT_FUNCTION(0x088A1004u, func_088A1004, Void, (Game &game, Ptr<Object_088A1004> 
 // 0x08A6FC50 (a0 = the destination, a1 = a table whose word +0x14 is a base, a2 = an index): the table's signed byte at base + index goes to
 // 0x08C24838 with a frame text (frame + 4) and a scratch byte (frame + 1); the text is copied into frame + 8 (0x08A6D2D4), assigned to the
 // destination (0x08A76ABC), and both temporaries are released (0x08A5B9EC, then release_string_data). v0 is the destination.
-GT_FUNCTION(0x08A6FC50u, func_08A6FC50, Word, (Game &game, Ptr<Object_08A6BF88> destination, Ptr<Object_08A6FC50_1> table, u32 index)) {
+GT_FUNCTION(0x08A6FC50u, func_08A6FC50, Word, (Game &game, Ptr<hString> destination, Ptr<Object_08A6FC50_1> table, u32 index)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08C24838, text, 4u);
     GT_LOCAL(u32, temp, 8u);

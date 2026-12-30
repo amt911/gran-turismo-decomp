@@ -107,7 +107,7 @@ GT_FUNCTION(0x0887C0A8u, func_0887C0A8, Word, (Game &game, Ptr<Object_0887C0A8> 
 // initialisers at +0x19C..+0x1A8 and blocks of zeroed / 1.0f fields. v0 ends as the 0xFFFFFFFF stored at +0x1F0. The
 // mask stored at +0x17C is 0x00FFFFFF (`lui 0xFF; ori 0xFFFF`), not 0xFFFFFFFF: the gate's byte at +0x17F was FF where
 // the original had 0.
-GT_FUNCTION(0x0897B364u, func_0897B364, Word, (Game &game, Ptr<Object_08977674> self, u32 argument_value)) {
+GT_FUNCTION(0x0897B364u, func_0897B364, Word, (Game &game, Ptr<mUpdateContext> self, u32 argument_value)) {
     GT_FRAME(0x10u);
 
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));

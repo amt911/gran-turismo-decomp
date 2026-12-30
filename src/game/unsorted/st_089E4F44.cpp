@@ -35,7 +35,7 @@ using namespace structured;
 // func_089E4F44(self, unused, event): if func_0896EFAC(self) is non-zero returns it; else reads the key at event+0x28 and for
 // the keys 0xFEE4-0xFEE7/0xFF51/0xFF53/0xFF96/0xFF98 stores self[0x1AC] = func_089E4EA0(self), and for
 // 0xFEE4-0xFEE7/0xFF52/0xFF54/0xFF97/0xFF99 stores self[0x1B0] = func_089E4EC8(self); returns 1 if either was stored, else 0.
-GT_FUNCTION(0x089E4F44u, func_089E4F44, Word, (Game &game, Ptr<Object_0899AFCC> self, u32 item, Ptr<Object_089E4F44_2> event)) {
+GT_FUNCTION(0x089E4F44u, func_089E4F44, Word, (Game &game, Ptr<mIconBox> self, u32 item, Ptr<Object_089E4F44_2> event)) {
     GT_FRAME(0x10u);
     const u32 busy = func_0896EFAC(game, pointer_cast<Object_0896ED94>(self), item, event);
     if (busy != 0u) {
@@ -92,7 +92,7 @@ GT_FUNCTION(0x089E56D4u, func_089E56D4, Float, (Game &game, Ptr<Object_089699D8>
 // func_089E6520(self): constructor body: func_08A02218(self); resets the fields at 0x19C..0x1D4 (handles -1, flags 0);
 // m = func_089BD4DC(self); if m, String_assign(self+0x1E0, m+0x128); then three string lookups with
 // Symbol_from_text(tmp, name), func_08A7BFD0(self, self+0x184/0x188/0x18C, tmp), Symbol_release(tmp).
-GT_FUNCTION(0x089E6520u, func_089E6520, Void, (Game &game, Ptr<Object_0899AFCC> self, u32 a1)) {
+GT_FUNCTION(0x089E6520u, func_089E6520, Void, (Game &game, Ptr<mIconBox> self, u32 a1)) {
     GT_FRAME(0x20u);
     func_08A02218(game, pointer_cast<Object_08A02110>(self), a1);
     self->f1D4 = 0xFFFFFFFFu;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x089E6520u, func_089E6520, Void, (Game &game, Ptr<Object_0899AFCC> 
 // +0x1E0 (body at pointer-0xC, count at pointer-4, free when <= 0); destroys holders +0x190/+0x18C/+0x188/+0x184;
 // clears the 12-byte entries between +0x168 and +0x180 (func_08C02614 then free_memory if allocated); destroys +0x15C;
 // then func_0899AFCC(self).
-GT_FUNCTION(0x089E68F8u, func_089E68F8, Word, (Game &game, Ptr<Object_0899AFCC> self)) {
+GT_FUNCTION(0x089E68F8u, func_089E68F8, Word, (Game &game, Ptr<mIconBox> self)) {
     GT_FRAME(0x20u);
     const u32 text = self->f1E0;
     self->f0 = methods_08CC93B0;
@@ -153,7 +153,7 @@ GT_FUNCTION(0x089E68F8u, func_089E68F8, Word, (Game &game, Ptr<Object_0899AFCC> 
 // float at func_089E5A1C(self, index)+0x1C, otherwise self[0x164].
 GT_FUNCTION(0x089E8340u, func_089E8340, Float, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row)) {
     GT_FRAME(0x10u);
-    const s32 index = static_cast<s32>(func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), index_word, row));
+    const s32 index = static_cast<s32>(func_089E4DE0(game, pointer_cast<mIconBox>(self), index_word, row));
     if (index < 0) {
         return self->f150.f14;
     }
@@ -169,7 +169,7 @@ GT_FUNCTION(0x089E8340u, func_089E8340, Float, (Game &game, Ptr<Object_089699D8>
 // float at func_089E5A1C(self, index)+0x18, otherwise self[0x160].
 GT_FUNCTION(0x089E83A4u, func_089E83A4, Float, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row)) {
     GT_FRAME(0x10u);
-    const s32 index = static_cast<s32>(func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), index_word, row));
+    const s32 index = static_cast<s32>(func_089E4DE0(game, pointer_cast<mIconBox>(self), index_word, row));
     if (index < 0) {
         return self->f150.f8[0u].f8;
     }
@@ -184,10 +184,10 @@ GT_FUNCTION(0x089E83A4u, func_089E83A4, Float, (Game &game, Ptr<Object_089699D8>
 // func_089E8ADC(self): constructor: builds the base func_0899A930(self), sets vtables +0/+0x38, initialises the fields
 // 0x12C..0x158 (scales 1.0/0.5/0.2, sizes 16.0, handles -1), builds the members at +0x15C and +0x190 with 0x08CF6ED8 and
 // the holders +0x184..+0x18C, then tail-calls func_089689C8(self, 1).
-GT_FUNCTION(0x089E8ADCu, func_089E8ADC, Void, (Game &game, Ptr<Object_0899AFCC> self)) {
+GT_FUNCTION(0x089E8ADCu, func_089E8ADC, Void, (Game &game, Ptr<mIconBox> self)) {
     {
         GT_FRAME(0x10u);
-        func_0899A930(game, pointer_cast<Object_0899A930>(self));
+        func_0899A930(game, pointer_cast<mScrollArea>(self));
         const u32 flags = (self->f150 | 0x1u) & ~0x1Eu;
         self->f0 = methods_08CC93B0;
         self->f38 = methods_08CC9608;
@@ -239,9 +239,9 @@ GT_FUNCTION(0x089E8ADCu, func_089E8ADC, Void, (Game &game, Ptr<Object_0899AFCC> 
 
 // func_089ED504(self): calls the base func_089FE458(self, 0), then sets the vtable words at +0x38 (0x08CC89B0) and +0
 // (0x08CC8758).
-GT_FUNCTION(0x089ED504u, func_089ED504, Word, (Game &game, Ptr<Object_089ED504> self)) {
+GT_FUNCTION(0x089ED504u, func_089ED504, Word, (Game &game, Ptr<mHBox> self)) {
     GT_FRAME(0x10u);
-    func_089FE458(game, pointer_cast<Object_089FE458>(self), 0u);
+    func_089FE458(game, pointer_cast<mDBox>(self), 0u);
     self->f38 = methods_08CC89B0;
     self->f0 = methods_08CC8758;
     return methods_08CC89B0;
@@ -250,7 +250,7 @@ GT_FUNCTION(0x089ED504u, func_089ED504, Word, (Game &game, Ptr<Object_089ED504> 
 // func_089EF8A8(self): sets vtables 0x08CBF080/+0 and 0x08CBF2BC/+0x38; destroys holders +0x244 and +0x240; releases the
 // strings at +0x23C and +0x238 (shared empty body 0x08D74FD0 is skipped; count exchange_and_add(body-4, -1) <= 0 frees with
 // String_free_block(body, scratch)); func_089E2430(self); then free_memory(self, 0xE70, 4).
-GT_FUNCTION(0x089EF8A8u, func_089EF8A8, Void, (Game &game, Ptr<Object_089EDA30> self)) {
+GT_FUNCTION(0x089EF8A8u, func_089EF8A8, Void, (Game &game, Ptr<mGraphFace> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CBF080;
     self->f38 = methods_08CBF2BC;
@@ -266,7 +266,7 @@ GT_FUNCTION(0x089EF8A8u, func_089EF8A8, Void, (Game &game, Ptr<Object_089EDA30> 
         const u32 count = exchange_and_add(game, second - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) String_free_block(game, second - 0xCu);
     }
-    func_089E2430(game, pointer_cast<Object_08966878>(self));
+    func_089E2430(game, pointer_cast<mImageFace>(self));
     free_memory(game, self);
 }
 
@@ -290,7 +290,7 @@ GT_FUNCTION(0x089F0054u, func_089F0054, Void, (Game &game, Ptr<Object_089F0054> 
 // 16.0f, +0x274 gets 0.
 GT_FUNCTION(0x089F3B58u, func_089F3B58, Void, (Game &game, Ptr<Object_089E1C90> object)) {
     GT_FRAME(0x10u);
-    func_089E20D0(game, pointer_cast<Object_08966878>(object));
+    func_089E20D0(game, pointer_cast<mImageFace>(object));
     object->f0 = pointer_cast<Object_089F177C_table>(methods_08CC8288);
     object->f38 = methods_08CC84C4;
     for (u32 off = 0x22Cu; off <= 0x248u; off += 4u) put(game, object + off, &g_08D74FDC);

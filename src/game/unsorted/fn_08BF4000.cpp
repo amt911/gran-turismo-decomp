@@ -54,7 +54,7 @@ GT_FUNCTION(0x08BF4078u, func_08BF4078, Word, (Game &)) {
     return 40u;
 }
 
-GT_FUNCTION(0x08BF4080u, func_08BF4080, Word, (Game &game, Ptr<Object_08A34DBC> self)) {
+GT_FUNCTION(0x08BF4080u, func_08BF4080, Word, (Game &game, Ptr<mSound> self)) {
     const u32 value = self->fC;
     if (value == 0u) return func_08A34D34(game);
     return value;

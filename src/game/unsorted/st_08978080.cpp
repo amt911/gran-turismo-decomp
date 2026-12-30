@@ -180,8 +180,8 @@ GT_FUNCTION(0x0897C460u, func_0897C460, Word, (Game &game, Ptr<Object_089771F4> 
     const float first = float_of(local_8.f0);
     const float second = float_of(local_C.f0);
     const u32 entry = table_08CDE768[direction];
-    const Ptr<Object_089D549C> block = allocate_memory(game, 0x40u, 4u);
-    func_089D6378(game, pointer_cast<Object_089D5B74>(block), asked, record_object, entry, offset, 0u, first, second);
+    const Ptr<mKeyPressEvent> block = allocate_memory(game, 0x40u, 4u);
+    func_089D6378(game, pointer_cast<mKeyEvent>(block), asked, record_object, entry, offset, 0u, first, second);
     block->f0 = methods_08CC9758;
     block->f3C = 0u;
     local_0 = block;
@@ -194,7 +194,7 @@ GT_FUNCTION(0x0897C460u, func_0897C460, Word, (Game &game, Ptr<Object_089771F4> 
 }
 
 // Constructor: base constructor on a0, its own vtable, and a copy of the 3x3 block of words in a1 to +0x14.
-GT_FUNCTION(0x0897D930u, func_0897D930, Word, (Game &game, Ptr<Object_0897D76C> self, u32 source)) {
+GT_FUNCTION(0x0897D930u, func_0897D930, Word, (Game &game, Ptr<mTransform> self, u32 source)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CB8E48;
@@ -208,7 +208,7 @@ GT_FUNCTION(0x0897D930u, func_0897D930, Word, (Game &game, Ptr<Object_0897D76C> 
 }
 
 // Under the lock 0x08CF4100, assigns to a0 the string made from the owner a1 and releases the temporary string. Returns a0.
-GT_FUNCTION(0x0897F134u, func_0897F134, Void, (Game &game, u32 self, Ptr<Object_0897E2E0> owner)) {
+GT_FUNCTION(0x0897F134u, func_0897F134, Void, (Game &game, u32 self, Ptr<mToolTipFace> owner)) {
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, &g_08CF4100);
     String_copy(game, frame.at(4u), owner->f1E4 + 8u);

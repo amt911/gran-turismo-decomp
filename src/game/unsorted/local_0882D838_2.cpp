@@ -38,7 +38,7 @@ using namespace structured;
 
 // Constructor of `self`: base constructor, vtable 0x08CBBBC0, a 16-byte member at +0x18, the one-time static record at +0x1C
 // and the member's handle at +0x14.
-GT_FUNCTION(0x0882D838u, func_0882D838, Void, (Game &game, Ptr<Object_0882C16C> self)) {
+GT_FUNCTION(0x0882D838u, func_0882D838, Void, (Game &game, Ptr<mOrganizer> self)) {
     constexpr u32 kGuard = &g_08D75160;
     constexpr u32 kRecord = &g_08D75168;
     constexpr u32 kEmptyName = &g_08CF6ED8;
@@ -46,7 +46,7 @@ GT_FUNCTION(0x0882D838u, func_0882D838, Void, (Game &game, Ptr<Object_0882C16C> 
     VisibleRegisters visible(game);
     visible.set(2u, self);
     visible.set(1u, 0x08CF0000u);
-    func_08A2A154(game, pointer_cast<Object_08A2A154>(self));
+    func_08A2A154(game, pointer_cast<mGameObjectManager>(self));
     self->f0 = methods_08CBBBC0;
     const Ptr<Object_08860050> member = operator_new(game, 0x10u);
     visible.set(0u, member);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x088A61A4u, CarParameter_begin_info, Void, (Game &game, Ptr<Object_
 
 // Behind a virtual guard (slot 0x10C) and a non-null object at self+0x24: builds a scratch word vector holding self+0x1C followed by the
 // elements of the container at self+0x28, hands it to slot 0xCC of that object, then frees it. Always returns 1.
-GT_FUNCTION(0x0899CB44u, func_0899CB44, Word, (Game &game, Ptr<Object_0899C4F4> self)) {
+GT_FUNCTION(0x0899CB44u, func_0899CB44, Word, (Game &game, Ptr<mScriptEvent> self)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);

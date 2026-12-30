@@ -26,17 +26,17 @@ GT_FUNCTION(0x089A26A0u, func_089A26A0, Word, (Game &game)) {
 }
 
 // Sets the two vtable pointers of the object (+0x38 and +0), then runs 0x08A0DD40 on it.
-GT_FUNCTION(0x089A29E4u, func_089A29E4, Word, (Game &game, Ptr<Object_089A2564> object)) {
+GT_FUNCTION(0x089A29E4u, func_089A29E4, Word, (Game &game, Ptr<mSBox> object)) {
     object->f38 = methods_08CBAD00;
     object->f0 = methods_08CBAAA8;
-    return func_08A0DD40(game, pointer_cast<Object_089A2528>(object));
+    return func_08A0DD40(game, pointer_cast<mBox>(object));
 }
 
 // Sets the two vtable pointers of the object (+0x38 and +0), then runs 0x08A0DD40 on it.
-GT_FUNCTION(0x089A2A00u, func_089A2A00, Word, (Game &game, Ptr<Object_089A2564> object)) {
+GT_FUNCTION(0x089A2A00u, func_089A2A00, Word, (Game &game, Ptr<mSBox> object)) {
     object->f38 = methods_08CBAD00;
     object->f0 = methods_08CBAAA8;
-    return func_08A0DD40(game, pointer_cast<Object_089A2528>(object));
+    return func_08A0DD40(game, pointer_cast<mBox>(object));
 }
 
 // Forwards the object held in the global at 0x08CF4834 to 0x089A2A64.
@@ -80,7 +80,7 @@ GT_FUNCTION(0x089A6A28u, func_089A6A28, Word, (Game &game)) {
 }
 
 // Stores the value (argument 1) in field +0x18 of the object, under the heap lock at 0x08CF4994.
-GT_FUNCTION(0x089A6EF0u, func_089A6EF0, Void, (Game &game, Ptr<Object_089A6C20> object, u32 value)) {
+GT_FUNCTION(0x089A6EF0u, func_089A6EF0, Void, (Game &game, Ptr<mRootTransition> object, u32 value)) {
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, data_08CF4994);

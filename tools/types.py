@@ -17,6 +17,7 @@ parameter of that function, `08940000.result` what it returns, `08940000.wheel` 
     join OBJECT OBJECT      two pointers to the same class    field OBJECT OFFSET NAME    a name for a field
     split PARAMETER         it takes objects of any class     kind OBJECT OFFSET KIND     be16, float[3], [4] (the same, four of them)
     size OBJECT BYTES       known from an allocation
+    class OBJECT NAME BYTES the two together, for a class of config/classes.tsv (tools.classes --structs writes these)
     words OBJECT            no struct: a pointer to it is a Ptr<u32>, one inside another struct is a word
     written OBJECT NAME     its struct is written by a person, in the header that the reason says: the table has only the pointers to it
 """
@@ -57,7 +58,7 @@ INSIDE_MANY, INSIDE_FAR = 6, 0x40  # nor one that knows so much of what a field 
 DEEPER = 1 << 24  # that counts as a field that is far
 COMPARED = 40  # objects of a parameter compared with each other
 DEEP = 12  # calls followed to see what is known of an object
-COMMANDS = {"block": 3, "join": 2, "split": 1, "words": 1, "size": 2, "name": 2, "field": 3, "kind": 3, "written": 2}
+COMMANDS = {"block": 3, "join": 2, "split": 1, "words": 1, "size": 2, "name": 2, "field": 3, "kind": 3, "written": 2, "class": 3}
 
 _FUNCTION = re.compile(r"^GT_FUNCTION\(\s*0x([0-9A-F]{8})u,\s*(\w+),\s*(\w+),\s*\(Game &(?:game)?([^()]*)\)\) \{", re.MULTILINE)
 _HELPER = re.compile(r"^(?:\[\[\w+\]\] )?(?:inline |static |constexpr )*[\w:<>]+ (\w+)\(Game &game([^()]*)\) \{", re.MULTILINE)
@@ -1134,7 +1135,10 @@ class Builder:
         self.kinds = {(self.reference(of), int(offset, 0)): kind for of, offset, kind in self.hand.of("kind")}
         given = {self.reference(o): name for o, name in self.hand.of("name")}
         self.names |= given
-        for root in sorted(self.names, key=lambda r: self.names[r]):
+        order = dict(self.names)
+        for of, name, _ in self.hand.of("class"):  # they keep their place in the order: what is found out of the others does not change
+            self.names[self.reference(of)] = name
+        for root in sorted(self.names, key=lambda r: order.get(r, self.names[r])):
             if self.names[root] in VECTORS:
                 self.types.classes[self.names[root]] = VECTORS[self.names[root]]
             elif not self._number(root):
@@ -1147,17 +1151,17 @@ class Builder:
             one.fields[before.offset] = Field(before.offset, before.kind, name)
         if self.kinds:
             raise ValueError("; ".join(f"kind {self.names[root]} {offset:#x}: no field is accessed there" for root, offset in self.kinds))
-        for of, size in self.hand.of("size"):
-            one = self.types.classes[self._class_of(of)]
-            if int(size, 0) < one.bytes:
-                raise ValueError(f"size {of} {size}: its fields already take {one.bytes:#x}")
-            one.bytes = int(size, 0)
         self._fit()
         self._pointers()
         for (of,) in self.hand.of("words"):
             self._words(self._class_of(of))
         for of, name in self.hand.of("written"):
             self._written(self._class_of(of), name)
+        for of, size in [*self.hand.of("size"), *((of, size) for of, _, size in self.hand.of("class"))]:  # last: what became one word takes less in the struct where it is
+            one = self.types.classes[self._class_of(of)]
+            if int(size, 0) < (fields := max((offset + self.types.bytes_of(f.kind) for offset, f in one.fields.items()), default=0)):
+                raise ValueError(f"size {of} {size}: its fields already take {fields:#x}")
+            one.bytes = int(size, 0)
         return self.types
 
     def _written(self, computed: str, name: str) -> None:

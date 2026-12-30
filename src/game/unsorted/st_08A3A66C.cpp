@@ -51,7 +51,7 @@ using namespace st_08A3A66C;
 
 // When the object at self+0x14 exists: updates self, then starts it with the value at +0x20, ramped over the time at +0x28
 // when that is above 0. The result is kept at +0x18.
-GT_FUNCTION(0x08A3A66Cu, func_08A3A66C, Void, (Game &game, Ptr<Object_08A3A480> self, u32 unit)) {
+GT_FUNCTION(0x08A3A66Cu, func_08A3A66C, Void, (Game &game, Ptr<mMusic> self, u32 unit)) {
     GT_FRAME(0x10u);
     if (self->f14 == 0u) {
         return;
@@ -114,14 +114,14 @@ GT_FUNCTION(0x08A3AD70u, MMusic_fadeout, Word, (Game &game, u32, u32 source, s32
         scale = call_pointer(game, method, {object}).f0;
     }
     func_08A3A9D0(game, &local_0, source);
-    const Ptr<Object_08A3A480> record = local_0;
+    const Ptr<mMusic> record = local_0;
     if (record == 0u) gt_core_null_object_check(game);
     func_08A3A480(game, record, scale);
     return gt_core_holder_destroy(game, &local_0);
 }
 
 // Destructor: sets the class vtable, runs 0x08A3A6FC, destroys the holders at +0x34 and +0x30 and goes on to 0x08A780B0.
-GT_FUNCTION(0x08A3AEA4u, func_08A3AEA4, Word, (Game &game, Ptr<Object_08A3A480> self)) {
+GT_FUNCTION(0x08A3AEA4u, func_08A3AEA4, Word, (Game &game, Ptr<mMusic> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBB9A0;
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08A3D940u, MGpb_beginDecrypt, Void, (Game &game, u32, u32 source, 
 
 // Constructor (self, a1): builds the base, makes the 0x1C-byte member at +0x14, initialises once the static object at
 // 0x08D77178 (guard byte 0x08D77170), stores its address at +0x18 and goes on to 0x08A3D710 with the member and a1.
-GT_FUNCTION(0x08A3E7FCu, func_08A3E7FC, Void, (Game &game, Ptr<Object_08A3DB0C> self, u32 source)) {
+GT_FUNCTION(0x08A3E7FCu, func_08A3E7FC, Void, (Game &game, Ptr<mGpb> self, u32 source)) {
     u32 member;
     {
         GT_FRAME(0x20u);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08A3E7FCu, func_08A3E7FC, Void, (Game &game, Ptr<Object_08A3DB0C> 
 
 // Stores in holder a0 a new integer object made from what 0x08B21410 answers for a1+0x14 and the virtual +0x3C of the
 // object in holder a2. Returns a0.
-GT_FUNCTION(0x08A3F3CCu, func_08A3F3CC, Word, (Game &game, Ptr<Object_08A3EA98> result, Ptr<Object_08A3F3CC_1> source, Ptr<Object_08A3F3CC_2> holder)) {
+GT_FUNCTION(0x08A3F3CCu, func_08A3F3CC, Word, (Game &game, Ptr<mGameInputButton> result, Ptr<Object_08A3F3CC_1> source, Ptr<Object_08A3F3CC_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 object = holder->f0;
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08A3F3CCu, func_08A3F3CC, Word, (Game &game, Ptr<Object_08A3EA98> 
 }
 
 // Destructor: sets the class vtable, releases the text at +0x108, runs 0x08A780B0 and frees the 0x10C bytes of the object.
-GT_FUNCTION(0x08A40080u, func_08A40080, Void, (Game &game, Ptr<Object_08A40080> self)) {
+GT_FUNCTION(0x08A40080u, func_08A40080, Void, (Game &game, Ptr<mGamePort> self)) {
     GT_FRAME(0x20u);
     const u32 text = self->f108;
     self->f0 = methods_08CD12A0;

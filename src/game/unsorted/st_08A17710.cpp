@@ -206,7 +206,7 @@ GT_FUNCTION(0x08A1BCC4u, func_08A1BCC4, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Constructs the object with vtable 0x08CD0B38: a new member from 0x08B62344(1) at +0x14 and the once-only static
 // descriptor at +0x18.
-GT_FUNCTION(0x08A1C94Cu, func_08A1C94C, Void, (Game &game, Ptr<Object_08A1C49C> object)) {
+GT_FUNCTION(0x08A1C94Cu, func_08A1C94C, Void, (Game &game, Ptr<mUsbPspCommPSP> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = methods_08CD0B38;

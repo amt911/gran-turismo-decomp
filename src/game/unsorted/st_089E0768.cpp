@@ -165,7 +165,7 @@ GT_FUNCTION(0x089E0768u, func_089E0768, Void,
 
 // Resets the object (a0; a1 is passed on to its builders): empties the vectors at +0x168 and +0x174, runs two builders with
 // temporary strings, reloads the strings at +0x184/+0x188/+0x18C and releases a string made from object+0x1E0.
-GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, Ptr<Object_0899AFCC> object, Ptr<Object_08809BB0_1> extra)) {
+GT_FUNCTION(0x089E9F90u, func_089E9F90, Void, (Game &game, Ptr<mIconBox> object, Ptr<Object_08809BB0_1> extra)) {
     constexpr u32 source_text = &g_08CF6ED8;
     GT_FRAME(0x60u);
     func_08994B6C(game, object, extra);

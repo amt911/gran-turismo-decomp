@@ -648,7 +648,7 @@ GT_FUNCTION(0x08BEDC84u, func_08BEDC84, Word, (Game &)) {
     return 28u;
 }
 
-GT_FUNCTION(0x08BEDC8Cu, func_08BEDC8C, Word, (Game &game, Ptr<Object_08A68D18> self)) {
+GT_FUNCTION(0x08BEDC8Cu, func_08BEDC8C, Word, (Game &game, Ptr<hTextWriter> self)) {
     const u32 value = self->fC;
     if (value == 0u) return func_08A68CD4(game);
     return value;

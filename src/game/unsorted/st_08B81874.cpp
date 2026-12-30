@@ -170,7 +170,7 @@ GT_FUNCTION(0x08B84698u, func_08B84698, Void, (Game &game)) {
 }
 
 // Builds a holder with 0x08A9B748 from the data at 0x08CF6ED8 and stores what it holds in the holder at object + 0x14.
-GT_FUNCTION(0x08B85394u, func_08B85394, Word, (Game &game, Ptr<Object_08B8522C> self)) {
+GT_FUNCTION(0x08B85394u, func_08B85394, Word, (Game &game, Ptr<hAny> self)) {
     const Ptr<u32> member = address_of(self->f14);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local, 0u);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08B85394u, func_08B85394, Word, (Game &game, Ptr<Object_08B8522C> 
 }
 
 // Asks the object held by `holder` (a1) through slot 0x4C and passes the answer and `value` (a2) to slot 0x88 of `self` (a0).
-GT_FUNCTION(0x08B85948u, func_08B85948, Word, (Game &game, Ptr<Object_08A6BF88> self, u32 holder, u32 value)) {
+GT_FUNCTION(0x08B85948u, func_08B85948, Word, (Game &game, Ptr<hString> self, u32 holder, u32 value)) {
     return forward_answer_429(game, self, holder, value, text_08C97BA4);
 }
 
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08B85E00u, func_08B85E00, Word, (Game &game, Ptr<u8> begin, u32 en
 }
 
 // The same as 0x08B85948 with another report message for a null object.
-GT_FUNCTION(0x08B89BB0u, func_08B89BB0, Word, (Game &game, Ptr<Object_08A94498> self, u32 holder, u32 value)) {
+GT_FUNCTION(0x08B89BB0u, func_08B89BB0, Word, (Game &game, Ptr<hByteData> self, u32 holder, u32 value)) {
     return forward_answer_429(game, self, holder, value, text_08C98D34);
 }
 

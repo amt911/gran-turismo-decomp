@@ -81,7 +81,7 @@ GT_FUNCTION(0x0897F474u, func_0897F474, Word, (Game &game, u32, u32 source_value
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_8, 8u);
     func_0897E844(game, address_of(local_8), source_value);
-    const Ptr<Object_0897E2E0> first = local_8;
+    const Ptr<mToolTipFace> first = local_8;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);

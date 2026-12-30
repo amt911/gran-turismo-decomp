@@ -115,7 +115,7 @@ GT_FUNCTION(0x08920470u, func_08920470, Word, (Game &game, Ptr<Object_08920470> 
 
 // Constructor of self: vtable 0x08CCB980, zeroed fields, sub-objects built at +0x20, +0x24, +0x3C, +0x4C and +0x54
 // and the byte at +0x58 copied from 0x08CFF20C; ends with a tail call func_08C22DDC(self+0x24, 0xA).
-GT_FUNCTION(0x08A629FCu, func_08A629FC, Void, (Game &game, Ptr<Object_08A629FC> self)) {
+GT_FUNCTION(0x08A629FCu, func_08A629FC, Void, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08C22DDC> sub = address_of(self->f24);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));

@@ -56,7 +56,7 @@ using namespace st_08A954B8;
 GT_FUNCTION(0x08A96060u, func_08A96060, Word, (Game &game, Ptr<u32> self, u32 byte_value)) {
     const u32 number = static_cast<u32>(static_cast<s32>(static_cast<s8>(byte_value)));
     GT_FRAME(0x20u);
-    const Ptr<Object_08A95A6C> block = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hByte> block = allocate_memory(game, 0x18u, 4u);
     func_08A95AAC(game, block, number);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));
@@ -64,8 +64,8 @@ GT_FUNCTION(0x08A96060u, func_08A96060, Word, (Game &game, Ptr<u32> self, u32 by
 
 // Method (result, -, args): makes a boolean object from what args[0] answers through virtual +0x30, hands it to `result`
 // and returns `result`.
-GT_FUNCTION(0x08A97ACCu, func_08A97ACC, Word, (Game &game, Ptr<Object_08A9737C> value, u32, Ptr<Object_08A97ACC_2> arguments)) {
-    const Ptr<Object_08A9737C> result = value;
+GT_FUNCTION(0x08A97ACCu, func_08A97ACC, Word, (Game &game, Ptr<hBool> value, u32, Ptr<Object_08A97ACC_2> arguments)) {
+    const Ptr<hBool> result = value;
     const Ptr<Object_08A97ACC_2> args = arguments;
     GT_FRAME(0x20u);
     const u32 object = args->f0;
@@ -173,8 +173,8 @@ GT_FUNCTION(0x08A99E1Cu, Array_indexOf, Word, (Game &game, u32 destination, Ptr<
 
 // Refills the vector of smart pointers at self+0x14 from the object at *source_slot: resizes it to the count of virtual +0x7C, then
 // sets each element to what virtual +0x84 makes for its index.
-GT_FUNCTION(0x08A9ACC8u, func_08A9ACC8, Word, (Game &game, Ptr<Object_08A987EC> value, Ptr<Object_08A9ACC8_1> source_slot)) {
-    const Ptr<Object_08A987EC> self = value;
+GT_FUNCTION(0x08A9ACC8u, func_08A9ACC8, Word, (Game &game, Ptr<hArray> value, Ptr<Object_08A9ACC8_1> source_slot)) {
+    const Ptr<hArray> self = value;
     const Ptr<Object_08A9ACC8_1> source = source_slot;
     GT_FRAME(0x30u);
     u32 object = source->f0;

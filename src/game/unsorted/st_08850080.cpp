@@ -174,7 +174,7 @@ GT_FUNCTION(0x08857E1Cu, func_08857E1C, Void, (Game &game, Ptr<Object_0881B068> 
 
 // Destructor of the object a0 (vtable 0x08CBD128): releases the member at +0x18 through its first virtual function, runs
 // the base destructor and frees the block through 0x08A5BC54.
-GT_FUNCTION(0x08858A54u, func_08858A54, Void, (Game &game, Ptr<Object_088589F4> self)) {
+GT_FUNCTION(0x08858A54u, func_08858A54, Void, (Game &game, Ptr<mCarObject> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBD128;

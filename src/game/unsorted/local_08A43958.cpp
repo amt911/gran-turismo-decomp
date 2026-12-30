@@ -23,7 +23,7 @@ using namespace structured;
 // header sits 0xC below it and is not the 0x08D74FD0 sentinel has its count at -4 lowered through 0x08B60804 and is
 // destroyed by 0x08B8542C when that reaches zero. v0 is the last answer on every exit (0x08D74FD0 on the two paths
 // that load it before the first release).
-GT_FUNCTION(0x08A43958u, func_08A43958, Void, (Game &game, Ptr<Object_08A418CC> output, Ptr<Object_08A43958_1> first_input, Ptr<Object_08A43958_2> second_holder)) {
+GT_FUNCTION(0x08A43958u, func_08A43958, Void, (Game &game, Ptr<mDomNode> output, Ptr<Object_08A43958_1> first_input, Ptr<Object_08A43958_2> second_holder)) {
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0u);
     // The inline release: v0 is left as the last call left it (or as it was, on the sentinel path).

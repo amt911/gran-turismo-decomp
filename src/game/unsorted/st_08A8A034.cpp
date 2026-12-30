@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A8C628u, func_08A8C628, Word, (Game &game, Ptr<Object_08A8C628> 
 
 // self = a0, value = a1. Appends value to the vector at object+0x1C (object = word(self+0x30), reporting 0x08CB1E08
 // when null) and returns the old element count (end - begin) / 4.
-GT_FUNCTION(0x08A907CCu, func_08A907CC, Word, (Game &game, Ptr<Object_08A907CC> self, u32 value)) {
+GT_FUNCTION(0x08A907CCu, func_08A907CC, Word, (Game &game, Ptr<hCode> self, u32 value)) {
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0u);
     put(game, slot, value);

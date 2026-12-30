@@ -88,7 +88,7 @@ GT_FUNCTION(0x089C69FCu, func_089C69FC, Word, (Game &game, Ptr<Object_089771F4> 
         }
         func_08B22AF0(game, address_of(self->f208));
     }
-    return func_08978B04(game, pointer_cast<Object_08977674>(self));
+    return func_08978B04(game, pointer_cast<mUpdateContext>(self));
 }
 
 // Copies a 0xEC-byte record filled by 0x08B32FDC from the frame into a second stack buffer, then formats it with the

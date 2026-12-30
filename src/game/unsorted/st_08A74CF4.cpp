@@ -119,11 +119,11 @@ GT_FUNCTION(0x08A78D20u, Object_getDeepCopy, Word, (Game &game, u32 destination,
 
 // Calls 0x08A5CFB8(self, arg1), installs the vtable 0x08CD2758, copies arg2 into self+0x18 via 0x08A76ABC, then
 // tail-calls 0x08A5D424(self + 0x1C, arg3). Arguments: self, arg1, arg2, arg3.
-GT_FUNCTION(0x08A7B08Cu, func_08A7B08C, Void, (Game &game, Ptr<Object_08A7ADD0> self, u32 arg1, Ptr<u32> arg2, u32 arg3)) {
+GT_FUNCTION(0x08A7B08Cu, func_08A7B08C, Void, (Game &game, Ptr<hModuleVariable> self, u32 arg1, Ptr<u32> arg2, u32 arg3)) {
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-        func_08A5CFB8(game, pointer_cast<Object_08A5CFB8>(self), arg1);
+        func_08A5CFB8(game, pointer_cast<hVariable>(self), arg1);
         self->f0 = methods_08CD2758;
         Holder_copy_3(game, self + 0x18u, arg2);
     }

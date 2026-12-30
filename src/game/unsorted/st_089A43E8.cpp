@@ -184,7 +184,7 @@ GT_FUNCTION(0x089A56E0u, func_089A56E0, Void, (Game &game, Ptr<Object_08968668> 
 // at +0x154 and +0x16C.
 GT_FUNCTION(0x089A5BCCu, func_089A5BCC, Void, (Game &game, Ptr<Object_08968668> object)) {
     GT_FRAME(0x20u);
-    func_089A2528(game, pointer_cast<Object_089A2528>(object));
+    func_089A2528(game, pointer_cast<mBox>(object));
     object->f0 = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
     object->f38 = methods_08CBAF78;
     object->f120 = 0u;
@@ -249,7 +249,7 @@ GT_FUNCTION(0x089A70D4u, func_089A70D4, Word, (Game &game, u32 object)) {
 
 // Under the lock, advances the state (+0x18) of the owner a0 when the child being waited on (+0x20, then +0x24) is
 // done, mirrors it to +0x38 and, unless it reached 3, calls 0x089A8978(a1, the object 0x089A717C gave).
-GT_FUNCTION(0x089A7414u, func_089A7414, Void, (Game &game, Ptr<Object_089A6C20> owner, Ptr<Object_08809BB0_1> context)) {
+GT_FUNCTION(0x089A7414u, func_089A7414, Void, (Game &game, Ptr<mRootTransition> owner, Ptr<Object_08809BB0_1> context)) {
     {
         GT_FRAME(0x20u);
         const Ptr<Object_08808D54> object = func_089A717C(game, owner);

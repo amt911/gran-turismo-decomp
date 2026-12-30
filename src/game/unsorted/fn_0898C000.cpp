@@ -34,7 +34,7 @@ GT_FUNCTION(0x0898D484u, func_0898D484, Void, (Game &game, Ptr<Object_08969B48> 
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
+    func_0896BDF8(game, pointer_cast<mWidget>(self));
     self->f0 = methods_08CBC030;
     self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
     func_08984824(game, self + 0xF0u);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x0898D848u, func_0898D848, Word, (Game &game)) {
 // 0x0898D854: available = word(a0+0x4A8) - word(a0+0x4BC) - word(a0+0x4AC); not positive returns 0. Otherwise the
 // cursor at +0x4BC advances by amount when amount is below that, or to the end otherwise, the flag byte at +0x4C0 becomes 1
 // and the function returns 1.
-GT_FUNCTION(0x0898D854u, func_0898D854, Word, (Game &game, Ptr<Object_0898D854> object, u32 amount)) {
+GT_FUNCTION(0x0898D854u, func_0898D854, Word, (Game &game, Ptr<mTextBoxFace> object, u32 amount)) {
     const u32 begin = object->f4BC;
     const s32 available = static_cast<s32>(object->f4A8 - begin - object->f4AC);
     if (available <= 0) {
@@ -101,7 +101,7 @@ GT_FUNCTION(0x0898D854u, func_0898D854, Word, (Game &game, Ptr<Object_0898D854> 
 
 // Decrements the count at self+0x4BC by amount while the flag byte at self+0x4C0 is set; clears both when the
 // count reaches zero. Returns 1 when the count was decremented, else 0.
-GT_FUNCTION(0x0898D8A0u, func_0898D8A0, Word, (Game &game, Ptr<Object_0898D854> self, u32 amount)) {
+GT_FUNCTION(0x0898D8A0u, func_0898D8A0, Word, (Game &game, Ptr<mTextBoxFace> self, u32 amount)) {
     u32 result = 0u;
     if (self->f4C0 != 0u) {
         const u32 count = self->f4BC;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x0898D8A0u, func_0898D8A0, Word, (Game &game, Ptr<Object_0898D854> 
 // 0x0898D910 (a0 = the object, a1 = ?, a2 = a holder; v0 = 0 by default, else 2): the holder's code at +0x28 selects a step: 0xFF52 and 0xFF97 run
 // 0x0898D854(object, 1), 0xFF54 and 0xFF99 run 0x0898D8A0(object, 1), 0xFF55 runs 0x0898D854(object, 0x10) and 0xFF56 runs 0x0898D8A0(object,
 // 0x10); every one of them answers 2. Code 0xFF1B clears the object's word +0x4BC and byte +0x4C0 when that byte is set, also answering 2.
-GT_FUNCTION(0x0898D910u, func_0898D910, Word, (Game &game, Ptr<Object_0898D854> object, u32, Ptr<Object_0898D910_2> holder)) {
+GT_FUNCTION(0x0898D910u, func_0898D910, Word, (Game &game, Ptr<mTextBoxFace> object, u32, Ptr<Object_0898D910_2> holder)) {
     GT_FRAME(0x10u);
     const u32 code = holder->f28;
     u32 answer = 0u;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x0898D910u, func_0898D910, Word, (Game &game, Ptr<Object_0898D854> 
 
 // 0x0898D9E8: adds increment to the accumulator at a1, subtracting a2 once when the sum is not below a2 and clamping
 // a negative result by adding a2; v0 = 1 when the sum was below a2, 0 otherwise.
-GT_FUNCTION(0x0898D9E8u, func_0898D9E8, Void, (Game &game, Ptr<Object_0898D854>, Ptr<Object_0898D9E8_1> address, u32 modulus, u32 increment)) {
+GT_FUNCTION(0x0898D9E8u, func_0898D9E8, Void, (Game &game, Ptr<mTextBoxFace>, Ptr<Object_0898D9E8_1> address, u32 modulus, u32 increment)) {
     u32 value = address->f0 + increment;
     const bool below = static_cast<s32>(value) < static_cast<s32>(modulus);
     address->f0 = value;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x0898D9E8u, func_0898D9E8, Void, (Game &game, Ptr<Object_0898D854>,
     if (static_cast<s32>(value) < 0) address->f0 = modulus + value;
 }
 
-GT_FUNCTION(0x0898DA18u, func_0898DA18, Word, (Game &game, Ptr<Object_0898D854> self, Ptr<Object_0898DA18_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x0898DA18u, func_0898DA18, Word, (Game &game, Ptr<mTextBoxFace> self, Ptr<Object_0898DA18_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_0898DA18_object> object = self + adjustment;
@@ -177,7 +177,7 @@ GT_FUNCTION(0x0898DA18u, func_0898DA18, Word, (Game &game, Ptr<Object_0898D854> 
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
 
-GT_FUNCTION(0x0898DA54u, func_0898DA54, Word, (Game &game, Ptr<Object_0898D854> self, u32 first, u32 second)) {
+GT_FUNCTION(0x0898DA54u, func_0898DA54, Word, (Game &game, Ptr<mTextBoxFace> self, u32 first, u32 second)) {
     GT_FRAME(0x10u);
     u32 accepted = 1u;
     if (func_0897D5D0(game, address_of(self->f38), first, second) == 0u &&
@@ -266,7 +266,7 @@ GT_FUNCTION(0x0898E358u, MTextBoxFace_scroll, Word, (Game &game, u32 out, u32 so
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, slot, 4u);
     func_0898E170(game, address_of(slot), source);
-    const Ptr<Object_0898D854> temporary = slot;
+    const Ptr<mTextBoxFace> temporary = slot;
     if (temporary == 0u) gt_core_null_object_check(game);
     const u32 object = object_pointer->f0;
     if (object == 0u) gt_core_null_object_check(game);

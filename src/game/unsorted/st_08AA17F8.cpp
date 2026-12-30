@@ -100,7 +100,7 @@ GT_FUNCTION(0x08AA2178u, func_08AA2178, Void, (Game &game, u32 self, Ptr<Object_
     GT_LOCAL(u32, pointer, 8u);
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x5Cu, {address_of(source), object});
-    const Ptr<Object_08A695FC> made = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hSymbol> made = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(made));
     made->f0 = pointer_cast<u8>(methods_08CB6B88);
     Symbol_copy(game, address_of(made->f14), &source);

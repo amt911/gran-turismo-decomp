@@ -37,8 +37,8 @@ void copy_bytes(Runtime &rt, u32 source, u32 destination, u32 count) {
 GT_FUNCTION(0x08A151FCu, func_08A151FC, Word, (Game &game, u32 arg0)) {
     GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
-    const Ptr<Object_08C15DA4> obj = allocate_memory(game, 0x1B0u, 4u);
-    func_08A2A154(game, pointer_cast<Object_08A2A154>(obj));
+    const Ptr<mMenuGameObjectManager> obj = allocate_memory(game, 0x1B0u, 4u);
+    func_08A2A154(game, pointer_cast<mGameObjectManager>(obj));
     obj->f0 = methods_08CD04B0;
     const Ptr<Object_08A1A8C0> embedded_object = address_of(obj->f18);
     func_08A1A914(game, embedded_object);

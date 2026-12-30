@@ -41,7 +41,7 @@ void empty_buffer(Game &game, u32 buffer, u32 moved, Destroy destroy) {
 
 // Resets `self` after func_0896D6A4(self, x): clears bits 10..12 of self+0x140 and self+0x1B8 / +0x1BC, empties two slots of
 // three buffers (self+0xEC, +0x104, +0x11C), then gives self+0x138 and self+0x13C each a fresh value from func_089E4C14.
-GT_FUNCTION(0x089DEA00u, func_089DEA00, Word, (Game &game, Ptr<Object_0880E024_1> self, u32 x)) {
+GT_FUNCTION(0x089DEA00u, func_089DEA00, Word, (Game &game, Ptr<mImageShape> self, u32 x)) {
     GT_FRAME(0x60u);
     func_0896D6A4(game, pointer_cast<Object_08969B48>(self), x);
     const u32 bits = word(game, self + 0x140u);

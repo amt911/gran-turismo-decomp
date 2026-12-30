@@ -529,7 +529,7 @@ GT_FUNCTION(0x08AABD24u, func_08AABD24, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_6(game, target, source);
 }
 
-GT_FUNCTION(0x08AABD2Cu, func_08AABD2C, Word, (Game &game, Ptr<Object_08AABD2C> output, u32, Ptr<Object_08AABD2C_2> field)) {
+GT_FUNCTION(0x08AABD2Cu, func_08AABD2C, Word, (Game &game, Ptr<stUShort> output, u32, Ptr<Object_08AABD2C_2> field)) {
     // Builds the formatted text of the field's value and assigns it to the output string.
     GT_FRAME(0x20);
     GT_LOCAL(u32, local_0, 0u);
@@ -551,7 +551,7 @@ GT_FUNCTION(0x08AABF00u, func_08AABF00, Word, (Game &game, u32 out)) {
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    const Ptr<Object_08AABD2C> object = allocate_memory(game, 0x38u, 4u);
+    const Ptr<stUShort> object = allocate_memory(game, 0x38u, 4u);
     Symbol_from_text(game, &local_0, text_08CB322C);
     func_08A52660(game, pointer_cast<Object_08A52660>(object), address_of(local_0));
     Symbol_release(game, &local_0.f0);

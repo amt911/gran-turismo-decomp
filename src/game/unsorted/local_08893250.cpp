@@ -66,20 +66,20 @@ GT_FUNCTION(0x0895190Cu, func_0895190C, Word, (Game &game, Ptr<Object_0895190C> 
     return sext(self->f2, 16u);
 }
 
-GT_FUNCTION(0x08A5D908u, func_08A5D908, Word, (Game &game, Ptr<Object_08A5D750> self)) {
+GT_FUNCTION(0x08A5D908u, func_08A5D908, Word, (Game &game, Ptr<hULong> self)) {
     return sext(u8_at(game, self + 0x18u), 8u);
 }
 
 // func_08C46D6C with other constants:
-GT_FUNCTION(0x08A5D910u, func_08A5D910, Word, (Game &game, Ptr<Object_08A5D750> self)) {
+GT_FUNCTION(0x08A5D910u, func_08A5D910, Word, (Game &game, Ptr<hULong> self)) {
     return sext(u16_at(game, self + 0x18u), 16u);
 }
 
-GT_FUNCTION(0x08A5F528u, func_08A5F528, Word, (Game &game, Ptr<Object_08A5F3B8> self)) {
+GT_FUNCTION(0x08A5F528u, func_08A5F528, Word, (Game &game, Ptr<hUInt> self)) {
     return sext(u8_at(game, self + 0x14u), 8u);
 }
 
-GT_FUNCTION(0x08A5F530u, func_08A5F530, Word, (Game &game, Ptr<Object_08A5F3B8> self)) {
+GT_FUNCTION(0x08A5F530u, func_08A5F530, Word, (Game &game, Ptr<hUInt> self)) {
     return sext(u16_at(game, self + 0x14u), 16u);
 }
 
@@ -87,31 +87,31 @@ GT_FUNCTION(0x08A72E54u, func_08A72E54, Word, (Game &game, Ptr<Object_08A72E54> 
     return sext(self->f14, 16u);
 }
 
-GT_FUNCTION(0x08A72E68u, func_08A72E68, Word, (Game &game, Ptr<Object_08A72CF8> self)) {
+GT_FUNCTION(0x08A72E68u, func_08A72E68, Word, (Game &game, Ptr<hShort> self)) {
     return sext(u8_at(game, self + 0x14u), 8u);
 }
 
-GT_FUNCTION(0x08A72E70u, func_08A72E70, Word, (Game &game, Ptr<Object_08A72CF8> self)) {
+GT_FUNCTION(0x08A72E70u, func_08A72E70, Word, (Game &game, Ptr<hShort> self)) {
     return sext(self->f14, 16u);
 }
 
-GT_FUNCTION(0x08A72E78u, func_08A72E78, Word, (Game &game, Ptr<Object_08A72CF8> self)) {
+GT_FUNCTION(0x08A72E78u, func_08A72E78, Word, (Game &game, Ptr<hShort> self)) {
     return sext(self->f14, 16u);
 }
 
-GT_FUNCTION(0x08A82C58u, func_08A82C58, Word, (Game &game, Ptr<Object_08A82AA0> self)) {
+GT_FUNCTION(0x08A82C58u, func_08A82C58, Word, (Game &game, Ptr<hLong> self)) {
     return sext(u8_at(game, self + 0x18u), 8u);
 }
 
-GT_FUNCTION(0x08A82C60u, func_08A82C60, Word, (Game &game, Ptr<Object_08A82AA0> self)) {
+GT_FUNCTION(0x08A82C60u, func_08A82C60, Word, (Game &game, Ptr<hLong> self)) {
     return sext(u16_at(game, self + 0x18u), 16u);
 }
 
-GT_FUNCTION(0x08A855FCu, func_08A855FC, Word, (Game &game, Ptr<Object_08A8548C> self)) {
+GT_FUNCTION(0x08A855FCu, func_08A855FC, Word, (Game &game, Ptr<hInt> self)) {
     return sext(u8_at(game, self + 0x14u), 8u);
 }
 
-GT_FUNCTION(0x08A85604u, func_08A85604, Word, (Game &game, Ptr<Object_08A8548C> self)) {
+GT_FUNCTION(0x08A85604u, func_08A85604, Word, (Game &game, Ptr<hInt> self)) {
     return sext(u16_at(game, self + 0x14u), 16u);
 }
 
@@ -120,31 +120,31 @@ GT_FUNCTION(0x08A95BC8u, func_08A95BC8, Word, (Game &game, Ptr<Object_08A95BC8> 
     return sext(self->f14, 8u);
 }
 
-GT_FUNCTION(0x08A95BDCu, func_08A95BDC, Word, (Game &game, Ptr<Object_08A95A6C> self)) {
+GT_FUNCTION(0x08A95BDCu, func_08A95BDC, Word, (Game &game, Ptr<hByte> self)) {
     return sext(self->f14, 8u);
 }
 
-GT_FUNCTION(0x08A95BE4u, func_08A95BE4, Word, (Game &game, Ptr<Object_08A95A6C> self)) {
+GT_FUNCTION(0x08A95BE4u, func_08A95BE4, Word, (Game &game, Ptr<hByte> self)) {
     return sext(self->f14, 8u);
 }
 
-GT_FUNCTION(0x08A95BECu, func_08A95BEC, Word, (Game &game, Ptr<Object_08A95A6C> self)) {
+GT_FUNCTION(0x08A95BECu, func_08A95BEC, Word, (Game &game, Ptr<hByte> self)) {
     return sext(self->f14, 8u);
 }
 
-GT_FUNCTION(0x08A974DCu, func_08A974DC, Word, (Game &game, Ptr<Object_08A9737C> self)) {
+GT_FUNCTION(0x08A974DCu, func_08A974DC, Word, (Game &game, Ptr<hBool> self)) {
     return sext(self->f14, 8u);
 }
 
-GT_FUNCTION(0x08AAFD28u, func_08AAFD28, Word, (Game &game, Ptr<Object_08AAFBB8> self)) {
+GT_FUNCTION(0x08AAFD28u, func_08AAFD28, Word, (Game &game, Ptr<hUShort> self)) {
     return sext(u8_at(game, self + 0x14u), 8u);
 }
 
-GT_FUNCTION(0x08AAFD30u, func_08AAFD30, Word, (Game &game, Ptr<Object_08AAFBB8> self)) {
+GT_FUNCTION(0x08AAFD30u, func_08AAFD30, Word, (Game &game, Ptr<hUShort> self)) {
     return sext(self->f14, 16u);
 }
 
-GT_FUNCTION(0x08AB14ACu, func_08AB14AC, Word, (Game &game, Ptr<Object_08AB133C> self)) {
+GT_FUNCTION(0x08AB14ACu, func_08AB14AC, Word, (Game &game, Ptr<hUByte> self)) {
     return sext(self->f14, 8u);
 }
 

@@ -266,7 +266,7 @@ GT_FUNCTION(0x08A527E8u, func_08A527E8, Word, (Game &game, u32 self, u32 offset)
 
 // Compares the 4 bytes at a0 + 0x38 with the text a2 through 0x08C1D1AC(a0 + 0x38, a2): answers 1 when the 4 bytes at
 // a0 + 0x3C differ from its result.
-GT_FUNCTION(0x08A5356Cu, func_08A5356C, Word, (Game &game, Ptr<Object_08A530B8> self, u32, u32 other)) {
+GT_FUNCTION(0x08A5356Cu, func_08A5356C, Word, (Game &game, Ptr<stStructure> self, u32, u32 other)) {
     GT_FRAME(0x10u);
     const u32 result = func_08C1D1AC(game, address_of(self->f38), other);
     return (self + 0x3Cu) ^ result ? 1u : 0u;
@@ -308,7 +308,7 @@ GT_FUNCTION(0x08A53D4Cu, func_08A53D4C, Word, (Game &game, Ptr<Object_08808D54> 
 // gives the key word(object + 0x10) + word(a1 + 0x1C), or + word(word(a1 + 0x18) + 0xC) when that is zero; 0x08A57B54
 // builds the entry on the frame, 0x08A56974 takes it and 0x08A5B9EC destroys it. After the walk v0 is the sentinel
 // the last 0x08B5F16C answered (the end pointer); an empty list returns with v0 untouched.
-GT_FUNCTION(0x08A54718u, func_08A54718, Void, (Game &game, Ptr<Object_08A530B8> self, Ptr<Object_08A54718_1> holder)) {
+GT_FUNCTION(0x08A54718u, func_08A54718, Void, (Game &game, Ptr<stStructure> self, Ptr<Object_08A54718_1> holder)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08B5F174> end = self + 0x3Cu;

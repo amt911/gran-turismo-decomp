@@ -136,7 +136,7 @@ GT_FUNCTION(0x08B0C56Cu, func_08B0C56C, DoubleWord, (Game &game, Ptr<Object_08AC
 }
 
 // Stores at self + 0x14 the float that the object held by `holder` answers through slot 0x54.
-GT_FUNCTION(0x08B889D4u, func_08B889D4, Word, (Game &game, Ptr<Object_08A876C8> self, Ptr<Object_08B889D4_1> holder)) {
+GT_FUNCTION(0x08B889D4u, func_08B889D4, Word, (Game &game, Ptr<hFloat> self, Ptr<Object_08B889D4_1> holder)) {
     GT_FRAME(0x10u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);

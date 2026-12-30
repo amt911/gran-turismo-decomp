@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A08EF8u, func_08A08EF8, Word, (Game &game, Ptr<Object_089E1F4C> 
         const Ptr<Object_08A08EF8_object> object = func_08C12FF8(game);
         if (object->f14 != 0u) return object;
     }
-    return func_0896BA38(game, pointer_cast<Object_0896BA38>(self));
+    return func_0896BA38(game, pointer_cast<mNode>(self));
 }
 
 // Tail-calls 0x08A08F7C with the object stored at global 0x08CF5E44.

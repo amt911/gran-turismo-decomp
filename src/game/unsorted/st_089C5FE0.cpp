@@ -52,7 +52,7 @@ GT_FUNCTION(0x089C66F4u, func_089C66F4, Void, (Game &game, u32 self, Ptr<Object_
 
 // Serializes the object word at *argument into a string, feeds it to the formatter at object+0x40 and to the virtual +0x108
 // of the slot sp+0x10, then reports through 0x089C79F0(object, 0x21, word, tail) and frees the temporary strings.
-GT_FUNCTION(0x089C7CD4u, func_089C7CD4, Void, (Game &game, Ptr<Object_089C72A0> object, Ptr<Object_089C7CD4_1> argument_ptr)) {
+GT_FUNCTION(0x089C7CD4u, func_089C7CD4, Void, (Game &game, Ptr<mManager> object, Ptr<Object_089C7CD4_1> argument_ptr)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08A77444, head, 0xCu);
     GT_LOCAL(u32, word_slot, 0x10u);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x089C970Cu, func_089C970C, Word, (Game &game, Ptr<Object_089C970C> 
 // count at +0x120 to 2 and clears four sub-objects at +0x12C..+0x160. Leaves v0 = 2.
 GT_FUNCTION(0x089CBA20u, func_089CBA20, Word, (Game &game, Ptr<Object_08966DA4> self)) {
     GT_FRAME(0x10u);
-    func_08A0D658(game, pointer_cast<Object_089A2528>(self));
+    func_08A0D658(game, pointer_cast<mBox>(self));
     self->f0 = methods_08CC9FD8;
     self->f38 = methods_08CCA230;
     self->f120 = 2u;

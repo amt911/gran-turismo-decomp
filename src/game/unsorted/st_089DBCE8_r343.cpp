@@ -57,7 +57,7 @@ using namespace st_089DBCE8_r343;
 
 // Destructor of the object at a0: resets its two vtables, releases the string at +0x134, destroys the six member arrays
 // from +0x128 down to +0xEC (two of each kind per loop) and finishes with 0x0896BC0C.
-GT_FUNCTION(0x089DBCE8u, func_089DBCE8, Word, (Game &game, Ptr<Object_0880E024_1> self)) {
+GT_FUNCTION(0x089DBCE8u, func_089DBCE8, Word, (Game &game, Ptr<mImageShape> self)) {
     GT_FRAME(0x30u);
     self->f0 = methods_08CBC738;
     self->f38 = methods_08CBC970;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089DBCE8u, func_089DBCE8, Word, (Game &game, Ptr<Object_0880E024_1
         const u32 block = Ptr<Object_089E8408_current>(cursor)->f0[0u];
         if (block != 0u) gt_libc_free(game, block);
     }
-    return func_0896BC0C(game, pointer_cast<Object_0896BABC>(self));
+    return func_0896BC0C(game, pointer_cast<mWidget>(self));
 }
 
 // Resizes the active vector of 16-byte elements (bit 9 of +0x140 picks it) of a0 to a2 elements, then copies a2 elements

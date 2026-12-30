@@ -91,7 +91,7 @@ GT_FUNCTION(0x0897BB68u, func_0897BB68, Word, (Game &game, Ptr<Object_089771F4> 
 
 // 0x089EFA48 (a0 = object): stores the two vtables, destroys the members at +0x244 and +0x240, releases the strings at
 // +0x23C and +0x238 when they are not the shared empty representation 0x08D74FD0, and returns 0x089E2430(object)'s answer.
-GT_FUNCTION(0x089EFA48u, func_089EFA48, Word, (Game &game, Ptr<Object_089EDA30> self)) {
+GT_FUNCTION(0x089EFA48u, func_089EFA48, Word, (Game &game, Ptr<mGraphFace> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CBF080;
     self->f38 = methods_08CBF2BC;
@@ -105,7 +105,7 @@ GT_FUNCTION(0x089EFA48u, func_089EFA48, Word, (Game &game, Ptr<Object_089EDA30> 
         const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) <= 0) String_free_block(game, storage);
     }
-    return func_089E2430(game, pointer_cast<Object_08966878>(self));
+    return func_089E2430(game, pointer_cast<mImageFace>(self));
 }
 
 // 0x08B10A7C (a0 = a tree owner, a1 = the keyed object): walks the list at a0+0x58 while the key at a1+0xF0/+0xF4 sorts

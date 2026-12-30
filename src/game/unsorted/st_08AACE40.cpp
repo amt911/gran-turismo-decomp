@@ -64,7 +64,7 @@ GT_FUNCTION(0x08AAECB0u, func_08AAECB0, Void, (Game &game, Ptr<u32> dest, Ptr<Ob
 // Resets the object at self: writes vtable 0x08CD4A58 to *self; unless the sub-object at word(self+0x24) - 0xC is the
 // 0x08D74FD0 singleton, drops the count at inner-4 (0x08B60804) and, if that returned <= 0, frees it (0x08B8542C(inner-0xC, sp)).
 // Then calls 0x08B1E9F0(self+0x14) and 0x08A780B0(self); returns what 0x08A780B0 returns.
-GT_FUNCTION(0x08AB47A0u, func_08AB47A0, Word, (Game &game, Ptr<Object_08AB3D8C> self)) {
+GT_FUNCTION(0x08AB47A0u, func_08AB47A0, Word, (Game &game, Ptr<hRegexp> self)) {
     GT_FRAME(0x20u);
     const u32 inner = self->f24;
     const u32 sub = inner - 0xCu;

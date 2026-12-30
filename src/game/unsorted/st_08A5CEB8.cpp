@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A5DCF8u, func_08A5DCF8, Void, (Game &game, Ptr<u32> out, u32 sou
 
 // Asks the object held at *holder (a2) for a 64-bit value (virtual +0x50), boxes it in a temporary and copies that into
 // out (a0) with 0x08A76ABC. Returns out.
-GT_FUNCTION(0x08A5DF58u, func_08A5DF58, Word, (Game &game, Ptr<Object_08A5D750> out, u32, Ptr<Object_08A5DF58_2> holder)) {
+GT_FUNCTION(0x08A5DF58u, func_08A5DF58, Word, (Game &game, Ptr<hULong> out, u32, Ptr<Object_08A5DF58_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 object = holder->f0;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08A5F054u, func_08A5F054, Word, (Game &game, Ptr<Object_08A5F054> 
 
 // Reset of self: 0x08A77FF8 on the base, the holder at +0x14 gets what 0x08A61BC0 makes from 0x08CF6ED8, and the list at
 // +0x18 is cleared and linked back to itself.
-GT_FUNCTION(0x08A60E5Cu, func_08A60E5C, Void, (Game &game, Ptr<Object_08A60E10> self)) {
+GT_FUNCTION(0x08A60E5Cu, func_08A60E5C, Void, (Game &game, Ptr<hThreadGroup> self)) {
     const Ptr<u32> holder = address_of(self->f14);
     const Ptr<Object_08C1F510> list = self + 0x18u;
     GT_FRAME(0x20u);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08A60FB0u, adhoc_init_25D310_getCurrent, Word, (Game &game, u32 se
 
 // Destructor: installs the vtable 0x08CD2468, clears the list at +0x18, destroys the holder at +0x14 and tail-calls
 // 0x08A780B0(self).
-GT_FUNCTION(0x08A61280u, func_08A61280, Word, (Game &game, Ptr<Object_08A60E10> self)) {
+GT_FUNCTION(0x08A61280u, func_08A61280, Word, (Game &game, Ptr<hThreadGroup> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD2468;

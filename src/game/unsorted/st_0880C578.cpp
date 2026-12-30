@@ -94,7 +94,7 @@ GT_FUNCTION(0x08817AFCu, func_08817AFC, Word, (Game &game)) {
 }
 
 // Calls 0x08817A54, then virtual 0xDC(object, 0) of the object held at argument 1, and hands both results to 0x08817C2C.
-GT_FUNCTION(0x08817EBCu, func_08817EBC, Word, (Game &game, Ptr<Object_08817A5C> self, Ptr<Object_08817EBC_1> holder)) {
+GT_FUNCTION(0x08817EBCu, func_08817EBC, Word, (Game &game, Ptr<mCalendar> self, Ptr<Object_08817EBC_1> holder)) {
     u32 first;
     u32 second;
     {

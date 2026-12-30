@@ -102,8 +102,8 @@ GT_FUNCTION(0x089B48E0u, func_089B48E0, Word, (Game &game, Ptr<Object_08968ED8> 
     local_8.f0 = value;
     local_10.f4 = 1.0f;
     bits(local_8.f4) = 0u;
-    func_089E0550(game, pointer_cast<Object_08966878>(object), 1u, &local_8);
-    func_089E0550(game, pointer_cast<Object_08966878>(object), 2u, &local_10);
+    func_089E0550(game, pointer_cast<mImageFace>(object), 1u, &local_8);
+    func_089E0550(game, pointer_cast<mImageFace>(object), 2u, &local_10);
     return func_089E0620(game, object, option);
 }
 
@@ -193,14 +193,14 @@ GT_FUNCTION(0x089B7124u, func_089B7124, Word, (Game &game, Ptr<Object_0896F9DC> 
         gt_core_holder_destroy(game, self + 0x130u);
         gt_core_holder_destroy(game, address_of(self->f12C));
     }
-    return func_089A29E4(game, pointer_cast<Object_089A2564>(self));
+    return func_089A29E4(game, pointer_cast<mSBox>(self));
 }
 
 // Constructor: the base 0x089BB804, the vtables at +0 and +0x38, then 0x089B883C(self + 0x64, self).
-GT_FUNCTION(0x089B92E8u, func_089B92E8, Word, (Game &game, Ptr<Object_089B92E8> self)) {
+GT_FUNCTION(0x089B92E8u, func_089B92E8, Word, (Game &game, Ptr<mNodeGroup> self)) {
     {
         GT_FRAME(0x10u);
-        func_089BB804(game, pointer_cast<Object_0896BA38>(self));
+        func_089BB804(game, pointer_cast<mNode>(self));
         self->f0 = methods_08CCA7C8;
         self->f38 = methods_08CCA978;
     }
@@ -208,10 +208,10 @@ GT_FUNCTION(0x089B92E8u, func_089B92E8, Word, (Game &game, Ptr<Object_089B92E8> 
 }
 
 // Constructor (same code as 0x089B92E8): the base 0x089BB804, the vtables at +0 and +0x38, then 0x089B883C(self + 0x64, self).
-GT_FUNCTION(0x089B932Cu, func_089B932C, Void, (Game &game, Ptr<Object_089B92E8> self)) {
+GT_FUNCTION(0x089B932Cu, func_089B932C, Void, (Game &game, Ptr<mNodeGroup> self)) {
     {
         GT_FRAME(0x10u);
-        func_089BB804(game, pointer_cast<Object_0896BA38>(self));
+        func_089BB804(game, pointer_cast<mNode>(self));
         self->f0 = methods_08CCA7C8;
         self->f38 = methods_08CCA978;
     }

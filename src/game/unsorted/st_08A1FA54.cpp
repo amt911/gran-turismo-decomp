@@ -123,8 +123,8 @@ GT_FUNCTION(0x08A265F8u, MUnit_GetVelocityString, Void, (Game &game, u32 destina
 }
 
 // Tail call to 0x08A3A4CC with the member at +0x1C of `self` and a float of 0, after checking the member is not null.
-GT_FUNCTION(0x08A35088u, func_08A35088, Void, (Game &game, Ptr<Object_08A34DBC> self)) {
-    Ptr<Object_08A3A480> member = 0u;
+GT_FUNCTION(0x08A35088u, func_08A35088, Void, (Game &game, Ptr<mSound> self)) {
+    Ptr<mMusic> member = 0u;
     {
         GT_FRAME(0x10u);
         member = self->f1C;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08A3676Cu, MSound_load, Word, (Game &game, u32, u32 name, s32 coun
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xCu, {frame.at(0x10u), object});
         func_08A354EC(game, &local_8, name);
-        const Ptr<Object_08A34DBC> found = local_8;
+        const Ptr<mSound> found = local_8;
         u32 text = word(game, frame.at(0x10u));
         if (found == 0u) {
             gt_core_null_object_check(game);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08A3676Cu, MSound_load, Word, (Game &game, u32, u32 name, s32 coun
         release_text_r344(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(0u));
     } else {
         func_08A354EC(game, &local_4, name);
-        const Ptr<Object_08A34DBC> found = local_4;
+        const Ptr<mSound> found = local_4;
         if (found == 0u) gt_core_null_object_check(game);
         func_08A35160(game, found, text_08CAD024);
         gt_core_holder_destroy(game, &local_4);
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08A37DD0u, func_08A37DD0, Word, (Game &game, u32 flag_word)) {
     if (flag != 0u) {
         g_08CF6750 = 0u;
     } else if (g_08CF6750 == 0u) {
-        const Ptr<Object_08A37D58> object = allocate_memory(game, 0x9DCu, 4u);
+        const Ptr<mRandom> object = allocate_memory(game, 0x9DCu, 4u);
         func_08A37D94(game, object);
         g_08CF6750 = object;
     }

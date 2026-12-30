@@ -88,7 +88,7 @@ GT_FUNCTION(0x089B3BB0u, func_089B3BB0, Word, (Game &game, Ptr<Object_08808D54> 
 // +0x120, then flag 8 of the word at +0x60.
 GT_FUNCTION(0x089B4098u, func_089B4098, Void, (Game &game, Ptr<Object_089B3448> object)) {
     GT_FRAME(0x10u);
-    func_08A02B98(game, pointer_cast<Object_08970758>(object));
+    func_08A02B98(game, pointer_cast<mComposite>(object));
     object->f0 = pointer_cast<Object_089B3448_0>(methods_08CBB320);
     object->f38 = methods_08CBB578;
     object->f118 = &g_08D74FDC;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x089B439Cu, func_089B439C, Word, (Game &game, Ptr<Object_08808D54> 
     low_word_before(game, vtable);
     call_address(game, vtable->f12C, {first});
     func_089C9C34(game, address_of(second_holder));
-    const Ptr<Object_089C72A0> second = second_holder;
+    const Ptr<mManager> second = second_holder;
     if (second == 0u) gt_core_null_object_check(game);
     func_089C8294(game, second, address_of(holder));
     gt_core_holder_destroy(game, &second_holder);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x089B6698u, func_089B6698, Void, (Game &game, Ptr<Object_0896F9DC> 
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_089A2528(game, pointer_cast<Object_089A2528>(object));
+    func_089A2528(game, pointer_cast<mBox>(object));
     object->f0 = methods_08CCAC10;
     object->f38 = methods_08CCAE6C;
     const Ptr<Object_08B2068C> state = object + 0x138u;

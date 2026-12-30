@@ -441,7 +441,7 @@ GT_FUNCTION(0x08C15DB0u, func_08C15DB0, Word, (Game &)) {
     return 432u;
 }
 
-GT_FUNCTION(0x08C15E14u, func_08C15E14, Word, (Game &game, Ptr<Object_08C15DA4> self)) {
+GT_FUNCTION(0x08C15E14u, func_08C15E14, Word, (Game &game, Ptr<mMenuGameObjectManager> self)) {
     const u32 value = self->fC;
     if (value == 0u) return func_08A141AC(game);
     return value;
@@ -449,7 +449,7 @@ GT_FUNCTION(0x08C15E14u, func_08C15E14, Word, (Game &game, Ptr<Object_08C15DA4> 
 
 // 0x08C15E30 (a0 = an object): writes the vtable 0x08CD04B0, clears +0x14, builds the members at +0xD8 and +0xAC
 // (0x08B28BE0) and +0x18 (0x08A1A9A0), then tail-calls 0x08A2A4B0(object).
-GT_FUNCTION(0x08C15E30u, func_08C15E30, Word, (Game &game, Ptr<Object_08C15DA4> self)) {
+GT_FUNCTION(0x08C15E30u, func_08C15E30, Word, (Game &game, Ptr<mMenuGameObjectManager> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD04B0;
@@ -458,7 +458,7 @@ GT_FUNCTION(0x08C15E30u, func_08C15E30, Word, (Game &game, Ptr<Object_08C15DA4> 
         func_08B28BE0(game);
         func_08A1A9A0(game, address_of(self->f18));
     }
-    return func_08A2A4B0(game, pointer_cast<Object_08A2A154>(self));
+    return func_08A2A4B0(game, pointer_cast<mGameObjectManager>(self));
 }
 
 GT_FUNCTION(0x08C15E7Cu, func_08C15E7C, Void, (Game &, u32 cursor, Ptr<Object_08A15800_1> last)) {

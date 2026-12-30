@@ -422,7 +422,7 @@ GT_FUNCTION(0x089A6B74u, func_089A6B74, Word, (Game &game, Ptr<u32> self, u32 na
 // 0x089A6C20 (a0 = an object, a1 = a new value): under the lock 0x08CF4994, hands the value to the holder at a0 + 0x14
 // (0x089A32B4 with the value staged on the frame), releases the replaced holder and the staged temporary, sets 0x64 at the
 // new holder's +0x134 and unlocks (0x08B3457C).
-GT_FUNCTION(0x089A6C20u, func_089A6C20, Void, (Game &game, Ptr<Object_089A6C20> self, u32 value)) {
+GT_FUNCTION(0x089A6C20u, func_089A6C20, Void, (Game &game, Ptr<mRootTransition> self, u32 value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     gt_libc_page_heap_heap_lock(game, data_08CF4994);
@@ -439,7 +439,7 @@ GT_FUNCTION(0x089A6C20u, func_089A6C20, Void, (Game &game, Ptr<Object_089A6C20> 
 // 0x089A6CBC (a0 = object, source = pointer stored on the frame): 0x08A76ACC constructor, the 0x08CBAF98 vtable, the
 // 0x089A32B4 block at +0x14 that reads the frame slot, then 0x08A0FD28 twice and 0x08A76AAC four times with the
 // 0x08CF6ED8 table; +0x18 and +0x38 are 3, +0x1C is 2.
-GT_FUNCTION(0x089A6CBCu, func_089A6CBC, Word, (Game &game, Ptr<Object_089A6C20> self, u32 source)) {
+GT_FUNCTION(0x089A6CBCu, func_089A6CBC, Word, (Game &game, Ptr<mRootTransition> self, u32 source)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBAF98;
@@ -460,7 +460,7 @@ GT_FUNCTION(0x089A6CBCu, func_089A6CBC, Word, (Game &game, Ptr<Object_089A6C20> 
 // 0x089A6D70 (a0 = an object, a1 = an argument; nothing): the constructor: 0x08A76ACC on the object, vtable
 // 0x08CBAF98 at +0, 0x089A32B4(+0x14, &a1), 3 at +0x18 and 2 at +0x1C, 0x08A0FD28 at +0x20 and +0x24, 0x08A76AAC at
 // +0x28, +0x2C, +0x30 and +0x34 (all with the tag 0x08CF6ED8) and 3 at +0x38.
-GT_FUNCTION(0x089A6D70u, func_089A6D70, Void, (Game &game, Ptr<Object_089A6C20> self, u32 argument1)) {
+GT_FUNCTION(0x089A6D70u, func_089A6D70, Void, (Game &game, Ptr<mRootTransition> self, u32 argument1)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBAF98;
@@ -486,14 +486,14 @@ GT_FUNCTION(0x089A6E24u, func_089A6E24, Void, (Game &game, u32, u32 holder, u32 
     GT_LOCAL(u32, local_4, 4u);
     (void)func_089A354C(game, address_of(local_4), x);
     (void)func_089A6B34(game, &local_0, holder);
-    const Ptr<Object_089A6C20> object = local_0;
+    const Ptr<mRootTransition> object = local_0;
     if (object == 0u) (void)gt_core_null_object_check(game);
     (void)func_089A6C20(game, object, local_4);
     (void)gt_core_holder_destroy(game, &local_0);
     gt_core_holder_destroy(game, &local_4);
 }
 
-GT_FUNCTION(0x089A6FCCu, func_089A6FCC, Word, (Game &game, u32 self, Ptr<Object_089A6C20> source)) {
+GT_FUNCTION(0x089A6FCCu, func_089A6FCC, Word, (Game &game, u32 self, Ptr<mRootTransition> source)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, data_08CF4994);
     func_08A0FD38(game, self, source + 0x20u);
@@ -501,7 +501,7 @@ GT_FUNCTION(0x089A6FCCu, func_089A6FCC, Word, (Game &game, u32 self, Ptr<Object_
     return self;
 }
 
-GT_FUNCTION(0x089A7024u, func_089A7024, Word, (Game &game, u32 self, Ptr<Object_089A6C20> source)) {
+GT_FUNCTION(0x089A7024u, func_089A7024, Word, (Game &game, u32 self, Ptr<mRootTransition> source)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, data_08CF4994);
     func_08A0FD38(game, self, source + 0x24u);
@@ -520,7 +520,7 @@ GT_FUNCTION(0x089A707Cu, func_089A707C, Word, (Game &game, u32 destination, Ptr<
 }
 
 // func_089A717C(this) -> the word at +0x14, read under the lock at 0x08CF4994.
-GT_FUNCTION(0x089A717Cu, func_089A717C, Word, (Game &game, Ptr<Object_089A6C20> self)) {
+GT_FUNCTION(0x089A717Cu, func_089A717C, Word, (Game &game, Ptr<mRootTransition> self)) {
     constexpr u32 kOwnerLock = data_08CF4994;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kOwnerLock);
@@ -531,7 +531,7 @@ GT_FUNCTION(0x089A717Cu, func_089A717C, Word, (Game &game, Ptr<Object_089A6C20> 
 
 // func_089A73B8(this, b): func_089A89A0(b, func_089A717C(this)) when there is an owner and this's
 // state (+0x38) isn't 3.
-GT_FUNCTION(0x089A73B8u, func_089A73B8, Void, (Game &game, Ptr<Object_089A6C20> self, Ptr<Object_08809BB0_1> b)) {
+GT_FUNCTION(0x089A73B8u, func_089A73B8, Void, (Game &game, Ptr<mRootTransition> self, Ptr<Object_08809BB0_1> b)) {
     u32 owner;
     {
         GT_FRAME(0x10u);
@@ -554,7 +554,7 @@ GT_FUNCTION(0x089A758Cu, func_089A758C, Word, (Game &game, u32 destination, Ptr<
 // a local holder to Holder_copy(this, &holder).
 GT_FUNCTION(0x089A7644u, func_089A7644, Void, (Game &game, Ptr<u32> self, u32 x)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_089A6C20> object = allocate_memory(game, 60u, 4u);
+    const Ptr<mRootTransition> object = allocate_memory(game, 60u, 4u);
     (void)func_089A6D70(game, object, x);
     put(game, frame.at(0u), object);
     (void)Holder_copy(game, self, frame.at(0u));

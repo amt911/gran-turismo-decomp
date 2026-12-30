@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A08B2Cu, func_08A08B2C, Word, (Game &game, Ptr<Object_089E1F4C> 
         func_08BEEA84(game, word(game, self + vector), word(game, self + vector + 4u));
         if (const u32 data = word(game, self + vector); data != 0u) free_memory(game, data);
     }
-    return func_0896BC0C(game, pointer_cast<Object_0896BABC>(self));
+    return func_0896BC0C(game, pointer_cast<mWidget>(self));
 }
 
 } // namespace gt::game

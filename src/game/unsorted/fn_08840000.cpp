@@ -238,7 +238,7 @@ GT_FUNCTION(0x088418F4u, func_088418F4, Word, (Game &game, Ptr<u32> self, u32 ar
 
 // func_08841A60(self): the destructor that also frees: vtable 0x08CBD9A8; when self->+0x18 is set its virtual slot 0
 // runs with self->+0x14 and both words are cleared; SlotObject_destroy(self); tail jump to free_memory(self, 0x1C, 4).
-GT_FUNCTION(0x08841A60u, func_08841A60, Void, (Game &game, Ptr<Object_08841A00> self)) {
+GT_FUNCTION(0x08841A60u, func_08841A60, Void, (Game &game, Ptr<mReplayInfo> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CBD9A8;
     const u32 object = self->f14.f4;
@@ -542,7 +542,7 @@ GT_FUNCTION(0x08842CB8u, MReplayInfo_getFrameDataInfoList, Word, (Game &game, u3
 // Constructor: vtable 0x08CBD9A8u at +0; a member of 0x8u bytes from 0x08B62344, built by 0x0888EC10u, at +0x14u.
 // Its function-local static at 0x08D75188u (guard byte 0x08D75180u; first use: 0x08B6441C takes the guard, then vtable 0x08CBEBD8u and 0x08B64494 releases it)
 // is stored at +0x14u+4. v0/v1 are 0x08D70000u unless a call left them.
-GT_FUNCTION(0x08843230u, func_08843230, Void, (Game &game, Ptr<Object_08841A00> self)) {
+GT_FUNCTION(0x08843230u, func_08843230, Void, (Game &game, Ptr<mReplayInfo> self)) {
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -567,7 +567,7 @@ GT_FUNCTION(0x08843230u, func_08843230, Void, (Game &game, Ptr<Object_08841A00> 
 
 GT_FUNCTION(0x088432E0u, func_088432E0, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08841A00> object = allocate_memory(game, 0x1Cu, 0x4u);
+    const Ptr<mReplayInfo> object = allocate_memory(game, 0x1Cu, 0x4u);
     func_08843230(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
@@ -586,7 +586,7 @@ GT_FUNCTION(0x08843330u, func_08843330, Word, (Game &game, u32 target)) {
 
 GT_FUNCTION(0x08843370u, func_08843370, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08841A00> block = allocate_memory(game, 0x1Cu, 4u);
+    const Ptr<mReplayInfo> block = allocate_memory(game, 0x1Cu, 4u);
     func_08843230(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));

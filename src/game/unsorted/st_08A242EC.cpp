@@ -43,7 +43,7 @@ GT_FUNCTION(0x08A25498u, func_08A25498, Void, (Game &game, Ptr<u32> self)) {
     Frame frame(game, 0x20u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     Symbol_from_text(game, frame.at(0u), text_08CAAFCC);
-    const Ptr<Object_08A7D4E4> descriptor = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> descriptor = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, descriptor, frame.at(0u));
     put(game, frame.at(4u), descriptor);
     Holder_copy(game, self, frame.at(4u));

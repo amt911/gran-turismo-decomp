@@ -56,7 +56,7 @@ GT_FUNCTION(0x089E0080u, func_089E0080, Word, (Game &game)) {
 // Constructor of the object `self`: runs the base constructor 0x08A08C20, installs the vtables at +0 and +0x38, sets
 // the flag word +0x1B0, the shared pointers +0x1A4..+0x1AC, the block +0x1C0, the string members +0x20C..+0x220 and the
 // default fields; returns 1.
-GT_FUNCTION(0x089E2210u, func_089E2210, Void, (Game &game, Ptr<Object_08966878> self)) {
+GT_FUNCTION(0x089E2210u, func_089E2210, Void, (Game &game, Ptr<mImageFace> self)) {
     GT_FRAME(0x10u);
     func_08A08C20(game, pointer_cast<Object_089E1F4C>(self));
     self->f0 = pointer_cast<Object_08966878_0>(methods_08CBC4E0);

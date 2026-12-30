@@ -34,13 +34,13 @@ GT_FUNCTION(0x08A1A968u, func_08A1A968, Void, (Game &game, Ptr<Object_08A1A8C0> 
 }
 
 // Destructor: sets the vtable, destroys the holders at +0x1C and +0x18, then the base.
-GT_FUNCTION(0x08A8A650u, func_08A8A650, Word, (Game &game, Ptr<Object_08A8A1B0> self)) {
+GT_FUNCTION(0x08A8A650u, func_08A8A650, Word, (Game &game, Ptr<hElementVariable> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD3438;
     gt_core_holder_destroy(game, self + 0x1Cu);
     gt_core_holder_destroy(game, address_of(self->f18));
     frame.close();
-    return func_08A5D354(game, pointer_cast<Object_08A5CFB8>(self));
+    return func_08A5D354(game, pointer_cast<hVariable>(self));
 }
 
 // Destructor: sets the vtable, destroys the member at +4, then releases through func_08C4C3E0 with the part at +0x2C.

@@ -159,7 +159,7 @@ GT_FUNCTION(0x08877B68u, func_08877B68, Void, (Game &game, Ptr<Object_08877B68> 
 // a swap with an empty temporary, func_08BEEF60, when text is empty; otherwise assigned by func_08B8A4C0(.., text,
 // strlen)), comparing old and new (gt_libc_memcmp over the shorter length, then the length difference); func_0897E2E0(self)
 // runs after the unlock when they differ. The old copy (String_copy) is released.
-GT_FUNCTION(0x0897F1D8u, func_0897F1D8, Void, (Game &game, Ptr<Object_0897E2E0> self, Ptr<Object_0897F1D8_1> holder)) {
+GT_FUNCTION(0x0897F1D8u, func_0897F1D8, Void, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_0897F1D8_1> holder)) {
     constexpr u32 kLockWord = &g_08CF4100;
     constexpr u32 kEmpty = &g_08D74FD0;
     GT_FRAME(0x40u);

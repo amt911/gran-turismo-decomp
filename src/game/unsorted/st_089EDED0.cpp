@@ -25,7 +25,7 @@ GT_FUNCTION(0x089EDED0u, func_089EDED0, Void, (Game &game)) {
 }
 
 // Calls 0x08C0B2D8 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x089E2EE4 with self.
-GT_FUNCTION(0x089EF1F4u, func_089EF1F4, Word, (Game &game, Ptr<Object_089EDA30> self)) {
+GT_FUNCTION(0x089EF1F4u, func_089EF1F4, Word, (Game &game, Ptr<mGraphFace> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089EF1F4_answer> answer = func_08C0B2D8(game);

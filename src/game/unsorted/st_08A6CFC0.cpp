@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A6CFC0u, adhoc_init_26B010_format, Void, (Game &game, u32 out, P
     func_08A6C410(game, &target, source);
     func_08A98A70(game, &list);
     append_words_097(game.rt, game.ctx, address_of(list), count, items);
-    const Ptr<Object_08A6BF88> object = target;
+    const Ptr<hString> object = target;
     if (object == 0u) gt_core_null_object_check(game);
     func_08AB37F0(game, address_of(result), object, count, items);
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);

@@ -71,7 +71,7 @@ void read_stream(Game &game, u32 stream, Frame &frame, const StreamSlots &slots,
 
 // Sets up the object at a0 from the source a1: vtable 0x08CBD788, a buffer from 0x08B62344(8) that 0x08893F7C and 0x08893C40 fill,
 // stored at +0x14; the global string 0x08D751A8 (made with 0x08B6441C / 0x08B64494 while the byte at 0x08D751A0 is 0) goes to +0x18.
-GT_FUNCTION(0x088455D4u, func_088455D4, Void, (Game &game, Ptr<Object_08844BB8> self, u32 source)) {
+GT_FUNCTION(0x088455D4u, func_088455D4, Void, (Game &game, Ptr<mGadgetCondition> self, u32 source)) {
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));

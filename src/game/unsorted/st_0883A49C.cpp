@@ -69,7 +69,7 @@ GT_FUNCTION(0x088418B4u, func_088418B4, Void, (Game &game, Ptr<u32> out, u32 sou
 
 // Sets the vtable of self (a0) to 0x08CBD678, destroys and clears the owned object at self+0x18 (passing the word at
 // self+0x14), then tail-calls 0x08A780B0(self). v0 is 0x08CBD678 when there was nothing to destroy.
-GT_FUNCTION(0x08845A78u, func_08845A78, Word, (Game &game, Ptr<Object_08845A78> self)) {
+GT_FUNCTION(0x08845A78u, func_08845A78, Word, (Game &game, Ptr<mGameCondition> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBD678;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08845A78u, func_08845A78, Word, (Game &game, Ptr<Object_08845A78> 
 // self (a0), holder (a1) a pointer to an object pointer: builds a name object (0x08C9D04C) and calls the object's
 // virtual +0x9C with it (sp+0x18); if the type the result reports (virtual +0x3C) equals 0x088D47E4, builds a second
 // name (0x08C9D054), calls +0x9C again (sp+0x1C) and passes its virtual +0xDC(0) to 0x088D5588 on 0x08846E50(self).
-GT_FUNCTION(0x0884C244u, func_0884C244, Word, (Game &game, Ptr<Object_08846E60> self, Ptr<Object_0884C244_1> holder)) {
+GT_FUNCTION(0x0884C244u, func_0884C244, Word, (Game &game, Ptr<mRaceParameter> self, Ptr<Object_0884C244_1> holder)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x0884C244u, func_0884C244, Word, (Game &game, Ptr<Object_08846E60> 
     if (object == 0u) gt_core_null_object_check(game);
     const u32 fill = object->f0->f9C;
     Symbol_from_text(game, &local_8, text_08C9D04C);
-    const Ptr<Object_08A695FC> created = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hSymbol> created = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(created));
     created->f0 = pointer_cast<u8>(methods_08CB6B88);
     Symbol_copy(game, address_of(created->f14), &local_8.f0);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x0884C244u, func_0884C244, Word, (Game &game, Ptr<Object_08846E60> 
         if (second == 0u) gt_core_null_object_check(game);
         const u32 fill2 = second->f0->f9C;
         Symbol_from_text(game, &local_0, text_08C9D054);
-        const Ptr<Object_08A695FC> created2 = allocate_memory(game, 0x18u, 4u);
+        const Ptr<hSymbol> created2 = allocate_memory(game, 0x18u, 4u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(created2));
         created2->f0 = pointer_cast<u8>(methods_08CB6B88);
         Symbol_copy(game, address_of(created2->f14), &local_0.f0);
@@ -138,7 +138,7 @@ GT_FUNCTION(0x0884C244u, func_0884C244, Word, (Game &game, Ptr<Object_08846E60> 
 }
 
 // Constructor: 0x08A76ACC(self, a1, a2, a3); sets vtable 0x08CBD348, +0x18 = a2, +0x1C = a3, half +0x20 = t0, half +0x22 = 0.
-GT_FUNCTION(0x0884C52Cu, func_0884C52C, Word, (Game &game, Ptr<Object_0884C52C> self, u32 first, u32 second, u32 third, u32 fourth)) {
+GT_FUNCTION(0x0884C52Cu, func_0884C52C, Word, (Game &game, Ptr<mCarThin> self, u32 first, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD348;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x0884C52Cu, func_0884C52C, Word, (Game &game, Ptr<Object_0884C52C> 
 }
 
 // Constructor: 0x08A76ACC(self); sets vtable 0x08CBD348, +0x18 = a2, +0x1C = a3, half +0x20 = t0, half +0x22 = t1.
-GT_FUNCTION(0x0884C5F4u, func_0884C5F4, Word, (Game &game, Ptr<Object_0884C52C> self, u32, u32 second, u32 third, u32 fourth, u32 fifth)) {
+GT_FUNCTION(0x0884C5F4u, func_0884C5F4, Word, (Game &game, Ptr<mCarThin> self, u32, u32 second, u32 third, u32 fourth, u32 fifth)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f22 = fifth;
@@ -165,7 +165,7 @@ GT_FUNCTION(0x0884C5F4u, func_0884C5F4, Word, (Game &game, Ptr<Object_0884C52C> 
 // that word to 0x08A76AB4(object, &word).
 GT_FUNCTION(0x0884CB98u, func_0884CB98, Word, (Game &game, Ptr<u32> object, u32, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_0884C52C> record = allocate_memory(game, 0x28u, 4u);
+    const Ptr<mCarThin> record = allocate_memory(game, 0x28u, 4u);
     func_0884C590(game, record, 4u, second, third, fourth);
     put(game, frame.at(0u), record);
     return Holder_copy(game, object, frame.at(0u));
@@ -173,7 +173,7 @@ GT_FUNCTION(0x0884CB98u, func_0884CB98, Word, (Game &game, Ptr<u32> object, u32,
 
 // a0 and a1 (a slot) go to 0x0884D3D8 to get a container; the object in the slot (assert 0x08C9D158 when null) gives
 // its virtual +0xDC(object, 0), and the pair (container, that value) is tail-called to 0x088972BC.
-GT_FUNCTION(0x0884D550u, func_0884D550, Word, (Game &game, Ptr<Object_0884D3E0> first, Ptr<Object_0884D550_1> slot)) {
+GT_FUNCTION(0x0884D550u, func_0884D550, Word, (Game &game, Ptr<mCarDriverParameter> first, Ptr<Object_0884D550_1> slot)) {
     u32 container;
     u32 value;
     {

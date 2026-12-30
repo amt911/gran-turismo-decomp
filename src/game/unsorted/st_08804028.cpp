@@ -202,9 +202,9 @@ GT_FUNCTION(0x0880AFACu, func_0880AFAC, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Constructs self: vtables, a zeroed 28-byte block at +0xE8 and at +0xEC the global at 0x08D75000, which is set up
 // when 0x08B6441C answers non-zero for the guard byte at 0x08D74FF8.
-GT_FUNCTION(0x0880B41Cu, func_0880B41C, Void, (Game &game, Ptr<Object_0880AE58> self)) {
+GT_FUNCTION(0x0880B41Cu, func_0880B41C, Void, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     GT_FRAME(0x10u);
-    func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
+    func_0896BDF8(game, pointer_cast<mWidget>(self));
     self->f0 = methods_08CBA3A0;
     self->f38 = methods_08CBA5D8;
     const Ptr<Object_0880B41C_block> block = static_cast<u32>(operator_new(game, 0x1Cu));

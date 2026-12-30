@@ -39,7 +39,7 @@ GT_FUNCTION(0x08A3A0E4u, func_08A3A0E4, Word, (Game &game)) {
 }
 
 // Detaches the handle at +0x18 of the object (a0), if any, and passes it to 0x08ABCC48.
-GT_FUNCTION(0x08A3A480u, func_08A3A480, Void, (Game &game, Ptr<Object_08A3A480> object, float fade_time)) {
+GT_FUNCTION(0x08A3A480u, func_08A3A480, Void, (Game &game, Ptr<mMusic> object, float fade_time)) {
     const Ptr<Object_08ABCC1C> handle = object->f18;
     if (handle == 0u) return;
     object->f18 = 0u;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A3A480u, func_08A3A480, Void, (Game &game, Ptr<Object_08A3A480> 
 
 // Stops the handle of the object (a0): with a positive time (f12) through 0x08A3A480, otherwise at once through
 // 0x08ABCC1C, clearing the byte at +0x2C.
-GT_FUNCTION(0x08A3A4CCu, func_08A3A4CC, Void, (Game &game, Ptr<Object_08A3A480> object, float fade_time)) {
+GT_FUNCTION(0x08A3A4CCu, func_08A3A4CC, Void, (Game &game, Ptr<mMusic> object, float fade_time)) {
     if (0.0f < fade_time) {
         func_08A3A480(game, object, fade_time);
         return;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A3A4CCu, func_08A3A4CC, Void, (Game &game, Ptr<Object_08A3A480> 
 
 // Restarts the object's (a0) handle from its source at +0x14: stops the old one over the time at +0x28, then starts a
 // new one with mode a1 and flag flag_word (byte), fading in over that time if positive; f12 is the scale.
-GT_FUNCTION(0x08A3A520u, func_08A3A520, Void, (Game &game, Ptr<Object_08A3A480> object, u32 mode, u32 flag_word, float scale)) {
+GT_FUNCTION(0x08A3A520u, func_08A3A520, Void, (Game &game, Ptr<mMusic> object, u32 mode, u32 flag_word, float scale)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_08ABC92C> source = object->f14;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08A3A520u, func_08A3A520, Void, (Game &game, Ptr<Object_08A3A480> 
 }
 
 // Releases the source at +0x14 of the object (a0): stops its handle at once, passes the source to 0x08ABC92C and clears it.
-GT_FUNCTION(0x08A3A6FCu, func_08A3A6FC, Void, (Game &game, Ptr<Object_08A3A480> object)) {
+GT_FUNCTION(0x08A3A6FCu, func_08A3A6FC, Void, (Game &game, Ptr<mMusic> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08ABC92C> source = object->f14;
     if (source == 0u) return;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A3A6FCu, func_08A3A6FC, Void, (Game &game, Ptr<Object_08A3A480> 
 }
 
 // Replaces the source at +0x14 of the object (a0) with the one 0x08ABC844 makes from a1 and a2.
-GT_FUNCTION(0x08A3A73Cu, func_08A3A73C, Void, (Game &game, Ptr<Object_08A3A480> object, u32 data, u32 value)) {
+GT_FUNCTION(0x08A3A73Cu, func_08A3A73C, Void, (Game &game, Ptr<mMusic> object, u32 data, u32 value)) {
     GT_FRAME(0x10u);
     func_08A3A6FC(game, object);
     object->f14 = func_08ABC844(game, data, value);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A3A88Cu, func_08A3A88C, Word, (Game &game)) {
 
 // Constructor of the object (a0): base constructor, table 0x08CBB9A0, default fields and the two members at +0x30 and
 // +0x34 built by 0x08A76AA0.
-GT_FUNCTION(0x08A3AAB8u, func_08A3AAB8, Void, (Game &game, Ptr<Object_08A3A480> object)) {
+GT_FUNCTION(0x08A3AAB8u, func_08A3AAB8, Void, (Game &game, Ptr<mMusic> object)) {
     {
         GT_FRAME(0x10u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));

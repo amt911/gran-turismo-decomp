@@ -105,7 +105,7 @@ using namespace st_08A4484C;
 
 // Refreshes the object's cached copy (+0x14, key at +0x18) from the owner in *owner_slot (virtual +0xD8 gives the key),
 // then copies the owner's data (virtual +0xDC) into it.
-GT_FUNCTION(0x08A4484Cu, func_08A4484C, Word, (Game &game, Ptr<Object_08A44424> object, Ptr<Object_08A4484C_1> owner_slot)) {
+GT_FUNCTION(0x08A4484Cu, func_08A4484C, Word, (Game &game, Ptr<mBlob> object, Ptr<Object_08A4484C_1> owner_slot)) {
     u32 result = 0u;
     u32 key = 0u;
     Ptr<u8> data = 0u;

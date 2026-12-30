@@ -519,7 +519,7 @@ GT_FUNCTION(0x08AA2D90u, func_08AA2D90, Word, (Game &game, u32 result, Ptr<u32> 
     GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
     const Ptr<u32> slot = sp + 4u;
-    const Ptr<Object_08A695FC> object = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hSymbol> object = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = pointer_cast<u8>(methods_08CB6B88);
     Symbol_copy(game, address_of(object->f14), source);

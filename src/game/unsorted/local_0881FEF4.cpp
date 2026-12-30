@@ -189,7 +189,7 @@ GT_FUNCTION(0x0881FEF4u, func_0881FEF4, Void, (Game &game, u32, u32 mode, Ptr<Ob
             func_08A41258(game, address_of(local_4), owner, index);
             gt_core_holder_reset(game, &local_28, local_4);
             gt_core_holder_destroy(game, &local_4);
-            const Ptr<Object_08A418CC> entry = local_28.f0;
+            const Ptr<mDomNode> entry = local_28.f0;
             if (entry == 0u) gt_core_null_object_check(game);
             func_08A419E0(game, pointer_cast<Object_08A419E0>(&local_38), entry);
             const Ptr<Object_0881FEF4_record> record = local_38;

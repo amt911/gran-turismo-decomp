@@ -56,7 +56,7 @@ u32 answer_virtual(Game &game, u32 self, u32 fallback, u32 slot) {
     if (available == 0u) {
         result = call_address(game, fallback, {self, self}).v0;
     } else {
-        func_08A56884(game, pointer_cast<Object_08A56884>(&local_0), self);
+        func_08A56884(game, pointer_cast<stArray>(&local_0), self);
         const u32 object = local_0;
         if (object == 0u) gt_core_null_object_check(game);
         result = call_pointer(game, word(game, word(game, object) + slot), {object}).v0;

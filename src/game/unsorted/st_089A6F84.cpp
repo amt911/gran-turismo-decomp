@@ -19,7 +19,7 @@ namespace gt::game {
 using namespace structured;
 
 // Locks the page heap mutex (0x08CF4994), stores value into self + 0x1C, then tail-calls the unlock.
-GT_FUNCTION(0x089A6F84u, func_089A6F84, Void, (Game &game, Ptr<Object_089A6C20> self, u32 value)) {
+GT_FUNCTION(0x089A6F84u, func_089A6F84, Void, (Game &game, Ptr<mRootTransition> self, u32 value)) {
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, data_08CF4994);

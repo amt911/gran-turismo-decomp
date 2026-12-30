@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A211B0u, func_08A211B0, Word, (Game &game)) {
 
 // Constructor of self (a0): calls 0x08A76ACC(self), then stores vtable 0x08CD0808 at +0, 1.0f at +0x1C and 0 at
 // +0x14 and +0x18.
-GT_FUNCTION(0x08A21550u, func_08A21550, Void, (Game &game, Ptr<Object_08A2150C> self)) {
+GT_FUNCTION(0x08A21550u, func_08A21550, Void, (Game &game, Ptr<mSoundEffect> self)) {
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));

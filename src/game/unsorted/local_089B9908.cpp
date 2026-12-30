@@ -26,18 +26,18 @@ namespace gt::game {
 using namespace structured;
 
 // Sets the vtables of self, calls func_089B8884 on its member at +0x64, and tail-calls func_089BBAC8(self).
-GT_FUNCTION(0x089B9908u, func_089B9908, Word, (Game &game, Ptr<Object_089B92E8> self)) {
+GT_FUNCTION(0x089B9908u, func_089B9908, Word, (Game &game, Ptr<mNodeGroup> self)) {
     self->f0 = methods_08CCA7C8;
     self->f38 = methods_08CCA978;
     GT_FRAME(0x10u);
     func_089B8884(game, address_of(self->f64));
     frame.close();
-    return func_089BBAC8(game, pointer_cast<Object_0896BA38>(self));
+    return func_089BBAC8(game, pointer_cast<mNode>(self));
 }
 
 // Destroys the panel at self: sets its vtables, destroys six holders, releases three strings, and calls the base destructor.
 // Returns what func_08A08B2C leaves in v0.
-GT_FUNCTION(0x089E2430u, func_089E2430, Word, (Game &game, Ptr<Object_08966878> self)) {
+GT_FUNCTION(0x089E2430u, func_089E2430, Word, (Game &game, Ptr<mImageFace> self)) {
     self->f0 = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
     self->f38 = methods_08CBC71C;
     GT_FRAME(0x20u);

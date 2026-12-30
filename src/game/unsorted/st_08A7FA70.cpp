@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A812D4u, func_08A812D4, Void, (Game &game, Ptr<u32> self)) {
     func_08A86BDC(game, address_of(node->f0), address_of(name));
     node->f0 = methods_08CD4658;
     node->f14 = 0x08A80F14u;
-    const Ptr<Object_08A86E70> wrapper = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hFunctionObject> wrapper = allocate_memory(game, 0x18u, 4u);
     func_08A86FA8(game, wrapper, node);
     put(game, holder, wrapper);
     Holder_copy(game, self, holder);
@@ -298,7 +298,7 @@ GT_FUNCTION(0x08A89308u, func_08A89308, Word, (Game &game, Ptr<Object_08A88C48> 
     }
     func_08B0C808(game, address_of(self->f20));
     release_text_099(game.rt, game.ctx, self->f1C, frame.at(0x0u));
-    return func_08A72308(game, pointer_cast<Object_08A71A2C>(self));
+    return func_08A72308(game, pointer_cast<hStream>(self));
 }
 
 // Allocates a 0x148-byte object, constructs it with a1 and hands it to 0x08A71E10 for the holder a0.

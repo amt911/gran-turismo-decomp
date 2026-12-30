@@ -60,7 +60,7 @@ using namespace st_08A37928;
 
 // Destructor: deletes the member at +0x18 through its vtable slot 0 (with the word at +0x14), runs the base destructor
 // 0x08A780B0 and tail-calls 0x08A5BC54(self, 0x1C, 4).
-GT_FUNCTION(0x08A37928u, func_08A37928, Void, (Game &game, Ptr<Object_08A378C8> self)) {
+GT_FUNCTION(0x08A37928u, func_08A37928, Void, (Game &game, Ptr<mRecorder> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD17F0;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A37EE8u, func_08A37EE8, Word, (Game &game, Ptr<u32> self)) {
 }
 
 // Destructor: sets the vtable 0x08CD16E0, calls 0x08A37DD0(1) and tail-calls the base destructor 0x08A780B0.
-GT_FUNCTION(0x08A380F0u, func_08A380F0, Word, (Game &game, Ptr<Object_08A37D58> self)) {
+GT_FUNCTION(0x08A380F0u, func_08A380F0, Word, (Game &game, Ptr<mRandom> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD16E0;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08A380F0u, func_08A380F0, Word, (Game &game, Ptr<Object_08A37D58> 
 }
 
 // Deleting destructor: as 0x08A380F0, then tail-calls 0x08A5BC54(self, 0x9DC, 4).
-GT_FUNCTION(0x08A38128u, func_08A38128, Void, (Game &game, Ptr<Object_08A37D58> self)) {
+GT_FUNCTION(0x08A38128u, func_08A38128, Void, (Game &game, Ptr<mRandom> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD16E0;
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08A3A4A0u, func_08A3A4A0, Void, (Game &game, Ptr<Object_08A3A4A0> 
 
 // (self, a, b, flag byte, scale): if +0x14 is set, updates the float at +0x28 through 0x08A3A4CC, then starts with it
 // (0x08ABC9D0, when above zero) or without it (0x08ABC990); the result goes to +0x18 and is returned.
-GT_FUNCTION(0x08A3A5BCu, func_08A3A5BC, Void, (Game &game, Ptr<Object_08A3A480> self, u32 first, u32 second, u32 raw_flag, float scale)) {
+GT_FUNCTION(0x08A3A5BCu, func_08A3A5BC, Void, (Game &game, Ptr<mMusic> self, u32 first, u32 second, u32 raw_flag, float scale)) {
     const u32 flag = raw_flag & 0xFFu;
     GT_FRAME(0x30u);
     const Ptr<Object_08ABC92C> source = self->f14;

@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AAE700u, func_08AAE700, Word, (Game &game, Ptr<Object_08AAE250> 
 // 0x08AABA8C) its virtual +0x24 result as text (0x08A7BDB0), the literal 0x08CB3A48, its +0x14 as a string
 // (0x08AAB710), the literal 0x08CB3A58, its +0x18 as a number (0x08AAB8F0) and 0x08CB3A5C; assembles the text
 // (0x08AAB540), hands it to 0x08B88F44(output, text), releases the message's block and returns `output`.
-GT_FUNCTION(0x08AAF720u, func_08AAF720, Word, (Game &game, Ptr<Object_08AAF720> output, Ptr<Object_08AAF720_1> described)) {
+GT_FUNCTION(0x08AAF720u, func_08AAF720, Word, (Game &game, Ptr<hVoid> output, Ptr<Object_08AAF720_1> described)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, message, 4u);
     func_08AAB5DC(game, &message);

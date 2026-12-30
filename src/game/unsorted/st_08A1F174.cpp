@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A213C0u, MStreamPlayer_load, Void, (Game &game, u32 out, u32 key
     const u32 method = table->fC;
     call_pointer(game, method, {text_holder, argument});
     func_08A20CC8(game, &lookup_holder, key);
-    const Ptr<Object_08A20858> lookup = checked_object_086(game.rt, game.ctx, lookup_holder, text_08CAA7F4);
+    const Ptr<mStreamPlayer> lookup = checked_object_086(game.rt, game.ctx, lookup_holder, text_08CAA7F4);
     const u32 answer = func_08A20AA4(game, lookup, word(game, text_holder));
     adhoc_new_bool_object(game, result_holder, answer);
     move_holder_086(game.rt, game.ctx, out, result_holder);

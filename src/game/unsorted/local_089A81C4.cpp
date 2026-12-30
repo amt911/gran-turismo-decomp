@@ -57,7 +57,7 @@ void finish_member(Game &game, u32 self, u32 member) {
 
 } // namespace
 
-GT_FUNCTION(0x089A81C4u, func_089A81C4, Void, (Game &game, Ptr<Object_089A6C20> self, Ptr<Object_08809BB0_1> arg)) {
+GT_FUNCTION(0x089A81C4u, func_089A81C4, Void, (Game &game, Ptr<mRootTransition> self, Ptr<Object_08809BB0_1> arg)) {
     constexpr u32 kMutex = data_08CF4994;
     constexpr u32 kEmptyRefGlobal = &g_08CF6ED8;
     Frame frame(game, 0xA0u);

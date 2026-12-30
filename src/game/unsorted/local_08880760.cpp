@@ -46,8 +46,8 @@ GT_FUNCTION(0x089D53BCu, func_089D53BC, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<Object_089D503C> object = allocate_memory(game, 0x3Cu, 4u);
-    func_089D6378(game, pointer_cast<Object_089D5B74>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
+    const Ptr<mKeyReleaseEvent> object = allocate_memory(game, 0x3Cu, 4u);
+    func_089D6378(game, pointer_cast<mKeyEvent>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
     object->f0 = methods_08CC9888;
     local_0 = object;
     func_089D5E8C(game, address_of(local_4), address_of(local_0));
@@ -56,7 +56,7 @@ GT_FUNCTION(0x089D53BCu, func_089D53BC, Word, (Game &game, u32 out)) {
 }
 
 // Destructor: sets the class table, runs the base teardown, releases the holders at +0x34 and +0x30, then ends in SlotObject_destroy.
-GT_FUNCTION(0x08A3AE60u, func_08A3AE60, Word, (Game &game, Ptr<Object_08A3A480> object)) {
+GT_FUNCTION(0x08A3AE60u, func_08A3AE60, Word, (Game &game, Ptr<mMusic> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CBB9A0;
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A3AE60u, func_08A3AE60, Word, (Game &game, Ptr<Object_08A3A480> 
 }
 
 // Destructor: sets the class table, runs the base teardown, releases the holders at +0x20 and +0x1C, then ends in func_08A72308.
-GT_FUNCTION(0x08A9425Cu, func_08A9425C, Word, (Game &game, Ptr<Object_08A93698> object)) {
+GT_FUNCTION(0x08A9425Cu, func_08A9425C, Word, (Game &game, Ptr<hByteStream> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = pointer_cast<Object_08A93698_0>(methods_08CD3B28);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A9425Cu, func_08A9425C, Word, (Game &game, Ptr<Object_08A93698> 
         gt_core_holder_destroy(game, object + 0x20u);
         gt_core_holder_destroy(game, address_of(object->f1C));
     }
-    return func_08A72308(game, pointer_cast<Object_08A71A2C>(object));
+    return func_08A72308(game, pointer_cast<hStream>(object));
 }
 
 // Destructor: sets the class table, runs the base teardown and that of the member at +0x20, then ends in func_08B0C1D8.

@@ -168,7 +168,7 @@ GT_FUNCTION(0x08A83AC0u, func_08A83AC0, Word, (Game &game, Ptr<Object_08A83AC0> 
 }
 
 // Resets the shared pointer at self+0x18 to `destination` (a1) through holder_reset unless it already is that pointer.
-GT_FUNCTION(0x08A84990u, func_08A84990, Word, (Game &game, Ptr<Object_08A84508> self, u32 destination)) {
+GT_FUNCTION(0x08A84990u, func_08A84990, Word, (Game &game, Ptr<hLocalVariable> self, u32 destination)) {
     const Ptr<u32> holder = address_of(self->f18);
     if (holder == destination) return holder;
     return gt_core_holder_reset(game, destination, *holder);

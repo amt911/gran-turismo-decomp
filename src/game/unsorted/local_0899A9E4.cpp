@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A0D048u, func_08A0D048, Void, (Game &game, u32 object, u32 out0,
 }
 
 // Constructor of the object at self: sets its table and members; ends in func_08C22DDC on the member at +0x24.
-GT_FUNCTION(0x08A62B98u, func_08A62B98, Word, (Game &game, Ptr<Object_08A629FC> self)) {
+GT_FUNCTION(0x08A62B98u, func_08A62B98, Word, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CCB980;

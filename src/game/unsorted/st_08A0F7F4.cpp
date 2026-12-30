@@ -23,7 +23,7 @@ GT_FUNCTION(0x08A0F7F4u, func_08A0F7F4, Word, (Game &game)) {
 }
 
 // Calls 0x08C149AC on object; unless the result has a non-zero word at +0x14, tail-calls 0x089BCC58 with object.
-GT_FUNCTION(0x08A10154u, func_08A10154, Word, (Game &game, Ptr<Object_0896BA38> object)) {
+GT_FUNCTION(0x08A10154u, func_08A10154, Word, (Game &game, Ptr<mNode> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A10154_found> found = func_08C149AC(game);

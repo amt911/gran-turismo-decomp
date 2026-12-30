@@ -84,12 +84,12 @@ GT_FUNCTION(0x089F84C4u, func_089F84C4, Void, (Game &game, u32 list, u32 object,
 
 // (object): constructor. Sets the vtables, makes one block for the three pointers at +0xA8..+0xB0, initialises it from
 // temporaries and returns it.
-GT_FUNCTION(0x089F967Cu, func_089F967C, Void, (Game &game, Ptr<Object_089F78A4> object)) {
+GT_FUNCTION(0x089F967Cu, func_089F967C, Void, (Game &game, Ptr<mFaceColorInterpolator> object)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, source, 4u);
     const u32 first = frame.at(0x24u);
     const u32 second = frame.at(0x34u);
-    func_089D8E2C(game, pointer_cast<Object_089D83B8>(object));
+    func_089D8E2C(game, pointer_cast<mInterpolator>(object));
     object->f0 = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
     object->f38 = methods_08CC7E24;
     object->fA8.f0 = 0u;

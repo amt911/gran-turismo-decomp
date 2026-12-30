@@ -73,7 +73,7 @@ using namespace st_08A8B108;
 
 // Asks the helper held at *holder (virtual slot 0x58) for an answer, builds a temporary from `other` and that answer with
 // 0x08A8B098, copies it into `out` and releases the temporary. Returns out.
-GT_FUNCTION(0x08A8B108u, func_08A8B108, Word, (Game &game, Ptr<Object_08A8A838> out, u32, Ptr<Object_08A8B108_2> holder)) {
+GT_FUNCTION(0x08A8B108u, func_08A8B108, Word, (Game &game, Ptr<hDouble> out, u32, Ptr<Object_08A8B108_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A8B108_helper> helper = holder->f0;
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08A9032Cu, func_08A9032C, Void, (Game &game, Ptr<Object_08A192D4_1
 
 // Destructor of a container: sets its vtable, releases the members at +0x30, +0x24, +0x18 (word buffers) and +0x14, then
 // runs the base destructor 0x08A780B0.
-GT_FUNCTION(0x08A90A3Cu, func_08A90A3C, Word, (Game &game, Ptr<Object_08A907CC> object)) {
+GT_FUNCTION(0x08A90A3Cu, func_08A90A3C, Word, (Game &game, Ptr<hCode> object)) {
     GT_FRAME(0x20u);
     object->f0 = methods_08CB6C98;
     func_08A90888(game, object);

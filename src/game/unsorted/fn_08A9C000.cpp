@@ -43,7 +43,7 @@ GT_FUNCTION(0x08A9C0A8u, func_08A9C0A8, Void, (Game &game, Ptr<Object_08A9C0A8> 
     const u32 queue = queue_word & 0xFFu;
     GT_FRAME(0x30u);
     const Ptr<Object_089675A0> object = allocate_memory(game, 164u, 4u);
-    (void)func_08A7E88C(game, pointer_cast<Object_08A7D4E4>(object), &g_08CF6FDC);
+    (void)func_08A7E88C(game, pointer_cast<hModule>(object), &g_08CF6FDC);
     object->f0 = methods_08CB6FE0;
     put(game, object + 56u, 0u);
     for (u32 offset = 60u; offset <= 160u; offset += 4u) put(game, object + offset, 0u);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A9C7B8u, func_08A9C7B8, Void, (Game &game, Ptr<u32> result, Ptr<
         const u32 count = func_08B7DF7C(game, frame.at(0x14u), 0u, 0xAu);
         put(game, frame.at(0x40u), count);
         if (static_cast<s32>(count) >= 9) func_08AA6B80(game, pointer_cast<Object_08AA6908_1>(&entry));
-        const Ptr<Object_08A907CC> alloc = allocate_memory(game, 0x34u, 4u);
+        const Ptr<hCode> alloc = allocate_memory(game, 0x34u, 4u);
         func_08A90FE4(game, alloc, count);
         local_4 = alloc;
         Holder_copy(game, &local_8, address_of(local_4));
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08A9C7B8u, func_08A9C7B8, Void, (Game &game, Ptr<u32> result, Ptr<
         gt_core_holder_destroy(game, &local_8);
         const Ptr<Object_08A8220C> first = *result;
         if (first == 0u) gt_core_null_object_check(game);
-        func_08A9109C(game, pointer_cast<Object_08A907CC>(first), pointer_cast<Object_08A616DC_1>(&entry));
+        func_08A9109C(game, pointer_cast<hCode>(first), pointer_cast<Object_08A616DC_1>(&entry));
     }
 
     const Ptr<Object_08A9C7B8_handle2> handle2 = temp;
@@ -190,15 +190,15 @@ GT_FUNCTION(0x08A9C998u, func_08A9C998, Word, (Game &game, u32, Ptr<Object_08A9C
         const u32 parsed = func_08B7DF7C(game, frame.at(0x14u), 0u, 0xAu);
         put(game, frame.at(0x40u), parsed);
         if (static_cast<s32>(parsed) >= 9) func_08AA6B80(game, pointer_cast<Object_08AA6908_1>(&local_18));
-        const Ptr<Object_08A907CC> allocated = allocate_memory(game, 0x34u, 4u);
+        const Ptr<hCode> allocated = allocate_memory(game, 0x34u, 4u);
         // The constructor's result is dropped: the delay slot saved the raw allocation into the temporary.
         func_08A90FE4(game, allocated, parsed);
         local_4 = allocated;
         Holder_copy(game, &local_8, address_of(local_4));
         if (self != address_of(local_8)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(self), local_8);
         gt_core_holder_destroy(game, &local_8);
-        const Ptr<Object_08A907CC> existing = self->f0;
-        Ptr<Object_08A907CC> object = existing;
+        const Ptr<hCode> existing = self->f0;
+        Ptr<hCode> object = existing;
         if (object == 0u) {
             gt_core_null_object_check(game);
             object = 0u;
@@ -482,7 +482,7 @@ GT_FUNCTION(0x08A9D93Cu, func_08A9D93C, Word, (Game &game, Ptr<Object_08A9BED4> 
         const Ptr<Object_08808D54> object = checked(target->f0);
         func_08A7E99C(game, object, pointer_cast<Object_08A7E99C_1>(&found), &g_08CF6FA0, &g_08CF6FDC);
     } else {
-        const Ptr<Object_08A7D4E4> entry = allocate_memory(game, 0x38u, 4u);
+        const Ptr<hModule> entry = allocate_memory(game, 0x38u, 4u);
         func_08A7E914(game, entry, &name.f0);
         local_0 = entry;
         Holder_copy(game, &local_4, address_of(local_0));

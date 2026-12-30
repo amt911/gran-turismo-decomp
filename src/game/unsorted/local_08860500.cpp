@@ -52,7 +52,7 @@ GT_FUNCTION(0x08927A0Cu, func_08927A0C, Void, (Game &game, Ptr<Object_0891FC34_3
 }
 
 // Formats a number taken from the source's float and builds the object from that text.
-GT_FUNCTION(0x08A87B50u, func_08A87B50, Word, (Game &game, Ptr<Object_08A876C8> self, Ptr<Object_08A87B50_1> source)) {
+GT_FUNCTION(0x08A87B50u, func_08A87B50, Word, (Game &game, Ptr<hFloat> self, Ptr<Object_08A87B50_1> source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u8, text, 1u);
     const u64 number = func_08B70F28(game, source->f14);

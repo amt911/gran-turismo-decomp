@@ -26,7 +26,7 @@ void release(Game &game, u32 string, u32 scratch) {
 
 } // namespace
 
-GT_FUNCTION(0x08A9A704u, func_08A9A704, Word, (Game &game, Ptr<Object_08A987EC> output, Ptr<Object_08A9A704_1> list)) {
+GT_FUNCTION(0x08A9A704u, func_08A9A704, Word, (Game &game, Ptr<hArray> output, Ptr<Object_08A9A704_1> list)) {
     constexpr u32 kLiteralHead = table_08CB23D4;
     constexpr u32 kLiteralCount = text_08CB23D8;
     constexpr u32 kLiteralOpen = table_08CB23DC;

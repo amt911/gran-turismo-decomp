@@ -224,7 +224,7 @@ GT_DECLARE(0x08BF4020u, func_08BF4020, Word, (Game &game, Ptr<Object_08BF3AF8> s
 GT_DECLARE(0x08BF4030u, func_08BF4030, Void, (Game &game, Ptr<Object_08BF3AF8> self), (game, self))
 GT_DECLARE(0x08BF406Cu, func_08BF406C, Word, (Game &game), (game))
 GT_DECLARE(0x08BF4078u, func_08BF4078, Word, (Game &game), (game))
-GT_DECLARE(0x08BF4080u, func_08BF4080, Word, (Game &game, Ptr<Object_08A34DBC> self), (game, self))
+GT_DECLARE(0x08BF4080u, func_08BF4080, Word, (Game &game, Ptr<mSound> self), (game, self))
 GT_DECLARE(0x08BF409Cu, func_08BF409C, Word, (Game &game, Ptr<Object_08BF409C> node), (game, node))
 GT_DECLARE(0x08BF40B8u, func_08BF40B8, Word, (Game &game, u32 part, Ptr<Object_0899D5D4_1> pointer, u32 argument_value), (game, part, pointer, argument_value))
 GT_DECLARE(0x08BF40C0u, func_08BF40C0, Word, (Game &game, Ptr<Object_08BF409C> self, u32 value, Ptr<Object_08BF40C0_2> pair), (game, self, value, pair))

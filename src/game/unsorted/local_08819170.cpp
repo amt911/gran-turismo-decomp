@@ -433,7 +433,7 @@ GT_FUNCTION(0x089F4140u, func_089F4140, Void, (Game &game, Ptr<Object_089E1C90> 
     self->f38 = methods_08CC84C4;
     for (u32 offset = 0x268u; offset >= 0x24Cu; offset -= 4u) (void)gt_core_holder_destroy(game, self + offset);
     for (u32 index = 0u; index < 8u; ++index) release_cell(game, word(game, self + 0x248u - 4u * index), frame.at(7u - index));
-    func_089E2430(game, pointer_cast<Object_08966878>(self));
+    func_089E2430(game, pointer_cast<mImageFace>(self));
     free_memory(game, self);
 }
 
@@ -531,7 +531,7 @@ GT_FUNCTION(0x08A43724u, MDomNode_addNode, Void, (Game &game, u32, u32 name, u32
     if (known != 0u) {
         destroyed = frame.at(0x18u);
         func_08A40E90(game, destroyed, name);
-        const Ptr<Object_08A418CC> target = word(game, frame.at(0x18u));
+        const Ptr<mDomNode> target = word(game, frame.at(0x18u));
         if (target == 0u) (void)gt_core_null_object_check(game);
         const Ptr<Object_08A43724_first> first = list->f0;
         if (first == 0u) (void)gt_core_null_object_check(game);
@@ -545,7 +545,7 @@ GT_FUNCTION(0x08A43724u, MDomNode_addNode, Void, (Game &game, u32, u32 name, u32
     } else {
         destroyed = frame.at(0xCu);
         func_08A40E90(game, destroyed, name);
-        const Ptr<Object_08A418CC> target = word(game, frame.at(0xCu));
+        const Ptr<mDomNode> target = word(game, frame.at(0xCu));
         if (target == 0u) (void)gt_core_null_object_check(game);
         const Ptr<Object_08A43724_first> first = list->f0;
         if (first == 0u) (void)gt_core_null_object_check(game);

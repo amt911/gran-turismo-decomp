@@ -241,7 +241,7 @@ GT_FUNCTION(0x08817E3Cu, func_08817E3C, Word, (Game &game, u32 target, u32 sourc
 }
 
 // func_0881C240 with other constants:
-GT_FUNCTION(0x08817E44u, func_08817E44, Word, (Game &game, Ptr<Object_08817A5C> self, Ptr<Object_08817DC8> x)) {
+GT_FUNCTION(0x08817E44u, func_08817E44, Word, (Game &game, Ptr<mCalendar> self, Ptr<Object_08817DC8> x)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08817B10> value = func_08817DC8(game, x);

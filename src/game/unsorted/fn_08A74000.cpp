@@ -27,7 +27,7 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08A742F8u, func_08A742F8, Word, (Game &game, Ptr<Object_08A72CF8> result, Ptr<Object_08A742F8_1> source)) {
+GT_FUNCTION(0x08A742F8u, func_08A742F8, Word, (Game &game, Ptr<hShort> result, Ptr<Object_08A742F8_1> source)) {
     // Formats a field of `source` through a stream on the stack and assigns the text to `result`.
     GT_FRAME(0x20u);
     GT_LOCAL(u32, stream, 4u);
@@ -929,7 +929,7 @@ GT_FUNCTION(0x08A76E0Cu, func_08A76E0C, Word, (Game &game, Ptr<u32> value)) {
 
 // func_08A76E3C(object, a, b): the object's class (its virtual +0x24), then that class's virtual
 // +0x10C (class, a, b).
-GT_FUNCTION(0x08A76E3Cu, func_08A76E3C, Word, (Game &game, Ptr<Object_08A76E3C> object, u32 a, u32 b)) {
+GT_FUNCTION(0x08A76E3Cu, func_08A76E3C, Word, (Game &game, Ptr<hObject> object, u32 a, u32 b)) {
     u32 cls;
     {
         GT_FRAME(0x10u);

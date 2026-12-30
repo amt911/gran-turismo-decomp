@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A41348u, func_08A41348, Void, (Game &game, u32 object, Ptr<Objec
 // Constructor body: runs 0x08A76ACC(self), installs the vtable 0x08CB88A8 and sets up two empty list headers at self + 0x14
 // and self + 0x2C (each with its sentinel at +4 and its end at +0x10, pointing at self + 0x18 / self + 0x30) plus the shared
 // sentinel 0x08D74FDC at self + 0x44. Leaves 0x08D74FDC in v0.
-GT_FUNCTION(0x08A43180u, func_08A43180, Void, (Game &game, Ptr<Object_08A418CC> self)) {
+GT_FUNCTION(0x08A43180u, func_08A43180, Void, (Game &game, Ptr<mDomNode> self)) {
     const Ptr<Object_0896BF44> first_list = address_of(self->f14);
     const Ptr<Object_08B5F174> first_sentinel = address_of(self->f14.f4);
     const Ptr<Object_08B87B60> second_list = self + 0x2Cu;
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08A43F60u, MCipher_decrypt, Void, (Game &game, u32 out, s32 argc, 
 
 // Destructor helper: when the byte flag at self + 0x1C is set, frees the member at self + 0x14 (guest::free) and clears that
 // pointer, the flag and the word at self + 0x18. v0 is the flag byte as read.
-GT_FUNCTION(0x08A4455Cu, func_08A4455C, Void, (Game &game, Ptr<Object_08A44424> self)) {
+GT_FUNCTION(0x08A4455Cu, func_08A4455C, Void, (Game &game, Ptr<mBlob> self)) {
     GT_FRAME(0x10u);
     const u32 flag = self->f1C;
     if (flag != 0u) {

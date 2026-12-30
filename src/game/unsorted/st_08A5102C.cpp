@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A5102Cu, func_08A5102C, Word, (Game &game, Ptr<Object_08A5102C> 
 }
 
 // Tail call of the virtual slot 0x12C of the object whose table is at *(a0).
-GT_FUNCTION(0x08A527D8u, func_08A527D8, Word, (Game &game, Ptr<Object_08A527D8> self)) {
+GT_FUNCTION(0x08A527D8u, func_08A527D8, Word, (Game &game, Ptr<stType> self)) {
     const Ptr<Object_08A527D8_table> table = self->f0;
       // v0 holds the table when the callee starts
     low_word_before(game, table);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A52AB8u, func_08A52AB8, Void, (Game &game, Ptr<u32> result, u32 
     local_10 = x;
     func_08A52AA8(game, address_of(local_14), address_of(local_10));
     if (signed_of(count) >= 0) {
-        const Ptr<Object_08A56884> block = allocate_memory(game, 0x44u, 4u);
+        const Ptr<stArray> block = allocate_memory(game, 0x44u, 4u);
         func_08A5B70C(game, block, &local_14.f0, count);
         local_4 = block;
         Holder_copy_6(game, address_of(local_C), address_of(local_4));
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A52AB8u, func_08A52AB8, Void, (Game &game, Ptr<u32> result, u32 
 // merges it into *holder with func_08A56824. Otherwise asks *holder's slot 0x90, opens an
 // iterator (slot 0xA8), drains it (slots +8 / +0xC) and hands each element's slots 0x84, 0x5C
 // and 0x84(1) to func_08A565C0, then releases the iterator.
-GT_FUNCTION(0x08A54104u, func_08A54104, Word, (Game &game, Ptr<Object_08A530B8> self, Ptr<Object_08A54104_1> object, Ptr<Object_08A54104_2> holder)) {
+GT_FUNCTION(0x08A54104u, func_08A54104, Word, (Game &game, Ptr<stStructure> self, Ptr<Object_08A54104_1> object, Ptr<Object_08A54104_2> holder)) {
     Ptr<Object_08B5F174> result = 0u;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08A55058u, func_08A55058, Word, (Game &game, Ptr<Object_08A52660> 
     func_08C1D728(game, self + 0x38u, self->f40);
     self->f0 = methods_08CB7440;
     frame.close();
-    return func_08A7D4E4(game, pointer_cast<Object_08A7D4E4>(self));
+    return func_08A7D4E4(game, pointer_cast<hModule>(self));
 }
 
 // Holder_copy_6(a0, 0x08CF6ED8), then tail-calls func_08A5524C with the same two arguments.
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08A55A70u, func_08A55A70, Word, (Game &game, u32 self, u32 argumen
 
 // Stores the halfword returned by the virtual slot 0x38 of the object *(a2) (when not null)
 // at *(a1+0x1C), or at *(*(a1+0x18)+0xC) when that word is null.
-GT_FUNCTION(0x08A55B48u, func_08A55B48, Void, (Game &game, Ptr<Object_08A55AD0>, Ptr<Object_08A55B48_1> owner, Ptr<Object_08A55B48_2> handle)) {
+GT_FUNCTION(0x08A55B48u, func_08A55B48, Void, (Game &game, Ptr<stShort>, Ptr<Object_08A55B48_1> owner, Ptr<Object_08A55B48_2> handle)) {
     GT_FRAME(0x10u);
     Ptr<u16> dest = owner->f1C;
     if (dest == 0u) {

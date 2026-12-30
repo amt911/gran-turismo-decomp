@@ -31,7 +31,7 @@ void release_string(Game &game, u32 pointer, u32 second) {
 
 } // namespace
 
-GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, Ptr<Object_089C72A0> self, u32 flags, Ptr<Object_08808D54> tree, Ptr<u32> argument_value)) {
+GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, Ptr<mManager> self, u32 flags, Ptr<Object_08808D54> tree, Ptr<u32> argument_value)) {
     GT_FRAME(0x90u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);

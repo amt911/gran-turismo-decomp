@@ -83,7 +83,7 @@ GT_FUNCTION(0x089A5994u, func_089A5994, Word, (Game &game, Ptr<Object_08968668> 
     release_string(game, self + 0x130u, frame.at(2u));
     release_string(game, self + 0x12Cu, frame.at(1u));
     release_string(game, self + 0x128u, frame.at(0u));
-    return func_089A29E4(game, pointer_cast<Object_089A2564>(self));
+    return func_089A29E4(game, pointer_cast<mSBox>(self));
 }
 
 // Looks a name up and, if it is registered, hands the found object to `self`; v0 = whether one was handed over.

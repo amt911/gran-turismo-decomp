@@ -66,25 +66,25 @@ static u32 init_groups_594(Game &game, u32 object, u32 first, u32 second_group_s
 }
 
 // Destructor of the object: sets its vtable, releases the string at +0x1C and runs the base destructor 0x08A72308.
-GT_FUNCTION(0x08A6B4A0u, func_08A6B4A0, Word, (Game &game, Ptr<Object_08A6ACEC> object)) {
+GT_FUNCTION(0x08A6B4A0u, func_08A6B4A0, Word, (Game &game, Ptr<hStringStream> object)) {
     GT_FRAME(0x20u);
     object->f0 = methods_08CD2338;
     func_08A6AFBC(game, object);
     release_string_594(game.rt, game.ctx, object->f1C, frame.at(0u));
-    return func_08A72308(game, pointer_cast<Object_08A71A2C>(object));
+    return func_08A72308(game, pointer_cast<hStream>(object));
 }
 
 // Destructor of the object: sets its vtable, releases the string at +0x1C and runs the base destructor 0x08A72308.
-GT_FUNCTION(0x08A6B518u, func_08A6B518, Word, (Game &game, Ptr<Object_08A6ACEC> object)) {
+GT_FUNCTION(0x08A6B518u, func_08A6B518, Word, (Game &game, Ptr<hStringStream> object)) {
     GT_FRAME(0x20u);
     object->f0 = methods_08CD2338;
     func_08A6AFBC(game, object);
     release_string_594(game.rt, game.ctx, object->f1C, frame.at(0u));
-    return func_08A72308(game, pointer_cast<Object_08A71A2C>(object));
+    return func_08A72308(game, pointer_cast<hStream>(object));
 }
 
 // Constructor of the object (a0) from `value` (a1): base constructor, vtable, a string at +0x1C, and +0x14 / +0x20 cleared.
-GT_FUNCTION(0x08A6B590u, func_08A6B590, Void, (Game &game, Ptr<Object_08A6ACEC> object, Ptr<u32> value)) {
+GT_FUNCTION(0x08A6B590u, func_08A6B590, Void, (Game &game, Ptr<hStringStream> object, Ptr<u32> value)) {
     GT_FRAME(0x10u);
     func_08A719F0(game, pointer_cast<Object_08A719F0>(object));
     object->f0 = methods_08CD2338;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A6B590u, func_08A6B590, Void, (Game &game, Ptr<Object_08A6ACEC> 
 
 // Writes `count` bytes of `source` into the string at object + 0x1C from the position at +0x20 on, which advances; returns
 // `count`.
-GT_FUNCTION(0x08A6B920u, func_08A6B920, Word, (Game &game, Ptr<Object_08A6ACEC> object, Ptr<u8> source, u32 count)) {
+GT_FUNCTION(0x08A6B920u, func_08A6B920, Word, (Game &game, Ptr<hStringStream> object, Ptr<u8> source, u32 count)) {
     GT_FRAME(0x20u);
     if (count != 0u) {
         u32 position = object->f20;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08A7043Cu, func_08A7043C, Word, (Game &game, Ptr<Object_08A70424> 
 }
 
 // Destructor of the object: sets its vtable, releases the string at +0x18, the holder at +0x14 and then the base.
-GT_FUNCTION(0x08A70A48u, func_08A70A48, Word, (Game &game, Ptr<Object_08A70940> object)) {
+GT_FUNCTION(0x08A70A48u, func_08A70A48, Word, (Game &game, Ptr<hStreamWriter> object)) {
     GT_FRAME(0x20u);
     const u32 data = object->f18;
     object->f0 = methods_08CCD860;

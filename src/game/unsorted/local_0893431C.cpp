@@ -106,11 +106,11 @@ GT_FUNCTION(0x089360C8u, func_089360C8, Word, (Game &game, u32 self)) {
     return chained_lookup(game, self, 0u, 0u, 0u, 4u);
 }
 
-GT_FUNCTION(0x08A94630u, func_08A94630, Word, (Game &game, Ptr<Object_08A94498> self, Ptr<Object_08A5D7F0_1> src)) {
+GT_FUNCTION(0x08A94630u, func_08A94630, Word, (Game &game, Ptr<hByteData> self, Ptr<Object_08A5D7F0_1> src)) {
     return fill_from_record(game, self, src);
 }
 
-GT_FUNCTION(0x08A946C4u, func_08A946C4, Word, (Game &game, Ptr<Object_08A94498> self, Ptr<Object_08A5D7F0_1> src)) {
+GT_FUNCTION(0x08A946C4u, func_08A946C4, Word, (Game &game, Ptr<hByteData> self, Ptr<Object_08A5D7F0_1> src)) {
     return fill_from_record(game, self, src);
 }
 

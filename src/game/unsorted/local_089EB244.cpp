@@ -26,7 +26,7 @@ using namespace structured;
 
 // Under the global lock, takes over the pending index of `self` (+0x19C into +0x1A0), then, for a non-negative index, updates its entry
 // and notifies the listeners at +0x188 (code 2) and, if the index changed, +0x18C (code 3). `value` is the word handed to them.
-GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<Object_0899AFCC> self, u32 value)) {
+GT_FUNCTION(0x089EB244u, func_089EB244, Void, (Game &game, Ptr<mIconBox> self, u32 value)) {
     constexpr u32 kLock = &g_08CF575C;
     GT_FRAME(0x70u);
     const u32 base = frame.at(0u);

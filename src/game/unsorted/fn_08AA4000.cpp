@@ -210,7 +210,7 @@ GT_FUNCTION(0x08AA4C64u, func_08AA4C64, Void, (Game &game, Ptr<Object_08AA4C64> 
         // the scan starts one past the first character and stops at '/' or NUL
         u32 end = cursor + 1u;
         while (static_cast<u32>(s8_at(game, end)) != 0x2Fu && static_cast<u32>(s8_at(game, end)) != 0u) ++end;
-        func_08C00AD4(game, pointer_cast<Object_08A44424>(&piece), pointer_cast<u8>(cursor), end - cursor, frame.at(0xBu));
+        func_08C00AD4(game, pointer_cast<mBlob>(&piece), pointer_cast<u8>(cursor), end - cursor, frame.at(0xBu));
         push_back(vec_a, &piece);
         release_text(piece, frame.at(0xAu));
         cursor = end;

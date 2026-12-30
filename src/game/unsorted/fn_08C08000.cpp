@@ -994,7 +994,7 @@ GT_FUNCTION(0x08C0B3E0u, func_08C0B3E0, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C0B3E8u, func_08C0B3E8, Word, (Game &game, Ptr<Object_08A80468> self, Ptr<Object_08C0B3E8_1> object)) {
+GT_FUNCTION(0x08C0B3E8u, func_08C0B3E8, Word, (Game &game, Ptr<hMethodObject> self, Ptr<Object_08C0B3E8_1> object)) {
     const Ptr<u32> member = address_of(self->f14);
     if (member == object) return member;
     return gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), object->f0);
@@ -1004,7 +1004,7 @@ GT_FUNCTION(0x08C0B404u, func_08C0B404, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C0B40Cu, func_08C0B40C, Word, (Game &game, Ptr<Object_08A80468> self)) {
+GT_FUNCTION(0x08C0B40Cu, func_08C0B40C, Word, (Game &game, Ptr<hMethodObject> self)) {
     const u32 value = self->fC;
     if (value == 0u) return func_08A803C8(game);
     return value;

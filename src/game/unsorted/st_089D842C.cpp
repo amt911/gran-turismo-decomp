@@ -139,9 +139,9 @@ GT_FUNCTION(0x089DA994u, func_089DA994, Word, (Game &game, u32 selector, u32 id)
 
 // Constructor of the object: base class, vtables, six empty 12-byte entries, an empty string, two members, the flag word at
 // +0x140 and three default 16-byte records. Returns the flag word.
-GT_FUNCTION(0x089DE7D4u, func_089DE7D4, Void, (Game &game, Ptr<Object_0880E024_1> object)) {
+GT_FUNCTION(0x089DE7D4u, func_089DE7D4, Void, (Game &game, Ptr<mImageShape> object)) {
     GT_FRAME(0x10u);
-    func_0896BDF8(game, pointer_cast<Object_0896BABC>(object));
+    func_0896BDF8(game, pointer_cast<mWidget>(object));
     object->f0 = methods_08CBC738;
     object->f38 = methods_08CBC970;
     object->fE8 = g_08C8CC04;
@@ -185,7 +185,7 @@ GT_FUNCTION(0x089DE7D4u, func_089DE7D4, Void, (Game &game, Ptr<Object_0880E024_1
 
 // Texture-cell rectangle of a sprite sheet: clamps the column (+0x20A, count +0x208) and row (+0x20B, count +0x209), writes
 // the four corner coordinates from +0x1E8 and tail-calls 0x089E00E4.
-GT_FUNCTION(0x089E0188u, func_089E0188, Word, (Game &game, Ptr<Object_08966878> object)) {
+GT_FUNCTION(0x089E0188u, func_089E0188, Word, (Game &game, Ptr<mImageFace> object)) {
     const u32 columns = object->f208;
     u32 column = object->f20A;
     const s32 last_column = signed_of(columns) - 1;
@@ -228,7 +228,7 @@ GT_FUNCTION(0x089E0188u, func_089E0188, Word, (Game &game, Ptr<Object_08966878> 
 
 // Destructor: restores the vtables, destroys the six holders from +0x220 down to +0x20C, releases the strings at +0x1AC,
 // +0x1A8 and +0x1A4, then runs the base destructor 0x08A08B2C.
-GT_FUNCTION(0x089E2548u, func_089E2548, Word, (Game &game, Ptr<Object_08966878> object)) {
+GT_FUNCTION(0x089E2548u, func_089E2548, Word, (Game &game, Ptr<mImageFace> object)) {
     GT_FRAME(0x20u);
     object->f0 = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
     object->f38 = methods_08CBC71C;

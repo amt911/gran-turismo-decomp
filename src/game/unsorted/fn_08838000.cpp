@@ -241,7 +241,7 @@ GT_FUNCTION(0x08839FDCu, MRaceSpec_initialize, Void, (Game &game, u32 out, u32 k
 // Constructor: vtable 0x08CBDAB8u at +0; a member of 0x20u bytes from 0x08B62344, built by 0x08931B74u, at +0x14u.
 // Its function-local static at 0x08D75178u (guard byte 0x08D75170u; first use: 0x08B6441C takes the guard, then vtable 0x08CBEBA8u and 0x08B64494 releases it)
 // is stored at +0x14u+4. v0/v1 are 0x08D70000u unless a call left them.
-GT_FUNCTION(0x0883A244u, func_0883A244, Void, (Game &game, Ptr<Object_0883909C> self)) {
+GT_FUNCTION(0x0883A244u, func_0883A244, Void, (Game &game, Ptr<mRaceSpec> self)) {
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -266,7 +266,7 @@ GT_FUNCTION(0x0883A244u, func_0883A244, Void, (Game &game, Ptr<Object_0883909C> 
 
 GT_FUNCTION(0x0883A2F4u, func_0883A2F4, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0883909C> object = allocate_memory(game, 0x1Cu, 0x4u);
+    const Ptr<mRaceSpec> object = allocate_memory(game, 0x1Cu, 0x4u);
     func_0883A244(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
@@ -282,7 +282,7 @@ GT_FUNCTION(0x0883A344u, func_0883A344, Word, (Game &game, u32 out)) {
 
 GT_FUNCTION(0x0883A384u, func_0883A384, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0883909C> block = allocate_memory(game, 0x1Cu, 4u);
+    const Ptr<mRaceSpec> block = allocate_memory(game, 0x1Cu, 4u);
     func_0883A244(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));

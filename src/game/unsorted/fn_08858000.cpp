@@ -156,7 +156,7 @@ GT_FUNCTION(0x088584A0u, func_088584A0, Word, (Game &game, Ptr<Object_0881B068> 
         u32 key = frame.at(0x14u);
         const u32 method = object->f0->f9C;
         Symbol_from_text(game, tmp, text_08C9E55C);
-        const Ptr<Object_08A695FC> node = allocate_memory(game, 0x18u, 4u);
+        const Ptr<hSymbol> node = allocate_memory(game, 0x18u, 4u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(node));
         node->f0 = pointer_cast<u8>(methods_08CB6B88);
         Symbol_copy(game, address_of(node->f14), tmp);
@@ -179,7 +179,7 @@ GT_FUNCTION(0x088584A0u, func_088584A0, Word, (Game &game, Ptr<Object_0881B068> 
             u32 key = frame.at(0x10u);
             const u32 method = object->f0->f9C;
             Symbol_from_text(game, tmp, text_08C9E564);
-            const Ptr<Object_08A695FC> node = allocate_memory(game, 0x18u, 4u);
+            const Ptr<hSymbol> node = allocate_memory(game, 0x18u, 4u);
             SlotObject_construct(game, pointer_cast<Object_08A76ACC>(node));
             node->f0 = pointer_cast<u8>(methods_08CB6B88);
             Symbol_copy(game, address_of(node->f14), tmp);
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08858958u, MCarObject_initialize, Word, (Game &game, u32, u32 sour
 }
 
 // Constructor: a base, a new member and a pointer to a function-local static.
-GT_FUNCTION(0x08858BE0u, func_08858BE0, Void, (Game &game, Ptr<Object_088589F4> self)) {
+GT_FUNCTION(0x08858BE0u, func_08858BE0, Void, (Game &game, Ptr<mCarObject> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD128;
@@ -324,7 +324,7 @@ GT_FUNCTION(0x08858BE0u, func_08858BE0, Void, (Game &game, Ptr<Object_088589F4> 
 // Constructor: vtable 0x08CBD128u at +0; a member of 0x430u bytes from 0x08B62344, built by 0x088A4D18u, at +0x14u.
 // Its function-local static at 0x08D751F8u (guard byte 0x08D751F0u; first use: 0x08B6441C takes the guard, then vtable 0x08CBF308u and 0x08B64494 releases it)
 // is stored at +0x14u+4. v0/v1 are 0x08D70000u unless a call left them.
-GT_FUNCTION(0x08858C90u, func_08858C90, Void, (Game &game, Ptr<Object_088589F4> self)) {
+GT_FUNCTION(0x08858C90u, func_08858C90, Void, (Game &game, Ptr<mCarObject> self)) {
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -349,7 +349,7 @@ GT_FUNCTION(0x08858C90u, func_08858C90, Void, (Game &game, Ptr<Object_088589F4> 
 
 GT_FUNCTION(0x08858D40u, func_08858D40, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088589F4> object = allocate_memory(game, 0x1Cu, 0x4u);
+    const Ptr<mCarObject> object = allocate_memory(game, 0x1Cu, 0x4u);
     func_08858C90(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
@@ -365,7 +365,7 @@ GT_FUNCTION(0x08858D90u, func_08858D90, Word, (Game &game, u32 out)) {
 
 GT_FUNCTION(0x08858DD0u, func_08858DD0, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_088589F4> block = allocate_memory(game, 0x1Cu, 4u);
+    const Ptr<mCarObject> block = allocate_memory(game, 0x1Cu, 4u);
     func_08858C90(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));
@@ -378,7 +378,7 @@ GT_FUNCTION(0x0885A6BCu, func_0885A6BC, Word, (Game &game, Ptr<Object_0885A6BC> 
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0);
     Symbol_from_text(game, sp, text_08C9EFD4);
-    const Ptr<Object_08A7D4E4> entry = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> entry = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, entry, sp);
     put(game, sp + 4u, entry);
     Holder_copy(game, sp + 0xCu, sp + 4u);
@@ -409,7 +409,7 @@ GT_FUNCTION(0x0885AEF0u, func_0885AEF0, Word, (Game &game, Ptr<Object_0885AEF0> 
     GT_FRAME(0x40u);
     const u32 sp = frame.at(0);
     Symbol_from_text(game, sp, text_08C9F2E8);
-    const Ptr<Object_08A7D4E4> entry = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> entry = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, entry, sp);
     put(game, sp + 4u, entry);
     Holder_copy(game, sp + 0xCu, sp + 4u);

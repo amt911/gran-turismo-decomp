@@ -44,7 +44,7 @@ using namespace structured;
 GT_FUNCTION(0x08B8C1E4u, func_08B8C1E4, Void, (Game &game, u32 owner)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
-    const Ptr<Object_08A59888> node = allocate_memory(game, 0x38u, 4u);
+    const Ptr<stInt> node = allocate_memory(game, 0x38u, 4u);
     (void)Symbol_from_text(game, &local_0, text_08C99740);
     (void)func_08A52660(game, pointer_cast<Object_08A52660>(node), address_of(local_0));
     (void)Symbol_release(game, &local_0.f0);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B8C1E4u, func_08B8C1E4, Void, (Game &game, u32 owner)) {
 GT_FUNCTION(0x08B8C25Cu, func_08B8C25C, Void, (Game &game, u32 owner)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
-    const Ptr<Object_08A55AD0> node = allocate_memory(game, 0x38u, 4u);
+    const Ptr<stShort> node = allocate_memory(game, 0x38u, 4u);
     (void)Symbol_from_text(game, &local_0, text_08C99748);
     (void)func_08A52660(game, pointer_cast<Object_08A52660>(node), address_of(local_0));
     (void)Symbol_release(game, &local_0.f0);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B8C2E0u, func_08B8C2E0, Word, (Game &)) {
     return 24u;
 }
 
-GT_FUNCTION(0x08B8C2E8u, func_08B8C2E8, Word, (Game &game, Ptr<Object_08A21E6C> self)) {
+GT_FUNCTION(0x08B8C2E8u, func_08B8C2E8, Word, (Game &game, Ptr<mSoundContext> self)) {
     const u32 value = self->fC;
     if (value == 0u) return func_08A21E28(game);
     return value;
@@ -289,7 +289,7 @@ GT_FUNCTION(0x08B8CF1Cu, func_08B8CF1C, Word, (Game &)) {
 // func_08B8CF24(this, dest): a local holder is made by Holder_copy_3(local, the word at this[5] + 4); dest takes it (core::holder_reset)
 // unless dest is the local itself; the local holder is destroyed.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): dest == the local holder (the reset is skipped).
-GT_FUNCTION(0x08B8CF24u, func_08B8CF24, Word, (Game &game, Ptr<Object_08A84CD0> self, u32 destination)) {
+GT_FUNCTION(0x08B8CF24u, func_08B8CF24, Word, (Game &game, Ptr<hIterator> self, u32 destination)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     (void)Holder_copy_3(game, address_of(local_0), address_of(self->f14->f4));
@@ -305,7 +305,7 @@ GT_FUNCTION(0x08B8CF74u, func_08B8CF74, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08B8CF7Cu, func_08B8CF7C, Word, (Game &game, Ptr<Object_08A84CD0> self)) {
+GT_FUNCTION(0x08B8CF7Cu, func_08B8CF7C, Word, (Game &game, Ptr<hIterator> self)) {
     const u32 value = self->fC;
     if (value == 0u) return func_08A84C8C(game);
     return value;
@@ -636,7 +636,7 @@ GT_FUNCTION(0x08B8DFE8u, func_08B8DFE8, Word, (Game &game)) {
     return g_08CDF7C4;
 }
 
-GT_FUNCTION(0x08B8DFF4u, func_08B8DFF4, Word, (Game &game, Ptr<Object_08A58DEC> self)) {
+GT_FUNCTION(0x08B8DFF4u, func_08B8DFF4, Word, (Game &game, Ptr<stObject> self)) {
     const u32 value = self->fC;
     if (value == 0u) return func_08A588CC(game);
     return value;
@@ -658,7 +658,7 @@ GT_FUNCTION(0x08B8E02Cu, func_08B8E02C, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08B8E034u, func_08B8E034, Word, (Game &game, Ptr<Object_08A86E70> self)) {
+GT_FUNCTION(0x08B8E034u, func_08B8E034, Word, (Game &game, Ptr<hFunctionObject> self)) {
     const u32 value = self->fC;
     if (value == 0u) return func_08A86D80(game);
     return value;
@@ -672,7 +672,7 @@ GT_FUNCTION(0x08B8E05Cu, func_08B8E05C, Word, (Game &)) {
     return 3696u;
 }
 
-GT_FUNCTION(0x08B8E064u, func_08B8E064, Word, (Game &game, Ptr<Object_089EDA30> self)) {
+GT_FUNCTION(0x08B8E064u, func_08B8E064, Word, (Game &game, Ptr<mGraphFace> self)) {
     const u32 value = self->fC;
     if (value == 0u) return func_089ED9E4(game);
     return value;

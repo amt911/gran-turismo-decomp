@@ -32,7 +32,7 @@ u32 singleton_once(Game &game, u32 guard, u32 storage, u32 vtable) {
 // 0x088452D4 (a0 = object, a1 = argument): base init (SlotObject_construct), vtable 0x08CBD788, an 8-byte node from
 // operator_new initialised by func_08893F7C and func_08893C40(node, argument) stored at +0x14, then the +0x18 slot gets
 // the function-local static (guard 0x08D751A0, storage 0x08D751A8, vtable 0x08CBEC38).
-GT_FUNCTION(0x088452D4u, func_088452D4, Word, (Game &game, Ptr<Object_08844BB8> self, u32 argument_value)) {
+GT_FUNCTION(0x088452D4u, func_088452D4, Word, (Game &game, Ptr<mGadgetCondition> self, u32 argument_value)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));

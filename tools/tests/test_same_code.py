@@ -71,6 +71,20 @@ def test_the_type_of_a_parameter_is_not_part_of_the_code(tmp_path):
     assert verdict(tmp_path, old.replace("void g", "[[gnu::noinline]] void g"), new.replace("void g", "[[gnu::noinline]] void g"), ["f", "g"]) == {"f": "same", "g": "same"}
 
 
+PIECES = """namespace gt { template <class T> struct Ptr { unsigned a; }; } struct A; struct B;
+void f(gt::Ptr<%s> p, int n) {
+    static constexpr int kTable[5] = {3, 1, 4, 1, %s};
+    const auto shown = [&](int x) __attribute__((noinline)) { out(x + kTable[n] + int(p.a)); };
+    shown(1); shown(in());
+}"""
+
+
+def test_the_type_of_a_parameter_is_not_part_of_the_pieces_inside_the_function_either(tmp_path):
+    """A lambda and a table of the function have its parameters in their symbols."""
+    assert verdict(tmp_path, PIECES % ("A", 5), PIECES % ("B", 5)) == {"f": "same"}
+    assert verdict(tmp_path, PIECES % ("A", 5), PIECES % ("B", 6)) == {"f": "different"}
+
+
 def test_a_call_to_another_overload_is_different(tmp_path):
     old = "extern void say(int); extern void say(unsigned); void f() { say(%s); }"
     assert verdict(tmp_path, old % "1", old % "1u") == {"f": "different"}

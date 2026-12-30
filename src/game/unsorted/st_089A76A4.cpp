@@ -158,7 +158,7 @@ GT_FUNCTION(0x089A76A4u, func_089A76A4, Word, (Game &game, Ptr<Object_08808D54> 
 
 // If 0x089A717C(object, value) and 0x089A6EA4(object) accept, notifies the handle from 0x089A6FCC and sends `value`
 // to the member at +0x28, then sets state 0.
-GT_FUNCTION(0x089A7A38u, func_089A7A38, Void, (Game &game, Ptr<Object_089A6C20> object, u32 value)) {
+GT_FUNCTION(0x089A7A38u, func_089A7A38, Void, (Game &game, Ptr<mRootTransition> object, u32 value)) {
     GT_FRAME(0x40u);
     if (func_089A717C(game, object) == 0u) return;
     if (func_089A6EA4(game, object) == 0u) return;
@@ -173,7 +173,7 @@ GT_FUNCTION(0x089A7A38u, func_089A7A38, Void, (Game &game, Ptr<Object_089A6C20> 
 
 // If 0x089A717C(object, value) accepts and 0x089A6EA4(object) is not 2, notifies the handle from 0x089A7024 and sends
 // `value` to the member at +0x30, then sets state 2.
-GT_FUNCTION(0x089A7F7Cu, func_089A7F7C, Void, (Game &game, Ptr<Object_089A6C20> object, u32 value)) {
+GT_FUNCTION(0x089A7F7Cu, func_089A7F7C, Void, (Game &game, Ptr<mRootTransition> object, u32 value)) {
     GT_FRAME(0x40u);
     if (func_089A717C(game, object) == 0u) return;
     if (func_089A6EA4(game, object) == 2u) return;

@@ -126,7 +126,7 @@ static u32 publish_object_083(Game &game, u32 object, u32 key, u32 member_offset
 
 // Stores `enabled` in bit 5 of the flags at self+0x1A0; when set and the vector at self+0x100 is empty, resizes it to one
 // 16-byte element per cell of the grid (bounds at +0xE8..+0xF8, step 4) and initialises each element from self+0x10C.
-GT_FUNCTION(0x08A09530u, func_08A09530, Void, (Game &game, Ptr<Object_08966878> self, u32 enabled_word)) {
+GT_FUNCTION(0x08A09530u, func_08A09530, Void, (Game &game, Ptr<mImageFace> self, u32 enabled_word)) {
     const u32 enabled = enabled_word & 0xFFu;
     GT_FRAME(0x30u);
     const u32 flags = with_bit_field(self->f1A0, enabled, 5u, 1u);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08A0BC44u, func_08A0BC44, Word, (Game &game, u32, u32 source, u32 
 
 // Destructor of the object in a0: releases the weak owner (+0x74) and the holders at +0x70..+0x64, runs the base
 // destructor 0x089BBAC8 and frees the 0x78-byte block.
-GT_FUNCTION(0x08A102D8u, func_08A102D8, Void, (Game &game, Ptr<Object_089FF574> self)) {
+GT_FUNCTION(0x08A102D8u, func_08A102D8, Void, (Game &game, Ptr<mActor> self)) {
     {
         GT_FRAME(0x10u);
         const u32 owner = word(game, self + 0x74u);
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08A102D8u, func_08A102D8, Void, (Game &game, Ptr<Object_089FF574> 
         gt_core_holder_destroy(game, self + 0x6Cu);
         gt_core_holder_destroy(game, self + 0x68u);
         gt_core_holder_destroy(game, address_of(self->f64));
-        func_089BBAC8(game, pointer_cast<Object_0896BA38>(self));
+        func_089BBAC8(game, pointer_cast<mNode>(self));
     }
     free_memory(game, self);
 }

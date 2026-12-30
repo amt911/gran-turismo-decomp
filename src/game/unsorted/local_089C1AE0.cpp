@@ -16,7 +16,7 @@ using namespace structured;
 
 // When the object at self+0x78 exists: gets two floats from it, builds the transform, applies self+0x90/0x94 with those
 // two floats (factor self+0xA0) and finishes with 0x089C1AD4.
-GT_FUNCTION(0x089C1AE0u, func_089C1AE0, Void, (Game &game, Ptr<Object_089C172C> self)) {
+GT_FUNCTION(0x089C1AE0u, func_089C1AE0, Void, (Game &game, Ptr<mMoveActor> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Vector4, local_10, 0x10u);
     GT_LOCAL(float, first, 0u);

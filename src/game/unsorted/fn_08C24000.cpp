@@ -96,7 +96,7 @@ GT_FUNCTION(0x08C2449Cu, func_08C2449C, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C244A4u, func_08C244A4, Word, (Game &game, Ptr<Object_08AB133C> self)) {
+GT_FUNCTION(0x08C244A4u, func_08C244A4, Word, (Game &game, Ptr<hUByte> self)) {
     const u32 value = self->fC;
     if (value == 0u) return func_08AB12F8(game);
     return value;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08C244F8u, func_08C244F8, Word, (Game &)) {
     return 2u;
 }
 
-GT_FUNCTION(0x08C24500u, func_08C24500, Word, (Game &game, Ptr<Object_08AAFBB8> self)) {
+GT_FUNCTION(0x08C24500u, func_08C24500, Word, (Game &game, Ptr<hUShort> self)) {
     const u32 value = self->fC;
     if (value == 0u) return func_08AAFB74(game);
     return value;
@@ -144,14 +144,14 @@ GT_FUNCTION(0x08C24528u, func_08C24528, Word, (Game &)) {
     return 36u;
 }
 
-GT_FUNCTION(0x08C245C0u, func_08C245C0, Word, (Game &game, Ptr<Object_08AB133C> self, u32 value)) {
+GT_FUNCTION(0x08C245C0u, func_08C245C0, Word, (Game &game, Ptr<hUByte> self, u32 value)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), value);
     Holder_copy_2(game, self, frame.at(0u));
     return self;
 }
 
-GT_FUNCTION(0x08C245F0u, func_08C245F0, Word, (Game &game, Ptr<Object_08AAFBB8> self, u32 value)) {
+GT_FUNCTION(0x08C245F0u, func_08C245F0, Word, (Game &game, Ptr<hUShort> self, u32 value)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), value);
     Holder_copy_2(game, self, frame.at(0u));
@@ -466,7 +466,7 @@ GT_FUNCTION(0x08C25928u, func_08C25928, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C25930u, func_08C25930, Word, (Game &game, Ptr<Object_08A93698> self)) {
+GT_FUNCTION(0x08C25930u, func_08C25930, Word, (Game &game, Ptr<hByteStream> self)) {
     const u32 value = self->fC;
     if (value == 0u) return func_08A93654(game);
     return value;
@@ -993,7 +993,7 @@ GT_FUNCTION(0x08C27E30u, func_08C27E30, Word, (Game &game, Ptr<Object_08C27D08> 
     u32 value = holder;
     const Ptr<Object_08B5F174> child = word(game, self + 0x24u);
     const u32 map = Ptr<Object_08C27E30_value>(value)->f14;
-    const Ptr<Object_08A695FC> entry = allocate_memory(game, 0x18u, 4u);
+    const Ptr<hSymbol> entry = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(entry));
     entry->f0 = pointer_cast<u8>(methods_08CB6B88);
     Symbol_copy(game, address_of(entry->f14), child + 0x10u);

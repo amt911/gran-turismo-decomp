@@ -63,7 +63,7 @@ GT_FUNCTION(0x08854000u, func_08854000, Void, (Game &game, Ptr<Object_08854000> 
             const Ptr<Object_0881B068> owner = self->f0;
             if (owner == 0u) gt_core_null_object_check(game);
             Symbol_from_text(game, &local_1C, field4);
-            const Ptr<Object_08A593B8> object = allocate_memory(game, 0x38u, 4u);
+            const Ptr<stLong> object = allocate_memory(game, 0x38u, 4u);
             Symbol_from_text(game, &local_8, text_08C9D7EC);
             func_08A52660(game, pointer_cast<Object_08A52660>(object), address_of(local_8));
             Symbol_release(game, &local_8.f0);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08854000u, func_08854000, Void, (Game &game, Ptr<Object_08854000> 
             const Ptr<Object_0881B068> owner = self->f0;
             if (owner == 0u) gt_core_null_object_check(game);
             Symbol_from_text(game, &local_14, field4);
-            const Ptr<Object_08A59888> object = allocate_memory(game, 0x38u, 4u);
+            const Ptr<stInt> object = allocate_memory(game, 0x38u, 4u);
             Symbol_from_text(game, &local_0, text_08C9D7F4);
             func_08A52660(game, pointer_cast<Object_08A52660>(object), address_of(local_0));
             Symbol_release(game, &local_0.f0);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x088541F0u, func_088541F0, Void, (Game &game, Ptr<Object_088541F0> 
     GT_LOCAL(u32, handle, 0x38u);
     for (const Class &entry : kClasses) {
         Symbol_from_text(game, frame.at(entry.symbol_slot), entry.symbol);
-        const Ptr<Object_08A530B8> object = allocate_memory(game, 0x5Cu, 4u);
+        const Ptr<stStructure> object = allocate_memory(game, 0x5Cu, 4u);
         func_08A54F3C(game, object, frame.at(entry.symbol_slot), entry.size);
         put(game, frame.at(entry.object_slot), object);
         (void)Holder_copy_6(game, address_of(handle), frame.at(entry.object_slot));

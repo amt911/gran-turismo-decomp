@@ -474,6 +474,23 @@ def test_names_and_sizes_by_hand():
     assert t.classes["Car"].fields[0x14].name == "speed" and t.classes["Car"].fields[0x18].kind == "be16"
 
 
+def test_a_class_has_a_name_and_a_size_and_the_others_stay_as_they_were():
+    code = [function(A, ["self"], "put(game, self + 4u, 1u); func_08940100(game, self + 0x10u);"), function(B, ["part"], "put(game, part, 1u); put(game, part + 4u, 1u);"),
+            function(C, ["other"], "put(game, other + 0x10u, 1u); func_08940100(game, other + 0x20u);")]
+    before, t = types(*code), types(*code, hand="class\t08940200.0\taThing\t0x40\tthe game registers it\n")
+    assert t.parameter(C, 0) == "aThing" and t.classes["aThing"].bytes == 0x40
+    assert t.classes["aThing"].fields == before.classes["Object_08940200"].fields
+    assert {n: c for n, c in t.classes.items() if n != "aThing"} == {n: c for n, c in before.classes.items() if n != "Object_08940200"}
+
+
+def test_a_size_by_hand_can_be_less_than_what_was_computed_when_the_fields_fit():
+    code = function(A, ["self"], "put(game, self + 0x14u, 1u);")
+    line = "size\t08940000.0\t{}\tthe game registers it\n"
+    assert types(code, hand=line.format("0x24") + line.format("0x18")).classes["Object_08940000"].bytes == 0x18
+    with pytest.raises(ValueError, match="its fields already take 0x18"):
+        types(code, hand=line.format("0x24") + line.format("0x14"))
+
+
 def test_an_object_that_is_only_words_by_hand():
     code = [function(A, ["self"], "put(game, self, 1u); put(game, self + 4u, 1u); put(game, self + 8u, 2u);", "Word"),
             function(B, ["other"], "func_08940000(game, word(game, other + 0x10u)); func_08940000(game, other + 0x20u); put(game, other + 0x30u, 1u);")]
@@ -482,6 +499,12 @@ def test_an_object_that_is_only_words_by_hand():
     other = t.classes[t.parameter(B, 0)]
     assert t.parameter(A, 0) == "u32" and len(t.classes) == 1
     assert other.fields[0x10].kind == "*u32" and other.fields[0x20].kind == "u32"
+
+
+def test_a_size_by_hand_counts_a_struct_that_became_one_word_as_one_word():
+    code = [function(A, ["self"], "put(game, self, 1u); put(game, self + 0xCu, 1u);"), function(B, ["other"], "func_08940000(game, other + 0x14u);")]
+    t = types(*code, hand="words\t08940000.0\tone word per object\nsize\t08940100.0\t0x18\tthe game registers it\n")
+    assert t.classes[t.parameter(B, 0)].bytes == 0x18
 
 
 def test_the_words_of_an_object_that_is_no_struct_are_fields_of_what_it_was_in():

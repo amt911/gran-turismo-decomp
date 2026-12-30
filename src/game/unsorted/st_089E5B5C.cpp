@@ -83,7 +83,7 @@ GT_FUNCTION(0x089E6460u, MIconBox_enterDragMode, Word, (Game &game, u32, u32 nam
     const u32 second = source->f4;
     local_0 = second;
     func_08969188(game, &text_c, address_of(local_0));
-    const Ptr<Object_0899AFCC> object = text_a;
+    const Ptr<mIconBox> object = text_a;
     if (object == 0u) gt_core_null_object_check(game);
     func_089E63F0(game, object, text_b, text_c);
     gt_core_holder_destroy(game, &text_c);
@@ -92,13 +92,13 @@ GT_FUNCTION(0x089E6460u, MIconBox_enterDragMode, Word, (Game &game, u32, u32 nam
 }
 
 // Calls 0x0899B180 on the object unless the record returned by 0x08C098CC has a non-zero word at +0x14.
-GT_FUNCTION(0x089E6758u, func_089E6758, Word, (Game &game, Ptr<Object_0899AFCC> object)) {
+GT_FUNCTION(0x089E6758u, func_089E6758, Word, (Game &game, Ptr<mIconBox> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089E6758_record> record = func_08C098CC(game);
         if (record->f14 != 0u) return record;
     }
-    return func_0899B180(game, pointer_cast<Object_0899A930>(object));
+    return func_0899B180(game, pointer_cast<mScrollArea>(object));
 }
 
 // Number of 4-byte elements in the vector of the current entry (index at object+0x180, 12-byte entries from object+0x160).
@@ -115,9 +115,9 @@ GT_FUNCTION(0x089E94F8u, func_089E94F8, Word, (Game &game)) {
 }
 
 // Constructor step: runs 0x08993DEC(object, 0), then sets the vtables at +0x38 and +0.
-GT_FUNCTION(0x089ECFE0u, func_089ECFE0, Word, (Game &game, Ptr<Object_089ECFE0> object)) {
+GT_FUNCTION(0x089ECFE0u, func_089ECFE0, Word, (Game &game, Ptr<mHScrollbar> object)) {
     GT_FRAME(0x10u);
-    func_08993DEC(game, pointer_cast<Object_08993DEC>(object), 0u);
+    func_08993DEC(game, pointer_cast<mScrollbar>(object), 0u);
     object->f38 = methods_08CC8EA0;
     object->f0 = methods_08CC8C48;
     return methods_08CC8EA0;

@@ -40,24 +40,24 @@ void release_held(Game &game, u32 self, u32 offset) {
 
 } // namespace
 
-GT_FUNCTION(0x0880AE58u, func_0880AE58, Word, (Game &game, Ptr<Object_0880AE58> self)) {
+GT_FUNCTION(0x0880AE58u, func_0880AE58, Word, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBA3A0;
         self->f38 = methods_08CBA5D8;
         release_held(game, self, 0xE8u);
     }
-    return func_0896BC0C(game, pointer_cast<Object_0896BABC>(self));
+    return func_0896BC0C(game, pointer_cast<mWidget>(self));
 }
 
-GT_FUNCTION(0x0880F55Cu, func_0880F55C, Word, (Game &game, Ptr<Object_0880F55C> self)) {
+GT_FUNCTION(0x0880F55Cu, func_0880F55C, Word, (Game &game, Ptr<mRaceDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CB97A8;
         self->f38 = methods_08CB99E0;
         release_held(game, self, 0xE8u);
     }
-    return func_0896BC0C(game, pointer_cast<Object_0896BABC>(self));
+    return func_0896BC0C(game, pointer_cast<mWidget>(self));
 }
 
 GT_FUNCTION(0x0886FA90u, func_0886FA90, Word, (Game &game, Ptr<Object_0886FA90> self)) {

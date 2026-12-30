@@ -219,7 +219,7 @@ GT_FUNCTION(0x08BDE2F0u, func_08BDE2F0, Void, (Game &game, Ptr<Object_08BDE18C_2
 // Builds the default element on the frame (vtable 0x08CCFF88, eight 1.0 floats, -1 at +0x30 and +0x50) and inserts it at index into
 // the vector at self+0xA8 (0x60-byte records): 0x08BE6244 below the record count (bytes / 0x60), else 0x08BE7DCC past the end.
 // Then 0x089D6684 destroys the temporary, and its result is returned.
-GT_FUNCTION(0x08BE81A0u, func_08BE81A0, Word, (Game &game, Ptr<Object_08A04C14> self, u32 index)) {
+GT_FUNCTION(0x08BE81A0u, func_08BE81A0, Word, (Game &game, Ptr<mColorInterpolator> self, u32 index)) {
     const Ptr<Object_08BE6244> container = address_of(self->fA8);
     const u32 vtable = pointer_cast<Object_08BC3F18_vtable>(methods_08CCFF88);
     GT_FRAME(0x70u);

@@ -30,12 +30,12 @@ namespace gt::game {
 using namespace structured;
 
 // Event handler: forwards to the child if there is one; otherwise swallows it in a small window around zero.
-GT_FUNCTION(0x08982BE8u, func_08982BE8, Word, (Game &game, Ptr<Object_0897E2E0> self, Ptr<Object_08982BE8_1> event)) {
+GT_FUNCTION(0x08982BE8u, func_08982BE8, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_08982BE8_1> event)) {
     u32 next = 0x08982BA4u;
-    Ptr<Object_0897E2E0> receiver = self;
+    Ptr<mToolTipFace> receiver = self;
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_0897E2E0> child = word(game, self + 0x1F0u);
+        const Ptr<mToolTipFace> child = word(game, self + 0x1F0u);
         if (child != 0u) {
             const Ptr<Object_08982BE8_vtable> vtable = child->f0;
             low_word_before(game, vtable);
@@ -57,10 +57,10 @@ GT_FUNCTION(0x08982BE8u, func_08982BE8, Word, (Game &game, Ptr<Object_0897E2E0> 
 }
 
 // 0x08982D24: constructor of the 0x240-byte object (the three tables at +0x21C/+0x228 and the F0 block included).
-GT_FUNCTION(0x08982D24u, func_08982D24, Word, (Game &game, Ptr<Object_0897E2E0> self)) {
+GT_FUNCTION(0x08982D24u, func_08982D24, Word, (Game &game, Ptr<mToolTipFace> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
-    func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
+    func_0896BDF8(game, pointer_cast<mWidget>(self));
     self->f0 = pointer_cast<Object_08982BE8_vtable>(methods_08CCCAB8);
     self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCCCF4);
     const Ptr<Object_0897D5D0> block = self + 0xF0u;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08982D24u, func_08982D24, Word, (Game &game, Ptr<Object_0897E2E0> 
 
 GT_FUNCTION(0x0898302Cu, func_0898302C, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0897E2E0> object = allocate_memory(game, 0x240u, 0x4u);
+    const Ptr<mToolTipFace> object = allocate_memory(game, 0x240u, 0x4u);
     func_08982EA8(game, object);
     put(game, frame.at(0u), object);
     Holder_copy_7(game, out, frame.at(0u));
@@ -132,7 +132,7 @@ GT_FUNCTION(0x0898307Cu, func_0898307C, Word, (Game &game, u32 out)) {
 GT_FUNCTION(0x089830BCu, func_089830BC, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     const u32 block = frame.at(0u);
-    const Ptr<Object_0897E2E0> object = allocate_memory(game, 0x240u, 4u);
+    const Ptr<mToolTipFace> object = allocate_memory(game, 0x240u, 4u);
     func_08982EA8(game, object);
     put(game, block, object);
     return Holder_copy_7(game, out, block);

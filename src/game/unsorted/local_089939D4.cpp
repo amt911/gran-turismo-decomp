@@ -141,7 +141,7 @@ GT_FUNCTION(0x089DEE70u, MImageShape_updateVT, Word, (Game &game, u32, u32 input
 
 // Destructor of the object: resets its two vtables, releases the string at +0x1E0, destroys the holders at +0x190,
 // +0x18C, +0x188 and +0x184, then the two arrays of triples at +0x168 (last first), +0x15C and the base 0x0899AFCC.
-GT_FUNCTION(0x089E67FCu, func_089E67FC, Word, (Game &game, Ptr<Object_0899AFCC> self)) {
+GT_FUNCTION(0x089E67FCu, func_089E67FC, Word, (Game &game, Ptr<mIconBox> self)) {
     VisibleRegisters visible(game);
     GT_FRAME(0x20u);
     visible.set(1u, self);

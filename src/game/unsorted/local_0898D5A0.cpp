@@ -53,7 +53,7 @@ GT_FUNCTION(0x0898D5A0u, func_0898D5A0, Word, (Game &game, Ptr<Object_08969B48> 
     release_vector(game, vec_b);
     release_list_node(game, self->f38.fE4.f4, sentinel, frame.at(0u));
     func_0897D548(game, self + 0xF0u);
-    return func_0896BC0C(game, pointer_cast<Object_0896BABC>(self));
+    return func_0896BC0C(game, pointer_cast<mWidget>(self));
 }
 
 } // namespace gt::game

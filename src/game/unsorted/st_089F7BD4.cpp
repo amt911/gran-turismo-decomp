@@ -175,7 +175,7 @@ GT_FUNCTION(0x089FB48Cu, func_089FB48C, Void, (Game &game, u32 index, Ptr<u32> s
 }
 
 // Walks from `key` through 0x08968A38 until 0x08A00448(object, key) accepts one, then hands it to 0x0896726C.
-GT_FUNCTION(0x089FBB78u, func_089FBB78, Void, (Game &game, Ptr<Object_089FBB78> object, Ptr<Object_08808D54> key, u32 first_extra, u32 second_extra)) {
+GT_FUNCTION(0x089FBB78u, func_089FBB78, Void, (Game &game, Ptr<mFBox> object, Ptr<Object_08808D54> key, u32 first_extra, u32 second_extra)) {
     bool found = false;
     {
         GT_FRAME(0x20u);
@@ -195,7 +195,7 @@ GT_FUNCTION(0x089FBB78u, func_089FBB78, Void, (Game &game, Ptr<Object_089FBB78> 
 GT_FUNCTION(0x089FCD60u, func_089FCD60, Void, (Game &game, Ptr<Object_08808D54> object, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
-    func_089BB804(game, pointer_cast<Object_0896BA38>(object));
+    func_089BB804(game, pointer_cast<mNode>(object));
     object->f0 = pointer_cast<Object_0880FA20_table>(methods_08CC7808);
     put(game, object + 0x38u, methods_08CC79A4);
     String_from_text(game, object + 0x64u, source, frame.at(2u));

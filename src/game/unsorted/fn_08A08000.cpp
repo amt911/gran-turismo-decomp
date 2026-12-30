@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A083F0u, MColorFace_getAlpha, Void, (Game &game, u32 out, u32 co
     gt_core_holder_destroy(game, &sp[1]);
 }
 
-GT_FUNCTION(0x08A087A4u, func_08A087A4, Word, (Game &game, Ptr<Object_08A06ED8> self, Ptr<Object_08A086B0_1> value)) {
+GT_FUNCTION(0x08A087A4u, func_08A087A4, Word, (Game &game, Ptr<mColorFace> self, Ptr<Object_08A086B0_1> value)) {
     return func_08A086B0(game, self, value, 0xFFFFFFFFu);
 }
 
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08A087ACu, MColorFace_setColor, Void, (Game &game, u32, u32 color_
         const Ptr<Object_08A087AC_table> table = object->f0;
         value = call_pointer(game, table->f3C, {object}).v0;
     }
-    const Ptr<Object_08A06ED8> target = sp[0];
+    const Ptr<mColorFace> target = sp[0];
     Ptr<Object_08A087AC_source> source = sp[1];
     if (target == 0u) {
         gt_core_null_object_check(game);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08A088E0u, func_08A088E0, Word, (Game &game, Ptr<Object_08A0761C> 
 GT_FUNCTION(0x08A08C20u, func_08A08C20, Void, (Game &game, Ptr<Object_089E1F4C> self)) {
     {
         GT_FRAME(0x10u);
-        (void)func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
+        (void)func_0896BDF8(game, pointer_cast<mWidget>(self));
         self->f0 = methods_08CBC288;
         self->f38 = methods_08CBC4C0;
         for (const u32 at : {240u, 236u, 252u, 248u, 232u, 244u, 256u, 264u, 260u}) put(game, self + at, 0u);
@@ -724,14 +724,14 @@ GT_FUNCTION(0x08A0B9F4u, func_08A0B9F4, Word, (Game &game)) {
     return func_08A0B9B8(game);
 }
 
-GT_FUNCTION(0x08A0B9FCu, func_08A0B9FC, Word, (Game &game, Ptr<Object_08A0B9FC> self, u32 x, u32 value)) {
+GT_FUNCTION(0x08A0B9FCu, func_08A0B9FC, Word, (Game &game, Ptr<mCancelEvent> self, u32 x, u32 value)) {
     GT_FRAME(0x10u);
     func_08965984(game, pointer_cast<Object_08965984>(self), x, value);
     self->f0 = methods_08CC7070;
     return methods_08CC7070;
 }
 
-GT_FUNCTION(0x08A0BA2Cu, func_08A0BA2C, Void, (Game &game, Ptr<Object_08A0B9FC> self, u32 x, u32 value)) {
+GT_FUNCTION(0x08A0BA2Cu, func_08A0BA2C, Void, (Game &game, Ptr<mCancelEvent> self, u32 x, u32 value)) {
     GT_FRAME(0x10u);
     func_08965984(game, pointer_cast<Object_08965984>(self), x, value);
     self->f0 = methods_08CC7070;
@@ -805,7 +805,7 @@ GT_FUNCTION(0x08A0BD2Cu, func_08A0BD2C, Word, (Game &game, u32 self, u32 other))
 // 0x08A0BDD8: the same shape as 0x089F5A00 with the builder 0x08A0BA2C and the receiver 0x08965854.
 GT_FUNCTION(0x08A0BDD8u, func_08A0BDD8, Word, (Game &game, u32 self, u32 second, u32 third)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08A0B9FC> record = allocate_memory(game, 0x24u, 4u);
+    const Ptr<mCancelEvent> record = allocate_memory(game, 0x24u, 4u);
     func_08A0BA2C(game, record, second, third);
     put(game, frame.at(0u), record);
     return func_08965854(game, self, frame.at(0u));
@@ -820,17 +820,17 @@ GT_FUNCTION(0x08A0BEB8u, func_08A0BEB8, Word, (Game &game, u32 self)) {
     return gt_core_holder_destroy(game, &slot);
 }
 
-GT_FUNCTION(0x08A0BF00u, func_08A0BF00, Word, (Game &game, Ptr<Object_08A0B9FC> self)) {
+GT_FUNCTION(0x08A0BF00u, func_08A0BF00, Word, (Game &game, Ptr<mCancelEvent> self)) {
     self->f0 = methods_08CC7070;
     return func_08965A3C(game, pointer_cast<Object_08965984>(self));
 }
 
-GT_FUNCTION(0x08A0BF10u, func_08A0BF10, Word, (Game &game, Ptr<Object_08A0B9FC> self)) {
+GT_FUNCTION(0x08A0BF10u, func_08A0BF10, Word, (Game &game, Ptr<mCancelEvent> self)) {
     self->f0 = methods_08CC7070;
     return func_08965A3C(game, pointer_cast<Object_08965984>(self));
 }
 
-GT_FUNCTION(0x08A0BF20u, func_08A0BF20, Void, (Game &game, Ptr<Object_08A0B9FC> self)) {
+GT_FUNCTION(0x08A0BF20u, func_08A0BF20, Void, (Game &game, Ptr<mCancelEvent> self)) {
     self->f0 = methods_08CC7070;
     GuestResult result;
     {

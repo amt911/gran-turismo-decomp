@@ -29,11 +29,11 @@ GT_FUNCTION(0x08A0CF74u, func_08A0CF74, Word, (Game &game)) {
 
 // Constructor of self (a0): calls 0x08A02B98(self), installs the vtables at +0 and +0x38, sets bit 0 of self+0x110,
 // clears the four halfwords at +0x118..+0x11E and tail calls 0x0896A824(self, 1).
-GT_FUNCTION(0x08A0CFC4u, func_08A0CFC4, Void, (Game &game, Ptr<Object_089A2528> self)) {
+GT_FUNCTION(0x08A0CFC4u, func_08A0CFC4, Void, (Game &game, Ptr<mBox> self)) {
     {
         Frame frame(game, 0x10u);
         Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        func_08A02B98(game, pointer_cast<Object_08970758>(self));
+        func_08A02B98(game, pointer_cast<mComposite>(self));
     }
     self->f0 = methods_08CBA830;
     self->f38 = methods_08CBAA88;
@@ -52,18 +52,18 @@ GT_FUNCTION(0x08A0D4A4u, func_08A0D4A4, Word, (Game &game)) {
 
 // Constructor of self (a0): stores vtable 0x08CBAA88 at +0x38 and vtable 0x08CBA830 at +0, then tail calls
 // 0x08A0298C(self).
-GT_FUNCTION(0x08A0DD40u, func_08A0DD40, Word, (Game &game, Ptr<Object_089A2528> self)) {
+GT_FUNCTION(0x08A0DD40u, func_08A0DD40, Word, (Game &game, Ptr<mBox> self)) {
     self->f38 = methods_08CBAA88;
     self->f0 = methods_08CBA830;
-    return func_08A0298C(game, pointer_cast<Object_08970758>(self));
+    return func_08A0298C(game, pointer_cast<mComposite>(self));
 }
 
 // Constructor of self (a0), same as 0x08A0DD40: vtable 0x08CBAA88 at +0x38, vtable 0x08CBA830 at +0, tail call
 // 0x08A0298C(self).
-GT_FUNCTION(0x08A0DD5Cu, func_08A0DD5C, Word, (Game &game, Ptr<Object_089A2528> self)) {
+GT_FUNCTION(0x08A0DD5Cu, func_08A0DD5C, Word, (Game &game, Ptr<mBox> self)) {
     self->f38 = methods_08CBAA88;
     self->f0 = methods_08CBA830;
-    return func_08A0298C(game, pointer_cast<Object_08970758>(self));
+    return func_08A0298C(game, pointer_cast<mComposite>(self));
 }
 
 // Tail call to 0x08A0DDC0 with a0 = the word at 0x08CF6058; no arguments of its own.
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08A0E050u, func_08A0E050, Word, (Game &game, u32 self)) {
 
 // Constructor of self (a0): calls 0x08A76ACC(self), then stores vtable 0x08CC6BD0 at +0, 1.0f at +0x18, 0 at +0x14 and
 // clears the bytes at +0x1C and +0x1D.
-GT_FUNCTION(0x08A0E8D0u, func_08A0E8D0, Void, (Game &game, Ptr<Object_08A0E888> self)) {
+GT_FUNCTION(0x08A0E8D0u, func_08A0E8D0, Void, (Game &game, Ptr<mAdjustment> self)) {
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));

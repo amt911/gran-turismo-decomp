@@ -53,7 +53,7 @@ GT_FUNCTION(0x08C23B9Cu, func_08C23B9C, Word, (Game &game, Ptr<Object_08A61EDC> 
     GT_LOCAL(u32, local_1C, 0x1Cu);
     const Ptr<Object_08A5D7F0_1> owner = self->f8;
     if (owner == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A907CC> node = allocate_memory(game, 0x34u, 4u);
+    const Ptr<hCode> node = allocate_memory(game, 0x34u, 4u);
     func_08A90D6C(game, node, owner);
     local_C = node;
     func_08A90470(game, &local_1C, address_of(local_C));
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08C23B9Cu, func_08C23B9C, Word, (Game &game, Ptr<Object_08A61EDC> 
     Holder_make_empty(game, address_of(local_10));
     Symbol_copy(game, &local_0, &local_14);
     func_08A74A4C(game, &local_4, address_of(local_0), address_of(local_1C));
-    const Ptr<Object_08A80468> object = allocate_memory(game, 0x1Cu, 4u);
+    const Ptr<hMethodObject> object = allocate_memory(game, 0x1Cu, 4u);
     func_08A80550(game, object, &local_10, address_of(local_4));
     local_8 = object;
     Holder_copy(game, &local_18.f0, address_of(local_8));

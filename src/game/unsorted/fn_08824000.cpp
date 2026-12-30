@@ -45,7 +45,7 @@ GT_FUNCTION(0x08824668u, func_08824668, Word, (Game &game)) {
 }
 
 // func_08886AB0 with other constants:
-GT_FUNCTION(0x08824670u, func_08824670, Word, (Game &game, Ptr<Object_08824670> self)) {
+GT_FUNCTION(0x08824670u, func_08824670, Word, (Game &game, Ptr<mRaceOperator> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD458;
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08824670u, func_08824670, Word, (Game &game, Ptr<Object_08824670> 
     return result;
 }
 
-GT_FUNCTION(0x088246C0u, func_088246C0, Void, (Game &game, Ptr<Object_08824670> self)) {
+GT_FUNCTION(0x088246C0u, func_088246C0, Void, (Game &game, Ptr<mRaceOperator> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD458;
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08824E38u, MRaceOperator_destroyRace, Word, (Game &game, u32, u32 
 
 GT_FUNCTION(0x08824F70u, func_08824F70, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08824670> block = allocate_memory(game, 0x18u, 4u);
+    const Ptr<mRaceOperator> block = allocate_memory(game, 0x18u, 4u);
     func_088246C0(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));
@@ -242,24 +242,24 @@ GT_FUNCTION(0x08824F70u, func_08824F70, Word, (Game &game, Ptr<u32> self)) {
 
 GT_FUNCTION(0x08824FC0u, func_08824FC0, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08824670> object = allocate_memory(game, 0x18u, 0x4u);
+    const Ptr<mRaceOperator> object = allocate_memory(game, 0x18u, 0x4u);
     func_088246C0(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
 }
 
-GT_FUNCTION(0x08825010u, func_08825010, Word, (Game &game, Ptr<Object_08824670> self)) {
+GT_FUNCTION(0x08825010u, func_08825010, Word, (Game &game, Ptr<mRaceOperator> self)) {
     self->f0 = methods_08CBD458;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x08825020u, func_08825020, Word, (Game &game, Ptr<Object_08824670> self)) {
+GT_FUNCTION(0x08825020u, func_08825020, Word, (Game &game, Ptr<mRaceOperator> self)) {
     self->f0 = methods_08CBD458;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 // func_08835DA0 with other constants:
-GT_FUNCTION(0x08825030u, func_08825030, Void, (Game &game, Ptr<Object_08824670> self)) {
+GT_FUNCTION(0x08825030u, func_08825030, Void, (Game &game, Ptr<mRaceOperator> self)) {
     self->f0 = methods_08CBD458;
     GuestResult result;
     {

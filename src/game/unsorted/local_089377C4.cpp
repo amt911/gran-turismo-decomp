@@ -62,7 +62,7 @@ GT_FUNCTION(0x089ABDCCu, func_089ABDCC, Void, (Game &game, Ptr<Object_08809BB0_1
     gt_core_holder_destroy(game, &local_0);
     gt_libc_page_heap_heap_unlock(game, kHeldLock);
     func_08B1C47C(game);
-    Ptr<Object_089A6C20> old = previous.f0;
+    Ptr<mRootTransition> old = previous.f0;
     if (old != 0u) {
         func_089A81C4(game, old, self);
         old = previous.f0;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x089ABDCCu, func_089ABDCC, Void, (Game &game, Ptr<Object_08809BB0_1
         if (old == 0u) gt_core_null_object_check(game);
         func_089A6C20(game, old, 0u);
     }
-    const Ptr<Object_089A6C20> current = previous.f0;
+    const Ptr<mRootTransition> current = previous.f0;
     if (current != 0u) func_089A71C8(game, current, self);
     gt_libc_page_heap_heap_lock(game, kHeldLock);
     if (slot != address_of(previous)) gt_core_holder_reset(game, slot, previous.f0);

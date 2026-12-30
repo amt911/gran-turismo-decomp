@@ -353,7 +353,7 @@ GT_FUNCTION(0x089AD60Cu, func_089AD60C, Word, (Game &game, Ptr<Object_08809BB0_1
 // middle, the frame area), deletes the range the frame holds afterwards (0x08A5BC54(begin, ((end - begin) >> 2) << 2, 4)),
 // formats a temp at frame+4 with 0x089B395C(tag 0x08CF6ED8) and assigns it to the string at +0xB8 (0x08A5BAD8) unless
 // they are the same object, then releases the temp.
-GT_FUNCTION(0x089AD750u, func_089AD750, Word, (Game &game, Ptr<Object_089AD750> self)) {
+GT_FUNCTION(0x089AD750u, func_089AD750, Word, (Game &game, Ptr<mRenderContext> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32[4], local_4, 4u);
     const u32 first = self->f12C;
@@ -546,7 +546,7 @@ GT_FUNCTION(0x089AF974u, func_089AF974, Word, (Game &game, Ptr<Object_08809BB0_1
     GT_LOCAL(u32, local_0, 0u);
     func_089AA658(game, address_of(local_0), self);
     const u32 counted = func_089AF91C(game, self);
-    Ptr<Object_089A6C20> object = local_0;
+    Ptr<mRootTransition> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     u32 extra = 0u;
     if (func_089A717C(game, object) != 0u) {

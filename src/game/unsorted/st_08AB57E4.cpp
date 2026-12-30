@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AB6564u, adhoc_init_2B2654_readChar, Void, (Game &game, u32 outp
     const u32 value = static_cast<u32>(func_08AB5EFC(game, holder));
     local_2 = value;
     gt_core_holder_destroy(game, &local);
-    func_08C00AD4(game, pointer_cast<Object_08A44424>(&record), &local_2, 1u, frame.at(1u));
+    func_08C00AD4(game, pointer_cast<mBlob>(&record), &local_2, 1u, frame.at(1u));
     StringObject_make(game, &text, &record);
     if (output != address_of(text)) gt_core_holder_reset(game, output, text);
     gt_core_holder_destroy(game, &text);

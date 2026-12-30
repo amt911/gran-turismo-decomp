@@ -40,7 +40,7 @@ u32 tree_lower_bound(Game &game, u32 tree, u32 key_pointer) {
 } // namespace
 
 // Puts the vtable in the object, calls func_08A37DD0(1) and ends in SlotObject_destroy(object).
-GT_FUNCTION(0x08A380B8u, func_08A380B8, Word, (Game &game, Ptr<Object_08A37D58> object)) {
+GT_FUNCTION(0x08A380B8u, func_08A380B8, Word, (Game &game, Ptr<mRandom> object)) {
     GT_FRAME(0x10u);
     object->f0 = methods_08CD16E0;
     func_08A37DD0(game, 1u);

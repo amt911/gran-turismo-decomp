@@ -60,7 +60,7 @@ GT_FUNCTION(0x08811E30u, func_08811E30, Void, (Game &game, Ptr<Object_08811E30> 
     Symbol_from_text(game, &local_0, text_08C98878);
     func_08969160(game, &record);
     func_08A7BFD0(game, pointer_cast<Object_08A7BFD0>(overlay), address_of(record), address_of(local_0));
-    const Ptr<Object_0880E024_1> window = record;
+    const Ptr<mImageShape> window = record;
     gt_core_holder_destroy(game, &record);
     Symbol_release(game, &local_0.f0);
     if (window == 0u) return;

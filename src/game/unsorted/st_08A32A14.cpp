@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A34FB8u, func_08A34FB8, Void, (Game &game, Ptr<Object_08A34FB8> 
 
 // Continues in 0x08A3A6FC with the object at argument 0 + 0x18.
 GT_FUNCTION(0x08A3533Cu, func_08A3533C, Void, (Game &game, Ptr<Object_08A3533C> self)) {
-    Ptr<Object_08A3A480> object = 0u;
+    Ptr<mMusic> object = 0u;
     {
         GT_FRAME(0x10u);
         object = self->f18;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08A3533Cu, func_08A3533C, Void, (Game &game, Ptr<Object_08A3533C> 
 }
 
 // Constructor of the object in argument 0: base part, table 0x08CCE588, two members at +0x14 / +0x18, one at +0x1C, then 0 and 1.0.
-GT_FUNCTION(0x08A35594u, func_08A35594, Void, (Game &game, Ptr<Object_08A34DBC> object)) {
+GT_FUNCTION(0x08A35594u, func_08A35594, Void, (Game &game, Ptr<mSound> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     const Ptr<u32> first_member = address_of(object->f14);

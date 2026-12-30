@@ -55,7 +55,7 @@ GT_FUNCTION(0x089F9164u, func_089F9164, Word, (Game &game)) {
 
 // Forwards to 0x08C0CA90(self + 0xA8, array + index * 64) for the 64-byte element `index` (a1) of the array at self +
 // 0xA8; a negative index returns self in v0 without calling.
-GT_FUNCTION(0x089F9170u, func_089F9170, Word, (Game &game, Ptr<Object_089F78A4> self, u32 index)) {
+GT_FUNCTION(0x089F9170u, func_089F9170, Word, (Game &game, Ptr<mFaceColorInterpolator> self, u32 index)) {
     const u32 offset = index << 6u;
     if (signed_of(index) >= 0) {
         const Ptr<Object_08BE834C> array = pointer_cast<Object_08BE834C>(self->fA8.f0);

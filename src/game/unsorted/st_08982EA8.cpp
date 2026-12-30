@@ -49,10 +49,10 @@ using namespace structured;
 using namespace st_08982EA8;
 
 // Constructor of the object in a0: base class, vtables, the member at +0xF0, the one-node list at +0x1E4 and the default fields.
-GT_FUNCTION(0x08982EA8u, func_08982EA8, Void, (Game &game, Ptr<Object_0897E2E0> self)) {
+GT_FUNCTION(0x08982EA8u, func_08982EA8, Void, (Game &game, Ptr<mToolTipFace> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
-    func_0896BDF8(game, pointer_cast<Object_0896BABC>(self));
+    func_0896BDF8(game, pointer_cast<mWidget>(self));
     self->f0 = pointer_cast<Object_08982BE8_vtable>(methods_08CCCAB8);
     const Ptr<Object_0897D5D0> member = self + 0xF0u;
     self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCCCF4);
@@ -257,7 +257,7 @@ GT_FUNCTION(0x0898C538u, func_0898C538, Word, (Game &game, u32 result, u32 recei
 
 // Redraws the global object at 0x08CF68E8 with entry a1 of a0+0x228, then sets the byte a0+0x428+a1 to one more than the
 // line count computed from the object's floats; returns how much the byte changed.
-GT_FUNCTION(0x0898DB58u, func_0898DB58, Word, (Game &game, Ptr<Object_0898D854> self, u32 index)) {
+GT_FUNCTION(0x0898DB58u, func_0898DB58, Word, (Game &game, Ptr<mTextBoxFace> self, u32 index)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0898DB58_global> global = pointer_cast<Object_0898DB58_global>(&g_08CF68E8);
     const Ptr<Object_08A4CDD8> object = global->f0;

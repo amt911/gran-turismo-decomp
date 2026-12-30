@@ -17,7 +17,7 @@ using namespace structured;
 
 // Calls 0x08BFF624(self); when the object it returns has no word at +0x14, tail-calls 0x0897D66C with self + 0x38.
 // v0 stays the object the first call answered on both paths.
-GT_FUNCTION(0x089BCC58u, func_089BCC58, Word, (Game &game, Ptr<Object_0896BA38> self)) {
+GT_FUNCTION(0x089BCC58u, func_089BCC58, Word, (Game &game, Ptr<mNode> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089BCC58_answer> answer = func_08BFF624(game);

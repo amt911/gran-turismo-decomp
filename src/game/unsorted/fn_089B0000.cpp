@@ -127,7 +127,7 @@ GT_FUNCTION(0x089B06B0u, func_089B06B0, Void, (Game &game, Ptr<Object_08809BB0_1
     if (valid_first != alive(second)) {
         if (valid_first != 0u) {
             const Ptr<Object_089771F4> notify = self->f14;
-            const Ptr<Object_089D4CE4> created = allocate_memory(game, 0x24u, 4u);
+            const Ptr<mLeaveEvent> created = allocate_memory(game, 0x24u, 4u);
             func_08965984(game, pointer_cast<Object_08965984>(created), self, valid_first);
             created->f0 = methods_08CC99B8;
             const u32 handle = frame.at(4u);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x089B06B0u, func_089B06B0, Void, (Game &game, Ptr<Object_08809BB0_1
         const u32 valid_second = alive(second);
         if (valid_second != 0u) {
             const Ptr<Object_089771F4> notify = self->f14;
-            const Ptr<Object_089FDFC4> created = allocate_memory(game, 0x24u, 4u);
+            const Ptr<mEnterEvent> created = allocate_memory(game, 0x24u, 4u);
             func_08965984(game, pointer_cast<Object_08965984>(created), self, valid_second);
             created->f0 = methods_08CC76D8;
             const u32 handle = frame.at(0u);
@@ -1117,7 +1117,7 @@ GT_FUNCTION(0x089B3F78u, func_089B3F78, Word, (Game &game, Ptr<Object_089B3448> 
         const u32 reference = exchange_and_add(game, block - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(reference) <= 0) String_free_block(game, inner);
     }
-    return func_08A0298C(game, pointer_cast<Object_08970758>(self));
+    return func_08A0298C(game, pointer_cast<mComposite>(self));
 }
 
 } // namespace gt::game

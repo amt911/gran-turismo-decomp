@@ -184,7 +184,7 @@ def test_main_counts_import_stubs_apart_when_the_elf_is_there(tmp_path: Path, ca
     elf = tmp_path / "EBOOT.elf"
     elf.write_bytes(_elf_with_sections([(".sceStub.text", 0x4767F8, 0xA48)]))
     assert main(["--functions", str(tsv), "--src", str(src), "--elf", str(elf),
-                 "--proven", str(tmp_path / "none.txt")]) == 0
+                 "--proven", str(tmp_path / "none.txt"), "--classes", str(tmp_path / "none.tsv")]) == 0
     out = capsys.readouterr().out
     assert "functions: 1 / 2 decompiled" in out
     assert "imports: 2 Sony import stubs" in out
@@ -230,6 +230,12 @@ def test_progress_reports_scripted_imports_apart(tmp_path: Path):
     lines = progress.report({0x28: 132, 0x331F60: 120}, done, None, scripted={0x28: "x", 0x999: "not decompiled"})
     assert "verified through scripted imports: 1 (weaker tier)" in lines
     assert not any("scripted" in line for line in progress.report({0x28: 132}, {0x28: "game"}, None))
+
+
+def test_progress_says_how_many_are_of_a_class_with_a_name():
+    sizes = dict.fromkeys((0x28, 0x100, 0x200, 0x300), 8)
+    lines = progress.report(sizes, dict.fromkeys(sizes, "game"), None, classes={0x28: "mWidget", 0x100: "mWidget", 0x200: "hInt", 0x999: "hMap"})
+    assert "of a class with a name: 3 / 4 (75.0 %), 2 classes" in lines
 
 
 def test_progress_says_how_many_have_a_name_and_where_the_names_come_from(tmp_path: Path):

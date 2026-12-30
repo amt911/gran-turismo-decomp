@@ -53,7 +53,7 @@ GT_FUNCTION(0x089E008Cu, func_089E008C, Void, (Game &game, Ptr<Object_089E008C> 
 
 // func_089E00E4(this) -> the flags +0x1B0 with bit 6 set when the two boxes agree (each pair within
 // 2^-23: +0x1E8/+0x200, +0x1EC/+0x1F4, +0x1F0/+0x1F8, +0x1FC/+0x204).
-GT_FUNCTION(0x089E00E4u, func_089E00E4, Word, (Game &game, Ptr<Object_08966878> self)) {
+GT_FUNCTION(0x089E00E4u, func_089E00E4, Word, (Game &game, Ptr<mImageFace> self)) {
     const float epsilon = std::bit_cast<float>(0x34000000u);
     const auto apart = [&](u32 a, u32 b) {
         const float d = std::bit_cast<float>(std::bit_cast<u32>(float_at(game, self + a) - float_at(game, self + b)) & 0x7FFFFFFFu);
@@ -71,10 +71,10 @@ GT_FUNCTION(0x089E0270u, func_089E0270, Word, (Game &game, Ptr<Object_08808D54> 
     (void)third;
     first->f20B = third;
     first->f20A = second;
-    return func_089E0188(game, pointer_cast<Object_08966878>(first));
+    return func_089E0188(game, pointer_cast<mImageFace>(first));
 }
 
-GT_FUNCTION(0x089E027Cu, func_089E027C, Word, (Game &game, Ptr<Object_08966878> first, u32 second, u32 third)) {
+GT_FUNCTION(0x089E027Cu, func_089E027C, Word, (Game &game, Ptr<mImageFace> first, u32 second, u32 third)) {
     (void)first;
     (void)second;
     (void)third;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089E027Cu, func_089E027C, Word, (Game &game, Ptr<Object_08966878> 
 }
 
 // func_089E0288(this): func_0896B0E4(this), the virtual +0x230 (this, 1), then func_089E00E4(this).
-GT_FUNCTION(0x089E0288u, func_089E0288, Word, (Game &game, Ptr<Object_08966878> self, u32 a1)) {
+GT_FUNCTION(0x089E0288u, func_089E0288, Word, (Game &game, Ptr<mImageFace> self, u32 a1)) {
     {
         GT_FRAME(0x10u);
         (void)func_0896B0E4(game, pointer_cast<Object_08808D54>(self), a1);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x089E04ECu, func_089E04EC, Word, (Game &game, Ptr<Object_089E04EC> 
 }
 
 // Stores the two floats of `pair` into the 8-byte record at 0x1E0 + index * 8 of `self`, then calls func_089E00E4 on `self`.
-GT_FUNCTION(0x089E0550u, func_089E0550, Void, (Game &game, Ptr<Object_08966878> self, u32 index, Ptr<Object_089E0550_2> pair)) {
+GT_FUNCTION(0x089E0550u, func_089E0550, Void, (Game &game, Ptr<mImageFace> self, u32 index, Ptr<Object_089E0550_2> pair)) {
     const float first = pair->f0;
     const u32 offset = (index << 3) + 0x1E0u;
     const Ptr<Object_089E0550_record> record = self + offset;
@@ -292,14 +292,14 @@ GT_FUNCTION(0x089E11A4u, func_089E11A4, Void, (Game &game, u32, u32 source, u32 
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089E11A4_table> table = object->f0;
     const float value = call_pointer(game, table->f54, {object}).f0;
-    const Ptr<Object_08966878> target = local_0;
+    const Ptr<mImageFace> target = local_0;
     local_C.f0 = 1.0f;
     local_C.f4 = value;
     bits(local_4.f0) = 0u;
     local_4.f4 = value;
     if (target == 0u) gt_core_null_object_check(game);
     func_089E0550(game, target, 0u, &local_4);
-    const Ptr<Object_08966878> again = local_0;
+    const Ptr<mImageFace> again = local_0;
     if (again == 0u) gt_core_null_object_check(game);
     func_089E0550(game, again, 1u, &local_C);
     gt_core_holder_destroy(game, &local_0);
@@ -422,7 +422,7 @@ GT_FUNCTION(0x089E1F4Cu, func_089E1F4C, Void, (Game &game, Ptr<Object_089E1F4C> 
 // func_089E20D0(this): constructor — base func_08A08C20, vtables 0x08CBC4E0 / 0x08CBC71C, flags +0x1B0
 // (bits 3-5 and 7-9 cleared, 0x46 set), three empty strings, the null values +0x20C..+0x220 (func_089E4C14),
 // scales 1 and the rest cleared.
-GT_FUNCTION(0x089E20D0u, func_089E20D0, Void, (Game &game, Ptr<Object_08966878> self)) {
+GT_FUNCTION(0x089E20D0u, func_089E20D0, Void, (Game &game, Ptr<mImageFace> self)) {
     constexpr u32 kEmptyString = &g_08D74FDC;
     constexpr u32 kNullValue = &g_08CF6ED8;
     GT_FRAME(0x10u);
@@ -455,7 +455,7 @@ GT_FUNCTION(0x089E20D0u, func_089E20D0, Void, (Game &game, Ptr<Object_08966878> 
 
 GT_FUNCTION(0x089E2350u, func_089E2350, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08966878> object = allocate_memory(game, 0x230u, 0x4u);
+    const Ptr<mImageFace> object = allocate_memory(game, 0x230u, 0x4u);
     func_089E2210(game, object);
     put(game, frame.at(0u), object);
     func_08A0815C(game, out, frame.at(0u));
@@ -472,7 +472,7 @@ GT_FUNCTION(0x089E23A0u, func_089E23A0, Word, (Game &game, u32 out)) {
 // 0x089E23E0 (size 0x230): func_089E2210, then func_08A0815C(this, &block).
 GT_FUNCTION(0x089E23E0u, func_089E23E0, Word, (Game &game, u32 container)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08966878> object = allocate_memory(game, 0x230u, 4u);
+    const Ptr<mImageFace> object = allocate_memory(game, 0x230u, 4u);
     func_089E2210(game, object);
     put(game, frame.at(0u), object);
     return func_08A0815C(game, container, frame.at(0u));

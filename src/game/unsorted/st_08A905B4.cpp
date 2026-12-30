@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A94B18u, func_08A94B18, Word, (Game &game)) {
 }
 
 // Destructor: sets the vtable 0x08CBE0E0, frees the buffer at +0x14 and goes on to 0x08A780B0 with the object.
-GT_FUNCTION(0x08A95680u, func_08A95680, Word, (Game &game, Ptr<Object_08A94498> self)) {
+GT_FUNCTION(0x08A95680u, func_08A95680, Word, (Game &game, Ptr<hByteData> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0880D054_2> data = self->f14;

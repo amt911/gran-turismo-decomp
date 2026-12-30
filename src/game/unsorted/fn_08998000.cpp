@@ -49,7 +49,7 @@ using namespace structured;
 GT_FUNCTION(0x0899865Cu, func_0899865C, Void, (Game &game, Ptr<Object_089699D8> self)) {
     GT_FRAME(0x10u);
     {
-        func_089946BC(game, pointer_cast<Object_08994660>(self));
+        func_089946BC(game, pointer_cast<mScrollable>(self));
     }
     u32 flags = self->f12C & ~7u;
     self->f0 = pointer_cast<Object_089699D8_0>(methods_08CCBE20);
@@ -338,7 +338,7 @@ GT_FUNCTION(0x089996ACu, func_089996AC, Word, (Game &game)) {
     return ((data_08CFC5E4) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08999708u, func_08999708, Word, (Game &game, Ptr<Object_08999708> self, Ptr<Object_08999708_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x08999708u, func_08999708, Word, (Game &game, Ptr<mScrollBox> self, Ptr<Object_08999708_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08999708_object> object = self + adjustment;
@@ -356,7 +356,7 @@ GT_FUNCTION(0x08999708u, func_08999708, Word, (Game &game, Ptr<Object_08999708> 
 }
 
 // Copy constructor step: the base copy, then the field at +0x120.
-GT_FUNCTION(0x08999744u, func_08999744, Void, (Game &game, Ptr<Object_08999708> self, Ptr<Object_0896E9F4_1> source)) {
+GT_FUNCTION(0x08999744u, func_08999744, Void, (Game &game, Ptr<mScrollBox> self, Ptr<Object_0896E9F4_1> source)) {
     GT_FRAME(0x10u);
     func_08A0D0CC(game, self, source);
     if (source != 0u) {
@@ -388,7 +388,7 @@ GT_FUNCTION(0x08999784u, func_08999784, Word, (Game &game, u32 selector, u32 key
 }
 
 // Holder swap under the lock 0x08CF45FC: replace_holder on the object's +0x138 with a1, then tail-call the unlock 0x08B3457C.
-GT_FUNCTION(0x08999898u, func_08999898, Void, (Game &game, Ptr<Object_08999708> self, u32 value)) {
+GT_FUNCTION(0x08999898u, func_08999898, Void, (Game &game, Ptr<mScrollBox> self, u32 value)) {
     {
         GT_FRAME(0x10u);
         {
@@ -464,7 +464,7 @@ GT_FUNCTION(0x08999B6Cu, func_08999B6C, Word, (Game &game, u32 target, u32 sourc
 
 // func_08999F08(this, x): func_08A00574(this, x), then func_08999CB4(this, the value of x's virtual +0x16C)
 // when it gives one.
-GT_FUNCTION(0x08999F08u, func_08999F08, Void, (Game &game, Ptr<Object_08999708> self, Ptr<Object_089929EC_1> x)) {
+GT_FUNCTION(0x08999F08u, func_08999F08, Void, (Game &game, Ptr<mScrollBox> self, Ptr<Object_089929EC_1> x)) {
     u32 value;
     {
         GT_FRAME(0x10u);
@@ -474,7 +474,7 @@ GT_FUNCTION(0x08999F08u, func_08999F08, Void, (Game &game, Ptr<Object_08999708> 
     if (value != 0u) func_08999CB4(game, self, value);
 }
 
-GT_FUNCTION(0x08999F68u, func_08999F68, Void, (Game &game, Ptr<Object_08999708> self)) {
+GT_FUNCTION(0x08999F68u, func_08999F68, Void, (Game &game, Ptr<mScrollBox> self)) {
     {
         GT_FRAME(0x10u);
         (void)func_08A009BC(game, pointer_cast<Object_08A009BC>(self));
@@ -483,7 +483,7 @@ GT_FUNCTION(0x08999F68u, func_08999F68, Void, (Game &game, Ptr<Object_08999708> 
 }
 
 // func_08999F94(this): func_08A02218(this), then func_08999CB4(this, 0) (tail call).
-GT_FUNCTION(0x08999F94u, func_08999F94, Void, (Game &game, Ptr<Object_08999708> self, u32 extra)) {
+GT_FUNCTION(0x08999F94u, func_08999F94, Void, (Game &game, Ptr<mScrollBox> self, u32 extra)) {
     {
         GT_FRAME(0x10u);
         (void)func_08A02218(game, pointer_cast<Object_08A02110>(self), extra);
@@ -498,10 +498,10 @@ GT_FUNCTION(0x08999F94u, func_08999F94, Void, (Game &game, Ptr<Object_08999708> 
 // stored through func_0896A9C4 (frame word, operand slots by m). With the second object (self->+0x128 or +0x12C) set, bit 14
 // of its word +0xE0 is set from `r->+0x18 < 1.0` when self->+0x120 == 1, else from `self->+0x120 == 0`. Ends with
 // func_089FBC08(self, arg).
-GT_FUNCTION(0x0899A048u, func_0899A048, Void, (Game &game, Ptr<Object_08999708> self, Ptr<Object_08809BB0_1> arg)) {
+GT_FUNCTION(0x0899A048u, func_0899A048, Void, (Game &game, Ptr<mScrollBox> self, Ptr<Object_08809BB0_1> arg)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, slot, 0u);
-    const auto finish = [&]() { func_089FBC08(game, pointer_cast<Object_089FBB78>(self), arg); };
+    const auto finish = [&]() { func_089FBC08(game, pointer_cast<mFBox>(self), arg); };
     Ptr<Object_08808D54> holder = self->f124;
     if (holder == 0u) { finish(); return; }
     const Ptr<Object_0899A048_record> record = func_089952D8(game, holder);
@@ -559,7 +559,7 @@ GT_FUNCTION(0x0899A048u, func_0899A048, Void, (Game &game, Ptr<Object_08999708> 
 
 // Constructor: the parent takes this/a1/a2/a3, two vtable words go at +0 and +0x38, the run of words +0x120..+0x138 is
 // cleared, and the body continues in the object's own init with a1 = 0.
-GT_FUNCTION(0x0899A2A0u, func_0899A2A0, Void, (Game &game, Ptr<Object_08999708> self)) {
+GT_FUNCTION(0x0899A2A0u, func_0899A2A0, Void, (Game &game, Ptr<mScrollBox> self)) {
     GT_FRAME(0x10u);
     func_089FB918(game, self);
     self->f0 = methods_08CCBBA8;
@@ -571,7 +571,7 @@ GT_FUNCTION(0x0899A2A0u, func_0899A2A0, Void, (Game &game, Ptr<Object_08999708> 
 
 GT_FUNCTION(0x0899A360u, func_0899A360, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08999708> object = allocate_memory(game, 0x140u, 0x4u);
+    const Ptr<mScrollBox> object = allocate_memory(game, 0x140u, 0x4u);
     func_0899A300(game, object);
     put(game, frame.at(0u), object);
     func_089FC5D0(game, out, frame.at(0u));
@@ -588,7 +588,7 @@ GT_FUNCTION(0x0899A3B0u, func_0899A3B0, Word, (Game &game, u32 out)) {
 GT_FUNCTION(0x0899A3F0u, func_0899A3F0, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     const u32 block = frame.at(0u);
-    const Ptr<Object_08999708> object = allocate_memory(game, 0x140u, 4u);
+    const Ptr<mScrollBox> object = allocate_memory(game, 0x140u, 4u);
     func_0899A300(game, object);
     put(game, block, object);
     return func_089FC5D0(game, out, block);
@@ -596,7 +596,7 @@ GT_FUNCTION(0x0899A3F0u, func_0899A3F0, Word, (Game &game, u32 out)) {
 
 // Constructor-shaped: the vtable 0x08CCBBA8 is stored at *this, the child at +0x138 (if any) is released through
 // 0x08A5B930, the vtable 0x08CCBE00 goes to +0x38, and the work is tail-called to 0x089FC750 with this.
-GT_FUNCTION(0x0899A440u, func_0899A440, Word, (Game &game, Ptr<Object_08999708> self)) {
+GT_FUNCTION(0x0899A440u, func_0899A440, Word, (Game &game, Ptr<mScrollBox> self)) {
     const u32 child = self->f138.f0;
     {
         GT_FRAME(0x10u);
@@ -604,19 +604,19 @@ GT_FUNCTION(0x0899A440u, func_0899A440, Word, (Game &game, Ptr<Object_08999708> 
         self->f38 = methods_08CCBE00;
         if (child != 0u) gt_core_object_release_weak(game, child);
     }
-    return func_089FC750(game, pointer_cast<Object_089FBB78>(self));
+    return func_089FC750(game, pointer_cast<mFBox>(self));
 }
 
 // func_0899A4E0(this): destructor — vtable 0x08CCBBA8, +0x38 = 0x08CCBE00, gt_core_object_release_weak(the member +0x138) when
 // set, func_089FC750(this), then free_memory(this, 320, 4) (tail call).
-GT_FUNCTION(0x0899A4E0u, func_0899A4E0, Void, (Game &game, Ptr<Object_08999708> self)) {
+GT_FUNCTION(0x0899A4E0u, func_0899A4E0, Void, (Game &game, Ptr<mScrollBox> self)) {
     self->f0 = methods_08CCBBA8;
     const u32 member = self->f138.f0;
     self->f38 = methods_08CCBE00;
     {
         GT_FRAME(0x10u);
         if (member != 0u) (void)gt_core_object_release_weak(game, member);
-        (void)func_089FC750(game, pointer_cast<Object_089FBB78>(self));
+        (void)func_089FC750(game, pointer_cast<mFBox>(self));
     }
     free_memory(game, self);
 }
@@ -668,10 +668,10 @@ GT_FUNCTION(0x0899A924u, func_0899A924, Word, (Game &game)) {
 
 // func_0899A930(this): constructor — base func_089946BC, vtables 0x08CC9138 / 0x08CC9390, six halves
 // +0x120..+0x12A cleared.
-GT_FUNCTION(0x0899A930u, func_0899A930, Void, (Game &game, Ptr<Object_0899A930> self)) {
+GT_FUNCTION(0x0899A930u, func_0899A930, Void, (Game &game, Ptr<mScrollArea> self)) {
     {
         GT_FRAME(0x10u);
-        (void)func_089946BC(game, pointer_cast<Object_08994660>(self));
+        (void)func_089946BC(game, pointer_cast<mScrollable>(self));
     }
     self->f0 = methods_08CC9138;
     self->f38 = methods_08CC9390;
@@ -682,7 +682,7 @@ GT_FUNCTION(0x0899A9D8u, func_0899A9D8, Word, (Game &game, u32 target)) {
     return func_089948F4(game, target, &g_08CF6ED8);
 }
 
-GT_FUNCTION(0x0899AA2Cu, func_0899AA2C, Word, (Game &game, Ptr<Object_0899A930> self, Ptr<Object_0899AA2C_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x0899AA2Cu, func_0899AA2C, Word, (Game &game, Ptr<mScrollArea> self, Ptr<Object_0899AA2C_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_0899AA2C_object> object = self + adjustment;
@@ -700,7 +700,7 @@ GT_FUNCTION(0x0899AA2Cu, func_0899AA2C, Word, (Game &game, Ptr<Object_0899A930> 
 }
 
 // func_0899AA68(this, const source *s): func_08A013D8(this, s), then the six halves +0x120..+0x12A copied.
-GT_FUNCTION(0x0899AA68u, func_0899AA68, Void, (Game &game, Ptr<Object_0899A930> self, Ptr<Object_0896E9F4_1> source)) {
+GT_FUNCTION(0x0899AA68u, func_0899AA68, Void, (Game &game, Ptr<mScrollArea> self, Ptr<Object_0896E9F4_1> source)) {
     {
         GT_FRAME(0x10u);
         (void)func_08A013D8(game, pointer_cast<Object_08A013D8>(self), source);
@@ -760,29 +760,29 @@ GT_FUNCTION(0x0899AF8Cu, func_0899AF8C, Word, (Game &game, u32 destination, u32 
 }
 
 // func_0899AFCC(this): vtables at +0x38 and +0x0, then func_08994D78(this, the second vtable).
-GT_FUNCTION(0x0899AFCCu, func_0899AFCC, Word, (Game &game, Ptr<Object_0899AFCC> object)) {
+GT_FUNCTION(0x0899AFCCu, func_0899AFCC, Word, (Game &game, Ptr<mIconBox> object)) {
     constexpr u32 kVtable9390 = methods_08CC9390;
     constexpr u32 kVtable9138 = methods_08CC9138;
     object->f38 = kVtable9390;
     object->f0 = kVtable9138;
-    return func_08994D78(game, pointer_cast<Object_08994660>(object));
+    return func_08994D78(game, pointer_cast<mScrollable>(object));
 }
 
 // func_0899AFCC with other constants:
-GT_FUNCTION(0x0899AFE8u, func_0899AFE8, Word, (Game &game, Ptr<Object_0899A930> object)) {
+GT_FUNCTION(0x0899AFE8u, func_0899AFE8, Word, (Game &game, Ptr<mScrollArea> object)) {
     constexpr u32 kVtable9390 = methods_08CC9390;
     constexpr u32 kVtable9138 = methods_08CC9138;
     object->f38 = kVtable9390;
     object->f0 = kVtable9138;
-    return func_08994D78(game, pointer_cast<Object_08994660>(object));
+    return func_08994D78(game, pointer_cast<mScrollable>(object));
 }
 
-GT_FUNCTION(0x0899B004u, func_0899B004, Void, (Game &game, Ptr<Object_0899A930> self)) {
+GT_FUNCTION(0x0899B004u, func_0899B004, Void, (Game &game, Ptr<mScrollArea> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC9138;
         self->f38 = methods_08CC9390;
-        func_08994D78(game, pointer_cast<Object_08994660>(self));
+        func_08994D78(game, pointer_cast<mScrollable>(self));
     }
     free_memory(game, self);
 }
@@ -934,12 +934,12 @@ GT_FUNCTION(0x0899BB04u, func_0899BB04, Void, (Game &game, u32 owner, Ptr<Object
 
 // func_0899BB20(this): after func_08973CC4, the value +0x3C reset (func_08A61BC0), the text +0x2C emptied
 // (func_08B85798) and the holder +0x38 reset (Holder_copy_2), all from kLookupTable.
-GT_FUNCTION(0x0899BB20u, func_0899BB20, Void, (Game &game, Ptr<Object_0899BB20> self)) {
+GT_FUNCTION(0x0899BB20u, func_0899BB20, Void, (Game &game, Ptr<mScriptWatcher> self)) {
     constexpr u32 kLookupTable = &g_08CF6ED8;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    (void)func_08973CC4(game, pointer_cast<Object_08973B94>(self));
+    (void)func_08973CC4(game, pointer_cast<mWatcher>(self));
     (void)func_08A61BC0(game, &local_4, kLookupTable);
     if (self + 60u != address_of(local_4)) (void)gt_core_holder_reset(game, self + 60u, local_4);
     (void)gt_core_holder_destroy(game, &local_4);
@@ -951,9 +951,9 @@ GT_FUNCTION(0x0899BB20u, func_0899BB20, Void, (Game &game, Ptr<Object_0899BB20> 
 
 // Constructor: the parent takes this/a1/a2/a3, the vtable goes at +0, four words at +0x28..+0x34 are cleared, the two
 // member blocks at +0x38 / +0x3C are built, the byte at +0x40 is cleared; v0 is the second build's answer.
-GT_FUNCTION(0x0899BBCCu, func_0899BBCC, Word, (Game &game, Ptr<Object_0899BB20> self)) {
+GT_FUNCTION(0x0899BBCCu, func_0899BBCC, Word, (Game &game, Ptr<mScriptWatcher> self)) {
     GT_FRAME(0x10u);
-    func_08973B94(game, pointer_cast<Object_08973B94>(self));
+    func_08973B94(game, pointer_cast<mWatcher>(self));
     self->f0 = methods_08CCBA90;
     self->f28 = 0u;
     self->f2C.f0[0u] = 0u;
@@ -965,9 +965,9 @@ GT_FUNCTION(0x0899BBCCu, func_0899BBCC, Word, (Game &game, Ptr<Object_0899BB20> 
     return result;
 }
 
-GT_FUNCTION(0x0899BC2Cu, func_0899BC2C, Void, (Game &game, Ptr<Object_0899BB20> object)) {
+GT_FUNCTION(0x0899BC2Cu, func_0899BC2C, Void, (Game &game, Ptr<mScriptWatcher> object)) {
     GT_FRAME(0x10u);
-    func_08973B94(game, pointer_cast<Object_08973B94>(object));
+    func_08973B94(game, pointer_cast<mWatcher>(object));
     object->f0 = methods_08CCBA90;
     object->f28 = 0u;
     object->f2C.f0[0u] = 0u;
@@ -981,7 +981,7 @@ GT_FUNCTION(0x0899BC2Cu, func_0899BC2C, Void, (Game &game, Ptr<Object_0899BB20> 
 
 GT_FUNCTION(0x0899BC8Cu, func_0899BC8C, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_0899BB20> object = allocate_memory(game, 0x48u, 0x4u);
+    const Ptr<mScriptWatcher> object = allocate_memory(game, 0x48u, 0x4u);
     func_0899BC2C(game, object);
     put(game, frame.at(0u), object);
     func_08973D98(game, out, frame.at(0u));
@@ -998,7 +998,7 @@ GT_FUNCTION(0x0899BCDCu, func_0899BCDC, Word, (Game &game, u32 out)) {
 GT_FUNCTION(0x0899BD1Cu, func_0899BD1C, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     const u32 block = frame.at(0u);
-    const Ptr<Object_0899BB20> object = allocate_memory(game, 0x48u, 4u);
+    const Ptr<mScriptWatcher> object = allocate_memory(game, 0x48u, 4u);
     func_0899BC2C(game, object);
     put(game, block, object);
     return func_08973D98(game, out, block);
@@ -1009,7 +1009,7 @@ GT_FUNCTION(0x0899BD1Cu, func_0899BD1C, Word, (Game &game, u32 out)) {
 // (gt_core_holder_destroy, func_08B856B0(begin, end, sp), the block freed with free_memory(begin, bytes, 4)) and the holder at sp + 0x10 is destroyed. v0 = 0.
 // The delay slots of the jals run before the call (sp[0x1C] = begin before Holder_make_empty, sp[8] = this[0x28] before func_089AB244).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (word(rt, frame.at(0x10u)) != 0u) {`; `if (begin != frame.at(0xCu)) (void)call_set(rt, ctx, 0x08A5BAD8u, {begin, word(rt, frame.at(0xCu))});`; `if (!(index < total)) break;`; `const u32 to = word(rt, frame.at(0x18u)) + cursor;`; `if (to != from) {`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CA46E0u});`; `if (free_begin != 0u) (void)call_set(rt, ctx, 0x08A5BC54u, {free_begin, bytes, 4u});`
-GT_FUNCTION(0x0899BEC0u, func_0899BEC0, Word, (Game &game, Ptr<Object_0899BB20> self)) {
+GT_FUNCTION(0x0899BEC0u, func_0899BEC0, Word, (Game &game, Ptr<mScriptWatcher> self)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);

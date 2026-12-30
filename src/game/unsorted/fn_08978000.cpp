@@ -187,7 +187,7 @@ GT_FUNCTION(0x089788CCu, func_089788CC, Void, (Game &game, Ptr<Object_089788CC> 
 // first), the lists at +0x18C / +0x184 with 0x08BEDDC4, the buffer at +0x74 (end at +0x84, size rounded to words) freed with
 // 0x08A5BC54, then 0x08B28BE0(+0x48), 0x08B28DC4(+0x20), 0x08BEDD64(+0x18), 0x08A780B0(this) and a tail call
 // 0x08A5BC54(this, 0x210, 4).
-GT_FUNCTION(0x08978C74u, func_08978C74, Void, (Game &game, Ptr<Object_08977674> self)) {
+GT_FUNCTION(0x08978C74u, func_08978C74, Void, (Game &game, Ptr<mUpdateContext> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08977674_0>(methods_08CBB740);

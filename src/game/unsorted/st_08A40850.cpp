@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A443D4u, func_08A443D4, Word, (Game &game)) {
 
 // Writes `length` bytes from `source` at `offset` of the growable buffer (data +0x14, capacity +0x18). When they do not
 // fit, a block of the needed size takes the old bytes and 0x08A44598 adopts it.
-GT_FUNCTION(0x08A44614u, func_08A44614, Word, (Game &game, Ptr<Object_08A44424> buffer, u32 offset, Ptr<u8> source, u32 length)) {
+GT_FUNCTION(0x08A44614u, func_08A44614, Word, (Game &game, Ptr<mBlob> buffer, u32 offset, Ptr<u8> source, u32 length)) {
     {
         GT_FRAME(0x20u);
         const u32 needed = offset + length;

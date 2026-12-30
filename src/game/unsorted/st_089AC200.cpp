@@ -64,7 +64,7 @@ GT_FUNCTION(0x089AC200u, func_089AC200, Void, (Game &game, Ptr<Object_08809BB0_1
         const float fourth = g_08CDE760;
         func_089AC0A0(game, self, 0.0f, 0.0f, third, fourth);
     }
-    const Ptr<Object_089A6C20> member = bits(self->f18.f50);
+    const Ptr<mRootTransition> member = bits(self->f18.f50);
     if (member != 0u) func_089A73B8(game, member, self);
     gt_libc_page_heap_heap_unlock(game, data_08CF4ACC);
 }

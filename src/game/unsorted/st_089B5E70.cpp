@@ -132,13 +132,13 @@ GT_FUNCTION(0x089B9B3Cu, func_089B9B3C, Word, (Game &game)) {
 }
 
 // Hands the object to 0x089BCC58 unless the word at +0x14 of what 0x08BFE5F4 returns is set.
-GT_FUNCTION(0x089B9C7Cu, func_089B9C7C, Word, (Game &game, Ptr<Object_089B92E8> object)) {
+GT_FUNCTION(0x089B9C7Cu, func_089B9C7C, Word, (Game &game, Ptr<mNodeGroup> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089B9C7C_state> state = func_08BFE5F4(game);
         if (state->f14 != 0u) return state;
     }
-    return func_089BCC58(game, pointer_cast<Object_0896BA38>(object));
+    return func_089BCC58(game, pointer_cast<mNode>(object));
 }
 
 // 0x089B9F24 with (1, 0xFFFF).

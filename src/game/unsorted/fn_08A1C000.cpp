@@ -175,7 +175,7 @@ GT_FUNCTION(0x08A1C408u, func_08A1C408, Word, (Game &game, u32 target, u32 sourc
 // this[5]) and both fields are cleared (this[6] first); then SlotObject_destroy(this) and the free tail call (this, 0x1C, 4). v0 / v1 / f0 are SlotObject_destroy's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null listener (the `beqz` lands on the call of SlotObject_destroy, skipping the
 // virtual call and both stores; its delay slot only sets a0). The compared cases all have a listener.
-GT_FUNCTION(0x08A1C55Cu, func_08A1C55C, Void, (Game &game, Ptr<Object_08A1C49C> self)) {
+GT_FUNCTION(0x08A1C55Cu, func_08A1C55C, Void, (Game &game, Ptr<mUsbPspCommPSP> self)) {
     self->f0 = methods_08CD0B38;
     GuestResult result;
     {
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08A1C704u, MUsbPspCommPSP_beginUSBExportData, Void, (Game &game, u
 
 // Setup of the object at self: vtable, a sub-object from operator_new(1) at +0x14, and a one-time registration of a
 // vtable at 0x08D77120 that is written (and cxa_guard_release called) only while the flag byte at 0x08D77118 is zero.
-GT_FUNCTION(0x08A1C8A8u, func_08A1C8A8, Word, (Game &game, Ptr<Object_08A1C49C> self)) {
+GT_FUNCTION(0x08A1C8A8u, func_08A1C8A8, Word, (Game &game, Ptr<mUsbPspCommPSP> self)) {
     constexpr u32 kHi0x08D7 = 0x08D70000u;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -253,7 +253,7 @@ GT_FUNCTION(0x08A1C8A8u, func_08A1C8A8, Word, (Game &game, Ptr<Object_08A1C49C> 
 
 GT_FUNCTION(0x08A1C9F0u, func_08A1C9F0, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A1C49C> object = allocate_memory(game, 0x1Cu, 0x4u);
+    const Ptr<mUsbPspCommPSP> object = allocate_memory(game, 0x1Cu, 0x4u);
     func_08A1C94C(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));

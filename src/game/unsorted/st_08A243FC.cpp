@@ -298,7 +298,7 @@ GT_FUNCTION(0x08A2A724u, func_08A2A724, Word, (Game &game, Ptr<Object_08858E20> 
     GT_LOCAL(u32, attribute, 8u);
     GT_LOCAL(u32, holder, 0xCu);
     Symbol_from_text(game, &name, text_08CABD04);
-    const Ptr<Object_08A7D4E4> block = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> block = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, block, &name.f0);
     raw = block;
     Holder_copy(game, &holder, address_of(raw));

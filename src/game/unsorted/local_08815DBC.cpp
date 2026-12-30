@@ -149,7 +149,7 @@ GT_FUNCTION(0x08815DBCu, func_08815DBC, Void, (Game &game, Ptr<Object_0880DBCC> 
         Symbol_from_text(game, &name_ref, kLookupName);
         func_08969160(game, &result_ref);
         func_08A7BFD0(game, dictionary, address_of(result_ref), address_of(name_ref));
-        Ptr<Object_0880E024_1> found = result_ref;
+        Ptr<mImageShape> found = result_ref;
         gt_core_holder_destroy(game, &result_ref);
         Symbol_release(game, &name_ref.f0);
         if (found != 0u) {

@@ -137,7 +137,7 @@ GT_FUNCTION(0x08AA30ECu, func_08AA30EC, Void, (Game &game, Ptr<u32> self)) {
     GT_LOCAL(Object_08A69B3C, list, 0u);
     const u32 slot = frame.at(4u);
     Symbol_from_text(game, &list, text_08CB2BCC);
-    const Ptr<Object_08A7D4E4> allocated = allocate_memory(game, 0x38u, 4u);
+    const Ptr<hModule> allocated = allocate_memory(game, 0x38u, 4u);
     func_08A7E914(game, allocated, &list.f0);
     put(game, slot, allocated);
     Holder_copy(game, self, slot);

@@ -14,7 +14,7 @@ using namespace structured;
 
 // Like 0x089E7F74 but walking the indices downwards (wrapping to the count at +0x154 when flag 2 of +0x150 is set). Returns 1
 // when an entry was handed to 0x089E7C4C, 0 when the walk ran out.
-GT_FUNCTION(0x089E80A4u, func_089E80A4, Word, (Game &game, Ptr<Object_0899AFCC> self, s32 remaining)) {
+GT_FUNCTION(0x089E80A4u, func_089E80A4, Word, (Game &game, Ptr<mIconBox> self, s32 remaining)) {
     GT_FRAME(0x20u);
     s32 index = signed_of(func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)));
     const u32 span = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
@@ -48,7 +48,7 @@ GT_FUNCTION(0x089E80A4u, func_089E80A4, Word, (Game &game, Ptr<Object_0899AFCC> 
 // Writes the floats f12 and f13 at +0x18 and +0x1C of the record of `self` that 0x089E4DE0 picks, when its index is in range.
 GT_FUNCTION(0x089E8238u, func_089E8238, Void, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row, float first, float second)) {
     GT_FRAME(0x20u);
-    const s32 index = signed_of(func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), index_word, row));
+    const s32 index = signed_of(func_089E4DE0(game, pointer_cast<mIconBox>(self), index_word, row));
     if (index < 0) return;
     if (index >= signed_of(func_089E6B00(game, self))) {
         return;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x089E8238u, func_089E8238, Void, (Game &game, Ptr<Object_089699D8> 
 // Writes the floats f12 and f13 at +0x10 and +0x14 of the record of `self` that 0x089E4DE0 picks, when its index is in range.
 GT_FUNCTION(0x089E82BCu, func_089E82BC, Void, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row, float first, float second)) {
     GT_FRAME(0x20u);
-    const s32 index = signed_of(func_089E4DE0(game, pointer_cast<Object_0899AFCC>(self), index_word, row));
+    const s32 index = signed_of(func_089E4DE0(game, pointer_cast<mIconBox>(self), index_word, row));
     if (index < 0) return;
     if (index >= signed_of(func_089E6B00(game, self))) {
         return;
