@@ -38,13 +38,13 @@ using namespace structured;
 using namespace st_08A40850;
 
 // Forwards the object held in the global at 0x08CF6828 to 0x08A4076C.
-GT_FUNCTION(0x08A40850u, func_08A40850, Word, (Game &game)) {
-    return func_08A4076C(game, g_08CF6828);
+GT_FUNCTION(0x08A40850u, mGameInputButton_fill_class, Word, (Game &game)) {
+    return mGameInputButton_register_members(game, g_08CF6828);
 }
 
 // Forwards the object held in the global at 0x08CF6840 to 0x08A4085C.
-GT_FUNCTION(0x08A40940u, func_08A40940, Word, (Game &game)) {
-    return func_08A4085C(game, g_08CF6840);
+GT_FUNCTION(0x08A40940u, mGameInputAnalog_fill_class, Word, (Game &game)) {
+    return mGameInputAnalog_register_members(game, g_08CF6840);
 }
 
 // Calls 0x08A40B58 with the fixed arguments (1, 0xFFFF).
@@ -53,13 +53,13 @@ GT_FUNCTION(0x08A40BECu, func_08A40BEC, Word, (Game &game)) {
 }
 
 // Forwards the object held in the global at 0x08CF6878 to 0x08A42028.
-GT_FUNCTION(0x08A42210u, func_08A42210, Word, (Game &game)) {
-    return func_08A42028(game, g_08CF6878);
+GT_FUNCTION(0x08A42210u, mDomNode_fill_class, Word, (Game &game)) {
+    return mDomNode_register_members(game, g_08CF6878);
 }
 
 // Forwards the object held in the global at 0x08CF6860 to 0x08A4221C.
-GT_FUNCTION(0x08A42364u, func_08A42364, Word, (Game &game)) {
-    return func_08A4221C(game, g_08CF6860);
+GT_FUNCTION(0x08A42364u, mDomNodeList_fill_class, Word, (Game &game)) {
+    return mDomNodeList_register_members(game, g_08CF6860);
 }
 
 // For a positive count (argument 2): builds a text from the object in *object_slot (argument 3) through its virtual +0xC,
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A424A0u, func_08A424A0, Void, (Game &game, u32 owner, u32 source
     GT_FRAME(0x40u);
     if (count <= 0) return;
     GT_LOCAL(u32, holder, 8u);
-    func_08A40CF8(game, &holder, source);
+    mDomNodeList_holder_from(game, &holder, source);
     const Ptr<Object_08A40BF8> entry = holder;
     if (entry == 0u) gt_core_null_object_check(game);
     const u32 object = object_slot->f0;
@@ -89,18 +89,18 @@ GT_FUNCTION(0x08A424A0u, func_08A424A0, Void, (Game &game, u32 owner, u32 source
 }
 
 // Calls 0x08A43D34 with the fixed arguments (1, 0xFFFF).
-GT_FUNCTION(0x08A43D84u, func_08A43D84, Word, (Game &game)) {
-    return func_08A43D34(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A43D84u, mCipher_enlist_at_start, Word, (Game &game)) {
+    return mCipher_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Forwards the object held in the global at 0x08CF6894 to 0x08A442DC.
-GT_FUNCTION(0x08A443D4u, func_08A443D4, Word, (Game &game)) {
-    return func_08A442DC(game, g_08CF6894);
+GT_FUNCTION(0x08A443D4u, mCipher_fill_class, Word, (Game &game)) {
+    return mCipher_register_members(game, g_08CF6894);
 }
 
 // Writes `length` bytes from `source` at `offset` of the growable buffer (data +0x14, capacity +0x18). When they do not
 // fit, a block of the needed size takes the old bytes and 0x08A44598 adopts it.
-GT_FUNCTION(0x08A44614u, func_08A44614, Word, (Game &game, Ptr<mBlob> buffer, u32 offset, Ptr<u8> source, u32 length)) {
+GT_FUNCTION(0x08A44614u, mBlob_copy_bytes, Word, (Game &game, Ptr<mBlob> buffer, u32 offset, Ptr<u8> source, u32 length)) {
     {
         GT_FRAME(0x20u);
         const u32 needed = offset + length;
@@ -115,8 +115,8 @@ GT_FUNCTION(0x08A44614u, func_08A44614, Word, (Game &game, Ptr<mBlob> buffer, u3
 }
 
 // Calls 0x08A446B4 with the fixed arguments (1, 0xFFFF).
-GT_FUNCTION(0x08A44704u, func_08A44704, Word, (Game &game)) {
-    return func_08A446B4(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A44704u, mBlob_enlist_at_start, Word, (Game &game)) {
+    return mBlob_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // For a buffer (argument 0) with data at +0x14, hands the data, argument 1 and the size at +0x18 less one to 0x08B7C830.

@@ -20,7 +20,7 @@ using namespace structured;
 
 // Set-up of the object in argument 0: it asks its virtual at table +0x108 to fill a temporary string, replaces the weak
 // reference at +0x38 with a new object and registers its handlers by name (some names with a pair of handlers).
-GT_FUNCTION(0x0882C2A8u, func_0882C2A8, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x0882C2A8u, mOrganizer_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     struct Registration {
         u32 name;
         u32 handler;
@@ -215,7 +215,7 @@ GT_FUNCTION(0x0882C2A8u, func_0882C2A8, Word, (Game &game, Ptr<Object_08808D54> 
             String_free_block(game, header);
     }
 
-    const Ptr<Object_08808D54> created = func_08A2A110(game);
+    const Ptr<Object_08808D54> created = mGameObjectManager_the_class(game);
     if (created != 0u) gt_core_object_retain_weak(game, created);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

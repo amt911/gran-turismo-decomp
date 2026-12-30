@@ -192,7 +192,7 @@ GT_FUNCTION(0x08B329D8u, func_08B329D8, Word, (Game &game, u32 phase, u32 priori
     }
     if (phase != 0u) return 0xFFFFu;
     if (priority == 0xFFFFu) {
-        return func_08B32994(game, &g_08D69170);
+        return Class_08CDA730_destroy(game, &g_08D69170);
     }
     return 0xFFFFu;
 }

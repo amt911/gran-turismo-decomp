@@ -21,7 +21,7 @@ u32 draft_08AFB_group(Game &game, u32 self, u32 a1, u32 a2, u32 value, u32 count
     put(game, self + 0xD8u, 0u);
     put(game, self + 0xDCu, 0u);
     func_08AFB4B4(game, &local_0);
-    func_08AFB0F8(game, &local_0);
+    Class_08CD77F0_destroy(game, &local_0);
     return func_08AFA88C(game, self, a1, a2, value, count, extra1, extra2);
 }
 

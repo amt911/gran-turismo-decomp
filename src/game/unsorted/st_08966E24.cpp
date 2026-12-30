@@ -77,13 +77,13 @@ GT_FUNCTION(0x089671B4u, func_089671B4, Word, (Game &game, Ptr<Object_08965BE0> 
 }
 
 // Tail call to 0x089675C8(1, 0xFFFF).
-GT_FUNCTION(0x0896852Cu, func_0896852C, Word, (Game &game)) {
-    return func_089675C8(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x0896852Cu, mWidget_enlist_at_start, Word, (Game &game)) {
+    return mWidget_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x089675C8(0, 0xFFFF).
-GT_FUNCTION(0x08968538u, func_08968538, Word, (Game &game)) {
-    return func_089675C8(game, 0u, 0xFFFFu);
+GT_FUNCTION(0x08968538u, mWidget_enlist_at_end, Word, (Game &game)) {
+    return mWidget_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Calls func_08965DDC(this, flag & 0xFF) (twice when bit 12 of this[0xE0] is set), then follows the chain func_08965CE0 returns while non-null.
@@ -132,8 +132,8 @@ GT_FUNCTION(0x08969658u, MWidget_appendActor, Word, (Game &game, u32, Ptr<Object
     GT_LOCAL(u32, local_8, 8u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}});
     if (count == 1u) {
-        func_08969244(game, address_of(local_4), source);
-        func_08A0FD80(game, address_of(local_0), holder);
+        mWidget_holder_from(game, address_of(local_4), source);
+        mActor_holder_from_2(game, address_of(local_0), holder);
         const u32 block = local_4;
         if (block == 0u) gt_core_null_object_check(game);
         call_virtual(game, block, 0x1C8u, {block, 0u, local_0});
@@ -141,9 +141,9 @@ GT_FUNCTION(0x08969658u, MWidget_appendActor, Word, (Game &game, u32, Ptr<Object
         return gt_core_holder_destroy(game, &local_4);
     }
     if (count != 2u) return 2u;
-    func_08969244(game, address_of(local_0), source);
-    func_089AB370(game, &local_4, pointer_cast<Object_089AB2C4_1>(holder));
-    func_08A0FD80(game, address_of(local_8), holder + 4u);
+    mWidget_holder_from(game, address_of(local_0), source);
+    mRenderContext_holder_from(game, &local_4, pointer_cast<Object_089AB2C4_1>(holder));
+    mActor_holder_from_2(game, address_of(local_8), holder + 4u);
     const u32 block = local_0;
     if (block == 0u) gt_core_null_object_check(game);
     call_virtual(game, block, 0x1C8u, {block, local_4, local_8});
@@ -153,24 +153,24 @@ GT_FUNCTION(0x08969658u, MWidget_appendActor, Word, (Game &game, u32, Ptr<Object
 }
 
 // Returns when the word at 0x08BE9C08()->+0x14 is non-zero; otherwise tail-calls 0x089BCC58(this).
-GT_FUNCTION(0x0896BA38u, func_0896BA38, Word, (Game &game, Ptr<mNode> self)) {
+GT_FUNCTION(0x0896BA38u, mWidget_property_map, Word, (Game &game, Ptr<mNode> self)) {
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
         const Ptr<Object_0896BA38_object> object = func_08BE9C08(game);
         if (object->f14 != 0u) return object;
     }
-    return func_089BCC58(game, self);
+    return mNode_property_map(game, self);
 }
 
 // Tail call to 0x0896C088(word at 0x08CF3A78), leaving v0 = 0x08CF0000 for the callee.
-GT_FUNCTION(0x0896D650u, func_0896D650, Word, (Game &game)) {
-    return func_0896C088(game, g_08CF3A78);
+GT_FUNCTION(0x0896D650u, mWidget_fill_class, Word, (Game &game)) {
+    return mWidget_register_members(game, g_08CF3A78);
 }
 
 // Tail call to 0x08973CD0(1, 0xFFFF).
-GT_FUNCTION(0x08973D20u, func_08973D20, Word, (Game &game)) {
-    return func_08973CD0(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08973D20u, mWatcher_enlist_at_start, Word, (Game &game)) {
+    return mWatcher_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

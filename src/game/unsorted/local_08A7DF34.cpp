@@ -30,7 +30,7 @@ u32 checked(Game &game, u32 pointer, u32 message) {
 // Otherwise func_08A759BC(source) gives the count: a vector of that many pointers is allocated
 // (allocate_memory, page 0x08A696E4), filled by func_08C251D0 and defaulted to 0x08CF6FDC, its elements 1..n-1
 // built from source 0..n-2 by func_08A759E0 / func_08A6A23C; func_08A76744(sp + 0x28) and Holder_make_empty(sp + 0x14)
-// wrap it, func_08A7DBB0 writes `result`, Holder_copy(sp + 0x18, 0x08CF6ED8) and func_08A7C28C decide whether the
+// wrap it, func_08A7DBB0 writes `result`, Holder_copy(sp + 0x18, 0x08CF6ED8) and hModule_take_if_class decide whether the
 // last value (func_08A759E0(sp + 0xC)) equals the global at 0x08CF6FA0 (func_08A7D24C on the value at sp + 0x18) or must
 // be built again from source and assigned to the value at sp + 0x18 (func_08A7DE18), then every temporary and
 // the vector are released and v0 is the last call's result (the vector's word count when its begin pointer is null).
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A7DF34u, func_08A7DF34, Void, (Game &game, Ptr<Object_08808D54> 
     Holder_make_empty(game, address_of(temporary));
     func_08A7DBB0(game, result, address_of(temporary), &range.f0[0]);
     Holder_copy(game, &other, &g_08CF6ED8);
-    if (func_08A7C28C(game, address_of(other), &temporary) != 0u) {
+    if (hModule_take_if_class(game, address_of(other), &temporary) != 0u) {
         func_08A759E0(game, &local_C, pointer_cast<Object_08A759E0_1>(source), size - 1u);
         const u32 shared = g_08CF6FA0;
         const u32 built = local_C;

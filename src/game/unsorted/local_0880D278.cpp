@@ -96,7 +96,7 @@ GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, 
     GT_LOCAL(u32, text, 0x14u);
     u32 answer = 0u;
     if (count > 0) {
-        func_0880B8F8(game, address_of(scope), source);
+        mSceneFace_holder_from_2(game, address_of(scope), source);
         const u32 object = pointer->f0;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xCu, {address_of(text), object});

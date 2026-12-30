@@ -38,10 +38,10 @@ u32 holder_cast(Game &game, u32 out, u32 source, u32 class_of, u32 fallback, boo
 
 } // namespace
 
-GT_FUNCTION(0x08A31E30u, func_08A31E30, Word, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A31E30u, mNetworkPlatform_take_or_empty, Word, (Game &game, Ptr<u32> out, u32 source)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A31CC8u, kNilHolder, false); }
 
-GT_FUNCTION(0x08A55984u, func_08A55984, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A55984u, stShort_take_or_empty, Word, (Game &game, u32 out, u32 source)) {
     constexpr u32 kNilHolder = 0x08A76AA0u; return holder_cast(game, out, source, 0x08A55884u, kNilHolder, false); }
 
 } // namespace gt::game

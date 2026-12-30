@@ -51,7 +51,7 @@ GT_FUNCTION(0x089A361Cu, func_089A361C, Void, (Game &game, u32, Ptr<Object_0880B
     GT_LOCAL(float, local_10, 0x10u);
     if (count < 2) return;
     GT_LOCAL(u32, holder, 0u);
-    func_089A354C(game, address_of(holder), source);
+    mRootWindow_holder_from(game, address_of(holder), source);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 first = pair->f0;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x089A8F34u, func_089A8F34, Word, (Game &game, Ptr<Object_08809BB0_1
 
 // Mode (argument 0), id (argument 1): with id 0xFFFF, mode 1 runs 0x08B28DCC on seven names (last to first) and tail-calls 0x08A92114;
 // mode 0 runs 0x08B28DC4 on the same names, first to last. Anything else does nothing.
-GT_FUNCTION(0x089A91D4u, func_089A91D4, Word, (Game &game, u32 mode, u32 id)) {
+GT_FUNCTION(0x089A91D4u, mRenderContext_enlist_class, Word, (Game &game, u32 mode, u32 id)) {
     {
         GT_FRAME(0x10u);
         if (mode != 1u && mode != 0u) {
@@ -173,8 +173,8 @@ GT_FUNCTION(0x089AC020u, MRenderContext_appendRootTransition, Word, (Game &game,
     if (count != 1u) return 1u;
     GT_LOCAL(u32, target, 0u);
     GT_LOCAL(Object_089ABDCC_1, input, 4u);
-    func_089AB370(game, &target, source);
-    func_089A6B34(game, &input.f0, extra);
+    mRenderContext_holder_from(game, &target, source);
+    mRootTransition_holder_from(game, &input.f0, extra);
     const Ptr<Object_08809BB0_1> object = target;
     if (object == 0u) gt_core_null_object_check(game);
     func_089ABDCC(game, object, &input);

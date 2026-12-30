@@ -65,7 +65,7 @@ GT_FUNCTION(0x08842290u, MReplayInfo_getGameCondition, Word, (Game &game, u32 de
 // 0x088556D8: create 0x088547C4, lookup 0x08854678, convert 0x088A6028, insert 0x08A85B1C, text 0x08C9E188.
 // 0x088564B0: convert 0x088A6144.
 // 0x08856544: convert 0x088A5984.
-GT_FUNCTION(0x08856544u, func_08856544, Word, (Game &game, u32 destination, u32 key_source)) {
+GT_FUNCTION(0x08856544u, mCarParameter_control_type, Word, (Game &game, u32 destination, u32 key_source)) {
     return insert_converted(game, destination, key_source, {0x088547C4u, 0x08854678u, 0x088A5984u, 0x08A85B1Cu, text_08C9E188});
 }
 

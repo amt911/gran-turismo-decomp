@@ -518,7 +518,7 @@ u32 call_value(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_l
 // v0 is libc_strncpy's answer when a2 is non-null, the gt_libc_memset answer otherwise.
 
 // 0x08A3FE08 (a0 = destination record): copy-constructs the 0xED bytes at source + 0x18 (source = sp[0], built by
-// func_08A3F76C) into a0 + 0x18 after func_08A3F988 built sp[4], the record that receives them. Both are checked non-null
+// mGamePort_holder_from_2) into a0 + 0x18 after mGameInputData_new_object_2 built sp[4], the record that receives them. Both are checked non-null
 // with gt_core_null_object_check(0x08CADA50 / 0x08CADA84). The source's member +0x14 has its virtual slot 0x10 called and that answer
 // becomes the destination's +0x14. Then gt_core_holder_reset(destination, sp[4]) runs when destination != sp[4], and both
 // temporary records are released with gt_core_holder_destroy (v0 is the second release's answer).

@@ -27,7 +27,7 @@ GT_FUNCTION(0x08A74CF4u, func_08A74CF4, Void, (Game &game, Ptr<Object_08A74974> 
     GT_LOCAL(u32, local_4, 4u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu},
                                         {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {31u, 0x2Cu}});
-    func_08A62AB8(game, &local_4);
+    hThread_new_object(game, &local_4);
     const Ptr<Object_08A61584> object = local_4;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A64008(game, address_of(local_0), object, address_of(self->f14), a, b, c);
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08A77C54u, func_08A77C54, Void, (Game &game, u32 self, u32 a, u32 
 
 // Installs the vtable 0x08CD3C58, notifies 0x08C25BFC and frees the object at +0x10 if set, then tail-calls
 // 0x08A5BB5C(self). Argument: self.
-GT_FUNCTION(0x08A7810Cu, func_08A7810C, Word, (Game &game, Ptr<Object_0881C378> self)) {
+GT_FUNCTION(0x08A7810Cu, hObject_destroy, Word, (Game &game, Ptr<Object_0881C378> self)) {
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08A7810Cu, func_08A7810C, Word, (Game &game, Ptr<Object_0881C378> 
 
 // Creates an integer object from the word at +4 of the owner held at *owner_slot (asserted non-null), stores it into
 // `out` unless out is the temp slot, and destroys the temp. Arguments: out, owner_slot.
-GT_FUNCTION(0x08A78B20u, func_08A78B20, Word, (Game &game, u32 out, Ptr<Object_08A78B20_1> object)) {
+GT_FUNCTION(0x08A78B20u, hObject_rc_count, Word, (Game &game, u32 out, Ptr<Object_08A78B20_1> object)) {
     const Ptr<Object_08A78B20_owner> owner = object->f0;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08A78B20u, func_08A78B20, Word, (Game &game, u32 out, Ptr<Object_0
 }
 
 // As 0x08A78B20, with the word at +8 of the owner held at *owner_slot passed to 0x08A85B1C. Arguments: out, owner_slot.
-GT_FUNCTION(0x08A78B84u, func_08A78B84, Word, (Game &game, u32 out, Ptr<Object_08A78B84_1> object)) {
+GT_FUNCTION(0x08A78B84u, hObject_weak_count, Word, (Game &game, u32 out, Ptr<Object_08A78B84_1> object)) {
     const Ptr<Object_08A78B84_owner> owner = object->f0;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08A78D20u, Object_getDeepCopy, Word, (Game &game, u32 destination,
 
 // Calls 0x08A5CFB8(self, arg1), installs the vtable 0x08CD2758, copies arg2 into self+0x18 via 0x08A76ABC, then
 // tail-calls 0x08A5D424(self + 0x1C, arg3). Arguments: self, arg1, arg2, arg3.
-GT_FUNCTION(0x08A7B08Cu, func_08A7B08C, Void, (Game &game, Ptr<hModuleVariable> self, u32 arg1, Ptr<u32> arg2, u32 arg3)) {
+GT_FUNCTION(0x08A7B08Cu, hModuleVariable_construct, Void, (Game &game, Ptr<hModuleVariable> self, u32 arg1, Ptr<u32> arg2, u32 arg3)) {
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});

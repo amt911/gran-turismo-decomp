@@ -46,11 +46,11 @@ using namespace st_08835E1C;
 
 // Script accessor of the float at +0x1C of the object 0x08835BD8 holds: with argc > 0 it is set from *args, otherwise it is
 // returned in `out` as a new float object. Arguments: out, context, argc, args.
-GT_FUNCTION(0x08835E1Cu, func_08835E1C, Word, (Game &game, u32 out, u32 context, s32 argc, Ptr<Object_08835E1C_3> args)) {
+GT_FUNCTION(0x08835E1Cu, mRaceSound_world_se_volume, Word, (Game &game, u32 out, u32 context, s32 argc, Ptr<Object_08835E1C_3> args)) {
     GT_FRAME(0x20u);
     if (argc > 0) {
         GT_LOCAL(u32, holder, 8u);
-        func_08835BD8(game, &holder, context);
+        mRaceSound_holder_from(game, &holder, context);
         const Ptr<Object_08835E1C_object> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08835E1C_value> value = args->f0;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08835E1Cu, func_08835E1C, Word, (Game &game, u32 out, u32 context,
         return gt_core_holder_destroy(game, &holder);
     } else {
         GT_LOCAL(u32, holder, 0u);
-        func_08835BD8(game, &holder, context);
+        mRaceSound_holder_from(game, &holder, context);
         const Ptr<Object_08835E1C_object_v2> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, result, 4u);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08836124u, func_08836124, Word, (Game &game, u32 out, u32, s32 arg
     GT_FRAME(0x30u);
     GT_LOCAL(u32, array, 8u);
     if (argc > 0) {
-        func_08A98674(game, &array, args);
+        hArray_holder_from(game, &array, args);
         for (u32 index = 0u; index < 2u; ++index) {
             const Ptr<u32> elements = word(game, array + 0x14u);
             const Ptr<Object_08836124_value> value = elements[index];
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08836FD4u, func_08836FD4, Void, (Game &game, u32 out, u32, s32 cou
 
 // With at least three arguments: looks up the numbers of the first two strings and hands them, with the float of the third
 // object, to 0x089107A0. Arguments: -, argc, args.
-GT_FUNCTION(0x0883728Cu, func_0883728C, Void, (Game &game, u32, s32 argc, Ptr<Object_0883728C_2> args)) {
+GT_FUNCTION(0x0883728Cu, mRaceSound_setCameraSEVolume, Void, (Game &game, u32, s32 argc, Ptr<Object_0883728C_2> args)) {
     GT_FRAME(0x30u);
     if (argc < 3) return;
 
@@ -181,14 +181,14 @@ GT_FUNCTION(0x088381F8u, MController_setConfig, Word, (Game &game, u32, u32 scri
         flag = call_virtual(game, value, 0x3Cu, {value}).v0;
     }
     GT_LOCAL(u32, holder, 0u);
-    func_088378F0(game, &holder, context);
+    mController_holder_from_2(game, &holder, context);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 target = func_08837498(game, object, 0u);
     gt_core_holder_destroy(game, &holder);
 
     GT_LOCAL(u32, array, 4u);
-    func_08A810F4(game, &array, args);
+    hMap_holder_from(game, &array, args);
     func_08837DB0(game, target, address_of(array), flag);
     return gt_core_holder_destroy(game, &array);
 }
@@ -203,7 +203,7 @@ GT_FUNCTION(0x088388BCu, func_088388BC, Word, (Game &game, Ptr<mController> valu
     GT_LOCAL(u32, result, 4u);
     GT_LOCAL(Object_08838380, list, 8u);
     const u32 count = func_088374A0(game, input, 0u);
-    func_08A813F4(game, &result);
+    hMap_new_object(game, &result);
     func_08838380(game, &list, count, 0u);
 
     const Ptr<Object_088388BC_object> object = result;
@@ -221,12 +221,12 @@ GT_FUNCTION(0x088388BCu, func_088388BC, Word, (Game &game, Ptr<mController> valu
 
 // Puts in `out` an array with one integer object for each entry of the table that the descriptor of `input` leads to.
 // Arguments: out, input.
-GT_FUNCTION(0x0883932Cu, func_0883932C, Word, (Game &game, u32 destination, u32 source_object)) {
+GT_FUNCTION(0x0883932Cu, mRaceSpec_cars, Word, (Game &game, u32 destination, u32 source_object)) {
     const u32 out = destination;
     const u32 input = source_object;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, holder, 4u);
-    func_08838FBC(game, &holder, input);
+    mRaceSpec_holder_from(game, &holder, input);
     const Ptr<Object_08838DC4> descriptor = holder;
     if (descriptor == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08838DA8> table = func_08838DC4(game, descriptor);
@@ -259,7 +259,7 @@ GT_FUNCTION(0x0883B6D4u, func_0883B6D4, Void, (Game &game, s32 count, Ptr<Object
 
     const u32 value = slot->f0;
     if (value == 0u) gt_core_null_object_check(game);
-    const u32 type = func_08A6BF34(game);
+    const u32 type = hString_the_class(game);
     const u32 is_instance = gt_game_isInstanceOf(game, value, type);
     const u32 object = slot->f0;
     if (object == 0u) gt_core_null_object_check(game);

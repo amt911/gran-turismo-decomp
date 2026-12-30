@@ -51,7 +51,7 @@ u8 percent_plus_one(u32 value) {
 
 // The engine object of `self`, with the holder in the caller's frame, dropped before returning.
 u32 core_of_self(Game &game, u32 self, u32 holder) {
-    func_0884D660(game, holder, self);
+    mCarDriverParameter_holder_from(game, holder, self);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 core = func_0884D3D8(game, object);

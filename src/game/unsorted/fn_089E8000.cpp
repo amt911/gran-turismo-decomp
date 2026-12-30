@@ -124,7 +124,7 @@ GT_FUNCTION(0x089E8408u, func_089E8408, Void, (Game &game, Ptr<mIconBox> self, P
         put(game, frame.at(0x2Cu), 0u);
         put(game, frame.at(0x30u), frame.at(0x28u));
         put(game, frame.at(0x34u), frame.at(0x28u));
-        const u32 key = func_089B9E60(game);
+        const u32 key = mNodeEvent_the_class(game);
         local_0 = key;
         const Ptr<Object_08B5F174> node = func_08BF9104(game, frame.at(0x24u), address_of(local_0));
         Ptr<Object_08B5F174> entry = node;
@@ -240,18 +240,18 @@ GT_FUNCTION(0x089E8964u, func_089E8964, Void, (Game &game, Ptr<mIconBox> self)) 
     func_089689C8(game, pointer_cast<Object_08808D54>(self), 1u);
 }
 
-GT_FUNCTION(0x089E8C54u, func_089E8C54, Void, (Game &game, u32 out)) {
+GT_FUNCTION(0x089E8C54u, mIconBox_new_object, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     const Ptr<mIconBox> object = allocate_memory(game, 0x1F0u, 0x4u);
-    func_089E8ADC(game, object);
+    mIconBox_construct(game, object);
     put(game, frame.at(0u), object);
     func_0899AE08(game, out, frame.at(0u));
 }
 
-GT_FUNCTION(0x089E9504u, func_089E9504, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x089E9504u, mIconBox_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_089E8C54(game, address_of(made));
+    mIconBox_new_object(game, address_of(made));
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
@@ -261,7 +261,7 @@ GT_FUNCTION(0x089E9620u, MIconBox_moveRight, Word, (Game &game, u32 result_slot,
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, self_ref, 4u);
     u32 number = 1u;
-    func_089E5E50(game, address_of(self_ref), holder);  // cast of self into the Ref at sp+4
+    mIconBox_holder_from_2(game, address_of(self_ref), holder);  // cast of self into the Ref at sp+4
     if (argc > 0) {
         const Ptr<Object_089E9620_object> object = argv->f0;
         if (object == 0u) gt_core_null_object_check(game);
@@ -278,7 +278,7 @@ GT_FUNCTION(0x089E9620u, MIconBox_moveRight, Word, (Game &game, u32 result_slot,
     return gt_core_holder_destroy(game, &self_ref);
 }
 
-// func_089EB580(self, input, event): key handling of a list view; func_0896ED94(self, input, event) answers first.
+// mIconBox_key_pressed(self, input, event): key handling of a list view; mWidget_key_pressed(self, input, event) answers first.
 // The key event+0x28 (X11 keysym values) moves the cursor under the lock D_08CF575C: up func_089E7E4C (0xFF52,
 // 0xFF97, 0xFEE4, 0xFEE5), down func_089E7D1C (0xFF54, 0xFF99, 0xFEE6, 0xFEE7) by the vertical step, left
 // func_089E80A4 (0xFF51, 0xFF96) and right func_089E7F74 (0xFF53, 0xFF98) by the horizontal one. A step is
@@ -287,10 +287,10 @@ GT_FUNCTION(0x089E9620u, MIconBox_moveRight, Word, (Game &game, u32 result_slot,
 // pressed). A move calls func_089EB244(self, input), sets self+0x1D8 and plays the sound named at self+0x1E0
 // (func_08A36C3C's object, func_08A34DA8) and answers 1; no move stores both positions again and answers 0 — 1
 // anyway for a held key of either axis.
-GT_FUNCTION(0x089EB580u, func_089EB580, Word, (Game &game, Ptr<mIconBox> self, u32 input, Ptr<Object_089EB580_2> event)) {
+GT_FUNCTION(0x089EB580u, mIconBox_key_pressed, Word, (Game &game, Ptr<mIconBox> self, u32 input, Ptr<Object_089EB580_2> event)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 handled = func_0896ED94(game, pointer_cast<Object_0896ED94>(self), input, event);
+    const u32 handled = mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), input, event);
     if (handled != 0u) {
         low_word_before(game, handled); return handled;
     }

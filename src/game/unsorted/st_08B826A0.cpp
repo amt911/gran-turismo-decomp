@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B83C84u, func_08B83C84, Word, (Game &game, u32 address, u32 size
 
 // Deleting destructor of `object`: installs the vtable 0x08CB6FE0, releases the 26 pointers object+0xA0..+0x3C and the one at
 // +0x38 with 0x08A5B930 when non-zero, calls 0x08A7D4E4(object), then tail-calls 0x08A5BC54(object, 0xA4, 4).
-GT_FUNCTION(0x08B85D54u, func_08B85D54, Void, (Game &game, Ptr<Object_089675A0> object)) {
+GT_FUNCTION(0x08B85D54u, hClass_destroy_and_free, Void, (Game &game, Ptr<Object_089675A0> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CB6FE0;
@@ -69,12 +69,12 @@ GT_FUNCTION(0x08B85D54u, func_08B85D54, Void, (Game &game, Ptr<Object_089675A0> 
 }
 
 // Resizes the string embedded at self+0x14 to `size` with fill byte 0 (tail call to 0x08B86674).
-GT_FUNCTION(0x08B866FCu, func_08B866FC, Word, (Game &game, Ptr<hString> self, u32 size)) {
+GT_FUNCTION(0x08B866FCu, hString_resize, Word, (Game &game, Ptr<hString> self, u32 size)) {
     return func_08B86674(game, address_of(self->f14), size, 0u);
 }
 
 // Calls virtual slot 0x160 of the object at holder+0x14 (checking it with 0x08A5BB7C(0x08C97DC4)).
-GT_FUNCTION(0x08B86CECu, func_08B86CEC, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
+GT_FUNCTION(0x08B86CECu, stRecord_has_elements, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
     const Ptr<Object_08A56358_result> object = self->f14;
     GT_FRAME(0x10u);
     if (object == 0u) gt_core_null_object_check(game);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B86CECu, func_08B86CEC, Word, (Game &game, Ptr<Object_08A54104_1
 }
 
 // Calls virtual slot 0x164 of the object at holder+0x14 (checking it with 0x08A5BB7C(0x08C97DC4)).
-GT_FUNCTION(0x08B86D30u, func_08B86D30, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
+GT_FUNCTION(0x08B86D30u, stRecord_has_keys, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
     const Ptr<Object_08A56358_result> object = self->f14;
     GT_FRAME(0x10u);
     if (object == 0u) gt_core_null_object_check(game);

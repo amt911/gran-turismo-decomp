@@ -57,8 +57,8 @@ void add_value(Game &game, u32 self, u32 temporary, Maker make) {
 // then runs five more steps on self.
 GT_FUNCTION(0x08A1AC08u, func_08A1AC08, Word, (Game &game, Ptr<Object_08858E20> self)) {
     GT_FRAME(0x40u);
-    static constexpr u32 (*builders[8])(Game &) = {func_08A2A110, func_08A2379C, func_08A21E28, func_08A214C8,
-                                                   func_08A20814, func_08A1CAD0, func_08A1C0B0, func_08A1B2DC};
+    static constexpr u32 (*builders[8])(Game &) = {mGameObjectManager_the_class, mEngineSound_the_class, mSoundContext_the_class, mSoundEffect_the_class,
+                                                   mStreamPlayer_the_class, mSaveDataUtilPSP_the_class, mUsbPspCommPSP_the_class, mVoucher_the_class};
     add_table_words(game, self, data_08CF63E0, data_08CF63E8, builders);
     add_value(game, self, frame.at(0x1Cu), with_words<func_08A2982C>);
     add_value(game, self, frame.at(0x18u), with_words<func_08A29588>);
@@ -79,10 +79,10 @@ GT_FUNCTION(0x08A1AC08u, func_08A1AC08, Word, (Game &game, Ptr<Object_08858E20> 
 // functions on self.
 GT_FUNCTION(0x08A2C2B4u, func_08A2C2B4, Word, (Game &game, Ptr<Object_08858E20> self)) {
     GT_FRAME(0x30u);
-    static constexpr u32 (*builders[19])(Game &) = {func_08A443E0, func_08A43C90, func_08A40AD0, func_08A40ADC, func_08A3E9A4,
-                                                    func_08A3D6CC, func_08A3A2CC, func_08A398B0, func_08A38A2C, func_08A37D0C,
-                                                    func_08A34D34, func_08A3309C, func_08A32264, func_08A3CB38, func_08A34088,
-                                                    func_08A2DDA0, func_08A2D108, func_08A31CBC, func_08A36D2C};
+    static constexpr u32 (*builders[19])(Game &) = {mBlob_the_class, mCipher_the_class, mDomNode_the_class, mDomNodeList_the_class, mGamePort_the_class,
+                                                    mGpb_the_class, mMusic_the_class, mPipe_the_class, mProgress_the_class, mRandom_the_class,
+                                                    mSound_the_class, mTime_the_class, mXml_the_class, mMonitor_the_class, mThread_the_class,
+                                                    mPDINetwork_the_class, mPDINetworkUserId_the_class, mNetworkPlatform_the_class, mRText_the_class};
     add_table_words(game, self, data_08CF65A0, data_08CF65B8, builders);
     const u32 found = func_08A2C248(game);
     func_08AA3040(game, found, self);

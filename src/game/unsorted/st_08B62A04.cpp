@@ -14,11 +14,11 @@ using namespace structured;
 // Asks 0x08B62884 first (non-zero: done, v0 = 1); otherwise walks the owner's entries from the last one down,
 // asking each entry's object (virtual +0x18) to fill a stack record and merging it into a3.
 // v0 = 1 on every early exit, otherwise (status word at a3 + 4) != 0.
-GT_FUNCTION(0x08B62A04u, func_08B62A04, Word, (Game &game, Ptr<Object_08B62724> owner, u32 key, Ptr<Object_08B62A04_2> base, Ptr<Object_08B62884_3> out)) {
+GT_FUNCTION(0x08B62A04u, VmiClassTypeInfo_do_upcast_result, Word, (Game &game, Ptr<Object_08B62724> owner, u32 key, Ptr<Object_08B62A04_2> base, Ptr<Object_08B62884_3> out)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x10u), owner);
     put(game, frame.at(0x14u), key);
-    if (func_08B62884(game, pointer_cast<Object_08B6259C>(owner), key, base, out) != 0u) {
+    if (ClassTypeInfo_do_upcast_result(game, pointer_cast<Object_08B6259C>(owner), key, base, out) != 0u) {
         return 1u;
     }
     // The owner and the key are read back from the frame: a callee that writes past its record changes them.
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B62A04u, func_08B62A04, Word, (Game &game, Ptr<Object_08B62724> 
 // __vmi_class_type_info::__do_dyncast (libstdc++): a0 type, a1 src2dst, a2 access path, a3 dst type, t0 object, t1 src type,
 // t2 src pointer, t3 result {+0 dst_ptr, +4 whole2dst, +8 whole2src, +0xC dst2src, +0x10 details}. Walks the bases, last
 // first; returns "ambiguous".
-GT_FUNCTION(0x08B6300Cu, func_08B6300C, Word,
+GT_FUNCTION(0x08B6300Cu, VmiClassTypeInfo_do_dyncast, Word,
             (Game &game, Ptr<Object_08B62724> self, u32 src2dst, u32 access_path, Ptr<Object_08B6300C_3> dst_type, u32 object, Ptr<Object_08B6300C_5> src_type, u32 src_ptr, Ptr<Object_08B6300C_7> result)) {
     Frame frame(game, 0x70u);
     put(game, frame.at(0x30u), access_path);

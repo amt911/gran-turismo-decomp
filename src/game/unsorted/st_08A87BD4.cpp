@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A8A464u, func_08A8A464, Word, (Game &game, Ptr<hElementVariable>
 
 // Takes the two words at self + 0x18 / +0x1C: 0x08B71C58(first, second, 0, 0xBCB00000); if that answer is positive,
 // 0x08B71B30(first, second, 0, 0x3CB00000) runs and the result is 0 only when its answer is negative, else 1.
-GT_FUNCTION(0x08A8A9DCu, func_08A8A9DC, Word, (Game &game, Ptr<hDouble> self)) {
+GT_FUNCTION(0x08A8A9DCu, hDouble_to_bool, Word, (Game &game, Ptr<hDouble> self)) {
     GT_FRAME(0x10u);
     const Ptr<u32> first = self->f18;
     const u32 second = self->f1C;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A8A9DCu, func_08A8A9DC, Word, (Game &game, Ptr<hDouble> self)) {
 GT_FUNCTION(0x08A8B098u, func_08A8B098, Void, (Game &game, Ptr<u32> self, u32, u32 arg2, u32 arg3)) {
     GT_FRAME(0x30u);
     const Ptr<hDouble> block = allocate_memory(game, 0x20u, 4u);
-    func_08A8A888(game, block, 4u, arg2, arg3);
+    hDouble_construct(game, block, 4u, arg2, arg3);
     put(game, frame.at(0u), block);
     Holder_copy(game, self, frame.at(0u));
 }

@@ -39,7 +39,7 @@ using namespace gt::game::natives;
 // The engine object of self: self as a Calendar in `holder`, then func_08817A54 (the pointer at +0x14 of the script
 // object; already written as gt::core::field_getter), with the holder dropped. A null object is reported first.
 View<CalendarData> engine_of_self(Game &game, u32 self, u32 holder) {
-    func_08817FCC(game, holder, self);
+    mCalendar_holder_from(game, holder, self);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 core = func_08817A54(game, object);

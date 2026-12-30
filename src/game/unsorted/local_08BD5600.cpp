@@ -36,11 +36,11 @@ void release_shared(Game &game, u32 object) {
 
 } // namespace
 
-// func_08BD5600(self): a destructor. The vtable 0x08CC5488 goes in at +0, the member at +0x13C is released
+// Class_08CC5488_destroy_and_free(self): a destructor. The vtable 0x08CC5488 goes in at +0, the member at +0x13C is released
 // (func_08AF75A0), +0x144 destroyed (func_08909D98), +0x140 released as a shared pointer; eight members (+0x110, +0xE4,
 // +0xC8, +0x9C, +0x80, +0x64, +0x48, +0x1C) get the vtable 0x08CC1730 and func_08AF20E8; then the shared pointers at
 // +0x18, +0x10 and +8 are released; the vtable 0x08CD7118 goes in and it tail-calls operator_delete(self).
-GT_FUNCTION(0x08BD5600u, func_08BD5600, Void, (Game &game, Ptr<Object_08BD2D60> self)) {
+GT_FUNCTION(0x08BD5600u, Class_08CC5488_destroy_and_free, Void, (Game &game, Ptr<Object_08BD2D60> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC5488;

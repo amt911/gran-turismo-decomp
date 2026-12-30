@@ -60,7 +60,7 @@ using namespace st_08A37928;
 
 // Destructor: deletes the member at +0x18 through its vtable slot 0 (with the word at +0x14), runs the base destructor
 // 0x08A780B0 and tail-calls 0x08A5BC54(self, 0x1C, 4).
-GT_FUNCTION(0x08A37928u, func_08A37928, Void, (Game &game, Ptr<mRecorder> self)) {
+GT_FUNCTION(0x08A37928u, mRecorder_destroy_and_free, Void, (Game &game, Ptr<mRecorder> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD17F0;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A37928u, func_08A37928, Void, (Game &game, Ptr<mRecorder> self))
 }
 
 // Sets up the screen `self`: opens it with the name at 0x08CAD1C4, then registers its handlers.
-GT_FUNCTION(0x08A37998u, func_08A37998, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A37998u, mRecorder_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
     open_screen_364(game.rt, game.ctx, frame, self, text_08CAD1C4);
     func_08B8850C(game, self, &g_08CF6F14, 0x08A37C7Cu);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A37EE8u, func_08A37EE8, Word, (Game &game, Ptr<u32> self)) {
 }
 
 // Destructor: sets the vtable 0x08CD16E0, calls 0x08A37DD0(1) and tail-calls the base destructor 0x08A780B0.
-GT_FUNCTION(0x08A380F0u, func_08A380F0, Word, (Game &game, Ptr<mRandom> self)) {
+GT_FUNCTION(0x08A380F0u, mRandom_destroy, Word, (Game &game, Ptr<mRandom> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD16E0;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08A380F0u, func_08A380F0, Word, (Game &game, Ptr<mRandom> self)) {
 }
 
 // Deleting destructor: as 0x08A380F0, then tail-calls 0x08A5BC54(self, 0x9DC, 4).
-GT_FUNCTION(0x08A38128u, func_08A38128, Void, (Game &game, Ptr<mRandom> self)) {
+GT_FUNCTION(0x08A38128u, mRandom_destroy_and_free, Void, (Game &game, Ptr<mRandom> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD16E0;
@@ -133,11 +133,11 @@ GT_FUNCTION(0x08A38F98u, func_08A38F98, Void, (Game &game, Ptr<Object_08A38BE0> 
 
 // (out string, -, count, source pointer): for a positive count hands the source's virtual +0x54 float to 0x08A38D28 on
 // the looked-up object; otherwise formats that object's float at +0x20 into `out`.
-GT_FUNCTION(0x08A395B4u, func_08A395B4, Word, (Game &game, u32 out, u32 object_reference, s32 count, Ptr<Object_08A395B4_3> source)) {
+GT_FUNCTION(0x08A395B4u, mProgress_value, Word, (Game &game, u32 out, u32 object_reference, s32 count, Ptr<Object_08A395B4_3> source)) {
     GT_FRAME(0x20u);
     if (count > 0) {
         GT_LOCAL(u32, holder, 8u);
-        func_08A391F0(game, &holder, object_reference);
+        mProgress_holder_from_2(game, &holder, object_reference);
         const Ptr<Object_08A38BE0> target = holder;
         if (target == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A395B4_object> object = source->f0;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08A395B4u, func_08A395B4, Word, (Game &game, u32 out, u32 object_r
         return gt_core_holder_destroy(game, &holder);
     }
     GT_LOCAL(u32, holder, 0u);
-    func_08A391F0(game, &holder, object_reference);
+    mProgress_holder_from_2(game, &holder, object_reference);
     const Ptr<Object_08A395B4_target> target = holder;
     if (target == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, text, 4u);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A395B4u, func_08A395B4, Word, (Game &game, u32 out, u32 object_r
 }
 
 // Sets up the screen `self`: opens it with the name at 0x08CAD378, then registers its handlers.
-GT_FUNCTION(0x08A3972Cu, func_08A3972C, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A3972Cu, mProgress_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
     open_screen_364(game.rt, game.ctx, frame, self, text_08CAD378);
     func_08B8850C(game, self, &g_08CF6F14, 0x08A3948Cu);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08A3972Cu, func_08A3972C, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Sets up the screen `self`: opens it with the name at 0x08CAD480, then registers its handlers.
-GT_FUNCTION(0x08A39FA4u, func_08A39FA4, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A39FA4u, mPipe_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
     open_screen_364(game.rt, game.ctx, frame, self, text_08CAD480);
     func_08B8850C(game, self, &g_08CF6F14, 0x08A39D6Cu);

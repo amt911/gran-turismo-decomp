@@ -145,9 +145,9 @@ GT_FUNCTION(0x08804578u, func_08804578, Word, (Game &game, u32 construct, u32 pr
     }
     if (construct != 0u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08B84D4C(game, &g_08CE1428);
+    Class_08CB6AF8_destroy(game, &g_08CE1428);
     frame.close();
-    return func_08B84D5C(game, &g_08CE143C);
+    return Class_08CB6AC8_destroy(game, &g_08CE143C);
 }
 
 GT_FUNCTION(0x08804628u, func_08804628, Word, (Game &game, u32 first, u32 second)) {
@@ -226,10 +226,10 @@ GT_FUNCTION(0x08804E4Cu, func_08804E4C, Void, (Game &game, u32 initialize, u32 p
     if (priority != 0xFFFFu) return;
     {
         GT_FRAME(0x10u);
-        func_08B14D68(game, table_08CE1888);
-        func_08B14C2C(game, table_08CE1938);
-        func_08B11D7C(game, &g_08CE19E8);
-        func_08B335AC(game, table_08CE1EE0);
+        Class_08CD8FA0_destroy(game, table_08CE1888);
+        Class_08CD8ED0_destroy(game, table_08CE1938);
+        Class_08CD7D60_destroy(game, &g_08CE19E8);
+        Class_08CDA860_destroy(game, table_08CE1EE0);
     }
     func_08B1DE1C(game);
 }
@@ -274,13 +274,13 @@ GT_FUNCTION(0x08805090u, func_08805090, Word, (Game &game, u32 construct, u32 pr
         return 1u;
     }
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08AC85DC(game, &g_08CE2600);
-    func_08AC45B0(game, table_08CE261C);
-    func_08AC6AE0(game, &g_08CE2638);
-    func_08ABA504(game, &g_08CE2654);
-    func_08AC8C4C(game, &g_08CE26A4);
+    Class_08CD67A0_destroy(game, &g_08CE2600);
+    Class_08CD66B8_destroy(game, table_08CE261C);
+    Class_08CD6740_destroy(game, &g_08CE2638);
+    Class_08CD6018_destroy(game, &g_08CE2654);
+    Class_08CD67F0_destroy(game, &g_08CE26A4);
     frame.close();
-    return func_08AC9304(game, &g_08CE26B0);
+    return Class_08CD6890_destroy(game, &g_08CE26B0);
 }
 
 GT_FUNCTION(0x08805184u, func_08805184, Word, (Game &game, u32 construct, u32 priority)) {
@@ -294,9 +294,9 @@ GT_FUNCTION(0x08805184u, func_08805184, Word, (Game &game, u32 construct, u32 pr
     }
     if (construct != 0u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08B84F9C(game, &g_08CE26BC);
+    Class_08CB6B58_destroy(game, &g_08CE26BC);
     frame.close();
-    return func_08B84FAC(game, &g_08CE26D0);
+    return Class_08CB6B28_destroy(game, &g_08CE26D0);
 }
 
 // Entry that only forwards to the function at 0x08805184 with (0, 0xFFFF).
@@ -330,7 +330,7 @@ GT_FUNCTION(0x088053D4u, func_088053D4, Word, (Game &game, u32 initialize, u32 p
         return 0xFFFFu;
     }
     if (initialize != 0u) return 1u;
-    if (priority == 0xFFFFu) return func_08B84FAC(game, &g_08CE2888);
+    if (priority == 0xFFFFu) return Class_08CB6B28_destroy(game, &g_08CE2888);
     return 0xFFFFu;
 }
 
@@ -526,7 +526,7 @@ GT_FUNCTION(0x0880602Cu, adhoc_init_0022D0_getBoardSR, Void, (Game &game, u32 ou
     GT_LOCAL(u32, made_holder, 0x10u);
     GT_LOCAL(u32, result_holder, 0x14u);
     low_word_before(game, 1u);
-    func_08A57854(game, &unit_holder, source);
+    stRecord_holder_from_2(game, &unit_holder, source);
     const Ptr<Object_0880602C_unit> unit = unit_holder;
     if (unit == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0880602C_unit_table> unit_table = unit->f0;
@@ -603,7 +603,7 @@ GT_FUNCTION(0x08806C44u, adhoc_init_0032F8_insert_08806C44, Void, (Game &game, u
     const auto extra = ask(member(0x18u), 0x40u);
     const u32 extra_low = extra.v0;
     const u32 extra_high = extra.v1;
-    func_08A57854(game, frame.at(4u), key);
+    stRecord_holder_from_2(game, frame.at(4u), key);
 
     Ptr<Object_08806C44_object> object = word(game, frame.at(4u));
     if (object == 0u) gt_core_null_object_check(game);
@@ -691,7 +691,7 @@ GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 de
     const bool in_range = static_cast<s32>(index) < 90;
     if (!in_range) return;
     GT_LOCAL(u32, wrapped, 0xCu);
-    func_08A57854(game, &wrapped, key);
+    stRecord_holder_from_2(game, &wrapped, key);
     const Ptr<Object_08806FA0_target> target = wrapped;
     checked(target, text_08C97DD8);
     const u32 method = target->f0->f9C;
@@ -733,7 +733,7 @@ GT_FUNCTION(0x0880714Cu, adhoc_init_0022D0_getBoardDA, Void, (Game &game, u32 ta
     GT_LOCAL(u32, source, 0xCu);
     GT_LOCAL(u32, result, 0x10u);
     GT_LOCAL(u32, temporary, 0x14u);
-    func_08A57854(game, &source, key);
+    stRecord_holder_from_2(game, &source, key);
     const Ptr<Object_0880714C_owner> owner = source;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 method = owner->f0->f9C;

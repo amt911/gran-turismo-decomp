@@ -18,7 +18,7 @@ u32 pair_apply(Game &game, u32 destination, u32 source, u32 first_build) {
     GT_LOCAL(u32, first_slot, 0u);
     GT_LOCAL(u32, second_slot, 4u);
     call_address(game, first_build, {address_of(first_slot), source});
-    func_08A3F848(game, &second_slot);
+    mGameInputAnalog_new_object_2(game, &second_slot);
     const u32 first = first_slot;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 second = second_slot;
@@ -31,7 +31,7 @@ u32 pair_apply(Game &game, u32 destination, u32 source, u32 first_build) {
 
 } // namespace
 
-GT_FUNCTION(0x08A3FAD8u, func_08A3FAD8, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x08A3FAD8u, mGameInputData_analog, Word, (Game &game, u32 destination, u32 source)) {
     return pair_apply(game, destination, source, 0x08A3F684u);
 }
 

@@ -78,7 +78,7 @@ void teardown_chain(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08A8ED98u, func_08A8ED98, Void, (Game &game, Ptr<Object_08A8BFFC> self)) {
+GT_FUNCTION(0x08A8ED98u, hCompiler_destroy_and_free, Void, (Game &game, Ptr<Object_08A8BFFC> self)) {
     teardown_chain(game, self);
 }
 

@@ -56,7 +56,7 @@ u32 self_core_at(Game &game, u32 holder, u32 source, SelfAs self_as, CoreOf core
 
 // The organizer core of the handle in `self`.
 u32 organizer_core_at(Game &game, u32 holder, u32 self) {
-    return self_core_at(game, holder, self, with_words<func_088297A8>, with_words<func_088294D0>);
+    return self_core_at(game, holder, self, with_words<mOrganizer_holder_from>, with_words<func_088294D0>);
 }
 
 // The common shape of argument-less MOrganizer natives: self as the organizer, its core, then `engine(core)`.
@@ -75,7 +75,7 @@ void organizer_set(Game &game, u32 self, u32 argc, u32 argv, Convert convert, Se
     GT_LOCAL(u32, organizer, 0u);
     GT_LOCAL(u32, value, 4u);
     convert(game, address_of(value), argv);
-    func_088297A8(game, &organizer, self);
+    mOrganizer_holder_from(game, &organizer, self);
     const u32 target = organizer;
     if (target == 0u) gt_core_null_object_check(game);
     set(game, target, address_of(value));
@@ -239,12 +239,12 @@ GT_FUNCTION(0x0882A3D0u, MOrganizer_disableRenderingRace, Void, (Game &game, u32
 
 // MOrganizer.setRaceSound(sound): with at least one argument, convert argv[0] as race sound and set it.
 GT_FUNCTION(0x088297E8u, MOrganizer_setRaceSound, Void, (Game &game, u32, u32 self, u32 argc, u32 argv)) {
-    organizer_set(game, self, argc, argv, with_words<func_08835BD8>, with_words<func_08829538>);
+    organizer_set(game, self, argc, argv, with_words<mRaceSound_holder_from>, with_words<func_08829538>);
 }
 
 // MOrganizer.setSoundContext(context): with at least one argument, convert argv[0] as sound context and set it.
 GT_FUNCTION(0x08829868u, MOrganizer_setSoundContext, Void, (Game &game, u32, u32 self, u32 argc, u32 argv)) {
-    organizer_set(game, self, argc, argv, with_words<func_08A22050>, with_words<func_088294D8>);
+    organizer_set(game, self, argc, argv, with_words<mSoundContext_holder_from>, with_words<func_088294D8>);
 }
 
 // MOrganizer.getEntryMaxAtCurrentRace() -> integer.
@@ -271,7 +271,7 @@ GT_FUNCTION(0x0882B9C4u, MOrganizer_setChangeableDriverParameterAtBeginningOfSes
     const u32 entry = int_of_object(game, argv->f0);
     const u32 slot_object = argv->f4;
     const u32 slot = slot_object != 0u ? int_of_object(game, slot_object) : 0xFFFFFFFFu;
-    const Ptr<Object_0885ED58_3> driver = self_core_at(game, frame.at(0u), argv + 8u, with_words<func_0884D660>, with_words<func_0884D3D8>);
+    const Ptr<Object_0885ED58_3> driver = self_core_at(game, frame.at(0u), argv + 8u, with_words<mCarDriverParameter_holder_from>, with_words<func_0884D3D8>);
     func_0885ED58(game, core, entry, slot, driver);
 }
 
@@ -284,7 +284,7 @@ GT_FUNCTION(0x08830874u, MOrganizer_getEntriedDriverParameter, Void, (Game &game
     if (entry < 0) return;
     const u32 slot = signed_of(argc) < 2 ? 0xFFFFFFFFu : int_of_object(game, argv->f4);
     const u32 driver = Organizer_get_entried_driver_parameter(game, core, static_cast<u32>(entry), static_cast<s32>(slot));
-    if (driver != 0u) return_wrapped_at(game, result, frame.at(0u), driver, with_words<func_0884F674>);
+    if (driver != 0u) return_wrapped_at(game, result, frame.at(0u), driver, with_words<mCarDriverParameter_new_object_for>);
 }
 
 // MOrganizer.getCurrentRaceParameter() -> the current race's parameter.
@@ -292,7 +292,7 @@ GT_FUNCTION(0x0883332Cu, MOrganizer_getCurrentRaceParameter, Void, (Game &game, 
     GT_FRAME(0x20u);
     const Ptr<Object_0881B068> core = organizer_core_at(game, frame.at(4u), self);
     const u32 race = func_0885EDF8(game, core);
-    return_wrapped_at(game, result, frame.at(0u), race + 4u, func_08848DB8);
+    return_wrapped_at(game, result, frame.at(0u), race + 4u, mRaceParameter_new_object_for);
 }
 
 // MOrganizer.setDrivingLineDispFlag(entry, flag), with at least two arguments.
@@ -339,7 +339,7 @@ GT_FUNCTION(0x0882FEB0u, MOrganizer_getEntryControlType, Void, (Game &game, u32 
     GT_FRAME(0x30u);
     const u32 entry = int_of_object(game, argv->f0);
     GT_LOCAL(u32, organizer, 4u);
-    func_088297A8(game, &organizer, self);
+    mOrganizer_holder_from(game, &organizer, self);
     const Ptr<Object_0881B068> target = organizer;
     if (target == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B068> core = func_088294D0(game, target);
@@ -373,7 +373,7 @@ GT_FUNCTION(0x08832BB4u, MOrganizer_getGameCondition, Void, (Game &game, u32 res
     GT_FRAME(0x20u);
     const Ptr<Object_0885EE04> core = organizer_core_at(game, frame.at(4u), self);
     const u32 condition = Organizer_get_game_condition(game, core);
-    return_wrapped_at(game, result, frame.at(0u), condition, with_words<func_0884642C>);
+    return_wrapped_at(game, result, frame.at(0u), condition, with_words<mGameCondition_new_object_for>);
 }
 
 // MOrganizer.getRaceSound() -> a copy of the race sound holder.
@@ -381,7 +381,7 @@ GT_FUNCTION(0x08833C24u, MOrganizer_getRaceSound, Void, (Game &game, u32 result,
     GT_FRAME(0x20u);
     GT_LOCAL(u32, organizer, 0u);
     GT_LOCAL(u32, sound, 4u);
-    func_088297A8(game, &organizer, self);
+    mOrganizer_holder_from(game, &organizer, self);
     const Ptr<Object_08829314> target = organizer;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 source = func_08829314(game, target);
@@ -398,7 +398,7 @@ GT_FUNCTION(0x08829A78u, MOrganizer_setBackRaceParameter, Void, (Game &game, u32
     const Ptr<Object_0881B068> core = organizer_core_at(game, frame.at(4u), self);
     const Ptr<Object_08829A78_race> race = func_0885EDF8(game, core);
     GT_LOCAL(u32, parameter_holder, 0u);
-    func_08847008(game, &parameter_holder, argv);
+    mRaceParameter_holder_from(game, &parameter_holder, argv);
     const u32 target = parameter_holder;
     if (target == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885BE70_1> parameter = func_08846E50(game, target);

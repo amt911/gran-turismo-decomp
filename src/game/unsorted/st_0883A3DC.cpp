@@ -91,7 +91,7 @@ GT_FUNCTION(0x0883EB00u, MSpecDB_getRaceLabel, Void, (Game &game, u32 object, s3
     if (count <= 0) return;
     const u32 first = list->f0;
     if (first == 0u) gt_core_null_object_check(game);
-    const u32 wanted_class = func_08A6BF34(game);
+    const u32 wanted_class = hString_the_class(game);
     if (gt_game_isInstanceOf(game, first, wanted_class) != 0u) {
         if (list != object) gt_core_holder_reset(game, object, list->f0);
         return;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destina
     if (too_few) return;
     u32 first = holders->f0;
     if (first == 0u) gt_core_null_object_check(game);
-    const u32 wanted_class = func_08A6BF34(game);
+    const u32 wanted_class = hString_the_class(game);
     const bool is_instance = gt_game_isInstanceOf(game, first, wanted_class) != 0u;
     first = holders->f0;
     if (first == 0u) gt_core_null_object_check(game);
@@ -144,27 +144,27 @@ GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destina
         if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
         gt_core_holder_destroy(game, &text);
     }
-    func_08931C38(game, &state);
+    Class_08CC67A8_destroy(game, &state);
 }
 
 // Calls 0x08841784 with the fixed arguments 1 and 0xFFFF.
-GT_FUNCTION(0x088417D4u, func_088417D4, Word, (Game &game)) {
-    return func_08841784(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x088417D4u, mReplayInfo_enlist_at_start, Word, (Game &game)) {
+    return mReplayInfo_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x088429A0 on the object held in the global at 0x08CE2C38.
-GT_FUNCTION(0x08842CACu, func_08842CAC, Word, (Game &game)) {
-    return func_088429A0(game, g_08CE2C38);
+GT_FUNCTION(0x08842CACu, mReplayInfo_fill_class, Word, (Game &game)) {
+    return mReplayInfo_register_members(game, g_08CE2C38);
 }
 
 // Calls 0x08843414 with the fixed arguments 1 and 0xFFFF.
-GT_FUNCTION(0x08843464u, func_08843464, Word, (Game &game)) {
-    return func_08843414(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08843464u, mRaceBuildParameter_enlist_at_start, Word, (Game &game)) {
+    return mRaceBuildParameter_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Registers the script class `self` (a0): names it through its virtual +0x108, takes a weak reference of the
 // 0x08A76A94 object into +0x38 and registers its constants, methods and attributes.
-GT_FUNCTION(0x08843F8Cu, func_08843F8C, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08843F8Cu, mRaceBuildParameter_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08843F8Cu, func_08843F8C, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, name, text_08C9C7CC, frame.at(1u));
     call_pointer(game, set_name, {self, name});
     release_string_707(game.rt, game.ctx, word(game, name), frame.at(0u));
-    const Ptr<Object_08808D54> made = func_08A76A94(game);
+    const Ptr<Object_08808D54> made = hObject_the_class(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -191,8 +191,8 @@ GT_FUNCTION(0x08843F8Cu, func_08843F8C, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Registers (0x08843F8C) the class object held in the global at 0x08CE2C54.
-GT_FUNCTION(0x08844174u, func_08844174, Word, (Game &game)) {
-    return func_08843F8C(game, g_08CE2C54);
+GT_FUNCTION(0x08844174u, mRaceBuildParameter_fill_class, Word, (Game &game)) {
+    return mRaceBuildParameter_register_members(game, g_08CE2C54);
 }
 
 } // namespace gt::game

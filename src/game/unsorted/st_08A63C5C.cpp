@@ -92,13 +92,13 @@ GT_FUNCTION(0x08A68B54u, func_08A68B54, Void, (Game &game, Ptr<Object_08A63714> 
 }
 
 // Calls 0x08A68DA4 with the fixed arguments 1 and 0xFFFF.
-GT_FUNCTION(0x08A68DF4u, func_08A68DF4, Word, (Game &game)) {
-    return func_08A68DA4(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A68DF4u, hTextWriter_enlist_at_start, Word, (Game &game)) {
+    return hTextWriter_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08A69208 on the object whose pointer is in the global at 0x08CFF304.
-GT_FUNCTION(0x08A69330u, func_08A69330, Word, (Game &game)) {
-    return func_08A69208(game, g_08CFF304);
+GT_FUNCTION(0x08A69330u, hTextWriter_fill_class, Word, (Game &game)) {
+    return hTextWriter_register_members(game, g_08CFF304);
 }
 
 } // namespace gt::game

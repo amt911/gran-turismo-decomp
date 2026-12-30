@@ -523,12 +523,12 @@ void copy_block(Game &game, u32 destination_holder, u32 count, u32 holder) {
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
     GT_LOCAL(u32, first_slot, 4u);
-    func_088435A8(game, &first_slot, destination_holder);
+    mRaceBuildParameter_holder_from(game, &first_slot, destination_holder);
     u32 object = first_slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 destination = func_08843404(game, object);
     gt_core_holder_destroy(game, &first_slot);
-    func_088435A8(game, &local_0, holder);
+    mRaceBuildParameter_holder_from(game, &local_0, holder);
     object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     u32 source = func_08843404(game, object);
@@ -555,12 +555,12 @@ void copy_block(Game &game, u32 destination_holder, u32 count, u32 holder) {
 
 } // namespace
 
-// func_0880A330 with other constants:
+// mRenderControl_construct with other constants:
 GT_FUNCTION(0x0880A24Cu, func_0880A24C, Word, (Game &game, Ptr<mRenderControl> self)) {
     return construct_with_member(game, self);
 }
 
-GT_FUNCTION(0x0880A330u, func_0880A330, Void, (Game &game, Ptr<mRenderControl> self)) {
+GT_FUNCTION(0x0880A330u, mRenderControl_construct, Void, (Game &game, Ptr<mRenderControl> self)) {
     construct_with_member_void(game, self);
 }
 

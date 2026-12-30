@@ -63,7 +63,7 @@ DoubleWord double_operation(Game &game, u32 function, DoubleWord left, DoubleWor
 // 0x08A92114 and 0x0897D534 with their tables) and registers the fourteen descriptors; mode 1 with any other a1 returns
 // 0xFFFF. Mode 0 with 0xFFFF shuts the two objects down (0x08B28DC4 on the second, then a tail call on the first); any
 // other mode returns 0xFFFF (mode out of range: the same, as the branch's delay slot sets v0 either way).
-GT_FUNCTION(0x089E519Cu, func_089E519C, Word, (Game &game, u32 mode, u32 argument_value)) {
+GT_FUNCTION(0x089E519Cu, mIconBox_enlist_class, Word, (Game &game, u32 mode, u32 argument_value)) {
     GT_FRAME(0x80u);
     if (mode == 1u) {
         if (argument_value != 0xFFFFu) return 0xFFFFu;

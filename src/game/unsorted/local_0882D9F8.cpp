@@ -22,7 +22,7 @@ static void update_container(Game &game, u32 out, u32 source, u32 count, u32 ent
     GT_LOCAL(u32, holder, 0u);
     GT_LOCAL(u32, scratch, 4u);
     GT_LOCAL(Object_0881AFA0_1, built, 8u);
-    func_088297A8(game, &scratch, source);
+    mOrganizer_holder_from(game, &scratch, source);
     const u32 first = scratch;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 container = func_088294D0(game, first);

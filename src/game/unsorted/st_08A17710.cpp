@@ -182,7 +182,7 @@ GT_FUNCTION(0x08A1AA6Cu, func_08A1AA6C, Word, (Game &game, Ptr<Object_08A1A8C0> 
 
 // Registers a script object: calls its virtual +0x108 with its name, replaces the weak reference at +0x38 with the value of
 // 0x08A76A94, then registers nine callbacks.
-GT_FUNCTION(0x08A1BCC4u, func_08A1BCC4, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A1BCC4u, mVoucher_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 scratch = frame.at(0u);
     const u32 text = frame.at(4u);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A1BCC4u, func_08A1BCC4, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, text, text_08CAA104, frame.at(1u));
     call_pointer(game, method, {object, text});
     release_string_085(game.rt, game.ctx, word(game, text), scratch);
-    const Ptr<Object_08808D54> context = func_08A76A94(game);
+    const Ptr<Object_08808D54> context = hObject_the_class(game);
     if (context != 0u) gt_core_object_retain_weak(game, context);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08A1BCC4u, func_08A1BCC4, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Constructs the object with vtable 0x08CD0B38: a new member from 0x08B62344(1) at +0x14 and the once-only static
 // descriptor at +0x18.
-GT_FUNCTION(0x08A1C94Cu, func_08A1C94C, Void, (Game &game, Ptr<mUsbPspCommPSP> object)) {
+GT_FUNCTION(0x08A1C94Cu, mUsbPspCommPSP_construct, Void, (Game &game, Ptr<mUsbPspCommPSP> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = methods_08CD0B38;
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08A1C94Cu, func_08A1C94C, Void, (Game &game, Ptr<mUsbPspCommPSP> o
 
 // Registers a script object: calls its virtual +0x108 with its name, replaces the weak reference at +0x38 with the value of
 // 0x08A76A94, then registers twelve callbacks.
-GT_FUNCTION(0x08A1D728u, func_08A1D728, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A1D728u, mSaveDataUtilPSP_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 scratch = frame.at(0u);
     const u32 text = frame.at(4u);
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08A1D728u, func_08A1D728, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, text, text_08CAA370, frame.at(1u));
     call_pointer(game, method, {object, text});
     release_string_085(game.rt, game.ctx, word(game, text), scratch);
-    const Ptr<Object_08808D54> context = func_08A76A94(game);
+    const Ptr<Object_08808D54> context = hObject_the_class(game);
     if (context != 0u) gt_core_object_retain_weak(game, context);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08A1D728u, func_08A1D728, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Constructor of the object with vtable 0x08CD0A28: a 0x60C-byte member at +0x14 and the static descriptor at +0x18.
-GT_FUNCTION(0x08A1EA50u, func_08A1EA50, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A1EA50u, mSaveDataUtilPSP_construct, Void, (Game &game, u32 object)) {
     construct_with_member_085(game.rt, game.ctx, object);
 }
 

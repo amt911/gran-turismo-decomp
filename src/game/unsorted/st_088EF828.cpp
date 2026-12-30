@@ -64,7 +64,7 @@ GT_FUNCTION(0x088F0F24u, func_088F0F24, Void, (Game &game, Ptr<Object_088F0EF4>,
 
 // a0 = object: installs the vtable 0x08CC3B48, calls 0x088F1C98(object), destroys the held member at +0xC through its
 // first virtual slot (passing +8) and clears +8/+0xC, then installs 0x08CBF518 and tail-calls 0x08B64654(object).
-GT_FUNCTION(0x088F1CC0u, func_088F1CC0, Void, (Game &game, Ptr<Object_088F1C40> self)) {
+GT_FUNCTION(0x088F1CC0u, Class_08CC3B48_destroy_and_free, Void, (Game &game, Ptr<Object_088F1C40> self)) {
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});

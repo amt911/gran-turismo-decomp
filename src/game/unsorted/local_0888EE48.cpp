@@ -105,7 +105,7 @@ GT_FUNCTION(0x0888EE48u, func_0888EE48, Word, (Game &game, Ptr<Object_0888EA68> 
     return 1u;
 }
 
-GT_FUNCTION(0x08A2E8CCu, func_08A2E8CC, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A2E8CCu, mPDINetwork_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 make = table->f108;  // the slot, read before the call (its delay slot)
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A2E8CCu, func_08A2E8CC, Word, (Game &game, Ptr<Object_08808D54> 
         if (static_cast<s32>(exchange_and_add(game, made - 4u, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, made - 0xCu);
     }
-    const Ptr<Object_08808D54> holder = func_08A76A94(game);
+    const Ptr<Object_08808D54> holder = hObject_the_class(game);
     if (holder != 0u) gt_core_object_retain_weak(game, holder);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

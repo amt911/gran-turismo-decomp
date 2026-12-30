@@ -90,7 +90,7 @@ GT_FUNCTION(0x08A56F08u, func_08A56F08, Void, (Game &game, Ptr<Object_08A54104_1
 
 // Installs vtable 0x08CD2100, calls the release hook at +0x14 on the pointer at +0x0C when both are set, calls 0x08A5BB5C(self)
 // and tail-calls 0x08A5BC54(self, 0x18, 4). Argument: a0 = self.
-GT_FUNCTION(0x08A57F78u, func_08A57F78, Void, (Game &game, Ptr<Object_08A56018> self)) {
+GT_FUNCTION(0x08A57F78u, Class_08CD2100_destroy_and_free, Void, (Game &game, Ptr<Object_08A56018> self)) {
     {
         GT_FRAME(0x10u);
         const u32 release = self->f14;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08A57F78u, func_08A57F78, Void, (Game &game, Ptr<Object_08A56018> 
 
 // Installs vtable 0x08CB7730, calls 0x08A5B9EC on self+0x18 and self+0x14 and 0x08A780B0 on self, then tail-calls
 // 0x08A5BC54(self, 0x20, 4). Argument: a0 = self.
-GT_FUNCTION(0x08A58054u, func_08A58054, Void, (Game &game, Ptr<Object_08A54104_1> self)) {
+GT_FUNCTION(0x08A58054u, stRecord_destroy_and_free, Void, (Game &game, Ptr<Object_08A54104_1> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08A56CD8_table>(methods_08CB7730);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08A58054u, func_08A58054, Void, (Game &game, Ptr<Object_08A54104_1
 
 // Calls self's virtual +0xD8; if count < limit, returns the word at self+0x1C plus count when set, else the word at +0xC
 // of the object at self+0x18 (checked with 0x08A5BB7C(0x08CAF7A0)) plus count; otherwise 0. Arguments: a0 = self, a1 = count.
-GT_FUNCTION(0x08A580A4u, func_08A580A4, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 count)) {
+GT_FUNCTION(0x08A580A4u, stRecord_byte_address, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 count)) {
     u32 result = 0u;
     {
         GT_FRAME(0x10u);

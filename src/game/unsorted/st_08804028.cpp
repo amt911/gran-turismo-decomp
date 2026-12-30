@@ -80,7 +80,7 @@ GT_FUNCTION(0x0880451Cu, func_0880451C, Word, (Game &game, u32 phase, u32 priori
     if (phase == 1u) {
         return func_08B2AFE0(game, table_08CE141C);
     } else if (phase == 0u) {
-        return func_08B2B020(game, table_08CE141C);
+        return Class_08CDA690_destroy(game, table_08CE141C);
     }
     return 0xFFFFu;
 }
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08805034u, func_08805034, Word, (Game &game, u32 phase, u32 priori
     if (phase == 1u) {
         return func_08ACFA08(game, &g_08CE1F38);
     } else if (phase == 0u) {
-        return func_08ACFCF8(game, &g_08CE1F38);
+        return Class_08CD6B38_destroy(game, &g_08CE1F38);
     }
     return 0xFFFFu;
 }
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08806558u, adhoc_init_0021D8_setRank, Void, (Game &game, u32, u32 
     const u32 object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 index = call_virtual(game, object, 0x3Cu, {object}).v0;
-    func_08A57854(game, &local_0, key);
+    stRecord_holder_from_2(game, &local_0, key);
     Ptr<Object_08806558_entry> entry = local_0;
     if (entry == 0u) gt_core_null_object_check(game);
     Ptr<Object_08806558_record> record = entry->f1C;
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08808690u, func_08808690, Void, (Game &game, u32 result, Ptr<Objec
         func_08A40C14(game, result, &g_08CF6ED8);
         return;
     }
-    func_08A32A94(game, &holder);
+    mXml_new_object(game, &holder);
     const Ptr<Object_08A32350> source = holder;
     u32 item = word(game, frame.at(0x28u));
     if (source == 0u) {
@@ -178,7 +178,7 @@ GT_FUNCTION(0x08808CC8u, func_08808CC8, Word, (Game &game, u32 owner, u32 first,
 
 // Initialises self: sends it the text 0x08C98334 (virtual +0x108), installs a new weakly retained object at +0x38 and
 // registers its handlers.
-GT_FUNCTION(0x0880AFACu, func_0880AFAC, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x0880AFACu, mSpectatorDisplayFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 handler = self->f0->f108;
     String_from_text(game, frame.at(4u), text_08C98334, frame.at(1u));
@@ -188,7 +188,7 @@ GT_FUNCTION(0x0880AFACu, func_0880AFAC, Word, (Game &game, Ptr<Object_08808D54> 
     if (header != &g_08D74FD0 && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, header);
     }
-    const Ptr<Object_08808D54> object = func_08965B18(game);
+    const Ptr<Object_08808D54> object = mWidget_the_class(game);
     if (object != 0u) gt_core_object_retain_weak(game, object);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -202,7 +202,7 @@ GT_FUNCTION(0x0880AFACu, func_0880AFAC, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Constructs self: vtables, a zeroed 28-byte block at +0xE8 and at +0xEC the global at 0x08D75000, which is set up
 // when 0x08B6441C answers non-zero for the guard byte at 0x08D74FF8.
-GT_FUNCTION(0x0880B41Cu, func_0880B41C, Void, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
+GT_FUNCTION(0x0880B41Cu, mSpectatorDisplayFace_construct, Void, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     GT_FRAME(0x10u);
     func_0896BDF8(game, pointer_cast<mWidget>(self));
     self->f0 = methods_08CBA3A0;

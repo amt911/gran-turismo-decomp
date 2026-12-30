@@ -17,7 +17,7 @@ GT_FUNCTION(0x08A82014u, adhoc_init_27E3E4_erase, Word, (Game &game, u32, u32 so
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode == 1u) {
-        func_08A810F4(game, &local_0, source);
+        hMap_holder_from(game, &local_0, source);
         const Ptr<Object_08A80F84> value = local_0;
         if (value == 0u) gt_core_null_object_check(game);
         func_08A81F80(game, value, second);

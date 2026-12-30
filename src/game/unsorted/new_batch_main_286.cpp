@@ -523,7 +523,7 @@ constexpr u32 kNoCodecvt = text_08CB5C90;       // the null-codecvt path runs th
 constexpr u32 kEof = 0xFFFFFFFFu;
 } // namespace filebuf
 
-void func_08C7759C(Runtime &rt, AllegrexContext &ctx) {
+void Filebuf_underflow(Runtime &rt, AllegrexContext &ctx) {
     const u32 self = ctx.gpr[4];
     GuestFrame frame(ctx, 0x30u);
     SavedRegisters saved(rt, ctx, frame, {{16u, 0x10u}, {31u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u},
@@ -728,7 +728,7 @@ void func_08C7759C(Runtime &rt, AllegrexContext &ctx) {
 } // namespace gt::game
 
 #define NEWMAIN251(address, name, kind) GT_DECOMP(address, gt::game::new_batch_main_251::name, gt::ReturnKind::kind)
-NEWMAIN251(0x08C7759Cu, func_08C7759C, Word);
+NEWMAIN251(0x08C7759Cu, Filebuf_underflow, Word);
 
 // ---- from main-session batch 252 (draft c757722ae1a663f2f387838df0df7df3a10626bd) ----
 // New batch, main session 252: five long functions (276-280 instructions) the recompiler emits and nothing had taken, written as

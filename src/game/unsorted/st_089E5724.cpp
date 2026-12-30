@@ -183,7 +183,7 @@ GT_FUNCTION(0x089E6050u, func_089E6050, Void, (Game &game, Ptr<mIconBox> self, P
         GT_LOCAL(u32, holder, 0xCu);
         GT_LOCAL(u32, current, 4u);
         func_089BB6C0(game, pointer_cast<Object_089BB6C0>(&record), key, 0u, 0u);
-        func_08969244(game, address_of(holder), &record);
+        mWidget_holder_from(game, address_of(holder), &record);
         gt_core_holder_destroy(game, &record.f0);
         func_089E5E90(game, self, value, &holder);
         func_089E5D98(game, address_of(current), pointer_cast<Object_089E5D98_1>(self));
@@ -282,7 +282,7 @@ GT_FUNCTION(0x089E7AF4u, func_089E7AF4, Word, (Game &game, Ptr<u32> self, Ptr<Ob
         func_089E5D98(game, address_of(base), pointer_cast<Object_089E5D98_1>(owner));
         const u32 object = held_object_076(game.rt, game.ctx, address_of(base));
         func_08A77444(game, pointer_cast<Object_08A77444>(&name), object);
-        func_08969244(game, address_of(made), &name);
+        mWidget_holder_from(game, address_of(made), &name);
         if (self != address_of(made)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(self), made);
         gt_core_holder_destroy(game, &made);
         gt_core_holder_destroy(game, &name.f0);

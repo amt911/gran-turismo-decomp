@@ -203,7 +203,7 @@ GT_FUNCTION(0x08B0B36Cu, func_08B0B36C, Word, (Game &game, u32 self, u32 key, Pt
                 const u32 length = 0u - unaligned_word(game, record + 4u);
                 const Ptr<Object_0880D054_2> block = static_cast<u32>(gt_libc_memalign(game, 0x10u, length));
                 func_08B26B74(game, &local_0, block, record, 1u);
-                func_08B24DB4(game, &local_0);
+                Class_08CD9648_destroy(game, &local_0);
                 *okay = 1u;
                 if (size != 0u) size->f0 = length;
                 result = block;

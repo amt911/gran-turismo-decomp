@@ -80,11 +80,11 @@ GT_FUNCTION(0x08999FC0u, MScrollBox_getVolumeRatio, Word, (Game &game, u32 targe
     return string_of_float_getter(game, target, object_holder, 0x08999AD4u, 0x089996B8u, text_08CA4598);
 }
 
-GT_FUNCTION(0x089BA2F8u, func_089BA2F8, Word, (Game &game, u32 target, u32 source)) {
+GT_FUNCTION(0x089BA2F8u, mNodeEvent_context, Word, (Game &game, u32 target, u32 source)) {
     return string_of_field(game, target, source, 0x089BA1E4u, 0x1Cu, text_08CA5C04);
 }
 
-GT_FUNCTION(0x089BBDB0u, func_089BBDB0, Word, (Game &game, u32 target, u32 source)) {
+GT_FUNCTION(0x089BBDB0u, mNode_prev, Word, (Game &game, u32 target, u32 source)) {
     return string_of_field(game, target, source, 0x089BB3A8u, 0x50u, text_08CA5CB0);
 }
 

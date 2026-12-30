@@ -78,7 +78,7 @@ GT_FUNCTION(0x08937918u, func_08937918, Word, (Game &game, Ptr<Object_08937918> 
         func_08B0C778(game, file);
         slot->f0 = record->f8;
     }
-    func_08B0C808(game, file);
+    Class_08CD7B80_destroy(game, file);
     return buffer;
 }
 

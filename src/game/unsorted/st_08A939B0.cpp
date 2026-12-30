@@ -128,7 +128,7 @@ GT_FUNCTION(0x08A984F8u, func_08A984F8, Word, (Game &game, u32 self, u32 value, 
 
 // Installs the vtable 0x08CB7108, prepares the vector at self+0x14 with 0x08B856B0(base, size, sp),
 // releases its buffer with 0x08A5BC54(base, byte size, 4) when the base is nonzero, then 0x08A780B0(self).
-GT_FUNCTION(0x08A9893Cu, func_08A9893C, Word, (Game &game, Ptr<hArray> self)) {
+GT_FUNCTION(0x08A9893Cu, hArray_destroy, Word, (Game &game, Ptr<hArray> self)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     const Ptr<Object_089E8408_current> range = address_of(self->f14);

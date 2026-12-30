@@ -66,7 +66,7 @@ GT_FUNCTION(0x08AA5944u, func_08AA5944, Void, (Game &game, Ptr<u32> self)) {
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
     Symbol_from_text(game, &local_0, text_08CB2E2C);
     const Ptr<hModule> block = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, block, &local_0.f0);
+    hModule_construct(game, block, &local_0.f0);
     local_4 = block;
     Holder_copy(game, self, address_of(local_4));
     Symbol_release(game, &local_0.f0);

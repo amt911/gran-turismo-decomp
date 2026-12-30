@@ -61,7 +61,7 @@ using namespace st_089B4E2C;
 
 // Sets up `object`: its virtual +0x108 fills a string that is then dropped, +0x38 takes a new weakly held object,
 // and handlers and two pairs of constant ranges are registered on it.
-GT_FUNCTION(0x089B4E2Cu, func_089B4E2C, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089B4E2Cu, mProgressFace_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x40u);
     const u32 method = object->f0->f108;
     String_from_text(game, frame.at(4u), text_08CA57CC, frame.at(1u));
@@ -69,7 +69,7 @@ GT_FUNCTION(0x089B4E2Cu, func_089B4E2C, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 data = word(game, frame.at(4u));
     release_text_068(game.rt, game.ctx, data, frame.at(0u));
 
-    const Ptr<Object_08808D54> found = func_089DF9E4(game);
+    const Ptr<Object_08808D54> found = mImageFace_the_class(game);
     if (found != 0u) gt_core_object_retain_weak(game, found);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -88,7 +88,7 @@ GT_FUNCTION(0x089B4E2Cu, func_089B4E2C, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Static registration: only for (1, 0xFFFF). Registers two classes and two constant pairs; other arguments do nothing.
-GT_FUNCTION(0x089B5A3Cu, func_089B5A3C, Word, (Game &game, u32 initialize, u32 priority)) {
+GT_FUNCTION(0x089B5A3Cu, mOptionMenu_enlist_class, Word, (Game &game, u32 initialize, u32 priority)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08BFDF00_2, local_0, 0u);
     GT_LOCAL(Object_08BFDF00_2, local_8, 8u);
@@ -156,15 +156,15 @@ GT_FUNCTION(0x089B6344u, func_089B6344, Void, (Game &game, Ptr<Object_08808D54> 
 
 // Key handler (self, input, event): keys 0xFF52/0xFF97 and 0xFF54/0xFF99 step by -1 / +1, keys 0xFF0D and 0xFF1B
 // send virtual +0x108 to an object built for the input. Returns 2, or 0x0896ED94's answer when byte +0x158 is 0.
-GT_FUNCTION(0x089B6408u, func_089B6408, Word, (Game &game, Ptr<Object_0896F9DC> self, Ptr<Object_08809BB0_1> input, Ptr<Object_089B6408_2> event)) {
+GT_FUNCTION(0x089B6408u, mOptionMenu_key_pressed, Word, (Game &game, Ptr<Object_0896F9DC> self, Ptr<Object_08809BB0_1> input, Ptr<Object_089B6408_2> event)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 enabled = u8_at(game, self + 0x158u);
     if (enabled == 0u) {
-        return func_0896ED94(game, pointer_cast<Object_0896ED94>(self), input, event);
+        return mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), input, event);
     }
     const u32 selection = word(game, self + 0x138u);
-    if (func_0896ED94(game, pointer_cast<Object_0896ED94>(self), input, event) == 0u) {
+    if (mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), input, event) == 0u) {
         const u32 key = event->f28;
         if (key == 0xFF52u || key == 0xFF97u) {
             func_089B5E70(game, self, 0xFFFFFFFFu);

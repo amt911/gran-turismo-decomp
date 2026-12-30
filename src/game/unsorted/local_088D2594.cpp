@@ -406,7 +406,7 @@ GT_FUNCTION(0x089C4EFCu, func_089C4EFC, Void, (Game &game, Ptr<Object_089B3448> 
     validate_tree(game, self);
 }
 
-GT_FUNCTION(0x089EFB10u, func_089EFB10, Void, (Game &game, Ptr<mGraphFace> self)) {
+GT_FUNCTION(0x089EFB10u, mGraphFace_construct, Void, (Game &game, Ptr<mGraphFace> self)) {
     construct_with_limits(game, self);
 }
 

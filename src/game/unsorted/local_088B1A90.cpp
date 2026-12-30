@@ -113,12 +113,12 @@ GT_FUNCTION(0x08922DF4u, func_08922DF4, Word, (Game &game, Ptr<Object_08922DF4> 
 }
 
 // Assigns to `self` the value built from the member at +0x14 of `source`; returns `self`.
-GT_FUNCTION(0x08A6D334u, func_08A6D334, Word, (Game &game, Ptr<hString> self, u32 source)) {
+GT_FUNCTION(0x08A6D334u, hString_copy_of_value, Word, (Game &game, Ptr<hString> self, u32 source)) {
     return assign_built(game, self, with_words<StringObject_make>, source + 0x14u);
 }
 
 // Assigns to `self` a boolean object built from the byte at +0x14 of `source`; returns `self`.
-GT_FUNCTION(0x08A97B40u, func_08A97B40, Word, (Game &game, Ptr<hBool> self, Ptr<Object_08A97B40_1> source)) {
+GT_FUNCTION(0x08A97B40u, hBool_copy_of_value, Word, (Game &game, Ptr<hBool> self, Ptr<Object_08A97B40_1> source)) {
     return assign_built(game, self, adhoc_new_bool_object, source->f14 != 0u ? 1u : 0u);
 }
 

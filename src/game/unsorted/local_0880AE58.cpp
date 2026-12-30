@@ -147,7 +147,7 @@ GT_FUNCTION(0x08927AC0u, func_08927AC0, Word, (Game &game, Ptr<Object_0891FC34_3
 }
 
 // func_0886FA90 with other constants:
-GT_FUNCTION(0x08BB9374u, func_08BB9374, Word, (Game &game, Ptr<Object_088F27F0> self)) {
+GT_FUNCTION(0x08BB9374u, Class_08CC3BF8_destroy, Word, (Game &game, Ptr<Object_088F27F0> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC3BF8;
     release_held(game, self, 0x8u);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08BB9374u, func_08BB9374, Word, (Game &game, Ptr<Object_088F27F0> 
     return methods_08CBF518;
 }
 
-GT_FUNCTION(0x08BBB008u, func_08BBB008, Word, (Game &game, Ptr<Object_088F95A8> self)) {
+GT_FUNCTION(0x08BBB008u, Class_08CC3F08_destroy, Word, (Game &game, Ptr<Object_088F95A8> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC3F08;
     release_held(game, self, 0x8u);

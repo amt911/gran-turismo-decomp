@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A5CEB8u, func_08A5CEB8, Void, (Game &game, u32 self, u32 second,
 
 // Destructor: installs the vtable 0x08CD2578, drops the weak reference at +0x10, clears the queue at +0x0C and the base,
 // then tail-calls 0x08A5BC54(self, 0x14, 4).
-GT_FUNCTION(0x08A5D544u, func_08A5D544, Void, (Game &game, Ptr<Object_08A5D544> self)) {
+GT_FUNCTION(0x08A5D544u, Class_08CD2578_destroy_and_free, Void, (Game &game, Ptr<Object_08A5D544> self)) {
     {
         GT_FRAME(0x10u);
         const u32 block = self->f10;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A5DCF8u, func_08A5DCF8, Void, (Game &game, Ptr<u32> out, u32 sou
 
 // Asks the object held at *holder (a2) for a 64-bit value (virtual +0x50), boxes it in a temporary and copies that into
 // out (a0) with 0x08A76ABC. Returns out.
-GT_FUNCTION(0x08A5DF58u, func_08A5DF58, Word, (Game &game, Ptr<hULong> out, u32, Ptr<Object_08A5DF58_2> holder)) {
+GT_FUNCTION(0x08A5DF58u, hULong_converted, Word, (Game &game, Ptr<hULong> out, u32, Ptr<Object_08A5DF58_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 object = holder->f0;
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08A60E5Cu, func_08A60E5C, Void, (Game &game, Ptr<hThreadGroup> sel
 GT_FUNCTION(0x08A60FB0u, adhoc_init_25D310_getCurrent, Word, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A60D90(game, &local_0, source);
+    hThreadGroup_holder_from(game, &local_0, source);
     const Ptr<Object_08A60BF4> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A60BF4_result> found = func_08A60BF4(game, object);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08A60FB0u, adhoc_init_25D310_getCurrent, Word, (Game &game, u32 se
 
 // Destructor: installs the vtable 0x08CD2468, clears the list at +0x18, destroys the holder at +0x14 and tail-calls
 // 0x08A780B0(self).
-GT_FUNCTION(0x08A61280u, func_08A61280, Word, (Game &game, Ptr<hThreadGroup> self)) {
+GT_FUNCTION(0x08A61280u, hThreadGroup_destroy, Word, (Game &game, Ptr<hThreadGroup> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD2468;

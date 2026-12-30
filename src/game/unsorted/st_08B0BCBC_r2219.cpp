@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> 
                     }
                 }
                 if (abort) {
-                    func_08B0C808(game, writer);
+                    Class_08CD7B80_destroy(game, writer);
                     aborted = true;
                     break;
                 }
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> 
                         }
                     }
                 }
-                func_08B0C808(game, writer);
+                Class_08CD7B80_destroy(game, writer);
                 put(game, frame.at(0x4D0u), word(game, frame.at(0x4D0u)) + 1u);
             } while (word(game, frame.at(0x4DCu)) != word(game, frame.at(0x4D0u)));
             result = aborted ? 0u : word(game, frame.at(0x4D4u));
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> 
         gt_libc_free(game, buffer);
         func_08B0C778(game, archive);
     }
-    func_08B0C808(game, archive);
+    Class_08CD7B80_destroy(game, archive);
     return result;
 }
 

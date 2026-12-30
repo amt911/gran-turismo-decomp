@@ -507,7 +507,7 @@ GT_FUNCTION(0x08B764ACu, func_08B764AC, Word, (Game &game, Ptr<Object_08B76150> 
     return find_node_covering(game, target, node, limit);
 }
 
-GT_FUNCTION(0x08BE0238u, func_08BE0238, Void, (Game &game, Ptr<Object_0896147C> self)) {
+GT_FUNCTION(0x08BE0238u, Class_08CC6850_destroy_and_free, Void, (Game &game, Ptr<Object_0896147C> self)) {
     release_shared_members(game, self);
 }
 

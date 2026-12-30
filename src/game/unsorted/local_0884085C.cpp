@@ -52,10 +52,10 @@ GT_FUNCTION(0x0884085Cu, MSpecDB_checkGenericFlag, Void, (Game &game, u32 target
     u32 object = checked_object(game, args);
     call_virtual(game, object, 0xCu, {text, object});
     object = checked_object(game, args + 4u);
-    bool wide = gt_game_isInstanceOf(game, object, func_08A5D70C(game)) != 0u;
+    bool wide = gt_game_isInstanceOf(game, object, hULong_the_class(game)) != 0u;
     if (!wide) {
         object = checked_object(game, args + 4u);
-        wide = gt_game_isInstanceOf(game, object, func_08A82A5C(game)) != 0u;
+        wide = gt_game_isInstanceOf(game, object, hLong_the_class(game)) != 0u;
     }
     object = args->f4;
     const Ptr<u8> characters = word(game, text);
@@ -75,11 +75,11 @@ GT_FUNCTION(0x0884085Cu, MSpecDB_checkGenericFlag, Void, (Game &game, u32 target
 
 // A script property of an object named by source. With count > 0 the value in holder is set (a string or a 64-bit number);
 // otherwise the property is read into a new value object that goes to target.
-GT_FUNCTION(0x08849B8Cu, func_08849B8C, Void, (Game &game, u32 target, u32 source, u32 count, u32 holder)) {
+GT_FUNCTION(0x08849B8Cu, mRaceParameter_course_code, Void, (Game &game, u32 target, u32 source, u32 count, u32 holder)) {
     const bool set = static_cast<s32>(count) > 0;
     GT_FRAME(0x40u);
     const u32 slot = frame.at(set ? 0xCu : 8u);
-    func_08847008(game, slot, source);
+    mRaceParameter_holder_from(game, slot, source);
     const u32 value = word(game, slot);
     if (value == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08861CB0_1> object = func_08846E50(game, value);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08849B8Cu, func_08849B8C, Void, (Game &game, u32 target, u32 sourc
         return;
     }
     u32 argument = checked_object(game, holder);
-    const u32 kind = func_08A6BF34(game);
+    const u32 kind = hString_the_class(game);
     const bool text = gt_game_isInstanceOf(game, argument, kind) != 0u;
     argument = checked_object(game, holder);
     if (text) {

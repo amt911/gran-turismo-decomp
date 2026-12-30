@@ -256,11 +256,11 @@ GT_FUNCTION(0x0894DAD0u, func_0894DAD0, Word, (Game &game, Ptr<World> self, u32 
 }
 
 // Copy from `source`: base copy, then the flag bits 0..3 (+0x110), the name (+0x104) and the children (+0xE8).
-GT_FUNCTION(0x08A013D8u, func_08A013D8, Void, (Game &game, Ptr<Object_08A013D8> self, Ptr<Object_0896E9F4_1> source)) {
+GT_FUNCTION(0x08A013D8u, mComposite_copy_from, Void, (Game &game, Ptr<Object_08A013D8> self, Ptr<Object_0896E9F4_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0880B184_2, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_0896E9F4(game, pointer_cast<Object_08808D54>(self), source);
+    mWidget_copy_from(game, pointer_cast<Object_08808D54>(self), source);
     if (source == 0u) return;
     put(game, self + 272u, (word(game, self + 272u) & ~1u) | (source->fF0.f20 & 1u));
     String_assign(game, address_of(self->f104), source + 260u);
@@ -273,7 +273,7 @@ GT_FUNCTION(0x08A013D8u, func_08A013D8, Void, (Game &game, Ptr<Object_08A013D8> 
     const Ptr<Object_08808D54> count = self->fE8.fC;
     for (Ptr<Object_08808D54> child = source->fF0.f4; child != 0u; child = func_08968E68(game, child)) {
         func_08A77444(game, pointer_cast<Object_08A77444>(&local_0), pointer_cast<Object_08A77444_1>(child));
-        func_08969244(game, address_of(local_4), &local_0);
+        mWidget_holder_from(game, address_of(local_4), &local_0);
         gt_core_holder_destroy(game, &local_0.f0);
         func_089B8C6C(game, address_of(self->fE8), local_4, count);
         gt_core_holder_destroy(game, &local_4);

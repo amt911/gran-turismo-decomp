@@ -24,24 +24,24 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x0882462Cu, func_0882462C, Word, (Game &game)) {
+GT_FUNCTION(0x0882462Cu, mRaceOperator_the_class, Word, (Game &game)) {
     return g_08CE2B34;
 }
 
-GT_FUNCTION(0x08824638u, func_08824638, Word, (Game &game)) {
+GT_FUNCTION(0x08824638u, mRaceOperator_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CE2B34 = result;
     return result;
 }
 
-GT_FUNCTION(0x0882465Cu, func_0882465C, Word, (Game &game)) {
+GT_FUNCTION(0x0882465Cu, mRaceOperator_forget_class, Word, (Game &game)) {
     g_08CE2B34 = 0u;
     return ((data_08CEAB34) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08824668u, func_08824668, Word, (Game &game)) {
-    return func_0882462C(game);
+GT_FUNCTION(0x08824668u, mRaceOperator_holder_class, Word, (Game &game)) {
+    return mRaceOperator_the_class(game);
 }
 
 // func_08886AB0 with other constants:
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08824670u, func_08824670, Word, (Game &game, Ptr<mRaceOperator> se
     return result;
 }
 
-GT_FUNCTION(0x088246C0u, func_088246C0, Void, (Game &game, Ptr<mRaceOperator> self)) {
+GT_FUNCTION(0x088246C0u, mRaceOperator_construct, Void, (Game &game, Ptr<mRaceOperator> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD458;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x088246C0u, func_088246C0, Void, (Game &game, Ptr<mRaceOperator> se
 GT_FUNCTION(0x08824710u, func_08824710, Void, (Game &)) {
 }
 
-GT_FUNCTION(0x08824718u, func_08824718, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08824718u, mRaceOperator_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -104,13 +104,13 @@ GT_FUNCTION(0x08824830u, func_08824830, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_4(game, target, source);
 }
 
-GT_FUNCTION(0x08824838u, func_08824838, Word, (Game &game, Ptr<u32> out, Ptr<Object_08824838_1> source)) {
+GT_FUNCTION(0x08824838u, mRaceOperator_take_or_empty, Word, (Game &game, Ptr<u32> out, Ptr<Object_08824838_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
         return 1u;
     }
-    const u32 type = func_08824668(game);
+    const u32 type = mRaceOperator_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->f0);
         return 1u;
@@ -128,15 +128,15 @@ GT_FUNCTION(0x08824838u, func_08824838, Word, (Game &game, Ptr<u32> out, Ptr<Obj
     return holds;
 }
 
-GT_FUNCTION(0x088248E4u, func_088248E4, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x088248E4u, mRaceOperator_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_08824838(game, out, source);
+    mRaceOperator_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x08824AD0u, MRaceOperator_popSeriesCourseCode, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
-    func_088248E4(game, &sp, source);
+    mRaceOperator_holder_from(game, &sp, source);
     const Ptr<Object_08824AD0_guard> guard = sp;
     if (guard == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885C88C> member = guard->f14;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08824AD0u, MRaceOperator_popSeriesCourseCode, Word, (Game &game, u
 GT_FUNCTION(0x08824B20u, MRaceOperator_writebackAccountParameters, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
-    func_088248E4(game, &sp, source);
+    mRaceOperator_holder_from(game, &sp, source);
     const Ptr<Object_08824B20_guard> guard = sp;
     if (guard == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885C2C8> member = guard->f14;
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08824B20u, MRaceOperator_writebackAccountParameters, Word, (Game &
 GT_FUNCTION(0x08824B70u, MRaceOperator_applyAccountParameters, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
-    func_088248E4(game, &sp, source);
+    mRaceOperator_holder_from(game, &sp, source);
     const Ptr<Object_08824B70_guard> guard = sp;
     if (guard == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885D110> member = guard->f14;
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08824B70u, MRaceOperator_applyAccountParameters, Word, (Game &game
 GT_FUNCTION(0x08824BC0u, MRaceOperator_clearPersonalStatus, Void, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
-    func_088248E4(game, &sp, source);
+    mRaceOperator_holder_from(game, &sp, source);
     const Ptr<Object_08824BC0_guard> guard = sp;
     if (guard == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885BBE8> member = guard->f14;
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08824BC0u, MRaceOperator_clearPersonalStatus, Void, (Game &game, u
 GT_FUNCTION(0x08824C10u, MRaceOperator_returnToPaddock, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
-    func_088248E4(game, &sp, source);
+    mRaceOperator_holder_from(game, &sp, source);
     const Ptr<Object_08824C10_guard> guard = sp;
     if (guard == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885D07C> member = guard->f14;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08824C10u, MRaceOperator_returnToPaddock, Word, (Game &game, u32, 
 GT_FUNCTION(0x08824C60u, MRaceOperator_disableReplay, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
-    func_088248E4(game, &sp, source);
+    mRaceOperator_holder_from(game, &sp, source);
     const Ptr<Object_08824C60_guard> guard = sp;
     if (guard == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885CBA4> member = guard->f14;
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08824C60u, MRaceOperator_disableReplay, Word, (Game &game, u32, u3
 GT_FUNCTION(0x08824D00u, MRaceOperator_clearResource, Void, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
-    func_088248E4(game, &sp, source);
+    mRaceOperator_holder_from(game, &sp, source);
     const Ptr<Object_08824D00_guard> guard = sp;
     if (guard == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885C0D4> member = guard->f14;
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08824D00u, MRaceOperator_clearResource, Void, (Game &game, u32, u3
 GT_FUNCTION(0x08824D50u, MRaceOperator_checkOut, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
-    func_088248E4(game, &sp, source);
+    mRaceOperator_holder_from(game, &sp, source);
     const Ptr<Object_08824D50_guard> guard = sp;
     if (guard == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885C3C8> member = guard->f14;
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08824D50u, MRaceOperator_checkOut, Word, (Game &game, u32, u32 sou
 GT_FUNCTION(0x08824E38u, MRaceOperator_destroyRace, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
-    func_088248E4(game, &sp, source);
+    mRaceOperator_holder_from(game, &sp, source);
     const Ptr<Object_08824E38_guard> guard = sp;
     if (guard == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885C3C8> member = guard->f14;
@@ -232,18 +232,18 @@ GT_FUNCTION(0x08824E38u, MRaceOperator_destroyRace, Word, (Game &game, u32, u32 
     return func_0885C538(game, member);
 }
 
-GT_FUNCTION(0x08824F70u, func_08824F70, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08824F70u, mRaceOperator_new_object, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     const Ptr<mRaceOperator> block = allocate_memory(game, 0x18u, 4u);
-    func_088246C0(game, block);
+    mRaceOperator_construct(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));
 }
 
-GT_FUNCTION(0x08824FC0u, func_08824FC0, Void, (Game &game, Ptr<u32> out)) {
+GT_FUNCTION(0x08824FC0u, mRaceOperator_new_object_2, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     const Ptr<mRaceOperator> object = allocate_memory(game, 0x18u, 0x4u);
-    func_088246C0(game, object);
+    mRaceOperator_construct(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
 }
@@ -253,13 +253,13 @@ GT_FUNCTION(0x08825010u, func_08825010, Word, (Game &game, Ptr<mRaceOperator> se
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x08825020u, func_08825020, Word, (Game &game, Ptr<mRaceOperator> self)) {
+GT_FUNCTION(0x08825020u, mRaceOperator_destroy, Word, (Game &game, Ptr<mRaceOperator> self)) {
     self->f0 = methods_08CBD458;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-// func_08835DA0 with other constants:
-GT_FUNCTION(0x08825030u, func_08825030, Void, (Game &game, Ptr<mRaceOperator> self)) {
+// mRaceSound_destroy_and_free with other constants:
+GT_FUNCTION(0x08825030u, mRaceOperator_destroy_and_free, Void, (Game &game, Ptr<mRaceOperator> self)) {
     self->f0 = methods_08CBD458;
     GuestResult result;
     {
@@ -270,8 +270,8 @@ GT_FUNCTION(0x08825030u, func_08825030, Void, (Game &game, Ptr<mRaceOperator> se
 }
 
 // Registers the script class of the race operator on `self`: stores its class name through virtual method 0x108, keeps a weak
-// reference to the handle of func_08A76A94 at +0x38, then registers its constructor, destructor, methods and properties by name.
-GT_FUNCTION(0x0882506Cu, func_0882506C, Word, (Game &game, Ptr<Object_08808D54> self)) {
+// reference to the handle of hObject_the_class at +0x38, then registers its constructor, destructor, methods and properties by name.
+GT_FUNCTION(0x0882506Cu, mRaceOperator_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     static constexpr u32 methods[][2] = {
         {text_08C99B94, 0x08824E88u}, {text_08C99BA4, 0x08825848u}, {text_08C99BB0, 0x088258D4u}, {text_08C99BBC, 0x08824E38u},
         {text_08C99BC8, 0x08824DA0u}, {text_08C99BD8, 0x08825960u}, {text_08C99BE8, 0x08825AE8u}, {text_08C99BF0, 0x08824D50u},
@@ -304,7 +304,7 @@ GT_FUNCTION(0x0882506Cu, func_0882506C, Word, (Game &game, Ptr<Object_08808D54> 
     if (representation != &g_08D74FD0) {
         if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, representation);
     }
-    const Ptr<Object_08808D54> handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -317,20 +317,20 @@ GT_FUNCTION(0x0882506Cu, func_0882506C, Word, (Game &game, Ptr<Object_08808D54> 
     return last;
 }
 
-GT_FUNCTION(0x08825808u, func_08825808, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x08825808u, mRaceOperator_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_08824FC0(game, &made);
+    mRaceOperator_new_object_2(game, &made);
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
 
-// MRaceOperator_buildRace(this): a holder made by func_088248E4 (gt_core_null_object_check(message) when null); RaceOperator_build_race(the object's +0x14) goes to
+// MRaceOperator_buildRace(this): a holder made by mRaceOperator_holder_from (gt_core_null_object_check(message) when null); RaceOperator_build_race(the object's +0x14) goes to
 // adhoc_new_bool_object(&local, .) whose local is assigned to this and released.
 GT_FUNCTION(0x08825848u, MRaceOperator_buildRace, Void, (Game &game, u32 self, u32 receiver)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
-    (void)func_088248E4(game, &local_4, receiver);
+    (void)mRaceOperator_holder_from(game, &local_4, receiver);
     const Ptr<Object_08825848_object> object = local_4;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const Ptr<Object_0885BD3C> inner = object->f14;
@@ -349,7 +349,7 @@ GT_FUNCTION(0x08825B74u, MRaceOperator_allocateResource, Word, (Game &game, u32 
     GT_FRAME(0x20);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, holder, 4u);
-    func_088248E4(game, &holder, source);
+    mRaceOperator_holder_from(game, &holder, source);
     Ptr<Object_08825B74_object> object = holder;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const Ptr<Object_0885BFE0> field = object->f14;
@@ -360,7 +360,7 @@ GT_FUNCTION(0x08825B74u, MRaceOperator_allocateResource, Word, (Game &game, u32 
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// MRaceOperator_getAccountFixedCarParameterList(out): func_088248E4(sp + 4); u = sp[4] (null: gt_core_null_object_check(D_08C99B4C) first), s4 = u[0x14]; gt_core_holder_destroy(sp + 4); n = func_0885C2B4(s4); ArrayObject_make(sp + 8, n); then for i from 0 while i < n and i < 4 (n <= 0 skips the loop): item = RaceOperator_get_account_fixed_car_parameter(s4, i), ArrayObject_make(sp + 0xC, 2),
+// MRaceOperator_getAccountFixedCarParameterList(out): mRaceOperator_holder_from(sp + 4); u = sp[4] (null: gt_core_null_object_check(D_08C99B4C) first), s4 = u[0x14]; gt_core_holder_destroy(sp + 4); n = func_0885C2B4(s4); ArrayObject_make(sp + 8, n); then for i from 0 while i < n and i < 4 (n <= 0 skips the loop): item = RaceOperator_get_account_fixed_car_parameter(s4, i), ArrayObject_make(sp + 0xC, 2),
 // the destination d = sp[8][0x14] + 4 * i gets func_08857EE4(sp, item, 0), the holder sp copied to d with gt_core_holder_reset(d, sp[0]) unless d is sp, and gt_core_holder_destroy on sp and sp + 0xC. After the loop the holder sp + 8 is copied to `out` with gt_core_holder_reset(out, sp[8]) unless it is `out`, and gt_core_holder_destroy(sp + 8) ends the function.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, then checked against the asm by hand, reading the branch TARGETS): the null check of u (0x08826C90; D_08C99B4C), n <= 0 (0x08826CCC blez), the destination equal to sp (0x08826D2C beq), the loop ending by `i == n` (0x08826CE4 beq) rather than by `i == 4` (0x08826D4C) and `out` equal to sp + 8 (0x08826D54) never occurred.
 GT_FUNCTION(0x08826C50u, MRaceOperator_getAccountFixedCarParameterList, Word, (Game &game, u32 out, u32 source)) {
@@ -369,7 +369,7 @@ GT_FUNCTION(0x08826C50u, MRaceOperator_getAccountFixedCarParameterList, Word, (G
     GT_LOCAL(u32, p4, 4u);
     GT_LOCAL(u32, p8, 8u);
     GT_LOCAL(u32, pC, 0xCu);
-    func_088248E4(game, &p4, source);
+    mRaceOperator_holder_from(game, &p4, source);
     const Ptr<Object_08826C50_unit> unit = p4;
     if (unit == 0u) (void)gt_core_null_object_check(game);
     const Ptr<Object_0885C2B4> list = unit->f14;
@@ -407,7 +407,7 @@ GT_FUNCTION(0x08827200u, MRaceOperator_setTargetDriverParameter, Void, (Game &ga
     GT_LOCAL(u32, cell4, 4u);
     GT_LOCAL(u32, cell8, 8u);
     if (static_cast<s32>(argument_count) >= 3) {
-        func_088248E4(game, &cell8, source);
+        mRaceOperator_holder_from(game, &cell8, source);
         const Ptr<Object_08827200_record> record = cell8;
         if (record == 0u) gt_core_null_object_check(game);
         const u32 len = record->f14;
@@ -422,7 +422,7 @@ GT_FUNCTION(0x08827200u, MRaceOperator_setTargetDriverParameter, Void, (Game &ga
             if (stream2 == 0u) gt_core_null_object_check(game);
             const u32 method2 = stream2->f0->f3C;
             const u32 mid = call_pointer(game, method2, {stream2}).v0;
-            func_0884D660(game, &cell4, table + 8u);
+            mCarDriverParameter_holder_from(game, &cell4, table + 8u);
             const u32 text_cell = cell4;
             if (text_cell == 0u) gt_core_null_object_check(game);
             const Ptr<Object_0885C1D0_3> text = func_0884D3D8(game, text_cell);
@@ -445,7 +445,7 @@ GT_FUNCTION(0x08827AB4u, MRaceOperator_restoreSlotCarParameter, Void, (Game &gam
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, temp, 4u);
-        func_088248E4(game, &temp, source);
+        mRaceOperator_holder_from(game, &temp, source);
         const Ptr<Object_08827AB4_record> record = temp;
         if (record == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0885C2C0> handle = record->f14;
@@ -475,7 +475,7 @@ GT_FUNCTION(0x08827D0Cu, MRaceOperator_getSlotDriverParameter, Void, (Game &game
     const u32 cell8 = frame.at(0x8u);
     GT_LOCAL(u32, cell12, 0xCu);
     if (static_cast<s32>(argument_count) >= 2) {
-        func_088248E4(game, &cell12, source);
+        mRaceOperator_holder_from(game, &cell12, source);
         const Ptr<Object_08827D0C_record> record = cell12;
         if (record == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0885C2C0> owner = record->f14;
@@ -493,7 +493,7 @@ GT_FUNCTION(0x08827D0Cu, MRaceOperator_getSlotDriverParameter, Void, (Game &game
             const u32 m = call_pointer(game, method2, {stream2}).v0;
             const Ptr<Object_0884F2C4_1> hit = RaceOperator_get_account_driver_parameter(game, owner, found, m);
             if (hit != 0u) {
-                func_0884F674(game, cell8, hit);
+                mCarDriverParameter_new_object_for(game, cell8, hit);
                 cell = cell8;
             } else {
                 Holder_make_empty(game, cell4);

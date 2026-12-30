@@ -32,12 +32,12 @@ u32 construct_with_shared_registry(Game &game, u32 self) {
         func_08B28C74(game, sub);
         func_08B1B99C(game, word(game, self + 0x3Cu));
         func_08A12AE0(game, self);
-        func_08ACEF04(game, self + 0x240u);
+        Class_08CD6B28_destroy(game, self + 0x240u);
         func_08B28BE0(game);
-        func_08A19DD4(game, self + 0x178u);
-        func_08A19DD4(game, self + 0x140u);
-        func_08B241A0(game, self + 0xA0u);
-        func_08C15D30(game, self + 0x5Cu);
+        Class_08CD0658_destroy(game, self + 0x178u);
+        Class_08CD0658_destroy(game, self + 0x140u);
+        Class_08CD9600_destroy(game, self + 0xA0u);
+        Class_08CD04A0_destroy(game, self + 0x5Cu);
         func_08B28BE0(game);
     }
     return func_089C16C8(game, self);

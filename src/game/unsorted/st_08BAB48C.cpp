@@ -53,7 +53,7 @@ using namespace st_08BAB48C;
 
 // Destructor of the object in a0: releases its three 0x50-byte records (ending at +0x100), then destroys the member at +0xC
 // through its virtual function 0 (with the word at +8) and leaves the base vtable.
-GT_FUNCTION(0x08BAB48Cu, func_08BAB48C, Word, (Game &game, Ptr<Object_088CE240> self)) {
+GT_FUNCTION(0x08BAB48Cu, Class_08CC1A10_destroy, Word, (Game &game, Ptr<Object_088CE240> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CC1A10;
     if (self + 0x10u != 0u) {
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08BAEF98u, func_08BAEF98, Void, (Game &game, Ptr<Object_08BAEF98> 
 
 // Destructor of the object in a0: lets go of the string at +0x58, the shared pointers at +0x54, +0x4C, +0x3C and +0x2C and
 // the weak pointer at +0x24, stepping down through its three vtables.
-GT_FUNCTION(0x08BB0608u, func_08BB0608, Word, (Game &game, Ptr<Object_088B0418> self)) {
+GT_FUNCTION(0x08BB0608u, Class_08CC2FC0_destroy, Word, (Game &game, Ptr<Object_088B0418> self)) {
     GT_FRAME(0x20u);
     const u32 text = self->f58;
     self->f0 = pointer_cast<Object_08B97770_answer>(methods_08CC2FC0);
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08BB8C5Cu, func_08BB8C5C, Void, (Game &game, Ptr<u32>, Ptr<Object_
 
 // Destructor of the object in a0: destroys the member at +0xC through its virtual function 0 (with the word at +8), leaves
 // the base vtable and ends in 0x08B64654 on the object.
-GT_FUNCTION(0x08BB922Cu, func_08BB922C, Void, (Game &game, Ptr<Object_088F27F0> self)) {
+GT_FUNCTION(0x08BB922Cu, Class_08CC3BF8_destroy_and_free, Void, (Game &game, Ptr<Object_088F27F0> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC3BF8;

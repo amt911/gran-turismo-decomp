@@ -26,7 +26,7 @@ GT_FUNCTION(0x08C79E44u, func_08C79E44, Word, (Game &game, Ptr<Object_08C79E44> 
     const u32 first_offset = word(game, first_table - 0xCu);
     object->f0 = first_table;
     put(game, object + first_offset, first_base);
-    func_08C786B4(game, address_of(object->f4));
+    Filebuf_destroy(game, address_of(object->f4));
 
     const u32 table = source->f4;
     const u32 base = source->f8;
@@ -37,12 +37,12 @@ GT_FUNCTION(0x08C79E44u, func_08C79E44, Word, (Game &game, Ptr<Object_08C79E44> 
 }
 
 // Sets the tables of the object at a0 around the construction of the member at +4, then hands the part at +0xA8 to 0x08B6543C.
-GT_FUNCTION(0x08C79ED8u, func_08C79ED8, Void, (Game &game, Ptr<Object_08C79A90> object)) {
+GT_FUNCTION(0x08C79ED8u, Ofstream_destroy, Void, (Game &game, Ptr<Object_08C79A90> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CDC374;
         object->fA8.f0 = methods_08CDC388;
-        func_08C786B4(game, address_of(object->f4));
+        Filebuf_destroy(game, address_of(object->f4));
 
         const u32 table = g_08CDC35C;
         const u32 base = g_08CDC360;
@@ -66,19 +66,19 @@ GT_FUNCTION(0x08C7A688u, func_08C7A688, Word, (Game &game, Ptr<Object_08C553B0> 
     object->f0 = table;
     put(game, object + offset, base);
     object->f8 = field_24;
-    func_08C786B4(game, address_of(object->fC));
+    Filebuf_destroy(game, address_of(object->fC));
     return func_08C553B0(game, object, address_of(source->f4));
 }
 
 // Sets the three tables of the object at a0, constructs the member at +0xC, runs 0x08C553B0 with the words at 0x08CDC424 and
 // hands the part at +0xB0 to 0x08B6543C.
-GT_FUNCTION(0x08C7A730u, func_08C7A730, Void, (Game &game, Ptr<Object_08C553B0> object)) {
+GT_FUNCTION(0x08C7A730u, Fstream_destroy, Void, (Game &game, Ptr<Object_08C553B0> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CDC454;
         object->fB0.f0 = methods_08CDC47C;
         object->f8 = methods_08CDC468;
-        func_08C786B4(game, address_of(object->fC));
+        Filebuf_destroy(game, address_of(object->fC));
         func_08C553B0(game, object, &g_08CDC424);
         object->fB0.f0 = methods_08CDB088;
     }

@@ -103,11 +103,11 @@ u32 apply_binary(Binary binary, u32 field, u32 value) {
 
 } // namespace
 
-GT_FUNCTION(0x08A3F9D8u, func_08A3F9D8, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A3F9D8u, mGameInputAnalog_channels, Word, (Game &game, u32 holder, u32 source)) {
     return report_value(game, holder, source, 0x08A3F544u, text_08CADA5C, 0x08A85B1Cu, Reported::UnsignedHalf, 0x16u, false);
 }
 
-GT_FUNCTION(0x08A3FA58u, func_08A3FA58, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A3FA58u, mGameInputButton_buttons, Word, (Game &game, u32 holder, u32 source)) {
     return report_value(game, holder, source, 0x08A3F5E4u, text_08CADA70, 0x08A85B1Cu, Reported::UnsignedByte, 0x18u, false);
 }
 

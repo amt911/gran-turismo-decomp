@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A625E8u, func_08A625E8, Void, (Game &game, Ptr<Object_08A625E8> 
 
 // Reads a text from the source in *holder (virtual +0xC into a text slot) and, when it is non-empty, stores its first byte
 // at offset `offset` of the text at self+0x14, making either text unique with 0x08B88FF8 first; releases the read text.
-GT_FUNCTION(0x08A6FD00u, func_08A6FD00, Void, (Game &game, Ptr<hString> self, u32 offset, Ptr<Object_08A6FD00_2> holder)) {
+GT_FUNCTION(0x08A6FD00u, hString_set_element, Void, (Game &game, Ptr<hString> self, u32 offset, Ptr<Object_08A6FD00_2> holder)) {
     GT_FRAME(0x30u);
     Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
     VisibleRegisters visible(game);

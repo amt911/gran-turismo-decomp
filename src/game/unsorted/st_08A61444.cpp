@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A61444u, func_08A61444, Void, (Game &game, Ptr<Object_08A61444> 
 
 // Registration by (selector a0, mode a1): only (1, 0xFFFF) acts, calling 0x08A92114 with the class record and
 // tail-calling 0x08B1A8E4(0x08CFF1FC, 0x08A61614, 0). Otherwise returns v0 = 1 and v1 = a1.
-GT_FUNCTION(0x08A619FCu, func_08A619FC, Word, (Game &game, u32 selector, u32 mode)) {
+GT_FUNCTION(0x08A619FCu, hThread_enlist_class, Word, (Game &game, u32 selector, u32 mode)) {
     {
         GT_FRAME(0x10u);
         if (selector != 1u) return 1u;

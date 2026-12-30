@@ -45,7 +45,7 @@ GT_FUNCTION(0x08A670C0u, func_08A670C0, Void, (Game &game, Ptr<Object_08A67074> 
 
 // Initialises the object (argument 0): formats a text (0x08CB0A24) into the frame slot, passes it to virtual +0x108,
 // releases the text, replaces the handle at +0x38 and registers five name/handler pairs and the four-argument pair 0x08CB0A58.
-GT_FUNCTION(0x08A71844u, func_08A71844, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A71844u, hStreamReader_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A71844u, func_08A71844, Word, (Game &game, Ptr<Object_08808D54> 
         const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) String_free_block(game, header);
     }
-    const Ptr<Object_08808D54> handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A71844u, func_08A71844, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Constructor: formats 0x08CB0AC8 into the buffer at frame+4, calls the object's virtual +0x108 (object, text),
 // sets the +0x38 handle from 0x08A76A94 and registers four name/handler pairs and 0x08B8D51C(object, 0x08CB0AF0, 0x08A724B4, 0).
-GT_FUNCTION(0x08A72364u, func_08A72364, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A72364u, hStream_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A72364u, func_08A72364, Word, (Game &game, Ptr<Object_08808D54> 
         const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) String_free_block(game, header);
     }
-    const Ptr<Object_08808D54> handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);

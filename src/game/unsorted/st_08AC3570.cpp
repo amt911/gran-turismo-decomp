@@ -115,8 +115,8 @@ GT_FUNCTION(0x08AC653Cu, func_08AC653C, Void, (Game &game, Ptr<Object_08AC4ED4> 
         func_08AC5014(game, owner);
         owner->f0 = 0u;
         owner->f4 = 0u;
-        func_08C3CC54(game, address_of(owner->f25C0));
-        func_08AC64FC(game, address_of(owner->f460));
+        Class_08CD6708_destroy(game, address_of(owner->f25C0));
+        Class_08CD6690_destroy(game, address_of(owner->f460));
         func_08B28BE0(game);
     }
     LightMutex_delete_mutex(game, owner + 8u);

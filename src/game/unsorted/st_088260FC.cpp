@@ -114,7 +114,7 @@ GT_FUNCTION(0x08829B94u, MOrganizer_setGameCondition, Void, (Game &game, u32, u3
     GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
     const Ptr<Object_0885EE1C> found = opened_value_303(game.rt, game.ctx, frame.at(4u), context);
-    func_088458D0(game, &local_0, key);
+    mGameCondition_holder_from(game, &local_0, key);
     const Ptr<Object_08845798> object = checked_303(game.rt, game.ctx, local_0, text_08C9A31C);
     const u32 part = func_08845798(game, object);
     func_0885EE1C(game, found, part);
@@ -214,7 +214,7 @@ GT_FUNCTION(0x0882F97Cu, MOrganizer_startRaceRequest, Word, (Game &game, u32 des
         const u32 object = checked_303(game.rt, game.ctx, *holder, text_08C9A2B4);
         index = call_virtual(game, object, 0x3Cu, {object}).v0;
     }
-    func_088297A8(game, &temporary, source);
+    mOrganizer_holder_from(game, &temporary, source);
     const Ptr<Object_0881B068> value = checked_303(game.rt, game.ctx, temporary, text_08C9A2F8);
     const Ptr<Object_0881B068> found = func_088294D0(game, value);
     const Ptr<Object_08865F04_2> target = func_0885EDF8(game, found);
@@ -232,7 +232,7 @@ GT_FUNCTION(0x0882FA68u, MOrganizer_setLoopSessionMode, Void, (Game &game, u32 d
     const u32 object = checked_303(game.rt, game.ctx, *holder, text_08C9A2B4);
     const u32 flag = call_virtual(game, object, 0x30u, {object}).v0;
     GT_LOCAL(u32, temporary, 4u);
-    func_088297A8(game, &temporary, source);
+    mOrganizer_holder_from(game, &temporary, source);
     const Ptr<Object_0881B068> value = checked_303(game.rt, game.ctx, temporary, text_08C9A2F8);
     const Ptr<Object_0881B068> found = func_088294D0(game, value);
     const Ptr<Object_0882FA68_target> target = func_0885EDF8(game, found);

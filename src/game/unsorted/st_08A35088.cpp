@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A357FCu, func_08A357FC, Word, (Game &game, Ptr<mSound> self)) {
 
 // Destructor of `self`, identical to 08A357FC: vtable 0x08CCE588, base destructor 0x08A35114, the holders at +0x1C,
 // +0x18 and +0x14 released, then tail-call 0x08A780B0(self).
-GT_FUNCTION(0x08A35848u, func_08A35848, Word, (Game &game, Ptr<mSound> self)) {
+GT_FUNCTION(0x08A35848u, mSound_destroy, Word, (Game &game, Ptr<mSound> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CCE588;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A3713Cu, func_08A3713C, Void, (Game &game, u32 holder, Ptr<Objec
 
 // Constructor of `self`: 0x08A76ACC initialises the object, vtable 0x08CCB088 is set, 1.0f goes at +0x18 and -1.0f at
 // +0x40, the remaining fields are cleared and the 32 words from +0x50 are zeroed. v0 ends at the last word written.
-GT_FUNCTION(0x08A38A70u, func_08A38A70, Void, (Game &game, Ptr<mProgress> self)) {
+GT_FUNCTION(0x08A38A70u, mProgress_construct, Void, (Game &game, Ptr<mProgress> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CCB088;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A38A70u, func_08A38A70, Void, (Game &game, Ptr<mProgress> self))
 GT_FUNCTION(0x08A39B70u, MPipe_clear, Word, (Game &game, u32, u32 key)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A39AF0(game, &local_0, key);
+    mPipe_holder_from(game, &local_0, key);
     const Ptr<Object_08A39B70_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     gt_libc_page_heap_heap_lock(game, object + 0x124u);

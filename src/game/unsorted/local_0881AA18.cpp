@@ -132,12 +132,12 @@ GT_FUNCTION(0x08AA29ECu, func_08AA29EC, DoubleWord, (Game &game, Ptr<Object_08AA
 }
 
 // Converts the signed halfword at self+0x14 to a soft double and, when it is negative, multiplies it by 7.5.
-GT_FUNCTION(0x08AAFD80u, func_08AAFD80, DoubleWord, (Game &game, Ptr<hUShort> self)) {
+GT_FUNCTION(0x08AAFD80u, hUShort_to_double, DoubleWord, (Game &game, Ptr<hUShort> self)) {
     return convert_scaled(game, s16(self->f14), 0x40F00000u);
 }
 
 // Converts the signed byte at self+0x14 to a soft double and, when it is negative, multiplies it by 3.75.
-GT_FUNCTION(0x08AB1504u, func_08AB1504, DoubleWord, (Game &game, Ptr<hUByte> self)) {
+GT_FUNCTION(0x08AB1504u, hUByte_to_double, DoubleWord, (Game &game, Ptr<hUByte> self)) {
     return convert_scaled(game, s8(self->f14), 0x40700000u);
 }
 

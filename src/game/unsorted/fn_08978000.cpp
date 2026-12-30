@@ -33,18 +33,18 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08978000u, func_08978000, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08978000u, mUpdateContext_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_08977F54(game, out, source);
+    mUpdateContext_take_or_empty(game, out, source);
 }
 
 // 0x08978040: the 0x08CF6ED8 selection, then the assign tail.
-GT_FUNCTION(0x08978040u, func_08978040, Word, (Game &game, Ptr<u32> self, u32 handle)) {
+GT_FUNCTION(0x08978040u, mUpdateContext_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 handle)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, self, &g_08CF6ED8);
     }
-    return func_08977F54(game, self, handle);
+    return mUpdateContext_take_or_empty(game, self, handle);
 }
 
 // 0x0897851C (a0 = self): two intrusive list heads at +0x184 and +0x18C, each initialised by 0x08BEDDC4 and made its own
@@ -114,7 +114,7 @@ GT_FUNCTION(0x089785BCu, func_089785BC, Void, (Game &game, Ptr<Object_089771F4> 
     }
 }
 
-// MUpdateContext_leaveEventLoop(_, a, n, holder): the target func_08978000 makes for a gets the held object's value
+// MUpdateContext_leaveEventLoop(_, a, n, holder): the target mUpdateContext_holder_from makes for a gets the held object's value
 // (virtual +0x3C, or -1 for n <= 0) through func_089785BC.
 GT_FUNCTION(0x089786D0u, MUpdateContext_leaveEventLoop, Void, (Game &game, u32, u32 a, u32 n, Ptr<Object_089786D0_3> holder)) {
     GT_FRAME(0x20u);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x089786D0u, MUpdateContext_leaveEventLoop, Void, (Game &game, u32, 
         if (held == 0u) (void)gt_core_null_object_check(game);
         value = call_pointer(game, held->f0->f3C, {held}).v0;
     }
-    (void)func_08978000(game, &local_0, a);
+    (void)mUpdateContext_holder_from(game, &local_0, a);
     const Ptr<Object_089771F4> target = local_0;
     if (target == 0u) (void)gt_core_null_object_check(game);
     (void)func_089785BC(game, target, value);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x089788CCu, func_089788CC, Void, (Game &game, Ptr<Object_089788CC> 
 // first), the lists at +0x18C / +0x184 with 0x08BEDDC4, the buffer at +0x74 (end at +0x84, size rounded to words) freed with
 // 0x08A5BC54, then 0x08B28BE0(+0x48), 0x08B28DC4(+0x20), 0x08BEDD64(+0x18), 0x08A780B0(this) and a tail call
 // 0x08A5BC54(this, 0x210, 4).
-GT_FUNCTION(0x08978C74u, func_08978C74, Void, (Game &game, Ptr<mUpdateContext> self)) {
+GT_FUNCTION(0x08978C74u, mUpdateContext_destroy_and_free, Void, (Game &game, Ptr<mUpdateContext> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08977674_0>(methods_08CBB740);
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08978C74u, func_08978C74, Void, (Game &game, Ptr<mUpdateContext> s
 }
 
 // Assigns the word at `source` to `holder` unless `skip` is set or both are the same.
-GT_FUNCTION(0x08979154u, func_08979154, Void, (Game &game, u32 holder, Ptr<Object_08979154_1> source, u32 skip)) {
+GT_FUNCTION(0x08979154u, mUpdateContext_device, Void, (Game &game, u32 holder, Ptr<Object_08979154_1> source, u32 skip)) {
     if (skip == 0u && holder != source) gt_core_holder_reset(game, holder, source->f0);
 }
 
@@ -246,7 +246,7 @@ GT_FUNCTION(0x089798C0u, func_089798C0, Void, (Game &game, u32 object, u32 index
 GT_FUNCTION(0x08979A20u, MUpdateContext_clearTickCallback, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08978000(game, &local_0, source);
+    mUpdateContext_holder_from(game, &local_0, source);
     const Ptr<Object_089771F4> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_0897999C(game, object);
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08979A20u, MUpdateContext_clearTickCallback, Word, (Game &game, u3
 
 // Script class setup of `self`: asks it (virtual +0x108) for the class of a given name, keeps a weak reference to that class
 // at +0x38 and registers the class's attributes and methods by name.
-GT_FUNCTION(0x08979D50u, func_08979D50, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08979D50u, mUpdateContext_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     struct Binding {
         u32 name;
         u32 handler;
@@ -273,7 +273,7 @@ GT_FUNCTION(0x08979D50u, func_08979D50, Word, (Game &game, Ptr<Object_08808D54> 
         if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
     }
 
-    const Ptr<Object_08808D54> found = func_08A76A94(game);
+    const Ptr<Object_08808D54> found = hObject_the_class(game);
     if (found != 0u) gt_core_object_retain_weak(game, found);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -337,7 +337,7 @@ GT_FUNCTION(0x0897A244u, MUpdateContext_translate, Void, (Game &game, u32 out, u
     };
     if (type == 2) {
         GT_LOCAL(u32, holder, 0x20u);
-        func_089A354C(game, address_of(holder), address_of(arguments->f0));
+        mRootWindow_holder_from(game, address_of(holder), address_of(arguments->f0));
         const Ptr<Object_08968668> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089B3448> table = func_089BD608(game, object);
@@ -364,7 +364,7 @@ GT_FUNCTION(0x0897A244u, MUpdateContext_translate, Void, (Game &game, u32 out, u
     } else if (type < 3) {
     } else {
         GT_LOCAL(u32, holder, 0x10u);
-        func_08969244(game, address_of(holder), address_of(arguments->f0));
+        mWidget_holder_from(game, address_of(holder), address_of(arguments->f0));
         const Ptr<Object_08968668> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0897A244_table> table = func_089BD608(game, object);
@@ -509,7 +509,7 @@ GT_FUNCTION(0x0897BC08u, func_0897BC08, Void, (Game &game, Ptr<Object_089771F4> 
     const Ptr<Object_0897BC08_end_bit> end_bit = address_of(stack->fC);   // +0xC
     const Ptr<Object_0897BC08_limit> limit = address_of(stack->f10);    // +0x10
 
-    u32 state = func_089D5B30(game);
+    u32 state = mKeyEvent_the_class(game);
     func_0897BB18(game, self, state);
 
     const Ptr<u32> old_end = end_word->f0;
@@ -640,7 +640,7 @@ GT_FUNCTION(0x0897BC08u, func_0897BC08, Void, (Game &game, Ptr<Object_089771F4> 
         end_bit->f0 = 0x1Fu;
         end_word->f0 = word_pointer - 4u;
     }
-    state = func_089D5B30(game);
+    state = mKeyEvent_the_class(game);
     func_0897BB18(game, self, state);
     const Ptr<u32> end_now = end_word->f0;
     const Ptr<Object_0897BC08_begin_now> begin_now = begin_word->f0;

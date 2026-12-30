@@ -131,7 +131,7 @@ GT_FUNCTION(0x08C194B8u, func_08C194B8, Void, (Game &game, u32, u32 source, s32 
     const u32 function = holder->f0;
     const u32 adjustment = holder->f4;
     if (count <= 0) return;
-    func_08A23C8C(game, &outer, source);
+    mEngineSound_holder_from(game, &outer, source);
     const u32 base = outer;
     const Ptr<Object_08C194B8_self> self = base + static_cast<u32>(signed_of(adjustment) >> 1);
     u32 target = function;

@@ -27,18 +27,18 @@ GT_FUNCTION(0x08A0761Cu, func_08A0761C, Word, (Game &game, Ptr<Object_08A0761C> 
 
 // self: if the object returned by 0x08C12FF8 has a non-zero field at +0x14, return;
 // otherwise tail-call 0x0896BA38(self).
-GT_FUNCTION(0x08A08EF8u, func_08A08EF8, Word, (Game &game, Ptr<Object_089E1F4C> self)) {
+GT_FUNCTION(0x08A08EF8u, mColorFace_property_map, Word, (Game &game, Ptr<Object_089E1F4C> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A08EF8_object> object = func_08C12FF8(game);
         if (object->f14 != 0u) return object;
     }
-    return func_0896BA38(game, pointer_cast<mNode>(self));
+    return mWidget_property_map(game, pointer_cast<mNode>(self));
 }
 
 // Tail-calls 0x08A08F7C with the object stored at global 0x08CF5E44.
-GT_FUNCTION(0x08A09268u, func_08A09268, Word, (Game &game)) {
-    return func_08A08F7C(game, g_08CF5E44);
+GT_FUNCTION(0x08A09268u, mColorFace_fill_class, Word, (Game &game)) {
+    return mColorFace_register_members(game, g_08CF5E44);
 }
 
 // self: stores 1.0f at self+0, +4, +8, +0xC and -1 at self+0x10, then jumps to 0x08A0B09C.
@@ -62,33 +62,33 @@ GT_FUNCTION(0x08A0B0F0u, func_08A0B0F0, Void, (Game &game, Ptr<Object_08A0B050> 
 }
 
 // Tail-calls 0x08A0BADC(1, 0xFFFF).
-GT_FUNCTION(0x08A0BB2Cu, func_08A0BB2C, Word, (Game &game)) {
-    return func_08A0BADC(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A0BB2Cu, mCancelEvent_enlist_at_start, Word, (Game &game)) {
+    return mCancelEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08A0BF5C with the object stored at global 0x08CF5FD8.
-GT_FUNCTION(0x08A0C054u, func_08A0C054, Word, (Game &game)) {
-    return func_08A0BF5C(game, g_08CF5FD8);
+GT_FUNCTION(0x08A0C054u, mCancelEvent_fill_class, Word, (Game &game)) {
+    return mCancelEvent_register_members(game, g_08CF5FD8);
 }
 
 // Tail-calls 0x08A0C124(1, 0xFFFF).
-GT_FUNCTION(0x08A0C174u, func_08A0C174, Word, (Game &game)) {
-    return func_08A0C124(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A0C174u, mButtonReleaseEvent_enlist_at_start, Word, (Game &game)) {
+    return mButtonReleaseEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08A0C338 with the object stored at global 0x08CF5FF4.
-GT_FUNCTION(0x08A0C418u, func_08A0C418, Word, (Game &game)) {
-    return func_08A0C338(game, g_08CF5FF4);
+GT_FUNCTION(0x08A0C418u, mButtonReleaseEvent_fill_class, Word, (Game &game)) {
+    return mButtonReleaseEvent_register_members(game, g_08CF5FF4);
 }
 
 // Tail-calls 0x08A0C580(1, 0xFFFF).
-GT_FUNCTION(0x08A0C5D0u, func_08A0C5D0, Word, (Game &game)) {
-    return func_08A0C580(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A0C5D0u, mButtonPressEvent_enlist_at_start, Word, (Game &game)) {
+    return mButtonPressEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08A0C794 with the object stored at global 0x08CF6010.
-GT_FUNCTION(0x08A0C874u, func_08A0C874, Word, (Game &game)) {
-    return func_08A0C794(game, g_08CF6010);
+GT_FUNCTION(0x08A0C874u, mButtonPressEvent_fill_class, Word, (Game &game)) {
+    return mButtonPressEvent_register_members(game, g_08CF6010);
 }
 
 } // namespace gt::game

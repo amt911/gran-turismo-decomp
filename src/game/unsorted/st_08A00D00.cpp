@@ -31,7 +31,7 @@ GT_FUNCTION(0x08A1F174u, MAX_LAPTIME1000_DeleteTextureSet, Void, (Game &game, u3
     if (argc <= 0) return;
     const u32 value = args->f0;
     if (value == 0u) gt_core_null_object_check(game);
-    const u32 type = func_08A80ED0(game);
+    const u32 type = hMap_the_class(game);
     if (gt_game_isInstanceOf(game, value, type) == 0u) return;
     func_08A6BA34(game, address_of(record), args);
     if (func_08A6BE64(game, &record, text_08CAA624) == 0u) {

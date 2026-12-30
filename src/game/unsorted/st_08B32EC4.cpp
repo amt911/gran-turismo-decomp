@@ -46,7 +46,7 @@ GT_FUNCTION(0x08B33328u, func_08B33328, Void, (Game &game, u32 kind, u32 value))
                 GT_FRAME(0x10u);
                 func_08B34DA0(game);
             }
-            func_08C19DB8(game, &g_08D691F0);
+            Class_08CD0E30_destroy(game, &g_08D691F0);
             return;
         }
     }

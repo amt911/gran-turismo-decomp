@@ -23,7 +23,7 @@ using namespace st_08AA2244;
 // argument 1 (container, +0x18/+0x1C) and argument 2 (pointer to an object; argument 0 unused): takes the word at +0x1C
 // or, when zero, the object at +0x18 (assert 0x08CB31E0 when null) and its +0xC word as the destination; when *pointer is
 // non-null stores its virtual +0x48 halfword there. v0 holds the destination, or the virtual call's result.
-GT_FUNCTION(0x08AABDA4u, func_08AABDA4, Void, (Game &game, Ptr<stUShort>, Ptr<Object_08AABDA4_1> container, Ptr<Object_08AABDA4_2> pointer)) {
+GT_FUNCTION(0x08AABDA4u, stUShort_set_value, Void, (Game &game, Ptr<stUShort>, Ptr<Object_08AABDA4_1> container, Ptr<Object_08AABDA4_2> pointer)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     Ptr<u16> dest = container->f1C;

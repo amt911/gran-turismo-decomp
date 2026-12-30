@@ -27,26 +27,26 @@ GT_FUNCTION(0x0881C240u, func_0881C240, Word, (Game &game, u32 self, Ptr<Object_
     return self;
 }
 
-GT_FUNCTION(0x0881CCE4u, func_0881CCE4, Void, (Game &game, Ptr<u32> out)) {
+GT_FUNCTION(0x0881CCE4u, mCarCollection_new_object, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0881CAEC> object = allocate_memory(game, 0x1Cu, 0x4u);
-    func_0881CBE8(game, object);
+    mCarCollection_construct(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
 }
 
-GT_FUNCTION(0x0881CD34u, func_0881CD34, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x0881CD34u, mCarCollection_new_object_2, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0881CAEC> block = allocate_memory(game, 0x1Cu, 4u);
-    func_0881CBE8(game, block);
+    mCarCollection_construct(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));
 }
 
-GT_FUNCTION(0x0881CD84u, func_0881CD84, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x0881CD84u, mCarCollection_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_0881CCE4(game, &made);
+    mCarCollection_new_object(game, &made);
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
@@ -63,7 +63,7 @@ GT_FUNCTION(0x0881D2ECu, MCarCollection_setFlg, Word, (Game &game, u32 destinati
     GT_LOCAL(Object_0881BF5C_3, local_10, 0x10u);
     if (count < 3) return count < 3 ? 1u : 0u;
     GT_LOCAL(u32, holder, 4u);
-    func_0881BD98(game, &holder, source);
+    mCarCollection_holder_from(game, &holder, source);
     const Ptr<Object_0881B068> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> handle = func_0881B068(game, object);
@@ -85,12 +85,12 @@ GT_FUNCTION(0x0881D2ECu, MCarCollection_setFlg, Word, (Game &game, u32 destinati
     return func_0881AA10(game, handle, static_cast<u32>(count), first_output, second_output);
 }
 
-// MCarCollection_getNewlyGainedCars(this) — like car_collection::MCarCollection_getMyAllCarCount (0x0881D7F0): a holder made by func_0881BD98 (gt_core_null_object_check(message) when null), v = func_0881B068(object),
+// MCarCollection_getNewlyGainedCars(this) — like car_collection::MCarCollection_getMyAllCarCount (0x0881D7F0): a holder made by mCarCollection_holder_from (gt_core_null_object_check(message) when null), v = func_0881B068(object),
 // released; a local from func_0881DB64(&local, v) assigned to this and released.
 GT_FUNCTION(0x0881DCA8u, MCarCollection_getNewlyGainedCars, Void, (Game &game, u32 self, u32 receiver)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
-    (void)func_0881BD98(game, &local_4, receiver);
+    (void)mCarCollection_holder_from(game, &local_4, receiver);
     const Ptr<Object_0881B068> object = local_4;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const Ptr<Object_0881ACB0> value = func_0881B068(game, object);
@@ -115,13 +115,13 @@ GT_FUNCTION(0x0881E35Cu, MCarCollection_addFrom, Void, (Game &game, u32 owner, u
     GT_LOCAL(u32, slot_a, 8u);
     GT_LOCAL(u32, slot_b, 4u);
 
-    func_0881BD98(game, &slot_a, source);
+    mCarCollection_holder_from(game, &slot_a, source);
     const Ptr<Object_0881B068> first = slot_a;
     if (first == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> first_value = func_0881B068(game, first);
     gt_core_holder_destroy(game, &slot_a);
 
-    func_0881BD98(game, &slot_b, arg3);
+    mCarCollection_holder_from(game, &slot_b, arg3);
     const Ptr<Object_0881B068> second = slot_b;
     if (second == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> second_value = func_0881B068(game, second);
@@ -138,7 +138,7 @@ GT_FUNCTION(0x0881ECECu, MCarCollection_getFavoriteSize, Word, (Game &game, u32 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 4u);
     GT_LOCAL(u32, result, 0u);
-    (void)func_0881BD98(game, &holder, source);
+    (void)mCarCollection_holder_from(game, &holder, source);
     const Ptr<Object_0881B068> object = holder;
     if (object == 0u) (void)gt_core_null_object_check(game);
     func_0881B068(game, object);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x0881ED80u, MCarCollection_getCarCountFavorite, Word, (Game &game, 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 4u);
     GT_LOCAL(u32, result, 0u);
-    (void)func_0881BD98(game, &holder, source);
+    (void)mCarCollection_holder_from(game, &holder, source);
     const Ptr<Object_0881B068> object = holder;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 core = func_0881B068(game, object);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x0881EF0Cu, MCarCollection_serializeForTransferring, Word, (Game &g
     GT_FRAME(0x20u);
     GT_LOCAL(u32, handle, 0u);
     GT_LOCAL(u32, record, 4u);
-    func_0881BD98(game, &handle, source);
+    mCarCollection_holder_from(game, &handle, source);
     const Ptr<Object_0881B068> object = handle;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881AA7C> resolved = func_0881B068(game, object);
@@ -193,7 +193,7 @@ GT_FUNCTION(0x0881F048u, MCarCollection_getMyCarCountEachMaker, Word, (Game &gam
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0881C89C, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    func_0881BD98(game, &temporary, source);
+    mCarCollection_holder_from(game, &temporary, source);
     const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881C89C_1> converted = func_0881B068(game, object);
@@ -205,11 +205,11 @@ GT_FUNCTION(0x0881F048u, MCarCollection_getMyCarCountEachMaker, Word, (Game &gam
 
 // Accessor of a two-word attribute of the object held by `source`. With a positive count, asks `holder`'s object (virtual 0x50) for the
 // value and stores it at +0x18/+0x1C; otherwise builds a long from those two words and leaves it in `out`.
-GT_FUNCTION(0x0881F0D8u, func_0881F0D8, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_0881F0D8_3> holder)) {
+GT_FUNCTION(0x0881F0D8u, mCarCollection_money, Word, (Game &game, u32 out, u32 source, u32 count, Ptr<Object_0881F0D8_3> holder)) {
     GT_FRAME(0x30u);
     if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_0881BD98(game, &handle, source);
+        mCarCollection_holder_from(game, &handle, source);
         const Ptr<Object_0881B068> owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881F0D8_object> object = func_0881B068(game, owner);
@@ -222,7 +222,7 @@ GT_FUNCTION(0x0881F0D8u, func_0881F0D8, Word, (Game &game, u32 out, u32 source, 
         return value.v0;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_0881BD98(game, &handle, source);
+    mCarCollection_holder_from(game, &handle, source);
     const Ptr<Object_0881B068> owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881F0D8_object_v2> object = func_0881B068(game, owner);
@@ -237,11 +237,11 @@ GT_FUNCTION(0x0881F0D8u, func_0881F0D8, Word, (Game &game, u32 out, u32 source, 
 // 0x0881F1DC (a0 = the text, count = 0 to read and > 0 to write, a3 = a pointer to the holder of the object, field +0x20).
 // Written out here rather than through `member_accessor`, which the sibling accessors share: this one's calls pass $source
 // on as the previous callee left it.
-GT_FUNCTION(0x0881F1DCu, func_0881F1DC, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_0881F1DC_3> holder)) {
+GT_FUNCTION(0x0881F1DCu, mCarCollection_days, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_0881F1DC_3> holder)) {
     GT_FRAME(0x30u);
     if (static_cast<s32>(count) > 0) {
         const u32 handle = frame.at(0u) + 8u;
-        func_0881BD98(game, handle, source);
+        mCarCollection_holder_from(game, handle, source);
         const Ptr<Object_0881B068> owner = word(game, handle);
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881F1DC_object> object = func_0881B068(game, owner);
@@ -254,7 +254,7 @@ GT_FUNCTION(0x0881F1DCu, func_0881F1DC, Word, (Game &game, u32 text, u32 source,
         return value;
     }
     const u32 handle = frame.at(0u) + 4u;
-    func_0881BD98(game, handle, source);
+    mCarCollection_holder_from(game, handle, source);
     const Ptr<Object_0881B068> owner = word(game, handle);
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881F1DC_object_v2> object = func_0881B068(game, owner);
@@ -272,11 +272,11 @@ GT_FUNCTION(0x0881F1DCu, func_0881F1DC, Word, (Game &game, u32 text, u32 source,
 // back), and the exit's v0 / v1 / f0 are the last callee's. In the read path the `beq`'s delay slot (0881F3A4) loads
 // source = word(sp) before either outcome, so the fall-through's final 0x08A5B9EC (0881F3B0) sees that word; on the taken
 // path 0x08A5BAD8 (0881F3A8) runs in between and the final call sees its source instead.
-GT_FUNCTION(0x0881F2D8u, func_0881F2D8, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_0881F2D8_3> holder)) {
+GT_FUNCTION(0x0881F2D8u, mCarCollection_give_car_num, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_0881F2D8_3> holder)) {
     GT_FRAME(0x30u);
     if (static_cast<s32>(count) > 0) {
         const u32 handle = frame.at(0u) + 8u;
-        func_0881BD98(game, handle, source);
+        mCarCollection_holder_from(game, handle, source);
         const Ptr<Object_0881B068> owner = word(game, handle);
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881F2D8_object> object = func_0881B068(game, owner);  // s1 = its v0, in the next call's delay slot
@@ -291,7 +291,7 @@ GT_FUNCTION(0x0881F2D8u, func_0881F2D8, Word, (Game &game, u32 text, u32 source,
         return value;
     }
     const u32 handle = frame.at(0u) + 4u;
-    func_0881BD98(game, handle, source);
+    mCarCollection_holder_from(game, handle, source);
     const Ptr<Object_0881B068> owner = word(game, handle);
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881F2D8_object_v2> object = func_0881B068(game, owner);
@@ -304,7 +304,7 @@ GT_FUNCTION(0x0881F2D8u, func_0881F2D8, Word, (Game &game, u32 text, u32 source,
 
 // MCarCollection_getListupCount(target, key, count, args): with x = args->+0's and y = args->+4's virtual slot 0x30 (0 when count is below 1
 // / 2; gt_core_null_object_check(0x08C98EFC) first for a null object) and r = func_0881B068(w) for the word w of the value object
-// func_0881BD98(temp, key) fills (gt_core_null_object_check(0x08C98F48) when 0; destroyed after): adhoc_new_integer_object(temp,
+// mCarCollection_holder_from(temp, key) fills (gt_core_null_object_check(0x08C98F48) when 0; destroyed after): adhoc_new_integer_object(temp,
 // func_0881F5CC(r, 0, x, y)) builds a value object that goes to target.
 GT_FUNCTION(0x0881F8A8u, MCarCollection_getListupCount, Word, (Game &game, u32 target, u32 key, u32 count, Ptr<Object_0881F8A8_3> args)) {
     GT_FRAME(0x30u);
@@ -316,7 +316,7 @@ GT_FUNCTION(0x0881F8A8u, MCarCollection_getListupCount, Word, (Game &game, u32 t
     const u32 first = signed_of(count) > 0 ? slot(args) : 0u;
     const u32 second = signed_of(count) < 2 ? 0u : slot(args + 4u);
     GT_LOCAL(u32, source, 4u);
-    func_0881BD98(game, &source, key);
+    mCarCollection_holder_from(game, &source, key);
     const Ptr<Object_0881B068> value = source;
     if (value == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881F5CC> found = func_0881B068(game, value);

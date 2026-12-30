@@ -28,7 +28,7 @@ GT_FUNCTION(0x0882C07Cu, MOrganizer_getPilotInVehicle, Void, (Game &game, u32, u
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {
-        func_088297A8(game, &local_0, source);
+        mOrganizer_holder_from(game, &local_0, source);
         Ptr<Object_0881B068> handle = local_0;
         if (handle == 0u) gt_core_null_object_check(game);
         handle = func_088294D0(game, handle);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x0882C07Cu, MOrganizer_getPilotInVehicle, Void, (Game &game, u32, u
 
 // 0x0882C234 (a0 = object): stores the vtable at +0, clears +0x14, releases the shared pointer at +0x1C (its vtable's
 // first entry, given the word at +0x18) and clears both, calls 0x08A2A4B0, then tail-calls 0x08A5BC54(object, 0x20, 4).
-GT_FUNCTION(0x0882C234u, func_0882C234, Void, (Game &game, Ptr<mOrganizer> self)) {
+GT_FUNCTION(0x0882C234u, mOrganizer_destroy_and_free, Void, (Game &game, Ptr<mOrganizer> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBBBC0;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x0882D3E4u, MOrganizer_loadSoundEffect, Void, (Game &game, u32, u32
     const Ptr<Object_0882D3E4_table> table = object->f0;
     const u32 method = table->fC;
     call_address(game, method, {frame.at(0x8u), object});
-    func_088297A8(game, &local_4, key);
+    mOrganizer_holder_from(game, &local_4, key);
     const Ptr<Object_0881B068> found = local_4;
     if (found == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885F43C> target = func_088294D0(game, found);
@@ -90,26 +90,26 @@ GT_FUNCTION(0x0882D3E4u, MOrganizer_loadSoundEffect, Void, (Game &game, u32, u32
     }
 }
 
-GT_FUNCTION(0x0882D918u, func_0882D918, Void, (Game &game, u32 out)) {
+GT_FUNCTION(0x0882D918u, mOrganizer_new_object, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     const Ptr<mOrganizer> object = allocate_memory(game, 0x20u, 0x4u);
-    func_0882D838(game, object);
+    mOrganizer_construct(game, object);
     put(game, frame.at(0u), object);
     func_08A2A218(game, out, frame.at(0u));
 }
 
-GT_FUNCTION(0x0882D968u, func_0882D968, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x0882D968u, mOrganizer_new_object_2, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     const Ptr<mOrganizer> block = allocate_memory(game, 0x20u, 4u);
-    func_0882D838(game, block);
+    mOrganizer_construct(game, block);
     put(game, frame.at(0u), block);
     return func_08A2A218(game, self, frame.at(0u));
 }
 
-GT_FUNCTION(0x0882D9B8u, func_0882D9B8, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x0882D9B8u, mOrganizer_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_0882D918(game, address_of(made));
+    mOrganizer_new_object(game, address_of(made));
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
@@ -122,7 +122,7 @@ GT_FUNCTION(0x0882E8B0u, MOrganizer_getCamearMeterDispMode, Word, (Game &game, u
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    func_088297A8(game, &local_8, source);
+    mOrganizer_holder_from(game, &local_8, source);
     const Ptr<Object_0881B068> first = local_8;
     if (first == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885E710> reduced = func_088294D0(game, first);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x0882E8B0u, MOrganizer_getCamearMeterDispMode, Word, (Game &game, u
 GT_FUNCTION(0x0882E98Cu, MOrganizer_getCamearType, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
-    func_088297A8(game, temporary, source);
+    mOrganizer_holder_from(game, temporary, source);
     const Ptr<Object_0881B068> handle = word(game, temporary);
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885E710> inner = func_088294D0(game, handle);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x0882EA2Cu, MOrganizer_getOverRideMipMapLv, Word, (Game &game, u32 
 }
 
 // MOrganizer_getVehicleTripKm(target, key, count, args): nothing when count < 0. With i = args->+0's virtual slot 0x3C and r the record
-// func_088294D0(w) of the value object func_088297A8(temp, key) fills (destroyed after; gt_core_null_object_check(0x08C9A2F8) for a
+// func_088294D0(w) of the value object mOrganizer_holder_from(temp, key) fills (destroyed after; gt_core_null_object_check(0x08C9A2F8) for a
 // zero word), o = func_088DCD28(func_0885EDF8(r), i): f = -1.0 when o is 0, else o's virtual slot 0x28(o, count >= 2 ?
 // args->+4's slot 0x3C : -1) (gt_core_null_object_check(0x08C9A2B4) first for a null argument object); adhoc_new_float_object(temp; f12 = f)
 // builds a value object that goes to target.
@@ -184,7 +184,7 @@ GT_FUNCTION(0x0882F04Cu, MOrganizer_getVehicleTripKm, Void, (Game &game, u32 tar
     };
     const u32 index = slot(args);
     GT_LOCAL(u32, source, 4u);
-    func_088297A8(game, &source, key);
+    mOrganizer_holder_from(game, &source, key);
     const Ptr<Object_0881B068> value = source;
     if (value == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B068> record = func_088294D0(game, value);
@@ -205,7 +205,7 @@ GT_FUNCTION(0x0882F04Cu, MOrganizer_getVehicleTripKm, Void, (Game &game, u32 tar
     }
 }
 
-// 0x0882F5C0 (a0 = destination): func_088297A8(sp + 4) fills a holder (reported through
+// 0x0882F5C0 (a0 = destination): mOrganizer_holder_from(sp + 4) fills a holder (reported through
 // gt_core_null_object_check(0x08C9A2F8) when null), func_088294D0 turns it into an object that is released (gt_core_holder_destroy)
 // right away; func_0885E9D8(object) answers a 64-bit value whose (-1, -1) leaves v0 = -1, else it is asked
 // again and adhoc_new_long_object(sp, -1, low, high) builds a value object that gt_core_holder_reset assigns to a0 unless it is
@@ -214,7 +214,7 @@ GT_FUNCTION(0x0882F5C0u, MOrganizer_getCurrentCourseCode, Word, (Game &game, u32
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_088297A8(game, &local_4, source);
+    mOrganizer_holder_from(game, &local_4, source);
     const Ptr<Object_0881B068> holder = local_4;
     if (holder == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885E9D8> object = func_088294D0(game, holder);
@@ -254,7 +254,7 @@ GT_FUNCTION(0x0882F7A0u, MOrganizer_startSession, Void, (Game &game, u32 out, u3
         flag3 = call_pointer(game, member->f0->f3C, {member}).v0 != 0u ? 1u : 0u;
     }
     GT_LOCAL(u32, temporary, 8u);
-    func_088297A8(game, &temporary, arg1);
+    mOrganizer_holder_from(game, &temporary, arg1);
     const Ptr<Object_0881B068> element = temporary;
     if (element == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885E41C> value = func_088294D0(game, element);
@@ -262,7 +262,7 @@ GT_FUNCTION(0x0882F7A0u, MOrganizer_startSession, Void, (Game &game, u32 out, u3
     Ptr<Object_08861CB0_1> handle = 0;
     u32 made = 0;
     if (record->f0 != 0u) {
-        func_08847008(game, &local_0, record);
+        mRaceParameter_holder_from(game, &local_0, record);
         const u32 scratch = local_0;
         if (scratch == 0u) gt_core_null_object_check(game);
         handle = func_08846E50(game, scratch);
@@ -282,7 +282,7 @@ GT_FUNCTION(0x0882FB48u, MOrganizer_isLoopSessionMode, Word, (Game &game, u32 de
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    func_088297A8(game, &temporary, source);
+    mOrganizer_holder_from(game, &temporary, source);
     const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B068> found = func_088294D0(game, object);

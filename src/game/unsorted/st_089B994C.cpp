@@ -31,19 +31,19 @@ namespace gt::game {
 using namespace structured;
 
 // Installs the vtables 0x08CCA7C8 at self and 0x08CCA978 at self+0x38, calls 0x089B8884(self+0x64), then tail-calls 0x089BBAC8 with self.
-GT_FUNCTION(0x089B994Cu, func_089B994C, Word, (Game &game, Ptr<mNodeGroup> self)) {
+GT_FUNCTION(0x089B994Cu, mNodeGroup_destroy, Word, (Game &game, Ptr<mNodeGroup> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CCA7C8;
         self->f38 = methods_08CCA978;
-        func_089B8884(game, address_of(self->f64));
+        Class_08CCEF10_destroy(game, address_of(self->f64));
     }
     return func_089BBAC8(game, pointer_cast<mNode>(self));
 }
 
 // // a0 = 1 and a1 = 0xFFFF registers a static object: two setup calls, then six 8-byte table entries copied to
 // the frame and each registered with 0x08BFE6E0. Otherwise v0 is the tested argument's 1 or 0xFFFF.
-GT_FUNCTION(0x089BA75Cu, func_089BA75C, Word, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x089BA75Cu, mNode_enlist_class, Word, (Game &game, u32 first, u32 second)) {
     GT_FRAME(0x40u);
     if (first != 1u) {
         return 1u;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x089BB87Cu, func_089BB87C, Word, (Game &game, Ptr<mNode> self)) {
 
 // // a0 = self: installs vtables at +0 and +0x38, calls 0x08A69D68(self+0x58), releases the objects at +0x40 and
 // +0x3C (0x08A5B930), calls 0x0897D548(self+0x38), then tail-calls 0x08A7D4E4(self).
-GT_FUNCTION(0x089BBB3Cu, func_089BBB3C, Word, (Game &game, Ptr<mNode> self)) {
+GT_FUNCTION(0x089BBB3Cu, mNode_destroy, Word, (Game &game, Ptr<mNode> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x089BBB3Cu, func_089BBB3C, Word, (Game &game, Ptr<mNode> self)) {
 
 // // a0 = self: installs vtables at +0 and +0x38, calls 0x08A69D68(self+0x58), releases +0x40 and +0x3C
 // (0x08A5B930), calls 0x0897D548(self+0x38) and 0x08A7D4E4(self), then tail-calls 0x08A5BC54(self, 100, 4).
-GT_FUNCTION(0x089BBBB0u, func_089BBBB0, Void, (Game &game, Ptr<mNode> self)) {
+GT_FUNCTION(0x089BBBB0u, mNode_destroy_and_free, Void, (Game &game, Ptr<mNode> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_0896BA38_0>(methods_08CB8F58);
@@ -147,7 +147,7 @@ GT_FUNCTION(0x089BEA14u, func_089BEA14, Word, (Game &game, Ptr<Object_089BEA14> 
 // // a0 = self: calls 0x089E20D0(self), installs vtables at +0 and +0x38, calls 0x08A19CC0(self+0x22C) and
 // 0x089C15FC(self+0x264, 0x08CF6ED8), sets +0x2A8 to -1 and byte +0x2AC to 0, calls 0x08B28DCC(self+0x2B0),
 // clears byte +0x268 and words +0x2D8/+0x2DC.
-GT_FUNCTION(0x089BEC50u, func_089BEC50, Void, (Game &game, Ptr<Object_089BE884> self)) {
+GT_FUNCTION(0x089BEC50u, mMovieFace_construct, Void, (Game &game, Ptr<Object_089BE884> self)) {
     GT_FRAME(0x10u);
     func_089E20D0(game, pointer_cast<mImageFace>(self));
     self->f0 = methods_08CCA568;

@@ -86,7 +86,7 @@ GT_FUNCTION(0x089C69FCu, func_089C69FC, Word, (Game &game, Ptr<Object_089771F4> 
             low_word_before(game, table);
             call_address(game, table->f0, {member});
         }
-        func_08B22AF0(game, address_of(self->f208));
+        Class_08CD9588_destroy(game, address_of(self->f208));
     }
     return func_08978B04(game, pointer_cast<mUpdateContext>(self));
 }

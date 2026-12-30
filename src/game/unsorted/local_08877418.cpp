@@ -606,12 +606,12 @@ GT_FUNCTION(0x08C1E150u, func_08C1E150, Word, (Game &game, Ptr<Object_08C1E150> 
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// func_08C22D58(this) (33 instructions): this[0] = vtable 0x08CD3150, the string characters pointer at this[0x14] is released (release_string; empty representation
+// hVoid_destroy_and_free(this) (33 instructions): this[0] = vtable 0x08CD3150, the string characters pointer at this[0x14] is released (release_string; empty representation
 // 0x08D74FD0, drop String_free_block), SlotObject_destroy(this) destroys the base and free_memory(this, 0x1C, 4) frees the block (the call's result is v0). The load of
 // this[0x14] comes before the store of the vtable.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the string being the empty representation (the `beq` lands on
 // `jal SlotObject_destroy`, a0 = this from the delay slot of the first release call it skips) and a counter step that stays above zero (the `bgtz` lands on the same call).
-GT_FUNCTION(0x08C22D58u, func_08C22D58, Void, (Game &game, Ptr<hVoid> self)) {
+GT_FUNCTION(0x08C22D58u, hVoid_destroy_and_free, Void, (Game &game, Ptr<hVoid> self)) {
     GT_FRAME(0x20u);
     const u32 chars = self->f14;
     self->f0 = methods_08CD3150;

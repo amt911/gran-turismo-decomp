@@ -134,7 +134,7 @@ GT_FUNCTION(0x08C66DACu, func_08C66DAC, DoubleWord, (Game &game, Ptr<Object_08C5
 
 // put_money: writes the currency text (flag `flag_arg` set) or number text of the locale cache of `ios` into the stream
 // buffer `out`, padding to the width of `ios`; updates the iterator's failure byte. Returns the iterator (buffer, failed).
-GT_FUNCTION(0x08C67154u, func_08C67154, DoubleWord, (Game &game, Ptr<Object_08C59E90> out, Ptr<Object_08C67154_1> iterator, Ptr<Object_08B659B4> ios, u32 fill_arg, u32 flag_arg)) {
+GT_FUNCTION(0x08C67154u, NumPut_do_put_bool, DoubleWord, (Game &game, Ptr<Object_08C59E90> out, Ptr<Object_08C67154_1> iterator, Ptr<Object_08B659B4> ios, u32 fill_arg, u32 flag_arg)) {
     const u32 fill = static_cast<u32>(static_cast<s8>(fill_arg));
     const u32 flag = flag_arg & 0xFFu;
     const Frame fixed(game, 0x90u);

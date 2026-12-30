@@ -11,7 +11,7 @@ using namespace structured;
 
 namespace {
 
-// Shared by func_089E18BC (bit 3) and func_089E19BC (bit 2): reads or writes one flag bit of the object reached through ref.
+// Shared by mImageFace_from_disk (bit 3) and mImageFace_block (bit 2): reads or writes one flag bit of the object reached through ref.
 template <unsigned Bit>
 void flag_accessor(Game &game, u32 out, u32 source, u32 mode, u32 ref) {
     GT_FRAME(0x20u);
@@ -19,7 +19,7 @@ void flag_accessor(Game &game, u32 out, u32 source, u32 mode, u32 ref) {
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     if (mode == 0u) {
-        func_089E1104(game, address_of(local_4), source);
+        mImageFace_holder_from(game, address_of(local_4), source);
         const u32 object = local_4;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 flags = word(game, object + 0x1B0u);
@@ -31,7 +31,7 @@ void flag_accessor(Game &game, u32 out, u32 source, u32 mode, u32 ref) {
         return;
     }
     if (signed_of(mode) <= 0) return;
-    func_089E1104(game, address_of(local_0), source);
+    mImageFace_holder_from(game, address_of(local_0), source);
     const u32 target = local_0;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 object = word(game, ref);
@@ -44,13 +44,13 @@ void flag_accessor(Game &game, u32 out, u32 source, u32 mode, u32 ref) {
 
 } // namespace
 
-// Gets or sets flag bit 3 of the holder object; out is the destination holder, source feeds func_089E1104, mode selects the route.
-GT_FUNCTION(0x089E18BCu, func_089E18BC, Void, (Game &game, u32 out, u32 source, u32 mode, u32 ref)) {
+// Gets or sets flag bit 3 of the holder object; out is the destination holder, source feeds mImageFace_holder_from, mode selects the route.
+GT_FUNCTION(0x089E18BCu, mImageFace_from_disk, Void, (Game &game, u32 out, u32 source, u32 mode, u32 ref)) {
     flag_accessor<3u>(game, out, source, mode, ref);
 }
 
-// Gets or sets flag bit 2 of the holder object; out is the destination holder, source feeds func_089E1104, mode selects the route.
-GT_FUNCTION(0x089E19BCu, func_089E19BC, Void, (Game &game, u32 out, u32 source, u32 mode, u32 ref)) {
+// Gets or sets flag bit 2 of the holder object; out is the destination holder, source feeds mImageFace_holder_from, mode selects the route.
+GT_FUNCTION(0x089E19BCu, mImageFace_block, Void, (Game &game, u32 out, u32 source, u32 mode, u32 ref)) {
     flag_accessor<2u>(game, out, source, mode, ref);
 }
 

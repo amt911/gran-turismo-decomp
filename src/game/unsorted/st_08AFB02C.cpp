@@ -29,7 +29,7 @@ GT_FUNCTION(0x08AFB02Cu, func_08AFB02C, Word, (Game &game, Ptr<Object_0886FA90> 
 }
 
 // Same constructor body as 0x08AFB02C for the object self.
-GT_FUNCTION(0x08AFB2A8u, func_08AFB2A8, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08AFB2A8u, Class_08CD76F8_destroy, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x10u);
     *self = methods_08CD76F8;
     func_08AFAC58(game, pointer_cast<Object_08AFAC58>(self));

@@ -81,7 +81,7 @@ GT_FUNCTION(0x08A94DE0u, func_08A94DE0, Word, (Game &game, u32, u32 source, u32 
     };
     if (count == 1u) {
         if (ask(arguments->f0, 0xD4u, false) == 0u) return 0u;
-        func_08A94DA0(game, &local_0.f0, source);
+        hByteData_holder_from(game, &local_0.f0, source);
         const Ptr<Object_08A94DE0_target_v2> target = target_of(&local_0);
         const u32 apply = target->f0->fE0;
         const u32 a = ask(arguments->f0, 0xDCu, true);
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A94DE0u, func_08A94DE0, Word, (Game &game, u32, u32 source, u32 
     }
     if (count != 2u) return 2u;
     GT_LOCAL(Object_08A94DE0_slot_target_of, slot, 4u);
-    func_08A94DA0(game, &slot.f0, source);
+    hByteData_holder_from(game, &slot.f0, source);
     u32 target = target_of(&slot);
     Ptr<Object_08A94DE0_target_v3>(target)->f20 = ask(arguments->f0, 0x3Cu, false);
     target = target_of(&slot);

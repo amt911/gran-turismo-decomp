@@ -24,7 +24,7 @@ u32 attribute_accessor(Game &game, u32 text, u32 source, u32 count, u32 holder, 
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, source);
+        mCarParameter_holder_from(game, &handle, source);
         const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
@@ -38,7 +38,7 @@ u32 attribute_accessor(Game &game, u32 text, u32 source, u32 count, u32 holder, 
         return value;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, source);
+    mCarParameter_holder_from(game, &handle, source);
     const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
@@ -54,7 +54,7 @@ u32 attribute_accessor(Game &game, u32 text, u32 source, u32 count, u32 holder, 
 
 } // namespace
 
-GT_FUNCTION(0x08851968u, func_08851968, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08851968_3> holder)) {
+GT_FUNCTION(0x08851968u, mCarParameter_FrontRideheight, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08851968_3> holder)) {
     return attribute_accessor(game, text, source, count, holder, 0x134u, true);
 }
 

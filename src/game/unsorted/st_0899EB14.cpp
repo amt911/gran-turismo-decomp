@@ -105,7 +105,7 @@ static u32 construct_object_064(Game &game, u32 self) {
 
 // Script property (out, -, mode, args): mode 0 returns what 0x0899D100 reads from the bound object as a float object in
 // `out`; mode 1 passes the number in `args` to 0x0899D108.
-GT_FUNCTION(0x0899EB14u, func_0899EB14, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
+GT_FUNCTION(0x0899EB14u, mScaleBar_repeat_start, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
@@ -122,7 +122,7 @@ GT_FUNCTION(0x0899EB14u, func_0899EB14, Word, (Game &game, u32 out, u32, u32 mod
 }
 
 // Script property (out, -, mode, args) over the float at +0x130 of the bound object: mode 0 reads it, mode 1 writes it.
-GT_FUNCTION(0x0899EF08u, func_0899EF08, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
+GT_FUNCTION(0x0899EF08u, mScaleBar_display_max, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x0899EF08u, func_0899EF08, Word, (Game &game, u32 out, u32, u32 mod
 
 // Script property (out, -, mode, args): mode 0 returns what 0x0899D164 reads from the bound object as a float object in
 // `out`; mode 1 passes the number in `args` to 0x0899D16C.
-GT_FUNCTION(0x0899F2D4u, func_0899F2D4, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
+GT_FUNCTION(0x0899F2D4u, mScaleBar_step, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
@@ -157,7 +157,7 @@ GT_FUNCTION(0x0899F2D4u, func_0899F2D4, Word, (Game &game, u32 out, u32, u32 mod
 }
 
 // Script property (out, -, mode, args) over the float at +0x138 of the bound object: mode 0 reads it, mode 1 writes it.
-GT_FUNCTION(0x0899F3D4u, func_0899F3D4, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
+GT_FUNCTION(0x0899F3D4u, mScaleBar_step_factor, Word, (Game &game, u32 out, u32, u32 mode, u32 arguments)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
@@ -174,7 +174,7 @@ GT_FUNCTION(0x0899F3D4u, func_0899F3D4, Word, (Game &game, u32 out, u32, u32 mod
 
 // Input step of a widget (self, context, event): the key at event+0x28 may toggle bit 4 of the flags at +0x13C, then
 // 0x0896ED94 gets the event; if it declines, 0x0899D214 / 0x0899D174 get +0x134 plus the scaled +0x138 and 0x08A34DA8 is told.
-GT_FUNCTION(0x0899FED4u, func_0899FED4, Word, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> context, Ptr<Object_0899FED4_2> event)) {
+GT_FUNCTION(0x0899FED4u, mScaleBar_key_pressed, Word, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> context, Ptr<Object_0899FED4_2> event)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const bool active = self->f154 != 0u;
@@ -202,7 +202,7 @@ GT_FUNCTION(0x0899FED4u, func_0899FED4, Word, (Game &game, Ptr<mScaleBar> self, 
             func_0899D108(game, pointer_cast<Object_0899D06C>(self), self->f120);
         }
     }
-    const u32 handled = func_0896ED94(game, pointer_cast<Object_0896ED94>(self), context, event);
+    const u32 handled = mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), context, event);
     if (handled != 0u) {
         return handled;
     }
@@ -278,7 +278,7 @@ GT_FUNCTION(0x089A1CD0u, func_089A1CD0, Word, (Game &game, Ptr<mScalarInterpolat
 }
 
 // Constructor of the object in a0, the same code as 0x089A1CD0.
-GT_FUNCTION(0x089A1DA4u, func_089A1DA4, Void, (Game &game, Ptr<mScalarInterpolator> self)) {
+GT_FUNCTION(0x089A1DA4u, mScalarInterpolator_construct, Void, (Game &game, Ptr<mScalarInterpolator> self)) {
     construct_object_064(game, self);
 }
 

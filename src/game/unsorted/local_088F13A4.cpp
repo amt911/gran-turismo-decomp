@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A3C544u, MMusic_getGroups, Word, (Game &game, u32 out, u32 sourc
     const u32 list_holder = frame.at(0x10u);
     const u32 saved_out = frame.at(0x20u);
     put(game, saved_out, out);
-    func_08A3A9D0(game, &music_holder, source_music);
+    mMusic_holder_from(game, &music_holder, source_music);
     const Ptr<Object_08A3C544_object> object = music_holder;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08ABCA48> source = object->f14;

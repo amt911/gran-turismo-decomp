@@ -22,7 +22,7 @@ u32 build_float_strings4(Game &game, u32 output, u32 source) {
     const u32 values = frame.at(0xCu);   // s5
     GT_LOCAL(u32, array, 8u);      // s3
     GT_LOCAL(u32, temporary, 4u);  // s1
-    func_088297A8(game, &temporary, source);  // a1 is still the caller's
+    mOrganizer_holder_from(game, &temporary, source);  // a1 is still the caller's
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_088294D0(game, object);

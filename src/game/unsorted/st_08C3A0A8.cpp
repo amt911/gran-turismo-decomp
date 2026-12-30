@@ -66,7 +66,7 @@ GT_FUNCTION(0x08C3A0A8u, func_08C3A0A8, Word, (Game &game, Ptr<Object_08C3A0A8> 
 
 // Destructor of the object at a0: clears the list at +0x14 and frees its storage, then destroys the base parts and the
 // object itself (0x20 bytes).
-GT_FUNCTION(0x08C3BDF8u, func_08C3BDF8, Void, (Game &game, Ptr<Object_08AB70A4> self)) {
+GT_FUNCTION(0x08C3BDF8u, Class_08CD5E80_destroy_and_free, Void, (Game &game, Ptr<Object_08AB70A4> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C3BDF8_list> list = self + 0x14u;
     self->f0 = methods_08CD5E80;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08C3BDF8u, func_08C3BDF8, Void, (Game &game, Ptr<Object_08AB70A4> 
 
 // Destructor of the object at a0: drops its reference on the string at +0x14 (unless it is the shared empty one), then
 // destroys the base parts and the object itself (0x18 bytes).
-GT_FUNCTION(0x08C3BE94u, func_08C3BE94, Void, (Game &game, Ptr<Object_08AB6F7C_1> self)) {
+GT_FUNCTION(0x08C3BE94u, Class_08CD5E58_destroy_and_free, Void, (Game &game, Ptr<Object_08AB6F7C_1> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08838DA8_1> text = self->f14;
     const u32 header = text - 0xCu;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08C3BE94u, func_08C3BE94, Void, (Game &game, Ptr<Object_08AB6F7C_1
 
 // Destructor of the object at a0 that keeps its memory: drops its reference on the string at +0x14 (unless it is the shared
 // empty one), then destroys the base parts.
-GT_FUNCTION(0x08C3BFB8u, func_08C3BFB8, Word, (Game &game, Ptr<Object_08AB6F7C_1> self)) {
+GT_FUNCTION(0x08C3BFB8u, Class_08CD5E58_destroy, Word, (Game &game, Ptr<Object_08AB6F7C_1> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08838DA8_1> text = self->f14;
     const u32 header = text - 0xCu;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08C3F180u, func_08C3F180, Word, (Game &game, Ptr<Object_08AF11A0> 
 
 // Destructor of the object at a0: releases the contents at +4/+8 (0x08B8E4D0), frees the storage at +4 and runs the base
 // destructor 0x08B64654.
-GT_FUNCTION(0x08C3F524u, func_08C3F524, Void, (Game &game, Ptr<Object_08869D1C_1> self)) {
+GT_FUNCTION(0x08C3F524u, Class_08CD70F8_destroy_and_free, Void, (Game &game, Ptr<Object_08869D1C_1> self)) {
     GT_FRAME(0x20u);
     const Ptr<u32> begin = self->f4;
     const u32 end = self->f8;

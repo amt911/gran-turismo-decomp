@@ -85,20 +85,20 @@ GT_FUNCTION(0x08C00754u, func_08C00754, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C007D4u, func_08C007D4, Word, (Game &game, u32 self)) {
-    return func_089C2CA8(game, self + 0xFFFFFFC8u);
+    return mMoveActor_property_map(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C007DCu, func_08C007DC, Word, (Game &)) {
+GT_FUNCTION(0x08C007DCu, hFileStream_empty_text, Word, (Game &)) {
     return table_08C8CC2C;
 }
 
-GT_FUNCTION(0x08C007E8u, func_08C007E8, Word, (Game &)) {
+GT_FUNCTION(0x08C007E8u, hFileStream_object_size, Word, (Game &)) {
     return 328u;
 }
 
-GT_FUNCTION(0x08C007F0u, func_08C007F0, Word, (Game &game, Ptr<Object_08A88C48> self)) {
+GT_FUNCTION(0x08C007F0u, hFileStream_get_class, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_08A88C04(game);
+    if (value == 0u) return hFileStream_the_class(game);
     return value;
 }
 
@@ -243,9 +243,9 @@ GT_FUNCTION(0x08C01D9Cu, func_08C01D9C, Word, (Game &game, Ptr<Object_08C01D9C> 
     return g_08D76DB0;
 }
 
-// calls func_089CA724 on the object that begins 0x38 bytes before `subobject`
+// calls mMBox_call_member on the object that begins 0x38 bytes before `subobject`
 GT_FUNCTION(0x08C01DB8u, func_08C01DB8, Word, (Game &game, u32 subobject, Ptr<Object_089CA724_1> pointer, u32 argument_value)) {
-    return func_089CA724(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
+    return mMBox_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C01DC0u, func_08C01DC0, Word, (Game &game, Ptr<Object_08C01D9C> self, u32 value, Ptr<Object_08C01DC0_2> pair)) {
@@ -321,15 +321,15 @@ GT_FUNCTION(0x08C021D0u, func_08C021D0, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C02250u, func_08C02250, Word, (Game &game, u32 self)) {
-    return func_089CB0C0(game, self + 0xFFFFFFC8u);
+    return mMBox_property_map(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C02258u, func_08C02258, Void, (Game &game, u32 self)) {
-    func_089CB164(game, self + 0xFFFFFFC8u);
+GT_FUNCTION(0x08C02258u, mMBox_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
+    mMBox_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C02260u, func_08C02260, Word, (Game &game, u32 self)) {
-    return func_089CB2B4(game, self + 0xFFFFFFC8u);
+GT_FUNCTION(0x08C02260u, mMBox_destroy_from_part, Word, (Game &game, u32 self)) {
+    return mMBox_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C02268u, func_08C02268, Word, (Game &)) {
@@ -496,9 +496,9 @@ GT_FUNCTION(0x08C02400u, func_08C02400, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return g_08D76DD8;
 }
 
-// calls func_089CCA5C on the object that begins 0x38 bytes before `subobject`
+// calls mListBox_call_member on the object that begins 0x38 bytes before `subobject`
 GT_FUNCTION(0x08C0241Cu, func_08C0241C, Word, (Game &game, u32 subobject, Ptr<Object_089CCA5C_1> pointer, u32 argument_value)) {
-    return func_089CCA5C(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
+    return mListBox_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 // Whether the other object's id (vtable slot 0x114) is the one kept at +0x1C.
@@ -510,12 +510,12 @@ GT_FUNCTION(0x08C02440u, func_08C02440, Word, (Game &game, Ptr<Object_08C02440> 
     return id == kept ? 1u : 0u;
 }
 
-GT_FUNCTION(0x08C0247Cu, func_08C0247C, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08C0247Cu, Class_08CCF268_destroy, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CCF268;
     func_089FD82C(game, pointer_cast<Object_089FD794>(self));
 }
 
-GT_FUNCTION(0x08C0248Cu, func_08C0248C, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08C0248Cu, Class_08CCF268_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CCF268;
     {
         GT_FRAME(0x10u);
@@ -762,15 +762,15 @@ GT_FUNCTION(0x08C03524u, func_08C03524, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C035A4u, func_08C035A4, Word, (Game &game, u32 self)) {
-    return func_089D0358(game, self + 0xFFFFFFC8u);
+    return mListBox_property_map(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C035ACu, func_08C035AC, Void, (Game &game, u32 self)) {
-    func_089D03DC(game, self + 0xFFFFFFC8u);
+GT_FUNCTION(0x08C035ACu, mListBox_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
+    mListBox_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C035B4u, func_08C035B4, Word, (Game &game, u32 self)) {
-    return func_089D04F4(game, self + 0xFFFFFFC8u);
+GT_FUNCTION(0x08C035B4u, mListBox_destroy_from_part, Word, (Game &game, u32 self)) {
+    return mListBox_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C035BCu, func_08C035BC, Word, (Game &game, Ptr<u32> self)) {

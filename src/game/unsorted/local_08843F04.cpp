@@ -25,8 +25,8 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 
 } // namespace
 
-// func_08843F04(target): the same wrapper reading the byte at +0x81.
-GT_FUNCTION(0x08843F04u, func_08843F04, Word, (Game &game, u32 target, u32)) {
+// mRaceBuildParameter_eligibleBackupHost(target): the same wrapper reading the byte at +0x81.
+GT_FUNCTION(0x08843F04u, mRaceBuildParameter_eligibleBackupHost, Word, (Game &game, u32 target, u32)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08843404> object = produce(game, 0x088435A8u, frame.at(0u), text_08C9C7CC);
     const Ptr<Object_08843F04_entry> entry = func_08843404(game, object);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08843F04u, func_08843F04, Word, (Game &game, u32 target, u32)) {
     }
 }
 
-GT_FUNCTION(0x0896DC4Cu, func_0896DC4C, Word, (Game &game, u32 value, u32)) {
+GT_FUNCTION(0x0896DC4Cu, mWidget_last_actor, Word, (Game &game, u32 value, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     {

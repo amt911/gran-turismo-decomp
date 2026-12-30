@@ -73,7 +73,7 @@ GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> 
         const u32 value = found.f0;
         if (value != 0u) {
             visible.set(5u, address_of(wrapped));
-            func_08969244(game, address_of(wrapped), &found);
+            mWidget_holder_from(game, address_of(wrapped), &found);
             const Ptr<Object_08808D54> child = wrapped;
             object->f120 = child;
             bits(local_20) = 0u;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> 
         const u32 value = found;
         if (value != 0u) {
             visible.set(4u, address_of(wrapped));
-            func_08976F68(game, address_of(wrapped), address_of(found));
+            mVBox_holder_from_2(game, address_of(wrapped), address_of(found));
             const Ptr<Object_08808D54> child = wrapped;
             object->f124 = child;
             bits(local_20) = 0u;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> 
         const u32 value = found.f0;
         visible.set(5u, address_of(wrapped));
         if (value != 0u) {
-            func_08969244(game, address_of(wrapped), &found);
+            mWidget_holder_from(game, address_of(wrapped), &found);
             const u32 child = wrapped;
             object->f128 = child;
             bits(local_20) = 0u;

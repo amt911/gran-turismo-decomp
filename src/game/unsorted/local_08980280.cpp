@@ -47,47 +47,47 @@ u32 flag_setter(Game &game, u32 object, u32 source, u32 mode, u32 holder, u32 lo
 } // namespace
 
 // Flag setter (object +0x1FC flag, lookup 0897E844); see flag_setter.
-GT_FUNCTION(0x08980280u, func_08980280, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x08980280u, mToolTipFace_show_once, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
     return flag_setter(game, object, source, mode, holder, 0x0897E844u, 0x1FCu);
 }
 
 // Flag setter (object +0x129 flag, lookup 0897E844); see flag_setter.
-GT_FUNCTION(0x08980D9Cu, func_08980D9C, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x08980D9Cu, mToolTipFace_abbreviate, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
     return flag_setter(game, object, source, mode, holder, 0x0897E844u, 0x129u);
 }
 
 // Flag setter (object +0x128 flag, lookup 0897E844); see flag_setter.
-GT_FUNCTION(0x08980E98u, func_08980E98, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x08980E98u, mToolTipFace_aligned, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
     return flag_setter(game, object, source, mode, holder, 0x0897E844u, 0x128u);
 }
 
 // Flag setter (object +0x129 flag, lookup 089896CC); see flag_setter.
-GT_FUNCTION(0x0898BBBCu, func_0898BBBC, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x0898BBBCu, mTextFace_abbreviate, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
     return flag_setter(game, object, source, mode, holder, 0x089896CCu, 0x129u);
 }
 
 // Flag setter (object +0x128 flag, lookup 089896CC); see flag_setter.
-GT_FUNCTION(0x0898BCB8u, func_0898BCB8, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x0898BCB8u, mTextFace_aligned, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
     return flag_setter(game, object, source, mode, holder, 0x089896CCu, 0x128u);
 }
 
 // Flag setter (object +0x169 flag, lookup 0898E170); see flag_setter.
-GT_FUNCTION(0x0898EBD0u, func_0898EBD0, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x0898EBD0u, mTextBoxFace_abbreviate, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
     return flag_setter(game, object, source, mode, holder, 0x0898E170u, 0x169u);
 }
 
 // Flag setter (object +0x168 flag, lookup 0898E170); see flag_setter.
-GT_FUNCTION(0x0898ECCCu, func_0898ECCC, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x0898ECCCu, mTextBoxFace_aligned, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
     return flag_setter(game, object, source, mode, holder, 0x0898E170u, 0x168u);
 }
 
 // Flag setter (object +0x46 flag, lookup 089C5850); see flag_setter.
-GT_FUNCTION(0x089C6E98u, func_089C6E98, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x089C6E98u, mManager_save_script, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
     return flag_setter(game, object, source, mode, holder, 0x089C5850u, 0x46u);
 }
 
 // Flag setter (object +0x47 flag, lookup 089C5850); see flag_setter.
-GT_FUNCTION(0x089C6F94u, func_089C6F94, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x089C6F94u, mManager_raw_geometry, Word, (Game &game, u32 object, u32 source, u32 mode, u32 holder)) {
     return flag_setter(game, object, source, mode, holder, 0x089C5850u, 0x47u);
 }
 

@@ -30,19 +30,19 @@ u32 chain_check(Game &game, u32 self, u32 pointer, u32 first) {
 
 } // namespace
 
-GT_FUNCTION(0x08A93944u, func_08A93944, Word, (Game &game, u32 self, u32 pointer)) {
+GT_FUNCTION(0x08A93944u, hByteStream_take_if_class, Word, (Game &game, u32 self, u32 pointer)) {
     return chain_check(game, self, pointer, 0x08A93690u);
 }
 
-GT_FUNCTION(0x08A979A0u, func_08A979A0, Word, (Game &game, u32 self, u32 pointer)) {
+GT_FUNCTION(0x08A979A0u, hBool_take_if_class, Word, (Game &game, u32 self, u32 pointer)) {
     return chain_check(game, self, pointer, 0x08A97344u);
 }
 
-GT_FUNCTION(0x08AAF6B4u, func_08AAF6B4, Word, (Game &game, u32 self, u32 pointer)) {
+GT_FUNCTION(0x08AAF6B4u, hVoid_take_if_class, Word, (Game &game, u32 self, u32 pointer)) {
     return chain_check(game, self, pointer, 0x08AAF4BCu);
 }
 
-GT_FUNCTION(0x08AB3E48u, func_08AB3E48, Word, (Game &game, u32 self, u32 pointer)) {
+GT_FUNCTION(0x08AB3E48u, hRegexp_take_if_class, Word, (Game &game, u32 self, u32 pointer)) {
     return chain_check(game, self, pointer, 0x08AB3D54u);
 }
 

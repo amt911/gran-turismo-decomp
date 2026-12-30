@@ -170,7 +170,7 @@ GT_FUNCTION(0x08C13080u, func_08C13080, Word, (Game &game, Ptr<Object_08C13080> 
 
 // Constructor of the object at a0: vtable 0x08CD04B0, +0x14 cleared, two 0x08B28BE0 members at +0xD8 and +0xAC,
 // 0x08A1A9A0 at +0x18, base 0x08A2A4B0, then tail-calls 0x08A5BC54(this, 0x1B0, 4).
-GT_FUNCTION(0x08C15DB8u, func_08C15DB8, Void, (Game &game, Ptr<mMenuGameObjectManager> self)) {
+GT_FUNCTION(0x08C15DB8u, mMenuGameObjectManager_destroy_and_free, Void, (Game &game, Ptr<mMenuGameObjectManager> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD04B0;

@@ -72,7 +72,7 @@ static u32 access_setting_flag_350(Game &game, u32 destination, u32 context, u32
     if (mode == 0u) {
         GT_LOCAL(u32, settings_holder, 4u);
         GT_LOCAL(u32, boxed, 8u);
-        func_089C5850(game, &settings_holder, context);
+        mManager_holder_from(game, &settings_holder, context);
         const u32 settings = settings_holder;
         if (settings == 0u) gt_core_null_object_check(game);
         adhoc_new_bool_object(game, address_of(boxed), u8_at(game, settings + flag_offset));
@@ -84,7 +84,7 @@ static u32 access_setting_flag_350(Game &game, u32 destination, u32 context, u32
         return 1u;
     }
     GT_LOCAL(u32, settings_holder, 0u);
-    func_089C5850(game, &settings_holder, context);
+    mManager_holder_from(game, &settings_holder, context);
     const u32 settings = settings_holder;
     if (settings == 0u) gt_core_null_object_check(game);
     const u32 value = word(game, value_holder);
@@ -96,9 +96,9 @@ static u32 access_setting_flag_350(Game &game, u32 destination, u32 context, u32
 
 // Copy of the object at a1 into the one at a0: base part, two 16-byte vectors, a float, +0xC4 and four flag bytes;
 // +0xB0 is zeroed and +0xD0 reset to {0, 0, -1, -1}. A null source stops after the base copy.
-GT_FUNCTION(0x089C1B68u, func_089C1B68, Word, (Game &game, Ptr<mMoveActor> object, Ptr<Object_08835168_1> source)) {
+GT_FUNCTION(0x089C1B68u, mMoveActor_copy_from, Word, (Game &game, Ptr<mMoveActor> object, Ptr<Object_08835168_1> source)) {
     GT_FRAME(0x30u);
-    func_08A0F560(game, pointer_cast<mActor>(object), source);
+    mActor_copy_from(game, pointer_cast<mActor>(object), source);
     if (source == 0u) {
         return source + 0x80u;
     }
@@ -146,20 +146,20 @@ GT_FUNCTION(0x089C1B68u, func_089C1B68, Word, (Game &game, Ptr<mMoveActor> objec
 GT_FUNCTION(0x089C3B74u, func_089C3B74, Word, (Game &game, u32 holder, u32 first, u32 second, float first_float, float second_float)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08965984> block = allocate_memory(game, 0x2Cu, 4u);
-    func_089C3684(game, block, first, second, first_float, second_float);
+    mMotionEvent_construct(game, block, first, second, first_float, second_float);
     put(game, frame.at(0u), block);
     return func_08965854(game, holder, frame.at(0u));
 }
 
 // Script accessor of the settings flag byte at +0x44: mode (a2) 0 boxes it into the holder at a0, mode 1 sets it
 // from the value object held at a3. Other modes return 1.
-GT_FUNCTION(0x089C6CB0u, func_089C6CB0, Word, (Game &game, u32 destination, u32 context, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x089C6CB0u, mManager_merge_mode, Word, (Game &game, u32 destination, u32 context, u32 mode, u32 value_holder)) {
     return access_setting_flag_350(game, destination, context, mode, value_holder, 0x44u);
 }
 
 // Script accessor of the settings flag byte at +0x45: mode (a2) 0 boxes it into the holder at a0, mode 1 sets it
 // from the value object held at a3. Other modes return 1.
-GT_FUNCTION(0x089C6DA4u, func_089C6DA4, Word, (Game &game, u32 destination, u32 context, u32 mode, u32 value_holder)) {
+GT_FUNCTION(0x089C6DA4u, mManager_link_mode, Word, (Game &game, u32 destination, u32 context, u32 mode, u32 value_holder)) {
     return access_setting_flag_350(game, destination, context, mode, value_holder, 0x45u);
 }
 
@@ -193,7 +193,7 @@ GT_FUNCTION(0x089C843Cu, func_089C843C, Void, (Game &game, Ptr<Object_089C4FD4> 
 }
 
 // Deleting destructor of the object at a0: releases its four arrays and base, then frees its 0x170 bytes.
-GT_FUNCTION(0x089CB164u, func_089CB164, Void, (Game &game, Ptr<Object_08966DA4> object)) {
+GT_FUNCTION(0x089CB164u, mMBox_destroy_and_free, Void, (Game &game, Ptr<Object_08966DA4> object)) {
     GT_FRAME(0x30u);
     destroy_four_arrays_350(game.rt, game.ctx, object, frame.at(0u));
     free_memory(game, object);

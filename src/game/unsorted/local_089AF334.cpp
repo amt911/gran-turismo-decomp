@@ -129,7 +129,7 @@ GT_FUNCTION(0x089D7300u, func_089D7300, Word, (Game &game, u32 mode, u32 value))
 
 // Mode 1 with value 0xFFFF registers two callback sets and ten entries, returning the last registration call's result;
 // other modes/values return 1 or 0xFFFF.
-GT_FUNCTION(0x08A0D214u, func_08A0D214, Word, (Game &game, u32 mode, u32 value)) {
+GT_FUNCTION(0x08A0D214u, mBox_enlist_class, Word, (Game &game, u32 mode, u32 value)) {
     if (mode != 1u) return 1u;
     if (value != 0xFFFFu) return 0xFFFFu;
     GT_FRAME(0x60u);

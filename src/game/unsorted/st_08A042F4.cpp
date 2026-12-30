@@ -65,10 +65,10 @@ static u32 forward_to_target_577(Game &game, u32 self, u32 source, u32 target, u
 }
 
 // Allocates 0x40 bytes, constructs an object there from `source`, and hands a pointer to that pointer to 0x08A76AB4 with `out`.
-GT_FUNCTION(0x08A042F4u, func_08A042F4, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A03BB8_1> source)) {
+GT_FUNCTION(0x08A042F4u, mColorObject_new_object_for_2, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A03BB8_1> source)) {
     GT_FRAME(0x20u);
     const Ptr<mColorObject> object = allocate_memory(game, 0x40u, 4u);
-    func_08A03BB8(game, object, source);
+    mColorObject_construct_2(game, object, source);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
 }
@@ -79,12 +79,12 @@ GT_FUNCTION(0x08A04F44u, func_08A04F44, Word, (Game &game, Ptr<mColorInterpolato
 }
 
 // Calls 0x089D8A60 on `out` with the data at 0x08CF6ED8, then goes on to 0x08A05058(out, source).
-GT_FUNCTION(0x08A05104u, func_08A05104, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A05104u, mColorInterpolator_holder_from, Void, (Game &game, u32 out, u32 source)) {
     {
         GT_FRAME(0x10u);
         func_089D8A60(game, out, &g_08CF6ED8);
     }
-    func_08A05058(game, out, source);
+    mColorInterpolator_take_or_empty(game, out, source);
 }
 
 // Address of the field at +0x20 of the current 96-byte element of `object`.
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A06E9Cu, func_08A06E9C, Word, (Game &game, Ptr<Object_08A06E9C> 
 
 // Destructor of `object`: resets its vtables, destroys the member at +0x10C, frees the buffers of the vectors at +0x100,
 // +0xF4 and +0xE8, then runs 0x0896BC0C on the object.
-GT_FUNCTION(0x08A08A38u, func_08A08A38, Word, (Game &game, Ptr<Object_089E1F4C> object)) {
+GT_FUNCTION(0x08A08A38u, mColorFace_destroy, Word, (Game &game, Ptr<Object_089E1F4C> object)) {
     GT_FRAME(0x20u);
     object->f0 = methods_08CBC288;
     object->f38 = methods_08CBC4C0;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A08A38u, func_08A08A38, Word, (Game &game, Ptr<Object_089E1F4C> 
 
 // Constructor of `object`: base 0x0896BDF8, its vtables, three empty vectors, the member at +0x10C and the default values
 // of the blocks from +0x11C to +0x1A0.
-GT_FUNCTION(0x08A08D14u, func_08A08D14, Void, (Game &game, Ptr<Object_089E1F4C> object)) {
+GT_FUNCTION(0x08A08D14u, mColorFace_construct, Void, (Game &game, Ptr<Object_089E1F4C> object)) {
     GT_FRAME(0x10u);
     func_0896BDF8(game, pointer_cast<mWidget>(object));
     object->f0 = methods_08CBC288;

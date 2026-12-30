@@ -14,7 +14,7 @@ using namespace structured;
 namespace {
 
 u32 looked_up_018(Game &game, u32 holder, u32 key) {
-    func_088547C4(game, holder, key);
+    mCarParameter_holder_from(game, holder, key);
     const u32 found = word(game, holder);
     if (found == 0u) gt_core_null_object_check(game);
     const u32 entry = func_08854678(game, found);
@@ -32,7 +32,7 @@ u32 hand_over_018(Game &game, u32 output, u32 holder) {
 
 // (output, key, count, object_pointer): with count > 0 stores the object's virtual +0x3C result in byte +0x162 of the
 // key's selected block; otherwise gives `output` an integer object holding that byte.
-GT_FUNCTION(0x08853DF8u, func_08853DF8, Word, (Game &game, u32 output, u32 key, u32 count_arg, Ptr<Object_08853DF8_3> object_pointer)) {
+GT_FUNCTION(0x08853DF8u, mCarParameter_RearBrakeBalanceLevel, Word, (Game &game, u32 output, u32 key, u32 count_arg, Ptr<Object_08853DF8_3> object_pointer)) {
     const s32 count = signed_of(count_arg);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08853DF8u, func_08853DF8, Word, (Game &game, u32 output, u32 key, 
 
 // (output, key, count, object_pointer): with count > 0 stores the object's virtual +0x3C result in byte +0x163 of the
 // key's selected block; otherwise gives `output` an integer object holding that byte.
-GT_FUNCTION(0x08853EFCu, func_08853EFC, Word, (Game &game, u32 output, u32 key, u32 count_arg, Ptr<Object_08853EFC_3> object_pointer)) {
+GT_FUNCTION(0x08853EFCu, mCarParameter_ABSCorneringControlLevel, Word, (Game &game, u32 output, u32 key, u32 count_arg, Ptr<Object_08853EFC_3> object_pointer)) {
     const s32 count = signed_of(count_arg);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);

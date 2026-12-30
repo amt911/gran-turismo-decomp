@@ -66,14 +66,14 @@ GT_FUNCTION(0x08C76554u, func_08C76554, Word, (Game &game, u32 object, u32 a1, u
 }
 
 // Constructor of the object at a0: installs its tables, builds the parts at +0xC and +0xB0 and tail calls 0x08B64654(object).
-GT_FUNCTION(0x08C78744u, func_08C78744, Void, (Game &game, Ptr<Object_08C553B0> object)) {
+GT_FUNCTION(0x08C78744u, Fstream_destroy_and_free, Void, (Game &game, Ptr<Object_08C553B0> object)) {
     {
         GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         object->f0 = methods_08CDC454;
         object->fB0.f0 = methods_08CDC47C;
         object->f8 = methods_08CDC468;
-        func_08C786B4(game, address_of(object->fC));
+        Filebuf_destroy(game, address_of(object->fC));
         func_08C553B0(game, object, &g_08CDC424);
         object->fB0.f0 = methods_08CDB088;
         func_08B6543C(game, object + 0xB0u);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08C78744u, func_08C78744, Void, (Game &game, Ptr<Object_08C553B0> 
 
 // setbuf(buffer = a0, area = a1, size = a2): only while no file is open. Records the area and its size, or size 1 for (0, 0).
 // Returns the buffer.
-GT_FUNCTION(0x08C78960u, func_08C78960, Word, (Game &game, Ptr<Object_08C78960> buffer, u32 area, u32 size)) {
+GT_FUNCTION(0x08C78960u, Filebuf_setbuf, Word, (Game &game, Ptr<Object_08C78960> buffer, u32 area, u32 size)) {
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     if (func_08B61534(game, address_of(buffer->f24)) == 0u) {

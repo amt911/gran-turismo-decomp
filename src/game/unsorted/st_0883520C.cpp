@@ -22,23 +22,23 @@ namespace gt::game {
 using namespace structured;
 
 // Tail-calls 0x088351BC with a0 = 1, a1 = 0xFFFF (v0 holds 1 when the callee starts).
-GT_FUNCTION(0x0883520Cu, func_0883520C, Word, (Game &game)) {
-    return func_088351BC(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x0883520Cu, mRaceFadeActor_enlist_at_start, Word, (Game &game)) {
+    return mRaceFadeActor_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x088357A0 with a0 = the word at 0x08CE2BA8 (v0 holds the address 0x08CE0000).
-GT_FUNCTION(0x08835928u, func_08835928, Word, (Game &game)) {
-    return func_088357A0(game, g_08CE2BA8);
+GT_FUNCTION(0x08835928u, mRaceFadeActor_fill_class, Word, (Game &game)) {
+    return mRaceFadeActor_register_members(game, g_08CE2BA8);
 }
 
 // Tail-calls 0x088359E8 with a0 = 1, a1 = 0xFFFF (v0 holds 1 when the callee starts).
-GT_FUNCTION(0x08835A94u, func_08835A94, Void, (Game &game)) {
-    func_088359E8(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08835A94u, mRaceSound_enlist_at_start, Void, (Game &game)) {
+    mRaceSound_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08836544 with a0 = the word at 0x08CE2BC4 (v0 holds the address 0x08CE0000).
-GT_FUNCTION(0x08836838u, func_08836838, Word, (Game &game)) {
-    return func_08836544(game, g_08CE2BC4);
+GT_FUNCTION(0x08836838u, mRaceSound_fill_class, Word, (Game &game)) {
+    return mRaceSound_register_members(game, g_08CE2BC4);
 }
 
 // Dispatches on a0: 1..7 (a0 - 1 unsigned below 7) calls 0x08B18A08 with a0 - 1, 8..15 calls 0x08B18A18 with a0 - 8,
@@ -61,13 +61,13 @@ GT_FUNCTION(0x088374A8u, func_088374A8, Word, (Game &game, u32 selector)) {
 }
 
 // Tail-calls 0x08837518 with a0 = 1, a1 = 0xFFFF (v0 holds 1 when the callee starts).
-GT_FUNCTION(0x08837568u, func_08837568, Word, (Game &game)) {
-    return func_08837518(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08837568u, mController_enlist_at_start, Word, (Game &game)) {
+    return mController_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08837BEC with a0 = the word at 0x08CE2BF8 (v0 holds the address 0x08CE0000).
-GT_FUNCTION(0x08837DA4u, func_08837DA4, Word, (Game &game)) {
-    return func_08837BEC(game, g_08CE2BF8);
+GT_FUNCTION(0x08837DA4u, mController_fill_class, Word, (Game &game)) {
+    return mController_register_members(game, g_08CE2BF8);
 }
 
 // a0 = an object, a1 = pointer to a holder word, a2 = a parameter. a0's virtual slot +0x10(a0, a2) gives an object whose
@@ -261,7 +261,7 @@ GT_FUNCTION(0x08838990u, MController_declare, Void, (Game &game, u32 target, u32
     const u32 object4 = holder->f10;
     if (object4 == 0u) gt_core_null_object_check(game);
     const u32 wanted = call_virtual(game, object4, 0x3Cu, {object4}).v0;
-    func_088378F0(game, &local_8, key);
+    mController_holder_from_2(game, &local_8, key);
     const u32 built = local_8;
     if (built == 0u) gt_core_null_object_check(game);
     const u32 owner = func_08837498(game, built, 0u);
@@ -330,13 +330,13 @@ GT_FUNCTION(0x08838990u, MController_declare, Void, (Game &game, u32 target, u32
 }
 
 // Tail-calls 0x08838DCC with a0 = 1, a1 = 0xFFFF (v0 holds 1 when the callee starts).
-GT_FUNCTION(0x08838E1Cu, func_08838E1C, Word, (Game &game)) {
-    return func_08838DCC(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08838E1Cu, mRaceSpec_enlist_at_start, Word, (Game &game)) {
+    return mRaceSpec_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08839D78 with a0 = the word at 0x08CE2C14 (v0 holds the address 0x08CE0000).
-GT_FUNCTION(0x08839FD0u, func_08839FD0, Word, (Game &game)) {
-    return func_08839D78(game, g_08CE2C14);
+GT_FUNCTION(0x08839FD0u, mRaceSpec_fill_class, Word, (Game &game)) {
+    return mRaceSpec_register_members(game, g_08CE2C14);
 }
 
 } // namespace gt::game

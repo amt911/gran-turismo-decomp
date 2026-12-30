@@ -125,10 +125,10 @@ u32 return_to_class(Game &game, u32 key, u32 item, u32 key_slot) {
 
 } // namespace
 
-// MGadgetCondition_setUnit(a0, a1, count, record): nothing when count < 3. Otherwise func_088447E8(temp1) gives an object (checked
+// MGadgetCondition_setUnit(a0, a1, count, record): nothing when count < 3. Otherwise mGadgetCondition_holder_from(temp1) gives an object (checked
 // against 0x08C9C948) whose func_08844634 result is kept; record->+4's virtual slot 0x3C goes to a byte at frame +0x18 while
-// func_08A98674(temp1, record + 8) builds a value object; its +0x14 table gives three floats (virtual slot 0x54 of entries
-// 0..2, each checked) to frame +0xC / +0x10 / +0x14; func_08A98674(temp2, record + 0xC) and the same four slot-0x54 floats
+// hArray_holder_from(temp1, record + 8) builds a value object; its +0x14 table gives three floats (virtual slot 0x54 of entries
+// 0..2, each checked) to frame +0xC / +0x10 / +0x14; hArray_holder_from(temp2, record + 0xC) and the same four slot-0x54 floats
 // of temp2's table go to frame +0x1C..+0x28; func_08893D4C(kept, record->+0's slot 0x3C, frame + 0xC) takes them. Both
 // value objects are destroyed.
 GT_FUNCTION(0x08844924u, MGadgetCondition_setUnit, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08844924_3> record)) {
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08844924u, MGadgetCondition_setUnit, Void, (Game &game, u32, u32 a
     GT_LOCAL(u32, second, 4u);
     GT_LOCAL(u32, third, 8u);
     const u32 floats = frame.at(0xCu);
-    func_088447E8(game, first, a1);
+    mGadgetCondition_holder_from(game, first, a1);
     const Ptr<Object_08893D4C> kept = func_08844634(game, checked(game, word(game, first), text_08C9C948));
     gt_core_holder_destroy(game, first);
     const u32 source = record->f4;
@@ -146,13 +146,13 @@ GT_FUNCTION(0x08844924u, MGadgetCondition_setUnit, Void, (Game &game, u32, u32 a
     const u32 source_object = checked(game, source, text_08C9C908);
     const u32 answer_2 = call_virtual(game, source_object, 0x3Cu, {source_object}).v0;
     put8(game, frame.at(0x18u), answer_2);
-    func_08A98674(game, &second, address_of(record->f8));
+    hArray_holder_from(game, &second, address_of(record->f8));
     for (u32 index = 0u; index < 3u; ++index) {
         const u32 entry = checked(game, word(game, word(game, second + 0x14u) + index * 4u), text_08C9C908);
         const float answer_3 = call_virtual(game, entry, 0x54u, {entry}).f0;
         put_float(game, floats + index * 4u, answer_3);
     }
-    func_08A98674(game, &third, address_of(record->fC));
+    hArray_holder_from(game, &third, address_of(record->fC));
     for (u32 offset = 0u; offset < 16u; offset += 4u) {
         const u32 entry = checked(game, word(game, word(game, third + 0x14u) + offset), text_08C9C908);
         const float answer_4 = call_virtual(game, entry, 0x54u, {entry}).f0;
@@ -165,21 +165,21 @@ GT_FUNCTION(0x08844924u, MGadgetCondition_setUnit, Void, (Game &game, u32, u32 a
     gt_core_holder_destroy(game, &second);
 }
 
-// func_08845CB0(target, a, flag, b): the flag selects the shape. Zero: the object func_088458D0 yields (checked against
+// mGameCondition_achieve_condition(target, a, flag, b): the flag selects the shape. Zero: the object mGameCondition_holder_from yields (checked against
 // 0x08C9CA90) goes through func_08845798 and func_08894140; ArrayObject_make(temp, 2) gives a record r whose first word is
 // kept; adhoc_new_integer_object builds a value object from r->+0 into the table entry (temp->+0x14)->+0x14 (assigned unless it is
 // the frame temporary); when r->+0 is 9 the same is done for a second record (ArrayObject_make(temp2, 1) with r->+4) and
 // the entry (temp->+0x14)->+0x14 + 4; the result of the first record's temporary is assigned to target and all are
-// destroyed. Non-zero: func_08A98674(temp2, b), func_088458D0 / func_08845798 / func_0889414C give a destination d; the
+// destroyed. Non-zero: hArray_holder_from(temp2, b), mGameCondition_holder_from / func_08845798 / func_0889414C give a destination d; the
 // table of temp2 (+0x14, entry 0, checked against 0x08C9CA54) virtual slot 0x3C gives d->+0 and, when the
-// +0x14 table's word +4 is set and that value is 9, entry 0 of a second func_08A98674(temp, table + 4) gives d->+4.
-GT_FUNCTION(0x08845CB0u, func_08845CB0, Word, (Game &game, u32 target, u32 a, u32 flag, Ptr<Object_0881E0AC_3> b)) {
+// +0x14 table's word +4 is set and that value is 9, entry 0 of a second hArray_holder_from(temp, table + 4) gives d->+4.
+GT_FUNCTION(0x08845CB0u, mGameCondition_achieve_condition, Word, (Game &game, u32 target, u32 a, u32 flag, Ptr<Object_0881E0AC_3> b)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, temp14, 0x14u);
     GT_LOCAL(u32, temp10, 0x10u);
     if (flag == 0u) {
         GT_LOCAL(u32, temp0C, 0xCu);
-        func_088458D0(game, &temp0C, a);
+        mGameCondition_holder_from(game, &temp0C, a);
         const Ptr<Object_08845798> checked_object = checked(game, temp0C, text_08C9CA90);
         Ptr<Object_08894140> current = func_08845798(game, checked_object);
         gt_core_holder_destroy(game, &temp0C);
@@ -206,9 +206,9 @@ GT_FUNCTION(0x08845CB0u, func_08845CB0, Word, (Game &game, u32 target, u32 a, u3
             return gt_core_holder_destroy(game, &temp14);
         }
     }
-    func_08A98674(game, &temp10, b);
+    hArray_holder_from(game, &temp10, b);
     GT_LOCAL(u32, temp00, 0u);
-    func_088458D0(game, &temp00, a);
+    mGameCondition_holder_from(game, &temp00, a);
     const Ptr<Object_08845798> checked_object = checked(game, temp00, text_08C9CA90);
     const u32 found = func_08845798(game, checked_object);
     gt_core_holder_destroy(game, &temp00);
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08845CB0u, func_08845CB0, Word, (Game &game, u32 target, u32 a, u3
     destination->f0 = kind;
     const Ptr<Object_08845CB0_table> table = word(game, temp10 + 0x14u);
     if (table->f4.f0 != 0u && kind == 9u) {
-        func_08A98674(game, &temp14, address_of(table->f4));
+        hArray_holder_from(game, &temp14, address_of(table->f4));
         const u32 second = checked(game, word(game, word(game, temp14 + 0x14u)), text_08C9CA54);
         const u32 value = call_virtual(game, second, 0x3Cu, {second}).v0;
         destination->f4 = value;
@@ -330,10 +330,10 @@ GT_FUNCTION(0x08BB2CFCu, func_08BB2CFC, Void, (Game &game, Ptr<Object_08BB2CFC> 
 // func_08C23158(self, holder): value objects a = frame +0x10, b = +0x14 and c = +0x18 are built (Holder_make_empty, func_08A5D438,
 // Holder_copy_5(c, 0x08CF6ED8)); the object o = func_08A61624(holder)'s virtual slot 0x10C runs with (o, b, self + 8). When
 // func_08A5D50C(b) is zero, a record is made: d = Holder_copy_5(0x08CF6ED8); func_08A7DBB0(o, a, self + 0xC); and when
-// func_08A922DC(d, a) is non-zero, two value objects (+0x20 / +0x24) are built, a string from String_from_text(self->+8->+4)
-// is assigned to the first, the string released, func_08A9219C() and func_08A77C54(that, c, 0x08CF6FE0, 2, first) run,
+// hClass_take_if_class(d, a) is non-zero, two value objects (+0x20 / +0x24) are built, a string from String_from_text(self->+8->+4)
+// is assigned to the first, the string released, hClass_the_class() and func_08A77C54(that, c, 0x08CF6FE0, 2, first) run,
 // func_08A7CE50(o, c) and the two objects destroyed. Else (b set) o's virtual slot 0x1C(o, a, temp) runs (o checked
-// against 0x08CB028C) and func_08A922DC(c, a). Last func_08A62C54(holder, c->+0) and a, b, c destroyed.
+// against 0x08CB028C) and hClass_take_if_class(c, a). Last func_08A62C54(holder, c->+0) and a, b, c destroyed.
 GT_FUNCTION(0x08C23158u, func_08C23158, Word, (Game &game, Ptr<Object_08A62518> self, Ptr<Object_08A61584> holder)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08A922DC_1, a, 0x10u);
@@ -354,13 +354,13 @@ GT_FUNCTION(0x08C23158u, func_08C23158, Word, (Game &game, Ptr<Object_08A62518> 
         Holder_make_empty(game, address_of(temporary));
         call_address(game, method, {target, address_of(a), address_of(temporary)});
         gt_core_holder_destroy(game, &temporary);
-        func_08A922DC(game, address_of(c), &a);
+        hClass_take_if_class(game, address_of(c), &a);
     } else {
         GT_LOCAL(u32, record, 0x1Cu);
         const u32 pair = frame.at(0x20u);
         Holder_copy_5(game, &record, &g_08CF6ED8);
         func_08A7DBB0(game, object, address_of(a), self + 0xCu);
-        if (func_08A922DC(game, address_of(record), &a) != 0u) {
+        if (hClass_take_if_class(game, address_of(record), &a) != 0u) {
             Holder_make_empty(game, pair);
             Holder_make_empty(game, pair + 4u);
             GT_LOCAL(Object_08B85EB8, text, 8u);
@@ -372,7 +372,7 @@ GT_FUNCTION(0x08C23158u, func_08C23158, Word, (Game &game, Ptr<Object_08A62518> 
             gt_core_holder_destroy(game, &copy);
             release_string(game, address_of(text), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
             if (pair + 4u != address_of(record)) gt_core_holder_reset(game, pair + 4u, record);
-            const u32 found = func_08A9219C(game);
+            const u32 found = hClass_the_class(game);
             func_08A77C54(game, found, address_of(c), table_08CF6FE0, 2u, pair);
             func_08A7CE50(game, object, pointer_cast<Object_08A7CE50_1>(&c));
             gt_core_holder_destroy(game, pair + 4u);

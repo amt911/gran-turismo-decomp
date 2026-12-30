@@ -197,7 +197,7 @@ GT_FUNCTION(0x08C203C8u, func_08C203C8, Void, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08C211D0u, func_08C211D0, Word, (Game &game, Ptr<Object_08A61958> object, Ptr<Object_08A61584> target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A61584_1, holder, 0u);
-    func_08A5FA8C(game, &holder.f0, object->f8.f0);
+    hUInt_new_object_for_2(game, &holder.f0, object->f8.f0);
     func_08A61584(game, target, &holder);
     return gt_core_holder_destroy(game, &holder.f0);
 }

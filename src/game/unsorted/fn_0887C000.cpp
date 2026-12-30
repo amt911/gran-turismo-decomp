@@ -917,7 +917,7 @@ GT_FUNCTION(0x0887F3B4u, func_0887F3B4, Word, (Game &game, Ptr<Object_08875418_1
 
 // 0x0887F458 (a0 = object): store the two vtables, run 0x0886AA0C with modes 5, 2, 4 and 3, release the member at
 // +0x74 through its first virtual, store the final vtable and tail-call 0x0886A858.
-GT_FUNCTION(0x0887F458u, func_0887F458, Word, (Game &game, Ptr<Object_08875418_1> self)) {
+GT_FUNCTION(0x0887F458u, Class_08CC1130_destroy, Word, (Game &game, Ptr<Object_08875418_1> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_08BA5388>(methods_08CC1130);
     self->f70 = methods_08CC116C;
@@ -942,7 +942,7 @@ GT_FUNCTION(0x0887F458u, func_0887F458, Word, (Game &game, Ptr<Object_08875418_1
 // the first call); func_0886AA0C releases the members 5, 2, 4, 6 and 3 in that order; the member pointer at +0x78
 // goes through its virtual 0 with the word at +0x74 and both words are cleared; vtable 0x08CC1180 at +0x70,
 // func_0886A858(a0), and the work ends in a tail call of operator_delete(a0).
-GT_FUNCTION(0x0887F704u, func_0887F704, Void, (Game &game, Ptr<Object_0887F704> self)) {
+GT_FUNCTION(0x0887F704u, Class_08CC11C8_destroy_and_free, Void, (Game &game, Ptr<Object_0887F704> self)) {
     const Ptr<Object_0887F704_member_cell> member_cell = address_of(self->f74);  // the original keeps this in $s1 and reads the member at +4 of it
     {
         GT_FRAME(0x10u);

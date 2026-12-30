@@ -233,7 +233,7 @@ GT_FUNCTION(0x08985EE8u, func_08985EE8, Word, (Game &game, Ptr<Object_08970758_1
 }
 
 // Destructor of a0: releases the string at +0x30 unless it is the shared empty one, then 0x089ECC78 and 0x08B64654.
-GT_FUNCTION(0x08986058u, func_08986058, Void, (Game &game, Ptr<Object_08970758_1> self)) {
+GT_FUNCTION(0x08986058u, Class_08CCE1A8_destroy_and_free, Void, (Game &game, Ptr<Object_08970758_1> self)) {
     GT_FRAME(0x20u);
     const u32 data = self->f30;
     const u32 representation = data - 0xCu;

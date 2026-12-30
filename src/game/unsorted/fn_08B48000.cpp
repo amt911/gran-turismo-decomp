@@ -169,7 +169,7 @@ GT_FUNCTION(0x08B486A8u, func_08B486A8, Word, (Game &game, Ptr<Object_08B47C50> 
     return func_08B1FD74(game, address_of(self->fC));
 }
 
-GT_FUNCTION(0x08B486F8u, func_08B486F8, Word, (Game &game, Ptr<Object_08B47C50> self)) {
+GT_FUNCTION(0x08B486F8u, Class_08CDAB78_destroy, Word, (Game &game, Ptr<Object_08B47C50> self)) {
     {
         GT_FRAME(0x10u);
         {

@@ -29,13 +29,13 @@ GT_FUNCTION(0x08964148u, func_08964148, Word, (Game &game)) {
 }
 
 // No arguments: tail call to 0x08965558(1, 0xFFFF).
-GT_FUNCTION(0x089655A8u, func_089655A8, Word, (Game &game)) {
-    return func_08965558(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x089655A8u, mWidgetEvent_enlist_at_start, Word, (Game &game)) {
+    return mWidgetEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // No arguments: tail call to 0x089655B4 with the word at 0x08CF3A4C; v0 holds 0x08CF0000 when the callee starts.
-GT_FUNCTION(0x08965698u, func_08965698, Word, (Game &game)) {
-    return func_089655B4(game, g_08CF3A4C);
+GT_FUNCTION(0x08965698u, mWidgetEvent_fill_class, Word, (Game &game)) {
+    return mWidgetEvent_register_members(game, g_08CF3A4C);
 }
 
 // (self, arg, value): base constructor 0x089B9EA4(self, arg, value), then the vtable 0x08CC6970 at self+0 and value at

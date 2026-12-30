@@ -50,7 +50,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
 
     func_08A9DD14(game, address_of(text_a));
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, object, table_08CF6F38);
+    hModule_construct(game, object, table_08CF6F38);
     put(game, frame.at(8u), object);
     Holder_copy(game, self, frame.at(8u));
 
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
     {
         Ptr<Object_08A8220C> owner = *self;
         if (owner == 0u) gt_core_null_object_check(game);
-        const u32 value = func_08A94454(game);
+        const u32 value = hByteData_the_class(game);
         func_08A7CAD4(game, pointer_cast<Object_08808D54>(owner), text_08CB297C, value);
     }
     // four objects built in place and handed to the owner

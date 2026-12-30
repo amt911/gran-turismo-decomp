@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A23E10u, MEngineSound_allocate, Void, (Game &game, u32, u32 sour
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (signed_of(count) <= 0) return;
-    func_08A23C8C(game, &local_0, source);
+    mEngineSound_holder_from(game, &local_0, source);
     const Ptr<Object_08A23A1C> held = local_0;
     if (held == 0u) gt_core_null_object_check(game);
     const u32 object = object_slot->f0;
@@ -203,9 +203,9 @@ GT_FUNCTION(0x08A29688u, func_08A29688, Word, (Game &game, u32 phase, u32 priori
     } else {
         {
             GT_FRAME(0x10u);
-            func_08C19C60(game, &g_08CF6540);
+            Class_08CD0E18_destroy(game, &g_08CF6540);
         }
-        return func_08BDB080(game, &g_08CF6558);
+        return Class_08CC56A8_destroy(game, &g_08CF6558);
     }
 }
 

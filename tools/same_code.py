@@ -147,6 +147,8 @@ def _demangled(text: str, addresses: Mapping[str, int]) -> str:
         within, dot, last = inside.rpartition(".")
         if (m := re.fullmatch(r"(\w+?)(_body|_direct|_entry)?", last)) and m[1] in addresses:
             inside = f"{within}{dot}{_numbered(addresses[m[1]])}{m[2] or ''}"
+        elif dot:  # a lambda or a table: the function it is in is before
+            inside = re.sub(r"\b(\w+?)(_body|_direct|_entry)?(?=\()", lambda m: _numbered(addresses[m[1]]) + (m[2] or "") if m[1] in addresses else m[0], within) + dot + last
         head, less, given = inside.partition("<")  # with_words<Holder_copy>
         inside = head + less + re.sub(r"\b(\w+?)(_body)?\b", lambda m: _numbered(addresses[m[1]]) + (m[2] or "") if m[1] in addresses else m[0], given)
         return re.sub(r"[^\w.]+", "_", inside).strip("_") + "__of__" + re.sub(r"\W+", "_", parameters.replace("(anonymous namespace)", "anon")).strip("_")

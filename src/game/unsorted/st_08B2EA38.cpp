@@ -34,7 +34,7 @@ GT_FUNCTION(0x08B2F120u, func_08B2F120, Void, (Game &game, u32 phase, u32 priori
     if (phase == 1u) {
         if (priority == 0xFFFFu) func_08B1C548(game, &g_08D69138);
     } else if (phase == 0u && priority == 0xFFFFu) {
-        func_08B1C7A8(game, &g_08D69138);
+        Class_08CD9340_destroy(game, &g_08D69138);
     }
 }
 

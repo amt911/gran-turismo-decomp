@@ -74,7 +74,7 @@ static u32 call_setter_081(Game &game, u32 script, u32 count, u32 values, u32 ma
     GT_LOCAL(u32, second, 8u);
     GT_LOCAL(u32, third, 0xCu);
     call_address(game, make_target, {address_of(target), script, count, values});
-    func_089AB370(game, &first, values);
+    mRenderContext_holder_from(game, &first, values);
     call_address(game, convert, {address_of(second), values + 4u});
     call_address(game, convert, {address_of(third), values + 8u});
     const u32 object = target;
@@ -100,7 +100,7 @@ static void apply_three_values_081(Game &game, u32 script, s32 count, u32 values
     const u32 first = call_virtual(game, object, 0x3Cu, {object}).v0;
     const float second = member_value_081(game.rt, game.ctx, values + 4u, 0x54u);
     const float third = member_value_081(game.rt, game.ctx, values + 8u, 0x54u);
-    func_08A01338(game, address_of(local_0), script);
+    mComposite_holder_from(game, address_of(local_0), script);
     object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A01C8C(game, object, flag, first, second, third);
@@ -118,8 +118,8 @@ GT_FUNCTION(0x089FF904u, MCompositeActor_appendChild, Word, (Game &game, u32, u3
     if (count == 1u) {
         GT_LOCAL(u32, target, 4u);
         GT_LOCAL(u32, value, 0u);
-        func_089FF65C(game, address_of(target), script);
-        func_08A0FD80(game, address_of(value), address_of(values->f0));
+        mCompositeActor_holder_from(game, address_of(target), script);
+        mActor_holder_from_2(game, address_of(value), address_of(values->f0));
         const u32 object = target;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0x1CCu, {object, 0u, value});
@@ -130,9 +130,9 @@ GT_FUNCTION(0x089FF904u, MCompositeActor_appendChild, Word, (Game &game, u32, u3
     GT_LOCAL(u32, target, 0u);
     GT_LOCAL(u32, first, 4u);
     GT_LOCAL(u32, second, 8u);
-    func_089FF65C(game, address_of(target), script);
-    func_089AB370(game, &first, pointer_cast<Object_089AB2C4_1>(values));
-    func_08A0FD80(game, address_of(second), address_of(values->f4));
+    mCompositeActor_holder_from(game, address_of(target), script);
+    mRenderContext_holder_from(game, &first, pointer_cast<Object_089AB2C4_1>(values));
+    mActor_holder_from_2(game, address_of(second), address_of(values->f4));
     const u32 object = target;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x1CCu, {object, first, second});
@@ -152,8 +152,8 @@ GT_FUNCTION(0x08A014DCu, MComposite_movetoLast, Void, (Game &game, u32, u32 scri
     if (count <= 0) return;
     GT_LOCAL(u32, target, 0u);
     GT_LOCAL(u32, value, 4u);
-    func_08A01338(game, address_of(target), script);
-    func_08969244(game, address_of(value), values);
+    mComposite_holder_from(game, address_of(target), script);
+    mWidget_holder_from(game, address_of(value), values);
     const Ptr<Object_08A003F8> object = target;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A003F8(game, object, value);
@@ -177,12 +177,12 @@ GT_FUNCTION(0x08A01FFCu, MComposite_arrangeColAuto, Void, (Game &game, u32, u32 
 }
 
 // Stores into the string at a0 the text that 0x08A76AAC makes from the value of the object of script source.
-GT_FUNCTION(0x08A0255Cu, func_08A0255C, Word, (Game &game, u32 string, u32 source)) {
+GT_FUNCTION(0x08A0255Cu, mComposite_first_window, Word, (Game &game, u32 string, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, target, 8u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, value, 0u);
-    func_08A01338(game, address_of(target), source);
+    mComposite_holder_from(game, address_of(target), source);
     const Ptr<Object_08A00B0C> object = target;
     if (object == 0u) gt_core_null_object_check(game);
     value = func_08A00B0C(game, object);

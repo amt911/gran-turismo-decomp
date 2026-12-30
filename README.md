@@ -9,7 +9,7 @@ so the game runs on PC from day one; then each translated function is replaced b
 checked to behave exactly like the original. A byte-identical binary is not the goal (Sony's exact
 compilers are not public).
 
-> **Status (2026-12-26)**
+> **Status (2026-12-30)**
 >
 > - **🎮 The game is playable on PC:** `build/gt_play` (SDL window, keyboard or controller, sound and music,
 >   saves): races, Time Trial, dealer and garage. It draws with the GPU (Vulkan) or in software. Controls and
@@ -18,8 +18,8 @@ compilers are not public).
 >   rewrites: 7,663 of 7,764 bodies that kept values in PSP registers are structured C now, the rest follow. The
 >   other 22 are the C++ runtime's own machinery and stay recompiled for now (below). The rest were checked against the
 >   original: on the test routes (race, dealer, garage, options, Trial Mountain…), on synthetic cases, or by proof. 109 have none of the
->   three yet: [`docs/UNVERIFIED.md`](docs/UNVERIFIED.md) lists them. Readable is not understood: 1,680 functions have their real name, each
->   with its evidence in `config/symbol_addrs.txt`. Bars and map below; report: `.venv/bin/python -m tools.progress`.
+>   three yet: [`docs/UNVERIFIED.md`](docs/UNVERIFIED.md) lists them. Readable is not understood: 8,188 functions have a name, each
+>   with its evidence in `config/names.tsv` or `config/symbol_addrs.txt`. Bars and map below; report: `.venv/bin/python -m tools.progress`.
 >   The 306 Sony import stubs (`.sceStub.text`) are not counted: at run time they are the system's own functions.
 >   The total grew from 22,902 on 2026-12-22: Ghidra's list had left out about 13,000 functions (10 % of the code), most of them two to
 >   four instructions long. `config/function_list.txt` completes it (`tools.function_list`). Percentages given before that date are too high.
@@ -44,8 +44,8 @@ compilers are not public).
 | 1. Runs on PC | the original code, translated by a program, runs natively | done |
 | 2. Decompiled | every function has a C/C++ version in `src/` | 35,987 of 36,009 (99.94 %) |
 | 3. Readable | bodies that copied the PSP's registers become ordinary C: `if`, loops, named variables | 7,663 of 7,764 (99 %), **in progress** |
-| 4. No emulation | no emulated PSP memory, processor or system calls | **in progress**: 35,913 of 36,009 functions take real parameters and call each other directly; 67 % of the memory accesses are fields of a structure; moving the objects out of the emulated memory and the PSP's own libraries are next |
-| 5. Understood | real names and types, so that anyone can change the game | **in progress**: 1,875 of 36,009 functions have a name (5.2 %) |
+| 4. No emulation | no emulated PSP memory, processor or system calls | **in progress**: 35,913 of 36,009 functions take real parameters and call each other directly; the game asks the system by name and draws without the PSP's lists of commands; four of the five parts of moving the objects out of the emulated memory are done; sound and threads are next |
+| 5. Understood | real names and types, so that anyone can change the game | **in progress**: 8,188 of 36,009 functions have a name (22.7 %): 444 of them given by the game itself, which also names 199 classes; 1,091 say what they do for a class that nobody knows yet |
 
 ## Map of what is left
 

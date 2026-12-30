@@ -88,7 +88,7 @@ GT_FUNCTION(0x08B22E14u, func_08B22E14, Word, (Game &game)) {
 }
 
 // Sets the vtable of a0 to 0x08CD95E0, calls 0x08B1FA64(0x08D68C8C, a0+0x2C), then continues in 0x08B28DC4 with a0+4.
-GT_FUNCTION(0x08B23D68u, func_08B23D68, Word, (Game &game, Ptr<Object_08B23BA8> object)) {
+GT_FUNCTION(0x08B23D68u, Class_08CD95E0_destroy, Word, (Game &game, Ptr<Object_08B23BA8> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CD95E0;

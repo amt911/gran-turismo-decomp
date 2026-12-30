@@ -24,7 +24,7 @@ struct NamedEntry {
 
 } // namespace
 
-GT_FUNCTION(0x089A2C00u, func_089A2C00, Word, (Game &game, u32 phase, u32 key)) {
+GT_FUNCTION(0x089A2C00u, mRootWindow_enlist_class, Word, (Game &game, u32 phase, u32 key)) {
     static const NamedEntry entries[] = {
         {method_08C8C5E8, data_08CF4938, text_08CA4C08, 0x68u}, {method_08C8C5E0, data_08CF4928, text_08CA4C14, 0x60u},
         {method_08C8C5D8, data_08CF4918, text_08CA4C28, 0x58u}, {method_08C8C5D0, data_08CF4908, text_08CA4C38, 0x50u},

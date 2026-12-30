@@ -33,7 +33,7 @@ using namespace st_08C5BD6C_r366;
 
 // Reads up to four digits from the input range [{stream, char} at object, {stream, char} at end_iterator) through the ctype facet of the locale
 // at a3+0x6C; t0 = state flags, t1 = record (+0x14 gets a 2 or 4 digit number). Returns the position reached: v0 = stream, v1 = char.
-GT_FUNCTION(0x08C5BD6Cu, func_08C5BD6C, DoubleWord, (Game &game, u32, Ptr<Object_08C5BD6C_1> object, Ptr<Object_08C5BD6C_2> end_iterator, Ptr<Object_08C5BD6C_3> ios, u32 state_argument, u32 record_argument)) {
+GT_FUNCTION(0x08C5BD6Cu, TimeGet_do_get_year, DoubleWord, (Game &game, u32, Ptr<Object_08C5BD6C_1> object, Ptr<Object_08C5BD6C_2> end_iterator, Ptr<Object_08C5BD6C_3> ios, u32 state_argument, u32 record_argument)) {
     Ptr<Object_08C5BD6C_stream> stream = object->f0;
     u32 end_stream = end_iterator->f0;
     u32 held = object->f4;

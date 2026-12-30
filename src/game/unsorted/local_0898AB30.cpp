@@ -27,7 +27,7 @@ void release_string(Game &game, u32 slot) {
 // Sets the text of the script's current object from the string held by `holder` (the default string when the holder is empty).
 void pass_text(Game &game, Frame &frame, u32 script, u32 holder, void (*setter)(Game &, u32, u32)) {
     const u32 work = frame.at(0x10u);
-    func_089896CC(game, work, script);
+    mTextFace_holder_from(game, work, script);
     u32 source = word(game, holder);
     const u32 object = word(game, work);
     if (source != 0u) {
@@ -53,11 +53,11 @@ void pass_text(Game &game, Frame &frame, u32 script, u32 holder, void (*setter)(
 
 // Script accessor (destination, script, mode, holder): mode 0 stores the current object's text (0x089893DC) in the destination;
 // mode 1 sets it from the holder's string (0x0898949C).
-GT_FUNCTION(0x0898AB30u, func_0898AB30, Word, (Game &game, u32 destination, u32 script, u32 mode, u32 holder)) {
+GT_FUNCTION(0x0898AB30u, mTextFace_localized_text_page, Word, (Game &game, u32 destination, u32 script, u32 mode, u32 holder)) {
     Frame frame(game, 0x40u);
     const u32 work = frame.at(0x10u);
     if (mode == 0u) {
-        func_089896CC(game, work, script);
+        mTextFace_holder_from(game, work, script);
         const Ptr<Object_089893DC> object = word(game, work);
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = func_089893DC(game, object);
@@ -74,11 +74,11 @@ GT_FUNCTION(0x0898AB30u, func_0898AB30, Word, (Game &game, u32 destination, u32 
 
 // Script method (result, script, count, arguments): with no argument the result takes the current object's value (0x08989414);
 // with arguments the first one's string is set on that object (0x0898A220).
-GT_FUNCTION(0x0898ACF0u, func_0898ACF0, Void, (Game &game, u32 result, u32 script, u32 count, u32 arguments)) {
+GT_FUNCTION(0x0898ACF0u, mTextFace_key, Void, (Game &game, u32 result, u32 script, u32 count, u32 arguments)) {
     Frame frame(game, 0x40u);
     const u32 work = frame.at(0x10u);
     if (count == 0u) {
-        func_089896CC(game, work, script);
+        mTextFace_holder_from(game, work, script);
         const Ptr<Object_08989414> object = word(game, work);
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<u32> value = func_08989414(game, object);

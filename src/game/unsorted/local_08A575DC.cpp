@@ -17,11 +17,11 @@ using namespace structured;
 // Calls the virtual slot 0x28 of the object at a0. When it answers nonzero, 0x08A56884 yields an item (0x08CAF778 is the name
 // used when it is null), whose virtual 0x58 is called, and 0x08A5B9EC releases the frame; otherwise 0x08A76E00 is called on
 // the object. Answers v0 and v1 of that last result.
-GT_FUNCTION(0x08A575DCu, func_08A575DC, DoubleWord, (Game &game, Ptr<Object_08A54104_1> self)) {
+GT_FUNCTION(0x08A575DCu, stRecord_to_double, DoubleWord, (Game &game, Ptr<Object_08A54104_1> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const GuestResult answered = call_virtual(game, self, 0x28u, {self});
-    if (answered.v0 == 0u) return func_08A76E00(game);
+    if (answered.v0 == 0u) return hObject_to_double(game);
     high_word_before(game, answered.v1);
     GuestResult last = call_address(game, 0x08A56884u, {address_of(local_0), self});
     const Ptr<Object_08A575DC_item> item = local_0;

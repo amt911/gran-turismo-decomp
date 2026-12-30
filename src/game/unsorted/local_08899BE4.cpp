@@ -330,7 +330,7 @@ GT_FUNCTION(0x08B308FCu, func_08B308FC, Word, (Game &game, Ptr<Object_08B2F44C> 
     return run_entries_for_pair(game, object, pass_through, first, second, a4, a5);
 }
 
-GT_FUNCTION(0x08B62EA0u, func_08B62EA0, Word, (Game &game, Ptr<Object_08B62724> table, u32 mode, Ptr<Object_08B62EA0_2> base, Ptr<Object_08B62EA0_3> other, u32 extra)) {
+GT_FUNCTION(0x08B62EA0u, VmiClassTypeInfo_do_find_public_src, Word, (Game &game, Ptr<Object_08B62724> table, u32 mode, Ptr<Object_08B62EA0_2> base, Ptr<Object_08B62EA0_3> other, u32 extra)) {
     return query_flagged_entries(game, table, mode, base, other, extra);
 }
 

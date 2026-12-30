@@ -229,27 +229,27 @@ GT_FUNCTION(0x0886E9FCu, func_0886E9FC, Word, (Game &game, Ptr<Object_0886E980> 
 }
 
 // (node): destructor step of the node class with vtable 0x08CBF8E0.
-GT_FUNCTION(0x0886F9B4u, func_0886F9B4, Void, (Game &game, u32 node)) {
+GT_FUNCTION(0x0886F9B4u, Class_08CBF8E0_destroy_and_free, Void, (Game &game, u32 node)) {
     destroy_node_309(game, node, methods_08CBF8E0);
 }
 
 // (node): destructor step of the node class with vtable 0x08CBF840.
-GT_FUNCTION(0x0886FB60u, func_0886FB60, Void, (Game &game, Ptr<Object_0886F824> node)) {
+GT_FUNCTION(0x0886FB60u, Class_08CBF840_destroy_and_free, Void, (Game &game, Ptr<Object_0886F824> node)) {
     destroy_node_309(game, node, methods_08CBF840);
 }
 
 // (node): destructor step of the node class with vtable 0x08CBF868.
-GT_FUNCTION(0x0886FD0Cu, func_0886FD0C, Void, (Game &game, Ptr<Object_0886F85C> node)) {
+GT_FUNCTION(0x0886FD0Cu, Class_08CBF868_destroy_and_free, Void, (Game &game, Ptr<Object_0886F85C> node)) {
     destroy_node_309(game, node, methods_08CBF868);
 }
 
 // (node): destructor step of the node class with vtable 0x08CBF890.
-GT_FUNCTION(0x0886FEB8u, func_0886FEB8, Void, (Game &game, Ptr<Object_0886FDB0> node)) {
+GT_FUNCTION(0x0886FEB8u, Class_08CBF890_destroy_and_free, Void, (Game &game, Ptr<Object_0886FDB0> node)) {
     destroy_node_309(game, node, methods_08CBF890);
 }
 
 // (node): destructor step of the node class with vtable 0x08CBF8B8.
-GT_FUNCTION(0x08870064u, func_08870064, Void, (Game &game, u32 node)) {
+GT_FUNCTION(0x08870064u, Class_08CBF8B8_destroy_and_free, Void, (Game &game, u32 node)) {
     destroy_node_309(game, node, methods_08CBF8B8);
 }
 

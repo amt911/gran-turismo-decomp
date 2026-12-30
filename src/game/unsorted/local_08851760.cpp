@@ -14,7 +14,7 @@ namespace {
 
 // The context object held by the engine holder built in `local`; the holder is destroyed before returning.
 u32 context_of_holder(Game &game, u32 local, u32 source) {
-    func_088547C4(game, local, source);
+    mCarParameter_holder_from(game, local, source);
     const u32 object = word(game, local);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 context = func_08854678(game, object);
@@ -49,12 +49,12 @@ void half_field_native(Game &game, u32 out, u32 source, s32 argc, u32 argv, u32 
 } // namespace
 
 // Gets or sets the signed 16-bit field at +0x15A of the car parameter block.
-GT_FUNCTION(0x08851760u, func_08851760, Void, (Game &game, u32 out, u32 source, u32 argc, u32 argv)) {
+GT_FUNCTION(0x08851760u, mCarParameter_powerModifyRatio, Void, (Game &game, u32 out, u32 source, u32 argc, u32 argv)) {
     half_field_native(game, out, source, static_cast<s32>(argc), argv, 0x15Au, true);
 }
 
 // Gets or sets the unsigned 16-bit field at +0x158 of the car parameter block.
-GT_FUNCTION(0x08851864u, func_08851864, Void, (Game &game, u32 out, u32 source, u32 argc, u32 argv)) {
+GT_FUNCTION(0x08851864u, mCarParameter_weightModifyRatio, Void, (Game &game, u32 out, u32 source, u32 argc, u32 argv)) {
     half_field_native(game, out, source, static_cast<s32>(argc), argv, 0x158u, false);
 }
 

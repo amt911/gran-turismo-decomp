@@ -69,7 +69,7 @@ GT_FUNCTION(0x0884D8B0u, MCarDriverParameter_setRTAUnadjustable, Void, (Game &ga
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
-    func_0884D660(game, &local_0, source);
+    mCarDriverParameter_holder_from(game, &local_0, source);
     const u32 handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088970A0> inner = func_0884D3D8(game, handle);

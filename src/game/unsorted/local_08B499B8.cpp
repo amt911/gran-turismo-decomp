@@ -94,7 +94,7 @@ GT_FUNCTION(0x08C137D4u, func_08C137D4, Word, (Game &game, Ptr<Object_089F9B34> 
 }
 
 // func_08C21118(this, object): s = a string built from object[5] (the C string at that pointer; a null pointer uses the string at 0x08CB02B4) by String_from_text(&s, text, &frame + 1); a holder h is filled by
-// func_08AAF890(&h, &s, object[6]), handed over with func_08A61584(object, &h) and released; s loses its reference (as in func_08C2273C). v0 = the last call's, or 0x08D74FD0 when s is the shared empty string.
+// func_08AAF890(&h, &s, object[6]), handed over with func_08A61584(object, &h) and released; s loses its reference (as in Class_08CD36C0_destroy_and_free). v0 = the last call's, or 0x08D74FD0 when s is the shared empty string.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null text pointer (the default string) and the shared empty string.
 GT_FUNCTION(0x08C21118u, func_08C21118, Void, (Game &game, u32, Ptr<Object_08A61584> object)) {
     constexpr u32 kStringEmpty = &g_08D74FD0;
@@ -110,10 +110,10 @@ GT_FUNCTION(0x08C21118u, func_08C21118, Void, (Game &game, u32, Ptr<Object_08A61
     release_string(game, local_4, frame.at(0u), kStringEmpty);
 }
 
-// func_08C2273C(this): this[0] = vtable; the strings at this[7] and this[6] are released (a representation other than the shared empty one loses a reference, exchange_and_add(data - 4, -1),
+// Class_08CD36C0_destroy_and_free(this): this[0] = vtable; the strings at this[7] and this[6] are released (a representation other than the shared empty one loses a reference, exchange_and_add(data - 4, -1),
 // and is freed with String_free_block(rep, &frame + 1 / &frame) when the count is not positive); this[0] = the base vtable and the block is freed with free_memory(this, 0x24, 4). v0 = the free's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty strings (the `beq` lands on the next step).
-GT_FUNCTION(0x08C2273Cu, func_08C2273C, Void, (Game &game, Ptr<Object_08C1F654> self)) {
+GT_FUNCTION(0x08C2273Cu, Class_08CD36C0_destroy_and_free, Void, (Game &game, Ptr<Object_08C1F654> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD36C0;
     release_string(game, self->f1C, frame.at(1u), methods_08CD36C0);

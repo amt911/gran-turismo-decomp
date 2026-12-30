@@ -387,7 +387,7 @@ GT_FUNCTION(0x088C5658u, func_088C5658, Word, (Game &game, Ptr<Object_088C541C> 
     return result;
 }
 
-GT_FUNCTION(0x088C56A8u, func_088C56A8, Void, (Game &game, Ptr<Object_0889867C_1> self)) {
+GT_FUNCTION(0x088C56A8u, Class_08CC3348_destroy_and_free, Void, (Game &game, Ptr<Object_0889867C_1> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_0889867C_1_0>(methods_08CC3348);
@@ -496,7 +496,7 @@ GT_FUNCTION(0x088C634Cu, func_088C634C, Word, (Game &game, Ptr<Object_0889867C_1
 }
 
 // func_088C63A8 with other constants:
-GT_FUNCTION(0x088C6354u, func_088C6354, Word, (Game &game, Ptr<Object_0889867C_1> self)) {
+GT_FUNCTION(0x088C6354u, Class_08CC3348_destroy, Word, (Game &game, Ptr<Object_0889867C_1> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_0889867C_1_0>(methods_08CC3348);
     const Ptr<Object_088C541C> child = self->f4;

@@ -429,12 +429,12 @@ GT_FUNCTION(0x088A0FD4u, func_088A0FD4, Word, (Game &game, Ptr<u32> self)) {
     return methods_08CC27C0;
 }
 
-GT_FUNCTION(0x088A0FE4u, func_088A0FE4, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x088A0FE4u, Class_08CC27C0_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CC27C0;
     return methods_08CC27C0;
 }
 
-GT_FUNCTION(0x088A0FF4u, func_088A0FF4, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x088A0FF4u, Class_08CC27C0_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CC27C0;
     operator_delete(game, self);
 }
@@ -444,12 +444,12 @@ GT_FUNCTION(0x088A1128u, func_088A1128, Word, (Game &game, Ptr<Object_088A1128> 
     return func_08B08340(game, pointer_cast<Object_088A10B4>(self));
 }
 
-GT_FUNCTION(0x088A1138u, func_088A1138, Word, (Game &game, Ptr<Object_088A1128> self)) {
+GT_FUNCTION(0x088A1138u, Class_08CC27D0_destroy, Word, (Game &game, Ptr<Object_088A1128> self)) {
     self->f0 = methods_08CC27D0;
     return func_08B08340(game, pointer_cast<Object_088A10B4>(self));
 }
 
-GT_FUNCTION(0x088A1148u, func_088A1148, Void, (Game &game, Ptr<Object_088A1128> self)) {
+GT_FUNCTION(0x088A1148u, Class_08CC27D0_destroy_and_free, Void, (Game &game, Ptr<Object_088A1128> self)) {
     self->f0 = methods_08CC27D0;
     {
         GT_FRAME(0x10u);
@@ -819,7 +819,7 @@ GT_FUNCTION(0x088A2AE8u, func_088A2AE8, Word, (Game &game, Ptr<Object_088A11F8> 
 // 0x088A3070 (a0 = this): destructor: vtable 0x08CC27E8; 0x08B61FC0 frees the buffer at +0xC; the object at +8 is released
 // through its vtable slot 4; the array at +4 (count in the word before it, elements of 0x7C bytes) is destroyed last to first
 // through each element's vtable slot 0 and its header freed with 0x08B61FC0; vtable 0x08CC2990.
-GT_FUNCTION(0x088A3070u, func_088A3070, Word, (Game &game, Ptr<Object_088A11F8> self)) {
+GT_FUNCTION(0x088A3070u, Class_08CC27E8_destroy, Word, (Game &game, Ptr<Object_088A11F8> self)) {
     GT_FRAME(0x10u);
     const Ptr<s8> buffer = self->fC;
     self->f0 = pointer_cast<Object_089590A4_table>(methods_08CC27E8);
@@ -875,10 +875,10 @@ GT_FUNCTION(0x088A31B4u, func_088A31B4, Void, (Game &game, Ptr<Object_08891080_2
     func_088A2CD4(game, self, count);
 }
 
-// func_088A34BC(self), a destructor: both vtable stores at +0 and +4, func_088A322C(self), the release of the object at
+// Class_08CC2800_destroy_and_free(self), a destructor: both vtable stores at +0 and +4, func_088A322C(self), the release of the object at
 // +0x5C (first virtual slot, self->+0x58 as the argument) with both pointers cleared, then the +4 and +0 vtable stores
 // and a tail jump to operator_delete(self).
-GT_FUNCTION(0x088A34BCu, func_088A34BC, Void, (Game &game, Ptr<Object_08891080_2> self)) {
+GT_FUNCTION(0x088A34BCu, Class_08CC2800_destroy_and_free, Void, (Game &game, Ptr<Object_08891080_2> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_0887B1F4_table_v2>(methods_08CC2800);
     self->f4 = methods_08CC2898;
@@ -902,7 +902,7 @@ GT_FUNCTION(0x088A34BCu, func_088A34BC, Void, (Game &game, Ptr<Object_08891080_2
 // 0x0885BF5C: scan the entries of the object at a0 + 4: -1 at (*a0)+0x10, then the index of the first entry func_0885E4DC accepts.
 // 0x088A3544: destructor shape: vtables, a base call, a virtual call (slot 0) on the member at +0x5C with +0x58 when set, the member
 // fields cleared, then the final vtables (v0 / v1).
-GT_FUNCTION(0x088A3544u, func_088A3544, Word, (Game &game, Ptr<Object_08891080_2> self)) {
+GT_FUNCTION(0x088A3544u, Class_08CC2800_destroy, Word, (Game &game, Ptr<Object_08891080_2> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_0887B1F4_table_v2>(methods_08CC2800);
     self->f4 = methods_08CC2898;

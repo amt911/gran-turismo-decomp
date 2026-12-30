@@ -20,7 +20,7 @@ u32 call_value_slot(Game &game, u32 object) {
 }
 
 u32 cast_self_record(Game &game, u32 temporary, u32 source) {
-    func_08847008(game, temporary, source);
+    mRaceParameter_holder_from(game, temporary, source);
     const u32 self = word(game, temporary);
     if (self == 0u) gt_core_null_object_check(game);
     const u32 record = func_08846E50(game, self);
@@ -30,7 +30,7 @@ u32 cast_self_record(Game &game, u32 temporary, u32 source) {
 
 } // namespace
 
-GT_FUNCTION(0x0884B478u, func_0884B478, Word, (Game &game, u32 result_slot, u32 self_ref, s32 argc, Ptr<Object_0881E0AC_3> argv)) {
+GT_FUNCTION(0x0884B478u, mRaceParameter_slow_car_boost_params, Word, (Game &game, u32 result_slot, u32 self_ref, s32 argc, Ptr<Object_0881E0AC_3> argv)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
@@ -38,7 +38,7 @@ GT_FUNCTION(0x0884B478u, func_0884B478, Word, (Game &game, u32 result_slot, u32 
     u32 values[6];
 
     if (argc > 0) {
-        func_08A98674(game, &table_ref, argv);
+        hArray_holder_from(game, &table_ref, argv);
         for (u32 index = 0u; index < 6u; ++index) {
             const Ptr<Object_0884B478_entry> entry = word(game, word(game, table_ref + 0x14u) + 4u * index);
             if (entry == 0u) gt_core_null_object_check(game);

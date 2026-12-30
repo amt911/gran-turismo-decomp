@@ -25,7 +25,7 @@ GT_FUNCTION(0x08B8D3B4u, func_08B8D3B4, Void, (Game &game, Ptr<u32>, Ptr<Object_
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_08931C38(game, object);
+        Class_08CC67A8_destroy(game, object);
     }
     operator_delete(game, object);
 }
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B8DEF0u, func_08B8DEF0, Void, (Game &game, Ptr<u32>, Ptr<Object_
 
 // Stores vtable 0x08CBEDF8 at [self], calls the virtual at slot +4 of the child at self+0x38 when non-null, then
 // stores 0x08CB7440 at [self] and tail-calls 0x08A7D4E4(self).
-GT_FUNCTION(0x08B8E080u, func_08B8E080, Word, (Game &game, Ptr<stObject> self)) {
+GT_FUNCTION(0x08B8E080u, stObject_destroy, Word, (Game &game, Ptr<stObject> self)) {
     {
         GT_FRAME(0x10u);
         const u32 child = self->f38;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08B8E25Cu, func_08B8E25C, Void, (Game &game, Ptr<u32>, Ptr<Object_
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_088A5160(game, object);
+        Class_08CC29A8_destroy(game, object);
     }
     operator_delete(game, object);
 }

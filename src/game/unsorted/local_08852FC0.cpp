@@ -35,11 +35,11 @@ void release_string(Game &game, u32 field) {
 
 // With a positive `count`, stores what the method at +0x3C of the object in `holder` returns as the halfword at +0x10A
 // of the selected block; otherwise makes `text` an integer object of that halfword. `source` locates the block.
-GT_FUNCTION(0x08852FC0u, func_08852FC0, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852FC0_3> holder)) {
+GT_FUNCTION(0x08852FC0u, mCarParameter_Gear1st, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852FC0_3> holder)) {
     GT_FRAME(0x20u);
     if (signed_of(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, source);
+        mCarParameter_holder_from(game, &handle, source);
         const Ptr<Object_0881B068> owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08852FC0u, func_08852FC0, Word, (Game &game, u32 text, Ptr<Object_
         return value;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, source);
+    mCarParameter_holder_from(game, &handle, source);
     const Ptr<Object_0881B068> owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x089CC59Cu, func_089CC59C, Word, (Game &game, Ptr<Object_089CBF70> 
     return func_08A5BB5C(game, pointer_cast<u32>(self));
 }
 
-// Calls the member function pointer at `member` on the object func_08A23C8C answers from `source` (it fills a
+// Calls the member function pointer at `member` on the object mEngineSound_holder_from answers from `source` (it fills a
 // string) and assigns the string to `destination`.
 GT_FUNCTION(0x08C19A58u, func_08C19A58, Word, (Game &game, u32 destination, u32 source, u32, u32, Ptr<Object_08C19A58_4> member)) {
     GT_FRAME(0x30u);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08C19A58u, func_08C19A58, Word, (Game &game, u32 destination, u32 
 
     const u32 adjust = member->f4;
     const u32 function = member->f0;
-    func_08A23C8C(game, &holder, source);
+    mEngineSound_holder_from(game, &holder, source);
     const u32 base = holder;
     const Ptr<Object_08C19A58_object> object = base + static_cast<u32>(signed_of(adjust) >> 1);
     high_word_before(game, base);

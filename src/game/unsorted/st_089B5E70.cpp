@@ -78,13 +78,13 @@ GT_FUNCTION(0x089B5E70u, func_089B5E70, Word, (Game &game, Ptr<Object_0896F9DC> 
 }
 
 // Hands the object to 0x08A0E050 unless the word at +0x14 of what 0x08BFE51C returns is set.
-GT_FUNCTION(0x089B72F4u, func_089B72F4, Word, (Game &game, Ptr<Object_0896F9DC> object)) {
+GT_FUNCTION(0x089B72F4u, mOptionMenu_property_map, Word, (Game &game, Ptr<Object_0896F9DC> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089B72F4_state> state = func_08BFE51C(game);
         if (state->f14 != 0u) return state;
     }
-    return func_08A0E050(game, object);
+    return mBox_property_map(game, object);
 }
 
 // With the word at +0x124 set, runs 0x089B7574 or, when the byte at +0x158 is set, 0x089B80AC and returns 2; else goes to 0x0896F9DC.
@@ -102,8 +102,8 @@ GT_FUNCTION(0x089B82A0u, func_089B82A0, Word, (Game &game, Ptr<Object_0896F9DC> 
 }
 
 // Calls 0x089B837C on the object held by the global at 0x08CF4C00.
-GT_FUNCTION(0x089B8574u, func_089B8574, Word, (Game &game)) {
-    return func_089B837C(game, g_08CF4C00);
+GT_FUNCTION(0x089B8574u, mOptionMenu_fill_class, Word, (Game &game)) {
+    return mOptionMenu_register_members(game, g_08CF4C00);
 }
 
 // 0x089B88A4 with (1, 0xFFFF).
@@ -122,33 +122,33 @@ GT_FUNCTION(0x089B8EDCu, func_089B8EDC, Word, (Game &game, Ptr<Object_089B8804> 
 }
 
 // 0x089B93AC with (1, 0xFFFF).
-GT_FUNCTION(0x089B94A0u, func_089B94A0, Word, (Game &game)) {
-    return func_089B93AC(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x089B94A0u, mNodeGroup_enlist_at_start, Word, (Game &game)) {
+    return mNodeGroup_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x089B99E4 on the object held by the global at 0x08CF4C7C.
-GT_FUNCTION(0x089B9B3Cu, func_089B9B3C, Word, (Game &game)) {
-    return func_089B99E4(game, g_08CF4C7C);
+GT_FUNCTION(0x089B9B3Cu, mNodeGroup_fill_class, Word, (Game &game)) {
+    return mNodeGroup_register_members(game, g_08CF4C7C);
 }
 
 // Hands the object to 0x089BCC58 unless the word at +0x14 of what 0x08BFE5F4 returns is set.
-GT_FUNCTION(0x089B9C7Cu, func_089B9C7C, Word, (Game &game, Ptr<mNodeGroup> object)) {
+GT_FUNCTION(0x089B9C7Cu, mNodeGroup_property_map, Word, (Game &game, Ptr<mNodeGroup> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089B9C7C_state> state = func_08BFE5F4(game);
         if (state->f14 != 0u) return state;
     }
-    return func_089BCC58(game, pointer_cast<mNode>(object));
+    return mNode_property_map(game, pointer_cast<mNode>(object));
 }
 
 // 0x089B9F24 with (1, 0xFFFF).
-GT_FUNCTION(0x089B9F74u, func_089B9F74, Word, (Game &game)) {
-    return func_089B9F24(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x089B9F74u, mNodeEvent_enlist_at_start, Word, (Game &game)) {
+    return mNodeEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x089B9F80 on the object held by the global at 0x08CF4CB8.
-GT_FUNCTION(0x089BA0A0u, func_089BA0A0, Word, (Game &game)) {
-    return func_089B9F80(game, g_08CF4CB8);
+GT_FUNCTION(0x089BA0A0u, mNodeEvent_fill_class, Word, (Game &game)) {
+    return mNodeEvent_register_members(game, g_08CF4CB8);
 }
 
 } // namespace gt::game

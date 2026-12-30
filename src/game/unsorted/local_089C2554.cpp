@@ -31,7 +31,7 @@ inline float psp_sub(float a, float b) {
 // Steps the direction countdown at self+0xCC while positive, updating the four floats at self+0xB0 from the
 // direction selected by bytes self+0xC8 and self+0xCA, and handles the flags at self+0xC9/0xCB.
 // With bit 18 of self+0x60 set, copies or scales self+0xB0 into self+0xD0 and reports changes to func_0896A9C4.
-GT_FUNCTION(0x089C2554u, func_089C2554, Word, (Game &game, Ptr<mMoveActor> self, Ptr<Object_08809BB0_1> argument)) {
+GT_FUNCTION(0x089C2554u, mMoveActor_advance, Word, (Game &game, Ptr<mMoveActor> self, Ptr<Object_08809BB0_1> argument)) {
     const float kSixtieth = std::bit_cast<float>(0x3C888889u);
     GT_FRAME(0x80u);
     GT_LOCAL(float, local_0, 0u);

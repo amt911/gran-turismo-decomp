@@ -31,7 +31,7 @@ using namespace structured;
 
 // Constructor of the object in a0: the base constructor 0x08A0FDD8, the two vtables, 1.0 at +0x80, 2.0 at +0x88 and the
 // other fields from +0x78 to +0x99 cleared.
-GT_FUNCTION(0x089F61A0u, func_089F61A0, Void, (Game &game, Ptr<mFadeActor> object)) {
+GT_FUNCTION(0x089F61A0u, mFadeActor_construct, Void, (Game &game, Ptr<mFadeActor> object)) {
     GT_FRAME(0x10u);
     func_08A0FDD8(game, pointer_cast<mActor>(object));
     object->f0 = pointer_cast<Object_089F6270_table>(methods_08CC7E40);
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08A01014u, func_08A01014, Word, (Game &game, Ptr<Object_08A01014> 
 
 // Wraps float number a2 of the array at a1 + 0x20 in a temporary float object, passes it to 0x08A76ABC on a0 and
 // destroys it. Returns a0.
-GT_FUNCTION(0x08A03ABCu, func_08A03ABC, Word, (Game &game, Ptr<mColorObject> object, Ptr<Object_08A03ABC_1> table, u32 index)) {
+GT_FUNCTION(0x08A03ABCu, mColorObject_get_element, Word, (Game &game, Ptr<mColorObject> object, Ptr<Object_08A03ABC_1> table, u32 index)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
     adhoc_new_float_object(game, address_of(holder), table->f20[index]);

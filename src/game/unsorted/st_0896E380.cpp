@@ -26,8 +26,8 @@ GT_FUNCTION(0x0898D8D4u, func_0898D8D4, Word, (Game &game, Ptr<mTextBoxFace> sel
 }
 
 // Tail-calls 0x089A76A4 with the global word at 0x08CF498C.
-GT_FUNCTION(0x089A79E8u, func_089A79E8, Word, (Game &game)) {
-    return func_089A76A4(game, g_08CF498C);
+GT_FUNCTION(0x089A79E8u, mRootTransition_fill_class, Word, (Game &game)) {
+    return mRootTransition_register_members(game, g_08CF498C);
 }
 
 } // namespace gt::game

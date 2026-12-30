@@ -343,7 +343,7 @@ GT_FUNCTION(0x088C9600u, func_088C9600, Void, (Game &game, Ptr<Object_088C9600> 
     self->f20 = 0xFFFFFFFFu;
 }
 
-// func_08808550 with other constants:
+// hMapArray_forget_class with other constants:
 GT_FUNCTION(0x088C9774u, func_088C9774, Word, (Game &game)) {
     g_08CE6DE0 = 0u;
     return ((data_08CEEDE0) & 0xFFFF0000u);

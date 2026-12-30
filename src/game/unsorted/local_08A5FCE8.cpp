@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A5FCE8u, func_08A5FCE8, Word, (Game &game, u32 self, u32 holder,
     const u32 field = operand_at(game, self + 0x14u, Operand::Word);
     if (box == 0u) gt_core_null_object_check(game);
     const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
-    func_08A5FA8C(game, &local_0, apply_binary(Binary::Add, field, value));
+    hUInt_new_object_for_2(game, &local_0, apply_binary(Binary::Add, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }

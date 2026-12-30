@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A1FBA0u, MAX_LAPTIME1000_GetDateTimeString, Void, (Game &game, u
     if (count <= 0) return;
     const u32 value = slot->f0;
     if (value == 0u) gt_core_null_object_check(game);
-    const u32 type = func_08A82A5C(game);
+    const u32 type = hLong_the_class(game);
     const bool is_instance = gt_game_isInstanceOf(game, value, type) != 0u;
     const Ptr<Object_08A1FBA0_object> object = checked_object_r07(game.rt, game.ctx, slot->f0, text_08CAA480);
     const Ptr<Object_08A1FBA0_table> table = object->f0;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08A1FCECu, MAX_LAPTIME1000_GetDiffTimeString, Void, (Game &game, u
     if (count <= 0) return;
     const u32 value = slot->f0;
     if (value == 0u) gt_core_null_object_check(game);
-    const u32 type = func_08A82A5C(game);
+    const u32 type = hLong_the_class(game);
     const bool is_instance = gt_game_isInstanceOf(game, value, type) != 0u;
     const Ptr<Object_08A1FCEC_object> object = checked_object_r07(game.rt, game.ctx, slot->f0, text_08CAA480);
     const u32 table = object->f0;
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A1FCECu, MAX_LAPTIME1000_GetDiffTimeString, Void, (Game &game, u
 
 // (out, -, count, args): opens a block from 0x08ABC2B8 filled by 0x08ABC608. With count > 0 looks up the string of
 // args[0] (virtual +0xC) with 0x08B20A54 and stores a found index in the block; else assigns the block's entry name to `out`.
-GT_FUNCTION(0x08A235F8u, func_08A235F8, Void, (Game &game, u32 out, u32, s32 count, Ptr<u32> args)) {
+GT_FUNCTION(0x08A235F8u, mSoundContext_spu_effect_type, Void, (Game &game, u32 out, u32, s32 count, Ptr<u32> args)) {
     GT_FRAME(0x50u);
     const u32 block = frame.at(0x10u);
     for (u32 offset = 0u; offset < 0x14u; offset += 4u) put(game, block + offset, 0u);

@@ -57,7 +57,7 @@ GT_FUNCTION(0x089ABDCCu, func_089ABDCC, Void, (Game &game, Ptr<Object_08809BB0_1
     if (address_of(previous) != slot) gt_core_holder_reset(game, &previous, bits(self->f18.f50));
     const u32 held = previous.f0;
     if (held != 0u) put8(game, self + 0x6Cu, func_089A7120(game, held));
-    func_089A7644(game, &local_0, 0u);
+    mRootTransition_new_object_for_2(game, &local_0, 0u);
     if (slot != address_of(local_0)) gt_core_holder_reset(game, slot, local_0);
     gt_core_holder_destroy(game, &local_0);
     gt_libc_page_heap_heap_unlock(game, kHeldLock);

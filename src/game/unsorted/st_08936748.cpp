@@ -47,14 +47,14 @@ GT_FUNCTION(0x08936748u, func_08936748, Word, (Game &game, Ptr<Object_08936748> 
                 func_08B0C778(game, buffer);
                 out->f0 = entry->f8;
             }
-            func_08B0C808(game, buffer);
+            Class_08CD7B80_destroy(game, buffer);
         }
     }
     return result;
 }
 
 // Sets the vtable 0x08CC67C8 at self, destroys the object at self+4 when present, then tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08937BB8u, func_08937BB8, Void, (Game &game, Ptr<Object_08937B28> self)) {
+GT_FUNCTION(0x08937BB8u, Class_08CC67C8_destroy_and_free, Void, (Game &game, Ptr<Object_08937B28> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08937B60_member> member = self->f4;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08937BB8u, func_08937BB8, Void, (Game &game, Ptr<Object_08937B28> 
 }
 
 // Sets the vtable 0x08CC67D8 at self, destroys the object at self+4 when present, then tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08937E78u, func_08937E78, Void, (Game &game, Ptr<Object_08937DE8> self)) {
+GT_FUNCTION(0x08937E78u, Class_08CC67D8_destroy_and_free, Void, (Game &game, Ptr<Object_08937DE8> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08937E20_member> member = self->f4;
@@ -93,14 +93,14 @@ GT_FUNCTION(0x08938554u, func_08938554, Void, (Game &game, Ptr<Object_089382B0> 
 }
 
 // Sets the vtable 0x08CC67E8 at self, destroys the object at self+4 when present, then tail-calls 0x0893A068(self+0x28).
-GT_FUNCTION(0x089385F4u, func_089385F4, Word, (Game &game, Ptr<Object_089382B0> self)) {
+GT_FUNCTION(0x089385F4u, Class_08CC67E8_destroy, Word, (Game &game, Ptr<Object_089382B0> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08938AA4_1> member = self->f4;
         self->f0 = methods_08CC67E8;
         if (member != 0u) func_08938E48(game, member);
     }
-    return func_0893A068(game, address_of(self->f28));
+    return Class_08CC6808_destroy(game, address_of(self->f28));
 }
 
 // Sets the vtable 0x08CC67F8 at self, initialises the member at self+0xA0, clears +4, +0x1C and the byte at +0x20, then
@@ -133,13 +133,13 @@ GT_FUNCTION(0x08938EACu, func_08938EAC, Void, (Game &game, Ptr<Object_08938E50> 
 
 // Sets the vtable 0x08CC67F8 at self, calls 0x08938F18(self), 0x08938F50(self) and 0x0893A068(self+0xA0), then
 // tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08938F88u, func_08938F88, Void, (Game &game, Ptr<Object_08938E50> self)) {
+GT_FUNCTION(0x08938F88u, Class_08CC67F8_destroy_and_free, Void, (Game &game, Ptr<Object_08938E50> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC67F8;
         func_08938F18(game, self);
         func_08938F50(game, self);
-        func_0893A068(game, address_of(self->fA0));
+        Class_08CC6808_destroy(game, address_of(self->fA0));
     }
     operator_delete(game, self);
 }

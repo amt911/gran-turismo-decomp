@@ -23,13 +23,13 @@ using namespace structured;
 
 // (destination, -, mode, object): copies the text carried by the holder in mode 0 (through the 0x1C field) or, in mode 1,
 // stores the result of the object's virtual +0x3C (word at object+0) into the holder's +0x1C; any other mode returns 1.
-GT_FUNCTION(0x08AB57E4u, func_08AB57E4, Word, (Game &game, u32 destination, u32 holder_source, u32 mode, Ptr<Object_08AB57E4_3> object)) {
+GT_FUNCTION(0x08AB57E4u, hBinaryWriter_endian, Word, (Game &game, u32 destination, u32 holder_source, u32 mode, Ptr<Object_08AB57E4_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode == 0u) {
         GT_LOCAL(u32, source, 4u);
         GT_LOCAL(u32, text, 8u);
-        func_08AB57A4(game, address_of(source), holder_source);
+        hBinaryWriter_holder_from(game, address_of(source), holder_source);
         const Ptr<Object_08AB57E4_held> held = source;
         if (held == 0u) gt_core_null_object_check(game);
         const u32 value = held->f1C;
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08AB57E4u, func_08AB57E4, Word, (Game &game, u32 destination, u32 
         return gt_core_holder_destroy(game, &source);
     }
     if (mode != 1u) return 1u;
-    func_08AB57A4(game, address_of(local_0), holder_source);
+    hBinaryWriter_holder_from(game, address_of(local_0), holder_source);
     const Ptr<Object_08AB57E4_held_v2> held = local_0;
     if (held == 0u) gt_core_null_object_check(game);
     const u32 inner = object->f0;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08AB6564u, adhoc_init_2B2654_readChar, Void, (Game &game, u32 outp
     GT_LOCAL(u32, local, 0xCu);
     GT_LOCAL(u32, record, 4u);
     GT_LOCAL(u32, text, 8u);
-    func_08AB61DC(game, address_of(local), source);
+    hBinaryReader_holder_from(game, address_of(local), source);
     const u32 holder = local;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 value = static_cast<u32>(func_08AB5EFC(game, holder));

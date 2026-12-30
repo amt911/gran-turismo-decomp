@@ -99,7 +99,7 @@ GT_FUNCTION(0x08AD690Cu, func_08AD690C, Word, (Game &game, Ptr<Object_08AD68C8> 
         const u32 field_20 = object->f20;
         if (field_20 != 0u) operator_delete(game, field_20);
     }
-    return func_08C3E128(game, pointer_cast<Object_08AD6334>(object));
+    return Class_08CD6FA8_destroy(game, pointer_cast<Object_08AD6334>(object));
 }
 
 // Shuts down the module whose state is at 0x08D405D0 and clears that state; logs an error when it was not running.

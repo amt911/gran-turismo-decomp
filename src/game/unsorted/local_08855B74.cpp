@@ -40,7 +40,7 @@ GT_FUNCTION(0x08855B74u, MCarParameter_getColorName, Void, (Game &game, u32 out,
     GT_LOCAL(u32, local, 0xCu);
     GT_LOCAL(Object_08B85EB8, record, 4u);
     GT_LOCAL(u32, text_local, 8u);
-    func_088547C4(game, &local, source);
+    mCarParameter_holder_from(game, &local, source);
     const Ptr<Object_0881B068> holder = local;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08854678(game, holder);
@@ -63,9 +63,9 @@ GT_FUNCTION(0x08A5CD48u, func_08A5CD48, Void, (Game &game, u32 object, u32, u32,
     GT_LOCAL(Object_08A76764, local_10, 0x10u);
     GT_LOCAL(u32, local_18, 0x18u);
     String_from_text(game, &local_4, table_08C8EA6C, frame.at(0x1u));
-    func_08A6B5E0(game, address_of(local_8), address_of(local_4));
+    hStringStream_new_object_for(game, address_of(local_8), address_of(local_4));
     release_string(game, address_of(local_4));
-    func_08A690E4(game, address_of(local_C), address_of(local_8));
+    hTextWriter_new_object_for_2(game, address_of(local_C), address_of(local_8));
     func_08A76764(game, &local_10, address_of(local_C));
     const Ptr<Object_08A62908> entry = Ptr<Object_08A5CD48_given>(func_08A5CB28(game))->f0;
     u32 number = 0u;

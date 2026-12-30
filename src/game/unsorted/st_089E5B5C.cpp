@@ -76,7 +76,7 @@ GT_FUNCTION(0x089E6460u, MIconBox_enterDragMode, Word, (Game &game, u32, u32 nam
     GT_LOCAL(u32, text_a, 8u);
     GT_LOCAL(u32, text_b, 0xCu);
     GT_LOCAL(u32, text_c, 0x10u);
-    func_089E5E50(game, address_of(text_a), name);
+    mIconBox_holder_from_2(game, address_of(text_a), name);
     const u32 first = source->f0;
     local_4 = first;
     func_089AB244(game, &text_b, address_of(local_4));
@@ -92,13 +92,13 @@ GT_FUNCTION(0x089E6460u, MIconBox_enterDragMode, Word, (Game &game, u32, u32 nam
 }
 
 // Calls 0x0899B180 on the object unless the record returned by 0x08C098CC has a non-zero word at +0x14.
-GT_FUNCTION(0x089E6758u, func_089E6758, Word, (Game &game, Ptr<mIconBox> object)) {
+GT_FUNCTION(0x089E6758u, mIconBox_property_map, Word, (Game &game, Ptr<mIconBox> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089E6758_record> record = func_08C098CC(game);
         if (record->f14 != 0u) return record;
     }
-    return func_0899B180(game, pointer_cast<mScrollArea>(object));
+    return mScrollArea_property_map(game, pointer_cast<mScrollArea>(object));
 }
 
 // Number of 4-byte elements in the vector of the current entry (index at object+0x180, 12-byte entries from object+0x160).
@@ -110,8 +110,8 @@ GT_FUNCTION(0x089E6B00u, func_089E6B00, Word, (Game &game, Ptr<Object_089699D8> 
 }
 
 // Calls 0x089E8CF4 on the object held in the global at 0x08CF564C.
-GT_FUNCTION(0x089E94F8u, func_089E94F8, Word, (Game &game)) {
-    return func_089E8CF4(game, g_08CF564C);
+GT_FUNCTION(0x089E94F8u, mIconBox_fill_class, Word, (Game &game)) {
+    return mIconBox_register_members(game, g_08CF564C);
 }
 
 // Constructor step: runs 0x08993DEC(object, 0), then sets the vtables at +0x38 and +0.
@@ -124,28 +124,28 @@ GT_FUNCTION(0x089ECFE0u, func_089ECFE0, Word, (Game &game, Ptr<mHScrollbar> obje
 }
 
 // Calls 0x089ED060(1, 0xFFFF).
-GT_FUNCTION(0x089ED0B0u, func_089ED0B0, Word, (Game &game)) {
-    return func_089ED060(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x089ED0B0u, mHScrollbar_enlist_at_start, Word, (Game &game)) {
+    return mHScrollbar_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x089ED3D4 on the object held in the global at 0x08CF579C.
-GT_FUNCTION(0x089ED4B4u, func_089ED4B4, Word, (Game &game)) {
-    return func_089ED3D4(game, g_08CF579C);
+GT_FUNCTION(0x089ED4B4u, mHScrollbar_fill_class, Word, (Game &game)) {
+    return mHScrollbar_register_members(game, g_08CF579C);
 }
 
 // Calls 0x089ED584(1, 0xFFFF).
-GT_FUNCTION(0x089ED5D4u, func_089ED5D4, Word, (Game &game)) {
-    return func_089ED584(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x089ED5D4u, mHBox_enlist_at_start, Word, (Game &game)) {
+    return mHBox_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x089ED8F8 on the object held in the global at 0x08CF57B8.
-GT_FUNCTION(0x089ED9D8u, func_089ED9D8, Word, (Game &game)) {
-    return func_089ED8F8(game, g_08CF57B8);
+GT_FUNCTION(0x089ED9D8u, mHBox_fill_class, Word, (Game &game)) {
+    return mHBox_register_members(game, g_08CF57B8);
 }
 
 // Calls 0x089EDC38(1, 0xFFFF).
-GT_FUNCTION(0x089EDEC4u, func_089EDEC4, Void, (Game &game)) {
-    func_089EDC38(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x089EDEC4u, mGraphFace_enlist_at_start, Void, (Game &game)) {
+    mGraphFace_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

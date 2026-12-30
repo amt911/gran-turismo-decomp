@@ -18,18 +18,18 @@ namespace gt::game {
 using namespace structured;
 
 // Forwards to 0x08A0F5D4 with the constants (0, 0xFFFF).
-GT_FUNCTION(0x08A0F7F4u, func_08A0F7F4, Word, (Game &game)) {
-    return func_08A0F5D4(game, 0u, 0xFFFFu);
+GT_FUNCTION(0x08A0F7F4u, mActor_enlist_at_end, Word, (Game &game)) {
+    return mActor_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Calls 0x08C149AC on object; unless the result has a non-zero word at +0x14, tail-calls 0x089BCC58 with object.
-GT_FUNCTION(0x08A10154u, func_08A10154, Word, (Game &game, Ptr<mNode> object)) {
+GT_FUNCTION(0x08A10154u, mActor_property_map, Word, (Game &game, Ptr<mNode> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A10154_found> found = func_08C149AC(game);
         if (found->f14 != 0u) return found;
     }
-    return func_089BCC58(game, object);
+    return mNode_property_map(game, object);
 }
 
 // Sets bit 19 of the flags at object+0x60; if bit 18 was set, clears it and tail-calls 0x08A10A88 with object and the
@@ -49,28 +49,28 @@ GT_FUNCTION(0x08A10C54u, func_08A10C54, Word, (Game &game, Ptr<Object_08A10A88> 
 }
 
 // Forwards to 0x08A11180 with the word of the global at 0x08CF6140.
-GT_FUNCTION(0x08A11700u, func_08A11700, Word, (Game &game)) {
-    return func_08A11180(game, g_08CF6140);
+GT_FUNCTION(0x08A11700u, mActor_fill_class, Word, (Game &game)) {
+    return mActor_register_members(game, g_08CF6140);
 }
 
 // Forwards to 0x08A117B0 with the constants (1, 0xFFFF).
-GT_FUNCTION(0x08A11800u, func_08A11800, Word, (Game &game)) {
-    return func_08A117B0(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A11800u, mActivateEvent_enlist_at_start, Word, (Game &game)) {
+    return mActivateEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Forwards to 0x08A11D04 with the word of the global at 0x08CF61EC.
-GT_FUNCTION(0x08A11DFCu, func_08A11DFC, Word, (Game &game)) {
-    return func_08A11D04(game, g_08CF61EC);
+GT_FUNCTION(0x08A11DFCu, mActivateEvent_fill_class, Word, (Game &game)) {
+    return mActivateEvent_register_members(game, g_08CF61EC);
 }
 
 // Forwards to 0x08A11FA4 with the constants (1, 0xFFFF).
-GT_FUNCTION(0x08A11FF4u, func_08A11FF4, Word, (Game &game)) {
-    return func_08A11FA4(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A11FF4u, mStream_enlist_at_start, Word, (Game &game)) {
+    return mStream_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Forwards to 0x08A123E8 with the word of the global at 0x08CF620C.
-GT_FUNCTION(0x08A124F0u, func_08A124F0, Word, (Game &game)) {
-    return func_08A123E8(game, g_08CF620C);
+GT_FUNCTION(0x08A124F0u, mStream_fill_class, Word, (Game &game)) {
+    return mStream_register_members(game, g_08CF620C);
 }
 
 // Calls 0x08B6F518 with the 64-bit unsigned product record.field_0C * 1000000 (low, high), record.field_10 and 0.
@@ -93,8 +93,8 @@ GT_FUNCTION(0x08A12C34u, func_08A12C34, DoubleWord, (Game &game, Ptr<Object_08A1
 }
 
 // Forwards to 0x08A1425C with the constants (1, 0xFFFF).
-GT_FUNCTION(0x08A142ACu, func_08A142AC, Word, (Game &game)) {
-    return func_08A1425C(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A142ACu, mMenuGameObjectManager_enlist_at_start, Word, (Game &game)) {
+    return mMenuGameObjectManager_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

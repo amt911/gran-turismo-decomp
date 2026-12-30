@@ -68,7 +68,7 @@ GT_FUNCTION(0x0889E6E8u, func_0889E6E8, Word, (Game &game, Ptr<Object_0889E6E8> 
 }
 
 // Same code as func_0889E6E8.
-GT_FUNCTION(0x0889E9F4u, func_0889E9F4, Word, (Game &game, Ptr<Object_0889DB2C> self)) {
+GT_FUNCTION(0x0889E9F4u, Class_08CC2420_destroy, Word, (Game &game, Ptr<Object_0889DB2C> self)) {
     return destroy_with_shared_members(game, self);
 }
 

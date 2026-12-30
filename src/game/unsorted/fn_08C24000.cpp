@@ -68,19 +68,19 @@ GT_FUNCTION(0x08C2441Cu, func_08C2441C, Void, (Game &game, Ptr<Object_08808D54> 
     func_08C24358(game, holder, table, &local_0, &local_8);
 }
 
-GT_FUNCTION(0x08C24464u, func_08C24464, Word, (Game &)) {
+GT_FUNCTION(0x08C24464u, hUByte_empty_text, Word, (Game &)) {
     return table_08C8EDDC;
 }
 
-GT_FUNCTION(0x08C24470u, func_08C24470, Word, (Game &)) {
+GT_FUNCTION(0x08C24470u, hUByte_object_size, Word, (Game &)) {
     return 24u;
 }
 
-GT_FUNCTION(0x08C24478u, func_08C24478, Word, (Game &)) {
+GT_FUNCTION(0x08C24478u, hUByte_is_simple_value, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C24480u, func_08C24480, Word, (Game &)) {
+GT_FUNCTION(0x08C24480u, hUByte_number_rank, Word, (Game &)) {
     return 1u;
 }
 
@@ -88,33 +88,33 @@ GT_FUNCTION(0x08C24488u, func_08C24488, Word, (Game &game)) {
     return g_08CDF7EC;
 }
 
-GT_FUNCTION(0x08C24494u, func_08C24494, Word, (Game &)) {
+GT_FUNCTION(0x08C24494u, hUByte_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C2449Cu, func_08C2449C, Word, (Game &)) {
+GT_FUNCTION(0x08C2449Cu, hUByte_byte_count, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C244A4u, func_08C244A4, Word, (Game &game, Ptr<hUByte> self)) {
+GT_FUNCTION(0x08C244A4u, hUByte_get_class, Word, (Game &game, Ptr<hUByte> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_08AB12F8(game);
+    if (value == 0u) return hUByte_the_class(game);
     return value;
 }
 
-GT_FUNCTION(0x08C244C0u, func_08C244C0, Word, (Game &)) {
+GT_FUNCTION(0x08C244C0u, hUShort_empty_text, Word, (Game &)) {
     return table_08C8EDDC;
 }
 
-GT_FUNCTION(0x08C244CCu, func_08C244CC, Word, (Game &)) {
+GT_FUNCTION(0x08C244CCu, hUShort_object_size, Word, (Game &)) {
     return 24u;
 }
 
-GT_FUNCTION(0x08C244D4u, func_08C244D4, Word, (Game &)) {
+GT_FUNCTION(0x08C244D4u, hUShort_is_simple_value, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C244DCu, func_08C244DC, Word, (Game &)) {
+GT_FUNCTION(0x08C244DCu, hUShort_number_rank, Word, (Game &)) {
     return 3u;
 }
 
@@ -122,17 +122,17 @@ GT_FUNCTION(0x08C244E4u, func_08C244E4, Word, (Game &game)) {
     return g_08CDF7E8;
 }
 
-GT_FUNCTION(0x08C244F0u, func_08C244F0, Word, (Game &)) {
+GT_FUNCTION(0x08C244F0u, hUShort_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C244F8u, func_08C244F8, Word, (Game &)) {
+GT_FUNCTION(0x08C244F8u, hUShort_byte_count, Word, (Game &)) {
     return 2u;
 }
 
-GT_FUNCTION(0x08C24500u, func_08C24500, Word, (Game &game, Ptr<hUShort> self)) {
+GT_FUNCTION(0x08C24500u, hUShort_get_class, Word, (Game &game, Ptr<hUShort> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_08AAFB74(game);
+    if (value == 0u) return hUShort_the_class(game);
     return value;
 }
 
@@ -440,35 +440,35 @@ GT_FUNCTION(0x08C252FCu, func_08C252FC, Void, (Game &game, Ptr<u32> self, Ptr<Ob
     self[1u] = *self + bytes;
 }
 
-GT_FUNCTION(0x08C258E4u, func_08C258E4, Word, (Game &)) {
+GT_FUNCTION(0x08C258E4u, hObject_empty_text, Word, (Game &)) {
     return data_08C8F030;
 }
 
-GT_FUNCTION(0x08C258F0u, func_08C258F0, Word, (Game &)) {
+GT_FUNCTION(0x08C258F0u, hObject_object_size, Word, (Game &)) {
     return 20u;
 }
 
-GT_FUNCTION(0x08C258F8u, func_08C258F8, Word, (Game &game, Ptr<Object_0881C378> self)) {
+GT_FUNCTION(0x08C258F8u, hObject_get_class, Word, (Game &game, Ptr<Object_0881C378> self)) {
     const Ptr<Object_089BA6E8_2> value = self->fC;
-    if (value == 0u) return func_08A76A94(game);
+    if (value == 0u) return hObject_the_class(game);
     return value;
 }
 
-GT_FUNCTION(0x08C25914u, func_08C25914, Word, (Game &)) {
+GT_FUNCTION(0x08C25914u, hByteStream_empty_text, Word, (Game &)) {
     return data_08C8F030;
 }
 
-GT_FUNCTION(0x08C25920u, func_08C25920, Word, (Game &)) {
+GT_FUNCTION(0x08C25920u, hByteStream_object_size, Word, (Game &)) {
     return 40u;
 }
 
-GT_FUNCTION(0x08C25928u, func_08C25928, Word, (Game &)) {
+GT_FUNCTION(0x08C25928u, hByteStream_has_bytes, Word, (Game &)) {
     return 1u;
 }
 
-GT_FUNCTION(0x08C25930u, func_08C25930, Word, (Game &game, Ptr<hByteStream> self)) {
+GT_FUNCTION(0x08C25930u, hByteStream_get_class, Word, (Game &game, Ptr<hByteStream> self)) {
     const u32 value = self->fC;
-    if (value == 0u) return func_08A93654(game);
+    if (value == 0u) return hByteStream_the_class(game);
     return value;
 }
 

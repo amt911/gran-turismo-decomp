@@ -55,7 +55,7 @@ GT_FUNCTION(0x08989764u, MTextFace_Reflect, Word, (Game &game, u32, u32 holder, 
     return construct_through_holder(game, holder, first, second, 0x089896CCu, text_08CA39F0, 0x08983A18u, 0xF0u, false);
 }
 
-GT_FUNCTION(0x08C6843Cu, func_08C6843C, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, Ptr<Object_08C6843C_1> record, u32 third, u32 a3, u32 a4, u32 sixth)) {
+GT_FUNCTION(0x08C6843Cu, NumPut_do_put_double, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, Ptr<Object_08C6843C_1> record, u32 third, u32 a3, u32 a4, u32 sixth)) {
     return struct_copy_call(game, self, record, third, a3, a4, sixth, 0x08C67F3Cu, 0u);
 }
 

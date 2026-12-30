@@ -28,7 +28,7 @@ GT_FUNCTION(0x08A3ACDCu, MMusic_pause, Word, (Game &game, u32, u32 second, u32 m
     u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     u32 flag = call_virtual(game, object, 0x30u, {object}).v0;
-    func_08A3A9D0(game, &temporary, second);
+    mMusic_holder_from(game, &temporary, second);
     flag &= 0xFFu;
     object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
@@ -37,28 +37,28 @@ GT_FUNCTION(0x08A3ACDCu, MMusic_pause, Word, (Game &game, u32, u32 second, u32 m
 }
 
 // Tail call to 0x08A3B5CC with the global word at 0x08CF67A0.
-GT_FUNCTION(0x08A3B8B8u, func_08A3B8B8, Word, (Game &game)) {
-    return func_08A3B5CC(game, g_08CF67A0);
+GT_FUNCTION(0x08A3B8B8u, mMusic_fill_class, Word, (Game &game)) {
+    return mMusic_register_members(game, g_08CF67A0);
 }
 
 // Tail call to 0x08A3CBE4(1, 0xFFFF).
-GT_FUNCTION(0x08A3CC34u, func_08A3CC34, Word, (Game &game)) {
-    return func_08A3CBE4(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A3CC34u, mMonitor_enlist_at_start, Word, (Game &game)) {
+    return mMonitor_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08A3D1D0 with the global word at 0x08CF67BC.
-GT_FUNCTION(0x08A3D388u, func_08A3D388, Word, (Game &game)) {
-    return func_08A3D1D0(game, g_08CF67BC);
+GT_FUNCTION(0x08A3D388u, mMonitor_fill_class, Word, (Game &game)) {
+    return mMonitor_register_members(game, g_08CF67BC);
 }
 
 // Tail call to 0x08A3D788(1, 0xFFFF).
-GT_FUNCTION(0x08A3D7D8u, func_08A3D7D8, Word, (Game &game)) {
-    return func_08A3D788(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A3D7D8u, mGpb_enlist_at_start, Word, (Game &game)) {
+    return mGpb_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08A3DC54 with the global word at 0x08CF67DC.
-GT_FUNCTION(0x08A3DE10u, func_08A3DE10, Word, (Game &game)) {
-    return func_08A3DC54(game, g_08CF67DC);
+GT_FUNCTION(0x08A3DE10u, mGpb_fill_class, Word, (Game &game)) {
+    return mGpb_register_members(game, g_08CF67DC);
 }
 
 // Script native (mode a0, value a1): returns 0xFFFF unless value is 0xFFFF; mode 1 registers four classes with
@@ -94,13 +94,13 @@ GT_FUNCTION(0x08A3EF04u, func_08A3EF04, Void, (Game &game)) {
 }
 
 // Tail call to 0x08A4037C with the global word at 0x08CF67F8.
-GT_FUNCTION(0x08A40518u, func_08A40518, Word, (Game &game)) {
-    return func_08A4037C(game, g_08CF67F8);
+GT_FUNCTION(0x08A40518u, mGamePort_fill_class, Word, (Game &game)) {
+    return mGamePort_register_members(game, g_08CF67F8);
 }
 
 // Tail call to 0x08A40524 with the global word at 0x08CF6810.
-GT_FUNCTION(0x08A40640u, func_08A40640, Word, (Game &game)) {
-    return func_08A40524(game, g_08CF6810);
+GT_FUNCTION(0x08A40640u, mGameInputData_fill_class, Word, (Game &game)) {
+    return mGameInputData_register_members(game, g_08CF6810);
 }
 
 } // namespace gt::game

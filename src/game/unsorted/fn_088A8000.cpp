@@ -1104,12 +1104,12 @@ GT_FUNCTION(0x088AB42Cu, func_088AB42C, Word, (Game &game, Ptr<Object_088AB42C> 
     return methods_08CC2ED8;
 }
 
-GT_FUNCTION(0x088AB43Cu, func_088AB43C, Word, (Game &game, Ptr<Object_088AB42C> self)) {
+GT_FUNCTION(0x088AB43Cu, Class_08CC2ED8_destroy, Word, (Game &game, Ptr<Object_088AB42C> self)) {
     self->f0 = methods_08CC2ED8;
     return methods_08CC2ED8;
 }
 
-GT_FUNCTION(0x088AB44Cu, func_088AB44C, Void, (Game &game, Ptr<Object_088AB42C> self)) {
+GT_FUNCTION(0x088AB44Cu, Class_08CC2ED8_destroy_and_free, Void, (Game &game, Ptr<Object_088AB42C> self)) {
     self->f0 = methods_08CC2ED8;
     operator_delete(game, self);
 }

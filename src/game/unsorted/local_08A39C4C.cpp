@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A39C4Cu, MPipe_size, Word, (Game &game, u32 holder, u32 source))
     return report_value(game, holder, source, 0x08A39AF0u, text_08CAD480, 0x08A85B1Cu, Reported::Word, 0x20u, true);
 }
 
-GT_FUNCTION(0x08A4163Cu, func_08A4163C, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x08A4163Cu, mDomNode_attrs, Word, (Game &game, u32 holder, u32 source)) {
     return report_value(game, holder, source, 0x08A40E90u, text_08CADBFC, 0x08A41554u, Reported::Object, 0u, true);
 }
 

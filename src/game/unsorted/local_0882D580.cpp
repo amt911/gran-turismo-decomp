@@ -162,7 +162,7 @@ void apply_two_member_values(Game &game, u32 argument_value, u32 count, u32 hold
     const u32 second = word(game, holder + 4u);
     if (second == 0u) gt_core_null_object_check(game);
     const u32 second_value = call_virtual(game, second, 0x3Cu, {second}).v0;
-    func_08847008(game, &slot, argument_value);
+    mRaceParameter_holder_from(game, &slot, argument_value);
     const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 handle = func_08846E50(game, object);
@@ -180,7 +180,7 @@ u32 checked_property(Game &game, u32 argument_value, u32 mode, u32 holder) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, slot, 4u);
-        func_08A93C88(game, address_of(slot), argument_value);
+        hByteStream_holder_from_2(game, address_of(slot), argument_value);
         const u32 object = slot;
         if (object == 0u) gt_core_null_object_check(game);
         func_08A93DD4(game, object);
@@ -193,7 +193,7 @@ u32 checked_property(Game &game, u32 argument_value, u32 mode, u32 holder) {
     answer = word(game, member_methods + 0xD4u);
     if ((result = call_pointer(game, answer, {member}).v0) == 0u) return result;
     GT_LOCAL(u32, slot, 0u);
-    func_08A93C88(game, address_of(slot), argument_value);
+    hByteStream_holder_from_2(game, address_of(slot), argument_value);
     const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A93CC8(game, object, holder);
@@ -210,7 +210,7 @@ void apply_member_text(Game &game, u32 source, u32 count, u32 holder, u32 apply)
     const u32 slot = frame.at(4u);
     const u32 text_slot = frame.at(8u);
     if (static_cast<s32>(count) <= 0) return;
-    func_088297A8(game, slot, source);
+    mOrganizer_holder_from(game, slot, source);
     const u32 object = word(game, slot);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = func_088294D0(game, object);

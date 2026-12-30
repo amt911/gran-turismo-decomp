@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A32B74u, func_08A32B74, Word, (Game &game, Ptr<Object_08A32B74> 
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     constexpr u32 vtable = methods_08CB8AC8;
     object->f0 = vtable;
-    func_08A431F8(game, address_of(object->f14));
+    mDomNode_new_object(game, address_of(object->f14));
     const u32 result = func_08A32A14(game, object + 0x18u, address_of(object->f14));
     object->f42C = 0u;
     return result;
@@ -159,12 +159,12 @@ GT_FUNCTION(0x08A32F9Cu, func_08A32F9C, Word, (Game &game, Ptr<Object_08A3233C> 
 }
 
 // Builds `out` (a0) with 0x08A76AB4 and hands it with the source (a1) to 0x08A33558.
-GT_FUNCTION(0x08A33604u, func_08A33604, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A33604u, mTime_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, out, &g_08CF6ED8);
     }
-    func_08A33558(game, out, source);
+    mTime_take_or_empty(game, out, source);
 }
 
 // When the count a2 is positive: converts the 64-bit value the object at *a3 answers (virtual +0x40) with 0x08B1B740, builds an
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A33644u, MTime_setBySecond, Void, (Game &game, u32, u32 value, s
     put(game, frame.at(0x10u), low);
     put(game, frame.at(0x14u), high);
     const u32 holder = frame.at(0x0u);
-    func_08A33604(game, holder, value);
+    mTime_holder_from(game, holder, value);
     const Ptr<Object_08A33644_made> made = word(game, holder);
     if (made == 0u) gt_core_null_object_check(game);
     const u32 second = word(game, frame.at(0x8u));
@@ -214,12 +214,12 @@ GT_FUNCTION(0x08A34280u, func_08A34280, Word, (Game &game, Ptr<Object_08A34280> 
 }
 
 // Constructor of the object in a0: vtable 0x08CD1B20, the member at +0x18 built, +0x14, +0x1C and +0x20 cleared.
-GT_FUNCTION(0x08A342CCu, func_08A342CC, Void, (Game &game, Ptr<Object_08A34280> object)) {
+GT_FUNCTION(0x08A342CCu, mThread_construct, Void, (Game &game, Ptr<Object_08A34280> object)) {
     construct_583(game, object);
 }
 
 // Destructor of the object in a0: passes the member at +0x14 (if set) to 0x08B2E28C, destroys +0x18, then the base destructor.
-GT_FUNCTION(0x08A34B04u, func_08A34B04, Word, (Game &game, Ptr<mThread> object)) {
+GT_FUNCTION(0x08A34B04u, mThread_destroy, Word, (Game &game, Ptr<mThread> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f14;
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08A34B04u, func_08A34B04, Word, (Game &game, Ptr<mThread> object))
 }
 
 // Deleting destructor of the object in a0: as 0x08A34B04, then hands the 0x24-byte object to 0x08A5BC54 (kind 4).
-GT_FUNCTION(0x08A34B50u, func_08A34B50, Void, (Game &game, Ptr<mThread> object)) {
+GT_FUNCTION(0x08A34B50u, mThread_destroy_and_free, Void, (Game &game, Ptr<mThread> object)) {
     {
         GT_FRAME(0x10u);
         const u32 member = object->f14;

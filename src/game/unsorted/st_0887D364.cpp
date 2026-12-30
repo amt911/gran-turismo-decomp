@@ -31,7 +31,7 @@ GT_FUNCTION(0x0887D364u, func_0887D364, Void, (Game &game, Ptr<Object_0887D364> 
 
 // Sets the vtable 0x08CC1020 at object, releases the handle at object+0x74 through its first vtable method with (handle, object+0x70) and clears
 // both, then tail-calls 0x0886A858(object).
-GT_FUNCTION(0x0887E430u, func_0887E430, Word, (Game &game, Ptr<Object_0887E218> object)) {
+GT_FUNCTION(0x0887E430u, Class_08CC1020_destroy, Word, (Game &game, Ptr<Object_0887E218> object)) {
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
@@ -49,7 +49,7 @@ GT_FUNCTION(0x0887E430u, func_0887E430, Word, (Game &game, Ptr<Object_0887E218> 
 
 // Sets the vtable 0x08CC0FE8 at object, releases the handle at object+0x74 through its first vtable method with (handle, object+0x70) and clears
 // both, then tail-calls 0x0886A858(object).
-GT_FUNCTION(0x0887E630u, func_0887E630, Word, (Game &game, Ptr<Object_0887E1F8> object)) {
+GT_FUNCTION(0x0887E630u, Class_08CC0FE8_destroy, Word, (Game &game, Ptr<Object_0887E1F8> object)) {
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
@@ -67,7 +67,7 @@ GT_FUNCTION(0x0887E630u, func_0887E630, Word, (Game &game, Ptr<Object_0887E1F8> 
 
 // Sets the vtable 0x08CC1058 at object, releases the handle at object+0x74 through its first vtable method with (handle, object+0x70) and clears
 // both, then tail-calls 0x0886A858(object).
-GT_FUNCTION(0x0887E690u, func_0887E690, Word, (Game &game, Ptr<Object_0887E240> object)) {
+GT_FUNCTION(0x0887E690u, Class_08CC1058_destroy, Word, (Game &game, Ptr<Object_0887E240> object)) {
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
@@ -85,7 +85,7 @@ GT_FUNCTION(0x0887E690u, func_0887E690, Word, (Game &game, Ptr<Object_0887E240> 
 
 // Sets the vtable 0x08CC1090 at object, releases the handle at object+0x74 through its first vtable method with (handle, object+0x70) and clears
 // both, then tail-calls 0x0886A858(object).
-GT_FUNCTION(0x0887E7C0u, func_0887E7C0, Word, (Game &game, Ptr<Object_0887E268> object)) {
+GT_FUNCTION(0x0887E7C0u, Class_08CC1090_destroy, Word, (Game &game, Ptr<Object_0887E268> object)) {
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
@@ -103,7 +103,7 @@ GT_FUNCTION(0x0887E7C0u, func_0887E7C0, Word, (Game &game, Ptr<Object_0887E268> 
 
 // Sets the vtable 0x08CC10C8 at self, calls 0x0886AA0C(self, 2), releases the handle at self+0x74 with (handle, self+0x70) and clears both, calls
 // 0x0886A858(self), then tail-calls 0x08B64654(self).
-GT_FUNCTION(0x0887E908u, func_0887E908, Void, (Game &game, Ptr<Object_0887E8F0> self)) {
+GT_FUNCTION(0x0887E908u, Class_08CC10C8_destroy_and_free, Void, (Game &game, Ptr<Object_0887E8F0> self)) {
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
@@ -132,7 +132,7 @@ GT_FUNCTION(0x0887E978u, func_0887E978, Word, (Game &game, Ptr<Object_0887E8F0> 
 
 // Sets the vtable 0x08CC10C8 at object, calls 0x0886AA0C(object, 2), releases the handle at object+0x74 with (handle, object+0x70) and clears both,
 // then tail-calls 0x0886A858(object).
-GT_FUNCTION(0x0887E9B4u, func_0887E9B4, Word, (Game &game, Ptr<Object_0887E8F0> object)) {
+GT_FUNCTION(0x0887E9B4u, Class_08CC10C8_destroy, Word, (Game &game, Ptr<Object_0887E8F0> object)) {
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
@@ -206,7 +206,7 @@ GT_FUNCTION(0x0887EC04u, func_0887EC04, Void, (Game &game, Ptr<Object_0887E1B0> 
 
 // Sets the vtable 0x08CC1130 at self and 0x08CC116C at self+0x70, builds the members with 0x0886AA0C(self, 5/2/4/3), releases the handle at self+0x78
 // with (handle, self+0x74) and clears both, sets self+0x70 to 0x08CC1180, calls 0x0886A858(self), then tail-calls 0x08B64654(self).
-GT_FUNCTION(0x0887ED48u, func_0887ED48, Void, (Game &game, Ptr<Object_08875418_1> self)) {
+GT_FUNCTION(0x0887ED48u, Class_08CC1130_destroy_and_free, Void, (Game &game, Ptr<Object_08875418_1> self)) {
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});

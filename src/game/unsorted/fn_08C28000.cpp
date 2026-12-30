@@ -66,7 +66,7 @@ GT_FUNCTION(0x08C28510u, func_08C28510, Word, (Game &game, Ptr<Object_08808D54> 
     return func_08C28418(game, self, owner, &local_0, &local_8);
 }
 
-GT_FUNCTION(0x08C2859Cu, func_08C2859C, Void, (Game &game, Ptr<Object_08C2822C> self)) {
+GT_FUNCTION(0x08C2859Cu, Class_08CD4168_destroy_and_free, Void, (Game &game, Ptr<Object_08C2822C> self)) {
     self->f0 = methods_08CD4168;
     {
         GT_FRAME(0x10u);
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08C297C8u, func_08C297C8, Word, (Game &game, Ptr<Object_08C28634> 
     return gt_core_holder_destroy(game, &holder);
 }
 
-GT_FUNCTION(0x08C298A4u, func_08C298A4, Void, (Game &game, Ptr<Object_08C28634> self)) {
+GT_FUNCTION(0x08C298A4u, Class_08CD41C8_destroy_and_free, Void, (Game &game, Ptr<Object_08C28634> self)) {
     self->f0 = methods_08CD41C8;
     {
         GT_FRAME(0x10u);

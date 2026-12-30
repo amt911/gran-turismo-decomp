@@ -53,7 +53,7 @@ GT_FUNCTION(0x089AB5D8u, MRenderContext_finish, Void, (Game &game, u32, u32 sour
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode != 0u) return;
-    func_089AB370(game, &local_0, source);
+    mRenderContext_holder_from(game, &local_0, source);
     const Ptr<Object_089AB5D8_handle> handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
     func_0897BB68(game, handle->f14);
@@ -112,8 +112,8 @@ GT_FUNCTION(0x089AFE00u, MRenderContext_closePage, Word, (Game &game, u32, u32 s
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode != 1u) return 1u;
-    func_089A354C(game, address_of(local_4), extra);
-    func_089AB370(game, &local_0, source);
+    mRootWindow_holder_from(game, address_of(local_4), extra);
+    mRenderContext_holder_from(game, &local_0, source);
     const Ptr<Object_08809BB0_1> handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
     func_089AFC78(game, handle, local_4);

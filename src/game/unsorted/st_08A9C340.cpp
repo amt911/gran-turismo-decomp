@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A9C340u, func_08A9C340, Word, (Game &game, Ptr<Object_08A9C340> 
     gt_core_holder_destroy(game, &found);
 
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, object, table_08CF6F0C);
+    hModule_construct(game, object, table_08CF6F0C);
     local_0 = object;
     GT_LOCAL(u32, made, 4u);
     Holder_copy(game, &made, address_of(local_0));
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08AA0AA4u, func_08AA0AA4, Void, (Game &game, Ptr<u32> out)) {
     GT_LOCAL(Object_08A7CE50_1, record, 0x14u);
 
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, object, &g_08CF6F04);
+    hModule_construct(game, object, &g_08CF6F04);
     local_8 = object;
     Holder_copy(game, out, address_of(local_8));
     func_08AA0DAC(game, pointer_cast<u32>(&record));
@@ -252,7 +252,7 @@ GT_FUNCTION(0x08AA0AA4u, func_08AA0AA4, Void, (Game &game, Ptr<u32> out)) {
 
     const Ptr<hModule> extra = allocate_memory(game, 0x38u, 4u);
     GT_LOCAL(Object_08A7CE50_1, holder, 0x18u);
-    func_08A7E914(game, extra, table_08CF6FEC);
+    hModule_construct(game, extra, table_08CF6FEC);
     local_4 = extra;
     Holder_copy(game, pointer_cast<u32>(&holder), address_of(local_4));
     const Ptr<Object_08808D54> receiver = required_102(game.rt, game.ctx, *out, text_08CB28AC);

@@ -19,7 +19,7 @@ namespace {
 
 // The operator object held at +0x14 of the context, taken through a temporary holder.
 u32 take_context_field(Game &game, u32 slot, u32 context) {
-    func_088248E4(game, slot, context);
+    mRaceOperator_holder_from(game, slot, context);
     const u32 held = word(game, slot);
     if (held == 0u) gt_core_null_object_check(game);
     const u32 field = word(game, held + 0x14u);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08825960u, MRaceOperator_loadGhostReplay, Void, (Game &game, u32 r
     const Ptr<Object_0885CCDC> operator_object = take_context_field(game, address_of(local_8), context);
     const u32 first = holder_value(game, arguments);
 
-    func_088418B4(game, &local_4, arguments + 4u);
+    mReplayInfo_holder_from(game, &local_4, arguments + 4u);
     const Ptr<Object_0881B068> handle = local_4;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885CCDC_2> handle_value = func_0884177C(game, handle);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x0882650Cu, MRaceOperator_setAccountCarParameter, Void, (Game &game
     const Ptr<Object_0885C2C0> operator_object = take_context_field(game, address_of(local_8), context);
     const u32 first = holder_value(game, arguments);
 
-    func_088547C4(game, &local_4, address_of(arguments->f4));
+    mCarParameter_holder_from(game, &local_4, address_of(arguments->f4));
     const Ptr<Object_0881B068> handle = local_4;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881AFA0_1> second = func_08854678(game, handle);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08826A4Cu, MRaceOperator_setTargetCarParameter, Void, (Game &game,
     const u32 target = holder_value(game, arguments);
     const s32 slot = signed_of(RaceOperator_get_target_slot(game, pointer_cast<Object_0885BBF0>(operator_object), target));
     if (slot >= 0) {
-        func_088547C4(game, &local_4, address_of(arguments->f4));
+        mCarParameter_holder_from(game, &local_4, address_of(arguments->f4));
         const Ptr<Object_0881B068> handle = local_4;
         if (handle == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881AFA0_1> value = func_08854678(game, handle);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08826E68u, MRaceOperator_setAccountDriverParameter, Void, (Game &g
     const u32 first = holder_value(game, arguments);
     const u32 second = holder_value(game, arguments + 4u);
 
-    func_0884D660(game, &local_4, arguments + 8u);
+    mCarDriverParameter_holder_from(game, &local_4, arguments + 8u);
     const u32 handle = local_4;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885C1D0_3> third = func_0884D3D8(game, handle);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08826FB8u, MRaceOperator_getAccountDriverParameter, Void, (Game &g
     const u32 second = holder_value(game, arguments + 4u);
     const Ptr<Object_0884F2C4_1> parameter = RaceOperator_get_account_driver_parameter(game, operator_object, first, second);
     if (parameter != 0u) {
-        func_0884F674(game, &local_4, parameter);
+        mCarDriverParameter_new_object_for(game, &local_4, parameter);
         move_holder(game, result, address_of(local_4));
     } else {
         Holder_make_empty(game, address_of(local_0));
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08827758u, MRaceOperator_setSlotCarParameter, Void, (Game &game, u
     const u32 index = func_0885C2C0(game, operator_object, key);
     low_word_before(game, 0xFFFFFFFFu);  // the "not found" constant is still in v0 at the next call
     if (index != 0xFFFFFFFFu) {
-        func_088547C4(game, &local_4, address_of(arguments->f4));
+        mCarParameter_holder_from(game, &local_4, address_of(arguments->f4));
         const Ptr<Object_0881B068> handle = local_4;
         if (handle == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881AFA0_1> value = func_08854678(game, handle);

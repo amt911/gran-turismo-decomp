@@ -76,12 +76,12 @@ void owner_release_b(Game &game, u32 self, u32 vtable) {
 } // namespace
 
 // Releases the owner `self` with vtable 0x08CC55C8.
-GT_FUNCTION(0x08BD6140u, func_08BD6140, Void, (Game &game, Ptr<Object_08BD5EFC> self)) {
+GT_FUNCTION(0x08BD6140u, Class_08CC55C8_destroy_and_free, Void, (Game &game, Ptr<Object_08BD5EFC> self)) {
     owner_release_b(game, self, methods_08CC55C8);
 }
 
 // Releases the owner `self` with vtable 0x08CC5648.
-GT_FUNCTION(0x08BD63A0u, func_08BD63A0, Void, (Game &game, Ptr<Object_08BD5ED8> self)) {
+GT_FUNCTION(0x08BD63A0u, Class_08CC5648_destroy_and_free, Void, (Game &game, Ptr<Object_08BD5ED8> self)) {
     owner_release_b(game, self, methods_08CC5648);
 }
 

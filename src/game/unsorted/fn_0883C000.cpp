@@ -118,7 +118,7 @@ GT_FUNCTION(0x0883F9A8u, MSpecDB_getCarLabelList, Word, (Game &game, u32 object)
     GT_LOCAL(u32, cell12, 0xCu);
     GT_LOCAL(u8, cell16, 0x10u);
     const u32 count = SpecDB_get_car_label_count(game);
-    func_08A98A70(game, &cell12);
+    hArray_new_object(game, &cell12);
     if (static_cast<s32>(count) > 0) {
         u32 index = 0u;
         do {

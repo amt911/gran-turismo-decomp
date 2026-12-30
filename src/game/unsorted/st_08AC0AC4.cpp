@@ -26,7 +26,7 @@ GT_FUNCTION(0x08AC0AC4u, func_08AC0AC4, Void, (Game &game, u32 phase, u32 priori
         return;
     }
     if (phase == 0u && priority == 0xFFFFu) {
-        func_08AC0EA4(game, pointer_cast<u32>(&g_08CFFB80));
+        Class_08CD6500_destroy(game, pointer_cast<u32>(&g_08CFFB80));
     }
 }
 

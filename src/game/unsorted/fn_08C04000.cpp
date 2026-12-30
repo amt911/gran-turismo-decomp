@@ -100,9 +100,9 @@ GT_FUNCTION(0x08C0457Cu, func_08C0457C, Word, (Game &game, Ptr<Object_08C0457C> 
     return g_08D76E28;
 }
 
-// calls func_089D83B8 on the object that begins 0x38 bytes before `subobject`
+// calls mInterpolator_call_member on the object that begins 0x38 bytes before `subobject`
 GT_FUNCTION(0x08C04598u, func_08C04598, Word, (Game &game, u32 subobject, Ptr<Object_089D83B8_1> pointer, u32 argument_value)) {
-    return func_089D83B8(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
+    return mInterpolator_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C045A0u, func_08C045A0, Word, (Game &game, Ptr<Object_08C0457C> self, u32 name, Ptr<Object_08C045A0_2> pair)) {
@@ -245,12 +245,12 @@ GT_FUNCTION(0x08C0491Cu, func_08C0491C, Void, (Game &game, Ptr<Object_08808D54> 
     func_08C04814(game, owner, holder_source, address_of(local_0[0]), frame.at(8u));
 }
 
-GT_FUNCTION(0x08C04F54u, func_08C04F54, Void, (Game &game, u32 self)) {
-    func_089D8C20(game, self + 0xFFFFFFC8u);
+GT_FUNCTION(0x08C04F54u, mInterpolator_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
+    mInterpolator_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C04F5Cu, func_08C04F5C, Word, (Game &game, u32 self)) {
-    return func_089D8CB0(game, self + 0xFFFFFFC8u);
+GT_FUNCTION(0x08C04F5Cu, mInterpolator_destroy_from_part, Word, (Game &game, u32 self)) {
+    return mInterpolator_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C04F64u, func_08C04F64, Word, (Game &game)) {
@@ -270,7 +270,7 @@ GT_FUNCTION(0x08C04F64u, func_08C04F64, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C04FE4u, func_08C04FE4, Word, (Game &game, u32 self)) {
-    return func_089D8EB8(game, self + 0xFFFFFFC8u);
+    return mInterpolator_property_map(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C04FECu, func_08C04FEC, Word, (Game &game, Ptr<Object_08C04620> self)) {
@@ -423,9 +423,9 @@ GT_FUNCTION(0x08C06438u, func_08C06438, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return g_08D76E50;
 }
 
-// calls func_089DA950 on the object that begins 0x38 bytes before `subobject`
+// calls mImageShape_call_member on the object that begins 0x38 bytes before `subobject`
 GT_FUNCTION(0x08C06454u, func_08C06454, Word, (Game &game, u32 subobject, Ptr<Object_089DA950_1> pointer, u32 argument_value)) {
-    return func_089DA950(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
+    return mImageShape_call_member(game, subobject + 0xFFFFFFC8u, pointer, argument_value);
 }
 
 GT_FUNCTION(0x08C06478u, func_08C06478, Word, (Game &)) {
@@ -608,15 +608,15 @@ GT_FUNCTION(0x08C07064u, func_08C07064, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08C070E4u, func_08C070E4, Word, (Game &game, u32 self)) {
-    return func_089DB74C(game, self + 0xFFFFFFC8u);
+    return mImageShape_property_map(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C070ECu, func_08C070EC, Void, (Game &game, u32 self)) {
-    func_089DBB68(game, self + 0xFFFFFFC8u);
+GT_FUNCTION(0x08C070ECu, mImageShape_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
+    mImageShape_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C070F4u, func_08C070F4, Word, (Game &game, u32 self)) {
-    return func_089DBCE8(game, self + 0xFFFFFFC8u);
+GT_FUNCTION(0x08C070F4u, mImageShape_destroy_from_part, Word, (Game &game, u32 self)) {
+    return mImageShape_destroy(game, self + 0xFFFFFFC8u);
 }
 
 GT_FUNCTION(0x08C07FC0u, func_08C07FC0, Word, (Game &, u32 self)) {

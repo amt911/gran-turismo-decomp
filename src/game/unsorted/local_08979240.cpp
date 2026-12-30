@@ -40,57 +40,57 @@ u32 convert_object_member(Game &game, u32 target, u32 source, u32 mode, u32 hold
 
 // Script method MUpdateContext_getLastPadButtonState: see convert_object_member.
 GT_FUNCTION(0x08979240u, MUpdateContext_getLastPadButtonState, Word, (Game &game, u32 target, u32 source, u32 mode, u32 holder)) {
-    return convert_object_member(game, target, source, mode, holder, with_words<func_08978000>, with_words<func_08977280>, adhoc_new_integer_object);
+    return convert_object_member(game, target, source, mode, holder, with_words<mUpdateContext_holder_from>, with_words<func_08977280>, adhoc_new_integer_object);
 }
 
 // Script method MListBox_getItemVisibleValue: see convert_object_member.
 GT_FUNCTION(0x089D11E4u, MListBox_getItemVisibleValue, Word, (Game &game, u32 target, u32 source, u32 mode, u32 holder)) {
-    return convert_object_member(game, target, source, mode, holder, with_words<func_089CD62C>, with_words<func_089CF978>, adhoc_new_bool_object);
+    return convert_object_member(game, target, source, mode, holder, with_words<mListBox_holder_from>, with_words<func_089CF978>, adhoc_new_bool_object);
 }
 
 // Script method MListBox_getItemVisibleEvent: see convert_object_member.
 GT_FUNCTION(0x089D12B0u, MListBox_getItemVisibleEvent, Word, (Game &game, u32 target, u32 source, u32 mode, u32 holder)) {
-    return convert_object_member(game, target, source, mode, holder, with_words<func_089CD62C>, with_words<func_089CF8C8>, adhoc_new_bool_object);
+    return convert_object_member(game, target, source, mode, holder, with_words<mListBox_holder_from>, with_words<func_089CF8C8>, adhoc_new_bool_object);
 }
 
 // Script method MListBox_getItemUpdate: see convert_object_member.
 GT_FUNCTION(0x089D137Cu, MListBox_getItemUpdate, Word, (Game &game, u32 target, u32 source, u32 mode, u32 holder)) {
-    return convert_object_member(game, target, source, mode, holder, with_words<func_089CD62C>, with_words<func_089CF818>, adhoc_new_integer_object);
+    return convert_object_member(game, target, source, mode, holder, with_words<mListBox_holder_from>, with_words<func_089CF818>, adhoc_new_integer_object);
 }
 
 // Script method MListBox_getItemActive: see convert_object_member.
 GT_FUNCTION(0x089D1448u, MListBox_getItemActive, Word, (Game &game, u32 target, u32 source, u32 mode, u32 holder)) {
-    return convert_object_member(game, target, source, mode, holder, with_words<func_089CD62C>, with_words<func_089CF134>, adhoc_new_bool_object);
+    return convert_object_member(game, target, source, mode, holder, with_words<mListBox_holder_from>, with_words<func_089CF134>, adhoc_new_bool_object);
 }
 
 // Script method MListBox_getItemInsensitive: see convert_object_member.
 GT_FUNCTION(0x089D1514u, MListBox_getItemInsensitive, Word, (Game &game, u32 target, u32 source, u32 mode, u32 holder)) {
-    return convert_object_member(game, target, source, mode, holder, with_words<func_089CD62C>, with_words<func_089CF084>, adhoc_new_bool_object);
+    return convert_object_member(game, target, source, mode, holder, with_words<mListBox_holder_from>, with_words<func_089CF084>, adhoc_new_bool_object);
 }
 
 // Script method MIconBox_getItemVisibleValue: see convert_object_member.
 GT_FUNCTION(0x089E9B94u, MIconBox_getItemVisibleValue, Word, (Game &game, u32 target, u32 source, u32 mode, u32 holder)) {
-    return convert_object_member(game, target, source, mode, holder, func_089E5E50, with_words<func_089E7520>, adhoc_new_bool_object);
+    return convert_object_member(game, target, source, mode, holder, mIconBox_holder_from_2, with_words<func_089E7520>, adhoc_new_bool_object);
 }
 
 // Script method MIconBox_getItemVisibleEvent: see convert_object_member.
 GT_FUNCTION(0x089E9C60u, MIconBox_getItemVisibleEvent, Word, (Game &game, u32 target, u32 source, u32 mode, u32 holder)) {
-    return convert_object_member(game, target, source, mode, holder, func_089E5E50, with_words<func_089E7340>, adhoc_new_bool_object);
+    return convert_object_member(game, target, source, mode, holder, mIconBox_holder_from_2, with_words<func_089E7340>, adhoc_new_bool_object);
 }
 
 // Script method MIconBox_getItemUpdate: see convert_object_member.
 GT_FUNCTION(0x089E9D2Cu, MIconBox_getItemUpdate, Word, (Game &game, u32 target, u32 source, u32 mode, u32 holder)) {
-    return convert_object_member(game, target, source, mode, holder, func_089E5E50, with_words<func_089E716C>, adhoc_new_integer_object);
+    return convert_object_member(game, target, source, mode, holder, mIconBox_holder_from_2, with_words<func_089E716C>, adhoc_new_integer_object);
 }
 
 // Script method MIconBox_getItemActive: see convert_object_member.
 GT_FUNCTION(0x089E9DF8u, MIconBox_getItemActive, Word, (Game &game, u32 target, u32 source, u32 mode, u32 holder)) {
-    return convert_object_member(game, target, source, mode, holder, func_089E5E50, with_words<func_089E6E60>, adhoc_new_bool_object);
+    return convert_object_member(game, target, source, mode, holder, mIconBox_holder_from_2, with_words<func_089E6E60>, adhoc_new_bool_object);
 }
 
 // Script method MIconBox_getItemInsensitive: see convert_object_member.
 GT_FUNCTION(0x089E9EC4u, MIconBox_getItemInsensitive, Word, (Game &game, u32 target, u32 source, u32 mode, u32 holder)) {
-    return convert_object_member(game, target, source, mode, holder, func_089E5E50, with_words<func_089E6C80>, adhoc_new_bool_object);
+    return convert_object_member(game, target, source, mode, holder, mIconBox_holder_from_2, with_words<func_089E6C80>, adhoc_new_bool_object);
 }
 
 } // namespace gt::game

@@ -29,28 +29,28 @@ using namespace structured;
 using namespace st_08A95DB4;
 
 // Registration entry for one script binding: calls 0x08A95D64 with `initialize` (a0) = 1 and `priority` (a1) = 0xFFFF.
-GT_FUNCTION(0x08A95DB4u, func_08A95DB4, Word, (Game &game)) {
-    return func_08A95D64(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A95DB4u, hByte_enlist_at_start, Word, (Game &game)) {
+    return hByte_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Fetches the object stored at 0x08CFF680 and tail-calls 0x08A96EC0 with it; leaves 0x08D00000 in v0.
-GT_FUNCTION(0x08A97060u, func_08A97060, Word, (Game &game)) {
-    return func_08A96EC0(game, g_08CFF680);
+GT_FUNCTION(0x08A97060u, hByte_fill_class, Word, (Game &game)) {
+    return hByte_register_members(game, g_08CFF680);
 }
 
 // Registration entry for one script binding: calls 0x08A97684 with `initialize` (a0) = 1 and `priority` (a1) = 0xFFFF.
-GT_FUNCTION(0x08A976D4u, func_08A976D4, Word, (Game &game)) {
-    return func_08A97684(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A976D4u, hBool_enlist_at_start, Word, (Game &game)) {
+    return hBool_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Fetches the object stored at 0x08CFF6A4 and tail-calls 0x08A97FF8 with it; leaves 0x08D00000 in v0.
-GT_FUNCTION(0x08A98188u, func_08A98188, Word, (Game &game)) {
-    return func_08A97FF8(game, g_08CFF6A4);
+GT_FUNCTION(0x08A98188u, hBool_fill_class, Word, (Game &game)) {
+    return hBool_register_members(game, g_08CFF6A4);
 }
 
 // Registration entry for one script binding: calls 0x08A98374 with `initialize` (a0) = 1 and `priority` (a1) = 0xFFFF.
-GT_FUNCTION(0x08A983C4u, func_08A983C4, Word, (Game &game)) {
-    return func_08A98374(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A983C4u, hArray_enlist_at_start, Word, (Game &game)) {
+    return hArray_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Mode-1 guard (mode = a2): fetches a holder into the frame with 0x08A98674, then with its object (value) and `second` (a3)
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08A9AC60u, Array_each, Word, (Game &game, u32, Ptr<Object_0881E0AC
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode == 1u) {
-        func_08A98674(game, &local_0, source);
+        hArray_holder_from(game, &local_0, source);
         const Ptr<Object_08A9ABA0> value = local_0;
         if (value == 0u) gt_core_null_object_check(game);
         func_08A9ABA0(game, value, second);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A9AC60u, Array_each, Word, (Game &game, u32, Ptr<Object_0881E0AC
 
 // Sets element `i` of the vector at this+0x14 to *value (growing it with 0x08A9AF28 when out of range); a different slot
 // is reset through guest::holder_reset.
-GT_FUNCTION(0x08A9AFD4u, func_08A9AFD4, Word, (Game &game, Ptr<hArray> self, u32 index, Ptr<Object_08A9AFD4_2> value)) {
+GT_FUNCTION(0x08A9AFD4u, hArray_set_element, Word, (Game &game, Ptr<hArray> self, u32 index, Ptr<Object_08A9AFD4_2> value)) {
     GT_FRAME(0x10u);
     Ptr<u32> base = self->f14.f0[0u];
     const s32 count = signed_of(self->f14.f0[1u] - base) >> 2;
@@ -84,18 +84,18 @@ GT_FUNCTION(0x08A9AFD4u, func_08A9AFD4, Word, (Game &game, Ptr<hArray> self, u32
 }
 
 // Fetches the object stored at 0x08CFF6C4 and tail-calls 0x08A9B404 with it; leaves 0x08D00000 in v0.
-GT_FUNCTION(0x08A9B73Cu, func_08A9B73C, Word, (Game &game)) {
-    return func_08A9B404(game, g_08CFF6C4);
+GT_FUNCTION(0x08A9B73Cu, hArray_fill_class, Word, (Game &game)) {
+    return hArray_register_members(game, g_08CFF6C4);
 }
 
 // Registration entry for one script binding: calls 0x08A9B7AC with `initialize` (a0) = 1 and `priority` (a1) = 0xFFFF.
-GT_FUNCTION(0x08A9B7FCu, func_08A9B7FC, Word, (Game &game)) {
-    return func_08A9B7AC(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A9B7FCu, hAny_enlist_at_start, Word, (Game &game)) {
+    return hAny_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Fetches the object stored at 0x08CFF6E0 and tail-calls 0x08A9B808 with it; leaves 0x08D00000 in v0.
-GT_FUNCTION(0x08A9B8D0u, func_08A9B8D0, Word, (Game &game)) {
-    return func_08A9B808(game, g_08CFF6E0);
+GT_FUNCTION(0x08A9B8D0u, hAny_fill_class, Word, (Game &game)) {
+    return hAny_register_members(game, g_08CFF6E0);
 }
 
 // Constructor of the object at `self` (a0): base init 0x08A5B828, vtable 0x08CD48C0, self-linked list heads at +0x10 and
@@ -126,8 +126,8 @@ GT_FUNCTION(0x08A9DBE0u, func_08A9DBE0, Void, (Game &game, Ptr<Object_08A9CEFC> 
     put(game, self + 0x48u, table_ref);
     put(game, self + 0x44u, table_ref);
     LightMutex_create(game, address_of(self->f4C));
-    func_08A98A70(game, self + 0x74u);
-    func_08A98A70(game, self + 0x78u);
+    hArray_new_object(game, self + 0x74u);
+    hArray_new_object(game, self + 0x78u);
     put8(game, self + 0x7Cu, 0u);
 }
 

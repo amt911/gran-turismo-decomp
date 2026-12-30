@@ -100,7 +100,7 @@ GT_FUNCTION(0x088223A4u, func_088223A4, Word, (Game &game, Ptr<Object_088223A4> 
 
     Symbol_from_text(game, &local_38, text_08C99750);
     const Ptr<stStructure> root = allocate_memory(game, 0x5Cu, 4u);
-    func_08A54F3C(game, root, address_of(local_38), 0xA8u);
+    stStructure_construct(game, root, address_of(local_38), 0xA8u);
     put(game, frame.at(0x3Cu), root);
     Holder_copy_6(game, address_of(local_78), frame.at(0x3Cu));
     Symbol_release(game, &local_38.f0);
@@ -196,10 +196,10 @@ GT_FUNCTION(0x089645C4u, func_089645C4, Word, (Game &game, Ptr<Object_089645C4> 
         } while (word(game, following + 4u) != 0u);
     }
     object = checked_object(game, handle);
-    Ptr<Object_08808D54> extra = func_089C4100(game);
+    Ptr<Object_08808D54> extra = mUpdateContextPSP_the_class(game);
     func_08A7CC30(game, object, extra);
     object = checked_object(game, handle);
-    extra = func_089C40F4(game);
+    extra = mRenderContextPSP_the_class(game);
     func_08A7CC30(game, object, extra);
     object = checked_object(game, handle);
     func_08991490(game, pointer_cast<u32>(&local_0));

@@ -91,19 +91,19 @@ GT_FUNCTION(0x08844D1Cu, MGadgetCondition_getUnit, Void, (Game &game, u32 destin
 
 // Allocates 0x1C bytes (alignment 4), builds an object there from condition with 0x088455D4 and passes it to 0x08A76AB4 for the
 // output handle (value).
-GT_FUNCTION(0x08845694u, func_08845694, Void, (Game &game, Ptr<u32> value, u32 condition)) {
+GT_FUNCTION(0x08845694u, mGadgetCondition_new_object_for, Void, (Game &game, Ptr<u32> value, u32 condition)) {
     const Ptr<u32> output = value;
     const u32 source = condition;
     GT_FRAME(0x20u);
     const Ptr<mGadgetCondition> object = allocate_memory(game, 0x1Cu, 4u);
-    func_088455D4(game, object, source);
+    mGadgetCondition_construct_2(game, object, source);
     put(game, frame.at(0u), object);
     Holder_copy(game, output, frame.at(0u));
 }
 
 // Flag attribute (getter 0x088D47D4, setter 0x088D47DC) of the object of `self_handle` (object_handle): with count (a2) > 0 sets it
 // from the value held by `holder` (value_holder), otherwise gives it to `output` (destination).
-GT_FUNCTION(0x0884A4BCu, func_0884A4BC, Void, (Game &game, u32 destination, u32 object_handle, s32 count, u32 value_holder)) {
+GT_FUNCTION(0x0884A4BCu, mRaceParameter_is_lan, Void, (Game &game, u32 destination, u32 object_handle, s32 count, u32 value_holder)) {
     const u32 output = destination;
     const u32 self_handle = object_handle;
     const u32 holder = value_holder;

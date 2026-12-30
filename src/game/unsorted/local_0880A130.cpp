@@ -53,7 +53,7 @@ u32 string_property(Game &game, u32 out, u32 filler_argument, u32 mode, u32 hold
         if (object == 0u) {
                               u32 message = handles.null_object_message; gt_core_null_object_check(game);
                           }
-        func_08A042F4(game, &result_slot, object + field);
+        mColorObject_new_object_for_2(game, &result_slot, object + field);
         const u32 value = result_slot;
         if (out != address_of(result_slot)) gt_core_holder_reset(game, out, value);
         gt_core_holder_destroy(game, &result_slot);
@@ -61,7 +61,7 @@ u32 string_property(Game &game, u32 out, u32 filler_argument, u32 mode, u32 hold
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, text_slot, 0xCu);
-    func_08A03E58(game, &text_slot, holder);
+    mColorObject_holder_from(game, &text_slot, holder);
     GT_LOCAL(u32, handle_slot, 0u);
     call_address(game, handles.fill_handle, {address_of(handle_slot), filler_argument});
     const u32 object = handle_slot;
@@ -206,19 +206,19 @@ u32 register_script_object(Game &game, u32 self, const Registration &r) {
 
 } // namespace
 
-GT_FUNCTION(0x0880A130u, func_0880A130, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x0880A130u, mRenderControl_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     return register_script_object(game, self, {text_08C98254, 0x08A003B4u, 0x0880A464u, 0x08B87108u, text_08C98264, 0x08809E90u, text_08C9826C, 0x08809DFCu});
 }
 
-GT_FUNCTION(0x089804F8u, func_089804F8, Word, (Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder)) {
+GT_FUNCTION(0x089804F8u, mToolTipFace_color, Word, (Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder)) {
     return string_property(game, out, filler_argument, mode, holder, {0x0897E844u, text_08CA3400, 0u}, 0x100u, text_08CA36A8);
 }
 
-GT_FUNCTION(0x0898B318u, func_0898B318, Word, (Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder)) {
+GT_FUNCTION(0x0898B318u, mTextFace_color, Word, (Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder)) {
     return string_property(game, out, filler_argument, mode, holder, {0x089896CCu, text_08CA39F0, 0u}, 0x100u, text_08CA3C54);
 }
 
-GT_FUNCTION(0x0898E480u, func_0898E480, Word, (Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder)) {
+GT_FUNCTION(0x0898E480u, mTextBoxFace_color, Word, (Game &game, u32 out, u32 filler_argument, u32 mode, u32 holder)) {
     return string_property(game, out, filler_argument, mode, holder, {0x0898E170u, text_08CA3CB8, 0u}, 0x140u, text_08CA3CF4);
 }
 
@@ -234,12 +234,12 @@ GT_FUNCTION(0x089E3478u, func_089E3478, Void, (Game &game, u32 self, u32 text)) 
     set_string_field_void(game, self, text, 0x1ACu, 0x21Cu);
 }
 
-// func_08A94338 with other constants:
-GT_FUNCTION(0x08A6B044u, func_08A6B044, Word, (Game &game, Ptr<Object_08808D54> self)) {
+// hByteStream_register_members with other constants:
+GT_FUNCTION(0x08A6B044u, hStringStream_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     return register_script_object(game, self, {text_08CB056C, 0x08A719ACu, 0x08A6B640u, 0x08B8A004u, table_08CF6F24, 0x08A6B2BCu, text_08CB057C, 0x08A6B160u});
 }
 
-GT_FUNCTION(0x08A94338u, func_08A94338, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A94338u, hByteStream_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     return register_script_object(game, self, {text_08CB2108, 0x08A719ACu, 0x08A9421Cu, 0x08B8A004u, table_08CF6F24, 0x08A93F44u, text_08CB2114, 0x08A93E5Cu});
 }
 

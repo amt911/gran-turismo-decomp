@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A79AECu, func_08A79AEC, Word, (Game &game, u32 result, Ptr<Objec
     GT_LOCAL(u32, pair_ref, 0x14u);
     GT_LOCAL(u32, key_slot, 4u);
     GT_LOCAL(u32, value_slot, 0u);
-    func_08A813F4(game, &container);
+    hMap_new_object(game, &container);
     call_pointer(game, object->f0->fA8, {address_of(iterator_ref), object});
     for (;;) {
         Ptr<Object_08A79AEC_holder> holder = checked(game, address_of(iterator_ref), kIteratorText);

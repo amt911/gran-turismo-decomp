@@ -128,7 +128,7 @@ GT_FUNCTION(0x08A27FB0u, MProductInformation_GetAvailableLanguages, Word, (Game 
     GT_LOCAL(u32, list, 4u);
     const u32 values = frame.at(8u);
     const s32 count = signed_of(func_08ABD5EC(game, values, 0xEu));
-    func_08A98A70(game, &list);
+    hArray_new_object(game, &list);
     for (s32 i = 0; i < count; ++i) {
         const Ptr<Object_08A27FB0_head> head = list;
         const Ptr<Object_08B8A03C> elements = address_of(head->f14);  // vector: end of the elements at +4, end of the storage at +8
@@ -299,7 +299,7 @@ GT_FUNCTION(0x08A2A724u, func_08A2A724, Word, (Game &game, Ptr<Object_08858E20> 
     GT_LOCAL(u32, holder, 0xCu);
     Symbol_from_text(game, &name, text_08CABD04);
     const Ptr<hModule> block = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, block, &name.f0);
+    hModule_construct(game, block, &name.f0);
     raw = block;
     Holder_copy(game, &holder, address_of(raw));
     Symbol_release(game, &name.f0);

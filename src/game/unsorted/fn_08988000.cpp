@@ -29,22 +29,22 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08988ED8u, func_08988ED8, Word, (Game &game)) {
+GT_FUNCTION(0x08988ED8u, mTextFace_the_class, Word, (Game &game)) {
     return g_08CF42F4;
 }
 
-GT_FUNCTION(0x08988EE4u, func_08988EE4, Word, (Game &game)) {
-    return func_08988ED8(game);
+GT_FUNCTION(0x08988EE4u, mTextFace_holder_class, Word, (Game &game)) {
+    return mTextFace_the_class(game);
 }
 
-GT_FUNCTION(0x08988EECu, func_08988EEC, Word, (Game &game)) {
+GT_FUNCTION(0x08988EECu, mTextFace_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF42F4 = result;
     return result;
 }
 
-GT_FUNCTION(0x08988F10u, func_08988F10, Word, (Game &game)) {
+GT_FUNCTION(0x08988F10u, mTextFace_forget_class, Word, (Game &game)) {
     g_08CF42F4 = 0u;
     return ((data_08CFC2F4) & 0xFFFF0000u);
 }
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08988F44u, func_08988F44, Word, (Game &game, Ptr<Object_08969B48> 
     return call_address(game, answer->f114, {x}).v0;
 }
 
-GT_FUNCTION(0x08988FBCu, func_08988FBC, Word, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_08988FBC_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x08988FBCu, mTextFace_call_member, Word, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_08988FBC_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08988FBC_object> object = self + adjustment;
@@ -113,10 +113,10 @@ GT_FUNCTION(0x08988FF8u, func_08988FF8, Word, (Game &game, Ptr<Object_08969B48> 
     return accepted;
 }
 
-GT_FUNCTION(0x08989264u, func_08989264, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_0896E9F4_1> source)) {
+GT_FUNCTION(0x08989264u, mTextFace_copy_from, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_0896E9F4_1> source)) {
     // Assignment: the base part, a sub-object, the owned object's contents and two fields.
     GT_FRAME(0x10);
-    func_0896E9F4(game, pointer_cast<Object_08808D54>(self), source);
+    mWidget_copy_from(game, pointer_cast<Object_08808D54>(self), source);
     if (source == 0) return;
     func_0898449C(game, self + 0xF0, address_of(source->fF0));
     const Ptr<Object_089CBF70> owned = self->f1E0;
@@ -215,11 +215,11 @@ GT_FUNCTION(0x089895ACu, func_089895AC, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_7(game, target, source);
 }
 
-GT_FUNCTION(0x089895B4u, func_089895B4, Word, (Game &game, u32 out, Ptr<Object_089895B4_1> source)) {
+GT_FUNCTION(0x089895B4u, mTextFace_take_if_class, Word, (Game &game, u32 out, Ptr<Object_089895B4_1> source)) {
     GT_FRAME(0x10u);
     const u32 object = source->f0;
     if (object == 0u) return 0u;
-    const u32 type = func_08988EE4(game);
+    const u32 type = mTextFace_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) == 0u) {
         return 0u;
     }
@@ -227,13 +227,13 @@ GT_FUNCTION(0x089895B4u, func_089895B4, Word, (Game &game, u32 out, Ptr<Object_0
     return 1u;
 }
 
-GT_FUNCTION(0x08989620u, func_08989620, Word, (Game &game, u32 out, Ptr<Object_08989620_1> source)) {
+GT_FUNCTION(0x08989620u, mTextFace_take_or_empty, Word, (Game &game, u32 out, Ptr<Object_08989620_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, out, 0u);
         return 1u;
     }
-    const u32 type = func_08988EE4(game);
+    const u32 type = mTextFace_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, out, source->f0);
         return 1u;
@@ -251,9 +251,9 @@ GT_FUNCTION(0x08989620u, func_08989620, Word, (Game &game, u32 out, Ptr<Object_0
     return holds;
 }
 
-GT_FUNCTION(0x089896CCu, func_089896CC, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x089896CCu, mTextFace_holder_from, Void, (Game &game, u32 out, u32 source)) {
     Holder_copy_7(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_08989620(game, out, source);
+    mTextFace_take_or_empty(game, out, source);
 }
 
 // 0x089897D0: a temporary on the stack (0x089896CC fills it), its word must be non-null (0x08CA39F0 names it), the
@@ -261,19 +261,19 @@ GT_FUNCTION(0x089896CCu, func_089896CC, Void, (Game &game, u32 out, u32 source))
 GT_FUNCTION(0x089897D0u, MTextFace_TransientReset, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
-    func_089896CC(game, address_of(sp), source);
+    mTextFace_holder_from(game, address_of(sp), source);
     const Ptr<Object_089897D0_object> object = sp;
     if (object == 0u) gt_core_null_object_check(game);
     func_089833D0(game, address_of(object->fF0));
     return gt_core_holder_destroy(game, &sp);
 }
 
-GT_FUNCTION(0x089898DCu, func_089898DC, Word, (Game &game, u32 self, u32 argument_value)) {
+GT_FUNCTION(0x089898DCu, mTextFace_holder_from_2, Word, (Game &game, u32 self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
         Holder_copy_7(game, self, &g_08CF6ED8);
     }
-    return func_08989620(game, self, argument_value);
+    return mTextFace_take_or_empty(game, self, argument_value);
 }
 
 // State-gated: func_0898A188 (after func_089BA5D4, state 1), func_0898A1D4 (after func_08969B48, state 2).

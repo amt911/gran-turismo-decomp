@@ -68,10 +68,10 @@ GT_FUNCTION(0x08A9FE54u, func_08A9FE54, Word, (Game &game, u32 out, u32 arg)) {
     const u32 matched = match.f0;
     u32 result = 0u;
     if (matched != 0u) {
-        const u32 type = func_08A98330(game);
+        const u32 type = hArray_the_class(game);
         if (gt_game_isInstanceOf(game, matched, type) != 0u) {
             GT_LOCAL(u32, copy, 4u);
-            func_08A98674(game, &copy, &match);
+            hArray_holder_from(game, &copy, &match);
             const u32 value = copy;
             if (out != address_of(copy)) gt_core_holder_reset(game, out, value);
             gt_core_holder_destroy(game, &copy);

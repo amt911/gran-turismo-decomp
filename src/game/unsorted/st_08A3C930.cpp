@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A3C930u, MMusic_playDirect, Void, (Game &game, u32, u32 self_ref
     GT_LOCAL(u32, text_out, 4u);
     GT_LOCAL(u32, text_copy, 8u);
     text_copy = &g_08D74FDC;
-    func_08A3A9D0(game, &cast_out, self_ref);
+    mMusic_holder_from(game, &cast_out, self_ref);
     Ptr<Object_08A3A310> object = cast_out;
     const Ptr<Object_08A3A310> first_object = object;
     if (object == 0u) {
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
         entries_slot = entries;
         func_08B0F838(game, source_list, entries, entry_count);
         GT_LOCAL(u32, result, 0x44u);
-        func_08A98A70(game, &result);
+        hArray_new_object(game, &result);
 
         GT_LOCAL(u32, record, 0x48u);
         GT_LOCAL(Object_08A5BAD8, label, 0x4Cu);

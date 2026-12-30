@@ -18,15 +18,15 @@ namespace gt::game {
 using namespace structured;
 
 // Tail call to 0x0897D814 with a0 = 1, a1 = 0xFFFF; no arguments of its own.
-GT_FUNCTION(0x0897D864u, func_0897D864, Word, (Game &game)) {
-    return func_0897D814(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x0897D864u, mTransform_enlist_at_start, Word, (Game &game)) {
+    return mTransform_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x0897E0AC with a0 = *(0x08CF40BC); v0 = 0x08CF0000 before the jump.
-GT_FUNCTION(0x0897E21Cu, func_0897E21C, Word, (Game &game)) {
+GT_FUNCTION(0x0897E21Cu, mTransform_fill_class, Word, (Game &game)) {
     const Ptr<Object_0897E21C_table> table = pointer_cast<Object_0897E21C_table>(&g_08CF0000);
     const Ptr<Object_08808D54> value = table->f40BC;
-    return func_0897E0AC(game, value);
+    return mTransform_register_members(game, value);
 }
 
 // (a0 = object): returns 1 when float_at(a0 + 0x20C) * 0.9f < float_at(a0 + 0x208), else 0.
@@ -47,31 +47,31 @@ GT_FUNCTION(0x0897E3D0u, func_0897E3D0, Void, (Game &game, Ptr<mToolTipFace> sel
 }
 
 // Tail call to 0x0897E594 with a0 = 1, a1 = 0xFFFF; no arguments of its own.
-GT_FUNCTION(0x0897E68Cu, func_0897E68C, Word, (Game &game)) {
-    return func_0897E594(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x0897E68Cu, mToolTipFace_enlist_at_start, Word, (Game &game)) {
+    return mToolTipFace_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x0897E594 with a0 = 0, a1 = 0xFFFF; no arguments of its own.
-GT_FUNCTION(0x0897E698u, func_0897E698, Word, (Game &game)) {
-    return func_0897E594(game, 0u, 0xFFFFu);
+GT_FUNCTION(0x0897E698u, mToolTipFace_enlist_at_end, Word, (Game &game)) {
+    return mToolTipFace_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Tail call to 0x0897EBCC with a0 = *(0x08CF40E8); v0 = 0x08CF0000 before the jump.
-GT_FUNCTION(0x0897F128u, func_0897F128, Word, (Game &game)) {
+GT_FUNCTION(0x0897F128u, mToolTipFace_fill_class, Word, (Game &game)) {
     const Ptr<Object_0897F128_table> table = &g_08CF0000;
     const Ptr<Object_08808D54> value = table->f40E8;
-    return func_0897EBCC(game, value);
+    return mToolTipFace_register_members(game, value);
 }
 
 // (a0 = object): calls 0x08BEEFA0(); if the word at result + 0x14 is zero, tail-calls 0x0896BA38(object).
-GT_FUNCTION(0x0897FC48u, func_0897FC48, Word, (Game &game, Ptr<mToolTipFace> self)) {
+GT_FUNCTION(0x0897FC48u, mToolTipFace_property_map, Word, (Game &game, Ptr<mToolTipFace> self)) {
     u32 result = 0u;
     u32 field_14;
     {
         GT_FRAME(0x10u);
         field_14 = word(game, (result = func_08BEEFA0(game)) + 0x14u);
     }
-    if (field_14 == 0u) return func_0896BA38(game, pointer_cast<mNode>(self));
+    if (field_14 == 0u) return mWidget_property_map(game, pointer_cast<mNode>(self));
     return result;
 }
 

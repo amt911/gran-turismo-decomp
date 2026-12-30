@@ -272,15 +272,15 @@ GT_FUNCTION(0x08811684u, func_08811684, Void, (Game &game, Ptr<Object_08811684> 
     return func_089DB5CC(game, text, tail);
 }
 
-// func_08811D30(a0, a1, count, pair): nothing when count < 2. Otherwise o = the word of a value object func_0880F0C0
+// mRaceDisplayFace_setlaptime(a0, a1, count, pair): nothing when count < 2. Otherwise o = the word of a value object mRaceDisplayFace_holder_from_2
 // fills (gt_core_null_object_check(0x08C986F4) when 0) gives r = o->+0xE8; the virtual slot 0x3C of pair->+0 and pair->+4
 // (gt_core_null_object_check(0x08C986DC) when an object is 0) give x and y; func_08811684(r, r->+0x54, x, t, t, 0) when x and
 // func_08811684(r, r->+0x58, y, t + 0x40, t + 0x60, 1) when y, with t = r->+0x23C.
-GT_FUNCTION(0x08811D30u, func_08811D30, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08811D30_3> pair)) {
+GT_FUNCTION(0x08811D30u, mRaceDisplayFace_setlaptime, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08811D30_3> pair)) {
     if (signed_of(count) < 2) return;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0880F0C0, source, 0u);
-    func_0880F0C0(game, &source, a1);
+    mRaceDisplayFace_holder_from_2(game, &source, a1);
     const Ptr<Object_08811D30_owner> owner = source.f0;
     if (owner == 0u) gt_core_null_object_check(game);
     u32 object = pair->f0;

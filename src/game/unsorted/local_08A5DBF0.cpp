@@ -79,7 +79,7 @@ u32 store_pair_from_virtual(Game &game, u32 self, u32 holder, u32 message, u32 s
 } // namespace
 
 // Stores the pair from the holder object's vtable slot 0x50 at +0x18 / +0x1C.
-GT_FUNCTION(0x08A5DBF0u, func_08A5DBF0, Word, (Game &game, Ptr<hULong> self, u32 holder)) {
+GT_FUNCTION(0x08A5DBF0u, hULong_assign_value, Word, (Game &game, Ptr<hULong> self, u32 holder)) {
     return store_pair_from_virtual(game, self, holder, text_08CB0080, 0x50u);
 }
 
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A7B4BCu, func_08A7B4BC, Word, (Game &game, u32 self, u32 first, 
 }
 
 // Stores the pair from the holder object's vtable slot 0x40 at +0x18 / +0x1C.
-GT_FUNCTION(0x08A82E68u, func_08A82E68, Word, (Game &game, Ptr<hLong> self, u32 holder)) {
+GT_FUNCTION(0x08A82E68u, hLong_assign_value, Word, (Game &game, Ptr<hLong> self, u32 holder)) {
     return store_pair_from_virtual(game, self, holder, text_08CB168C, 0x40u);
 }
 

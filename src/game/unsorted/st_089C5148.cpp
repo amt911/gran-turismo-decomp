@@ -65,12 +65,12 @@ GT_FUNCTION(0x08A413B0u, func_08A413B0, Void, (Game &game, Ptr<Object_08A413B0> 
 
 // (-, source, a2, other): builds two holders on the frame (0x08A40E90 from other, 0x08A40CF8 from source), checks the second's
 // object for null, pushes the first into that object's vector with 0x08A413B0 and destroys both holders.
-GT_FUNCTION(0x08A41414u, func_08A41414, Word, (Game &game, u32, u32 source, u32 third, u32 other)) {
+GT_FUNCTION(0x08A41414u, mDomNodeList_push, Word, (Game &game, u32, u32 source, u32 third, u32 other)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, first_holder, 4u);
     GT_LOCAL(u32, second_holder, 0u);
-    func_08A40E90(game, &first_holder, other);
-    func_08A40CF8(game, &second_holder, source);
+    mDomNode_holder_from(game, &first_holder, other);
+    mDomNodeList_holder_from(game, &second_holder, source);
     const Ptr<Object_08A413B0> object = second_holder;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A413B0(game, object, &first_holder);

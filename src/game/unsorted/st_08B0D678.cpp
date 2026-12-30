@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B0EA60u, func_08B0EA60, DoubleWord, (Game &game, u32 key)) {
         low = word(game, data + 0x10u);
         high = word(game, data + 0x14u);
     }
-    func_08B0DDF0(game, lookup);
+    Class_08CD7C38_destroy(game, lookup);
     return pair(low, high);
 }
 
@@ -174,8 +174,8 @@ GT_FUNCTION(0x08B0EFACu, func_08B0EFAC, Word, (Game &game, u32 key, u32 other_ke
         }
         func_08B0EA58(game, record);
     }
-    func_08B0DDF0(game, other_lookup);
-    func_08B0DDF0(game, lookup);
+    Class_08CD7C38_destroy(game, other_lookup);
+    Class_08CD7C38_destroy(game, lookup);
     return result;
 }
 
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08B0F0E8u, func_08B0F0E8, Word, (Game &game, u32 key, u32 option_w
         status = word(game, record + 0xA8u);
         func_08B0EA58(game, record);
     }
-    func_08B0DDF0(game, lookup);
+    Class_08CD7C38_destroy(game, lookup);
     return status;
 }
 
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08B0F1F4u, func_08B0F1F4, Word, (Game &game, u32 key)) {
         status = word(game, record + 0xA8u);
         func_08B0EA58(game, record);
     }
-    func_08B0DDF0(game, lookup);
+    Class_08CD7C38_destroy(game, lookup);
     return status;
 }
 
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08B0F264u, func_08B0F264, Void, (Game &game, u32 destination, u32 
         copy_record_119(game, destination, record + 0xA8u);
         func_08B0EA58(game, record);
     }
-    func_08B0DCA8(game, pointer_cast<Object_08B0DBF8>(&lookup));
+    Class_08CD7C08_destroy(game, pointer_cast<Object_08B0DBF8>(&lookup));
 }
 
 // Runs 0x08B0F264 into a local record, with an empty pair and a1, a2, a3 and the byte t0 passed on, then copies the record to

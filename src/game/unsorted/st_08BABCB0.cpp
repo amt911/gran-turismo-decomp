@@ -29,7 +29,7 @@ GT_FUNCTION(0x08BABCB0u, func_08BABCB0, Void, (Game &game, Ptr<Object_08894B70> 
 }
 
 // Sets the vtable word at self+0 to 0x08CC2020, calls 0x088978B4(self+0x20), stores 0x08CC3E60 at self+0, then tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08BABEFCu, func_08BABEFC, Void, (Game &game, Ptr<Object_08BABEFC> self)) {
+GT_FUNCTION(0x08BABEFCu, Class_08CC2020_destroy_and_free, Void, (Game &game, Ptr<Object_08BABEFC> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC2020;

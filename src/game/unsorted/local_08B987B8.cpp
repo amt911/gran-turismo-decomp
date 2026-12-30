@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B987B8u, func_08B987B8, Word, (Game &game, Ptr<Object_08B97610> 
 }
 
 // Destructor of the reference members of `object`, with table 0x08CC2F78.
-GT_FUNCTION(0x08BAFF8Cu, func_08BAFF8C, Word, (Game &game, Ptr<Object_088AFB34> object)) {
+GT_FUNCTION(0x08BAFF8Cu, Class_08CC2F78_destroy, Word, (Game &game, Ptr<Object_088AFB34> object)) {
     return destroy_reference_members(game, object, methods_08CC2F78);
 }
 

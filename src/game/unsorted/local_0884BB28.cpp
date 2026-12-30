@@ -36,7 +36,7 @@ GT_FUNCTION(0x0884BB28u, MRaceParameter_getHashCodeForOnline, Word, (Game &game,
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, slot, 4u);
-    func_08847008(game, &temporary, source);
+    mRaceParameter_holder_from(game, &temporary, source);
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult found = call_address(game, 0x08846E50u, {object});
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08920470u, func_08920470, Word, (Game &game, Ptr<Object_08920470> 
 
 // Constructor of self: vtable 0x08CCB980, zeroed fields, sub-objects built at +0x20, +0x24, +0x3C, +0x4C and +0x54
 // and the byte at +0x58 copied from 0x08CFF20C; ends with a tail call func_08C22DDC(self+0x24, 0xA).
-GT_FUNCTION(0x08A629FCu, func_08A629FC, Void, (Game &game, Ptr<hThread> self)) {
+GT_FUNCTION(0x08A629FCu, hThread_construct, Void, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08C22DDC> sub = address_of(self->f24);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));

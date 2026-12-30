@@ -20,7 +20,7 @@ using namespace structured;
 
 // Sets up a script object (argument 0): runs its virtual +0x108 on the string at 0x08C98F48, keeps a weak reference in
 // +0x38 to what 0x08A76A94 returns, then registers its names and callbacks.
-GT_FUNCTION(0x0881C3E8u, func_0881C3E8, Word, (Game &game, Ptr<Object_08808D54> script)) {
+GT_FUNCTION(0x0881C3E8u, mCarCollection_register_members, Word, (Game &game, Ptr<Object_08808D54> script)) {
     struct Entry {
         u32 name;
         u32 callback;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x0881C3E8u, func_0881C3E8, Word, (Game &game, Ptr<Object_08808D54> 
         const s32 uses = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }
-    const Ptr<Object_08808D54> object = func_08A76A94(game);
+    const Ptr<Object_08808D54> object = hObject_the_class(game);
     if (object != 0u) gt_core_object_retain_weak(game, object);
     const Ptr<Object_08808D54> previous = word(game, script + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

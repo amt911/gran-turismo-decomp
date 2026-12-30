@@ -137,7 +137,7 @@ GT_FUNCTION(0x089749A4u, func_089749A4, Word, (Game &game, Ptr<mVectorInterpolat
 
 // Destructor: restores the two vtables (+0, +0x38), runs 0x08BE5BC0 on the words +0xA8/+0xAC, frees the block +0xA8
 // and finishes with the base 0x089D8D30.
-GT_FUNCTION(0x08974E9Cu, func_08974E9C, Word, (Game &game, Ptr<mVectorInterpolator> object)) {
+GT_FUNCTION(0x08974E9Cu, mVectorInterpolator_destroy, Word, (Game &game, Ptr<mVectorInterpolator> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08BE5A78_1> first = pointer_cast<Object_08BE5A78_1>(object->fA8.f0);
     const u32 second = object->fA8.f4;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08977658u, func_08977658, Void, (Game &game, Ptr<Object_089771F4> 
 }
 
 // Static set-up for (1, 0xFFFF) only: runs 0x08A92114 on a table of 0x210, then tail calls 0x08B2095C.
-GT_FUNCTION(0x089776D8u, func_089776D8, Void, (Game &game, u32 initialize, u32 priority)) {
+GT_FUNCTION(0x089776D8u, mUpdateContext_enlist_class, Void, (Game &game, u32 initialize, u32 priority)) {
     {
         GT_FRAME(0x10u);
         if (initialize != 1u) {

@@ -45,7 +45,7 @@ constexpr u32 kDescriptions[71] = {
 // by 0x08BE8E0C (node initialiser, src/game/unsorted/hot_batch_59.cpp: name at +0, the pair at +4 / +8, zero at
 // +0xC, then its per-type tail call).
 // v0: 0xFFFF on every early return, otherwise the last call's result (the tail callee's on mode 0).
-GT_FUNCTION(0x089675C8u, func_089675C8, Word, (Game &game, u32 mode, u32 key)) {
+GT_FUNCTION(0x089675C8u, mWidget_enlist_class, Word, (Game &game, u32 mode, u32 key)) {
     constexpr u32 kKey = 0xFFFFu;
     constexpr u32 kEntryCount = 71u;
     constexpr u32 kFirstEntry = data_08CF3EE0;  // the entry structures, stepping down by 0x10

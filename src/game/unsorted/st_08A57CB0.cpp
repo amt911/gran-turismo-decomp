@@ -28,7 +28,7 @@ GT_FUNCTION(0x08A57CB0u, adhoc_init_254118_getElement, Word, (Game &game, u32 se
         GT_LOCAL(u32, local_0, 0u);
         if (kind == 1u) {
             GT_LOCAL(u32, slot, 4u);
-            func_08A57854(game, &local_0, target_source);
+            stRecord_holder_from_2(game, &local_0, target_source);
             const Ptr<Object_08A56504_1> target = local_0;
             if (target == 0u) gt_core_null_object_check(game);
             const u32 object = source->f0;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08A57CB0u, adhoc_init_254118_getElement, Word, (Game &game, u32 se
 
 // Stores the object [replacement] into the holder `source`: the slot is at source+0x1C or, when empty, at [word(source+0x18)+0xC];
 // the incoming object is retained, the previous one released and the slot overwritten. v0 is the incoming object.
-GT_FUNCTION(0x08A58E68u, func_08A58E68, Word, (Game &game, Ptr<stObject>, Ptr<Object_08A58E68_1> source, Ptr<Object_08A58E68_2> replacement)) {
+GT_FUNCTION(0x08A58E68u, stObject_set_value, Word, (Game &game, Ptr<stObject>, Ptr<Object_08A58E68_1> source, Ptr<Object_08A58E68_2> replacement)) {
     u32 result = 0u;
     Ptr<Object_08A58E68_object> object = source->f1C;
     {
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A5CCA8u, func_08A5CCA8, Word, (Game &game, Ptr<u32> self, u32 va
 
 // Converts the 64-bit integer at record+0x18/+0x1C to a float: when 0x08B6EE4C(low, high, 0, 0) is positive it converts directly
 // with 0x08B6EF68, otherwise it halves the value keeping the low bit as a sticky bit, converts and doubles the float. Result in f0.
-GT_FUNCTION(0x08A5D950u, func_08A5D950, Float, (Game &game, Ptr<hULong> record)) {
+GT_FUNCTION(0x08A5D950u, hULong_to_float, Float, (Game &game, Ptr<hULong> record)) {
     const Ptr<u32> low = record->f18;
     const u32 high = record->f1C;
     GT_FRAME(0x10u);

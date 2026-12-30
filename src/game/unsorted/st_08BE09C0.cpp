@@ -129,7 +129,7 @@ GT_FUNCTION(0x08BE16D0u, func_08BE16D0, Word, (Game &game, Ptr<Object_08BE16D0> 
 
 // Destructor of a0: drops one use of the object at +0x10 (its count is at +0x2C), tearing it down when it had none,
 // and leaves the base vtable in a0.
-GT_FUNCTION(0x08BE38CCu, func_08BE38CC, Word, (Game &game, Ptr<Object_08BE068C> self)) {
+GT_FUNCTION(0x08BE38CCu, Class_08CC68A8_destroy, Word, (Game &game, Ptr<Object_08BE068C> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08961EF0_owner> object = self->f10;
     self->f0 = methods_08CC68A8;

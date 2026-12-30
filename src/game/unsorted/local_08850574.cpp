@@ -15,7 +15,7 @@ namespace {
 
 // Converts the value built from `source` (through the holder slot) into the looked-up object.
 u32 resolve_value(Game &game, u32 holder, u32 source) {
-    func_088547C4(game, holder, source);
+    mCarParameter_holder_from(game, holder, source);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08854678(game, object);
@@ -32,7 +32,7 @@ u32 assign_integer(Game &game, u32 output, u32 holder, u32 number) {
 } // namespace
 
 // With mode > 0 passes the number of the value object in *value_slot to 0x088A5D30, else stores what 0x088A5D24 answers in *output.
-GT_FUNCTION(0x08850574u, func_08850574, Word, (Game &game, u32 output, u32 source, u32 mode, Ptr<Object_08850574_3> value_slot)) {
+GT_FUNCTION(0x08850574u, mCarParameter_slot, Word, (Game &game, u32 output, u32 source, u32 mode, Ptr<Object_08850574_3> value_slot)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);

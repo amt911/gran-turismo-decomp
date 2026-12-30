@@ -151,7 +151,7 @@ GT_FUNCTION(0x089739ECu, func_089739EC, Word, (Game &game, Ptr<Object_089729F4> 
 
 // Set-up of the object (first argument): builds a name for its virtual +0x108, replaces the weakly held object at +0x38
 // with the one from 0x08A76A94, and registers three entries on itself.
-GT_FUNCTION(0x08974180u, func_08974180, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08974180u, mWatcher_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
     const u32 method = self->f0->f108;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08974180u, func_08974180, Word, (Game &game, Ptr<Object_08808D54> 
     call_address(game, method, {self, name});
     const u32 text = word(game, name);
     release_string_341(game.rt, game.ctx, text, frame.at(0u));
-    const Ptr<Object_08808D54> current = func_08A76A94(game);
+    const Ptr<Object_08808D54> current = hObject_the_class(game);
     if (current != 0u) gt_core_object_retain_weak(game, current);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -193,7 +193,7 @@ GT_FUNCTION(0x0897756Cu, func_0897756C, Word, (Game &game, Ptr<Object_089771F4> 
 GT_FUNCTION(0x08978248u, MUpdateContext_setProjectionArea, Word, (Game &game, u32, u32 source, s32 count, Ptr<Object_08978248_3> values)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08978000(game, &local_0, source);
+    mUpdateContext_holder_from(game, &local_0, source);
     const Ptr<Object_089772E0> target = local_0;
     if (count >= 4) {
         if (target == 0u) gt_core_null_object_check(game);
@@ -221,7 +221,7 @@ GT_FUNCTION(0x0897837Cu, MUpdateContext_vibratePad, Word, (Game &game, u32, u32 
     if (count >= 2) x = read_float_341(game.rt, game.ctx, values->f4);
     if (count >= 3) y = read_float_341(game.rt, game.ctx, values->f8);
     if (count >= 4) z = read_float_341(game.rt, game.ctx, values->fC);
-    func_08978000(game, &local_0, source);
+    mUpdateContext_holder_from(game, &local_0, source);
     const u32 target = local_0;
     if (target == 0u) gt_core_null_object_check(game);
     call_virtual(game, target, 0x138u, {target, number}, {x, y, z});
@@ -295,12 +295,12 @@ GT_FUNCTION(0x08978950u, func_08978950, Word, (Game &game, Ptr<mUpdateContext> s
 
 // Script accessor for the halfword at +0x174 of the target that 0x08978000 looks up from the second argument: mode (third)
 // 0 puts it as a new integer object into the holder (first), mode 1 sets it from the value at the fourth.
-GT_FUNCTION(0x08978F6Cu, func_08978F6C, Word, (Game &game, u32 result, u32 source, u32 mode, Ptr<Object_08978F6C_3> values)) {
+GT_FUNCTION(0x08978F6Cu, mUpdateContext_repeat_start, Word, (Game &game, u32 result, u32 source, u32 mode, Ptr<Object_08978F6C_3> values)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, holder, 4u);
     if (mode == 0u) {
-        func_08978000(game, &holder, source);
+        mUpdateContext_holder_from(game, &holder, source);
         const Ptr<Object_08978F6C_target> target = holder;
         if (target == 0u) gt_core_null_object_check(game);
         adhoc_new_integer_object(game, address_of(local_0), static_cast<u32>(target->f174));
@@ -310,7 +310,7 @@ GT_FUNCTION(0x08978F6Cu, func_08978F6C, Word, (Game &game, u32 result, u32 sourc
         return gt_core_holder_destroy(game, &holder);
     }
     if (mode != 1u) return 1u;
-    func_08978000(game, &holder, source);
+    mUpdateContext_holder_from(game, &holder, source);
     const Ptr<Object_08978F6C_target_v2> target = holder;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 value = values->f0;

@@ -80,11 +80,11 @@ GT_FUNCTION(0x08979738u, MUpdateContext_getCountOfTickCallback, Word, (Game &gam
     return string_of_getter(game, target, source, 0x08978000u, 0x08977760u, text_08CA2F94);
 }
 
-GT_FUNCTION(0x0898AEA8u, func_0898AEA8, Word, (Game &game, u32 target, u32 source)) {
+GT_FUNCTION(0x0898AEA8u, mTextFace_value, Word, (Game &game, u32 target, u32 source)) {
     return string_of_object_getter(game, target, source, 0x089896CCu, 0x08989414u, text_08CA39F0);
 }
 
-GT_FUNCTION(0x089BBD28u, func_089BBD28, Word, (Game &game, u32 target, u32 source)) {
+GT_FUNCTION(0x089BBD28u, mNode_next, Word, (Game &game, u32 target, u32 source)) {
     return string_of_field(game, target, source, 0x089BB3A8u, 0x54u, text_08CA5CB0);
 }
 

@@ -116,12 +116,12 @@ GT_FUNCTION(0x089AD2F8u, func_089AD2F8, Void, (Game &game, Ptr<Object_08809BB0_1
 
 // a0 = output, a2 = selector, a3 = pointer to the source object: selector > 0 stores the source's virtual slot 0x3C at
 // +0x248 of the object 0x089BEE4C looks up; otherwise builds the output from that object's +0x248.
-GT_FUNCTION(0x089C0450u, func_089C0450, Void, (Game &game, u32 out, u32 source, s32 selector, Ptr<Object_089C0450_3> source_holder)) {
+GT_FUNCTION(0x089C0450u, mMovieFace_audio_track, Void, (Game &game, u32 out, u32 source, s32 selector, Ptr<Object_089C0450_3> source_holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_8, 8u);
     if (selector > 0) {
-        func_089BEE4C(game, address_of(local_8), source);
+        mMovieFace_holder_from(game, address_of(local_8), source);
         const Ptr<Object_089C0450_object> object = local_8;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089C0450_node> node = source_holder->f0;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x089C0450u, func_089C0450, Void, (Game &game, u32 out, u32 source, 
         gt_core_holder_destroy(game, &local_8);
         return;
     }
-    func_089BEE4C(game, address_of(local_0), source);
+    mMovieFace_holder_from(game, address_of(local_0), source);
     const Ptr<Object_089C0450_object_v2> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = object->f248;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x089C0450u, func_089C0450, Void, (Game &game, u32 out, u32 source, 
 // Constructor: base 0x089B0EAC(self), vtable 0x08CCD190, +0x180 = -1, +0x184 = 2, member at +0x188 initialized by 0x08AFB4B4,
 // +0x25C = 0; then rounds the two floats at 0x08CDE760/0x08CDE764 to whole numbers and stores them at +0xC/+8 of the object
 // pointed to by 0x08CF68E8. v0 ends as 0x08CF0000.
-GT_FUNCTION(0x089C4590u, func_089C4590, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089771F4> a1)) {
+GT_FUNCTION(0x089C4590u, mRenderContextPSP_construct, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089771F4> a1)) {
     GT_FRAME(0x10u);
     func_089B0EAC(game, pointer_cast<Object_089A8CA8>(self), a1);
     self->f0 = pointer_cast<Object_08988F44_answer>(methods_08CCD190);

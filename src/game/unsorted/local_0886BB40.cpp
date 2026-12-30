@@ -78,9 +78,9 @@ GT_FUNCTION(0x08B12490u, func_08B12490, Word, (Game &game, u32 construct, u32 pr
     }
     if (construct != 0u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    func_08B84D4C(game, &g_08D474C0);
-    func_08B84D5C(game, &g_08D47540);
-    func_08C4C920(game, pointer_cast<Object_08C4C920>(&g_08D477D4));
+    Class_08CB6AF8_destroy(game, &g_08D474C0);
+    Class_08CB6AC8_destroy(game, &g_08D47540);
+    Class_08CD7EB0_destroy(game, pointer_cast<Object_08C4C920>(&g_08D477D4));
     frame.close();
     return LightMutex_delete_mutex(game, &g_08D477F0);
 }

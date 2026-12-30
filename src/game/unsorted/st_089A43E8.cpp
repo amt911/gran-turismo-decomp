@@ -79,7 +79,7 @@ GT_FUNCTION(0x089A43E8u, MRootWindow_existGpbBinary, Void, (Game &game, u32 owne
     GT_LOCAL(Object_089A32C4_1, text, 4u);
     GT_LOCAL(u32, source, 8u);
     GT_LOCAL(u32, result, 0xCu);
-    func_089A354C(game, address_of(source), receiver);
+    mRootWindow_holder_from(game, address_of(source), receiver);
     const Ptr<Object_0880BEB0_1> unit = source;
     if (unit == 0u) gt_core_null_object_check(game);
     const u32 item = holder->f0;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x089A44F0u, MRootWindow_getGpbBinary, Void, (Game &game, u32 out, P
     GT_LOCAL(u32, text, 0x10u);
     call_virtual(game, object, 0xCu, {address_of(text), object});
     GT_LOCAL(u32, unit_holder, 0xCu);
-    func_089A354C(game, address_of(unit_holder), source);
+    mRootWindow_holder_from(game, address_of(unit_holder), source);
     const Ptr<Object_0880BEB0_1> unit = unit_holder;
     if (unit == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u8, kind, 1u);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x089A56E0u, func_089A56E0, Void, (Game &game, Ptr<Object_08968668> 
 
 // Constructor of the object in a0: base init, vtables, flags at +0x138, an empty list at +0x13C and two empty trees
 // at +0x154 and +0x16C.
-GT_FUNCTION(0x089A5BCCu, func_089A5BCC, Void, (Game &game, Ptr<Object_08968668> object)) {
+GT_FUNCTION(0x089A5BCCu, mRootWindow_construct, Void, (Game &game, Ptr<Object_08968668> object)) {
     GT_FRAME(0x20u);
     func_089A2528(game, pointer_cast<mBox>(object));
     object->f0 = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);

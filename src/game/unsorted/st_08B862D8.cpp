@@ -29,7 +29,7 @@ using namespace structured;
 
 // Destructor of an object (a0 = object): sets vtable 0x08CB7218, releases the string representation at +0x14 unless it is the
 // shared empty one (0x08D74FD0), and frees the object with 0x08A780B0. Returns its answer in v0.
-GT_FUNCTION(0x08B862D8u, func_08B862D8, Word, (Game &game, Ptr<hException> object)) {
+GT_FUNCTION(0x08B862D8u, hException_destroy, Word, (Game &game, Ptr<hException> object)) {
     GT_FRAME(0x20u);
     const u32 data = object->f14;
     const u32 representation = data - 0xCu;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B86BE8u, func_08B86BE8, Void, (Game &game, Ptr<Object_0881B068> 
 }
 
 // Forwards the call to the object at self+0x14: its vtable method at +0x120 (checked with 0x08A5BB7C when null), tail call.
-GT_FUNCTION(0x08B86D74u, func_08B86D74, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
+GT_FUNCTION(0x08B86D74u, stRecord_byte_count, Word, (Game &game, Ptr<Object_08A54104_1> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A56358_result> object = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B86D74u, func_08B86D74, Word, (Game &game, Ptr<Object_08A54104_1
 }
 
 // Tail call of the vtable method at +0xA0 of the object a0.
-GT_FUNCTION(0x08B87544u, func_08B87544, Word, (Game &game, Ptr<Object_08A80F84> object)) {
+GT_FUNCTION(0x08B87544u, hMap_set_item, Word, (Game &game, Ptr<Object_08A80F84> object)) {
     const u32 method = object->f0->fA0;
     low_word_before(game, object->f0);
     return call_address(game, method, {object}).v0;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08B8782Cu, func_08B8782C, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Destructor of an object (a0 = object): stores vtable 0x08CBAF98, destroys the members at +0x34, +0x30, +0x2C, +0x28, +0x24,
 // +0x20 and +0x14 with 0x08A5B9EC, then tail-calls 0x08A780B0(object).
-GT_FUNCTION(0x08B88374u, func_08B88374, Word, (Game &game, Ptr<mRootTransition> object)) {
+GT_FUNCTION(0x08B88374u, mRootTransition_destroy, Word, (Game &game, Ptr<mRootTransition> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CBAF98;

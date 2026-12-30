@@ -30,7 +30,7 @@ using namespace structured;
 
 namespace {
 
-// func_08B851D0 / func_08B87514(o, p) -> o: the virtual +0x9C of p, called with (o, p).
+// hModule_get_item / hMap_get_item(o, p) -> o: the virtual +0x9C of p, called with (o, p).
 u32 virtual_of_second(Game &game, u32 first, u32 second) {
     GT_FRAME(0x10u);
     (void)call_virtual(game, second, 0x9Cu, {first, second});
@@ -39,12 +39,12 @@ u32 virtual_of_second(Game &game, u32 first, u32 second) {
 
 } // namespace
 
-// Calls 0x08A76AB4(a0, 0x08CF6ED8), then tail-calls func_08824838(a0, a1).
-GT_FUNCTION(0x08824F30u, func_08824F30, Word, (Game &game, Ptr<u32> object, u32 argument)) {
+// Calls 0x08A76AB4(a0, 0x08CF6ED8), then tail-calls mRaceOperator_take_or_empty(a0, a1).
+GT_FUNCTION(0x08824F30u, mRaceOperator_holder_from_2, Word, (Game &game, Ptr<u32> object, u32 argument)) {
     GT_FRAME(0x10u);
     (void)Holder_copy(game, object, &g_08CF6ED8);
     frame.close();
-    return func_08824838(game, object, argument);
+    return mRaceOperator_take_or_empty(game, object, argument);
 }
 
 // When a1 >= 0 and 0x088D9F80 answers above a1 (signed) and the word at a0 + 0x14C is nonzero, tail-calls
@@ -132,13 +132,13 @@ GT_FUNCTION(0x08ADC27Cu, func_08ADC27C, Void, (Game &game, u32 object, u32 nonze
     }
 }
 
-// func_08B851D0(o, p) -> o: calls p's virtual +0x9C with (o, p) and returns o.
-GT_FUNCTION(0x08B851D0u, func_08B851D0, Word, (Game &game, u32 first, u32 second)) {
+// hModule_get_item(o, p) -> o: calls p's virtual +0x9C with (o, p) and returns o.
+GT_FUNCTION(0x08B851D0u, hModule_get_item, Word, (Game &game, u32 first, u32 second)) {
     return virtual_of_second(game, first, second);
 }
 
-// func_08B87514(o, p) -> o: calls p's virtual +0x9C with (o, p) and returns o.
-GT_FUNCTION(0x08B87514u, func_08B87514, Word, (Game &game, Ptr<Object_08A80F84> first, u32 second)) {
+// hMap_get_item(o, p) -> o: calls p's virtual +0x9C with (o, p) and returns o.
+GT_FUNCTION(0x08B87514u, hMap_get_item, Word, (Game &game, Ptr<Object_08A80F84> first, u32 second)) {
     return virtual_of_second(game, first, second);
 }
 

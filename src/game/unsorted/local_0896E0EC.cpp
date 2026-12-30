@@ -28,7 +28,7 @@ u32 vector_property_t4065(Game &game, u32 out, u32 receiver, u32 mode, u32 sourc
     visible.set(1u, source);
     visible.set(2u, out);
     visible.set(3u, address_of(object_ref));
-    func_08969244(game, address_of(object_ref), receiver);
+    mWidget_holder_from(game, address_of(object_ref), receiver);
     if (mode == 0u) {
         const u32 object = object_ref;
         visible.set(0u, object);
@@ -57,7 +57,7 @@ u32 vector_property_t4065(Game &game, u32 out, u32 receiver, u32 mode, u32 sourc
         gt_core_holder_destroy(game, &array_ref);
     } else if (mode == 1u) {
         visible.set(4u, address_of(array_ref));
-        func_08A98674(game, &array_ref, source);
+        hArray_holder_from(game, &array_ref, source);
         put(game, values, 0u);
         put(game, values + 4u, 0u);
         put(game, values + 8u, 0u);
@@ -85,12 +85,12 @@ u32 vector_property_t4065(Game &game, u32 out, u32 receiver, u32 mode, u32 sourc
 } // namespace
 
 // Script property of four floats: a0 is the result holder, a1 the receiver, a2 the argument count (0 get, 1 set), a3 the arguments.
-GT_FUNCTION(0x0896E0ECu, func_0896E0EC, Word, (Game &game, u32 out, u32 receiver, u32 argc, u32 argv)) {
+GT_FUNCTION(0x0896E0ECu, mWidget_navigate_source, Word, (Game &game, u32 out, u32 receiver, u32 argc, u32 argv)) {
     return vector_property_t4065(game, out, receiver, argc, argv, with_words<func_0896B260>, with_words<func_0896B324>);
 }
 
 // Script property of four floats: a0 is the result holder, a1 the receiver, a2 the mode (0 get, 1 set), a3 the source array.
-GT_FUNCTION(0x0896E380u, func_0896E380, Word, (Game &game, u32 out, u32 receiver, u32 mode, u32 source)) {
+GT_FUNCTION(0x0896E380u, mWidget_navigate_target, Word, (Game &game, u32 out, u32 receiver, u32 mode, u32 source)) {
     return vector_property_t4065(game, out, receiver, mode, source, with_words<func_0896B410>, with_words<func_0896B4D4>);
 }
 

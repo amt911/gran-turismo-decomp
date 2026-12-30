@@ -94,11 +94,11 @@ using namespace st_0898EDC8;
 
 // Script attribute "flag / number" of the object found through 0x0898E170: mode (a2) 0 reads it into the holder a0
 // (the number at +0x16C when the flag at +0x168 is set, else -1); mode 1 sets it from the holder at a3 (negative clears).
-GT_FUNCTION(0x0898EDC8u, func_0898EDC8, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
+GT_FUNCTION(0x0898EDC8u, mTextBoxFace_align, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, found, 8u);
     if (mode == 0u) {
-        func_0898E170(game, address_of(found), context);
+        mTextBoxFace_holder_from(game, address_of(found), context);
         const Ptr<Object_0898EDC8_record> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
         const u32 flag = record->f168;
         u32 made;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x0898EDC8u, func_0898EDC8, Word, (Game &game, u32 out, u32 context,
         gt_core_holder_destroy(game, made);
     } else {
         if (mode != 1u) return 1u;
-        func_0898E170(game, address_of(found), context);
+        mTextBoxFace_holder_from(game, address_of(found), context);
         const u32 object = checked_object_061(game.rt, game.ctx, *source, text_08CA3C7C);
         const s32 number = signed_of(call_virtual(game, object, 0x3Cu, {object}).v0);
         const Ptr<Object_0898EDC8_record_v2> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
@@ -131,11 +131,11 @@ GT_FUNCTION(0x0898EDC8u, func_0898EDC8, Word, (Game &game, u32 out, u32 context,
 
 // Script attribute, a float at +0x1EC of the object found through 0x0898E170: mode (a2) 0 reads it into the holder a0,
 // mode 1 sets it from the object in the holder at a3.
-GT_FUNCTION(0x0898F26Cu, func_0898F26C, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
+GT_FUNCTION(0x0898F26Cu, mTextBoxFace_current_scale_x, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, found, 4u);
-        func_0898E170(game, address_of(found), context);
+        mTextBoxFace_holder_from(game, address_of(found), context);
         const Ptr<Object_0898F26C_record> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
         const float value = record->f1EC;
         GT_LOCAL(u32, made, 8u);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x0898F26Cu, func_0898F26C, Word, (Game &game, u32 out, u32 context,
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, found, 0u);
-    func_0898E170(game, address_of(found), context);
+    mTextBoxFace_holder_from(game, address_of(found), context);
     const Ptr<Object_0898F26C_record_v2> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
     const Ptr<Object_0898F26C_object> object = checked_object_061(game.rt, game.ctx, *source, text_08CA3C7C);
     const u32 method = object->f0->f54;
@@ -158,11 +158,11 @@ GT_FUNCTION(0x0898F26Cu, func_0898F26C, Word, (Game &game, u32 out, u32 context,
 
 // Script attribute of the object found through 0x0898E170: mode (a2) 0 returns in the holder a0 the float that
 // 0x089833AC gives for its member at +0x130; mode 1 only calls slot +0x54 of the object in the holder at a3.
-GT_FUNCTION(0x0898FC74u, func_0898FC74, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
+GT_FUNCTION(0x0898FC74u, mTextBoxFace_line_height, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, found, 4u);
-        func_0898E170(game, address_of(found), context);
+        mTextBoxFace_holder_from(game, address_of(found), context);
         const Ptr<Object_0898FC74_record> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
         const float value = func_089833AC(game, address_of(record->f130));
         GT_LOCAL(u32, made, 8u);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x0898FC74u, func_0898FC74, Word, (Game &game, u32 out, u32 context,
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, found, 0u);
-    func_0898E170(game, address_of(found), context);
+    mTextBoxFace_holder_from(game, address_of(found), context);
     checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
     const u32 object = checked_object_061(game.rt, game.ctx, *source, text_08CA3C7C);
     call_virtual(game, object, 0x54u, {object});
@@ -182,11 +182,11 @@ GT_FUNCTION(0x0898FC74u, func_0898FC74, Word, (Game &game, u32 out, u32 context,
 
 // Script attribute, a string at +0x160 of the object found through 0x0898E170: mode (a2) 0 returns it in the holder a0,
 // mode 1 sets it from the object in the holder at a3 and marks +0x1F4.
-GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
+GT_FUNCTION(0x089905CCu, mTextBoxFace_font, Word, (Game &game, u32 out, u32 context, u32 mode, Ptr<u32> source)) {
     GT_FRAME(0x40u);
     if (mode == 0u) {
         GT_LOCAL(u32, found, 0xCu);
-        func_0898E170(game, address_of(found), context);
+        mTextBoxFace_holder_from(game, address_of(found), context);
         const Ptr<Object_089905CC_record> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
         GT_LOCAL(u32, made, 0x10u);
         StringObject_make(game, &made, address_of(record->f160));
@@ -196,7 +196,7 @@ GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context,
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, found, 8u);
-    func_0898E170(game, address_of(found), context);
+    mTextBoxFace_holder_from(game, address_of(found), context);
     const Ptr<Object_089905CC_record_v2> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
     const Ptr<Object_089905CC_object> object = checked_object_061(game.rt, game.ctx, *source, text_08CA3C7C);
     const Ptr<Object_089905CC_table> table = object->f0;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x089905CCu, func_089905CC, Word, (Game &game, u32 out, u32 context,
 
 // Destructor of the object a0: releases its 128 strings at +0x228..+0x424, its two word vectors (+0x214, +0x1FC), the
 // string at +0x160, its members and bases, then frees its 0x4D0 bytes.
-GT_FUNCTION(0x08990720u, func_08990720, Void, (Game &game, Ptr<mTextBoxFace> self)) {
+GT_FUNCTION(0x08990720u, mTextBoxFace_destroy_and_free, Void, (Game &game, Ptr<mTextBoxFace> self)) {
     GT_FRAME(0x30u);
     self->f0 = methods_08CCC840;
     self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCCA9C);
@@ -240,11 +240,11 @@ GT_FUNCTION(0x08990720u, func_08990720, Void, (Game &game, Ptr<mTextBoxFace> sel
 
 // Script attribute of the object found through 0x08994954: mode (a2) 0 returns the value of 0x089948A8 in the holder a0,
 // mode 1 makes a value from a3 (0x08A0EBB4) and stores it with 0x08994574.
-GT_FUNCTION(0x08994994u, func_08994994, Word, (Game &game, u32 out, u32 context, u32 mode, u32 source)) {
+GT_FUNCTION(0x08994994u, mScrollable_v_adjustment, Word, (Game &game, u32 out, u32 context, u32 mode, u32 source)) {
     GT_FRAME(0x30u);
     if (mode == 0u) {
         GT_LOCAL(u32, found, 8u);
-        func_08994954(game, address_of(found), context);
+        mScrollable_holder_from_2(game, address_of(found), context);
         const Ptr<Object_089699D8> record = checked_object_061(game.rt, game.ctx, found, text_08CA41DC);
         const u32 value = func_089948A8(game, record);
         GT_LOCAL(u32, made, 0x10u);
@@ -257,10 +257,10 @@ GT_FUNCTION(0x08994994u, func_08994994, Word, (Game &game, u32 out, u32 context,
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, found, 4u);
-    func_08994954(game, address_of(found), context);
+    mScrollable_holder_from_2(game, address_of(found), context);
     const Ptr<Object_08808D54> record = checked_object_061(game.rt, game.ctx, found, text_08CA41DC);
     GT_LOCAL(u32, made, 0u);
-    func_08A0EBB4(game, &made, source);
+    mAdjustment_holder_from_2(game, &made, source);
     func_08994574(game, record, made);
     gt_core_holder_destroy(game, &made);
     return gt_core_holder_destroy(game, &found);

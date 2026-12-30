@@ -47,7 +47,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
     const u32 sp = frame.at(0u);
     const Ptr<u32> record_slot = sp + 0x94u;
 
-    func_08817FCC(game, sp + 0x90u, a1_given);
+    mCalendar_holder_from(game, sp + 0x90u, a1_given);
     u32 object = word(game, sp + 0x90u);
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08817DD0> owner = func_08817A54(game, object);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
         return;
     }
 
-    func_08A98A70(game, record_slot);
+    hArray_new_object(game, record_slot);
     Ptr<Object_0881B068> record = record_checked(game, sp);
     const u32 name = func_08817934(game, entry);
     {

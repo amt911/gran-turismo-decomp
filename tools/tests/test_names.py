@@ -112,3 +112,11 @@ def test_a_call_by_the_address_changes_although_the_function_has_its_name_alread
     """After a conflict: the source that was taken calls func_ADDRESS, and the function is defined with its name in another one."""
     changes = changes_of(table(), {0x08B64654: "StringStream_release", 0x08C00000: "copy_words", 0x08C00010: "func_08C00010", 0x08C00020: "Old_name"}, {0x08C00020: "Old_name"})
     assert rename("func_08B64654(game); func_08C00010(game); func_08C00020(game);", changes) == "StringStream_release(game); func_08C00010(game); Old_name(game);"
+
+
+def test_a_name_of_the_game_is_written_as_the_game_writes_it():
+    def said(kind: str) -> list[str]:
+        name = Name(0x08851C74, "RearSpringRate", "mCarParameter", kind, "its text")
+        return problems({name.address: name}, {name.address: "func_08851C74"}, {}, {})
+    assert said("game") == []
+    assert said("ours") == ["08851C74 mCarParameter_RearSpringRate: RearSpringRate is no name"]

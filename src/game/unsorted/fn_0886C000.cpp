@@ -162,7 +162,7 @@ GT_FUNCTION(0x0886CB54u, func_0886CB54, Void, (Game &game, Ptr<Object_0886CB54> 
 
 // 0x0886D0CC (self = this): tears down self and its sub-object, deleting the sub-object if present, then tail-calls the
 // deleter 0x08B64654 for self itself.
-GT_FUNCTION(0x0886D0CCu, func_0886D0CC, Void, (Game &game, Ptr<Object_0886AF24> self)) {
+GT_FUNCTION(0x0886D0CCu, Class_08CBF748_destroy_and_free, Void, (Game &game, Ptr<Object_0886AF24> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CBF748;
     func_0886BF44(game, self, 0u);
@@ -268,7 +268,7 @@ GT_FUNCTION(0x0886DEB8u, func_0886DEB8, Word, (Game &game, Ptr<Object_0886DE00> 
 // 0x0886E648 (a0 = object): the destructor. Store the vtable 0x08CBF770, run func_0886A8B8(+0, index 0..2, 0),
 // func_0886AA0C for 2, 5 and 6, then release the member at +0x70 through the virtual at its vtable +0 (a1 = the
 // word at +0x70) when +0x74 holds one; continue in the tail call func_0886A858(a0).
-GT_FUNCTION(0x0886E648u, func_0886E648, Word, (Game &game, Ptr<Object_0886DE00> self)) {
+GT_FUNCTION(0x0886E648u, Class_08CBF770_destroy, Word, (Game &game, Ptr<Object_0886DE00> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CBF770;
     for (u32 index = 0u; index != 3u; ++index) func_0886A8B8(game, pointer_cast<Object_0886A8B8>(self), index, 0u);

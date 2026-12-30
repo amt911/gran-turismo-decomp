@@ -93,7 +93,7 @@ GT_FUNCTION(0x08BE6B5Cu, func_08BE6B5C, Void, (Game &game, Ptr<Object_08BE6B5C> 
 // Sets the vtable 0x08CCBA90 at self (a0) and destroys the members at self+0x3C and self+0x38. Then 0x08B856B0 reads the range at
 // self+0x2C..+0x34 into a frame buffer, the storage from its begin (size: the range rounded down to words) goes to 0x08A5BC54
 // when begin is not null, and 0x08974124(self) ends the function.
-GT_FUNCTION(0x08BE75C4u, func_08BE75C4, Word, (Game &game, Ptr<mScriptWatcher> self)) {
+GT_FUNCTION(0x08BE75C4u, mScriptWatcher_destroy, Word, (Game &game, Ptr<mScriptWatcher> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CCBA90;
     gt_core_holder_destroy(game, self + 0x3Cu);

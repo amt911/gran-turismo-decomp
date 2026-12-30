@@ -22,7 +22,7 @@ GT_FUNCTION(0x088098ACu, adhoc_init_005980_setFinishCallback, Void, (Game &game,
     GT_LOCAL(Object_08A3B330_3, first_slot, 4u);
     GT_LOCAL(Object_08A3B330_4, second_slot, 8u);
     if (static_cast<s32>(count) <= 0) return;
-    func_08A3A9D0(game, &object_slot, source);
+    mMusic_holder_from(game, &object_slot, source);
     Holder_copy_3(game, address_of(first_slot), pointer_cast<u32>(pair));
     Holder_make_empty(game, address_of(second_slot));
     if (static_cast<s32>(count) >= 2 && address_of(second_slot) != pair + 4u) {
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08824924u, MRaceOperator_setAccountPoint, Void, (Game &game, u32, 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, slot, 0u);
     if (static_cast<s32>(count) < 2) return;
-    func_088248E4(game, &slot, source);
+    mRaceOperator_holder_from(game, &slot, source);
     const Ptr<Object_08824924_object> object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885C0E8> field = object->f14;

@@ -10,15 +10,15 @@ using namespace structured;
 
 namespace {
 
-// func_089A0F88(out, arg, mode, third) and func_089A1084 (the same with other callees: getter / setter): a float property of the object o that func_089A0D48(holder, arg, ...) fills in (a null o: gt_core_null_object_check(D_08CA4AE0) first).
+// mScalarInterpolator_start_value(out, arg, mode, third) and mScalarInterpolator_end_value (the same with other callees: getter / setter): a float property of the object o that mScalarInterpolator_holder_from_2(holder, arg, ...) fills in (a null o: gt_core_null_object_check(D_08CA4AE0) first).
 // Mode 0 (getter): value = getter(o, 0) (a float in f0), func_08B8C5AC(result, value) builds the result holder at sp+8, which gt_core_holder_reset(out, [sp+8]) copies to `out` unless it is `out`; both holders are destroyed (gt_core_holder_destroy).
 // Mode 1 (setter): value = func_08B8C5D4(third) (a float), o is looked up with holder sp, setter(o, value) runs and the holder is destroyed. Any other mode: v0 = 1 and nothing else. f20 is saved and holds the value in mode 1.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): only the setter was compared (func_089A0F88 on the garage route, func_089A1084 on the buy route, one case each): the getter (mode 0, 0x089A0FB0-0x089A1010 and 0x089A10AC-0x089A110C), the other modes (v0 = 1, 0x089A1018 and 0x089A1114) and the null-object assertion of the setter (0x089A1048 and 0x089A1144) are read from the asm only.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): only the setter was compared (mScalarInterpolator_start_value on the garage route, mScalarInterpolator_end_value on the buy route, one case each): the getter (mode 0, 0x089A0FB0-0x089A1010 and 0x089A10AC-0x089A110C), the other modes (v0 = 1, 0x089A1018 and 0x089A1114) and the null-object assertion of the setter (0x089A1048 and 0x089A1144) are read from the asm only.
 u32 float_property(Game &game, u32 out, u32 arg, u32 mode, u32 third, u32 getter, u32 setter) {
     GT_FRAME(0x30u);
     if (mode == 0u) {
         GT_LOCAL(u32, holder, 4u);
-        func_089A0D48(game, address_of(holder), arg);
+        mScalarInterpolator_holder_from_2(game, address_of(holder), arg);
         const u32 object = holder;
         if (object == 0u) {
             gt_core_null_object_check(game);
@@ -34,7 +34,7 @@ u32 float_property(Game &game, u32 out, u32 arg, u32 mode, u32 third, u32 getter
     if (mode != 1u) return 1u;
     const float value = func_08B8C5D4(game, third);
     GT_LOCAL(u32, holder, 0u);
-    func_089A0D48(game, address_of(holder), arg);
+    mScalarInterpolator_holder_from_2(game, address_of(holder), arg);
     const u32 object = holder;
       // the delay slot of the test: it runs on both paths
     if (object == 0u) {
@@ -46,11 +46,11 @@ u32 float_property(Game &game, u32 out, u32 arg, u32 mode, u32 third, u32 getter
 
 } // namespace
 
-GT_FUNCTION(0x089A0F88u, func_089A0F88, Word, (Game &game, u32 out, u32 arg, u32 mode, u32 third)) {
+GT_FUNCTION(0x089A0F88u, mScalarInterpolator_start_value, Word, (Game &game, u32 out, u32 arg, u32 mode, u32 third)) {
     return float_property(game, out, arg, mode, third, 0x089A0B98u, 0x089A0A40u);
 }
 
-GT_FUNCTION(0x089A1084u, func_089A1084, Word, (Game &game, u32 out, u32 arg, u32 mode, u32 third)) {
+GT_FUNCTION(0x089A1084u, mScalarInterpolator_end_value, Word, (Game &game, u32 out, u32 arg, u32 mode, u32 third)) {
     return float_property(game, out, arg, mode, third, 0x089A0BB4u, 0x089A0AB4u);
 }
 

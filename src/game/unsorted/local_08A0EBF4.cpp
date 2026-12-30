@@ -25,7 +25,7 @@ GT_FUNCTION(0x08A0EBF4u, MAdjustment_adjust, Void, (Game &game, u32 unused, u32 
     GT_FRAME(0x40u);
     if (count == 3u) {
         GT_LOCAL(u32, temporary, 4u);
-        func_08A0EBB4(game, &temporary, source);
+        mAdjustment_holder_from_2(game, &temporary, source);
         const Ptr<Object_08A0E918> object = temporary;
         if (object == 0u) gt_core_null_object_check(game);
         const float first = component(game, pointers->f0);
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08A0EBF4u, MAdjustment_adjust, Void, (Game &game, u32 unused, u32 
     }
     if (count == 4u) {
         GT_LOCAL(u32, temporary, 0u);
-        func_08A0EBB4(game, &temporary, source);
+        mAdjustment_holder_from_2(game, &temporary, source);
         const Ptr<Object_08A0E918> object = temporary;
         if (object == 0u) gt_core_null_object_check(game);
         const float first = component(game, pointers->f0);

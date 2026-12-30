@@ -150,13 +150,13 @@ GT_FUNCTION(0x0896545Cu, func_0896545C, Word, (Game &game, Ptr<mWidgetEvent> obj
 
 // Asks virtual +0x108 of `object` with a temporary string, swaps the weak reference at +0x38 for the current one of
 // 0x089B9E60 and registers the handler 0x0896585C on the object.
-GT_FUNCTION(0x089655B4u, func_089655B4, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089655B4u, mWidgetEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 method = object->f0->f108;
     String_from_text(game, frame.at(4u), text_08CA2498, frame.at(1u));
     call_pointer(game, method, {object, frame.at(4u)});
     release_string_340(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
-    const Ptr<Object_08808D54> current = func_089B9E60(game);
+    const Ptr<Object_08808D54> current = mNodeEvent_the_class(game);
     if (current != 0u) gt_core_object_retain_weak(game, current);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08969438u, MWidget_clearActor, Word, (Game &game, u32, Ptr<Object_
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
     if (mode == 0u) {
-        func_08969244(game, address_of(holder), context);
+        mWidget_holder_from(game, address_of(holder), context);
         const Ptr<Object_08969438_object> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         func_089B8BA0(game, address_of(object->f84));
@@ -178,8 +178,8 @@ GT_FUNCTION(0x08969438u, MWidget_clearActor, Word, (Game &game, u32, Ptr<Object_
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, converted, 4u);
-    func_08969244(game, address_of(holder), context);
-    func_089AB370(game, &converted, value);
+    mWidget_holder_from(game, address_of(holder), context);
+    mRenderContext_holder_from(game, &converted, value);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x1D0u, {object, converted});
@@ -194,17 +194,17 @@ GT_FUNCTION(0x08969770u, MWidget_removeActor, Word, (Game &game, u32, Ptr<Object
     GT_LOCAL(u32, holder, 0u);
     GT_LOCAL(u32, first, 4u);
     GT_LOCAL(u32, second, 8u);
-    func_08969244(game, address_of(holder), context);
+    mWidget_holder_from(game, address_of(holder), context);
     if (kind == 2u) {
-        func_089AB370(game, &first, pointer_cast<Object_089AB2C4_1>(source));
-        func_08A0FD80(game, address_of(second), source + 4u);
+        mRenderContext_holder_from(game, &first, pointer_cast<Object_089AB2C4_1>(source));
+        mActor_holder_from_2(game, address_of(second), source + 4u);
         const u32 object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0x1C4u, {object, first, second});
         gt_core_holder_destroy(game, &second);
         gt_core_holder_destroy(game, &first);
     } else if (kind == 1u) {
-        func_08A0FD80(game, address_of(second), source);
+        mActor_holder_from_2(game, address_of(second), source);
         const u32 object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0x1C4u, {object, 0u, second});

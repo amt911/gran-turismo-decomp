@@ -184,7 +184,7 @@ GT_FUNCTION(0x0886DF90u, func_0886DF90, Void, (Game &game, Ptr<Object_0886DF90> 
 
 // (self): destructor: vtable 0x08CBF7D8, 0x0886AA0C(self, 5), 0x0886AA0C(self, 2), calls slot 0 of the object at +0x74 with
 // self[0x70], clears +0x70/+0x74, 0x0886A858(self), then tail-calls 0x08B64654(self).
-GT_FUNCTION(0x0886E980u, func_0886E980, Void, (Game &game, Ptr<Object_0886E980> self)) {
+GT_FUNCTION(0x0886E980u, Class_08CBF7D8_destroy_and_free, Void, (Game &game, Ptr<Object_0886E980> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBF7D8;
@@ -221,7 +221,7 @@ GT_FUNCTION(0x0886F1F4u, func_0886F1F4, Word, (Game &game, Ptr<Object_0886E980> 
 
 // (self): destructor: vtable 0x08CBF7D8, 0x0886AA0C(self, 5), 0x0886AA0C(self, 2), calls slot 0 of the object at +0x74 with
 // self[0x70] and clears +0x70/+0x74, then tail-calls 0x0886A858(self).
-GT_FUNCTION(0x0886F268u, func_0886F268, Word, (Game &game, Ptr<Object_0886E980> self)) {
+GT_FUNCTION(0x0886F268u, Class_08CBF7D8_destroy, Word, (Game &game, Ptr<Object_0886E980> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBF7D8;

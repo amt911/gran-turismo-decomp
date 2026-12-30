@@ -20,7 +20,7 @@ u32 text_pair(Game &game, u32 text, u32 source, u32 a2, u32 holder, u32 read_fn,
     GT_FRAME(0x20u);
     if (a2 != 0u) {
         GT_LOCAL(u32, handle, 0u);
-        func_088547C4(game, &handle, source);
+        mCarParameter_holder_from(game, &handle, source);
         const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 object = func_08854678(game, owner);
@@ -31,7 +31,7 @@ u32 text_pair(Game &game, u32 text, u32 source, u32 a2, u32 holder, u32 read_fn,
         return gt_core_holder_destroy(game, &handle);
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, source);
+    mCarParameter_holder_from(game, &handle, source);
     const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 object = func_08854678(game, owner);

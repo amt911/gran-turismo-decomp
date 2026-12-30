@@ -28,7 +28,7 @@ void release_shared_string(Game &game, u32 object, u32 scratch) {
 // Destructor: two vtables (0x08CBF080, then 0x08CBF2BC at +0x38), two COW strings released (the blocks at +0x23C and
 // +0x238, each with a byte of this frame as the deallocator's scratch), then the base destructor 0x089E2430(self).
 // v0 = that last call's answer.
-GT_FUNCTION(0x089EF980u, func_089EF980, Word, (Game &game, Ptr<mGraphFace> self)) {
+GT_FUNCTION(0x089EF980u, mGraphFace_destroy, Word, (Game &game, Ptr<mGraphFace> self)) {
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
     self->f0 = methods_08CBF080;

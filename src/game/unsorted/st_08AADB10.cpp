@@ -53,47 +53,47 @@ GT_FUNCTION(0x08AAE358u, func_08AAE358, Void, (Game &game, Ptr<u32> self, Ptr<Ob
 }
 
 // Tail call to 0x08AAF50C with a0 = 1, a1 = 0xFFFF; no arguments of its own.
-GT_FUNCTION(0x08AAF55Cu, func_08AAF55C, Word, (Game &game)) {
-    return func_08AAF50C(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08AAF55Cu, hVoid_enlist_at_start, Word, (Game &game)) {
+    return hVoid_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08AAF9C8 with a0 = word(0x08CFF898) and v0 = 0x08D00000 (seen by the callee on entry).
-GT_FUNCTION(0x08AAFB68u, func_08AAFB68, Word, (Game &game)) {
+GT_FUNCTION(0x08AAFB68u, hVoid_fill_class, Word, (Game &game)) {
     const Ptr<Object_08808D54> table = g_08CFF898;
-    return func_08AAF9C8(game, table);
+    return hVoid_register_members(game, table);
 }
 
 // Tail call to 0x08AAFED0 with a0 = 1, a1 = 0xFFFF; no arguments of its own.
-GT_FUNCTION(0x08AAFF20u, func_08AAFF20, Word, (Game &game)) {
-    return func_08AAFED0(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08AAFF20u, hUShort_enlist_at_start, Word, (Game &game)) {
+    return hUShort_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08AB102C with a0 = word(0x08CFF8B4) and v0 = 0x08D00000 (seen by the callee on entry).
-GT_FUNCTION(0x08AB11CCu, func_08AB11CC, Word, (Game &game)) {
+GT_FUNCTION(0x08AB11CCu, hUShort_fill_class, Word, (Game &game)) {
     const Ptr<Object_08808D54> table = g_08CFF8B4;
-    return func_08AB102C(game, table);
+    return hUShort_register_members(game, table);
 }
 
 // Tail call to 0x08AB1654 with a0 = 1, a1 = 0xFFFF; no arguments of its own.
-GT_FUNCTION(0x08AB16A4u, func_08AB16A4, Word, (Game &game)) {
-    return func_08AB1654(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08AB16A4u, hUByte_enlist_at_start, Word, (Game &game)) {
+    return hUByte_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08AB27D8 with a0 = word(0x08CFF8D0) and v0 = 0x08D00000 (seen by the callee on entry).
-GT_FUNCTION(0x08AB2978u, func_08AB2978, Word, (Game &game)) {
+GT_FUNCTION(0x08AB2978u, hUByte_fill_class, Word, (Game &game)) {
     const Ptr<Object_08808D54> table = g_08CFF8D0;
-    return func_08AB27D8(game, table);
+    return hUByte_register_members(game, table);
 }
 
 // Tail call to 0x08AB2C0C with a0 = 1, a1 = 0xFFFF; no arguments of its own.
-GT_FUNCTION(0x08AB2C5Cu, func_08AB2C5C, Word, (Game &game)) {
-    return func_08AB2C0C(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08AB2C5Cu, hTextReader_enlist_at_start, Word, (Game &game)) {
+    return hTextReader_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08AB3034 with a0 = word(0x08CFF8EC) and v0 = 0x08D00000 (seen by the callee on entry).
-GT_FUNCTION(0x08AB315Cu, func_08AB315C, Word, (Game &game)) {
+GT_FUNCTION(0x08AB315Cu, hTextReader_fill_class, Word, (Game &game)) {
     const Ptr<Object_08808D54> table = g_08CFF8EC;
-    return func_08AB3034(game, table);
+    return hTextReader_register_members(game, table);
 }
 
 // Appends to the string a0 the characters read from a1 with 0x08AB2B50(a1) until it returns -1; the string is grown

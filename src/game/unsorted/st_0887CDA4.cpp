@@ -211,7 +211,7 @@ GT_FUNCTION(0x0887DF4Cu, func_0887DF4C, Void, (Game &game, Ptr<Object_0887D38C> 
 
 // Destructor: stamps vtable 0x08CC1058, releases the member at +0x70 through the allocator at +0x74, then runs the
 // base destructors.
-GT_FUNCTION(0x0887E360u, func_0887E360, Void, (Game &game, Ptr<Object_0887E240> object)) {
+GT_FUNCTION(0x0887E360u, Class_08CC1058_destroy_and_free, Void, (Game &game, Ptr<Object_0887E240> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CC1058;
@@ -307,7 +307,7 @@ GT_FUNCTION(0x0887F9E0u, func_0887F9E0, Word, (Game &game, Ptr<Object_0887F704> 
 
 // Destructor: unregisters entries 5, 2, 4, 6 and 3, releases the member at +0x74 through the allocator at +0x78, then
 // runs the base destructor.
-GT_FUNCTION(0x0887FBE0u, func_0887FBE0, Word, (Game &game, Ptr<Object_0887F704> object)) {
+GT_FUNCTION(0x0887FBE0u, Class_08CC11C8_destroy, Word, (Game &game, Ptr<Object_0887F704> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = pointer_cast<Object_08BA47E0>(methods_08CC11C8);

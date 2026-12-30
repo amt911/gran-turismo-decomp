@@ -26,7 +26,7 @@ GT_FUNCTION(0x0880B184u, func_0880B184, Void, (Game &game, Ptr<Object_0880B184> 
     for (u32 i = 0u; i < 4u; ++i) self->fC[i] = 0u;
     GT_LOCAL(u32, name_holder, 0xCu);
     GT_LOCAL(u32, text, 0x10u);
-    func_08969244(game, address_of(name_holder), option);
+    mWidget_holder_from(game, address_of(name_holder), option);
     const u32 first = name_holder;
     gt_core_holder_destroy(game, &name_holder);
     self->fC[0u] = first;

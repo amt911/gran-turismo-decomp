@@ -62,7 +62,7 @@ GT_FUNCTION(0x08830998u, MOrganizer_getRaceDisplayTarget, Void, (Game &game, u32
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, made_holder, 0u);
     GT_LOCAL(u32, handle_holder, 4u);
-    func_088297A8(game, &handle_holder, context);
+    mOrganizer_holder_from(game, &handle_holder, context);
     const Ptr<Object_0881B068> handle = handle_holder;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 inner = func_088294D0(game, handle);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08830A78u, MOrganizer_getCurrentGameWorld, Word, (Game &game, u32 
     GT_LOCAL(u32, empty_holder, 0u);
     GT_LOCAL(u32, handle_holder, 4u);
     GT_LOCAL(u32, result_holder, 8u);
-    func_088297A8(game, &handle_holder, source);
+    mOrganizer_holder_from(game, &handle_holder, source);
     if (handle_holder == 0u) gt_core_null_object_check(game);
     gt_core_holder_destroy(game, &handle_holder);
     const Ptr<Object_08B0980C> root = func_08B0979C(game);
@@ -113,7 +113,7 @@ GT_FUNCTION(0x088313DCu, MOrganizer_getFastestLapTime, Void, (Game &game, u32 de
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, made_holder, 0u);
     GT_LOCAL(u32, handle_holder, 4u);
-    func_088297A8(game, &handle_holder, context);
+    mOrganizer_holder_from(game, &handle_holder, context);
     const Ptr<Object_0881B068> handle = handle_holder;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885EDEC> inner = func_088294D0(game, handle);
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08833EB8u, MOrganizer_driver_name_disp, Word, (Game &game, u32 des
     GT_FRAME(0x30u);
     if (signed_of(argc) > 0) {
         GT_LOCAL(u32, handle_holder, 8u);
-        func_088297A8(game, &handle_holder, context);
+        mOrganizer_holder_from(game, &handle_holder, context);
         const Ptr<Object_0881B068> handle = handle_holder;
         if (handle == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881B068> inner = func_088294D0(game, handle);
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08833EB8u, MOrganizer_driver_name_disp, Word, (Game &game, u32 des
     } else {
         GT_LOCAL(u32, made_holder, 0u);
         GT_LOCAL(u32, handle_holder, 4u);
-        func_088297A8(game, &handle_holder, context);
+        mOrganizer_holder_from(game, &handle_holder, context);
         const Ptr<Object_0881B068> handle = handle_holder;
         if (handle == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881B068> inner = func_088294D0(game, handle);
@@ -167,7 +167,7 @@ GT_FUNCTION(0x088344F4u, MOrganizer_isGettingPilotInVehicle, Void, (Game &game, 
     if (signed_of(argc) <= 0) return;
     GT_LOCAL(u32, made_holder, 0u);
     GT_LOCAL(u32, handle_holder, 4u);
-    func_088297A8(game, &handle_holder, context);
+    mOrganizer_holder_from(game, &handle_holder, context);
     const Ptr<Object_0881B068> handle = handle_holder;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885EDEC> inner = func_088294D0(game, handle);
@@ -200,12 +200,12 @@ GT_FUNCTION(0x0883976Cu, MRaceSpec_getAllowedCarList, Word, (Game &game, u32 des
     GT_LOCAL(u32, list_holder, 8u);
     const u32 ids = frame.at(0x10u);
     const u32 ids_end = frame.at(0x1F0u);
-    func_08838FBC(game, &handle_holder, source);
+    mRaceSpec_holder_from(game, &handle_holder, source);
     const Ptr<Object_08838DC4> handle = handle_holder;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08930F8C> key = func_08838DC4(game, handle);
     gt_core_holder_destroy(game, &handle_holder);
-    func_08A98A70(game, &list_holder);
+    hArray_new_object(game, &list_holder);
     if (func_08930F8C(game, key, ids) != 0u) {
         for (Ptr<Object_0883976C_id> id = ids; id != ids_end; ++id) {
             const u32 low = id->f0;
@@ -306,7 +306,7 @@ GT_FUNCTION(0x0883E9A8u, MSpecDB_getRaceCode, Void, (Game &game, u32 destination
     if (signed_of(argc) <= 0) return;
     const u32 checked = args->f0;
     if (checked == 0u) gt_core_null_object_check(game);
-    const u32 type = func_08A6BF34(game);
+    const u32 type = hString_the_class(game);
     const u32 matches = gt_game_isInstanceOf(game, checked, type);
     const u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);

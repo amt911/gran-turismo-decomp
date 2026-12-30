@@ -62,7 +62,7 @@ using namespace st_08996CBC;
 
 // Script setup of `object`: hands its virtual +0x108 a formatted name, replaces the handle at +0x38 with the one of 0x08994488
 // and registers six pairs of 8-byte constants with 0x08BF3968.
-GT_FUNCTION(0x0899B224u, func_0899B224, Word, (Game &game, Ptr<Object_0899B224> object)) {
+GT_FUNCTION(0x0899B224u, mScrollArea_register_members, Word, (Game &game, Ptr<Object_0899B224> object)) {
     GT_FRAME(0x80u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0899B224_table> table = object->f0;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x0899B224u, func_0899B224, Word, (Game &game, Ptr<Object_0899B224> 
     String_from_text(game, &text, text_08CA46AC, frame.at(1u));
     call_address(game, method, {object, address_of(text)});
     release_string_345(game.rt, game.ctx, address_of(text), frame.at(0u));
-    const u32 handle = func_08994488(game);
+    const u32 handle = mScrollable_the_class(game);
     u32 result = handle;
     if (handle != 0u) result = gt_core_object_retain_weak(game, handle);
     const u32 old = object->f38;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x0899B224u, func_0899B224, Word, (Game &game, Ptr<Object_0899B224> 
 
 // Script setup of `object`: hands its virtual +0x108 a formatted name, replaces the handle at +0x38 with the one of 0x08973B48,
 // installs two handlers and registers one pair of 8-byte constants.
-GT_FUNCTION(0x0899C0C4u, func_0899C0C4, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x0899C0C4u, mScriptWatcher_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x0899C0C4u, func_0899C0C4, Word, (Game &game, Ptr<Object_08808D54> 
     String_from_text(game, &text, text_08CA4750, frame.at(1u));
     call_address(game, method, {object, address_of(text)});
     release_string_345(game.rt, game.ctx, address_of(text), frame.at(0u));
-    const Ptr<Object_08808D54> handle = func_08973B48(game);
+    const Ptr<Object_08808D54> handle = mWatcher_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x0899CD50u, func_0899CD50, Void, (Game &game, u32 out)) {
     GT_LOCAL(u32, name, 4u);
     GT_LOCAL(u32, result, 0xCu);
     String_from_text(game, &text, table_08C8C454, frame.at(1u));
-    func_08A98A70(game, &name);
+    hArray_new_object(game, &name);
     func_0899C764(game, address_of(result), 0u, 0u, address_of(text), address_of(name));
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
@@ -165,11 +165,11 @@ GT_FUNCTION(0x0899D540u, func_0899D540, Word, (Game &game, Ptr<mScaleBar> self, 
 
 // Property accessor of bit 3 of the word at +0x13C of the object 0x0899DD60 finds: mode 0 stores it into the holder `out`
 // as an integer, mode 1 sets it from virtual +0x3C of the value in `values`. Other modes return 1.
-GT_FUNCTION(0x0899F4C8u, func_0899F4C8, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0899F4C8_3> values)) {
+GT_FUNCTION(0x0899F4C8u, mScaleBar_popup, Word, (Game &game, u32 out, u32 source, u32 mode, Ptr<Object_0899F4C8_3> values)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, found, 4u);
     if (mode == 0u) {
-        func_0899DD60(game, address_of(found), source);
+        mScaleBar_holder_from(game, address_of(found), source);
         const Ptr<Object_0899F4C8_object> object = found;
         if (object == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, number, 0u);
@@ -179,7 +179,7 @@ GT_FUNCTION(0x0899F4C8u, func_0899F4C8, Word, (Game &game, u32 out, u32 source, 
         return gt_core_holder_destroy(game, &found);
     }
     if (mode != 1u) return 1u;
-    func_0899DD60(game, address_of(found), source);
+    mScaleBar_holder_from(game, address_of(found), source);
     const Ptr<Object_0899F4C8_object_v2> object = found;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = values->f0;
@@ -191,11 +191,11 @@ GT_FUNCTION(0x0899F4C8u, func_0899F4C8, Word, (Game &game, u32 out, u32 source, 
 
 // Getter of bit 4 of the word at +0x13C of the object 0x0899DD60 finds: with mode (argument 2) 0, stores it into the holder
 // `out` as an integer; any other mode does nothing.
-GT_FUNCTION(0x0899F5CCu, func_0899F5CC, Void, (Game &game, u32 out, u32 source, u32 mode)) {
+GT_FUNCTION(0x0899F5CCu, mScaleBar_cancel, Void, (Game &game, u32 out, u32 source, u32 mode)) {
     GT_FRAME(0x20u);
     if (mode != 0u) return;
     GT_LOCAL(u32, found, 4u);
-    func_0899DD60(game, address_of(found), source);
+    mScaleBar_holder_from(game, address_of(found), source);
     const Ptr<Object_0899F5CC_object> object = found;
     if (object == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, number, 0u);

@@ -48,7 +48,7 @@ static void destroy_with_member_302(Game &game, u32 object, u32 vtable) {
 }
 
 // Destructor of the object in a0 (vtable 0x08CBE1F0): detaches the member at +0x18, then runs the base teardown.
-GT_FUNCTION(0x088184F0u, func_088184F0, Void, (Game &game, Ptr<mCalendar> object)) {
+GT_FUNCTION(0x088184F0u, mCalendar_destroy_and_free, Void, (Game &game, Ptr<mCalendar> object)) {
     destroy_with_member_302(game, object, methods_08CBE1F0);
 }
 
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08818680u, MCalendar_dateToDay, Word, (Game &game, u32 destination
     }
     GT_LOCAL(u32, temporary, 4u);
     const u32 built = func_08B1B2F4(game, answers[0], answers[1], answers[2]);
-    func_08A5FA8C(game, &temporary, built);
+    hUInt_new_object_for_2(game, &temporary, built);
     if (destination != address_of(temporary)) gt_core_holder_reset(game, destination, temporary);
     return gt_core_holder_destroy(game, &temporary);
 }
@@ -130,7 +130,7 @@ GT_FUNCTION(0x0881B950u, func_0881B950, Void, (Game &game, Ptr<Object_0881A880> 
 }
 
 // Destructor of the object in a0 (vtable 0x08CBE450): same teardown as 0x088184F0.
-GT_FUNCTION(0x0881C378u, func_0881C378, Void, (Game &game, Ptr<Object_0881C378> object)) {
+GT_FUNCTION(0x0881C378u, mCarCollection_destroy_and_free, Void, (Game &game, Ptr<Object_0881C378> object)) {
     destroy_with_member_302(game, object, methods_08CBE450);
 }
 
@@ -140,7 +140,7 @@ GT_FUNCTION(0x0881E8E4u, MCarCollection_getFavoriteByIndex, Void, (Game &game, u
     GT_FRAME(0x30u);
     if (count <= 0) return;
     GT_LOCAL(u32, text_holder, 4u);
-    func_0881BD98(game, &text_holder, source);
+    mCarCollection_holder_from(game, &text_holder, source);
     const Ptr<Object_0881B068> text = text_holder;
     if (text == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881AF04> number = func_0881B068(game, text);

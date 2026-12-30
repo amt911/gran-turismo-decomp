@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A84048u, func_08A84048, Word, (Game &game, Ptr<Object_08A84048> 
 // Renders the text of the object (0x08B85EB8, then the vtable +0x108 method), releases the text unless it is the empty
 // header, stores a new handle from 0x08A5CF74 at object + 0x38 (releasing the old one), and passes two constant
 // 16-byte pairs to 0x08C2A004 on the object.
-GT_FUNCTION(0x08A84B28u, func_08A84B28, Word, (Game &game, Ptr<Object_08A84B28> object)) {
+GT_FUNCTION(0x08A84B28u, hLocalVariable_register_members, Word, (Game &game, Ptr<Object_08A84B28> object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32[2], local_8, 8u);
     GT_LOCAL(u32[2], local_10, 0x10u);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A84B28u, func_08A84B28, Word, (Game &game, Ptr<Object_08A84B28> 
         const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) String_free_block(game, header);
     }
-    const u32 handle = func_08A5CF74(game);
+    const u32 handle = hVariable_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const u32 old = object->f38;
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08A84B28u, func_08A84B28, Word, (Game &game, Ptr<Object_08A84B28> 
 
 // Renders the text of the object, releases it unless it is the empty header, stores a new handle from 0x08A76A94 at
 // object + 0x38 (releasing the old one), then registers 0x08A85320 under 0x08CB17FC through 0x08B8D51C.
-GT_FUNCTION(0x08A84DF0u, func_08A84DF0, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A84DF0u, hIterator_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08A84DF0u, func_08A84DF0, Word, (Game &game, Ptr<Object_08808D54> 
         const u32 count = exchange_and_add(game, record - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) String_free_block(game, owner);
     }
-    const Ptr<Object_08808D54> pointer = func_08A76A94(game);
+    const Ptr<Object_08808D54> pointer = hObject_the_class(game);
     if (pointer != 0u) gt_core_object_retain_weak(game, pointer);
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08A84DF0u, func_08A84DF0, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Builds a display string in the frame buffer from the +0x14 member of `source` (asserting it is non-null), hands it
 // to 0x08B88F44 with `object`, releases the string and returns `object`.
-GT_FUNCTION(0x08A86E70u, func_08A86E70, Word, (Game &game, Ptr<hFunctionObject> object, Ptr<Object_08A86E70_1> source)) {
+GT_FUNCTION(0x08A86E70u, hFunctionObject_to_string, Word, (Game &game, Ptr<hFunctionObject> object, Ptr<Object_08A86E70_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
     func_08AAB5DC(game, &text);

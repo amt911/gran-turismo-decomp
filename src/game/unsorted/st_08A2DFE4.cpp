@@ -52,38 +52,38 @@ GT_FUNCTION(0x08A2E020u, func_08A2E020, Word, (Game &game)) {
 }
 
 // Calls 0x08A2E02C with the fixed arguments 1 and 0xFFFF.
-GT_FUNCTION(0x08A2E07Cu, func_08A2E07C, Word, (Game &game)) {
-    return func_08A2E02C(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A2E07Cu, mPDINetwork_enlist_at_start, Word, (Game &game)) {
+    return mPDINetwork_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Passes the object held at 0x08CF6640 to 0x08A2E8CC.
-GT_FUNCTION(0x08A2EDD8u, func_08A2EDD8, Word, (Game &game)) {
-    return func_08A2E8CC(game, g_08CF6640);
+GT_FUNCTION(0x08A2EDD8u, mPDINetwork_fill_class, Word, (Game &game)) {
+    return mPDINetwork_register_members(game, g_08CF6640);
 }
 
 // Calls 0x08A31634 with the fixed arguments 1 and 0xFFFF.
-GT_FUNCTION(0x08A31684u, func_08A31684, Word, (Game &game)) {
-    return func_08A31634(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A31684u, mHttp3_enlist_at_start, Word, (Game &game)) {
+    return mHttp3_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Passes the object held at 0x08CF6668 to 0x08A31B54.
-GT_FUNCTION(0x08A31CB0u, func_08A31CB0, Word, (Game &game)) {
-    return func_08A31B54(game, g_08CF6668);
+GT_FUNCTION(0x08A31CB0u, mHttp3_fill_class, Word, (Game &game)) {
+    return mHttp3_register_members(game, g_08CF6668);
 }
 
 // Calls 0x08A31D68 with the fixed arguments 1 and 0xFFFF.
-GT_FUNCTION(0x08A31DB8u, func_08A31DB8, Word, (Game &game)) {
-    return func_08A31D68(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A31DB8u, mNetworkPlatform_enlist_at_start, Word, (Game &game)) {
+    return mNetworkPlatform_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Passes the object held at 0x08CF6684 to 0x08A31FD8.
-GT_FUNCTION(0x08A320B8u, func_08A320B8, Word, (Game &game)) {
-    return func_08A31FD8(game, g_08CF6684);
+GT_FUNCTION(0x08A320B8u, mNetworkPlatform_fill_class, Word, (Game &game)) {
+    return mNetworkPlatform_register_members(game, g_08CF6684);
 }
 
 // Calls 0x08A32404 with the fixed arguments 1 and 0xFFFF.
-GT_FUNCTION(0x08A32454u, func_08A32454, Word, (Game &game)) {
-    return func_08A32404(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A32454u, mXml_enlist_at_start, Word, (Game &game)) {
+    return mXml_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

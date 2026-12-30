@@ -102,7 +102,7 @@ GT_FUNCTION(0x08BC11DCu, func_08BC11DC, Void, (Game &game, u32, Ptr<Object_08BC1
 
 // Destructor of the object in a0: releases the shared blocks at +0xA0, +0x98, +0x8C, +0x84 and +0x2C, then one weak count of
 // the block at +0x24, moving the vtable down to the base classes on the way.
-GT_FUNCTION(0x08BC12ACu, func_08BC12AC, Word, (Game &game, Ptr<Object_08BC12AC> self)) {
+GT_FUNCTION(0x08BC12ACu, Class_08CC5200_destroy, Word, (Game &game, Ptr<Object_08BC12AC> self)) {
     GT_FRAME(0x10u);
     const u32 first_block = self->fA0;
     self->f0 = methods_08CC5200;

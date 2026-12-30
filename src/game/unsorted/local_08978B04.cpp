@@ -46,7 +46,7 @@ GT_FUNCTION(0x08978B04u, func_08978B04, Word, (Game &game, Ptr<mUpdateContext> s
     return release_reference_destructor(game, self);
 }
 
-GT_FUNCTION(0x08978BBCu, func_08978BBC, Word, (Game &game, Ptr<mUpdateContext> self)) {
+GT_FUNCTION(0x08978BBCu, mUpdateContext_destroy, Word, (Game &game, Ptr<mUpdateContext> self)) {
     return release_reference_destructor(game, self);
 }
 

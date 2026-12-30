@@ -89,7 +89,7 @@ GT_FUNCTION(0x08850080u, adhoc_init_04B808_getSettingInfoRacingModify, Word, (Ga
 
 // Accessor of the halfword at +0x118 of a block: with count > 0 it is set from the virtual +0x3C of the object held at a3,
 // otherwise it is boxed as an integer object into the holder a0. a1 is what the block is found from.
-GT_FUNCTION(0x088536DCu, func_088536DC, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_088536DC_3> holder)) {
+GT_FUNCTION(0x088536DCu, mCarParameter_Gear8th, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_088536DC_3> holder)) {
     u32 result = 0u;
     const bool write = signed_of(count) > 0;
     GT_FRAME(0x20u);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x088536DCu, func_088536DC, Word, (Game &game, u32 text, u32 source,
 
 // Accessor of the halfword at +0x11C of a block: with count > 0 it is set from the virtual +0x3C of the object held at a3,
 // otherwise it is boxed as an integer object into the holder a0. a1 is what the block is found from.
-GT_FUNCTION(0x088538E4u, func_088538E4, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_088538E4_3> holder)) {
+GT_FUNCTION(0x088538E4u, mCarParameter_Gear10th, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_088538E4_3> holder)) {
     u32 result = 0u;
     const bool write = signed_of(count) > 0;
     GT_FRAME(0x20u);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08856E5Cu, MCarParameter_getPWR, Word, (Game &game, u32 target, Pt
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_088547C4(game, &local_4, source);
+    mCarParameter_holder_from(game, &local_4, source);
     const Ptr<Object_0881B068> owner = local_4;
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A5A90> object = func_08854678(game, owner);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08856E5Cu, MCarParameter_getPWR, Word, (Game &game, u32 target, Pt
 
 // Constructor of the object a0: vtable 0x08CBD238, an 8-byte member at +0x14 built from a1 and the byte mode_word, and at +0x18
 // the address of the static 0x08D751E8, which is initialised the first time.
-GT_FUNCTION(0x08857E1Cu, func_08857E1C, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_08857B24_1> count, u32 mode_word)) {
+GT_FUNCTION(0x08857E1Cu, mCarParameter_construct_3, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_08857B24_1> count, u32 mode_word)) {
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08857E1Cu, func_08857E1C, Void, (Game &game, Ptr<Object_0881B068> 
 
 // Destructor of the object a0 (vtable 0x08CBD128): releases the member at +0x18 through its first virtual function, runs
 // the base destructor and frees the block through 0x08A5BC54.
-GT_FUNCTION(0x08858A54u, func_08858A54, Void, (Game &game, Ptr<mCarObject> self)) {
+GT_FUNCTION(0x08858A54u, mCarObject_destroy_and_free, Void, (Game &game, Ptr<mCarObject> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBD128;

@@ -22,8 +22,8 @@ namespace gt::game {
 using namespace structured;
 
 // Tail call to 0x08A24038 with a0 = the word at 0x08CF64E8; takes no arguments.
-GT_FUNCTION(0x08A242ECu, func_08A242EC, Word, (Game &game)) {
-    return func_08A24038(game, g_08CF64E8);
+GT_FUNCTION(0x08A242ECu, mEngineSound_fill_class, Word, (Game &game)) {
+    return mEngineSound_register_members(game, g_08CF64E8);
 }
 
 // Tail call to 0x08A24A2C with self = the word at self+0x14, target = the incoming target.
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A25498u, func_08A25498, Void, (Game &game, Ptr<u32> self)) {
     Saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     Symbol_from_text(game, frame.at(0u), text_08CAAFCC);
     const Ptr<hModule> descriptor = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, descriptor, frame.at(0u));
+    hModule_construct(game, descriptor, frame.at(0u));
     put(game, frame.at(4u), descriptor);
     Holder_copy(game, self, frame.at(4u));
     Symbol_release(game, frame.at(0u));

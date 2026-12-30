@@ -137,12 +137,12 @@ GT_FUNCTION(0x088946B4u, func_088946B4, Word, (Game &game, Ptr<Object_0889464C> 
     return func_08898F78(game, pointer_cast<Object_08898F78>(self));
 }
 
-GT_FUNCTION(0x088946C4u, func_088946C4, Word, (Game &game, Ptr<Object_0889464C> self)) {
+GT_FUNCTION(0x088946C4u, Class_08CC1E08_destroy, Word, (Game &game, Ptr<Object_0889464C> self)) {
     self->f0 = methods_08CC1E08;
     return func_08898F78(game, pointer_cast<Object_08898F78>(self));
 }
 
-GT_FUNCTION(0x088946D4u, func_088946D4, Void, (Game &game, Ptr<Object_0889464C> self)) {
+GT_FUNCTION(0x088946D4u, Class_08CC1E08_destroy_and_free, Void, (Game &game, Ptr<Object_0889464C> self)) {
     self->f0 = methods_08CC1E08;
     {
         GT_FRAME(0x10u);
@@ -207,12 +207,12 @@ GT_FUNCTION(0x08894898u, func_08894898, Word, (Game &game, Ptr<Object_088947F8> 
     return func_08898F78(game, pointer_cast<Object_08898F78>(self));
 }
 
-GT_FUNCTION(0x088948A8u, func_088948A8, Word, (Game &game, Ptr<Object_088947F8> self)) {
+GT_FUNCTION(0x088948A8u, Class_08CC1EA0_destroy, Word, (Game &game, Ptr<Object_088947F8> self)) {
     self->f0 = methods_08CC1EA0;
     return func_08898F78(game, pointer_cast<Object_08898F78>(self));
 }
 
-GT_FUNCTION(0x088948B8u, func_088948B8, Void, (Game &game, Ptr<Object_088947F8> self)) {
+GT_FUNCTION(0x088948B8u, Class_08CC1EA0_destroy_and_free, Void, (Game &game, Ptr<Object_088947F8> self)) {
     self->f0 = methods_08CC1EA0;
     {
         GT_FRAME(0x10u);
@@ -734,7 +734,7 @@ GT_FUNCTION(0x08896AA0u, func_08896AA0, Word, (Game &game, Ptr<Object_08895E74> 
 
 // 0x08896B40 (a0 = object): store the vtable, release a0+0xDC, then release the two member blocks at +0xD0 / +0x8C
 // through their vtable's first slot, and tail-call 0x08898F78.
-GT_FUNCTION(0x08896B40u, func_08896B40, Word, (Game &game, Ptr<Object_08895E74> self)) {
+GT_FUNCTION(0x08896B40u, Class_08CC1F60_destroy, Word, (Game &game, Ptr<Object_08895E74> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08896B40_block1> block1 = self + 0x8Cu;  // s2
     const Ptr<Object_08896B40_block2> block2 = self + 0xD0u;  // s1
@@ -763,7 +763,7 @@ GT_FUNCTION(0x08896B40u, func_08896B40, Word, (Game &game, Ptr<Object_08895E74> 
 // member at +0xD0 through the virtual at its vtable +0 (a1 = the word at +0xD0) when +0xD4 holds one, run
 // func_08B1C950 on +0x98 and release the member at +0x8C the same way, then func_08898F78(a0) and continue in the
 // tail call operator_delete(a0).
-GT_FUNCTION(0x08896BE0u, func_08896BE0, Void, (Game &game, Ptr<Object_08895E74> self)) {
+GT_FUNCTION(0x08896BE0u, Class_08CC1F60_destroy_and_free, Void, (Game &game, Ptr<Object_08895E74> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_08895E74_0>(methods_08CC1F60);
     func_08B1C950(game);

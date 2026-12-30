@@ -55,12 +55,12 @@ u32 destroy_handles(Game &game, u32 self, bool base) {
 } // namespace
 
 // Destroys the object at `self` and calls the base destructor.
-GT_FUNCTION(0x08B99974u, func_08B99974, Void, (Game &game, Ptr<Object_088756C8> self)) {
+GT_FUNCTION(0x08B99974u, Class_08CBFCF8_destroy_and_free, Void, (Game &game, Ptr<Object_088756C8> self)) {
     destroy_handles(game, self, true);
 }
 
 // Destroys the object at `self` without calling the base destructor; returns the last vtable written.
-GT_FUNCTION(0x08B9A0C0u, func_08B9A0C0, Word, (Game &game, Ptr<Object_088756C8> self)) {
+GT_FUNCTION(0x08B9A0C0u, Class_08CBFCF8_destroy, Word, (Game &game, Ptr<Object_088756C8> self)) {
     return destroy_handles(game, self, false);
 }
 

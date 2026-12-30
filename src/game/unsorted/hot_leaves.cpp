@@ -910,7 +910,7 @@ namespace {
 
 } // namespace
 
-// MMenuGameObjectManager_initialize(): a holder made by func_08A14610 (gt_core_null_object_check(message) when its object is null), func_08A14D94(object),
+// MMenuGameObjectManager_initialize(): a holder made by mMenuGameObjectManager_holder_from (gt_core_null_object_check(message) when its object is null), func_08A14D94(object),
 // the holder released (gt_core_holder_destroy).
 void MMenuGameObjectManager_initialize(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);
@@ -1022,18 +1022,18 @@ namespace {
 // func_08A563E8 reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
 // GT_DECOMP(0x08A563E8u, gt::game::func_08A563E8, gt::ReturnKind::Word);
-// func_088152F8 reaches calls the isolated run can't replay (not comparable in all its cases),
+// mRaceDisplayFace_beginN reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
-// GT_DECOMP(0x088152F8u, gt::game::func_088152F8, gt::ReturnKind::Void);
+// GT_DECOMP(0x088152F8u, gt::game::mRaceDisplayFace_beginN, gt::ReturnKind::Void);
 // func_0885D010 reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
 // GT_DECOMP(0x0885D010u, gt::game::func_0885D010, gt::ReturnKind::Word);
 // func_0892EE54 reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
 // GT_DECOMP(0x0892EE54u, gt::game::func_0892EE54, gt::ReturnKind::Void);
-// func_08A1D6B8 reaches calls the isolated run can't replay (not comparable in all its cases),
+// mSaveDataUtilPSP_destroy_and_free reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
-// GT_DECOMP(0x08A1D6B8u, gt::game::func_08A1D6B8, gt::ReturnKind::Void);
+// GT_DECOMP(0x08A1D6B8u, gt::game::mSaveDataUtilPSP_destroy_and_free, gt::ReturnKind::Void);
 // func_089BFB70 reaches calls the isolated run can't replay (not comparable in all its cases),
 // so the gate can't check it.
 // GT_DECOMP(0x089BFB70u, gt::game::func_089BFB70, gt::ReturnKind::Void);

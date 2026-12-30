@@ -14,7 +14,7 @@ using namespace structured;
 
 namespace {
 
-// func_08BD6274 only, written from its asm (the template above also serves 0x08BD64D4, left as it is). Every call sets the
+// Class_08CC55C8_destroy only, written from its asm (the template above also serves 0x08BD64D4, left as it is). Every call sets the
 // registers the original has at its jal: v0 = the vtable before the first call, v0 = v1 = the count (or count - 1) before
 // the next, v0 = the byte at +0x30 in the zero-count path, a0 / a1 as the delay slots set them (a1 = word(inner + 0x34)
 // before the held object's call, and that a1 stays for the later calls). Stores and calls keep their order.
@@ -72,7 +72,7 @@ u32 release_shared_object_08BD6274(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08BD6274u, func_08BD6274, Word, (Game &game, Ptr<Object_08BD5EFC> self)) {
+GT_FUNCTION(0x08BD6274u, Class_08CC55C8_destroy, Word, (Game &game, Ptr<Object_08BD5EFC> self)) {
     return release_shared_object_08BD6274(game, self);
 }
 

@@ -24,7 +24,7 @@ u32 walk_table_entries(Game &game, u32 owner, u32 type_name, u32 table_begin, u3
     const u32 sp = frame.at(0);
     Symbol_from_text(game, sp, type_name);
     const u32 entry = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, entry, sp);
+    hModule_construct(game, entry, sp);
     put(game, sp + 4u, entry);  // sw s0, 4(sp) in the next jal's delay slot: s0 = the new entry, not the call's answer
     Holder_copy(game, sp + 0xCu, sp + 4u);
     Symbol_release(game, sp);

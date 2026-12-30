@@ -24,30 +24,30 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08A1C020u, func_08A1C020, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x08A1C020u, mVoucher_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_08A1BFD0(game, &made);
+    mVoucher_new_object(game, &made);
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
 
-GT_FUNCTION(0x08A1C0B0u, func_08A1C0B0, Word, (Game &game)) {
+GT_FUNCTION(0x08A1C0B0u, mUsbPspCommPSP_the_class, Word, (Game &game)) {
     return g_08CF6444;
 }
 
-GT_FUNCTION(0x08A1C0BCu, func_08A1C0BC, Word, (Game &game)) {
-    return func_08A1C0B0(game);
+GT_FUNCTION(0x08A1C0BCu, mUsbPspCommPSP_holder_class, Word, (Game &game)) {
+    return mUsbPspCommPSP_the_class(game);
 }
 
-GT_FUNCTION(0x08A1C0C4u, func_08A1C0C4, Word, (Game &game)) {
+GT_FUNCTION(0x08A1C0C4u, mUsbPspCommPSP_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF6444 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A1C0E8u, func_08A1C0E8, Word, (Game &game)) {
+GT_FUNCTION(0x08A1C0E8u, mUsbPspCommPSP_forget_class, Word, (Game &game)) {
     g_08CF6444 = 0u;
     return ((data_08CFE444) & 0xFFFF0000u);
 }
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08A1C0FCu, func_08A1C0FC, Word, (Game &game)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08A1C184u, func_08A1C184, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A1C184u, mUsbPspCommPSP_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -85,13 +85,13 @@ GT_FUNCTION(0x08A1C1F0u, func_08A1C1F0, Word, (Game &game, Ptr<Object_08A1C1F0> 
     return self->f14;
 }
 
-GT_FUNCTION(0x08A1C264u, func_08A1C264, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A1C264_1> source)) {
+GT_FUNCTION(0x08A1C264u, mUsbPspCommPSP_take_or_empty, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A1C264_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
         return;
     }
-    const u32 type = func_08A1C0BC(game);
+    const u32 type = mUsbPspCommPSP_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->f0);
         return;
@@ -122,26 +122,26 @@ GT_FUNCTION(0x08A1C328u, func_08A1C328, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_4(game, target, source);
 }
 
-GT_FUNCTION(0x08A1C330u, func_08A1C330, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A1C330u, mUsbPspCommPSP_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_08A1C264(game, out, source);
+    mUsbPspCommPSP_take_or_empty(game, out, source);
 }
 
 // ---- the `as class` casts ----
 // (a0 = the output holder, a1 = the source holder.)
-GT_FUNCTION(0x08A1C370u, func_08A1C370, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A1C370u, mUsbPspCommPSP_holder_from_2, Void, (Game &game, Ptr<u32> out, u32 source)) {
     constexpr u32 kEmptyHolder = &g_08CF6ED8;
     GT_FRAME(0x10u);
     Holder_copy(game, out, kEmptyHolder);
     frame.close();
-    func_08A1C264(game, out, source);
+    mUsbPspCommPSP_take_or_empty(game, out, source);
 }
 
 // 0x08A1C3B0: 0x08A1C370(scope), 0x08A1C0F4(scope) -> 0x08A1C0FC.
 GT_FUNCTION(0x08A1C3B0u, MUsbPspCommPSP_endUSBExportData, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A1C370(game, &local_0, source);
+    mUsbPspCommPSP_holder_from_2(game, &local_0, source);
     const Ptr<Object_08A1C0F4> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A1C0F4(game, object);
@@ -154,10 +154,10 @@ GT_FUNCTION(0x08A1C3B0u, MUsbPspCommPSP_endUSBExportData, Word, (Game &game, u32
 // word through 0x08A5BB7C(0x08CAA224), unwrap it with 0x08A1C0F4, destroy the temporary, turn the result into text
 // with 0x08A1C11C, build the message at sp through 0x08A85B1C(sp, text), assign it to a0 and destroy sp.
 // v0 = the last destroy's. Branches: the null holder (the report), and a0 == sp (the assignment is skipped).
-GT_FUNCTION(0x08A1C408u, func_08A1C408, Word, (Game &game, u32 target, u32 source)) {
+GT_FUNCTION(0x08A1C408u, mUsbPspCommPSP_syncUSB, Word, (Game &game, u32 target, u32 source)) {
     GT_FRAME(0x20u);
     const u32 temporary = frame.at(4u);
-    func_08A1C370(game, temporary, source);
+    mUsbPspCommPSP_holder_from_2(game, temporary, source);
     u32 value = word(game, temporary);
     if (value == 0u) gt_core_null_object_check(game);
     value = func_08A1C0F4(game, value);
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08A1C408u, func_08A1C408, Word, (Game &game, u32 target, u32 sourc
 // this[5]) and both fields are cleared (this[6] first); then SlotObject_destroy(this) and the free tail call (this, 0x1C, 4). v0 / v1 / f0 are SlotObject_destroy's.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null listener (the `beqz` lands on the call of SlotObject_destroy, skipping the
 // virtual call and both stores; its delay slot only sets a0). The compared cases all have a listener.
-GT_FUNCTION(0x08A1C55Cu, func_08A1C55C, Void, (Game &game, Ptr<mUsbPspCommPSP> self)) {
+GT_FUNCTION(0x08A1C55Cu, mUsbPspCommPSP_destroy_and_free, Void, (Game &game, Ptr<mUsbPspCommPSP> self)) {
     self->f0 = methods_08CD0B38;
     GuestResult result;
     {
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08A1C704u, MUsbPspCommPSP_beginUSBExportData, Void, (Game &game, u
         gt_core_holder_destroy(game, &local_4);
         return;
     }
-    func_08A1C370(game, &local_C, source);
+    mUsbPspCommPSP_holder_from_2(game, &local_C, source);
     const Ptr<Object_08A1C0F4> owner = local_C;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 found = func_08A1C0F4(game, owner);
@@ -251,38 +251,38 @@ GT_FUNCTION(0x08A1C8A8u, func_08A1C8A8, Word, (Game &game, Ptr<mUsbPspCommPSP> s
     return result;
 }
 
-GT_FUNCTION(0x08A1C9F0u, func_08A1C9F0, Void, (Game &game, Ptr<u32> out)) {
+GT_FUNCTION(0x08A1C9F0u, mUsbPspCommPSP_new_object, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     const Ptr<mUsbPspCommPSP> object = allocate_memory(game, 0x1Cu, 0x4u);
-    func_08A1C94C(game, object);
+    mUsbPspCommPSP_construct(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
 }
 
-GT_FUNCTION(0x08A1CA40u, func_08A1CA40, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x08A1CA40u, mUsbPspCommPSP_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local, 0u);
-    (void)func_08A1C9F0(game, &local);
+    (void)mUsbPspCommPSP_new_object(game, &local);
     if (out != address_of(local)) (void)gt_core_holder_reset(game, out, local);
     return gt_core_holder_destroy(game, &local);
 }
 
-GT_FUNCTION(0x08A1CAD0u, func_08A1CAD0, Word, (Game &game)) {
+GT_FUNCTION(0x08A1CAD0u, mSaveDataUtilPSP_the_class, Word, (Game &game)) {
     return g_08CF6460;
 }
 
-GT_FUNCTION(0x08A1CADCu, func_08A1CADC, Word, (Game &game)) {
-    return func_08A1CAD0(game);
+GT_FUNCTION(0x08A1CADCu, mSaveDataUtilPSP_holder_class, Word, (Game &game)) {
+    return mSaveDataUtilPSP_the_class(game);
 }
 
-GT_FUNCTION(0x08A1CAE4u, func_08A1CAE4, Word, (Game &game)) {
+GT_FUNCTION(0x08A1CAE4u, mSaveDataUtilPSP_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF6460 = result;
     return result;
 }
 
-GT_FUNCTION(0x08A1CB08u, func_08A1CB08, Word, (Game &game)) {
+GT_FUNCTION(0x08A1CB08u, mSaveDataUtilPSP_forget_class, Word, (Game &game)) {
     g_08CF6460 = 0u;
     return ((data_08CFE460) & 0xFFFF0000u);
 }
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08A1CB14u, func_08A1CB14, Word, (Game &game, Ptr<Object_08A1CB14> 
     return self->f14;
 }
 
-GT_FUNCTION(0x08A1CD60u, func_08A1CD60, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A1CD60u, mSaveDataUtilPSP_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -341,13 +341,13 @@ GT_FUNCTION(0x08A1D458u, func_08A1D458, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_4(game, target, source);
 }
 
-GT_FUNCTION(0x08A1D460u, func_08A1D460, Word, (Game &game, Ptr<u32> out, Ptr<Object_08A1D460_1> source)) {
+GT_FUNCTION(0x08A1D460u, mSaveDataUtilPSP_take_or_empty, Word, (Game &game, Ptr<u32> out, Ptr<Object_08A1D460_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
         return 1u;
     }
-    const u32 type = func_08A1CADC(game);
+    const u32 type = mSaveDataUtilPSP_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->f0);
         return 1u;
@@ -365,17 +365,17 @@ GT_FUNCTION(0x08A1D460u, func_08A1D460, Word, (Game &game, Ptr<u32> out, Ptr<Obj
     return holds;
 }
 
-GT_FUNCTION(0x08A1D50Cu, func_08A1D50C, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A1D50Cu, mSaveDataUtilPSP_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_08A1D460(game, out, source);
+    mSaveDataUtilPSP_take_or_empty(game, out, source);
 }
 
-GT_FUNCTION(0x08A1D54Cu, func_08A1D54C, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
+GT_FUNCTION(0x08A1D54Cu, mSaveDataUtilPSP_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, self, &g_08CF6ED8);
     }
-    return func_08A1D460(game, self, argument_value);
+    return mSaveDataUtilPSP_take_or_empty(game, self, argument_value);
 }
 
 // Inserts selector 0x8u in front of the four arguments.
@@ -412,7 +412,7 @@ GT_FUNCTION(0x08A1E430u, MSaveDataUtilPSP_autoDelete, Word, (Game &game, u32 fir
     // Checks that the current object exists, then forwards the arguments with command 9.
     GT_FRAME(0x30);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A1D50C(game, &local_0, second);
+    mSaveDataUtilPSP_holder_from(game, &local_0, second);
     if (local_0 == 0) gt_core_null_object_check(game);
     gt_core_holder_destroy(game, &local_0);
     return func_08A1E0BC(game, 9, first, second, third, fourth);
@@ -431,18 +431,18 @@ GT_FUNCTION(0x08A1E97Cu, MSaveDataUtilPSP_autoLoad, Word, (Game &game, u32 first
     return func_08A1E4B4(game, 0x0u, first, second, third, fourth);
 }
 
-GT_FUNCTION(0x08A1EB04u, func_08A1EB04, Void, (Game &game, Ptr<u32> out)) {
+GT_FUNCTION(0x08A1EB04u, mSaveDataUtilPSP_new_object, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     const u32 object = allocate_memory(game, 0x1Cu, 0x4u);
-    func_08A1EA50(game, object);
+    mSaveDataUtilPSP_construct(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
 }
 
-GT_FUNCTION(0x08A1EB54u, func_08A1EB54, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x08A1EB54u, mSaveDataUtilPSP_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_08A1EB04(game, &made);
+    mSaveDataUtilPSP_new_object(game, &made);
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }

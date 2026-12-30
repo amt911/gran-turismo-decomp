@@ -94,7 +94,7 @@ GT_FUNCTION(0x08AA8E00u, func_08AA8E00, Word, (Game &game, u32 initialize, u32 p
 // Destructor of `self` (argument 0): stores the vtable 0x08CD5358, tears down the list at +0x38 through 0x08C2FBF8 with a
 // stack output, frees its buffer (0x08A5BC54, element size 4) when set, then +0x20 (0x08C32A04), +8 (0x08C3295C),
 // +4 (0x08A5B9EC) and the object itself (0x08B64654).
-GT_FUNCTION(0x08AA961Cu, func_08AA961C, Void, (Game &game, Ptr<Object_08AA961C> self)) {
+GT_FUNCTION(0x08AA961Cu, Class_08CD5358_destroy_and_free, Void, (Game &game, Ptr<Object_08AA961C> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08AA961C_list> list = self + 0x38u;
     self->f0 = methods_08CD5358;
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08AA97D4u, func_08AA97D4, Void, (Game &game, Ptr<Object_08AA8F38> 
 // `self` (argument 0), argument 1 (unused), argument 2 (object): takes the object at +0x1C or, when null, the one at
 // +0x18 (reporting a null one with 0x08CB32D4) and its +0xC word; 0x08A97A6C builds a value from its first byte != 0
 // on the stack, 0x08A76ABC(self, value) stores it and 0x08A5B9EC drops the temporary; returns self.
-GT_FUNCTION(0x08AAC6BCu, func_08AAC6BC, Word, (Game &game, Ptr<stBool> self, u32, Ptr<Object_08AAC6BC_2> object)) {
+GT_FUNCTION(0x08AAC6BCu, stBool_get_value, Word, (Game &game, Ptr<stBool> self, u32, Ptr<Object_08AAC6BC_2> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Ptr<s8> source = object->f1C;

@@ -66,12 +66,12 @@ GT_FUNCTION(0x08B08340u, func_08B08340, Word, (Game &game, Ptr<Object_088A10B4> 
     return LightMutex_delete_mutex(game, self + 4u);
 }
 
-GT_FUNCTION(0x08B08354u, func_08B08354, Word, (Game &game, Ptr<Object_088A10B4> self)) {
+GT_FUNCTION(0x08B08354u, Class_08CD79E0_destroy, Word, (Game &game, Ptr<Object_088A10B4> self)) {
     self->f0 = pointer_cast<Object_088A0EB4>(methods_08CD79E0);
     return LightMutex_delete_mutex(game, self + 4u);
 }
 
-GT_FUNCTION(0x08B08368u, func_08B08368, Void, (Game &game, Ptr<Object_088A10B4> self)) {
+GT_FUNCTION(0x08B08368u, Class_08CD79E0_destroy_and_free, Void, (Game &game, Ptr<Object_088A10B4> self)) {
     self->f0 = pointer_cast<Object_088A0EB4>(methods_08CD79E0);
     {
         GT_FRAME(0x10u);
@@ -99,12 +99,12 @@ GT_FUNCTION(0x08B08420u, func_08B08420, Word, (Game &game, Ptr<Object_08B08420> 
     return methods_08CD79F8;
 }
 
-GT_FUNCTION(0x08B08430u, func_08B08430, Word, (Game &game, Ptr<Object_08B08420> self)) {
+GT_FUNCTION(0x08B08430u, Class_08CD79F8_destroy, Word, (Game &game, Ptr<Object_08B08420> self)) {
     self->f0 = methods_08CD79F8;
     return methods_08CD79F8;
 }
 
-GT_FUNCTION(0x08B08440u, func_08B08440, Void, (Game &game, Ptr<Object_08B08420> self)) {
+GT_FUNCTION(0x08B08440u, Class_08CD79F8_destroy_and_free, Void, (Game &game, Ptr<Object_08B08420> self)) {
     self->f0 = methods_08CD79F8;
     operator_delete(game, self);
 }
@@ -1148,7 +1148,7 @@ GT_FUNCTION(0x08B0B748u, func_08B0B748, Void, (Game &game, Ptr<Object_08B0B748> 
 // pair is read (func_08B0C650). func_08B0B1F8(block, block); self+4 = block, self+0 = 0. Then func_08B0C778(reader) and,
 // when self+0 and self+4 are not both zero and self+0x14 (the callback) is set, the callback runs as (self, i) for every i
 // below the count (self+0's +0xC when set, else the byte-swapped +0xC of self+4) read again each time. Ends with
-// func_08B0C808(reader), whose v0/v1 are the result.
+// Class_08CD7B80_destroy(reader), whose v0/v1 are the result.
 GT_FUNCTION(0x08B0B8CCu, func_08B0B8CC, Word, (Game &game, Ptr<Object_08A3D710> self, u32 source)) {
     GT_FRAME(0x190u);
     GT_LOCAL(u32[2], local_0, 0u);
@@ -1167,7 +1167,7 @@ GT_FUNCTION(0x08B0B8CCu, func_08B0B8CC, Word, (Game &game, Ptr<Object_08A3D710> 
         func_08B0C99C(game, reader, source, 0u, 0u);
     }
     if (word(game, frame.at(0x54u)) != 0u) {
-        return func_08B0C808(game, reader);
+        return Class_08CD7B80_destroy(game, reader);
     }
     GT_LOCAL(u32[4], header, 0x2Cu);
     GT_LOCAL(u32[2], request, 0x18u);
@@ -1207,10 +1207,10 @@ GT_FUNCTION(0x08B0B8CCu, func_08B0B8CC, Word, (Game &game, Ptr<Object_08A3D710> 
     }
     func_08B0C778(game, reader);
     if (self->f0 == 0u && self->f4 == 0u) {
-        return func_08B0C808(game, reader);
+        return Class_08CD7B80_destroy(game, reader);
     }
     if (self->f14 == 0u) {
-        return func_08B0C808(game, reader);
+        return Class_08CD7B80_destroy(game, reader);
     }
     for (u32 index = 0u;; ++index) {
         const Ptr<Object_08B0B630_table> current = self->f0;
@@ -1220,7 +1220,7 @@ GT_FUNCTION(0x08B0B8CCu, func_08B0B8CC, Word, (Game &game, Ptr<Object_08A3D710> 
         const u32 callback = self->f14;
         call_pointer(game, callback, {self, index});
     }
-    return func_08B0C808(game, reader);
+    return Class_08CD7B80_destroy(game, reader);
 }
 
 } // namespace gt::game

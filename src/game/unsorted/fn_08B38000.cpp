@@ -309,7 +309,7 @@ GT_FUNCTION(0x08B3A710u, func_08B3A710, Word, (Game &game, u32 object, u32 value
     func_08B3DFD0(game, pointer_cast<Object_08B3DFD0>(&block), 1u, frame.at(0x30u), 0x40u);
     const u32 answer = func_08B36358(game, pointer_cast<Object_08B36358>(&block), object, value);
     func_08B3E06C(game, &block);
-    func_08B3E028(game, &block);
+    Class_08CDA960_destroy(game, &block);
     return answer;
 }
 

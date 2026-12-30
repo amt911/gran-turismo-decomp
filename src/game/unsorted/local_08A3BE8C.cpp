@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A3BE8Cu, MMusic_getMusics, Void, (Game &game, u32 out, u32 scrip
     if (held == 0u) gt_core_null_object_check(game);
     call_virtual(game, held, 0xCu, {address_of(local_78), held});
     const u32 name = local_78;
-    func_08A3A9D0(game, &local_74, script);
+    mMusic_holder_from(game, &local_74, script);
     const Ptr<Object_08A3BE8C_music> music = local_74;
     if (music == 0u) gt_core_null_object_check(game);
     const u32 table = music->f14;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A3BE8Cu, MMusic_getMusics, Void, (Game &game, u32 out, u32 scrip
     };
     if (static_cast<s32>(tracks) > 0) {
         for (u32 track = 0u; track != tracks; ++track) {
-            func_08A813F4(game, frame.at(0x80u));
+            hMap_new_object(game, frame.at(0x80u));
             {
                 const auto [map, store] = begin_entry(text_08CAD67C, 0x6Cu, 0x16u);
                 adhoc_new_integer_object(game, address_of(local_68), track);

@@ -177,7 +177,7 @@ GT_FUNCTION(0x08C4E874u, func_08C4E874, Void, (Game &game, Ptr<Object_08C4E874> 
 
 // Destructor of the object (vtable 0x08CD93D8): 0x08C4F124 clears its contents (+8, +0xC), the block at +8 is freed, the
 // vtable becomes the base's (0x08CD9428) and the object goes to 0x08B64654.
-GT_FUNCTION(0x08C4F1B4u, func_08C4F1B4, Void, (Game &game, Ptr<Object_08C4F1B4> object)) {
+GT_FUNCTION(0x08C4F1B4u, Class_08CD93D8_destroy_and_free, Void, (Game &game, Ptr<Object_08C4F1B4> object)) {
     GT_FRAME(0x20u);
     const u32 block = word(game, object + 8u);
     const u32 field_0c = object->f8.f4;

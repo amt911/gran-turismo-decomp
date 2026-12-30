@@ -36,67 +36,67 @@ u32 combine_member_pair(Game &game, u32 source, u32 mode, u32 members, Init init
 
 // MListBox_setItemInsensitive: the member pair of `members` applied to the object made from `source` (mode 2 only).
 GT_FUNCTION(0x089CE5C4u, MListBox_setItemInsensitive, Word, (Game &game, u32, u32 source, u32 mode, u32 members)) {
-    return combine_member_pair(game, source, mode, members, with_words<func_089CD62C>, 0x30u, with_words<func_089CE564>);
+    return combine_member_pair(game, source, mode, members, with_words<mListBox_holder_from>, 0x30u, with_words<func_089CE564>);
 }
 
 // MListBox_setItemActive: the member pair of `members` applied to the object made from `source` (mode 2 only).
 GT_FUNCTION(0x089CE750u, MListBox_setItemActive, Word, (Game &game, u32, u32 source, u32 mode, u32 members)) {
-    return combine_member_pair(game, source, mode, members, with_words<func_089CD62C>, 0x30u, with_words<func_089CE6F0>);
+    return combine_member_pair(game, source, mode, members, with_words<mListBox_holder_from>, 0x30u, with_words<func_089CE6F0>);
 }
 
 // MListBox_setItemUpdate: the member pair of `members` applied to the object made from `source` (mode 2 only).
 GT_FUNCTION(0x089CEA18u, MListBox_setItemUpdate, Word, (Game &game, u32, u32 source, u32 mode, u32 members)) {
-    return combine_member_pair(game, source, mode, members, with_words<func_089CD62C>, 0x3Cu, with_words<func_089CE9B8>);
+    return combine_member_pair(game, source, mode, members, with_words<mListBox_holder_from>, 0x3Cu, with_words<func_089CE9B8>);
 }
 
 // MListBox_setItemVisibleEvent: the member pair of `members` applied to the object made from `source` (mode 2 only).
 GT_FUNCTION(0x089CEBA4u, MListBox_setItemVisibleEvent, Word, (Game &game, u32, u32 source, u32 mode, u32 members)) {
-    return combine_member_pair(game, source, mode, members, with_words<func_089CD62C>, 0x30u, with_words<func_089CEB44>);
+    return combine_member_pair(game, source, mode, members, with_words<mListBox_holder_from>, 0x30u, with_words<func_089CEB44>);
 }
 
 // MListBox_setItemVisibleValue: the member pair of `members` applied to the object made from `source` (mode 2 only).
 GT_FUNCTION(0x089CED30u, MListBox_setItemVisibleValue, Word, (Game &game, u32, u32 source, u32 mode, u32 members)) {
-    return combine_member_pair(game, source, mode, members, with_words<func_089CD62C>, 0x30u, with_words<func_089CECD0>);
+    return combine_member_pair(game, source, mode, members, with_words<mListBox_holder_from>, 0x30u, with_words<func_089CECD0>);
 }
 
 // MListBox_setItemVisible: the member pair of `members` applied to the object made from `source` (mode 2 only).
 GT_FUNCTION(0x089CEEBCu, MListBox_setItemVisible, Word, (Game &game, u32, u32 source, u32 mode, u32 members)) {
-    return combine_member_pair(game, source, mode, members, with_words<func_089CD62C>, 0x30u, with_words<func_089CEE5C>);
+    return combine_member_pair(game, source, mode, members, with_words<mListBox_holder_from>, 0x30u, with_words<func_089CEE5C>);
 }
 
 // MIconBox_setItemInsensitive: the member pair of `members` applied to the object made from `source` (mode 2 only).
 GT_FUNCTION(0x089E6BB0u, MIconBox_setItemInsensitive, Word, (Game &game, u32, u32 source, u32 mode, u32 members)) {
-    return combine_member_pair(game, source, mode, members, func_089E5E50, 0x30u, with_words<func_089E6B2C>);
+    return combine_member_pair(game, source, mode, members, mIconBox_holder_from_2, 0x30u, with_words<func_089E6B2C>);
 }
 
 // MIconBox_setItemActive: the member pair of `members` applied to the object made from `source` (mode 2 only).
 GT_FUNCTION(0x089E6D90u, MIconBox_setItemActive, Word, (Game &game, u32, u32 source, u32 mode, u32 members)) {
-    return combine_member_pair(game, source, mode, members, func_089E5E50, 0x30u, with_words<func_089E6D0C>);
+    return combine_member_pair(game, source, mode, members, mIconBox_holder_from_2, 0x30u, with_words<func_089E6D0C>);
 }
 
 // MIconBox_setItemUpdate: the member pair of `members` applied to the object made from `source` (mode 2 only).
 GT_FUNCTION(0x089E709Cu, MIconBox_setItemUpdate, Word, (Game &game, u32, u32 source, u32 mode, u32 members)) {
-    return combine_member_pair(game, source, mode, members, func_089E5E50, 0x3Cu, with_words<func_089E7020>);
+    return combine_member_pair(game, source, mode, members, mIconBox_holder_from_2, 0x3Cu, with_words<func_089E7020>);
 }
 
 // MIconBox_setItemVisibleEvent: the member pair of `members` applied to the object made from `source` (mode 2 only).
 GT_FUNCTION(0x089E7270u, MIconBox_setItemVisibleEvent, Word, (Game &game, u32, u32 source, u32 mode, u32 members)) {
-    return combine_member_pair(game, source, mode, members, func_089E5E50, 0x30u, with_words<func_089E71EC>);
+    return combine_member_pair(game, source, mode, members, mIconBox_holder_from_2, 0x30u, with_words<func_089E71EC>);
 }
 
 // MIconBox_setItemVisibleValue: the member pair of `members` applied to the object made from `source` (mode 2 only).
 GT_FUNCTION(0x089E7450u, MIconBox_setItemVisibleValue, Word, (Game &game, u32, u32 source, u32 mode, u32 members)) {
-    return combine_member_pair(game, source, mode, members, func_089E5E50, 0x30u, with_words<func_089E73CC>);
+    return combine_member_pair(game, source, mode, members, mIconBox_holder_from_2, 0x30u, with_words<func_089E73CC>);
 }
 
 // MIconBox_setItemVisible: the member pair of `members` applied to the object made from `source` (mode 2 only).
 GT_FUNCTION(0x089E7630u, MIconBox_setItemVisible, Word, (Game &game, u32, u32 source, u32 mode, u32 members)) {
-    return combine_member_pair(game, source, mode, members, func_089E5E50, 0x30u, with_words<func_089E75AC>);
+    return combine_member_pair(game, source, mode, members, mIconBox_holder_from_2, 0x30u, with_words<func_089E75AC>);
 }
 
 // Array_move: the member pair of `members` applied to the object made from `source` (mode 2 only).
 GT_FUNCTION(0x08A98F80u, Array_move, Word, (Game &game, u32, u32 source, u32 mode, u32 members)) {
-    return combine_member_pair(game, source, mode, members, with_words<func_08A98674>, 0x3Cu, with_words<func_08A98E14>);
+    return combine_member_pair(game, source, mode, members, with_words<hArray_holder_from>, 0x3Cu, with_words<func_08A98E14>);
 }
 
 } // namespace gt::game

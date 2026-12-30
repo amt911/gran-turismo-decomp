@@ -504,7 +504,7 @@ GT_FUNCTION(0x088B2304u, func_088B2304, Word, (Game &game, Ptr<Object_088984E4> 
 }
 
 // Destructor: frees the four buffers, destroys the 1 KiB element array backwards and frees the object.
-GT_FUNCTION(0x088B230Cu, func_088B230C, Void, (Game &game, Ptr<Object_088B16E0> self)) {
+GT_FUNCTION(0x088B230Cu, Class_08CC30A0_destroy_and_free, Void, (Game &game, Ptr<Object_088B16E0> self)) {
     {
         GT_FRAME(0x20u);
         Ptr<Object_08BB0C98_1> buffer = self->f310.f8.f0;
@@ -549,7 +549,7 @@ GT_FUNCTION(0x088B26B4u, func_088B26B4, Word, (Game &game, Ptr<Object_088984E4> 
     return func_088B260C(game, self->f4);
 }
 
-// func_088B2714 with other constants:
+// Class_08CC30D0_destroy with other constants:
 GT_FUNCTION(0x088B26BCu, func_088B26BC, Word, (Game &game, Ptr<Object_088B26BC> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088B26BC_member> member = self->f4;
@@ -560,7 +560,7 @@ GT_FUNCTION(0x088B26BCu, func_088B26BC, Word, (Game &game, Ptr<Object_088B26BC> 
     return methods_08CC3138;
 }
 
-GT_FUNCTION(0x088B2714u, func_088B2714, Word, (Game &game, Ptr<Object_088984E4> self)) {
+GT_FUNCTION(0x088B2714u, Class_08CC30D0_destroy, Word, (Game &game, Ptr<Object_088984E4> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088B16E0> member = self->f4;
     self->f0 = pointer_cast<Object_08898570_vtable>(methods_08CC30D0);

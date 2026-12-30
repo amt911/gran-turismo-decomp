@@ -69,10 +69,10 @@ using namespace structured;
 using namespace st_089FD1BC;
 
 // Sets up `self`: calls its virtual +0x108 with a name, replaces the weakly held object at +0x38 with a new one, registers two handlers.
-GT_FUNCTION(0x089FD1BCu, func_089FD1BC, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x089FD1BCu, mExternalNode_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     call_with_name_355(game.rt, game.ctx, self, text_08CA878C, frame.at(4u), frame.at(1u), frame.at(0u));
-    const Ptr<Object_08808D54> made = func_089BA3DC(game);
+    const Ptr<Object_08808D54> made = mNode_the_class(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -82,10 +82,10 @@ GT_FUNCTION(0x089FD1BCu, func_089FD1BC, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Sets up `self`: calls its virtual +0x108 with a name, replaces the weakly held object at +0x38 with a new one, registers three handlers.
-GT_FUNCTION(0x089FDE5Cu, func_089FDE5C, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x089FDE5Cu, mEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     call_with_name_355(game.rt, game.ctx, self, text_08CA8818, frame.at(4u), frame.at(1u), frame.at(0u));
-    const Ptr<Object_08808D54> made = func_08A76A94(game);
+    const Ptr<Object_08808D54> made = hObject_the_class(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x089FFB74u, MCompositeActor_clearChild, Word, (Game &game, u32, u32
     GT_FRAME(0x20u);
     GT_LOCAL(u32, object_holder, 0u);
     if (mode == 0u) {
-        func_089FF65C(game, address_of(object_holder), second_argument);
+        mCompositeActor_holder_from(game, address_of(object_holder), second_argument);
         const Ptr<Object_089FFB74_object> object = object_holder;
         if (object == 0u) gt_core_null_object_check(game);
         func_089B8BA0(game, address_of(object->f78));
@@ -110,8 +110,8 @@ GT_FUNCTION(0x089FFB74u, MCompositeActor_clearChild, Word, (Game &game, u32, u32
       // the constant the mode is compared with
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, value_holder, 4u);
-    func_089FF65C(game, address_of(object_holder), second_argument);
-    func_089AB370(game, &value_holder, value);
+    mCompositeActor_holder_from(game, address_of(object_holder), second_argument);
+    mRenderContext_holder_from(game, &value_holder, value);
     const u32 object = object_holder;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x1D4u, {object, value_holder});

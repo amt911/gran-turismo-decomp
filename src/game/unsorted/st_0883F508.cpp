@@ -53,7 +53,7 @@ GT_FUNCTION(0x088407D0u, MSpecDB_getCodeHash, Void, (Game &game, u32 self, u32 c
 GT_FUNCTION(0x088424D8u, MReplayInfo_getDriverParameter, Word, (Game &game, u32 self, u32 key, u32 count, Ptr<Object_088424D8_3> holders)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, holder, 4u);
-    func_088418B4(game, &holder, key);
+    mReplayInfo_holder_from(game, &holder, key);
     const Ptr<Object_0881B068> entry_holder = holder;
     if (entry_holder == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885CCDC_2> entry = func_0884177C(game, entry_holder);
@@ -73,14 +73,14 @@ GT_FUNCTION(0x088424D8u, MReplayInfo_getDriverParameter, Word, (Game &game, u32 
     const Ptr<Object_0884F2C4_1> result = func_0888EBF4(game, entry, value, third);
     if (result == 0u) return result;
     GT_LOCAL(u32, temporary, 0u);
-    func_0884F674(game, &temporary, result);
+    mCarDriverParameter_new_object_for(game, &temporary, result);
     if (self != address_of(temporary)) gt_core_holder_reset(game, self, temporary);
     return gt_core_holder_destroy(game, &temporary);
 }
 
 // Destructor of the object `self` (a0): sets vtable 0x08CBD898, releases the member pair at +0x14 through its first
 // member's vtable entry 0, calls 0x08A780B0(self) and tail-calls 0x08A5BC54(self, 0x1C, 4) to free the object.
-GT_FUNCTION(0x08843B60u, func_08843B60, Void, (Game &game, Ptr<mRaceBuildParameter> self)) {
+GT_FUNCTION(0x08843B60u, mRaceBuildParameter_destroy_and_free, Void, (Game &game, Ptr<mRaceBuildParameter> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBD898;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08843B60u, func_08843B60, Void, (Game &game, Ptr<mRaceBuildParamet
 // Registers the object's handlers: formats a text into a temporary (0x08B85EB8(text, 0x08C9CA90, frame+1)), passes it to
 // the object's virtual +0x108(object, text), releases the text, replaces the weak reference at +0x38 with a fresh handle
 // from 0x08A76A94 and registers the event handlers 0x08B8850C, 0x08B87108 and four 0x08B878E8 bindings.
-GT_FUNCTION(0x08845F08u, func_08845F08, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08845F08u, mGameCondition_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 virtual_call = object->f0->f108;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08845F08u, func_08845F08, Word, (Game &game, Ptr<Object_08808D54> 
         const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) String_free_block(game, header);
     }
-    const Ptr<Object_08808D54> handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -127,11 +127,11 @@ GT_FUNCTION(0x08845F08u, func_08845F08, Word, (Game &game, Ptr<Object_08808D54> 
 // Handler `target` (a0) for the key `key` (a1), direction `flag` (a2), `value` (a3): with flag == 0 builds the value list
 // (two value objects, then one per bit set in the bit set of the key) and assigns it to `target`; otherwise each entry of
 // `value`'s list table (+0x14) through virtual +0x3C sets a bit of the key's bit set.
-GT_FUNCTION(0x088464ECu, func_088464EC, Word, (Game &game, u32 target, u32 key, u32 flag, Ptr<Object_0881E0AC_3> value)) {
+GT_FUNCTION(0x088464ECu, mGameCondition_failure_condition, Word, (Game &game, u32 target, u32 key, u32 flag, Ptr<Object_0881E0AC_3> value)) {
     GT_FRAME(0x50u);
     if (flag == 0u) {
         GT_LOCAL(u32, holder, 8u);
-        func_088458D0(game, &holder, key);
+        mGameCondition_holder_from(game, &holder, key);
         const Ptr<Object_08845798> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08894170> chosen = func_08845798(game, object);
@@ -162,9 +162,9 @@ GT_FUNCTION(0x088464ECu, func_088464EC, Word, (Game &game, u32 target, u32 key, 
         return gt_core_holder_destroy(game, &first);
     }
     GT_LOCAL(u32, list, 0xCu);
-    func_08A98674(game, &list, value);
+    hArray_holder_from(game, &list, value);
     GT_LOCAL(u32, holder, 0u);
-    func_088458D0(game, &holder, key);
+    mGameCondition_holder_from(game, &holder, key);
     const Ptr<Object_08845798> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 chosen = func_08845798(game, object);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x088464ECu, func_088464EC, Word, (Game &game, u32 target, u32 key, 
     const Ptr<Object_0881E0AC_3> table = word(game, list + 0x14u);
     if (table->f0 != 0u) {
         GT_LOCAL(u32, second, 0x10u);
-        func_08A98674(game, &second, table);
+        hArray_holder_from(game, &second, table);
         s32 index = 0;
         for (;;) {
             const Ptr<Object_088464EC_element> element = second;
@@ -200,13 +200,13 @@ GT_FUNCTION(0x08847088u, MRaceParameter_deepCopy, Void, (Game &game, u32, u32 de
     GT_FRAME(0x30u);
     GT_LOCAL(u32, first, 4u);
     if (static_cast<s32>(count) > 0) {
-        func_08847008(game, &first, destination_text);
+        mRaceParameter_holder_from(game, &first, destination_text);
         const u32 first_object = first;
         if (first_object == 0u) gt_core_null_object_check(game);
         const u32 first_result = func_08846E50(game, first_object);
         gt_core_holder_destroy(game, &first);
         GT_LOCAL(u32, second, 0u);
-        func_08847008(game, &second, source_text);
+        mRaceParameter_holder_from(game, &second, source_text);
         const u32 second_object = second;
         if (second_object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0885BE70_1> second_result = func_08846E50(game, second_object);
@@ -224,7 +224,7 @@ GT_FUNCTION(0x0884AE4Cu, MRaceParameter_packet_timeout_latency, Word, (Game &gam
     GT_LOCAL(u16, local_A, 0xAu);
     GT_LOCAL(u16, local_C, 0xCu);
     GT_LOCAL(u32, temporary, 4u);
-    func_08847008(game, &temporary, source);
+    mRaceParameter_holder_from(game, &temporary, source);
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08861CB0_1> converted = func_08846E50(game, object);
@@ -248,7 +248,7 @@ GT_FUNCTION(0x0884AE4Cu, MRaceParameter_packet_timeout_latency, Word, (Game &gam
 
 // Initialises the object `self` (a0) after 0x08A76ACC(self): vtable 0x08CBD348, `arg2` (a2) at +0x18, `arg3` (a3) at
 // +0x1C, the halfword `arg4` (t0) at +0x20 and a zero halfword at +0x22. v0 is the vtable.
-GT_FUNCTION(0x0884C590u, func_0884C590, Void, (Game &game, Ptr<mCarThin> self, u32, u32 arg2, u32 arg3, u32 arg4)) {
+GT_FUNCTION(0x0884C590u, mCarThin_construct_2, Void, (Game &game, Ptr<mCarThin> self, u32, u32 arg2, u32 arg3, u32 arg4)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBD348;
@@ -260,7 +260,7 @@ GT_FUNCTION(0x0884C590u, func_0884C590, Void, (Game &game, Ptr<mCarThin> self, u
 
 // Initialises the object `self` (a0) after 0x08A76ACC(self): vtable 0x08CBD348, the halfword `arg5` (t1) at +0x22, `arg2`
 // (a2) at +0x18, `arg3` (a3) at +0x1C and the halfword `arg4` (t0) at +0x20. v0 is the vtable.
-GT_FUNCTION(0x0884C664u, func_0884C664, Void, (Game &game, Ptr<mCarThin> self, u32, u32 arg2, u32 arg3, u32 arg4, u32 arg5)) {
+GT_FUNCTION(0x0884C664u, mCarThin_construct_3, Void, (Game &game, Ptr<mCarThin> self, u32, u32 arg2, u32 arg3, u32 arg4, u32 arg5)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f22 = arg5;
@@ -275,7 +275,7 @@ GT_FUNCTION(0x0884C664u, func_0884C664, Void, (Game &game, Ptr<mCarThin> self, u
 GT_FUNCTION(0x0884CC18u, func_0884CC18, Void, (Game &game, Ptr<u32> out, Ptr<Object_0884CC18_1>, u32 arg2, u32 arg3, u32 arg4)) {
     GT_FRAME(0x30u);
     const Ptr<mCarThin> object = allocate_memory(game, 0x28u, 4u);
-    func_0884C590(game, object, 4u, arg2, arg3, arg4);
+    mCarThin_construct_2(game, object, 4u, arg2, arg3, arg4);
     const u32 temporary = frame.at(0u);
     put(game, temporary, object);
     Holder_copy(game, out, temporary);

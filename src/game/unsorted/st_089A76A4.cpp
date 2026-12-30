@@ -99,7 +99,7 @@ using namespace st_089A76A4;
 
 // Sets up `object`: runs its virtual +0x108 on a temporary string, stores a new weak handle at +0x38 and registers
 // its handlers and constant pairs.
-GT_FUNCTION(0x089A76A4u, func_089A76A4, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089A76A4u, mRootTransition_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x80u);
     GT_LOCAL(Object_08BF7F14_2, local_8, 8u);
     const u32 string = frame.at(4u);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x089A76A4u, func_089A76A4, Word, (Game &game, Ptr<Object_08808D54> 
         if (uses <= 0) String_free_block(game, header);
     }
 
-    const Ptr<Object_08808D54> handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

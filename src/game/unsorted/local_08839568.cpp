@@ -45,7 +45,7 @@ u32 insert_converted(Game &game, u32 destination, u32 key_source, const Plan &pl
 // 0x08839440: convert 0x08931790.
 // 0x088394D4: convert 0x0893170C.
 // 0x08839568: convert 0x089318B8.
-GT_FUNCTION(0x08839568u, func_08839568, Word, (Game &game, u32 destination, u32 key_source)) {
+GT_FUNCTION(0x08839568u, mRaceSpec_need_tire, Word, (Game &game, u32 destination, u32 key_source)) {
     return insert_converted(game, destination, key_source, {0x08838FBCu, 0x08838DC4u, 0x089318B8u, 0x08A85B1Cu, text_08C9BBF8});
 }
 

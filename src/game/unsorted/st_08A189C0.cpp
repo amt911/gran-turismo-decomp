@@ -180,13 +180,13 @@ GT_FUNCTION(0x08A1AA24u, func_08A1AA24, Void, (Game &game, Ptr<Object_08A1AA24> 
 }
 
 // Calls 0x08A1B3D4 with (1, 0xFFFF).
-GT_FUNCTION(0x08A1B424u, func_08A1B424, Word, (Game &game)) {
-    return func_08A1B3D4(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A1B424u, mVoucher_enlist_at_start, Word, (Game &game)) {
+    return mVoucher_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08A1BCC4 on the object held by the global at 0x08CF6428.
-GT_FUNCTION(0x08A1BE64u, func_08A1BE64, Word, (Game &game)) {
-    return func_08A1BCC4(game, g_08CF6428);
+GT_FUNCTION(0x08A1BE64u, mVoucher_fill_class, Word, (Game &game)) {
+    return mVoucher_register_members(game, g_08CF6428);
 }
 
 // Classifies the state of 0x08B2D2B4: 0 gives 2, other than 1 gives -1; for 1 the state of 0x08B2D2C0 decides:
@@ -213,18 +213,18 @@ GT_FUNCTION(0x08A1C11Cu, func_08A1C11C, Word, (Game &game)) {
 }
 
 // Calls 0x08A1C184 with (1, 0xFFFF).
-GT_FUNCTION(0x08A1C1D4u, func_08A1C1D4, Word, (Game &game)) {
-    return func_08A1C184(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A1C1D4u, mUsbPspCommPSP_enlist_at_start, Word, (Game &game)) {
+    return mUsbPspCommPSP_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08A1C5CC on the object held by the global at 0x08CF6444.
-GT_FUNCTION(0x08A1C6F8u, func_08A1C6F8, Word, (Game &game)) {
-    return func_08A1C5CC(game, g_08CF6444);
+GT_FUNCTION(0x08A1C6F8u, mUsbPspCommPSP_fill_class, Word, (Game &game)) {
+    return mUsbPspCommPSP_register_members(game, g_08CF6444);
 }
 
 // Calls 0x08A1CD60 with (1, 0xFFFF).
-GT_FUNCTION(0x08A1CDB0u, func_08A1CDB0, Word, (Game &game)) {
-    return func_08A1CD60(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A1CDB0u, mSaveDataUtilPSP_enlist_at_start, Word, (Game &game)) {
+    return mSaveDataUtilPSP_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

@@ -36,14 +36,14 @@ void held_value_op(Game &game, u32 self, u32 out, u32 holder, void (*make)(Game 
 
 } // namespace
 
-// func_08A6061C(this, holder *out, _, holder): out = func_08A5FA8C of this's +0x14 and'ed with the held object's virtual +0x4C.
+// func_08A6061C(this, holder *out, _, holder): out = hUInt_new_object_for_2 of this's +0x14 and'ed with the held object's virtual +0x4C.
 GT_FUNCTION(0x08A6061Cu, func_08A6061C, Void, (Game &game, u32 self, u32 out, u32, u32 holder)) {
-    held_value_op(game, self, out, holder, with_words<func_08A5FA8C>, [](u32 a, u32 b) { return a & b; });
+    held_value_op(game, self, out, holder, with_words<hUInt_new_object_for_2>, [](u32 a, u32 b) { return a & b; });
 }
 
-// func_08A6069C(this, holder *out, _, holder): out = func_08A5FA8C of this's +0x14 or'ed with the held object's virtual +0x4C.
+// func_08A6069C(this, holder *out, _, holder): out = hUInt_new_object_for_2 of this's +0x14 or'ed with the held object's virtual +0x4C.
 GT_FUNCTION(0x08A6069Cu, func_08A6069C, Void, (Game &game, u32 self, u32 out, u32, u32 holder)) {
-    held_value_op(game, self, out, holder, with_words<func_08A5FA8C>, [](u32 a, u32 b) { return a | b; });
+    held_value_op(game, self, out, holder, with_words<hUInt_new_object_for_2>, [](u32 a, u32 b) { return a | b; });
 }
 
 // func_08A867C8(this, holder *out, _, holder): out = an int value (adhoc_new_integer_object) of this's +0x14 shifted left by the held object's

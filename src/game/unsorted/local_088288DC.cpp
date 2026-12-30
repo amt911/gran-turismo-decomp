@@ -19,7 +19,7 @@ u32 guarded_value(Game &game, u32 target, u32 source, u32 guard, u32 getter) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_088248E4(game, &local_4, source);
+    mRaceOperator_holder_from(game, &local_4, source);
     const u32 value = local_4;
     if (value == 0u) gt_core_null_object_check(game);
     const u32 handle = word(game, value + 0x14u);

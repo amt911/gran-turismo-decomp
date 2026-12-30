@@ -23,7 +23,7 @@ GT_FUNCTION(0x08850B84u, adhoc_init_04B808_buildGearRatioData, Word, (Game &game
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x410u}, {17u, 0x414u}, {18u, 0x418u}, {19u, 0x41Cu}, {31u, 0x420u}});
     GT_LOCAL(u32, holder_slot, 4u);
     const Ptr<Object_08850B84_buffer> buffer = func_08B2B5E0(game, 0x804u);
-    func_088547C4(game, &holder_slot, source);
+    mCarParameter_holder_from(game, &holder_slot, source);
     const Ptr<Object_0881B068> holder = holder_slot;
     if (holder == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A5B3C> converted = func_08854678(game, holder);

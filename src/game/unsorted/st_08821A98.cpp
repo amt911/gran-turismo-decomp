@@ -67,7 +67,7 @@ GT_FUNCTION(0x0883F654u, MSpecDB_getCarsInRaceSet, Void, (Game &game, u32 slot, 
         const u32 result = exchange_and_add(game, arg - 4u, 0xFFFFFFFFu);
         if (signed_of(result) <= 0) String_free_block(game, base);
     }
-    func_08931C38(game, &buffer);
+    Class_08CC67A8_destroy(game, &buffer);
 }
 
 // Picks one of the sub-structures of word(self) by the flag bytes at +0x14..+0x18 (offsets 0x90, 0x100, 0xE4, 0xC8 or 0xAC),

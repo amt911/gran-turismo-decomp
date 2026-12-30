@@ -37,7 +37,7 @@ u32 attribute_accessor(Game &game, u32 text, u32 source, u32 count, u32 holder, 
     GT_FRAME(0x20u);
     if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, source);
+        mCarParameter_holder_from(game, &handle, source);
         const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 converted = func_08854678(game, owner);
@@ -51,7 +51,7 @@ u32 attribute_accessor(Game &game, u32 text, u32 source, u32 count, u32 holder, 
         return value;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, source);
+    mCarParameter_holder_from(game, &handle, source);
     const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08854678(game, owner);
@@ -67,11 +67,11 @@ u32 attribute_accessor(Game &game, u32 text, u32 source, u32 count, u32 holder, 
 } // namespace
 
 // --- the attribute accessors (one per field) ---
-// func_08852598 is the same 65 instructions as func_0885269C (diffed instruction by instruction: only the field turns
+// mCarParameter_FrontToe is the same 65 instructions as mCarParameter_RearToe (diffed instruction by instruction: only the field turns
 // up as `sb $v0, 0x138` and `lb $source, 0x138` here against 0x139 there), so it is the shared body with that field. Its
 // `jalr` goes through the vtable slot as `call_indirect`, which starts the callee with v0 = its own address as the
 // `lw v0, 0x3C(v1); jalr v0` does — through the plain `call` a virtual that never writes v0 returned a stale v0.
-GT_FUNCTION(0x08852598u, func_08852598, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852598_3> holder)) {
+GT_FUNCTION(0x08852598u, mCarParameter_FrontToe, Word, (Game &game, u32 text, Ptr<Object_0881BF5C_2> source, u32 count, Ptr<Object_08852598_3> holder)) {
     return attribute_accessor(game, text, source, count, holder, 0x138u, Field::SignedByte);
 }
 

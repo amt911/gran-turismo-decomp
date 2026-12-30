@@ -104,24 +104,24 @@ GT_FUNCTION(0x0896457Cu, func_0896457C, Void, (Game &game, u32 self, u32 value))
     }
 }
 
-GT_FUNCTION(0x08965418u, func_08965418, Word, (Game &game)) {
+GT_FUNCTION(0x08965418u, mWidgetEvent_the_class, Word, (Game &game)) {
     return g_08CF3A4C;
 }
 
-GT_FUNCTION(0x08965424u, func_08965424, Word, (Game &game)) {
+GT_FUNCTION(0x08965424u, mWidgetEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF3A4C = result;
     return result;
 }
 
-GT_FUNCTION(0x08965448u, func_08965448, Word, (Game &game)) {
+GT_FUNCTION(0x08965448u, mWidgetEvent_forget_class, Word, (Game &game)) {
     g_08CF3A4C = 0u;
     return ((data_08CFBA4C) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08965454u, func_08965454, Word, (Game &game)) {
-    return func_08965418(game);
+GT_FUNCTION(0x08965454u, mWidgetEvent_holder_class, Word, (Game &game)) {
+    return mWidgetEvent_the_class(game);
 }
 
 // func_089654E8(this) -> r = func_0896545C(this, +0x1C), after the virtual +0x120 when r is 2.
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08965544u, func_08965544, Word, (Game &game, Ptr<Object_08965544> 
     return call_pointer(game, method, {self}).v0;
 }
 
-GT_FUNCTION(0x08965558u, func_08965558, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08965558u, mWidgetEvent_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase != 1u) {
         return 1u;
@@ -155,11 +155,11 @@ GT_FUNCTION(0x08965558u, func_08965558, Word, (Game &game, u32 phase, u32 priori
     return 0xFFFFu;
 }
 
-GT_FUNCTION(0x089656A4u, func_089656A4, Word, (Game &game, u32 out, Ptr<Object_089656A4_1> source)) {
+GT_FUNCTION(0x089656A4u, mWidgetEvent_take_if_class, Word, (Game &game, u32 out, Ptr<Object_089656A4_1> source)) {
     GT_FRAME(0x10u);
     const u32 object = source->f0;
     if (object == 0u) return 0u;
-    const u32 type = func_08965454(game);
+    const u32 type = mWidgetEvent_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) == 0u) {
         return 0u;
     }
@@ -167,13 +167,13 @@ GT_FUNCTION(0x089656A4u, func_089656A4, Word, (Game &game, u32 out, Ptr<Object_0
     return 1u;
 }
 
-GT_FUNCTION(0x08965710u, func_08965710, Word, (Game &game, u32 out, Ptr<Object_08965710_1> source)) {
+GT_FUNCTION(0x08965710u, mWidgetEvent_take_or_empty, Word, (Game &game, u32 out, Ptr<Object_08965710_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, out, 0u);
         return 1u;
     }
-    const u32 type = func_08965454(game);
+    const u32 type = mWidgetEvent_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, out, source->f0);
         return 1u;
@@ -191,18 +191,18 @@ GT_FUNCTION(0x08965710u, func_08965710, Word, (Game &game, u32 out, Ptr<Object_0
     return holds;
 }
 
-GT_FUNCTION(0x089657BCu, func_089657BC, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x089657BCu, mWidgetEvent_holder_from, Void, (Game &game, u32 out, u32 source)) {
     func_089BA130(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_08965710(game, out, source);
+    mWidgetEvent_take_or_empty(game, out, source);
 }
 
 // 0x089657FC: the 0x08CF6ED8 selection, then the assign tail.
-GT_FUNCTION(0x089657FCu, func_089657FC, Word, (Game &game, u32 self, u32 handle)) {
+GT_FUNCTION(0x089657FCu, mWidgetEvent_holder_from_2, Word, (Game &game, u32 self, u32 handle)) {
     {
         GT_FRAME(0x10u);
         func_089BA130(game, self, &g_08CF6ED8);
     }
-    return func_08965710(game, self, handle);
+    return mWidgetEvent_take_or_empty(game, self, handle);
 }
 
 GT_FUNCTION(0x0896583Cu, func_0896583C, Word, (Game &game, u32 target, u32 source)) {
@@ -222,12 +222,12 @@ GT_FUNCTION(0x08965854u, func_08965854, Word, (Game &game, u32 target, u32 sourc
 }
 
 // func_089BA264 with other constants:
-GT_FUNCTION(0x0896585Cu, func_0896585C, Word, (Game &game, u32 destination, u32 source)) {
+GT_FUNCTION(0x0896585Cu, mWidgetEvent_widget, Word, (Game &game, u32 destination, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, argument_value, 4u);
     GT_LOCAL(u32, slot, 8u);
-    func_089657BC(game, address_of(temporary), source);
+    mWidgetEvent_holder_from(game, address_of(temporary), source);
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     argument_value = call_virtual(game, object, 0x118u, {object}).v0;
@@ -265,7 +265,7 @@ GT_FUNCTION(0x08965A3Cu, func_08965A3C, Word, (Game &game, Ptr<Object_08965984> 
     return func_089BA380(game, pointer_cast<mNodeEvent>(self));
 }
 
-GT_FUNCTION(0x08965AC4u, func_08965AC4, Void, (Game &game, Ptr<Object_08965984> self)) {
+GT_FUNCTION(0x08965AC4u, mWidgetEvent_destroy_and_free, Void, (Game &game, Ptr<Object_08965984> self)) {
     {
         GT_FRAME(0x10u);
         const u32 member = self->f20;
@@ -276,7 +276,7 @@ GT_FUNCTION(0x08965AC4u, func_08965AC4, Void, (Game &game, Ptr<Object_08965984> 
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08965B18u, func_08965B18, Word, (Game &game)) {
+GT_FUNCTION(0x08965B18u, mWidget_the_class, Word, (Game &game)) {
     return g_08CF3A78;
 }
 
@@ -288,18 +288,18 @@ GT_FUNCTION(0x08965B24u, func_08965B24, Void, (Game &game, Ptr<Object_08965B24> 
     Symbol_release(game, &text.f0);
 }
 
-GT_FUNCTION(0x08965B94u, func_08965B94, Word, (Game &game)) {
-    return func_08965B18(game);
+GT_FUNCTION(0x08965B94u, mWidget_holder_class, Word, (Game &game)) {
+    return mWidget_the_class(game);
 }
 
-GT_FUNCTION(0x08965B9Cu, func_08965B9C, Word, (Game &game)) {
+GT_FUNCTION(0x08965B9Cu, mWidget_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF3A78 = result;
     return result;
 }
 
-GT_FUNCTION(0x08965BC0u, func_08965BC0, Word, (Game &game)) {
+GT_FUNCTION(0x08965BC0u, mWidget_forget_class, Word, (Game &game)) {
     g_08CF3A78 = 0u;
     return ((data_08CFBA78) & 0xFFFF0000u);
 }
@@ -372,7 +372,7 @@ GT_FUNCTION(0x08965D98u, func_08965D98, Word, (Game &game, Ptr<Object_08965D98> 
 }
 
 // Calls a C++ member function pointer {this adjustment and virtual bit, target or slot} with one argument.
-GT_FUNCTION(0x08965DA0u, func_08965DA0, Word, (Game &game, u32 self, Ptr<Object_08965DA0_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x08965DA0u, mWidget_call_member, Word, (Game &game, u32 self, Ptr<Object_08965DA0_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08965DA0_object> object = self + adjustment;

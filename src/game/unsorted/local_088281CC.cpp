@@ -10,7 +10,7 @@ using namespace structured;
 namespace {
 
 // The shared body of 0x08828024 / 0x088280F8 / 0x088281CC / 0x088282A0: a temporary at sp+4 gets a value from
-// func_088248E4, its +0x14 goes through the site's own accessor, the temporary is released with gt_core_holder_destroy, a
+// mRaceOperator_holder_from, its +0x14 goes through the site's own accessor, the temporary is released with gt_core_holder_destroy, a
 // second temporary at sp+8 comes from func_08824774, func_08A52AB8(sp, second, value, -1, 0, 0) builds the result,
 // which is assigned to a0 when a0 is not sp; both temporaries are released. v0 = the last release's answer.
 u32 build_value_from_temporaries(Game &game, u32 out, u32 source, u32 accessor) {
@@ -18,7 +18,7 @@ u32 build_value_from_temporaries(Game &game, u32 out, u32 source, u32 accessor) 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    func_088248E4(game, &local_4, source);
+    mRaceOperator_holder_from(game, &local_4, source);
     u32 first = local_4;
     if (first == 0u) gt_core_null_object_check(game);
     first = word(game, first + 0x14u);

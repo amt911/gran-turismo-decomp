@@ -16,7 +16,7 @@ using namespace structured;
 
 // Calls 08C5FBAC on copies of two stream positions (stream, character; `left` and `right`) and returns the pair it gives.
 // Sets bit 1 of *status when both or neither of that result and `right` are at the end (character -1).
-GT_FUNCTION(0x08C60DE8u, func_08C60DE8, DoubleWord, (Game &game, u32 self, Ptr<Object_08C60DE8_1> left, Ptr<Object_08C60DE8_2> right, Ptr<Object_08C5FBAC_3> context, u32 status, u32 extra_argument)) {
+GT_FUNCTION(0x08C60DE8u, TimeGet_do_get_date, DoubleWord, (Game &game, u32 self, Ptr<Object_08C60DE8_1> left, Ptr<Object_08C60DE8_2> right, Ptr<Object_08C5FBAC_3> context, u32 status, u32 extra_argument)) {
     GT_FRAME(0x70u);
     GT_LOCAL(Object_08C5FBAC_2, local_8, 8u);
     put(game, frame.at(0x30u), status);
@@ -86,77 +86,77 @@ GT_FUNCTION(0x08C60DE8u, func_08C60DE8, DoubleWord, (Game &game, u32 self, Ptr<O
 }
 
 // Batch 155 rows (tools.family_rows).
-GT_FUNCTION(0x08C61238u, func_08C61238, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61238_1> object)) {
+GT_FUNCTION(0x08C61238u, Moneypunct_do_grouping, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61238_1> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C61238_answer> answer = object->f8;
     func_08C74A68(game, self, answer->f8, frame.at(0u));
     return self;
 }
 
-GT_FUNCTION(0x08C61274u, func_08C61274, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61274_1> object)) {
+GT_FUNCTION(0x08C61274u, Moneypunct_do_curr_symbol, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61274_1> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C61274_answer> answer = object->f8;
     func_08C74A68(game, self, answer->f14, frame.at(0u));
     return self;
 }
 
-GT_FUNCTION(0x08C612B0u, func_08C612B0, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C612B0_1> object)) {
+GT_FUNCTION(0x08C612B0u, Moneypunct_do_positive_sign, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C612B0_1> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C612B0_answer> answer = object->f8;
     func_08C74A68(game, self, answer->f1C, frame.at(0u));
     return self;
 }
 
-GT_FUNCTION(0x08C612ECu, func_08C612EC, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C612EC_1> object)) {
+GT_FUNCTION(0x08C612ECu, Moneypunct_do_negative_sign, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C612EC_1> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C612EC_answer> answer = object->f8;
     func_08C74A68(game, self, answer->f24, frame.at(0u));
     return self;
 }
 
-GT_FUNCTION(0x08C61328u, func_08C61328, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61328_1> object)) {
+GT_FUNCTION(0x08C61328u, MoneypunctInternational_do_grouping, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61328_1> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C61328_answer> answer = object->f8;
     func_08C74A68(game, self, answer->f8, frame.at(0u));
     return self;
 }
 
-GT_FUNCTION(0x08C61364u, func_08C61364, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61364_1> object)) {
+GT_FUNCTION(0x08C61364u, MoneypunctInternational_do_curr_symbol, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61364_1> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C61364_answer> answer = object->f8;
     func_08C74A68(game, self, answer->f14, frame.at(0u));
     return self;
 }
 
-GT_FUNCTION(0x08C613A0u, func_08C613A0, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C613A0_1> object)) {
+GT_FUNCTION(0x08C613A0u, MoneypunctInternational_do_positive_sign, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C613A0_1> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C613A0_answer> answer = object->f8;
     func_08C74A68(game, self, answer->f1C, frame.at(0u));
     return self;
 }
 
-GT_FUNCTION(0x08C613DCu, func_08C613DC, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C613DC_1> object)) {
+GT_FUNCTION(0x08C613DCu, MoneypunctInternational_do_negative_sign, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C613DC_1> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C613DC_answer> answer = object->f8;
     func_08C74A68(game, self, answer->f24, frame.at(0u));
     return self;
 }
 
-GT_FUNCTION(0x08C61418u, func_08C61418, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61418_1> object)) {
+GT_FUNCTION(0x08C61418u, Numpunct_do_grouping, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61418_1> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C61418_answer> answer = object->f8;
     func_08C74A68(game, self, answer->f8, frame.at(0u));
     return self;
 }
 
-GT_FUNCTION(0x08C61454u, func_08C61454, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61454_1> object)) {
+GT_FUNCTION(0x08C61454u, Numpunct_do_truename, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61454_1> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C61454_answer> answer = object->f8;
     func_08C74A68(game, self, answer->f14, frame.at(0u));
     return self;
 }
 
-GT_FUNCTION(0x08C61490u, func_08C61490, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61490_1> object)) {
+GT_FUNCTION(0x08C61490u, Numpunct_do_falsename, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61490_1> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C61490_answer> answer = object->f8;
     func_08C74A68(game, self, answer->f1C, frame.at(0u));

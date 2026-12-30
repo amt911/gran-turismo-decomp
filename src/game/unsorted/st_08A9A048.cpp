@@ -34,7 +34,7 @@ GT_FUNCTION(0x08A9A994u, Array_unshift, Word, (Game &game, u32 self, Ptr<Object_
     GT_LOCAL(u32, handle_slot, 4u);
     GT_LOCAL(u32, out_slot, 0u);
     if (selector == 1u) {
-        func_08A98674(game, &handle_slot, source);
+        hArray_holder_from(game, &handle_slot, source);
         const Ptr<Object_08A9A948_1> handle = handle_slot;
         if (handle == 0u) gt_core_null_object_check(game);
         func_08A9A948(game, address_of(out_slot), handle, extra);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A9AA30u, Array_push, Word, (Game &game, u32, Ptr<Object_0881E0AC
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (selector == 1u) {
-        func_08A98674(game, &local_0, source);
+        hArray_holder_from(game, &local_0, source);
         const Ptr<Object_08A9AA30_owner> owner = local_0;
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08B8A03C> begin = address_of(owner->f14);

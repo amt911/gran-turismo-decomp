@@ -48,7 +48,7 @@ static u32 text_query_native_002(Game &game, u32 out, u32 source, s32 count, u32
     u32 flag = 0u;
     if (count > 0) {
         GT_LOCAL(u32, object_holder, 0xCu);
-        func_0880B8F8(game, address_of(object_holder), source);
+        mSceneFace_holder_from_2(game, address_of(object_holder), source);
         const u32 object = object_holder;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = word(game, args);
@@ -109,11 +109,11 @@ GT_FUNCTION(0x0880DBCCu, func_0880DBCC, Void, (Game &game, Ptr<Object_0880DBCC> 
 
 // Script native (out, -, argc, args) for the float at +0x2D4 of the object's member at +0xE8: with an argument it sets it,
 // otherwise it stores it in `out` as a float object.
-GT_FUNCTION(0x0880F470u, func_0880F470, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_0880F470_3> args)) {
+GT_FUNCTION(0x0880F470u, mRaceDisplayFace_se_volume, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_0880F470_3> args)) {
     GT_FRAME(0x20u);
     if (count > 0) {
         GT_LOCAL(Object_0880F0C0, object_holder, 8u);
-        func_0880F0C0(game, &object_holder, source);
+        mRaceDisplayFace_holder_from_2(game, &object_holder, source);
         const Ptr<Object_0880F470_object> object = object_holder.f0;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0880F470_value> value = args->f0;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x0880F470u, func_0880F470, Word, (Game &game, u32 out, u32 source, 
         return gt_core_holder_destroy(game, &object_holder.f0);
     }
     GT_LOCAL(Object_0880F0C0, object_holder, 0u);
-    func_0880F0C0(game, &object_holder, source);
+    mRaceDisplayFace_holder_from_2(game, &object_holder, source);
     const Ptr<Object_0880F470_object_v2> object = object_holder.f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0880F470_member_v2> member = object->fE8;

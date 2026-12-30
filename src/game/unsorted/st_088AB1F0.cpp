@@ -188,7 +188,7 @@ GT_FUNCTION(0x088B1658u, func_088B1658, Word, (Game &game, Ptr<Object_088B1658> 
 
 // Sets the vtable of the object a0 to 0x08CC30D0, calls the virtual +4 of the member at +4 when set, clears +4, sets the vtable 0x08CC3138
 // and tail-calls 0x08B64654(self) with v0 = 0x08CC3138.
-GT_FUNCTION(0x088B1938u, func_088B1938, Void, (Game &game, Ptr<Object_088984E4> self)) {
+GT_FUNCTION(0x088B1938u, Class_08CC30D0_destroy_and_free, Void, (Game &game, Ptr<Object_088984E4> self)) {
     {
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});

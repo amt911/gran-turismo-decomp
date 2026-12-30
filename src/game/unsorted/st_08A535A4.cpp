@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A535A4u, func_08A535A4, Void, (Game &game, Ptr<Object_0881B068> 
     func_08A52A98(game, &value.f0, third);
     if (signed_of(count) >= 0) {
         const Ptr<stArray> block = allocate_memory(game, 0x44u, 4u);
-        func_08A5B70C(game, block, &value.f0, count);
+        stArray_construct(game, block, &value.f0, count);
         local_8 = block;
         Holder_copy_6(game, address_of(local_C), address_of(local_8));
         if (address_of(value) != address_of(local_C))
@@ -133,14 +133,14 @@ GT_FUNCTION(0x08A582D0u, func_08A582D0, Word, (Game &game, Ptr<Object_08A54104_1
 
 // Constructor variant (self, owner), identical to 08A582D0: vtable 0x08CB7730, member +0x14, and the owner's virtual +0x120
 // answer wrapped in a 0x18-byte block held at self+0x18 with self+0x1C cleared.
-GT_FUNCTION(0x08A58394u, func_08A58394, Void, (Game &game, Ptr<Object_08A54104_1> self, u32 owner)) {
+GT_FUNCTION(0x08A58394u, stRecord_construct_2, Void, (Game &game, Ptr<Object_08A54104_1> self, u32 owner)) {
     construct_owner_holder_r236(game, self, owner);
 }
 
 // Deleting destructor of self: vtable 0x08CCB980, pops the frames of the vector at +0x24 (virtual +0xC then +0x4 each),
 // 0x08A72B94(self+0x3C), destroys the holders at +0x54 and +0x4C, empties the vector (0x08C1FBC4) and frees its storage,
 // releases the weak reference at +0x1C, runs the base destructor 0x08A780B0 and frees self (0x5C bytes).
-GT_FUNCTION(0x08A63B5Cu, func_08A63B5C, Void, (Game &game, Ptr<hThread> self)) {
+GT_FUNCTION(0x08A63B5Cu, hThread_destroy_and_free, Void, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CCB980;
     const Ptr<Object_08C22DDC> vector = address_of(self->f24);

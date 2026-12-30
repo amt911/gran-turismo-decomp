@@ -30,7 +30,7 @@ GT_FUNCTION(0x088331F4u, MOrganizer_sec_to_finish_all_complete, Word, (Game &gam
         const Ptr<Object_088331F4_table> table = object->f0;
         const float value = call_pointer(game, table->f54, {object}).f0;
         GT_LOCAL(u32, cast, 8u);
-        func_088297A8(game, &cast, self_ref);
+        mOrganizer_holder_from(game, &cast, self_ref);
         const Ptr<Object_0881B068> owner = cast;
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881B068> holder = func_088294D0(game, owner);
@@ -40,7 +40,7 @@ GT_FUNCTION(0x088331F4u, MOrganizer_sec_to_finish_all_complete, Word, (Game &gam
         return record;
     }
     GT_LOCAL(u32, cast, 4u);
-    func_088297A8(game, &cast, self_ref);
+    mOrganizer_holder_from(game, &cast, self_ref);
     const Ptr<Object_0881B068> owner = cast;
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885EDEC> holder = func_088294D0(game, owner);

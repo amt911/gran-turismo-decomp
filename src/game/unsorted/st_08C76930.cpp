@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C78130u, func_08C78130, Word, (Game &game, Ptr<Object_08C76AFC> 
 
 // (result, stream, 64-bit index low/high, mode): the byte position is index * record size (the stream's source, virtual +0x14),
 // advanced by what is buffered when mode is 1; 0x08C77B74 seeks there and its 32-byte answer is the result (-1, -1, 0... on failure).
-GT_FUNCTION(0x08C789F4u, func_08C789F4, Word, (Game &game, Ptr<u32> result, Ptr<Object_08C76AFC> stream, u32 index_low, u32 index_high, u32 mode)) {
+GT_FUNCTION(0x08C789F4u, Filebuf_seekoff, Word, (Game &game, Ptr<u32> result, Ptr<Object_08C76AFC> stream, u32 index_low, u32 index_high, u32 mode)) {
     GT_FRAME(0x60u);
     s32 record_size = 0;
     const Ptr<Object_08C76B7C_current> source = stream->f90;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08C789F4u, func_08C789F4, Word, (Game &game, Ptr<u32> result, Ptr<
 
 // (result, stream, 8-word request: 64-bit position, then 6 words of state): 0x08C77B74 seeks the stream to the position and
 // its 32-byte answer is the result (-1, -1, 0... when 0x08B61534(stream + 0x24) is not set). Returns the result.
-GT_FUNCTION(0x08C78CC0u, func_08C78CC0, Word, (Game &game, Ptr<u32> result, Ptr<Object_08C76AFC> stream, Ptr<u32> request)) {
+GT_FUNCTION(0x08C78CC0u, Filebuf_seekpos, Word, (Game &game, Ptr<u32> result, Ptr<Object_08C76AFC> stream, Ptr<u32> request)) {
     GT_FRAME(0x80u);
     u32 words[8];
     for (u32 i = 0u; i < 8u; ++i) words[i] = request[i];

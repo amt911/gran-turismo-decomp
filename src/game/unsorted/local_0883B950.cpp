@@ -45,7 +45,7 @@ GT_FUNCTION(0x0883B950u, func_0883B950, DoubleWord, (Game &game, Ptr<Object_0883
     GT_FRAME(0x20u);
     const u32 value = slot->f0;
     if (value == 0u) gt_core_null_object_check(game);
-    const u32 type = func_08A6BF34(game);
+    const u32 type = hString_the_class(game);
     const u32 is_instance = gt_game_isInstanceOf(game, value, type);
     const u32 object = slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -65,22 +65,22 @@ GT_FUNCTION(0x0883B950u, func_0883B950, DoubleWord, (Game &game, Ptr<Object_0883
 }
 
 // Destructor (vtable 0x08CBF840).
-GT_FUNCTION(0x0886FAF8u, func_0886FAF8, Word, (Game &game, Ptr<Object_0886F824> object)) {
+GT_FUNCTION(0x0886FAF8u, Class_08CBF840_destroy, Word, (Game &game, Ptr<Object_0886F824> object)) {
     return destroy_owned(game, object, methods_08CBF840);
 }
 
 // Destructor (vtable 0x08CBF890).
-GT_FUNCTION(0x0886FE50u, func_0886FE50, Word, (Game &game, Ptr<Object_0886FDB0> object)) {
+GT_FUNCTION(0x0886FE50u, Class_08CBF890_destroy, Word, (Game &game, Ptr<Object_0886FDB0> object)) {
     return destroy_owned(game, object, methods_08CBF890);
 }
 
 // Destructor (vtable 0x08CBF8B8).
-GT_FUNCTION(0x0886FFFCu, func_0886FFFC, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x0886FFFCu, Class_08CBF8B8_destroy, Word, (Game &game, u32 object)) {
     return destroy_owned(game, object, methods_08CBF8B8);
 }
 
 // Destructor (vtable 0x08CBF8E0).
-GT_FUNCTION(0x088701A8u, func_088701A8, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x088701A8u, Class_08CBF8E0_destroy, Word, (Game &game, u32 object)) {
     return destroy_owned(game, object, methods_08CBF8E0);
 }
 

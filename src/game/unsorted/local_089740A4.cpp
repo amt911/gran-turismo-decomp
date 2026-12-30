@@ -39,7 +39,7 @@ u32 report_value(Game &game, u32 holder, u32 source, u32 constructor, u32 error_
 } // namespace
 
 // 0x089740A4: the same shape as 0x0896DCD4 with 0x08973EF8, 0x08CA2BF0 and the word at +0x18.
-GT_FUNCTION(0x089740A4u, func_089740A4, Word, (Game &game, u32 holder, u32 source)) {
+GT_FUNCTION(0x089740A4u, mWatcher_interval, Word, (Game &game, u32 holder, u32 source)) {
     return report_value(game, holder, source, 0x08973EF8u, text_08CA2BF0, Reported::Word, 0x18u, false);
 }
 

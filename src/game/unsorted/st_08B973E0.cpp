@@ -180,7 +180,7 @@ GT_FUNCTION(0x08B9F138u, func_08B9F138, Word, (Game &game, u32, Ptr<Object_08B9F
 
 // Sets the vtable of `self` to 0x08CC1488, calls 0x08B9A574(self+0x50, self+0x54, stack buffer), frees the word at +0x50
 // if nonzero (0x08B35254) and finally sets vtable 0x08CC1238, also returned in v0.
-GT_FUNCTION(0x08BA56ECu, func_08BA56EC, Word, (Game &game, Ptr<Object_08BA5388> self)) {
+GT_FUNCTION(0x08BA56ECu, Class_08CC1488_destroy, Word, (Game &game, Ptr<Object_08BA5388> self)) {
     GT_FRAME(0x20u);
     const Ptr<u8> first = pointer_cast<u8>(self->f50.f0);
     const u32 second = self->f50.f4;

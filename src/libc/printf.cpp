@@ -101,7 +101,7 @@ GT_FUNCTION(0x08B373ECu, gt_libc_vsprintf, Word, (Game &game, u32 buffer, u32 fm
     gt_libc_string_sink_init(game, sink, buffer);
     const u32 count = func_08B36358(game, sink, fmt, va);
     put8(game, word(game, sink + kWritePointer), 0u);
-    func_08B37364(game, sink);
+    Class_08CDA898_destroy(game, sink);
     return count;
 }
 
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08B375C8u, gt_libc_vsnprintf, Word, (Game &game, u32 buffer, u32 s
     } else {
         put8(game, word(game, sink + kWritePointer), 0u);
     }
-    func_08B374FC(game, sink);
+    Class_08CDA8B8_destroy(game, sink);
     return count;
 }
 

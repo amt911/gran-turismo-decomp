@@ -167,7 +167,7 @@ GT_FUNCTION(0x08ABD44Cu, func_08ABD44C, Word, (Game &game, Ptr<Object_08ABD44C> 
         const u32 callback = word(game, frame.at(0u));
         if (callback != 0u) call_pointer(game, callback, {word(game, frame.at(4u))});
     }
-    return func_08C3C518(game, scratch);
+    return Class_08CD6350_destroy(game, scratch);
 }
 
 // Advances the cursor at self+0xC98 from the count 0x08AC38AC(self+0x9DC) gives. Count <= 0: cursor = -1, returns 0.

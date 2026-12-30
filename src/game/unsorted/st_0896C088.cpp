@@ -48,7 +48,7 @@ using namespace st_0896C088;
 
 // Script binding setup of `object`: names it through its virtual +0x108, takes a weak reference into +0x38 and registers
 // all its methods and properties by name.
-GT_FUNCTION(0x0896C088u, func_0896C088, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x0896C088u, mWidget_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x450u);
     GT_LOCAL(Object_08BEAD88_2, local_8, 8u);
     GT_LOCAL(Object_08BEAD88_2, local_10, 0x10u);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x0896C088u, func_0896C088, Word, (Game &game, Ptr<Object_08808D54> 
         }
     }
 
-    const Ptr<Object_08808D54> reference = func_089BA3DC(game);
+    const Ptr<Object_08808D54> reference = mNode_the_class(game);
     if (reference != 0u) gt_core_object_retain_weak(game, reference);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);

@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A947F0u, func_08A947F0, Word, (Game &game, Ptr<hByteData> self, 
 
 // Converts the signed byte at self+0x14 to a double (0x08B71CE0); a negative byte has 256.0 (a3 = 0x40700000) applied
 // to it by 0x08B71328. Returns the resulting double in v0/v1.
-GT_FUNCTION(0x08A97534u, func_08A97534, DoubleWord, (Game &game, Ptr<hBool> self)) {
+GT_FUNCTION(0x08A97534u, hBool_to_double, DoubleWord, (Game &game, Ptr<hBool> self)) {
     GT_FRAME(0x10u);
     const s32 byte = s8(self->f14);
     const u64 value = func_08B71CE0(game, static_cast<u32>(byte));
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08AA9D84u, func_08AA9D84, Void, (Game &game, Ptr<Object_08AA8F38> 
 
 // a1 = a bag object, a2 = a holder whose word +0 is an object: writes the low byte of object->vtable[0xC]()
 // into the bag's target (bag+0x1C, else the word at *(bag+0x18)+0xC).
-GT_FUNCTION(0x08AAC738u, func_08AAC738, Void, (Game &game, Ptr<stBool>, Ptr<Object_08AAC738_1> bag, Ptr<Object_08AAC738_2> holder)) {
+GT_FUNCTION(0x08AAC738u, stBool_set_value, Void, (Game &game, Ptr<stBool>, Ptr<Object_08AAC738_1> bag, Ptr<Object_08AAC738_2> holder)) {
     GT_FRAME(0x10u);
     Ptr<Object_08AAC738_target> target = bag->f1C;
     if (target == 0u) {

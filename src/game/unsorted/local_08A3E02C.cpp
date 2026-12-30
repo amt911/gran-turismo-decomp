@@ -34,7 +34,7 @@ GT_FUNCTION(0x08A3E02Cu, MGpb_getKeyList, Word, (Game &game, u32 result_slot, u3
     const u32 allocator = frame.at(0x1u);    // the std::string allocator argument
     put(game, frame.at(0x20u), result_slot);
 
-    func_08A3D8B0(game, &self, self_ref);
+    mGpb_holder_from(game, &self, self_ref);
     if (self == 0u) (void)gt_core_null_object_check(game);
     const Ptr<Object_08A3E02C_table> table = word(game, self + 0x14u);
     gt_core_holder_destroy(game, &self);

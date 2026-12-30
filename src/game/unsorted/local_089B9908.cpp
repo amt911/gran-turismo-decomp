@@ -25,12 +25,12 @@ namespace gt::game {
 
 using namespace structured;
 
-// Sets the vtables of self, calls func_089B8884 on its member at +0x64, and tail-calls func_089BBAC8(self).
+// Sets the vtables of self, calls Class_08CCEF10_destroy on its member at +0x64, and tail-calls func_089BBAC8(self).
 GT_FUNCTION(0x089B9908u, func_089B9908, Word, (Game &game, Ptr<mNodeGroup> self)) {
     self->f0 = methods_08CCA7C8;
     self->f38 = methods_08CCA978;
     GT_FRAME(0x10u);
-    func_089B8884(game, address_of(self->f64));
+    Class_08CCEF10_destroy(game, address_of(self->f64));
     frame.close();
     return func_089BBAC8(game, pointer_cast<mNode>(self));
 }

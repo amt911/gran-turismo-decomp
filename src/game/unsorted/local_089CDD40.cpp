@@ -44,7 +44,7 @@ void set_item_template(Game &game, u32 source, u32 count, u32 arguments, u32 nam
     visible.set(2u, address_of(key_holder));
     visible.set(3u, address_of(template_holder));
     make_self(game, address_of(self_holder), source);
-    func_089AB370(game, &template_holder, arguments);
+    mRenderContext_holder_from(game, &template_holder, arguments);
     local_0 = word(game, arguments + 4u);
     func_08969188(game, &key_holder, address_of(local_0));
     const u32 self = self_holder;
@@ -65,12 +65,12 @@ void keep_lowered(Kept &frame) {
 
 // MListBox.setItemTemplate(template): see set_item_template; `count` must be 2.
 GT_FUNCTION(0x089CDD40u, MListBox_setItemTemplate, Void, (Game &game, u32 source, u32, u32 count, u32 arguments)) {
-    set_item_template(game, source, count, arguments, text_08CA69B8, [](Game &inner, u32 out, u32) { func_089CD62C(inner, out, later_argument(inner, 1u)); }, with_words<func_089CDC0C>);
+    set_item_template(game, source, count, arguments, text_08CA69B8, [](Game &inner, u32 out, u32) { mListBox_holder_from(inner, out, later_argument(inner, 1u)); }, with_words<func_089CDC0C>);
 }
 
 // MIconBox.setItemTemplate(template): see set_item_template; `count` must be 2.
 GT_FUNCTION(0x089E6160u, MIconBox_setItemTemplate, Void, (Game &game, u32 source, u32, u32 count, u32 arguments)) {
-    set_item_template(game, source, count, arguments, text_08CA7A10, [](Game &inner, u32 out, u32) { func_089E5E50(inner, out, later_argument(inner, 1u)); }, with_words<func_089E6050>);
+    set_item_template(game, source, count, arguments, text_08CA7A10, [](Game &inner, u32 out, u32) { mIconBox_holder_from_2(inner, out, later_argument(inner, 1u)); }, with_words<func_089E6050>);
 }
 
 // Logs a message: (buffer, path, four format values). Formats the header with the text after the path's first '/' (the whole path

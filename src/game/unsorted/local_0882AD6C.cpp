@@ -27,7 +27,7 @@ void forward_converted_text(Game &game, u32 text_source, u32 count, u32 holder, 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, text, 0u);
     if (static_cast<s32>(count) > 0) {
-        func_088297A8(game, &text, text_source);
+        mOrganizer_holder_from(game, &text, text_source);
         const u32 source = text;
         {
             if (source == 0u) {

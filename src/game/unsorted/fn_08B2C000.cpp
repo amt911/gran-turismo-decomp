@@ -135,7 +135,7 @@ GT_FUNCTION(0x08B2C388u, func_08B2C388, Void, (Game &game, Ptr<Object_08B2C2E0> 
 }
 
 // func_XXXXXXXX (vtable_call_tail_offset): see vtable_call_tail_offset (vtable, callee, offset, target).
-GT_FUNCTION(0x08B2C3BCu, func_08B2C3BC, Void, (Game &game, Ptr<Object_08B2C2E0> self)) {
+GT_FUNCTION(0x08B2C3BCu, Class_08CDA710_destroy, Void, (Game &game, Ptr<Object_08B2C2E0> self)) {
     self->f0 = methods_08CDA710;
     GuestResult result;
     {
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08B2C3BCu, func_08B2C3BC, Void, (Game &game, Ptr<Object_08B2C2E0> 
     func_08B2C2D8(game);
 }
 
-GT_FUNCTION(0x08B2C3F0u, func_08B2C3F0, Void, (Game &game, Ptr<Object_08B2C2E0> self)) {
+GT_FUNCTION(0x08B2C3F0u, Class_08CDA710_destroy_and_free, Void, (Game &game, Ptr<Object_08B2C2E0> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CDA710;

@@ -32,7 +32,7 @@ using namespace st_08C28D70;
 
 // Destructor of an object (a0): stores vtable 0x08CD41C8 at +0, destroys the holder at +8, stores vtable 0x08CD1F30
 // at +0 and tail-calls the holder destructor on +4.
-GT_FUNCTION(0x08C29860u, func_08C29860, Word, (Game &game, Ptr<Object_08C28634> self)) {
+GT_FUNCTION(0x08C29860u, Class_08CD41C8_destroy, Word, (Game &game, Ptr<Object_08C28634> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD41C8;
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08C2AA50u, func_08C2AA50, Word, (Game &game, Ptr<u32> first, u32 l
 
 // Destructor of an object (a0): stores vtable 0x08CD48A8 at +0, destroys the holder at +4, stores vtable 0x08CBE7C8
 // at +0 and tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08C2DE90u, func_08C2DE90, Void, (Game &game, Ptr<Object_08C2DE50> self)) {
+GT_FUNCTION(0x08C2DE90u, Class_08CD48A8_destroy_and_free, Void, (Game &game, Ptr<Object_08C2DE50> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD48A8;

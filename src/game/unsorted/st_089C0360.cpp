@@ -55,7 +55,7 @@ static void float_member_070(Game &game, u32 out, u32 a1, u32 mode, u32 value_re
     GT_FRAME(0x20u);
     if (signed_of(mode) > 0) {
         GT_LOCAL(u32, target_holder, 8u);
-        func_089C2238(game, address_of(target_holder), a1);
+        mMoveActor_holder_from(game, address_of(target_holder), a1);
         const u32 target = target_holder;
         if (target == 0u) gt_core_null_object_check(game);
         const u32 source = word(game, value_ref);
@@ -67,7 +67,7 @@ static void float_member_070(Game &game, u32 out, u32 a1, u32 mode, u32 value_re
         gt_core_holder_destroy(game, &target_holder);
     } else {
         GT_LOCAL(u32, source_holder, 0u);
-        func_089C2238(game, address_of(source_holder), a1);
+        mMoveActor_holder_from(game, address_of(source_holder), a1);
         const u32 source = source_holder;
         if (source == 0u) gt_core_null_object_check(game);
         const float value = float_at(game, source + offset);
@@ -81,11 +81,11 @@ static void float_member_070(Game &game, u32 out, u32 a1, u32 mode, u32 value_re
 
 // Accessor of the float at +0x244 of the object that 0x089BEE4C yields. mode (a2) > 0 passes the value referenced by a3
 // (virtual +0x54) to 0x089BF568; otherwise the member is boxed into a float object stored in the holder `out` (a0).
-GT_FUNCTION(0x089C0360u, func_089C0360, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_089C0360_3> value_ref)) {
+GT_FUNCTION(0x089C0360u, mMovieFace_audio_level, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_089C0360_3> value_ref)) {
     GT_FRAME(0x20u);
     if (signed_of(mode) > 0) {
         GT_LOCAL(u32, target_holder, 8u);
-        func_089BEE4C(game, address_of(target_holder), receiver);
+        mMovieFace_holder_from(game, address_of(target_holder), receiver);
         const Ptr<Object_089BF568> target = target_holder;
         if (target == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089C0360_source> source = value_ref->f0;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x089C0360u, func_089C0360, Word, (Game &game, u32 out, u32 receiver
         return gt_core_holder_destroy(game, &target_holder);
     } else {
         GT_LOCAL(u32, source_holder, 0u);
-        func_089BEE4C(game, address_of(source_holder), receiver);
+        mMovieFace_holder_from(game, address_of(source_holder), receiver);
         const Ptr<Object_089C0360_source_v2> source = source_holder;
         if (source == 0u) gt_core_null_object_check(game);
         const float value = source->f244;
@@ -110,12 +110,12 @@ GT_FUNCTION(0x089C0360u, func_089C0360, Word, (Game &game, u32 out, u32 receiver
 }
 
 // Get / set of the float at +0x90: (out holder a0, mode a2, value reference a3).
-GT_FUNCTION(0x089C2AC8u, func_089C2AC8, Void, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_089C2AC8_3> value_ref)) {
+GT_FUNCTION(0x089C2AC8u, mMoveActor_destinationX, Void, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_089C2AC8_3> value_ref)) {
     float_member_070(game, out, receiver, mode, value_ref, 0x90u);
 }
 
 // Get / set of the float at +0x94: (out holder a0, mode a2, value reference a3).
-GT_FUNCTION(0x089C2BB0u, func_089C2BB0, Void, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_089C2AC8_3> value_ref)) {
+GT_FUNCTION(0x089C2BB0u, mMoveActor_destinationY, Void, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_089C2AC8_3> value_ref)) {
     float_member_070(game, out, receiver, mode, value_ref, 0x94u);
 }
 
@@ -124,7 +124,7 @@ GT_FUNCTION(0x089C2BB0u, func_089C2BB0, Void, (Game &game, u32 out, u32 receiver
 GT_FUNCTION(0x089C3C04u, func_089C3C04, Void, (Game &game, u32 owner, Ptr<Object_08809BB0_1> first, u32 second, float x, float y)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08965984> object = allocate_memory(game, 0x2Cu, 4u);
-    func_089C3684(game, object, first, second, x, y);
+    mMotionEvent_construct(game, object, first, second, x, y);
     put(game, frame.at(0u), object);
     func_08965854(game, owner, frame.at(0u));
 }
@@ -141,7 +141,7 @@ GT_FUNCTION(0x089C4DE0u, func_089C4DE0, Void, (Game &game, Ptr<Object_089C4DE0> 
     if (packed) {
         GT_LOCAL(Object_08B24DA4, stream, 0u);
         func_08B26B74(game, &stream, buffer, data, 1u);
-        func_08B24DB4(game, &stream);
+        Class_08CD9648_destroy(game, &stream);
     } else {
         gt_libc_memcpy(game, buffer, data, size);
     }
@@ -160,7 +160,7 @@ GT_FUNCTION(0x089C6370u, func_089C6370, Void, (Game &game, u32 self)) {
     GT_LOCAL(u32, new_holder, 8u);
     GT_LOCAL(u32, table_holder, 0xCu);
     const Ptr<Object_089771F4> created = allocate_memory(game, 0x4D0u, 4u);
-    func_089C4180(game, created, self);
+    mUpdateContextPSP_construct(game, created, self);
     raw_slot = created;
     func_08977AE4(game, &new_holder, address_of(raw_slot));
     if (self + 0x38u != address_of(new_holder)) gt_core_holder_reset(game, self + 0x38u, new_holder);
@@ -204,7 +204,7 @@ GT_FUNCTION(0x089C7418u, MManager_loadGpbFromMC, Void, (Game &game, u32, u32 rec
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, target_holder, 8u);
     GT_LOCAL(u32, text_slot, 4u);
-    func_089C5850(game, &target_holder, receiver);
+    mManager_holder_from(game, &target_holder, receiver);
     const Ptr<Object_089C7418_target> target = target_holder;
     if (target == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089C7418_table> table = target->f0;
@@ -225,7 +225,7 @@ GT_FUNCTION(0x089C7508u, MManager_existGpbBinary, Void, (Game &game, u32 out, u3
     GT_LOCAL(u32, target_holder, 8u);
     GT_LOCAL(Object_089A32C4_1, text_slot, 4u);
     GT_LOCAL(u32, boxed, 0xCu);
-    func_089C5850(game, &target_holder, receiver);
+    mManager_holder_from(game, &target_holder, receiver);
     const Ptr<Object_089C677C> target = target_holder;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 source = value_ref->f0;

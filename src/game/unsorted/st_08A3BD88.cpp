@@ -53,7 +53,7 @@ using namespace st_08A3BD88;
 GT_FUNCTION(0x08A3BD88u, MMusic_load, Word, (Game &game, u32, u32 context, s32 argc, Ptr<Object_08A3BD88_3> args)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 4u);
-    func_08A3A9D0(game, &holder, context);
+    mMusic_holder_from(game, &holder, context);
     Ptr<mMusic> object = holder;
     if (argc <= 0) {
         if (object == 0u) gt_core_null_object_check(game);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A3C6B8u, MMusic_playex, Void, (Game &game, u32, u32 context, u32
     GT_LOCAL(u32, holder, 0xCu);
     GT_LOCAL(u32, name, 8u);
     name = &g_08D74FDC;  // the empty string
-    func_08A3A9D0(game, &holder, context);
+    mMusic_holder_from(game, &holder, context);
 
     Ptr<Object_08A3A310> object = holder;
     const Ptr<Object_08A3A310> first = object;
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08A3E250u, MGpb_get, Void, (Game &game, u32 out, u32 context, s32 
     const u32 text = frame.at(0xCu);
     call_virtual(game, value, 0xCu, {text, value});
     GT_LOCAL(u32, holder, 4u);
-    func_08A3D8B0(game, &holder, context);
+    mGpb_holder_from(game, &holder, context);
     const Ptr<Object_08A3E250_object> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 field_14 = object->f14;
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08A41BA8u, MDomNode_hasAttribute, Void, (Game &game, u32 out, u32 
     GT_FRAME(0x30u);
     if (argc <= 0) return;
     GT_LOCAL(u32, current, 8u);
-    func_08A40E90(game, &current, source);
+    mDomNode_holder_from(game, &current, source);
     const Ptr<Object_08A40F7C> object = current;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = args->f0;
@@ -219,10 +219,10 @@ GT_FUNCTION(0x08A41BA8u, MDomNode_hasAttribute, Void, (Game &game, u32 out, u32 
 }
 
 // Stores in the holder `out` (a0) an object made from the string that 0x08B88F44 reads from the current object's +0x44.
-GT_FUNCTION(0x08A41F4Cu, func_08A41F4C, Word, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A41F4Cu, mDomNode_value, Word, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, current, 4u);
-    func_08A40E90(game, &current, source);
+    mDomNode_holder_from(game, &current, source);
     const Ptr<Object_08A41F4C_object> object = current;
     if (object == 0u) gt_core_null_object_check(game);
     GT_LOCAL(Object_08B88F44, text, 8u);
@@ -241,7 +241,7 @@ GT_FUNCTION(0x08A42E10u, MDomNode_dump, Void, (Game &game, u32 out, u32 source, 
     GT_FRAME(0x40u);
     if (argc <= 0) return;
     GT_LOCAL(u32, current, 8u);
-    func_08A40E90(game, &current, source);
+    mDomNode_holder_from(game, &current, source);
     const Ptr<Object_08A40FB0_1> object = current;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = args->f0;

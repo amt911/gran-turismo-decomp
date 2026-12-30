@@ -28,7 +28,7 @@ using namespace st_08811684_r144;
 
 // Registers an error table: with a0 == 1 gives v0 = 0xFFFF, and when a1 is also 0xFFFF it logs two messages
 // (0x08B2095C) and tail-calls 0x08A92114 with the handler table; otherwise v0 is 1 (or 0xFFFF after a0 == 1).
-GT_FUNCTION(0x08817A68u, func_08817A68, Word, (Game &game, u32 selector, u32 code)) {
+GT_FUNCTION(0x08817A68u, mCalendar_enlist_class, Word, (Game &game, u32 selector, u32 code)) {
     {
         GT_FRAME(0x10u);
         if (selector != 1u) {

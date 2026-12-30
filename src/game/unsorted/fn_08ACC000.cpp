@@ -918,7 +918,7 @@ GT_FUNCTION(0x08ACDEF0u, func_08ACDEF0, Void, (Game &game, Ptr<Object_08ACCB50> 
 // 0x08ACE4F4 (a0 = object): stores the vtable 0x08CD6B28 at +0 and runs the teardown of the sub-object ranges
 // (+0x4A0/+0x474/+0x448/+0x420, +0x3B8/+0x38C/+0x360/+0x334) unless they are empty, then +0x164/+0x40; the rest goes on
 // in 0x08B64654.
-GT_FUNCTION(0x08ACE4F4u, func_08ACE4F4, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
+GT_FUNCTION(0x08ACE4F4u, Class_08CD6B28_destroy_and_free, Void, (Game &game, Ptr<Object_08ACCB50> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD6B28;
     func_08ACDD14(game, self);
@@ -941,7 +941,7 @@ GT_FUNCTION(0x08ACE4F4u, func_08ACE4F4, Void, (Game &game, Ptr<Object_08ACCB50> 
         func_08B28BE0(game);
     }
     LightMutex_delete_mutex(game, self + 0x164u);
-    func_08B0C808(game, address_of(self->f40));
+    Class_08CD7B80_destroy(game, address_of(self->f40));
     frame.close();
     operator_delete(game, self);
 }
@@ -1128,13 +1128,13 @@ GT_FUNCTION(0x08ACEE34u, func_08ACEE34, Word, (Game &game, Ptr<Object_08ACCB50> 
         }
         LightMutex_delete_mutex(game, self + 0x164u);
     }
-    return func_08B0C808(game, address_of(self->f40));
+    return Class_08CD7B80_destroy(game, address_of(self->f40));
 }
 
 // 0x08ACEF04 (a0 = this): destructor: vtable 0x08CD6B28; 0x08ACDD14(this), platform::mpeg_finish(), the three 0x08B2EE2C members (+0x2C, +0x18,
 // +4), the two inline tables at +0x420 / +0x334 (each with its own two sub-tables, unless it is null or the table after it) and
 // 0x08B28DC4(+0x164); ends with a tail call 0x08B0C808(this + 0x40).
-GT_FUNCTION(0x08ACEF04u, func_08ACEF04, Word, (Game &game, Ptr<Object_08ACCB50> self)) {
+GT_FUNCTION(0x08ACEF04u, Class_08CD6B28_destroy, Word, (Game &game, Ptr<Object_08ACCB50> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08ACD7F4_1> first = self + 0x420u;
@@ -1159,7 +1159,7 @@ GT_FUNCTION(0x08ACEF04u, func_08ACEF04, Word, (Game &game, Ptr<Object_08ACCB50> 
         }
         LightMutex_delete_mutex(game, self + 0x164u);
     }
-    return func_08B0C808(game, address_of(self->f40));
+    return Class_08CD7B80_destroy(game, address_of(self->f40));
 }
 
 // ---- 0x08ACEFD4 ----

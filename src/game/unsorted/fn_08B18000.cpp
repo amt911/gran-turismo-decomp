@@ -27,7 +27,7 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x08B18010u, func_08B18010, Word, (Game &game, Ptr<Object_08B17F30> self)) {
+GT_FUNCTION(0x08B18010u, Class_08CD9270_destroy, Word, (Game &game, Ptr<Object_08B17F30> self)) {
     self->f0 = methods_08CD9270;
     {
         GT_FRAME(0x10u);
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08B18010u, func_08B18010, Word, (Game &game, Ptr<Object_08B17F30> 
     return func_08B24DA4(game, pointer_cast<Object_08B24DA4>(self));
 }
 
-GT_FUNCTION(0x08B18048u, func_08B18048, Void, (Game &game, Ptr<Object_08B17F30> self)) {
+GT_FUNCTION(0x08B18048u, Class_08CD9270_destroy_and_free, Void, (Game &game, Ptr<Object_08B17F30> self)) {
     self->f0 = methods_08CD9270;
     {
         GT_FRAME(0x10u);
@@ -891,12 +891,12 @@ GT_FUNCTION(0x08B1A76Cu, func_08B1A76C, Word, (Game &game, Ptr<u32> self)) {
     return methods_08CD9328;
 }
 
-GT_FUNCTION(0x08B1A77Cu, func_08B1A77C, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08B1A77Cu, Class_08CD9328_destroy, Word, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD9328;
     return methods_08CD9328;
 }
 
-GT_FUNCTION(0x08B1A78Cu, func_08B1A78C, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08B1A78Cu, Class_08CD9328_destroy_and_free, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD9328;
     operator_delete(game, self);
 }

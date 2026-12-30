@@ -113,7 +113,7 @@ GT_FUNCTION(0x088FC630u, func_088FC630, Void, (Game &game, Ptr<Object_088FBC1C> 
     if (target != 0u) call_address(game, target, {counted});
 }
 
-GT_FUNCTION(0x08B64DB0u, func_08B64DB0, Word, (Game &game, Ptr<Object_08B64DB0> facet, Ptr<u8> first, u32 last)) {
+GT_FUNCTION(0x08B64DB0u, Ctype_do_toupper_range, Word, (Game &game, Ptr<Object_08B64DB0> facet, Ptr<u8> first, u32 last)) {
     GT_FRAME(0x20u);
     if (first < last) {
         for (u32 at = first; at != last; ++at) {
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B64DB0u, func_08B64DB0, Word, (Game &game, Ptr<Object_08B64DB0> 
     return last;
 }
 
-GT_FUNCTION(0x08B64E74u, func_08B64E74, Word, (Game &game, Ptr<Object_08B64E74> facet, Ptr<u8> first, u32 last)) {
+GT_FUNCTION(0x08B64E74u, Ctype_do_tolower_range, Word, (Game &game, Ptr<Object_08B64E74> facet, Ptr<u8> first, u32 last)) {
     GT_FRAME(0x20u);
     if (first < last) {
         for (u32 at = first; at != last; ++at) {
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08B64E74u, func_08B64E74, Word, (Game &game, Ptr<Object_08B64E74> 
     return last;
 }
 
-GT_FUNCTION(0x08B861C0u, func_08B861C0, Word, (Game &game, Ptr<hArray> self, u32 count)) {
+GT_FUNCTION(0x08B861C0u, hArray_resize, Word, (Game &game, Ptr<hArray> self, u32 count)) {
     return resize_word_vector(game, self, count, 0x14u);
 }
 

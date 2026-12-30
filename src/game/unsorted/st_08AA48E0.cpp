@@ -79,7 +79,7 @@ GT_FUNCTION(0x08AA95E8u, func_08AA95E8, Void, (Game &game, u32 result, Ptr<Objec
 
 // a0 = the object: destructor; installs the vtable at 0x08CD5358, frees the array at +0x38, destroys the two
 // containers at +0x20 and +8 and the holder at +4.
-GT_FUNCTION(0x08AA96B4u, func_08AA96B4, Word, (Game &game, Ptr<Object_08AA961C> self)) {
+GT_FUNCTION(0x08AA96B4u, Class_08CD5358_destroy, Word, (Game &game, Ptr<Object_08AA961C> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD5358;
     func_08C2FBF8(game, self->f20.f4.f10.f4, self->f20.f4.f10.f8);

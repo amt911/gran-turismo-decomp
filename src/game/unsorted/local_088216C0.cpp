@@ -66,8 +66,8 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
     GT_LOCAL(u32, local_18, 0x18u);
     put(game, frame.at(0x30u), provider);
     if (mode <= 0) return;
-    func_08A98A70(game, &local_10);
-    func_08A98674(game, &local_14, word(game, frame.at(0x30u)));
+    hArray_new_object(game, &local_10);
+    hArray_holder_from(game, &local_14, word(game, frame.at(0x30u)));
     for (u32 index = 0;; ++index) {
         Ptr<Object_088216C0_list> list = local_14;
         if (list == 0u) gt_core_null_object_check(game);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
         list = local_10;
         if (list == 0u) gt_core_null_object_check(game);
         const u32 slot = index << 2;
-        func_088547C4(game, &local_4, list->f14 + slot);
+        mCarParameter_holder_from(game, &local_4, list->f14 + slot);
         const Ptr<Object_0881B068> target = local_4;
         if (target == 0u) gt_core_null_object_check(game);
         const u32 resolved = func_08854678(game, target);

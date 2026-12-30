@@ -139,7 +139,7 @@ GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 na
     } else {
         GT_LOCAL(u32, text, 0x10u);
         GT_LOCAL(Object_089CA288_1, value, 0x14u);
-        func_089C5850(game, &text, name);
+        mManager_holder_from(game, &text, name);
         func_089BAC14(game, address_of(value));
         const Ptr<Object_089C4FD4> first = text;
         if (first == 0u) gt_core_null_object_check(game);

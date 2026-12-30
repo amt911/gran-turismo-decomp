@@ -23,7 +23,7 @@ using namespace structured;
 // Initialises `object`: formats a text (0x08B85EB8) into the frame, calls the object's virtual +0x108(object, text), drops
 // the text (release string 0x08D74FD0 skipped), creates a handle (0x08A76A94), retains it, releases the old +0x38 and stores
 // it, registers a handler (0x08B878E8) and two 8-byte pairs from 0x08C8F1B8 / 0x08C8F1B0 via 0x08C28510.
-GT_FUNCTION(0x08A80D88u, func_08A80D88, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A80D88u, hMethodObject_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08C28510_2, local_8, 8u);
     GT_LOCAL(Object_08C28510_2, local_10, 0x10u);
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08A80D88u, func_08A80D88, Word, (Game &game, Ptr<Object_08808D54> 
             String_free_block(game, header);
         }
     }
-    const Ptr<Object_08808D54> handle = func_08A76A94(game);
+    const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);

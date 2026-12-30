@@ -44,17 +44,17 @@ u32 virtual_float_property(Game &game, u32 out, u32 mode, u32 holder, u32 fill_h
 } // namespace
 
 // Reads or writes the float property of an object handle, with the first property filler.
-GT_FUNCTION(0x0898060Cu, func_0898060C, Word, (Game &game, u32 out, u32, u32 mode, u32 holder)) {
+GT_FUNCTION(0x0898060Cu, mToolTipFace_alpha, Word, (Game &game, u32 out, u32, u32 mode, u32 holder)) {
     return virtual_float_property(game, out, mode, holder, 0x0897E844u);
 }
 
 // Reads or writes the float property of an object handle, with the second property filler.
-GT_FUNCTION(0x0898B42Cu, func_0898B42C, Word, (Game &game, u32 out, u32, u32 mode, u32 holder)) {
+GT_FUNCTION(0x0898B42Cu, mTextFace_alpha, Word, (Game &game, u32 out, u32, u32 mode, u32 holder)) {
     return virtual_float_property(game, out, mode, holder, 0x089896CCu);
 }
 
 // Reads or writes the float property of an object handle, with the third property filler.
-GT_FUNCTION(0x0898E594u, func_0898E594, Word, (Game &game, u32 out, u32, u32 mode, u32 holder)) {
+GT_FUNCTION(0x0898E594u, mTextBoxFace_alpha, Word, (Game &game, u32 out, u32, u32 mode, u32 holder)) {
     return virtual_float_property(game, out, mode, holder, 0x0898E170u);
 }
 

@@ -123,7 +123,7 @@ GT_FUNCTION(0x089DEE70u, MImageShape_updateVT, Word, (Game &game, u32, u32 input
     GT_LOCAL(u32, holder, 0u);
     if (mode != 2u) return 2u;
     visible.set(1u, source);
-    func_089DB3B4(game, address_of(holder), input);
+    mImageShape_holder_from(game, address_of(holder), input);
     const auto checked = [&] {
         const u32 object = holder;
         visible.set(0u, object);

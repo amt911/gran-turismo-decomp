@@ -24,7 +24,7 @@ namespace gt::game {
 using namespace structured;
 
 // Formats the 64-bit field at source+0x18 through a text stream on the stack and assigns the text to *result.
-GT_FUNCTION(0x08A5F250u, func_08A5F250, Word, (Game &game, Ptr<hULong> result, Ptr<Object_08A5F250_1> source)) {
+GT_FUNCTION(0x08A5F250u, hULong_to_string, Word, (Game &game, Ptr<hULong> result, Ptr<Object_08A5F250_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, stream, 4u);
     func_08AAB5DC(game, &stream);
@@ -42,8 +42,8 @@ GT_FUNCTION(0x08A5F250u, func_08A5F250, Word, (Game &game, Ptr<hULong> result, P
 }
 
 // Tail call to 0x08A5F730 with build 1 and priority 0xFFFF.
-GT_FUNCTION(0x08A5F780u, func_08A5F780, Word, (Game &game)) {
-    return func_08A5F730(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A5F780u, hUInt_enlist_at_start, Word, (Game &game)) {
+    return hUInt_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Stores into the holder target a new bool object from 0x08A97A6C telling whether self+0x14 equals virtual slot 0x4C
@@ -75,18 +75,18 @@ GT_FUNCTION(0x08A60168u, func_08A60168, Word, (Game &game, Ptr<Object_08A60168> 
 }
 
 // Tail call to 0x08A608E4 with the object at 0x08CFF1B8; v0 is preset to 0x08D00000.
-GT_FUNCTION(0x08A60A84u, func_08A60A84, Word, (Game &game)) {
-    return func_08A608E4(game, g_08CFF1B8);
+GT_FUNCTION(0x08A60A84u, hUInt_fill_class, Word, (Game &game)) {
+    return hUInt_register_members(game, g_08CFF1B8);
 }
 
 // Tail call to 0x08A60BFC with build 1 and priority 0xFFFF.
-GT_FUNCTION(0x08A60C4Cu, func_08A60C4C, Word, (Game &game)) {
-    return func_08A60BFC(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A60C4Cu, hThreadGroup_enlist_at_start, Word, (Game &game)) {
+    return hThreadGroup_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Constructor of self: base init 0x08A76ACC, vtable 0x08CD2468, member +0x14 constructed by 0x08A61BC0, and the two-word
 // ring at +0x18 pointing at itself; returns self+0x18.
-GT_FUNCTION(0x08A60E10u, func_08A60E10, Void, (Game &game, Ptr<hThreadGroup> self)) {
+GT_FUNCTION(0x08A60E10u, hThreadGroup_construct, Void, (Game &game, Ptr<hThreadGroup> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CD2468;
@@ -97,13 +97,13 @@ GT_FUNCTION(0x08A60E10u, func_08A60E10, Void, (Game &game, Ptr<hThreadGroup> sel
 }
 
 // Tail call to 0x08A61310 with the object at 0x08CFF1D4; v0 is preset to 0x08D00000.
-GT_FUNCTION(0x08A61438u, func_08A61438, Word, (Game &game)) {
-    return func_08A61310(game, g_08CFF1D4);
+GT_FUNCTION(0x08A61438u, hThreadGroup_fill_class, Word, (Game &game)) {
+    return hThreadGroup_register_members(game, g_08CFF1D4);
 }
 
 // Tail call to 0x08A619FC with build 1 and priority 0xFFFF.
-GT_FUNCTION(0x08A61A78u, func_08A61A78, Word, (Game &game)) {
-    return func_08A619FC(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A61A78u, hThread_enlist_at_start, Word, (Game &game)) {
+    return hThread_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Index of the element at self+0x38 in the table at self+0x34: 0 when the table is null, else
@@ -122,8 +122,8 @@ GT_FUNCTION(0x08A61D78u, func_08A61D78, Word, (Game &game, Ptr<Object_08A61D78> 
 }
 
 // Tail call to 0x08A62010 with the object at 0x08CFF1F4; v0 is preset to 0x08D00000.
-GT_FUNCTION(0x08A62170u, func_08A62170, Word, (Game &game)) {
-    return func_08A62010(game, g_08CFF1F4);
+GT_FUNCTION(0x08A62170u, hThread_fill_class, Word, (Game &game)) {
+    return hThread_register_members(game, g_08CFF1F4);
 }
 
 } // namespace gt::game

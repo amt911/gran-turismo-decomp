@@ -119,7 +119,7 @@ GT_FUNCTION(0x0896AD58u, func_0896AD58, Void, (Game &game, Ptr<Object_08808D54> 
     if (!translated && !around_pivot) return;
 
     if (slot->f0 == 0u) {
-        func_0897DFBC(game, &local_0);
+        mTransform_new_object_2(game, &local_0);
         move_into_054(game.rt, game.ctx, slot, address_of(local_0));
     }
     if (translated) {
@@ -182,14 +182,14 @@ GT_FUNCTION(0x0896D72Cu, func_0896D72C, Void, (Game &game, Ptr<Object_08965B24> 
 
 // Mode (a2) 0: stores into the holder a0 an object made from field +0x90 of the current object. Mode 1: resets the current
 // object's part at +0x84 and, when *a3 is set, applies the value made from a3 to it. a1 goes on to 0x08969244.
-GT_FUNCTION(0x0896DFCCu, func_0896DFCC, Word, (Game &game, u32 out, Ptr<Object_0880B184_2> handed, u32 mode, Ptr<Object_08969500_3> source)) {
+GT_FUNCTION(0x0896DFCCu, mWidget_actor, Word, (Game &game, u32 out, Ptr<Object_0880B184_2> handed, u32 mode, Ptr<Object_08969500_3> source)) {
     constexpr u32 object_name = text_08CA2880;
     GT_FRAME(0x40u);
     if (mode == 0u) {
         GT_LOCAL(u32, current, 0u);
         GT_LOCAL(u32, field, 4u);
         GT_LOCAL(u32, made, 8u);
-        func_08969244(game, address_of(current), handed);
+        mWidget_holder_from(game, address_of(current), handed);
         const Ptr<Object_0896DFCC_object> object = checked_054(game.rt, game.ctx, current, object_name);
         const u32 value = object->f90;
         field = value;
@@ -200,12 +200,12 @@ GT_FUNCTION(0x0896DFCCu, func_0896DFCC, Word, (Game &game, u32 out, Ptr<Object_0
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, current, 0xCu);
     GT_LOCAL(u32, made, 0x10u);
-    func_08969244(game, address_of(current), handed);
+    mWidget_holder_from(game, address_of(current), handed);
     Ptr<Object_0896DFCC_object_v2> object = checked_054(game.rt, game.ctx, current, object_name);
     func_089B8BA0(game, address_of(object->f84));
     const u32 armed = source->f0;
     if (armed != 0u) {
-        func_08A0FD80(game, address_of(made), source);
+        mActor_holder_from_2(game, address_of(made), source);
         object = checked_054(game.rt, game.ctx, current, object_name);
         func_089B8F30(game, address_of(object->f84), made);
         gt_core_holder_destroy(game, &made);
@@ -215,7 +215,7 @@ GT_FUNCTION(0x0896DFCCu, func_0896DFCC, Word, (Game &game, u32 out, Ptr<Object_0
 
 // Property accessor on the current object (from a1). Mode (a2) 0: stores into the holder a0 an array of its four numbers.
 // Mode 1: reads an array from a3 and, if it has four elements, sets the four numbers from them.
-GT_FUNCTION(0x0896E614u, func_0896E614, Word, (Game &game, u32 out, Ptr<Object_0880B184_2> handed, u32 mode, Ptr<Object_0881E0AC_3> source)) {
+GT_FUNCTION(0x0896E614u, mWidget_pack_pad, Word, (Game &game, u32 out, Ptr<Object_0880B184_2> handed, u32 mode, Ptr<Object_0881E0AC_3> source)) {
     constexpr u32 object_name = text_08CA2880;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_18, 0x18u);
@@ -223,7 +223,7 @@ GT_FUNCTION(0x0896E614u, func_0896E614, Word, (Game &game, u32 out, Ptr<Object_0
     GT_LOCAL(u32, local_20, 0x20u);
     GT_LOCAL(u32, current, 0x10u);
     GT_LOCAL(u32, array, 0x24u);
-    func_08969244(game, address_of(current), handed);
+    mWidget_holder_from(game, address_of(current), handed);
     if (mode == 0u) {
         const Ptr<Object_08808D54> object = checked_054(game.rt, game.ctx, current, object_name);
         func_08966B20(game, object, frame.at(0x14u), &local_18, &local_1C, &local_20);
@@ -238,7 +238,7 @@ GT_FUNCTION(0x0896E614u, func_0896E614, Word, (Game &game, u32 out, Ptr<Object_0
         if (out != address_of(array)) gt_core_holder_reset(game, out, array);
         gt_core_holder_destroy(game, &array);
     } else if (mode == 1u) {
-        func_08A98674(game, &array, source);
+        hArray_holder_from(game, &array, source);
         const Ptr<Object_0896E614_vector> vector = checked_054(game.rt, game.ctx, array, text_08CA2ADC);
         const u32 begin = vector->f14;
         const u32 end = vector->f18;

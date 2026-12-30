@@ -37,18 +37,18 @@ using namespace structured;
 using namespace st_08A6C328;
 
 // Calls 0x08A6C258 with (0, 0xFFFF).
-GT_FUNCTION(0x08A6C328u, func_08A6C328, Void, (Game &game)) {
-    func_08A6C258(game, 0u, 0xFFFFu);
+GT_FUNCTION(0x08A6C328u, hString_enlist_at_end, Void, (Game &game)) {
+    hString_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Calls 0x08A6C258 with (1, 0xFFFF).
-GT_FUNCTION(0x08A6C334u, func_08A6C334, Void, (Game &game)) {
-    func_08A6C258(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A6C334u, hString_enlist_at_start, Void, (Game &game)) {
+    hString_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08A6F010 with the word at 0x08CFF360.
-GT_FUNCTION(0x08A6F4CCu, func_08A6F4CC, Word, (Game &game)) {
-    return func_08A6F010(game, g_08CFF360);
+GT_FUNCTION(0x08A6F4CCu, hString_fill_class, Word, (Game &game)) {
+    return hString_register_members(game, g_08CFF360);
 }
 
 // (target): 0x08A6C410 makes a holder, 0x08A6FA6C builds a second one from its value, and that one is stored in *target.
@@ -66,23 +66,23 @@ GT_FUNCTION(0x08A6FBD0u, adhoc_init_26B010_downcase, Word, (Game &game, u32 targ
 }
 
 // Calls 0x08A701FC with (1, 0xFFFF).
-GT_FUNCTION(0x08A7024Cu, func_08A7024C, Word, (Game &game)) {
-    return func_08A701FC(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A7024Cu, hStreamWriter_enlist_at_start, Word, (Game &game)) {
+    return hStreamWriter_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08A70820 with the word at 0x08CFF37C.
-GT_FUNCTION(0x08A70934u, func_08A70934, Word, (Game &game)) {
-    return func_08A70820(game, g_08CFF37C);
+GT_FUNCTION(0x08A70934u, hStreamWriter_fill_class, Word, (Game &game)) {
+    return hStreamWriter_register_members(game, g_08CFF37C);
 }
 
 // Calls 0x08A70C88 with (1, 0xFFFF).
-GT_FUNCTION(0x08A70CD8u, func_08A70CD8, Word, (Game &game)) {
-    return func_08A70C88(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A70CD8u, hStreamReader_enlist_at_start, Word, (Game &game)) {
+    return hStreamReader_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08A71844 with the word at 0x08CFF398.
-GT_FUNCTION(0x08A719A0u, func_08A719A0, Word, (Game &game)) {
-    return func_08A71844(game, g_08CFF398);
+GT_FUNCTION(0x08A719A0u, hStreamReader_fill_class, Word, (Game &game)) {
+    return hStreamReader_register_members(game, g_08CFF398);
 }
 
 // (reader): reads a UTF-8 style variable-length number with 0x08C24C50: the leading 1 bits of the first byte say how many
@@ -104,8 +104,8 @@ GT_FUNCTION(0x08A71C1Cu, func_08A71C1C, Word, (Game &game, Ptr<Object_08A71B00> 
 }
 
 // Calls 0x08A71C9C with (1, 0xFFFF).
-GT_FUNCTION(0x08A71CECu, func_08A71CEC, Word, (Game &game)) {
-    return func_08A71C9C(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A71CECu, hStream_enlist_at_start, Word, (Game &game)) {
+    return hStream_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

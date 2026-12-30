@@ -44,8 +44,8 @@ using namespace structured;
 using namespace st_08A45324;
 
 // Tail-calls 0x08A45188 with the word at 0x08CF68B0.
-GT_FUNCTION(0x08A45324u, func_08A45324, Word, (Game &game)) {
-    return func_08A45188(game, g_08CF68B0);
+GT_FUNCTION(0x08A45324u, mBlob_fill_class, Word, (Game &game)) {
+    return mBlob_register_members(game, g_08CF68B0);
 }
 
 // (owner, count, record_slot): with count > 0, asks the record at *record_slot for a text (virtual +0xC), parses it

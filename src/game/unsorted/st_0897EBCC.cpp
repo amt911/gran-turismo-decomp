@@ -21,12 +21,12 @@ using namespace structured;
 // a0 = object, a2 = mode, a3 = pointer: mode 0 takes a handle from 0x0897E844, passes its 0x0897E2C8 answer with a frame
 // holder to 0x08A6D2D4 and releases both holders; mode 1 takes the slot pointer's virtual +0x0C into a frame string,
 // 0x0897E6A4 fills it and it is released. Any other mode leaves v0 = 1.
-GT_FUNCTION(0x0897FFA4u, func_0897FFA4, Word, (Game &game, u32 object, u32 source, u32 mode, Ptr<Object_0897FFA4_3> pointer)) {
+GT_FUNCTION(0x0897FFA4u, mToolTipFace_localized_text_page, Word, (Game &game, u32 object, u32 source, u32 mode, Ptr<Object_0897FFA4_3> pointer)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
         GT_LOCAL(u32, slot, 0xCu);
-        func_0897E844(game, address_of(slot), source);
+        mToolTipFace_holder_from(game, address_of(slot), source);
         const u32 handle = slot;
         if (handle == 0u) gt_core_null_object_check(game);
         const u32 handle_result = func_0897E2C8(game, handle);
@@ -37,7 +37,7 @@ GT_FUNCTION(0x0897FFA4u, func_0897FFA4, Word, (Game &game, u32 object, u32 sourc
         return gt_core_holder_destroy(game, &slot);
     } else if (mode == 1u) {
         GT_LOCAL(u32, slot, 8u);
-        func_0897E844(game, address_of(slot), source);
+        mToolTipFace_holder_from(game, address_of(slot), source);
         const Ptr<Object_0897E6A4> handle = slot;
         if (handle == 0u) gt_core_null_object_check(game);
         const u32 entry = pointer->f0;
@@ -59,11 +59,11 @@ GT_FUNCTION(0x0897FFA4u, func_0897FFA4, Word, (Game &game, u32 object, u32 sourc
 // a0 = object, a2 = mode, a3 = pointer: mode 0 takes a handle from 0x0897E844, boxes its float at +0x200 with
 // 0x08A87EEC into a frame holder and releases both holders; mode 1 takes the slot pointer's virtual +0x54 float into the
 // handle's +0x200 and releases the handle. Any other mode leaves v0 = 1.
-GT_FUNCTION(0x0898037Cu, func_0898037C, Word, (Game &game, u32 object, u32 source, u32 mode, Ptr<Object_0898037C_3> pointer)) {
+GT_FUNCTION(0x0898037Cu, mToolTipFace_velocity, Word, (Game &game, u32 object, u32 source, u32 mode, Ptr<Object_0898037C_3> pointer)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, slot, 4u);
-        func_0897E844(game, address_of(slot), source);
+        mToolTipFace_holder_from(game, address_of(slot), source);
         const Ptr<Object_0898037C_handle> handle = slot;
         if (handle == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, out, 8u);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x0898037Cu, func_0898037C, Word, (Game &game, u32 object, u32 sourc
         return gt_core_holder_destroy(game, &slot);
     } else if (mode == 1u) {
         GT_LOCAL(u32, slot, 0u);
-        func_0897E844(game, address_of(slot), source);
+        mToolTipFace_holder_from(game, address_of(slot), source);
         const Ptr<Object_0898037C_handle_v2> handle = slot;
         if (handle == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0898037C_entry> entry = pointer->f0;
@@ -89,12 +89,12 @@ GT_FUNCTION(0x0898037Cu, func_0898037C, Word, (Game &game, u32 object, u32 sourc
 // a0 = object, a2 = mode, a3 = slot: mode 0 takes a handle from 0x0897E844, passes its +0x120 to 0x08A6D2D4 into a frame
 // holder and releases both; mode 1 takes the slot pointer's virtual +0x0C into a frame string, 0x08B855E0 copies it to
 // self + 0x120, the mode byte goes at self + 0x1B4 and the string and holder are released. Any other mode leaves v0 = 1.
-GT_FUNCTION(0x0898071Cu, func_0898071C, Word, (Game &game, u32 object, u32 source, u32 mode, Ptr<Object_0898071C_3> slot)) {
+GT_FUNCTION(0x0898071Cu, mToolTipFace_font, Word, (Game &game, u32 object, u32 source, u32 mode, Ptr<Object_0898071C_3> slot)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
         GT_LOCAL(u32, value_slot, 0xCu);
-        func_0897E844(game, address_of(value_slot), source);
+        mToolTipFace_holder_from(game, address_of(value_slot), source);
         const Ptr<Object_0898071C_handle> handle = value_slot;
         if (handle == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, pending, 0x10u);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x0898071Cu, func_0898071C, Word, (Game &game, u32 object, u32 sourc
         return gt_core_holder_destroy(game, &value_slot);
     } else if (mode == 1u) {
         GT_LOCAL(u32, holder_slot, 8u);
-        func_0897E844(game, address_of(holder_slot), source);
+        mToolTipFace_holder_from(game, address_of(holder_slot), source);
         const Ptr<Object_0898071C_self> self = holder_slot;
         if (self == 0u) gt_core_null_object_check(game);
         const u32 pointer = slot->f0;

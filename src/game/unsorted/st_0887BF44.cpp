@@ -90,7 +90,7 @@ GT_FUNCTION(0x0887F37Cu, func_0887F37C, Word, (Game &game, Ptr<Object_08875418_1
 }
 
 // Destructor: hands the value at +0xC to the first virtual function of the owner at +0x10, clears both, leaves the base vtable.
-GT_FUNCTION(0x08880980u, func_08880980, Word, (Game &game, Ptr<Object_08880468> object)) {
+GT_FUNCTION(0x08880980u, Class_08CC12A0_destroy, Word, (Game &game, Ptr<Object_08880468> object)) {
     GT_FRAME(0x10u);
     object->f0 = methods_08CC12A0;
     const u32 owner = object->fC.f4;

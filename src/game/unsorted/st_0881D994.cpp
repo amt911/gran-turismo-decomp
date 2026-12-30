@@ -65,7 +65,7 @@ using namespace st_0881D994;
 GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, Ptr<u32> object, Ptr<Object_0881ACA0> base)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, item, 0u);
-    func_08A98A70(game, object);
+    hArray_new_object(game, object);
     for (u32 slot = 0u; slot < 100u; ++slot) {
         const Ptr<Object_0881ACA0_result> entry = func_0881ACA0(game, base, slot);
         const u32 id = entry->f0;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, Ptr<u32> object, Ptr<
 GT_FUNCTION(0x0881DB64u, func_0881DB64, Void, (Game &game, Ptr<u32> object, Ptr<Object_0881ACB0> base)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, item, 0u);
-    func_08A98A70(game, object);
+    hArray_new_object(game, object);
     for (u32 slot = 0u; slot < 100u; ++slot) {
         const Ptr<Object_0881ACB0_result> entry = func_0881ACB0(game, base, slot);
         const u32 id = entry->f0;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x0881DF14u, MCarCollection_getHavingColorList, Void, (Game &game, u
     const GuestResult both = call_virtual(game, name_object, 0x50u, {name_object});
     const u32 code_low = both.v0;
     const u32 code_high = both.v1;
-    func_08A98A70(game, &list_holder);
+    hArray_new_object(game, &list_holder);
     const s32 count = signed_of(func_08930458(game, code_low, code_high));
     const Ptr<Object_0881DF14_entries> entries = func_0881A840(game, engine, 0u, code_low, code_high);
     for (s32 index = 0; index < count; ++index) {

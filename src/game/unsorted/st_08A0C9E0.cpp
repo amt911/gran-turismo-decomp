@@ -18,18 +18,18 @@ namespace gt::game {
 using namespace structured;
 
 // Tail call to 0x08A0C990 with a0 = 1, a1 = 0xFFFF; takes no arguments.
-GT_FUNCTION(0x08A0C9E0u, func_08A0C9E0, Word, (Game &game)) {
-    return func_08A0C990(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A0C9E0u, mButtonEvent_enlist_at_start, Word, (Game &game)) {
+    return mButtonEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08A0CDA4 with a0 = the word at 0x08CF602C; no arguments of its own.
-GT_FUNCTION(0x08A0CF74u, func_08A0CF74, Word, (Game &game)) {
-    return func_08A0CDA4(game, g_08CF602C);
+GT_FUNCTION(0x08A0CF74u, mButtonEvent_fill_class, Word, (Game &game)) {
+    return mButtonEvent_register_members(game, g_08CF602C);
 }
 
 // Constructor of self (a0): calls 0x08A02B98(self), installs the vtables at +0 and +0x38, sets bit 0 of self+0x110,
 // clears the four halfwords at +0x118..+0x11E and tail calls 0x0896A824(self, 1).
-GT_FUNCTION(0x08A0CFC4u, func_08A0CFC4, Void, (Game &game, Ptr<mBox> self)) {
+GT_FUNCTION(0x08A0CFC4u, mBox_construct, Void, (Game &game, Ptr<mBox> self)) {
     {
         Frame frame(game, 0x10u);
         Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
@@ -46,8 +46,8 @@ GT_FUNCTION(0x08A0CFC4u, func_08A0CFC4, Void, (Game &game, Ptr<mBox> self)) {
 }
 
 // Tail call to 0x08A0D214 with a0 = 1, a1 = 0xFFFF; takes no arguments.
-GT_FUNCTION(0x08A0D4A4u, func_08A0D4A4, Word, (Game &game)) {
-    return func_08A0D214(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A0D4A4u, mBox_enlist_at_start, Word, (Game &game)) {
+    return mBox_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Constructor of self (a0): stores vtable 0x08CBAA88 at +0x38 and vtable 0x08CBA830 at +0, then tail calls
@@ -60,32 +60,32 @@ GT_FUNCTION(0x08A0DD40u, func_08A0DD40, Word, (Game &game, Ptr<mBox> self)) {
 
 // Constructor of self (a0), same as 0x08A0DD40: vtable 0x08CBAA88 at +0x38, vtable 0x08CBA830 at +0, tail call
 // 0x08A0298C(self).
-GT_FUNCTION(0x08A0DD5Cu, func_08A0DD5C, Word, (Game &game, Ptr<mBox> self)) {
+GT_FUNCTION(0x08A0DD5Cu, mBox_destroy, Word, (Game &game, Ptr<mBox> self)) {
     self->f38 = methods_08CBAA88;
     self->f0 = methods_08CBA830;
     return func_08A0298C(game, pointer_cast<mComposite>(self));
 }
 
 // Tail call to 0x08A0DDC0 with a0 = the word at 0x08CF6058; no arguments of its own.
-GT_FUNCTION(0x08A0DF10u, func_08A0DF10, Word, (Game &game)) {
-    return func_08A0DDC0(game, g_08CF6058);
+GT_FUNCTION(0x08A0DF10u, mBox_fill_class, Word, (Game &game)) {
+    return mBox_register_members(game, g_08CF6058);
 }
 
 // If 0x08C14764() returns a pointer whose +0x14 word is nonzero, returns (v0 = that pointer); otherwise tail calls
 // 0x08A027C8(self) with self = a0.
-GT_FUNCTION(0x08A0E050u, func_08A0E050, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A0E050u, mBox_property_map, Word, (Game &game, u32 self)) {
     {
         Frame frame(game, 0x10u);
         Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         const Ptr<Object_08A0E050_answer> answer = func_08C14764(game);
         if (answer->f14 != 0u) return answer;
     }
-    return func_08A027C8(game, self);
+    return mComposite_property_map(game, self);
 }
 
 // Constructor of self (a0): calls 0x08A76ACC(self), then stores vtable 0x08CC6BD0 at +0, 1.0f at +0x18, 0 at +0x14 and
 // clears the bytes at +0x1C and +0x1D.
-GT_FUNCTION(0x08A0E8D0u, func_08A0E8D0, Void, (Game &game, Ptr<mAdjustment> self)) {
+GT_FUNCTION(0x08A0E8D0u, mAdjustment_construct, Void, (Game &game, Ptr<mAdjustment> self)) {
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -97,18 +97,18 @@ GT_FUNCTION(0x08A0E8D0u, func_08A0E8D0, Void, (Game &game, Ptr<mAdjustment> self
 }
 
 // Tail call to 0x08A0E9E0 with a0 = 1, a1 = 0xFFFF; takes no arguments.
-GT_FUNCTION(0x08A0EA30u, func_08A0EA30, Word, (Game &game)) {
-    return func_08A0E9E0(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A0EA30u, mAdjustment_enlist_at_start, Word, (Game &game)) {
+    return mAdjustment_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08A0EF38 with a0 = the word at 0x08CF6114; no arguments of its own.
-GT_FUNCTION(0x08A0F030u, func_08A0F030, Word, (Game &game)) {
-    return func_08A0EF38(game, g_08CF6114);
+GT_FUNCTION(0x08A0F030u, mAdjustment_fill_class, Word, (Game &game)) {
+    return mAdjustment_register_members(game, g_08CF6114);
 }
 
 // Tail call to 0x08A0F5D4 with a0 = 1, a1 = 0xFFFF; takes no arguments.
-GT_FUNCTION(0x08A0F7E8u, func_08A0F7E8, Word, (Game &game)) {
-    return func_08A0F5D4(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A0F7E8u, mActor_enlist_at_start, Word, (Game &game)) {
+    return mActor_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

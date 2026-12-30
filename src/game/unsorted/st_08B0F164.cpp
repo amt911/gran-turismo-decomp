@@ -50,7 +50,7 @@ GT_FUNCTION(0x08B0F164u, func_08B0F164, Word, (Game &game, u32 name, u32, u32 fi
         answer = word(game, object + 0xA8u);
         func_08B0EA58(game, object);
     }
-    func_08B0DDF0(game, frame.at(0u));
+    Class_08CD7C38_destroy(game, frame.at(0u));
     return answer;
 }
 
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08B113B4u, func_08B113B4, Void, (Game &game)) {
 }
 
 // Constructor of the object at `self`: resets it like 08B11918 (0x08CD7CA8, sub-objects, 0x08B64654 tail).
-GT_FUNCTION(0x08B119F8u, func_08B119F8, Void, (Game &game, Ptr<Object_08B11830> self)) {
+GT_FUNCTION(0x08B119F8u, Class_08CD7CA8_destroy_and_free, Void, (Game &game, Ptr<Object_08B11830> self)) {
     reset_object_406(game, self);
 }
 

@@ -131,7 +131,7 @@ GT_FUNCTION(0x089C8EE0u, MManager_loadGpb, Word, (Game &game, u32, u32 source, u
         return 2u;
     }
     GT_LOCAL(u32, holder, 0xCu);
-    func_089C5850(game, &holder, source);
+    mManager_holder_from(game, &holder, source);
     const Ptr<Object_089C8C70> handle = holder;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 first = pair->f0;
@@ -152,7 +152,7 @@ GT_FUNCTION(0x089C8EE0u, MManager_loadGpb, Word, (Game &game, u32, u32 source, u
 
 // Constructor of the object at a0: base class, vtable 0x08CBB888, its empty lists, two new 0x38-byte members named by the
 // strings at 0x08CA63AC / 0x08CA63BC, default settings, then runs every registered initialiser.
-GT_FUNCTION(0x089C99DCu, func_089C99DC, Void, (Game &game, Ptr<mManager> object)) {
+GT_FUNCTION(0x089C99DCu, mManager_construct, Void, (Game &game, Ptr<mManager> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08A69B3C, first_name, 8u);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x089C99DCu, func_089C99DC, Void, (Game &game, Ptr<mManager> object)
 
     Symbol_from_text(game, &first_name, text_08CA63AC);
     const Ptr<hModule> first_block = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, first_block, &first_name.f0);
+    hModule_construct(game, first_block, &first_name.f0);
     put(game, frame.at(0xCu), first_block);
     Holder_copy(game, object + 0x3Cu, frame.at(0xCu));
     Symbol_release(game, &first_name.f0);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x089C99DCu, func_089C99DC, Void, (Game &game, Ptr<mManager> object)
     GT_LOCAL(Object_08A69B3C, second_name, 0u);
     Symbol_from_text(game, &second_name, text_08CA63BC);
     const Ptr<hModule> second_block = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, second_block, &second_name.f0);
+    hModule_construct(game, second_block, &second_name.f0);
     local_4 = second_block;
     Holder_copy(game, object + 0x40u, address_of(local_4));
     Symbol_release(game, &second_name.f0);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x089CA118u, MManager_loadProject, Word, (Game &game, u32 destinatio
     func_089B395C(game, address_of(made), &g_08CF6ED8);
     GT_LOCAL(u32, handle_holder, 0xCu);
     if (mode > 0) {
-        func_089C5850(game, &handle_holder, key);
+        mManager_holder_from(game, &handle_holder, key);
         u32 count = 1u;
         if (mode == 2) {
             const u32 counted = holder->f4;

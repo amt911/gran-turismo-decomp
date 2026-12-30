@@ -22,8 +22,8 @@ using namespace structured;
 using namespace st_08A589C4;
 
 // Tail call 0x08A58974 with a0 = 1, a1 = 0xFFFF (arguments set in the delay slot).
-GT_FUNCTION(0x08A589C4u, func_08A589C4, Word, (Game &game)) {
-    return func_08A58974(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A589C4u, stObject_enlist_at_start, Word, (Game &game)) {
+    return stObject_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Builds a string local through 0x08A76AA0/0x08A77C54 from *(self + 4), retains the body pointer it yields (reporting
@@ -44,28 +44,28 @@ GT_FUNCTION(0x08A58BB8u, func_08A58BB8, Word, (Game &game, Ptr<Object_08A58910> 
 }
 
 // Tail call 0x08A58CE8 with a0 = *(0x08CF6E40); v0 holds 0x08CF0000 on entry to the callee.
-GT_FUNCTION(0x08A58DE0u, func_08A58DE0, Word, (Game &game)) {
-    return func_08A58CE8(game, g_08CF6E40);
+GT_FUNCTION(0x08A58DE0u, stObject_fill_class, Word, (Game &game)) {
+    return stObject_register_members(game, g_08CF6E40);
 }
 
 // Tail call 0x08A591A4 with a0 = 1, a1 = 0xFFFF.
-GT_FUNCTION(0x08A591F4u, func_08A591F4, Word, (Game &game)) {
-    return func_08A591A4(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A591F4u, stLong_enlist_at_start, Word, (Game &game)) {
+    return stLong_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call 0x08A594A8 with a0 = *(0x08CF6E60); v0 holds 0x08CF0000 on entry to the callee.
-GT_FUNCTION(0x08A59588u, func_08A59588, Word, (Game &game)) {
-    return func_08A594A8(game, g_08CF6E60);
+GT_FUNCTION(0x08A59588u, stLong_fill_class, Word, (Game &game)) {
+    return stLong_register_members(game, g_08CF6E60);
 }
 
 // Tail call 0x08A59674 with a0 = 1, a1 = 0xFFFF.
-GT_FUNCTION(0x08A596C4u, func_08A596C4, Word, (Game &game)) {
-    return func_08A59674(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A596C4u, stInt_enlist_at_start, Word, (Game &game)) {
+    return stInt_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // target = a1's slot at +0x1C, or +0xC of the object at a1+0x18 (reported as 0x08CAF9AC if null through 0x08A5BB7C);
 // if *a2 is non-null, stores virtual slot 0x3C of it into *target.
-GT_FUNCTION(0x08A598FCu, func_08A598FC, Void, (Game &game, Ptr<stInt>, Ptr<Object_08A598FC_1> owner, Ptr<Object_08A598FC_2> source_holder)) {
+GT_FUNCTION(0x08A598FCu, stInt_set_value, Void, (Game &game, Ptr<stInt>, Ptr<Object_08A598FC_1> owner, Ptr<Object_08A598FC_2> source_holder)) {
     GT_FRAME(0x10u);
     Ptr<Object_08A598FC_target> target = owner->f1C;
     if (target == 0u) {
@@ -81,23 +81,23 @@ GT_FUNCTION(0x08A598FCu, func_08A598FC, Void, (Game &game, Ptr<stInt>, Ptr<Objec
 }
 
 // Tail call 0x08A5996C with a0 = *(0x08CF6E7C); v0 holds 0x08CF0000 on entry to the callee.
-GT_FUNCTION(0x08A59A4Cu, func_08A59A4C, Word, (Game &game)) {
-    return func_08A5996C(game, g_08CF6E7C);
+GT_FUNCTION(0x08A59A4Cu, stInt_fill_class, Word, (Game &game)) {
+    return stInt_register_members(game, g_08CF6E7C);
 }
 
 // Tail call 0x08A59B38 with a0 = 1, a1 = 0xFFFF.
-GT_FUNCTION(0x08A59B88u, func_08A59B88, Word, (Game &game)) {
-    return func_08A59B38(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A59B88u, stFloat_enlist_at_start, Word, (Game &game)) {
+    return stFloat_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call 0x08A59E34 with a0 = *(0x08CF6E98); v0 holds 0x08CF0000 on entry to the callee.
-GT_FUNCTION(0x08A59F14u, func_08A59F14, Word, (Game &game)) {
-    return func_08A59E34(game, g_08CF6E98);
+GT_FUNCTION(0x08A59F14u, stFloat_fill_class, Word, (Game &game)) {
+    return stFloat_register_members(game, g_08CF6E98);
 }
 
 // Tail call 0x08A5A000 with a0 = 1, a1 = 0xFFFF.
-GT_FUNCTION(0x08A5A050u, func_08A5A050, Word, (Game &game)) {
-    return func_08A5A000(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x08A5A050u, stByte_enlist_at_start, Word, (Game &game)) {
+    return stByte_enlist_class(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

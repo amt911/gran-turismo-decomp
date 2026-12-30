@@ -56,7 +56,7 @@ GT_FUNCTION(0x08869D70u, func_08869D70, Void, (Game &game, Ptr<Object_08869C6C> 
 
 // (self): stores the vtable word 0x08CBF680; a non-null helper at +8 gets its vtable's first method called with
 // (helper, word(self + 4)), then +4 and +8 are cleared. v0 = the vtable when no helper is present.
-GT_FUNCTION(0x0886A2ECu, func_0886A2EC, Word, (Game &game, Ptr<Object_08869C6C> self)) {
+GT_FUNCTION(0x0886A2ECu, Class_08CBF680_destroy, Word, (Game &game, Ptr<Object_08869C6C> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CBF680;
     const Ptr<u32> helper = self->f8;

@@ -34,7 +34,7 @@ GT_FUNCTION(0x088F65E4u, func_088F65E4, Void, (Game &game, Ptr<Object_088F65E4> 
 // Tears down the object: its vtable becomes 0x08CCE158; the vectors at +0xE4 and +0xCC each go through 0x08BEEA84 and free their
 // storage (0x08A5BC54) when the begin is not null; the owner at +0x30 is released by 0x08B60804 (and 0x08B8542C when that answers
 // 0 or less) unless it is the shared empty one. Returns 0x0897D548(object).
-GT_FUNCTION(0x08BEF6F4u, func_08BEF6F4, Word, (Game &game, Ptr<Object_0897D5D0> object)) {
+GT_FUNCTION(0x08BEF6F4u, Class_08CCE158_destroy, Word, (Game &game, Ptr<Object_0897D5D0> object)) {
     GT_FRAME(0x20u);
     object->f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCE158);
     const Ptr<Object_089ACCA0_1> list_e4 = address_of(object->fE4);

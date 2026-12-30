@@ -71,7 +71,7 @@ u32 string_into_handle(Game &game, u32 key, u32 count, u32 list, u32 first, u32 
     call_address(game, first, {address_of(local_4), key});
     const u32 handle = local_4;
     if (handle == 0u) gt_core_null_object_check(game);
-    func_08A71E70(game, &local_0, list);
+    hStream_holder_from_2(game, &local_0, list);
     const u32 member = handle + 0x14u;
     if (member != address_of(local_0)) gt_core_holder_reset(game, member, local_0);
     gt_core_holder_destroy(game, &local_0);
@@ -136,7 +136,7 @@ u32 float_answer_into_handle(Game &game, u32 key, u32 count, u32 list, u32 handl
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (count != 1u) return 1u;
-    func_0897DB50(game, &local_0, key);
+    mTransform_holder_from(game, &local_0, key);
     const u32 handle = local_0;
     if (handle == 0u) {
                           gt_core_null_object_check(game);
@@ -276,19 +276,19 @@ GT_FUNCTION(0x0897DEDCu, MTransform_skewY, Word, (Game &game, u32, u32 key, u32 
     return float_answer_into_handle(game, key, count, list, text_08CA334C, 0x0897D80Cu);
 }
 
-GT_FUNCTION(0x0898DABCu, func_0898DABC, Word, (Game &game, u32 phase, u32 argument_value)) {
+GT_FUNCTION(0x0898DABCu, mTextBoxFace_enlist_class, Word, (Game &game, u32 phase, u32 argument_value)) {
     return register_module_once(game, phase, argument_value, data_08CF435C, text_08CA3C84, 0x4D0u, 0x0898D824u, 0x089905C0u, 0x0898D848u, data_08CF434C, 0x089909FCu, 0x0898FFC8u);
 }
 
-GT_FUNCTION(0x089944CCu, func_089944CC, Word, (Game &game, u32 phase, u32 argument_value)) {
+GT_FUNCTION(0x089944CCu, mScrollable_enlist_class, Word, (Game &game, u32 phase, u32 argument_value)) {
     return register_module(game, phase, argument_value, data_08CF4454, text_08CA4180, 0x120u, 0x0899449Cu, 0x08994F84u, 0x089944C0u, data_08CF4470, 0x08B28DCCu);
 }
 
-GT_FUNCTION(0x089A698Cu, func_089A698C, Word, (Game &game, u32 phase, u32 argument_value)) {
+GT_FUNCTION(0x089A698Cu, mRootTransition_enlist_class, Word, (Game &game, u32 phase, u32 argument_value)) {
     return register_module(game, phase, argument_value, data_08CF4978, text_08CA4F24, 0x3Cu, 0x089A6934u, 0x089A79E8u, 0x089A6958u, data_08CF4994, 0x08B28DCCu);
 }
 
-GT_FUNCTION(0x089BE978u, func_089BE978, Word, (Game &game, u32 phase, u32 argument_value)) {
+GT_FUNCTION(0x089BE978u, mMovieFace_enlist_class, Word, (Game &game, u32 phase, u32 argument_value)) {
     return register_module_once(game, phase, argument_value, data_08CF4D60, text_08CA5E74, 0x2E0u, 0x089BE804u, 0x089C0D9Cu, 0x089BE828u, data_08CF4D50, 0x089C10A8u, 0x089C067Cu);
 }
 
@@ -326,7 +326,7 @@ GT_FUNCTION(0x08A9AB10u, Array_erase, Word, (Game &game, u32, u32 key, u32 count
     return answer_into_handle(game, key, count, list, 0x08A98674u, text_08CB23CC, text_08CB2328, 0x3Cu, 0x08A9AAD4u);
 }
 
-GT_FUNCTION(0x08AAE874u, func_08AAE874, Word, (Game &game, Ptr<Object_08AAE250> self)) {
+GT_FUNCTION(0x08AAE874u, Class_08CD55E8_destroy, Word, (Game &game, Ptr<Object_08AAE250> self)) {
     GT_FRAME(0x20u);
     const u32 buffer = self->f18;
     self->f0 = methods_08CD55E8;
@@ -385,11 +385,11 @@ GT_FUNCTION(0x08B4C4D0u, func_08B4C4D0, Void, (Game &game, u32 out, float first_
     half_angle_products(game, out, first_angle, second_angle, 4u, 0u, 8u, 0xCu);
 }
 
-GT_FUNCTION(0x08C58F44u, func_08C58F44, Void, (Game &game, Ptr<Object_08C58EBC> self)) {
+GT_FUNCTION(0x08C58F44u, MoneypunctCache_destroy_and_free, Void, (Game &game, Ptr<Object_08C58EBC> self)) {
     destroy_members_then_free(game, self, methods_08CDBAB8);
 }
 
-GT_FUNCTION(0x08C590E4u, func_08C590E4, Void, (Game &game, Ptr<Object_08C5905C> self)) {
+GT_FUNCTION(0x08C590E4u, MoneypunctInternationalCache_destroy_and_free, Void, (Game &game, Ptr<Object_08C5905C> self)) {
     destroy_members_then_free(game, self, methods_08CDBAC8);
 }
 

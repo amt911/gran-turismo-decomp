@@ -275,7 +275,7 @@ GT_FUNCTION(0x08A5356Cu, func_08A5356C, Word, (Game &game, Ptr<stStructure> self
 // Sets up the object (a0): formats a text into frame +4 (0x08B85EB8), passes it to the object's virtual +0x108, drops the
 // text, stores a new weak handle at +0x38, installs three handlers and copies the pairs at 0x08C8E9C0 / 0x08C8E9B8 into
 // 0x08C1DCAC(object, 0x08CAF5B4, ...). v0 is the last call's.
-GT_FUNCTION(0x08A53D4Cu, func_08A53D4C, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A53D4Cu, stStructure_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     constexpr u32 kEmptyString = &g_08D74FD0;
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], local_8, 8u);
@@ -289,7 +289,7 @@ GT_FUNCTION(0x08A53D4Cu, func_08A53D4C, Word, (Game &game, Ptr<Object_08808D54> 
         const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (signed_of(count) <= 0) String_free_block(game, header);
     }
-    const Ptr<Object_08808D54> handle = func_08A5261C(game);
+    const Ptr<Object_08808D54> handle = stType_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);

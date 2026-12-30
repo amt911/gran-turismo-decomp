@@ -35,7 +35,7 @@ namespace gt::game {
 
 using namespace structured;
 
-GT_FUNCTION(0x089F8674u, func_089F8674, Word, (Game &game, Ptr<mFaceColorInterpolator> self)) {
+GT_FUNCTION(0x089F8674u, mFaceColorInterpolator_destroy, Word, (Game &game, Ptr<mFaceColorInterpolator> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
     self->f38 = methods_08CC7E24;
@@ -75,14 +75,14 @@ GT_FUNCTION(0x089F8A68u, func_089F8A68, Void, (Game &game)) {
     func_089F88A0(game, object);
 }
 
-GT_FUNCTION(0x089F8A88u, func_089F8A88, Word, (Game &game, Ptr<mFaceColorInterpolator> self)) {
+GT_FUNCTION(0x089F8A88u, mFaceColorInterpolator_property_map, Word, (Game &game, Ptr<mFaceColorInterpolator> self)) {
     u32 record;
     {
         GT_FRAME(0x10u);
         record = func_08C0C820(game);
     }
     const Ptr<Object_089F8A88_record> result = record;
-    if (Ptr<Object_089F8A88_record>(record)->f14 == 0u) return func_089D8EB8(game, pointer_cast<mInterpolator>(self));
+    if (Ptr<Object_089F8A88_record>(record)->f14 == 0u) return mInterpolator_property_map(game, pointer_cast<mInterpolator>(self));
     return result;
 }
 
@@ -129,10 +129,10 @@ GT_FUNCTION(0x089F9308u, func_089F9308, Void, (Game &game, Ptr<Object_089F7BD4> 
     func_089F9B74(game, pointer_cast<Object_089F9B34>(&temporary));
 }
 
-GT_FUNCTION(0x089F951Cu, func_089F951C, Word, (Game &game, Ptr<mFaceColorInterpolator> self, Ptr<Object_08835168_1> other)) {
+GT_FUNCTION(0x089F951Cu, mFaceColorInterpolator_copy_from, Word, (Game &game, Ptr<mFaceColorInterpolator> self, Ptr<Object_08835168_1> other)) {
     {
         GT_FRAME(0x10u);
-        (void)func_089D8974(game, pointer_cast<mInterpolator>(self), other);
+        (void)mInterpolator_copy_from(game, pointer_cast<mInterpolator>(self), other);
     }
     if (other == 0u || self + 0xA8u == other + 0xA8u) return other + 0xA8u;
     return func_08C0CECC(game, address_of(self->fA8), address_of(other->fA8));
@@ -168,18 +168,18 @@ GT_FUNCTION(0x089F9578u, func_089F9578, Word, (Game &game, Ptr<mFaceColorInterpo
     return self->fA8.f0;
 }
 
-GT_FUNCTION(0x089F9780u, func_089F9780, Void, (Game &game, u32 out)) {
+GT_FUNCTION(0x089F9780u, mFaceColorInterpolator_new_object, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     const Ptr<mFaceColorInterpolator> object = allocate_memory(game, 0xB8u, 0x4u);
-    func_089F967C(game, object);
+    mFaceColorInterpolator_construct(game, object);
     put(game, frame.at(0u), object);
     func_089D8A60(game, out, frame.at(0u));
 }
 
-GT_FUNCTION(0x089F97D0u, func_089F97D0, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x089F97D0u, mFaceColorInterpolator_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_089F9780(game, address_of(made));
+    mFaceColorInterpolator_new_object(game, address_of(made));
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
@@ -530,22 +530,22 @@ GT_FUNCTION(0x089FB570u, func_089FB570, Word, (Game &game, Ptr<Object_089F9B34> 
     return self;
 }
 
-GT_FUNCTION(0x089FB8D4u, func_089FB8D4, Word, (Game &game)) {
+GT_FUNCTION(0x089FB8D4u, mFBox_the_class, Word, (Game &game)) {
     return g_08CF5B5C;
 }
 
-GT_FUNCTION(0x089FB8E0u, func_089FB8E0, Word, (Game &game)) {
-    return func_089FB8D4(game);
+GT_FUNCTION(0x089FB8E0u, mFBox_holder_class, Word, (Game &game)) {
+    return mFBox_the_class(game);
 }
 
-GT_FUNCTION(0x089FB8E8u, func_089FB8E8, Word, (Game &game)) {
+GT_FUNCTION(0x089FB8E8u, mFBox_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = func_08A9212C(game);
     g_08CF5B5C = result;
     return result;
 }
 
-GT_FUNCTION(0x089FB90Cu, func_089FB90C, Word, (Game &game)) {
+GT_FUNCTION(0x089FB90Cu, mFBox_forget_class, Word, (Game &game)) {
     g_08CF5B5C = 0u;
     return ((data_08CFDB5C) & 0xFFFF0000u);
 }
@@ -561,8 +561,8 @@ GT_FUNCTION(0x089FB918u, func_089FB918, Void, (Game &game, Ptr<mScrollBox> self)
     self->f0 = kVtable79C0;
 }
 
-// func_089FB954: as func_089FB918 (base constructor func_08A0D658, then the vtables at +0x38 and +0x0).
-GT_FUNCTION(0x089FB954u, func_089FB954, Void, (Game &game, Ptr<mBox> self)) {
+// mFBox_construct: as func_089FB918 (base constructor func_08A0D658, then the vtables at +0x38 and +0x0).
+GT_FUNCTION(0x089FB954u, mFBox_construct, Void, (Game &game, Ptr<mBox> self)) {
     constexpr u32 kVtable7C18 = methods_08CC7C18;
     constexpr u32 kVtable79C0 = methods_08CC79C0;
     {

@@ -35,12 +35,12 @@ void forward_member_call(Game &game, u32 out, u32 source, u32 extra, u32 slot) {
 } // namespace
 
 // A 64-bit id of the object held at `holder`: of its name (virtual +0xC, func_08930170) when the object is of the class
-// func_08A6BF34 names, else what its virtual +0x50 gives.
+// hString_the_class names, else what its virtual +0x50 gives.
 GT_FUNCTION(0x0883B848u, func_0883B848, DoubleWord, (Game &game, Ptr<Object_0883B848> holder)) {
     GT_FRAME(0x20u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 wanted = func_08A6BF34(game);
+    const u32 wanted = hString_the_class(game);
     const bool named = gt_game_isInstanceOf(game, object, wanted) != 0u;
     const u32 held = holder->f0;
     if (held == 0u) gt_core_null_object_check(game);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A56784u, func_08A56784, Void, (Game &game, Ptr<Object_08A54104_1
 
 // Destructor of `self`: stores its table word, releases the members and the two shared texts at +0x48 and +0x44, then finishes
 // with func_08A5BB5C and returns its result.
-GT_FUNCTION(0x08A9DEE4u, func_08A9DEE4, Word, (Game &game, Ptr<Object_08A9CEFC> self)) {
+GT_FUNCTION(0x08A9DEE4u, Class_08CD48C0_destroy, Word, (Game &game, Ptr<Object_08A9CEFC> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD48C0;
     func_08A9DCB0(game, 1u);

@@ -108,7 +108,7 @@ GT_FUNCTION(0x08C5F858u, func_08C5F858, Word, (Game &game, u32, u32 fill, u32 wi
 
 // Locale-aware comparison (-1, 0, 1) of the ranges [range_begin, range_end) and [a3, t0) with the collator in a0: both are copied into
 // strings and compared one NUL-terminated piece at a time.
-GT_FUNCTION(0x08C6EE0Cu, func_08C6EE0C, Word, (Game &game, u32 collator, Ptr<u8> range_begin, u32 range_end, Ptr<u8> second_begin, u32 second_end)) {
+GT_FUNCTION(0x08C6EE0Cu, Collate_do_compare, Word, (Game &game, u32 collator, Ptr<u8> range_begin, u32 range_end, Ptr<u8> second_begin, u32 second_end)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);

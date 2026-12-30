@@ -74,7 +74,7 @@ GT_FUNCTION(0x08855990u, MCarParameter_setCarCode, Void, (Game &game, u32 output
         hand_over_018(game.rt, game.ctx, output, frame.at(0x10u));
         return;
     }
-    const u32 text_class = func_08A6BF34(game);
+    const u32 text_class = hString_the_class(game);
     u32 answer;
     if (gt_game_isInstanceOf(game, object, text_class) == 0u) {
         const u32 entry = looked_up_018(game.rt, game.ctx, frame.at(0xCu), key, text_08C9E188);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08856D40u, MCarParameter_getWeightString, Void, (Game &game, u32 o
     GT_LOCAL(u32, holder, 0xCu);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     GT_LOCAL(u32, result, 8u);
-    func_088547C4(game, &holder, key);
+    mCarParameter_holder_from(game, &holder, key);
     const Ptr<Object_0881B068> found = holder;
     if (found == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A5A90> entry = func_08854678(game, found);

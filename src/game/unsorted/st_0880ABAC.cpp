@@ -25,13 +25,13 @@ using namespace structured;
 
 // Looks up the key of *arg for `self`, checks the held object with guest::isInstanceOf, then swaps the holder to the
 // object's own pointer; returns 1 when done, 0 when the holder was empty or the type did not match.
-GT_FUNCTION(0x0880ABACu, func_0880ABAC, Word, (Game &game, u32 self, Ptr<Object_0880ABAC_1> arg)) {
+GT_FUNCTION(0x0880ABACu, mSpectatorDisplayFace_take_if_class, Word, (Game &game, u32 self, Ptr<Object_0880ABAC_1> arg)) {
     GT_FRAME(0x10u);
     const u32 handle = arg->f0;
     if (handle == 0u) {
         return 0u;
     }
-    const u32 key = func_0880AA4C(game);
+    const u32 key = mSpectatorDisplayFace_holder_class(game);
     const u32 found = gt_game_isInstanceOf(game, handle, key);
     if (found == 0u) {
         return 0u;

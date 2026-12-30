@@ -16,13 +16,13 @@ namespace gt::game {
 using namespace structured;
 
 // Forwards the object held in the global at 0x08CF47C8 to 0x089A1AFC.
-GT_FUNCTION(0x089A1CC4u, func_089A1CC4, Word, (Game &game)) {
-    return func_089A1AFC(game, g_08CF47C8);
+GT_FUNCTION(0x089A1CC4u, mScalarInterpolator_fill_class, Word, (Game &game)) {
+    return mScalarInterpolator_register_members(game, g_08CF47C8);
 }
 
 // Calls 0x089A2650 with the constants (1, 0xFFFF).
-GT_FUNCTION(0x089A26A0u, func_089A26A0, Word, (Game &game)) {
-    return func_089A2650(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x089A26A0u, mSBox_enlist_at_start, Word, (Game &game)) {
+    return mSBox_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Sets the two vtable pointers of the object (+0x38 and +0), then runs 0x08A0DD40 on it.
@@ -33,50 +33,50 @@ GT_FUNCTION(0x089A29E4u, func_089A29E4, Word, (Game &game, Ptr<mSBox> object)) {
 }
 
 // Sets the two vtable pointers of the object (+0x38 and +0), then runs 0x08A0DD40 on it.
-GT_FUNCTION(0x089A2A00u, func_089A2A00, Word, (Game &game, Ptr<mSBox> object)) {
+GT_FUNCTION(0x089A2A00u, mSBox_destroy, Word, (Game &game, Ptr<mSBox> object)) {
     object->f38 = methods_08CBAD00;
     object->f0 = methods_08CBAAA8;
     return func_08A0DD40(game, pointer_cast<mBox>(object));
 }
 
 // Forwards the object held in the global at 0x08CF4834 to 0x089A2A64.
-GT_FUNCTION(0x089A2B44u, func_089A2B44, Word, (Game &game)) {
-    return func_089A2A64(game, g_08CF4834);
+GT_FUNCTION(0x089A2B44u, mSBox_fill_class, Word, (Game &game)) {
+    return mSBox_register_members(game, g_08CF4834);
 }
 
 // Calls 0x089A2C00 with the constants (1, 0xFFFF).
-GT_FUNCTION(0x089A2FB4u, func_089A2FB4, Word, (Game &game)) {
-    return func_089A2C00(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x089A2FB4u, mRootWindow_enlist_at_start, Word, (Game &game)) {
+    return mRootWindow_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x089A2C00 with the constants (0, 0xFFFF).
-GT_FUNCTION(0x089A2FC0u, func_089A2FC0, Word, (Game &game)) {
-    return func_089A2C00(game, 0u, 0xFFFFu);
+GT_FUNCTION(0x089A2FC0u, mRootWindow_enlist_at_end, Word, (Game &game)) {
+    return mRootWindow_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Forwards the object held in the global at 0x08CF4860 to 0x089A4648.
-GT_FUNCTION(0x089A4AD8u, func_089A4AD8, Word, (Game &game)) {
-    return func_089A4648(game, g_08CF4860);
+GT_FUNCTION(0x089A4AD8u, mRootWindow_fill_class, Word, (Game &game)) {
+    return mRootWindow_register_members(game, g_08CF4860);
 }
 
 // Runs 0x08A0E050 on the object unless field +0x14 of what 0x08BF6DC0 returns is set.
-GT_FUNCTION(0x089A4C18u, func_089A4C18, Word, (Game &game, Ptr<Object_08968668> object)) {
+GT_FUNCTION(0x089A4C18u, mRootWindow_property_map, Word, (Game &game, Ptr<Object_08968668> object)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089A4C18_state> state = func_08BF6DC0(game);
         if (state->f14 != 0u) return state;
     }
-    return func_08A0E050(game, object);
+    return mBox_property_map(game, object);
 }
 
 // Calls 0x089A698C with the constants (1, 0xFFFF).
-GT_FUNCTION(0x089A6A1Cu, func_089A6A1C, Word, (Game &game)) {
-    return func_089A698C(game, 1u, 0xFFFFu);
+GT_FUNCTION(0x089A6A1Cu, mRootTransition_enlist_at_start, Word, (Game &game)) {
+    return mRootTransition_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x089A698C with the constants (0, 0xFFFF).
-GT_FUNCTION(0x089A6A28u, func_089A6A28, Word, (Game &game)) {
-    return func_089A698C(game, 0u, 0xFFFFu);
+GT_FUNCTION(0x089A6A28u, mRootTransition_enlist_at_end, Word, (Game &game)) {
+    return mRootTransition_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Stores the value (argument 1) in field +0x18 of the object, under the heap lock at 0x08CF4994.

@@ -65,7 +65,7 @@ GT_FUNCTION(0x089ADF70u, MRenderContext_getMousePosition, Word, (Game &game, u32
     GT_LOCAL(Object_089AA95C_2, second_float, 0x10u);
     GT_LOCAL(u32, entries, 0x14u);
 
-    func_089AB370(game, &prepared, source);
+    mRenderContext_holder_from(game, &prepared, source);
     const Ptr<Object_08809BB0_1> object = prepared;
     if (object == 0u) gt_core_null_object_check(game);
     func_089AA95C(game, object, &first_float, &second_float);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x089AEB0Cu, MRenderContext_shotScreen, Word, (Game &game, u32, u32 
     GT_LOCAL(u32, prepared, 4u);
     const u32 text = frame.at(8u);
 
-    func_089AB370(game, &prepared, receiver);
+    mRenderContext_holder_from(game, &prepared, receiver);
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {text, object});
@@ -156,7 +156,7 @@ GT_FUNCTION(0x089AFC78u, func_089AFC78, Void, (Game &game, Ptr<Object_08809BB0_1
     put(game, frame.at(0x18u), 0u);
     put(game, frame.at(0x1Cu), end_node);
     put(game, frame.at(0x20u), end_node);
-    key_slot = func_089B9E60(game);  // a0 is not set for this call
+    key_slot = mNodeEvent_the_class(game);  // a0 is not set for this call
     Ptr<Object_08B5F174> node = func_08BF9104(game, tree, address_of(key_slot));
     if (node == end_node || key_slot < node->f10.f0) {
         entry[0] = key_slot;
@@ -193,7 +193,7 @@ GT_FUNCTION(0x089B1D10u, MRenderContext_insertPage, Word, (Game &game, u32, u32 
     const u32 vector_end = frame.at(0x24u);
     const u32 vector_capacity = frame.at(0x28u);
 
-    func_089A354C(game, address_of(copy), address_of(source->f0));
+    mRootWindow_holder_from(game, address_of(copy), address_of(source->f0));
     const u32 list = source->f4.f0;
     put(game, vector, 0u);
     put(game, vector_end, 0u);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x089B1D10u, MRenderContext_insertPage, Word, (Game &game, u32, u32 
             const u32 items = source->f4.f0;
             if (items == 0u) gt_core_null_object_check(game);
             call_virtual(game, items, 0x84u, {address_of(item), items, index});
-            func_089A354C(game, address_of(item_copy), &item);
+            mRootWindow_holder_from(game, address_of(item_copy), &item);
             *slot = item_copy;
             gt_core_holder_destroy(game, &item_copy);
             gt_core_holder_destroy(game, &item.f0);
@@ -242,12 +242,12 @@ GT_FUNCTION(0x089B1D10u, MRenderContext_insertPage, Word, (Game &game, u32, u32 
         u32 offset = 0u;
         for (u32 next = 1u; next != count; ++next, offset += 4u, ++from) {
             const u32 base = word(game, vector);
-            func_089A354C(game, address_of(item_copy), from);
+            mRootWindow_holder_from(game, address_of(item_copy), from);
             put(game, base + offset, item_copy);
             gt_core_holder_destroy(game, &item_copy);
         }
     }
-    func_089AB370(game, &prepared, destination);
+    mRenderContext_holder_from(game, &prepared, destination);
     const Ptr<Object_08809BB0_1> target = prepared;
     if (target == 0u) gt_core_null_object_check(game);
     func_089B1CC8(game, target, copy, vector);
@@ -260,7 +260,7 @@ GT_FUNCTION(0x089B1D10u, MRenderContext_insertPage, Word, (Game &game, u32, u32 
 
 // Static initialiser shape: only for (argument 0, argument 1) == (1, 0xFFFF) it registers three static objects, the last
 // with a copy of the two words at 0x08C8C914.
-GT_FUNCTION(0x089B35BCu, func_089B35BC, Word, (Game &game, u32 initialise, u32 priority)) {
+GT_FUNCTION(0x089B35BCu, mProject_enlist_class, Word, (Game &game, u32 initialise, u32 priority)) {
     GT_FRAME(0x20u);
     if (initialise != 1u) {
         return 1u;
@@ -282,7 +282,7 @@ GT_FUNCTION(0x089B3880u, MProject_exportRootWindow, Void, (Game &game, u32, u32 
     GT_FRAME(0x20u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, owner_holder, 0u);
-    func_089B3840(game, address_of(owner_holder), receiver);
+    mProject_holder_from(game, address_of(owner_holder), receiver);
     const Ptr<Object_089B34B0> owner = owner_holder;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;
@@ -329,7 +329,7 @@ GT_FUNCTION(0x089B3DC0u, MProject_findPage, Void, (Game &game, u32 destination, 
     const u32 text = frame.at(0xCu);
     GT_LOCAL(u32, owner_holder, 0x10u);
 
-    func_089B3840(game, address_of(owner_holder), receiver);
+    mProject_holder_from(game, address_of(owner_holder), receiver);
     const Ptr<Object_089B3A9C> owner = owner_holder;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;

@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out,
     }
 
     const u32 lookup = frame.at(0x14u);
-    func_08A1D50C(game, lookup, key);
+    mSaveDataUtilPSP_holder_from(game, lookup, key);
     const Ptr<Object_08A1CB14> entry = word(game, lookup);
     if (entry == 0u) gt_core_null_object_check(game);
     const u32 catalog = func_08A1CB14(game, entry);

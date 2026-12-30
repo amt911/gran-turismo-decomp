@@ -51,7 +51,7 @@ GT_FUNCTION(0x08939008u, func_08939008, Word, (Game &game, Ptr<Object_08938E50> 
     func_08938F18(game, self);
     func_08938F50(game, self);
     frame.close();
-    return func_0893A068(game, address_of(self->fA0));
+    return Class_08CC6808_destroy(game, address_of(self->fA0));
 }
 
 // Destructor-like: sets the table of `self`, runs its base step and ends with that of the member at +0x14.

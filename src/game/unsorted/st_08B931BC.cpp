@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B9A594u, func_08B9A594, Word, (Game &game, Ptr<u32> value, u32 l
 }
 
 // Destructor: sets the class table, destroys the member at +4 through 0x0887C8E8, sets the base table and passes itself to 0x08B64654.
-GT_FUNCTION(0x08B9AE20u, func_08B9AE20, Void, (Game &game, Ptr<Object_0887CA00> object)) {
+GT_FUNCTION(0x08B9AE20u, Class_08CBFF08_destroy_and_free, Void, (Game &game, Ptr<Object_0887CA00> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CBFF08;

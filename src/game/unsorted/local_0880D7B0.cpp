@@ -101,7 +101,7 @@ void release_member_then_tail_void(Game &game, u32 self, u32 vtable, u32 offset,
 
 } // namespace
 
-GT_FUNCTION(0x0880D7B0u, func_0880D7B0, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x0880D7B0u, mPaintingBooth_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x0880D668u);
 }
 
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08858994u, func_08858994, Word, (Game &game, u32 self)) {
 }
 
 // func_08818430 with other constants:
-GT_FUNCTION(0x08869C6Cu, func_08869C6C, Void, (Game &game, Ptr<Object_08869C6C> self)) {
+GT_FUNCTION(0x08869C6Cu, Class_08CBF680_destroy_and_free, Void, (Game &game, Ptr<Object_08869C6C> self)) {
     release_member_then_tail_void(game, self, methods_08CBF680, 0x4u, 0x08B64654u);
 }
 
@@ -162,75 +162,75 @@ GT_FUNCTION(0x0887E820u, func_0887E820, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CC1090, 0x70u, 0x0886A858u);
 }
 
-GT_FUNCTION(0x08976938u, func_08976938, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x08976938u, mVScrollbar_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x089767B8u);
 }
 
-GT_FUNCTION(0x089918F4u, func_089918F4, Word, (Game &game, Ptr<u32> output, u32 input)) {
+GT_FUNCTION(0x089918F4u, mSyncTimer_take_or_empty, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x089915FCu);
 }
 
-GT_FUNCTION(0x08991CA0u, func_08991CA0, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x08991CA0u, mSequenceActor_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x08991AD8u);
 }
 
-GT_FUNCTION(0x089A276Cu, func_089A276C, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x089A276Cu, mSBox_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x089A24F0u);
 }
 
-GT_FUNCTION(0x089B4AD8u, func_089B4AD8, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x089B4AD8u, mProgressFace_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x089B4800u);
 }
 
-GT_FUNCTION(0x089B544Cu, func_089B544C, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x089B544Cu, mParallelActor_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x089B4FD0u);
 }
 
-GT_FUNCTION(0x089C593Cu, func_089C593C, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x089C593Cu, mUpdateContextPSP_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x089C413Cu);
 }
 
-GT_FUNCTION(0x089CACF4u, func_089CACF4, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x089CACF4u, mMBox_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x089CA6CCu);
 }
 
-GT_FUNCTION(0x089D4EACu, func_089D4EAC, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x089D4EACu, mLeaveEvent_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x089D4CDCu);
 }
 
-GT_FUNCTION(0x089D5184u, func_089D5184, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x089D5184u, mKeyReleaseEvent_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x089D5034u);
 }
 
-GT_FUNCTION(0x089D8A8Cu, func_089D8A8C, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x089D8A8Cu, mInterpolator_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x089D8380u);
 }
 
-GT_FUNCTION(0x089ED64Cu, func_089ED64C, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x089ED64Cu, mHBox_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x089ED4CCu);
 }
 
-GT_FUNCTION(0x089FC524u, func_089FC524, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x089FC524u, mFBox_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x089FB8E0u);
 }
 
-GT_FUNCTION(0x089FE18Cu, func_089FE18C, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x089FE18Cu, mEnterEvent_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x089FDFBCu);
 }
 
-GT_FUNCTION(0x089FEFDCu, func_089FEFDC, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x089FEFDCu, mCrossingEvent_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x089FEE38u);
 }
 
-GT_FUNCTION(0x08A036E0u, func_08A036E0, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x08A036E0u, mComponent_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x08A03568u);
 }
 
-GT_FUNCTION(0x08A0C1ECu, func_08A0C1EC, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x08A0C1ECu, mButtonReleaseEvent_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x08A0C09Cu);
 }
 
-GT_FUNCTION(0x08A0C648u, func_08A0C648, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x08A0C648u, mButtonPressEvent_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x08A0C4F8u);
 }
 
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08A1D5F8u, func_08A1D5F8, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CD0A28, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08A2A238u, func_08A2A238, Word, (Game &game, Ptr<u32> output, u32 input)) {
+GT_FUNCTION(0x08A2A238u, mGameObjectManager_take_or_empty, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08A2A14Cu);
 }
 
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08A2D4E0u, func_08A2D4E0, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CBE6A0, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08A3171Cu, func_08A3171C, Word, (Game &game, Ptr<u32> output, u32 input)) {
+GT_FUNCTION(0x08A3171Cu, mHttp3_take_or_empty, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08A315FCu);
 }
 
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08A31958u, func_08A31958, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CD14C0, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08A376D0u, func_08A376D0, Word, (Game &game, Ptr<u32> output, u32 input)) {
+GT_FUNCTION(0x08A376D0u, mRecorder_take_or_empty, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08A3762Cu);
 }
 
@@ -266,39 +266,39 @@ GT_FUNCTION(0x08A37868u, func_08A37868, Word, (Game &game, u32 self)) {
     return release_member_then_tail(game, self, methods_08CD17F0, 0x14u, 0x08A780B0u);
 }
 
-GT_FUNCTION(0x08A43DFCu, func_08A43DFC, Word, (Game &game, Ptr<u32> output, u32 input)) {
+GT_FUNCTION(0x08A43DFCu, mCipher_take_or_empty, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08A43C9Cu);
 }
 
-GT_FUNCTION(0x08A51D94u, func_08A51D94, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x08A51D94u, stULong_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x08A51C94u);
 }
 
-GT_FUNCTION(0x08A5926Cu, func_08A5926C, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x08A5926Cu, stLong_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x08A5916Cu);
 }
 
-GT_FUNCTION(0x08A7AF84u, func_08A7AF84, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x08A7AF84u, hModuleVariable_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x08A7AD98u);
 }
 
-GT_FUNCTION(0x08A84644u, func_08A84644, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x08A84644u, hLocalVariable_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x08A844D0u);
 }
 
-GT_FUNCTION(0x08AABBE0u, func_08AABBE0, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x08AABBE0u, stUShort_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x08AABAE0u);
 }
 
-GT_FUNCTION(0x08AAC0A8u, func_08AAC0A8, Word, (Game &game, u32 output, u32 input)) {
+GT_FUNCTION(0x08AAC0A8u, stUByte_take_or_empty, Word, (Game &game, u32 output, u32 input)) {
     return convert_string(game, output, input, 0x08AABFA8u);
 }
 
-GT_FUNCTION(0x08AAF588u, func_08AAF588, Word, (Game &game, Ptr<u32> output, u32 input)) {
+GT_FUNCTION(0x08AAF588u, hVoid_take_or_empty, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08AAF4BCu);
 }
 
-GT_FUNCTION(0x08AB4C40u, func_08AB4C40, Word, (Game &game, Ptr<u32> output, u32 input)) {
+GT_FUNCTION(0x08AB4C40u, hNumeric_take_or_empty, Word, (Game &game, Ptr<u32> output, u32 input)) {
     return convert_string(game, output, input, 0x08AB4A50u);
 }
 

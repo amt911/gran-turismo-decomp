@@ -204,7 +204,7 @@ GT_FUNCTION(0x088A3BD0u, func_088A3BD0, Void, (Game &game, Ptr<Object_088A3BD0> 
 
 // Destructor of self: frees the two buffers at +0x338 and +0x32C, releases the listener at +0x274, destroys the two arrays
 // of four members and leaves the base vtables behind.
-GT_FUNCTION(0x088A5160u, func_088A5160, Word, (Game &game, Ptr<Object_088A3654> self)) {
+GT_FUNCTION(0x088A5160u, Class_08CC29A8_destroy, Word, (Game &game, Ptr<Object_088A3654> self)) {
     GT_FRAME(0x30u);
     self->f0[0u] = methods_08CC29A8;
     func_088A3750(game, self);

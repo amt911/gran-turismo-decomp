@@ -145,7 +145,7 @@ GT_FUNCTION(0x0881FEF4u, func_0881FEF4, Void, (Game &game, u32, u32 mode, Ptr<Ob
     if (word(game, frame.at(0x48u)) != 0u) {
         func_08A40C14(game, &local_1C, &g_08CF6ED8);
     } else {
-        func_08A32A94(game, &local_38);
+        mXml_new_object(game, &local_38);
         const Ptr<Object_08A32350> scene = local_38;
         if (scene == 0u) gt_core_null_object_check(game);
         const u32 pair_value = word(game, frame.at(0x68u));
@@ -162,7 +162,7 @@ GT_FUNCTION(0x0881FEF4u, func_0881FEF4, Void, (Game &game, u32, u32 mode, Ptr<Ob
     const Ptr<Object_0881FEF4_first> first = local_1C;
     if (first == 0u) gt_core_null_object_check(game);
     call_pointer(game, first->f0->f70, {address_of(local_10), first, address_of(local_20)});
-    func_08A40CF8(game, &local_24.f0, address_of(local_10));
+    mDomNodeList_holder_from(game, &local_24.f0, address_of(local_10));
     gt_core_holder_destroy(game, &local_10);
     const Ptr<Object_08A40BF8> counted = local_24.f0;
     if (counted == 0u) gt_core_null_object_check(game);
@@ -172,7 +172,7 @@ GT_FUNCTION(0x0881FEF4u, func_0881FEF4, Void, (Game &game, u32, u32 mode, Ptr<Ob
     const Ptr<Object_0881FEF4_third> third = local_28.f0;
     if (third == 0u) gt_core_null_object_check(game);
     call_pointer(game, third->f0->f70, {address_of(local_8), third, address_of(local_2C)});
-    func_08A40CF8(game, &local_C, address_of(local_8));
+    mDomNodeList_holder_from(game, &local_C, address_of(local_8));
     gt_core_holder_reset(game, &local_24, local_C);
     gt_core_holder_destroy(game, &local_C);
     gt_core_holder_destroy(game, &local_8);

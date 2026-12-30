@@ -49,7 +49,7 @@ using namespace st_08A6B418;
 
 // Destructor of an object: installs vtable 0x08CD2338, runs 0x08A6AFBC, unlinks the node at self+0x1C (through
 // 0x08B60804 / 0x08B8542C unless it is the list head 0x08D74FD0), then 0x08A72308(self) and frees self (0x24 bytes).
-GT_FUNCTION(0x08A6B418u, func_08A6B418, Void, (Game &game, Ptr<hStringStream> self)) {
+GT_FUNCTION(0x08A6B418u, hStringStream_destroy_and_free, Void, (Game &game, Ptr<hStringStream> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD2338;
     func_08A6AFBC(game, self);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A6BE64u, func_08A6BE64, Word, (Game &game, Ptr<Object_08A6BE64> 
 
 // When a2 is zero: builds a handle (0x08A6C410), an integer object from 0x08A6BFCC(handle) and moves it into self
 // (a0) unless it is the temporary; releases both. Nothing when a2 is not zero.
-GT_FUNCTION(0x08A6C620u, func_08A6C620, Void, (Game &game, u32 self, Ptr<u32> source, u32 flag)) {
+GT_FUNCTION(0x08A6C620u, hString_size, Void, (Game &game, u32 self, Ptr<u32> source, u32 flag)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, handle_holder, 0u);
     GT_LOCAL(u32, object_holder, 4u);
@@ -118,13 +118,13 @@ GT_FUNCTION(0x08A6DE64u, func_08A6DE64, Word, (Game &game, u32, Ptr<u32> handle_
 
 // Two-mode assignment into a holder's +0x14 slot: mode 0 releases the target (a0) and resets it from the holder found by
 // 0x08A70338(a1); mode 1 copies `value` (a3) into the holder and assigns it; other modes return 1.
-GT_FUNCTION(0x08A7051Cu, func_08A7051C, Word, (Game &game, u32 target, u32 name, u32 mode, u32 value)) {
+GT_FUNCTION(0x08A7051Cu, hStreamWriter_stream, Word, (Game &game, u32 target, u32 name, u32 mode, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
     if (mode == 0u) {
         GT_LOCAL(u32, target_holder, 8u);
-        func_08A70338(game, &target_holder, name);
+        hStreamWriter_holder_from(game, &target_holder, name);
         const Ptr<Object_08A7051C_holder> holder = target_holder;
         if (holder == 0u) gt_core_null_object_check(game);
         if (target != holder + 0x14u) gt_core_holder_reset(game, target, holder->f14);
@@ -133,10 +133,10 @@ GT_FUNCTION(0x08A7051Cu, func_08A7051C, Word, (Game &game, u32 target, u32 name,
     if (mode != 1u) {
         return 1u;
     }
-    func_08A70338(game, &temporary, name);
+    hStreamWriter_holder_from(game, &temporary, name);
     const u32 holder = temporary;
     if (holder == 0u) gt_core_null_object_check(game);
-    func_08A71E70(game, &local_0, value);
+    hStream_holder_from_2(game, &local_0, value);
     if (holder + 0x14u != address_of(local_0)) gt_core_holder_reset(game, holder + 0x14u, local_0);
     gt_core_holder_destroy(game, &local_0);
     return gt_core_holder_destroy(game, &temporary);
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08A7051Cu, func_08A7051C, Word, (Game &game, u32 target, u32 name,
 
 // Destructor of an object: sets vtable 0x08CCD860, unlinks the node at self+0x18 (0x08B60804 / 0x08B8542C unless the
 // list head), destroys self+0x14, runs 0x08A780B0(self) and frees self (0x1C bytes).
-GT_FUNCTION(0x08A70940u, func_08A70940, Void, (Game &game, Ptr<hStreamWriter> self)) {
+GT_FUNCTION(0x08A70940u, hStreamWriter_destroy_and_free, Void, (Game &game, Ptr<hStreamWriter> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CCD860;
     const u32 link = self->f18;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A70940u, func_08A70940, Void, (Game &game, Ptr<hStreamWriter> se
 
 // Sets vtable 0x08CCD860, unlinks the node at self+0x18 (unless the list head 0x08D74FD0), destroys self+0x14 and runs
 // 0x08A780B0(self).
-GT_FUNCTION(0x08A709CCu, func_08A709CC, Word, (Game &game, Ptr<hStreamWriter> self)) {
+GT_FUNCTION(0x08A709CCu, hStreamWriter_destroy, Word, (Game &game, Ptr<hStreamWriter> self)) {
     GT_FRAME(0x20u);
     const u32 link = self->f18;
     const u32 node = link - 0xCu;
@@ -191,13 +191,13 @@ GT_FUNCTION(0x08A71214u, func_08A71214, Word, (Game &game, Ptr<Object_08A71214> 
 
 // Two-mode assignment like 08A7051C but with holder lookup 0x08A70F28 and assert name 0x08CB0A14: mode 0 releases the
 // target (a0) and resets it, mode 1 copies `value` (a3) into the holder and assigns it; other modes return 1.
-GT_FUNCTION(0x08A71294u, func_08A71294, Word, (Game &game, u32 target, u32 name, u32 mode, u32 value)) {
+GT_FUNCTION(0x08A71294u, hStreamReader_stream, Word, (Game &game, u32 target, u32 name, u32 mode, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
     if (mode == 0u) {
         GT_LOCAL(u32, target_holder, 8u);
-        func_08A70F28(game, &target_holder, name);
+        hStreamReader_holder_from_2(game, &target_holder, name);
         const Ptr<Object_08A71294_holder> holder = target_holder;
         if (holder == 0u) gt_core_null_object_check(game);
         if (target != holder + 0x14u) gt_core_holder_reset(game, target, holder->f14);
@@ -206,10 +206,10 @@ GT_FUNCTION(0x08A71294u, func_08A71294, Word, (Game &game, u32 target, u32 name,
     if (mode != 1u) {
         return 1u;
     }
-    func_08A70F28(game, &temporary, name);
+    hStreamReader_holder_from_2(game, &temporary, name);
     const u32 holder = temporary;
     if (holder == 0u) gt_core_null_object_check(game);
-    func_08A71E70(game, &local_0, value);
+    hStream_holder_from_2(game, &local_0, value);
     if (holder + 0x14u != address_of(local_0)) gt_core_holder_reset(game, holder + 0x14u, local_0);
     gt_core_holder_destroy(game, &local_0);
     return gt_core_holder_destroy(game, &temporary);
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08A71294u, func_08A71294, Word, (Game &game, u32 target, u32 name,
 
 // Destructor of an object: sets vtable 0x08CCD748, calls 0x08C249F8(word at self+0x18, word at self+0x1C, sp), frees
 // the array at self+0x18 when set, destroys self+0x14, runs 0x08A780B0(self) and frees self (0x24 bytes).
-GT_FUNCTION(0x08A7161Cu, func_08A7161C, Void, (Game &game, Ptr<hStreamReader> self)) {
+GT_FUNCTION(0x08A7161Cu, hStreamReader_destroy_and_free, Void, (Game &game, Ptr<hStreamReader> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CCD748;
     func_08C249F8(game, self->f18, self->f1C);

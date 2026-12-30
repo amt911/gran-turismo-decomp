@@ -74,7 +74,7 @@ GT_FUNCTION(0x0881CAECu, func_0881CAEC, Word, (Game &game, Ptr<Object_0881CAEC> 
 }
 
 // Constructor of the object in argument 0 (argument 1 goes on to the base): vtable, zeroed 0x448-byte record, shared entry.
-GT_FUNCTION(0x0881CBE8u, func_0881CBE8, Void, (Game &game, Ptr<Object_0881CAEC> object)) {
+GT_FUNCTION(0x0881CBE8u, mCarCollection_construct, Void, (Game &game, Ptr<Object_0881CAEC> object)) {
     construct_record_owner_004(game, object);
 }
 
@@ -84,7 +84,7 @@ GT_FUNCTION(0x0881CDC4u, MCarCollection_addCar, Void, (Game &game, u32 out, u32 
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, temporary, 8u);
-    func_0881BD98(game, &temporary, owner_holder);
+    mCarCollection_holder_from(game, &temporary, owner_holder);
     const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> owner = func_0881B068(game, object);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x0881CEF4u, MCarCollection_removeCar, Void, (Game &game, u32 out, u
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, temporary, 8u);
-    func_0881BD98(game, &temporary, owner_holder);
+    mCarCollection_holder_from(game, &temporary, owner_holder);
     const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> owner = func_0881B068(game, object);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x0881D004u, MCarCollection_rideCar, Void, (Game &game, u32 out, u32
     GT_FRAME(0x40u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, temporary, 0xCu);
-    func_0881BD98(game, &temporary, owner_holder);
+    mCarCollection_holder_from(game, &temporary, owner_holder);
     const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A774> owner = func_0881B068(game, object);

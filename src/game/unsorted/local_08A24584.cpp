@@ -73,13 +73,13 @@ GT_FUNCTION(0x08A24584u, func_08A24584, Void, (Game &game, u32 self, u32 table))
     put(game, frame.at(0x50u), 0u);
     u32 pass = 0u;
     do {
-        func_08A98A70(game, outer);
+        hArray_new_object(game, outer);
         if (s32_at(game, table + 0xCu) > 0) {
             const u32 empty = g_08CB606C;
             s32 index = 0;
             do {
                 const Ptr<Object_08A24584_record> record = word(game, table + 0x10u) + (static_cast<u32>(index) << 4);
-                func_08A813F4(game, inner);
+                hMap_new_object(game, inner);
                 send_record_field(game, frame, inner, empty, text_08CAAE4C, 0x40u, 0x44u, 0x3Cu, 9u, record, false);
                 send_record_field(game, frame, inner, empty, text_08CAAE58, 0x34u, 0x38u, 0x30u, 8u, record + 2u, false);
                 send_record_field(game, frame, inner, empty, text_08CAAE60, 0x28u, 0x2Cu, 0x24u, 7u, record + 4u, false);

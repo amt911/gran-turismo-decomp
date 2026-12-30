@@ -30,7 +30,7 @@ void to_symbol(Game &game, u32 object, u32 out) { call_virtual(game, object, kTo
 GT_FUNCTION(0x08A7D3CCu, Module_clearStatic, Void, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
-    func_08A7C3A4(game, &holder, source);
+    hModule_holder_from(game, &holder, source);
     const Ptr<Object_089675A0> module = holder;
     check_object(game, module);
     func_08A7D24C(game, module);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A7E2B0u, Module_removeStatic, Void, (Game &game, u32, u32 source
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, holder, 4u);
-    func_08A7C3A4(game, &holder, source);
+    hModule_holder_from(game, &holder, source);
     if (argc == 1u) {
         const Ptr<Object_08808D54> module = holder;
         check_object(game, module);
@@ -60,12 +60,12 @@ GT_FUNCTION(0x08A7CEC8u, Module_defineModule, Void, (Game &game, u32, u32 source
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, holder, 0xCu);
-    func_08A7C3A4(game, &holder, source);
+    hModule_holder_from(game, &holder, source);
     if (argc == 1u) {
         const Ptr<Object_08808D54> module = holder;
         check_object(game, module);
         GT_LOCAL(Object_08A7CE50_1, other, 8u);
-        func_08A7C3A4(game, pointer_cast<u32>(&other), argv);
+        hModule_holder_from(game, pointer_cast<u32>(&other), argv);
         func_08A7CE50(game, module, &other);
         destroy(game, address_of(other));
     } else if (argc == 2u) {
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A7CEC8u, Module_defineModule, Void, (Game &game, u32, u32 source
         check_object(game, object);
         GT_LOCAL(u32, symbol, 4u);
         to_symbol(game, object, address_of(symbol));
-        func_08A7C3A4(game, &local_0, argv + 4u);
+        hModule_holder_from(game, &local_0, argv + 4u);
         func_08A7CBA8(game, module, address_of(symbol), address_of(local_0));
         destroy(game, address_of(local_0));
         (void)call_address(game, Symbol_release_address, {address_of(symbol)});
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A7CEC8u, Module_defineModule, Void, (Game &game, u32, u32 source
 GT_FUNCTION(0x08A7CFE8u, Module_defineAttribute, Void, (Game &game, u32, u32 source, u32 argc, Ptr<Object_08A7CFE8_3> argv)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, holder, 0x10u);
-    func_08A7C3A4(game, &holder, source);
+    hModule_holder_from(game, &holder, source);
     if (argc == 1u) {
         const Ptr<Object_08808D54> module = holder;
         check_object(game, module);

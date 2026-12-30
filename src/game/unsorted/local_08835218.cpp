@@ -21,7 +21,7 @@ namespace gt::game {
 using namespace structured;
 
 // Updates the fade of an effect and answers whether it has finished.
-GT_FUNCTION(0x08835218u, func_08835218, Word, (Game &game, Ptr<mRaceFadeActor> effect)) {
+GT_FUNCTION(0x08835218u, mRaceFadeActor_advance, Word, (Game &game, Ptr<mRaceFadeActor> effect)) {
     GT_FRAME(0x20u);
     if ((effect->f60 & 0x40000u) == 0u) return 1u;
     const Ptr<Object_0881B068> source = effect->f7C;

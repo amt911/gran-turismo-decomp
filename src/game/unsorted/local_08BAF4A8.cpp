@@ -44,23 +44,23 @@ u32 release_held_members(Game &game, u32 object, u32 first_vtable) {
 // 0x08BAF4A8 (a0 = the object; v0 = 0x08CC3000): the object's destructor. Its vtable word becomes 0x08CC2FE0, the object held at +0x2C is dropped
 // (a lock-free decrement of its count at +4; at zero its virtual +8, then when its count at +8 reaches zero too, its virtual +0xC), the one at +0x24
 // (count at +8) runs its virtual +0xC, and the vtable word becomes 0x08CC3000.
-GT_FUNCTION(0x08BAF4A8u, func_08BAF4A8, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BAF4A8u, Class_08CC2FE0_destroy, Word, (Game &game, u32 object)) {
     return release_held_members(game, object, methods_08CC2FE0);
 }
 
-GT_FUNCTION(0x08BC03C8u, func_08BC03C8, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BC03C8u, Class_08CC5220_destroy, Word, (Game &game, u32 object)) {
     return release_held_members(game, object, methods_08CC5220);
 }
 
-GT_FUNCTION(0x08BD0230u, func_08BD0230, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BD0230u, Class_08CC53C0_destroy, Word, (Game &game, u32 object)) {
     return release_held_members(game, object, methods_08CC53C0);
 }
 
-GT_FUNCTION(0x08BD3B5Cu, func_08BD3B5C, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BD3B5Cu, Class_08CC5550_destroy, Word, (Game &game, u32 object)) {
     return release_held_members(game, object, methods_08CC5550);
 }
 
-GT_FUNCTION(0x08BD6CA4u, func_08BD6CA4, Word, (Game &game, Ptr<Object_08BAEC24> object)) {
+GT_FUNCTION(0x08BD6CA4u, Class_08CC55A8_destroy, Word, (Game &game, Ptr<Object_08BAEC24> object)) {
     return release_held_members(game, object, methods_08CC55A8);
 }
 
@@ -68,15 +68,15 @@ GT_FUNCTION(0x08BD6D84u, func_08BD6D84, Word, (Game &game, Ptr<Object_08BD0B30> 
     return release_held_members(game, object, methods_08CC55A8);
 }
 
-GT_FUNCTION(0x08BD72A8u, func_08BD72A8, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BD72A8u, Class_08CC5628_destroy, Word, (Game &game, u32 object)) {
     return release_held_members(game, object, methods_08CC5628);
 }
 
-GT_FUNCTION(0x08BE0CF8u, func_08BE0CF8, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BE0CF8u, Class_08CC6888_destroy, Word, (Game &game, u32 object)) {
     return release_held_members(game, object, methods_08CC6888);
 }
 
-GT_FUNCTION(0x08BE12FCu, func_08BE12FC, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08BE12FCu, Class_08CC68F0_destroy, Word, (Game &game, u32 object)) {
     return release_held_members(game, object, methods_08CC68F0);
 }
 

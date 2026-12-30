@@ -32,7 +32,7 @@ public:
     void begin(u32 symbol_slot, u32 symbol, u32 size, u32 object_slot) {
         Symbol_from_text(game_, at(symbol_slot), symbol);
         const u32 object = allocate_memory(game_, 0x5Cu, 4u);
-        func_08A54F3C(game_, object, at(symbol_slot), size);
+        stStructure_construct(game_, object, at(symbol_slot), size);
         put(game_, at(object_slot), object);
         Holder_copy_6(game_, handle_slot_, at(object_slot));
         Symbol_release(game_, at(symbol_slot));
@@ -53,7 +53,7 @@ public:
     }
     void box(u32 inner_slot, u32 n, u32 object_slot, u32 holder_slot) {
         const u32 object = allocate_memory(game_, 0x44u, 4u);
-        func_08A5B70C(game_, object, at(inner_slot), n);
+        stArray_construct(game_, object, at(inner_slot), n);
         put(game_, at(object_slot), object);
         hold(holder_slot, object_slot);
     }
@@ -89,7 +89,7 @@ private:
 
 } // namespace
 
-// func_08822920(holder): defines a script class (symbol 0x08C997C0; a 0x5C-byte object built by func_08A54F3C(object, symbol, 0x26D0),
+// func_08822920(holder): defines a script class (symbol 0x08C997C0; a 0x5C-byte object built by stStructure_construct(object, symbol, 0x26D0),
 // held at frame +0x1D0) with 25 attributes through func_08A535A4 (report 0x08C9971C for an empty class), as func_08822920 does;
 // then func_08A7CE50(*holder, &class) (report 0x08C99738), the class kept at 0x08CE2B14 and its handle released.
 GT_FUNCTION(0x08822920u, func_08822920, Void, (Game &game, u32 holder)) {
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08822920u, func_08822920, Void, (Game &game, u32 holder)) {
     builder.finish(word(game, word(game, frame.at(0x1E0u))), &g_08CE2B14);
 }
 
-// func_08828D74(holder): defines a script class (symbol 0x08C9A214; a 0x5C-byte object built by func_08A54F3C(object, symbol, 0x1C),
+// func_08828D74(holder): defines a script class (symbol 0x08C9A214; a 0x5C-byte object built by stStructure_construct(object, symbol, 0x1C),
 // held at frame +0x78) with 7 attributes through func_08A535A4 (report 0x08C9A1A8 for an empty class), as func_08822920 does;
 // then func_08A7CE50(*holder, &class) (report 0x08C9A28C), the class kept at 0x08CE2B3C and its handle released.
 GT_FUNCTION(0x08828D74u, func_08828D74, Void, (Game &game, Ptr<u32> holder)) {
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08828D74u, func_08828D74, Void, (Game &game, Ptr<u32> holder)) {
     builder.finish(*holder, &g_08CE2B3C);
 }
 
-// func_08834670(holder): defines a script class (symbol 0x08C9B490; a 0x5C-byte object built by func_08A54F3C(object, symbol, 0x8),
+// func_08834670(holder): defines a script class (symbol 0x08C9B490; a 0x5C-byte object built by stStructure_construct(object, symbol, 0x8),
 // held at frame +0x58) with 5 attributes through func_08A535A4 (report 0x08C9B1D4 for an empty class), as func_08822920 does;
 // then func_08A7CE50(*holder, &class) (report 0x08C9B4F8), the class kept at 0x08CE2B90 and its handle released.
 GT_FUNCTION(0x08834670u, func_08834670, Void, (Game &game, Ptr<u32> holder)) {
@@ -235,7 +235,7 @@ GT_FUNCTION(0x08834670u, func_08834670, Void, (Game &game, Ptr<u32> holder)) {
     builder.finish(*holder, &g_08CE2B90);
 }
 
-// func_08834A8C(holder): defines a script class (symbol 0x08C9B500; a 0x5C-byte object built by func_08A54F3C(object, symbol, 0x18),
+// func_08834A8C(holder): defines a script class (symbol 0x08C9B500; a 0x5C-byte object built by stStructure_construct(object, symbol, 0x18),
 // held at frame +0x88) with 8 attributes through func_08A535A4 (report 0x08C9B1D4 for an empty class), as func_08822920 does;
 // then func_08A7CE50(*holder, &class) (report 0x08C9B4F8), the class kept at 0x08CE2B8C and its handle released.
 GT_FUNCTION(0x08834A8Cu, func_08834A8C, Void, (Game &game, u32 holder)) {

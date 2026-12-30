@@ -228,7 +228,7 @@ GT_FUNCTION(0x088B260Cu, func_088B260C, Word, (Game &game, Ptr<Object_088B16E0> 
 
 // Destructor of the object a0: frees its four buffers, destroys the array of 0x400-byte elements at +0x2DC from the last to the
 // first (element count in the word before it), destroys the base at +4 and leaves the base vtable.
-GT_FUNCTION(0x088B32FCu, func_088B32FC, Word, (Game &game, Ptr<Object_088B16E0> object)) {
+GT_FUNCTION(0x088B32FCu, Class_08CC30A0_destroy, Word, (Game &game, Ptr<Object_088B16E0> object)) {
     GT_FRAME(0x20u);
     Ptr<Object_08BB0C98_1> buffer = object->f310.f8.f0;
     object->f0 = pointer_cast<Object_088B3DE8_table>(methods_08CC30A0);

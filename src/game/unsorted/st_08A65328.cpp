@@ -156,12 +156,12 @@ GT_FUNCTION(0x08A68E00u, func_08A68E00, Void, (Game &game, Ptr<Object_08A68D78> 
 }
 
 // Copies source into out via 0x08A7026C(out, 0x08CF6ED8), then tail-calls 0x08A68EA8(out, source).
-GT_FUNCTION(0x08A68F54u, func_08A68F54, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A68F54u, hTextWriter_holder_from, Void, (Game &game, u32 out, u32 source)) {
     {
         GT_FRAME(0x10u);
         func_08A7026C(game, out, &g_08CF6ED8);
     }
-    func_08A68EA8(game, out, source);
+    hTextWriter_take_or_empty(game, out, source);
 }
 
 } // namespace gt::game

@@ -126,7 +126,7 @@ GT_FUNCTION(0x08A92A9Cu, func_08A92A9C, Void, (Game &game, Ptr<Object_089675A0> 
 
 // Formats the text on the frame, calls the object's virtual +0x108(object, text), releases the text, replaces the handle at
 // object + 0x38 with a newly obtained one and registers the handler callbacks.
-GT_FUNCTION(0x08A92DF8u, func_08A92DF8, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A92DF8u, hClass_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(0x4u);
     const u32 virtual_call = object->f0->f108;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08A92DF8u, func_08A92DF8, Word, (Game &game, Ptr<Object_08808D54> 
         const u32 count = exchange_and_add(game, data - 0x4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) String_free_block(game, header);
     }
-    const Ptr<Object_08808D54> handle = func_08A7BC7C(game);
+    const Ptr<Object_08808D54> handle = hModule_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08A92DF8u, func_08A92DF8, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Initializes the object: 0x08A719F0(self), vtable 0x08CD3B28, 0x08A76AA0(self + 0x1C), 0x08A94CE8(self + 0x20),
 // word(self + 0x24) = 0, then tail-calls 0x08A93DD4(self).
-GT_FUNCTION(0x08A9402Cu, func_08A9402C, Void, (Game &game, Ptr<hByteStream> self)) {
+GT_FUNCTION(0x08A9402Cu, hByteStream_construct_2, Void, (Game &game, Ptr<hByteStream> self)) {
     {
         GT_FRAME(0x10u);
         func_08A719F0(game, pointer_cast<Object_08A719F0>(self));
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08A9402Cu, func_08A9402C, Void, (Game &game, Ptr<hByteStream> self
 }
 
 // Stores vtable 0x08CD3B28 at self, calls 0x08A93704(self), releases self + 0x20 and self + 0x1C and tail-calls 0x08A72308.
-GT_FUNCTION(0x08A942A0u, func_08A942A0, Word, (Game &game, Ptr<hByteStream> self)) {
+GT_FUNCTION(0x08A942A0u, hByteStream_destroy, Word, (Game &game, Ptr<hByteStream> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08A93698_0>(methods_08CD3B28);
@@ -178,7 +178,7 @@ GT_FUNCTION(0x08A942A0u, func_08A942A0, Word, (Game &game, Ptr<hByteStream> self
 }
 
 // Builds a temporary integer from the byte at word(object + 0x14) + index, appends it to self and destroys the temporary; answers self.
-GT_FUNCTION(0x08A948DCu, func_08A948DC, Word, (Game &game, Ptr<hByteData> self, Ptr<Object_08A948DC_1> object, u32 index)) {
+GT_FUNCTION(0x08A948DCu, hByteData_get_element, Word, (Game &game, Ptr<hByteData> self, Ptr<Object_08A948DC_1> object, u32 index)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<u8> entry = object->f14 + index;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08A94BE8u, func_08A94BE8, Word, (Game &game, Ptr<hByteData> self, 
 // Stores the sentinel table 0x08D74FD0 + 0xC at self. When word(source_object + 0x1C) is set, 0x08C00AD4 builds an object (from source_object + 0x14
 // and that word), 0x08B35F60 / 0x08B8A4C0 work on self and it, and the node at slot - 0xC is released unless it is the sentinel.
 // Answers self.
-GT_FUNCTION(0x08A95718u, func_08A95718, Word, (Game &game, Ptr<hByteData> value, Ptr<Object_08A95718_1> source_object)) {
+GT_FUNCTION(0x08A95718u, hByteData_to_string, Word, (Game &game, Ptr<hByteData> value, Ptr<Object_08A95718_1> source_object)) {
     {
         GT_FRAME(0x20u);
         const Ptr<hByteData> self = value;

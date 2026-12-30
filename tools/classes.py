@@ -95,24 +95,45 @@ class Program:
         return ((self.word(address) & 0xFFFF) << 16) + self.segments.get(address, 0)
 
     def calls(self, function: int) -> Iterator[tuple[int, dict[int, int]]]:
-        """The functions that this one calls or goes on in, with the registers whose value its code says, read from top to bottom."""
+        """The functions that this one calls or goes on in, with the registers whose value its code says, read from top to bottom.
+
+        A register is forgotten when something else may have written it: another instruction, a call, or another way to the same place."""
         known = {0: 0}
+        end = function + self.functions[function]
+        met = {address + 4 + 4 * _signed(word) for address in range(function, end, 4) if _branches(word := self.word(address))}
 
         def step(address: int) -> None:
             word = self.word(address)
             operation, source, target = word >> 26, word >> 21 & 31, word >> 16 & 31
+            value = None
             if operation == _LUI:
-                known[target] = self.upper(address)
+                value = self.upper(address)
             elif operation == _ADDIU and source in known:
-                known[target] = known[source] + _signed(word)
-            elif operation in (_ADDIU, _LW):
+                value = known[source] + _signed(word)
+            elif operation == 0 and word & 63 in (0x21, 0x25) and 0 in (source, target):  # move
+                value, target = known.get(source or target), word >> 11 & 31
+            elif operation in (0, 28, 31):
+                target = word >> 11 & 31 or target
+            elif not (8 <= operation < 16 or 32 <= operation < 40 or operation in (16, 17, 18)):
+                return  # writes no register of these
+            if target:
                 known.pop(target, None)
+                if value is not None:
+                    known[target] = value
 
-        for address in range(function, function + self.functions[function], 4):
+        done = False
+        for address in range(function, end, 4):
+            if done:
+                done = False
+                continue
+            if address in met:
+                known = {0: 0}
             operation = self.word(address) >> 26
             if operation in (_J, _JAL):
                 step(address + 4)  # the instruction after a jump runs before it
+                done = True
                 yield self.target(self.word(address)), dict(known)
+                known = {register: value for register, value in known.items() if register == 0 or 16 <= register < 24 or register == 30}
             else:
                 step(address)
 
@@ -127,6 +148,11 @@ class Program:
             else:
                 break
         return None
+
+
+def _branches(word: int) -> bool:
+    operation = word >> 26
+    return operation in (1, 4, 5, 6, 7, 20, 21, 22, 23) or operation in (17, 18) and word >> 21 & 31 == 8
 
 
 def _signed(word: int) -> int:

@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A21A04u, MSoundEffect_getEffectCodeList, Word, (Game &game, u32 
 }
 
 // Deletes a script value with members at +0x18, +0xC and +0x8.
-GT_FUNCTION(0x08A654E4u, func_08A654E4, Void, (Game &game, Ptr<Object_08A62518> object)) {
+GT_FUNCTION(0x08A654E4u, Class_08CD29A8_destroy_and_free, Void, (Game &game, Ptr<Object_08A62518> object)) {
     delete_value28(game, object, methods_08CD29A8, [&] {
         gt_core_holder_destroy(game, address_of(object->f18));
         func_08A75A88(game, object + 0xCu);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A654E4u, func_08A654E4, Void, (Game &game, Ptr<Object_08A62518> 
 }
 
 // Deletes a script value with members at +0x18, +0x14 and +0x8.
-GT_FUNCTION(0x08A658E4u, func_08A658E4, Void, (Game &game, Ptr<Object_08A625E8> object)) {
+GT_FUNCTION(0x08A658E4u, Class_08CD2A48_destroy_and_free, Void, (Game &game, Ptr<Object_08A625E8> object)) {
     delete_value28(game, object, methods_08CD2A48, [&] {
         Symbol_release(game, object + 0x18u);
         Symbol_release(game, object + 0x14u);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08A658E4u, func_08A658E4, Void, (Game &game, Ptr<Object_08A625E8> 
 
 // Stream read into a buffer: copies the readable part of the stream's window (fill pointer +0x14, end +0x18), then passes one
 // byte to the stream's vtable slot +0x34; a result of -1 ends it. Returns the number of bytes delivered.
-GT_FUNCTION(0x08C73160u, func_08C73160, Word, (Game &game, Ptr<Object_08C5457C> stream, Ptr<u8> buffer, u32 count)) {
+GT_FUNCTION(0x08C73160u, Streambuf_xsputn, Word, (Game &game, Ptr<Object_08C5457C> stream, Ptr<u8> buffer, u32 count)) {
     GT_FRAME(0x30u);
     u32 total = 0u;
     if (static_cast<s32>(count) <= 0) return total;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08C73160u, func_08C73160, Word, (Game &game, Ptr<Object_08C5457C> 
 
 // Stream write from a buffer, the mirror of 0x08C73160: copies into the stream's window (fill pointer +0x08, end +0x0C), then
 // takes one byte from the vtable slot +0x28; a result of -1 ends it. Returns the number of bytes written.
-GT_FUNCTION(0x08C7327Cu, func_08C7327C, Word, (Game &game, Ptr<Object_08C5457C> stream, Ptr<u8> buffer, u32 count)) {
+GT_FUNCTION(0x08C7327Cu, Streambuf_xsgetn, Word, (Game &game, Ptr<Object_08C5457C> stream, Ptr<u8> buffer, u32 count)) {
     GT_FRAME(0x30u);
     u32 total = 0u;
     if (static_cast<s32>(count) <= 0) return total;

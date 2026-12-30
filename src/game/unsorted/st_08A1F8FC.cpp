@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A1F8FCu, MAX_LAPTIME1000_GetMoneyString, Void, (Game &game, u32 
     if (count <= 0) return;
     const u32 value = slot->f0;
     if (value == 0u) gt_core_null_object_check(game);
-    const u32 type = func_08A82A5C(game);
+    const u32 type = hLong_the_class(game);
     const bool is_instance = gt_game_isInstanceOf(game, value, type) != 0u;
     const u32 object = slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -125,12 +125,12 @@ GT_FUNCTION(0x08A2E128u, MPDINetwork_setupTimeout, Void, (Game &game, u32, u32, 
 
 // (result holder, object ref): makes a second object with 0x08A3F988, copies the member +0x14 (through its virtual +0x10)
 // and the 0xED bytes at +0x18 from the source into it, and returns it in the holder.
-GT_FUNCTION(0x08A3FE08u, func_08A3FE08, Word, (Game &game, u32 out, u32 source_reference)) {
+GT_FUNCTION(0x08A3FE08u, mGamePort_data, Word, (Game &game, u32 out, u32 source_reference)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, source_holder, 0u);
     GT_LOCAL(u32, clone_holder, 4u);
-    func_08A3F76C(game, &source_holder, source_reference);
-    func_08A3F988(game, &clone_holder);
+    mGamePort_holder_from_2(game, &source_holder, source_reference);
+    mGameInputData_new_object_2(game, &clone_holder);
     const Ptr<Object_08A3FE08_source> source = source_holder;
     Ptr<Object_08A3FE08_clone> clone = clone_holder;
     if (source == 0u) {
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A3FE08u, func_08A3FE08, Word, (Game &game, u32 out, u32 source_r
 
 // (object, list, slot): with an empty slot, hands each of the object's +0x3C entries to 0x08A56824 with the slot; otherwise, when the
 // slot value's virtual +0x78 is true, stores up to that many items (virtual +0x7C / +0x84) into the list.
-GT_FUNCTION(0x08A5AB64u, func_08A5AB64, Word, (Game &game, Ptr<stArray> self, Ptr<Object_08A54104_1> list, Ptr<Object_08A5AB64_2> slot)) {
+GT_FUNCTION(0x08A5AB64u, stArray_set_value, Word, (Game &game, Ptr<stArray> self, Ptr<Object_08A54104_1> list, Ptr<Object_08A5AB64_2> slot)) {
     u32 result = 0u;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);

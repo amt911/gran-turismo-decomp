@@ -65,7 +65,7 @@ GT_FUNCTION(0x088E16D4u, func_088E16D4, DoubleWord, (Game &game, Ptr<Object_0886
 
 // One-time registration, run when a0 is 1 and a1 is 0xFFFF (static initialiser arguments): registers a class and three
 // of its entries, each with a pair of words taken from a constant table.
-GT_FUNCTION(0x08995188u, func_08995188, Word, (Game &game, u32 initialize, u32 priority)) {
+GT_FUNCTION(0x08995188u, mScrollRange_enlist_class, Word, (Game &game, u32 initialize, u32 priority)) {
     GT_FRAME(0x30u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
