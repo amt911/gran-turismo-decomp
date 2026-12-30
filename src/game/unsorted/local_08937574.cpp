@@ -22,7 +22,7 @@ namespace {
 u32 register_indexed_object(Game &game, u32 self, u32 index, u32 size, u32 init, u32 store_offset, u32 name, u32 install, u32 fallback) {
     GT_FRAME(0x120u);
     GT_LOCAL(u8, local_0, 0u);
-    func_08B7BB6C(game, address_of(local_0), self + 0xCu);
+    libc_strcpy(game, address_of(local_0), self + 0xCu);
     const u32 table_entry = table_08CDDE40[index];
     func_08B7B9AC(game, &local_0, table_entry);
     const u32 created = static_cast<u32>(operator_new(game, size));
@@ -33,7 +33,7 @@ u32 register_indexed_object(Game &game, u32 self, u32 index, u32 size, u32 init,
         return call_address(game, fallback, {word(game, self + index * 4u + store_offset), address_of(local_0)}).v0;
     }
     // a1 = the buffer and a2 = the name literal are set before the branch; 0x089372C8 reads both.
-    const u32 first = func_089372C8(game, self, address_of(local_0), name);
+    const u32 first = find_largest_file_size(game, self, address_of(local_0), name);
     const u32 second = func_08937AFC(game, 0x10u, first);
     const u32 table2 = word(game, table_08CDDE0C + word(game, self + 8u) * 4u);
     func_08B7B9AC(game, &local_0, table2);
@@ -43,7 +43,7 @@ u32 register_indexed_object(Game &game, u32 self, u32 index, u32 size, u32 init,
 
 } // namespace
 
-GT_FUNCTION(0x08937574u, func_08937574, Word, (Game &game, Ptr<Object_089364AC> self, u32 index)) {
+GT_FUNCTION(0x08937574u, register_indexed_object_2, Word, (Game &game, Ptr<Object_089364AC> self, u32 index)) {
     return register_indexed_object(game, self, index, 0xCu, 0x08937E04u, 0x8Cu, text_08CA21D0, 0x08937F60u, 0x08937EBCu);
 }
 

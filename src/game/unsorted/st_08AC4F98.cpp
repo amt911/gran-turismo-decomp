@@ -40,7 +40,7 @@ using namespace structured;
 using namespace st_08AC4F98;
 
 // Sets the low byte of flag into object + 0x25B1 when the float at +0x25AC is zero, then unlocks object + 8.
-GT_FUNCTION(0x08AC4F98u, func_08AC4F98, Word, (Game &game, Ptr<Object_08AC4F98> object, u32 flag_word)) {
+GT_FUNCTION(0x08AC4F98u, set_flag_unless_fading_out, Word, (Game &game, Ptr<Object_08AC4F98> object, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     const u32 record = object + 8u;
     {
@@ -52,11 +52,11 @@ GT_FUNCTION(0x08AC4F98u, func_08AC4F98, Word, (Game &game, Ptr<Object_08AC4F98> 
 }
 
 // Stream status: reports ended, position / 44100 and +0x5B8 under the lock; without a stream defers to 0x08AB9ED0.
-GT_FUNCTION(0x08AC6E78u, func_08AC6E78, Void, (Game &game, Ptr<Object_08AC6A10> self, Ptr<Object_08AB9E30> stream, Ptr<u8> done, Ptr<float> seconds, Ptr<Object_08AC6E78_4> extra)) {
+GT_FUNCTION(0x08AC6E78u, Class_08CD6740_get_stream_status, Void, (Game &game, Ptr<Object_08AC6A10> self, Ptr<Object_08AB9E30> stream, Ptr<u8> done, Ptr<float> seconds, Ptr<Object_08AC6E78_4> extra)) {
     GT_FRAME(0x20u);
     if (stream == 0u) {
         frame.close();
-        func_08AB9ED0(game, pointer_cast<Object_08AB9E30>(self), stream, done, pointer_cast<u32>(seconds), address_of(extra->f0));
+        Class_08CD5FB8_clear_optional_outputs(game, pointer_cast<Object_08AB9E30>(self), stream, done, pointer_cast<u32>(seconds), address_of(extra->f0));
         return;
     }
     const Ptr<Object_08ACD404_1> lock = stream + 8u;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AC6E78u, func_08AC6E78, Void, (Game &game, Ptr<Object_08AC6A10> 
 GT_FUNCTION(0x08AC71B4u, func_08AC71B4, Void, (Game &game, Ptr<Object_08AC69F4> self)) {
     GT_FRAME(0x10u);
     RecursiveLock_reset(game, address_of(self->f8));
-    func_08B0CC04(game, address_of(self->f438));
+    Class_08CD7B80_construct(game, address_of(self->f438));
     self->f438.f20.fF8.f4 = std::bit_cast<u32>(1.0f);
     put8(game, self + 0x565u, 0u);
     put8(game, self + 0x566u, 0u);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08AC71B4u, func_08AC71B4, Void, (Game &game, Ptr<Object_08AC69F4> 
     self->f438.f20.fF8.f1C = 0u;
     self->f438.f20.fF8.f20 = 0u;
     self->f438.f20.fF8.f24 = 0u;
-    func_08C3CCE0(game, address_of(self->f438.f20.fF8.f28), self + 0x22680u, 2u);
+    Class_08CD6790_construct(game, address_of(self->f438.f20.fF8.f28), self + 0x22680u, 2u);
     self->f59C = 0xFFFFFFFFu;
     self->f598 = 0xFFFFFFFFu;
     self->f594 = 0u;
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08AC71B4u, func_08AC71B4, Void, (Game &game, Ptr<Object_08AC69F4> 
 }
 
 // Under the object's lock, asks platform::atrac_add_stream_data(object + 0x2C value, argument); a negative answer sets byte +0x28 and returns 0, else returns 1.
-GT_FUNCTION(0x08AC7428u, func_08AC7428, Word, (Game &game, Ptr<Object_08AC6FE0> self, u32 value)) {
+GT_FUNCTION(0x08AC7428u, add_stream_data, Word, (Game &game, Ptr<Object_08AC6FE0> self, u32 value)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, self);
     const s32 answer = platform::atrac_add_stream_data(game, self->f2C, value);
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08AC7428u, func_08AC7428, Word, (Game &game, Ptr<Object_08AC6FE0> 
 
 // Under the lock at +8, clears byte +0x566 when the float at +0x560 is zero, then hands the pending
 // pointer at +0x56C to 0x08AC69C0 and clears +0x5A4.
-GT_FUNCTION(0x08AC77B0u, func_08AC77B0, Void, (Game &game, Ptr<Object_08AC766C> self)) {
+GT_FUNCTION(0x08AC77B0u, wait_for_pending_worker, Void, (Game &game, Ptr<Object_08AC766C> self)) {
     const Ptr<Object_08ACD404_1> lock = address_of(self->f8);
     GT_FRAME(0x10u);
     RecursiveLock_acquire(game, lock);
@@ -128,47 +128,47 @@ GT_FUNCTION(0x08AC77B0u, func_08AC77B0, Void, (Game &game, Ptr<Object_08AC766C> 
     const u32 pending = self->f438.f20.fF8.f1C;
     self->f438.f20.fF8.f1C = 0u;
     RecursiveLock_release(game, lock);
-    if (pending != 0u) func_08AC69C0(game, pending);
+    if (pending != 0u) wait_for_matching_entry_signal(game, pending);
     self->f5A4 = 0u;
 }
 
 // Under the lock at +8, sets byte +0x566 and builds the callback record {0x08AC8484, this} into 0x08AC79B0, storing the answer at +0x56C.
-GT_FUNCTION(0x08AC7F94u, func_08AC7F94, Void, (Game &game, Ptr<Object_08AC69F4> self)) {
+GT_FUNCTION(0x08AC7F94u, dispatch_callback_to_worker, Void, (Game &game, Ptr<Object_08AC69F4> self)) {
     const Ptr<Object_08ACD404_1> lock = address_of(self->f8);
     GT_FRAME(0x20u);
     RecursiveLock_acquire(game, lock);
     put8(game, self + 0x566u, 1u);
     put(game, frame.at(0u), 0x08AC8484u);
     put(game, frame.at(4u), self);
-    const u32 first = func_08B2E314(game, 6u, 1u);
+    const u32 first = get_ranged_priority(game, 6u, 1u);
     const u32 second = func_08B2E134(game, first);
-    const u32 result = func_08AC79B0(game, frame.at(0u), second);
+    const u32 result = dispatch_to_free_worker(game, frame.at(0u), second);
     self->f438.f20.fF8.f1C = result;
     RecursiveLock_release(game, lock);
 }
 
 // Dispatches on the signed byte at object(+0x35): zero calls the virtual at vtable +0x70 of self's table, else tail-calls 0x08AD57F8(object).
-GT_FUNCTION(0x08AC960Cu, func_08AC960C, Void, (Game &game, Ptr<Object_08AC9294> self, Ptr<Object_08AC960C_1> request, u32 word0, u32 word1, u32 word2, u32 word3, u32 word4, u32 word5)) {
+GT_FUNCTION(0x08AC960Cu, Class_08CD6890_dispatch_request_by_flag, Void, (Game &game, Ptr<Object_08AC9294> self, Ptr<Object_08AC960C_1> request, u32 word0, u32 word1, u32 word2, u32 word3, u32 word4, u32 word5)) {
     const Ptr<Object_08AD57F8> object = request->f4;
     const s32 flag = object->f35;
     if (flag == 0) {
         const Ptr<Object_08AC960C_table> table = self->f0;
         call_address(game, table->f70, {self, request, word0, word1, word2, word3, word4, word5});
     } else {
-        func_08AD57F8(game, object, request, word0, word1, word2, word3, word4, word5);
+        dispatch_by_counter_and_float(game, object, request, word0, word1, word2, word3, word4, word5);
     }
 }
 
 // With both pointers non-zero, runs 0x08ABDD54 and passes its answer to 0x08B3767C(first, second, 0x08CB49A4,
 // 0x08CB49AC, answer) and returns 0; else returns 0x80001000.
-GT_FUNCTION(0x08ACA30Cu, func_08ACA30C, Word, (Game &game, Ptr<Object_08ACA300>, u32 value, u32 buffer_size)) {
+GT_FUNCTION(0x08ACA30Cu, format_value_string, Word, (Game &game, Ptr<Object_08ACA300>, u32 value, u32 buffer_size)) {
     const u32 first = value;
     const u32 second = buffer_size;
     GT_SHARED_FRAME(0x10u);
     if (first == 0u || second == 0u) {
         return 0x80001000u;
     }
-    const u32 extra = func_08ABDD54(game);
+    const u32 extra = initialize_value_once(game);
     gt_libc_snprintf(game, first, second, text_08CB49A4, text_08CB49AC.address, extra, 0u, 0u, 0u);
     return 0u;
 }
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08ACA460u, func_08ACA460, Word, (Game &game, Ptr<Object_08ACA460> 
 
 // Moves up to remaining bytes from source through platform::read (handle, at most 0x4000 per call) and stores the total
 // at *moved_slot; a negative result goes through 0x08ACA144. Returns 0x80001000 for bad arguments.
-GT_FUNCTION(0x08ACA880u, func_08ACA880, Word, (Game &game, u32, u32 handle, u32 source, u32 remaining, Ptr<Object_08ACA880_4> moved_slot)) {
+GT_FUNCTION(0x08ACA880u, read_in_chunks, Word, (Game &game, u32, u32 handle, u32 source, u32 remaining, Ptr<Object_08ACA880_4> moved_slot)) {
     GT_FRAME(0x20u);
     if (static_cast<s32>(handle) < 0 || source == 0u || remaining == 0u || moved_slot == 0u) {
         return 0x80001000u;
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08ACA880u, func_08ACA880, Word, (Game &game, u32, u32 handle, u32 
         if (done == 0u) break;
         source += done;
         if (static_cast<s32>(done) < 0) {
-            const u32 result = func_08ACA144(game, done);
+            const u32 result = translate_error_code(game, done);
             moved_slot->f0 = moved;
             return result;
         }

@@ -16,7 +16,7 @@ u32 pool_head(Game &game, u32 pool, u32 block_size, u32 size_slot) {
     put(game, size_slot, block_size);
     u32 head = word(game, pool + 0x34u);
     if (head != 0u && word(game, head + 0x10u) == block_size) return head;
-    const u32 found = func_08BB1D0C(game, word(game, pool + 0x24u), word(game, pool + 0x28u), size_slot, 0x08BB1B40u);
+    const u32 found = find_upper_bound(game, word(game, pool + 0x24u), word(game, pool + 0x28u), size_slot, 0x08BB1B40u);
     head = word(game, found);
     put(game, pool + 0x34u, head);
     return head;
@@ -26,7 +26,7 @@ u32 pool_head(Game &game, u32 pool, u32 block_size, u32 size_slot) {
 
 // Releases every object pointer in [first, last) (reference count at +0x10); a dead one gives its +0xC block back to the 4-byte
 // pool, runs 0x08BB1FF0 and goes back to the 0x14-byte pool.
-GT_FUNCTION(0x08BB2340u, func_08BB2340, Void, (Game &game, Ptr<u32> first, u32 last)) {
+GT_FUNCTION(0x08BB2340u, release_object_range, Void, (Game &game, Ptr<u32> first, u32 last)) {
     GT_FRAME(0x30u);
     for (Ptr<u32> cursor = first; cursor != last; ++cursor) {
         const Ptr<Object_08BB2340_next_free> object = *cursor;
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08BB2340u, func_08BB2340, Void, (Game &game, Ptr<u32> first, u32 l
         object->f10 = references;
         if (references != 0u) continue;
         const Ptr<Object_08BB2340_next_free_v2> payload = object->fC;
-        const Ptr<Object_08BB3B64> payload_pool = func_08BB1F48(game);
+        const Ptr<Object_08BB3B64> payload_pool = get_size_class_pools(game);
         const Ptr<Object_08BB2340_payload_head> payload_head = pool_head(game, payload_pool, 4u, frame.at(0u));
         if (payload != 0u) {
             const u32 used = payload_head->f1C - 1u;
@@ -45,8 +45,8 @@ GT_FUNCTION(0x08BB2340u, func_08BB2340, Void, (Game &game, Ptr<u32> first, u32 l
             payload_head->fC = payload;
         }
         object->fC = 0u;
-        func_08BB1FF0(game, pointer_cast<Object_08BB1FF0>(object));
-        const Ptr<Object_08BB3B64> object_pool = func_08BB1F48(game);
+        release_node_chain(game, pointer_cast<Object_08BB1FF0>(object));
+        const Ptr<Object_08BB3B64> object_pool = get_size_class_pools(game);
         const Ptr<Object_08BB2340_object_head> object_head = pool_head(game, object_pool, 0x14u, frame.at(0u));
         const u32 used = object_head->f1C - 1u;
         const Ptr<Object_08BB2340_next_free> next_free = object_head->fC;

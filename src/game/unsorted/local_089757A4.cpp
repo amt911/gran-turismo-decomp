@@ -65,9 +65,9 @@ u32 register_component(Game &game, u32 object, Frame &frame, const ComponentSite
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, result);
 
-    func_08B8850C(game, object, &g_08CF6F14, site.slot_name);
-    func_08B878E8(game, object, site.first_name, site.first_arg, site.first_arg);
-    returned = func_08B878E8(game, object, site.second_name, site.second_arg, site.second_arg);
+    register_method_by_symbol(game, object, &g_08CF6F14, site.slot_name);
+    register_attribute(game, object, site.first_name, site.first_arg, site.first_arg);
+    returned = register_attribute(game, object, site.second_name, site.second_arg, site.second_arg);
     for (const TableCall &call : site.tables) {
                                                   const u32 first = word(game, call.table);
                                                   const u32 second = word(game, call.table + 4u);

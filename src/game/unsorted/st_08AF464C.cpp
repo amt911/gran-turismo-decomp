@@ -19,13 +19,13 @@ GT_FUNCTION(0x08AF75A0u, func_08AF75A0, Void, (Game &game, Ptr<Object_0890153C> 
     const u32 holds = func_08AF6D14(game, pointer_cast<Object_08AF6D14>(self));
     if (holds != 0u) {
         frame.close();
-        func_08AF7504(game, self);
+        reset_entries_and_restore_magic(game, self);
     }
 }
 
 // When +0x34 of the object is set, gets a [begin, end) range of 8-byte entries from 0x08AF9DF0(object, a3, a2, a3) and
 // calls 0x08AFA208(object, a1, low byte of a2, entry +4, t0) on each.
-GT_FUNCTION(0x08AFA2BCu, func_08AFA2BC, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 target, u32 selector, u32 key, Ptr<Object_08AF7FF8_1> extra)) {
+GT_FUNCTION(0x08AFA2BCu, apply_to_matching_entries, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 target, u32 selector, u32 key, Ptr<Object_08AF7FF8_1> extra)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08AFA2BCu, func_08AFA2BC, Void, (Game &game, Ptr<Object_088853F0_1
     if (object->f34 == 0u) {
         return;
     }
-    const u64 range = func_08AF9DF0(game, object, key, selector, key);
+    const u64 range = find_string_range(game, object, key, selector, key);
     const u32 end = static_cast<u32>(range >> 32);
     local_10 = static_cast<u32>(range);
     local_14 = end;

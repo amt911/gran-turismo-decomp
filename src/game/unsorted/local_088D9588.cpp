@@ -81,7 +81,7 @@ void assign_count(Game &game, u32 slot, u32 count) {
 // deadline: returns 0, or, from the waiting loop, polls 0x08B1A844 (non-zero ends the wait) and sleeps 0x2710 through 0x08B2E2B8.
 // Past the deadline the shared pairs at +0x678/+0x67C, +0x680/+0x684, +0x688/+0x68C, +0x690/+0x694 are reset to {0, 0}
 // (releasing the old counted blocks), 0x08B90024/0x08B8FE44/0x08B35254 run on the member at +0x698, the deadline is cleared and v0 = 1.
-GT_FUNCTION(0x088D9588u, func_088D9588, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 flag_word)) {
+GT_FUNCTION(0x088D9588u, reset_shared_members_after_deadline, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 flag_word)) {
     GT_FRAME(0x50u);
     const u32 flag = flag_word & 0xFFu;
     const u32 deadline_low = word(game, self + 0x710u);
@@ -133,8 +133,8 @@ GT_FUNCTION(0x088D9588u, func_088D9588, Word, (Game &game, Ptr<Object_08865F04_2
     assign_count(game, members + 0x14u, word(game, frame.at(0x18u)));
     members->f18 = word(game, frame.at(0x1Cu));
     assign_count(game, members + 0x1Cu, word(game, frame.at(0x20u)));
-    func_08B90024(game, address_of(members->f20), frame.at(0x24u));
-    func_08B8FE44(game, word(game, frame.at(0x24u)), word(game, frame.at(0x28u)), frame.at(0u));
+    assign_shared_entry_vector(game, address_of(members->f20), frame.at(0x24u));
+    destroy_shared_entry_range_2(game, word(game, frame.at(0x24u)), word(game, frame.at(0x28u)), frame.at(0u));
     const u32 text = word(game, frame.at(0x24u));
     if (text != 0u) gt_libc_free(game, text);
     release(game, word(game, frame.at(0x20u)));
@@ -150,7 +150,7 @@ GT_FUNCTION(0x088D9588u, func_088D9588, Word, (Game &game, Ptr<Object_08865F04_2
 // key record (each with its own copy of the vector at +0x3C), moves the last element's pair into the first position's data
 // (an element copy: the pair at +0/+4, the 16-byte blocks at +8 and +0x18 when they differ, the word at +0x28) and calls the
 // sift 0x08C174D4(first, 0, count, saved last element at sp+8, key copy at sp+0x34), then frees the copies. v0 = 1.
-GT_FUNCTION(0x08C178B0u, func_08C178B0, Void, (Game &game, Ptr<Object_08A15800_1> first, u32 last_end, Ptr<Object_08C178B0_2> key)) {
+GT_FUNCTION(0x08C178B0u, sort_heap_entries, Void, (Game &game, Ptr<Object_08A15800_1> first, u32 last_end, Ptr<Object_08C178B0_2> key)) {
     GT_FRAME(0x190u);
     u32 span = last_end - first;       // sp+0x124
     u32 span_less_one = span - 0x2Cu;  // sp+0x120
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08C178B0u, func_08C178B0, Void, (Game &game, Ptr<Object_08A15800_1
         copy_one.begin = block_one;
         copy_one.capacity = block_one + alloc_size;
         copy_one.end = block_one;
-        copy_one.end = func_08C15F9C(game, key->f3C, key->f40, block_one);
+        copy_one.end = copy_block_range(game, key->f3C, key->f40, block_one);
         copy_one.tail = key->f48;
         // the last element's data, read before it is overwritten
         const u32 last_first = word(game, last_word - 0x28u);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08C178B0u, func_08C178B0, Void, (Game &game, Ptr<Object_08A15800_1
             out_begin = block;
             out_capacity = block + size;
             out_end = block;
-            out_end = func_08C15F9C(game, begin_given, end_given, block);
+            out_end = copy_block_range(game, begin_given, end_given, block);
         }
         copy_two.tail = copy_one.tail;
         // element copy first -> last
@@ -214,12 +214,12 @@ GT_FUNCTION(0x08C178B0u, func_08C178B0, Void, (Game &game, Ptr<Object_08A15800_1
         copy_three.begin = block_three;
         copy_three.capacity = block_three + size_three;
         copy_three.end = block_three;
-        copy_three.end = func_08C15F9C(game, copy_two.begin, copy_two.end, block_three);
+        copy_three.end = copy_block_range(game, copy_two.begin, copy_two.end, block_three);
         put(game, saved_a + 0x3Cu, copy_three.begin);
         put(game, saved_a + 0x40u, copy_three.end);
         put(game, saved_a + 0x44u, copy_three.capacity);
         put(game, saved_a + 0x48u, copy_two.tail);
-        func_08C174D4(game, first, 0u, count, saved_b, saved_a);
+        sift_heap_entry(game, first, 0u, count, saved_b, saved_a);
         {
             u32 begin = word(game, saved_a + 0x3Cu);
             u32 end = word(game, saved_a + 0x40u);

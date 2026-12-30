@@ -99,7 +99,7 @@ using namespace st_08867DE8;
 
 // Builds the race session data (header table and one record per entry) of the session block at self + 0x600.
 // a0 = self, a1 = event object, a2 = entry source; without a usable event and source only the records' flags are cleared.
-GT_FUNCTION(0x08867DE8u, func_08867DE8, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<u32> event, Ptr<Object_08867DE8_2> source, u32 a3)) {
+GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<u32> event, Ptr<Object_08867DE8_2> source, u32 a3)) {
     GT_FRAME(0xC0u);
     GT_LOCAL(Object_088676F0_4, local_0, 0u);
     GT_LOCAL(Object_088676F0_3, local_4, 4u);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08867DE8u, func_08867DE8, Void, (Game &game, Ptr<Object_0885DD70> 
         u32 i = 0u;
         do {
             if (signed_of(i) < signed_of(entry_count)) {
-                put16(game, table + i * 2u + 0x558u, func_088DA170(game, self->f5AC, i));
+                put16(game, table + i * 2u + 0x558u, get_id_at_position(game, self->f5AC, i));
             } else {
                 table->f558[i] = 0xFFFFFFFFu;
             }
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08867DE8u, func_08867DE8, Void, (Game &game, Ptr<Object_0885DD70> 
             table->f4F0[index] = static_cast<u32>(extra->f4);
             table->f4E8[index] = static_cast<u32>(extra->f0);
             func_08892BF8(game, table, index, address_of(extra->f18));
-            put(game, table + index * 4u + 0x568u, func_088DA4DC(game, self->f5AC, index));
+            put(game, table + index * 4u + 0x568u, get_slot_mode(game, self->f5AC, index));
             table->f508[index] = static_cast<u32>(area->f1558[index]);
 
             if (signed_of(setting_count) > 0) {
@@ -226,7 +226,7 @@ GT_FUNCTION(0x08867DE8u, func_08867DE8, Void, (Game &game, Ptr<Object_0885DD70> 
             const u32 holder = call_virtual(game, event, 0x18u, {event, i}).v0;
             if (holder != 0u && call_virtual(game, holder, 0x14u, {holder}).v0 != 0u) {
                 put8(game, table + i, call_virtual(game, holder, 0x44u, {holder}).v0);
-                const u32 item = func_088DA588(game, self->f5AC, i);
+                const u32 item = get_slot_selected_object(game, self->f5AC, i);
                 if (item != 0u) {
                     const Ptr<u8> name = call_virtual(game, item, 0x50u, {item}).v0;
                     func_08892BE0(game, table, i, name);
@@ -274,7 +274,7 @@ GT_FUNCTION(0x08867DE8u, func_08867DE8, Void, (Game &game, Ptr<Object_0885DD70> 
         if (player != 0xFFFFFFFFu) {
             const u32 player_entry = call_virtual(game, event, 0x18u, {event, player}).v0;
             const float player_value = float_method_r2004(game.rt, game.ctx, player_entry, 0x50u);
-            const float scale = func_088DA460(game, self->f5AC);
+            const float scale = get_course_length(game, self->f5AC);
             const Ptr<Object_088676F0_2> behind = address_of(self->f4270);
             const Ptr<Object_088676F0_2> ahead = address_of(self->f427C);
             u32 behind_count = 0u;
@@ -284,7 +284,7 @@ GT_FUNCTION(0x08867DE8u, func_08867DE8, Void, (Game &game, Ptr<Object_0885DD70> 
                 do {
                     const u32 entry = call_virtual(game, event, 0x18u, {event, i}).v0;
                     const float value = float_method_r2004(game.rt, game.ctx, entry, 0x50u);
-                    const float gap = func_088676B0(game, player_value, value, scale);
+                    const float gap = wrap_difference_by_period(game, player_value, value, scale);
                     if (i != player) {
                         const u32 other = call_virtual(game, event, 0x18u, {event, i}).v0;
                         if (call_virtual(game, other, 0x54u, {other}).v0 == 0u) {
@@ -309,8 +309,8 @@ GT_FUNCTION(0x08867DE8u, func_08867DE8, Void, (Game &game, Ptr<Object_0885DD70> 
             sort_pairs_r2004(game.rt, game.ctx, ahead);
             local_4.f0 = 0u;
             local_0.f0 = 0u;
-            func_088676F0(game, self, event, behind, &local_4, &local_0, player);
-            func_088676F0(game, self, event, ahead, &local_4, &local_0, player);
+            update_voice_weights(game, self, event, behind, &local_4, &local_0, player);
+            update_voice_weights(game, self, event, ahead, &local_4, &local_0, player);
             table->f263C = local_4.f0;
         }
     } else {
@@ -320,13 +320,13 @@ GT_FUNCTION(0x08867DE8u, func_08867DE8, Void, (Game &game, Ptr<Object_0885DD70> 
     // The camera block of the table.
     func_088CBFD4(game);
     table->f26A4 = 1u;
-    const u32 position = func_088CB938(game);
+    const u32 position = get_first_record_first_block(game);
     for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, table + 0x26A8u + offset, word(game, position + offset));
     const Ptr<Object_08890448_1> section = address_of(self->f3F88);
     put(game, frame.at(0x60u), section);
-    const u32 direction = func_088CB51C(game);
+    const u32 direction = get_first_record_second_block(game);
     for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, table + 0x26B4u + offset, word(game, direction + offset));
-    table->f26C4 = func_088CB4FC(game);
+    table->f26C4 = get_first_record_float(game);
     const bool valid = *Ptr<u32>{func_0889414C(game, pointer_cast<Object_0889414C>(section))} == 1u ||
                        *Ptr<u32>{func_0889414C(game, pointer_cast<Object_0889414C>(section))} == 2u;
     table->f26C8 = valid ? 1u : 0u;
@@ -368,14 +368,14 @@ GT_FUNCTION(0x08867DE8u, func_08867DE8, Void, (Game &game, Ptr<Object_0885DD70> 
             record->f3 = 0u;
             continue;
         }
-        const u32 car = func_08B8F080(game, placed);
+        const u32 car = cast_to_static_type(game, placed);
         if (car == 0u) continue;
         record->f3 = 1u;
 
         const Ptr<Object_08865F04_2> record_admin = self->f5AC;
         if (record_admin != 0u && func_088D9E58(game, record_admin) != 0u) {
-            const Ptr<Object_088A3B8C> detail = func_088DCD28(game, self->f5AC, chosen);
-            const u32 item = func_088DA588(game, self->f5AC, chosen);
+            const Ptr<Object_088A3B8C> detail = get_entry_vehicle(game, self->f5AC, chosen);
+            const u32 item = get_slot_selected_object(game, self->f5AC, chosen);
             if (item != 0u) {
                 const Ptr<Object_0892B758> marked = call_virtual(game, item, 0x7Cu, {item}).v0;
                 put(game, frame.at(0x44u), marked);
@@ -383,9 +383,9 @@ GT_FUNCTION(0x08867DE8u, func_08867DE8, Void, (Game &game, Ptr<Object_0885DD70> 
                     const u32 total = func_0892B7E0(game, marked);
                     put(game, frame.at(0x40u), total);
                     if (signed_of(total) > 0 &&
-                        signed_of(func_088A3B8C(game, detail, 0xFFFFFFFFu)) >= signed_of(total)) {
-                        const u32 picked = func_088A3BAC(game, detail, total, &local_0.f0, &local_4.f0);
-                        const u32 picked_index = func_088A3B8C(game, detail, total);
+                        signed_of(is_action_allowed_2(game, detail, 0xFFFFFFFFu)) >= signed_of(total)) {
+                        const u32 picked = get_balance_and_limits_2(game, detail, total, &local_0.f0, &local_4.f0);
+                        const u32 picked_index = is_action_allowed_2(game, detail, total);
                         const u32 flag_14 = marked->f14;
                         const u32 flag_15 = marked->f15;
                         const u32 flag_16 = marked->f16;

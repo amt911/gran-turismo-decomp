@@ -29,18 +29,18 @@ void release_refcounted(Game &game, u32 object) {
 
 } // namespace
 
-GT_FUNCTION(0x08BCD250u, func_08BCD250, Void, (Game &game, Ptr<Object_08BCCDE4> self)) {
+GT_FUNCTION(0x08BCD250u, Class_08CC51A8_destroy_and_delete, Void, (Game &game, Ptr<Object_08BCCDE4> self)) {
     GT_FRAME(0x20u);
     self->f0 = pointer_cast<Object_08BBD564_answer>(methods_08CC4310);
     Ptr<Object_08BCCDE4_owner> inner = self->f4;
     RecursiveLock_acquire(game, address_of(inner->f0));
     if (inner->f0.f2C.f0 != 0u && u8_at(game, inner + 0x30u) == 0u) {
         put8(game, inner + 0x30u, 1u);
-        func_08B34B2C(game, address_of(inner->f0));
+        wait_releasing_lock(game, address_of(inner->f0));
         put8(game, inner + 0x30u, 0u);
     }
     RecursiveLock_release(game, address_of(inner->f0));
-    func_08BBC0A0(game, address_of(self->f540));
+    free_ring_nodes(game, address_of(self->f540));
     release_refcounted(game, self->f53C);
     const u32 owned = self->f52C;
     if (owned != 0u) {
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08BCD250u, func_08BCD250, Void, (Game &game, Ptr<Object_08BCCDE4> 
                 inner->f0.f2C.f8.f0 = 0u;
                 inner->f0.f2C.f8.f4 = 0u;
             }
-            if (u8_at(game, inner + 0x30u) != 0u) func_08B34C1C(game, address_of(inner->f0));
+            if (u8_at(game, inner + 0x30u) != 0u) pulse_first_waiter(game, address_of(inner->f0));
         }
         RecursiveLock_release(game, address_of(inner->f0));
         if (first != 0u) call_virtual(game, first, 8u, {first});

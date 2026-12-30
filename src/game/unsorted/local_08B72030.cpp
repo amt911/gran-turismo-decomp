@@ -27,7 +27,7 @@ u64 round_low_byte(u64 value) {
 
 // Packs the unpacked number at `record` (+0 class, +4 sign, +8 exponent, +0x10 64-bit significand) into an IEEE double
 // (low word first): classes 0-1 NaN, 2 zero, 4 infinity, else rounded, with denormals.
-GT_FUNCTION(0x08B72030u, func_08B72030, DoubleWord, (Game &game, Ptr<Object_08B70F70> record)) {
+GT_FUNCTION(0x08B72030u, pack_double, DoubleWord, (Game &game, Ptr<Object_08B70F70> record)) {
     const u32 kind = record->f0;
     const u32 low = record->f10;
     const u32 high = record->f14;

@@ -16,8 +16,8 @@ inline u32 mul_sra12(u32 a, u32 b) { return static_cast<u32>(static_cast<s32>(a 
 } // namespace
 
 // Fills the chain of nodes selected by the level in p (key, list, id, level, scale) from the list records,
-// then checks the chain and returns the result of func_08ADC230(list).
-GT_FUNCTION(0x08AE78E8u, func_08AE78E8, Word, (Game &game, Ptr<Object_08AE753C> self, Ptr<Object_08AE78E8_1> p)) {
+// then checks the chain and returns the result of release_record_reference(list).
+GT_FUNCTION(0x08AE78E8u, create_voice_group_chain_for_level, Word, (Game &game, Ptr<Object_08AE753C> self, Ptr<Object_08AE78E8_1> p)) {
     Frame frame(game, 0x50u);
     Game &context_game = game;
     SavedAndReloaded saved(context_game.rt, context_game.ctx, frame,
@@ -31,14 +31,14 @@ GT_FUNCTION(0x08AE78E8u, func_08AE78E8, Word, (Game &game, Ptr<Object_08AE753C> 
     put(game, frame.at(0xCu), scale);
     const u32 id = p->fC;
     const u32 level = p->f10;
-    func_08AE753C(game, self, key, 0u);
-    if (func_08ADC1CC(game, list) == 0u) return 0u;
-    u32 r = func_08ADBF4C(game, list, id, frame.at(0u));
+    release_matching_voice_groups(game, self, key, 0u);
+    if (try_add_record_reference(game, list) == 0u) return 0u;
+    u32 r = get_slot_data(game, list, id, frame.at(0u));
     Ptr<Object_08AE740C> fp = 0u;
-    const auto finish = [&]() -> u32 { return func_08ADC230(game, list); };
+    const auto finish = [&]() -> u32 { return release_record_reference(game, list); };
     // 0x7A34: the remembered node's chain has a negative halfword, or a node could not be made.
     const auto report = [&]() -> u32 {
-        if (fp != 0u) func_08AE75C0(game, word(game, frame.at(4u)), fp);
+        if (fp != 0u) release_chain_voice_groups(game, word(game, frame.at(4u)), fp);
         return finish();
     };
     if (r != 0u && signed_of(word(game, frame.at(0u))) > 0) {
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08AE78E8u, func_08AE78E8, Word, (Game &game, Ptr<Object_08AE753C> 
                 const u32 flag4 = bits & 4u;
                 put(game, frame.at(0x10u), flag4);
                 const u32 field = flag4 != 0u ? u8_at(game, r + 0x1Cu) - 0x3E8u : word(game, r + 0x34u);
-                const Ptr<Object_08AE740C> node = func_08AE7618(game, word(game, frame.at(4u)), word(game, frame.at(8u)), list, field, static_cast<u32>(s8_at(game, r + 0xCu)), u8_at(game, r + 0xDu), static_cast<u32>(s8_at(game, r + 0xEu)), static_cast<u32>(s8_at(game, r + 0xFu)));
+                const Ptr<Object_08AE740C> node = create_voice_group_from_record(game, word(game, frame.at(4u)), word(game, frame.at(8u)), list, field, static_cast<u32>(s8_at(game, r + 0xCu)), u8_at(game, r + 0xDu), static_cast<u32>(s8_at(game, r + 0xEu)), static_cast<u32>(s8_at(game, r + 0xFu)));
                 if (node == 0u) return report();
                 if (fp == 0u) fp = node;
                 const u32 entries = static_cast<u32>(s8_at(game, node + 0x36u));
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08AE78E8u, func_08AE78E8, Word, (Game &game, Ptr<Object_08AE753C> 
                     Ptr<s16> at = node + 0x38u;
                     u32 i = 0u;
                     do {
-                        func_08AEF874(game, static_cast<u32>(*at), 7u, word(game, r + 0x28u), word(game, r + 0x2Cu));
+                        dispatch_channel_event(game, static_cast<u32>(*at), 7u, word(game, r + 0x28u), word(game, r + 0x2Cu));
                         ++i;
                         ++at;
                     } while (signed_of(i) < signed_of(static_cast<u32>(s8_at(game, node + 0x36u))));
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08AE78E8u, func_08AE78E8, Word, (Game &game, Ptr<Object_08AE753C> 
                     if ((bits & 2u) == 0u) {
                         const u32 arg = word(game, frame.at(0x14u)) - (u8_at(game, r + 0x1Cu) << 7u)
                                         + static_cast<u32>(s8_at(game, r + 0x1Du));
-                        const u32 factor = func_08AD986C(game, arg);
+                        const u32 factor = compute_fixed_point_sine(game, arg);
                         scaled = mul_sra12(scaled, factor);
                     }
                     node->f4C = scaled;

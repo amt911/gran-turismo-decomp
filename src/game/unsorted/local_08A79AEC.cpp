@@ -21,7 +21,7 @@ u32 checked(Game &game, u32 ref_slot, u32 text) {
 
 } // namespace
 
-GT_FUNCTION(0x08A79AECu, func_08A79AEC, Word, (Game &game, u32 result, Ptr<Object_08A79AEC_1> object)) {
+GT_FUNCTION(0x08A79AECu, hObject_copy_container, Word, (Game &game, u32 result, Ptr<Object_08A79AEC_1> object)) {
     constexpr u32 kIteratorText = text_08CB0E90;
     constexpr u32 kDictionaryText = text_08CB0F20;
     constexpr u32 kPairText = text_08CB0E38;

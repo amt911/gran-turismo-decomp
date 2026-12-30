@@ -83,7 +83,7 @@ inline float mul_first(float a, float b) {
 // --- 0x08B6B354: the power core. ---
 // Returns x raised to the power y (float base and exponent), with the original's special cases for zero, infinities,
 // NaNs, negative bases and the logarithm/exponentiation kernels.
-GT_FUNCTION(0x08B6B354u, func_08B6B354, Float, (Game &game, float x, float y)) {
+GT_FUNCTION(0x08B6B354u, raise_to_power, Float, (Game &game, float x, float y)) {
     GT_FRAME(0x30u);
     const u32 x_bits = bits_of(x);
     const u32 y_bits = bits_of(y);
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08B6B354u, func_08B6B354, Float, (Game &game, float x, float y)) {
     }
     if (y_bits == 0x3F000000u && !x_negative) {  // y = +0.5 of a non-negative base: the square root, as a tail call
         frame.close();
-        return func_08B6C020(game, x);
+        return compute_square_root(game, x);
     }
 
     const float magnitude = func_08B663A4(game, x);  // fabsf(x), the `jal` at 0x08B6B414
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08B6B354u, func_08B6B354, Float, (Game &game, float x, float y)) {
 
         const u32 biased_result = addend + bits_of(result);
         if (static_cast<s32>(biased_result) >> 23 <= 0) {  // subnormal: the original calls scalbnf(result, scale)
-            return mul_first(func_08B6ECC4(game, static_cast<u32>(scale), result), sign);
+            return mul_first(scale_by_power_of_two(game, static_cast<u32>(scale), result), sign);
         }
         return mul_float(float_of(biased_result), sign);
     };

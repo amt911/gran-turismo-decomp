@@ -23,7 +23,7 @@ namespace gt::game {
 using namespace structured;
 
 // (phase, priority): answers 0xFFFF, or tail-calls 0x08B28DC4 for phase 0 / 0x08B28DCC for phase 1 with 0x08D470C4 when priority is 0xFFFF.
-GT_FUNCTION(0x08AF4F34u, func_08AF4F34, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08AF4F34u, manage_static_mutex, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
         if (priority == 0xFFFFu) return LightMutex_create(game, &g_08D470C4);
         return 0xFFFFu;
@@ -47,14 +47,14 @@ GT_FUNCTION(0x08AF5164u, func_08AF5164, Word, (Game &game, Ptr<Object_08AF5164> 
                 call_virtual(game, second_sub, 0x14u, {second_sub});
             }
         } else if (flag != 0u) {
-            func_08AFAD8C(game, first_sub, 0x1E0u, 0x110u, 3u, 0u, 0u);
-            func_08AFAD8C(game, second_sub, 0x1E0u, 0x110u, 3u, 0u, 0u);
+            create_textured_picture(game, first_sub, 0x1E0u, 0x110u, 3u, 0u, 0u);
+            create_textured_picture(game, second_sub, 0x1E0u, 0x110u, 3u, 0u, 0u);
             call_virtual(game, first_sub, 0x18u, {first_sub});
             call_virtual(game, self, 0x3Cu, {self, 0u, 0u});
-            func_08AF5040(game, 0.0f, 0.0f, 480.0f, 272.0f, 0.0f, 0.0f, 1.0f, 1.0f);
+            subdivide_textured_rectangle(game, 0.0f, 0.0f, 480.0f, 272.0f, 0.0f, 0.0f, 1.0f, 1.0f);
             call_virtual(game, second_sub, 0x18u, {second_sub});
             call_virtual(game, third_sub, 0x3Cu, {third_sub, 0u, 0u});
-            func_08AF5040(game, 0.0f, 0.0f, 480.0f, 272.0f, 0.0f, 0.0f, 1.0f, 1.0f);
+            subdivide_textured_rectangle(game, 0.0f, 0.0f, 480.0f, 272.0f, 0.0f, 0.0f, 1.0f, 1.0f);
         }
         gt_libc_page_heap_heap_lock(game, &g_08D470C4);
         self->f427 = flag;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08AF5164u, func_08AF5164, Word, (Game &game, Ptr<Object_08AF5164> 
 // answers the found entry's +4 word, or -1 when the lookup returns null.
 GT_FUNCTION(0x08AF5668u, func_08AF5668, Word, (Game &game, Ptr<Object_088A7C20> self, u32 key, u32, u32 search_argument)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08C3FE50_result> node = func_08C3FE50(game, self->fA0, self->f9A, key, search_argument);
+    const Ptr<Object_08C3FE50_result> node = find_keyed_entry_2(game, self->fA0, self->f9A, key, search_argument);
     u32 result = 0xFFFFFFFFu;
     if (node != 0u) result = node->f4;
     return result;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AF5668u, func_08AF5668, Word, (Game &game, Ptr<Object_088A7C20> 
 
 // (self, arg): creates two resources through 0x08B52814 when self +0x10 / +0x1C are unset and their +0xC / +0x18 are set, stores
 // the results; then tail-calls 0x08B537B4 with word(word(self + 0x2C) + 0x30) and leaves word(self + 0x2C) in v0.
-GT_FUNCTION(0x08AF89B4u, func_08AF89B4, Void, (Game &game, Ptr<Object_08AF89B4> self, Ptr<Object_08AF89B4_1> arg)) {
+GT_FUNCTION(0x08AF89B4u, create_vertex_index_buffers, Void, (Game &game, Ptr<Object_08AF89B4> self, Ptr<Object_08AF89B4_1> arg)) {
     {
         GT_FRAME(0x10u);
         if (self->f10 == 0u) {
@@ -101,18 +101,18 @@ GT_FUNCTION(0x08AF89B4u, func_08AF89B4, Void, (Game &game, Ptr<Object_08AF89B4> 
 
 // (self, value): calls 0x08C42424(word(self + 0x34), word(self + 0x34) + u16_at(self + 0x12)*8, frame + 0x10) after storing value
 // at frame + 0x10.
-GT_FUNCTION(0x08AF9DF0u, func_08AF9DF0, DoubleWord, (Game &game, Ptr<Object_088853F0_1> self, u32 value, u32, u32 flag)) {
+GT_FUNCTION(0x08AF9DF0u, find_string_range, DoubleWord, (Game &game, Ptr<Object_088853F0_1> self, u32 value, u32, u32 flag)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08C42398> base = self->f34;
     put(game, frame.at(0x10u), value);
-    return func_08C42424(game, base, address_of(base->f0[self->f12]), frame.at(0x10u), flag);
+    return find_string_equal_range(game, base, address_of(base->f0[self->f12]), frame.at(0x10u), flag);
 }
 
 // (self): calls 0x08AFAC58(self), then tail-calls 0x08B52910(self + 0x2C) after the frame is closed.
-GT_FUNCTION(0x08AFACA4u, func_08AFACA4, Word, (Game &game, Ptr<Object_08AFA3F0> self)) {
+GT_FUNCTION(0x08AFACA4u, Class_08CD7738_reset_and_free_picture, Word, (Game &game, Ptr<Object_08AFA3F0> self)) {
     {
         GT_FRAME(0x10u);
-        func_08AFAC58(game, pointer_cast<Object_08AFAC58>(self));
+        reset_size(game, pointer_cast<Object_08AFAC58>(self));
         const Ptr<Object_08B5284C> field = address_of(self->f2C);
         frame.close();
         return render::free_picture(game, pointer_cast<Object_08B52910>(field));

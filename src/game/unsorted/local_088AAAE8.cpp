@@ -25,7 +25,7 @@ inline void assign_counted(Game &game, u32 slot, u32 replacement, u32 previous) 
 } // namespace
 
 // Copies four words from source into the block based at holder[0], assigning two counted pointers at base+0x14 and base+0x1C.
-GT_FUNCTION(0x088AAAE8u, func_088AAAE8, Void, (Game &game, Ptr<Object_088AA698> holder, Ptr<Object_088A37B0_4> source)) {
+GT_FUNCTION(0x088AAAE8u, assign_values_and_counted_pointers, Void, (Game &game, Ptr<Object_088AA698> holder, Ptr<Object_088A37B0_4> source)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0889C2C0_2> base = holder->f0;
     const u32 previous = base->f14;
@@ -38,7 +38,7 @@ GT_FUNCTION(0x088AAAE8u, func_088AAAE8, Void, (Game &game, Ptr<Object_088AA698> 
 }
 
 // Stores value at base+0x48, then copies four words from source into base, assigning counted pointers at base+4 and base+0xC.
-GT_FUNCTION(0x088AAC74u, func_088AAC74, Void, (Game &game, Ptr<Object_088AA698> holder, Ptr<Object_088A37B0_2> source, u32 value)) {
+GT_FUNCTION(0x088AAC74u, assign_shared_pairs_and_value, Void, (Game &game, Ptr<Object_088AA698> holder, Ptr<Object_088A37B0_2> source, u32 value)) {
     GT_FRAME(0x20u);
     holder->f0->f48 = value;
     const Ptr<Object_0889C2C0_2> base = holder->f0;

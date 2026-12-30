@@ -84,8 +84,8 @@ void car_catalog_text(Game &game, u32 result, u32 argc, u32 argv, Read read, u32
     const u32 text = frame.at(0xCu);
     GT_LOCAL(Object_0892C9F0, spec, 0x90u);
     func_0893600C(game, &spec);
-    const u64 code = func_0883B848(game, argv);
-    func_08935B10(game, address_of(spec), 0u, static_cast<u32>(code), static_cast<u32>(code >> 32));
+    const u64 code = get_code_from_value(game, argv);
+    dispatch_by_lookup_key(game, address_of(spec), 0u, static_cast<u32>(code), static_cast<u32>(code >> 32));
     const u32 value = static_cast<u32>(read(game, address_of(spec)));
     if (value == 0u) {
         put(game, text, word(game, kCatalogNone));
@@ -110,40 +110,40 @@ GT_FUNCTION(0x089300C0u, SpecDB_car_code_32_to_64, DoubleWord, (Game &game, u32 
 
 // The record of the car code (low, high) into `record`: 1 when found (a code of the generic table resolves through
 // another code first), 0 otherwise. The record is filled by the table's database object.
-GT_FUNCTION(0x08930B60u, func_08930B60, Word, (Game &game, u32 low, u32 high, Ptr<Object_0880D054_2> record)) {
+GT_FUNCTION(0x08930B60u, load_car_record, Word, (Game &game, u32 low, u32 high, Ptr<Object_0880D054_2> record)) {
     GT_FRAME(0x30u);
     Ptr<Object_089364AC> registry = SpecDB_instance(game);
     if (func_0893656C(game, registry, 0u, low, high) == kGenericCarTable) {
         registry = SpecDB_instance(game);
-        if (static_cast<u32>(func_08936584(game, registry, 0u, low, high, frame.at(0u))) == 0u) return 0u;
+        if (static_cast<u32>(load_record_by_key(game, registry, 0u, low, high, frame.at(0u))) == 0u) return 0u;
         low = word(game, frame.at(0u));
         high = word(game, frame.at(4u));
     }
     registry = SpecDB_instance(game);
-    return static_cast<u32>(func_08936584(game, registry, 0u, low, high, record)) != 0u ? 1u : 0u;
+    return static_cast<u32>(load_record_by_key(game, registry, 0u, low, high, record)) != 0u ? 1u : 0u;
 }
 
 // The record of the car code (low, high) copied to `out` (32 bytes) when found.
-GT_FUNCTION(0x08930D20u, func_08930D20, Void, (Game &game, u32 low, u32 high, Ptr<u32> out)) {
+GT_FUNCTION(0x08930D20u, copy_car_record, Void, (Game &game, u32 low, u32 high, Ptr<u32> out)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0880D054_2, local_0, 0u);
-    if (func_08930B60(game, low, high, &local_0) != 0u) copy_record(game, address_of(local_0), out, 8u);
+    if (load_car_record(game, low, high, &local_0) != 0u) copy_record(game, address_of(local_0), out, 8u);
 }
 
 // The record of the course code (low, high) copied to `out` (28 bytes) when found.
-GT_FUNCTION(0x089305CCu, func_089305CC, Void, (Game &game, u32 low, u32 high, Ptr<u32> out)) {
+GT_FUNCTION(0x089305CCu, copy_course_record, Void, (Game &game, u32 low, u32 high, Ptr<u32> out)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0880D054_2, local_0, 0u);
     const u32 id = func_08936578(game, SpecDB_instance(game), 0u, low, high);
     const Ptr<Object_089364AC> registry = SpecDB_instance(game);
-    if (static_cast<u32>(func_08936544(game, registry, id, kCourseTable, &local_0)) != 0u) copy_record(game, address_of(local_0), out, 7u);
+    if (static_cast<u32>(load_resource_from_indexed_table(game, registry, id, kCourseTable, &local_0)) != 0u) copy_record(game, address_of(local_0), out, 7u);
 }
 
 // MSpecDB::getCarPrice's engine: the price field of the car's record.
 GT_FUNCTION(0x08930E08u, SpecDB_get_car_price, Word, (Game &game, u32 low, u32 high)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08930D20(game, low, high, &local_0);
+    copy_car_record(game, low, high, &local_0);
     return View<CarSpecRecord>(game.rt.memory(), address_of(local_0)).price();
 }
 
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08930E08u, SpecDB_get_car_price, Word, (Game &game, u32 low, u32 h
 GT_FUNCTION(0x08930D98u, SpecDB_get_car_category, Word, (Game &game, u32 low, u32 high)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08930D20(game, low, high, &local_0);
+    copy_car_record(game, low, high, &local_0);
     return View<CarSpecRecord>(game.rt.memory(), address_of(local_0)).category();
 }
 
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08930D98u, SpecDB_get_car_category, Word, (Game &game, u32 low, u3
 GT_FUNCTION(0x0893067Cu, SpecDB_get_course_max_entry, Word, (Game &game, u32 low, u32 high)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    func_089305CC(game, low, high, &local_0);
+    copy_course_record(game, low, high, &local_0);
     return View<CourseRecord>(game.rt.memory(), address_of(local_0)).max_entry();
 }
 
@@ -167,23 +167,23 @@ GT_FUNCTION(0x0893067Cu, SpecDB_get_course_max_entry, Word, (Game &game, u32 low
 GT_FUNCTION(0x0893069Cu, SpecDB_get_course_condition, Word, (Game &game, u32 low, u32 high)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    func_089305CC(game, low, high, &local_0);
+    copy_course_record(game, low, high, &local_0);
     return View<CourseRecord>(game.rt.memory(), address_of(local_0)).condition();
 }
 
 // getCarLabelCount: the entry count of table 0's database object, or -1 without it.
 GT_FUNCTION(0x08931090u, SpecDB_get_car_label_count, Word, (Game &game)) {
-    return func_08931044(game, 0u);
+    return get_table_entry_count(game, 0u);
 }
 
 // canRun(car code, course code) -> true, unless the car is flagged (its unk_16 test) and the course is dirt.
 GT_FUNCTION(0x08840F04u, MSpecDB_canRun, Void, (Game &game, u32 result, u32 argc, Ptr<Object_08840F04_2> argv)) {
     if (signed_of(argc) < 2) return;
     GT_FRAME(0x20u);
-    const u64 car = func_0883B848(game, pointer_cast<Object_0883B848>(argv));
+    const u64 car = get_code_from_value(game, pointer_cast<Object_0883B848>(argv));
     u32 allowed = 1u;
-    if (func_0892C810(game, text_08C9C4F8, 0u, static_cast<u32>(car), static_cast<u32>(car >> 32)) != 0u) {
-        const u64 course = func_0883B950(game, address_of(argv->f4));
+    if (is_record_flag_set(game, text_08C9C4F8, 0u, static_cast<u32>(car), static_cast<u32>(car >> 32)) != 0u) {
+        const u64 course = get_int64_value(game, address_of(argv->f4));
         const u32 condition = SpecDB_get_course_condition(game, static_cast<u32>(course), static_cast<u32>(course >> 32));
         allowed = condition - 2u < 2u ? 0u : 1u;
     }
@@ -201,28 +201,28 @@ GT_FUNCTION(0x0883BF90u, MSpecDB_getCarCode, Void, (Game &game, u32 result, u32 
     if (signed_of(argc) <= 0) return;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u64 code = func_0883B848(game, argv);
+    const u64 code = get_code_from_value(game, argv);
     return_long(game, result, address_of(local_0), static_cast<u32>(code), static_cast<u32>(code >> 32));
 }
 
 // MSpecDB.getCarCategory(car) -> integer.
 GT_FUNCTION(0x0883D9E8u, MSpecDB_getCarCategory, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
-    spec_lookup(game, result, argc, argv, with_words<func_0883B848>, SpecDB_get_car_category, false);
+    spec_lookup(game, result, argc, argv, with_words<get_code_from_value>, SpecDB_get_car_category, false);
 }
 
 // MSpecDB.getCourseCondition(course) -> integer.
 GT_FUNCTION(0x0883F948u, MSpecDB_getCourseCondition, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
-    spec_lookup(game, result, argc, argv, with_words<func_0883B950>, SpecDB_get_course_condition, false);
+    spec_lookup(game, result, argc, argv, with_words<get_int64_value>, SpecDB_get_course_condition, false);
 }
 
 // MSpecDB.isDirt(course) -> whether the course condition is 2 or 3.
 GT_FUNCTION(0x08840FA8u, MSpecDB_isDirt, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
-    spec_lookup(game, result, argc, argv, with_words<func_0883B950>, SpecDB_get_course_condition, true);
+    spec_lookup(game, result, argc, argv, with_words<get_int64_value>, SpecDB_get_course_condition, true);
 }
 
 // MSpecDB.getCarPrice(car) -> price in credits.
 GT_FUNCTION(0x0883D928u, MSpecDB_getCarPrice, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
-    spec_lookup(game, result, argc, argv, with_words<func_0883B848>, SpecDB_get_car_price, false);
+    spec_lookup(game, result, argc, argv, with_words<get_code_from_value>, SpecDB_get_car_price, false);
 }
 
 // MSpecDB.getCarVariation(car) -> the car's variation count, read from a spec record built on the
@@ -232,8 +232,8 @@ GT_FUNCTION(0x0883C2FCu, MSpecDB_getCarVariation, Void, (Game &game, u32 result,
     GT_FRAME(0x1A0u);
     GT_LOCAL(Object_0892C9F0, spec, 8u);
     func_0893600C(game, &spec);
-    const u64 code = func_0883B848(game, argv);
-    func_08935B10(game, address_of(spec), 0u, static_cast<u32>(code), static_cast<u32>(code >> 32));
+    const u64 code = get_code_from_value(game, argv);
+    dispatch_by_lookup_key(game, address_of(spec), 0u, static_cast<u32>(code), static_cast<u32>(code >> 32));
     const u32 variation = func_0893273C(game, pointer_cast<Object_0893273C>(&spec));
     return_integer(game, result, frame.at(0u), variation);
     func_08932448(game);
@@ -241,22 +241,22 @@ GT_FUNCTION(0x0883C2FCu, MSpecDB_getCarVariation, Void, (Game &game, u32 result,
 
 // MSpecDB.getCarCatalogMs(car[, with_unit]) -> the car's mass as catalogue text.
 GT_FUNCTION(0x0883CE74u, MSpecDB_getCarCatalogMs, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
-    car_catalog_text(game, result, argc, argv, with_words<func_08932AEC>, kCatalogKg);
+    car_catalog_text(game, result, argc, argv, with_words<get_keyed_record_halfword>, kCatalogKg);
 }
 
 // MSpecDB.getCarCatalogLength(car[, with_unit]) -> the car's length as catalogue text.
 GT_FUNCTION(0x0883CFFCu, MSpecDB_getCarCatalogLength, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
-    car_catalog_text(game, result, argc, argv, with_words<func_08932A38>, kCatalogMm);
+    car_catalog_text(game, result, argc, argv, with_words<get_record_fifth_halfword>, kCatalogMm);
 }
 
 // MSpecDB.getCarCatalogHeight(car[, with_unit]) -> the car's height as catalogue text.
 GT_FUNCTION(0x0883D184u, MSpecDB_getCarCatalogHeight, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
-    car_catalog_text(game, result, argc, argv, with_words<func_08932A74>, kCatalogMm);
+    car_catalog_text(game, result, argc, argv, with_words<get_record_sixth_halfword>, kCatalogMm);
 }
 
 // MSpecDB.getCarCatalogWidth(car[, with_unit]) -> the car's width as catalogue text.
 GT_FUNCTION(0x0883D30Cu, MSpecDB_getCarCatalogWidth, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
-    car_catalog_text(game, result, argc, argv, with_words<func_08932AB0>, kCatalogMm);
+    car_catalog_text(game, result, argc, argv, with_words<get_other_record_fifth_halfword>, kCatalogMm);
 }
 
 // MSpecDB.getCarName(car) -> the car's name; "no such car" when the lookup leaves the buffer alone.
@@ -273,8 +273,8 @@ GT_FUNCTION(0x0883C0BCu, MSpecDB_getCarName, Void, (Game &game, u32 result, u32 
     put(game, name + 4u, second);
     put(game, name + 8u, third);
     gt_libc_memset(game, name + 12u, 0u, 0x100u - 12u);
-    const u64 code = func_0883B848(game, argv);
-    func_089311EC(game, static_cast<u32>(code), static_cast<u32>(code >> 32), name, 0x100u);
+    const u64 code = get_code_from_value(game, argv);
+    copy_car_name(game, static_cast<u32>(code), static_cast<u32>(code >> 32), name, 0x100u);
     GT_LOCAL(u32, string, 4u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&string), name, frame.at(1u));
     return_string(game, result, address_of(local_8), address_of(string));
@@ -289,11 +289,11 @@ GT_FUNCTION(0x0883C390u, MSpecDB_getCarColorName, Void, (Game &game, u32 result,
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(Object_0892C9F0, spec, 0x10u);
     func_0893600C(game, &spec);
-    const u64 code = func_0883B848(game, argv);
-    func_08935B10(game, address_of(spec), 0u, static_cast<u32>(code), static_cast<u32>(code >> 32));
+    const u64 code = get_code_from_value(game, argv);
+    dispatch_by_lookup_key(game, address_of(spec), 0u, static_cast<u32>(code), static_cast<u32>(code >> 32));
     const u32 colour = second_argument_int(game, argv);
-    func_08932748(game, &spec, colour);
-    const u32 colour_name = func_08936268(game, pointer_cast<Object_08936238>(&spec));
+    set_color_index(game, &spec, colour);
+    const u32 colour_name = get_selected_color_name(game, pointer_cast<Object_08936238>(&spec));
     GT_LOCAL(u32, string, 4u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&string), colour_name != 0u ? colour_name : kNoSuchCarColor, frame.at(1u));
     return_string(game, result, address_of(local_8), address_of(string));

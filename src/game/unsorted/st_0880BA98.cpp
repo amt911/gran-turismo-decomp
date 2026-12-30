@@ -56,41 +56,41 @@ using namespace structured;
 using namespace st_0880BA98;
 
 // Under the lock of `self`: passes `value` to 0x0886978C for the member at +0x30.
-GT_FUNCTION(0x0880BA98u, func_0880BA98, Void, (Game &game, Ptr<Object_0880BA98> self, u32 value)) {
+GT_FUNCTION(0x0880BA98u, set_named_object_enabled_2, Void, (Game &game, Ptr<Object_0880BA98> self, u32 value)) {
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, self);
-        func_0886978C(game, address_of(self->f30), value);
+        set_named_object_enabled(game, address_of(self->f30), value);
     }
     gt_libc_page_heap_heap_unlock(game, self);
 }
 
 // Under the lock of `self`: calls 0x08869BB4 on the member at +0x30 with the words at the two slots and the float scale.
-GT_FUNCTION(0x0880BAD8u, func_0880BAD8, Void, (Game &game, Ptr<Object_0880BAD8> self, Ptr<Object_0880BAD8_1> first_slot, Ptr<Object_0880BAD8_2> second_slot, float scale)) {
+GT_FUNCTION(0x0880BAD8u, set_entity_rotation_locked, Void, (Game &game, Ptr<Object_0880BAD8> self, Ptr<Object_0880BAD8_1> first_slot, Ptr<Object_0880BAD8_2> second_slot, float scale)) {
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, self);
-        func_08869BB4(game, address_of(self->f30), first_slot->f0, second_slot->f0, scale);
+        set_entry_rotation_by_key(game, address_of(self->f30), first_slot->f0, second_slot->f0, scale);
     }
     gt_libc_page_heap_heap_unlock(game, self);
 }
 
 // Under the lock of `self`: calls 0x08869B28 on the member at +0x30 with the words at the two slots and the float angle.
-GT_FUNCTION(0x0880BB94u, func_0880BB94, Void, (Game &game, Ptr<Object_0880BB94> self, Ptr<Object_0880BB94_1> first_slot, Ptr<Object_0880BB94_2> second_slot, float angle)) {
+GT_FUNCTION(0x0880BB94u, set_part_angle_locked, Void, (Game &game, Ptr<Object_0880BB94> self, Ptr<Object_0880BB94_1> first_slot, Ptr<Object_0880BB94_2> second_slot, float angle)) {
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, self);
-        func_08869B28(game, address_of(self->f30), first_slot->f0, second_slot->f0, angle);
+        set_part_angle(game, address_of(self->f30), first_slot->f0, second_slot->f0, angle);
     }
     gt_libc_page_heap_heap_unlock(game, self);
 }
 
 // Binds `self` to `source`: sets up the members at +0x28 and +0x30, records the source at +0x204 and resets +0x200.
-GT_FUNCTION(0x0880BFC8u, func_0880BFC8, Word, (Game &game, Ptr<Object_0880BFC8> self, u32 source)) {
+GT_FUNCTION(0x0880BFC8u, construct_with_source_2, Word, (Game &game, Ptr<Object_0880BFC8> self, u32 source)) {
     {
         GT_FRAME(0x10u);
         LightMutex_create(game, address_of(self->f0));
-        const Ptr<Object_0880BEB0_1> value = func_089BD4DC(game, source);
+        const Ptr<Object_0880BEB0_1> value = resolve_cached_live_target(game, source);
         func_0880BEC4(game, self + 0x28u, value);
         func_08869988(game, self + 0x30u);
         self->f204 = source;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x0880BFC8u, func_0880BFC8, Word, (Game &game, Ptr<Object_0880BFC8> 
 
 // Looks up `text` (a leading '/' skipped) from the object at self+4, copies the found data to `out`, at most `limit`
 // bytes when `limit` is not negative, and returns the number of bytes copied.
-GT_FUNCTION(0x0880D054u, func_0880D054, Word, (Game &game, Ptr<Object_0880B5D8> self, Ptr<s8> text, Ptr<Object_0880D054_2> out, u32 limit)) {
+GT_FUNCTION(0x0880D054u, Class_08CBCD10_copy_entry_data_by_path, Word, (Game &game, Ptr<Object_0880B5D8> self, Ptr<s8> text, Ptr<Object_0880D054_2> out, u32 limit)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_2, 2u);
     GT_LOCAL(u32, local_4, 4u);
@@ -159,14 +159,14 @@ GT_FUNCTION(0x0880F5C8u, mRaceDisplayFace_destroy, Word, (Game &game, Ptr<mRaceD
             self->fE8 = 0u;
         }
     }
-    return func_0896BC0C(game, pointer_cast<mWidget>(self));
+    return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }
 
 // Constructor of the node at `self`: sets its vtables, creates and initialises its 0x2E0-byte state (+0xE8) and points
 // +0xEC at the static holder of that state.
 GT_FUNCTION(0x0880FCD8u, mRaceDisplayFace_construct, Void, (Game &game, Ptr<mRaceDisplayFace> self)) {
     GT_FRAME(0x10u);
-    func_0896BDF8(game, pointer_cast<mWidget>(self));
+    mWidget_construct_2(game, pointer_cast<mWidget>(self));
     self->f0 = methods_08CB97A8;
     self->f38 = methods_08CB99E0;
     const Ptr<Object_0880FCD8_state> state = static_cast<u32>(operator_new(game, 0x2E0u));
@@ -197,7 +197,7 @@ GT_FUNCTION(0x0880FCD8u, mRaceDisplayFace_construct, Void, (Game &game, Ptr<mRac
 }
 
 // Packs the arguments (registers and four stack words) into a 0x20-byte record and hands it to 0x08818168.
-GT_FUNCTION(0x08818210u, func_08818210, Void, (Game &game, Ptr<Object_08818210> self, u32 first, u32 second, u32, u32 flag, u32 extra, u32 last)) {
+GT_FUNCTION(0x08818210u, append_run_course_event, Void, (Game &game, Ptr<Object_08818210> self, u32 first, u32 second, u32, u32 flag, u32 extra, u32 last)) {
     Frame frame(game, 0xB0u);
     const u32 record = frame.at(0u);
     put8(game, record + 4u, 3u);
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08818210u, func_08818210, Void, (Game &game, Ptr<Object_08818210> 
     put8(game, record + 0x14u, flag);
     put(game, record + 0x18u, last);
     put(game, record + 0x1Cu, stack_word);
-    func_08818168(game, pointer_cast<Object_08818168>(self), record);
+    append_record_to_ring(game, pointer_cast<Object_08818168>(self), record);
 }
 
 // When `count` is at least 4: looks up a node for `key`, gets the values of the four objects listed at `parts` (the third
@@ -244,7 +244,7 @@ GT_FUNCTION(0x0881829Cu, MCalendar_putRunLicenseEvent, Void, (Game &game, u32, u
     if (last_part == 0u) gt_core_null_object_check(game);
     const u32 last = call_virtual(game, last_part, 0x3Cu, {last_part}).v0;
 
-    func_08818264(game, record, record->f0, first, second, optional, last);
+    append_run_license_event(game, record, record->f0, first, second, optional, last);
 }
 
 } // namespace gt::game

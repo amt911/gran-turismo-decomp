@@ -17,12 +17,12 @@ using namespace structured;
 // Copies the `count` 28-byte records at `src` into the 24-byte entry `id` of `dst` and sets bit `id` in a 256-bit mask;
 // then copies the 6 floats at +0x50 of every 128-byte block of the table at self+0x9C whose index is not in the mask
 // into the next entry of `dst`. Does nothing when self+0x9C is null.
-GT_FUNCTION(0x08AF54BCu, func_08AF54BC, Word, (Game &game, Ptr<Object_08AF54BC> self, Ptr<Object_08AF54BC_1> dst, Ptr<Object_08AF54BC_2> src, u32 count)) {
+GT_FUNCTION(0x08AF54BCu, fill_entries_with_overrides, Word, (Game &game, Ptr<Object_08AF54BC> self, Ptr<Object_08AF54BC_1> dst, Ptr<Object_08AF54BC_2> src, u32 count)) {
     GT_FRAME(0x40u);
     const Saved saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {31u, 0x30u}});
     if (self->f9C == 0u) return 0u;
     const u32 mask = frame.at(0u);
-    func_08C3FBF0(game, mask, 0u);
+    fill_eight_words(game, mask, 0u);
     if (src != 0u) {
         const Ptr<Object_08AF54BC_2> end = src + count * 28u;
         for (Ptr<Object_08AF54BC_2> record = src; record != end; ++record) {
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08AF54BCu, func_08AF54BC, Word, (Game &game, Ptr<Object_08AF54BC> 
 
 // Reads a signed 16-bit value from `stream` into the halfword at `destination`, through the virtual at +0xC of the base's
 // member at +0x84. Errors and out of range values go to the base's state bits. Returns the stream.
-GT_FUNCTION(0x08C58450u, func_08C58450, Word, (Game &game, Ptr<Object_08C58450> stream, Ptr<u16> destination)) {
+GT_FUNCTION(0x08C58450u, read_short_from_stream, Word, (Game &game, Ptr<Object_08C58450> stream, Ptr<u16> destination)) {
     Frame frame(game, 0x50u);
     const Saved callers(game, frame, {{16u, 0x40u}, {17u, 0x44u}, {31u, 0x48u}});
     func_08C55FDC(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(stream), 0u);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08C58450u, func_08C58450, Word, (Game &game, Ptr<Object_08C58450> 
         // No parser: func_08B5A9FC raises; what follows is the catch handler, which sets the badbit.
         low_word_before(game, base_offset);
         func_08B5A9FC(game);
-        func_08B62198(game, later_argument(game, 0u));
+        begin_catch(game, later_argument(game, 0u));
         const Ptr<Object_08C58450_ios> ios = stream + word(game, stream->f0 - 0xCu);
         const u32 bad = ios->f14 | 1u;
         const bool rethrow = (ios->f10 & 1u) != 0u;
@@ -84,12 +84,12 @@ GT_FUNCTION(0x08C58450u, func_08C58450, Word, (Game &game, Ptr<Object_08C58450> 
         if (rethrow) {
             func_08B6250C(game);
             // Only the unwinder comes back here, with the exception already in a0: it is passed on as it stands.
-            func_08B62260(game);
+            end_catch(game);
             func_08B75710(game, later_argument(game, 0u));
             // Should the rethrow come back, the code runs on into the next function.
             return func_08C585C4(game, stream, destination);
         }
-        func_08B62260(game);
+        end_catch(game);
         errors = word(game, frame.at(4u));
     } else {
         const u32 buffer = base->f78;

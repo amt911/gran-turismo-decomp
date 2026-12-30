@@ -60,7 +60,7 @@ using namespace st_08C426A0;
 
 // Runs one opcode of a script: `cursor` points to the script position, `context` holds the owner and the constant pool,
 // `object` and `latch` are used by a few opcodes and `mode` by the built-in selectors. Returns 0 for opcode 0, else 1.
-GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1> object, Ptr<Object_08C426A0_1> latch, u32 extra, Ptr<Object_08AF7FF8_1> context, Ptr<Object_08C426A0_4> cursor, u32 mode)) {
+GT_FUNCTION(0x08C426A0u, execute_script_opcode, Word, (Game &game, Ptr<Object_088853F0_1> object, Ptr<Object_08C426A0_1> latch, u32 extra, Ptr<Object_08AF7FF8_1> context, Ptr<Object_08C426A0_4> cursor, u32 mode)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08C426A0_at_> at = cursor->f0;
     const Ptr<float> pool = context->fC;
@@ -76,31 +76,31 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
     case 0x02: {
         const u32 value = halfword_zr921(game, operand);
         cursor->f0 = at + 3u;
-        func_08AFA170(game, object, value, context, 0u);
+        run_one_or_all_track_entries(game, object, value, context, 0u);
         break;
     }
     case 0x03: {
         const u32 value = operand->f0;
         cursor->f0 = at + 2u;
-        func_08AF8BB4(game, object, value);
+        draw_entry(game, object, value);
         break;
     }
     case 0x04: {
         const u32 value = halfword_zr921(game, operand);
         cursor->f0 = at + 3u;
-        func_08AF8BB4(game, object, value);
+        draw_entry(game, object, value);
         break;
     }
     case 0x3B: {
         const u32 value = operand->f0;
         cursor->f0 = at + 3u;
-        func_08AF8BB4(game, object, value);
+        draw_entry(game, object, value);
         break;
     }
     case 0x3C: {
         const u32 value = halfword_zr921(game, operand);
         cursor->f0 = at + 5u;
-        func_08AF8BB4(game, object, value);
+        draw_entry(game, object, value);
         break;
     }
     case 0x3E:
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
     case 0x2C:
         if (latch->f8 == 0u) {
             latch->f8 = 1u;
-            func_08AF96C0(game, object, 2u, extra, context);
+            run_script_for_entry(game, object, 2u, extra, context);
         }
         break;
     case 0x0B: {
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
             index = call_virtual(game, owner, 0x18u, {owner}, {level}).v0;
             position = cursor->f0;
         } else {
-            index = func_08AF826C(game, level);
+            index = get_threshold_band(game, level);
         }
         const u32 count = u8_at(game, position);
         if (!(signed_of(index) < signed_of(count))) index = count - 1u;
@@ -297,7 +297,7 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
         cursor->f0 = at + 3u;
         const u32 blue = at->f3;
         cursor->f0 = at + 4u;
-        func_08AF7E0C(game, static_cast<float>(signed_of(red)) * unit, static_cast<float>(signed_of(green)) * unit, static_cast<float>(signed_of(blue)) * unit);
+        set_scaled_fog_colour(game, static_cast<float>(signed_of(red)) * unit, static_cast<float>(signed_of(green)) * unit, static_cast<float>(signed_of(blue)) * unit);
         break;
     }
     case 0x2D: {
@@ -427,7 +427,7 @@ GT_FUNCTION(0x08C426A0u, func_08C426A0, Word, (Game &game, Ptr<Object_088853F0_1
     case 0x45: {
         const u32 value = operand->f0;
         cursor->f0 = at + 2u;
-        func_08AF7CC4(game, value);
+        bind_sprite_texture(game, value);
         break;
     }
     default:

@@ -14,7 +14,7 @@ namespace {
 // The same dispatch with the argument registers the original sets before each `jalr`: the first target gets
 // a0 = first_object and a1 = first_function (the `lw $a1` in the branch's delay slot, kept on both paths); the
 // second gets a0 = second_object and a1 = first_result (a1 is never written between the two calls). Used only by
-// func_08BEB9E4.
+// Class_08CCDB70_dispatch_member_pair.
 u32 dispatch_pair_exact(Game &game, u32 result_holder, u32 pairs, u32 base, u32 last_call) {
     // The original's 0x10 frame; s0 = pairs and s1 = result_holder are live across all three calls.
     GT_FRAME(0x10u);
@@ -34,20 +34,20 @@ u32 dispatch_pair_exact(Game &game, u32 result_holder, u32 pairs, u32 base, u32 
 
 } // namespace
 
-GT_FUNCTION(0x08BEB9E4u, func_08BEB9E4, Word, (Game &game, u32 result_holder, Ptr<Object_08BEB9E4_1> pairs, u32 base)) {
+GT_FUNCTION(0x08BEB9E4u, Class_08CCDB70_dispatch_member_pair, Word, (Game &game, u32 result_holder, Ptr<Object_08BEB9E4_1> pairs, u32 base)) {
     return dispatch_pair_exact(game, result_holder, pairs, base, 0x08B88F44u);
 }
 
-// func_08BEB9E4 with other constants:
-GT_FUNCTION(0x08BF6AECu, func_08BF6AEC, Word, (Game &game, u32 result_holder, Ptr<Object_08BEB9E4_1> pairs, u32 base)) {
+// Class_08CCDB70_dispatch_member_pair with other constants:
+GT_FUNCTION(0x08BF6AECu, Class_08CCE7F0_dispatch_member_pair, Word, (Game &game, u32 result_holder, Ptr<Object_08BEB9E4_1> pairs, u32 base)) {
     return dispatch_pair_exact(game, result_holder, pairs, base, 0x08B88F44u);
 }
 
-GT_FUNCTION(0x08BFF578u, func_08BFF578, Word, (Game &game, u32 result_holder, Ptr<Object_08BEB9E4_1> pairs, u32 base)) {
+GT_FUNCTION(0x08BFF578u, Class_08CCEF20_dispatch_member_pair, Word, (Game &game, u32 result_holder, Ptr<Object_08BEB9E4_1> pairs, u32 base)) {
     return dispatch_pair_exact(game, result_holder, pairs, base, 0x08B88F44u);
 }
 
-GT_FUNCTION(0x08C0F87Cu, func_08C0F87C, Word, (Game &game, u32 result_holder, Ptr<Object_08BEB9E4_1> pairs, u32 base)) {
+GT_FUNCTION(0x08C0F87Cu, Class_08CCFE20_dispatch_member_pair, Word, (Game &game, u32 result_holder, Ptr<Object_08BEB9E4_1> pairs, u32 base)) {
     return dispatch_pair_exact(game, result_holder, pairs, base, 0x08B88F44u);
 }
 

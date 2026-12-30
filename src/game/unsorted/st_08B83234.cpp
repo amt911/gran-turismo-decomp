@@ -248,7 +248,7 @@ GT_FUNCTION(0x08B858C8u, hString_get_item, Word, (Game &game, Ptr<hString> resul
 }
 
 // Assigns the pointer at a2 to every holder in [a0, a1) except a2 itself. Returns a1 when the range is not empty.
-GT_FUNCTION(0x08B85B5Cu, func_08B85B5C, Void, (Game &game, u32 first, u32 end, Ptr<Object_08B85B5C_2> source)) {
+GT_FUNCTION(0x08B85B5Cu, fill_holder_range, Void, (Game &game, u32 first, u32 end, Ptr<Object_08B85B5C_2> source)) {
     GT_FRAME(0x10u);
     if (first == end) return;
     u32 cursor = first;
@@ -295,23 +295,23 @@ GT_FUNCTION(0x08B891ECu, func_08B891EC, Void, (Game &game, Ptr<Object_08B891EC> 
 
 // Creates a 0x18-byte record (base built from a1, vtable 0x08CD45C8, a3 at +0x14), wraps it in a holder and hands the holder
 // to 0x08A7C5C8 for the object a0.
-GT_FUNCTION(0x08B89F70u, func_08B89F70, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32, u32 value)) {
+GT_FUNCTION(0x08B89F70u, register_value_member, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, u32, u32 value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A9718C> record = allocate_memory(game, 0x18u, 4u);
-    func_08A80214(game, address_of(record->f0), name);
+    Class_08CD4120_construct(game, address_of(record->f0), name);
     record->f0 = methods_08CD45C8;
     GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
     record->f14 = value;
     local_0 = record;
     func_08A5D414(game, &holder.f0, address_of(local_0));
-    func_08A7C5C8(game, owner, &holder);
+    call_method_with_resolved_value(game, owner, &holder);
     return gt_core_holder_destroy(game, &holder.f0);
 }
 
 // Fills the holders of the array at (*a0)+0x14 with one new long object per 24-byte element of the vector a1, in order when
 // the low byte of flag is set and reversed when it is not. Returns 0, or 0xAAAAAAAB for an empty vector.
-GT_FUNCTION(0x08B8A8A8u, func_08B8A8A8, Void, (Game &game, Ptr<u32> self, Ptr<Object_08B8A8A8_1> list, u32 flag)) {
+GT_FUNCTION(0x08B8A8A8u, fill_array_with_long_objects, Void, (Game &game, Ptr<u32> self, Ptr<Object_08B8A8A8_1> list, u32 flag)) {
     const u32 forward = flag & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);

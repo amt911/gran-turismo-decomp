@@ -53,15 +53,15 @@ u32 vla_fill(Game &game, u32 self, u32 arg, u32 (*fill)(Game &, u32, u32, u32)) 
     VisibleRegisters registers(context);
     registers.set(0u, self);
     registers.set(1u, arg);
-    func_08AEB808(game);
+    call_enter_hook(game);
     const u32 count = g_08D4069C;
     const u32 size = ((count << 2) + 0xFu) & ~0xFu;
     Frame buffer_frame(game, size);
     const u32 buffer = buffer_frame.at(0);
     const u32 first = fill(game, buffer, self, 0u);
     registers.set(0u, first);
-    const u32 left = func_08AEB82C(game);
-    func_08ADFD8C(game, buffer, first, arg);
+    const u32 left = call_leave_hook(game);
+    set_flag_on_all_nodes(game, buffer, first, arg);
     return left;
 }
 
@@ -84,23 +84,23 @@ GT_FUNCTION(0x08A5DBF0u, hULong_assign_value, Word, (Game &game, Ptr<hULong> sel
 }
 
 // Constructor: builds the base at 0x08A725A0, sets vtable 0x08CD3A18, forwards a2 to the member at +0x14.
-GT_FUNCTION(0x08A74468u, func_08A74468, Word, (Game &game, u32 self, u32 first, u32 second)) {
-    return ctor_member_tail(game, self, first, methods_08CD3A18, with_words<func_08A725A0>, with_words<Holder_copy_3>, second);
+GT_FUNCTION(0x08A74468u, Class_08CD3A18_construct, Word, (Game &game, u32 self, u32 first, u32 second)) {
+    return ctor_member_tail(game, self, first, methods_08CD3A18, with_words<Class_08CD3990_construct>, with_words<Holder_copy_3>, second);
 }
 
 // Constructor: builds the base at 0x08A80214, sets vtable 0x08CD3A58, forwards a2 to the member at +0x14.
-GT_FUNCTION(0x08A749C4u, func_08A749C4, Word, (Game &game, u32 self, u32 first, u32 second)) {
-    return ctor_member_tail(game, self, first, methods_08CD3A58, with_words<func_08A80214>, with_words<func_08A90480>, second);
+GT_FUNCTION(0x08A749C4u, Class_08CD3A58_construct, Word, (Game &game, u32 self, u32 first, u32 second)) {
+    return ctor_member_tail(game, self, first, methods_08CD3A58, with_words<Class_08CD4120_construct>, with_words<func_08A90480>, second);
 }
 
 // Constructor: builds the base at 0x08A86BDC, sets vtable 0x08CD3AA0, forwards a2 to the member at +0x14.
-GT_FUNCTION(0x08A74F70u, func_08A74F70, Word, (Game &game, u32 self, u32 first, u32 second)) {
-    return ctor_member_tail(game, self, first, methods_08CD3AA0, with_words<func_08A86BDC>, with_words<func_08A90480>, second);
+GT_FUNCTION(0x08A74F70u, Class_08CD3AA0_construct_2, Word, (Game &game, u32 self, u32 first, u32 second)) {
+    return ctor_member_tail(game, self, first, methods_08CD3AA0, with_words<Class_08CD42B8_construct>, with_words<func_08A90480>, second);
 }
 
 // Constructor: builds the base at 0x08A5D5A0, sets vtable 0x08CD40C8, forwards a2 to the member at +0x14.
-GT_FUNCTION(0x08A7B4BCu, func_08A7B4BC, Word, (Game &game, u32 self, u32 first, u32 second)) {
-    return ctor_member_tail(game, self, first, methods_08CD40C8, with_words<func_08A5D5A0>, with_words<func_08A7C0F0>, second);
+GT_FUNCTION(0x08A7B4BCu, Class_08CD40C8_construct, Word, (Game &game, u32 self, u32 first, u32 second)) {
+    return ctor_member_tail(game, self, first, methods_08CD40C8, with_words<Class_08CD2578_construct>, with_words<func_08A7C0F0>, second);
 }
 
 // Stores the pair from the holder object's vtable slot 0x40 at +0x18 / +0x1C.
@@ -109,27 +109,27 @@ GT_FUNCTION(0x08A82E68u, hLong_assign_value, Word, (Game &game, Ptr<hLong> self,
 }
 
 // Constructor: builds the base at 0x08A76ACC, sets vtable 0x08CBEF70, forwards a1 to the member at +0x14.
-GT_FUNCTION(0x08A87084u, func_08A87084, Word, (Game &game, u32 self, u32 first)) {
+GT_FUNCTION(0x08A87084u, hFunctionObject_construct_4, Word, (Game &game, u32 self, u32 first)) {
     return ctor_member_tail(game, self, methods_08CBEF70, with_words<SlotObject_construct>, with_words<func_08A86D10>, first);
 }
 
 // Constructor: builds the base at 0x08A76ACC, sets vtable 0x08CB7218, forwards a1 to the member at +0x14.
-GT_FUNCTION(0x08A89F10u, func_08A89F10, Word, (Game &game, u32 self, u32 first)) {
+GT_FUNCTION(0x08A89F10u, hException_construct_2, Word, (Game &game, u32 self, u32 first)) {
     return ctor_member_tail(game, self, methods_08CB7218, with_words<SlotObject_construct>, with_words<String_copy>, first);
 }
 
 // Constructor: builds the base at 0x08A5D5A0, sets vtable 0x08CD43D8, forwards a2 to the member at +0x14.
-GT_FUNCTION(0x08A91AA8u, func_08A91AA8, Word, (Game &game, u32 self, u32 first, u32 second)) {
-    return ctor_member_tail(game, self, first, methods_08CD43D8, with_words<func_08A5D5A0>, with_words<func_08A92500>, second);
+GT_FUNCTION(0x08A91AA8u, Class_08CD43D8_construct_2, Word, (Game &game, u32 self, u32 first, u32 second)) {
+    return ctor_member_tail(game, self, first, methods_08CD43D8, with_words<Class_08CD2578_construct>, with_words<func_08A92500>, second);
 }
 
 // The object's vtable slot 0x50 gives two words for +0x18 / +0x1C.
-GT_FUNCTION(0x08B877D4u, func_08B877D4, Word, (Game &game, Ptr<hULong> self, u32 holder)) {
+GT_FUNCTION(0x08B877D4u, hULong_assign_value_2, Word, (Game &game, Ptr<hULong> self, u32 holder)) {
     return store_pair_from_virtual(game, self, holder, text_08C97FCC, 0x50u);
 }
 
 // The object's vtable slot 0x40 gives two words for +0x18 / +0x1C.
-GT_FUNCTION(0x08B8897Cu, func_08B8897C, Word, (Game &game, Ptr<hLong> self, u32 holder)) {
+GT_FUNCTION(0x08B8897Cu, hLong_assign_value_2, Word, (Game &game, Ptr<hLong> self, u32 holder)) {
     return store_pair_from_virtual(game, self, holder, text_08C9832C, 0x40u);
 }
 

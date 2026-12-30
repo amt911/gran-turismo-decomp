@@ -59,7 +59,7 @@ GT_FUNCTION(0x08C52070u, func_08C52070, Void, (Game &game, Ptr<Object_089613A8> 
         if (destination != self) {
             Ptr<Object_08C5201C_1> next = destination;
             do {
-                next = func_08C5201C(game, self, next);
+                next = destroy_node_and_get_next(game, self, next);
             } while (next != self);
         }
         return;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08C52070u, func_08C52070, Void, (Game &game, Ptr<Object_089613A8> 
                 node->f10.f8 = static_cast<u32>(length);
             }
         }
-        func_08B5C078(game, pointer_cast<Object_089613A8>(node), self);
+        ListNode_hook(game, pointer_cast<Object_089613A8>(node), self);
         source = source->f0;
     } while (source != other);
 }

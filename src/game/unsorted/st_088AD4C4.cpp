@@ -14,7 +14,7 @@ using namespace structured;
 // Per-frame step of a timer-like state: object[0x24] (self) moves toward table+0x530 by table+0x4F4 when *(object+0x14) is zero,
 // the state byte self+0x12 is 1..2 and self+0x96 is non-zero; the timer at self+0x38 counts down and bit 3 of the flags (self+2)
 // sets self+0x30 to 1.0. Returns flags & 8.
-GT_FUNCTION(0x088BCA94u, func_088BCA94, Word, (Game &game, Ptr<Object_088BBA00_1> object)) {
+GT_FUNCTION(0x088BCA94u, update_level_and_timer, Word, (Game &game, Ptr<Object_088BBA00_1> object)) {
     const Ptr<Object_088BB4B8_1> cursor = object->f14;
     const Ptr<Object_088BC000_result> table = pointer_cast<Object_088BC000_result>(object->f4.f4);
     const Ptr<Object_088BB57C> self = object->f24;

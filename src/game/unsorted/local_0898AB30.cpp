@@ -60,7 +60,7 @@ GT_FUNCTION(0x0898AB30u, mTextFace_localized_text_page, Word, (Game &game, u32 d
         mTextFace_holder_from(game, work, script);
         const Ptr<Object_089893DC> object = word(game, work);
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 value = func_089893DC(game, object);
+        const u32 value = get_text_page(game, object);
         const u32 made = frame.at(0xCu);
         StringObject_make(game, made, value);
         if (destination != made) gt_core_holder_reset(game, destination, word(game, made));
@@ -81,7 +81,7 @@ GT_FUNCTION(0x0898ACF0u, mTextFace_key, Void, (Game &game, u32 result, u32 scrip
         mTextFace_holder_from(game, work, script);
         const Ptr<Object_08989414> object = word(game, work);
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<u32> value = func_08989414(game, object);
+        const Ptr<u32> value = get_text_key(game, object);
         const u32 made = frame.at(0xCu);
         StringObject_make(game, made, value);
         if (result != made) gt_core_holder_reset(game, result, word(game, made));
@@ -90,7 +90,7 @@ GT_FUNCTION(0x0898ACF0u, mTextFace_key, Void, (Game &game, u32 result, u32 scrip
         return;
     }
     if (signed_of(count) < 0) return;
-    pass_text(game, frame, script, arguments, with_words<func_0898A220>);
+    pass_text(game, frame, script, arguments, with_words<set_looked_up_text>);
     gt_core_holder_destroy(game, work);
 }
 

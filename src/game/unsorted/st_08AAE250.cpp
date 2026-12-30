@@ -51,7 +51,7 @@ using namespace structured;
 using namespace st_08AAE250;
 
 // a0 = the object: releases the weak reference at +0xC through 0x08A5B930 and clears the field.
-GT_FUNCTION(0x08AAE250u, func_08AAE250, Word, (Game &game, Ptr<Object_08AAE250> self)) {
+GT_FUNCTION(0x08AAE250u, Class_08CD55E8_release_weak_reference, Word, (Game &game, Ptr<Object_08AAE250> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AAE5F0> weak = self->fC;
     Ptr<Object_08AAE5F0> result = weak;
@@ -75,15 +75,15 @@ GT_FUNCTION(0x08AB3034u, hTextReader_register_members, Word, (Game &game, Ptr<Ob
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, handle);
-    func_08B8850C(game, self, &g_08CF6F14, 0x08AB2F70u);
-    func_08B8A004(game, self, table_08CF6F24, 0x08AB2E20u);
-    func_08B87108(game, self, text_08CB3BE4, 0x08AB3168u);
-    return func_08B87108(game, self, text_08CB3BF0, 0x08AB3420u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08AB2F70u);
+    register_value_member_with_pair(game, self, table_08CF6F24, 0x08AB2E20u);
+    register_native_method(game, self, text_08CB3BE4, 0x08AB3168u);
+    return register_native_method(game, self, text_08CB3BF0, 0x08AB3420u);
 }
 
 // (array of row pointers, rows, columns, stride in words, float outputs at t0/t1/t2): folds the min, max and squared sums of
 // the rows, then writes max(|max|, |min|), sqrt(largest row sum/columns) and, if t2 is set, sqrt(total/(rows*columns)).
-GT_FUNCTION(0x08AB8FD8u, func_08AB8FD8, Void,
+GT_FUNCTION(0x08AB8FD8u, measure_peak_and_rms, Void,
             (Game &game, Ptr<u32> array, s32 rows, s32 columns, u32 word_stride, Ptr<float> peak_output, Ptr<float> row_output, Ptr<float> total_output)) {
     const u32 stride = word_stride * 4u;
     GT_FRAME(0x30u);
@@ -107,18 +107,18 @@ GT_FUNCTION(0x08AB8FD8u, func_08AB8FD8, Void,
     const float absmax = std::fabs(maximum);
     const float absmin = std::fabs(minimum);
     *peak_output = (absmax < absmin) ? absmin : absmax;
-    const float row_level = func_08B49D7C(game, max_row / static_cast<float>(columns));
+    const float row_level = sqrt_or_zero(game, max_row / static_cast<float>(columns));
     *row_output = row_level;
     if (total_output != 0u) {
         const u32 count = static_cast<u32>(rows) * static_cast<u32>(columns);
-        const float level = func_08B49D7C(game, total / static_cast<float>(signed_of(count)));
+        const float level = sqrt_or_zero(game, total / static_cast<float>(signed_of(count)));
         *total_output = level;
     }
 }
 
 // (object, value): links `object` at the head of the list at 0x08D77180 (vtable 0x08CD5FB8, next, self), then
 // 0x08C3C138(object+0xC, object) runs and value goes to object+0x18.
-GT_FUNCTION(0x08ABA0BCu, func_08ABA0BC, Void, (Game &game, Ptr<Object_08AB9E30> object, u32 value)) {
+GT_FUNCTION(0x08ABA0BCu, construct_with_value_2, Void, (Game &game, Ptr<Object_08AB9E30> object, u32 value)) {
     constexpr u32 kHead = &g_08D77180;
     GT_FRAME(0x10u);
     object->f0 = methods_08CD5FB8;
@@ -141,8 +141,8 @@ GT_FUNCTION(0x08ABA6A4u, func_08ABA6A4, Word, (Game &game, u32 selector, u32 val
     if (selector == 1u) {
         {
             GT_FRAME(0x10u);
-            func_08C3C230(game, &g_08CFFA70, text_08CB432C, 4u);
-            func_08C3C1B4(game, pointer_cast<Object_08C3C1B4>(&g_08CFFA54));
+            Class_08CD6090_construct(game, &g_08CFFA70, text_08CB432C, 4u);
+            Class_08CD60A8_construct(game, pointer_cast<Object_08C3C1B4>(&g_08CFFA54));
         }
         return LightMutex_create(game, &g_08CFFA2C);
     }
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08ABA6A4u, func_08ABA6A4, Word, (Game &game, u32 selector, u32 val
 
 // Initialises the global command buffer at 0x08CFFB2C with 0x08B7C830(0x08CFFB2C, self = a0, 0x10) and records its
 // address at 0x08CFFB24.
-GT_FUNCTION(0x08ABDCBCu, func_08ABDCBC, Void, (Game &game, Ptr<u8> self)) {
+GT_FUNCTION(0x08ABDCBCu, set_product_number, Void, (Game &game, Ptr<u8> self)) {
     GT_FRAME(0x10u);
     libc_strncpy(game, table_08CFFB2C, self, 0x10u);
     g_08CFFB24 = table_08CFFB2C;

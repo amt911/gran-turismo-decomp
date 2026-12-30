@@ -69,12 +69,12 @@ u32 stream_sentry(Game &game, u32 stream, u32 size, u32 third, u32 fourth, u32 f
 } // namespace
 
 // Requests an 8-byte record from the stream and returns the stream.
-GT_FUNCTION(0x08C55AECu, func_08C55AEC, Word, (Game &game, u32 stream, u32, u32 third, u32 fourth, u32 fifth)) {
+GT_FUNCTION(0x08C55AECu, read_eight_byte_record, Word, (Game &game, u32 stream, u32, u32 third, u32 fourth, u32 fifth)) {
     return stream_sentry(game, stream, 8u, third, fourth, fifth);
 }
 
 // Requests a 16-byte record from the stream and returns the stream.
-GT_FUNCTION(0x08C70764u, func_08C70764, Word, (Game &game, u32 stream, u32, u32 third, u32 fourth, u32 fifth)) {
+GT_FUNCTION(0x08C70764u, request_stream_record, Word, (Game &game, u32 stream, u32, u32 third, u32 fourth, u32 fifth)) {
     return stream_sentry(game, stream, 0x10u, third, fourth, fifth);
 }
 

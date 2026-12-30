@@ -34,27 +34,27 @@ using namespace st_0885BFE0;
 
 // Locks the member at +8, calls 0x0885BF5C(this) when the byte at vtable +0x17 is set or 0x0885CF00(this) otherwise,
 // unlocks and returns the pick's result.
-GT_FUNCTION(0x0885D010u, func_0885D010, Word, (Game &game, Ptr<Object_0885BF5C> self)) {
+GT_FUNCTION(0x0885D010u, set_up_race_locked, Word, (Game &game, Ptr<Object_0885BF5C> self)) {
     GT_FRAME(0x10u);
     const u32 lock = self + 8u;
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_0885CF00_table> vtable = self->f0;
     u32 result;
-    if (vtable->f17 != 0u) result = func_0885BF5C(game, self);
-    else result = func_0885CF00(game, self);
+    if (vtable->f17 != 0u) result = set_up_replay_race(game, self);
+    else result = submit_pending_drivers(game, self);
     gt_libc_page_heap_heap_unlock(game, lock);
     return result;
 }
 
 // Finds a slot of this + 0x118 (two words) that is free (-1) or holds `value`; the slot takes `value` and the object at
 // this + 0xB8 + 0x30 * slot is set up by 0x08897470(record, extra). Returns 1 when a slot was taken, 0 otherwise.
-GT_FUNCTION(0x0885D950u, func_0885D950, Word, (Game &game, Ptr<Object_0885D950> self, u32 value, Ptr<Object_0885C1D0_3> extra)) {
+GT_FUNCTION(0x0885D950u, assign_keyed_slot, Word, (Game &game, Ptr<Object_0885D950> self, u32 value, Ptr<Object_0885C1D0_3> extra)) {
     GT_FRAME(0x10u);
     for (u32 index = 0u; index < 2u; ++index) {
         const Ptr<Object_0885D950_slot_address> slot_address = address_of(self->f118[index]);
         const u32 slot = slot_address->f0;
         if (slot == 0xFFFFFFFFu || slot == value) {
-            func_08897470(game, address_of(self->fB8[index]), extra);
+            assign_from(game, address_of(self->fB8[index]), extra);
             slot_address->f0 = value;
             return 1u;
         }
@@ -65,19 +65,19 @@ GT_FUNCTION(0x0885D950u, func_0885D950, Word, (Game &game, Ptr<Object_0885D950> 
 // Creates a node with 0x08896CD8(self + 0x5BC, third, first, fourth, flag); when one is returned its word +4 takes
 // `second`, 0x088F9480 registers it with a1 = node, a2 = first, a3 = fourth, 0x0889717C(third, node, first, fourth)
 // gates 0x088F8924(node) and the byte at +0x50 is `flag`.
-GT_FUNCTION(0x0885DF24u, func_0885DF24, Void, (Game &game, Ptr<Object_0885DDD8> self, u32 first, u32 second, Ptr<Object_0885C1D0_3> third, u32 fourth, u32 flag_word)) {
+GT_FUNCTION(0x0885DF24u, create_slot_driver, Void, (Game &game, Ptr<Object_0885DDD8> self, u32 first, u32 second, Ptr<Object_0885C1D0_3> third, u32 fourth, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
-    const Ptr<Object_088F8924> node = func_08896CD8(game, address_of(self->f5BC), third, first, fourth, flag);
+    const Ptr<Object_088F8924> node = create_by_driver_type(game, address_of(self->f5BC), third, first, fourth, flag);
     if (node == 0u) return;
     node->f4 = second;
-    func_088F9480(game, self->f5B4, node, first, fourth);
+    set_slot_object(game, self->f5B4, node, first, fourth);
     if (func_0889717C(game, pointer_cast<Object_0889717C>(third)) != 0u) func_088F8924(game, node);
     node->f50 = flag;
 }
 
 // Calls 0x088CA548(first), then tail-calls 0x088C97A4(result, second, third & 0xFF).
-GT_FUNCTION(0x0885E25Cu, func_0885E25C, Word, (Game &game, u32 first, u32 second, u32 a2)) {
+GT_FUNCTION(0x0885E25Cu, forward_to_static_instance, Word, (Game &game, u32 first, u32 second, u32 a2)) {
     const u32 third = a2 & 0xFFu;
     u32 result;
     {
@@ -89,7 +89,7 @@ GT_FUNCTION(0x0885E25Cu, func_0885E25C, Word, (Game &game, u32 first, u32 second
 
 // Registration (selector 1) or destruction (selector 0) of the script bindings at 0x08CE2D7C / 0x08CE2D90, only for
 // priority 0xFFFF; tail-calls 0x08B88CD4 or 0x08B88DAC, and returns 1 otherwise.
-GT_FUNCTION(0x0885E360u, func_0885E360, Word, (Game &game, u32 selector, u32 priority)) {
+GT_FUNCTION(0x0885E360u, register_or_destroy_script_bindings, Word, (Game &game, u32 selector, u32 priority)) {
     u32 result = 1u;
     if (selector == 1u) {
         if (priority == 0xFFFFu) {
@@ -97,7 +97,7 @@ GT_FUNCTION(0x0885E360u, func_0885E360, Word, (Game &game, u32 selector, u32 pri
                 GT_FRAME(0x10u);
                 func_0890974C(game, &g_08CE2D90);
             }
-            return func_08B88CD4(game, &g_08CE2D7C, text_08C9F58C, &g_08CE2D90);
+            return Class_08CBCD48_construct(game, &g_08CE2D7C, text_08C9F58C, &g_08CE2D90);
         }
         return 0xFFFFu;
     }
@@ -110,19 +110,19 @@ GT_FUNCTION(0x0885E360u, func_0885E360, Word, (Game &game, u32 selector, u32 pri
 
 // Runs the step 0x088DA394 on word(self)[0x5AC] while 0x088DA3EC reports work, waiting 1000 between steps while the
 // 64-bit time pair returned alongside is positive. Returns 1 when done, 0 when time ran out.
-GT_FUNCTION(0x0885EAFCu, func_0885EAFC, Word, (Game &game, Ptr<Object_0885EAFC> self)) {
+GT_FUNCTION(0x0885EAFCu, wait_while_entries_match, Word, (Game &game, Ptr<Object_0885EAFC> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08865F04_2> object = self->f0->f5AC;
-    func_088DA2F4(game, object, 0u, 0xFFFFFFFFu, 0xFFFFFFFFu);
-    while (func_088DA3EC(game, object) != 0u) {
-        const u64 both = func_088DA394(game, object);
+    set_timeout_deadline(game, object, 0u, 0xFFFFFFFFu, 0xFFFFFFFFu);
+    while (do_network_entries_match(game, object) != 0u) {
+        const u64 both = get_timeout_time_left(game, object);
         const u32 low = static_cast<u32>(both);
         const u32 high = static_cast<u32>(both >> 32);
         if (func_08B1A844(game) != 0u) {
             return 1u;
         }
         if (!(signed_of(high) > 0 || (high == 0u && low != 0u))) {
-            func_088DC718(game, object);
+            update_ready_count_target(game, object);
             return 0u;
         }
         sleep_microseconds(game, 0x3E8u);
@@ -140,7 +140,7 @@ GT_FUNCTION(0x0885ECF4u, Organizer_get_entried_driver_parameter, Word, (Game &ga
             return 0u;
         }
     }
-    const u32 entry = func_088F8D0C(game, self->f0->f5B4, value, static_cast<u32>(index));
+    const u32 entry = get_slot_entry_2(game, self->f0->f5B4, value, static_cast<u32>(index));
     return entry != 0u ? entry + 0x20u : 0u;
 }
 

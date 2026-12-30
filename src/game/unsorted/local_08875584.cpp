@@ -34,7 +34,7 @@ u32 parse_unless_empty(Game &game, u32 context, u32 text, u32 empty_result) {
     const s32 first = s8_at(game, text);
     GT_FRAME(0x10u);
     if (first == 0) return empty_result;
-    return func_0887552C(game, context, text);
+    return is_text_either_match(game, context, text);
 }
 
 u32 read_varint(Game &game, u32 bytes, u32 out) {
@@ -60,13 +60,13 @@ u32 current_record(Game &game, u32 self) {
 
 } // namespace
 
-// 0 for an empty text, else what func_0887552C gives for it.
-GT_FUNCTION(0x08875584u, func_08875584, Word, (Game &game, u32 context, Ptr<u8> text)) {
+// 0 for an empty text, else what is_text_either_match gives for it.
+GT_FUNCTION(0x08875584u, parse_text_or_zero, Word, (Game &game, u32 context, Ptr<u8> text)) {
     return parse_unless_empty(game, context, text, 0u);
 }
 
-// 1 for an empty text, else what func_0887552C gives for it.
-GT_FUNCTION(0x088755B4u, func_088755B4, Word, (Game &game, u32 context, Ptr<u8> text)) {
+// 1 for an empty text, else what is_text_either_match gives for it.
+GT_FUNCTION(0x088755B4u, parse_text_or_one, Word, (Game &game, u32 context, Ptr<u8> text)) {
     return parse_unless_empty(game, context, text, 1u);
 }
 
@@ -110,20 +110,20 @@ GT_FUNCTION(0x089272F4u, func_089272F4, Void, (Game &game, Ptr<Object_08927278>)
     func_08925BA4(game);
 }
 
-// func_089364AC(SpecDB_instance(), object, 34).
+// find_value_in_slot(SpecDB_instance(), object, 34).
 GT_FUNCTION(0x08931014u, func_08931014, DoubleWord, (Game &game, Ptr<Object_08838DA8_1> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_089364AC> found = SpecDB_instance(game);
     frame.close();
-    return func_089364AC(game, found, object, 34u);
+    return find_value_in_slot(game, found, object, 34u);
 }
 
 // Makes `object` the pending one, first shutting down the previous one if its flag byte is set.
-GT_FUNCTION(0x08A2DDE4u, func_08A2DDE4, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08A2DDE4u, set_pending_object, Void, (Game &game, u32 object)) {
     GT_FRAME(0x20u);
     const u32 pending = g_08CF6648;
     if (pending != 0u && g_08CF664C != 0u) {
-        func_08B097AC(game, pending);
+        release_member_and_clear_current(game, pending);
         operator_delete(game, pending);
         g_08CF6648 = 0u;
         g_08CF664C = 0u;
@@ -132,12 +132,12 @@ GT_FUNCTION(0x08A2DDE4u, func_08A2DDE4, Void, (Game &game, u32 object)) {
     g_08CF664C = 0u;
 }
 
-// func_08AA3F44(func_08A5CB28(), object).
-GT_FUNCTION(0x08A5CC14u, func_08A5CC14, Void, (Game &game, Ptr<Object_08A5CC14> object)) {
+// set_normalized_directory_path(get_current_thread_object(), object).
+GT_FUNCTION(0x08A5CC14u, set_current_thread_directory, Void, (Game &game, Ptr<Object_08A5CC14> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AA3F44> target = func_08A5CB28(game);
+    const Ptr<Object_08AA3F44> target = get_current_thread_object(game);
     frame.close();
-    func_08AA3F44(game, target, object);
+    set_normalized_directory_path(game, target, object);
 }
 
 // Passes the object held at `holder` and the float on to func_08AC328C.
@@ -156,17 +156,17 @@ GT_FUNCTION(0x08B2DBE8u, func_08B2DBE8, Void, (Game &game)) {
 }
 
 // Reads a base-128 varint at `bytes` into *out; returns the pointer past its last byte.
-GT_FUNCTION(0x08B63614u, func_08B63614, Word, (Game &game, Ptr<u8> bytes, u32 out)) {
+GT_FUNCTION(0x08B63614u, read_unsigned_varint, Word, (Game &game, Ptr<u8> bytes, u32 out)) {
     return read_varint(game, bytes, out);
 }
 
 // Reads a base-128 varint at `bytes` into *out; returns the pointer past its last byte.
-GT_FUNCTION(0x08B727A4u, func_08B727A4, Word, (Game &game, Ptr<u8> bytes, u32 out)) {
+GT_FUNCTION(0x08B727A4u, read_unsigned_varint_2, Word, (Game &game, Ptr<u8> bytes, u32 out)) {
     return read_varint(game, bytes, out);
 }
 
 // Reads a base-128 varint at `bytes` into *out; returns the pointer past its last byte.
-GT_FUNCTION(0x08B75D14u, func_08B75D14, Word, (Game &game, Ptr<u8> bytes, u32 out)) {
+GT_FUNCTION(0x08B75D14u, read_unsigned_varint_3, Word, (Game &game, Ptr<u8> bytes, u32 out)) {
     return read_varint(game, bytes, out);
 }
 

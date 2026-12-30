@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B4889Cu, func_08B4889C, Word, (Game &game, Ptr<Object_08B487AC>,
 
 // (self, -, value): when self's first word is set, 0x08B48814 finds an entry for self and 0x08B4889C gets (self, entry, value).
 // Returns 0 when the first word is 0.
-GT_FUNCTION(0x08B488BCu, func_08B488BC, Word, (Game &game, Ptr<Object_08B487AC> self, u32 key, u32 value)) {
+GT_FUNCTION(0x08B488BCu, find_value_for_key, Word, (Game &game, Ptr<Object_08B487AC> self, u32 key, u32 value)) {
     Ptr<Object_08B48848> entry = 0u;
     {
         GT_FRAME(0x10u);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B4891Cu, func_08B4891C, Void, (Game &game, Ptr<Object_08B4891C> 
 }
 
 // (list, delta): relocates a record list (pointer at +0, count at +4, 8-byte records at +8) by delta, then each record.
-GT_FUNCTION(0x08B48944u, func_08B48944, Void, (Game &game, Ptr<Object_08B48944> list, u32 delta)) {
+GT_FUNCTION(0x08B48944u, relocate_record_list, Void, (Game &game, Ptr<Object_08B48944> list, u32 delta)) {
     GT_FRAME(0x10u);
     const u32 pointer = list->f0;
     if (pointer != 0u) list->f0 = delta + pointer;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B48944u, func_08B48944, Void, (Game &game, Ptr<Object_08B48944> 
 }
 
 // (object, x): converts x by the mode at object+0x10: modes 1 and 2 scale it, modes 3 and 4 give 100 / x, others keep it.
-GT_FUNCTION(0x08B48FA0u, func_08B48FA0, Float, (Game &game, Ptr<Object_08B48FA0> self, float input)) {
+GT_FUNCTION(0x08B48FA0u, convert_fuel_value, Float, (Game &game, Ptr<Object_08B48FA0> self, float input)) {
     const s32 mode = signed_of(self->f10);
     float result = input;
     if (mode == 2) {
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08B48FA0u, func_08B48FA0, Float, (Game &game, Ptr<Object_08B48FA0>
 }
 
 // (setting, x): x scaled by 0.000625 when the word at setting is 1, by 0.001 otherwise.
-GT_FUNCTION(0x08B49150u, func_08B49150, Float, (Game &game, Ptr<Object_08B49150> kUnitSettings, float metres)) {
+GT_FUNCTION(0x08B49150u, convert_metres_to_distance_unit, Float, (Game &game, Ptr<Object_08B49150> kUnitSettings, float metres)) {
     const u32 mode = kUnitSettings->f0;
     const float factor = float_of(mode == 1u ? 0x3A22E4C7u : 0x3A83126Fu);
     return metres * factor;
@@ -100,17 +100,17 @@ GT_FUNCTION(0x08B49150u, func_08B49150, Float, (Game &game, Ptr<Object_08B49150>
 
 // 0x08B49504 with (0, 0xFFFF).
 GT_FUNCTION(0x08B49528u, func_08B49528, Word, (Game &game)) {
-    return func_08B49504(game, 0u, 0xFFFFu);
+    return apply_default_units_on_init(game, 0u, 0xFFFFu);
 }
 
 // 0x08B49504 with (1, 0xFFFF).
 GT_FUNCTION(0x08B49534u, func_08B49534, Word, (Game &game)) {
-    return func_08B49504(game, 1u, 0xFFFFu);
+    return apply_default_units_on_init(game, 1u, 0xFFFFu);
 }
 
 // 0x08B495F8 with (1, 0xFFFF).
 GT_FUNCTION(0x08B4961Cu, func_08B4961C, Word, (Game &game)) {
-    return func_08B495F8(game, 1u, 0xFFFFu);
+    return run_static_initializer_3(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

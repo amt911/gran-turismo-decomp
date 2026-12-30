@@ -33,7 +33,7 @@ inline float original_mul(float a, float b) {
 
 // Whether the point vertices[origin] is inside the tetrahedron of the other four vertices (12 bytes each), from the signs of
 // the triple products of the edges, with a tolerance computed once from the first three.
-GT_FUNCTION(0x08AFBFECu, func_08AFBFEC, Word, (Game &game, Ptr<Vector3> vertices, u32 origin, u32 first, u32 second, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08AFBFECu, is_point_in_tetrahedron, Word, (Game &game, Ptr<Vector3> vertices, u32 origin, u32 first, u32 second, u32 third, u32 fourth)) {
     constexpr Ptr<u8> guard = table_08D47308;
     constexpr Ptr<float> tolerance = table_08D47310;
     GT_FRAME(0x60u);
@@ -53,9 +53,9 @@ GT_FUNCTION(0x08AFBFECu, func_08AFBFEC, Word, (Game &game, Ptr<Vector3> vertices
     GT_LOCAL(Vector3, edge2, 0xCu);
     GT_LOCAL(Vector3, edge3, 0x18u);
     GT_LOCAL(Vector3, edge4, 0x24u);
-    const float side1 = func_08AFBF8C(game, edge1, &edge2, &edge4);
-    const float side2 = func_08AFBF8C(game, &edge2, &edge3, &edge4);
-    const float side3 = func_08AFBF8C(game, &edge3, edge1, &edge4);
+    const float side1 = compute_triple_product(game, edge1, &edge2, &edge4);
+    const float side2 = compute_triple_product(game, &edge2, &edge3, &edge4);
+    const float side3 = compute_triple_product(game, &edge3, edge1, &edge4);
     if (*guard == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard))) != 0u) {
         const float squares = original_add(original_add(original_mul(side1, side1), original_mul(side2, side2)), original_mul(side3, side3));
         *tolerance = original_mul(std::sqrt(squares), float_of(0xB8D1B717u));

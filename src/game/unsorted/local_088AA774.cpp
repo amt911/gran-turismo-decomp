@@ -66,7 +66,7 @@ GT_FUNCTION(0x088AA774u, func_088AA774, Void,
             bits(base->fE0[index].y) = data->f184[index].f4;
             bits(base->fE0[index].z) = data->f184[index].f8;
             const float extra = data->f184[index].fC;
-            const float answer = func_08BAE7C8(game, into + 0xE0u, position_slot);
+            const float answer = compute_dot_product(game, into + 0xE0u, position_slot);
             put_float(game, into + 0xECu, extra + answer);
             rows = data->f0[0u].f1;
         }
@@ -104,7 +104,7 @@ GT_FUNCTION(0x088AA774u, func_088AA774, Void,
     local_8 = 0u;
     local_4 = 0u;
     local_0.f0 = 0u;
-    func_08BAE7A0(game, address_of(object->f80), &local_8, &local_4, &local_0);
+    convert_ints_to_vector3(game, address_of(object->f80), &local_8, &local_4, &local_0);
     const Ptr<Object_088AA774_vectors> vectors = word(game, position_slot);
     object->fC4 = 0.5f;
     object->fC8 = std::bit_cast<float>(0x3D4CCCCDu);  // 0.05

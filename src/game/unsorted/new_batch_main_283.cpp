@@ -370,7 +370,7 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // The three shapes here:
 //  - 0x08C4DF20: a type-token chain that converts one property of a descriptor into a 64-bit value.
 //  - 0x08B5B78C: the module initializer that installs five objects and their tables (straight-line stores + calls).
-//  - 0x08B6A844: the two-argument libm routine behind func_08B66FBC (the SVID wrapper): pi/2 and pi constants,
+//  - 0x08B6A844: the two-argument libm routine behind compute_arctangent2_checked (the SVID wrapper): pi/2 and pi constants,
 //    quadrant switches on the two sign bits, and calls to the already decompiled fabsf (0x08B663A4) / atanf (0x08B65F0C).
 #include "decomp_registry.hpp"
 #include "gt/game/hot_common.hpp"

@@ -20,40 +20,40 @@ namespace gt::game {
 using namespace structured;
 
 // Releases the member at +0x1C of `self` (0x08A35088), asserts it is non-null, then tail-calls 0x08A3A66C(member, second).
-GT_FUNCTION(0x08A350C4u, func_08A350C4, Void, (Game &game, Ptr<mSound> self, u32 second)) {
+GT_FUNCTION(0x08A350C4u, restart_music, Void, (Game &game, Ptr<mSound> self, u32 second)) {
     u32 member;
     {
         GT_FRAME(0x10u);
-        func_08A35088(game, self);
+        stop_music_immediately(game, self);
         member = self->f1C;
         if (member == 0u) gt_core_null_object_check(game);
     }
-    func_08A3A66C(game, member, second);
+    restart_with_stored_params(game, member, second);
 }
 
 // `self` (a0) has a member at +0x18 (asserted non-null): runs 0x08A3A73C(member, a1, 0) and then tail-calls
 // 0x08A3A5BC(member, a2, a3, t0 & 0xFF) with the incoming f12 unchanged.
-GT_FUNCTION(0x08A3523Cu, func_08A3523C, Void, (Game &game, Ptr<Object_08A3523C> self, u32 first, u32 second, u32 third, Ptr<Object_08A3523C_4> a4, float scale)) {
+GT_FUNCTION(0x08A3523Cu, start_music_stream_with_params, Void, (Game &game, Ptr<Object_08A3523C> self, u32 first, u32 second, u32 third, Ptr<Object_08A3523C_4> a4, float scale)) {
     const u32 fourth = a4 & 0xFFu;
     u32 member;
     {
         GT_FRAME(0x30u);
         const Ptr<mMusic> target = self->f18;
         if (target == 0u) gt_core_null_object_check(game);
-        func_08A3A73C(game, target, first, 0u);
+        replace_source(game, target, first, 0u);
         member = self->f18;
         if (member == 0u) gt_core_null_object_check(game);
     }
-    func_08A3A5BC(game, member, second, third, fourth, scale);
+    start_playback_with_params(game, member, second, third, fourth, scale);
 }
 
 // Destructor of `self`: sets vtable 0x08CCE588, runs the base destructor 0x08A35114, releases the three holders at
 // +0x1C, +0x18 and +0x14, then tail-calls 0x08A780B0(self).
-GT_FUNCTION(0x08A357FCu, func_08A357FC, Word, (Game &game, Ptr<mSound> self)) {
+GT_FUNCTION(0x08A357FCu, mSound_destroy_2, Word, (Game &game, Ptr<mSound> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CCE588;
-        func_08A35114(game, self);
+        stop_and_unload_music(game, self);
         gt_core_holder_destroy(game, self + 0x1Cu);
         gt_core_holder_destroy(game, self + 0x18u);
         gt_core_holder_destroy(game, address_of(self->f14));
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A35848u, mSound_destroy, Word, (Game &game, Ptr<mSound> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CCE588;
-        func_08A35114(game, self);
+        stop_and_unload_music(game, self);
         gt_core_holder_destroy(game, self + 0x1Cu);
         gt_core_holder_destroy(game, self + 0x18u);
         gt_core_holder_destroy(game, address_of(self->f14));
@@ -77,9 +77,9 @@ GT_FUNCTION(0x08A35848u, mSound_destroy, Word, (Game &game, Ptr<mSound> self)) {
 
 // (holder, owner, left, right): looks up the entry for word(left)/word(right) in owner + 0x14 with 0x08B488BC and
 // hands it (or word(right) when there is none) to 0x08B85EB8(holder, value, scratch); returns `holder`.
-GT_FUNCTION(0x08A3713Cu, func_08A3713C, Void, (Game &game, u32 holder, Ptr<Object_08A3713C_1> owner, Ptr<Object_08A3713C_2> left, Ptr<Object_08A3713C_3> right)) {
+GT_FUNCTION(0x08A3713Cu, look_up_text, Void, (Game &game, u32 holder, Ptr<Object_08A3713C_1> owner, Ptr<Object_08A3713C_2> left, Ptr<Object_08A3713C_3> right)) {
     GT_FRAME(0x20u);
-    const u32 entry = func_08B488BC(game, address_of(owner->f14), left->f0, right->f0);
+    const u32 entry = find_value_for_key(game, address_of(owner->f14), left->f0, right->f0);
     if (entry != 0u) {
         String_from_text(game, holder, entry, frame.at(0x1u));
     } else {
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A39B70u, MPipe_clear, Word, (Game &game, u32, u32 key)) {
 // When `self` has a member at +0x14 and none at +0x18 yet: starts 0x08ABC990(member, - , word(+0x1C), float(+0x20),
 // byte(+0x24)) and stores its result at +0x18, then clears the byte at +0x2C. Returns the member's word when it exists
 // and the member at +0x18 already does, or the word at +0x18 left by the call; with no member at +0x14 v0 is left alone.
-GT_FUNCTION(0x08A3A348u, func_08A3A348, Void, (Game &game, Ptr<Object_08A3A348> self, Ptr<u8> name)) {
+GT_FUNCTION(0x08A3A348u, start_named_playback, Void, (Game &game, Ptr<Object_08A3A348> self, Ptr<u8> name)) {
     GT_FRAME(0x10u);
     const u32 member = self->f14;
     if (member == 0u) return;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08A3A348u, func_08A3A348, Void, (Game &game, Ptr<Object_08A3A348> 
     if (existing != 0u) {
         return;
     }
-    const u32 handle = func_08ABC990(game, member, name, self->f1C, self->f24, self->f20);
+    const u32 handle = forward_values_flag_and_scale(game, member, name, self->f1C, self->f24, self->f20);
     self->f18 = handle;
     self->f2C = 0u;
 }

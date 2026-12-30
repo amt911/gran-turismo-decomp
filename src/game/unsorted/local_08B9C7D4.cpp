@@ -46,7 +46,7 @@ u32 gate_result(Game &game, u32 holder, u32 guard, u32 object, u32 add) {
 } // namespace
 
 // The gate of the static 0x08D757DC (guard 0x08D75798): *holder + 4 when the object *holder gives is that static, else 0.
-GT_FUNCTION(0x08B9C7D4u, func_08B9C7D4, Word, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08B9C7D4u, get_data_if_static_matches, Word, (Game &game, u32 holder)) {
     return gate_result(game, holder, &g_08D75798, &g_08D757DC, 4u);
 }
 
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08BA1254u, func_08BA1254, Word, (Game &game, u32 holder)) {
 }
 
 // The gate of the static 0x08D76388 (guard 0x08D762D8): *holder + 4 when the object *holder gives is that static, else 0.
-GT_FUNCTION(0x08BBE2D0u, func_08BBE2D0, Word, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08BBE2D0u, get_data_if_type_matches, Word, (Game &game, u32 holder)) {
     return gate_result(game, holder, &g_08D762D8, &g_08D76388, 4u);
 }
 

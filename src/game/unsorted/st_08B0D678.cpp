@@ -60,10 +60,10 @@ using namespace structured;
 using namespace st_08B0D678;
 
 // The ratio, as a float, of the 64-bit unsigned value of 0x08B0D580 to the one of 0x08B0D5FC (taken as 1 when that one is 0).
-GT_FUNCTION(0x08B0D678u, func_08B0D678, Float, (Game &game)) {
+GT_FUNCTION(0x08B0D678u, get_item_sum_ratio, Float, (Game &game)) {
     GT_FRAME(0x30u);
-    const u64 whole = func_08B0D5FC(game);
-    const u64 part = func_08B0D580(game);
+    const u64 whole = sum_item_values_2(game);
+    const u64 part = sum_item_values(game);
     float divisor = 1.0f;
     if (whole != 0u) divisor = unsigned_to_float_119(game.rt, game.ctx, whole);
     return unsigned_to_float_119(game.rt, game.ctx, part) / divisor;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08B0D678u, func_08B0D678, Float, (Game &game)) {
 
 // Under the lock at object+4, runs the pending action chosen by the mode at +0xA4 (0, 1 or 2). If one ran and the low byte of
 // the second argument is set, ends in the object's virtual +0x24.
-GT_FUNCTION(0x08B0E358u, func_08B0E358, Word, (Game &game, Ptr<Object_08AC0248_1> object, u32 notify_word)) {
+GT_FUNCTION(0x08B0E358u, run_pending_action, Word, (Game &game, Ptr<Object_08AC0248_1> object, u32 notify_word)) {
     const u32 notify = notify_word & 0xFFu;
     u32 target = 0u;
     {
@@ -81,13 +81,13 @@ GT_FUNCTION(0x08B0E358u, func_08B0E358, Word, (Game &game, Ptr<Object_08AC0248_1
         put8(game, object + 0xE9u, 1u);
         bool ran = false;
         if (mode == 1u || mode == 2u) {
-            if (func_08B0DD88(game, object) != 0u) {
+            if (test_and_set_flag(game, object) != 0u) {
                 ran = true;
                 const Ptr<Object_08B10C74> holder = object->f4.f2C.f8.f0;
                 call_address(game, mode == 1u ? 0x08B11434u : 0x08B10CC4u, {holder, object});
                 put(game, object + 0xA8u, 1u);
                 call_virtual(game, object, 0x20u, {object});
-                func_08B0E31C(game, object);
+                clear_flag_locked(game, object);
             }
         } else if (mode == 0u) {
             func_08B0DF0C(game, object);
@@ -106,16 +106,16 @@ GT_FUNCTION(0x08B0E358u, func_08B0E358, Word, (Game &game, Ptr<Object_08AC0248_1
 
 // Looks up the record of the key (a0) and, when found, sets its kind to 0xD and copies its data to a local block. Returns the
 // 64-bit value at +0x10 of that block when its first word is 0, else 0.
-GT_FUNCTION(0x08B0EA60u, func_08B0EA60, DoubleWord, (Game &game, u32 key)) {
+GT_FUNCTION(0x08B0EA60u, get_disk_free_size, DoubleWord, (Game &game, u32 key)) {
     GT_FRAME(0x150u);
     const u32 data = frame.at(0u);
     const u32 lookup = frame.at(0x40u);
-    func_08B0CE58(game, data);
-    func_08B0E0CC(game, lookup);
+    reset_fields_and_records(game, data);
+    Class_08CD7C38_construct_2(game, lookup);
     const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, lookup, key);
     if (record != 0u) {
         put(game, record + 0x7Cu, 0xDu);
-        func_08B0DE3C(game, record);
+        call_slots_8_and_10(game, record);
         copy_record_119(game, data, record + 0xA8u);
         func_08B0EA58(game, record);
     }
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08B0EA60u, func_08B0EA60, DoubleWord, (Game &game, u32 key)) {
 
 // Walks the zero-terminated list of items (a1), building a record for each with the object (a0), the flag byte (a2) and a3.
 // Returns the flag pointer at the first item whose record starts with 0, else 0.
-GT_FUNCTION(0x08B0ED20u, func_08B0ED20, Word, (Game &game, Ptr<u8> object, Ptr<u32> items, Ptr<u8> flag, u32 extra)) {
+GT_FUNCTION(0x08B0ED20u, find_existing_path, Word, (Game &game, Ptr<u8> object, Ptr<u32> items, Ptr<u8> flag, u32 extra)) {
     GT_FRAME(0xB0u);
     const u32 request = frame.at(0u);
     const u32 record = frame.at(0x10u);
@@ -142,9 +142,9 @@ GT_FUNCTION(0x08B0ED20u, func_08B0ED20, Word, (Game &game, Ptr<u8> object, Ptr<u
         put(game, request, flag);
         put(game, request + 4u, extra);
         put(game, request + 8u, 0u);
-        func_08B23928(game, request, item);
-        func_08B23A70(game, request, object);
-        func_08B0EC60(game, built, word(game, request));
+        copy_normalized_path(game, request, item);
+        append_path_components(game, request, object);
+        get_file_status(game, built, word(game, request));
         copy_record_119(game, record, built);
         if (word(game, record) == 0u) {
             return flag;
@@ -155,20 +155,20 @@ GT_FUNCTION(0x08B0ED20u, func_08B0ED20, Word, (Game &game, Ptr<u8> object, Ptr<u
 
 // Looks up the records of two keys (a0, a1); with both, sets the first's kind to 7 and links the second at +0xA0. Returns the
 // first's word at +0xA8 in that case, else 4.
-GT_FUNCTION(0x08B0EFACu, func_08B0EFAC, Word, (Game &game, u32 key, u32 other_key)) {
+GT_FUNCTION(0x08B0EFACu, rename_file_3, Word, (Game &game, u32 key, u32 other_key)) {
     GT_FRAME(0x210u);
     const u32 lookup = frame.at(0u);
     const u32 other_lookup = frame.at(0xF8u);
     u32 result = 4u;
-    func_08B0E0CC(game, lookup);
-    func_08B0E0CC(game, other_lookup);
+    Class_08CD7C38_construct_2(game, lookup);
+    Class_08CD7C38_construct_2(game, other_lookup);
     const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, lookup, key);
     if (record != 0u) {
         const Ptr<Object_08AC0248_1> other = func_08B0EA48(game, other_lookup, other_key);
         if (other != 0u) {
             put(game, record + 0x7Cu, 7u);
             put(game, record + 0xA0u, other);
-            func_08B0DE3C(game, record);
+            call_slots_8_and_10(game, record);
             result = word(game, record + 0xA8u);
             func_08B0EA58(game, other);
         }
@@ -181,17 +181,17 @@ GT_FUNCTION(0x08B0EFACu, func_08B0EFAC, Word, (Game &game, u32 key, u32 other_ke
 
 // Looks up the record of the key (a0), sets its kind to 0xA when the low byte of option_word is 0 and to 0xB otherwise, and returns its
 // word at +0xA8 (0x15 without a record).
-GT_FUNCTION(0x08B0F0E8u, func_08B0F0E8, Word, (Game &game, u32 key, u32 option_word)) {
+GT_FUNCTION(0x08B0F0E8u, run_request_ten_or_eleven, Word, (Game &game, u32 key, u32 option_word)) {
     const u32 option = option_word & 0xFFu;
     GT_FRAME(0x110u);
     const u32 lookup = frame.at(0u);
-    func_08B0E0CC(game, lookup);
+    Class_08CD7C38_construct_2(game, lookup);
     const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, lookup, key);
     const u32 kind = option == 0u ? 0xAu : 0xBu;
     u32 status = 0x15u;
     if (record != 0u) {
         put(game, record + 0x7Cu, kind);
-        func_08B0DE3C(game, record);
+        call_slots_8_and_10(game, record);
         status = word(game, record + 0xA8u);
         func_08B0EA58(game, record);
     }
@@ -200,15 +200,15 @@ GT_FUNCTION(0x08B0F0E8u, func_08B0F0E8, Word, (Game &game, u32 key, u32 option_w
 }
 
 // Looks up the record of the key (a0), sets its kind to 6 and returns its word at +0xA8 (0x15 without a record).
-GT_FUNCTION(0x08B0F1F4u, func_08B0F1F4, Word, (Game &game, u32 key)) {
+GT_FUNCTION(0x08B0F1F4u, run_request_kind_six, Word, (Game &game, u32 key)) {
     GT_FRAME(0x110u);
     const u32 lookup = frame.at(0u);
-    func_08B0E0CC(game, lookup);
+    Class_08CD7C38_construct_2(game, lookup);
     const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, lookup, key);
     u32 status = 0x15u;
     if (record != 0u) {
         put(game, record + 0x7Cu, 6u);
-        func_08B0DE3C(game, record);
+        call_slots_8_and_10(game, record);
         status = word(game, record + 0xA8u);
         func_08B0EA58(game, record);
     }
@@ -218,12 +218,12 @@ GT_FUNCTION(0x08B0F1F4u, func_08B0F1F4, Word, (Game &game, u32 key)) {
 
 // Fills the 0x3C bytes at a0 from the record of the key (a1), after setting it up with a2, the pair at a3, the two optional
 // pairs at t0 and the byte t1. Returns a0.
-GT_FUNCTION(0x08B0F264u, func_08B0F264, Void, (Game &game, u32 destination, u32 key, Ptr<Object_08AC04B4_4> config, Ptr<Object_08B0F264_3> pair, Ptr<Object_08B0F264_4> ranges, u32 mode)) {
+GT_FUNCTION(0x08B0F264u, run_configured_file_request, Void, (Game &game, u32 destination, u32 key, Ptr<Object_08AC04B4_4> config, Ptr<Object_08B0F264_3> pair, Ptr<Object_08B0F264_4> ranges, u32 mode)) {
     const u32 option = mode & 0xFFu;
     GT_FRAME(0x150u);
-    func_08B0CE58(game, destination);
+    reset_fields_and_records(game, destination);
     GT_LOCAL(Object_08B0DC34, lookup, 0u);
-    func_08B0DC34(game, &lookup);
+    Class_08CD7C08_construct_2(game, &lookup);
     const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, address_of(lookup), key);
     if (record != 0u) {
         const u32 high = pair->f4;
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08B0F264u, func_08B0F264, Void, (Game &game, u32 destination, u32 
         lookup.fF8.f28 = low;
         lookup.fF8.f30 = 0u;
         put(game, record + 0x7Cu, 0u);
-        func_08B0DE84(game, record, config);
+        set_optional_three_words(game, record, config);
         const u32 first = ranges->f0;
         if (first != 0u) {
             const u32 first_end = ranges->f4;
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08B0F264u, func_08B0F264, Void, (Game &game, u32 destination, u32 
             put(game, record + 0x74u, second);
             put(game, record + 0x78u, second_end);
         }
-        func_08B0DE3C(game, record);
+        call_slots_8_and_10(game, record);
         copy_record_119(game, destination, record + 0xA8u);
         func_08B0EA58(game, record);
     }
@@ -255,37 +255,37 @@ GT_FUNCTION(0x08B0F264u, func_08B0F264, Void, (Game &game, u32 destination, u32 
 
 // Runs 0x08B0F264 into a local record, with an empty pair and a1, a2, a3 and the byte t0 passed on, then copies the record to
 // a0. Returns a0.
-GT_FUNCTION(0x08B0F448u, func_08B0F448, Void, (Game &game, u32 destination, u32 key, Ptr<Object_08AC04B4_4> config, Ptr<Object_08B0F264_4> ranges, u32 flag)) {
+GT_FUNCTION(0x08B0F448u, request_file_with_empty_pair, Void, (Game &game, u32 destination, u32 key, Ptr<Object_08AC04B4_4> config, Ptr<Object_08B0F264_4> ranges, u32 flag)) {
     const u32 option = flag & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_3, pair, 0u);
     const u32 record = frame.at(0x10u);
     pair.f0 = 0u;
     pair.f4 = 0u;
-    func_08B0F264(game, record, key, config, &pair, ranges, option);
+    run_configured_file_request(game, record, key, config, &pair, ranges, option);
     copy_record_119(game, destination, record);
 }
 
 // Runs 0x08B0F264 into a local record, with 0 as its a2 and a2, a3 and the byte t0 moved up one place, then copies the record
 // to a0. Returns a0.
-GT_FUNCTION(0x08B0F4E0u, func_08B0F4E0, Void, (Game &game, u32 destination, u32 key, u32 pair, Ptr<Object_08B0F264_4> ranges, u32 option_word)) {
+GT_FUNCTION(0x08B0F4E0u, request_file_without_config, Void, (Game &game, u32 destination, u32 key, u32 pair, Ptr<Object_08B0F264_4> ranges, u32 option_word)) {
     const u32 option = option_word & 0xFFu;
     GT_FRAME(0x50u);
     const u32 record = frame.at(0u);
-    func_08B0F264(game, record, key, 0u, pair, ranges, option);
+    run_configured_file_request(game, record, key, 0u, pair, ranges, option);
     copy_record_119(game, destination, record);
 }
 
 // Runs 0x08B0F4E0 into a local record, with an empty pair and a1, a2 and the byte option_word passed on, then copies the record to a0.
 // Returns a0.
-GT_FUNCTION(0x08B0F570u, func_08B0F570, Void, (Game &game, u32 destination, u32 key, Ptr<Object_08B0F264_4> ranges, u32 option_word)) {
+GT_FUNCTION(0x08B0F570u, request_file_with_ranges, Void, (Game &game, u32 destination, u32 key, Ptr<Object_08B0F264_4> ranges, u32 option_word)) {
     const u32 option = option_word & 0xFFu;
     GT_FRAME(0x60u);
     const u32 pair = frame.at(0u);
     const u32 record = frame.at(0x10u);
     put(game, pair, 0u);
     put(game, pair + 4u, 0u);
-    func_08B0F4E0(game, record, key, pair, ranges, option);
+    request_file_without_config(game, record, key, pair, ranges, option);
     copy_record_119(game, destination, record);
 }
 

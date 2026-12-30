@@ -16,7 +16,7 @@ using namespace structured;
 
 // Packs its arguments (a0 object, a1 value, flag flag, a3 level, t0/t1 amounts, t2 mode, t3 offset and the three words on the
 // caller's stack) into a 0x10 record in the frame and sends it to 0x08AE4568 or 0x08AE85E8.
-GT_FUNCTION(0x08AE4814u, func_08AE4814, Void,
+GT_FUNCTION(0x08AE4814u, send_packed_parameter_message, Void,
             (Game &game, Ptr<Object_08AE3678> object, u32 value, u32 flag, s32 level, s32 amount_a, s32 amount_b, u32 mode, s32 offset)) {
     Frame frame(game, 0x50u);
     const u32 record = frame.at(0u);
@@ -47,15 +47,15 @@ GT_FUNCTION(0x08AE4814u, func_08AE4814, Void,
     put(game, record + 0xCu, second_word);
       // a callee that leaves v0 alone gives this back
     if (stacked_extra != 0u) {
-        func_08AE4568(game, object, record);
+        send_to_same_id_voices(game, object, record);
     } else {
-        func_08AE85E8(game, static_cast<u32>(object->f1A), record);
+        dispatch_record_message(game, static_cast<u32>(object->f1A), record);
     }
 }
 
 // (a0 < 0x20, a1 < 3, a2, a3 >= a2): checks the bounds, adds the row's words +0xC/+0x10 to a2 and a3 and stores the sums at the
 // ((a1*32 + a0)*16 + 0x08D40A38) record's +0x8C..+0x98, answering that base; reports through 0x08AD83B8 on failure.
-GT_FUNCTION(0x08AE9630u, func_08AE9630, Void, (Game &game, u32 index, u32 row_index, u32 low, u32 high)) {
+GT_FUNCTION(0x08AE9630u, set_entry_subrange, Void, (Game &game, u32 index, u32 row_index, u32 low, u32 high)) {
     GT_SHARED_FRAME(0x10u);
     bool failed = index >= 0x20u || row_index >= 3u;
     if (!failed && signed_of(high) < signed_of(low)) failed = true;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08AE9630u, func_08AE9630, Void, (Game &game, u32 index, u32 row_in
         const u32 reporting = g_08CDFB3C->f0 & 1u;
         if (reporting != 0u) {
               // a callee that leaves v0 alone gives this back
-            func_08AD83B8(game, g_08CDFB40->f0, text_08C91AB4, 0xB2u, text_08C91ABC, index, row_index, low, high);
+            log_formatted_message(game, g_08CDFB40->f0, text_08C91AB4, 0xB2u, text_08C91ABC, index, row_index, low, high);
         }
     }
 }

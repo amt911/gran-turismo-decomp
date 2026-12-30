@@ -52,11 +52,11 @@ using namespace st_08982EA8;
 GT_FUNCTION(0x08982EA8u, mToolTipFace_construct, Void, (Game &game, Ptr<mToolTipFace> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
-    func_0896BDF8(game, pointer_cast<mWidget>(self));
+    mWidget_construct_2(game, pointer_cast<mWidget>(self));
     self->f0 = pointer_cast<Object_08982BE8_vtable>(methods_08CCCAB8);
     const Ptr<Object_0897D5D0> member = self + 0xF0u;
     self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCCCF4);
-    func_08984824(game, member);
+    Class_08CCE158_construct_2(game, member);
     const u32 empty_header = &g_08D74FD0;
     const u32 empty_text = empty_header + 0xCu;
     const Ptr<Object_089613A8> head = self + 0x1E4u;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08982EA8u, mToolTipFace_construct, Void, (Game &game, Ptr<mToolTip
     local_4 = empty_text;
     const u32 node = allocate_memory(game, 0xCu, 4u);
     if (node + 8u != 0u) String_copy(game, node + 8u, &local_4);
-    func_08B5C078(game, node, head);
+    ListNode_hook(game, node, head);
     const u32 text = local_4;
     const u32 header = text - 0xCu;
     if (header != empty_header) {
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08982EA8u, mToolTipFace_construct, Void, (Game &game, Ptr<mToolTip
 }
 
 // Stores the 64-bit result of 0x08B2E05C(a0) at a0+0xD8.
-GT_FUNCTION(0x089833D0u, func_089833D0, Void, (Game &game, Ptr<Object_089833D0> self)) {
+GT_FUNCTION(0x089833D0u, store_queried_64_bit_value, Void, (Game &game, Ptr<Object_089833D0> self)) {
     GT_FRAME(0x10u);
     const u64 value = func_08B2E05C(game);
     self->fD8 = static_cast<u32>(value);
@@ -107,7 +107,7 @@ GT_FUNCTION(0x089833D0u, func_089833D0, Void, (Game &game, Ptr<Object_089833D0> 
 
 // a2 lists five source objects: the first one's virtual +0x3C goes to a0+0xE0, the floats of the others' virtual +0x54 to the
 // array of four at the pointer in a0+0xE4.
-GT_FUNCTION(0x08983A18u, func_08983A18, Void, (Game &game, Ptr<Object_08983A18> self, u32, Ptr<Object_08983A18_2> sources)) {
+GT_FUNCTION(0x08983A18u, gather_source_values, Void, (Game &game, Ptr<Object_08983A18> self, u32, Ptr<Object_08983A18_2> sources)) {
     GT_FRAME(0x20u);
     const u32 first = sources->f0;
     if (first == 0u) gt_core_null_object_check(game);
@@ -121,10 +121,10 @@ GT_FUNCTION(0x08983A18u, func_08983A18, Void, (Game &game, Ptr<Object_08983A18> 
 }
 
 // Copies the settings of the source record in a0 (floats, flag bytes, a mode) into the global target at 0x08CF68E8.
-GT_FUNCTION(0x08983E84u, func_08983E84, Void, (Game &game, Ptr<Object_0897D5D0> source)) {
+GT_FUNCTION(0x08983E84u, apply_text_draw_settings, Void, (Game &game, Ptr<Object_0897D5D0> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A4CDD8> target = g_08CF68E8;
-    func_08A4D57C(game, target, source->f30);
+    select_entry_with_scale(game, target, source->f30);
     const float field_C0 = source->fC0;
     const float field_BC = source->fBC;
     u32 flags = target->f58;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08983E84u, func_08983E84, Void, (Game &game, Ptr<Object_0897D5D0> 
     flags = with_bit_field(flags, u8_at(game, source + 0x36u), 9u, 1u);
     target->f58 = flags;
     if (u8_at(game, source + 0x38u) != 0u) {
-        put8(game, target + 0x58u, func_08A4CCE8(game, target, word(game, source + 0x3Cu)));
+        put8(game, target + 0x58u, get_table_entry_or_default(game, target, word(game, source + 0x3Cu)));
         flags = target->f58 | 0x100u;
         target->f58 = flags;
     } else {
@@ -155,13 +155,13 @@ GT_FUNCTION(0x08983E84u, func_08983E84, Void, (Game &game, Ptr<Object_0897D5D0> 
 }
 
 // Clears a0+0x19C, hands a1 to 0x089CC2C4 on the object at a0+0x1E0 and sets the byte a0+0x1B4; returns 1.
-GT_FUNCTION(0x0898952Cu, func_0898952C, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<u32> value)) {
+GT_FUNCTION(0x0898952Cu, set_text_2, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<u32> value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0898952C_member> member = self + 0xF0u;
     member->fAC = 0u;
     const Ptr<Object_089CBF70> owner = self->f1E0;
     if (owner == 0u) gt_core_null_object_check(game);
-    func_089CC2C4(game, owner, value);
+    set_string_locked_2(game, owner, value);
     member->fC4 = 1u;
 }
 
@@ -176,12 +176,12 @@ GT_FUNCTION(0x0898991Cu, MTextFace_reserveCapacity, Void, (Game &game, u32, u32 
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
-    func_089894E4(game, holder, value);
+    reserve_text_capacity(game, holder, value);
     gt_core_holder_destroy(game, &local_0);
 }
 
 // Like 0x0898952C, but a1 is first turned into a temporary string (0x08B85EB8), which is released afterwards; returns 1.
-GT_FUNCTION(0x0898A0CCu, func_0898A0CC, Word, (Game &game, Ptr<Object_08969B48> self, u32 source)) {
+GT_FUNCTION(0x0898A0CCu, set_text_from_chars, Word, (Game &game, Ptr<Object_08969B48> self, u32 source)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0898952C_member> member = self + 0xF0u;
     GT_LOCAL(u32, temporary, 4u);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x0898A0CCu, func_0898A0CC, Word, (Game &game, Ptr<Object_08969B48> 
     const Ptr<Object_089CBF70> owner = self->f1E0;
     if (owner == 0u) gt_core_null_object_check(game);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&temporary), source, frame.at(1u));
-    func_089CC2C4(game, owner, &temporary);
+    set_string_locked_2(game, owner, &temporary);
     const u32 text = temporary;
     const u32 header = text - 0xCu;
     if (header != &g_08D74FD0) {
@@ -202,7 +202,7 @@ GT_FUNCTION(0x0898A0CCu, func_0898A0CC, Word, (Game &game, Ptr<Object_08969B48> 
 
 // Looks the string a1 up through the object at a0+0x1E0 and continues in 0x0898A0CC with the value found, or in 0x0898952C
 // with a1 itself when there is none; an empty string does nothing and returns 0.
-GT_FUNCTION(0x0898A220u, func_0898A220, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<u32> name)) {
+GT_FUNCTION(0x0898A220u, set_looked_up_text, Void, (Game &game, Ptr<Object_08969B48> self, Ptr<u32> name)) {
     u32 found = 0u;
     {
         GT_FRAME(0x20u);
@@ -212,16 +212,16 @@ GT_FUNCTION(0x0898A220u, func_0898A220, Void, (Game &game, Ptr<Object_08969B48> 
         if (word(game, *name - 0xCu) == 0u) {
             return;
         }
-        const Ptr<Object_08968668> table = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
+        const Ptr<Object_08968668> table = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(self));
         const Ptr<Object_089CBF70> current_owner = self->f1E0;
         if (current_owner == 0u) gt_core_null_object_check(game);
         const Ptr<u32> key = func_089CBF68(game, current_owner);
         found = func_08968668(game, table, key, name);
     }
     if (found != 0u) {
-        func_0898A0CC(game, self, found);
+        set_text_from_chars(game, self, found);
     } else {
-        func_0898952C(game, self, name);
+        set_text_2(game, self, name);
     }
 }
 
@@ -257,7 +257,7 @@ GT_FUNCTION(0x0898C538u, mTextFace_scale_y, Word, (Game &game, u32 result, u32 r
 
 // Redraws the global object at 0x08CF68E8 with entry a1 of a0+0x228, then sets the byte a0+0x428+a1 to one more than the
 // line count computed from the object's floats; returns how much the byte changed.
-GT_FUNCTION(0x0898DB58u, func_0898DB58, Word, (Game &game, Ptr<mTextBoxFace> self, u32 index)) {
+GT_FUNCTION(0x0898DB58u, update_entry_line_count, Word, (Game &game, Ptr<mTextBoxFace> self, u32 index)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0898DB58_global> global = pointer_cast<Object_0898DB58_global>(&g_08CF68E8);
     const Ptr<Object_08A4CDD8> object = global->f0;
@@ -267,7 +267,7 @@ GT_FUNCTION(0x0898DB58u, func_0898DB58, Word, (Game &game, Ptr<mTextBoxFace> sel
     object->f58 = with_bit_field(flags, 0u, 16u, 1u);
     const u32 entry = word(game, self + index * 4u + 0x228u);
     func_08A4DB50(game, global->f0, entry);
-    func_08A4D764(game, global->f0);
+    start_new_line(game, global->f0);
     const Ptr<Object_08A4CDD8> current = global->f0;
     const s32 before = *count_address;
     const float line_height = psp_mul(current->f68 + 14.0f, current->f24);

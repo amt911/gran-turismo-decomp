@@ -46,12 +46,12 @@ using namespace st_0893B6EC;
 
 // Weighted sum of two angles: each goes through 0x0893C54C, they are brought within pi of each other, and the sum goes
 // through 0x0893C54C again.
-GT_FUNCTION(0x0893C6A8u, func_0893C6A8, Float, (Game &game, Ptr<float> first_weight, Ptr<float> first_source, Ptr<float> second_weight, Ptr<float> second_source)) {
+GT_FUNCTION(0x0893C6A8u, blend_two_angles, Float, (Game &game, Ptr<float> first_weight, Ptr<float> first_source, Ptr<float> second_weight, Ptr<float> second_source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}, {52u, 0x20u}});
-    float first = func_0893C54C(game, first_source);
-    float second = func_0893C54C(game, second_source);
+    float first = normalize_angle_2(game, first_source);
+    float second = normalize_angle_2(game, second_source);
     const float difference = first - second;
     if (float_of(0x40490FDBu) <= difference) {
         second = second + float_of(0x40C90FDBu);
@@ -59,21 +59,21 @@ GT_FUNCTION(0x0893C6A8u, func_0893C6A8, Float, (Game &game, Ptr<float> first_wei
         first = first + float_of(0x40C90FDBu);
     }
     local_0 = first * *first_weight + second * *second_weight;
-    return func_0893C54C(game, &local_0);
+    return normalize_angle_2(game, &local_0);
 }
 
 // Resets the record at word(self + 8) + 0x778 when 0x0893ECA4(self) is non-zero, and when it still is and the class byte
 // [word(self + 0xC) + 0x282] is 3 fills the global tables once (n = min(halfword +0x170 + 1, 12) entries from +0x17C).
-GT_FUNCTION(0x0893EEC4u, func_0893EEC4, Void, (Game &game, Ptr<Car> self)) {
+GT_FUNCTION(0x0893EEC4u, reset_and_build_power_table, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    if (func_0893ECA4(game, self) == 0u) return;
+    if (forward_to_embedded_object(game, self) == 0u) return;
     const Ptr<Object_0893EEC4_record> record = self->state + 0x778u;
     record->f0 = 0u;
     record->f4 = 1.0f;
     record->f9 = 0u;
     record->f8 = 0u;
-    if (func_0893ECA4(game, self) == 0u) return;
+    if (forward_to_embedded_object(game, self) == 0u) return;
     constexpr u32 kDone = &g_08CF2AAC;
     if (u8_at(game, kDone) != 0u) {  return; }
     const Ptr<CarRecord> owner = self->record;
@@ -102,16 +102,16 @@ GT_FUNCTION(0x0893EEC4u, func_0893EEC4, Void, (Game &game, Ptr<Car> self)) {
 GT_FUNCTION(0x089405ACu, func_089405AC, Void, (Game &game, Ptr<Car> car, Ptr<Object_08940218_1> source, Ptr<Object_088A6068_1> owner)) {
     {
         GT_FRAME(0x10u);
-        func_0894052C(game, car, source);
-        func_08940328(game, car, source, owner);
-        func_08940290(game, car, source);
+        apply_mode_from_record(game, car, source);
+        configure_balance_values(game, car, source, owner);
+        apply_request_modes(game, car, source);
     }
-    func_08940218(game, car, source, 1u);
+    apply_feedback_request(game, car, source, 1u);
 }
 
 // Resets the car `self`: clears the flags, runs the start state 0x0894106C (mode 2 for modes 0 / 8), the component
 // resets, the boost from setup + 0x1474, then tail-calls 0x08949DC4.
-GT_FUNCTION(0x08941510u, func_08941510, Void, (Game &game, Ptr<Car> self, u32 second, u32 first_word, u32 second_word, u32 mode, float x, float y, float z, float angle)) {
+GT_FUNCTION(0x08941510u, reset_at_pose, Void, (Game &game, Ptr<Car> self, u32 second, u32 first_word, u32 second_word, u32 mode, float x, float y, float z, float angle)) {
     const Ptr<CarState> state = self->state;
     const Ptr<CarRecord> setup = self->record;
     {
@@ -120,25 +120,25 @@ GT_FUNCTION(0x08941510u, func_08941510, Void, (Game &game, Ptr<Car> self, u32 se
         state->f578 = 0u;
         state->f69D = 0u;
         state->f69E = 0u;
-        func_0894106C(game, self, second, first_word, second_word, mode == 0u || mode == 8u ? 2u : 0u, x, y, z, angle);
+        place_at_pose(game, self, second, first_word, second_word, mode == 0u || mode == 8u ? 2u : 0u, x, y, z, angle);
         func_08940BF8(game, self);
-        func_08940BA8(game, self);
+        reset_wheel_records(game, self);
         func_08957B18(game, self);
-        func_08949984(game, self, 0u);
+        reset_boost(game, self, 0u);
         state->f5BC = 0.0f < setup->f1470 ? float(setup->f1474) : 0.0f;
         state->f5C0 = 0u;
         state->f5B8 = 0u;
         func_08957148(game, self);
-        func_089481B8(game, self);
-        func_0895545C(game, self);
+        reset_feedback_record(game, self);
+        update_rate_factors(game, self);
         state->fD = 0u;
         state->fF = 0u;
         func_08945654(game, state);
-        func_0893EEC4(game, self);
-        if (setup->f52 == 8u) func_08954AEC(game, self);
-        func_0895861C(game, self);
+        reset_and_build_power_table(game, self);
+        if (setup->f52 == 8u) init_state_from_speed(game, self);
+        apply_wheel_load_offsets(game, self);
     }
-    func_08949DC4(game, self);
+    reset_smoothed_engine_speed(game, self);
 }
 
 } // namespace gt::game

@@ -45,26 +45,26 @@ Dispatch second_dispatch(Runtime &rt, u32 invoker, u32 pointer) {
 
 } // namespace
 
-// func_08C08D5C with other constants:
-GT_FUNCTION(0x08BF04B0u, func_08BF04B0, Word, (Game &game, Ptr<Object_08BF04B0> invoker, Ptr<Object_08BF04B0_1> object, u32 value_argument)) {
+// Class_08CCF7D8_set_bound_color with other constants:
+GT_FUNCTION(0x08BF04B0u, Class_08CCE1C8_set_bound_color, Word, (Game &game, Ptr<Object_08BF04B0> invoker, Ptr<Object_08BF04B0_1> object, u32 value_argument)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     const u32 result = first_dispatch(game, invoker, object->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
-    func_08BEFE08(game, &local_0, value_argument);
+    read_color_from_array(game, &local_0, value_argument);
     return call_address(game, target.function, {target.pointer, address_of(local_0)}).v0;
 }
 
-GT_FUNCTION(0x08C08D5Cu, func_08C08D5C, Word, (Game &game, Ptr<Object_08BF04B0> invoker, Ptr<Object_08C08D5C_1> object, u32 value_argument)) {
+GT_FUNCTION(0x08C08D5Cu, Class_08CCF7D8_set_bound_color, Word, (Game &game, Ptr<Object_08BF04B0> invoker, Ptr<Object_08C08D5C_1> object, u32 value_argument)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     const u32 result = first_dispatch(game, invoker, object->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
-    func_08BEFE08(game, &local_0, value_argument);
+    read_color_from_array(game, &local_0, value_argument);
     return call_address(game, target.function, {target.pointer, address_of(local_0)}).v0;
 }
 
-GT_FUNCTION(0x08C10644u, func_08C10644, Word, (Game &game, Ptr<Object_08BF04B0> invoker, Ptr<Object_08C10644_1> object, u32 value_argument)) {
+GT_FUNCTION(0x08C10644u, Class_08CCFEF8_invoke_with_float_value, Word, (Game &game, Ptr<Object_08BF04B0> invoker, Ptr<Object_08C10644_1> object, u32 value_argument)) {
     GT_FRAME(0x10u);
     const u32 result = first_dispatch(game, invoker, object->f0);
     const Dispatch target = second_dispatch(game, invoker, result);

@@ -72,10 +72,10 @@ u32 record_flag_set(Game &game, u32 self, u32 index, u32 mask) {
     gt_libc_page_heap_heap_lock(game, &g_08CF575C);
     bool set = false;
     if (static_cast<s32>(index) >= 0) {
-        const u32 count = func_089E6B00(game, self);
+        const u32 count = get_item_count(game, self);
         const bool inside = static_cast<s32>(index) < static_cast<s32>(count);
         if (inside) {
-            const u32 record = func_089E5A1C(game, self, index);
+            const u32 record = get_current_array_element_2(game, self, index);
             const u32 bits = word(game, record + 0x20u) & mask;
             set = bits != 0u;
         }
@@ -86,23 +86,23 @@ u32 record_flag_set(Game &game, u32 self, u32 index, u32 mask) {
 
 } // namespace
 
-GT_FUNCTION(0x089E6C80u, func_089E6C80, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
+GT_FUNCTION(0x089E6C80u, has_item_flag_bit20, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
     return record_flag_set(game, self, index, 0x100000u);
 }
 
-GT_FUNCTION(0x089E6E60u, func_089E6E60, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
+GT_FUNCTION(0x089E6E60u, has_item_flag_bit19, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
     return record_flag_set(game, self, index, 0x80000u);
 }
 
-GT_FUNCTION(0x089E7340u, func_089E7340, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
+GT_FUNCTION(0x089E7340u, has_item_flag_bit18, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
     return record_flag_set(game, self, index, 0x40000u);
 }
 
-GT_FUNCTION(0x089E7520u, func_089E7520, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
+GT_FUNCTION(0x089E7520u, has_item_flag_bit17, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
     return record_flag_set(game, self, index, 0x20000u);
 }
 
-GT_FUNCTION(0x089E7700u, func_089E7700, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
+GT_FUNCTION(0x089E7700u, is_item_visible, Word, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
     return record_flag_set(game, self, index, 0x10000u);
 }
 

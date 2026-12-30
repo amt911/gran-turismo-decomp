@@ -11,12 +11,12 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_08A180CC(self, a1): fits a layout: func_08A17EBC(self, a1, &w0, &w1, &h0, &h1) gives two integer widths and two
-// heights, func_08A18088(self, a1, &width, &height) the available floats. When w0 + w1 (as a float) is positive and above
+// fit_layout(self, a1): fits a layout: get_rectangle_in_order(self, a1, &w0, &w1, &h0, &h1) gives two integer widths and two
+// heights, get_size_maybe_transposed(self, a1, &width, &height) the available floats. When w0 + w1 (as a float) is positive and above
 // width, both widths are scaled by width / (w0 + w1) (truncated); the heights likewise with height. self->+8 = w0,
-// +0xC = width - w1, +0x10 = h0, +0x14 = height - h1 (floats); func_08A17C80(self, a1, &x, &y), and self->+4 =
+// +0xC = width - w1, +0x10 = h0, +0x14 = height - h1 (floats); get_second_float_pair_oriented(self, a1, &x, &y), and self->+4 =
 // (width - x) / self->+0->+0xC when that count is positive, else 0.
-GT_FUNCTION(0x08A180CCu, func_08A180CC, Void, (Game &game, Ptr<Object_08A17C80> self, Ptr<Object_08966DA4> second)) {
+GT_FUNCTION(0x08A180CCu, fit_layout, Void, (Game &game, Ptr<Object_08A17C80> self, Ptr<Object_08966DA4> second)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -25,8 +25,8 @@ GT_FUNCTION(0x08A180CCu, func_08A180CC, Void, (Game &game, Ptr<Object_08A17C80> 
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(float, local_18, 0x18u);
-    func_08A17EBC(game, pointer_cast<Object_08A17EBC>(self), second, address_of(local_8), address_of(local_C), address_of(local_10), address_of(local_14));
-    func_08A18088(game, self, second, &local_0, &local_4);
+    get_rectangle_in_order(game, pointer_cast<Object_08A17EBC>(self), second, address_of(local_8), address_of(local_C), address_of(local_10), address_of(local_14));
+    get_size_maybe_transposed(game, self, second, &local_0, &local_4);
     const auto fit = [&](Ptr<u32> first_slot, Ptr<u32> second_slot, float limit, u32 &first, u32 &other) {
         first = *first_slot;
         other = *second_slot;
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A180CCu, func_08A180CC, Void, (Game &game, Ptr<Object_08A17C80> 
     self->fC = width - static_cast<float>(signed_of(w1));
     self->f10 = static_cast<float>(signed_of(h0));
     self->f14 = height - static_cast<float>(signed_of(h1));
-    func_08A17C80(game, self, second, address_of(local_18), frame.at(0x1Cu));
+    get_second_float_pair_oriented(game, self, second, address_of(local_18), frame.at(0x1Cu));
     const u32 count = self->f0->fC;
     float step = 0.0f;
     if (signed_of(count) > 0) {
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A180CCu, func_08A180CC, Void, (Game &game, Ptr<Object_08A17C80> 
 // Introsort loop over 8-byte records [first, last) with depth limit `limit`: under 0x88 bytes returns; a zero limit or
 // the limit reached tail-calls 0x08BDAA80; each round picks a median pivot by key, splits with 0x08BDA6D8, recurses on
 // the upper part and continues on the lower.
-GT_FUNCTION(0x08BDABCCu, func_08BDABCC, Void, (Game &game, Ptr<Object_08BDABCC> first, Ptr<Object_08BDA4F0> last, u32 limit)) {
+GT_FUNCTION(0x08BDABCCu, introsort_by_string, Void, (Game &game, Ptr<Object_08BDABCC> first, Ptr<Object_08BDA4F0> last, u32 limit)) {
     GT_FRAME(0x50u);
     if (signed_of(last - first) < 0x88) return;
     if (limit == 0u) {
@@ -105,13 +105,13 @@ GT_FUNCTION(0x08BDABCCu, func_08BDABCC, Void, (Game &game, Ptr<Object_08BDABCC> 
         const u32 rounds = word(game, frame.at(0x14u));
         put(game, frame.at(4u), high);
         put(game, frame.at(0x14u), rounds + 1u);
-        const Ptr<Object_08BDA4F0> split = func_08BDA6D8(game, pointer_cast<Object_08BDA6D8>(first), last, frame.at(0u), last_key);
-        func_08BDABCC(game, pointer_cast<Object_08BDABCC>(split), last, depth);
+        const Ptr<Object_08BDA4F0> split = partition_pairs_by_string(game, pointer_cast<Object_08BDA6D8>(first), last, frame.at(0u), last_key);
+        introsort_by_string(game, pointer_cast<Object_08BDABCC>(split), last, depth);
         if (signed_of(split - first) < 0x88) return;
         last = split;
         if (word(game, frame.at(0x14u)) == limit) {
             frame.close();
-            return func_08BDAA80(game, pointer_cast<Object_08BDA784>(first), last, last, split);
+            return partial_sort_by_string(game, pointer_cast<Object_08BDA784>(first), last, last, split);
         }
     }
 }

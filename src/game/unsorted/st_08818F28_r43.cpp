@@ -14,7 +14,7 @@ using namespace structured;
 // Inserts (key = key_word & 0xFFFF, tag = t0) into the table at a1 (4-byte entries: key halfword, tag byte, up to 100, a zero key
 // ends it): the last entry with that key and tag is replaced, or the entry is appended at the first zero key (or slot 100),
 // shifting the entries after the replaced one down. Returns 1. With no match before a non-zero key at slot 99, slot 0 is dropped.
-GT_FUNCTION(0x0881AA94u, func_0881AA94, Void, (Game &game, u32, Ptr<Object_0881AA94_1> table, u32 key_word, u32, u32 tag_word)) {
+GT_FUNCTION(0x0881AA94u, insert_keyed_entry, Void, (Game &game, u32, Ptr<Object_0881AA94_1> table, u32 key_word, u32, u32 tag_word)) {
     const u32 key = key_word & 0xFFFFu;
     const u32 tag = tag_word & 0xFFu;
     Ptr<Object_0881AA94_1> destination = 0u;
@@ -64,10 +64,10 @@ GT_FUNCTION(0x0881AA94u, func_0881AA94, Void, (Game &game, u32, Ptr<Object_0881A
 // Sets destination (a0) up with 0x0881A774 and 0x0881A7AC(destination, word(source)) (a1), copies the first 0x30 bytes of
 // source into it, then 0x08B79A88 copies word(destination) * 0x22 bytes from source + 0x30 to word(destination + 0x30).
 // Returns source + 0x30 + word(destination) * 0x22.
-GT_FUNCTION(0x0881B660u, func_0881B660, Void, (Game &game, Ptr<Object_0881A774> destination, Ptr<Object_0881B660_1> source)) {
+GT_FUNCTION(0x0881B660u, deserialize_for_transfer, Void, (Game &game, Ptr<Object_0881A774> destination, Ptr<Object_0881B660_1> source)) {
     GT_FRAME(0x10u);
-    func_0881A774(game, destination);
-    func_0881A7AC(game, destination, source->f0[0u].f0);
+    free_member_buffer(game, destination);
+    initialize_entry_table(game, destination, source->f0[0u].f0);
     const Ptr<u8> source_end = address_of(source->f30);
     u32 from = source;
     u32 to = destination;

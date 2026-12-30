@@ -28,7 +28,7 @@ void assign_pair(Game &game, u32 destination, u32 pointer, u32 control) {
 
 // Reads the next value pair from the state object.
 u64 wait_value(Game &game, u32 state) {
-    return func_089626C8(game, state);
+    return get_free_block_sizes(game, state);
 }
 
 // Builds an element in place and retains its two control blocks.
@@ -46,7 +46,7 @@ void construct_element(Game &game, u32 destination, u32 source) {
 } // namespace
 
 // 0x08864B60(a0 = state object, a1 = count, a2 + a3 = the words the first element is built from).
-GT_FUNCTION(0x08864B60u, func_08864B60, Void, (Game &game, Ptr<Object_08863348> self, u32 count, u32 first_word, u32 second_word)) {
+GT_FUNCTION(0x08864B60u, carve_request_buffers, Void, (Game &game, Ptr<Object_08863348> self, u32 count, u32 first_word, u32 second_word)) {
     GT_FRAME(0xE0u);
     GT_LOCAL(Object_08963418_1, local_2C, 0x2Cu);
     GT_LOCAL(Object_08962AC0_2, local_34, 0x34u);
@@ -61,15 +61,15 @@ GT_FUNCTION(0x08864B60u, func_08864B60, Void, (Game &game, Ptr<Object_08863348> 
     const Ptr<Object_08864B60_state> state = address_of(self->f44CC);
 
     // 0x089624FC(&state): the pair is already built (either pointer word set) -> nothing to do.
-    if (func_089624FC(game, pointer_cast<Object_088D8B20_1>(state)) != 0u) return;
+    if (has_first_or_third_word(game, pointer_cast<Object_088D8B20_1>(state)) != 0u) return;
 
     // 0x08864BA8: the element {a2, a3} built into the local at sp+0x74 and copied into the pair at +0x44CC.
     local_2C.f4 = second_word;
     local_2C.f0 = first_word;
-    func_08963418(game, frame.at(0x74u), &local_2C);
+    construct_shared_object_pair(game, frame.at(0x74u), &local_2C);
     assign_pair(game, state, word(game, frame.at(0x74u)), word(game, frame.at(0x78u)));
     assign_pair(game, state + 8u, word(game, frame.at(0x7Cu)), word(game, frame.at(0x80u)));
-    func_08B8ED98(game, frame.at(0x74u));
+    release_shared_blocks_2(game, frame.at(0x74u));
 
     // 0x08864D00: the two value pairs the constructors below read, and the four temporary smart pointers
     // (+0x84, +0x8C, +0x94, +0x9C) plus the element vector (+0xA4), all empty.
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08864B60u, func_08864B60, Void, (Game &game, Ptr<Object_08863348> 
     } else {
         // 0x08865940: the element built from {0x69000, 0x113000} fills the two temporaries.
         local_34.f0 = 0x00069000u;
-        func_08962AC0(game, &local_64, state, &local_34);
+        create_request_buffer_and_text(game, &local_64, state, &local_34);
         assign_pair(game, address_of(local_84[0]), local_64.f0, local_64.f4);
         assign_pair(game, address_of(local_8C[0]), local_64.f8, local_64.fC);
         release_block(game, local_64.fC);
@@ -131,13 +131,13 @@ GT_FUNCTION(0x08864B60u, func_08864B60, Void, (Game &game, Ptr<Object_08863348> 
                 // 0x08865974: the element built from {0x2BC00, 0x142800}, appended to the vector: at
                 // _M_finish while there is room, else 0x08B8F81C (the reallocating insert) does it.
                 local_3C.f0 = 0x0002BC00u;
-                func_08962AC0(game, &local_54, state, &local_3C);
+                create_request_buffer_and_text(game, &local_54, state, &local_3C);
                 const Ptr<Object_08B8F81C_1> finish = word(game, frame.at(0xA8u));
                 if (finish != word(game, frame.at(0xACu))) {
                     if (finish != 0u) construct_element(game, finish, address_of(local_54));
                     put(game, frame.at(0xA8u), word(game, frame.at(0xA8u)) + 0x10u);
                 } else {
-                    func_08B8F81C(game, frame.at(0xA4u), finish, pointer_cast<Object_08B8F81C_2>(&local_54));
+                    insert_shared_record(game, frame.at(0xA4u), finish, pointer_cast<Object_08B8F81C_2>(&local_54));
                 }
                 release_block(game, local_54.fC);
                 release_block(game, local_54.f4);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08864B60u, func_08864B60, Void, (Game &game, Ptr<Object_08863348> 
             put(game, frame.at(0xB0u), static_cast<u32>(value));
             put(game, frame.at(0x08u), static_cast<u32>(value >> 32));
             put(game, frame.at(0xB4u), static_cast<u32>(value >> 32));
-            func_08962AC0(game, &local_44, state, frame.at(0x04u));
+            create_request_buffer_and_text(game, &local_44, state, frame.at(0x04u));
             assign_pair(game, address_of(local_94[0]), local_44.f0, local_44.f4);
             assign_pair(game, address_of(local_9C[0]), local_44.f8, local_44.fC);
             release_block(game, local_44.fC);
@@ -170,8 +170,8 @@ GT_FUNCTION(0x08864B60u, func_08864B60, Void, (Game &game, Ptr<Object_08863348> 
     assign_pair(game, members + 8u, local_8C[0], local_8C[1]);
     assign_pair(game, members + 0x10u, local_94[0], local_94[1]);
     assign_pair(game, members + 0x18u, local_9C[0], local_9C[1]);
-    func_08B90024(game, address_of(members->f20), frame.at(0xA4u));
-    func_08B8FE44(game, word(game, frame.at(0xA4u)), word(game, frame.at(0xA8u)), frame.at(0u));
+    assign_shared_entry_vector(game, address_of(members->f20), frame.at(0xA4u));
+    destroy_shared_entry_range_2(game, word(game, frame.at(0xA4u)), word(game, frame.at(0xA8u)), frame.at(0u));
     if (word(game, frame.at(0xA4u)) != 0u) gt_libc_free(game, word(game, frame.at(0xA4u)));
 
     // 0x08865790: the temporaries still hold their own references; release them in reverse order.

@@ -37,9 +37,9 @@ using namespace st_088107A4;
 
 // Calls 0x08B1B420(word(a0)) and writes its packed result as three words: the signed low halfword at a1, the byte at
 // bits 16-23 at a2 and the byte at bits 24-31 at a3. Returns the halfword.
-GT_FUNCTION(0x0881799Cu, func_0881799C, Void, (Game &game, Ptr<Object_0881799C> source, Ptr<Object_0881799C_1> out_half, Ptr<Object_0881799C_2> out_byte1, Ptr<Object_0881799C_3> out_byte2)) {
+GT_FUNCTION(0x0881799Cu, get_date_parts_from_days, Void, (Game &game, Ptr<Object_0881799C> source, Ptr<Object_0881799C_1> out_half, Ptr<Object_0881799C_2> out_byte1, Ptr<Object_0881799C_3> out_byte2)) {
     GT_FRAME(0x30u);
-    const u32 packed = func_08B1B420(game, source->f0);
+    const u32 packed = convert_days_to_date(game, source->f0);
     put(game, frame.at(0u), packed);
     const u32 half = static_cast<u32>(s16_at(game, frame.at(0u)));
     const u32 byte1 = u8_at(game, frame.at(2u));

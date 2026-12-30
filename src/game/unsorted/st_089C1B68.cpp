@@ -129,11 +129,11 @@ GT_FUNCTION(0x089C1B68u, mMoveActor_copy_from, Word, (Game &game, Ptr<mMoveActor
     const u32 flag_c9 = source->fC9;
     const u32 flag_ca = source->fCA;
     object->fC0 = 1.0f;
-    bits(object->fC4) = field_c4;
+    bits(object->ratio) = field_c4;
     object->fC8 = flag_c8;
-    object->fC9 = flag_c9;
-    object->fCA = flag_ca;
-    object->fCB = flag_cb;
+    object->repeat = flag_c9;
+    object->linear = flag_ca;
+    object->flip = flag_cb;
 
     object->fD0.w = -1.0f;
     object->fD0.x = 0.0f;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x089C1B68u, mMoveActor_copy_from, Word, (Game &game, Ptr<mMoveActor
 }
 
 // Allocates a 0x2C-byte block, constructs it from a1, a2, f12 and f13, and hands it to the holder at a0.
-GT_FUNCTION(0x089C3B74u, func_089C3B74, Word, (Game &game, u32 holder, u32 first, u32 second, float first_float, float second_float)) {
+GT_FUNCTION(0x089C3B74u, create_motion_event, Word, (Game &game, u32 holder, u32 first, u32 second, float first_float, float second_float)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08965984> block = allocate_memory(game, 0x2Cu, 4u);
     mMotionEvent_construct(game, block, first, second, first_float, second_float);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x089C6DA4u, mManager_link_mode, Word, (Game &game, u32 destination,
 
 // Replaces the node at object+0x2C with a new one holding two empty tree headers; the old node, if any, is first
 // passed in a 0xC-byte record to 0x08B5C078 with object+0x30.
-GT_FUNCTION(0x089C843Cu, func_089C843C, Void, (Game &game, Ptr<Object_089C4FD4> object)) {
+GT_FUNCTION(0x089C843Cu, push_tree_pair, Void, (Game &game, Ptr<Object_089C4FD4> object)) {
     GT_FRAME(0x10u);
     if (object->f2C != 0u) {
         const Ptr<Object_089C843C_record> record = allocate_memory(game, 0xCu, 4u);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x089C843Cu, func_089C843C, Void, (Game &game, Ptr<Object_089C4FD4> 
             const Ptr<Object_0896BF44> old_node = object->f2C;
             record->f8 = old_node;
         }
-        func_08B5C078(game, pointer_cast<Object_089613A8>(record), address_of(object->f30));
+        ListNode_hook(game, pointer_cast<Object_089613A8>(record), address_of(object->f30));
     }
     const Ptr<Object_0896BF44> node = static_cast<u32>(operator_new(game, 0x30u));
     const Ptr<Object_08B5F174> first_header = address_of(node->f4);
@@ -201,7 +201,7 @@ GT_FUNCTION(0x089CB164u, mMBox_destroy_and_free, Void, (Game &game, Ptr<Object_0
 
 // Static initialiser / finaliser of the global at 0x08CF4F40: a0 is 1 to construct or 0 to destroy, a1 the
 // priority, which must be 0xFFFF.
-GT_FUNCTION(0x089CBF78u, func_089CBF78, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x089CBF78u, init_or_destroy_mutex, Word, (Game &game, u32 phase, u32 priority)) {
     if (priority != 0xFFFFu) return 0xFFFFu;
     if (phase == 1u) {
         return LightMutex_create(game, &g_08CF4F40);
@@ -213,15 +213,15 @@ GT_FUNCTION(0x089CBF78u, func_089CBF78, Word, (Game &game, u32 phase, u32 priori
 
 // Returns what 0x0896EFAC answers for (object, a1, record) if non-zero. Otherwise tries the key at record+0x28;
 // if handled, copies object+0x198 to +0x1A8 and returns 1, else 0.
-GT_FUNCTION(0x089CD2C8u, func_089CD2C8, Word, (Game &game, Ptr<Object_0896E9F4_1> object, u32 event, Ptr<Object_089CD2C8_2> record)) {
+GT_FUNCTION(0x089CD2C8u, mListBox_handle_item_key_event, Word, (Game &game, Ptr<Object_0896E9F4_1> object, u32 event, Ptr<Object_089CD2C8_2> record)) {
     GT_FRAME(0x10u);
-    const u32 answer = func_0896EFAC(game, pointer_cast<Object_0896ED94>(object), event, record);
+    const u32 answer = mWidget_dispatch_top_bit_event(game, pointer_cast<mWidget>(object), event, record);
     if (answer != 0u) {
         return answer;
     }
     const u32 key = record->f28;
-    u32 handled = func_089CD228(game, object, key);
-    if (handled == 0u) handled = func_089CC960(game, object, key);
+    u32 handled = is_previous_item_key(game, object, key);
+    if (handled == 0u) handled = is_next_item_key(game, object, key);
     if (handled == 0u) {
         return answer;
     }
@@ -231,10 +231,10 @@ GT_FUNCTION(0x089CD2C8u, func_089CD2C8, Word, (Game &game, Ptr<Object_0896E9F4_1
 
 // Builds the object at a0 from the resource named by 0x08C8CCC4 and bit 6 of the flags at a1+0x14C; without that
 // resource only the vtable is set. Returns the object.
-GT_FUNCTION(0x089CD884u, func_089CD884, Void, (Game &game, Ptr<u32> object, Ptr<Object_089CD884_1> source)) {
+GT_FUNCTION(0x089CD884u, construct_name_from_flag, Void, (Game &game, Ptr<u32> object, Ptr<Object_089CD884_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, name, 4u);
-    func_08B20920(game, &name, data_08C8CCC4);
+    set_entries_and_count_2(game, &name, data_08C8CCC4);
     const u32 resource = func_08B20968(game, pointer_cast<Object_08B20968>(&name), bit_field(source->f14C, 6u, 1u));
     if (resource != 0u) {
         String_from_text(game, pointer_cast<Object_08B85EB8>(object), resource, frame.at(0u));
@@ -244,10 +244,10 @@ GT_FUNCTION(0x089CD884u, func_089CD884, Void, (Game &game, Ptr<u32> object, Ptr<
 }
 
 // Runs 0x089CDFC4 on a0 while holding the mutex at 0x08CF5134, and returns its result.
-GT_FUNCTION(0x089CDFF0u, func_089CDFF0, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
+GT_FUNCTION(0x089CDFF0u, count_elements_locked, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, &g_08CF5134);
-    const u32 result = func_089CDFC4(game, object);
+    const u32 result = count_current_vector_elements(game, object);
     gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
     return result;
 }

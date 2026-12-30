@@ -66,7 +66,7 @@ GT_FUNCTION(0x0886B344u, func_0886B344, Void, (Game &game, Ptr<Object_0886B344> 
 }
 
 // Clears (flag byte 0) or sets (only for bits 0 to 13) bit `index` of the bit table at +0x32C of the object held at argument 0 + 4.
-GT_FUNCTION(0x0886B47Cu, func_0886B47C, Word, (Game &game, Ptr<Object_0886B47C> self, s32 index, u32 enable_word)) {
+GT_FUNCTION(0x0886B47Cu, set_flag_bit, Word, (Game &game, Ptr<Object_0886B47C> self, s32 index, u32 enable_word)) {
     u32 result = 0u;
     const u32 enable = enable_word & 0xFFu;
     const u32 bit = 1u << (index & 31);
@@ -89,24 +89,24 @@ GT_FUNCTION(0x0886B47Cu, func_0886B47C, Word, (Game &game, Ptr<Object_0886B47C> 
 
 // Forwards to 0x0886B6F0 with (1, 0xFFFF).
 GT_FUNCTION(0x0886B7D0u, func_0886B7D0, Word, (Game &game)) {
-    return func_0886B6F0(game, 1u, 0xFFFFu);
+    return init_or_destroy_static_queues(game, 1u, 0xFFFFu);
 }
 
 // Forwards to 0x0886B6F0 with (0, 0xFFFF).
 GT_FUNCTION(0x0886B7DCu, func_0886B7DC, Word, (Game &game)) {
-    return func_0886B6F0(game, 0u, 0xFFFFu);
+    return init_or_destroy_static_queues(game, 0u, 0xFFFFu);
 }
 
 // Returns the word that 0x08B1FE38 points at for the object held at argument 0 + 4.
-GT_FUNCTION(0x0886BC5Cu, func_0886BC5C, Word, (Game &game, Ptr<Object_0886BC5C> self, u32 index)) {
+GT_FUNCTION(0x0886BC5Cu, get_node_value_at_index_2, Word, (Game &game, Ptr<Object_0886BC5C> self, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0886BC5C_result_v2> result = func_08B1FE38(game, self->f4, index);
+    const Ptr<Object_0886BC5C_result_v2> result = get_node_at_index_2(game, self->f4, index);
     return result->f0;
 }
 
 // (target, out, text): splits "before.after:rest" and asks 0x0886B9A4(target, before, after) for an object, whose virtual +0x28
 // gets (object, out, rest or 0 when there is no ':'). Returns that answer, or 0 without text or object.
-GT_FUNCTION(0x0886CBE8u, func_0886CBE8, Word, (Game &game, Ptr<Object_0886AF24> target, Ptr<Object_0886CBE8_1> out, u32 text)) {
+GT_FUNCTION(0x0886CBE8u, invoke_method_by_dotted_path, Word, (Game &game, Ptr<Object_0886AF24> target, Ptr<Object_0886CBE8_1> out, u32 text)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_C, 0xCu);
     u32 result = 0u;
@@ -114,9 +114,9 @@ GT_FUNCTION(0x0886CBE8u, func_0886CBE8, Word, (Game &game, Ptr<Object_0886AF24> 
         return result;
     }
     GT_LOCAL(Object_08B93BCC, whole, 8u);
-    func_08B93CD8(game, pointer_cast<Object_08B93CD8>(&whole), text, frame.at(4u));
-    u32 colon = func_08B93BCC(game, &whole, 0x3Au, 0u);
-    const u32 dot = func_08B93BCC(game, &whole, 0x2Eu, 0u);
+    String_construct_characters(game, pointer_cast<Object_08B93CD8>(&whole), text, frame.at(4u));
+    u32 colon = find_byte_in_string(game, &whole, 0x3Au, 0u);
+    const u32 dot = find_byte_in_string(game, &whole, 0x2Eu, 0u);
     bool has_colon = true;
     if (colon == 0xFFFFFFFFu) {
         has_colon = false;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x0886CBE8u, func_0886CBE8, Word, (Game &game, Ptr<Object_0886AF24> 
 
 // Updates the range block at argument 0 + 0x24 for the step in float argument 0. While lower (+0x14) <= upper (+0x1C) the value
 // takes +0x10; otherwise it is interpolated from +8 to +0x10 by the (optionally cosine-eased) ratio raised through 0x08B67720.
-GT_FUNCTION(0x08872054u, func_08872054, Void, (Game &game, Ptr<Object_08872054> self, float step)) {
+GT_FUNCTION(0x08872054u, update_eased_value, Void, (Game &game, Ptr<Object_08872054> self, float step)) {
     const Ptr<Object_08872054_block> block = address_of(self->f24);
     GT_FRAME(0x20u);
     const float upper = block->f1C;
@@ -172,12 +172,12 @@ GT_FUNCTION(0x08872054u, func_08872054, Void, (Game &game, Ptr<Object_08872054> 
     float ratio = upper / lower;
     if (bit_field(flags, 2u, 1u) != 0u) {
         const float angle = (ratio - 0.5f) * float_of(0x40490FDBu);
-        const float wave = func_08B66524(game, angle);
+        const float wave = compute_sine_2(game, angle);
         ratio = (wave + 1.0f) * 0.5f;
     }
     const float exponent = block->f4;
     const float start = block->f8;
-    const float weight = func_08B67720(game, ratio, exponent);
+    const float weight = raise_to_power_checked(game, ratio, exponent);
     const float span = block->f10 - start;
     const u32 marked = flags | 2u;
     block->f20 = marked;
@@ -193,7 +193,7 @@ GT_FUNCTION(0x088741E4u, Class_08CBFA98_destroy_and_free, Void, (Game &game, Ptr
         GT_FRAME(0x10u);
         const Ptr<Object_088737EC> held = object->fC;
         object->f0 = methods_08CBFA98;
-        func_088740A8(game, held);
+        clear_record_holders(game, held);
         const u32 owner = object->f10;
         if (owner != 0u) {
             call_virtual(game, owner, 0u, {owner, object->fC});

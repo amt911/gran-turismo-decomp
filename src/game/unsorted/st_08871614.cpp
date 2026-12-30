@@ -19,7 +19,7 @@ using namespace structured;
 // positive count at +0xC, fills each 0x38-byte record at +0x2C with 0x0887B980 and sets the bit. With a positive
 // count and no object at +0, builds one (0x08B62344(0x64), 0x088A31B4) and calls its virtual +8 and +0x68. Without
 // an object at +4, builds one (0x08B62344(0x44), 0x088982C4, 0x08898664) and tail-calls its virtual +0x14.
-GT_FUNCTION(0x0887BB3Cu, func_0887BB3C, Word, (Game &game, Ptr<Object_0887AA74> self)) {
+GT_FUNCTION(0x0887BB3Cu, build_missing_child_objects, Word, (Game &game, Ptr<Object_0887AA74> self)) {
     u32 count;
     Ptr<Object_088910E4> table = 0u;
     u32 target = 0u;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x0887BB3Cu, func_0887BB3C, Word, (Game &game, Ptr<Object_0887AA74> 
             if (signed_of(count) > 0) {
                 Ptr<Object_0887B060> slot = self + 0x2Cu;
                 for (u32 index = 0u; signed_of(index) < signed_of(count); ++index) {
-                    func_0887B980(game, slot, self->fC.f4, self->fC.f8);
+                    set_sources_and_rebuild_entries(game, slot, self->fC.f4, self->fC.f8);
                     count = word(game, self + 0xCu);
                     ++slot;
                 }

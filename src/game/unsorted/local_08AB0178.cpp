@@ -39,7 +39,7 @@ GT_FUNCTION(0x08AB0178u, hUShort_assign_value, Word, (Game &game, Ptr<hUShort> s
 
 // Seeks file `file` to its end, stores the size at `size_out` and rewinds. Returns 0, 0x80001000 for bad arguments or
 // 0x80001063 when a seek fails.
-GT_FUNCTION(0x08ACAE20u, func_08ACAE20, Word, (Game &game, u32, u32 file, Ptr<u32> size_out)) {
+GT_FUNCTION(0x08ACAE20u, get_file_size, Word, (Game &game, u32, u32 file, Ptr<u32> size_out)) {
     GT_FRAME(0x10u);
     if (static_cast<s32>(file) < 0 || size_out == 0u) return 0x80001000u;
     const s64 size = platform::lseek(game, file, 0, 2);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08ACAE20u, func_08ACAE20, Word, (Game &game, u32, u32 file, Ptr<u3
 
 // Builds a string record on the stack (text, length, callback 0x08B7B5D0, the five variable arguments) and passes it with the
 // stream `to` and the format `form` to 0x08B7F220.
-GT_FUNCTION(0x08B7B660u, func_08B7B660, Word, (Game &game, u32 to, u32 text, u32 form, u32 value3, u32 value4, u32 value5, u32 value6, u32 value7)) {
+GT_FUNCTION(0x08B7B660u, scan_string_reentrant, Word, (Game &game, u32 to, u32 text, u32 form, u32 value3, u32 value4, u32 value5, u32 value6, u32 value7)) {
     GT_SHARED_FRAME(0x90u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[5], local_7C, 0x7Cu);
@@ -69,11 +69,11 @@ GT_FUNCTION(0x08B7B660u, func_08B7B660, Word, (Game &game, u32 to, u32 text, u32
     put(game, frame.at(0x34u), 0u);
     put(game, frame.at(0x48u), 0u);
     local_0 = address_of(local_7C[0]);
-    return func_08B7F220(game, to, frame.at(4u), form, address_of(local_7C[0]));
+    return scan_formatted(game, to, frame.at(4u), form, address_of(local_7C[0]));
 }
 
 // Stores the word answered by slot 0x4C of the object at `source` into self+0x14 and returns it.
-GT_FUNCTION(0x08B89EFCu, func_08B89EFC, Word, (Game &game, Ptr<hUInt> self, u32 source)) {
+GT_FUNCTION(0x08B89EFCu, hUInt_assign_value_2, Word, (Game &game, Ptr<hUInt> self, u32 source)) {
     GT_FRAME(0x10u);
     const Ptr<u8> value = member_value(game, source, 0x4Cu);
     self->f14 = value;

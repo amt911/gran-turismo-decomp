@@ -46,7 +46,7 @@ using namespace st_08C06104;
 // Calls the member at self+0x14/+0x18 on holder[0] + (adjust >> 1) with (receiver, function), then the member at
 // self+0x1C/+0x20 on its answer + (adjust >> 1) with (receiver, adjust), builds a string from the result at sp+4,
 // assigns it to `out` and releases the temporary at sp+4. a0 = self, a1 = out, a2 = holder.
-GT_FUNCTION(0x08C06104u, func_08C06104, Void, (Game &game, Ptr<Object_08C06104> self, u32 output, Ptr<Object_08C06104_2> holder)) {
+GT_FUNCTION(0x08C06104u, Class_08CCF460_get_bound_string, Void, (Game &game, Ptr<Object_08C06104> self, u32 output, Ptr<Object_08C06104_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08C06104u, func_08C06104, Void, (Game &game, Ptr<Object_08C06104> 
     const u32 second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
     const Ptr<u32> result = call_pointer(game, member_function_r423(game, second_receiver, second_adjust, second_function), {second_receiver, second_adjust, answer}).v0;
     String_copy(game, pointer_cast<Object_08B88F44>(&local_4), result);
-    func_08BE9EEC(game, address_of(local_8), &local_4);
+    assign_string_value(game, address_of(local_8), &local_4);
     if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
     gt_core_holder_destroy(game, &local_8);
     release_string_r423(game, local_4);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08C06104u, func_08C06104, Void, (Game &game, Ptr<Object_08C06104> 
 
 // Calls the member at self+0x14/+0x18 on object + (adjust >> 1) with (receiver, object, function), then tail-calls the
 // member at self+0x24/+0x28 on its answer + (adjust >> 1) with (receiver, extra). a0 = self, a1 = object, a2 = extra.
-GT_FUNCTION(0x08C064C8u, func_08C064C8, Word, (Game &game, Ptr<Object_08C064C8> self, u32 object, u32 extra)) {
+GT_FUNCTION(0x08C064C8u, Class_08CCF658_call_member_chain_with_argument, Word, (Game &game, Ptr<Object_08C064C8> self, u32 object, u32 extra)) {
     u32 target;
     u32 receiver;
     u32 leftover = 0u;
@@ -95,12 +95,12 @@ GT_FUNCTION(0x08C064C8u, func_08C064C8, Word, (Game &game, Ptr<Object_08C064C8> 
 
 // Allocates a 0x14-byte object (0x08B62344) and initialises it (0x08C1A5EC) from the word at a0+0xC and the float at
 // a0+0x18; returns the new object.
-GT_FUNCTION(0x08C1A760u, func_08C1A760, Word, (Game &game, Ptr<Object_08C1A39C> self)) {
+GT_FUNCTION(0x08C1A760u, Class_08CD1DD0_clone, Word, (Game &game, Ptr<Object_08C1A39C> self)) {
     GT_FRAME(0x10u);
     const u32 owner = self->fC;
     const Ptr<Object_08C1A5EC> object = static_cast<u32>(operator_new(game, 0x14u));
     const float value = self->f18;
-    func_08C1A5EC(game, object, owner, value);
+    Class_08CD1D58_construct(game, object, owner, value);
     return object;
 }
 

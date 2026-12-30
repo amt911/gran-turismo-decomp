@@ -45,47 +45,47 @@ using namespace st_08866510;
 
 // (a, -, record, source, outputs): under the lock 0x08CE2DCC resolves `a` in `record`; with the flag +8 the source's value is
 // refined into both outputs (48 bytes apart) when +9 is set; with only +9 a fresh local resolves it, and each output takes the chained result.
-GT_FUNCTION(0x08866510u, func_08866510, Void, (Game &game, Ptr<Object_08866510> a, u32, Ptr<Object_08866510_2> record, Ptr<Object_08866510_3> source, Ptr<Object_08866510_4> outputs)) {
+GT_FUNCTION(0x08866510u, load_parameters_from_record_2, Void, (Game &game, Ptr<Object_08866510> a, u32, Ptr<Object_08866510_2> record, Ptr<Object_08866510_3> source, Ptr<Object_08866510_4> outputs)) {
     constexpr u32 kLock = &g_08CE2DCC;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0881AFA0_1, local_0, 0u);
     gt_libc_page_heap_heap_lock(game, kLock);
     func_088666E8(game);
-    const u32 resolved = func_088666F0(game, record, a);
+    const u32 resolved = deserialize_record(game, record, a);
     if (s8(record->f8[0u]) != 0) {
         Ptr<Object_08897F60_1> value = func_088A7308(game, source, resolved);
         if (record->f9 != 0) {
             CarParameter_car_code(game, source);
             for (u32 i = 0u; i < 2u; ++i) {
-                value = func_08897F60(game, outputs + i * 0x30u, value);
+                value = assign_record(game, outputs + i * 0x30u, value);
             }
         }
     } else if (record->f9 != 0) {
-        func_088A79AC(game, &local_0, 0u);
+        create_car_parameter(game, &local_0, 0u);
         u32 value = func_088A7308(game, pointer_cast<Object_08866510_3>(&local_0), resolved);
         for (u32 i = 0u; i < 2u; ++i) {
-            value = func_088972BC(game, outputs + i * 0x30u, value);
+            value = load_from_buffer(game, outputs + i * 0x30u, value);
         }
-        func_088A7548(game, &local_0);
+        release_info_and_object(game, &local_0);
     }
     gt_libc_page_heap_heap_unlock(game, kLock);
 }
 
 // Builds a temporary text, converts it to a float and a string, and when the frame count at +0xC is positive looks up an
 // entry (0x088756F0 with 0x08CA0088), takes its part 2 and calls 0x08881A5C with the float; then releases the text.
-GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
+GT_FUNCTION(0x0887871Cu, set_named_item_parameter_command, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
     GT_FRAME(0x40u);
     const u32 text = frame.at(4u);
     Tokenizer_start(game, text, source);
     const Ptr<u8> value = Tokenizer_next_word(game, text);
     const u64 both = func_08B77BF4(game, value);
     const u32 low = static_cast<u32>(both);
-    const float number = func_08B71EC8(game, low, static_cast<u32>(both >> 32));
+    const float number = double_to_float(game, low, static_cast<u32>(both >> 32));
     const Ptr<u8> string = Tokenizer_next_word(game, text);
     if (s32_at(game, frame.at(0xCu)) > 0) {
-        const u32 entry = func_088756F0(game, self, text_08CA0088, string);
+        const u32 entry = find_by_name_and_qualifier(game, self, text_08CA0088, string);
         if (entry != 0u) {
-            const Ptr<Object_0887E1B0> part = func_0886A9A0(game, entry, 2u);
+            const Ptr<Object_0887E1B0> part = get_child(game, entry, 2u);
             if (part != 0u) func_08881A5C(game, part, number);
         }
     }
@@ -101,7 +101,7 @@ GT_FUNCTION(0x0887871Cu, func_0887871C, Void, (Game &game, Ptr<Object_088756F0> 
 
 // Sets the (handle, value) pair at +0xC / +0x10 of the record at +0x4C0 of the object self points to (value in a2), releasing the
 // previous handle through 08B35254 and acquiring the new one through 08B2B5E0.
-GT_FUNCTION(0x088E5C1Cu, func_088E5C1C, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32, u32 value)) {
+GT_FUNCTION(0x088E5C1Cu, resize_record_buffer, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32, u32 value)) {
     const Ptr<Object_088ED494> record = address_of(self->f0->f4C0);
     GT_FRAME(0x10u);
     const u32 current = record->f10;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x088E5C1Cu, func_088E5C1C, Void, (Game &game, Ptr<Object_088DE24C_2
         record->f10 = 0u;
     }
     if (value == 0u) return;
-    const Ptr<Object_08861538_2> handle = func_08B2B5E0(game, value);
+    const Ptr<Object_08861538_2> handle = allocate_with_retry(game, value);
     record->fC = handle;
     record->f10 = value;
 }

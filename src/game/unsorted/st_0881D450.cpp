@@ -27,17 +27,17 @@ GT_FUNCTION(0x0881D450u, MCarCollection_getRidingCar, Word, (Game &game, u32 out
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A774> found = func_0881B068(game, object);
     gt_core_holder_destroy(game, &holder);
-    func_088A79AC(game, &record, 0u);
+    create_car_parameter(game, &record, 0u);
     const u32 low = found->f10;
     const u32 high = found->f14;
     if (low != 0xFFFFFFFFu || high != 0xFFFFFFFFu) {
-        func_088A58A4(game, address_of(record), 0xFFFFFFFFu, low, high);
+        set_car_code(game, address_of(record), 0xFFFFFFFFu, low, high);
         CarParameter_set_color(game, address_of(record), found->f0[0u].fC);
     }
-    func_08857EE4(game, address_of(local), pointer_cast<Object_08857B24_1>(&record), 0u);
+    make_car_parameter_holder(game, address_of(local), pointer_cast<Object_08857B24_1>(&record), 0u);
     if (out != address_of(local)) gt_core_holder_reset(game, out, local);
     gt_core_holder_destroy(game, &local);
-    return func_088A7548(game, &record);
+    return release_info_and_object(game, &record);
 }
 
 } // namespace gt::game

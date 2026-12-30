@@ -26,7 +26,7 @@ GT_FUNCTION(0x08A7150Cu, adhoc_init_26D844_get, Word, (Game &game, u32 result_ho
     {
         const u32 out = result_holder;
         const Ptr<Object_08A70D40> object = produce(game, 0x08A70F28u, frame.at(0u), text_08CB0A14);
-        const u32 value = func_08A7107C(game, object);
+        const u32 value = read_byte(game, object);
         adhoc_new_integer_object(game, frame.at(4u), value);
         {
             u32 temporary = frame.at(4u);

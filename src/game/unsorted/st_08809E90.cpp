@@ -18,7 +18,7 @@ using namespace structured;
 
 // Initialises the object from option: clears four words at +0xC, stores 0x08969244(option) at +0xC, then builds three member
 // objects (0x08A7BFD0 with the literals 0x08C98400 / 08 / 10) into +0x10, +0x14 and +0x18 and marks +8 ready (1).
-GT_FUNCTION(0x0880B184u, func_0880B184, Void, (Game &game, Ptr<Object_0880B184> self, u32, Ptr<Object_0880B184_2> option)) {
+GT_FUNCTION(0x0880B184u, initialize_from_option, Void, (Game &game, Ptr<Object_0880B184> self, u32, Ptr<Object_0880B184_2> option)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

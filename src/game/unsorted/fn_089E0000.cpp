@@ -40,20 +40,20 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_089E008C(this, p): bit 9 of +0x1B0 = func_08B20A54(&key, *p, 0) for key = func_08B20920(&key,
+// mImageFace_set_tex_func_name(this, p): bit 9 of +0x1B0 = get_value_or_default(&key, *p, 0) for key = set_entries_and_count_2(&key,
 // the name at 0x08C8D41C).
-GT_FUNCTION(0x089E008Cu, func_089E008C, Void, (Game &game, Ptr<Object_089E008C> self, Ptr<Object_089E008C_1> p)) {
+GT_FUNCTION(0x089E008Cu, mImageFace_set_tex_func_name, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_089E008C_1> p)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
-    (void)func_08B20920(game, &local_0, data_08C8D41C);
-    const u32 found = func_08B20A54(game, pointer_cast<Object_08B209C4>(&local_0), p->f0, 0u);
+    (void)set_entries_and_count_2(game, &local_0, data_08C8D41C);
+    const u32 found = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_0), p->f0, 0u);
     const u32 value = (self->f1B0 & ~0x200u) | ((found & 1u) << 9);
     self->f1B0 = value;
 }
 
-// func_089E00E4(this) -> the flags +0x1B0 with bit 6 set when the two boxes agree (each pair within
+// update_boxes_match_flag(this) -> the flags +0x1B0 with bit 6 set when the two boxes agree (each pair within
 // 2^-23: +0x1E8/+0x200, +0x1EC/+0x1F4, +0x1F0/+0x1F8, +0x1FC/+0x204).
-GT_FUNCTION(0x089E00E4u, func_089E00E4, Word, (Game &game, Ptr<mImageFace> self)) {
+GT_FUNCTION(0x089E00E4u, update_boxes_match_flag, Word, (Game &game, Ptr<mImageFace> self)) {
     const float epsilon = std::bit_cast<float>(0x34000000u);
     const auto apart = [&](u32 a, u32 b) {
         const float d = std::bit_cast<float>(std::bit_cast<u32>(float_at(game, self + a) - float_at(game, self + b)) & 0x7FFFFFFFu);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x089E0270u, func_089E0270, Word, (Game &game, Ptr<Object_08808D54> 
     (void)third;
     first->f20B = third;
     first->f20A = second;
-    return func_089E0188(game, pointer_cast<mImageFace>(first));
+    return update_cell_texture_coords(game, pointer_cast<mImageFace>(first));
 }
 
 GT_FUNCTION(0x089E027Cu, func_089E027C, Word, (Game &game, Ptr<mImageFace> first, u32 second, u32 third)) {
@@ -80,53 +80,53 @@ GT_FUNCTION(0x089E027Cu, func_089E027C, Word, (Game &game, Ptr<mImageFace> first
     (void)third;
     first->f209 = third;
     first->f208 = second;
-    return func_089E0188(game, first);
+    return update_cell_texture_coords(game, first);
 }
 
-// func_089E0288(this): func_0896B0E4(this), the virtual +0x230 (this, 1), then func_089E00E4(this).
-GT_FUNCTION(0x089E0288u, func_089E0288, Word, (Game &game, Ptr<mImageFace> self, u32 a1)) {
+// mImageFace_set_owner_value_and_mark_dirty(this): mWidget_set_owner_value_and_mark_dirty(this), the virtual +0x230 (this, 1), then update_boxes_match_flag(this).
+GT_FUNCTION(0x089E0288u, mImageFace_set_owner_value_and_mark_dirty, Word, (Game &game, Ptr<mImageFace> self, u32 a1)) {
     {
         GT_FRAME(0x10u);
-        (void)func_0896B0E4(game, pointer_cast<Object_08808D54>(self), a1);
+        (void)mWidget_set_owner_value_and_mark_dirty(game, pointer_cast<Object_08808D54>(self), a1);
         call_pointer(game, self->f0->f230, {self, 1u});
     }
-    return func_089E00E4(game, self);
+    return update_boxes_match_flag(game, self);
 }
 
 // Base step, then forwards the three option bits of +0x1B0 when the name at +0x1A4 is not empty.
-GT_FUNCTION(0x089E0478u, func_089E0478, Word, (Game &game, Ptr<Object_089E0478> self)) {
+GT_FUNCTION(0x089E0478u, mImageFace_cache_named_image, Word, (Game &game, Ptr<mImageFace> self)) {
     const Ptr<u32> name = address_of(self->f1A4);
     u32 handle;
     u32 options;
     {
         GT_FRAME(0x10u);
-        func_089BA59C(game, pointer_cast<Object_089BA59C>(self));
+        mNode_set_low_flags_to_one(game, pointer_cast<mNode>(self));
         const u32 length = word(game, self->f1A4 - 0xCu);
         if (length == 0u) return length;
-        handle = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
+        handle = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(self));
         options = word(game, self + 0x1B0u);
     }
-    return func_089A5614(game, handle, name, (options >> 3) & 1u, (options >> 2) & 1u, (options >> 1) & 1u);
+    return load_and_cache_by_key(game, handle, name, (options >> 3) & 1u, (options >> 2) & 1u, (options >> 1) & 1u);
 }
 
-GT_FUNCTION(0x089E04ECu, func_089E04EC, Word, (Game &game, Ptr<Object_089E04EC> self)) {
+GT_FUNCTION(0x089E04ECu, mImageFace_adjustSize, Word, (Game &game, Ptr<Object_089E04EC> self)) {
     self->f228 = 1u;
     return 1u;
 }
 
-// Stores the two floats of `pair` into the 8-byte record at 0x1E0 + index * 8 of `self`, then calls func_089E00E4 on `self`.
-GT_FUNCTION(0x089E0550u, func_089E0550, Void, (Game &game, Ptr<mImageFace> self, u32 index, Ptr<Object_089E0550_2> pair)) {
+// Stores the two floats of `pair` into the 8-byte record at 0x1E0 + index * 8 of `self`, then calls update_boxes_match_flag on `self`.
+GT_FUNCTION(0x089E0550u, set_corner_coords, Void, (Game &game, Ptr<mImageFace> self, u32 index, Ptr<Object_089E0550_2> pair)) {
     const float first = pair->f0;
     const u32 offset = (index << 3) + 0x1E0u;
     const Ptr<Object_089E0550_record> record = self + offset;
     record->f8 = bits_of(first);
     const float second = pair->f4;
     record->fC = bits_of(second);
-    func_089E00E4(game, self);
+    update_boxes_match_flag(game, self);
 }
 
-// func_089E0570(out, source) -> out, after func_089E4C24(out, &source->member20C) under a lock.
-GT_FUNCTION(0x089E0570u, func_089E0570, Void, (Game &game, u32 out, Ptr<Object_089E0570_1> source)) {
+// copy_member_under_lock_2(out, source) -> out, after func_089E4C24(out, &source->member20C) under a lock.
+GT_FUNCTION(0x089E0570u, copy_member_under_lock_2, Void, (Game &game, u32 out, Ptr<Object_089E0570_1> source)) {
     constexpr u32 kCopyLock = &g_08CF55FC;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kCopyLock);
@@ -136,16 +136,16 @@ GT_FUNCTION(0x089E0570u, func_089E0570, Void, (Game &game, u32 out, Ptr<Object_0
 
 // 0x089E0B3C (a0 = an object, a1 = a value object, a2 = a mode): with a zero mode nothing happens. The object's state
 // (func_08A06EC8) picks the shape. State 1: the value's slot 0x108 is called with func_08A06E94(a0, 0)'s answer, then
-// with flag 0x20 set, flag 0x40 clear, or |a0->+0x11C| at least 1.1920929e-07 the detail call func_089E0768 runs with
+// with flag 0x20 set, flag 0x40 clear, or |a0->+0x11C| at least 1.1920929e-07 the detail call draw_textured_quad_2 runs with
 // no matrix (a3 = 0) and mode = (a0->+0x1A0 >> 6) & 3; otherwise func_089A8B20(a1, a1) gives a vector whose |+4| and
-// |+0xC| are compared the same way, the last case being func_089E02C4(a0, a1, a2, mode). State 4: a frame 4x4 identity
-// (Vector4_assign from func_08A06E94(a0, 0..3)) is passed to func_089E0768 as a3, with mode as t0.
-GT_FUNCTION(0x089E0B3Cu, func_089E0B3C, Void, (Game &game, Ptr<Object_089BE884> self, Ptr<Object_08809BB0_1> value, Ptr<Object_089E02C4_2> mode)) {
+// |+0xC| are compared the same way, the last case being draw_image(a0, a1, a2, mode). State 4: a frame 4x4 identity
+// (Vector4_assign from func_08A06E94(a0, 0..3)) is passed to draw_textured_quad_2 as a3, with mode as t0.
+GT_FUNCTION(0x089E0B3Cu, draw_image_by_state, Void, (Game &game, Ptr<Object_089BE884> self, Ptr<Object_08809BB0_1> value, Ptr<Object_089E02C4_2> mode)) {
     GT_FRAME(0x70u);
     if (mode == 0u) return;
     constexpr float kEpsilon = std::bit_cast<float>(0x34000000u);
     const auto detail = [&](u32 matrix, Ptr<Object_089BE884> first) {
-        func_089E0768(game, first, value, mode, matrix, (self->f1A0 >> 6) & 3u, 0.0f, 0.0f);
+        draw_textured_quad_2(game, first, value, mode, matrix, (self->f1A0 >> 6) & 3u, 0.0f, 0.0f);
     };
     if (func_08A06EC8(game, pointer_cast<Object_08A06EC8>(self)) != 1u) {
         if (func_08A06EC8(game, pointer_cast<Object_08A06EC8>(self)) != 4u) return;
@@ -187,14 +187,14 @@ GT_FUNCTION(0x089E0B3Cu, func_089E0B3C, Void, (Game &game, Ptr<Object_089BE884> 
         detail(0u, self);
         return;
     }
-    func_089E02C4(game, self, value, mode, (self->f1A0 >> 6) & 3u);
+    draw_image(game, self, value, mode, (self->f1A0 >> 6) & 3u);
 }
 
-// func_089E0E68(this, a1): three optional children at this[0x210], this[0x220] and this[0x218]: the first one must answer its virtual slot 0x28 (else the function ends with
-// v0 = 0); then func_089E0D60(this, a1, second) when the second exists and answers slot 0x28; func_089E0B3C(this, a1, first) always; and the tail call
-// func_089E0DE4(this, a1, third) when the third exists and answers slot 0x28.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a missing first child (v0 untouched, v1 = 0), a first child answering 0 on slot 0x28 (v0 = 0), and the second and third children (the `beqz` lands on the next step / the epilogue; func_089E0D60 after the second's slot-0x28 check, the tail call func_089E0DE4 after the third's). Every compared case has only the first child.
-GT_FUNCTION(0x089E0E68u, func_089E0E68, Void, (Game &game, Ptr<Object_089BE884> self, Ptr<Object_08809BB0_1> other)) {
+// mImageFace_draw_image_and_borders(this, a1): three optional children at this[0x210], this[0x220] and this[0x218]: the first one must answer its virtual slot 0x28 (else the function ends with
+// v0 = 0); then draw_textured_or_back_border(this, a1, second) when the second exists and answers slot 0x28; draw_image_by_state(this, a1, first) always; and the tail call
+// draw_border_or_textured_quad(this, a1, third) when the third exists and answers slot 0x28.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a missing first child (v0 untouched, v1 = 0), a first child answering 0 on slot 0x28 (v0 = 0), and the second and third children (the `beqz` lands on the next step / the epilogue; draw_textured_or_back_border after the second's slot-0x28 check, the tail call draw_border_or_textured_quad after the third's). Every compared case has only the first child.
+GT_FUNCTION(0x089E0E68u, mImageFace_draw_image_and_borders, Void, (Game &game, Ptr<Object_089BE884> self, Ptr<Object_08809BB0_1> other)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089E02C4_2> first = self->f210;
@@ -203,14 +203,14 @@ GT_FUNCTION(0x089E0E68u, func_089E0E68, Void, (Game &game, Ptr<Object_089BE884> 
         const Ptr<Object_089E02C4_2> second = self->f220;
         if (second != 0u) {
             if (call_pointer(game, second->f0->f28, {second}).v0 != 0u)
-                func_089E0D60(game, self, other, self->f220);
+                draw_textured_or_back_border(game, self, other, self->f220);
         }
-        func_089E0B3C(game, self, other, self->f210);
+        draw_image_by_state(game, self, other, self->f210);
         const Ptr<Object_089E02C4_2> third = self->f218;
         if (third == 0u) return;
         if (call_pointer(game, third->f0->f28, {third}).v0 == 0u) return;
     }
-    func_089E0DE4(game, self, other, self->f218);
+    draw_border_or_textured_quad(game, self, other, self->f218);
 }
 
 GT_FUNCTION(0x089E0FECu, mImageFace_take_if_class, Word, (Game &game, u32 self, Ptr<Object_089E0FEC_1> slot)) {
@@ -281,7 +281,7 @@ GT_FUNCTION(0x089E119Cu, func_089E119C, Word, (Game &game, u32 target, u32 sourc
 }
 
 // Calls a float getter of the script object and sets two values (1.0 and the result) on the target.
-GT_FUNCTION(0x089E11A4u, func_089E11A4, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_089E11A4_3> holder)) {
+GT_FUNCTION(0x089E11A4u, set_first_corner_pair_coords, Void, (Game &game, u32, u32 source, u32 count, Ptr<Object_089E11A4_3> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_089E0550_2, local_4, 4u);
@@ -298,10 +298,10 @@ GT_FUNCTION(0x089E11A4u, func_089E11A4, Void, (Game &game, u32, u32 source, u32 
     bits(local_4.f0) = 0u;
     local_4.f4 = value;
     if (target == 0u) gt_core_null_object_check(game);
-    func_089E0550(game, target, 0u, &local_4);
+    set_corner_coords(game, target, 0u, &local_4);
     const Ptr<mImageFace> again = local_0;
     if (again == 0u) gt_core_null_object_check(game);
-    func_089E0550(game, again, 1u, &local_C);
+    set_corner_coords(game, again, 1u, &local_C);
     gt_core_holder_destroy(game, &local_0);
 }
 
@@ -332,12 +332,12 @@ GT_FUNCTION(0x089E17B8u, mImageFace_cache, Void, (Game &game, u32 out, u32 a1, u
     }
 }
 
-// func_089E1ABC(this): after func_0896D6A4, clears +0x224 / +0x228 and resets the six textures
+// mImageFace_reset_value_and_destroy_tree(this): after mWidget_reset_value_and_destroy_tree, clears +0x224 / +0x228 and resets the six textures
 // +0x20C..+0x220 to null values (func_089E4C14).
-GT_FUNCTION(0x089E1ABCu, func_089E1ABC, Void, (Game &game, Ptr<Object_089E1ABC> self, u32 a1)) {
+GT_FUNCTION(0x089E1ABCu, mImageFace_reset_value_and_destroy_tree, Void, (Game &game, Ptr<mImageFace> self, u32 a1)) {
     constexpr u32 kNullValue = &g_08CF6ED8;
     GT_FRAME(0x40u);
-    (void)func_0896D6A4(game, pointer_cast<Object_08969B48>(self), a1);
+    (void)mWidget_reset_value_and_destroy_tree(game, pointer_cast<Object_08969B48>(self), a1);
     self->f224 = 0u;
     self->f228 = 0u;
     for (const auto [member, slot] : {std::pair{528u, 20u}, std::pair{524u, 16u}, std::pair{536u, 12u}, std::pair{532u, 8u},
@@ -348,13 +348,13 @@ GT_FUNCTION(0x089E1ABCu, func_089E1ABC, Void, (Game &game, Ptr<Object_089E1ABC> 
     }
 }
 
-// func_089E1C90(self, flag): three value objects are copied from self + 0x20C / +0x214 / +0x21C into frame +0x18 / +0x1C /
+// mImageFace_reload_images(self, flag): three value objects are copied from self + 0x20C / +0x214 / +0x21C into frame +0x18 / +0x1C /
 // +0x20 (func_089E4C24). For each of the three strings at self + 0x1A4 / +0x1A8 / +0x1AC, when `flag` is set or the copied
 // object's first word is zero: an empty string gives a fresh value (func_089E4C14(temp, 0x08CF6ED8)), a non-empty one
-// func_089A50A0(temp, func_089BD4DC(self), &string, bit 3, bit 2, bit 1 of self->+0x1B0); the result is assigned to the
+// get_or_create_value_object(temp, resolve_cached_live_target(self), &string, bit 3, bit 2, bit 1 of self->+0x1B0); the result is assigned to the
 // copy. Then under the lock 0x08CF55FC the three copies are assigned back (skipped when they are the same objects),
 // self->+0x224 = 1, and the copies are destroyed.
-GT_FUNCTION(0x089E1C90u, func_089E1C90, Word, (Game &game, Ptr<Object_089E1C90> self, u32 force)) {
+GT_FUNCTION(0x089E1C90u, mImageFace_reload_images, Word, (Game &game, Ptr<Object_089E1C90> self, u32 force)) {
     const u32 flag = force & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
@@ -378,9 +378,9 @@ GT_FUNCTION(0x089E1C90u, func_089E1C90, Word, (Game &game, Ptr<Object_089E1C90> 
             gt_core_holder_destroy(game, empty_temporary);
             return;
         }
-        const Ptr<Object_089A41A8> owner = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
+        const Ptr<Object_089A41A8> owner = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(self));
         const u32 bits = self->f1B0;
-        func_089A50A0(game, full_temporary, owner, pointer_cast<u32>(string_slot), (bits >> 3) & 1u, (bits >> 2) & 1u, (bits >> 1) & 1u);
+        get_or_create_value_object(game, full_temporary, owner, pointer_cast<u32>(string_slot), (bits >> 3) & 1u, (bits >> 2) & 1u, (bits >> 1) & 1u);
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(copy), *full_temporary);
         gt_core_holder_destroy(game, full_temporary);
     };
@@ -419,14 +419,14 @@ GT_FUNCTION(0x089E1F4Cu, mImageFace_copy_from, Void, (Game &game, Ptr<Object_089
     for (u32 at = 520u; at <= 523u; ++at) put8(game, self + at, u8_at(game, source + at));
 }
 
-// func_089E20D0(this): constructor — base func_08A08C20, vtables 0x08CBC4E0 / 0x08CBC71C, flags +0x1B0
+// mImageFace_construct_2(this): constructor — base mColorFace_construct_2, vtables 0x08CBC4E0 / 0x08CBC71C, flags +0x1B0
 // (bits 3-5 and 7-9 cleared, 0x46 set), three empty strings, the null values +0x20C..+0x220 (func_089E4C14),
 // scales 1 and the rest cleared.
-GT_FUNCTION(0x089E20D0u, func_089E20D0, Void, (Game &game, Ptr<mImageFace> self)) {
+GT_FUNCTION(0x089E20D0u, mImageFace_construct_2, Void, (Game &game, Ptr<mImageFace> self)) {
     constexpr u32 kEmptyString = &g_08D74FDC;
     constexpr u32 kNullValue = &g_08CF6ED8;
     GT_FRAME(0x10u);
-    (void)func_08A08C20(game, pointer_cast<Object_089E1F4C>(self));
+    (void)mColorFace_construct_2(game, pointer_cast<Object_089E1F4C>(self));
     const u32 flags = self->f1B0;
     self->f0 = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
     self->f38 = methods_08CBC71C;
@@ -434,7 +434,7 @@ GT_FUNCTION(0x089E20D0u, func_089E20D0, Void, (Game &game, Ptr<mImageFace> self)
     self->f1B0 = ((flags & ~0x38u) | 70u) & ~0x380u;
     self->f1A4 = kEmptyString;
     self->f1A8 = kEmptyString;
-    self->f1C0 = 0u;
+    self->tex_env_color = 0u;
     self->f1D0 = 0xFFFFFFFFu;
     self->f1CC = 1.0f;
     for (const u32 at : {452u, 456u, 480u, 484u}) put(game, self + at, 0u);
@@ -499,9 +499,9 @@ GT_FUNCTION(0x089E2860u, mImageFace_register_members, Word, (Game &game, Ptr<Obj
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, shared);
 
-    const auto bind_function = [&](u32 name, u32 handler) { func_08B87108(game, self, name, handler); };
-    const auto bind_property = [&](u32 name, u32 handler) { func_08B878E8(game, self, name, handler, handler); };
-    const auto bind_setter = [&](u32 name, u32 handler) { func_08BEEBB4(game, self, name, 0u, handler); };
+    const auto bind_function = [&](u32 name, u32 handler) { register_native_method(game, self, name, handler); };
+    const auto bind_property = [&](u32 name, u32 handler) { register_attribute(game, self, name, handler, handler); };
+    const auto bind_setter = [&](u32 name, u32 handler) { register_fixed_function_member(game, self, name, 0u, handler); };
     // Two constant word pairs are copied to the stack and passed by address.
     const auto copy_pairs = [&](u32 slot_a, Ptr<Object_089E2860_source_a_copy_pairs> source_a, u32 slot_b, Ptr<Object_089E2860_source_b_copy_pairs> source_b) {
         const u32 high_a = source_a->f4;
@@ -514,7 +514,7 @@ GT_FUNCTION(0x089E2860u, mImageFace_register_members, Word, (Game &game, Ptr<Obj
         put(game, frame.at(slot_b + 4u), high_b);
     };
 
-    func_08B8850C(game, self, &g_08CF6F14, 0x089E23A0u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x089E23A0u);
     bind_function(text_08CA7838, 0x089E3334u);
     bind_function(text_08CA7848, 0x089E3334u);
     const u32 high = g_08C8D604;

@@ -49,11 +49,11 @@ GT_FUNCTION(0x0897AD70u, MUpdateContext_loadHostFile, Void, (Game &game, u32 des
     u32 data = text_slot.f0;
     const u32 length = word(game, data - 0xCu);
     if (length != 0u) {
-        const Ptr<Object_0880D054_2> copy = func_08B2B5E0(game, length);
+        const Ptr<Object_0880D054_2> copy = allocate_with_retry(game, length);
         const Ptr<u8> source = text_slot.f0;
         gt_libc_memcpy(game, copy, source, word(game, source - 0xCu));
         GT_LOCAL(u32, holder, 4u);
-        func_08A44D9C(game, &holder, copy, word(game, text_slot.f0 - 0xCu), 1u);
+        create_blob_holder_2(game, &holder, copy, word(game, text_slot.f0 - 0xCu), 1u);
         if (destination != address_of(holder)) gt_core_holder_reset(game, destination, holder);
         gt_core_holder_destroy(game, &holder);
         data = text_slot.f0;

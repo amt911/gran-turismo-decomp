@@ -23,12 +23,12 @@ using namespace structured;
 
 // Looks the key a2 up in the map of the container a1 (under its lock) and copies the entry's {value, counted pointer} into the
 // pair a0, adding a use; a missing or dead entry gives {0, 0}. Returns a0.
-GT_FUNCTION(0x088B0638u, func_088B0638, Void, (Game &game, Ptr<Object_088B0638> pair, Ptr<Object_088B0638_1> container, u32 key)) {
+GT_FUNCTION(0x088B0638u, get_shared_value_by_key, Void, (Game &game, Ptr<Object_088B0638> pair, Ptr<Object_088B0638_1> container, u32 key)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08ACD404_1> lock = container + 0x20u;
     GT_LOCAL(Object_08B93CD8, key_slot, 4u);
     RecursiveLock_acquire(game, lock);
-    func_08B93CD8(game, &key_slot, key, frame.at(0x1u));
+    String_construct_characters(game, &key_slot, key, frame.at(0x1u));
     const Ptr<Object_08BAED18_result> node = func_08BAED18(game, address_of(container->f8), pointer_cast<Object_08BAED18_1>(&key_slot));
 
     Ptr<Object_088B0638_counted> counted = 0u;
@@ -58,13 +58,13 @@ GT_FUNCTION(0x088B0638u, func_088B0638, Void, (Game &game, Ptr<Object_088B0638> 
 
 // For an active object (a0: +8 set, byte +0x328 set), runs element number 0x088B16A4(a1) of the table at +0x2CC with the count a2
 // and the scale f12; returns that result times 3.6 as an integer, or 0 when there is nothing to run.
-GT_FUNCTION(0x088B17A8u, func_088B17A8, Word, (Game &game, Ptr<Object_088B16E0> object, u32 source, u32 count, float scale)) {
+GT_FUNCTION(0x088B17A8u, compute_element_speed_kmh, Word, (Game &game, Ptr<Object_088B16E0> object, u32 source, u32 count, float scale)) {
     GT_FRAME(0x100u);
     if (object->f8 == 0u || u8_at(game, object + 0x328u) == 0u) {
         return 0u;
     }
     const Ptr<Object_088BA628> matrix = address_of(object->f10);
-    const u32 index = func_088B16A4(game, source);
+    const u32 index = get_class_of_kind(game, source);
     const Ptr<u8> element = object->f2CC[index];
     if (element == 0u) {
         return 0u;
@@ -75,33 +75,33 @@ GT_FUNCTION(0x088B17A8u, func_088B17A8, Word, (Game &game, Ptr<Object_088B16E0> 
     put(game, request, count);
     put(game, request + 0x4u, 0u);
     put(game, request + 0x8u, 0u);
-    func_088BB44C(game, &result, element, request, matrix, index);
-    const float speed = func_088BDA50(game, object->f8, address_of(result), matrix, request, scale);
+    decode_and_adjust_parameters(game, &result, element, request, matrix, index);
+    const float speed = get_min_neighbor_key_value(game, object->f8, address_of(result), matrix, request, scale);
     return static_cast<u32>(gt::trunc_word(psp_mul(speed, float_of(0x40666666u))));
 }
 
 // Loads two settings of the object a0 from the source a1: the bytes at +0x329 and +0x32A, the 64-bit word at +0x308 and the
 // block at +0x310.
-GT_FUNCTION(0x088B1A24u, func_088B1A24, Word, (Game &game, Ptr<Object_088B16E0> object, u32 source)) {
+GT_FUNCTION(0x088B1A24u, load_settings_from_buffer, Word, (Game &game, Ptr<Object_088B16E0> object, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, reader, 0u);
     const u32 value = frame.at(0x8u);
     reader = source;
     func_08BB0EA4(game, address_of(reader), object + 0x329u);
-    func_08BB0ED0(game, address_of(reader), value);
+    read_eight_bytes_2(game, address_of(reader), value);
     const u32 low = word(game, value);
     const u32 high = word(game, value + 4u);
     object->f308 = low;
     object->f30C = high;
-    func_088B4178(game, address_of(object->f310), address_of(reader));
+    read_from_stream(game, address_of(object->f310), address_of(reader));
     return func_08BB0EFC(game, address_of(reader), object + 0x32Au);
 }
 
 // Saves the settings of the object a0 into the buffer a1: clears it, then writes the byte +0x329, the 64-bit word +0x308, the
 // block +0x310 and the byte +0x32A.
-GT_FUNCTION(0x088B1C04u, func_088B1C04, Word, (Game &game, Ptr<Object_088B16E0> object, Ptr<u8> buffer)) {
+GT_FUNCTION(0x088B1C04u, save_settings_to_buffer, Word, (Game &game, Ptr<Object_088B16E0> object, Ptr<u8> buffer)) {
     GT_FRAME(0x20u);
-    const u32 size = func_088B1888(game, object->f2DC.f4);
+    const u32 size = get_offset_lookup_result(game, object->f2DC.f4);
     gt_libc_memset(game, buffer, 0u, size);
     const u32 writer = frame.at(0x0u);
     const u32 value = frame.at(0x8u);
@@ -111,14 +111,14 @@ GT_FUNCTION(0x088B1C04u, func_088B1C04, Word, (Game &game, Ptr<Object_088B16E0> 
     const u32 low = object->f308;
     put(game, value + 4u, high);
     put(game, value, low);
-    func_08BB0E4C(game, writer, value);
-    func_088B3D38(game, address_of(object->f310), writer);
+    write_eight_bytes(game, writer, value);
+    write_to_stream(game, address_of(object->f310), writer);
     return func_08BB0E78(game, writer, object + 0x32Au);
 }
 
 // Init of the object a0 with the parent a1 from the source record a2: its owner, table of four elements, 64-bit seed, block +0x310
 // (filled through three iterators over the 0x400-byte records at +0x2DC) and the flag bytes +0x328..+0x32A.
-GT_FUNCTION(0x088B1F60u, func_088B1F60, Word, (Game &game, Ptr<Object_088B16E0> object, Ptr<Object_088984E4> parent, Ptr<Object_088B1F60_2> source)) {
+GT_FUNCTION(0x088B1F60u, initialize_from_source_record, Word, (Game &game, Ptr<Object_088B16E0> object, Ptr<Object_088984E4> parent, Ptr<Object_088B1F60_2> source)) {
     u32 result = 0u;
     GT_FRAME(0xC0u);
 
@@ -130,7 +130,7 @@ GT_FUNCTION(0x088B1F60u, func_088B1F60, Word, (Game &game, Ptr<Object_088B16E0> 
 
     object->fC = source->f4;
     const Ptr<Object_088BADB4_1> made = func_088BA61C(game);
-    func_088BADB4(game, address_of(object->f10), made, 1u);
+    unpack_parameters_with_override(game, address_of(object->f10), made, 1u);
     for (u32 i = 0u; i != 4u; ++i) object->f2CC[i] = source->f14[i];
 
     const u32 first_value = source->fC;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x088B1F60u, func_088B1F60, Word, (Game &game, Ptr<Object_088B16E0> 
     u32 seed_high = packed >> 16;
     object->f2FC = packed;
     if ((old_low | old_high) != 0u) {
-        const u64 joined = func_08B708C4(game, seed_low, seed_high, old_low, old_high);
+        const u64 joined = modulo_unsigned_int64(game, seed_low, seed_high, old_low, old_high);
         seed_low = static_cast<u32>(joined);
         seed_high = static_cast<u32>(joined >> 32);
     }
@@ -158,7 +158,7 @@ GT_FUNCTION(0x088B1F60u, func_088B1F60, Word, (Game &game, Ptr<Object_088B16E0> 
     put(game, frame.at(0x60u), 0x088B448Cu);
     put(game, frame.at(0x64u), 0u);
     put(game, frame.at(0x34u), 0u);
-    func_08BB0F28(game, frame.at(0x70u), begin, begin + (count << 10), frame.at(0x30u));
+    for_each_stride_2(game, frame.at(0x70u), begin, begin + (count << 10), frame.at(0x30u));
 
     count = object->f2DC.f4;
     begin = pointer_cast<Object_088B4740>(object->f2DC.f0);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x088B1F60u, func_088B1F60, Word, (Game &game, Ptr<Object_088B16E0> 
     put(game, frame.at(0x54u), 0x088B4494u);
     put(game, frame.at(0x58u), 0u);
     put(game, frame.at(0x1Cu), 0u);
-    func_08BB0FF0(game, frame.at(0x80u), begin, begin + (count << 10), frame.at(0x18u));
+    for_each_stride_3(game, frame.at(0x80u), begin, begin + (count << 10), frame.at(0x18u));
 
     count = object->f2DC.f4;
     begin = pointer_cast<Object_088B4740>(object->f2DC.f0);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x088B1F60u, func_088B1F60, Word, (Game &game, Ptr<Object_088B16E0> 
     put(game, frame.at(0x48u), 0x088B449Cu);
     put(game, frame.at(0x4Cu), 0u);
     put(game, frame.at(0x4u), 0u);
-    func_08BB10B8(game, frame.at(0x90u), begin, begin + (count << 10), frame.at(0x0u));
+    for_each_stride_4(game, frame.at(0x90u), begin, begin + (count << 10), frame.at(0x0u));
 
     for (u32 i = 0u; i != 3u; ++i) put(game, frame.at(0xCu) + i * 4u, word(game, frame.at(0x90u) + i * 4u));
     func_088B4100(game, address_of(object->f310));
@@ -194,7 +194,7 @@ GT_FUNCTION(0x088B1F60u, func_088B1F60, Word, (Game &game, Ptr<Object_088B16E0> 
 
 // When the object a0 is pending (byte +0x328): starts a timing with 0x08BB0C98, redraws the text with the scale its element's
 // virtual +0x14 answers, and times again. Returns the last 0x08BB0C98 result, or 0.
-GT_FUNCTION(0x088B260Cu, func_088B260C, Word, (Game &game, Ptr<Object_088B16E0> object)) {
+GT_FUNCTION(0x088B260Cu, redraw_pending_text_timed, Word, (Game &game, Ptr<Object_088B16E0> object)) {
     GT_FRAME(0x40u);
     if (u8_at(game, object + 0x328u) == 0u) {
         return 0u;
@@ -203,7 +203,7 @@ GT_FUNCTION(0x088B260Cu, func_088B260C, Word, (Game &game, Ptr<Object_088B16E0> 
     const Ptr<Object_08BB0C98_1> first_y = object->f2EC;
     put(game, frame.at(0x10u), 0x088B46A8u);
     put(game, frame.at(0x14u), 0u);
-    const u64 before = func_08BB0C98(game, address_of(first_x->f0[0u]), first_y, frame.at(0x10u));
+    const u64 before = call_method_on_each_2(game, address_of(first_x->f0[0u]), first_y, frame.at(0x10u));
     put(game, frame.at(0x18u), static_cast<u32>(before));
     put(game, frame.at(0x1Cu), static_cast<u32>(before >> 32));
     put(game, frame.at(0x20u), static_cast<u32>(before));
@@ -212,13 +212,13 @@ GT_FUNCTION(0x088B260Cu, func_088B260C, Word, (Game &game, Ptr<Object_088B16E0> 
     const Ptr<Object_088B1C94> element = object->f8;
     const u32 method = element->f0->f14;
     call_address(game, method, {element, element});
-    func_088B243C(game, object);
+    redraw_ascii_characters(game, object);
 
     const Ptr<Object_08BB0C98_1> second_y = object->f2EC;
     const Ptr<Object_08BB0C98_1> second_x = object->f2E4.f0;
     put(game, frame.at(0x0u), 0x088B4640u);
     put(game, frame.at(0x4u), 0u);
-    const u64 after = func_08BB0C98(game, address_of(second_x->f0[0u]), second_y, frame.at(0x0u));
+    const u64 after = call_method_on_each_2(game, address_of(second_x->f0[0u]), second_y, frame.at(0x0u));
     put(game, frame.at(0x8u), static_cast<u32>(after));
     put(game, frame.at(0xCu), static_cast<u32>(after >> 32));
     put(game, frame.at(0x20u), static_cast<u32>(after));

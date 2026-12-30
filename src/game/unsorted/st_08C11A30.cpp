@@ -70,9 +70,9 @@ GT_FUNCTION(0x08C11A30u, func_08C11A30, Word, (Game &game, Ptr<Object_08BE6244> 
             end->f0[0u].f14 = z;
             end->f0[0u].f18 = w;
             end->f0[0u].f1C = extra;
-            func_0896418C(game, end + 0x20u, value + 0x20u);
+            copy_vec4_over_default_2(game, end + 0x20u, value + 0x20u);
             end->f0[0u].f30 = value->f30;
-            func_0896418C(game, end + 0x40u, value + 0x40u);
+            copy_vec4_over_default_2(game, end + 0x40u, value + 0x40u);
             end->f0[0u].f50 = value->f50;
             end = pointer_cast<Object_089D76A8>(vector->f4);
             begin = pointer_cast<Object_08C10EE8_2>(vector->f0);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08C11A30u, func_08C11A30, Word, (Game &game, Ptr<Object_08BE6244> 
 
 // Erases the nodes [first, last) of a tree (tree, first, last): the whole tree at once when the range covers it,
 // otherwise node by node (unlink, release the string at +0x1C and the member at +0x10, free 0x24 bytes, count down).
-GT_FUNCTION(0x08C2BD64u, func_08C2BD64, Void, (Game &game, Ptr<Object_08C2B064> value, Ptr<Object_08B5F174> range_begin, Ptr<Object_08B5F174> range_end)) {
+GT_FUNCTION(0x08C2BD64u, erase_tree_range_2, Void, (Game &game, Ptr<Object_08C2B064> value, Ptr<Object_08B5F174> range_begin, Ptr<Object_08B5F174> range_end)) {
     const Ptr<Object_08C2B064> tree = value;
     const Ptr<Object_08B5F174> first = range_begin;
     const Ptr<Object_08B5F174> last = range_end;
@@ -102,8 +102,8 @@ GT_FUNCTION(0x08C2BD64u, func_08C2BD64, Void, (Game &game, Ptr<Object_08C2B064> 
     }
       // the upper half of the empty string's address, loaded before the loop test
     for (Ptr<Object_08B5F174> current = first; current != last;) {
-        const Ptr<Object_08B5F174> next = func_08B5F100(game, pointer_cast<Object_08B5F100>(current));
-        const Ptr<Object_08C2BD64_node> node = func_08B5F444(game, current, header);
+        const Ptr<Object_08B5F174> next = tree_increment(game, pointer_cast<Object_08B5F100>(current));
+        const Ptr<Object_08C2BD64_node> node = unlink_tree_node_and_rebalance(game, current, header);
         current = next;
         release_text_r14(game.rt, game.ctx, word(game, node + 0x1Cu), frame.at(0u));
         Symbol_release(game, address_of(node->f10));

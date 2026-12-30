@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B5293Cu, PspLists_set_picture_area, Void, (Game &game, Ptr<Objec
     picture->f14 = y;
 }
 
-GT_FUNCTION(0x08B52958u, func_08B52958, Void, (Game &game, Ptr<Object_08B5284C> self)) {
+GT_FUNCTION(0x08B52958u, set_viewport_and_scissor, Void, (Game &game, Ptr<Object_08B5284C> self)) {
     // Rebuilds the rectangle at +0x10 (left, top, right, bottom) as origin and size for 0x08B58A54, then draws it
     // with 0x08B58978.
     const u32 left = self->f10;
@@ -104,8 +104,8 @@ GT_FUNCTION(0x08B529C8u, PspLists_draw_into_picture, Word, (Game &game, Ptr<Obje
         const u32 a1 = self->f4;
         const u32 a2 = self->f8;
         const u32 a3 = self->fC;
-        func_08B58D08(game, self->f0, a1, a2, a3);
-        func_08B52958(game, self);
+        set_draw_picture(game, self->f0, a1, a2, a3);
+        set_viewport_and_scissor(game, self);
         return 1u;
     }
 }
@@ -117,16 +117,16 @@ GT_FUNCTION(0x08B52A08u, PspLists_use_picture_as_depth, Word, (Game &game, Ptr<O
         const u32 a1 = self->f4;
         const u32 a2 = self->f8;
         const u32 a3 = self->fC;
-        func_08B58C9C(game, self->f0, a1, a2, a3);
-        func_08B52958(game, self);
+        set_depth_buffer(game, self->f0, a1, a2, a3);
+        set_viewport_and_scissor(game, self);
         return 1u;
     }
 }
 
 // ---- 0x08B52A48 ---- Calls itself without any exit condition.
-GT_FUNCTION(0x08B52A48u, func_08B52A48, Word, (Game &game, Ptr<Object_08B5284C> picture)) {
+GT_FUNCTION(0x08B52A48u, recurse_forever, Word, (Game &game, Ptr<Object_08B5284C> picture)) {
     GT_FRAME(0x10u);
-    return func_08B52A48(game, picture);
+    return recurse_forever(game, picture);
 }
 
 // Sets up the texture described by `texture` into the display list object `list`: the image with its row size rounded up
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08B52A64u, PspLists_make_texture_of_picture, Void, (Game &game, Pt
         const u32 field_1c = picture->f1C;
         const u32 field_00 = picture->f0;
         const u32 field_18 = picture->f18;
-        func_08B5236C(game, pointer_cast<Object_08B52308>(texture), field_00, format, 0u, field_18, field_1c, 0u, units * width);
+        set_image_from_byte_count(game, pointer_cast<Object_08B52308>(texture), field_00, format, 0u, field_18, field_1c, 0u, units * width);
         PspLists_set_texture_option_of(game, pointer_cast<Object_08AF6D2C_1>(texture), 5u, 1u);
     }
     PspLists_set_texture_option_of(game, pointer_cast<Object_08AF6D2C_1>(texture), 6u, 1u);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08B52B70u, PspLists_make_textured_picture, Word, (Game &game, Ptr<
     const u32 scale = format == 3u ? 4u : 2u;
     const u32 bytes = scale * rounded_size;
     const u32 texture_format = format != 0xBu ? format : 0u;
-    func_08B5236C(game, pointer_cast<Object_08B52308>(library), picture->f0, texture_format, 0u, width, height, 0u, bytes);
+    set_image_from_byte_count(game, pointer_cast<Object_08B52308>(library), picture->f0, texture_format, 0u, width, height, 0u, bytes);
     for (u32 setting = 3u; setting <= 6u; ++setting) PspLists_set_texture_option_of(game, library, setting, 1u);
     return 1u;
 }
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08B52C8Cu, PspLists_set_textured_picture_format, Word, (Game &game
 }
 
 GT_FUNCTION(0x08B52CDCu, PspLists_set_textured_picture_size, Void, (Game &game, Ptr<Object_08B5284C> picture, u32 width, u32 height)) {
-    func_08B54760(game, picture + 32u, width, height);
+    set_level_size_log2s(game, picture + 32u, width, height);
 }
 
 GT_FUNCTION(0x08B52CE4u, PspLists_set_textured_picture_area, Void, (Game &game, Ptr<Object_08B5284C> picture, u32 x, u32 y, u32 width, u32 height)) {
@@ -228,9 +228,9 @@ GT_FUNCTION(0x08B52D08u, PspLists_use_textured_picture_as_depth, Word, (Game &ga
 // guest stack runs out, which is what the jump models without exhausting the host stack.
 // 0x08B52D24: the same frame and a real `jal` to 0x08B52A48 (nop delay slot) with the frame still
 // up, so the callee sees sp - 0x10; the epilogue (lw ra, jr ra, addiu sp) follows the call.
-GT_FUNCTION(0x08B52D24u, func_08B52D24, Word, (Game &game, Ptr<Object_08B5284C> picture)) {
+GT_FUNCTION(0x08B52D24u, call_endless_recursion, Word, (Game &game, Ptr<Object_08B5284C> picture)) {
     GT_FRAME(0x10u);
-    return func_08B52A48(game, picture);
+    return recurse_forever(game, picture);
 }
 
 GT_FUNCTION(0x08B52D40u, func_08B52D40, Void, (Game &)) {
@@ -244,13 +244,13 @@ GT_FUNCTION(0x08B52D50u, func_08B52D50, Word, (Game &)) {
     return 0u;
 }
 
-// PspLists_show_picture(a0 = &{w0, w1, w2, w3}): func_08B58E28(w0, w1, w2, w3) (a tail call). v0 = a0.
+// PspLists_show_picture(a0 = &{w0, w1, w2, w3}): set_shown_picture(w0, w1, w2, w3) (a tail call). v0 = a0.
 GT_FUNCTION(0x08B52D58u, PspLists_show_picture, Void, (Game &game, Ptr<Object_08B52D58> picture)) {
     const u32 w3 = picture->fC;
     const u32 w1 = picture->f4;
     const u32 w0 = picture->f0;
     const u32 w2 = picture->f8;
-    func_08B58E28(game, w0, w1, w2, w3);
+    set_shown_picture(game, w0, w1, w2, w3);
 }
 
 } // namespace gt::game

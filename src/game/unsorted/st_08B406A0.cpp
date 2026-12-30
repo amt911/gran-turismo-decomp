@@ -19,7 +19,7 @@ using namespace structured;
 // With the object at self+0xB0 and a negative state at self+0xC0, clears byte +0xB8 and asks the object's virtual +0x44 for
 // a new state: a non-negative one is stored at +0xC0 (bytes +0xBA and +0xB6 cleared, v0 = 1), a negative one sets +0xB8
 // (v0 = 0). v0 = 0 when there is no object or the state is not negative.
-GT_FUNCTION(0x08B406A0u, func_08B406A0, Word, (Game &game, Ptr<Object_08B08450> self, u32 a1)) {
+GT_FUNCTION(0x08B406A0u, Class_08CDA9A0_start_pending_request, Word, (Game &game, Ptr<Object_08B08450> self, u32 a1)) {
     GT_FRAME(0x10u);
     u32 accepted = 0u;
     const Ptr<Object_08B46270> object = self->fB0;
@@ -39,17 +39,17 @@ GT_FUNCTION(0x08B406A0u, func_08B406A0, Word, (Game &game, Ptr<Object_08B08450> 
 }
 
 // Looks `key` (a1) up in the table at self+0x154 under the lock at self+0x12C and returns the answer sign-extended from 16 bits.
-GT_FUNCTION(0x08B407B0u, func_08B407B0, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B3E744_1> key)) {
+GT_FUNCTION(0x08B407B0u, Class_08CDA9A0_add_entry_under_lock, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B3E744_1> key)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
     gt_libc_page_heap_heap_lock(game, lock);
-    const u32 found = func_08B3ED84(game, self + 0x154u, key);
+    const u32 found = add_entry_to_free_slot(game, self + 0x154u, key);
     gt_libc_page_heap_heap_unlock(game, lock);
     return static_cast<u32>(static_cast<s32>(static_cast<s16>(found)));
 }
 
 // Dispatch step: with `mode` at least 4 and a handler in the object at +0x24, calls it with fields of `record`.
-GT_FUNCTION(0x08B40BA8u, func_08B40BA8, Void, (Game &game, Ptr<Object_08B40BA8> self, u32, u32, Ptr<Object_08B40BA8_3> record, u32 mode, u32 extra_first, u32 extra_second, u32 extra_third)) {
+GT_FUNCTION(0x08B40BA8u, forward_record_to_handler, Void, (Game &game, Ptr<Object_08B40BA8> self, u32, u32, Ptr<Object_08B40BA8_3> record, u32 mode, u32 extra_first, u32 extra_second, u32 extra_third)) {
     if (mode < 4u) return;
     const u32 handler = self->f24;
     if (handler == 0u) return;
@@ -64,13 +64,13 @@ GT_FUNCTION(0x08B40BA8u, func_08B40BA8, Void, (Game &game, Ptr<Object_08B40BA8> 
 // With t0 (mode) == 12, looks up the halfword at record+0xA in self+0x8DC; when an object comes back, marks its byte +4,
 // calls 0x08B402AC on self and tail-calls the word at self+0x14 (a0 = that halfword, a1 = word(self+0x18)) when set.
 // Otherwise returns v0 = 12 (the 0x08B3EE8C result when it ran and found nothing).
-GT_FUNCTION(0x08B40D54u, func_08B40D54, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B40D54_3> record, u32 mode)) {
+GT_FUNCTION(0x08B40D54u, mark_entry_and_notify, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B40D54_3> record, u32 mode)) {
     GT_FRAME(0x10u);
     if (mode != 0xCu) return;
     const Ptr<Object_08B40D54_object> object = func_08B3EE8C(game, address_of(self->f8DC), record->fA);
     if (object == 0u) return;
     object->f4 = 1u;
-    func_08B402AC(game, self);
+    update_cached_byte(game, self);
     const u32 target = self->f14;
     if (target == 0u) return;
     frame.close();
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B40D54u, func_08B40D54, Void, (Game &game, Ptr<Object_08B08450> 
 // when the found entry's +0x16 halfword is nonzero), then calls 0x08B3F098(object+0x8DC, a1, t2, t3) and, when it answers
 // nonzero, passes that to 0x08B40950(object, answer, 0x2715, frame, 0xC, 1). Returns 0xC for any other mode and the
 // 0x08B3F098 result (v0 = 0) when it is zero. After a scan, a1 of that call is the index where the scan stopped, not the caller's a1.
-GT_FUNCTION(0x08B4173Cu, func_08B4173C, Void,
+GT_FUNCTION(0x08B4173Cu, reply_for_requested_element, Void,
             (Game &game, Ptr<Object_08B08450> object, u32 id, u32, Ptr<Object_08B4173C_3> record, u32 mode, u32, u32 selector, u32 replacement)) {
     GT_FRAME(0x20u);
     if (mode != 0xCu) {
@@ -110,17 +110,17 @@ GT_FUNCTION(0x08B4173Cu, func_08B4173C, Void,
         }
         passed = index;
     }
-    const Ptr<Object_08B42618_1> found = func_08B3F098(game, address_of(object->f8DC), passed, selector, replacement);
+    const Ptr<Object_08B42618_1> found = find_element_by_word_pair(game, address_of(object->f8DC), passed, selector, replacement);
     if (found == 0u) {
         return;
     }
-    func_08B40950(game, object, pointer_cast<Object_08B40950_1>(found), 0x2715u, frame.at(0u), 0xCu, 1u);
+    send_to_entry(game, object, pointer_cast<Object_08B40950_1>(found), 0x2715u, frame.at(0u), 0xCu, 1u);
 }
 
 // Calls 0x08B41AF4(self, -1), clears byte +0xB9 of self and returns 1.
-GT_FUNCTION(0x08B420D0u, func_08B420D0, Word, (Game &game, Ptr<Object_08B08450> self)) {
+GT_FUNCTION(0x08B420D0u, Class_08CDA9A0_remove_all_entries, Word, (Game &game, Ptr<Object_08B08450> self)) {
     GT_FRAME(0x10u);
-    func_08B41AF4(game, self, 0xFFFFFFFFu);
+    remove_entry_by_id(game, self, 0xFFFFFFFFu);
     self->fB6[3u] = 0u;
     return 1u;
 }
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08B42310u, Class_08CDA9A0_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_088EAB7C_vtable>(methods_08CDA9A0);
-        func_08B404C8(game, self);
+        release_held_members_3(game, self);
         LightMutex_delete_mutex(game, self + 0x12Cu);
         Class_08CDA710_destroy(game, address_of(self->fCC));
         func_08B08420(game, pointer_cast<Object_08B08420>(self));
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08B42310u, Class_08CDA9A0_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // Fills a 0x30-byte frame block with 0x08B3FF44 (a2 masked to 16 bits) and passes it to the virtual +0x34 of self.
-GT_FUNCTION(0x08B425D8u, func_08B425D8, Word, (Game &game, Ptr<Object_08B08450> self, u32 arg_a1, u32 arg_a2)) {
+GT_FUNCTION(0x08B425D8u, Class_08CDA9A0_build_block_and_dispatch, Word, (Game &game, Ptr<Object_08B08450> self, u32 arg_a1, u32 arg_a2)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
     func_08B3FF44(game, &local_0, arg_a1, arg_a2 & 0xFFFFu);

@@ -38,7 +38,7 @@ void element_copy_value(Runtime &rt, u32 dest, u32 source) {
 
 } // namespace
 
-GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_089F7908> position, Ptr<Object_08BE5988> value)) {
+GT_FUNCTION(0x08C0D100u, insert_record, Void, (Game &game, Ptr<Object_08BE5A78> vector, Ptr<Object_089F7908> position, Ptr<Object_08BE5988> value)) {
     constexpr u32 kElementLimit = 0x3FFFFFFu;
     constexpr u32 kElementSize = 0x40u;
     constexpr u32 kElementVtable = methods_08CCFC90;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, Ptr<Object_08BE5A78> 
             bytes = doubled < static_cast<u32>(size) ? 0u - kElementSize : doubled << 6;
         }
         const Ptr<Object_08BE5988> fresh = allocate_memory(game, bytes, 4u);
-        const Ptr<Object_08C0D100_constructed> constructed = func_08BE8588(game, pointer_cast<Object_08BE7828>(vector->f0), position, fresh);
+        const Ptr<Object_08C0D100_constructed> constructed = copy_entry_range_3(game, pointer_cast<Object_08BE7828>(vector->f0), position, fresh);
         if (constructed != 0u) {
             element_copy_value(game, constructed, value);
             constructed->f0 = kElementVtable;  // delay slot of the first call
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, Ptr<Object_08BE5A78> 
             func_089FA280(game, constructed + 0x30u, value + 0x30u);
         }
         const Ptr<Object_089F7908> end_stale = pointer_cast<Object_089F7908>(vector->f4);
-        const Ptr<Object_089F7908> copied_to = func_08BE8588(game, pointer_cast<Object_08BE7828>(position), end_stale, constructed + kElementSize);
+        const Ptr<Object_089F7908> copied_to = copy_entry_range_3(game, pointer_cast<Object_08BE7828>(position), end_stale, constructed + kElementSize);
         const Ptr<Object_08BE5988> begin_again = pointer_cast<Object_08BE5988>(vector->f0);
         func_08BE5988(game, begin_again, vector->f4, frame.at(0u));
         const Ptr<Object_08BE5988> begin_final = pointer_cast<Object_08BE5988>(vector->f0);
@@ -122,8 +122,8 @@ GT_FUNCTION(0x08C0D100u, func_08C0D100, Void, (Game &game, Ptr<Object_08BE5A78> 
     func_089FB570(game, position + 0x20u, &local_24);
     func_089FB570(game, position + 0x30u, pointer_cast<Object_089F7BD4_1>(&local_34));
     put(game, frame.at(4u), kElementVtable);
-    func_089F9B74(game, &local_34);
-    func_089F9B74(game, pointer_cast<Object_089F9B34>(&local_24));
+    destroy_range_and_free(game, &local_34);
+    destroy_range_and_free(game, pointer_cast<Object_089F9B34>(&local_24));
     func_089D6684(game, frame.at(4u));
 }
 

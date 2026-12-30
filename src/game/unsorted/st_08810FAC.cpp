@@ -18,7 +18,7 @@ using namespace structured;
 
 // Redraws the display object a1 for the owner a0 (glyph table at +0x224): builds the fixed label slots and the
 // digit slots for the capped magnitude of a2, then tail-calls 0x089DB5CC(object, owner's block).
-GT_FUNCTION(0x08810FACu, func_08810FAC, Void, (Game &game, Ptr<Object_0880DBCC> owner, Ptr<mImageShape> object, u32 raw_value, u32 other, s32 highest, s32 lowest)) {
+GT_FUNCTION(0x08810FACu, draw_number_and_count, Void, (Game &game, Ptr<Object_0880DBCC> owner, Ptr<mImageShape> object, u32 raw_value, u32 other, s32 highest, s32 lowest)) {
     const s32 value = static_cast<s32>(raw_value);
     GT_FRAME(0x80u);
     if (object == 0u) return;
@@ -37,19 +37,19 @@ GT_FUNCTION(0x08810FACu, func_08810FAC, Void, (Game &game, Ptr<Object_0880DBCC> 
     const u32 magnitude = static_cast<u32>(std::max<s32>(value, static_cast<s32>(0u - raw_value)));
     const s32 glyph_count = gt::trunc_word(table->f0[0u].z);
 
-    if (func_089DDC94(game, object) != 0x14u) {
+    if (get_vertex_count(game, object) != 0x14u) {
         object->fE8 = 6u;
-        func_089DE054(game, object, 0x14u);
-        func_089DE1BC(game, object, 0x14u);
+        resize_vertices(game, object, 0x14u);
+        resize_texture_coords(game, object, 0x14u);
 
         // Seven fixed slots, all drawing record 0.
         const auto fixed_slot = [&](u32 slot, float x) -> float {
             const Ptr<Object_08810FAC_table> table_now = pointer_cast<Object_08810FAC_table>(owner->f224.f0);
             const u32 count_now = static_cast<u32>(gt::trunc_word(table_now->f0[0u].z));
             const Ptr<Vector3> glyph_record = table_now - ((count_now - 1u) << 4) + 0x300u;
-            func_089DB078(game, object, slot, glyph_record->x, glyph_record->y, 0.0f, 0.0f);
+            set_texcoord_rect(game, object, slot, glyph_record->x, glyph_record->y, 0.0f, 0.0f);
             const float scaled = width_scale * glyph_record->z;
-            func_089DAEA0(game, object, slot, x, 0.0f, scaled, lift);
+            set_vertex_rect(game, object, slot, x, 0.0f, scaled, lift);
             return scaled;
         };
         float offset = fixed_slot(0xCu, 0.0f) + 0.0f;
@@ -60,9 +60,9 @@ GT_FUNCTION(0x08810FACu, func_08810FAC, Void, (Game &game, Ptr<Object_0880DBCC> 
         const float last_width = fixed_slot(2u, offset);
         (void)fixed_slot(0u, offset + last_width);
 
-        float answer = func_0880E0F8(game, address_of(owner->f224), object, 0x10u, 0x30u, -25.0f, 1.0f, 0.9f);
-        answer = func_0880E0F8(game, address_of(owner->f224), object, 0x0Eu, 0x30u, answer, 1.0f, 0.9f);
-        func_0880E0F8(game, address_of(owner->f224), object, 0x12u, 0x3Au, answer, 1.0f, 0.9f);
+        float answer = set_scaled_glyph_quad(game, address_of(owner->f224), object, 0x10u, 0x30u, -25.0f, 1.0f, 0.9f);
+        answer = set_scaled_glyph_quad(game, address_of(owner->f224), object, 0x0Eu, 0x30u, answer, 1.0f, 0.9f);
+        set_scaled_glyph_quad(game, address_of(owner->f224), object, 0x12u, 0x3Au, answer, 1.0f, 0.9f);
     }
 
     // Mark the display as shown.
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08810FACu, func_08810FAC, Void, (Game &game, Ptr<Object_0880DBCC> 
     u32 number = capped;
     bool reached_last = false;
     for (u32 slot = 0u; slot != 0xEu; slot += 2u) {
-        const u64 both = func_08B77CD8(game, number, 0xAu);
+        const u64 both = divide_with_remainder(game, number, 0xAu);
         const u32 quotient = static_cast<u32>(both);
         const u32 digit = static_cast<u32>(both >> 32);
         number = quotient;
@@ -87,9 +87,9 @@ GT_FUNCTION(0x08810FACu, func_08810FAC, Void, (Game &game, Ptr<Object_0880DBCC> 
         const u32 count_now = static_cast<u32>(gt::trunc_word(table_now->f0[0u].z));
         const Ptr<Vector4> glyph_record = address_of(table_now->f300[digit - (count_now - 1u)]);
         if (reached_last) {
-            func_089DB078(game, object, slot, glyph_record->x, glyph_record->y, 0.0f, 0.0f);
+            set_texcoord_rect(game, object, slot, glyph_record->x, glyph_record->y, 0.0f, 0.0f);
         } else {
-            func_089DB078(game, object, slot, glyph_record->x, glyph_record->y, glyph_record->z, glyph_record->w);
+            set_texcoord_rect(game, object, slot, glyph_record->x, glyph_record->y, glyph_record->z, glyph_record->w);
         }
         if (!(static_cast<s32>(quotient) > 0)) reached_last = true;
     }
@@ -105,20 +105,20 @@ GT_FUNCTION(0x08810FACu, func_08810FAC, Void, (Game &game, Ptr<Object_0880DBCC> 
         const Ptr<Object_08810FAC_table> table_now = pointer_cast<Object_08810FAC_table>(owner->f224.f0);
         const u32 count_now = static_cast<u32>(gt::trunc_word(table_now->f0[0u].z));
         const Ptr<Vector4> glyph_record = address_of(table_now->f300[static_cast<u32>(units) - (count_now - 1u)]);
-        func_089DB078(game, object, 0xEu, glyph_record->x, glyph_record->y, glyph_record->z, glyph_record->w);
+        set_texcoord_rect(game, object, 0xEu, glyph_record->x, glyph_record->y, glyph_record->z, glyph_record->w);
     }
     {
         const Ptr<Object_08810FAC_table> table_now = pointer_cast<Object_08810FAC_table>(owner->f224.f0);
         const u32 count_now = static_cast<u32>(gt::trunc_word(table_now->f0[0u].z));
         const Ptr<Vector4> glyph_record = tens != 0 ? address_of(table_now->f300[static_cast<u32>(tens) - (count_now - 1u)]) : &g_08CE29F0;
-        func_089DB078(game, object, 0x10u, glyph_record->x, glyph_record->y, glyph_record->z, glyph_record->w);
+        set_texcoord_rect(game, object, 0x10u, glyph_record->x, glyph_record->y, glyph_record->z, glyph_record->w);
     }
     {
         // The mark after the digits comes from the table at +0 (no +0x300 offset).
         const Ptr<Object_08810FAC_table> table_now = pointer_cast<Object_08810FAC_table>(owner->f224.f0);
         const u32 count_now = static_cast<u32>(gt::trunc_word(table_now->f0[0u].z));
         const Ptr<Vector4> glyph_record = address_of(table_now->f0[0x3Bu - count_now]);
-        func_089DB078(game, object, 0x12u, glyph_record->x, glyph_record->y, glyph_record->z, glyph_record->w);
+        set_texcoord_rect(game, object, 0x12u, glyph_record->x, glyph_record->y, glyph_record->z, glyph_record->w);
     }
 
     // Tail call: the owner's block, or +0x60 into it when both numbers are the same positive one.
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08810FACu, func_08810FAC, Void, (Game &game, Ptr<Object_0880DBCC> 
         block += 0x60u;
     }
     frame.close();
-    func_089DB5CC(game, object, block);
+    set_color_2(game, object, block);
 }
 
 } // namespace gt::game

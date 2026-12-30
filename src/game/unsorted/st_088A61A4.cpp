@@ -16,7 +16,7 @@ using namespace structured;
 
 // Checks the three 0x180-byte records of (self->+0) against two wanted values (arguments 4 and 5) according to the course condition of
 // arguments 2 and 3: condition 0 refills all records on a hit; conditions 2 and 3 re-key them inside a parts change on a mismatch.
-GT_FUNCTION(0x088A66A4u, func_088A66A4, Void, (Game &game, u32 self, u32, u32 course, u32 extra, u32 first_wanted, u32 second_wanted)) {
+GT_FUNCTION(0x088A66A4u, apply_suitable_tires, Void, (Game &game, u32 self, u32, u32 course, u32 extra, u32 first_wanted, u32 second_wanted)) {
     u32 ended = 0u;
     {
         GT_FRAME(0x40u);
@@ -33,14 +33,14 @@ GT_FUNCTION(0x088A66A4u, func_088A66A4, Void, (Game &game, u32 self, u32, u32 co
                 if (front == first_wanted || front == second_wanted || rear == first_wanted || rear == second_wanted) {
                     const Ptr<Object_0892C9F0> selected = CarParameter_selected_block_address(game, local_0);
                     const u64 found = func_08932558(game, selected);
-                    func_08934F78(game, static_cast<u32>(found), static_cast<u32>(found >> 32));
+                    create_linked_record_copy(game, static_cast<u32>(found), static_cast<u32>(found >> 32));
                     const u64 pair_a = func_0893389C(game);
                     const u64 pair_b = func_089338B0(game);
                     func_0893388C(game);
                     record = records;
                     for (u32 index = 0u; index != 3u; ++index, ++record) {
-                        func_089348D0(game, record, 0u, static_cast<u32>(pair_a), static_cast<u32>(pair_a >> 32));
-                        func_089348D0(game, record, 0u, static_cast<u32>(pair_b), static_cast<u32>(pair_b >> 32));
+                        set_setup_value_by_kind(game, record, 0u, static_cast<u32>(pair_a), static_cast<u32>(pair_a >> 32));
+                        set_setup_value_by_kind(game, record, 0u, static_cast<u32>(pair_b), static_cast<u32>(pair_b >> 32));
                     }
                       // the loop bound
                     return;
@@ -56,12 +56,12 @@ GT_FUNCTION(0x088A66A4u, func_088A66A4, Void, (Game &game, u32 self, u32, u32 co
         CarParameter_begin_parts_change(game, local_0);
         const auto rekey = [&](u32 kind) {
             const Ptr<Object_088A66A4_owner> owner = word(game, local_0);
-            return func_0892F95C(game, owner->f4C0, kind, first_wanted);
+            return find_entry_by_rank_and_value(game, owner->f4C0, kind, first_wanted);
         };
         const auto rewrite = [&](u64 value) {
             Ptr<Object_0892C9F0> target = records;
             for (u32 index = 0u; index != 3u; ++index, ++target) {
-                func_089348D0(game, target, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
+                set_setup_value_by_kind(game, target, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
             }
         };
         const u64 front_key = rekey(0x19u);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x088A66A4u, func_088A66A4, Void, (Game &game, u32 self, u32, u32 co
 
 // Copies the object's two positions (+0x1C and +0x3C) and its angle (+0x28, folded by whole turns from 8 turns on) into the
 // output, then stores at +0x2C what 0x088AC0C4 gives for the float at +0x48. Arguments: object, output.
-GT_FUNCTION(0x088AC10Cu, func_088AC10C, Void, (Game &game, Ptr<Object_088AC10C> object, Ptr<Object_088ABCA8_1> out)) {
+GT_FUNCTION(0x088AC10Cu, export_positions_and_angle, Void, (Game &game, Ptr<Object_088AC10C> object, Ptr<Object_088ABCA8_1> out)) {
     const float two_pi = float_of(0x40C90FDBu);
     GT_FRAME(0x10u);
     bits(out->f0[0u]) = object->f1C;
@@ -94,19 +94,19 @@ GT_FUNCTION(0x088AC10Cu, func_088AC10C, Void, (Game &game, Ptr<Object_088AC10C> 
     }
     out->f20 = angle;
     const float value = object->f48;
-    out->f2C = func_088AC0C4(game, value);
+    out->f2C = clamp_magnitude(game, value);
 }
 
 // Runs 0x08B4AC0C with the two floats (f12, f13) on the vector at object+8 and on the eight 0x44-byte entries from +0x74.
-GT_FUNCTION(0x088AC66Cu, func_088AC66C, Void, (Game &game, Ptr<Object_088AB42C> object, float x, float y)) {
+GT_FUNCTION(0x088AC66Cu, translate_body_and_corners, Void, (Game &game, Ptr<Object_088AB42C> object, float x, float y)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float[2], local_0, 0u);
     local_0[0] = x;
     local_0[1] = y;
-    func_08B4AC0C(game, address_of(object->f4.f4), address_of(object->f4.f4), &local_0[0]);
+    add_vector2(game, address_of(object->f4.f4), address_of(object->f4.f4), &local_0[0]);
     Ptr<Object_088AC66C_entry> entry = object + 0x74u;
     for (u32 index = 0u; index != 8u; ++index, ++entry) {
-        func_08B4AC0C(game, address_of(entry->f0), address_of(entry->f0), &local_0[0]);
+        add_vector2(game, address_of(entry->f0), address_of(entry->f0), &local_0[0]);
     }
 }
 

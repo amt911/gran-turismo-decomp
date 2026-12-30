@@ -46,7 +46,7 @@ GT_FUNCTION(0x08C6D18Cu, NumGet_do_get_pointer, DoubleWord, (Game &game, Ptr<Obj
     put(game, frame.at(0x14u), a_node);
     local_C[1] = b_value;
     local_C[0] = b_node;
-    const u64 end = func_08C6C56C(game, self, frame.at(0x14u), address_of(local_C[0]), state, watcher, address_of(local_0));
+    const u64 end = parse_unsigned_number_2(game, self, frame.at(0x14u), address_of(local_C[0]), state, watcher, address_of(local_0));
     const u32 watched = watcher->f0;
     state->fC = flags;
     if ((watched & 4u) == 0u) *out = local_0;
@@ -62,8 +62,8 @@ GT_FUNCTION(0x08C6F6B4u, StdioSyncFilebuf_seekoff, Word, (Game &game, Ptr<Object
     for (u32 offset = 8u; offset < 0x20u; offset += 4u) put(game, self + offset, 0u);
     u32 direction = 0u;
     if (mode != 0u) direction = mode == 1u ? 1u : 2u;
-    if (func_08B78E7C(game, owner->f20, value, direction) == 0u) {
-        const u32 position = func_08B79048(game, owner->f20);
+    if (seek_stream_3(game, owner->f20, value, direction) == 0u) {
+        const u32 position = get_current_stream_position(game, owner->f20);
         self->f0[0u] = position;
         self->f0[1u] = static_cast<u32>(signed_of(position) >> 31);
         for (u32 offset = 8u; offset < 0x20u; offset += 4u) put(game, self + offset, 0u);
@@ -77,10 +77,10 @@ GT_FUNCTION(0x08C6F7E8u, StdioSyncFilebuf_underflow, Word, (Game &game, Ptr<Obje
     u32 stream;
     {
         GT_FRAME(0x10u);
-        result = func_08B79698(game, self->f20);
+        result = get_stream_char(game, self->f20);
         stream = self->f20;
     }
-    return func_08B7EF8C(game, result, stream);
+    return push_back_character_3(game, result, stream);
 }
 
 // Jumps to the function pointer in a1, leaving the arguments as they are.
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08C6FEA8u, func_08C6FEA8, Word, (Game &game, Ptr<u32> value, u32 m
 GT_FUNCTION(0x08C6FF80u, func_08C6FF80, Word, (Game &game, Ptr<Object_08C6FF80> object)) {
     const Ptr<Object_08B6534C> part = address_of(object->f4);
     GT_FRAME(0x10u);
-    func_08B65660(game, part);
+    IosBase_construct(game, part);
     object->f4.f0 = methods_08CDBDA8;
     part->f74 = 0u;
     part->f84 = 0u;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08C6FF80u, func_08C6FF80, Word, (Game &game, Ptr<Object_08C6FF80> 
 
 // Writes through the sink at +0x78 of the stream's virtual base (virtual 0x30, `data`, `count`); a short write sets the
 // stream's bad bit by 0x08C54CFC.
-GT_FUNCTION(0x08C70078u, func_08C70078, Word, (Game &game, Ptr<Object_08C70078> self, u32 data, u32 count)) {
+GT_FUNCTION(0x08C70078u, write_bytes, Word, (Game &game, Ptr<Object_08C70078> self, u32 data, u32 count)) {
     u32 written = 0u;
     {
         GT_FRAME(0x10u);
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08C70078u, func_08C70078, Word, (Game &game, Ptr<Object_08C70078> 
 
 // Initialises the 0x20-byte position object to invalid; if the source stream has not failed (bits 0 and 2 of +0x14), asks its
 // sink (virtual 0x10: offset 0, from the current place, output mode) for the real position. Returns the object.
-GT_FUNCTION(0x08C70444u, func_08C70444, Word, (Game &game, Ptr<Object_08C70444> value, Ptr<Object_08C70444_1> source_stream)) {
+GT_FUNCTION(0x08C70444u, get_stream_position_2, Word, (Game &game, Ptr<Object_08C70444> value, Ptr<Object_08C70444_1> source_stream)) {
     const Ptr<Object_08C70444> object = value;
     const Ptr<Object_08C70444_1> source = source_stream;
     GT_FRAME(0x50u);

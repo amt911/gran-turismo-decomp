@@ -18,7 +18,7 @@ using namespace structured;
 
 // Stores the 16-bit value (a2) at index a1 of the halfword table a0: directly for a1 in [0xD, 0x25); for a1 in [2, 0xD)
 // only when bit a1 of the halfword at a0+2 is clear or the value changes, then setting that bit at a0 and a0+2.
-GT_FUNCTION(0x08AE6920u, func_08AE6920, Void, (Game &game, Ptr<s16> table, u32 index, u32 value)) {
+GT_FUNCTION(0x08AE6920u, set_table_value, Void, (Game &game, Ptr<s16> table, u32 index, u32 value)) {
     const Ptr<s16> slot = address_of(table[index]);
     if (index - 0xDu < 0x18u) {
         *slot = value;
@@ -38,12 +38,12 @@ GT_FUNCTION(0x08AE6920u, func_08AE6920, Void, (Game &game, Ptr<s16> table, u32 i
 
 // Releases the node 0x08AE655C(a0, 0) (nothing when null): announces it to 0x08AE85E8(a0, 0x08CDFDB8), runs
 // 0x08AE6E4C on +0x28, clears its +0xC and moves it into the circular list whose sentinel is 0x08D4098C.
-GT_FUNCTION(0x08AE6B34u, func_08AE6B34, Void, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AE6B34u, release_record_and_fades, Void, (Game &game, u32 object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE6B34_head> node = func_08AE655C(game, object, 0u);
+    const Ptr<Object_08AE6B34_head> node = get_active_record_2(game, object, 0u);
     if (node == 0u) return;
-    func_08AE85E8(game, object, &g_08CDFDB8);
-    func_08AE6E4C(game, address_of(node->f28));
+    dispatch_record_message(game, object, &g_08CDFDB8);
+    release_all_fade_nodes(game, address_of(node->f28));
     const Ptr<Object_08AE6B34_head> next = node->f0;
     node->fC = 0u;
     constexpr u32 kSentinel = &g_08D4098C;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AE6B34u, func_08AE6B34, Void, (Game &game, u32 object)) {
 }
 
 // Stores context at +0x14 and value at +0x10 of record a0 (56 bytes each) in the array at *(0x08D40A3C).
-GT_FUNCTION(0x08AE9E94u, func_08AE9E94, Void, (Game &game, u32 index, u32 value, u32 context)) {
+GT_FUNCTION(0x08AE9E94u, set_record_callback, Void, (Game &game, u32 index, u32 value, u32 context)) {
     const u32 offset = (index * 8u - index) * 8u;
     const Ptr<Object_08AE9E94_record> record = g_08D40A3C + offset;
     record->f14 = context;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AE9E94u, func_08AE9E94, Void, (Game &game, u32 index, u32 value,
 
 // Shuts down the subsystem if it is running: deletes the handle, runs 0x08B84698 and frees the pending record block.
 // No arguments; state lives at 0x08D41AD0.
-GT_FUNCTION(0x08AEC1A4u, func_08AEC1A4, Void, (Game &game)) {
+GT_FUNCTION(0x08AEC1A4u, shut_down_sas, Void, (Game &game)) {
     constexpr u32 kState = &g_08D41AD0;
     GT_FRAME(0x10u);
     if (word(game, kState + 0x494u) == 0u) {
@@ -84,16 +84,16 @@ GT_FUNCTION(0x08AEC1A4u, func_08AEC1A4, Void, (Game &game)) {
         platform::delete_semaphore(game, handle);
         put(game, kState + 0x49Cu, 0xFFFFFFFFu);
     }
-    func_08B84698(game);
+    mark_sas_stopped(game);
     const u32 pending = word(game, kState + 0x4B0u);
     if (pending == 0u) return;
-    func_08AD85C8(game, pending);
+    call_hook_if_non_null(game, pending);
     put(game, kState + 0x4B0u, 0u);
 }
 
 // (self, event, scope): event 0 lets the node at scope+0x48 produce a handle into self+0x1C and clears bits of self[4]
 // (mask 0xED); events 1..6 act on that handle, when it is not negative, through the jump table at 0x08C92574.
-GT_FUNCTION(0x08AEF714u, func_08AEF714, Void, (Game &game, Ptr<Object_08AEF1D0> self, u32 event, Ptr<Object_08AEDBF8_1> scope)) {
+GT_FUNCTION(0x08AEF714u, handle_channel_event, Void, (Game &game, Ptr<Object_08AEF1D0> self, u32 event, Ptr<Object_08AEDBF8_1> scope)) {
     GT_FRAME(0x10u);
     if (event == 0u) {
         const Ptr<Object_08AEF484_holder> node = scope->f48;
@@ -105,9 +105,9 @@ GT_FUNCTION(0x08AEF714u, func_08AEF714, Void, (Game &game, Ptr<Object_08AEF1D0> 
             const u32 sum = amount + base;
             u32 handle;
             if (kind == 2u) {
-                handle = func_08AED9D0(game, scope->f0, scope->f24, scope->f20, node->f8, sum, scope->f28, high, scope->f4C);
+                handle = open_channel_entry_mode_one(game, scope->f0, scope->f24, scope->f20, node->f8, sum, scope->f28, high, scope->f4C);
             } else {
-                handle = func_08AED98C(game, scope->f0, scope->f24, scope->f20, sum, scope->f28, high);
+                handle = open_channel_entry_mode_zero(game, scope->f0, scope->f24, scope->f20, sum, scope->f28, high);
             }
             self->f1C = handle;
             if (signed_of(handle) < 0) return;
@@ -127,14 +127,14 @@ GT_FUNCTION(0x08AEF714u, func_08AEF714, Void, (Game &game, Ptr<Object_08AEF1D0> 
         self->f1C = 0xFFFFFFFFu;
         return;
     case 4u:
-        func_08AEF1D0(game, self, scope);
+        apply_panned_volumes(game, self, scope);
         return;
     case 5u:
         table_08D41EF4[handle] = scope;
-        func_08AEDBF8(game, self->f1C, scope);
+        set_record_clamped_value(game, self->f1C, scope);
         return;
     default:
-        func_08AEDC44(game, self->f1C, scope);
+        set_record_option_byte(game, self->f1C, scope);
         return;
     }
 }

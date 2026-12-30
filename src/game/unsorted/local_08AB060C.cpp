@@ -112,7 +112,7 @@ u32 copy_pair(Game &game, u32 self, u32 text, u32 mode) {
     GT_LOCAL(Object_08ACB788_1, descriptor, 0xCu);
     const u32 held = func_08B31990(game);
     if (held == 0u) {
-        if (func_08B327AC(game, &g_08D69170, 2u) == 0u) {
+        if (Class_08CDA730_switch_network_mode(game, &g_08D69170, 2u) == 0u) {
             return 0u;
         }
     }
@@ -125,33 +125,33 @@ u32 copy_pair(Game &game, u32 self, u32 text, u32 mode) {
     put(game, frame.at(8u), 0u);
     if (text != 0u) libc_strncpy(game, frame.at(0u), text, 8u);
     descriptor.f0[3].f4 = frame.at(0u);
-    return func_08ACBC78(game, self, &descriptor);
+    return start_with_record_if_idle(game, self, &descriptor);
 }
 
 } // namespace
 
-GT_FUNCTION(0x08AB060Cu, func_08AB060C, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
+GT_FUNCTION(0x08AB060Cu, divide_value_2, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
     return divide_through(game, self, out, arguments, 0x48u, text_08CB3A78, Field::UnsignedHalf, false, true, 0x08A85B1Cu);
 }
 
-GT_FUNCTION(0x08AB1D90u, func_08AB1D90, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
+GT_FUNCTION(0x08AB1D90u, divide_value_3, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
     return divide_through(game, self, out, arguments, 0x44u, text_08CB3AF0, Field::UnsignedByte, false, true, 0x08A85B1Cu);
 }
 
-GT_FUNCTION(0x08ACBDF0u, func_08ACBDF0, Word, (Game &game, Ptr<Object_08ACB910> self, Ptr<u8> text)) {
+GT_FUNCTION(0x08ACBDF0u, create_adhoc, Word, (Game &game, Ptr<Object_08ACB910> self, Ptr<u8> text)) {
     return copy_pair(game, self, text, 4u);
 }
 
-GT_FUNCTION(0x08ACBEB0u, func_08ACBEB0, Word, (Game &game, Ptr<Object_08ACB910> self, Ptr<u8> text)) {
+GT_FUNCTION(0x08ACBEB0u, connect_adhoc, Word, (Game &game, Ptr<Object_08ACB910> self, Ptr<u8> text)) {
     return copy_pair(game, self, text, 2u);
 }
 
-GT_FUNCTION(0x08BEBBF8u, func_08BEBBF8, Word, (Game &game, Ptr<Object_08BEBBF8> invoker, Ptr<Object_08BEBBF8_1> object, Ptr<Object_08974C20_3> value_argument)) {
+GT_FUNCTION(0x08BEBBF8u, Class_08CCDB28_set_bound_float_pair, Word, (Game &game, Ptr<Object_08BEBBF8> invoker, Ptr<Object_08BEBBF8_1> object, Ptr<Object_08974C20_3> value_argument)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_089761DC, local_0, 0u);
     const u32 result = first_dispatch(game, invoker, object->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
-    func_08BE9098(game, &local_0, value_argument);
+    read_float_pair(game, &local_0, value_argument);
     return call_address(game, target.function, {target.pointer, address_of(local_0)}).v0;
 }
 

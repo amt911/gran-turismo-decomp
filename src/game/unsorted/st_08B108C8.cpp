@@ -20,10 +20,10 @@ namespace gt::game {
 using namespace structured;
 
 // Hands the object at owner+0x54 (owner = a1) on to 0x08B0C3DC, or, when there is none, sets the owner's state at +0xA8 to 2.
-GT_FUNCTION(0x08B108C8u, func_08B108C8, Word, (Game &game, u32, Ptr<Object_08B0C3DC_1> owner)) {
+GT_FUNCTION(0x08B108C8u, run_attached_callback, Word, (Game &game, u32, Ptr<Object_08B0C3DC_1> owner)) {
     const Ptr<Object_08B0C3DC> object = owner->f54;
     if (object != 0u) {
-        return func_08B0C3DC(game, object, owner);
+        return run_callback_and_record_result_2(game, object, owner);
     }
     owner->fA8 = 2u;
     return 2u;
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B117A8u, func_08B117A8, Void, (Game &game)) {
 }
 
 // Turns an error code (a0) into a result number: 3 for 0x80A00032, 0 for no error, 2 for anything else.
-GT_FUNCTION(0x08B120BCu, func_08B120BC, Word, (Game &, u32 error)) {
+GT_FUNCTION(0x08B120BCu, convert_error_to_result, Word, (Game &, u32 error)) {
     if (error == 0x80A00032u) {
         return 3u;
     } else {
@@ -50,32 +50,32 @@ GT_FUNCTION(0x08B120BCu, func_08B120BC, Word, (Game &, u32 error)) {
 
 // Calls 0x08B12490 with (0, 0xFFFF).
 GT_FUNCTION(0x08B12564u, func_08B12564, Word, (Game &game)) {
-    return func_08B12490(game, 0u, 0xFFFFu);
+    return init_or_destroy_globals_3(game, 0u, 0xFFFFu);
 }
 
 // Calls 0x08B12490 with (1, 0xFFFF).
 GT_FUNCTION(0x08B12570u, func_08B12570, Word, (Game &game)) {
-    return func_08B12490(game, 1u, 0xFFFFu);
+    return init_or_destroy_globals_3(game, 1u, 0xFFFFu);
 }
 
 // Puts value + 1 (value = node) in a local that 0x08B12268 gets by address, and returns that local plus the call's result.
-GT_FUNCTION(0x08B1257Cu, func_08B1257C, Word, (Game &game, Ptr<Object_08B1257C> node)) {
+GT_FUNCTION(0x08B1257Cu, skip_length_prefixed_entry, Word, (Game &game, Ptr<Object_08B1257C> node)) {
     const u32 next = node + 1u;
     GT_FRAME(0x20u);
     put(game, frame.at(0u), next);
-    const u32 result = func_08B12268(game, frame.at(0u));
+    const u32 result = read_mapped_varint(game, frame.at(0u));
     return word(game, frame.at(0u)) + result;
 }
 
 // For count (a2) > 0 refills the record at source+0x10 (source = a1) through 0x08B11F8C of self (a0). A negative count,
 // or a negative result of that call, goes on to 0x08B1297C(self, source).
-GT_FUNCTION(0x08B129F4u, func_08B129F4, Void, (Game &game, Ptr<Object_08B0CE24> self, Ptr<Object_08B1297C_1> source, u32 count)) {
+GT_FUNCTION(0x08B129F4u, reopen_stream_file, Void, (Game &game, Ptr<Object_08B0CE24> self, Ptr<Object_08B1297C_1> source, u32 count)) {
     {
         GT_FRAME(0x20u);
         if (signed_of(count) > 0) {
             const Ptr<Object_08B1297C_state> record = source->f10;
             const u32 block = record->f0;
-            if (signed_of(block) >= 0) func_08B33A24(game, block);
+            if (signed_of(block) >= 0) close_handle_with_retry(game, block);
             const s32 flags = signed_of(record->f10);
             u32 length = record->f4;
             if (flags < 0) {
@@ -85,22 +85,22 @@ GT_FUNCTION(0x08B129F4u, func_08B129F4, Void, (Game &game, Ptr<Object_08B0CE24> 
             }
             const u32 extra = record->f8;
             record->f10 = count;
-            const u32 result = func_08B11F8C(game, self, address_of(self->f12C), length + extra);
+            const u32 result = open_file_at_offset(game, self, address_of(self->f12C), length + extra);
             record->f0 = result;
             if (signed_of(result) >= 0) return;
         } else if (count == 0u) {
             return;
         }
     }
-    func_08B1297C(game, self, source);
+    reopen_file_at_next_offset(game, self, source);
 }
 
 // Gives object (a2, or a new one from 0x08B17B84) its owner self (a0) at +0x38, attaches to it a buffer named from
 // name (a1), and registers it with self. Returns the object, or 0 when none could be made.
-GT_FUNCTION(0x08B13278u, func_08B13278, Word, (Game &game, Ptr<Object_08B0CE24> self, Ptr<u8> name, Ptr<Object_08B10BB4_1> object)) {
+GT_FUNCTION(0x08B13278u, Class_08CD7D60_enqueue_path_request, Word, (Game &game, Ptr<Object_08B0CE24> self, Ptr<u8> name, Ptr<Object_08B10BB4_1> object)) {
     GT_FRAME(0x30u);
     if (object == 0u) {
-        object = func_08B17B84(game);
+        object = allocate_request(game);
         if (object == 0u) {
             return object;
         }
@@ -116,22 +116,22 @@ GT_FUNCTION(0x08B13278u, func_08B13278, Word, (Game &game, Ptr<Object_08B0CE24> 
     put(game, frame.at(4u), size);
     put(game, frame.at(8u), 0u);
     *text = 0u;
-    const Ptr<u8> found = func_08B237D8(game, self->f1AC, name);
-    func_08B23928(game, frame.at(0u), found);
+    const Ptr<u8> found = skip_common_path_components(game, self->f1AC, name);
+    copy_normalized_path(game, frame.at(0u), found);
     func_08B17AA8(game, buffer);
-    func_08B10BB4(game, self, object);
+    enqueue_request(game, self, object);
     return object;
 }
 
 // Checks the 0x40-byte key block of object (a0): reads it back, unfolds it, and compares its CRC and fields with what
 // 0x08B136A8 derives from the object's id (virtual +0x24). Returns 1 when all match, else 0.
-GT_FUNCTION(0x08B144F0u, func_08B144F0, Word, (Game &game, Ptr<Object_08B0CE24> object)) {
+GT_FUNCTION(0x08B144F0u, is_key_block_valid, Word, (Game &game, Ptr<Object_08B0CE24> object)) {
     GT_FRAME(0x1D0u);
     GT_LOCAL(Object_08B33F44_6, local_0, 0u);
     const GuestResult both = call_virtual(game, object, 0x24u, {object});
     const u32 id_low = both.v0;
     const u32 id_high = both.v1;
-    if (func_08B136A8(game, frame.at(8u), 0u, id_low, id_high) == 0u) {
+    if (build_sealed_status_record(game, frame.at(8u), 0u, id_low, id_high) == 0u) {
         return 0u;
     }
     const u32 path = frame.at(0x120u);
@@ -139,8 +139,8 @@ GT_FUNCTION(0x08B144F0u, func_08B144F0, Word, (Game &game, Ptr<Object_08B0CE24> 
     put(game, frame.at(0x120u), frame.at(0x12Cu));
     put(game, frame.at(0x128u), 0u);
     put8(game, frame.at(0x12Cu), 0u);
-    const Ptr<Object_08B1262C> save_path = func_08B1262C(game, path);
-    func_08B23A70(game, save_path, text_08CB4BF4);
+    const Ptr<Object_08B1262C> save_path = build_default_path(game, path);
+    append_path_components(game, save_path, text_08CB4BF4);
     const u32 status = platform::getstat(game, word(game, frame.at(0x120u)), frame.at(0x48u));
     local_0.f0 = status;
     if (status != 0u) {
@@ -150,10 +150,10 @@ GT_FUNCTION(0x08B144F0u, func_08B144F0, Word, (Game &game, Ptr<Object_08B0CE24> 
     if (signed_of(length_high) <= 0 && (length_high != 0u || word(game, frame.at(0x50u)) < 0x40u)) {
         return 0u;
     }
-    const Ptr<Object_08B1262C> key_path = func_08B1262C(game, path);
-    func_08B23A70(game, key_path, text_08CB4BE4);
+    const Ptr<Object_08B1262C> key_path = build_default_path(game, path);
+    append_path_components(game, key_path, text_08CB4BE4);
     const u32 block = frame.at(0xDFu) & ~63u;
-    const u32 read = func_08B33F44(game, word(game, frame.at(0x120u)), 0u, 0u, 0u, block, 0x40u, &local_0);
+    const u32 read = read_file_at_offset(game, word(game, frame.at(0x120u)), 0u, 0u, 0u, block, 0x40u, &local_0);
     if (s32_at(game, address_of(local_0)) < 0 || read != 0x40u) {
         return 0u;
     }
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08B144F0u, func_08B144F0, Word, (Game &game, Ptr<Object_08B0CE24> 
         key ^= u8_at(game, block + i);
         put8(game, block + i, key);
     }
-    func_08B13DC8(game, 0u, block, 0x40u);
+    xor_with_keystream(game, 0u, block, 0x40u);
     u32 crc = 0u;
     for (u32 i = 0u; i < 0x40u; ++i) {
         const u32 index = u8_at(game, block + i) ^ (crc >> 24);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08B144F0u, func_08B144F0, Word, (Game &game, Ptr<Object_08B0CE24> 
 
 // Calls 0x08B154D4 with (1, 0xFFFF).
 GT_FUNCTION(0x08B15518u, func_08B15518, Word, (Game &game)) {
-    return func_08B154D4(game, 1u, 0xFFFFu);
+    return init_or_delete_mutex(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

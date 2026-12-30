@@ -38,7 +38,7 @@ GT_FUNCTION(0x08A2F3FCu, MPDINetwork_getNP, Word, (Game &game, u32 destination))
     const u32 owner = func_08B099C8(game, g_08CF6648);
     if (owner != 0u) {
         func_08A31D60(game);
-        func_08A32174(game, &local_4);
+        get_network_platform_instance(game, &local_4);
         return assign_and_destroy_797(game, destination, address_of(local_4));
     }
     Holder_copy_2(game, address_of(local_0), &g_08CF6ED8);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08A2F3FCu, MPDINetwork_getNP, Word, (Game &game, u32 destination))
 
 // Replaces the reference stored at `destination` with the one at `source_slot`: calls its virtual +0xC to take a new one,
 // then releases the previous object through virtual +4.
-GT_FUNCTION(0x08BC1170u, func_08BC1170, Word, (Game &game, u32, Ptr<Object_08BC1170_1> destination, Ptr<Object_08BC1170_2> source_slot)) {
+GT_FUNCTION(0x08BC1170u, Class_08CC4EA8_assign_cloned_reference, Word, (Game &game, u32, Ptr<Object_08BC1170_1> destination, Ptr<Object_08BC1170_2> source_slot)) {
     GT_FRAME(0x10u);
     const u32 source = source_slot->f0;
     u32 value = 0u;

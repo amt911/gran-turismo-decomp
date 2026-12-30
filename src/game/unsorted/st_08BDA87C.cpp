@@ -54,7 +54,7 @@ using namespace st_08BDA87C;
 
 // Heap sift: in the heap of a2 pairs at a0, walks the hole at index a1 down along the larger child (by string), then pushes
 // the pair at a3 up from there with 0x08BDA784. t0 is a comparator byte.
-GT_FUNCTION(0x08BDA87Cu, func_08BDA87C, Void, (Game &game, Ptr<Object_08BDA784> base, u32 top, u32 size, Ptr<Object_08BDA87C_3> pair, u32 comparator)) {
+GT_FUNCTION(0x08BDA87Cu, adjust_heap_by_string, Void, (Game &game, Ptr<Object_08BDA784> base, u32 top, u32 size, Ptr<Object_08BDA87C_3> pair, u32 comparator)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_20, 0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}});
@@ -96,12 +96,12 @@ GT_FUNCTION(0x08BDA87Cu, func_08BDA87C, Void, (Game &game, Ptr<Object_08BDA784> 
         hole = size - 1u;
         target->f0 = last_key;
     }
-    func_08BDA784(game, base, hole, top, frame.at(0u), node);
+    push_heap_by_string(game, base, hole, top, frame.at(0u), node);
 }
 
 // Erase of 0x60-byte records in the vector a0 (end at +4): assigns [a2, end) onto a1, finishes with 0x08BE59D4 and
 // pulls the end back by the erased bytes. Returns a1.
-GT_FUNCTION(0x08BE6244u, func_08BE6244, Void, (Game &game, Ptr<Object_08BE6244> self, Ptr<Object_08BE59D4> destination, u32 source)) {
+GT_FUNCTION(0x08BE6244u, erase_entry_range, Void, (Game &game, Ptr<Object_08BE6244> self, Ptr<Object_08BE59D4> destination, u32 source)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x18u), self);
     const Ptr<Object_08BE7730_1> end = self->f4;
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08BE6244u, func_08BE6244, Void, (Game &game, Ptr<Object_08BE6244> 
 
 // Adds an entry with the text a3 to the list of a0 before node a2. It is marked when flag a1 is set, a2 is the list end,
 // or the text sorts before the node's text. Returns the new 0x18-byte node.
-GT_FUNCTION(0x08BE9C90u, func_08BE9C90, Word, (Game &game, Ptr<Object_08BE9C90> owner, u32 flag, Ptr<Object_08BE9C90_2> node, Ptr<Object_08BE9C90_3> text_holder)) {
+GT_FUNCTION(0x08BE9C90u, insert_string_tree_node, Word, (Game &game, Ptr<Object_08BE9C90> owner, u32 flag, Ptr<Object_08BE9C90_2> node, Ptr<Object_08BE9C90_3> text_holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -153,13 +153,13 @@ GT_FUNCTION(0x08BE9C90u, func_08BE9C90, Word, (Game &game, Ptr<Object_08BE9C90> 
         String_copy(game, pointer_cast<Object_08B88F44>(part), address_of(text_holder->f0));
         part->f4 = text_holder->f4;
     }
-    func_08B5F2B8(game, mark, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(node), list_end);
+    tree_insert_and_rebalance(game, mark, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(node), list_end);
     owner->f14 += 1u;
     return made;
 }
 
 // One merge-sort pass: merges pairs of runs of a3 8-byte entries from [a0, a1) into a2 with 0x08BF9ECC, the last pair being shorter.
-GT_FUNCTION(0x08BF9FACu, func_08BF9FAC, Void, (Game &game, Ptr<Object_08BF93C8_4> position, Ptr<Object_08BF9C34_1> last, Ptr<Object_08BF9ECC_4> out, u32 step)) {
+GT_FUNCTION(0x08BF9FACu, run_merge_sort_pass, Void, (Game &game, Ptr<Object_08BF93C8_4> position, Ptr<Object_08BF9C34_1> last, Ptr<Object_08BF9ECC_4> out, u32 step)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     put(game, frame.at(0x10u), step);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08BF9FACu, func_08BF9FAC, Void, (Game &game, Ptr<Object_08BF93C8_4
 
 // In-place merge of the sorted runs [a0, a1) (a3 entries) and [a1, a2) (t0 entries) of 8-byte entries {element, order}, by the
 // element's key at +0x134 and then by order: cut the longer run in half, rotate, merge the left part and loop on the right.
-GT_FUNCTION(0x08BFA724u, func_08BFA724, Void, (Game &game, Ptr<Object_08BF8FC0_1> first, Ptr<Object_08BF8FC0_1> middle, Ptr<Object_08BF8FC0_1> last, u32 length1, u32 length2)) {
+GT_FUNCTION(0x08BFA724u, merge_without_buffer, Void, (Game &game, Ptr<Object_08BF8FC0_1> first, Ptr<Object_08BF8FC0_1> middle, Ptr<Object_08BF8FC0_1> last, u32 length1, u32 length2)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     for (;;) {
@@ -221,13 +221,13 @@ GT_FUNCTION(0x08BFA724u, func_08BFA724, Void, (Game &game, Ptr<Object_08BF8FC0_1
         } else {
             left2 = signed_of(length2) / 2;
             cut2 = middle + static_cast<u32>(left2) * 8u;
-            cut1 = func_08BFA300(game, pointer_cast<Object_08BFA300>(first), middle, cut2);
+            cut1 = find_upper_bound_2(game, pointer_cast<Object_08BFA300>(first), middle, cut2);
             left1 = signed_of(cut1 - first) >> 3;
             moved = signed_of(cut2 - middle) >> 3;
         }
         const Ptr<Object_08BF8FC0_1> new_middle = cut1 + static_cast<u32>(moved) * 8u;
-        func_08BF95F0(game, pointer_cast<Object_08BF95B0>(Ptr<Object_08BF8FC0_1>(cut1)), pointer_cast<Object_08BF95B0_1>(middle), cut2);
-        func_08BFA724(game, first, cut1, new_middle, static_cast<u32>(left1), static_cast<u32>(left2));
+        rotate_pair_range(game, pointer_cast<Object_08BF95B0>(Ptr<Object_08BF8FC0_1>(cut1)), pointer_cast<Object_08BF95B0_1>(middle), cut2);
+        merge_without_buffer(game, first, cut1, new_middle, static_cast<u32>(left1), static_cast<u32>(left2));
         last = local_0;
         first = new_middle;
         middle = cut2;
@@ -263,7 +263,7 @@ GT_FUNCTION(0x08C0DDF8u, func_08C0DDF8, Word, (Game &game, Ptr<Object_08C0DDF8> 
         String_copy(game, pointer_cast<Object_08B88F44>(part), address_of(holder->f0));
         part->f4 = holder->f4;
     }
-    func_08B5F2B8(game, before, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(position), link);
+    tree_insert_and_rebalance(game, before, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(position), link);
     owner->f14 += 1u;
     return node;
 }

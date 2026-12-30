@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A7951Cu, Object_call, Void, (Game &game, u32 owner, Ptr<Object_0
     spare[1] = base;
     spare[2] = base;
     Holder_make_empty(game, address_of(array));
-    func_08B85AF4(game, base, count, &array);
+    fill_with_holder_copies(game, base, count, &array);
     gt_core_holder_destroy(game, &array);
     const u32 begin = spare[1];
     spare[2] = begin + bytes;

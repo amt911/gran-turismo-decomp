@@ -32,7 +32,7 @@ GT_FUNCTION(0x08A3ACDCu, MMusic_pause, Word, (Game &game, u32, u32 second, u32 m
     flag &= 0xFFu;
     object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A3A4A0(game, object, flag);
+    set_paused_2(game, object, flag);
     return gt_core_holder_destroy(game, &temporary);
 }
 
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A3DE10u, mGpb_fill_class, Word, (Game &game)) {
 // Script native (mode a0, value a1): returns 0xFFFF unless value is 0xFFFF; mode 1 registers four classes with
 // 0x08A92114 and calls 0x08B85EB8(0x08CF6848, 0x08C8E804, frame+1); mode 0 releases the object at 0x08CF6848-0xC
 // (unless it is the empty string) when 0x08B60804(word-4, -1) is not positive.
-GT_FUNCTION(0x08A3ED98u, func_08A3ED98, Void, (Game &game, u32 mode, u32 value)) {
+GT_FUNCTION(0x08A3ED98u, init_or_release_statics, Void, (Game &game, u32 mode, u32 value)) {
     GT_FRAME(0x20u);
     if (mode != 1u) {
         if (mode != 0u || value != 0xFFFFu) return;
@@ -85,12 +85,12 @@ GT_FUNCTION(0x08A3ED98u, func_08A3ED98, Void, (Game &game, u32 mode, u32 value))
 
 // Tail call to 0x08A3ED98(0, 0xFFFF).
 GT_FUNCTION(0x08A3EEF8u, func_08A3EEF8, Void, (Game &game)) {
-    func_08A3ED98(game, 0u, 0xFFFFu);
+    init_or_release_statics(game, 0u, 0xFFFFu);
 }
 
 // Tail call to 0x08A3ED98(1, 0xFFFF).
 GT_FUNCTION(0x08A3EF04u, func_08A3EF04, Void, (Game &game)) {
-    func_08A3ED98(game, 1u, 0xFFFFu);
+    init_or_release_statics(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08A4037C with the global word at 0x08CF67F8.

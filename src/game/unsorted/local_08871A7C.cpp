@@ -57,11 +57,11 @@ void tween_step(Game &game, u32 tween, float step) {
     const u32 flags = word(game, tween + 0x20u);
     float t = elapsed / duration;
     if (((flags >> 2) & 1u) != 0u) {
-        const float wave = func_08B66524(game, hot::psp_mul(t - 0.5f, std::bit_cast<float>(0x40490FDBu)));
+        const float wave = compute_sine_2(game, hot::psp_mul(t - 0.5f, std::bit_cast<float>(0x40490FDBu)));
         t = hot::psp_mul(wave + 1.0f, 0.5f);
     }
     const float start = float_at(game, tween + 8u);
-    const float shape = func_08B67720(game, t, float_at(game, tween + 4u));
+    const float shape = raise_to_power_checked(game, t, float_at(game, tween + 4u));
     const u32 running = flags | 2u;
     put(game, tween + 0x20u, running);
     put_float(game, tween + 0x18u, start + hot::psp_mul(shape, float_at(game, tween + 0x10u) - start));
@@ -75,21 +75,21 @@ void copy_record(Runtime &rt, u32 to, u32 from) {
 
 } // namespace
 
-// func_08871A7C(self, clock): one frame of a camera rig. Restarts the rig's first tween ((self+0xC)+4) when the
-// controller self+8 reports state 4 (func_0886B444), refreshes its +4 from func_0890AF20 when that tween sits at
+// update_camera_rig(self, clock): one frame of a camera rig. Restarts the rig's first tween ((self+0xC)+4) when the
+// controller self+8 reports state 4 (is_flag_bit_set), refreshes its +4 from func_0890AF20 when that tween sits at
 // 0x08D75378, restarts the second / third tweens (+0x28 / +0x4C) with func_0887C9D0 / func_0887C9E0 of the target
-// func_0886AFA8(self+8)+4 when they are idle, and steps all three by clock->slot 0x1C x func_0886B0F8 x 60 frames. When
-// the scene object func_0886F8D4 of func_0886A9A0(self+4, 5) exists and state 4 is off, it reads the object's lens
-// values (slots 0xB4 / 0xB8 / 0xBC) into the target (func_0887CA78 .. func_0887C914, six of them by 0x08C8918C).
+// func_0886AFA8(self+8)+4 when they are idle, and steps all three by clock->slot 0x1C x get_value_unless_flagged x 60 frames. When
+// the scene object func_0886F8D4 of get_child(self+4, 5) exists and state 4 is off, it reads the object's lens
+// values (slots 0xB4 / 0xB8 / 0xBC) into the target (copy_three_words_to_member .. func_0887C914, six of them by 0x08C8918C).
 // Then the target gets the distance (+4 + +0x1C, three lanes), and the angles +0x28 + +0x40 and +0x4C + +0x64.
-GT_FUNCTION(0x08871A7Cu, func_08871A7C, Void, (Game &game, Ptr<Object_08871A7C> self, u32 clock)) {
+GT_FUNCTION(0x08871A7Cu, update_camera_rig, Void, (Game &game, Ptr<Object_08871A7C> self, u32 clock)) {
     GT_FRAME(0x50u);
     const u32 scratch = frame.at(0u);
     const Ptr<Object_08871A7C_rig_slot> rig_slot = address_of(self->fC);
     const u32 owner = func_0886AFA8(game, self->f8);
     const u32 target = owner + 4u;
     const u32 camera = func_0886B060(game, self->f8, 0u);
-    if (func_0886B444(game, self->f8, 4u) != 0u) tween_restart(game, rig_slot->f0 + 4u, 0u);
+    if (is_flag_bit_set(game, self->f8, 4u) != 0u) tween_restart(game, rig_slot->f0 + 4u, 0u);
     Ptr<Object_08871A7C_first> first = address_of(rig_slot->f0->f4);
     if (!(first->f1C < first->f14) &&
         first->f18 == g_08D75378) {
@@ -108,24 +108,24 @@ GT_FUNCTION(0x08871A7Cu, func_08871A7C, Void, (Game &game, Ptr<Object_08871A7C> 
         tween_restart(game, rig + 0x4Cu, std::bit_cast<u32>(answer_2));
     }
     const float answer_3 = call_virtual(game, clock, 0x1Cu, {clock}).f0;
-    const float answer_4 = func_0886B0F8(game, self->f8);
+    const float answer_4 = get_value_unless_flagged(game, self->f8);
     rig = rig_slot->f0;
     const float step = hot::psp_mul(hot::psp_mul(answer_3, answer_4), 60.0f);
     for (const u32 offset : {4u, 0x28u, 0x4Cu}) tween_step(game, rig + offset, step);
-    u32 scene = func_0886A9A0(game, self->f4, 5u);
+    u32 scene = get_child(game, self->f4, 5u);
     if (scene != 0u) {
         func_0886F8CC(game);
         func_0886F8E4(game);
         scene = func_0886F8D4(game);
     }
-    if (scene != 0u && func_0886B444(game, self->f8, 4u) == 0u) {
+    if (scene != 0u && is_flag_bit_set(game, self->f8, 4u) == 0u) {
         put(game, frame.at(0xCu), 0u);
         call_virtual(game, scene, 0xB4u, {scene, scratch});
-        func_0887CA78(game, target, scratch);
+        copy_three_words_to_member(game, target, scratch);
         call_virtual(game, scene, 0xB8u, {scene, 1u, scratch});
-        func_0887CAA0(game, target, scratch);
+        set_second_four_floats(game, target, scratch);
         call_virtual(game, scene, 0xB8u, {scene, 3u, scratch});
-        func_0887CAC8(game, target, scratch);
+        set_third_four_words(game, target, scratch);
         call_virtual(game, scene, 0xB8u, {scene, 2u, scratch});
         func_0887C90C(game);
         for (u32 i = 0u; i < 6u; ++i) {
@@ -150,15 +150,15 @@ GT_FUNCTION(0x08871A7Cu, func_08871A7C, Void, (Game &game, Ptr<Object_08871A7C> 
     func_0887C9C8(game);
 }
 
-// func_0892381C(self, matrix): the driver-view sway matrix. The owner (self+0xC)->+0x244 gives its velocity (slot 0x38);
-// three stages each turn it by self+0x10 / +0x20 / +0x30 (func_08B4A8D4) and scale it by 0x08CDDD68 (func_08B4A6D4),
+// Class_08CC5EE0_apply_driver_view_sway(self, matrix): the driver-view sway matrix. The owner (self+0xC)->+0x244 gives its velocity (slot 0x38);
+// three stages each turn it by self+0x10 / +0x20 / +0x30 (subtract_vector4) and scale it by 0x08CDDD68 (divide_vector4_by_scalar),
 // and the stages become the new +0x10..+0x3C (the third one zeroed while the counter self+0x1CC runs down). The last
 // stage, rotated by the matrix's angles (+0x50..+0x58), gives three lanes clamped to [-0x08C8A638, 500] / 500 where
-// their size passes 200 (flag), faded below 60 km/h of func_08B49D7C(length of stage two) x 3.6; a flag seen twice in a
+// their size passes 200 (flag), faded below 60 km/h of sqrt_or_zero(length of stage two) x 3.6; a flag seen twice in a
 // row clears them (byte self+0x1D0). Unless the view object (func_089260EC(self+0xC))->slot 8 accepts 2 or 4, the
 // matrix gets offset / pitch / yaw / roll through the filters at +0x148 / +0x1A0 / +0x174 (mode self+8 == 1), or
 // pitch / yaw through the filters at +0x40 / +0x98.
-GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, Ptr<Object_08920C68> self, Ptr<Object_0886CBE8_1> matrix)) {
+GT_FUNCTION(0x0892381Cu, Class_08CC5EE0_apply_driver_view_sway, Void, (Game &game, Ptr<Object_08920C68> self, Ptr<Object_0886CBE8_1> matrix)) {
     GT_FRAME(0x150u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
     const auto copy = [&](u32 to, u32 from) {
@@ -167,18 +167,18 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, Ptr<Object_08920C68> 
     constexpr u32 kScale = &g_08CDDD68;
     const Ptr<Object_08920064_result> owner = self->fC->f244;
     copy(at(0x3Cu), call_virtual(game, owner, 0x38u, {owner}).v0);
-    func_08B4A8D4(game, at(0x3Cu), at(0x3Cu), address_of(self->f10));
+    subtract_vector4(game, at(0x3Cu), at(0x3Cu), address_of(self->f10));
     copy(at(0x4Cu), at(0x3Cu));
-    func_08B4A6D4(game, at(0x4Cu), float_at(game, kScale));
+    divide_vector4_by_scalar(game, at(0x4Cu), float_at(game, kScale));
     copy(at(0x1Cu), at(0x4Cu));
     copy(at(0x5Cu), at(0x4Cu));
-    func_08B4A8D4(game, at(0x1Cu), at(0x1Cu), address_of(self->f20));
+    subtract_vector4(game, at(0x1Cu), at(0x1Cu), address_of(self->f20));
     copy(at(0x2Cu), at(0x1Cu));
-    func_08B4A6D4(game, at(0x2Cu), float_at(game, kScale));
+    divide_vector4_by_scalar(game, at(0x2Cu), float_at(game, kScale));
     copy(at(0xCu), at(0x2Cu));
     u32 third[4];
     for (u32 i = 0u; i < 4u; ++i) third[i] = word(game, at(0x2Cu + i * 4u));
-    func_08B4A8D4(game, at(0xCu), at(0xCu), self + 0x30u);
+    subtract_vector4(game, at(0xCu), at(0xCu), self + 0x30u);
     copy(at(0x6Cu), at(0xCu));
     const u32 countdown = self->f1CC;
     if (signed_of(countdown) > 0) {
@@ -190,11 +190,11 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, Ptr<Object_08920C68> 
     for (u32 i = 0u; i < 4u; ++i) self->f30[i] = third[i];
     const u32 turn = at(0x90u);
     func_08B4E648(game, turn);
-    func_08B4F47C(game, turn, matrix->f58);
-    func_08B4F2E4(game, turn, -matrix->f50);
-    func_08B4F3B0(game, turn, -matrix->f54);
+    rotate_about_z(game, turn, matrix->f58);
+    rotate_about_x(game, turn, -matrix->f50);
+    rotate_about_y(game, turn, -matrix->f54);
     const Ptr<float> lanes = at(0x7Cu);
-    func_08B4A774(game, lanes, turn, at(0x6Cu));
+    transform_vector4_by_matrix(game, lanes, turn, at(0x6Cu));
     const float low = -g_08C8A638;
     bool flagged = false;
     for (u32 i = 0u; i < 3u; ++i) {
@@ -214,8 +214,8 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, Ptr<Object_08920C68> 
         lanes[i] = ratio;
         put_float(game, at(i * 4u), ratio);
     }
-    const float answer = func_08B4A744(game, at(0x5Cu));
-    const float speed = hot::psp_mul(func_08B49D7C(game, answer), std::bit_cast<float>(0x40666666u));
+    const float answer = get_squared_length_vector4(game, at(0x5Cu));
+    const float speed = hot::psp_mul(sqrt_or_zero(game, answer), std::bit_cast<float>(0x40666666u));
     if (speed < 60.0f) {
         const float fade = speed / 60.0f;
         put_float(game, at(8u), hot::psp_mul(fade, float_at(game, at(8u))));
@@ -243,8 +243,8 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, Ptr<Object_08920C68> 
             yaw_in = hot::psp_mul(float_at(game, at(0u)), std::bit_cast<float>(0x40060A92u));
             float_before(game, std::bit_cast<float>(0x40060A92u));
         }
-        func_08B4F2E4(game, matrix, call_virtual_float(game, self + 0x40u, 0x14u, pitch_in));
-        func_08B4F47C(game, matrix, call_virtual_float(game, self + 0x98u, 0x14u, yaw_in));
+        rotate_about_x(game, matrix, call_virtual_float(game, self + 0x40u, 0x14u, pitch_in));
+        rotate_about_z(game, matrix, call_virtual_float(game, self + 0x98u, 0x14u, yaw_in));
         return;
     }
     const float pitch_in = hot::psp_mul(float_at(game, at(8u)), std::bit_cast<float>(0xBF860A92u));
@@ -259,30 +259,30 @@ GT_FUNCTION(0x0892381Cu, func_0892381C, Void, (Game &game, Ptr<Object_08920C68> 
     };
     float_before(game, std::bit_cast<float>(0xBE19999Au));  // for a filter that does not write f0
     offset(0xBE19999Au, 0x3D75C28Fu);
-    func_08B4F2E4(game, matrix, call_virtual_float(game, self + 0x148u, 0x14u, pitch_in));
-    func_08B4F47C(game, matrix, call_virtual_float(game, self + 0x1A0u, 0x14u, hot::psp_mul(side, std::bit_cast<float>(0x3FB2B8C2u))));
-    func_08B4F3B0(game, matrix, call_virtual_float(game, self + 0x174u, 0x14u, hot::psp_mul(side, std::bit_cast<float>(0x3F5F66F3u))));
+    rotate_about_x(game, matrix, call_virtual_float(game, self + 0x148u, 0x14u, pitch_in));
+    rotate_about_z(game, matrix, call_virtual_float(game, self + 0x1A0u, 0x14u, hot::psp_mul(side, std::bit_cast<float>(0x3FB2B8C2u))));
+    rotate_about_y(game, matrix, call_virtual_float(game, self + 0x174u, 0x14u, hot::psp_mul(side, std::bit_cast<float>(0x3F5F66F3u))));
     offset(0x3E19999Au, 0xBD75C28Fu);
 }
 
-// func_08B20DB0(result, source): reads a 0xED-byte record from source+4 (created by func_08B20C48(source+0xC) when
-// missing; its slot 8), runs it through func_08B22E94(..., source+8) into result, and opens the flag set
+// Class_08CD94F8_load_packet_with_flags(result, source): reads a 0xED-byte record from source+4 (created by find_first_accepting(source+0xC) when
+// missing; its slot 8), runs it through build_remapped_packet(..., source+8) into result, and opens the flag set
 // func_08B21C64(result). By the record's kind (half-word at +2): kinds 2-7 and 16-71 not divisible by 7 after 16 copy
-// the flags of func_08B20A78's record listed at 0x08CE0A34 (key, flag pairs to 0xFFFF; func_08B21410 / func_08B21758)
+// the flags of build_packet_from_record's record listed at 0x08CE0A34 (key, flag pairs to 0xFFFF; is_bit_set_2 / set_bit_value_2)
 // and set 0xA when 0x17 and 0x18 are on, 0xC when 8 and 0x1A-0x1C are on; kinds 9 (8 + 1) and 23-29 ((kind - 16) / 7 ==
-// 1) set 6 / 5 from flags 0x10 / 0x15 of func_08B3A480's record. Returns result.
-GT_FUNCTION(0x08B20DB0u, func_08B20DB0, Word, (Game &game, Ptr<Object_08B20D10> result, Ptr<Object_08B20DB0_1> source)) {
+// 1) set 6 / 5 from flags 0x10 / 0x15 of build_packet_from_record_2's record. Returns result.
+GT_FUNCTION(0x08B20DB0u, Class_08CD94F8_load_packet_with_flags, Word, (Game &game, Ptr<Object_08B20D10> result, Ptr<Object_08B20DB0_1> source)) {
     GT_FRAME(0x6C0u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
     u32 reader = source->f4;
     if (reader == 0u) {
-        reader = func_08B20C48(game, source->fC);
+        reader = find_first_accepting(game, source->fC);
         source->f4 = reader;
     }
     call_virtual(game, reader, 8u, {at(0x2D0u), reader});
     const Ptr<Object_08B218A4> base = at(0xEEu);
     copy_record(game, base, at(0x2D0u));
-    func_08B22E94(game, at(0x3C0u), base, source->f8);
+    build_remapped_packet(game, at(0x3C0u), base, source->f8);
     copy_record(game, at(0u), at(0x3C0u));
     copy_record(game, result, at(0u));
     const u32 kind = u16_at(game, at(0xF0u));
@@ -293,16 +293,16 @@ GT_FUNCTION(0x08B20DB0u, func_08B20DB0, Word, (Game &game, Ptr<Object_08B20D10> 
         copy_record(game, at(0x1DCu), record_at);
         return func_08B21C64(game, at(0x1DCu));
     };
-    const auto has = [&](u32 set, u32 flag) { return func_08B21410(game, set, flag) != 0u; };
+    const auto has = [&](u32 set, u32 flag) { return is_bit_set_2(game, set, flag) != 0u; };
     if (listed) {
         const u32 other = flag_set(0x08B20A78u, at(0x4B0u));
         for (Ptr<Object_08B20DB0_entry> entry = &g_08CE0A34; u32(entry->f0) != 0xFFFFu; ++entry) {
             const u32 key = entry->f0;
-            func_08B21758(game, flags, key, func_08B21410(game, other, entry->f2));
+            set_bit_value_2(game, flags, key, is_bit_set_2(game, other, entry->f2));
         }
-        if (has(other, 0x17u) && has(other, 0x18u)) func_08B21758(game, flags, 0xAu, 1u);
+        if (has(other, 0x17u) && has(other, 0x18u)) set_bit_value_2(game, flags, 0xAu, 1u);
         if (has(other, 8u) && has(other, 0x1Au) && has(other, 0x1Bu) && has(other, 0x1Cu))
-            func_08B21758(game, flags, 0xCu, 1u);
+            set_bit_value_2(game, flags, 0xCu, 1u);
     }
     u32 level = 0u;
     if (kind - 8u < 8u) level = kind - 8u;
@@ -310,8 +310,8 @@ GT_FUNCTION(0x08B20DB0u, func_08B20DB0, Word, (Game &game, Ptr<Object_08B20D10> 
     if (level != 0u) {
         const u32 other = flag_set(0x08B3A480u, at(0x5A0u));
         if (level == 1u) {
-            if (has(other, 0x10u)) func_08B21758(game, flags, 6u, 1u);
-            if (has(other, 0x15u)) func_08B21758(game, flags, 5u, 1u);
+            if (has(other, 0x10u)) set_bit_value_2(game, flags, 6u, 1u);
+            if (has(other, 0x15u)) set_bit_value_2(game, flags, 5u, 1u);
         }
     }
     return result;

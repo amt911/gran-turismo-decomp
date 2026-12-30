@@ -47,7 +47,7 @@ GT_FUNCTION(0x08834104u, MOrganizer_getDrivingLineDispFlag, Void, (Game &game, u
         if (node == 0u) gt_core_null_object_check(game);
         argument_value = call_pointer(game, node->f0->f3C, {node}).v0;
     }
-    const u32 value = func_0885E22C(game, first, argument_value);
+    const u32 value = get_driving_line_disp_flag(game, first, argument_value);
     adhoc_new_bool_object(game, address_of(sp[0]), value);
     if (out != address_of(sp[0])) gt_core_holder_reset(game, out, sp[0]);
     gt_core_holder_destroy(game, &sp[0]);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x088350ACu, mRaceFadeActor_holder_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x088350B4u, mRaceFadeActor_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CE2BA8 = result;
     return result;
 }
@@ -78,17 +78,17 @@ GT_FUNCTION(0x088350E4u, func_088350E4, Void, (Game &game, Ptr<mRaceFadeActor> s
 }
 
 GT_FUNCTION(0x088350ECu, func_088350EC, Word, (Game &game, Ptr<mRaceFadeActor> self, u32 style)) {
-    return func_08A0FEC8(game, pointer_cast<Object_08A0FEC8>(self), style);
+    return mActor_set_style(game, pointer_cast<Object_08A0FEC8>(self), style);
 }
 
 // With flag 0x200 of +0x60, passes what 0x08A0F8C8 answers to 0x088350E4.
-GT_FUNCTION(0x088350F4u, func_088350F4, Void, (Game &game, Ptr<mRaceFadeActor> self)) {
+GT_FUNCTION(0x088350F4u, mRaceFadeActor_forward_first_unflagged_object, Void, (Game &game, Ptr<mRaceFadeActor> self)) {
     u32 value = 0u;
     {
         GT_FRAME(0x10u);
         const u32 flag = self->f60 & 0x200u;
         if (flag == 0u) return;
-        value = func_08A0F8C8(game, pointer_cast<Object_08A0F8C8>(self));
+        value = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
     }
     func_088350E4(game, self, value);
 }
@@ -144,14 +144,14 @@ GT_FUNCTION(0x0883546Cu, mRaceFadeActor_holder_from, Void, (Game &game, u32 out,
 // Constructor: the parent takes this/a1/a2/a3; two vtable words at +0 and +0x38, +0x78 cleared, the block at +0x7C
 // built with the global name, the float +0x84 set to 4.0 and the two bytes at +0x80/+0x81 cleared; v0 is the build's
 // answer.
-GT_FUNCTION(0x088354ECu, func_088354EC, Word, (Game &game, Ptr<mRaceFadeActor> self)) {
+GT_FUNCTION(0x088354ECu, mRaceFadeActor_construct_2, Word, (Game &game, Ptr<mRaceFadeActor> self)) {
     GT_FRAME(0x10u);
-    func_08A0FDD8(game, pointer_cast<mActor>(self));
+    mActor_construct(game, pointer_cast<mActor>(self));
     self->f0 = methods_08CBDDE8;
     self->f38 = methods_08CBDFB4;
     self->f78 = 0u;
     const u32 result = func_08829680(game, address_of(self->f7C), &g_08CF6ED8);
-    self->f84 = 4.0f;
+    self->speed = 4.0f;
     put8(game, self + 0x80u, 0u);
     put8(game, self + 0x81u, 0u);
     return result;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08835940u, mRaceSound_holder_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08835948u, mRaceSound_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CE2BC4 = result;
     return result;
 }
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08835978u, mRaceSound_construct, Void, (Game &game, Ptr<mRaceSound
 }
 
 // 0x088359AC: 0x08A76ACC(a0), the vtable 0x08CBDCD8 at +0, then a tail call of 0x0890FA6C(a0 + 0x18).
-GT_FUNCTION(0x088359ACu, func_088359AC, Word, (Game &game, Ptr<mRaceSound> self)) {
+GT_FUNCTION(0x088359ACu, mRaceSound_construct_2, Word, (Game &game, Ptr<mRaceSound> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBDCD8;
@@ -222,7 +222,7 @@ GT_FUNCTION(0x088359ACu, func_088359AC, Word, (Game &game, Ptr<mRaceSound> self)
 }
 
 GT_FUNCTION(0x088359E0u, mRaceSound_initializeGlobalParameter, Word, (Game &game)) {
-    return func_0891179C(game);
+    return initialize_sound_global_tables(game);
 }
 
 GT_FUNCTION(0x088359E8u, mRaceSound_enlist_class, Void, (Game &game, u32 initialize, u32 priority)) {
@@ -322,7 +322,7 @@ GT_FUNCTION(0x08835D90u, mRaceSound_destroy, Word, (Game &game, Ptr<mRaceSound> 
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-// func_08C2D80C with other constants:
+// Class_08CD45C8_destroy_and_free with other constants:
 GT_FUNCTION(0x08835DA0u, mRaceSound_destroy_and_free, Void, (Game &game, Ptr<mRaceSound> self)) {
     self->f0 = methods_08CBDCD8;
     GuestResult result;
@@ -456,7 +456,7 @@ GT_FUNCTION(0x08836844u, mRaceSound_setRoadAttributeSoundParameter, Void, (Game 
         const u32 owner = parent->f0;
         require(owner);
         Symbol_from_text(game, pointer_cast<Object_08A69B3C>(key), name);
-        const u32 found = func_08A774B0(game, owner, child, key);
+        const u32 found = get_attribute_value(game, owner, child, key);
         Symbol_release(game, key);
         return found != 0u;
     };
@@ -541,7 +541,7 @@ GT_FUNCTION(0x08836844u, mRaceSound_setRoadAttributeSoundParameter, Void, (Game 
                 }
                 gt_core_holder_destroy(game, &points);
             }
-            func_08910864(game, pointer_cast<Object_08910864>(record));
+            compute_segment_slopes(game, pointer_cast<Object_08910864>(record));
             gt_core_holder_destroy(game, &value.f0);
             gt_core_holder_destroy(game, &child.f0);
             ++index;
@@ -561,13 +561,13 @@ GT_FUNCTION(0x0883712Cu, mRaceSound_getCameraSEVolume, Void, (Game &game, u32 ou
     u32 object = pair_value->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_pointer(game, Ptr<Object_0883712C_object>(object)->f0->fC, {address_of(local_8), object});
-    const u32 key = func_08B20A54(game, &g_08CE2BDC, local_8, 0xFFFFFFFFu);
+    const u32 key = get_value_or_default(game, &g_08CE2BDC, local_8, 0xFFFFFFFFu);
     object = pair_value->f4;
     if (object == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, label, 4u);
     call_pointer(game, Ptr<Object_0883712C_object_v2>(object)->f0->fC, {frame.at(0xCu), object});
-    const u32 name = func_08B20A54(game, &g_08CE2BD4, word(game, frame.at(0xCu)), 0xFFFFFFFFu);
-    const float value = func_08910838(game, key, name);
+    const u32 name = get_value_or_default(game, &g_08CE2BD4, word(game, frame.at(0xCu)), 0xFFFFFFFFu);
+    const float value = get_table_byte_as_float(game, key, name);
     adhoc_new_float_object(game, address_of(label), value);
     const u32 text = label;
     if (out != address_of(label)) gt_core_holder_reset(game, out, text);
@@ -590,7 +590,7 @@ GT_FUNCTION(0x088373F4u, mController_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08837400u, mController_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CE2BF8 = result;
     return result;
 }
@@ -604,7 +604,7 @@ GT_FUNCTION(0x08837430u, mController_holder_class, Word, (Game &game)) {
     return mController_the_class(game);
 }
 
-GT_FUNCTION(0x08837438u, func_08837438, Word, (Game &game, Ptr<mController> self)) {
+GT_FUNCTION(0x08837438u, mController_construct_2, Word, (Game &game, Ptr<mController> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBDBC8;
@@ -618,11 +618,11 @@ GT_FUNCTION(0x08837468u, mController_construct, Void, (Game &game, Ptr<mControll
 }
 
 GT_FUNCTION(0x08837498u, func_08837498, Word, (Game &game, u32, Ptr<u8> name)) {
-    return func_0892A07C(game, name);
+    return find_value_or_default(game, name);
 }
 
 GT_FUNCTION(0x088374A0u, func_088374A0, Word, (Game &game, u32, Ptr<u8> name)) {
-    return func_0892A07C(game, name);
+    return find_value_or_default(game, name);
 }
 
 GT_FUNCTION(0x0883750Cu, func_0883750C, Word, (Game &game)) {

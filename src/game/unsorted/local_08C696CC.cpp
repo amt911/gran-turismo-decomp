@@ -33,14 +33,14 @@ static u64 build_pair(Game &game, u32 object, u32 begin, u32 end, u32 stream, u3
     put(game, frame.at(0x1Cu), begin_low);
     local_14.f0 = end_low;
     put(game, frame.at(8u), kEmptyString + 0xCu);
-    func_08C75840(game, frame.at(8u), 0x20u);
-    const u64 reached = func_08C684A4(game, object, frame.at(0x1Cu), &local_14, stream, state, frame.at(8u));
+    reserve_string_capacity_2(game, frame.at(8u), 0x20u);
+    const u64 reached = extract_float(game, object, frame.at(0x1Cu), &local_14, stream, state, frame.at(8u));
     put(game, frame.at(0x1Cu), static_cast<u32>(reached));
     put(game, frame.at(0x20u), static_cast<u32>(reached >> 32));
     put(game, frame.at(0x30u), static_cast<u32>(reached));
     put(game, frame.at(0x34u), static_cast<u32>(reached >> 32));
     const u32 text = word(game, frame.at(8u));
-    local_4 = func_08B5C230(game);
+    local_4 = get_or_init_global_word(game);
     finisher(game, text, out, state);
     const u32 current = word(game, frame.at(8u));
     const u32 result_low = word(game, frame.at(0x1Cu));
@@ -58,14 +58,14 @@ static u64 build_pair(Game &game, u32 object, u32 begin, u32 end, u32 stream, u3
 
 } // namespace
 
-// Extracts the text between `begin` and `end` and converts it into `out` with func_08B61CDC.
+// Extracts the text between `begin` and `end` and converts it into `out` with parse_double_c_locale.
 GT_FUNCTION(0x08C696CCu, NumGet_do_get_double, DoubleWord, (Game &game, Ptr<Object_08C59B3C> object, u32 begin, u32 end, Ptr<Object_08C684A4_3> stream, u32 state, u32 out)) {
-    return build_pair(game, object, begin, end, stream, state, out, with_words<func_08B61CDC>);
+    return build_pair(game, object, begin, end, stream, state, out, with_words<parse_double_c_locale>);
 }
 
-// Extracts the text between `begin` and `end` and converts it into `out` with func_08B61A80.
+// Extracts the text between `begin` and `end` and converts it into `out` with scan_long_double_c_locale.
 GT_FUNCTION(0x08C69864u, NumGet_do_get_long_double, DoubleWord, (Game &game, Ptr<Object_08C59B3C> object, u32 begin, u32 end, Ptr<Object_08C684A4_3> stream, u32 state, u32 out)) {
-    return build_pair(game, object, begin, end, stream, state, out, with_words<func_08B61A80>);
+    return build_pair(game, object, begin, end, stream, state, out, with_words<scan_long_double_c_locale>);
 }
 
 } // namespace gt::game

@@ -18,7 +18,7 @@ using namespace structured;
 // Builds a 0x6C-byte record on the stack (header 0x6C at sp+0, handle from platform::get_thread_id, filled by platform::refer_thread_status),
 // inserts it as a 12-byte row {handle, sp+0x30, sp+0x34 + sp+0x30} at the position ~0x08B2E13C(sp+0x30) in the
 // table at 0x08D68DC0 (count at 0x08D68D88), shifting the later rows up, and notifies platform::cpu_resume_intr(s1).
-GT_FUNCTION(0x08B2E434u, func_08B2E434, Void, (Game &game)) {
+GT_FUNCTION(0x08B2E434u, register_thread_stack_range, Void, (Game &game)) {
     GT_FRAME(0x80u);
     const u32 record = frame.at(0u);
     const u32 first_key = frame.at(0x30u);
@@ -28,7 +28,7 @@ GT_FUNCTION(0x08B2E434u, func_08B2E434, Void, (Game &game)) {
     const u32 handle = platform::get_thread_id(game);
     platform::refer_thread_status(game, handle, record);
     const u32 other = platform::cpu_suspend_intr(game);
-    const u32 position = ~func_08B2E13C(game, word(game, first_key));
+    const u32 position = ~find_range_index(game, word(game, first_key));
     const u32 count = g_08D68D88->f0;
     if (signed_of(position) < signed_of(count)) {
         for (u32 i = count; signed_of(position) < signed_of(i); --i) {
@@ -50,20 +50,20 @@ GT_FUNCTION(0x08B2E434u, func_08B2E434, Void, (Game &game)) {
 
 // When a0 == 1 and a1 == 0xFFFF, calls 0x08B2EE10 three times with (string, 2, slot) for 0x08D69124/0x100,
 // 0x08D69110/0x101 and tail-calls it for 0x08D690FC/0x102; otherwise returns immediately.
-GT_FUNCTION(0x08B2ECF0u, func_08B2ECF0, Word, (Game &game, u32 mode, u32 priority)) {
+GT_FUNCTION(0x08B2ECF0u, init_static_module_entries, Word, (Game &game, u32 mode, u32 priority)) {
     if (mode != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     {
         GT_FRAME(0x10u);
-        func_08B2EE10(game, &g_08D69124, 2u, 0x100u);
-        func_08B2EE10(game, &g_08D69110, 2u, 0x101u);
+        init_module_entry(game, &g_08D69124, 2u, 0x100u);
+        init_module_entry(game, &g_08D69110, 2u, 0x101u);
     }
-    return func_08B2EE10(game, &g_08D690FC, 2u, 0x102u);
+    return init_module_entry(game, &g_08D690FC, 2u, 0x102u);
 }
 
 // Under the lock at self+0x8FC, builds a 0x18-byte descriptor on the stack (0xE, 0, 0, 0, 4, self+0x12A8) and
 // calls the callback at self+0x14 with it and self+0x18 when that pointer is set, then unlocks.
-GT_FUNCTION(0x08B2F690u, func_08B2F690, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
+GT_FUNCTION(0x08B2F690u, notify_event_with_buffer, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
     const u32 lock = self + 0x8FCu;
     GT_FRAME(0x30u);
     const u32 descriptor = frame.at(0u);
@@ -80,12 +80,12 @@ GT_FUNCTION(0x08B2F690u, func_08B2F690, Void, (Game &game, Ptr<Object_08B2F44C> 
 }
 
 // When the byte at self+5 is set, calls 0x08B2F44C(self) and sets the byte at self+6; v0 is 1 on the call path.
-GT_FUNCTION(0x08B2FE7Cu, func_08B2FE7C, Word, (Game &game, Ptr<Object_08B2F44C> self)) {
+GT_FUNCTION(0x08B2FE7Cu, reset_key_if_active, Word, (Game &game, Ptr<Object_08B2F44C> self)) {
     GT_FRAME(0x10u);
     const u32 flag = self->f5;
     u32 result = flag;
     if (flag != 0u) {
-        func_08B2F44C(game, self);
+        reset_matching_key(game, self);
         result = 1u;
         self->f6 = 1u;
     }

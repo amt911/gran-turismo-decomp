@@ -48,7 +48,7 @@ GT_FUNCTION(0x0883916Cu, mRaceSpec_course, Word, (Game &game, u32 target, u32)) 
 
 // Validates a replay header (record = record, or 0; big-endian words, magic "RPLY"): 1 when its stored values match
 // the ones the game computes now, 0 otherwise or for a null record.
-GT_FUNCTION(0x0888FC28u, func_0888FC28, Word, (Game &game, u32 record)) {
+GT_FUNCTION(0x0888FC28u, is_replay_header_valid, Word, (Game &game, u32 record)) {
     Frame frame(game, 0x40u);
     Game &entry_game = game;
     Saved saved(entry_game.rt, entry_game.ctx, frame,
@@ -56,16 +56,16 @@ GT_FUNCTION(0x0888FC28u, func_0888FC28, Word, (Game &game, u32 record)) {
                  {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
     if (record == 0u) return 0u;
     const u32 value_98 = func_088D4800(game);
-    const u32 value_9C = func_0888F390(game);
+    const u32 value_9C = get_total_size(game);
     const u32 value_A8 = func_08894020(game);
     const u32 value_B8 = func_088A1978(game);
     const u32 value_C0 = func_088A6C78(game);
-    const u32 value_C4 = func_088A1954(game);
+    const u32 value_C4 = get_size_aligned_to_sixteen(game);
     const u32 value_E4 = func_088D06A4(game);
-    const u32 value_C8 = func_08898874(game);
+    const u32 value_C8 = compute_aligned_total_size(game);
     const u32 value_D0 = func_088975C8(game);
     put(game, frame.at(4u), value_D0);
-    const u32 value_D4 = func_08898230(game);
+    const u32 value_D4 = get_aligned_size(game);
     put(game, frame.at(0u), value_D4);
     const auto field = [&](u32 offset) { return __builtin_bswap32(word(game, record + offset)); };
     u32 valid = 0u;

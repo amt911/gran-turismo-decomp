@@ -27,7 +27,7 @@ constexpr u32 kEmptyStringRep = &g_08D74FD0;
 } // namespace
 
 // Fills the container from the source reader, one named value per entry, then releases the container holder.
-GT_FUNCTION(0x08C3308Cu, func_08C3308C, Word, (Game &game, u32, Ptr<Object_08AA8F38> source, u32 result_ref)) {
+GT_FUNCTION(0x08C3308Cu, Class_08CD55C8_read_named_values_into_map, Word, (Game &game, u32, Ptr<Object_08AA8F38> source, u32 result_ref)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08AA1C2C_1, count_slot, 0x10u);
     GT_LOCAL(u32, container_ref, 0x14u);
@@ -50,11 +50,11 @@ GT_FUNCTION(0x08C3308Cu, func_08C3308C, Word, (Game &game, u32, Ptr<Object_08AA8
             if (reader == 0u) gt_core_null_object_check(game);
             func_08C313B4(game, reader, &name_string);
             Holder_make_empty(game, value_ref);
-            func_08C32AD4(game, source, value_ref);
+            invoke_handler_and_return_self(game, source, value_ref);
             const Ptr<Object_08C3308C_container> container = container_ref;
             if (container == 0u) gt_core_null_object_check(game);
             const u32 slot_target = container->f0->fA0;
-            func_08A69654(game, &key_ref, address_of(name_string));
+            set_interned_name(game, &key_ref, address_of(name_string));
             const Ptr<Object_08C3308C_name_object> name_object = allocate_memory(game, 0x18u, 4u);
             SlotObject_construct(game, pointer_cast<Object_08A76ACC>(name_object));
             name_object->f0 = kNameObjectVtable;

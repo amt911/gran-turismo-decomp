@@ -33,9 +33,9 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 } // namespace
 
 // 0x088E59A0(self): each of the members at +4 (only when it exists) and +0 has its virtual slot 0x10 called and its
-// +0x530 word cleared; then func_08B08D54 / func_08B08D84 run on the first member's +0xA8, and v0 = (its virtual slot
+// +0x530 word cleared; then clear_state_if_two / set_byte_under_lock run on the first member's +0xA8, and v0 = (its virtual slot
 // 0x38 answered non-zero).
-GT_FUNCTION(0x088E59A0u, func_088E59A0, Void, (Game &game, Ptr<Object_088DE24C_2> self)) {
+GT_FUNCTION(0x088E59A0u, stop_both_members, Void, (Game &game, Ptr<Object_088DE24C_2> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088E43D0_helper> second = self->f4;
     if (second != 0u) {
@@ -44,8 +44,8 @@ GT_FUNCTION(0x088E59A0u, func_088E59A0, Void, (Game &game, Ptr<Object_088DE24C_2
     }
     call_virtual(game, self->f0, 0x10u, {self->f0});
     self->f0->f530 = 0u;
-    func_08B08D54(game, self->f0->f28[3u].f8);
-    func_08B08D84(game, self->f0->f28[3u].f8, 0u);
+    clear_state_if_two(game, self->f0->f28[3u].f8);
+    set_byte_under_lock(game, self->f0->f28[3u].f8, 0u);
     (void)(0u < call_virtual(game, self->f0, 0x38u, {self->f0}).v0 ? 1u : 0u);
 }
 

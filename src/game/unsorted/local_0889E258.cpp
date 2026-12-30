@@ -31,7 +31,7 @@ u32 decrement(Runtime &rt, u32 address) {
 
 } // namespace
 
-GT_FUNCTION(0x0889E258u, func_0889E258, Void, (Game &game, Ptr<Object_0889DD64> self, Ptr<Object_0889E258_1> source)) {
+GT_FUNCTION(0x0889E258u, prepare_or_defer_held_objects, Void, (Game &game, Ptr<Object_0889DD64> self, Ptr<Object_0889E258_1> source)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0889E258_control> control = source->f4;
     const u32 raw = source->f0;
@@ -40,7 +40,7 @@ GT_FUNCTION(0x0889E258u, func_0889E258, Void, (Game &game, Ptr<Object_0889DD64> 
     if (control != 0u) increment(game, control + 4u);
     RecursiveLock_acquire(game, address_of(owner->f0));
     if (owner->f0.f2C.f0 == 0u) {
-        func_0889DE18(game, self);
+        prepare_held_objects(game, self);
     } else {
         const Ptr<Object_0889E258_slot> slot = owner + 0x34u;
         if (control != 0u) increment(game, control + 4u);

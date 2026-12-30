@@ -22,10 +22,11 @@ from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, S
 from dataclasses import dataclass
 from pathlib import Path
 
+from tools import names as names_table
 from tools import signature_header, types_header
 from tools.equiv.tables import Rodata
 from tools.family_members import R_MIPS_HI16, _sections, elf_relocations
-from tools.names import rename
+from tools.names import Name, rename
 from tools.progress import LOAD_BASE, load_functions
 from tools.types import BY_HAND, TABLE as TYPES, Types, compute, load_types, write_table
 
@@ -268,9 +269,17 @@ def joined(in_tables: Mapping[int, str], built: Mapping[int, str]) -> dict[int, 
     return {function: name for function, name in built.items() if name not in either} | dict(in_tables)
 
 
+def registered_for(names: Mapping[int, Name], classes: Mapping[int, GameClass]) -> dict[int, str]:
+    """What the game registers with a text for one of its classes (tools/registered.py)."""
+    known = {c.name for c in classes.values()}
+    return {address: n.owner for address, n in names.items() if n.kind == "game" and n.owner in known}
+
+
 def classes_of_functions(program: Program, classes: Mapping[int, GameClass], sources: Iterable[str], globals_table: str) -> dict[int, str]:
     """Function -> its class, for all the game."""
-    return joined(owners(methods(program, {*starts_of_tables(globals_table), *classes}), classes), builders(sources, classes))
+    in_tables = owners(methods(program, {*starts_of_tables(globals_table), *classes}), classes)
+    said = registered_for(names_table.read_table(names_table.TABLE.read_text()), classes)
+    return said | joined(in_tables, builders(sources, classes))
 
 
 # --- one struct for each class ---------------------------------------------------------------------------------------------
@@ -305,13 +314,68 @@ def lines_by_hand(classes: Mapping[int, GameClass], whose: Mapping[int, str], ty
     return lines, left
 
 
+def joins(classes: Mapping[int, GameClass], whose: Mapping[int, str], types: Types) -> tuple[list[str], list[str]]:
+    """The `join` lines for config/types_by_hand.tsv: every other struct that the functions of a class receive as their object, when it says nothing else of a
+    place than the struct of the class. The ones of more functions go first, and count for the next. Then the others and why."""
+    sizes, parents = {c.name: c.size for c in classes.values()}, {c.name: c.parent for c in classes.values()}
+    receive: dict[str, list[int]] = defaultdict(list)
+    of: dict[str, int] = {}
+    for (function, number), struct_name in sorted(types.parameters.items()):
+        if number == 0 and struct_name in sizes:
+            of.setdefault(struct_name, function)
+        elif number == 0 and function in whose and struct_name.startswith("Object_"):
+            receive[struct_name].append(function)
+    fields = {name: {at: f.kind for at, f in types.classes[name].fields.items()} for name in of}
+    lines, left = [], []
+    for struct_name, functions in sorted(receive.items(), key=lambda one: (-len(one[1]), one[0])):
+        names = {whose[function] for function in functions}
+        highest = next((name for name in names if all(name in _line(one, parents) for one in names)), None)
+        mine = {at: f.kind for at, f in types.classes[struct_name].fields.items()}
+        end = max((at + types.bytes_of(kind) for at, kind in mine.items()), default=0)
+        if highest is None:
+            left.append(f"{struct_name}: of {', '.join(sorted(names))}")
+        elif highest not in of:
+            left.append(f"{struct_name}: {highest} has no struct")
+        elif end > sizes[highest]:
+            left.append(f"{struct_name}: {end:#x} bytes, and {highest} has {sizes[highest]:#x}")
+        elif against := next(((at, kind, there) for at, kind in mine.items() for place, there in fields[highest].items()
+                              if (at, kind) != (place, there) and at < place + types.bytes_of(there) and place < at + types.bytes_of(kind)), None):
+            left.append(f"{struct_name}: {against[1]} at {against[0]:#x}, where {highest} has {against[2]}")
+        else:
+            fields[highest] |= mine
+            lines.append(f"join\t{of[highest]:08X}.0\t{functions[0]:08X}.0\tboth receive an object of {highest}, and no field of one says something else of the other")
+    return lines, left
+
+
+def changed_by(lines: Iterable[str], before: Types, after: Types) -> list[str]:
+    """The joins after which a struct does not have one of its fields, or has it of another kind: it is in something bigger that the other one has there.
+    When only the struct of a class loses something, all the joins of that class."""
+    def shape(types: Types, kind: str) -> str:
+        name = kind.split("[")[0].lstrip("*")
+        return kind.replace(name, "struct") if name in types.classes else kind
+
+    def loses(line: str, column: int) -> bool:
+        at = int(line.split("\t")[column][:8], 16), 0
+        now = after.classes[after.parameters[at]].fields
+        return any(place not in now or shape(before, f.kind) != shape(after, now[place].kind) for place, f in before.classes[before.parameters[at]].fields.items())
+
+    lines = list(lines)
+    return [line for line in lines if loses(line, 2)] or [line for line in lines if loses(line, 1)]
+
+
 def with_lines(text: str, lines: Sequence[str]) -> str:
     return "".join(f"{line}\n" for line in [*(one for one in text.splitlines() if not one.startswith("class\t")), *lines])
 
 
-def renamed(before: Types, after: Types, asked: Collection[str]) -> dict[str, str]:
-    """The structs that have another name now. Only the ones asked for and what is inside them can: anything else is an error."""
+def renamed(before: Types, after: Types, asked: Collection[str], together: Collection[str] = ()) -> dict[str, str]:
+    """The structs that have another name now. Only the ones asked for and what is inside them can: anything else is an error.
+    `together`: the ones that may be one struct now, with the fields of all, and so may what they have inside or point to."""
     out: dict[str, str] = {}
+    together, reached = set(), list(together)
+    while reached:
+        if (one := reached.pop()) not in together and one in before.classes:
+            together.add(one)
+            reached += [f.kind.split("[")[0].lstrip("*") for f in before.classes[one].fields.values()]
     pending = [(before.parameters[at], after.parameters.get(at, "nothing")) for at in before.parameters] + [(before.results[at], after.results.get(at, "nothing")) for at in before.results]
     while pending:
         old, new = pending.pop()
@@ -320,10 +384,10 @@ def renamed(before: Types, after: Types, asked: Collection[str]) -> dict[str, st
                 raise ValueError(f"{old}: {out.get(old, old)} in one place and {new} in another")
             continue
         out[old] = new
-        if new not in after.classes or old != new and not any(new == one or new.startswith(f"{one}_") for one in asked):
+        if new not in after.classes or old != new and old not in together and not any(new == one or new.startswith(f"{one}_") for one in asked):
             raise ValueError(f"{old} is {new} now, and nobody asked for that")
         was, now = before.classes[old].fields, after.classes[new].fields
-        if was.keys() != now.keys():
+        if was.keys() != now.keys() and not (old in together and was.keys() <= now.keys()):
             raise ValueError(f"{old}: its fields are not the same")
         for at, one in was.items():
             (kind, *many), (kind_now, *many_now) = one.kind.split("["), now[at].kind.split("[")
@@ -331,24 +395,43 @@ def renamed(before: Types, after: Types, asked: Collection[str]) -> dict[str, st
             if not same or many != many_now or kind.startswith("*") != kind_now.startswith("*"):
                 raise ValueError(f"{old} at {at:#x}: {one.kind} is {now[at].kind} now")
             pending.append((kind.lstrip("*"), kind_now.lstrip("*")))
-    if len(set(out.values())) != len(out):
-        twice = next(new for new, count in Counter(out.values()).items() if count > 1)
+    met: dict[str, set[int]] = defaultdict(set)
+    for old in out.keys() & together:
+        met[out[old]] |= before.classes[old].fields.keys()
+    for new, places in met.items():
+        if extra := after.classes[new].fields.keys() - places:
+            raise ValueError(f"{new} has a field at {min(extra):#x} that nobody had")
+    many = Counter(new for old, new in out.items() if old not in together) + Counter(met.keys())
+    if twice := next((new for new, count in many.items() if count > 1), None):
         raise ValueError(f"{', '.join(sorted(old for old, new in out.items() if new == twice))}: all are {twice} now")
     return {old: new for old, new in out.items() if old != new}
 
 
-def name_structs(program: Program, table: Mapping[int, GameClass], elf: Path) -> list[str]:  # pragma: no cover - over the whole game, more than a minute
-    """Writes the lines by hand, the table of structs, the headers and the sources."""
+def name_structs(program: Program, table: Mapping[int, GameClass], elf: Path, join: bool = False) -> list[str]:  # pragma: no cover - over the whole game, more than a minute
+    """`join`: also the other structs of each class. Writes the lines by hand, the table of structs, the headers and the sources."""
     paths = [path for folder in ("src", "host", "include/gt/game", "include/gt/globals", "tests") for path in sorted(Path(folder).rglob("*.[ch]pp"))]
     sources = [path.read_text() for path in sorted(Path("src").rglob("*.cpp"))]
     before = load_types(TYPES)
-    lines, left = lines_by_hand(table, classes_of_functions(program, table, sources, GLOBALS.read_text()), before)
-    now = [line for line in BY_HAND.read_text().splitlines() if line.startswith("class\t")]
-    by_hand = with_lines(BY_HAND.read_text(), sorted({*now, *lines}, key=lambda line: line.split("\t")[2]))
-    with tempfile.TemporaryDirectory() as folder:  # nothing is written before all is known to be right
-        (trial := Path(folder) / BY_HAND.name).write_text(by_hand)
-        after = compute(trial, Rodata.from_elf(elf.read_bytes()))
-    changes = renamed(before, after, {line.split("\t")[2] for line in lines})
+    whose = classes_of_functions(program, table, sources, GLOBALS.read_text())
+    for_scripts = {address for address, n in names_table.read_table(names_table.TABLE.read_text()).items() if n.kind == "game" and ": the function that " not in n.evidence}
+    whose = {address: name for address, name in whose.items() if address not in for_scripts}  # what they receive first is where to leave the answer
+    lines, left = joins(table, whose, before) if join else lines_by_hand(table, whose, before)
+    now = BY_HAND.read_text()
+    while True:
+        by_hand = now + "".join(f"{line}\n" for line in lines) if join else with_lines(
+            now, sorted({*(line for line in now.splitlines() if line.startswith("class\t")), *lines}, key=lambda line: line.split("\t")[2]))
+        with tempfile.TemporaryDirectory() as folder:  # nothing is written before all is known to be right
+            (trial := Path(folder) / BY_HAND.name).write_text(by_hand)
+            after = compute(trial, Rodata.from_elf(elf.read_bytes()))
+        if not join or not (wrong := changed_by(lines, before, after)):
+            break
+        lines = [line for line in lines if line not in wrong]
+        left += [f"{before.parameters[int(line.split(chr(9))[2][:8], 16), 0]}: with it a field is lost in {after.parameters[int(line.split(chr(9))[1][:8], 16), 0]}" for line in wrong]
+    if join:
+        one_of = lambda line, at: before.parameters[int(line.split("\t")[at][:8], 16), 0]  # noqa: E731
+        changes = renamed(before, after, {one_of(line, 1) for line in lines}, {one_of(line, at) for line in lines for at in (1, 2)})
+    else:
+        changes = renamed(before, after, {line.split("\t")[2] for line in lines})
     BY_HAND.write_text(by_hand)
     TYPES.write_text(write_table(after))
     for path in [*paths, GLOBALS]:
@@ -389,12 +472,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     what.add_argument("--check", action="store_true")
     what.add_argument("--write", action="store_true")
     what.add_argument("--structs", action="store_true", help="gives each class its struct: config/types_by_hand.tsv, config/types.tsv, the headers and the sources")
+    what.add_argument("--join", action="store_true", help="joins the other structs that the functions of each class receive to the one of the class")
     parser.add_argument("--table", type=Path, default=TABLE)
     parser.add_argument("--elf", type=Path, default=Path("extracted/EBOOT.elf"))
     parser.add_argument("--functions", type=Path, default=Path("recomp/analysis/functions.tsv"))
     args = parser.parse_args(argv)
-    if args.structs:  # pragma: no cover
-        print("\n".join(name_structs(load_program(args.elf, args.functions), read_table(args.table.read_text()), args.elf)))
+    if args.structs or args.join:  # pragma: no cover
+        print("\n".join(name_structs(load_program(args.elf, args.functions), read_table(args.table.read_text()), args.elf, args.join)))
         return 0
     now = read_table(args.table.read_text()) if args.table.is_file() else {}
     right = {table: c for table, c in now.items() if c.kind != "game"} | of_the_game(load_program(args.elf, args.functions))

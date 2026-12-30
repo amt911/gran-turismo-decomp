@@ -30,12 +30,12 @@ namespace {
 
 } // namespace
 
-// Scans the four entries func_08955300(owner, index) returns (index 0..3) for the first whose float at +0x90 is not 0
+// Scans the four entries get_indexed_state_member(owner, index) returns (index 0..3) for the first whose float at +0x90 is not 0
 // (f20 is held at 0 during the scan and restored at the end); answers 1 when one is found, 0 otherwise. a0 = owner.
-GT_FUNCTION(0x0895C0C8u, func_0895C0C8, Word, (Game &game, Ptr<Car> owner)) {
+GT_FUNCTION(0x0895C0C8u, has_any_wheel_value, Word, (Game &game, Ptr<Car> owner)) {
     GT_FRAME(0x20u);
     for (u32 index = 0u; index != 4u; ++index) {
-        const Ptr<Object_0895C0C8_entry> entry = func_08955300(game, owner, index);
+        const Ptr<Object_0895C0C8_entry> entry = get_indexed_state_member(game, owner, index);
         const float value = entry->f90;
         if (!(value == 0.0f)) return 1u;
     }
@@ -72,25 +72,25 @@ GT_FUNCTION(0x08A63A6Cu, hThread_destroy, Word, (Game &game, Ptr<hThread> self))
 
 // Feeds the motion of the object (a0): its target at +0x10 receives +0x1C * +0x20 and +0x1C * +0x24 (0x08AE0520,
 // 0x08AE0620), the hook at 0x08CDFA84 gets 0.25 * +0x14, then tail-jumps to 0x08AE06B8(target, f12 = +0x18).
-GT_FUNCTION(0x08AD56ACu, func_08AD56AC, Void, (Game &game, Ptr<Object_08AD56AC> self)) {
+GT_FUNCTION(0x08AD56ACu, apply_sound_settings, Void, (Game &game, Ptr<Object_08AD56AC> self)) {
     GT_FRAME(0x20u);
     const float scale = self->f1C;
     const float first = self->f20;
     const u32 target = self->f10;
-    func_08AE0520(game, target, ordered_mul(scale, first));
-    func_08AE0620(game, target, ordered_mul(scale, self->f24));
+    set_sound_parameter_from_float(game, target, ordered_mul(scale, first));
+    set_sound_gain_from_float(game, target, ordered_mul(scale, self->f24));
     const u32 hook = methods_08CDFA84[0u];
     const float amount = self->f14;
     low_word_before(game, 0x08CE0000u);
     call_address(game, hook, {target}, {ordered_mul(amount, 0.25f)});
     const float last_value = self->f18;
     frame.close();
-    return func_08AE06B8(game, target, last_value);
+    return set_sound_setting_from_float(game, target, last_value);
 }
 
 // Under the lock at 0x08D47468, finds the first object of the list at 0x08D47460 whose virtual +0x1C accepts `value`
 // (a0) and answers what its virtual +0x28 gives, or 0 when none does.
-GT_FUNCTION(0x08B11258u, func_08B11258, DoubleWord, (Game &game, u32 value)) {
+GT_FUNCTION(0x08B11258u, get_value_from_accepting_entry, DoubleWord, (Game &game, u32 value)) {
     GT_FRAME(0x20u);
     RecursiveLock_acquire(game, &g_08D47468);
     u32 found = 0u;

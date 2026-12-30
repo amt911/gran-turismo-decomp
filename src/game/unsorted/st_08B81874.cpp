@@ -53,17 +53,17 @@ static u32 forward_answer_429(Game &game, u32 self, u32 holder, u32 value, u32 m
 
 // Applies the table step picked by the low two bits of `exponent` to `value`, then combines it with the chain of squared nodes at
 // context + 0x48 (nodes made on demand) for each set bit of exponent >> 2. Returns the value.
-GT_FUNCTION(0x08B81874u, func_08B81874, Word, (Game &game, Ptr<Object_08B35E30> context, Ptr<Object_08B81630_1> value, u32 exponent)) {
+GT_FUNCTION(0x08B81874u, multiply_by_power_of_five, Word, (Game &game, Ptr<Object_08B35E30> context, Ptr<Object_08B81630_1> value, u32 exponent)) {
     GT_FRAME(0x20u);
     const u32 low_bits = exponent & 3u;
     if (low_bits != 0u) {
-        value = func_08B81378(game, context, pointer_cast<Object_08B81378_1>(value), word(game, data_08C97708 + low_bits * 4u - 4u), 0u);
+        value = multiply_add_big_integer(game, context, pointer_cast<Object_08B81378_1>(value), word(game, data_08C97708 + low_bits * 4u - 4u), 0u);
     }
     s32 rest = signed_of(exponent) >> 2;
     if (rest != 0) {
         Ptr<Object_08B81630_1> node = context->f48;
         if (node == 0u) {
-            node = func_08B815FC(game, context, 0x271u);
+            node = create_big_integer(game, context, 0x271u);
             context->f48 = node;
             node->f0 = 0u;
         }
@@ -71,14 +71,14 @@ GT_FUNCTION(0x08B81874u, func_08B81874, Word, (Game &game, Ptr<Object_08B35E30> 
             const bool bit = (rest & 1) != 0;
             rest >>= 1;
             if (bit) {
-                const Ptr<Object_08B81630_1> combined = func_08B81630(game, context, value, node);
-                func_08B82318(game, context, pointer_cast<Object_08B82318_1>(value));
+                const Ptr<Object_08B81630_1> combined = multiply_big_integers(game, context, value, node);
+                free_block_2(game, context, pointer_cast<Object_08B82318_1>(value));
                 value = combined;
             }
             if (rest == 0) break;
             Ptr<Object_08B81630_1> next = node->f0;
             if (next == 0u) {
-                next = func_08B81630(game, context, node, node);
+                next = multiply_big_integers(game, context, node, node);
                 node->f0 = next;
                 next->f0 = 0u;
             }
@@ -90,12 +90,12 @@ GT_FUNCTION(0x08B81874u, func_08B81874, Word, (Game &game, Ptr<Object_08B35E30> 
 
 // Unpacks the two objects with 0x08B81D9C, scales their exponent difference (+0x10 words and the unpacked ones) to bit 20, shifts
 // the smaller one's high word by it and hands both pairs to 0x08B71720. Returns its 64-bit result.
-GT_FUNCTION(0x08B820E0u, func_08B820E0, DoubleWord, (Game &game, Ptr<Object_08B81630_1> first, Ptr<Object_08B81630_1> second)) {
+GT_FUNCTION(0x08B820E0u, divide_big_integers_as_double, DoubleWord, (Game &game, Ptr<Object_08B81630_1> first, Ptr<Object_08B81630_1> second)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const u64 first_pair = func_08B81D9C(game, first, &local_0);
-    const u64 second_pair = func_08B81D9C(game, second, &local_4);
+    const u64 first_pair = convert_big_integer_to_double(game, first, &local_0);
+    const u64 second_pair = convert_big_integer_to_double(game, second, &local_4);
     const u32 first_low = static_cast<u32>(first_pair);
     u32 first_high = static_cast<u32>(first_pair >> 32);
     const u32 second_low = static_cast<u32>(second_pair);
@@ -108,11 +108,11 @@ GT_FUNCTION(0x08B820E0u, func_08B820E0, DoubleWord, (Game &game, Ptr<Object_08B8
     } else {
         second_high -= adjustment;
     }
-    return func_08B71720(game, first_low, first_high, second_low, second_high);
+    return divide_doubles(game, first_low, first_high, second_low, second_high);
 }
 
 // Returns the word at +0x1C of entry `index` (64-byte entries, 8 of them) of the table at 0x08D73CD4, or 0x80440005 out of range.
-GT_FUNCTION(0x08B82B28u, func_08B82B28, Word, (Game &game, u32 index)) {
+GT_FUNCTION(0x08B82B28u, is_channel_playing, Word, (Game &game, u32 index)) {
     if (index >= 8u) {
         return 0x80440005u;
     }
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08B82B28u, func_08B82B28, Word, (Game &game, u32 index)) {
 
 // One-time start of the sound library with the given grain: initialises the Sas core, then (only if the init word is already set)
 // resets its 32 voices, and sets the word. Returns 0, the init error, or 0x80420101 when already started.
-GT_FUNCTION(0x08B83CE8u, func_08B83CE8, Word, (Game &game, u32 grain)) {
+GT_FUNCTION(0x08B83CE8u, initialize_sas, Word, (Game &game, u32 grain)) {
     u32 result = 0u;
     constexpr Ptr<u32> started = &g_08D740F8;
     constexpr u32 core = data_08D74100;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B83CE8u, func_08B83CE8, Word, (Game &game, u32 grain)) {
 }
 
 // When the sound library is started and voice < 32, calls platform::sas_set_pause with the voice's bit and the second argument.
-GT_FUNCTION(0x08B83E60u, func_08B83E60, Void, (Game &game, u32 voice, u32 setting)) {
+GT_FUNCTION(0x08B83E60u, set_voice_pause, Void, (Game &game, u32 voice, u32 setting)) {
     const u32 started = g_08D740F8;
     GT_FRAME(0x10u);
     if (started == 0u) {
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08B83E60u, func_08B83E60, Void, (Game &game, u32 voice, u32 settin
 }
 
 // When the sound library is started, passes the value to platform::sas_get_envelope_height for the Sas core.
-GT_FUNCTION(0x08B842ACu, func_08B842AC, Word, (Game &game, u32 value)) {
+GT_FUNCTION(0x08B842ACu, get_envelope_height, Word, (Game &game, u32 value)) {
     const u32 started = g_08D740F8;
     GT_FRAME(0x10u);
     if (started != 0u) return platform::sas_get_envelope_height(game, data_08D74100, value);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08B842ACu, func_08B842AC, Word, (Game &game, u32 value)) {
 }
 
 // Clears the sound library's started word. Returns 0, or 0x80420100 when the word was not 1.
-GT_FUNCTION(0x08B84698u, func_08B84698, Void, (Game &game)) {
+GT_FUNCTION(0x08B84698u, mark_sas_stopped, Void, (Game &game)) {
     constexpr Ptr<u32> started = &g_08D740F8;
     if (*started != 1u) {
         return;
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08B84698u, func_08B84698, Void, (Game &game)) {
 }
 
 // Builds a holder with 0x08A9B748 from the data at 0x08CF6ED8 and stores what it holds in the holder at object + 0x14.
-GT_FUNCTION(0x08B85394u, func_08B85394, Word, (Game &game, Ptr<hAny> self)) {
+GT_FUNCTION(0x08B85394u, hAny_reset_member_to_default, Word, (Game &game, Ptr<hAny> self)) {
     const Ptr<u32> member = address_of(self->f14);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local, 0u);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08B85948u, hString_set_item, Word, (Game &game, Ptr<hString> self,
 }
 
 // Makes a string from the bytes in [begin, end) and returns its characters; an empty range gives the shared empty string.
-GT_FUNCTION(0x08B85E00u, func_08B85E00, Word, (Game &game, Ptr<u8> begin, u32 end)) {
+GT_FUNCTION(0x08B85E00u, create_chars_from_range, Word, (Game &game, Ptr<u8> begin, u32 end)) {
     GT_FRAME(0x20u);
     Ptr<Object_0880D054_2> chars = pointer_cast<Object_0880D054_2>(&g_08D74FDC);
     if (begin != end) {

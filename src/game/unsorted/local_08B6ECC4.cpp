@@ -26,7 +26,7 @@ inline float multiply_float(float left, float right) {
 // x * 2^n for the float value and integer shift: zero, infinities and NaNs come back (doubled for the last two), a subnormal is
 // scaled up by 2^25 first, the exponent field is rewritten when the result is normal, a result below the smallest normal is built
 // by scaling the exponent (+ 25) and a huge or tiny one goes through 0x08B6EE30 with a constant.
-GT_FUNCTION(0x08B6ECC4u, func_08B6ECC4, Float, (Game &game, u32 shift, float value)) {
+GT_FUNCTION(0x08B6ECC4u, scale_by_power_of_two, Float, (Game &game, u32 shift, float value)) {
     GT_FRAME(0x20u);
     float x = value;
     const s32 n = static_cast<s32>(shift);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B6ECC4u, func_08B6ECC4, Float, (Game &game, u32 shift, float val
     } else {
         constant = g_08CB65C4;
     }
-    const float adjusted = func_08B6EE30(game, constant, x);
+    const float adjusted = copy_sign_float(game, constant, x);
     return multiply_float(adjusted, constant);
 }
 

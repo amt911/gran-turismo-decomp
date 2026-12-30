@@ -67,9 +67,9 @@ using namespace st_0883A3DC;
 
 // Fills a table of 8-byte pairs with 0x08930338 and returns the pair of entry `index` (a3): the one at +0 for selector
 // (a2) 0, the one at +0x18 for selector 1 or 2; -1 / -1 for any other selector or when the call fails.
-GT_FUNCTION(0x0883A3DCu, func_0883A3DC, DoubleWord, (Game &game, u32 name_low, u32 name_high, s32 selector, u32 index)) {
+GT_FUNCTION(0x0883A3DCu, get_race_id_pair, DoubleWord, (Game &game, u32 name_low, u32 name_high, s32 selector, u32 index)) {
     GT_FRAME(0x60u);
-    if (func_08930338(game, name_low, name_high, frame.at(0u)) != 0u) {
+    if (load_record_by_ids(game, name_low, name_high, frame.at(0u)) != 0u) {
         const u32 entry = frame.at(0u) + index * 8u;
         if (selector == 0) {
             return pair(word(game, entry), word(game, entry + 4u));
@@ -99,7 +99,7 @@ GT_FUNCTION(0x0883EB00u, MSpecDB_getRaceLabel, Void, (Game &game, u32 object, s3
     const u32 element = list->f0;
     if (element == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, element, 0x50u, {element});
-    func_0892FFE0(game, both.v0, both.v1, &local_C, 0x80u);
+    copy_string_by_ids(game, both.v0, both.v1, &local_C, 0x80u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), &local_C, frame.at(1u));
     StringObject_make(game, &local_8, &local_4);
     const u32 made = local_8;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destina
     u32 key_high;
     if (is_instance) {
         call_virtual(game, first, 0xCu, {frame.at(8u), first});
-        const u64 key = func_08930308(game, word(game, frame.at(8u)));
+        const u64 key = find_race_code(game, word(game, frame.at(8u)));
         key_low = static_cast<u32>(key);
         key_high = static_cast<u32>(key >> 32);
         release_string_707(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(0u));
@@ -134,13 +134,13 @@ GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destina
         key_high = both.v1;
     }
     GT_LOCAL(Object_08838DA8, state, 0x10u);
-    func_08931B74(game, &state);
+    Class_08CC67A8_construct(game, &state);
     if (func_08931D70(game, &state, 0u, key_low, key_high) != 0u) {
         const u32 second = holders->f4;
         if (second == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, second, 0x3Cu, {second}).v0;
         GT_LOCAL(u32, text, 4u);
-        func_0883F508(game, &text, &state, value);
+        fill_with_random_cars(game, &text, &state, value);
         if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
         gt_core_holder_destroy(game, &text);
     }
@@ -177,17 +177,17 @@ GT_FUNCTION(0x08843F8Cu, mRaceBuildParameter_register_members, Word, (Game &game
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, made);
-    func_08B8850C(game, self, &g_08CF6F14, 0x08844338u);
-    func_08B8A004(game, self, table_08CF6F24, 0x0884340Cu);
-    func_08B87108(game, self, text_08C9C820, 0x08843978u);
-    func_08B87108(game, self, text_08C9C82C, 0x08843924u);
-    func_08B87108(game, self, text_08C9C838, 0x088438D0u);
-    func_08B87108(game, self, text_08C9C850, 0x08843BD0u);
-    func_08B878E8(game, self, text_08C9C864, 0x08843D64u, 0x08843D64u);
-    func_08B878E8(game, self, text_08C9C878, 0x08843DF4u, 0x08843838u);
-    func_08B878E8(game, self, text_08C9C890, 0x08843E7Cu, 0x088437A0u);
-    func_08B878E8(game, self, text_08C9C8A0, 0x08843F04u, 0x08843708u);
-    return func_08B878E8(game, self, text_08C9C8B4, 0x08843680u, 0x088435E8u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08844338u);
+    register_value_member_with_pair(game, self, table_08CF6F24, 0x0884340Cu);
+    register_native_method(game, self, text_08C9C820, 0x08843978u);
+    register_native_method(game, self, text_08C9C82C, 0x08843924u);
+    register_native_method(game, self, text_08C9C838, 0x088438D0u);
+    register_native_method(game, self, text_08C9C850, 0x08843BD0u);
+    register_attribute(game, self, text_08C9C864, 0x08843D64u, 0x08843D64u);
+    register_attribute(game, self, text_08C9C878, 0x08843DF4u, 0x08843838u);
+    register_attribute(game, self, text_08C9C890, 0x08843E7Cu, 0x088437A0u);
+    register_attribute(game, self, text_08C9C8A0, 0x08843F04u, 0x08843708u);
+    return register_attribute(game, self, text_08C9C8B4, 0x08843680u, 0x088435E8u);
 }
 
 // Registers (0x08843F8C) the class object held in the global at 0x08CE2C54.

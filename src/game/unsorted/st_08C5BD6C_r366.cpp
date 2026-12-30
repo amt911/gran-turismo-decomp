@@ -48,7 +48,7 @@ GT_FUNCTION(0x08C5BD6Cu, TimeGet_do_get_year, DoubleWord, (Game &game, u32, Ptr<
                                   {21u, 0x44u}, {22u, 0x48u}, {23u, 0x4Cu}, {30u, 0x50u}, {31u, 0x54u}});
     local_14 = state_argument;
     local_18 = record_argument;
-    const u32 ctype = func_08B64C80(game, address_of(ios->f6C));
+    const u32 ctype = get_entry_for_locale_id(game, address_of(ios->f6C));
     local_20 = 0u;
     local_24 = 0u;
     local_10 = 0u;

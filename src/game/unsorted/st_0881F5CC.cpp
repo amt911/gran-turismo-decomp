@@ -72,12 +72,12 @@ GT_FUNCTION(0x0881F9E4u, MCarCollection_listup, Word, (Game &game, u32 result, u
     if (holder == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881F5CC> table = func_0881B068(game, holder);
     gt_core_holder_destroy(game, &local_0);
-    return func_0881F5CC(game, table, result, first_value, second_value);
+    return list_filtered_cars(game, table, result, first_value, second_value);
 }
 
 // With at least three arguments (second argument) reads the three objects of the list (third argument) through virtuals
 // +0x3C, +0x50 (64-bit) and +0x54 (float), and hands the four words to 0x0881FB28 with the first answer as index.
-GT_FUNCTION(0x0881FCC0u, func_0881FCC0, Void, (Game &game, u32, s32 argument_count, Ptr<Object_0881FCC0_2> list)) {
+GT_FUNCTION(0x0881FCC0u, set_entry_from_arguments, Void, (Game &game, u32, s32 argument_count, Ptr<Object_0881FCC0_2> list)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0881FB28_1, local_0, 0u);
     if (argument_count < 3) return;
@@ -96,12 +96,12 @@ GT_FUNCTION(0x0881FCC0u, func_0881FCC0, Void, (Game &game, u32, s32 argument_cou
     const float third = call_pointer(game, Ptr<Object_0881FCC0_object_v3>(object)->f0->f54, {object}).f0;
     local_0.f8 = bits_of(third);
     local_0.fC = index;
-    func_0881FB28(game, index, &local_0);
+    set_entry_at_index(game, index, &local_0);
 }
 
 // Registers a script class's natives: builds the class object for name 0x08C99304, adds every (name, function) pair of
 // the table 0x08C87E34 to it, and hands it to the object that the argument (this) points at.
-GT_FUNCTION(0x0881FDECu, func_0881FDEC, Void, (Game &game, Ptr<Object_088175B8> self)) {
+GT_FUNCTION(0x0881FDECu, register_module_class, Void, (Game &game, Ptr<Object_088175B8> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A69B3C, name, 0u);
     GT_LOCAL(u32, object_slot, 4u);
@@ -117,25 +117,25 @@ GT_FUNCTION(0x0881FDECu, func_0881FDEC, Void, (Game &game, Ptr<Object_088175B8> 
         do {
             const Ptr<Object_08808D54> target = holder;
             if (target == 0u) gt_core_null_object_check(game);
-            func_08B86FB0(game, target, entry->f0, entry->f4);
+            register_named_method(game, target, entry->f0, entry->f4);
             ++entry;
         } while (entry->f0 != 0u);
     }
     const Ptr<Object_08808D54> owner = self->f0;
     if (owner == 0u) gt_core_null_object_check(game);
-    func_08A7CE50(game, owner, pointer_cast<Object_08A7CE50_1>(&holder));
+    define_holder_by_name(game, owner, pointer_cast<Object_08A7CE50_1>(&holder));
     gt_core_holder_destroy(game, &holder);
 }
 
 // Script call (result, argument count, arguments: float key, start, count): finds the key's row and assigns to the result
 // an array of `count` objects made from consecutive entries of the global table, starting at the row's base plus start.
-GT_FUNCTION(0x08820404u, func_08820404, Void, (Game &game, u32 result, s32 argument_count, Ptr<Object_08820404_2> arguments)) {
+GT_FUNCTION(0x08820404u, get_row_object_array, Void, (Game &game, u32 result, s32 argument_count, Ptr<Object_08820404_2> arguments)) {
     GT_FRAME(0x40u);
     if (argument_count < 3) return;
     u32 object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const float key = call_pointer(game, Ptr<Object_08820404_object>(object)->f0->f54, {object, 0u}).f0;
-    const Ptr<Object_08820404_row> row = func_0881FC44(game, key);
+    const Ptr<Object_08820404_row> row = find_table_index_by_value(game, key);
     if (row == 0u) return;
     object = arguments->f4;
     if (object == 0u) gt_core_null_object_check(game);
@@ -168,13 +168,13 @@ GT_FUNCTION(0x08820404u, func_08820404, Void, (Game &game, u32 result, s32 argum
 
 // Like 0x08820404 (result, argument count, arguments: float key, start, count), but each element is made by 0x0884CC18
 // from a table entry and a number computed from that entry's two words.
-GT_FUNCTION(0x088205BCu, func_088205BC, Void, (Game &game, u32 result, s32 argument_count, Ptr<Object_088205BC_2> arguments)) {
+GT_FUNCTION(0x088205BCu, make_random_car_list, Void, (Game &game, u32 result, s32 argument_count, Ptr<Object_088205BC_2> arguments)) {
     GT_FRAME(0x40u);
     if (argument_count < 3) return;
     u32 object = arguments->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const float key = call_pointer(game, Ptr<Object_088205BC_object>(object)->f0->f54, {object, 0u}).f0;
-    const Ptr<Object_088205BC_row> row = func_0881FC44(game, key);
+    const Ptr<Object_088205BC_row> row = find_table_index_by_value(game, key);
     if (row == 0u) return;
     object = arguments->f4;
     if (object == 0u) gt_core_null_object_check(game);
@@ -195,8 +195,8 @@ GT_FUNCTION(0x088205BCu, func_088205BC, Void, (Game &game, u32 result, s32 argum
         u32 index = static_cast<u32>(i) + static_cast<u32>(first);
         if (signed_of(index) >= signed_of(total)) index = total - 1u;
         const Ptr<Object_088205BC_entry> entry = g_08CE2ACC + index * 16u;
-        const u32 raw = func_08930290(game, entry->f0, entry->f4);
-        const float scaled = func_08B1ECFC(game, static_cast<float>(signed_of(raw)));
+        const u32 raw = count_entries_for_database_id(game, entry->f0, entry->f4);
+        const float scaled = get_random_scaled_float(game, static_cast<float>(signed_of(raw)));
         const u32 number = static_cast<u32>(gt::trunc_word(scaled));
         const u32 slot = word(game, array + 0x14u) + static_cast<u32>(i) * 4u;
         func_0884CC18(game, &element, 0u, entry->f0, entry->f4, number);
@@ -209,17 +209,17 @@ GT_FUNCTION(0x088205BCu, func_088205BC, Void, (Game &game, u32 result, s32 argum
 
 // String "less than" of two objects: each is converted to a string (0x08A6C410, then virtual +0xC) and compared by
 // bytes, then by length. Returns 1 when the first sorts before the second.
-GT_FUNCTION(0x08821ADCu, func_08821ADC, Word, (Game &game, Ptr<u32> first_object, Ptr<u32> second_object)) {
+GT_FUNCTION(0x08821ADCu, is_string_less_than, Word, (Game &game, Ptr<u32> first_object, Ptr<u32> second_object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, first_holder, 0xCu);
     GT_LOCAL(u32, second_holder, 4u);
     GT_LOCAL(u32, first_string, 0x10u);
     GT_LOCAL(u32, second_string, 8u);
-    func_08A6C410(game, &first_holder, first_object);
+    convert_to_string(game, &first_holder, first_object);
     u32 value = first_holder;
     if (value == 0u) gt_core_null_object_check(game);
     call_virtual(game, value, 0xCu, {address_of(first_string), value});
-    func_08A6C410(game, &second_holder, second_object);
+    convert_to_string(game, &second_holder, second_object);
     value = second_holder;
     if (value == 0u) gt_core_null_object_check(game);
     call_virtual(game, value, 0xCu, {address_of(second_string), value});
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08821ADCu, func_08821ADC, Word, (Game &game, Ptr<u32> first_object
 
 // Builds two script objects (names 0x08C99708 and 0x08C99730), attaches the second to the first, gives the first to the
 // object that the argument (this) points at, and keeps it in the global 0x08CE2B1C.
-GT_FUNCTION(0x0882222Cu, func_0882222C, Void, (Game &game, Ptr<Object_0882222C> self)) {
+GT_FUNCTION(0x0882222Cu, register_structure_with_float, Void, (Game &game, Ptr<Object_0882222C> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08A69B3C, name, 0u);
     GT_LOCAL(u32, child_slot, 4u);
@@ -263,17 +263,17 @@ GT_FUNCTION(0x0882222Cu, func_0882222C, Void, (Game &game, Ptr<Object_0882222C> 
     Symbol_from_text(game, &child_name, text_08C99728);
     const Ptr<stFloat> child = allocate_memory(game, 0x38u, 4u);
     Symbol_from_text(game, &name, text_08C99730);
-    func_08A52660(game, pointer_cast<Object_08A52660>(child), address_of(name));
+    stType_construct_5(game, pointer_cast<Object_08A52660>(child), address_of(name));
     Symbol_release(game, &name.f0);
     child->f0 = methods_08CB8110;
     child_slot = child;
     Holder_copy_6(game, address_of(child_holder), address_of(child_slot));
-    func_08A535A4(game, list, &child_name.f0, &child_holder, 4u, 0u);
+    define_member(game, list, &child_name.f0, &child_holder, 4u, 0u);
     gt_core_holder_destroy(game, &child_holder);
     Symbol_release(game, &child_name.f0);
     const Ptr<Object_08808D54> owner = self->f0;
     if (owner == 0u) gt_core_null_object_check(game);
-    func_08A7CE50(game, owner, pointer_cast<Object_08A7CE50_1>(&list_holder));
+    define_holder_by_name(game, owner, pointer_cast<Object_08A7CE50_1>(&list_holder));
     g_08CE2B1C = list_holder;
     gt_core_holder_destroy(game, &list_holder);
 }

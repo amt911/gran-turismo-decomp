@@ -276,7 +276,7 @@ void load_colours(Game &game, u32 stack, u32 self, u32 data) {
     const u32 list = checked(game, word(game, list_at));
     const s32 count = static_cast<s32>(call_virtual(game, list, 0x7Cu, {list}).v0);
     const u32 vector = self + 0x23Cu;
-    func_08B893E8(game, vector, static_cast<u32>(count));
+    reserve_elements_3(game, vector, static_cast<u32>(count));
     func_08B895E0(game, vector, word(game, vector), word(game, vector + 4u));
     if (count <= 0) return;
     for (s32 n = 0; n != count; ++n) {
@@ -300,7 +300,7 @@ void load_colours(Game &game, u32 stack, u32 self, u32 data) {
 void load_title(Game &game, u32 stack, u32 self, u32 data) {
     const u32 holder = checked(game, word(game, data + 0xCu));
     call_virtual(game, holder, 0xCu, {stack + 0xCu, holder});
-    func_0880DE48(game, self, word(game, stack + 0xCu));
+    set_map_transform_matrix(game, self, word(game, stack + 0xCu));
     const u32 chars = word(game, stack + 0xCu);
     const u32 body = chars - 12u;
     if (body != &g_08D74FD0) {
@@ -310,7 +310,7 @@ void load_title(Game &game, u32 stack, u32 self, u32 data) {
 }
 // Four limits from descriptor +0x10, each scaled and capped at 99999999.
 void load_limits(Game &game, u32 stack, u32 self, u32 data) {
-    const u32 language = func_08ABDC28(game);
+    const u32 language = get_game_region_code(game);
     const bool differs = static_cast<u32>(gt_libc_strcmp(game, language, text_08C98C18)) != 0u;
     const u32 factor = differs ? 1u : 0x64u;
     const u32 list_at = data + 0x10u;
@@ -340,7 +340,7 @@ void reset_state(Game &game, u32 stack, u32 self, u32 root) {
         const u32 widget = word(game, widgets);
         put(game, widgets + 0x1E8u, 0x481907FFu);
         put_float(game, stack + 0x190u, static_cast<float>(static_cast<s32>(n << 4)));
-        func_0896A9C4(game, widget, 0u, stack + 0x190u, 0u, 0u);
+        set_bounds_2(game, widget, 0u, stack + 0x190u, 0u, 0u);
         put(game, pairs, 0u);
         put(game, pairs + 4u, 0u);
     }
@@ -354,7 +354,7 @@ void reset_state(Game &game, u32 stack, u32 self, u32 root) {
 
 // The screen's setup: self = screen object, mode (5 and up loads four limits), data = descriptor. Clears two pointer tables, looks
 // every widget up by name, fills two vectors from the descriptor's lists, sets its title and resets the state.
-GT_FUNCTION(0x08813284u, func_08813284, Void, (Game &game, Ptr<Object_0880DE48> self, u32 mode, Ptr<Object_08813284_2> data)) {
+GT_FUNCTION(0x08813284u, set_up_screen_widgets, Void, (Game &game, Ptr<Object_0880DE48> self, u32 mode, Ptr<Object_08813284_2> data)) {
     GT_FRAME(0x230u);
     const u32 stack = frame.at(0u);
     for (u32 n = 0u; n != 0x57u; ++n) self->f24[n] = 0u;
@@ -370,7 +370,7 @@ GT_FUNCTION(0x08813284u, func_08813284, Void, (Game &game, Ptr<Object_0880DE48> 
     for (u32 n = 0u; n != 4u; ++n) {
         const Ptr<Object_08813284_root> widget = self->f24[n + 35u];
         const Ptr<Object_08813284_child> child = find(game, stack, widget, text_08C98C00, 0x34u);
-        func_08A0F114(game, child->f90);
+        mActor_reset(game, child->f90);
     }
     find_into(game, stack, root, text_08C98C08, 0x30u, self + 0x160u);
 

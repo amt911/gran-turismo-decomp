@@ -16,22 +16,22 @@ using namespace structured;
 namespace {
 
 u32 standard_error(Game &game) {
-    return word(game, func_08B796C4(game) + 0xCu);
+    return word(game, libc_reent(game) + 0xCu);
 }
 void write_error_text(Game &game, u32 text, u32 count) {
     const u32 stream = standard_error(game);
-    func_08B79618(game, text, 1u, count, stream);
+    write_stream_blocks(game, text, 1u, count, stream);
 }
 void write_error_string(Game &game, u32 text) {
     const u32 stream = standard_error(game);
-    func_08B78808(game, text, stream);
+    write_string_to_stream_2(game, text, stream);
 }
 
 } // namespace
 
 // The terminate handler: prints the demangled name of the exception being thrown (or that there is none, or that it was
 // entered twice) to stderr and aborts. No arguments. The guard byte at 0x08D72BA8 marks that it has been entered.
-GT_FUNCTION(0x08B65A7Cu, func_08B65A7C, Word, (Game &game)) {
+GT_FUNCTION(0x08B65A7Cu, report_exception_and_abort, Word, (Game &game)) {
     constexpr u32 kTerminateCalled = &g_08D72BA8;
     GT_FRAME(0x20u);
     const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08B65A7Cu, func_08B65A7C, Word, (Game &game)) {
     bool recursive = u8_at(game, kTerminateCalled) != 0u;
     if (!recursive) {
         put8(game, kTerminateCalled, 1u);
-        const Ptr<Object_08B65C84_result> thrown = func_08B65C84(game);  // __cxa_current_exception_type
+        const Ptr<Object_08B65C84_result> thrown = get_current_exception_type(game);  // __cxa_current_exception_type
         if (thrown != 0u) {
             const u32 name = thrown->f4;  // type_info's __type_name
             GT_LOCAL(u32, status, 0u);

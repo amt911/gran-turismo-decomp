@@ -37,7 +37,7 @@ GT_FUNCTION(0x088F8BACu, func_088F8BAC, Word, (Game &game, Ptr<Object_08865F04_2
 
 // Collects into the array `out` (at most `limit`) the objects of the four slots of self that accept `subject` (virtual
 // +0x28); returns how many. A set bit of the mask at self + 0x2C skips a slot.
-GT_FUNCTION(0x088F8EE8u, func_088F8EE8, Word, (Game &game, u32 self, u32 subject, u32 value, u32 max_count)) {
+GT_FUNCTION(0x088F8EE8u, collect_accepting_objects, Word, (Game &game, u32 self, u32 subject, u32 value, u32 max_count)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
@@ -64,7 +64,7 @@ GT_FUNCTION(0x088F8EE8u, func_088F8EE8, Word, (Game &game, u32 self, u32 subject
 }
 
 // Copies the two words at `from` (any alignment) to self + 0x24 and self + 0x28, one after the other; v0 = from + 8.
-GT_FUNCTION(0x088F9420u, func_088F9420, Word, (Game &game, Ptr<Object_088988B4> self, u32 from)) {
+GT_FUNCTION(0x088F9420u, set_selection_bytes, Word, (Game &game, Ptr<Object_088988B4> self, u32 from)) {
     const u32 first = unaligned_word(game, from);
     put_unaligned(game, self + 0x24u, first);
     const u32 second = unaligned_word(game, from + 4u);

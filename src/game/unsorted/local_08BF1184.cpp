@@ -18,10 +18,10 @@ u32 member_function(Runtime &rt, u32 &object, u32 function, u32 adjustment) {
 
 } // namespace
 
-// func_08BF1184(self, a1, objects, a3, holder): v = holder->+0's virtual slot 0xFC (gt_core_null_object_check(0x08CA42E0) first when
+// Class_08CCE2A0_pass_value_through_members(self, a1, objects, a3, holder): v = holder->+0's virtual slot 0xFC (gt_core_null_object_check(0x08CA42E0) first when
 // that object is 0); p = the member function (self->+0x14, self->+0x18) called on objects->+0; then a tail jump to the
 // member function (self->+0x1C, self->+0x20) on p with v.
-GT_FUNCTION(0x08BF1184u, func_08BF1184, Word, (Game &game, Ptr<Object_08BF1184> self, u32, Ptr<Object_08BF1184_2> objects, u32, Ptr<Object_08BF1184_4> holder)) {
+GT_FUNCTION(0x08BF1184u, Class_08CCE2A0_pass_value_through_members, Word, (Game &game, Ptr<Object_08BF1184> self, u32, Ptr<Object_08BF1184_2> objects, u32, Ptr<Object_08BF1184_4> holder)) {
     const u32 object = holder->f0;
     GT_FRAME(0x10u);
     if (object == 0u) gt_core_null_object_check(game);

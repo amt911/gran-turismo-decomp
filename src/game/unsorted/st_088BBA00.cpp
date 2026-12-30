@@ -30,7 +30,7 @@ using namespace st_088BBA00;
 // a0 = self (sub = self[0x24], q = self[8], r = self[0x18]), f12 = target: moves sub+0x24 toward target by
 // q[0x4F4] * r[0x34] (clamped at target), stores target at sub+0x34, damps the delta into sub+4 and stores the result at
 // sub+0x24 (also returned in f0). v0 ends as self[8].
-GT_FUNCTION(0x088BC000u, func_088BC000, Word, (Game &game, Ptr<Object_088BBA00_1> self, float target)) {
+GT_FUNCTION(0x088BC000u, approach_target_value, Word, (Game &game, Ptr<Object_088BBA00_1> self, float target)) {
     const Ptr<Object_088BB57C> sub = self->f24;
     const Ptr<Object_088BC000_result> q = pointer_cast<Object_088BC000_result>(self->f4.f4);
     const Ptr<Object_088BB664_1> r = self->f18;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x088BC000u, func_088BC000, Word, (Game &game, Ptr<Object_088BBA00_1
 
 // Returns 1.0f when the float argument is at or below the float at a0+0x2C, 0.0f when it is at or above the one at
 // a0+0x30, else the linear fraction between the two bounds.
-GT_FUNCTION(0x088CF4ACu, func_088CF4AC, Float, (Game &game, Ptr<Object_088CEA34> self, float value)) {
+GT_FUNCTION(0x088CF4ACu, get_descending_ramp_fraction, Float, (Game &game, Ptr<Object_088CEA34> self, float value)) {
     const float low = self->f2C;
     if (value <= low) {
         return 1.0f;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x088CF4ACu, func_088CF4AC, Float, (Game &game, Ptr<Object_088CEA34>
 
 // Copies the 0x1CC-byte record from src to dst (unaligned-safe), resets fields when flag & 0xFF == 1, then returns
 // src + 0x088D06A4(word[src + 0x1C4], word[src + 0x1BC], flag, src + 0x1C0).
-GT_FUNCTION(0x088D06ACu, func_088D06AC, Void, (Game &game, Ptr<Object_0888C228_1> dst, u32 src, u32 flag_word)) {
+GT_FUNCTION(0x088D06ACu, load_record_from_buffer, Void, (Game &game, Ptr<Object_0888C228_1> dst, u32 src, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x10u);
     for (u32 offset = 0u; offset < 0x1C0u; offset += 0x10u) {

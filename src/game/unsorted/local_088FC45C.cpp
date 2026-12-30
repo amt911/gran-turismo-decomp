@@ -39,7 +39,7 @@ GT_FUNCTION(0x088FC45Cu, func_088FC45C, Word, (Game &game, Ptr<Object_088FC45C> 
         const Ptr<Object_088FC45C_result> info = target->f4;
         left = info;
         if (info->f2C == 0u) {
-            left = func_089064D8(game, address_of(target->f34), a, b, c, target + 0x6Cu, target->f30);
+            left = submit_record_parts(game, address_of(target->f34), a, b, c, target + 0x6Cu, target->f30);
             if (left != 0u) {
                 const Ptr<Object_088FC45C_receiver> receiver = g_08CFFAAC;
                 const u32 block = word(game, result + 4u);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x088FC45Cu, func_088FC45C, Word, (Game &game, Ptr<Object_088FC45C> 
 
 // Picks the pair of record indices (bytes +9 and +0x19) of the object for the value at +0x2C (at least 200),
 // from its +0x28 records of 16 bytes at +0x24, then applies the changes pending in the two 16-byte entries at +4.
-GT_FUNCTION(0x08AD8094u, func_08AD8094, Word, (Game &game, Ptr<Object_08AD7E28> self)) {
+GT_FUNCTION(0x08AD8094u, update_active_record_pair, Word, (Game &game, Ptr<Object_08AD7E28> self)) {
     GT_FRAME(0x20u);
     s32 level = self->f2C;
     const s32 count = self->f28;

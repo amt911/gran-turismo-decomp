@@ -40,7 +40,7 @@ using namespace st_08B012D8;
 
 // Walks the chain of 84-byte nodes that starts at the index in list +4 (the pool is at owner +0x60): a node with byte +0x51 clear
 // is handed to 0x08B014BC after 0x08C46CB0 moves the iterator on. The index left in the cursor goes back to list +4.
-GT_FUNCTION(0x08B012D8u, func_08B012D8, Void, (Game &game, Ptr<Object_08B012D8> list, Ptr<Object_08AFD994_1> owner)) {
+GT_FUNCTION(0x08B012D8u, remove_unflagged_chain_nodes, Void, (Game &game, Ptr<Object_08B012D8> list, Ptr<Object_08AFD994_1> owner)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(u32, local_40, 0x40u);
     const s32 head = list->f4;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B012D8u, func_08B012D8, Void, (Game &game, Ptr<Object_08B012D8> 
     node = word(game, iterator + 8u);
     while (node != 0u) {
         if (u8_at(game, node + 0x51u) == 0u) {
-            func_08C46CB0(game, advanced, cursor, iterator);
+            erase_large_list_node(game, advanced, cursor, iterator);
             const u32 unused = word(game, advanced);
             const u32 next_pool = word(game, advanced + 4u);
             put(game, iterator, unused);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B012D8u, func_08B012D8, Void, (Game &game, Ptr<Object_08B012D8> 
             const u32 previous = word(game, advanced + 0xCu);
             put(game, iterator + 8u, next_node);
             put(game, iterator + 0xCu, previous);
-            func_08B014BC(game, owner, node);
+            append_to_list(game, owner, node);
         } else {
             put(game, iterator + 0xCu, node);
             const s32 next = s16_at(game, node + 0x52u);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08B012D8u, func_08B012D8, Void, (Game &game, Ptr<Object_08B012D8> 
 
 // Inserts a copy of a 0xF0-byte record into the container (appended when its slot half is -1, else written at that slot),
 // makes it the newest index, counts it and, if record bit 0x80 of +0xE2 is clear, lists its index. Returns the element.
-GT_FUNCTION(0x08B02938u, func_08B02938, Word, (Game &game, Ptr<Object_08AFD994_1> container, Ptr<Object_08B02938_1> record)) {
+GT_FUNCTION(0x08B02938u, add_record, Word, (Game &game, Ptr<Object_08AFD994_1> container, Ptr<Object_08B02938_1> record)) {
     GT_FRAME(0x90u);
     GT_LOCAL(Object_08C48120, local_60, 0x60u);
     const Ptr<Object_08C48120_1> slot_address = container + 0xCu;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B02938u, func_08B02938, Word, (Game &game, Ptr<Object_08AFD994_1
     if (slot == -1) {
         u32 end = container->f0.f4;
         if (end == container->f0.f8) {
-            func_08C48488(game, container, end, record);
+            insert_240_byte_element(game, container, end, record);
             end = container->f0.f4;
         } else {
             if (end != 0u) {
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B02938u, func_08B02938, Word, (Game &game, Ptr<Object_08AFD994_1
         put(game, frame.at(0x18u), table);
         put(game, frame.at(0x1Cu), at);
         put(game, frame.at(0x20u), 0u);
-        func_08C48120(game, &local_60, slot_address, frame.at(0x14u));
+        erase_record_list_node(game, &local_60, slot_address, frame.at(0x14u));
         for (u32 offset = 0u; offset < 0xF0u; offset += 0x10u) {
             const u32 first = word(game, record + offset);
             const u32 second = word(game, record + offset + 4u);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08B02938u, func_08B02938, Word, (Game &game, Ptr<Object_08AFD994_1
         const u32 half_index = static_cast<u32>(static_cast<s16>(index));
         put16(game, frame.at(0u), half_index);
         if (list_end == capacity_end) {
-            func_08C47EA4(game, list, list_end, frame.at(0u));
+            insert_halfword(game, list, list_end, frame.at(0u));
         } else if (list_end == 0u) {
             list->f4 = 2u;
         } else {
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08B02938u, func_08B02938, Word, (Game &game, Ptr<Object_08AFD994_1
 
 // Under the lock at object+4: the integer at +0x108 plus the float each node of the list at +0xFC reports (virtual +0x14 of
 // its item), divided by the count at +0x104; 1.0 when the count is 0.
-GT_FUNCTION(0x08B0E4B8u, func_08B0E4B8, Float, (Game &game, Ptr<Object_08B0E4B8> object)) {
+GT_FUNCTION(0x08B0E4B8u, get_list_average_ratio, Float, (Game &game, Ptr<Object_08B0E4B8> object)) {
     GT_FRAME(0x20u);
     RecursiveLock_acquire(game, address_of(object->f4));
     const float raw = object->f108;
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08B0E4B8u, func_08B0E4B8, Float, (Game &game, Ptr<Object_08B0E4B8>
 
 // Copies 0x1A8 bytes from source into the piece that 0x08B2F948 finds (key = first word of source), under the lock at
 // object+0x8FC. v0 = 0 when no piece was found, and then nothing is locked.
-GT_FUNCTION(0x08B2F950u, func_08B2F950, Void, (Game &game, Ptr<Object_08B2F44C> object, Ptr<Object_08B2F950_1> source)) {
+GT_FUNCTION(0x08B2F950u, update_entry_data, Void, (Game &game, Ptr<Object_08B2F44C> object, Ptr<Object_08B2F950_1> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B2F950_piece> piece = func_08B2F948(game, object, source->f0);
     if (piece == 0u) return;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08B2F950u, func_08B2F950, Void, (Game &game, Ptr<Object_08B2F44C> 
 // Selector 1 with value 0xFFFF: calls 0x08B32A98 and 0x08B218D4, relinks the list head at 0x08D773F0 to the block at
 // 0x08D691A4, then tail-calls 0x08B20BE0. Selector 0 with value 0xFFFF: calls 0x08B20BF8 and 0x08B218E8, then tail-calls
 // the virtual +0 of the block at 0x08D69198. Selectors 0 and 1 with another value return 0xFFFF, other selectors 1.
-GT_FUNCTION(0x08B32DA0u, func_08B32DA0, Void, (Game &game, u32 selector, u32 value)) {
+GT_FUNCTION(0x08B32DA0u, construct_or_destroy_static_objects_2, Void, (Game &game, u32 selector, u32 value)) {
     GT_FRAME(0x10u);
     if (selector > 1u) {
         return;
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08B32DA0u, func_08B32DA0, Void, (Game &game, u32 selector, u32 val
         return;
     }
     if (selector == 1u) {
-        func_08B32A98(game, &g_08D69198, &g_08D691B4);
+        Class_08CDA820_construct(game, &g_08D69198, &g_08D691B4);
         func_08B218D4(game, &g_08D691AC, g_08CE0C8C, &g_08D69198);
         const u32 old = g_08D773F0;
         g_08D773F0 = &g_08D691A4;

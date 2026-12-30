@@ -36,24 +36,24 @@ using namespace st_089C4DCC;
 
 // Tail-calls 0x089C4CD0 with a0 = 0 and a1 = 0xFFFF.
 GT_FUNCTION(0x089C4DCCu, func_089C4DCC, Word, (Game &game)) {
-    return func_089C4CD0(game, 0u, 0xFFFFu);
+    return init_static_objects(game, 0u, 0xFFFFu);
 }
 
 // Calls 0x089C4FD4, then tail-calls 0x089785BC with its result as self and a1 = -1.
-GT_FUNCTION(0x089C4FDCu, func_089C4FDC, Void, (Game &game, Ptr<Object_089C4FD4> self)) {
+GT_FUNCTION(0x089C4FDCu, clear_all_bits_2, Void, (Game &game, Ptr<Object_089C4FD4> self)) {
     u32 value;
     {
         GT_FRAME(0x10u);
         value = func_089C4FD4(game, self);
     }
-    func_089785BC(game, value, 0xFFFFFFFFu);
+    clear_bit_2(game, value, 0xFFFFFFFFu);
 }
 
 // Calls 0x089C6610 with the caller's a0-a2 and a3 = its own stack pointer; returns the call's result.
-GT_FUNCTION(0x089C6760u, func_089C6760, Word, (Game &game, Ptr<Object_089C6610> arg0, u32 arg1, Ptr<u8> arg2)) {
+GT_FUNCTION(0x089C6760u, query_items_discarding_word, Word, (Game &game, Ptr<Object_089C6610> arg0, u32 arg1, Ptr<u8> arg2)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    return func_089C6610(game, arg0, arg1, arg2, &local_0);
+    return query_items_for_key(game, arg0, arg1, arg2, &local_0);
 }
 
 // Tail-calls 0x089C7710 with the global pointer at 0x08CF4E90 as a0.
@@ -71,12 +71,12 @@ GT_FUNCTION(0x089C8674u, mRenderContextPSP_fill_class, Word, (Game &game)) {
     return mRenderContextPSP_register_members(game, g_08CF4E60);
 }
 
-GT_FUNCTION(0x089C8B14u, func_089C8B14, Word, (Game &game, Ptr<Object_089C8B14> result, u32, Ptr<Object_089C8B14_2> name)) {
+GT_FUNCTION(0x089C8B14u, load_file_as_string, Word, (Game &game, Ptr<Object_089C8B14> result, u32, Ptr<Object_089C8B14_2> name)) {
     const u32 empty_text = &g_08D74FDC;
     GT_FRAME(0xB0u);
     GT_LOCAL(u32, local_4, 4u);
     put(game, frame.at(8u), empty_text);
-    func_08B10204(game, frame.at(0x50u), name->f0, 1u);
+    request_file_with_zero_pair_2(game, frame.at(0x50u), name->f0, 1u);
     for (u32 offset = 0u; offset < 0x30u; offset += 0x10u) {
         put(game, frame.at(0x10u) + offset, word(game, frame.at(0x50u) + offset));
         put(game, frame.at(0x14u) + offset, word(game, frame.at(0x54u) + offset));
@@ -90,7 +90,7 @@ GT_FUNCTION(0x089C8B14u, func_089C8B14, Word, (Game &game, Ptr<Object_089C8B14> 
         result->f0 = empty_text;
     } else {
         const u32 found = word(game, frame.at(0x30u));
-        func_08C00AD4(game, pointer_cast<mBlob>(&local_4), found, word(game, frame.at(0x20u)), frame.at(2u));
+        create_chars_from_bytes(game, pointer_cast<mBlob>(&local_4), found, word(game, frame.at(0x20u)), frame.at(2u));
         String_assign(game, frame.at(8u), &local_4);
         release_text_778(game.rt, game.ctx, local_4, frame.at(1u));
         gt_libc_free(game, found);
@@ -122,12 +122,12 @@ GT_FUNCTION(0x089CB0C0u, mMBox_property_map, Word, (Game &game, Ptr<Object_08966
 
 // Tail-calls 0x089CBF78 with a0 = 1 and a1 = 0xFFFF.
 GT_FUNCTION(0x089CBFBCu, func_089CBFBC, Word, (Game &game)) {
-    return func_089CBF78(game, 1u, 0xFFFFu);
+    return init_or_destroy_mutex(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x089CBF78 with a0 = 0 and a1 = 0xFFFF.
 GT_FUNCTION(0x089CBFC8u, func_089CBFC8, Word, (Game &game)) {
-    return func_089CBF78(game, 0u, 0xFFFFu);
+    return init_or_destroy_mutex(game, 0u, 0xFFFFu);
 }
 
 } // namespace gt::game

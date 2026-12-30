@@ -35,16 +35,16 @@ GT_FUNCTION(0x08A64840u, Class_08CD2B38_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // Constructor-like initialiser: 0x08A644FC(self, 0x11, arg1), then vtable 0x08CD2B38 at self.
-GT_FUNCTION(0x08A64898u, func_08A64898, Void, (Game &game, Ptr<u32> self, u32 second)) {
+GT_FUNCTION(0x08A64898u, Class_08CD2B38_construct, Void, (Game &game, Ptr<u32> self, u32 second)) {
     GT_FRAME(0x10u);
-    func_08A644FC(game, pointer_cast<Object_08A644FC>(self), 0x11u, second);
+    Class_08CD2868_construct(game, pointer_cast<Object_08A644FC>(self), 0x11u, second);
     *self = methods_08CD2B38;
 }
 
 // Constructor-like initialiser: 0x08A644FC(self, 2, arg1), then vtable 0x08CD28E0 at self.
-GT_FUNCTION(0x08A64B44u, func_08A64B44, Void, (Game &game, Ptr<Object_08A64AEC> self, u32 second)) {
+GT_FUNCTION(0x08A64B44u, Class_08CD28E0_construct, Void, (Game &game, Ptr<Object_08A64AEC> self, u32 second)) {
     GT_FRAME(0x10u);
-    func_08A644FC(game, pointer_cast<Object_08A644FC>(self), 2u, second);
+    Class_08CD2868_construct(game, pointer_cast<Object_08A644FC>(self), 2u, second);
     self->f0 = methods_08CD28E0;
 }
 
@@ -101,10 +101,10 @@ GT_FUNCTION(0x08A69208u, hTextWriter_register_members, Word, (Game &game, Ptr<Ob
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, object);
-    func_08B8850C(game, self, &g_08CF6F14, 0x08A69144u);
-    func_08B8A004(game, self, table_08CF6F24, 0x08A68FF4u);
-    func_08B87108(game, self, text_08CB0434, 0x08A69420u);
-    return func_08B87108(game, self, text_08CB0440, 0x08A6933Cu);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A69144u);
+    register_value_member_with_pair(game, self, table_08CF6F24, 0x08A68FF4u);
+    register_native_method(game, self, text_08CB0434, 0x08A69420u);
+    return register_native_method(game, self, text_08CB0440, 0x08A6933Cu);
 }
 
 // Handler (a0, a1, mode=a2, holder=a3): returns 1 unless mode == 1; then fills sp+8 via 0x08A68F54, checks it and the holder's
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A6933Cu, adhoc_init_265208_writeLine, Word, (Game &game, u32, u3
     const Ptr<Object_08A6933C_table> table = object->f0;
     const u32 method = table->fC;
     call_pointer(game, method, {address_of(value), object});
-    func_08A68E00(game, handle, &value);
+    write_line(game, handle, &value);
     const u32 data = value.f0;
     const u32 header = data - 0xCu;
     if (header != &g_08D74FD0) {
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A69420u, adhoc_init_265208_writeChar, Word, (Game &game, u32, u3
     call_pointer(game, method, {address_of(value), object});
     Ptr<s8> data = value;
     if (static_cast<s32>(word(game, data - 4u)) >= 0) {
-        func_08B88FF8(game, &value);
+        String_leak_hard(game, &value);
         data = value;
     }
     func_08A68D78(game, handle, static_cast<u32>(*data));
@@ -165,9 +165,9 @@ GT_FUNCTION(0x08A69420u, adhoc_init_265208_writeChar, Word, (Game &game, u32, u3
 
 // Message handler: logs object with 0x08CFF060, releases the object's body (word at object+4 minus 0xC, not 0x08D74FD0)
 // and then calls 0x08A69528(object, 0xC) when object is not null; v0 is 0x08D70000 for a null object.
-GT_FUNCTION(0x08A69CBCu, func_08A69CBC, Void, (Game &game, Ptr<Object_08A69528> object)) {
+GT_FUNCTION(0x08A69CBCu, remove_and_free_name_entry, Void, (Game &game, Ptr<Object_08A69528> object)) {
     GT_FRAME(0x20u);
-    func_08AACD84(game, pointer_cast<Object_08AACD84>(&g_08CFF060), object);
+    erase_entry_by_name(game, pointer_cast<Object_08AACD84>(&g_08CFF060), object);
     if (object != 0u) {
         const Ptr<u8> buffer = object->f4;
         const u32 body = buffer - 0xCu;
@@ -181,11 +181,11 @@ GT_FUNCTION(0x08A69CBCu, func_08A69CBC, Void, (Game &game, Ptr<Object_08A69528> 
 
 // Moves the object's record at self+0x1C into a local slot (initially the shared empty body + 0xC) via 0x08BEEF60, releases
 // the slot's body (not 0x08D74FD0), then clears self+0x20.
-GT_FUNCTION(0x08A6AFBCu, func_08A6AFBC, Void, (Game &game, Ptr<hStringStream> self)) {
+GT_FUNCTION(0x08A6AFBCu, clear_buffer, Void, (Game &game, Ptr<hStringStream> self)) {
     GT_FRAME(0x20u);
     const u32 slot = frame.at(4u);
     put(game, slot, &g_08D74FDC);
-    func_08BEEF60(game, slot, address_of(self->f1C));
+    swap_strings(game, slot, address_of(self->f1C));
     const u32 slot_value = word(game, slot);
     const u32 body = slot_value - 0xCu;
     if (body != &g_08D74FD0) {

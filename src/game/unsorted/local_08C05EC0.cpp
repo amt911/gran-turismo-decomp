@@ -38,7 +38,7 @@ void member_call_then_release(Game &game, u32 self, u32 holder, u32 value) {
                                 ? word(game, word(game, first + next_shifted) + word(game, self + 0x24u))
                                 : word(game, self + 0x24u);
     const u32 temporary = frame.at(4u);
-    func_08BE9070(game, temporary, value);
+    get_string_value(game, temporary, value);
     call_address(game, next_target, {first + next_shifted, temporary});
     const u32 data = word(game, temporary);
     const u32 block = data - 0xCu;
@@ -54,7 +54,7 @@ void member_call_then_release(Game &game, u32 self, u32 holder, u32 value) {
 
 } // namespace
 
-GT_FUNCTION(0x08C05EC0u, func_08C05EC0, Void, (Game &game, Ptr<Object_08C04620> self, Ptr<Object_08C05EC0_1> holder, u32 value)) {
+GT_FUNCTION(0x08C05EC0u, Class_08CCF4A8_call_member_then_release, Void, (Game &game, Ptr<Object_08C04620> self, Ptr<Object_08C05EC0_1> holder, u32 value)) {
     member_call_then_release(game, self, holder, value);
 }
 

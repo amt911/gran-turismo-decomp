@@ -22,10 +22,10 @@ using namespace structured;
 
 // Constructs the object a0 over the data block a1: vtable, member at +4, and a pointer into the block when its header is
 // "FSEV" with version 0xFFFE; otherwise the block pointers are cleared.
-GT_FUNCTION(0x08AC1EACu, func_08AC1EAC, Void, (Game &game, Ptr<Object_0887D38C> object, Ptr<Object_08AC1E18_1> data)) {
+GT_FUNCTION(0x08AC1EACu, Class_08CD6530_construct_2, Void, (Game &game, Ptr<Object_0887D38C> object, Ptr<Object_08AC1E18_1> data)) {
     GT_FRAME(0x10u);
     object->f0 = pointer_cast<Object_08C3C850_vtable>(methods_08CD6530);
-    func_08AC263C(game, address_of(object->f4));
+    reset_to_empty(game, address_of(object->f4));
     object->f3C = 0u;
     const u32 flags = word(game, object + 0x3Cu);
     object->f30 = data;
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08AC1EACu, func_08AC1EAC, Void, (Game &game, Ptr<Object_0887D38C> 
 }
 
 // Calls the virtual function at slot 0xC of the object a0 with what 0x08AC26BC returns for its field +0x14.
-GT_FUNCTION(0x08AC2460u, func_08AC2460, Word, (Game &game, Ptr<Object_08AC2460> object)) {
+GT_FUNCTION(0x08AC2460u, Class_08CD65F0_call_virtual_with_field_value, Word, (Game &game, Ptr<Object_08AC2460> object)) {
     u32 method = 0u;
     u32 value = 0u;
     {
@@ -79,12 +79,12 @@ GT_FUNCTION(0x08AC2730u, func_08AC2730, Void, (Game &game, u32 self, Ptr<Object_
 
 // Copies to a2 the name of entry a1 (taken modulo the entry count) of the object a0, when the entry has flag 0x2000 and
 // the name is shorter than a3. Returns 1 when it was copied, else 0.
-GT_FUNCTION(0x08AC39B0u, func_08AC39B0, Word, (Game &game, Ptr<Object_08AC2D10> self, s32 index, Ptr<u8> out, s32 limit)) {
+GT_FUNCTION(0x08AC39B0u, get_entry_name, Word, (Game &game, Ptr<Object_08AC2D10> self, s32 index, Ptr<u8> out, s32 limit)) {
     const u32 mutex = self + 0x18Cu;
     GT_FRAME(0x180u);
     GT_LOCAL(u32, local_158, 0x158u);
     *out = 0u;
-    const s32 count = signed_of(func_08AC38AC(game, self));
+    const s32 count = signed_of(get_open_directory_entry_count(game, self));
     if (count < 0) {
         return 0u;
     }
@@ -92,11 +92,11 @@ GT_FUNCTION(0x08AC39B0u, func_08AC39B0, Word, (Game &game, Ptr<Object_08AC2D10> 
     gt_libc_page_heap_heap_lock(game, mutex);
     local_158 = 0u;
     bool copied = false;
-    if (func_08AC35F0(game, self, frame.at(0u), static_cast<u32>(index)) != 0u &&
+    if (read_directory_entry_at(game, self, frame.at(0u), static_cast<u32>(index)) != 0u &&
         (word(game, frame.at(0u)) & 0x2000u) != 0u) {
         const u32 name = frame.at(0x58u);
         if (signed_of(gt_libc_strlen(game, name)) < limit) {
-            func_08B7BB6C(game, out, name);
+            libc_strcpy(game, out, name);
             copied = true;
         }
     }
@@ -106,11 +106,11 @@ GT_FUNCTION(0x08AC39B0u, func_08AC39B0, Word, (Game &game, Ptr<Object_08AC2D10> 
 
 // Under the lock of the object a1, writes to the non-null outputs: a2 the inverted byte +0x25B4, a3 the integer +0x25E4
 // scaled to float, t0 zero. A null object goes to 0x08AB9ED0 with the same arguments.
-GT_FUNCTION(0x08AC4794u, func_08AC4794, Void, (Game &game, Ptr<u32> a0, Ptr<Object_08AB9E30> object, Ptr<u8> out_flag, Ptr<float> out_time, Ptr<u32> out_word)) {
+GT_FUNCTION(0x08AC4794u, Class_08CD66B8_get_playback_status, Void, (Game &game, Ptr<u32> a0, Ptr<Object_08AB9E30> object, Ptr<u8> out_flag, Ptr<float> out_time, Ptr<u32> out_word)) {
     const Ptr<Object_08ACD404_1> mutex = object + 8u;
     if (object == 0u) {
         { GT_FRAME(0x20u); }
-        func_08AB9ED0(game, pointer_cast<Object_08AB9E30>(a0), object, out_flag, pointer_cast<u32>(out_time), out_word);
+        Class_08CD5FB8_clear_optional_outputs(game, pointer_cast<Object_08AB9E30>(a0), object, out_flag, pointer_cast<u32>(out_time), out_word);
         return;
     }
     {
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08AC4794u, func_08AC4794, Void, (Game &game, Ptr<u32> a0, Ptr<Obje
 
 // Under the lock of the object a0, sets the rate +0x25AC of a running fade to 1 / f12 (64 for very short times), or clears
 // the fade when its level +0x25A0 is not positive or the byte +0x25B1 is set.
-GT_FUNCTION(0x08AC4ED4u, func_08AC4ED4, Void, (Game &game, Ptr<Object_08AC4ED4> object, float duration)) {
+GT_FUNCTION(0x08AC4ED4u, start_fade_out, Void, (Game &game, Ptr<Object_08AC4ED4> object, float duration)) {
     const u32 mutex = object + 8u;
     {
         GT_FRAME(0x20u);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08AC4ED4u, func_08AC4ED4, Void, (Game &game, Ptr<Object_08AC4ED4> 
 
 // Takes an object from the pool at 0x08CFFCF4 and sets it up with owner a0, name a1, flag byte flag_word, time f12 and the value
 // f13. Returns the object, or 0 when there is no name or no object.
-GT_FUNCTION(0x08AC683Cu, func_08AC683C, Word, (Game &game, Ptr<u32> owner, Ptr<u8> name, u32 flag_word, float duration, float value)) {
+GT_FUNCTION(0x08AC683Cu, Class_08CD66B8_start_player_from_pool, Word, (Game &game, Ptr<u32> owner, Ptr<u8> name, u32 flag_word, float duration, float value)) {
     const u32 flag = flag_word & 0xFFu;
     constexpr u32 mutex = pointer_cast<Object_08ACD404_1>(&g_08CFFCCC);
     constexpr Ptr<Object_08AD6334> pool = &g_08CFFCF4;
@@ -172,8 +172,8 @@ GT_FUNCTION(0x08AC683Cu, func_08AC683C, Word, (Game &game, Ptr<u32> owner, Ptr<u
     gt_libc_page_heap_heap_lock(game, mutex);
     const u32 available = pool->f18;
     if (available != 0u) {
-        object = func_08B2B7D8(game, pool);
-        if (object != 0u) func_08AC6658(game, object);
+        object = pop_free_node(game, pool);
+        if (object != 0u) initialize_player_state(game, object);
     }
     gt_libc_page_heap_heap_unlock(game, mutex);
     if (object == 0u) {
@@ -181,16 +181,16 @@ GT_FUNCTION(0x08AC683Cu, func_08AC683C, Word, (Game &game, Ptr<u32> owner, Ptr<u
     }
     object->f0 = owner;
     libc_strncpy(game, object + 0x5Cu, name, 0x3FFu);
-    func_08AC4E60(game, object, duration);
+    start_fade_in(game, object, duration);
     object->f2598 = value;
     object->f25B0 = flag;
-    func_08AC67B0(game, object);
+    start_thread_3(game, object);
     return object;
 }
 
 // Under the lock of the object a0, reads three words for its handle +0x2C into the outputs a1, a2 and a3. Returns 1 on
 // success; on failure sets the byte +0x28 and returns 0.
-GT_FUNCTION(0x08AC7384u, func_08AC7384, Word, (Game &game, Ptr<Object_08AC6FE0> object, Ptr<Object_08AC7384_1> out_first, Ptr<Object_08AC7384_2> out_second, Ptr<Object_08AC7384_3> out_third)) {
+GT_FUNCTION(0x08AC7384u, get_stream_data_info, Word, (Game &game, Ptr<Object_08AC6FE0> object, Ptr<Object_08AC7384_1> out_first, Ptr<Object_08AC7384_2> out_second, Ptr<Object_08AC7384_3> out_third)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08AC7384u, func_08AC7384, Word, (Game &game, Ptr<Object_08AC6FE0> 
 
 // Under the lock of the object a0, calls platform::atrac_decode_data on its handle +0x2C with a1 and a2. Returns 0 on success (byte +0x29
 // gets the flag), 1 for two specific error codes (*a2 cleared), 2 for any other error (byte +0x28 set).
-GT_FUNCTION(0x08AC7548u, func_08AC7548, Word, (Game &game, Ptr<Object_08AC6FE0> object, Ptr<u8> buffer, Ptr<u32> destination)) {
+GT_FUNCTION(0x08AC7548u, decode_atrac_data, Word, (Game &game, Ptr<Object_08AC6FE0> object, Ptr<u8> buffer, Ptr<u32> destination)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     gt_libc_page_heap_heap_lock(game, object);
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08AC7548u, func_08AC7548, Word, (Game &game, Ptr<Object_08AC6FE0> 
 }
 
 // Under the lock of the object a0, stores the byte flag_word at +0x565 when the float +0x560 is zero.
-GT_FUNCTION(0x08AC766Cu, func_08AC766C, Word, (Game &game, Ptr<Object_08AC766C> object, u32 flag_word)) {
+GT_FUNCTION(0x08AC766Cu, set_flag_unless_fading_out_2, Word, (Game &game, Ptr<Object_08AC766C> object, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08ACD404_1> mutex = address_of(object->f8);
     {
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08AC766Cu, func_08AC766C, Word, (Game &game, Ptr<Object_08AC766C> 
 
 // Under the lock of the object a0, sets the rate +0x560 of a running fade to 1 / f12 (64 for very short times), or clears
 // the fade when its level +0x558 is not positive or the byte +0x565 is set.
-GT_FUNCTION(0x08AC76E8u, func_08AC76E8, Void, (Game &game, Ptr<Object_08AC766C> object, float duration)) {
+GT_FUNCTION(0x08AC76E8u, start_fade_out_2, Void, (Game &game, Ptr<Object_08AC766C> object, float duration)) {
     const Ptr<Object_08ACD404_1> mutex = address_of(object->f8);
     {
         GT_FRAME(0x20u);
@@ -270,7 +270,7 @@ GT_FUNCTION(0x08AC76E8u, func_08AC76E8, Void, (Game &game, Ptr<Object_08AC766C> 
             put(game, object + 0x558u, 0u);
             put(game, object + 0x55Cu, 0u);
             put(game, object + 0x560u, 0u);
-            func_08AC766C(game, object, 0u);
+            set_flag_unless_fading_out_2(game, object, 0u);
         }
     }
     RecursiveLock_release(game, mutex);
@@ -278,7 +278,7 @@ GT_FUNCTION(0x08AC76E8u, func_08AC76E8, Void, (Game &game, Ptr<Object_08AC766C> 
 
 // Under the lock of the object a0, advances the position +0x5A8 by a1; on reaching the end +0x5B4 it counts a loop at
 // +0x5B8 and takes off the end plus the word +0x5B0.
-GT_FUNCTION(0x08AC793Cu, func_08AC793C, Void, (Game &game, Ptr<Object_08AC6F3C> object, u32 amount)) {
+GT_FUNCTION(0x08AC793Cu, advance_looping_position, Void, (Game &game, Ptr<Object_08AC6F3C> object, u32 amount)) {
     const Ptr<Object_08ACD404_1> mutex = address_of(object->f8);
     {
         GT_FRAME(0x10u);

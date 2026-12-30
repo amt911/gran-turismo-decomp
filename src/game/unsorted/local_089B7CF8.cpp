@@ -32,7 +32,7 @@ bool walk_flagged_nodes(Game &game, u32 object, u32 argument_value, u32 bytes, s
             if (index == marked_index && u8_at(game, address) != 0u) marked = true;
             const u32 value = u8_at(game, address);
             ++index;
-            func_08968850(game, node, value);
+            mWidget_set_insensitive(game, node, value);
         }
         node = func_08968A38(game, node);
         if (!(static_cast<s32>(index) < steps)) {
@@ -48,10 +48,10 @@ bool walk_flagged_nodes(Game &game, u32 object, u32 argument_value, u32 bytes, s
 
 } // namespace
 
-GT_FUNCTION(0x089B7CF8u, func_089B7CF8, Void, (Game &game, Ptr<Object_089B7CF8> object, u32 request, u32 bytes, u32 limit)) {
+GT_FUNCTION(0x089B7CF8u, select_index_from_node_walk, Void, (Game &game, Ptr<Object_089B7CF8> object, u32 request, u32 bytes, u32 limit)) {
     u32 tail_object = 0u;
     u32 tail_argument = 0u;
-    if (walk_flagged_nodes(game, object, request, bytes, limit, tail_object, tail_argument)) func_089B7C80(game, tail_object, tail_argument, 0u);
+    if (walk_flagged_nodes(game, object, request, bytes, limit, tail_object, tail_argument)) set_index_and_notify(game, tail_object, tail_argument, 0u);
 }
 
 } // namespace gt::game

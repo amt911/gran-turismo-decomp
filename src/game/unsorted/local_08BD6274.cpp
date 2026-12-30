@@ -54,7 +54,7 @@ u32 release_shared_object_08BD6274(Game &game, u32 self) {
                 put(game, inner + 0x38u, 0u);
             }
             answer = u8_at(game, inner + 0x30u);
-            if (answer != 0u) func_08B34C1C(game, inner);
+            if (answer != 0u) pulse_first_waiter(game, inner);
         }
         RecursiveLock_release(game, inner);
         const u32 released_object = detached_object;

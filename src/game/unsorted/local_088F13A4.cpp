@@ -22,9 +22,9 @@ using namespace structured;
 
 // Checks entry count-1 of the owner's table for the object and updates bit 1 of the object's flag byte at +0x4F.
 // Arguments: object, owner (table at +0x10), value, count. Returns the object's word +0, or 0 for a count of 0.
-GT_FUNCTION(0x088F13A4u, func_088F13A4, Word, (Game &game, Ptr<Object_088F1098> self, Ptr<Object_088F024C_1> owner, u32 value, u32 count)) {
+GT_FUNCTION(0x088F13A4u, update_element_flag, Word, (Game &game, Ptr<Object_088F1098> self, Ptr<Object_088F024C_1> owner, u32 value, u32 count)) {
     GT_FRAME(0x40u);
-    func_088F1288(game, pointer_cast<Object_088F1288>(self));
+    clear_and_visit_elements(game, pointer_cast<Object_088F1288>(self));
     if (count == 0u) return 0u;
     const u32 index = count - 1u;
     const Ptr<Object_08BB8758_result> table = owner->f10;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x088F13A4u, func_088F13A4, Word, (Game &game, Ptr<Object_088F1098> 
         return u32(self->f0);
     };
     if (table->f6B == 0u) return finish(true);
-    const u32 object = func_088DCD90(game, owner->f0, value);
+    const u32 object = get_entry_vehicle_2(game, owner->f0, value);
     if (object == 0u) return finish(false);
     const s32 total = static_cast<s32>(call_virtual(game, object, 0x8Cu, {object}).v0);
     s32 hits = 0;
@@ -51,8 +51,8 @@ GT_FUNCTION(0x088F13A4u, func_088F13A4, Word, (Game &game, Ptr<Object_088F1098> 
     if (level < amount * 0.5f) level += amount;
     if (call_virtual(game, second, 0x3Cu, {second, frame.at(0u)}).v0 != 0u && !(level < float_at(game, frame.at(0u)))) return finish(true);
     if ((self->f4F & 2u) != 0u && self->f50 == 0u) {
-        const u32 result = func_088F10BC(game, kind, 0x64u);
-        func_088F1098(game, self, result, 5u);
+        const u32 result = compute_stepped_amount(game, kind, 0x64u);
+        append_pair(game, self, result, 5u);
     }
     return finish(false);
 }
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A3C544u, MMusic_getGroups, Word, (Game &game, u32 out, u32 sourc
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08ABCA48> source = object->f14;
     gt_core_holder_destroy(game, &music_holder);
-    const u32 count = func_08ABCA48(game, source);
+    const u32 count = get_group_count(game, source);
     ArrayObject_make(game, list_holder, count);
     u32 destination = word(game, saved_out);
     if (static_cast<s32>(count) > 0) {
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A3C544u, MMusic_getGroups, Word, (Game &game, u32 out, u32 sourc
         do {
             const Ptr<Object_08A3C544_vector> vector = word(game, list_holder);
             const u32 element = vector->f14 + (index << 2);
-            const u32 item = func_08ABCA74(game, source, index);
+            const u32 item = get_group(game, source, index);
             String_from_text(game, pointer_cast<Object_08B85EB8>(&text), item, allocator);
             StringObject_make(game, &element_holder, &text);
             if (element != address_of(element_holder)) gt_core_holder_reset(game, element, element_holder);

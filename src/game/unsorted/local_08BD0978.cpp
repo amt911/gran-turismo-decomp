@@ -78,18 +78,18 @@ void insert_into_sorted_list(Game &game, u32 vtable, u32 list_holder, u32 key_so
             call_pointer(game, target, {target_object});
         }
     }
-    func_08BBCFA0(game, list_holder);
+    release_held_lock(game, list_holder);
 }
 
 } // namespace
 
 // Adds a listener (vtable 0x08CC53F8) for the key, or calls it at once; see insert_into_sorted_list.
-GT_FUNCTION(0x08BD0978u, func_08BD0978, Void, (Game &game, Ptr<Object_08BBCFA0> list_holder, u32 key_source, u32 description, Ptr<Object_08AC032C> object)) {
+GT_FUNCTION(0x08BD0978u, add_listener_or_call, Void, (Game &game, Ptr<Object_08BBCFA0> list_holder, u32 key_source, u32 description, Ptr<Object_08AC032C> object)) {
     insert_into_sorted_list(game, methods_08CC53F8, list_holder, key_source, description, object);
 }
 
 // Adds a listener (vtable 0x08CC68C0) for the key, or calls it at once; see insert_into_sorted_list.
-GT_FUNCTION(0x08BE191Cu, func_08BE191C, Void, (Game &game, Ptr<Object_08BBCFA0> list_holder, u32 key_source, u32 description, Ptr<Object_08AC032C> object)) {
+GT_FUNCTION(0x08BE191Cu, add_listener_or_call_2, Void, (Game &game, Ptr<Object_08BBCFA0> list_holder, u32 key_source, u32 description, Ptr<Object_08AC032C> object)) {
     insert_into_sorted_list(game, methods_08CC68C0, list_holder, key_source, description, object);
 }
 

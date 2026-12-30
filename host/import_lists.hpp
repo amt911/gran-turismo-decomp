@@ -230,7 +230,7 @@ inline const std::unordered_map<std::uint32_t, ScriptedImport> &scripted_nids() 
         {0xC22C8327u, {0x03u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // scePsmfSetPsmf, 2 arguments
         {0xC7DB3A5Bu, {0x07u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // scePsmfGetCurrentStreamType, 3 arguments
         {0xE1283895u, {0x01u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // scePsmfGetPsmfVersion, 1 arguments
-        // scesupPreAcc (no public signature): the registers set before each call in func_08B14188
+        // scesupPreAcc (no public signature): the registers set before each call in Class_08CD7D60_write_save_to_storage
         {0x110E318Bu, {0x00u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // no argument set
         {0x2EC3F4D9u, {0x01u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // a0
         {0x7ADA3927u, {0x01u, ScriptedReply::Fixed, 0u, 0u, {}, 0u, {}}},  // a0

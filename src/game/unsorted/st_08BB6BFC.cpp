@@ -15,7 +15,7 @@ using namespace structured;
 
 // Frees `pointer` into the address-ordered ring of free blocks (header: next, size in 8-byte units), merging it with its
 // neighbours; the allocator state at 0x08D75F5C is set up on first use.
-GT_FUNCTION(0x08BB6BFCu, func_08BB6BFC, Void, (Game &game, u32 pointer)) {
+GT_FUNCTION(0x08BB6BFCu, free_heap_block_2, Void, (Game &game, u32 pointer)) {
     GT_FRAME(0x10u);
     constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D75F50);
     constexpr Ptr<Object_08BB6BFC_state> state = pointer_cast<Object_08BB6BFC_state>(&g_08D75F5C);

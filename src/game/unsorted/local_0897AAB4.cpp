@@ -36,7 +36,7 @@ u32 object_pair_to_strings(Game &game, u32 selector, u32 pair_value, u32 holder_
     object = word(game, pair_value + 4u);
     if (object == 0u) gt_core_null_object_check(game);
     call_pointer(game, word(game, word(game, object) + 0xCu), {address_of(second_text), object});
-    func_089C8C70(game, holder, &first_text, &second_text);
+    lookup_or_create_entry(game, holder, &first_text, &second_text);
     const u32 empty = &g_08D74FD0;
     u32 text = second_text;
     u32 header = text - 0xCu;

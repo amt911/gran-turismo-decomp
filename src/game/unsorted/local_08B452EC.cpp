@@ -16,7 +16,7 @@ using namespace structured;
 
 // Creates the voice described by the message (`descriptor`, `size` bytes), unless its sound already plays, inserts it in the
 // ordered table at +0x454 of the sender and marks the sender's channel.
-GT_FUNCTION(0x08B452ECu, func_08B452EC, Void, (Game &game, u32 sender, u32, u32, Ptr<Object_08B452EC_3> descriptor, u32 size)) {
+GT_FUNCTION(0x08B452ECu, create_voice_from_message, Void, (Game &game, u32 sender, u32, u32, Ptr<Object_08B452EC_3> descriptor, u32 size)) {
     Frame frame(game, 0x50u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
                                                {21u, 0x34u}, {22u, 0x38u}, {23u, 0x3Cu}, {30u, 0x40u}, {31u, 0x44u}});
@@ -24,7 +24,7 @@ GT_FUNCTION(0x08B452ECu, func_08B452EC, Void, (Game &game, u32 sender, u32, u32,
     const u32 sender_slot = frame.at(0x14u);
     put(game, sender_slot, sender);
     if (size < 0x18u) return;
-    const Ptr<Object_08B3ED00> entry = func_08B3EBD0(game, word(game, sender_slot) + 0x154u, static_cast<u32>(descriptor->fA));
+    const Ptr<Object_08B3ED00> entry = get_element_at(game, word(game, sender_slot) + 0x154u, static_cast<u32>(descriptor->fA));
     if (entry == 0u) return;
     const u32 bank = entry->f0;
     if (bank == 0u) return;
@@ -43,14 +43,14 @@ GT_FUNCTION(0x08B452ECu, func_08B452EC, Void, (Game &game, u32 sender, u32, u32,
     const u32 format = entry->f4;
     const u32 byte_8 = entry->f8;
     const u32 byte_9 = entry->f9;
-    const Ptr<Object_08B3E280> voice = func_08B2CB18(game, pool, 0x60u, 0x10u);
+    const Ptr<Object_08B3E280> voice = allocate_aligned_block_3(game, pool, 0x60u, 0x10u);
     if (voice != 0u) {
         const u32 voice_sound = static_cast<u32>(descriptor->f8);
         put(game, frame.at(0u), descriptor->fC);
         put(game, frame.at(4u), descriptor->fF);
         put(game, frame.at(8u), static_cast<u32>(descriptor->fA));
         put(game, frame.at(0xCu), pool);
-        func_08B3E45C(game, voice, voice_sound, 0u, word(game, frame.at(0x10u)), bank, format, byte_8, byte_9);
+        initialize_record_with_buffers(game, voice, voice_sound, 0u, word(game, frame.at(0x10u)), bank, format, byte_8, byte_9);
     }
     const u32 field_10 = descriptor->f10;
     const u32 field_14 = descriptor->f14;
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08B452ECu, func_08B452EC, Void, (Game &game, u32 sender, u32, u32,
     func_08B3E64C(game, voice, entry->fC, entry->f10, entry->f14);
 
     const u32 key = static_cast<u32>(voice->f0);
-    const Ptr<Object_08B452EC_node> node = func_08B2CB18(game, pool, 0xCu, 0x10u);
+    const Ptr<Object_08B452EC_node> node = allocate_aligned_block_3(game, pool, 0xCu, 0x10u);
     // What a1 holds at the last call: the original never sets it for that call, so it is what the code below last used it for.
     u32 leftover = later_argument(game, 1u);
     if (node != 0u) {
@@ -126,17 +126,17 @@ GT_FUNCTION(0x08B452ECu, func_08B452EC, Void, (Game &game, u32 sender, u32, u32,
         }
     }
     if (voice->f28 >= 0 && entry->fC != 0u) {
-        func_08B3ED00(game, entry, static_cast<u32>(s16(descriptor->fC)), static_cast<u32>(voice->f0));
+        call_primary_handler(game, entry, static_cast<u32>(s16(descriptor->fC)), static_cast<u32>(voice->f0));
         leftover = later_argument(game, 1u);
     }
     const s32 channel_key = voice->f16;
-    const Ptr<Object_08B42618_1> channel = func_08B3F098(game, word(game, sender_slot) + 0x8DCu, leftover, static_cast<u32>(channel_key), static_cast<u32>(channel_key >> 31));
+    const Ptr<Object_08B42618_1> channel = find_element_by_word_pair(game, word(game, sender_slot) + 0x8DCu, leftover, static_cast<u32>(channel_key), static_cast<u32>(channel_key >> 31));
     if (channel != 0u && channel->f5 == 0u) channel->f5 = 1u;
 }
 
 // Allocates `size` bytes through malloc, at least 1; while the allocation fails it calls the new-handler word at
 // 0x08D721B4 when set (otherwise returns 0) and retries.
-GT_FUNCTION(0x08B644BCu, func_08B644BC, Word, (Game &game, u32 size)) {
+GT_FUNCTION(0x08B644BCu, allocate_with_new_handler, Word, (Game &game, u32 size)) {
     GT_FRAME(0x10u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const u32 count = size != 0u ? size : 1u;
@@ -151,12 +151,12 @@ GT_FUNCTION(0x08B644BCu, func_08B644BC, Word, (Game &game, u32 size)) {
 }
 
 // Duplicates the string `text` in memory allocated from the reentrancy block. Returns the copy, or null when the allocation fails.
-GT_FUNCTION(0x08B7BBF4u, func_08B7BBF4, Word, (Game &game, Ptr<u8> text)) {
+GT_FUNCTION(0x08B7BBF4u, duplicate_string_2, Word, (Game &game, Ptr<u8> text)) {
     GT_FRAME(0x10u);
     u32 reent = 0u;
     {
         const SavedAndReloaded saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        reent = func_08B796C4(game);
+        reent = libc_reent(game);
     }
     // The second half is entered by a tail jump and opens its own frame of the same size.
     const SavedAndReloaded saved_again(game, frame, {{17u, 0x4u}, {31u, 0xCu}, {18u, 0x8u}, {16u, 0x0u}});

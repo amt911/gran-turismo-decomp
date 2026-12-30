@@ -25,7 +25,7 @@ void release(Game &game, u32 chars, u32 allocator_slot) {
 
 } // namespace
 
-GT_FUNCTION(0x08988264u, func_08988264, Void, (Game &game, Ptr<Object_08988264> self, Ptr<Object_08970758_1> lookup)) {
+GT_FUNCTION(0x08988264u, parse_halfword_if_named, Void, (Game &game, Ptr<Object_08988264> self, Ptr<Object_08970758_1> lookup)) {
     constexpr u32 kText = text_08CA3960;
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     GT_FRAME(0x40u);
@@ -47,15 +47,15 @@ GT_FUNCTION(0x08988264u, func_08988264, Void, (Game &game, Ptr<Object_08988264> 
     if (difference != 0u) return;
 
     put(game, frame.at(0x14u), kEmptyStringRep + 0xCu);
-    func_08987A74(game, lookup, frame.at(0x14u));
-    const u32 found = func_08987A74(game, lookup, frame.at(0x14u));
+    read_and_store_token(game, lookup, frame.at(0x14u));
+    const u32 found = read_and_store_token(game, lookup, frame.at(0x14u));
     if (found == 0x101u) {
         const Ptr<s8> entry = word(game, frame.at(0x14u));
         const Ptr<u16> dst = self->fC;
-        const u32 value = func_08985D80(game, entry);
+        const u32 value = parse_unsigned_halfword(game, entry);
         *dst = value;
     }
-    func_0898682C(game, lookup, 1u);
+    skip_brace_block(game, lookup, 1u);
     release(game, word(game, frame.at(0x14u)), frame.at(0x0u));
 }
 

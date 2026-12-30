@@ -24,10 +24,10 @@ s32 trunc_w_s(float value) {
 // found leaves f0 = 0.
 float float_field_copy(Game &game, u32 object, u32 out, u32 selector, u32 field) {
     GT_FRAME(0x10u);
-    const u32 found = func_088BBC40(game, object);
+    const u32 found = query_object_with_entry_byte(game, object);
     if (found == 0u) return 0.0f;
     if (out != 0u) {
-        const u32 entry = func_088BBC70(game, object, selector);
+        const u32 entry = skip_records_repeatedly(game, object, selector);
         put_float(game, out, float_at(game, entry + 0x14u));
     }
     const u32 holder = word(game, object + 0x24u);
@@ -55,13 +55,13 @@ void container_step(Game &game, u32 self, u32 target) {
 
 } // namespace
 
-GT_FUNCTION(0x088BBD58u, func_088BBD58, Float, (Game &game, Ptr<u32>, Ptr<Object_088BBC40> object, Ptr<float> out)) {
+GT_FUNCTION(0x088BBD58u, Class_08CC3288_copy_float_field, Float, (Game &game, Ptr<u32>, Ptr<Object_088BBC40> object, Ptr<float> out)) {
     return float_field_copy(game, object, out, 0u, 0x18u);
 }
 
 // 0x08B3EA88 (a0 = object, a1 = a value): index = trunc(100 * a1 / word(a0 + 0x644)) clamped to [.., count - 1], 1 when not
 // positive; v0 / v1 = the pair at a0 + 0x320 + index * 8 (the arithmetic is the FPU's: divide, multiply, truncate toward zero).
-GT_FUNCTION(0x08B3EA88u, func_08B3EA88, DoubleWord, (Game &game, Ptr<Object_08B3E908> self, s32 value)) {
+GT_FUNCTION(0x08B3EA88u, get_entry_at_percent, DoubleWord, (Game &game, Ptr<Object_08B3E908> self, s32 value)) {
     const s32 count = static_cast<s32>(self->f644);
     float percent_scale = static_cast<float>(value);
     float percent_index = static_cast<float>(value);

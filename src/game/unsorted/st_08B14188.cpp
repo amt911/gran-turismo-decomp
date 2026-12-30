@@ -17,7 +17,7 @@ using namespace structured;
 // Looks up the slot of the object at self+0x1E0 under 0x08B344E0 / 0x08B3457C. With 0xB0000 set in 0x08B2DDF4's answer
 // the record at self+0x258..0x260 is reset to -1; otherwise 0x08B3412C gives the slot and, when it differs from the stored
 // one, the record is rewritten through 0x08B11E3C and (for a positive slot) 0x08B144F0. Returns the slot.
-GT_FUNCTION(0x08B14724u, func_08B14724, Word, (Game &game, Ptr<Object_08B0CE24> self)) {
+GT_FUNCTION(0x08B14724u, refresh_verified_slot, Word, (Game &game, Ptr<Object_08B0CE24> self)) {
     const Ptr<Object_08ACD7F4_1> object = self + 0x1E0u;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, object);
@@ -33,9 +33,9 @@ GT_FUNCTION(0x08B14724u, func_08B14724, Word, (Game &game, Ptr<Object_08B0CE24> 
             put(game, self + 0x260u, 0xFFFFFFFFu);
             put(game, self + 0x25Cu, slot);
             put8(game, self + 0x258u, 0u);
-            func_08B11E3C(game, self);
+            clear_two_buffers(game, self);
             if (signed_of(slot) > 0) {
-                const u32 ok = func_08B144F0(game, self);
+                const u32 ok = is_key_block_valid(game, self);
                 put8(game, self + 0x258u, ok);
                 if (ok != 0u) put(game, self + 0x260u, slot);
             }
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B14724u, func_08B14724, Word, (Game &game, Ptr<Object_08B0CE24> 
 
 // Calls virtual +0xA0 of self, passes the result to 0x08B17A98, then calls virtual +0xB8 when record+0x7C is 8 else
 // virtual +0xBC (with that result as a1 and a2), stores its answer at record+0xA8 and tail-calls 0x08B17AA8 on the +0xA0 result.
-GT_FUNCTION(0x08B16B1Cu, func_08B16B1C, Word, (Game &game, u32 self, Ptr<Object_08B16B1C_1> record)) {
+GT_FUNCTION(0x08B16B1Cu, update_value_by_kind_eight, Word, (Game &game, u32 self, Ptr<Object_08B16B1C_1> record)) {
     u32 handle;
     {
         GT_FRAME(0x10u);
@@ -68,27 +68,27 @@ GT_FUNCTION(0x08B16B1Cu, func_08B16B1C, Word, (Game &game, u32 self, Ptr<Object_
 
 // Compares the two lists `first` (a0) and `second` (a1): 0x08B1F4E8/0x08B1F6D8 prepare the second, then the loop walks
 // both through 0x08B1F67C and 0x08B1F4F4, and 0x08B1F5DC reports; returns the last 0x08B1F5DC result.
-GT_FUNCTION(0x08B1F1C4u, func_08B1F1C4, Void, (Game &game, Ptr<Object_08B1F1C4> first, Ptr<Object_08B19FF4> second)) {
+GT_FUNCTION(0x08B1F1C4u, enqueue_node_lock_free, Void, (Game &game, Ptr<Object_08B1F1C4> first, Ptr<Object_08B19FF4> second)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B1F67C_1, local_0, 0u);
     GT_LOCAL(Object_08B1F67C_1, local_4, 4u);
     const u32 size = func_08B1F4E8(game, second);
-    func_08B1F6D8(game, second, 0u, size);
+    set_pair(game, second, 0u, size);
     for (;;) {
-        const Ptr<Object_08B1F1C4> p = func_08B1F67C(game, first, &local_0);
-        const u32 q = func_08B1F67C(game, p, &local_4);
+        const Ptr<Object_08B1F1C4> p = get_pair(game, first, &local_0);
+        const u32 q = get_pair(game, p, &local_4);
         const u32 slot = local_0.f0;
-        if ((func_08B1F4F4(game, first, p, slot) & 0xFFu) == 0u) continue;
+        if ((is_pair_equal(game, first, p, slot) & 0xFFu) == 0u) continue;
         if (q != 0u) {
             const u32 current = local_0.f0;
-            func_08B1F5DC(game, first, p, q, current, current + 1u);
+            compare_and_swap_pair(game, first, p, q, current, current + 1u);
             continue;
         }
         const u32 slot4 = local_4.f0;
-        const u32 done = func_08B1F5DC(game, p, 0u, second, slot4, slot4 + 1u);
+        const u32 done = compare_and_swap_pair(game, p, 0u, second, slot4, slot4 + 1u);
         if ((done & 0xFFu) == 0u) continue;
         const u32 last_slot = local_0.f0;
-        func_08B1F5DC(game, first, p, second, last_slot, last_slot + 1u);
+        compare_and_swap_pair(game, first, p, second, last_slot, last_slot + 1u);
         break;
     }
 }

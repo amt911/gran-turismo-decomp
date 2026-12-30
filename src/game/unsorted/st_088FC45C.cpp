@@ -45,15 +45,15 @@ GT_FUNCTION(0x088FDA54u, func_088FDA54, Word, (Game &game, Ptr<Object_088FDA54> 
 
 // (self): after 0x088FE308, 0x08963418 makes two {value, block} pairs from {0x03200000, 0x05A00000}; they are assigned to
 // the holders at +0x10 and +0x18 of the object at self+0, and the byte self+0xB is set. Returns 1.
-GT_FUNCTION(0x088FED3Cu, func_088FED3C, Word, (Game &game, Ptr<Object_088CEF14_4> self)) {
+GT_FUNCTION(0x088FED3Cu, recreate_shared_buffer_pair, Word, (Game &game, Ptr<Object_088CEF14_4> self)) {
     GT_FRAME(0x40u);
-    func_088FE308(game, self);
+    reset_contents_under_lock(game, self);
     const Ptr<Object_08898918_1> object = self->f0;
     GT_LOCAL(Object_08963418_1, request, 0u);
     const u32 result = frame.at(8u);
     request.f0 = 0x03200000u;
     request.f4 = 0x05A00000u;
-    func_08963418(game, result, &request);
+    construct_shared_object_pair(game, result, &request);
 
     for (u32 i = 0u; i < 2u; ++i) {
         const Ptr<Object_088FED3C_source> source = result + i * 8u;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x088FED3Cu, func_088FED3C, Word, (Game &game, Ptr<Object_088CEF14_4
 
 // (tree, node reference {index, sign}, callback, callback argument; f12-f15 = left, top, right, bottom): calls
 // callback(entry, argument) for every entry of the node whose two points are not beyond the same side of the area.
-GT_FUNCTION(0x089012D4u, func_089012D4, Void,
+GT_FUNCTION(0x089012D4u, visit_node_segments_in_area, Void,
             (Game &game, Ptr<Object_08900DE8> tree, Ptr<Object_088FACE8_1> reference, u32 callback, Ptr<Object_088AB42C> callback_argument, float left, float top, float right, float bottom)) {
     GT_FRAME(0x30u);
     if (callback == 0u) return;

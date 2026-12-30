@@ -18,7 +18,7 @@ using namespace structured;
 
 // Copies the 0x24 bytes at src to the block word(object) points at (unaligned if either is), then returns src plus
 // 0x08894020(word(dst+0x18), word(dst+0x1C), src+0x20, dst+0x20). object holds the destination block pointer.
-GT_FUNCTION(0x08894264u, func_08894264, Void, (Game &game, Ptr<Object_08890448_1> object, Ptr<Object_08894264_1> src)) {
+GT_FUNCTION(0x08894264u, read_block_from_buffer, Void, (Game &game, Ptr<Object_08890448_1> object, Ptr<Object_08894264_1> src)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088940EC_result> dst = object->f0;
     if (((src | dst) & 3u) != 0u) {
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08894264u, func_08894264, Void, (Game &game, Ptr<Object_08890448_1
 
 // Initialises the object's stream state: +0xC = 0x20, +0x8 = 0, +0x14 = byte-swapped word 0x14 from 0x08894B60(*object), resets
 // the sub-objects at +0x1C and +0x3C via 0x0892B440, and clears +0x40 of the +0x1C one, +0x18 and +0x24.
-GT_FUNCTION(0x08894E24u, func_08894E24, Void, (Game &game, Ptr<Object_08894B70> object)) {
+GT_FUNCTION(0x08894E24u, reset_read_state, Void, (Game &game, Ptr<Object_08894B70> object)) {
     GT_FRAME(0x10u);
     object->fC = 0x20u;
     object->f8 = 0u;
@@ -60,8 +60,8 @@ GT_FUNCTION(0x08894E24u, func_08894E24, Void, (Game &game, Ptr<Object_08894B70> 
     const u32 swapped = (raw >> 24) | ((raw >> 8) & 0xFF00u) | ((raw << 8) & 0xFF0000u) | (raw << 24);
     object->f14 = swapped;
     const Ptr<Object_08894E24_sub> sub = object->f1C;
-    func_0892B440(game, pointer_cast<Object_0892B440>(sub));
-    func_0892B440(game, address_of(sub->f20));
+    clear_input_state(game, pointer_cast<Object_0892B440>(sub));
+    clear_input_state(game, address_of(sub->f20));
     sub->f40 = 0u;
     object->f18 = 0u;
     object->f24 = 0u;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08894E24u, func_08894E24, Void, (Game &game, Ptr<Object_08894B70> 
 
 // Reads the next 32-byte record of the object's stream into dst; returns 1 on success, 0 when the stream is ended (+0x18)
 // or exhausted (then 0x08894E10 runs on the object). object is the stream, dst the destination buffer.
-GT_FUNCTION(0x088950E0u, func_088950E0, Word, (Game &game, Ptr<Object_08894B70> object, Ptr<u8> dst)) {
+GT_FUNCTION(0x088950E0u, read_next_record, Word, (Game &game, Ptr<Object_08894B70> object, Ptr<u8> dst)) {
     GT_FRAME(0x10u);
     u32 copied = 0u;
     if (object->f18 == 0u) {
@@ -130,12 +130,12 @@ GT_FUNCTION(0x08896228u, func_08896228, Word, (Game &game, Ptr<Object_08895E74> 
                 }
             }
             const Ptr<Object_08838DA8_1> next = address_of(self->f100);
-            const u32 found = func_0892B538(game, next, buffer);
+            const u32 found = is_input_state_equal(game, next, buffer);
             if (found != 0u) {
-                func_0892B4B0(game, next, buffer);
+                copy_input_state(game, next, buffer);
                 if (s16_at(game, buffer + 8u) <= 0 && s16_at(game, buffer + 0xAu) <= 0) result = 1u;
             } else {
-                func_0892B4B0(game, next, buffer);
+                copy_input_state(game, next, buffer);
             }
         }
     }
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08896228u, func_08896228, Word, (Game &game, Ptr<Object_08895E74> 
 
 // Clears the object's +0xF0 byte; if +0xEC is set, tail-calls 0x08894E10(object+0xB4), else calls 0x08894EC4(object+0xB4)
 // and tail-calls 0x08894E8C(object+0xB4, word(object+0xF4)).
-GT_FUNCTION(0x088963F0u, func_088963F0, Void, (Game &game, Ptr<Object_0889605C> object)) {
+GT_FUNCTION(0x088963F0u, finish_stream, Void, (Game &game, Ptr<Object_0889605C> object)) {
     const Ptr<Object_08894B70> sub = address_of(object->fB4);
     if (object->fEC != 0u) {
         {
@@ -158,15 +158,15 @@ GT_FUNCTION(0x088963F0u, func_088963F0, Void, (Game &game, Ptr<Object_0889605C> 
     {
         GT_FRAME(0x10u);
         object->fF0 = 0u;
-        func_08894EC4(game, sub);
+        write_header_once(game, sub);
         arg1 = object->fF4;
     }
-    func_08894E8C(game, sub, arg1);
+    set_seventh_word(game, sub, arg1);
 }
 
 // Delivers the object's pending events through notify(user, kind, object, a, b, &value): kind 0 for the +0xB0 value (then
 // cleared) unless suspended (+0xA9 set, counts +0xAC), kind 1 when state +0xEC is 1 and +0xF1 is set (then cleared).
-GT_FUNCTION(0x08896454u, func_08896454, Void, (Game &game, Ptr<Object_08895E74> self, u32 a, u32 b, u32 notify, u32 user)) {
+GT_FUNCTION(0x08896454u, Class_08CC1F60_deliver_pending_events, Void, (Game &game, Ptr<Object_08895E74> self, u32 a, u32 b, u32 notify, u32 user)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (self->fA9 != 0u) {
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08896454u, func_08896454, Void, (Game &game, Ptr<Object_08895E74> 
 
 // Constructor of the object: base constructor 0x08898EE8, vtable 0x08CC1F60, the a1/a2 words at +0x58/+0x5C, two embedded
 // members at +0x70 and +0xB4 built by 0x08895D88, flags cleared; returns 1.
-GT_FUNCTION(0x08896970u, func_08896970, Word, (Game &game, Ptr<Object_08895E74> self, u32 first, u32 second)) {
+GT_FUNCTION(0x08896970u, Class_08CC1F60_construct, Word, (Game &game, Ptr<Object_08895E74> self, u32 first, u32 second)) {
     GT_FRAME(0x10u);
     func_08898EE8(game, pointer_cast<Object_08898E64>(self));
     self->f0 = pointer_cast<Object_08895E74_0>(methods_08CC1F60);
@@ -197,12 +197,12 @@ GT_FUNCTION(0x08896970u, func_08896970, Word, (Game &game, Ptr<Object_08895E74> 
     self->f5C = second;
     self->f60 = 0u;
     self->f6C = 0u;
-    func_08895D88(game, address_of(self->f70));
+    Class_08CC1F30_construct_2(game, address_of(self->f70));
     self->fA8 = 0u;
     self->fA9 = 0u;
     self->fAC = 0u;
     self->fB0 = 0u;
-    func_08895D88(game, address_of(self->fB4));
+    Class_08CC1F30_construct_2(game, address_of(self->fB4));
     self->fF8 = 1u;
     self->fFC = 0u;
     self->fEC = 0u;
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08896970u, func_08896970, Word, (Game &game, Ptr<Object_08895E74> 
 
 // Factory: kind = guest::type(key); if -1 returns 0; else calls table[kind] (table at self+4) with (word(self), key, a, b,
 // flag & 0xFF), and when that returns an object calls 0x08897470(object+0x20, key) and returns the object.
-GT_FUNCTION(0x08896CD8u, func_08896CD8, Word, (Game &game, Ptr<u32> self, Ptr<Object_0885C1D0_3> key, u32 a, u32 b, u32 flag_word)) {
+GT_FUNCTION(0x08896CD8u, create_by_driver_type, Word, (Game &game, Ptr<u32> self, Ptr<Object_0885C1D0_3> key, u32 a, u32 b, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     const u32 kind = CarDriverParameter_type(game, key);
@@ -221,13 +221,13 @@ GT_FUNCTION(0x08896CD8u, func_08896CD8, Word, (Game &game, Ptr<u32> self, Ptr<Ob
         return 0u;
     }
     const Ptr<Object_088F8924> object = call_pointer(game, self[kind + 1u], {*self, key, a, b, flag}).v0;
-    if (object != 0u) func_08897470(game, address_of(object->f20), key);
+    if (object != 0u) assign_from(game, address_of(object->f20), key);
     return object;
 }
 
 // Returns 0 unless self+0x40 (object) and self+0x34 are set; else tail-calls object's virtual +0x34 with (object,
 // 0x0894D934(self+0x34), 0x0894CF58(self+0x34, a1)) and f12 passed on.
-GT_FUNCTION(0x0889868Cu, func_0889868C, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 second, float value)) {
+GT_FUNCTION(0x0889868Cu, Class_08CC20A8_forward_entry_type_and_value, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 second, float value)) {
     if (word(game, self + 0x40u) == 0u || word(game, self + 0x34u) == 0u) {
         return 0u;
     }
@@ -237,10 +237,10 @@ GT_FUNCTION(0x0889868Cu, func_0889868C, Word, (Game &game, Ptr<Object_08865F04_2
     u32 function = 0u;
     {
         GT_FRAME(0x30u);
-        first = func_0894D934(game, word(game, self + 0x34u), second);
+        first = classify_entry_type(game, word(game, self + 0x34u), second);
         object = word(game, self + 0x40u);
         function = object->f0->f34;
-        last = func_0894CF58(game, word(game, self + 0x34u), second);
+        last = get_entry_member_0c(game, word(game, self + 0x34u), second);
     }
     return call_address(game, function, {object, first, last}, {value}).v0;
 }

@@ -23,17 +23,17 @@ using namespace structured;
 
 // Allocates a 0x14-byte object (0x08B62344) and initialises it (0x08C19CEC) from the word at a0+0xC and the byte at
 // a0+0x18; returns the new object.
-GT_FUNCTION(0x08C1A70Cu, func_08C1A70C, Word, (Game &game, Ptr<Object_08C1A348> self)) {
+GT_FUNCTION(0x08C1A70Cu, Class_08CD1DE8_clone, Word, (Game &game, Ptr<Object_08C1A348> self)) {
     GT_FRAME(0x10u);
     const u32 owner = self->fC;
     const Ptr<Object_08C19CEC> object = static_cast<u32>(operator_new(game, 0x14u));
-    func_08C19CEC(game, object, owner, self->f18);
+    Class_08CD0E30_construct(game, object, owner, self->f18);
     return object;
 }
 
 // Writes into the 0x100-byte ring buffer of the record (a0, buffer at +0x10, write offset at +4, fill count at +0xC) at
 // most a2 bytes from a1, limited by the free space and wrapping at 0x100; returns the number of bytes written.
-GT_FUNCTION(0x08C1B60Cu, func_08C1B60C, Void, (Game &game, Ptr<Object_08C1B60C> record, Ptr<u8> source, u32 requested)) {
+GT_FUNCTION(0x08C1B60Cu, write_to_ring_buffer, Void, (Game &game, Ptr<Object_08C1B60C> record, Ptr<u8> source, u32 requested)) {
     const u32 space = 0x100u - record->fC;
     const u32 limit = requested < space ? requested : space;
     if (limit != 0u) {
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C1F5E8u, func_08C1F5E8, Word, (Game &game, Ptr<Object_08C1F5E8> 
 
 // Looks up the holder for a1 (0x08A61594); if the object at *holder is not null, tail-calls its virtual method at vtable
 // offset 0xC0 with (object, holder); otherwise returns the holder in v0.
-GT_FUNCTION(0x08C2016Cu, func_08C2016C, Word, (Game &game, u32, Ptr<Object_08A61584> value)) {
+GT_FUNCTION(0x08C2016Cu, Class_08CD29D0_forward_value_to_object, Word, (Game &game, u32, Ptr<Object_08A61584> value)) {
     u32 holder;
     {
         GT_FRAME(0x10u);
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08C2016Cu, func_08C2016C, Word, (Game &game, u32, Ptr<Object_08A61
 // With value = a1: calls 0x08A6158C twice (the first answer is kept); the object at the second answer's word 0 is
 // reported when null (0x08A5BB7C), runs its virtual method at offset 0xC4 with the first answer, then tail-calls
 // 0x08A61584(value, first answer).
-GT_FUNCTION(0x08C201ACu, func_08C201AC, Word, (Game &game, u32, Ptr<Object_08A61584> value)) {
+GT_FUNCTION(0x08C201ACu, Class_08CD28B8_apply_value_and_push_it, Word, (Game &game, u32, Ptr<Object_08A61584> value)) {
     u32 first;
     u32 holder;
     {
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08C201ACu, func_08C201AC, Word, (Game &game, u32, Ptr<Object_08A61
 
 // Takes the object at *object_holder (reported when null through 0x08A5BB7C(0x08CB06B8)), calls its virtual method at offset 0x48
 // and stores the low half of the answer at a0+0x14; returns the answer.
-GT_FUNCTION(0x08C24790u, func_08C24790, Word, (Game &game, Ptr<hUShort> self, Ptr<Object_08C24790_1> object_holder)) {
+GT_FUNCTION(0x08C24790u, hUShort_set_value_from_object, Word, (Game &game, Ptr<hUShort> self, Ptr<Object_08C24790_1> object_holder)) {
     const u32 object = object_holder->f0;
     GT_FRAME(0x10u);
     if (object == 0u) gt_core_null_object_check(game);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08C24790u, func_08C24790, Word, (Game &game, Ptr<hUShort> self, Pt
 // Builds a string local at the frame from t0 (0x08A76ABC), calls the member pointer at self+0x14 (offset at self+0x18,
 // low bit = virtual) on the object *a2, then the member pointer at self+0x1C (offset at self+0x20) on the first result
 // with the string, and destroys the string (0x08A5B9EC).
-GT_FUNCTION(0x08C2626Cu, func_08C2626C, Word, (Game &game, Ptr<Object_08C2626C> self, u32, Ptr<Object_08C2626C_2> object_holder, u32, Ptr<u32> text)) {
+GT_FUNCTION(0x08C2626Cu, Class_08CD4038_call_member_chain_with_string, Word, (Game &game, Ptr<Object_08C2626C> self, u32, Ptr<Object_08C2626C_2> object_holder, u32, Ptr<u32> text)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Holder_copy_3(game, address_of(local_0), text);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08C2815Cu, Class_08CD4108_destroy, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD4108;
-        func_08C00860(game, self + 0xCu, word(game, self + 0x14u));
+        erase_subtree(game, self + 0xCu, word(game, self + 0x14u));
         gt_core_holder_destroy(game, self + 8u);
         self->f0 = methods_08CD1F30;
     }

@@ -94,6 +94,26 @@ def test_the_name_of_a_function_is_not_part_of_the_pieces_inside_it(tmp_path):
     assert compare(old, code("mBox_enlist", 6), ["func_0899AAD0"]) == {"func_0899AAD0": "different"}
 
 
+def test_the_name_of_a_function_is_not_part_of_its_own_types_nor_of_its_forms_with_more_arguments(tmp_path):
+    def code(say: str, box: str, last: int, kind: str = "int") -> dict:
+        text = ("template <class... A> void %s(int, A...);\nnamespace { template <class F> [[gnu::noinline]] void each(int n, F f) { out(n); f(n); } }\n"
+                "void %s_body(int n) { struct Field { int a; }; auto put = [] [[gnu::noinline]] (Field f, int b) { out(f.a + b); out(%d); };"
+                "each(n, [&](int m) { put(Field{m}, n); put(Field{n}, m); }); %s(n, %s(3)); }" % (say, box, last, say, kind))
+        return parse(assembly(tmp_path, text, box), {"say": 0x08AD8464, "mBox_open": 0x0892F0A8} if say == "say" else {})
+    old = code("func_08AD8464", "func_0892F0A8", 5)
+    assert compare(old, code("say", "mBox_open", 5), ["func_0892F0A8"]) == {"func_0892F0A8": "same"}
+    assert compare(old, code("say", "mBox_open", 6), ["func_0892F0A8"]) == {"func_0892F0A8": "different"}
+    assert compare(old, code("say", "mBox_open", 5, "unsigned"), ["func_0892F0A8"]) == {"func_0892F0A8": "different"}
+    assert compare(old, code("func_08AD8465", "func_0892F0A8", 5), ["func_0892F0A8"]) == {"func_0892F0A8": "different"}
+
+
+def test_a_name_may_end_as_the_parts_that_the_macro_makes(tmp_path):
+    text = "extern void %s(int); void f() { %s(1); }"
+    old = parse(assembly(tmp_path, text % (("func_08AF8BB4",) * 2), "old"))
+    new = parse(assembly(tmp_path, text % (("draw_entry",) * 2), "new"), {"draw_entry": 0x08AF8BB4})
+    assert compare(old, new, ["f"]) == {"f": "same"}
+
+
 def test_a_call_to_another_overload_is_different(tmp_path):
     old = "extern void say(int); extern void say(unsigned); void f() { say(%s); }"
     assert verdict(tmp_path, old % "1", old % "1u") == {"f": "different"}

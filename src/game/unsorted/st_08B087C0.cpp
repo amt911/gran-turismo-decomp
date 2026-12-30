@@ -42,7 +42,7 @@ using namespace st_08B087C0;
 
 // Calls the virtual at +0xD4 of self, stores the pair (a1, a2) in the first of 16 empty 8-byte slots (the slot is empty when the
 // word at self+0x2C+8n is 0), then tail calls the virtual at +0xD8.
-GT_FUNCTION(0x08B087C0u, func_08B087C0, Void, (Game &game, Ptr<Object_08B08544> self, u32 first, Ptr<Object_088EB964> second)) {
+GT_FUNCTION(0x08B087C0u, add_handler, Void, (Game &game, Ptr<Object_08B08544> self, u32 first, Ptr<Object_088EB964> second)) {
     Ptr<Object_08B087C0_examined> examined = 0u;
     {
         GT_FRAME(0x10u);
@@ -61,14 +61,14 @@ GT_FUNCTION(0x08B087C0u, func_08B087C0, Void, (Game &game, Ptr<Object_08B08544> 
 }
 
 // Sets the byte at +0x39 of the object behind the handle a0 to a1, under the try-lock at +0x1A8; does nothing if it is held.
-GT_FUNCTION(0x08B08DECu, func_08B08DEC, Void, (Game &game, Ptr<Object_08B089DC> handle, u32 value)) {
+GT_FUNCTION(0x08B08DECu, set_byte_if_unlocked, Void, (Game &game, Ptr<Object_08B089DC> handle, u32 value)) {
     if (!try_lock_118(game, handle->f0 + 0x1A8u)) return;
     handle->f0->f39 = value;
     unlock_118(game, handle->f0 + 0x1A8u);
 }
 
 // Sets the byte at +0x3A of the object behind the handle a0 to a1, under the try-lock at +0x1A8; does nothing if it is held.
-GT_FUNCTION(0x08B08E50u, func_08B08E50, Word, (Game &game, Ptr<Object_08B08E50> handle, u32 value)) {
+GT_FUNCTION(0x08B08E50u, set_next_byte_if_unlocked, Word, (Game &game, Ptr<Object_08B08E50> handle, u32 value)) {
     if (!try_lock_118(game, handle->f0 + 0x1A8u)) return 1u;
     handle->f0->f3A = value;
     unlock_118(game, handle->f0 + 0x1A8u);
@@ -76,14 +76,14 @@ GT_FUNCTION(0x08B08E50u, func_08B08E50, Word, (Game &game, Ptr<Object_08B08E50> 
 }
 
 // Sets the word at +4 of the object behind the handle a0 to a1, under the try-lock at +0x1A8; does nothing if it is held.
-GT_FUNCTION(0x08B08F1Cu, func_08B08F1C, Void, (Game &game, Ptr<Object_08B089DC> handle, u32 value)) {
+GT_FUNCTION(0x08B08F1Cu, set_second_word_if_unlocked, Void, (Game &game, Ptr<Object_08B089DC> handle, u32 value)) {
     if (!try_lock_118(game, handle->f0 + 0x1A8u)) return;
     handle->f0->f4 = value;
     unlock_118(game, handle->f0 + 0x1A8u);
 }
 
 // Sets the word at +0 of the object behind the handle a0 to a1, under the try-lock at +0x1A8; does nothing if it is held.
-GT_FUNCTION(0x08B08F80u, func_08B08F80, Word, (Game &game, Ptr<Object_08B08F80> handle, u32 value)) {
+GT_FUNCTION(0x08B08F80u, set_first_word_if_unlocked, Word, (Game &game, Ptr<Object_08B08F80> handle, u32 value)) {
     if (!try_lock_118(game, handle->f0 + 0x1A8u)) return 1u;
     handle->f0->f0 = value;
     unlock_118(game, handle->f0 + 0x1A8u);
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08B08F80u, func_08B08F80, Word, (Game &game, Ptr<Object_08B08F80> 
 }
 
 // Sets the word at +0xC of the object behind the handle a0 to a1, under the try-lock at +0x1A8; does nothing if it is held.
-GT_FUNCTION(0x08B09178u, func_08B09178, Word, (Game &game, Ptr<Object_08B09178> handle, u32 value)) {
+GT_FUNCTION(0x08B09178u, set_fourth_word_if_unlocked, Word, (Game &game, Ptr<Object_08B09178> handle, u32 value)) {
     if (!try_lock_118(game, handle->f0 + 0x1A8u)) return 1u;
     handle->f0->fC = value;
     unlock_118(game, handle->f0 + 0x1A8u);
@@ -100,12 +100,12 @@ GT_FUNCTION(0x08B09178u, func_08B09178, Word, (Game &game, Ptr<Object_08B09178> 
 
 // When the word at 0x08D47348 is set: builds a buffer from (a0, a1) on the stack and passes a request describing it to
 // 0x08B09538.
-GT_FUNCTION(0x08B09FA0u, func_08B09FA0, Word, (Game &game, Ptr<Object_08B09B5C> first, u32 second)) {
+GT_FUNCTION(0x08B09FA0u, send_record_request, Word, (Game &game, Ptr<Object_08B09B5C> first, u32 second)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_088D4768_1, buffer, 0x20u);
     if (g_08D47348 == 0u) return 0x08D40000u;
     func_08B09F98(game, &buffer);
-    func_08B09B5C(game, first, second, &buffer);
+    copy_record_if_key_matches(game, first, second, &buffer);
     const u32 request = frame.at(0u);
     put(game, request, 3u);
     put(game, request + 0x10u, 0xFFFFFFFFu);
@@ -115,12 +115,12 @@ GT_FUNCTION(0x08B09FA0u, func_08B09FA0, Word, (Game &game, Ptr<Object_08B09B5C> 
     put(game, request + 8u, 0u);
     put(game, request + 0xCu, 0xFFFFFFFFu);
     put(game, request + 0x1Cu, 0u);
-    return func_08B09538(game, request);
+    return invoke_global_handler(game, request);
 }
 
 // Under the lock at 0x08D473E8, asks the object at (*self)+0x110 about a kind a1 (0 = the default kind at 0x08CE0A24): kind 2
 // answers whether virtual +0x9C is non-null, kind 5 returns virtual +0x9C if virtual +0x18 says 5, anything else 0.
-GT_FUNCTION(0x08B0A83Cu, func_08B0A83C, Word, (Game &game, Ptr<Object_08B0A83C> self, u32 kind)) {
+GT_FUNCTION(0x08B0A83Cu, is_communicator_initialized, Word, (Game &game, Ptr<Object_08B0A83C> self, u32 kind)) {
     const u32 mutex = &g_08D473E8;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, mutex);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08B0A83Cu, func_08B0A83C, Word, (Game &game, Ptr<Object_08B0A83C> 
 
 // Pushes the item a1 (if not null) into the 16-entry ring at a0 (head +0, tail +4, entries +8) under the lock at +0x48; a full
 // ring drops its oldest entry by advancing the tail.
-GT_FUNCTION(0x08B0A910u, func_08B0A910, Word, (Game &game, Ptr<Object_08B0A910> ring, u32 item)) {
+GT_FUNCTION(0x08B0A910u, push_ring_item, Word, (Game &game, Ptr<Object_08B0A910> ring, u32 item)) {
     const u32 mutex = ring + 0x48u;
     {
         GT_FRAME(0x10u);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08B0A910u, func_08B0A910, Word, (Game &game, Ptr<Object_08B0A910> 
 
 // Binary searches the byte-swapped table at self+0x20 (count at +0xC, 16-byte entries) for the key a1; on a hit frees the
 // entry's block (+4) and stores a2 at +4 and a3 at +8, byte-swapped. Returns 1 when found, else 0.
-GT_FUNCTION(0x08B0B448u, func_08B0B448, Word, (Game &game, Ptr<Object_08B0B448> self, u32 key, u32 first, u32 second)) {
+GT_FUNCTION(0x08B0B448u, replace_entry_data, Word, (Game &game, Ptr<Object_08B0B448> self, u32 key, u32 first, u32 second)) {
     GT_FRAME(0x10u);
     const u32 count = __builtin_bswap32(self->fC);
     const Ptr<Object_08B0B448_entry> entry = gt_libc_bsearch(game, key, self + 0x20u, count, 0x10u, 0x08B0B870u);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08B0B448u, func_08B0B448, Word, (Game &game, Ptr<Object_08B0B448> 
 
 // For each entry of the byte-swapped table at a0+0x20 (count at +0xC) with no size at +0xC: moves the word at +4 to +0xC and
 // puts at +4 a new block from 0x08B2B4D8(16, size at +8 rounded up to 16).
-GT_FUNCTION(0x08B0B508u, func_08B0B508, Void, (Game &game, Ptr<Object_08B0B1F8> self)) {
+GT_FUNCTION(0x08B0B508u, allocate_entry_buffers, Void, (Game &game, Ptr<Object_08B0B1F8> self)) {
     GT_FRAME(0x10u);
     Ptr<Object_08B0B1D8> entry = address_of(self->f20);
     u32 stored_count = self->f0[3u];
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08B0B508u, func_08B0B508, Void, (Game &game, Ptr<Object_08B0B1F8> 
         const u32 data = entry->f4;
         const u32 size = (__builtin_bswap32(entry->f8) + 0xFu) & ~0xFu;
         entry->fC = data;
-        const u32 block = func_08B2B4D8(game, 0x10u, size);
+        const u32 block = allocate_aligned_with_retry(game, 0x10u, size);
         entry->f4 = __builtin_bswap32(block);
         stored_count = self->f0[3u];
     }
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08B0B508u, func_08B0B508, Void, (Game &game, Ptr<Object_08B0B1F8> 
 
 // The reverse of 0x08B0B508: for each entry with a non-zero word at +0xC, frees the block at +4, moves the word at +0xC back
 // to +4 and clears +0xC.
-GT_FUNCTION(0x08B0B59Cu, func_08B0B59C, Void, (Game &game, Ptr<Object_08B0B1F8> self)) {
+GT_FUNCTION(0x08B0B59Cu, restore_entry_blocks, Void, (Game &game, Ptr<Object_08B0B1F8> self)) {
     GT_FRAME(0x20u);
     Ptr<Object_08B0B1D8> entry = address_of(self->f20);
     u32 stored_count = self->f0[3u];

@@ -18,7 +18,7 @@ GT_FUNCTION(0x0886A804u, func_0886A804, Void, (Game &game, Ptr<Object_0886A804> 
     {
         GT_FRAME(0x10u);
         const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-        func_0886BFC0(game, address_of(self->f4238));
+        remove_named_objects_and_set_state(game, address_of(self->f4238));
         self->f4240 = methods_08CBF6E8;
         Class_08CBF748_destroy(game, address_of(self->f4238));
         LightMutex_delete_mutex(game, self + 0x4210u);

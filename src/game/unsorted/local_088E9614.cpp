@@ -33,21 +33,21 @@ u32 put_table(Game &game, u32 object, u32 table) {
 
 // Runs the setup steps of `self` (its race parameter handle is at +4), then applies func_088D0924 to each of its listed entries.
 // Race type 4 or 0 runs steps 2, 1, 4, 5 and 0; any other type runs steps 3 and 0.
-GT_FUNCTION(0x088E9614u, func_088E9614, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088E9614u, sort_and_assign_entry_order, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08861CB0_1> handle = address_of(self->f4[0u]);
     if (RaceParameter_race_type(game, handle) != 0u && RaceParameter_race_type(game, handle) != 4u) {
-        func_088E9520(game, self, 3u);
+        sort_entry_indices(game, self, 3u);
     } else {
-        func_088E9520(game, self, 2u);
-        func_088E9520(game, self, 1u);
-        func_088E9520(game, self, 4u);
-        func_088E9520(game, self, 5u);
+        sort_entry_indices(game, self, 2u);
+        sort_entry_indices(game, self, 1u);
+        sort_entry_indices(game, self, 4u);
+        sort_entry_indices(game, self, 5u);
     }
-    func_088E9520(game, self, 0u);
+    sort_entry_indices(game, self, 0u);
     for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(func_088D9F80(game, self)); ++index) {
         const Ptr<Object_088DA1C8_list> address = (index << 1) + word(game, self + 0x138u);
-        const Ptr<Object_088D0924> object = func_088DA788(game, self, address->f0);
+        const Ptr<Object_088D0924> object = get_slot_subobject(game, self, address->f0);
         func_088D0924(game, object, index);
     }
 }

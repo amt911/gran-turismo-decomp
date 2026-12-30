@@ -49,11 +49,11 @@ GT_FUNCTION(0x0884F6D4u, mCarDriverParameter_new_object_for_2, Word, (Game &game
     return build_and_assign(game, owner, a1, 0x1Cu, 0x0884F5BCu, 0x08A76AB4u, false);
 }
 
-GT_FUNCTION(0x08857CA4u, func_08857CA4, Word, (Game &game, u32 owner, u32 a1)) {
+GT_FUNCTION(0x08857CA4u, assign_new_car_parameter, Word, (Game &game, u32 owner, u32 a1)) {
     return build_and_assign(game, owner, a1, 0x1Cu, 0x08857BECu, 0x08A76AB4u, true);
 }
 
-GT_FUNCTION(0x08857D04u, func_08857D04, Word, (Game &game, u32 owner, u32 a1)) {
+GT_FUNCTION(0x08857D04u, assign_new_car_parameter_2, Word, (Game &game, u32 owner, u32 a1)) {
     return build_and_assign(game, owner, a1, 0x1Cu, 0x08857BECu, 0x08A76AB4u, true);
 }
 
@@ -70,11 +70,11 @@ GT_FUNCTION(0x089A75E4u, mRootTransition_new_object_for, Word, (Game &game, u32 
     return build_and_assign(game, owner, a1, 0x3Cu, 0x089A6D70u, 0x08A76AB4u, false);
 }
 
-GT_FUNCTION(0x089E4CB8u, func_089E4CB8, Word, (Game &game, u32 owner, u32 a1)) {
+GT_FUNCTION(0x089E4CB8u, build_and_assign_object, Word, (Game &game, u32 owner, u32 a1)) {
     return build_and_assign(game, owner, a1, 0x28u, 0x08A12534u, 0x089FE2D8u, false);
 }
 
-GT_FUNCTION(0x089F5380u, func_089F5380, Word, (Game &game, u32 owner, u32 a1)) {
+GT_FUNCTION(0x089F5380u, Class_08CCFB80_new_object_for_2, Word, (Game &game, u32 owner, u32 a1)) {
     return build_and_assign(game, owner, a1, 0x24u, 0x089F51E4u, 0x089E4C0Cu, false);
 }
 
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A04294u, mColorObject_new_object_for, Word, (Game &game, u32 own
     return build_and_assign(game, owner, a1, 0x40u, 0x08A03BB8u, 0x08A76AB4u, false);
 }
 
-GT_FUNCTION(0x08A19064u, func_08A19064, Word, (Game &game, u32 owner, u32 a1)) {
+GT_FUNCTION(0x08A19064u, build_and_assign_object_2, Word, (Game &game, u32 owner, u32 a1)) {
     return build_and_assign(game, owner, a1, 0x18u, 0x08A18EB8u, 0x08A5D40Cu, false);
 }
 
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A3E920u, mGpb_new_object_for_2, Word, (Game &game, u32 owner, u3
     return build_and_assign(game, owner, a1, 0x1Cu, 0x08A3E7FCu, 0x08A76AB4u, false);
 }
 
-GT_FUNCTION(0x08A55F30u, func_08A55F30, Word, (Game &game, u32 owner, u32 a1)) {
+GT_FUNCTION(0x08A55F30u, Class_08CD20C0_new_object_for_2, Word, (Game &game, u32 owner, u32 a1)) {
     return build_and_assign(game, owner, a1, 0x14u, 0x08A55D70u, 0x08A7263Cu, false);
 }
 

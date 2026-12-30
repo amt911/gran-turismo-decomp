@@ -60,7 +60,7 @@ void release_text(Game &game, u32 slot, u32 empty, void (*destroy)(Game &, u32))
 
 // Reads one value of `type` from the little-endian byte stream *stream (advancing it) into `value`, a {type token, object} pair.
 // Types 0x10000 + n are records of `types` (their fields read one by one); below 16 they are scalars, strings and objects.
-GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, Ptr<Object_08BC65F4> types, Ptr<Object_08BC65F4_1> stream, Ptr<Object_08BC65F4_2> value, u32 type)) {
+GT_FUNCTION(0x08BC65F4u, deserialize_typed_value, Void, (Game &game, Ptr<Object_08BC65F4> types, Ptr<Object_08BC65F4_1> stream, Ptr<Object_08BC65F4_2> value, u32 type)) {
     GT_FRAME(0x80u);
     GT_LOCAL(u8, local_3, 3u);
     GT_LOCAL(u8, local_4, 4u);
@@ -78,19 +78,19 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, Ptr<Object_08BC65F4> 
         GT_LOCAL(Object_08B18A58, slot, 0x3Cu);
         for (Ptr<Object_08BC65F4_field> field = fields->f0; field != fields->f4; ++field) {
             if (field->f4 != 2u) {
-                func_08B19590(game, pointer_cast<Object_08B194E0>(&slot), value, field->f0, 0u);
-                func_08BC65F4(game, types, stream, pointer_cast<Object_08BC65F4_2>(&slot), field->f4);
+                find_and_fill_record(game, pointer_cast<Object_08B194E0>(&slot), value, field->f0, 0u);
+                deserialize_typed_value(game, types, stream, pointer_cast<Object_08BC65F4_2>(&slot), field->f4);
                 func_08B18A98(game, &slot);
                 continue;
             }
             u32 items = field->fC;
             if (items == 0u) {
                 items = static_cast<u32>(read_bytes(game, stream, 4u));
-                if (value->f0 != 0u) func_08B19390(game, pointer_cast<Object_08B18BCC>(value), field->f0, items);
+                if (value->f0 != 0u) find_and_invoke_by_name(game, pointer_cast<Object_08B18BCC>(value), field->f0, items);
             }
             for (u32 item = 0u; signed_of(items) > 0 && item != items; ++item) {
-                func_08B19590(game, pointer_cast<Object_08B194E0>(&slot), value, field->f0, item);
-                func_08BC65F4(game, types, stream, pointer_cast<Object_08BC65F4_2>(&slot), field->f8);
+                find_and_fill_record(game, pointer_cast<Object_08B194E0>(&slot), value, field->f0, item);
+                deserialize_typed_value(game, types, stream, pointer_cast<Object_08BC65F4_2>(&slot), field->f8);
                 func_08B18A98(game, &slot);
             }
         }
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, Ptr<Object_08BC65F4> 
         } else if (kind < 16u) {
             found = func_08BBC044(game, kind);
         }
-        const u32 made = func_08B19030(game, found);
+        const u32 made = find_entry_by_name_suffix(game, found);
         const u32 token = value->f0;
         u32 holder = 0u;
         if (token == func_08BC4EB4(game)) holder = value->f4;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, Ptr<Object_08BC65F4> 
         if (made != 0u && holder != 0u) {
             GT_LOCAL(Object_08B18A58, handle, 0x30u);
             call_virtual(game, made, 0x8u, {address_of(handle), made});
-            func_08B18C3C(game, pointer_cast<Object_08B18C3C>(&handle), holder);
+            invoke_held_object(game, pointer_cast<Object_08B18C3C>(&handle), holder);
             func_08B18A98(game, &handle);
             call_virtual(game, made, 0xCu, {object_slot, made, holder});
         } else {
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, Ptr<Object_08BC65F4> 
             put(game, frame.at(0x40u), 0u);
             put8(game, frame.at(0x44u), 0u);
         }
-        func_08BC65F4(game, types, stream, object_slot, kind);
+        deserialize_typed_value(game, types, stream, object_slot, kind);
         func_08B18A98(game, object_slot);
         return;
     }
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, Ptr<Object_08BC65F4> 
         const u32 length = static_cast<u32>(read_bytes(game, stream, 4u));
         func_08BBD380(game, pointer_cast<Object_08BBD380>(&text), length, 0u, frame.at(2u));
         for (u32 index = 0u; signed_of(length) > 0 && index != length; ++index) {
-            if (signed_of(word(game, text.f0 - 4u)) >= 0) func_08BAFF30(game, &text);
+            if (signed_of(word(game, text.f0 - 4u)) >= 0) make_string_unshareable(game, &text);
             const Ptr<u8> data = text.f0;
             put8(game, data + index, static_cast<u32>(read_bytes(game, stream, 1u)));
         }
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, Ptr<Object_08BC65F4> 
             call_virtual(game, object, 0x20u, {object, value->f4, address_of(text)});
         } else {
             GT_LOCAL(u32, wide, 0x1Cu);
-            func_08C74A68(game, &wide, text.f0, frame.at(6u));
+            construct_string_from_c_string_2(game, &wide, text.f0, frame.at(6u));
             const u32 again = value->f0;
             if (again == func_08BC4BA4(game)) {
                 const u32 object = value->f0;
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, Ptr<Object_08BC65F4> 
     }
     case 7u: {
         const u32 byte = static_cast<u32>(read_bytes(game, stream, 1u));
-        func_08B19E84(game, value, static_cast<u32>(static_cast<s32>(static_cast<s8>(byte))));
+        set_value_from_int_2(game, value, static_cast<u32>(static_cast<s32>(static_cast<s8>(byte))));
         return;
     }
     case 8u: {
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08BC65F4u, func_08BC65F4, Void, (Game &game, Ptr<Object_08BC65F4> 
     }
     default: {  // 15
         const u64 wide = read_bytes(game, stream, 8u);
-        const float converted = func_08B71EC8(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32));
+        const float converted = double_to_float(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32));
         const u32 token = value->f0;
         local_C = converted;
         store_scalar(game, value, token, static_cast<u32>(func_08B9DDB0(game)), address_of(local_C));

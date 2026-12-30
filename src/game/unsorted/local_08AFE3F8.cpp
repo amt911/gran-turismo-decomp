@@ -27,7 +27,7 @@ float dot3(float a0, float b0, float a1, float b1, float a2, float b2) {
 // (a0 = object, a1 = output 3x3, source_object = a source). The math library returns two matrices (+0 and +4 of one record); their
 // product (left columns 4 apart, right rows 0x10 apart) is built with the asm's three-term dot, then 0x08C467DC fills the
 // second operand at sp+0xC0 from word(word(sp+0x74)) and the product of that with the first one is written to a1.
-GT_FUNCTION(0x08AFE3F8u, func_08AFE3F8, Void, (Game &game, Ptr<Object_08AFD67C> object, u32 out, Ptr<Object_08AFD67C> source_object)) {
+GT_FUNCTION(0x08AFE3F8u, compute_combined_rotation_matrix, Void, (Game &game, Ptr<Object_08AFD67C> object, u32 out, Ptr<Object_08AFD67C> source_object)) {
     GT_FRAME(0x150u);
     GT_LOCAL(u32[4], local_68, 0x68u);
     GT_LOCAL(Object_08C460E4, local_78, 0x78u);
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08AFE3F8u, func_08AFE3F8, Void, (Game &game, Ptr<Object_08AFD67C> 
     put(game, product_target + 4u, second);
     put(game, product_target + 8u, third);
     put(game, product_target + 0xCu, fourth);
-    func_08C460E4(game, &local_78, product_target);
+    convert_quaternion_to_matrix3_2(game, &local_78, product_target);
 
     const u32 scene = func_08C45D74(game, object->fD8 + 0x30u);
     const u64 pair = func_08C45FA4(game, address_of(local_78), scene);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AFE3F8u, func_08AFE3F8, Void, (Game &game, Ptr<Object_08AFD67C> 
     }
 
     high_word_before(game, local_68[3]);
-    func_08C467DC(game, frame.at(0xC0u), word(game, local_68[3]));
+    set_transposed(game, frame.at(0xC0u), word(game, local_68[3]));
 
     // out = the first product times the matrix just built at sp+0xC0 (both packed: rows 0xC apart, columns 4).
     float result[9];

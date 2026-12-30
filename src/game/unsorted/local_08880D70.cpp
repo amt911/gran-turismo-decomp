@@ -50,14 +50,14 @@ void assign_block(Game &game, u32 slot, u32 block) {
 
 // 0x08880D70 (self = a0, arg = a1): the refcounted reset of the holder at self. self[0] is its state: 2 runs the whole
 // pass (state becomes 1), 1 runs the shorter one, anything else answers 0. The short one releases and rebuilds the
-// object at self[0x30] through func_088FC080 / func_088FC1B4, drops the slot at self[0x38]'s bit 0 and answers 1.
-// The long one builds two {pointer, control block} pairs in the frame with func_08963418 (from {0x00800000, 0x000F0000}),
+// object at self[0x30] through is_record_accepted / get_accepted_record_member, drops the slot at self[0x38]'s bit 0 and answers 1.
+// The long one builds two {pointer, control block} pairs in the frame with construct_shared_object_pair (from {0x00800000, 0x000F0000}),
 // assigns them into self+0xC..+0x18 with the shared-pointer semantics (use count up, old block released), releases the
 // two temporaries, allocates a 0x18-byte object (vtable 0x08CC4200, its two members 0x08CC4250 / 0x08CC4264) and a
-// 0x10-byte control block (vtable 0x08CC13A8, counts 1/1, the object at +0xC) linked by func_08B8E380, moves the pair into
-// self+0x30/+0x34 (releasing the previous block) and calls func_088FD508(self[0x30], self+0xC, self+0x20); a non-zero
-// answer leaves v0 = 0 and clears self[0], otherwise func_0886BAF8(arg) runs. v0 = 0 on every path but the short one's 1.
-GT_FUNCTION(0x08880D70u, func_08880D70, Word, (Game &game, Ptr<Object_08880D70> self, Ptr<Object_0886AF24> arg, float)) {
+// 0x10-byte control block (vtable 0x08CC13A8, counts 1/1, the object at +0xC) linked by ignore_variadic_arguments, moves the pair into
+// self+0x30/+0x34 (releasing the previous block) and calls try_start_task(self[0x30], self+0xC, self+0x20); a non-zero
+// answer leaves v0 = 0 and clears self[0], otherwise decrement_count_atomically(arg) runs. v0 = 0 on every path but the short one's 1.
+GT_FUNCTION(0x08880D70u, advance_task_start_state, Word, (Game &game, Ptr<Object_08880D70> self, Ptr<Object_0886AF24> arg, float)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -71,16 +71,16 @@ GT_FUNCTION(0x08880D70u, func_08880D70, Word, (Game &game, Ptr<Object_08880D70> 
         if (owner == 0u) {
             return 0u;
         }
-        if (func_088FC080(game, pointer_cast<Object_088FC080>(owner)) == 0u) {
+        if (is_record_accepted(game, pointer_cast<Object_088FC080>(owner)) == 0u) {
             return 0u;
         }
         const Ptr<Object_0887CC34> found = func_0886AFA8(game, pointer_cast<Object_0886AFA8>(arg));
-        const Ptr<Object_0887CC34_1> level = func_088FC1B4(game, pointer_cast<Object_088FC1B4>(self->f30));
-        func_0887CC34(game, found, level);
+        const Ptr<Object_0887CC34_1> level = get_accepted_record_member(game, pointer_cast<Object_088FC1B4>(self->f30));
+        pass_block_if_present(game, found, level);
         const u32 flags = self->f38 | 1u;
         self->f0 = 0u;
         self->f38 = flags;
-        func_0886BAF8(game, arg);
+        decrement_count_atomically(game, arg);
         return 1u;
     }
     // 0x08880DB4: `sw v1, 0(a0)` sits in the delay slot of the `bne`, so self[0] = state - 1 is stored on both paths.
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08880D70u, func_08880D70, Word, (Game &game, Ptr<Object_08880D70> 
     }
     local_8.f0 = 0x00800000u;
     local_8.f4 = 0x000F0000u;
-    func_08963418(game, frame.at(0x10u), &local_8);
+    construct_shared_object_pair(game, frame.at(0x10u), &local_8);
     const Ptr<Object_088D8B20_1> pair_value = address_of(self->fC);
     const u32 first_block = word(game, frame.at(0x14u));
     pair_value->f0 = word(game, frame.at(0x10u));
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08880D70u, func_08880D70, Word, (Game &game, Ptr<Object_08880D70> 
     control->fC = object;
     control->f8 = 1u;
     local_4 = control;
-    func_08B8E380(game, address_of(local_4), object, object, 1u);
+    ignore_variadic_arguments(game, address_of(local_4), object, object, 1u);
     // Through the frame slots the callee of 0x08B8E380 filled in (0x08881064..0x08881088).
     const Ptr<Object_088FD508> previous_object = self->f30;
     const u32 previous_other = self->f34;
@@ -126,11 +126,11 @@ GT_FUNCTION(0x08880D70u, func_08880D70, Word, (Game &game, Ptr<Object_08880D70> 
     self->f30 = built_object;
     local_4 = previous_other;
     release_shared(game, previous_other);
-    if (func_088FD508(game, self->f30, pair_value, self + 0x20u) != 0u) {
+    if (try_start_task(game, self->f30, pair_value, self + 0x20u) != 0u) {
         return 0u;
     }
     self->f0 = 0u;
-    func_0886BAF8(game, arg);
+    decrement_count_atomically(game, arg);
     return 0u;
 }
 

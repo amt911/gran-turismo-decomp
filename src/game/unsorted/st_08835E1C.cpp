@@ -74,7 +74,7 @@ GT_FUNCTION(0x08835E1Cu, mRaceSound_world_se_volume, Word, (Game &game, u32 out,
 
 // Script accessor of the float pair at +4/+8 of `target`: with argc > 0 it is set from the first two elements of the array
 // made from args, otherwise `out` receives a new two-element array. Arguments: out, -, argc, args, target.
-GT_FUNCTION(0x08836124u, func_08836124, Word, (Game &game, u32 out, u32, s32 argc, Ptr<Object_0881E0AC_3> args, Ptr<Object_08836124_4> target)) {
+GT_FUNCTION(0x08836124u, access_filter_freq_pair, Word, (Game &game, u32 out, u32, s32 argc, Ptr<Object_0881E0AC_3> args, Ptr<Object_08836124_4> target)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, array, 8u);
     if (argc > 0) {
@@ -112,14 +112,14 @@ GT_FUNCTION(0x08836124u, func_08836124, Word, (Game &game, u32 out, u32, s32 arg
 
 // With count > 0, takes a string from the object at *source and stores what 0x08B20A54 makes of it in *number; otherwise turns
 // *number back into a string object in `out`. Arguments: out, name, count, source, number.
-GT_FUNCTION(0x08836FD4u, func_08836FD4, Void, (Game &game, u32 out, u32, s32 count, Ptr<Object_08836FD4_3> source, Ptr<Object_08836FD4_4> number)) {
+GT_FUNCTION(0x08836FD4u, access_value_by_name, Void, (Game &game, u32 out, u32, s32 count, Ptr<Object_08836FD4_3> source, Ptr<Object_08836FD4_4> number)) {
     GT_FRAME(0x20u);
     if (count > 0) {
         const u32 object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0xCu);
         call_virtual(game, object, 0xCu, {text, object});
-        const u32 parsed = func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CE2BCC), word(game, text), 0xFFFFFFFFu);
+        const u32 parsed = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_08CE2BCC), word(game, text), 0xFFFFFFFFu);
         const u32 characters = word(game, text);
         number->f0 = parsed;
         release_string_011(game.rt, game.ctx, characters, frame.at(1u));
@@ -146,19 +146,19 @@ GT_FUNCTION(0x0883728Cu, mRaceSound_setCameraSEVolume, Void, (Game &game, u32, s
     u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {address_of(first_text), object});
-    const u32 first = func_08B20A54(game, &g_08CE2BDC, first_text, 0xFFFFFFFFu);
+    const u32 first = get_value_or_default(game, &g_08CE2BDC, first_text, 0xFFFFFFFFu);
 
     const u32 second_text = frame.at(8u);
     object = args->f4;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {second_text, object});
-    const u32 second = func_08B20A54(game, &g_08CE2BD4, word(game, second_text), 0xFFFFFFFFu);
+    const u32 second = get_value_or_default(game, &g_08CE2BD4, word(game, second_text), 0xFFFFFFFFu);
 
     object = args->f8;
     if (object == 0u) gt_core_null_object_check(game);
     const float amount = call_slot(game, object, 0x54u, {object}).f0;
-    func_089107A0(game, first, second, amount);
-    func_089106A4(game);
+    store_clamped_level(game, first, second, amount);
+    build_decibel_gain_tables(game);
 
     const u32 second_characters = word(game, second_text);
       // the upper half of the empty string's address
@@ -189,13 +189,13 @@ GT_FUNCTION(0x088381F8u, MController_setConfig, Word, (Game &game, u32, u32 scri
 
     GT_LOCAL(u32, array, 4u);
     hMap_holder_from(game, &array, args);
-    func_08837DB0(game, target, address_of(array), flag);
+    apply_controller_config(game, target, address_of(array), flag);
     return gt_core_holder_destroy(game, &array);
 }
 
 // Has the object of a new holder fill a value (virtual +0xA0, from index 0 and the list 0x08838380 makes of `input`) and
 // copies that holder to `out`, which is returned. Arguments: out, input.
-GT_FUNCTION(0x088388BCu, func_088388BC, Word, (Game &game, Ptr<mController> value, u32 list_source)) {
+GT_FUNCTION(0x088388BCu, mController_get_controller_config_map, Word, (Game &game, Ptr<mController> value, u32 list_source)) {
     const Ptr<mController> out = value;
     const u32 input = list_source;
     GT_FRAME(0x30u);
@@ -204,7 +204,7 @@ GT_FUNCTION(0x088388BCu, func_088388BC, Word, (Game &game, Ptr<mController> valu
     GT_LOCAL(Object_08838380, list, 8u);
     const u32 count = func_088374A0(game, input, 0u);
     hMap_new_object(game, &result);
-    func_08838380(game, &list, count, 0u);
+    build_controller_config_map(game, &list, count, 0u);
 
     const Ptr<Object_088388BC_object> object = result;
     if (object == 0u) gt_core_null_object_check(game);
@@ -232,7 +232,7 @@ GT_FUNCTION(0x0883932Cu, mRaceSpec_cars, Word, (Game &game, u32 destination, u32
     const Ptr<Object_08838DA8> table = func_08838DC4(game, descriptor);
     gt_core_holder_destroy(game, &holder);
 
-    const s32 count = signed_of(func_0893205C(game, table));
+    const s32 count = signed_of(get_file_data_first_word(game, table));
     GT_LOCAL(u32, array, 8u);
     ArrayObject_make(game, &array, static_cast<u32>(count));
     if (count > 0) {
@@ -240,7 +240,7 @@ GT_FUNCTION(0x0883932Cu, mRaceSpec_cars, Word, (Game &game, u32 destination, u32
         u32 index = 0u;
         do {
             const u32 element = word(game, array + 0x14u) + index * 4u;
-            const u64 key = func_08932100(game, table, index);
+            const u64 key = get_entry_first_pair(game, table, index);
             ++index;
             adhoc_new_long_object(game, &value, 0u, static_cast<u32>(key), static_cast<u32>(key >> 32));
             if (element != address_of(value)) gt_core_holder_reset(game, element, value);
@@ -253,7 +253,7 @@ GT_FUNCTION(0x0883932Cu, mRaceSpec_cars, Word, (Game &game, u32 destination, u32
 
 // With count > 0, applies (second, third) to the object at *slot: an instance of the class of 0x08A6BF34 goes by its string
 // (virtual +0xC) to 0x08930E68, any other by its 64-bit value (virtual +0x50) to 0x08930EBC. Arguments: count, slot, second, third.
-GT_FUNCTION(0x0883B6D4u, func_0883B6D4, Void, (Game &game, s32 count, Ptr<Object_0883B6D4_1> slot, Ptr<Object_0883B6D4_2> second, Ptr<Object_0883B6D4_3> third)) {
+GT_FUNCTION(0x0883B6D4u, get_byte_pair_by_value, Void, (Game &game, s32 count, Ptr<Object_0883B6D4_1> slot, Ptr<Object_0883B6D4_2> second, Ptr<Object_0883B6D4_3> third)) {
     GT_FRAME(0x30u);
     if (count <= 0) return;
 
@@ -267,12 +267,12 @@ GT_FUNCTION(0x0883B6D4u, func_0883B6D4, Void, (Game &game, s32 count, Ptr<Object
         const GuestResult both = call_virtual(game, object, 0x50u, {object});
         const u32 low = both.v0;
         const u32 high = both.v1;
-        func_08930EBC(game, low, high, second, third);
+        get_car_record_byte_pair(game, low, high, second, third);
         return;
     }
     const u32 text = frame.at(4u);
     call_virtual(game, object, 0xCu, {text, object});
-    func_08930E68(game, word(game, text), second, third);
+    get_car_record_byte_pair_2(game, word(game, text), second, third);
     const u32 characters = word(game, text);
     release_string_011(game.rt, game.ctx, characters, frame.at(0u));
 }
@@ -326,7 +326,7 @@ GT_FUNCTION(0x0883BE74u, MSpecDB_getCarCodeList, Word, (Game &game, u32 out)) {
         u32 index = 0u;
         do {
             if (signed_of(func_0893119C(game, index, address_of(name), 0x40u)) >= 0) {
-                const u64 code = func_08930170(game, &name);
+                const u64 code = find_value_with_fallback(game, &name);
                 const Ptr<Object_0883BE74_object> object = array;
                 if (object == 0u) gt_core_null_object_check(game);
                 adhoc_new_long_object(game, &value, 0u, static_cast<u32>(code), static_cast<u32>(code >> 32));

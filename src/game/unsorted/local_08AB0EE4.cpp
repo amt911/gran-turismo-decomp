@@ -81,7 +81,7 @@ GT_FUNCTION(0x08AB21DCu, func_08AB21DC, Word, (Game &game, u32 self, u32 holder,
     return gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08AB2610u, func_08AB2610, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB2610_3> object)) {
+GT_FUNCTION(0x08AB2610u, bitwise_xor_byte_value, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB2610_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08AB2610_box> box = object->f0;

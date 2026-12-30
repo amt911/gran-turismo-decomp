@@ -31,16 +31,16 @@ GT_FUNCTION(0x08B5B3DCu, IosFailure_what, Word, (Game &game, Ptr<Object_08B5B3DC
     return self->f4;
 }
 
-GT_FUNCTION(0x08B5B48Cu, func_08B5B48C, Word, (Game &game, Ptr<Object_08B5B3DC> self, u32 source)) {
+GT_FUNCTION(0x08B5B48Cu, IosFailure_construct, Word, (Game &game, Ptr<Object_08B5B3DC> self, u32 source)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CDAE40;
-    return func_08C7464C(game, self + 4u, source);
+    return share_counted_buffer_3(game, self + 4u, source);
 }
 
-GT_FUNCTION(0x08B5B4F4u, func_08B5B4F4, Word, (Game &game, Ptr<Object_08B5B3DC> self, u32 source)) {
+GT_FUNCTION(0x08B5B4F4u, IosFailure_construct_2, Word, (Game &game, Ptr<Object_08B5B3DC> self, u32 source)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CDAE40;
-    return func_08C7464C(game, self + 4u, source);
+    return share_counted_buffer_3(game, self + 4u, source);
 }
 
 GT_FUNCTION(0x08B5B55Cu, func_08B5B55C, Word, (Game &game, Ptr<Object_08B5B3DC> value)) {
@@ -73,24 +73,24 @@ GT_FUNCTION(0x08B5B5FCu, IosFailure_destroy, Word, (Game &game, Ptr<Object_08B5B
 
 // 0x08B5B69C: drops the count at 0x08D72B90 by one (0x08B60804(0x08D72B90, -1)); when the count it returns is 2 the
 // three records 0x08D72A70, 0x08D729E4 and 0x08D72958 are released with 0x08C70238 in that order.
-GT_FUNCTION(0x08B5B69Cu, func_08B5B69C, Word, (Game &game)) {
+GT_FUNCTION(0x08B5B69Cu, flush_streams_on_last_release, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 count = exchange_and_add(game, &g_08D72B90, 0xFFFFFFFFu);
     if (count != 2u) return count;
-    func_08C70238(game, &g_08D72A70);
-    func_08C70238(game, &g_08D729E4);
-    return func_08C70238(game, &g_08D72958);
+    flush_stream(game, &g_08D72A70);
+    flush_stream(game, &g_08D729E4);
+    return flush_stream(game, &g_08D72958);
 }
 
 // 0x08B5B714: the same release as 0x08B5B69C without a tail call — 0x08B60804(0x08D72B90, -1) drops the count and,
 // when it returns 2, 0x08C70238 releases 0x08D72A70, 0x08D729E4 and 0x08D72958 in that order.
-GT_FUNCTION(0x08B5B714u, func_08B5B714, Word, (Game &game)) {
+GT_FUNCTION(0x08B5B714u, flush_streams_on_last_release_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 count = exchange_and_add(game, &g_08D72B90, 0xFFFFFFFFu);
     if (count != 2u) return count;
-    func_08C70238(game, &g_08D72A70);
-    func_08C70238(game, &g_08D729E4);
-    return func_08C70238(game, &g_08D72958);
+    flush_stream(game, &g_08D72A70);
+    flush_stream(game, &g_08D729E4);
+    return flush_stream(game, &g_08D72958);
 }
 
 // --- 0x08B5B78C: the module initializer ----------------------------------------------------------------------------
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B5B714u, func_08B5B714, Word, (Game &game)) {
 // members read out of the runtime's tables (0x08B796C4 answers them), and a state block cleared at +0x70. Four of them
 // get their view table (0x08C54A7C) and their table word (0x08D72A70, 0x08D72B04, 0x08D729E4). Ends in a tail call of
 // the same guard routine that started it (0x08B6085C -> 0x08B60804).
-GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
+GT_FUNCTION(0x08B5B78Cu, initialize_standard_streams_2, Word, (Game &game)) {
     u32 result = 0u;
     const u32 module = g_08CB625C;
     {
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
         if ((result = exchange_and_add(game, module, 1u)) != 0u) return result;
 
         g_08CE0E0C = 1u;  // the "initializing" flag (the first table read's delay slot)
-        const Ptr<Object_08B5B78C_table_a> table_a = func_08B796C4(game);
+        const Ptr<Object_08B5B78C_table_a> table_a = libc_reent(game);
         const Ptr<Object_08B6197C_1> member_a = table_a->f8;
 
         // The three objects whose constructor is 0x08B5E0EC and that get two member words at +0x20/+0x24.
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
         member_object_a->f20 = member_a;
         member_object_a->f24 = 0xFFFFFFFFu;
         member_object_a->f0[0u] = methods_08CDBD28;
-        const Ptr<Object_08B5B78C_table_b> table_b = func_08B796C4(game);
+        const Ptr<Object_08B5B78C_table_b> table_b = libc_reent(game);
         const Ptr<Object_08B6197C_1> member_b = table_b->f4;
 
         // 0x08D72908, the same install with 0x08D72924 as its constructor argument.
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
         member_object_b->f20 = member_b;
         member_object_b->f24 = 0xFFFFFFFFu;
         member_object_b->f0[0u] = methods_08CDBD28;
-        const Ptr<Object_08B5B78C_table_c> table_c = func_08B796C4(game);
+        const Ptr<Object_08B5B78C_table_c> table_c = libc_reent(game);
         const Ptr<Object_08B6197C_1> member_c = table_c->fC;
 
         // 0x08D728E0, constructor argument 0x08D728FC: -1 is stored before the member word here.
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
 
         // 0x08D72A74: constructor 0x08B65660, vtable 0x08CDBDA8, view table paired with the 0x08D72930 object, and the
         // separate table word at 0x08D72A70 (0x08CDBD94, the same value 0x08D729E4 and 0x08D72958 hold).
-        func_08B65660(game, pointer_cast<Object_08B6534C>(view_object_a));
+        IosBase_construct(game, pointer_cast<Object_08B6534C>(view_object_a));
         g_08D72A70 = methods_08CDBD94;
         view_object_a->f70 = 0u;
         view_object_a->f74 = 0u;
@@ -161,11 +161,11 @@ GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
         view_object_a->f80 = 0u;
         view_object_a->f84 = 0u;
         view_object_a->f0 = methods_08CDBDA8;
-        func_08C54A7C(game, pointer_cast<Object_08B658FC>(view_object_a), member_object_a);
+        Ios_init(game, pointer_cast<Object_08B658FC>(view_object_a), member_object_a);
 
         // 0x08D72B04 (vtable 0x08CDB188, view table paired with 0x08D72908) and its neighbour 0x08D72AFC (0x08CDB174,
         // a zero word at +4). The constructor runs before the vtable word here, as the original's order has it.
-        func_08B65660(game, pointer_cast<Object_08B6534C>(view_object_b));
+        IosBase_construct(game, pointer_cast<Object_08B6534C>(view_object_b));
         view_object_b->f0 = methods_08CDB188;
         g_08D72AFC = methods_08CDB174;
         g_08D72B00 = 0u;
@@ -176,10 +176,10 @@ GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
         view_object_b->f7C = 0u;
         view_object_b->f80 = 0u;
         view_object_b->f84 = 0u;
-        func_08C54A7C(game, pointer_cast<Object_08B658FC>(view_object_b), member_object_b);
+        Ios_init(game, pointer_cast<Object_08B658FC>(view_object_b), member_object_b);
 
         // 0x08D729E8 (vtable 0x08CDBDA8, view table paired with 0x08D728E0) and its neighbour 0x08D729E4.
-        func_08B65660(game, pointer_cast<Object_08B6534C>(view_object_c));
+        IosBase_construct(game, pointer_cast<Object_08B6534C>(view_object_c));
         view_object_c->f0 = methods_08CDBDA8;
         g_08D729E4 = methods_08CDBD94;
         view_object_c->f70 = 0u;
@@ -189,11 +189,11 @@ GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
         view_object_c->f7C = 0u;
         view_object_c->f80 = 0u;
         view_object_c->f84 = 0u;
-        func_08C54A7C(game, pointer_cast<Object_08B658FC>(view_object_c), member_object_c);
+        Ios_init(game, pointer_cast<Object_08B658FC>(view_object_c), member_object_c);
 
         // 0x08D7295C (vtable 0x08CDBDA8 in the view-table call's delay slot, view table paired with 0x08D728E0) and
         // its neighbour 0x08D72958.
-        func_08B65660(game, pointer_cast<Object_08B6534C>(view_object_d));
+        IosBase_construct(game, pointer_cast<Object_08B6534C>(view_object_d));
         g_08D72958 = methods_08CDBD94;
         view_object_d->f70 = 0u;
         view_object_d->f74 = 0u;
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
         view_object_d->f80 = 0u;
         view_object_d->f84 = 0u;
         view_object_d->f0 = methods_08CDBDA8;
-        func_08C54A7C(game, pointer_cast<Object_08B658FC>(view_object_d), member_object_c);
+        Ios_init(game, pointer_cast<Object_08B658FC>(view_object_d), member_object_c);
 
         // The last two state words: 0x08D72AFC's +0x78 gets the 0x08D72A70 table word, and the 0x08D729E8 object's
         // +0xC gets 0x2000 (0x08D729E4's +0x10).
@@ -214,18 +214,18 @@ GT_FUNCTION(0x08B5B78Cu, func_08B5B78C, Word, (Game &game)) {
     return func_08B6085C(game, g_08CB625C, 1u);
 }
 
-// func_08B5BB0C(): one-time initialisation of five static record groups, a no-op (it returns that answer) when exchange_and_add([0x08CB6260], 1) is non-zero.
+// initialize_standard_streams_3(): one-time initialisation of five static record groups, a no-op (it returns that answer) when exchange_and_add([0x08CB6260], 1) is non-zero.
 // Otherwise [0x08CE0E0C] = 1 and, for the records
-// A = 0x08D72930, B = 0x08D72908, C = 0x08D728E0 (words +4 .. +0x18 zeroed, +0x20 = the word func_08B796C4() answers at +8 / +4 / +0xC, +0x24 = -1, vtable
+// A = 0x08D72930, B = 0x08D72908, C = 0x08D728E0 (words +4 .. +0x18 zeroed, +0x20 = the word libc_reent() answers at +8 / +4 / +0xC, +0x24 = -1, vtable
 // words 0x08CDBDF0 then 0x08CDBD28 around
 // func_08B5E0EC(0x08D7294C / 0x08D72924 / 0x08D728FC)) and the buffers D = 0x08D72A74 (vtable 0x08CDBDA8, [0x08D72A70] = 0x08CDBD94), E = 0x08D72B04
 // (0x08CDB188), F = 0x08D72AFC (0x08CDB174),
-// G = 0x08D729E8 (0x08CDBDA8, [0x08D729E4] = 0x08CDBD94) and H = 0x08D7295C (0x08CDBDA8, [0x08D72958] = 0x08CDBD94): func_08B65660(buffer), its seven
+// G = 0x08D729E8 (0x08CDBDA8, [0x08D729E4] = 0x08CDBD94) and H = 0x08D7295C (0x08CDBDA8, [0x08D72958] = 0x08CDBD94): IosBase_construct(buffer), its seven
 // zeroed words (+0x70 .. +0x84, the two at
-// +0x74 / +0x75 bytes) and func_08C54A7C(buffer, its owner record). Last, [0x08D72B74] = 0x08D72A70, [0x08D729F4] = 0x2000 and the tail call
+// +0x74 / +0x75 bytes) and Ios_init(buffer, its owner record). Last, [0x08D72B74] = 0x08D72A70, [0x08D729F4] = 0x2000 and the tail call
 // func_08B6085C([0x08CB6260], 1).
 // Branches the compared cases do not take: none (the coverage run of the fast gate ran every branch and region).
-GT_FUNCTION(0x08B5BB0Cu, func_08B5BB0C, Word, (Game &game)) {
+GT_FUNCTION(0x08B5BB0Cu, initialize_standard_streams_3, Word, (Game &game)) {
     GT_FRAME(0x30u);
     constexpr u32 kLock = &g_08CB6260;
     const u32 already_done = exchange_and_add(game, word(game, kLock), 1u);
@@ -238,7 +238,7 @@ GT_FUNCTION(0x08B5BB0Cu, func_08B5BB0C, Word, (Game &game)) {
     const u32 initial_methods = methods_08CDBDF0;
     const u32 record_methods = methods_08CDBD28;
     const u32 minus_one = 0xFFFFFFFFu;
-    const Ptr<Object_08B5BB0C_g0> first_answer = func_08B796C4(game);
+    const Ptr<Object_08B5BB0C_g0> first_answer = libc_reent(game);
     const u32 first_value = first_answer->f8;
     for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, first_record + offset, 0u);
     first_record->f0 = initial_methods;
@@ -246,21 +246,21 @@ GT_FUNCTION(0x08B5BB0Cu, func_08B5BB0C, Word, (Game &game)) {
     first_record->f20 = first_value;
     first_record->f24 = minus_one;
     first_record->f0 = record_methods;
-    const u32 second_value = Ptr<Object_08B5BB0C_given_v3>(func_08B796C4(game))->f4;
+    const u32 second_value = Ptr<Object_08B5BB0C_given_v3>(libc_reent(game))->f4;
     for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, second_record + offset, 0u);
     second_record->f0 = initial_methods;
     func_08B5E0EC(game, &g_08D72924);
     second_record->f20 = second_value;
     second_record->f24 = minus_one;
     second_record->f0 = record_methods;
-    const u32 third_value = Ptr<Object_08B5BB0C_given>(func_08B796C4(game))->fC;
+    const u32 third_value = Ptr<Object_08B5BB0C_given>(libc_reent(game))->fC;
     for (u32 offset = 4u; offset <= 0x18u; offset += 4u) put(game, third_record + offset, 0u);
     third_record->f0 = initial_methods;
     func_08B5E0EC(game, &g_08D728FC);
     third_record->f24 = minus_one;
     third_record->f20 = third_value;
     third_record->f0 = record_methods;
-    func_08B65660(game, pointer_cast<Object_08B6534C>(first_buffer));
+    IosBase_construct(game, pointer_cast<Object_08B6534C>(first_buffer));
     const auto clear = [&](Ptr<Object_08C709A4> buffer) {
         buffer->f70 = 0u;
         buffer->f74 = 0u;
@@ -273,26 +273,26 @@ GT_FUNCTION(0x08B5BB0Cu, func_08B5BB0C, Word, (Game &game)) {
     g_08D72A70 = methods_08CDBD94;
     clear(first_buffer);
     first_buffer->f0 = methods_08CDBDA8;
-    func_08C54A7C(game, pointer_cast<Object_08B658FC>(first_buffer), first_record);
+    Ios_init(game, pointer_cast<Object_08B658FC>(first_buffer), first_record);
     constexpr u32 kSecondBuffer = &g_08D72B04;
-    func_08B65660(game, kSecondBuffer);
+    IosBase_construct(game, kSecondBuffer);
     put(game, kSecondBuffer, methods_08CDB188);
     g_08D72AFC = methods_08CDB174;
     g_08D72B00 = 0u;
     clear(kSecondBuffer);
-    func_08C54A7C(game, kSecondBuffer, second_record);
+    Ios_init(game, kSecondBuffer, second_record);
     constexpr u32 kThirdBuffer = &g_08D729E8;
-    func_08B65660(game, kThirdBuffer);
+    IosBase_construct(game, kThirdBuffer);
     put(game, kThirdBuffer, methods_08CDBDA8);
     g_08D729E4 = methods_08CDBD94;
     clear(kThirdBuffer);
-    func_08C54A7C(game, kThirdBuffer, third_record);
+    Ios_init(game, kThirdBuffer, third_record);
     constexpr u32 kFourthBuffer = &g_08D7295C;
-    func_08B65660(game, kFourthBuffer);
+    IosBase_construct(game, kFourthBuffer);
     g_08D72958 = methods_08CDBD94;
     clear(kFourthBuffer);
     put(game, kFourthBuffer, methods_08CDBDA8);
-    func_08C54A7C(game, kFourthBuffer, third_record);
+    Ios_init(game, kFourthBuffer, third_record);
     g_08D72B74 = &g_08D72A70;
     g_08D729F4 = 0x2000u;
     return func_08B6085C(game, word(game, kLock), 1u);
@@ -303,32 +303,32 @@ GT_FUNCTION(0x08B5BB0Cu, func_08B5BB0C, Word, (Game &game)) {
 // 0x08D728E0 are set to 0x08CDBDF0 and the members at +0x1C are initialised with 0x08B5D34C, three buffers are filled from the
 // words 8 / 4 / 0xC of the object 0x08B796C4 answers (0x08C54438), four stream pairs are joined with 0x08C54D44 and
 // 0x08B5B714(frame) closes. v0 = the byte.
-GT_FUNCTION(0x08B5BE8Cu, func_08B5BE8C, Word, (Game &game, u32 force_word)) {
+GT_FUNCTION(0x08B5BE8Cu, sync_with_stdio, Word, (Game &game, u32 force_word)) {
     const u32 force = force_word & 0xFFu;
     GT_FRAME(0x30u);
     const u32 pending = g_08CE0E0C;
     if (force != 0u || pending == 0u) {
         return pending;
     }
-    func_08B5BB0C(game);
+    initialize_standard_streams_3(game);
     g_08D72930->f0 = methods_08CDBDF0;
     g_08CE0E0C = 0u;
-    func_08B5D34C(game, &g_08D7294C);
+    release_reference_3(game, &g_08D7294C);
     g_08D72908->f0 = methods_08CDBDF0;
-    func_08B5D34C(game, &g_08D72924);
+    release_reference_3(game, &g_08D72924);
     g_08D728E0->f0 = methods_08CDBDF0;
-    func_08B5D34C(game, &g_08D728FC);
-    u32 object = func_08B796C4(game);
+    release_reference_3(game, &g_08D728FC);
+    u32 object = libc_reent(game);
     func_08C54438(game, &g_08D7283C, Ptr<Object_08B5BE8C_object>(object)->f8, 0x10u, 0x400u);
-    object = func_08B796C4(game);
+    object = libc_reent(game);
     func_08C54438(game, &g_08D72798, Ptr<Object_08B5BE8C_object_v2>(object)->f4, 8u, 0x400u);
-    object = func_08B796C4(game);
+    object = libc_reent(game);
     func_08C54438(game, &g_08D726F4, Ptr<Object_08B5BE8C_object_v3>(object)->fC, 0x10u, 0x400u);
-    func_08C54D44(game, pointer_cast<Object_08C54D44>(&g_08D72A74), &g_08D7283C);
-    func_08C54D44(game, pointer_cast<Object_08C54D44>(&g_08D72B04), &g_08D72798);
-    func_08C54D44(game, pointer_cast<Object_08C54D44>(&g_08D729E8), &g_08D726F4);
-    func_08C54D44(game, pointer_cast<Object_08C54D44>(&g_08D7295C), &g_08D726F4);
-    func_08B5B714(game);
+    set_stream_buffer(game, pointer_cast<Object_08C54D44>(&g_08D72A74), &g_08D7283C);
+    set_stream_buffer(game, pointer_cast<Object_08C54D44>(&g_08D72B04), &g_08D72798);
+    set_stream_buffer(game, pointer_cast<Object_08C54D44>(&g_08D729E8), &g_08D726F4);
+    set_stream_buffer(game, pointer_cast<Object_08C54D44>(&g_08D7295C), &g_08D726F4);
+    flush_streams_on_last_release_2(game);
     return pending;
 }
 

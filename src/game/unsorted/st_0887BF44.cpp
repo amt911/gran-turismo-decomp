@@ -21,7 +21,7 @@ namespace gt::game {
 using namespace structured;
 
 // Initialises the object: vtable 0x08CBFE58, four 1.0f values at +4..+0x10 and zero at +0x14. v0 ends at object + 0x10.
-GT_FUNCTION(0x0887BF44u, func_0887BF44, Word, (Game &game, Ptr<Object_0887BE64> object)) {
+GT_FUNCTION(0x0887BF44u, Class_08CBFE58_construct_2, Word, (Game &game, Ptr<Object_0887BE64> object)) {
     object->f0 = methods_08CBFE58;
     object->f14 = 0u;
     for (u32 i = 0u; i < 4u; ++i) object->f4[i] = 1.0f;
@@ -29,7 +29,7 @@ GT_FUNCTION(0x0887BF44u, func_0887BF44, Word, (Game &game, Ptr<Object_0887BE64> 
 }
 
 // (value - center) pulled toward zero by the dead zone a3 (0 inside it), divided by (a2 - a3), as a float.
-GT_FUNCTION(0x0887BF80u, func_0887BF80, Float, (Game &, u32 value, u32 center, u32 range, u32 dead_zone)) {
+GT_FUNCTION(0x0887BF80u, normalize_with_dead_zone, Float, (Game &, u32 value, u32 center, u32 range, u32 dead_zone)) {
     const u32 offset = value - center;
     float numerator = 0.0f;
     if (signed_of(offset) > 0) {
@@ -56,11 +56,11 @@ GT_FUNCTION(0x0887C8F0u, func_0887C8F0, Word, (Game &game, Ptr<Object_0887C8E8> 
 
 // Calls 0x0887CB50 with 1 and 0xFFFF.
 GT_FUNCTION(0x0887CC28u, func_0887CC28, Word, (Game &game)) {
-    return func_0887CB50(game, 1u, 0xFFFFu);
+    return construct_static_singletons(game, 1u, 0xFFFFu);
 }
 
 // When the block (a1) is not null, passes it and the object's field at +8 to 0x08B9CC90. v0 is the object.
-GT_FUNCTION(0x0887CC34u, func_0887CC34, Void, (Game &game, Ptr<Object_0887CC34> object, Ptr<Object_0887CC34_1> block)) {
+GT_FUNCTION(0x0887CC34u, pass_block_if_present, Void, (Game &game, Ptr<Object_0887CC34> object, Ptr<Object_0887CC34_1> block)) {
     if (block == 0u) return;
     func_08B9CC90(game, block, object->f8);
 }
@@ -71,20 +71,20 @@ GT_FUNCTION(0x0887E8F0u, func_0887E8F0, Void, (Game &game, Ptr<Object_0887E8F0> 
 }
 
 // Whether 0x088841D0 answers non-zero for the object held at +0x74, a1 and the low bytes of a2 and a3.
-GT_FUNCTION(0x0887EE40u, func_0887EE40, Void, (Game &game, Ptr<Object_08875418_1> self, u32 value, u32 a2, u32 a3)) {
+GT_FUNCTION(0x0887EE40u, start_item_if_targeted, Void, (Game &game, Ptr<Object_08875418_1> self, u32 value, u32 a2, u32 a3)) {
     const u32 first_byte = a2 & 0xFFu;
     const u32 second_byte = a3 & 0xFFu;
     GT_FRAME(0x10u);
-    func_088841D0(game, self->f74.f0, value, first_byte, second_byte);
+    start_named_item_if_targeted(game, self->f74.f0, value, first_byte, second_byte);
 }
 
 // True when the flag byte at +0x20 is set and 0x08883010 answers non-zero for the object held at +0x74.
-GT_FUNCTION(0x0887F37Cu, func_0887F37C, Word, (Game &game, Ptr<Object_08875418_1> self, Ptr<Object_0887F37C_1> out, Ptr<u8> key)) {
+GT_FUNCTION(0x0887F37Cu, Class_08CC1130_get_point_transform_if_active, Word, (Game &game, Ptr<Object_08875418_1> self, Ptr<Object_0887F37C_1> out, Ptr<u8> key)) {
     GT_FRAME(0x10u);
     const u32 flag = self->f20;
     u32 result = 0u;
     if (flag != 0u) {
-        result = func_08883010(game, self->f74.f0, out, key) != 0u ? 1u : 0u;
+        result = get_named_point_transform(game, self->f74.f0, out, key) != 0u ? 1u : 0u;
     }
     return result;
 }
@@ -104,11 +104,11 @@ GT_FUNCTION(0x08880980u, Class_08CC12A0_destroy, Word, (Game &game, Ptr<Object_0
 }
 
 // Index of the first of the 14 words of the table at 0x08C89898 for which 0x08B7B8C4(a0, word) answers 0, or -1.
-GT_FUNCTION(0x088818A0u, func_088818A0, Word, (Game &game, Ptr<u8> key)) {
+GT_FUNCTION(0x088818A0u, find_string_index_in_table, Word, (Game &game, Ptr<u8> key)) {
     GT_FRAME(0x60u);
     for (u32 offset = 0u; offset < 0x38u; offset += 4u) put(game, frame.at(offset), word(game, data_08C89898 + offset));
     for (u32 index = 0u; index < 14u; ++index) {
-        if (static_cast<u32>(func_08B7B8C4(game, key, word(game, frame.at(index * 4u)))) == 0u) {
+        if (static_cast<u32>(libc_strcasecmp(game, key, word(game, frame.at(index * 4u)))) == 0u) {
             return index;
         }
     }
@@ -116,7 +116,7 @@ GT_FUNCTION(0x088818A0u, func_088818A0, Word, (Game &game, Ptr<u8> key)) {
 }
 
 // Forwards to 0x0889DD6C with the object at +0x4C of the owner (held at self + 0xC) and the owner, or returns 0 without one.
-GT_FUNCTION(0x08881FCCu, func_08881FCC, Word, (Game &game, Ptr<Object_08881FCC> self)) {
+GT_FUNCTION(0x08881FCCu, forward_to_owner_object, Word, (Game &game, Ptr<Object_08881FCC> self)) {
     const Ptr<Object_08881FCC_owner> owner = self->fC;
     const u32 object = owner->f4C;
     if (object == 0u) return 0u;

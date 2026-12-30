@@ -34,15 +34,15 @@ inline std::array<float, 4> record_floats(Game &game, u32 row) {
 
 } // namespace
 
-// func_08811E30(self, n): the elapsed-time display of the milliseconds n (a window found through self[0x178]).
+// update_elapsed_time_display(self, n): the elapsed-time display of the milliseconds n (a window found through self[0x178]).
 // n >= self[0x290]: bit 14 of self[0x178][0xE0] is cleared. Otherwise s = n / 1000 (nothing more when s equals self[0x294]); self[0x294] = s;
 // sp[4] is built with Symbol_from_text(sp, 0x08C98878), func_08969160(sp + 4), func_08A7BFD0(self[0x178], sp + 4, sp), w = sp[4]
-// (nothing more than gt_core_holder_destroy(sp + 4) and Symbol_release(sp) when it is 0). When func_089DDC94(w) is not 0xA:
-// w[0xE8] = 6, func_089DE054(w, 0xA), func_089DE1BC(w, 0xA) and glyph widths func_0880E024(self + 0x224, w, i, c) with f12 = running x,
+// (nothing more than gt_core_holder_destroy(sp + 4) and Symbol_release(sp) when it is 0). When get_vertex_count(w) is not 0xA:
+// w[0xE8] = 6, resize_vertices(w, 0xA), resize_texture_coords(w, 0xA) and glyph widths set_glyph_quad(self + 0x224, w, i, c) with f12 = running x,
 // f13 = 0.0f for (i, c) = (6, 0x30), (4, 0x30), (8, 0x3A), (2, 0x30), (0, 0x30), x += width. Then table = self[0x224], digits of s
-// as rows at +0x300: func_089DB078(w, 0; s % 10), index 2 (s / 10 % 6), index 4 (s / 60 % 10) and index 6 (s / 600 % 10, record
+// as rows at +0x300: set_texcoord_rect(w, 0; s % 10), index 2 (s / 10 % 6), index 4 (s / 60 % 10) and index 6 (s / 600 % 10, record
 // 0x08CE29F0 when 0); finally self[0x178][0xE0] |= 0x4000.
-GT_FUNCTION(0x08811E30u, func_08811E30, Void, (Game &game, Ptr<Object_08811E30> self, u32 n)) {
+GT_FUNCTION(0x08811E30u, update_elapsed_time_display, Void, (Game &game, Ptr<Object_08811E30> self, u32 n)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     if (!(n < self->f290)) {
@@ -65,12 +65,12 @@ GT_FUNCTION(0x08811E30u, func_08811E30, Void, (Game &game, Ptr<Object_08811E30> 
     Symbol_release(game, &local_0.f0);
     if (window == 0u) return;
     const Ptr<u32> list = address_of(self->f224);
-    if (func_089DDC94(game, window) != 0xAu) {
+    if (get_vertex_count(game, window) != 0xAu) {
         window->fE8 = 6u;
-        func_089DE054(game, window, 0xAu);
-        func_089DE1BC(game, window, 0xAu);
+        resize_vertices(game, window, 0xAu);
+        resize_texture_coords(game, window, 0xAu);
         const auto glyph = [&](float at, u32 slot, u32 code) {
-            return func_0880E024(game, pointer_cast<Object_0880E024>(list), window, slot, code, at, 0.0f);
+            return set_glyph_quad(game, pointer_cast<Object_0880E024>(list), window, slot, code, at, 0.0f);
         };
         float x = glyph(0.0f, 6u, 0x30u) + 0.0f;
         x = x + glyph(x, 4u, 0x30u);
@@ -81,23 +81,23 @@ GT_FUNCTION(0x08811E30u, func_08811E30, Void, (Game &game, Ptr<Object_08811E30> 
     const u32 tens = seconds / 10u;
     {
         const auto f = table_row(game, *list, seconds - 10u * tens, 0x300u);
-        func_089DB078(game, window, 0u, f[0], f[1], f[2], f[3]);
+        set_texcoord_rect(game, window, 0u, f[0], f[1], f[2], f[3]);
     }
     const u32 hundreds = tens / 6u;
     {
         const auto f = table_row(game, *list, tens - 6u * hundreds, 0x300u);
-        func_089DB078(game, window, 2u, f[0], f[1], f[2], f[3]);
+        set_texcoord_rect(game, window, 2u, f[0], f[1], f[2], f[3]);
     }
     const u32 thousands = hundreds / 10u;
     {
         const auto f = table_row(game, *list, hundreds - 10u * thousands, 0x300u);
-        func_089DB078(game, window, 4u, f[0], f[1], f[2], f[3]);
+        set_texcoord_rect(game, window, 4u, f[0], f[1], f[2], f[3]);
     }
     const u32 last = thousands - 10u * (thousands / 10u);
     std::array<float, 4> f;
     if (last != 0u) f = table_row(game, *list, last, 0x300u);
     else f = record_floats(game, &g_08CE29F0);
-    func_089DB078(game, window, 6u, f[0], f[1], f[2], f[3]);
+    set_texcoord_rect(game, window, 6u, f[0], f[1], f[2], f[3]);
     const u32 flags = self->f178->fE0 | 0x4000u;
     self->f178->fE0 = flags;
 }

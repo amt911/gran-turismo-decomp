@@ -38,13 +38,13 @@ GT_FUNCTION(0x08C333A0u, func_08C333A0, Word, (Game &game, Ptr<Object_08C333A0> 
         String_copy(game, pointer_cast<Object_08B88F44>(part), address_of(holder->f0));
         part->f4 = holder->f4;
     }
-    func_08B5F2B8(game, left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(node), head);
+    tree_insert_and_rebalance(game, left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(node), head);
     owner->f14 += 1u;
     return made;
 }
 
 // Destroys each 4-byte holder element in [first, last).
-GT_FUNCTION(0x08C351DCu, func_08C351DC, Void, (Game &game, Ptr<u32> value, u32 end, u32)) {
+GT_FUNCTION(0x08C351DCu, destroy_holders_3, Void, (Game &game, Ptr<u32> value, u32 end, u32)) {
     const Ptr<u32> first = value;
     const u32 last = end;
     GT_FRAME(0x10u);

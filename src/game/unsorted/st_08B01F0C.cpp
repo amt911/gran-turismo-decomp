@@ -20,7 +20,7 @@ using namespace structured;
 // Under the heap lock on 0x08D473C0, reads the record at [a0]+0xD4: when byte +0x29 is set, asks 0x08B09530(record) and
 // 0x08B09530(a1) and, if both answer the same, clears byte +0x28 and answers 1. Otherwise, byte +0x29 still set answers 0;
 // clear, it runs 0x08B09298(record, a1), sets +0x29, clears +0x28 and answers 1.
-GT_FUNCTION(0x08B09C78u, func_08B09C78, Word, (Game &game, Ptr<Object_08B09C78> self, u32 key)) {
+GT_FUNCTION(0x08B09C78u, store_record_if_free_or_same, Word, (Game &game, Ptr<Object_08B09C78> self, u32 key)) {
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, &g_08D473C0);
     const Ptr<Object_08B09C78_record> record = address_of(self->f0->fD4);
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B09C78u, func_08B09C78, Word, (Game &game, Ptr<Object_08B09C78> 
         gt_libc_page_heap_heap_unlock(game, &g_08D473C0);
         return 0u;
     }
-    func_08B09298(game, record, key);
+    copy_ten_words(game, record, key);
     record->f29 = 1u;
     record->f28 = 0u;
     gt_libc_page_heap_heap_unlock(game, &g_08D473C0);
@@ -46,26 +46,26 @@ GT_FUNCTION(0x08B09C78u, func_08B09C78, Word, (Game &game, Ptr<Object_08B09C78> 
 
 // Writes the save of self (a0): copies the file named at self+0xAC to storage in 0x20000-byte chunks, then the 0x40-byte
 // key block. The outcome is left at self+0x278; returns 1 when it is 0 after the key block, else 0.
-GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> self)) {
+GT_FUNCTION(0x08B14188u, Class_08CD7D60_write_save_to_storage, Word, (Game &game, Ptr<Object_08B0CE24> self)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, local_10, 0x10u);
-    const u32 save = func_08B1D7F0(game, text_08CB4BA0, 0u);
+    const u32 save = get_string_or_default(game, text_08CB4BA0, 0u);
     platform::preacc_7ada3927(game, {save});
     const u32 busy = platform::preacc_2ec3f4d9(game, {save});
     if (busy != 0u) {
-        put(game, self + 0x278u, func_08B120BC(game, busy));
+        put(game, self + 0x278u, convert_error_to_result(game, busy));
         return 0u;
     }
     u64 remaining = func_08B1212C(game, self);
-    const u32 buffer = func_08B2B4D8(game, 0x40u, 0x20000u);
+    const u32 buffer = allocate_aligned_with_retry(game, 0x40u, 0x20000u);
     local_10 = buffer;
     const u32 sector_bytes = func_08B3412C(game);
     local_C = sector_bytes;
-    const u32 file = func_08B33C0C(game, self + 0xACu, 0x4001u, 0u);
+    const u32 file = open_tracked_file(game, self + 0xACu, 0x4001u, 0u);
     if (signed_of(file) < 0) {
         put(game, self + 0x278u, 2u);
     } else {
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
                     local_4 = static_cast<u32>(chunk);
                     local_0 = static_cast<u32>(chunk);
                 }
-                const u32 read = func_08B33D3C(game, file, local_10, local_4);
+                const u32 read = read_file_3(game, file, local_10, local_4);
                 const u32 wanted = local_0;
                 local_8 = read;
                 if (read != wanted) {
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
                 remaining -= chunk;
                 done += chunk;
                 if (written != local_8) {
-                    put(game, self + 0x278u, func_08B120BC(game, written));
+                    put(game, self + 0x278u, convert_error_to_result(game, written));
                     platform::preacc_a0eaf444(game, {});
                     break;
                 }
@@ -116,12 +116,12 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
                 put(game, self + 0x274u, copied);
                 if (remaining == 0u) {
                     const u32 error = platform::preacc_110e318b(game, {});
-                    if (error != 0u) put(game, self + 0x278u, func_08B120BC(game, error));
+                    if (error != 0u) put(game, self + 0x278u, convert_error_to_result(game, error));
                     break;
                 }
             }
         }
-        func_08B33A24(game, file);
+        close_handle_with_retry(game, file);
     }
     gt_libc_free(game, local_10);
     if (word(game, self + 0x278u) != 0u) {
@@ -132,11 +132,11 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
     const u32 id_low = both.v0;
     const u32 id_high = both.v1;
     const u32 key_block = table_08D47500;
-    if (func_08B136A8(game, key_block, 0u, id_low, id_high) == 0u) {
+    if (build_sealed_status_record(game, key_block, 0u, id_low, id_high) == 0u) {
         put(game, self + 0x278u, 2u);
         return 0u;
     }
-    func_08B13DC8(game, 0u, key_block, 0x40u);
+    xor_with_keystream(game, 0u, key_block, 0x40u);
     u32 key = 0xCCu;
     for (u32 i = 0u; i < 0x40u; ++i) {
         const u32 byte = u8_at(game, key_block + i);
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
     if (error == 0u) {
         const u32 written = platform::preacc_ad639111(game, {text_08CB4BE4, key_block, 0x40u});
         if (written != 0x40u) {
-            put(game, self + 0x278u, func_08B120BC(game, written));
+            put(game, self + 0x278u, convert_error_to_result(game, written));
             platform::preacc_a0eaf444(game, {});
             return word(game, self + 0x278u) == 0u ? 1u : 0u;
         }
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08B14188u, func_08B14188, Word, (Game &game, Ptr<Object_08B0CE24> 
             return word(game, self + 0x278u) == 0u ? 1u : 0u;
         }
     }
-    const u32 outcome = func_08B120BC(game, error);
+    const u32 outcome = convert_error_to_result(game, error);
     put(game, self + 0x278u, outcome);
     return outcome == 0u ? 1u : 0u;
 }

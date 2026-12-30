@@ -74,7 +74,7 @@ using namespace st_08C6D2A8;
 
 // libstdc++ num_get extraction of a 64-bit signed integer. Arguments: a1/a2 = begin/end stream iterators {buffer, character},
 // a3 = ios_base, t0 = iostate word, t1 = destination. Returns the advanced begin iterator in v0/v1.
-GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C6D2A8_1> a1, Ptr<Object_08C6D2A8_2> a2, Ptr<Object_08C6D2A8_3> a3, Ptr<u32> a4, Ptr<Object_08C6D2A8_5> a5)) {
+GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C6D2A8_1> a1, Ptr<Object_08C6D2A8_2> a2, Ptr<Object_08C6D2A8_3> a3, Ptr<u32> a4, Ptr<Object_08C6D2A8_5> a5)) {
     const Ptr<Object_08C6D2A8_1> begin = a1;
     const Ptr<Object_08C6D2A8_2> end = a2;
     const Ptr<Object_08C6D2A8_3> stream = a3;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C5
         created->f25 = 0u;
         created->f64 = 0u;
         func_08C661C4(game, created, locale);
-        func_08B5C2F8(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(created), index);
+        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(created), index);
         punctuation = cell->f0;
     }
     const Ptr<Object_08C6D2A8_atoms> atoms = address_of(punctuation->f4A);  // '-', '+', 'x', 'X', then the digits from '0' on
@@ -196,13 +196,13 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C5
     const u32 digit_count = base == 16u ? 22u : base;
     spill(0x40u, digit_count);
     put(game, text, table_08D774A4);  // the shared empty string
-    if (punctuation->f10 != 0u) func_08C75840(game, text, 0x20u);
+    if (punctuation->f10 != 0u) reserve_string_capacity_2(game, text, 0x20u);
 
     // The largest magnitude that fits, and the largest value that can still be multiplied by the base.
     const u64 limit = negative ? 0x8000000000000000ull : 0x7FFFFFFFFFFFFFFFull;
     spill(0x18u, static_cast<u32>(limit));
     spill(0x1Cu, static_cast<u32>(limit >> 32));
-    const u64 max_before_digit = func_08B702B4(game, static_cast<u32>(limit), static_cast<u32>(limit >> 32), base, 0u);
+    const u64 max_before_digit = divide_unsigned_int64(game, static_cast<u32>(limit), static_cast<u32>(limit >> 32), base, 0u);
     const Ptr<u8> digits = address_of(atoms->f4);
     spill(0x28u, digits);
 
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C5
                 *tail = terminator;
             } else {
                 if (current == punctuation->f24) break;
-                const u32 found = func_08B79998(game, digits, static_cast<u32>(current), digit_count);
+                const u32 found = find_byte_in_memory(game, digits, static_cast<u32>(current), digit_count);
                 if (found == 0u) break;
                 s32 digit = signed_of(found - digits);
                 if (digit >= 16) digit -= 6;  // upper-case hexadecimal
@@ -271,7 +271,7 @@ GT_FUNCTION(0x08C6D2A8u, func_08C6D2A8, DoubleWord, (Game &game, Ptr<Object_08C5
     if (word(game, word(game, text) - 0xCu) != 0u) {
         const Ptr<u8> tail = append_byte_r316(game.rt, game.ctx, text, group_length);
         *tail = g_08CDBE28;
-        bad_grouping = func_08B60568(game, punctuation->f8, punctuation->fC, text) == 0u;
+        bad_grouping = verify_digit_grouping(game, punctuation->f8, punctuation->fC, text) == 0u;
     }
     if (bad_grouping || (*state & 4u) != 0u || overflow ||
         (group_length == 0u && !found_zero && word(game, word(game, text) - 0xCu) == 0u)) {

@@ -1,6 +1,6 @@
 // What the game's graphics library (08B52000-08B5A900) remembers: one object, at 08D6CE00 (`render_state`), of the 0x12F0 bytes that its start clears.
 // Most of its functions do not write a command. They leave a value here and turn on the bit of its writer in `pending`; before something is drawn,
-// func_08B59118 calls the writers that are on. A field has the name of the command that its writer sends (commands.hpp); one that nothing explains is
+// run_pending_handlers calls the writers that are on. A field has the name of the command that its writer sends (commands.hpp); one that nothing explains is
 // called by its offset.
 #pragma once
 

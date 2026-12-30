@@ -32,7 +32,7 @@ GT_FUNCTION(0x0888D088u, func_0888D088, Word, (Game &game, Ptr<Object_0888B1F8> 
         if (bound == 0u) bound = entry->f4;
         use_seventieth = bound != 0u && bound < limit;
     } else if (kind == 2u) {
-        const u32 count = func_088DA1C8(game, self->f4, key) + 1u;
+        const u32 count = find_position_of_id(game, self->f4, key) + 1u;
         u32 bound = entry->fC;
         if (bound == 0u) bound = entry->f8;
         if (bound == 0u) bound = entry->f4;

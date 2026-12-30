@@ -49,7 +49,7 @@ struct SynthInputs {
 };
 
 // Global words a function's odd-numbered cases set before they run (even ones keep the scene as it is): the paths a flag in
-// game data selects, which no route and no generated input ever sets (func_08945F6C: the flag at 0x08CF2F08, FINDINGS).
+// game data selects, which no route and no generated input ever sets (update_ground_height_and_tilt: the flag at 0x08CF2F08, FINDINGS).
 std::vector<ScenePoke> scene_pokes(std::uint32_t function, unsigned index);
 
 // Recipes (spec 2026-11-11-coverage-guided-synthetic-inputs-design.md): a generated case (index, seed) plus mutations, as one text line

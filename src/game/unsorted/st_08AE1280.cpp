@@ -39,7 +39,7 @@ using namespace st_08AE1280;
 
 // Advances a position from `start` over `length` units, reporting through 0x08AE0CD8 every table entry (0xC bytes, time at +4) passed.
 // Arguments: listener, loop start, loop end (negative: none), table, count, start, length, flags pointer (bit 8 set on wrap). Returns the position.
-GT_FUNCTION(0x08AE1D6Cu, func_08AE1D6C, Word,
+GT_FUNCTION(0x08AE1D6Cu, advance_position_queueing_events, Word,
             (Game &game, u32 listener, u32 loop_start, u32 loop_end, Ptr<Object_08AE1D6C_3> table, s32 count, u32 position, s32 length, Ptr<u32> flags)) {
     GT_FRAME(0x50u);
     if ((loop_start | loop_end) == 0u) {
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08AE1D6Cu, func_08AE1D6C, Word,
             for (s32 index = 0; index < count; ++index) {
                 const s32 time = table[index].f4;
                 if (time >= signed_of(position) && time < signed_of(span_end)) {
-                    func_08AE0CD8(game, listener, static_cast<u32>(index));
+                    push_entry_queue_item(game, listener, static_cast<u32>(index));
                 }
             }
         }
@@ -74,17 +74,17 @@ GT_FUNCTION(0x08AE1D6Cu, func_08AE1D6C, Word,
 
 // Starts the sound of object a0: gets a channel (0x08AE69F4), sends it a start message built from the object's fields and
 // keeps the channel at +0x98 (-1 when none). Returns 1 on success, else 0; an object without a sound id is reported.
-GT_FUNCTION(0x08AE2714u, func_08AE2714, Word, (Game &game, Ptr<Object_08AE2670> object, u32, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE2714u, start_object_sound, Word, (Game &game, Ptr<Object_08AE2670> object, u32, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x50u);
     const s32 sound = object->f22;
     object->f98 = 0xFFFFFFFFu;
     if (sound < 0) {
         if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            func_08AD83B8(game, g_08CDFB40->f0, text_08C91428, 0x73u, text_08C91438, u32(object->f8));
+            log_formatted_message(game, g_08CDFB40->f0, text_08C91428, 0x73u, text_08C91438, u32(object->f8));
         }
         return 0u;
     }
-    const u32 channel = func_08AE69F4(game, 0u, object);
+    const u32 channel = acquire_free_slot(game, 0u, object);
     if (signed_of(channel) < 0) {
         return 0u;
     }
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08AE2714u, func_08AE2714, Word, (Game &game, Ptr<Object_08AE2670> 
     put(game, message + 0x28u, 0u);
     put(game, message + 0x2Cu, 0u);
     put(game, message + 0x30u, 0u);
-    func_08AE85E8(game, channel, message);
+    dispatch_record_message(game, channel, message);
     object->f98 = channel;
     return 1u;
 }
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08AE29E4u, func_08AE29E4, Word, (Game &game, Ptr<Object_08AE29E4> 
     *size_out = 0x10u;
     const s32 id = object->f12;
     Ptr<Object_08ADCF48> record = 0u;
-    if (id >= 0) record = func_08ADBE98(game, static_cast<u32>(id), object->f14, 0u);
+    if (id >= 0) record = get_slot_descriptor(game, static_cast<u32>(id), object->f14, 0u);
     u32 result;
     if (record != 0u) {
         const u32 fourth = record->f14;
@@ -138,13 +138,13 @@ GT_FUNCTION(0x08AE29E4u, func_08AE29E4, Word, (Game &game, Ptr<Object_08AE29E4> 
 
 // Initializes the manager at 0x08D40930 from the configuration a0: reads two counts, allocates both pools and sets up
 // their free lists (0x08AD8C18). Returns 1, or 0 after freeing what it had when an allocation fails.
-GT_FUNCTION(0x08AE2D38u, func_08AE2D38, Word, (Game &game, Ptr<s8> config)) {
+GT_FUNCTION(0x08AE2D38u, initialize_manager_pools, Word, (Game &game, Ptr<s8> config)) {
     const Ptr<Object_08AE2D38_manager> manager = pointer_cast<Object_08AE2D38_manager>(&g_08D40930);
     GT_FRAME(0x20u);
     gt_libc_memset(game, pointer_cast<u8>(manager), 0u, 0x48u);
-    func_08AD8960(game, config, text_08C91484, address_of(manager->f28), 0x20u);
-    func_08AD8960(game, config, text_08C91494, address_of(manager->f40), 0x20u);
-    const u32 records = func_08AD84B4(game, manager->f28.f0 * 36u, 1u);
+    get_string_or_default_3(game, config, text_08C91484, address_of(manager->f28), 0x20u);
+    get_string_or_default_3(game, config, text_08C91494, address_of(manager->f40), 0x20u);
+    const u32 records = allocate_aligned_block_2(game, manager->f28.f0 * 36u, 1u);
     manager->f24 = records;
     if (records != 0u) {
         const u32 record_count = manager->f28.f0;
@@ -156,8 +156,8 @@ GT_FUNCTION(0x08AE2D38u, func_08AE2D38, Word, (Game &game, Ptr<s8> config)) {
         manager->f14.fC = 0u;
         manager->f4 = manager + 4u;
         manager->f14.f0 = address_of(manager->f14);
-        func_08AD8C18(game, address_of(manager->f14), records, record_count, 0x24u);
-        const u32 voices = func_08AD84B4(game, manager->f40.f0 * 0x8Cu, 1u);
+        append_nodes_to_list(game, address_of(manager->f14), records, record_count, 0x24u);
+        const u32 voices = allocate_aligned_block_2(game, manager->f40.f0 * 0x8Cu, 1u);
         manager->f3C = voices;
         if (voices != 0u) {
             const u32 voice_count = manager->f40.f0;
@@ -165,21 +165,21 @@ GT_FUNCTION(0x08AE2D38u, func_08AE2D38, Word, (Game &game, Ptr<s8> config)) {
             manager->f2C.f4 = address_of(manager->f2C);
             manager->f2C.fC = 0u;
             manager->f2C.f0 = address_of(manager->f2C);
-            func_08AD8C18(game, address_of(manager->f2C), voices, voice_count, 0x8Cu);
+            append_nodes_to_list(game, address_of(manager->f2C), voices, voice_count, 0x8Cu);
             manager->f0 = 1u;
             return 1u;
         }
     }
     const u32 voices = manager->f3C;
-    if (voices != 0u) func_08AD85C8(game, voices);
+    if (voices != 0u) call_hook_if_non_null(game, voices);
     const u32 allocated_records = manager->f24;
-    if (allocated_records != 0u) func_08AD85C8(game, allocated_records);
+    if (allocated_records != 0u) call_hook_if_non_null(game, allocated_records);
     return 0u;
 }
 
 // Marks (+0x55) every voice whose group header or own fields match object a0's id and the keys a1, a2. Mode a3: 0 and 1
 // first send the voice message 11 or 8; any other mode only marks it.
-GT_FUNCTION(0x08AE430Cu, func_08AE430C, Void, (Game &game, Ptr<Object_08AE3678> object, u32 first_key, u32 second_key, s32 mode)) {
+GT_FUNCTION(0x08AE430Cu, mark_matching_voices, Void, (Game &game, Ptr<Object_08AE3678> object, u32 first_key, u32 second_key, s32 mode)) {
     GT_FRAME(0x80u);
     GT_LOCAL(Object_08AE4568_1, local_0, 0u);
     const u32 head = g_08D40938;
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08AE430Cu, func_08AE430C, Void, (Game &game, Ptr<Object_08AE3678> 
                                   static_cast<u32>(voice->f20) == second_key)) {
                 if (mode == 1 || mode == 0) {
                     local_0.f0 = mode == 1 ? 8u : 0xBu;
-                    func_08AE85E8(game, static_cast<u32>(voice->f1A), &local_0);
+                    dispatch_record_message(game, static_cast<u32>(voice->f1A), &local_0);
                 }
                 voice->f55 = 1u;
             }
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08AE430Cu, func_08AE430C, Void, (Game &game, Ptr<Object_08AE3678> 
 
 // Sends the message a1 (through 0x08AE85E8) to every voice of each group whose header has the same id (+0x12) as the
 // header of object a0.
-GT_FUNCTION(0x08AE4568u, func_08AE4568, Void, (Game &game, Ptr<Object_08AE3678> object, Ptr<Object_08AE4568_1> message)) {
+GT_FUNCTION(0x08AE4568u, send_to_same_id_voices, Void, (Game &game, Ptr<Object_08AE3678> object, Ptr<Object_08AE4568_1> message)) {
     GT_FRAME(0x20u);
     const u32 head = g_08D40938;
     const Ptr<Object_08AE3708_current_entry> parent = object->f10;
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08AE4568u, func_08AE4568, Void, (Game &game, Ptr<Object_08AE3678> 
         if (group->f10->f12 == id) {
             Ptr<Object_08AE4568_voice> voice = live_node_111(game.rt, game.ctx, group->f18);
             while (voice != 0u) {
-                func_08AE85E8(game, static_cast<u32>(voice->f1A), message);
+                dispatch_record_message(game, static_cast<u32>(voice->f1A), message);
                 voice = live_node_111(game.rt, game.ctx, voice->f4);
             }
         }

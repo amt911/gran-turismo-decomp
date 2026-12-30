@@ -23,7 +23,7 @@ using namespace st_08B945C4;
 
 // Allocates a 0x400-byte object (0x08B62344) with vtable 0x08CBFF58 and copies the 0x3FC bytes at `source` (a2) to
 // its +4; stores it at *slot (a1) and, when an old object was there, tail-calls its vtable +4 with it.
-GT_FUNCTION(0x08B9C078u, func_08B9C078, Word, (Game &game, u32, Ptr<Object_08B9C078_1> slot, Ptr<Object_08B9C078_2> source)) {
+GT_FUNCTION(0x08B9C078u, Class_08CBFF28_replace_with_block_copy, Word, (Game &game, u32, Ptr<Object_08B9C078_1> slot, Ptr<Object_08B9C078_2> source)) {
     Ptr<Object_08B9C770> old = 0u;
     u32 method = 0u;
     {

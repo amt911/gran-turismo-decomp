@@ -16,7 +16,7 @@ GT_FUNCTION(0x088CF9C4u, func_088CF9C4, Void, (Game &game, Ptr<Object_088CEA34> 
     GT_FRAME(0x10u);
     if (signed_of(object->fC0) < signed_of(object->f64)) {
     } else {
-        const u32 answer = func_088CF978(game, object);
+        const u32 answer = compute_amount_above_threshold(game, object);
         const u32 result = func_088CF2CC(game, object, object->fB4, answer);
         object->fB4 = result;
         object->fD0 += object->fD4;

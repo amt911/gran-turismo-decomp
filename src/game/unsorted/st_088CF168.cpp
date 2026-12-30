@@ -65,13 +65,13 @@ GT_FUNCTION(0x088CF168u, func_088CF168, Word, (Game &game, Ptr<Object_088CEA34> 
 
 // (object: owner at +0, member at +4): clears it, drops the owner's child at +0xA4, calls the member's virtual +4 and
 // ends in the owner's virtual +4; returns 0 when there is no owner.
-GT_FUNCTION(0x088E5A34u, func_088E5A34, Void, (Game &game, Ptr<Object_088DE24C_2> object)) {
+GT_FUNCTION(0x088E5A34u, destroy_members, Void, (Game &game, Ptr<Object_088DE24C_2> object)) {
     u32 target = 0u;
     Ptr<Object_088EB410> owner = 0u;
     {
         GT_FRAME(0x10u);
-        func_088E59A0(game, object);
-        func_088E57CC(game, pointer_cast<u32>(object));
+        stop_both_members(game, object);
+        shut_down_active_children(game, pointer_cast<u32>(object));
         const Ptr<Object_088EB410> first_owner = object->f0;
         const Ptr<Object_088E5A34_child> first_child = first_owner->f28[3u].f4;
         if (first_child != 0u) {

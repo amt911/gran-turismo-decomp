@@ -25,7 +25,7 @@ static void retire_top_entry(Game &game, u32 stack, u32 owner) {
 
 // Runs the script of `self` while its stack (at +0x24) is deeper than `limit`: executes items, pops finished entries or
 // expands one, as the state at +0x50 selects through a jump table in memory. Returns that state.
-GT_FUNCTION(0x08A63C5Cu, func_08A63C5C, Word, (Game &game, Ptr<Object_08A61584> self, u32 limit)) {
+GT_FUNCTION(0x08A63C5Cu, run_until_stack_depth, Word, (Game &game, Ptr<Object_08A61584> self, u32 limit)) {
     constexpr Ptr<Object_08A63C5C_state_table> state_table = &g_08CFF278;
     constexpr u32 run_item = 0x08A63CE8u;
     constexpr u32 pop_entry = 0x08A63D90u;

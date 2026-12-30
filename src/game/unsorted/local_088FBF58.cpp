@@ -28,7 +28,7 @@ u32 atomic_add(Runtime &rt, u32 address, u32 delta) {
 } // namespace
 
 // Takes the next pool slot's shared pointer into the ring of the member at +0x10, then continues.
-GT_FUNCTION(0x088FBF58u, func_088FBF58, Void, (Game &game, Ptr<Object_088FBC04> self, Ptr<Object_088FBC98_1> argument_value, Ptr<Object_088FBC98_2> extra)) {
+GT_FUNCTION(0x088FBF58u, Class_08CC4280_store_slot_and_update_item, Void, (Game &game, Ptr<Object_088FBC04> self, Ptr<Object_088FBC98_1> argument_value, Ptr<Object_088FBC98_2> extra)) {
     {
         GT_FRAME(0x30u);
         const Ptr<Object_088FBE28_slots> pool = address_of(self->f10);
@@ -51,11 +51,11 @@ GT_FUNCTION(0x088FBF58u, func_088FBF58, Void, (Game &game, Ptr<Object_088FBC04> 
         }
         pool->f18 = slot;
     }
-    func_088FBC98(game, pointer_cast<Object_088FBC1C>(self), argument_value, extra);
+    update_current_item_for_object(game, pointer_cast<Object_088FBC1C>(self), argument_value, extra);
 }
 
 // Destructor (through the this-adjusting entry at -0xC): releases three shared pointers and frees the object.
-GT_FUNCTION(0x08BC1048u, func_08BC1048, Void, (Game &game, u32 subobject)) {
+GT_FUNCTION(0x08BC1048u, Class_08CC42E4_destroy, Void, (Game &game, u32 subobject)) {
     const Ptr<Object_088F200C> self = subobject - 0xCu;
     {
         GT_FRAME(0x20u);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08BC1048u, func_08BC1048, Void, (Game &game, u32 subobject)) {
 }
 
 // Destructor (through the this-adjusting entry at -0xC): releases three shared pointers, restores the base vtables.
-GT_FUNCTION(0x08BC23E8u, func_08BC23E8, Word, (Game &game, u32 subobject)) {
+GT_FUNCTION(0x08BC23E8u, Class_08CC42E4_destroy_2, Word, (Game &game, u32 subobject)) {
     const Ptr<Object_088F200C> self = subobject - 0xCu;
     GT_FRAME(0x20u);
     const u32 begin = self + 0x10u;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08BC23E8u, func_08BC23E8, Word, (Game &game, u32 subobject)) {
 }
 
 // Destroys an object: releases its twelve-slot pointer array, deletes both child lists and frees it.
-GT_FUNCTION(0x08C3F200u, func_08C3F200, Void, (Game &game, Ptr<u32>, Ptr<Object_08C3F200_1> self)) {
+GT_FUNCTION(0x08C3F200u, Class_08CD7018_destroy, Void, (Game &game, Ptr<u32>, Ptr<Object_08C3F200_1> self)) {
     {
         GT_FRAME(0x20u);
         if (self == 0u) return;

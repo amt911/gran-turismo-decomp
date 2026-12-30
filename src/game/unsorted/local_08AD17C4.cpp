@@ -15,7 +15,7 @@ using namespace structured;
 
 // self, source = four floats (w, x, y, z): builds four rows with 0x08B4A6A0 in the frame, adds 1 to the diagonal, zeros the upper-right
 // terms and the bottom row's first three, stores the matrix at self + 0x40 and hands it to 0x08B4E994 with entry self[+0x1C0] of self + 0x80.
-GT_FUNCTION(0x08AD17C4u, func_08AD17C4, Void, (Game &game, Ptr<Object_08AD17C4> self, Ptr<Vector4> source)) {
+GT_FUNCTION(0x08AD17C4u, set_base_rotation_from_quaternion, Void, (Game &game, Ptr<Object_08AD17C4> self, Ptr<Vector4> source)) {
     GT_FRAME(0x60u);
     GT_LOCAL(float[4], local_30, 0x30u);
     const Saved saved(game, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {31u, 0x4Cu}});
@@ -35,10 +35,10 @@ GT_FUNCTION(0x08AD17C4u, func_08AD17C4, Void, (Game &game, Ptr<Object_08AD17C4> 
         put_float(game, frame.at(row + 0xCu), z);
     }
     local_30[0] = w;
-    func_08B4A6A0(game, frame.at(0x00u), psp_mul(w, -2.0f));
-    func_08B4A6A0(game, frame.at(0x10u), psp_mul(source->y, -2.0f));
-    func_08B4A6A0(game, frame.at(0x20u), psp_mul(source->z, -2.0f));
-    func_08B4A6A0(game, &local_30[0], psp_mul(source->w, -2.0f));
+    scale_vector4(game, frame.at(0x00u), psp_mul(w, -2.0f));
+    scale_vector4(game, frame.at(0x10u), psp_mul(source->y, -2.0f));
+    scale_vector4(game, frame.at(0x20u), psp_mul(source->z, -2.0f));
+    scale_vector4(game, &local_30[0], psp_mul(source->w, -2.0f));
     // The original reads every word of the frame before it writes the matrix, which may overlap the frame.
     const float m00 = float_at(game, frame.at(0x00u)) + 1.0f;
     const float m11 = float_at(game, frame.at(0x14u)) + 1.0f;
@@ -76,12 +76,12 @@ GT_FUNCTION(0x08AD17C4u, func_08AD17C4, Void, (Game &game, Ptr<Object_08AD17C4> 
     matrix->f38 = m32;
     matrix->f3C = 1.0f;
     const u32 index = self->f1C0;
-    func_08B4E994(game, self, matrix, self + index * 80u + 0x80u);
+    multiply_matrix4(game, self, matrix, self + index * 80u + 0x80u);
 }
 
 // Registers a request record on self: a virtual +0x98 check, a lookup at self + 0x154, then a block on the stack filled with the
 // arguments is sent to 0x08B42A90 (negative ninth argument, on the stack) or 0x08B411D4. payload adds its data to the block.
-GT_FUNCTION(0x08B42E74u, func_08B42E74, Void, (Game &game, Ptr<Object_08B08450> self, u32 raw_first, u32 raw_second, u32 raw_third, u32 fourth, u32 fifth,
+GT_FUNCTION(0x08B42E74u, send_create_voice_request, Void, (Game &game, Ptr<Object_08B08450> self, u32 raw_first, u32 raw_second, u32 raw_third, u32 fourth, u32 fifth,
                                                      Ptr<u8> payload, u32 raw_byte)) {
     const Frame fixed(game, 0x50u);
     const SavedAndReloaded saved(game, fixed, {{30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {19u, 0x2Cu}, {18u, 0x28u},
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08B42E74u, func_08B42E74, Void, (Game &game, Ptr<Object_08B08450> 
     put(game, frame.at(0xCu), byte_arg);
     const u32 answer = call_virtual(game, self, 0x98u, {self, first, second, third, fourth, fifth, payload, byte_arg}).v0;
     if (static_cast<s32>(answer) < 2) return;
-    const Ptr<Object_08B42E74_record> record = func_08B3EBD0(game, self + 0x154u, word(game, frame.at(0x4u)));
+    const Ptr<Object_08B42E74_record> record = get_element_at(game, self + 0x154u, word(game, frame.at(0x4u)));
     if (record == 0u) return;
     visible.set(1u, record);
     const u32 size = payload == 0u ? 0x18u : record->f0 + 0x18u;
@@ -130,9 +130,9 @@ GT_FUNCTION(0x08B42E74u, func_08B42E74, Void, (Game &game, Ptr<Object_08B08450> 
     if (flag != 0u) gt_libc_memcpy(game, address_of(block->f18), payload, record->f0);
     const u32 seventh = word(game, frame.at(0x50u));
     if (sign != 0u) {
-        func_08B42A90(game, self, 0x4E27u, address_of(block->f0), size, 0u, 1u, 0u, 0u);
+        send_command_to_entries(game, self, 0x4E27u, address_of(block->f0), size, 0u, 1u, 0u, 0u);
     } else {
-        func_08B411D4(game, self, seventh, 0x4E27u, block, size, 1u);
+        send_to_entry_by_key(game, self, seventh, 0x4E27u, block, size, 1u);
     }
 }
 

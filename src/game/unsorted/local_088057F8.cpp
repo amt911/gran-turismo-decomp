@@ -65,17 +65,17 @@ void register_handler_set(Game &game, u32 object, u32 title, std::initializer_li
     for (const NamedHandler &handler : handlers) {
         const u32 target = word(game, object);
         if (target == 0u) gt_core_null_object_check(game);
-        func_08B86FB0(game, target, handler.name, handler.entry);
+        register_named_method(game, target, handler.name, handler.entry);
     }
 }
 
 } // namespace
 
 // Builds a container on the frame, registers six named handlers in it and releases it.
-GT_FUNCTION(0x088057F8u, func_088057F8, Void, (Game &game)) {
+GT_FUNCTION(0x088057F8u, register_six_named_handlers, Void, (Game &game)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_24, 0x24u);
-    func_08A9DD14(game, address_of(local_24));
+    acquire_initialized_instance(game, address_of(local_24));
     struct Registration {
         u32 slot;
         u32 format;
@@ -92,14 +92,14 @@ GT_FUNCTION(0x088057F8u, func_088057F8, Void, (Game &game)) {
         const Ptr<Object_08A9CB38> holder = local_24;
         if (holder == 0u) gt_core_null_object_check(game);
         String_from_text(game, frame.at(entry.slot), entry.format, frame.at(entry.tag));
-        func_08A9CB38(game, holder, frame.at(entry.slot), entry.handler);
+        set_value_by_key(game, holder, frame.at(entry.slot), entry.handler);
         release_name(game, frame.at(entry.slot), frame.at(entry.base));
     }
     gt_core_holder_destroy(game, &local_24);
 }
 
 // Submits six commands for `object` once, storing each answer and stopping at the first negative one; +0x588 marks success.
-GT_FUNCTION(0x088EAD68u, func_088EAD68, Word, (Game &game, Ptr<Object_088EAA34> object)) {
+GT_FUNCTION(0x088EAD68u, Class_08CC3800_submit_requests_once, Word, (Game &game, Ptr<Object_088EAA34> object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B3E714, local_0, 0u);
     const u32 done = object->f588;
@@ -229,7 +229,7 @@ GT_FUNCTION(0x089D9080u, mInterpolator_register_members, Word, (Game &game, Ptr<
 }
 
 // Registers the set named at 0x08CA9EC8 on `object` with its nineteen handlers.
-GT_FUNCTION(0x08A1AEDCu, func_08A1AEDC, Void, (Game &game, Ptr<u32> object)) {
+GT_FUNCTION(0x08A1AEDCu, register_handler_set_2, Void, (Game &game, Ptr<u32> object)) {
     register_handler_set(game, object, text_08CA9EC8, {
         {text_08CA9EE0, 0x08A2AB38u}, {text_08CA9EF8, 0x08A2ABF0u}, {text_08CA9F14, 0x08A2ACA8u}, {text_08CA9F2C, 0x08A2AD60u},
         {text_08CA9F48, 0x08A2ADB4u}, {text_08CA9F58, 0x08A2AEDCu}, {text_08CA9F64, 0x08A2B004u}, {text_08CA9F70, 0x08A2B5DCu},
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08A1AEDCu, func_08A1AEDC, Void, (Game &game, Ptr<u32> object)) {
 }
 
 // Registers the set named at 0x08CAC870 on `object` with its ten handlers.
-GT_FUNCTION(0x08A30AC8u, func_08A30AC8, Void, (Game &game, Ptr<u32> object)) {
+GT_FUNCTION(0x08A30AC8u, register_handler_set_3, Void, (Game &game, Ptr<u32> object)) {
     register_handler_set(game, object, text_08CAC870, {
         {text_08CAC88C, 0x08A30D18u}, {text_08CAC8A0, 0x08A30D5Cu}, {text_08CAC8A8, 0x08A314B0u}, {text_08CAC8B8, 0x08A31244u},
         {text_08CAC8C8, 0x08A30DACu}, {text_08CAC8DC, 0x08A30E48u}, {text_08CAC8F0, 0x08A3119Cu}, {text_08CAC8FC, 0x08A30F24u},

@@ -74,12 +74,12 @@ using namespace st_08C4F32C;
 
 // filter.accepts(subject): looks up a value for the subject (0x08B1AC1C) and returns the flag at +0x14 when it lies in one of
 // the [low, high] ranges of the vector at +8, the flag inverted when in none; 0 when there is no value.
-GT_FUNCTION(0x08C4F70Cu, func_08C4F70C, Word, (Game &game, Ptr<Object_08C4F70C> filter, Ptr<Object_08C4F70C_1> subject)) {
+GT_FUNCTION(0x08C4F70Cu, is_code_point_accepted, Word, (Game &game, Ptr<Object_08C4F70C> filter, Ptr<Object_08C4F70C_1> subject)) {
     GT_FRAME(0x10u);
     if (subject->f14.f0 == subject->f4) {
         return 0u;
     }
-    const s32 value = signed_of(func_08B1AC1C(game, address_of(subject->f14)));
+    const s32 value = signed_of(read_utf8_code_point(game, address_of(subject->f14)));
     if (value == 0) {
         return 0u;
     }
@@ -97,10 +97,10 @@ GT_FUNCTION(0x08C4F70Cu, func_08C4F70C, Word, (Game &game, Ptr<Object_08C4F70C> 
 
 // visit(object, count, source, visitor): for index = count - 1 down to 1 calls visitor(object, index, n), n being
 // 0x08B1EF70(source) scaled by index + 1 as an unsigned integer.
-GT_FUNCTION(0x08C4FC50u, func_08C4FC50, Void, (Game &game, u32 object, u32 count, Ptr<Object_08B1EDE8> source, u32 visitor)) {
+GT_FUNCTION(0x08C4FC50u, shuffle_elements_2, Void, (Game &game, u32 object, u32 count, Ptr<Object_08B1EDE8> source, u32 visitor)) {
     GT_FRAME(0x20u);
     for (u32 index = count - 1u; index != 0u; --index) {
-        const float scale = func_08B1EF70(game, source);
+        const float scale = get_random_unit_float(game, source);
         const u32 factor = index + 1u;
         const u32 chosen = scaled_to_unsigned_208(scale, factor);
         low_word_before(game, factor);
@@ -110,12 +110,12 @@ GT_FUNCTION(0x08C4FC50u, func_08C4FC50, Void, (Game &game, u32 object, u32 count
 
 // decrypt(data, length, stream_a, stream_b): in place, whole big-endian words first and then single bytes, each one
 // (value ^ 0x08B1EEF0(stream_a)) - 0x08B3A37C(stream_b).
-GT_FUNCTION(0x08C4FF60u, func_08C4FF60, Void, (Game &game, Ptr<u8> cursor, u32 length, Ptr<Object_08B1EDE8> stream_a, u32 stream_b)) {
+GT_FUNCTION(0x08C4FF60u, decrypt_bytes_xor_then_subtract, Void, (Game &game, Ptr<u8> cursor, u32 length, Ptr<Object_08B1EDE8> stream_a, u32 stream_b)) {
     GT_FRAME(0x20u);
     while (length >= 4u) {
-        const u32 mask = func_08B1EEF0(game, stream_a);
+        const u32 mask = get_next_twister_value(game, stream_a);
         const u32 value = __builtin_bswap32(word(game, cursor));
-        const u32 step = func_08B3A37C(game, stream_b);
+        const u32 step = generate_random_word(game, stream_b);
         length -= 4u;
         put(game, cursor, __builtin_bswap32((mask ^ value) - step));
         cursor += 4u;
@@ -125,8 +125,8 @@ GT_FUNCTION(0x08C4FF60u, func_08C4FF60, Void, (Game &game, Ptr<u8> cursor, u32 l
     const u32 end = cursor + length;
     do {
         const u32 value = *cursor;
-        const u32 mask = func_08B1EEF0(game, stream_a);
-        const u32 step = func_08B3A37C(game, stream_b);
+        const u32 mask = get_next_twister_value(game, stream_a);
+        const u32 step = generate_random_word(game, stream_b);
         *cursor = (value ^ mask) - step;
         ++cursor;
     } while (end != cursor);
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08C4FF60u, func_08C4FF60, Void, (Game &game, Ptr<u8> cursor, u32 l
 
 // uninitialized_copy(first, last, destination) of 16-byte records {string data, length, two bytes, word}; returns the end of
 // the copies.
-GT_FUNCTION(0x08C50794u, func_08C50794, Word, (Game &game, Ptr<Object_08C50744> first, u32 last, Ptr<Object_08C50744> destination)) {
+GT_FUNCTION(0x08C50794u, uninitialized_copy_records_2, Word, (Game &game, Ptr<Object_08C50744> first, u32 last, Ptr<Object_08C50744> destination)) {
     GT_FRAME(0x20u);
     for (Ptr<Object_08C50744> record = first; record != last; ++record, ++destination) {
         if (destination == 0u) continue;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08C50DA8u, func_08C50DA8, Void, (Game &game, Ptr<Object_08B39804> 
 
 // tree.insert_at(tree, force_left, position, value {flag byte, string data, length, word}): builds a node holding a copy of
 // the value, links it before or after `position` (ordered by flag, then string length, then bytes) and counts it.
-GT_FUNCTION(0x08C51360u, func_08C51360, Word, (Game &game, Ptr<Object_08C51360> tree, Ptr<Object_08B5F174> force_left, Ptr<Object_08B5F174> position, Ptr<Object_08C51360_3> value)) {
+GT_FUNCTION(0x08C51360u, insert_node_at_2, Word, (Game &game, Ptr<Object_08C51360> tree, Ptr<Object_08B5F174> force_left, Ptr<Object_08B5F174> position, Ptr<Object_08C51360_3> value)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08B5F174> header = address_of(tree->f4);
     u32 before = 0u;
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08C51360u, func_08C51360, Word, (Game &game, Ptr<Object_08C51360> 
         copy_string_data_208(game.rt, game.ctx, node + 0x14u, value + 4u, length);
         payload->fC = value->fC;
     }
-    func_08B5F2B8(game, before, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(position), header);
+    tree_insert_and_rebalance(game, before, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(position), header);
     tree->f4.f10.f0 += 1u;
     return node;
 }

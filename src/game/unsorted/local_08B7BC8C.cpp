@@ -240,7 +240,7 @@ bool convert_specifier(Game &game, u32 buffer, u32 size, u32 time, u32 specifier
 
 // A strftime: writes `format` for the broken-down `time` into `buffer` of `size` bytes. Returns the length written (the terminator
 // is stored at that index), or 0 when the buffer fills (nothing terminated). Unknown specifiers are skipped.
-GT_FUNCTION(0x08B7BC8Cu, func_08B7BC8C, Word, (Game &game, Ptr<u8> buffer, u32 size, Ptr<s8> format, Ptr<Object_08B61010_4> time)) {
+GT_FUNCTION(0x08B7BC8Cu, format_time_2, Word, (Game &game, Ptr<u8> buffer, u32 size, Ptr<s8> format, Ptr<Object_08B61010_4> time)) {
     GT_FRAME(0x20u);
     u32 length = 0u;
     Ptr<s8> cursor = format;

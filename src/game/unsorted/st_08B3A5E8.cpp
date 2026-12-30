@@ -30,16 +30,16 @@ GT_FUNCTION(0x08B3A6ACu, func_08B3A6AC, Void, (Game &game, u32 first, u32 second
 }
 
 // Constructor: builds the base with 0x08B3E0AC(a0, a2, a3), then stores a1 at +0x2C and the vtable 0x08CDA960.
-GT_FUNCTION(0x08B3DFD0u, func_08B3DFD0, Void, (Game &game, Ptr<Object_08B3DFD0> object, u32 value, u32 a2, u32 a3)) {
+GT_FUNCTION(0x08B3DFD0u, Class_08CDA960_construct_2, Void, (Game &game, Ptr<Object_08B3DFD0> object, u32 value, u32 a2, u32 a3)) {
     GT_FRAME(0x10u);
-    func_08B3E0AC(game, object, a2, a3);
+    Class_08CDA980_construct(game, object, a2, a3);
     const u32 vtable = methods_08CDA960;
     object->f2C = value;
     object->f0 = vtable;
 }
 
 // Copies from from into the object's buffer (+4, size at +0xC), then keeps a2 and a3 at +0x18 and +0x1C.
-GT_FUNCTION(0x08B3E670u, func_08B3E670, Void, (Game &game, Ptr<Object_08B3E670> object, Ptr<u8> from, u32 field_18, u32 field_1C)) {
+GT_FUNCTION(0x08B3E670u, copy_into_buffer, Void, (Game &game, Ptr<Object_08B3E670> object, Ptr<u8> from, u32 field_18, u32 field_1C)) {
     GT_FRAME(0x10u);
     gt_libc_memcpy(game, object->f4, from, object->fC);
     object->f18 = field_18;
@@ -47,13 +47,13 @@ GT_FUNCTION(0x08B3E670u, func_08B3E670, Void, (Game &game, Ptr<Object_08B3E670> 
 }
 
 // Runs 0x08B3E714 on each of the 32 entries of 0x18 bytes starting at a0.
-GT_FUNCTION(0x08B3EAE4u, func_08B3EAE4, Void, (Game &game, Ptr<Object_08B3E714> entry)) {
+GT_FUNCTION(0x08B3EAE4u, clear_all_entries, Void, (Game &game, Ptr<Object_08B3E714> entry)) {
     GT_FRAME(0x10u);
     for (u32 index = 0u; index < 32u; ++index, ++entry) func_08B3E714(game, entry);
 }
 
 // Copies a 0x16-byte record from a1 to a0: eight halves followed by six bytes.
-GT_FUNCTION(0x08B3F7CCu, func_08B3F7CC, Word, (Game &game, Ptr<Object_08B3F7CC> target, Ptr<Object_08B3F7CC> source)) {
+GT_FUNCTION(0x08B3F7CCu, copy_record_4, Word, (Game &game, Ptr<Object_08B3F7CC> target, Ptr<Object_08B3F7CC> source)) {
     const u32 tail = unaligned_word(game, source + 0x10u);
     const u32 field_0 = source->f0;
     const u32 field_2 = source->f2;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08B40238u, func_08B40238, Word, (Game &game, Ptr<Object_08B08450> 
 
 // Adds an entry to the list at a0 + 0x8DC: a1 record to copy, a2 word, flag_word flag byte, t0 id (-1: take one from the list;
 // 0: id 0, only with the flag set). Returns the id, or -1 when nothing was added.
-GT_FUNCTION(0x08B402E4u, func_08B402E4, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B3F7CC> source, u32 field_8, u32 flag_word, u32 requested)) {
+GT_FUNCTION(0x08B402E4u, add_list_entry, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B3F7CC> source, u32 field_8, u32 flag_word, u32 requested)) {
     GuestResult both{};
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x30u);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08B402E4u, func_08B402E4, Word, (Game &game, Ptr<Object_08B08450> 
     u32 stamp_low = 0u;
     u32 stamp_high = 0u;
     if (requested == 0xFFFFFFFFu) {
-        const u32 free_id = func_08B3F3D0(game, list);
+        const u32 free_id = get_next_free_id(game, list);
         if (signed_of(free_id) < 0) {
             return 0xFFFFFFFFu;
         }
@@ -119,33 +119,33 @@ GT_FUNCTION(0x08B402E4u, func_08B402E4, Word, (Game &game, Ptr<Object_08B08450> 
         stamp_low = (both = call_virtual(game, clock, 0x3Cu, {clock})).v0;
         stamp_high = both.v1;
     }
-    const Ptr<Object_08B3E788> entry = func_08B2CB18(game, address_of(object->fCC), 0x50u, 0x10u);
-    if (entry != 0u) func_08B3F478(game, entry);
+    const Ptr<Object_08B3E788> entry = allocate_aligned_block_3(game, address_of(object->fCC), 0x50u, 0x10u);
+    if (entry != 0u) reset_both_records(game, entry);
     entry->f0 = id;
     entry->f8 = field_8;
     entry->f4 = flag;
-    func_08B3F7CC(game, address_of(entry->f12), source);
+    copy_record_4(game, address_of(entry->f12), source);
     const GuestResult both_2 = call_virtual(game, object, 0x8Cu, {object, 0u});
     const u32 time_low = both_2.v0;
     put(game, entry + 0x30u, time_low);
     entry->f34 = both_2.v1;
     entry->f38 = stamp_low;
     entry->f3C = stamp_high;
-    func_08B3EE94(game, list, address_of(entry->f0));
+    insert_item(game, list, address_of(entry->f0));
     return entry->f0;
 }
 
 // Under the lock at a0 + 0x12C: takes what 0x08B3F2B8 finds in the list at a0 + 0x8DC and, if anything, passes it to
 // 0x08B3E7FC(a1, found). Returns 1 then, else 0.
-GT_FUNCTION(0x08B4043Cu, func_08B4043C, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B3E788> record)) {
+GT_FUNCTION(0x08B4043Cu, copy_first_flagged_record, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B3E788> record)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f12C);
     gt_libc_page_heap_heap_lock(game, lock);
-    const Ptr<Object_08B3F2B8_result> found = func_08B3F2B8(game, address_of(object->f8DC));
+    const Ptr<Object_08B3F2B8_result> found = find_first_flagged_element(game, address_of(object->f8DC));
     u32 taken = 0u;
     if (found != 0u) {
         taken = 1u;
-        func_08B3E7FC(game, record, pointer_cast<Object_08B3E7FC_1>(found));
+        copy_record_fields(game, record, pointer_cast<Object_08B3E7FC_1>(found));
     }
     gt_libc_page_heap_heap_unlock(game, lock);
     return taken;
@@ -172,16 +172,16 @@ GT_FUNCTION(0x08B40718u, func_08B40718, Word, (Game &game, Ptr<Object_08B08450> 
 
 // If object a0 is active (method +0xA4) and not busy (method +0xA0) and 0x08B4043C yields a record, marks the result at a3
 // (byte 1, word +4 = a1) and hands the record to 0x08B40950 with a2, a3, t0 and the byte t1. Returns its answer, else 0.
-GT_FUNCTION(0x08B40A74u, func_08B40A74, Void, (Game &game, Ptr<Object_08B08450> object, u32 tag, u32 second, Ptr<Object_08B40A74_3> result, u32 third, u32 flag_word)) {
+GT_FUNCTION(0x08B40A74u, send_tagged_to_flagged_record, Void, (Game &game, Ptr<Object_08B08450> object, u32 tag, u32 second, Ptr<Object_08B40A74_3> result, u32 third, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x70u);
     GT_LOCAL(Object_08B3E788, record, 0u);
     if (call_virtual(game, object, 0xA4u, {object}).v0 != 0u && call_virtual(game, object, 0xA0u, {object}).v0 == 0u) {
-        func_08B3F478(game, &record);
-        if (func_08B4043C(game, object, &record) != 0u) {
+        reset_both_records(game, &record);
+        if (copy_first_flagged_record(game, object, &record) != 0u) {
             result->f0 = 1u;
             result->f4 = tag;
-            func_08B40950(game, object, pointer_cast<Object_08B40950_1>(&record), second, result, third, flag);
+            send_to_entry(game, object, pointer_cast<Object_08B40950_1>(&record), second, result, third, flag);
             return;
         }
     }

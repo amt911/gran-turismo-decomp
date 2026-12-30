@@ -33,7 +33,7 @@ u32 compare(Game &game, u32 owner, u32 result, u32 argv, u32 first, u32 second) 
 
 } // namespace
 
-GT_FUNCTION(0x08C28AC0u, func_08C28AC0, DoubleWord, (Game &game, Ptr<Object_08C28918> map, Ptr<Object_08C28918_3> key)) {
+GT_FUNCTION(0x08C28AC0u, insert_unique_by_comparator, DoubleWord, (Game &game, Ptr<Object_08C28918> map, Ptr<Object_08C28918_3> key)) {
     GT_FRAME(0x60u);
     const auto sp = [&](u32 offset) { return frame.at(offset); };
     const Ptr<u32> result_ref = sp(0x0u);
@@ -63,10 +63,10 @@ GT_FUNCTION(0x08C28AC0u, func_08C28AC0, DoubleWord, (Game &game, Ptr<Object_08C2
     if (!descend_done) {
         // Empty map, or a true result on the last step: insert at once when the parent is the leftmost node.
         if (parent == map->f4.f8.f0) {
-            node = func_08C28918(game, map, 0u, pointer_cast<Object_08B5F2B8_1>(parent), key);
+            node = insert_string_pair_node(game, map, 0u, pointer_cast<Object_08B5F2B8_1>(parent), key);
             inserted = 1u;
         } else {
-            node = func_08B5F174(game, parent);
+            node = get_previous_tree_node(game, parent);
             need_compare = true;
         }
     }
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08C28AC0u, func_08C28AC0, DoubleWord, (Game &game, Ptr<Object_08C2
         if (answer == 0u) {
             inserted = 0u;
         } else {
-            node = func_08C28918(game, map, 0u, pointer_cast<Object_08B5F2B8_1>(parent), key);
+            node = insert_string_pair_node(game, map, 0u, pointer_cast<Object_08B5F2B8_1>(parent), key);
             inserted = 1u;
         }
     }

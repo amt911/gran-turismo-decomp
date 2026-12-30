@@ -79,7 +79,7 @@ GT_FUNCTION(0x0884ED44u, MCarDriverParameter_setGroveAIParameter, Void, (Game &g
         if (level) {
             CarDriverParameter_set_ai_level(game, target, reported);
         } else {
-            func_088970EC(game, target, static_cast<s32>(reported));
+            set_grove_ai_parameter(game, target, static_cast<s32>(reported));
         }
     };
 
@@ -108,19 +108,19 @@ GT_FUNCTION(0x0884ED44u, MCarDriverParameter_setGroveAIParameter, Void, (Game &g
         }
         drop_text(game, word(game, frame.at(0x8u)), frame.at(0x0u), leftover);
     }
-    func_08897190(game, target, leftover, low, high);
+    load_driver_ai_values(game, target, leftover, low, high);
     if (total != 1) listener(4u, true);
 }
 
 // Refreshes the cached state at self+0x4508 from a lookup of key, keeping the two shared holders the lookup returns.
-GT_FUNCTION(0x08863630u, func_08863630, Void, (Game &game, Ptr<Object_08863348> self, u32 key)) {
+GT_FUNCTION(0x08863630u, refresh_cached_shared_objects, Void, (Game &game, Ptr<Object_08863348> self, u32 key)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08963418_1, local_0, 0u);
     const Ptr<Object_08863630_state> state = self + 0x4508u;
-    if (func_089624FC(game, pointer_cast<Object_088D8B20_1>(state)) != 0u) return;
+    if (has_first_or_third_word(game, pointer_cast<Object_088D8B20_1>(state)) != 0u) return;
     local_0.f0 = key;
     local_0.f4 = 0u;
-    func_08963418(game, frame.at(0x8u), &local_0);
+    construct_shared_object_pair(game, frame.at(0x8u), &local_0);
     const u32 head = word(game, frame.at(0x8u));
     const u32 current = self->f44DC.f20.f10;
     const u32 first = word(game, frame.at(0xCu));
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08863630u, func_08863630, Void, (Game &game, Ptr<Object_08863348> 
 }
 
 // Static initialiser (priority 0xFFFF, initialise): constructs the unit's object and registers ten named entries.
-GT_FUNCTION(0x08A19834u, func_08A19834, Word, (Game &game, u32 initialise, u32 priority)) {
+GT_FUNCTION(0x08A19834u, init_named_entries, Word, (Game &game, u32 initialise, u32 priority)) {
     GT_FRAME(0x60u);
     if (initialise != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08BD5394u, Class_08CC5488_destroy, Void, (Game &game, Ptr<Object_0
     const Ptr<Object_0890153C> helper = self->f13C;
     self->f0 = methods_08CC5488;
     if (helper != 0u) func_08AF75A0(game, helper);
-    func_08909D98(game, address_of(self->f144));
+    release_resources_2(game, address_of(self->f144));
     release_block(game, self->f140);
     for (const u32 member : {0x110u, 0xE4u, 0xC8u, 0x9Cu, 0x80u, 0x64u, 0x48u, 0x1Cu}) {
         put(game, self + member, methods_08CC1730);

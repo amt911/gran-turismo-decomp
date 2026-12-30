@@ -25,7 +25,7 @@ from tools.equiv.__main__ import locate
 WAIT_A = "    platform::wait_semaphore(game, queue->f4F4, 1, 0u);\n"
 WAIT_B = "    platform::wait_semaphore(game, queue->f4F8, 1, 0u);\n"
 SIGNAL_B = "    platform::signal_semaphore(game, queue->f4F0, 1);\n"
-TAIL = "        func_08B2E064(game);\n"
+TAIL = "        delay_briefly(game);\n"
 
 
 @dataclass(frozen=True)

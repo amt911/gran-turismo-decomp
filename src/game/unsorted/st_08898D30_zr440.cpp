@@ -18,13 +18,13 @@ using namespace structured;
 
 // Fills the four words of buffer with 0xDEADBEEF, asks 0x088F93EC(self) for a count, calls virtual +0x40 of the object
 // at self->+0x40 with (object, count), and returns 0x08898874(x) + buffer.
-GT_FUNCTION(0x08898D30u, func_08898D30, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_08898D30_1> buffer, u32 x)) {
+GT_FUNCTION(0x08898D30u, save_selection_to_buffer, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_08898D30_1> buffer, u32 x)) {
     GT_FRAME(0x10u);
     for (u32 i = 0u; i < 4u; ++i) buffer->f0[i] = 0xDEADBEEFu;
-    const u32 count = func_088F93EC(game, self, buffer + 0x10u);
+    const u32 count = get_selection_bytes(game, self, buffer + 0x10u);
     const Ptr<Object_088984E4> object = word(game, self + 0x40u);
     call_virtual(game, object, 0x40u, {object, count});
-    const u32 result = func_08898874(game);
+    const u32 result = compute_aligned_total_size(game);
     return result + buffer;
 }
 
@@ -89,7 +89,7 @@ GT_FUNCTION(0x0889914Cu, func_0889914C, Word, (Game &game, Ptr<Object_08898FF8> 
         distance = point->f18;
         const float dx = float_at(game, frame.at(0x28u)) - px;
         const float dy = float_at(game, frame.at(0x2Cu)) - py;
-        const float length = func_08B49D7C(game, dx * dx + dy * dy);
+        const float length = sqrt_or_zero(game, dx * dx + dy * dy);
         if (0.0f < length) {
             const float cross = dx * out_vec->f4 - dy * out_vec->f0;
             if (0.0f < cross) {
@@ -111,7 +111,7 @@ GT_FUNCTION(0x0889914Cu, func_0889914C, Word, (Game &game, Ptr<Object_08898FF8> 
 
 // Calls virtual +0x44 of object; if it returns a child, calls virtual +8 of the child (its f0) and calls 0x08B56128 with
 // (f12 = f0 * 57.2958f). Leaves v0 untouched when the first call returns null.
-GT_FUNCTION(0x08899D84u, func_08899D84, Void, (Game &game, Ptr<Object_08899D84> object, u32 index)) {
+GT_FUNCTION(0x08899D84u, rotate_x_by_child_angle, Void, (Game &game, Ptr<Object_08899D84> object, u32 index)) {
     float value;
     {
         GT_FRAME(0x10u);

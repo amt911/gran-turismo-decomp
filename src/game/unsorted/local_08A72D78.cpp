@@ -64,15 +64,15 @@ GT_FUNCTION(0x08A8550Cu, func_08A8550C, Word, (Game &game, u32 self, Ptr<u8> oth
     return copy_ctor(game, self, other, 0x08A782D8u, methods_08CB8578, 0x14u, Field::Word);
 }
 
-GT_FUNCTION(0x08A85550u, func_08A85550, Word, (Game &game, u32 self, Ptr<u8> other)) {
+GT_FUNCTION(0x08A85550u, copy_construct_duplicate, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, methods_08CB8578, 0x14u, Field::Word);
 }
 
-GT_FUNCTION(0x08A87748u, func_08A87748, Word, (Game &game, u32 self, Ptr<u8> other)) {
+GT_FUNCTION(0x08A87748u, copy_construct_float_value, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, methods_08CBBF20, 0x14u, Field::Float);
 }
 
-GT_FUNCTION(0x08A8778Cu, func_08A8778C, Word, (Game &game, u32 self, Ptr<u8> other)) {
+GT_FUNCTION(0x08A8778Cu, copy_construct_float_value_2, Word, (Game &game, u32 self, Ptr<u8> other)) {
     return copy_ctor(game, self, other, 0x08A782D8u, methods_08CBBF20, 0x14u, Field::Float);
 }
 

@@ -22,7 +22,7 @@ void release_element(Game &game, u32 chars, Frame &frame) {
 
 } // namespace
 
-GT_FUNCTION(0x08BBEBE4u, func_08BBEBE4, Void, (Game &game, u32 element, Ptr<Object_088B0AA0> end)) {
+GT_FUNCTION(0x08BBEBE4u, destroy_record_range_3, Void, (Game &game, u32 element, Ptr<Object_088B0AA0> end)) {
     Frame frame(game, 0x30u);
     if (element == end) return;
     u32 chars = word(game, element);

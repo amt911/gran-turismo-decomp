@@ -14,7 +14,7 @@ using namespace structured;
 
 // Like 0x089E7F74 but walking the indices downwards (wrapping to the count at +0x154 when flag 2 of +0x150 is set). Returns 1
 // when an entry was handed to 0x089E7C4C, 0 when the walk ran out.
-GT_FUNCTION(0x089E80A4u, func_089E80A4, Word, (Game &game, Ptr<mIconBox> self, s32 remaining)) {
+GT_FUNCTION(0x089E80A4u, move_selection_left, Word, (Game &game, Ptr<mIconBox> self, s32 remaining)) {
     GT_FRAME(0x20u);
     s32 index = signed_of(func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)));
     const u32 span = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
@@ -31,45 +31,45 @@ GT_FUNCTION(0x089E80A4u, func_089E80A4, Word, (Game &game, Ptr<mIconBox> self, s
             index = signed_of(self->f154 - 1u);
             if (index < 0) continue;
         }
-        const u32 entry = func_089E4DE0(game, self, static_cast<u32>(index), span);
-        if (func_089E6C80(game, pointer_cast<Object_089699D8>(self), entry) != 0u) continue;
-        if (func_089E7520(game, pointer_cast<Object_089699D8>(self), entry) == 0u) continue;
+        const u32 entry = get_cell_index(game, self, static_cast<u32>(index), span);
+        if (has_item_flag_bit20(game, pointer_cast<Object_089699D8>(self), entry) != 0u) continue;
+        if (has_item_flag_bit17(game, pointer_cast<Object_089699D8>(self), entry) == 0u) continue;
         --remaining;
         if (func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)) == static_cast<u32>(index)) index = -1;
     }
     if (index < 0) {
         return 0u;
     }
-    const u32 entry = func_089E4DE0(game, self, static_cast<u32>(index), span);
-    func_089E7C4C(game, pointer_cast<Object_089699D8>(self), entry);
+    const u32 entry = get_cell_index(game, self, static_cast<u32>(index), span);
+    mIconBox_set_focus_index(game, pointer_cast<Object_089699D8>(self), entry);
     return 1u;
 }
 
 // Writes the floats f12 and f13 at +0x18 and +0x1C of the record of `self` that 0x089E4DE0 picks, when its index is in range.
-GT_FUNCTION(0x089E8238u, func_089E8238, Void, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row, float first, float second)) {
+GT_FUNCTION(0x089E8238u, set_cell_gap, Void, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row, float first, float second)) {
     GT_FRAME(0x20u);
-    const s32 index = signed_of(func_089E4DE0(game, pointer_cast<mIconBox>(self), index_word, row));
+    const s32 index = signed_of(get_cell_index(game, pointer_cast<mIconBox>(self), index_word, row));
     if (index < 0) return;
-    if (index >= signed_of(func_089E6B00(game, self))) {
+    if (index >= signed_of(get_item_count(game, self))) {
         return;
     }
-    u32 record = func_089E5814(game, self, static_cast<u32>(index));
+    u32 record = get_current_array_element(game, self, static_cast<u32>(index));
     Ptr<Object_089E8238_record>(record)->f18 = first;
-    record = func_089E5814(game, self, static_cast<u32>(index));
+    record = get_current_array_element(game, self, static_cast<u32>(index));
     Ptr<Object_089E8238_record_v2>(record)->f1C = second;
 }
 
 // Writes the floats f12 and f13 at +0x10 and +0x14 of the record of `self` that 0x089E4DE0 picks, when its index is in range.
-GT_FUNCTION(0x089E82BCu, func_089E82BC, Void, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row, float first, float second)) {
+GT_FUNCTION(0x089E82BCu, set_cell_position, Void, (Game &game, Ptr<Object_089699D8> self, u32 index_word, u32 row, float first, float second)) {
     GT_FRAME(0x20u);
-    const s32 index = signed_of(func_089E4DE0(game, pointer_cast<mIconBox>(self), index_word, row));
+    const s32 index = signed_of(get_cell_index(game, pointer_cast<mIconBox>(self), index_word, row));
     if (index < 0) return;
-    if (index >= signed_of(func_089E6B00(game, self))) {
+    if (index >= signed_of(get_item_count(game, self))) {
         return;
     }
-    u32 record = func_089E5814(game, self, static_cast<u32>(index));
+    u32 record = get_current_array_element(game, self, static_cast<u32>(index));
     Ptr<Object_089E82BC_record>(record)->f10 = first;
-    record = func_089E5814(game, self, static_cast<u32>(index));
+    record = get_current_array_element(game, self, static_cast<u32>(index));
     Ptr<Object_089E82BC_record_v2>(record)->f14 = second;
 }
 

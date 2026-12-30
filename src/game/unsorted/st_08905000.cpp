@@ -12,7 +12,7 @@ namespace gt::game {
 using namespace structured;
 
 // First entry (among the halfword count at +2) of the box object a0 whose 0x08909184 value for point a1 is >= 0, else -1.0f.
-GT_FUNCTION(0x08909348u, func_08909348, Float, (Game &game, Ptr<Object_08908F70> bounds, Ptr<Vector3> point)) {
+GT_FUNCTION(0x08909348u, get_first_item_plane_distance, Float, (Game &game, Ptr<Object_08908F70> bounds, Ptr<Vector3> point)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16, 0x0u}, {17, 0x4u}, {18, 0x8u}});
     const float px = point->x;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08909348u, func_08909348, Float, (Game &game, Ptr<Object_08908F70>
     do {
         const Ptr<Vector4> list = bounds->f1C;
         const Ptr<u16> item = bounds->f20[index];
-        const float distance = func_08909184(game, item, point, list);
+        const float distance = get_min_plane_distance(game, item, point, list);
         ++index;
         if (0.0f <= distance) return distance;
     } while (index < signed_of(bounds->f2));

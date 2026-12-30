@@ -56,7 +56,7 @@ using namespace st_0895BC94;
 // One-shot setup: when the flag byte 0x08CF35EC is clear, scales four byte counters (0x08CDE505, 0x08CDE504, 0x08CDE4F9,
 // 0x08CDE4F8) by 0.01 into the floats at 0x08CDE500, 0x08CDE4FC, 0x08CDE4F4, 0x08CDE4F0, sets the flag and answers 1;
 // once set, answers 0x08CE0000.
-GT_FUNCTION(0x0895BC94u, func_0895BC94, Void, (Game &game)) {
+GT_FUNCTION(0x0895BC94u, init_scaled_byte_constants, Void, (Game &game)) {
     const Ptr<u8> flag = table_08CF35EC;
     const float scale = float_of(0x3C23D70Au);
     if (*flag != 0u) {
@@ -71,11 +71,11 @@ GT_FUNCTION(0x0895BC94u, func_0895BC94, Void, (Game &game)) {
 
 // Tail-calls 0x0895F128 with (1, 0xFFFF).
 GT_FUNCTION(0x0895F14Cu, func_0895F14C, Word, (Game &game)) {
-    return func_0895F128(game, 1u, 0xFFFFu);
+    return run_static_initializer(game, 1u, 0xFFFFu);
 }
 
 // Reads the object at object[8]; answers 5 when its byte at +0x67A is 0x14, else 4. a0 = object.
-GT_FUNCTION(0x0895F158u, func_0895F158, Word, (Game &game, Ptr<Object_08955774> object)) {
+GT_FUNCTION(0x0895F158u, get_code_from_type_byte, Word, (Game &game, Ptr<Object_08955774> object)) {
     const Ptr<Object_08955774_q> inner = object->f8;
     const u32 flag = inner->f67A;
     return (flag ^ 0x14u) != 0u ? 5u : 4u;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x0895F158u, func_0895F158, Word, (Game &game, Ptr<Object_08955774> 
 
 // Answers 1 (also in a1) unless the object at a0 is not ready: its halfword at +0x30 is zero and 0x08CDE70D is zero, or
 // the byte at +0x32 is zero and 0x08CF3650 is zero and the byte at +0x33 is zero.
-GT_FUNCTION(0x0895FF70u, func_0895FF70, Word, (Game &game, Ptr<Object_0895FF70> object)) {
+GT_FUNCTION(0x0895FF70u, is_ready, Word, (Game &game, Ptr<Object_0895FF70> object)) {
     u32 ready = 1u;
     if (object->f30 == 0u) {
         if (g_08CDE70D == 0u) {
@@ -98,7 +98,7 @@ GT_FUNCTION(0x0895FF70u, func_0895FF70, Word, (Game &game, Ptr<Object_0895FF70> 
 // Builds the two-slot holder `out` (a0) for the resource request at a2 for `owner` (a1): when the request's size (word +0)
 // is non-zero allocates a buffer through 0x089624EC and 0x08BE476C into out[0]/out[1]; when its name (word +4) is
 // non-zero builds a text and its control block (0x08CC2FA8) and stores the result of 0x08BE449C into out[8]/out[0xC].
-GT_FUNCTION(0x08962AC0u, func_08962AC0, Void, (Game &game, Ptr<Object_08962AC0> out, u32 owner, Ptr<Object_08962AC0_2> request)) {
+GT_FUNCTION(0x08962AC0u, create_request_buffer_and_text, Void, (Game &game, Ptr<Object_08962AC0> out, u32 owner, Ptr<Object_08962AC0_2> request)) {
     GT_FRAME(0x40u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}, {31u, 0x38u}});
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08962AC0u, func_08962AC0, Void, (Game &game, Ptr<Object_08962AC0> 
     out->fC = 0u;
     if (size != 0u) {
         const Ptr<Object_08BE476C_1> answer = func_089624EC(game, owner);
-        func_08BE476C(game, slot16, answer, size, 0x80u);
+        make_shared_pool_object(game, slot16, answer, size, 0x80u);
         const u32 pointer = word(game, slot16);
         const u32 holder = word(game, slot20);
         out->f0 = pointer;
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08962AC0u, func_08962AC0, Void, (Game &game, Ptr<Object_08962AC0> 
         const Ptr<Object_08962AC0_answer_2> answer_2 = func_089624F4(game, owner);
         const Ptr<Object_08962AC0_answer_2> second = answer_2;
         if (second->f0 != 0u) {
-            const u32 answer_3 = func_089625E0(game, second->f0, name, 0x80u);
+            const u32 answer_3 = get_block_word(game, second->f0, name, 0x80u);
             const u32 text = answer_3;
             const u32 holder = second->f4;
             const Ptr<Object_089625E0> base = second->f0;
@@ -150,16 +150,16 @@ GT_FUNCTION(0x08962AC0u, func_08962AC0, Void, (Game &game, Ptr<Object_08962AC0> 
             retain_block(game, holder);
             slot4 = block;
             release_block(game, holder);
-            if (slot4 == 0u) func_0896264C(game, base, text);
+            if (slot4 == 0u) free_block_4(game, base, text);
             release_block(game, holder);
-            func_08B8E380(game, address_of(slot4), text, text);
+            ignore_variadic_arguments(game, address_of(slot4), text, text);
             release_block(game, holder);
         } else {
             slot0 = 0u;
             slot4 = 0u;
         }
         const Ptr<Object_089625E0> base = second->f0;
-        func_08BE449C(game, slot8, address_of(slot0), name, base == 0u ? 0u : base + 8u);
+        make_shared_object(game, slot8, address_of(slot0), name, base == 0u ? 0u : base + 8u);
         release_block(game, slot4);
         const u32 created = word(game, slot8);
         const u32 created_holder = word(game, slot12);

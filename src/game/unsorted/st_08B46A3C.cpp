@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B46A3Cu, Class_08CDAAB8_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         object->f0 = pointer_cast<Object_08B400F0_table>(methods_08CDAAB8);
-        func_08B46880(game, object);
+        remove_adhocctl_handler(game, object);
         // An empty countdown over the array at +0x489C leaves -1 behind.
         LightMutex_delete_mutex(game, object + 0x48u);
         func_08B486A8(game, pointer_cast<Object_08B47C50>(object));
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B46A3Cu, Class_08CDAAB8_destroy_and_free, Void, (Game &game, Ptr
 
 // Receives a message on the socket of a1 and offers it to the handler of the object a0; unless the handler takes it, queues it
 // and matches the sender against the eight names at +0x489C.
-GT_FUNCTION(0x08B46AA0u, func_08B46AA0, Void, (Game &game, Ptr<Object_08B46270> self, Ptr<Object_08B4665C_1> source)) {
+GT_FUNCTION(0x08B46AA0u, accept_connection, Void, (Game &game, Ptr<Object_08B46270> self, Ptr<Object_08B4665C_1> source)) {
     GT_FRAME(0x80u);
     GT_LOCAL(u16, port, 0u);
     GT_LOCAL(Object_08B3F7CC, address, 2u);
@@ -79,8 +79,8 @@ GT_FUNCTION(0x08B46AA0u, func_08B46AA0, Void, (Game &game, Ptr<Object_08B46270> 
         put(game, frame.at(0x54u), 0u);
         put(game, frame.at(0x58u), 0u);
         packet = received;
-        func_08B3F8C0(game, &packet_name, self + 0x70u);
-        func_08B3F7CC(game, name, &address);
+        set_six_byte_key(game, &packet_name, self + 0x70u);
+        copy_record_4(game, name, &address);
         func_08B3FA3C(game, name, port);
         const u32 handler = self->f18;
         const u32 cookie = self->f1C;
@@ -94,21 +94,21 @@ GT_FUNCTION(0x08B46AA0u, func_08B46AA0, Void, (Game &game, Ptr<Object_08B46270> 
     const Ptr<Object_08B46AA0_entry> entry = call_virtual(game, self, 0xA0u, {self, 0x2400u}).v0;
     entry->f0 = received;
     const Ptr<Object_08B3F7CC> entry_name = address_of(entry->f1A);
-    func_08B3F8C0(game, address_of(entry->f4), self + 0x70u);
-    func_08B3F7CC(game, entry_name, &address);
+    set_six_byte_key(game, address_of(entry->f4), self + 0x70u);
+    copy_record_4(game, entry_name, &address);
     func_08B3FA3C(game, pointer_cast<Object_08B3FA3C>(entry_name), port);
     put8(game, entry + 0x30u, 1u);
     put8(game, entry + 0x32u, 0u);
-    func_08B46904(game, self, entry);
+    append_new_record(game, self, entry);
     for (u32 index = 0u; index != 8u; ++index) {
         const Ptr<u8> slot = self + 0x489Cu + index * 0x16u;
-        if (func_08B3F964(game, pointer_cast<Object_08B3F7CC>(slot), pointer_cast<Object_08B3F964_1>(entry_name)) != 0u) func_08B3F838(game, slot);
+        if (has_matching_key(game, pointer_cast<Object_08B3F7CC>(slot), pointer_cast<Object_08B3F964_1>(entry_name)) != 0u) func_08B3F838(game, slot);
     }
 }
 
 // If the object a0 is open (byte +0x8C), sends to id id_word from its socket and queues a record for it, copying the block into a2.
 // Returns 1 on success, 0 otherwise.
-GT_FUNCTION(0x08B46C78u, func_08B46C78, Word, (Game &game, Ptr<Object_08B46270> object, u32 id_word, Ptr<Object_08B3F7CC> output)) {
+GT_FUNCTION(0x08B46C78u, Class_08CDAAB8_listen_for_connection, Word, (Game &game, Ptr<Object_08B46270> object, u32 id_word, Ptr<Object_08B3F7CC> output)) {
     const u32 id = id_word & 0xFFFFu;
     GT_FRAME(0x20u);
     if (u8_at(game, object + 0x8Cu) == 0u) {
@@ -122,18 +122,18 @@ GT_FUNCTION(0x08B46C78u, func_08B46C78, Word, (Game &game, Ptr<Object_08B46270> 
     const Ptr<Object_08B46C78_record> record = call_virtual(game, object, 0xA0u, {object, 0x2400u}).v0;
     const Ptr<Object_08B3F7CC> block = address_of(record->f4);
     record->f0 = status;
-    func_08B3F8C0(game, block, object + 0x70u);
+    set_six_byte_key(game, block, object + 0x70u);
     func_08B3FA3C(game, pointer_cast<Object_08B3FA3C>(block), id);
     record->f30 = 1u;
     record->f31 = 1u;
-    func_08B46904(game, object, record);
-    func_08B3F7CC(game, output, block);
+    append_new_record(game, object, record);
+    copy_record_4(game, output, block);
     return 1u;
 }
 
 // If the object a0 is open (byte +0x8C), connects to port port_word and queues a record for it. Returns the record's first word
 // (the handle), or -1.
-GT_FUNCTION(0x08B46ED8u, func_08B46ED8, Word, (Game &game, Ptr<Object_08B46270> object, u32 port_word)) {
+GT_FUNCTION(0x08B46ED8u, Class_08CDAAB8_open_pdp_socket, Word, (Game &game, Ptr<Object_08B46270> object, u32 port_word)) {
     const u32 port = port_word & 0xFFFFu;
     GT_FRAME(0x20u);
     if (u8_at(game, object + 0x8Cu) == 0u) {
@@ -146,17 +146,17 @@ GT_FUNCTION(0x08B46ED8u, func_08B46ED8, Word, (Game &game, Ptr<Object_08B46270> 
     const Ptr<Object_08B46ED8_record> record = call_virtual(game, object, 0xA0u, {object, 0u}).v0;
     const u32 block = record + 4u;
     record->f0 = handle;
-    func_08B3F8C0(game, block, object + 0x70u);
+    set_six_byte_key(game, block, object + 0x70u);
     func_08B3FA3C(game, block, port);
     record->f30 = 1u;
     record->f32 = 1u;
-    func_08B46904(game, object, record);
+    append_new_record(game, object, record);
     return record->f0;
 }
 
 // Builds a request on the stack from a1-a3 and the object's virtual +0x3C, then passes it to the virtual +0x64 with t0 and
 // the low byte of t1. Returns what that virtual returned.
-GT_FUNCTION(0x08B47D10u, func_08B47D10, Word, (Game &game, u32 self, u32 value, Ptr<u8> second, u32 third, u32 extra, u32 flag_word)) {
+GT_FUNCTION(0x08B47D10u, build_and_send_request, Word, (Game &game, u32 self, u32 value, Ptr<u8> second, u32 third, u32 extra, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x550u);
     const u32 request = frame.at(0u);
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08B47D10u, func_08B47D10, Word, (Game &game, u32 self, u32 value, 
     put(game, frame.at(8u), low);
     put(game, frame.at(0xCu), high);
     put(game, frame.at(0x14u), value);
-    func_08B47AE8(game, request, second, third);
+    set_payload(game, request, second, third);
     const u32 result = call_virtual(game, self, 0x64u, {self, request, extra, flag}).v0;
     func_08B47ACC(game);
     return result;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08B47D10u, func_08B47D10, Word, (Game &game, u32 self, u32 value, 
 
 // Relocates the "RT03" block at a0 to the base a1: stores the change of base at +4 and, if it moved, relocates each of its
 // 0x10 byte entries.
-GT_FUNCTION(0x08B489D0u, func_08B489D0, Void, (Game &game, Ptr<Object_08B489D0> block, Ptr<Object_08B489D0> base)) {
+GT_FUNCTION(0x08B489D0u, relocate_block_2, Void, (Game &game, Ptr<Object_08B489D0> block, Ptr<Object_08B489D0> base)) {
     GT_FRAME(0x20u);
     if (block->f0 != 0x33305452u) {
         return;
@@ -190,19 +190,19 @@ GT_FUNCTION(0x08B489D0u, func_08B489D0, Void, (Game &game, Ptr<Object_08B489D0> 
     if (count <= 0) return;
     s32 index = 0;
     do {
-        func_08B48944(game, address_of(block->f10[index]), delta);
+        relocate_record_list(game, address_of(block->f10[index]), delta);
         ++index;
     } while (index < signed_of(block->fC));
 }
 
 // Loads the object a0 from the source a1 into the buffer a2 of a3 bytes (allocated if a2 is null). Returns 1 if it is
 // loaded, 0 if the buffer is too small or the read fails.
-GT_FUNCTION(0x08B48A74u, func_08B48A74, Void, (Game &game, Ptr<Object_08B487AC> self, u32 source, Ptr<Object_08B489D0> buffer, s32 capacity)) {
+GT_FUNCTION(0x08B48A74u, load_file_into_buffer_2, Void, (Game &game, Ptr<Object_08B487AC> self, u32 source, Ptr<Object_08B489D0> buffer, s32 capacity)) {
     GT_FRAME(0x120u);
     if (self->f0 != 0u) {
         return;
     }
-    func_08B0EC60(game, frame.at(0x80u), source);
+    get_file_status(game, frame.at(0x80u), source);
     copy_record_129(game, frame.at(0u), frame.at(0x80u));
     const u32 size = word(game, frame.at(0x10u));
     if (buffer == 0u) {
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08B48A74u, func_08B48A74, Void, (Game &game, Ptr<Object_08B487AC> 
     }
     put(game, frame.at(4u), size);
     put(game, frame.at(0u), buffer);
-    func_08B100D0(game, frame.at(0xC0u), source, frame.at(0u), 1u);
+    request_file_with_empty_ranges_2(game, frame.at(0xC0u), source, frame.at(0u), 1u);
     copy_record_129(game, frame.at(0x40u), frame.at(0xC0u));
     if (word(game, frame.at(0x40u)) != 0u) {
         return;
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08B48A74u, func_08B48A74, Void, (Game &game, Ptr<Object_08B487AC> 
 }
 
 // Adds f12 times column source_column to column index of the 4x4 float matrix at a0. Returns the address of the target column.
-GT_FUNCTION(0x08B4E24Cu, func_08B4E24C, Void, (Game &game, u32 matrix, u32 index, u32 source_column, float scale)) {
+GT_FUNCTION(0x08B4E24Cu, add_scaled_matrix4_column, Void, (Game &game, u32 matrix, u32 index, u32 source_column, float scale)) {
     const u32 target = matrix + index * 4u;
     const u32 source = matrix + source_column * 4u;
     for (u32 offset = 0u; offset < 0x40u; offset += 0x10u) {

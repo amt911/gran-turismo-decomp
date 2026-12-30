@@ -21,7 +21,7 @@ u32 trunc_w_s(float value) {
 
 } // namespace
 
-GT_FUNCTION(0x08AB1F0Cu, func_08AB1F0C, Word, (Game &game, Ptr<Object_08AB1F0C> self, u32 out, u32, Ptr<Object_08AB1F0C_3> argv)) {
+GT_FUNCTION(0x08AB1F0Cu, raise_integer_to_power_2, Word, (Game &game, Ptr<Object_08AB1F0C> self, u32 out, u32, Ptr<Object_08AB1F0C_3> argv)) {
     constexpr u32 kAnswerSlot = 0x44u;
     constexpr float kTwoPow31 = 2147483648.0f;
     GT_FRAME(0x30u);
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08AB1F0Cu, func_08AB1F0C, Word, (Game &game, Ptr<Object_08AB1F0C> 
     if (value == 0u) (void)gt_core_null_object_check(game);
     const u32 answer = call_pointer(game, value->f0->f44, {value}).v0;
     const float combined =
-        func_08B67720(game, base, static_cast<float>(static_cast<s32>(answer)));
+        raise_to_power_checked(game, base, static_cast<float>(static_cast<s32>(answer)));
     u32 converted = trunc_w_s(combined);
     if (kTwoPow31 <= combined) converted = trunc_w_s(combined - kTwoPow31) | 0x80000000u;
     (void)adhoc_new_integer_object(game, address_of(text), converted);

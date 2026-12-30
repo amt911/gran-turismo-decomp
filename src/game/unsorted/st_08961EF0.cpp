@@ -92,17 +92,17 @@ using namespace st_08961EF0;
 
 // Looks up two cells for `object`: returns how far the first content's size exceeds 0x80 (else 0) and what 0x08BE3B38
 // answers for the second content with 0x80 (0 without content).
-GT_FUNCTION(0x089626C8u, func_089626C8, DoubleWord, (Game &game, u32 object)) {
+GT_FUNCTION(0x089626C8u, get_free_block_sizes, DoubleWord, (Game &game, u32 object)) {
     GT_FRAME(0x30u);
     const Ptr<Object_089626C8_first_content> first_content = Ptr<Object_089626C8_given_v2>(func_089624EC(game, object))->f0;
     u32 excess = 0u;
     if (first_content != 0u) {
-        const s32 size = signed_of(func_08B2D1A8(game, address_of(first_content->f8)));
+        const s32 size = signed_of(get_largest_free_block_size(game, address_of(first_content->f8)));
         if (size >= 0x81) excess = static_cast<u32>(size) - 0x80u;
     }
     const Ptr<Object_089626C8_second_content> second_content = Ptr<Object_089626C8_given>(func_089624F4(game, object))->f0;
     u32 second = 0u;
-    if (second_content != 0u) second = func_08BE3B38(game, address_of(second_content->f8), 0x80u);
+    if (second_content != 0u) second = get_largest_aligned_free_size(game, address_of(second_content->f8), 0x80u);
     return pair(excess, second);
 }
 
@@ -110,16 +110,16 @@ GT_FUNCTION(0x089626C8u, func_089626C8, DoubleWord, (Game &game, u32 object)) {
 // +0x3C and calls 0x08B28D34 on the member at +0x40.
 GT_FUNCTION(0x08962918u, func_08962918, Void, (Game &game, Ptr<Object_08962918> object, u32 from, u32 value)) {
     GT_FRAME(0x20u);
-    func_08BE43B0(game, pointer_cast<Object_08BE43B0>(object), from);
+    copy_and_add_ref(game, pointer_cast<Object_08BE43B0>(object), from);
     const Ptr<Object_08BE3F0C> member = address_of(object->f8);
-    func_08BE3FB4(game, member, object->f0, value);
-    object->f8.fC.f28.f0 = func_08BE3B38(game, pointer_cast<Object_08BE3B38>(member), 0x80u);
+    initialize_block_lists(game, member, object->f0, value);
+    object->f8.fC.f28.f0 = get_largest_aligned_free_size(game, pointer_cast<Object_08BE3B38>(member), 0x80u);
     RecursiveLock_reset(game, object + 0x40u);
 }
 
 // Property accessor of the integer global at 0x08CF38F4: mode 0 stores it as a new integer object into the holder `out`,
 // mode 1 sets it from the object held by the holder in the third argument.
-GT_FUNCTION(0x0896429Cu, func_0896429C, Word, (Game &game, u32 out, u32 mode, Ptr<Object_0896429C_2> in)) {
+GT_FUNCTION(0x0896429Cu, access_global_integer, Word, (Game &game, u32 out, u32 mode, Ptr<Object_0896429C_2> in)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     if (mode == 0u) {
@@ -137,7 +137,7 @@ GT_FUNCTION(0x0896429Cu, func_0896429C, Word, (Game &game, u32 out, u32 mode, Pt
 
 // Walks the candidates of `object` (first from virtual +0x118, next from 0x08965CE0) and returns the first non-zero
 // answer of virtual +0x11C(object, key, candidate), or 0.
-GT_FUNCTION(0x0896545Cu, func_0896545C, Word, (Game &game, Ptr<mWidgetEvent> object, u32 key)) {
+GT_FUNCTION(0x0896545Cu, find_first_candidate_answer, Word, (Game &game, Ptr<mWidgetEvent> object, u32 key)) {
     GT_FRAME(0x20u);
     u32 found = 0u;
     for (Ptr<Object_08808D54> candidate = call_virtual(game, object, 0x118u, {object}).v0; candidate != 0u;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x089655B4u, mWidgetEvent_register_members, Word, (Game &game, Ptr<O
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, current);
-    return func_08B8D51C(game, object, text_08CA24A8, 0x0896585Cu, 0u);
+    return register_attribute_with_one_handler(game, object, text_08CA24A8, 0x0896585Cu, 0u);
 }
 
 // Property accessor: mode 0 gets the object of 0x08969244 and runs 0x089B8BA0 on its member +0x84; mode 1 converts
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08969770u, MWidget_removeActor, Word, (Game &game, u32, Ptr<Object
 
 // Has `reader` (virtual +8) fill a string through a stack record, applies it to `object` with 0x08965DF8 and sets flag
 // 0x20 at +0xE4; the first time it also sets the nibble at bits 4-7 of +0xE0. Returns the new flags.
-GT_FUNCTION(0x08970A94u, func_08970A94, Word, (Game &game, Ptr<Object_08965DF8> object, Ptr<Object_08970A94_1> reader)) {
+GT_FUNCTION(0x08970A94u, mWidget_load_cond_active, Word, (Game &game, Ptr<mWidget> object, Ptr<Object_08970A94_1> reader)) {
     GT_FRAME(0x30u);
     const u32 empty_text = &g_08D74FDC;
     if ((object->fE4 & 0x20u) == 0u) {
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08970A94u, func_08970A94, Word, (Game &game, Ptr<Object_08965DF8> 
     const u32 record_text = word(game, record + 4u);
     put(game, record, methods_08CCD990);
     release_string_340(game.rt, game.ctx, record_text, frame.at(0u));
-    func_08965DF8(game, object, 1u, text);
+    edit_two_flag_fields(game, object, 1u, text);
     const u32 flags = object->fE4 | 0x20u;
     object->fE4 = flags;
     return flags;

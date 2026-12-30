@@ -45,7 +45,7 @@ u32 move_holder_359(Game &game, u32 target, u32 holder) {
 
 // Looks up an object with 0x08AC32A4, asks it for a flag through 0x08AC3360(object, key) (0 without an object) and stores a
 // new boolean object holding it into the holder at target.
-GT_FUNCTION(0x08A202F0u, func_08A202F0, Word, (Game &game, u32 target, Ptr<Object_08A202F0_1>, Ptr<Object_08A202F0_1>, u32 key)) {
+GT_FUNCTION(0x08A202F0u, get_flag_as_bool_object, Word, (Game &game, u32 target, Ptr<Object_08A202F0_1>, Ptr<Object_08A202F0_1>, u32 key)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08AC3360> found = func_08AC32A4(game);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A2055Cu, MSystemBGM_initialize, Word, (Game &game, u32 target)) 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08AC3308> found = func_08AC32A4(game);
-    const u32 flag = func_08AC3308(game, found);
+    const u32 flag = ensure_member_thread_started(game, found);
     adhoc_new_bool_object(game, address_of(local_0), flag);
     return move_holder_359(game, target, address_of(local_0));
 }

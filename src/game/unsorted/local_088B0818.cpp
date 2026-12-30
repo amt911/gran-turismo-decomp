@@ -37,13 +37,13 @@ void release_string(Game &game, u32 chars, u32 allocator) {
 
 } // namespace
 
-GT_FUNCTION(0x088B0818u, func_088B0818, Void, (Game &game, Ptr<Object_088B0818> self, u32 key, Ptr<Object_088B0818_2> pair_value)) {
+GT_FUNCTION(0x088B0818u, set_shared_value_by_key, Void, (Game &game, Ptr<Object_088B0818> self, u32 key, Ptr<Object_088B0818_2> pair_value)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32[3], local_4, 4u);
     const Ptr<Object_08ACD404_1> lock = self + 0x20u;
     RecursiveLock_acquire(game, lock);
     if (pair_value->f0 != 0u) {
-        func_08B93CD8(game, pointer_cast<Object_08B93CD8>(&local_4[0]), key, frame.at(2u));
+        String_construct_characters(game, pointer_cast<Object_08B93CD8>(&local_4[0]), key, frame.at(2u));
         const Ptr<Object_08B5F174> found = func_08BAEE1C(game, address_of(self->f8), address_of(local_4[0]));
         bool insert = found == self + 0xCu;
         Ptr<Object_08B5F174> node = found;
@@ -57,10 +57,10 @@ GT_FUNCTION(0x088B0818u, func_088B0818, Void, (Game &game, Ptr<Object_088B0818> 
             insert = (compared != 0 ? compared : static_cast<s32>(key_length - node_length)) < 0;
         }
         if (insert) {
-            func_08B9432C(game, frame.at(0x10u), pointer_cast<Object_088B0AA0>(&local_4[0]));
+            copy_construct_string(game, frame.at(0x10u), pointer_cast<Object_088B0AA0>(&local_4[0]));
             put(game, frame.at(0x14u), 0u);
             put(game, frame.at(0x18u), 0u);
-            node = func_08BAFA9C(game, address_of(self->f8), found, frame.at(0x10u));
+            node = insert_key_with_hint(game, address_of(self->f8), found, frame.at(0x10u));
             release_counted(game, word(game, frame.at(0x18u)));
             release_string(game, word(game, frame.at(0x10u)), frame.at(1u));
         }

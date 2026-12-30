@@ -125,7 +125,7 @@ void holder_vector_insert(Game &game, u32 vector, u32 position, u32 count, u32 v
 } // namespace
 
 // puts `count` copies of the holder `value` into `vector` at `position`
-GT_FUNCTION(0x08BA996Cu, func_08BA996C, Void, (Game &game, Ptr<Object_08B8EA8C> vector, Ptr<Object_08BA7AC8_1> position, u32 count, Ptr<Object_08BA996C_3> value)) {
+GT_FUNCTION(0x08BA996Cu, insert_vector_copies_2, Void, (Game &game, Ptr<Object_08B8EA8C> vector, Ptr<Object_08BA7AC8_1> position, u32 count, Ptr<Object_08BA996C_3> value)) {
     holder_vector_insert(game, vector, position, count, value, HolderVectorHelpers{0x08BA9338u, 0x08BA9388u, 0x0888879Cu, 0x08BA91F8u, 0x08BA9248u,
                                              0x08BA92E8u, 0x08BA9298u, 0x08B8E594u}, text_08CA0740);
 }

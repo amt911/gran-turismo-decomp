@@ -46,7 +46,7 @@ GT_FUNCTION(0x088330DCu, MOrganizer_getCarBestOrderList, Word, (Game &game, u32 
     GT_LOCAL(u32, local_8, 8u);
     const u32 context = script_context_010(game, address_of(local_4), source);
     const Ptr<Object_088936D4> member = func_0885EE58(game, context);
-    const Ptr<Object_088330DC_table> table = func_08893768(game, member);
+    const Ptr<Object_088330DC_table> table = get_current_block_address(game, member);
     const s32 count = table->f6;
     ArrayObject_make(game, &local_8, static_cast<u32>(count));
     for (s32 index = 0; index < count; ++index) {
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08833FCCu, MOrganizer_getDriverDebugFlag, Word, (Game &game, u32 d
 // Reads a range (offset, length, position) of `file` that must lie in [lower, lower + span] and copies it from `stream`
 // (virtual slots 0x1C size, 0x14 seek, 0x10 read). `flag` (optional) is set to 1 on a short read.
 // Gives the bytes read, 0 for nothing to read, -1 for a failure.
-GT_FUNCTION(0x08AC4CB8u, func_08AC4CB8, Word, (Game &game, u32 file, u32 stream, u32 lower, u32 span, Ptr<u8> flag)) {
+GT_FUNCTION(0x08AC4CB8u, feed_mp3_stream_data, Word, (Game &game, u32 file, u32 stream, u32 lower, u32 span, Ptr<u8> flag)) {
     constexpr u32 failure = 0xFFFFFFFFu;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);

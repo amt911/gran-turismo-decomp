@@ -13,7 +13,7 @@ namespace gt::game {
 using namespace structured;
 
 // Returns the cached word at self+0x94; when it is zero, tail-calls the virtual method at slot +0x20 of self.
-GT_FUNCTION(0x08BA5EECu, func_08BA5EEC, Word, (Game &game, Ptr<Object_08AF8590> self)) {
+GT_FUNCTION(0x08BA5EECu, Class_08CC17C0_get_cached_or_virtual_value, Word, (Game &game, Ptr<Object_08AF8590> self)) {
     const u32 cached = self->f94;
     if (cached != 0u) {
         return cached;

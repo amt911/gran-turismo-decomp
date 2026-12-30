@@ -67,7 +67,7 @@ using namespace st_08B04000;
 
 // Updates the object's chain of 240-byte elements, then for each index in [+0x2C, +0x30) tries to merge the element
 // with the later ones. v0 is the final cursor, or 0 when 0x08B023C4 or 0x08B02FD4 gives nothing.
-GT_FUNCTION(0x08B04000u, func_08B04000, Void, (Game &game, Ptr<Object_08AFD994_1> self)) {
+GT_FUNCTION(0x08B04000u, update_element_collisions, Void, (Game &game, Ptr<Object_08AFD994_1> self)) {
     GT_FRAME(0x60u);
     const s32 first_index = s16_at(game, self + 0x1Cu);
     const Ptr<Object_08B025D4_links> holder = word(game, self + 0x24u);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B04000u, func_08B04000, Void, (Game &game, Ptr<Object_08AFD994_1
     if (first_index >= 0) element = holder->f0 + static_cast<u32>(first_index * 240);
     while (element != 0u) {
         if ((element->fE2 & 0x80u) == 0u) {
-            func_08B00DF0(game, element, self);
+            clear_chain_low_bits(game, element, self);
             const u32 flags = element->fE2;
             bool keep_bit = false;
             if ((flags & 0x4u) != 0u && (flags & 0x4000u) != 0u) {
@@ -89,22 +89,22 @@ GT_FUNCTION(0x08B04000u, func_08B04000, Void, (Game &game, Ptr<Object_08AFD994_1
         if (next_index < 0) break;
         element = holder->f0 + static_cast<u32>(next_index * 240);
     }
-    func_08B020EC(game, self);
-    func_08B030A8(game, self, word(game, self + 0xC0u));
-    func_08B0151C(game, self);
+    remove_unmarked_records(game, self);
+    sort_indices_with_comparator(game, self, word(game, self + 0xC0u));
+    notify_array_objects(game, self);
     const Ptr<Object_08C46E38_1> end = self->f0.f30;
     Ptr<Object_08C49038> cursor = self->f0.f2C;
     while (cursor != end) {
         const s32 first_read = cursor->f0[0u];
         const Ptr<Object_08AFD524> current = self->f0.f0 + static_cast<u32>(first_read * 240);
-        Ptr<Object_08B04000_found> found = func_08B023C4(game, self, current);
+        Ptr<Object_08B04000_found> found = acquire_item_slot(game, self, current);
         if (found == 0u) return;
         u32 flags = current->fE2;
         if ((flags & 0x4u) == 0u && (flags & 0x10u) == 0u) {
             const u32 first_answer =
-                func_08AFE0C4(game, current, self, static_cast<u32>(cursor->f0[0u]));
+                collide_with_plane(game, current, self, static_cast<u32>(cursor->f0[0u]));
             const s32 index = cursor->f0[0u];
-            const u32 second_answer = func_08B00770(game, current, self, static_cast<u32>(index), u8_at(game, self + 0xC4u));
+            const u32 second_answer = collide_with_listed_objects(game, current, self, static_cast<u32>(index), u8_at(game, self + 0xC4u));
             flags = current->fE2;
             current->fE6 = (first_answer | second_answer) != 0u ? 0u : 0x7FFFu;
         }
@@ -120,13 +120,13 @@ GT_FUNCTION(0x08B04000u, func_08B04000, Void, (Game &game, Ptr<Object_08AFD994_1
             if (probe < candidate->f98[slot]) break;
             if ((flags & 0x20u) != 0u && current->fE0 == candidate->fE0) continue;
             if ((flags & 0x4u) != 0u && (candidate->fE2 & 0x4u) != 0u) continue;
-            if (func_08AFD540(game, current, candidate) == 0u) {
+            if (is_touching_body(game, current, candidate) == 0u) {
                 flags = current->fE2;
                 continue;
             }
             const s32 index = cursor->f0[0u];
             const s32 inner_index = s16_at(game, inner);
-            if (func_08AFFA70(game, self, current, static_cast<u32>(index), candidate, static_cast<u32>(inner_index)) == 0u) {
+            if (find_contacts_between_objects(game, self, current, static_cast<u32>(index), candidate, static_cast<u32>(inner_index)) == 0u) {
                 flags = current->fE2;
                 continue;
             }
@@ -135,9 +135,9 @@ GT_FUNCTION(0x08B04000u, func_08B04000, Void, (Game &game, Ptr<Object_08AFD994_1
             const s32 candidate_value = candidate->fE6;
             current->fE2 = with_bit_field(current_flags, 0u, 2u, 1u);
             candidate->fE2 = with_bit_field(candidate->fE2, 0u, 2u, 1u);
-            func_08AFD524(game, current, static_cast<u32>(candidate_value));
-            func_08AFD524(game, candidate, static_cast<u32>(current->fE6));
-            found = func_08B02FD4(game, self, pointer_cast<Object_08B02F64_4>(found), current, candidate);
+            lower_limit_to_next_index(game, current, static_cast<u32>(candidate_value));
+            lower_limit_to_next_index(game, candidate, static_cast<u32>(current->fE6));
+            found = add_item_to_chain(game, self, pointer_cast<Object_08B02F64_4>(found), current, candidate);
             if (found == 0u) return;
             const u32 current_object = current->fDC;
             if (current_object != 0u) {
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08B04000u, func_08B04000, Void, (Game &game, Ptr<Object_08AFD994_1
             flags = current->fE2;
         }
         if ((flags & 0x4u) == 0u) found->f2 = with_bit_field(found->f2, 0u, 14u, 1u);
-        func_08B00E90(game, current, self);
+        prune_element_chain(game, current, self);
         current->fE4 = 0xFFFFu;
         cursor = next_cursor;
         current->fD4 = 0.0f;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08B04000u, func_08B04000, Void, (Game &game, Ptr<Object_08AFD994_1
 
 // Walks a chain of 84-byte nodes of the object (a0) from the index at record(a3)+4 and reports each node of kind < 3
 // to the listener (t0) through its virtual +8, with the word a1 and the 240-byte element number a2.
-GT_FUNCTION(0x08B047D0u, func_08B047D0, Word, (Game &game, Ptr<Object_08B03CE4> object, Ptr<Object_08B047D0_1> value, u32 slot, Ptr<Object_08B047D0_3> record, u32 listener)) {
+GT_FUNCTION(0x08B047D0u, report_chain_nodes, Word, (Game &game, Ptr<Object_08B03CE4> object, Ptr<Object_08B047D0_1> value, u32 slot, Ptr<Object_08B047D0_3> record, u32 listener)) {
     GT_FRAME(0x60u);
     const s32 first = record->f4;
     if (first < 0) {
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08B047D0u, func_08B047D0, Word, (Game &game, Ptr<Object_08B03CE4> 
 
 // The sum of four 0x08BBBEC4 results (the vectors of a0 against those of a1 and a2) minus f14, clamped to
 // [-f13, f13], times f12.
-GT_FUNCTION(0x08B061D8u, func_08B061D8, Float, (Game &game, Ptr<Object_08B057F0_1> record, Ptr<Object_08AFD524> other, Ptr<Object_08AFD524> partner, float scale, float bound, float offset)) {
+GT_FUNCTION(0x08B061D8u, sum_products_minus_offset, Float, (Game &game, Ptr<Object_08B057F0_1> record, Ptr<Object_08AFD524> other, Ptr<Object_08AFD524> partner, float scale, float bound, float offset)) {
     GT_FRAME(0x30u);
     const float first = func_08BBBEC4(game, address_of(record->f0), address_of(other->f38));
     const float second = func_08BBBEC4(game, address_of(record->fC), address_of(other->f50));
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08B061D8u, func_08B061D8, Float, (Game &game, Ptr<Object_08B057F0_
 }
 
 // Calls the object's virtual +0xD4, clears its 16 pairs of words from +0x2C, then tail-calls its virtual +0xD8.
-GT_FUNCTION(0x08B08450u, func_08B08450, Void, (Game &game, Ptr<Object_08B08450> object)) {
+GT_FUNCTION(0x08B08450u, clear_all_handlers, Void, (Game &game, Ptr<Object_08B08450> object)) {
     {
         GT_FRAME(0x10u);
         call_virtual(game, object, 0xD4u, {object});
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08B08450u, func_08B08450, Void, (Game &game, Ptr<Object_08B08450> 
 
 // For the object that the word at self points to (nothing when null): 0x08B09290 on its +0x10 part, then tail-calls
 // 0x08B64654 on the object.
-GT_FUNCTION(0x08B088ACu, func_08B088AC, Void, (Game &game, Ptr<Object_08B088AC> self)) {
+GT_FUNCTION(0x08B088ACu, delete_held_object, Void, (Game &game, Ptr<Object_08B088AC> self)) {
     u32 object;
     {
         GT_FRAME(0x10u);

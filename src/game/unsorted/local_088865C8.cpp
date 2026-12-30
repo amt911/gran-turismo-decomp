@@ -51,7 +51,7 @@ static void construct_object_315(Game &game, u32 self) {
     put(game, node + 8u, 1u);
     put(game, node + 0xCu, part);
     put(game, self + 0x6Cu, node);
-    func_08B8E380(game, self + 0x6Cu, part, part, 1u);
+    ignore_variadic_arguments(game, self + 0x6Cu, part, part, 1u);
 
     const u32 flags = word(game, self + 0x78u);
     put_float(game, self + 0x160u, 3.0f);
@@ -79,8 +79,8 @@ static void construct_object_315(Game &game, u32 self) {
     }
 
     func_08B4E648(game, self);
-    func_08B945C4(game, self + 0x188u, table_08C89A48, 0u);
-    func_08884DA0(game, self, 1u);
+    assign_chars_2(game, self + 0x188u, table_08C89A48, 0u);
+    fill_all_flags(game, self, 1u);
     for (u32 i = 0u; i < 2u; ++i) {
         put(game, self + 0x174u + i * 4u, 0u);
         put(game, self + 0x17Cu + i * 4u, 0u);

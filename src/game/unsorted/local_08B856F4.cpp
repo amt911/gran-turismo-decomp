@@ -89,24 +89,24 @@ void clamp_step_void(Game &game, u32 limits, u32 p) {
 
 } // namespace
 
-// func_08B856F4(first, last, dest) -> dest after the copy, as func_08C250A0 with Holder_copy_3 (branches the routes do not take: see copy_range).
+// func_08B856F4(first, last, dest) -> dest after the copy, as copy_construct_symbol_range with Holder_copy_3 (branches the routes do not take: see copy_range).
 GT_FUNCTION(0x08B856F4u, func_08B856F4, Void, (Game &game, u32 first, u32 last, u32 dest)) {
     (void)(copy_range(game, first, last, dest, 0x08A76ABCu));
 }
 
-// func_08C250A0(first, last, dest) -> dest after the copy: dest[i] (when not null) is built from first[i] by Symbol_copy(dest, element)
+// copy_construct_symbol_range(first, last, dest) -> dest after the copy: dest[i] (when not null) is built from first[i] by Symbol_copy(dest, element)
 // (branches the routes do not take: see copy_range).
-GT_FUNCTION(0x08C250A0u, func_08C250A0, Word, (Game &game, u32 first, u32 last, u32 dest)) {
+GT_FUNCTION(0x08C250A0u, copy_construct_symbol_range, Word, (Game &game, u32 first, u32 last, u32 dest)) {
     return copy_range(game, first, last, dest, 0x08A6972Cu);
 }
 
-// func_08C3F42C(begin*, end*, x) -> x: the nodes from *begin to *end, vtable[12](object, x) on each node's object (word +4).
-GT_FUNCTION(0x08C3F42Cu, func_08C3F42C, Void, (Game &game, Ptr<Object_08C3F42C> self, Ptr<Object_08C3F42C_1> end, u32 x)) {
+// call_fourth_method_on_nodes(begin*, end*, x) -> x: the nodes from *begin to *end, vtable[12](object, x) on each node's object (word +4).
+GT_FUNCTION(0x08C3F42Cu, call_fourth_method_on_nodes, Void, (Game &game, Ptr<Object_08C3F42C> self, Ptr<Object_08C3F42C_1> end, u32 x)) {
     walk_nodes_virtual_void(game, self, end, x, 12u);
 }
 
-// func_08C3F490(begin*, end*, x) -> x: the same with vtable[0].
-GT_FUNCTION(0x08C3F490u, func_08C3F490, Word, (Game &game, Ptr<Object_08C3F490> self, Ptr<Object_08C3F490_1> end, Ptr<Object_08AF1068_1> x)) {
+// call_first_method_on_nodes(begin*, end*, x) -> x: the same with vtable[0].
+GT_FUNCTION(0x08C3F490u, call_first_method_on_nodes, Word, (Game &game, Ptr<Object_08C3F490> self, Ptr<Object_08C3F490_1> end, Ptr<Object_08AF1068_1> x)) {
     return walk_nodes_virtual(game, self, end, x, 0u);
 }
 

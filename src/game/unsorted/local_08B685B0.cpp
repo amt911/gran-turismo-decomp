@@ -20,7 +20,7 @@ struct Dbl {
 } // namespace
 
 // x to the power of y, in double precision done by calls
-GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 x_low, u32 x_high, u32 y_low, u32 y_high)) {
+GT_FUNCTION(0x08B685B0u, compute_power_2, DoubleWord, (Game &game, u32 x_low, u32 x_high, u32 y_low, u32 y_high)) {
     const u32 x_magnitude = x_high & 0x7FFFFFFFu;
     const u32 y_magnitude = y_high & 0x7FFFFFFFu;
     const Dbl x{x_low, x_high};
@@ -43,14 +43,14 @@ GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 x_low, u32 
             return Dbl{static_cast<u32>(result), static_cast<u32>(result >> 32)};
         };
         const auto from_int = [&](s32 value) {
-            const u64 result = func_08B71CE0(game, static_cast<u32>(value));
+            const u64 result = convert_int_to_double(game, static_cast<u32>(value));
             return Dbl{static_cast<u32>(result), static_cast<u32>(result >> 32)};
         };
         const auto compare = [&](u32 target, const Dbl &a, const Dbl &b) {
             return static_cast<s32>(call_address(game, target, {a.lo, a.hi, b.lo, b.hi}).v0);
         };
         const auto scalbn = [&](const Dbl &a, s32 exponent) {
-            const u64 result = func_08B6E74C(game, a.lo, a.hi, static_cast<u32>(exponent));
+            const u64 result = scale_double_by_exponent(game, a.lo, a.hi, static_cast<u32>(exponent));
             return Dbl{static_cast<u32>(result), static_cast<u32>(result >> 32)};
         };
         const auto negated = [](const Dbl &a) { return Dbl{a.lo, a.hi ^ 0x80000000u}; };
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08B685B0u, func_08B685B0, DoubleWord, (Game &game, u32 x_low, u32 
         }
     }
     if (to_sqrt) {  // y == 0.5 and x >= +0: the original pops its frame and jumps into the square root
-        return func_08B69EBC(game, x_low, x_high);
+        return compute_double_square_root(game, x_low, x_high);
     }
     return pair(answer.lo, answer.hi);
 }

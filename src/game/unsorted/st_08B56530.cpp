@@ -28,7 +28,7 @@ using namespace structured;
 using namespace st_08B56530;
 
 // Walks the ring of nodes starting at a0, swapping each node's next (+0) and previous (+4) links until it comes back to a0.
-GT_FUNCTION(0x08B5C054u, func_08B5C054, Word, (Game &game, Ptr<Object_08B5C054> head)) {
+GT_FUNCTION(0x08B5C054u, reverse_list, Word, (Game &game, Ptr<Object_08B5C054> head)) {
     Ptr<Object_08B5C054> node = head;
     Ptr<Object_08B5C054> next = 0u;
     do {

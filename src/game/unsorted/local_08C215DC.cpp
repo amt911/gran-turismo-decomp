@@ -26,7 +26,7 @@ u32 keyed_constructor_b(Game &game, u32 self, u32 text, u32 flag_value) {
     GT_FRAME(0x20u);
     put(game, self + 4u, flag);
     put(game, self, methods_08CDB7C0);
-    const u32 member = func_08B5C230(game);
+    const u32 member = get_or_init_global_word(game);
     put(game, self + 8u, member);
     put(game, self, methods_08CDBA98);
     if ((result = gt_libc_strcmp(game, text, table_08CB57E4)) == 0u) return result;
@@ -48,7 +48,7 @@ u32 flag_convert(Game &game, u32 descriptor, u32 target, bool full_when_set, u32
     if (object == 0u) gt_core_null_object_check(game);
     const bool set = call_virtual(game, object, 0x30u, {object}).v0 != 0u;
     if (set == full_when_set) {
-        func_08A61DD4(game, target, word(game, descriptor + 8u));
+        set_cursor_to_index(game, target, word(game, descriptor + 8u));
         adhoc_new_integer_object(game, address_of(local_4), full_argument);
         func_08A61584(game, target, &local_4);
         return gt_core_holder_destroy(game, &local_4.f0);

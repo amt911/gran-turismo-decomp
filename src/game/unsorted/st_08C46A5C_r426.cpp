@@ -16,7 +16,7 @@ using namespace structured;
 
 // Erases the 4-byte element at found from the list whose end pointer is at value + 4: memmoves [found + 4, end) down over found when
 // needed, shrinks the end by 4 and returns found.
-GT_FUNCTION(0x08C47150u, func_08C47150, Void, (Game &game, Ptr<Object_089AFA10_2> value, Ptr<Object_08C47150_1> found)) {
+GT_FUNCTION(0x08C47150u, erase_word_at, Void, (Game &game, Ptr<Object_089AFA10_2> value, Ptr<Object_08C47150_1> found)) {
     const Ptr<Object_089AFA10_2> list = value;
     const Ptr<Object_08C47150_1> element = found;
     GT_FRAME(0x10u);
@@ -28,7 +28,7 @@ GT_FUNCTION(0x08C47150u, func_08C47150, Void, (Game &game, Ptr<Object_089AFA10_2
 
 // Same list erase step as 08C47150: moves [answer + 4, end) over answer when the end pointer at member + 4 differs, shrinks the end
 // by 4 and returns answer.
-GT_FUNCTION(0x08C471ACu, func_08C471AC, Word, (Game &game, Ptr<Object_08C471AC> member, Ptr<Object_08C471AC_1> answer)) {
+GT_FUNCTION(0x08C471ACu, erase_word_and_return_position, Word, (Game &game, Ptr<Object_08C471AC> member, Ptr<Object_08C471AC_1> answer)) {
     const Ptr<Object_08C471AC> list = member;
     const Ptr<Object_08C471AC_1> element = answer;
     GT_FRAME(0x10u);
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08C471ACu, func_08C471AC, Word, (Game &game, Ptr<Object_08C471AC> 
 
 // Finds the string `*key_ref` in the tree of the map (header at map+4, root at map+8; node string at +0x10, children at +8 and
 // +0xC). Returns the node with that string or the last one not below it; the header when the key is below it or there is none.
-GT_FUNCTION(0x08C4E950u, func_08C4E950, Word, (Game &game, Ptr<Object_08C4E950> value, Ptr<Object_08C4E950_1> key_pointer)) {
+GT_FUNCTION(0x08C4E950u, find_node_by_string_2, Word, (Game &game, Ptr<Object_08C4E950> value, Ptr<Object_08C4E950_1> key_pointer)) {
     const Ptr<Object_08C4E950> map = value;
     const Ptr<Object_08C4E950_1> key_ref = key_pointer;
     GT_FRAME(0x30u);

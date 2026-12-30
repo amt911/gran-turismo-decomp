@@ -25,7 +25,7 @@ GT_FUNCTION(0x08B52308u, func_08B52308, Void, (Game &game, Ptr<Object_08B52308> 
 }
 
 // Value for a kind below 11, chosen by the case address in the jump table at 0x08C955B8: 8, 16, 32 or 4; otherwise 0.
-GT_FUNCTION(0x08B52320u, func_08B52320, Word, (Game &game, u32 kind)) {
+GT_FUNCTION(0x08B52320u, get_format_bit_depth, Word, (Game &game, u32 kind)) {
     u32 value = 0u;
     if (kind < 11u) {
         switch (methods_08C955B8[kind]) {
@@ -41,16 +41,16 @@ GT_FUNCTION(0x08B52320u, func_08B52320, Word, (Game &game, u32 kind)) {
 
 // Calls 0x08B52308 with the number of items of size 0x08B52320(a2) that fit in t3 bytes (t3 * 8 bits), then tail-calls
 // 0x08B54730(a0, a3, t0, t1).
-GT_FUNCTION(0x08B5236Cu, func_08B5236C, Void,
+GT_FUNCTION(0x08B5236Cu, set_image_from_byte_count, Void,
             (Game &game, Ptr<Object_08B52308> object, u32 second, u32 format, u32 buffer, u32 third, u32 fourth, u32, u32 byte_count)) {
     const u32 bits = byte_count * 8u;
     {
         GT_FRAME(0x20u);
-        const u32 item_bits = func_08B52320(game, format);
+        const u32 item_bits = get_format_bit_depth(game, format);
         const u32 count = item_bits == 0u ? 0xFFFFFFFFu : bits / item_bits;
         func_08B52308(game, object, buffer, second, format, count);
     }
-    func_08B54730(game, object, buffer, third, fourth);
+    set_buffer_size_log2(game, object, buffer, third, fourth);
 }
 
 // Writes into the display list at *self the address `value` (when not zero; also kept at self+0x44), then one command pair
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08B5240Cu, PspLists_place_texture, Void, (Game &game, Ptr<Object_0
         list += 8u;
     }
     const u32 kind = texture->f18.fC & 0xFu;
-    const u32 factor = func_08B52320(game, kind);
+    const u32 factor = get_format_bit_depth(game, kind);
     const u32 entries = (texture->f18.fA & 7u) + 1u;
     const s32 minimum_scale = kind - 8u < 3u ? 4 : 1;
     u32 group = texture + 0x40u;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08B52558u, func_08B52558, Void, (Game &)) {
 // self (a0), a1, a2: clears *self and tail-calls 0x08B5596C(a1, a2, self + 0x18).
 GT_FUNCTION(0x08B52560u, PspLists_set_texture_option_of, Void, (Game &game, Ptr<Object_08AF6D2C_1> texture, u32 option, u32 value)) {
     texture->f0 = 0u;
-    func_08B5596C(game, option, value, address_of(texture->f18));
+    set_texture_option_2(game, option, value, address_of(texture->f18));
 }
 
 // Colour-lookup upload for the block in a0: saves its 11 parameter words (block+0x18) and appends to the display list either

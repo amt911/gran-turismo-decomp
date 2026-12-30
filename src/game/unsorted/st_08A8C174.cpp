@@ -26,18 +26,18 @@ using namespace structured;
 
 // self = a0, a1, a2 forwarded. Takes the object at self+0x30 (reports 0x08CB1CC0 through 0x08A5BB7C when null) and
 // tail-calls 0x08A90644(object, a1, a2).
-GT_FUNCTION(0x08A8C5D0u, func_08A8C5D0, Void, (Game &game, Ptr<Object_08A8C5D0> self, u32 first, Ptr<Object_08A6167C> second)) {
+GT_FUNCTION(0x08A8C5D0u, replace_table_entry_2, Void, (Game &game, Ptr<Object_08A8C5D0> self, u32 first, Ptr<Object_08A6167C> second)) {
     const Ptr<Object_08A90644> object = self->f30;
     {
         GT_FRAME(0x10u);
         if (object == 0u) gt_core_null_object_check(game);
     }
-    func_08A90644(game, object, first, second);
+    replace_table_entry(game, object, first, second);
 }
 
 // self = a0. Builds a temporary holder at frame+0 with 0x08A76AB4(temp, 0x08CF6ED8); when self is not that holder,
 // 0x08A5BAD8(self, word(temp)) resets it; then destroys the temporary (0x08A5B9EC).
-GT_FUNCTION(0x08A8C6E4u, func_08A8C6E4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A8C6E4u, reset_to_global_holder, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
     Holder_copy(game, &holder, &g_08CF6ED8);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A8C6E4u, func_08A8C6E4, Word, (Game &game, u32 self)) {
 // 0x08AAE214(result, &node) for a non-8 node. Otherwise copies a holder to frame+0x10 (0x08A5BAB8), makes a node of
 // tag 5/1 (0x48 bytes, 0x08AAEBF0) or another tag (0x24 bytes, 0x08AAEB30), inserts it and stores the new holder
 // with 0x08AAE678(container, key, &slot); then copies the slot into result (0x08AAE214) and releases it.
-GT_FUNCTION(0x08A8D308u, func_08A8D308, Void, (Game &game, Ptr<u32> result, Ptr<Object_08A192D4_1> self, Ptr<Object_08A8D308_2> container_ref, Ptr<u32> key, u32 tag)) {
+GT_FUNCTION(0x08A8D308u, find_or_create_child_entry, Void, (Game &game, Ptr<u32> result, Ptr<Object_08A192D4_1> self, Ptr<Object_08A8D308_2> container_ref, Ptr<u32> key, u32 tag)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A5BAB8_1, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A8D308u, func_08A8D308, Void, (Game &game, Ptr<u32> result, Ptr<
     }
     const Ptr<Object_08AAE5F0> target = container_ref->f0;
     if (target == 0u) gt_core_null_object_check(game);
-    func_08AAE678(game, target, key, &slot.f0);
+    insert_key_value(game, target, key, &slot.f0);
     func_08AAE214(game, result, &slot.f0);
     gt_core_holder_destroy(game, &slot.f0);
 }
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A8D308u, func_08A8D308, Void, (Game &game, Ptr<u32> result, Ptr<
 // self = a0. When the object at self+0x30 (reporting 0x08CB1E08 when null) has a non-empty range at +0x1C/+0x20, makes
 // a 0x3C-byte block (0x08A5BC20 with 4), initialises it (0x08AB50FC), copies its holder into self+0x30 via a stack
 // slot, and releases the slot. Then weak-releases the owner at self+0x14 (0x08A5B930) and clears it.
-GT_FUNCTION(0x08A90888u, func_08A90888, Void, (Game &game, Ptr<hCode> self)) {
+GT_FUNCTION(0x08A90888u, reset_code_and_release_owner, Void, (Game &game, Ptr<hCode> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A5BAB8, slot, 4u);
     GT_LOCAL(Object_08A5BAB8_1, block_slot, 0u);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A90888u, func_08A90888, Void, (Game &game, Ptr<hCode> self)) {
     const u32 end = object->f20;
     if (static_cast<s32>(end - begin) >> 2 != 0) {
         const Ptr<Object_08AB500C> block = allocate_memory(game, 0x3Cu, 4u);
-        func_08AB50FC(game, block);
+        Class_08CD5798_construct_2(game, block);
         block_slot.f0 = block;
         gt_core_holder_copy_2(game, &slot, &block_slot);
         if (field != address_of(slot)) {

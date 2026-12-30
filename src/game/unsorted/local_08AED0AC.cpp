@@ -19,17 +19,17 @@ using namespace structured;
 namespace {
 
 u32 stop_player(Game &game, u32 player) {
-    func_08AEC800(game, player);
-    func_08AEEEF4(game, word(game, player + 4u));
+    release_atrac_id_2(game, player);
+    cancel_requests_by_key(game, word(game, player + 4u));
     const u32 position = word(game, player + 0x2Cu);
     if (static_cast<s32>(position) >= 0) {
-        func_08AEEE50(game, word(game, player + 4u), word(game, player + 0x20u), position);
+        replace_queued_request(game, word(game, player + 4u), word(game, player + 0x20u), position);
         put8(game, player + 0x3Fu, 0u);
         put(game, player + 0x2Cu, 0xFFFFFFFFu);
     }
     const u32 channel = word(game, player + 0x208Cu);
     if (static_cast<s32>(channel) >= 0) {
-        func_08ADA528(game, channel);
+        release_entry_reference(game, channel);
         put(game, player + 0x208Cu, 0xFFFFFFFFu);
     }
     put8(game, player + 0x38u, 0u);
@@ -38,7 +38,7 @@ u32 stop_player(Game &game, u32 player) {
 
 bool wait_stream_idle(Game &game, u32 player) {
     constexpr u32 kPollMicroseconds = 0x2710u;
-    while (func_08AEEFD4(game, word(game, player + 4u), 0u) != 0u) {
+    while (check_or_wait_request(game, word(game, player + 4u), 0u) != 0u) {
         if (u8_at(game, player + 0x3Au) != 0u) {
             stop_player(game, player);
             return false;
@@ -69,11 +69,11 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x3Cu))))) != 0u || static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x37u))))) != 0u) return true;
 
     if (static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x34u)))))) < 0) {
-        if (func_08AEC6F8(game, player) == 0u) return true;
+        if (acquire_atrac_id(game, player) == 0u) return true;
         const u32 channel = word(game, player + 0x208Cu);
         if (static_cast<s32>(channel) >= 0) {
-            if (func_08ADB138(game, channel) == 0u) {
-                while (func_08ADB138(game, word(game, player + 0x208Cu)) == 0u) {
+            if (flag_entry_without_overlap(game, channel) == 0u) {
+                while (flag_entry_without_overlap(game, word(game, player + 0x208Cu)) == 0u) {
                     if (u8_at(game, player + 0x3Au) != 0u) {
                         stop_player(game, player);
                         return false;
@@ -90,7 +90,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
         if (mode == 0u) {
             gt_libc_memcpy(game, word(game, player + 0x2084u), word(game, player + 0x20u), static_cast<u32>(length));
         } else if (mode == 1u) {
-            func_08AEEE1C(game, word(game, player + 4u), word(game, player + 0x20u), player + 0x2Cu, available_out);
+            push_type_zero_request(game, word(game, player + 4u), word(game, player + 0x20u), player + 0x2Cu, available_out);
             if (!wait_stream_idle(game, player)) return false;
             const u32 position = word(game, player + 0x2Cu);
             if (static_cast<s32>(position) < 0) {
@@ -103,7 +103,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
             }
             const s32 available = static_cast<s32>(word(game, available_out));
             if (available < length) length = available;
-            func_08AEEEB8(game, word(game, player + 4u), word(game, player + 0x20u), position, word(game, player + 0x24u), word(game, player + 0x2084u), static_cast<u32>(length));
+            push_type_two_request(game, word(game, player + 4u), word(game, player + 0x20u), position, word(game, player + 0x24u), word(game, player + 0x2084u), static_cast<u32>(length));
             if (!wait_stream_idle(game, player)) return false;
         }
 
@@ -111,7 +111,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
         u32 error = platform::atrac_set_data(game, static_cast<s8>(u8_at(game, (player + 0x34u))), word(game, player + 0x2084u), static_cast<u32>(length));
         if (static_cast<s32>(error) < 0) {
             if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x89Cu, text_08C9224C, error);
+        log_formatted_message(game, word(game, kLogger), kSourceName, 0x89Cu, text_08C9224C, error);
     }
             put8(game, player + 0x3Cu, 1u);
             return true;
@@ -121,7 +121,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
             error = platform::atrac_set_loop_num(game, static_cast<s8>(u8_at(game, (player + 0x34u))), loops != 0u ? loops : 0xFFFFFFFFu);
             if (static_cast<s32>(error) < 0) {
                 if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x8A7u, text_08C922EC, error);
+        log_formatted_message(game, word(game, kLogger), kSourceName, 0x8A7u, text_08C922EC, error);
     }
                 put8(game, player + 0x3Cu, 1u);
                 return true;
@@ -132,7 +132,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
     u32 error = platform::atrac_get_next_sample(game, static_cast<s8>(u8_at(game, (player + 0x34u))), samples_out);
     if (static_cast<s32>(error) < 0) {
         if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x8B4u, text_08C922D0, error);
+        log_formatted_message(game, word(game, kLogger), kSourceName, 0x8B4u, text_08C922D0, error);
     }
         put8(game, player + 0x3Cu, 1u);
         return true;
@@ -153,19 +153,19 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
         error = platform::atrac_decode_data(game, static_cast<s8>(u8_at(game, (player + 0x34u))), buffer, samples_out, flag_out, extra_out);
         if (static_cast<s32>(error) < 0) {
             if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x8CFu, text_08C922B8, error);
+        log_formatted_message(game, word(game, kLogger), kSourceName, 0x8CFu, text_08C922B8, error);
     }
             put8(game, player + 0x3Cu, 1u);
             return true;
         }
-        func_08AECECC(game, player, buffer, word(game, samples_out));
+        write_ring_buffer(game, player, buffer, word(game, samples_out));
         put8(game, player + 0x3Du, 1u);
         if (word(game, flag_out) != 0u) {
-            func_08AEC800(game, player);
-            func_08AEEEF4(game, word(game, player + 4u));
+            release_atrac_id_2(game, player);
+            cancel_requests_by_key(game, word(game, player + 4u));
             const u32 position = word(game, player + 0x2Cu);
             if (static_cast<s32>(position) >= 0) {
-                func_08AEEE50(game, word(game, player + 4u), word(game, player + 0x20u), position);
+                replace_queued_request(game, word(game, player + 4u), word(game, player + 0x20u), position);
                 put8(game, player + 0x3Fu, 0u);
                 put(game, player + 0x2Cu, 0xFFFFFFFFu);
             }
@@ -175,12 +175,12 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
     }
 
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x36u))))) == 1u && static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (player + 0x3Fu))))) != 0u) {
-        if (func_08AEEFD4(game, word(game, player + 4u), 0u) != 0u) return true;
+        if (check_or_wait_request(game, word(game, player + 4u), 0u) != 0u) return true;
         platform::dcache_writeback_invalidate_all(game);
         error = platform::atrac_add_stream_data(game, static_cast<s8>(u8_at(game, (player + 0x34u))), word(game, player + 0x60A0u));
         if (static_cast<s32>(error) < 0) {
             if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x901u, text_08C9227C, error);
+        log_formatted_message(game, word(game, kLogger), kSourceName, 0x901u, text_08C9227C, error);
     }
             put8(game, player + 0x3Cu, 1u);
             return true;
@@ -191,7 +191,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
     error = platform::atrac_get_stream_data_info(game, static_cast<s8>(u8_at(game, (player + 0x34u))), data_out, bytes_out, position_out);
     if (static_cast<s32>(error) < 0) {
         if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x90Du, text_08C92298, error);
+        log_formatted_message(game, word(game, kLogger), kSourceName, 0x90Du, text_08C92298, error);
     }
         put8(game, player + 0x3Cu, 1u);
         return true;
@@ -206,13 +206,13 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
         error = platform::atrac_add_stream_data(game, static_cast<s8>(u8_at(game, (player + 0x34u))), word(game, bytes_out));
         if (static_cast<s32>(error) >= 0) return false;
         if ((word(game, kDebugFlags) & 1u) != 0u) {
-        func_08AD83B8(game, word(game, kLogger), kSourceName, 0x91Eu, text_08C9227C, error);
+        log_formatted_message(game, word(game, kLogger), kSourceName, 0x91Eu, text_08C9227C, error);
     }
         put8(game, player + 0x3Cu, 1u);
         return true;
     }
     if (kind == 1u) {
-        func_08AEEEB8(game, word(game, player + 4u), word(game, player + 0x20u), word(game, player + 0x2Cu), word(game, player + 0x24u) + position, word(game, data_out), bytes);
+        push_type_two_request(game, word(game, player + 4u), word(game, player + 0x20u), word(game, player + 0x2Cu), word(game, player + 0x24u) + position, word(game, data_out), bytes);
         const u32 queued = word(game, bytes_out);
         put8(game, player + 0x3Fu, static_cast<u8>(kind));
         put(game, player + 0x60A0u, queued);
@@ -223,7 +223,7 @@ bool stream_step(Game &game, u32 player, u32 locals, u32 buffer) {
 
 } // namespace
 
-GT_FUNCTION(0x08AED0ACu, func_08AED0AC, Word, (Game &game, u32, Ptr<Object_08AED0AC_1> holder)) {
+GT_FUNCTION(0x08AED0ACu, run_stream_thread, Word, (Game &game, u32, Ptr<Object_08AED0AC_1> holder)) {
     constexpr u32 kPollMicroseconds = 0x2710u;
     constexpr u32 kDebugFlags = &g_08CDFB3C;
     GT_FRAME(0x2090u);
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08AED0ACu, func_08AED0AC, Word, (Game &game, u32, Ptr<Object_08AED
     }
     if ((word(game, kDebugFlags) & 4u) != 0u) {
         const u32 value = platform::get_thread_stack_free_size(game, 0);
-        func_08AD8464(game, text_08C92260, value, static_cast<u32>(g_08D41F40));
+        print_formatted_message(game, text_08C92260, value, static_cast<u32>(g_08D41F40));
     }
     return 0u;
 }

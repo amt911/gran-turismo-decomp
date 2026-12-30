@@ -37,7 +37,7 @@ GT_FUNCTION(0x0899A300u, mScrollBox_construct, Void, (Game &game, Ptr<mScrollBox
         object->f38 = methods_08CCBE00;
         for (u32 offset = 0x120u; offset <= 0x138u; offset += 4u) put(game, object + offset, 0u);
     }
-    func_089689C8(game, pointer_cast<Object_08808D54>(object), 0u);
+    mWidget_set_pack_children(game, pointer_cast<Object_08808D54>(object), 0u);
 }
 
 // Destructor of the object in a0: reinstalls its tables at +0 and +0x38, drops the weak reference held at +0x138 and
@@ -50,7 +50,7 @@ GT_FUNCTION(0x0899A490u, mScrollBox_destroy, Word, (Game &game, Ptr<mScrollBox> 
         object->f38 = methods_08CCBE00;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
-    return func_089FC750(game, pointer_cast<mFBox>(object));
+    return mFBox_destroy_2(game, pointer_cast<mFBox>(object));
 }
 
 // Calls 0x0899A540 on the object whose pointer is stored at 0x08CF45E4.

@@ -32,7 +32,7 @@ GT_FUNCTION(0x08C512F4u, func_08C512F4, Void, (Game &game, u32 owner, Ptr<Object
 }
 
 // Replaces the object's word at +0x78 with the second argument, runs 0x08C54CFC(object, 0) and returns the old word.
-GT_FUNCTION(0x08C54D44u, func_08C54D44, Word, (Game &game, Ptr<Object_08C54D44> object, u32 value)) {
+GT_FUNCTION(0x08C54D44u, set_stream_buffer, Word, (Game &game, Ptr<Object_08C54D44> object, u32 value)) {
     GT_FRAME(0x10u);
     const u32 previous = object->f78;
     object->f78 = value;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08C54D44u, func_08C54D44, Word, (Game &game, Ptr<Object_08C54D44> 
 GT_FUNCTION(0x08C55284u, func_08C55284, Word, (Game &game, Ptr<Object_08C550E4> object, u32 source)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08B6534C> part = address_of(object->fC);
-    func_08B65660(game, part);
+    IosBase_construct(game, part);
     const Ptr<Object_08C55284_table> table = pointer_cast<Object_08C55284_table>(&g_08CDB0E0);
     const u32 first_base_vtable = table->f4;
     const u32 second_base_vtable = table->fC;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08C55284u, func_08C55284, Word, (Game &game, Ptr<Object_08C550E4> 
     part->f7C = 0u;
     part->f80 = 0u;
     part->f84 = 0u;
-    return func_08C54A7C(game, pointer_cast<Object_08B658FC>(part), source);
+    return Ios_init(game, pointer_cast<Object_08B658FC>(part), source);
 }
 
 // Constructs a stream object (argument 0) with its buffer part at +8: vtable words and cleared fields, then 0x08C54A7C attaches
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08C55284u, func_08C55284, Word, (Game &game, Ptr<Object_08C550E4> 
 GT_FUNCTION(0x08C55C74u, func_08C55C74, Word, (Game &game, Ptr<Object_08C55664> object, u32 source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08C55D38> part = address_of(object->f8);
-    func_08B65660(game, pointer_cast<Object_08B6534C>(part));
+    IosBase_construct(game, pointer_cast<Object_08B6534C>(part));
     object->f8.f0 = methods_08CDB188;
     part->f74 = 0u;
     object->f0 = methods_08CDB174;
@@ -85,12 +85,12 @@ GT_FUNCTION(0x08C55C74u, func_08C55C74, Word, (Game &game, Ptr<Object_08C55664> 
     part->f7C = 0u;
     part->f80 = 0u;
     part->f84 = 0u;
-    return func_08C54A7C(game, pointer_cast<Object_08B658FC>(part), source);
+    return Ios_init(game, pointer_cast<Object_08B658FC>(part), source);
 }
 
 // Takes one byte back into the stream's buffer (argument 0 is the stream object; the buffer is at +0x78 of its virtual base).
 // Sets state bit 1 when there is no buffer or the step back fails, and returns the object.
-GT_FUNCTION(0x08C566ECu, func_08C566EC, Word, (Game &game, Ptr<Object_08C566EC> object)) {
+GT_FUNCTION(0x08C566ECu, unget_character, Word, (Game &game, Ptr<Object_08C566EC> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
     object->f4 = 0u;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08C566ECu, func_08C566EC, Word, (Game &game, Ptr<Object_08C566EC> 
 
 // Peeks the next byte of the stream object (argument 0) without consuming it. Returns it, or -1; an end of the buffer
 // (+0x78 of the virtual base) sets state bit 2.
-GT_FUNCTION(0x08C56B9Cu, func_08C56B9C, Word, (Game &game, Ptr<Object_08C56B9C> object)) {
+GT_FUNCTION(0x08C56B9Cu, peek_character_2, Word, (Game &game, Ptr<Object_08C56B9C> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
     u32 result = 0xFFFFFFFFu;
@@ -193,13 +193,13 @@ GT_FUNCTION(0x08C588D4u, Ctype_do_narrow_range, Word, (Game &game, u32, Ptr<u8> 
 
 // Copies the digits [argument 4, argument 5) to argument 0, inserting the separator byte (argument 1) between groups; argument 2
 // points at the group sizes and argument 3 counts the sizes left to step through. Returns the end of the output.
-GT_FUNCTION(0x08C5942Cu, func_08C5942C, Word, (Game &game, u32 output, u32 value, Ptr<s8> group, u32 groups_left, u32 source, u32 end)) {
+GT_FUNCTION(0x08C5942Cu, insert_digit_separators, Word, (Game &game, u32 output, u32 value, Ptr<s8> group, u32 groups_left, u32 source, u32 end)) {
     const s32 separator = static_cast<s8>(value);
     GT_FRAME(0x10u);
     const s32 size = *group;
     if (size < signed_of(end - source) && size > 0) {
         const u32 step = groups_left != 1u ? 1u : 0u;
-        const Ptr<Object_08C5942C_head_end> head_end = func_08C5942C(game, output, static_cast<u32>(separator), address_of(group[step]), groups_left - step, source, end - static_cast<u32>(size));
+        const Ptr<Object_08C5942C_head_end> head_end = insert_digit_separators(game, output, static_cast<u32>(separator), address_of(group[step]), groups_left - step, source, end - static_cast<u32>(size));
         output = head_end + 1u;
         const s32 tail_size = *group;
         head_end->f0 = static_cast<u32>(separator);
@@ -235,13 +235,13 @@ GT_FUNCTION(0x08C5A1C4u, Timepunct_destroy_and_free, Void, (Game &game, Ptr<Obje
 // Writes a number's text to argument 5: the integer digits [argument 6, argument 4) grouped by 0x08C5942C (grouping = argument 1,
 // count = argument 2, separator = argument 3), then the rest from argument 4. argument 7 points at the length, updated to the
 // length written; argument 4 = 0 means there is no rest.
-GT_FUNCTION(0x08C5B9A4u, func_08C5B9A4, Word,
+GT_FUNCTION(0x08C5B9A4u, write_grouped_number, Word,
             (Game &game, u32, u32 grouping, u32 grouping_count, u32 value, Ptr<u8> rest, u32 output, u32 digits, Ptr<Object_08C5B9A4_7> length)) {
     const s32 separator = static_cast<s8>(value);
     GT_FRAME(0x20u);
     u32 integer_length = rest - digits;
     if (rest == 0u) integer_length = length->f0;
-    const Ptr<Object_0880D054_2> grouped_end = func_08C5942C(game, output, static_cast<u32>(separator), grouping, grouping_count, digits, integer_length + digits);
+    const Ptr<Object_0880D054_2> grouped_end = insert_digit_separators(game, output, static_cast<u32>(separator), grouping, grouping_count, digits, integer_length + digits);
     Ptr<Object_0880D054_2> result = grouped_end;
     u32 written = grouped_end - output;
     if (rest != 0u) {

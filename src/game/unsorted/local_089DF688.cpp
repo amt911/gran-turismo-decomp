@@ -43,7 +43,7 @@ void path_property(Game &game, u32 visitor, Apply apply) {
     const u32 name = word(game, descriptor + 4u);
     put(game, descriptor, methods_08CCD990);
     release_path_string(game, name);
-    func_089ECF44(game, address_of(path), visitor, &text);
+    copy_string_2(game, address_of(path), visitor, &text);
     apply(address_of(path));
     release_path_string(game, path);
     release_path_string(game, text);
@@ -52,17 +52,17 @@ void path_property(Game &game, u32 visitor, Apply apply) {
 } // namespace
 
 // Path property of `self`: reads it through `visitor` and stores the path into the string at +0x134.
-GT_FUNCTION(0x089DF688u, func_089DF688, Void, (Game &game, Ptr<Object_089DF688> self, u32 visitor)) {
-    path_property(game, visitor, [&](u32 path) { String_assign(game, address_of(self->f134), path); });
+GT_FUNCTION(0x089DF688u, mImageShape_load_image_path, Void, (Game &game, Ptr<mImageShape> self, u32 visitor)) {
+    path_property(game, visitor, [&](u32 path) { String_assign(game, address_of(self->image_path), path); });
 }
 
 // Path property of `self`: reads it through `visitor` and stores the path into the string at +0x1A4.
-GT_FUNCTION(0x089E3D58u, func_089E3D58, Void, (Game &game, Ptr<Object_089E3D58> self, u32 visitor)) {
+GT_FUNCTION(0x089E3D58u, mImageFace_load_image_path, Void, (Game &game, Ptr<mImageFace> self, u32 visitor)) {
     path_property(game, visitor, [&](u32 path) { String_assign(game, address_of(self->f1A4), path); });
 }
 
 // Path property of `self`: reads it through `visitor` and hands the path to func_089F2F00.
-GT_FUNCTION(0x089F4CB4u, func_089F4CB4, Void, (Game &game, Ptr<Object_089F2F00> self, u32 visitor)) {
+GT_FUNCTION(0x089F4CB4u, mFrameImageFace_load_r_image_path, Void, (Game &game, Ptr<Object_089F2F00> self, u32 visitor)) {
     path_property(game, visitor, [&](u32 path) { func_089F2F00(game, self, path); });
 }
 

@@ -17,7 +17,7 @@ using namespace structured;
 // Forwards a0 and t1 to 0x08C7464C and returns a0.
 GT_FUNCTION(0x08B608A0u, Messages_do_get, Word, (Game &game, u32 value, u32, u32, u32, u32, u32 source)) {
     GT_FRAME(0x10u);
-    func_08C7464C(game, value, source);
+    share_counted_buffer_3(game, value, source);
     return value;
 }
 
@@ -60,18 +60,18 @@ GT_FUNCTION(0x08B60FA4u, Numpunct_destroy_and_free, Void, (Game &game, Ptr<Objec
 
 // When `first_count` is not zero, what 0x08B61484 answers for the first data on the stream of `self` is returned if it differs
 // from `first_count`; otherwise what it answers for the second data is added to the total.
-GT_FUNCTION(0x08B617E4u, func_08B617E4, Word, (Game &game, Ptr<Object_08B61528> self, Ptr<Object_0880D054_2> first_data, u32 first_count, Ptr<u8> second_data, u32 second_count)) {
+GT_FUNCTION(0x08B617E4u, write_two_buffers, Word, (Game &game, Ptr<Object_08B61528> self, Ptr<Object_0880D054_2> first_data, u32 first_count, Ptr<u8> second_data, u32 second_count)) {
     GT_FRAME(0x20u);
     u32 total = 0u;
     if (first_count != 0u) {
         const u32 stream = func_08B61664(game, pointer_cast<Object_08B61664>(self));
-        total = func_08B61484(game, stream, first_data, first_count);
+        total = write_all_bytes(game, stream, first_data, first_count);
         if (total != first_count) {
             return total;
         }
     }
     const u32 stream = func_08B61664(game, pointer_cast<Object_08B61664>(self));
-    total += func_08B61484(game, stream, second_data, second_count);
+    total += write_all_bytes(game, stream, second_data, second_count);
     return total;
 }
 

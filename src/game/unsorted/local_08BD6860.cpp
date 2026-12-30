@@ -12,7 +12,7 @@ using namespace structured;
 namespace {
 
 // Runs the bound method of the object once, holding its shared block (+0x2C) during the call; unless the byte at +0xE is set,
-// it then calls func_08AC05F4 and clears +8. The method is at +0x30 (a table offset when bit 0 of +0x34 is set), on +0x28.
+// it then calls clear_child_four_words and clears +8. The method is at +0x30 (a table offset when bit 0 of +0x34 is set), on +0x28.
 static u32 run_once(Game &game, u32 object) {
     u32 block;
     u32 result;
@@ -36,7 +36,7 @@ static u32 run_once(Game &game, u32 object) {
         call_address(game, method, {self, adjust, target});
         result = u8_at(game, object + 0xEu);
         if (result == 0u) {
-            result = func_08AC05F4(game, object);
+            result = clear_child_four_words(game, object);
             put(game, object + 8u, 0u);
         }
         if (block == 0u) return result;
@@ -53,12 +53,12 @@ static u32 run_once(Game &game, u32 object) {
 } // namespace
 
 // Runs the bound method of the object once (see run_once).
-GT_FUNCTION(0x08BD6860u, func_08BD6860, Word, (Game &game, Ptr<Object_088AFBA4> object)) {
+GT_FUNCTION(0x08BD6860u, run_bound_method_once, Word, (Game &game, Ptr<Object_088AFBA4> object)) {
     return run_once(game, object);
 }
 
 // Runs the bound method of the object once (see run_once).
-GT_FUNCTION(0x08BD6E64u, func_08BD6E64, Word, (Game &game, Ptr<Object_088AFBA4> object)) {
+GT_FUNCTION(0x08BD6E64u, run_bound_method_once_2, Word, (Game &game, Ptr<Object_088AFBA4> object)) {
     return run_once(game, object);
 }
 

@@ -337,18 +337,18 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 // ===== merged from draft batch 236 (mergedrafts.sh) =====
 // New batch main-236 (main-session draft, unverified): functions the gate could not reach with useful inputs, written by
 // hand from `tools.disasm` as structured C. Their synthetic input shapes are the batch's shapes file (to be merged into
-// config/synth_shapes.txt): a0 is an object for func_0893CBCC, a normal soft-double record for func_08B70F70, an empty
-// vector for the two fill-inserts and the stream object for func_08B28768.
-// `tools.frame_audit`: 0 wrong. `tools.literal_check`: 0 missing with three --allow entries (0x0FFFFFFF of func_08B70F70
+// config/synth_shapes.txt): a0 is an object for update_tilt_from_wheel_gaps, a normal soft-double record for add_unpacked_doubles, an empty
+// vector for the two fill-inserts and the stream object for compress_next_chunk.
+// `tools.frame_audit`: 0 wrong. `tools.literal_check`: 0 missing with three --allow entries (0x0FFFFFFF of add_unpacked_doubles
 // and 0x38E38E39 / 0xB6DB6DB7 of the two fill-inserts are built by a `lui` / `ori` pair whose destination register
-// differs, so the tool does not resolve them). `tools.sp_loads`: none. `tools.arg_reads`: one, func_08B27E80's `t1`, which
+// differs, so the tool does not resolve them). `tools.sp_loads`: none. `tools.arg_reads`: one, update_adler32's `t1`, which
 // the callee itself sets to 0xFFF0 in the branch delay slot before it first reads it.
 // Skipped, with the reason:
 //   0x089EB244: a container refresh that builds four shared-handle temporaries on the frame (constructors 08A76AA0 /
 //     08A76AAC, release 08A5B9EC / 08A5BAD8, list insert 08A85B1C) and asks a1 through three counters before it publishes
 //     them. Every block depends on the state left by the previous one, and a wrong temporary's release changes a heap
 //     object the cases never compare — not written without a route that reaches it.
-//   0x088C9C08: the sprite-batch builder (the sibling of func_088C8130, hot_batch_319) — read and understood, but its two
+//   0x088C9C08: the sprite-batch builder (the sibling of draw_end_faded_strip, hot_batch_319) — read and understood, but its two
 //     nested record loops (self[0x28] blocks x 2 passes x 20 records) cost 20 guest calls per record, so a synthetic case
 //     would take minutes; left for a route that reaches it.
 #include "decomp_registry.hpp"
@@ -380,18 +380,18 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 // 0x08C4C0A0 (a0 = vector, a1 = position, a2 = count, a3 = value): the same fill-insert for 112-byte elements
-// (0xB6DB6DB7 after an arithmetic >> 4, so element = 0x70). Detailed shape as func_08BF1298: room path (the value to the
-// frame temporary at +0xC, func_08C4AD04 constructing the last `count` elements past the end, the backwards element copy,
-// func_08C4B078 filling) or the tail path (func_08C4AE48, func_08C4B0D0, func_08C4B078), and the full path
-// (gt_libc_malloc allocation with throw_length_error(0x08CB4AFC) beyond 0x2492492, func_08C4B3C0 prefix and tail,
-// func_08C4B35C copies, func_08C498B4 destruction, gt_libc_free free). v0 = block + bytes on the full path, the last
+// (0xB6DB6DB7 after an arithmetic >> 4, so element = 0x70). Detailed shape as fill_insert_records_2: room path (the value to the
+// frame temporary at +0xC, copy_112_byte_records constructing the last `count` elements past the end, the backwards element copy,
+// fill_112_byte_record_range filling) or the tail path (fill_112_byte_records, copy_112_byte_records_2, fill_112_byte_record_range), and the full path
+// (gt_libc_malloc allocation with throw_length_error(0x08CB4AFC) beyond 0x2492492, copy_112_byte_records_3 prefix and tail,
+// fill_112_byte_records_2 copies, func_08C498B4 destruction, gt_libc_free free). v0 = block + bytes on the full path, the last
 // call's answer otherwise, and the caller's own v0 when count is 0.
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 // 0x08B70F70 (a0 = lhs, a1 = rhs, a2 = out): the soft-float double add over the library's records of 0x18 bytes
 // {class, sign, exponent, -, mantissa low at +0x10, mantissa high at +0x14}, where class 0 and 1 are the NaNs, 2 zero,
-// 3 normal and 4 infinity (func_08B72314's unpacking). v0 is a pointer: the NaN operand itself for a class below 2, the
+// 3 normal and 4 infinity (unpack_double's unpacking). v0 is a pointer: the NaN operand itself for a class below 2, the
 // infinity of either operand, the NaN record 0x08C966B0 when two infinities of different signs meet, the zero operand
 // unless both are zero (then `out` with class 2 and the sign the two share), and `out` for two normals. There the
 // exponents are compared: an absolute distance of 64 or more drops the smaller mantissa (the answer takes the larger
@@ -405,14 +405,14 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 // 0x08B28768 (a0 = self): one read step of the platform's binary stream reader. self[0x98] is cleared and, with the
-// pending flag self[0x56] set, the virtual self[0][8] runs and func_08B272A0(self). Then self[0x30] = the mode table
+// pending flag self[0x56] set, the virtual self[0][8] runs and reset_match_table(self). Then self[0x30] = the mode table
 // 0x08C93798[self[4]], s2 = self[0x88] (the buffer), end = s2 + self[0x8C], consumed = self[0x68], left = self[0x6C]. With
-// the pending flag still set the state self[8] selects a record read into the buffer: 1 needs 0xA bytes (func_08B28704
-// with self[0xC]), 2 needs 2 (func_08B27E00), 3 needs 8 (func_08B286BC), each advancing the buffer; a short buffer runs the
+// the pending flag still set the state self[8] selects a record read into the buffer: 1 needs 0xA bytes (write_gzip_header
+// with self[0xC]), 2 needs 2 (write_zlib_header), 3 needs 8 (write_tagged_trailer), each advancing the buffer; a short buffer runs the
 // virtual self[0][0xC] and answers 0. The credit loop (self[0x60], clamped to 0xFFFF, against `left`) stores the progress
-// in self[0x5C..0x7C], asks func_08B28524(self) and walks the buffer by each credit until `left` is used up, summing into
+// in self[0x5C..0x7C], asks compress_or_store_block(self) and walks the buffer by each credit until `left` is used up, summing into
 // self[0x70]; self[0x58] says whether a record was completed (self[0x57] and the credit test decide). A completed record
-// then runs func_08B27874(self, 0) and func_08B2797C(self), and the state 1 (gt_game_crc32) / 2 (func_08B27E80) answer is
+// then runs set_output_window(self, 0) and pad_to_byte_boundary(self), and the state 1 (gt_game_crc32) / 2 (update_adler32) answer is
 // stored at self[0xA0] / self[0x9C] and written big-endian into the buffer when self[0x58] is set (8 and 4 bytes, the
 // second block 4 bytes of self[0x70] / the first 4 are not). The virtual self[0][0xC] runs once more when a record was
 // written, then self[0x98] = 1, self[0x94] = the bytes written since self[0x88] and v0 = 1; the failure paths answer 0.
@@ -440,11 +440,11 @@ u32 call(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_list<u3
 // Not drafted: 0x08BB404C (a pool block list plus a vector push plus red-black tree rebalancing, read but not trusted)
 // and 0x08A8CE2C (holder/map/vector juggling across six exit paths); both left for a later session rather than guessed.
 //
-// The stream functions (func_08B5F7EC, func_08B5FE68) are the C++ library's getline / ignore on the engine's string and
+// The stream functions (func_08B5F7EC, ignore_until_delimiter) are the C++ library's getline / ignore on the engine's string and
 // stream classes: the sentry at 0x08C55FDC answers the byte at the frame, the streambuf at word(stream + word(vtable - 0xC) + 0x78)
 // keeps its read window at +8 / +0xC, its vtable slots 0x24 (read and advance) and 0x28 (fill and peek) answer a byte,
 // 0x08C54CFC ORs the state flags at +0x14 of the stream's base, 0x08C74B68 assigns/clears the string, 0x08C75AF8 appends
-// characters and 0x08C75840 grows its buffer. The string's representation (func_08C758FC, already decompiled) is a data
+// characters and 0x08C75840 grows its buffer. The string's representation (append_character_2, already decompiled) is a data
 // pointer in the string object with size at data - 0xC, capacity at data - 8, a flag at data - 4 and the terminator byte
 // read from 0x08CDBE28.
 #include "decomp_registry.hpp"
@@ -483,7 +483,7 @@ u32 call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_li
 
 // -------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_088871DC(a0 = collection, a1 = argument, a2 = iterator/source, a3 = key): walks the collection's items 0 .. count-1.
+// submit_accepted_items(a0 = collection, a1 = argument, a2 = iterator/source, a3 = key): walks the collection's items 0 .. count-1.
 // count = collection->vtable[0x24](collection); each item is asked as (out = {object @ +0x10, counted @ +0x14}) through
 // collection->vtable[0x28](&out, collection, index). With an object, source->vtable[0x18](source, index) gives an entry whose
 // virtual 0xC and 0x10 must both answer non-zero; then the key's own virtual 0x64 yields a value compared with the index
@@ -505,7 +505,7 @@ u32 call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_li
 
 // -------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08B5FE68(a0 = stream, a1 = count, a2 = delimiter): the C++ library's ignore(int n, int delim). A delimiter of -1
+// ignore_until_delimiter(a0 = stream, a1 = count, a2 = delimiter): the C++ library's ignore(int n, int delim). A delimiter of -1
 // is the other overload at 0x08B649D4 (its answer is the stream). Otherwise: gcount (stream + 4) = 0, the sentry not ok
 // answers the stream, and a count of 0 or less too. The scan keeps gcount and skips the streambuf's window in chunks of
 // min(count - gcount, available); a chunk under two bytes skips one byte itself and reads the next (the byte skipped is
@@ -516,7 +516,7 @@ u32 call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_li
 
 // -------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_088C9F48(this, a1): a graphics setup pass. Without its words +0xC, +0x10, +0x14, +0x18 or with a negative +0x1C / +0x20
+// draw_stage_sprites(this, a1): a graphics setup pass. Without its words +0xC, +0x10, +0x14, +0x18 or with a negative +0x1C / +0x20
 // it does nothing; otherwise 0x08AF6D14(this[0x18]) must answer non-zero and a fixed sequence of the graphics library runs
 // (0x08B5711C, 0x08B58874, 0x08B5877C with f12 = 0.05f, 0x08B54FB8, 0x08B58A74, 0x08B58AD0(1,1,1,1), 0x08B55AAC pairs,
 // 0x08B55B90, 0x08B584D0(0x400, 0x302, 0x303), 0x08B58874(2)). Each of the +0x28 stages at this + index*0x108 then runs
@@ -528,7 +528,7 @@ u32 call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initializer_li
 
 // -------------------------------------------------------------------------------------------------------------------------------------------------
 
-// func_08B6A500(x = f12) -> f0: the library arc sine (fdlibm's asinf; the coefficients at 0x08CB6320..0x08CB6344 are its
+// compute_arcsine_2(x = f12) -> f0: the library arc sine (fdlibm's asinf; the coefficients at 0x08CB6320..0x08CB6344 are its
 // pS5..pS0 and qS4..qS1). |x| > 1 answers the PSP's default NaN (the asm's (x - x) / (x - x)); |x| == 1 answers
 // x * pi/2 + x * -4.37e-8 (the split constant at 0x08CB6310 / 0x08CB6314). |x| <= 0x31FFFFFF answers huge + x > 1 -> x.
 // |x| < 0.5 answers x + x * (p/q) over t = x*x. Otherwise z = (1 - |x|)/2, p and q over z, s = sqrtf(z): |x| > 0.975
@@ -590,7 +590,7 @@ inline GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 address, std
 // The compared cases need a1 = a ramp object whose +0x218..+0x228 and +0x1E0 live in guest memory (shapes: a1 struct 576).
 
 // 0x08AE3158(self = a0, user = a1, column = a2, mode = a3, count = t0): takes the first node of the static list at
-// 0x08D4095C whose +8 is not negative, unlinks it, allocates a slot (mode 0: func_08AE69F4(0, self->+0x10) with the
+// 0x08D4095C whose +8 is not negative, unlinks it, allocates a slot (mode 0: acquire_free_slot(0, self->+0x10) with the
 // scale at 0x08CDE620 / count; mode 1: the same with 500000.0 / count; other modes only relink the node at the end of
 // the list), fills the record up to +0x6C from self and the 0x08CDFC70.. tables, and links it in front of self +0x14
 // (bit 1 of self->+0xC set). A missing node or a failed allocation returns 0 (the debug log at word(0x08CDFB3C)

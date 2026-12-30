@@ -52,7 +52,7 @@ using namespace st_089AD2F8;
 
 // Pushes a clip box (x, y, w, h floats) on the object's stack (top index +0x5C, boxes +0x58), intersected with the
 // previous one, and applies it through virtual +0x144 when it is not empty.
-GT_FUNCTION(0x089AD2F8u, func_089AD2F8, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Vector4> box)) {
+GT_FUNCTION(0x089AD2F8u, push_clip_box, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Vector4> box)) {
     GT_FRAME(0x20u);
     if (func_089A8EA8(game, object) == 0u) return;
     u32 top_index = bits(object->f18.f44) + 1u;
@@ -148,11 +148,11 @@ GT_FUNCTION(0x089C0450u, mMovieFace_audio_track, Void, (Game &game, u32 out, u32
 // pointed to by 0x08CF68E8. v0 ends as 0x08CF0000.
 GT_FUNCTION(0x089C4590u, mRenderContextPSP_construct, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089771F4> a1)) {
     GT_FRAME(0x10u);
-    func_089B0EAC(game, pointer_cast<Object_089A8CA8>(self), a1);
+    mRenderContext_construct(game, pointer_cast<Object_089A8CA8>(self), a1);
     self->f0 = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
     self->f178.f8 = 0xFFFFFFFFu;
     self->f178.fC = 2u;
-    func_08AFB4B4(game, self + 0x188u);
+    Class_08CD77F0_construct(game, self + 0x188u);
     put(game, self + 0x25Cu, 0u);
     const float first_whole = static_cast<float>(gt::trunc_word(g_08CDE760));
     const float second_whole = static_cast<float>(gt::trunc_word(g_08CDE764));

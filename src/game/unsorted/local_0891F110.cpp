@@ -44,7 +44,7 @@ void put_matrix(Runtime &rt, u32 at, float x, float y, float z) {
 // them to +0x21C..+0x234 and rebuilds the entity's transform at +0x10 from the referenced node's own two vectors. When the
 // index does not resolve, the transform row at +0x1E4 is cleared instead. Both exits leave v0 = entity + 0x1E4 (the row
 // the asm loads into v0 before the stores) and, on the node path, v1 = the row at +0x50 it copied there.
-GT_FUNCTION(0x0891F110u, func_0891F110, Word, (Game &game, Ptr<Object_0891C578> self, Ptr<Object_08865F04_2> owner, Ptr<Object_0891F110_2> source, s32 index)) {
+GT_FUNCTION(0x0891F110u, Class_08CC5CC0_update_vehicle_relative_transform, Word, (Game &game, Ptr<Object_0891C578> self, Ptr<Object_08865F04_2> owner, Ptr<Object_0891F110_2> source, s32 index)) {
     GT_FRAME(0x140u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -62,12 +62,12 @@ GT_FUNCTION(0x0891F110u, func_0891F110, Word, (Game &game, Ptr<Object_0891C578> 
 
     const s32 steps = static_cast<s32>(source->fC);
     self->f238 += static_cast<float>(steps);
-    func_08B28DE4(game, pointer_cast<Object_08B28DE4>(row_a), -10.0f, 2.0f);
-    func_08B28DE4(game, pointer_cast<Object_08B28DE4>(row_b), 180.0f, 2.0f);
-    func_08B28DE4(game, pointer_cast<Object_08B28DE4>(row_c), 4.0f, 1.0f);
-    func_08B28F50(game, row_a, blend, 3.0f);
-    func_08B28F50(game, row_b, blend, 2.0f);
-    func_08B28F50(game, row_c, blend, 2.0f);
+    add_scaled_difference(game, pointer_cast<Object_08B28DE4>(row_a), -10.0f, 2.0f);
+    add_scaled_difference(game, pointer_cast<Object_08B28DE4>(row_b), 180.0f, 2.0f);
+    add_scaled_difference(game, pointer_cast<Object_08B28DE4>(row_c), 4.0f, 1.0f);
+    step_damped_motion(game, row_a, blend, 3.0f);
+    step_damped_motion(game, row_b, blend, 2.0f);
+    step_damped_motion(game, row_c, blend, 2.0f);
 
     // The phase: 0 starts at the bottom (a factor of the 180-unit ramp), 1 and 2 sit on one table row each, 3 hands over to
     // the node's own state (0x089281E4) or sits on the last row.
@@ -112,11 +112,11 @@ GT_FUNCTION(0x0891F110u, func_0891F110, Word, (Game &game, Ptr<Object_0891C578> 
         }
         const Ptr<Object_0891FC34_3> node = self->f1E0;
         if (node->f1FBC == 0u && node->f1FBD == 0u) {
-            func_089281E4(game, node, 0u);
+            set_mode_and_apply(game, node, 0u);
             self->f23C += 1u;
             self->f240 = 0u;
         } else if (420.0f <= self->f238) {
-            func_089281E4(game, node, 3u);
+            set_mode_and_apply(game, node, 3u);
             self->f23C += 1u;
             self->f240 = 0u;
             previous = 3u;
@@ -131,7 +131,7 @@ GT_FUNCTION(0x0891F110u, func_0891F110, Word, (Game &game, Ptr<Object_0891C578> 
 
     // The blend of the two 28-byte table rows, then the seven results into the entity.
     const Ptr<Object_0891C7C4_2> table = pointer_cast<Object_0891C7C4_2>(&g_08CF27B4);
-    func_0891C7C4(game, frame.at(0x20), self, table + previous * 28u, table + current * 28u, factor);
+    interpolate_seven_floats(game, frame.at(0x20), self, table + previous * 28u, table + current * 28u, factor);
     self->f21C = float_at(game, frame.at(0x20));
     self->f220 = float_at(game, frame.at(0x24));
     self->f224 = float_at(game, frame.at(0x28));
@@ -143,8 +143,8 @@ GT_FUNCTION(0x0891F110u, func_0891F110, Word, (Game &game, Ptr<Object_0891C578> 
     func_08B4E648(game, frame.at(0x40));
     func_08B4E648(game, frame.at(0x80));
 
-    if (index >= 0 && func_088DC90C(game, owner, static_cast<u32>(index)) == 1u) {
-        const u32 node = func_088DCD90(game, owner, static_cast<u32>(index));
+    if (index >= 0 && get_entry_type(game, owner, static_cast<u32>(index)) == 1u) {
+        const u32 node = get_entry_vehicle_2(game, owner, static_cast<u32>(index));
         if (node != 0u) {
             // The node's two vectors: +0 is the translation row, +0x10 the three angles. a1 is handed on as the index the
             // two resolutions above were given (neither callee writes it).
@@ -162,11 +162,11 @@ GT_FUNCTION(0x0891F110u, func_0891F110, Word, (Game &game, Ptr<Object_0891C578> 
 
             put_matrix(game, frame.at(0xC0), local_0, local_4, local_8);
             func_08B4E9D4(game, frame.at(0x40), frame.at(0xC0));
-            func_08B4F3B0(game, frame.at(0x40), local_14);
-            func_08B4F2E4(game, frame.at(0x40), local_10);
-            func_08B4F47C(game, frame.at(0x40), -local_18);
-            func_08B4F3B0(game, frame.at(0x80), self->f22C * radians);
-            func_08B4F2E4(game, frame.at(0x80), self->f228 * radians);
+            rotate_about_y(game, frame.at(0x40), local_14);
+            rotate_about_x(game, frame.at(0x40), local_10);
+            rotate_about_z(game, frame.at(0x40), -local_18);
+            rotate_about_y(game, frame.at(0x80), self->f22C * radians);
+            rotate_about_x(game, frame.at(0x80), self->f228 * radians);
             put_matrix(game, frame.at(0xC0), self->f21C, self->f220, self->f224);
             func_08B4E9D4(game, frame.at(0x80), frame.at(0xC0));
             func_08B4E9D4(game, self + 0x10u, frame.at(0x40));

@@ -14,7 +14,7 @@ using namespace structured;
 namespace {
 
 // Applies the constant-mode setup selected by the global mode word at 0x08C96698 to `input`, returning the base result or the
-// value from func_08B71EC8.
+// value from double_to_float.
 float apply_constant_mode(Game &game, float input) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
@@ -26,13 +26,13 @@ float apply_constant_mode(Game &game, float input) {
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_20, 0x20u);
-    const float base = func_08B6B238(game, input);
+    const float base = compute_base10_log(game, input);
     const u32 mode = g_08C96698;
     if (mode == 0xFFFFFFFFu) return base;
     if (func_08B6ECB0(game, input) != 0u || !(input <= 0.0f)) return base;
     local_4 = text_08CB5E6C;
     local_20 = 0u;
-    const u64 value = func_08B70F28(game, input);
+    const u64 value = float_to_double(game, input);
     const u32 low = static_cast<u32>(value);
     const u32 high = static_cast<u32>(value >> 32);
     local_8 = low;
@@ -55,18 +55,18 @@ float apply_constant_mode(Game &game, float input) {
         if (mode == 2u) code = 0x22u;
     }
     if (code == 0u && func_08B6E524(game) == 0u) code = 0x21u;
-    if (code != 0u) put(game, func_08B77D40(game), code);
+    if (code != 0u) put(game, get_thread_record(game), code);
     if (local_20 != 0u) {
-        const u32 sink = func_08B77D40(game);
+        const u32 sink = get_thread_record(game);
         put(game, sink, local_20);
     }
-    return func_08B71EC8(game, local_18, local_1C);
+    return double_to_float(game, local_18, local_1C);
 }
 
 } // namespace
 
 // Sets the constant mode for the float `input` via apply_constant_mode and returns the resulting float.
-GT_FUNCTION(0x08B6759Cu, func_08B6759C, Float, (Game &game, float input)) {
+GT_FUNCTION(0x08B6759Cu, apply_constant_mode_2, Float, (Game &game, float input)) {
     return apply_constant_mode(game, input);
 }
 

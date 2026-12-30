@@ -13,7 +13,7 @@ using namespace structured;
 
 // File buffer open(buffer = a0, name = a1, mode = a2): returns the buffer, or 0 when already open, when the open fails or
 // when the seek to the end asked by mode bit 1 fails (the file is then closed again).
-GT_FUNCTION(0x08C7835Cu, func_08C7835C, Word, (Game &game, Ptr<Object_08C53F94> buffer, u32 name, u32 mode)) {
+GT_FUNCTION(0x08C7835Cu, open_file_buffer, Word, (Game &game, Ptr<Object_08C53F94> buffer, u32 name, u32 mode)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32[8], local_20, 0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {31u, 0x50u}});
@@ -21,11 +21,11 @@ GT_FUNCTION(0x08C7835Cu, func_08C7835C, Word, (Game &game, Ptr<Object_08C53F94> 
     if (func_08B61534(game, pointer_cast<u32>(file)) != 0u) {
         return 0u;
     }
-    func_08B615E0(game, file, name, mode);
+    open_stream_into_slot(game, file, name, mode);
     if (func_08B61534(game, pointer_cast<u32>(file)) == 0u) {
         return 0u;
     }
-    func_08C76AA4(game, buffer);
+    get_or_allocate_buffer(game, buffer);
     const u32 start = buffer->f78;
     u32 area[6];
     for (u32 i = 0u; i < 6u; ++i) area[i] = buffer->f30[i];
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08C7835Cu, func_08C7835C, Word, (Game &game, Ptr<Object_08C53F94> 
         const u32 position = fields[0];
         const u32 state = fields[1];
         if (position == 0xFFFFFFFFu && state == 0xFFFFFFFFu) {
-            func_08C78130(game, pointer_cast<Object_08C76AFC>(buffer));
+            close_file_stream(game, pointer_cast<Object_08C76AFC>(buffer));
             return 0u;
         }
     }

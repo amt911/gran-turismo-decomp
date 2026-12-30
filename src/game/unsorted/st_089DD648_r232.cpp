@@ -47,13 +47,13 @@ using namespace st_089DD648_r232;
 
 // Applies the one-shot events of `self` (flags +0x1B8/+0x1BC, bit fields of +0x140) to `target` and runs the draw
 // passes (virtual calls 0x108/0x10C/0x110/0x114); ends with 0x089A8C0C(target, f12 = scale) unless the item list is tiny.
-GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<mImageShape> self, Ptr<Object_08809BB0_1> target)) {
+GT_FUNCTION(0x089DD648u, mImageShape_draw, Word, (Game &game, Ptr<mImageShape> self, Ptr<Object_08809BB0_1> target)) {
     float scale = 0.0f;
     {
         GT_FRAME(0x30u);
         if (take_flag_r232(game, self + 0x1B8u) == 1u) {
             gt_libc_page_heap_heap_lock(game, &g_08CF5428);
-            func_089AB194(game, target, address_of(self->f138), self + 0x13Cu);
+            replace_holder_deferring_release(game, target, address_of(self->f138), self + 0x13Cu);
             gt_libc_page_heap_heap_unlock(game, &g_08CF5428);
         }
         const u32 second = take_flag_r232(game, self + 0x1BCu);
@@ -92,25 +92,25 @@ GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<mImageShape> self
             const s32 size = signed_of(range->f8 - first) >> 3;
             if (count == size) exact = first;
         }
-        scale = func_089A8BF4(game, target);
+        scale = mRenderContext_get_opacity(game, target);
         flags = word(game, self + 0x140u);
         if ((flags & 0x10u) != 0u) {
-            func_089A8C0C(game, target, scale * scale);
+            mRenderContext_set_opacity(game, target, scale * scale);
             call_virtual(game, target, 0x108u, {target, self + 0x170u});
             if (exact != 0u) {
                 target->f118 = 1u;
                 target->f11C = self->f138;
             }
-            const float offset_x = self->f1B0;
-            const float offset_y = self->f1B4;
+            const float offset_x = self->shadow_dx;
+            const float offset_y = self->shadow_dy;
             call_virtual(game, target, 0x110u, {target, 0u});
             const u32 holder = func_089A8B20(game, target);
-            func_089C3DA8(game, holder, offset_x, offset_y);
+            translate_matrix(game, holder, offset_x, offset_y);
             call_virtual(game, target, 0x10Cu, {target, item_a, static_cast<u32>(count), begin, exact, 0u});
             const u32 holder2 = func_089A8B20(game, target);
-            func_089C3DA8(game, holder2, -offset_x, -offset_y);
+            translate_matrix(game, holder2, -offset_x, -offset_y);
             call_virtual(game, target, 0x114u, {target});
-            if (exact != 0u) func_089A8C24(game, target);
+            if (exact != 0u) clear_state_fields(game, target);
             flags = word(game, self + 0x140u);
         }
         const u32 range = self + bit_field(flags, 9u, 1u) * 12u + 0x110u;
@@ -140,10 +140,10 @@ GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<mImageShape> self
             call_virtual(game, target, 0x10Cu, {target, g_08C8CC1C, static_cast<u32>(count), begin, 0u, 0u});
         }
         call_virtual(game, target, 0x114u, {target});
-        if (exact != 0u) func_089A8C24(game, target);
+        if (exact != 0u) clear_state_fields(game, target);
     }
     // The original's closing jump, made as a call because the scale goes in f12.
-    return func_089A8C0C(game, target, scale);
+    return mRenderContext_set_opacity(game, target, scale);
 }
 
 // Stores the float pair (f12, f13) at offset 8 and 12 of entry `index` (a1) in the array at a0 + 0x1E0, then tail-jumps
@@ -151,7 +151,7 @@ GT_FUNCTION(0x089DD648u, func_089DD648, Word, (Game &game, Ptr<mImageShape> self
 GT_FUNCTION(0x089E0428u, func_089E0428, Void, (Game &game, Ptr<mImageFace> base, u32 index, float low, float high)) {
     base->f1E8[index].f4 = high;
     base->f1E8[index].f0 = low;
-    func_089E00E4(game, base);
+    update_boxes_match_flag(game, base);
 }
 
 // Returns the object that 0x08C0919C gives for a0; when its field at +0x14 is zero, goes on into 0x08A08EF8(a0), v0 still the object.
@@ -166,7 +166,7 @@ GT_FUNCTION(0x089E2EE4u, mImageFace_property_map, Word, (Game &game, Ptr<Object_
 
 // Takes over up to `count` entries of `self`, walking its indices upwards from the current one (wrapping when flag 2 of +0x150
 // is set), then hands the entry reached to 0x089E7C4C. Returns 1 when it did, 0 when the walk ran out.
-GT_FUNCTION(0x089E7F74u, func_089E7F74, Word, (Game &game, Ptr<mIconBox> self, s32 remaining)) {
+GT_FUNCTION(0x089E7F74u, move_selection_right, Word, (Game &game, Ptr<mIconBox> self, s32 remaining)) {
     GT_FRAME(0x20u);
     s32 index = signed_of(func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)));
     const u32 span = func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self));
@@ -174,8 +174,8 @@ GT_FUNCTION(0x089E7F74u, func_089E7F74, Word, (Game &game, Ptr<mIconBox> self, s
         index += 1;
         if (index == signed_of(self->f154)) index = (self->f150 & 2u) != 0u ? 0 : -1;
         if (index < 0) continue;
-        const u32 entry = func_089E4DE0(game, self, static_cast<u32>(index), span);
-        if (func_089E6C80(game, pointer_cast<Object_089699D8>(self), entry) == 0u && func_089E7520(game, pointer_cast<Object_089699D8>(self), entry) != 0u) {
+        const u32 entry = get_cell_index(game, self, static_cast<u32>(index), span);
+        if (has_item_flag_bit20(game, pointer_cast<Object_089699D8>(self), entry) == 0u && has_item_flag_bit17(game, pointer_cast<Object_089699D8>(self), entry) != 0u) {
             remaining -= 1;
             if (func_089E4EA0(game, pointer_cast<Object_089E4EA0>(self)) == static_cast<u32>(index)) index = -1;
         }
@@ -183,8 +183,8 @@ GT_FUNCTION(0x089E7F74u, func_089E7F74, Word, (Game &game, Ptr<mIconBox> self, s
     if (index < 0) {
         return 0u;
     }
-    const u32 entry = func_089E4DE0(game, self, static_cast<u32>(index), span);
-    func_089E7C4C(game, pointer_cast<Object_089699D8>(self), entry);
+    const u32 entry = get_cell_index(game, self, static_cast<u32>(index), span);
+    mIconBox_set_focus_index(game, pointer_cast<Object_089699D8>(self), entry);
     return 1u;
 }
 

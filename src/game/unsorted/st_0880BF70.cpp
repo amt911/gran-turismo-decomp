@@ -55,7 +55,7 @@ using namespace st_0880BF70;
 
 // Syncs the object (argument 0) with the wanted state (argument 1): writes the fields that differ from its current
 // state (+0x1C) through the setters, then keeps previous and new state. Returns 0 if the flag +0x18 is set, else 1.
-GT_FUNCTION(0x088955D4u, func_088955D4, Word, (Game &game, Ptr<Object_08894B70> object, Ptr<Object_088955D4_1> wanted)) {
+GT_FUNCTION(0x088955D4u, write_input_state, Word, (Game &game, Ptr<Object_08894B70> object, Ptr<Object_088955D4_1> wanted)) {
     GT_FRAME(0x40u);
     // The counted bytes at +0x16 of the stack copy run past it into the saved registers and ra (up to 127 entries) and
     // reach the setters, so the frame holds them where the original spills them.
@@ -65,7 +65,7 @@ GT_FUNCTION(0x088955D4u, func_088955D4, Word, (Game &game, Ptr<Object_08894B70> 
     }
     const Ptr<Object_08894E24_sub> state = object->f1C;
     const u32 current = frame.at(0u);
-    func_0892B4B0(game, current, state);
+    copy_input_state(game, current, state);
 
     const s32 input = state->f4;
     state->f40 = static_cast<u32>(input);
@@ -110,8 +110,8 @@ GT_FUNCTION(0x088955D4u, func_088955D4, Word, (Game &game, Ptr<Object_08894B70> 
 
     if (object->f8 == 0u || changes != 0u) {
         const s32 pending = signed_of(object->f24);
-        if (pending > 0) func_08894B70(game, object, static_cast<u32>(pending));
-        func_08894B70(game, object, changes + 1u);
+        if (pending > 0) write_gamma_coded_number(game, object, static_cast<u32>(pending));
+        write_gamma_coded_number(game, object, changes + 1u);
 
         // Each setter takes (object, current value, wanted value).
         const auto set_byte = [&](u32 bit, u32 offset) {
@@ -142,7 +142,7 @@ GT_FUNCTION(0x088955D4u, func_088955D4, Word, (Game &game, Ptr<Object_08894B70> 
         set_signed(0x400u, 0x13u);
         if ((changes & 0x4000u) != 0u) {
             const s32 count = wanted->f3;
-            func_08894B70(game, object, static_cast<u32>(count + 1));
+            write_gamma_coded_number(game, object, static_cast<u32>(count + 1));
             for (s32 i = 0; i < count; ++i) {
                 const u32 offset = 0x16u + static_cast<u32>(i);
                 func_08BABCA0(game, object, static_cast<u32>(s8_at(game, current + offset)), static_cast<u32>(s8(wanted->f0[offset])));
@@ -157,13 +157,13 @@ GT_FUNCTION(0x088955D4u, func_088955D4, Word, (Game &game, Ptr<Object_08894B70> 
     object->f24 += 1u;
 
     const Ptr<Object_08894E24_sub> history = object->f1C;
-    func_0892B4B0(game, history + 0x20u, history);
-    func_0892B4B0(game, history, wanted);
+    copy_input_state(game, history + 0x20u, history);
+    copy_input_state(game, history, wanted);
     const Ptr<u8> end = object->f28.f4;
     const Ptr<u8> begin = object->f28.f0;
     if (end - begin + 0x41u >= object->f4) {
         object->f10 = object->f8;
-        func_08894EC4(game, object);
+        write_header_once(game, object);
     }
     return 1u;
 }

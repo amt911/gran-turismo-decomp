@@ -23,7 +23,7 @@ using namespace st_088E1C04;
 
 // Calls the virtual +0x1C of the object at *a0 with (object, a1), then tail-calls the virtual +0x1C of the helper at
 // a0+4 (if any) with (helper, a1, a2); v0 is the helper (zero when absent).
-GT_FUNCTION(0x088E43D0u, func_088E43D0, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 first, u32 second)) {
+GT_FUNCTION(0x088E43D0u, forward_to_both_objects, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 first, u32 second)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     const Ptr<Object_088EB410> object = self->f0;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x088E4704u, func_088E4704, Void, (Game &game, Ptr<Object_088DE24C_2
 
 // True when the virtual +0x38 of the object the holder a0 points at answers non-zero and the object's bytes +0x525 and
 // +0x526 are both non-zero.
-GT_FUNCTION(0x088E4AA8u, func_088E4AA8, Word, (Game &game, Ptr<Object_088DE24C_2> holder)) {
+GT_FUNCTION(0x088E4AA8u, is_query_true_and_both_flagged, Word, (Game &game, Ptr<Object_088DE24C_2> holder)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<Object_088EB410> object = holder->f0;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x088E4AA8u, func_088E4AA8, Word, (Game &game, Ptr<Object_088DE24C_2
 
 // Stores the five arguments into the words +0xB0..+0xC0 of the object the holder points at (re-reading the pointer per store);
 // the result is the object pointer.
-GT_FUNCTION(0x088E4B08u, func_088E4B08, Void, (Game &game, Ptr<Object_088DE24C_2> holder, u32 first, u32 second, u32 third, Ptr<Object_08865F04_2> fourth, Ptr<Object_08862C90> fifth)) {
+GT_FUNCTION(0x088E4B08u, set_callbacks_and_contexts, Void, (Game &game, Ptr<Object_088DE24C_2> holder, u32 first, u32 second, u32 third, Ptr<Object_08865F04_2> fourth, Ptr<Object_08862C90> fifth)) {
     holder->f0->f28[3u].f10 = first;
     holder->f0->f28[3u].f14 = second;
     holder->f0->f28[3u].f18 = third;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x088E4B08u, func_088E4B08, Void, (Game &game, Ptr<Object_088DE24C_2
 
 // Under the lock at owner+0x1C8, copies the record at owner+0x178 (halfwords at +0/+2, words at +8/+0xC, sixteen words
 // from +0x10) to a1, a2, a3 and t0; v0 = (word(a1) + 1) != 0.
-GT_FUNCTION(0x088E4DFCu, func_088E4DFC, Void, (Game &game, Ptr<Object_088DE24C_2> holder, Ptr<u32> first_out, Ptr<Object_088E4DFC_2> pair_out, Ptr<u32> half_out, Ptr<u32> words_out)) {
+GT_FUNCTION(0x088E4DFCu, copy_best_record, Void, (Game &game, Ptr<Object_088DE24C_2> holder, Ptr<u32> first_out, Ptr<Object_088E4DFC_2> pair_out, Ptr<u32> half_out, Ptr<u32> words_out)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088EB410> object = holder->f0;
     gt_libc_page_heap_heap_lock(game, object + 0x1C8u);

@@ -12,8 +12,8 @@ using namespace structured;
 
 namespace {
 
-// Copies the three-word vector at `offset` of the two sub-objects of `self` (+8 and +0xC) to the stack, passes each to func_08B4A5E8
-// with the factor at +0x10 or +0x14 of `self`, combines them with func_08B4AA34 and hands the result to func_08BADADC with a slot holding `out`.
+// Copies the three-word vector at `offset` of the two sub-objects of `self` (+8 and +0xC) to the stack, passes each to scale_vector3
+// with the factor at +0x10 or +0x14 of `self`, combines them with add_vector3 and hands the result to store_three_words with a slot holding `out`.
 u32 vector_pair_op(Game &game, u32 self, u32 out, u32 offset) {
     GT_FRAME(0x60u);
     const u32 first_copy = frame.at(0x0Cu);
@@ -25,12 +25,12 @@ u32 vector_pair_op(Game &game, u32 self, u32 out, u32 offset) {
     const float first_factor = float_at(game, self + 0x10u);
     const float second_factor = float_at(game, self + 0x14u);
     for (u32 k = 0u; k < 12u; k += 4u) put(game, first_copy + k, word(game, first + k));
-    func_08B4A5E8(game, first_copy, first_factor);
+    scale_vector3(game, first_copy, first_factor);
     for (u32 k = 0u; k < 12u; k += 4u) put(game, second_copy + k, word(game, second + k));
-    func_08B4A5E8(game, second_copy, second_factor);
+    scale_vector3(game, second_copy, second_factor);
     for (u32 k = 0u; k < 12u; k += 4u) put(game, combined + k, word(game, first_copy + k));
-    func_08B4AA34(game, combined, combined, second_copy);
-    return func_08BADADC(game, frame.at(0x30u), combined);
+    add_vector3(game, combined, combined, second_copy);
+    return store_three_words(game, frame.at(0x30u), combined);
 }
 
 } // namespace

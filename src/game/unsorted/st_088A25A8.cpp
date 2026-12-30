@@ -16,11 +16,11 @@ using namespace structured;
 
 // Writes to out (argument 3) a capped, speed-scaled 3D direction from the second point to the first point scaled by the
 // projection ratio; the third component is the negated float at object+0x44. Arguments: object, first, second, out.
-GT_FUNCTION(0x088ACA78u, func_088ACA78, Void, (Game &game, Ptr<Object_088AB42C> object, Ptr<Object_088AB868_2> first, Ptr<Object_088ACA78_2> second, Ptr<Vector3> out)) {
+GT_FUNCTION(0x088ACA78u, compute_capped_projection_direction, Void, (Game &game, Ptr<Object_088AB42C> object, Ptr<Object_088AB868_2> first, Ptr<Object_088ACA78_2> second, Ptr<Vector3> out)) {
     GT_FRAME(0x30u);
     const float length_squared = func_08B4A708(game, first);
     float ratio = 0.0f;
-    if (length_squared != 0.0f) ratio = func_08B4ABCC(game, pointer_cast<Object_08B4ABCC>(second), pointer_cast<Object_08B4ABCC_1>(first)) / length_squared;
+    if (length_squared != 0.0f) ratio = dot_vector2(game, pointer_cast<Object_08B4ABCC>(second), pointer_cast<Object_08B4ABCC_1>(first)) / length_squared;
     const float scaled_y = ratio * first->f4;
     const float scaled_x = ratio * first->f0;
     const float dy = scaled_y - second->f4;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x088ACA78u, func_088ACA78, Void, (Game &game, Ptr<Object_088AB42C> 
 // the record at +0x3D0 of self (0x08B4AD90, 0x08B4AC30, 0x08B4AC0C), measures the record at +0x3CC of self with
 // 0x08B4ABCC and adds its +0x29C; when that total is above zero, runs 0x08B4A560 on the -0.5 scaled total and
 // applies it to both vectors.
-GT_FUNCTION(0x088ACBA0u, func_088ACBA0, Void, (Game &game, Ptr<Object_088AB42C> self, Ptr<Vector4> first_argument, Ptr<Vector4> vector_a, Ptr<Object_088AB42C> vector_b)) {
+GT_FUNCTION(0x088ACBA0u, push_apart_along_normal, Void, (Game &game, Ptr<Object_088AB42C> self, Ptr<Vector4> first_argument, Ptr<Vector4> vector_a, Ptr<Object_088AB42C> vector_b)) {
     GT_FRAME(0x50u);
     GT_LOCAL(float[2], local_0, 0u);
     GT_LOCAL(float[2], local_8, 8u);
@@ -57,27 +57,27 @@ GT_FUNCTION(0x088ACBA0u, func_088ACBA0, Void, (Game &game, Ptr<Object_088AB42C> 
     GT_LOCAL(Object_088AB868, local_20, 0x20u);
     GT_LOCAL(float[2], local_28, 0x28u);
     const u32 index = self->f3D0;
-    func_08B4AD90(game, &local_20, vector_a, vector_b + index * 0x28u + 0x284u);
+    multiply_matrix2_by_vector_copy(game, &local_20, vector_a, vector_b + index * 0x28u + 0x284u);
     local_0[0] = vector_b->f4.f4;
     local_0[1] = vector_b->f4.f8;
-    func_08B4AC30(game, &local_0[0], &local_0[0], address_of(self->f4.f4));
+    subtract_vector2(game, &local_0[0], &local_0[0], address_of(self->f4.f4));
     local_8[0] = local_0[0];
     local_8[1] = local_0[1];
-    func_08B4AC0C(game, &local_8[0], &local_8[0], pointer_cast<float>(&local_20));
+    add_vector2(game, &local_8[0], &local_8[0], pointer_cast<float>(&local_20));
     const u32 other = self->f3CC;
     local_10.f4 = local_8[1];
     local_10.f0 = local_8[0];
-    func_08B4AD90(game, &local_18, first_argument, self + other * 0x28u + 0x294u);
-    const float measured = func_08B4ABCC(game, pointer_cast<Object_08B4ABCC>(&local_18), &local_10);
+    multiply_matrix2_by_vector_copy(game, &local_18, first_argument, self + other * 0x28u + 0x294u);
+    const float measured = dot_vector2(game, pointer_cast<Object_08B4ABCC>(&local_18), &local_10);
     const u32 other_index = self->f3CC;
     const float total = measured + float_at(game, self + other_index * 0x28u + 0x29Cu);
     const float scale = -total * 0.5f;
     if (total <= 0.0f) return;  // NaN goes on
     local_28[0] = float_of(local_18.f0);
     local_28[1] = float_of(local_18.f4);
-    func_08B4A560(game, &local_28[0], scale);
-    func_08B4AC0C(game, address_of(vector_b->f4.f4), address_of(vector_b->f4.f4), &local_28[0]);
-    func_08B4AC30(game, address_of(self->f4.f4), address_of(self->f4.f4), &local_28[0]);
+    scale_vector2(game, &local_28[0], scale);
+    add_vector2(game, address_of(vector_b->f4.f4), address_of(vector_b->f4.f4), &local_28[0]);
+    subtract_vector2(game, address_of(self->f4.f4), address_of(self->f4.f4), &local_28[0]);
 }
 
 } // namespace gt::game

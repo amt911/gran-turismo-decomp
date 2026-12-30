@@ -62,7 +62,7 @@ using namespace st_08B931BC_r2235;
 
 // Makes a 0x2C-byte bound-call object (vtable 0x08CCE4F8) holding the three pairs of words `first`, `second` and `third`, wraps
 // it in a counted pointer and hands that to 0x08A7C5C8 for `out`.
-GT_FUNCTION(0x08BF3EA4u, func_08BF3EA4, Word, (Game &game, u32 out, u32 text, Ptr<Object_08BF3EA4_2> first, Ptr<Object_08BF3EA4_3> second, Ptr<Object_08BF3EA4_4> third)) {
+GT_FUNCTION(0x08BF3EA4u, register_three_method_property, Word, (Game &game, u32 out, u32 text, Ptr<Object_08BF3EA4_2> first, Ptr<Object_08BF3EA4_3> second, Ptr<Object_08BF3EA4_4> third)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A7C5C8_1, local_4, 4u);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08BF3EA4u, func_08BF3EA4, Word, (Game &game, u32 out, u32 text, Pt
     const u32 third_high = third->f4;
     Symbol_from_text(game, record, text);
     const Ptr<Object_08BF3AF8> object = allocate_memory(game, 0x2Cu, 4u);
-    func_08A98220(game, address_of(object->f0), record);
+    Class_08CD4730_construct(game, address_of(object->f0), record);
     object->f0 = methods_08CCE4F8;
     object->f18 = first_high;
     object->f14 = first_low;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08BF3EA4u, func_08BF3EA4, Word, (Game &game, u32 out, u32 text, Pt
     Symbol_release(game, record);
     local_0 = object;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), &local_4);
+    call_method_with_resolved_value(game, word(game, frame.at(0x10u)), &local_4);
     return gt_core_holder_destroy(game, &local_4.f0);
 }
 

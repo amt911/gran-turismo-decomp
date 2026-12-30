@@ -39,7 +39,7 @@ GT_FUNCTION(0x08844238u, mRaceBuildParameter_construct, Void, (Game &game, Ptr<m
     }
     self->f0 = methods_08CBD898;
     const Ptr<Object_088D43A8> member = static_cast<u32>(operator_new(game, 0x88u));
-    func_088D441C(game, member);
+    reset_records_and_fields(game, member);
     self->f14.f0 = member;
     const Ptr<Object_08844238_handle> handle = address_of(self->f14);
     const Ptr<s8> guard = &g_08D75190;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x088445F0u, mGadgetCondition_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x088445FCu, mGadgetCondition_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CE2C70 = result;
     return result;
 }
@@ -210,15 +210,15 @@ GT_FUNCTION(0x08844EF0u, mGadgetCondition_register_members, Word, (Game &game, P
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, created);
-    func_08B8850C(game, self, &g_08CF6F14, 0x08845494u);
-    func_08B87108(game, self, text_08C9C9A0, 0x0884463Cu);
-    func_08B87108(game, self, text_08C9C9AC, 0x08844644u);
-    func_08B87108(game, self, text_08C9C9B8, 0x08844924u);
-    func_08B87108(game, self, text_08C9C9C0, 0x08844C88u);
-    func_08B87108(game, self, text_08C9C9CC, 0x08844D1Cu);
-    func_08B87108(game, self, text_08C9C9D4, 0x08844828u);
-    func_08B87108(game, self, text_08C9C9E0, 0x088451C0u);
-    return func_08B87108(game, self, text_08C9C9F8, 0x0884509Cu);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08845494u);
+    register_native_method(game, self, text_08C9C9A0, 0x0884463Cu);
+    register_native_method(game, self, text_08C9C9AC, 0x08844644u);
+    register_native_method(game, self, text_08C9C9B8, 0x08844924u);
+    register_native_method(game, self, text_08C9C9C0, 0x08844C88u);
+    register_native_method(game, self, text_08C9C9CC, 0x08844D1Cu);
+    register_native_method(game, self, text_08C9C9D4, 0x08844828u);
+    register_native_method(game, self, text_08C9C9E0, 0x088451C0u);
+    return register_native_method(game, self, text_08C9C9F8, 0x0884509Cu);
 }
 
 // Looks up an object's name in a table and copies the resulting string into the output.
@@ -236,7 +236,7 @@ GT_FUNCTION(0x0884509Cu, MGadgetCondition_getGadgetNameFromDBID, Void, (Game &ga
     const u32 name = call_pointer(game, object->f0->f3C, {object}).v0;
     GT_LOCAL(u32, source, 4u);
     GT_LOCAL(u32, copy, 8u);
-    const u32 found = func_08893B80(game, entry, name);
+    const u32 found = get_gadget_name_by_id(game, entry, name);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&source), found, frame.at(1u));
     StringObject_make(game, &copy, &source);
     const u32 value = copy;
@@ -261,7 +261,7 @@ GT_FUNCTION(0x08845394u, mGadgetCondition_construct, Void, (Game &game, Ptr<mGad
     }
     self->f0 = methods_08CBD788;
     const u32 member = static_cast<u32>(operator_new(game, 0x8u));
-    func_08893F7C(game, member);
+    Class_08CC1DA8_construct_2(game, member);
     self->f14.f0 = member;
     const Ptr<Object_08845394_handle> handle = address_of(self->f14);
     const Ptr<s8> guard = &g_08D751A0;
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08845754u, mGameCondition_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08845760u, mGameCondition_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CE2C8C = result;
     return result;
 }
@@ -403,7 +403,7 @@ GT_FUNCTION(0x08846134u, mGameCondition_construct, Void, (Game &game, Ptr<mGameC
     }
     self->f0 = methods_08CBD678;
     const Ptr<Object_08894574> member = static_cast<u32>(operator_new(game, 0x8u));
-    func_08894444(game, pointer_cast<Object_08890448_1>(member));
+    Class_08CC1DD8_construct(game, pointer_cast<Object_08890448_1>(member));
     self->f14.f0 = member;
     const Ptr<Object_08846134_handle> handle = address_of(self->f14);
     const Ptr<s8> guard = &g_08D751B0;
@@ -443,7 +443,7 @@ GT_FUNCTION(0x08846274u, mGameCondition_new_object_2, Word, (Game &game, Ptr<u32
     return Holder_copy(game, self, frame.at(0u));
 }
 
-// mGameCondition_new_object_for / func_08A951B8(this, x[, y]): a new 28 / 36-byte object (allocate_memory(n, 4)) constructed by mGameCondition_construct_2 /
+// mGameCondition_new_object_for / store_new_sized_holder(this, x[, y]): a new 28 / 36-byte object (allocate_memory(n, 4)) constructed by mGameCondition_construct_2 /
 // hByteData_construct, handed in a local holder to Holder_copy(this, &holder).
 GT_FUNCTION(0x0884642Cu, mGameCondition_new_object_for, Void, (Game &game, Ptr<u32> self, Ptr<Object_08846374_1> x)) {
     GT_FRAME(0x20u);
@@ -533,7 +533,7 @@ GT_FUNCTION(0x08846E0Cu, mRaceParameter_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08846E18u, mRaceParameter_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CE2CA8 = result;
     return result;
 }
@@ -635,7 +635,7 @@ GT_FUNCTION(0x08847580u, MRaceParameter_setDefault, Word, (Game &game, u32, u32 
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08861CB0_1> value = func_08846E50(game, object);
     gt_core_holder_destroy(game, &local_0);
-    return func_088D5AFC(game, value);
+    return set_default_2(game, value);
 }
 
 // 0x08847958: action 0x088D4D24.
@@ -647,7 +647,7 @@ GT_FUNCTION(0x08847958u, MRaceParameter_clearDelayStartSecond, Word, (Game &game
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08861CB0_1> value = func_08846E50(game, object);
     gt_core_holder_destroy(game, &local_0);
-    return func_088D4D24(game, value);
+    return clear_delay_start_seconds(game, value);
 }
 
 // 0x088479B0: action 0x088D59B8.
@@ -659,7 +659,7 @@ GT_FUNCTION(0x088479B0u, MRaceParameter_clearGridList, Word, (Game &game, u32, u
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088D59B8> value = func_08846E50(game, object);
     gt_core_holder_destroy(game, &local_0);
-    return func_088D59B8(game, value);
+    return clear_grid_list(game, value);
 }
 
 // Pair owners (delete_pair_owner): mRaceParameter_destroy_and_free (vtable 0x08CBD568).
@@ -696,67 +696,67 @@ GT_FUNCTION(0x08847C90u, mRaceParameter_register_members, Word, (Game &game, Ptr
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, &g_08CF6F14, 0x08848E78u);
-    func_08B8A004(game, object, table_08CF6F24, 0x08846E58u);
-    func_08B87108(game, object, text_08C9CC00, 0x08847088u);
-    func_08B878E8(game, object, text_08C9CC0C, 0x08848EB8u, 0x08848EB8u);
-    func_08B878E8(game, object, text_08C9CC18, 0x08848FC8u, 0x08848FC8u);
-    func_08B878E8(game, object, text_08C9CC24, 0x088490D8u, 0x088490D8u);
-    func_08B878E8(game, object, text_08C9CC34, 0x088491E8u, 0x088491E8u);
-    func_08B878E8(game, object, text_08C9CC40, 0x088492F8u, 0x088492F8u);
-    func_08B878E8(game, object, text_08C9CC50, 0x08849408u, 0x08849408u);
-    func_08B878E8(game, object, text_08C9CC64, 0x08849518u, 0x08849518u);
-    func_08B878E8(game, object, text_08C9CC74, 0x08849628u, 0x08849628u);
-    func_08B878E8(game, object, text_08C9CC84, 0x08849738u, 0x08849738u);
-    func_08B878E8(game, object, text_08C9CC94, 0x08849848u, 0x08849848u);
-    func_08B878E8(game, object, text_08C9CCA0, 0x0884996Cu, 0x0884996Cu);
-    func_08B878E8(game, object, text_08C9CCAC, 0x08849A7Cu, 0x08849A7Cu);
-    func_08B878E8(game, object, text_08C9CCB8, 0x08849B8Cu, 0x08849B8Cu);
-    func_08B878E8(game, object, text_08C9CCC4, 0x08849D4Cu, 0x08849D4Cu);
-    func_08B878E8(game, object, text_08C9CCD8, 0x08849E5Cu, 0x08849E5Cu);
-    func_08B878E8(game, object, text_08C9CCE8, 0x08849F6Cu, 0x08849F6Cu);
-    func_08B878E8(game, object, text_08C9CD00, 0x0884A07Cu, 0x0884A07Cu);
-    func_08B878E8(game, object, text_08C9CD20, 0x0884A18Cu, 0x0884A18Cu);
-    func_08B878E8(game, object, text_08C9CD34, 0x0884A29Cu, 0x0884A29Cu);
-    func_08B878E8(game, object, text_08C9CD44, 0x0884A3ACu, 0x0884A3ACu);
-    func_08B878E8(game, object, text_08C9CD50, 0x0884A4BCu, 0x0884A4BCu);
-    func_08B878E8(game, object, text_08C9CD58, 0x0884A5CCu, 0x0884A5CCu);
-    func_08B878E8(game, object, text_08C9CD60, 0x0884A6DCu, 0x0884A6DCu);
-    func_08B878E8(game, object, text_08C9CD6C, 0x0884A7ECu, 0x0884A7ECu);
-    func_08B878E8(game, object, text_08C9CD80, 0x0884A8FCu, 0x0884A8FCu);
-    func_08B878E8(game, object, text_08C9CD90, 0x0884AA0Cu, 0x0884AA0Cu);
-    func_08B878E8(game, object, text_08C9CDA4, 0x0884AB1Cu, 0x0884AB1Cu);
-    func_08B878E8(game, object, text_08C9CDB4, 0x0884AC2Cu, 0x0884AC2Cu);
-    func_08B878E8(game, object, text_08C9CDC8, 0x0884AD3Cu, 0x0884AD3Cu);
-    func_08B878E8(game, object, text_08C9CDE0, 0x0884AE4Cu, 0x0884AE4Cu);
-    func_08B878E8(game, object, text_08C9CDF8, 0x0884AF5Cu, 0x0884AF5Cu);
-    func_08B87108(game, object, text_08C9CE0C, 0x08847144u);
-    func_08B87108(game, object, text_08C9CE1C, 0x0884B06Cu);
-    func_08B87108(game, object, text_08C9CE2C, 0x088471E4u);
-    func_08B87108(game, object, text_08C9CE3C, 0x0884B148u);
-    func_08B87108(game, object, text_08C9CE50, 0x088472C0u);
-    func_08B87108(game, object, text_08C9CE64, 0x0884B224u);
-    func_08B87108(game, object, text_08C9CE74, 0x0884739Cu);
-    func_08B87108(game, object, text_08C9CE84, 0x08847580u);
-    func_08B87108(game, object, text_08C9CE90, 0x0884865Cu);
-    func_08B87108(game, object, text_08C9CEA8, 0x08848398u);
-    func_08B878E8(game, object, text_08C9CEC4, 0x0884B478u, 0x0884B478u);
-    func_08B87108(game, object, text_08C9CEDC, 0x088475D8u);
-    func_08B87108(game, object, text_08C9CEF0, 0x088476BCu);
-    func_08B878E8(game, object, text_08C9CF00, 0x0884B8C0u, 0x0884B8C0u);
-    func_08B87108(game, object, text_08C9CF10, 0x0884B9D0u);
-    func_08B87108(game, object, text_08C9CF18, 0x0884BA94u);
-    func_08B87108(game, object, text_08C9CF24, 0x0884BB28u);
-    func_08B878E8(game, object, text_08C9CF3C, 0x0884BBBCu, 0x0884BBBCu);
-    func_08B87108(game, object, text_08C9CF4C, 0x0884BCCCu);
-    func_08B87108(game, object, text_08C9CF58, 0x088477A0u);
-    func_08B87108(game, object, text_08C9CF64, 0x0884787Cu);
-    func_08B87108(game, object, text_08C9CF78, 0x0884BDA8u);
-    func_08B87108(game, object, text_08C9CF8C, 0x08847958u);
-    func_08B87108(game, object, text_08C9CFA4, 0x0884BE84u);
-    func_08B87108(game, object, text_08C9CFB0, 0x0884BF60u);
-    func_08B87108(game, object, text_08C9CFC0, 0x088479B0u);
-    return func_08B87108(game, object, text_08C9CFD0, 0x08847B38u);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x08848E78u);
+    register_value_member_with_pair(game, object, table_08CF6F24, 0x08846E58u);
+    register_native_method(game, object, text_08C9CC00, 0x08847088u);
+    register_attribute(game, object, text_08C9CC0C, 0x08848EB8u, 0x08848EB8u);
+    register_attribute(game, object, text_08C9CC18, 0x08848FC8u, 0x08848FC8u);
+    register_attribute(game, object, text_08C9CC24, 0x088490D8u, 0x088490D8u);
+    register_attribute(game, object, text_08C9CC34, 0x088491E8u, 0x088491E8u);
+    register_attribute(game, object, text_08C9CC40, 0x088492F8u, 0x088492F8u);
+    register_attribute(game, object, text_08C9CC50, 0x08849408u, 0x08849408u);
+    register_attribute(game, object, text_08C9CC64, 0x08849518u, 0x08849518u);
+    register_attribute(game, object, text_08C9CC74, 0x08849628u, 0x08849628u);
+    register_attribute(game, object, text_08C9CC84, 0x08849738u, 0x08849738u);
+    register_attribute(game, object, text_08C9CC94, 0x08849848u, 0x08849848u);
+    register_attribute(game, object, text_08C9CCA0, 0x0884996Cu, 0x0884996Cu);
+    register_attribute(game, object, text_08C9CCAC, 0x08849A7Cu, 0x08849A7Cu);
+    register_attribute(game, object, text_08C9CCB8, 0x08849B8Cu, 0x08849B8Cu);
+    register_attribute(game, object, text_08C9CCC4, 0x08849D4Cu, 0x08849D4Cu);
+    register_attribute(game, object, text_08C9CCD8, 0x08849E5Cu, 0x08849E5Cu);
+    register_attribute(game, object, text_08C9CCE8, 0x08849F6Cu, 0x08849F6Cu);
+    register_attribute(game, object, text_08C9CD00, 0x0884A07Cu, 0x0884A07Cu);
+    register_attribute(game, object, text_08C9CD20, 0x0884A18Cu, 0x0884A18Cu);
+    register_attribute(game, object, text_08C9CD34, 0x0884A29Cu, 0x0884A29Cu);
+    register_attribute(game, object, text_08C9CD44, 0x0884A3ACu, 0x0884A3ACu);
+    register_attribute(game, object, text_08C9CD50, 0x0884A4BCu, 0x0884A4BCu);
+    register_attribute(game, object, text_08C9CD58, 0x0884A5CCu, 0x0884A5CCu);
+    register_attribute(game, object, text_08C9CD60, 0x0884A6DCu, 0x0884A6DCu);
+    register_attribute(game, object, text_08C9CD6C, 0x0884A7ECu, 0x0884A7ECu);
+    register_attribute(game, object, text_08C9CD80, 0x0884A8FCu, 0x0884A8FCu);
+    register_attribute(game, object, text_08C9CD90, 0x0884AA0Cu, 0x0884AA0Cu);
+    register_attribute(game, object, text_08C9CDA4, 0x0884AB1Cu, 0x0884AB1Cu);
+    register_attribute(game, object, text_08C9CDB4, 0x0884AC2Cu, 0x0884AC2Cu);
+    register_attribute(game, object, text_08C9CDC8, 0x0884AD3Cu, 0x0884AD3Cu);
+    register_attribute(game, object, text_08C9CDE0, 0x0884AE4Cu, 0x0884AE4Cu);
+    register_attribute(game, object, text_08C9CDF8, 0x0884AF5Cu, 0x0884AF5Cu);
+    register_native_method(game, object, text_08C9CE0C, 0x08847144u);
+    register_native_method(game, object, text_08C9CE1C, 0x0884B06Cu);
+    register_native_method(game, object, text_08C9CE2C, 0x088471E4u);
+    register_native_method(game, object, text_08C9CE3C, 0x0884B148u);
+    register_native_method(game, object, text_08C9CE50, 0x088472C0u);
+    register_native_method(game, object, text_08C9CE64, 0x0884B224u);
+    register_native_method(game, object, text_08C9CE74, 0x0884739Cu);
+    register_native_method(game, object, text_08C9CE84, 0x08847580u);
+    register_native_method(game, object, text_08C9CE90, 0x0884865Cu);
+    register_native_method(game, object, text_08C9CEA8, 0x08848398u);
+    register_attribute(game, object, text_08C9CEC4, 0x0884B478u, 0x0884B478u);
+    register_native_method(game, object, text_08C9CEDC, 0x088475D8u);
+    register_native_method(game, object, text_08C9CEF0, 0x088476BCu);
+    register_attribute(game, object, text_08C9CF00, 0x0884B8C0u, 0x0884B8C0u);
+    register_native_method(game, object, text_08C9CF10, 0x0884B9D0u);
+    register_native_method(game, object, text_08C9CF18, 0x0884BA94u);
+    register_native_method(game, object, text_08C9CF24, 0x0884BB28u);
+    register_attribute(game, object, text_08C9CF3C, 0x0884BBBCu, 0x0884BBBCu);
+    register_native_method(game, object, text_08C9CF4C, 0x0884BCCCu);
+    register_native_method(game, object, text_08C9CF58, 0x088477A0u);
+    register_native_method(game, object, text_08C9CF64, 0x0884787Cu);
+    register_native_method(game, object, text_08C9CF78, 0x0884BDA8u);
+    register_native_method(game, object, text_08C9CF8C, 0x08847958u);
+    register_native_method(game, object, text_08C9CFA4, 0x0884BE84u);
+    register_native_method(game, object, text_08C9CFB0, 0x0884BF60u);
+    register_native_method(game, object, text_08C9CFC0, 0x088479B0u);
+    return register_native_method(game, object, text_08C9CFD0, 0x08847B38u);
 }
 
 } // namespace gt::game

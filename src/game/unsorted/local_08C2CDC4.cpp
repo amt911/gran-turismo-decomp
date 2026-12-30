@@ -36,7 +36,7 @@ u32 tagged_pair_tail(Game &game, u32 self, u32 a1, u32 base_holder, u32 a3, u32 
 
 } // namespace
 
-// func_08C25A3C with other constants:
+// Class_08CD3D68_set_uint_through_getter with other constants:
 GT_FUNCTION(0x08C2CDC4u, func_08C2CDC4, Word, (Game &game, Ptr<Object_08C2CDC4> self, u32 second, u32 base_holder, u32 fourth, u32 first)) {
     return tagged_pair_tail(game, self, second, base_holder, fourth, first, 0x08AA2920u);
 }

@@ -29,22 +29,22 @@ static void release_name(Game &game, u32 text) {
 
 // Takes the head node of the doubly-linked `list` of `self` (a map): looks up an object by the node's name, asks it (slot 0x1C) for a
 // temporary; when set, the node is dropped, the temporary's slot 0x100 runs and a new node with the same name goes before the next one.
-// An empty list goes to func_08A7D1F8(self, second). `first` and `second` are the caller's values passed through.
-GT_FUNCTION(0x08A7F3D0u, func_08A7F3D0, Void, (Game &game, Ptr<Object_08808D54> self, u32 first, Ptr<Object_089BA6E8_2> second, Ptr<Object_08A76E94_3> list)) {
+// An empty list goes to insert_entries_under_lock(self, second). `first` and `second` are the caller's values passed through.
+GT_FUNCTION(0x08A7F3D0u, hModule_dispatch_head_node_insert, Void, (Game &game, Ptr<Object_08808D54> self, u32 first, Ptr<Object_089BA6E8_2> second, Ptr<Object_08A76E94_3> list)) {
     GT_FRAME(0x50u);
-    func_08A76E94(game, self, first, second, list);
+    hObject_dispatch_to_class_method(game, self, first, second, list);
     GT_LOCAL(u32, name, 8u);
     GT_LOCAL(u32, object, 0xCu);
     GT_LOCAL(Object_08A69654, copied, 4u);
     GT_LOCAL(u32, temporary, 0x10u);
     if (list->f0 == list) {
-        func_08A7D1F8(game, self, second);
+        insert_entries_under_lock(game, self, second);
         return;
     }
     String_copy(game, pointer_cast<Object_08B88F44>(&name), address_of(list->f0->f0.f8));
     func_08A5D438(game, &object);
-    func_08A69654(game, &copied, address_of(name));
-    func_08A7D5FC(game, self, address_of(object), &copied.f0);
+    set_interned_name(game, &copied, address_of(name));
+    find_value_through_cache(game, self, address_of(object), &copied.f0);
     Symbol_release(game, &copied.f0);
     if (object != 0u) {
         Holder_make_empty(game, address_of(temporary));
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A7F3D0u, func_08A7F3D0, Void, (Game &game, Ptr<Object_08808D54> 
             const Ptr<Object_08A7F3D0_next> next = list->f0;  // read in the allocator call's delay slot
             const u32 fresh = allocate_memory(game, 0xCu, 4u);
             if (fresh + 8u != 0u) String_copy(game, fresh + 8u, &name);
-            func_08B5C078(game, fresh, address_of(next->f0));
+            ListNode_hook(game, fresh, address_of(next->f0));
         }
         gt_core_holder_destroy(game, &temporary);
     }

@@ -23,7 +23,7 @@ u32 counter_step(Game &game, u32 request, u32 value) {
         const u32 first_high_new = first_high + (first_low_new < first_low ? 1u : 0u);
         g_08D771C0 = first_low_new;
         g_08D771C4 = first_high_new;
-        if (first_low_new == 1u && first_high_new == 0u) func_08C3D5A8(game, table_08D77204);
+        if (first_low_new == 1u && first_high_new == 0u) Class_08CD69C8_construct(game, table_08D77204);
         const u32 second_low = g_08D771B8;
         const u32 second_high = g_08D771BC;
         const u32 second_low_new = second_low + 1u;
@@ -32,7 +32,7 @@ u32 counter_step(Game &game, u32 request, u32 value) {
         g_08D771BC = second_high_new;
         if (second_low_new == 1u && second_high_new == 0u) {
             frame.close();
-            return func_08C3D5D8(game, pointer_cast<u32>(&g_08D771D0));
+            return Class_08CD69D8_construct(game, pointer_cast<u32>(&g_08D771D0));
         }
         return 1u;
     }
@@ -62,27 +62,27 @@ u32 counter_step(Game &game, u32 request, u32 value) {
 } // namespace
 
 // Counter step (request 1: take, 0: drop; value must be 0xFFFF): see counter_step.
-GT_FUNCTION(0x08ACB1C8u, func_08ACB1C8, Word, (Game &game, u32 request, u32 value)) {
+GT_FUNCTION(0x08ACB1C8u, step_counter, Word, (Game &game, u32 request, u32 value)) {
     return counter_step(game, request, value);
 }
 
 // Counter step (request 1: take, 0: drop; value must be 0xFFFF): see counter_step.
-GT_FUNCTION(0x08ACB7CCu, func_08ACB7CC, Word, (Game &game, u32 request, u32 value)) {
+GT_FUNCTION(0x08ACB7CCu, step_counter_2, Word, (Game &game, u32 request, u32 value)) {
     return counter_step(game, request, value);
 }
 
 // Counter step (request 1: take, 0: drop; value must be 0xFFFF): see counter_step.
-GT_FUNCTION(0x08ACC314u, func_08ACC314, Word, (Game &game, u32 request, u32 value)) {
+GT_FUNCTION(0x08ACC314u, step_reference_counter, Word, (Game &game, u32 request, u32 value)) {
     return counter_step(game, request, value);
 }
 
 // Counter step (request 1: take, 0: drop; value must be 0xFFFF): see counter_step.
-GT_FUNCTION(0x08ACF190u, func_08ACF190, Word, (Game &game, u32 request, u32 value)) {
+GT_FUNCTION(0x08ACF190u, step_reference_counter_2, Word, (Game &game, u32 request, u32 value)) {
     return counter_step(game, request, value);
 }
 
 // Counter step (request 1: take, 0: drop; value must be 0xFFFF): see counter_step.
-GT_FUNCTION(0x08AD00F8u, func_08AD00F8, Word, (Game &game, u32 request, u32 value)) {
+GT_FUNCTION(0x08AD00F8u, step_reference_counter_3, Word, (Game &game, u32 request, u32 value)) {
     return counter_step(game, request, value);
 }
 

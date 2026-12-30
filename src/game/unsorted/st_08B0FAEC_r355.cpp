@@ -21,7 +21,7 @@ GT_FUNCTION(0x08B0FAECu, func_08B0FAEC, Word, (Game &game, Ptr<Object_08B0FAEC> 
     ranges.f4 = source->f4;
     ranges.f8 = 0u;
     ranges.fC = 0u;
-    func_08B0F264(game, frame.at(0x10u), key, config, pair, &ranges, mode);
+    run_configured_file_request(game, frame.at(0x10u), key, config, pair, &ranges, mode);
     for (u32 offset = 0u; offset != 0x30u; offset += 4u) put(game, out + offset, word(game, frame.at(0x10u) + offset));
     out->f30 = word(game, frame.at(0x40u));
     out->f34 = word(game, frame.at(0x44u));

@@ -23,7 +23,7 @@ float call_taking_float(Game &game, u32 target, std::initializer_list<u32> argum
 // 0x08941D74 (car_record = array base, a1 = 0xC0-byte source lanes, a2 = the lane count written so far): for three
 // blocks of 0x268 bytes at car_record + 0x4A8 + (a2*3 + i)*0x268, fill the 0x18-entry runs from the source's bytes,
 // scale them, and finish each group with the 0x08946734/0x089468C0 helpers. Returns 3.
-GT_FUNCTION(0x08941D74u, func_08941D74, Void, (Game &game, Ptr<CarRecord> car_record, Ptr<Object_08941D74_1> source, u32 a2)) {
+GT_FUNCTION(0x08941D74u, unpack_tyre_parameters, Void, (Game &game, Ptr<CarRecord> car_record, Ptr<Object_08941D74_1> source, u32 a2)) {
     constexpr float kScaled = std::bit_cast<float>(0x3C23D70Au);      // 0.01
     constexpr float kNegFull = std::bit_cast<float>(0xC37F0000u);     // -255.0
     constexpr float kFull = std::bit_cast<float>(0x437F0000u);        // 255.0
@@ -127,8 +127,8 @@ GT_FUNCTION(0x08941D74u, func_08941D74, Void, (Game &game, Ptr<CarRecord> car_re
         }
 
         const u32 entries = count_first + count_second - 1u;
-        func_08946734(game, address_of(block->fF8), entries, address_of(block->f104), address_of(block->f130[1u]));
-        func_08946734(game, address_of(block->f170), entries, address_of(block->f104), address_of(block->f17C));
+        check_three_conditions_and_clear(game, address_of(block->fF8), entries, address_of(block->f104), address_of(block->f130[1u]));
+        check_three_conditions_and_clear(game, address_of(block->f170), entries, address_of(block->f104), address_of(block->f17C));
 
         // The +0x94/+0x9C run, scaled by the global setting (72.0 when unset).
         const u32 setting = u8_at(game, kSettings + 0x167u);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08941D74u, func_08941D74, Void, (Game &game, Ptr<CarRecord> car_re
                 lane += 1u;
             }
         }
-        func_08946734(game, address_of(block->f1AC), count_third, address_of(block->f1C4[0u]), address_of(block->f1E4[0u]));
+        check_three_conditions_and_clear(game, address_of(block->f1AC), count_third, address_of(block->f1C4[0u]), address_of(block->f1E4[0u]));
 
         // The +0x10/+0x18 run, its scale in degrees clamped to pi/2.
         float heading = kNinety;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08941D74u, func_08941D74, Void, (Game &game, Ptr<CarRecord> car_re
                 lane += 1u;
             }
         }
-        func_08946734(game, address_of(block->f6C), count_fourth, address_of(block->f78[0u]), address_of(block->f98[0u]));
+        check_three_conditions_and_clear(game, address_of(block->f6C), count_fourth, address_of(block->f78[0u]), address_of(block->f98[0u]));
 
         // The +0x50/+0x56 run; the first entry with both bytes clear also records 1/scale and the +0xC4 word.
         block->f253 = 0u;
@@ -202,10 +202,10 @@ GT_FUNCTION(0x08941D74u, func_08941D74, Void, (Game &game, Ptr<CarRecord> car_re
                 lane += 1u;
             }
         }
-        func_08946734(game, address_of(block->fBC), count_fifth, address_of(block->fC8[0u]), address_of(block->fE0[0u]));
+        check_three_conditions_and_clear(game, address_of(block->fBC), count_fifth, address_of(block->fC8[0u]), address_of(block->fE0[0u]));
 
         // A float answer clamped to pi/4, and (from it) the turn rate.
-        const float answer = func_08949C24(game, block);
+        const float answer = find_curve_peak_angle(game, block);
         block->fB8 = answer;
         if (kQuarterPi < answer) block->fB8 = kQuarterPi;
         const float clamped_answer = block->fB8;
@@ -257,7 +257,7 @@ GT_FUNCTION(0x08941D74u, func_08941D74, Void, (Game &game, Ptr<CarRecord> car_re
                 lane += 1u;
             }
         }
-        func_08946734(game, address_of(block->f224), count_sixth, address_of(block->f230[0u]), address_of(block->f240[0u]));
+        check_three_conditions_and_clear(game, address_of(block->f224), count_sixth, address_of(block->f230[0u]), address_of(block->f240[0u]));
 
         const float measured = call_taking_float(game, 0x089468C0u, {block + 0x170u}, 0.0f);
         const float weighted = hot::psp_mul(measured, kGravityStep);

@@ -72,11 +72,11 @@ GT_FUNCTION(0x08A73ACCu, func_08A73ACC, Word, (Game &game, u32 self, u32 out, u3
     return compare_field(game, self, out, arguments, 0x38u, FieldKind::SignedHalf, CompareOp::FieldAtLeast, text_08CB0BA8, 0x08A97A6Cu);
 }
 
-GT_FUNCTION(0x08A9641Cu, func_08A9641C, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
+GT_FUNCTION(0x08A9641Cu, multiply_by_argument, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
     return compare_field(game, self, out, arguments, 0x34u, FieldKind::SignedByte, CompareOp::Product, text_08CB21E8, 0x08A85B1Cu);
 }
 
-GT_FUNCTION(0x08A97ED0u, func_08A97ED0, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
+GT_FUNCTION(0x08A97ED0u, compare_not_equal_3, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
     return compare_field(game, self, out, arguments, 0x30u, FieldKind::UnsignedByte, CompareOp::NotEqual, text_08CB2298, 0x08A97A6Cu);
 }
 

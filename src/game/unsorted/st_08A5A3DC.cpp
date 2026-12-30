@@ -28,7 +28,7 @@ GT_FUNCTION(0x08A5A538u, stArray_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08A5B8C0 with the fixed arguments (1, 0xFFFF).
 GT_FUNCTION(0x08A5B8E0u, func_08A5B8E0, Word, (Game &game)) {
-    return func_08A5B8C0(game, 1u, 0xFFFFu);
+    return destroy_static_null_value(game, 1u, 0xFFFFu);
 }
 
 // Drops a strong reference of the control block that the pointer at argument 0 holds, if there is one.
@@ -40,12 +40,12 @@ GT_FUNCTION(0x08A5B9D0u, func_08A5B9D0, Word, (Game &game, Ptr<Object_08A5B9D0> 
 
 // Calls 0x08A5BE8C with the fixed arguments (0, 0xFFFF).
 GT_FUNCTION(0x08A5CB10u, func_08A5CB10, Void, (Game &game)) {
-    func_08A5BE8C(game, 0u, 0xFFFFu);
+    init_or_destroy_static_symbols(game, 0u, 0xFFFFu);
 }
 
 // Calls 0x08A5BE8C with the fixed arguments (1, 0xFFFF).
 GT_FUNCTION(0x08A5CB1Cu, func_08A5CB1C, Void, (Game &game)) {
-    func_08A5BE8C(game, 1u, 0xFFFFu);
+    init_or_destroy_static_symbols(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08A5D060 with the fixed arguments (1, 0xFFFF).

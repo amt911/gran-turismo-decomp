@@ -78,12 +78,12 @@ inline u32 flag_dispatch_a(Game &game, u32 self, u32 item, u32 value, u32 mask, 
 } // namespace
 
 // Flag dispatch for mask 0x40000000 and literal 0x08CA2AE4 on self with item and value; returns result or zero.
-GT_FUNCTION(0x0896ED94u, mWidget_key_pressed, Word, (Game &game, Ptr<Object_0896ED94> self, u32 item, u32 value)) {
+GT_FUNCTION(0x0896ED94u, mWidget_key_pressed, Word, (Game &game, Ptr<mWidget> self, u32 item, u32 value)) {
     return flag_dispatch_a(game, self, item, value, 0x40000000u, text_08CA2AE4);
 }
 
 // Flag dispatch for mask 0x80000000 and literal 0x08CA2AF0 on self with item and value; returns result or zero.
-GT_FUNCTION(0x0896EFACu, func_0896EFAC, Word, (Game &game, Ptr<Object_0896ED94> self, u32 item, u32 value)) {
+GT_FUNCTION(0x0896EFACu, mWidget_dispatch_top_bit_event, Word, (Game &game, Ptr<mWidget> self, u32 item, u32 value)) {
     return flag_dispatch_a(game, self, item, value, 0x80000000u, text_08CA2AF0);
 }
 

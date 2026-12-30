@@ -18,7 +18,7 @@ using namespace structured;
 
 // Calls 0x08A76AA0 on a stack slot, then calls the object at a0+0x14's vtable slot +0x38 with the slot (and a null
 // object hits the 0x08A5BB7C check), and destroys the slot with 0x08A5B9EC.
-GT_FUNCTION(0x08A870C8u, func_08A870C8, Word, (Game &game, Ptr<hFunctionObject> holder)) {
+GT_FUNCTION(0x08A870C8u, hFunctionObject_invoke_target_without_arguments, Word, (Game &game, Ptr<hFunctionObject> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     Holder_make_empty(game, address_of(local_0));
@@ -29,7 +29,7 @@ GT_FUNCTION(0x08A870C8u, func_08A870C8, Word, (Game &game, Ptr<hFunctionObject> 
 }
 
 // Constructor: runs 0x08A76ACC(this, value), stores the float value at +0x14 and the vtable 0x08CBBF20 at +0; v0 = vtable.
-GT_FUNCTION(0x08A876C8u, func_08A876C8, Word, (Game &game, Ptr<hFloat> self, float value)) {
+GT_FUNCTION(0x08A876C8u, hFloat_construct, Word, (Game &game, Ptr<hFloat> self, float value)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f14 = value;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A876C8u, func_08A876C8, Word, (Game &game, Ptr<hFloat> self, flo
 GT_FUNCTION(0x08A877D0u, func_08A877D0, Word, (Game &game, Ptr<Object_08A877D0> dst, Ptr<Object_08A877D0_1> src)) {
     GT_FRAME(0x10u);
     if (dst != src) {
-        func_08A781D4(game, pointer_cast<Object_08A5B8B0>(dst), pointer_cast<Object_08A5D888_1>(src));
+        assign_tree(game, pointer_cast<Object_08A5B8B0>(dst), pointer_cast<Object_08A5D888_1>(src));
         const float value = src->f14;
         dst->f14 = value;
     }
@@ -83,10 +83,10 @@ GT_FUNCTION(0x08A89AA0u, hException_holder_from, Void, (Game &game, Ptr<u32> out
 
 // Constructor: calls 0x08A5CFB8(object, 0x08CF6FDC), sets vtable 0x08CD3438 at +0, 0x08A76ABC(object+0x18, value), then
 // tail-calls 0x08A76ABC(object+0x1C, last).
-GT_FUNCTION(0x08A8A214u, func_08A8A214, Word, (Game &game, Ptr<hElementVariable> object, Ptr<u32> value, Ptr<u32> last)) {
+GT_FUNCTION(0x08A8A214u, hElementVariable_construct_2, Word, (Game &game, Ptr<hElementVariable> object, Ptr<u32> value, Ptr<u32> last)) {
     {
         GT_FRAME(0x10u);
-        func_08A5CFB8(game, pointer_cast<hVariable>(object), &g_08CF6FDC);
+        hVariable_construct(game, pointer_cast<hVariable>(object), &g_08CF6FDC);
         object->f0 = methods_08CD3438;
         Holder_copy_3(game, object + 0x18u, value);
     }
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A8A214u, func_08A8A214, Word, (Game &game, Ptr<hElementVariable>
 GT_FUNCTION(0x08A8A278u, hElementVariable_construct, Void, (Game &game, Ptr<hElementVariable> object, Ptr<u32> value, Ptr<u32> last)) {
     {
         GT_FRAME(0x10u);
-        func_08A5CFB8(game, pointer_cast<hVariable>(object), &g_08CF6FDC);
+        hVariable_construct(game, pointer_cast<hVariable>(object), &g_08CF6FDC);
         object->f0 = methods_08CD3438;
         Holder_copy_3(game, object + 0x18u, value);
     }
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A8A690u, hElementVariable_destroy, Word, (Game &game, Ptr<hEleme
         gt_core_holder_destroy(game, self + 0x1Cu);
         gt_core_holder_destroy(game, address_of(self->f18));
     }
-    return func_08A5D354(game, pointer_cast<hVariable>(self));
+    return hVariable_destroy_2(game, pointer_cast<hVariable>(self));
 }
 
 // Copies out = 0x08A76AB4(out, 0x08CF6ED8) then tail-calls 0x08A8ADC0(out, source).
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A8AE70u, func_08A8AE70, Void, (Game &game, Ptr<u32> out, Ptr<Obj
         GT_FRAME(0x10u);
         Holder_copy(game, out, &g_08CF6ED8);
     }
-    func_08A8ADC0(game, out, source);
+    assign_as_double(game, out, source);
 }
 
 } // namespace gt::game

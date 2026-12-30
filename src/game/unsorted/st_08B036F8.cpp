@@ -20,7 +20,7 @@ using namespace structured;
 // 240-byte elements at [o+0, o+4) vs o+0x10, 8-byte at [o+0x44, o+0x48) vs o+0x54, 84-byte at [o+0x60, o+0x64) vs
 // o+0x70 and 6-byte at [o+0x7C, o+0x80) vs o+0x8C), writing 0xFFFF at group+2 and group+0, 0 at group+4, then
 // calls the table's callee: 0x08C49A28, 0x08C49B00, 0x08C49C28, and 0x08C49D08 as a tail call for the last.
-GT_FUNCTION(0x08B03A48u, func_08B03A48, Void, (Game &game, Ptr<Object_0887ACD0_1> pointer)) {
+GT_FUNCTION(0x08B03A48u, reset_fully_free_tables, Void, (Game &game, Ptr<Object_0887ACD0_1> pointer)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08AFD994_1> object = pointer->f0;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B03A48u, func_08B03A48, Void, (Game &game, Ptr<Object_0887ACD0_1
             put16(game, object + 0x52u, 0xFFFFu);
             object->f0.f54 = 0.0f;
             put16(game, object + 0x50u, 0xFFFFu);
-            func_08C49B00(game, object + 0x44u, bits(object->f0.f44), word(game, object + 0x48u));
+            erase_eight_byte_range(game, object + 0x44u, bits(object->f0.f44), word(game, object + 0x48u));
         }
         const s32 third_bytes = signed_of(object->f60.f4 - object->f60.f0);
         const u32 third_count = static_cast<u32>(third_bytes >> 2) * 0x3CF3CF3Du;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08B03A48u, func_08B03A48, Void, (Game &game, Ptr<Object_0887ACD0_1
             put16(game, object + 0x6Eu, 0xFFFFu);
             object->f60.f10 = 0u;
             put16(game, object + 0x6Cu, 0xFFFFu);
-            func_08C49C28(game, address_of(object->f60), pointer_cast<Object_08C49C28_1>(object->f60.f0), pointer_cast<Object_08C46E38_1>(object->f60.f4));
+            erase_large_record_range(game, address_of(object->f60), pointer_cast<Object_08C49C28_1>(object->f60.f0), pointer_cast<Object_08C46E38_1>(object->f60.f4));
         }
         const s32 fourth_bytes = signed_of(word(game, object + 0x80u) - object->f60.f1C);
         const u32 fourth_count = static_cast<u32>(fourth_bytes >> 1) * 0xAAAAAAABu;
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08B03A48u, func_08B03A48, Void, (Game &game, Ptr<Object_0887ACD0_1
             put16(game, object + 0x88u, 0xFFFFu);
               // v0 still holds the count multiplier
             frame.close();
-            func_08C49D08(game, object + 0x7Cu, object->f60.f1C, word(game, object + 0x80u));
+            erase_six_byte_range(game, object + 0x7Cu, object->f60.f1C, word(game, object + 0x80u));
             return;
         }
           // the failed fourth test leaves the multiplier in v0
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08B03A48u, func_08B03A48, Void, (Game &game, Ptr<Object_0887ACD0_1
 // Blends the object's (a0) left and right halves from sources a1 and a2: the source with the greater halfword +0xE6
 // weighs 1.4 (the other 1.0), and the four vectors are normalised by the weighted sum. a3 is a table of 24-byte
 // entries for 0x08B057F0.
-GT_FUNCTION(0x08B06978u, func_08B06978, Void, (Game &game, Ptr<Object_08B057F0_1> object, Ptr<Object_08AFD524> left, Ptr<Object_08AFD524> right, Ptr<Object_08AFEC54_1> table)) {
+GT_FUNCTION(0x08B06978u, prepare_two_body_constraint, Void, (Game &game, Ptr<Object_08B057F0_1> object, Ptr<Object_08AFD524> left, Ptr<Object_08AFD524> right, Ptr<Object_08AFEC54_1> table)) {
     GT_FRAME(0xA0u);
     put(game, frame.at(0x40u), table);
 
@@ -75,13 +75,13 @@ GT_FUNCTION(0x08B06978u, func_08B06978, Void, (Game &game, Ptr<Object_08B057F0_1
     put(game, frame.at(0x30u), static_cast<u32>(left_turn));
     put(game, frame.at(0x34u), static_cast<u32>(left_turn >> 32));
     put(game, frame.at(0x20u), static_cast<u32>(left_turn >> 32));
-    func_08C46718(game, address_of(object->f18[2u].f0), frame.at(0x1Cu), static_cast<u32>(left_turn >> 32));
+    scale_vector3_2(game, address_of(object->f18[2u].f0), frame.at(0x1Cu), static_cast<u32>(left_turn >> 32));
     const u64 left_vector = func_08C4AC84(game, object + 0xCu, left + 0x5Cu);
     put(game, frame.at(0x30u), static_cast<u32>(left_vector));
     put(game, frame.at(0x34u), static_cast<u32>(left_vector >> 32));
     put(game, frame.at(0x14u), static_cast<u32>(left_vector));
     put(game, frame.at(0x18u), static_cast<u32>(left_vector >> 32));
-    func_08C4B5C8(game, address_of(object->f18[3u].f0), static_cast<u32>(left_vector), static_cast<u32>(left_vector >> 32));
+    multiply_matrix_by_vector(game, address_of(object->f18[3u].f0), static_cast<u32>(left_vector), static_cast<u32>(left_vector >> 32));
 
     const float right_angle = right->fD8->f60;
     const u64 right_turn = func_08C45E40(game, object + 0x18u, right_angle);
@@ -89,13 +89,13 @@ GT_FUNCTION(0x08B06978u, func_08B06978, Void, (Game &game, Ptr<Object_08B057F0_1
     put(game, frame.at(0x30u), static_cast<u32>(right_turn));
     put(game, frame.at(0x34u), static_cast<u32>(right_turn >> 32));
     put(game, frame.at(0x10u), static_cast<u32>(right_turn >> 32));
-    func_08C46718(game, address_of(object->f18[4u].f0), frame.at(0x0Cu), static_cast<u32>(right_turn >> 32));
+    scale_vector3_2(game, address_of(object->f18[4u].f0), frame.at(0x0Cu), static_cast<u32>(right_turn >> 32));
     const u64 right_vector = func_08C4AC84(game, object + 0x24u, right + 0x5Cu);
     put(game, frame.at(0x30u), static_cast<u32>(right_vector));
     put(game, frame.at(0x34u), static_cast<u32>(right_vector >> 32));
     put(game, frame.at(0x04u), static_cast<u32>(right_vector));
     put(game, frame.at(0x08u), static_cast<u32>(right_vector >> 32));
-    func_08C4B5C8(game, address_of(object->f18[5u].f0), static_cast<u32>(right_vector), static_cast<u32>(right_vector >> 32));
+    multiply_matrix_by_vector(game, address_of(object->f18[5u].f0), static_cast<u32>(right_vector), static_cast<u32>(right_vector >> 32));
 
     const s32 left_rank = left->fE6;
     const s32 right_rank = right->fE6;
@@ -112,18 +112,18 @@ GT_FUNCTION(0x08B06978u, func_08B06978, Void, (Game &game, Ptr<Object_08B057F0_1
 
     for (u32 offset = 0x30u; offset <= 0x54u; offset += 0xCu) {
         put_float(game, frame.at(0u), inverse);
-        func_08C4ACD0(game, object + offset, frame.at(0u));
+        scale_vector3_in_place(game, object + offset, frame.at(0u));
     }
 
     const float length = object->f64;
     const u32 left_index = bit_field(object->f6C, 12u, 10u);
     const float left_parameter = object->f60;
     object->f64 = psp_mul(inverse, length);
-    func_08B057F0(game, word(game, frame.at(0x40u)) + left_index * 24u, object, left_parameter);
+    add_scaled_vector_pair(game, word(game, frame.at(0x40u)) + left_index * 24u, object, left_parameter);
     const u32 right_index = object->f6C >> 22;
     const float right_parameter = object->f60;
     const Ptr<Object_08AFEC54_1> entries = word(game, frame.at(0x40u));
-    func_08B057F0(game, entries + right_index * 24u, object + 0x18u, right_parameter);
+    add_scaled_vector_pair(game, entries + right_index * 24u, object + 0x18u, right_parameter);
 }
 
 } // namespace gt::game

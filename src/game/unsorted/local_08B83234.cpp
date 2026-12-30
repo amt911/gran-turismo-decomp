@@ -27,7 +27,7 @@ void load_encoded_block(Game &game, u32 from) {
 
 // Decodes the loaded block and moves the channel on as the block's flag says (3: back to the loop start, 6: marks the loop start).
 void decode_channel_block(Game &game, u32 stage, u32 channel) {
-    const u32 result = func_08B83B50(game, stage, word(game, kMixerEncodedBlock), channel + 0x30u);
+    const u32 result = decode_adpcm_block(game, stage, word(game, kMixerEncodedBlock), channel + 0x30u);
     if (result == 3u) {
         const u32 end = word(game, channel + 0x20u);
         put(game, channel + 0x14u, end);
@@ -56,13 +56,13 @@ void stage_pcm_channel(Game &game, u32 channel, u32 flags, u32 cursor_slot) {
     if ((flags & 1u) == 0u) {
         const u32 offset = word(game, channel + 0x20u);
         if (signed_of(word(game, channel + 4u)) >= signed_of(offset + size)) {
-            func_08B83B24(game, stage, source + offset, size);
+            copy_bytes_2(game, stage, source + offset, size);
             put(game, channel + 0x20u, word(game, channel + 0x20u) + size);
         } else {
-            func_08B83B00(game, stage, 0u, 0x70u);
+            fill_bytes(game, stage, 0u, 0x70u);
             const u32 offset_now = word(game, channel + 0x20u);
             const u32 length_now = word(game, channel + 4u);
-            func_08B83B24(game, stage, source + offset_now, length_now - offset_now);
+            copy_bytes_2(game, stage, source + offset_now, length_now - offset_now);
             put(game, channel + 0x20u, 0u);
             put(game, channel + 0x1Cu, 0u);
         }
@@ -74,31 +74,31 @@ void stage_pcm_channel(Game &game, u32 channel, u32 flags, u32 cursor_slot) {
         const u32 offset = word(game, channel + 0x20u);
         const u32 looped = word(game, cursor_slot);
         u32 taken = length - offset;
-        func_08B83B24(game, stage, source + offset, taken);
+        copy_bytes_2(game, stage, source + offset, taken);
         put(game, channel + 0x20u, 0u);
         u32 rest = size - taken;
         for (;;) {
             const u32 whole = word(game, looped + 4u);
             if (!(signed_of(whole) < signed_of(rest))) break;
-            func_08B83B24(game, stage + taken, source, whole);
+            copy_bytes_2(game, stage + taken, source, whole);
             const u32 copied = word(game, looped + 4u);
             taken += copied;
             rest -= copied;
         }
-        func_08B83B24(game, stage + taken, source, rest);
+        copy_bytes_2(game, stage + taken, source, rest);
         put(game, looped + 0x20u, word(game, looped + 0x20u) + rest);
         return;
     }
     const u32 offset = word(game, channel + 0x20u);
     if (signed_of(offset + size) < signed_of(length)) {
-        func_08B83B24(game, stage, source + offset, size);
+        copy_bytes_2(game, stage, source + offset, size);
         put(game, channel + 0x20u, word(game, channel + 0x20u) + size);
     } else {
         const u32 tail = length - offset;
-        func_08B83B24(game, stage, source + offset, tail);
+        copy_bytes_2(game, stage, source + offset, tail);
         put(game, channel + 0x20u, 0u);
         const u32 head = size - tail;
-        func_08B83B24(game, stage + tail, source, head);
+        copy_bytes_2(game, stage + tail, source, head);
         put(game, channel + 0x20u, head);
     }
 }
@@ -129,7 +129,7 @@ void stage_encoded_channel(Game &game, u32 channel) {
         }
         load_encoded_block(game, data + offset);
         put(game, channel + 0x20u, word(game, channel + 0x20u) + 0x10u);
-        func_08B83B50(game, stage, word(game, kMixerEncodedBlock), channel + 0x30u);
+        decode_adpcm_block(game, stage, word(game, kMixerEncodedBlock), channel + 0x30u);
     } else if (mode == 2u) {
         const s32 length = s32_at(game, channel + 4u);
         if (length < 0x10) return;
@@ -222,7 +222,7 @@ void mix_channel_into_row(Game &game, u32 slot, u32 row) {
 
 // The sound mixer thread: while the gate at 0x08D72E50 is zero it mixes 8 channels into one of two 16-row buffers and
 // queues it. `output` is the output object (its queue at +4). Returns 0.
-GT_FUNCTION(0x08B83234u, func_08B83234, Word, (Game &game, u32, u32 output)) {
+GT_FUNCTION(0x08B83234u, run_mixer_thread, Word, (Game &game, u32, u32 output)) {
     GT_FRAME(0x50u);
     // The loop state lives in the frame and is read back from there, as the original does after its calls.
     GT_LOCAL(u32, output_slot, 0u);

@@ -21,7 +21,7 @@ void copy_element(Runtime &rt, u32 to, u32 from) {
 
 } // namespace
 
-GT_FUNCTION(0x08C48488u, func_08C48488, Void, (Game &game, Ptr<Object_08AFD994_1> container, Ptr<Object_08C46E38_1> position, Ptr<Object_08B02938_1> source)) {
+GT_FUNCTION(0x08C48488u, insert_240_byte_element, Void, (Game &game, Ptr<Object_08AFD994_1> container, Ptr<Object_08C46E38_1> position, Ptr<Object_08B02938_1> source)) {
     constexpr u32 kElementBytes = 0xF0u;
     GT_FRAME(0x140u);
     put(game, frame.at(0x100u), position);

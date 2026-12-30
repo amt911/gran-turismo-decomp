@@ -28,7 +28,7 @@ void copy_counted_pairs(Game &game, u32 source, u32 last, u32 target) {
 
 } // namespace
 
-GT_FUNCTION(0x08BA8164u, func_08BA8164, Void, (Game &game, Ptr<Object_08BA8164> source, u32 last, Ptr<Object_08BA8164_2> target)) {
+GT_FUNCTION(0x08BA8164u, copy_shared_pairs_3, Void, (Game &game, Ptr<Object_08BA8164> source, u32 last, Ptr<Object_08BA8164_2> target)) {
     copy_counted_pairs(game, source, last, target);
 }
 

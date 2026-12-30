@@ -194,7 +194,7 @@ GT_FUNCTION(0x0898CC60u, mTextFace_line_height, Word, (Game &game, u32 destinati
         mTextFace_holder_from(game, address_of(object_holder), context);
         const Ptr<Object_0898CC60_object> object = object_holder;
         if (object == 0u) gt_core_null_object_check(game);
-        const float value = func_089833AC(game, address_of(object->fF0));
+        const float value = get_line_height(game, address_of(object->fF0));
         GT_LOCAL(u32, result, 8u);
         adhoc_new_float_object(game, address_of(result), value);
         const u32 built = result;
@@ -227,15 +227,15 @@ GT_FUNCTION(0x0898D6D8u, mTextFace_destroy, Word, (Game &game, Ptr<Object_08969B
     destroy_word_vector_060(game.rt, game.ctx, object + 0x1BCu, frame.at(1u));
     release_string_060(game.rt, game.ctx, object->f38.fE4.f4, frame.at(0u));
     func_0897D548(game, object + 0xF0u);
-    return func_0896BC0C(game, pointer_cast<mWidget>(object));
+    return mWidget_destroy_2(game, pointer_cast<mWidget>(object));
 }
 
 // Draws the log in a0, a ring of 128 lines from +0x220 to +0x224. If the content height (+0x4AC) reaches the room (+0x4A8) every
 // line is drawn; otherwise the newest lines are counted back by their heights (+0x428) and drawn from a computed position.
-GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<mTextBoxFace> log)) {
+GT_FUNCTION(0x0898DDB8u, draw_log_lines, Void, (Game &game, Ptr<mTextBoxFace> log)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0898D9E8_1, cursor, 0u);
-    func_0898D9C0(game, pointer_cast<Object_0898D9C0>(log));
+    update_fade_window(game, pointer_cast<Object_0898D9C0>(log));
     const s32 room = signed_of(log->f4A8);
     const s32 content = signed_of(log->f4AC);
     if (content >= room) {
@@ -243,8 +243,8 @@ GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<mTextBoxFace> log
         u32 end = log->f224.f0;
         cursor.f0 = index;
         while (index != end) {
-            func_0898DB58(game, log, index);
-            func_0898D9E8(game, log, &cursor, 0x80u, 1u);
+            update_entry_line_count(game, log, index);
+            advance_ring_index(game, log, &cursor, 0x80u, 1u);
             index = cursor.f0;
             end = log->f224.f0;
         }
@@ -262,7 +262,7 @@ GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<mTextBoxFace> log
     s32 height = s8_at(game, index + log + 0x428u);
     if (height < content) {
         do {
-            func_0898D9E8(game, log, &cursor, 0x80u, 0xFFFFFFFFu);
+            advance_ring_index(game, log, &cursor, 0x80u, 0xFFFFFFFFu);
             index = cursor.f0;
             if (stop == index) {
                 index = 0u;
@@ -282,8 +282,8 @@ GT_FUNCTION(0x0898DDB8u, func_0898DDB8, Void, (Game &game, Ptr<mTextBoxFace> log
     s32 drawn = 0;
     do {
         ++drawn;
-        func_0898DB58(game, log, line_index);
-        func_0898D9E8(game, log, &cursor, 0x80u, 1u);
+        update_entry_line_count(game, log, line_index);
+        advance_ring_index(game, log, &cursor, 0x80u, 1u);
         line_index = cursor.f0;
     } while (drawn != height);
 }
@@ -294,7 +294,7 @@ GT_FUNCTION(0x0898DF5Cu, mTextBoxFace_copy_from, Void, (Game &game, Ptr<mTextBox
     GT_FRAME(0x30u);
     mScrollRange_copy_from(game, pointer_cast<mScrollRange>(log), other);
     if (other == 0u) return;
-    func_0898449C(game, log + 0x130u, other + 0x130u);
+    assign_style(game, log + 0x130u, other + 0x130u);
     const u32 begin = other->f220;
     const u32 end = other->f224;
     log->f220.f0 = begin;

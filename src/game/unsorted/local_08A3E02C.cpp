@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A3E02Cu, MGpb_getKeyList, Word, (Game &game, u32 result_slot, u3
             u32 number;
             if (table->f0 != 0u) number = word(game, table->f0 + entry_offset + 0x18u);
             else number = swap_bytes(word(game, table->f4 + entry_offset + 0x28u));
-            func_08A83160(game, &int_cell, 0u, number, static_cast<u32>(static_cast<s32>(number) >> 31));
+            new_long_holder_from_words(game, &int_cell, 0u, number, static_cast<u32>(static_cast<s32>(number) >> 31));
             if (second_slot != address_of(int_cell)) (void)gt_core_holder_reset(game, second_slot, int_cell);
             gt_core_holder_destroy(game, &int_cell);
 

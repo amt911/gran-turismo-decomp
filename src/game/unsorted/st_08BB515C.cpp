@@ -182,10 +182,10 @@ using namespace st_08BB515C;
 
 // Takes a 0x14 byte record from the pool of its class (finding or creating that pool in the holder's map), stores `value` at
 // +0xC with a use count of 1 at +0x10, and writes it to *out. Arguments: out, value. Returns out.
-GT_FUNCTION(0x08BB515Cu, func_08BB515C, Void, (Game &game, Ptr<Object_08BB515C> out, u32 value)) {
+GT_FUNCTION(0x08BB515Cu, create_pooled_counted_record, Void, (Game &game, Ptr<Object_08BB515C> out, u32 value)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08BB1D0C_2, local_0, 0u);
-    const Ptr<Object_08BB3B64> holder = func_08BB1F48(game);
+    const Ptr<Object_08BB3B64> holder = get_size_class_pools(game);
     local_0.f0 = 0x14u;
     Ptr<Object_08BB3B64> pool = holder->f30;
     Ptr<Object_08BB515C_record> record = 0u;
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08BB515Cu, func_08BB515C, Void, (Game &game, Ptr<Object_08BB515C> 
         record = pool_pop_zr914(game, pool);
     } else {
         const Ptr<Object_08BB35FC> map = address_of(holder->f24);
-        const Ptr<Object_08BB515C_found> found = func_08BB1D0C(game, pointer_cast<u32>(holder->f24.f0), holder->f24.f4, &local_0, 0x08BB1B40u);
+        const Ptr<Object_08BB515C_found> found = find_upper_bound(game, pointer_cast<u32>(holder->f24.f0), holder->f24.f4, &local_0, 0x08BB1B40u);
         bool have_pool = false;
         if (holder->f24.f4 != found) {
             pool = found->f0;

@@ -18,13 +18,13 @@ using namespace structured;
 
 // Builds a temporary from `source` (virtual +8 writes it through a stack record holding an empty string), releases the string,
 // hands the temporary to 0x089F7C44 for `object` and then to 0x089F9B74. Arguments: object, source.
-GT_FUNCTION(0x089F9234u, func_089F9234, Void, (Game &game, Ptr<Object_089F7C44> object, Ptr<Object_089F9234_1> source)) {
+GT_FUNCTION(0x089F9234u, set_end_values_from_object, Void, (Game &game, Ptr<Object_089F7C44> object, Ptr<Object_089F9234_1> source)) {
     GT_FRAME(0x50u);
     const Saved callers(game.rt, game.ctx, frame, {{18u, 0x38u}, {16u, 0x30u}, {19u, 0x3Cu}, {31u, 0x40u}, {17u, 0x34u}});
     GT_LOCAL(Object_089F7BD4_1, temporary, 4u);
     const u32 record = frame.at(0x14u);
     const u32 empty_header = &g_08D74FD0;
-    func_089FA09C(game, pointer_cast<Object_089F9B34>(&temporary));
+    construct_with_default_record_2(game, pointer_cast<Object_089F9B34>(&temporary));
 
     const Ptr<Object_089F9234_table> table = source->f0;
     put(game, frame.at(0x18u), empty_header + 0xCu);
@@ -41,8 +41,8 @@ GT_FUNCTION(0x089F9234u, func_089F9234, Void, (Game &game, Ptr<Object_089F7C44> 
         const s32 remaining = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, header);
     }
-    func_089F7C44(game, object, &temporary);
-    func_089F9B74(game, pointer_cast<Object_089F9B34>(&temporary));
+    set_all_end_values_2(game, object, &temporary);
+    destroy_range_and_free(game, pointer_cast<Object_089F9B34>(&temporary));
 }
 
 } // namespace gt::game

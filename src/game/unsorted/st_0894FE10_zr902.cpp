@@ -48,7 +48,7 @@ using namespace st_0894FE10_zr902;
 
 // Per-car ratio and gain: (object, float *ratio, u8 *flag, float *span, float *angle, float input, float gain kept by some paths).
 // Stores the clamped gain in the data object, passes the ratio to 0x0895B8C4 and returns 0 when there is nothing to compute, else 1.
-GT_FUNCTION(0x0894FE10u, func_0894FE10, Void,
+GT_FUNCTION(0x0894FE10u, compute_yaw_ratio_and_gain, Void,
             (Game &game, Ptr<Car> self, Ptr<float> out_ratio, Ptr<u8> out_flag, u32 out_span, Ptr<float> out_angle, float input)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_0, 0u);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x0894FE10u, func_0894FE10, Void,
 
     float sum = 0.0f;
     for (u32 i = 0u; i < 4u; ++i)
-        sum = sum + Ptr<Object_0894FE10_given_v2>(func_08955300(game, self, i))->f54;
+        sum = sum + Ptr<Object_0894FE10_given_v2>(get_indexed_state_member(game, self, i))->f54;
 
     float gain;
     if (sum == 0.0f || !(float_of(0x4031C71Du) < scale)) {
@@ -75,19 +75,19 @@ GT_FUNCTION(0x0894FE10u, func_0894FE10, Void,
         float total = 0.0f;
         const Ptr<CarRecord> record = self->record;
         for (u32 i = 0u; i < 4u; ++i) {
-            const Ptr<Object_0894FE10_slot> slot = func_08955300(game, self, i);
+            const Ptr<Object_0894FE10_slot> slot = get_indexed_state_member(game, self, i);
             const u32 index = slot->fE9;
-            total = total + *Ptr<float>{func_0894268C(game, record, i, index)};
+            total = total + *Ptr<float>{get_slot_by_row_and_column(game, record, i, index)};
         }
 
         float current = data->f51C;
-        const u32 boosted = func_0895BB08(game, self);
+        const u32 boosted = is_feedback_switch_on(game, self);
         if (boosted != 0u) {
             if (0.0f < current * input) current = current + psp_mul(input, g_08CF2F58);
             else current = current + psp_mul(input, g_08CF2F5C);
         }
 
-        const float sine = func_08B49F68(game, current * 0.5f);
+        const float sine = compute_tangent(game, current * 0.5f);
         float ratio = psp_mul(scale, sine) / record->f0;
         const float span = total / (scale * 4.0f);
         *out_flag = 0u;
@@ -96,13 +96,13 @@ GT_FUNCTION(0x0894FE10u, func_0894FE10, Void,
         if (span < ratio) {
             *out_flag = 1u;
             const float base = record->f0;
-            const float angle = func_08B4A430(game, psp_mul(span, base), data->speed);
+            const float angle = compute_arctangent2(game, psp_mul(span, base), data->speed);
             *out_angle = angle + angle;
             if (limited) ratio = span;
         } else if (ratio < -span) {
             *out_flag = 1u;
             const float base = record->f0;
-            const float angle = func_08B4A430(game, psp_mul(span, base), data->speed);
+            const float angle = compute_arctangent2(game, psp_mul(span, base), data->speed);
             *out_angle = angle * -2.0f;
             if (limited) ratio = -span;
         }
@@ -144,7 +144,7 @@ GT_FUNCTION(0x0894FE10u, func_0894FE10, Void,
     }
 
     data->f564 = gain;
-    func_0895B8C4(game, self, *out_ratio);
+    compute_two_ramp_weights(game, self, *out_ratio);
 }
 
 } // namespace gt::game

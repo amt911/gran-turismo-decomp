@@ -19,16 +19,16 @@ using namespace structured;
 
 // Stores the two floats at self + 0x18 and + 0x20, turns the second (through 0x08B70F28 and the double helpers: times pi, then
 // 0x08B71720 with 180.0) into an angle, and leaves 0x08B662C4(angle) at self + 0x24 and 0x08B66524(angle) at self + 0x28.
-GT_FUNCTION(0x088F65E4u, func_088F65E4, Void, (Game &game, Ptr<Object_088F65E4> self, float first, float degrees)) {
+GT_FUNCTION(0x088F65E4u, set_value_and_angle, Void, (Game &game, Ptr<Object_088F65E4> self, float first, float degrees)) {
     GT_FRAME(0x20u);
     self->f18 = first;
     self->f20 = degrees;
-    const u64 wide = func_08B70F28(game, degrees);
-    const u64 scaled = func_08B71394(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32), 0x54442D18u, 0x400921FBu);
-    const u64 radians = func_08B71720(game, static_cast<u32>(scaled), static_cast<u32>(scaled >> 32), 0u, 0x40668000u);
-    const float angle = func_08B71EC8(game, static_cast<u32>(radians), static_cast<u32>(radians >> 32));
-    self->f24 = func_08B662C4(game, angle);
-    self->f28 = func_08B66524(game, angle);
+    const u64 wide = float_to_double(game, degrees);
+    const u64 scaled = multiply_doubles(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32), 0x54442D18u, 0x400921FBu);
+    const u64 radians = divide_doubles(game, static_cast<u32>(scaled), static_cast<u32>(scaled >> 32), 0u, 0x40668000u);
+    const float angle = double_to_float(game, static_cast<u32>(radians), static_cast<u32>(radians >> 32));
+    self->f24 = compute_cosine_2(game, angle);
+    self->f28 = compute_sine_2(game, angle);
 }
 
 // Tears down the object: its vtable becomes 0x08CCE158; the vectors at +0xE4 and +0xCC each go through 0x08BEEA84 and free their

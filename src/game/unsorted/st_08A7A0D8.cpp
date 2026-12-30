@@ -20,7 +20,7 @@ GT_FUNCTION(0x08A82014u, adhoc_init_27E3E4_erase, Word, (Game &game, u32, u32 so
         hMap_holder_from(game, &local_0, source);
         const Ptr<Object_08A80F84> value = local_0;
         if (value == 0u) gt_core_null_object_check(game);
-        func_08A81F80(game, value, second);
+        erase_entry_by_key(game, value, second);
         return gt_core_holder_destroy(game, &local_0);
     }
     return 1u;

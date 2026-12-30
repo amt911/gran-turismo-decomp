@@ -35,15 +35,15 @@ using namespace st_08895B80;
 
 // Initialises `self` from `source` (a0, a1) and a second value (a2): clears the two parts of the record at self+0x1C and the
 // fields of the block at self+0x28, whose two pointers go to source+0x20. Returns self+0x28.
-GT_FUNCTION(0x08895B80u, func_08895B80, Void, (Game &game, Ptr<Object_08894B70> self, Ptr<Object_08894B60> source, u32 value)) {
+GT_FUNCTION(0x08895B80u, attach_source_buffer, Void, (Game &game, Ptr<Object_08894B70> self, Ptr<Object_08894B60> source, u32 value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08894E24_sub> record = self->f1C;
     self->f4 = value;
     self->f0 = source;
     self->f8 = 0u;
     self->fC = 0u;
-    func_0892B440(game, pointer_cast<Object_0892B440>(record));
-    func_0892B440(game, address_of(record->f20));
+    clear_input_state(game, pointer_cast<Object_0892B440>(record));
+    clear_input_state(game, address_of(record->f20));
     record->f40 = 0u;
     self->f24 = 0u;
     self->f18 = 0u;
@@ -55,11 +55,11 @@ GT_FUNCTION(0x08895B80u, func_08895B80, Void, (Game &game, Ptr<Object_08894B70> 
 
 // Gives the object (a0) a new 0x44-byte record at +0x1C, builds the static pair at 0x08D75EE0 on the first use and links it at
 // +0x20, then resets the other fields. Returns the word at +0x28.
-GT_FUNCTION(0x08895D88u, func_08895D88, Void, (Game &game, Ptr<Object_08894B70> object)) {
+GT_FUNCTION(0x08895D88u, Class_08CC1F30_construct_2, Void, (Game &game, Ptr<Object_08894B70> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08894E24_sub> record = static_cast<u32>(operator_new(game, 0x44u));
-    func_0892B440(game, pointer_cast<Object_0892B440>(record));
-    func_0892B440(game, address_of(record->f20));
+    clear_input_state(game, pointer_cast<Object_0892B440>(record));
+    clear_input_state(game, address_of(record->f20));
     record->f40 = 0u;
     object->f1C = record;
     const Ptr<s8> guard = &g_08D75ED8;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x0889608Cu, func_0889608C, Void, (Game &game, Ptr<Object_08895E74> 
             const u32 state = object->fEC;
             object->fF4 = count;
             if (state == 0u) {
-                if (func_08895A88(game, address_of(object->fB4), value) != 0u) return;
+                if (dispatch_by_mode(game, address_of(object->fB4), value) != 0u) return;
                 finish = true;
             } else {
                 if (state != 1u) return;
@@ -112,20 +112,20 @@ GT_FUNCTION(0x0889608Cu, func_0889608C, Void, (Game &game, Ptr<Object_08895E74> 
     if (finish) {
         const u32 count = object->fF4;
         object->fF0 = 0u;
-        func_08894E8C(game, address_of(object->fB4), count);
+        set_seventh_word(game, address_of(object->fB4), count);
         return;
     }
-    func_0892B440(game, value);
+    clear_input_state(game, value);
 }
 
 // Converts `source` (a2) with 0x0894D934 for `owner` (a0), hands the result and a local buffer to virtual +0xC of `object` (a1),
 // then gives the buffer to 0x0894D9A0. Returns what the virtual call returned.
-GT_FUNCTION(0x08898744u, func_08898744, Word, (Game &game, Ptr<World> owner, Ptr<Object_088984E4> object, u32 source)) {
+GT_FUNCTION(0x08898744u, pass_entry_record_to_object, Word, (Game &game, Ptr<World> owner, Ptr<Object_088984E4> object, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
-    const u32 converted = func_0894D934(game, owner, source);
+    const u32 converted = classify_entry_type(game, owner, source);
     const u32 result = call_virtual(game, object, 0xCu, {object, converted, address_of(local_0)}).v0;
-    func_0894D9A0(game, owner, source, &local_0);
+    unpack_entry_byte_record(game, owner, source, &local_0);
     return result;
 }
 
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08898918u, func_08898918, Word, (Game &game, Ptr<Object_08865F04_2
             func_088C97C4(game, second, word(game, self + 0x38u));
             const Ptr<Object_088C4D5C> subject = word(game, self + 0x38u);
             for (u32 offset = 0u; offset < 0x14u; offset += 4u) put(game, record + offset, 0u);
-            func_088C4D5C(game, subject, record);
+            fill_member_reference_record(game, subject, record);
             if (reference != 0u) {
                 const Ptr<Object_08898918_item> item = reference->f0;
                 if (item != 0u) put(game, record + 4u, item->f4);
@@ -184,42 +184,42 @@ GT_FUNCTION(0x08898918u, func_08898918, Word, (Game &game, Ptr<Object_08865F04_2
 
 // Sends the entry `key` (a1) of `self` (a0) to the object at +0x40 as a four-word record, then, when 0x088F8AA4 counts
 // something for the key, hands it the type 1 attribute.
-GT_FUNCTION(0x08898C10u, func_08898C10, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 key)) {
+GT_FUNCTION(0x08898C10u, Class_08CC20A8_send_entry_to_object, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 key)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     const Ptr<Object_088984E4> object = word(game, self + 0x40u);
     if (object != 0u) {
-        const u32 converted = func_08898744(game, word(game, self + 0x34u), object, key);
+        const u32 converted = pass_entry_record_to_object(game, word(game, self + 0x34u), object, key);
         put(game, frame.at(8u), 0xFFFFFFFFu);
         put(game, frame.at(0u), 0u);
         put(game, frame.at(4u), 0u);
         put(game, frame.at(0xCu), 0u);
-        const u32 first = func_0894CF58(game, word(game, self + 0x34u), key);
+        const u32 first = get_entry_member_0c(game, word(game, self + 0x34u), key);
         put(game, frame.at(0u), first);
-        const u32 second = func_0894CFB8(game, word(game, self + 0x34u), key);
+        const u32 second = get_entry_member_14e0_2(game, word(game, self + 0x34u), key);
         const Ptr<Object_088984E4> receiver = word(game, self + 0x40u);
         put(game, frame.at(4u), second);
         put(game, frame.at(0xCu), converted);
         put(game, frame.at(8u), key);
         call_virtual(game, receiver, 0x10u, {receiver, key, frame.at(0u), receiver});
     }
-    const s32 count = signed_of(func_088F8AA4(game, self, key));
+    const s32 count = signed_of(count_slot_objects(game, self, key));
     const Ptr<Object_088984E4> listener = word(game, self + 0x40u);
     if (listener == 0u || count <= 0) return listener;
-    const Ptr<Object_08898C10_entry> entry = func_088F8D58(game, self, key);
+    const Ptr<Object_08898C10_entry> entry = get_selected_slot_object(game, self, key);
     if (entry == 0u) return entry;
     const Ptr<Object_0885C1D0_3> handler = address_of(entry->f20);
     if ((result = CarDriverParameter_type(game, handler)) != 1u) return result;
     const Ptr<Object_088984E4_2> attribute = func_088970E0(game, handler);
-    const u32 found = func_0889854C(game, self, key);
-    return func_088984E4(game, word(game, self + 0x40u), key, attribute, found);
+    const u32 found = is_key_result_one(game, self, key);
+    return apply_expanded_byte_groups(game, word(game, self + 0x40u), key, attribute, found);
 }
 
 // Looks up an object from the word at +0xC of a0 and asks its virtual +0x78 for a word and a byte; when it answers non-zero,
 // stores them in `output` (a2). Returns that answer, or 0.
-GT_FUNCTION(0x0889947Cu, func_0889947C, Word, (Game &game, Ptr<Object_08898FF8> self, u32 second, Ptr<u16> output)) {
+GT_FUNCTION(0x0889947Cu, Class_08CC2220_get_entry_word_and_byte, Word, (Game &game, Ptr<Object_08898FF8> self, u32 second, Ptr<u16> output)) {
     GT_FRAME(0x20u);
-    const u32 object = func_088F8D58(game, self->fC, second);
+    const u32 object = get_selected_slot_object(game, self->fC, second);
     u32 result = 0u;
     if (object != 0u) {
         result = call_virtual(game, object, 0x78u, {object, frame.at(4u), frame.at(0u)}).v0;
@@ -233,7 +233,7 @@ GT_FUNCTION(0x0889947Cu, func_0889947C, Word, (Game &game, Ptr<Object_08898FF8> 
 
 // Resets the four 0xD4-byte slots of the object (a0) from +0x78, loads them with 0x0889B1FC, then sets up and draws each of them
 // for the owner (a1).
-GT_FUNCTION(0x0889B394u, func_0889B394, Void, (Game &game, Ptr<Object_0889B1FC> object, Ptr<Object_08899D84> owner)) {
+GT_FUNCTION(0x0889B394u, prepare_four_slots, Void, (Game &game, Ptr<Object_0889B1FC> object, Ptr<Object_08899D84> owner)) {
     GT_FRAME(0x20u);
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<Object_0889B394_slot> slot = object + 0x78u + i * 0xD4u;
@@ -241,14 +241,14 @@ GT_FUNCTION(0x0889B394u, func_0889B394, Void, (Game &game, Ptr<Object_0889B1FC> 
         slot->fD0 = 0u;
         slot->fD1 = 0u;
     }
-    func_0889B1FC(game, object, owner);
+    emit_record_groups_2(game, object, owner);
     const Ptr<Object_0889B394_source> source = object->f58;
     const Ptr<Object_0889B394_handle> handle = source != 0u ? Ptr<Object_0889B394_handle>(source->f10) : nullptr;
     u32 slot = object + 0x70u;
     for (u32 index = 0u; index < 4u; ++index, slot += 0xD4u) {
         render::push_matrix(game);
-        func_0889AB88(game, owner, index, handle);
-        func_08899D84(game, owner, index);
+        aim_through_virtuals_2(game, owner, index, handle);
+        rotate_x_by_child_angle(game, owner, index);
         if ((index & 1u) != 0u) render::rotate_y(game, 180.0f);
         render::store_matrix(game, slot + 0x14u);
         const u32 tilted = u8_at(game, slot + 0xDAu);

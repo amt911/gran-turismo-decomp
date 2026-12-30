@@ -39,20 +39,20 @@ GT_FUNCTION(0x08A03BB8u, mColorObject_construct_2, Void, (Game &game, Ptr<mColor
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBBE10;
-    const Ptr<Object_08A03B64_grid> sub = address_of(self->f20);
-    func_0896418C(game, sub, other);
+    const Ptr<Object_08A0ADE8> sub = address_of(self->r);
+    copy_vec4_over_default_2(game, sub, other);
     const u32 value = other->f10;
     sub->f10 = value;
 }
 
 // Same as 08A03BB8: constructs `self` (a0) from `other` (a1), setting the vtable, the sub-object at self + 0x20 and
 // self[0x30] = other[0x10]; returns that word.
-GT_FUNCTION(0x08A03CFCu, func_08A03CFC, Word, (Game &game, Ptr<mColorObject> self, Ptr<Object_08A03CFC_1> other)) {
+GT_FUNCTION(0x08A03CFCu, mColorObject_construct_4, Word, (Game &game, Ptr<mColorObject> self, Ptr<Object_08A03CFC_1> other)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBBE10;
-    const Ptr<Object_08A03B64_grid> sub = address_of(self->f20);
-    func_0896418C(game, sub, other);
+    const Ptr<Object_08A0ADE8> sub = address_of(self->r);
+    copy_vec4_over_default_2(game, sub, other);
     const u32 value = other->f10;
     sub->f10 = value;
     return value;
@@ -90,8 +90,8 @@ GT_FUNCTION(0x08A073D4u, mColorFace_enlist_at_start, Word, (Game &game)) {
 }
 
 // Sets bit 3 of the word at self + 0x1A0 to whether the float at self + 0x13C equals 1.0 (false for NaN); returns the new word.
-GT_FUNCTION(0x08A075E4u, func_08A075E4, Word, (Game &game, Ptr<Object_08A075E4> self)) {
-    const bool is_one = self->f130.fC == 1.0f;
+GT_FUNCTION(0x08A075E4u, update_value_is_one_flag, Word, (Game &game, Ptr<Object_08A075E4> self)) {
+    const bool is_one = self->emission_color.fC == 1.0f;
     const u32 flags = with_bit_field(self->f1A0, is_one ? 1u : 0u, 3u, 1u);
     self->f1A0 = flags;
     return flags;

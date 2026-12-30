@@ -29,11 +29,11 @@ namespace gt::game {
 using namespace structured;
 
 // Ten steps on word(self)[0x5AC], then ends in 0x08866FA8.
-GT_FUNCTION(0x0885E940u, func_0885E940, Void, (Game &game, Ptr<Object_0885E940> self)) {
+GT_FUNCTION(0x0885E940u, reset_on_course_exit, Void, (Game &game, Ptr<Object_0885E940> self)) {
     GT_FRAME(0x10u);
-    func_088D6E9C(game, self->f0->f5AC);
+    set_flag_if_state_holds(game, self->f0->f5AC);
     func_088CBFD4(game);
-    func_088CBE6C(game);
+    reset_all_record_tables(game);
     func_088CA548(game);
     func_088C9780(game);
     func_08916474(game);
@@ -47,35 +47,35 @@ GT_FUNCTION(0x0885E940u, func_0885E940, Void, (Game &game, Ptr<Object_0885E940> 
 
 // Stores `angle` at +0x94 of the object self[0xC], then writes to its +0x90 the second float of a vector from 0x08A517B4 after 0x08B4A6A0
 // (factor 57.2958).
-GT_FUNCTION(0x08870870u, func_08870870, Void, (Game &game, Ptr<Object_08870870> self, float angle)) {
+GT_FUNCTION(0x08870870u, set_angle_and_store_euler_degrees, Void, (Game &game, Ptr<Object_08870870> self, float angle)) {
     GT_FRAME(0x30u);
     self->fC->f94 = angle;
-    func_08A517B4(game, frame.at(0x10u), address_of(self->fC->f0), 3u);
+    extract_euler_angles(game, frame.at(0x10u), address_of(self->fC->f0), 3u);
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(game, frame.at(offset), word(game, frame.at(0x10u + offset)));
-    func_08B4A6A0(game, frame.at(0u), float_of(0x42652EE0u));
+    scale_vector4(game, frame.at(0u), float_of(0x42652EE0u));
     const Ptr<Object_08870870_object> object = self->fC;
     object->f90 = word(game, frame.at(4u));
 }
 
 // When flag 0x200 of the word at self+0x60 is set: stores the result of 0x08A0F8C8(self) at self+0x78, then runs 0x089C1A1C with
 // (self+0x80, 1.0f) if the byte at self+0xC8 is set, else with (self+0x90, the float at self+0xA0). Returns 0 when the flag is clear.
-GT_FUNCTION(0x089C1E34u, func_089C1E34, Word, (Game &game, Ptr<mMoveActor> self)) {
+GT_FUNCTION(0x089C1E34u, mMoveActor_refresh_state_box, Word, (Game &game, Ptr<mMoveActor> self)) {
     const u32 flags = self->f60 & 0x200u;
     if (flags == 0u) return flags;
     GT_FRAME(0x10u);
-    const u32 value = func_08A0F8C8(game, pointer_cast<Object_08A0F8C8>(self));
+    const u32 value = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
     const bool from_offset = self->fC8 != 0u;
     self->f78 = value;
     const Ptr<Object_089C1A1C_1> source = from_offset ? address_of(self->f80) : address_of(self->f90);
     const float amount = from_offset ? 1.0f : float(self->fA0);
     frame.close();
-    return func_089C1A1C(game, self, source, amount);
+    return set_box_and_reset_state(game, self, source, amount);
 }
 
 // Base step, then scales the pair at self+0x26C by the factors and adds 0.5. Returns what the base step returned.
-GT_FUNCTION(0x089F17ECu, func_089F17EC, Word, (Game &game, Ptr<Object_089E1C90> self, float scale_x, float scale_y)) {
+GT_FUNCTION(0x089F17ECu, mFrameImageFace_scale_bounds_and_padding, Word, (Game &game, Ptr<Object_089E1C90> self, float scale_x, float scale_y)) {
     GT_FRAME(0x20u);
-    const u32 left = func_0896ABF4(game, pointer_cast<Object_08808D54>(self), scale_x, scale_y);
+    const u32 left = mWidget_scale_bounds_and_padding(game, pointer_cast<Object_08808D54>(self), scale_x, scale_y);
     const float x = float_at(game, self + 0x26Cu);
     const float y = float_at(game, self + 0x270u);
     put_float(game, self + 0x26Cu, psp_mul(scale_x, x) + 0.5f);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x089F17ECu, func_089F17EC, Word, (Game &game, Ptr<Object_089E1C90> 
 
 // Calls virtual +0x58 of the object *holder (assert when null), builds a temporary holder from its 64-bit result, assigns it to
 // `self` and destroys the temporary.
-GT_FUNCTION(0x08AA2244u, func_08AA2244, Void, (Game &game, u32 self, Ptr<Object_08A8ADC0_1> holder)) {
+GT_FUNCTION(0x08AA2244u, convert_to_double_value, Void, (Game &game, u32 self, Ptr<Object_08A8ADC0_1> holder)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A8ADC0_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);

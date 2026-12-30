@@ -113,14 +113,14 @@ using namespace structured;
 using namespace st_088865C8;
 
 // Forwards to 0x08886B00 with the words at +0xC and +8 of the object in a0, and a1 as third argument.
-GT_FUNCTION(0x08886DE0u, func_08886DE0, Void, (Game &game, Ptr<Object_0886AAA4_1> object, u32 value)) {
+GT_FUNCTION(0x08886DE0u, set_own_source_from_text, Void, (Game &game, Ptr<Object_0886AAA4_1> object, u32 value)) {
     GT_FRAME(0x10u);
-    func_08886B00(game, pointer_cast<Object_088737EC>(object->fC), object->f8, value);
+    set_source_from_text(game, pointer_cast<Object_088737EC>(object->fC), object->f8, value);
 }
 
 // If the object (a0) has +0x40 set and bit 0 of its record's halfword +0x26 is clear: two updates, then 0x08886B00
 // with a1 and the list at +0x184.
-GT_FUNCTION(0x08886E04u, func_08886E04, Word, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_0886AF24> value)) {
+GT_FUNCTION(0x08886E04u, reload_source_from_text, Word, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_0886AF24> value)) {
     {
         GT_FRAME(0x10u);
         if (self->f38.f8[0u] == 0u) {
@@ -130,24 +130,24 @@ GT_FUNCTION(0x08886E04u, func_08886E04, Word, (Game &game, Ptr<Object_088737EC> 
         if ((u16_at(game, record + 0x26u) & 1u) != 0u) {
             return 1u;
         }
-        func_088858B0(game, self);
+        detach_and_release_archive(game, self);
         func_08884B98(game, self);
     }
-    return func_08886B00(game, self, value, word(game, self + 0x184u));
+    return set_source_from_text(game, self, value, word(game, self + 0x184u));
 }
 
 // Rebuilds the object (a0) from the source (a1): resizes the shared-pointer list of the current slot to the item count
 // and copies every item's {value, block} pair into it.
-GT_FUNCTION(0x08889628u, func_08889628, Void, (Game &game, Ptr<Object_08888640> self, Ptr<Object_08889244_1> source, u32 a2)) {
+GT_FUNCTION(0x08889628u, Class_08CC19B0_refill_slot_item_list, Void, (Game &game, Ptr<Object_08888640> self, Ptr<Object_08889244_1> source, u32 a2)) {
     GT_FRAME(0x40u);
-    func_08889244(game, pointer_cast<Object_088884F0>(self), source, a2);
+    Class_08CC1950_refresh_entries_from_source(game, pointer_cast<Object_088884F0>(self), source, a2);
     const Ptr<Object_08B1BE48> source_count = source->f10;
     if (source_count == 0u) return;
 
     const Ptr<Object_08B1C2BC> slots = address_of(self->f40);
-    func_08B1BEEC(game, pointer_cast<Object_08B1BE50>(slots), source_count);
+    update_second_word_if_given_2(game, pointer_cast<Object_08B1BE50>(slots), source_count);
     const u32 slot = slots->f4;
-    func_08B1C324(game, pointer_cast<Object_08B1BE50>(slots), slot);
+    set_bit_3(game, pointer_cast<Object_08B1BE50>(slots), slot);
     const u32 total = func_088884D4(game, pointer_cast<Object_088884D4>(self));
 
     const Ptr<Object_08BA9710> list = address_of(self->f1C[slot]);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08889628u, func_08889628, Void, (Game &game, Ptr<Object_08888640> 
     if (total < size) {
         func_08BA9710(game, list, begin + total * 8u, pointer_cast<Object_08BA9710_2>(self->f1C[slot].f4));
     } else {
-        func_08BA9DB8(game, list, self->f1C[slot].f4, total - size, frame.at(0u));
+        insert_n_shared_pairs_2(game, list, self->f1C[slot].f4, total - size, frame.at(0u));
     }
     release_block(game, word(game, frame.at(4u)));
 
@@ -183,10 +183,10 @@ GT_FUNCTION(0x08889628u, func_08889628, Void, (Game &game, Ptr<Object_08888640> 
 
 // Selects the slot for the word at +0x10 of a1, then calls virtual +0x34 (with a1) on every non-null item of that slot's
 // list in the object (a0).
-GT_FUNCTION(0x088898DCu, func_088898DC, Void, (Game &game, Ptr<Object_088881C8> self, Ptr<Object_088881C8_1> source)) {
+GT_FUNCTION(0x088898DCu, forward_event_to_slot_items, Void, (Game &game, Ptr<Object_088881C8> self, Ptr<Object_088881C8_1> source)) {
     const Ptr<Object_088898DC_slots> slots = address_of(self->f40);
     GT_FRAME(0x10u);
-    func_08B1BF1C(game, pointer_cast<Object_08B1BF1C>(slots), source->f10);
+    store_accepted_value(game, pointer_cast<Object_08B1BF1C>(slots), source->f10);
     const s32 slot = slots->f8;
     if (slot < 0) {
         return;
@@ -214,15 +214,15 @@ GT_FUNCTION(0x088899D4u, func_088899D4, Void, (Game &game, Ptr<Object_088884F0> 
     container->f4 = 0u;
     container->f8 = 0u;
     self->f18 = owner;
-    func_08BA9878(game, container, 0x10u);
+    reserve_vector_capacity_2(game, container, 0x10u);
 }
 
 // For item a1 of the object (a0): when allowed, runs virtual +0x70 with the index; otherwise counts a use in the item's
 // record and posts message 0x21 with the index.
-GT_FUNCTION(0x0888B88Cu, func_0888B88C, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 index)) {
+GT_FUNCTION(0x0888B88Cu, Class_08CC1B78_use_item_or_post_request, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 index)) {
     GT_FRAME(0xB0u);
     const Ptr<u32> state = func_0889417C(game, self->fC);
-    if ((*state & 2u) != 0u && func_088DB2C8(game, self->f4, index) != 0u) {
+    if ((*state & 2u) != 0u && is_mask_bit_set_2(game, self->f4, index) != 0u) {
         put16(game, frame.at(0u), index);
         put8(game, self->f4->f5E8.f28.f8, 0u);
         return call_virtual(game, self, 0x70u, {self, self->f4 + 4u, frame.at(0u), 1u, 0u, 0u}).v0;
@@ -232,17 +232,17 @@ GT_FUNCTION(0x0888B88Cu, func_0888B88C, Word, (Game &game, Ptr<Object_0888B1F8> 
     const Ptr<Object_08865F04_4> receiver = self->f18;
     put(game, frame.at(8u), 0x21u);
     put(game, frame.at(0x10u), index);
-    return func_088936A4(game, pointer_cast<Object_088936A4>(receiver), frame.at(8u));
+    return invoke_object_callback(game, pointer_cast<Object_088936A4>(receiver), frame.at(8u));
 }
 
 // Creates the 0x1D8-byte object and stores it at a0[0]; a0[1] receives the static object at 0x08D75E90, built on first use.
-GT_FUNCTION(0x0888ED2Cu, func_0888ED2C, Word, (Game &game, Ptr<Object_0888ED2C> out)) {
+GT_FUNCTION(0x0888ED2Cu, create_object_and_get_static, Word, (Game &game, Ptr<Object_0888ED2C> out)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_0888ED2C_object> object = static_cast<u32>(operator_new(game, 0x1D8u));
-    func_088D65DC(game, address_of(object->f188));
-    func_08894444(game, address_of(object->f190));
-    func_08893F7C(game, address_of(object->f198));
+    Class_08CC36F8_construct(game, address_of(object->f188));
+    Class_08CC1DD8_construct(game, address_of(object->f190));
+    Class_08CC1DA8_construct_2(game, address_of(object->f198));
     object->f0 = 0u;
     gt_libc_memset(game, address_of(object->f8), 0u, 0x178u);
     object->f180 = 0u;
@@ -269,25 +269,25 @@ GT_FUNCTION(0x0888ED2Cu, func_0888ED2C, Word, (Game &game, Ptr<Object_0888ED2C> 
 }
 
 // Sum of what 0x088D9FD8 and 0x088EF80C(4) answer.
-GT_FUNCTION(0x0888F390u, func_0888F390, Word, (Game &game)) {
+GT_FUNCTION(0x0888F390u, get_total_size, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 first = func_088D9FD8(game);
+    const u32 first = get_size_aligned_to_sixteen_2(game);
     const u32 second = func_088EF80C(game);
     return first + second;
 }
 
 // Forwards its eight arguments to 0x0888F558 with a ninth argument of 1 on the stack.
-GT_FUNCTION(0x0888FBD8u, func_0888FBD8, Void, (Game &game, u32 stream, Ptr<Object_08865F04_2> source, u32 replay, Ptr<Object_08865F04_2> sizer, u32 buffer_owner, u32 holder, u32 count, u32 selected)) {
+GT_FUNCTION(0x0888FBD8u, write_replay_data_with_flag, Void, (Game &game, u32 stream, Ptr<Object_08865F04_2> source, u32 replay, Ptr<Object_08865F04_2> sizer, u32 buffer_owner, u32 holder, u32 count, u32 selected)) {
     Frame frame(game, 0x20u);
     put(game, frame.at(0u), 1u);
-    func_0888F558(game, stream, source, replay, sizer, buffer_owner, holder, count, selected);
+    write_replay_data(game, stream, source, replay, sizer, buffer_owner, holder, count, selected);
 }
 
 // Forwards the eight register arguments to 0x0888F558 with a ninth argument of 0 on the stack.
-GT_FUNCTION(0x0888FBF8u, func_0888FBF8, Void, (Game &game, Ptr<Object_0888F53C> stream, Ptr<Object_08865F04_2> source, u32 replay, Ptr<Object_08865F04_2> sizer, u32 buffer_owner, u32 holder, u32 count, u32 selected)) {
+GT_FUNCTION(0x0888FBF8u, write_replay_data_without_flag, Void, (Game &game, Ptr<Object_0888F53C> stream, Ptr<Object_08865F04_2> source, u32 replay, Ptr<Object_08865F04_2> sizer, u32 buffer_owner, u32 holder, u32 count, u32 selected)) {
     Frame frame(game, 0x20u);
     put(game, frame.at(0u), 0u);
-    func_0888F558(game, stream, source, replay, sizer, buffer_owner, holder, count, selected);
+    write_replay_data(game, stream, source, replay, sizer, buffer_owner, holder, count, selected);
 }
 
 } // namespace gt::game

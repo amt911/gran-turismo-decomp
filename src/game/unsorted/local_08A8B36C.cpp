@@ -28,7 +28,7 @@ GT_FUNCTION(0x08A8B36Cu, func_08A8B36C, Word, (Game &game, Ptr<Object_08A8B36C> 
     const u32 high = self->f1C;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult method = call_table_a1(game, object, 0x58u);
-    const u64 compared = func_08B71394(game, low, high, method.v0, method.v1);
+    const u64 compared = multiply_doubles(game, low, high, method.v0, method.v1);
     func_08A8B098(game, &local_0, high, static_cast<u32>(compared), static_cast<u32>(compared >> 32));
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);

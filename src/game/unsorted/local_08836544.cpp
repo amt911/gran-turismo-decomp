@@ -34,9 +34,9 @@ GT_FUNCTION(0x08836544u, mRaceSound_register_members, Word, (Game &game, Ptr<Obj
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, held);
-    func_08B8850C(game, self, &g_08CF6F14, 0x08835DDCu);
-    const auto method = [&](u32 name, u32 code) { func_08B878E8(game, self, name, code, code); };
-    const auto property = [&](u32 name, u32 code) { func_08B86FB0(game, self, name, code); };
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08835DDCu);
+    const auto method = [&](u32 name, u32 code) { register_attribute(game, self, name, code, code); };
+    const auto property = [&](u32 name, u32 code) { register_named_method(game, self, name, code); };
     property(text_08C9B810, 0x088359E0u);
     property(text_08C9B82C, 0x0883728Cu);
     property(text_08C9B840, 0x0883712Cu);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08836544u, mRaceSound_register_members, Word, (Game &game, Ptr<Obj
     method(text_08C9B934, 0x0883627Cu);
     method(text_08C9B948, 0x08836514u);
     method(text_08C9B95C, 0x08837114u);
-    return func_08B86FB0(game, self, text_08C9B970, 0x08836844u);
+    return register_named_method(game, self, text_08C9B970, 0x08836844u);
 }
 
 // Registers the script methods and properties of one object class after building its base name; self is the object.
@@ -76,9 +76,9 @@ GT_FUNCTION(0x08A22E38u, mSoundContext_register_members, Word, (Game &game, Ptr<
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, held);
-    func_08B8850C(game, self, &g_08CF6F14, 0x08A2240Cu);
-    const auto method = [&](u32 name, u32 code) { func_08B878E8(game, self, name, code, code); };
-    const auto property = [&](u32 name, u32 code) { func_08B87108(game, self, name, code); };
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A2240Cu);
+    const auto method = [&](u32 name, u32 code) { register_attribute(game, self, name, code, code); };
+    const auto property = [&](u32 name, u32 code) { register_native_method(game, self, name, code); };
     method(text_08CAAADC, 0x08A224C8u);
     method(text_08CAAAF0, 0x08A225B0u);
     method(text_08CAAB08, 0x08A22698u);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A22E38u, mSoundContext_register_members, Word, (Game &game, Ptr<
     property(text_08CAAC04, 0x08A233B0u);
     property(text_08CAAC1C, 0x08A23118u);
     property(text_08CAAC34, 0x08A21ED4u);
-    return func_08B87108(game, self, text_08CAAC3C, 0x08A21EDCu);
+    return register_native_method(game, self, text_08CAAC3C, 0x08A21EDCu);
 }
 
 } // namespace gt::game

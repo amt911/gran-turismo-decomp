@@ -67,9 +67,9 @@ GT_FUNCTION(0x08A2C754u, MDynRes_setFloat, Void, (Game &game, u32 result, s32 co
     const float amount = call_slot(game, number, 0x54u, {number}).f0;
 
     GT_LOCAL(Object_08C1A1E4, record, 0xCu);
-    func_08C1A1E4(game, &record, text);
-    func_08C1A168(game, pointer_cast<Object_08C1A168>(&record), amount);
-    const float answer = func_08C1A13C(game, pointer_cast<Object_08C1A13C>(&record));
+    Class_08CD1D40_construct(game, &record, text);
+    set_float_value(game, pointer_cast<Object_08C1A168>(&record), amount);
+    const float answer = get_float_value(game, pointer_cast<Object_08C1A13C>(&record));
 
     GT_LOCAL(u32, value, 4u);
     adhoc_new_float_object(game, address_of(value), answer);
@@ -94,8 +94,8 @@ GT_FUNCTION(0x08A2C87Cu, MDynRes_setBool, Void, (Game &game, u32 result, s32 cou
     const u32 enabled = call_virtual(game, option, 0x3Cu, {option}).v0;
 
     GT_LOCAL(Object_08C19C20, record, 0xCu);
-    func_08C19C20(game, &record, text);
-    func_08C1A114(game, pointer_cast<Object_08C1A114>(&record), enabled != 0u ? 1u : 0u);
+    Class_08CD0E18_construct(game, &record, text);
+    set_bool_value(game, pointer_cast<Object_08C1A114>(&record), enabled != 0u ? 1u : 0u);
     const u32 answer = func_08C19BEC(game, pointer_cast<Object_08C19BEC>(&record));
 
     GT_LOCAL(u32, value, 4u);
@@ -122,8 +122,8 @@ GT_FUNCTION(0x08A2C9A4u, MDynRes_setString, Void, (Game &game, u32 result, s32 c
     call_virtual(game, second, 0xCu, {address_of(second_text), second});
 
     GT_LOCAL(Object_08C1A21C, scratch, 0x14u);
-    func_08C1A21C(game, &scratch, first_text);
-    func_08C1A0F0(game, pointer_cast<Object_08C1A0F0>(&scratch), second_text);
+    Class_08CD1D88_construct(game, &scratch, first_text);
+    set_string_value(game, pointer_cast<Object_08C1A0F0>(&scratch), second_text);
     const u32 combined = func_08C1A0C4(game, pointer_cast<Object_08C1A0C4>(&scratch));
     if (combined != 0u) {
         GT_LOCAL(u32, text, 4u);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A2CB48u, MDynRes_importBlob, Void, (Game &game, u32 result, s32 
     const u32 first_object = script_object_088(game.rt, game.ctx, arguments);
     call_virtual(game, first_object, 0xCu, {address_of(first_text), first_object});
     GT_LOCAL(Object_08C1A254, first_parser, 0x28u);
-    func_08C1A254(game, &first_parser, first_text);
+    Class_08CD1DA0_construct(game, &first_parser, first_text);
     const Ptr<Object_0880D054_2> first = func_08C1A18C(game, pointer_cast<Object_08C1A18C>(&first_parser));
     Class_08CD1DA0_destroy(game, &first_parser);
 
@@ -158,13 +158,13 @@ GT_FUNCTION(0x08A2CB48u, MDynRes_importBlob, Void, (Game &game, u32 result, s32 
     const u32 second_object = script_object_088(game.rt, game.ctx, arguments + 4u);
     call_virtual(game, second_object, 0xCu, {address_of(second_text), second_object});
     GT_LOCAL(Object_08C1A28C, second_parser, 0x10u);
-    func_08C1A28C(game, &second_parser, second_text);
+    Class_08CD1DB8_construct(game, &second_parser, second_text);
     const u32 second = func_08C1A1B8(game, pointer_cast<Object_08C1A1B8>(&second_parser));
     Class_08CD1DB8_destroy(game, &second_parser);
 
     if (first != 0u) {
         GT_LOCAL(u32, value, 4u);
-        func_08A44D9C(game, &value, first, second, 0u);
+        create_blob_holder_2(game, &value, first, second, 0u);
         if (result != address_of(value)) gt_core_holder_reset(game, result, value);
         gt_core_holder_destroy(game, &value);
     }
@@ -190,8 +190,8 @@ GT_FUNCTION(0x08A2CCC8u, MDynRes_importFloat, Void, (Game &game, u32 result, s32
     }
 
     GT_LOCAL(Object_08C1A39C, record, 0xCu);
-    func_08C1A4B8(game, &record, text, amount);
-    const float answer = func_08C1A13C(game, pointer_cast<Object_08C1A13C>(&record));
+    Class_08CD1DD0_construct(game, &record, text, amount);
+    const float answer = get_float_value(game, pointer_cast<Object_08C1A13C>(&record));
     Class_08CD1DD0_destroy(game, &record);
 
     GT_LOCAL(u32, value, 4u);
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08A2CDFCu, MDynRes_importBool, Void, (Game &game, u32 result, s32 
     }
 
     GT_LOCAL(Object_08C1A348, record, 0xCu);
-    func_08C1A538(game, &record, text, enabled);
+    Class_08CD1DE8_construct(game, &record, text, enabled);
     const u32 answer = func_08C19BEC(game, pointer_cast<Object_08C19BEC>(&record));
     Class_08CD1DE8_destroy(game, &record);
 
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08A2CF30u, MDynRes_importString, Void, (Game &game, u32 result, s3
     call_virtual(game, source, 0xCu, {address_of(input), source});
 
     GT_LOCAL(Object_08C1A21C, scratch, 0x10u);
-    func_08C1A21C(game, &scratch, input);
+    Class_08CD1D88_construct(game, &scratch, input);
     const u32 converted = func_08C1A0C4(game, pointer_cast<Object_08C1A0C4>(&scratch));
     Class_08CD1D88_destroy(game, &scratch);
     if (converted != 0u) {
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08A30468u, MPDINetwork_updateAdHocMatchingSharedObject, Void, (Gam
     if (object == 0u) gt_core_null_object_check(game);
     const u32 field_d8 = call_virtual(game, object, 0xD8u, {object}).v0;
 
-    const u32 answer = func_08B31000(game, service, key, field_dc, field_d8);
+    const u32 answer = update_shared_object(game, service, key, field_dc, field_d8);
     GT_LOCAL(u32, value, 0u);
     adhoc_new_bool_object(game, address_of(value), answer);
     if (result != address_of(value)) gt_core_holder_reset(game, result, value);
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08A30468u, MPDINetwork_updateAdHocMatchingSharedObject, Void, (Gam
 
 // Appends `length` bytes of `source` to a fixed text buffer (enabled byte at +0, used size at +4, characters at +8) and
 // terminates it. Returns 0 when it fills up (the last byte, +0x407, is zeroed), otherwise 1.
-GT_FUNCTION(0x08A322A8u, func_08A322A8, Void, (Game &game, Ptr<Object_08A322A8> buffer, Ptr<u8> source, s32 length)) {
+GT_FUNCTION(0x08A322A8u, append_to_text_buffer, Void, (Game &game, Ptr<Object_08A322A8> buffer, Ptr<u8> source, s32 length)) {
     if (buffer->f0 == 0u) {
         return;
     }

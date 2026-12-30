@@ -54,11 +54,11 @@ using namespace st_08C34650;
 
 // Erases the nodes [first, end) of `list`: the whole list through 0x08C345A8 when `first` is the first node and `end` the sentinel,
 // otherwise unlinks each node, releases its record and frees it while counting the list's +0x14 down.
-GT_FUNCTION(0x08C34650u, func_08C34650, Void, (Game &game, Ptr<Object_08C345A8> list, Ptr<Object_08B5F174> first, Ptr<Object_08B5F174> end)) {
+GT_FUNCTION(0x08C34650u, erase_tree_range_3, Void, (Game &game, Ptr<Object_08C345A8> list, Ptr<Object_08B5F174> first, Ptr<Object_08B5F174> end)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08B5F174> sentinel = address_of(list->f4);
     if (list->f4.f8.f0 == first && end == sentinel) {
-        func_08C345A8(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
+        destroy_string_nodes(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
         list->f4.fC.f0 = sentinel;
         list->f4.f10.f0 = 0u;
         list->f4.f8.f0 = sentinel;
@@ -70,8 +70,8 @@ GT_FUNCTION(0x08C34650u, func_08C34650, Void, (Game &game, Ptr<Object_08C345A8> 
     Ptr<Object_08B5F174> node = first;
     u32 remaining;
     do {
-        const Ptr<Object_08B5F174> next = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
-        const Ptr<Object_08C34650_removed> removed = func_08B5F444(game, node, sentinel);
+        const Ptr<Object_08B5F174> next = tree_increment(game, pointer_cast<Object_08B5F100>(node));
+        const Ptr<Object_08C34650_removed> removed = unlink_tree_node_and_rebalance(game, node, sentinel);
         const u32 record = removed->f10;
         const u32 block = record - 0xCu;
         if (block != kRecordSentinel) {
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08C34650u, func_08C34650, Void, (Game &game, Ptr<Object_08C345A8> 
 
 // Inserts the 0x54-byte element *value before `position` in the vector {begin, end, capacity end}, doubling the storage
 // when it is full.
-GT_FUNCTION(0x08C47924u, func_08C47924, Void, (Game &game, Ptr<Object_089AFA10_2> vector, Ptr<Object_08C46F94_1> position, u32 value)) {
+GT_FUNCTION(0x08C47924u, insert_84_byte_element, Void, (Game &game, Ptr<Object_089AFA10_2> vector, Ptr<Object_08C46F94_1> position, u32 value)) {
     GT_FRAME(0x80u);
     // Exact divisions by 0x54: a shift, then the inverse of 21.
     constexpr u32 kInverse21 = 0x3CF3CF3Du;
@@ -126,9 +126,9 @@ GT_FUNCTION(0x08C47924u, func_08C47924, Void, (Game &game, Ptr<Object_089AFA10_2
         block = static_cast<u32>(gt_libc_malloc(game, bytes));
         old_begin = vector->f0;
     }
-    const Ptr<Object_08C47924_slot> slot = func_08C47034(game, pointer_cast<Object_08C46F94_1>(old_begin), position, block);
+    const Ptr<Object_08C47924_slot> slot = copy_large_records(game, pointer_cast<Object_08C46F94_1>(old_begin), position, block);
     if (slot != 0u) copy_element_r15(game, slot, value);
-    const Ptr<Object_08C46F94_1> new_end = func_08C47034(game, position, vector->f4, address_of(slot->f54));
+    const Ptr<Object_08C46F94_1> new_end = copy_large_records(game, position, vector->f4, address_of(slot->f54));
     func_08C47024(game, vector->f0, vector->f4);
     const Ptr<Object_08B014BC_1> stale = vector->f0;
     if (stale != 0u) {
@@ -141,15 +141,15 @@ GT_FUNCTION(0x08C47924u, func_08C47924, Void, (Game &game, Ptr<Object_089AFA10_2
 
 // Takes a slot index from source[+8] (0x08C46D74), counts pool[+4] down, links the node source[+0xC] to it (or records
 // the index in the pool's halfwords), and fills out = {source byte, source[+4], slot address or 0, node}. Returns out.
-GT_FUNCTION(0x08C48004u, func_08C48004, Void, (Game &game, Ptr<Object_08C48004> out, Ptr<Object_08C48004_1> pool, Ptr<Object_08C48004_2> source)) {
+GT_FUNCTION(0x08C48004u, allocate_pool_slot, Void, (Game &game, Ptr<Object_08C48004> out, Ptr<Object_08C48004_1> pool, Ptr<Object_08C48004_2> source)) {
     GT_FRAME(0x20u);
     const u32 links = pool + 0xCu;
     const Ptr<Object_08C46DA4> node = source->fC;
-    const u32 found = func_08C46D74(game, source->f8, links);
+    const u32 found = forward_variadic_call(game, source->f8, links);
     const s32 index = static_cast<s16>(found);
     pool->f4 -= 1u;
     if (node != 0u) {
-        func_08C46DAC(game, node, static_cast<u32>(index), links, links);
+        forward_with_short_argument(game, node, static_cast<u32>(index), links, links);
         if (index == -1) {
             const u32 first_node = pool->f8->f0;
             // Exact division by 240: a shift, then the inverse of 15.

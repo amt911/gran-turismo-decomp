@@ -21,7 +21,7 @@ void unswap_sub(Runtime &rt, u32 address, u32 delta) {
 
 } // namespace
 
-GT_FUNCTION(0x08890554u, func_08890554, Void, (Game &game, Ptr<Object_0888F53C> self)) {
+GT_FUNCTION(0x08890554u, unrelocate_file_pointers, Void, (Game &game, Ptr<Object_0888F53C> self)) {
     const Ptr<Object_0888F53C_1> header = self->f0;
     const u32 stored = swapped(header->f4);
     if (stored == 0u) {

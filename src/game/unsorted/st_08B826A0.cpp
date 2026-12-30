@@ -22,7 +22,7 @@ using namespace structured;
 
 // When the word at 0x08D72E4C is 1, frees the handle at 0x08D740D8 and the three at 0x08D740EC with platform::audio_ch_release(handle, 1),
 // then clears three words; answers 0x80440002 unless it ran, then 0.
-GT_FUNCTION(0x08B82FFCu, func_08B82FFC, Void, (Game &game)) {
+GT_FUNCTION(0x08B82FFCu, release_audio_channels, Void, (Game &game)) {
     GT_FRAME(0x10u);
     if (g_08D72E4C == 1u) {
         platform::audio_ch_release(game, g_08D740D8);
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B82FFCu, func_08B82FFC, Void, (Game &game)) {
 
 // Answers 0x80420100 while 0x08D740F8 is 0, 0x80420005 when `address` is 0 or not 64-aligned, else the result of
 // platform::sas_core_with_mix(0x08D74100, address, size, flags).
-GT_FUNCTION(0x08B83C84u, func_08B83C84, Word, (Game &game, u32 address, u32 size, u32 flags)) {
+GT_FUNCTION(0x08B83C84u, render_sas_output_with_mix, Word, (Game &game, u32 address, u32 size, u32 flags)) {
     GT_FRAME(0x10u);
     if (g_08D740F8 == 0u) {
         return 0x80420100u;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08B85D54u, hClass_destroy_and_free, Void, (Game &game, Ptr<Object_
         }
         const Ptr<Object_08808D54> last = word(game, object + 0x38u);
         if (last != 0u) gt_core_object_release_weak(game, last);
-        func_08A7D4E4(game, pointer_cast<hModule>(object));
+        hModule_destroy_2(game, pointer_cast<hModule>(object));
     }
     free_memory(game, object);
 }

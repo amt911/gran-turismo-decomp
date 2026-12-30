@@ -19,7 +19,7 @@ using namespace structured;
 namespace {
 
 // Common body of the two "fill a stack buffer, then hand it over" functions: an array of 0x08D4069C words is taken from the stack, `fill`
-// writes it for `self` and returns how many entries it wrote, and func_08ADFD8C takes them with `arg`.
+// writes it for `self` and returns how many entries it wrote, and set_flag_on_all_nodes takes them with `arg`.
 static void fill_stack_table(Game &game, u32 self, u32 arg, u32 (*fill)(Game &, u32, u32, u32)) {
     VariableFrame frame(game, 0x20u);
     const Frame slots(game, 0u);  // the same stack pointer: the prologue's stores
@@ -28,20 +28,20 @@ static void fill_stack_table(Game &game, u32 self, u32 arg, u32 (*fill)(Game &, 
     visible.set(8u, frame.at(0u));
     visible.set(1u, arg);
     visible.set(0u, self);
-    func_08AEB808(game);
+    call_enter_hook(game);
     const u32 bytes = g_08D4069C << 2u;
     const u32 buffer = frame.alloca_bytes(bytes, 0xFu, 4u);
     const u32 count = fill(game, buffer, self, 0u);
     visible.set(0u, count);
-    func_08AEB82C(game);
-    func_08ADFD8C(game, buffer, static_cast<s32>(count), arg);
+    call_leave_hook(game);
+    set_flag_on_all_nodes(game, buffer, static_cast<s32>(count), arg);
 }
 
 } // namespace
 
 // Indented printf of the log `self` with `format` and the variadic arguments after it: at a line start it first writes +0x20 tabs;
 // +0x24 remembers whether the format ended in a newline. Returns the end of the format string.
-GT_FUNCTION(0x089EC820u, func_089EC820, Word, (Game &game, Ptr<Object_08985DD4> self, u32 format)) {
+GT_FUNCTION(0x089EC820u, print_indented, Word, (Game &game, Ptr<Object_08985DD4> self, u32 format)) {
     GT_SHARED_FRAME(0x250u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game, frame, {{19u, 0x21Cu}, {17u, 0x214u}, {31u, 0x224u}, {20u, 0x220u}, {18u, 0x218u}, {16u, 0x210u}});
@@ -121,14 +121,14 @@ GT_FUNCTION(0x08A56CD8u, stRecord_set_item, Void, (Game &game, Ptr<Object_08A541
     call_address(game, target, {self, first, x});
 }
 
-// Fills a stack table for `self` with func_08ADE328 and passes it, with `arg`, to func_08ADFD8C.
-GT_FUNCTION(0x08ADFE20u, func_08ADFE20, Void, (Game &game, u32 self, u32 arg)) {
-    fill_stack_table(game, self, arg, with_words<func_08ADE328>);
+// Fills a stack table for `self` with collect_matching_nodes and passes it, with `arg`, to set_flag_on_all_nodes.
+GT_FUNCTION(0x08ADFE20u, set_flag_on_matching_nodes, Void, (Game &game, u32 self, u32 arg)) {
+    fill_stack_table(game, self, arg, with_words<collect_matching_nodes>);
 }
 
-// Fills a stack table for `self` with func_08ADE4AC and passes it, with `arg`, to func_08ADFD8C.
-GT_FUNCTION(0x08ADFF74u, func_08ADFF74, Void, (Game &game, u32 self, u32 arg)) {
-    fill_stack_table(game, self, arg, with_words<func_08ADE4AC>);
+// Fills a stack table for `self` with collect_matching_nodes_2 and passes it, with `arg`, to set_flag_on_all_nodes.
+GT_FUNCTION(0x08ADFF74u, set_flag_on_matching_nodes_2, Void, (Game &game, u32 self, u32 arg)) {
+    fill_stack_table(game, self, arg, with_words<collect_matching_nodes_2>);
 }
 
 } // namespace gt::game

@@ -51,7 +51,7 @@ View<CalendarData> engine_of_self(Game &game, u32 self, u32 holder) {
 
 // The first day of the calendar: 2009-10-01 as a day number (every day <-> game day conversion uses it).
 GT_FUNCTION(0x08817924u, func_08817924, Word, (Game &game)) {
-    return func_08B1B2F4(game, 2009u, 10u, 1u);
+    return convert_date_to_day_number(game, 2009u, 10u, 1u);
 }
 
 // MCalendar.getGameDay() -> integer: days since the calendar's first day. `out` receives the result, `self` is the script object.

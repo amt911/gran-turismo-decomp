@@ -59,7 +59,7 @@ GT_FUNCTION(0x08A46F64u, adhoc_init_242DCC_GetParameter, Void, (Game &game, u32 
     const u32 record = record_slot->f0;
     if (record == 0u) gt_core_null_object_check(game);
     call_virtual(game, record, 0xCu, {frame.at(0x10u), record});
-    const u32 result = func_08B1E528(game, word(game, frame.at(0x10u)));
+    const u32 result = get_value_by_name(game, word(game, frame.at(0x10u)));
     if (result != 0u) {
         GT_LOCAL(u32, dest, 8u);
         GT_LOCAL(u32, target, 0xCu);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A4B700u, pdistd_RenameFile, Void, (Game &game, u32 self, s32 cou
     if (second == 0u) gt_core_null_object_check(game);
     call_virtual(game, second, 0xCu, {address_of(local_C), second});
 
-    const u32 combined = func_08B0EFAC(game, local_8, local_C);
+    const u32 combined = rename_file_3(game, local_8, local_C);
     adhoc_new_integer_object(game, address_of(local_4), combined);
     if (self != address_of(local_4)) gt_core_holder_reset(game, self, local_4);
     gt_core_holder_destroy(game, &local_4);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A4B700u, pdistd_RenameFile, Void, (Game &game, u32 self, s32 cou
 
 // Parses the run of ASCII digits at `text` into *out, returning the first non-digit; *out is cleared and the run read
 // only when the first byte is a digit.
-GT_FUNCTION(0x08A4CD7Cu, func_08A4CD7C, Word, (Game &game, u32 cursor, Ptr<Object_08A4CD7C_1> out)) {
+GT_FUNCTION(0x08A4CD7Cu, parse_decimal_number, Word, (Game &game, u32 cursor, Ptr<Object_08A4CD7C_1> out)) {
     const auto digit = [](u32 byte) { return ((byte - 0x30u) & 0xFFu) < 0xAu; };
     if (digit(*Ptr<u8>{cursor})) {
         u32 value = 0u;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A4CD7Cu, func_08A4CD7C, Word, (Game &game, u32 cursor, Ptr<Objec
 
 // Advances the object's progress float at +0x28 by f12, stores it, and returns 1 when it is below the limit
 // (float at +0x50 minus +0x48 minus 14 times the float at +0x20), else 0.
-GT_FUNCTION(0x08A4CEDCu, func_08A4CEDC, Word, (Game &game, Ptr<Object_08A4CEDC> object, float step)) {
+GT_FUNCTION(0x08A4CEDCu, advance_x_and_check_fit, Word, (Game &game, Ptr<Object_08A4CEDC> object, float step)) {
     const float scaled = psp_mul(object->f20, 14.0f);
     const float limit = object->f50 - object->f48 - scaled;
     const float progress = object->f28 + step;
@@ -135,13 +135,13 @@ GT_FUNCTION(0x08A4CEDCu, func_08A4CEDC, Word, (Game &game, Ptr<Object_08A4CEDC> 
 
 // Tail-calls 0x08A4D3E0 with (1, 0xFFFF).
 GT_FUNCTION(0x08A4D414u, func_08A4D414, Word, (Game &game)) {
-    return func_08A4D3E0(game, 1u, 0xFFFFu);
+    return initialize_static_module(game, 1u, 0xFFFFu);
 }
 
 // Lower-bound search over the table at self+0xC (10-byte records, signed halfword key at +0; count = the byte at +7)
 // for key a1: low = 0, high = count - 1, halving while low < high. Returns the record whose key equals a1, else 0,
 // with v1 = record key ^ key and a0 = table.
-GT_FUNCTION(0x08A4DC8Cu, func_08A4DC8C, Word, (Game &game, Ptr<Object_08A4DC8C> self, u32 key)) {
+GT_FUNCTION(0x08A4DC8Cu, find_record_by_key, Word, (Game &game, Ptr<Object_08A4DC8C> self, u32 key)) {
     const Ptr<Object_08A4DC8C_record> table = self->fC;
     s32 low = 0;
     s32 high = self->f7 - 1;
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08A4DD3Cu, func_08A4DD3C, Void, (Game &game, Ptr<Object_08A4DC8C> 
 }
 
 // Takes the pointer at self+0xA4, clears the field, and frees it with 0x08B35254 when it is not zero; returns it.
-GT_FUNCTION(0x08A4DD4Cu, func_08A4DD4C, Void, (Game &game, Ptr<Object_08A4CD1C> self)) {
+GT_FUNCTION(0x08A4DD4Cu, free_record_table, Void, (Game &game, Ptr<Object_08A4CD1C> self)) {
     const Ptr<Object_08A4DD6C> pointer = self->fA4;
     self->fA4 = 0u;
     if (pointer == 0u) return;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08A4DD4Cu, func_08A4DD4C, Void, (Game &game, Ptr<Object_08A4CD1C> 
 
 // Reads up to eight hex digits from the string at *cursor (a1), advancing *cursor after each byte, and returns their
 // value (a non-hex byte contributes 0xF); v1 = the value, a3 = the cursor.
-GT_FUNCTION(0x08A4DFB4u, func_08A4DFB4, Word, (Game &game, Ptr<Object_08A4DFB4>, Ptr<Object_08A4DFB4_1> slot)) {
+GT_FUNCTION(0x08A4DFB4u, parse_hex_word, Word, (Game &game, Ptr<Object_08A4DFB4>, Ptr<Object_08A4DFB4_1> slot)) {
     u32 cursor = slot->f0;
     u32 value = 0u;
     for (unsigned digits = 0; digits < 8u; ++digits) {

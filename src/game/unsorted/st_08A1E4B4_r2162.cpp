@@ -42,7 +42,7 @@ using namespace st_08A1E4B4_r2162;
 
 // Script builtin (first, result holder, key, argument count, argument objects): below 4 arguments the result is the integer 0xD;
 // otherwise 0x08A1CECC gets the catalog of `key` and the converted arguments (the sixth is a list of names), and result is a pair.
-GT_FUNCTION(0x08A1E4B4u, func_08A1E4B4, Word, (Game &game, u32 first, u32 out, u32 key, s32 count, Ptr<Object_08A1E4B4_4> objects)) {
+GT_FUNCTION(0x08A1E4B4u, run_load_request, Word, (Game &game, u32 first, u32 out, u32 key, s32 count, Ptr<Object_08A1E4B4_4> objects)) {
     GT_FRAME(0x90u);
     put(game, frame.at(0x5Cu), first);
     const u32 holder = frame.at(0x18u);
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A1E4B4u, func_08A1E4B4, Word, (Game &game, u32 first, u32 out, u
 
     GT_LOCAL(u32, second_out, 0x28u);
     second_out = 0u;
-    const u32 main_value = func_08A1CECC(game, word(game, frame.at(0x54u)), word(game, frame.at(0x5Cu)), record, names, address_of(second_out), word(game, frame.at(0x50u)));
+    const u32 main_value = run_session_request(game, word(game, frame.at(0x54u)), word(game, frame.at(0x5Cu)), record, names, address_of(second_out), word(game, frame.at(0x50u)));
     operator_delete(game, names);
 
     // The result holder has a pair: the returned value and the one left at sp+0x28.

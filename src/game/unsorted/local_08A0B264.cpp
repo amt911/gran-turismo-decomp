@@ -55,15 +55,15 @@ bool attribute_is(Game &game, u32 source, u32 literal, u32 copy, u32 text, u32 s
 // the lexer, token 0x7D stops and leaves it open.
 template <typename Read>
 void read_values(Game &game, u32 lexer, u32 token, u32 values, u32 defaults, const Read &read) {
-    func_08987A74(game, lexer, token);
+    read_and_store_token(game, lexer, token);
     for (u32 offset = 0u; offset < 16u; offset += 4u) put(game, values + offset, word(game, defaults + offset));
     for (u32 offset = 0u; offset != 16u; offset += 4u) {
-        const u32 kind = func_08987A74(game, lexer, token);
+        const u32 kind = read_and_store_token(game, lexer, token);
         if (kind == 0xFFFFFFFFu) break;
         if (kind == 0x7Du) return;
         read(values + offset);
     }
-    func_0898682C(game, lexer, 1);
+    skip_brace_block(game, lexer, 1);
 }
 
 // Sets the mode of a colour to -1 and then its four channels.
@@ -84,7 +84,7 @@ void copy_colour(Game &game, u32 colour, u32 parsed) {
 // Reads one colour attribute of a style (self+4 its name, self+0xC the colour {r, g, b, a, mode +0x10}) from `lexer`:
 // four integers (0..255, scaled by 1/255), four floats, a named colour (token 0x102) or a palette index (token 0x101),
 // chosen by the name. The lexer is closed afterwards, except when token 0x7D ended a list of values.
-GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, Ptr<Object_08A0B264> self, Ptr<Object_08970758_1> lexer)) {
+GT_FUNCTION(0x08A0B264u, Class_08CCE190_read_colour_attribute, Void, (Game &game, Ptr<Object_08A0B264> self, Ptr<Object_08970758_1> lexer)) {
     GT_FRAME(0xD0u);
     GT_LOCAL(u32, local_38, 0x38u);
     GT_LOCAL(u32, local_3C, 0x3Cu);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, Ptr<Object_08A0B264> 
         token = kEmptyText;
         read_values(game, lexer, address_of(token), values, data_08C8DF0C, [&](u32 slot) {
             const u64 parsed = func_08B77BF4(game, token);
-            put_float(game, slot, func_08B71EC8(game, static_cast<u32>(parsed), static_cast<u32>(parsed >> 32)));
+            put_float(game, slot, double_to_float(game, static_cast<u32>(parsed), static_cast<u32>(parsed >> 32)));
         });
         float channel[4];
         for (u32 index = 0u; index < 4u; ++index) channel[index] = float_at(game, values + index * 4u);
@@ -120,31 +120,31 @@ GT_FUNCTION(0x08A0B264u, func_08A0B264, Void, (Game &game, Ptr<Object_08A0B264> 
     }
     if (attribute_is(game, self + 4u, text_08CA925C, frame.at(0x2Cu), frame.at(0x18u), frame.at(8u), address_of(local_3C), address_of(local_38))) {
         token = kEmptyText;
-        func_08987A74(game, lexer, pointer_cast<Object_089868A8_1>(&token));
-        if (func_08987A74(game, lexer, pointer_cast<Object_089868A8_1>(&token)) == 0x102u) {
+        read_and_store_token(game, lexer, pointer_cast<Object_089868A8_1>(&token));
+        if (read_and_store_token(game, lexer, pointer_cast<Object_089868A8_1>(&token)) == 0x102u) {
             const Ptr<Object_08A0B264_colour> colour = self->fC;
             GT_LOCAL(Object_08A0B050, parsed, 0x80u);
-            func_08A0B0CC(game, &parsed, address_of(token));
+            construct_from_key(game, &parsed, address_of(token));
             copy_colour(game, colour, address_of(parsed));
         }
-        func_0898682C(game, lexer, 1);
+        skip_brace_block(game, lexer, 1);
         release_characters(game, token);
         return;
     }
     if (attribute_is(game, self + 4u, text_08CA9268, frame.at(0x28u), frame.at(0x14u), frame.at(4u), address_of(local_38), address_of(local_3C))) {
         token = kEmptyText;
-        func_08987A74(game, lexer, pointer_cast<Object_089868A8_1>(&token));
-        if (func_08987A74(game, lexer, pointer_cast<Object_089868A8_1>(&token)) == 0x101u) {
+        read_and_store_token(game, lexer, pointer_cast<Object_089868A8_1>(&token));
+        if (read_and_store_token(game, lexer, pointer_cast<Object_089868A8_1>(&token)) == 0x101u) {
             const Ptr<Object_08A0B264_colour> colour = self->fC;
             const u32 index = func_08B77BFC(game, token);
             GT_LOCAL(u32, name, 0x24u);
-            func_089F9ED4(game, &name, index);
+            construct_name_from_key(game, &name, index);
             GT_LOCAL(Object_08A0B050, parsed, 0x60u);
-            func_08A0B0CC(game, &parsed, address_of(name));
+            construct_from_key(game, &parsed, address_of(name));
             copy_colour(game, colour, address_of(parsed));
             release_characters(game, name);
         }
-        func_0898682C(game, lexer, 1);
+        skip_brace_block(game, lexer, 1);
         release_characters(game, token);
     }
 }

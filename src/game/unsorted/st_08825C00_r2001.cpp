@@ -44,7 +44,7 @@ using namespace st_08825C00_r2001;
 // result (a0), count (a2), source (a3), values (t0). With a positive count reads the four float children of the
 // source's array into values+0xC..+0x18 (0 for a missing fourth); otherwise creates four float holders and assigns
 // them to the array's children and to result.
-GT_FUNCTION(0x088362ACu, func_088362AC, Word, (Game &game, u32 result, u32, s32 count, Ptr<Object_0881E0AC_3> source, Ptr<Object_088362AC_4> values)) {
+GT_FUNCTION(0x088362ACu, access_filter_gains, Word, (Game &game, u32 result, u32, s32 count, Ptr<Object_0881E0AC_3> source, Ptr<Object_088362AC_4> values)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -137,8 +137,8 @@ GT_FUNCTION(0x0883FD7Cu, MSpecDB_findCarCodeByEngineSoundID, Void, (Game &game, 
     const s32 count = signed_of(SpecDB_get_car_label_count(game));
     for (s32 index = 0; index < count; ++index) {
         func_0893119C(game, static_cast<u32>(index), address_of(label), 0x80u);
-        func_08935B88(game, record, &label);
-        if (func_08935C2C(game, record) != maker) continue;
+        find_key_and_dispatch(game, record, &label);
+        if (get_engine_sound_id(game, record) != maker) continue;
         const Ptr<Object_0883FD7C_entries> entries = list;
         if (entries == 0u) gt_core_null_object_check(game);
         String_from_text(game, pointer_cast<Object_08B85EB8>(&name), pointer_cast<u8>(&label), allocator);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x0883FD7Cu, MSpecDB_findCarCodeByEngineSoundID, Void, (Game &game, 
         StringObject_make(game, &item, &name);
         Ptr<Object_08B859C4_1> end = vector->f4;
         if (end == vector->f8) {
-            func_08B8A03C(game, vector, entries->f14.f4, &item);
+            insert_into_holder_vector(game, vector, entries->f14.f4, &item);
         } else {
             if (end != 0u) {
                 Holder_copy_3(game, end, &item);

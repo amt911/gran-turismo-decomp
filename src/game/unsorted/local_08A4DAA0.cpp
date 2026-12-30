@@ -19,7 +19,7 @@ using namespace structured;
 
 // Unless bit 0x200 of self->flags (+0x58) is set, clears self +0x28, prints `first` with a stacked copy of the six words
 // (0x08A4D79C) and restores self +0x3C. Returns self +0x28 after the print, or 0 when skipped.
-GT_FUNCTION(0x08A4DAA0u, func_08A4DAA0, Float, (Game &game, Ptr<Object_08A4CDD8> self, u32 first, u32 w0, u32 w1, u32 w2, u32 w3, u32 w4, u32 w5)) {
+GT_FUNCTION(0x08A4DAA0u, measure_formatted_text, Float, (Game &game, Ptr<Object_08A4CDD8> self, u32 first, u32 w0, u32 w1, u32 w2, u32 w3, u32 w4, u32 w5)) {
     GT_SHARED_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved_registers(game, frame, {{17u, 0x14u}, {31u, 0x18u}, {16u, 0x10u}});
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A4DAA0u, func_08A4DAA0, Float, (Game &game, Ptr<Object_08A4CDD8>
     visible.set(1u, self);
     self->f28 = 0.0f;
     local_0 = block;
-    func_08A4D79C(game, self, first, block, 0u, 1u);
+    lay_out_text(game, self, first, block, 0u, 1u);
     const float result = self->f28;
     self->f3C = kept;
     return result;
@@ -41,29 +41,29 @@ GT_FUNCTION(0x08A4DAA0u, func_08A4DAA0, Float, (Game &game, Ptr<Object_08A4CDD8>
 
 // Lists entries in a stack buffer (0x08ADE2B4) and hands them to 0x08AE0F64 with the level, clamped to [-0x80, 0x80]
 // and converted, and the float scale.
-GT_FUNCTION(0x08AE16ECu, func_08AE16EC, Void, (Game &game, u32 level, float scale)) {
+GT_FUNCTION(0x08AE16ECu, set_unflagged_levels, Void, (Game &game, u32 level, float scale)) {
     GT_FRAME(0x30u);
     const SavedAndReloaded saved(game, frame, {{30u, 0x18u}, {31u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
     const SavedFloats floats(game, frame, 0x20u, 1u);
     VisibleRegisters visible(game);
     visible.set(8u, frame.at(0u));
     visible.set(0u, level);
-    func_08AEB808(game);
+    call_enter_hook(game);
     VariableFrame buffer(game, 0u);
     const Ptr<u32> entries = buffer.alloca_bytes(g_08D4069C * 4u, 0xFu, 4u);
-    const u32 count = func_08ADE2B4(game, entries, 0u);
+    const u32 count = collect_unflagged_nodes(game, entries, 0u);
     visible.set(1u, count);
-    func_08AEB82C(game);
+    call_leave_hook(game);
     const s32 value = signed_of(level);
     const s32 clamped = value < -0x80 ? -0x80 : (value < 0x80 ? value : 0x80);
     visible.set(0u, entries);
     const u32 converted = func_08ADFC5C(game, static_cast<u32>(clamped));
-    func_08AE0F64(game, entries, signed_of(count), converted, scale);
+    set_levels_over_time(game, entries, signed_of(count), converted, scale);
 }
 
 // Returns record `index` (0x60B0 bytes each) of the table at 0x08D41AD0 when it is in range and its byte +0x3A is zero;
 // otherwise logs when `complain` is set and bit 0 of 0x08CDFB3C is set, and returns 0.
-GT_FUNCTION(0x08AEDA20u, func_08AEDA20, Word, (Game &game, u32 index, u32 complain)) {
+GT_FUNCTION(0x08AEDA20u, get_available_record, Word, (Game &game, u32 index, u32 complain)) {
     const u32 extra0 = later_argument(game, 6u);
     const u32 extra1 = later_argument(game, 7u);
     constexpr u32 kBlock = &g_08D41AD0;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AEDA20u, func_08AEDA20, Word, (Game &game, u32 index, u32 compla
         if (record != 0u && record->f3A == 0u) return record;
     }
     if (complain != 0u && (g_08CDFB3C->f0 & 1u) != 0u) {
-        func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0x9D4u, text_08C92334, complain, index, extra0, extra1);
+        log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0x9D4u, text_08C92334, complain, index, extra0, extra1);
     }
     return 0u;
 }

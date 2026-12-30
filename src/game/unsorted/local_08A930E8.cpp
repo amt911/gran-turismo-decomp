@@ -40,15 +40,15 @@ u32 ready_holder(Game &game, u32 self) {
 
 } // namespace
 
-// After func_08A7F3D0, only with a ready holder: an empty list gets the holder assigned to the value found or inserted in the container;
+// After hModule_dispatch_head_node_insert, only with a ready holder: an empty list gets the holder assigned to the value found or inserted in the container;
 // otherwise a first node whose string equals the one at 0x08CB1FD0 is destroyed, the holder is told (+0x11C) and the node is linked back.
-GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, Ptr<Object_089675A0> self, u32 first, Ptr<Object_089BA6E8_2> container, Ptr<Object_08A930E8_3> list)) {
+GT_FUNCTION(0x08A930E8u, hClass_dispatch_head_node_insert, Void, (Game &game, Ptr<Object_089675A0> self, u32 first, Ptr<Object_089BA6E8_2> container, Ptr<Object_08A930E8_3> list)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_30, 0x30u);
-    func_08A7F3D0(game, pointer_cast<Object_08808D54>(self), first, container, pointer_cast<Object_08A76E94_3>(list));
+    hModule_dispatch_head_node_insert(game, pointer_cast<Object_08808D54>(self), first, container, pointer_cast<Object_08A76E94_3>(list));
     const Ptr<Object_08A930E8_front> node = list->f0;
     if (node == list) {
         if (ready_holder(game, self) == 0u) return;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08A930E8u, func_08A930E8, Void, (Game &game, Ptr<Object_089675A0> 
     const Ptr<Object_08A930E8_front> head = list->f0;
     const u32 fresh = allocate_memory(game, 0xCu, 4u);
     if (fresh + 8u != 0u) String_copy(game, fresh + 8u, &name);
-    func_08B5C078(game, fresh, address_of(head->f0));
+    ListNode_hook(game, fresh, address_of(head->f0));
     drop_string(game, name);
 }
 

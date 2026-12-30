@@ -99,7 +99,7 @@ GT_FUNCTION(0x08B373ECu, gt_libc_vsprintf, Word, (Game &game, u32 buffer, u32 fm
     GT_FRAME(0x40u);
     const u32 sink = frame.at(0u);
     gt_libc_string_sink_init(game, sink, buffer);
-    const u32 count = func_08B36358(game, sink, fmt, va);
+    const u32 count = format_to_sink(game, sink, fmt, va);
     put8(game, word(game, sink + kWritePointer), 0u);
     Class_08CDA898_destroy(game, sink);
     return count;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08B375C8u, gt_libc_vsnprintf, Word, (Game &game, u32 buffer, u32 s
     GT_FRAME(0x40u);
     const u32 sink = frame.at(0u);
     gt_libc_bounded_sink_init(game, sink, buffer, size);
-    u32 count = func_08B36358(game, sink, fmt, va);
+    u32 count = format_to_sink(game, sink, fmt, va);
     if (word(game, sink + kRoomLeft) == 0u) {
         count = 0xFFFFFFFFu;
     } else {

@@ -35,7 +35,7 @@ using namespace st_088F381C_r155;
 
 // Finds the wall segment of object a0 that the move from point a2 to point a3 crosses (x/z plane). For a hit, block a1
 // gets the segment's unit normal, -(normal . start) at +0xC, 0.5, 0.5, 0 and t0 is returned; otherwise -1.
-GT_FUNCTION(0x088FA60Cu, func_088FA60C, Word, (Game &game, Ptr<Object_088FA60C> self, Ptr<Object_088FA60C_1> out, Ptr<Object_088FA60C_2> origin, u32 target, u32 answer)) {
+GT_FUNCTION(0x088FA60Cu, Class_08CC4160_find_crossed_wall_segment, Word, (Game &game, Ptr<Object_088FA60C> self, Ptr<Object_088FA60C_1> out, Ptr<Object_088FA60C_2> origin, u32 target, u32 answer)) {
     GT_FRAME(0xD0u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -53,7 +53,7 @@ GT_FUNCTION(0x088FA60Cu, func_088FA60C, Word, (Game &game, Ptr<Object_088FA60C> 
     local_4 = address_of(local_18[0]);
     put(game, frame.at(0x74u), motion_high);
     local_18[1] = motion_high;
-    func_08BAC428(game, &local_2C.x, motion_low, motion_high);
+    subtract_vectors(game, &local_2C.x, motion_low, motion_high);
 
     const float minus_x = -local_2C.x;
     const Ptr<Object_088FAD1C_1> segments = self->f4;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x088FA60Cu, func_088FA60C, Word, (Game &game, Ptr<Object_088FA60C> 
     put_float(game, frame.at(0x3Cu), minus_x);
     put(game, frame.at(0x10u), answer);
     put(game, frame.at(0x14u), answer);
-    func_088FAD1C(game, &local_80, segments, frame.at(0x10u));
+    get_entry_index_range_2(game, &local_80, segments, frame.at(0x10u));
 
     const Ptr<Object_088FA60C_points> points = local_80.f0;
     Ptr<s16> cursor = local_80.f4;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x088FA60Cu, func_088FA60C, Word, (Game &game, Ptr<Object_088FA60C> 
         put(game, frame.at(0x74u), pair_high);
         local_8 = pair_low;
         local_C = pair_high;
-        func_08BBBF50(game, frame.at(0x58u), pair_low, pair_high);
+        multiply_components(game, frame.at(0x58u), pair_low, pair_high);
 
         const float side_first = float_at(game, frame.at(0x58u)) + float_at(game, frame.at(0x5Cu));
         const float side_second = float_at(game, frame.at(0x60u)) + float_at(game, frame.at(0x64u));
@@ -121,7 +121,7 @@ GT_FUNCTION(0x088FA60Cu, func_088FA60C, Word, (Game &game, Ptr<Object_088FA60C> 
         local_2C.z = start_x - end_x;
         const Ptr<Vector3> length = func_08BBBE8C(game, address_of(local_2C));
         local_0 = length;
-        func_08BBBEF8(game, &local_2C, length);
+        normalize_vector(game, &local_2C, length);
 
         const float normal_z = local_2C.z;
         const float normal_x = local_2C.x;

@@ -27,12 +27,12 @@ constexpr u32 lane_h01(u32 column, u32 index) { return column + index * 0x20u; }
 GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> result, Ptr<Object_0886AF24> output, Ptr<s8> text)) {
     GT_FRAME(0x30u);
     if (text == 0u) {
-        func_08B93CD8(game, pointer_cast<Object_08B93CD8>(result), table_08C8913C, frame.at(0x4u));
+        String_construct_characters(game, pointer_cast<Object_08B93CD8>(result), table_08C8913C, frame.at(0x4u));
         return;
     }
     s32 character = *text;
     if (character == '/') {
-        func_08B93CD8(game, pointer_cast<Object_08B93CD8>(result), text + 1u, frame.at(0x3u));
+        String_construct_characters(game, pointer_cast<Object_08B93CD8>(result), text + 1u, frame.at(0x3u));
         return;
     }
     if (character != 0) {
@@ -47,15 +47,15 @@ GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> 
             character = *Ptr<s8>{cursor};  // read even when the eight characters are used up
             if (signed_of(count) >= 8 || character == 0) break;
             if (character == ':') {
-                func_08B93CD8(game, pointer_cast<Object_08B93CD8>(result), pointer_cast<u8>(text), frame.at(0x2u));
+                String_construct_characters(game, pointer_cast<Object_08B93CD8>(result), pointer_cast<u8>(text), frame.at(0x2u));
                 return;
             }
         }
     }
     const u32 value = func_0886B31C(game, output);
     GT_LOCAL(Object_08B93CD8, buffer, 8u);
-    func_08B93CD8(game, &buffer, pointer_cast<u8>(text), frame.at(0x1u));
-    func_08B95484(game, result, value, pointer_cast<Object_08B953B4_1>(&buffer));
+    String_construct_characters(game, &buffer, pointer_cast<u8>(text), frame.at(0x1u));
+    construct_concatenated_string(game, result, value, pointer_cast<Object_08B953B4_1>(&buffer));
     const u32 characters = buffer.f0;
     const u32 header = characters - 0xCu;
     if (header != data_08D75298) {
@@ -67,7 +67,7 @@ GT_FUNCTION(0x0886C798u, func_0886C798, Void, (Game &game, Ptr<Object_0886C798> 
 // Filters `added` (a2) 16-bit samples at a1 in place, four at a time (two pairs of channels), through the one-pole filter of the meter a0,
 // and adds them to its measures; at 0x2274 samples the meter is read out by 0x08AD47E4.
 // Meter: +0 the filter's memory, +0x10 the peaks, +0x20 the sums of squares, +0x30 the samples so far, +0x34 feedback, +0x38 gain.
-GT_FUNCTION(0x08AD49E8u, func_08AD49E8, DoubleWord, (Game &game, Ptr<Object_08AD47E4> meter, u32 data, u32 added)) {
+GT_FUNCTION(0x08AD49E8u, Class_08C907F8_filter_samples_one_pole_and_meter, DoubleWord, (Game &game, Ptr<Object_08AD47E4> meter, u32 data, u32 added)) {
     using vfpu::Binary;
     // The vectors, by what they hold between the steps of the loop.
     constexpr u32 scratch = 0u;
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08AD49E8u, func_08AD49E8, DoubleWord, (Game &game, Ptr<Object_08AD
     const bool full = total >= 0x2274;
     vfpu::store_quad(game.rt, game.ctx, memory, meter + 0x10u);
     vfpu::store_quad(game.rt, game.ctx, input, meter + 0x20u);
-    if (full) return func_08AD47E4(game, meter);
+    if (full) return compute_rms_and_peak_flags(game, meter);
     return pair(0u, last + 4u);
 }
 

@@ -39,7 +39,7 @@ void half_field_native(Game &game, u32 out, u32 source, s32 argc, u32 argv, u32 
         return;
     }
     const u32 context = context_of_holder(game, address_of(local_4), source);
-    const u32 entry = func_088A65E8(game, context);
+    const u32 entry = get_selected_parameter_block(game, context);
     const u32 field = is_signed ? static_cast<u32>(s16_at(game, entry + offset)) : u16_at(game, entry + offset);
     adhoc_new_integer_object(game, address_of(local_0), field);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);

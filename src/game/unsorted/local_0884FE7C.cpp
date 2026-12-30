@@ -47,10 +47,10 @@ static u32 register_record(Game &game, u32 output, u32 source, u32 record_offset
     GT_LOCAL(u32, local_4, 4u);
     const u32 converted = resolve_object(game, address_of(local_4), source);
     const u32 data = func_088A5D0C(game, converted);
-    const u32 block = func_08B2B5E0(game, 0x38u);
+    const u32 block = allocate_with_retry(game, 0x38u);
     copy_record(game, block, data + record_offset);
     GT_LOCAL(u32, handle, 0u);
-    func_08A52AB8(game, &handle, word(game, list_address), block, 0xFFFFFFFFu, 0x0884F734u, 0u);
+    make_record_object(game, &handle, word(game, list_address), block, 0xFFFFFFFFu, 0x0884F734u, 0u);
     if (output != address_of(handle)) gt_core_holder_reset(game, output, handle);
     gt_core_holder_destroy(game, &handle);
     const u32 count = g_08CE2CEC + 1u;

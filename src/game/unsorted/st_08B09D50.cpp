@@ -22,15 +22,15 @@ using namespace structured;
 
 // (self, value): under the mutex 0x08D473C0, if the record at word(self)+0xD4 has byte +0x29 set and 0x08B096DC(record, value)
 // passes, 0x08B09264(record) runs and bytes +0x28 / +0x29 are cleared; returns 1 then, 0 otherwise.
-GT_FUNCTION(0x08B09D50u, func_08B09D50, Word, (Game &game, Ptr<Object_08B09D50> self, Ptr<Object_08838DA8_1> value)) {
+GT_FUNCTION(0x08B09D50u, clear_record_if_matching, Word, (Game &game, Ptr<Object_08B09D50> self, Ptr<Object_08838DA8_1> value)) {
     constexpr u32 kMutex = &g_08D473C0;
     u32 result = 0u;
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, kMutex);
         const Ptr<Object_08B09D50_record> record = address_of(self->f0->fD4);
-        if (record->f29 != 0u && func_08B096DC(game, pointer_cast<Object_08838DA8_1>(record), value) != 0u) {
-            func_08B09264(game, pointer_cast<Object_088D4768_1>(record));
+        if (record->f29 != 0u && is_equal_to_3(game, pointer_cast<Object_08838DA8_1>(record), value) != 0u) {
+            clear_ten_words(game, pointer_cast<Object_088D4768_1>(record));
             record->f28 = 0u;
             record->f29 = 0u;
             result = 1u;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B09D50u, func_08B09D50, Word, (Game &game, Ptr<Object_08B09D50> 
 
 // (self, value): with value != 0, under the mutex 0x08D473C0, if the record at word(self)+0xD4 has byte +0x29 set and
 // 0x08B09530(record) returns value, clears byte +0x28 and answers 1; otherwise answers 0.
-GT_FUNCTION(0x08B09DE4u, func_08B09DE4, Void, (Game &game, Ptr<Object_08B09DE4> self, u32 value)) {
+GT_FUNCTION(0x08B09DE4u, clear_flag_if_value_matches, Void, (Game &game, Ptr<Object_08B09DE4> self, u32 value)) {
     constexpr u32 kMutex = &g_08D473C0;
     if (value != 0u) {
         GT_FRAME(0x10u);
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B09DE4u, func_08B09DE4, Void, (Game &game, Ptr<Object_08B09DE4> 
 
 // (self): under the mutex at self+0x48, packs the bytes of the 16-slot ring at self+8 from the index at +4 up to the index
 // at +0 into a word (first byte lowest) and returns it.
-GT_FUNCTION(0x08B0A13Cu, func_08B0A13C, Word, (Game &game, Ptr<Object_08B0A13C> self)) {
+GT_FUNCTION(0x08B0A13Cu, pack_ring_bytes, Word, (Game &game, Ptr<Object_08B0A13C> self)) {
     const u32 mutex = self + 0x48u;
     u32 packed = 0u;
     {
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B0A52Cu, func_08B0A52C, Word, (Game &game, Ptr<Object_08B0980C> 
     u32 answer = 0u;
     {
         GT_FRAME(0x30u);
-        const Ptr<Object_08B08450> object = func_08B0A458(game, resolver, key);
+        const Ptr<Object_08B08450> object = get_object_for_kind(game, resolver, key);
         if (object != 0u) {
             if (key == 1u) {
                 answer = 1u;
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08B0A52Cu, func_08B0A52C, Word, (Game &game, Ptr<Object_08B0980C> 
 
 // (self, mode): under the mutex 0x08D473E8, calls the virtuals of the object at word(word(self)+0x110): +0x14 for mode 2,
 // and for mode 5 +0x18 then +0x14 when the first answered 5; unlocks.
-GT_FUNCTION(0x08B0A79Cu, func_08B0A79C, Word, (Game &game, Ptr<Object_08B0A79C> self, u32 mode_argument)) {
+GT_FUNCTION(0x08B0A79Cu, finalize_communicator, Word, (Game &game, Ptr<Object_08B0A79C> self, u32 mode_argument)) {
     constexpr u32 kMutex = &g_08D473E8;
     {
         GT_FRAME(0x10u);
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08B0AC14u, func_08B0AC14, Word, (Game &game, u32 which, u32 tag)) 
             LightMutex_create(game, &g_08D473C0);
             func_08B09738(game, &g_08D4734C);
         }
-        return func_08C4C598(game, pointer_cast<u32>(&g_08D47414));
+        return Class_08CD7B10_construct(game, pointer_cast<u32>(&g_08D47414));
     } else if (which == 0u) {
         if (tag != 0xFFFFu) return 0xFFFFu;
         {
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08B0AC14u, func_08B0AC14, Word, (Game &game, u32 which, u32 tag)) 
 
 // (object, key): searches the table at word(object+4) (big-endian count at +0xC, 16-byte entries from +0x20 with a big-endian
 // id at +4 and value at +8) and returns the value of the first entry whose id is key, else 0.
-GT_FUNCTION(0x08B0B294u, func_08B0B294, Word, (Game &game, Ptr<Object_08B0B294> self, u32 key)) {
+GT_FUNCTION(0x08B0B294u, find_value_by_id, Word, (Game &game, Ptr<Object_08B0B294> self, u32 key)) {
     const Ptr<Object_08B0B1F8> table = self->f4;
     if (table == 0u) {
         return 0u;
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08B0B294u, func_08B0B294, Word, (Game &game, Ptr<Object_08B0B294> 
 // (self, key, out): binary-searches the table at self (big-endian count at +0xC, 16-byte entries from +0x20) with the
 // comparator 0x08B0B870; for a found entry stores its big-endian value at +8 into *out when out is non-null and returns
 // its big-endian id at +4, else 0.
-GT_FUNCTION(0x08B0B2E0u, func_08B0B2E0, Word, (Game &game, Ptr<Object_08B0B2E0> self, u32 key, Ptr<u32> out)) {
+GT_FUNCTION(0x08B0B2E0u, search_entry_by_key, Word, (Game &game, Ptr<Object_08B0B2E0> self, u32 key, Ptr<u32> out)) {
     Ptr<Object_0880D054_2> result = 0u;
     {
         GT_FRAME(0x10u);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08B0B2E0u, func_08B0B2E0, Word, (Game &game, Ptr<Object_08B0B2E0> 
 // (self, key, ok, size): record = 0x08B0B34C(self, key, size); if found and 0x08B0B104(record) is non-zero, allocates the
 // negated unaligned word at record+4 bytes, builds the result in a frame object through 0x08B26B74 / 0x08B24DB4, sets
 // *ok = 1 and *size, returns the block; if found and rejected sets *ok = 0 and returns the record; returns 0 when no record.
-GT_FUNCTION(0x08B0B36Cu, func_08B0B36C, Word, (Game &game, u32 self, u32 key, Ptr<u8> okay, Ptr<Object_089F0B04_3> size)) {
+GT_FUNCTION(0x08B0B36Cu, load_entry_data_by_key, Word, (Game &game, u32 self, u32 key, Ptr<u8> okay, Ptr<Object_089F0B04_3> size)) {
     Ptr<Object_0880D054_2> result = 0u;
     {
         GT_FRAME(0x1850u);
@@ -197,12 +197,12 @@ GT_FUNCTION(0x08B0B36Cu, func_08B0B36C, Word, (Game &game, u32 self, u32 key, Pt
         const Ptr<Object_0880D054_2> record = func_08B0B34C(game, self, key, address_of(size->f0));
         result = record;
         if (record != 0u) {
-            if (func_08B0B104(game, record) == 0u) {
+            if (has_magic_number(game, record) == 0u) {
                 *okay = 0u;
             } else {
                 const u32 length = 0u - unaligned_word(game, record + 4u);
                 const Ptr<Object_0880D054_2> block = static_cast<u32>(gt_libc_memalign(game, 0x10u, length));
-                func_08B26B74(game, &local_0, block, record, 1u);
+                Class_08CD9648_construct_3(game, &local_0, block, record, 1u);
                 Class_08CD9648_destroy(game, &local_0);
                 *okay = 1u;
                 if (size != 0u) size->f0 = length;

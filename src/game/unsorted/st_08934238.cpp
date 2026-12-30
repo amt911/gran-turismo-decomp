@@ -31,7 +31,7 @@ using namespace structured;
 using namespace st_08934238;
 
 // Multiplies the 3x3 matrix at a1 (stored by columns) by the vector at a2 and writes the vector to a0.
-GT_FUNCTION(0x08B4AB04u, func_08B4AB04, Void, (Game &game, u32 result, u32 matrix, Ptr<Vector3> vector)) {
+GT_FUNCTION(0x08B4AB04u, multiply_matrix3_by_vector3, Void, (Game &game, u32 result, u32 matrix, Ptr<Vector3> vector)) {
     for (u32 row = 0u; row < 3u; ++row) {
         const u32 offset = row * 4u;
         const Ptr<Object_08B4AB04_row_address> row_address = matrix + offset;

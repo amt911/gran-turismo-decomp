@@ -31,7 +31,7 @@ float psp_sub(float a, float b) {
 } // namespace
 
 // a0 = object, a1 = index. Returns a value in f0, limited to the range [global 0x08CE30AC, data + 0x1360].
-GT_FUNCTION(0x088BDEE0u, func_088BDEE0, Float, (Game &game, Ptr<Object_088BBA00_1> self, u32 index)) {
+GT_FUNCTION(0x088BDEE0u, compute_target_speed_at_index, Float, (Game &game, Ptr<Object_088BBA00_1> self, u32 index)) {
     constexpr u32 kLimitState = &g_08CE3090;
     constexpr u32 kLowerLimit = &g_08CE30AC;
     GT_FRAME(0x50u);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x088BDEE0u, func_088BDEE0, Float, (Game &game, Ptr<Object_088BBA00_
     u32 selector = 1u;
     if (state != 2u) selector = (state ^ 3u) != 0u ? 0u : 2u;
     const float base = func_088BD6BC(game, record, point, link, settings, selector);
-    const float scale = func_088BB664(game, record, point, base);
+    const float scale = iterate_square_root_estimate(game, record, point, base);
 
     const Ptr<Object_088BC31C_scale_object> data = link->f4;
     float grip = point->fC;
@@ -60,9 +60,9 @@ GT_FUNCTION(0x088BDEE0u, func_088BDEE0, Float, (Game &game, Ptr<Object_088BBA00_
 
     Ptr<Object_088BB4B8_1> tune = self->f14;
     if (tune->fE != 0u && category == 2 && car->fA5 == 0u) {
-        const float low = func_089468C0(game, address_of(tune->fB4), grip);
-        const float high = func_089468C0(game, address_of(self->f14->fC0), grip);
-        grip = psp_add(grip, func_088BB5C4(game, car, low, high));
+        const float low = evaluate_curve_by_bisection(game, address_of(tune->fB4), grip);
+        const float high = evaluate_curve_by_bisection(game, address_of(self->f14->fC0), grip);
+        grip = psp_add(grip, lerp_by_random_value(game, car, low, high));
         tune = self->f14;
     }
     const u32 enabled = tune->fD;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x088BDEE0u, func_088BDEE0, Float, (Game &game, Ptr<Object_088BBA00_
     const u32 locked = shared->f1318[slot];
     const float shift = psp_add(offset, bias);
     if (locked == 0u) {
-        result = hot::psp_mul(result, func_089468C0(game, address_of(tune->f160), shared->f4A8[0u].f8[0u]));
+        result = hot::psp_mul(result, evaluate_curve_by_bisection(game, address_of(tune->f160), shared->f4A8[0u].f8[0u]));
     }
 
     const float scaled = hot::psp_mul(result, scale);

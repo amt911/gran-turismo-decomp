@@ -124,7 +124,7 @@ GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 na
     const u32 empty = &g_08D74FD0;
     local_C = empty + 0xCu;
     if (kind == 1u) {
-        func_08B8A4C0(game, &local_C, text_08CA668C, 8u);
+        assign_chars(game, &local_C, text_08CA668C, 8u);
     } else if (kind == 2u) {
         const Ptr<Object_089CA474_inner> inner = source->f4;
         if (inner == 0u) gt_core_null_object_check(game);
@@ -148,7 +148,7 @@ GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 na
         const Ptr<Object_089CA474_vtable_v2> vtable = inner->f0;
         const u32 target = vtable->fC;
         call_through(game, vtable, target, {address_of(local_4), inner});
-        func_089CA288(game, first, &value, address_of(local_4), pointer_cast<Object_089C8818_2>(&local_C));
+        load_object_from_path(game, first, &value, address_of(local_4), pointer_cast<Object_089C8818_2>(&local_C));
         release_cell(game, local_4, frame.at(1u));
         if (out != address_of(value)) gt_core_holder_reset(game, out, value.f0);
         gt_core_holder_destroy(game, &value.f0);
@@ -173,18 +173,18 @@ GT_FUNCTION(0x08A24E54u, func_08A24E54, Void, (Game &game, Ptr<Object_08A23838> 
     if (self->f58 == 0u) {
         return;
     }
-    func_08A23838(game, self);
+    delete_held_objects(game, self);
     const Ptr<Object_08ABBB60> stream = self->f58;
     const u32 empty = &g_08D74FD0;
     local_14 = empty + 0xCu;
     local_10 = empty + 0xCu;
     GT_LOCAL(u32, text, 0x18u);
-    const u32 name = func_08ABBB60(game, stream);
+    const u32 name = get_object_value_or_default(game, stream);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(5u));
-    func_08B89124(game, address_of(local_C), address_of(self->f64), &text);
+    concatenate_strings(game, address_of(local_C), address_of(self->f64), &text);
     String_assign(game, &local_10, &local_C);
     release_cell(game, local_C, frame.at(4u));
-    func_08B89124(game, address_of(local_8), self + 0x68u, &text);
+    concatenate_strings(game, address_of(local_8), self + 0x68u, &text);
     String_assign(game, &local_14, &local_8);
     release_cell(game, local_8, frame.at(3u));
     // The two two-base temporaries over self + 0x10 and self + 0x34 (0x08AB930C / 0x08AB91D8 per base pair).
@@ -192,19 +192,19 @@ GT_FUNCTION(0x08A24E54u, func_08A24E54, Void, (Game &game, Ptr<Object_08A23838> 
     local_2C.f4 = self + 0x10u;
     local_2C.f8 = 0x08AB91D8u;
     local_2C.fC = self + 0x10u;
-    func_08AC08D4(game, local_10, &local_2C);
+    forward_with_zeroed_record(game, local_10, &local_2C);
     local_1C.f0 = 0x08AB930Cu;
     local_1C.f4 = self + 0x34u;
     local_1C.f8 = 0x08AB91D8u;
     local_1C.fC = self + 0x34u;
-    func_08AC08D4(game, local_14, &local_1C);
-    func_08AC0B68(game);
+    forward_with_zeroed_record(game, local_14, &local_1C);
+    run_two_steps(game);
     release_cell(game, text, frame.at(2u));
     release_cell(game, local_14, frame.at(1u));
     release_cell(game, local_10, frame.at(0u));
 }
 
-GT_FUNCTION(0x08B01934u, func_08B01934, Word, (Game &game, Ptr<Object_08AFD994_1> self, u32 value, u32 tag)) {
+GT_FUNCTION(0x08B01934u, add_tagged_record, Word, (Game &game, Ptr<Object_08AFD994_1> self, u32 value, u32 tag)) {
     constexpr u32 kRecordValueMask = 0x7FFFu;
     constexpr u32 kHalfWordMask = 0xFFFFu;
     constexpr u32 kRecordSentinel = 0xFFFFu;
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08B01934u, func_08B01934, Word, (Game &game, Ptr<Object_08AFD994_1
     return member_record(game, member, base, base);
 }
 
-GT_FUNCTION(0x08B0225Cu, func_08B0225C, Word, (Game &game, Ptr<Object_08AFD994_1> self)) {
+GT_FUNCTION(0x08B0225Cu, add_sentinel_record, Word, (Game &game, Ptr<Object_08AFD994_1> self)) {
     GT_FRAME(0x80u);
     const u32 base = frame.at(0u);
     // The record is the constant sentinel {0xFFFF, 0x0000, 0xFFFF}; the second argument register is reused as its first
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08B0225Cu, func_08B0225C, Word, (Game &game, Ptr<Object_08AFD994_1
 // peeked and its characters copied to the output until the delimiter, end of buffer or the limit; each copy bumps the
 // counter at self + 4. The end sets (self + word(self[0] - 0xC)) + 0x14 to its old value OR-ed with 2 (end of buffer),
 // 4 (nothing copied) or 0. v0 = self on every exit, as the asm leaves it.
-GT_FUNCTION(0x08C57080u, func_08C57080, Word, (Game &game, Ptr<Object_08C57080> self, Ptr<u8> output, s32 limit, u32 adjusted)) {
+GT_FUNCTION(0x08C57080u, read_until_delimiter, Word, (Game &game, Ptr<Object_08C57080> self, Ptr<u8> output, s32 limit, u32 adjusted)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
     const u32 delimiter = adjusted & 0xFFu;

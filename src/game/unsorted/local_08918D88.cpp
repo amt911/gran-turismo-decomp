@@ -33,7 +33,7 @@ s32 trunc_w_s(float value) {
 // +0x10 float is positive, 0x2000 for +0xC, 0x1000 for +0x24, and 0x100 / 0x200 / 0x400 for the source word's 0x2000 / 0x4000 / 0x8000 —
 // then +0x80 takes trunc(+0x1C * [0x08C8A884]) (eight times that when +0x1C is below one), and +0xB4 / +0xB8 / +0x94 take the source's
 // +0x18 / +0x14 / +0x20 floats.
-GT_FUNCTION(0x08918D88u, func_08918D88, Void, (Game &game, Ptr<Object_08918B40>, Ptr<Object_08918D88_1> destination, Ptr<Object_08918D88_2> source)) {
+GT_FUNCTION(0x08918D88u, apply_shot_settings, Void, (Game &game, Ptr<Object_08918B40>, Ptr<Object_08918D88_1> destination, Ptr<Object_08918D88_2> source)) {
     const auto truncated = [](float value) { return std::bit_cast<float>(static_cast<u32>(trunc_w_s(value))); };
     const auto set = [&](u32 bit) { destination->f9C |= bit; };
     destination->f9C = 0u;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08918D88u, func_08918D88, Void, (Game &game, Ptr<Object_08918B40>,
 // 0x0895FE5C (a0 = the destination): the table at 0x08CDE508 fills the floats — its signed byte +0x1E0 (/100 -> +0x3A8), the difference of
 // byte +0x1E1 and it (/100 -> +0x3AC), byte +0x1E2 (/100 -> +0x3B0), 1 / (0.2778 * (byte +0x167 or 50)) -> +0x3B4, bytes +0x161 / +0x162
 // (/100 -> +0x3B8 / +0x3BC), and bytes +0x131 (pi/180 -> +0x3C8), +0x132 / +0x133 (0.01 -> +0x3C0 / +0x3C4).
-GT_FUNCTION(0x0895FE5Cu, func_0895FE5C, Void, (Game &game, Ptr<World> self)) {
+GT_FUNCTION(0x0895FE5Cu, load_scaled_table_values, Void, (Game &game, Ptr<World> self)) {
     const Ptr<Object_0895FE5C_table> table = &g_08CDE508;
     const auto as_float = [](u32 bits) { return static_cast<float>(static_cast<s32>(bits)); };
     float conversion_factor = std::bit_cast<float>(0x42C80000u); // 100

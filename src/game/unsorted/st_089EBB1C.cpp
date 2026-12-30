@@ -94,8 +94,8 @@ static u32 rebuild_child_353(Game &game, u32 self, u32 name, u32 create, u32 fir
     const u32 previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, child);
-    func_08B8850C(game, self, &g_08CF6F14, first_handler);
-    return func_08B8A004(game, self, table_08CF6F24, second_handler);
+    register_method_by_symbol(game, self, &g_08CF6F14, first_handler);
+    return register_value_member_with_pair(game, self, table_08CF6F24, second_handler);
 }
 
 // Property accessor (destination string, source, mode, text): mode 0 reads through 0x089E4D5C, mode 1 writes through 0x089EBB00.
@@ -140,7 +140,7 @@ GT_FUNCTION(0x089ECE50u, Class_08CCFA30_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // Sets the float at self+0x258 to 1 and copies 0x804 bytes from `source` to self+0x264, between 0x08B34880 and 0x08B34B1C on 0x08CF587C.
-GT_FUNCTION(0x089EDA30u, func_089EDA30, Void, (Game &game, Ptr<mGraphFace> self, Ptr<Object_089EDA30_1> source)) {
+GT_FUNCTION(0x089EDA30u, set_point_data, Void, (Game &game, Ptr<mGraphFace> self, Ptr<Object_089EDA30_1> source)) {
     const u32 end = source + 0x800u;
     {
         GT_FRAME(0x10u);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x089EFEB4u, func_089EFEB4, Void, (Game &game, Ptr<Object_089EFEB4> 
 }
 
 // (target, object): lets the object's virtual +8 fill a request on the stack, formats it with 0x089ECF44 and hands the text to 0x089EFEB4.
-GT_FUNCTION(0x089F0450u, func_089F0450, Void, (Game &game, Ptr<Object_089EFEB4> target, Ptr<Object_089F0450_1> object)) {
+GT_FUNCTION(0x089F0450u, mGraphFace_load_head_image_path, Void, (Game &game, Ptr<Object_089EFEB4> target, Ptr<Object_089F0450_1> object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, value, 8u);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x089F0450u, func_089F0450, Void, (Game &game, Ptr<Object_089EFEB4> 
     const u32 request_text = word(game, frame.at(0x10u));
     put(game, request, methods_08CCD990);
     release_string_353(game.rt, game.ctx, request_text, frame.at(0x2u));
-    func_089ECF44(game, address_of(text), object, &value);
+    copy_string_2(game, address_of(text), object, &value);
     func_089EFEB4(game, target, &text);
     const u32 formatted = text;
     release_string_353(game.rt, game.ctx, formatted, frame.at(0x1u));
@@ -235,9 +235,9 @@ GT_FUNCTION(0x089F5DFCu, mFocusEnterEvent_register_members, Word, (Game &game, P
 }
 
 // Runs 0x08A105B8 on `self` and, when bit 9 of its flags at +0x60 is set, clears the word at +0x78.
-GT_FUNCTION(0x089F65F0u, func_089F65F0, Word, (Game &game, Ptr<mFadeActor> self)) {
+GT_FUNCTION(0x089F65F0u, mFadeActor_release_references, Word, (Game &game, Ptr<mFadeActor> self)) {
     GT_FRAME(0x10u);
-    func_08A105B8(game, pointer_cast<Object_08A105B8>(self));
+    mActor_release_references(game, pointer_cast<Object_08A105B8>(self));
     const u32 flag = self->f60 & 0x200u;
     if (flag != 0u) self->f78 = 0u;
     return flag;

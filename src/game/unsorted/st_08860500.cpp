@@ -60,18 +60,18 @@ using namespace st_08860500;
 
 // (self, count, x, y, z, w): replaces the counted pairs at self+0x4490 by those 0x08963418 builds from (x+y, z+w), fills a local
 // vector with `count` elements of two counted pairs, sets its two extra pairs and moves it into self+0x44A0.
-GT_FUNCTION(0x08863D8Cu, func_08863D8C, Void, (Game &game, Ptr<Object_08863348> self, u32 count, u32 block_x, u32 block_y, u32 block_z, u32 block_w)) {
+GT_FUNCTION(0x08863D8Cu, split_into_request_buffers, Void, (Game &game, Ptr<Object_08863348> self, u32 count, u32 block_x, u32 block_y, u32 block_z, u32 block_w)) {
     GT_FRAME(0xC0u);
     GT_LOCAL(Object_08962AC0_2, local_4, 4u);
     GT_LOCAL(Object_08962AC0_2, local_C, 0xCu);
     const u32 pair = self + 0x4490u;
-    if (func_089624FC(game, pair) != 0u) return;
+    if (has_first_or_third_word(game, pair) != 0u) return;
 
     const u32 sum_x = block_x + block_y;
     const u32 sum_z = block_z + block_w;
     put(game, frame.at(0x14u), sum_x);
     put(game, frame.at(0x18u), sum_z);
-    func_08963418(game, frame.at(0x48u), frame.at(0x14u));
+    construct_shared_object_pair(game, frame.at(0x48u), frame.at(0x14u));
     for (u32 offset = 0u; offset < 0x10u; offset += 8u) {
         const u32 data = word(game, frame.at(0x48u + offset));
         const u32 counted = word(game, frame.at(0x4Cu + offset));
@@ -90,11 +90,11 @@ GT_FUNCTION(0x08863D8Cu, func_08863D8C, Void, (Game &game, Ptr<Object_08863348> 
     if (signed_of(count) > 0) {
         for (u32 i = 0u; i != count; ++i) {
             const u32 element = frame.at(0x38u);
-            func_08962AC0(game, element, pair, &local_C);
+            create_request_buffer_and_text(game, element, pair, &local_C);
             const Ptr<Object_08B8F81C_1> end = word(game, frame.at(0x5Cu));
             const u32 capacity_end = word(game, frame.at(0x60u));
             if (end == capacity_end) {
-                func_08B8F81C(game, elements, end, element);
+                insert_shared_record(game, elements, end, element);
             } else {
                 if (end != 0u) {
                     for (u32 offset = 0u; offset < 0x10u; offset += 8u) {
@@ -112,12 +112,12 @@ GT_FUNCTION(0x08863D8Cu, func_08863D8C, Void, (Game &game, Ptr<Object_08863348> 
         }
     }
 
-    const u64 key = func_089626C8(game, pair);
+    const u64 key = get_free_block_sizes(game, pair);
     local_4.f0 = static_cast<u32>(key);
     local_4.f4 = static_cast<u32>(key >> 32);
     put(game, frame.at(0x80u), static_cast<u32>(key));
     put(game, frame.at(0x84u), static_cast<u32>(key >> 32));
-    func_08962AC0(game, frame.at(0x28u), pair, &local_4);
+    create_request_buffer_and_text(game, frame.at(0x28u), pair, &local_4);
     for (u32 offset = 0u; offset < 0x10u; offset += 8u) {
         const u32 data = word(game, frame.at(0x28u + offset));
         const u32 counted = word(game, frame.at(0x2Cu + offset));
@@ -137,10 +137,10 @@ GT_FUNCTION(0x08863D8Cu, func_08863D8C, Void, (Game &game, Ptr<Object_08863348> 
         put(game, frame.at(0x1Cu), old_begin);
         put(game, frame.at(0x20u), old_end);
         put(game, frame.at(0x24u), old_capacity_end);
-        func_08B8FE44(game, old_begin, old_end, frame.at(1u));
+        destroy_shared_entry_range_2(game, old_begin, old_end, frame.at(1u));
         const u32 freed = word(game, frame.at(0x1Cu));  // read back from the stack after the call
         if (freed != 0u) gt_libc_free(game, freed);
-        func_08B90024(game, target, elements);
+        assign_shared_entry_vector(game, target, elements);
         for (u32 offset = 0u; offset < 0x10u; offset += 8u) {
             const u32 data = word(game, frame.at(0x64u + offset));
             const u32 counted = word(game, frame.at(0x68u + offset));
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08863D8Cu, func_08863D8C, Void, (Game &game, Ptr<Object_08863348> 
     }
     release_block(game, word(game, frame.at(0x70u)));
     release_block(game, word(game, frame.at(0x68u)));
-    func_08B8FE44(game, word(game, elements), word(game, frame.at(0x5Cu)), frame.at(0u));
+    destroy_shared_entry_range_2(game, word(game, elements), word(game, frame.at(0x5Cu)), frame.at(0u));
     if (word(game, elements) != 0u) gt_libc_free(game, word(game, elements));
 }
 

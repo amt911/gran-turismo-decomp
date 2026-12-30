@@ -25,7 +25,7 @@ using namespace st_08B2C2E0;
 
 // Inserts the node a1 into the list owned by a0: a0's next (+4) becomes a1, a1's links are set, and the old next's back
 // pointer is rewritten only when it is below the limit at a0+8. Returns whether that back pointer was rewritten.
-GT_FUNCTION(0x08B2C458u, func_08B2C458, Void, (Game &game, Ptr<Object_08B2C2E0> self, Ptr<Object_08B2C42C_1> node)) {
+GT_FUNCTION(0x08B2C458u, merge_into_first_block, Void, (Game &game, Ptr<Object_08B2C2E0> self, Ptr<Object_08B2C42C_1> node)) {
     const Ptr<Object_08B2C42C_1> next = node->f4;
     const Ptr<Object_08B2C42C_1> old_next = self->f4;
     self->fC = old_next;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B2C458u, func_08B2C458, Void, (Game &game, Ptr<Object_08B2C2E0> 
 
 // Links a1 in front of a2's next: a2+4 becomes a1+4, and a2 is written into a1's old next when it is below the limit at a0+8.
 // Returns whether that write happened.
-GT_FUNCTION(0x08B2C484u, func_08B2C484, Void, (Game &game, Ptr<Object_08B2C2E0> self, Ptr<Object_08B2C42C_1> node, Ptr<Object_08B2C484_2> prev)) {
+GT_FUNCTION(0x08B2C484u, absorb_next_block, Void, (Game &game, Ptr<Object_08B2C2E0> self, Ptr<Object_08B2C42C_1> node, Ptr<Object_08B2C484_2> prev)) {
     const Ptr<Object_08B2C42C_1> old_next = prev->f4;
     node->f4 = old_next;
     const bool rewritten = old_next < self->f8;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08B2C484u, func_08B2C484, Void, (Game &game, Ptr<Object_08B2C2E0> 
 }
 
 // Size-class index of the size a1: bits = 32 - clz(a1 - 1), index = bits - 5 clamped to 0xF, or 0 when a1 == 0 or bits < 5.
-GT_FUNCTION(0x08B2C4A4u, func_08B2C4A4, Word, (Game &, Ptr<Object_08B2C2E0>, u32 size)) {
+GT_FUNCTION(0x08B2C4A4u, get_size_class_index, Word, (Game &, Ptr<Object_08B2C2E0>, u32 size)) {
     const u32 bits = 32u - static_cast<u32>(std::countl_zero(size - 1u));
     u32 index = 0u;
     if (size != 0u && bits >= 5u) {
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B2DE00u, func_08B2DE00, Word, (Game &game)) {
 }
 
 // Calls 0x08B2E05C(a0) and stores its 64-bit result at 0x08D68D68 / 0x08D68D6C; returns the low word.
-GT_FUNCTION(0x08B2DE6Cu, func_08B2DE6C, Word, (Game &game)) {
+GT_FUNCTION(0x08B2DE6Cu, store_wide_result, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u64 result = func_08B2E05C(game);
     g_08D68D68 = static_cast<u32>(result);
@@ -71,22 +71,22 @@ GT_FUNCTION(0x08B2DE6Cu, func_08B2DE6C, Word, (Game &game)) {
 }
 
 // Clamps centered_value + 0x3F (signed): 0x10 below 0x10, 0x6F at or above 0x71, else the value itself.
-GT_FUNCTION(0x08B2E2C0u, func_08B2E2C0, Word, (Game &, u32 centered_value)) {
+GT_FUNCTION(0x08B2E2C0u, clamp_priority_level, Word, (Game &, u32 centered_value)) {
     const s32 value = static_cast<s32>(centered_value + 0x3Fu);
     const u32 clamped = value < 0x10 ? 0x10u : value < 0x71 ? static_cast<u32>(value) : 0x6Fu;
     return clamped;
 }
 
 // Calls 0x08B346BC(0x08D690C4) and returns 0x1046A.
-GT_FUNCTION(0x08B2E964u, func_08B2E964, Word, (Game &game)) {
+GT_FUNCTION(0x08B2E964u, wake_waiters_and_get_code, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    func_08B346BC(game, pointer_cast<Object_08B346BC>(&g_08D690C4));
+    wake_pending_waiters(game, pointer_cast<Object_08B346BC>(&g_08D690C4));
     return 0x1046Au;
 }
 
 // Tail call to 0x08B2EA38 with (1, 0xFFFF).
 GT_FUNCTION(0x08B2EA7Cu, func_08B2EA7C, Void, (Game &game)) {
-    func_08B2EA38(game, 1u, 0xFFFFu);
+    run_static_init_destroy(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

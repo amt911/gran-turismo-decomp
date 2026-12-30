@@ -40,12 +40,12 @@ u32 first_dispatch(Game &game, u32 invoker, u32 index) {
 
 } // namespace
 
-GT_FUNCTION(0x08C13170u, func_08C13170, Word, (Game &game, Ptr<Object_08C13170> invoker, Ptr<Object_08C13170_1> object, u32 value_argument)) {
+GT_FUNCTION(0x08C13170u, Class_08CD0158_call_setter_with_color, Word, (Game &game, Ptr<Object_08C13170> invoker, Ptr<Object_08C13170_1> object, u32 value_argument)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     const u32 result = first_dispatch(game, invoker, object->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
-    func_08BEFE08(game, &local_0, value_argument);
+    read_color_from_array(game, &local_0, value_argument);
     return call_address(game, target.function, {target.pointer, address_of(local_0)}).v0;
 }
 

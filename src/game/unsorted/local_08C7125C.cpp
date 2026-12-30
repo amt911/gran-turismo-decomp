@@ -21,14 +21,14 @@ static u32 ios_of_r3095(Game &game, u32 stream) { return stream + word(game, wor
 
 // Stream insertion of a number: stream, value (low, high words) formatted by the num_put facet at ios+0x80 (virtual +0x14, or +0x18
 // for oct and hex). A guard object at sp+0x20 brackets the output, and unit-buffered streams are synced afterwards. Returns the stream.
-GT_FUNCTION(0x08C7125Cu, func_08C7125C, Word, (Game &game, Ptr<u32> stream, u32, u32 value_low, u32 value_high)) {
+GT_FUNCTION(0x08C7125Cu, write_int64_to_stream, Word, (Game &game, Ptr<u32> stream, u32, u32 value_low, u32 value_high)) {
     VisibleRegisters visible(game);
     Frame frame(game, 0x60u);
     const Saved saved(game, frame, {{17u, 0x44u}, {19u, 0x4Cu}, {18u, 0x48u}, {31u, 0x50u}, {16u, 0x40u}});
     visible.set(1u, stream);
     visible.set(3u, value_high);
     visible.set(2u, value_low);
-    func_08C70314(game, frame.at(0x20u), stream);
+    construct_stream_sentry(game, frame.at(0x20u), stream);
     const bool entered = u8_at(game, frame.at(0x20u)) != 0u;
     Ptr<u32> guarded = word(game, frame.at(0x24u));
 
@@ -46,18 +46,18 @@ GT_FUNCTION(0x08C7125Cu, func_08C7125C, Word, (Game &game, Ptr<u32> stream, u32,
         const Ptr<Object_08C7125C_facet> facet = ios->f80;
         if (facet == 0u) {
             func_08B5A9FC(game);
-            func_08B62198(game, later_argument(game, 0u));  // a0 as func_08B5A9FC leaves it
+            begin_catch(game, later_argument(game, 0u));  // a0 as func_08B5A9FC leaves it
             const Ptr<Object_08C7125C_state_ios> state_ios = ios_of_r3095(game, stream);
             const u32 state = state_ios->f14 | 1u;
             const u32 pending = state_ios->f10 & 1u;
             state_ios->f14 = state;
             if (pending == 0u) {
-                func_08B62260(game);
+                end_catch(game);
                 guarded = word(game, frame.at(0x24u));
             } else {
                 func_08B6250C(game);
                 for (;;) {
-                    if (func_08B62318(game) == 0u) {
+                    if (has_uncaught_exception(game) == 0u) {
                         const Ptr<u32> again = word(game, frame.at(0x24u));
                         const u32 buffer = Ptr<Object_08C7125C_given>(ios_of_r3095(game, again))->f78;
                         if (buffer != 0u && call_virtual(game, buffer, 0x18u, {buffer}).v0 == 0xFFFFFFFFu) {
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08C7125Cu, func_08C7125C, Word, (Game &game, Ptr<u32> stream, u32,
         }
     }
 
-    if ((Ptr<Object_08C7125C_given_v2>(ios_of_r3095(game, guarded))->fC & 0x2000u) != 0u && func_08B62318(game) == 0u) {
+    if ((Ptr<Object_08C7125C_given_v2>(ios_of_r3095(game, guarded))->fC & 0x2000u) != 0u && has_uncaught_exception(game) == 0u) {
         const Ptr<u32> flushed = word(game, frame.at(0x24u));
         const u32 buffer = Ptr<Object_08C7125C_given_v3>(ios_of_r3095(game, flushed))->f78;
         if (buffer != 0u && call_virtual(game, buffer, 0x18u, {buffer}).v0 == 0xFFFFFFFFu) {

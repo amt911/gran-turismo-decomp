@@ -21,7 +21,12 @@ from tools.signature_header import SYMBOLS
 
 FREES = frozenset({0x08A5BC54, 0x08A5BB84, 0x08B93554, 0x08B64654})  # free_memory, its two copies and operator_delete
 PLACES = Path("config/class_places.tsv")
+ENLIST_SETTING = 0x0897D534  # the same as ClassRecord_enlist for a plain object of settings: MTextSetting and MMovieSetting
 METHOD, ATTRIBUTE = "method", "attribute"
+READS, WRITES = "get", "set"  # the two functions of an attribute, when each is registered as what it is
+LOADS = "load"  # the function that takes a property of a class from the file of a screen
+SAID = {METHOD: ("a method", ""), ATTRIBUTE: ("an attribute", ""), READS: ("an attribute", ": the function that reads it"),
+        WRITES: ("an attribute", ": the function that writes it"), LOADS: ("a property", ": the function that loads it")}
 # register(owner, name, handler, ...): each keeps the handler under that name for the scripts
 REGISTRARS = {0x08B87108: METHOD, 0x08B86FB0: METHOD, 0x08B878E8: ATTRIBUTE, 0x08B8D51C: ATTRIBUTE}
 
@@ -43,6 +48,71 @@ def handlers(program: Program) -> list[Handler]:
             if called in REGISTRARS and known.get(6) in program.functions and 5 in known and (text := program.text(known[5])):
                 out.append(Handler(known[6], text, known[5], REGISTRARS[called], function))
     return out
+
+
+def by_pairs(program: Program, enlist: Collection[int] = ()) -> list[Handler]:
+    """What is registered with C++ pointers to methods: register(owner, name, &pair) for a method, register(owner, name, &reads, &writes) for an attribute.
+
+    `enlist`: the functions that enlist a class. What they register is no method: each takes from a stream one property of the object.
+    A pair is a function and a number, in the read-only data; the program copies it to the stack and gives where it is there."""
+    out = []
+    for function, size in program.functions.items():
+        if any(program.word(address) >> 26 == 3 for address in range(function, function + size, 4)):
+            out += [Handler(address, text, at, kind, function) for text, at, pairs in _registered_pairs(program, function)
+                    for address, kind in zip(pairs, (READS, WRITES) if len(pairs) == 2 else (LOADS if function in enlist else METHOD,), strict=True)]
+    return out
+
+
+def _registered_pairs(program: Program, function: int) -> Iterator[tuple[str, int, list[int]]]:
+    known: dict[int, int] = {0: 0}
+    places: dict[int, int] = {}  # register -> where in the stack it points
+    loaded: dict[int, int] = {}  # register -> the function that it has from a pair
+    stack: dict[int, int] = {}
+
+    def step(address: int) -> None:
+        word = program.word(address)
+        operation, source, target = word >> 26, word >> 21 & 31, word >> 16 & 31
+        offset = (word & 0xFFFF) - (0x10000 if word & 0x8000 else 0)
+        if operation in (40, 41, 43, 57):  # a store
+            if source == 29:
+                stack.pop(offset & ~3, None)
+                if operation == 43 and target in loaded:
+                    stack[offset] = loaded[target]
+            return
+        if operation in (2, 3, 4, 5, 6, 7, 20, 21, 22, 23):
+            return
+        value = place = pair = None
+        if operation == 15:
+            value = program.upper(address)
+        elif operation == 9:
+            value, place = known[source] + offset if source in known else None, offset if source == 29 else None
+        elif operation == 35 and source in known:
+            pair = program.pointers.get(known[source] + offset)
+        elif operation == 0:
+            if word & 63 in (0x21, 0x25) and 0 in (source, target):
+                value = known.get(source or target)
+            target = word >> 11 & 31
+        for table, new in ((known, value), (places, place), (loaded, pair)):
+            table.pop(target, None)
+            if new is not None:
+                table[target] = new
+        known[0] = 0
+
+    for address in range(function, function + program.functions[function], 4):
+        step(address)
+        if program.word(address - 4) >> 26 != 3 or address == function:
+            continue
+        pairs = [stack.pop(places[register]) for register in (6, 7) if places.get(register) in stack]  # the instruction after the call ran before it
+        if pairs and 6 in places and 5 in known and (text := program.text(known[5])):
+            yield text, known[5], pairs
+        for table in (known, places, loaded):
+            for register in [r for r in table if r and not 16 <= r < 24]:
+                del table[register]
+
+
+def newer(names: Iterable[Name], table: Mapping[int, Name]) -> dict[int, Name]:
+    """What goes in the table: a function without a name, and a name of the game for one that a model named."""
+    return {n.address: n for n in names if n.address not in table or n.kind == "game" and "(read by a model" in table[n.address].evidence}
 
 
 def owners_beside(found: Iterable[Handler], others: Mapping[int, str]) -> dict[int, str]:
@@ -82,7 +152,9 @@ def lines(found: Sequence[Handler], filled: Mapping[int, str], others: Mapping[i
         else:
             (owner,) = owners
             also = "".join(f"; also {text}" for text in texts[1:])
-            names[address] = (Name(address, first.text, owner, "game", f"the text at {first.at:08X}, an {first.kind} that {first.by:08X} registers for {owner}{also}".replace("an method", "a method")), first.kind)
+            word = f"{first.kind}_{first.text}" if first.kind in (READS, WRITES, LOADS) else first.text
+            what, does = SAID[first.kind]
+            names[address] = Name(address, word, owner, "game", f"the text at {first.at:08X}, {what} that {first.by:08X} registers for {owner}{does}{also}"), first.kind
     taken = Counter(n.identifier for n, _ in names.values()) + Counter(name.replace("::", "_") for name in others.values())
     return [n if taken[n.identifier] == 1 else Name(n.address, f"{n.name}_{kind}", n.owner, n.kind, n.evidence) for n, kind in names.values()], left
 
@@ -215,7 +287,15 @@ def of_the_game(program: Program, others: Mapping[int, str]) -> tuple[list[Name]
             if name := kept.get(program.given(program.target(program.word(method + 12))) or 0):
                 methods[name].add(method)
     one = lambda many: {name: next(iter(where)) for name, where in many.items() if len(where) == 1}  # noqa: E731
-    found = handlers(program)
+    enlisted: dict[int, set[str]] = defaultdict(set)
+    for _, name, enlists, *_ in records:
+        enlisted[enlists].add(name)
+    for function in program.functions:
+        for called, known in program.calls(function):
+            if called == ENLIST_SETTING and 5 in known and (name := program.text(known[5])):
+                enlisted[function].add(name)
+    filled |= {function: next(iter(names)) for function, names in enlisted.items() if len(names) == 1 and function not in filled}
+    found = [*handlers(program), *by_pairs(program, enlisted)]
     known = owners_beside(found, others) | filled
     filled = parts(program, known, {h.by for h in found} - set(known)) | filled
     names, left = lines(found, filled, others)
@@ -247,7 +327,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # pragma: no cover - over t
     table = read_table(TABLE.read_text())
     program = load_program(args.elf, args.functions)
     names, left = of_the_game(program, older_names())
-    new = {n.address: n for n in names if n.address not in table}
+    new = newer(names, table)
     print("\n".join(f"{address:08X} {why}" for address, why in left))
     print(f"{len(names)} names ({sum(n.kind == 'game' for n in names)} of the game), {len(new)} not in the table, {len(left)} left")
     if args.write:

@@ -42,7 +42,7 @@ GT_FUNCTION(0x0880ABACu, mSpectatorDisplayFace_take_if_class, Word, (Game &game,
 
 // Registers five natives of a script class: 0x08B86FB0(this[0], name, function) for each of the five name/function pairs,
 // re-reading this[0] each time and running the null check 0x08A5BB7C on it; the fifth registration is the tail call.
-GT_FUNCTION(0x088213BCu, func_088213BC, Void, (Game &game, Ptr<Object_088175B8> self)) {
+GT_FUNCTION(0x088213BCu, register_five_methods, Void, (Game &game, Ptr<Object_088175B8> self)) {
     static constexpr u32 kName[5] = {text_08C995FC, text_08C9960C, text_08C99620, text_08C99638, text_08C99650};
     static constexpr u32 kFunction[5] = {0x088214CCu, 0x08821514u, 0x088216C0u, 0x08821C4Cu, 0x0882160Cu};
     Ptr<Object_08808D54> object = 0u;
@@ -52,16 +52,16 @@ GT_FUNCTION(0x088213BCu, func_088213BC, Void, (Game &game, Ptr<Object_088175B8> 
             object = self->f0;
             if (object == 0u) gt_core_null_object_check(game);
             if (i == 4u) break;
-            func_08B86FB0(game, object, kName[i], kFunction[i]);
+            register_named_method(game, object, kName[i], kFunction[i]);
         }
     }
-    func_08B86FB0(game, object, kName[4], kFunction[4]);
+    register_named_method(game, object, kName[4], kFunction[4]);
 }
 
 // Walks the records (0x188 bytes each) of the list at *(*holder (a0)); for each with a nonzero byte at +0x16 and an id
 // (+0x1C) other than -1: 0x0885EC80(holder->4, id, 0x0885D54C(record)) and for k = 0, 1 when 0x0885D56C(record, k) is nonzero,
 // 0x0885ED58(holder->4, id, k, answer). Returns the count when it is <= 0, else the last loop test (0).
-GT_FUNCTION(0x0885D110u, func_0885D110, Word, (Game &game, Ptr<Object_0885D110> holder)) {
+GT_FUNCTION(0x0885D110u, apply_entry_parameters, Word, (Game &game, Ptr<Object_0885D110> holder)) {
     GT_FRAME(0x30u);
     Ptr<Object_0885D110_list> list = holder->f0;
     const s32 count = list->f4;
@@ -79,8 +79,8 @@ GT_FUNCTION(0x0885D110u, func_0885D110, Word, (Game &game, Ptr<Object_0885D110> 
                 const Ptr<Object_0881AFA0_1> value = func_0885D54C(game, record);
                 func_0885EC80(game, target, id, value);
                 for (u32 k = 0u; k != 2u; ++k) {
-                    const Ptr<Object_0885ED58_3> answer = func_0885D56C(game, record, k);
-                    if (answer != 0u) func_0885ED58(game, holder->f4, id, k, answer);
+                    const Ptr<Object_0885ED58_3> answer = get_account_driver_parameter_2(game, record, k);
+                    if (answer != 0u) set_entry_driver_parameter(game, holder->f4, id, k, answer);
                 }
                 list = holder->f0;
             }
@@ -93,7 +93,7 @@ GT_FUNCTION(0x0885D110u, func_0885D110, Word, (Game &game, Ptr<Object_0885D110> 
 
 // Copies the string at source (a1) into self+4 (a0) with 0x08B7C830(self+4, source, 0x10) and clears the byte self+0x13; a
 // null source instead tail-calls guest::memset(self+4, 0, 0x11).
-GT_FUNCTION(0x0885D480u, func_0885D480, Void, (Game &game, Ptr<Object_0885D480> self, Ptr<u8> source)) {
+GT_FUNCTION(0x0885D480u, set_string_or_clear, Void, (Game &game, Ptr<Object_0885D480> self, Ptr<u8> source)) {
     if (source != 0u) {
         GT_FRAME(0x10u);
         libc_strncpy(game, address_of(self->f4), source, 0x10u);
@@ -105,16 +105,16 @@ GT_FUNCTION(0x0885D480u, func_0885D480, Void, (Game &game, Ptr<Object_0885D480> 
 
 // (self): when 0x0886A9A0(self, 5) is non-zero, resets member(+0x70)+0x14 through 0x0886F884 and 0x0886AA0C(self, 5);
 // then ends with 0x08871568(member(+0x70), 0.0, 0.0, 0.0).
-GT_FUNCTION(0x0886E088u, func_0886E088, Void, (Game &game, Ptr<Object_0886E088> self)) {
+GT_FUNCTION(0x0886E088u, remove_child_and_reset_transition, Void, (Game &game, Ptr<Object_0886E088> self)) {
     {
         GT_FRAME(0x10u);
-        if (func_0886A9A0(game, pointer_cast<Object_0886A9A0>(self), 5u) != 0u) {
+        if (get_child(game, pointer_cast<Object_0886A9A0>(self), 5u) != 0u) {
             func_0886F884(game);
-            func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 5u);
+            remove_child(game, pointer_cast<Object_0886AA0C>(self), 5u);
         }
     }
     // A call, not tail_call: the three float arguments have to be set too.
-    func_08871568(game, self->f70, 0.0f, 0.0f, 0.0f);
+    set_first_value_transition(game, self->f70, 0.0f, 0.0f, 0.0f);
 }
 
 } // namespace gt::game

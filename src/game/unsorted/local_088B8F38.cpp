@@ -31,7 +31,7 @@ void bin_grow(Game &game, u32 bin, u32 chunk_slot) {
     const u32 capacity = word(game, bin + 0x14u);
     const u32 stride = ((size - 1u) & ~3u) + 4u;
     const u32 bytes = stride * capacity;
-    const u32 chunk = func_08BB6964(game, bytes);
+    const u32 chunk = allocate_pool_block(game, bytes);
     put(game, chunk_slot, chunk);
     if (chunk == 0u) return;
     u32 finish = word(game, bin + 4u);
@@ -99,7 +99,7 @@ u32 bin_take(Game &game, u32 bin, u32 chunk_slot) {
 }
 // A 4-byte block from the pool of its size; 0x08BB1B40 compares bins by size.
 u32 alloc_4(Game &game, u32 size_slot, u32 chunk_slot, u32 node_slot, u32 node_grow_slot) {
-    const u32 pool = func_08BB1F48(game);
+    const u32 pool = get_size_class_pools(game);
     put(game, size_slot, 4u);
     u32 bin = word(game, pool + 0x30u);
     u32 grow_slot = chunk_slot;
@@ -107,7 +107,7 @@ u32 alloc_4(Game &game, u32 size_slot, u32 chunk_slot, u32 node_slot, u32 node_g
         grow_slot = node_grow_slot;
         const u32 begin = word(game, pool + 0x24u);
         const u32 end = word(game, pool + 0x28u);
-        const u32 found = func_08BB1D0C(game, begin, end, size_slot, 0x08BB1B40u);
+        const u32 found = find_upper_bound(game, begin, end, size_slot, 0x08BB1B40u);
         if (found != word(game, pool + 0x28u)) {
             bin = word(game, found);
             if (word(game, bin + 0x10u) == word(game, size_slot)) {
@@ -123,11 +123,11 @@ u32 alloc_4(Game &game, u32 size_slot, u32 chunk_slot, u32 node_slot, u32 node_g
     return bin_take(game, bin, grow_slot);
 }
 u32 free_bin(Game &game, u32 size, u32 size_slot) {
-    const u32 pool = func_08BB1F48(game);
+    const u32 pool = get_size_class_pools(game);
     put(game, size_slot, size);
     u32 bin = word(game, pool + 0x34u);
     if (bin != 0u && word(game, bin + 0x10u) == size) return bin;
-    const u32 found = func_08BB1D0C(game, word(game, pool + 0x24u), word(game, pool + 0x28u), size_slot, 0x08BB1B40u);
+    const u32 found = find_upper_bound(game, word(game, pool + 0x24u), word(game, pool + 0x28u), size_slot, 0x08BB1B40u);
     bin = word(game, found);
     put(game, pool + 0x34u, bin);
     return bin;
@@ -147,14 +147,14 @@ void release_record(Game &game, u32 record, u32 size_slot) {
     const u32 payload = word(game, record + 0xCu);
     free_block(game, 4u, payload, size_slot);
     put(game, record + 0xCu, 0u);
-    func_08BB1FF0(game, record);
+    release_node_chain(game, record);
     free_block(game, 0x14u, record, size_slot);
 }
 
 } // namespace
 
 // Updates the trail of `object` from the matrix applied to the points of `other`.
-GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> object, Ptr<Object_088B8F38_1> other)) {
+GT_FUNCTION(0x088B8F38u, update_trail_path, Void, (Game &game, Ptr<Object_088B5DA4> object, Ptr<Object_088B8F38_1> other)) {
     GT_FRAME(0x260u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08BB1FF0, local_8, 8u);
@@ -196,14 +196,14 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
     local_20.f4 = head_y;
     put(game, frame.at(0x200u), object + 0x88u);
     // The segment the point falls in, then the snap onto it; object +0x88 / +0x8C.
-    const u32 segment = func_088B6AC8(game, object, &local_20);
+    const u32 segment = find_polygon_containing_point(game, object, &local_20);
     func_088B6F80(game, object, static_cast<s32>(segment), pointer_cast<Object_088B6F80_2>(&local_20));
     object->f88.f0 = local_20.f0;
     put_float(game, word(game, frame.at(0x200u)) + 4u, local_20.f4);
     local_28.f0 = tail_x;
     local_28.f4 = tail_y;
     // The same for the second point, with the direction of object +0x80 / +0x84.
-    const u32 tail_segment = func_088B6AC8(game, object, &local_28);
+    const u32 tail_segment = find_polygon_containing_point(game, object, &local_28);
     const float low = object->f80;
     const float high = object->f84;
     const s32 direction = (low < high) ? -1 : 1;
@@ -243,7 +243,7 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
     put(game, frame.at(0x1F8u), 0u);
     func_088B5D24(game, frame.at(0x70u));
     // The angle of the vector at frame 0x30, sign-extended; then the container at frame 0x3C.
-    const u32 angle = static_cast<u32>(static_cast<s16>(func_088B5DE0(game, frame.at(0x30u))));
+    const u32 angle = static_cast<u32>(static_cast<s16>(get_xz_heading_as_short(game, frame.at(0x30u))));
     func_08BB2FB4(game, frame.at(0x3Cu));
 
     // The first trail record (payload [-1, 0, angle]).
@@ -251,17 +251,17 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
     first->f2 = angle;
     first->f0 = 0xFFFFFFFFu;
     first->f1 = 0u;
-    func_08BB515C(game, pointer_cast<Object_08BB515C>(&local_C), first);
-    func_08BB2660(game, frame.at(0x60u), pointer_cast<Object_08BB2660_1>(&local_C));
-    func_08BB1FF0(game, &local_C);
+    create_pooled_counted_record(game, pointer_cast<Object_08BB515C>(&local_C), first);
+    assign_counted_handle(game, frame.at(0x60u), pointer_cast<Object_08BB2660_1>(&local_C));
+    release_node_chain(game, &local_C);
     // The second one (payload [-1, 1, 0]).
     const Ptr<Object_088B8F38_second> second = alloc_4(game, frame.at(0x14u), frame.at(0x18u), frame.at(0x18u), frame.at(0x1Cu));
     second->f0 = 0xFFFFFFFFu;
     second->f1 = 1u;
     second->f2 = 0u;
-    func_08BB515C(game, pointer_cast<Object_08BB515C>(&local_8), second);
-    func_08BB2660(game, frame.at(0x64u), pointer_cast<Object_08BB2660_1>(&local_8));
-    func_08BB1FF0(game, &local_8);
+    create_pooled_counted_record(game, pointer_cast<Object_08BB515C>(&local_8), second);
+    assign_counted_handle(game, frame.at(0x64u), pointer_cast<Object_08BB2660_1>(&local_8));
+    release_node_chain(game, &local_8);
 
     // Copy the two 0x40-byte halves of the object and its positions into the frame; the state machine starts at 1.
     put(game, frame.at(0x6Cu), 1u);
@@ -288,9 +288,9 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
     put(game, frame.at(0x1F8u), object->f188);
     const Ptr<Object_088B8F38_first_record> first_record = word(game, frame.at(0x60u));
     const Ptr<Object_088B8F38_second_record> second_record = word(game, frame.at(0x64u));
-    first_record->f8 = func_088B6B48(game, first_record->fC, second_record->fC, object);
-    func_08BB2660(game, frame.at(0x68u), frame.at(0x60u));
-    func_08BB4368(game, frame.at(0x3Cu), frame.at(0x60u));
+    first_record->f8 = compute_course_point_distance(game, first_record->fC, second_record->fC, object);
+    assign_counted_handle(game, frame.at(0x68u), frame.at(0x60u));
+    insert_by_float_key(game, frame.at(0x3Cu), frame.at(0x60u));
 
     // The state machine (1 = extend the trail, 2 = walk it, 3 = done).
     for (;;) {
@@ -307,11 +307,11 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
                 if (func_088B5D80(game, tail->fC, latest->fC) != 0u) {
                     local_4 = tail;
                     tail->f10 += 1u;
-                    func_08BB6D50(game, frame.at(0x3Cu), address_of(local_4));
+                    expand_best_path_node(game, frame.at(0x3Cu), address_of(local_4));
                     release_record(game, local_4, frame.at(0x1Cu));
                 } else {
-                    func_08BB2660(game, latest, pointer_cast<Object_08BB2660_1>(tail));
-                    func_08BB2660(game, frame.at(0x68u), frame.at(0x64u));
+                    assign_counted_handle(game, latest, pointer_cast<Object_08BB2660_1>(tail));
+                    assign_counted_handle(game, frame.at(0x68u), frame.at(0x64u));
                     put(game, frame.at(0x6Cu), 2u);
                 }
                 release_record(game, tail, frame.at(0x1Cu));
@@ -335,10 +335,10 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
             put8(game, frame.at(0x10u), payload->f0);
             put8(game, frame.at(0x11u), payload->f1);
             put16(game, frame.at(0x12u), payload->f2);
-            const Ptr<Object_088B8F38_point> point = func_088B6698(game, object, frame.at(0x10u));
+            const Ptr<Object_088B8F38_point> point = get_table_entry_2(game, object, frame.at(0x10u));
             const float x = point->f0;
             const float y = point->f4;
-            func_08BB2660(game, pointer_cast<Object_08BB2660>(&local_28), pointer_cast<Object_08BB2660_1>(node));
+            assign_counted_handle(game, pointer_cast<Object_08BB2660>(&local_28), pointer_cast<Object_08BB2660_1>(node));
             node = bits(local_28.f0);
             if (node == 0u) break;
             previous_y = object->f194;
@@ -353,7 +353,7 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
             const float turn = psp_mul(last_y - previous_y, head_x - previous_x) - psp_mul(last_x - previous_x, head_y - previous_y);
             object->f190 = ((0.0f < turn) ? 0.4f : -0.4f) + last_x;
         }
-        func_08BB1FF0(game, pointer_cast<Object_08BB1FF0>(&local_28));
+        release_node_chain(game, pointer_cast<Object_08BB1FF0>(&local_28));
         break;
     }
 
@@ -362,8 +362,8 @@ GT_FUNCTION(0x088B8F38u, func_088B8F38, Void, (Game &game, Ptr<Object_088B5DA4> 
     release_record(game, word(game, frame.at(0x68u)), frame.at(0x1Cu));
     release_record(game, word(game, frame.at(0x64u)), frame.at(0x1Cu));
     release_record(game, word(game, frame.at(0x60u)), frame.at(0x1Cu));
-    func_08BB2340(game, local_40[5], local_40[6]);
-    if (local_40[5] != 0u) func_08BB6BFC(game, local_40[5]);
+    release_object_range(game, local_40[5], local_40[6]);
+    if (local_40[5] != 0u) free_heap_block_2(game, local_40[5]);
     func_08BB2CFC(game, frame.at(0x3Cu), local_40[1]);
 }
 

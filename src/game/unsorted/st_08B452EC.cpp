@@ -15,15 +15,15 @@ using namespace structured;
 
 // Final insertion sort of the 24-byte elements {word, word, vector of halfwords} in [first, last): insertion sort of up to 16,
 // then a linear insert of each later one through a copy on the stack. Leaves the last allocation result in v0.
-GT_FUNCTION(0x08B8B33Cu, func_08B8B33C, Void, (Game &game, Ptr<Object_08B8B0BC> first, Ptr<Object_08B8B33C_1> last)) {
+GT_FUNCTION(0x08B8B33Cu, final_insertion_sort_records, Void, (Game &game, Ptr<Object_08B8B0BC> first, Ptr<Object_08B8B33C_1> last)) {
     GT_FRAME(0x50u);
     const u32 count = static_cast<u32>(signed_of(last - first) >> 3) * 0xAAAAAAABu;
     if (signed_of(count) < 17) {
-        func_08B8B0BC(game, first, last);
+        insertion_sort_by_halfword_vector(game, first, last);
         return;
     }
     const Ptr<Object_08B8AFE8> threshold = address_of(first->f180);
-    func_08B8B0BC(game, first, threshold);
+    insertion_sort_by_halfword_vector(game, first, threshold);
     if (threshold == last) return;
 
     const u32 copy = frame.at(8u);
@@ -44,9 +44,9 @@ GT_FUNCTION(0x08B8B33Cu, func_08B8B33C, Void, (Game &game, Ptr<Object_08B8B0BC> 
         const Ptr<u16> begin_again = pointer_cast<u16>(element->f8.f0);
         const u32 end_again = element->f8.f4;
         put(game, vector + 8u, capacity);
-        const u32 end = func_08B8A654(game, begin_again, end_again, storage);
+        const u32 end = copy_halfwords(game, begin_again, end_again, storage);
         put(game, vector + 4u, end);
-        func_08B8AFE8(game, element, copy);
+        insert_record_unguarded_2(game, element, copy);
         func_08B8A644(game, word(game, vector), word(game, vector + 4u));
 
         const u32 copied = word(game, vector);

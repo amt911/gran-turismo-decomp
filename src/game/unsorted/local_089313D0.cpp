@@ -39,13 +39,13 @@ void destroy_reader_r2258(Game &game, u32 reader) {
 } // namespace
 
 // Looks the record up (id 0x29), copies its five floats and six fields through out, and answers 1 on success, 0 otherwise.
-GT_FUNCTION(0x089313D0u, func_089313D0, Word, (Game &game, u32 id, Ptr<Object_089313D0_1> out)) {
+GT_FUNCTION(0x089313D0u, get_record_details, Word, (Game &game, u32 id, Ptr<Object_089313D0_1> out)) {
     GT_FRAME(0x50u);
     const GuestResult opened = call_address(game, 0x08930074u, {0x29u, id});
     u32 result = 0u;
     if (opened.v0 != 0xFFFFFFFFu || opened.v1 != 0xFFFFFFFFu) {
         const Ptr<Object_089364AC> context = SpecDB_instance(game);
-        const u32 found = func_08936584(game, context, opened.a1, opened.v0, opened.v1, frame.at(0u));
+        const u32 found = load_record_by_key(game, context, opened.a1, opened.v0, opened.v1, frame.at(0u));
         if (found != 0u) {
             const u32 record = word(game, frame.at(0u));
             out->f4 = float_at(game, frame.at(4u));
@@ -56,8 +56,8 @@ GT_FUNCTION(0x089313D0u, func_089313D0, Word, (Game &game, u32 id, Ptr<Object_08
             out->f0 = record;
             for (u32 i = 0u; i < 6u; ++i) {
                 const Ptr<Object_089313D0_current> current = SpecDB_instance(game);
-                const u32 converted = func_08937D90(game, current->f1EC, word(game, frame.at(0x18u + 4u * i)));
-                func_08B7BB6C(game, out + 0x18u + 8u * i, converted);
+                const u32 converted = get_string_by_index(game, current->f1EC, word(game, frame.at(0x18u + 4u * i)));
+                libc_strcpy(game, out + 0x18u + 8u * i, converted);
             }
             const u32 half = u16_at(game, frame.at(0x34u));
             const u32 byte36 = u8_at(game, frame.at(0x36u));
@@ -78,7 +78,7 @@ GT_FUNCTION(0x089313D0u, func_089313D0, Word, (Game &game, u32 id, Ptr<Object_08
 }
 
 // Reads one value from the stream (a1) through its virtual +8 into a frame slot with a temporary reader, then drops the reader.
-GT_FUNCTION(0x08970938u, func_08970938, Void, (Game &game, u32, Ptr<Object_08970938_1> stream)) {
+GT_FUNCTION(0x08970938u, mWidget_load_me_h_grid, Void, (Game &game, u32, Ptr<Object_08970938_1> stream)) {
     GT_FRAME(0x30u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     const u32 reader = frame.at(8u);
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08970938u, func_08970938, Void, (Game &game, u32, Ptr<Object_08970
 
 // Reads a word from the stream (a1) through its virtual +8 and passes it to 0x08965DF8(object, 2, value); marks flag 0x20 of
 // object+0xE4, and the first time sets bits 4-7 of object+0xE0. Returns the flags word.
-GT_FUNCTION(0x08970B80u, func_08970B80, Word, (Game &game, Ptr<Object_08965DF8> object, Ptr<Object_08970B80_1> stream)) {
+GT_FUNCTION(0x08970B80u, mWidget_load_cond_focus, Word, (Game &game, Ptr<mWidget> object, Ptr<Object_08970B80_1> stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {31u, 0x2Cu}});
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08970B80u, func_08970B80, Word, (Game &game, Ptr<Object_08965DF8> 
     make_reader_r2258(game, reader, methods_08CCD978, address_of(local_4));
     call_pointer(game, table->f8, {stream, reader, table});
     destroy_reader_r2258(game, reader);
-    func_08965DF8(game, object, 2u, local_4);
+    edit_two_flag_fields(game, object, 2u, local_4);
     const u32 flags = object->fE4 | 0x20u;
     object->fE4 = flags;
     return flags;

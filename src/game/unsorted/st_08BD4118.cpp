@@ -43,7 +43,7 @@ GT_FUNCTION(0x08BD4118u, Class_08CC5530_destroy_and_free, Void, (Game &game, Ptr
 
 // Sifts a heap push (a0 = base of 8-byte (low, signed high) entries, a1 = hole, a2 = top, t0/t1 = value): entries smaller than the
 // value move down while the hole stays above the top, the value is stored in the hole and its address returned in v0.
-GT_FUNCTION(0x08BDB598u, func_08BDB598, Void, (Game &game, Ptr<Object_08BDB598> base, u32 hole, s32 top, u32, u32 low, s32 high)) {
+GT_FUNCTION(0x08BDB598u, push_heap_int64, Void, (Game &game, Ptr<Object_08BDB598> base, u32 hole, s32 top, u32, u32 low, s32 high)) {
     const auto parent_of = [](u32 index) {
         const s32 distance = signed_of(index - 1u);
         return static_cast<u32>((distance + static_cast<s32>(static_cast<u32>(distance) >> 31)) >> 1);

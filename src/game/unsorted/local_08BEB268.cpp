@@ -51,7 +51,7 @@ u32 keyed_constructor_b(Game &game, u32 self, u32 text, u32 flag_value) {
     GT_FRAME(0x20u);
     put(game, self + 4u, flag);
     put(game, self, methods_08CDB7C0);
-    const u32 member = func_08B5C230(game);
+    const u32 member = get_or_init_global_word(game);
     put(game, self + 8u, member);
     put(game, self, methods_08CDBA98);
     if ((result = gt_libc_strcmp(game, text, table_08CB57E4)) == 0u) return result;
@@ -82,93 +82,93 @@ u32 member_pair_call(Game &game, u32 self, u32 slot, u32 base_pointer, u32 parse
 
 } // namespace
 
-// func_08BEE5E0 with other constants:
-GT_FUNCTION(0x08BEB268u, func_08BEB268, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+// Class_08CCE0B0_call_member_pair with other constants:
+GT_FUNCTION(0x08BEB268u, Class_08CCDC90_call_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08B8C564u);
 }
 
-GT_FUNCTION(0x08BEB514u, func_08BEB514, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08BEB514u, Class_08CCDC00_call_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08BE9040u);
 }
 
-// func_08BEB268 with other constants:
-GT_FUNCTION(0x08BEC0D8u, func_08BEC0D8, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+// Class_08CCDC90_call_member_pair with other constants:
+GT_FUNCTION(0x08BEC0D8u, Class_08CCDA50_call_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08B8C564u);
 }
 
-GT_FUNCTION(0x08BEE5E0u, func_08BEE5E0, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08BEE5E0u, Class_08CCE0B0_call_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08B8C564u);
 }
 
-GT_FUNCTION(0x08BF35B0u, func_08BF35B0, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08BF35B0u, Class_08CCE4B0_call_through_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08BE9040u);
 }
 
-GT_FUNCTION(0x08BF6598u, func_08BF6598, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08BF6598u, Class_08CCE880_call_through_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08B8C564u);
 }
 
-GT_FUNCTION(0x08BF6844u, func_08BF6844, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08BF6844u, Class_08CCE838_call_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08BE9040u);
 }
 
-GT_FUNCTION(0x08BFC7A0u, func_08BFC7A0, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08BFC7A0u, Class_08CCEB70_call_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08BF3BD0u);
 }
 
-GT_FUNCTION(0x08BFCA48u, func_08BFCA48, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08BFCA48u, Class_08CCEB28_call_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08BF7C30u);
 }
 
-GT_FUNCTION(0x08C03DD0u, func_08C03DD0, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C03DD0u, Class_08CCF368_call_getter_then_setter, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08B8C564u);
 }
 
-GT_FUNCTION(0x08C04110u, func_08C04110, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C04110u, Class_08CCF2D8_call_getter_then_setter, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08BE9040u);
 }
 
-GT_FUNCTION(0x08C043B8u, func_08C043B8, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C043B8u, Class_08CCF290_call_getter_then_setter, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08BE9040u);
 }
 
-GT_FUNCTION(0x08C05B00u, func_08C05B00, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C05B00u, Class_08CCF4F0_call_getter_then_setter, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08B8C564u);
 }
 
-GT_FUNCTION(0x08C078A4u, func_08C078A4, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C078A4u, Class_08CCF6A0_call_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08B8C564u);
 }
 
-GT_FUNCTION(0x08C0A394u, func_08C0A394, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C0A394u, Class_08CCF958_call_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08B8C564u);
 }
 
-GT_FUNCTION(0x08C0A640u, func_08C0A640, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C0A640u, Class_08CCF910_call_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08BE9040u);
 }
 
-GT_FUNCTION(0x08C0BB54u, func_08C0BB54, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C0BB54u, Class_08CCFC00_call_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08B8C564u);
 }
 
-GT_FUNCTION(0x08C0F10Cu, func_08C0F10C, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C0F10Cu, Class_08CCFDD8_call_member_by_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08BF3BD0u);
 }
 
-GT_FUNCTION(0x08C14014u, func_08C14014, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C14014u, Class_08CD01E8_call_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08BF3BD0u);
 }
 
-GT_FUNCTION(0x08C15240u, func_08C15240, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C15240u, Class_08CD0350_call_member_pointer_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08B8C564u);
 }
 
-GT_FUNCTION(0x08C26AC0u, func_08C26AC0, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C26AC0u, Class_08CD3E40_call_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08BF3BD0u);
 }
 
-GT_FUNCTION(0x08C2CE7Cu, func_08C2CE7C, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
+GT_FUNCTION(0x08C2CE7Cu, Class_08CD4418_call_member_pair, Word, (Game &game, Ptr<Object_08BEB268> self, u32 slot, u32 base_pointer)) {
     return member_pair_call(game, self, slot, base_pointer, 0x08BF3BD0u);
 }
 

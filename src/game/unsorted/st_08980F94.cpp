@@ -170,7 +170,7 @@ GT_FUNCTION(0x08981E40u, mToolTipFace_line_height, Word, (Game &game, u32 result
         mToolTipFace_holder_from(game, address_of(record_holder), receiver);
         const Ptr<Object_08981E40_record> record = record_holder;
         if (record == 0u) gt_core_null_object_check(game);
-        const float value = func_089833AC(game, address_of(record->fF0));
+        const float value = get_line_height(game, address_of(record->fF0));
         GT_LOCAL(u32, boxed, 8u);
         adhoc_new_float_object(game, address_of(boxed), value);
         if (result != address_of(boxed)) gt_core_holder_reset(game, result, boxed);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08981E40u, mToolTipFace_line_height, Word, (Game &game, u32 result
 }
 
 // Has the stream a1 deserialize one byte through its virtual +8, stores it at a0 + 0x34 and + 0x35 and sets the byte at +0xC4.
-GT_FUNCTION(0x08984AFCu, func_08984AFC, Word, (Game &game, Ptr<Object_08984AFC> object, Ptr<Object_08984AFC_1> stream)) {
+GT_FUNCTION(0x08984AFCu, MTextSetting_load_proportional, Word, (Game &game, Ptr<Object_08984AFC> object, Ptr<Object_08984AFC_1> stream)) {
     GT_FRAME(0x30u);
     const u32 value = frame.at(1u);
     const u32 descriptor = frame.at(4u);
@@ -210,18 +210,18 @@ GT_FUNCTION(0x08984AFCu, func_08984AFC, Word, (Game &game, Ptr<Object_08984AFC> 
 }
 
 // Has the stream a1 deserialize one word and stores it at a0 + 0xC8.
-GT_FUNCTION(0x089857C4u, func_089857C4, Word, (Game &game, u32 object, u32 stream)) {
+GT_FUNCTION(0x089857C4u, MTextSetting_load_TSTmode, Word, (Game &game, u32 object, u32 stream)) {
     return read_word_field_058(game, object, stream, 0xC8u);
 }
 
 // Has the stream a1 deserialize one word and stores it at a0 + 0xE0.
-GT_FUNCTION(0x08985C60u, func_08985C60, Word, (Game &game, u32 object, u32 stream)) {
+GT_FUNCTION(0x08985C60u, MTextSetting_load_REFmode, Word, (Game &game, u32 object, u32 stream)) {
     return read_word_field_058(game, object, stream, 0xE0u);
 }
 
 // Compares the string held at a1 with the object's string (built from a0 + 0x30); when equal calls the object's virtual +8 with a2 and
 // returns 1, else 0.
-GT_FUNCTION(0x089860D4u, func_089860D4, Word, (Game &game, Ptr<Object_08970758_1> object, Ptr<Object_089860D4_1> wanted_holder, u32 extra)) {
+GT_FUNCTION(0x089860D4u, Class_08CCE1A8_invoke_if_name_matches, Word, (Game &game, Ptr<Object_08970758_1> object, Ptr<Object_089860D4_1> wanted_holder, u32 extra)) {
     GT_FRAME(0x30u);
     String_copy(game, frame.at(4u), address_of(object->f30));
     const Ptr<Object_08838DA8_1> wanted = wanted_holder->f0;
@@ -244,7 +244,7 @@ GT_FUNCTION(0x089860D4u, func_089860D4, Word, (Game &game, Ptr<Object_08970758_1
 
 // When the string at a0 + 4 equals the one at 0x08CA3960, reads from the parser a1: two tokens, and for kind 0x101 the number's float goes
 // to the address held at a0 + 0xC.
-GT_FUNCTION(0x08988BB8u, func_08988BB8, Void, (Game &game, Ptr<Object_08988BB8> object, Ptr<Object_08970758_1> parser)) {
+GT_FUNCTION(0x08988BB8u, Class_08CCD9F0_parse_float_if_named, Void, (Game &game, Ptr<Object_08988BB8> object, Ptr<Object_08970758_1> parser)) {
     GT_FRAME(0x40u);
     String_copy(game, frame.at(8u), address_of(object->f4));
     String_from_text(game, frame.at(4u), text_08CA3960, frame.at(3u));
@@ -264,16 +264,16 @@ GT_FUNCTION(0x08988BB8u, func_08988BB8, Void, (Game &game, Ptr<Object_08988BB8> 
     if (difference != 0) return;
     const u32 token = frame.at(0x14u);
     put(game, token, &g_08D74FDC);
-    func_08987A74(game, parser, token);
-    const u32 kind = func_08987A74(game, parser, token);
+    read_and_store_token(game, parser, token);
+    const u32 kind = read_and_store_token(game, parser, token);
     if (kind == 0x101u) {
         const Ptr<u8> text = word(game, token);
         const Ptr<float> destination = object->fC;
         const u64 parsed = func_08B77BF4(game, text);
-        const float number = func_08B71EC8(game, static_cast<u32>(parsed), static_cast<u32>(parsed >> 32));
+        const float number = double_to_float(game, static_cast<u32>(parsed), static_cast<u32>(parsed >> 32));
         *destination = number;
     }
-    func_0898682C(game, parser, 1u);
+    skip_brace_block(game, parser, 1u);
     release_string_058(game.rt, game.ctx, word(game, token), frame.at(0u));
 }
 

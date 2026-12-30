@@ -98,7 +98,7 @@ GT_FUNCTION(0x08C6A670u, NumGet_do_get_long, Word, (Game &game, Ptr<Object_08C59
     put(game, frame.at(0xCu), right_high);
     put(game, frame.at(0x8u), right_low);
       // v0, v1 as the callee finds them
-    return static_cast<u32>(func_08C699FC(game, object, frame.at(0x10u), frame.at(0x8u), io, value, number_output));
+    return static_cast<u32>(extract_long(game, object, frame.at(0x10u), frame.at(0x8u), io, value, number_output));
 }
 
 } // namespace gt::game

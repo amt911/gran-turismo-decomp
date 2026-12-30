@@ -46,11 +46,11 @@ void destroy_then_delete_2b1c(Game &game, u32 self) {
     RecursiveLock_acquire(game, inner);
     if (word(game, inner + 0x2Cu) != 0u && u8_at(game, inner + 0x30u) == 0u) {
         put8(game, inner + 0x30u, 1u);
-        func_08B34B2C(game, inner);
+        wait_releasing_lock(game, inner);
         put8(game, inner + 0x30u, 0u);
     }
     RecursiveLock_release(game, inner);
-    func_08BBC0A0(game, self + 0x540u);
+    free_ring_nodes(game, self + 0x540u);
     release_refcounted(game, word(game, self + 0x53Cu));
     const u32 owned = word(game, self + 0x52Cu);
     if (owned != 0u) {
@@ -92,7 +92,7 @@ void destroy_then_delete_2b1c(Game &game, u32 self) {
                 put(game, inner + 0x34u, 0u);
                 put(game, inner + 0x38u, 0u);
             }
-            if (u8_at(game, inner + 0x30u) != 0u) func_08B34C1C(game, inner);
+            if (u8_at(game, inner + 0x30u) != 0u) pulse_first_waiter(game, inner);
         }
         RecursiveLock_release(game, inner);
         if (first != 0u) call_virtual(game, first, 8u, {first});

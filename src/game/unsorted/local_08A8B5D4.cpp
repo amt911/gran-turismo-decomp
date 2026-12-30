@@ -97,11 +97,11 @@ GT_FUNCTION(0x08A8B5D4u, func_08A8B5D4, Word, (Game &game, Ptr<Object_08A8B5D4> 
     return predicate_from_member_call(game, self, destination, callable_holder, 0x08B6683Cu);
 }
 
-GT_FUNCTION(0x08C3216Cu, func_08C3216C, Word, (Game &game, Ptr<Object_08C313BC>, u32 tree, Ptr<Object_08C3216C_2> holder)) {
+GT_FUNCTION(0x08C3216Cu, Class_08CD5508_erase_map_entry, Word, (Game &game, Ptr<Object_08C313BC>, u32 tree, Ptr<Object_08C3216C_2> holder)) {
     return map_erase(game, tree, holder, 0x08C317CCu, 0x08C3141Cu);
 }
 
-GT_FUNCTION(0x08C32494u, func_08C32494, Word, (Game &game, Ptr<Object_08C313DC>, u32 tree, Ptr<Object_08C32494_2> holder)) {
+GT_FUNCTION(0x08C32494u, Class_08CD5468_insert_u8_key, Word, (Game &game, Ptr<Object_08C313DC>, u32 tree, Ptr<Object_08C32494_2> holder)) {
     return tree_insert(game, tree, holder, 0x08C31BE0u, 0x08C314D8u, KeyKind::UnsignedByte);
 }
 

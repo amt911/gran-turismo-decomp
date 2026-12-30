@@ -42,7 +42,7 @@ using namespace st_08B0BCBC_r2219;
 
 // Unpacks an archive (object a0, source a1) into directory a3, naming entries under a2, through a buffer of t0 bytes.
 // v0 = 1 when every entry went through, 0 when the archive did not open, an entry aborted or one failed.
-GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> object, u32 source, u32 prefix, u32 root, u32 buffer_size)) {
+GT_FUNCTION(0x08B0BCBCu, unpack_archive_to_directory, Word, (Game &game, Ptr<Object_08B0B294> object, u32 source, u32 prefix, u32 root, u32 buffer_size)) {
     GT_FRAME(0x520u);
     GT_LOCAL(u32[2], chunk, 0u);
     GT_LOCAL(u32[2], request, 8u);
@@ -55,34 +55,34 @@ GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> 
     put(game, frame.at(0x4E0u), prefix);
     put(game, frame.at(0x4E4u), root);
     put(game, frame.at(0x4F4u), 0u);
-    func_08B0CC04(game, archive);
+    Class_08CD7B80_construct(game, archive);
     u32 result = 0u;
-    if (func_08B0BB3C(game, object, source, archive) != 0u) {
+    if (load_table_from_file(game, object, source, archive) != 0u) {
         const Ptr<Object_08B0B1F8> header = object->f4;
         const u32 count = __builtin_bswap32(header->f0[3u]);
         const u32 first_offset = __builtin_bswap32(header->f0[6u]);
         result = 1u;
         put(game, frame.at(0x4DCu), count);
         put(game, frame.at(0x4D8u), first_offset);
-        const u32 buffer = func_08B2B4D8(game, 0x10u, buffer_size);
+        const u32 buffer = allocate_aligned_with_retry(game, 0x10u, buffer_size);
         if (s32_at(game, frame.at(0x4DCu)) > 0) {
             bool aborted = false;
             put(game, frame.at(0x4D4u), 1u);
             put(game, frame.at(0x4D0u), 0u);
             do {
-                func_08B0F1F4(game, word(game, frame.at(0x4E4u)));
-                func_08B0CC04(game, writer);
+                run_request_kind_six(game, word(game, frame.at(0x4E4u)));
+                Class_08CD7B80_construct(game, writer);
                 const Ptr<u8> root_now = word(game, frame.at(0x4E4u));
                 put(game, path, status);
                 put(game, path + 4u, 0x80u);
                 put(game, path + 8u, 0u);
                 put8(game, status, 0u);
                 func_08B1CBFC(game, path, root_now);
-                func_08B238C0(game, path);
-                func_08B0EC60(game, frame.at(0x410u), word(game, path));
+                remove_last_path_component(game, path);
+                get_file_status(game, frame.at(0x410u), word(game, path));
                 copy_record_r2219(game, other, frame.at(0x410u));
 
-                bool abort = word(game, other) != 0u && func_08B0F06C(game, word(game, path), 1u) != 0u;
+                bool abort = word(game, other) != 0u && run_request_eight_or_nine(game, word(game, path), 1u) != 0u;
                 if (!abort) {
                     func_08B0C99C(game, writer, word(game, frame.at(0x4E4u)), 1u, 1u);
                     abort = word(game, writer + 4u) != 0u;
@@ -91,9 +91,9 @@ GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> 
                 u32 data_offset = 0u;
                 if (!abort) {
                     data_offset = word(game, frame.at(0x4D8u));
-                    length = func_08B0B294(game, object, data_offset);
+                    length = find_value_by_id(game, object, data_offset);
                     if (length == 0u) {
-                        func_08B0C778(game, writer);
+                        close_and_release_file(game, writer);
                         abort = true;
                     }
                 }
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> 
                         const u32 padding = signed_of(length) < signed_of(end) ? end - length : 0u;
                         request[1] = size;
                         request[0] = buffer;
-                        const u32 got = func_08B0C650(game, archive, address_of(request[0]));
+                        const u32 got = forward_value_with_flag(game, archive, address_of(request[0]));
                         const u32 useful = got - padding;
                         done += got;
                         if (signed_of(got) < signed_of(size)) {
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> 
                         }
                     } while (signed_of(done) < signed_of(padded));
                 }
-                func_08B0C778(game, writer);
+                close_and_release_file(game, writer);
 
                 const u32 name_field = word(game, frame.at(0x4D0u)) * 16u + 0x20u;
                 const Ptr<Object_08B0BCBC_name> name = __builtin_bswap32(word(game, object->f4 + name_field));
@@ -142,8 +142,8 @@ GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> 
                     put(game, path + 4u, 0x80u);
                     put(game, path + 8u, 0u);
                     name_buffer = 0u;
-                    func_08B23928(game, path, prefix_now);
-                    func_08B23A70(game, path, __builtin_bswap32(word(game, object->f4 + name_field)));
+                    copy_normalized_path(game, path, prefix_now);
+                    append_path_components(game, path, __builtin_bswap32(word(game, object->f4 + name_field)));
                     if (!complete) {
                         put(game, frame.at(0x4D4u), 0u);
                     } else {
@@ -152,22 +152,22 @@ GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> 
                         put(game, other + 8u, 0u);
                         put8(game, frame.at(0x160u), 0u);
                         func_08B1CBFC(game, other, &name_buffer);
-                        func_08B238C0(game, other);
-                        func_08B0EC60(game, frame.at(0x450u), word(game, other));
+                        remove_last_path_component(game, other);
+                        get_file_status(game, frame.at(0x450u), word(game, other));
                         copy_record_r2219(game, status, frame.at(0x450u));
-                        if (word(game, status) != 0u && func_08B0F06C(game, word(game, other), 1u) != 0u) {
+                        if (word(game, status) != 0u && run_request_eight_or_nine(game, word(game, other), 1u) != 0u) {
                             put(game, frame.at(0x4D4u), 0u);
                         } else {
-                            func_08B0EC60(game, frame.at(0x490u), word(game, path));
+                            get_file_status(game, frame.at(0x490u), word(game, path));
                             copy_record_r2219(game, status, frame.at(0x490u));
                             if (word(game, status) == 0u) {
-                                const u32 made = func_08B0F1F4(game, word(game, path));
+                                const u32 made = run_request_kind_six(game, word(game, path));
                                 if (made != 0u && made != 9u) {
                                     put(game, frame.at(0x4D4u), 0u);
-                                } else if (func_08B0EFAC(game, word(game, frame.at(0x4E4u)), word(game, path)) != 0u) {
+                                } else if (rename_file_3(game, word(game, frame.at(0x4E4u)), word(game, path)) != 0u) {
                                     put(game, frame.at(0x4D4u), 0u);
                                 }
-                            } else if (func_08B0EFAC(game, word(game, frame.at(0x4E4u)), word(game, path)) != 0u) {
+                            } else if (rename_file_3(game, word(game, frame.at(0x4E4u)), word(game, path)) != 0u) {
                                 put(game, frame.at(0x4D4u), 0u);
                             }
                         }
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> 
             result = aborted ? 0u : word(game, frame.at(0x4D4u));
         }
         gt_libc_free(game, buffer);
-        func_08B0C778(game, archive);
+        close_and_release_file(game, archive);
     }
     Class_08CD7B80_destroy(game, archive);
     return result;
@@ -189,10 +189,10 @@ GT_FUNCTION(0x08B0BCBCu, func_08B0BCBC, Word, (Game &game, Ptr<Object_08B0B294> 
 // when the handle is non-negative and the keys are not both zero, 0x08B33B30 checks them and 0x08B33D3C reads on a match
 // (or both keys zero); 0x08B33A24 always releases. The handle (or its release answer, or 0x80020324 on a mismatch) goes
 // to the output word when given. Returns the read value when 0x08B33D3C's answer is non-negative, else 0.
-GT_FUNCTION(0x08B33F44u, func_08B33F44, Word, (Game &game, Ptr<u8> source, u32, u32 key_a, u32 key_b, u32 flag_t0, u32 flag_t1, Ptr<Object_08B33F44_6> out)) {
+GT_FUNCTION(0x08B33F44u, read_file_at_offset, Word, (Game &game, Ptr<u8> source, u32, u32 key_a, u32 key_b, u32 flag_t0, u32 flag_t1, Ptr<Object_08B33F44_6> out)) {
     GT_FRAME(0x30u);
     u32 result = 0u;
-    const u32 handle = func_08B33C0C(game, source, 1u, 0u);
+    const u32 handle = open_tracked_file(game, source, 1u, 0u);
     u32 stored = handle;
     if (signed_of(handle) >= 0) {
         bool read = (key_a | key_b) == 0u;
@@ -202,23 +202,23 @@ GT_FUNCTION(0x08B33F44u, func_08B33F44, Word, (Game &game, Ptr<u8> source, u32, 
             const u32 second = static_cast<u32>(checked >> 32);
             if (signed_of(second) < 0) {
                 stored = value;
-                func_08B33A24(game, handle);
+                close_handle_with_retry(game, handle);
             } else if (value == key_a && second == key_b) {
                 read = true;
             } else {
-                func_08B33A24(game, handle);
+                close_handle_with_retry(game, handle);
                 stored = 0x80020324u;
             }
         }
         if (read) {
-            const u32 answer = func_08B33D3C(game, handle, flag_t0, flag_t1);
+            const u32 answer = read_file_3(game, handle, flag_t0, flag_t1);
             if (signed_of(answer) >= 0) {
                 result = answer;
                 stored = 0u;
             } else {
                 stored = answer;
             }
-            const u32 released = func_08B33A24(game, handle);
+            const u32 released = close_handle_with_retry(game, handle);
             if (stored == 0u) stored = released;
         }
     }
@@ -228,22 +228,22 @@ GT_FUNCTION(0x08B33F44u, func_08B33F44, Word, (Game &game, Ptr<u8> source, u32, 
 
 // Parses with 0x08B38A84 / 0x08B38A14 from the reader a0 into the out-words a1 and a2, cleared first. Without a comma token
 // the first out-word is copied to the second and passed on to 0x08B388FC. Returns 5 for a closing 0x7D token, else 0xE.
-GT_FUNCTION(0x08B38B40u, func_08B38B40, Word, (Game &game, Ptr<Object_08B388FC> reader, Ptr<Object_08B38B40_1> first_out, Ptr<Object_08B38B40_2> second_out)) {
+GT_FUNCTION(0x08B38B40u, parse_repeat_bounds, Word, (Game &game, Ptr<Object_08B388FC> reader, Ptr<Object_08B38B40_1> first_out, Ptr<Object_08B38B40_2> second_out)) {
     GT_FRAME(0x10u);
     first_out->f0 = 0u;
     second_out->f0 = 0u;
     u32 status = 0xEu;
-    if (func_08B38A84(game, reader, pointer_cast<Object_08B38A84_1>(first_out)) != 0u) {
-        const u32 token = func_08B38A14(game, reader);
+    if (read_optional_number(game, reader, pointer_cast<Object_08B38A84_1>(first_out)) != 0u) {
+        const u32 token = read_next_non_space_char(game, reader);
         if (token != 0xFFFFFFFFu) {
             bool proceed = true;
             if (token == 0x2Cu) {
-                proceed = func_08B38A84(game, reader, pointer_cast<Object_08B38A84_1>(second_out)) != 0u;
+                proceed = read_optional_number(game, reader, pointer_cast<Object_08B38A84_1>(second_out)) != 0u;
             } else {
                 second_out->f0 = first_out->f0;
-                func_08B388FC(game, reader);
+                step_back_utf8_char(game, reader);
             }
-            if (proceed && func_08B38A14(game, reader) == 0x7Du) status = 5u;
+            if (proceed && read_next_non_space_char(game, reader) == 0x7Du) status = 5u;
         }
     }
     return status;
@@ -251,7 +251,7 @@ GT_FUNCTION(0x08B38B40u, func_08B38B40, Word, (Game &game, Ptr<Object_08B388FC> 
 
 // Rotates the four-float vector at a2 by the matrix of the quaternion at a0 into a1; the fourth float is copied. The input is
 // read again for every row, so a1 may overlap it.
-GT_FUNCTION(0x08B4B4A0u, func_08B4B4A0, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<Vector4> out, Ptr<Vector4> input)) {
+GT_FUNCTION(0x08B4B4A0u, rotate_vector4_by_quaternion, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<Vector4> out, Ptr<Vector4> input)) {
     const float qy = quaternion->y;
     const float qx = quaternion->x;
     const float qz = quaternion->z;

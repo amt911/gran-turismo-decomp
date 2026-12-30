@@ -47,9 +47,9 @@ GT_FUNCTION(0x0892F890u, func_0892F890, Word, (Game &game, Ptr<Object_0892C4B8_1
 
 // A field of the record of the entry that 0x0892F95C finds for (a0, kind = a1, a2); the kind picks the field.
 // -1 when there is no entry or record, or the kind has no field.
-GT_FUNCTION(0x0892FDA0u, func_0892FDA0, Word, (Game &game, Ptr<Object_0892C4B8_1> object, u32 kind, u32 value)) {
+GT_FUNCTION(0x0892FDA0u, get_entry_field_by_kind, Word, (Game &game, Ptr<Object_0892C4B8_1> object, u32 kind, u32 value)) {
     GT_FRAME(0xB0u);
-    const u64 entry = func_0892F95C(game, object, kind, value);
+    const u64 entry = find_entry_by_rank_and_value(game, object, kind, value);
     if ((static_cast<u32>(entry) == 0xFFFFFFFFu && static_cast<u32>(entry >> 32) == 0xFFFFFFFFu) || kind >= 0x20u) {
         return 0xFFFFFFFFu;
     }
@@ -110,25 +110,25 @@ GT_FUNCTION(0x0892FDA0u, func_0892FDA0, Word, (Game &game, Ptr<Object_0892C4B8_1
 }
 
 // The 64-bit result of 0x08930140(object), or that of 0x08930110(object) when the first is -1.
-GT_FUNCTION(0x08930170u, func_08930170, DoubleWord, (Game &game, Ptr<Object_08838DA8_1> object)) {
+GT_FUNCTION(0x08930170u, find_value_with_fallback, DoubleWord, (Game &game, Ptr<Object_08838DA8_1> object)) {
     {
         GT_FRAME(0x10u);
-        const u64 found = func_08930140(game, object);
+        const u64 found = find_value_in_slot_zero(game, object);
         if (static_cast<u32>(found) != 0xFFFFFFFFu || static_cast<u32>(found >> 32) != 0xFFFFFFFFu) return found;
     }
-    return func_08930110(game, object);
+    return find_value_in_slot_38(game, object);
 }
 
 // A quarter (rounded toward zero) of the word at +8 of the stack block that 0x08930D20(pair, a1, block) fills.
 GT_FUNCTION(0x08930DD8u, SpecDB_get_car_sell_price, Word, (Game &game, u32 pair, u32 a1)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08930D20(game, pair, a1, &local_0);
+    copy_car_record(game, pair, a1, &local_0);
     return static_cast<u32>(s32_at(game, frame.at(8u)) / 4);
 }
 
 // 1 when 0x08938CB4 accepts the value of the 64-bit entry of object a0 together with a1, else 0 (also for entry -1).
-GT_FUNCTION(0x08930F8Cu, func_08930F8C, Word, (Game &game, Ptr<Object_08930F8C> object, Ptr<Object_0880D054_2> second)) {
+GT_FUNCTION(0x08930F8Cu, can_load_entry_resource, Word, (Game &game, Ptr<Object_08930F8C> object, Ptr<Object_0880D054_2> second)) {
     GT_FRAME(0x10u);
     const u64 entry = func_08931900(game, object);
     if (static_cast<u32>(entry) == 0xFFFFFFFFu && static_cast<u32>(entry >> 32) == 0xFFFFFFFFu) {
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08930F8Cu, func_08930F8C, Word, (Game &game, Ptr<Object_08930F8C> 
     }
     const u32 manager = SpecDB_instance(game);
     const u32 value = func_08936578(game, manager, second, static_cast<u32>(entry), static_cast<u32>(entry >> 32));
-    const u32 found = func_08938CB4(game, g_08CF2980, value, second);
+    const u32 found = load_resource_by_key(game, g_08CF2980, value, second);
     return found != 0u ? 1u : 0u;
 }
 

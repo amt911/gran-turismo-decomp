@@ -36,7 +36,7 @@ using namespace st_08B18534;
 
 // Reads the console's MAC address into the 6-byte buffer `out` (a1) when `length` (a2) is at least 6: calls
 // sceWlanGetEtherAddr (platform::wlan_get_ether_addr) into a stack buffer and copies the six bytes on success. Returns 1 on success, 0 otherwise.
-GT_FUNCTION(0x08B31C14u, func_08B31C14, Word, (Game &game, Ptr<Object_08B31950>, Ptr<Object_08838DA8_1> out, u32 length)) {
+GT_FUNCTION(0x08B31C14u, Class_08CDA730_get_mac_address, Word, (Game &game, Ptr<Object_08B31950>, Ptr<Object_08838DA8_1> out, u32 length)) {
     GT_FRAME(0x20u);
     u32 result = 0u;
     if (length >= 6u) {

@@ -47,12 +47,12 @@ u32 compare_records_091(Game &game, u32 record, u32 output, u32 other_slot, bool
 } // namespace
 
 // (record, result holder, -, slot of the other record): makes a bool object, true when the two records are equal.
-GT_FUNCTION(0x08A44E1Cu, func_08A44E1C, Word, (Game &game, u32 record, u32 output, u32, u32 other_slot)) {
+GT_FUNCTION(0x08A44E1Cu, make_records_equal_result, Word, (Game &game, u32 record, u32 output, u32, u32 other_slot)) {
     return compare_records_091(game, record, output, other_slot, false);
 }
 
 // (record, result holder, -, slot of the other record): makes a bool object, true when the two records differ.
-GT_FUNCTION(0x08A44F5Cu, func_08A44F5C, Word, (Game &game, u32 record, u32 output, u32, u32 other_slot)) {
+GT_FUNCTION(0x08A44F5Cu, make_records_differ_result, Word, (Game &game, u32 record, u32 output, u32, u32 other_slot)) {
     return compare_records_091(game, record, output, other_slot, true);
 }
 

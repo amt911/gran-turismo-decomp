@@ -66,7 +66,7 @@ GT_FUNCTION(0x088A2FA4u, func_088A2FA4, Word, (Game &game, Ptr<Object_088A2FA4> 
 
 // `holder` (a0) points to the owner word; takes the level record owner+0x38+384*(s8)(owner+8) through 0x08932558 and
 // tail-calls 0x08930A9C(level id, v1 as 0x08932558 leaves it (the owner if untouched), a1, a2).
-GT_FUNCTION(0x088A60E8u, func_088A60E8, Void, (Game &game, Ptr<Object_0881AFA0_1> holder, Ptr<u8> first, u32 second)) {
+GT_FUNCTION(0x088A60E8u, copy_car_short_name_2, Void, (Game &game, Ptr<Object_0881AFA0_1> holder, Ptr<u8> first, u32 second)) {
     const Ptr<Object_088A5450> owner = holder->f0[0u].f0;
     const s32 level = s8(owner->f4.f4[0u]);
     const Ptr<Object_0892C9F0> record = owner + static_cast<u32>(level) * 384u + 0x38u;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x088A60E8u, func_088A60E8, Void, (Game &game, Ptr<Object_0881AFA0_1
         const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         result = func_08932558(game, record);
     }
-    func_08930A9C(game, static_cast<u32>(result), static_cast<u32>(result >> 32), first, second);
+    copy_car_short_name(game, static_cast<u32>(result), static_cast<u32>(result >> 32), first, second);
 }
 
 } // namespace gt::game

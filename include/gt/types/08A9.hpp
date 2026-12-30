@@ -1789,8 +1789,8 @@ GT_STRUCT(hByteData, 0x24) {
     GT_MEMBER(u32, fC, 0xc);
     GT_MEMBER(Ptr<Object_0880D054_2>, f14, 0x14);
     GT_MEMBER(u32, f18, 0x18);
-    GT_MEMBER(u32, f1C, 0x1c);
-    GT_MEMBER(u32, f20, 0x20);
+    GT_MEMBER(u32, size, 0x1c);
+    GT_MEMBER(u32, align, 0x20);
 };
 
 GT_STRUCT(hByteStream, 0x28) {

@@ -18,9 +18,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// A pending refresh (+0x224 == 1, cleared) re-reads the three textures (func_089AB194 with `loader`) under the lock 0x08CF55FC; then,
-// with a ready texture (+0x210, virtual +0x28) and the resize flag +0x228, func_0896A9C4 gets its size as floats and the flag is cleared.
-GT_FUNCTION(0x089E0620u, func_089E0620, Word, (Game &game, Ptr<Object_08968ED8> self, Ptr<Object_08809BB0_1> loader)) {
+// A pending refresh (+0x224 == 1, cleared) re-reads the three textures (replace_holder_deferring_release with `loader`) under the lock 0x08CF55FC; then,
+// with a ready texture (+0x210, virtual +0x28) and the resize flag +0x228, set_bounds_2 gets its size as floats and the flag is cleared.
+GT_FUNCTION(0x089E0620u, mImageFace_update_pending_textures, Word, (Game &game, Ptr<Object_08968ED8> self, Ptr<Object_08809BB0_1> loader)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -28,7 +28,7 @@ GT_FUNCTION(0x089E0620u, func_089E0620, Word, (Game &game, Ptr<Object_08968ED8> 
     if (self->f224 == 1u) {
         self->f224 = 0u;
         gt_libc_page_heap_heap_lock(game, &g_08CF55FC);
-        for (const u32 at : {0x210u, 0x218u, 0x220u}) func_089AB194(game, loader, self + at, self + at - 4u);
+        for (const u32 at : {0x210u, 0x218u, 0x220u}) replace_holder_deferring_release(game, loader, self + at, self + at - 4u);
         result = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08CF55FC));
     }
     const Ptr<Object_089E0620_current> texture = self->f210;
@@ -46,14 +46,14 @@ GT_FUNCTION(0x089E0620u, func_089E0620, Word, (Game &game, Ptr<Object_08968ED8> 
     const float width = static_cast<float>(current->f14);
     local_4 = height;
     local_0 = width;
-    func_0896A9C4(game, pointer_cast<Object_08808D54>(self), 0u, 0u, &local_4, &local_0);
+    set_bounds_2(game, pointer_cast<Object_08808D54>(self), 0u, 0u, &local_4, &local_0);
     self->f228 = 0u;
     return 0u;
 }
 
 // Under the lock of the table at 0x08D41AD0, erases every entry of its ring that holds `key` (both words to -1), flags +0x530 when `key`
-// is the one at +0x514, then calls func_08AEEFD4(key, 1).
-GT_FUNCTION(0x08AEEEF4u, func_08AEEEF4, Void, (Game &game, u32 key)) {
+// is the one at +0x514, then calls check_or_wait_request(key, 1).
+GT_FUNCTION(0x08AEEEF4u, cancel_requests_by_key, Void, (Game &game, u32 key)) {
     constexpr u32 kTable = &g_08D41AD0;
     GT_FRAME(0x10u);
     platform::wait_semaphore(game, word(game, kTable + 0x4F8u), 1, 0u);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AEEEF4u, func_08AEEEF4, Void, (Game &game, u32 key)) {
     }
     if (word(game, kTable + 0x514u) == key) put(game, kTable + 0x530u, 1u);
     platform::signal_semaphore(game, word(game, kTable + 0x4F8u), 1);
-    func_08AEEFD4(game, key, 1u);
+    check_or_wait_request(game, key, 1u);
 }
 
 } // namespace gt::game

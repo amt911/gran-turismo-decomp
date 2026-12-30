@@ -22,7 +22,7 @@ using namespace structured;
 
 // Calls platform::cpu_suspend_intr then platform::cpu_resume_intr (a0 = first result); stores the mask a1 at 0x08D68D5C and bumps 0x08D68D60 when bits
 // 16..19 are set. Calls the callback (+8) of every list entry at 0x08D773F8 with (a0 = mask, a1 = object+0xC). Returns 0.
-GT_FUNCTION(0x08B2DC98u, func_08B2DC98, Word, (Game &game, u32 a0, u32 mask)) {
+GT_FUNCTION(0x08B2DC98u, handle_power_event, Word, (Game &game, u32 a0, u32 mask)) {
     GT_FRAME(0x10u);
     const u32 answer = platform::cpu_suspend_intr(game);
     g_08D68D5C = mask;
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B2DC98u, func_08B2DC98, Word, (Game &game, u32 a0, u32 mask)) {
 
 // Packs the six halfwords of the record at a0 into an 8-byte stack buffer (a halfword, five bytes, a zero byte) and
 // calls 0x08B1B668(buffer, ...), whose result it returns.
-GT_FUNCTION(0x08B2DE94u, func_08B2DE94, DoubleWord, (Game &game, Ptr<Object_08B2DE94> record)) {
+GT_FUNCTION(0x08B2DE94u, get_record_total_seconds, DoubleWord, (Game &game, Ptr<Object_08B2DE94> record)) {
     GT_FRAME(0x20u);
     const u32 buffer = frame.at(0u);
     const u32 last = record->fA;
@@ -54,12 +54,12 @@ GT_FUNCTION(0x08B2DE94u, func_08B2DE94, DoubleWord, (Game &game, Ptr<Object_08B2
     put8(game, buffer + 5u, fifth);
     put8(game, buffer + 6u, last);
     put8(game, buffer + 7u, 0u);
-    return func_08B1B668(game, buffer);
+    return get_total_seconds(game, buffer);
 }
 
 // Sends a 0x2400-byte buffer over the socket at [packet]: builds a header, asks platform::net_adhoc_ptp_recv to send, skips on
 // would-block/error/flag, else fills the buffer and dispatches complete messages through vtable +0xB0.
-GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, Ptr<Object_08B46270> self, Ptr<Object_08B4665C_1> packet, u32 mark)) {
+GT_FUNCTION(0x08B4665Cu, receive_stream_messages, Void, (Game &game, Ptr<Object_08B46270> self, Ptr<Object_08B4665C_1> packet, u32 mark)) {
     const u32 flag = mark & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B3F7CC, header, 8u);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B4665Cu, func_08B4665C, Void, (Game &game, Ptr<Object_08B46270> 
     if (answer == 0x80410709u || answer < 0 || flag != 0u) {
         return;
     }
-    func_08B3F7CC(game, &header, address_of(packet->f1A));
+    copy_record_4(game, &header, address_of(packet->f1A));
     const u32 listening = self->f4;
     if (listening == 0u) return;
 

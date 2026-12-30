@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A3F76Cu, mGamePort_holder_from_2, Void, (Game &game, Ptr<u32> ou
 
 // (owner, list, value): inserts `value` into the list at list + 0x2C (0x08C1B954); when the returned end is the list's own
 // sentinel (list + 0x30) it reports 0x08CF6ED8 with 0x08A40C14, otherwise the element at end + 0x14 with 0x08A40C24. Returns owner.
-GT_FUNCTION(0x08A40FB0u, func_08A40FB0, Void, (Game &game, u32 owner, Ptr<Object_08A40FB0_1> list, u32 value)) {
+GT_FUNCTION(0x08A40FB0u, get_attribute, Void, (Game &game, u32 owner, Ptr<Object_08A40FB0_1> list, u32 value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08C00DB4_result> end = func_08C1B954(game, list + 0x2Cu, value);
     if (end == list + 0x30u) {
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A40FB0u, func_08A40FB0, Void, (Game &game, u32 owner, Ptr<Object
 
 // (owner, list, value): inserts `value` into the list at list + 0x14 (0x08C1BB98); when the returned end is the list's own
 // sentinel (list + 0x18) it reports 0x08CF6ED8 with 0x08A40C34, otherwise the element at end + 0x14 with 0x08A40C44. Returns owner.
-GT_FUNCTION(0x08A4101Cu, func_08A4101C, Void, (Game &game, Ptr<u32> owner, Ptr<Object_08A40FB0_1> list, u32 value)) {
+GT_FUNCTION(0x08A4101Cu, get_entry_or_empty, Void, (Game &game, Ptr<u32> owner, Ptr<Object_08A40FB0_1> list, u32 value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A4101C_end> end = func_08C1BB98(game, address_of(list->f14), value);
     if (end == list + 0x18u) {
@@ -70,12 +70,12 @@ GT_FUNCTION(0x08A4101Cu, func_08A4101C, Void, (Game &game, Ptr<u32> owner, Ptr<O
 GT_FUNCTION(0x08A41348u, func_08A41348, Void, (Game &game, u32 object, Ptr<Object_08A40FB0_1> source, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
-    func_08A4101C(game, &holder, source, value);
+    get_entry_or_empty(game, &holder, source, value);
     const Ptr<Object_08A40BF8> result = holder;
     if (result == 0u) {
         func_08A40C14(game, object, &g_08CF6ED8);
     } else {
-        func_08A41258(game, object, result, 0u);
+        get_item_or_default(game, object, result, 0u);
     }
     gt_core_holder_destroy(game, &holder);
 }
@@ -135,15 +135,15 @@ GT_FUNCTION(0x08A43F60u, MCipher_decrypt, Void, (Game &game, u32 out, s32 argc, 
     if (current == 0u) gt_core_null_object_check(game);
     const u32 size = current->f18;
     const u32 bound = func_08B2A3B0(game, size);
-    const Ptr<Object_0880D054_2> buffer = func_08B2B5E0(game, bound);
+    const Ptr<Object_0880D054_2> buffer = allocate_with_retry(game, bound);
     u32 level = 0x3039u;
     if (argc >= 2) {
         const u32 second = args->f4;
         if (second == 0u) gt_core_null_object_check(game);
         level = call_virtual(game, second, 0x3Cu, {second}).v0;
     }
-    if (func_08B2A7EC(game, buffer, bound, data, size, level) != 0u) {
-        func_08A44D9C(game, &text_holder, buffer, bound, 1u);
+    if (copy_decrypted_data(game, buffer, bound, data, size, level) != 0u) {
+        create_blob_holder_2(game, &text_holder, buffer, bound, 1u);
         const u32 built = text_holder;
         if (out != address_of(text_holder)) gt_core_holder_reset(game, out, built);
         gt_core_holder_destroy(game, &text_holder);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08A43F60u, MCipher_decrypt, Void, (Game &game, u32 out, s32 argc, 
 
 // Destructor helper: when the byte flag at self + 0x1C is set, frees the member at self + 0x14 (guest::free) and clears that
 // pointer, the flag and the word at self + 0x18. v0 is the flag byte as read.
-GT_FUNCTION(0x08A4455Cu, func_08A4455C, Void, (Game &game, Ptr<mBlob> self)) {
+GT_FUNCTION(0x08A4455Cu, free_owned_buffer, Void, (Game &game, Ptr<mBlob> self)) {
     GT_FRAME(0x10u);
     const u32 flag = self->f1C;
     if (flag != 0u) {

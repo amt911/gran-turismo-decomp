@@ -81,7 +81,7 @@ GT_FUNCTION(0x08C61010u, TimeGet_do_get_time, DoubleWord,
         put(game, frame.at(0x10u), left_buffer);
         local_8.f4 = right_cached;
         local_8.f0 = right_buffer;
-        const u64 parsed = func_08C5FBAC(game, self, frame.at(0x10u), &local_8, locale, word(game, frame.at(0x30u)), extra_argument, method);
+        const u64 parsed = parse_time_by_format(game, self, frame.at(0x10u), &local_8, locale, word(game, frame.at(0x30u)), extra_argument, method);
         buffer = static_cast<u32>(parsed);
         current = static_cast<u32>(parsed >> 32);
         put(game, frame.at(0x20u), static_cast<u32>(parsed));

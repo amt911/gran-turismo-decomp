@@ -30,7 +30,7 @@ using namespace st_08B73D9C;
 
 // Reads a format string (a0): needs 'z' at +9, skips the header, then walks the operators after the 'z'.
 // 'P' follows a reference, 'L' skips a byte, 'R' returns the byte at the position; anything else returns 0.
-GT_FUNCTION(0x08B75F68u, func_08B75F68, Word, (Game &game, Ptr<Object_08B75F68> text)) {
+GT_FUNCTION(0x08B75F68u, get_augmentation_encoding, Word, (Game &game, Ptr<Object_08B75F68> text)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -40,17 +40,17 @@ GT_FUNCTION(0x08B75F68u, func_08B75F68, Word, (Game &game, Ptr<Object_08B75F68> 
         return 0u;
     }
     const u32 length = gt_libc_strlen(game, header);
-    Ptr<u8> position = func_08B75D14(game, address_of(header[length + 1u]), address_of(local_4));
-    position = func_08B75D48(game, position, &local_8);
+    Ptr<u8> position = read_unsigned_varint_3(game, address_of(header[length + 1u]), address_of(local_4));
+    position = read_signed_varint_3(game, position, &local_8);
     const u32 flag = text->f8;
     Ptr<u8> next = address_of(position[1u]);
-    if (flag != 1u) next = func_08B75D14(game, position, address_of(local_4));
-    position = func_08B75D14(game, next, address_of(local_4));
+    if (flag != 1u) next = read_unsigned_varint_3(game, position, address_of(local_4));
+    position = read_unsigned_varint_3(game, next, address_of(local_4));
     Ptr<u8> cursor = address_of(header[1u]);
     u32 operation = *cursor;
     while (operation != 0x52u) {
         if (operation == 0x50u) {
-            position = func_08B75DA0(game, *position & 0x7Fu, 0u, address_of(position[1u]), address_of(local_0));
+            position = read_encoded_value_3(game, *position & 0x7Fu, 0u, address_of(position[1u]), address_of(local_0));
         } else if (operation == 0x4Cu) {
             ++position;
         } else {
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B75F68u, func_08B75F68, Word, (Game &game, Ptr<Object_08B75F68> 
 
 // Under a lock, unlinks the node for the key (a0) from one of two lists and returns it (0 for a null or empty key).
 // In the second list a node with bit 0 of +0x10 matches through its object's first word, and that object is freed.
-GT_FUNCTION(0x08B76940u, func_08B76940, Word, (Game &game, Ptr<u32> key)) {
+GT_FUNCTION(0x08B76940u, unlink_record_by_key, Word, (Game &game, Ptr<u32> key)) {
     GT_FRAME(0x10u);
     if (key == 0u || *key == 0u) {
         return 0u;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B76940u, func_08B76940, Word, (Game &game, Ptr<u32> key)) {
 }
 
 // Releases the object held in the global 0x08D72D08 through platform::free_partition_memory and clears the global.
-GT_FUNCTION(0x08B77A54u, func_08B77A54, Void, (Game &game)) {
+GT_FUNCTION(0x08B77A54u, free_heap_block_3, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B77A54_holder> holder = &g_08D72D08;
     const u32 object = holder->f0;
@@ -147,14 +147,14 @@ GT_FUNCTION(0x08B77C14u, gt_libc_bsearch, Word, (Game &game, u32 key, u32 base, 
 
 // Flushes the pending output of a stream (a0) through its write callback at +0x24; returns 0, or -1 with flag 0x40 set.
 // A null stream tail-calls 0x08B794F4 to run this function over the streams of the global context.
-GT_FUNCTION(0x08B7807Cu, func_08B7807C, Word, (Game &game, Ptr<Object_08B6197C_1> stream)) {
+GT_FUNCTION(0x08B7807Cu, flush_stream_2, Word, (Game &game, Ptr<Object_08B6197C_1> stream)) {
     {
         GT_FRAME(0x10u);
         if (stream != 0u) {
-            const Ptr<Object_08B7807C_state> state = func_08B796C4(game);
+            const Ptr<Object_08B7807C_state> state = libc_reent(game);
             if (state->f38 == 0u) {
-                const Ptr<Object_08B35E30> fresh = func_08B796C4(game);
-                func_08B78430(game, fresh);
+                const Ptr<Object_08B35E30> fresh = libc_reent(game);
+                initialize_standard_streams(game, fresh);
             }
             const s32 flags = s16(stream->fC);
             u32 status = 0u;
@@ -180,11 +180,11 @@ GT_FUNCTION(0x08B7807Cu, func_08B7807C, Word, (Game &game, Ptr<Object_08B6197C_1
             return status;
         }
     }
-    return func_08B794F4(game, g_08CE0E60, 0x08B7807Cu);
+    return for_each_live_record(game, g_08CE0E60, 0x08B7807Cu);
 }
 
 // Initializes the context (a0): its handler and counters, then registers the objects at +4, +8 and +0xC with 0x08B78360.
-GT_FUNCTION(0x08B78430u, func_08B78430, Void, (Game &game, Ptr<Object_08B35E30> self)) {
+GT_FUNCTION(0x08B78430u, initialize_standard_streams, Void, (Game &game, Ptr<Object_08B35E30> self)) {
     u32 last_object;
     {
         GT_FRAME(0x10u);
@@ -203,12 +203,12 @@ GT_FUNCTION(0x08B78430u, func_08B78430, Void, (Game &game, Ptr<Object_08B35E30> 
 
 // Takes a free 0x5C-byte record (halfword +0xC zero) from the chain of pools at context+0x25C, adding a pool if needed.
 // a0 = where the error code goes; returns the reset record, or 0 with *a0 = 0xC.
-GT_FUNCTION(0x08B784B0u, func_08B784B0, Word, (Game &game, Ptr<u32> error)) {
+GT_FUNCTION(0x08B784B0u, allocate_stream_record, Word, (Game &game, Ptr<u32> error)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B784B0_global> global = pointer_cast<Object_08B784B0_global>(&g_08CE0E60);
     Ptr<Object_08B35E30> context = global->f0;
     if (context->f38 == 0u) {
-        func_08B78430(game, context);
+        initialize_standard_streams(game, context);
         context = global->f0;
     }
     Ptr<Object_08B783B8_result> pool = address_of(context->f25C);
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08B784B0u, func_08B784B0, Word, (Game &game, Ptr<u32> error)) {
         }
         Ptr<Object_08B783B8_result> next = pool->f0;
         if (next == 0u) {
-            next = func_08B783B8(game, error, 4u);
+            next = allocate_record_block(game, error, 4u);
             pool->f0 = next;
             if (next == 0u) {
                 *error = 0xCu;
@@ -252,18 +252,18 @@ GT_FUNCTION(0x08B784B0u, func_08B784B0, Word, (Game &game, Ptr<u32> error)) {
 
 // The current position of a stream (a1), corrected for what is buffered; a0 = where the error code goes.
 // Returns -1 if the stream has no seek callback (error 0x1D) or the seek fails.
-GT_FUNCTION(0x08B78F3Cu, func_08B78F3C, Word, (Game &game, Ptr<u32> error, Ptr<Object_08B6197C_1> stream)) {
+GT_FUNCTION(0x08B78F3Cu, get_stream_position_3, Word, (Game &game, Ptr<u32> error, Ptr<Object_08B6197C_1> stream)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B78F3C_state> state = func_08B796C4(game);
+    const Ptr<Object_08B78F3C_state> state = libc_reent(game);
     if (state->f38 == 0u) {
-        const Ptr<Object_08B35E30> fresh = func_08B796C4(game);
-        func_08B78430(game, fresh);
+        const Ptr<Object_08B35E30> fresh = libc_reent(game);
+        initialize_standard_streams(game, fresh);
     }
     if (stream->f28 == 0u) {
         *error = 0x1Du;
         return 0xFFFFFFFFu;
     }
-    func_08B7807C(game, stream);
+    flush_stream_2(game, stream);
     u32 flags = stream->fC;
     u32 position;
     if ((flags & 0x1000u) != 0u) {

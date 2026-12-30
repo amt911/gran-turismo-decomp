@@ -34,7 +34,7 @@ using namespace st_08B24DF8;
 
 // Builds a multi-level Huffman decoding table at `table` from the `count` code lengths at `symbols`: `limit` entries at most,
 // `root_bits` bits in the first level; symbols from `split` on take op and value from the pairs at `extra`. Returns the entries used, or -1.
-GT_FUNCTION(0x08B24DF8u, func_08B24DF8, Word,
+GT_FUNCTION(0x08B24DF8u, build_huffman_table, Word,
             (Game &game, Ptr<Object_08B24DF8> table, u32 limit, Ptr<u8> symbols, s32 count, s32 root_bits, u32 extra, s32 split)) {
     GT_FRAME(0x170u);
     Saved saved(game.rt, game.ctx, frame, {{16, 0x140}, {17, 0x144}, {18, 0x148}, {19, 0x14C},

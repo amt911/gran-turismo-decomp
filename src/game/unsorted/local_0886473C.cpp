@@ -44,7 +44,7 @@ void assign_holder(Game &game, u32 slot, u32 value) {
 
 } // namespace
 
-GT_FUNCTION(0x0886473Cu, func_0886473C, Void, (Game &game, Ptr<Object_0885F3C0> self)) {
+GT_FUNCTION(0x0886473Cu, reset_entry_members, Void, (Game &game, Ptr<Object_0885F3C0> self)) {
     GT_FRAME(0x50u);
     const u32 temporary = frame.at(0x10u);
     for (u32 i = 0u; i < 7u; ++i) put(game, temporary + i * 4u, 0u);
@@ -58,10 +58,10 @@ GT_FUNCTION(0x0886473Cu, func_0886473C, Void, (Game &game, Ptr<Object_0885F3C0> 
         put(game, frame.at(0x0Cu), third);
         put(game, frame.at(0x04u), first);
         put(game, frame.at(0x08u), second);
-        func_08B8FE44(game, first, second, frame.at(0x01u));
+        destroy_shared_entry_range_2(game, first, second, frame.at(0x01u));
         const u32 begin = word(game, frame.at(0x04u));
         if (begin != 0u) gt_libc_free(game, begin);
-        func_08B90024(game, address_of(self->f44A0), temporary);
+        assign_shared_entry_vector(game, address_of(self->f44A0), temporary);
         const u32 answer = word(game, frame.at(0x1Cu));
         self->f44A0.fC = answer;
         assign_holder(game, self + 0x44B0u, word(game, frame.at(0x20u)));
@@ -71,7 +71,7 @@ GT_FUNCTION(0x0886473Cu, func_0886473C, Void, (Game &game, Ptr<Object_0885F3C0> 
     }
     release_holder(game, word(game, frame.at(0x28u)));
     release_holder(game, word(game, frame.at(0x20u)));
-    func_08B8FE44(game, word(game, frame.at(0x10u)), word(game, frame.at(0x14u)), frame.at(0x00u));
+    destroy_shared_entry_range_2(game, word(game, frame.at(0x10u)), word(game, frame.at(0x14u)), frame.at(0x00u));
     const u32 begin = word(game, frame.at(0x10u));
     if (begin != 0u) gt_libc_free(game, begin);
     func_0896275C(game, address_of(self->f4490));

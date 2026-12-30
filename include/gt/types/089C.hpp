@@ -1165,11 +1165,11 @@ GT_STRUCT(mMoveActor, 0xe0) {
     GT_MEMBER(float, fA0, 0xa0);
     GT_MEMBER(Vector4, fB0, 0xb0);
     GT_MEMBER(float, fC0, 0xc0);
-    GT_MEMBER(float, fC4, 0xc4);
+    GT_MEMBER(float, ratio, 0xc4);
     GT_MEMBER(u8, fC8, 0xc8);
-    GT_MEMBER(u8, fC9, 0xc9);
-    GT_MEMBER(u8, fCA, 0xca);
-    GT_MEMBER(u8, fCB, 0xcb);
+    GT_MEMBER(u8, repeat, 0xc9);
+    GT_MEMBER(u8, linear, 0xca);
+    GT_MEMBER(u8, flip, 0xcb);
     GT_MEMBER(float, fCC, 0xcc);
     GT_MEMBER(Vector4, fD0, 0xd0);
 };

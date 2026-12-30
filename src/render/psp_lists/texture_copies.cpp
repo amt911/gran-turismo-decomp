@@ -18,7 +18,7 @@ using namespace structured;
 using render::Command;
 
 // PspLists_make_palette_copies(a0, a1, bytes, count): writes a command run into the graphics library's display list (pointer D_08D6CE5C): n = (bytes + 3) & ~3 rounded to words / 4; D_08D6CDE4 = the list pointer + 8; each of the `count` entries stores the words {0xEB000000 | (offset & 0x3FF), 0xEC000000 | ((i & 0x3FF) << 10), 0xEE000000 | ((n - 1) & 0x3FF), 0xEA000000} at the list pointer + 8 + 16 * i
-// (the offset grows by n); a jump word {0x10000000 | (end >> 24) << 16, 0x08000000 | (end & 0xFFFFFF)} opens the run and 0x0B000000 closes it; D_08D6CE5C = end. Then PspLists_set_texture(0, a0, 4, 0x40), func_08B55860(a1, 3, 0x10), PspLists_set_texture_size(0, 0x20, 0x20), PspLists_set_texture_offset(0.0f, 0.0f), PspLists_set_texture_scale(n0 * D_08CB6198, count * D_08CB6198) with the float of `bytes` rounded and of `count`, ten PspLists_set_texture_option(state, value) calls and a tail call to PspLists_send_pending.
+// (the offset grows by n); a jump word {0x10000000 | (end >> 24) << 16, 0x08000000 | (end & 0xFFFFFF)} opens the run and 0x0B000000 closes it; D_08D6CE5C = end. Then PspLists_set_texture(0, a0, 4, 0x40), set_palette(a1, 3, 0x10), PspLists_set_texture_size(0, 0x20, 0x20), PspLists_set_texture_offset(0.0f, 0.0f), PspLists_set_texture_scale(n0 * D_08CB6198, count * D_08CB6198) with the float of `bytes` rounded and of `count`, ten PspLists_set_texture_option(state, value) calls and a tail call to PspLists_send_pending.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `const u32 words = static_cast<u32>(signed_of(signed_of(aligned) < 0 ? aligned + 3u : align`; `if (signed_of(count) > 0)`
 GT_FUNCTION(0x08B544B0u, PspLists_make_palette_copies, Void, (Game &game, u32 target, u32 second, u32 bytes, u32 count)) {
     GT_FRAME(0x10u);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B544B0u, PspLists_make_palette_copies, Void, (Game &game, u32 ta
     list->word[0u] = render::base_of(end);
     render_state->list = end;  // the delay slot of the jal
     PspLists_set_texture(game, 0u, target, 4u, 0x40u);
-    func_08B55860(game, second, 3u, 0x10u);
+    set_palette(game, second, 3u, 0x10u);
     PspLists_set_texture_size(game, 0u, 0x20u, 0x20u);
     PspLists_set_texture_offset(game, 0.0f, 0.0f);
     const float scale = g_08CB6198;
@@ -81,19 +81,19 @@ GT_FUNCTION(0x08B54728u, func_08B54728, Word, (Game &game, Ptr<Object_08B54720> 
     return self->f24;
 }
 
-// func_08B54730(table, index, width, height): the two bytes at table + index * 8 + 0x4E / 0x4F get 32 - clz(width - 1) and 32 - clz(height - 1) (the bit lengths of the
+// set_buffer_size_log2(table, index, width, height): the two bytes at table + index * 8 + 0x4E / 0x4F get 32 - clz(width - 1) and 32 - clz(height - 1) (the bit lengths of the
 // last values). v0 = the first byte.
 // Branches: none, the function is straight-line.
-GT_FUNCTION(0x08B54730u, func_08B54730, Void, (Game &game, Ptr<Object_08B52308> self, u32 buffer, u32 width, u32 height)) {
+GT_FUNCTION(0x08B54730u, set_buffer_size_log2, Void, (Game &game, Ptr<Object_08B52308> self, u32 buffer, u32 width, u32 height)) {
     const u32 low = 32u - static_cast<u32>(std::countl_zero(width - 1u));
     const u32 high = 32u - static_cast<u32>(std::countl_zero(height - 1u));
     self->f48[buffer].f7 = static_cast<u8>(high);
     self->f48[buffer].f6 = static_cast<u8>(low);
 }
 
-// func_08B54760(table, a, b): for entries 0 to 7 (8 bytes each) the bytes +78 and +79 take the bit lengths of a - 1 and b - 1
+// set_level_size_log2s(table, a, b): for entries 0 to 7 (8 bytes each) the bytes +78 and +79 take the bit lengths of a - 1 and b - 1
 // (32 - clz), each decreasing by one per entry down to 0. Leaves the last (length - 1) values in v0 and v1.
-GT_FUNCTION(0x08B54760u, func_08B54760, Void, (Game &game, u32 entry, u32 width, u32 height)) {
+GT_FUNCTION(0x08B54760u, set_level_size_log2s, Void, (Game &game, u32 entry, u32 width, u32 height)) {
     auto first = static_cast<s32>(32 - std::countl_zero(width - 1u));
     auto second = static_cast<s32>(32 - std::countl_zero(height - 1u));
     for (int i = 0; i < 8; ++i) {

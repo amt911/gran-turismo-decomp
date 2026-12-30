@@ -29,7 +29,7 @@ using namespace st_0897EBCC_r2130;
 // Reads up to 0x100 bytes from the reader's stream (reader+0x12C) into a stack buffer, splits them into lines at '\n'
 // and stores each line's string in the slot array at reader+0x228, advancing the counters at +0x224/+0x220;
 // returns the number of lines stored (0 when the stream is missing or the read fails).
-GT_FUNCTION(0x08990A1Cu, func_08990A1C, Word, (Game &game, Ptr<mTextBoxFace> reader)) {
+GT_FUNCTION(0x08990A1Cu, read_stream_lines, Word, (Game &game, Ptr<mTextBoxFace> reader)) {
     GT_FRAME(0x150u);
     const u32 buffer = frame.at(0x1Cu);
     GT_LOCAL(Object_0898D9E8_1, slot_index, 0x18u);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08990A1Cu, func_08990A1C, Word, (Game &game, Ptr<mTextBoxFace> rea
         return 0u;
     }
     const u32 stream_length = stream->f14.fC;
-    const u32 length = func_08A39BE0(game, stream, buffer, 0x101u);
+    const u32 length = read_buffer_locked(game, stream, buffer, 0x101u);
     if (static_cast<s32>(length) <= 0) {
         return 0u;
     }
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08990A1Cu, func_08990A1C, Word, (Game &game, Ptr<mTextBoxFace> rea
     slot_index.f0 = 0xFFFFFFFFu;
     if (index != limit) {
         slot_index.f0 = index;
-        func_0898D9E8(game, reader, &slot_index, 0x80u, 0xFFFFFFFFu);
+        advance_ring_index(game, reader, &slot_index, 0x80u, 0xFFFFFFFFu);
     } else {
         first_holder = &g_08D74FDC;
         String_assign(game, reader + 0x228u + index * 4u, &first_holder);
@@ -67,9 +67,9 @@ GT_FUNCTION(0x08990A1Cu, func_08990A1C, Word, (Game &game, Ptr<mTextBoxFace> rea
         const u32 current = reader->f224.f0;
         reader->f428[current] = 1u;
         slot_index.f0 = current;
-        func_0898D9E8(game, reader, address_of(reader->f224), 0x80u, 1u);
+        advance_ring_index(game, reader, address_of(reader->f224), 0x80u, 1u);
         if (reader->f224.f0 == reader->f220.f0)
-            func_0898D9E8(game, reader, address_of(reader->f220), 0x80u, 1u);
+            advance_ring_index(game, reader, address_of(reader->f220), 0x80u, 1u);
         lines = 1u;
     }
     if (static_cast<s32>(stream_length) > 0) {
@@ -92,9 +92,9 @@ GT_FUNCTION(0x08990A1Cu, func_08990A1C, Word, (Game &game, Ptr<mTextBoxFace> rea
                 const u32 current = reader->f224.f0;
                 reader->f428[current] = 1u;
                 slot_index.f0 = current;
-                func_0898D9E8(game, reader, address_of(reader->f224), 0x80u, 1u);
+                advance_ring_index(game, reader, address_of(reader->f224), 0x80u, 1u);
                 if (reader->f224.f0 == reader->f220.f0)
-                    func_0898D9E8(game, reader, address_of(reader->f220), 0x80u, 1u);
+                    advance_ring_index(game, reader, address_of(reader->f220), 0x80u, 1u);
                 lines += 1u;
             } else {
                 String_from_text(game, final_holder, buffer + start, frame.at(4u));

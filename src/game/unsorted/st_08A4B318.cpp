@@ -128,7 +128,7 @@ GT_FUNCTION(0x08A4BA50u, pdistd_Deflate, Void, (Game &game, u32 out, s32 count, 
 
     GT_LOCAL(u32, holder, 0u);
     GT_LOCAL(Object_08B272A0, packer, 4u);
-    func_08B27FA8(game, &packer);
+    Class_08CD9678_construct_2(game, &packer);
     u32 object = args->f0;
     packer.f4 = 9u;
     packer.f8 = 3u;
@@ -139,10 +139,10 @@ GT_FUNCTION(0x08A4BA50u, pdistd_Deflate, Void, (Game &game, u32 out, s32 count, 
 
     const u32 capacity = length + (length + 0xFFFEu) / 0xFFFFu * 8u + 0x20u;
     const Ptr<Object_0880D054_2> buffer = static_cast<u32>(gt_libc_malloc(game, capacity));
-    const u32 packed = func_08B28AA4(game, &packer, data, length, address_of(buffer->f0[0u]), capacity);
+    const u32 packed = set_buffers_and_compress(game, &packer, data, length, address_of(buffer->f0[0u]), capacity);
     const u32 packed_size = packer.f94;
     if (packed != 0u) {
-        func_08A44D9C(game, &holder, buffer, packed_size, 1u);
+        create_blob_holder_2(game, &holder, buffer, packed_size, 1u);
         move_holder_092(game.rt, game.ctx, out, address_of(holder));
     } else {
         gt_libc_free(game, buffer);
@@ -172,9 +172,9 @@ GT_FUNCTION(0x08A4BBC0u, pdistd_Inflate, Void, (Game &game, u32 out, s32 count, 
     const Ptr<Object_0880D054_2> buffer = static_cast<u32>(gt_libc_malloc(game, size));
     GT_LOCAL(u32, holder, 0u);
     GT_LOCAL(Object_08B24DA4, unpacker, 4u);
-    func_08B26B74(game, &unpacker, buffer, data, 1u);
+    Class_08CD9648_construct_3(game, &unpacker, buffer, data, 1u);
     Class_08CD9648_destroy(game, &unpacker);
-    func_08A44D9C(game, &holder, buffer, size, 1u);
+    create_blob_holder_2(game, &holder, buffer, size, 1u);
     move_holder_092(game.rt, game.ctx, out, address_of(holder));
 }
 

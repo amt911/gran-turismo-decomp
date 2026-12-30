@@ -63,27 +63,27 @@ static void read_float_into_1E4_075(Game &game, u32 self, u32 source) {
 
 // (self, object, flag): with the flag set, runs object's virtual +0x108 on self+0x130 and continues in 0x089E0768 with
 // (self, object, flag, 0, 1, 0.0, 0.0); without it, tail call to 0x08A07CE0 with the arguments unchanged.
-GT_FUNCTION(0x089E0DE4u, func_089E0DE4, Void, (Game &game, Ptr<Object_089BE884> self, Ptr<Object_08809BB0_1> object, Ptr<Object_089E02C4_2> flag)) {
+GT_FUNCTION(0x089E0DE4u, draw_border_or_textured_quad, Void, (Game &game, Ptr<Object_089BE884> self, Ptr<Object_08809BB0_1> object, Ptr<Object_089E02C4_2> flag)) {
     if (flag == 0u) {
-        func_08A07CE0(game, pointer_cast<Object_08A076B4>(self), object);
+        draw_front_border(game, pointer_cast<Object_08A076B4>(self), object);
         return;
     }
     {
         GT_FRAME(0x10u);
         call_virtual(game, object, 0x108u, {object, self + 0x130u, flag});
     }
-    func_089E0768(game, self, object, flag, 0u, 1u, 0.0f, 0.0f);
+    draw_textured_quad_2(game, self, object, flag, 0u, 1u, 0.0f, 0.0f);
 }
 
 // (self, out_x, out_y): writes the two halfwords at +0x12 / +0x14 of what 0x089E0570 returns for self as floats into the
 // non-null outputs; with nothing returned, 0x0896A35C fills them.
-GT_FUNCTION(0x089E0F48u, func_089E0F48, Word, (Game &game, Ptr<Object_089E0570_1> self, Ptr<float> out_x, Ptr<float> out_y)) {
+GT_FUNCTION(0x089E0F48u, mImageFace_get_image_size, Word, (Game &game, Ptr<Object_089E0570_1> self, Ptr<float> out_x, Ptr<float> out_y)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_089E0570(game, address_of(local_0), self);
+    copy_member_under_lock_2(game, address_of(local_0), self);
     const Ptr<Object_089E0F48_reference> reference = local_0;
     if (reference == 0u) {
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, out_x, out_y);
+        get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, out_x, out_y);
     } else {
         if (out_x != 0u) *out_x = static_cast<float>(reference->f12);
         if (out_y != 0u) {
@@ -96,11 +96,11 @@ GT_FUNCTION(0x089E0F48u, func_089E0F48, Word, (Game &game, Ptr<Object_089E0570_1
 
 // (self, a, b): under the lock 0x08CF55FC, builds an object from (a, b) with 0x089C4DE0, keeps it in the holder at
 // self+0x20C and sets the flag at self+0x224.
-GT_FUNCTION(0x089E1C08u, func_089E1C08, Void, (Game &game, Ptr<Object_089E1C08> self, u32 first, u32 second)) {
+GT_FUNCTION(0x089E1C08u, load_image_from_data_block, Void, (Game &game, Ptr<Object_089E1C08> self, u32 first, u32 second)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_089C4DE0, local_0, 0u);
     gt_libc_page_heap_heap_lock(game, &g_08CF55FC);
-    func_089C4DE0(game, &local_0, first, second);
+    load_object_from_data_block(game, &local_0, first, second);
     const u32 destination = self + 0x20Cu;
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0.f0);
     gt_core_holder_destroy(game, &local_0.f0);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x089E30BCu, mImageFace_emission_path, Word, (Game &game, u32 object
         const Ptr<Object_089E30BC_table> table = entry->f0;
         GT_LOCAL(u32, text_slot, 4u);
         call_pointer(game, table->fC, {address_of(text_slot), entry});
-        func_089E2F88(game, instance, address_of(text_slot));
+        set_emission_path(game, instance, address_of(text_slot));
         release_string_075(game.rt, game.ctx, text_slot, frame.at(0u));
     }
     return gt_core_holder_destroy(game, &holder);
@@ -160,32 +160,32 @@ GT_FUNCTION(0x089E35ACu, mImageFace_shadow_path, Word, (Game &game, u32 object, 
         const Ptr<Object_089E35AC_table> table = entry->f0;
         GT_LOCAL(u32, text_slot, 4u);
         call_pointer(game, table->fC, {address_of(text_slot), entry});
-        func_089E3478(game, instance, address_of(text_slot));
+        set_shadow_path(game, instance, address_of(text_slot));
         release_string_075(game.rt, game.ctx, text_slot, frame.at(0u));
     }
     return gt_core_holder_destroy(game, &holder);
 }
 
 // (self, source): reads a float from `source` into self+0x1E4.
-GT_FUNCTION(0x089E4558u, func_089E4558, Void, (Game &game, Ptr<Object_089E4558> self, u32 source)) {
+GT_FUNCTION(0x089E4558u, mImageFace_load_tex_blur_y, Void, (Game &game, Ptr<mImageFace> self, u32 source)) {
     read_float_into_1E4_075(game, self, source);
 }
 
 // (self, source): reads a float from `source` into self+0x1E4 (same code as 0x089E4558).
-GT_FUNCTION(0x089E4854u, func_089E4854, Void, (Game &game, Ptr<Object_089E4558> self, u32 source)) {
+GT_FUNCTION(0x089E4854u, mImageFace_load_blur_y, Void, (Game &game, Ptr<mImageFace> self, u32 source)) {
     read_float_into_1E4_075(game, self, source);
 }
 
 // Float computed for `self` from the limits of 0x089E4E3C / 0x089E55A8, the count of 0x089E4EC8 (negative: 0) and its
 // fields; unless bit 2 of +0x150 is set, the result is adjusted against those limits.
-GT_FUNCTION(0x089E55E4u, func_089E55E4, Float, (Game &game, Ptr<Object_089699D8> self)) {
+GT_FUNCTION(0x089E55E4u, get_vertical_scroll_offset, Float, (Game &game, Ptr<Object_089699D8> self)) {
     GT_FRAME(0x20u);
     if (signed_of(func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self))) < 0) {
         return 0.0f;
     }
     const float start = self->f150.f14 + static_cast<float>(s16_at(game, self + 0x12Au));
-    const float upper = func_089E4E3C(game, pointer_cast<Object_089E4E3C>(self));
-    const float lower = func_089E55A8(game, self);
+    const float upper = get_height_minus_margins(game, pointer_cast<Object_089E4E3C>(self));
+    const float lower = get_total_height(game, self);
     const s32 count = signed_of(func_089E4EC8(game, pointer_cast<Object_089E4EC8>(self)));
     const float step = self->f144;
     const u32 flags = self->f150.f0;

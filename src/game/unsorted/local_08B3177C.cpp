@@ -65,7 +65,7 @@ inline void binary_from_source(Game &game, vfpu::Binary operation, u32 destinati
     context.write_vfpu_vector_with_destination_prefix(result, destination, length);
 }
 
-// func_08B4F174 helper: starts the rotation about the second axis from `angle` (f12), optionally loading the
+// build_rotation_y helper: starts the rotation about the second axis from `angle` (f12), optionally loading the
 // input matrix `matrix`; the trig coefficients are at `coefficients`. Leaves v0 as lui_of(coefficients).
 void rotation_start(Game &game, u32 matrix, float angle, u32 coefficients, bool load_matrix = true) {
     low_word_before(game, bits_of(angle));
@@ -111,7 +111,7 @@ void rotation_start(Game &game, u32 matrix, float angle, u32 coefficients, bool 
 
 // 0x08B3177C (self): while the field at +0xC is not negative, either restarts (state 8) when the stored 64-bit
 // time is stale / more than 10 s away, or goes on with the update at 0x08B31600.
-GT_FUNCTION(0x08B3177Cu, func_08B3177C, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
+GT_FUNCTION(0x08B3177Cu, update_matching_session, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
     GT_FRAME(0x10u);
     const u32 state = self->fC;
     if (static_cast<s32>(state) < 0) return;
@@ -164,18 +164,18 @@ GT_FUNCTION(0x08B3177Cu, func_08B3177C, Void, (Game &game, Ptr<Object_08B2F44C> 
         }
     }
     if (restart) {
-        func_08B2F70C(game, self, 8u);
+        notify_event(game, self, 8u);
         frame.close();
         func_08B3027C(game, self);
         return;
     }
     frame.close();
-    func_08B31600(game, self);
+    send_pending_slots(game, self);
 }
 
-// func_08B4F174(m, f12 = angle): m = the rotation by the angle about the second axis, built directly (the start of
-// func_08B4F3B0 without its input matrix; coefficients at 0x08CB69F0), stored C030, C000, C010, C020.
-GT_FUNCTION(0x08B4F174u, func_08B4F174, Word, (Game &game, Ptr<Object_0886CBE8_1> matrix, float angle)) {
+// build_rotation_y(m, f12 = angle): m = the rotation by the angle about the second axis, built directly (the start of
+// rotate_about_y without its input matrix; coefficients at 0x08CB69F0), stored C030, C000, C010, C020.
+GT_FUNCTION(0x08B4F174u, build_rotation_y, Word, (Game &game, Ptr<Object_0886CBE8_1> matrix, float angle)) {
     rotation_start(game, matrix, angle, data_08CB69F0, false);
     binary_from_source(game, vfpu::Binary::Add, 0x04u, 0x44u, 0x04u, 2u);
     vfpu::prefix(game.ctx, 0u, 0x4A001u);

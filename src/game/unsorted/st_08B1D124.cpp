@@ -31,7 +31,7 @@ using namespace structured;
 using namespace st_08B1D124;
 
 // Calls the 8-byte callback stored in the table's entry for (a1, a2, a3) under the lock at +4, then returns whether one was found.
-GT_FUNCTION(0x08B1D124u, func_08B1D124, Word, (Game &game, Ptr<Object_08B1CEF0> table, u32 key_a, u32 key_b, u32 key_c, u32 callback)) {
+GT_FUNCTION(0x08B1D124u, invoke_callback_for_entry, Word, (Game &game, Ptr<Object_08B1CEF0> table, u32 key_a, u32 key_b, u32 key_c, u32 callback)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(table->f4);
     gt_libc_page_heap_heap_lock(game, lock);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08B1D124u, func_08B1D124, Word, (Game &game, Ptr<Object_08B1CEF0> 
 
 // Inserts the 64-bit key (a2, a3) with value (t0, t1) into the sorted table under the lock at +4,
 // shifting the 16-byte entries up; returns whether it was added.
-GT_FUNCTION(0x08B1D348u, func_08B1D348, Void, (Game &game, Ptr<Object_08B1CEF0> table, Ptr<u8>, u32 key_low, u32 key_high, u32 value_low, u32 value_high)) {
+GT_FUNCTION(0x08B1D348u, insert_entry_sorted, Void, (Game &game, Ptr<Object_08B1CEF0> table, Ptr<u8>, u32 key_low, u32 key_high, u32 value_low, u32 value_high)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(table->f4);
     gt_libc_page_heap_heap_lock(game, lock);
@@ -71,9 +71,9 @@ GT_FUNCTION(0x08B1D348u, func_08B1D348, Void, (Game &game, Ptr<Object_08B1CEF0> 
 
 // Looks up the value entry for key a0 and converts it to a word: float (kind 4), two-word integer
 // (kind 5), or the word at +8; a missing entry returns a1.
-GT_FUNCTION(0x08B1D900u, func_08B1D900, Word, (Game &game, u32 key, u32 fallback)) {
+GT_FUNCTION(0x08B1D900u, get_uint_by_path, Word, (Game &game, u32 key, u32 fallback)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B1D900_holder> holder = static_cast<u32>(func_08B1DEB4(game, &g_08D68A94, key));
+    const Ptr<Object_08B1D900_holder> holder = static_cast<u32>(find_node_by_path(game, &g_08D68A94, key));
     u32 result = fallback;
     if (holder != 0u) {
         const Ptr<Object_08B1D900_entry> entry = holder->f0;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B1D900u, func_08B1D900, Word, (Game &game, u32 key, u32 fallback
                     result = static_cast<u32>(gt::trunc_word(value));
                     if (kTwoTo31 <= value) result = static_cast<u32>(gt::trunc_word(value - kTwoTo31)) | 0x80000000u;
                 } else if (kind == 5u) {
-                    result = func_08B6F110(game, bits(entry->f8), entry->fC);
+                    result = convert_double_to_uint32(game, bits(entry->f8), entry->fC);
                 } else {
                     result = bits(entry->f8);
                 }
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B1D900u, func_08B1D900, Word, (Game &game, u32 key, u32 fallback
 
 // Constructor: sets the vtable, links the object into the list at 0x08D773E8, stores key a1 and
 // flag a2, and tail-calls 0x08B1E1C0.
-GT_FUNCTION(0x08B1E1E0u, func_08B1E1E0, Word, (Game &game, Ptr<Object_08B1E11C> object, u32 key, u32 flag)) {
+GT_FUNCTION(0x08B1E1E0u, Class_08CD9370_construct, Word, (Game &game, Ptr<Object_08B1E11C> object, u32 key, u32 flag)) {
     object->f0 = methods_08CD9370;
     const Ptr<Object_08B1E1E0_node> node = address_of(object->f4);
     node->f4 = object;
@@ -106,12 +106,12 @@ GT_FUNCTION(0x08B1E1E0u, func_08B1E1E0, Word, (Game &game, Ptr<Object_08B1E11C> 
     g_08D773E8 = node;
     object->f10 = flag;
     object->fC = key;
-    return func_08B1E1C0(game, object);
+    return apply_item_if_enabled(game, object);
 }
 
 // Constructor (same as 08B1E1E0): sets the vtable, links the object into the list at 0x08D773E8,
 // stores key a1 and flag a2, and tail-calls 0x08B1E1C0.
-GT_FUNCTION(0x08B1E334u, func_08B1E334, Void, (Game &game, Ptr<Object_08B1E11C> object, u32 key, u32 flag)) {
+GT_FUNCTION(0x08B1E334u, Class_08CD9370_construct_4, Void, (Game &game, Ptr<Object_08B1E11C> object, u32 key, u32 flag)) {
     object->f0 = methods_08CD9370;
     const Ptr<Object_08B1E1E0_node> node = address_of(object->f4);
     node->f4 = object;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08B1E334u, func_08B1E334, Void, (Game &game, Ptr<Object_08B1E11C> 
     g_08D773E8 = node;
     object->f10 = flag;
     object->fC = key;
-    func_08B1E1C0(game, object);
+    apply_item_if_enabled(game, object);
 }
 
 // Releases the inner object at +8 if nonzero, then tail-calls the vtable slot 4 of the object at +0 (v0 = its vtable); a null object gives v0 = 0.
@@ -141,23 +141,23 @@ GT_FUNCTION(0x08B1E998u, func_08B1E998, Word, (Game &game, Ptr<Object_08B1E998> 
 }
 
 // Under the lock at +8, swaps the pair (a1, a3) at +0/+4 to (a2, t0) if it matches; returns whether it swapped.
-GT_FUNCTION(0x08B1F5DCu, func_08B1F5DC, Word,
+GT_FUNCTION(0x08B1F5DCu, compare_and_swap_pair, Word,
             (Game &game, Ptr<Object_08B1F1C4> self, u32 expected_first, u32 desired_first, u32 expected_second, u32 desired_second)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08B2C2C8> lock = address_of(self->f8);
-    func_08B34D40(game, lock);
+    enter_critical_section(game, lock);
     u32 swapped = 0u;
     if (self->f0 == expected_first && self->f4 == expected_second) {
         self->f0 = desired_first;
         swapped = 1u;
         self->f4 = desired_second;
     }
-    func_08B34D80(game, lock);
+    leave_critical_section(game, lock);
     return swapped;
 }
 
 // Initializes the object at a0: copies two 0x100-byte tables and a 0x20-byte table, zeroes the last, sets fields; returns 5.
-GT_FUNCTION(0x08B201E0u, func_08B201E0, Word, (Game &game, Ptr<Object_08B201E0> self)) {
+GT_FUNCTION(0x08B201E0u, initialize_key_state, Word, (Game &game, Ptr<Object_08B201E0> self)) {
     GT_FRAME(0x10u);
     self->f0 = 0xFFFFFFFFu;
     self->f4 = 0u;
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08B201E0u, func_08B201E0, Word, (Game &game, Ptr<Object_08B201E0> 
 }
 
 // Initializes the object at a0: copies two 0x100-byte tables and a 0x20-byte table, zeroes the last, sets fields; returns 5.
-GT_FUNCTION(0x08B20330u, func_08B20330, Word, (Game &game, Ptr<Object_08B20330> self)) {
+GT_FUNCTION(0x08B20330u, initialize_key_state_2, Word, (Game &game, Ptr<Object_08B20330> self)) {
     GT_FRAME(0x10u);
     self->f0 = 0xFFFFFFFFu;
     self->f4 = 0u;

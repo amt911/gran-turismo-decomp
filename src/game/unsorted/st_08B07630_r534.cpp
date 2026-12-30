@@ -11,7 +11,7 @@ namespace gt::game {
 using namespace structured;
 
 // Product of the two quaternions (four floats each, the scalar last) at `left` and `right`, written to `out`.
-GT_FUNCTION(0x08B4B7B4u, func_08B4B7B4, Void, (Game &game, Ptr<Vector4> out, Ptr<Vector4> left, Ptr<Vector4> right)) {
+GT_FUNCTION(0x08B4B7B4u, multiply_quaternions_preloaded, Void, (Game &game, Ptr<Vector4> out, Ptr<Vector4> left, Ptr<Vector4> right)) {
     const float left_x = left->x, left_y = left->y;
     const float left_z = left->z, left_w = left->w;
     const float right_x = right->x, right_y = right->y;

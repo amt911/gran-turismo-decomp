@@ -163,23 +163,23 @@ void copy_counted_void(Game &game, u32 container, u32 dst_begin, u32 src_begin, 
 
 } // namespace
 
-GT_FUNCTION(0x08BA9498u, func_08BA9498, Void, (Game &game, Ptr<Object_08B8EA8C> container, Ptr<Object_08BA9498_1> dst_begin, Ptr<Object_08BA9498_2> src_begin)) {
+GT_FUNCTION(0x08BA9498u, erase_vector_range, Void, (Game &game, Ptr<Object_08B8EA8C> container, Ptr<Object_08BA9498_1> dst_begin, Ptr<Object_08BA9498_2> src_begin)) {
     copy_counted_void(game, container, dst_begin, src_begin, 0x08BA8F6Cu);
 }
 
-GT_FUNCTION(0x08BDC6ECu, func_08BDC6EC, Word, (Game &game, Ptr<Object_08BDC6EC> container, Ptr<Object_08BDC6EC_1> dst_begin, Ptr<Object_08BDC6EC_2> src_begin)) {
+GT_FUNCTION(0x08BDC6ECu, copy_counted_range, Word, (Game &game, Ptr<Object_08BDC6EC> container, Ptr<Object_08BDC6EC_1> dst_begin, Ptr<Object_08BDC6EC_2> src_begin)) {
     return copy_counted(game, container, dst_begin, src_begin, 0x08BDC0D0u);
 }
 
-GT_FUNCTION(0x08BDE18Cu, func_08BDE18C, Word, (Game &game, u32 first, u32 end, Ptr<Object_08BDE18C_2> out)) {
+GT_FUNCTION(0x08BDE18Cu, relocate_records_2, Word, (Game &game, u32 first, u32 end, Ptr<Object_08BDE18C_2> out)) {
     return relocate_records(game, first, end, out);
 }
 
-GT_FUNCTION(0x08BDE44Cu, func_08BDE44C, Void, (Game &game, Ptr<Object_08BDE44C> first, u32 end, Ptr<Object_08BDE44C_2> out)) {
+GT_FUNCTION(0x08BDE44Cu, relocate_records_3, Void, (Game &game, Ptr<Object_08BDE44C> first, u32 end, Ptr<Object_08BDE44C_2> out)) {
     relocate_records_void(game, first, end, out);
 }
 
-GT_FUNCTION(0x08BDEAD8u, func_08BDEAD8, Word, (Game &game, u32 first, u32 end, u32 out)) {
+GT_FUNCTION(0x08BDEAD8u, relocate_records_4, Word, (Game &game, u32 first, u32 end, u32 out)) {
     return relocate_records(game, first, end, out);
 }
 

@@ -58,26 +58,26 @@ using namespace st_088BD288;
 // Speed factor from f12 = a and f13 = b (a <= b leaves f0 untouched): `holder` (+0x12 direction, +0x1C, +0x28), `params`
 // (table object, +4 entries, +8/+0xC pair), `geometry` (+0x44/+0x48) and `density_record` (+4/+0x1A8) feed the 0x0894268C
 // lookups, 0x089468C0 scaling, 0x088DF13C, 0x088BB4B8 blend, 0x08B49CC8 wrap and the geometry term. `extra` goes to 0x088BB4B8.
-GT_FUNCTION(0x088BD288u, func_088BD288, Float,
+GT_FUNCTION(0x088BD288u, compute_braking_distance, Float,
             (Game &game, Ptr<Object_088BD288> holder, Ptr<Object_088BC9A8> params, Ptr<Object_088BB664_1> geometry, Ptr<Object_088BB4B8_1> density_record, u32 extra, float a, float b)) {
     GT_FRAME(0x40u);
     if (a <= b) {
         return 0.0f;
     }
     const s32 index = holder->f12;
-    const Ptr<Object_088BD288_table> table = func_0894268C(game, params->f0, 0u, static_cast<u32>(index));
+    const Ptr<Object_088BD288_table> table = get_slot_by_row_and_column(game, params->f0, 0u, static_cast<u32>(index));
     const Ptr<CarRecord> object = params->f0;
     const float scaled = psp_mul(object->f13CC, 0.5f) / object->f270.fB8[0u];
     float total = table->f8[index];
-    const Ptr<Object_088BD288_owner> owner = func_0894268C(game, object, 0u, static_cast<u32>(index));
-    const float factor0 = func_089468C0(game, address_of(owner->f224), scaled);
+    const Ptr<Object_088BD288_owner> owner = get_slot_by_row_and_column(game, object, 0u, static_cast<u32>(index));
+    const float factor0 = evaluate_curve_by_bisection(game, address_of(owner->f224), scaled);
     total = psp_mul(total, factor0);
-    const Ptr<Object_088BD288_entry> entry = func_0894268C(game, params->f0, 0u, static_cast<u32>(index));
+    const Ptr<Object_088BD288_entry> entry = get_slot_by_row_and_column(game, params->f0, 0u, static_cast<u32>(index));
     total = psp_mul(total, entry->f16C);
     const Ptr<CarRecord> table_owner = params->f0;
     total = psp_mul(total, table_owner->f137C[0u]);
     total = psp_mul(total, table_owner->f1350[0u]);
-    const Ptr<Object_088BD288_object2> object2 = func_088DF13C(game, params->f8, params->fC);
+    const Ptr<Object_088BD288_object2> object2 = get_entry_data(game, params->f8, params->fC);
     float factor = total;
     if (object2->f54 == 0u) {
         const Ptr<Object_088BC31C_scale_object> elements = params->f4;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x088BD288u, func_088BD288, Float,
     }
     if (0.0f < over) {
         const float rest = 1.0f - over;
-        const float push = func_088BB4B8(game, static_cast<u32>(index), density_record, extra, a);
+        const float push = get_curve_factor(game, static_cast<u32>(index), density_record, extra, a);
         float combined = rest + psp_mul(over, push);
         if (combined < float_of(0x3DCCCCCDu)) combined = float_of(0x3DCCCCCDu);
         factor = psp_mul(factor, combined);
@@ -125,25 +125,25 @@ GT_FUNCTION(0x088BD288u, func_088BD288, Float,
     speed = speed + speed;
     const float divisor = 1.0f / speed;
     if (ceiling < divisor) ceiling = divisor;
-    const float wrap = func_08B49CC8(game, holder->f1C);
+    const float wrap = compute_cosine(game, holder->f1C);
     return psp_mul(psp_mul(ceiling, 1.0f - wrap), psp_mul(a + b, a - b)) + 0.0f;
 }
 
 // Returns 0 when word(a0 + 0xC0) < word(a0 + 0x64) (signed); else the integer at a0 + 0xB8 converted to float times the result of
 // 0x088CF8B0(a0), truncated toward zero.
-GT_FUNCTION(0x088CF978u, func_088CF978, Word, (Game &game, Ptr<Object_088CEA34> self)) {
+GT_FUNCTION(0x088CF978u, compute_amount_above_threshold, Word, (Game &game, Ptr<Object_088CEA34> self)) {
     GT_FRAME(0x20u);
     if (signed_of(self->fC0) < signed_of(self->f64)) {
         return 0u;
     }
     const float scale = static_cast<float>(signed_of(self->fB8));
-    const float value = func_088CF8B0(game, self);
+    const float value = interpolate_value_by_index(game, self);
     return static_cast<u32>(gt::trunc_word(scale * value));
 }
 
 // (holder, source): copies 0x60 bytes, then (after re-reading *holder) 0x20 bytes and two bytes from source to *holder,
 // then (after re-reading *holder) 0x90 bytes and four bytes; v0 = source + 0x088D47EC().
-GT_FUNCTION(0x088D5588u, func_088D5588, Void, (Game &game, Ptr<Object_088D5588> holder, Ptr<Object_088D5588_1> source)) {
+GT_FUNCTION(0x088D5588u, unpack_from_buffer, Void, (Game &game, Ptr<Object_088D5588> holder, Ptr<Object_088D5588_1> source)) {
     GT_FRAME(0x10u);
     copy_blocks_r479(game, holder->f0, source, 0x60u);
     Ptr<Object_088D5588_destination> destination = holder->f0;
@@ -162,16 +162,16 @@ GT_FUNCTION(0x088D5588u, func_088D5588, Void, (Game &game, Ptr<Object_088D5588> 
 
 // (object, a1, a2, a3): 0x089624FC(object + 0x6A4, a1, a2, a3); when it answers non-zero: 0x088D5ED0(object + 4, 0, a2, a3),
 // stores a2 at +0x6C0 and a3 at +0x6C4, 0x088FE2B4(word(object + 0x14)), 0x08B28C74(object + 0x6CC); v0 = 1 then, else 0.
-GT_FUNCTION(0x088D80D4u, func_088D80D4, Void, (Game &game, Ptr<Object_088D80D4> object, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x088D80D4u, set_course_and_signal, Void, (Game &game, Ptr<Object_088D80D4> object, u32 first, u32 second, u32 third)) {
     GT_FRAME(0x10u);
-    const u32 answer = func_089624FC(game, address_of(object->f6A4));
+    const u32 answer = has_first_or_third_word(game, address_of(object->f6A4));
     if (answer != 0u) {
-        func_088D5ED0(game, address_of(object->f4), 0u, second, third, 0u);
+        set_course_code(game, address_of(object->f4), 0u, second, third, 0u);
         const u32 field_14 = object->f14;
         object->f6C0 = second;
         object->f6C4 = third;
-        func_088FE2B4(game, field_14);
-        func_08B28C74(game, address_of(object->f6CC));
+        refresh_value_and_clear_flag(game, field_14);
+        signal_waiter_locked(game, address_of(object->f6CC));
     }
 }
 

@@ -12,7 +12,7 @@ using namespace structured;
 
 // Scales object's rectangle by (f12, f13) and writes it back, then scales and rounds the four integers 0x08966B20 reports
 // and hands them to 0x089668D8.
-GT_FUNCTION(0x0896ABF4u, func_0896ABF4, Word, (Game &game, Ptr<Object_08808D54> object, float scale_x, float scale_y)) {
+GT_FUNCTION(0x0896ABF4u, mWidget_scale_bounds_and_padding, Word, (Game &game, Ptr<Object_08808D54> object, float scale_x, float scale_y)) {
     GT_FRAME(0x50u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -27,7 +27,7 @@ GT_FUNCTION(0x0896ABF4u, func_0896ABF4, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(float, local_28, 0x28u);
     GT_LOCAL(float, local_2C, 0x2Cu);
     func_0896A178(game, object, 0u);
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), &local_0, &local_4, &local_8, &local_C);
+    get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), &local_0, &local_4, &local_8, &local_C);
     const float x = psp_mul(local_0, scale_x);
     const float y = psp_mul(local_4, scale_y);
     const float width = psp_mul(scale_x, local_8);
@@ -40,9 +40,9 @@ GT_FUNCTION(0x0896ABF4u, func_0896ABF4, Word, (Game &game, Ptr<Object_08808D54> 
     local_4 = y;
     local_8 = width;
     local_C = height;
-    func_0896A9C4(game, object, &local_2C, &local_28, &local_24, &local_20);
-    func_0896A4E0(game, object);
-    func_08966B20(game, object, &local_10, &local_14, &local_18, &local_1C);
+    set_bounds_2(game, object, &local_2C, &local_28, &local_24, &local_20);
+    reapply_current_size(game, object);
+    get_padding(game, object, &local_10, &local_14, &local_18, &local_1C);
     const float first = static_cast<float>(s32_at(game, address_of(local_10)));
     const float second = static_cast<float>(s32_at(game, address_of(local_14)));
     const float third = static_cast<float>(s32_at(game, address_of(local_18)));
@@ -55,7 +55,7 @@ GT_FUNCTION(0x0896ABF4u, func_0896ABF4, Word, (Game &game, Ptr<Object_08808D54> 
     local_1C = fourth_scaled;
     local_10 = first_scaled;
     local_18 = third_scaled;
-    return func_089668D8(game, object, first_scaled, second_scaled, third_scaled, fourth_scaled);
+    return set_padding(game, object, first_scaled, second_scaled, third_scaled, fourth_scaled);
 }
 
 } // namespace gt::game

@@ -38,7 +38,7 @@ void release(Game &game, u32 block) {
 
 } // namespace
 
-GT_FUNCTION(0x08BA9DB8u, func_08BA9DB8, Void, (Game &game, Ptr<Object_08BA9710> vector, Ptr<Object_08BA8D90_1> position, u32 count, Ptr<Object_08BA9108_2> value)) {
+GT_FUNCTION(0x08BA9DB8u, insert_n_shared_pairs_2, Void, (Game &game, Ptr<Object_08BA9710> vector, Ptr<Object_08BA8D90_1> position, u32 count, Ptr<Object_08BA9108_2> value)) {
     GT_FRAME(0x60u);
     put(game, frame.at(0x20u), count);
     if (count == 0u) return;

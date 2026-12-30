@@ -32,7 +32,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
     put(game, at(0x50u), separator);
     put8(game, at(0x24u), source_flag);
 
-    const u32 sentry = func_08B64C80(game, out + 0x6Cu);
+    const u32 sentry = get_entry_for_locale_id(game, out + 0x6Cu);
     put(game, at(0x48u), sentry);
     const u32 index = LocaleId_index_of(game, &g_08D77494);
     const u32 out_for_slots = word(game, at(0x4Cu));
@@ -57,8 +57,8 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
         put(game, created + 0x30u, 0u);
         put(game, created + 0x34u, 0u);
         put8(game, created + 0x43u, 0u);
-        (void)func_08C614E4(game, created, out + 0x6Cu);
-        func_08B5C2F8(game, word(game, out + 0x6Cu), created, index);
+        (void)fill_from_locale(game, created, out + 0x6Cu);
+        install_slot_entry(game, word(game, out + 0x6Cu), created, index);
         entry = word(game, slots);
     }
     put(game, at(0x44u), entry + 0x38u);
@@ -108,7 +108,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
     }
     put(game, at(8u), table_08D774A4);
     const u32 twice = count << 1u;
-    (void)func_08C75840(game, at(8u), twice);
+    (void)reserve_string_capacity_2(game, at(8u), twice);
     u32 limit = word(game, entry + 0x2Cu);
     s32 remaining = static_cast<s32>(count) - static_cast<s32>(limit);
     const u32 filter = remaining > 0 ? word(game, entry + 0xCu) : 0u;
@@ -117,13 +117,13 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
         if (remaining > 0) {
             if (static_cast<s32>(limit) < 0) remaining = static_cast<s32>(count);
             if (filter == 0u) {
-                (void)func_08C74DD8(game, at(8u), cursor, static_cast<u32>(remaining));
+                (void)assign_characters(game, at(8u), cursor, static_cast<u32>(remaining));
             } else {
                 const u32 temporary = temporary_frame.at(0u);
-                const u32 written = func_08C5942C(game, temporary, static_cast<u32>(s8_at(game, entry + 0x12u)),
+                const u32 written = insert_digit_separators(game, temporary, static_cast<u32>(s8_at(game, entry + 0x12u)),
                                                   word(game, entry + 8u), filter, cursor,
                                                   cursor + static_cast<u32>(remaining));
-                (void)func_08C74DD8(game, at(8u), temporary, written - temporary);
+                (void)assign_characters(game, at(8u), temporary, written - temporary);
             }
             limit = word(game, entry + 0x2Cu);
         }
@@ -133,7 +133,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
             u32 buffer = word(game, at(8u));
             const u32 needed = word(game, buffer - 0xCu) + 1u;
             if (word(game, buffer - 8u) < needed || static_cast<s32>(word(game, buffer - 4u)) > 0)
-                (void)func_08C75840(game, at(8u), needed);
+                (void)reserve_string_capacity_2(game, at(8u), needed);
             buffer = word(game, at(8u));
             put8(game, buffer + word(game, buffer - 0xCu), word(game, at(0x34u)));
             put(game, buffer - 4u, 0u);
@@ -160,7 +160,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
     u32 total = width_now + buffer1_length;
     if ((out_flags & 0x200u) != 0u) total += word(game, entry + 0x18u);
     put(game, at(0xCu), table_08D774A4);
-    (void)func_08C75840(game, at(0xCu), total << 1u);
+    (void)reserve_string_capacity_2(game, at(0xCu), total << 1u);
     const u32 out_after = word(game, at(0x4Cu));
     const u32 flags_after = word(game, at(0x30u));
     const u32 target = word(game, out_after + 8u);
@@ -173,7 +173,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
         u32 buffer = word(game, at(0xCu));
         const u32 needed = word(game, buffer - 0xCu) + 1u;
         if (word(game, buffer - 8u) < needed || static_cast<s32>(word(game, buffer - 4u)) > 0)
-            (void)func_08C75840(game, at(0xCu), needed);
+            (void)reserve_string_capacity_2(game, at(0xCu), needed);
         buffer = word(game, at(0xCu));
         put8(game, buffer + word(game, buffer - 0xCu), byte);
         put(game, buffer - 4u, 0u);
@@ -248,7 +248,7 @@ u64 format_value(Game &game, u32 source, u32 out, u32 separator_arg, u32 cursor_
 } // namespace
 
 // Formats the source value into the output object with the fixed formatter and returns the source word and flag.
-GT_FUNCTION(0x08C65724u, func_08C65724, DoubleWord, (Game &game, Ptr<Object_08C593D8>, Ptr<Object_08C65724_1> source, Ptr<Object_08C6500C_2> out, u32 separator,
+GT_FUNCTION(0x08C65724u, format_money_value, DoubleWord, (Game &game, Ptr<Object_08C593D8>, Ptr<Object_08C65724_1> source, Ptr<Object_08C6500C_2> out, u32 separator,
                                                       Ptr<Object_08C6500C_4> cursor_source)) {
     return format_value(game, source, out, separator, cursor_source);
 }

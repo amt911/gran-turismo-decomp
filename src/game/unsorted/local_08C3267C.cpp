@@ -45,7 +45,7 @@ u32 tree_insert(Game &game, u32 tree, u32 holder, u32 find, u32 insert, KeyKind 
 
 } // namespace
 
-GT_FUNCTION(0x08C3267Cu, func_08C3267C, Word, (Game &game, Ptr<Object_08C31404>, u32 tree, Ptr<Object_08C3267C_2> holder)) {
+GT_FUNCTION(0x08C3267Cu, Class_08CD5408_insert_s16_key, Word, (Game &game, Ptr<Object_08C31404>, u32 tree, Ptr<Object_08C3267C_2> holder)) {
     return tree_insert(game, tree, holder, 0x08C31B5Cu, 0x08C31550u, KeyKind::SignedHalf);
 }
 

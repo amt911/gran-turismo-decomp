@@ -34,20 +34,20 @@ GT_FUNCTION(0x08A1F174u, MAX_LAPTIME1000_DeleteTextureSet, Void, (Game &game, u3
     const u32 type = hMap_the_class(game);
     if (gt_game_isInstanceOf(game, value, type) == 0u) return;
     func_08A6BA34(game, address_of(record), args);
-    if (func_08A6BE64(game, &record, text_08CAA624) == 0u) {
+    if (call_method_with_name(game, &record, text_08CAA624) == 0u) {
         gt_core_holder_destroy(game, pointer_cast<u32>(&record));
         return;
     }
-    if (func_08A6BE64(game, &record, text_08CAA62C) != 0u) {
+    if (call_method_with_name(game, &record, text_08CAA62C) != 0u) {
         Holder_copy_2(game, address_of(first_holder), &g_08CF6ED8);
-        const Ptr<Object_08A1F174_first_source> first_source = func_08A6BBE8(game, pointer_cast<u32>(&record), text_08CAA62C);
+        const Ptr<Object_08A1F174_first_source> first_source = get_or_insert_value_by_text(game, pointer_cast<u32>(&record), text_08CAA62C);
         if (address_of(first_holder) != first_source) gt_core_holder_reset(game, &first_holder, first_source->f0);
         const u32 first = first_holder.f0;
         if (first == 0u) gt_core_null_object_check(game);
         const u32 first_result = call_virtual(game, first, 0xDCu, {first, 0u}).v0;
         if (first_result != 0u) render::give_video_memory(game, first_result);
         Holder_copy_2(game, address_of(second_holder), &g_08CF6ED8);
-        const Ptr<Object_08A1F174_second_source> second_source = func_08A6BBE8(game, pointer_cast<u32>(&record), text_08CAA624);
+        const Ptr<Object_08A1F174_second_source> second_source = get_or_insert_value_by_text(game, pointer_cast<u32>(&record), text_08CAA624);
         if (address_of(second_holder) != second_source) gt_core_holder_reset(game, &second_holder, second_source->f0);
         const u32 second = second_holder.f0;
         if (second == 0u) gt_core_null_object_check(game);

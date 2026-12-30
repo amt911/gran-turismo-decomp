@@ -43,7 +43,7 @@ GT_FUNCTION(0x0882C07Cu, MOrganizer_getPilotInVehicle, Void, (Game &game, u32, u
             if (object2 == 0u) gt_core_null_object_check(game);
             second = call_pointer(game, object2->f0->f30, {object2}).v0;
         }
-        func_088D6928(game, value, first, second);
+        set_getting_pilot_flag(game, value, first, second);
     }
 }
 
@@ -152,7 +152,7 @@ GT_FUNCTION(0x0882E98Cu, MOrganizer_getCamearType, Word, (Game &game, u32 target
     const Ptr<Object_0885E710> inner = func_088294D0(game, handle);
     gt_core_holder_destroy(game, temporary);
     const Ptr<Object_0888E77C_2> first = func_0885E710(game, inner);
-    const u32 second = func_08917918(game, first);
+    const u32 second = get_second_element_value(game, first);
     adhoc_new_integer_object(game, frame.at(0u), second);
     {
         u32 temporary = frame.at(0u);
@@ -171,7 +171,7 @@ GT_FUNCTION(0x0882EA2Cu, MOrganizer_getOverRideMipMapLv, Word, (Game &game, u32 
 
 // MOrganizer_getVehicleTripKm(target, key, count, args): nothing when count < 0. With i = args->+0's virtual slot 0x3C and r the record
 // func_088294D0(w) of the value object mOrganizer_holder_from(temp, key) fills (destroyed after; gt_core_null_object_check(0x08C9A2F8) for a
-// zero word), o = func_088DCD28(func_0885EDF8(r), i): f = -1.0 when o is 0, else o's virtual slot 0x28(o, count >= 2 ?
+// zero word), o = get_entry_vehicle(func_0885EDF8(r), i): f = -1.0 when o is 0, else o's virtual slot 0x28(o, count >= 2 ?
 // args->+4's slot 0x3C : -1) (gt_core_null_object_check(0x08C9A2B4) first for a null argument object); adhoc_new_float_object(temp; f12 = f)
 // builds a value object that goes to target.
 GT_FUNCTION(0x0882F04Cu, MOrganizer_getVehicleTripKm, Void, (Game &game, u32 target, u32 key, u32 count, Ptr<Object_0882F04C_3> args)) {
@@ -190,7 +190,7 @@ GT_FUNCTION(0x0882F04Cu, MOrganizer_getVehicleTripKm, Void, (Game &game, u32 tar
     const Ptr<Object_0881B068> record = func_088294D0(game, value);
     gt_core_holder_destroy(game, &source);
     const Ptr<Object_08865F04_2> owner = func_0885EDF8(game, record);
-    const u32 object = func_088DCD28(game, owner, index);
+    const u32 object = get_entry_vehicle(game, owner, index);
     float result = -1.0f;
     if (object != 0u) {
         const u32 argument = signed_of(count) < 2 ? 0xFFFFFFFFu : slot(args + 4u);
@@ -268,7 +268,7 @@ GT_FUNCTION(0x0882F7A0u, MOrganizer_startSession, Void, (Game &game, u32 out, u3
         handle = func_08846E50(game, scratch);
         made = 1;
     }
-    const u32 result = func_08861CB0(game, value, handle, flag1, flag2, flag3, 0u);
+    const u32 result = start_session(game, value, handle, flag1, flag2, flag3, 0u);
     GT_LOCAL(u32, holder, 4u);
     adhoc_new_bool_object(game, address_of(holder), result);
     if (out != address_of(holder)) gt_core_holder_reset(game, out, holder);

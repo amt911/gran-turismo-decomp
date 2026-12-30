@@ -49,7 +49,7 @@ static void advance_r2208(Game &game, u32 buffer) {
 
 // Matches the stream iterators at a1 (begin) and a2 (end) against the name strings at t0 (t1 of them), writes the index of
 // the one that fits to *a3 (else raises bit 2 of *t3), and returns the updated begin iterator {buffer, cached char}.
-GT_FUNCTION(0x08C5C4B4u, func_08C5C4B4, DoubleWord, (Game &game, u32, Ptr<Object_08C5C4B4_1> begin, Ptr<Object_08C5C4B4_2> end, u32 result, u32 names, u32 count, Ptr<Object_08C5C4B4_6> locale, Ptr<Object_08C5C4B4_7> errors)) {
+GT_FUNCTION(0x08C5C4B4u, match_input_name, DoubleWord, (Game &game, u32, Ptr<Object_08C5C4B4_1> begin, Ptr<Object_08C5C4B4_2> end, u32 result, u32 names, u32 count, Ptr<Object_08C5C4B4_6> locale, Ptr<Object_08C5C4B4_7> errors)) {
     constexpr u32 kEnd = 0xFFFFFFFFu;
     VariableFrame frame(game, 0x80u);
     const auto rd = [&](u32 offset) { return word(game, frame.at(offset)); };
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08C5C4B4u, func_08C5C4B4, DoubleWord, (Game &game, u32, Ptr<Object
     u32 cached = begin->f4;
     u32 end_buffer = end->f0;
     u32 end_cached = end->f4;
-    const u32 facet = func_08B64C80(game, address_of(locale->f6C));
+    const u32 facet = get_entry_for_locale_id(game, address_of(locale->f6C));
     wr(0x20u, facet);
     // Indices of the candidates still possible, in a block of run-time size below the frame.
     const u32 candidates = frame.alloca_bytes(count * 4u, 0x1Eu, 4u);

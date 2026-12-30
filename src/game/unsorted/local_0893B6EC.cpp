@@ -26,7 +26,7 @@ using namespace structured;
 // Raises the level kept at state + 0x740 (state = word at owner + 8): owner, mode, byte stored with it, input.
 // Mode -1 does nothing. Modes 0 / 1 give input / 10000, mode 2 gives |input / 50| (at least 0.2), others 0.
 // The clamp keeps the level in [0, 1] (below 0.2 it becomes 0); in mode 0 the owner's first word through 0x0894D050 halves it.
-GT_FUNCTION(0x0893B6ECu, func_0893B6EC, Void, (Game &game, Ptr<Car> owner, u32 mode, u32 stored_byte, float input)) {
+GT_FUNCTION(0x0893B6ECu, raise_stored_level, Void, (Game &game, Ptr<Car> owner, u32 mode, u32 stored_byte, float input)) {
     GT_FRAME(0x20u);
     const Ptr<CarState> state = owner->state;
     if (mode == 0xFFFFFFFFu) return;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x0893B6ECu, func_0893B6EC, Void, (Game &game, Ptr<Car> owner, u32 m
     if (clamp) {
         if (float_of(0x3F800000u) < level) level = float_of(0x3F800000u);
         else if (level < float_of(0x3E4CCCCDu)) level = 0.0f;
-        if (mode == 0u && func_0894D050(game, owner->world) != 0u) level = psp_mul(level, 0.5f);
+        if (mode == 0u && get_mode_code(game, owner->world) != 0u) level = psp_mul(level, 0.5f);
     }
     if (state->f740 < level) {
         state->f749 = stored_byte;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x0893B6ECu, func_0893B6EC, Void, (Game &game, Ptr<Car> owner, u32 m
 
 // Unpacks the byte settings at 0x08CDE508 + 0x1C5..0x1D7 into the record at 0x08CF35A0: plain values as words,
 // percentages as fractions of 1, and four bytes scaled by the float 0x3E8E38E4.
-GT_FUNCTION(0x0895B454u, func_0895B454, Void, (Game &game)) {
+GT_FUNCTION(0x0895B454u, unpack_feedback_settings, Void, (Game &game)) {
     constexpr Ptr<u8> source = pointer_cast<u8>(&g_08CDE508);
     constexpr Ptr<Object_0895B454_target> target = &g_08CF35A0;
     const auto byte = [&](u32 offset) { return u32(source[offset]); };
@@ -87,7 +87,7 @@ GT_FUNCTION(0x0895B454u, func_0895B454, Void, (Game &game)) {
 
 // Builds a list from the text at 0x08CAE358 and the 12 name / integer entries at 0x08CDEF40, then hands it to the
 // object held by `holder`. Returns what the last holder destroy leaves.
-GT_FUNCTION(0x08A4646Cu, func_08A4646C, Word, (Game &game, Ptr<Object_08A4646C> holder)) {
+GT_FUNCTION(0x08A4646Cu, define_constant_table, Word, (Game &game, Ptr<Object_08A4646C> holder)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -105,12 +105,12 @@ GT_FUNCTION(0x08A4646Cu, func_08A4646C, Word, (Game &game, Ptr<Object_08A4646C> 
         const u32 name = entry->f0;
         const u32 value = entry->f4;
         adhoc_new_integer_object(game, address_of(local_8), value);
-        func_08B86E98(game, list, name, &local_8);
+        call_named_method_with_argument(game, list, name, &local_8);
         gt_core_holder_destroy(game, &local_8);
     }
     const Ptr<Object_08808D54> member = holder->f0;
     if (member == 0u) gt_core_null_object_check(game);
-    func_08A7CE50(game, member, pointer_cast<Object_08A7CE50_1>(&local_C));
+    define_holder_by_name(game, member, pointer_cast<Object_08A7CE50_1>(&local_C));
     return gt_core_holder_destroy(game, &local_C);
 }
 

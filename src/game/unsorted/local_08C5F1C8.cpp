@@ -28,7 +28,7 @@ u64 write_field(Game &game, u32 format, u32 sink, u32 target_element, u32 buffer
         put8(game, format + 2u, 0u);
         put8(game, format + 1u, new_letter);
     }
-    func_08B61010(game, target_element, buffer, 0x80u, format, word(game, format + 0x114u));
+    format_time_in_locale(game, target_element, buffer, 0x80u, format, word(game, format + 0x114u));
     const u32 length = gt_libc_strlen(game, buffer);
     u32 failed = word(game, format + 0x110u);
     if (failed == 0u) {
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08C5F1C8u, TimePut_do_put, DoubleWord, (Game &game, u32, Ptr<Objec
     put(game, format + 0x118u, static_cast<u32>(static_cast<s8>(letter)));
     put(game, format + 0x11Cu, static_cast<u32>(static_cast<s8>(modifier)));
     put(game, format + 0x110u, failed_before);
-    const Ptr<Object_08C5F1C8_facet> facet = func_08B64C80(game, address_of(holder->f6C));
+    const Ptr<Object_08C5F1C8_facet> facet = get_entry_for_locale_id(game, address_of(holder->f6C));
     const u32 index = LocaleId_index_of(game, &g_08D77478);
     const Ptr<Object_08C5F1C8_container> container = pointer_cast<Object_08C5F1C8_container>(holder->f6C.f0);
     const u32 count = container->f8;

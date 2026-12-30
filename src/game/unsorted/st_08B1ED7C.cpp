@@ -15,7 +15,7 @@ using namespace structured;
 
 // Seeds the 624-word Mersenne Twister state at a0 with seed a1, stores the seed at +0x9C4 and 624 at +0x9C0, and
 // returns the last state word computed.
-GT_FUNCTION(0x08B1ED7Cu, func_08B1ED7C, Word, (Game &game, Ptr<Object_08B1ED7C> state, u32 seed)) {
+GT_FUNCTION(0x08B1ED7Cu, seed_mersenne_twister, Word, (Game &game, Ptr<Object_08B1ED7C> state, u32 seed)) {
     state->f0[0u] = seed;
     state->f9C4 = seed;
     state->f9C0 = 1u;
@@ -32,17 +32,17 @@ GT_FUNCTION(0x08B1ED7Cu, func_08B1ED7C, Word, (Game &game, Ptr<Object_08B1ED7C> 
 // When the flag byte at 0x08D6916C is set, runs the per-object cleanup (0x08B324CC, 0x08B322A0) and
 // unregisters the three entries 0x08D690FC, 0x08D69110 and 0x08D69124 through 0x08B2EE2C.
 // The last call is a tail call; the `lui` that builds the flag address leaves 0x08D70000 in v0 when it is clear.
-GT_FUNCTION(0x08B3252Cu, func_08B3252C, Word, (Game &game, Ptr<Object_08B31950> self)) {
+GT_FUNCTION(0x08B3252Cu, Class_08CDA730_shut_down_network, Word, (Game &game, Ptr<Object_08B31950> self)) {
     const u32 enabled = g_08D6916C;
     {
         GT_FRAME(0x10u);
         if (enabled == 0u) return 0x08D70000u;
-        func_08B324CC(game, self);
-        func_08B322A0(game);
-        func_08B2EE2C(game, &g_08D690FC);
-        func_08B2EE2C(game, &g_08D69110);
+        terminate_by_network_state(game, self);
+        terminate_network(game);
+        unload_module_2(game, &g_08D690FC);
+        unload_module_2(game, &g_08D69110);
     }
-    return func_08B2EE2C(game, &g_08D69124);
+    return unload_module_2(game, &g_08D69124);
 }
 
 } // namespace gt::game

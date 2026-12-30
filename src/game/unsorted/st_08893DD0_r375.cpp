@@ -27,18 +27,18 @@ using namespace structured;
 
 // Looks up the five keys (5, 6, 4, 1, 2) in the table at *(this + 0x18) with 0x089445D8, stores each present value
 // (0x089444F8) in a stack array of -1s, and passes it to 0x088A6628(this + 8, array).
-GT_FUNCTION(0x088A40B0u, func_088A40B0, Void, (Game &game, Ptr<Object_088A40B0> self)) {
+GT_FUNCTION(0x088A40B0u, gather_allowed_action_values, Void, (Game &game, Ptr<Object_088A40B0> self)) {
     GT_FRAME(0x30u);
     const u32 values = frame.at(0u);
     for (u32 offset = 0u; offset <= 0x10u; offset += 4u) put(game, values + offset, 0xFFFFFFFFu);
     const u32 keys[5] = {5u, 6u, 4u, 1u, 2u};
     for (unsigned index = 0; index < 5u; ++index) {
-        if (func_089445D8(game, self->f18, keys[index]) == 1u) {
-            const u32 value = func_089444F8(game, self->f18, keys[index], 0u, 0u);
+        if (is_action_allowed(game, self->f18, keys[index]) == 1u) {
+            const u32 value = get_balance_and_limits(game, self->f18, keys[index], 0u, 0u);
             put(game, values + 4u * index, value);
         }
     }
-    func_088A6628(game, self + 8u, values);
+    set_selected_block_values(game, self + 8u, values);
 }
 
 } // namespace gt::game
@@ -50,7 +50,7 @@ using namespace st_08893DD0_r375;
 
 // Copies the record at *holder (a 32-byte header holding the row count at +4 and the rows at +8) to out, and returns the
 // address after the copied rows. holder is the holder object, out the destination buffer.
-GT_FUNCTION(0x08893DD0u, func_08893DD0, Word, (Game &game, Ptr<Object_08893DD0> holder, Ptr<Object_08893DD0_1> out)) {
+GT_FUNCTION(0x08893DD0u, write_array_to_buffer, Word, (Game &game, Ptr<Object_08893DD0> holder, Ptr<Object_08893DD0_1> out)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08893DD0_result> rows = address_of(out->f4);
     out->f0 = holder->f0->f4;
@@ -62,9 +62,9 @@ GT_FUNCTION(0x08893DD0u, func_08893DD0, Word, (Game &game, Ptr<Object_08893DD0> 
 
 // Calls 0x08896D94(object+8), copies the 0xB8 bytes at a1 into the block word(object) points at (in chunks, each read whole
 // before it is written) and returns a1 + 0xC0.
-GT_FUNCTION(0x088972BCu, func_088972BC, Word, (Game &game, Ptr<Object_08866510_4> object, u32 source)) {
+GT_FUNCTION(0x088972BCu, load_from_buffer, Word, (Game &game, Ptr<Object_08866510_4> object, u32 source)) {
     GT_FRAME(0x10u);
-    func_08896D94(game, address_of(object->f8));
+    set_default_codes(game, address_of(object->f8));
     const Ptr<Object_088972BC_block> block = object->f0;
     u32 offset = 0u;
     for (; offset < 0x80u; offset += 0x10u) {
@@ -109,9 +109,9 @@ GT_FUNCTION(0x088A76F8u, func_088A76F8, Word, (Game &game, Ptr<Object_088A76F8> 
     }
     for (u32 index = 0u; index < 3u; ++index) {
         const u32 offset = 0x38u + index * 0x180u;
-        if ((result = func_08932494(game, left + offset, right + offset)) == 0u) return result;
+        if ((result = is_record_equal(game, left + offset, right + offset)) == 0u) return result;
     }
-    if ((result = func_0895832C(game, address_of(left->fC), address_of(right->fC))) == 0u) return result;
+    if ((result = are_blocks_equal(game, address_of(left->fC), address_of(right->fC))) == 0u) return result;
     for (u32 offset = 0x2Cu; offset <= 0x2Fu; ++offset) {
         if (left->f0[offset] != right->f0[offset]) return 0u;
     }
@@ -129,9 +129,9 @@ GT_FUNCTION(0x088A76F8u, func_088A76F8, Word, (Game &game, Ptr<Object_088A76F8> 
 }
 
 // Asks the object at +0xC of self (0x089559D0, zero float argument, a1 passed on), or answers 0.0 without one.
-GT_FUNCTION(0x088A8F08u, func_088A8F08, Float, (Game &game, Ptr<Object_08899D84> self)) {
+GT_FUNCTION(0x088A8F08u, Class_08CC2CB8_get_fourth_progress_value, Float, (Game &game, Ptr<Object_08899D84> self)) {
     const Ptr<Car> object = self->fC;
-    if (object != 0u) return func_089559D0(game, object, 0.0f);
+    if (object != 0u) return blend_fourth_progress_value(game, object, 0.0f);
     return 0.0f;
 }
 

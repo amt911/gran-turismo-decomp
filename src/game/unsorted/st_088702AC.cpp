@@ -54,7 +54,7 @@ using namespace st_088702AC;
 
 // With flag (a1) zero, calls virtual slot 0x2C of the child at self[0xC][0x80] and clears it; with a non-null `object`
 // (a2), stores the result of its virtual slot 0x18 into that slot, sets the child up and tail-calls its virtual slot 0x28.
-GT_FUNCTION(0x088702ACu, func_088702AC, Void, (Game &game, Ptr<Object_08870210> self, u32 flag, u32 object)) {
+GT_FUNCTION(0x088702ACu, Class_08CBF948_replace_child, Void, (Game &game, Ptr<Object_08870210> self, u32 flag, u32 object)) {
     Ptr<Object_08870218_child> last_child = 0u;
     {
         GT_FRAME(0x10u);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x088702ACu, func_088702AC, Void, (Game &game, Ptr<Object_08870210> 
         if (child == 0u) return;
         const Ptr<Object_088702AC_table> table = child->f0;
         const u32 attach = table->f8;
-        const u32 service = func_0887BD94(game, 0xDu);
+        const u32 service = get_offset_table_value(game, 0xDu);
         call_address(game, attach, {child, service});
         const Ptr<Object_08870218_child> attached = self->fC->f80;
         call_virtual(game, attached, 0x14u, {attached, self});
@@ -91,7 +91,7 @@ GT_FUNCTION(0x088702ACu, func_088702AC, Void, (Game &game, Ptr<Object_08870210> 
 // Sets the name (`handle`, a1) and the byte (byte_word) of the record at object[0xC], rebuilds it (0x08B4E648) and applies the
 // 3 floats at `rotation` (t0) and the 3 floats copied to record+0x70 from `position` (a3). With a null handle it copies
 // the name at record+0x88 into a temporary and releases it.
-GT_FUNCTION(0x088708E8u, func_088708E8, Void, (Game &game, Ptr<Object_0886AAA4_1> object, Ptr<u8> handle, u32 byte_word, Ptr<Vector3> position, Ptr<Vector3> rotation)) {
+GT_FUNCTION(0x088708E8u, set_name_and_transform, Void, (Game &game, Ptr<Object_0886AAA4_1> object, Ptr<u8> handle, u32 byte_word, Ptr<Vector3> position, Ptr<Vector3> rotation)) {
     const u32 byte = byte_word & 0xFFu;
     GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame,
@@ -100,13 +100,13 @@ GT_FUNCTION(0x088708E8u, func_088708E8, Void, (Game &game, Ptr<Object_0886AAA4_1
     if (handle != 0u) {
         const Ptr<Object_088737EC> record = pointer_cast<Object_088737EC>(object->fC);
         const u32 length = gt_libc_strlen(game, handle);
-        func_08B945C4(game, record + 0x88u, handle, length);
+        assign_chars_2(game, record + 0x88u, handle, length);
         put8(game, object->fC + 0x8Cu, byte);
         func_08B4E648(game, object->fC + 0x40u);
         if (rotation != 0u) {
-            func_08B4F174(game, object->fC + 0x40u, rotation->y);
-            func_08B4F47C(game, object->fC + 0x40u, rotation->z);
-            func_08B4F2E4(game, object->fC + 0x40u, rotation->x);
+            build_rotation_y(game, object->fC + 0x40u, rotation->y);
+            rotate_about_z(game, object->fC + 0x40u, rotation->z);
+            rotate_about_x(game, object->fC + 0x40u, rotation->x);
         }
         if (position != 0u) {
             const Ptr<Object_088737EC> for_x = pointer_cast<Object_088737EC>(object->fC);
@@ -121,14 +121,14 @@ GT_FUNCTION(0x088708E8u, func_088708E8, Void, (Game &game, Ptr<Object_0886AAA4_1
     }
     const u32 temporary = frame.at(4u);
     put(game, temporary, kEmptyText + 0xCu);
-    func_08B958A8(game, temporary, object->fC + 0x88u);
+    swap_string_data(game, temporary, object->fC + 0x88u);
     const u32 data = word(game, temporary);
     release_text_r46(game.rt, game.ctx, data, frame.at(0u));
 }
 
 // Releases the shared blocks at object+0x18 and object+0x10 (a0): each drops its count at +4 (calling virtual slot 8
 // when it was 1) and then its count at +8 (calling virtual slot 0xC when it was 1); the last one is tail-called.
-GT_FUNCTION(0x08873EA0u, func_08873EA0, Void, (Game &game, Ptr<Object_08873EA0> object)) {
+GT_FUNCTION(0x08873EA0u, release_two_shared_pointers, Void, (Game &game, Ptr<Object_08873EA0> object)) {
     Ptr<Object_08873EA0_block> block = 0u;
     {
         GT_FRAME(0x10u);
@@ -146,18 +146,18 @@ GT_FUNCTION(0x08873EA0u, func_08873EA0, Void, (Game &game, Ptr<Object_08873EA0> 
 
 // Object method (a0 = object): formats a temporary string, finds the record for it under 0x08CA0088 when the parsed
 // count at frame +0x10 is positive, converts it and passes it on with the parsed value; releases the temporary.
-GT_FUNCTION(0x0887894Cu, func_0887894C, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
+GT_FUNCTION(0x0887894Cu, set_value_by_handle_from_command, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08AB85F0, text, 8u);
     Tokenizer_start(game, &text, source);
-    func_08875658(game, self, &local_4, pointer_cast<Object_088755E4_2>(&text), 1u);
+    read_values_from_tokens(game, self, &local_4, pointer_cast<Object_088755E4_2>(&text), 1u);
     const Ptr<u8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     if (signed_of(text.f8) > 0) {
-        const u32 found = func_088756F0(game, self, text_08CA0088, name);
+        const u32 found = find_by_name_and_qualifier(game, self, text_08CA0088, name);
         if (found != 0u) {
-            const Ptr<Object_08881C38> converted = func_0886A9A0(game, found, 2u);
-            if (converted != 0u) func_08881C38(game, converted, local_4);
+            const Ptr<Object_08881C38> converted = get_child(game, found, 2u);
+            if (converted != 0u) set_value_by_handle(game, converted, local_4);
         }
     }
     const u32 data = text.f0;
@@ -166,20 +166,20 @@ GT_FUNCTION(0x0887894Cu, func_0887894C, Void, (Game &game, Ptr<Object_088756F0> 
 
 // Object method (a0 = object): formats a temporary string with the parsed floats, adds a record when the parsed
 // count at frame +0x18 is at least 3 and calls the node's setter; releases the temporary.
-GT_FUNCTION(0x08879720u, func_08879720, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
+GT_FUNCTION(0x08879720u, set_node_rotation_from_text, Void, (Game &game, Ptr<Object_088756F0> self, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float[3], local_4, 4u);
     GT_LOCAL(Object_08AB85F0, text, 0x10u);
     Tokenizer_start(game, &text, source);
-    func_088755E4(game, self, &local_4[0], pointer_cast<Object_088755E4_2>(&text), 3u);
+    parse_float_list(game, self, &local_4[0], pointer_cast<Object_088755E4_2>(&text), 3u);
     const Ptr<u8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
     if (signed_of(text.f8) >= 3) {
-        const u32 made = func_088756F0(game, self, 0u, name);
+        const u32 made = find_by_name_and_qualifier(game, self, 0u, name);
         if (made != 0u) {
-            const u32 entry = func_0886A9A0(game, made, 4u);
-            const u32 node = func_08B93734(game, entry);
+            const u32 entry = get_child(game, made, 4u);
+            const u32 node = cast_to_static_type_2(game, entry);
             if (node != 0u) {
-                func_0887051C(game, node, local_4[0], local_4[1], local_4[2]);
+                set_rotation_from_angles(game, node, local_4[0], local_4[1], local_4[2]);
             }
         }
     }

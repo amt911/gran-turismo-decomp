@@ -33,35 +33,35 @@ using namespace st_08AC79B0;
 
 // a0 = holder of an object pointer, out = buffer, a3 passed through: with a null object returns 0x80001002,
 // otherwise tail-calls 0x08ACA378(object, [holder+4], buffer, a3).
-GT_FUNCTION(0x08ACA438u, func_08ACA438, Word, (Game &game, Ptr<Object_08ACA438> holder, Ptr<Object_08ACA378_2> out)) {
+GT_FUNCTION(0x08ACA438u, get_held_entry_by_index, Word, (Game &game, Ptr<Object_08ACA438> holder, Ptr<Object_08ACA378_2> out)) {
     const Ptr<Object_08ACA378> object = holder->f0;
     if (object == 0u) {
         return 0x80001002u;
     }
     const u32 extra = holder->f4;
       // v0 still holds the object pointer
-    return func_08ACA378(game, object, extra, out);
+    return get_entry_by_index(game, object, extra, out);
 }
 
 // Takes the global lock at 0x08D69170 (0x08B319A4, else 0x08B327AC), reads the record of self (a0) through
 // 0x08ACB910(self, frame), then sets frame+0x30 = 1 and calls 0x08ACBC78(self, frame). Returns 0 when either step fails.
-GT_FUNCTION(0x08ACBFF0u, func_08ACBFF0, Word, (Game &game, Ptr<Object_08ACB910> self)) {
+GT_FUNCTION(0x08ACBFF0u, request_infrastructure_status, Word, (Game &game, Ptr<Object_08ACB910> self)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08ACB788_1, local_0, 0u);
     if (func_08B319A4(game) == 0u) {
-        const u32 locked = func_08B327AC(game, &g_08D69170, 1u);
+        const u32 locked = Class_08CDA730_switch_network_mode(game, &g_08D69170, 1u);
         if (locked == 0u) return 0u;
     }
     if (func_08ACB910(game, self, pointer_cast<Object_08ACB910_1>(&local_0)) == 0u) {
         return 0u;
     }
     local_0.f0[3].f0 = 1u;
-    return func_08ACBC78(game, self, &local_0);
+    return start_with_record_if_idle(game, self, &local_0);
 }
 
 // a0 = self, a1 = 8 name pointers: sizes every named resource, loads them (through a temporary area when memory allows)
 // and creates one object per loaded name at self+0x74+4*i. Ends in the unlock tail call 0x08B34B24(self + 4).
-GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, Ptr<Object_08AD097C> self, u32 names)) {
+GT_FUNCTION(0x08AD0C9Cu, Class_08CD6BF8_load_named_resources, Word, (Game &game, Ptr<Object_08AD097C> self, u32 names)) {
     u32 lock;
     {
         GT_FRAME(0x140u);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, Ptr<Object_08AD097C> 
             const Ptr<s8> name = word(game, names + offset);
             if (name == 0u) break;
             if (*name == 0) continue;
-            func_08B0EC60(game, frame.at(0x80u), name);
+            get_file_status(game, frame.at(0x80u), name);
             for (u32 field = 0u; field != 0x3Cu; field += 4u)
                 put(game, frame.at(0x40u) + field, word(game, frame.at(0x80u) + field));
             if (word(game, frame.at(0x40u)) != 0u) continue;
@@ -91,8 +91,8 @@ GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, Ptr<Object_08AD097C> 
         }
 
         if (total != 0u) {
-            const u32 saved = func_08B2E0B0(game);
-            const u32 available = func_08B35418(game);
+            const u32 saved = raise_thread_priority(game);
+            const u32 available = get_available_memory_size(game);
             u32 reserve = 0u;
             if (total < available) {
                 const u32 spare = (available - total) >> 1;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, Ptr<Object_08AD097C> 
                 if (*name == 0) continue;
                 const u32 size = word(game, sizes + offset);
                 if (size != 0u) {
-                    const u32 pointer = func_08B15490(game, size, 1u);
+                    const u32 pointer = allocate_rounded_to_64(game, size, 1u);
                     put(game, pointers + offset, pointer);
                 }
             }
@@ -131,9 +131,9 @@ GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, Ptr<Object_08AD097C> 
                 put(game, frame.at(0x40u) + field, word(game, frame.at(0xC0u) + field));
             const Ptr<Object_0890153C> created = word(game, frame.at(0x60u));
             put(game, object + 0x74u, created);
-            if (func_08AF6CE8(game, pointer_cast<Object_08AF6CE8>(created)) == 0u) continue;
-            func_08AF771C(game, created, 0u);
-            func_08AF7B0C(game, created, 0xFFFFFFFFu);
+            if (has_3sxt_tag(game, pointer_cast<Object_08AF6CE8>(created)) == 0u) continue;
+            relocate_track_block(game, created, 0u);
+            place_all_textures(game, created, 0xFFFFFFFFu);
         }
         lock = word(game, frame.at(0x100u));
     }
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08AD0C9Cu, func_08AD0C9C, Word, (Game &game, Ptr<Object_08AD097C> 
 
 // Looks up the entry at `index` in the 0x08D405FC table (word at +0x28 entries, base at +0x24, 0x58 bytes each);
 // answers the entry when in range and bit 0 of its word +0xC is set, otherwise 0 (logging when `complain` is set).
-GT_FUNCTION(0x08AD9E74u, func_08AD9E74, Word, (Game &game, u32 index, u32 complain)) {
+GT_FUNCTION(0x08AD9E74u, get_active_entry, Word, (Game &game, u32 index, u32 complain)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AD9E74_table> table = pointer_cast<Object_08AD9E74_table>(&g_08D405FC);
     if (signed_of(index) >= 0 && signed_of(table->f28 - 1u) >= signed_of(index)) {
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08AD9E74u, func_08AD9E74, Word, (Game &game, u32 index, u32 compla
         }
     }
     if (complain != 0u && (g_08CDFB3C->f0 & 0x2u) != 0u) {
-        func_08AD83B8(game, g_08CDFB44, text_08C90B68, 0x6Cu, text_08C90B74, complain, index);
+        log_formatted_message(game, g_08CDFB44, text_08C90B68, 0x6Cu, text_08C90B74, complain, index);
     }
     return 0u;
 }

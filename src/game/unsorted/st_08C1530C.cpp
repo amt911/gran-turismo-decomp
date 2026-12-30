@@ -83,25 +83,25 @@ static u32 getter_then_setter_r518(Game &game, u32 accessor, u32 object_slot, u3
         } else {
             setter = word(game, self + 0x24u);
         }
-        const u32 value = func_08B8C590(game, source);
+        const u32 value = get_bool_value(game, source);
         frame.close();
         return call_address(game, setter, {object, value}).v0;
     }
 }
 
 // Property copy: reads through the getter of self for the object in *slot, then passes it and 0x08B8C590(source) to the setter.
-GT_FUNCTION(0x08C1530Cu, func_08C1530C, Word, (Game &game, Ptr<Object_08C1530C> self, u32 slot, u32 source)) {
+GT_FUNCTION(0x08C1530Cu, Class_08CD0350_copy_property_via_accessors, Word, (Game &game, Ptr<Object_08C1530C> self, u32 slot, u32 source)) {
     return getter_then_setter_r518(game, self, slot, source);
 }
 
 // Property copy: reads through the getter of self for the object in *slot, then passes it and 0x08B8C590(source) to the setter.
-GT_FUNCTION(0x08C1D8C4u, func_08C1D8C4, Word, (Game &game, Ptr<Object_08C1530C> self, u32 slot, u32 source)) {
+GT_FUNCTION(0x08C1D8C4u, Class_08CD1F68_copy_property, Word, (Game &game, Ptr<Object_08C1530C> self, u32 slot, u32 source)) {
     return getter_then_setter_r518(game, self, slot, source);
 }
 
 // Asks the object behind handle (object_handle) through its slot 0x30; a non-zero answer is the result. Otherwise 0x08A61DD4(handle,
 // self[2]) runs and a temporary holder is built, given to 0x08A61584(handle, &holder) and released.
-GT_FUNCTION(0x08C21548u, func_08C21548, Word, (Game &game, Ptr<Object_08A61998> value, Ptr<Object_08A61584> object_handle)) {
+GT_FUNCTION(0x08C21548u, Class_08CD3598_jump_if_false_push_false, Word, (Game &game, Ptr<Object_08A61998> value, Ptr<Object_08A61584> object_handle)) {
     u32 result = 0u;
     const Ptr<Object_08A61998> self = value;
     const Ptr<Object_08A61584> handle = object_handle;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08C21548u, func_08C21548, Word, (Game &game, Ptr<Object_08A61998> 
     const u32 object = Ptr<Object_08C21548_given>(func_08A6158C(game, handle))->f0;
     if (object == 0u) gt_core_null_object_check(game);
     if ((result = call_virtual(game, object, 0x30u, {object}).v0) != 0u) return result;
-    func_08A61DD4(game, handle, self->f8.f0);
+    set_cursor_to_index(game, handle, self->f8.f0);
     adhoc_new_bool_object(game, address_of(local_0), 0u);
     func_08A61584(game, handle, &local_0);
     return gt_core_holder_destroy(game, &local_0.f0);
@@ -118,13 +118,13 @@ GT_FUNCTION(0x08C21548u, func_08C21548, Word, (Game &game, Ptr<Object_08A61998> 
 
 // Calls 0x08AA2920(input), then the getter at self+0x14 on the member of *slot, and tail calls the setter at self+0x1C on the
 // getter's result with the first value. Offsets at self+0x18 / self+0x20: bit 0 = virtual, the rest is the this adjustment.
-GT_FUNCTION(0x08C25A3Cu, func_08C25A3C, Word, (Game &game, Ptr<Object_08C25A3C> self, u32, Ptr<Object_08C25A3C_2> slot, u32, u32 input)) {
+GT_FUNCTION(0x08C25A3Cu, Class_08CD3D68_set_uint_through_getter, Word, (Game &game, Ptr<Object_08C25A3C> self, u32, Ptr<Object_08C25A3C_2> slot, u32, u32 input)) {
     u32 object;
     u32 setter;
     u32 value;
     {
         GT_FRAME(0x10u);
-        value = func_08AA2920(game, input);
+        value = get_held_uint(game, input);
         const s32 getter_delta = self->f18;
         const u32 base = slot->f0;
         const u32 getter = self->f14;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08C29370u, func_08C29370, Word, (Game &game, Ptr<Object_08C28648> 
 
 // Calls the getter at self+0x14 on the member of *slot, then tail calls the setter at self+0x1C on its result with first, second and third.
 // Offsets at self+0x18 / self+0x20: bit 0 = virtual, the rest is the this adjustment.
-GT_FUNCTION(0x08C2CBC4u, func_08C2CBC4, Word, (Game &game, Ptr<Object_08C2CBC4> self, u32 first, Ptr<Object_08C2CBC4_2> slot, u32 second, u32 third)) {
+GT_FUNCTION(0x08C2CBC4u, Class_08CD44F0_call_setter_on_member, Word, (Game &game, Ptr<Object_08C2CBC4> self, u32 first, Ptr<Object_08C2CBC4_2> slot, u32 second, u32 third)) {
     u32 object;
     u32 setter;
     {

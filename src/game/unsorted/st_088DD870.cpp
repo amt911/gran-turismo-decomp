@@ -14,7 +14,7 @@ using namespace structured;
 
 // Counts the records (0x2F8 bytes each, from word(self + 0xC0)) among the 0x088D9F80(self) entries whose word at +4 is 1
 // and whose signed word at +0x1FC is at least -1; returns that count.
-GT_FUNCTION(0x088DD870u, func_088DD870, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088DD870u, count_valid_type_one_entries, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
     const s32 count = signed_of(func_088D9F80(game, self));
     u32 matched = 0u;
@@ -28,7 +28,7 @@ GT_FUNCTION(0x088DD870u, func_088DD870, Word, (Game &game, Ptr<Object_08865F04_2
 // Tallies the records (0x2F8 bytes each, from word(block + 0xC0)) among the 0x088D9F80(block) entries by kind (+4) and
 // zero flag (+0x1C): kind 1 adds to +0x5A4 and, with flag 0, to +0x5AC; every kind but 3 adds to +0x5A0 and, with flag 0,
 // to +0x5A8. v0 is 0.
-GT_FUNCTION(0x088DD8E0u, func_088DD8E0, Void, (Game &game, Ptr<Object_08865F04_2> block)) {
+GT_FUNCTION(0x088DD8E0u, tally_entries_by_type, Void, (Game &game, Ptr<Object_08865F04_2> block)) {
     GT_FRAME(0x10u);
     const s32 count = signed_of(func_088D9F80(game, block));
     u32 kind_one = 0u;

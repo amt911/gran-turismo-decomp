@@ -27,26 +27,26 @@ GT_FUNCTION(0x088936F8u, func_088936F8, Word, (Game &game, Ptr<Object_088936F8> 
     return index * 1000u + tag * 0x14Cu + block + 0x38u;
 }
 
-// Runs func_08B09760 and returns 1 when the low byte of `flag` is set, else returns func_08B0976C.
-GT_FUNCTION(0x088E412Cu, func_088E412C, Word, (Game &game, u32 flag)) {
+// Runs func_08B09760 and returns 1 when the low byte of `flag` is set, else returns try_lock_global_mutex.
+GT_FUNCTION(0x088E412Cu, lock_global_mutex_2, Word, (Game &game, u32 flag)) {
     GT_FRAME(0x10u);
     if ((flag & 0xFFu) != 0u) {
         func_08B09760(game);
         return 1u;
     }
-    return func_08B0976C(game);
+    return try_lock_global_mutex(game);
 }
 
-// Chooses the hold and step values by whether the word at self+0x1EC is set, and goes on to func_089823F8.
-GT_FUNCTION(0x08982BA4u, func_08982BA4, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_08809BB0_1> context)) {
+// Chooses the hold and step values by whether the word at self+0x1EC is set, and goes on to update_scrolling_text.
+GT_FUNCTION(0x08982BA4u, update_scrolling_with_presets, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_08809BB0_1> context)) {
     const bool set = word(game, self + 0x1ECu) != 0u;
     const float hold = set ? 0.0f : float_of(0x3E4CCCCDu);
     const float step = set ? float_of(0x461C4000u) : float_of(0x43000000u);
-    return func_089823F8(game, self, context, hold, 1.0f, step);
+    return update_scrolling_text(game, self, context, hold, 1.0f, step);
 }
 
 // Packs a four-float colour (each saturated to 0..1, times 255) into four bytes of one word.
-GT_FUNCTION(0x08A4CDF4u, func_08A4CDF4, Word, (Game &game, float red, float green, float blue, float alpha)) {
+GT_FUNCTION(0x08A4CDF4u, pack_float_colour, Word, (Game &game, float red, float green, float blue, float alpha)) {
     GT_FRAME(0x10u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -69,11 +69,11 @@ GT_FUNCTION(0x08A4CDF4u, func_08A4CDF4, Word, (Game &game, float red, float gree
     return bits(local_0);
 }
 
-// Runs func_088CE544(self), then returns the float at self+0x10C as the high word (and in f0), after the callee's v0.
-GT_FUNCTION(0x08BAA4ACu, func_08BAA4AC, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
+// Runs Class_08CC3528_get_record_word_value(self), then returns the float at self+0x10C as the high word (and in f0), after the callee's v0.
+GT_FUNCTION(0x08BAA4ACu, Class_08CC1A10_get_record_value_and_float, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_C, 0xCu);
-    const u32 low = static_cast<u32>(func_088CE544(game, self));
+    const u32 low = static_cast<u32>(Class_08CC3528_get_record_word_value(game, self));
     const float value = float_at(game, self + 0x10Cu);
     local_C = value;
     return pair(low, bits(local_C));

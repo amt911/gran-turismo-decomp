@@ -30,7 +30,7 @@ void release_string(Game &game, u32 chars, u32 scratch) {
 
 } // namespace
 
-GT_FUNCTION(0x08991140u, func_08991140, Word, (Game &game, Ptr<mTextBoxFace> self)) {
+GT_FUNCTION(0x08991140u, mTextBoxFace_destroy_2, Word, (Game &game, Ptr<mTextBoxFace> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, ref, 4u);
     self->f0 = methods_08CCC840;
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08991140u, func_08991140, Word, (Game &game, Ptr<mTextBoxFace> sel
     release_string(game, word(game, self + 0x160u), frame.at(0x0u));
     func_0897D548(game, address_of(self->f130));
     gt_core_holder_destroy(game, address_of(self->f12C));
-    return func_08995714(game, pointer_cast<mScrollRange>(self));
+    return mScrollRange_destroy_2(game, pointer_cast<mScrollRange>(self));
 }
 
 } // namespace gt::game

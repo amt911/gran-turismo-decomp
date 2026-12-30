@@ -37,7 +37,7 @@ u32 node_insert(Game &game, u32 self, u32 side, u32 other, u32 holder, u32 alloc
         call_address(game, construct, {payload, holder});
         call_address(game, construct, {node + 0x14u, holder + 4u});
     }
-    func_08B5F2B8(game, flag, node, other, self + 4u);
+    tree_insert_and_rebalance(game, flag, node, other, self + 4u);
     put(game, self + 0x14u, word(game, self + 0x14u) + 1u);
     return node;
 }
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B947FCu, func_08B947FC, Word, (Game &game, Ptr<Object_08B947FC> 
     return node_insert(game, self, side, other, holder, 0x08B35DA0u, 0x08B36170u, 0x08B9432Cu);
 }
 
-GT_FUNCTION(0x08C4EA54u, func_08C4EA54, Word, (Game &game, Ptr<Object_08B947FC> self, u32 side, Ptr<Object_08B5F174> other, Ptr<Object_08C4EA54_3> holder)) {
+GT_FUNCTION(0x08C4EA54u, insert_node_2, Word, (Game &game, Ptr<Object_08B947FC> self, u32 side, Ptr<Object_08B5F174> other, Ptr<Object_08C4EA54_3> holder)) {
     return node_insert(game, self, side, other, holder, 0x08B62344u, 0x08B36170u, 0x08C7464Cu);
 }
 

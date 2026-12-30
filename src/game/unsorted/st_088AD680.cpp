@@ -14,12 +14,12 @@ using namespace structured;
 
 // Scales the 2D vector `pair` into `out` by a collision-like impulse factor: -(1 + k) * along / (1/m + p*p/i), where m and i
 // are the object's +0x42C / +0x430. Arguments: object, out, vector, pair, other.
-GT_FUNCTION(0x088AD680u, func_088AD680, Void, (Game &game, Ptr<Object_088AB42C> object, Ptr<Object_088AD680_1> out, u32 vector, Ptr<Object_088AB868_2> pair, Ptr<Object_088AB868_2> other)) {
+GT_FUNCTION(0x088AD680u, compute_impulse_vector, Void, (Game &game, Ptr<Object_088AB42C> object, Ptr<Object_088AD680_1> out, u32 vector, Ptr<Object_088AB868_2> pair, Ptr<Object_088AB868_2> other)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float[2], local_0, 0u);
     const float restitution = g_08CDD108;
       // the upper half of that constant's address
-    const float lever = func_08B4ABEC(game, other, pair);
+    const float lever = cross_vector2(game, other, pair);
     const float lever_squared = psp_mul(lever, lever);
     const float inverse_inertia = 1.0f / object->f430;
     const float inverse_mass = 1.0f / object->f42C;
@@ -27,7 +27,7 @@ GT_FUNCTION(0x088AD680u, func_088AD680, Void, (Game &game, Ptr<Object_088AB42C> 
     const float denominator = inverse_mass + angular;
     float factor = 0.0f;
     if (denominator != 0.0f) {
-        const float along = func_08B4ABCC(game, vector, pointer_cast<Object_08B4ABCC_1>(pair));
+        const float along = dot_vector2(game, vector, pointer_cast<Object_08B4ABCC_1>(pair));
         const float bounce = -(restitution + 1.0f);
         factor = psp_mul(bounce, along) / denominator;
     }
@@ -35,7 +35,7 @@ GT_FUNCTION(0x088AD680u, func_088AD680, Void, (Game &game, Ptr<Object_088AB42C> 
     const float x = pair->f0;
     local_0[1] = y;
     local_0[0] = x;
-    func_08B4A560(game, &local_0[0], factor);
+    scale_vector2(game, &local_0[0], factor);
     const float result_y = local_0[1];
     const float result_x = local_0[0];
     out->f4 = result_y;

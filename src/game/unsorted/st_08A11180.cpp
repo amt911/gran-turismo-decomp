@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A11180u, mActor_register_members, Word, (Game &game, Ptr<Object_
     u32 source = data_08C8E260;
     for (const u32 name : value_names) {
         const auto [low, high] = copy_pair_084(game, frame, source);
-        func_08C150A4(game, object, name, frame.at(source - method_08C8E178));
+        register_native_void_method(game, object, name, frame.at(source - method_08C8E178));
         source -= 8u;
     }
 
@@ -95,13 +95,13 @@ GT_FUNCTION(0x08A11180u, mActor_register_members, Word, (Game &game, Ptr<Object_
     bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14C48u, object, text_08CA96D4, method_08C8E200);
     bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14F40u, object, text_08CA96E4, method_08C8E1F0);
     bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14F40u, object, text_08CA96FC, method_08C8E1E0);
-    func_08B8D51C(game, object, text_08CA97FC, 0x08A10358u, 0u);
-    func_08B8D51C(game, object, text_08CA9808, 0x08A103E0u, 0u);
+    register_attribute_with_one_handler(game, object, text_08CA97FC, 0x08A10358u, 0u);
+    register_attribute_with_one_handler(game, object, text_08CA9808, 0x08A103E0u, 0u);
     bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, text_08CA9814, method_08C8E1D0);
     bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, text_08CA9824, method_08C8E1C0);
     bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, text_08CA9834, method_08C8E1B0);
     bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, text_08CA9844, method_08C8E1A0);
-    func_08B878E8(game, object, text_08CA9604, 0x08A10468u, 0x08A10468u);
+    register_attribute(game, object, text_08CA9604, 0x08A10468u, 0x08A10468u);
     bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14C48u, object, text_08CA9854, data_08C8E190);
     const auto [low, high] = copy_pair_084(game, frame, method_08C8E180);
     return func_08C15C70(game, object, text_08CA985C, 0u, frame.at(8u));
@@ -165,26 +165,26 @@ GT_FUNCTION(0x08A123E8u, mStream_register_members, Word, (Game &game, Ptr<Object
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
-    func_08B878E8(game, object, text_08CA997C, 0x08A122E0u, 0x08A12218u);
-    return func_08B878E8(game, object, text_08CA9988, 0x08A12364u, 0x08A12190u);
+    register_attribute(game, object, text_08CA997C, 0x08A122E0u, 0x08A12218u);
+    return register_attribute(game, object, text_08CA9988, 0x08A12364u, 0x08A12190u);
 }
 
 // Loads something for `this` (a0) from the request in a1: builds or looks up a buffer and hands it to virtual +0x1C.
 // Returns 1 when accepted (or when the work is only started), 0 otherwise.
-GT_FUNCTION(0x08A12658u, func_08A12658, Word, (Game &game, Ptr<Object_08A1256C> self, Ptr<u32> request)) {
+GT_FUNCTION(0x08A12658u, Class_08CD03E0_load_by_request, Word, (Game &game, Ptr<Object_08A1256C> self, Ptr<u32> request)) {
     GT_FRAME(0xA0u);
     GT_LOCAL(u8, owned_flag, 0u);
     GT_LOCAL(u32, size_slot, 4u);
     u32 buffer;
     if (self->f10 != 0u) {
         if (self->f11 == 0u) {
-            func_08A17710(game, request, self);
-            func_08A17818(game);
+            queue_named_target(game, request, self);
+            create_pending_singleton(game);
             return 1u;
         }
         const u32 built = frame.at(0x50u);
         const u32 record = frame.at(8u);
-        func_08B10204(game, built, *request, 1u);
+        request_file_with_zero_pair_2(game, built, *request, 1u);
         for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, record + offset, word(game, built + offset));
         if (word(game, record) != 0u) {
             return 0u;
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08A12658u, func_08A12658, Word, (Game &game, Ptr<Object_08A1256C> 
 
 // Orders two records (a0, a1): by the word at +4, then by the ratios (+8 * +0xC) / +0x10, cross-multiplied. Returns 0
 // when a0 comes first, 1 otherwise. 0x08A128FC first works on a stack copy of a1.
-GT_FUNCTION(0x08A129ECu, func_08A129EC, Word, (Game &game, Ptr<Object_08A128E0> record, Ptr<Object_08A128E0> other)) {
+GT_FUNCTION(0x08A129ECu, is_not_before_advanced, Word, (Game &game, Ptr<Object_08A128E0> record, Ptr<Object_08A128E0> other)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A128E0, copy, 0u);
     const u32 field_0 = other->f0;
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08A129ECu, func_08A129EC, Word, (Game &game, Ptr<Object_08A128E0> 
     copy.fC = field_C;
     copy.f8 = field_8;
     copy.f10 = field_10;
-    func_08A128FC(game, &copy);
+    advance_wrapping_accumulator(game, &copy);
 
     const u32 key = record->f4;
     const u32 other_key = copy.f4;
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08A129ECu, func_08A129EC, Word, (Game &game, Ptr<Object_08A128E0> 
 
 // Allocates and clears the work memory of the object in a0, sized by the rate at +0x1B8, splits it into three areas and
 // initialises the queues and the device that use them.
-GT_FUNCTION(0x08A12E88u, func_08A12E88, Void, (Game &game, Ptr<Object_08A12AE0> object)) {
+GT_FUNCTION(0x08A12E88u, initialize_work_memory, Void, (Game &game, Ptr<Object_08A12AE0> object)) {
     u32 ring_area;
     {
         GT_FRAME(0x20u);
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08A12E88u, func_08A12E88, Void, (Game &game, Ptr<Object_08A12AE0> 
         put(game, object + 0x50u, 0x200u);
         put(game, object + 0x4Cu, 0x110u);
         put(game, object + 0x1BCu, 0x00088000u);
-        const Ptr<Object_08ACCF00> allocated = func_08B2B4D8(game, 0x40u, total);
+        const Ptr<Object_08ACCF00> allocated = allocate_aligned_with_retry(game, 0x40u, total);
         object->f10.f2C.f8.f0 = allocated;
         gt_libc_memset(game, pointer_cast<u8>(allocated), 0u, total);
 
@@ -264,17 +264,17 @@ GT_FUNCTION(0x08A12E88u, func_08A12E88, Void, (Game &game, Ptr<Object_08A12AE0> 
         const u32 count = word(game, object + 0x1B8u);
         const Ptr<u8> second_area = block + first_size;
         ring_area = second_area + second_size;
-        func_08B24D20(game, object + 0x5Cu, block, 0x14u, count);
+        set_buffer(game, object + 0x5Cu, block, 0x14u, count);
         put(game, object + 0x58u, second_area);
-        func_08B24D20(game, object + 0xA0u, ring_area, 0x2008u, 0x80u);
-        func_08ACCF00(game, block, word(game, object + 0x1B8u), word(game, object + 0x58u), word(game, object + 0x1BCu));
+        set_buffer(game, object + 0xA0u, ring_area, 0x2008u, 0x80u);
+        initialize_entries_with_slices(game, block, word(game, object + 0x1B8u), word(game, object + 0x58u), word(game, object + 0x1BCu));
     }
-    func_08ACCF90(game, ring_area, 0x80u, 0u, 0x2000u);
+    clear_buffer_and_entry_words(game, ring_area, 0x80u, 0u, 0x2000u);
 }
 
 // Sets the flag byte (flag_word) at +0x1F4 of the object in a0, clearing +0x1F5 with it, between 0x08B34888 and 0x08B34B24 on
 // its member at +0x10.
-GT_FUNCTION(0x08A13604u, func_08A13604, Void, (Game &game, Ptr<Object_08A13604> self, u32 flag_word)) {
+GT_FUNCTION(0x08A13604u, set_first_status_flag, Void, (Game &game, Ptr<Object_08A13604> self, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08ACD404_1> guard = address_of(self->f10);
     {
@@ -298,13 +298,13 @@ GT_FUNCTION(0x08A13A30u, func_08A13A30, Word, (Game &game, Ptr<Object_08A12AE0> 
 
 // Passes the amount in f12 to 0x08ACD174 for the member at +0x240 when the byte at +0x1F6 is set, between 0x08B34888
 // and 0x08B34B24 on the member at +0x10.
-GT_FUNCTION(0x08A13A7Cu, func_08A13A7C, Word, (Game &game, Ptr<Object_08A12AE0> self, float amount)) {
+GT_FUNCTION(0x08A13A7Cu, Class_08CD0418_set_entry_values_if_enabled, Word, (Game &game, Ptr<Object_08A12AE0> self, float amount)) {
     const Ptr<Object_08ACD404_1> guard = address_of(self->f10);
     {
         GT_FRAME(0x20u);
         RecursiveLock_acquire(game, guard);
         const u32 enabled = u8_at(game, self + 0x1F6u);
-        if (enabled != 0u) func_08ACD174(game, address_of(self->f240), amount);
+        if (enabled != 0u) set_all_entry_values(game, address_of(self->f240), amount);
     }
     return static_cast<u32>(RecursiveLock_release(game, guard));
 }

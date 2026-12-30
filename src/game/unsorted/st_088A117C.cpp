@@ -25,7 +25,7 @@ using namespace st_088A117C;
 
 // Under the lock at *(this + 4) + 4, clears the two 0x34-byte arrays at this + 0x10 and this + 0x44 and the byte at +0x78,
 // copies the 13 words at +0x10 to the buffer at *(this + 8) when there is one, then unlocks.
-GT_FUNCTION(0x088A2274u, func_088A2274, Word, (Game &game, Ptr<Object_088A0EB4> self)) {
+GT_FUNCTION(0x088A2274u, clear_both_blocks_locked, Word, (Game &game, Ptr<Object_088A0EB4> self)) {
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, self->f4 + 4u);
@@ -45,13 +45,13 @@ GT_FUNCTION(0x088A2274u, func_088A2274, Word, (Game &game, Ptr<Object_088A0EB4> 
 
 // Resets the body at this + 0x270 (0x088AB024) and configures it with a, b, c, d (0x088AAC74, 0x088AAAE8, 0x088AAE08);
 // returns 1.
-GT_FUNCTION(0x088A37B0u, func_088A37B0, Word, (Game &game, Ptr<Object_088A3654> self, u32 first, Ptr<Object_088A37B0_2> second, u32 third, Ptr<Object_088A37B0_4> fourth)) {
+GT_FUNCTION(0x088A37B0u, Class_08CC29A8_configure_and_queue_model_load, Word, (Game &game, Ptr<Object_088A3654> self, u32 first, Ptr<Object_088A37B0_2> second, u32 third, Ptr<Object_088A37B0_4> fourth)) {
     const Ptr<Object_088AA698> body = self + 0x270u;
     GT_FRAME(0x20u);
     func_088AB024(game, body);
-    func_088AAC74(game, body, second, third);
-    func_088AAAE8(game, body, fourth);
-    func_088AAE08(game, body, first, address_of(self->f8));
+    assign_shared_pairs_and_value(game, body, second, third);
+    assign_values_and_counted_pointers(game, body, fourth);
+    queue_model_load_job(game, body, first, address_of(self->f8));
     return 1u;
 }
 

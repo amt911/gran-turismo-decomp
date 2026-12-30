@@ -65,14 +65,14 @@ static u32 build_owner(Game &game, u32 self, u32 host, CopyOwner finish) {
 
 } // namespace
 
-// Builds the owner object for self from host; func_08A7C82C receives the host's result.
-GT_FUNCTION(0x08C233D0u, func_08C233D0, Word, (Game &game, Ptr<Object_08A635E0> self, Ptr<Object_08A61584> host)) {
-    return build_owner(game, self, host, with_words<func_08A7C82C>);
+// Builds the owner object for self from host; call_method_with_built_value receives the host's result.
+GT_FUNCTION(0x08C233D0u, Class_08CD2A20_build_built_value_owner, Word, (Game &game, Ptr<Object_08A635E0> self, Ptr<Object_08A61584> host)) {
+    return build_owner(game, self, host, with_words<call_method_with_built_value>);
 }
 
-// As func_08C233D0, with func_08A7C868 receiving the host's result.
-GT_FUNCTION(0x08C23660u, func_08C23660, Word, (Game &game, Ptr<Object_08A63714> self, Ptr<Object_08A61584> host)) {
-    return build_owner(game, self, host, with_words<func_08A7C868>);
+// As Class_08CD2A20_build_built_value_owner, with call_method_with_temporary_value receiving the host's result.
+GT_FUNCTION(0x08C23660u, Class_08CD2BB0_build_temporary_value_owner, Word, (Game &game, Ptr<Object_08A63714> self, Ptr<Object_08A61584> host)) {
+    return build_owner(game, self, host, with_words<call_method_with_temporary_value>);
 }
 
 } // namespace gt::game

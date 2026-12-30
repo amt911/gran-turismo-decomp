@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A1F5D4u, MAX_LAPTIME1000_LoadLatinFont, Void, (Game &game, u32 o
     };
     if (which == 1u) {
         if (!fetch(source->f0, address_of(local_C))) return;
-        const u32 built = func_08A4D2D4(game, g_08CF68E8, local_C, 0u);
+        const u32 built = replace_own_font_entry(game, g_08CF68E8, local_C, 0u);
         adhoc_new_bool_object(game, address_of(local_8), built);
         const u32 held = local_8;
         if (out != address_of(local_8)) gt_core_holder_reset(game, out, held);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A1F5D4u, MAX_LAPTIME1000_LoadLatinFont, Void, (Game &game, u32 o
     if (which != 2u) return;
     if (!fetch(source->f0, address_of(local_C))) return;
     if (!fetch(source->f4, frame.at(0x10u))) return;
-    const u32 built = func_08A4D2D4(game, g_08CF68E8, local_C, word(game, frame.at(0x10u)));
+    const u32 built = replace_own_font_entry(game, g_08CF68E8, local_C, word(game, frame.at(0x10u)));
     adhoc_new_bool_object(game, address_of(local_4), built);
     const u32 held = local_4;
     if (out != address_of(local_4)) gt_core_holder_reset(game, out, held);

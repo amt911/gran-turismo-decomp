@@ -42,7 +42,7 @@ using namespace st_08C34FE8;
 
 // Searches the binary tree rooted at self[8] (sentinel self + 4) for the key: the node with the same word +0x14 and the same
 // text as the key, or the sentinel when there is none.
-GT_FUNCTION(0x08C34FE8u, func_08C34FE8, Word, (Game &game, Ptr<Object_08C345A8> value, Ptr<Object_08C34FE8_1> key_record)) {
+GT_FUNCTION(0x08C34FE8u, find_by_number_and_text, Word, (Game &game, Ptr<Object_08C345A8> value, Ptr<Object_08C34FE8_1> key_record)) {
     const Ptr<Object_08C345A8> self = value;
     const Ptr<Object_08C34FE8_1> key = key_record;
     GT_FRAME(0x30u);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08C34FE8u, func_08C34FE8, Word, (Game &game, Ptr<Object_08C345A8> 
 
 // Insertion-sort step: shifts the 0xC-byte records before the slot a0 up by one while the record a1 sorts before them (by the
 // signed key at holder +0x14, then by strcmp of the word at +0), then stores the record a1 at the hole; returns its byte +8.
-GT_FUNCTION(0x08C35920u, func_08C35920, Void, (Game &game, Ptr<Object_08C356C8_1> slot, Ptr<Object_08C35920_1> value, Ptr<Object_08C356C8_1>)) {
+GT_FUNCTION(0x08C35920u, insert_record_into_sorted, Void, (Game &game, Ptr<Object_08C356C8_1> slot, Ptr<Object_08C35920_1> value, Ptr<Object_08C356C8_1>)) {
     GT_FRAME(0x20u);
     u32 previous = slot - 0xCu;
     Ptr<u8> value_word = 0u;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08C35920u, func_08C35920, Void, (Game &game, Ptr<Object_08C356C8_1
 
 // Insertion sort of the array [begin, end) of 0xC-byte records: fewer than 17 records go straight to 0x08C35A60, otherwise the
 // first 0xC0 bytes do, then each later record is copied to a temporary record, inserted with 0x08C35920 and its string released.
-GT_FUNCTION(0x08C35C80u, func_08C35C80, Void, (Game &game, Ptr<Object_08C35A60> value, Ptr<Object_08C356C8_1> array_end)) {
+GT_FUNCTION(0x08C35C80u, insertion_sort_records, Void, (Game &game, Ptr<Object_08C35A60> value, Ptr<Object_08C356C8_1> array_end)) {
     const Ptr<Object_08C35A60> begin = value;
     const Ptr<Object_08C356C8_1> end = array_end;
     GT_FRAME(0x30u);
@@ -155,18 +155,18 @@ GT_FUNCTION(0x08C35C80u, func_08C35C80, Void, (Game &game, Ptr<Object_08C35A60> 
     // Exact division by 12: a shift, then the inverse of 3.
     const s32 count = signed_of(static_cast<u32>(signed_of(end - begin) >> 2) * 0xAAAAAAABu);
     if (count < 17) {
-        func_08C35A60(game, begin, end);
+        insertion_sort_by_rank_and_text(game, begin, end);
         return;
     }
     u32 cursor = begin + 0xC0u;
-    func_08C35A60(game, begin, cursor);
+    insertion_sort_by_rank_and_text(game, begin, cursor);
     while (cursor != end) {
         const u32 record_word = word(game, cursor);
         put(game, frame.at(0u), record_word);
         func_08AAE214(game, frame.at(4u), cursor + 4u);
         const u32 record_byte = u8_at(game, cursor + 8u);
         put8(game, frame.at(8u), record_byte);
-        func_08C35920(game, cursor, frame.at(0u), cursor);
+        insert_record_into_sorted(game, cursor, frame.at(0u), cursor);
         gt_core_holder_destroy(game, frame.at(4u));
         cursor += 0xCu;
     }
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08C35C80u, func_08C35C80, Void, (Game &game, Ptr<Object_08C35A60> 
 
 // Sift-up in the binary heap of 0xC-byte records at base a0: while the hole a1 is above the top a2, moves a smaller parent
 // (by the key at holder +0x14, ties by strcmp of the word at +0) down, then stores the record a3 at the hole.
-GT_FUNCTION(0x08C35F34u, func_08C35F34, Void, (Game &game, Ptr<Object_08C35F34> base, s32 hole, s32 top, Ptr<Object_08C35F34_3> value, u32)) {
+GT_FUNCTION(0x08C35F34u, sift_up_heap_record, Void, (Game &game, Ptr<Object_08C35F34> base, s32 hole, s32 top, Ptr<Object_08C35F34_3> value, u32)) {
     GT_FRAME(0x30u);
     Ptr<u8> value_word = 0u;
     bool value_word_read = false;
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08C35F34u, func_08C35F34, Void, (Game &game, Ptr<Object_08C35F34> 
 
 // Partial sort of the 12-byte records (word, counted string, byte): arguments are first, middle, last. Makes a heap of
 // [first, middle), sifts in every later record that orders before the top, then sorts the heap (0x08C36358).
-GT_FUNCTION(0x08C36494u, func_08C36494, Void, (Game &game, Ptr<Object_08C35F34> first, Ptr<Object_08C356C8_1> middle, Ptr<Object_08C356C8_1> last)) {
+GT_FUNCTION(0x08C36494u, partial_sort_records, Void, (Game &game, Ptr<Object_08C35F34> first, Ptr<Object_08C356C8_1> middle, Ptr<Object_08C356C8_1> last)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_30, 0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}});
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08C36494u, func_08C36494, Void, (Game &game, Ptr<Object_08C35F34> 
             value = word(game, record);
             func_08AAE214(game, value_text, record + 4u);
             put8(game, value_byte, u8_at(game, record + 8u));
-            func_08C36114(game, first, static_cast<u32>(hole), static_cast<u32>(count), address_of(value), record);
+            sift_down_heap_record(game, first, static_cast<u32>(hole), static_cast<u32>(count), address_of(value), record);
             gt_core_holder_destroy(game, value_text);
             record -= 12u;
         }
@@ -265,12 +265,12 @@ GT_FUNCTION(0x08C36494u, func_08C36494, Void, (Game &game, Ptr<Object_08C35F34> 
         value = word(game, displaced);
         func_08AAE214(game, value_text, displaced_text);
         put8(game, value_byte, u8_at(game, displaced_byte));
-        func_08C36114(game, first, 0u, static_cast<u32>(count), address_of(value), text_field);
+        sift_down_heap_record(game, first, 0u, static_cast<u32>(count), address_of(value), text_field);
         gt_core_holder_destroy(game, value_text);
         gt_core_holder_destroy(game, displaced_text);
     }
       // the failed `element < last` test
-    func_08C36358(game, first, middle);
+    sort_record_heap(game, first, middle);
 }
 
 } // namespace gt::game

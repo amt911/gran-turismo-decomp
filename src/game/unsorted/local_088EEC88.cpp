@@ -207,13 +207,13 @@ void half_angle_products(Game &game, u32 out, float first_angle, float second_an
     GT_LOCAL(float, first_pair_high, 4u);
     GT_LOCAL(float, first_pair_low, 0u);
     {
-        func_08B498AC(game, address_of(first_pair_low), &first_pair_high, first_half_angle);
+        compute_sine_cosine(game, address_of(first_pair_low), &first_pair_high, first_half_angle);
     }
     const float second_half_angle = second_angle * half;
     GT_LOCAL(float, second_pair_low, 8u);
     GT_LOCAL(float, second_pair_high, 0xCu);
     {
-        func_08B498AC(game, address_of(second_pair_low), &second_pair_high, second_half_angle);
+        compute_sine_cosine(game, address_of(second_pair_low), &second_pair_high, second_half_angle);
     }
     const float first = first_pair_low;
     const float third = second_pair_low;
@@ -252,7 +252,7 @@ u32 copy_16_byte_blocks(Game &game, u32 source, u32 target, u32 end) {
 } // namespace
 
 // Copies the block at a1 into a0+0x48 (0x40 bytes) and again into a0+8 from a1; stores a1 at a0, the masked flag_word at +0x88; returns a0+0x48.
-GT_FUNCTION(0x088EEC88u, func_088EEC88, Word, (Game &game, Ptr<Object_088EEC88> self, Ptr<Object_088EEC88_1> source, u32 flag_word)) {
+GT_FUNCTION(0x088EEC88u, load_buffers_from_source, Word, (Game &game, Ptr<Object_088EEC88> self, Ptr<Object_088EEC88_1> source, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_088EEC88_1> inline_block = address_of(self->f48);
     if (source != 0u) {
@@ -369,19 +369,19 @@ GT_FUNCTION(0x08AB621Cu, func_08AB621C, Word, (Game &game, u32, u32 key, u32 cou
 }
 
 // Builds sixteen words with 0x08B0EE34 (the shared copy_built_block shape) and copies them to a0; returns a0.
-GT_FUNCTION(0x08B0EF1Cu, func_08B0EF1C, Void, (Game &game, Ptr<Object_08B0EF1C> out, u32 context, u32 low, u32 high)) {
+GT_FUNCTION(0x08B0EF1Cu, build_data_record, Void, (Game &game, Ptr<Object_08B0EF1C> out, u32 context, u32 low, u32 high)) {
     copy_built_block(game, out, context, low, high, 0x08B0EE34u);
 }
 
-GT_FUNCTION(0x08B0F6F0u, func_08B0F6F0, Void, (Game &game, Ptr<Object_08B0EF1C> out, u32 context, u32 low, u32 high)) {
+GT_FUNCTION(0x08B0F6F0u, build_name_record, Void, (Game &game, Ptr<Object_08B0EF1C> out, u32 context, u32 low, u32 high)) {
     copy_built_block(game, out, context, low, high, 0x08B0F608u);
 }
 
-GT_FUNCTION(0x08B4C2E4u, func_08B4C2E4, Void, (Game &game, u32 out, float first_angle, float second_angle)) {
+GT_FUNCTION(0x08B4C2E4u, store_half_angle_products, Void, (Game &game, u32 out, float first_angle, float second_angle)) {
     half_angle_products(game, out, first_angle, second_angle, 0u, 4u, 8u, 0xCu);
 }
 
-GT_FUNCTION(0x08B4C4D0u, func_08B4C4D0, Void, (Game &game, u32 out, float first_angle, float second_angle)) {
+GT_FUNCTION(0x08B4C4D0u, store_half_angle_products_swapped, Void, (Game &game, u32 out, float first_angle, float second_angle)) {
     half_angle_products(game, out, first_angle, second_angle, 4u, 0u, 8u, 0xCu);
 }
 

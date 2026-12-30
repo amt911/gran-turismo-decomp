@@ -88,7 +88,7 @@ using namespace st_08C699FC;
 
 // num_get<char>::_M_extract_int<long>: a1/a2 point to the begin/end input iterators, a3 is the ios_base, t0 the iostate, t1 the
 // value to store. Parses sign, base prefix, digits and thousands grouping; returns the advanced begin iterator in v0/v1.
-GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C699FC_1> first, Ptr<Object_08C699FC_2> last, Ptr<Object_08C699FC_3> io, u32 value, u32 number_output)) {
+GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C699FC_1> first, Ptr<Object_08C699FC_2> last, Ptr<Object_08C699FC_3> io, u32 value, u32 number_output)) {
     GT_FRAME(0x90u);
     // Most of the locals live in the frame: the original reads them again after its calls.
     const u32 grouping = frame.at(4u);  // the string of group lengths that were found
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C5
         created->f25 = 0u;
         created->f64 = 0u;
         func_08C661C4(game, created, locale);
-        func_08B5C2F8(game, word(game, end_slot[10]), pointer_cast<Object_08B5C2F8_1>(created), index);
+        install_slot_entry(game, word(game, end_slot[10]), pointer_cast<Object_08B5C2F8_1>(created), index);
         cache = cache_slot->f0;
     }
 
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C5
     // The digits, with the separator positions collected and an overflow guard.
     const u32 length = end_slot[8] == 16u ? 0x16u : end_slot[8];
     put(game, grouping, table_08D774A4);  // the shared empty string
-    if (cache->f10 != 0u) func_08C75840(game, grouping, 0x20u);
+    if (cache->f10 != 0u) reserve_string_capacity_2(game, grouping, 0x20u);
     end_slot[3] = end_slot[7] != 0u ? 0x80000000u : 0x7FFFFFFFu;
     const u32 base = end_slot[8];
     end_slot[1] = end_slot[9] + 4u;
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C5
         } else if (c == cache->f24) {
             break;
         } else {
-            const u32 found = func_08B79998(game, end_slot[1], static_cast<u32>(c), length);
+            const u32 found = find_byte_in_memory(game, end_slot[1], static_cast<u32>(c), length);
             if (found == 0u) break;
             s32 digit = signed_of(found - end_slot[1]);
             if (digit >= 16) digit -= 6;  // 'A'-'F' follow 'a'-'f'
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08C699FCu, func_08C699FC, DoubleWord, (Game &game, Ptr<Object_08C5
     // The grouping found has to match the locale's.
     if (word(game, word(game, grouping) - 12u) != 0u) {
         push_back_zr916(game.rt, game.ctx, grouping, end_slot[5], &g_08CDBE28);
-        if (func_08B60568(game, cache->f8, cache->fC, grouping) == 0u) add_state(4u);
+        if (verify_digit_grouping(game, cache->f8, cache->fC, grouping) == 0u) add_state(4u);
     }
 
     if ((word(game, end_slot[11]) & 4u) != 0u || end_slot[4] != 0u ||

@@ -35,7 +35,7 @@ u32 scale_rectangle(Game &game, u32 self, float position_scale, float size_scale
         const float scale_x = position_scale;
         const float scale_y = size_scale;
         {
-            func_08A004F8(game, self, position_scale, size_scale);
+            mComposite_scale_bounds_with_children(game, self, position_scale, size_scale);
         }
         call_address(game, query, {self, address_of(local_0), address_of(local_4), address_of(local_8), frame.at(0xCu)});
         auto as_int = [&](u32 slot) { return static_cast<float>(static_cast<s32>(std::bit_cast<u32>(float_at(game, slot)))); };
@@ -68,7 +68,7 @@ void scale_rectangle_void(Game &game, u32 self, float position_scale, float size
         const float scale_x = position_scale;
         const float scale_y = size_scale;
         {
-            func_08A004F8(game, self, position_scale, size_scale);
+            mComposite_scale_bounds_with_children(game, self, position_scale, size_scale);
         }
         call_address(game, query, {self, address_of(local_0), address_of(local_4), address_of(local_8), frame.at(0xCu)});
         auto as_int = [&](u32 slot) { return static_cast<float>(static_cast<s32>(std::bit_cast<u32>(float_at(game, slot)))); };
@@ -170,21 +170,21 @@ GT_FUNCTION(0x088299A4u, MOrganizer_dumpReplayHeaderInfo, Void, (Game &game, u32
     apply_object_field(game, handle_source, count, source);
 }
 
-GT_FUNCTION(0x0899AD34u, func_0899AD34, Void, (Game &game, Ptr<Object_0899AD34> self, float position_scale, float size_scale)) {
+GT_FUNCTION(0x0899AD34u, mScrollArea_scale_rectangle, Void, (Game &game, Ptr<Object_0899AD34> self, float position_scale, float size_scale)) {
     scale_rectangle_void(game, self, position_scale, size_scale, 0x0899A9E4u, 0x0899AC9Cu);
 }
 
 // 0x089DADCC: the table at +0xEC of the entry picked by bit 7 of self+0x140; see write_four_pairs.
-GT_FUNCTION(0x089DADCCu, func_089DADCC, Void, (Game &game, Ptr<Object_089DADCC> self, u32 index, float x0, float y0, float marker, float height)) {
+GT_FUNCTION(0x089DADCCu, set_vertex_quad, Void, (Game &game, Ptr<Object_089DADCC> self, u32 index, float x0, float y0, float marker, float height)) {
     write_four_pairs_void(game, self, index, x0, y0, marker, height, 7u, 0xECu);
 }
 
 // 0x089DAFA4: the same with bit 8 and the table at +0x104.
-GT_FUNCTION(0x089DAFA4u, func_089DAFA4, Word, (Game &game, Ptr<Object_089DADCC> self, u32 index, float x0, float y0, float width, float height)) {
+GT_FUNCTION(0x089DAFA4u, set_texcoord_quad, Word, (Game &game, Ptr<Object_089DADCC> self, u32 index, float x0, float y0, float width, float height)) {
     return write_four_pairs(game, self, index, x0, y0, width, height, 8u, 0x104u);
 }
 
-GT_FUNCTION(0x08A0D584u, func_08A0D584, Word, (Game &game, Ptr<Object_0899AD34> self, float position_scale, float size_scale)) {
+GT_FUNCTION(0x08A0D584u, mBox_scale_rectangle, Word, (Game &game, Ptr<Object_0899AD34> self, float position_scale, float size_scale)) {
     return scale_rectangle(game, self, position_scale, size_scale, 0x08A0D048u, 0x08A0D51Cu);
 }
 

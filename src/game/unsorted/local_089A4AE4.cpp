@@ -65,19 +65,19 @@ GT_FUNCTION(0x089B8580u, func_089B8580, Void, (Game &game, Ptr<Object_0896BF44> 
     walk_list(game, self, 0x08A0DF1Cu, 0x08BFDEDCu);
 }
 
-GT_FUNCTION(0x089B9B48u, func_089B9B48, Void, (Game &game, Ptr<Object_0896BF44> self)) {
+GT_FUNCTION(0x089B9B48u, walk_list_with_callbacks, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     walk_list(game, self, 0x089BCCDCu, 0x08BFE5A4u);
 }
 
-GT_FUNCTION(0x089D0A5Cu, func_089D0A5C, Void, (Game &game, Ptr<Object_0896BF44> self)) {
+GT_FUNCTION(0x089D0A5Cu, walk_list_2, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     walk_list(game, self, 0x089958A0u, 0x08C02400u);
 }
 
-GT_FUNCTION(0x089F88A0u, func_089F88A0, Void, (Game &game, Ptr<Object_0896BF44> self)) {
+GT_FUNCTION(0x089F88A0u, walk_name_list, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     walk_list(game, self, 0x089D7BE0u, 0x08C0C34Cu);
 }
 
-GT_FUNCTION(0x089FFE38u, func_089FFE38, Void, (Game &game, Ptr<Object_0896BF44> self)) {
+GT_FUNCTION(0x089FFE38u, walk_name_list_2, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     walk_list(game, self, 0x08A10020u, 0x08C0EF40u);
 }
 

@@ -29,7 +29,7 @@ u32 append_with_member(Game &game, u32 self, u32 condition, u32 other, u32 sourc
         Symbol_copy(game, node, source);
         call_address(game, member, {result + 0x14u, source + 4u});
     }
-    func_08B5F2B8(game, flag, result, other, owner);
+    tree_insert_and_rebalance(game, flag, result, other, owner);
     const u32 count = word(game, self + 0x14u) + 1u;
     put(game, self + 0x14u, count);
     return result;
@@ -38,17 +38,17 @@ u32 append_with_member(Game &game, u32 self, u32 condition, u32 other, u32 sourc
 } // namespace
 
 // Appends an element to the list using func_089FCC10 to copy the member; self, condition, other and source as in append_with_member.
-GT_FUNCTION(0x08BFE92Cu, func_08BFE92C, Word, (Game &game, Ptr<Object_08BFE92C> self, u32 condition, Ptr<Object_08BFE92C_2> other, u32 source)) {
+GT_FUNCTION(0x08BFE92Cu, append_element_copy, Word, (Game &game, Ptr<Object_08BFE92C> self, u32 condition, Ptr<Object_08BFE92C_2> other, u32 source)) {
     return append_with_member(game, self, condition, other, source, 0x089FCC10u);
 }
 
 // Appends an element to the list using func_08A590CC to copy the member; self, condition, other and source as in append_with_member.
-GT_FUNCTION(0x08C1D2DCu, func_08C1D2DC, Word, (Game &game, Ptr<Object_08BFE92C> self, u32 condition, Ptr<Object_08BFE92C_2> other, u32 source)) {
+GT_FUNCTION(0x08C1D2DCu, append_element_with_member, Word, (Game &game, Ptr<Object_08BFE92C> self, u32 condition, Ptr<Object_08BFE92C_2> other, u32 source)) {
     return append_with_member(game, self, condition, other, source, 0x08A590CCu);
 }
 
 // Appends an element to the list using func_08AAE214 to copy the member; self, condition, other and source as in append_with_member.
-GT_FUNCTION(0x08C35280u, func_08C35280, Word, (Game &game, Ptr<Object_08BFE92C> self, u32 condition, Ptr<Object_08BFE92C_2> other, u32 source)) {
+GT_FUNCTION(0x08C35280u, append_element, Word, (Game &game, Ptr<Object_08BFE92C> self, u32 condition, Ptr<Object_08BFE92C_2> other, u32 source)) {
     return append_with_member(game, self, condition, other, source, 0x08AAE214u);
 }
 

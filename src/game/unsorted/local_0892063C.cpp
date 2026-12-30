@@ -15,7 +15,7 @@ using namespace structured;
 namespace {
 
 // Opens the stream sentry `sentry` over `stream`: clears its flag, stores the stream, resolves the stream's ios
-// offset, and detaches/retargets a tied ios through func_08C70238. Returns true when the stream is good and sets
+// offset, and detaches/retargets a tied ios through flush_stream. Returns true when the stream is good and sets
 // ios/state for the caller.
 static bool open_sentry_211(Game &game, u32 sentry, u32 stream, u32 &ios, u32 &state) {
     u32 table = word(game, stream);
@@ -25,7 +25,7 @@ static bool open_sentry_211(Game &game, u32 sentry, u32 stream, u32 &ios, u32 &s
     ios = stream + offset;
     const u32 tied = word(game, ios + 0x70u);
     if (tied != 0u && word(game, ios + 0x14u) == 0u) {
-        func_08C70238(game, tied);
+        flush_stream(game, tied);
         table = word(game, stream);
     }
     ios = stream + word(game, table - 0xCu);
@@ -38,10 +38,10 @@ static bool open_sentry_211(Game &game, u32 sentry, u32 stream, u32 &ios, u32 &s
 
 } // namespace
 
-// func_0892063C(self): with K = the static float 0x08CF289C (set once to 0x3F860A92, about pi / 3, behind the guard
-// 0x08CF2888) and o = func_089260EC(self->+8): a tail jump to func_089202A0(o; f12 = o's virtual slot 0x10, f13 = -K,
+// Class_08CC5F80_get_pad_turn_value(self): with K = the static float 0x08CF289C (set once to 0x3F860A92, about pi / 3, behind the guard
+// 0x08CF2888) and o = func_089260EC(self->+8): a tail jump to apply_dead_zone(o; f12 = o's virtual slot 0x10, f13 = -K,
 // f14 = -K when o's virtual slot 8 answers for 0x10, else K when it answers for 8, else 0; f15 = o's virtual slot 0x14).
-GT_FUNCTION(0x0892063Cu, func_0892063C, Float, (Game &game, Ptr<Object_0892063C> self)) {
+GT_FUNCTION(0x0892063Cu, Class_08CC5F80_get_pad_turn_value, Float, (Game &game, Ptr<Object_0892063C> self)) {
     constexpr u32 kGuard = &g_08CF2888;
     constexpr u32 kAngle = &g_08CF289C;
     GT_FRAME(0x20u);
@@ -57,12 +57,12 @@ GT_FUNCTION(0x0892063Cu, func_0892063C, Float, (Game &game, Ptr<Object_0892063C>
     const float first = call_slot(game, object, 0x10u, {object}).f0;
     const float last = call_virtual(game, object, 0x14u, {object}).f0;
     frame.close();
-    return func_089202A0(game, first, -angle, turn, last);
+    return apply_dead_zone(game, first, -angle, turn, last);
 }
 
 // Constructor of the stream sentry `sentry` over the stream `stream`; a stream that is not good gets bit 4 raised
 // through Ios_clear.
-GT_FUNCTION(0x08C70314u, func_08C70314, Word, (Game &game, u32 sentry, u32 stream)) {
+GT_FUNCTION(0x08C70314u, construct_stream_sentry, Word, (Game &game, u32 sentry, u32 stream)) {
     u32 ios = 0u;
     u32 state = 0u;
     {
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08C70314u, func_08C70314, Word, (Game &game, u32 sentry, u32 strea
 }
 
 // Constructor of the stream sentry `sentry` over the stream `stream` (another copy of 0x08C70314).
-GT_FUNCTION(0x08C703ACu, func_08C703AC, Word, (Game &game, u32 sentry, u32 stream)) {
+GT_FUNCTION(0x08C703ACu, construct_stream_sentry_2, Word, (Game &game, u32 sentry, u32 stream)) {
     u32 ios = 0u;
     u32 state = 0u;
     {

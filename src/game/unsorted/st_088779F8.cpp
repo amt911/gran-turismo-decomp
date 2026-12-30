@@ -58,7 +58,7 @@ using namespace st_088779F8;
 
 // Reads a list of floats from the stream `a1` into a temporary array and, with 2 or more arguments, hands it to
 // 0x0890AF90 of the thing 0x08875878 finds for the object `a0`. The array and the reader's string are freed.
-GT_FUNCTION(0x088779F8u, func_088779F8, Void, (Game &game, Ptr<Object_08875878> object, u32 input)) {
+GT_FUNCTION(0x088779F8u, apply_float_list_command, Void, (Game &game, Ptr<Object_08875878> object, u32 input)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B9A5C4_2, local_4, 4u);
     const u32 owner = func_08875878(game, object);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x088779F8u, func_088779F8, Void, (Game &game, Ptr<Object_08875878> 
         if (item == 0u || s8(*item) == 0) break;
         const u64 both = func_08B77BF4(game, item);
         const u32 low = static_cast<u32>(both);
-        const float value = func_08B71EC8(game, low, static_cast<u32>(both >> 32));
+        const float value = double_to_float(game, low, static_cast<u32>(both >> 32));
         const Ptr<float> end = word(game, frame.at(0xCu));
         const u32 limit = word(game, frame.at(0x10u));
         local_4.f0 = bits_of(value);
@@ -106,12 +106,12 @@ GT_FUNCTION(0x088782F8u, func_088782F8, Void, (Game &game, Ptr<Object_088756F0> 
     const u32 reader = frame.at(4u);
     Tokenizer_start(game, reader, stream);
     const Ptr<u8> first = Tokenizer_next_word(game, reader);
-    const u32 kept = func_088755B4(game, self, first);
+    const u32 kept = parse_text_or_one(game, self, first);
     const Ptr<u8> name = Tokenizer_next_word(game, reader);
     if (s32_at(game, frame.at(0xCu)) > 0) {
-        const u32 found = func_088756F0(game, self, text_08CA0088, name);
+        const u32 found = find_by_name_and_qualifier(game, self, text_08CA0088, name);
         if (found != 0u) {
-            const u32 part = func_0886A9A0(game, found, 2u);
+            const u32 part = get_child(game, found, 2u);
             if (part != 0u) func_08881D28(game, part, kept);
         }
     }
@@ -130,9 +130,9 @@ GT_FUNCTION(0x08878E14u, func_08878E14, Void, (Game &game, Ptr<Object_088756F0> 
     if (s32_at(game, frame.at(0xCu)) > 0) {
         const s32 index = signed_of(func_08A517A4(game));
         if (index >= 0) {
-            const u32 found = func_088756F0(game, self, 0u, second);
+            const u32 found = find_by_name_and_qualifier(game, self, 0u, second);
             if (found != 0u) {
-                const u32 part = func_0886A9A0(game, found, 5u);
+                const u32 part = get_child(game, found, 5u);
                 if (part != 0u) func_0886F8AC(game);
             }
         }
@@ -151,10 +151,10 @@ GT_FUNCTION(0x088790C0u, func_088790C0, Void, (Game &game, Ptr<Object_088756F0> 
     func_08B77BFC(game, token);
     const Ptr<u8> name = Tokenizer_next_word(game, reader);
     if (s32_at(game, frame.at(0xCu)) > 0) {
-        const u32 found = func_088756F0(game, self, 0u, name);
+        const u32 found = find_by_name_and_qualifier(game, self, 0u, name);
         if (found != 0u) {
-            const u32 part = func_0886A9A0(game, found, 1u);
-            const u32 target = func_08B9A72C(game, part);
+            const u32 part = get_child(game, found, 1u);
+            const u32 target = cast_to_static_type_3(game, part);
             if (target != 0u) func_0886F84C(game);
         }
     }
@@ -164,7 +164,7 @@ GT_FUNCTION(0x088790C0u, func_088790C0, Void, (Game &game, Ptr<Object_088756F0> 
 
 // Reads from the stream `stream` and decodes a string of hex digits into single bits (digit i gives bit i & 3 of its
 // value), stored from a start position on into part 2 of an item of `a0`; a negative position sets them all instead.
-GT_FUNCTION(0x08879190u, func_08879190, Void, (Game &game, Ptr<Object_08879190> self, u32 stream)) {
+GT_FUNCTION(0x08879190u, set_bits_from_hex_string, Void, (Game &game, Ptr<Object_08879190> self, u32 stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -174,13 +174,13 @@ GT_FUNCTION(0x08879190u, func_08879190, Void, (Game &game, Ptr<Object_08879190> 
     const u32 length = g_08C89820;
     local_4 = start;
     local_8 = length;
-    func_08875658(game, self, &local_4, reader, 2u);
+    read_values_from_tokens(game, self, &local_4, reader, 2u);
     const Ptr<s8> digits = Tokenizer_next_word(game, reader);
 
     if (s32_at(game, frame.at(0x14u)) >= 2) {
         const u32 object = func_0886B2F4(game, self->f0);
         if (object != 0u && func_0886A950(game, object, text_08CA008C) != 0u) {
-            const Ptr<Object_088852C4> target = func_0886A9A0(game, object, 2u);
+            const Ptr<Object_088852C4> target = get_child(game, object, 2u);
             if (s32_at(game, address_of(local_4)) < 0) {
                 func_088852C4(game, target, local_8 != 0u ? 1u : 0u);
             } else if (s32_at(game, address_of(local_8)) > 0) {
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08879190u, func_08879190, Void, (Game &game, Ptr<Object_08879190> 
 
 // Reads a value from the stream `stream`; with arguments left, every element of the list of `a0` gets it through
 // 0x088758FC.
-GT_FUNCTION(0x088794DCu, func_088794DC, Void, (Game &game, Ptr<Object_088758FC> self, u32 stream)) {
+GT_FUNCTION(0x088794DCu, apply_value_to_all_items, Void, (Game &game, Ptr<Object_088758FC> self, u32 stream)) {
     GT_FRAME(0x40u);
     const u32 reader = frame.at(4u);
     Tokenizer_start(game, reader, stream);
@@ -224,8 +224,8 @@ GT_FUNCTION(0x088794DCu, func_088794DC, Void, (Game &game, Ptr<Object_088758FC> 
         const s32 count = signed_of(func_0886B2E0(game, self->f0));
         if (count > 0) {
             for (s32 index = 0; index != count; ++index) {
-                const u32 element = func_0886BC5C(game, self->f0, static_cast<u32>(index));
-                func_088758FC(game, self, element, value);
+                const u32 element = get_node_value_at_index_2(game, self->f0, static_cast<u32>(index));
+                forward_queried_object(game, self, element, value);
             }
         }
     }
@@ -236,7 +236,7 @@ GT_FUNCTION(0x088794DCu, func_088794DC, Void, (Game &game, Ptr<Object_088758FC> 
 // Reads an id and two numbers from the stream `stream`; with arguments left, both numbers become fixed point (x 2^20,
 // at most 0x800000) and go with the id to the handler of `a0` (virtual +8). One argument means zero for both, two
 // mean zero for the second.
-GT_FUNCTION(0x08879B00u, func_08879B00, Void, (Game &game, Ptr<Object_08879B00> owner, u32 stream)) {
+GT_FUNCTION(0x08879B00u, send_fixed_point_values_command, Void, (Game &game, Ptr<Object_08879B00> owner, u32 stream)) {
     GT_FRAME(0x50u);
     const u32 reader = frame.at(4u);
     Tokenizer_start(game, reader, stream);
@@ -245,11 +245,11 @@ GT_FUNCTION(0x08879B00u, func_08879B00, Void, (Game &game, Ptr<Object_08879B00> 
     const Ptr<u8> first_token = Tokenizer_next_word(game, reader);
     const u64 both = func_08B77BF4(game, first_token);
     const u32 first_low = static_cast<u32>(both);
-    const float first = func_08B71EC8(game, first_low, static_cast<u32>(both >> 32));
+    const float first = double_to_float(game, first_low, static_cast<u32>(both >> 32));
     const Ptr<u8> second_token = Tokenizer_next_word(game, reader);
     const u64 both_2 = func_08B77BF4(game, second_token);
     const u32 second_low = static_cast<u32>(both_2);
-    const float second = func_08B71EC8(game, second_low, static_cast<u32>(both_2 >> 32));
+    const float second = double_to_float(game, second_low, static_cast<u32>(both_2 >> 32));
 
     const s32 arguments = s32_at(game, frame.at(0xCu));
     if (arguments > 0) {
@@ -271,21 +271,21 @@ GT_FUNCTION(0x08879B00u, func_08879B00, Void, (Game &game, Ptr<Object_08879B00> 
 
 // Reads two words from the stream `a1` and applies the second to `a0` (0x088757EC), then lets 0x08879E14 read the
 // rest of the stream into `a0`.
-GT_FUNCTION(0x0887A038u, func_0887A038, Void, (Game &game, Ptr<Object_088756F0> destination, u32 source)) {
+GT_FUNCTION(0x0887A038u, reload_named_record, Void, (Game &game, Ptr<Object_088756F0> destination, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, reader, 4u);
     Tokenizer_start(game, &reader, source);
     Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&reader));
     const Ptr<u8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&reader));
-    func_088757EC(game, destination, name);
-    func_08879E14(game, destination, source);
+    shut_down_named_object(game, destination, name);
+    read_record_with_source_setter(game, destination, source);
     const u32 text = reader.f0;
     release_string_312(game.rt, game.ctx, text, frame.at(0u));
 }
 
 // Reads two names from the stream `text`; with arguments left, builds a new 0x7C-byte item from the second, configures
 // its part 3, connects it to the description 0x0886C798 makes of the first name and adds it to `a0`.
-GT_FUNCTION(0x0887A28Cu, func_0887A28C, Void, (Game &game, Ptr<Object_0887A28C> self, u32 text)) {
+GT_FUNCTION(0x0887A28Cu, add_item_from_text, Void, (Game &game, Ptr<Object_0887A28C> self, u32 text)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_0886C798, local_4, 4u);
     const u32 reader = frame.at(8u);
@@ -296,15 +296,15 @@ GT_FUNCTION(0x0887A28Cu, func_0887A28C, Void, (Game &game, Ptr<Object_0887A28C> 
         const Ptr<Object_0886AF24> owner = self->f0;
         const Ptr<Object_0887F704> block = static_cast<u32>(operator_new(game, 0x7Cu));
         func_0887FFBC(game, block, second, owner);
-        const Ptr<Object_0887A28C_part> part = func_0886A9A0(game, pointer_cast<Object_0886A9A0>(block), 3u);
+        const Ptr<Object_0887A28C_part> part = get_child(game, pointer_cast<Object_0886A9A0>(block), 3u);
         if (part != 0u) {
             const u32 flags = part->f10;
             part->fC = 0x24u;
             part->f10 = with_bit_field(flags | 3u, 0u, 2u, 1u);
         }
         func_0886C798(game, &local_4, self->f0, first);
-        func_0887F7C8(game, block, local_4.f0);
-        func_0886ADEC(game, pointer_cast<Object_0886ADEC>(block), 1u);
+        set_member_source_from_text(game, block, local_4.f0);
+        apply_member_parts(game, pointer_cast<Object_0886ADEC>(block), 1u);
         func_0886B2E8(game, pointer_cast<Object_0886B2E8>(self->f0), block);
         const u32 described = local_4.f0;
         release_string_312(game.rt, game.ctx, described, frame.at(1u));
@@ -314,17 +314,17 @@ GT_FUNCTION(0x0887A28Cu, func_0887A28C, Void, (Game &game, Ptr<Object_0887A28C> 
 
 // Reads a name from the stream `text`; with arguments left, the thing 0x088756F0 finds in `a0` gets (0x0886DF90) the
 // description 0x0886C798 makes of that name.
-GT_FUNCTION(0x0887A830u, func_0887A830, Void, (Game &game, Ptr<Object_088756F0> self, u32 text)) {
+GT_FUNCTION(0x0887A830u, set_named_item_source, Void, (Game &game, Ptr<Object_088756F0> self, u32 text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0886C798, local_4, 4u);
     const u32 reader = frame.at(8u);
     Tokenizer_start(game, reader, text);
     const u32 name = Tokenizer_next_word(game, reader);
     if (s32_at(game, frame.at(0x10u)) > 0) {
-        const Ptr<Object_0886DF90> found = func_088756F0(game, self, text_08CA0084, text_08CA0074);
+        const Ptr<Object_0886DF90> found = find_by_name_and_qualifier(game, self, text_08CA0084, text_08CA0074);
         if (found != 0u) {
             func_0886C798(game, &local_4, self->f0, name);
-            func_0886DF90(game, found, local_4.f0);
+            set_source_or_remove_child(game, found, local_4.f0);
             const u32 described = local_4.f0;
             release_string_312(game.rt, game.ctx, described, frame.at(1u));
         }

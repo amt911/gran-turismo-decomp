@@ -59,13 +59,13 @@ GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, Ptr<Object_08AE3158> 
     const Ptr<Object_08AE3158_result> node = signed_of(head->f8) >= 0 ? head : nullptr;
     if (node == 0u) {
         if ((g_08CDFB3C->f0 & 2u) != 0u) {
-            func_08AD83B8(game, g_08CDFB44, text_08C9145C, 0x1B2u, text_08C914E8, count);
+            log_formatted_message(game, g_08CDFB44, text_08C9145C, 0x1B2u, text_08C914E8, count);
         }
         return 0u;
     }
     if (mode != 0u && mode != 1u) {
         if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            func_08AD83B8(game, g_08CDFB40->f0, text_08C9145C, 0x1C3u, text_08C914BC, mode);
+            log_formatted_message(game, g_08CDFB40->f0, text_08C9145C, 0x1C3u, text_08C914BC, mode);
         }
         unlink_node_616(game, node);
         link_before_616(game, free_list, node);
@@ -73,10 +73,10 @@ GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, Ptr<Object_08AE3158> 
     }
     const float total = mode == 0u ? g_08CB6120 : 500000.0f;
     const float scale = total / static_cast<float>(signed_of(count));
-    const u32 slot = func_08AE69F4(game, mode, owner->f10);
+    const u32 slot = acquire_free_slot(game, mode, owner->f10);
     if (signed_of(slot) < 0) {
         if ((g_08CDFB3C->f0 & 2u) != 0u) {
-            func_08AD83B8(game, g_08CDFB44, text_08C9145C, 0x1C9u, text_08C914D8);
+            log_formatted_message(game, g_08CDFB44, text_08C9145C, 0x1C9u, text_08C914D8);
         }
         unlink_node_616(game, node);
         link_before_616(game, free_list, node);
@@ -144,26 +144,26 @@ GT_FUNCTION(0x08AE3158u, func_08AE3158, Word, (Game &game, Ptr<Object_08AE3158> 
 
 // Starts a node (mode 1) for the message's key, value and frame count and stamps it with the owner's halfword +0x22; if none
 // can be made and that tag is not negative, the tag is given to 0x08ADA528.
-GT_FUNCTION(0x08AE3914u, func_08AE3914, Void, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3914_1> message, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE3914u, start_tagged_node, Void, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3914_1> message, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08AE3914_owner> owner = self->f10;
     const u32 key = message->f4;
     const u32 frames = message->fC;
     const s32 tag = owner->f22;
     const u32 value = message->f8;
-    func_08AE3604(game, self, key);
-    if (func_08ADA4D8(game, static_cast<u32>(tag)) == 0u) return;
+    free_voices_by_key(game, self, key);
+    if (add_entry_reference(game, static_cast<u32>(tag)) == 0u) return;
     const Ptr<Object_08AE3158_result> node = func_08AE3158(game, self, key, 1u, value, frames);
     if (node != 0u) {
         node->f1C = static_cast<u32>(tag);
     } else if (tag >= 0) {
-        func_08ADA528(game, static_cast<u32>(tag));
+        release_entry_reference(game, static_cast<u32>(tag));
     }
 }
 
 // Sets bit 2 of the object's flags (+0xC) from whether source +4 is non-zero and, if that changed them, sends message 0x15
 // with that value to 0x08AE85E8 for each live node of the list at +0x18.
-GT_FUNCTION(0x08AE3B24u, func_08AE3B24, Word, (Game &game, Ptr<Object_08AE3B24> object, Ptr<Object_08AE3B24_1> source, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE3B24u, set_flag_and_notify_voices, Word, (Game &game, Ptr<Object_08AE3B24> object, Ptr<Object_08AE3B24_1> source, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x50u);
     const u32 value = source->f4;
     const u32 old_flags = object->fC;
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08AE3B24u, func_08AE3B24, Word, (Game &game, Ptr<Object_08AE3B24> 
     while (node != 0u) {
         put(game, frame.at(0u), 0x15u);
         put(game, frame.at(4u), value);
-        func_08AE85E8(game, static_cast<u32>(node->f1A), frame.at(0u));
+        dispatch_record_message(game, static_cast<u32>(node->f1A), frame.at(0u));
         next = node->f4;
         at_end = next->f8 < 0;
         result = at_end ? 1u : 0u;
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08AE3B24u, func_08AE3B24, Word, (Game &game, Ptr<Object_08AE3B24> 
 }
 
 // Sends the node's slot (+0x1A) a six-word message built on the stack: {0, value1, the halfword at *(+0x24), value2, value3, value4}.
-GT_FUNCTION(0x08AE4488u, func_08AE4488, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value1, u32 value2, u32 value3, u32 value4)) {
+GT_FUNCTION(0x08AE4488u, send_type_0_message, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value1, u32 value2, u32 value3, u32 value4)) {
     GT_FRAME(0x50u);
     put(game, frame.at(4u), value1);
     put(game, frame.at(0u), 0u);
@@ -198,25 +198,25 @@ GT_FUNCTION(0x08AE4488u, func_08AE4488, Void, (Game &game, Ptr<Object_08AE3678> 
     put(game, frame.at(8u), static_cast<u32>(half));
     put(game, frame.at(0x10u), value3);
     put(game, frame.at(0x14u), value4);
-    func_08AE85E8(game, static_cast<u32>(slot), frame.at(0u));
+    dispatch_record_message(game, static_cast<u32>(slot), frame.at(0u));
 }
 
 // Sends message 0xF {0xF, value1, value2, value3}: to the object through 0x08AE4568 when `to_object` is non-zero, else to its slot (+0x1A).
-GT_FUNCTION(0x08AE47C4u, func_08AE47C4, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value1, u32 value2, u32 value3, u32 to_object)) {
+GT_FUNCTION(0x08AE47C4u, send_three_value_message, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value1, u32 value2, u32 value3, u32 to_object)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0u), 0xFu);
     put(game, frame.at(4u), value1);
     put(game, frame.at(8u), value2);
     put(game, frame.at(0xCu), value3);
     if (to_object != 0u) {
-        func_08AE4568(game, object, frame.at(0u));
+        send_to_same_id_voices(game, object, frame.at(0u));
     } else {
-        func_08AE85E8(game, static_cast<u32>(object->f1A), frame.at(0u));
+        dispatch_record_message(game, static_cast<u32>(object->f1A), frame.at(0u));
     }
 }
 
 // Passes 0x08AE3828 a five-word message {0, 0x08AE4A7C's answer, the halfword at a1 +0x18, a3, t0} for the object in a0.
-GT_FUNCTION(0x08AE4A90u, func_08AE4A90, Void, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3678> source, u32 a2, u32 field_0c, u32 field_10)) {
+GT_FUNCTION(0x08AE4A90u, request_voice_start, Void, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3678> source, u32 a2, u32 field_0c, u32 field_10)) {
     GT_FRAME(0x40u);
     const u32 answer = func_08AE4A7C(game, self, source, a2);
     const s32 half = source->f18;
@@ -225,34 +225,34 @@ GT_FUNCTION(0x08AE4A90u, func_08AE4A90, Void, (Game &game, Ptr<Object_08AE3158> 
     put(game, frame.at(4u), answer);
     put(game, frame.at(8u), static_cast<u32>(half));
     put(game, frame.at(0u), 0u);
-    func_08AE3828(game, self, frame.at(0u));
+    start_requested_voice(game, self, frame.at(0u));
 }
 
 // Returns 3 when 0x08AE35BC accepts what 0x08AE4A7C gives for the object, else 0.
-GT_FUNCTION(0x08AE4B68u, func_08AE4B68, Word, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3678> object, u32 a2)) {
+GT_FUNCTION(0x08AE4B68u, get_code_if_in_chain, Word, (Game &game, Ptr<Object_08AE3158> self, Ptr<Object_08AE3678> object, u32 a2)) {
     GT_FRAME(0x10u);
     const u32 item = func_08AE4A7C(game, self, object, a2);
-    const u32 found = func_08AE35BC(game, self, item);
+    const u32 found = is_in_chain(game, self, item);
     return found != 0u ? 3u : 0u;
 }
 
 // If the block at 0x08D40978 is in use, releases its three handles (+0x24, +0x3C, +0x54) and clears its 0xC0 bytes.
-GT_FUNCTION(0x08AE687Cu, func_08AE687C, Void, (Game &game)) {
+GT_FUNCTION(0x08AE687Cu, release_and_clear_table, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AE687C_table> table = pointer_cast<Object_08AE687C_table>(&g_08D40978);
     if (table->f0 == 0u) return;
-    func_08AD85C8(game, table->f24);
-    func_08AD85C8(game, table->f3C);
-    func_08AD85C8(game, table->f54);
+    call_hook_if_non_null(game, table->f24);
+    call_hook_if_non_null(game, table->f3C);
+    call_hook_if_non_null(game, table->f54);
     gt_libc_memset(game, pointer_cast<u8>(table), 0u, 0xC0u);
 }
 
 // Moves a parameter (kind) of object a1 to a target (a3, added to the current value when t1 is set), clamped to the kind's
 // range: at once when the frame count t0 is not positive, else by a fade node linked into list a0. Returns the node or 0.
-GT_FUNCTION(0x08AE6BCCu, func_08AE6BCC, Void, (Game &game, Ptr<Object_08AE6BCC> list, Ptr<u16> object, u32 kind, u32 amount, u32 frames, u32 relative)) {
+GT_FUNCTION(0x08AE6BCCu, start_parameter_fade, Void, (Game &game, Ptr<Object_08AE6BCC> list, Ptr<u16> object, u32 kind, u32 amount, u32 frames, u32 relative)) {
     GT_FRAME(0x20u);
-    func_08AE6E94(game, list, kind);
-    const u32 current = func_08AE69A0(game, object, kind);
+    release_fade_node_by_key(game, list, kind);
+    const u32 current = get_table_value_or_default(game, object, kind);
     const s32 wanted = signed_of(relative != 0u ? current + amount : amount);
     s32 target = wanted;
     switch (kind) {
@@ -289,14 +289,14 @@ GT_FUNCTION(0x08AE6BCCu, func_08AE6BCC, Void, (Game &game, Ptr<Object_08AE6BCC> 
         return;
     }
     if (signed_of(frames) <= 0) {
-        func_08AE6920(game, pointer_cast<s16>(object), kind, limit);
+        set_table_value(game, pointer_cast<s16>(object), kind, limit);
         return;
     }
     const Ptr<Object_08AE6BCC_head> head = g_08D409C0;
     const Ptr<Object_08AE6BCC_head> node = head->f8 < 0 ? nullptr : head;
     if (node == 0u) {
         if ((g_08CDFB3C->f0 & 2u) != 0u) {
-            func_08AD83B8(game, g_08CDFB44, text_08C91908, 0x2EAu, text_08C91994);
+            log_formatted_message(game, g_08CDFB44, text_08C91908, 0x2EAu, text_08C91994);
         }
         return;
     }
@@ -315,13 +315,13 @@ GT_FUNCTION(0x08AE6BCCu, func_08AE6BCC, Void, (Game &game, Ptr<Object_08AE6BCC> 
 
 // Releases a fade node: when it has an object (+0x10) first applies its kind (+0x14) and target (+0x16) through
 // 0x08AE6920, then moves the node to the free list at 0x08D409BC.
-GT_FUNCTION(0x08AE6DCCu, func_08AE6DCC, Void, (Game &game, Ptr<Object_08AE6DCC> node)) {
+GT_FUNCTION(0x08AE6DCCu, release_fade_node, Void, (Game &game, Ptr<Object_08AE6DCC> node)) {
     GT_FRAME(0x10u);
     const Ptr<s16> object = node->f10;
     if (object != 0u) {
         const s32 kind = node->f14;
         const s32 target = node->f16;
-        func_08AE6920(game, object, static_cast<u32>(kind), static_cast<u32>(target));
+        set_table_value(game, object, static_cast<u32>(kind), static_cast<u32>(target));
     }
     unlink_node_616(game, node);
     (void)(link_before_616(game, &g_08D409BC, node));
@@ -329,7 +329,7 @@ GT_FUNCTION(0x08AE6DCCu, func_08AE6DCC, Void, (Game &game, Ptr<Object_08AE6DCC> 
 
 // Picks a record of the {first, last} index range a0 in group a2 and returns its word +0: kind (a3) 0 / 1 the highest
 // level (ties: rank) with level >= / > key a1, kind 2 a random one with level >= key. Under t0 records in the group, 0x08AE9798.
-GT_FUNCTION(0x08AE991Cu, func_08AE991C, Word, (Game &game, Ptr<Object_08AE9798> range, s32 key, u32 group, s32 kind, s32 requested, u32, u32, u32)) {
+GT_FUNCTION(0x08AE991Cu, pick_record_by_level, Word, (Game &game, Ptr<Object_08AE9798> range, s32 key, u32 group, s32 kind, s32 requested, u32, u32, u32)) {
     const s32 wanted = requested < 1 ? 1 : requested;
     GT_FRAME(0x20u);
     const s32 first = signed_of(range->f0);
@@ -356,7 +356,7 @@ GT_FUNCTION(0x08AE991Cu, func_08AE991C, Word, (Game &game, Ptr<Object_08AE9798> 
             }
         }
         if (total < wanted) {
-            return func_08AE9798(game, range, static_cast<u32>(key));
+            return pick_record_by_priority_2(game, range, static_cast<u32>(key));
         }
         return best;
     }
@@ -372,12 +372,12 @@ GT_FUNCTION(0x08AE991Cu, func_08AE991C, Word, (Game &game, Ptr<Object_08AE9798> 
             }
         }
         if (total < wanted) {
-            return func_08AE9798(game, range, static_cast<u32>(key));
+            return pick_record_by_priority_2(game, range, static_cast<u32>(key));
         }
         if (eligible <= 0) {
             return 0xFFFFFFFFu;
         }
-        const s32 chosen = remainder(signed_of(func_08AD9E2C(game)), eligible);
+        const s32 chosen = remainder(signed_of(get_random_number(game)), eligible);
         s32 seen = 0;
         if (last >= first) {
             Ptr<Object_08AE991C_record_v3> record = g_08D40A3C + static_cast<u32>(first) * 0x38u;
@@ -390,12 +390,12 @@ GT_FUNCTION(0x08AE991Cu, func_08AE991C, Word, (Game &game, Ptr<Object_08AE9798> 
             }
         }
         if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            func_08AD83B8(game, g_08CDFB40->f0, text_08C91AB4, 0x1BFu, text_08C91B00, static_cast<u32>(total), static_cast<u32>(seen), static_cast<u32>(chosen));
+            log_formatted_message(game, g_08CDFB40->f0, text_08C91AB4, 0x1BFu, text_08C91B00, static_cast<u32>(total), static_cast<u32>(seen), static_cast<u32>(chosen));
         }
         return 0xFFFFFFFFu;
     }
     if ((g_08CDFB3C->f0 & 1u) != 0u) {
-        func_08AD83B8(game, g_08CDFB40->f0, text_08C91AB4, 0x1CBu, text_08C91AE4, static_cast<u32>(kind), static_cast<u32>(wanted), range);
+        log_formatted_message(game, g_08CDFB40->f0, text_08C91AB4, 0x1CBu, text_08C91AE4, static_cast<u32>(kind), static_cast<u32>(wanted), range);
     }
     return 0xFFFFFFFFu;
 }

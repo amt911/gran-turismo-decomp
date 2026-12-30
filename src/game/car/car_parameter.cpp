@@ -47,8 +47,8 @@ static View<CarBlock> selected_block(const View<CarParameterData> &car) {
 static u32 sign_extended(std::int8_t value) { return static_cast<u32>(static_cast<s32>(value)); }
 
 // setCarCode (0x08855990) calls both users of this after setting the code: each runs a function on block 0 and,
-// when it answers non-zero, func_08932450 on blocks 1 and 2 with block 0. They differ only in the first
-// function (func_08935B10 / func_08935B88); what they do isn't established, so they keep their addresses.
+// when it answers non-zero, copy_record_bytes on blocks 1 and 2 with block 0. They differ only in the first
+// function (dispatch_by_lookup_key / find_key_and_dispatch); what they do isn't established, so they keep their addresses.
 template <class Test>
 static u32 copy_to_other_blocks(Game &game, u32 handle, Test test) {
     GT_FRAME(0x20u);
@@ -56,7 +56,7 @@ static u32 copy_to_other_blocks(Game &game, u32 handle, Test test) {
     if (count != 0u) {
         for (u32 i = 1u; i != CarParameterData::blocks_count; ++i) {
             const View<CarParameterData> car = data_of(game, handle);
-            func_08932450(game, car.blocks(i).address(), car.blocks(0).address());
+            copy_record_bytes(game, car.blocks(i).address(), car.blocks(0).address());
         }
     }
     return count;
@@ -88,12 +88,12 @@ GT_FUNCTION(0x088A5974u, CarParameter_set_quality_flag, Word, (Game &game, u32 h
     return car.address();
 }
 
-// color: hands the colour to func_08932748 for each of the three blocks; returns what the last call gives.
+// color: hands the colour to set_color_index for each of the three blocks; returns what the last call gives.
 GT_FUNCTION(0x088A599Cu, CarParameter_set_color, Word, (Game &game, u32 handle, u32 color)) {
     GT_FRAME(0x20u);
     u32 result = 0u;
     for (u32 i = 0u; i != CarParameterData::blocks_count; ++i) {
-        result = func_08932748(game, data_of(game, handle).blocks(i).address(), color);
+        result = set_color_index(game, data_of(game, handle).blocks(i).address(), color);
     }
     return result;
 }
@@ -165,10 +165,10 @@ GT_FUNCTION(0x088A5A0Cu, CarParameter_end_info, Word, (Game &game, u32 handle)) 
     return car.address();
 }
 
-// deepCopy(handle, other): func_088A5450 on the two data pointers.
+// deepCopy(handle, other): copy_from_3 on the two data pointers.
 GT_FUNCTION(0x088A6C18u, CarParameter_deep_copy, Void, (Game &game, Ptr<Object_0881AFA0_1> handle, Ptr<Object_0881AFA0_1> other)) {
     GT_FRAME(0x10u);
-    func_088A5450(game, handle->f0[0u].f0, other->f0[0u].f0);
+    copy_from_3(game, handle->f0[0u].f0, other->f0[0u].f0);
 }
 
 // setChangeableParams(a, b): func_088A5580(*a, *b) (tail call).
@@ -176,24 +176,24 @@ GT_FUNCTION(0x088A6C48u, CarParameter_set_changeable_params, Word, (Game &game, 
     return func_088A5580(game, first->f0[0u].f0, second->f0[0u].f0);
 }
 
-// set_changeable_params with another target: func_08B08B60(*a, *b) (tail call).
+// set_changeable_params with another target: copy_game_information(*a, *b) (tail call).
 GT_FUNCTION(0x08B08D48u, func_08B08D48, Void, (Game &game, Ptr<Object_08B08D48> first, Ptr<Object_08B08D48_1> second)) {
-    func_08B08B60(game, first->f0, second->f0);
+    copy_game_information(game, first->f0, second->f0);
 }
 
-// The selected block's address (what isCVT and isATOnly inspect through func_08932598 / func_089325E0).
+// The selected block's address (what isCVT and isATOnly inspect through is_cvt / is_automatic_only).
 GT_FUNCTION(0x088A6608u, CarParameter_selected_block_address, Word, (Game &game, u32 handle)) {
     return selected_block(data_of(game, handle)).address();
 }
 
-// setCarCode helper: func_08935B10 on block 0 and, when non-zero, copies block 0 to blocks 1 and 2.
-GT_FUNCTION(0x088A58A4u, func_088A58A4, Word, (Game &game, u32 handle, u32 extra, u32 first, u32 second)) {
-    return copy_to_other_blocks(game, handle, [&](u32 block) { return func_08935B10(game, block, extra, first, second); });
+// setCarCode helper: dispatch_by_lookup_key on block 0 and, when non-zero, copies block 0 to blocks 1 and 2.
+GT_FUNCTION(0x088A58A4u, set_car_code, Word, (Game &game, u32 handle, u32 extra, u32 first, u32 second)) {
+    return copy_to_other_blocks(game, handle, [&](u32 block) { return dispatch_by_lookup_key(game, block, extra, first, second); });
 }
 
-// setCarCode helper: func_08935B88 on block 0 and, when non-zero, copies block 0 to blocks 1 and 2.
-GT_FUNCTION(0x088A5820u, func_088A5820, Word, (Game &game, u32 handle, Ptr<Object_08838DA8_1> argument)) {
-    return copy_to_other_blocks(game, handle, [&](u32 block) { return func_08935B88(game, block, argument); });
+// setCarCode helper: find_key_and_dispatch on block 0 and, when non-zero, copies block 0 to blocks 1 and 2.
+GT_FUNCTION(0x088A5820u, set_car_code_2, Word, (Game &game, u32 handle, Ptr<Object_08838DA8_1> argument)) {
+    return copy_to_other_blocks(game, handle, [&](u32 block) { return find_key_and_dispatch(game, block, argument); });
 }
 
 } // namespace gt::game

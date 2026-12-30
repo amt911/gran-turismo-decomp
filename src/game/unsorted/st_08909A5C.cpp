@@ -14,7 +14,7 @@ using namespace structured;
 // (z - grid+0x1C) * columns * grid+0x2C truncated, row clamped to the halfword count at +0x10 and column clamped to
 // the halfword count at +0x12; the list at word(grid+0x14)[row + rows * column] is walked and the node (+4/+8/+0xC =
 // position) nearest the point wins. v0 = v1 = that node, 0 when there is none.
-GT_FUNCTION(0x08909B60u, func_08909B60, Word, (Game &game, Ptr<Object_08909B60> self, float x, float y, float z)) {
+GT_FUNCTION(0x08909B60u, find_nearest_grid_node, Word, (Game &game, Ptr<Object_08909B60> self, float x, float y, float z)) {
     const u32 rows = self->f10;
     const u32 columns = self->f12;
     const s32 row_limit = static_cast<s32>(rows) - 1;

@@ -123,7 +123,7 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
         put(game, a_copy + 4u, a_value);
         put(game, b_copy + 4u, b_value);
         put(game, b_copy, b_start);
-        const u64 end = func_08C699FC(game, context, a_copy, b_copy, format, flags(), number);
+        const u64 end = extract_long(game, context, a_copy, b_copy, format, flags(), number);
         const u32 parsed = word(game, number);
         if (parsed < 2u) {
             put8(game, out(), parsed != 0u);
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
         fresh->f25 = 0u;
         fresh->f64 = 0u;
         func_08C661C4(game, fresh, format + 0x6Cu);
-        func_08B5C2F8(game, pointer_cast<Object_08B5C2F8>(format->f6C), pointer_cast<Object_08B5C2F8_1>(fresh), key);
+        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(format->f6C), pointer_cast<Object_08B5C2F8_1>(fresh), key);
         item = entry->f0;
     }
 
@@ -270,7 +270,7 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
 }
 
 // Compares the string *self (length at -0xC) with the C string a1: memcmp of the shorter length, else the difference of the lengths.
-GT_FUNCTION(0x08C73E84u, func_08C73E84, Word, (Game &game, Ptr<Object_08C73E84> self, Ptr<Object_08838DA8_1> text)) {
+GT_FUNCTION(0x08C73E84u, compare_with_c_string_2, Word, (Game &game, Ptr<Object_08C73E84> self, Ptr<Object_08838DA8_1> text)) {
     GT_FRAME(0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
     const Ptr<Object_08838DA8_1> data = self->f0;

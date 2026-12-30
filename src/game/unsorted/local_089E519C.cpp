@@ -86,7 +86,7 @@ GT_FUNCTION(0x089E519Cu, mIconBox_enlist_class, Word, (Game &game, u32 mode, u32
 }
 
 // The cosine of the double `low`/`high`, corrected by the second double: the three-range polynomial described at the top.
-GT_FUNCTION(0x08B6C158u, func_08B6C158, DoubleWord, (Game &game, u32 low, u32 high, u32 tail_low, u32 tail_high)) {
+GT_FUNCTION(0x08B6C158u, compute_cosine_kernel_2, DoubleWord, (Game &game, u32 low, u32 high, u32 tail_low, u32 tail_high)) {
     const DoubleWord value{low, high};
     const DoubleWord tail{tail_low, tail_high};
     GT_FRAME(0x50u);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B6C158u, func_08B6C158, DoubleWord, (Game &game, u32 low, u32 hi
     const u32 magnitude = insert_bits(value.high, 0u, 31u, 1u);  // the high word without its sign
     const bool tiny = !(0x3E3FFFFFu < magnitude);
     // A tiny value for which 0x08B71DC8 answers zero returns the constant pair at 0x08CB6818 unchanged.
-    if (tiny && func_08B71DC8(game, value.low, value.high) == 0u) {
+    if (tiny && convert_double_to_int(game, value.low, value.high) == 0u) {
         const DoubleWord one = (DoubleWord{g_08CB6818, g_08CB681C});
         return pair(one.low, one.high);
     }

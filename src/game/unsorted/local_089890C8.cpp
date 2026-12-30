@@ -81,14 +81,14 @@ u32 insert_with_hint(Game &game, u32 tree, u32 position, u32 key, const HintInse
     }
     if (string_order(game, word(game, key), word(game, position + 0x10u)) < 0) {
         if (position == word(game, tree + 0xCu)) return insert_at(position, position);
-        const u32 before = func_08B5F174(game, position);
+        const u32 before = get_previous_tree_node(game, position);
         if (string_order(game, word(game, before + 0x10u), word(game, key)) >= 0) return insert_unique();
         if (word(game, before + 0xCu) != 0u) return insert_at(position, position);
         return insert_at(0u, before);
     }
     if (string_order(game, word(game, position + 0x10u), word(game, key)) >= 0) return position;
     if (word(game, tree + 0x10u) == position) return insert_at(0u, position);
-    const u32 after = func_08B5F100(game, position);
+    const u32 after = tree_increment(game, position);
     if (string_order(game, word(game, key), word(game, after + 0x10u)) >= 0) return insert_unique();
     if (word(game, position + 0xCu) != 0u) return insert_at(after, after);
     return insert_at(0u, position);
@@ -191,11 +191,11 @@ GT_FUNCTION(0x08B94A58u, func_08B94A58, Word, (Game &game, Ptr<Object_0896BF44> 
     return insert_with_hint(game, tree, hint, key, callees);
 }
 
-GT_FUNCTION(0x08C47208u, func_08C47208, Word, (Game &game, Ptr<u32> first, u32 last, u32 value_address)) {
+GT_FUNCTION(0x08C47208u, find_word_2, Word, (Game &game, Ptr<u32> first, u32 last, u32 value_address)) {
     return find_unrolled(game, first, last, value_address);
 }
 
-GT_FUNCTION(0x08C47338u, func_08C47338, Word, (Game &game, Ptr<u32> first, u32 last, u32 value_address)) {
+GT_FUNCTION(0x08C47338u, find_word_in_range, Word, (Game &game, Ptr<u32> first, u32 last, u32 value_address)) {
     return find_unrolled(game, first, last, value_address);
 }
 

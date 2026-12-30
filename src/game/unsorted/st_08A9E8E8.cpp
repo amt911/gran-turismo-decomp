@@ -689,7 +689,7 @@ using namespace st_08A9E8E8;
 
 // printf of the game's output stream: a0 = the stream object (its virtual methods supply the arguments and take the
 // text; +4..+0x1C hold the printf state), a1 = the format. Returns the number of bytes written, -1 when a write failed.
-GT_FUNCTION(0x08A9E8E8u, func_08A9E8E8, Word, (Game &game, u32 stream, Ptr<Object_08838DA8_1> format)) {
+GT_FUNCTION(0x08A9E8E8u, print_formatted, Word, (Game &game, u32 stream, Ptr<Object_08838DA8_1> format)) {
     Frame frame(game, 0x320u);
     // The prologue's register slots (s0-s7, fp, ra): later code reads these stack words.
     const Saved saved(game.rt, game.ctx, frame,

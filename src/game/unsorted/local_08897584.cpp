@@ -18,7 +18,7 @@ u32 own_unaligned_word(Runtime &rt, u32 address) {
 } // namespace
 
 // Sets the swapped flag and copies an unaligned pair into the object behind a0.
-GT_FUNCTION(0x08897584u, func_08897584, Void, (Game &game, Ptr<Object_08897584> self, u32 source)) {
+GT_FUNCTION(0x08897584u, set_flag_and_pair, Void, (Game &game, Ptr<Object_08897584> self, u32 source)) {
     self->f0->f9C = __builtin_bswap32(1u);
     const u32 first = own_unaligned_word(game, source);
     const u32 second = own_unaligned_word(game, source + 0x4u);

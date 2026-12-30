@@ -43,7 +43,7 @@ using namespace st_08C437F8;
 
 // Runs one command of a display-list stream: a0 = self, a1 = its data word, a2 = index, a3 = context, t0 = address of
 // the stream cursor, t1 = mode. Answers 0 at the end-of-block command and 1 otherwise.
-GT_FUNCTION(0x08C437F8u, func_08C437F8, Word, (Game &game, Ptr<Object_088853F0_1> self, Ptr<Object_08C437F8_1> data, u32 index, Ptr<Object_08AF7FF8_1> context, Ptr<Object_08C437F8_4> cursor, u32 mode)) {
+GT_FUNCTION(0x08C437F8u, run_display_list_command, Word, (Game &game, Ptr<Object_088853F0_1> self, Ptr<Object_08C437F8_1> data, u32 index, Ptr<Object_08AF7FF8_1> context, Ptr<Object_08C437F8_4> cursor, u32 mode)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08C437F8_base> start = cursor->f0;
     const Ptr<float> table = context->fC;
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08C437F8u, func_08C437F8, Word, (Game &game, Ptr<Object_088853F0_1
             row = signed_of(call_virtual(game, object, 0x18u, {object}, {spacing}).v0);
             next = cursor->f0;
         } else {
-            row = signed_of(func_08AF826C(game, spacing));
+            row = signed_of(get_threshold_band(game, spacing));
         }
         const u32 count = u8_at(game, next);
         if (row >= signed_of(count)) row = signed_of(count - 1u);

@@ -32,7 +32,7 @@ u32 own_call(Game &game, u32 target, std::initializer_list<u32> arguments = {}) 
 // with sp[0] = sp[2] - 20.0. Every entry ends with 0x089DADCC(device, index * 4) and 0x089DAFA4(device, index * 4), the
 // first with f12 = sp[1] - 8.0, f13 = sp[2] - 8.0, f14 = f15 = f20, the second with (0, 0, 1, 1). v0: the last call's
 // answer, or (count - 1) * 2 when there is nothing to draw.
-GT_FUNCTION(0x088173ACu, func_088173AC, Word, (Game &game, Ptr<Object_088173AC> self, Ptr<Object_088173AC_1> data, u32 mode)) {
+GT_FUNCTION(0x088173ACu, rebuild_marker_sprites, Word, (Game &game, Ptr<Object_088173AC> self, Ptr<Object_088173AC_1> data, u32 mode)) {
     u32 result = 0u;
     GT_FRAME(0x60u);
     GT_LOCAL(float, local_0, 0u);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x088173ACu, func_088173AC, Word, (Game &game, Ptr<Object_088173AC> 
         const float first = data->f2288[entry].f0;
         put_float(game, frame.at(8u), point_y);
         put_float(game, frame.at(4u), first);
-        func_08B4AD64(game, frame.at(4u), &g_08CE2A04, frame.at(4u));
+        transform_point2_copy(game, frame.at(4u), &g_08CE2A04, frame.at(4u));
         if (entry == static_cast<s32>(word(game, frame.at(0x10u)))) {
             marker = 0.0f;
             const Ptr<Object_088173AC_flag_owner> flag_owner = self->f4;  // `lw v1, 0(fp)` again
@@ -68,15 +68,15 @@ GT_FUNCTION(0x088173ACu, func_088173AC, Word, (Game &game, Ptr<Object_088173AC> 
             flag_owner->fE0 = (flags & ~(1u << 14)) | (bit << 14);
             point_y = float_at(game, frame.at(4u)) - 20.0f;
             local_0 = point_y;
-            func_0896A9C4(game, pointer_cast<Object_08808D54>(self->f4), &local_0, 0u, 0u, 0u);
+            set_bounds_2(game, pointer_cast<Object_08808D54>(self->f4), &local_0, 0u, 0u, 0u);
             point_y = float_at(game, frame.at(8u)) - 20.0f;
             local_0 = point_y;
-            func_0896A9C4(game, pointer_cast<Object_08808D54>(self->f4), 0u, &local_0, 0u, 0u);
+            set_bounds_2(game, pointer_cast<Object_08808D54>(self->f4), 0u, &local_0, 0u, 0u);
         }
         const float x = float_at(game, frame.at(4u)) - 8.0f;
         const float y = float_at(game, frame.at(8u)) - 8.0f;
-        func_089DADCC(game, device, index, x, y, marker, marker);
-        result = func_089DAFA4(game, device, index, 0.0f, 0.0f, 1.0f, 1.0f);
+        set_vertex_quad(game, device, index, x, y, marker, marker);
+        result = set_texcoord_quad(game, device, index, 0.0f, 0.0f, 1.0f, 1.0f);
     }
     return result;
 }

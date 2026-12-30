@@ -30,18 +30,18 @@ GT_FUNCTION(0x0897E21Cu, mTransform_fill_class, Word, (Game &game)) {
 }
 
 // (a0 = object): returns 1 when float_at(a0 + 0x20C) * 0.9f < float_at(a0 + 0x208), else 0.
-GT_FUNCTION(0x0897E39Cu, func_0897E39C, Word, (Game &game, Ptr<Object_0897E39C> self)) {
+GT_FUNCTION(0x0897E39Cu, is_above_ninety_percent, Word, (Game &game, Ptr<Object_0897E39C> self)) {
     const float scaled = self->f20C * 0.9f;
     const float limit = self->f208;
     return scaled < limit ? 1u : 0u;
 }
 
 // Calls 0x089BD4DC and, when the result is non-null, tail-calls 0x089A2BF8(result, 0); returns otherwise.
-GT_FUNCTION(0x0897E3D0u, func_0897E3D0, Void, (Game &game, Ptr<mToolTipFace> self)) {
+GT_FUNCTION(0x0897E3D0u, notify_live_target_with_null, Void, (Game &game, Ptr<mToolTipFace> self)) {
     u32 result;
     {
         GT_FRAME(0x10u);
-        result = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
+        result = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(self));
     }
     if (result != 0u) func_089A2BF8(game, result, 0u);
 }
@@ -76,7 +76,7 @@ GT_FUNCTION(0x0897FC48u, mToolTipFace_property_map, Word, (Game &game, Ptr<mTool
 }
 
 // (a0 = object): returns f0 = (float_at(a0 + 0xA0) + 21.0f) * float_at(a0 + 0xC0).
-GT_FUNCTION(0x089833ACu, func_089833AC, Float, (Game &game, Ptr<Object_089833AC> self)) {
+GT_FUNCTION(0x089833ACu, get_line_height, Float, (Game &game, Ptr<Object_089833AC> self)) {
     const float base = self->fA0;
     const float scale = self->fC0;
     return psp_mul(base + 21.0f, scale);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089833ACu, func_089833AC, Float, (Game &game, Ptr<Object_089833AC>
 
 // Tail call to 0x089834A4 with a0 = 1, a1 = 0xFFFF; no arguments of its own.
 GT_FUNCTION(0x08983A0Cu, func_08983A0C, Word, (Game &game)) {
-    return func_089834A4(game, 1u, 0xFFFFu);
+    return register_static_members(game, 1u, 0xFFFFu);
 }
 
 // (a0 = object): calls 0x08BEF7E8(); if the word at result + 0x14 is zero, tail-calls 0x0897D66C(object).

@@ -17,7 +17,7 @@ using namespace structured;
 // 0x08BB404C: allocator + tree insert. s6 = "the key sorts before the node" flag (the node's word at +0x10 points at a
 // record whose float at +8 is the sort key); the global 0x08D75F5C is the allocator's state, created on first use.
 // a1 non-zero (or a2 == a0 + 4) sorts before unconditionally.
-GT_FUNCTION(0x08BB404Cu, func_08BB404C, Void, (Game &game, Ptr<Object_08BB404C> self, u32 flag, Ptr<Object_08B5F174> node, Ptr<Object_08BB404C_3> key)) {
+GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object_08BB404C> self, u32 flag, Ptr<Object_08B5F174> node, Ptr<Object_08BB404C_3> key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
     const Ptr<Object_08B5F174> end = address_of(self->f4);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08BB404Cu, func_08BB404C, Void, (Game &game, Ptr<Object_08BB404C> 
             } else {
                 bytes = count << 3;
             }
-            const u32 block = func_08B2B4D8(game, 0x10u, bytes);
+            const u32 block = allocate_aligned_with_retry(game, 0x10u, bytes);
             if (block == 0u) {
                 tail = 0u;
                 attach_key = true;
@@ -172,15 +172,15 @@ GT_FUNCTION(0x08BB404Cu, func_08BB404C, Void, (Game &game, Ptr<Object_08BB404C> 
         put(game, tail + 0x10u, key_value);
         if (key_value != 0u) key_value->f10 += 1u;
     }
-    func_08B5F2B8(game, insert_left, tail, pointer_cast<Object_08B5F2B8_1>(node), end);
+    tree_insert_and_rebalance(game, insert_left, tail, pointer_cast<Object_08B5F2B8_1>(node), end);
     self->f4.f10.f0 += 1u;
 }
 
-// func_08BB4368(tree, key): finds where the key (a pointer to an object whose float at +8 orders the nodes) belongs in the tree {.., left +8,
+// insert_by_float_key(tree, key): finds where the key (a pointer to an object whose float at +8 orders the nodes) belongs in the tree {.., left +8,
 // right +12, object +16, root tree[2]}: descends left when key < node (else right) to the last node visited (tree + 4 for an empty tree), then
-// func_08BB404C(tree, 0, that node, key).
+// insert_node_by_float_key(tree, 0, that node, key).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a non-empty tree: the descent was compared with the asm by hand (bc1fl: on !(key < node) the likely delay slot loads node[3], on key < node the fall-through loads node[2]; beqzl: a zero child ends with the node as parent (delay slot move r6, r3 runs only then), otherwise j with `move r3, r2`; NaN keys compare false and go right in both).
-GT_FUNCTION(0x08BB4368u, func_08BB4368, Void, (Game &game, Ptr<Object_08BB404C> tree, Ptr<Object_08BB404C_3> key)) {
+GT_FUNCTION(0x08BB4368u, insert_by_float_key, Void, (Game &game, Ptr<Object_08BB404C> tree, Ptr<Object_08BB404C_3> key)) {
     Ptr<Object_08B5F174> parent = address_of(tree->f4);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->f4.f4.f0);
     if (node != 0u) {
@@ -196,17 +196,17 @@ GT_FUNCTION(0x08BB4368u, func_08BB4368, Void, (Game &game, Ptr<Object_08BB404C> 
         }
     }
     GT_FRAME(0x10u);
-    func_08BB404C(game, tree, 0u, parent, key);
+    insert_node_by_float_key(game, tree, 0u, parent, key);
 }
 
-// func_08BB6964(request): a first-fit allocator over a circular free list of {next, size-in-8-byte-units} blocks. The state
+// allocate_pool_block(request): a first-fit allocator over a circular free list of {next, size-in-8-byte-units} blocks. The state
 // block at 0x08D75F5C (list head +0x14, growth size +0x18, block vector +4 / +8 / +0xC, in use +0x1C / +0x20, peak +0x24)
 // is set up on first use behind the guard byte 0x08D75F50 (cxa_guard_acquire / cxa_guard_release / libc_atexit). need =
 // (request + 7) / 8 + 1 units; the first block big enough is split (the tail returned) or unlinked, the use counters
 // updated and the block + 8 returned. Walking the whole ring without a fit grows the pool: a block of
-// max(need, growth) units from func_08B2B4D8(0x10, bytes) (0 when that fails) is recorded in the vector (func_08BB13D4 when
+// max(need, growth) units from allocate_aligned_with_retry(0x10, bytes) (0 when that fails) is recorded in the vector (func_08BB13D4 when
 // full), growth *= 1.5, and the block is put into the address-ordered ring, merged with the neighbours that touch it.
-GT_FUNCTION(0x08BB6964u, func_08BB6964, Word, (Game &game, u32 request)) {
+GT_FUNCTION(0x08BB6964u, allocate_pool_block, Word, (Game &game, u32 request)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
     constexpr Ptr<Object_08BB13D4> state = &g_08D75F5C;
@@ -257,7 +257,7 @@ GT_FUNCTION(0x08BB6964u, func_08BB6964, Word, (Game &game, u32 request)) {
         }
         u32 units = state->f18;
         if (!(need < units)) units = need;
-        const u32 memory = func_08B2B4D8(game, 0x10u, units << 3);
+        const u32 memory = allocate_aligned_with_retry(game, 0x10u, units << 3);
         local_0.f0 = memory;
         if (memory == 0u) {
             return 0u;

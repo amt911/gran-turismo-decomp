@@ -62,12 +62,12 @@ u32 guard_static_init(Game &game, u32 registered, u32 phase, u32 priority) {
 } // namespace
 
 // One-time static init guarded by phase and priority; returns the check result or the registered value.
-GT_FUNCTION(0x088B3C40u, func_088B3C40, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x088B3C40u, init_global_list_once, Word, (Game &game, u32 phase, u32 priority)) {
     return guard_static_init(game, 0x088B276Cu, phase, priority);
 }
 
 // One-time static init guarded by phase and priority; returns the check result or the registered value.
-GT_FUNCTION(0x088C4910u, func_088C4910, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x088C4910u, run_guarded_static_init, Word, (Game &game, u32 phase, u32 priority)) {
     return guard_static_init(game, 0x088C4868u, phase, priority);
 }
 

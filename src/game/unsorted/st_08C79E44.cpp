@@ -67,7 +67,7 @@ GT_FUNCTION(0x08C7A688u, func_08C7A688, Word, (Game &game, Ptr<Object_08C553B0> 
     put(game, object + offset, base);
     object->f8 = field_24;
     Filebuf_destroy(game, address_of(object->fC));
-    return func_08C553B0(game, object, address_of(source->f4));
+    return install_vtable_pointers(game, object, address_of(source->f4));
 }
 
 // Sets the three tables of the object at a0, constructs the member at +0xC, runs 0x08C553B0 with the words at 0x08CDC424 and
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08C7A730u, Fstream_destroy, Void, (Game &game, Ptr<Object_08C553B0
         object->fB0.f0 = methods_08CDC47C;
         object->f8 = methods_08CDC468;
         Filebuf_destroy(game, address_of(object->fC));
-        func_08C553B0(game, object, &g_08CDC424);
+        install_vtable_pointers(game, object, &g_08CDC424);
         object->fB0.f0 = methods_08CDB088;
     }
     func_08B6543C(game, object + 0xB0u);

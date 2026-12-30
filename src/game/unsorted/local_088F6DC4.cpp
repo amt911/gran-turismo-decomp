@@ -33,7 +33,7 @@ float psp_sqrt(float a) {
 } // namespace
 
 // self[0x10] * |a1| / object[0xC].
-GT_FUNCTION(0x088F6DC4u, func_088F6DC4, Float, (Game &game, Ptr<Object_088F6DC4> self, Ptr<Vector3> vector, Ptr<Object_088F6DC4_2> object)) {
+GT_FUNCTION(0x088F6DC4u, get_scaled_length_quotient, Float, (Game &game, Ptr<Object_088F6DC4> self, Ptr<Vector3> vector, Ptr<Object_088F6DC4_2> object)) {
     const float x = vector->x;
     const float y = vector->y;
     const float z = vector->z;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x088F6DC4u, func_088F6DC4, Float, (Game &game, Ptr<Object_088F6DC4>
 }
 
 // Sets the two corners of a rectangle from position and size.
-GT_FUNCTION(0x089E0440u, func_089E0440, Word, (Game &game, Ptr<mImageFace> self, float x, float y, float width, float height)) {
+GT_FUNCTION(0x089E0440u, set_texture_rect, Word, (Game &game, Ptr<mImageFace> self, float x, float y, float width, float height)) {
     const float right = psp_add(x, width);
     const float bottom = psp_add(y, height);
     const float left = psp_add(x, 0.0f);
@@ -57,11 +57,11 @@ GT_FUNCTION(0x089E0440u, func_089E0440, Word, (Game &game, Ptr<mImageFace> self,
     self->f1E8[0u].f4 = top;
     self->f1F0 = right;
     self->f1FC = bottom;
-    return func_089E00E4(game, self);
+    return update_boxes_match_flag(game, self);
 }
 
 // Adds a scalar to the four floats.
-GT_FUNCTION(0x08B4A638u, func_08B4A638, Void, (Game &game, Ptr<Vector4> self, float scalar)) {
+GT_FUNCTION(0x08B4A638u, add_scalar_to_vector4, Void, (Game &game, Ptr<Vector4> self, float scalar)) {
     const float x = self->x;
     const float y = self->y;
     const float z = self->z;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08B4A638u, func_08B4A638, Void, (Game &game, Ptr<Vector4> self, fl
 }
 
 // Subtracts a scalar from the four floats.
-GT_FUNCTION(0x08B4A66Cu, func_08B4A66C, Void, (Game &game, Ptr<Vector4> self, float scalar)) {
+GT_FUNCTION(0x08B4A66Cu, subtract_scalar_from_vector4, Void, (Game &game, Ptr<Vector4> self, float scalar)) {
     const float x = self->x;
     const float y = self->y;
     const float z = self->z;

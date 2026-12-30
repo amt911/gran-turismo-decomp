@@ -132,24 +132,24 @@ using namespace st_08BC9A34;
 
 // Builds a shared 0xA4-byte object with two names formatted from (name_a, name_b) and returns out, which receives
 // {object, control block}. a0 = out, a1 = word for +0x38, a2/a3 = the name sources, t0 = pointer to the holder.
-GT_FUNCTION(0x08BC9A34u, func_08BC9A34, Void, (Game &game, u32 out, Ptr<Object_088FC794> owner_word, u32 name_a, u32 name_b, Ptr<u32> holder_slot)) {
+GT_FUNCTION(0x08BC9A34u, make_shared_named_object, Void, (Game &game, u32 out, Ptr<Object_088FC794> owner_word, u32 name_a, u32 name_b, Ptr<u32> holder_slot)) {
     GT_FRAME(0x30u);
     const u32 object = static_cast<u32>(operator_new(game, 0xA4u));
-    func_08AC0640(game, object);
+    Class_08CC3000_construct_2(game, object);
     init_object_658(game, object, methods_08CC5200, 0x08BC7ED8u, owner_word);
-    const u32 first_name = func_089312DC(game, name_a, name_b);
+    const u32 first_name = get_database_string_for_key(game, name_a, name_b);
     gt_libc_snprintf(game, object + 0x3Cu, 0x20u, text_08CA0F38, first_name);
-    const u32 second_name = func_089312DC(game, name_a, name_b);
+    const u32 second_name = get_database_string_for_key(game, name_a, name_b);
     gt_libc_snprintf(game, object + 0x5Cu, 0x20u, text_08CA0F40, second_name);
     share_object_658(game.rt, game.ctx, out, object, *holder_slot, methods_08CC5240, 0x08BBD79Cu);
 }
 
 // Constructor: the object (a0) gets a new 0x2C-byte block of ten parts with their default factors, is bound to it by
 // 0x08BC5E74 and is flagged ready at +8. Returns the object.
-GT_FUNCTION(0x08BCBDF4u, func_08BCBDF4, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
+GT_FUNCTION(0x08BCBDF4u, Class_08CC4560_construct, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BCBDF4_block> block = static_cast<u32>(operator_new(game, 0x2Cu));
-    func_08BCBD68(game);
+    init_static_plain_once_2(game);
     func_08BCBCDC(game);
     func_08BCBBEC(game);
     func_08BCBAFC(game);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08BCBDF4u, func_08BCBDF4, Word, (Game &game, Ptr<Object_08B9BD70> 
 
 // Calls 0x08961928 with a copy of the shared pair pointed to by t1 (a0-a3 and t0 are passed on, reordered), holding a
 // reference for the duration of the call.
-GT_FUNCTION(0x08BCF9E4u, func_08BCF9E4, Void, (Game &game, u32 first, Ptr<Object_088D8B20_1> second, u32 third, Ptr<Object_0889C2C0_5> fourth, u32 fifth, Ptr<Object_08BCF9E4_5> pair)) {
+GT_FUNCTION(0x08BCF9E4u, create_load_task_holding_block, Void, (Game &game, u32 first, Ptr<Object_088D8B20_1> second, u32 third, Ptr<Object_0889C2C0_5> fourth, u32 fifth, Ptr<Object_08BCF9E4_5> pair)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08961928_6, local_0, 0u);
     const u32 block = pair->f4;
@@ -188,13 +188,13 @@ GT_FUNCTION(0x08BCF9E4u, func_08BCF9E4, Void, (Game &game, u32 first, Ptr<Object
     local_0.f4 = block;
     local_0.f0 = value;
     retain_block(game, block);
-    func_08961928(game, second, third, 0x088FEFC0u, first, fourth, fifth, &local_0);
+    create_and_step_load_task(game, second, third, 0x088FEFC0u, first, fourth, fifth, &local_0);
     release_block(game, local_0.f4);
 }
 
 // Constructor: `word_4` goes to +4, `byte_14` to +0x14, `word_c` and `word_10` to +0xC and +0x10. Sets bit 16 and
 // clears bit 17 of the flags word at +0x14.
-GT_FUNCTION(0x08BD3650u, func_08BD3650, Void, (Game &game, Ptr<Object_08BD2DF4> object, Ptr<Object_08AF7FF8_1> word_4, u32 byte_14, u32, u32 word_c, u32 word_10)) {
+GT_FUNCTION(0x08BD3650u, Class_08CC54A8_construct, Void, (Game &game, Ptr<Object_08BD2DF4> object, Ptr<Object_08AF7FF8_1> word_4, u32 byte_14, u32, u32 word_c, u32 word_10)) {
     put8(game, object + 0x14u, byte_14);
     put8(game, object + 0x15u, 0u);
     const u32 flags = object->f14;
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08BD3650u, func_08BD3650, Void, (Game &game, Ptr<Object_08BD2DF4> 
 
 // Constructor: `word_4_value` goes to +4, `byte_24` to +0x24, the five words of `source` to +0xC, `word_20` to +0x20.
 // Sets bit 16 and clears bit 17 of the flags word at +0x24.
-GT_FUNCTION(0x08BD3F30u, func_08BD3F30, Void, (Game &game, Ptr<Object_08BD343C> object, Ptr<Object_08AF7FF8_1> word_4_value, u32 byte_24, u32, Ptr<Object_08BD3F30_4> source, u32 word_20)) {
+GT_FUNCTION(0x08BD3F30u, Class_08CC54E0_construct, Void, (Game &game, Ptr<Object_08BD343C> object, Ptr<Object_08AF7FF8_1> word_4_value, u32 byte_24, u32, Ptr<Object_08BD3F30_4> source, u32 word_20)) {
     object->f0 = methods_08CC54E0;
     object->f4 = word_4_value;
     const u32 word_4 = source->f10;

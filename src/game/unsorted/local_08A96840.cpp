@@ -60,7 +60,7 @@ u32 compare_field(Game &game, u32 self, u32 out, u32 arguments, u32 slot, FieldK
 
 } // namespace
 
-GT_FUNCTION(0x08A96840u, func_08A96840, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
+GT_FUNCTION(0x08A96840u, is_at_least_argument, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
     return compare_field(game, self, out, arguments, 0x34u, FieldKind::Byte, CompareOp::FieldAtLeast, text_08CB21E8, 0x08A97A6Cu);
 }
 

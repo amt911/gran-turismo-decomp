@@ -39,7 +39,7 @@ using namespace st_088FB274;
 
 // Gets the object from virtual slot +0x34 of `self` with a and b, then forwards (a, b) to 0x0890640C on its member at
 // +0x34 unless the object is null or its owner's +0x2C is set. v0 is the owner's +0x2C test result on the early exits.
-GT_FUNCTION(0x088FBDC0u, func_088FBDC0, Void, (Game &game, Ptr<Object_088FBC1C> self, Ptr<Object_088FBDC0_1> a, u32 b)) {
+GT_FUNCTION(0x088FBDC0u, update_found_engine_playback, Void, (Game &game, Ptr<Object_088FBC1C> self, Ptr<Object_088FBDC0_1> a, u32 b)) {
     u32 object;
     {
         GT_FRAME(0x10u);
@@ -49,36 +49,36 @@ GT_FUNCTION(0x088FBDC0u, func_088FBDC0, Void, (Game &game, Ptr<Object_088FBC1C> 
     const Ptr<Object_088FBDC0_owner> owner = Ptr<Object_088FBDC0_object>(object)->f4;
     const u32 flag = owner->f2C;
     if (flag != 0u) return;
-    func_0890640C(game, address_of(Ptr<Object_088FBDC0_object>(object)->f34), a);
+    update_engine_playback(game, address_of(Ptr<Object_088FBDC0_object>(object)->f34), a);
 }
 
 // Tail call to 0x088FBE8C with (1, 0xFFFF).
 GT_FUNCTION(0x088FBF4Cu, func_088FBF4C, Word, (Game &game)) {
-    return func_088FBE8C(game, 1u, 0xFFFFu);
+    return register_five_factories(game, 1u, 0xFFFFu);
 }
 
 // Reads a big-endian word from the table at global 0x08CE9EF8 indexed by the member at object+0x14.
-GT_FUNCTION(0x088FD9ACu, func_088FD9AC, Word, (Game &game, Ptr<Object_088FD9AC> self)) {
+GT_FUNCTION(0x088FD9ACu, get_current_table_word, Word, (Game &game, Ptr<Object_088FD9AC> self)) {
     const u32 index = g_08CE9EF8;
     const Ptr<u32> base = byte_swapped_743(self->f14) + (index << 2);
     return byte_swapped_743(*base);
 }
 
 // Calls 0x088FDB9C(self, n - 1) when 0x088FDA84(self, n - 1) is non-zero (n = 0x088FDA60()), else returns 0.0f.
-GT_FUNCTION(0x088FDC18u, func_088FDC18, Float, (Game &game, Ptr<Object_088FD9AC> self)) {
+GT_FUNCTION(0x088FDC18u, get_last_tagged_float, Float, (Game &game, Ptr<Object_088FD9AC> self)) {
     {
         GT_FRAME(0x10u);
-        const u32 last = func_088FDA60(game, self) - 1u;
-        if (func_088FDA84(game, self, last) != 0u) {
+        const u32 last = get_current_entry_first_word(game, self) - 1u;
+        if (get_table_word_by_index_2(game, self, last) != 0u) {
             frame.close();
-            return func_088FDB9C(game, self, last);
+            return get_second_tagged_float(game, self, last);
         }
     }
     return 0.0f;
 }
 
 // Same lookup as 0x088FD9AC: a big-endian word from the table at 0x08CE9EF8 indexed by object+0x14.
-GT_FUNCTION(0x088FDDD4u, func_088FDDD4, Word, (Game &game, Ptr<Object_088FDDD4> self)) {
+GT_FUNCTION(0x088FDDD4u, get_current_table_word_2, Word, (Game &game, Ptr<Object_088FDDD4> self)) {
     const u32 index = g_08CE9EF8;
     const Ptr<u32> base = byte_swapped_743(self->f14) + (index << 2);
     return byte_swapped_743(*base);
@@ -86,18 +86,18 @@ GT_FUNCTION(0x088FDDD4u, func_088FDDD4, Word, (Game &game, Ptr<Object_088FDDD4> 
 
 // Tail call to 0x089004E4 with (1, 0xFFFF).
 GT_FUNCTION(0x089005A4u, func_089005A4, Word, (Game &game)) {
-    return func_089004E4(game, 1u, 0xFFFFu);
+    return register_five_factories_2(game, 1u, 0xFFFFu);
 }
 
 // Builds a message (name at frame+0xC, body at frame+0x18) from self+0xC, sends it through the handler at target (or
 // the static default 0x08D75878, initialised under the guard 0x08D75290), applies the reply, then calls 0x089000CC(self)
 // and destroys the message.
-GT_FUNCTION(0x089005B0u, func_089005B0, Word, (Game &game, Ptr<Object_089000CC> self, Ptr<Object_089005B0_1> target, Ptr<s8> payload, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x089005B0u, Class_08CC5408_send_query_and_apply_reply, Word, (Game &game, Ptr<Object_089000CC> self, Ptr<Object_089005B0_1> target, Ptr<s8> payload, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B18A58, name, 0xCu);
     GT_LOCAL(Object_08B18A58, message, 0x18u);
-    func_08BBD250(game, pointer_cast<Object_08B9BD70>(&name), address_of(self->fC));
-    func_08B196B8(game, &message, &name, payload, 0u);
+    construct_from_source_3(game, pointer_cast<Object_08B9BD70>(&name), address_of(self->fC));
+    resolve_dotted_path(game, &message, &name, payload, 0u);
     func_08B18A98(game, &name);
     const u32 handler = target->f0;
     u32 receiver;
@@ -114,14 +114,14 @@ GT_FUNCTION(0x089005B0u, func_089005B0, Word, (Game &game, Ptr<Object_089000CC> 
         }
         receiver = &g_08D75878;
     }
-    const Ptr<Object_08B19244_1> reply = func_08B18F18(game, receiver);
+    const Ptr<Object_08B19244_1> reply = find_node_by_id(game, receiver);
     if (reply != 0u) {
         GT_LOCAL(Object_08B18A58, result, 0u);
-        func_08B19244(game, &result, reply, target);
-        func_08B18BF0(game, pointer_cast<Object_08B18BF0>(&message), pointer_cast<Object_08B18BF0_1>(&result));
+        assign_from_reply(game, &result, reply, target);
+        invoke_if_same_object(game, pointer_cast<Object_08B18BF0>(&message), pointer_cast<Object_08B18BF0_1>(&result));
         func_08B18A98(game, &result);
     }
-    func_089000CC(game, self);
+    cache_queried_value(game, self);
     return func_08B18A98(game, &message);
 }
 

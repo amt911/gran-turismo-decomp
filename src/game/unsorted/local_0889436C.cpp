@@ -57,7 +57,7 @@ GT_FUNCTION(0x0889436Cu, func_0889436C, Word, (Game &game, Ptr<Object_0889436C> 
 }
 
 // 0x088A78D4 (a0 = out, a1 = pointer to a pointer, allocator_flag = flag byte): builds the object by one of two allocators, stores it
-// and the singleton at *out, then tail-calls func_088A5450 with (*out, *a1).
+// and the singleton at *out, then tail-calls copy_from_3 with (*out, *a1).
 GT_FUNCTION(0x088A78D4u, func_088A78D4, Word, (Game &game, Ptr<Object_088A78D4> out, Ptr<Object_088A78D4_1> a1in, u32 allocator_flag)) {
     const u32 allocator_flag_byte = allocator_flag & 0xFFu;
     GT_FRAME(0x20u);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x088A78D4u, func_088A78D4, Word, (Game &game, Ptr<Object_088A78D4> 
     const u32 given = a1in->f0;
     out->f4 = &g_08D75F30;
     frame.close();
-    return func_088A5450(game, object, given);
+    return copy_from_3(game, object, given);
 }
 
 } // namespace gt::game

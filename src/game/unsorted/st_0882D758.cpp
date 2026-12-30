@@ -18,11 +18,11 @@ using namespace structured;
 
 // Builds an 8-byte holder for the byte `kind` (named) and makes it the one of `self` (a0) at +0x14: the old helper at +0x18
 // releases the previous holder and is replaced by the static one at 0x08D751E8, set up once.
-GT_FUNCTION(0x08857FC4u, func_08857FC4, Void, (Game &game, Ptr<Object_08857FC4> self, u32 named)) {
+GT_FUNCTION(0x08857FC4u, reset_car_parameter, Void, (Game &game, Ptr<Object_08857FC4> self, u32 named)) {
     const u32 kind = named & 0xFFu;
     GT_FRAME(0x10u);
     const Ptr<Object_0881AFA0_1> holder = static_cast<u32>(operator_new(game, 8u));
-    func_088A79AC(game, holder, kind);
+    create_car_parameter(game, holder, kind);
     const Ptr<Object_0881AFA0_1> current = self->f14;
     if (holder == current) return;
     const Ptr<Object_08B859C4_1> helper = self->f18;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08857FC4u, func_08857FC4, Void, (Game &game, Ptr<Object_08857FC4> 
 
 // For the record a1 of the table behind a0 (unless its id is -1): offers its two entries to 0x08860FF8, and when fewer than
 // two were there, offers the two spare ones and stores those accepted.
-GT_FUNCTION(0x0885CA48u, func_0885CA48, Void, (Game &game, Ptr<Object_0885CA48> self, u32 record_index)) {
+GT_FUNCTION(0x0885CA48u, store_account_driver_parameters, Void, (Game &game, Ptr<Object_0885CA48> self, u32 record_index)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0885CA48_table> table = self->f0;
     const Ptr<Object_0885D4CC> record = table->f0 + record_index * 392u;
@@ -54,9 +54,9 @@ GT_FUNCTION(0x0885CA48u, func_0885CA48, Void, (Game &game, Ptr<Object_0885CA48> 
     }
     s32 count = 0;
     for (u32 slot = 0u; slot != 2u; ++slot) {
-        const Ptr<Object_0885C1D0_3> entry = func_0885D56C(game, record, slot);
+        const Ptr<Object_0885C1D0_3> entry = get_account_driver_parameter_2(game, record, slot);
         if (entry != 0u) {
-            func_08860FF8(game, self->f4, id, static_cast<u32>(count), entry);
+            set_entry_driver_parameter_2(game, self->f4, id, static_cast<u32>(count), entry);
             ++count;
         }
     }
@@ -64,10 +64,10 @@ GT_FUNCTION(0x0885CA48u, func_0885CA48, Void, (Game &game, Ptr<Object_0885CA48> 
         return;
     }
     for (u32 slot = 0u; slot != 2u; ++slot) {
-        const Ptr<Object_0885C1D0_3> entry = func_0885DA7C(game, record, slot);
+        const Ptr<Object_0885C1D0_3> entry = get_spare_driver_parameter(game, record, slot);
         if (entry != 0u) {
-            func_08860FF8(game, self->f4, id, static_cast<u32>(count), entry);
-            func_0885D8CC(game, record, static_cast<u32>(count), slot);
+            set_entry_driver_parameter_2(game, self->f4, id, static_cast<u32>(count), entry);
+            apply_column_to_row(game, record, static_cast<u32>(count), slot);
             ++count;
         }
     }

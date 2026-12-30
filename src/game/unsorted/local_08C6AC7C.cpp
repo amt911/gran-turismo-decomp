@@ -80,7 +80,7 @@ u32 numpunct_cache(Game &game, u32 io) {
     put8(game, cache + 0x25u, 0u);
     put8(game, cache + 0x64u, 0u);
     func_08C661C4(game, cache, locale);
-    func_08B5C2F8(game, word(game, locale), cache, index);
+    install_slot_entry(game, word(game, locale), cache, index);
     return word(game, slot);
 }
 
@@ -91,7 +91,7 @@ void string_append(Game &game, u32 string, u32 character) {
     const u32 capacity = word(game, data - 0x08u);
     const bool shared = s32_at(game, data - 0x04u) > 0;
     if (capacity < size + 1u || shared) {
-        func_08C75840(game, string, size + 1u);
+        reserve_string_capacity_2(game, string, size + 1u);
         data = word(game, string);
     }
     const u32 length = word(game, data - 0x0Cu);
@@ -105,7 +105,7 @@ void string_append(Game &game, u32 string, u32 character) {
 
 // std::num_get::_M_extract_int<unsigned short>: reads a number from [first, last) with the stream's base and locale grouping,
 // stores the halfword at value, ORs failbit/eofbit into *error and returns the advanced first iterator {streambuf, character}.
-GT_FUNCTION(0x08C6AC7Cu, func_08C6AC7C, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C6AC7C_1> first, Ptr<Object_08C6AC7C_2> last, Ptr<Object_08C6AC7C_3> io, Ptr<Object_08C6AC7C_4> error, Ptr<u16> value)) {
+GT_FUNCTION(0x08C6AC7Cu, extract_unsigned_short, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C6AC7C_1> first, Ptr<Object_08C6AC7C_2> last, Ptr<Object_08C6AC7C_3> io, Ptr<Object_08C6AC7C_4> error, Ptr<u16> value)) {
     StreamIterator begin{first->f0, first->f4};
     StreamIterator end{last->f0, last->f4};
 
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08C6AC7Cu, func_08C6AC7C, DoubleWord, (Game &game, Ptr<Object_08C5
     const u32 loaded_base = word(game, base_slot);
     const u32 digit_count = loaded_base == 16u ? 22u : loaded_base;
     put(game, grouping, table_08D774A4);  // the empty string
-    if (use_grouping) func_08C75840(game, grouping, 32u);
+    if (use_grouping) reserve_string_capacity_2(game, grouping, 32u);
     s32 separator_count = 0;  // digits since the last separator
     bool overflow = false;
     const s32 base_value = s32_at(game, base_slot);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08C6AC7Cu, func_08C6AC7C, DoubleWord, (Game &game, Ptr<Object_08C5
         } else if (character == decimal_point) {
             break;
         } else {
-            const u32 found = func_08B79998(game, digits, static_cast<u32>(character), digit_count);
+            const u32 found = find_byte_in_memory(game, digits, static_cast<u32>(character), digit_count);
             if (found == 0u) break;
             s32 digit = static_cast<s32>(found - digits);
             if (digit > 15) digit -= 6;  // 'A'-'F' follow 'a'-'f'
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08C6AC7Cu, func_08C6AC7C, DoubleWord, (Game &game, Ptr<Object_08C5
     // The grouping found has to match the locale's.
     if (word(game, word(game, grouping) - 0x0Cu) != 0u) {
         string_append(game, grouping, static_cast<u32>(separator_count));
-        const u32 verified = func_08B60568(game, cache->f8, cache->fC, grouping);
+        const u32 verified = verify_digit_grouping(game, cache->f8, cache->fC, grouping);
         if (verified == 0u) error->f0 |= 0x04u;
     }
 

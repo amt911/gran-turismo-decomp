@@ -32,7 +32,7 @@ using namespace st_089C12F4;
 
 // Locks the mutex at self+0x2B0, fills a member at self+0x230 from `argument`, calls virtual slot 0x1C on the object at
 // self+0x264 (with self+0x22C) when it exists, then unlocks the mutex as a tail call.
-GT_FUNCTION(0x089C12F4u, func_089C12F4, Void, (Game &game, Ptr<Object_089C12F4> self, Ptr<u32> value)) {
+GT_FUNCTION(0x089C12F4u, set_movie_name, Void, (Game &game, Ptr<Object_089C12F4> self, Ptr<u32> value)) {
     const u32 mutex = self + 0x2B0u;
     const u32 member = self + 0x22Cu;
     GT_FRAME(0x10u);
@@ -46,9 +46,9 @@ GT_FUNCTION(0x089C12F4u, func_089C12F4, Void, (Game &game, Ptr<Object_089C12F4> 
 }
 
 // Stores `object` at self+0x78 and tail-calls 0x0896A35C(object, self+0x80, self+0x84, self+0x88, self+0x8C).
-GT_FUNCTION(0x089C172Cu, func_089C172C, Void, (Game &game, Ptr<mMoveActor> self, u32 object)) {
+GT_FUNCTION(0x089C172Cu, set_object_and_get_rectangle, Void, (Game &game, Ptr<mMoveActor> self, u32 object)) {
     self->f78 = object;
-    func_0896A35C(game, object, address_of(self->f80.f0), address_of(self->f80.f4), address_of(self->f80.f8), address_of(self->f80.fC));
+    get_rectangle_by_mode(game, object, address_of(self->f80.f0), address_of(self->f80.f4), address_of(self->f80.f8), address_of(self->f80.fC));
 }
 
 // Initializes the object at a0 with the class name 0x08CF6ED8 (0x08A0FD20) and tail-calls the cast/init 0x089C218C(a0, a1).
@@ -63,14 +63,14 @@ GT_FUNCTION(0x089C2238u, mMoveActor_holder_from, Void, (Game &game, u32 out, u32
 // Constructor: base 0x089B0EAC(self), vtable 0x08CCD190, +0x180 = -1, +0x184 = 2, member at +0x188 initialized by 0x08AFB4B4,
 // +0x25C = 0; then rounds the two floats at 0x08CDE760/0x08CDE764 to whole numbers and stores them at +0xC/+8 of the object
 // pointed to by 0x08CF68E8. Leaves v0/v1 as the address high half / loaded target.
-GT_FUNCTION(0x089C5000u, func_089C5000, Word, (Game &game, Ptr<Object_08809BB0_1> self, u32 a1)) {
+GT_FUNCTION(0x089C5000u, mRenderContextPSP_construct_2, Word, (Game &game, Ptr<Object_08809BB0_1> self, u32 a1)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    func_089B0EAC(game, pointer_cast<Object_089A8CA8>(self), a1);
+    mRenderContext_construct(game, pointer_cast<Object_089A8CA8>(self), a1);
     self->f0 = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
     self->f178.f8 = 0xFFFFFFFFu;
     self->f178.fC = 2u;
-    func_08AFB4B4(game, self + 0x188u);
+    Class_08CD77F0_construct(game, self + 0x188u);
     put(game, self + 0x25Cu, 0u);
     const s32 first_whole = gt::trunc_word(g_08CDE760);
     const s32 second_whole = gt::trunc_word(g_08CDE764);

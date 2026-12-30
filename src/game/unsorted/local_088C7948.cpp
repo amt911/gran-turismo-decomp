@@ -41,7 +41,7 @@ u32 sprite_colour(float raw, float limit) {
 
 // 0x088C7948 (a0 ignored, a1 = four vertices, flag_word = flag): the sprite quad with alpha from raw / 8, the second vertex variant
 // when the low byte of flag_word is set.
-GT_FUNCTION(0x088C7948u, func_088C7948, Void, (Game &game, Ptr<Object_088C7948>, Ptr<Object_088C7948_1> vertices, u32 flag_word)) {
+GT_FUNCTION(0x088C7948u, draw_sprite_quad, Void, (Game &game, Ptr<Object_088C7948>, Ptr<Object_088C7948_1> vertices, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x90u);
     vertices->fC = 1.0f;

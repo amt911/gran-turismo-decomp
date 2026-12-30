@@ -12,7 +12,7 @@ using namespace structured;
 
 // (this, index, value): the same walk with the states swapped and the callbacks at +0x30: the previous record must be in
 // state 0 when this one is in state 1, the next one in state 1 when this one is in state 0.
-GT_FUNCTION(0x089F8E98u, func_089F8E98, Word, (Game &game, Ptr<Object_089F8E98> self, u32 index, Ptr<Object_089F7BD4_1> value)) {
+GT_FUNCTION(0x089F8E98u, mFaceColorInterpolator_setEndValue, Word, (Game &game, Ptr<Object_089F8E98> self, u32 index, Ptr<Object_089F7BD4_1> value)) {
     Ptr<Object_089F8E98_base> next_record = 0u;
     {
         GT_FRAME(0x20u);

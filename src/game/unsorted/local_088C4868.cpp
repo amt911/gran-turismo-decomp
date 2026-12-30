@@ -57,7 +57,7 @@ void move_to_front(Game &game, u32 node, u32 anchor) {
 } // namespace
 
 // Empties the global list at 0x08D75F5C from the back, resets its fields and frees its storage.
-GT_FUNCTION(0x088C4868u, func_088C4868, Void, (Game &game)) {
+GT_FUNCTION(0x088C4868u, destroy_global_list, Void, (Game &game)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08BB1324> head = pointer_cast<Object_08BB1324>(&g_08D75F5C);
     u32 cursor = head->f4;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x088C4868u, func_088C4868, Void, (Game &game)) {
         func_08BB1534(game);
         cursor -= 4u;
     }
-    func_08BB1324(game, head, head->f0, head->f4);
+    erase_range_2(game, head, head->f0, head->f4);
     const Ptr<u8> first = head->f0;
     const Ptr<u8> last = head->f4;
     head->fC = &g_08D75F68;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088C4868u, func_088C4868, Void, (Game &game)) {
 
 // Reads two values from the object in `source_slot` (virtual +0x58, converted by 0x08B71EC8; the first one is from self's words
 // at +0x18), combines them as floats and assigns the resulting string to `destination`.
-GT_FUNCTION(0x08A8B4E4u, func_08A8B4E4, Word, (Game &game, Ptr<Object_08A8B4E4> self, u32 destination, u32, Ptr<Object_08A8B4E4_3> source_slot)) {
+GT_FUNCTION(0x08A8B4E4u, compute_double_remainder, Word, (Game &game, Ptr<Object_08A8B4E4> self, u32 destination, u32, Ptr<Object_08A8B4E4_3> source_slot)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
 
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A8B4E4u, func_08A8B4E4, Word, (Game &game, Ptr<Object_08A8B4E4> 
     u32 method = table->f58;
     low_word_before(game, table);
     call_address(game, method, {source, method});
-    const float first = func_08B71EC8(game, self->f18, self->f1C);
+    const float first = double_to_float(game, self->f18, self->f1C);
 
     source = source_slot->f0;
     if (source == 0u) gt_core_null_object_check(game);
@@ -99,10 +99,10 @@ GT_FUNCTION(0x08A8B4E4u, func_08A8B4E4, Word, (Game &game, Ptr<Object_08A8B4E4> 
     method = table->f58;
     low_word_before(game, table);
     const GuestResult raw = call_address(game, method, {source, method});
-    const float second = func_08B71EC8(game, raw.v0, raw.v1);
+    const float second = double_to_float(game, raw.v0, raw.v1);
 
-    const float combined = func_08B6728C(game, first, second);
-    const u64 value = func_08B70F28(game, combined);
+    const float combined = compute_float_remainder_checked(game, first, second);
+    const u64 value = float_to_double(game, combined);
     func_08A8B098(game, &local_0, 0u, static_cast<u32>(value), static_cast<u32>(value >> 32));
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08ACC13Cu, func_08ACC13C, Word, (Game &game, Ptr<Object_08ACC0EC> 
 }
 
 // Calls 0x08ACC6B4 on the object, then releases the member at +4.
-GT_FUNCTION(0x08ACC9D0u, func_08ACC9D0, Word, (Game &game, Ptr<Object_08ACC6B4> object)) {
+GT_FUNCTION(0x08ACC9D0u, finish_and_release_member, Word, (Game &game, Ptr<Object_08ACC6B4> object)) {
     GT_FRAME(0x10u);
     const u32 left = func_08ACC6B4(game, object);
     return release_member(game, object, left);
@@ -131,20 +131,20 @@ GT_FUNCTION(0x08ACC9D0u, func_08ACC9D0, Word, (Game &game, Ptr<Object_08ACC6B4> 
 
 // Creates an entry for `id` with 0x08ADB278: marks it (+0x10 = 1), starts it, moves it to the front of the list at 0x08D40644,
 // then runs 0x08ADD674 on it and, if its +0x70 is set, 0x08AE2088(1).
-GT_FUNCTION(0x08ADBA04u, func_08ADBA04, Void, (Game &game, u32 id)) {
+GT_FUNCTION(0x08ADBA04u, release_record_by_id, Void, (Game &game, u32 id)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADD674> node = func_08ADB278(game, id, text_08C90DEC);
+    const Ptr<Object_08ADD674> node = get_live_record(game, id, text_08C90DEC);
     if (node == 0u) return;
     node->f10 = 1u;
-    func_08ADF910(game, id, 0u);
-    func_08ADC27C(game, id, 1u);
-    func_08AEB808(game);
+    stop_matching_entries_immediately(game, id, 0u);
+    update_while_record_busy(game, id, 1u);
+    call_enter_hook(game);
     const Ptr<Object_08ADD674> next = node->f0;
     move_to_front(game, node, &g_08D40644);
     const u32 child = node->f70;
-    func_08ADD674(game, node, next, &g_08D40000, &g_08D40644);
-    func_08AEB82C(game);
-    if (child != 0u) func_08AE2088(game, 1u);
+    release_pending_counts(game, node, next, &g_08D40000, &g_08D40644);
+    call_leave_hook(game);
+    if (child != 0u) update_all_chain_entries(game, 1u);
 }
 
 } // namespace gt::game

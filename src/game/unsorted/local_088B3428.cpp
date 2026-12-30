@@ -130,7 +130,7 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
 // 0x088B3428 (this = a0, x = a1, y = a2): this[0] = 0x08CC30D0, this[1] = 0; the pool (built once) lends and takes back one 16-byte unit
 // (a first-fit search of its free list, growing it with a new chunk when nothing fits), then this[1] = a new 0x338-byte object
 // built by func_088B301C(object, x, y). v0 = that call's.
-GT_FUNCTION(0x088B3428u, func_088B3428, Word, (Game &game, Ptr<Object_088984E4> self, u32 x, u32 y)) {
+GT_FUNCTION(0x088B3428u, Class_08CC30D0_construct, Word, (Game &game, Ptr<Object_088984E4> self, u32 x, u32 y)) {
     constexpr u32 kPool = &g_08D75F5C;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x088B3428u, func_088B3428, Word, (Game &game, Ptr<Object_088984E4> 
             units = 2u;
             bytes = 0x10u;
         }
-        const u32 chunk = func_08B2B4D8(game, 0x10u, bytes);
+        const u32 chunk = allocate_aligned_with_retry(game, 0x10u, bytes);
         local_0.f0 = chunk;
         if (chunk == 0u) {
             payload = 0u;
@@ -202,13 +202,13 @@ GT_FUNCTION(0x088B3428u, func_088B3428, Word, (Game &game, Ptr<Object_088984E4> 
     return result;
 }
 
-// A float score of the car `self`, from its state and params->f0 / params->f4: func_08949A08 / func_08947A30 give the time term, func_0894268C two records
-// (kinds 0 and 2), func_08946C58 / func_089467AC the curves of each record and func_08B49D7C is a power-like function. Returns the score times 0.8.
-GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, Ptr<CarRecord> self, Ptr<Object_08948D04_1> params)) {
+// A float score of the car `self`, from its state and params->f0 / params->f4: func_08949A08 / get_value_by_type give the time term, get_slot_by_row_and_column two records
+// (kinds 0 and 2), func_08946C58 / evaluate_curve_at the curves of each record and sqrt_or_zero is a power-like function. Returns the score times 0.8.
+GT_FUNCTION(0x08948D04u, compute_performance_score, Float, (Game &game, Ptr<CarRecord> self, Ptr<Object_08948D04_1> params)) {
     GT_FRAME(0x50u);
     const float base_time = params->f0;
     func_08949A08(game, self);
-    const float time_term = func_08947A30(game, address_of(self->f270));
+    const float time_term = get_value_by_type(game, address_of(self->f270));
     const float raised_1400 = hot::psp_mul(self->f1400 - float_of(0x3ECCCCCDu), float_of(0x3ECCCCCDu)) + float_of(0x3ECCCCCDu);
     const float average_1404 = hot::psp_mul(self->f1404[0u] + self->f1404[1u], 0.5f);
     const float below_limit = static_cast<float>(self->f13E0 - 0x41A);
@@ -226,8 +226,8 @@ GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, Ptr<CarRecord> self,
         const float ratio_factor = self->f141C / self->f13CC + 1.0f;
         weight = hot::psp_mul(weight, ratio_factor);
     }
-    const Ptr<Object_08948D04_record_a> record_a = func_0894268C(game, self, 0u, 0u);
-    const Ptr<Object_08948D04_record_b> record_b = func_0894268C(game, self, 2u, 0u);
+    const Ptr<Object_08948D04_record_a> record_a = get_slot_by_row_and_column(game, self, 0u, 0u);
+    const Ptr<Object_08948D04_record_b> record_b = get_slot_by_row_and_column(game, self, 2u, 0u);
     const float added_scale = float_of(0x451C4002u);
     const float first_sum = self->f13D0[0u] + hot::psp_mul(self->f1404[0u], added_scale);
     const float second_sum = self->f13D0[1u] + hot::psp_mul(self->f1404[1u], added_scale);
@@ -303,7 +303,7 @@ GT_FUNCTION(0x08948D04u, func_08948D04, Float, (Game &game, Ptr<CarRecord> self,
 // '"' must follow; the quoted text goes into the string again (an unterminated quote answers 0). A text equal (gt_libc_memcmp compare, length
 // difference when equal prefixes) to the constant at 0x08CA3958 (built with String_from_text) is not copied into this[1]; the text always goes to this[2]
 // (String_assign). v0 = 1 when the whole form parsed, else 0 (the string temporaries released on every path).
-GT_FUNCTION(0x089861BCu, func_089861BC, Void, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_089861BC_1> object)) {
+GT_FUNCTION(0x089861BCu, parse_numbered_quoted_text, Void, (Game &game, Ptr<Object_08970758_1> self, Ptr<Object_089861BC_1> object)) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, holder, 8u);

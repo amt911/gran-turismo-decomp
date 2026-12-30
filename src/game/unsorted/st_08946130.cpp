@@ -54,7 +54,7 @@ GT_FUNCTION(0x08947E60u, func_08947E60, Float, (Game &game, Ptr<Car> self)) {
     const float complement = 1.0f - ratio;
     const float arg = (limit - ratio + (limit - ratio)) / complement;
     // f12 is still the function's own; f0 holds the complement, which a callee that leaves f0 alone hands back.
-    const float response = func_08947BA4(game, self);
+    const float response = get_normalized_value_in_range(game, self);
     const float scaled = mul_r285(arg, response);
     const s32 byte_at_5f8 = static_cast<s32>(record->f5F8);
     if (!(g_08CDE05B < byte_at_5f8)) {
@@ -70,24 +70,24 @@ GT_FUNCTION(0x08947E60u, func_08947E60, Float, (Game &game, Ptr<Car> self)) {
 
 // A signed limit for the object (a0): a magnitude from the state's (+8) speed, capped by twice a curve value of the record
 // that 0x0894268C picks, with the sign of the state's float +0x520.
-GT_FUNCTION(0x089481FCu, func_089481FC, Float, (Game &game, Ptr<Car> object)) {
+GT_FUNCTION(0x089481FCu, get_limited_lateral_acceleration, Float, (Game &game, Ptr<Car> object)) {
     GT_FRAME(0x30u);
     const Ptr<CarState> state = object->state;
     const Ptr<CarRecord> table = object->record;
     const float input = state->f520;
     const float speed = state->speed;
-    const float response = func_08B49F68(game, input);
+    const float response = compute_tangent(game, input);
     float magnitude = mul_r285(speed, response);
     magnitude = magnitude / table->wheel_base;
     magnitude = mul_r285(magnitude, state->speed);
     if (magnitude < 0.0f) magnitude = -magnitude;
 
     const u32 side = 0.0f < state->f520 ? 1u : 0u;
-    const Ptr<Object_089481FC_wheel> wheel = func_08955300(game, object, side);
-    const Ptr<Object_089481FC_target> target = func_0894268C(game, table, side, wheel->fE9);
+    const Ptr<Object_089481FC_wheel> wheel = get_indexed_state_member(game, object, side);
+    const Ptr<Object_089481FC_target> target = get_slot_by_row_and_column(game, table, side, wheel->fE9);
     float slip = state->f520 * 1.5f;
     if (slip < 0.0f) slip = -slip;
-    const float curve = func_089467AC(game, address_of(target->f6C), slip);
+    const float curve = evaluate_curve_at(game, address_of(target->f6C), slip);
     float bound = mul_r285(curve, target->f0);
     bound = bound + bound;
     if (bound < 0.0f) bound = -bound;

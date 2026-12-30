@@ -34,19 +34,19 @@ GT_FUNCTION(0x08ACF390u, func_08ACF390, Word, (Game &game, Ptr<Object_08ACEFD4> 
         const u32 old = slot->f0;
         const u32 swapped = render::wait_vblanks_since(game, object->f18, old, 1u);
         slot->f0 = swapped;
-        func_08B1B1E4(game, timer);
-        const u64 pair = func_08B1B198(game, timer);
+        record_interval(game, timer);
+        const u64 pair = get_last_interval(game, timer);
         object->fB8.f28.f10 = static_cast<u32>(pair);
         object->fB8.f28.f14 = static_cast<u32>(pair >> 32);
         const u32 flag = object->fB8.f28.f18 ^ 1u;
         object->fB8.f28.f18 = flag;
-        func_08AF4F90(game, tracker, flag);
+        show_channel_picture(game, tracker, flag);
         if (call_virtual(game, object, 8u, {object}).v0 != 0u) render::send_list(game, 0u);
-        const u32 answer = func_08B2E314(game, 6u, 0u);
+        const u32 answer = get_ranged_priority(game, 6u, 0u);
         func_08B2E0A4(game, answer);
         const float micro = float_of(0x358637BDu);
         const float scale = static_cast<float>(s32_at(game, object + 0xF0u));
-        func_08AB978C(game, psp_mul(scale, micro));
+        broadcast_float_to_listeners(game, psp_mul(scale, micro));
     }
     return platform::change_thread_priority(game, 0, token);
 }

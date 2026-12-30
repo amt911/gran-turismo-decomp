@@ -43,7 +43,7 @@ void vector_reserve(Game &game, u32 self, u32 count, u32 maximum, u32 shift, voi
 } // namespace
 
 // Reserves room for `count` 32-byte elements in the vector at `self`.
-GT_FUNCTION(0x08B893E8u, func_08B893E8, Void, (Game &game, Ptr<Object_08B893E8> self, u32 count)) {
+GT_FUNCTION(0x08B893E8u, reserve_elements_3, Void, (Game &game, Ptr<Object_08B893E8> self, u32 count)) {
     vector_reserve(game, self, count, 0x07FFFFFFu, 5u, with_words<func_08B89238>, func_08B891AC);
 }
 

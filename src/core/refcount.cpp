@@ -106,14 +106,14 @@ GT_FUNCTION(0x08A5BAB8u, gt_core_holder_copy_2, Word, (Game &game, Ptr<Object_08
 }
 
 // holder copy with other constants: *to = *from, retaining the object.
-GT_FUNCTION(0x08A5BA58u, func_08A5BA58, Void, (Game &game, Ptr<Object_08A5BA58> target, Ptr<Object_08A5BA58_1> source)) {
+GT_FUNCTION(0x08A5BA58u, copy_and_retain_object, Void, (Game &game, Ptr<Object_08A5BA58> target, Ptr<Object_08A5BA58_1> source)) {
     const u32 object = source->f0;
     target->f0 = object;
     if (object != 0u) (void)gt_core_object_retain(game, object);
 }
 
 // holder copy with other constants: *to = *from, retaining the object.
-GT_FUNCTION(0x08A5BA98u, func_08A5BA98, Void, (Game &game, Ptr<Object_08A5BA98> target, Ptr<Object_08A5BA98_1> source)) {
+GT_FUNCTION(0x08A5BA98u, copy_and_retain_object_2, Void, (Game &game, Ptr<Object_08A5BA98> target, Ptr<Object_08A5BA98_1> source)) {
     const u32 object = source->f0;
     target->f0 = object;
     if (object != 0u) (void)gt_core_object_retain(game, object);

@@ -29,7 +29,7 @@ void resize_words(Game &game, u32 vector, u32 wanted, u32 zero) {
     if (wanted < size) {
         func_08BF9B6C(game, vector, begin + (wanted << 2), end);
     } else {
-        func_08BFB68C(game, vector, end, wanted - size, zero);
+        fill_insert_words(game, vector, end, wanted - size, zero);
     }
 }
 
@@ -82,7 +82,7 @@ GT_FUNCTION(0x089B2324u, MRenderContext_startPage, Void, (Game &game, u32, u32 h
     mRenderContext_holder_from(game, &cell, handle);
     const Ptr<Object_08809BB0_1> target = cell;
     if (target == 0u) gt_core_null_object_check(game);
-    func_089B22A4(game, target, vector);
+    replace_pages(game, target, vector);
     gt_core_holder_destroy(game, &cell);
     const u32 begin = word(game, vector);
     func_08BF8B48(game, begin, word(game, vector_end));

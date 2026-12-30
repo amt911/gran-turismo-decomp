@@ -28,12 +28,12 @@ GT_FUNCTION(0x08835218u, mRaceFadeActor_advance, Word, (Game &game, Ptr<mRaceFad
     if (source == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885F068> channel = func_088294D0(game, source);
     const u32 mode = u8_at(game, effect + 0x81u);
-    const float time = effect->f84;
+    const float time = effect->speed;
     func_0885F068(game, channel, mode, time);
     const float progress = func_0885F07C(game, channel);
     const Ptr<Object_08808D54> target = effect->f78;
     const float remaining = 1.0f - progress;
-    if (target != 0u) func_08967538(game, target, remaining);
+    if (target != 0u) mWidget_set_opacity(game, target, remaining);
     if (u8_at(game, effect + 0x80u) != 0u) return 0u;
     if (u8_at(game, effect + 0x81u) != 0u) return remaining <= 0.0f ? 1u : 0u;
     return 1.0f <= remaining ? 1u : 0u;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08938188u, func_08938188, Word, (Game &game, Ptr<Object_08937DE8> 
     u32 low = 0xFFFFFFFFu;
     do {
         const u32 middle = static_cast<u32>(static_cast<s32>(low + high) >> 1);
-        const u32 answer = func_08938088(game, object, key, middle, length);
+        const u32 answer = compare_entry_text(game, object, key, middle, length);
         if (answer == 0u) {
             if (static_cast<s32>(middle) < 0 || static_cast<s32>(middle) >= static_cast<s32>(count)) break;
             return table->f10[middle].f4;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08938188u, func_08938188, Word, (Game &game, Ptr<Object_08937DE8> 
 
 // Finds or inserts the unsigned key at `key` in the tree (root at +8, end node at +0xC). The low word is the node; the high word
 // is the stack word whose first byte is 1 when a node was created.
-GT_FUNCTION(0x08C2BC8Cu, func_08C2BC8C, DoubleWord, (Game &game, Ptr<Object_08C2B064> tree, Ptr<Object_08C2BB8C_3> key)) {
+GT_FUNCTION(0x08C2BC8Cu, insert_unique_unsigned_key, DoubleWord, (Game &game, Ptr<Object_08C2B064> tree, Ptr<Object_08C2BB8C_3> key)) {
     GT_FRAME(0x30u);
     const auto finish = [&](u32 node, u32 created) {
         put8(game, frame.at(4u), created);
@@ -86,13 +86,13 @@ GT_FUNCTION(0x08C2BC8Cu, func_08C2BC8C, DoubleWord, (Game &game, Ptr<Object_08C2
             node = child;
         }
         if (!goes_left) {
-            if (node->f10.f0 < key->f0) return finish(func_08C2BB8C(game, tree, 0u, parent, key), 1u);
+            if (node->f10.f0 < key->f0) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
             return finish(node, 0u);
         }
     }
-    if (parent == tree->f4.f8.f0) return finish(func_08C2BB8C(game, tree, 0u, parent, key), 1u);
-    const Ptr<Object_08C2BC8C_previous> previous = func_08B5F174(game, parent);
-    if (previous->f10 < key->f0) return finish(func_08C2BB8C(game, tree, 0u, parent, key), 1u);
+    if (parent == tree->f4.f8.f0) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
+    const Ptr<Object_08C2BC8C_previous> previous = get_previous_tree_node(game, parent);
+    if (previous->f10 < key->f0) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
     return finish(previous, 0u);
 }
 

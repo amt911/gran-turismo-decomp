@@ -22,12 +22,12 @@ GT_FUNCTION(0x088F89FCu, func_088F89FC, Word, (Game &game, Ptr<Object_08865F04_2
 
 // Tail call to 0x088F9548 with a0 = 1 and a1 = 0xFFFF.
 GT_FUNCTION(0x088F9570u, func_088F9570, Word, (Game &game)) {
-    return func_088F9548(game, 1u, 0xFFFFu);
+    return init_global_float(game, 1u, 0xFFFFu);
 }
 
 // Packs seven virtual answers of src into the bit fields of word *dest: slots 8, 14, 18, 1C, 20 one bit each into
 // bits 0..4, then slots C and 10 eight bits each into bits 5..12 and 13..20. Returns the last answer.
-GT_FUNCTION(0x088FA224u, func_088FA224, Void, (Game &game, Ptr<u32> dest, u32 src)) {
+GT_FUNCTION(0x088FA224u, pack_virtual_answers, Void, (Game &game, Ptr<u32> dest, u32 src)) {
     GT_FRAME(0x10u);
     const u32 answer = call_virtual(game, src, 0x8u, {src}).v0;
     *dest = with_bit_field(*dest, answer, 0u, 1u);
@@ -46,7 +46,7 @@ GT_FUNCTION(0x088FA224u, func_088FA224, Void, (Game &game, Ptr<u32> dest, u32 sr
 }
 
 // Returns the word at +0x4C of the second object (this+4), else the halfword at +0x3A of the first (this+0), else 0.
-GT_FUNCTION(0x088FAED4u, func_088FAED4, Word, (Game &game, Ptr<Object_08898918_1> self)) {
+GT_FUNCTION(0x088FAED4u, get_point_count, Word, (Game &game, Ptr<Object_08898918_1> self)) {
     const Ptr<Object_08900DE8> second = self->f4;
     if (second != 0u) {
         return second->f4C;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x088FAED4u, func_088FAED4, Word, (Game &game, Ptr<Object_08898918_1
 }
 
 // Returns &entry index (16 bytes each) of the second object's table at +0x50, else of the first's at +0x5C, else 0.
-GT_FUNCTION(0x088FAF3Cu, func_088FAF3C, Word, (Game &game, Ptr<Object_08898918_1> self, u32 index)) {
+GT_FUNCTION(0x088FAF3Cu, get_point_address, Word, (Game &game, Ptr<Object_08898918_1> self, u32 index)) {
     const Ptr<Object_08900DE8> second = self->f4;
     const u32 offset = index << 4;
     if (second != 0u) {
@@ -67,7 +67,7 @@ GT_FUNCTION(0x088FAF3Cu, func_088FAF3C, Word, (Game &game, Ptr<Object_08898918_1
 }
 
 // Returns the word at +0xAC of the second object (this+4), else the halfword at +0x52 of the first (this+0), else 0.
-GT_FUNCTION(0x088FAF74u, func_088FAF74, Word, (Game &game, Ptr<Object_08898918_1> self)) {
+GT_FUNCTION(0x088FAF74u, get_second_table_count, Word, (Game &game, Ptr<Object_08898918_1> self)) {
     const Ptr<Object_08900DE8> second = self->f4;
     if (second != 0u) {
         return second->fAC;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x088FAF74u, func_088FAF74, Word, (Game &game, Ptr<Object_08898918_1
 }
 
 // Returns &entry index (16 bytes each) of the second object's table at +0xB0, else of the first's at +0x90, else 0x08C8A46C.
-GT_FUNCTION(0x088FAF9Cu, func_088FAF9C, Word, (Game &game, Ptr<Object_08898918_1> self, u32 index)) {
+GT_FUNCTION(0x088FAF9Cu, get_second_table_entry, Word, (Game &game, Ptr<Object_08898918_1> self, u32 index)) {
     const Ptr<Object_08900DE8> second = self->f4;
     const u32 offset = index << 4;
     if (second != 0u) {
@@ -88,7 +88,7 @@ GT_FUNCTION(0x088FAF9Cu, func_088FAF9C, Word, (Game &game, Ptr<Object_08898918_1
 }
 
 // Returns the float at +0x18 of the second object (this+4), else of the first (this+0), else 0.0.
-GT_FUNCTION(0x088FAFD8u, func_088FAFD8, Float, (Game &game, Ptr<Object_08898918_1> self)) {
+GT_FUNCTION(0x088FAFD8u, get_second_header_float, Float, (Game &game, Ptr<Object_08898918_1> self)) {
     const Ptr<Object_08900DE8> second = self->f4;
     if (second != 0u) {
         return second->f18;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x088FAFD8u, func_088FAFD8, Float, (Game &game, Ptr<Object_08898918_
 
 // Returns element (i, j) of the float matrix at this: row j (8 bytes each) from the table at this+0x14, when
 // j < the u16 count at this+8; otherwise 0.0.
-GT_FUNCTION(0x088FB218u, func_088FB218, Float, (Game &game, Ptr<Object_088FB218> self, u32 i, u32 j)) {
+GT_FUNCTION(0x088FB218u, get_row_value, Float, (Game &game, Ptr<Object_088FB218> self, u32 i, u32 j)) {
     if (static_cast<s32>(j) >= static_cast<s32>(self->f8)) {
         return 0.0f;
     }

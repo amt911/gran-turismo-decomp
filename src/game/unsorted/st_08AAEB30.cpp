@@ -30,7 +30,7 @@ using namespace structured;
 // Shared body of 0x08AAEB30 and 0x08AAEBF0.
 static void construct_handle_object_603(Game &game, u32 object, u32 handle, u32 member_source, u32 field_14, u32 other_source, u32 field_1C) {
     GT_FRAME(0x20u);
-    func_08A5B828(game, object);
+    Class_08CD2318_construct(game, object);
     put(game, object, methods_08CD55E8);
     const u32 target = word(game, handle);
     put(game, object + 0xCu, target);
@@ -55,12 +55,12 @@ GT_FUNCTION(0x08AAEBF0u, func_08AAEBF0, Void, (Game &game, Ptr<Object_08AAE288> 
 
 // Reads a code from the object a0; after a 0xD it reads the next one, hands it to 0x08A70D40 unless it is 0xA, and counts
 // it as 0xA. Each 0xA increments the counter at +0x24. Returns the code.
-GT_FUNCTION(0x08AB2B50u, func_08AB2B50, Word, (Game &game, Ptr<Object_08A70D40> object)) {
+GT_FUNCTION(0x08AB2B50u, read_char_counting_lines, Word, (Game &game, Ptr<Object_08A70D40> object)) {
     GT_FRAME(0x10u);
-    u32 code = func_08A7107C(game, object);
+    u32 code = read_byte(game, object);
     if (code == 0xDu) {
-        const u32 next = func_08A7107C(game, object);
-        if (next != 0xAu) func_08A70D40(game, object, next);
+        const u32 next = read_byte(game, object);
+        if (next != 0xAu) append_byte_2(game, object, next);
         code = 0xAu;
     }
     if (code == 0xAu) object->f24 += 1u;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08AB2D80u, hTextReader_holder_from, Void, (Game &game, u32 object,
 
 // Iterator step on a0: the 64-bit result of virtual +0x40 of entry [+0x2C] of the table +0x28 (0 when the entry is null or
 // the index is not below +0x24); the index is incremented.
-GT_FUNCTION(0x08AB3690u, func_08AB3690, DoubleWord, (Game &game, Ptr<Object_08AB34FC> object)) {
+GT_FUNCTION(0x08AB3690u, Class_08CD5768_read_next_item_wide, DoubleWord, (Game &game, Ptr<Object_08AB34FC> object)) {
     GuestResult both{};
     GT_FRAME(0x10u);
     u32 index = object->f2C;
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08AB3690u, func_08AB3690, DoubleWord, (Game &game, Ptr<Object_08AB
 
 // Iterator step on a0: calls virtual +0x54 of entry [+0x2C] of the table +0x28 when it is set and the index is below +0x24,
 // then increments the index and returns it. f0 is cleared first.
-GT_FUNCTION(0x08AB370Cu, func_08AB370C, Float, (Game &game, Ptr<Object_08AB34FC> object)) {
+GT_FUNCTION(0x08AB370Cu, Class_08CD5768_read_next_item_float, Float, (Game &game, Ptr<Object_08AB34FC> object)) {
     float result = 0.0f;
     GT_FRAME(0x10u);
     u32 index = object->f2C;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08AB3FC0u, hRegexp_holder_from_2, Void, (Game &game, Ptr<u32> obje
 
 // Makes the string at a0 (empty at first) from part a2 of a1: the 8-byte [first, end) entries at +0x1C (count +0x18) cut
 // the string at +0x24. Returns a0.
-GT_FUNCTION(0x08AB4090u, func_08AB4090, Void, (Game &game, Ptr<u32> result, Ptr<Object_08AB4090_1> source, u32 index)) {
+GT_FUNCTION(0x08AB4090u, get_part_by_index, Void, (Game &game, Ptr<u32> result, Ptr<Object_08AB4090_1> source, u32 index)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08AB4090_empty_header> empty_header = pointer_cast<Object_08AB4090_empty_header>(&g_08D74FD0);
     *result = empty_header + 0xCu;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08AB4090u, func_08AB4090, Void, (Game &game, Ptr<u32> result, Ptr<
         const u32 whole = source + 0x24u;
         if (length < first) func_08B5AEDC(game, text_08CB3D90);
         GT_LOCAL(Object_08B8D96C, text, 4u);
-        func_08B8D96C(game, &text, whole, first, size);
+        construct_substring(game, &text, whole, first, size);
         String_assign(game, result, &text.f0);
         const u32 data = text.f0;
         const u32 header = data - 0xCu;
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08AB4724u, hRegexp_destroy, Word, (Game &game, Ptr<hRegexp> object
 
 // Scales a matrix given as arrays of column pointers (a0 source, a1 target, a2 columns, a3 rows) by f12; t0 and t1 are the
 // row strides of source and target in floats.
-GT_FUNCTION(0x08AB8B10u, func_08AB8B10, Void, (Game &game, Ptr<u32> sources, Ptr<u32> targets, s32 columns, s32 rows, u32 source_stride, u32 target_stride, float scale)) {
+GT_FUNCTION(0x08AB8B10u, scale_matrix_by_factor, Void, (Game &game, Ptr<u32> sources, Ptr<u32> targets, s32 columns, s32 rows, u32 source_stride, u32 target_stride, float scale)) {
     const u32 source_step = source_stride * 4u;
     const u32 target_step = target_stride * 4u;
     for (s32 column = 0; column < columns; ++column) {
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08AB8B10u, func_08AB8B10, Void, (Game &game, Ptr<u32> sources, Ptr
 
 // Meter update: a0 levels, a1 column pointers, a2 columns, a3 samples, t0 stride in floats. Each level becomes a quarter of
 // the column's square sum plus 3/4 of itself; t1 gets the peak magnitude, t2 the root of the levels' sum / (a2 * a3).
-GT_FUNCTION(0x08AB8C44u, func_08AB8C44, Void,
+GT_FUNCTION(0x08AB8C44u, update_meter_levels, Void,
             (Game &game, Ptr<float> levels, Ptr<u32> columns, s32 column_count, s32 sample_count, u32 float_stride, Ptr<float> peak_out, Ptr<float> rms_out)) {
     const u32 stride = float_stride * 4u;
     GT_FRAME(0x10u);
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08AB8C44u, func_08AB8C44, Void,
     *peak_out = peak;
     const s32 total = signed_of(static_cast<u32>(column_count) * static_cast<u32>(sample_count));
     const float mean = level_sum / static_cast<float>(total);
-    *rms_out = func_08B49D7C(game, mean);
+    *rms_out = sqrt_or_zero(game, mean);
 }
 
 } // namespace gt::game

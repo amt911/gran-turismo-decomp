@@ -25,12 +25,12 @@ using namespace structured;
 
 // Redraws the text object a0: retires every plain ASCII character record, links each character with every later equal one,
 // then draws the plain ASCII records again. Returns 0, or the left-over low half of the text length when the text is empty.
-GT_FUNCTION(0x088B243Cu, func_088B243C, Void, (Game &game, Ptr<Object_088B16E0> object)) {
+GT_FUNCTION(0x088B243Cu, redraw_ascii_characters, Void, (Game &game, Ptr<Object_088B16E0> object)) {
     GT_FRAME(0x40u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                        {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
     const Ptr<Object_088B3D38> text = address_of(object->f310);
-    func_088B3DE8(game, text, object);
+    refresh_every_third_call(game, text, object);
     u32 length = text->f10;
     GT_LOCAL(u32, records_at, 4u);
     GT_LOCAL(u32, last_at, 0u);
@@ -43,7 +43,7 @@ GT_FUNCTION(0x088B243Cu, func_088B243C, Void, (Game &game, Ptr<Object_088B16E0> 
     u32 record = records;
     for (u32 i = 0u; i < length; ++i, record += 0x400u) {
         if (text->f0[i] >= 0) {
-            func_088B4740(game, record);
+            forward_unless_type_four(game, record);
             length = text->f10;
         }
     }
@@ -64,7 +64,7 @@ GT_FUNCTION(0x088B243Cu, func_088B243C, Void, (Game &game, Ptr<Object_088B16E0> 
                 const s32 wanted = characters[i];
                 const s32 found = characters[j];
                 if (wanted == found) {
-                    func_088B476C(game, start, records + j * 0x400u);
+                    update_car_pair_interaction(game, start, records + j * 0x400u);
                 }
             }
         }
@@ -75,7 +75,7 @@ GT_FUNCTION(0x088B243Cu, func_088B243C, Void, (Game &game, Ptr<Object_088B16E0> 
     record = records;
     for (u32 i = 0u; i < length; ++i, record += 0x400u) {
         if (text->f0[i] >= 0) {
-            func_088B45BC(game, record);
+            reset_unless_type_four(game, record);
             length = text->f10;
         }
     }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x088B243Cu, func_088B243C, Void, (Game &game, Ptr<Object_088B16E0> 
 
 // Sets up the car and screen of entry index (a1) of race self (a0): kind (a2) goes to the info builder,
 // hidden (hidden_flag, byte) skips the on-screen updates and quiet (t0, byte) skips the last view notification.
-GT_FUNCTION(0x088DD144u, func_088DD144, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 index, u32 kind, u32 hidden_flag, u32 quiet_flag)) {
+GT_FUNCTION(0x088DD144u, set_up_race_entry, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 index, u32 kind, u32 hidden_flag, u32 quiet_flag)) {
     Frame frame(game, 0xA0u);
     const Ptr<Object_088E7E94> car = address_of(self->fC0->f0[index]);
     const u32 is_one_at = frame.at(0x50u);
@@ -92,12 +92,12 @@ GT_FUNCTION(0x088DD144u, func_088DD144, Void, (Game &game, Ptr<Object_08865F04_2
     const u32 quiet_at = frame.at(0x5Cu);
     put(game, hidden_at, hidden_flag & 0xFFu);
     put(game, quiet_at, quiet_flag & 0xFFu);
-    func_088E7F1C(game, car);
-    if (func_088E8920(game, car, word(game, hidden_at)) == 0u) return;
+    enter_state_three(game, car);
+    if (can_act(game, car, word(game, hidden_at)) == 0u) return;
 
     const Ptr<Object_08861CB0_1> race = address_of(self->f4[0u]);
     u32 mode = RaceParameter_start_type(game, race);
-    put(game, entry_at, func_088F8D58(game, word(game, self + 0x14Cu), index));
+    put(game, entry_at, get_selected_slot_object(game, word(game, self + 0x14Cu), index));
     put(game, is_one_at, car->f1C == 1u ? 1u : 0u);
     u32 full = 1u;
     if (RaceParameter_race_type(game, race) != 0u) {
@@ -109,27 +109,27 @@ GT_FUNCTION(0x088DD144u, func_088DD144, Void, (Game &game, Ptr<Object_08865F04_2
     }
     const u32 info = frame.at(0x24u);
     const u32 info_2 = frame.at(0x30u);
-    func_088D2F9C(game, info);
+    clear_contact_record(game, info);
     s32 laps = 0;
     if (word(game, is_one_at) == 0u || full != 0u) {
         mode = RaceParameter_start_type(game, race);
         if (mode == 2u && RaceParameter_race_type(game, race) == 1u) {
-            mode = func_088DB2C8(game, self, index) == 0u ? 1u : 2u;
+            mode = is_mask_bit_set_2(game, self, index) == 0u ? 1u : 2u;
         }
         if (mode == 0u || mode == 10u || mode == 13u || mode == 14u) {
-            func_088E8A44(game, car, 1u);
+            set_mode(game, car, 1u);
         } else if (mode == 2u) {
-            func_088E8A44(game, car, 3u);
+            set_mode(game, car, 3u);
             kind = func_088E7F14(game, car);
         } else {
-            func_088E8A44(game, car, 7u);
+            set_mode(game, car, 7u);
         }
-        func_088D414C(game, frame.at(0u), pointer_cast<Object_088D2A74>(self->f5E8.f28.f10), kind, mode);
-        func_088D2FC8(game, info, frame.at(0u));
+        get_start_pose_by_kind(game, frame.at(0u), pointer_cast<Object_088D2A74>(self->f5E8.f28.f10), kind, mode);
+        copy_contact_record(game, info, frame.at(0u));
         laps = s32_at(game, frame.at(0x40u));
-        func_088E7FA4(game, car, info, info_2);
+        set_attached_vector(game, car, info, info_2);
     } else {
-        func_088E7FEC(game, car, info, info_2);
+        get_attached_vector(game, car, info, info_2);
     }
     func_088E8CC0(game, car);
     self->f598[index].f0 = 1u;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x088DD144u, func_088DD144, Void, (Game &game, Ptr<Object_08865F04_2
     const s32 other = screen->f54[index];
     const Ptr<Object_0887B1F4_table_v2> view_table = view->f0;
     const u32 other_state = cars->f0[other].f1C;
-    const u32 pick = func_088DD0E4(game, self, index);
+    const u32 pick = is_entry_value_below_minus_one(game, self, index);
     const u32 other_is_one = other_state == 1u ? 1u : 0u;
     call_address(game, view_table->f30, {view, index, info, info_2, other_is_one, pick, word(game, entry_at), self->f5D0});
 
@@ -157,14 +157,14 @@ GT_FUNCTION(0x088DD144u, func_088DD144, Void, (Game &game, Ptr<Object_08865F04_2
         const Ptr<Object_08891080_2> target = word(game, self + 0x148u);
         call_virtual(game, target, 0x44u, {target, index}, {speed});
     }
-    const Ptr<Object_088DD144_found> found = func_088F8D58(game, word(game, self + 0x14Cu), index);
+    const Ptr<Object_088DD144_found> found = get_selected_slot_object(game, word(game, self + 0x14Cu), index);
     if (found != 0u) found->f10 = 0u;
     const Ptr<Object_088A3710> sound = car->fC;
-    func_088DA704(game, self, index);
-    func_088DA74C(game, self, index);
+    run_first_slot_routine_with_one(game, self, index);
+    run_second_slot_routine_with_zero(game, self, index);
     if (signed_of(car->f1FC) < -1) {
         call_virtual(game, sound, 0x60u, {sound});
-        func_088DA964(game, self, index);
+        clear_slot_flags_and_object(game, self, index);
     }
     const Ptr<Object_088CEF14_4> clock_source = word(game, self + 0x14u);
     const Ptr<Object_088D1858_2> timer = pointer_cast<Object_088D1858_2>(self->f5E8.f28.f8);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x088DD144u, func_088DD144, Void, (Game &game, Ptr<Object_08865F04_2
     if (RaceParameter_race_type(game, race) != 1u) {
         running = RaceParameter_race_type(game, race) == 2u ? 1u : 0u;
     }
-    func_088E9054(game, car, timer, clock, running, level);
+    init_progress_from_object(game, car, timer, clock, running, level);
 
     if (word(game, hidden_at) == 0u) {
         const Ptr<Object_08865F04_2> board = word(game, self + 0x14Cu);
@@ -184,7 +184,7 @@ GT_FUNCTION(0x088DD144u, func_088DD144, Void, (Game &game, Ptr<Object_08865F04_2
     }
     if (self->f5CC != 0u) {
         u32 penalty = RaceParameter_penalty_level(game, race);
-        const u32 target = func_088DA588(game, self, index);
+        const u32 target = get_slot_selected_object(game, self, index);
         if (word(game, is_one_at) != 0u || target == 0u || call_virtual(game, target, 0x58u, {target}).v0 == 0u) penalty = 0u;
         const Ptr<Object_088DB5CC_1> overlay = self->f5CC;
         call_virtual(game, overlay, 0x28u, {overlay, index, penalty});
@@ -192,10 +192,10 @@ GT_FUNCTION(0x088DD144u, func_088DD144, Void, (Game &game, Ptr<Object_08865F04_2
         call_virtual(game, again, 0x20u, {again, index});
     }
     func_088DAA84(game, self);
-    func_088E8C88(game, car);
+    flag_and_enter_state_three(game, car);
     if (func_088D5D34(game, race) != 0xFFFFFFFFu) {
-        const u64 time = func_088D9C70(game, self);
-        func_088E84B8(game, pointer_cast<Object_088E84B8>(car), 0u, static_cast<u32>(time), static_cast<u32>(time >> 32));
+        const u64 time = get_time_milliseconds(game, self);
+        set_timestamp(game, pointer_cast<Object_088E84B8>(car), 0u, static_cast<u32>(time), static_cast<u32>(time >> 32));
     }
     const Ptr<Object_0888B208> marker = word(game, self + 0x134u);
     if (marker != 0u && word(game, hidden_at) == 0u) {
@@ -205,11 +205,11 @@ GT_FUNCTION(0x088DD144u, func_088DD144, Void, (Game &game, Ptr<Object_08865F04_2
         low_word_before(game, table);
         call_address(game, function, {marker, index, word(game, is_one_at), field_C, word(game, entry_at)});
     }
-    const u32 driver = func_088DA588(game, self, index);
-    if (driver != 0u && func_088DC858(game, self, index) == 0u &&
+    const u32 driver = get_slot_selected_object(game, self, index);
+    if (driver != 0u && get_entry_control_type(game, self, index) == 0u &&
         call_virtual(game, driver, 0x58u, {driver}).v0 != 0u) {
         func_088CBFD4(game);
-        func_088CB3A4(game);
+        set_all_entry_flags(game);
     }
     if (func_088DA0BC(game, self) == 0u || word(game, quiet_at) != 0u) return;
     const Ptr<Object_08891080_2> view_now = word(game, self + 0x148u);

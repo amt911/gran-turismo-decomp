@@ -40,7 +40,7 @@ using namespace st_08BEBF8C;
 // Calls the two tagged targets of the holder's pairs (+0x14/+0x18 and +0x1C/+0x20): an odd tag calls the word the argument
 // points at, an even one calls the base; the first answer is the second call's argument. Copies the second answer's two words
 // to self and returns self.
-GT_FUNCTION(0x08BEBF8Cu, func_08BEBF8C, Word, (Game &game, Ptr<Object_08BEBF8C> self, Ptr<Object_08BEBF8C_1> holder, u32 base)) {
+GT_FUNCTION(0x08BEBF8Cu, Class_08CCDA98_copy_member_chain_result, Word, (Game &game, Ptr<Object_08BEBF8C> self, Ptr<Object_08BEBF8C_1> holder, u32 base)) {
     GT_FRAME(0x10u);
     const u32 first_tag = holder->f18;
     const u32 first_base = holder->f14;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08BEBF8Cu, func_08BEBF8C, Word, (Game &game, Ptr<Object_08BEBF8C> 
 
 // Destroys the 12-byte object at a1: 0x08B5C094 on it, holder_destroy on object + 8, then 0x08A5BC54 frees the block
 // (alignment 4). Returns the object's first word, read before the calls.
-GT_FUNCTION(0x08BEDE24u, func_08BEDE24, Void, (Game &game, u32, Ptr<Object_08BEDE24_1> object)) {
+GT_FUNCTION(0x08BEDE24u, destroy_holder_node, Void, (Game &game, u32, Ptr<Object_08BEDE24_1> object)) {
     GT_FRAME(0x10u);
     func_08B5C094(game, pointer_cast<Object_08B5C094>(object));
     gt_core_holder_destroy(game, address_of(object->f8));
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08BEDE24u, func_08BEDE24, Void, (Game &game, u32, Ptr<Object_08BED
 // Walks the circular list whose head is `head` (links at +0). A node whose owner (+8) answers isInstanceOf(owner, key) with
 // a non-zero value is destroyed: 0x08B5C094 on the node, holder_destroy on node + 8, and 0x08A5BC54 frees it. A null owner
 // first calls null_object_check with the class name 0x08CA2F7C. An empty list returns with v0 as it was.
-GT_FUNCTION(0x08BEE778u, func_08BEE778, Void, (Game &game, Ptr<Object_089FD5AC> head, u32 key)) {
+GT_FUNCTION(0x08BEE778u, destroy_nodes_of_class, Void, (Game &game, Ptr<Object_089FD5AC> head, u32 key)) {
     GT_FRAME(0x20u);
     Ptr<Object_08BEDE24_1> node = head->f0;
     if (node == head) return;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08BEE778u, func_08BEE778, Void, (Game &game, Ptr<Object_089FD5AC> 
 
 // Builds the string `out` from `text` and `other`: out gets the header 0x08D74FD0 + 0xC, 0x08B864EC reserves text's length plus
 // other's representation length (the word before its data), 0x08BEED1C appends text and 0x08B89054 appends other. Returns out.
-GT_FUNCTION(0x08BEEED0u, func_08BEEED0, Void, (Game &game, Ptr<u32> out, Ptr<u8> text, Ptr<Object_0897F1D8_1> other)) {
+GT_FUNCTION(0x08BEEED0u, concatenate_text_and_string, Void, (Game &game, Ptr<u32> out, Ptr<u8> text, Ptr<Object_0897F1D8_1> other)) {
     GT_FRAME(0x20u);
     const u32 length = gt_libc_strlen(game, text);
     *out = pointer_cast<u32>(&g_08D74FDC);
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08BF0EF0u, func_08BF0EF0, Void, (Game &game, Ptr<u32> records, u32
 // Erases the elements from `from` to the end of the vector at a0 (8-byte elements, end at +4): the ones after `from` move down
 // to `to`, 0x08BF1070 is called with the new end, the old end and a frame slot, and the end drops by (from - to) rounded down
 // to 8. Returns to.
-GT_FUNCTION(0x08BF1080u, func_08BF1080, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08BF1070> to, Ptr<Object_08BF1080_2> from)) {
+GT_FUNCTION(0x08BF1080u, erase_float_pairs, Void, (Game &game, Ptr<Object_089E8408_current> vector, Ptr<Object_08BF1070> to, Ptr<Object_08BF1080_2> from)) {
     GT_FRAME(0x20u);
     const s32 count = signed_of(vector->f0[1u] - from) >> 3;
     Ptr<Object_08BF1070> out = to;
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08BF1080u, func_08BF1080, Void, (Game &game, Ptr<Object_089E8408_c
 // from the slot up move one place and the end grows by a pair. Without room the storage grows: 0x08B35840 gives the new block,
 // 0x08BF114C copies the pairs before the slot, the pair goes in, 0x08BF114C copies the pairs after it, the old block is freed
 // when it was not empty, and the vector takes the new begin, end and capacity. Returns v0 as the asm leaves it.
-GT_FUNCTION(0x08BF15D4u, func_08BF15D4, Void, (Game &game, Ptr<Object_08BF15D4> vector, Ptr<Object_08BF15D4_1> slot, Ptr<Object_08BF15D4_2> pair)) {
+GT_FUNCTION(0x08BF15D4u, insert_float_pair, Void, (Game &game, Ptr<Object_08BF15D4> vector, Ptr<Object_08BF15D4_1> slot, Ptr<Object_08BF15D4_2> pair)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08BF15D4_end> end = vector->f4;
     const u32 capacity = vector->f8;
@@ -194,9 +194,9 @@ GT_FUNCTION(0x08BF15D4u, func_08BF15D4, Void, (Game &game, Ptr<Object_08BF15D4> 
 // Looks up the two indexed targets of the lookup object `self` through the words of `source` and calls the second with the
 // conversion of t0. Its float answer is formatted into the frame's text by 0x08B8C5AC; the text is assigned to `destination`
 // (holder_reset) unless it already is the destination, and then destroyed (holder_destroy). Returns that call's v0.
-GT_FUNCTION(0x08BF4728u, func_08BF4728, Word, (Game &game, Ptr<Object_08BF4728> self, u32 destination, Ptr<Object_08BF4728_2> source, u32, u32 unconverted_value)) {
+GT_FUNCTION(0x08BF4728u, Class_08CCE730_get_indexed_float, Word, (Game &game, Ptr<Object_08BF4728> self, u32 destination, Ptr<Object_08BF4728_2> source, u32, u32 unconverted_value)) {
     GT_FRAME(0x30u);
-    const u32 converted = func_08AA2A30(game, unconverted_value);
+    const u32 converted = get_held_integer(game, unconverted_value);
     const u32 base = source->f0;
     const u32 first_tag = self->f18;
     const u32 first_base = self->f14;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08BF4728u, func_08BF4728, Word, (Game &game, Ptr<Object_08BF4728> 
     low_word_before(game, second_target);
     const float picked = call_pointer(game, second_target, {second_argument, converted}).f0;
     GT_LOCAL(u32, text, 0u);
-    func_08B8C5AC(game, address_of(text), picked);
+    assign_float_value(game, address_of(text), picked);
     if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
     return gt_core_holder_destroy(game, &text);
 }

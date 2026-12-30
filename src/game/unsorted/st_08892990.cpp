@@ -46,7 +46,7 @@ using namespace st_08892990;
 
 // Creates the 0xB0-byte object of the handle at argument 0: clears its fields, stores it at +0 and the shared static
 // 0x08D75EA0 at +4, and points the object's +0x14 back at the handle. Returns the object.
-GT_FUNCTION(0x08892990u, func_08892990, Word, (Game &game, Ptr<Object_08892990> handle)) {
+GT_FUNCTION(0x08892990u, Class_08CC1D48_construct, Word, (Game &game, Ptr<Object_08892990> handle)) {
     const u32 holder = &g_08D75EA0;
     GT_FRAME(0x20u);
     const Ptr<Object_08892990_result> object = static_cast<u32>(operator_new(game, 0xB0u));
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08892990u, func_08892990, Word, (Game &game, Ptr<Object_08892990> 
     func_0888F3CC(game, address_of(object->f8));
     object->f10 = 0u;
     object->f11 = 0u;
-    func_08891194(game, address_of(object->f14));
+    init_entry_record_2(game, address_of(object->f14));
     for (u32 offset = 0x8Cu; offset <= 0x9Cu; offset += 4u) put(game, object + offset, 0u);
     object->fA0 = 0u;
     object->fA4 = 0u;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08892990u, func_08892990, Word, (Game &game, Ptr<Object_08892990> 
 
 // Creates the 0xB0-byte object of the handle at argument 0: clears its fields, stores it at +0 and the shared static
 // 0x08D75EA0 at +4, and points the object's +0x14 back at the handle. Returns the object.
-GT_FUNCTION(0x08892A7Cu, func_08892A7C, Void, (Game &game, Ptr<Object_08889BB4> handle)) {
+GT_FUNCTION(0x08892A7Cu, Class_08CC1D48_construct_2, Void, (Game &game, Ptr<Object_08889BB4> handle)) {
     const Ptr<Object_08BBB6C8> holder = pointer_cast<Object_08BBB6C8>(&g_08D75EA0);
     GT_FRAME(0x20u);
     const Ptr<Object_08892A7C_object> object = static_cast<u32>(operator_new(game, 0xB0u));
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08892A7Cu, func_08892A7C, Void, (Game &game, Ptr<Object_08889BB4> 
     func_0888F3CC(game, address_of(object->f8));
     object->f10 = 0u;
     object->f11 = 0u;
-    func_08891194(game, address_of(object->f14));
+    init_entry_record_2(game, address_of(object->f14));
     for (u32 offset = 0x8Cu; offset <= 0x9Cu; offset += 4u) put(game, object + offset, 0u);
     object->fA0 = 0u;
     object->fA4 = 0u;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08893054u, func_08893054, Void, (Game &game, Ptr<Object_08893054> 
         for (u32 j = 0u; j < 3u; ++j) func_08893AC8(game, group + j * 0x14Cu);
         for (u32 j = 0u; j < 3u; ++j) gt_libc_memset(game, group + j * 0x14Cu, 0u, 0x14Cu);
     }
-    for (u32 i = 0u; i < 3u; ++i) func_08892BA4(game, address_of(object->fFD8[i]));
+    for (u32 i = 0u; i < 3u; ++i) clear_and_reset_2(game, address_of(object->fFD8[i]));
     object->f8460 = 0u;
     object->f8448 = 0u;
     for (u32 offset = 0x844Cu; offset <= 0x845Cu; offset += 4u) put(game, object + offset, 0u);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08893884u, func_08893884, Word, (Game &game, Ptr<Object_08893884> 
         for (u32 j = 0u; j < 3u; ++j) func_08893AC8(game, group + j * 0x14Cu);
         for (u32 j = 0u; j < 3u; ++j) gt_libc_memset(game, group + j * 0x14Cu, 0u, 0x14Cu);
     }
-    for (u32 i = 0u; i < 3u; ++i) func_08892BA4(game, address_of(object->fFD8[i]));
+    for (u32 i = 0u; i < 3u; ++i) clear_and_reset_2(game, address_of(object->fFD8[i]));
     object->f8460 = 0u;
     object->f8448 = 0u;
     for (u32 offset = 0x844Cu; offset <= 0x845Cu; offset += 4u) put(game, object + offset, 0u);
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08893884u, func_08893884, Word, (Game &game, Ptr<Object_08893884> 
 }
 
 // Entry argument 1 of the word table at 0x08CDD054, or 0 when the index is outside 0..10.
-GT_FUNCTION(0x08893B80u, func_08893B80, Word, (Game &game, u32, s32 index)) {
+GT_FUNCTION(0x08893B80u, get_gadget_name_by_id, Word, (Game &game, u32, s32 index)) {
     u32 value = 0u;
     if (index >= 0 && index < 11) value = word(game, table_08CDD054 + static_cast<u32>(index) * 4u);
     return value;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08893B80u, func_08893B80, Word, (Game &game, u32, s32 index)) {
 
 // Gives the handle at argument 0 a cleared 0xC-byte block and the shared static 0x08D75EC0, then tail-calls
 // 0x08893BAC(handle, 0x40).
-GT_FUNCTION(0x08893F7Cu, func_08893F7C, Void, (Game &game, Ptr<Object_08890418_1> handle)) {
+GT_FUNCTION(0x08893F7Cu, Class_08CC1DA8_construct_2, Void, (Game &game, Ptr<Object_08890418_1> handle)) {
     const Ptr<Object_08893CC0_object> holder = &g_08D75EC0;
     {
         GT_FRAME(0x10u);
@@ -161,12 +161,12 @@ GT_FUNCTION(0x08893F7Cu, func_08893F7C, Void, (Game &game, Ptr<Object_08890418_1
         init_static_317(game.rt, game.ctx, table_08D75EB8, holder, methods_08CC1DA8);
         handle->f4 = holder;
     }
-    func_08893BAC(game, pointer_cast<Object_08893BAC>(handle), 0x40u);
+    reallocate_cleared_entries(game, pointer_cast<Object_08893BAC>(handle), 0x40u);
 }
 
 // Gives the handle at argument 0 a 0x24-byte block (+0x1C cleared) and the shared static 0x08D75ED0, then tail-calls
 // 0x0889406C(handle).
-GT_FUNCTION(0x08894444u, func_08894444, Void, (Game &game, Ptr<Object_08890448_1> handle)) {
+GT_FUNCTION(0x08894444u, Class_08CC1DD8_construct, Void, (Game &game, Ptr<Object_08890448_1> handle)) {
     const Ptr<Object_08894028_object> holder = &g_08D75ED0;
     {
         GT_FRAME(0x10u);
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08894444u, func_08894444, Void, (Game &game, Ptr<Object_08890448_1
         init_static_317(game.rt, game.ctx, data_08D75EC8, holder, methods_08CC1DD8);
         handle->f4 = holder;
     }
-    func_0889406C(game, pointer_cast<Object_0889406C>(handle));
+    clear_block(game, pointer_cast<Object_0889406C>(handle));
 }
 
 // Copy-constructs the handle at argument 0 from the one at argument 1: a new 0x24-byte block, the shared static
@@ -202,28 +202,28 @@ GT_FUNCTION(0x08894574u, func_08894574, Void, (Game &game, Ptr<Object_08894574> 
 
 // Stores the unaligned word at argument 2 into +0x54 of the object (argument 0), calls 0x08898230 and returns the
 // pointer argument plus its result.
-GT_FUNCTION(0x088947C4u, func_088947C4, Word, (Game &game, Ptr<Object_0889464C> object, u32, u32 source)) {
+GT_FUNCTION(0x088947C4u, Class_08CC1E08_deserialize_from_buffer, Word, (Game &game, Ptr<Object_0889464C> object, u32, u32 source)) {
     GT_FRAME(0x10u);
     const u32 value = unaligned_word(game, source);
     object->f54 = value;
-    const u32 length = func_08898230(game);
+    const u32 length = get_aligned_size(game);
     return source + length;
 }
 
 // Counts the non-zero answers of 0x08B1C958(stream, 1) on the stream at +0x28, then returns
 // (1 << count) + 0x08B1C958(stream, count).
-GT_FUNCTION(0x08894C6Cu, func_08894C6C, Word, (Game &game, Ptr<Object_08894B70> reader)) {
+GT_FUNCTION(0x08894C6Cu, read_gamma_coded_number, Word, (Game &game, Ptr<Object_08894B70> reader)) {
     const Ptr<Object_08B1C920> stream = address_of(reader->f28);
     GT_FRAME(0x10u);
     u32 count = 0u;
-    while (func_08B1C958(game, stream, 1u) != 0u) ++count;
-    const u32 low = static_cast<u32>(func_08B1C958(game, stream, count));
+    while (read_bits(game, stream, 1u) != 0u) ++count;
+    const u32 low = static_cast<u32>(read_bits(game, stream, count));
     return (1u << (count & 31u)) + low;
 }
 
 // Once per object (flag byte +0x18): if +0 is set, refreshes the size at +0xC when needed and writes the words +8, +0xC
 // and +0x10, byte-reversed, into the header 0x08894B60 gives. Returns the flag (1 after the set-up).
-GT_FUNCTION(0x08894EC4u, func_08894EC4, Void, (Game &game, Ptr<Object_08894B70> object)) {
+GT_FUNCTION(0x08894EC4u, write_header_once, Void, (Game &game, Ptr<Object_08894B70> object)) {
     GT_FRAME(0x10u);
     const u32 done = object->f18;
     if (done != 0u) {
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08894EC4u, func_08894EC4, Void, (Game &game, Ptr<Object_08894B70> 
         if (object->f14 == 0u) {
             const s32 count = signed_of(object->f24);
             if (count > 0) {
-                func_08894B70(game, object, static_cast<u32>(count));
+                write_gamma_coded_number(game, object, static_cast<u32>(count));
                 const Ptr<u8> end = object->f28.f4;
                 const Ptr<u8> begin = object->f28.f0;
                 data = object->f0;

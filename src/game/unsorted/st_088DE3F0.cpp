@@ -20,15 +20,15 @@ using namespace structured;
 
 // Runs the 0x2F8-byte entry at word(object + 0xC0) + index for object's index, driving the object's handlers and
 // callbacks; returns 1 when the entry's body ran (the +4 word was 1), 0 otherwise.
-GT_FUNCTION(0x088DE3F0u, func_088DE3F0, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index)) {
+GT_FUNCTION(0x088DE3F0u, remove_running_entry, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index)) {
     GT_FRAME(0x30u);
     u32 ran = 0u;
-    if (func_088DE24C(game, object, 0u, 0u) != 0u) {
+    if (acquire_lock_and_set_object(game, object, 0u, 0u) != 0u) {
         const Ptr<Object_088E7E94> entry = address_of(object->fC0->f0[index]);
         if (entry->f4 == 1u) {
             const u32 flag = entry->f1C != 0u ? 1u : 0u;
             const Ptr<Object_088A3710> extra = entry->fC;
-            const u32 kept = func_088F8D58(game, word(game, object + 0x14Cu), index);
+            const u32 kept = get_selected_slot_object(game, word(game, object + 0x14Cu), index);
             if (func_088DA0BC(game, object) != 0u) {
                 const Ptr<Object_08891080_2> handler = word(game, object + 0x148u);
                 call_virtual(game, handler, 0x40u, {handler, index, flag, kept});
@@ -37,7 +37,7 @@ GT_FUNCTION(0x088DE3F0u, func_088DE3F0, Word, (Game &game, Ptr<Object_08865F04_2
             if (first_handler != 0u) call_virtual(game, first_handler, 0x14u, {first_handler, index, flag, extra, kept});
             const Ptr<Object_088DB5CC_1> second_handler = object->f5CC;
             if (second_handler != 0u) call_virtual(game, second_handler, 0x18u, {second_handler, index});
-            if (func_088E85E8(game, entry) != 0u) {
+            if (is_effective_flag_set(game, entry) != 0u) {
                 const Ptr<Object_08891080_2> handler = word(game, object + 0x148u);
                 call_virtual(game, handler, 0x38u, {handler, index});
             }
@@ -45,7 +45,7 @@ GT_FUNCTION(0x088DE3F0u, func_088DE3F0, Word, (Game &game, Ptr<Object_08865F04_2
             call_virtual(game, handler, 0x28u, {handler, index});
             const Ptr<Object_08865F04_2> third_handler = word(game, object + 0x14Cu);
             call_virtual(game, third_handler, 0xCu, {third_handler, index});
-            func_088E82AC(game, entry);
+            reset_to_mode_nine(game, entry);
             const u32 callback = object->fC8.f28.f2C.f0;
             if (callback != 0u) {
                 const Ptr<Object_08862C90> argument_value = object->fC8.f28.f2C.f8.f4;
@@ -55,12 +55,12 @@ GT_FUNCTION(0x088DE3F0u, func_088DE3F0, Word, (Game &game, Ptr<Object_08865F04_2
                 put(game, frame.at(0xCu), entry->fC);
                 call_pointer(game, callback, {index, frame.at(0u), argument_value});
             }
-            func_088DB3CC(game, object, index);
+            release_slot_entry(game, object, index);
             const Ptr<Object_088DE24C_2> gate = object->f5E8.f28.f2C.f4;
             if (gate != 0u && entry->f1C == 0u) func_088E46BC(game, gate, index);
-            func_088E8A84(game, entry, 0u);
-            func_088E7F1C(game, entry);
-            func_088DC180(game, word(game, object + 0x130u), index, 0u, 0xFFFFFFFFu);
+            set_owner(game, entry, 0u);
+            enter_state_three(game, entry);
+            move_entry_to_place(game, word(game, object + 0x130u), index, 0u, 0xFFFFFFFFu);
             ran = 1u;
         }
         func_088D9BBC(game, object, 0u, 0u);
@@ -70,20 +70,20 @@ GT_FUNCTION(0x088DE3F0u, func_088DE3F0, Word, (Game &game, Ptr<Object_08865F04_2
 
 // When 0x088D9E58(self) answers zero, runs 0x088DC48C(self) if byte +0x20 is set; otherwise runs 0x088DE740(self) if
 // byte +0x21 is set. Then calls 0x088D9E58(self) again and returns its answer.
-GT_FUNCTION(0x088DE874u, func_088DE874, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088DE874u, update_race_by_state, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
     const u32 first = func_088D9E58(game, self);
     if (first == 0u) {
         if (u8_at(game, self + 0x20u) != 0u) func_088DC48C(game, self);
     } else {
-        if (u8_at(game, self + 0x21u) != 0u) func_088DE740(game, self);
+        if (u8_at(game, self + 0x21u) != 0u) stop_race_and_stamp_times(game, self);
     }
     return func_088D9E58(game, self);
 }
 
 // When 0x088D9E58(self) is non-zero, returns byte +0x5B8 of self, clearing byte +0x25 when it is zero; returns 0 when
 // the gate says no.
-GT_FUNCTION(0x088DF394u, func_088DF394, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088DF394u, get_gated_state_byte, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
     const u32 gate = func_088D9E58(game, self);
     if (gate == 0u) return gate;
@@ -95,16 +95,16 @@ GT_FUNCTION(0x088DF394u, func_088DF394, Word, (Game &game, Ptr<Object_08865F04_2
 // Sets self up for a key: 0x088D4824(self + 4, arg1), 0x088DF790(self), 0x088D5028(self + 4, *(self + 0x130) + 0x5C),
 // then checks 0x088D4C9C(self + 4) (returning 0 early on 0x088DC1F0 == 0 or 0x088E4EF8 == 0), drives the handler at
 // self + 0x148, updates self's state, sets up the race-type objects and returns 0x088DC32C(self, flag, 1).
-GT_FUNCTION(0x088DFB68u, func_088DFB68, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_0885BE70_1> arg1, u32 key, u32, u32 flag_word)) {
+GT_FUNCTION(0x088DFB68u, set_up_race_from_parameter, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_0885BE70_1> arg1, u32 key, u32, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08861CB0_1> inner = address_of(self->f4[0u]);
     GT_FRAME(0x20u);
-    func_088D4824(game, inner, arg1);
+    copy_race_parameter(game, inner, arg1);
     func_088DF790(game, self);
-    func_088D5028(game, inner, word(game, self + 0x130u) + 0x5Cu);
+    write_header_to_buffer(game, inner, word(game, self + 0x130u) + 0x5Cu);
     const u32 ok = RaceParameter_online_on(game, inner);
     if (ok != 0u) {
-        if (func_088DC1F0(game, self) == 0u) {
+        if (ensure_pending_object_ready(game, self) == 0u) {
             return 0u;
         }
         if (func_088E4EF8(game, self->f5E8.f28.f2C.f4, inner, key) == 0u) {
@@ -127,7 +127,7 @@ GT_FUNCTION(0x088DFB68u, func_088DFB68, Word, (Game &game, Ptr<Object_08865F04_2
                 if (signed_of(key) <= 0) key = 0xFFFFFFFFu;
             }
             const u32 answer = call_virtual(game, handler, 0x10u, {handler}).v0;
-            func_088E43D0(game, self->f5E8.f28.f2C.f4, answer, key);
+            forward_to_both_objects(game, self->f5E8.f28.f2C.f4, answer, key);
         }
         const Ptr<Object_08891080_2> again = word(game, self + 0x148u);
         call_virtual(game, again, 0xCu, {again, named});
@@ -136,14 +136,14 @@ GT_FUNCTION(0x088DFB68u, func_088DFB68, Word, (Game &game, Ptr<Object_08865F04_2
         call_virtual(game, last, 0x80u, {last, current != 0u ? 1u : 0u});
     }
     self->f5B5 = ok == 0u ? 1u : 0u;
-    func_088DC784(game, self, 1u);
-    func_088D776C(game, self, 1u);
+    set_low_flag_bits(game, self, 1u);
+    set_second_busy_flag(game, self, 1u);
     const u32 layout = RaceParameter_course_layout_no(game, inner);
     func_088FD974(game, layout);
     if (RaceParameter_race_type(game, inner) == 2u) {
         const Ptr<Object_088CEA34> object = self->f5E8.f28.f1C;
         self->f5E8.f28.f18 = pointer_cast<Object_08B34748_answer>(object);
-        func_088CEF14(game, object, self, inner, word(game, self + 0x134u), word(game, self + 0x14u));
+        bind_context_pointers(game, object, self, inner, word(game, self + 0x134u), word(game, self + 0x14u));
         func_088CEF38(game, pointer_cast<Object_088CEA34>(self->f5E8.f28.f18), 0u);
         const u32 value = RaceParameter_endless(game, inner);
         func_088CEF58(game, pointer_cast<Object_088CEA34>(self->f5E8.f28.f18), value);
@@ -154,7 +154,7 @@ GT_FUNCTION(0x088DFB68u, func_088DFB68, Word, (Game &game, Ptr<Object_08865F04_2
         func_088E7790(game, object, self, inner, word(game, self + 0x134u), word(game, self + 0x14u));
         func_088E77A4(game, pointer_cast<Object_088E7790>(self->f5E8.f28.f20), 0u);
     }
-    return func_088DC32C(game, self, flag, 1u);
+    return wait_for_peers_and_send_course(game, self, flag, 1u);
 }
 
 } // namespace gt::game

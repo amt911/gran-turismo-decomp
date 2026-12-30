@@ -39,7 +39,7 @@ using namespace st_089E02C4;
 
 // Composes a value from the field objects of `source` (a0 context, a1 output holder, a2 lookup key, a3 field count,
 // t0 array of objects) and stores it in the holder; with fewer than nine fields it stores the integer 13.
-GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out, u32 key, u32 fields, Ptr<Object_08A1D910_4> source)) {
+GT_FUNCTION(0x08A1D910u, run_save_request, Void, (Game &game, u32 context, u32 out, u32 key, u32 fields, Ptr<Object_08A1D910_4> source)) {
     GT_FRAME(0xC0u);
     GT_LOCAL(u32, local_34, 0x34u);
     GT_LOCAL(Object_08A1D910_destination_read_field, local_38, 0x38u);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out,
         call_virtual(game, object, 0xCu, {frame.at(0x18u + i * 4u), object});
     }
     GT_LOCAL(u32, title_holder, 0x30u);
-    func_08A85940(game, &title_holder, source + 0x18u);
+    convert_to_integer_2(game, &title_holder, source + 0x18u);
 
     const Ptr<Object_0881B068> title = title_holder;
     for (u32 i = 0u; i < 6u; ++i) put(game, frame.at(0x58u + i * 4u), word(game, frame.at(0x18u + i * 4u)));
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A1D910u, func_08A1D910, Void, (Game &game, u32 context, u32 out,
     if (total >= 11) read_field(0x28u, &local_40);
     if (total >= 10) read_field(0x24u, &local_38);
 
-    const u32 composed = func_08A1D07C(game, word(game, frame.at(0x84u)), word(game, frame.at(0x88u)), frame.at(0x58u), pointer_cast<Object_08A1D07C_3>(&local_38), word(game, frame.at(0x80u)));
+    const u32 composed = run_request_and_wait(game, word(game, frame.at(0x84u)), word(game, frame.at(0x88u)), frame.at(0x58u), pointer_cast<Object_08A1D07C_3>(&local_38), word(game, frame.at(0x80u)));
     operator_delete(game, word(game, frame.at(0x80u)));
     GT_LOCAL(u32, result, 0xCu);
     adhoc_new_integer_object(game, address_of(result), composed);

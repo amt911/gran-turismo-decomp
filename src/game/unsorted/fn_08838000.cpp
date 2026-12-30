@@ -31,7 +31,7 @@ GT_FUNCTION(0x08838D64u, mRaceSpec_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08838D70u, mRaceSpec_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CE2C14 = result;
     return result;
 }
@@ -45,9 +45,9 @@ GT_FUNCTION(0x08838DA0u, mRaceSpec_holder_class, Word, (Game &game)) {
     return mRaceSpec_the_class(game);
 }
 
-GT_FUNCTION(0x08838DA8u, func_08838DA8, Word, (Game &game, Ptr<Object_08838DA8> object, Ptr<Object_08838DA8_1> text)) {
+GT_FUNCTION(0x08838DA8u, apply_id_found_by_name_2, Word, (Game &game, Ptr<Object_08838DA8> object, Ptr<Object_08838DA8_1> text)) {
     GT_FRAME(0x10u);
-    return func_08931E54(game, object, text);
+    return apply_id_found_by_name(game, object, text);
 }
 
 GT_FUNCTION(0x08838DC4u, func_08838DC4, Word, (Game &game, Ptr<Object_08838DC4> self)) {
@@ -66,25 +66,25 @@ GT_FUNCTION(0x08838DCCu, mRaceSpec_enlist_class, Word, (Game &game, u32 phase, u
 }
 
 // Batch 158: more members of the load_then_call family (tools.family_rows), verified by synthetic cases.
-GT_FUNCTION(0x08838E28u, func_08838E28, Word, (Game &game, Ptr<Object_08838DC4> self, Ptr<Object_08838DA8_1> text)) {
+GT_FUNCTION(0x08838E28u, apply_id_by_name, Word, (Game &game, Ptr<Object_08838DC4> self, Ptr<Object_08838DA8_1> text)) {
     const Ptr<Object_08838DA8> object = self->f14;
     GT_FRAME(0x10u);
-    return func_08838DA8(game, object, text);
+    return apply_id_found_by_name_2(game, object, text);
 }
 
 GT_FUNCTION(0x08838E44u, func_08838E44, Word, (Game &game, Ptr<Object_08838E44> self)) {
     return self->f14;
 }
 
-GT_FUNCTION(0x08838E4Cu, func_08838E4C, Word, (Game &game, Ptr<Object_08838DA8> object, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08838E4Cu, forward_three_arguments, Word, (Game &game, Ptr<Object_08838DA8> object, u32 first, u32 second, u32 third)) {
     GT_FRAME(0x10u);
     return func_08931D70(game, object, first, second, third);
 }
 
-GT_FUNCTION(0x08838E68u, func_08838E68, Word, (Game &game, Ptr<Object_08838E68> self, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08838E68u, forward_to_member_object, Word, (Game &game, Ptr<Object_08838E68> self, u32 first, u32 second, u32 third)) {
     const Ptr<Object_08838DA8> object = self->f14;
     GT_FRAME(0x10u);
-    return func_08838E4C(game, object, first, second, third);
+    return forward_three_arguments(game, object, first, second, third);
 }
 
 GT_FUNCTION(0x08838E84u, func_08838E84, Word, (Game &game, Ptr<u32> target, u32 source)) {
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08839FDCu, MRaceSpec_initialize, Void, (Game &game, u32 out, u32 k
         const GuestResult both = call_virtual(game, object, 0x50u, {object});
         const u32 low = both.v0;
         const u32 high = both.v1;
-        text = func_08838E68(game, table, key, low, high);
+        text = forward_to_member_object(game, table, key, low, high);
         gt_core_holder_destroy(game, &local_C);
     } else {
         object = args->f0;
@@ -226,7 +226,7 @@ GT_FUNCTION(0x08839FDCu, MRaceSpec_initialize, Void, (Game &game, u32 out, u32 k
         mRaceSpec_holder_from(game, &local_8, key);
         const Ptr<Object_08838DC4> table = local_8;
         if (table == 0u) gt_core_null_object_check(game);
-        text = func_08838E28(game, table, word(game, frame.at(0x10u)));
+        text = apply_id_by_name(game, table, word(game, frame.at(0x10u)));
         gt_core_holder_destroy(game, &local_8);
         const u32 data = word(game, frame.at(0x10u));
         if (data - 0xCu != &g_08D74FD0) {
@@ -248,7 +248,7 @@ GT_FUNCTION(0x0883A244u, mRaceSpec_construct, Void, (Game &game, Ptr<mRaceSpec> 
     }
     self->f0 = methods_08CBDAB8;
     const Ptr<Object_08838DA8> member = static_cast<u32>(operator_new(game, 0x20u));
-    func_08931B74(game, member);
+    Class_08CC67A8_construct(game, member);
     self->f14.f0 = member;
     const Ptr<Object_0883A244_handle> handle = address_of(self->f14);
     const Ptr<s8> guard = &g_08D75170;
@@ -292,12 +292,12 @@ GT_FUNCTION(0x0883A3D4u, MSpecDB_finalize, Word, (Game &game)) {
     return func_0892EE4C(game);
 }
 
-// func_0883B7F8(...): func_0883B6D4(a, b, &p, &q), then func_0892C8B8(q).
-GT_FUNCTION(0x0883B7F8u, func_0883B7F8, Word, (Game &game, u32 count, u32 slot)) {
+// get_tuner_for_slot(...): get_byte_pair_by_value(a, b, &p, &q), then func_0892C8B8(q).
+GT_FUNCTION(0x0883B7F8u, get_tuner_for_slot, Word, (Game &game, u32 count, u32 slot)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0883B6D4_2, local_0, 0u);
     GT_LOCAL(Object_0883B6D4_3, local_4, 4u);
-    (void)func_0883B6D4(game, count, slot, &local_0, &local_4);
+    (void)get_byte_pair_by_value(game, count, slot, &local_0, &local_4);
     return func_0892C8B8(game, local_4.f0);
 }
 

@@ -30,49 +30,49 @@ GT_FUNCTION(0x0893197Cu, func_0893197C, Word, (Game &game, u32, u32 index)) {
 }
 
 // Returns byte `index` (argument 1) of the array at +0x78 of the data at object+4, or 0 for an index of 16 or more.
-GT_FUNCTION(0x08931ADCu, func_08931ADC, Word, (Game &game, Ptr<Object_089316D0> object, u32 index)) {
+GT_FUNCTION(0x08931ADCu, get_byte_array_entry, Word, (Game &game, Ptr<Object_089316D0> object, u32 index)) {
     u32 value = 0u;
     if (signed_of(index) < 16) value = object->f4->f78[index];
     return value;
 }
 
 // Returns halfword `index` (argument 1, signed) of the array at +0x38 of the data at object+4, or 0 for an index of 16 or more.
-GT_FUNCTION(0x08931AFCu, func_08931AFC, Word, (Game &game, Ptr<Object_089316D0> object, u32 index)) {
+GT_FUNCTION(0x08931AFCu, get_halfword_array_entry, Word, (Game &game, Ptr<Object_089316D0> object, u32 index)) {
     s32 value = 0;
     if (signed_of(index) < 16) value = object->f4->f38[index];
     return static_cast<u32>(value);
 }
 
 // Sets the two 64-bit fields at +8 and +0x10 of the object to all ones and goes on in 0x08931B20.
-GT_FUNCTION(0x08931B58u, func_08931B58, Void, (Game &game, Ptr<Object_08838DA8> object)) {
+GT_FUNCTION(0x08931B58u, reset_ids_and_release, Void, (Game &game, Ptr<Object_08838DA8> object)) {
     const u32 all_ones = 0xFFFFFFFFu;
     object->f10 = all_ones;
     object->f14 = all_ones;
     object->f8 = all_ones;
     object->fC = all_ones;
-    func_08931B20(game, object);
+    release_held_member(game, object);
 }
 
 // Returns 1 unless the 64-bit field at object+8 is all ones.
-GT_FUNCTION(0x089324B4u, func_089324B4, Word, (Game &game, Ptr<Object_0892C9F0> object)) {
+GT_FUNCTION(0x089324B4u, has_primary_id, Word, (Game &game, Ptr<Object_0892C9F0> object)) {
     const bool all_ones = object->f0[0u].f8[0u] == 0xFFFFFFFFu && object->f0[0u].f8[1u] == 0xFFFFFFFFu;
     return all_ones ? 0u : 1u;
 }
 
 // Returns 1 unless the 64-bit field at object+0x100 is all ones.
-GT_FUNCTION(0x08932570u, func_08932570, Word, (Game &game, Ptr<Object_0892C9F0> object)) {
+GT_FUNCTION(0x08932570u, has_secondary_id, Word, (Game &game, Ptr<Object_0892C9F0> object)) {
     const bool all_ones = word(game, object + 0x100u) == 0xFFFFFFFFu && word(game, object + 0x104u) == 0xFFFFFFFFu;
     return all_ones ? 0u : 1u;
 }
 
 // Returns 1 when the 64-bit field at object+0xE8 is all ones.
-GT_FUNCTION(0x08933844u, func_08933844, Word, (Game &game, Ptr<Object_08933844> object)) {
+GT_FUNCTION(0x08933844u, is_first_id_unset, Word, (Game &game, Ptr<Object_08933844> object)) {
     const bool all_ones = object->fE8 == 0xFFFFFFFFu && object->fEC == 0xFFFFFFFFu;
     return all_ones ? 1u : 0u;
 }
 
 // Returns 1 when the 64-bit field at object+0xF8 is all ones.
-GT_FUNCTION(0x08933868u, func_08933868, Word, (Game &game, Ptr<Object_08933868> object)) {
+GT_FUNCTION(0x08933868u, is_second_id_unset, Word, (Game &game, Ptr<Object_08933868> object)) {
     const bool all_ones = object->fF8 == 0xFFFFFFFFu && object->fFC == 0xFFFFFFFFu;
     return all_ones ? 1u : 0u;
 }
@@ -87,19 +87,19 @@ GT_FUNCTION(0x0893388Cu, func_0893388C, Void, (Game &game)) {
 }
 
 // Has 0x08935D44 fill a record on the stack for its first two arguments and returns the word at +0x14 of it.
-GT_FUNCTION(0x08935F44u, func_08935F44, Word, (Game &game, Ptr<Object_08935F44> object, u32 position)) {
+GT_FUNCTION(0x08935F44u, get_entry_sixth_word, Word, (Game &game, Ptr<Object_08935F44> object, u32 position)) {
     GT_FRAME(0x30u);
     const u32 record = frame.at(0u);
-    func_08935D44(game, pointer_cast<Object_08932730>(object), position, record);
+    read_entry_at_position(game, pointer_cast<Object_08932730>(object), position, record);
     return word(game, record + 0x14u);
 }
 
 // Calls 0x08936154(object, i, i) for the signed byte i at object+0x10, unless i is -1.
-GT_FUNCTION(0x08936184u, func_08936184, Word, (Game &game, Ptr<Object_0892C9F0> object)) {
+GT_FUNCTION(0x08936184u, get_selected_model_code, Word, (Game &game, Ptr<Object_0892C9F0> object)) {
     const s32 index = s8_at(game, object + 0x10u);
     if (index != -1) {
         const u32 slot = static_cast<u32>(index);
-        return func_08936154(game, object, slot);
+        return get_entry_first_string(game, object, slot);
     }
     return 0u;
 }

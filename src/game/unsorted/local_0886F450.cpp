@@ -40,19 +40,19 @@ void release_shared_string(Game &game, u32 text, u32 frame_base) {
 } // namespace
 
 // 0x088662A8 (a0 = object, a1 = argument, a2 = argument): gt_libc_memset(object, 0, argument), then under the lock
-// 0x08CE2DCC (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock) func_08866830(argument, object, func_088666E8()) is built into a value object
-// at sp (func_088A79AC) by func_088A6AB4, and func_088975D0(func_08897B8C(sp+8) after CarDriverParameter_set_type) is called twice on it;
-// the temporaries are destroyed (func_088978B4, func_088A7548) and v0 is the last call's.
+// 0x08CE2DCC (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock) serialize_record_2(argument, object, func_088666E8()) is built into a value object
+// at sp (create_car_parameter) by func_088A6AB4, and copy_record_out(Class_08CC1FF0_construct(sp+8) after CarDriverParameter_set_type) is called twice on it;
+// the temporaries are destroyed (func_088978B4, release_info_and_object) and v0 is the last call's.
 // 0x0886F450 (a0 = object): two shared strings (the +0x130 and +0x134 members of the object at +0x70) are released:
-// func_08B958A8 fills a slot with each rep, then the copy-on-write release runs (rep compared with the empty rep
+// swap_string_data fills a slot with each rep, then the copy-on-write release runs (rep compared with the empty rep
 // 0x08D75298, exchange_and_add steps the count, free_memory_3 frees).
-GT_FUNCTION(0x0886F450u, func_0886F450, Void, (Game &game, Ptr<Object_0886F450> self)) {
+GT_FUNCTION(0x0886F450u, clear_two_strings, Void, (Game &game, Ptr<Object_0886F450> self)) {
     GT_FRAME(0x30u);
     put(game, frame.at(8u), table_08D752A4);
-    func_08B958A8(game, frame.at(8u), address_of(self->f70->f130));
+    swap_string_data(game, frame.at(8u), address_of(self->f70->f130));
     release_shared_string(game, word(game, frame.at(8u)), frame.at(1u));
     put(game, frame.at(4u), table_08D752A4);
-    func_08B958A8(game, frame.at(4u), self->f70 + 0x134u);
+    swap_string_data(game, frame.at(4u), self->f70 + 0x134u);
     release_shared_string(game, word(game, frame.at(4u)), frame.at(0u));
 }
 
@@ -60,7 +60,7 @@ GT_FUNCTION(0x0886F450u, func_0886F450, Void, (Game &game, Ptr<Object_0886F450> 
 // +0x28 and +0x30, then under the object's own lock (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock) the count * 8 bytes are allocated by
 // operator_new_array into +0x28; the object goes to *out and the +0x4 slot gets the function-local static (guard 0x08D75EF8,
 // storage 0x08D75F00, vtable 0x08CC23F0).
-GT_FUNCTION(0x0889D984u, func_0889D984, Word, (Game &game, Ptr<Object_0889D984> out, u32 count)) {
+GT_FUNCTION(0x0889D984u, create_locked_list, Word, (Game &game, Ptr<Object_0889D984> out, u32 count)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_0889D984_object> object = static_cast<u32>(operator_new(game, 0x34u));

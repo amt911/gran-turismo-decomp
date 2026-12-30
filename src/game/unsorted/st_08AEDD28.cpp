@@ -59,7 +59,7 @@ using namespace st_08AEDD28;
 // Mixes the active voices' samples into the output buffer for `frames` frames: fetches each voice's samples (or resamples
 // them into 0x08D46040), optionally passes them to the callback at block+0x490, scales by +0x40/+0x42 and mixes or
 // overwrites the output, then 0x08AED010 ends the voice. Returns the caller's mode word from stack slot 8.
-GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> output, u32 frames_in, u32 value)) {
+GT_FUNCTION(0x08AEDD28u, mix_active_voices, Word, (Game &game, Ptr<Object_08AEC210> output, u32 frames_in, u32 value)) {
     constexpr u32 kBlock = &g_08D41AD0;
     constexpr u32 kTable = data_08D42040;
     constexpr u32 kMix = data_08D46040;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> 
             const s32 position = s16_at(game, channel + 0x60A6u);
             frames = static_cast<u32>((position + signed_of(local_10) * rate + 0xFFF) >> 12) + 1u;
         }
-        const u32 available = func_08AECFA4(game, channel, 0u);
+        const u32 available = get_contiguous_readable_size(game, channel, 0u);
         u32 filled = 0u;
         Ptr<Object_08AECFD4_result> source = kTable;
         bool direct = false;
@@ -117,11 +117,11 @@ GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> 
                     const u32 want = frames - filled;
                     // What is still wanted, or less when the voice has less ready (asked again for the value).
                     u32 take = want;
-                    if (!(signed_of(want) < signed_of(func_08AECFA4(game, channel, byte_offset)) >> 2))
-                        take = static_cast<u32>(signed_of(func_08AECFA4(game, channel, byte_offset)) >> 2);
+                    if (!(signed_of(want) < signed_of(get_contiguous_readable_size(game, channel, byte_offset)) >> 2))
+                        take = static_cast<u32>(signed_of(get_contiguous_readable_size(game, channel, byte_offset)) >> 2);
                     if (signed_of(take) <= 0) break;
                     filled += take;
-                    const Ptr<u8> piece = func_08AECFE4(game, channel, byte_offset);
+                    const Ptr<u8> piece = get_ring_read_address(game, channel, byte_offset);
                     gt_libc_memcpy(game, kTable + byte_offset, piece, take << 2);
                     if (signed_of(filled) >= signed_of(frames)) break;
                 }
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> 
             frames = static_cast<u32>(position >> 12);
         }
         if (word(game, kBlock + 0x490u) != 0u) {
-            if ((func_08AE0968(game, channel->f8) & 1u) != 0u)
+            if ((get_entry_word_2(game, channel->f8) & 1u) != 0u)
                 call_pointer(game, word(game, kBlock + 0x490u), {channel->f8, source, local_4});
         }
         const s32 left = channel->f40;
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> 
         }
         u32 finished = local_C;
         if (signed_of(frames) < signed_of(finished)) finished = frames;
-        func_08AED010(game, channel, finished);
+        consume_ring_words(game, channel, finished);
         local_8 = 0u;
         ++index;
         offset += 0x60B0u;
@@ -205,9 +205,9 @@ GT_FUNCTION(0x08AEDD28u, func_08AEDD28, Word, (Game &game, Ptr<Object_08AEC210> 
 }
 
 // (holder, vector): calls 0x08AF2724(*holder) for a vector and returns their dot product in f0 (0.0f when the result is null).
-GT_FUNCTION(0x08AF2758u, func_08AF2758, Float, (Game &game, Ptr<Object_08909B30_1> holder, Ptr<Vector3> vector)) {
+GT_FUNCTION(0x08AF2758u, dot_with_object_vector, Float, (Game &game, Ptr<Object_08909B30_1> holder, Ptr<Vector3> vector)) {
     GT_FRAME(0x10u);
-    const Ptr<Vector3> other = func_08AF2724(game, holder->f0);
+    const Ptr<Vector3> other = forward_to_active_object(game, holder->f0);
     float dot = 0.0f;
     if (other != 0u) {
         const float product0 = mul_r497(vector->x, other->x);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08AF2758u, func_08AF2758, Float, (Game &game, Ptr<Object_08909B30_
 
 // (container, out, key, group, two words, vector, kind; on the stack two words, a second vector and the position): gets or creates the group's
 // entry in *out, then finds or builds the element for the key in it and writes its three vectors. Returns the element or 0.
-GT_FUNCTION(0x08B01D1Cu, func_08B01D1C, Word,
+GT_FUNCTION(0x08B01D1Cu, set_keyed_element_vectors, Word,
             (Game &game, Ptr<Object_08AFD994_1> container, Ptr<Object_08B01D1C_1> out, u32 key, u32 group, u32 first_word, u32 second_word, u32 first_vector, u32 kind)) {
     Frame frame(game, 0x40u);
     Ptr<Object_08B011F0> entry = out->f0;
@@ -232,11 +232,11 @@ GT_FUNCTION(0x08B01D1Cu, func_08B01D1C, Word,
         out->f0 = entry;
         if (entry != 0u) {
             if ((entry->f0 & 1u) == 0u) {
-                func_08B01154(game, pointer_cast<Object_08B01154>(entry), container);
+                clear_chain_flags(game, pointer_cast<Object_08B01154>(entry), container);
                 entry = out->f0;
             }
         } else {
-            entry = func_08B01934(game, container, group, kind);
+            entry = add_tagged_record(game, container, group, kind);
             out->f0 = entry;
             if (entry == 0u) {
                 return 0u;
@@ -248,9 +248,9 @@ GT_FUNCTION(0x08B01D1Cu, func_08B01D1C, Word,
             entry = out->f0;
         }
     }
-    Ptr<Object_08B011F0_result> element = func_08B011F0(game, entry, container, word(game, frame.at(0u)), first_word, second_word, word(game, frame.at(0x40u)), word(game, frame.at(0x44u)));
+    Ptr<Object_08B011F0_result> element = find_node_by_keys(game, entry, container, word(game, frame.at(0u)), first_word, second_word, word(game, frame.at(0x40u)), word(game, frame.at(0x44u)));
     if (element == 0u) {
-        element = func_08B01B2C(game, container, word(game, frame.at(0u)), first_word, second_word, word(game, frame.at(0x40u)), word(game, frame.at(0x44u)));
+        element = add_element(game, container, word(game, frame.at(0u)), first_word, second_word, word(game, frame.at(0x40u)), word(game, frame.at(0x44u)));
         if (element == 0u) {
             return 0u;
         }

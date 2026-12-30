@@ -26,7 +26,7 @@ bool is_space(Runtime &rt, u32 table, u32 character) {
 
 } // namespace
 
-GT_FUNCTION(0x08C55DF0u, func_08C55DF0, Word, (Game &game, Ptr<u8> out, Ptr<Object_08C55DF0_1> text, u32 noskipws_word)) {
+GT_FUNCTION(0x08C55DF0u, prepare_stream_for_input, Word, (Game &game, Ptr<u8> out, Ptr<Object_08C55DF0_1> text, u32 noskipws_word)) {
     constexpr u32 kEof = 0xFFFFFFFFu;
     const u32 noskipws = noskipws_word & 0xFFu;
     // The original's frame: 0x20 bytes (s0-s3 / ra spilled at sp + 0 .. 0x10, restored before every exit).
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08C55DF0u, func_08C55DF0, Word, (Game &game, Ptr<u8> out, Ptr<Obje
     if (word(game, text + word(game, vtable - 0xCu) + 0x14u) == 0u) {
         const u32 tie = word(game, text + word(game, vtable - 0xCu) + 0x70u);
         if (tie != 0u) {
-            func_08C70238(game, tie);
+            flush_stream(game, tie);
             vtable = text->f0;
         }
         if (noskipws == 0u) skip = (word(game, text + word(game, vtable - 0xCu) + 0xCu) & 0x1000u) != 0u;

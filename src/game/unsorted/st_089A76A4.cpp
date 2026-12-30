@@ -122,13 +122,13 @@ GT_FUNCTION(0x089A76A4u, mRootTransition_register_members, Word, (Game &game, Pt
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
 
-    func_08B8850C(game, object, &g_08CF6F14, 0x089A79F4u);
-    func_08B8A004(game, object, table_08CF6F24, 0x089A6E24u);
-    func_08B87108(game, object, text_08CA4F9C, 0x089A7C00u);
-    func_08B87108(game, object, text_08CA4FAC, 0x089A8144u);
-    func_08B87108(game, object, text_08CA4FF0, 0x089A7EFCu);
-    func_08B87108(game, object, text_08CA4FF8, 0x089A7E7Cu);
-    func_08B87108(game, object, text_08CA5000, 0x089A6964u);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x089A79F4u);
+    register_value_member_with_pair(game, object, table_08CF6F24, 0x089A6E24u);
+    register_native_method(game, object, text_08CA4F9C, 0x089A7C00u);
+    register_native_method(game, object, text_08CA4FAC, 0x089A8144u);
+    register_native_method(game, object, text_08CA4FF0, 0x089A7EFCu);
+    register_native_method(game, object, text_08CA4FF8, 0x089A7E7Cu);
+    register_native_method(game, object, text_08CA5000, 0x089A6964u);
 
     // Six named ranges, each given as two 8-byte constants copied to the stack.
     const u32 names[] = {text_08CA5008, text_08CA5014, text_08CA501C, text_08CA5030, text_08CA5040, text_08CA5054};
@@ -160,14 +160,14 @@ GT_FUNCTION(0x089A76A4u, mRootTransition_register_members, Word, (Game &game, Pt
 // to the member at +0x28, then sets state 0.
 GT_FUNCTION(0x089A7A38u, func_089A7A38, Void, (Game &game, Ptr<mRootTransition> object, u32 value)) {
     GT_FRAME(0x40u);
-    if (func_089A717C(game, object) == 0u) return;
-    if (func_089A6EA4(game, object) == 0u) return;
+    if (mRootTransition_root_window(game, object) == 0u) return;
+    if (get_first_state(game, object) == 0u) return;
     GT_LOCAL(u32, holder, 0x10u);
-    func_089A6FCC(game, address_of(holder), object);
+    mRootTransition_get_page_out(game, address_of(holder), object);
     notify_held_066(game.rt, game.ctx, address_of(holder));
-    if (object->f28 != 0u) send_event_066(game.rt, game.ctx, frame.at(0u), object, value, 0x28u);
-    func_089A6EF0(game, object, 0u);
-    func_089A6F84(game, object, 0u);
+    if (object->on_page_out_start != 0u) send_event_066(game.rt, game.ctx, frame.at(0u), object, value, 0x28u);
+    set_first_state(game, object, 0u);
+    set_second_state(game, object, 0u);
     gt_core_holder_destroy(game, &holder);
 }
 
@@ -175,27 +175,27 @@ GT_FUNCTION(0x089A7A38u, func_089A7A38, Void, (Game &game, Ptr<mRootTransition> 
 // `value` to the member at +0x30, then sets state 2.
 GT_FUNCTION(0x089A7F7Cu, func_089A7F7C, Void, (Game &game, Ptr<mRootTransition> object, u32 value)) {
     GT_FRAME(0x40u);
-    if (func_089A717C(game, object) == 0u) return;
-    if (func_089A6EA4(game, object) == 2u) return;
+    if (mRootTransition_root_window(game, object) == 0u) return;
+    if (get_first_state(game, object) == 2u) return;
     GT_LOCAL(u32, holder, 0x10u);
-    func_089A7024(game, address_of(holder), object);
+    mRootTransition_get_page_in(game, address_of(holder), object);
     notify_held_066(game.rt, game.ctx, address_of(holder));
-    if (object->f30 != 0u) send_event_066(game.rt, game.ctx, frame.at(0u), object, value, 0x30u);
-    func_089A6EF0(game, object, 2u);
-    func_089A6F84(game, object, 0u);
+    if (object->on_page_in_start != 0u) send_event_066(game.rt, game.ctx, frame.at(0u), object, value, 0x30u);
+    set_first_state(game, object, 2u);
+    set_second_state(game, object, 0u);
     gt_core_holder_destroy(game, &holder);
 }
 
 // Builds `count` temporary 8-byte entries from `source` (with `values`), passes them to the object's virtual +0x10C
 // and frees them.
-GT_FUNCTION(0x089A90B4u, func_089A90B4, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_089A90B4_1> source, u32 count, u32 values)) {
+GT_FUNCTION(0x089A90B4u, draw_scaled_points, Void, (Game &game, Ptr<Object_08809BB0_1> object, Ptr<Object_089A90B4_1> source, u32 count, u32 values)) {
     Ptr<Object_08B4AC54> entries = 0u;
     {
         GT_FRAME(0x20u);
         entries = static_cast<u32>(operator_new_array(game, count * 8u));
         if (signed_of(count) > 0) {
             for (u32 index = 0u; index != count; ++index) {
-                func_08B4AC54(game, entries + index * 8u, source + index * 8u, values);
+                multiply_vector2_componentwise(game, entries + index * 8u, source + index * 8u, values);
             }
         }
         call_virtual(game, object, 0x10Cu, {object, g_08C8CC10, count, entries, 0u, 0u});

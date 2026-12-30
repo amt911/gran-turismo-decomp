@@ -43,7 +43,7 @@ GT_FUNCTION(0x08836838u, mRaceSound_fill_class, Word, (Game &game)) {
 
 // Dispatches on a0: 1..7 (a0 - 1 unsigned below 7) calls 0x08B18A08 with a0 - 1, 8..15 calls 0x08B18A18 with a0 - 8,
 // anything else calls 0x08B18A28 with no argument. v0 is that call's result, or the word at 0x08CDC60C when it is zero.
-GT_FUNCTION(0x088374A8u, func_088374A8, Word, (Game &game, u32 selector)) {
+GT_FUNCTION(0x088374A8u, get_object_by_selector, Word, (Game &game, u32 selector)) {
     u32 result = 0u;
     u32 answer = 0u;
     GT_FRAME(0x10u);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08837DA4u, mController_fill_class, Word, (Game &game)) {
 // holder's slot 0x9C converts into a second holder (sp + 0x2C). Per 0x1C-byte sub-element of the element's +4 range that
 // holder's slot 0x9C is called again (string from 0x088374A8 / 0x08B85EB8 / 0x08A6D2D4) and its answer's slot 0x3C
 // supplies the bytes stored into the 2-byte entries of the sub-element's +4 and +0x10 ranges. v0 is the container's end.
-GT_FUNCTION(0x08837DB0u, func_08837DB0, Void, (Game &game, u32 self, u32 argument_word, u32 parameter)) {
+GT_FUNCTION(0x08837DB0u, apply_controller_config, Void, (Game &game, u32 self, u32 argument_word, u32 parameter)) {
     GT_FRAME(0x90u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08837DB0u, func_08837DB0, Void, (Game &game, u32 self, u32 argumen
                 const u32 name = cursor->f0;
                 if (sub_holder == 0u) gt_core_null_object_check(game);
                 const u32 sub_slot = sub_holder->f0->f9C;
-                const u32 converted = func_088374A8(game, name);
+                const u32 converted = get_object_by_selector(game, name);
                 String_from_text(game, pointer_cast<Object_08B85EB8>(&local_20), converted, frame.at(0x05u));
                 StringObject_make(game, &local_24, &local_20);
                 call_pointer(game, sub_slot, {address_of(local_30), sub_holder, address_of(local_24)});
@@ -228,7 +228,7 @@ GT_FUNCTION(0x088382DCu, func_088382DC, Word, (Game &game, Ptr<mController> self
     adhoc_new_integer_object(game, address_of(local_0), 0u);
     call_pointer(game, slot, {address_of(local_4), object, address_of(local_0)});
     gt_core_holder_destroy(game, &local_0);
-    func_08837DB0(game, value, address_of(local_4), 0u);
+    apply_controller_config(game, value, address_of(local_4), 0u);
     return gt_core_holder_destroy(game, &local_4);
 }
 
@@ -277,7 +277,7 @@ GT_FUNCTION(0x08838990u, MController_declare, Void, (Game &game, u32 target, u32
             const Ptr<Object_08838990_list> list = address_of(entry->f4);
             u32 records_end = entry->f8;
             for (Ptr<Object_08838990_record> record = list->f0; record != records_end; ++record) {
-                const Ptr<u8> name = func_088374A8(game, record->f0);
+                const Ptr<u8> name = get_object_by_selector(game, record->f0);
                 if (gt_libc_strcmp(game, name, local_C) != 0u) continue;
                 const Ptr<Object_08838990_bytes> bytes = flag != 0u ? address_of(record->f10) : address_of(record->f4);
                 const Ptr<u16> source = flag != 0u ? data_08CDC610.address : data_08CDC614.address;

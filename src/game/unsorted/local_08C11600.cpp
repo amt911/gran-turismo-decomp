@@ -48,18 +48,18 @@ GT_FUNCTION(0x08C11600u, func_08C11600, Void, (Game &game, Ptr<Object_08BE6244> 
                            Ptr<Object_08C11600_source> source = end - 0x60u;
                            copy_element_head(game, end, source);
                            end->f0[0u].f0 = methods_08CCFF88;
-                           func_0896418C(game, end + 0x20u, source + 0x20u);
+                           copy_vec4_over_default_2(game, end + 0x20u, source + 0x20u);
                            end->f0[0u].f30 = source->f30;
-                           func_0896418C(game, end + 0x40u, source + 0x40u);
+                           copy_vec4_over_default_2(game, end + 0x40u, source + 0x40u);
                            end->f0[0u].f50 = source->f50;
                        }
         self->f4 = (end != 0u ? u32(self->f4) : 0u) + 0x60u;
         {
             copy_element_head(game, temporary, value);
             temporary->f0[0u].f0 = methods_08CCFF88;
-            func_0896418C(game, temporary + 0x20u, value + 0x20u);
+            copy_vec4_over_default_2(game, temporary + 0x20u, value + 0x20u);
             temporary->f0[0u].f30 = value->f30;
-            func_0896418C(game, temporary + 0x40u, value + 0x40u);
+            copy_vec4_over_default_2(game, temporary + 0x40u, value + 0x40u);
             temporary->f0[0u].f50 = value->f50;
         }
         const Ptr<Object_089D76A8> grown = pointer_cast<Object_089D76A8>(self->f4);
@@ -112,9 +112,9 @@ GT_FUNCTION(0x08C11600u, func_08C11600, Void, (Game &game, Ptr<Object_08BE6244> 
     if (fresh != 0u) {
                          copy_element_head(game, fresh, value);
                          fresh->f0[0u].f0 = methods_08CCFF88;
-                         func_0896418C(game, fresh + 0x20u, value + 0x20u);
+                         copy_vec4_over_default_2(game, fresh + 0x20u, value + 0x20u);
                          fresh->f0[0u].f30 = value->f30;
-                         func_0896418C(game, fresh + 0x40u, value + 0x40u);
+                         copy_vec4_over_default_2(game, fresh + 0x40u, value + 0x40u);
                          fresh->f0[0u].f50 = value->f50;
                      }
     // The new end is where the second copy stopped, not what the destructor loop leaves in v0.

@@ -41,7 +41,7 @@ u32 destroy_owned(Game &game, u32 object, u32 vtable) {
 
 // The 64-bit value of the object at *slot: an instance of the class of 0x08A6BF34 has its string (virtual +0xC) converted by
 // 0x08931014, any other answers through virtual +0x50.
-GT_FUNCTION(0x0883B950u, func_0883B950, DoubleWord, (Game &game, Ptr<Object_0883B950> slot)) {
+GT_FUNCTION(0x0883B950u, get_int64_value, DoubleWord, (Game &game, Ptr<Object_0883B950> slot)) {
     GT_FRAME(0x20u);
     const u32 value = slot->f0;
     if (value == 0u) gt_core_null_object_check(game);
@@ -84,15 +84,15 @@ GT_FUNCTION(0x088701A8u, Class_08CBF8E0_destroy, Word, (Game &game, u32 object))
     return destroy_owned(game, object, methods_08CBF8E0);
 }
 
-// Scans the string in cell `self` from `index` on and returns the first index whose byte makes func_08B79998(set, byte, count)
+// Scans the string in cell `self` from `index` on and returns the first index whose byte makes find_byte_in_memory(set, byte, count)
 // answer zero; -1 when the range is empty or none does. The length is at data - 0xC.
-GT_FUNCTION(0x08C73C00u, func_08C73C00, Word, (Game &game, Ptr<Object_08C73C00> self, Ptr<u8> set, u32 index, u32 count)) {
+GT_FUNCTION(0x08C73C00u, find_first_not_in_set, Word, (Game &game, Ptr<Object_08C73C00> self, Ptr<u8> set, u32 index, u32 count)) {
     GT_FRAME(0x20u);
     u32 data = self->f0;
     if (!(index < word(game, data - 0xCu))) return 0xFFFFFFFFu;
     for (;;) {
         const u32 byte = static_cast<u32>(s8_at(game, data + index));
-        if (func_08B79998(game, set, byte, count) == 0u) return index;
+        if (find_byte_in_memory(game, set, byte, count) == 0u) return index;
         data = self->f0;
         ++index;
         if (!(index < word(game, data - 0xCu))) return 0xFFFFFFFFu;

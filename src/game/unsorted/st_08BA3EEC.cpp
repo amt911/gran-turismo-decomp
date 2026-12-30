@@ -17,7 +17,7 @@ using namespace structured;
 
 // Applies 0x08AF2978 to each code in [a1, a2) that 0x089063A8 accepts, using the record at a3, then copies the record to
 // a0 and returns a0.
-GT_FUNCTION(0x08BD32F8u, func_08BD32F8, Void, (Game &game, Ptr<Object_08BD32F8> destination, Ptr<u16> first, u32 end, Ptr<Object_08BD32F8_3> record)) {
+GT_FUNCTION(0x08BD32F8u, append_weighted_entries, Void, (Game &game, Ptr<Object_08BD32F8> destination, Ptr<u16> first, u32 end, Ptr<Object_08BD32F8_3> record)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x10u), record->f0);
     const Saved saved(game.rt, game.ctx, frame, {{30u, 0x40u}, {22u, 0x38u}, {21u, 0x34u}, {19u, 0x2Cu}, {23u, 0x3Cu},
@@ -28,14 +28,14 @@ GT_FUNCTION(0x08BD32F8u, func_08BD32F8, Void, (Game &game, Ptr<Object_08BD32F8> 
     const u32 filter = record->f8;
     for (Ptr<u16> cursor = first; cursor != end;) {
         const u32 code = *cursor;
-        const u32 accepted = func_089063A8(game, table, filter, code);
+        const u32 accepted = is_entry_allowed_for_kind(game, table, filter, code);
         ++cursor;
         if (accepted == 0u) continue;
         put16(game, frame.at(0u), code);
-        const Ptr<Object_08BD2F04> found = func_08BD32A8(game, field_4, frame.at(0u));
+        const Ptr<Object_08BD2F04> found = create_halfword_holder(game, field_4, frame.at(0u));
         const Ptr<Object_08885790_position> entry = table->f30 + code * 48u + 4u;
-        const float value = func_08906304(game, field_10, entry);
-        func_08AF2978(game, word(game, frame.at(0x10u)), found, value);
+        const float value = evaluate_plane_at_point(game, field_10, entry);
+        append_weighted_value(game, word(game, frame.at(0x10u)), found, value);
     }
     destination->f10 = field_10;
     destination->f4 = field_4;
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08BD32F8u, func_08BD32F8, Void, (Game &game, Ptr<Object_08BD32F8> 
 
 // Applies 0x08AF10C4 to each code in [a1, a2) that 0x089063A8 accepts, using the record at a3, then copies the record to
 // a0 and returns a0.
-GT_FUNCTION(0x08BD344Cu, func_08BD344C, Void, (Game &game, Ptr<Object_08BD344C> destination, Ptr<u16> first, u32 end, Ptr<Object_08BD344C_3> record)) {
+GT_FUNCTION(0x08BD344Cu, collect_weighted_codes, Void, (Game &game, Ptr<Object_08BD344C> destination, Ptr<u16> first, u32 end, Ptr<Object_08BD344C_3> record)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x10u), record->f0);
     const Saved saved(game.rt, game.ctx, frame, {{30u, 0x40u}, {22u, 0x38u}, {21u, 0x34u}, {19u, 0x2Cu}, {23u, 0x3Cu},
@@ -57,14 +57,14 @@ GT_FUNCTION(0x08BD344Cu, func_08BD344C, Void, (Game &game, Ptr<Object_08BD344C> 
     const u32 filter = record->f8;
     for (Ptr<u16> cursor = first; cursor != end;) {
         const u32 code = *cursor;
-        const u32 accepted = func_089063A8(game, table, filter, code);
+        const u32 accepted = is_entry_allowed_for_kind(game, table, filter, code);
         ++cursor;
         if (accepted == 0u) continue;
         put16(game, frame.at(0u), code);
-        const Ptr<Object_08BD2F04> found = func_08BD32A8(game, field_4, frame.at(0u));
+        const Ptr<Object_08BD2F04> found = create_halfword_holder(game, field_4, frame.at(0u));
         const Ptr<Object_08885790_position> entry = table->f30 + code * 48u + 4u;
-        const float value = func_08906304(game, field_10, entry);
-        func_08AF10C4(game, word(game, frame.at(0x10u)), found, value);
+        const float value = evaluate_plane_at_point(game, field_10, entry);
+        append_value_weight_pair(game, word(game, frame.at(0x10u)), found, value);
     }
     destination->f10 = field_10;
     destination->f4 = field_4;

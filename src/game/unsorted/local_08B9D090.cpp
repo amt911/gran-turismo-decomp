@@ -104,7 +104,7 @@ GT_FUNCTION(0x08BB9860u, func_08BB9860, DoubleWord, (Game &game)) {
 }
 
 // Initialises the static pair guarded at 08D761F0, returning its object.
-GT_FUNCTION(0x08BC50ACu, func_08BC50AC, DoubleWord, (Game &game)) {
+GT_FUNCTION(0x08BC50ACu, get_static_pair_object, DoubleWord, (Game &game)) {
     return static_pair(game, data_08D761F0, data_08D766D8, data_08C8A47C, methods_08CC4CD0);
 }
 

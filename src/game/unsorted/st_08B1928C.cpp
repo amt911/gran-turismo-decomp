@@ -45,11 +45,11 @@ GT_FUNCTION(0x08B1928Cu, func_08B1928C, Word, (Game &game, Ptr<Object_08B1928C> 
 
 // out = record (a0): when *a1 is set and a2 is non-null, calls 0x08B194E0(out, *a1, *(a1+4), a2, a3); otherwise clears the record at out.
 // Returns out.
-GT_FUNCTION(0x08B19538u, func_08B19538, Void, (Game &game, Ptr<Object_08B194E0> out, Ptr<Object_08B19538_1> source, u32 other, u32 extra)) {
+GT_FUNCTION(0x08B19538u, fill_record_from_source, Void, (Game &game, Ptr<Object_08B194E0> out, Ptr<Object_08B19538_1> source, u32 other, u32 extra)) {
     GT_FRAME(0x10u);
     const u32 value = source->f0;
     if (value != 0u && other != 0u) {
-        func_08B194E0(game, out, value, source->f4, other, extra);
+        fill_record_or_clear(game, out, value, source->f4, other, extra);
     } else {
         out->f0 = 0u;
         out->f4 = 0u;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08B19538u, func_08B19538, Void, (Game &game, Ptr<Object_08B194E0> 
 }
 
 // Calls 0x08B34888(self), clears byte self+0x2C, then tail-calls 0x08B34B24(self).
-GT_FUNCTION(0x08B1A088u, func_08B1A088, Void, (Game &game, Ptr<Object_08B1A088> self)) {
+GT_FUNCTION(0x08B1A088u, clear_flag_locked_2, Void, (Game &game, Ptr<Object_08B1A088> self)) {
     {
         GT_FRAME(0x10u);
         RecursiveLock_acquire(game, address_of(self->f0));
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08B1A088u, func_08B1A088, Void, (Game &game, Ptr<Object_08B1A088> 
 // Allocates a 0x30-byte object (0x08B62344), runs 0x08B28D34(object), sets flags +0x2C = 1 and +0x2D = 0, stores it at *self,
 // then allocates a 0x10-byte control block (vtable 0x08CD9310, counts 1/1, object at +0xC) stored at self+4 and
 // tail-calls 0x08B8E380(self+4, object, object, 1).
-GT_FUNCTION(0x08B1A2ACu, func_08B1A2AC, Void, (Game &game, Ptr<Object_08B1A0B4> self)) {
+GT_FUNCTION(0x08B1A2ACu, Class_08CD9310_construct, Void, (Game &game, Ptr<Object_08B1A0B4> self)) {
     Ptr<Object_08B1A088> object = 0u;
     {
         GT_FRAME(0x10u);
@@ -86,11 +86,11 @@ GT_FUNCTION(0x08B1A2ACu, func_08B1A2AC, Void, (Game &game, Ptr<Object_08B1A0B4> 
         block->fC = object;
         self->f4 = block;
     }
-    func_08B8E380(game, self + 4u, object, object, 1u);
+    ignore_variadic_arguments(game, self + 4u, object, object, 1u);
 }
 
 // With phase (a0) 1 or 0 and priority (a1) 0xFFFF, tail-calls 0x08B1A5B4 or 0x08B1A3F4 with 0x08D6896C; returns 0xFFFF.
-GT_FUNCTION(0x08B1A5E8u, func_08B1A5E8, Void, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08B1A5E8u, init_or_destroy_global, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
         if (priority == 0xFFFFu) func_08B1A5B4(game, &g_08D6896C);
         return;
@@ -108,10 +108,10 @@ GT_FUNCTION(0x08B1A904u, func_08B1A904, Word, (Game &game, u32 value, u32 argume
         const u32 argument_value = argument;
         if (mode == 1u) {
             if (argument_value != 0xFFFFu) return 0xFFFFu;
-            func_08C19C20(game, &g_08D68A0C, text_08CB5344);
+            Class_08CD0E18_construct(game, &g_08D68A0C, text_08CB5344);
             LightMutex_create(game, &g_08D689E4);
             frame.close();
-            return func_08C19CEC(game, &g_08D689D0, text_08CB5354, 0u);
+            return Class_08CD0E30_construct(game, &g_08D689D0, text_08CB5354, 0u);
         }
         if (mode != 0u) return 1u;
         if (argument_value != 0xFFFFu) return 0xFFFFu;
@@ -124,13 +124,13 @@ GT_FUNCTION(0x08B1A904u, func_08B1A904, Word, (Game &game, u32 value, u32 argume
 
 // Copies up to count (a2) 16-bit items from the stream state seeded with source (a1) into dst (a0) via
 // 0x08B1AE1C(&state, 1); a zero item is stored and ends the copy. Returns 0 when a zero item ended it, dst otherwise.
-GT_FUNCTION(0x08B1AEACu, func_08B1AEAC, Void, (Game &game, Ptr<u16> dst, Ptr<s8> source, s32 remaining)) {
+GT_FUNCTION(0x08B1AEACu, convert_utf8_to_utf16_bounded, Void, (Game &game, Ptr<u16> dst, Ptr<s8> source, s32 remaining)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), source);
     Ptr<u16> at = dst;
     while (remaining > 0) {
         --remaining;
-        const u32 item = func_08B1AE1C(game, frame.at(0u), 1u) & 0xFFFFu;
+        const u32 item = decode_utf8_character(game, frame.at(0u), 1u) & 0xFFFFu;
         *at = item;
         ++at;
         if (item == 0u) {
@@ -141,16 +141,16 @@ GT_FUNCTION(0x08B1AEACu, func_08B1AEAC, Void, (Game &game, Ptr<u16> dst, Ptr<s8>
 
 // Reads a record at a0 (s16 at +0, bytes at +2 and +3) and tail-calls 0x08B1B2F4 with them.
 GT_FUNCTION(0x08B1B40Cu, func_08B1B40C, Word, (Game &game, Ptr<Object_08B1B40C> record)) {
-    return func_08B1B2F4(game, static_cast<u32>(s16(record->f0)), record->f2, record->f3);
+    return convert_date_to_day_number(game, static_cast<u32>(s16(record->f0)), record->f2, record->f3);
 }
 
 // Reads three bytes at a0 and tail-calls 0x08B1B5E0 with them.
 GT_FUNCTION(0x08B1B60Cu, func_08B1B60C, Word, (Game &game, Ptr<Object_08B1B60C> record)) {
-    return func_08B1B5E0(game, record->f0, record->f1, record->f2);
+    return convert_hms_to_seconds(game, record->f0, record->f1, record->f2);
 }
 
 // Calls 0x08B1BE58(a1), then 0x08B1BAA4(self, result); returns the first result when the second is nonzero, else -1.
-GT_FUNCTION(0x08B1BE60u, func_08B1BE60, Word, (Game &game, Ptr<u32> self, Ptr<Object_08B1BE58> a1)) {
+GT_FUNCTION(0x08B1BE60u, get_value_if_accepted, Word, (Game &game, Ptr<u32> self, Ptr<Object_08B1BE58> a1)) {
     GT_FRAME(0x10u);
     const u32 first_result = func_08B1BE58(game, a1);
     const u32 second_result = func_08B1BAA4(game, self, first_result);
@@ -158,16 +158,16 @@ GT_FUNCTION(0x08B1BE60u, func_08B1BE60, Word, (Game &game, Ptr<u32> self, Ptr<Ob
 }
 
 // When a1 is set, stores 0x08B1BE60(self, a1) into self+8.
-GT_FUNCTION(0x08B1BF1Cu, func_08B1BF1C, Void, (Game &game, Ptr<Object_08B1BF1C> self, Ptr<Object_08B1BE58> other)) {
+GT_FUNCTION(0x08B1BF1Cu, store_accepted_value, Void, (Game &game, Ptr<Object_08B1BF1C> self, Ptr<Object_08B1BE58> other)) {
     GT_FRAME(0x10u);
     if (other != 0u) {
-        const u32 result = func_08B1BE60(game, address_of(self->f0), other);
+        const u32 result = get_value_if_accepted(game, address_of(self->f0), other);
         self->f8 = result;
     }
 }
 
 // Calls 0x08B28DC4(self + 0x98), then tail-calls 0x08B28DC4(self).
-GT_FUNCTION(0x08B1BFACu, func_08B1BFAC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B1BFACu, delete_both_mutexes_2, Void, (Game &game, u32 self)) {
     {
         GT_FRAME(0x10u);
         LightMutex_delete_mutex(game, self + 0x98u);

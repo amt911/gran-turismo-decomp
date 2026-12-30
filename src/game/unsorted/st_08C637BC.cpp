@@ -399,7 +399,7 @@ using namespace st_08C637BC;
 
 // money_get's extraction: a1 = &{input buffer, char}, a2 = &{end buffer, char}, a3 = the stream, t0 = &iostate,
 // t1 = the output string. Reads a monetary amount by the locale's pattern; returns the input iterator {buffer, char}.
-GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, Ptr<Object_08C592D4>, Ptr<Object_08C637BC_1> input, Ptr<Object_08C637BC_2> end, Ptr<Object_08C61C54_3> stream, u32 state, u32 output)) {
+GT_FUNCTION(0x08C637BCu, extract_money_amount_2, DoubleWord, (Game &game, Ptr<Object_08C592D4>, Ptr<Object_08C637BC_1> input, Ptr<Object_08C637BC_2> end, Ptr<Object_08C61C54_3> stream, u32 state, u32 output)) {
     GT_FRAME(0xA0u);
     MoneyRead_r2188 read{};
     read.slots = frame.at(0u);
@@ -414,7 +414,7 @@ GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, Ptr<Object_08C5
     const Ptr<Object_08B64C80> locale = address_of(stream->f6C);
     read.next = input->f4;
 
-    const u32 ctype = func_08B64C80(game, locale);
+    const u32 ctype = get_entry_for_locale_id(game, locale);
     set_slot_r2188(game, read, kCtype_r2188, ctype);
     const u32 id = LocaleId_index_of(game, &g_08D77490);
     const Ptr<Object_08C637BC_locale_body> locale_body = word(game, slot_r2188(game, read, kStream_r2188) + 0x6Cu);
@@ -435,7 +435,7 @@ GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, Ptr<Object_08C5
         for (u32 offset = 0x14u; offset <= 0x34u; offset += 4u) put(game, cache + offset, 0u);
         cache->f43 = 0u;
         func_08C6304C(game, cache, locale);
-        func_08B5C2F8(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(cache), id);
+        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(cache), id);
         read.facet = *facet_slot;
     }
     const Ptr<Object_08C637BC_facet> facet = read.facet;
@@ -445,9 +445,9 @@ GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, Ptr<Object_08C5
     set_slot_r2188(game, read, kBothSigns_r2188, both_signs ? 1u : 0u);
     const bool grouping = facet->f10 != 0u;
     put(game, read.groups, table_08D774A4);  // the empty string
-    if (grouping) func_08C75840(game, read.groups, 0x20u);  // reserve
+    if (grouping) reserve_string_capacity_2(game, read.groups, 0x20u);  // reserve
     put(game, read.digits, table_08D774A4);
-    func_08C75840(game, read.digits, 0x20u);
+    reserve_string_capacity_2(game, read.digits, 0x20u);
 
     const u32 pattern = facet->f34;
     set_slot_r2188(game, read, kSignLength_r2188, 0u);
@@ -505,7 +505,7 @@ GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, Ptr<Object_08C5
         good = finish_value_r2188(game.rt, game.ctx, read);
         if (good) {
             (void)(slot_r2188(game, read, kSeenPoint_r2188) != 0u ? u32(facet->f2C) : 0u);
-            func_08C766E8(game, slot_r2188(game, read, kOutput_r2188), read.digits);  // assign
+            swap_string_data_2(game, slot_r2188(game, read, kOutput_r2188), read.digits);  // assign
         }
     }
     if (!good) {
@@ -529,8 +529,8 @@ GT_FUNCTION(0x08C637BCu, func_08C637BC, DoubleWord, (Game &game, Ptr<Object_08C5
 
     put(game, frame.at(0x0Cu), read.buffer);
     put(game, frame.at(0x10u), next);
-    func_08C757D8(game, read.digits);
-    func_08C757D8(game, read.groups);
+    release_string_data_3(game, read.digits);
+    release_string_data_3(game, read.groups);
     return pair(word(game, frame.at(0x0Cu)), word(game, frame.at(0x10u)));
 }
 

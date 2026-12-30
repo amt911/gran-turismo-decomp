@@ -12,11 +12,11 @@ using namespace structured;
 
 // Tail-calls 0x08899DDC with a0 = 1, a1 = 0xFFFF (v0 still holds 1 when the callee starts).
 GT_FUNCTION(0x08899E28u, func_08899E28, Word, (Game &game)) {
-    return func_08899DDC(game, 1u, 0xFFFFu);
+    return init_static_floats(game, 1u, 0xFFFFu);
 }
 
 // Reads the float from virtual slot 0x9C of the object at +0xB04 of owner (called with owner = 0) and stores it at *a0.
-GT_FUNCTION(0x08899FA8u, func_08899FA8, Void, (Game &game, Ptr<float> out, Ptr<Object_08899FA8_1> owner)) {
+GT_FUNCTION(0x08899FA8u, get_holder_float_i, Void, (Game &game, Ptr<float> out, Ptr<Object_08899FA8_1> owner)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08899FA8_object> object = owner->fB04;
     const float value = call_pointer(game, object->f0->f9C, {object, 0u}).f0;

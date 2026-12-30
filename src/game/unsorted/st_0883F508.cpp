@@ -70,7 +70,7 @@ GT_FUNCTION(0x088424D8u, MReplayInfo_getDriverParameter, Word, (Game &game, u32 
         if (item == 0u) gt_core_null_object_check(game);
         third = call_virtual(game, item, 0x3Cu, {item}).v0;
     }
-    const Ptr<Object_0884F2C4_1> result = func_0888EBF4(game, entry, value, third);
+    const Ptr<Object_0884F2C4_1> result = get_table_entry(game, entry, value, third);
     if (result == 0u) return result;
     GT_LOCAL(u32, temporary, 0u);
     mCarDriverParameter_new_object_for(game, &temporary, result);
@@ -116,12 +116,12 @@ GT_FUNCTION(0x08845F08u, mGameCondition_register_members, Word, (Game &game, Ptr
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, &g_08CF6F14, 0x08846234u);
-    func_08B87108(game, object, text_08C9CACC, 0x08845910u);
-    func_08B878E8(game, object, text_08C9CAD8, 0x08845BA8u, 0x08845BA8u);
-    func_08B878E8(game, object, text_08C9CAE4, 0x088467D4u, 0x088467D4u);
-    func_08B878E8(game, object, text_08C9CAF4, 0x08845CB0u, 0x08845CB0u);
-    return func_08B878E8(game, object, text_08C9CB08, 0x088464ECu, 0x088464ECu);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x08846234u);
+    register_native_method(game, object, text_08C9CACC, 0x08845910u);
+    register_attribute(game, object, text_08C9CAD8, 0x08845BA8u, 0x08845BA8u);
+    register_attribute(game, object, text_08C9CAE4, 0x088467D4u, 0x088467D4u);
+    register_attribute(game, object, text_08C9CAF4, 0x08845CB0u, 0x08845CB0u);
+    return register_attribute(game, object, text_08C9CB08, 0x088464ECu, 0x088464ECu);
 }
 
 // Handler `target` (a0) for the key `key` (a1), direction `flag` (a2), `value` (a3): with flag == 0 builds the value list
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08847088u, MRaceParameter_deepCopy, Void, (Game &game, u32, u32 de
         if (second_object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0885BE70_1> second_result = func_08846E50(game, second_object);
         gt_core_holder_destroy(game, &second);
-        func_088D4824(game, first_result, second_result);
+        copy_race_parameter(game, first_result, second_result);
     }
 }
 

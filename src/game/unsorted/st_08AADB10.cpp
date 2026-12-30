@@ -29,7 +29,7 @@ using namespace st_08AADB10;
 
 // Initialises the list at self + 0x24: 0x08C2AE10(head, word(head + 8)) and the ring at self + 0x28 as head's next and
 // previous, clearing head + 8 and the tail word. a0 = self.
-GT_FUNCTION(0x08AAE288u, func_08AAE288, Void, (Game &game, Ptr<Object_08AAE288> self)) {
+GT_FUNCTION(0x08AAE288u, Class_08CD5618_clear_tree, Void, (Game &game, Ptr<Object_08AAE288> self)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const Ptr<Object_08C2AE10> head = address_of(self->f24);
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08AAE288u, func_08AAE288, Void, (Game &game, Ptr<Object_08AAE288> 
 
 // Takes the object at source + 0xC (null when that is null or its word(+4) is 0), stores it in a stack slot and passes
 // the slot as a1 to 0x08AAE320(self, &slot); returns self. a0 = self, a1 = source.
-GT_FUNCTION(0x08AAE358u, func_08AAE358, Void, (Game &game, Ptr<u32> self, Ptr<Object_08AAE358_1> source)) {
+GT_FUNCTION(0x08AAE358u, set_from_source_object, Void, (Game &game, Ptr<u32> self, Ptr<Object_08AAE358_1> source)) {
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0u);
     Ptr<Object_08AAE358_object> object = source->fC;
@@ -99,12 +99,12 @@ GT_FUNCTION(0x08AB315Cu, hTextReader_fill_class, Word, (Game &game)) {
 // Appends to the string a0 the characters read from a1 with 0x08AB2B50(a1) until it returns -1; the string is grown
 // with 0x08B864EC(string, length + 1) when its capacity is too small or its reference count is positive, and each
 // appended byte is followed by the terminator byte at 0x08CB7430. Returns the string.
-GT_FUNCTION(0x08AB3258u, func_08AB3258, Word, (Game &game, Ptr<Object_08AB3258> string, Ptr<Object_08A70D40> source)) {
+GT_FUNCTION(0x08AB3258u, read_all_into_string, Word, (Game &game, Ptr<Object_08AB3258> string, Ptr<Object_08A70D40> source)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     string->f0 = pointer_cast<u8>(&g_08D74FDC);
     for (;;) {
-        const u32 character = func_08AB2B50(game, source);
+        const u32 character = read_char_counting_lines(game, source);
         if (character == 0xFFFFFFFFu) break;
         const u32 byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
         const Ptr<u8> data = string->f0;

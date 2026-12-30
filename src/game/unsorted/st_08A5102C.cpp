@@ -62,8 +62,8 @@ GT_FUNCTION(0x08A527D8u, func_08A527D8, Word, (Game &game, Ptr<stType> self)) {
 
 // Builds a counted value from x with the optional count (0x44-byte block when count >= 0),
 // checks the pointer is not null, calls its virtual 0x124, creates a 0x18-byte object with
-// func_08A56018(object, name, 0, p, q), fills `result` with func_08A57B54 and releases the pointers.
-GT_FUNCTION(0x08A52AB8u, func_08A52AB8, Void, (Game &game, Ptr<u32> result, u32 x, Ptr<u8> name, u32 count, u32 p, u32 q)) {
+// Class_08CD2100_construct(object, name, 0, p, q), fills `result` with func_08A57B54 and releases the pointers.
+GT_FUNCTION(0x08A52AB8u, make_record_object, Void, (Game &game, Ptr<u32> result, u32 x, Ptr<u8> name, u32 count, u32 p, u32 q)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A5BAB8_1, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A52AB8u, func_08A52AB8, Void, (Game &game, Ptr<u32> result, u32 
     if (pointer == 0u) gt_core_null_object_check(game);
     call_virtual(game, pointer, 0x124u, {pointer});
     const Ptr<Object_08A56018> object = allocate_memory(game, 0x18u, 4u);
-    func_08A56018(game, object, name, 0u, p, q);
+    Class_08CD2100_construct(game, object, name, 0u, p, q);
     local_0.f0 = object;
     gt_core_holder_copy_2(game, &local_8, &local_0);
     func_08A57B54(game, result, &local_14.f0, &local_8.f0, 0u);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A52AB8u, func_08A52AB8, Void, (Game &game, Ptr<u32> result, u32 
 // each builds an object with func_08A57B54 from the node's height and the object's height and
 // merges it into *holder with func_08A56824. Otherwise asks *holder's slot 0x90, opens an
 // iterator (slot 0xA8), drains it (slots +8 / +0xC) and hands each element's slots 0x84, 0x5C
-// and 0x84(1) to func_08A565C0, then releases the iterator.
+// and 0x84(1) to set_member, then releases the iterator.
 GT_FUNCTION(0x08A54104u, stStructure_set_value, Word, (Game &game, Ptr<stStructure> self, Ptr<Object_08A54104_1> object, Ptr<Object_08A54104_2> holder)) {
     Ptr<Object_08B5F174> result = 0u;
     GT_FRAME(0x50u);
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08A54104u, stStructure_set_value, Word, (Game &game, Ptr<stStructu
         const u32 third_item = local_14;
         if (third_item == 0u) gt_core_null_object_check(game);
         call_virtual(game, third_item, 0x84u, {address_of(local_0), third_item, 1u});
-        func_08A565C0(game, object, address_of(local_8), address_of(local_0));
+        set_member(game, object, address_of(local_8), address_of(local_0));
         gt_core_holder_destroy(game, &local_0);
         Symbol_release(game, &local_8);
         gt_core_holder_destroy(game, &local_4);
@@ -177,14 +177,14 @@ GT_FUNCTION(0x08A54104u, stStructure_set_value, Word, (Game &game, Ptr<stStructu
 }
 
 // Destructor: sets the vtable 0x08CB75B8, frees the member at +0x38 (func_08C1D728(member,
-// *(member+8))), sets the vtable 0x08CB7440 and tail-calls func_08A7D4E4(self).
-GT_FUNCTION(0x08A55058u, func_08A55058, Word, (Game &game, Ptr<Object_08A52660> self)) {
+// *(member+8))), sets the vtable 0x08CB7440 and tail-calls hModule_destroy_2(self).
+GT_FUNCTION(0x08A55058u, stStructure_destroy_2, Word, (Game &game, Ptr<Object_08A52660> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CB75B8;
     func_08C1D728(game, self + 0x38u, self->f40);
     self->f0 = methods_08CB7440;
     frame.close();
-    return func_08A7D4E4(game, pointer_cast<hModule>(self));
+    return hModule_destroy_2(game, pointer_cast<hModule>(self));
 }
 
 // Holder_copy_6(a0, 0x08CF6ED8), then tail-calls stString_take_or_empty with the same two arguments.
@@ -220,12 +220,12 @@ GT_FUNCTION(0x08A55B48u, stShort_set_value, Void, (Game &game, Ptr<stShort>, Ptr
     }
 }
 
-// Buffer constructor: base func_08A5B828, vtable 0x08CD2100, +0xC data, +0x10 size, +0x14 name;
+// Buffer constructor: base Class_08CD2318_construct, vtable 0x08CD2100, +0xC data, +0x10 size, +0x14 name;
 // without data it allocates `size` bytes with allocate(16, size) or gt_libc_memalign, clears them
 // with gt_libc_memset and a missing name becomes 0x08B35254.
-GT_FUNCTION(0x08A56018u, func_08A56018, Void, (Game &game, Ptr<Object_08A56018> self, Ptr<u8> data, u32 size, u32 name, u32 allocate)) {
+GT_FUNCTION(0x08A56018u, Class_08CD2100_construct, Void, (Game &game, Ptr<Object_08A56018> self, Ptr<u8> data, u32 size, u32 name, u32 allocate)) {
     GT_FRAME(0x20u);
-    func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
+    Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(self));
     self->f0 = methods_08CD2100;
     self->f14 = name;
     self->fC = data;
@@ -237,11 +237,11 @@ GT_FUNCTION(0x08A56018u, func_08A56018, Void, (Game &game, Ptr<Object_08A56018> 
     if (self->f14 == 0u) self->f14 = 0x08B35254u;
 }
 
-// Same buffer constructor as func_08A56018, returning Word: v0 = 0x08CD2100 on the paths that
+// Same buffer constructor as Class_08CD2100_construct, returning Word: v0 = 0x08CD2100 on the paths that
 // do not allocate, else the result of gt_libc_memset, or 0x08B35254 when the name was null.
-GT_FUNCTION(0x08A560DCu, func_08A560DC, Word, (Game &game, Ptr<Object_08A56018> self, Ptr<u8> data, u32 size, u32 name, u32 allocate)) {
+GT_FUNCTION(0x08A560DCu, Class_08CD2100_construct_2, Word, (Game &game, Ptr<Object_08A56018> self, Ptr<u8> data, u32 size, u32 name, u32 allocate)) {
     GT_FRAME(0x20u);
-    func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
+    Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(self));
     self->f0 = methods_08CD2100;
     self->f14 = name;
     self->fC = data;

@@ -27,7 +27,7 @@ inline void append_copy(Game &game, u32 self, u32 copy_cell, u32 source_cell) {
     const u32 end = word(game, vector + 4u);
     const u32 capacity = word(game, vector + 8u);
     if (end == capacity) {
-        func_08B8A03C(game, vector, word(game, container + 0x18u), copy_cell);
+        insert_into_holder_vector(game, vector, word(game, container + 0x18u), copy_cell);
     } else {
         if (end != 0u) Holder_copy_3(game, end, copy_cell);
         put(game, vector + 4u, word(game, vector + 4u) + 4u);
@@ -45,13 +45,13 @@ inline void release_cell(Game &game, u32 data) {
 
 // Splits the text of `source` at every occurrence of the string in `separator_slot` and appends each piece, and the rest
 // after the last separator, to the vector of strings of `self`.
-GT_FUNCTION(0x08A6F4D8u, func_08A6F4D8, Void, (Game &game, Ptr<u32> self, Ptr<Object_08A6BFFC> source, Ptr<Object_08A6F4D8_2> separator_slot)) {
+GT_FUNCTION(0x08A6F4D8u, split_string, Void, (Game &game, Ptr<u32> self, Ptr<Object_08A6BFFC> source, Ptr<Object_08A6F4D8_2> separator_slot)) {
     GT_FRAME(0x50u);
     hArray_new_object(game, self);
     const Ptr<s8> separator = separator_slot->f0;
     const Ptr<s8> text = func_08A6BFFC(game, source);
     Ptr<s8> start = text;
-    u32 found = func_08B7CA4C(game, text, separator);
+    u32 found = find_substring(game, text, separator);
     if (found != 0u) {
         const u32 separator_length = word(game, separator - 0xCu);
         GT_LOCAL(u32, piece, 0x10u);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A6F4D8u, func_08A6F4D8, Void, (Game &game, Ptr<u32> self, Ptr<Ob
             append_copy(game, self, address_of(copy), address_of(piece));
             start = found + separator_length;
             gt_core_holder_destroy(game, &copy);
-            found = func_08B7CA4C(game, start, separator);
+            found = find_substring(game, start, separator);
             release_cell(game, piece);
         } while (found != 0u);
     }

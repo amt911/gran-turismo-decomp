@@ -22,11 +22,11 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 words) {
 u32 copy_built_text(Game &game, u32 self, u32 field, u32 suffix) {
     GT_FRAME(0x1D0u);
     GT_LOCAL(u8, local_80, 0x80u);
-    func_08B7BB6C(game, address_of(local_80), self + 0xCu);
+    libc_strcpy(game, address_of(local_80), self + 0xCu);
     func_08B7B9AC(game, &local_80, suffix);
-    func_08939D50(game, self + field, address_of(local_80));
-    func_08B0CE58(game, frame.at(0x40u));
-    func_08B0EC60(game, frame.at(0x180u), address_of(local_80));
+    load_gtst_if_empty(game, self + field, address_of(local_80));
+    reset_fields_and_records(game, frame.at(0x40u));
+    get_file_status(game, frame.at(0x180u), address_of(local_80));
     copy_words(game, frame.at(0u), frame.at(0x180u), 15u);  // 60 bytes: three 4-word rounds and three words
     copy_words(game, frame.at(0x40u), frame.at(0u), 15u);
     return word(game, frame.at(0x50u));
@@ -34,7 +34,7 @@ u32 copy_built_text(Game &game, u32 self, u32 field, u32 suffix) {
 
 } // namespace
 
-GT_FUNCTION(0x08937098u, func_08937098, Word, (Game &game, Ptr<Object_089364AC> self)) {
+GT_FUNCTION(0x08937098u, copy_first_built_text, Word, (Game &game, Ptr<Object_089364AC> self)) {
     return copy_built_text(game, self, 0x1F4u, text_08CA21EC);
 }
 

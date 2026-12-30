@@ -58,7 +58,7 @@ float float_slot_field(Game &game, u32 object, u32 index, u32 field) {
 
 // Initializes the common part of the object at `self`: stores the vtable, sets up the members at +4 and +0x2C, stores
 // `first` at +0x38, and records the 64-bit value of func_08B2E05C plus the pair `low_add`, `high_add` at +0x40/+0x44.
-// It ends by tail-calling func_08B1F9B4 with 0x08D68C8C and self + 0x2C.
+// It ends by tail-calling append_node_locked_2 with 0x08D68C8C and self + 0x2C.
 u32 init_shared(Game &game, u32 self, u32 first, u32 low_add, u32 high_add) {
     GT_FRAME(0x20u);
     const u32 inner = self + 0x2Cu;
@@ -74,17 +74,17 @@ u32 init_shared(Game &game, u32 self, u32 first, u32 low_add, u32 high_add) {
     put(game, self + 0x40u, low);
     put(game, self + 0x44u, high);
     frame.close();
-    return func_08B1F9B4(game, &g_08D68C8C, inner);
+    return append_node_locked_2(game, &g_08D68C8C, inner);
 }
 
 } // namespace
 
 // a0 = object: fills two floats at frame[0] and frame[4] with 0x08B498AC(frame + 4, frame, object->0x34), then returns
 // f0 = object->0x24 * frame[0] + object->0x28 * frame[4].
-GT_FUNCTION(0x088F121Cu, func_088F121C, Float, (Game &game, Ptr<Object_088F121C> object)) {
+GT_FUNCTION(0x088F121Cu, compute_angle_weighted_sum, Float, (Game &game, Ptr<Object_088F121C> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
-    func_08B498AC(game, frame.at(4u), &local_0, object->f34);
+    compute_sine_cosine(game, frame.at(4u), &local_0, object->f34);
     const float first = local_0;
     const float second = float_at(game, frame.at(4u));
     const float first_product = psp_mul_first(object->f24, first);
@@ -93,25 +93,25 @@ GT_FUNCTION(0x088F121Cu, func_088F121C, Float, (Game &game, Ptr<Object_088F121C>
 }
 
 // 0x089DA7D0: see float_slot_field; the float at +0x1C.
-GT_FUNCTION(0x089DA7D0u, func_089DA7D0, Float, (Game &game, Ptr<Object_089DA7D0> object, u32 index)) {
+GT_FUNCTION(0x089DA7D0u, mInterpolator_getSlope, Float, (Game &game, Ptr<Object_089DA7D0> object, u32 index)) {
     return float_slot_field(game, object, index, 0x1Cu);
 }
 
 // Initializes the object at a0 with the shared initializer, using a1 as the first member and adding a2:a3 to the value
-// from func_08B2E05C; returns through func_08B1F9B4.
+// from func_08B2E05C; returns through append_node_locked_2.
 GT_FUNCTION(0x08B23BF0u, func_08B23BF0, Word, (Game &game, Ptr<Object_08B23BA8> self, u32 first, u32 low_add, u32 high_add)) {
     return init_shared(game, self, first, low_add, high_add);
 }
 
 // Initializes the object at a0 with the shared initializer, using a1 as the first member and adding a2:a3 to the value
-// from func_08B2E05C; returns through func_08B1F9B4.
+// from func_08B2E05C; returns through append_node_locked_2.
 GT_FUNCTION(0x08B23C8Cu, func_08B23C8C, Word, (Game &game, Ptr<Object_08B23BA8> self, u32 first, u32 low_add, u32 high_add)) {
     return init_shared(game, self, first, low_add, high_add);
 }
 
 // Stores in *out (argument 0) what 0x08B8D8B4 builds from at most `count` (argument 3) bytes of the string at `string` (argument 1)
 // from `position` (argument 2). A position past the end goes to the out-of-range thrower 0x08B5AEDC.
-GT_FUNCTION(0x08B8D96Cu, func_08B8D96C, Void, (Game &game, Ptr<Object_08B8D96C> out, Ptr<Object_08B8D8B4_1> string, u32 position, u32 count)) {
+GT_FUNCTION(0x08B8D96Cu, construct_substring, Void, (Game &game, Ptr<Object_08B8D96C> out, Ptr<Object_08B8D8B4_1> string, u32 position, u32 count)) {
     GT_FRAME(0x20u);
     const u32 data = string->f0;
     const u32 length = word(game, data - 0xCu);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08C0D9E0u, func_08C0D9E0, Void, (Game &game, Ptr<Object_08C0D9E0> 
     if (source != end) {
         do {
             if (dest != 0u) {
-                func_0896418C(game, dest, source);
+                copy_vec4_over_default_2(game, dest, source);
                 dest->f10 = source->f10;
             }
             ++source;

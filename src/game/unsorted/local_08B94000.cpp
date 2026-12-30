@@ -48,7 +48,7 @@ u64 insert_unique_pair(Game &game, u32 tree, u32 key_pointer, u32 insert, bool s
     if (!compare_first) {
         answer = word(game, tree + 0xCu);
         if (parent != answer) {
-            position = func_08B5F174(game, parent);
+            position = get_previous_tree_node(game, parent);
             compare_first = true;
         }
     }
@@ -68,7 +68,7 @@ u64 insert_unique_pair(Game &game, u32 tree, u32 key_pointer, u32 insert, bool s
 
 } // namespace
 
-GT_FUNCTION(0x08B94000u, func_08B94000, DoubleWord, (Game &game, Ptr<Object_08B94000> tree, u32 key_pointer)) {
+GT_FUNCTION(0x08B94000u, insert_unique_pair_2, DoubleWord, (Game &game, Ptr<Object_08B94000> tree, u32 key_pointer)) {
     return insert_unique_pair(game, tree, key_pointer, 0x08B93F38u, true);
 }
 
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08BF98E4u, func_08BF98E4, DoubleWord, (Game &game, Ptr<Object_08B9
 }
 
 // 0x08C01474: the unique tree insert (insert 0x08C013AC, unsigned keys); see insert_unique.
-GT_FUNCTION(0x08C01474u, func_08C01474, DoubleWord, (Game &game, Ptr<Object_08B94000> tree, u32 key_pointer)) {
+GT_FUNCTION(0x08C01474u, insert_unique_2, DoubleWord, (Game &game, Ptr<Object_08B94000> tree, u32 key_pointer)) {
     return insert_unique_pair(game, tree, key_pointer, 0x08C013ACu, false);
 }
 
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08C1EE14u, func_08C1EE14, DoubleWord, (Game &game, Ptr<Object_08B9
     return insert_unique_pair(game, tree, key_pointer, 0x08C1ED4Cu, true);
 }
 
-GT_FUNCTION(0x08C25D8Cu, func_08C25D8C, DoubleWord, (Game &game, Ptr<Object_08B94000> tree, u32 key_pointer)) {
+GT_FUNCTION(0x08C25D8Cu, insert_unique_3, DoubleWord, (Game &game, Ptr<Object_08B94000> tree, u32 key_pointer)) {
     return insert_unique_pair(game, tree, key_pointer, 0x08C25B2Cu, false);
 }
 

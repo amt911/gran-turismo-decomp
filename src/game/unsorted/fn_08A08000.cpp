@@ -102,7 +102,7 @@ GT_FUNCTION(0x08A083F0u, MColorFace_getAlpha, Void, (Game &game, u32 out, u32 co
 }
 
 GT_FUNCTION(0x08A087A4u, func_08A087A4, Word, (Game &game, Ptr<mColorFace> self, Ptr<Object_08A086B0_1> value)) {
-    return func_08A086B0(game, self, value, 0xFFFFFFFFu);
+    return set_color_3(game, self, value, 0xFFFFFFFFu);
 }
 
 // Looks a value up through two temporary handles and applies it to the first.
@@ -126,45 +126,45 @@ GT_FUNCTION(0x08A087ACu, MColorFace_setColor, Void, (Game &game, u32, u32 color_
         source = sp[1];
     }
     if (source == 0u) gt_core_null_object_check(game);
-    func_08A086B0(game, target, address_of(source->f20), value);
+    set_color_3(game, target, address_of(source->f20), value);
     gt_core_holder_destroy(game, &sp[1]);
     gt_core_holder_destroy(game, &sp[0]);
 }
 
-GT_FUNCTION(0x08A0888Cu, func_08A0888C, Word, (Game &game, Ptr<Object_08A075E4> self, Ptr<Object_08A0888C_1> source)) {
+GT_FUNCTION(0x08A0888Cu, mColorFace_set_emission_color, Word, (Game &game, Ptr<Object_08A075E4> self, Ptr<Object_08A0888C_1> source)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A0888C_target> target = address_of(self->f130);
+        const Ptr<Object_08A0888C_target> target = address_of(self->emission_color);
         if (target != source) {
             Vector4_assign(game, target, source);
             target->f10 = source->f10;
         }
     }
-    return func_08A075E4(game, self);
+    return update_value_is_one_flag(game, self);
 }
 
-GT_FUNCTION(0x08A088E0u, func_08A088E0, Word, (Game &game, Ptr<Object_08A0761C> self, Ptr<Object_08A088E0_1> source)) {
+GT_FUNCTION(0x08A088E0u, mColorFace_set_umbra_color, Word, (Game &game, Ptr<Object_08A0761C> self, Ptr<Object_08A088E0_1> source)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08A088E0_target> target = address_of(self->f160);
+        const Ptr<Object_08A088E0_target> target = address_of(self->umbra_color);
         if (target != source) {
             Vector4_assign(game, target, source);
             target->f10 = source->f10;
         }
     }
-    return func_08A0761C(game, self);
+    return update_both_values_one_flag(game, self);
 }
 
-// func_08A08C20(this): constructor of a list panel — base func_0896BDF8, vtables 0x08CBC288 / 0x08CBC4C0,
-// three empty vectors (+0xE8, +0xF4, +0x100), the member +0x10C (func_089FA09C) and its default layout.
-GT_FUNCTION(0x08A08C20u, func_08A08C20, Void, (Game &game, Ptr<Object_089E1F4C> self)) {
+// mColorFace_construct_2(this): constructor of a list panel — base mWidget_construct_2, vtables 0x08CBC288 / 0x08CBC4C0,
+// three empty vectors (+0xE8, +0xF4, +0x100), the member +0x10C (construct_with_default_record_2) and its default layout.
+GT_FUNCTION(0x08A08C20u, mColorFace_construct_2, Void, (Game &game, Ptr<Object_089E1F4C> self)) {
     {
         GT_FRAME(0x10u);
-        (void)func_0896BDF8(game, pointer_cast<mWidget>(self));
+        (void)mWidget_construct_2(game, pointer_cast<mWidget>(self));
         self->f0 = methods_08CBC288;
         self->f38 = methods_08CBC4C0;
         for (const u32 at : {240u, 236u, 252u, 248u, 232u, 244u, 256u, 264u, 260u}) put(game, self + at, 0u);
-        (void)func_089FA09C(game, address_of(self->f10C));
+        (void)construct_with_default_record_2(game, address_of(self->face_color));
     }
     const u32 one = std::bit_cast<u32>(1.0f);
     const u32 half = std::bit_cast<u32>(0.5f);
@@ -237,12 +237,12 @@ GT_FUNCTION(0x08A08F7Cu, mColorFace_register_members, Word, (Game &game, Ptr<Obj
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, handle);
-    func_08B8850C(game, self, &g_08CF6F14, 0x08A08E58u);
-    func_08B878E8(game, self, text_08CA9120, 0x08A083F0u, 0x08A082A8u);
-    func_08B87108(game, self, text_08CA9128, 0x08A083F0u);
-    func_08B87108(game, self, text_08CA9134, 0x08A082A8u);
-    func_08B87108(game, self, text_08CA9140, 0x08A084D4u);
-    func_08B87108(game, self, text_08CA914C, 0x08A087ACu);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A08E58u);
+    register_attribute(game, self, text_08CA9120, 0x08A083F0u, 0x08A082A8u);
+    register_native_method(game, self, text_08CA9128, 0x08A083F0u);
+    register_native_method(game, self, text_08CA9134, 0x08A082A8u);
+    register_native_method(game, self, text_08CA9140, 0x08A084D4u);
+    register_native_method(game, self, text_08CA914C, 0x08A087ACu);
     put(game, frame.at(0x50u), method_08C8DEF0[0u]);
     put(game, frame.at(0x54u), g_08C8DEF4);
     local_48[0] = method_08C8DEE8[0u];
@@ -257,7 +257,7 @@ GT_FUNCTION(0x08A08F7Cu, mColorFace_register_members, Word, (Game &game, Ptr<Obj
     local_30[1] = g_08C8DED4;
     local_28[0] = method_08C8DEC8[0u];
     local_28[1] = g_08C8DECC;
-    func_08C12910(game, self, text_08CA9174, address_of(local_30[0]), address_of(local_28[0]));
+    register_holder_member(game, self, text_08CA9174, address_of(local_30[0]), address_of(local_28[0]));
     local_20[0] = method_08C8DEC0[0u];
     local_20[1] = g_08C8DEC4;
     local_18[0] = method_08C8DEB8[0u];
@@ -268,8 +268,8 @@ GT_FUNCTION(0x08A08F7Cu, mColorFace_register_members, Word, (Game &game, Ptr<Obj
     local_8[0] = method_08C8DEA8[0u];
     local_8[1] = g_08C8DEAC;
     func_08C12794(game, self, text_08CA9190, address_of(local_10[0]), address_of(local_8[0]));
-    func_08B878E8(game, self, text_08CA91A0, 0x08A085B0u, 0x08A085B0u);
-    return func_08B878E8(game, self, text_08CA8FB0, 0x08A09274u, 0x08A09274u);
+    register_attribute(game, self, text_08CA91A0, 0x08A085B0u, 0x08A085B0u);
+    return register_attribute(game, self, text_08CA8FB0, 0x08A09274u, 0x08A09274u);
 }
 
 GT_FUNCTION(0x08A09510u, func_08A09510, Void, (Game &game)) {
@@ -282,13 +282,13 @@ GT_FUNCTION(0x08A09510u, func_08A09510, Void, (Game &game)) {
 }
 
 // Removes one row (index) from the grid of self: rebuilds its cell array with erase, allocation, init and copy.
-GT_FUNCTION(0x08A09648u, func_08A09648, Void, (Game &game, Ptr<Object_08A09648> self, u32 index)) {
+GT_FUNCTION(0x08A09648u, remove_grid_row, Void, (Game &game, Ptr<Object_08A09648> self, u32 index)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32[3], local_4, 4u);
     const s32 outer = (static_cast<s32>(self->fE8.f4 - self->fE8.f0) >> 2) + 1;
     const s32 inner = (static_cast<s32>(self->fF8 - self->fF4) >> 2) + 1;
     put(game, frame.at(0x20u), static_cast<u32>(outer));
-    func_08C12584(game, address_of(self->fE8), self->fE8.f0 + index * 4u);
+    erase_word_element(game, address_of(self->fE8), self->fE8.f0 + index * 4u);
     const s32 rows = (static_cast<s32>(self->fE8.f4 - self->fE8.f0) >> 2) + 1;
     local_4[0] = 0u;
     local_4[1] = 0u;
@@ -299,9 +299,9 @@ GT_FUNCTION(0x08A09648u, func_08A09648, Void, (Game &game, Ptr<Object_08A09648> 
     local_4[2] = cells + bytes;
     local_4[0] = cells;
     local_4[1] = cells;
-    func_089FA09C(game, frame.at(0x10u));
-    func_08C1251C(game, cells, count, frame.at(0x10u));
-    func_089F9B74(game, frame.at(0x10u));
+    construct_with_default_record_2(game, frame.at(0x10u));
+    construct_element_copies_2(game, cells, count, frame.at(0x10u));
+    destroy_range_and_free(game, frame.at(0x10u));
     local_4[1] = bytes + local_4[0];
     for (s32 i = 0; i < inner; ++i) {
         if (rows <= 0) continue;
@@ -314,12 +314,12 @@ GT_FUNCTION(0x08A09648u, func_08A09648, Void, (Game &game, Ptr<Object_08A09648> 
             destination += 16u;
         }
     }
-    if (self + 0x100u != address_of(local_4[0])) func_08C12E58(game, address_of(self->f100), address_of(local_4[0]));
+    if (self + 0x100u != address_of(local_4[0])) assign_vector_4(game, address_of(self->f100), address_of(local_4[0]));
     func_08C12060(game, local_4[0], local_4[1]);
     if (local_4[0] != 0u) gt_libc_free(game, local_4[0]);
 }
 
-GT_FUNCTION(0x08A09824u, func_08A09824, Void, (Game &game, Ptr<Object_08A09824> self, float position)) {
+GT_FUNCTION(0x08A09824u, insert_grid_row, Void, (Game &game, Ptr<Object_08A09824> self, float position)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32[3], local_4, 4u);
     const Ptr<Object_08C13880> knots = address_of(self->fE8);
@@ -350,12 +350,12 @@ GT_FUNCTION(0x08A09824u, func_08A09824, Void, (Game &game, Ptr<Object_08A09824> 
         } while (count != index);
     }
     if (found) {
-        func_08C139E8(game, knots, knots->f0 + (static_cast<u32>(index) << 2), frame.at(0x20u));
+        insert_float(game, knots, knots->f0 + (static_cast<u32>(index) << 2), frame.at(0x20u));
     }
     if (count == index) {
         const float value = float_at(game, frame.at(0x20u));
         if (lower <= value && value <= 1.0f) {
-            func_08C139E8(game, knots, knots->f0 + (static_cast<u32>(count) << 2), frame.at(0x20u));
+            insert_float(game, knots, knots->f0 + (static_cast<u32>(count) << 2), frame.at(0x20u));
         }
     }
 
@@ -373,9 +373,9 @@ GT_FUNCTION(0x08A09824u, func_08A09824, Void, (Game &game, Ptr<Object_08A09824> 
     local_4[2] = buffer + bytes;
     local_4[0] = buffer;
     local_4[1] = buffer;
-    func_089FA09C(game, temporary);  // a1 is what the allocation left
-    func_08C1251C(game, buffer, total, temporary);
-    func_089F9B74(game, temporary);  // a1 is what the fill call left, a2 / a3 are its arguments
+    construct_with_default_record_2(game, temporary);  // a1 is what the allocation left
+    construct_element_copies_2(game, buffer, total, temporary);
+    destroy_range_and_free(game, temporary);  // a1 is what the fill call left, a2 / a3 are its arguments
     local_4[1] = bytes + local_4[0];
 
     if (rows > 0) {
@@ -406,7 +406,7 @@ GT_FUNCTION(0x08A09824u, func_08A09824, Void, (Game &game, Ptr<Object_08A09824> 
     }
 
     const Ptr<Object_089ACCA0_3> points = address_of(self->f100);
-    if (points != address_of(local_4[0])) func_08C12E58(game, points, address_of(local_4[0]));
+    if (points != address_of(local_4[0])) assign_vector_4(game, points, address_of(local_4[0]));
     const u32 first = local_4[0];
     func_08C12060(game, first, local_4[1]);
     const u32 storage = local_4[0];
@@ -415,7 +415,7 @@ GT_FUNCTION(0x08A09824u, func_08A09824, Void, (Game &game, Ptr<Object_08A09824> 
 
 // Inserts a knot (clamped to 0..1) into the sorted knot vector at self+0xF4, then rebuilds the grid of 16-byte cells at self+0x100
 // with one more column per row, the column at the insertion place being duplicated.
-GT_FUNCTION(0x08A09AFCu, func_08A09AFC, Void, (Game &game, Ptr<Object_08A09AFC> self, float value)) {
+GT_FUNCTION(0x08A09AFCu, insert_grid_column, Void, (Game &game, Ptr<Object_08A09AFC> self, float value)) {
     const Ptr<Object_08C13880> knots = address_of(self->fF4);
     GT_FRAME(0x70u);
     GT_LOCAL(float, position_at, 0x20u);
@@ -439,7 +439,7 @@ GT_FUNCTION(0x08A09AFCu, func_08A09AFC, Void, (Game &game, Ptr<Object_08A09AFC> 
         while (place != count) {
             const float knot = first_knot[place].f0;
             if (previous <= position && position <= knot) {
-                func_08C139E8(game, knots, knots->f0 + static_cast<u32>(place) * 4u, &position_at);
+                insert_float(game, knots, knots->f0 + static_cast<u32>(place) * 4u, &position_at);
                 break;
             }
             ++place;
@@ -449,7 +449,7 @@ GT_FUNCTION(0x08A09AFCu, func_08A09AFC, Void, (Game &game, Ptr<Object_08A09AFC> 
     if (place == count) {
         const float position = position_at;
         if (previous <= position && position <= 1.0f) {
-            func_08C139E8(game, knots, knots->f0 + static_cast<u32>(count) * 4u, &position_at);
+            insert_float(game, knots, knots->f0 + static_cast<u32>(count) * 4u, &position_at);
         }
     }
 
@@ -467,9 +467,9 @@ GT_FUNCTION(0x08A09AFCu, func_08A09AFC, Void, (Game &game, Ptr<Object_08A09AFC> 
     cells_at[0] = cells;
     cells_at[1] = cells;
     const u32 blank = frame.at(0x10u);
-    func_089FA09C(game, blank);
-    func_08C1251C(game, cells, cell_count, blank);
-    func_089F9B74(game, blank);
+    construct_with_default_record_2(game, blank);
+    construct_element_copies_2(game, cells, cell_count, blank);
+    destroy_range_and_free(game, blank);
     cells_at[1] = bytes + cells_at[0];
 
     const s32 columns = count + 1;
@@ -493,19 +493,19 @@ GT_FUNCTION(0x08A09AFCu, func_08A09AFC, Void, (Game &game, Ptr<Object_08A09AFC> 
         } while (row != word(game, rows_at));
     }
 
-    if (self + 0x100u != address_of(cells_at[0])) func_08C12E58(game, address_of(self->f100), address_of(cells_at[0]));
+    if (self + 0x100u != address_of(cells_at[0])) assign_vector_4(game, address_of(self->f100), address_of(cells_at[0]));
     func_08C12060(game, cells_at[0], cells_at[1]);
     if (cells_at[0] != 0u) gt_libc_free(game, cells_at[0]);
 }
 
 // Removes column `index` from the table at `self`: erases its entry from the list at +0xF4 and rebuilds the cell array at +0x100
 // (16-byte cells) without that column.
-GT_FUNCTION(0x08A09DD0u, func_08A09DD0, Void, (Game &game, Ptr<Object_08A09DD0> self, u32 index)) {
+GT_FUNCTION(0x08A09DD0u, remove_grid_column, Void, (Game &game, Ptr<Object_08A09DD0> self, u32 index)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32[3], local_4, 4u);
     const Ptr<Object_08C12584> columns = address_of(self->fF4);
     const s32 outer = (static_cast<s32>(self->fEC - self->fE8) >> 2) + 1;
-    func_08C12584(game, columns, columns->f0 + index * 4u);
+    erase_word_element(game, columns, columns->f0 + index * 4u);
     const s32 inner = (static_cast<s32>(self->fF4.f4 - self->fF4.f0) >> 2) + 1;
     local_4[0] = 0u;
     local_4[1] = 0u;
@@ -517,9 +517,9 @@ GT_FUNCTION(0x08A09DD0u, func_08A09DD0, Void, (Game &game, Ptr<Object_08A09DD0> 
     local_4[2] = cells + bytes;
     local_4[0] = cells;
     local_4[1] = cells;
-    func_089FA09C(game, frame.at(0x10u));
-    func_08C1251C(game, cells, word(game, frame.at(0x20u)), frame.at(0x10u));
-    func_089F9B74(game, frame.at(0x10u));
+    construct_with_default_record_2(game, frame.at(0x10u));
+    construct_element_copies_2(game, cells, word(game, frame.at(0x20u)), frame.at(0x10u));
+    destroy_range_and_free(game, frame.at(0x10u));
     local_4[1] = bytes + local_4[0];
 
     for (s32 row = 0; row < outer; ++row) {
@@ -534,13 +534,13 @@ GT_FUNCTION(0x08A09DD0u, func_08A09DD0, Void, (Game &game, Ptr<Object_08A09DD0> 
         }
     }
 
-    if (self + 0x100u != address_of(local_4[0])) func_08C12E58(game, address_of(self->f100), address_of(local_4[0]));
+    if (self + 0x100u != address_of(local_4[0])) assign_vector_4(game, address_of(self->f100), address_of(local_4[0]));
     func_08C12060(game, local_4[0], local_4[1]);
     if (local_4[0] != 0u) gt_libc_free(game, local_4[0]);
 }
 
 // mColorFace_copy_from(this, const source *other): mWidget_copy_from(this, other); with other, its lists +0xE8 / +0xF4
-// (func_08BEF574) and +0x100 (func_08C12E58) when flagged (0x20 of +0x1A0), the list +0x10C
+// (assign_float_vector) and +0x100 (assign_vector_4) when flagged (0x20 of +0x1A0), the list +0x10C
 // (func_089FB570), the floats +0x11C / +0x120 / +0x150..+0x158, the three colour blocks +0x130 / +0x160 /
 // +0x180 (Vector4_assign and their +0x10) and the flag bits 0-7 of +0x1A0 are copied.
 GT_FUNCTION(0x08A09F84u, mColorFace_copy_from, Void, (Game &game, Ptr<Object_089E1F4C> self, Ptr<Object_0896E9F4_1> other)) {
@@ -548,11 +548,11 @@ GT_FUNCTION(0x08A09F84u, mColorFace_copy_from, Void, (Game &game, Ptr<Object_089
     (void)mWidget_copy_from(game, pointer_cast<Object_08808D54>(self), other);
     if (other == 0u) return;
     if ((other->fF0.fB0 & 32u) != 0u && self != other) {
-        (void)func_08BEF574(game, address_of(self->fE8), address_of(other->fE8));
-        (void)func_08BEF574(game, address_of(self->fF4), other + 244u);
-        (void)func_08C12E58(game, address_of(self->f100), other + 256u);
+        (void)assign_float_vector(game, address_of(self->fE8), address_of(other->fE8));
+        (void)assign_float_vector(game, address_of(self->fF4), other + 244u);
+        (void)assign_vector_4(game, address_of(self->f100), other + 256u);
     }
-    (void)func_089FB570(game, address_of(self->f10C), other + 268u);
+    (void)func_089FB570(game, address_of(self->face_color), other + 268u);
     const auto copy_block = [&](u32 at) {
         if (self == other) return;
         (void)Vector4_assign(game, self + at, other + at);
@@ -575,39 +575,39 @@ GT_FUNCTION(0x08A09F84u, mColorFace_copy_from, Void, (Game &game, Ptr<Object_089
 }
 
 // 08A0A12C: four sub-objects; the first two calls are guarded by equality, the third path returns or tail-calls.
-GT_FUNCTION(0x08A0A12Cu, func_08A0A12C, Word, (Game &game, Ptr<Object_08A0A12C> self, Ptr<Object_08A0A12C_1> first, Ptr<Object_08A0A12C_1> second, u32 third)) {
+GT_FUNCTION(0x08A0A12Cu, assign_three_vectors, Word, (Game &game, Ptr<Object_08A0A12C> self, Ptr<Object_08A0A12C_1> first, Ptr<Object_08A0A12C_1> second, u32 third)) {
     {
         GT_FRAME(0x10u);
         if (self + 0xE8u != first) {
-            func_08BEF574(game, address_of(self->fE8), first);
+            assign_float_vector(game, address_of(self->fE8), first);
         }
         if (self + 0xF4u != second) {
-            func_08BEF574(game, address_of(self->fF4), second);
+            assign_float_vector(game, address_of(self->fF4), second);
         }
         if (self + 0x100u == third) {
             return self + 0x100u;
         }
     }
-    return func_08C12E58(game, address_of(self->f100), third);
+    return assign_vector_4(game, address_of(self->f100), third);
 }
 
-GT_FUNCTION(0x08A0AD70u, func_08A0AD70, Void, (Game &game, u32 value, Ptr<Object_08A0AD70_1> object)) {
+GT_FUNCTION(0x08A0AD70u, construct_field_name, Void, (Game &game, u32 value, Ptr<Object_08A0AD70_1> object)) {
     GT_FRAME(0x10u);
     {
         const u32 self = value;
-        func_089F9ED4(game, self, object->f10);
+        construct_name_from_key(game, self, object->f10);
     }
 }
 
 // 0x08A0AE60 (the three floats at sp + 0/+4/+8 are read by 0x08A0AD9C(color, sp, sp + 4, sp + 8); v0 = f0 = a fraction): a quarter of a value that
 // takes the frame's word at +4 as a limit: below 0.25 it is 1 - the word at +8, else the word at 0 gains 1/3 (wrapped below 1 by one),
 // is multiplied by 3 and has 1 added; the result is multiplied by 0.25 into f0.
-GT_FUNCTION(0x08A0AE60u, func_08A0AE60, Float, (Game &game, u32 color)) {
+GT_FUNCTION(0x08A0AE60u, compute_color_sort_key, Float, (Game &game, u32 color)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
-    func_08A0AD9C(game, color, &local_0, &local_4, &local_8);
+    convert_color_to_hsv(game, color, &local_0, &local_4, &local_8);
     const float limit = local_4;
     const float third = local_8;
     float scaled;
@@ -625,15 +625,15 @@ GT_FUNCTION(0x08A0AE60u, func_08A0AE60, Float, (Game &game, u32 color)) {
     return hot::psp_mul(scaled, 0.25f);
 }
 
-// func_08B2A0EC turns (hue, saturation, value) into three floats that are stored at self+0, self+4 and self+8; the float at self+0xC
+// convert_hsv_to_rgb_2 turns (hue, saturation, value) into three floats that are stored at self+0, self+4 and self+8; the float at self+0xC
 // is written back unchanged, self+0x10 becomes -1, and -1 is returned.
-GT_FUNCTION(0x08A0AF00u, func_08A0AF00, Word, (Game &game, Ptr<Object_08A0AF00> self, float hue, float saturation, float value)) {
+GT_FUNCTION(0x08A0AF00u, set_color_from_hsv, Word, (Game &game, Ptr<Object_08A0AF00> self, float hue, float saturation, float value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, first_out, 0u);
     GT_LOCAL(float, second_out, 4u);
     GT_LOCAL(float, third_out, 8u);
     const float fourth = self->fC;
-    func_08B2A0EC(game, &first_out, &second_out, &third_out, hue, saturation, value);
+    convert_hsv_to_rgb_2(game, &first_out, &second_out, &third_out, hue, saturation, value);
     const float first = first_out;
     const float second = second_out;
     const float third = third_out;
@@ -645,15 +645,15 @@ GT_FUNCTION(0x08A0AF00u, func_08A0AF00, Word, (Game &game, Ptr<Object_08A0AF00> 
     return 0xFFFFFFFFu;
 }
 
-// func_08A0B050(this, i): +0x10 = i and, for i >= 0, the block of entry i (func_089F9C6C) copied in
+// set_index_and_load_entry(this, i): +0x10 = i and, for i >= 0, the block of entry i (get_entry_first_word_2) copied in
 // (Vector4_assign).
-GT_FUNCTION(0x08A0B050u, func_08A0B050, Void, (Game &game, Ptr<Object_08A0B050> self, u32 i)) {
+GT_FUNCTION(0x08A0B050u, set_index_and_load_entry, Void, (Game &game, Ptr<Object_08A0B050> self, u32 i)) {
     self->f10 = i;
     if (static_cast<s32>(i) < 0) return;
     u32 block;
     {
         GT_FRAME(0x10u);
-        block = func_089F9C6C(game, i);
+        block = get_entry_first_word_2(game, i);
     }
     Vector4_assign(game, self, block);
 }
@@ -677,7 +677,7 @@ GT_FUNCTION(0x08A0B180u, func_08A0B180, Word, (Game &game, u32 self, u32 other))
 
 // 0x08A0B1A4 (a0 and a1 = two ranges, begin at +0 and end at +4): 1 when both hold as many 0x20-byte elements and
 // 0x08A0B180 answers 0 for every pair of them, 0 otherwise.
-GT_FUNCTION(0x08A0B1A4u, func_08A0B1A4, Word, (Game &game, Ptr<Object_08A0B1A4> left, Ptr<Object_08A0B1A4_1> right)) {
+GT_FUNCTION(0x08A0B1A4u, are_record_ranges_equal, Word, (Game &game, Ptr<Object_08A0B1A4> left, Ptr<Object_08A0B1A4_1> right)) {
     GT_FRAME(0x20u);
     const u32 left_first = left->f0;
     const u32 right_first = right->f0;
@@ -697,10 +697,10 @@ GT_FUNCTION(0x08A0B1A4u, func_08A0B1A4, Word, (Game &game, Ptr<Object_08A0B1A4> 
     return equal ? 1u : 0u;
 }
 
-// 0x08A0B240: the same shape over func_08A0B1A4.
-GT_FUNCTION(0x08A0B240u, func_08A0B240, Word, (Game &game, u32 self, u32 other)) {
+// 0x08A0B240: the same shape over are_record_ranges_equal.
+GT_FUNCTION(0x08A0B240u, are_record_ranges_different, Word, (Game &game, u32 self, u32 other)) {
     GT_FRAME(0x10u);
-    const u32 answer = func_08A0B1A4(game, self, other);
+    const u32 answer = are_record_ranges_equal(game, self, other);
     return (answer ^ 1u) & 0xFFu;
 }
 
@@ -710,7 +710,7 @@ GT_FUNCTION(0x08A0B9B8u, mCancelEvent_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A0B9C4u, mCancelEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CF5FD8 = result;
     return result;
 }
@@ -724,16 +724,16 @@ GT_FUNCTION(0x08A0B9F4u, mCancelEvent_holder_class, Word, (Game &game)) {
     return mCancelEvent_the_class(game);
 }
 
-GT_FUNCTION(0x08A0B9FCu, func_08A0B9FC, Word, (Game &game, Ptr<mCancelEvent> self, u32 x, u32 value)) {
+GT_FUNCTION(0x08A0B9FCu, mCancelEvent_construct_2, Word, (Game &game, Ptr<mCancelEvent> self, u32 x, u32 value)) {
     GT_FRAME(0x10u);
-    func_08965984(game, pointer_cast<Object_08965984>(self), x, value);
+    mWidgetEvent_construct(game, pointer_cast<Object_08965984>(self), x, value);
     self->f0 = methods_08CC7070;
     return methods_08CC7070;
 }
 
 GT_FUNCTION(0x08A0BA2Cu, mCancelEvent_construct, Void, (Game &game, Ptr<mCancelEvent> self, u32 x, u32 value)) {
     GT_FRAME(0x10u);
-    func_08965984(game, pointer_cast<Object_08965984>(self), x, value);
+    mWidgetEvent_construct(game, pointer_cast<Object_08965984>(self), x, value);
     self->f0 = methods_08CC7070;
 }
 
@@ -803,7 +803,7 @@ GT_FUNCTION(0x08A0BD2Cu, mCancelEvent_holder_from_2, Word, (Game &game, u32 self
 }
 
 // 0x08A0BDD8: the same shape as 0x089F5A00 with the builder 0x08A0BA2C and the receiver 0x08965854.
-GT_FUNCTION(0x08A0BDD8u, func_08A0BDD8, Word, (Game &game, u32 self, u32 second, u32 third)) {
+GT_FUNCTION(0x08A0BDD8u, create_and_send_event, Word, (Game &game, u32 self, u32 second, u32 third)) {
     GT_FRAME(0x30u);
     const Ptr<mCancelEvent> record = allocate_memory(game, 0x24u, 4u);
     mCancelEvent_construct(game, record, second, third);
@@ -812,22 +812,22 @@ GT_FUNCTION(0x08A0BDD8u, func_08A0BDD8, Word, (Game &game, u32 self, u32 second,
 }
 
 // 0x08A0BE48(slot, 0, 0) into a slot at sp + 0; then 0x08A5BAD8(self, word(slot)) unless self is the slot, then 0x08A5B9EC(slot).
-GT_FUNCTION(0x08A0BEB8u, func_08A0BEB8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A0BEB8u, assign_new_event, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
-    func_08A0BE48(game, address_of(slot), 0u, 0u);
+    send_new_event(game, address_of(slot), 0u, 0u);
     if (self != address_of(slot)) gt_core_holder_reset(game, self, slot);
     return gt_core_holder_destroy(game, &slot);
 }
 
 GT_FUNCTION(0x08A0BF00u, func_08A0BF00, Word, (Game &game, Ptr<mCancelEvent> self)) {
     self->f0 = methods_08CC7070;
-    return func_08965A3C(game, pointer_cast<Object_08965984>(self));
+    return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
 GT_FUNCTION(0x08A0BF10u, mCancelEvent_destroy, Word, (Game &game, Ptr<mCancelEvent> self)) {
     self->f0 = methods_08CC7070;
-    return func_08965A3C(game, pointer_cast<Object_08965984>(self));
+    return mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(self));
 }
 
 GT_FUNCTION(0x08A0BF20u, mCancelEvent_destroy_and_free, Void, (Game &game, Ptr<mCancelEvent> self)) {

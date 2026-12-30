@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A4A350u, pdistd_DelayThread, Word, (Game &game, u32, u32 count, 
     return sleep_microseconds(game, value);
 }
 
-// Registers 30 script methods (name string, function) on the class object *holder through func_08B86FB0. An empty holder is
+// Registers 30 script methods (name string, function) on the class object *holder through register_named_method. An empty holder is
 // reported through the null object check before each registration, which still happens. The last one is a tail jump.
 GT_FUNCTION(0x08A4A3A0u, func_08A4A3A0, Void, (Game &game, Ptr<Object_08858E20> holder)) {
     static constexpr u32 methods[][2] = {
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A4A3A0u, func_08A4A3A0, Void, (Game &game, Ptr<Object_08858E20> 
         const Ptr<Object_08808D54> object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         if (index + 1u == count) frame.close();
-        func_08B86FB0(game, object, methods[index][0], methods[index][1]);
+        register_named_method(game, object, methods[index][0], methods[index][1]);
     }
 }
 

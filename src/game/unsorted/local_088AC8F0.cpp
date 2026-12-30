@@ -22,7 +22,7 @@ float left_first_sub(float a, float b) { return std::isnan(a) ? quiet(a) : a - b
 
 // Updates the box of `self`: scales the direction at +0x3C by the time passed since +4, moves the point at +8 along it
 // and stores the two corners (+0x4C, +0x54), widened by the margin at +0x3C4, and their size (+0x5C).
-GT_FUNCTION(0x088AC8F0u, func_088AC8F0, Void, (Game &game, Ptr<Object_088AB42C> self)) {
+GT_FUNCTION(0x088AC8F0u, update_swept_bounding_box, Void, (Game &game, Ptr<Object_088AB42C> self)) {
     GT_FRAME(0x30u);
     const Saved saved(game, frame, {{31u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
     save_floats(game, frame, 0x20u, 1u);
@@ -35,14 +35,14 @@ GT_FUNCTION(0x088AC8F0u, func_088AC8F0, Void, (Game &game, Ptr<Object_088AB42C> 
     step = left_first_mul(step, scale);
     direction->f0 = first;
     direction->f4 = second;
-    func_08B4A560(game, address_of(direction->f0), step);
+    scale_vector2(game, address_of(direction->f0), step);
     const float scaled_y = left_first_mul(step, self->f3C.fC);
     const float scaled_x = left_first_mul(step, self->f3C.f8);
     position->f0 = self->f4.f4;
     self->f34 = scaled_x;
     self->f38 = scaled_y;
     position->f4 = self->f4.f8;
-    func_08B4AC0C(game, address_of(position->f0), address_of(position->f0), address_of(direction->f0));
+    add_vector2(game, address_of(position->f0), address_of(position->f0), address_of(direction->f0));
     self->f18.fC = left_first_add(self->f4.fC, self->f34);
     self->f18.f10 = left_first_add(self->f4.f10, self->f38);
     const float sign_x = self->f2C.f0;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x088AC8F0u, func_088AC8F0, Void, (Game &game, Ptr<Object_088AB42C> 
     self->f3C.f20 = left_first_sub(self->f3C.f18, self->f3C.f10);
     put_float(game, self + 0x60u, left_first_sub(self->f3C.f1C, self->f3C.f14));
     high_word_before(game, self + 0x4Cu);
-    func_088AB798(game, self, address_of(self->f18), 0u);
+    place_wheel_points_at_pose(game, self, address_of(self->f18), 0u);
     self->f43B = 0u;
     self->f439 = 0u;
     self->f43A = 0u;

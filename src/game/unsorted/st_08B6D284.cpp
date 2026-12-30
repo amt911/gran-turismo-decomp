@@ -16,13 +16,13 @@ using namespace structured;
 // newlib __srefill(fp): ensures reent (0x08B796C4/0x08B78430), then refills the read buffer: EOF/not-readable flags give -1,
 // a write stream is flushed (0x08B7807C) and switched to reading, a pending ungetc buffer is freed (0x08B354A4), the buffer is
 // made (0x08B797F0) if missing, line/unbuffered streams flush the others (0x08B794F4) and the read hook (+0x20) fills it.
-GT_FUNCTION(0x08B7B0CCu, func_08B7B0CC, Word, (Game &game, Ptr<Object_08B6197C_1> fp)) {
+GT_FUNCTION(0x08B7B0CCu, refill_read_buffer, Word, (Game &game, Ptr<Object_08B6197C_1> fp)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const Ptr<Object_08B7B0CC_reent> reent = func_08B796C4(game);
+    const Ptr<Object_08B7B0CC_reent> reent = libc_reent(game);
     if (reent->f38 == 0u) {
-        const Ptr<Object_08B35E30> again = func_08B796C4(game);
-        func_08B78430(game, again);
+        const Ptr<Object_08B35E30> again = libc_reent(game);
+        initialize_standard_streams(game, again);
     }
     const u32 flags = fp->fC;
     fp->f4 = 0u;
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08B7B0CCu, func_08B7B0CC, Word, (Game &game, Ptr<Object_08B6197C_1
         const Ptr<Object_08B789A4_base_release_ungetc> ungetc = fp->f30;
         if (ungetc != 0u) {
             if (ungetc != fp + 0x40u) {
-                const u32 owner = func_08B796C4(game);
+                const u32 owner = libc_reent(game);
                 func_08B354A4(game, owner, fp->f30);
             }
             const u32 saved_count = fp->f3C;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B7B0CCu, func_08B7B0CC, Word, (Game &game, Ptr<Object_08B6197C_1
             return 0xFFFFFFFFu;
         }
         if ((flags & 0x8u) != 0u) {
-            if (func_08B7807C(game, fp) != 0u) {
+            if (flush_stream_2(game, fp) != 0u) {
                 return 0xFFFFFFFFu;
             }
             const u32 now = fp->fC;
@@ -62,9 +62,9 @@ GT_FUNCTION(0x08B7B0CCu, func_08B7B0CC, Word, (Game &game, Ptr<Object_08B6197C_1
             fp->fC = flags | 0x4u;
         }
     }
-    if (fp->f10 == 0u) func_08B797F0(game, fp);
+    if (fp->f10 == 0u) allocate_stream_buffer(game, fp);
     if ((fp->fC & 0x3u) != 0u) {
-        func_08B794F4(game, g_08CE0E60, 0x08B7B0A8u);
+        for_each_live_record(game, g_08CE0E60, 0x08B7B0A8u);
     }
     const Ptr<Object_08B7B3C0_1> base = fp->f10;
     fp->f0 = base;

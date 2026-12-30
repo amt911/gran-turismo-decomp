@@ -18,7 +18,7 @@ using namespace structured;
 
 // Fills the container `self` from `source` with `count` entries (asked from the source when <= 0): the source is split into
 // 8-byte pairs and 4-byte values on the stack, and each becomes an element of the container's table (+0x14).
-GT_FUNCTION(0x0883F508u, func_0883F508, Void, (Game &game, Ptr<u32> self, Ptr<Object_08838DA8> source, u32 requested)) {
+GT_FUNCTION(0x0883F508u, fill_with_random_cars, Void, (Game &game, Ptr<u32> self, Ptr<Object_08838DA8> source, u32 requested)) {
     u32 count = requested;
     Frame prologue(game, 0x50u);
     // The prologue stores the caller's registers and the epilogue reads them back, whatever a callee has written there.
@@ -38,7 +38,7 @@ GT_FUNCTION(0x0883F508u, func_0883F508, Void, (Game &game, Ptr<u32> self, Ptr<Ob
     const Ptr<Object_0884CC18_1> pairs = frame.alloca_bytes(count * 8u, 0x1Eu, 4u);
     const Ptr<Object_089304D0_2> values = frame.alloca_bytes(count * 4u, 0x1Eu, 4u);
     visible.set(1u, pairs);
-    if (func_089304D0(game, source, pairs, values, static_cast<s32>(count), 0u) == 0u || static_cast<s32>(count) <= 0) return;
+    if (fill_random_entry_picks(game, source, pairs, values, static_cast<s32>(count), 0u) == 0u || static_cast<s32>(count) <= 0) return;
     const u32 temporary = frame.at(0u);
     u32 index = 0u;
     Ptr<Object_0884CC18_1> entry = pairs;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x0883F508u, func_0883F508, Void, (Game &game, Ptr<u32> self, Ptr<Ob
 
 // Writes to `out` (four floats: x, y, z, w) the rotation made of the three angles; each is halved and turned into its sine and cosine.
 // The products are plain host multiplies, as before: the bits of a NaN result may differ from the console's.
-GT_FUNCTION(0x08B4C6BCu, func_08B4C6BC, Word, (Game &game, Ptr<Vector4> out, float first, float second, float third)) {
+GT_FUNCTION(0x08B4C6BCu, set_from_euler_zyx, Word, (Game &game, Ptr<Vector4> out, float first, float second, float third)) {
     const float half = 0.5f;
     GT_FRAME(0x40u);
     GT_LOCAL(float, local_0, 0u);
@@ -74,9 +74,9 @@ GT_FUNCTION(0x08B4C6BCu, func_08B4C6BC, Word, (Game &game, Ptr<Vector4> out, flo
     GT_LOCAL(float, local_C, 0xCu);
     GT_LOCAL(float, local_10, 0x10u);
     GT_LOCAL(float, local_14, 0x14u);
-    func_08B498AC(game, address_of(local_0), &local_4, first * half);
-    func_08B498AC(game, address_of(local_8), &local_C, second * half);
-    const u32 left = func_08B498AC(game, address_of(local_10), &local_14, third * half);
+    compute_sine_cosine(game, address_of(local_0), &local_4, first * half);
+    compute_sine_cosine(game, address_of(local_8), &local_C, second * half);
+    const u32 left = compute_sine_cosine(game, address_of(local_10), &local_14, third * half);
     const float sin_x = local_0;
     const float cos_x = local_4;
     const float sin_y = local_8;

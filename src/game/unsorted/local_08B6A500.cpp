@@ -41,7 +41,7 @@ inline float add_right(float a, float b) {
 
 // Evaluates an inverse-trigonometric-style polynomial approximation of `x` (float argument): handles 1, |x| > 1,
 // |x| >= 0.5 with fabs/sqrt calls, |x| > 0.25 with a small polynomial, and tiny values; applies x's sign at the end.
-GT_FUNCTION(0x08B6A500u, func_08B6A500, Float, (Game &game, float x)) {
+GT_FUNCTION(0x08B6A500u, compute_arcsine_2, Float, (Game &game, float x)) {
     const u32 bits = std::bit_cast<u32>(x);
     const u32 magnitude = bits & ~(1u << 31u);  // clears the sign bit
     GT_FRAME(0x20u);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B6A500u, func_08B6A500, Float, (Game &game, float x)) {
         p = add_right(p, g_08CB6334);
         q = add_left(q, one_after);
         p = mul_right(z, p);
-        const float root = func_08B6C020(game, z);
+        const float root = compute_square_root(game, z);
         const float w = p / q;
         const float half_pi_after = g_08CB6310;
         const float tiny_after = g_08CB634C;

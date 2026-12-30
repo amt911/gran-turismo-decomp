@@ -16,7 +16,7 @@ using namespace structured;
 
 // Whether the object (a0) may act: marked (+0x2B4), state 1 (+4), then either (+0x1C is 1) no mirror (+0x2E4) or one
 // with byte +3 set, or (otherwise) byte +0x10 set; finally force (force_word) or byte +0x2B7 clear.
-GT_FUNCTION(0x088E8920u, func_088E8920, Word, (Game &game, Ptr<Object_088E7E94> self, u32 force_word)) {
+GT_FUNCTION(0x088E8920u, can_act, Word, (Game &game, Ptr<Object_088E7E94> self, u32 force_word)) {
     const u32 force = force_word & 0xFFu;
     if (self->f2B4 == 0u || self->f4 != 1u) {
         return 0u;
@@ -37,7 +37,7 @@ GT_FUNCTION(0x088E8920u, func_088E8920, Word, (Game &game, Ptr<Object_088E7E94> 
 
 // Sets the mode (a1) at +8 of `self` (a0); when +0x1C is clear and the record at +0x2E4 exists with self +4 == 1, also
 // the record's word at +0x38. Modes 4 and 5 set the byte at +0x2A2.
-GT_FUNCTION(0x088E8A44u, func_088E8A44, Void, (Game &game, Ptr<Object_088E7E94> self, u32 mode)) {
+GT_FUNCTION(0x088E8A44u, set_mode, Void, (Game &game, Ptr<Object_088E7E94> self, u32 mode)) {
     const bool marks = mode - 4u < 2u;
     if (self->f1C == 0u) {
         const Ptr<Object_088E82AC_mirror> record = pointer_cast<Object_088E82AC_mirror>(self->f2E4);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x088E8A44u, func_088E8A44, Void, (Game &game, Ptr<Object_088E7E94> 
 
 // If word(self + 0xC) is nonzero, calls its virtual +0x30, then virtual +0x38 returning a float quad copied to the
 // stack; calls 0x088D1858(self + 0x30, quad, a1, a2, a3, t0) and 0x088D05BC(self + 0x200, a3, t0).
-GT_FUNCTION(0x088E8DE0u, func_088E8DE0, Void, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088D1858_2> arg1, Ptr<Object_08898918_1> arg2, Ptr<Object_08865F04_2> arg3, u32 arg4)) {
+GT_FUNCTION(0x088E8DE0u, update_progress_from_object, Void, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088D1858_2> arg1, Ptr<Object_08898918_1> arg2, Ptr<Object_08865F04_2> arg3, u32 arg4)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Vector4, local_0, 0u);
     const Ptr<Object_088A3710> member = self->fC;
@@ -65,13 +65,13 @@ GT_FUNCTION(0x088E8DE0u, func_088E8DE0, Void, (Game &game, Ptr<Object_088E7E94> 
     local_0.y = quad->y;
     local_0.z = quad->z;
     local_0.w = quad->w;
-    func_088D1858(game, address_of(self->f30), &local_0, arg1, arg2, arg3, arg4);
-    func_088D05BC(game, address_of(self->f200), arg3, arg4);
+    update_progress_from_position(game, address_of(self->f30), &local_0, arg1, arg2, arg3, arg4);
+    update_maximum_value_records(game, address_of(self->f200), arg3, arg4);
 }
 
 // Returns -1 when word(self + 0x548) is -1. Otherwise calls virtual +0x18 with the stack words (0, 1), records the 64-bit
 // result at self + 0x4D8 when the flag at +0x4C8 is 0 (setting it to 3), then calls virtual +0xF4 of word(self + 0x538).
-GT_FUNCTION(0x088ED4BCu, func_088ED4BC, Word, (Game &game, Ptr<Object_088ED4BC> self)) {
+GT_FUNCTION(0x088ED4BCu, send_time_request, Word, (Game &game, Ptr<Object_088ED4BC> self)) {
     GT_FRAME(0x20u);
     const u32 state = self->f548;
     if (state == 0xFFFFFFFFu) {
@@ -95,7 +95,7 @@ GT_FUNCTION(0x088ED4BCu, func_088ED4BC, Word, (Game &game, Ptr<Object_088ED4BC> 
 
 // Steps the countdown at self+0x518: when the new count is below 4 (signed), 0x088ECF3C and 0x088ECFB0 get it modulo 4; an
 // odd count tail-calls 0x088EDEB4. At zero it runs the pending callbacks and resets the count to 0x3C.
-GT_FUNCTION(0x088EE010u, func_088EE010, Word, (Game &game, Ptr<Object_088ECF3C> self)) {
+GT_FUNCTION(0x088EE010u, tick_countdown_and_send, Word, (Game &game, Ptr<Object_088ECF3C> self)) {
     u32 left = 0u;
     {
         GT_FRAME(0x10u);
@@ -128,22 +128,22 @@ GT_FUNCTION(0x088EE010u, func_088EE010, Word, (Game &game, Ptr<Object_088ECF3C> 
         left = counter - 1u;
         self->f518 = left;
         if (signed_of(left) < 4) {
-            func_088ECF3C(game, self, static_cast<u32>(signed_of(left) % 4));
-            func_088ECFB0(game, self, static_cast<u32>(signed_of(self->f518) % 4));
+            process_flagged_index(game, self, static_cast<u32>(signed_of(left) % 4));
+            service_current_slot(game, self, static_cast<u32>(signed_of(self->f518) % 4));
         }
         const u32 odd = self->f518 & 1u;
         if (odd == 0u) return odd;
     }
     if (signed_of(left) < 4) {
-        return func_088EDEB4(game, self);
+        return send_pending_packets_2(game, self);
     } else {
-        return func_088EDEB4(game, self);
+        return send_pending_packets_2(game, self);
     }
 }
 
 // Appends the 16-bit value a1 to the ring at word(self + 0x11C), under the lock at self + 0xC4, unless the ring is
 // closed (byte +0x1A) or the next write index (+0x19, modulo 4) equals the byte +0x18; then tail-calls the unlock.
-GT_FUNCTION(0x088EE154u, func_088EE154, Word, (Game &game, Ptr<Object_088EC56C_2> self, u32 value)) {
+GT_FUNCTION(0x088EE154u, push_ring_value, Word, (Game &game, Ptr<Object_088EC56C_2> self, u32 value)) {
     const u32 lock = self + 0xC4u;
     {
         GT_FRAME(0x10u);

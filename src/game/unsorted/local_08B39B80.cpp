@@ -48,12 +48,12 @@ void empty_handle(Runtime &rt, u32 object) {
 
 // 0x08B39B80 (a0 = result object, a1 = parser state, a2 = pointer to a status word): builds a handle for the status in *a2 (6, 7, 8 or 4 choose how),
 // updates *a2 and returns the result object holding the handle. v0 = a0.
-GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, Ptr<Object_08B395AC_2> result, Ptr<Object_08B388FC> state, Ptr<Object_08B396D4_2> status)) {
+GT_FUNCTION(0x08B39B80u, parse_repetition_operator, Void, (Game &game, Ptr<Object_08B395AC_2> result, Ptr<Object_08B388FC> state, Ptr<Object_08B396D4_2> status)) {
     constexpr u32 kEmptyHandle = methods_08CDA908;
     constexpr u32 kHandleOwner = methods_08CDA8F8;
     GT_FRAME(0xF0u);
     const u32 current = frame.at(0xA8u);  // the handle being built
-    func_08B398CC(game, current, state, status);
+    parse_pattern_atom(game, current, state, status);
     if (word(game, current + 4u) != 0u) {
         const u32 code = status->f0;
         if (code == 6u) {
@@ -62,21 +62,21 @@ GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, Ptr<Object_08B395AC_2
             empty_handle(game, address_of(empty));
             func_08C50DA8(game, &piece, 3u, current, address_of(empty));
             assign_handle(game, current, address_of(piece));
-            func_08C50CCC(game, &piece);
-            func_08C50CCC(game, &empty);
-            status->f0 = func_08B39148(game, state);
+            Class_08CDA908_destroy(game, &piece);
+            Class_08CDA908_destroy(game, &empty);
+            status->f0 = dispatch_token(game, state);
         } else if (code == 7u) {
             GT_LOCAL(Object_08B39804, empty, 0x80u);
             GT_LOCAL(Object_08B39804, outer, 0x88u);
             GT_LOCAL(Object_08B395AC, piece, 0x90u);
             empty_handle(game, address_of(empty));
             func_08C50DA8(game, &outer, 3u, current, address_of(empty));
-            func_08B395AC(game, &piece, state, current, pointer_cast<Object_08B395AC_3>(&outer));
+            concatenate_terms(game, &piece, state, current, pointer_cast<Object_08B395AC_3>(&outer));
             assign_handle(game, current, address_of(piece));
-            func_08C50CCC(game, pointer_cast<Object_08B39804>(&piece));
-            func_08C50CCC(game, &outer);
-            func_08C50CCC(game, &empty);
-            status->f0 = func_08B39148(game, state);
+            Class_08CDA908_destroy(game, pointer_cast<Object_08B39804>(&piece));
+            Class_08CDA908_destroy(game, &outer);
+            Class_08CDA908_destroy(game, &empty);
+            status->f0 = dispatch_token(game, state);
         } else if (code == 8u) {
             GT_LOCAL(Object_08B39804, first, 0x60u);
             GT_LOCAL(Object_08B39804, second, 0x68u);
@@ -87,29 +87,29 @@ GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, Ptr<Object_08B395AC_2
             func_08C50DA8(game, &outer, 5u, address_of(second), address_of(first));
             func_08C50DA8(game, &piece, 2u, address_of(outer), current);
             assign_handle(game, current, address_of(piece));
-            func_08C50CCC(game, &piece);
-            func_08C50CCC(game, &outer);
-            func_08C50CCC(game, &first);
-            func_08C50CCC(game, &second);
-            status->f0 = func_08B39148(game, state);
+            Class_08CDA908_destroy(game, &piece);
+            Class_08CDA908_destroy(game, &outer);
+            Class_08CDA908_destroy(game, &first);
+            Class_08CDA908_destroy(game, &second);
+            status->f0 = dispatch_token(game, state);
         } else if (code == 4u) {
             GT_LOCAL(Object_08B38B40_1, first, 0u);
             GT_LOCAL(Object_08B38B40_2, count, 4u);
             const u32 held = frame.at(0xB0u);
-            const u32 found = func_08B38B40(game, state, &first, &count);
+            const u32 found = parse_repeat_bounds(game, state, &first, &count);
             status->f0 = found;
             if (found != 5u) {
                 status->f0 = func_08B388D4(game, text_08CB5620);
                 result->f0 = kEmptyHandle;
                 result->f4 = 0u;
-                func_08C50CCC(game, current);
+                Class_08CDA908_destroy(game, current);
                 return;
             }
             if (count.f0 == 0u) {
                 GT_LOCAL(Object_08B39804, empty, 0x58u);
                 empty_handle(game, address_of(empty));
                 func_08C50DA8(game, held, 3u, current, address_of(empty));
-                func_08C50CCC(game, &empty);
+                Class_08CDA908_destroy(game, &empty);
             } else {
                 empty_handle(game, held);
             }
@@ -129,10 +129,10 @@ GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, Ptr<Object_08B395AC_2
                         func_08C50DA8(game, &five, 5u, empty_b, empty_a);
                         func_08C50DA8(game, &two, 2u, address_of(five), current);
                         assign_handle(game, held, address_of(two));
-                        func_08C50CCC(game, &two);
-                        func_08C50CCC(game, &five);
-                        func_08C50CCC(game, empty_a);
-                        func_08C50CCC(game, empty_b);
+                        Class_08CDA908_destroy(game, &two);
+                        Class_08CDA908_destroy(game, &five);
+                        Class_08CDA908_destroy(game, empty_a);
+                        Class_08CDA908_destroy(game, empty_b);
                     } else {
                         const u32 empty_a = frame.at(0x10u);
                         const u32 empty_b = frame.at(0x18u);
@@ -147,11 +147,11 @@ GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, Ptr<Object_08B395AC_2
                         func_08C50DA8(game, &two, 2u, address_of(five), current);
                         func_08C50DA8(game, &one, 1u, address_of(two), held);
                         assign_handle(game, held, address_of(one));
-                        func_08C50CCC(game, &one);
-                        func_08C50CCC(game, &two);
-                        func_08C50CCC(game, &five);
-                        func_08C50CCC(game, empty_a);
-                        func_08C50CCC(game, empty_b);
+                        Class_08CDA908_destroy(game, &one);
+                        Class_08CDA908_destroy(game, &two);
+                        Class_08CDA908_destroy(game, &five);
+                        Class_08CDA908_destroy(game, empty_a);
+                        Class_08CDA908_destroy(game, empty_b);
                     }
                     ++index;
                 } while (index < static_cast<s32>(count.f0));
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, Ptr<Object_08B395AC_2
                     if (word(game, held + 4u) != 0u) {
                         func_08C50DA8(game, &one, 1u, current, held);
                         assign_handle(game, held, address_of(one));
-                        func_08C50CCC(game, &one);
+                        Class_08CDA908_destroy(game, &one);
                     } else if (held != current) {
                         const Ptr<Object_08B39B80_block> block = word(game, current + 4u);
                         if (block != 0u) {
@@ -178,8 +178,8 @@ GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, Ptr<Object_08B395AC_2
                 } while (step < static_cast<s32>(first.f0));
             }
             assign_handle(game, current, held);
-            status->f0 = func_08B39148(game, state);
-            func_08C50CCC(game, held);
+            status->f0 = dispatch_token(game, state);
+            Class_08CDA908_destroy(game, held);
         }
     }
     // The common ending: the result object takes the block of `current`.
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08B39B80u, func_08B39B80, Void, (Game &game, Ptr<Object_08B395AC_2
         own_retain_block(game, block);
         result->f0 = kEmptyHandle;
     }
-    func_08C50CCC(game, current);
+    Class_08CDA908_destroy(game, current);
 }
 
 } // namespace gt::game

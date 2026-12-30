@@ -25,7 +25,7 @@ using namespace structured;
 using namespace st_08B18C78;
 
 // Forwards to the virtual at +0x18 of `other` with the word at object+4; a null `other` answers 0. Arguments: object, other.
-GT_FUNCTION(0x08B18C78u, func_08B18C78, Word, (Game &game, Ptr<Object_08B18C78> object, Ptr<Object_08B18C78_1> other)) {
+GT_FUNCTION(0x08B18C78u, pass_value_to_other, Word, (Game &game, Ptr<Object_08B18C78> object, Ptr<Object_08B18C78_1> other)) {
     if (other == 0u) {
         return 0u;
     }
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08B18C78u, func_08B18C78, Word, (Game &game, Ptr<Object_08B18C78> 
 }
 
 // Fills the record at `out` through the virtual at +0x14 of `object` (a3), or zeroes it (two words and a byte) without one. Returns out.
-GT_FUNCTION(0x08B194E0u, func_08B194E0, Void, (Game &game, Ptr<Object_08B194E0> out, u32, u32 third, Ptr<Object_08B194E0_3> object, u32 fifth)) {
+GT_FUNCTION(0x08B194E0u, fill_record_or_clear, Void, (Game &game, Ptr<Object_08B194E0> out, u32, u32 third, Ptr<Object_08B194E0_3> object, u32 fifth)) {
     GT_FRAME(0x10u);
     if (object != 0u) {
         const Ptr<Object_08B194E0_table> table = object->f0;
@@ -49,24 +49,24 @@ GT_FUNCTION(0x08B194E0u, func_08B194E0, Void, (Game &game, Ptr<Object_08B194E0> 
 }
 
 // When the byte at object+0x60 is set: clears it, runs 0x08B28C74 on the object, then 0x08B1B99C on the pointer at +0x5C and clears that.
-GT_FUNCTION(0x08B19F60u, func_08B19F60, Void, (Game &game, Ptr<Object_08B19F60> object)) {
+GT_FUNCTION(0x08B19F60u, deactivate_and_release, Void, (Game &game, Ptr<Object_08B19F60> object)) {
     GT_FRAME(0x10u);
     const u32 active = u8_at(game, object + 0x60u);
     if (active != 0u) {
         put8(game, object + 0x60u, 0u);
-        func_08B28C74(game, address_of(object->f0));
+        signal_waiter_locked(game, address_of(object->f0));
         func_08B1B99C(game, word(game, object + 0x5Cu));
         put(game, object + 0x5Cu, 0u);
     }
 }
 
 // Runs 0x08B34888 on the object, sets its byte at +0x2C, then runs 0x08B34CA0 and 0x08B34B24 on it.
-GT_FUNCTION(0x08B19FB0u, func_08B19FB0, Void, (Game &game, Ptr<Object_08B19FB0> object)) {
+GT_FUNCTION(0x08B19FB0u, set_flag_and_wake_waiters, Void, (Game &game, Ptr<Object_08B19FB0> object)) {
     {
         GT_FRAME(0x10u);
         RecursiveLock_acquire(game, address_of(object->f0));
         put8(game, object + 0x2Cu, 1u);
-        func_08B34CA0(game, address_of(object->f0));
+        move_pending_nodes_to_list(game, address_of(object->f0));
     }
     RecursiveLock_release(game, address_of(object->f0));
 }
@@ -84,13 +84,13 @@ GT_FUNCTION(0x08B19FF4u, func_08B19FF4, Void, (Game &game, Ptr<Object_08B19FF4> 
 }
 
 // Under the lock at 0x08D689E4: sets the flag byte at 0x08D68A2D and, when the byte at 0x08D68A2E is clear, runs 0x08B1A9E4.
-GT_FUNCTION(0x08B1AB08u, func_08B1AB08, Word, (Game &game)) {
+GT_FUNCTION(0x08B1AB08u, request_shutdown, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, &g_08D689E4);
         const u32 flag = g_08D68A2E;
         g_08D68A2D = 1u;
-        if (flag == 0u) func_08B1A9E4(game);
+        if (flag == 0u) run_shutdown_callbacks(game);
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08D689E4));
 }
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08B1BC98u, func_08B1BC98, Void, (Game &game, Ptr<Object_08B1BC98> 
     {
         GT_FRAME(0x10u);
         LightMutex_create(game, address_of(object->f0));
-        func_08B1BB00(game, object + 0x28u);
+        reset_ring_state_2(game, object + 0x28u);
         func_08B1BC10(game, object + 0x78u);
         put(game, object + 0x84u, 0u);
         put(game, object + 0x88u, 0u);
@@ -113,13 +113,13 @@ GT_FUNCTION(0x08B1BC98u, func_08B1BC98, Void, (Game &game, Ptr<Object_08B1BC98> 
 }
 
 // Under the object's own lock: updates three members and adds 1 to the float counter at +0x90.
-GT_FUNCTION(0x08B1BCFCu, func_08B1BCFC, Word, (Game &game, Ptr<Object_08B1BCFC> object)) {
+GT_FUNCTION(0x08B1BCFCu, record_timed_sample, Word, (Game &game, Ptr<Object_08B1BCFC> object)) {
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, object);
-        func_08B1B1E4(game, address_of(object->f98));
-        func_08B1BC20(game, address_of(object->f78));
-        func_08B1BB44(game, address_of(object->f28));
+        record_interval(game, address_of(object->f98));
+        advance_three_slot_index(game, address_of(object->f78));
+        advance_five_slot_cursor(game, address_of(object->f28));
         object->f90 += 1.0f;
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, object));
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08B1BCFCu, func_08B1BCFC, Word, (Game &game, Ptr<Object_08B1BCFC> 
 
 // Bit writer: appends the low `count` (t0) bits of the 64-bit value in value_low:value_high, most significant first. The stream has the output
 // pointer at +4, the byte being filled at +8 and the bits already in it at +0xC. Returns that byte.
-GT_FUNCTION(0x08B1CA60u, func_08B1CA60, Void, (Game &game, Ptr<Object_08B1C920> stream, u32, u32 value_low, u32 value_high, u32 count)) {
+GT_FUNCTION(0x08B1CA60u, write_bits, Void, (Game &game, Ptr<Object_08B1C920> stream, u32, u32 value_low, u32 value_high, u32 count)) {
     u64 value = (static_cast<u64>(value_high) << 32 | value_low) << ((0x40u - count) & 63u);
     u32 pending = stream->f8;
     u32 cursor = stream->f4;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08B1CA60u, func_08B1CA60, Void, (Game &game, Ptr<Object_08B1C920> 
 }
 
 // Constructor: vtable 0x08CD9350, 0x08B28DCC(object+4, first, second), then first at +0x2C, second at +0x30 and 0 at +0x34.
-GT_FUNCTION(0x08B1CF70u, func_08B1CF70, Word, (Game &game, Ptr<Object_08B1CEF0> object, Ptr<Object_08B1CF70_1> first, u32 second)) {
+GT_FUNCTION(0x08B1CF70u, Class_08CD9350_construct, Word, (Game &game, Ptr<Object_08B1CEF0> object, Ptr<Object_08B1CF70_1> first, u32 second)) {
     GT_FRAME(0x10u);
     object->f0 = pointer_cast<Object_08AD3638_vtable>(methods_08CD9350);
     const u32 result = LightMutex_create(game, address_of(object->f4));

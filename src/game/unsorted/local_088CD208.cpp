@@ -26,11 +26,11 @@ u32 hand_over_817(Game &game, u32 target, u32 temporary) {
 
 } // namespace
 
-// If func_088CB430(self, 0) holds and param, self+0xC and self+0x8 are non-zero: for four indexes, param's virtual slot
-// 0x18 gives a record and the record's slot 0x5C tests it; the first four that pass go to func_088CB360 and func_088CCE44.
-GT_FUNCTION(0x088CD208u, func_088CD208, Void, (Game &game, Ptr<Object_088CB414> self, Ptr<Object_088CB668_1> param)) {
+// If is_entry_flag_set(self, 0) holds and param, self+0xC and self+0x8 are non-zero: for four indexes, param's virtual slot
+// 0x18 gives a record and the record's slot 0x5C tests it; the first four that pass go to func_088CB360 and scroll_entry_window.
+GT_FUNCTION(0x088CD208u, assign_passing_entries_to_windows, Void, (Game &game, Ptr<Object_088CB414> self, Ptr<Object_088CB668_1> param)) {
     GT_FRAME(0x20u);
-    if (func_088CB430(game, self, 0u) == 0u || param == 0u) return;
+    if (is_entry_flag_set(game, self, 0u) == 0u || param == 0u) return;
     if (self->fC == 0u || self->f8 == 0u) return;
     u32 count = 0u;
     for (u32 i = 0u; i != 4u; ++i) {
@@ -39,20 +39,20 @@ GT_FUNCTION(0x088CD208u, func_088CD208, Void, (Game &game, Ptr<Object_088CB414> 
         const u32 index = count++;
         if (signed_of(index) >= 4) continue;
         const Ptr<Object_088CB668> item = func_088CB360(game, index);
-        func_088CCE44(game, item, param, i, 6u, self->fC, self->f8);
+        scroll_entry_window(game, item, param, i, 6u, self->fC, self->f8);
     }
 }
 
-// func_08B67720 gets holder+0x14 and the result of other's virtual slot 0x3C, both as floats; its answer, truncated,
+// raise_to_power_checked gets holder+0x14 and the result of other's virtual slot 0x3C, both as floats; its answer, truncated,
 // becomes a new integer object that goes to target.
-GT_FUNCTION(0x08A86078u, func_08A86078, Word, (Game &game, Ptr<Object_08A86078> holder, u32 target, u32, Ptr<Object_08A86078_3> other)) {
+GT_FUNCTION(0x08A86078u, raise_integer_to_power, Word, (Game &game, Ptr<Object_08A86078> holder, u32 target, u32, Ptr<Object_08A86078_3> other)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const float first = static_cast<float>(holder->f14);
     const u32 object = other->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const s32 second = signed_of(call_virtual(game, object, 0x3Cu, {object}).v0);
-    const float answer = func_08B67720(game, first, static_cast<float>(second));
+    const float answer = raise_to_power_checked(game, first, static_cast<float>(second));
     adhoc_new_integer_object(game, address_of(local_0), truncated_word(answer));
     return hand_over_817(game, target, address_of(local_0));
 }
@@ -69,13 +69,13 @@ GT_FUNCTION(0x08A885A8u, func_08A885A8, Word, (Game &game, Ptr<Object_08A885A8> 
     return hand_over_817(game, target, address_of(local_0));
 }
 
-// Stores five coefficients of a filter at self, from a gain, an angle (sine and cosine from func_08B498AC) and a width
-// scaled by ln2 / 2 and passed through func_08B67C70. v0 is what that last call leaves.
-GT_FUNCTION(0x08AD77F0u, func_08AD77F0, Word, (Game &game, Ptr<Object_08AD77F0> self, float gain, float angle, float width)) {
+// Stores five coefficients of a filter at self, from a gain, an angle (sine and cosine from compute_sine_cosine) and a width
+// scaled by ln2 / 2 and passed through compute_hyperbolic_sine_checked. v0 is what that last call leaves.
+GT_FUNCTION(0x08AD77F0u, compute_bandwidth_bandpass_coefficients, Word, (Game &game, Ptr<Object_08AD77F0> self, float gain, float angle, float width)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_08B498AC(game, address_of(local_0), &local_4, angle);
+    compute_sine_cosine(game, address_of(local_0), &local_4, angle);
     const float half_ln2 = float_of(0x3EB17218u);
     const float scaled_width = psp_mul(width, half_ln2);
     const float sine = local_0;

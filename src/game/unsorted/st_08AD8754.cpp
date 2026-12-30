@@ -17,10 +17,10 @@ using namespace structured;
 
 // Repeatedly calls 0x08AD85F0(current, needle, 0x08C9089C, 0x08C908A0) while the byte at the result is non-zero and the byte
 // at `needle` is zero; answers the last result, with the last byte tested in v1.
-GT_FUNCTION(0x08AD8754u, func_08AD8754, Word, (Game &game, Ptr<s8> current, Ptr<u8> needle)) {
+GT_FUNCTION(0x08AD8754u, read_next_nonempty_token, Word, (Game &game, Ptr<s8> current, Ptr<u8> needle)) {
     GT_FRAME(0x10u);
     for (;;) {
-        current = func_08AD85F0(game, current, needle, text_08C9089C, text_08C908A0);
+        current = copy_next_token(game, current, needle, text_08C9089C, text_08C908A0);
         u32 byte = static_cast<u32>(*current);
         if (byte == 0u) break;
         byte = static_cast<u32>(s8(*needle));
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08AD8754u, func_08AD8754, Word, (Game &game, Ptr<s8> current, Ptr<
 
 // `record` is a pointer at +0 and a counter at +4: when the pointer and `out` are set, stores pointer + counter through `out`
 // and clears `amount` bytes there (0x08B36018); then adds `amount` to the counter (v0 = counter).
-GT_FUNCTION(0x08AD8F88u, func_08AD8F88, Word, (Game &game, Ptr<Object_08AD8F88> record, Ptr<Object_08AD8F88_1> out, u32 amount)) {
+GT_FUNCTION(0x08AD8F88u, allocate_zeroed_bytes, Word, (Game &game, Ptr<Object_08AD8F88> record, Ptr<Object_08AD8F88_1> out, u32 amount)) {
     GT_FRAME(0x10u);
     const u32 base = record->f0;
     if (base != 0u && out != 0u) {
@@ -46,24 +46,24 @@ GT_FUNCTION(0x08AD8F88u, func_08AD8F88, Word, (Game &game, Ptr<Object_08AD8F88> 
 
 // Looks up the holder for 0x08C90C74 with 0x08AD9E74; clamps `amount` (argument 1) to 0..0x08ADAA90(object) and, when
 // positive, advances the holder's +0x38 cursor (wrapped by +0x2C) and +0x40 total between 0x08AEB808 and 0x08AEB82C.
-GT_FUNCTION(0x08ADA778u, func_08ADA778, Void, (Game &game, u32 object, s32 amount)) {
+GT_FUNCTION(0x08ADA778u, commit_written_bytes, Void, (Game &game, u32 object, s32 amount)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADA778_1> holder = func_08AD9E74(game, object, text_08C90C74);
+    const Ptr<Object_08ADA778_1> holder = get_active_entry(game, object, text_08C90C74);
     if (holder == 0u) return;
-    const s32 limit = signed_of(func_08ADAA90(game, object));
+    const s32 limit = signed_of(get_free_size(game, object));
     bool not_negative;
     if (amount < limit) {
         not_negative = amount >= 0;
     } else {
-        not_negative = signed_of(func_08ADAA90(game, object)) >= 0;
+        not_negative = signed_of(get_free_size(game, object)) >= 0;
     }
     if (!not_negative) {
         amount = 0;
-    } else if (amount >= signed_of(func_08ADAA90(game, object))) {
-        amount = signed_of(func_08ADAA90(game, object));
+    } else if (amount >= signed_of(get_free_size(game, object))) {
+        amount = signed_of(get_free_size(game, object));
     }
     if (amount <= 0) return;
-    func_08AEB808(game);
+    call_enter_hook(game);
     u32 cursor = holder->f38;
     const u32 period = holder->f2C;
     cursor += static_cast<u32>(amount);
@@ -75,17 +75,17 @@ GT_FUNCTION(0x08ADA778u, func_08ADA778, Void, (Game &game, u32 object, s32 amoun
     const u32 total = holder->f40 + static_cast<u32>(amount);
     holder->f38 = cursor;
     holder->f40 = total;
-    func_08AEB82C(game);
+    call_leave_hook(game);
 }
 
 // Rebuilds the list header at 0x08D40628 for `object`: clears 0x4C bytes, runs 0x08AD8960(object, 0x08C90D6C, header + 8,
 // 0x40), allocates count * 0x1A8 with 0x08AD84B4 and, when non-null, links both cells and calls 0x08AD8C18; v0 = 1 on link.
-GT_FUNCTION(0x08ADB3E8u, func_08ADB3E8, Word, (Game &game, Ptr<s8> object)) {
+GT_FUNCTION(0x08ADB3E8u, initialize_node_pool, Word, (Game &game, Ptr<s8> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08ADB3E8_header> header = pointer_cast<Object_08ADB3E8_header>(&g_08D40628);
     gt_libc_memset(game, pointer_cast<u8>(header), 0u, 0x4Cu);
-    func_08AD8960(game, object, text_08C90D6C, address_of(header->f8), 0x40u);
-    const u32 block = func_08AD84B4(game, header->f8.f0 * 0x1A8u, 1u);
+    get_string_or_default_3(game, object, text_08C90D6C, address_of(header->f8), 0x40u);
+    const u32 block = allocate_aligned_block_2(game, header->f8.f0 * 0x1A8u, 1u);
     header->f4 = block;
     u32 linked = 0u;
     if (block != 0u) {
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08ADB3E8u, func_08ADB3E8, Word, (Game &game, Ptr<s8> object)) {
         second->f4 = second;
         header->f1C.f0 = first;
         header->fC.f0 = second;
-        func_08AD8C18(game, first, block, count, 0x1A8u);
+        append_nodes_to_list(game, first, block, count, 0x1A8u);
         header->f0 = 1u;
         linked = 1u;
     }

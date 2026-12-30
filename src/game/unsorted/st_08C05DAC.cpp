@@ -49,7 +49,7 @@ using namespace st_08C05DAC;
 
 // Calls the member at self+0x14/+0x18 on holder[0] + (adjust >> 1), then the member at self+0x1C/+0x20 on its answer, which
 // writes a temporary string; builds a holder from it, assigns that to `output` and releases both. a0 = self, a1 = output, a2 = holder.
-GT_FUNCTION(0x08C05DACu, func_08C05DAC, Void, (Game &game, Ptr<Object_08C04620> self, u32 output, Ptr<Object_08C05DAC_2> holder)) {
+GT_FUNCTION(0x08C05DACu, Class_08CCF4A8_get_bound_string, Void, (Game &game, Ptr<Object_08C04620> self, u32 output, Ptr<Object_08C05DAC_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C05DACu, func_08C05DAC, Void, (Game &game, Ptr<Object_08C04620> 
     const u32 second_target = member_function_r551(game, answer, second_adjust, self->f1C);
     const u32 second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
     call_pointer(game, second_target, {address_of(local_4), second_receiver, answer});
-    func_08BE9EEC(game, address_of(local_8), &local_4);
+    assign_string_value(game, address_of(local_8), &local_4);
     if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 text = local_4;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08C05DACu, func_08C05DAC, Void, (Game &game, Ptr<Object_08C04620> 
 
 // Inserts a copy of the 0xC-byte value at position in the vector {begin, end, capacity end}, doubling the storage when full.
 // a0 = vector, a1 = position, a2 = value.
-GT_FUNCTION(0x08C1FC90u, func_08C1FC90, Word, (Game &game, Ptr<Object_08A61C58_1> vector, Ptr<Object_08C1FC40> position, Ptr<Object_08C1FC90_2> value)) {
+GT_FUNCTION(0x08C1FC90u, insert_twelve_byte_record, Word, (Game &game, Ptr<Object_08A61C58_1> vector, Ptr<Object_08C1FC40> position, Ptr<Object_08C1FC90_2> value)) {
     GT_FRAME(0x30u);
     Ptr<Object_08C1FC40> end = vector->f4;
     if (end != vector->f8) {
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08C1FC90u, func_08C1FC90, Word, (Game &game, Ptr<Object_08A61C58_1
     const u32 capacity = size == 0u ? 1u : size * 2u;
     const u32 bytes = size != 0u && capacity < size ? 0xFFFFFFFCu : capacity * 12u;
     const Ptr<Object_08C1FC40> storage = allocate_memory(game, bytes, 4u);
-    const Ptr<Object_08C1FC90_slot> slot = func_08C1FC50(game, vector->f0, position, storage);
+    const Ptr<Object_08C1FC90_slot> slot = copy_twelve_byte_records(game, vector->f0, position, storage);
     if (slot != 0u) {
         const u32 third = value->f8;
         const u32 first = value->f0;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08C1FC90u, func_08C1FC90, Word, (Game &game, Ptr<Object_08A61C58_1
         slot->f0 = first;
         slot->f4 = second;
     }
-    const Ptr<Object_08C1FC40> new_end = func_08C1FC50(game, position, vector->f4, address_of(slot->fC));
+    const Ptr<Object_08C1FC40> new_end = copy_twelve_byte_records(game, position, vector->f4, address_of(slot->fC));
     func_08C1FC40(game, vector->f0, vector->f4);
     const Ptr<Object_08C1FC40> begin = vector->f0;
     if (begin != 0u) free_memory(game, begin);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08C28418u, func_08C28418, Word, (Game &game, Ptr<Object_08808D54> 
     const u32 pair_first = pair->f0;
     const u32 pair_second = pair->f4;
     const Ptr<Object_08C28218> object = allocate_memory(game, 0x24u, 4u);
-    func_08A80214(game, address_of(object->f0), owner);
+    Class_08CD4120_construct(game, address_of(object->f0), owner);
     object->f0 = methods_08CD4180;
     object->f18 = range_second;
     object->f14 = range_first;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08C28418u, func_08C28418, Word, (Game &game, Ptr<Object_08808D54> 
     local_0 = object;
     // a3 still holds the upper half of the address 0x08B867AC the original compares against.
     func_08A5D414(game, &local_4.f0, address_of(local_0));
-    func_08A7C5C8(game, self, &local_4);
+    call_method_with_resolved_value(game, self, &local_4);
     return gt_core_holder_destroy(game, &local_4.f0);
 }
 

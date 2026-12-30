@@ -71,7 +71,7 @@ GT_FUNCTION(0x0881D87Cu, MCarCollection_getMyCarTypeCount, Word, (Game &game, u3
 }
 
 // 0x088258D4 (destination = the destination string): mRaceOperator_holder_from fills a temporary at sp + 4 whose null trips the assert at
-// 0x08C99B4C, the word at +0x14 of it is kept, the temporary destroyed, and func_0885BDA8 of that word formatted by
+// 0x08C99B4C, the word at +0x14 of it is kept, the temporary destroyed, and join_race_under_lock of that word formatted by
 // adhoc_new_bool_object into sp. The string is assigned to destination and destroyed.
 GT_FUNCTION(0x088258D4u, MRaceOperator_joinRace, Word, (Game &game, u32 destination, u32)) {
     GT_FRAME(0x20u);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088258D4u, MRaceOperator_joinRace, Word, (Game &game, u32 destinat
         const Ptr<Object_088258D4_object> object = produce(game, 0x088248E4u, address_of(local_4), text_08C99B4C);
         const Ptr<Object_0885BDA8> member = object->f14;
         gt_core_holder_destroy(game, &local_4);
-        const u32 value = func_0885BDA8(game, member);
+        const u32 value = join_race_under_lock(game, member);
         adhoc_new_bool_object(game, frame.at(0u), value);
         {
             u32 temporary = frame.at(0u);
@@ -91,7 +91,7 @@ GT_FUNCTION(0x088258D4u, MRaceOperator_joinRace, Word, (Game &game, u32 destinat
     }
 }
 
-// 0x08825AE8: the same wrapper, reading through func_0885D010.
+// 0x08825AE8: the same wrapper, reading through set_up_race_locked.
 GT_FUNCTION(0x08825AE8u, MRaceOperator_checkIn, Word, (Game &game, u32 destination, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08825AE8u, MRaceOperator_checkIn, Word, (Game &game, u32 destinati
         const Ptr<Object_08825AE8_object> object = produce(game, 0x088248E4u, address_of(local_4), text_08C99B4C);
         const Ptr<Object_0885BF5C> member = object->f14;
         gt_core_holder_destroy(game, &local_4);
-        const u32 value = func_0885D010(game, member);
+        const u32 value = set_up_race_locked(game, member);
         adhoc_new_bool_object(game, frame.at(0u), value);
         {
             u32 temporary = frame.at(0u);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08825AE8u, MRaceOperator_checkIn, Word, (Game &game, u32 destinati
     }
 }
 
-// 0x0882629C: the same wrapper, reading through func_0885BCC0.
+// 0x0882629C: the same wrapper, reading through forward_series.
 GT_FUNCTION(0x0882629Cu, MRaceOperator_forwardSeries, Word, (Game &game, u32 destination, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x0882629Cu, MRaceOperator_forwardSeries, Word, (Game &game, u32 des
         const Ptr<Object_0882629C_object> object = produce(game, 0x088248E4u, address_of(local_4), text_08C99B4C);
         const Ptr<Object_0885BCC0> member = object->f14;
         gt_core_holder_destroy(game, &local_4);
-        const u32 value = func_0885BCC0(game, member);
+        const u32 value = forward_series(game, member);
         adhoc_new_bool_object(game, frame.at(0u), value);
         {
             u32 temporary = frame.at(0u);
@@ -168,7 +168,7 @@ GT_FUNCTION(0x088263B4u, MRaceOperator_getMaxSeriesRace, Word, (Game &game, u32 
 }
 
 // mWidget_prev_widget with other constants:
-GT_FUNCTION(0x0896D994u, func_0896D994, Word, (Game &game, u32 value, u32)) {
+GT_FUNCTION(0x0896D994u, get_next_widget, Word, (Game &game, u32 value, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     {
@@ -211,14 +211,14 @@ GT_FUNCTION(0x0896DA20u, mWidget_prev_widget, Word, (Game &game, u32 value, u32)
     }
 }
 
-// 0x0896DAAC: the same wrapper, reading through func_08968A98.
+// 0x0896DAAC: the same wrapper, reading through find_next_window.
 GT_FUNCTION(0x0896DAACu, mWidget_next_window, Word, (Game &game, u32 value, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     {
         const u32 out = value;
         const Ptr<Object_08808D54> object = produce(game, 0x08969244u, frame.at(0u), text_08CA2880);
-        local_4 = func_08968A98(game, object);
+        local_4 = find_next_window(game, object);
         Holder_copy_2(game, frame.at(8u), address_of(local_4));
         {
             u32 temporary = frame.at(8u);
@@ -232,14 +232,14 @@ GT_FUNCTION(0x0896DAACu, mWidget_next_window, Word, (Game &game, u32 value, u32)
     }
 }
 
-// 0x089C0008: the same wrapper, reading through func_089BF2A0.
+// 0x089C0008: the same wrapper, reading through get_current_pts.
 GT_FUNCTION(0x089C0008u, MMovieFace_getCurrentPts, Word, (Game &game, u32 destination, u32 a1)) {
     GT_FRAME(0x20u);
     {
         const u32 out = destination;
         const Ptr<Object_089BF1B0> object = produce(game, 0x089BEE4Cu, frame.at(0u), text_08CA5EB4);
-        const u64 value = func_089BF2A0(game, object);
-        func_08A83160(game, frame.at(4u), a1, static_cast<u32>(value), static_cast<u32>(value >> 32));
+        const u64 value = get_current_pts(game, object);
+        new_long_holder_from_words(game, frame.at(4u), a1, static_cast<u32>(value), static_cast<u32>(value >> 32));
         {
             u32 temporary = frame.at(4u);
             u32 object_address = frame.at(0u);

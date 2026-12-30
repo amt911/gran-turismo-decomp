@@ -35,7 +35,7 @@ GT_FUNCTION(0x088249F8u, MRaceOperator_setAccountPersonalID, Void, (Game &game, 
 // 0x08B16CC4 (a0 = an object, a1 = a destination): the object's virtual +0xAC fills frame +0x40 (a1 = the object, a2 = the
 // destination); that 0x3C-byte record is copied to frame +0 and from there to destination + 0xA8, 16 bytes at a time with the
 // last 3 words after each run.
-GT_FUNCTION(0x08B16CC4u, func_08B16CC4, Word, (Game &game, u32 object, Ptr<Object_08B16CC4_1> destination)) {
+GT_FUNCTION(0x08B16CC4u, store_record_for_destination, Word, (Game &game, u32 object, Ptr<Object_08B16CC4_1> destination)) {
     GT_FRAME(0x90u);
     call_virtual(game, object, 0xACu, {frame.at(0x40u), object, destination});
     for (u32 offset = 0u; offset < 0x30u; offset += 0x10u) {

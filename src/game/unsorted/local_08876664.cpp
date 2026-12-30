@@ -32,7 +32,7 @@ void release_shared(Game &game, u32 object) {
 
 // func_08876664(self = a0): fills five pairs of shared pointers (self + 4 .. + 0x28): each pair is a 0x38-byte
 // object (vtable 0x08CBFCF8, the empty wide-string data 0x08D7529C at +0xC / +0x10 / +0x30) and a 0x10-byte
-// control block (vtable 0x08CBFD78, counts 1 / 1) pointing back at it; func_08B8E380 links the pair, the previous
+// control block (vtable 0x08CBFD78, counts 1 / 1) pointing back at it; ignore_variadic_arguments links the pair, the previous
 // pair is released. v0 = 5.
 GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> self)) {
     GT_FRAME(0x40u);
@@ -69,9 +69,9 @@ GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> 
         control->f8 = 1u;
         control->fC = object;
         put(game, frame.at(4u), control);
-        func_08B8E380(game, frame.at(4u), object, object);
+        ignore_variadic_arguments(game, frame.at(4u), object, object);
 
-        // Both new words are read back from the frame: func_08B8E380 gets its address and can change them.
+        // Both new words are read back from the frame: ignore_variadic_arguments gets its address and can change them.
         const u32 old_control = pair_value->f4;
         const u32 new_object = local_0;
         const u32 old_object = pair_value->f0;
@@ -90,14 +90,14 @@ GT_FUNCTION(0x08876664u, func_08876664, Word, (Game &game, Ptr<Object_08876664> 
     return 5u;
 }
 
-// func_08B905CC(self = a0): destructor of the shared-pointer list: func_08B8FE44(self + 0x20 word, self + 0x24 word,
+// func_08B905CC(self = a0): destructor of the shared-pointer list: destroy_shared_entry_range_2(self + 0x20 word, self + 0x24 word,
 // frame) runs first, gt_libc_free frees the +0x20 object, then the four owned controls at +0x1C / +0x14 / +0xC / +4
 // are released in that order. Return value left as the original leaves it.
 GT_FUNCTION(0x08B905CCu, func_08B905CC, Void, (Game &game, Ptr<Object_08B905CC> self)) {
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
 
-    func_08B8FE44(game, self->f20, self->f24, sp);
+    destroy_shared_entry_range_2(game, self->f20, self->f24, sp);
     const Ptr<Object_088E884C_1> object = self->f20;
     if (object != 0u) gt_libc_free(game, object);
 

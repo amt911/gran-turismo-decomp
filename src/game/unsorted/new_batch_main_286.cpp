@@ -210,8 +210,8 @@ struct DoubleWord {
 //   0x0897BC08: push_back(true) on the bit vector at self + 0x74, then the trailing-set-bit loop (a body of this
 //               address already sits unregistered in src/game/unsorted/hot_batch_117.cpp; this one is independent).
 //   0x088CA740: the basis/sampling step (see func_088CA740).
-//   0x08A76330: the tokenizer (see func_08A76330).
-//   0x088D351C: the ray-vs-triangle-style scan (see func_088D351C).
+//   0x08A76330: the tokenizer (see parse_name_path).
+//   0x088D351C: the ray-vs-triangle-style scan (see sweep_against_track_edges).
 // The float registers the original saves around its body (f20-f24) need no model: the original restores them, and
 // this file never writes them. Same for s0-s7 and fp.
 // `tools.arg_reads` verdicts for the calls of this file: 0x0888A878 is listed with a2/a3, which it only ever loads
@@ -737,8 +737,8 @@ NEWMAIN251(0x08C7759Cu, Filebuf_underflow, Word);
 // and were re-read against the asm; the object pairs, the argument registers of the pair call and the float operand order were
 // corrected there.
 //
-// Written (registered at the end of this file): func_088C22C8 (per-frame state update), func_088FD508 (installs a counted pair and
-// a delegate), func_0891ABC4 (steering floats), func_089B1874 (merges two pointer lists and writes the merged order into the
+// Written (registered at the end of this file): update_driving_control (per-frame state update), try_start_task (installs a counted pair and
+// a delegate), Class_08CC5C48_update_steering (steering floats), merge_unflagged_entries_into_list (merges two pointer lists and writes the merged order into the
 // caller's vector), MSystemUtility_getLoadedModuleList (formats one string per entry of a 0x40-byte block into a shared object's vector and hands that
 // object to the caller's out parameter).
 //

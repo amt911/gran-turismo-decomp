@@ -19,7 +19,7 @@ namespace gt::game {
 using namespace structured;
 
 // Allocates 0x24 bytes, constructs with (0, arg, 0x10), stores the block on the stack and calls Holder_copy(out, slot).
-GT_FUNCTION(0x08A95150u, func_08A95150, Word, (Game &game, Ptr<u32> out, u32 arg)) {
+GT_FUNCTION(0x08A95150u, make_holder_of_size, Word, (Game &game, Ptr<u32> out, u32 arg)) {
     GT_FRAME(0x20u);
     const Ptr<hByteData> block = allocate_memory(game, 0x24u, 4u);
     hByteData_construct(game, block, 0u, arg, 0x10u);
@@ -27,11 +27,11 @@ GT_FUNCTION(0x08A95150u, func_08A95150, Word, (Game &game, Ptr<u32> out, u32 arg
     return Holder_copy(game, out, frame.at(0u));
 }
 
-// Constructor: base func_08AD7CC0, vtable 0x08CD6EA0, member at +0x48 (func_08C3E0BC), two empty id pairs (+0x54..+0x60)
+// Constructor: base Class_08CD6FC8_construct, vtable 0x08CD6EA0, member at +0x48 (func_08C3E0BC), two empty id pairs (+0x54..+0x60)
 // linked from +0x4 / +0x14, 32 cleared slots (bytes +0x64.., words +0x84.. = -1), scale +0x104 = 1; returns self+0x80.
-GT_FUNCTION(0x08AD5B80u, func_08AD5B80, Word, (Game &game, Ptr<Object_08AD5834> self)) {
+GT_FUNCTION(0x08AD5B80u, Class_08CD6EA0_construct, Word, (Game &game, Ptr<Object_08AD5834> self)) {
     GT_FRAME(0x10u);
-    func_08AD7CC0(game, pointer_cast<Object_08AD7CC0>(self));
+    Class_08CD6FC8_construct(game, pointer_cast<Object_08AD7CC0>(self));
     self->f0[0u].f0 = methods_08CD6EA0;
     func_08C3E0BC(game, address_of(self->f48), self);
     self->f10C = 0u;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08AD5B80u, func_08AD5B80, Word, (Game &game, Ptr<Object_08AD5834> 
 
 // Merges the sorted ranges of 8-byte {object, order} elements [first, first_end) and [second, second_end) into out, by the
 // signed key at object+0x134 and then the order word, the first range winning ties. Returns the end of the output.
-GT_FUNCTION(0x08BF9F3Cu, func_08BF9F3C, Word, (Game &game, Ptr<Object_08BF93C8_4> first, Ptr<Object_08BF9C34_1> first_end, Ptr<Object_08BF9ECC_2> second, u32 second_end, Ptr<Object_08BF9ECC_4> out)) {
+GT_FUNCTION(0x08BF9F3Cu, merge_sorted_runs_2, Word, (Game &game, Ptr<Object_08BF93C8_4> first, Ptr<Object_08BF9C34_1> first_end, Ptr<Object_08BF9ECC_2> second, u32 second_end, Ptr<Object_08BF9ECC_4> out)) {
     if (second != second_end) {
         // The merge loop sits before this entry point and comes back here for its end test.
         low_word_before(game, first_end - first);
@@ -83,9 +83,9 @@ GT_FUNCTION(0x08C6F660u, StdioSyncFilebuf_overflow, Word, (Game &game, Ptr<Objec
     if (value != 0xFFFFFFFFu) {
         frame.close();
         low_word_before(game, 0xFFFFFFFFu);
-        return func_08B7A340(game, value, object->f20);
+        return put_byte_to_stream_2(game, value, object->f20);
     }
-    const u32 result = func_08B7807C(game, object->f20);
+    const u32 result = flush_stream_2(game, object->f20);
     return result == 0u ? 0u : value;
 }
 

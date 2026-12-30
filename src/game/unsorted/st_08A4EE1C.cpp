@@ -35,21 +35,21 @@ GT_FUNCTION(0x08A4F76Cu, func_08A4F76C, Void, (Game &game, Ptr<Object_08A4F76C>,
 // Sets up the object a0 from a1 (0x08B93CD8), clears its bytes +4..+7 and words +8, +0xC, and stores 0x08A4F580's result at +0x10.
 GT_FUNCTION(0x08A4FD08u, func_08A4FD08, Word, (Game &game, Ptr<Object_08A4F76C> self, Ptr<u8> source)) {
     GT_FRAME(0x20u);
-    func_08B93CD8(game, pointer_cast<Object_08B93CD8>(self), source, frame.at(0u));
+    String_construct_characters(game, pointer_cast<Object_08B93CD8>(self), source, frame.at(0u));
     self->f4 = 0u;
     self->f5 = 0u;
     self->f6 = 0u;
     self->f7 = 0u;
     self->f8 = 0u;
     self->fC = 0u;
-    const u32 value = func_08A4F580(game);
+    const u32 value = sum_range_lengths(game);
     self->f10 = value;
     self->f12 = 0u;
     return value;
 }
 
 // Destroys the holder a1: frees the block it points to, then passes the holder to 0x08B64654. Error 0x80460006 when a1 is null.
-GT_FUNCTION(0x08A4FFF8u, func_08A4FFF8, Word, (Game &game, u32, Ptr<Object_08A4FFF8_1> holder)) {
+GT_FUNCTION(0x08A4FFF8u, destroy_holder_2, Word, (Game &game, u32, Ptr<Object_08A4FFF8_1> holder)) {
     GT_FRAME(0x10u);
     if (holder == 0u) return 0x80460006u;
     gt_libc_free(game, holder->f0);
@@ -58,31 +58,31 @@ GT_FUNCTION(0x08A4FFF8u, func_08A4FFF8, Word, (Game &game, u32, Ptr<Object_08A4F
 }
 
 // Destroys the object a1: 0x08B0C778, then its virtual function at +4. Error 0x80460006 when a1 is null.
-GT_FUNCTION(0x08A50198u, func_08A50198, Word, (Game &game, u32, u32 object)) {
+GT_FUNCTION(0x08A50198u, close_and_destroy_file, Word, (Game &game, u32, u32 object)) {
     GT_FRAME(0x10u);
     if (object == 0u) return 0x80460006u;
-    func_08B0C778(game, object);
+    close_and_release_file(game, object);
     call_virtual(game, object, 4u, {object});
     return 0u;
 }
 
 // Forwards to 0x08A50FCC with the member at self+0xC, if there is one.
-GT_FUNCTION(0x08A503C8u, func_08A503C8, Word, (Game &game, Ptr<Object_08A503C8> self)) {
+GT_FUNCTION(0x08A503C8u, flush_fonts, Word, (Game &game, Ptr<Object_08A503C8> self)) {
     const Ptr<Object_08A50FCC> member = self->fC;
-    if (member != 0u) return func_08A50FCC(game, member);
+    if (member != 0u) return flush_held_fonts(game, member);
     return member;
 }
 
 // Forwards to 0x08A50F50 with the member at self+0xC, if there is one.
-GT_FUNCTION(0x08A503E4u, func_08A503E4, Word, (Game &game, Ptr<Object_08A503E4> self)) {
+GT_FUNCTION(0x08A503E4u, signal_member_waiter_if_pending, Word, (Game &game, Ptr<Object_08A503E4> self)) {
     const Ptr<Object_08A50F50> member = self->fC;
-    if (member != 0u) return func_08A50F50(game, member);
+    if (member != 0u) return signal_waiter_if_pending(game, member);
     return member;
 }
 
 // Writes the two size bytes of the font a0 to the words a2 and a3: from the link at +0xC (bytes +8, +9) when the halfword at a1+4
 // is set, else from the link at +0x10 (bytes +4, +5); a missing link falls back to bytes +4, +5 of the one at +8.
-GT_FUNCTION(0x08A50634u, func_08A50634, Void, (Game &game, Ptr<Object_08A50288> font, Ptr<Object_08A50634_1> key, Ptr<u32> first_out, Ptr<Object_08A50634_3> second_out)) {
+GT_FUNCTION(0x08A50634u, get_size_bytes, Void, (Game &game, Ptr<Object_08A50288> font, Ptr<Object_08A50634_1> key, Ptr<u32> first_out, Ptr<Object_08A50634_3> second_out)) {
     const bool wide = key->f4 != 0u;
     const Ptr<Object_08A50634_slot> slot = font + (wide ? 0xCu : 0x10u);
     const u32 offset = wide ? 8u : 4u;
@@ -100,20 +100,20 @@ GT_FUNCTION(0x08A50634u, func_08A50634, Void, (Game &game, Ptr<Object_08A50288> 
 
 // Draws the sprite over the quad from (left, top) to (right, bottom) with the whole texture: coordinates (0, 0) to (1, 1).
 GT_FUNCTION(0x08A50EA8u, func_08A50EA8, Void, (Game &game, Ptr<Object_08A4CDD8> sprite, float left, float top, float right, float bottom)) {
-    func_08A50CF4(game, sprite, left, top, right, bottom, 0.0f, 0.0f, 1.0f, 1.0f);
+    draw_sprite_quad_3(game, sprite, left, top, right, bottom, 0.0f, 0.0f, 1.0f, 1.0f);
 }
 
 // Consumes the pending flag at a0+0x5D: when set, clears it and forwards to 0x08B28C74 with the member at +0x30.
-GT_FUNCTION(0x08A50F50u, func_08A50F50, Word, (Game &game, Ptr<Object_08A50F50> self)) {
+GT_FUNCTION(0x08A50F50u, signal_waiter_if_pending, Word, (Game &game, Ptr<Object_08A50F50> self)) {
     const u32 pending = u8_at(game, self + 0x5Du);
     if (pending == 0u) return pending;
     put8(game, self + 0x5Du, 0u);
-    return func_08B28C74(game, address_of(self->f30));
+    return signal_waiter_locked(game, address_of(self->f30));
 }
 
 // Calls 0x08A50F70 with the fixed arguments 1 and 0xFFFF.
 GT_FUNCTION(0x08A50FB4u, func_08A50FB4, Word, (Game &game)) {
-    return func_08A50F70(game, 1u, 0xFFFFu);
+    return create_or_delete_mutex(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

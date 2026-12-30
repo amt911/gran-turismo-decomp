@@ -72,12 +72,12 @@ u32 initialize_tables(Game &game) {
 } // namespace
 
 // Once-only setup of six guarded static tables; returns the last table's address (kZ) on every path.
-GT_FUNCTION(0x08B8F4B0u, func_08B8F4B0, Word, (Game &game)) {
+GT_FUNCTION(0x08B8F4B0u, initialize_static_tables, Word, (Game &game)) {
     return initialize_tables(game);
 }
 
 // Once-only setup of six guarded static tables; returns the last table's address (kZ) on every path.
-GT_FUNCTION(0x08BA5A54u, func_08BA5A54, Word, (Game &game)) {
+GT_FUNCTION(0x08BA5A54u, initialize_static_tables_2, Word, (Game &game)) {
     return initialize_tables(game);
 }
 

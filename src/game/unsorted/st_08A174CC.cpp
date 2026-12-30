@@ -51,7 +51,7 @@ using namespace st_08A174CC;
 // (command, value): on 1 with 0xFFFF resets the global slot 0x08CF6244 to the empty body 0x08D74FD0 + 0xC and registers
 // 0x08CF6250 through 0x08B28DCC; on 0 with 0xFFFF unregisters 0x08CF6250, releases the slot and its body; returns 0xFFFF
 // for any other argument, else what the last step leaves in v0.
-GT_FUNCTION(0x08A174CCu, func_08A174CC, Void, (Game &game, u32 command, u32 value)) {
+GT_FUNCTION(0x08A174CCu, init_or_destroy_globals, Void, (Game &game, u32 command, u32 value)) {
     constexpr u32 kSlot = &g_08CF6244;
     constexpr u32 kTable = &g_08D74FD0;
     GT_FRAME(0x20u);
@@ -82,18 +82,18 @@ GT_FUNCTION(0x08A174CCu, func_08A174CC, Void, (Game &game, u32 command, u32 valu
 
 // (object, a1, a2, a3): tail-calls 0x0896A35C with a1, 0, 0 and then a2, a3, a3 when the flag behind the object's word is
 // clear, else a3, a2, a3; t2 also carries a1. v0 holds a2 on the way in.
-GT_FUNCTION(0x08A18088u, func_08A18088, Void, (Game &game, Ptr<Object_08A17C80> object, Ptr<Object_08966DA4> first, Ptr<float> second, Ptr<float> third)) {
+GT_FUNCTION(0x08A18088u, get_size_maybe_transposed, Void, (Game &game, Ptr<Object_08A17C80> object, Ptr<Object_08966DA4> first, Ptr<float> second, Ptr<float> third)) {
     const u32 flag = object->f0->f0;
     if (flag == 0u) {
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(first), 0u, 0u, second, third);
+        get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(first), 0u, 0u, second, third);
     } else {
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(first), 0u, 0u, third, second);
+        get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(first), 0u, 0u, third, second);
     }
 }
 
 // Walks the 6-byte records at 0x08CDF574 (count at 0x08CDF56C): stores the running sum at each record's +0 and adds
 // (halfword at +2 - halfword at +0) to it.
-GT_FUNCTION(0x08A4F4D8u, func_08A4F4D8, Void, (Game &game)) {
+GT_FUNCTION(0x08A4F4D8u, compute_range_start_offsets, Void, (Game &game)) {
     const u32 count = g_08CDF56C;
     if (signed_of(count) <= 0) {
           // the upper half of the table's address, loaded in the branch's delay slot

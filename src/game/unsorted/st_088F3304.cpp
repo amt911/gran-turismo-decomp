@@ -14,7 +14,7 @@ using namespace structured;
 // self = owner, a1 = output (five floats), a2 = index i: interpolates the 12-byte point record i toward record (i+1) & 3
 // using the coefficients at owner+0x1AC and the 8-byte scale records at owner+0x1A4, writing (x, y, z, scale x, scale y).
 // v0 = scale record i, v1 = scale record (i+1) & 3, f0 = the parameter q.
-GT_FUNCTION(0x088F3304u, func_088F3304, Float, (Game &game, Ptr<Object_088F2BA8> self, Ptr<Object_088F3304_1> out, u32 i)) {
+GT_FUNCTION(0x088F3304u, interpolate_edge_plane_crossing, Float, (Game &game, Ptr<Object_088F2BA8> self, Ptr<Object_088F3304_1> out, u32 i)) {
     const Ptr<Vector3> table = self->f1A8;
     const Ptr<Vector4> coeff = self->f1AC;
     const Ptr<Object_088F3304_scale> scale = self->f1A4;

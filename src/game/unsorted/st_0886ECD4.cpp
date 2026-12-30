@@ -23,29 +23,29 @@ using namespace structured;
 
 // (self, arg, command): unless 0x0886B1CC accepts self+0x1C, asks 0x0886A9A0 for objects 2 and 5 and dispatches on the command's tag
 // (DCOP, DCOT, POSX, POSY, POSZ, CAMS, CMOF, ANIM) to the matching scene setter or handler.
-GT_FUNCTION(0x0886ECD4u, func_0886ECD4, Void, (Game &game, Ptr<Object_0886E980> self, Ptr<Object_0886ECD4_1> arg, u32 command)) {
+GT_FUNCTION(0x0886ECD4u, Class_08CBF7D8_handle_tagged_command, Void, (Game &game, Ptr<Object_0886E980> self, Ptr<Object_0886ECD4_1> arg, u32 command)) {
     GT_FRAME(0xA0u);
     GT_LOCAL(Object_08AC2A8C_1, local_3C, 0x3Cu);
-    if (func_0886B1CC(game, self->f1C, arg, command) != 0u) return;
-    const Ptr<Object_088725E4> mode2 = func_0886A9A0(game, pointer_cast<Object_0886A9A0>(self), 2u);
-    const u32 mode5 = func_0886A9A0(game, pointer_cast<Object_0886A9A0>(self), 5u);
+    if (handle_tagged_message(game, self->f1C, arg, command) != 0u) return;
+    const Ptr<Object_088725E4> mode2 = get_child(game, pointer_cast<Object_0886A9A0>(self), 2u);
+    const u32 mode5 = get_child(game, pointer_cast<Object_0886A9A0>(self), 5u);
     const u32 tag = func_08AC2690(game, command);
     if (tag == 0x44434F50u) {
         func_08AC2730(game, frame.at(0x10u), command, 0u);
-        func_08AC2910(game, frame.at(0x10u), frame.at(0u), 0u);
+        store_value_with_fallback(game, frame.at(0x10u), frame.at(0u), 0u);
         func_08AC26DC(game);
         func_08AC2730(game, frame.at(0xCu), command, 1u);
-        func_08AC2A8C(game, frame.at(0xCu), &local_3C, 0u);
+        read_kind_four_or_default(game, frame.at(0xCu), &local_3C, 0u);
         func_08AC26DC(game);
-        func_088730B0(game, self->f70, u8_at(game, frame.at(0u)), local_3C.f0);
+        set_flag_and_text_2(game, self->f70, u8_at(game, frame.at(0u)), local_3C.f0);
         return;
     }
     if (tag == 0x44434F54u) {
         func_08AC2730(game, frame.at(8u), command, 0u);
-        func_08AC2910(game, frame.at(8u), frame.at(0u), 0u);
+        store_value_with_fallback(game, frame.at(8u), frame.at(0u), 0u);
         func_08AC26DC(game);
         func_08AC2730(game, frame.at(4u), command, 1u);
-        func_08AC2A8C(game, frame.at(4u), &local_3C, 0u);
+        read_kind_four_or_default(game, frame.at(4u), &local_3C, 0u);
         func_08AC26DC(game);
         func_08873260(game, self->f70, u8_at(game, frame.at(0u)), local_3C.f0);
         return;
@@ -60,14 +60,14 @@ GT_FUNCTION(0x0886ECD4u, func_0886ECD4, Void, (Game &game, Ptr<Object_0886E980> 
         func_08AC2730(game, second, command, 1u);
         const u32 value = func_08AC2900(game, second);
         func_08AC26DC(game);
-        func_0886CBE8(game, self->f1C, frame.at(0x40u), value);
+        invoke_method_by_dotted_path(game, self->f1C, frame.at(0x40u), value);
         return;
     }
     if (tag == 0x43414D53u) {
         GT_LOCAL(Object_08AC2894, first, 0x20u);
         const Ptr<Object_08872150> scene = self->f70;
         func_08AC2730(game, address_of(first), command, 0u);
-        const u32 flag = func_08AC2894(game, &first);
+        const u32 flag = has_nonzero_target_word(game, &first);
         scene->f7C = flag;
         func_08AC26DC(game);
         GT_LOCAL(Object_08AC28E8, second, 0x1Cu);
@@ -82,12 +82,12 @@ GT_FUNCTION(0x0886ECD4u, func_0886ECD4, Void, (Game &game, Ptr<Object_0886E980> 
     }
     if (tag == 0x434D4F46u) {
         func_08AC2730(game, frame.at(0x18u), command, 0u);
-        func_08AC2910(game, frame.at(0x18u), frame.at(0u), 0u);
+        store_value_with_fallback(game, frame.at(0x18u), frame.at(0u), 0u);
         func_08AC26DC(game);
         func_08AC2730(game, frame.at(0x14u), command, 1u);
-        func_08AC2A8C(game, frame.at(0x14u), &local_3C, 0u);
+        read_kind_four_or_default(game, frame.at(0x14u), &local_3C, 0u);
         func_08AC26DC(game);
-        func_08873194(game, self->f70, u8_at(game, frame.at(0u)), local_3C.f0);
+        set_enabled_and_path(game, self->f70, u8_at(game, frame.at(0u)), local_3C.f0);
         return;
     }
     if (tag != 0x414E494Du) {
@@ -104,7 +104,7 @@ GT_FUNCTION(0x0886ECD4u, func_0886ECD4, Void, (Game &game, Ptr<Object_0886E980> 
         const u32 source = func_08AC26BC(game, command);
         const float fallback = call_address(game, method, {arg, source}).f0;
         const Ptr<Object_08872150> scene = self->f70;
-        func_088725E4(game, mode2, scene->f7C, scene->f80, fallback, scene->f84);
+        set_value_transition(game, mode2, scene->f7C, scene->f80, fallback, scene->f84);
     }
     const Ptr<Object_08872150> scene = self->f70;
     scene->f7C = 0u;
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08880BACu, func_08880BAC, Void, (Game &game, Ptr<Object_08880874> 
             call_virtual(game, second, 0x2Cu, {second});
             self->f8 = 0u;
         }
-        func_08880874(game, self);
+        release_owner_and_clear_flag(game, self);
         release_block(game, self->f34);
         const u32 block = self->f18;
         self->f20 = methods_08CBF368;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08880BACu, func_08880BAC, Void, (Game &game, Ptr<Object_08880874> 
 
 // (dest, src): copies the four floats at src+0x10..+0x1C to dest+0..+0xC, calls 0x08B4A7EC(dest, a stack block holding the floats at
 // src+0x30..+0x38 and a zero word) and stores the negated result at dest+0xC.
-GT_FUNCTION(0x088822CCu, func_088822CC, Void, (Game &game, Ptr<Vector4> dest, Ptr<Object_088822CC_1> src)) {
+GT_FUNCTION(0x088822CCu, build_plane_from_normal_point, Void, (Game &game, Ptr<Vector4> dest, Ptr<Object_088822CC_1> src)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local_0, 0u);
     dest->x = src->f10;
@@ -163,18 +163,18 @@ GT_FUNCTION(0x088822CCu, func_088822CC, Void, (Game &game, Ptr<Vector4> dest, Pt
     local_0.z = z;
     local_0.x = x;
     local_0.y = y;
-    const float result = -func_08B4A7EC(game, dest, &local_0);
+    const float result = -dot_vector4(game, dest, &local_0);
     dest->w = result;
 }
 
 // Detaches the object (a0): when its flag at +0x40 is set, closes and clears its handle at +0x44, clears the entry at
 // table + (byte +0x25) * 8 + 0x10 and releases the reference-counted child at its +8, then clears +0x40. +0x18C is always cleared.
-GT_FUNCTION(0x088858B0u, func_088858B0, Void, (Game &game, Ptr<Object_088737EC> self)) {
+GT_FUNCTION(0x088858B0u, detach_and_release_archive, Void, (Game &game, Ptr<Object_088737EC> self)) {
     GT_FRAME(0x10u);
     if (self->f38.f8[0u] != 0u) {
         const Ptr<Object_08AF7FF8_1> handle = bits(self->f38.fC);
         if (handle != 0u) {
-            func_08BA5FA0(game, self->f38.f8[0u], handle, 0x08884EF0u);
+            pass_size_to_callback_if_unflagged(game, self->f38.f8[0u], handle, 0x08884EF0u);
             self->f38.fC = 0.0f;
         }
         const Ptr<Object_08AF8590> table = self->f60.f8[0u];

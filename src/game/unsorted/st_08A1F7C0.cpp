@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A1F7C0u, MAX_LAPTIME1000_GetNumberString, Void, (Game &game, u32
     const GuestResult both = call_pointer(game, first_method, {first});
     const u32 low = both.v0;
     const u32 high = both.v1;
-    func_08ABE3A4(game, low, high, 3u, middle, &local_C, 0x80u);
+    format_decimal_number(game, low, high, 3u, middle, &local_C, 0x80u);
     assign_string_r07(game.rt, game.ctx, out, frame.at(0u), address_of(local_C), 1u);
 }
 
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A1FBA0u, MAX_LAPTIME1000_GetDateTimeString, Void, (Game &game, u
         low = call_pointer(game, method, {object}).v0;
         high = static_cast<u32>(signed_of(low) >> 31);
     }
-    func_08ABE8B8(game, low, high, &local_C, 0x80u);
+    format_date_time_2(game, low, high, &local_C, 0x80u);
     assign_string_r07(game.rt, game.ctx, out, frame.at(0u), address_of(local_C), 1u);
 }
 
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A1FCECu, MAX_LAPTIME1000_GetDiffTimeString, Void, (Game &game, u
     const u32 table = object->f0;
     const u32 method = word(game, table + (is_instance ? 0x40u : 0x3Cu));
     const u32 number = call_pointer(game, method, {object}).v0;
-    func_08ABE178(game, number, &local_C, 0x80u);
+    format_signed_time(game, number, &local_C, 0x80u);
     assign_string_r07(game.rt, game.ctx, out, frame.at(0u), address_of(local_C), 1u);
 }
 
@@ -145,9 +145,9 @@ GT_FUNCTION(0x08A235F8u, mSoundContext_spu_effect_type, Void, (Game &game, u32 o
     GT_FRAME(0x50u);
     const u32 block = frame.at(0x10u);
     for (u32 offset = 0u; offset < 0x14u; offset += 4u) put(game, block + offset, 0u);
-    const u32 handle = func_08ABC2B8(game, text_08CAAAC0);
+    const u32 handle = find_first_handler_answer(game, text_08CAAAC0);
     if (handle == 0u) return;
-    if (func_08ABC608(game, handle, block) == 0u) return;
+    if (forward_query_to_object_2(game, handle, block) == 0u) return;
     const u32 index = word(game, block);
     if (count > 0) {
         GT_LOCAL(u32, text_holder, 0xCu);
@@ -156,10 +156,10 @@ GT_FUNCTION(0x08A235F8u, mSoundContext_spu_effect_type, Void, (Game &game, u32 o
         const u32 method = table->fC;
         low_word_before(game, table);
         call_address(game, method, {address_of(text_holder), object});
-        const u32 found = func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CF64CC), text_holder, 0xFFFFFFFFu);
+        const u32 found = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_08CF64CC), text_holder, 0xFFFFFFFFu);
         if (signed_of(found) >= 0) {
             put(game, block, found);
-            func_08ABBE30(game, handle, block);
+            forward_block_to_held_object(game, handle, block);
         }
         release_string_r07(game.rt, game.ctx, text_holder, frame.at(1u));
         return;
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08A4AAA4u, pdistd_GetFileSystemVersion, Void, (Game &game, u32 out
     }
     const u64 number = func_08B0E9B0(game, text);
     GT_LOCAL(u32, holder, 4u);
-    func_08A83160(game, &holder, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32));
+    new_long_holder_from_words(game, &holder, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32));
     if (out != address_of(holder)) gt_core_holder_reset(game, out, holder);
     gt_core_holder_destroy(game, &holder);
     release_string_r07(game.rt, game.ctx, text, frame.at(0u));

@@ -16,12 +16,12 @@ using namespace structured;
 
 // Forwards to 0x08B5209C with the fixed arguments (1, 0xFFFF).
 GT_FUNCTION(0x08B520E0u, func_08B520E0, Word, (Game &game)) {
-    return func_08B5209C(game, 1u, 0xFFFFu);
+    return init_or_flush_static_streams_2(game, 1u, 0xFFFFu);
 }
 
 // Forwards to 0x08B5209C with the fixed arguments (0, 0xFFFF).
 GT_FUNCTION(0x08B520ECu, func_08B520EC, Word, (Game &game)) {
-    return func_08B5209C(game, 0u, 0xFFFFu);
+    return init_or_flush_static_streams_2(game, 0u, 0xFFFFu);
 }
 
 } // namespace gt::game

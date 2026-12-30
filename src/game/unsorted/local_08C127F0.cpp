@@ -34,7 +34,7 @@ u32 make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 f
     const u32 fourth_second = word(game, fourth + 4u);
     Symbol_from_text(game, &temp, text);
     const u32 object = allocate_memory(game, 0x2Cu, 4u);
-    func_08A98220(game, object, address_of(temp));
+    Class_08CD4730_construct(game, object, address_of(temp));
     put(game, object, vtable);
     put(game, object + 0x14u, first);
     put(game, object + 0x18u, second);
@@ -45,7 +45,7 @@ u32 make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 f
     Symbol_release(game, &temp.f0);
     local_0 = object;
     func_08A5D414(game, &slot.f0, address_of(local_0));
-    func_08A7C5C8(game, self, &slot);
+    call_method_with_resolved_value(game, self, &slot);
     return gt_core_holder_destroy(game, &slot.f0);
 }
 
@@ -65,7 +65,7 @@ void make_holder_void(Game &game, u32 self, u32 text, u32 pair_value, u32 third,
     const u32 fourth_second = word(game, fourth + 4u);
     Symbol_from_text(game, &temp, text);
     const u32 object = allocate_memory(game, 0x2Cu, 4u);
-    func_08A98220(game, object, address_of(temp));
+    Class_08CD4730_construct(game, object, address_of(temp));
     put(game, object, vtable);
     put(game, object + 0x14u, first);
     put(game, object + 0x18u, second);
@@ -76,21 +76,21 @@ void make_holder_void(Game &game, u32 self, u32 text, u32 pair_value, u32 third,
     Symbol_release(game, &temp.f0);
     local_0 = object;
     func_08A5D414(game, &slot.f0, address_of(local_0));
-    func_08A7C5C8(game, self, &slot);
+    call_method_with_resolved_value(game, self, &slot);
     gt_core_holder_destroy(game, &slot.f0);
 }
 
 } // namespace
 
-GT_FUNCTION(0x08C127F0u, func_08C127F0, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, u32 pair_value, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08C127F0u, construct_holder_node, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, u32 pair_value, u32 third, u32 fourth)) {
     make_holder_void(game, self, text, pair_value, third, fourth, methods_08CD0110);
 }
 
-GT_FUNCTION(0x08C14B28u, func_08C14B28, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, u32 pair_value, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08C14B28u, make_void_holder, Void, (Game &game, Ptr<Object_08808D54> self, u32 text, u32 pair_value, u32 third, u32 fourth)) {
     make_holder_void(game, self, text, pair_value, third, fourth, methods_08CD0350);
 }
 
-GT_FUNCTION(0x08C29EE4u, func_08C29EE4, Word, (Game &game, Ptr<Object_08808D54> self, u32 text, Ptr<Object_08C29EE4_2> pair_value, Ptr<Object_08C29EE4_3> third, Ptr<Object_08C29EE4_4> fourth)) {
+GT_FUNCTION(0x08C29EE4u, make_bound_holder, Word, (Game &game, Ptr<Object_08808D54> self, u32 text, Ptr<Object_08C29EE4_2> pair_value, Ptr<Object_08C29EE4_3> third, Ptr<Object_08C29EE4_4> fourth)) {
     return make_holder(game, self, text, pair_value, third, fourth, methods_08CD4228);
 }
 

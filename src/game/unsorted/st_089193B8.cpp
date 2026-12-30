@@ -36,7 +36,7 @@ GT_FUNCTION(0x0891A344u, Class_08CC5AE8_destroy, Word, (Game &game, Ptr<Object_0
 
 // Blends two rows of 7 floats (a2 = a, a3 = b) by `scale` (f12) into `out` (a0): out[i] = a[i] + (b[i] - a[i]) * scale
 // for i = 0..6. Returns `out` in v0.
-GT_FUNCTION(0x0891C7C4u, func_0891C7C4, Void, (Game &game, Ptr<Object_0891C7C4> out, Ptr<Object_0891C578>, Ptr<Object_0891C7C4_2> first, Ptr<Object_0891C7C4_2> second, float scale)) {
+GT_FUNCTION(0x0891C7C4u, interpolate_seven_floats, Void, (Game &game, Ptr<Object_0891C7C4> out, Ptr<Object_0891C578>, Ptr<Object_0891C7C4_2> first, Ptr<Object_0891C7C4_2> second, float scale)) {
     for (u32 offset = 0u; offset < 0xCu; offset += 4u) {
         const float start_lo = float_at(game, first + offset);
         const float lo = start_lo + scale * (float_at(game, second + offset) - start_lo);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x0891C7C4u, func_0891C7C4, Void, (Game &game, Ptr<Object_0891C7C4> 
 
 // Calls virtual slot 0x44 of `self` (a0) and resets its three float fields at +0x200 / +0x20C / +0x218 to -90, 360
 // and 10 with zero words before each and at +0x1F8 / +0x204 / +0x210 / +0x238 / +0x23C. Leaves self+0x1F8 in v0.
-GT_FUNCTION(0x0891C8A4u, func_0891C8A4, Word, (Game &game, Ptr<Object_0891C578> self)) {
+GT_FUNCTION(0x0891C8A4u, Class_08CC5CC0_reset_float_fields, Word, (Game &game, Ptr<Object_0891C578> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     call_virtual(game, self, 0x44u, {self});
@@ -72,12 +72,12 @@ GT_FUNCTION(0x0891C8A4u, func_0891C8A4, Word, (Game &game, Ptr<Object_0891C578> 
 
 // Tail-calls 0x0891CA34 with a0 = 1 and a1 = 0xFFFF.
 GT_FUNCTION(0x0891E04Cu, func_0891E04C, Word, (Game &game)) {
-    return func_0891CA34(game, 1u, 0xFFFFu);
+    return initialize_default_records(game, 1u, 0xFFFFu);
 }
 
 // Reads the entry at a0 and returns 1 when its word at +0x1FC is below 0x12 and bit (value & 31) of 0x3C198 is set,
 // otherwise 0.
-GT_FUNCTION(0x0891FF94u, func_0891FF94, Word, (Game &game, Ptr<Object_0891FF94> entry)) {
+GT_FUNCTION(0x0891FF94u, is_state_outside_set, Word, (Game &game, Ptr<Object_0891FF94> entry)) {
     const u32 value = entry->f1FC;
     const u32 mask = (1u << (value & 31u)) & 0x3C198u;
     if (value < 0x12u && mask != 0u) {

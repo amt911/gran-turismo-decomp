@@ -2,7 +2,7 @@
 //
 //     GT_FRAME(0x20u);                      // the room of the original's stack frame, 0x20 bytes
 //     GT_LOCAL(StringRef, text, 4u);        // a variable in it, where the original has it
-//     func_08AA45F8(game, &text);           // `&text` is a Ptr<StringRef>; where a plain address is expected, `address_of(text)`
+//     construct_fixed_string(game, &text);           // `&text` is a Ptr<StringRef>; where a plain address is expected, `address_of(text)`
 //     release_string(game, text.characters);
 //
 // `frame.at(offset)` is the address of a place that has no name yet.

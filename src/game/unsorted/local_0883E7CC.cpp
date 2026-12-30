@@ -64,26 +64,26 @@ GT_FUNCTION(0x0883E7CCu, MSpecDB_getCourseCode, Void, (Game &game, u32 out, u32 
 // with 0x08B71328 when the answer is <= 0), divides it (0x08B6683C) by the virtual +0x50 value of the holder's object (converted
 // the same way), converts the quotient (0x08B6F1B8), stores it as a long in a frame holder (0x08A5DEE8), moves it to output and
 // releases both.
-GT_FUNCTION(0x08A5E4E0u, func_08A5E4E0, Word, (Game &game, Ptr<Object_08A5E4E0> self, u32 output, u32, Ptr<Object_08A5E4E0_3> holder)) {
+GT_FUNCTION(0x08A5E4E0u, raise_unsigned_long_to_power, Word, (Game &game, Ptr<Object_08A5E4E0> self, u32 output, u32, Ptr<Object_08A5E4E0_3> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 high = self->f1C;
     const u32 low = self->f18;
     const auto convert = [&](u32 lo, u32 hi) -> u64 {
-        const u32 answer = func_08B6EE4C(game, lo, hi, 0u, 0u);
-        if (static_cast<s32>(answer) > 0) return func_08B6EE80(game, lo, hi);
+        const u32 answer = compare_signed_int64(game, lo, hi, 0u, 0u);
+        if (static_cast<s32>(answer) > 0) return convert_int64_to_double(game, lo, hi);
         const u32 half_lo = (lo >> 1) | (hi << 31);
         const u32 half_hi = hi >> 1;
-        const u64 half = func_08B6EE80(game, (lo & 1u) | half_lo, half_hi);
-        return func_08B71328(game, static_cast<u32>(half), static_cast<u32>(half >> 32), static_cast<u32>(half), static_cast<u32>(half >> 32));
+        const u64 half = convert_int64_to_double(game, (lo & 1u) | half_lo, half_hi);
+        return double_add(game, static_cast<u32>(half), static_cast<u32>(half >> 32), static_cast<u32>(half), static_cast<u32>(half >> 32));
     };
     const u64 numerator = convert(low, high);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult size = call_virtual(game, object, 0x50u, {object});
     const u64 denominator = convert(size.v0, size.v1);
-    const u64 quotient = func_08B6683C(game, static_cast<u32>(numerator), static_cast<u32>(numerator >> 32), static_cast<u32>(denominator), static_cast<u32>(denominator >> 32));
-    const u64 converted = func_08B6F1B8(game, static_cast<u32>(quotient), static_cast<u32>(quotient >> 32));
+    const u64 quotient = compute_power_checked(game, static_cast<u32>(numerator), static_cast<u32>(numerator >> 32), static_cast<u32>(denominator), static_cast<u32>(denominator >> 32));
+    const u64 converted = convert_double_to_uint64(game, static_cast<u32>(quotient), static_cast<u32>(quotient >> 32));
     adhoc_new_long_object(game, &local_0, static_cast<u32>(converted), static_cast<u32>(converted), static_cast<u32>(converted >> 32));
     const u32 made = local_0;
     if (output != address_of(local_0)) gt_core_holder_reset(game, output, made);

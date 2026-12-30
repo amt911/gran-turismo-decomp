@@ -21,13 +21,13 @@ u32 handle_two_steps(Game &game, u32 receive, u32 source, u32 count, u32 list, u
     u32 handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
     if (receive == 0x089DCE68u) {
-        func_089DCE68(game, handle, list);
+        load_vector4_list(game, handle, list);
     } else {
-        func_089DEBD4(game, handle, list);
+        set_vertices_from_list(game, handle, list);
     }
     handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
-    func_089DB14C(game, handle, flag_a, flag_b, flag_c);
+    mImageShape_update(game, handle, flag_a, flag_b, flag_c);
     return gt_core_holder_destroy(game, &local_0);
 }
 

@@ -29,7 +29,7 @@ void convert_case(Game &game, u32 out, u32 source, u32 first_letter, u32 delta) 
             bool past_end = index != 0u && !(index < word(game, data - 0xCu));
             if (!past_end) {
                 if (s32_at(game, data - 4u) >= 0) {
-                    func_08B88FF8(game, &string_slot);
+                    String_leak_hard(game, &string_slot);
                     data = string_slot;
                 }
                 const u32 character = static_cast<u32>(s8_at(game, data + index));
@@ -48,7 +48,7 @@ void convert_case(Game &game, u32 out, u32 source, u32 first_letter, u32 delta) 
                 data = text_08CB0794;
             }
             if (s32_at(game, header + 8u) >= 0) {
-                func_08B88FF8(game, &string_slot);
+                String_leak_hard(game, &string_slot);
                 data = string_slot;
             }
             put8(game, data + index, converted);
@@ -67,12 +67,12 @@ void convert_case(Game &game, u32 out, u32 source, u32 first_letter, u32 delta) 
 } // namespace
 
 // Writes to `out` the string of `source` in upper case.
-GT_FUNCTION(0x08A6F888u, func_08A6F888, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A6F888u, convert_to_upper_case, Void, (Game &game, u32 out, u32 source)) {
     convert_case(game, out, source, 0x61u, 0xFFFFFFE0u);
 }
 
 // Writes to `out` the string of `source` in lower case.
-GT_FUNCTION(0x08A6FA6Cu, func_08A6FA6C, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x08A6FA6Cu, convert_to_lower_case, Void, (Game &game, u32 out, u32 source)) {
     convert_case(game, out, source, 0x41u, 0x20u);
 }
 

@@ -69,7 +69,7 @@ using namespace st_08C548C4;
 
 // Constructor: vtable 0x08CDB174 at self, 0x08CDB088 at self + 8, self + 4 cleared, self + 8 built (0x08B6543C), then the
 // caller tail-calls 0x08B64654(self).
-GT_FUNCTION(0x08C55D88u, func_08C55D88, Void, (Game &game, Ptr<Object_08C55664> self)) {
+GT_FUNCTION(0x08C55D88u, destroy_and_delete_2, Void, (Game &game, Ptr<Object_08C55664> self)) {
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08C55D88u, func_08C55D88, Void, (Game &game, Ptr<Object_08C55664> 
 
 // Format-string scanner over [t1, t2): plain characters go to the stream of the {stream, failed} state at a1; each '%'
 // conversion (optionally modified by E or O) goes to virtual +8 of a0 with a2, fill_character and t0. Returns the state's stream.
-GT_FUNCTION(0x08C5BA40u, func_08C5BA40, DoubleWord, (Game &game, u32 out, Ptr<Object_08C5BA40_1> state, Ptr<Object_08C5BA40_2> source, u32 fill_character, u32 extra, Ptr<s8> cursor, u32 end)) {
+GT_FUNCTION(0x08C5BA40u, expand_format_string, DoubleWord, (Game &game, u32 out, Ptr<Object_08C5BA40_1> state, Ptr<Object_08C5BA40_2> source, u32 fill_character, u32 extra, Ptr<s8> cursor, u32 end)) {
     const u32 fill = static_cast<u32>(static_cast<s8>(fill_character));
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_8, 8u);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08C5BA40u, func_08C5BA40, DoubleWord, (Game &game, u32 out, Ptr<Ob
     put(game, frame.at(0x30u), fill);
     put8(game, frame.at(0x14u), failed);
     put(game, frame.at(0x10u), first_stream);
-    const u32 facet = func_08B64C80(game, address_of(source->f6C));
+    const u32 facet = get_entry_for_locale_id(game, address_of(source->f6C));
     while (cursor != end) {
         if (narrow_character_r427(game.rt, game.ctx, facet, *cursor) != '%') {
             if (u8_at(game, frame.at(0x14u)) == 0u) {

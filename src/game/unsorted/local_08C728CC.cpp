@@ -43,12 +43,12 @@ struct PaddingFrame {
 
 // Formats and writes text to a stream, padding it to the stream's width, then flushes unit-buffered output on exit.
 // Takes the stream and the optional text; returns the stream.
-GT_FUNCTION(0x08C728CCu, func_08C728CC, Word, (Game &game, Ptr<u32> stream, Ptr<u8> text)) {
+GT_FUNCTION(0x08C728CCu, insert_c_string, Word, (Game &game, Ptr<u32> stream, Ptr<u8> text)) {
     GT_FRAME(0x50u);
     const u32 sentry = frame.at(0u);
     PaddingFrame padding;
 
-    (void)func_08C70314(game, sentry, stream);
+    (void)construct_stream_sentry(game, sentry, stream);
     bool wrote = false;
     if (u8_at(game, sentry) != 0u && text != 0u) {
         const Ptr<Object_08B659B4> ios = ios_of(game, stream);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08C728CCu, func_08C728CC, Word, (Game &game, Ptr<u32> stream, Ptr<
                 ios->f75 = 1u;
             }
             const u32 fill_byte = static_cast<u32>(ios->f74);
-            (void)func_08C5F3E4(game, ios, fill_byte, buffer, text, width, count, 0u);
+            (void)write_padded_number(game, ios, fill_byte, buffer, text, width, count, 0u);
             text = buffer;
             count = width;
         }
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C728CCu, func_08C728CC, Word, (Game &game, Ptr<u32> stream, Ptr<
 
     // The sentry's destructor: unit-buffered streams flush unless an exception is in flight.
     const Ptr<u32> owner = word(game, sentry + 4u);
-    if ((Ptr<Object_08C728CC_given_v3>(ios_of(game, owner))->fC & 0x2000u) != 0u && func_08B62318(game) == 0u) {
+    if ((Ptr<Object_08C728CC_given_v3>(ios_of(game, owner))->fC & 0x2000u) != 0u && has_uncaught_exception(game) == 0u) {
         const Ptr<Object_08C728CC_ios> ios = ios_of(game, word(game, sentry + 4u));
         const u32 buf = ios->f78;
         if (buf != 0u) {

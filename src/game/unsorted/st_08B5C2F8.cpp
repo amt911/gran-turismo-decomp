@@ -39,7 +39,7 @@ GT_FUNCTION(0x08B5D1E0u, func_08B5D1E0, Word, (Game &game, Ptr<Object_08B5C450> 
 
 // Drops a reference on the word *self with 0x08B60804(*self, -1); when that answers 1 and the word is non-null, calls
 // 0x08B5CC1C and tail-calls 0x08B64654 with it.
-GT_FUNCTION(0x08B5D2BCu, func_08B5D2BC, Void, (Game &game, Ptr<Object_08B5D2BC> self)) {
+GT_FUNCTION(0x08B5D2BCu, release_reference_2, Void, (Game &game, Ptr<Object_08B5D2BC> self)) {
     const Ptr<Object_08B5CC1C> pointer = self->f0;
     {
         GT_FRAME(0x10u);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B5D2BCu, func_08B5D2BC, Void, (Game &game, Ptr<Object_08B5D2BC> 
 }
 
 // Calls 0x08B5D6B0(a0, a1, element) for every word of the zero-terminated list at element_list.
-GT_FUNCTION(0x08B5D72Cu, func_08B5D72C, Void, (Game &game, Ptr<Object_08B5D3DC> a0, Ptr<Object_08B5D6B0_1> a1, Ptr<Object_08B5D72C_2> element_list)) {
+GT_FUNCTION(0x08B5D72Cu, install_listed_facets, Void, (Game &game, Ptr<Object_08B5D3DC> a0, Ptr<Object_08B5D6B0_1> a1, Ptr<Object_08B5D72C_2> element_list)) {
     const Ptr<Object_08B5D3DC> self = a0;
     const Ptr<Object_08B5D6B0_1> value = a1;
     const Ptr<Object_08B5D72C_2> list = element_list;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B5D72Cu, func_08B5D72C, Void, (Game &game, Ptr<Object_08B5D3DC> 
     if (element == 0u) return;
     Ptr<u32> cursor = address_of(list->f4);
     do {
-        func_08B5D6B0(game, self, value, element);
+        install_facet_by_id(game, self, value, element);
         element = *cursor;
         ++cursor;
     } while (element != 0u);
@@ -71,19 +71,19 @@ GT_FUNCTION(0x08B5D72Cu, func_08B5D72C, Void, (Game &game, Ptr<Object_08B5D3DC> 
 // replaces the word at 0x08D6E120 with it; builds a smart pointer at sp+4 with 0x08B5C4B0, runs 0x08B79794(0) when
 // 0x08C73E84 finds it unequal to 0x08CB57CC, releases the pointed block, then platform::cpu_resume_intr and 0x08B5C14C close and
 // returns self.
-GT_FUNCTION(0x08B5DF40u, func_08B5DF40, Word, (Game &game, Ptr<Object_08B5C14C> value, Ptr<Object_08B5DF40_1> source)) {
+GT_FUNCTION(0x08B5DF40u, set_global_locale, Word, (Game &game, Ptr<Object_08B5C14C> value, Ptr<Object_08B5DF40_1> source)) {
     const Ptr<Object_08B5C14C> self = value;
     const Ptr<Object_08B5DF40_1> pointer = source;
     GT_FRAME(0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
-    func_08B5DE48(game);
+    run_once_initialization(game);
     g_08D6E134 = platform::cpu_suspend_intr(game);
     const u32 previous = g_08D6E120;
     func_08B6085C(game, pointer->f0, 1u);
     g_08D6E120 = pointer->f0;
-    func_08B5C4B0(game, frame.at(4u), pointer_cast<Object_08B5C4B0_1>(pointer));
-    if (func_08C73E84(game, frame.at(4u), &g_08CB57CC) != 0u) {
-        func_08B79794(game, 0u, word(game, frame.at(4u)));
+    build_name_value_string(game, frame.at(4u), pointer_cast<Object_08B5C4B0_1>(pointer));
+    if (compare_with_c_string_2(game, frame.at(4u), &g_08CB57CC) != 0u) {
+        set_name_if_known(game, 0u, word(game, frame.at(4u)));
     }
     const u32 object = word(game, frame.at(4u));
     if (object - 0xCu != &g_08D77498) {
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B5E0ECu, func_08B5E0EC, Void, (Game &game, Ptr<Object_08B5C450> 
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     self->f0 = 0u;
-    func_08B5DE48(game);
+    run_once_initialization(game);
     g_08D6E134 = platform::cpu_suspend_intr(game);
     func_08B6085C(game, g_08D6E120, 1u);
     const Ptr<Object_08B5CC1C> current = g_08D6E120;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B5E1DCu, func_08B5E1DC, Void, (Game &game, Ptr<Object_08B5E1DC> 
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     self->f0 = 0u;
-    func_08B5DE48(game);
+    run_once_initialization(game);
     g_08D6E134 = platform::cpu_suspend_intr(game);
     func_08B6085C(game, g_08D6E120, 1u);
     const u32 current = g_08D6E120;

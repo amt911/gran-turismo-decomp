@@ -81,11 +81,11 @@ GT_FUNCTION(0x08B01804u, func_08B01804, Word, (Game &game, Ptr<Object_08AFD994_1
 // (holder, a1, a2): runs 0x08B03B98(holder, a1) to get a record, 0x08B04A40(*holder, record, a2) on it; if bit 0x4000 of
 // record+0xE2 is set, walks the 240-byte-node chain starting at the item *(holder)+0x7C indexed by record+0xEA, calling
 // 0x08B03E1C(*holder, a1, node, a2) for nodes other than the record and stepping by 0x08C46D74's signed halfword index.
-GT_FUNCTION(0x08B04B40u, func_08B04B40, Word, (Game &game, Ptr<Object_08B04B40> holder, u32 first_arg, u32 second_arg)) {
+GT_FUNCTION(0x08B04B40u, visit_linked_element_nodes, Word, (Game &game, Ptr<Object_08B04B40> holder, u32 first_arg, u32 second_arg)) {
     GT_FRAME(0x50u);
     const u32 sp = frame.at(0u);
-    const Ptr<Object_08B047D0_1> record = func_08B03B98(game, pointer_cast<Object_08B03B98>(holder), first_arg);
-    func_08B04A40(game, holder->f0, record, second_arg);
+    const Ptr<Object_08B047D0_1> record = get_element_2(game, pointer_cast<Object_08B03B98>(holder), first_arg);
+    visit_element_nodes(game, holder->f0, record, second_arg);
     if ((record->fE2 & 0x4000u) == 0u) {
         return 0u;
     }
@@ -111,10 +111,10 @@ GT_FUNCTION(0x08B04B40u, func_08B04B40, Word, (Game &game, Ptr<Object_08B04B40> 
     for (;;) {
         const Ptr<Object_08B03CE4_2> current = word(game, sp + 0x28u);
         if (current == 0u) return current;
-        if (current != record) func_08B03E1C(game, holder->f0, first_arg, current, second_arg);
+        if (current != record) visit_nodes_matching_key(game, holder->f0, first_arg, current, second_arg);
         const Ptr<Object_08AFD524> element = word(game, sp + 0x28u);
         put(game, sp + 0x2Cu, element);
-        const s32 step = static_cast<s16>(func_08C46D74(game, element, sp + 0x20u, record));
+        const s32 step = static_cast<s16>(forward_variadic_call(game, element, sp + 0x20u, record));
         u32 next = 0u;
         if (step >= 0) next = word(game, word(game, sp + 0x24u)) + static_cast<u32>(step) * 240u;
         put(game, sp + 0x28u, next);

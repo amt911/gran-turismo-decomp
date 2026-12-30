@@ -36,24 +36,24 @@ s32 trunc_w_s(float value) {
 } // namespace
 
 // Passes the flag and the value on to the object's inner object, if there is one.
-GT_FUNCTION(0x08905E90u, func_08905E90, Void, (Game &game, Ptr<Object_08905E90> self, u32 flag, float value)) {
+GT_FUNCTION(0x08905E90u, advance_inner_entries, Void, (Game &game, Ptr<Object_08905E90> self, u32 flag, float value)) {
     const Ptr<Object_08AF7A70> inner = inner_object(game, self);
-    if (inner != 0u) func_08AF7A70(game, inner, flag, value);
+    if (inner != 0u) advance_entries_by_kind(game, inner, flag, value);
 }
 
-GT_FUNCTION(0x08905F30u, func_08905F30, Void, (Game &game, Ptr<Object_08905E90> self, u32 value)) {
+GT_FUNCTION(0x08905F30u, visit_inner_entries, Void, (Game &game, Ptr<Object_08905E90> self, u32 value)) {
     const Ptr<Object_08AF70C4> inner = inner_object(game, self);
-    if (inner != 0u) func_08AF70C4(game, inner, value);
+    if (inner != 0u) visit_entries_of_kind(game, inner, value);
 }
 
-GT_FUNCTION(0x08905FB4u, func_08905FB4, Void, (Game &game, Ptr<Object_08905E90> self, u32 value)) {
+GT_FUNCTION(0x08905FB4u, reset_inner_records, Void, (Game &game, Ptr<Object_08905E90> self, u32 value)) {
     const Ptr<Object_0890153C> inner = inner_object(game, self);
-    if (inner != 0u) func_08AF7030(game, inner, value);
+    if (inner != 0u) reset_records_by_kind(game, inner, value);
 }
 
-GT_FUNCTION(0x089060A4u, func_089060A4, Void, (Game &game, Ptr<Object_08905E90> self)) {
+GT_FUNCTION(0x089060A4u, apply_inner_keyframes, Void, (Game &game, Ptr<Object_08905E90> self)) {
     const Ptr<Object_0890153C> inner = inner_object(game, self);
-    if (inner != 0u) func_08AF7214(game, inner);
+    if (inner != 0u) apply_blended_keyframes(game, inner);
 }
 
 GT_FUNCTION(0x08A2DF3Cu, MPDINetwork_stopAdHocMatching, Word, (Game &game)) {
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A2DF60u, MPDINetwork_openAdHocMatchingEntry, Word, (Game &game))
         GT_FRAME(0x10u);
         object = global_object(game);
     }
-    return func_08B2FE7C(game, object);
+    return reset_key_if_active(game, object);
 }
 
 GT_FUNCTION(0x08A2DF84u, MPDINetwork_closeAdHocMatchingEntry, Word, (Game &game)) {
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A2DF84u, MPDINetwork_closeAdHocMatchingEntry, Word, (Game &game)
         GT_FRAME(0x10u);
         object = global_object(game);
     }
-    return func_08B30F84(game, object);
+    return send_current_time(game, object);
 }
 
 GT_FUNCTION(0x08A2DFA8u, MPDINetwork_resetAdHocMatchingKey, Word, (Game &game)) {
@@ -89,11 +89,11 @@ GT_FUNCTION(0x08A2DFA8u, MPDINetwork_resetAdHocMatchingKey, Word, (Game &game)) 
         GT_FRAME(0x10u);
         object = global_object(game);
     }
-    return func_08B2F44C(game, object);
+    return reset_matching_key(game, object);
 }
 
 // `time` times the object's factor times `weight`, as a truncated integer
-GT_FUNCTION(0x08AE4120u, func_08AE4120, Word, (Game &game, Ptr<Object_08AE3678> self, u32 time, float weight)) {
+GT_FUNCTION(0x08AE4120u, scale_time_by_factor, Word, (Game &game, Ptr<Object_08AE3678> self, u32 time, float weight)) {
     const float factor = self->f50;
     const float scaled = hot::psp_mul(hot::psp_mul(static_cast<float>(static_cast<s32>(time)), factor), weight);
     return static_cast<u32>(trunc_w_s(scaled));

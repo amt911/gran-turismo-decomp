@@ -17,42 +17,42 @@ namespace gt::game {
 using namespace structured;
 
 // Decrements the count at object+4 (object is a1) and releases the object via 0x08B64654 when it hits -1.
-GT_FUNCTION(0x08B9B510u, func_08B9B510, Void, (Game &game, u32, Ptr<Object_08B9B510_1> object)) {
+GT_FUNCTION(0x08B9B510u, Class_08CC0028_release_reference, Void, (Game &game, u32, Ptr<Object_08B9B510_1> object)) {
     const u32 count = object->f4 - 1u;
     object->f4 = count;
     if (count == 0xFFFFFFFFu) operator_delete(game, object);
 }
 
 // Decrements the count at object+0xC (object is a1) and releases the object via 0x08B64654 when it hits -1.
-GT_FUNCTION(0x08B9B56Cu, func_08B9B56C, Void, (Game &game, u32, Ptr<Object_08B9B56C_1> object)) {
+GT_FUNCTION(0x08B9B56Cu, Class_08CC0D08_release_reference, Void, (Game &game, u32, Ptr<Object_08B9B56C_1> object)) {
     const u32 count = object->fC - 1u;
     object->fC = count;
     if (count == 0xFFFFFFFFu) operator_delete(game, object);
 }
 
 // Decrements the count at object+4 (object is a1) and releases the object via 0x08B64654 when it hits -1.
-GT_FUNCTION(0x08B9B624u, func_08B9B624, Void, (Game &game, u32, Ptr<Object_08B9B624_1> object)) {
+GT_FUNCTION(0x08B9B624u, Class_08CC0E88_release_reference, Void, (Game &game, u32, Ptr<Object_08B9B624_1> object)) {
     const u32 count = object->f4 - 1u;
     object->f4 = count;
     if (count == 0xFFFFFFFFu) operator_delete(game, object);
 }
 
 // Decrements the count at object+4 (object is a1) and releases the object via 0x08B64654 when it hits -1.
-GT_FUNCTION(0x08B9B668u, func_08B9B668, Void, (Game &game, u32, Ptr<Object_08B9B668_1> object)) {
+GT_FUNCTION(0x08B9B668u, Class_08CC0290_release_reference, Void, (Game &game, u32, Ptr<Object_08B9B668_1> object)) {
     const u32 count = object->f4 - 1u;
     object->f4 = count;
     if (count == 0xFFFFFFFFu) operator_delete(game, object);
 }
 
 // Decrements the count at object+4 (object is a1) and releases the object via 0x08B64654 when it hits -1.
-GT_FUNCTION(0x08B9B6ACu, func_08B9B6AC, Void, (Game &game, u32, Ptr<Object_08B9B6AC_1> object)) {
+GT_FUNCTION(0x08B9B6ACu, Class_08CBFFE0_release_reference, Void, (Game &game, u32, Ptr<Object_08B9B6AC_1> object)) {
     const u32 count = object->f4 - 1u;
     object->f4 = count;
     if (count == 0xFFFFFFFFu) operator_delete(game, object);
 }
 
 // Clears the 9-byte slot at self, then calls 0x08B9D7E0(self, base + object[0xC] + index * 0x74, 0); returns self.
-GT_FUNCTION(0x08B9D834u, func_08B9D834, Word, (Game &game, Ptr<Object_08B9B1D4> self, Ptr<Object_08B9D834_1> object, u32 base, u32 index, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08B9D834u, Class_08CC0B80_construct, Word, (Game &game, Ptr<Object_08B9B1D4> self, Ptr<Object_08B9D834_1> object, u32 base, u32 index, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     const u32 element = base + object->fC + index * 0x74u;
     self->f0 = 0u;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08B9D834u, func_08B9D834, Word, (Game &game, Ptr<Object_08B9B1D4> 
 }
 
 // Allocates 0x400 bytes via 0x08B62344, stores vtable 0x08CBFF58, copies 0x3F4 bytes from source+4; returns the object.
-GT_FUNCTION(0x08B9EAA8u, func_08B9EAA8, Word, (Game &game, Ptr<Object_08B9C770> source)) {
+GT_FUNCTION(0x08B9EAA8u, Class_08CBFF58_clone_object, Word, (Game &game, Ptr<Object_08B9C770> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C770> object = static_cast<u32>(operator_new(game, 0x400u));
     object->f0 = pointer_cast<Object_08B9C078_table>(methods_08CBFF58);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08B9EAA8u, func_08B9EAA8, Word, (Game &game, Ptr<Object_08B9C770> 
 }
 
 // Allocates 0x3F0 bytes via 0x08B62344, stores vtable 0x08CC0200, copies 0x3E0 bytes from source+4; returns the object.
-GT_FUNCTION(0x08B9EB88u, func_08B9EB88, Word, (Game &game, Ptr<Object_08B9CA00> source)) {
+GT_FUNCTION(0x08B9EB88u, Class_08CC0200_clone_object, Word, (Game &game, Ptr<Object_08B9CA00> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9CA00> object = static_cast<u32>(operator_new(game, 0x3F0u));
     object->f0 = methods_08CC0200;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08B9EB88u, func_08B9EB88, Word, (Game &game, Ptr<Object_08B9CA00> 
 }
 
 // Allocates 0x78 bytes via 0x08B62344, stores vtable 0x08CC07F8, copies 0x70 bytes from source+4 plus the next word; returns the block.
-GT_FUNCTION(0x08B9ECB4u, func_08B9ECB4, Word, (Game &game, Ptr<Object_08B9C450> source)) {
+GT_FUNCTION(0x08B9ECB4u, Class_08CC07F8_clone_object, Word, (Game &game, Ptr<Object_08B9C450> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C450> block = static_cast<u32>(operator_new(game, 0x78u));
     block->f0 = pointer_cast<Object_08B9F1E4_table>(methods_08CC07F8);
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08B9ECB4u, func_08B9ECB4, Word, (Game &game, Ptr<Object_08B9C450> 
 }
 
 // Destroys the object in a1 if non-null: calls 0x08880980(object), then frees it via 0x08B64654.
-GT_FUNCTION(0x08BA458Cu, func_08BA458C, Void, (Game &game, Ptr<Object_08BA458C>, Ptr<Object_08880468> object)) {
+GT_FUNCTION(0x08BA458Cu, Class_08CC1100_delete_object, Void, (Game &game, Ptr<Object_08BA458C>, Ptr<Object_08880468> object)) {
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08BA4830u, func_08BA4830, Word, (Game &game, u32 self, Ptr<Object_
 }
 
 // Destroys the object in a1 if non-null: calls 0x08880BAC(object), then frees it via 0x08B64654.
-GT_FUNCTION(0x08BA50F0u, func_08BA50F0, Void, (Game &game, Ptr<u32>, Ptr<Object_08880874> object)) {
+GT_FUNCTION(0x08BA50F0u, Class_08CC1378_destroy_and_delete_object, Void, (Game &game, Ptr<u32>, Ptr<Object_08880874> object)) {
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);

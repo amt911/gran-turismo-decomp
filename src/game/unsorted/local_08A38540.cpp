@@ -27,7 +27,7 @@ void sas_effect_setter(Game &game, u32 setter, u32 first, u32 second) {
 
 // The number held by the script value at `source`, read through a temporary holder at `slot`.
 u32 member_number(Game &game, u32 slot, u32 source) {
-    func_08A85940(game, slot, source);
+    convert_to_integer_2(game, slot, source);
     const u32 object = word(game, slot);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 number = func_08A855E8(game, object);
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A38540u, MRandom_getMTInt, Word, (Game &game, u32 result_slot, u
         // Called by address: the a1 that the draw leaves is passed on.
         const GuestResult draw = call_address(game, 0x08B1EEF0u, {self + 0x14u});
         high_word_before(game, 0u);
-        func_08A83160(game, &local_4, draw.a1, draw.v0, 0u);
+        new_long_holder_from_words(game, &local_4, draw.a1, draw.v0, 0u);
         if (result_slot != address_of(local_4)) gt_core_holder_reset(game, result_slot, local_4);
         gt_core_holder_destroy(game, &local_4);
         return gt_core_holder_destroy(game, &local_0);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A38540u, MRandom_getMTInt, Word, (Game &game, u32 result_slot, u
     mRandom_holder_from(game, &local_8, holder);  // the cast of self
     const Ptr<Object_08A38540_self> self = local_8;
     if (self == 0u) gt_core_null_object_check(game);
-    const float mixed = func_08B1EFBC(game, address_of(self->f14), static_cast<float>(low), static_cast<float>(high));
+    const float mixed = get_random_float_in_range_2(game, address_of(self->f14), static_cast<float>(low), static_cast<float>(high));
     const u32 whole = truncated_word(mixed);
     float_before(game, float_of(whole));
     adhoc_new_integer_object(game, address_of(local_C), whole);
@@ -74,17 +74,17 @@ GT_FUNCTION(0x08A38540u, MRandom_getMTInt, Word, (Game &game, u32 result_slot, u
 }
 
 // __sceSasRevVON(core, first, second) behind the guard.
-GT_FUNCTION(0x08B8443Cu, func_08B8443C, Void, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x08B8443Cu, set_reverb_switches, Void, (Game &game, u32 first, u32 second)) {
     sas_effect_setter(game, platform::stub::sas_rev_von, first, second);
 }
 
 // __sceSasRevEVOL(core, first, second) behind the guard.
-GT_FUNCTION(0x08B844D0u, func_08B844D0, Void, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x08B844D0u, set_reverb_volume, Void, (Game &game, u32 first, u32 second)) {
     sas_effect_setter(game, platform::stub::sas_rev_evol, first, second);
 }
 
 // __sceSasRevParam(core, first, second) behind the guard.
-GT_FUNCTION(0x08B845E8u, func_08B845E8, Void, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x08B845E8u, set_reverb_params, Void, (Game &game, u32 first, u32 second)) {
     sas_effect_setter(game, platform::stub::sas_rev_param, first, second);
 }
 

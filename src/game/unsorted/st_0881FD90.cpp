@@ -25,7 +25,7 @@ using namespace structured;
 
 // With a1 > 0 (signed), calls the vtable slot +0x3C of the object at *a2 (null check 0x08A5BB7C first) and passes its result
 // as a0 to a tail call of 0x0881FAF8; with a1 <= 0 it returns at once (v0 untouched).
-GT_FUNCTION(0x0881FD90u, func_0881FD90, Void, (Game &game, u32, s32 count, Ptr<Object_0881FD90_2> slot)) {
+GT_FUNCTION(0x0881FD90u, allocate_entries_from_argument, Void, (Game &game, u32, s32 count, Ptr<Object_0881FD90_2> slot)) {
     u32 answer = 0u;
     {
         GT_FRAME(0x10u);
@@ -35,7 +35,7 @@ GT_FUNCTION(0x0881FD90u, func_0881FD90, Void, (Game &game, u32, s32 count, Ptr<O
         const u32 result = call_virtual(game, object, 0x3Cu, {object}).v0;
         answer = result;
     }
-    func_0881FAF8(game, answer);
+    allocate_entry_array(game, answer);
 }
 
 // Advances the cursor at object+0x18 by 8: when that is not the slot at a1, resets the cursor from the slot's word
@@ -104,12 +104,12 @@ GT_FUNCTION(0x0882B5ACu, MOrganizer_replaceNextGridWithSort, Void, (Game &game, 
     const u32 target = pair->f4;
     if (target == 0u) gt_core_null_object_check(game);
     call_virtual(game, target, 0x3Cu, {target});
-    func_0885F844(game, item, second);
+    sort_next_grid(game, item, second);
 }
 
 // Sets the object's vtable to 0x08CBBBC0 and clears +0x14; if the entry at +0x1C is set, calls its vtable slot 0 with
 // (entry, word(object+0x18)) and clears both words; then tail-calls 0x08A2A4B0(object).
-GT_FUNCTION(0x0882C16Cu, func_0882C16C, Word, (Game &game, Ptr<mOrganizer> object)) {
+GT_FUNCTION(0x0882C16Cu, mOrganizer_destroy_2, Word, (Game &game, Ptr<mOrganizer> object)) {
     {
         GT_FRAME(0x10u);
         object->f0 = methods_08CBBBC0;
@@ -154,12 +154,12 @@ GT_FUNCTION(0x088354ACu, mRaceFadeActor_holder_from_2, Void, (Game &game, u32 ou
 // 0x08CF6ED8), float +0x84 = 4.0, bytes +0x80 and +0x81 = 0.
 GT_FUNCTION(0x08835550u, mRaceFadeActor_construct, Void, (Game &game, Ptr<mRaceFadeActor> object)) {
     GT_FRAME(0x10u);
-    func_08A0FDD8(game, pointer_cast<mActor>(object));
+    mActor_construct(game, pointer_cast<mActor>(object));
     object->f0 = methods_08CBDDE8;
     object->f38 = methods_08CBDFB4;
     object->f78 = 0u;
     func_08829680(game, address_of(object->f7C), &g_08CF6ED8);
-    object->f84 = 4.0f;
+    object->speed = 4.0f;
     put8(game, object + 0x80u, 0u);
     put8(game, object + 0x81u, 0u);
 }

@@ -15,16 +15,16 @@ namespace gt::game {
 using namespace structured;
 
 // Calls 0x08890288(a0+8, word at a0, word at a0+4) inside a 0x10-byte frame and returns its result.
-GT_FUNCTION(0x088910C0u, func_088910C0, Word, (Game &game, Ptr<Object_088910C0> self)) {
+GT_FUNCTION(0x088910C0u, attach_replay_buffer_2, Word, (Game &game, Ptr<Object_088910C0> self)) {
     const u32 low = self->f0;
     const u32 high = self->f4;
     GT_FRAME(0x10u);
-    return func_08890288(game, address_of(self->f8), low, high);
+    return attach_replay_buffer(game, address_of(self->f8), low, high);
 }
 
 // When 0x08891568 accepts (a0, flag_word), configures the sub-object at (*a0)+0x14: 0x08891D60(sub, 1),
 // 0x08891D28(sub, flag_word & 0xFF), then tail-calls 0x08891984(sub) after closing the frame.
-GT_FUNCTION(0x08891E08u, func_08891E08, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 flag_word)) {
+GT_FUNCTION(0x08891E08u, prepare_replay_entry_with_flag, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 flag_word)) {
     u32 result = 0u;
     Ptr<Object_08891014> answer = 0u;
     const u32 flag = flag_word & 0xFFu;
@@ -32,11 +32,11 @@ GT_FUNCTION(0x08891E08u, func_08891E08, Word, (Game &game, Ptr<Object_08865F04_2
         GT_FRAME(0x10u);
         if ((result = func_08891568(game, self)) == 0u) return result;
         const Ptr<Object_088910E4> object = self->f0;
-        func_08891D60(game, address_of(object->f14), 1u);
-        func_08891D28(game, address_of(self->f0->f14), flag);
+        flush_pending_replay_stream(game, address_of(object->f14), 1u);
+        dispatch_on_mode_flag(game, address_of(self->f0->f14), flag);
         answer = address_of(self->f0->f14);
     }
-    return func_08891984(game, answer);
+    return prepare_current_replay_entry(game, answer);
 }
 
 // Destructor: stores vtable 0x08CC20A8, releases the objects at +0x38 and +0x30 through their slot +4 and clears both slots,

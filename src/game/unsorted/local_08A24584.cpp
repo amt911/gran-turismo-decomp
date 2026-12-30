@@ -50,7 +50,7 @@ void push_record_node(Game &game, u32 owner, u32 item_slot) {
     const u32 vector = owner + 0x14u;
     u32 finish = word(game, vector + 4u);
     if (finish == word(game, vector + 8u)) {
-        func_08B8A03C(game, vector, word(game, owner + 0x18u), item_slot);
+        insert_into_holder_vector(game, vector, word(game, owner + 0x18u), item_slot);
     } else {
         if (finish != 0u) {
             Holder_copy_3(game, finish, item_slot);
@@ -65,7 +65,7 @@ void push_record_node(Game &game, u32 owner, u32 item_slot) {
 
 // Serializes two record arrays (count at +0xC, pointer at +0x10 of each 8-byte-apart header from `table`) into the object held at `self`.
 // Each 16-byte record becomes a node with four halfword fields and one word field.
-GT_FUNCTION(0x08A24584u, func_08A24584, Void, (Game &game, u32 self, u32 table)) {
+GT_FUNCTION(0x08A24584u, serialize_record_arrays, Void, (Game &game, u32 self, u32 table)) {
     Frame frame(game, 0x90u);
     const u32 inner = frame.at(0x4Cu);
     const u32 outer = frame.at(0x48u);

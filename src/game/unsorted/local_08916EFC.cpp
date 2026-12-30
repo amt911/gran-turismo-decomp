@@ -38,7 +38,7 @@ u32 dispatch_by_kind(Game &game, u32 kind, u32 p, u32 q, s32 (*transfer)(Game &,
 
 // After func_08916A3C(self), every (key, value) of every group of the list (virtuals +0x8 count, +0xC item; a group's
 // +0xC key / +0x10 value) updates its cached node; the dirty flag +0x18 collects the nodes' +0x15.
-GT_FUNCTION(0x08916EFCu, func_08916EFC, Word, (Game &game, Ptr<Object_08916A3C> self, u32 source, Ptr<Object_08867D0C_1> flag, Ptr<Object_08867DE8_2> list)) {
+GT_FUNCTION(0x08916EFCu, update_cached_nodes, Word, (Game &game, Ptr<Object_08916A3C> self, u32 source, Ptr<Object_08867D0C_1> flag, Ptr<Object_08867DE8_2> list)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -61,9 +61,9 @@ GT_FUNCTION(0x08916EFCu, func_08916EFC, Word, (Game &game, Ptr<Object_08916A3C> 
                 const Ptr<Object_08916AC0_1> key = call_virtual(game, group, 0xCu, {group, index}).v0;
                 const Ptr<Object_08916D48_4> value = call_virtual(game, group, 0x10u, {group, index}).v0;
                 ++index;
-                const Ptr<Object_08916AC0> node = func_08916C58(game, self, key);
+                const Ptr<Object_08916AC0> node = find_or_refill_cache_node(game, self, key);
                 if (node != 0u) {
-                    func_08916D48(game, node, local_4, local_8, key, value, self->f19);
+                    update_helper_from_provider(game, node, local_4, local_8, key, value, self->f19);
                     const u32 node_dirty = node->f15;
                     self->f18 = (self->f18 | node_dirty) != 0u ? 1u : 0u;
                 }
@@ -74,14 +74,14 @@ GT_FUNCTION(0x08916EFCu, func_08916EFC, Word, (Game &game, Ptr<Object_08916A3C> 
     return local_0;
 }
 
-// Unless the byte +0x1FCF is set: +0x1FB8 = item, func_08927148(self, item), the virtual +0x18 of the object +0x1FA4
+// Unless the byte +0x1FCF is set: +0x1FB8 = item, set_current_entry(self, item), the virtual +0x18 of the object +0x1FA4
 // with argument, and the byte +0x1FC5 = 1.
-GT_FUNCTION(0x08927550u, func_08927550, Word, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08927148_1> item, u32 argument)) {
+GT_FUNCTION(0x08927550u, select_item_unless_locked, Word, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08927148_1> item, u32 argument)) {
     const u32 blocked = self->f1FCF;
     if (blocked != 0u) return blocked;
     GT_FRAME(0x10u);
     self->f1FB8 = item;
-    func_08927148(game, self, item);
+    set_current_entry(game, self, item);
     const Ptr<Object_0891FC34_3> object = self->f1FA4;
     const u32 answer = call_virtual(game, object, 0x18u, {object, argument}).v0;
     self->f1FC5 = 1u;
@@ -90,13 +90,13 @@ GT_FUNCTION(0x08927550u, func_08927550, Word, (Game &game, Ptr<Object_0891FC34_3
 
 // With flag 0x10000 (+0xE0) and a visible, active item: mode 1 hands it to self's virtual +0x210 when flag 0x8000 is
 // set; mode 2 draws it through its own virtuals and self's, the set chosen by flag 0x2000.
-GT_FUNCTION(0x089699D8u, func_089699D8, Word, (Game &game, Ptr<Object_089699D8> self, Ptr<Object_08809BB0_1> item)) {
+GT_FUNCTION(0x089699D8u, mWidget_draw_item, Word, (Game &game, Ptr<Object_089699D8> self, Ptr<Object_08809BB0_1> item)) {
     u32 mode = 0u;
     {
         GT_FRAME(0x10u);
         if ((self->fE0 & 0x10000u) == 0u) return 0u;
         if (item->f120 == 0u) return 0u;
-        if (func_089AD60C(game, item) == 0u) return 0u;
+        if (is_visible_in_clip(game, item) == 0u) return 0u;
         const GuestResult opacity = call_address(game, 0x089A8BF4u, {item});
         if (opacity.f0 <= 0.0f) return opacity.v0;
         mode = func_089A91CC(game, item);
@@ -128,13 +128,13 @@ GT_FUNCTION(0x08B0C5C0u, func_08B0C5C0, DoubleWord, (Game &game, Ptr<Object_08AC
 }
 
 // Dispatches on kind to one source, then hands the result with p and q to 08C7A830; -9 when the result is negative.
-GT_FUNCTION(0x08B7780Cu, func_08B7780C, Word, (Game &game, u32 kind, u32 p, u32 q)) {
+GT_FUNCTION(0x08B7780Cu, read_file_2, Word, (Game &game, u32 kind, u32 p, u32 q)) {
     GT_FRAME(0x10u);
     return dispatch_by_kind(game, kind, p, q, platform::read);
 }
 
 // As 08B7780C, with 08C7A818 as the final callee.
-GT_FUNCTION(0x08B778B0u, func_08B778B0, Word, (Game &game, u32 kind, u32 p, u32 q)) {
+GT_FUNCTION(0x08B778B0u, write_file_2, Word, (Game &game, u32 kind, u32 p, u32 q)) {
     GT_FRAME(0x10u);
     return dispatch_by_kind(game, kind, p, q, platform::write);
 }

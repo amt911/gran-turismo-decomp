@@ -15,9 +15,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// Initializes a table of 0xA8-byte entries and four slots through func_0888A9B8, passing the caller's fourth argument on;
+// Initializes a table of 0xA8-byte entries and four slots through initialize_entry, passing the caller's fourth argument on;
 // returns the last call's result.
-GT_FUNCTION(0x0888AB4Cu, func_0888AB4C, Word, (Game &game, Ptr<Object_0888A9B8> object, u32 value)) {
+GT_FUNCTION(0x0888AB4Cu, initialize_entry_table_2, Word, (Game &game, Ptr<Object_0888A9B8> object, u32 value)) {
     const u32 fourth = later_argument(game, 3u);
     GT_FRAME(0x20u);
     const SavedAndReloaded saved(game, frame, {{16u, 0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu},
@@ -30,7 +30,7 @@ GT_FUNCTION(0x0888AB4Cu, func_0888AB4C, Word, (Game &game, Ptr<Object_0888A9B8> 
     object->fD70 = 0u;
     u32 result = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
-        result = func_0888A9B8(game, object, i, table_08C89A84, fourth, 0u, 0u, 1u);
+        result = initialize_entry(game, object, i, table_08C89A84, fourth, 0u, 0u, 1u);
         object->f1C2A[i] = 0u;
         object->f1558[i] = 0xFFFFu;
         object->f1C20[i] = 0u;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x0888AB4Cu, func_0888AB4C, Word, (Game &game, Ptr<Object_0888A9B8> 
 }
 
 // Rotates the object's text forms against text; returns 0 when a form matches or the forms run out.
-GT_FUNCTION(0x08B51F7Cu, func_08B51F7C, Word, (Game &game, Ptr<Object_08B51EE8> object, Ptr<u8> text)) {
+GT_FUNCTION(0x08B51F7Cu, skip_until_text_found, Word, (Game &game, Ptr<Object_08B51EE8> object, Ptr<u8> text)) {
     VariableFrame frame(game, 0x40u);
     const Frame slots(game, 0u);
     const SavedAndReloaded saved(game, slots, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu},
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B51F7Cu, func_08B51F7C, Word, (Game &game, Ptr<Object_08B51EE8> 
     rotated[length] = 0u;
     u32 round = 0u;
     for (;;) {
-        const Ptr<Object_08B51F7C_form> form = func_08B51F38(game, object);
+        const Ptr<Object_08B51F7C_form> form = read_next_or_mark_end(game, object);
         if (form == 0u) return 0u;
         const Ptr<Object_08B51F7C_offset> offset = static_cast<u32>(remainder(signed_of(round), signed_of(length)));
         u8 fill = 0u;
@@ -66,13 +66,13 @@ GT_FUNCTION(0x08B51F7Cu, func_08B51F7C, Word, (Game &game, Ptr<Object_08B51EE8> 
         const u32 tail = length - offset - 1u;
         (void)libc_strncpy(game, candidate, rotated + offset + 1u, tail);
         (void)libc_strncpy(game, address_of(candidate[tail]), rotated, offset + 1u);
-        if (func_08B7C6BC(game, text, candidate, length) == 0u) return 1u;
+        if (compare_string_prefix(game, text, candidate, length) == 0u) return 1u;
     }
 }
 
 // Copies differing non-zero words between scene and holder with sizes from 0x08D72BB4; returns 0 if scene+0x74 is set, else
 // holder's +0x74 word minus scene's +0x4CC word plus holder's +0x4E4 word.
-GT_FUNCTION(0x08B73D9Cu, func_08B73D9C, Word, (Game &game, Ptr<Object_08B73D9C> scene, Ptr<Object_08B73D9C_1> holder)) {
+GT_FUNCTION(0x08B73D9Cu, install_unwind_context, Word, (Game &game, Ptr<Object_08B73D9C> scene, Ptr<Object_08B73D9C_1> holder)) {
     const Ptr<u32> arg2 = later_argument(game, 2u);
     const u32 arg3 = later_argument(game, 3u);
     alignas(VisibleRegisters) unsigned char visible_storage[sizeof(VisibleRegisters)];
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08B73D9Cu, func_08B73D9C, Word, (Game &game, Ptr<Object_08B73D9C> 
     if (holder->f74 == 0u) {
         if (g_08D72BD1 != 4u) {
             (void)func_08B77B04(game);
-            const u32 result = func_08B73ED0(game, scene, holder, arg2, arg3);
+            const u32 result = evaluate_bytecode(game, scene, holder, arg2, arg3);
             put(game, frame.at(0x2Cu), 0x08B73ED0u);
             return result;
         }
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08B73D9Cu, func_08B73D9C, Word, (Game &game, Ptr<Object_08B73D9C> 
     }
     if (g_08D72BD1 != 4u) {
         (void)func_08B77B04(game);
-        const u32 result = func_08B73ED0(game, scene, holder, arg2, arg3);
+        const u32 result = evaluate_bytecode(game, scene, holder, arg2, arg3);
         put(game, frame.at(0x2Cu), 0x08B73ED0u);
         return result;
     }

@@ -38,7 +38,7 @@ u32 attribute_accessor_byte(Game &game, u32 text, u32 source, u32 count, u32 hol
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
     gt_core_holder_destroy(game, &handle);
-    const u32 object = func_088A65E8(game, container);
+    const u32 object = get_selected_parameter_block(game, container);
     const u32 value = u8_at(game, object + field);
     adhoc_new_integer_object(game, address_of(local_0), value);
     const u32 temporary = local_0;

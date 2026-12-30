@@ -82,7 +82,7 @@ using namespace st_088B3DE8;
 // owner->step (+0x12) advances modulo 3 (and +0x13 is set to 1); only when it was 0: rebuild the owner's buffer (+0, size +4)
 // through 0x08BB16EC, clear its bitmap at +8, zero +0x10, call sink's virtual +8 with (sink, owner), then scan the bitmap
 // bits: mark runs, count set bits, and return 1 (fewer than 2 set) or the array address of the first set bit.
-GT_FUNCTION(0x088B3DE8u, func_088B3DE8, Void, (Game &game, Ptr<Object_088B3D38> owner, Ptr<Object_088B16E0> sink)) {
+GT_FUNCTION(0x088B3DE8u, refresh_every_third_call, Void, (Game &game, Ptr<Object_088B3D38> owner, Ptr<Object_088B16E0> sink)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08BB16EC_2, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
@@ -97,7 +97,7 @@ GT_FUNCTION(0x088B3DE8u, func_088B3DE8, Void, (Game &game, Ptr<Object_088B3D38> 
 
     const u32 size = owner->f4;
     local_0.f0 = 0xFFFFFFFFu;
-    func_08BB16EC(game, pointer_cast<u8>(owner->f0), owner->f0 + size, &local_0);
+    fill_bytes_2(game, pointer_cast<u8>(owner->f0), owner->f0 + size, &local_0);
     const u32 bytes = ((owner->f8.f4 + 0x1Fu) >> 5) * 4u;
     gt_libc_memset(game, owner->f8.f0, 0u, bytes);
     owner->f10 = 0u;
@@ -157,16 +157,16 @@ GT_FUNCTION(0x088B3DE8u, func_088B3DE8, Void, (Game &game, Ptr<Object_088B3D38> 
 // Updates the state record at word(object+0x24) from f12: not in state 6 it first runs 0x088BCA5C and 0x088BC000(object, f12)
 // and clears +0x28; then 0x088BC9A8(object+4) decides: a hit with +0x6F clear sets bit 3 of +0x2 and clears +0x2C;
 // otherwise another state sets +0x2C = 0.5, and state 6 fades +0x28/+0x2C towards 0x088BCB80 with the +0x52 countdown.
-GT_FUNCTION(0x088BD0C4u, func_088BD0C4, Void, (Game &game, Ptr<Object_088BBA00_1> object, float value)) {
+GT_FUNCTION(0x088BD0C4u, update_record_fade_levels, Void, (Game &game, Ptr<Object_088BBA00_1> object, float value)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088BC9A8> inner = address_of(object->f4);
     const Ptr<Object_088BB57C> state = object->f24;
     if (state->fA5 != 6u) {
-        func_088BCA5C(game, object);
-        func_088BC000(game, object, value);
+        reset_record_state(game, object);
+        approach_target_value(game, object, value);
         state->f28 = 0.0f;
     }
-    const u32 hit = func_088BC9A8(game, inner);
+    const u32 hit = are_vector_magnitudes_small(game, inner);
     if (hit != 0u && state->f6F == 0u) {
         const u32 bits = state->f2 | 0x8u;
         state->f2C = 0.0f;
@@ -184,7 +184,7 @@ GT_FUNCTION(0x088BD0C4u, func_088BD0C4, Void, (Game &game, Ptr<Object_088BBA00_1
           // the countdown just read
     } else {
         const float fade_source = inner->f4->f6C4 - float_of(0x3E8E38E4u);
-        lower = func_088BCB80(game, inner, 0u, fade_source);
+        lower = compute_distance_fade(game, inner, 0u, fade_source);
         const u32 remaining = state->f52;
         rise = 0.0f;
         if (remaining < 0x1Eu) {

@@ -50,7 +50,7 @@ void path_property(Game &game, u32 self, u32 visitor, u32 setter) {
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     visit_string(game, address_of(local_8), frame.at(0xCu), visitor);
-    func_089ECF44(game, address_of(local_4), visitor, &local_8);
+    copy_string_2(game, address_of(local_4), visitor, &local_8);
     call_address(game, setter, {self, address_of(local_4)});
     release_string(game, local_4);
     release_string(game, local_8);
@@ -64,32 +64,32 @@ void path_to_setter(Game &game, u32 self, u32 visitor, u32 setter) {
 } // namespace
 
 // Builds a path property for `self` via `visitor` and passes it to func_089F30A0.
-GT_FUNCTION(0x089F46E4u, func_089F46E4, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089F46E4u, mFrameImageFace_load_br_image_path, Void, (Game &game, u32 self, u32 visitor)) {
     path_to_setter(game, self, visitor, 0x089F30A0u);
 }
 
 // Builds a path property for `self` via `visitor` and passes it to func_089F2DC8.
-GT_FUNCTION(0x089F48D0u, func_089F48D0, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089F48D0u, mFrameImageFace_load_t_image_path, Void, (Game &game, u32 self, u32 visitor)) {
     path_to_setter(game, self, visitor, 0x089F2DC8u);
 }
 
 // Builds a path property for `self` via `visitor` and passes it to func_089F2E30.
-GT_FUNCTION(0x089F4A1Cu, func_089F4A1C, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089F4A1Cu, mFrameImageFace_load_b_image_path, Void, (Game &game, u32 self, u32 visitor)) {
     path_to_setter(game, self, visitor, 0x089F2E30u);
 }
 
 // Builds a path property for `self` via `visitor` and passes it to func_089F2E98.
-GT_FUNCTION(0x089F4B68u, func_089F4B68, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089F4B68u, mFrameImageFace_load_l_image_path, Void, (Game &game, u32 self, u32 visitor)) {
     path_to_setter(game, self, visitor, 0x089F2E98u);
 }
 
 // Builds a path property for `self` via `visitor` and passes it to func_089F2FD0.
-GT_FUNCTION(0x089F4F4Cu, func_089F4F4C, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089F4F4Cu, mFrameImageFace_load_tr_image_path, Void, (Game &game, u32 self, u32 visitor)) {
     path_to_setter(game, self, visitor, 0x089F2FD0u);
 }
 
 // Builds a path property for `self` via `visitor` and passes it to func_089F3038.
-GT_FUNCTION(0x089F5098u, func_089F5098, Void, (Game &game, u32 self, u32 visitor)) {
+GT_FUNCTION(0x089F5098u, mFrameImageFace_load_bl_image_path, Void, (Game &game, u32 self, u32 visitor)) {
     path_to_setter(game, self, visitor, 0x089F3038u);
 }
 

@@ -26,7 +26,7 @@ using namespace st_08A566A8;
 
 // Calls the virtual at +0x13C of the object held at self+0x14 with (object, self, value); the object is created
 // (0x08A5BB7C with 0x08CAF798) when null. Arguments: a0 = self, a1 = value.
-GT_FUNCTION(0x08A566A8u, func_08A566A8, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 value)) {
+GT_FUNCTION(0x08A566A8u, has_key, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A56358_result> object = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
@@ -78,13 +78,13 @@ GT_FUNCTION(0x08A569C4u, func_08A569C4, Word, (Game &game, Ptr<Object_08A54104_1
 
 // Asks the helper at *holder (checked with 0x08A5BB7C(0x08CAF778)) through its virtual +0x5C into a stack holder, passes
 // it with 0x08A565C0(self, &slot, value) and releases it with 0x08A69D68(&slot). Arguments: a0 = self, object = holder, a2 = value.
-GT_FUNCTION(0x08A56F08u, func_08A56F08, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08A56F08_1> object, u32 value)) {
+GT_FUNCTION(0x08A56F08u, stRecord_set_member_by_value_key, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<Object_08A56F08_1> object, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 helper = object->f0;
     if (helper == 0u) gt_core_null_object_check(game);
     call_virtual(game, helper, 0x5Cu, {address_of(local_0), helper});
-    func_08A565C0(game, self, address_of(local_0), value);
+    set_member(game, self, address_of(local_0), value);
     Symbol_release(game, &local_0);
 }
 
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08A580A4u, stRecord_byte_address, Word, (Game &game, Ptr<Object_08
 
 // Assigns the holder *source to destination when they differ (0x08A5BAD8(destination, *source)); returns destination.
 // Arguments: a0 = destination, a1 = source.
-GT_FUNCTION(0x08A5BB2Cu, func_08A5BB2C, Word, (Game &game, u32 destination, Ptr<Object_08A5BB2C_1> source)) {
+GT_FUNCTION(0x08A5BB2Cu, assign_holder_3, Word, (Game &game, u32 destination, Ptr<Object_08A5BB2C_1> source)) {
     {
         GT_FRAME(0x10u);
         if (destination != source) gt_core_holder_reset(game, destination, source->f0);
@@ -151,9 +151,9 @@ GT_FUNCTION(0x08A5BB2Cu, func_08A5BB2C, Word, (Game &game, u32 destination, Ptr<
 }
 
 // Stores the word argument into the slot returned by 0x08A5CB28(); returns the slot. Argument: a0 = value.
-GT_FUNCTION(0x08A5CC60u, func_08A5CC60, Word, (Game &game, u32 value)) {
+GT_FUNCTION(0x08A5CC60u, set_thread_object_word, Word, (Game &game, u32 value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A5CC60_result> slot = func_08A5CB28(game);
+    const Ptr<Object_08A5CC60_result> slot = get_current_thread_object(game);
     slot->f0 = value;
     return slot;
 }

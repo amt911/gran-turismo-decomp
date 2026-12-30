@@ -27,7 +27,7 @@ float own_call_float(Game &game, u32 target, std::initializer_list<u32> argument
 // Gate detail: "vfpu[0]: original 0xBDDDDCC1, decompiled 0xBDD38504". The earlier draft wrapped the second index the
 // wrong way (the asm's movz subtracts when !(next < count)) and kept the larger answer (bc1fl branches on the false
 // case, so the second answer only wins when it is not larger), which sent a different key pair to 0x088BD8F8.
-GT_FUNCTION(0x088BDA50u, func_088BDA50, Float, (Game &game, Ptr<Object_088B1C94> self, u32 first, Ptr<Object_088BA628> second, Ptr<Object_088BDA50_3> holder, float initial_phase)) {
+GT_FUNCTION(0x088BDA50u, get_min_neighbor_key_value, Float, (Game &game, Ptr<Object_088B1C94> self, u32 first, Ptr<Object_088BA628> second, Ptr<Object_088BDA50_3> holder, float initial_phase)) {
     float phase = initial_phase;  // the delay slot of the first jalr
     GT_FRAME(0x40u);
     const float period = call_slot(game, self, 0x14u, {self}).f0;
@@ -56,10 +56,10 @@ GT_FUNCTION(0x088BDA50u, func_088BDA50, Float, (Game &game, Ptr<Object_088B1C94>
     }
     s32 before = found + count - 1;  // the key one before `found`, wrapped
     while (before >= count) before -= count;
-    const s32 low = static_cast<s32>(func_088C52A0(game, &keys.f0, static_cast<u32>(before)));
+    const s32 low = static_cast<s32>(skip_marked_records_backward(game, &keys.f0, static_cast<u32>(before)));
     s32 next = low + 1;
     if (!(next < count)) next -= count;
-    const u32 high = func_088C5324(game, &keys.f0, static_cast<u32>(next));
+    const u32 high = skip_marked_records_forward(game, &keys.f0, static_cast<u32>(next));
     const Ptr<Object_088BDA50_holder_block> holder_block = holder->f0;
     const float step = holder_block->f1360;
     const u32 low_key = func_088C50C4(game, pointer_cast<Object_088C50C4>(&keys), static_cast<u32>(low));

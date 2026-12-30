@@ -28,7 +28,7 @@ using namespace st_08ADD8D8;
 
 // Returns entry number a0 (0x100 bytes each, table at 0x08D40674) when it is in use and free to take, else 0. With a1 != 0 a
 // failure is reported through 0x08AD83B8.
-GT_FUNCTION(0x08ADDCD4u, func_08ADDCD4, Word, (Game &game, s32 index, u32 report)) {
+GT_FUNCTION(0x08ADDCD4u, get_available_entry, Word, (Game &game, s32 index, u32 report)) {
     GT_FRAME(0x10u);
     constexpr Ptr<Object_08ADDCD4_table> table = pointer_cast<Object_08ADDCD4_table>(&g_08D40674);
     if (index >= 0 && signed_of(table->f28 - 1u) >= index) {
@@ -38,16 +38,16 @@ GT_FUNCTION(0x08ADDCD4u, func_08ADDCD4, Word, (Game &game, s32 index, u32 report
         }
     }
     if (report != 0u && (g_08CDFB3C->f0 & 2u) != 0u) {
-        func_08AD83B8(game, g_08CDFB44, text_08C90FE4, 0x5Bu, text_08C90FF0, report, static_cast<u32>(index));
+        log_formatted_message(game, g_08CDFB44, text_08C90FE4, 0x5Bu, text_08C90FF0, report, static_cast<u32>(index));
     }
     return 0u;
 }
 
 // Finds the object for (owner, 0x08C9114C) and sets its signed 16-bit fields +0x24/+0x26 to x/y clamped to [-0x1000, 0x1000];
 // when either differs, the object is refreshed with 0x08ADDF88(object, 1). v0: 0x1000 with no object, else the last field read or the refresh result.
-GT_FUNCTION(0x08AE006Cu, func_08AE006C, Word, (Game &game, u32 owner, s32 x, s32 y)) {
+GT_FUNCTION(0x08AE006Cu, set_clamped_xy, Word, (Game &game, u32 owner, s32 x, s32 y)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADDF88> object = func_08ADDCD4(game, owner, text_08C9114C);
+    const Ptr<Object_08ADDF88> object = get_available_entry(game, owner, text_08C9114C);
     if (object == 0u) return 0x1000u;
     const u32 clamped_x = static_cast<u32>(x < -0x1000 ? -0x1000 : (x < 0x1000 ? x : 0x1000));
     const u32 clamped_y = static_cast<u32>(y < -0x1000 ? -0x1000 : (y < 0x1000 ? y : 0x1000));
@@ -69,11 +69,11 @@ GT_FUNCTION(0x08AE006Cu, func_08AE006C, Word, (Game &game, u32 owner, s32 x, s32
 // Takes the node 0x08AE2C98 returns (a1 = 0); when there is one, 0x08AE3BE8 runs on (self, 0x08CDFC6C), the node is unlinked
 // from its ring when alone (links at +0/+4), its +0xC is cleared and it is linked into the ring headed by 0x08D40944.
 // v0 is the word at node +4 after the linking (0 when there is no node).
-GT_FUNCTION(0x08AE2FE8u, func_08AE2FE8, Void, (Game &game, u32 self, u32, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE2FE8u, release_active_record, Void, (Game &game, u32 self, u32, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE2FE8_after> node = func_08AE2C98(game, self, 0u);
+    const Ptr<Object_08AE2FE8_after> node = get_active_record(game, self, 0u);
     if (node == 0u) return;
-    func_08AE3BE8(game, self, &g_08CDFC6C);
+    dispatch_message_by_code(game, self, &g_08CDFC6C);
     const Ptr<Object_08AE2FE8_after> next = node->f0;
     node->fC = 0u;
     if (next != node) {
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08AE3708u, func_08AE3708, Word, (Game &game, Ptr<Object_08AE3678> 
     const u32 counter = self->f6C;
     if (signed_of(counter) < 0) {
         if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            func_08AD83B8(game, g_08CDFB40->f0, text_08C9145C, 0x275u, text_08C91508);
+            log_formatted_message(game, g_08CDFB40->f0, text_08C9145C, 0x275u, text_08C91508);
         }
         return 1u;
     }
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08AE3708u, func_08AE3708, Word, (Game &game, Ptr<Object_08AE3678> 
     bool slot = true;
     u32 cursor = counter;
     if (index >= 0) {
-        const u32 answer = func_08AE1D20(game, static_cast<u32>(index));
+        const u32 answer = get_entry_value_2(game, static_cast<u32>(index));
         const s32 limit = slots->fEC;
         slot = limit < signed_of(answer);
         if (slot) {
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08AE3708u, func_08AE3708, Word, (Game &game, Ptr<Object_08AE3678> 
 // answers 1; code -2 stores the value at +0x48 and a zero at +0x4C, answering 1. A code of 0 up to word(+0x44) - 1
 // (signed) makes +0x48 = word(+0x40) + code and answers 0; any other code, and every negative one, is logged when bit 0
 // of 0x08CDFB3C is set (0x08AD83B8(word(0x08CDFB40), 0x08C9145C, 0x484, 0x08C91538)) and answers 1.
-GT_FUNCTION(0x08AE417Cu, func_08AE417C, Word, (Game &game, Ptr<Object_08AE3678> object, u32 code, u32 value)) {
+GT_FUNCTION(0x08AE417Cu, jump_to_position, Word, (Game &game, Ptr<Object_08AE3678> object, u32 code, u32 value)) {
     GT_FRAME(0x10u);
     if (code == 0xFFFFFFFFu) {
         object->f55 = 1u;
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08AE417Cu, func_08AE417C, Word, (Game &game, Ptr<Object_08AE3678> 
         return 0u;
     }
     if ((g_08CDFB3C->f0 & 1u) != 0u) {
-        func_08AD83B8(game, g_08CDFB40->f0, text_08C9145C, 0x484u, text_08C91538, code);
+        log_formatted_message(game, g_08CDFB40->f0, text_08C9145C, 0x484u, text_08C91538, code);
     }
     return 1u;
 }

@@ -22,7 +22,7 @@ namespace gt::game {
 using namespace structured;
 
 // Tail-calls the virtual method at slot 0x24 of the child stored at this+0x50, with the child as its argument; returns when there is no child.
-GT_FUNCTION(0x0887D364u, func_0887D364, Void, (Game &game, Ptr<Object_0887D364> self, u32 a1)) {
+GT_FUNCTION(0x0887D364u, forward_to_child_alternate, Void, (Game &game, Ptr<Object_0887D364> self, u32 a1)) {
     const Ptr<Object_0887D364_child> child = self->f50;
     if (child == 0u) return;
     const u32 method = child->f0->f24;
@@ -108,7 +108,7 @@ GT_FUNCTION(0x0887E908u, Class_08CC10C8_destroy_and_free, Void, (Game &game, Ptr
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         self->f0 = methods_08CC10C8;
-        func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 2u);
+        remove_child(game, pointer_cast<Object_0886AA0C>(self), 2u);
         const Ptr<Object_08BA458C> held = self->f74;
         if (held != 0u) {
             call_pointer(game, *held->f0, {held, self->f70});
@@ -121,7 +121,7 @@ GT_FUNCTION(0x0887E908u, Class_08CC10C8_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // Calls 0x0887C5A4(self+0x64), then tail-calls 0x0888119C(word(self+0x70)) with the float scale f12 as its float argument.
-GT_FUNCTION(0x0887E978u, func_0887E978, Word, (Game &game, Ptr<Object_0887E8F0> self, float scale)) {
+GT_FUNCTION(0x0887E978u, Class_08CC10C8_flush_queue_and_forward_scale, Word, (Game &game, Ptr<Object_0887E8F0> self, float scale)) {
     {
         GT_FRAME(0x20u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
@@ -137,7 +137,7 @@ GT_FUNCTION(0x0887E9B4u, Class_08CC10C8_destroy, Word, (Game &game, Ptr<Object_0
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         object->f0 = methods_08CC10C8;
-        func_0886AA0C(game, pointer_cast<Object_0886AA0C>(object), 2u);
+        remove_child(game, pointer_cast<Object_0886AA0C>(object), 2u);
         const Ptr<Object_08BA458C> handle = object->f74;
         if (handle != 0u) {
             const Ptr<u32> vtable = handle->f0;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x0887EA1Cu, func_0887EA1C, Word, (Game &game, Ptr<Object_0887E8F0> 
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         self->f0 = methods_08CC10C8;
-        func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 2u);
+        remove_child(game, pointer_cast<Object_0886AA0C>(self), 2u);
         const Ptr<Object_08BA458C> owned = self->f74;
         if (owned != 0u) {
             call_pointer(game, *owned->f0, {owned, self->f70});
@@ -169,7 +169,7 @@ GT_FUNCTION(0x0887EA1Cu, func_0887EA1C, Word, (Game &game, Ptr<Object_0887E8F0> 
 
 // Clears the flags at self+0x50/+0x51, then scans the text for tokens (space, comma or NUL separated): each token of up to 31 bytes is copied to a
 // stack buffer, compared with 0x08CA0398 (equal clears +0x50) and 0x08CA039C (equal sets +0x51). Returns 1 when the text is empty, 0 otherwise.
-GT_FUNCTION(0x0887EC04u, func_0887EC04, Void, (Game &game, Ptr<Object_0887E1B0> self, Ptr<u8> text)) {
+GT_FUNCTION(0x0887EC04u, parse_flag_tokens, Void, (Game &game, Ptr<Object_0887E1B0> self, Ptr<u8> text)) {
     GT_FRAME(0x50u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
                                  {21u, 0x34u}, {22u, 0x38u}, {23u, 0x3Cu}, {30u, 0x40u}, {31u, 0x44u}});
@@ -191,9 +191,9 @@ GT_FUNCTION(0x0887EC04u, func_0887EC04, Void, (Game &game, Ptr<Object_0887E1B0> 
             const u32 length = scan < 0x1Fu ? scan : 0x1Fu;
             libc_strncpy(game, frame.at(0x0u), cursor, length);
             put8(game, frame.at(0x0u) + length, 0u);
-            const u32 answer = static_cast<u32>(func_08B7B8C4(game, frame.at(0x0u), text_08CA0398));
+            const u32 answer = static_cast<u32>(libc_strcasecmp(game, frame.at(0x0u), text_08CA0398));
             if (answer == 0u) self->f50 = 0u;
-            const u32 answer_2 = static_cast<u32>(func_08B7B8C4(game, frame.at(0x0u), text_08CA039C));
+            const u32 answer_2 = static_cast<u32>(libc_strcasecmp(game, frame.at(0x0u), text_08CA039C));
             if (answer_2 == 0u) self->f51 = 1u;
         }
         const s32 end = terminator->f0;
@@ -212,10 +212,10 @@ GT_FUNCTION(0x0887ED48u, Class_08CC1130_destroy_and_free, Void, (Game &game, Ptr
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         self->f0 = pointer_cast<Object_08BA5388>(methods_08CC1130);
         self->f70 = methods_08CC116C;
-        func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 5u);
-        func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 2u);
-        func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 4u);
-        func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 3u);
+        remove_child(game, pointer_cast<Object_0886AA0C>(self), 5u);
+        remove_child(game, pointer_cast<Object_0886AA0C>(self), 2u);
+        remove_child(game, pointer_cast<Object_0886AA0C>(self), 4u);
+        remove_child(game, pointer_cast<Object_0886AA0C>(self), 3u);
         const Ptr<Object_08BA46C4> object = pointer_cast<Object_08BA46C4>(self->f74.f4);
         if (object != 0u) {
             call_pointer(game, object->f0->f0, {object, self->f74.f0});
@@ -230,7 +230,7 @@ GT_FUNCTION(0x0887ED48u, Class_08CC1130_destroy_and_free, Void, (Game &game, Ptr
 
 // Clears the owner at holder+0x34 and the word at holder+0x30; when the owner was set, releases it with release_block; clears bit 0 of
 // word(holder+0x38) and returns it.
-GT_FUNCTION(0x08880874u, func_08880874, Void, (Game &game, Ptr<Object_08880874> holder)) {
+GT_FUNCTION(0x08880874u, release_owner_and_clear_flag, Void, (Game &game, Ptr<Object_08880874> holder)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
     const u32 owner = holder->f34;

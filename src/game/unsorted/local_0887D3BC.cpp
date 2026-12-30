@@ -43,7 +43,7 @@ static u32 release_block_result(Game &game, u32 block, u32 current) {
 
 // Releases the shared block at +0x54 of `self` (clearing +0x50 / +0x54), then the block held by the entry of the table at
 // +0x58 that the byte at +0x25 of the table picks. Returns the table offset, 1, or the destroy result.
-GT_FUNCTION(0x0887D3BCu, func_0887D3BC, Word, (Game &game, Ptr<Object_0887D38C> self)) {
+GT_FUNCTION(0x0887D3BCu, release_shared_blocks, Word, (Game &game, Ptr<Object_0887D38C> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0887D3BC_block> block = self->f54;
     self->f50 = 0u;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x0887D3BCu, func_0887D3BC, Word, (Game &game, Ptr<Object_0887D38C> 
 // Runs 0x0887D3BC on `self`, then releases the shared blocks at +0x5C and +0x54.
 GT_FUNCTION(0x0887D4ECu, func_0887D4EC, Void, (Game &game, Ptr<Object_0887D38C> self)) {
     GT_FRAME(0x10u);
-    func_0887D3BC(game, self);
+    release_shared_blocks(game, self);
     release_block(game, self->f58.f4);
     const Ptr<Object_0887D3BC_block> second = self->f54;
     if (!release_until_destroy(game, second)) return;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x088809E8u, func_088809E8, Word, (Game &game, Ptr<Object_08880874> 
         call_virtual(game, owned, 0x2Cu, {owned});
         put(game, self + offset, 0u);
     }
-    func_08880874(game, self);
+    release_owner_and_clear_flag(game, self);
     release_block(game, self->f34);
     const u32 block = self->f18;
     self->f20 = methods_08CBF368;

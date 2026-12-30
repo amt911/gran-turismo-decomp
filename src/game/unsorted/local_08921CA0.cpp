@@ -72,18 +72,18 @@ void copy_record(Runtime &rt, u32 base, u32 record) {
 } // namespace
 
 // Stores the record that 0x08921AF0 fills (two vectors) at this + 0x220 (helper fill_record_at).
-GT_FUNCTION(0x08921CA0u, func_08921CA0, Void, (Game &game, Ptr<Object_0891FC34_3> self, u32 source)) {
+GT_FUNCTION(0x08921CA0u, update_second_view_record, Void, (Game &game, Ptr<Object_0891FC34_3> self, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08921AF0, record, 0u);
-    func_08921AF0(game, &record, self, source);
+    fill_view_record(game, &record, self, source);
     copy_record(game, self + 0x220u, address_of(record));
 }
 
 // Stores the record that 0x08921AF0 fills (two vectors) at this + 0x200 (helper fill_record_at).
-GT_FUNCTION(0x08921DACu, func_08921DAC, Void, (Game &game, Ptr<Object_0891FC34_3> self, u32 source)) {
+GT_FUNCTION(0x08921DACu, update_first_view_record, Void, (Game &game, Ptr<Object_0891FC34_3> self, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08921AF0, record, 0u);
-    func_08921AF0(game, &record, self, source);
+    fill_view_record(game, &record, self, source);
     copy_record(game, self + 0x200u, address_of(record));
 }
 

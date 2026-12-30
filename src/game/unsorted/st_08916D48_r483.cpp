@@ -32,7 +32,7 @@ using namespace st_08916D48_r483;
 // Updates the object's helper (+4) from a source and a provider (virtual +0x6C fills a frame point): re-keys the helper when
 // the source's handle (+0xC, virtual +8) changed, averages the provider's point into the helper, and forwards the results to
 // an optional receiver (t0). a2 is the flag that gates the whole update.
-GT_FUNCTION(0x08916D48u, func_08916D48, Void, (Game &game, Ptr<Object_08916AC0> self, Ptr<Object_08916D48_1> source, u32 flag, Ptr<Object_08916AC0_1> provider, Ptr<Object_08916D48_4> receiver, u32 update_argument)) {
+GT_FUNCTION(0x08916D48u, update_helper_from_provider, Void, (Game &game, Ptr<Object_08916AC0> self, Ptr<Object_08916D48_1> source, u32 flag, Ptr<Object_08916AC0_1> provider, Ptr<Object_08916D48_4> receiver, u32 update_argument)) {
     GT_FRAME(0x30u);
     if (flag == 0u) return;
     if (provider == 0u) return;

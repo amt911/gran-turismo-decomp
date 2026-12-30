@@ -111,7 +111,7 @@ GT_FUNCTION(0x08A3FA58u, mGameInputButton_buttons, Word, (Game &game, u32 holder
     return report_value(game, holder, source, 0x08A3F5E4u, text_08CADA70, 0x08A85B1Cu, Reported::UnsignedByte, 0x18u, false);
 }
 
-GT_FUNCTION(0x08A601ECu, func_08A601EC, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A601EC_3> object)) {
+GT_FUNCTION(0x08A601ECu, compare_greater_2, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A601EC_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A601EC_box> box = object->f0;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A601ECu, func_08A601EC, Word, (Game &game, u32 self, u32 holder,
     return gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08A86848u, func_08A86848, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A86848_3> object)) {
+GT_FUNCTION(0x08A86848u, shift_right_arithmetic_2, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A86848_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A86848_box> box = object->f0;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A86848u, func_08A86848, Word, (Game &game, u32 self, u32 holder,
     return gt_core_holder_destroy(game, &local_0);
 }
 
-GT_FUNCTION(0x08A9639Cu, func_08A9639C, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A9639C_3> object)) {
+GT_FUNCTION(0x08A9639Cu, subtract_argument, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A9639C_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A9639C_box> box = object->f0;

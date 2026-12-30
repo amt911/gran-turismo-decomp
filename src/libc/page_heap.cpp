@@ -292,7 +292,7 @@ GT_FUNCTION(0x08B3564Cu, gt_libc_page_heap_alloc_block, Word, (Game &game, u32 n
     args.f4 = type;
     args.f8 = size;
     args.fC = addr;
-    const u32 id = func_08B35598(game, &args);
+    const u32 id = alloc_block_outside_region(game, &args);
     platform::cpu_resume_intr(game, state);
     return id;
 }

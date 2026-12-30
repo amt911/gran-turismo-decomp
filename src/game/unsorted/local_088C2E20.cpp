@@ -31,7 +31,7 @@ u32 store16(Runtime &rt, u32 address, u32 value) {
 // and 0x14, folds it into state[0x24][0x10]'s timer and, when the window is met, reports code 6 or 7 through
 // 0x088BF978. The other one reports 4, or drives the object at state+8 (byte +3 / +0xE / +0x69E) with slots 0x18 and 0x24
 // and then 0x088BF94C.
-GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
+GT_FUNCTION(0x088C2E20u, step_entry_selection, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(Object_088C50B8, local_4, 4u);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, Ptr<Object_088BBA00_1
                 if (step->f69E != 0u) {
                     if (vcall(game, object, 0x18u, {object, 3u}) != 0u) {
                         const u32 outcome = vcall(game, object, 0x24u, {object, 3u});
-                        func_088BF94C(game, outcome, self);
+                        reset_and_select_target_point(game, outcome, self);
                     }
                     return;
                 }
@@ -59,19 +59,19 @@ GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, Ptr<Object_088BBA00_1
     }
     const Ptr<Object_088BBED4> object = self->f1C;  // s0
     if (vcall(game, object, 0x18u, {object, 4u}) == 0u) {
-        func_088BF978(game, 6u, 0u, self);
+        select_entry_by_index(game, 6u, 0u, self);
         return;
     }
     func_088C50B8(game, &local_4, object, 4u);
     if (static_cast<s32>(local_4.f0) < 6) {
-        func_088BF978(game, 6u, 0u, self);
+        select_entry_by_index(game, 6u, 0u, self);
         return;
     }
     const Ptr<Object_088BC9A8> chain = address_of(self->f4);              // s3
     const Ptr<Object_088BC31C_scale_object> child = chain->f4;    // word(self + 8)
     bool early_slot = false;
     if (static_cast<s8>(u8(child->f3)) == 0) {
-        const Ptr<Object_088C2E20_found> found = func_088DF13C(game, chain->f8, chain->fC);
+        const Ptr<Object_088C2E20_found> found = get_entry_data(game, chain->f8, chain->fC);
         early_slot = found->f25 == 0u;
     }
     if (early_slot) (void)vcall(game, object, 0x40u, {object, address_of(local_0)});
@@ -81,9 +81,9 @@ GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, Ptr<Object_088BBA00_1
     const float reach = span + half;                                        // f1
     const float timer = local_0;                         // f2
     if (reach <= timer) local_0 = timer - span;
-    u32 table = func_088DF13C(game, chain->f8, chain->fC);
+    u32 table = get_entry_data(game, chain->f8, chain->fC);
     float low = *Ptr<float>{table};                                        // f20
-    table = func_088DF13C(game, chain->f8, chain->fC);
+    table = get_entry_data(game, chain->f8, chain->fC);
     float high = Ptr<Object_088C2E20_table_v2>(table)->f4;                                  // f0
     if (low < half) low = low + span;
     if (high < half) high = high + span;
@@ -93,7 +93,7 @@ GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, Ptr<Object_088BBA00_1
     if (!(window <= low)) return;
     u32 code = 6u;
     if (static_cast<s8>((u8(chain->f4->f3))) == 0 && state->fA5 == 0u) code = 7u;
-    func_088BF978(game, code, 0u, self);
+    select_entry_by_index(game, code, 0u, self);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -102,7 +102,7 @@ GT_FUNCTION(0x088C2E20u, func_088C2E20, Void, (Game &game, Ptr<Object_088BBA00_1
 // penalty from 0x088DC90C (0xF4240, or 0x1E8480 when it answers 3); mode 2 / 4 sorts descending (the flag at sp+0x14), any
 // other non-zero mode ascending.
 // The sorted list goes through 0x088D4D48(owner+4, permutations); v0 is that call's (a1 == 0 leaves v0 untouched).
-GT_FUNCTION(0x088DC974u, func_088DC974, Void, (Game &game, Ptr<Object_08865F04_2> owner, u32 mode)) {
+GT_FUNCTION(0x088DC974u, sort_grid_order, Void, (Game &game, Ptr<Object_08865F04_2> owner, u32 mode)) {
     if (mode == 0u) return;
     GT_FRAME(0x50u);
     const u32 descending = (mode == 2u || mode == 4u) ? 0u : 1u;
@@ -116,11 +116,11 @@ GT_FUNCTION(0x088DC974u, func_088DC974, Void, (Game &game, Ptr<Object_08865F04_2
         if (!(static_cast<s32>(lowest) < static_cast<s32>(total - 1u))) break;
         const Ptr<u16> at = word(game, frame.at(0x10u));
         u32 current = static_cast<u32>(static_cast<s16>(*at));  // s6
-        u32 best = func_088DAA64(game, owner, current);
+        u32 best = forward_slot_query(game, owner, current);
         const u32 best_delay = RaceParameter_delay_start_second(game, owner + 4u, current);
         if (static_cast<s32>(best_delay) > 0) best += best_delay * 1000u;
         {
-            const u32 penalty = func_088DC90C(game, owner, current);
+            const u32 penalty = get_entry_type(game, owner, current);
             if (penalty == 0u) best += 0xF4240u;
             else if (penalty == 3u) best += 0x1E8480u;
         }
@@ -131,10 +131,10 @@ GT_FUNCTION(0x088DC974u, func_088DC974, Void, (Game &game, Ptr<Object_08865F04_2
             const u32 total_now = func_088D9F80(game, owner);
             if (!(static_cast<s32>(index) < static_cast<s32>(total_now))) break;
             const u32 element = static_cast<u32>(static_cast<s16>(u16_at(game, slot)));  // s1
-            u32 key = func_088DAA64(game, owner, element);
+            u32 key = forward_slot_query(game, owner, element);
             const u32 key_delay = RaceParameter_delay_start_second(game, owner + 4u, element);
             if (static_cast<s32>(key_delay) > 0) key += key_delay * 1000u;
-            const u32 penalty = func_088DC90C(game, owner, element);
+            const u32 penalty = get_entry_type(game, owner, element);
             if (penalty == 0u) key += 0xF4240u;
             else if (penalty == 3u) key += 0x1E8480u;
             const u32 below = static_cast<s32>(best) < static_cast<s32>(key) ? 1u : 0u;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x088DC974u, func_088DC974, Void, (Game &game, Ptr<Object_08865F04_2
         const u32 rank = static_cast<u32>(i);
         store16(game, frame.at(8u) + slot * 2u, ((rank & 0x00FF00FFu) << 8u) | ((rank >> 8u) & 0x00FF00FFu));
     }
-    func_088D4D48(game, address_of(owner->f4[0u]), frame.at(8u));
+    set_grid_list(game, address_of(owner->f4[0u]), frame.at(8u));
 }
 
 } // namespace gt::game

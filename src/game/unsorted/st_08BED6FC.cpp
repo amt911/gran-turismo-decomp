@@ -109,32 +109,32 @@ GT_FUNCTION(0x08BEEB08u, func_08BEEB08, Void, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08A69B3C, record, 8u);
     Symbol_from_text(game, &record, text);
     const Ptr<Object_08BEEA94> object = allocate_memory(game, 0x18u, 4u);
-    func_08A98220(game, address_of(object->f0), address_of(record));
+    Class_08CD4730_construct(game, address_of(object->f0), address_of(record));
     object->f0 = methods_08CCE118;
     object->f14 = value;
     Symbol_release(game, &record.f0);
     local_0 = object;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
-    func_08A7C5C8(game, owner, &local_4);
+    call_method_with_resolved_value(game, owner, &local_4);
     gt_core_holder_destroy(game, &local_4.f0);
 }
 
 // Stores in *out what 0x08BEEC3C answers for the other three arguments, and returns it.
-GT_FUNCTION(0x08BEECE8u, func_08BEECE8, Word, (Game &game, Ptr<Object_08BEECE8> out, Ptr<u8> begin, u32 end, u32)) {
+GT_FUNCTION(0x08BEECE8u, store_string_from_range, Word, (Game &game, Ptr<Object_08BEECE8> out, Ptr<u8> begin, u32 end, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0880D054_2> result = func_08BEEC3C(game, begin, end);
+    const Ptr<Object_0880D054_2> result = make_string_from_range(game, begin, end);
     out->f0 = result;
     return result;
 }
 
 // basic_string::replace(position, erase, count, fill): checks the new length, lets 0x08B8634C make room and writes `count`
 // copies of the character. Returns the string.
-GT_FUNCTION(0x08BEFC38u, func_08BEFC38, Void, (Game &game, Ptr<Object_089868A8_1> string, u32 position, u32 erase, u32 count, u32 character)) {
+GT_FUNCTION(0x08BEFC38u, replace_with_fill, Void, (Game &game, Ptr<Object_089868A8_1> string, u32 position, u32 erase, u32 count, u32 character)) {
     const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
     GT_FRAME(0x20u);
     const u32 length = word(game, string->f0 - 0xCu);
     if (0x3FFFFFFCu - (length - erase) < count) throw_length_error(game, text_08CA3938);  // length error
-    func_08B8634C(game, pointer_cast<Object_08B8634C>(string), position, erase, count);
+    mutate_string_gap(game, pointer_cast<Object_08B8634C>(string), position, erase, count);
     if (count != 0u) {
         const Ptr<u8> destination = string->f0 + position;
         if (count == 1u) {
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08BEFC38u, func_08BEFC38, Void, (Game &game, Ptr<Object_089868A8_1
 
 // Runs two member functions of `self` (+0x14/+0x18, then +0x1C/+0x20) starting at the object *source, builds a string from the
 // second answer and its word at +0x10, and assigns it to `destination`.
-GT_FUNCTION(0x08BF0784u, func_08BF0784, Word, (Game &game, Ptr<Object_08BF0784> self, u32 destination, Ptr<Object_08BF0784_2> source)) {
+GT_FUNCTION(0x08BF0784u, Class_08CCE1C8_get_bound_color, Word, (Game &game, Ptr<Object_08BF0784> self, u32 destination, Ptr<Object_08BF0784_2> source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 delta = self->f18;
@@ -159,10 +159,10 @@ GT_FUNCTION(0x08BF0784u, func_08BF0784, Word, (Game &game, Ptr<Object_08BF0784> 
     const MemberCall_663 second = member_call_663(game, value, self->f1C, second_delta);
     const Ptr<Object_08BF0784_selected> selected = call_pointer(game, second.function, {second.object, value}).v0;
     GT_LOCAL(Object_08BEFE64_1, local, 0x10u);
-    func_0896418C(game, address_of(local), selected);
+    copy_vec4_over_default_2(game, address_of(local), selected);
     const u32 field_10 = selected->f10;
     local.f10 = field_10;
-    func_08BEFE64(game, address_of(local_0), &local);
+    make_color_object(game, address_of(local_0), &local);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
@@ -177,10 +177,10 @@ GT_FUNCTION(0x08BF0FB4u, func_08BF0FB4, Void, (Game &game, u32 record, u32 count
 
 // Reads a float from `source`, passes it through the member functions at self+0x14/+0x18 (on *holder) and self+0x1C/+0x20,
 // makes a string of the answer and assigns it to `out`.
-GT_FUNCTION(0x08BF28C0u, func_08BF28C0, Word, (Game &game, Ptr<Object_08BF28C0> self, u32 out, Ptr<Object_08BF28C0_2> holder, u32, u32 source)) {
+GT_FUNCTION(0x08BF28C0u, Class_08CCE378_get_bool_for_float, Word, (Game &game, Ptr<Object_08BF28C0> self, u32 out, Ptr<Object_08BF28C0_2> holder, u32, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const float amount = func_08AA2898(game, source);
+    const float amount = get_held_float(game, source);
     const u32 delta = self->f18;
     const u32 base = holder->f0;
     const u32 offset = self->f14;
@@ -189,14 +189,14 @@ GT_FUNCTION(0x08BF28C0u, func_08BF28C0, Word, (Game &game, Ptr<Object_08BF28C0> 
     const u32 second_delta = self->f20;
     const MemberCall_663 second = member_call_663(game, part, self->f1C, second_delta);
     const u32 value = call_pointer(game, second.function, {second.object, part}, {amount}).v0;
-    func_08B8C564(game, address_of(local_0), value);
+    assign_bool_value(game, address_of(local_0), value);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
 
 // Runs the member function at self+0x14/+0x18 on *holder, has the one at self+0x1C/+0x20 write a string from its answer,
 // converts that string and assigns the result to `out`.
-GT_FUNCTION(0x08BF2C58u, func_08BF2C58, Void, (Game &game, Ptr<Object_08BF2C58> self, u32 out, Ptr<Object_08BF2C58_2> holder)) {
+GT_FUNCTION(0x08BF2C58u, Class_08CCE2E8_get_bound_string, Void, (Game &game, Ptr<Object_08BF2C58> self, u32 out, Ptr<Object_08BF2C58_2> holder)) {
     GT_FRAME(0x20u);
     const u32 delta = self->f18;
     const u32 base = holder->f0;
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08BF2C58u, func_08BF2C58, Void, (Game &game, Ptr<Object_08BF2C58> 
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, converted, 8u);
     call_pointer(game, second.function, {address_of(text), second.object, part});
-    func_08BE9EEC(game, address_of(converted), &text);
+    assign_string_value(game, address_of(converted), &text);
     if (out != address_of(converted)) gt_core_holder_reset(game, out, converted);
     gt_core_holder_destroy(game, &converted);
     release_string_663(game.rt, game.ctx, address_of(text), frame.at(0u));
@@ -253,7 +253,7 @@ GT_FUNCTION(0x08BF5450u, func_08BF5450, Word, (Game &game, Ptr<Object_08BE5A78> 
 
 // Runs the member function at self+0x14/+0x18 on *holder, then the one at self+0x1C/+0x20 on its answer, makes a string of
 // that, converts it and assigns the result to `out`.
-GT_FUNCTION(0x08BF6B98u, func_08BF6B98, Void, (Game &game, Ptr<Object_08BF6B98> self, u32 out, Ptr<Object_08BF6B98_2> holder)) {
+GT_FUNCTION(0x08BF6B98u, Class_08CCE7F0_get_bound_string, Void, (Game &game, Ptr<Object_08BF6B98> self, u32 out, Ptr<Object_08BF6B98_2> holder)) {
     GT_FRAME(0x20u);
     const u32 delta = self->f18;
     const u32 base = holder->f0;
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08BF6B98u, func_08BF6B98, Void, (Game &game, Ptr<Object_08BF6B98> 
     GT_LOCAL(Object_08B88F44, text, 4u);
     GT_LOCAL(u32, converted, 8u);
     String_copy(game, &text, value);
-    func_08BE9EEC(game, address_of(converted), pointer_cast<u32>(&text));
+    assign_string_value(game, address_of(converted), pointer_cast<u32>(&text));
     if (out != address_of(converted)) gt_core_holder_reset(game, out, converted);
     gt_core_holder_destroy(game, &converted);
     release_string_663(game.rt, game.ctx, address_of(text), frame.at(0u));

@@ -38,15 +38,15 @@ u32 call_name(Game &game, u32 child, u32 out_slot) {
 
 // 0x08A425E4 (out = a0, node = a1, name = a2, depth = a3): serializes `node` into the game string at `out` (v0 = out). The
 // name is a game string: when its rep's first word is zero (an empty name) the node is a container and only its children are
-// written, each through `name = child->slot 0xC`, func_08A4101C(node, name) and func_08A42370(found, name, depth + 1).
+// written, each through `name = child->slot 0xC`, get_entry_or_empty(node, name) and serialize_items_to_xml(found, name, depth + 1).
 // With a name, `depth` spaces of indentation are built at the frame +0x54 and moved into the holder at +0x48 (only when
-// depth > 0), then "<" + name, then every attribute of func_08A41554(node): " " + name, "=\"", its value
-// (func_08A40FB0(node, name)->+0x44) and "\""; then, if the node's own value (+0x44) or its children (func_08A416BC) are
+// depth > 0), then "<" + name, then every attribute of collect_names_into_array(node): " " + name, "=\"", its value
+// (get_attribute(node, name)->+0x44) and "\""; then, if the node's own value (+0x44) or its children (collect_keys_into_array) are
 // not empty, ">", the value, and one recursive write per child (with "\n" after the value and the indentation before the
 // closing tag when there are children) followed by "</" + name + ">\n"; when both are empty, " />\n" instead. Every
 // temporary string is released through its use count, and the "HObject" / "MDomNodeList" / "MDomNode" / "HArray" checks are
 // gt_core_null_object_check calls (a `jr ra` stub in this build, so the code continues with the null pointer, as the original does).
-GT_FUNCTION(0x08A425E4u, func_08A425E4, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A40FB0_1> node, Ptr<u32> name, u32 depth)) {
+GT_FUNCTION(0x08A425E4u, serialize_to_xml, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A40FB0_1> node, Ptr<u32> name, u32 depth)) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     GT_FRAME(0xE0u);
     GT_LOCAL(u32, local_10, 0x10u);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A425E4u, func_08A425E4, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     if (word(game, *name - 0xCu) == 0u) {
         // A container: its children are written in order, each through the list the shared node holds under its name.
         GT_LOCAL(u32, children, 0x4Cu);
-        func_08A416BC(game, &children, node);
+        collect_keys_into_array(game, &children, node);
         GT_LOCAL(u32, names, 0x48u);
         GT_LOCAL(u32, shared, 0x40u);
         GT_LOCAL(Object_08A42370, fragment, 0x44u);
@@ -84,10 +84,10 @@ GT_FUNCTION(0x08A425E4u, func_08A425E4, Void, (Game &game, Ptr<u32> out, Ptr<Obj
             const u32 child = element(&children, i);
             if (child == 0u) (void)gt_core_null_object_check(game);
             call_name(game, child, address_of(names));
-            func_08A4101C(game, &shared, node, address_of(names));
+            get_entry_or_empty(game, &shared, node, address_of(names));
             const Ptr<Object_08A40BF8> found = shared;
             if (found == 0u) (void)gt_core_null_object_check(game);
-            func_08A42370(game, &fragment, found, &names, word(game, frame.at(0xA4u)) + 1u);
+            serialize_items_to_xml(game, &fragment, found, &names, word(game, frame.at(0xA4u)) + 1u);
             func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&fragment));
             release_string(game, address_of(fragment), frame.at(0xEu));
             gt_core_holder_destroy(game, &shared);
@@ -110,23 +110,23 @@ GT_FUNCTION(0x08A425E4u, func_08A425E4, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&indent));
     // The opening tag.
     GT_LOCAL(Object_08B89054_1, opening, 0x38u);
-    func_08BEEED0(game, pointer_cast<u32>(&opening), table_08CADD08, word(game, frame.at(0xA0u)));
+    concatenate_text_and_string(game, pointer_cast<u32>(&opening), table_08CADD08, word(game, frame.at(0xA0u)));
     func_08B89054(game, pointer_cast<Object_08B89054>(out), &opening);
     release_string(game, address_of(opening), frame.at(0xBu));
     // The attributes: name, "=\"", value, "\"".
     GT_LOCAL(u32, attrs, 0x4Cu);
-    func_08A41554(game, &attrs, node);
+    collect_names_into_array(game, &attrs, node);
     for (u32 i = 0u; i < count(&attrs); ++i) {
         const u32 attribute = element(&attrs, i);
         if (attribute == 0u) (void)gt_core_null_object_check(game);
         call_name(game, attribute, frame.at(0x54u));
-        func_08BEEED0(game, &local_30, table_08CADD0C, frame.at(0x54u));
+        concatenate_text_and_string(game, &local_30, table_08CADD0C, frame.at(0x54u));
         String_copy(game, &local_34, &local_30);
         String_append_text(game, pointer_cast<Object_08BEED1C>(&local_34), text_08CADD10, 2u);
         func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_34));
         release_string(game, address_of(local_34), frame.at(0xAu));
         release_string(game, address_of(local_30), frame.at(9u));
-        func_08A40FB0(game, address_of(local_28), node, frame.at(0x54u));
+        get_attribute(game, address_of(local_28), node, frame.at(0x54u));
         const Ptr<Object_08A425E4_value> value = local_28;
         if (value == 0u) (void)gt_core_null_object_check(game);
         String_copy(game, &local_2C, address_of(value->f44));
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08A425E4u, func_08A425E4, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     // The value and the children decide whether the tag opens or closes itself.
     GT_LOCAL(u32, kids, 0x50u);
     const Ptr<u32> member = address_of(node->f44);
-    func_08A416BC(game, &kids, node);
+    collect_keys_into_array(game, &kids, node);
     String_copy(game, frame.at(0x24u), member);
     bool content = word(game, word(game, frame.at(0x24u)) - 0xCu) != 0u;
     if (!content) content = count(&kids) != 0u;
@@ -156,17 +156,17 @@ GT_FUNCTION(0x08A425E4u, func_08A425E4, Void, (Game &game, Ptr<u32> out, Ptr<Obj
             const u32 child = element(&kids, i);
             if (child == 0u) (void)gt_core_null_object_check(game);
             call_name(game, child, frame.at(0x54u));
-            func_08A4101C(game, &local_18, node, frame.at(0x54u));
+            get_entry_or_empty(game, &local_18, node, frame.at(0x54u));
             const Ptr<Object_08A40BF8> found = local_18;
             if (found == 0u) (void)gt_core_null_object_check(game);
-            func_08A42370(game, &local_1C, found, frame.at(0x54u), word(game, frame.at(0xA4u)) + 1u);
+            serialize_items_to_xml(game, &local_1C, found, frame.at(0x54u), word(game, frame.at(0xA4u)) + 1u);
             func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_1C));
             release_string(game, address_of(local_1C), frame.at(4u));
             gt_core_holder_destroy(game, &local_18);
             release_string(game, frame.at(0x54u), frame.at(3u));
         }
         if (count(&kids) != 0u) (void)func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&indent));
-        func_08BEEED0(game, &local_10, text_08CADD20, word(game, frame.at(0xA0u)));
+        concatenate_text_and_string(game, &local_10, text_08CADD20, word(game, frame.at(0xA0u)));
         String_copy(game, &local_14, &local_10);
         String_append_text(game, pointer_cast<Object_08BEED1C>(&local_14), text_08CADD24, 2u);
         func_08B89054(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_14));

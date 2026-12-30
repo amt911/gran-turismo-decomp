@@ -31,7 +31,7 @@ using namespace structured;
 // a0 = object, a1 = holder: under the heap lock, appends a node holding a copy of the string in the holder to the list at
 // object + 0x1E4, compares it with the list head's entry (0x08B36170), releases the temporary and unlocks; a non-zero
 // comparison calls 0x0897E2E0(object).
-GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_0897F6A4_1> holder)) {
+GT_FUNCTION(0x0897F6A4u, append_queued_text, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_0897F6A4_1> holder)) {
     constexpr u32 kLock = &g_08CF4100;
     constexpr u32 kEmptyRep = &g_08D74FD0;
     GT_FRAME(0x40u);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<mToolTipFace> sel
         const Ptr<Object_0897F6A4_first> position = list->f0;
         const u32 node = allocate_memory(game, 0xCu, 4u);
         if (node + 8u != 0u) String_copy(game, node + 8u, frame.at(slot));
-        func_08B5C078(game, node, address_of(position->f0));
+        ListNode_hook(game, node, address_of(position->f0));
     };
     const u32 text = holder->f0;
     if (word(game, text - 0xCu) == 0u) {
@@ -88,7 +88,7 @@ GT_FUNCTION(0x0897F6A4u, func_0897F6A4, Word, (Game &game, Ptr<mToolTipFace> sel
             String_free_block(game, other_rep);
     }
     const u32 returned = static_cast<u32>(gt_libc_page_heap_heap_unlock(game, kLock));
-    if (result != 0u) return func_0897E2E0(game, self);
+    if (result != 0u) return reset_timer(game, self);
     return returned;
 }
 
@@ -133,13 +133,13 @@ GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u3
     }
     const Ptr<mManager> target = target_holder;
     if (target == 0u) gt_core_null_object_check(game);
-    func_089C7F40(game, target, pointer_cast<Object_089C7F40_1>(&result_holder));
+    define_and_register_prototypes(game, target, pointer_cast<Object_089C7F40_1>(&result_holder));
     gt_core_holder_destroy(game, &result_holder.f0);
     return gt_core_holder_destroy(game, &target_holder);
 }
 
 // Reads a float from the stream a1 (tag 0x08CCD9F0) and stores it at self+0x138 and +0x13C.
-GT_FUNCTION(0x089D4968u, func_089D4968, Void, (Game &game, Ptr<Object_089D4968> self, Ptr<Object_089D4968_1> source)) {
+GT_FUNCTION(0x089D4968u, mListBox_load_magnify_ratio, Void, (Game &game, Ptr<Object_089D4968> self, Ptr<Object_089D4968_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_4, 4u);
     put(game, frame.at(0xCu), &g_08D74FDC);
@@ -157,34 +157,34 @@ GT_FUNCTION(0x089D4968u, func_089D4968, Void, (Game &game, Ptr<Object_089D4968> 
         }
     }
     const float value = local_4;
-    self->f138 = value;
-    self->f13C = value;
+    self->h_magnify = value;
+    self->v_magnify = value;
 }
 
 // Advances the position self+0xA0 toward the wanted position (a1): getter 0x089A8DFC or float(self+0x90) + 0x089A8E8C when byte
 // self+0x8D is clear; returns 1 when the position was clamped to float(self+0x9C), else 0, and stores it through 0x089D9B88.
-GT_FUNCTION(0x089D9B90u, func_089D9B90, Word, (Game &game, Ptr<Object_089D83F4> self, Ptr<Object_08809BB0_1> arg)) {
+GT_FUNCTION(0x089D9B90u, advance_position, Word, (Game &game, Ptr<Object_089D83F4> self, Ptr<Object_08809BB0_1> arg)) {
     GT_FRAME(0x20u);
     float wanted;
     if (self->f8D != 0u) {
-        wanted = func_089A8DFC(game, arg);
+        wanted = mRenderContext_getCurrentTime(game, arg);
     } else {
         const float base = self->f90;
         wanted = base + func_089A8E8C(game, arg);
     }
-    const float current = func_089D8410(game, self);
+    const float current = mInterpolator_get_end_delay(game, self);
     const float limit = self->f9C;
     u32 clamped = 0u;
     if (!(limit - current < wanted)) {
         // nothing to move
     } else {
-        const float minimum = func_089D83F4(game, self);
+        const float minimum = mInterpolator_get_start_delay(game, self);
         const s32 steps = signed_of(self->f80);
         const float span = wanted - minimum;
         const float room = limit - (current + minimum);
         if (steps <= 0) {
             wanted = minimum;
-            if (0.0f < room) wanted = minimum + func_08B6728C(game, span, room);
+            if (0.0f < room) wanted = minimum + compute_float_remainder_checked(game, span, room);
         } else {
             u32 step;
             if (self->f8D == 0u) {
@@ -199,10 +199,10 @@ GT_FUNCTION(0x089D9B90u, func_089D9B90, Word, (Game &game, Ptr<Object_089D83F4> 
             }
             if (static_cast<s32>(step) < steps) {
                 if (0.0f < room) {
-                    const float extra = func_08B6728C(game, span, room);
-                    wanted = extra + func_089D83F4(game, self);
+                    const float extra = compute_float_remainder_checked(game, span, room);
+                    wanted = extra + mInterpolator_get_start_delay(game, self);
                 } else {
-                    wanted = func_089D83F4(game, self);
+                    wanted = mInterpolator_get_start_delay(game, self);
                 }
             } else {
                 self->fA0 = static_cast<u32>(steps);
@@ -213,7 +213,7 @@ GT_FUNCTION(0x089D9B90u, func_089D9B90, Word, (Game &game, Ptr<Object_089D83F4> 
             }
         }
     }
-    func_089D9B88(game, self, wanted);
+    mInterpolator_set_time(game, self, wanted);
     return clamped;
 }
 

@@ -88,7 +88,7 @@ u32 heap_allocate(Game &game, Frame &frame, u32 heap, u32 units, u32 chunk_slot)
         const u32 max_units = word(game, heap + 0x18u);
         const u32 chunk_units = units < max_units ? units : max_units;
         if (chunk_slot == kSlotSize) put(game, frame.at(0x60), units);
-        const u32 chunk_result = func_08B2B4D8(game, 0x10u, chunk_units * 8u);
+        const u32 chunk_result = allocate_aligned_with_retry(game, 0x10u, chunk_units * 8u);
         put(game, frame.at(chunk_slot), chunk_result);
         if (chunk_result == 0u) return 0u;
         if (chunk_slot == kSlotSize) units = word(game, frame.at(0x60));
@@ -153,7 +153,7 @@ u32 heap_allocate(Game &game, Frame &frame, u32 heap, u32 units, u32 chunk_slot)
 u32 refill_cached_bin(Game &game, Frame &frame, u32 bin) {
     const u32 bytes = word(game, bin + 0x14u) * kNodeSize;
     put(game, frame.at(0x44), bytes);
-    const u32 heap = func_08BB1544(game);
+    const u32 heap = get_heap_state(game);
     const u32 heap_bytes = word(game, frame.at(0x44));
     const u32 block = heap_allocate(game, frame, heap, ((heap_bytes + 7u) >> 3) + 1u, kSlotChunk);
     put(game, frame.at(kSlotBlock), block);
@@ -180,7 +180,7 @@ u32 new_bin_header(Game &game, Frame &frame, u32 pool) {
         const u32 bytes = stride * word(game, pool + 0x14u);
         put(game, frame.at(0x3C), stride);
         put(game, frame.at(0x38), bytes);
-        const u32 heap = func_08BB1544(game);
+        const u32 heap = get_heap_state(game);
         const u32 heap_bytes = word(game, frame.at(0x38));
         const u32 block = heap_allocate(game, frame, heap, ((heap_bytes + 7u) >> 3) + 1u, kSlotSize);
         put(game, frame.at(kSlotBlock), block);
@@ -206,7 +206,7 @@ u32 new_bin_header(Game &game, Frame &frame, u32 pool) {
 u32 refill_found_bin(Game &game, Frame &frame, u32 bin) {
     const u32 stride = ((word(game, bin + 0x10u) - 1u) & ~3u) + 4u;
     const u32 bytes = stride * word(game, bin + 0x14u);
-    const u32 chunk = func_08BB6964(game, bytes);
+    const u32 chunk = allocate_pool_block(game, bytes);
     put(game, frame.at(kSlotSize), chunk);
     if (chunk != 0u) {
         const u32 end = word(game, bin + 4u);
@@ -226,11 +226,11 @@ u32 refill_found_bin(Game &game, Frame &frame, u32 bin) {
 }
 
 void pool_free(Game &game, Frame &frame, u32 block, u32 size, u32 size_slot) {
-    const u32 pool = func_08BB1F48(game);
+    const u32 pool = get_size_class_pools(game);
     put(game, frame.at(size_slot), size);
     u32 bin = word(game, pool + 0x34u);
     if (bin == 0u || word(game, bin + 0x10u) != size) {
-        const u32 found = func_08BB1D0C(game, word(game, pool + 0x24u), word(game, pool + 0x28u),
+        const u32 found = find_upper_bound(game, word(game, pool + 0x24u), word(game, pool + 0x28u),
                                         frame.at(size_slot), 0x08BB1B40u);
         bin = word(game, found);
         put(game, pool + 0x34u, bin);
@@ -252,19 +252,19 @@ void destroy(Game &game, Frame &frame, u32 object, u32 size_slot) {
     const u32 box = word(game, object + 0xCu);
     pool_free(game, frame, box, kBoxSize, size_slot);
     put(game, object + 0xCu, 0u);
-    func_08BB1FF0(game, object);
+    release_node_chain(game, object);
     pool_free(game, frame, object, kNodeSize, size_slot);
 }
 
 u32 allocate_node(Game &game, Frame &frame) {
-    const u32 pool = func_08BB1F48(game);
+    const u32 pool = get_size_class_pools(game);
     put(game, frame.at(kSlotFirstSize), kNodeSize);
     u32 bin = word(game, pool + 0x30u);
     if (bin != 0u && word(game, bin + 0x10u) == kNodeSize) {
         if (word(game, bin + 0xCu) != 0u) return pop_free(game, bin);
         return refill_cached_bin(game, frame, bin);
     }
-    const u32 position = func_08BB1D0C(game, word(game, pool + 0x24u), word(game, pool + 0x28u),
+    const u32 position = find_upper_bound(game, word(game, pool + 0x24u), word(game, pool + 0x28u),
                                         frame.at(kSlotFirstSize), 0x08BB1B40u);
     const u32 end = word(game, pool + 0x28u);
     bool found = false;
@@ -307,7 +307,7 @@ void release(Game &game, Frame &frame, u32 object, u32 size_slot) {
 } // namespace
 
 // Collects and scores candidate boxes for the table's source object, updating the tree and result vector.
-GT_FUNCTION(0x08BB6D50u, func_08BB6D50, Void, (Game &game, Ptr<Object_08BB404C> table, u32 source)) {
+GT_FUNCTION(0x08BB6D50u, expand_best_path_node, Void, (Game &game, Ptr<Object_08BB404C> table, u32 source)) {
     Frame frame(game, kFrameBytes);
     put(game, frame.at(0x54), source);
     const Ptr<Object_08B5F174> header = address_of(table->f4);
@@ -318,9 +318,9 @@ GT_FUNCTION(0x08BB6D50u, func_08BB6D50, Void, (Game &game, Ptr<Object_08BB404C> 
     {
         const Ptr<Object_08B5F174> leftmost = table->f4.f8.f0;
         put(game, frame.at(kSlotNode), leftmost);
-        const Ptr<Object_08BB6D50_removed> removed = func_08B5F444(game, leftmost, header);
+        const Ptr<Object_08BB6D50_removed> removed = unlink_tree_node_and_rebalance(game, leftmost, header);
         release(game, frame, removed->f10, kSlotFirstSize);
-        func_08BB6BFC(game, removed);
+        free_heap_block_2(game, removed);
         table->f4.f10.f0 -= 1u;
     }
 
@@ -333,7 +333,7 @@ GT_FUNCTION(0x08BB6D50u, func_08BB6D50, Void, (Game &game, Ptr<Object_08BB404C> 
         const u32 parent_key = parent != 0u ? u32(parent->fC) : 0u;
         const Ptr<Object_088B859C_2> current_key = current_slot->f0->fC;
         put(game, frame.at(0x4C), extra);
-        func_088B859C(game, object->fC, parent_key, current_key, extra, frame.at(kSlotResults));
+        collect_next_path_nodes(game, object->fC, parent_key, current_key, extra, frame.at(kSlotResults));
     }
 
     const u32 results_end = word(game, frame.at(kSlotResults + 4u));
@@ -345,7 +345,7 @@ GT_FUNCTION(0x08BB6D50u, func_08BB6D50, Void, (Game &game, Ptr<Object_08BB404C> 
         const Ptr<Object_08BB6D50_object_v2> object = word(game, word(game, frame.at(0x54)));
         const Ptr<Object_088B6E08_1> box = *record;
         float score = object->f4;
-        score += func_088B6E08(game, object->fC, box, word(game, frame.at(0x4C)));
+        score += compute_path_step_cost(game, object->fC, box, word(game, frame.at(0x4C)));
 
         Ptr<Object_08B5F174> iterator = header;
         u32 key_box = 0u;
@@ -412,7 +412,7 @@ GT_FUNCTION(0x08BB6D50u, func_08BB6D50, Void, (Game &game, Ptr<Object_08BB404C> 
             placed->f4 = score;
             const Ptr<Object_08BB6D50_slot_now> slot_now = word(game, frame.at(0x50));
             const float extra_score =
-                func_088B6B48(game, placed->fC, slot_now->f0->fC, extra_now);
+                compute_course_point_distance(game, placed->fC, slot_now->f0->fC, extra_now);
             placed->f8 = score + extra_score;
         }
 
@@ -434,13 +434,13 @@ GT_FUNCTION(0x08BB6D50u, func_08BB6D50, Void, (Game &game, Ptr<Object_08BB404C> 
             const Ptr<Object_08A4FC60> value = iterator->f10.f0;
             if (value != 0u && word(game, value + 0x10u) == 0u) destroy(game, frame, value, kSlotSize);
             put(game, frame.at(kSlotIterator), iterator);
-            const Ptr<Object_08BB6D50_removed_v2> removed = func_08B5F444(game, iterator, header);
+            const Ptr<Object_08BB6D50_removed_v2> removed = unlink_tree_node_and_rebalance(game, iterator, header);
             release(game, frame, removed->f10, kSlotSize);
-            func_08BB6BFC(game, removed);
+            free_heap_block_2(game, removed);
             table->f4.f10.f0 -= 1u;
         }
 
-        func_08BB4368(game, table, frame.at(kSlotNode));
+        insert_by_float_key(game, table, frame.at(kSlotNode));
         release(game, frame, word(game, frame.at(kSlotNode)), kSlotSize);
     }
 
@@ -457,11 +457,11 @@ GT_FUNCTION(0x08BB6D50u, func_08BB6D50, Void, (Game &game, Ptr<Object_08BB404C> 
         }
         vector_now->f4 = slot + 4u;
     } else {
-        func_08BB43C8(game, vector_now, end, word(game, frame.at(0x54)));
+        insert_counted_pointer(game, vector_now, end, word(game, frame.at(0x54)));
     }
     func_08BB1B10(game, word(game, frame.at(kSlotResults)), word(game, frame.at(kSlotResults + 4u)));
     const u32 results = word(game, frame.at(kSlotResults));
-    if (results != 0u) func_08BB6BFC(game, results);
+    if (results != 0u) free_heap_block_2(game, results);
 }
 
 } // namespace gt::game

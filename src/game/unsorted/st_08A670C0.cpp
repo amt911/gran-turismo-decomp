@@ -33,7 +33,7 @@ using namespace structured;
 using namespace st_08A670C0;
 
 // Constructor: stores byte 0x26 at self+4 (clearing the other three bytes), sets vtable 0x08CD2E80, builds self+8 and clears self+0x14.
-GT_FUNCTION(0x08A670C0u, func_08A670C0, Void, (Game &game, Ptr<Object_08A67074> self, u32 src)) {
+GT_FUNCTION(0x08A670C0u, Class_08CD2E80_construct_2, Void, (Game &game, Ptr<Object_08A67074> self, u32 src)) {
     GT_FRAME(0x10u);
     put8(game, self + 4u, 0x26u);
     const u32 flags = self->f4;
@@ -62,12 +62,12 @@ GT_FUNCTION(0x08A71844u, hStreamReader_register_members, Word, (Game &game, Ptr<
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B87108(game, object, text_08CB0A34, 0x08A71370u);
-    func_08B87108(game, object, text_08CB0A3C, 0x08A70F80u);
-    func_08B87108(game, object, text_08CB0A44, 0x08A7150Cu);
-    func_08B87108(game, object, text_08CB0A48, 0x08A70FD4u);
-    func_08B87108(game, object, text_08CB0A50, 0x08A71594u);
-    return func_08B878E8(game, object, text_08CB0A58, 0x08A71294u, 0x08A71294u);
+    register_native_method(game, object, text_08CB0A34, 0x08A71370u);
+    register_native_method(game, object, text_08CB0A3C, 0x08A70F80u);
+    register_native_method(game, object, text_08CB0A44, 0x08A7150Cu);
+    register_native_method(game, object, text_08CB0A48, 0x08A70FD4u);
+    register_native_method(game, object, text_08CB0A50, 0x08A71594u);
+    return register_attribute(game, object, text_08CB0A58, 0x08A71294u, 0x08A71294u);
 }
 
 // Constructor: formats 0x08CB0AC8 into the buffer at frame+4, calls the object's virtual +0x108 (object, text),
@@ -89,17 +89,17 @@ GT_FUNCTION(0x08A72364u, hStream_register_members, Word, (Game &game, Ptr<Object
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B87108(game, object, text_08CB0AD0, 0x08A71F70u);
-    func_08B87108(game, object, text_08CB0AD8, 0x08A7210Cu);
-    func_08B87108(game, object, text_08CB0AE0, 0x08A71EC8u);
-    func_08B87108(game, object, text_08CB0AE8, 0x08A71F1Cu);
-    return func_08B8D51C(game, object, text_08CB0AF0, 0x08A724B4u, 0u);
+    register_native_method(game, object, text_08CB0AD0, 0x08A71F70u);
+    register_native_method(game, object, text_08CB0AD8, 0x08A7210Cu);
+    register_native_method(game, object, text_08CB0AE0, 0x08A71EC8u);
+    register_native_method(game, object, text_08CB0AE8, 0x08A71F1Cu);
+    return register_attribute_with_one_handler(game, object, text_08CB0AF0, 0x08A724B4u, 0u);
 }
 
 // Copies the tree at `src` into `dst`: releases dst's old +0x10 block, copies the +0xC field, and when src has a +0x10
 // block builds a new 0x240-byte one for dst, copies the root chain (0x08C2605C) and sets its leftmost/rightmost links.
 // Returns dst.
-GT_FUNCTION(0x08A781D4u, func_08A781D4, Void, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
+GT_FUNCTION(0x08A781D4u, assign_tree, Void, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
     GT_FRAME(0x10u);
     if (dst == src) {
         return;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08A781D4u, func_08A781D4, Void, (Game &game, Ptr<Object_08A5B8B0> 
     node->f4.f8 = pointer_cast<Object_08B93AE8_result>(links);
     node->f4.fC = pointer_cast<Object_08B93AE8_result>(links);
     if (subtree != 0u) {
-        const Ptr<Object_08B5F174> copy = func_08C2605C(game, node, subtree, links);
+        const Ptr<Object_08B5F174> copy = clone_subtree(game, node, subtree, links);
         node->f4.f4 = copy;
         Ptr<Object_08B5F174> left = copy;
         for (Ptr<Object_08B5F174> next = left->f8.f0; next != 0u; next = left->f8.f0) left = next;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08A78F54u, Object_toLong, Word, (Game &game, u32 self, Ptr<Object_
     if (helper == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, helper, 0x40u, {helper});
     const u32 answer = both.v0;
-    func_08A83160(game, &local_0, helper_slot, answer, both.v1);
+    new_long_holder_from_words(game, &local_0, helper_slot, answer, both.v1);
     if (self != address_of(local_0)) gt_core_holder_reset(game, self, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }

@@ -40,13 +40,13 @@ void call_bound_with_query(Game &game, u32 source, u32 count, u32 argument, u32 
 } // namespace
 
 // Calls the bound member in `holder` on the object built from `source`, with what func_08A6BF80 answers for the object made from `argument`.
-GT_FUNCTION(0x08C196F4u, func_08C196F4, Void, (Game &game, u32, u32 source, u32 count, u32 argument, u32 holder)) {
-    call_bound_with_query(game, source, count, argument, holder, with_words<mEngineSound_holder_from>, with_words<func_08A6C410>, func_08A6BF80);
+GT_FUNCTION(0x08C196F4u, call_bound_with_string_query, Void, (Game &game, u32, u32 source, u32 count, u32 argument, u32 holder)) {
+    call_bound_with_query(game, source, count, argument, holder, with_words<mEngineSound_holder_from>, with_words<convert_to_string>, func_08A6BF80);
 }
 
 // Calls the bound member in `holder` on the object built from `source`, with what func_08A855E8 answers for the object made from `argument`.
-GT_FUNCTION(0x08C1AE00u, func_08C1AE00, Void, (Game &game, u32, u32 source, u32 count, u32 argument, u32 holder)) {
-    call_bound_with_query(game, source, count, argument, holder, with_words<mTime_holder_from>, with_words<func_08A85940>, with_words<func_08A855E8>);
+GT_FUNCTION(0x08C1AE00u, call_bound_with_integer_query, Void, (Game &game, u32, u32 source, u32 count, u32 argument, u32 holder)) {
+    call_bound_with_query(game, source, count, argument, holder, with_words<mTime_holder_from>, with_words<convert_to_integer_2>, with_words<func_08A855E8>);
 }
 
 } // namespace gt::game

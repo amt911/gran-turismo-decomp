@@ -50,16 +50,16 @@ using namespace st_08B8A338;
 
 // Tears down the object in a1 (null: nothing): 0x0881A774, then 0x088A7548 on its thirty 8-byte slots from +0x43C downwards,
 // then the tail call 0x08B64654(object).
-GT_FUNCTION(0x08B8A338u, func_08B8A338, Void, (Game &game, Ptr<u32>, Ptr<Object_0881A774> object)) {
+GT_FUNCTION(0x08B8A338u, Class_08CBE560_destroy_with_thirty_slots, Void, (Game &game, Ptr<u32>, Ptr<Object_0881A774> object)) {
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
-        func_0881A774(game, object);
+        free_member_buffer(game, object);
         const Ptr<Object_0881AFA0_1> slots = address_of(object->f354[0u]);
         const u32 slots_end = object + 0x444u;
         if (slots != 0u) {
             u32 slot = slots_end - 8u;
-            for (u32 i = 0u; i < 30u; ++i, slot -= 8u) func_088A7548(game, slot);
+            for (u32 i = 0u; i < 30u; ++i, slot -= 8u) release_info_and_object(game, slot);
         }
     }
     operator_delete(game, object);
@@ -67,9 +67,9 @@ GT_FUNCTION(0x08B8A338u, func_08B8A338, Void, (Game &game, Ptr<u32>, Ptr<Object_
 
 // Writes `size` (t0) bytes from `source` (a3) at `offset` (a1) into the buffer of a0, after 0x08B8634C(a0, offset, a2, size) has
 // made room. Returns a0.
-GT_FUNCTION(0x08B8A43Cu, func_08B8A43C, Void, (Game &game, Ptr<u32> object, u32 offset, u32 range, Ptr<u8> source, u32 size)) {
+GT_FUNCTION(0x08B8A43Cu, replace_string_range, Void, (Game &game, Ptr<u32> object, u32 offset, u32 range, Ptr<u8> source, u32 size)) {
     GT_FRAME(0x20u);
-    func_08B8634C(game, pointer_cast<Object_08B8634C>(object), offset, range, size);
+    mutate_string_gap(game, pointer_cast<Object_08B8634C>(object), offset, range, size);
     if (size != 0u) {
         const Ptr<Object_0880D054_2> destination = *object + offset;
         if (size == 1u) {
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B8A43Cu, func_08B8A43C, Void, (Game &game, Ptr<u32> object, u32 
 
 // For each 24-byte record in [a0, a1): 0x08B8A644(begin of its buffer +8, end +0xC, a frame slot), then the buffer (when there is
 // one) is freed with 0x08A5BC54(buffer, capacity end +0x10 - buffer rounded down to even, 4).
-GT_FUNCTION(0x08B8A9E0u, func_08B8A9E0, Void, (Game &game, Ptr<Object_08B8A9E0> record, u32 end)) {
+GT_FUNCTION(0x08B8A9E0u, destroy_record_range, Void, (Game &game, Ptr<Object_08B8A9E0> record, u32 end)) {
     GT_FRAME(0x20u);
     for (; record != end; ++record) {
         func_08B8A644(game, record->f8, record->fC);
@@ -93,20 +93,20 @@ GT_FUNCTION(0x08B8A9E0u, func_08B8A9E0, Void, (Game &game, Ptr<Object_08B8A9E0> 
 
 // Makes a 0x18-byte object (vtable 0x08CBEB68, +0x14 = a3), wraps it in a smart pointer on the frame, hands that to
 // 0x08A7C5C8(a0, pointer) and destroys the pointer.
-GT_FUNCTION(0x08B8D470u, func_08B8D470, Word, (Game &game, Ptr<Object_08808D54> owner, u32 text, u32, u32 value)) {
+GT_FUNCTION(0x08B8D470u, register_named_value_member, Word, (Game &game, Ptr<Object_08808D54> owner, u32 text, u32, u32 value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A69B3C, name, 8u);
     GT_LOCAL(Object_08A7C5C8_1, holder, 4u);
     Symbol_from_text(game, &name, text);
     const Ptr<Object_08B8D388> object = allocate_memory(game, 0x18u, 4u);
-    func_08A98220(game, address_of(object->f0), address_of(name));
+    Class_08CD4730_construct(game, address_of(object->f0), address_of(name));
     object->f0 = methods_08CBEB68;
     object->f14 = value;
     Symbol_release(game, &name.f0);
     local_0 = object;
     func_08A5D414(game, &holder.f0, address_of(local_0));
-    func_08A7C5C8(game, owner, &holder);
+    call_method_with_resolved_value(game, owner, &holder);
     return gt_core_holder_destroy(game, &holder.f0);
 }
 
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08B8E0D8u, stObject_destroy_and_free, Void, (Game &game, Ptr<stObj
         object->f0 = methods_08CBEDF8;
         if (child != 0u) call_virtual(game, child, 4u, {child});
         object->f0 = methods_08CB7440;
-        func_08A7D4E4(game, pointer_cast<hModule>(object));
+        hModule_destroy_2(game, pointer_cast<hModule>(object));
     }
     free_memory(game, object);
 }
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B90DB0u, func_08B90DB0, Void, (Game &game, Ptr<Object_088676F0_2
 
 // Unguarded insertion into an ascending run of (float key, signed tag) records that ends at a0: the larger records move up one
 // place and the record at object goes into the hole.
-GT_FUNCTION(0x08B92A3Cu, func_08B92A3C, Void, (Game &game, Ptr<Object_08B92A3C> hole, Ptr<Object_08B92A3C_1> object)) {
+GT_FUNCTION(0x08B92A3Cu, insert_record_unguarded, Void, (Game &game, Ptr<Object_08B92A3C> hole, Ptr<Object_08B92A3C_1> object)) {
     const float key = object->f0;
     const u32 tag = object->f4;
     for (;;) {
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08B92A3Cu, func_08B92A3C, Void, (Game &game, Ptr<Object_08B92A3C> 
 }
 
 // Quicksort partition of the (float key, signed tag) records in [a0, a1) around the pivot record at object. Returns the cut.
-GT_FUNCTION(0x08B92AA4u, func_08B92AA4, Word, (Game &game, Ptr<Object_08B92AA4> up, u32 down, Ptr<Object_08B92AA4_2> object)) {
+GT_FUNCTION(0x08B92AA4u, partition_around_pivot, Word, (Game &game, Ptr<Object_08B92AA4> up, u32 down, Ptr<Object_08B92AA4_2> object)) {
     const float pivot_key = object->f0;
     const s32 pivot_tag = object->f4;
     for (;;) {
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08B92AA4u, func_08B92AA4, Word, (Game &game, Ptr<Object_08B92AA4> 
 
 // Insertion sort of the (float key, signed tag) records in [a0, a1): a record below the first one shifts the whole run up and
 // goes to the front, any other is inserted by 0x08B92A3C.
-GT_FUNCTION(0x08B92C28u, func_08B92C28, Void, (Game &game, Ptr<Object_08B92C28> first, u32 end)) {
+GT_FUNCTION(0x08B92C28u, insertion_sort_float_tag_records, Void, (Game &game, Ptr<Object_08B92C28> first, u32 end)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B92A3C_1, local_0, 0u);
     if (first == end) return;
@@ -226,36 +226,36 @@ GT_FUNCTION(0x08B92C28u, func_08B92C28, Void, (Game &game, Ptr<Object_08B92C28> 
         } else {
             local_0.f4 = tag;
             local_0.f0 = key;
-            func_08B92A3C(game, next, &local_0);
+            insert_record_unguarded(game, next, &local_0);
         }
     }
 }
 
 // Final insertion sort of [a0, a1): up to 16 records go straight to 0x08B92C28; otherwise the first 16 are sorted by it and each
 // later one is inserted with 0x08B92A3C.
-GT_FUNCTION(0x08B92D1Cu, func_08B92D1C, Void, (Game &game, Ptr<Object_08B92C28> first, u32 end)) {
+GT_FUNCTION(0x08B92D1Cu, final_insertion_sort, Void, (Game &game, Ptr<Object_08B92C28> first, u32 end)) {
     {
         GT_FRAME(0x20u);
         GT_LOCAL(Object_08B92A3C_1, local_0, 0u);
         if ((signed_of(end - first) >> 3) >= 17) {
             const Ptr<Object_08B92A3C> middle = address_of(first->f80);
-            func_08B92C28(game, first, middle);
+            insertion_sort_float_tag_records(game, first, middle);
             for (Ptr<Object_08B92A3C> next = middle; next != end; ++next) {
                 const u32 high = next->f4;
                 const u32 low = bits(next->f0);
                 bits(local_0.f0) = low;
                 local_0.f4 = high;
-                func_08B92A3C(game, next, &local_0);
+                insert_record_unguarded(game, next, &local_0);
             }
             return;
         }
     }
-    func_08B92C28(game, first, end);
+    insertion_sort_float_tag_records(game, first, end);
 }
 
 // Heap sort of the (float key, tag) records in [a0, a1): the top goes to the end and 0x08B92850 sifts the record it displaced
 // into the smaller heap.
-GT_FUNCTION(0x08B92DB0u, func_08B92DB0, Void, (Game &game, Ptr<Object_08B929A0> first, u32 last)) {
+GT_FUNCTION(0x08B92DB0u, sort_float_tag_heap, Void, (Game &game, Ptr<Object_08B929A0> first, u32 last)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B92850_3, local_0, 0u);
     s32 bytes = signed_of(last - first);
@@ -275,13 +275,13 @@ GT_FUNCTION(0x08B92DB0u, func_08B92DB0, Void, (Game &game, Ptr<Object_08B929A0> 
         Ptr<Object_08B929A0_1>(last)->f4 = top_high;
         bytes -= 8;
         count = bytes >> 3;
-        func_08B92850(game, pointer_cast<Object_08B92790>(first), 0u, static_cast<u32>(count), &local_0);
+        adjust_float_tag_heap(game, pointer_cast<Object_08B92790>(first), 0u, static_cast<u32>(count), &local_0);
     } while (count >= 2);
 }
 
 // Introsort loop over the (float key, signed tag) records in [a0, a1) with depth limit a2: median-of-three pivot, partition by
 // 0x08B92AA4, recurse on the right part and loop on the left; out of depth, tail call 0x08B92E58 (heap sort).
-GT_FUNCTION(0x08B92F48u, func_08B92F48, Void, (Game &game, Ptr<Object_08B929A0> first, Ptr<Object_08B929A0_1> last, u32 depth_limit)) {
+GT_FUNCTION(0x08B92F48u, introsort_float_tag_pairs, Void, (Game &game, Ptr<Object_08B929A0> first, Ptr<Object_08B929A0_1> last, u32 depth_limit)) {
     {
         GT_FRAME(0x30u);
         s32 count = signed_of(last - first) >> 3;
@@ -308,8 +308,8 @@ GT_FUNCTION(0x08B92F48u, func_08B92F48, Void, (Game &game, Ptr<Object_08B929A0> 
                 const u32 low = bits(Ptr<Object_08B929A0>(pivot)->f0);
                 put(game, frame.at(4u), high);
                 put(game, frame.at(0u), low);
-                const Ptr<Object_08B929A0_1> cut = func_08B92AA4(game, pointer_cast<Object_08B92AA4>(first), last, frame.at(0u));
-                func_08B92F48(game, pointer_cast<Object_08B929A0>(cut), last, depth);
+                const Ptr<Object_08B929A0_1> cut = partition_around_pivot(game, pointer_cast<Object_08B92AA4>(first), last, frame.at(0u));
+                introsort_float_tag_pairs(game, pointer_cast<Object_08B929A0>(cut), last, depth);
                 last = cut;
                 count = signed_of(last - first) >> 3;
                 if (count < 17) {
@@ -321,7 +321,7 @@ GT_FUNCTION(0x08B92F48u, func_08B92F48, Void, (Game &game, Ptr<Object_08B929A0> 
             }
         }
     }
-    func_08B92E58(game, first, last, last);
+    partial_sort_float_tag_pairs(game, first, last, last);
 }
 
 } // namespace gt::game

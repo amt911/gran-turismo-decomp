@@ -38,14 +38,14 @@ using namespace st_08920064;
 
 // Arguments: a1 = an object, a2 = an index. When the index is not negative and 0x088DC90C(object, index) answers 1, goes on
 // into 0x088DCD90(object, index); otherwise returns 0.
-GT_FUNCTION(0x08920064u, func_08920064, Word, (Game &game, Ptr<Object_0891FC34_3>, Ptr<Object_08865F04_2> object, u32 index)) {
+GT_FUNCTION(0x08920064u, get_vehicle_if_type_one, Word, (Game &game, Ptr<Object_0891FC34_3>, Ptr<Object_08865F04_2> object, u32 index)) {
     bool forward = false;
     {
         GT_FRAME(0x10u);
-        if (signed_of(index) >= 0) forward = func_088DC90C(game, object, index) == 1u;
+        if (signed_of(index) >= 0) forward = get_entry_type(game, object, index) == 1u;
     }
     if (forward) {
-        return func_088DCD90(game, object, index);
+        return get_entry_vehicle_2(game, object, index);
     } else {
         return 0u;
     }
@@ -68,7 +68,7 @@ GT_FUNCTION(0x089200F4u, func_089200F4, Word, (Game &game, Ptr<Object_0891FC34_3
 
 // Dead zone: f12 = value, f13 = gain, f14 = result inside the zone, f15 = half width of the zone. Outside it returns the
 // excess over the edge, rescaled by 1 / (1 - width), times the gain.
-GT_FUNCTION(0x089202A0u, func_089202A0, Float, (Game &, float value, float gain, float inside, float width)) {
+GT_FUNCTION(0x089202A0u, apply_dead_zone, Float, (Game &, float value, float gain, float inside, float width)) {
     float excess;
     if (value < -width) {
         excess = width + value;
@@ -82,19 +82,19 @@ GT_FUNCTION(0x089202A0u, func_089202A0, Float, (Game &, float value, float gain,
 
 // Calls 0x08921944(1, 0xFFFF).
 GT_FUNCTION(0x089219DCu, func_089219DC, Word, (Game &game)) {
-    return func_08921944(game, 1u, 0xFFFFu);
+    return init_static_vector_constants(game, 1u, 0xFFFFu);
 }
 
 // Fills the record a0 for the owner a1 and the kind a2, and returns the record. +0..+0x14 are six floats, +0x18 a scale,
 // +0x1C a flags word; they come from the owner's object at +0x244 (virtual +0xC8) or from defaults.
-GT_FUNCTION(0x08921AF0u, func_08921AF0, Void, (Game &game, Ptr<Object_08921AF0> record, Ptr<Object_0891FC34_3> owner, u32 kind)) {
+GT_FUNCTION(0x08921AF0u, fill_view_record, Void, (Game &game, Ptr<Object_08921AF0> record, Ptr<Object_0891FC34_3> owner, u32 kind)) {
     GT_FRAME(0x40u);
     const u32 default_flags = g_08C8A87C;
     for (u32 offset = 0u; offset < 0x18u; offset += 4u) put(game, record + offset, 0u);
     record->f18 = 50.0f;
     record->f1C = default_flags;
     bits(record->f18) = bits(owner->f1F8);
-    const u32 state = func_0892074C(game, owner, kind);
+    const u32 state = is_slot_usable(game, owner, kind);
     const bool known_kind = signed_of(kind) < 30;
     if (state == 1u) {
         if (known_kind) {
@@ -136,11 +136,11 @@ GT_FUNCTION(0x08921AF0u, func_08921AF0, Void, (Game &game, Ptr<Object_08921AF0> 
 
 // Forwards to 0x08922DF4 with the member at a0+0x200 as the second argument.
 GT_FUNCTION(0x08922EB0u, func_08922EB0, Word, (Game &game, Ptr<Object_08922DF4> object)) {
-    return func_08922DF4(game, object, address_of(object->f200));
+    return set_camera_from_pose(game, object, address_of(object->f200));
 }
 
 // Clears the bits of the mask clear_mask in the words +0x30 and +0x38 of the object a0; returns the new +0x30.
-GT_FUNCTION(0x08925BCCu, func_08925BCC, Void, (Game &game, Ptr<Object_08925BCC> object, u32 clear_mask)) {
+GT_FUNCTION(0x08925BCCu, clear_flag_bits, Void, (Game &game, Ptr<Object_08925BCC> object, u32 clear_mask)) {
     const u32 kept = ~clear_mask;
     const u32 low = object->f30 & kept;
     const u32 high = object->f38 & kept;
@@ -149,27 +149,27 @@ GT_FUNCTION(0x08925BCCu, func_08925BCC, Void, (Game &game, Ptr<Object_08925BCC> 
 }
 
 // Calls 0x08B2213C(element, key, index) for the current element (0x268 bytes each, array at a0+4, index at a0+0xC).
-GT_FUNCTION(0x08925CA0u, func_08925CA0, Word, (Game &game, Ptr<Object_08925A90> self, u32 key)) {
+GT_FUNCTION(0x08925CA0u, Class_08CC6078_is_current_bit_in_second_only, Word, (Game &game, Ptr<Object_08925A90> self, u32 key)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08865F04_1> base = self->f4;
     const u32 index = self->fC;
-    return func_08B2213C(game, base + index * 0x268u, key);
+    return is_bit_in_second_only(game, base + index * 0x268u, key);
 }
 
 // Returns the low byte of 0x08B21410(part+0xF4, value, part, index), where part is at +0x60 of the current element (0x268 bytes
 // each, array at a0+4, index at a0+0xC).
-GT_FUNCTION(0x08925CD4u, func_08925CD4, Word, (Game &game, Ptr<Object_08925A90> self, u32 value)) {
+GT_FUNCTION(0x08925CD4u, Class_08CC6078_is_current_part_bit_set, Word, (Game &game, Ptr<Object_08925A90> self, u32 value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08865F04_1> base = self->f4;
     const u32 index = self->fC;
     const Ptr<Object_08925CD4_part> part = pointer_cast<Object_08925CD4_part>(base[index].f60);
-    const u32 result = func_08B21410(game, part->fF4, value);
+    const u32 result = is_bit_set_2(game, part->fF4, value);
     return result & 0xFFu;
 }
 
 // Calls 0x08926454(1, 0xFFFF).
 GT_FUNCTION(0x0892647Cu, func_0892647C, Word, (Game &game)) {
-    return func_08926454(game, 1u, 0xFFFFu);
+    return init_static_magic_value(game, 1u, 0xFFFFu);
 }
 
 // Adds one to the counter at 0x08CF28BC and returns the value it had.

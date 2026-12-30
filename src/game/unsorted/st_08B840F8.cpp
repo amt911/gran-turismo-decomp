@@ -56,7 +56,7 @@ using namespace structured;
 using namespace st_08B840F8;
 
 // Forwards to platform::sas_set_adsr on the core at 0x08D74100 when the module at 0x08D740F8 is up, else returns 0x80420100.
-GT_FUNCTION(0x08B840F8u, func_08B840F8, Word, (Game &game, u32 voice, u32 flags, u32 attack, u32 decay, u32 sustain, u32 release)) {
+GT_FUNCTION(0x08B840F8u, set_voice_adsr, Word, (Game &game, u32 voice, u32 flags, u32 attack, u32 decay, u32 sustain, u32 release)) {
     GT_FRAME(0x10u);
     if (g_08D740F8 == 0u) {
         return 0x80420100u;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B840F8u, func_08B840F8, Word, (Game &game, u32 voice, u32 flags,
 
 // Partial sort of 24-byte records: makes a heap of [first, middle), swaps into it every record of [middle, last) that
 // sorts before its top, and heap-sorts it.
-GT_FUNCTION(0x08B8BC08u, func_08B8BC08, Void, (Game &game, Ptr<Object_08B8B33C_1> first, Ptr<Object_08B8B4A4_1> middle, Ptr<Object_08B8B4A4_1> last)) {
+GT_FUNCTION(0x08B8BC08u, partial_sort_records_2, Void, (Game &game, Ptr<Object_08B8B33C_1> first, Ptr<Object_08B8B4A4_1> middle, Ptr<Object_08B8B4A4_1> last)) {
     GT_FRAME(0x90u);
     GT_LOCAL(u32, local_60, 0x60u);
     // Exact division by 24 (shift, then the inverse of 3): a span that is no multiple wraps, it does not round.
@@ -86,14 +86,14 @@ GT_FUNCTION(0x08B8BC08u, func_08B8BC08, Void, (Game &game, Ptr<Object_08B8B33C_1
             put(game, frame.at(0x24u), high);
             put(game, frame.at(0x20u), low);
             last_capacity = copy_vector_r309(game.rt, game.ctx, frame.at(0x28u), record + 8u, frame.at(5u));
-            func_08B8B7B4(game, pointer_cast<Object_08B8B630>(first), static_cast<u32>(index), static_cast<u32>(count), frame.at(0x20u));
+            adjust_heap_by_halfword_vector(game, pointer_cast<Object_08B8B630>(first), static_cast<u32>(index), static_cast<u32>(count), frame.at(0x20u));
             drop_vector_r309(game.rt, game.ctx, frame.at(0x28u), frame.at(4u));
             if (index == 0) break;
         }
     }
     // The bounds are read back from their frame slots, as the original does after every call.
     for (Ptr<Object_08B8BC08_record> record = word(game, frame.at(0x50u)); record < word(game, frame.at(0x54u)); ++record) {
-        if (func_08B8A72C(game, pointer_cast<u16>(record->f8.f0), record->f8.f4, pointer_cast<u16>(first->f8.f0), first->f8.f4) == 0u) {
+        if (is_lexicographically_less(game, pointer_cast<u16>(record->f8.f0), record->f8.f4, pointer_cast<u16>(first->f8.f0), first->f8.f4) == 0u) {
             continue;
         }
         // Keep the record, move the top of the heap into its place and sift the kept one in from the top.
@@ -106,18 +106,18 @@ GT_FUNCTION(0x08B8BC08u, func_08B8BC08, Void, (Game &game, Ptr<Object_08B8B33C_1
         const u32 top_high = first->f4;
         record->f0 = top_low;
         record->f4 = top_high;
-        if (record != first) func_08B8AD88(game, address_of(record->f8), address_of(first->f8));
+        if (record != first) assign_halfword_vector(game, address_of(record->f8), address_of(first->f8));
         const u32 kept_high = word(game, frame.at(0x3Cu));
         const u32 kept_low = word(game, frame.at(0x38u));
         put(game, frame.at(0xCu), kept_high);
         put(game, frame.at(8u), kept_low);
         last_capacity = copy_vector_r309(game.rt, game.ctx, frame.at(0x10u), frame.at(0x40u), frame.at(2u));
-        func_08B8B7B4(game, pointer_cast<Object_08B8B630>(first), 0u, static_cast<u32>(count), frame.at(8u));
+        adjust_heap_by_halfword_vector(game, pointer_cast<Object_08B8B630>(first), 0u, static_cast<u32>(count), frame.at(8u));
         drop_vector_r309(game.rt, game.ctx, frame.at(0x10u), frame.at(1u));
         drop_vector_r309(game.rt, game.ctx, frame.at(0x40u), frame.at(0u));
     }
       // the failed `record < last` test
-    func_08B8B9E8(game, first, word(game, frame.at(0x50u)));
+    sort_heap_by_halfword_vector(game, first, word(game, frame.at(0x50u)));
 }
 
 } // namespace gt::game

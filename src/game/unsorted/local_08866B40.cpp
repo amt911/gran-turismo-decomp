@@ -24,7 +24,7 @@ using namespace structured;
 
 // Sets up the screen of `self` from the two words at `words`: restarts the object at self+0x98, builds a record on the
 // stack for 0x0888A0F4 (and 0x08917060), then tells the listener at self+0x94 through its virtuals +0x30 and +0x14.
-GT_FUNCTION(0x08866B40u, func_08866B40, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<Object_08866B40_1> words)) {
+GT_FUNCTION(0x08866B40u, set_up_screen_2, Void, (Game &game, Ptr<Object_0885DD70> self, Ptr<Object_08866B40_1> words)) {
     GT_FRAME(0x70u);
     const Ptr<Object_08AF1274_1> name = address_of(self->f4524);
     const Ptr<Object_08867D0C_1> slot = address_of(self->f45D4);
@@ -32,10 +32,10 @@ GT_FUNCTION(0x08866B40u, func_08866B40, Void, (Game &game, Ptr<Object_0885DD70> 
     const Ptr<Object_08916AC0_1> first = words->f0;
     const u32 second = words->f4;
     func_0890B3D8(game, self->f98);
-    func_0890B56C(game, self->f98);
-    func_0890B3E0(game, self->f98, second, 0u, 1.0f);
+    reset_all_channels(game, self->f98);
+    append_entry_if_room(game, self->f98, second, 0u, 1.0f);
     func_08AF2640(game, pointer_cast<Object_08AF2640>(name));
-    const Ptr<Object_08916AC0> answer = func_08916C58(game, self + 0x45DCu, first);
+    const Ptr<Object_08916AC0> answer = find_or_refill_cache_node(game, self + 0x45DCu, first);
     const Ptr<Object_0890B014> count = answer == 0u ? nullptr : address_of(answer->f4);
     self->f98->f30 = count;
     const Ptr<Object_08869D04_1> object = self->f98;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08866B40u, func_08866B40, Void, (Game &game, Ptr<Object_0885DD70> 
     put(game, frame.at(0x34u), 0u);
     put8(game, frame.at(0x3Cu), 0u);
     put(game, frame.at(0x40u), 0u);
-    func_0888A0F4(game, address_of(self->f4584), record, slot, first);
+    dispatch_object_to_handler(game, address_of(self->f4584), record, slot, first);
     if (answer != 0u) func_08917060(game, answer, record, slot, first);
     self->f98->f34 = name;
     const Ptr<Object_0890F664_1> head = self->f3F98;
@@ -89,9 +89,9 @@ GT_FUNCTION(0x0886E4D8u, func_0886E4D8, Void, (Game &game, Ptr<Object_0886DE00> 
         func_08AC2730(game, address_of(local_C), key, 0u);
         const Ptr<u8> cell = func_08AC2900(game, &local_C);
         func_08AC26DC(game);
-        if (static_cast<u32>(func_08B7B8C4(game, cell, text_08C9F788)) == 0u) {
+        if (static_cast<u32>(libc_strcasecmp(game, cell, text_08C9F788)) == 0u) {
             func_08AC2730(game, frame.at(8u), key, 2u);
-            func_08AC2A8C(game, frame.at(8u), &local_14, 0u);
+            read_kind_four_or_default(game, frame.at(8u), &local_14, 0u);
             func_08AC26DC(game);
             const u32 length = local_14.f0;
             if (length != 0u) {

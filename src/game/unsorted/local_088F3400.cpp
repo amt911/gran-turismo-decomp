@@ -34,7 +34,7 @@ u32 fields_call(Game &game, u32 self, u32 first, u32 second, u32 callee) {
 
 // from and to are x, y, z floats at +0/+4/+8, radius is the float argument. When radius² < the squared distance, to is
 // moved to from + radius * (to - from) / distance; otherwise nothing is written.
-GT_FUNCTION(0x088F3400u, func_088F3400, Void, (Game &game, Ptr<Object_088F2BA8>, Ptr<Vector3> from, Ptr<Vector3> to, float radius)) {
+GT_FUNCTION(0x088F3400u, limit_point_distance, Void, (Game &game, Ptr<Object_088F2BA8>, Ptr<Vector3> from, Ptr<Vector3> to, float radius)) {
     const float dx = to->x - from->x;
     const float dy = to->y - from->y;
     const float dz = to->z - from->z;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x088F3400u, func_088F3400, Void, (Game &game, Ptr<Object_088F2BA8>,
 // Returns the float selected by the kind byte (+0x270, below 12; the jump table at 0x08C8B3B8 gives the handler) of the sub-object
 // at record + 0xC, using object at record + 8: 0x08949D78 takes object + 0x600, 0x08949D80 object + 0x5FC, 0x08949D88 their mean,
 // 0x08949DA4 object + 0x600 + (sub-object + 0x278) * (object + 0x5FC - object + 0x600). Any other kind leaves 0.
-GT_FUNCTION(0x08949D40u, func_08949D40, Float, (Game &game, Ptr<Car> record)) {
+GT_FUNCTION(0x08949D40u, select_value_by_drive_kind, Float, (Game &game, Ptr<Car> record)) {
     const Ptr<CarState> object = record->state;
     const Ptr<CarRecord> sub = record->record;
     float result = 0.0f;
@@ -73,15 +73,15 @@ GT_FUNCTION(0x08949D40u, func_08949D40, Float, (Game &game, Ptr<Car> record)) {
 
 // Locks object + 0x40 (0x08B34888), inserts value into object + 8 (0x08BE4120) and counts its entries (0x08BE3B38 with
 // 0x80); when the count equals object[0x3C] calls 0x08B34CA0, then tail-calls the unlock 0x08B34B24(object + 0x40).
-GT_FUNCTION(0x0896264Cu, func_0896264C, Word, (Game &game, Ptr<Object_089625E0> object, u32 value)) {
+GT_FUNCTION(0x0896264Cu, free_block_4, Word, (Game &game, Ptr<Object_089625E0> object, u32 value)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08ACD404_1> lock = address_of(object->f40);
     const Ptr<Object_08BE3BD0> inner = address_of(object->f8);
     RecursiveLock_acquire(game, lock);
-    func_08BE4120(game, inner, value);
-    const u32 count = func_08BE3B38(game, pointer_cast<Object_08BE3B38>(inner), 0x80u);
+    free_block_by_address(game, inner, value);
+    const u32 count = get_largest_aligned_free_size(game, pointer_cast<Object_08BE3B38>(inner), 0x80u);
     const u32 expected = object->f3C;
-    if (count == expected) func_08B34CA0(game, lock);
+    if (count == expected) move_pending_nodes_to_list(game, lock);
     frame.close();
     const u64 left = RecursiveLock_release(game, lock);
     return static_cast<u32>(left);
@@ -89,27 +89,27 @@ GT_FUNCTION(0x0896264Cu, func_0896264C, Word, (Game &game, Ptr<Object_089625E0> 
 
 // If object is not null and 0x089660E8(object) answers 0, calls the virtual slot +0x1EC of object with (object, source, self)
 // and returns its v0; otherwise returns 0. self, source and object are the arguments.
-GT_FUNCTION(0x089C36D4u, func_089C36D4, Word, (Game &game, Ptr<mMotionEvent> self, u32 source, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089C36D4u, mMotionEvent_forward_event_to_object, Word, (Game &game, Ptr<mMotionEvent> self, u32 source, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x10u);
     if (object == 0u) return 0u;
-    if (func_089660E8(game, object) != 0u) return 0u;
+    if (mWidget_get_insensitive(game, object) != 0u) return 0u;
     frame.close();
     return call_virtual(game, object, 0x1ECu, {object, source, self}).v0;
 }
 
-// Calls func_08B6EF68 with the words at self + 0x18 and self + 0x1C, returning the v0 it leaves.
+// Calls convert_int64_to_float with the words at self + 0x18 and self + 0x1C, returning the v0 it leaves.
 GT_FUNCTION(0x08A82CA0u, hLong_to_float, Word, (Game &game, Ptr<hLong> self)) {
     return fields_call(game, self, 24u, 28u, 0x08B6EF68u);
 }
 
-// Calls func_08B71EC8 with the words at self + 0x18 and self + 0x1C, returning the v0 it leaves.
+// Calls double_to_float with the words at self + 0x18 and self + 0x1C, returning the v0 it leaves.
 GT_FUNCTION(0x08A8AB58u, hDouble_to_float, Word, (Game &game, Ptr<hDouble> self)) {
     return fields_call(game, self, 24u, 28u, 0x08B71EC8u);
 }
 
 // Pops the front node of `list` (head +0, tail +4, count +8). `pair` holds {that node, the node before it or 0}.
 // Returns the node after the popped one and the node before it.
-GT_FUNCTION(0x08BBD1B8u, func_08BBD1B8, DoubleWord, (Game &game, Ptr<Object_08BBD1B8> list, Ptr<Object_08BBD1B8_1> entry)) {
+GT_FUNCTION(0x08BBD1B8u, unlink_list_node, DoubleWord, (Game &game, Ptr<Object_08BBD1B8> list, Ptr<Object_08BBD1B8_1> entry)) {
     const u32 node = entry->f0;
     const u32 count = list->f8;
     const Ptr<Object_08BBD5F8> previous = entry->f4;

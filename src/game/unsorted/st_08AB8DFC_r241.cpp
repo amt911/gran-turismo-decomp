@@ -37,7 +37,7 @@ using namespace st_08AB8DFC_r241;
 // 32 bytes), out_abs = t0, out_ratio = t1. Per row sums the squares of each 8-float group sum into a row total and keeps
 // the best row total; tracks the min (f14) and max (f13) of the eight values of every group. Writes *out_abs =
 // max(|max|, |min|) and *out_ratio = 0x08B49D7C(best / (floats * 8)), leaving the call result in v0.
-GT_FUNCTION(0x08AB8DFCu, func_08AB8DFC, Float, (Game &game, Ptr<u32> blocks, s32 count, u32 floats, u32 group_stride, Ptr<float> out_abs, Ptr<float> out_ratio)) {
+GT_FUNCTION(0x08AB8DFCu, measure_block_peak_and_rms, Float, (Game &game, Ptr<u32> blocks, s32 count, u32 floats, u32 group_stride, Ptr<float> out_abs, Ptr<float> out_ratio)) {
     const u32 stride = group_stride * 32u;
     GT_FRAME(0x10u);
     float min_value = 0.0f;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08AB8DFCu, func_08AB8DFC, Float, (Game &game, Ptr<u32> blocks, s32
     const float abs_min = std::fabs(min_value);
     *out_abs = (abs_max < abs_min) ? abs_min : abs_max;
     const s32 scaled = static_cast<s32>(floats << 3);
-    const float ratio = func_08B49D7C(game, best_total / static_cast<float>(scaled));
+    const float ratio = sqrt_or_zero(game, best_total / static_cast<float>(scaled));
     *out_ratio = ratio;
     return ratio;
 }
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08ABA618u, func_08ABA618, Word, (Game &game, Ptr<Object_08ABA43C> 
 
 // Stores in out_a/out_b (a2, a3) the word pair at +0x3FC/+0x400 of entry i (a1, 236 bytes each) of table a0
 // when 0 <= i <= the signed count at +0x328; otherwise stores (0, 0). v0 keeps the last load or comparison.
-GT_FUNCTION(0x08ACCB50u, func_08ACCB50, Void, (Game &game, Ptr<Object_08ACCB50> table, s32 index, Ptr<Object_08A13B34_1> out_a, Ptr<u32> out_b)) {
+GT_FUNCTION(0x08ACCB50u, get_entry_word_pair, Void, (Game &game, Ptr<Object_08ACCB50> table, s32 index, Ptr<Object_08A13B34_1> out_a, Ptr<u32> out_b)) {
       // left in v0 for a negative index
     if (index >= 0) {
         const u32 entry = table + static_cast<u32>(index) * 236u;

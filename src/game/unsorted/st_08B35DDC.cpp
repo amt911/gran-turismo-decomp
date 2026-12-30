@@ -67,18 +67,18 @@ using namespace structured;
 using namespace st_08B35DDC;
 
 // Stores the color of the object at self + 8 in self + 0x2FC, fills the 0x80-byte buffer at self + 0x1E8 and points self + 0x30 at that object.
-GT_FUNCTION(0x088A3FF0u, func_088A3FF0, Void, (Game &game, Ptr<Object_088A3654> self)) {
+GT_FUNCTION(0x088A3FF0u, cache_car_color_and_name, Void, (Game &game, Ptr<Object_088A3654> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0881AFA0_1> inner = address_of(self->f8);
     const u32 color = CarParameter_color(game, inner);
     bits(self->f20.f190.f0.fC8[33u]) = color;
-    func_088A60E8(game, inner, self + 0x1E8u, 0x80u);
+    copy_car_short_name_2(game, inner, self + 0x1E8u, 0x80u);
     self->f20.f10 = pointer_cast<Object_088A5928>(inner);
 }
 
 // Records float argument 0 as a whole percentage at +0xBC, adds a step chosen by that level to the counter at +0xC0 (while
 // below 30000) and accumulates at +0xC4 a term from 0x08B499B8(float argument 1), scaled by float argument 2.
-GT_FUNCTION(0x088CF5F4u, func_088CF5F4, Void, (Game &game, Ptr<Object_088CEA34> object, float rate, float phase, float scale)) {
+GT_FUNCTION(0x088CF5F4u, accumulate_rate_statistics, Void, (Game &game, Ptr<Object_088CEA34> object, float rate, float phase, float scale)) {
     const s32 level = gt::trunc_word(rate * 100.0f);
     GT_FRAME(0x20u);
     const u32 counter = object->fC0;
@@ -98,13 +98,13 @@ GT_FUNCTION(0x088CF5F4u, func_088CF5F4, Void, (Game &game, Ptr<Object_088CEA34> 
         object->fC0 = next;
     }
     const float total = object->fC4;
-    const float wave = func_08B499B8(game, phase);
+    const float wave = compute_sine(game, phase);
     object->fC4 = total + psp_mul(wave, scale) * float_of(0x3C88AB7Cu);
 }
 
 // a0 = five floats: stores f12, f13 and 2 * f14, then at +8 the value (4/3 pi f14^3) * f12 and at +0xC pi * f14^2,
 // both computed in double precision.
-GT_FUNCTION(0x088F63C8u, func_088F63C8, Void, (Game &game, Ptr<Object_088F63C8> out, float density, float second, float radius)) {
+GT_FUNCTION(0x088F63C8u, init_sphere_properties, Void, (Game &game, Ptr<Object_088F63C8> out, float density, float second, float radius)) {
     GT_FRAME(0x20u);
     const float square = psp_mul(radius, radius);
     out->f0 = density;
@@ -112,25 +112,25 @@ GT_FUNCTION(0x088F63C8u, func_088F63C8, Void, (Game &game, Ptr<Object_088F63C8> 
     out->f10 = radius + radius;
 
     const u64 cube = to_double_042(game.rt, game.ctx, psp_mul(radius, square));
-    u64 volume = func_08B71394(game, static_cast<u32>(cube), static_cast<u32>(cube >> 32), 0x54442D18u, 0x400921FBu);  // * pi
-    volume = func_08B71394(game, static_cast<u32>(volume), static_cast<u32>(volume >> 32), 0u, 0x40100000u);  // * 4.0
-    volume = func_08B71720(game, static_cast<u32>(volume), static_cast<u32>(volume >> 32), 0u, 0x40080000u);  // / 3.0
+    u64 volume = multiply_doubles(game, static_cast<u32>(cube), static_cast<u32>(cube >> 32), 0x54442D18u, 0x400921FBu);  // * pi
+    volume = multiply_doubles(game, static_cast<u32>(volume), static_cast<u32>(volume >> 32), 0u, 0x40100000u);  // * 4.0
+    volume = divide_doubles(game, static_cast<u32>(volume), static_cast<u32>(volume >> 32), 0u, 0x40080000u);  // / 3.0
     const u64 factor = to_double_042(game.rt, game.ctx, density);
-    const u64 mass = func_08B71394(game, static_cast<u32>(volume), static_cast<u32>(volume >> 32), static_cast<u32>(factor), static_cast<u32>(factor >> 32));
-    out->f8 = func_08B71EC8(game, static_cast<u32>(mass), static_cast<u32>(mass >> 32));
+    const u64 mass = multiply_doubles(game, static_cast<u32>(volume), static_cast<u32>(volume >> 32), static_cast<u32>(factor), static_cast<u32>(factor >> 32));
+    out->f8 = double_to_float(game, static_cast<u32>(mass), static_cast<u32>(mass >> 32));
 
     const u64 wide_square = to_double_042(game.rt, game.ctx, square);
-    const u64 area = func_08B71394(game, static_cast<u32>(wide_square), static_cast<u32>(wide_square >> 32), 0x54442D18u, 0x400921FBu);
-    out->fC = func_08B71EC8(game, static_cast<u32>(area), static_cast<u32>(area >> 32));
+    const u64 area = multiply_doubles(game, static_cast<u32>(wide_square), static_cast<u32>(wide_square >> 32), 0x54442D18u, 0x400921FBu);
+    out->fC = double_to_float(game, static_cast<u32>(area), static_cast<u32>(area >> 32));
 }
 
 // Calls 0x08B49D7C with f13 * f12 and writes six floats through arguments 0-5: two values scaled by f16 and f15 over f14,
 // their doubles, and the constants 0.3 and 0.7.
-GT_FUNCTION(0x0895EE04u, func_0895EE04, Void,
+GT_FUNCTION(0x0895EE04u, compute_root_scaled_coefficients, Void,
             (Game &game, Ptr<float> first_out, Ptr<float> second_out, Ptr<float> first_double_out, Ptr<float> second_double_out, Ptr<float> low_out, Ptr<float> high_out, float scale_in, float input_value, float divisor, float first_factor, float second_factor)) {
     const float input = psp_mul(input_value, scale_in);
     GT_FRAME(0x30u);
-    const float result = func_08B49D7C(game, input);
+    const float result = sqrt_or_zero(game, input);
     const float doubled = result + result;
     const float low = float_of(0x3E99999Au);
     const float inverse = low / divisor;
@@ -149,11 +149,11 @@ GT_FUNCTION(0x0895EE04u, func_0895EE04, Void,
 
 // When 0x08A69530 accepts the string made from `name`, looks up the object for it and hands it with `value` to 0x08B7C830 on
 // `self`. Returns 1 when that happened, else 0.
-GT_FUNCTION(0x08A9FFD0u, func_08A9FFD0, Void, (Game &game, Ptr<u8> self, u32 value, u32 name)) {
+GT_FUNCTION(0x08A9FFD0u, copy_string_global_by_name, Void, (Game &game, Ptr<u8> self, u32 value, u32 name)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text, 8u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
-    const u32 accepted = func_08A69530(game, &text);
+    const u32 accepted = forward_to_global_object(game, &text);
     const u32 data = text;
     release_string_102(game.rt, game.ctx, data, frame.at(0u));
     if (accepted == 0u) {
@@ -163,10 +163,10 @@ GT_FUNCTION(0x08A9FFD0u, func_08A9FFD0, Void, (Game &game, Ptr<u8> self, u32 val
     GT_LOCAL(u32, owner, 0xCu);
     GT_LOCAL(u32, found, 0x10u);
     GT_LOCAL(Object_08A69B3C, key, 4u);
-    func_08A9DD14(game, address_of(owner));
+    acquire_initialized_instance(game, address_of(owner));
     StringObject_make(game, &found, &g_08CFF348);
     const u32 handle = required_102(game.rt, game.ctx, owner, text_08CB277C);
-    const Ptr<u32> slot = func_08A9BD30(game, handle);
+    const Ptr<u32> slot = get_third_member_after_lock_2(game, handle);
     const u32 object = required_102(game.rt, game.ctx, *slot, text_08CB2784);
     Symbol_from_text(game, &key, name);
     func_08A7BFD0(game, object, address_of(found), address_of(key));
@@ -184,17 +184,17 @@ GT_FUNCTION(0x08A9FFD0u, func_08A9FFD0, Void, (Game &game, Ptr<u8> self, u32 val
 // Reserves room for count (a1) entries of stride (a2) bytes (count padded to a multiple of four) in the object (a0): runs
 // 0x08C3E138(object, count, stride), 0x08B2AE10(object + 0x1C, stride), 0x08B2B5E0(bytes), then tail-calls
 // 0x08B2B760(object, answer, bytes, padded).
-GT_FUNCTION(0x08AD6854u, func_08AD6854, Void, (Game &game, Ptr<Object_08AD6334> self, u32 count, u32 stride)) {
+GT_FUNCTION(0x08AD6854u, create_element_pool_2, Void, (Game &game, Ptr<Object_08AD6334> self, u32 count, u32 stride)) {
     const u32 padded = (count + 3u) & ~3u;
     const u32 bytes = stride * padded;
     u32 answer = 0u;
     {
         GT_FRAME(0x20u);
-        func_08C3E138(game, self);
+        Class_08CD6FA8_construct(game, self);
         func_08B2AE10(game, address_of(self->f1C), stride);
-        answer = func_08B2B5E0(game, bytes);
+        answer = allocate_with_retry(game, bytes);
     }
-    func_08B2B760(game, pointer_cast<Object_08AD68C8>(self), answer, bytes, padded);
+    initialize_pool_2(game, pointer_cast<Object_08AD68C8>(self), answer, bytes, padded);
 }
 
 // Allocates the low 32 bits of the signed product a0 * a1 with 0x08B35DA0 and, when the block is not null, clears it
@@ -208,12 +208,12 @@ GT_FUNCTION(0x08B35DDCu, gt_libc_calloc, Word, (Game &game, u32 first, u32 secon
 }
 
 // object (a0): calls 0x08B498AC with f12 / 2 to get two floats; stores them at +0 and +0xC, zeros at +4 and +8.
-GT_FUNCTION(0x08B4BDB0u, func_08B4BDB0, Void, (Game &game, Ptr<Vector4> object, float angle)) {
+GT_FUNCTION(0x08B4BDB0u, set_rotation_about_x, Void, (Game &game, Ptr<Vector4> object, float angle)) {
     const float half_angle = psp_mul(angle, 0.5f);
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_08B498AC(game, address_of(local_0), &local_4, half_angle);
+    compute_sine_cosine(game, address_of(local_0), &local_4, half_angle);
     const float first = local_0;
     const float second = local_4;
     object->y = 0.0f;
@@ -223,12 +223,12 @@ GT_FUNCTION(0x08B4BDB0u, func_08B4BDB0, Void, (Game &game, Ptr<Vector4> object, 
 }
 
 // object (a0): calls 0x08B498AC with f12 / 2; stores the two floats at +4 and +0xC, zeros at +0 and +8.
-GT_FUNCTION(0x08B4BEC8u, func_08B4BEC8, Void, (Game &game, Ptr<Vector4> object, float angle)) {
+GT_FUNCTION(0x08B4BEC8u, set_rotation_about_y, Void, (Game &game, Ptr<Vector4> object, float angle)) {
     const float half_angle = psp_mul(angle, 0.5f);
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_08B498AC(game, address_of(local_0), &local_4, half_angle);
+    compute_sine_cosine(game, address_of(local_0), &local_4, half_angle);
     const float first = local_0;
     const float second = local_4;
     object->x = 0.0f;
@@ -238,12 +238,12 @@ GT_FUNCTION(0x08B4BEC8u, func_08B4BEC8, Void, (Game &game, Ptr<Vector4> object, 
 }
 
 // object (a0): calls 0x08B498AC with f12 / 2; stores the two floats at +8 and +0xC, zeros at +0 and +4.
-GT_FUNCTION(0x08B4BFE0u, func_08B4BFE0, Void, (Game &game, Ptr<Vector4> object, float angle)) {
+GT_FUNCTION(0x08B4BFE0u, set_rotation_about_z, Void, (Game &game, Ptr<Vector4> object, float angle)) {
     const float half_angle = psp_mul(angle, 0.5f);
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_08B498AC(game, address_of(local_0), &local_4, half_angle);
+    compute_sine_cosine(game, address_of(local_0), &local_4, half_angle);
     const float first = local_0;
     const float second = local_4;
     object->x = 0.0f;
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08B4BFE0u, func_08B4BFE0, Void, (Game &game, Ptr<Vector4> object, 
 
 // Big number from a decimal string (context, digits, integer_length, total_length, first_value): starts at first_value and does
 // number = number * 10 + digit through 0x08B81378 for the digits from index 9 on, skipping one character (the point) after the integer part.
-GT_FUNCTION(0x08B81488u, func_08B81488, Word,
+GT_FUNCTION(0x08B81488u, convert_decimal_to_big_integer, Word,
             (Game &game, Ptr<Object_08B35E30> context, Ptr<Object_08B81488_1> digits, s32 integer_length, s32 total_length, u32 first_value)) {
     GT_FRAME(0x20u);
 
@@ -267,7 +267,7 @@ GT_FUNCTION(0x08B81488u, func_08B81488, Word,
             ++size_class;
         } while (signed_of(capacity) < words);
     }
-    Ptr<Object_08B81378_1> number = func_08B82260(game, context, size_class);
+    Ptr<Object_08B81378_1> number = allocate_block_of_class(game, context, size_class);
     number->f14[0u] = first_value;
     number->f10 = 1u;
 
@@ -277,7 +277,7 @@ GT_FUNCTION(0x08B81488u, func_08B81488, Word,
         u32 position = digits + 9u;
         do {
             const u32 digit = static_cast<u32>(*Ptr<s8>{position}) - '0';
-            number = func_08B81378(game, context, number, 10u, digit);
+            number = multiply_add_big_integer(game, context, number, 10u, digit);
             ++consumed;
             ++position;
         } while (consumed != integer_length);
@@ -287,7 +287,7 @@ GT_FUNCTION(0x08B81488u, func_08B81488, Word,
         const u32 end = cursor + static_cast<u32>(total_length - consumed);
         for (u32 position = cursor; position != end; ++position) {
             const u32 digit = static_cast<u32>(*Ptr<s8>{position}) - '0';
-            number = func_08B81378(game, context, number, 10u, digit);
+            number = multiply_add_big_integer(game, context, number, 10u, digit);
         }
     }
     return number;

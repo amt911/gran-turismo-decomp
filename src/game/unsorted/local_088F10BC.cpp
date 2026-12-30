@@ -36,45 +36,45 @@ void store_global(Game &game, u32 address, u32 value) {
 } // namespace
 
 // For count in 1..100 and value != 0: 500 * (the low word of value * count, divided by 50), or 500 when that is 0. Otherwise 0.
-GT_FUNCTION(0x088F10BCu, func_088F10BC, Word, (Game &game, u32 value, u32 count)) {
+GT_FUNCTION(0x088F10BCu, compute_stepped_amount, Word, (Game &game, u32 value, u32 count)) {
     if (count - 1u >= 100u || value == 0u) return 0u;
     const u32 result = (high_product(value * count, 0x51EB851Fu) >> 4) * 500u;
     return result != 0u ? result : 500u;
 }
 
 // Constructor: builds the base from (self, source), sets the table 0x08CCFB80 and copies the word at source + 0x14C to self + 0x20.
-GT_FUNCTION(0x089F51E4u, func_089F51E4, Void, (Game &game, Ptr<Object_089F51E4> self, Ptr<Object_089A41A8> source)) {
+GT_FUNCTION(0x089F51E4u, Class_08CCFB80_construct, Void, (Game &game, Ptr<Object_089F51E4> self, Ptr<Object_089A41A8> source)) {
     GT_FRAME(0x10u);
-    func_089E4AEC(game, pointer_cast<Object_089E4AEC>(self), source);
+    Class_08CCF8B0_construct(game, pointer_cast<Object_089E4AEC>(self), source);
     self->f0 = methods_08CCFB80;
     self->f20 = source->f14C;
 }
 
-// func_08AE0244 with x folded into [-0.25, 0.25]: -0.5 - x below -0.25, 0.5 - x above 0.25. The other arguments pass through.
-GT_FUNCTION(0x08AC88A0u, func_08AC88A0, Void, (Game &game, u32 b, u32 c, u32 d, u32 e, u32 g, u32 h, u32 i, u32 j, float x)) {
+// steer_sound_phase with x folded into [-0.25, 0.25]: -0.5 - x below -0.25, 0.5 - x above 0.25. The other arguments pass through.
+GT_FUNCTION(0x08AC88A0u, steer_sound_with_folded_phase, Void, (Game &game, u32 b, u32 c, u32 d, u32 e, u32 g, u32 h, u32 i, u32 j, float x)) {
     float folded = x;
     if (x < -0.25f) {
         folded = -0.5f - x;
     } else if (0.25f < x) {
         folded = 0.5f - x;
     }
-    func_08AE0244(game, b, c, d, e, g, h, i, j, folded);
+    steer_sound_phase(game, b, c, d, e, g, h, i, j, folded);
 }
 
-// Takes self and three floats x, y, z: func_08B847A8 gets y / z, then func_08AD77F0 gets (self, x, sqrt(y * z), that result).
-GT_FUNCTION(0x08AD78C8u, func_08AD78C8, Void, (Game &game, Ptr<Object_08AD77F0> self, float x, float y, float z)) {
+// Takes self and three floats x, y, z: compute_log2 gets y / z, then compute_bandwidth_bandpass_coefficients gets (self, x, sqrt(y * z), that result).
+GT_FUNCTION(0x08AD78C8u, set_bandpass_from_band_edges, Void, (Game &game, Ptr<Object_08AD77F0> self, float x, float y, float z)) {
     const float root = std::sqrt(psp_mul(y, z));
     float result = 0.0f;
     {
         GT_FRAME(0x20u);
-        result = func_08B847A8(game, y / z);
+        result = compute_log2(game, y / z);
     }
-    func_08AD77F0(game, self, x, root, result);
+    compute_bandwidth_bandpass_coefficients(game, self, x, root, result);
 }
 
 // Walks the list after `list` (node: +4 next, +8 a signed value; a negative value ends the walk). When `buffer` is set, stores
 // each node's value there in turn. Returns the number of nodes.
-GT_FUNCTION(0x08AD8C5Cu, func_08AD8C5C, Word, (Game &game, Ptr<Object_08AD8C5C> list, Ptr<u32> buffer)) {
+GT_FUNCTION(0x08AD8C5Cu, collect_node_values, Word, (Game &game, Ptr<Object_08AD8C5C> list, Ptr<u32> buffer)) {
     Ptr<Object_08AD8C5C_node> node = list->f4;
     if (signed_of(node->f8) < 0) node = 0u;
     u32 count = 0u;
@@ -89,8 +89,8 @@ GT_FUNCTION(0x08AD8C5Cu, func_08AD8C5C, Word, (Game &game, Ptr<Object_08AD8C5C> 
     return count;
 }
 
-// Formats (format, up to six arguments) into a stack buffer and hands the buffer and the out to func_08ADFEA0.
-GT_FUNCTION(0x08ADFF20u, func_08ADFF20, Void, (Game &game, u32 format, u32 out, u32 b, u32 c, u32 d, u32 e, u32 g, u32 h)) {
+// Formats (format, up to six arguments) into a stack buffer and hands the buffer and the out to set_flag_by_name.
+GT_FUNCTION(0x08ADFF20u, set_flag_by_formatted_name, Void, (Game &game, u32 format, u32 out, u32 b, u32 c, u32 d, u32 e, u32 g, u32 h)) {
     GT_SHARED_FRAME(0x430u);
     GT_LOCAL(s8, local_0, 0u);
     GT_LOCAL(u32[6], local_418, 0x418u);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08ADFF20u, func_08ADFF20, Void, (Game &game, u32 format, u32 out, 
     local_418[4] = g;
     local_418[5] = h;
     gt_libc_vsprintf(game, address_of(local_0), format, address_of(local_418[0]));
-    func_08ADFEA0(game, &local_0, out);
+    set_flag_by_name(game, &local_0, out);
 }
 
 // Sets the global at 0x08D471C0.
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08B0C56Cu, func_08B0C56C, DoubleWord, (Game &game, Ptr<Object_08AC
 }
 
 // Stores at self + 0x14 the float that the object held by `holder` answers through slot 0x54.
-GT_FUNCTION(0x08B889D4u, func_08B889D4, Word, (Game &game, Ptr<hFloat> self, Ptr<Object_08B889D4_1> holder)) {
+GT_FUNCTION(0x08B889D4u, hFloat_assign_value_2, Word, (Game &game, Ptr<hFloat> self, Ptr<Object_08B889D4_1> holder)) {
     GT_FRAME(0x10u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);

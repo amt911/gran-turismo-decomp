@@ -41,7 +41,7 @@ u32 sprite_colour(float raw, float limit) {
 
 // 0x088C9918 (a0 ignored, a1 = four vertices, a2 = flag): the sprite quad with alpha from raw / 12, the second vertex variant
 // when the low byte of a2 is set.
-GT_FUNCTION(0x088C9918u, func_088C9918, Void, (Game &game, Ptr<Object_088C9918>, Ptr<Object_088C9918_1> vertices, u32 flag)) {
+GT_FUNCTION(0x088C9918u, draw_sprite_quad_2, Void, (Game &game, Ptr<Object_088C9918>, Ptr<Object_088C9918_1> vertices, u32 flag)) {
     GT_FRAME(0x90u);
     vertices->fC = 1.0f;
     render::transform_vector_with(game, 0u, frame.at(0u), vertices, 0u, 0u);

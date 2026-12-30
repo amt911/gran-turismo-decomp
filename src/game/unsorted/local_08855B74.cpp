@@ -45,7 +45,7 @@ GT_FUNCTION(0x08855B74u, MCarParameter_getColorName, Void, (Game &game, u32 out,
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08854678(game, holder);
     gt_core_holder_destroy(game, &local);
-    const u32 value = func_088A6184(game, converted);
+    const u32 value = get_selected_color_name_2(game, converted);
     String_from_text(game, &record, value, frame.at(1u));
     StringObject_make(game, &text_local, pointer_cast<u32>(&record));
     if (out != address_of(text_local)) gt_core_holder_reset(game, out, text_local);
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08855B74u, MCarParameter_getColorName, Void, (Game &game, u32 out,
 
 // Builds temporary holders and strings on the stack, formats a message with the current entry's name and number and the
 // string at `source`, hands it to the entry, and passes the result to 0x08B88F44(object, ...).
-GT_FUNCTION(0x08A5CD48u, func_08A5CD48, Void, (Game &game, u32 object, u32, u32, u32, u32, Ptr<u32> source)) {
+GT_FUNCTION(0x08A5CD48u, format_message_with_trace, Void, (Game &game, u32 object, u32, u32, u32, u32, Ptr<u32> source)) {
     GT_FRAME(0xC0u);
     GT_LOCAL(Object_08B85EB8, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A5CD48u, func_08A5CD48, Void, (Game &game, u32 object, u32, u32,
     release_string(game, address_of(local_4));
     hTextWriter_new_object_for_2(game, address_of(local_C), address_of(local_8));
     func_08A76764(game, &local_10, address_of(local_C));
-    const Ptr<Object_08A62908> entry = Ptr<Object_08A5CD48_given>(func_08A5CB28(game))->f0;
+    const Ptr<Object_08A62908> entry = Ptr<Object_08A5CD48_given>(get_current_thread_object(game))->f0;
     u32 number = 0u;
     if (entry != 0u) {
         const u32 label = entry->f14;
@@ -75,8 +75,8 @@ GT_FUNCTION(0x08A5CD48u, func_08A5CD48, Void, (Game &game, u32 object, u32, u32,
         put8(game, frame.at(0x9Bu), 0u);
         number = entry->f18;
     }
-    func_08A767EC(game, pointer_cast<Object_08A62908_1>(&local_10), text_08CAFFD0, u32(*source), frame.at(0x1Cu), number, source);
-    if (entry != 0u) func_08A62908(game, entry, pointer_cast<Object_08A62908_1>(&local_10));
+    print_indented_format(game, pointer_cast<Object_08A62908_1>(&local_10), text_08CAFFD0, u32(*source), frame.at(0x1Cu), number, source);
+    if (entry != 0u) print_entries_in_reverse(game, entry, pointer_cast<Object_08A62908_1>(&local_10));
     String_copy(game, object, local_8 + 0x1Cu);
     gt_core_holder_destroy(game, &local_18);
     gt_core_holder_destroy(game, &local_C);

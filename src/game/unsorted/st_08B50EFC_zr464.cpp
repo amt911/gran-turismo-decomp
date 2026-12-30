@@ -19,7 +19,7 @@ using namespace structured;
 // Compares two string records (each starting with a data pointer): 1 when equal, 0 when not. Equal data pointers answer 1
 // at once; otherwise the blocks behind them (+0x10) are compared (a null one answering 0), then the temporaries at sp+8 / sp+4
 // take both strings (0x08B5C4B0), are compared over the shorter length (0x08B36170) and released.
-GT_FUNCTION(0x08B5C7D0u, func_08B5C7D0, Word, (Game &game, Ptr<Object_08B5C7D0> value, Ptr<Object_08B5C7D0_1> other_string)) {
+GT_FUNCTION(0x08B5C7D0u, is_locale_equal, Word, (Game &game, Ptr<Object_08B5C7D0> value, Ptr<Object_08B5C7D0_1> other_string)) {
     const Ptr<Object_08B5C7D0> left = value;
     const Ptr<Object_08B5C7D0_1> right = other_string;
     GT_FRAME(0x40u);
@@ -48,8 +48,8 @@ GT_FUNCTION(0x08B5C7D0u, func_08B5C7D0, Word, (Game &game, Ptr<Object_08B5C7D0> 
         if (left_rep->f4 == 0u && right_rep->f4 == 0u) {
             return 1u;
         }
-        func_08B5C4B0(game, frame.at(0x8u), pointer_cast<Object_08B5C4B0_1>(left));
-        func_08B5C4B0(game, frame.at(0x4u), pointer_cast<Object_08B5C4B0_1>(right));
+        build_name_value_string(game, frame.at(0x8u), pointer_cast<Object_08B5C4B0_1>(left));
+        build_name_value_string(game, frame.at(0x4u), pointer_cast<Object_08B5C4B0_1>(right));
         const Ptr<Object_08838DA8_1> second = word(game, frame.at(0x4u));
         Ptr<Object_08838DA8_1> first = word(game, frame.at(0x8u));
         const u32 second_length = word(game, second - 0xCu);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08B5C7D0u, func_08B5C7D0, Word, (Game &game, Ptr<Object_08B5C7D0> 
 
 // Builds the two-word object at 0x08D726DC through 0x08B5D788(object, 2), stores it in the globals 0x08D6E120 and
 // 0x08D6E124 and tail-calls 0x08B5C14C(0x08D726D8, object).
-GT_FUNCTION(0x08B5DDFCu, func_08B5DDFC, Void, (Game &game)) {
+GT_FUNCTION(0x08B5DDFCu, initialize_global_object, Void, (Game &game)) {
     constexpr u32 kObject = &g_08D726DC;
     {
         GT_FRAME(0x10u);

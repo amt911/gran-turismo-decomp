@@ -14,7 +14,7 @@ using namespace structured;
 
 // Transforms the box at `box` (x, y, width, height) by `transform`: both corners go through 0x08B4AD64 and `result` gets the
 // new origin and extent.
-GT_FUNCTION(0x089B30F8u, func_089B30F8, Void, (Game &game, Ptr<Vector4> result, u32 transform, Ptr<Vector4> box)) {
+GT_FUNCTION(0x089B30F8u, transform_box, Void, (Game &game, Ptr<Vector4> result, u32 transform, Ptr<Vector4> box)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_089C5148_3, near_corner, 0u);
     GT_LOCAL(Object_089C5148_3, far_corner, 8u);
@@ -26,8 +26,8 @@ GT_FUNCTION(0x089B30F8u, func_089B30F8, Void, (Game &game, Ptr<Vector4> result, 
     far_corner.f0 = left + width;
     far_corner.f4 = top + height;
     near_corner.f4 = top;
-    func_08B4AD64(game, pointer_cast<Object_08B4AD10>(&near_corner), transform, &near_corner);
-    func_08B4AD64(game, pointer_cast<Object_08B4AD10>(&far_corner), transform, &far_corner);
+    transform_point2_copy(game, pointer_cast<Object_08B4AD10>(&near_corner), transform, &near_corner);
+    transform_point2_copy(game, pointer_cast<Object_08B4AD10>(&far_corner), transform, &far_corner);
     const float x = near_corner.f0;
     const float y = near_corner.f4;
     const float right = far_corner.f0;

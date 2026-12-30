@@ -19,13 +19,13 @@ namespace gt::game {
 using namespace structured;
 
 // a0 = this, f12 = scale: 0x08885994(this->+0xC, this->+8), then finishes with the tail call 0x08884C80(this->+0xC, scale).
-GT_FUNCTION(0x08885B50u, func_08885B50, Void, (Game &game, Ptr<Object_0886AAA4_1> self, float scale)) {
+GT_FUNCTION(0x08885B50u, swap_buffer_and_advance_time, Void, (Game &game, Ptr<Object_0886AAA4_1> self, float scale)) {
     GT_FRAME(0x20u);
-    func_08885994(game, pointer_cast<Object_088737EC>(self->fC), self->f8);
+    swap_in_ready_back_buffer(game, pointer_cast<Object_088737EC>(self->fC), self->f8);
     {
         const Ptr<Object_088737EC> held = pointer_cast<Object_088737EC>(self->fC);
         frame.close();
-        func_08884C80(game, held, scale);
+        advance_looping_time(game, held, scale);
         (void)scale;  // the scale (f12) is passed on by the tail call's caller convention
     }
 }
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08886F5Cu, func_08886F5C, Word, (Game &game, Ptr<Object_08886E88> 
 }
 
 // Copies the pair 0x08887094(collection, index) returns into *a0 (word and shared pointer), retaining the shared pointer; returns a0.
-GT_FUNCTION(0x08887180u, func_08887180, Word, (Game &game, Ptr<Object_088870B8> out, u32 collection, u32 index)) {
+GT_FUNCTION(0x08887180u, Class_08CC18E0_get_item_ref, Word, (Game &game, Ptr<Object_088870B8> out, u32 collection, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08887180_answer> source = func_08887094(game, collection, index);
     out->f0 = source->f0;

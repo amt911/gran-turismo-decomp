@@ -30,10 +30,10 @@ GT_FUNCTION(0x0899C650u, mScriptEvent_fill_class, Word, (Game &game)) {
 }
 
 // Runs the update for self: 0x0897006C(self), then 0x0899D0D0 and 0x0899D108 with self and the float at self+0x120; returns 1.
-GT_FUNCTION(0x0899D38Cu, func_0899D38C, Word, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> child, u32 sender)) {
+GT_FUNCTION(0x0899D38Cu, mScaleBar_apply_value_after_base_handler, Word, (Game &game, Ptr<mScaleBar> self, Ptr<Object_08809BB0_1> child, u32 sender)) {
     GT_FRAME(0x10u);
     func_0897006C(game, pointer_cast<Object_08808D54>(self), child, sender);
-    func_0899D0D0(game, pointer_cast<Object_0899D06C>(self), self->f120);
+    set_clamped_position(game, pointer_cast<Object_0899D06C>(self), self->f120);
     func_0899D108(game, pointer_cast<Object_0899D06C>(self), self->f120);
     return 1u;
 }
@@ -67,21 +67,21 @@ GT_FUNCTION(0x0899FAB0u, func_0899FAB0, Void, (Game &game, Ptr<mScaleBar> owner,
     GT_LOCAL(float, local_C, 0xCu);
     GT_LOCAL(u32, cursor, 8u);
     if (func_0899D044(game, owner) != 0u) {
-        if (func_0899D3CC(game, owner) != 0u) {
+        if (mScaleBar_get_horizontal(game, owner) != 0u) {
             bits(local_C) = 0u;
-            func_0896A9C4(game, pointer_cast<Object_08808D54>(owner->f158), &local_C, 0u, 0u, 0u);
+            set_bounds_2(game, pointer_cast<Object_08808D54>(owner->f158), &local_C, 0u, 0u, 0u);
             const Ptr<mScaleBar> holder = owner->f158;
-            func_0896A35C(game, pointer_cast<Object_08965BE0>(owner), 0u, 0u, &local_C, 0u);
-            func_0896A9C4(game, pointer_cast<Object_08808D54>(holder), 0u, 0u, &local_C, 0u);
+            get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(owner), 0u, 0u, &local_C, 0u);
+            set_bounds_2(game, pointer_cast<Object_08808D54>(holder), 0u, 0u, &local_C, 0u);
         } else {
             bits(local_C) = 0u;
-            func_0896A9C4(game, pointer_cast<Object_08808D54>(owner->f158), 0u, &local_C, 0u, 0u);
+            set_bounds_2(game, pointer_cast<Object_08808D54>(owner->f158), 0u, &local_C, 0u, 0u);
             const Ptr<mScaleBar> holder = owner->f158;
-            func_0896A35C(game, pointer_cast<Object_08965BE0>(owner), 0u, 0u, 0u, &local_C);
-            func_0896A9C4(game, pointer_cast<Object_08808D54>(holder), 0u, 0u, 0u, &local_C);
+            get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(owner), 0u, 0u, 0u, &local_C);
+            set_bounds_2(game, pointer_cast<Object_08808D54>(holder), 0u, 0u, 0u, &local_C);
         }
     }
-    func_08A36C3C(game, address_of(cursor));
+    get_shared_instance(game, address_of(cursor));
     const Ptr<Object_08A34DA8> head = cursor;
     if (head == 0u) gt_core_null_object_check(game);
     func_08A34DA8(game, head, text_08CA4A14);
@@ -103,10 +103,10 @@ GT_FUNCTION(0x0899FAB0u, func_0899FAB0, Void, (Game &game, Ptr<mScaleBar> owner,
         gt_core_holder_destroy(game, &second.f0);
         gt_core_holder_destroy(game, &first);
     }
-    const u32 state = func_089AA910(game, argument_value);
+    const u32 state = mRenderContext_get_cursor_visible(game, argument_value);
     owner->f13C = with_bit_field(owner->f13C, state, 2u, 1u);
-    func_089AF5E8(game, argument_value, 0u);
-    func_089AB114(game, argument_value, pointer_cast<Object_089AB114_1>(owner->f154));
+    mRenderContext_set_cursor_visible(game, argument_value, 0u);
+    set_selected_object(game, argument_value, pointer_cast<Object_089AB114_1>(owner->f154));
     const float moved = owner->f120;
     owner->f150 = moved;
 }
@@ -130,19 +130,19 @@ GT_FUNCTION(0x089A0974u, mScalarInterpolator_enlist_at_start, Word, (Game &game)
 }
 
 // Returns the float at table (at object+0xA8) + index * 40 + 0x20.
-GT_FUNCTION(0x089A0B98u, func_089A0B98, Float, (Game &game, Ptr<Object_089A0B98> object, u32 index)) {
+GT_FUNCTION(0x089A0B98u, mScalarInterpolator_getStartValue, Float, (Game &game, Ptr<Object_089A0B98> object, u32 index)) {
     const Ptr<Object_089A0B98_table> table = object->fA8;
     return table[index].f20;
 }
 
 // Returns the float at table (at object+0xA8) + index * 40 + 0x24.
-GT_FUNCTION(0x089A0BB4u, func_089A0BB4, Float, (Game &game, Ptr<Object_089A0BB4> object, u32 index)) {
+GT_FUNCTION(0x089A0BB4u, mScalarInterpolator_getEndValue, Float, (Game &game, Ptr<Object_089A0BB4> object, u32 index)) {
     const Ptr<Object_089A0BB4_table> table = object->fA8;
     return table[index].f24;
 }
 
 // If the record from 0x08BF4B68() has its word at +0x14 set, returns it; otherwise tail-calls 0x089D7D14(self).
-GT_FUNCTION(0x089A1584u, func_089A1584, Word, (Game &game, Ptr<Object_089A0774> self)) {
+GT_FUNCTION(0x089A1584u, Class_08CCE6E0_forward_unless_record_flag_set, Word, (Game &game, Ptr<Object_089A0774> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089A1584_answer> answer = func_08BF4B68(game);

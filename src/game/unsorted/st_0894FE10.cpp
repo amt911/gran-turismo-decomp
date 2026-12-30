@@ -45,11 +45,11 @@ using namespace st_0894FE10;
 
 // Reads the mode byte at (self+0xC)+0x280, runs self's time / count / two float getters, sets *state (t0) to 1 when
 // non-null, and picks three byte flags (a1, a2, a3) from windows of the time and the floats. Returns 1.
-GT_FUNCTION(0x08950438u, func_08950438, Word, (Game &game, Ptr<Car> self, Ptr<u8> flag_a, Ptr<u8> flag_b, Ptr<u8> flag_c, Ptr<u32> state)) {
+GT_FUNCTION(0x08950438u, choose_gear_threshold_flags, Word, (Game &game, Ptr<Car> self, Ptr<u8> flag_a, Ptr<u8> flag_b, Ptr<u8> flag_c, Ptr<u32> state)) {
     GT_FRAME(0x40u);
 
     const Ptr<Object_0893EB08> block = address_of(self->record->f270);
-    const s32 time = signed_of(func_08949E8C(game, self));
+    const s32 time = signed_of(get_truncated_value_with_jitter(game, self));
     const u32 mode = block->f10;
     const u32 count = func_0895534C(game, self);
     const float first = func_08955960(game, self);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08950438u, func_08950438, Word, (Game &game, Ptr<Car> self, Ptr<u8
 
     u32 window = (1u << 16) | 0x869Fu;
     if (count != 0u && mode != count && func_08955760(game, self) != 0u)
-        window = func_0895DD1C(game, self, count);
+        window = get_scaled_gear_value_a(game, self, count);
 
     const bool small = signed_of(count) < 2;
     u32 threshold;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08950438u, func_08950438, Word, (Game &game, Ptr<Car> self, Ptr<u8
 
 // Classifies a car's drivetrain from bytes +0x128 / +0x129 of self (a0) into *a1 (returned), *a2, *a3 and *t0, with two
 // factors: *t1 (percent byte +0x12A, adjusted per class) and *t2 (g = 9.8 * 10 * byte +0x12B, or a default).
-GT_FUNCTION(0x089515C4u, func_089515C4, Void, (Game &game, Ptr<Object_0893C2C0> self, Ptr<u8> kind, Ptr<u8> flag, Ptr<u8> driven, Ptr<u8> mode, Ptr<float> factor, Ptr<float> weight)) {
+GT_FUNCTION(0x089515C4u, classify_drivetrain, Void, (Game &game, Ptr<Object_0893C2C0> self, Ptr<u8> kind, Ptr<u8> flag, Ptr<u8> driven, Ptr<u8> mode, Ptr<float> factor, Ptr<float> weight)) {
     GT_FRAME(0x10u);
     const float g = 9.8f;
     const auto weight_from = [&](u32 fallback) {
@@ -144,7 +144,7 @@ GT_FUNCTION(0x089515C4u, func_089515C4, Void, (Game &game, Ptr<Object_0893C2C0> 
         case 5u:
             *kind = 7u;
             *mode = 2u;
-            func_089475F0(game);
+            compute_globals_from_setting_bytes(game);
             break;
         case 6u:
             *kind = 9u;
@@ -178,7 +178,7 @@ GT_FUNCTION(0x089515C4u, func_089515C4, Void, (Game &game, Ptr<Object_0893C2C0> 
 }
 
 // a0 = object: 0x0894D074(*a0) decides; when it answers 0, 0x08945ECC(a0). f0 = +0 either way.
-GT_FUNCTION(0x089556F4u, func_089556F4, Float, (Game &game, Ptr<Car> self)) {
+GT_FUNCTION(0x089556F4u, call_if_world_check_fails, Float, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x10u);
     const u32 answer = func_0894D074(game, self->world);
     if (answer == 0u) func_08945ECC(game, self);

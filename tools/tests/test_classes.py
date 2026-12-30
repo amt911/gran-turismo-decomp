@@ -5,7 +5,8 @@ from pathlib import Path
 import pytest
 
 from tools import classes
-from tools.classes import GameClass, Program, builders, joined, lines_by_hand, methods, of_the_game, owners, read_table, renamed, starts_of_tables, table_text, with_lines
+from tools.classes import GameClass, Program, builders, changed_by, joined, joins, lines_by_hand, methods, of_the_game, owners, read_table, registered_for, renamed, starts_of_tables, table_text, with_lines
+from tools.names import Name
 from tools.types import Class, Field, Types
 
 TEXT = "08CB97A8\tmFace\tmWidget\t0xf0\tgame\tthe text at 08C98650\n08CC0000\tThing\t-\t-\tours\twhat it does\n"
@@ -222,6 +223,71 @@ def test_what_nobody_asked_for_is_an_error(after):
         renamed(before, after, {"mNode"})
 
 
+MINE = {"mNode": {0: "u32", 0x10: "float"}, "mWidget": {0: "u32", 0x38: "*Object_9"}, "Object_9": {0: "u32"}}
+
+
+def other(fields, whose="mNode", **more):
+    types = known({**MINE, "Object_2": fields, **more}, {0x70: "mNode", 0x71: "mWidget", 0x72: "Object_2"})
+    return joins(SIZED, {0x70: "mNode", 0x71: "mWidget", 0x72: whose}, types)
+
+
+def test_another_struct_of_a_class_that_says_nothing_else_is_the_same_one():
+    line = "join\t00000070.0\t00000072.0\tboth receive an object of mNode, and no field of one says something else of the other"
+    assert other({0x10: "float", 0x18: "u32"}) == ([line], [])
+    assert other({0x18: "u32"}) == ([line], [])
+
+
+@pytest.mark.parametrize(("fields", "why"), [
+    ({0x10: "u32"}, "Object_2: u32 at 0x10, where mNode has float"),
+    ({0x12: "u16"}, "Object_2: u16 at 0x12, where mNode has float"),
+    ({0x1E: "u32"}, "Object_2: 0x22 bytes, and mNode has 0x20")])
+def test_another_struct_that_says_something_else_stays(fields, why):
+    assert other(fields) == ([], [why])
+
+
+def test_what_a_struct_that_joins_says_counts_for_the_next_one():
+    types = known({**MINE, "Object_2": {0x18: "u32"}, "Object_3": {0x18: "float"}}, {0x70: "mNode", 0x71: "mWidget", 0x72: "Object_2", 0x73: "Object_3"})
+    lines, left = joins(SIZED, {0x70: "mNode", 0x71: "mWidget", 0x72: "mNode", 0x73: "mNode"}, types)
+    assert len(lines) == 1 and left == ["Object_3: float at 0x18, where mNode has u32"]
+
+
+def test_one_that_a_child_receives_is_of_the_child():
+    assert other({0x3C: "u32"}, "mWidget")[0][0].startswith("join\t00000071.0\t00000072.0\t")
+
+
+def test_a_class_without_a_struct_joins_nothing():
+    assert other({0x18: "u32"}, "hInt") == ([], ["Object_2: hInt has no struct"])
+
+
+def test_a_struct_that_joins_another_has_its_name():
+    before = known({"mNode": {0: "u32"}, "Object_2": {8: "float"}}, {0x70: "mNode", 0x71: "Object_2"})
+    after = known({"mNode": {0: "u32", 8: "float"}}, {0x70: "mNode", 0x71: "mNode"})
+    assert renamed(before, after, {"mNode"}, {"mNode", "Object_2"}) == {"Object_2": "mNode"}
+    with pytest.raises(ValueError, match="Object_2 at 0x8"):
+        renamed(before, known({"mNode": {0: "u32", 8: "u32"}}, {0x70: "mNode", 0x71: "mNode"}), {"mNode"}, {"mNode", "Object_2"})
+    with pytest.raises(ValueError, match="nobody"):  # a field that none of them had
+        renamed(before, known({"mNode": {0: "u32", 4: "u32", 8: "float"}}, {0x70: "mNode", 0x71: "mNode"}), {"mNode"}, {"mNode", "Object_2"})
+
+
+def test_a_join_that_changes_what_a_struct_says_is_found():
+    before = known({"mNode": {0: "u32"}, "Object_2": {8: "u32"}, "Object_3": {4: "*Object_4"}, "Object_4": {0: "u32"}}, {0x70: "mNode", 0x71: "Object_2", 0x72: "Object_3"})
+    after = known({"mNode": {0: "u32", 4: "*Object_5"}, "Object_5": {0: "u32"}}, {0x70: "mNode", 0x71: "mNode", 0x72: "mNode"})
+    lines = ["join\t00000070.0\t00000071.0\twhy", "join\t00000070.0\t00000072.0\twhy"]
+    assert changed_by(lines, before, after) == [lines[0]]  # 8 is nowhere; the other points to the same, that has another name
+    lost = known({"mNode": {4: "*Object_5", 8: "u32"}, "Object_5": {0: "u32"}}, {0x70: "mNode", 0x71: "mNode", 0x72: "mNode"})
+    assert changed_by(lines, before, lost) == lines  # the struct of the class lost its first field, and nothing says by which
+
+
+def test_the_parts_of_what_joins_may_join_too():
+    before = known({"mNode": {0: "Object_7"}, "Object_7": {0: "float"}, "Object_2": {0: "Object_8"}, "Object_8": {4: "float"}}, {0x70: "mNode", 0x71: "Object_2"})
+    after = known({"mNode": {0: "Object_9"}, "Object_9": {0: "float", 4: "float"}}, {0x70: "mNode", 0x71: "mNode"})
+    assert renamed(before, after, {"mNode"}, {"mNode", "Object_2"}) == {"Object_2": "mNode", "Object_7": "Object_9", "Object_8": "Object_9"}
+    with pytest.raises(ValueError, match="nobody asked"):  # not a part of them
+        renamed(known({**{n: {o: f.kind for o, f in c.fields.items()} for n, c in before.classes.items()}, "Object_5": {0: "u32"}}, {0x70: "mNode", 0x71: "Object_2", 0x72: "Object_5"}),
+                known({**{n: {o: f.kind for o, f in c.fields.items()} for n, c in after.classes.items()}, "Object_6": {0: "u32"}}, {0x70: "mNode", 0x71: "mNode", 0x72: "Object_6"}),
+                {"mNode"}, {"mNode", "Object_2"})
+
+
 def test_check_and_write(tmp_path, capsys, monkeypatch):
     made = Made()
     made.add("hObject")
@@ -237,6 +303,13 @@ def test_check_and_write(tmp_path, capsys, monkeypatch):
 
 
 ELF, FUNCTIONS = Path("extracted/EBOOT.elf"), Path("recomp/analysis/functions.tsv")
+
+
+def test_what_the_game_registers_for_a_class_is_of_that_class():
+    classes = {0x10: GameClass(0x10, "mNode", "-", 8, "game", "x")}
+    names = {1: Name(1, "get_name", "mNode", "game", "the text"), 2: Name(2, "get_page", "adhoc_init_x", "game", "the text"),
+             3: Name(3, "keep", "mNode", "ours", "the text"), 4: Name(4, "map", "-", "game", "the text")}
+    assert registered_for(names, classes) == {1: "mNode"}
 
 
 @pytest.mark.skipif(not (ELF.is_file() and FUNCTIONS.is_file()), reason="needs the game of the user")

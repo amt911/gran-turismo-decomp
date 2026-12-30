@@ -39,13 +39,13 @@ u32 convert_vector(Game &game, u32 destination, u32 source, u32 mode, u32 extra,
         local_10.f4 = local_24;
         local_10.f8 = local_28;
         local_10.fC = word(game, frame.at(0x2Cu));
-        func_08BE9708(game, address_of(temporary), &local_10);
+        make_vector4_object(game, address_of(temporary), &local_10);
         const u32 new_value = temporary;
         if (destination != address_of(temporary)) gt_core_holder_reset(game, destination, new_value);
         return gt_core_holder_destroy(game, &temporary);
     } else if (mode == 1u) {
         const u32 vector = frame.at(0x20u);
-        func_08BE9114(game, vector, extra);
+        get_object_vector(game, vector, extra);
         mWidget_holder_from(game, address_of(local_0), source);
         const u32 handle = local_0;
         if (handle == 0u) gt_core_null_object_check(game);

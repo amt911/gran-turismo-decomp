@@ -49,14 +49,14 @@ void clear_pending_bit(Game &game, u32 owner) { put(game, owner + 0x24u, word(ga
 
 } // namespace
 
-// Advances the slots of the two owners held by `self` (+0xC, then +0x14), passing `argument` to func_0886BAF8 after each one that was ready.
+// Advances the slots of the two owners held by `self` (+0xC, then +0x14), passing `argument` to decrement_count_atomically after each one that was ready.
 // Returns 1 when the second owner is not flagged, 0 when its entry is not ready, else what the last call returns.
-GT_FUNCTION(0x08873ADCu, func_08873ADC, Word, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_0886AF24> argument, float)) {
+GT_FUNCTION(0x08873ADCu, advance_ready_slots, Word, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_0886AF24> argument, float)) {
     GT_FRAME(0x10u);
     if (pending_entry_ready(game, self->fC.f0)) {
         advance_slots(game, self + 0xCu);
         clear_pending_bit(game, self->fC.f0);
-        func_0886BAF8(game, argument);
+        decrement_count_atomically(game, argument);
     }
     const Ptr<Object_08873ADC_node> node = pointer_cast<Object_08873ADC_node>(self->f14.f0);
     if ((u16_at(game, node + 0x26u) & 1u) == 0u) return 1u;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08873ADCu, func_08873ADC, Word, (Game &game, Ptr<Object_088737EC> 
     advance_slots(game, self + 0x14u);
     clear_pending_bit(game, self->f14.f0);
     frame.close();
-    return func_0886BAF8(game, argument);
+    return decrement_count_atomically(game, argument);
 }
 
 } // namespace gt::game

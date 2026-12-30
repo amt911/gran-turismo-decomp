@@ -37,22 +37,22 @@ void release_string(Game &game, u32 chars, u32 allocator) {
 } // namespace
 
 // Serializes the script at `self` to its stream, passing a reference value `ref`; also pads and fixes up the script's string vector.
-GT_FUNCTION(0x08AAADC8u, func_08AAADC8, Void, (Game &game, Ptr<Object_08AA8F38> self, Ptr<u32> ref)) {
+GT_FUNCTION(0x08AAADC8u, serialize_to_stream, Void, (Game &game, Ptr<Object_08AA8F38> self, Ptr<u32> ref)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    func_08AAA2C0(game, self);
+    register_all_named_entries(game, self);
 
     u32 stream = stream_of(game, self);
-    func_08A71B00(game, stream, g_08CDF808);
+    write_variable_length_integer(game, stream, g_08CDF808);
 
     stream = stream_of(game, self);
     const u32 start = call_virtual(game, stream, 0x118u, {stream}).v0;
     stream = stream_of(game, self);
     func_08C312E4(game, stream, 0u);
     Holder_copy_3(game, address_of(local_C), ref);
-    func_08C34248(game, self, &local_C);
+    dispatch_to_type_handler_2(game, self, &local_C);
     gt_core_holder_destroy(game, &local_C);
 
     stream = stream_of(game, self);
@@ -64,20 +64,20 @@ GT_FUNCTION(0x08AAADC8u, func_08AAADC8, Void, (Game &game, Ptr<Object_08AA8F38> 
     const s32 size = static_cast<s32>(self->f38.f4 - begin) >> 2;
     local_4 = kEmptyRep + 0xCu;
     if (count < static_cast<u32>(size)) {
-        func_08C311E0(game, vector, begin + count * 4u, self->f38.f4);
+        erase_string_range(game, vector, begin + count * 4u, self->f38.f4);
     } else {
-        func_08C30F28(game, vector, self->f38.f4, count - static_cast<u32>(size), &local_4);
+        fill_insert_strings(game, vector, self->f38.f4, count - static_cast<u32>(size), &local_4);
     }
     release_string(game, local_4, frame.at(1u));
 
     const Ptr<Object_08B5F174> header = self + 0x24u;
     for (Ptr<Object_08AAADC8_node> node = word(game, self + 0x2Cu); node != header;) {
         String_assign(game, self->f38.f0 + (node->f14 << 2), address_of(node->f10));
-        node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
+        node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
     }
 
     stream = stream_of(game, self);
-    func_08A71B00(game, stream, count);
+    write_variable_length_integer(game, stream, count);
     if (count != 0u) {
         stream = self->f4;
         for (u32 i = 0u; i != count; ++i) {
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08AAADC8u, func_08AAADC8, Void, (Game &game, Ptr<Object_08AA8F38> 
     call_virtual(game, stream, 0x114u, {stream, start});
     stream = stream_of(game, self);
     func_08C312E4(game, stream, end_position);
-    func_08AA97D4(game, self);
+    clear_all_containers(game, self);
 }
 
 } // namespace gt::game

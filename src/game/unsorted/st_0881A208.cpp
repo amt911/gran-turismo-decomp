@@ -46,7 +46,7 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
     local_34.f0 = 0u;
     local_38.f0 = 0u;
     local_3C.f0 = 0u;
-    func_0881799C(game, source, &local_34, &local_38, &local_3C);
+    get_date_parts_from_days(game, source, &local_34, &local_38, &local_3C);
     hMap_new_object(game, &target);
 
     // Frame offsets of each entry's temporaries, the format of its name and the number it carries.
@@ -101,7 +101,7 @@ GT_FUNCTION(0x0881A664u, mCalendar_new_object_for, Void, (Game &game, Ptr<u32> h
 
 // Copies a record from `source` to `destination`: three 16-byte blocks, then word(source) entries of 34 bytes from the pointer at
 // +0x30. Returns the end of the copied entries.
-GT_FUNCTION(0x0881B324u, func_0881B324, Void, (Game &game, Ptr<Object_0881AA7C> source, Ptr<Object_0881B324_1> destination)) {
+GT_FUNCTION(0x0881B324u, serialize_header_and_entries, Void, (Game &game, Ptr<Object_0881AA7C> source, Ptr<Object_0881B324_1> destination)) {
     GT_FRAME(0x10u);
     const bool aligned = ((source | destination) & 3u) == 0u;
     for (u32 block = 0u; block < 0x30u; block += 0x10u) {
@@ -122,15 +122,15 @@ GT_FUNCTION(0x0881B324u, func_0881B324, Void, (Game &game, Ptr<Object_0881AA7C> 
 
 // Records `key` in `self` if 0x0881A8C0 counts fewer than 10: writes the key to the slot 0x0881A880 gives, increments the slot's byte
 // at base + 2 and the totals at self + 4 (only if 0x0881A8F0 answered zero) and self + 8. Returns 1 if recorded, else 0.
-GT_FUNCTION(0x0881B758u, func_0881B758, Word, (Game &game, Ptr<Object_0881A880> self, Ptr<Object_0881A880> a1, u32 key, u32 tag, u32 base)) {
+GT_FUNCTION(0x0881B758u, add_owned_car, Word, (Game &game, Ptr<Object_0881A880> self, Ptr<Object_0881A880> a1, u32 key, u32 tag, u32 base)) {
     GT_FRAME(0x20u);
-    const s32 count = signed_of(func_0881A8C0(game, self, a1, key, tag, base));
+    const s32 count = signed_of(get_color_owned_count(game, self, a1, key, tag, base));
     // a1 is not set again here: the callee receives what the previous call left in it.
-    const u32 duplicates = func_0881A8F0(game, self, a1, key, tag);
+    const u32 duplicates = get_owned_car_count(game, self, a1, key, tag);
     if (count >= 10) {
         return 0u;
     }
-    const Ptr<u16> entry = func_0881A880(game, self, 0u, key, tag);
+    const Ptr<u16> entry = get_entry_by_code(game, self, 0u, key, tag);
     const Ptr<Object_0881B758_slot> slot = entry + base;
     const u32 amount = slot->f2;
     *entry = key;
@@ -142,22 +142,22 @@ GT_FUNCTION(0x0881B758u, func_0881B758, Word, (Game &game, Ptr<Object_0881A880> 
 
 // Removes one of `key` from `self`: decrements the slot's byte at extra + 2 and the totals, and on the last one removes the favorite
 // and runs 0x0881AC4C and 0x0881AC30. Returns 1 if there was one to remove, else 0.
-GT_FUNCTION(0x0881B9B4u, func_0881B9B4, Word, (Game &game, Ptr<Object_0881A880> self, u32 a1, u32 key, Ptr<Object_0881A880> tag, u32 extra)) {
+GT_FUNCTION(0x0881B9B4u, remove_owned_car, Word, (Game &game, Ptr<Object_0881A880> self, u32 a1, u32 key, Ptr<Object_0881A880> tag, u32 extra)) {
     GT_FRAME(0x20u);
     // Where a1 is not set, the callee receives what the previous call left in it.
-    const s32 count = signed_of(func_0881A8C0(game, self, a1, key, tag, extra));
-    const u32 second = func_0881A8F0(game, self, a1, key, tag);
+    const s32 count = signed_of(get_color_owned_count(game, self, a1, key, tag, extra));
+    const u32 second = get_owned_car_count(game, self, a1, key, tag);
     if (count <= 0) {
         return 0u;
     }
-    const Ptr<Object_0881B9B4_slot> slot = func_0881A880(game, self, a1, key, tag) + extra;
+    const Ptr<Object_0881B9B4_slot> slot = get_entry_by_code(game, self, a1, key, tag) + extra;
     slot->f2 -= 1u;
     if (second == 1u) self->f4 -= 1u;
     self->f8 -= 1u;
     if (count == 1) {
         CarCollection_remove_favorite(game, self, 1u, key, tag, extra);
-        func_0881AC4C(game, self, 1u, key, tag, extra);
-        func_0881AC30(game, self, a1, key, tag, extra);
+        remove_ridden_car_entry(game, self, 1u, key, tag, extra);
+        remove_added_car_entry(game, self, a1, key, tag, extra);
     }
     return 1u;
 }
@@ -182,7 +182,7 @@ GT_FUNCTION(0x0881BAC0u, CarCollection_push_favorite, Word, (Game &game, Ptr<Obj
             if (used >= 0) {
                 index = static_cast<u32>(used);
             } else {
-                func_0881ACC0(game, self, 1u, 1u);
+                shift_car_parameters_down(game, self, 1u, 1u);
             }
             break;
         }
@@ -191,15 +191,15 @@ GT_FUNCTION(0x0881BAC0u, CarCollection_push_favorite, Word, (Game &game, Ptr<Obj
             return 0u;
         }
         if (used == 30) {
-            func_0881ACC0(game, self, 1u, 1u);
+            shift_car_parameters_down(game, self, 1u, 1u);
             break;
         }
     }
-    func_088A79AC(game, car, 0u);
-    func_088A58A4(game, car, 0u, code_low, code_high);
+    create_car_parameter(game, car, 0u);
+    set_car_code(game, car, 0u, code_low, code_high);
     CarParameter_set_color(game, car, word(game, saved_color));
     CarParameter_deep_copy(game, address_of(self->f354[index]), car);
-    func_088A7548(game, car);
+    release_info_and_object(game, car);
     return 1u;
 }
 
@@ -217,7 +217,7 @@ GT_FUNCTION(0x0881BDD8u, MCarCollection_deserializeForTransferring, Void, (Game 
     const u32 object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B660_1> answer = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
-    func_0881B660(game, handle, answer);
+    deserialize_for_transfer(game, handle, answer);
 }
 
 } // namespace gt::game

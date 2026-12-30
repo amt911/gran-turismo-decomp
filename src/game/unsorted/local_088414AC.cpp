@@ -63,9 +63,9 @@ GT_FUNCTION(0x088414ACu, MSpecDB_getTunerCarLabelList, Void, (Game &game, u32 ou
                 ++index;
                 continue;
             }
-            const u64 key = func_08930170(game, &name);
+            const u64 key = find_value_with_fallback(game, &name);
             adhoc_new_long_object(game, &key_string, address_of(name), static_cast<u32>(key), static_cast<u32>(key >> 32));
-            const Ptr<u8> mapped = func_0883B7F8(game, 1u, address_of(key_string));
+            const Ptr<u8> mapped = get_tuner_for_slot(game, 1u, address_of(key_string));
             const u32 found = gt_libc_strcmp(game, local_10, mapped);
             object = list;
             if (found == 0u) {
@@ -90,7 +90,7 @@ GT_FUNCTION(0x088414ACu, MSpecDB_getTunerCarLabelList, Void, (Game &game, u32 ou
     const u32 size = static_cast<u32>(signed_of(vector->f4 - Ptr<Object_088414AC_object_v2>(object)->f14.f0) >> 2);
     const u32 first = Ptr<Object_088414AC_object_v2>(object)->f14.f0;
     if (used < size) {
-        func_08B85798(game, pointer_cast<Object_089E8408_current>(vector), first + (used << 2), Ptr<Object_088414AC_object_v2>(object)->f14.f4);
+        erase_holder_range(game, pointer_cast<Object_089E8408_current>(vector), first + (used << 2), Ptr<Object_088414AC_object_v2>(object)->f14.f4);
     } else {
         func_08B85F30(game, pointer_cast<Object_089E8408_current>(vector), Ptr<Object_088414AC_object_v2>(object)->f14.f4, used - size, &spare);
     }

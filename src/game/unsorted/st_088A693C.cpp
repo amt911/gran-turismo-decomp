@@ -51,7 +51,7 @@ using namespace st_088A693C;
 
 // `record` (a0), `buffer` (a1): clears `size` bytes of buffer (0x088A5740 gives the size, 0x08B36018 the memset), copies
 // 0x30 bytes of record+4 and the 0x180-byte block record+0x38+384*(s8)(record+8) after it; returns buffer+size.
-GT_FUNCTION(0x088A693Cu, func_088A693C, Word, (Game &game, Ptr<Object_088A693C> record, Ptr<u8> buffer)) {
+GT_FUNCTION(0x088A693Cu, serialize_selected_block, Word, (Game &game, Ptr<Object_088A693C> record, Ptr<u8> buffer)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     const u32 size = func_088A5740(game);
@@ -64,21 +64,21 @@ GT_FUNCTION(0x088A693Cu, func_088A693C, Word, (Game &game, Ptr<Object_088A693C> 
 }
 
 // Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-GT_FUNCTION(0x088A8F70u, func_088A8F70, Float, (Game &game, Ptr<Object_08899D84> self)) {
+GT_FUNCTION(0x088A8F70u, Class_08CC2CB8_get_first_car_float, Float, (Game &game, Ptr<Object_08899D84> self)) {
     const Ptr<Car> object = self->fC;
     if (object == 0u) return 0.0f;
     return func_0895596C(game, object);
 }
 
 // Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-GT_FUNCTION(0x088A8F90u, func_088A8F90, Float, (Game &game, Ptr<Object_08899D84> self)) {
+GT_FUNCTION(0x088A8F90u, Class_08CC2CB8_get_second_car_float, Float, (Game &game, Ptr<Object_08899D84> self)) {
     const Ptr<Car> object = self->fC;
     if (object == 0u) return 0.0f;
     return func_08955960(game, object);
 }
 
 // Asks the object at +0xC (the other arguments passed on), or answers 0.0 without one.
-GT_FUNCTION(0x088A902Cu, func_088A902C, Float, (Game &game, Ptr<Object_08899D84> self)) {
+GT_FUNCTION(0x088A902Cu, Class_08CC2CB8_get_fourth_car_float, Float, (Game &game, Ptr<Object_08899D84> self)) {
     const Ptr<Car> object = self->fC;
     if (object == 0u) return 0.0f;
     return func_08955334(game, object);

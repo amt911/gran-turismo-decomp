@@ -19,7 +19,7 @@ using namespace structured;
 
 // Searches the objects of the array at word(table+4)+0x30 for the one whose range [running, running + count) holds `index`;
 // copies that element to `destination` (size bytes, the last one zeroed) and returns 1, else clears destination and returns 0.
-GT_FUNCTION(0x08AC972Cu, func_08AC972C, Word, (Game &game, Ptr<Object_08AC9294>, Ptr<u8> destination, u32 size, Ptr<Object_08AC972C_3> table, u32 index, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>)) {
+GT_FUNCTION(0x08AC972Cu, Class_08CD6890_copy_indexed_type_fourteen_entry, Word, (Game &game, Ptr<Object_08AC9294>, Ptr<u8> destination, u32 size, Ptr<Object_08AC972C_3> table, u32 index, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>, Ptr<Object_08AC9294>)) {
     GT_FRAME(0x40u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                                {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
@@ -45,13 +45,13 @@ GT_FUNCTION(0x08AC972Cu, func_08AC972C, Word, (Game &game, Ptr<Object_08AC9294>,
             if (element != 0u) {
                 const u32 inner = element->f10;
                 visible.set(3u, inner);
-                const u32 count = func_08ADC988(game, inner, 0u);
+                const u32 count = collect_type_fourteen_entries(game, inner, 0u);
                 const u32 stop = count + running;
                 if (signed_of(index) >= signed_of(running)) {
                     if (signed_of(index) < signed_of(stop)) {
                         visible.set(1u, block.base());
                         const Ptr<u32> buffer = block.alloca_bytes(count * 4u, 0x1Eu, 4u);
-                        func_08ADC988(game, inner, buffer);
+                        collect_type_fourteen_entries(game, inner, buffer);
                         const Ptr<u8> chosen = buffer[index - running];
                         libc_strncpy(game, destination, chosen, size);
                         put8(game, end_byte - 1u, 0u);
@@ -68,9 +68,9 @@ GT_FUNCTION(0x08AC972Cu, func_08AC972C, Word, (Game &game, Ptr<Object_08AC9294>,
     return 0u;
 }
 
-// Asks each record of the list func_08ADB39C writes (a stack table sized from word(0x08D40630)) for `key`; the first that answers
+// Asks each record of the list copy_chain_to_array writes (a stack table sized from word(0x08D40630)) for `key`; the first that answers
 // gives its word at +8 to *out (when out is not null) and the result is 1, else 0. extra_a..c go on to func_08ADC4E0.
-GT_FUNCTION(0x08ADC764u, func_08ADC764, Word, (Game &game, Ptr<u8> key, u32 out, Ptr<u32> extra_a, u32 extra_b, u32 extra_c)) {
+GT_FUNCTION(0x08ADC764u, find_name_in_all_banks, Word, (Game &game, Ptr<u8> key, u32 out, Ptr<u32> extra_a, u32 extra_b, u32 extra_c)) {
     GT_FRAME(0x50u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
                                                {21u, 0x34u}, {22u, 0x38u}, {23u, 0x3Cu}, {30u, 0x40u}, {31u, 0x44u}});
@@ -83,12 +83,12 @@ GT_FUNCTION(0x08ADC764u, func_08ADC764, Word, (Game &game, Ptr<u8> key, u32 out,
     visible.set(2u, 0u);
     const u32 out_slot = frame.at(0u);
     put(game, out_slot, out);
-    func_08AEB808(game);
+    call_enter_hook(game);
     VariableFrame block(game, 0u);
     const Ptr<Object_08ADC764_slot> table = block.alloca_bytes(g_08D40630 * 4u, 0xFu, 4u);
-    const u32 count = func_08ADB39C(game, pointer_cast<u32>(table));
+    const u32 count = copy_chain_to_array(game, pointer_cast<u32>(table));
     visible.set(3u, count);
-    func_08AEB82C(game);
+    call_leave_hook(game);
     visible.set(0u, table);
     for (s32 index = 0; index < signed_of(count); ++index) {
         const Ptr<Object_08ADC764_slot> slot = table + static_cast<u32>(index) * 4u;
@@ -107,8 +107,8 @@ GT_FUNCTION(0x08ADC764u, func_08ADC764, Word, (Game &game, Ptr<u8> key, u32 out,
 }
 
 // Collects the non-empty records (three words) of the 16 slots at self+0x928 (stride 0x98) into a stack list (count, then 0x10 bytes
-// per entry), up to word(self+0x10) of them, under the lock at self+0x8FC; then func_08B308FC takes them.
-GT_FUNCTION(0x08B3120Cu, func_08B3120C, Word, (Game &game, Ptr<Object_08B2F44C> self)) {
+// per entry), up to word(self+0x10) of them, under the lock at self+0x8FC; then send_data_to_entries takes them.
+GT_FUNCTION(0x08B3120Cu, send_entry_list, Word, (Game &game, Ptr<Object_08B2F44C> self)) {
     GT_FRAME(0x30u);
     const SavedAndReloaded saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                                {21u, 0x24u}, {30u, 0x28u}, {31u, 0x2Cu}});
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08B3120Cu, func_08B3120C, Word, (Game &game, Ptr<Object_08B2F44C> 
     if (collected == 0u) return left;
     const u32 size = entry_size - (self->f10 - collected) * 0x10u;
     list->f0 = collected;
-    return func_08B308FC(game, self, pointer_cast<u8>(list), size, 4u, 1u, 1u);
+    return send_data_to_entries(game, self, pointer_cast<u8>(list), size, 4u, 1u, 1u);
 }
 
 } // namespace gt::game

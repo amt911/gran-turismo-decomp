@@ -39,7 +39,7 @@ void string_release(Game &game, u32 chars) {
 
 // Builds an Adhoc array of four entries in out from source: either the four colour components of
 // one value, or per-value arrays of four components or a single string, as the value's flag says.
-GT_FUNCTION(0x089FA8B4u, func_089FA8B4, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x089FA8B4u, build_color_array, Void, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x80u);
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u32, local_18, 0x18u);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x089FA8B4u, func_089FA8B4, Void, (Game &game, u32 out, u32 source))
                 ArrayObject_make(game, &inner_holder, 1u);
                 const u32 temp_slot = word(game, inner_holder + 0x14u);
                 const Ptr<Object_08A0AD70_1> value = func_089F9B54(game, source, i);
-                func_08A0AD70(game, address_of(local_14), value);
+                construct_field_name(game, address_of(local_14), value);
                 StringObject_make(game, &local_18, &local_14);
                 hand_back(game, temp_slot, address_of(local_18));
                 string_release(game, local_14);

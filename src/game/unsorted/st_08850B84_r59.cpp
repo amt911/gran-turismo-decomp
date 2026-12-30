@@ -22,13 +22,13 @@ GT_FUNCTION(0x08850B84u, adhoc_init_04B808_buildGearRatioData, Word, (Game &game
     GT_LOCAL(u32, local_8, 8u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x410u}, {17u, 0x414u}, {18u, 0x418u}, {19u, 0x41Cu}, {31u, 0x420u}});
     GT_LOCAL(u32, holder_slot, 4u);
-    const Ptr<Object_08850B84_buffer> buffer = func_08B2B5E0(game, 0x804u);
+    const Ptr<Object_08850B84_buffer> buffer = allocate_with_retry(game, 0x804u);
     mCarParameter_holder_from(game, &holder_slot, source);
     const Ptr<Object_0881B068> holder = holder_slot;
     if (holder == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A5B3C> converted = func_08854678(game, holder);
     gt_core_holder_destroy(game, &holder_slot);
-    func_088A5B3C(game, converted, address_of(local_8));
+    build_gear_ratio_data(game, converted, address_of(local_8));
     const u32 count = local_8;
     buffer->f0 = count;
     if (signed_of(count) > 0) {
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08850B84u, adhoc_init_04B808_buildGearRatioData, Word, (Game &game
             to += 8u;
         } while (count != done);
     }
-    func_08A44D9C(game, &local_0, pointer_cast<Object_0880D054_2>(buffer), 0x804u, 1u);
+    create_blob_holder_2(game, &local_0, pointer_cast<Object_0880D054_2>(buffer), 0x804u, 1u);
     const u32 text = local_0;
     if (output != address_of(local_0)) gt_core_holder_reset(game, output, text);
     return gt_core_holder_destroy(game, &local_0);

@@ -19,7 +19,7 @@ using namespace structured;
 // Object method (a0 = holder): calls the virtual +0x14 and +0x18 (with f12 = 0x3C888889) of holder->field_0, then for
 // each index below holder->+0xC whose bit in the mask at +0x28 is set calls holder->field_0's virtual +0x50 and the
 // picked object's virtual +0xD8. Leaves v0 = 0.
-GT_FUNCTION(0x0887AB44u, func_0887AB44, Void, (Game &game, Ptr<Object_0887AA74> holder, u32 a1, float step)) {
+GT_FUNCTION(0x0887AB44u, update_flagged_entries, Void, (Game &game, Ptr<Object_0887AA74> holder, u32 a1, float step)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08891080_2> object = word(game, holder);
     if (object == 0u) return;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x0887AB44u, func_0887AB44, Void, (Game &game, Ptr<Object_0887AA74> 
 
 // Constructor of a shared pointer: a new 0x60-byte block at +0 and its control block at +4, then stores in the block
 // (+0x50) the 64-bit value 0x088854A8 gives for `value` on the owner's list. Returns the object.
-GT_FUNCTION(0x0887FA54u, func_0887FA54, Word, (Game &game, Ptr<Object_0887F704> object, Ptr<Object_0887FA54_1> owner, u32 value)) {
+GT_FUNCTION(0x0887FA54u, Class_08CC11C8_construct, Word, (Game &game, Ptr<Object_0887F704> object, Ptr<Object_0887FA54_1> owner, u32 value)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -58,9 +58,9 @@ GT_FUNCTION(0x0887FA54u, func_0887FA54, Word, (Game &game, Ptr<Object_0887F704> 
     control->fC = created;
     control->f0 = methods_08CC1258;
     object->f4 = control;
-    func_08B8E380(game, object + 0x4u, created, created, 1u);
+    ignore_variadic_arguments(game, object + 0x4u, created, created, 1u);
     const Ptr<Object_08BA47E0> block = object->f0;
-    const u64 entry = func_088854A8(game, address_of(owner->f74->f4));
+    const u64 entry = get_nested_byte_word_pair(game, address_of(owner->f74->f4));
     const u32 low = static_cast<u32>(entry);
     const u32 high = static_cast<u32>(entry >> 32);
     local_0 = low;

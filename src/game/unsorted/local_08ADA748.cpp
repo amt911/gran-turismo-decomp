@@ -35,7 +35,7 @@ u32 lookup_getter(Game &game, u32 target, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6
 } // namespace
 
 // the signed half-word at 0x10 of what the lookup finds under this name, 0 when it finds nothing
-GT_FUNCTION(0x08ADA748u, func_08ADA748, Word, (Game &game, u32 target, u32, u32 extra_1, u32 extra_2, u32 extra_3, u32 extra_4, u32 extra_5, u32 extra_6)) {
+GT_FUNCTION(0x08ADA748u, get_signed_half_by_name, Word, (Game &game, u32 target, u32, u32 extra_1, u32 extra_2, u32 extra_3, u32 extra_4, u32 extra_5, u32 extra_6)) {
     return lookup_getter(game, target, extra_1, extra_2, extra_3, extra_4, extra_5, extra_6, 0x08AD9E74u, text_08C90C68, Load::Half, 0x10u, 0u);
 }
 
@@ -90,11 +90,11 @@ GT_FUNCTION(0x08AE0CA8u, func_08AE0CA8, Word, (Game &game, u32 first, u32, u32 t
 }
 
 // the unsigned byte at 0xE4 of what the lookup finds under this name, or -1 when it finds nothing
-GT_FUNCTION(0x08AE0D98u, func_08AE0D98, Word, (Game &game, u32 first, u32, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
+GT_FUNCTION(0x08AE0D98u, get_unsigned_byte_by_name, Word, (Game &game, u32 first, u32, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
     return lookup_getter(game, first, third, fourth, fifth, sixth, seventh, eighth, 0x08ADDCD4u, text_08C91268, Load::UnsignedByte, 0xE4u, 0xFFFFFFFFu);
 }
 
-GT_FUNCTION(0x08AE0DC8u, func_08AE0DC8, Word, (Game &game, u32 object, u32, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
+GT_FUNCTION(0x08AE0DC8u, get_unsigned_byte_by_name_2, Word, (Game &game, u32 object, u32, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
     return lookup_getter(game, object, third, fourth, fifth, sixth, seventh, eighth, 0x08ADDCD4u, text_08C91280, Load::UnsignedByte, 0xE5u, 0xFFFFFFFFu);
 }
 
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08AE0E80u, func_08AE0E80, Word, (Game &game, u32 object, u32, u32 
     return lookup_getter(game, object, third, fourth, fifth, sixth, seventh, eighth, 0x08ADDCD4u, text_08C912CC, Load::Byte, 0xE7u, 0xFFFFFFFFu);
 }
 
-GT_FUNCTION(0x08AE1CF0u, func_08AE1CF0, Word, (Game &game, u32 object, u32, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
+GT_FUNCTION(0x08AE1CF0u, get_half_by_name, Word, (Game &game, u32 object, u32, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
     return lookup_getter(game, object, third, fourth, fifth, sixth, seventh, eighth, 0x08ADDCD4u, text_08C913BC, Load::Half, 0xEAu, 0xFFFFFFFFu);
 }
 

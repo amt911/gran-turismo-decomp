@@ -13,7 +13,7 @@ using namespace structured;
 
 namespace {
 
-// Body of func_08BFC2B4 alone: the same flow as adjusted_member_call, but the asm sets v0 to the constant 0x08D74FD0
+// Body of Class_08CCEC00_call_adjusted_member alone: the same flow as adjusted_member_call, but the asm sets v0 to the constant 0x08D74FD0
 // before its `string_header != 0x08D74FD0` test, so on the equal path v0 leaves the function as that constant (the calls
 // overwrite v0 on the other path, as in the shared helper).
 void adjusted_member_call_v0(Game &game, u32 self, u32 object_holder, u32 out) {
@@ -33,7 +33,7 @@ void adjusted_member_call_v0(Game &game, u32 self, u32 object_holder, u32 out) {
     const u32 shifted28 = static_cast<u32>(static_cast<s32>(field28) >> 1);
     const u32 target_function = (field28 & 1u) ? word(game, word(game, result + shifted28) + field24) : field24;
 
-    func_08BE9070(game, tmp, out);
+    get_string_value(game, tmp, out);
     call_address(game, target_function, {result + shifted28, tmp});
 
     const u32 string_data = word(game, tmp);
@@ -48,7 +48,7 @@ void adjusted_member_call_v0(Game &game, u32 self, u32 object_holder, u32 out) {
 
 } // namespace
 
-GT_FUNCTION(0x08BFC2B4u, func_08BFC2B4, Void, (Game &game, Ptr<Object_08BFC2B4> self, Ptr<Object_08BFC2B4_1> object_holder, u32 out)) {
+GT_FUNCTION(0x08BFC2B4u, Class_08CCEC00_call_adjusted_member, Void, (Game &game, Ptr<Object_08BFC2B4> self, Ptr<Object_08BFC2B4_1> object_holder, u32 out)) {
     adjusted_member_call_v0(game, self, object_holder, out);
 }
 

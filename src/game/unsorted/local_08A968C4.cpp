@@ -15,7 +15,7 @@ using namespace structured;
 
 // Stores into `destination` a new bool object: the signed byte at self+0x14 is less than what virtual slot 0x34 of the first
 // object in `list` returns.
-GT_FUNCTION(0x08A968C4u, func_08A968C4, Word, (Game &game, Ptr<Object_08A968C4> self, u32 destination, u32, Ptr<Object_08A968C4_3> list)) {
+GT_FUNCTION(0x08A968C4u, is_less_than_argument, Word, (Game &game, Ptr<Object_08A968C4> self, u32 destination, u32, Ptr<Object_08A968C4_3> list)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 object = list->f0;
@@ -27,15 +27,15 @@ GT_FUNCTION(0x08A968C4u, func_08A968C4, Word, (Game &game, Ptr<Object_08A968C4> 
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// Heap sort of the words at record+8 (their count at record+4); func_08B76150 sifts one entry down, `context` and `compare`
+// Heap sort of the words at record+8 (their count at record+4); sift_down_heap sifts one entry down, `context` and `compare`
 // being passed through to it.
-GT_FUNCTION(0x08B76274u, func_08B76274, Word, (Game &game, Ptr<Object_08B76150> context, u32 compare, Ptr<Object_08B76274_2> record)) {
+GT_FUNCTION(0x08B76274u, heap_sort_entries, Word, (Game &game, Ptr<Object_08B76150> context, u32 compare, Ptr<Object_08B76274_2> record)) {
     GT_FRAME(0x20u);
     const u32 count = record->f4;
     const u32 half = count >> 1;
     const Ptr<Object_08B76150_2> items = address_of(record->f8);
     for (s32 root = signed_of(half - 1u); root >= 0; --root) {
-        func_08B76150(game, context, compare, items, static_cast<u32>(root), signed_of(count));
+        sift_down_heap(game, context, compare, items, static_cast<u32>(root), signed_of(count));
     }
     const u32 remaining = count - 1u;
     u32 result = remaining * 4u;
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B76274u, func_08B76274, Word, (Game &game, Ptr<Object_08B76150> 
         items->f0[0u].f0[0u] = bottom;
         Ptr<Object_08B76150_child_slot>(last)->f0[0u] = top;
         low_word_before(game, bottom);
-        result = func_08B76150(game, context, compare, items, 0u, signed_of(remaining - done));
+        result = sift_down_heap(game, context, compare, items, 0u, signed_of(remaining - done));
     }
     return result;
 }

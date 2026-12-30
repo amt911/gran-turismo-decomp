@@ -42,14 +42,14 @@ inline void register_table_b(Game &game, u32 self, u32 text, u32 begin, u32 end,
         const u32 value = word(game, cursor + 4u);
         cursor += 8u;
         adhoc_new_integer_object(game, address_of(temporary), value);
-        func_08B86E98(game, object, name, &temporary);
+        call_named_method_with_argument(game, object, name, &temporary);
         gt_core_holder_destroy(game, &temporary);
         object = registrar;
     } while (cursor != end);
 
     const u32 target = word(game, self);
     if (target == 0u) gt_core_null_object_check(game);
-    func_08A7CE50(game, target, pointer_cast<Object_08A7CE50_1>(&registrar));
+    define_holder_by_name(game, target, pointer_cast<Object_08A7CE50_1>(&registrar));
     gt_core_holder_destroy(game, &registrar);
 }
 

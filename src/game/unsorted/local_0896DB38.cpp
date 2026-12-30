@@ -21,14 +21,14 @@ u32 produce(Game &game, u32 producer, u32 object_address, u32 message) {
 
 } // namespace
 
-// 0x0896DB38: the same wrapper, reading through func_08968770.
+// 0x0896DB38: the same wrapper, reading through find_previous_window.
 GT_FUNCTION(0x0896DB38u, mWidget_prev_window, Word, (Game &game, u32 value, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     {
         const u32 out = value;
         const Ptr<Object_08808D54> object = produce(game, 0x08969244u, frame.at(0u), text_08CA2880);
-        local_4 = func_08968770(game, object);
+        local_4 = find_previous_window(game, object);
         Holder_copy_2(game, frame.at(8u), address_of(local_4));
         {
             u32 temporary = frame.at(8u);

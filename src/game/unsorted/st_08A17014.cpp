@@ -46,32 +46,32 @@ using namespace st_08A17014;
 
 // Four tests on the object; each that answers non-zero sends the matching float (x, y, width, height) to 0x0896A9C4
 // through its own pointer argument.
-GT_FUNCTION(0x08A17014u, func_08A17014, Void, (Game &game, Ptr<Vector4>, Ptr<Object_08808D54> object, float x, float y, float width, float height)) {
+GT_FUNCTION(0x08A17014u, apply_allowed_bounds, Void, (Game &game, Ptr<Vector4>, Ptr<Object_08808D54> object, float x, float y, float width, float height)) {
     const float new_x = x, new_y = y;
     const float new_width = width, new_height = height;
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
-    if (func_08966FB0(game, object) != 0u) {
+    if (mWidget_get_pack_allocate_x(game, object) != 0u) {
         local_0 = new_x;
-        func_0896A9C4(game, object, &local_0, 0u, 0u, 0u);
+        set_bounds_2(game, object, &local_0, 0u, 0u, 0u);
     }
-    if (func_08966FEC(game, object) != 0u) {
+    if (mWidget_get_pack_allocate_y(game, object) != 0u) {
         local_0 = new_y;
-        func_0896A9C4(game, object, 0u, &local_0, 0u, 0u);
+        set_bounds_2(game, object, 0u, &local_0, 0u, 0u);
     }
-    if (func_08967028(game, object) != 0u) {
+    if (mWidget_get_pack_allocate_w(game, object) != 0u) {
         local_0 = new_width;
-        func_0896A9C4(game, object, 0u, 0u, &local_0, 0u);
+        set_bounds_2(game, object, 0u, 0u, &local_0, 0u);
     }
-    if (func_08967064(game, object) != 0u) {
+    if (mWidget_get_pack_allocate_h(game, object) != 0u) {
         local_0 = new_height;
-        func_0896A9C4(game, object, 0u, 0u, 0u, &local_0);
+        set_bounds_2(game, object, 0u, 0u, 0u, &local_0);
     }
 }
 
 // Under the heap lock, disposes of the request (a1): an idle one with nothing at +0xA8 is handed to the listener's
 // virtual +0x1C, otherwise its buffer is freed.
-GT_FUNCTION(0x08A17428u, func_08A17428, Void, (Game &game, u32, Ptr<Object_08A17428_1> request)) {
+GT_FUNCTION(0x08A17428u, dispose_request, Void, (Game &game, u32, Ptr<Object_08A17428_1> request)) {
     if (request == 0u) return;
     {
         GT_FRAME(0x10u);
@@ -101,36 +101,36 @@ GT_FUNCTION(0x08A17C10u, func_08A17C10, Void, (Game &game, Ptr<Object_08A17C10> 
 }
 
 // Forwards four pointers to 0x08966B20; the flag behind the holder swaps the second pair with the first.
-GT_FUNCTION(0x08A17CD8u, func_08A17CD8, Void, (Game &game, Ptr<Object_08A17CD8> holder, Ptr<Object_08808D54> subject, Ptr<u32> out0, Ptr<u32> out1, Ptr<u32> out2, Ptr<u32> out3)) {
+GT_FUNCTION(0x08A17CD8u, get_padding_oriented, Void, (Game &game, Ptr<Object_08A17CD8> holder, Ptr<Object_08808D54> subject, Ptr<u32> out0, Ptr<u32> out1, Ptr<u32> out2, Ptr<u32> out3)) {
     const Ptr<u32> first = out0;
     const Ptr<u32> second = out1;
     const Ptr<u32> third = out2;
     const Ptr<u32> fourth = out3;
     const u32 swapped = holder->f0->f0;
     if (swapped == 0u) {
-        func_08966B20(game, subject, first, second, third, fourth);
+        get_padding(game, subject, first, second, third, fourth);
     } else {
-        func_08966B20(game, subject, third, fourth, first, second);
+        get_padding(game, subject, third, fourth, first, second);
     }
 }
 
 // Forwards four pointers to 0x0896A35C; the flag behind the object swaps them in pairs: x with y, width with height.
-GT_FUNCTION(0x08A18010u, func_08A18010, Void, (Game &game, Ptr<Object_08A18010> object, Ptr<float> target, Ptr<float> x, Ptr<float> y, Ptr<float> width, Ptr<float> height)) {
+GT_FUNCTION(0x08A18010u, get_rectangle_maybe_transposed, Void, (Game &game, Ptr<Object_08A18010> object, Ptr<float> target, Ptr<float> x, Ptr<float> y, Ptr<float> width, Ptr<float> height)) {
     const Ptr<float> x_out = x;
     const Ptr<float> y_out = y;
     const Ptr<float> width_out = width;
     const Ptr<float> height_out = height;
     const Ptr<u32> swapped = object->f0;
     if (*swapped != 0u) {
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(target), y_out, x_out, height_out, width_out);
+        get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(target), y_out, x_out, height_out, width_out);
     } else {
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(target), x_out, y_out, width_out, height_out);
+        get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(target), x_out, y_out, width_out, height_out);
     }
 }
 
 // Applies up to four optional float cells (x, y, width, height) to the target, each behind its own test; the flag
 // behind the object swaps the cells in pairs.
-GT_FUNCTION(0x08A18270u, func_08A18270, Void, (Game &game, Ptr<Object_08A17B38> object, u32 target, u32 x_cell, u32 y_cell, u32 width_cell, u32 height_cell)) {
+GT_FUNCTION(0x08A18270u, apply_optional_rect, Void, (Game &game, Ptr<Object_08A17B38> object, u32 target, u32 x_cell, u32 y_cell, u32 width_cell, u32 height_cell)) {
     const u32 x = x_cell;
     const u32 y = y_cell;
     const u32 width = width_cell;
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A18270u, func_08A18270, Void, (Game &game, Ptr<Object_08A17B38> 
 }
 
 // 0x08A18270 with four float values instead of cells: they are stored on the stack and passed by address.
-GT_FUNCTION(0x08A1845Cu, func_08A1845C, Void, (Game &game, Ptr<Object_08A17B38> object, Ptr<Object_08808D54> target, float x, float y, float width, float height)) {
+GT_FUNCTION(0x08A1845Cu, apply_rect_from_floats, Void, (Game &game, Ptr<Object_08A17B38> object, Ptr<Object_08808D54> target, float x, float y, float width, float height)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -154,15 +154,15 @@ GT_FUNCTION(0x08A1845Cu, func_08A1845C, Void, (Game &game, Ptr<Object_08A17B38> 
     local_4 = y;
     local_8 = width;
     put_float(game, frame.at(0xCu), height);
-    func_08A18270(game, object, target, address_of(local_0), address_of(local_4), address_of(local_8), frame.at(0xCu));
+    apply_optional_rect(game, object, target, address_of(local_0), address_of(local_4), address_of(local_8), frame.at(0xCu));
 }
 
 // Joins the string from 0x08A19698(a0), a3 and t0 (a default when null) into the buffer a1 if their lengths sum to
 // less than a2. Returns 1 when it did, else 0.
-GT_FUNCTION(0x08A19728u, func_08A19728, Word, (Game &game, Ptr<Object_08A19728> source, Ptr<u8> out, u32 limit, u32 middle, u32 suffix)) {
+GT_FUNCTION(0x08A19728u, join_path_parts, Word, (Game &game, Ptr<Object_08A19728> source, Ptr<u8> out, u32 limit, u32 middle, u32 suffix)) {
     if (suffix == 0u) suffix = text_08CA9D14;
     GT_FRAME(0x20u);
-    const u32 prefix = func_08A19698(game);
+    const u32 prefix = get_cached_path(game);
     u32 length = gt_libc_strlen(game, prefix);
     length += gt_libc_strlen(game, middle);
     length += gt_libc_strlen(game, suffix);
@@ -175,10 +175,10 @@ GT_FUNCTION(0x08A19728u, func_08A19728, Word, (Game &game, Ptr<Object_08A19728> 
 }
 
 // Constructor of the object (a0): base, vtable 0x08CD0698, two cleared words and the members at +0x68, +0x44 and +0x30.
-GT_FUNCTION(0x08A1A8C0u, func_08A1A8C0, Word, (Game &game, Ptr<Object_08A1A8C0> object)) {
+GT_FUNCTION(0x08A1A8C0u, Class_08CD0698_construct, Word, (Game &game, Ptr<Object_08A1A8C0> object)) {
     {
         GT_FRAME(0x10u);
-        func_08AD023C(game, pointer_cast<Object_08ACFF80>(object));
+        Class_08CD6B88_construct_2(game, pointer_cast<Object_08ACFF80>(object));
         object->f0 = methods_08CD0698;
         object->f64 = 0u;
         LightMutex_create(game, address_of(object->f68));
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08A1A8C0u, func_08A1A8C0, Word, (Game &game, Ptr<Object_08A1A8C0> 
 }
 
 // Status of the object (a0) after 0x08ACB4F8: translates the code at +0x24 into a small number, 0xD when unknown.
-GT_FUNCTION(0x08A1CB1Cu, func_08A1CB1C, Word, (Game &game, Ptr<Object_08A1CB1C> object)) {
+GT_FUNCTION(0x08A1CB1Cu, get_status_code, Word, (Game &game, Ptr<Object_08A1CB1C> object)) {
     GT_FRAME(0x10u);
     func_08ACB4F8(game, object);
     u32 status;

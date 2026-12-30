@@ -90,7 +90,7 @@ GT_FUNCTION(0x08A3C930u, MMusic_playDirect, Void, (Game &game, u32, u32 self_ref
         release_string_r395(game.rt, game.ctx, text_out, frame.at(0x1u));
         const Ptr<mMusic> target = cast_out;
         if (target == 0u) gt_core_null_object_check(game);
-        func_08A3A520(game, target, text_copy, flag, value);
+        restart_playback(game, target, text_copy, flag, value);
     }
     gt_core_holder_destroy(game, &cast_out);
     release_string_r395(game.rt, game.ctx, text_copy, frame.at(0x0u));
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A4A2ECu, pdistd_SetLanguage, Void, (Game &game, u32, u32 count, 
             if (object == 0u) gt_core_null_object_check(game);
             result = call_virtual(game, object, 0x3Cu, {object}).v0;
         }
-        func_08B49858(game, &g_08D69524, result);
+        set_language_index(game, &g_08D69524, result);
     }
 }
 
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
         u32 index = 0u;
         do {
             func_08A6BA44(game, &record);
-            const u32 name_field = func_08A6BBE8(game, &record, text_08CAF034);
+            const u32 name_field = get_or_insert_value_by_text(game, &record, text_08CAF034);
             GT_LOCAL(u32, name_text, 0x38u);
             String_from_text(game, pointer_cast<Object_08B85EB8>(&name_text), entry + 0x0Cu, frame.at(0x0Au));
             GT_LOCAL(u32, name, 0x3Cu);
@@ -245,21 +245,21 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
             gt_core_holder_destroy(game, value);
             release_string_r395(game.rt, game.ctx, *Ptr<u32>{text}, allocator);
 
-            const u32 label_field = func_08A6BBE8(game, &record, text_08CAEFE0);
+            const u32 label_field = get_or_insert_value_by_text(game, &record, text_08CAEFE0);
             if (label_field != address_of(label)) gt_core_holder_reset(game, label_field, label.f0);
 
             // 0x08A83160 takes its 64-bit number in a2:a3.
-            const u32 second_field = func_08A6BBE8(game, &record, text_08CAF004);
+            const u32 second_field = get_or_insert_value_by_text(game, &record, text_08CAF004);
             GT_LOCAL(u32, second_number, 0x14u);
-            func_08A83160(game, &second_number, 0u, entry->f8, 0u);
+            new_long_holder_from_words(game, &second_number, 0u, entry->f8, 0u);
             if (second_field != address_of(second_number)) {
                 gt_core_holder_reset(game, second_field, second_number);
             }
             gt_core_holder_destroy(game, &second_number);
 
-            const u32 first_field = func_08A6BBE8(game, &record, text_08CAEFF4);
+            const u32 first_field = get_or_insert_value_by_text(game, &record, text_08CAEFF4);
             GT_LOCAL(u32, first_number, 0x10u);
-            func_08A83160(game, &first_number, 0u, entry->f4, 0u);
+            new_long_holder_from_words(game, &first_number, 0u, entry->f4, 0u);
             if (first_field != address_of(first_number)) {
                 gt_core_holder_reset(game, first_field, first_number);
             }
@@ -273,7 +273,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
             Holder_copy_3(game, address_of(element), &record);
             const Ptr<Object_08B859C4_1> end = vector->f4;
             if (end == vector->f8) {
-                func_08B8A03C(game, vector, holder->f14.f4, &element);
+                insert_into_holder_vector(game, vector, holder->f14.f4, &element);
             } else if (end != 0u) {
                 Holder_copy_3(game, end, &element);
                 vector->f4 = vector->f4 + 4u;

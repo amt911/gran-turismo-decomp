@@ -58,9 +58,9 @@ u32 member_function(Runtime &rt, u32 &object, u32 function, u32 adjustment) {
     return function;
 }
 
-// The shared body of func_08BF2D6C / func_08C158D8 (self, objects, value): p = the member function (self->+0x14,
+// The shared body of Class_08CCE2E8_forward_as_string / Class_08CD02C0_forward_as_string (self, objects, value): p = the member function (self->+0x14,
 // self->+0x18) called on objects->+0; then the member function (self->+0x24, self->+0x28) is called on p with a string
-// built from value by func_08BE9070 in the frame, which is released after.
+// built from value by get_string_value in the frame, which is released after.
 void forward_as_string(Game &game, u32 self, u32 objects, u32 value) {
     const u32 object = word(game, objects);
     GT_FRAME(0x30u);
@@ -70,7 +70,7 @@ void forward_as_string(Game &game, u32 self, u32 objects, u32 value) {
     u32 second = part;
     const u32 setter = member_function(game, second, word(game, self + 0x24u), word(game, self + 0x28u));
     const u32 text = frame.at(4u);
-    func_08BE9070(game, text, value);
+    get_string_value(game, text, value);
     call_address(game, setter, {second, text});
     release_string(game, text, &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
 }
@@ -142,7 +142,7 @@ u32 record_string_property(Game &game, u32 target, u32 source_holder, u32 count,
 
 // MGadgetCondition_getGadgetDBIDFromName(target, source_object, count, holder): nothing when count <= 0. Otherwise r = func_08844634(w) for the word w of the
 // value object mGadgetCondition_holder_from fills (gt_core_null_object_check(0x08C9C948) when 0; destroyed after); holder->+0's virtual slot 0xC
-// (gt_core_null_object_check(0x08C9C908) first when that object is 0) fills a string, and adhoc_new_integer_object(temp, func_08893B0C(r, the
+// (gt_core_null_object_check(0x08C9C908) first when that object is 0) fills a string, and adhoc_new_integer_object(temp, find_gadget_id_by_name(r, the
 // string's characters)) builds a value object that goes to target; the string is released last.
 GT_FUNCTION(0x088451C0u, MGadgetCondition_getGadgetDBIDFromName, Void, (Game &game, u32 target, u32 source_object, u32 count, Ptr<Object_088451C0_3> holder)) {
     if (signed_of(count) <= 0) return;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x088451C0u, MGadgetCondition_getGadgetDBIDFromName, Void, (Game &ga
     const u32 loaded = object->f0;
     const u32 answer = word(game, loaded + 0xCu);
     call_pointer(game, answer, {text, object});
-    const u32 index = func_08893B0C(game, found, word(game, text));
+    const u32 index = find_gadget_id_by_name(game, found, word(game, text));
     adhoc_new_integer_object(game, address_of(temporary), index);
     {
         if (target != address_of(temporary)) gt_core_holder_reset(game, target, temporary);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x089F00BCu, mGraphFace_tail_image_path, Word, (Game &game, u32 targ
 
 // MAX_LAPTIME1000_GetRaceTimeString(target, count, holder): nothing when count <= 0. A time in milliseconds -- holder->+0's virtual slot 0x40
 // when gt_game_isInstanceOf(o, hLong_the_class()) says the object is of that kind, else its slot 0x3C (gt_core_null_object_check(0x08CAA480)
-// for a null object) -- is formatted by func_08ABE090 into a 0x80-byte frame buffer; StringObject_make(temp, &string) of that
+// for a null object) -- is formatted by format_time into a 0x80-byte frame buffer; StringObject_make(temp, &string) of that
 // text builds a value object that goes to target; the string is released last.
 GT_FUNCTION(0x08A1FE40u, MAX_LAPTIME1000_GetRaceTimeString, Void, (Game &game, u32 target, u32 count, Ptr<Object_08A1FE40_2> holder)) {
     if (signed_of(count) <= 0) return;
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08A1FE40u, MAX_LAPTIME1000_GetRaceTimeString, Void, (Game &game, u
     if (object == 0u) gt_core_null_object_check(game);
     const u32 time = call_virtual(game, object, matches != 0u ? 0x40u : 0x3Cu, {object}).v0;
     GT_LOCAL(u8, buffer, 0xCu);
-    func_08ABE090(game, time, &buffer, 0x80u);
+    format_time(game, time, &buffer, 0x80u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     GT_LOCAL(u32, temporary, 8u);
     String_from_text(game, &text, &buffer, frame.at(1u));
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08A1FE40u, MAX_LAPTIME1000_GetRaceTimeString, Void, (Game &game, u
     release_string(game, address_of(text), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
 }
 
-// MProductInformation_GetPDIVersion(target): a name chosen by func_08ABD974() (asked again for each test, compared by gt_libc_strcmp):
+// MProductInformation_GetPDIVersion(target): a name chosen by get_product_version() (asked again for each test, compared by gt_libc_strcmp):
 // 0x08CAB8BC for 0x08CAB898 or 0x08CAB89C, 0x08CAB8C4 for 0x08CAB8A0, otherwise func_08ABDE0C(); a string built from it
 // (String_from_text) gives StringObject_make(temp, &string), a value object that goes to target; the string is released last.
 GT_FUNCTION(0x08A28884u, MProductInformation_GetPDIVersion, Void, (Game &game, u32 target)) {
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08A28884u, MProductInformation_GetPDIVersion, Void, (Game &game, u
     GT_LOCAL(Object_08B85EB8, text, 4u);
     GT_LOCAL(u32, temporary, 8u);
     const auto is = [&](Ptr<u8> name) {
-        const Ptr<u8> current = func_08ABD974(game);
+        const Ptr<u8> current = get_product_version(game);
         return gt_libc_strcmp(game, current, name) == 0u;
     };
     u32 name;
@@ -248,19 +248,19 @@ GT_FUNCTION(0x08A28884u, MProductInformation_GetPDIVersion, Void, (Game &game, u
 }
 
 // hObject_to_string(result, object) -> result: a string built at frame +4 (func_08AAB5DC) from the text 0x08CB0EC8, the name
-// func_08A7BDB0(object's virtual slot 0x24), 0x08CB0ECC, object formatted by func_08AAB604 and 0x08CB0ED0 (appends by
-// func_08AABA8C) is copied into result by String_copy(result, func_08AAB540(&string)), then released.
+// func_08A7BDB0(object's virtual slot 0x24), 0x08CB0ECC, object formatted by append_formatted_value_2 and 0x08CB0ED0 (appends by
+// append_c_string_3) is copied into result by String_copy(result, func_08AAB540(&string)), then released.
 GT_FUNCTION(0x08A78490u, hObject_to_string, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A54104_1> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
     func_08AAB5DC(game, &text);
-    const u32 built = func_08AABA8C(game, address_of(text), table_08CB0EC8);
+    const u32 built = append_c_string_3(game, address_of(text), table_08CB0EC8);
     const u32 kind = call_virtual(game, object, 0x24u, {object}).v0;
     const u32 name = func_08A7BDB0(game, kind);
-    u32 chain = func_08AABA8C(game, built, name);
-    chain = func_08AABA8C(game, chain, text_08CB0ECC);
-    chain = func_08AAB604(game, chain, object);
-    func_08AABA8C(game, chain, table_08CB0ED0);
+    u32 chain = append_c_string_3(game, built, name);
+    chain = append_c_string_3(game, chain, text_08CB0ECC);
+    chain = append_formatted_value_2(game, chain, object);
+    append_c_string_3(game, chain, table_08CB0ED0);
     const Ptr<u32> characters = func_08AAB540(game, &text);
     String_copy(game, pointer_cast<Object_08B88F44>(result), characters);
     release_string(game, address_of(text), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
@@ -286,13 +286,13 @@ GT_FUNCTION(0x08BA0D34u, func_08BA0D34, Word, (Game &game, Ptr<Object_08BA0D34> 
     return tag == &g_08D7583C ? holder->f0 + 4u : 0u;
 }
 
-// func_08BF2D6C(self, objects, value): forward_as_string.
-GT_FUNCTION(0x08BF2D6Cu, func_08BF2D6C, Void, (Game &game, Ptr<Object_08BF2D6C> self, u32 a1, u32 value)) {
+// Class_08CCE2E8_forward_as_string(self, objects, value): forward_as_string.
+GT_FUNCTION(0x08BF2D6Cu, Class_08CCE2E8_forward_as_string, Void, (Game &game, Ptr<Object_08BF2D6C> self, u32 a1, u32 value)) {
     forward_as_string(game, self, a1, value);
 }
 
-// func_08C158D8(self, objects, value): forward_as_string (a second copy of the same code).
-GT_FUNCTION(0x08C158D8u, func_08C158D8, Void, (Game &game, Ptr<Object_08BF2D6C> self, u32 a1, u32 value)) {
+// Class_08CD02C0_forward_as_string(self, objects, value): forward_as_string (a second copy of the same code).
+GT_FUNCTION(0x08C158D8u, Class_08CD02C0_forward_as_string, Void, (Game &game, Ptr<Object_08BF2D6C> self, u32 a1, u32 value)) {
     forward_as_string(game, self, a1, value);
 }
 

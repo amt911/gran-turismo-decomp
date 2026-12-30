@@ -28,9 +28,9 @@ GT_FUNCTION(0x089CD054u, mListBox_enlist_at_end, Word, (Game &game)) {
 }
 
 // True when the list of object (from 0x089CDFC4) is non-empty and either object+0x14C has bit 2 or index is in range.
-GT_FUNCTION(0x089CE03Cu, func_089CE03C, Word, (Game &game, Ptr<Object_0896E9F4_1> object, s32 index)) {
+GT_FUNCTION(0x089CE03Cu, is_item_index_valid, Word, (Game &game, Ptr<Object_0896E9F4_1> object, s32 index)) {
     GT_FRAME(0x10u);
-    const s32 count = signed_of(func_089CDFC4(game, object));
+    const s32 count = signed_of(count_current_vector_elements(game, object));
     u32 result = 0u;
     if (count > 0) {
         if ((object->fF0.f5C & 4u) != 0u) result = 1u;
@@ -40,66 +40,66 @@ GT_FUNCTION(0x089CE03Cu, func_089CE03C, Word, (Game &game, Ptr<Object_0896E9F4_1
 }
 
 // Runs 0x089CE508(object, source, flag & 0xFF) under the heap lock 0x08CF5134, then unlocks it.
-GT_FUNCTION(0x089CE564u, func_089CE564, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 flag_word)) {
+GT_FUNCTION(0x089CE564u, set_item_flag_bit20_locked, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, &g_08CF5134);
-        func_089CE508(game, object, source, flag);
+        set_item_flag_bit20_2(game, object, source, flag);
     }
     gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
 }
 
 // Runs 0x089CE694(object, source, flag & 0xFF) under the heap lock 0x08CF5134, then unlocks it.
-GT_FUNCTION(0x089CE6F0u, func_089CE6F0, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 flag_word)) {
+GT_FUNCTION(0x089CE6F0u, set_item_flag_bit19_locked, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, &g_08CF5134);
-        func_089CE694(game, object, source, flag);
+        set_item_flag_bit19_2(game, object, source, flag);
     }
     gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
 }
 
 // Runs 0x089CE964(object, source, third) under the heap lock 0x08CF5134, then unlocks it.
-GT_FUNCTION(0x089CE9B8u, func_089CE9B8, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 third)) {
+GT_FUNCTION(0x089CE9B8u, set_item_flags_locked, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 third)) {
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, &g_08CF5134);
-        func_089CE964(game, object, source, third);
+        set_item_flags(game, object, source, third);
     }
     gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
 }
 
 // Runs 0x089CEAE8(object, source, flag & 0xFF) under the heap lock 0x08CF5134, then unlocks it.
-GT_FUNCTION(0x089CEB44u, func_089CEB44, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 flag_word)) {
+GT_FUNCTION(0x089CEB44u, set_item_flag_bit18_locked, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, &g_08CF5134);
-        func_089CEAE8(game, object, source, flag);
+        set_item_flag_bit18_2(game, object, source, flag);
     }
     gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
 }
 
 // Runs 0x089CEC74(object, source, flag & 0xFF) under the heap lock 0x08CF5134, then unlocks it.
-GT_FUNCTION(0x089CECD0u, func_089CECD0, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 flag_word)) {
+GT_FUNCTION(0x089CECD0u, set_item_flag_bit17_locked, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, &g_08CF5134);
-        func_089CEC74(game, object, source, flag);
+        set_item_flag_bit17_2(game, object, source, flag);
     }
     gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
 }
 
 // Runs 0x089CEE00(object, source, flag & 0xFF) under the heap lock 0x08CF5134, then unlocks it.
-GT_FUNCTION(0x089CEE5Cu, func_089CEE5C, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 flag_word)) {
+GT_FUNCTION(0x089CEE5Cu, set_item_flag_bit16_locked, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 source, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, &g_08CF5134);
-        func_089CEE00(game, object, source, flag);
+        set_item_flag_bit16(game, object, source, flag);
     }
     gt_libc_page_heap_heap_unlock(game, &g_08CF5134);
 }
@@ -121,7 +121,7 @@ GT_FUNCTION(0x089CFDA0u, MListBox_enterDragMode, Word, (Game &game, u32, u32 arg
         func_08969188(game, &text_c, address_of(local_0));
         const Ptr<Object_0896E9F4_1> object = text_a;
         if (object == 0u) gt_core_null_object_check(game);
-        func_089CFD28(game, object, text_b, text_c);
+        enter_drag_mode_2(game, object, text_b, text_c);
         gt_core_holder_destroy(game, &text_c);
         gt_core_holder_destroy(game, &text_b);
         return gt_core_holder_destroy(game, &text_a);

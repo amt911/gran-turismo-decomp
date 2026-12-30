@@ -59,11 +59,11 @@ using namespace structured;
 using namespace st_08A237A8;
 
 // If the object (argument 0) has a buffer at +0x6C: calls 0x08AB9144 on the object, frees the buffer and clears the pointer.
-GT_FUNCTION(0x08A237A8u, func_08A237A8, Void, (Game &game, Ptr<Object_08A237A8> self)) {
+GT_FUNCTION(0x08A237A8u, free_buffer_3, Void, (Game &game, Ptr<Object_08A237A8> self)) {
     GT_FRAME(0x10u);
     const u32 buffer = self->f6C;
     if (buffer != 0u) {
-        func_08AB9144(game, self, 0u, 0u);
+        set_buffer_and_size(game, self, 0u, 0u);
         gt_libc_free(game, self->f6C);
         self->f6C = 0u;
     }
@@ -71,19 +71,19 @@ GT_FUNCTION(0x08A237A8u, func_08A237A8, Void, (Game &game, Ptr<Object_08A237A8> 
 
 // Replaces the object's +0x6C buffer by a new one aligned to 0x80 with the size in argument 1, then tail-calls 0x08AB9144
 // with the object, the buffer and the size.
-GT_FUNCTION(0x08A237ECu, func_08A237EC, Void, (Game &game, Ptr<Object_08A237A8> self, u32 size)) {
+GT_FUNCTION(0x08A237ECu, reallocate_aligned_buffer, Void, (Game &game, Ptr<Object_08A237A8> self, u32 size)) {
     u32 buffer;
     {
         GT_FRAME(0x10u);
-        func_08A237A8(game, self);
+        free_buffer_3(game, self);
         buffer = static_cast<u32>(gt_libc_memalign(game, 0x80u, size));
         self->f6C = buffer;
     }
-    func_08AB9144(game, self, buffer, size);
+    set_buffer_and_size(game, self, buffer, size);
 }
 
 // When the object's +0x58 pointer is set, deletes what its +0x5C and +0x60 pointers hold.
-GT_FUNCTION(0x08A23838u, func_08A23838, Void, (Game &game, Ptr<Object_08A23838> object)) {
+GT_FUNCTION(0x08A23838u, delete_held_objects, Void, (Game &game, Ptr<Object_08A23838> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08ABBB60> field_58 = object->f58;
     if (field_58 == 0u) return;
@@ -114,8 +114,8 @@ GT_FUNCTION(0x08A24D04u, func_08A24D04, Void, (Game &game, Ptr<Object_08A24D04> 
     const Ptr<Object_08911ED8_2> first_link = address_of(self->f10);
     func_08AB9270(game, self);
     const Ptr<Object_08911ED8_2> second_link = address_of(self->f34);
-    func_08AB9284(game, first_link);
-    func_08AB9284(game, second_link);
+    Class_08CD5F28_construct(game, first_link);
+    Class_08CD5F28_construct(game, second_link);
     const u32 vtable = &g_08D74FDC;
     self->f68 = vtable;
     self->f88 = 1.0f;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08A24D04u, func_08A24D04, Void, (Game &game, Ptr<Object_08A24D04> 
     self->f7C = 1.0f;
     self->f80 = 1.0f;
     self->f84 = 0u;
-    self->f58 = func_08ABB9E8(game, 0u);
+    self->f58 = query_listeners_by_name(game, 0u);
     first_link->f10 = self;
     second_link->f10 = self;
 }
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A25428u, MUnit_SetUnitSystemByLanguage, Void, (Game &game, u32, 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (signed_of(count) <= 0) return;
-    func_08A6C410(game, &local_0, source);
+    convert_to_string(game, &local_0, source);
     const Ptr<Object_08A6BFFC> owner = local_0;
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<u8> name = func_08A6BFFC(game, owner);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08A26124u, MUnit_GetUnitKeywordOfVelocity, Void, (Game &game, u32 
 
 // Static constructor/destructor dispatch: with priority (argument 1) 0xFFFF, phase (argument 0) 1 tail-calls 0x08A26D68
 // and phase 0 tail-calls 0x08A26DA8, both on 0x08CF64FC.
-GT_FUNCTION(0x08A26E3Cu, func_08A26E3C, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A26E3Cu, run_static_init_or_fini, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
         if (priority == 0xFFFFu) return func_08A26D68(game, &g_08CF64FC);
     } else if (phase == 0u) {
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08A28D8Cu, MProductInformation_SetGameProductNumberShort, Void, (G
     const u32 object = object_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {frame.at(4u), object});
-    func_08ABDCBC(game, word(game, frame.at(4u)));
+    set_product_number(game, word(game, frame.at(4u)));
     release_string_360(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
 }
 
@@ -197,9 +197,9 @@ GT_FUNCTION(0x08A29688u, func_08A29688, Word, (Game &game, u32 phase, u32 priori
     if (phase == 1u) {
         {
             GT_FRAME(0x10u);
-            func_08BDAFB4(game, &g_08CF6558, text_08CAB9E0, 0u);
+            Class_08CC56A8_construct(game, &g_08CF6558, text_08CAB9E0, 0u);
         }
-        return func_08C19C20(game, &g_08CF6540, text_08CAB9EC);
+        return Class_08CD0E18_construct(game, &g_08CF6540, text_08CAB9EC);
     } else {
         {
             GT_FRAME(0x10u);

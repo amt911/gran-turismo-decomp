@@ -18,23 +18,23 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_08810010(self, object, value): nothing when object is 0. When func_089DDC94(object) is not 14: rec = self->+0x218
-// (floats; entries of 16 bytes below it indexed by trunc(rec->+8)): object->+0xE8 = 6, func_089DE054(object, 14, index),
-// func_089DE1BC(object, 14), then func_089DB078(object, 12; floats of entry +0x300..) and func_089DAEA0(object, 12; 0, 0,
-// rec->+0 / 1.5 x entry +8, rec->+4 / 1.5 x entry +0x30C) and six more pairs (slots 10, 8 .. 0) of func_089DB078 (the four
-// floats at 0x08CE29F0) and func_089DAEA0 with a running sum. Then (also for 14) the decimal digits of min(value,
-// 9999999), least significant first, go to slots 0, 2 .. 12: func_089DB078(object, slot; the entry's floats from the digit's
+// update_number_digits(self, object, value): nothing when object is 0. When get_vertex_count(object) is not 14: rec = self->+0x218
+// (floats; entries of 16 bytes below it indexed by trunc(rec->+8)): object->+0xE8 = 6, resize_vertices(object, 14, index),
+// resize_texture_coords(object, 14), then set_texcoord_rect(object, 12; floats of entry +0x300..) and set_vertex_rect(object, 12; 0, 0,
+// rec->+0 / 1.5 x entry +8, rec->+4 / 1.5 x entry +0x30C) and six more pairs (slots 10, 8 .. 0) of set_texcoord_rect (the four
+// floats at 0x08CE29F0) and set_vertex_rect with a running sum. Then (also for 14) the decimal digits of min(value,
+// 9999999), least significant first, go to slots 0, 2 .. 12: set_texcoord_rect(object, slot; the entry's floats from the digit's
 // entry) - or the 0x08CE29F0 floats once the number ran out - and object->+0xE0 |= 0x4000.
-GT_FUNCTION(0x08810010u, func_08810010, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<mImageShape> object, u32 value)) {
+GT_FUNCTION(0x08810010u, update_number_digits, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<mImageShape> object, u32 value)) {
     GT_FRAME(0x40u);
     if (object == 0u) return;
     constexpr u32 kBlank = &g_08CE29F0;
     const Ptr<Object_08810010_entries> entries = address_of(self->f218);
     const auto entry_of = [&](Ptr<Object_08810010_record> record, u32 index) { return record - ((index - 1u) << 4); };
     const auto blank = [&](u32 slot) {
-        func_089DB078(game, object, slot, float_at(game, kBlank), float_at(game, kBlank + 4u), float_at(game, kBlank + 8u), float_at(game, kBlank + 0xCu));
+        set_texcoord_rect(game, object, slot, float_at(game, kBlank), float_at(game, kBlank + 4u), float_at(game, kBlank + 8u), float_at(game, kBlank + 0xCu));
     };
-    if (func_089DDC94(game, object) != 14u) {
+    if (get_vertex_count(game, object) != 14u) {
         Ptr<Object_08810010_record> record = entries->f0;
         const float quarter = record->f4 / 1.5f;
         float width = record->f0 / 1.5f;
@@ -43,18 +43,18 @@ GT_FUNCTION(0x08810010u, func_08810010, Void, (Game &game, Ptr<Object_0880DBCC> 
         const float unit = float_at(game, entry_of(record, index) + 0x30Cu);
         object->fE8 = 6u;
         const float height = psp_mul(quarter, unit);
-        func_089DE054(game, object, 14u);
-        func_089DE1BC(game, object, 14u);
+        resize_vertices(game, object, 14u);
+        resize_texture_coords(game, object, 14u);
         record = entries->f0;
         index = truncated_word(record->f8);
         const Ptr<Vector3> base = entry_of(record, index) + 0x300u;
-        func_089DB078(game, object, 12u, base->x, base->y, 0.0f, 0.0f);
+        set_texcoord_rect(game, object, 12u, base->x, base->y, 0.0f, 0.0f);
         width = psp_mul(width, base->z);
-        func_089DAEA0(game, object, 12u, offset, 0.0f, width, height);
+        set_vertex_rect(game, object, 12u, offset, 0.0f, width, height);
         offset += width;
         for (s32 slot = 10;;) {
             blank(static_cast<u32>(slot));
-            func_089DAEA0(game, object, static_cast<u32>(slot), offset, 0.0f, width, height);
+            set_vertex_rect(game, object, static_cast<u32>(slot), offset, 0.0f, width, height);
             slot -= 2;
             if (slot == -2) break;
             offset += width;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08810010u, func_08810010, Void, (Game &game, Ptr<Object_0880DBCC> 
             const u32 index = truncated_word(record->f8);
             const s32 digit = number - quotient * 10;
             const Ptr<Vector4> entry = address_of(record->f300[digit - (signed_of(index) - 1)]);
-            func_089DB078(game, object, slot, entry->x, entry->y, entry->z, entry->w);
+            set_texcoord_rect(game, object, slot, entry->x, entry->y, entry->z, entry->w);
         } else {
             blank(slot);
         }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08810010u, func_08810010, Void, (Game &game, Ptr<Object_0880DBCC> 
 // Digit display update: owner holds the table pointer at +0x224, target is the object (null does nothing), value the number
 // (saturated to 99), limit the max (saturated to 99) and flag shows 0/1 for non-positive values. Splits both into tens and ones,
 // switches the object's mode when it differs from the current one and draws the digit records at slots 0, 2, 6 and 8.
-GT_FUNCTION(0x088103DCu, func_088103DC, Void, (Game &game, Ptr<Object_0880DBCC> owner, Ptr<mImageShape> target, u32 value, u32 limit_arg, u32 flag)) {
+GT_FUNCTION(0x088103DCu, update_count_and_limit_digits, Void, (Game &game, Ptr<Object_0880DBCC> owner, Ptr<mImageShape> target, u32 value, u32 limit_arg, u32 flag)) {
     GT_FRAME(0x30u);
     if (target == 0u) return;
     const s32 number = signed_of(value);
@@ -104,20 +104,20 @@ GT_FUNCTION(0x088103DCu, func_088103DC, Void, (Game &game, Ptr<Object_0880DBCC> 
     const s32 limit = limit_in < 99 ? limit_in : 99;
     const u32 mode = limit < 1 ? 4u : 10u;
     const Ptr<Object_0880E0F8> table = address_of(owner->f224);
-    const u32 current = func_089DDC94(game, target);
+    const u32 current = get_vertex_count(game, target);
     if (mode != current) {
         target->fE8 = 6u;
-        func_089DE054(game, target, mode);
-        func_089DE1BC(game, target, mode);
+        resize_vertices(game, target, mode);
+        resize_texture_coords(game, target, mode);
         if (limit > 0) {
-            float x = func_0880E024(game, pointer_cast<Object_0880E024>(table), target, 0u, 0x30u, 0.0f, 0.0f) + 0.0f;
-            x += func_0880E024(game, pointer_cast<Object_0880E024>(table), target, 2u, 0x30u, x, 0.0f);
-            x += func_0880E024(game, pointer_cast<Object_0880E024>(table), target, 4u, 0x2Fu, x, 0.0f);
-            x += func_0880E024(game, pointer_cast<Object_0880E024>(table), target, 6u, 0x30u, x, 0.0f);
-            func_0880E024(game, pointer_cast<Object_0880E024>(table), target, 8u, 0x30u, x, 0.0f);
+            float x = set_glyph_quad(game, pointer_cast<Object_0880E024>(table), target, 0u, 0x30u, 0.0f, 0.0f) + 0.0f;
+            x += set_glyph_quad(game, pointer_cast<Object_0880E024>(table), target, 2u, 0x30u, x, 0.0f);
+            x += set_glyph_quad(game, pointer_cast<Object_0880E024>(table), target, 4u, 0x2Fu, x, 0.0f);
+            x += set_glyph_quad(game, pointer_cast<Object_0880E024>(table), target, 6u, 0x30u, x, 0.0f);
+            set_glyph_quad(game, pointer_cast<Object_0880E024>(table), target, 8u, 0x30u, x, 0.0f);
         } else {
-            const float first = func_0880E024(game, pointer_cast<Object_0880E024>(table), target, 0u, 0x30u, 20.0f, 0.0f);
-            func_0880E024(game, pointer_cast<Object_0880E024>(table), target, 2u, 0x30u, first + 20.0f, 0.0f);
+            const float first = set_glyph_quad(game, pointer_cast<Object_0880E024>(table), target, 0u, 0x30u, 20.0f, 0.0f);
+            set_glyph_quad(game, pointer_cast<Object_0880E024>(table), target, 2u, 0x30u, first + 20.0f, 0.0f);
         }
     }
     Ptr<Vector4> record = &g_08CE29F0;
@@ -127,41 +127,41 @@ GT_FUNCTION(0x088103DCu, func_088103DC, Void, (Game &game, Ptr<Object_0880DBCC> 
         const u32 offset = (static_cast<u32>(tens) - (first - 1u)) * 16u;
         record = base + 0x300u + offset;
     }
-    func_089DB078(game, target, 0u, record->x, record->y, record->z, record->w);
+    set_texcoord_rect(game, target, 0u, record->x, record->y, record->z, record->w);
     const Ptr<Object_0880E0F8_row> low_base = table->f0;
     const u32 low_first = truncated_word(low_base->f0[0u].z);
     const u32 low_offset = (static_cast<u32>(ones) - (low_first - 1u)) * 16u;
     const Ptr<Vector4> low_record = low_base + low_offset + 0x300u;
-    func_089DB078(game, target, 2u, low_record->x, low_record->y, low_record->z, low_record->w);
+    set_texcoord_rect(game, target, 2u, low_record->x, low_record->y, low_record->z, low_record->w);
     if (limit >= 10) {
         const Ptr<Object_0880E0F8_row> high_base = table->f0;
         const u32 high_first = truncated_word(high_base->f0[0u].z);
         const u32 high_offset = (static_cast<u32>(limit / 10) - (high_first - 1u)) * 16u;
         const Ptr<Vector4> high_record = high_base + high_offset + 0x300u;
-        func_089DB078(game, target, 6u, high_record->x, high_record->y, high_record->z, high_record->w);
+        set_texcoord_rect(game, target, 6u, high_record->x, high_record->y, high_record->z, high_record->w);
         const Ptr<Object_0880E0F8_row> units_base = table->f0;
         const u32 units_first = truncated_word(units_base->f0[0u].z);
         const u32 units_offset = (static_cast<u32>(limit % 10) - (units_first - 1u)) * 16u;
         const Ptr<Vector4> units_record = units_base + units_offset + 0x300u;
         frame.close();
-        return func_089DB078(game, target, 8u, units_record->x, units_record->y, units_record->z, units_record->w);
+        return set_texcoord_rect(game, target, 8u, units_record->x, units_record->y, units_record->z, units_record->w);
     } else {
         if (limit <= 0) return;
         const Ptr<Object_0880E0F8_row> units_base = table->f0;
         const u32 units_first = truncated_word(units_base->f0[0u].z);
         const u32 units_offset = (static_cast<u32>(limit) - (units_first - 1u)) * 16u;
         const Ptr<Vector4> units_record = units_base + units_offset + 0x300u;
-        func_089DB078(game, target, 6u, units_record->x, units_record->y, units_record->z, units_record->w);
+        set_texcoord_rect(game, target, 6u, units_record->x, units_record->y, units_record->z, units_record->w);
         const Ptr<Vector4> blank = &g_08CE29F0;
         frame.close();
-        return func_089DB078(game, target, 8u, blank->x, blank->y, blank->z, blank->w);
+        return set_texcoord_rect(game, target, 8u, blank->x, blank->y, blank->z, blank->w);
     }
 }
 
 // Lays out a lap time (milliseconds) as glyphs of the font self+0x224 in the text object (nothing when text is null):
 // rebuilds the layout (20 slots with a sign column, else 18) when the window's slot count differs, then draws the
 // digits with 0x089DB078 (seven dashes past 336 hours) and ends in the tail call 0x089DB5CC.
-GT_FUNCTION(0x08811684u, func_08811684, Void, (Game &game, Ptr<Object_08811684> self, Ptr<mImageShape> text, u32 time_arg, Ptr<Object_08811684_3> unsigned_tail, Ptr<Object_08811684_3> signed_tail, u32 sign_mode)) {
+GT_FUNCTION(0x08811684u, draw_lap_time, Void, (Game &game, Ptr<Object_08811684> self, Ptr<mImageShape> text, u32 time_arg, Ptr<Object_08811684_3> unsigned_tail, Ptr<Object_08811684_3> signed_tail, u32 sign_mode)) {
     const s32 time = static_cast<s32>(time_arg);
     if (text == 0u) return;
     GT_FRAME(0x50u);
@@ -170,30 +170,30 @@ GT_FUNCTION(0x08811684u, func_08811684, Void, (Game &game, Ptr<Object_08811684> 
     const u32 slots = sign_mode != 0u ? 0x14u : 0x12u;
     const s32 rest = std::max(time, -time);  // INT32_MIN stays INT32_MIN, as `max`
     const Ptr<Object_08811684_font> font = address_of(self->f224);
-    if (func_089DDC94(game, text) != slots) {
+    if (get_vertex_count(game, text) != slots) {
         text->fE8 = 6u;
-        func_089DE054(game, text, slots);
-        func_089DE1BC(game, text, slots);
-        float x = func_0880E024(game, pointer_cast<Object_0880E024>(font), text, 0xCu, 0x30u, 0.0f, 0.0f) + 0.0f;
-        x += func_0880E024(game, pointer_cast<Object_0880E024>(font), text, 0xAu, 0x30u, x, 0.0f);
-        x += func_0880E024(game, pointer_cast<Object_0880E024>(font), text, 0xEu, 0x27u, x, 0.0f);
-        x += func_0880E024(game, pointer_cast<Object_0880E024>(font), text, 8u, 0x30u, x, 0.0f);
-        x += func_0880E024(game, pointer_cast<Object_0880E024>(font), text, 6u, 0x30u, x, 0.0f);
-        x += func_0880E024(game, pointer_cast<Object_0880E024>(font), text, 0x10u, 0x2Eu, x, 0.0f);
-        x += func_0880E024(game, pointer_cast<Object_0880E024>(font), text, 4u, 0x30u, x, 0.0f);
-        const float last = x + func_0880E024(game, pointer_cast<Object_0880E024>(font), text, 2u, 0x30u, x, 0.0f);
-        func_0880E024(game, pointer_cast<Object_0880E024>(font), text, 0u, 0x30u, last, 0.0f);
+        resize_vertices(game, text, slots);
+        resize_texture_coords(game, text, slots);
+        float x = set_glyph_quad(game, pointer_cast<Object_0880E024>(font), text, 0xCu, 0x30u, 0.0f, 0.0f) + 0.0f;
+        x += set_glyph_quad(game, pointer_cast<Object_0880E024>(font), text, 0xAu, 0x30u, x, 0.0f);
+        x += set_glyph_quad(game, pointer_cast<Object_0880E024>(font), text, 0xEu, 0x27u, x, 0.0f);
+        x += set_glyph_quad(game, pointer_cast<Object_0880E024>(font), text, 8u, 0x30u, x, 0.0f);
+        x += set_glyph_quad(game, pointer_cast<Object_0880E024>(font), text, 6u, 0x30u, x, 0.0f);
+        x += set_glyph_quad(game, pointer_cast<Object_0880E024>(font), text, 0x10u, 0x2Eu, x, 0.0f);
+        x += set_glyph_quad(game, pointer_cast<Object_0880E024>(font), text, 4u, 0x30u, x, 0.0f);
+        const float last = x + set_glyph_quad(game, pointer_cast<Object_0880E024>(font), text, 2u, 0x30u, x, 0.0f);
+        set_glyph_quad(game, pointer_cast<Object_0880E024>(font), text, 0u, 0x30u, last, 0.0f);
         if (sign_mode == 1u) {
-            func_0880E024(game, pointer_cast<Object_0880E024>(font), text, 0x12u, 0x2Du, 0.0f, 0.0f);
+            set_glyph_quad(game, pointer_cast<Object_0880E024>(font), text, 0x12u, 0x2Du, 0.0f, 0.0f);
         } else if (sign_mode == 2u) {
-            func_0880E024(game, pointer_cast<Object_0880E024>(font), text, 0x12u, 0x2Au, -19.0f, 0.5f);
+            set_glyph_quad(game, pointer_cast<Object_0880E024>(font), text, 0x12u, 0x2Au, -19.0f, 0.5f);
         }
         text->fE0 |= 0x4000u;
     }
     const auto first_code = [&] { return truncated_word(font->f0->f0[0u].z); };
     const auto record_of = [&](u32 code, u32 first) { return font->f0 + (code - (first - 1u)) * 16u; };
     const auto glyph = [&](u32 slot, Ptr<Vector4> record) {
-        func_089DB078(game, text, slot, record->x, record->y, record->z, record->w);
+        set_texcoord_rect(game, text, slot, record->x, record->y, record->z, record->w);
     };
     u32 tail;
     if (static_cast<s32>(0x481907FEu) < rest) {
@@ -264,18 +264,18 @@ GT_FUNCTION(0x08811684u, func_08811684, Void, (Game &game, Ptr<Object_08811684> 
             const u32 first = first_code();
             const Ptr<Vector4> base = record_of(time < 0 ? 0x2Du : 0x2Bu, first);
             glyph(0x12u, base);
-            func_089DAEA0(game, text, 0x12u, sign_x, 0.0f, 9.0f, 16.0f);
+            set_vertex_rect(game, text, 0x12u, sign_x, 0.0f, 9.0f, 16.0f);
         }
         tail = time < 0 ? signed_tail.address : local_0;
     }
     frame.close();
-    return func_089DB5CC(game, text, tail);
+    return set_color_2(game, text, tail);
 }
 
 // mRaceDisplayFace_setlaptime(a0, a1, count, pair): nothing when count < 2. Otherwise o = the word of a value object mRaceDisplayFace_holder_from_2
 // fills (gt_core_null_object_check(0x08C986F4) when 0) gives r = o->+0xE8; the virtual slot 0x3C of pair->+0 and pair->+4
-// (gt_core_null_object_check(0x08C986DC) when an object is 0) give x and y; func_08811684(r, r->+0x54, x, t, t, 0) when x and
-// func_08811684(r, r->+0x58, y, t + 0x40, t + 0x60, 1) when y, with t = r->+0x23C.
+// (gt_core_null_object_check(0x08C986DC) when an object is 0) give x and y; draw_lap_time(r, r->+0x54, x, t, t, 0) when x and
+// draw_lap_time(r, r->+0x58, y, t + 0x40, t + 0x60, 1) when y, with t = r->+0x23C.
 GT_FUNCTION(0x08811D30u, mRaceDisplayFace_setlaptime, Void, (Game &game, u32, u32 a1, u32 count, Ptr<Object_08811D30_3> pair)) {
     if (signed_of(count) < 2) return;
     GT_FRAME(0x30u);
@@ -292,11 +292,11 @@ GT_FUNCTION(0x08811D30u, mRaceDisplayFace_setlaptime, Void, (Game &game, u32, u3
     const u32 second = call_virtual(game, object, 0x3Cu, {object}).v0;
     if (first != 0u) {
         const Ptr<Object_08811684_3> table = record->f23C;
-        func_08811684(game, record, record->f54, first, table, table, 0u);
+        draw_lap_time(game, record, record->f54, first, table, table, 0u);
     }
     if (second != 0u) {
         const Ptr<Object_08811684_3> table = record->f23C;
-        func_08811684(game, record, record->f58, second, table + 0x40u, table + 0x60u, 1u);
+        draw_lap_time(game, record, record->f58, second, table + 0x40u, table + 0x60u, 1u);
     }
     gt_core_holder_destroy(game, &source.f0);
 }
@@ -304,27 +304,27 @@ GT_FUNCTION(0x08811D30u, mRaceDisplayFace_setlaptime, Void, (Game &game, u32, u3
 // Lays out one key of an on-screen keyboard on the window self[0x48] (nothing when null): prepares the window (4 slots)
 // when needed, draws the two halves of the key record self[0x23C] into the colour copy on the frame (alpha 0 when
 // index < 0, else dimmed by self[0x10] when dim != 0; 1.0f or 0.5f when flag == 0) and the key's glyph.
-GT_FUNCTION(0x08812A8Cu, func_08812A8C, Void, (Game &game, Ptr<Object_08812A8C> self, u32 key, u32 flag, u32 index, u32 dim)) {
+GT_FUNCTION(0x08812A8Cu, draw_keyboard_key, Void, (Game &game, Ptr<Object_08812A8C> self, u32 key, u32 flag, u32 index, u32 dim)) {
     GT_FRAME(0x40u);
     const Ptr<mImageShape> window = self->f48;
     if (window == 0u) return;
     const Ptr<Object_08812A8C_list> list = address_of(self->f21C);
-    if (func_089DDC94(game, window) != 4u) {
+    if (get_vertex_count(game, window) != 4u) {
         window->fE8 = 6u;
-        func_089DCCD0(game, window, 4u);
-        func_089DE054(game, window, 4u);
-        func_089DE1BC(game, window, 4u);
-        func_0880E024(game, pointer_cast<Object_0880E024>(list), window, 0u, 0x30u, 7.0f, 8.0f);
-        func_089DB204(game, window, 1u, self->f23C + 0x40u);
-        func_0880E024(game, pointer_cast<Object_0880E024>(list), window, 2u, 0x30u, 31.0f, 8.0f);
-        func_089DB204(game, window, 3u, self->f23C + 0x20u);
+        resize_vector4_list(game, window, 4u);
+        resize_vertices(game, window, 4u);
+        resize_texture_coords(game, window, 4u);
+        set_glyph_quad(game, pointer_cast<Object_0880E024>(list), window, 0u, 0x30u, 7.0f, 8.0f);
+        set_vertex_color(game, window, 1u, self->f23C + 0x40u);
+        set_glyph_quad(game, pointer_cast<Object_0880E024>(list), window, 2u, 0x30u, 31.0f, 8.0f);
+        set_vertex_color(game, window, 3u, self->f23C + 0x20u);
     }
     const u32 colour = frame.at(0u);
-    func_0896418C(game, colour, self->f23C + 0x40u);
+    copy_vec4_over_default_2(game, colour, self->f23C + 0x40u);
     const auto glyph = [&](Ptr<Object_08812A8C_table_glyph> table, u32 entry_index, u32 slot) {
         const u32 rows = truncated_word(table->f8);
         const Ptr<Vector4> record = address_of(table->f300[entry_index - (rows - 1u)]);
-        func_089DB078(game, window, slot, record->x, record->y, record->z, record->w);
+        set_texcoord_rect(game, window, slot, record->x, record->y, record->z, record->w);
     };
     if (static_cast<s32>(index) < 0) {
         put(game, colour + 0xCu, 0u);
@@ -335,7 +335,7 @@ GT_FUNCTION(0x08812A8Cu, func_08812A8C, Void, (Game &game, Ptr<Object_08812A8C> 
         }
         glyph(list->f0, index, 0u);
     }
-    func_089DB204(game, window, 1u, colour);
+    set_vertex_color(game, window, 1u, colour);
     u32 selected;
     if (key == 0x4Eu) selected = 0xBu;
     else if (key == 0x52u) selected = 0xCu;
@@ -344,21 +344,21 @@ GT_FUNCTION(0x08812A8Cu, func_08812A8C, Void, (Game &game, Ptr<Object_08812A8C> 
     Vector4_assign(game, colour, self->f23C + 0x20u);
     put_float(game, colour + 0xCu, flag != 0u ? 1.0f : 0.5f);
     glyph(list->f0, selected, 2u);
-    func_089DB204(game, window, 3u, colour);
+    set_vertex_color(game, window, 3u, colour);
 }
 
-// The clock window at self[0x40] (nothing when null): prepares it unless func_089DDC94 gives 0xE, then draws the two halfwords of the
+// The clock window at self[0x40] (nothing when null): prepares it unless get_vertex_count gives 0xE, then draws the two halfwords of the
 // record from func_08C7B018 (at +6 and +8, the first taken modulo 12 with its own marker row) as digits from the table at self[0x220].
-GT_FUNCTION(0x08812CECu, func_08812CEC, Void, (Game &game, Ptr<Object_08812CEC> self)) {
+GT_FUNCTION(0x08812CECu, draw_current_clock_time, Void, (Game &game, Ptr<Object_08812CEC> self)) {
     GT_FRAME(0x40u);
     const Ptr<mImageShape> window = self->f40;
     if (window == 0u) return;
     const Ptr<Object_08812CEC_list> list = address_of(self->f220);
-    if (func_089DDC94(game, window) != 0xEu) {
+    if (get_vertex_count(game, window) != 0xEu) {
         window->fE8 = 6u;
-        func_089DE054(game, window, 0xEu);
-        func_089DE1BC(game, window, 0xEu);
-        const auto glyph = [&](float at, u32 slot, u32 code) { return func_0880E024(game, pointer_cast<Object_0880E024>(list), window, slot, code, at, 0.0f); };
+        resize_vertices(game, window, 0xEu);
+        resize_texture_coords(game, window, 0xEu);
+        const auto glyph = [&](float at, u32 slot, u32 code) { return set_glyph_quad(game, pointer_cast<Object_0880E024>(list), window, slot, code, at, 0.0f); };
         float x = glyph(0.0f, 0u, 0x41u) + 1.0f;
         x = x + 0.0f;
         x = x + (glyph(x, 2u, 0x4Du) + 3.0f);
@@ -381,7 +381,7 @@ GT_FUNCTION(0x08812CECu, func_08812CEC, Void, (Game &game, Ptr<Object_08812CEC> 
         const Ptr<Object_08812CEC_table> table = list->f0;
         const u32 first_code = truncated_word(table->f8);
         const Ptr<Vector4> row = table + ((code + 1u - first_code) << 4) + offset;
-        func_089DB078(game, window, position, row->x, row->y, row->z, row->w);
+        set_texcoord_rect(game, window, position, row->x, row->y, row->z, row->w);
     };
     draw(0u, marker, 0u);
     draw(4u, hours / 10u, 0x300u);
@@ -390,22 +390,22 @@ GT_FUNCTION(0x08812CECu, func_08812CEC, Void, (Game &game, Ptr<Object_08812CEC> 
     draw(0xCu, minutes % 10u, 0x300u);
 }
 
-// func_08813044(self, q): draws a number as eight digits on the window w = self[0xA8] (nothing when null). When func_089DDC94(w) answers other than 0x10 the window is prepared: w[0xE8] = 6, func_089DE054(w, 0x10), func_089DE1BC(w, 0x10) and, for s = 0xE, 0xC, ... 0: f20 += func_0880E024(self + 0x220, w, s, 0x30; f12 = f20, f13 = 0.0f) + 1.0f (the sum is not used afterwards).
-// n = the entry self[0x280 + 4 * i] for the first i in 0..3 whose halfword q[0x558 + 2 * i] equals func_08893684(self[4], 0) (0 when none). When n equals self[0x27C] nothing is drawn; otherwise table = self[0x220] and row(d) = table + ((d - (trunc(table[8]) - 1)) << 4) with the four floats at row + 0x300: func_089DB078(w, 0, row(n % 10) floats) draws the lowest digit, then seven times (index 2, 4, .. 0xE) n = n / 10 and func_089DB078(w, index, the floats of row(n % 10), or of the static record D_08CE29F0 (0x08CE29F0) when n is 0).
+// draw_matched_entry_number(self, q): draws a number as eight digits on the window w = self[0xA8] (nothing when null). When get_vertex_count(w) answers other than 0x10 the window is prepared: w[0xE8] = 6, resize_vertices(w, 0x10), resize_texture_coords(w, 0x10) and, for s = 0xE, 0xC, ... 0: f20 += set_glyph_quad(self + 0x220, w, s, 0x30; f12 = f20, f13 = 0.0f) + 1.0f (the sum is not used afterwards).
+// n = the entry self[0x280 + 4 * i] for the first i in 0..3 whose halfword q[0x558 + 2 * i] equals func_08893684(self[4], 0) (0 when none). When n equals self[0x27C] nothing is drawn; otherwise table = self[0x220] and row(d) = table + ((d - (trunc(table[8]) - 1)) << 4) with the four floats at row + 0x300: set_texcoord_rect(w, 0, row(n % 10) floats) draws the lowest digit, then seven times (index 2, 4, .. 0xE) n = n / 10 and set_texcoord_rect(w, index, the floats of row(n % 10), or of the static record D_08CE29F0 (0x08CE29F0) when n is 0).
 // self[0x27C] = n at its last value (the quotient left after the loop, as the asm stores s0).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (window == 0u) return;`; `for (u32 i = 0u; i != 4u; ++i) {`; `if (n != word(rt, self + 0x27Cu)) {`
-GT_FUNCTION(0x08813044u, func_08813044, Void, (Game &game, Ptr<Object_08813044> self, Ptr<Object_08813044_1> q)) {
+GT_FUNCTION(0x08813044u, draw_matched_entry_number, Void, (Game &game, Ptr<Object_08813044> self, Ptr<Object_08813044_1> q)) {
     GT_FRAME(0x40u);
     const Ptr<mImageShape> window = self->fA8;
     if (window == 0u) return;
     const Ptr<Object_08813044_list> list = address_of(self->f220);
-    if (func_089DDC94(game, window) != 0x10u) {
+    if (get_vertex_count(game, window) != 0x10u) {
         window->fE8 = 6u;
-        func_089DE054(game, window, 0x10u);
+        resize_vertices(game, window, 0x10u);
         float sum = 0.0f;
-        func_089DE1BC(game, window, 0x10u);
+        resize_texture_coords(game, window, 0x10u);
         for (u32 s = 0xEu; s != 0xFFFFFFFEu; s -= 2u) {
-            const float ret = func_0880E024(game, pointer_cast<Object_0880E024>(list), window, s, 0x30u, sum, 0.0f);
+            const float ret = set_glyph_quad(game, pointer_cast<Object_0880E024>(list), window, s, 0x30u, sum, 0.0f);
             sum = sum + (ret + 1.0f);
         }
     }
@@ -425,13 +425,13 @@ GT_FUNCTION(0x08813044u, func_08813044, Void, (Game &game, Ptr<Object_08813044> 
         };
         const Ptr<Object_08813044_table> table = list->f0;
         const Ptr<Vector4> first = row_of(table, n % 10u);
-        func_089DB078(game, window, 0u, first->x, first->y, first->z, first->w);
+        set_texcoord_rect(game, window, 0u, first->x, first->y, first->z, first->w);
         for (u32 index = 2u; index != 0x10u; index += 2u) {
             n = n / 10u;
             u32 record;
             if (n == 0u) record = &g_08CE29F0;
             else record = row_of(list->f0, n % 10u);
-            func_089DB078(game, window, index, Ptr<Vector4>(record)->x, Ptr<Vector4>(record)->y, Ptr<Vector4>(record)->z, Ptr<Vector4>(record)->w);
+            set_texcoord_rect(game, window, index, Ptr<Vector4>(record)->x, Ptr<Vector4>(record)->y, Ptr<Vector4>(record)->z, Ptr<Vector4>(record)->w);
         }
     }
     self->f27C = n;

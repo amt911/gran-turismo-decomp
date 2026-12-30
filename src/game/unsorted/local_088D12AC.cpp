@@ -57,11 +57,11 @@ u32 register_chain(Game &game, const Registration (&chain)[5], u32 mode, u32 sel
 void scan_records(Game &game, u32 self, u32 owner, u32 key, u32 target) {
     const u32 pending = word(game, self + 0x18u);
     if (pending != 0u) return;
-    const u32 record = func_088DA588(game, owner, key);
+    const u32 record = get_slot_selected_object(game, owner, key);
     if (record == 0u) return;
     const u32 count = word(game, record + 0x10u);
     if (static_cast<s32>(count) <= 0) return;
-    const float status = func_088FB100(game, target, 0u, 0.0f, float_at(game, self));
+    const float status = get_wrapped_difference_2(game, target, 0u, 0.0f, float_at(game, self));
     const float scaled = (static_cast<float>(static_cast<s32>(word(game, record + 0x10u))) / 3.6f) * 3.0f;
     if (!(status <= scaled)) return;
     const u32 first = RaceParameter_start_type(game, owner + 4u);
@@ -71,11 +71,11 @@ void scan_records(Game &game, u32 self, u32 owner, u32 key, u32 target) {
     }
     const u32 second = RaceParameter_start_type(game, owner + 4u);
     if (second != 6u) return;
-    if (func_088DB2C8(game, owner, key) == 0u) return;
+    if (is_mask_bit_set_2(game, owner, key) == 0u) return;
     const u32 n = func_088D9F80(game, owner);
     if (static_cast<s32>(n) <= 0) return;
     for (u32 i = 0u; i < n; ++i) {
-        const u32 last = func_088DA588(game, owner, i);
+        const u32 last = get_slot_selected_object(game, owner, i);
         if (last != 0u) put(game, last + 0x10u, 0u);
     }
 }
@@ -83,13 +83,13 @@ void scan_records(Game &game, u32 self, u32 owner, u32 key, u32 target) {
 } // namespace
 
 // 0x088D12AC (a0 = self, a1 = owner, a2 = key, a3 = target): see scan_records.
-GT_FUNCTION(0x088D12ACu, func_088D12AC, Void, (Game &game, Ptr<Object_0888C228_1> self, Ptr<Object_08865F04_2> owner, u32 key, Ptr<Object_08898918_1> target)) {
+GT_FUNCTION(0x088D12ACu, scan_records_2, Void, (Game &game, Ptr<Object_0888C228_1> self, Ptr<Object_08865F04_2> owner, u32 key, Ptr<Object_08898918_1> target)) {
     GT_FRAME(0x20u);
     scan_records(game, self, owner, key, target);
 }
 
 // Registers the five factories when mode is 1 and selector is 0xFFFF; returns the last table or the failed check value.
-GT_FUNCTION(0x088FBE8Cu, func_088FBE8C, Word, (Game &game, u32 mode, u32 selector)) {
+GT_FUNCTION(0x088FBE8Cu, register_five_factories, Word, (Game &game, u32 mode, u32 selector)) {
     GT_FRAME(0x10u);
     static constexpr Registration kChain[5] = {
         {0x08B9BFC0u, 0x08B9BF48u, text_08CA0D30},
@@ -101,7 +101,7 @@ GT_FUNCTION(0x088FBE8Cu, func_088FBE8C, Word, (Game &game, u32 mode, u32 selecto
 }
 
 // Registers the five factories when mode is 1 and selector is 0xFFFF; returns the last table or the failed check value.
-GT_FUNCTION(0x089004E4u, func_089004E4, Word, (Game &game, u32 mode, u32 selector)) {
+GT_FUNCTION(0x089004E4u, register_five_factories_2, Word, (Game &game, u32 mode, u32 selector)) {
     GT_FRAME(0x10u);
     static constexpr Registration kChain[5] = {
         {0x08B9BFC0u, 0x08B9BF48u, text_08CA1264},
@@ -113,7 +113,7 @@ GT_FUNCTION(0x089004E4u, func_089004E4, Word, (Game &game, u32 mode, u32 selecto
 }
 
 // Registers the five factories when mode is 1 and selector is 0xFFFF; returns the last table or the failed check value.
-GT_FUNCTION(0x08906670u, func_08906670, Word, (Game &game, u32 mode, u32 selector)) {
+GT_FUNCTION(0x08906670u, register_five_factories_3, Word, (Game &game, u32 mode, u32 selector)) {
     GT_FRAME(0x10u);
     static constexpr Registration kChain[5] = {
         {0x08B9BFC0u, 0x08B9BF48u, text_08CA166C},

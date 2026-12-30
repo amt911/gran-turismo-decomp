@@ -55,7 +55,7 @@ GT_FUNCTION(0x089260C8u, func_089260C8, Word, (Game &game, Ptr<Object_089260C8> 
 }
 
 // 0x089277B4() answers an object; tail-calls its virtual slot +8 with the object.
-GT_FUNCTION(0x089277BCu, func_089277BC, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
+GT_FUNCTION(0x089277BCu, forward_to_object_method, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
     const Ptr<Object_089277BC_answer> object = func_089277B4(game, self);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x089277BCu, func_089277BC, Word, (Game &game, Ptr<Object_0891FC34_3
 // Prepares the object a0 for a1 bytes with parameter a2: 0x08939F4C runs first; when word(a0 + 0x10) is zero the offset
 // (a1 - a1 % 8 + 0x18) is stored at +0xC and a buffer of offset * a2 bytes is allocated (0x08B35DA0) into +0x10, with
 // a1 at +4 and a2 at +8. Then 0x08939F54 and the tail call to 0x0893A2AC.
-GT_FUNCTION(0x0893A31Cu, func_0893A31C, Void, (Game &game, Ptr<Object_08939F4C> object, s32 length, u32 param)) {
+GT_FUNCTION(0x0893A31Cu, allocate_entry_buffer, Void, (Game &game, Ptr<Object_08939F4C> object, s32 length, u32 param)) {
     {
         GT_FRAME(0x10u);
         func_08939F4C(game, object);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x0893A31Cu, func_0893A31C, Void, (Game &game, Ptr<Object_08939F4C> 
         }
         func_08939F54(game, object);
     }
-    func_0893A2AC(game, object);
+    reset_entry_values(game, object);
 }
 
 } // namespace gt::game

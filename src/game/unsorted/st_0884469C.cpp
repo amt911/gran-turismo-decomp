@@ -108,7 +108,7 @@ GT_FUNCTION(0x0884CF78u, MCarThin_getCarCode, Word, (Game &game, u32 destination
         mCarThin_holder_from(game, &holder, key);
         const Ptr<Object_0884CF78_record_v2> record = holder;
         if (record == 0u) gt_core_null_object_check(game);
-        const u64 number = func_08930170(game, word(game, string));
+        const u64 number = find_value_with_fallback(game, word(game, string));
         record->f18 = static_cast<u32>(number);
         record->f1C = static_cast<u32>(number >> 32);
         gt_core_holder_destroy(game, &holder);

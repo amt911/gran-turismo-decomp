@@ -43,34 +43,34 @@ using namespace structured;
 using namespace st_08AE0104;
 
 // Clamps the two values (a1, a2) to [-0x80, 0x80], converts each with 0x08ADFC5C and hands them to 0x08AE006C with the object (a0).
-GT_FUNCTION(0x08AE0104u, func_08AE0104, Word, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08AE0104u, set_xy_from_integers, Word, (Game &game, u32 object, u32 a1, u32 a2)) {
     const u32 first = clamp_to_128_838(a1);
     const u32 second = clamp_to_128_838(a2);
     GT_FRAME(0x10u);
     const u32 first_converted = func_08ADFC5C(game, first);
     const u32 second_converted = func_08ADFC5C(game, second);
-    return func_08AE006C(game, object, first_converted, second_converted);
+    return set_clamped_xy(game, object, first_converted, second_converted);
 }
 
 // Forwards the first three arguments to 0x08AE0830 with 0 as the fourth argument.
-GT_FUNCTION(0x08AE0814u, func_08AE0814, Word, (Game &game, u32 index, u32 first, u32 count, u32, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
+GT_FUNCTION(0x08AE0814u, replace_entry_block_default, Word, (Game &game, u32 index, u32 first, u32 count, u32, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
     GT_FRAME(0x10u);
-    return func_08AE0830(game, index, first, count, 0u, fifth, sixth, seventh, eighth);
+    return replace_entry_block(game, index, first, count, 0u, fifth, sixth, seventh, eighth);
 }
 
 // Clamps the two values (a1, a2) to [-0x80, 0x80], converts each with 0x08ADFC5C and hands them to 0x08AE22E8 with the object (a0).
-GT_FUNCTION(0x08AE2434u, func_08AE2434, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
+GT_FUNCTION(0x08AE2434u, set_clamped_category_levels, Void, (Game &game, u32 object, u32 a1, u32 a2)) {
     const u32 first = clamp_to_128_838(a1);
     const u32 second = clamp_to_128_838(a2);
     GT_FRAME(0x10u);
     const u32 first_converted = func_08ADFC5C(game, first);
     const u32 second_converted = func_08ADFC5C(game, second);
-    func_08AE22E8(game, object, first_converted, second_converted);
+    set_category_levels(game, object, first_converted, second_converted);
 }
 
 // Clamps two floats (f12, f13) to the limits at 0x08CB6118..0x08CB6114 (NaN becomes the upper one), scales them by the float at
 // 0x08CB611C and passes the truncated values to 0x08AE22E8 with the object (a0).
-GT_FUNCTION(0x08AE24B0u, func_08AE24B0, Void, (Game &game, u32 object, u32, u32, u32, u32, u32, u32, u32, float first, float second)) {
+GT_FUNCTION(0x08AE24B0u, set_category_levels_from_floats, Void, (Game &game, u32 object, u32, u32, u32, u32, u32, u32, u32, float first, float second)) {
     GT_FRAME(0x10u);
     const float highest = g_08CB6114;
     const float lowest = g_08CB6118;
@@ -81,16 +81,16 @@ GT_FUNCTION(0x08AE24B0u, func_08AE24B0, Void, (Game &game, u32 object, u32, u32,
     const float scale = g_08CB611C;
     const u32 second_scaled = static_cast<u32>(gt::trunc_word(psp_mul(second, scale)));
     const u32 first_scaled = static_cast<u32>(gt::trunc_word(psp_mul(first, scale)));
-    func_08AE22E8(game, object, first_scaled, second_scaled);
+    set_category_levels(game, object, first_scaled, second_scaled);
 }
 
 // Sends the pair {0x15, a1}, built on the stack, to 0x08AE85E8 for the target held at object (a0) +0x98.
-GT_FUNCTION(0x08AE2980u, func_08AE2980, Word, (Game &game, Ptr<Object_08AE2980> object, u32 value, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE2980u, send_command_21, Word, (Game &game, Ptr<Object_08AE2980> object, u32 value, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x50u);
     const u32 target = object->f98;
     put(game, frame.at(0x0u), 0x15u);
     put(game, frame.at(0x4u), value);
-    return func_08AE85E8(game, target, frame.at(0x0u));
+    return dispatch_record_message(game, target, frame.at(0x0u));
 }
 
 // Free space of the buffer (a0): the capacity at +0x44 minus the used span from +0x40 to +0x48.
@@ -100,20 +100,20 @@ GT_FUNCTION(0x08AE30A8u, func_08AE30A8, Word, (Game &game, Ptr<Object_08AE30A8> 
 }
 
 // Calls 0x08ADAB0C with the signed halfword at object (a0) +0x1C.
-GT_FUNCTION(0x08AE313Cu, func_08AE313C, Word, (Game &game, Ptr<Object_08AE313C> object, u32, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE313Cu, get_record_filled_size, Word, (Game &game, Ptr<Object_08AE313C> object, u32, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    return func_08ADAB0C(game, static_cast<u32>(object->f1C));
+    return get_filled_size(game, static_cast<u32>(object->f1C));
 }
 
 // Calls 0x08AE3604 with a0 and the word at a1 +4.
-GT_FUNCTION(0x08AE3AECu, func_08AE3AEC, Word, (Game &game, Ptr<Object_08AE3158> object, Ptr<Object_08AE3AEC_1> source, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE3AECu, free_voices_for_message, Word, (Game &game, Ptr<Object_08AE3158> object, Ptr<Object_08AE3AEC_1> source, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    return func_08AE3604(game, object, source->f4);
+    return free_voices_by_key(game, object, source->f4);
 }
 
 // Flags (byte +0x5A) entries of the list at 0x08D40938: every entry of a node whose head matches (id at *(a0+0x24), a1, a2),
 // and in other nodes the entries that match those three themselves.
-GT_FUNCTION(0x08AE4230u, func_08AE4230, Void, (Game &game, Ptr<Object_08AE3678> query, u32 key, u32 extra)) {
+GT_FUNCTION(0x08AE4230u, flag_matching_entries, Void, (Game &game, Ptr<Object_08AE3678> query, u32 key, u32 extra)) {
     const u32 first_node = g_08D40938;
     const Ptr<s16> id_address = query->f24;
     Ptr<Object_08AE4230_node> node = live_node_838(game.rt, game.ctx, first_node);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08AE4BA4u, func_08AE4BA4, Word, (Game &, u32 preferred, u32 fallba
 
 // Handles the next code byte of a stream object (a1): the high nibble picks the command, the low one is its operand.
 // a0 goes to the 0x80 / 0x90 commands; a non-zero a2 sets byte +0x55 on an unknown command. Returns 0 only when 0xB0 fails.
-GT_FUNCTION(0x08AE5D60u, func_08AE5D60, Word, (Game &game, u32 value, Ptr<Object_08AE3678> object, u32 flag)) {
+GT_FUNCTION(0x08AE5D60u, process_next_stream_event, Word, (Game &game, u32 value, Ptr<Object_08AE3678> object, u32 flag)) {
     GT_FRAME(0x30u);
     const u32 read_method = object->f2C;
     const u32 previous_position = object->f48;
@@ -166,40 +166,40 @@ GT_FUNCTION(0x08AE5D60u, func_08AE5D60, Word, (Game &game, u32 value, Ptr<Object
         const u32 low_byte = call_address(game, peek_method, {object, 0u}).v0;
         const u32 packed = code << 16 | high_byte | low_byte;
         const Ptr<Object_08AE3708_slots> table = object->f10->f10;
-        func_08AE0CD8(game, table->f8, packed);
+        push_entry_queue_item(game, table->f8, packed);
     }
     switch (command) {
     case 0x80u:
-        func_08AE577C(game, value, object, operand, 0u);
+        send_channel_note_command(game, value, object, operand, 0u);
         break;
     case 0x90u:
-        func_08AE577C(game, value, object, operand, 1u);
+        send_channel_note_command(game, value, object, operand, 1u);
         break;
     case 0xA0u:
-        func_08AE5BA8(game, object, operand);
+        call_handler_twice(game, object, operand);
         break;
     case 0xB0u:
-        if (func_08AE5878(game, object, operand) == 0u) {
+        if (handle_control_change(game, object, operand) == 0u) {
             object->f48 = previous_position;
             object->f4C = 0u;
             return 0u;
         }
         break;
     case 0xC0u:
-        func_08AE5B50(game, object, operand);
+        send_command_13_mode_1(game, object, operand);
         break;
     case 0xD0u:
-        func_08AE5BDC(game, object, operand);
+        call_handler(game, object, operand);
         break;
     case 0xE0u:
-        func_08AE5BFC(game, object, operand);
+        send_command_13_mode_5(game, object, operand);
         break;
     case 0xF0u:
-        func_08AE5C60(game, object, operand);
+        read_stream_event(game, object, operand);
         break;
     default:
         if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            func_08AD83B8(game, g_08CDFB40->f0, text_08C9145C, 0x9AAu, text_08C918EC, code);
+            log_formatted_message(game, g_08CDFB40->f0, text_08C9145C, 0x9AAu, text_08C918EC, code);
         }
         if (flag != 0u) object->f55 = 1u;
         call_pointer(game, object->f34, {object});

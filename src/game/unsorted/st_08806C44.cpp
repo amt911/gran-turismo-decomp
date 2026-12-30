@@ -19,7 +19,7 @@ using namespace structured;
 
 // First-use setup of the static table 0x08CE2918 (three functions built by the guard 0x08B6441C / 0x08B64494), then for each
 // non-zero entry of the table registers it on the object at *this, and finishes with 0x08809738, 0x08809730 and a tail call 0x08809980.
-GT_FUNCTION(0x08809650u, func_08809650, Word, (Game &game, Ptr<Object_08809650> self)) {
+GT_FUNCTION(0x08809650u, define_face_and_render_classes, Word, (Game &game, Ptr<Object_08809650> self)) {
     const Ptr<u8> guard = table_08CE2910;
     const Ptr<Object_08809650_cursor> table = &g_08CE2918;
     {
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08809650u, func_08809650, Word, (Game &game, Ptr<Object_08809650> 
                 const Ptr<Object_08808D54> object = self->f0;
                 if (object == 0u) gt_core_null_object_check(game);
                 const Ptr<Object_08808D54> entry = word(game, cursor);
-                func_08A7CC30(game, object, entry);
+                define_object_by_name(game, object, entry);
                 if (word(game, cursor + 4u) == 0u) break;
                 cursor += 4u;
             }
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08809650u, func_08809650, Word, (Game &game, Ptr<Object_08809650> 
         func_08809738(game);
         func_08809730(game);
     }
-    return func_08809980(game);
+    return register_named_native_member(game);
 }
 
 // With level > 0 builds the holder 0x0880B8F8 at sp+4, checks it (0x08C9848C) and calls 0x0880C0AC on its +0xE8 member with ref,
@@ -62,7 +62,7 @@ GT_FUNCTION(0x0880C134u, MSceneFace_setSignalHandler, Word, (Game &game, u32 out
         mSceneFace_holder_from_2(game, address_of(holder), source);
         const Ptr<Object_0880C134_object> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
-        func_0880C0AC(game, object->fE8, ref);
+        set_signal_handler(game, object->fE8, ref);
         gt_core_holder_destroy(game, &holder);
         flag = 1u;
     }
@@ -89,7 +89,7 @@ GT_FUNCTION(0x0880C1DCu, MSceneFace_setExternalEnvTextureSet, Word, (Game &game,
         const u32 answer = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
         const Ptr<Object_0880C1DC_target> target = holder;
         if (target == 0u) gt_core_null_object_check(game);
-        func_0880BA98(game, target->fE8, answer);
+        set_named_object_enabled_2(game, target->fE8, answer);
         gt_core_holder_destroy(game, &holder);
         flag = 1u;
     }
@@ -125,7 +125,7 @@ GT_FUNCTION(0x0880C9B8u, MSceneFace_setEntityRotateVelocityY, Word, (Game &game,
         const float scale = call_pointer(game, third->f0->f54, {third}).f0;
         const Ptr<Object_0880C9B8_unit> unit = p8;
         if (unit == 0u) gt_core_null_object_check(game);
-        func_0880BB94(game, unit->fE8, pC, p10, scale);
+        set_part_angle_locked(game, unit->fE8, pC, p10, scale);
         // Release the string cells: nothing for the shared empty cell 0x08D74FD0 + 0xC.
         const u32 data_b = word(game, p10);
         const u32 header_b = data_b - 0xCu;
@@ -172,7 +172,7 @@ GT_FUNCTION(0x0880CB68u, MSceneFace_setEntityRotateY, Word, (Game &game, u32 out
         const float scale = call_pointer(game, object2->f0->f54, {object2}).f0;
         const Ptr<Object_0880CB68_buffer_object> buffer_object = p8;
         if (buffer_object == 0u) gt_core_null_object_check(game);
-        func_0880BAD8(game, buffer_object->fE8, pC, p10, scale);
+        set_entity_rotation_locked(game, buffer_object->fE8, pC, p10, scale);
         // Release the string cells: nothing for the shared empty cell 0x08D74FD0 + 0xC.
         const u32 data_b = word(game, p10);
         const u32 header_b = data_b - 0xCu;

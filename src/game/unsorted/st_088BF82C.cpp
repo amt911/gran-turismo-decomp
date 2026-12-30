@@ -26,7 +26,7 @@ using namespace structured;
 
 // Picks the entry of the list built by 0x088C50B8 for `self` (a0): the first whose float at +0x14 exceeds the scale sets the
 // selection at owner+0x11, then the entry at (count + selection - 1) mod count is applied to the owner record.
-GT_FUNCTION(0x088BF82Cu, func_088BF82C, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
+GT_FUNCTION(0x088BF82Cu, select_next_target_point, Void, (Game &game, Ptr<Object_088BBA00_1> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_088C50C4, list, 0u);
     const Ptr<Object_088BB57C> owner = self->f24;
@@ -34,7 +34,7 @@ GT_FUNCTION(0x088BF82Cu, func_088BF82C, Void, (Game &game, Ptr<Object_088BBA00_1
     const Ptr<Object_08865F04_2> first_field = self->f4.f8;
     const u32 second_field = self->f4.fC;
     const s32 count = s32_at(game, address_of(list));
-    const float scale = *Ptr<float>{func_088DF13C(game, first_field, second_field)};
+    const float scale = *Ptr<float>{get_entry_data(game, first_field, second_field)};
     owner->f11 = static_cast<u32>(count);
     if (count > 0) {
         for (s32 index = 0; index != count; ++index) {
@@ -47,7 +47,7 @@ GT_FUNCTION(0x088BF82Cu, func_088BF82C, Void, (Game &game, Ptr<Object_088BBA00_1
     }
     s32 position = signed_of(static_cast<u32>(count) + owner->f11 - 1u);
     while (position >= count) position = signed_of(static_cast<u32>(position) - static_cast<u32>(count));
-    const u32 entry = func_088C52A0(game, pointer_cast<u32>(&list), static_cast<u32>(position));
+    const u32 entry = skip_marked_records_backward(game, pointer_cast<u32>(&list), static_cast<u32>(position));
     const Ptr<u8> item = func_088C50C4(game, &list, entry);
     const u32 kind = *item;
     owner->f13 = kind;
@@ -55,14 +55,14 @@ GT_FUNCTION(0x088BF82Cu, func_088BF82C, Void, (Game &game, Ptr<Object_088BBA00_1
         const Ptr<CarRecord> holder = self->f4.f0;
         owner->f1C = holder->f1360;
     } else {
-        owner->f1C = func_088BDEE0(game, self, entry);
+        owner->f1C = compute_target_speed_at_index(game, self, entry);
     }
-    func_088BE160(game, self);
+    advance_target_speed_sequence(game, self);
 }
 
 // For the argument pair (a0, a1) == (1, 0xFFFF): counts a call in the 64-bit counter at 0x08D75F48 and, on the first one, fills
 // the record at 0x08D75F5C under the guard byte at 0x08D75F50 and tail-calls 0x08B77B1C with 0x088C3548.
-GT_FUNCTION(0x088C35F0u, func_088C35F0, Word, (Game &game, u32 key, u32 priority)) {
+GT_FUNCTION(0x088C35F0u, init_global_statics, Word, (Game &game, u32 key, u32 priority)) {
     u32 result = 0u;
     {
         GT_FRAME(0x10u);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x088C35F0u, func_088C35F0, Word, (Game &game, u32 key, u32 priority
 
 // Calls virtual +8 of `object` (a0) on a frame query built from (f12, f14, -f13) and the two words at a1; stores the flag byte
 // it leaves to a2 and, when clear, writes the two words back to a1. Returns the frame float at +0xC, or 0 when the flag is set.
-GT_FUNCTION(0x088C5834u, func_088C5834, Float, (Game &game, Ptr<Object_088C5834> object, Ptr<Object_088C5834_1> pair, Ptr<Object_088C5834_2> flag_out, float x, float planar_y, float z)) {
+GT_FUNCTION(0x088C5834u, query_surface_height, Float, (Game &game, Ptr<Object_088C5834> object, Ptr<Object_088C5834_1> pair, Ptr<Object_088C5834_2> flag_out, float x, float planar_y, float z)) {
     const float y = -planar_y;
     GT_FRAME(0x60u);
     const u32 query = frame.at(0u);
@@ -137,31 +137,31 @@ GT_FUNCTION(0x088C5834u, func_088C5834, Float, (Game &game, Ptr<Object_088C5834>
 
 // Stores the four values 0x088D6218(source a1, i) as floats in the four 0x84-byte blocks of `object` (a0), feeding the first one
 // (when not negative) to 0x088C85E4; then hands values 0 and 1 to 0x088C8AE8, or only value 0 to 0x088C9088, when not negative.
-GT_FUNCTION(0x088C93C4u, func_088C93C4, Void, (Game &game, Ptr<Object_088C85E4> object, Ptr<Object_08861CB0_1> source)) {
+GT_FUNCTION(0x088C93C4u, build_track_quads_from_table, Void, (Game &game, Ptr<Object_088C85E4> object, Ptr<Object_08861CB0_1> source)) {
     u32 target = 0u;
     float first = 0.0f;
     float second = 0.0f;
     {
         GT_FRAME(0x30u);
         for (u32 index = 0u; index != 4u; ++index) {
-            const s32 value = signed_of(func_088D6218(game, source, index));
+            const s32 value = signed_of(get_big_endian_table_value(game, source, index));
             object->fC4[index].f0 = static_cast<float>(value);
             if (index != 0u) continue;
             const float level = object->fC4[0u].f0;
             if (0.0f <= level) {
-                func_088C85E4(game, object, address_of(object->f44), 1u, level);
-                func_088C85E4(game, object, address_of(object->f84), 0u, object->fC4[0u].f0);
+                build_oriented_track_quad(game, object, address_of(object->f44), 1u, level);
+                build_oriented_track_quad(game, object, address_of(object->f84), 0u, object->fC4[0u].f0);
             }
         }
-        if (signed_of(func_088D6218(game, source, 0u)) >= 0 &&
-            signed_of(func_088D6218(game, source, 1u)) >= 0) {
-            const s32 first_value = signed_of(func_088D6218(game, source, 0u));
-            const s32 second_value = signed_of(func_088D6218(game, source, 1u));
+        if (signed_of(get_big_endian_table_value(game, source, 0u)) >= 0 &&
+            signed_of(get_big_endian_table_value(game, source, 1u)) >= 0) {
+            const s32 first_value = signed_of(get_big_endian_table_value(game, source, 0u));
+            const s32 second_value = signed_of(get_big_endian_table_value(game, source, 1u));
             first = static_cast<float>(first_value);
             second = static_cast<float>(second_value);
             target = 0x088C8AE8u;
-        } else if (signed_of(func_088D6218(game, source, 0u)) >= 0) {
-            first = static_cast<float>(signed_of(func_088D6218(game, source, 0u)));
+        } else if (signed_of(get_big_endian_table_value(game, source, 0u)) >= 0) {
+            first = static_cast<float>(signed_of(get_big_endian_table_value(game, source, 0u)));
             target = 0x088C9088u;
         }
     }
@@ -175,7 +175,7 @@ GT_FUNCTION(0x088C93C4u, func_088C93C4, Void, (Game &game, Ptr<Object_088C85E4> 
 
 // Stores a1 at object+4; unless the ready byte at object+8 is set, runs 0x088C93C4(object, a2) under the lock at object+0x1C
 // and sets the byte.
-GT_FUNCTION(0x088C9544u, func_088C9544, Void, (Game &game, Ptr<Object_088C85E4> object, Ptr<Object_088C9544_1> value, Ptr<Object_08861CB0_1> source)) {
+GT_FUNCTION(0x088C9544u, build_track_quads_once, Void, (Game &game, Ptr<Object_088C85E4> object, Ptr<Object_088C9544_1> value, Ptr<Object_08861CB0_1> source)) {
     const u32 mutex = object + 0x1Cu;
     {
         GT_FRAME(0x10u);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x088C9544u, func_088C9544, Void, (Game &game, Ptr<Object_088C85E4> 
             return;
         }
         gt_libc_page_heap_heap_lock(game, mutex);
-        func_088C93C4(game, object, source);
+        build_track_quads_from_table(game, object, source);
         object->f8 = 1u;
     }
     gt_libc_page_heap_heap_unlock(game, mutex);
@@ -193,7 +193,7 @@ GT_FUNCTION(0x088C9544u, func_088C9544, Void, (Game &game, Ptr<Object_088C85E4> 
 
 // Queries from the point at t0 raised by 200, through virtual +0x18 of the object at self+0x14 (self = a0) when there is one.
 // If the flag it leaves is clear, the point's y takes the query height and the pair (a2, a3) is replaced; returns the pair.
-GT_FUNCTION(0x088C969Cu, func_088C969C, DoubleWord, (Game &game, Ptr<Object_088C969C> self, u32, u32 first, u32 second, Ptr<Vector3> point)) {
+GT_FUNCTION(0x088C969Cu, snap_point_to_surface, DoubleWord, (Game &game, Ptr<Object_088C969C> self, u32, u32 first, u32 second, Ptr<Vector3> point)) {
     GT_FRAME(0x70u);
     const u32 query = frame.at(0u);
     float y = point->y;
@@ -221,7 +221,7 @@ GT_FUNCTION(0x088C969Cu, func_088C969C, DoubleWord, (Game &game, Ptr<Object_088C
 
 // For each of the self+0x28 entries (self = a0): takes two values of the object at self+0x10, applies each to two of the four
 // 0x108-stride tables through 0x088CA740, and records them at +0x160 / +0x164 of the entry.
-GT_FUNCTION(0x088CAB30u, func_088CAB30, Void, (Game &game, Ptr<Object_088C969C> self)) {
+GT_FUNCTION(0x088CAB30u, apply_tagged_floats_to_tables, Void, (Game &game, Ptr<Object_088C969C> self)) {
     GT_FRAME(0x30u);
     const s32 count = signed_of(self->f28);
     if (count <= 0) {
@@ -230,8 +230,8 @@ GT_FUNCTION(0x088CAB30u, func_088CAB30, Void, (Game &game, Ptr<Object_088C969C> 
     s32 index = 0;
     u32 offset = 0u;
     do {
-        const float first = func_088FDC78(game, self->f10, static_cast<u32>(index));
-        const float second = func_088FDB9C(game, self->f10, static_cast<u32>(index));
+        const float first = get_first_tagged_float(game, self->f10, static_cast<u32>(index));
+        const float second = get_second_tagged_float(game, self->f10, static_cast<u32>(index));
         ++index;
         func_088CA740(game, self, self + 0x60u + offset, 1u, first);
         func_088CA740(game, self, self + 0xA0u + offset, 0u, first);
@@ -245,7 +245,7 @@ GT_FUNCTION(0x088CAB30u, func_088CAB30, Void, (Game &game, Ptr<Object_088C969C> 
 
 // For each of the self+0x28 entries (self = a0): takes two values of the object at self+0x10 and hands them to 0x088CAC4C
 // as channels 0 and 1 of that entry.
-GT_FUNCTION(0x088CB1CCu, func_088CB1CC, Void, (Game &game, Ptr<Object_088C969C> self)) {
+GT_FUNCTION(0x088CB1CCu, fill_all_mesh_points, Void, (Game &game, Ptr<Object_088C969C> self)) {
     GT_FRAME(0x20u);
     const s32 count = signed_of(self->f28);
     if (count <= 0) {
@@ -254,31 +254,31 @@ GT_FUNCTION(0x088CB1CCu, func_088CB1CC, Void, (Game &game, Ptr<Object_088C969C> 
     s32 index = 0;
     do {
         const u32 entry = static_cast<u32>(index);
-        const float first = func_088FDC78(game, self->f10, entry);
-        const float second = func_088FDB9C(game, self->f10, entry);
-        func_088CAC4C(game, self, entry, 0u, first);
-        func_088CAC4C(game, self, entry, 1u, second);
+        const float first = get_first_tagged_float(game, self->f10, entry);
+        const float second = get_second_tagged_float(game, self->f10, entry);
+        fill_spline_mesh_points(game, self, entry, 0u, first);
+        fill_spline_mesh_points(game, self, entry, 1u, second);
         ++index;
     } while (index < signed_of(self->f28));
 }
 
 // Normalises the four-float vector at a1 in a local copy (0x08B4A744 gives its squared length), then passes a copy of it
 // scaled by 0.3 with the output (a2) to 0x08B4A890.
-GT_FUNCTION(0x088CC058u, func_088CC058, Void, (Game &game, Ptr<Object_088CB910>, Ptr<u32> source, Ptr<float> output)) {
+GT_FUNCTION(0x088CC058u, step_toward_target_2, Void, (Game &game, Ptr<Object_088CB910>, Ptr<u32> source, Ptr<float> output)) {
     GT_FRAME(0x30u);
     const u32 direction = frame.at(0x10u);
     const u32 offset = frame.at(0u);
     for (u32 i = 0u; i < 4u; ++i) put(game, direction + i * 4u, source[i]);
-    func_08B4A8D4(game, direction, direction, output);
-    const float length = std::sqrt(func_08B4A744(game, direction));
-    func_08B4A6A0(game, direction, 1.0f / length);
+    subtract_vector4(game, direction, direction, output);
+    const float length = std::sqrt(get_squared_length_vector4(game, direction));
+    scale_vector4(game, direction, 1.0f / length);
     for (u32 i = 0u; i < 4u; ++i) put(game, offset + i * 4u, word(game, direction + i * 4u));
-    func_08B4A6A0(game, offset, 0.3f);
-    func_08B4A890(game, output, output, offset);
+    scale_vector4(game, offset, 0.3f);
+    add_vector4(game, output, output, offset);
 }
 
 // Returns the word at +0x38 of the object held at self+4, or 0 when there is none (the second result word is 0).
-GT_FUNCTION(0x088CE544u, func_088CE544, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
+GT_FUNCTION(0x088CE544u, Class_08CC3528_get_record_word_value, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
     const Ptr<Object_088CE240_object> object = self->f4;
     u32 value = 0u;
     if (object != 0u) value = object->f38;
@@ -287,22 +287,22 @@ GT_FUNCTION(0x088CE544u, func_088CE544, DoubleWord, (Game &game, Ptr<Object_088C
 
 // Fills two three-float records from the block at (*self)+0x61C (self = a0) with 0x088D390C (f13 = its float argument), then
 // returns the magnitude of 0x088D2DE0(block, f12 - second record's middle float).
-GT_FUNCTION(0x088CFA9Cu, func_088CFA9C, Float, (Game &game, Ptr<Object_088CEA34> self, float target, float other)) {
+GT_FUNCTION(0x088CFA9Cu, get_track_view_angle_error, Float, (Game &game, Ptr<Object_088CEA34> self, float target, float other)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Vector3, local_C, 0xCu);
     const Ptr<Object_088C9544_1> block = pointer_cast<Object_088C9544_1>(self->f0->f5E8.f28.fC);
-    func_088D390C(game, block, frame.at(0u), &local_C, 6u, other, 0.0f);
-    float result = func_088D2DE0(game, target - local_C.y);
+    compute_view_from_track(game, block, frame.at(0u), &local_C, 6u, other, 0.0f);
+    float result = normalize_angle(game, target - local_C.y);
     if (result < 0.0f) result = -result;
     return result;
 }
 
 // For self (a0): looks up an entry with 0x088DA788; when its words +0x14 and +0x18 agree and its float +0 is not below +0xC,
 // returns whether 0x088FB144 on it gives a positive value. Returns 0 otherwise.
-GT_FUNCTION(0x088CFC48u, func_088CFC48, Word, (Game &game, Ptr<Object_088CEA34> self)) {
+GT_FUNCTION(0x088CFC48u, is_turn_orientation_positive, Word, (Game &game, Ptr<Object_088CEA34> self)) {
     GT_FRAME(0x10u);
     const u32 key = self->f10;
-    const Ptr<Object_0888C228_1> entry = func_088DA788(game, self->f0, key);
+    const Ptr<Object_0888C228_1> entry = get_slot_subobject(game, self->f0, key);
     u32 result = 0u;
     if (entry->f14 == entry->f18) {
         const float limit = entry->fC;
@@ -312,7 +312,7 @@ GT_FUNCTION(0x088CFC48u, func_088CFC48, Word, (Game &game, Ptr<Object_088CEA34> 
             const float scale = self->f138;
             const float along = entry->f0;
             const float across = entry->f4;
-            result = signed_of(func_088FB144(game, found, scale, across, along)) > 0 ? 1u : 0u;
+            result = signed_of(get_turn_orientation_2(game, found, scale, across, along)) > 0 ? 1u : 0u;
         }
     }
     return result;

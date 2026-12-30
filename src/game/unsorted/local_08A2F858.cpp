@@ -107,7 +107,7 @@ GT_FUNCTION(0x08A31B0Cu, MHttp3_formUrlEncode, Word, (Game &game, u32 self)) {
     return assign_and_destroy_362(game, self, address_of(local_0));
 }
 
-// Stores into self (+0x14) the word result of virtual slot 0x4C of the object held by a1; func_08B86B68 with other constants.
+// Stores into self (+0x14) the word result of virtual slot 0x4C of the object held by a1; hInt_assign_value_2 with other constants.
 GT_FUNCTION(0x08A5F7ACu, hUInt_assign_value, Word, (Game &game, Ptr<hUInt> self, u32 source)) {
     return store_virtual_at_14(game, self, source, 0u, 0x4Cu, Store::Word);
 }
@@ -118,10 +118,10 @@ GT_FUNCTION(0x08A8583Cu, hInt_assign_value, Word, (Game &game, Ptr<hInt> self, u
 }
 
 // Updates the timing state of `self`, clamps and stores the quantised value, then finishes and returns the unlock result.
-GT_FUNCTION(0x08B1BD50u, func_08B1BD50, Word, (Game &game, Ptr<Object_08B1BD50> self)) {
+GT_FUNCTION(0x08B1BD50u, update_elapsed_timing, Word, (Game &game, Ptr<Object_08B1BD50> self)) {
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, self);
-    const float value = func_08B1B0F4(game, address_of(self->f98));
+    const float value = get_elapsed_fraction(game, address_of(self->f98));
     func_08B1BBEC(game, address_of(self->f28));
     const float pending = self->f90;
     const float previous = self->f84;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08B1BD50u, func_08B1BD50, Word, (Game &game, Ptr<Object_08B1BD50> 
 }
 
 // Stores into self (+0x14) the word result of virtual slot 0x3C of the object held by a1; hUInt_assign_value with other constants.
-GT_FUNCTION(0x08B86B68u, func_08B86B68, Word, (Game &game, Ptr<hInt> self, u32 source)) {
+GT_FUNCTION(0x08B86B68u, hInt_assign_value_2, Word, (Game &game, Ptr<hInt> self, u32 source)) {
     return store_virtual_at_14(game, self, source, 0u, 0x3Cu, Store::Word);
 }
 

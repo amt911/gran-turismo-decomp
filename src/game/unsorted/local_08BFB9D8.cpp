@@ -154,7 +154,7 @@ GT_FUNCTION(0x08C47468u, func_08C47468, Void, (Game &game, Ptr<Object_089AFA10_2
     insert_word_void(game, vector, position, value_pointer, {0x08B79BACu, 0x08C46FE4u, 0x08C46FD4u, 0x08B35DA0u, false, 0x08B35254u, false, text_08CB4AD4, true});
 }
 
-GT_FUNCTION(0x08C475C8u, func_08C475C8, Void, (Game &game, Ptr<Object_089AFA10_2> vector, Ptr<Object_08C46F94_1> position, u32 value_pointer)) {
+GT_FUNCTION(0x08C475C8u, insert_word_value, Void, (Game &game, Ptr<Object_089AFA10_2> vector, Ptr<Object_08C46F94_1> position, u32 value_pointer)) {
     insert_word_void(game, vector, position, value_pointer, {0x08B79BACu, 0x08C46F64u, 0x08BBB8F8u, 0x08B35DA0u, false, 0x08B35254u, false, text_08CB4AD4, true});
 }
 

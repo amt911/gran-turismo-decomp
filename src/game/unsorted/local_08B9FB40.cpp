@@ -73,11 +73,11 @@ GT_FUNCTION(0x08BBA1DCu, func_08BBA1DC, Void, (Game &game)) {
     guarded_static_plain(game, data_08D76058, data_08D76114, text_08CA0BC0, 0x08BB9980u, methods_08CC3C70, 0x08BB99C4u);
 }
 
-GT_FUNCTION(0x08BC52E0u, func_08BC52E0, Void, (Game &game)) {
+GT_FUNCTION(0x08BC52E0u, init_static_plain_once, Void, (Game &game)) {
     guarded_static_plain(game, data_08D761E8, data_08D76710, text_08CA0DFC, 0x08BC520Cu, methods_08CC4CA8, 0x08BC5250u);
 }
 
-GT_FUNCTION(0x08BCBD68u, func_08BCBD68, Void, (Game &game)) {
+GT_FUNCTION(0x08BCBD68u, init_static_plain_once_2, Void, (Game &game)) {
     guarded_static_plain(game, data_08D76258, data_08D768C4, text_08CA1094, 0x08BC5F08u, methods_08CC4538, 0x08BC5F4Cu);
 }
 

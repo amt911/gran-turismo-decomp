@@ -56,7 +56,7 @@ GT_FUNCTION(0x088390FCu, mRaceSpec_destroy_and_free, Void, (Game &game, Ptr<mRac
 }
 
 // copies the 0x70-byte blocks from `source` up to `limit` to `destination`; returns the end of the copy
-GT_FUNCTION(0x08C4B3C0u, func_08C4B3C0, Word, (Game &game, u32 source, u32 limit, u32 destination)) {
+GT_FUNCTION(0x08C4B3C0u, copy_112_byte_records_3, Word, (Game &game, u32 source, u32 limit, u32 destination)) {
     return copy_blocks_of_0x70_in_16_byte_chunks(game, source, limit, destination);
 }
 

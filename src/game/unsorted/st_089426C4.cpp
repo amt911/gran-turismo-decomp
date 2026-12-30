@@ -36,7 +36,7 @@ using namespace st_089426C4;
 
 // Builds a car's physics state (argument 0) from its parameter record (argument 1): geometry, suspension, engine and gear
 // data, then finds the top speed. Argument 3 is handed to the sub-builders, t1 is the engine data, t2 goes to the torque helpers.
-GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, Ptr<Object_0893C2C0> rec, u32, u32 option, u32, Ptr<Object_089426C4_5> engine_data, u32 torque_mode)) {
+GT_FUNCTION(0x089426C4u, build_physics_from_record, Word, (Game &game, Ptr<CarRecord> self, Ptr<Object_0893C2C0> rec, u32, u32 option, u32, Ptr<Object_089426C4_5> engine_data, u32 torque_mode)) {
     constexpr Ptr<Object_089426C4_settings> settings = pointer_cast<Object_089426C4_settings>(&g_08CDE508);
     constexpr Ptr<u8> axle_shares = table_08CDE050;
     constexpr Ptr<u8> slip_override = table_08CDE04C;
@@ -146,8 +146,8 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
     // The two sub-blocks at +0x170 and +0x270.
     put(game, frame.at(0x15Cu), self + 0x170u);
     put(game, frame.at(0x158u), self + 0x270u);
-    func_0894C460(game, address_of(self->f170), rec, 0u, option);
-    func_0895077C(game, rec, word(game, frame.at(0x158u)), word(game, frame.at(0x15Cu)));
+    build_engine_curve(game, address_of(self->f170), rec, 0u, option);
+    build_drivetrain_parameters(game, rec, word(game, frame.at(0x158u)), word(game, frame.at(0x15Cu)));
     self->f13E4 = static_cast<float>(rec->f112);
     self->f13E3 = rec->f11C;
     self->f146D = rec->f15A;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
     }
     self->f1470 = mul_zr926(static_cast<float>(rec->f11D), centi);
     self->f1474 = static_cast<float>(100 * rec->f11E);
-    func_0893C2C0(game, rec, self);
+    copy_bytes_with_defaults(game, rec, self);
 
     // Steering speed limits (km/h settings, 50 when zero).
     {
@@ -197,11 +197,11 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
 
     // The two tyre blocks: the rear one has its own data when the record says so.
     if (rec->f1E0 != 0u) {
-        func_08941D74(game, self, address_of(rec->f210), 0u);
-        func_08941D74(game, self, address_of(rec->f450), 1u);
+        unpack_tyre_parameters(game, self, address_of(rec->f210), 0u);
+        unpack_tyre_parameters(game, self, address_of(rec->f450), 1u);
     } else {
-        func_08941D74(game, self, address_of(rec->f210), 0u);
-        func_08941D74(game, self, address_of(rec->f210), 1u);
+        unpack_tyre_parameters(game, self, address_of(rec->f210), 0u);
+        unpack_tyre_parameters(game, self, address_of(rec->f210), 1u);
     }
 
     // Per axle, the curve points (stored last first) and their interpolation tables.
@@ -216,7 +216,7 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
             put_float(game, last_point - i * 4u, angle);
             put_float(game, last_point - i * 4u + 0x20u, ratio);
         }
-        func_08946734(game, address_of(self->f448[axle]), count, address_of(self->f460[axle].f0), address_of(self->f480[axle].f0));
+        check_three_conditions_and_clear(game, address_of(self->f448[axle]), count, address_of(self->f460[axle].f0), address_of(self->f480[axle].f0));
     }
 
     for (u32 axle = 0u; axle < 2u; ++axle) self->f4A0[axle] = float_of(0x4198C9EBu);
@@ -299,7 +299,7 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
     put8(game, frame.at(0x5Cu), rec->f1BD);
     put8(game, frame.at(0x5Du), rec->f1BE);
     put8(game, frame.at(0x5Eu), rec->f1BF);
-    func_0894F1C8(game, address_of(self->f1430), frame.at(0x50u), 0u);
+    unpack_byte_record(game, address_of(self->f1430), frame.at(0x50u), 0u);
 
     // Steering lock, raised to the record's minimum.
     {
@@ -318,23 +318,23 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
         self->f80 = float_of(0x40FB53D1u) / lock;  // 2.5 pi / lock
     }
     // The three suspension geometry curves.
-    func_0894161C(game, address_of(self->f84), address_of(self->f90), address_of(self->fA8), rec->f180, address_of(rec->f184), address_of(rec->f18A));
-    func_0894161C(game, address_of(self->fC0), address_of(self->fCC), address_of(self->fE4), rec->f182, address_of(rec->f19C.f0), address_of(rec->f19C.f6));
-    func_0894161C(game, address_of(self->fFC), address_of(self->f108), address_of(self->f120), rec->f181, address_of(rec->f190.f0), address_of(rec->f190.f6));
+    build_curve_from_byte_arrays(game, address_of(self->f84), address_of(self->f90), address_of(self->fA8), rec->f180, address_of(rec->f184), address_of(rec->f18A));
+    build_curve_from_byte_arrays(game, address_of(self->fC0), address_of(self->fCC), address_of(self->fE4), rec->f182, address_of(rec->f19C.f0), address_of(rec->f19C.f6));
+    build_curve_from_byte_arrays(game, address_of(self->fFC), address_of(self->f108), address_of(self->f120), rec->f181, address_of(rec->f190.f0), address_of(rec->f190.f6));
 
     // Ackermann: the angles of the inner and outer wheels, in units of pi / 4.
     {
         const float base = self->wheel_base;
         const float track = self->f28[0u];
-        const float inner = func_08B4A430(game, base, base - track);
+        const float inner = compute_arctangent2(game, base, base - track);
         self->f138[0u] = inner / float_of(0x3F490FDBu);
-        const float outer = func_08B4A430(game, base, add_zr926(base, track));
+        const float outer = compute_arctangent2(game, base, add_zr926(base, track));
         self->f138[1u] = outer / float_of(0x3F490FDBu);
     }
     // A fixed angle with its sine and cosine.
     if (rec->f29 != 0u) {
         const float angle = mul_zr926(static_cast<float>(rec->f29), float_of(0x3AE4C388u));
-        func_08B498AC(game, address_of(local_4), &local_0, angle);
+        compute_sine_cosine(game, address_of(local_4), &local_0, angle);
         self->f138C = angle;
         self->f1394 = local_4;
         self->f1390 = local_0;
@@ -353,7 +353,7 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
         self->f136C[axle] = camber;
         const float toe = mul_zr926(static_cast<float>(source->f90), float_of(0x3C8EFA35u));
         self->f1374[axle] = toe;
-        const float grip = func_089468C0(game, address_of(self->f448[axle]), camber);
+        const float grip = evaluate_curve_by_bisection(game, address_of(self->f448[axle]), camber);
         self->f137C[axle] = grip;
         self->f1384[axle] = mul_zr926(static_cast<float>(source->f98), centi);
     }
@@ -367,8 +367,8 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
         else if (limit_mode == 2u)
             limited = power_scale < 1.0f ? 1u : 0u;
     }
-    func_08941978(game, address_of(self->f360[0u]), address_of(rec->f58[0u]), limited, power_scale);
-    func_08941978(game, address_of(self->f360[1u]), address_of(rec->f58[1u]), limited, power_scale);
+    set_values_from_record_byte(game, address_of(self->f360[0u]), address_of(rec->f58[0u]), limited, power_scale);
+    set_values_from_record_byte(game, address_of(self->f360[1u]), address_of(rec->f58[1u]), limited, power_scale);
 
     // Per wheel position vectors, built in the frame.
     const u32 wheels = self->f149D;
@@ -415,7 +415,7 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
     float first_inertia = inertia;
     if (first_percent != 0u) first_inertia = mul_zr926(inertia, static_cast<float>(first_percent) / 100.0f);
     if (word(game, frame.at(0x154u)) != 0u && s32_at(game, frame.at(0x150u)) > 0)
-        first_inertia = func_089424EC(game, self, frame.at(0x10u), frame.at(0x20u), frame.at(0x40u), ratio, first_inertia);
+        first_inertia = compute_blended_moment_of_inertia(game, self, frame.at(0x10u), frame.at(0x20u), frame.at(0x40u), ratio, first_inertia);
     if (rec->f5 != 0u) first_inertia = add_zr926(first_inertia, ballast_inertia);
     self->f140 = first_inertia;
     self->f14C = 1.0f / first_inertia;
@@ -423,7 +423,7 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
     float second_inertia = inertia;
     if (second_percent != 0u) second_inertia = mul_zr926(inertia, static_cast<float>(second_percent) / 100.0f);
     if (word(game, frame.at(0x154u)) != 0u && s32_at(game, frame.at(0x150u)) >= 2)
-        second_inertia = func_089424EC(game, self, frame.at(0x20u), frame.at(0x30u), frame.at(0x40u), ratio, second_inertia);
+        second_inertia = compute_blended_moment_of_inertia(game, self, frame.at(0x20u), frame.at(0x30u), frame.at(0x40u), ratio, second_inertia);
     {
         const float front_arm = self->f10[0u];
         const float rear_arm = self->f10[1u];
@@ -435,7 +435,7 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
     float third_inertia = inertia;
     if (third_percent != 0u) third_inertia = mul_zr926(inertia, static_cast<float>(third_percent) / 100.0f);
     if (word(game, frame.at(0x154u)) != 0u && s32_at(game, frame.at(0x150u)) >= 3)
-        third_inertia = func_089424EC(game, self, frame.at(0x10u), frame.at(0x30u), frame.at(0x40u), ratio, third_inertia);
+        third_inertia = compute_blended_moment_of_inertia(game, self, frame.at(0x10u), frame.at(0x30u), frame.at(0x40u), ratio, third_inertia);
     {
         const float front_track = self->f28[0u];
         const float rear_track = self->f28[1u];
@@ -523,10 +523,10 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
         }
     }
 
-    func_089418AC(game);
-    func_0895EDA0(game, self, &local_8[0]);
-    func_089419D8(game, address_of(self->f360[0u]), address_of(rec->f58[0u]), rec->f8C, rec->f9E, option, local_8[0]);
-    func_089419D8(game, address_of(self->f360[1u]), address_of(rec->f58[1u]), rec->f8D, rec->f9E, option, local_8[1]);
+    load_byte_table_as_floats(game);
+    divide_value_pair(game, self, &local_8[0]);
+    unpack_axle_suspension_params(game, address_of(self->f360[0u]), address_of(rec->f58[0u]), rec->f8C, rec->f9E, option, local_8[0]);
+    unpack_axle_suspension_params(game, address_of(self->f360[1u]), address_of(rec->f58[1u]), rec->f8D, rec->f9E, option, local_8[1]);
 
     // Inverse effective masses for impulses at the two axles.
     {
@@ -541,11 +541,11 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
         self->f160[1u] = step / rear_sum;
         self->f168[0u] = step / front_arm;
     }
-    func_08942548(game, self, 0xFFFFFFFFu);
+    scale_tyre_values_by_curve(game, self, 0xFFFFFFFFu);
 
     // Per axle: the drive force available and the wheel lock-up terms.
     for (u32 axle = 0u; axle < 2u; ++axle) {
-        const Ptr<Object_089426C4_tyre> tyre = func_0894268C(game, self, 2u * axle, 0u);
+        const Ptr<Object_089426C4_tyre> tyre = get_slot_by_row_and_column(game, self, 2u * axle, 0u);
         u32 slip_setting = rec->f178[axle];
         const float friction = tyre->f8;
         const float friction_gain = tyre->f16C;
@@ -567,7 +567,7 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
             else
                 load = add_zr926(mul_zr926(self->f13D0[axle], 0.5f), self->f360[axle].f44);
             const float relative_load = load / self->f270.fB8[axle];
-            const float curve = func_089467AC(game, address_of(tyre->f224), relative_load);
+            const float curve = evaluate_curve_at(game, address_of(tyre->f224), relative_load);
             float product = mul_zr926(load, friction);
             product = mul_zr926(friction_gain, product);
             product = mul_zr926(grip, product);
@@ -652,7 +652,7 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
         self->f13B0 = doubled;
         self->f13AC = self->f68 / quadrupled;
     }
-    func_0894CA04(game, word(game, frame.at(0x15Cu)), frame.at(0x50u), word(game, frame.at(0x164u)));
+    build_power_torque_summary(game, word(game, frame.at(0x15Cu)), frame.at(0x50u), word(game, frame.at(0x164u)));
     self->f1358 = float_at(game, frame.at(0x50u));
     self->f135C = mul_zr926(float_at(game, frame.at(0x54u)), gravity);
     if (func_0895BBA4(game, word(game, frame.at(0x158u))) != 0u) {
@@ -670,15 +670,15 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
         float traction;
         const u32 driven = self->f270.f0;
         if (driven == 0u) {
-            const float cosine = func_08B499B8(game, self->f1398[1u]);
+            const float cosine = compute_sine(game, self->f1398[1u]);
             traction = mul_zr926(cosine, self->f137C[1u]);
         } else if (driven == 1u) {
-            const float cosine = func_08B499B8(game, self->f1398[0u]);
+            const float cosine = compute_sine(game, self->f1398[0u]);
             traction = mul_zr926(cosine, self->f137C[0u]);
         } else {
-            const float front_cosine = func_08B499B8(game, self->f1398[0u]);
+            const float front_cosine = compute_sine(game, self->f1398[0u]);
             const float front = mul_zr926(front_cosine, self->f137C[0u]);
-            const float rear_cosine = func_08B499B8(game, self->f1398[1u]);
+            const float rear_cosine = compute_sine(game, self->f1398[1u]);
             const float rear = mul_zr926(rear_cosine, self->f137C[1u]);
             traction = mul_zr926(add_zr926(front, rear), 0.5f);
         }
@@ -690,19 +690,19 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
                 const float metres_per_second = mul_zr926(static_cast<float>(speed), float_of(0x3E8E38E4u));
                 local_4 = 1.0f;
                 local_0 = mul_zr926(metres_per_second, float_at(game, gear_entry + 0x80u));
-                func_0895BBD8(game, word(game, frame.at(0x158u)), &local_0, &local_4);
+                scale_value_to_floor(game, word(game, frame.at(0x158u)), &local_0, &local_4);
                 const s32 revs = gt::trunc_word(
                     mul_zr926(local_0, 60.0f) / float_of(0x40C90FDBu));
                 const float throttle =
-                    func_0894BF60(game, word(game, frame.at(0x15Cu)), local_0);
-                const float engine_torque = func_0894BFF4(game, word(game, frame.at(0x15Cu)), throttle, local_0);
+                    evaluate_curve_at_input(game, word(game, frame.at(0x15Cu)), local_0);
+                const float engine_torque = apply_soft_limit_curve(game, word(game, frame.at(0x15Cu)), throttle, local_0);
                 float drive = mul_zr926(traction, mul_zr926(engine_torque, float_at(game, gear_entry + 0x80u)));
                 const float squared = mul_zr926(metres_per_second, metres_per_second);
                 if (func_0895BBA4(game, word(game, frame.at(0x158u))) != 0u)
                     drive = mul_zr926(drive, local_4);
                 const float front_load = add_zr926(mul_zr926(squared, self->f1404[0u]), self->f13CC);
                 const float total_load = add_zr926(mul_zr926(squared, self->f1404[1u]), front_load);
-                const float curve = func_089467AC(game, address_of(torque_curve->f0), metres_per_second);
+                const float curve = evaluate_curve_at(game, address_of(torque_curve->f0), metres_per_second);
                 const float rolling = mul_zr926(mul_zr926(curve, torque_curve->f148), total_load);
                 float resistance;
                 if (self->f52 == 8u) {
@@ -725,8 +725,8 @@ GT_FUNCTION(0x089426C4u, func_089426C4, Word, (Game &game, Ptr<CarRecord> self, 
         self->f1360 = float_of(0x42480001u);  // 50.000004
     }
     const u32 final_setting = rec->f122;
-    func_08957044(game, self, final_setting, float_at(game, frame.at(0x50u)));
-    self->f1368 = func_08948D04(game, self, frame.at(0x50u));
+    update_shift_light(game, self, final_setting, float_at(game, frame.at(0x50u)));
+    self->f1368 = compute_performance_score(game, self, frame.at(0x50u));
     return 0u;
 }
 

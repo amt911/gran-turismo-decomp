@@ -65,7 +65,7 @@ u32 copy_vector(Game &game, u32 out, u32 source) {
 } // namespace
 
 // (the end of the copy comes from the begin that the vector holds after the fill, read before the end is stored; written without copy_vector)
-GT_FUNCTION(0x08B2A9D0u, func_08B2A9D0, Word, (Game &game, Ptr<Object_08B2A9D0> out, Ptr<Object_08B2A9D0_1> source)) {
+GT_FUNCTION(0x08B2A9D0u, copy_bit_set, Word, (Game &game, Ptr<Object_08B2A9D0> out, Ptr<Object_08B2A9D0_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08C503AC_2, local_4, 4u);
     out->f0 = source->f0;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08B2A9D0u, func_08B2A9D0, Word, (Game &game, Ptr<Object_08B2A9D0> 
     return 1u;
 }
 
-GT_FUNCTION(0x08B2AEC4u, func_08B2AEC4, Word, (Game &game, Ptr<Object_08B2AEC4> out, Ptr<Object_08B2AEC4_1> source)) {
+GT_FUNCTION(0x08B2AEC4u, copy_vector_2, Word, (Game &game, Ptr<Object_08B2AEC4> out, Ptr<Object_08B2AEC4_1> source)) {
     return copy_vector(game, out, source);
 }
 

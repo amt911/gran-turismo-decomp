@@ -24,7 +24,7 @@ static u32 write_halfword(Game &game, u32 object, s32 value) {
 } // namespace
 
 // Writes the signed 16-bit `value` through the object's virtual slot 0x108, in the byte order its flag at +0x1C picks.
-GT_FUNCTION(0x08C37B00u, func_08C37B00, Word, (Game &game, Ptr<Object_08AB5510> object, u32 value)) {
+GT_FUNCTION(0x08C37B00u, write_int16, Word, (Game &game, Ptr<Object_08AB5510> object, u32 value)) {
     return write_halfword(game, object, static_cast<s16>(value));
 }
 

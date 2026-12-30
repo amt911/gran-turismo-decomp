@@ -17,9 +17,9 @@ namespace {
 // then destroys the members at +0x54, +0x44 and +0x34 and ends in func_08B28BE0.
 void destroy_node_owner(Game &game, u32 object) {
     GT_FRAME(0x20u);
-    func_08B19F60(game, object);
+    deactivate_and_release(game, object);
     for (;;) {
-        const u32 node = func_08B1F2B8(game, object + 0x2Cu);
+        const u32 node = pop_node_lock_free(game, object + 0x2Cu);
         if (node == 0u) break;
         func_08B1A174(game, node);
         release_block(game, word(game, node + 0x14u));

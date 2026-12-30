@@ -31,7 +31,7 @@ using namespace structured;
 
 // Resets a0's +0x10 to its +8 and, with a key a1, walks the list at a0 + 0x14 (sentinel a0 + 0x18, payload at node + 0x10):
 // the first payload whose first word 0x08B35FD8 compares equal to the key is stored at +0x10. Answers 1.
-GT_FUNCTION(0x08A506B8u, func_08A506B8, Void, (Game &game, Ptr<Object_08A50288> self, Ptr<u8> key)) {
+GT_FUNCTION(0x08A506B8u, select_entry_by_name, Void, (Game &game, Ptr<Object_08A50288> self, Ptr<u8> key)) {
     GT_FRAME(0x20u);
     self->f10 = self->f8;
     if (key != 0u && self->f28 != 0u) {
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A506B8u, func_08A506B8, Void, (Game &game, Ptr<Object_08A50288> 
 }
 
 // Shuts down the global object at word(0x08CF68E8): releases its +0x6C, closes ids 0x8002 and 2, then tail-calls 0x08B58874(0x6D).
-GT_FUNCTION(0x08A50CB0u, func_08A50CB0, Void, (Game &game)) {
+GT_FUNCTION(0x08A50CB0u, end_drawing, Void, (Game &game)) {
     const Ptr<Object_08A50CB0_global> global = g_08CF68E8;
     GT_FRAME(0x10u);
     const u32 resource = global->f6C;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A50CB0u, func_08A50CB0, Void, (Game &game)) {
 }
 
 // Answers 0xFFFF, or with priority a1 0xFFFF tail-calls 0x08B28DCC (phase a0 = 1) or 0x08B28DC4 (phase 0) on 0x08CF6D34.
-GT_FUNCTION(0x08A50F70u, func_08A50F70, Word, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08A50F70u, create_or_delete_mutex, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
         if (priority == 0xFFFFu) return LightMutex_create(game, &g_08CF6D34);
         return 0xFFFFu;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A50F70u, func_08A50F70, Word, (Game &game, u32 phase, u32 priori
 // (width, height, bounds at +8..+0xB and the box at +0x14), allocates the strip (+0xC), its row table (+0x10) and flags
 // (+0x28) and starts the worker (0x08B2E7DC) stored at +0x2C. v0 is the last call's (the failed allocation's or the
 // start call's).
-GT_FUNCTION(0x08A511E0u, func_08A511E0, Void, (Game &game, Ptr<Object_08A50EC0> self, u32 source)) {
+GT_FUNCTION(0x08A511E0u, open_font_and_start_worker, Void, (Game &game, Ptr<Object_08A50EC0> self, u32 source)) {
     constexpr u32 kLock = &g_08CF6D34;
     constexpr u32 kName = text_08CAF38C;
     constexpr u32 kWorkerEntry = 0x08A5176Cu;
@@ -190,9 +190,9 @@ GT_FUNCTION(0x08A511E0u, func_08A511E0, Void, (Game &game, Ptr<Object_08A50EC0> 
     put(game, frame.at(0x0Cu), kWorkerEntry);
     put(game, frame.at(0x10u), self);
     put(game, frame.at(0x04u), 0u);
-    const u32 priority_class = func_08B2E314(game, 1u, 0u);
+    const u32 priority_class = get_ranged_priority(game, 1u, 0u);
     const u32 priority = func_08B2E134(game, priority_class);
-    const Ptr<Object_08B1BA0C> worker = func_08B2E7DC(game, frame.at(0x0Cu), frame.at(0x04u), priority);
+    const Ptr<Object_08B1BA0C> worker = create_thread_record(game, frame.at(0x0Cu), frame.at(0x04u), priority);
     self->f2C = worker;
     func_08B2E214(game, address_of(worker->f0));
 }
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08A511E0u, func_08A511E0, Void, (Game &game, Ptr<Object_08A50EC0> 
 // Pumps the strip's ring (a0): under the heap lock it walks from word(a0 + 0x24) down to the next entry, and for each
 // pending entry calls platform::font_get_char_info on the handle then platform::font_get_char_glyph_image_clip on the row descriptor, marking it done and stepping the
 // cursor back; after the walk it unlocks, calls 0x08B28C44(a0 + 0x30) and repeats until byte +0x5C is set. Answers that byte.
-GT_FUNCTION(0x08A5159Cu, func_08A5159C, Word, (Game &game, Ptr<Object_08A5159C> self)) {
+GT_FUNCTION(0x08A5159Cu, run_glyph_render_loop, Word, (Game &game, Ptr<Object_08A5159C> self)) {
     constexpr u32 kLock = &g_08CF6D34;
     Frame frame(game, 0x80u);
     put8(game, self + 0x5Cu, 0u);
@@ -250,14 +250,14 @@ GT_FUNCTION(0x08A5159Cu, func_08A5159C, Word, (Game &game, Ptr<Object_08A5159C> 
             current = current != 0u ? current - 1u : u32(self->f1C) - 1u;
         }
         gt_libc_page_heap_heap_unlock(game, kLock);
-        func_08B28C44(game, address_of(self->f30));
+        wait_for_signal_locked(game, address_of(self->f30));
         done = u8_at(game, self + 0x5Cu);
     } while (done == 0u);
     return done;
 }
 
 // Rounds offset (a1) up to the alignment the object (a0) reports through its virtual +0x124.
-GT_FUNCTION(0x08A527E8u, func_08A527E8, Word, (Game &game, u32 self, u32 offset)) {
+GT_FUNCTION(0x08A527E8u, round_up_to_alignment, Word, (Game &game, u32 self, u32 offset)) {
     GT_FRAME(0x10u);
     const u32 align = call_virtual(game, self, 0x124u, {self}).v0;
     const u32 mask = align - 1u;
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08A527E8u, func_08A527E8, Word, (Game &game, u32 self, u32 offset)
 
 // Compares the 4 bytes at a0 + 0x38 with the text a2 through 0x08C1D1AC(a0 + 0x38, a2): answers 1 when the 4 bytes at
 // a0 + 0x3C differ from its result.
-GT_FUNCTION(0x08A5356Cu, func_08A5356C, Word, (Game &game, Ptr<stStructure> self, u32, u32 other)) {
+GT_FUNCTION(0x08A5356Cu, stStructure_has_member, Word, (Game &game, Ptr<stStructure> self, u32, u32 other)) {
     GT_FRAME(0x10u);
     const u32 result = func_08C1D1AC(game, address_of(self->f38), other);
     return (self + 0x3Cu) ^ result ? 1u : 0u;
@@ -294,9 +294,9 @@ GT_FUNCTION(0x08A53D4Cu, stStructure_register_members, Word, (Game &game, Ptr<Ob
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, &g_08CF6F14, 0x08A54FA4u);
-    func_08B8A004(game, object, table_08CF6F24, 0x08A53C58u);
-    func_08B87108(game, object, text_08CAF5AC, 0x08A53814u);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A54FA4u);
+    register_value_member_with_pair(game, object, table_08CF6F24, 0x08A53C58u);
+    register_native_method(game, object, text_08CAF5AC, 0x08A53814u);
     put(game, frame.at(0x10u), method_08C8E9C0[0u]);
     put(game, frame.at(0x14u), g_08C8E9C4);
     local_8[0] = method_08C8E9B8[0u];
@@ -308,7 +308,7 @@ GT_FUNCTION(0x08A53D4Cu, stStructure_register_members, Word, (Game &game, Ptr<Ob
 // gives the key word(object + 0x10) + word(a1 + 0x1C), or + word(word(a1 + 0x18) + 0xC) when that is zero; 0x08A57B54
 // builds the entry on the frame, 0x08A56974 takes it and 0x08A5B9EC destroys it. After the walk v0 is the sentinel
 // the last 0x08B5F16C answered (the end pointer); an empty list returns with v0 untouched.
-GT_FUNCTION(0x08A54718u, func_08A54718, Void, (Game &game, Ptr<stStructure> self, Ptr<Object_08A54718_1> holder)) {
+GT_FUNCTION(0x08A54718u, stStructure_process_member_records, Void, (Game &game, Ptr<stStructure> self, Ptr<Object_08A54718_1> holder)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08B5F174> end = self + 0x3Cu;

@@ -24,7 +24,7 @@ u32 ins(u32 base, u32 value, unsigned pos, unsigned size) {
 // and 0x20 the per-step scalars with the 100000.0 fallback for a zero byte, 0x80..0x1000 single values, 0x2000 a 4-bit
 // field, 0x4000 the four floats at 0xCD0). The 0x1B8 value is scaled by 0x16E8 on every call and the 0x590 slots by
 // 0x16E4 * pi/180 when that is not zero; v0 = the 0x4000 bit at the end.
-GT_FUNCTION(0x08882558u, func_08882558, Void, (Game &game, Ptr<Object_088819D0> object)) {
+GT_FUNCTION(0x08882558u, apply_staged_values, Void, (Game &game, Ptr<Object_088819D0> object)) {
     const Ptr<Object_08882558_flags_address> flags_address = address_of(object->f16E0);
     const u32 flags = flags_address->f0;
 

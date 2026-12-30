@@ -21,7 +21,7 @@ s32 trunc_w_s(float value) {
 } // namespace
 
 // Runs a track's events until its time runs out: reads each delta, dispatches the event and advances the clock.
-GT_FUNCTION(0x08AE5FF8u, func_08AE5FF8, Word, (Game &game, u32 player, Ptr<Object_08AE3678> track, s32 step, u32 fourth, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
+GT_FUNCTION(0x08AE5FF8u, process_track_events, Word, (Game &game, u32 player, Ptr<Object_08AE3678> track, s32 step, u32 fourth, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     const auto read_delta = [&]() {
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08AE5FF8u, func_08AE5FF8, Word, (Game &game, u32 player, Ptr<Objec
         if (static_cast<s32>(track->f4C) > 0) break;
         if (static_cast<s32>(call_pointer(game, track->f38, {track}).v0) <= 0) break;
         if (events >= 0x4000) break;
-        if ((result = func_08AE5D60(game, player, track, 1u)) == 0u) return result;
+        if ((result = process_next_stream_event(game, player, track, 1u)) == 0u) return result;
         if (track->f55 == 0u) {
             const s32 delta = read_delta();
             if (delta > 0) add_delta(delta);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08AE5FF8u, func_08AE5FF8, Word, (Game &game, u32 player, Ptr<Objec
             track->f55 = 1u;
             return 1u;
         }
-        func_08AD83B8(game, g_08CDFB40->f0, text_08C9145C, 0x9D4u, text_08C916D8);
+        log_formatted_message(game, g_08CDFB40->f0, text_08C9145C, 0x9D4u, text_08C916D8);
         low_word_before(game, 1u);
         track->f55 = 1u;
         return 1u;

@@ -201,11 +201,11 @@ GT_FUNCTION(0x089AF1CCu, MRenderContext_flushEvent, Word, (Game &game, u32, u32 
     return build_then_call(game, object_holder, argument_count, argument_holder, 0x0897876Cu);
 }
 
-GT_FUNCTION(0x08C3F648u, func_08C3F648, Void, (Game &game, Ptr<Object_08C3F648> self, u32 position, Ptr<Object_08C3F648_2> value)) {
+GT_FUNCTION(0x08C3F648u, insert_word_element, Void, (Game &game, Ptr<Object_08C3F648> self, u32 position, Ptr<Object_08C3F648_2> value)) {
     insert_element(game, self, position, value, {4u, 0x3FFFFFFFu, text_08CB4AAC, 0x08C3F618u, 0x08C3F588u});
 }
 
-GT_FUNCTION(0x08C47EA4u, func_08C47EA4, Void, (Game &game, Ptr<Object_089AFA10_2> vector, Ptr<Object_08C47EA4_1> position, Ptr<Object_08C47EA4_2> value_pointer)) {
+GT_FUNCTION(0x08C47EA4u, insert_halfword, Void, (Game &game, Ptr<Object_089AFA10_2> vector, Ptr<Object_08C47EA4_1> position, Ptr<Object_08C47EA4_2> value_pointer)) {
     vector_insert(game, vector, position, value_pointer, 2u, 0x08C46FA4u, 0x08C46F94u);
 }
 

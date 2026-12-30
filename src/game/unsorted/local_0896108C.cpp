@@ -30,7 +30,7 @@ u32 copy_element(Runtime &rt, u32 destination, u32 source) {
 
 } // namespace
 
-GT_FUNCTION(0x0896108Cu, func_0896108C, Word, (Game &game, Ptr<Object_0896108C> self, Ptr<Object_0896108C_1> source)) {
+GT_FUNCTION(0x0896108Cu, insert_sorted_by_float, Word, (Game &game, Ptr<Object_0896108C> self, Ptr<Object_0896108C_1> source)) {
     const s32 count = static_cast<s32>(self->f8);
     const Ptr<Object_088A7F1C_holder> begin = self->f0;
 

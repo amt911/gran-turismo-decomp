@@ -56,10 +56,10 @@ GT_FUNCTION(0x08A6FBD0u, adhoc_init_26B010_downcase, Word, (Game &game, u32 targ
     GT_FRAME(0x20u);
     GT_LOCAL(u32, source, 0u);
     GT_LOCAL(u32, built, 4u);
-    func_08A6C410(game, &source, source_object);
+    convert_to_string(game, &source, source_object);
     const u32 value = source;
     if (value == 0u) gt_core_null_object_check(game);
-    func_08A6FA6C(game, address_of(built), value);
+    convert_to_lower_case(game, address_of(built), value);
     if (target != address_of(built)) gt_core_holder_reset(game, target, built);
     gt_core_holder_destroy(game, &built);
     return gt_core_holder_destroy(game, &source);
@@ -87,14 +87,14 @@ GT_FUNCTION(0x08A719A0u, hStreamReader_fill_class, Word, (Game &game)) {
 
 // (reader): reads a UTF-8 style variable-length number with 0x08C24C50: the leading 1 bits of the first byte say how many
 // bytes follow, each adds 8 bits, and the mask keeps the value bits.
-GT_FUNCTION(0x08A71C1Cu, func_08A71C1C, Word, (Game &game, Ptr<Object_08A71B00> reader)) {
+GT_FUNCTION(0x08A71C1Cu, read_variable_length_number, Word, (Game &game, Ptr<Object_08A71B00> reader)) {
     GT_FRAME(0x20u);
     u32 mask = 0x7Fu;
-    u32 value = func_08C24C50(game, reader);
+    u32 value = get_queried_first_byte(game, reader);
     if ((value & 0x80u) != 0u) {
         u32 lead = value;
         do {
-            const u32 next = func_08C24C50(game, reader);
+            const u32 next = get_queried_first_byte(game, reader);
             lead <<= 1;
             value = (value << 8) | next;
             mask = ((mask >> 1) << 8) | 0xFFu;

@@ -33,7 +33,7 @@ GT_FUNCTION(0x0897B6E4u, func_0897B6E4, Word, (Game &game, Ptr<Object_089771F4> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, ref, 0u);
     Holder_copy(game, &ref, &g_08CF6ED8);
-    while (func_0897B5C0(game, self, pointer_cast<Object_0897B5C0_1>(&ref)) != 0u) {
+    while (pop_and_merge_entries(game, self, pointer_cast<Object_0897B5C0_1>(&ref)) != 0u) {
         const Ptr<Object_0897B6E4_node> node = ref;
         if (node == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0897B6E4_table> table = node->f0;
@@ -41,8 +41,8 @@ GT_FUNCTION(0x0897B6E4u, func_0897B6E4, Word, (Game &game, Ptr<Object_089771F4> 
         if (!last_bit_set(game, self->f48.f2C.f8.f0, static_cast<s32>(self->f48.f2C.f8.f4))) break;
     }
     const Ptr<Object_08809BB0_1> owner = func_08977260(game, pointer_cast<Object_08977260>(self));
-    func_089ABF68(game, owner);
-    func_089A9570(game, owner);
+    clear_idle_transition_object(game, owner);
+    clear_list_locked(game, owner);
     self->f1B5 = 0u;
     return gt_core_holder_destroy(game, &ref);
 }

@@ -30,7 +30,7 @@ void expose_registers(Game &game, std::initializer_list<std::pair<unsigned, u32>
 // the entry count; obj+0xC = the table (+0 next, +4 count, +8.. entry pointers), obj+0 = the lowest key. The rebuild merges
 // two freshly allocated tables (0x08B35DA0) with the comparator chosen from the flags (0x08B773C0 / 0x08B760A8 /
 // 0x08B76080), then the search is a binary search over the entries (start at +8, size at +0xC). Returns the entry found, or 0.
-GT_FUNCTION(0x08B76AC0u, func_08B76AC0, Word, (Game &game, Ptr<Object_08B76150> object, u32 key)) {
+GT_FUNCTION(0x08B76AC0u, find_frame_record_in_object, Word, (Game &game, Ptr<Object_08B76150> object, u32 key)) {
     GT_FRAME(0x80u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -47,11 +47,11 @@ GT_FUNCTION(0x08B76AC0u, func_08B76AC0, Word, (Game &game, Ptr<Object_08B76150> 
                     do {
                         const u32 mid = (low + high) >> 1;
                         const Ptr<Object_08B7634C_1> entry = table->f8[mid];
-                        const u32 packed = func_08B75F68(game, entry + 4u - entry->f0[1u]);
+                        const u32 packed = get_augmentation_encoding(game, entry + 4u - entry->f0[1u]);
                         const u32 kind = packed & 0xFFu;
                         const u32 info = func_08B75EDC(game, kind, object);
-                        const Ptr<u8> start_at = func_08B75DA0(game, kind, info, entry + 8u, address_of(local_4));
-                        func_08B75DA0(game, kind & 0xFu, 0u, start_at, address_of(local_0));
+                        const Ptr<u8> start_at = read_encoded_value_3(game, kind, info, entry + 8u, address_of(local_4));
+                        read_encoded_value_3(game, kind & 0xFu, 0u, start_at, address_of(local_0));
                         const u32 start = local_4;
                         const u32 key_now = word(game, frame.at(0x30u));
                         if (key_now < start) {
@@ -73,8 +73,8 @@ GT_FUNCTION(0x08B76AC0u, func_08B76AC0, Word, (Game &game, Ptr<Object_08B76150> 
                     do {
                         const u32 mid = (low + high) >> 1;
                         const Ptr<Object_08B7634C_1> entry = table->f8[mid];
-                        const Ptr<u8> start_at = func_08B75DA0(game, kind, info, entry + 8u, address_of(local_0));
-                        func_08B75DA0(game, kind & 0xFu, 0u, start_at, address_of(local_4));
+                        const Ptr<u8> start_at = read_encoded_value_3(game, kind, info, entry + 8u, address_of(local_0));
+                        read_encoded_value_3(game, kind & 0xFu, 0u, start_at, address_of(local_4));
                         const u32 start = local_0;
                         const u32 key_now = word(game, frame.at(0x30u));
                         if (key_now < start) {
@@ -106,11 +106,11 @@ GT_FUNCTION(0x08B76AC0u, func_08B76AC0, Word, (Game &game, Ptr<Object_08B76150> 
             }
         } else if (flags & 2u) {
             for (u32 list = object->fC; word(game, list) != 0u; list += 4u) {
-                found = func_08B764AC(game, object, word(game, list), word(game, frame.at(0x30u)));
+                found = find_covering_node(game, object, word(game, list), word(game, frame.at(0x30u)));
                 if (found != 0u) break;
             }
         } else {
-            found = func_08B764AC(game, object, object->fC, word(game, frame.at(0x30u)));
+            found = find_covering_node(game, object, object->fC, word(game, frame.at(0x30u)));
         }
         return found;
     };
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08B76AC0u, func_08B76AC0, Word, (Game &game, Ptr<Object_08B76150> 
             u32 list = object->fC;
             if (word(game, list) != 0u) {
                 for (;;) {
-                    const u32 counted = func_08B7634C(game, object, word(game, list));
+                    const u32 counted = count_values_in_nodes_2(game, object, word(game, list));
                     list += 4u;
                     const u32 sum = word(game, frame.at(0x2Cu)) + counted;
                     const u32 next_word = word(game, list);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08B76AC0u, func_08B76AC0, Word, (Game &game, Ptr<Object_08B76150> 
             if (total != (stored >> 11)) object->f10 = stored & 0x7FFu;
             if (total == 0u) return final_lookup();
         } else {
-            const u32 total = func_08B7634C(game, object, object->fC);
+            const u32 total = count_values_in_nodes_2(game, object, object->fC);
             put(game, frame.at(0x2Cu), total);
             object->f10 = (object->f10 & 0x7FFu) | (total << 11);
             const u32 stored = object->f10;
@@ -167,12 +167,12 @@ GT_FUNCTION(0x08B76AC0u, func_08B76AC0, Word, (Game &game, Ptr<Object_08B76150> 
             list_start = object->fC;
             u32 list = list_start;
             while (word(game, list) != 0u) {
-                func_08B76638(game, object, frame.at(8u), word(game, list));
+                collect_frame_records(game, object, frame.at(8u), word(game, list));
                 list += 4u;
             }
             list_end = list;
         } else {
-            func_08B76638(game, object, frame.at(8u), object->fC);
+            collect_frame_records(game, object, frame.at(8u), object->fC);
         }
         const Ptr<Object_08B76AC0_chain> chain = word(game, frame.at(8u));
         put(game, frame.at(0x28u), chain);
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08B76AC0u, func_08B76AC0, Word, (Game &game, Ptr<Object_08B76150> 
         const Ptr<Object_08B76AC0_merged_initial> merged_initial = word(game, frame.at(0xCu));
         put(game, frame.at(0x24u), merged_initial);
         if (merged_initial == 0u) {
-            func_08B76274(game, object, word(game, frame.at(0x1Cu)), pointer_cast<Object_08B76274_2>(chain));
+            heap_sort_entries(game, object, word(game, frame.at(0x1Cu)), pointer_cast<Object_08B76274_2>(chain));
         } else {
             u32 kept = 0u;
             u32 moved = 0u;
@@ -265,7 +265,7 @@ GT_FUNCTION(0x08B76AC0u, func_08B76AC0, Word, (Game &game, Ptr<Object_08B76150> 
                     call_address(game, 0x08B77B04u, {word(game, frame.at(0x24u)), word(game, frame.at(0x2Cu)), 0u, 0u, kept, moved});
                     return call_address(game, 0x08B7721Cu, {}).v0;
                 }
-                func_08B76274(game, object, word(game, frame.at(0x1Cu)), pointer_cast<Object_08B76274_2>(merged_new));
+                heap_sort_entries(game, object, word(game, frame.at(0x1Cu)), pointer_cast<Object_08B76274_2>(merged_new));
                 const Ptr<Object_08B76AC0_merged_second> merged_second = word(game, frame.at(0xCu));
                 const u32 merged_count = merged_second->f4;
                 if (merged_count != 0u) {
@@ -335,7 +335,7 @@ GT_FUNCTION(0x08B76AC0u, func_08B76AC0, Word, (Game &game, Ptr<Object_08B76150> 
                     call_address(game, 0x08B77B04u, {word(game, frame.at(0x24u)), word(game, frame.at(0x2Cu)), 0u, 0u, kept, moved});
                     return call_address(game, 0x08B7721Cu, {}).v0;
                 }
-                func_08B76274(game, object, word(game, frame.at(0x1Cu)), pointer_cast<Object_08B76274_2>(merged_initial));
+                heap_sort_entries(game, object, word(game, frame.at(0x1Cu)), pointer_cast<Object_08B76274_2>(merged_initial));
                 const Ptr<Object_08B76AC0_merged_second_v2> merged_second = word(game, frame.at(0xCu));
                 const u32 merged_count = merged_second->f4;
                 if (merged_count != 0u) {

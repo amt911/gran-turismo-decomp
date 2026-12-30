@@ -21,7 +21,7 @@ void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 bytes) {
 
 } // namespace
 
-GT_FUNCTION(0x088D2098u, func_088D2098, Void, (Game &game, Ptr<u8> destination, Ptr<Object_088D2098_1> source)) {
+GT_FUNCTION(0x088D2098u, unpack_record, Void, (Game &game, Ptr<u8> destination, Ptr<Object_088D2098_1> source)) {
     *destination = source->f0;
     copy_bytes(game, destination + 4u, source + 1u, 4u);
     copy_bytes(game, destination + 8u, source + 5u, 4u);

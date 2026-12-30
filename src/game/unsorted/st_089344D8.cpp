@@ -22,7 +22,7 @@ using namespace st_089344D8;
 
 // (source, dest): copies the byte at source+0x110 to dest+0x140C, or when zero the halfword at dest+0x2A6 / 100; the byte at
 // source+0x111 to dest+0x140D, or when zero (halfword at dest+0x23C + 900) / 100.
-GT_FUNCTION(0x0893C2C0u, func_0893C2C0, Void, (Game &game, Ptr<Object_0893C2C0> source, Ptr<CarRecord> dest)) {
+GT_FUNCTION(0x0893C2C0u, copy_bytes_with_defaults, Void, (Game &game, Ptr<Object_0893C2C0> source, Ptr<CarRecord> dest)) {
     const u32 flag = source->f110;
     if (flag != 0u) {
         dest->f140C = flag;

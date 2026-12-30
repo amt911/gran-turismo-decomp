@@ -69,7 +69,7 @@ GT_FUNCTION(0x089FC670u, mFBox_new_object, Word, (Game &game, u32 self)) {
     return allocate_construct_register(game, self, 0x120u, 0x089FB954u, 0x08A0D868u);
 }
 
-// 0x089FE4A8 (this = a0, argument = a1): base constructor func_08A0D658(this, argument), vtable words 0x08CC84E0 at +0
+// 0x089FE4A8 (this = a0, argument = a1): base constructor mBox_construct_2(this, argument), vtable words 0x08CC84E0 at +0
 // and 0x08CC8738 at +0x38, then a tail call to func_08A17B10(this + 0x120, argument).
 // 0x08A02B48 (size 0x120): mComposite_construct, then Holder_copy_7(this, &block).
 GT_FUNCTION(0x08A02B48u, mComposite_new_object_2, Word, (Game &game, u32 self)) {
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A0EDFCu, mAdjustment_new_object, Word, (Game &game, u32 self)) {
     return allocate_construct_register(game, self, 0x20u, 0x08A0E8D0u, 0x08A76AB4u);
 }
 
-// 0x08A13E20 (size 0x7C0): func_08A12C54, then func_089C15F4(this, &block).
+// 0x08A13E20 (size 0x7C0): Class_08CD0418_construct, then func_089C15F4(this, &block).
 // 0x08A1C060 (size 0x1C): mVoucher_construct, then Holder_copy(this, &block).
 GT_FUNCTION(0x08A1C060u, mVoucher_new_object_2, Word, (Game &game, u32 self)) {
     return allocate_construct_register(game, self, 0x1Cu, 0x08A1BF20u, 0x08A76AB4u);

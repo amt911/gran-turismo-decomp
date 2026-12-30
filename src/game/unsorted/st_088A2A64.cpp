@@ -59,7 +59,7 @@ using namespace structured;
 using namespace st_088A2A64;
 
 // Under the lock at self->4 + 4, copies the 0x34 bytes at `source` into self + 0x44 and sets the flag byte at self + 0x78.
-GT_FUNCTION(0x088A2A64u, func_088A2A64, Word, (Game &game, Ptr<Object_088A0EB4> self, Ptr<Object_088A2A64_1> source)) {
+GT_FUNCTION(0x088A2A64u, set_alternate_block, Word, (Game &game, Ptr<Object_088A0EB4> self, Ptr<Object_088A2A64_1> source)) {
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, self->f4 + 4u);
@@ -76,17 +76,17 @@ GT_FUNCTION(0x088A2A64u, func_088A2A64, Word, (Game &game, Ptr<Object_088A0EB4> 
 }
 
 // -1.0, or when the member at self + 0x18 is set, what 0x08945EF8 gives for it (and argument 1) divided by 1000.
-GT_FUNCTION(0x088A3B24u, func_088A3B24, Float, (Game &game, Ptr<Object_088A3654> self, u32 query)) {
+GT_FUNCTION(0x088A3B24u, Class_08CC29A8_get_scaled_value_or_difference, Float, (Game &game, Ptr<Object_088A3654> self, u32 query)) {
     GT_FRAME(0x10u);
     const Ptr<Car> member = self->f18;
     if (member == 0u) return -1.0f;
-    const float value = func_08945EF8(game, member, query);
+    const float value = get_value_or_difference(game, member, query);
     return value / 1000.0f;
 }
 
 // Converts the table at (*holder)->0x4C8 + 0x1C30 (a count, then per-entry data) into floats at `out`: a header of 2 * count,
 // then 16 bytes per entry: two values over 100 and two halfwords over the largest halfword of the list at +0x1A (at least 1).
-GT_FUNCTION(0x088A5B3Cu, func_088A5B3C, Void, (Game &game, Ptr<Object_088A5B3C> converted, u32 out)) {
+GT_FUNCTION(0x088A5B3Cu, build_gear_ratio_data, Void, (Game &game, Ptr<Object_088A5B3C> converted, u32 out)) {
     const Ptr<Object_088A5B3C_table> table = address_of(converted->f0->f4C8->f1C30);
     const s32 count = table->f0;
     float largest = 1.0f;
@@ -111,15 +111,15 @@ GT_FUNCTION(0x088A5B3Cu, func_088A5B3C, Void, (Game &game, Ptr<Object_088A5B3C> 
 }
 
 // Writes the car parameter `*self` into `writer`: a list of 9 entries, one per slot (ids 100..108), then 0x088A5748 on it.
-GT_FUNCTION(0x088A5E5Cu, func_088A5E5C, Void, (Game &game, Ptr<Object_0881AFA0_1> self, Ptr<Object_088A3710_1> writer)) {
+GT_FUNCTION(0x088A5E5Cu, write_parameter_slot_entries, Void, (Game &game, Ptr<Object_0881AFA0_1> self, Ptr<Object_088A3710_1> writer)) {
     u32 parameter;
     {
         GT_FRAME(0x20u);
-        func_088A5D50(game, self->f0[0u].f0);
-        func_0892BF7C(game, writer, 9u);
+        create_level_record_data(game, self->f0[0u].f0);
+        allocate_counted_buffers(game, writer, 9u);
         for (u32 slot = 0u; slot != 9u; ++slot) {
             const Ptr<Object_0892C4B8_1> record = word(game, self->f0[0u].f0 + 0x4C0u);
-            func_0892C4B8(game, writer, record, slot, slot + 100u);
+            load_converted_table_entries(game, writer, record, slot, slot + 100u);
         }
         parameter = self->f0[0u].f0;
     }
@@ -127,7 +127,7 @@ GT_FUNCTION(0x088A5E5Cu, func_088A5E5C, Void, (Game &game, Ptr<Object_0881AFA0_1
 }
 
 // True when the two objects have the same 64-bit car code.
-GT_FUNCTION(0x088A5F00u, func_088A5F00, Word, (Game &game, Ptr<Object_0881AFA0_1> handle, u32 other)) {
+GT_FUNCTION(0x088A5F00u, has_same_car_code, Word, (Game &game, Ptr<Object_0881AFA0_1> handle, u32 other)) {
     GT_FRAME(0x10u);
     const u64 first = CarParameter_car_code(game, handle);
     const u64 second = CarParameter_car_code(game, other);
@@ -136,7 +136,7 @@ GT_FUNCTION(0x088A5F00u, func_088A5F00, Word, (Game &game, Ptr<Object_0881AFA0_1
 
 // Checks the saved data `buffer` (size must be 0x184: version 0x65, then 0x180 bytes) against the car parameter `*holder`:
 // true when both versions are 0x65 and 0x08932558 gives the same pair for the loaded copy and for the selected block.
-GT_FUNCTION(0x088A6ABCu, func_088A6ABC, Word, (Game &game, Ptr<Object_088A6ABC> holder, Ptr<u32> buffer, u32 size)) {
+GT_FUNCTION(0x088A6ABCu, is_saved_data_applicable, Word, (Game &game, Ptr<Object_088A6ABC> holder, Ptr<u32> buffer, u32 size)) {
     GT_FRAME(0x1A0u);
     if (size != 0x184u) {
         return 0u;
@@ -165,7 +165,7 @@ GT_FUNCTION(0x088A6ABCu, func_088A6ABC, Word, (Game &game, Ptr<Object_088A6ABC> 
 
 // Refreshes the cached figures of the car parameter `*self`: power * 10 at +0x4BA, PP * 10000 at +0x4BC and, at +0x4BE,
 // the word 0x08930EBC leaves beside the power (0xFFFF when it answers 0); all with the bytes swapped.
-GT_FUNCTION(0x088A6FB4u, func_088A6FB4, Void, (Game &game, Ptr<Object_088A61A4> self)) {
+GT_FUNCTION(0x088A6FB4u, refresh_cached_performance_figures, Void, (Game &game, Ptr<Object_088A61A4> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0883B6D4_2, half, 0u);
     GT_LOCAL(Object_0883B6D4_3, power, 4u);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x088A6FB4u, func_088A6FB4, Void, (Game &game, Ptr<Object_088A61A4> 
     const s32 scaled_pp = gt::trunc_word(pp * 10000.0f);
     self->f0->f4BC = swap_bytes_in_halves_319(static_cast<u32>(scaled_pp) & 0xFFFFu);
     CarParameter_end_info(game, self);
-    const u32 answer = func_08930EBC(game, static_cast<u32>(code), static_cast<u32>(code >> 32), &half, &power);
+    const u32 answer = get_car_record_byte_pair(game, static_cast<u32>(code), static_cast<u32>(code >> 32), &half, &power);
     if (answer == 0u) {
         const Ptr<Object_088A61A4_base> target = self->f0;
         target->f4BE = 0xFFFFu;
@@ -202,7 +202,7 @@ GT_FUNCTION(0x088A73E4u, func_088A73E4, Void, (Game &game, Ptr<Object_088A5450> 
 
 // Makes a new 0x4D8-byte car parameter (`kind` != 0 picks the other allocator and vtable 0x08CC2BE8), stores it in out[0]
 // and a static object, built on first use, in out[1]; then clears it.
-GT_FUNCTION(0x088A79ACu, func_088A79AC, Void, (Game &game, Ptr<Object_0881AFA0_1> out, u32 kind_word)) {
+GT_FUNCTION(0x088A79ACu, create_car_parameter, Void, (Game &game, Ptr<Object_0881AFA0_1> out, u32 kind_word)) {
     constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D75F28);
     constexpr Ptr<Object_08BAE120> shared = pointer_cast<Object_08BAE120>(&g_08D75F30);
     const u32 kind = kind_word & 0xFFu;

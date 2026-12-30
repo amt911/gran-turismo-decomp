@@ -61,13 +61,13 @@ GT_FUNCTION(0x08AB20D8u, func_08AB20D8, Word, (Game &game, u32 self, u32 holder,
 }
 
 // Gives `holder` a new integer object: unsigned byte field OR value of the boxed object at `box_pointer`.
-GT_FUNCTION(0x08AB2590u, func_08AB2590, Word, (Game &game, u32 self, u32 holder, u32, u32 box_pointer)) {
+GT_FUNCTION(0x08AB2590u, bitwise_or_byte_value, Word, (Game &game, u32 self, u32 holder, u32, u32 box_pointer)) {
     const auto apply = [](u32 field, u32 value) { return field | value; };
     return boxed_operator(game, self, holder, box_pointer, false, 0x4Cu, apply, adhoc_new_integer_object);
 }
 
 // Gives `holder` a new integer object: unsigned byte field shifted left by the value of the boxed object at `box_pointer`.
-GT_FUNCTION(0x08AB2690u, func_08AB2690, Word, (Game &game, u32 self, u32 holder, u32, u32 box_pointer)) {
+GT_FUNCTION(0x08AB2690u, shift_left_byte_value, Word, (Game &game, u32 self, u32 holder, u32, u32 box_pointer)) {
     const auto apply = [](u32 field, u32 value) { return field << (value & 31u); };
     return boxed_operator(game, self, holder, box_pointer, false, 0x4Cu, apply, adhoc_new_integer_object);
 }

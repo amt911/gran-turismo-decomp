@@ -18,10 +18,10 @@ namespace gt::game {
 using namespace structured;
 
 // a0 = object. Calls 0x0894A520(object) and stores (f(+0x6DC) * f(+0x6F8) * 4.0) / f0 at +0x6C0 of word(object + 8).
-GT_FUNCTION(0x0894A5BCu, func_0894A5BC, Void, (Game &game, Ptr<Car> self)) {
+GT_FUNCTION(0x0894A5BCu, store_ratio_over_wheel_sum, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x10u);
     const Ptr<CarState> owner = self->state;
-    const float divisor = func_0894A520(game, self);
+    const float divisor = sum_wheel_value_products(game, self);
     const float scale = owner->f6DC;
     const float factor = owner->f6F8;
     float result = psp_mul(scale, factor);
@@ -32,36 +32,36 @@ GT_FUNCTION(0x0894A5BCu, func_0894A5BC, Void, (Game &game, Ptr<Car> self)) {
 
 // world = object, target = second object. Takes a value from 0x0894D048(object, -1, 1) (or -1 for a null object) into
 // 0x089466A0(second, value, 1), runs 0x0895FE28(object) and a chain of plug-in initialisers, and tail-calls 0x0893BA0C.
-GT_FUNCTION(0x0894D114u, func_0894D114, Void, (Game &game, Ptr<World> world, Ptr<Object_089426C4_5> target)) {
+GT_FUNCTION(0x0894D114u, initialize_parameters_and_tables, Void, (Game &game, Ptr<World> world, Ptr<Object_089426C4_5> target)) {
     const Ptr<World> object = world;
     const Ptr<Object_089426C4_5> second = target;
     {
         GT_FRAME(0x10u);
         if (object != 0u) {
             const u32 value = func_0894D048(game, object);
-            func_089466A0(game, second, value, 0x1u);
+            load_parameters_once(game, second, value, 0x1u);
         } else {
-            func_089466A0(game, second, 0xFFFFFFFFu, 0x1u);
+            load_parameters_once(game, second, 0xFFFFFFFFu, 0x1u);
         }
-        func_0895FE28(game, object);
-        func_089594D8(game);
-        func_0894E678(game);
-        func_0895EEF8(game, &g_08CF35F0, pointer_cast<Object_0895EEF8_1>(&g_08CDE700), 0x4u, 0x2u);
-        func_08958354(game);
-        func_08954898(game);
-        func_089513D8(game);
-        func_0895871C(game);
-        func_0895B454(game);
-        func_089455E0(game);
-        func_08954F2C(game);
-        func_08951F24(game);
+        initialize_tables_and_settings(game, object);
+        load_byte_tables_as_floats(game);
+        load_float_triples(game);
+        build_parameters_from_record(game, &g_08CF35F0, pointer_cast<Object_0895EEF8_1>(&g_08CDE700), 0x4u, 0x2u);
+        unpack_six_byte_records(game);
+        convert_byte_records(game);
+        load_percentage_tables(game);
+        load_feedback_settings(game);
+        unpack_feedback_settings(game);
+        load_two_setting_bytes(game);
+        compute_derived_settings(game);
+        rebuild_tuning_globals(game);
     }
-    func_0893BA0C(game);
+    initialize_global_tables(game);
 }
 
 // Whether car i was loaded: checks i < world->count and the slot from 0x0894CF40, binds it (0x089555B4), copies the
 // setup from `source`, completes it (0x08957478) and builds it (0x089408D0) with the tint.
-GT_FUNCTION(0x0894D2E0u, func_0894D2E0, Void, (Game &game, Ptr<World> world, u32 i, u32 type_source, u32 build_option, Ptr<Object_088A6068_1> source, Ptr<u8> tint, Ptr<Object_0894D2E0_6> colour)) {
+GT_FUNCTION(0x0894D2E0u, load_car_into_world, Void, (Game &game, Ptr<World> world, u32 i, u32 type_source, u32 build_option, Ptr<Object_088A6068_1> source, Ptr<u8> tint, Ptr<Object_0894D2E0_6> colour)) {
     GT_FRAME(0x6D0u);
     if (!(signed_of(i) < signed_of(world->f8))) {
         return;
@@ -72,24 +72,24 @@ GT_FUNCTION(0x0894D2E0u, func_0894D2E0, Void, (Game &game, Ptr<World> world, u32
     }
     slot->f8 = 0u;
     const u32 colour_index = colour != 0u ? u32(colour->f1) : 255u;
-    const u32 type = func_0894D2C0(game, type_source);
-    const Ptr<Car> car = func_0894CFF8(game, world, i);
-    func_089555B4(game, car, world, i);
+    const u32 type = keep_two_or_four(game, type_source);
+    const Ptr<Car> car = get_entry_member_2010(game, world, i);
+    bind_car_to_world_slot(game, car, world, i);
     const u32 setup = frame.at(16u);
     for (u32 offset = 0u; offset < 1680u; offset += 4u) put(game, setup + offset, word(game, source + offset));
     const u32 world_mode = func_0894D048(game, world);
-    func_08957478(game, setup, colour_index, world_mode);
+    apply_setting_defaults(game, setup, colour_index, world_mode);
     func_0894BF50(game, frame.at(0u));
     if (tint != 0u) {
         for (u32 byte = 0u; byte < 16u; ++byte) put8(game, frame.at(byte), tint[byte]);
     }
-    func_089408D0(game, car, setup, type, build_option, i, frame.at(0u), 0u, colour_index);
+    build_car_physics(game, car, setup, type, build_option, i, frame.at(0u), 0u, colour_index);
 }
 
 // a0 = object, state record = word(object + 8). Raises the limit at record + 0x534 from the manager's count through
 // 0x0894F514, returns 0 when bit 2 of byte(record + 7) is clear or the signed byte +3 / byte +0xE is non-zero, else raises
 // the limit from a quadratic in the record fields. Returns word(object) in v0.
-GT_FUNCTION(0x0894FCA8u, func_0894FCA8, Void, (Game &game, Ptr<Car> object)) {
+GT_FUNCTION(0x0894FCA8u, apply_throttle_limits, Void, (Game &game, Ptr<Car> object)) {
     GT_FRAME(0x20u);
     const Ptr<World> base = object->world;
     const Ptr<CarState> record = object->state;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x0894FCA8u, func_0894FCA8, Void, (Game &game, Ptr<Car> object)) {
     if (manager != 0u) {
         const u32 count = call_virtual(game, manager, 0x20u, {manager, record->f0[0u]}).v0;
         if (signed_of(count) > 0) {
-            const float drive_limit = func_0894F514(game, object, psp_mul(static_cast<float>(signed_of(count)), float_of(0x3E8E38E4u)));
+            const float drive_limit = compute_load_ratio(game, object, psp_mul(static_cast<float>(signed_of(count)), float_of(0x3E8E38E4u)));
             if (drive_limit < record->f534) {
                 const bool flag_a = record->f510 == 0;
                 const bool flag_b = u32(record->f5F8) == 0;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x0894FCA8u, func_0894FCA8, Void, (Game &game, Ptr<Car> object)) {
     if (byte_e != 0u) {
         return;
     }
-    const float speed_limit = func_0894F514(game, object, record->speed);
+    const float speed_limit = compute_load_ratio(game, object, record->speed);
     const Ptr<World> owner = object->world;
     const float level = record->f6C0;
     const float share = record->brake;

@@ -19,17 +19,17 @@ using namespace structured;
 namespace {
 
 float table(Game &game, u32 address, float x) {
-    return func_089468C0(game, address, x);  // 0x089468C0(table, x): the table lookup
+    return evaluate_curve_by_bisection(game, address, x);  // 0x089468C0(table, x): the table lookup
 }
 
 float curve(Game &game, u32 self, float x) {
-    return func_0893ECC4(game, self, x);
+    return get_torque_at_speed(game, self, x);
 }
 
 } // namespace
 
 // The car's engine for one frame: steps its speed (in radians per second) and returns its torque plus the torque of the coupling
-GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, Ptr<Car> car)) {
+GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car> car)) {
     constexpr float kSixty = 60.0f;
     constexpr float kTwoPi = std::bit_cast<float>(0x40C90FDBu);
     constexpr float kTick = std::bit_cast<float>(0x38DBC304u);
@@ -269,7 +269,7 @@ GT_FUNCTION(0x0893F088u, func_0893F088, Float, (Game &game, Ptr<Car> car)) {
             share = fraction + 0.0f;
             if (1.0f < share) share = 1.0f;
         }
-        coupling_torque = func_089491A0(game, self, share);
+        coupling_torque = update_smoothed_gauge(game, self, share);
         if (slide == 0u) {
             if (hot::psp_mul(faded_input, coupling_torque) < 0.0f) coupling_torque = 0.0f;
         }

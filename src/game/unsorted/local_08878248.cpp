@@ -105,23 +105,23 @@ u32 find_in_tree(Game &game, u32 self, u32 node, u32 wanted, u32 extra, u32 itse
 
 // Fills the pair at frame+0x10 through 0x088755E4 (with the owner, frame+4 and the pair; its count at frame+0x18), and when the count is
 // at least 3 releases the owner's first member (0x0886AFA8, then 0x0887CB18 on its +4); then the pair is released (release_tail).
-GT_FUNCTION(0x08878248u, func_08878248, Void, (Game &game, Ptr<Object_08878248> owner, u32 text)) {
+GT_FUNCTION(0x08878248u, set_target_vector, Void, (Game &game, Ptr<Object_08878248> owner, u32 text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_088755E4_2, pair_value, 0x10u);
     GT_LOCAL(Vector3, slot, 4u);
     Tokenizer_start(game, pointer_cast<Object_08AB85F0>(&pair_value), text);
-    func_088755E4(game, owner, &slot.x, &pair_value, 3u);
+    parse_float_list(game, owner, &slot.x, &pair_value, 3u);
     const u32 count = pair_value.f8;
     if (static_cast<s32>(count) >= 3) {
         const Ptr<Object_08878248_head> head = func_0886AFA8(game, owner->f0);
-        func_0887CB18(game, address_of(head->f4), &slot);
+        set_block_vector_2(game, address_of(head->f4), &slot);
     }
     release_tail(game, address_of(pair_value), frame.at(0u));
 }
 
 // Two pairs of 0x08AB856C / 0x08B77BFC results; when the count at frame+0xC is positive, 0x0886CB54 gets the owner's first word, the
 // second pair value and the first one. Then the frame+4 pair is released (release_tail).
-GT_FUNCTION(0x088787F4u, func_088787F4, Void, (Game &game, Ptr<Object_088787F4> owner, u32 text)) {
+GT_FUNCTION(0x088787F4u, set_key_value_from_command, Void, (Game &game, Ptr<Object_088787F4> owner, u32 text)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_088755E4_2, slot, 4u);
     Tokenizer_start(game, pointer_cast<Object_08AB85F0>(&slot), text);
@@ -130,23 +130,23 @@ GT_FUNCTION(0x088787F4u, func_088787F4, Void, (Game &game, Ptr<Object_088787F4> 
     const Ptr<s8> third = Tokenizer_next_word(game, &slot);
     const u32 fourth = func_08B77BFC(game, third);
     if (static_cast<s32>(slot.f8) > 0) {
-        func_0886CB54(game, owner->f0, fourth, second);
+        set_value_for_key(game, owner->f0, fourth, second);
     }
     release_tail(game, address_of(slot), frame.at(0u));
 }
 
 // Fills the pair at frame+4 through 0x08AB85F0 / 0x08AB856C and 0x088756F0; a handle from 0x0886A9A0 (with text = 4) that is nonzero goes to
 // 0x0887051C with three zero floats. The pair is then released (release_tail).
-GT_FUNCTION(0x08879670u, func_08879670, Void, (Game &game, Ptr<Object_088756F0> owner, u32 text)) {
+GT_FUNCTION(0x08879670u, reset_named_item_rotation, Void, (Game &game, Ptr<Object_088756F0> owner, u32 text)) {
     {
         GT_FRAME(0x30u);
         GT_LOCAL(Object_088755E4_2, slot, 4u);
         Tokenizer_start(game, pointer_cast<Object_08AB85F0>(&slot), text);
         const Ptr<u8> found = Tokenizer_next_word(game, &slot);
-        const u32 handle = func_088756F0(game, owner, 0u, found);
+        const u32 handle = find_by_name_and_qualifier(game, owner, 0u, found);
         if (handle != 0u) {
-            const u32 result = func_0886A9A0(game, handle, 4u);
-            if (result != 0u) func_0887051C(game, result, 0.0f, 0.0f, 0.0f);
+            const u32 result = get_child(game, handle, 4u);
+            if (result != 0u) set_rotation_from_angles(game, result, 0.0f, 0.0f, 0.0f);
         }
         release_tail(game, address_of(slot), frame.at(0u));
     }
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08879670u, func_08879670, Void, (Game &game, Ptr<Object_088756F0> 
 
 // Moves the pending record: a nonzero word at +0xC becomes +8 (and +0xC clears). The record at +8 is copied to +0x10 (copy_record), and when
 // the byte at +0x78 is set, the record at +0x44 is copied to the one at +8 and the byte clears. v0 = the last word read.
-GT_FUNCTION(0x088A1004u, func_088A1004, Void, (Game &game, Ptr<Object_088A1004> record)) {
+GT_FUNCTION(0x088A1004u, apply_pending_record, Void, (Game &game, Ptr<Object_088A1004> record)) {
     u32 last = record->fC;
     if (last != 0u) {
         record->f8 = last;
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08A6FC50u, hString_get_element, Word, (Game &game, Ptr<hString> de
 // index entry (a half pair at table + 4 * slot, table = word +0x18) and the value-to-slot half (at values + 2 * value, values = word +0x14)
 // are rewired: a counted free list (+0x1E) is used first; else an old slot that the value's table points to is cleared. The slot's byte
 // (at word +0x10 + slot) takes the value. Always returns -1.
-GT_FUNCTION(0x08B272D4u, func_08B272D4, Void, (Game &game, Ptr<Object_08B272A0> object, u32 value_word)) {
+GT_FUNCTION(0x08B272D4u, insert_window_byte, Void, (Game &game, Ptr<Object_08B272A0> object, u32 value_word)) {
     const u32 value = value_word & 0xFFu;
     const Ptr<Object_08B28090_1> table = object->f18;
     const Ptr<Object_08B27F4C_1> values = object->f14;

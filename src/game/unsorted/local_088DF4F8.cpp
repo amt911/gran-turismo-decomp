@@ -18,7 +18,7 @@ using namespace structured;
 
 // Task body for record {index, session}: waits for the slot's byte +0x11 to clear and for the queue at session+0xF0, then
 // notifies, records the answer of 0x088D9C24 in the slot and unlocks the queue. Gives up when 0x08B1A844 answers nonzero.
-GT_FUNCTION(0x088DF4F8u, func_088DF4F8, Word, (Game &game, Ptr<Object_088DF4F8> record)) {
+GT_FUNCTION(0x088DF4F8u, run_slot_setup_task, Word, (Game &game, Ptr<Object_088DF4F8> record)) {
     GT_FRAME(0x20u);
     const u32 index = record->f0;
     const Ptr<Object_08865F04_2> session = record->f4;
@@ -29,7 +29,7 @@ GT_FUNCTION(0x088DF4F8u, func_088DF4F8, Word, (Game &game, Ptr<Object_088DF4F8> 
         if (status != 0u) return status;
         sleep_microseconds(game, 0x1F4u);
     }
-    while (func_08B3453C(game, queue) == 0u) {
+    while (try_lock_mutex(game, queue) == 0u) {
         const u32 status = func_08B1A844(game);
         if (status != 0u) return status;
         sleep_microseconds(game, 0x1F4u);
@@ -45,7 +45,7 @@ GT_FUNCTION(0x088DF4F8u, func_088DF4F8, Word, (Game &game, Ptr<Object_088DF4F8> 
     slot->f2B4 = 0u;
     gt_libc_page_heap_heap_unlock(game, lock);
     const Ptr<Object_08865F04_2> observer = word(game, session + 0x14Cu);
-    if (observer != 0u) func_088F8A20(game, observer, static_cast<s32>(index));
+    if (observer != 0u) mask_slot(game, observer, static_cast<s32>(index));
     frame.close();
     return gt_libc_page_heap_heap_unlock(game, queue);
 }
@@ -53,7 +53,7 @@ GT_FUNCTION(0x088DF4F8u, func_088DF4F8, Word, (Game &game, Ptr<Object_088DF4F8> 
 // Walks the halfword stream from self[+0x20] to self[+0x2C]; returns 1 when it ends there, 0 when a check fails.
 // Each step reads a halfword index and checks the 16-byte record index*16 of table self[+0x40] with 0x08B278A0(self, +0xC, s8 +0xE),
 // stopping on zero. Indexes >= 0x101 use the flag byte at 0x08C937C0+index-0x101 and the table self[+0x48] likewise.
-GT_FUNCTION(0x08B27AE8u, func_08B27AE8, Word, (Game &game, Ptr<Object_08B272A0> self)) {
+GT_FUNCTION(0x08B27AE8u, write_compressed_symbols, Word, (Game &game, Ptr<Object_08B272A0> self)) {
     Frame frame(game, 0x30u);
     auto &[runtime, context] = game;
     SavedAndReloaded saved(runtime, context, frame,
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B27AE8u, func_08B27AE8, Word, (Game &game, Ptr<Object_08B272A0> 
     if (cursor == end) return 1u;
     const auto check_record = [&](u32 table, u32 index) {
         const Ptr<Object_08B27AE8_record> record = word(game, self + table) + (index << 4);
-        return func_08B278A0(game, self, record->fC, static_cast<u32>(record->fE)) != 0u;
+        return write_bits_2(game, self, record->fC, static_cast<u32>(record->fE)) != 0u;
     };
     for (;;) {
         const u32 index = cursor->f0;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B27AE8u, func_08B27AE8, Word, (Game &game, Ptr<Object_08B272A0> 
             Ptr<Object_08B28090_1> second = cursor + 2u;
             const u32 flag = u8_at(game, table_08C937C0 + index - 0x101u);
             if (flag != 0u) {
-                if (func_08B278A0(game, self, cursor->f2, static_cast<u32>(s8_at(game, table_08C937C0 + index - 0x101u))) == 0u) return 0u;
+                if (write_bits_2(game, self, cursor->f2, static_cast<u32>(s8_at(game, table_08C937C0 + index - 0x101u))) == 0u) return 0u;
                 second = cursor + 4u;
             }
             const u32 second_index = second->f0;
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B27AE8u, func_08B27AE8, Word, (Game &game, Ptr<Object_08B272A0> 
             if (!check_record(0x48u, second_index)) return 0u;
             const u32 second_flag = u8_at(game, table_08C937E0 + (second_index & 0xFFu));
             if (second_flag != 0u) {
-                if (func_08B278A0(game, self, second->f2, static_cast<u32>(s8_at(game, table_08C937E0 + (second_index & 0xFFu)))) == 0u) return 0u;
+                if (write_bits_2(game, self, second->f2, static_cast<u32>(s8_at(game, table_08C937E0 + (second_index & 0xFFu)))) == 0u) return 0u;
                 next = second + 4u;
             }
         }

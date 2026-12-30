@@ -76,16 +76,16 @@ u32 blend_pair(u32 pixel, s32 weight) {
 
 } // namespace
 
-GT_FUNCTION(0x089E3EA4u, func_089E3EA4, Word, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x089E3EA4u, mImageFace_load_pattern_size, Word, (Game &game, u32 self, u32 stream)) {
     return apply_stream_vector(game, self, stream, 0x089E027Cu);
 }
 
 // 0x089E3F70: the entry of 0x089E3EA4 with its own target (0x089E0270): the same stream-vector read and call.
-GT_FUNCTION(0x089E3F70u, func_089E3F70, Word, (Game &game, u32 self, u32 stream)) {
+GT_FUNCTION(0x089E3F70u, apply_stream_vector_alternate, Word, (Game &game, u32 self, u32 stream)) {
     return apply_stream_vector(game, self, stream, 0x089E0270u);
 }
 
-GT_FUNCTION(0x08AF7148u, func_08AF7148, Void, (Game &game, Ptr<Object_08AF6FE0> self, Ptr<Object_08AF7148_1> object)) {
+GT_FUNCTION(0x08AF7148u, apply_blended_keyframe, Void, (Game &game, Ptr<Object_08AF6FE0> self, Ptr<Object_08AF7148_1> object)) {
     if (self->f17 == 0u) {
         return;
     }

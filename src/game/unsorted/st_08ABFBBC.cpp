@@ -48,33 +48,33 @@ using namespace structured;
 using namespace st_08ABFBBC;
 
 // Passes the object's field at +0x58 to 0x08B2235C when it is not null. self = object.
-GT_FUNCTION(0x08ABFBBCu, func_08ABFBBC, Word, (Game &game, Ptr<Object_08ABFBBC> self, Ptr<Object_0892B9DC> a1)) {
+GT_FUNCTION(0x08ABFBBCu, remove_node_from_member, Word, (Game &game, Ptr<Object_08ABFBBC> self, Ptr<Object_0892B9DC> a1)) {
     const Ptr<Object_0892B9DC_1> field_58 = self->f58;
-    if (field_58 != 0u) return func_08B2235C(game, field_58, a1);
+    if (field_58 != 0u) return remove_object_node_locked(game, field_58, a1);
     return field_58;
 }
 
 // Calls 0x08AC0880(a0, two zeroed words on the stack, block).
-GT_FUNCTION(0x08AC08D4u, func_08AC08D4, Void, (Game &game, u32 a0, Ptr<Object_08AC0880_2> block)) {
+GT_FUNCTION(0x08AC08D4u, forward_with_zeroed_record, Void, (Game &game, u32 a0, Ptr<Object_08AC0880_2> block)) {
     GT_FRAME(0x20u);
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
-    func_08AC0880(game, a0, frame.at(0u), block);
+    forward_with_global_object(game, a0, frame.at(0u), block);
 }
 
 // 0x08AC0AC4(1, 0xFFFF).
 GT_FUNCTION(0x08AC0B08u, func_08AC0B08, Void, (Game &game)) {
-    func_08AC0AC4(game, 1u, 0xFFFFu);
+    construct_or_destroy_static_object_2(game, 1u, 0xFFFFu);
 }
 
 // 0x08AC0AC4(0, 0xFFFF).
 GT_FUNCTION(0x08AC0B14u, func_08AC0B14, Void, (Game &game)) {
-    func_08AC0AC4(game, 0u, 0xFFFFu);
+    construct_or_destroy_static_object_2(game, 0u, 0xFFFFu);
 }
 
 // Calls 0x08AC1060 with `object`, `argument`, four zeroed words, a copy of the 8 bytes at `source` and the low byte of `flags`,
 // all records on the stack.
-GT_FUNCTION(0x08AC1264u, func_08AC1264, Word, (Game &game, Ptr<Object_08AC0248_1> object, u32 argument, Ptr<Object_08AC1264_2> source, u32 flags)) {
+GT_FUNCTION(0x08AC1264u, forward_with_zeros_and_pair, Word, (Game &game, Ptr<Object_08AC0248_1> object, u32 argument, Ptr<Object_08AC1264_2> source, u32 flags)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32[2], local_0, 0u);
     GT_LOCAL(Object_08AC0880_2, local_8, 8u);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08AC1364u, Class_08CD6530_destroy_and_free, Void, (Game &game, Ptr
 
 // Clears the word at +0x40 of a0, then calls virtual +0x24 on each of the (half +0x3C) 0x2C-byte records at +0x38 and sets
 // bit 1 of a record's word +0x20 when its word +8 is not zero.
-GT_FUNCTION(0x08AC1654u, func_08AC1654, Word, (Game &game, Ptr<Object_0887D38C> self)) {
+GT_FUNCTION(0x08AC1654u, Class_08CD6530_refresh_all_entries, Word, (Game &game, Ptr<Object_0887D38C> self)) {
     GT_FRAME(0x10u);
     const u32 count = self->f3C;
     self->f40 = 0u;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08AC1654u, func_08AC1654, Word, (Game &game, Ptr<Object_0887D38C> 
 
 // Reads the "TRGT" records of the block in a2 (offset of the first at half +0, count at half +2, size at byte +6 of each)
 // into the two words at a1: for keys 0 and 1 of a record, the value 0x08AC2900 gives when 0x08AC2864 is not negative.
-GT_FUNCTION(0x08AC1934u, func_08AC1934, Void, (Game &game, Ptr<Object_0887D38C>, Ptr<Object_08AC1934_1> out, Ptr<Object_08AC1934_2> block)) {
+GT_FUNCTION(0x08AC1934u, read_target_records, Void, (Game &game, Ptr<Object_0887D38C>, Ptr<Object_08AC1934_1> out, Ptr<Object_08AC1934_2> block)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, second_key, 0u);
     GT_LOCAL(u32, first_key, 4u);
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08AC1FE0u, func_08AC1FE0, Word, (Game &game, Ptr<Object_08AC1FE0> 
 }
 
 // Virtual +0x1C of `object` with `value` passed on as 16.16 fixed point.
-GT_FUNCTION(0x08AC2520u, func_08AC2520, Word, (Game &game, Ptr<Object_08AC2520> object, u32 argument, float value)) {
+GT_FUNCTION(0x08AC2520u, Class_08CD65F0_call_virtual_with_fixed_point, Word, (Game &game, Ptr<Object_08AC2520> object, u32 argument, float value)) {
     const float scaled = value * 65536.0f;
     const Ptr<Object_08AC2520_table> table = object->f0;
     const u32 fixed = static_cast<u32>(gt::trunc_word(scaled));
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08AC2520u, func_08AC2520, Word, (Game &game, Ptr<Object_08AC2520> 
 }
 
 // 1 when the pointer at self is not null and the word at +4 of its target is not zero, else 0.
-GT_FUNCTION(0x08AC2894u, func_08AC2894, Word, (Game &game, Ptr<Object_08AC2894> self)) {
+GT_FUNCTION(0x08AC2894u, has_nonzero_target_word, Word, (Game &game, Ptr<Object_08AC2894> self)) {
     const Ptr<Object_08AC2894_object> object = self->f0;
     return object != 0u && object->f4 != 0u ? 1u : 0u;
 }

@@ -25,8 +25,8 @@ void side_effect_sequence(Game &game, u32 self, u32 value, u32 selector) {
     Tokenizer_start(game, &temporary, value);
     Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&temporary));
     const u32 number = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&temporary));
-    func_088757EC(game, self, number);
-    func_08876188(game, self, value, selector, 0u);
+    shut_down_named_object(game, self, number);
+    create_child_from_arguments(game, self, value, selector, 0u);
     const u32 word_at = temporary.f0;
     if (word_at - 0xCu != data_08D75298) {
         const u32 status = exchange_and_add(game, word_at - 4u, 0xFFFFFFFFu);
@@ -39,17 +39,17 @@ void side_effect_sequence(Game &game, u32 self, u32 value, u32 selector) {
 } // namespace
 
 // Runs the side-effect sequence with selector 0.
-GT_FUNCTION(0x08878A18u, func_08878A18, Void, (Game &game, Ptr<Object_088756F0> self, u32 value)) {
+GT_FUNCTION(0x08878A18u, run_sequence_with_zero, Void, (Game &game, Ptr<Object_088756F0> self, u32 value)) {
     side_effect_sequence(game, self, value, 0u);
 }
 
 // Runs the side-effect sequence with selector 1.
-GT_FUNCTION(0x08878AC0u, func_08878AC0, Void, (Game &game, Ptr<Object_088756F0> self, u32 value)) {
+GT_FUNCTION(0x08878AC0u, run_sequence_with_one, Void, (Game &game, Ptr<Object_088756F0> self, u32 value)) {
     side_effect_sequence(game, self, value, 1u);
 }
 
 // Calls a member through a possibly adjusted this pointer, then releases the block at +0x2C.
-GT_FUNCTION(0x08BAF064u, func_08BAF064, Word, (Game &game, Ptr<Object_088AFBA4> self)) {
+GT_FUNCTION(0x08BAF064u, invoke_callback_and_clear_child, Word, (Game &game, Ptr<Object_088AFBA4> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BAF064_block> block = self->f2C;
     if (block != 0u) retain_block(game, block);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08BAF064u, func_08BAF064, Word, (Game &game, Ptr<Object_088AFBA4> 
     call_address(game, function, {this_pointer});
     u32 result = self->fE;
     if (result == 0u) {
-        result = func_08AC05F4(game, self);
+        result = clear_child_four_words(game, self);
         self->f8 = 0u;
     }
     if (block != 0u) {

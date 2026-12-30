@@ -19,7 +19,7 @@ namespace {
 u32 copy_node_08A7E4F0(Game &game, u32 self, u32 src) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    func_08A782D8(game, self, src);
+    hObject_construct_2(game, self, src);
     put(game, self, methods_08CB6DA8);
     const u32 counter = &g_08CFF05C;
     const u32 old = word(game, counter);
@@ -39,7 +39,7 @@ u32 copy_node_08A7E4F0(Game &game, u32 self, u32 src) {
     put(game, destination_tree + 0xCu, a2v);
     put(game, destination_tree + 0x10u, a2v);
     if (a1v != 0u) {
-        const u32 r = func_08C27F70(game, destination_tree, a1v, a2v);
+        const u32 r = clone_subtree_2(game, destination_tree, a1v, a2v);
         put(game, self + 0x28u, r);
         u32 node = r;
         for (;;) {
@@ -65,7 +65,7 @@ u32 copy_node_08A7E4F0(Game &game, u32 self, u32 src) {
 
 } // namespace
 
-GT_FUNCTION(0x08A7E4F0u, func_08A7E4F0, Word, (Game &game, Ptr<hModule> self, Ptr<Object_08A5D7F0_1> src)) {
+GT_FUNCTION(0x08A7E4F0u, copy_node_2, Word, (Game &game, Ptr<hModule> self, Ptr<Object_08A5D7F0_1> src)) {
     return copy_node_08A7E4F0(game, self, src);
 }
 

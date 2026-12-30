@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A2982Cu, func_08A2982C, Void, (Game &game, Ptr<u32> self)) {
     for (const Pair &pair : kPairs) {
         const Ptr<Object_08A8220C> target = *self;
         if (target == 0u) gt_core_null_object_check(game);
-        func_08B86FB0(game, pointer_cast<Object_08808D54>(target), pair.name, pair.handler);
+        register_named_method(game, pointer_cast<Object_08808D54>(target), pair.name, pair.handler);
     }
 }
 
@@ -77,16 +77,16 @@ GT_FUNCTION(0x08A2A5ECu, mGameObjectManager_fill_class, Word, (Game &game)) {
 
 // Loops on 0x08ACBA58(object) until it is non-zero, calling 0x08B2E2B8(1000) then 0x08B1A844() each round; when
 // 0x08B1A844 returns non-zero, tail-calls 0x08ACBBF4(object). Returns when 0x08ACBA58 is non-zero.
-GT_FUNCTION(0x08A2AA84u, func_08A2AA84, Word, (Game &game, Ptr<Object_08A2AA84> object)) {
+GT_FUNCTION(0x08A2AA84u, wait_for_netconf_end, Word, (Game &game, Ptr<Object_08A2AA84> object)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     for (;;) {
-        if ((result = func_08ACBA58(game, object)) != 0u) return result;
+        if ((result = are_both_flags_clear(game, object)) != 0u) return result;
         sleep_microseconds(game, 0x3E8u);
         if (func_08B1A844(game) != 0u) break;
     }
     frame.close();
-    return func_08ACBBF4(game, object);
+    return shutdown_netconf(game, object);
 }
 
 // Tail call with a0 = 1 and a1 = 0xFFFF.
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A2D434u, MPDINetworkUserId_isMe, Word, (Game &game, u32 self, u3
     const Ptr<Object_08A2D1B8> holder = handle;
     if (holder == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08838DA8_1> inner = func_08A2D1B8(game, holder);
-    const u32 built = func_08B0A034(game, resolved, inner);
+    const u32 built = is_local_user_id(game, resolved, inner);
     adhoc_new_bool_object(game, address_of(record), built);
     if (self != address_of(record)) gt_core_holder_reset(game, self, record);
     gt_core_holder_destroy(game, &record);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A2DFCCu, MPDINetwork_finalize, Void, (Game &game)) {
 // Tail call 0x08B09448 with the global object at 0x08CF6648; v0 holds 0x08CF0000 on entry to the callee.
 GT_FUNCTION(0x08A2DFD8u, MPDINetwork_startUpdate, Word, (Game &game)) {
     const u32 object = g_08CF6648;
-    return func_08B09448(game, object);
+    return create_and_start_thread_2(game, object);
 }
 
 } // namespace gt::game

@@ -26,7 +26,7 @@ u32 atomic_add(Runtime &rt, u32 address, s32 delta) {
 // source's count raised first, the old pointer's dropped, its destructor slots 0x8 / 0xC run when its two counts
 // reach zero). Then the two members at +0x698 / +0x69C... are 0x08B90024's business: the function ends with a tail
 // jump to it with destination + 0x698 and source + 0x20.
-GT_FUNCTION(0x088D8CA8u, func_088D8CA8, Void, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_088D8CA8_1> source)) {
+GT_FUNCTION(0x088D8CA8u, copy_shared_members, Void, (Game &game, Ptr<Object_08865F04_2> self, Ptr<Object_088D8CA8_1> source)) {
     GT_FRAME(0x20u);
     const auto assign_ref = [&](Ptr<Object_088D8CA8_target_assign_ref> target, u32 value) {
         if (target->f0 == value) return;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x088D8CA8u, func_088D8CA8, Void, (Game &game, Ptr<Object_08865F04_2
         assign_ref(self + 0x67Cu + index * 8u, word(game, source + 4u + index * 8u));
     }
     frame.close();
-    func_08B90024(game, self + 0x698u, address_of(source->f20));
+    assign_shared_entry_vector(game, self + 0x698u, address_of(source->f20));
 }
 
 } // namespace gt::game

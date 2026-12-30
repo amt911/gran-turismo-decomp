@@ -36,7 +36,7 @@ using namespace st_08B904D8_r548;
 
 // Clones the 0x20-byte object at `source` into a new block from 0x08B62344(0x20) with vtable 0x08CC0308; fields +4..+0x1C
 // are copied and the new block is returned in v0.
-GT_FUNCTION(0x08B9ED9Cu, func_08B9ED9C, Word, (Game &game, Ptr<Object_08B9C2C0> source)) {
+GT_FUNCTION(0x08B9ED9Cu, Class_08CC0308_clone_object, Word, (Game &game, Ptr<Object_08B9C2C0> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C2C0> copy = static_cast<u32>(operator_new(game, 0x20u));
     copy->f0 = pointer_cast<Object_08B9F370_table>(methods_08CC0308);
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B9ED9Cu, func_08B9ED9C, Word, (Game &game, Ptr<Object_08B9C2C0> 
 
 // Allocates a 0x14-byte holder (0x08B62344) with vtable 0x08CC3D88 and the four words of source, swaps it into *slot and
 // destroys the old holder through its virtual at +4 (tail call). Returns the new holder when the old one was null.
-GT_FUNCTION(0x08BB9B04u, func_08BB9B04, Word, (Game &game, u32, Ptr<Object_08BB9B04_1> slot, Ptr<Object_08BB9B04_2> source)) {
+GT_FUNCTION(0x08BB9B04u, Class_08CC3D58_set_boxed_four_words, Word, (Game &game, u32, Ptr<Object_08BB9B04_1> slot, Ptr<Object_08BB9B04_2> source)) {
     u32 old;
     {
         GT_FRAME(0x10u);

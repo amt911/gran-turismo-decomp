@@ -32,7 +32,7 @@ void subdivide_pairs(Game &game, float left, float top, float right, float botto
     local_4 = scaled_width;
     local_0 = scaled_height;
     const float picked = first_narrower ? scaled_height : scaled_width;
-    const float result = func_08B661E8(game, picked);
+    const float result = ceil_float_2(game, picked);
     const u32 steps = truncated_word(result);
     const float step = static_cast<float>(static_cast<s32>(steps));
     const float step_height = height / step;
@@ -55,17 +55,17 @@ void subdivide_pairs(Game &game, float left, float top, float right, float botto
 } // namespace
 
 // Steps between two line segments (see subdivide_pairs); takes the eight corner coordinates.
-GT_FUNCTION(0x0890E7DCu, func_0890E7DC, Void, (Game &game, float left, float top, float right, float bottom, float start_u, float start_v, float end_u, float end_v)) {
+GT_FUNCTION(0x0890E7DCu, subdivide_quad_segments, Void, (Game &game, float left, float top, float right, float bottom, float start_u, float start_v, float end_u, float end_v)) {
     subdivide_pairs(game, left, top, right, bottom, start_u, start_v, end_u, end_v);
 }
 
 // Copy of 0890E7DC (see subdivide_pairs); takes the eight corner coordinates.
-GT_FUNCTION(0x089C5394u, func_089C5394, Void, (Game &game, float left, float top, float right, float bottom, float start_u, float start_v, float end_u, float end_v)) {
+GT_FUNCTION(0x089C5394u, subdivide_pairs_2, Void, (Game &game, float left, float top, float right, float bottom, float start_u, float start_v, float end_u, float end_v)) {
     subdivide_pairs(game, left, top, right, bottom, start_u, start_v, end_u, end_v);
 }
 
 // Copy of 0890E7DC (see subdivide_pairs); takes the eight corner coordinates.
-GT_FUNCTION(0x08AF5040u, func_08AF5040, Void, (Game &game, float left, float top, float right, float bottom, float start_u, float start_v, float end_u, float end_v)) {
+GT_FUNCTION(0x08AF5040u, subdivide_textured_rectangle, Void, (Game &game, float left, float top, float right, float bottom, float start_u, float start_v, float end_u, float end_v)) {
     subdivide_pairs(game, left, top, right, bottom, start_u, start_v, end_u, end_v);
 }
 

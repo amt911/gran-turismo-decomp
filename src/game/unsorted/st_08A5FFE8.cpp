@@ -39,7 +39,7 @@ static void attach_described_string_096(Game &game, u32 source, u32 mode, u32 ho
     GT_LOCAL(u32, text_slot, 8u);
     GT_LOCAL(u32, made_slot, 4u);
     const u32 second_part = call_virtual(game, object, 0xD8u, {object}).v0;
-    func_08C00AD4(game, pointer_cast<mBlob>(&text_slot), first_part, second_part, frame.at(1u));
+    create_chars_from_bytes(game, pointer_cast<mBlob>(&text_slot), first_part, second_part, frame.at(1u));
     hStringStream_holder_from_2(game, address_of(made_slot), source);
     const u32 made = made_slot;
     if (made == 0u) gt_core_null_object_check(game);
@@ -69,7 +69,7 @@ static u32 read_property_096(Game &game, u32 out, u32 object_word, u32 mode, u32
         return gt_core_holder_destroy(game, &result_slot);
     } else if (mode == 1u) {
         GT_LOCAL(u32, context_slot, 0u);
-        func_08A6C410(game, &context_slot, object_word);
+        convert_to_string(game, &context_slot, object_word);
         const u32 context = context_slot;
         if (context == 0u) gt_core_null_object_check(game);
         const u32 object = word(game, holder);
@@ -89,13 +89,13 @@ static u32 read_property_096(Game &game, u32 out, u32 object_word, u32 mode, u32
 
 // Stores into the holder `out` (a1) the wrapped 0x08B67720 of the count at self+0x14 and the virtual +0x4C answer of the
 // object held by a3, both as floats. a0 is self.
-GT_FUNCTION(0x08A5FFE8u, func_08A5FFE8, Word, (Game &game, Ptr<Object_08A5FFE8> self, u32 out, u32, Ptr<Object_08A5FFE8_3> holder)) {
+GT_FUNCTION(0x08A5FFE8u, raise_uint_to_power, Word, (Game &game, Ptr<Object_08A5FFE8> self, u32 out, u32, Ptr<Object_08A5FFE8_3> holder)) {
     GT_FRAME(0x30u);
     const float total = static_cast<float>(self->f14);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const float part = static_cast<float>(call_virtual(game, object, 0x4Cu, {object}).v0);
-    const float ratio = func_08B67720(game, total, part);
+    const float ratio = raise_to_power_checked(game, total, part);
     const float limit = float_of(0x4F000000u);
     u32 number = static_cast<u32>(gt::trunc_word(ratio));
     if (limit <= ratio) number = static_cast<u32>(gt::trunc_word(ratio - limit)) | 0x80000000u;
@@ -108,12 +108,12 @@ GT_FUNCTION(0x08A5FFE8u, func_08A5FFE8, Word, (Game &game, Ptr<Object_08A5FFE8> 
 
 // Builds a temporary string from `value` (a1), passes its 0x08AAB540 result to 0x08B88F44 on `self` (a0), releases the
 // temporary's block and returns self.
-GT_FUNCTION(0x08A6222Cu, func_08A6222C, Word, (Game &game, u32 self, Ptr<Object_08A6222C_1> value)) {
+GT_FUNCTION(0x08A6222Cu, copy_converted_string, Word, (Game &game, u32 self, Ptr<Object_08A6222C_1> value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 4u);
     func_08AAB5DC(game, &temporary);
     const Ptr<Object_08A6222C_field_8> field_8 = value->f8;
-    func_08AABA8C(game, address_of(temporary), field_8->f4);
+    append_c_string_3(game, address_of(temporary), field_8->f4);
     const Ptr<u32> converted = func_08AAB540(game, &temporary);
     String_copy(game, self, converted);
     const u32 text = temporary;
@@ -148,13 +148,13 @@ GT_FUNCTION(0x08A6B160u, hStringStream_open, Void, (Game &game, u32, u32 source,
 }
 
 // Same code as 0x08A6B160: in mode (a2) 1, attaches a description of the object held by a3 to the object made from a1.
-GT_FUNCTION(0x08A6B2BCu, func_08A6B2BC, Void, (Game &game, u32, u32 source, u32 mode, u32 holder)) {
+GT_FUNCTION(0x08A6B2BCu, attach_described_string, Void, (Game &game, u32, u32 source, u32 mode, u32 holder)) {
     attach_described_string_096(game, source, mode, holder);
 }
 
 // Reads up to `count` (a2) bytes from the string stream `self` (a0) into `destination` (a1) and returns how many were read.
 // Starting at or past the end sets the flag at +0x14.
-GT_FUNCTION(0x08A6B798u, func_08A6B798, Word, (Game &game, Ptr<hStringStream> self, u32 destination, u32 count)) {
+GT_FUNCTION(0x08A6B798u, hStringStream_read_bytes, Word, (Game &game, Ptr<hStringStream> self, u32 destination, u32 count)) {
     GT_FRAME(0x20u);
     const Ptr<u32> buffer = address_of(self->f1C);
     Ptr<Object_0897783C_object> text = *buffer;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08A6B798u, func_08A6B798, Word, (Game &game, Ptr<hStringStream> se
             self->f20 = position + 1u;
             text = *buffer;
             if (s32_at(game, text - 4u) >= 0) {
-                func_08B88FF8(game, buffer);
+                String_leak_hard(game, buffer);
                 text = *buffer;
             }
             put8(game, destination + copied, u8_at(game, text + position));
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08A6B880u, hStringStream_copy_bytes, Word, (Game &game, Ptr<hStrin
         }
         const s32 references = s32_at(game, text - 4u);
         if (references >= 0) {
-            func_08B88FF8(game, buffer);
+            String_leak_hard(game, buffer);
             text = *buffer;
         }
     }

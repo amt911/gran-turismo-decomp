@@ -113,7 +113,7 @@ u32 set_string_field(Game &game, u32 self, u32 text, u32 field, u32 flag) {
     } else {
         const u32 slot = frame.at(4u);
         put(game, slot, kEmptyStreamText + 0xCu);
-        func_08BEEF60(game, slot, field_address);
+        swap_strings(game, slot, field_address);
         const u32 data = word(game, slot);
         const u32 representation = data - 0xCu;
         if (representation != kEmptyStreamText) {
@@ -161,7 +161,7 @@ void set_string_field_void(Game &game, u32 self, u32 text, u32 field, u32 flag) 
     } else {
         const u32 slot = frame.at(4u);
         put(game, slot, kEmptyStreamText + 0xCu);
-        func_08BEEF60(game, slot, field_address);
+        swap_strings(game, slot, field_address);
         const u32 data = word(game, slot);
         const u32 representation = data - 0xCu;
         if (representation != kEmptyStreamText) {
@@ -199,9 +199,9 @@ u32 register_script_object(Game &game, u32 self, const Registration &r) {
     const u32 previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, handle);
-    func_08B8850C(game, self, &g_08CF6F14, r.first_callback);
+    register_method_by_symbol(game, self, &g_08CF6F14, r.first_callback);
     call_address(game, r.second_register, {self, r.second_table, r.second_callback});
-    return func_08B87108(game, self, r.third_table, r.third_callback);
+    return register_native_method(game, self, r.third_table, r.third_callback);
 }
 
 } // namespace
@@ -222,15 +222,15 @@ GT_FUNCTION(0x0898E480u, mTextBoxFace_color, Word, (Game &game, u32 out, u32 fil
     return string_property(game, out, filler_argument, mode, holder, {0x0898E170u, text_08CA3CB8, 0u}, 0x140u, text_08CA3CF4);
 }
 
-GT_FUNCTION(0x089E2F88u, func_089E2F88, Void, (Game &game, u32 self, u32 text)) {
+GT_FUNCTION(0x089E2F88u, set_emission_path, Void, (Game &game, u32 self, u32 text)) {
     set_string_field_void(game, self, text, 0x1A8u, 0x214u);
 }
 
-GT_FUNCTION(0x089E3200u, func_089E3200, Word, (Game &game, Ptr<Object_089E3200> self, Ptr<u32> text)) {
+GT_FUNCTION(0x089E3200u, set_image_path, Word, (Game &game, Ptr<Object_089E3200> self, Ptr<u32> text)) {
     return set_string_field(game, self, text, 0x1A4u, 0x20Cu);
 }
 
-GT_FUNCTION(0x089E3478u, func_089E3478, Void, (Game &game, u32 self, u32 text)) {
+GT_FUNCTION(0x089E3478u, set_shadow_path, Void, (Game &game, u32 self, u32 text)) {
     set_string_field_void(game, self, text, 0x1ACu, 0x21Cu);
 }
 

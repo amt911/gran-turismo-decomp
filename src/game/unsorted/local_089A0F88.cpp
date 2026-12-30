@@ -11,7 +11,7 @@ using namespace structured;
 namespace {
 
 // mScalarInterpolator_start_value(out, arg, mode, third) and mScalarInterpolator_end_value (the same with other callees: getter / setter): a float property of the object o that mScalarInterpolator_holder_from_2(holder, arg, ...) fills in (a null o: gt_core_null_object_check(D_08CA4AE0) first).
-// Mode 0 (getter): value = getter(o, 0) (a float in f0), func_08B8C5AC(result, value) builds the result holder at sp+8, which gt_core_holder_reset(out, [sp+8]) copies to `out` unless it is `out`; both holders are destroyed (gt_core_holder_destroy).
+// Mode 0 (getter): value = getter(o, 0) (a float in f0), assign_float_value(result, value) builds the result holder at sp+8, which gt_core_holder_reset(out, [sp+8]) copies to `out` unless it is `out`; both holders are destroyed (gt_core_holder_destroy).
 // Mode 1 (setter): value = func_08B8C5D4(third) (a float), o is looked up with holder sp, setter(o, value) runs and the holder is destroyed. Any other mode: v0 = 1 and nothing else. f20 is saved and holds the value in mode 1.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): only the setter was compared (mScalarInterpolator_start_value on the garage route, mScalarInterpolator_end_value on the buy route, one case each): the getter (mode 0, 0x089A0FB0-0x089A1010 and 0x089A10AC-0x089A110C), the other modes (v0 = 1, 0x089A1018 and 0x089A1114) and the null-object assertion of the setter (0x089A1048 and 0x089A1144) are read from the asm only.
 u32 float_property(Game &game, u32 out, u32 arg, u32 mode, u32 third, u32 getter, u32 setter) {
@@ -25,7 +25,7 @@ u32 float_property(Game &game, u32 out, u32 arg, u32 mode, u32 third, u32 getter
         }
         const float value = call_address(game, getter, {object, 0u}).f0;
         GT_LOCAL(u32, result, 8u);
-        func_08B8C5AC(game, address_of(result), value);
+        assign_float_value(game, address_of(result), value);
           // the delay slot of the compare: it runs on both paths
         if (out != address_of(result)) (void)gt_core_holder_reset(game, out, result);
         gt_core_holder_destroy(game, &result);

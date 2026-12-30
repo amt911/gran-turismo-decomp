@@ -58,9 +58,9 @@ GT_FUNCTION(0x08A4C1E0u, pdistd_GetDiskFreeSize, Void, (Game &game, u32 destinat
     if (source == 0u) gt_core_null_object_check(game);
     const u32 text = frame.at(8u);
     call_virtual(game, source, 0x0Cu, {text, source});
-    const u64 number = func_08B0EA60(game, word(game, text));
+    const u64 number = get_disk_free_size(game, word(game, text));
     GT_LOCAL(u32, made, 4u);
-    func_08A83160(game, &made, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32));
+    new_long_holder_from_words(game, &made, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32));
     if (destination != address_of(made)) gt_core_holder_reset(game, destination, made);
     gt_core_holder_destroy(game, &made);
       // the empty string it is compared with
@@ -80,13 +80,13 @@ GT_FUNCTION(0x08A4C40Cu, pdistd_DecodeBase64, Void, (Game &game, u32 destination
 
     const Ptr<Object_08C1CA2C_2> characters = word(game, text);
     const u32 length = word(game, characters - 0xCu);
-    const Ptr<Object_08C1CA2C_1> buffer = func_08B2B5E0(game, length);
-    const s32 size = signed_of(func_08C1CA2C(game, frame.at(1u), buffer, characters, length));
+    const Ptr<Object_08C1CA2C_1> buffer = allocate_with_retry(game, length);
+    const s32 size = signed_of(decode_base64(game, frame.at(1u), buffer, characters, length));
     if (size >= 0) {
-        const Ptr<Object_0880D054_2> copy = func_08B2B5E0(game, static_cast<u32>(size));
+        const Ptr<Object_0880D054_2> copy = allocate_with_retry(game, static_cast<u32>(size));
         gt_libc_memcpy(game, copy, address_of(buffer->f0), static_cast<u32>(size));
         GT_LOCAL(u32, made, 4u);
-        func_08A44D9C(game, &made, copy, static_cast<u32>(size), 1u);
+        create_blob_holder_2(game, &made, copy, static_cast<u32>(size), 1u);
         if (destination != address_of(made)) gt_core_holder_reset(game, destination, made);
         gt_core_holder_destroy(game, &made);
     }
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A4C40Cu, pdistd_DecodeBase64, Void, (Game &game, u32 destination
 GT_FUNCTION(0x08A4C9A4u, MSystemDialog_open, Word, (Game &game, u32 destination, s32 count, Ptr<Object_08A4C9A4_2> sources)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08ACC6B4, state, 0x14u);
-    func_08ACCAB4(game, address_of(state));
+    create_dialog_state(game, address_of(state));
 
     if (count == 1) {
         const u32 source = sources->f0;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A4C9A4u, MSystemDialog_open, Word, (Game &game, u32 destination,
         const s32 length = s32_at(game, letters - 0xCu);
         // A string whose count (data - 4) is not negative is made private before a letter is read.
         const auto letter = [&](u32 index) {
-            if (s32_at(game, letters - 4u) >= 0) func_08B88FF8(game, &letters);
+            if (s32_at(game, letters - 4u) >= 0) String_leak_hard(game, &letters);
             return s8_at(game, letters + index);
         };
         u32 flags = 0u;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A4C9A4u, MSystemDialog_open, Word, (Game &game, u32 destination,
     while (func_08ACC93C(game, &state) == 0xFFFFFFFFu) {
         sleep_microseconds(game, 0x3E8u);
         if (func_08B1A844(game) != 0u) {
-            func_08ACC624(game, pointer_cast<Object_08ACC624>(&state));
+            abort_dialog(game, pointer_cast<Object_08ACC624>(&state));
             break;
         }
     }
@@ -158,13 +158,13 @@ GT_FUNCTION(0x08A4C9A4u, MSystemDialog_open, Word, (Game &game, u32 destination,
     gt_core_holder_destroy(game, &made);
       // the empty string it is compared with
     release_string_093(game.rt, game.ctx, literal, frame.at(0u));
-    return func_08ACC6BC(game, &state);
+    return finish_and_invoke_callback(game, &state);
 }
 
 // Calls 0x08A4D79C on the object with `setting`, then copies the object's floats at +0x34 / +0x38 to *out_x / *out_y.
-GT_FUNCTION(0x08A4D9ECu, func_08A4D9EC, Void, (Game &game, Ptr<Object_08A4D9EC> object, Ptr<float> out_x, Ptr<float> out_y, u32 setting)) {
+GT_FUNCTION(0x08A4D9ECu, get_text_end_position, Void, (Game &game, Ptr<Object_08A4D9EC> object, Ptr<float> out_x, Ptr<float> out_y, u32 setting)) {
     GT_FRAME(0x10u);
-    func_08A4D79C(game, pointer_cast<Object_08A4CDD8>(object), setting, 0u, 0u, 1u);
+    lay_out_text(game, pointer_cast<Object_08A4CDD8>(object), setting, 0u, 0u, 1u);
     // One at a time: an output may alias the second field.
     *out_x = object->f34;
     *out_y = object->f38;
@@ -172,36 +172,36 @@ GT_FUNCTION(0x08A4D9ECu, func_08A4D9EC, Void, (Game &game, Ptr<Object_08A4D9EC> 
 
 // Reloads the object's handle at +0xA4 from `source`: releases the old one (0x08A4DD4C), reads a record with 0x08B10204
 // and, if its handle is not zero, opens it (0x08A4DD6C) and stores it. Returns 0.
-GT_FUNCTION(0x08A4DDB8u, func_08A4DDB8, Void, (Game &game, Ptr<Object_08A4CD1C> object, u32 source)) {
+GT_FUNCTION(0x08A4DDB8u, reload_texture_file, Void, (Game &game, Ptr<Object_08A4CD1C> object, u32 source)) {
     GT_FRAME(0x90u);
-    if (object->fA4 != 0u) func_08A4DD4C(game, object);
+    if (object->fA4 != 0u) free_record_table(game, object);
 
     const u32 loaded = frame.at(0x40u);
-    func_08B10204(game, loaded, source, 1u);
+    request_file_with_zero_pair_2(game, loaded, source, 1u);
     const u32 record = frame.at(0u);
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, record + offset, word(game, loaded + offset));
 
     const Ptr<Object_08A4DD6C> handle = word(game, record + 0x20u);
     if (handle != 0u) {
-        func_08A4DD6C(game, handle);
+        relocate_and_place_textures(game, handle);
         object->fA4 = handle;
     }
 }
 
 // Builds a scratch context for `object`, makes an item from the string `text` (by 0x08A4E198 when the object's flag 0x1000 is
 // set, else by 0x08A4E084 with its length), hands the object to 0x08A4E6F4 and returns the item.
-GT_FUNCTION(0x08A4E58Cu, func_08A4E58C, Void, (Game &game, Ptr<Object_08A4CDD8> object, u32 text, u32 measure_flag)) {
+GT_FUNCTION(0x08A4E58Cu, print_text, Void, (Game &game, Ptr<Object_08A4CDD8> object, u32 text, u32 measure_flag)) {
     const u32 inverted = (measure_flag & 0xFFu) ^ 1u;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08A4DE78, scratch, 0u);
-    func_08A4DEC8(game, &scratch, object, inverted);
+    Class_08CD1EF8_construct_2(game, &scratch, object, inverted);
     if ((object->f58 & 0x1000u) != 0u) {
-        func_08A4E198(game, pointer_cast<Object_08A4DFB4>(&scratch), text);
+        layout_marked_up_text(game, pointer_cast<Object_08A4DFB4>(&scratch), text);
     } else {
         const u32 length = gt_libc_strlen(game, text);
-        func_08A4E084(game, &scratch, text, length);
+        Class_08CD1EF8_layout_plain_text(game, &scratch, text, length);
     }
-    func_08A4E6F4(game, object, 0u, inverted);
+    update_and_draw_sprites(game, object, 0u, inverted);
     Class_08CD1EF8_destroy(game, &scratch);
 }
 

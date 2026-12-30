@@ -12,7 +12,7 @@ using namespace structured;
 namespace {
 
 // Calls a member function of the invoker on the object picked by `index_slot`, then a second bound member on that result
-// with the converted `value_argument` (func_08B8C590), and returns what the second one returns.
+// with the converted `value_argument` (get_bool_value), and returns what the second one returns.
 u32 tagged_int(Game &game, u32 invoker, u32 index_slot, u32 value_argument) {
     GT_FRAME(0x10u);
     const u32 tag = word(game, invoker + 0x18u);
@@ -39,7 +39,7 @@ u32 tagged_int(Game &game, u32 invoker, u32 index_slot, u32 value_argument) {
         low_word_before(game, 0u);
         high_word_before(game, half);
     }
-    const u32 value = func_08B8C590(game, value_argument);
+    const u32 value = get_bool_value(game, value_argument);
     frame.close();
     return call_address(game, target, {pointer, value}).v0;
 }
@@ -47,12 +47,12 @@ u32 tagged_int(Game &game, u32 invoker, u32 index_slot, u32 value_argument) {
 } // namespace
 
 // Two-step bound member call: a0 is the invoker, a1 points at the object's address, a2 is the value to convert.
-GT_FUNCTION(0x08B8CB18u, func_08B8CB18, Word, (Game &game, Ptr<Object_08B8CB18> invoker, u32 index_slot, u32 value_argument)) {
+GT_FUNCTION(0x08B8CB18u, Class_08CBE9C8_call_member_with_int, Word, (Game &game, Ptr<Object_08B8CB18> invoker, u32 index_slot, u32 value_argument)) {
     return tagged_int(game, invoker, index_slot, value_argument);
 }
 
 // Two-step bound member call: a0 is the invoker, a1 points at the object's address, a2 is the value to convert.
-GT_FUNCTION(0x08BEE09Cu, func_08BEE09C, Word, (Game &game, Ptr<Object_08B8CB18> invoker, u32 index_slot, u32 value_argument)) {
+GT_FUNCTION(0x08BEE09Cu, Class_08CCE0B0_call_member_with_int, Word, (Game &game, Ptr<Object_08B8CB18> invoker, u32 index_slot, u32 value_argument)) {
     return tagged_int(game, invoker, index_slot, value_argument);
 }
 

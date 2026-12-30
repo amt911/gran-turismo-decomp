@@ -38,7 +38,7 @@ u32 chain_walk(Game &game, u32 self, u32 visit, u32 step) {
 
 } // namespace
 
-GT_FUNCTION(0x0896A040u, func_0896A040, Word, (Game &game, Ptr<Object_0896A040> self)) {
+GT_FUNCTION(0x0896A040u, set_chain_absolute_mode, Word, (Game &game, Ptr<Object_0896A040> self)) {
     GT_FRAME(0x10u);
     return chain_walk(game, self, 0x08969F64u, 0x08968A38u);
 }

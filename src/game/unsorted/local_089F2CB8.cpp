@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A396A4u, MProgress_getRemainSecond, Word, (Game &game, u32 resul
     {
         const u32 out = result_holder;
         const Ptr<Object_08A38B2C> object = produce(game, 0x08A391F0u, frame.at(0u), text_08CAD378);
-        const u32 value = func_08A38B2C(game, object);
+        const u32 value = round_down_remaining_seconds(game, object);
         adhoc_new_integer_object(game, frame.at(4u), value);
         {
             u32 temporary = frame.at(4u);
