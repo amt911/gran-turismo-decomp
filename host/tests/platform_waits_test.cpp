@@ -109,6 +109,25 @@ void turns() {
     game([](auto &rt) { started(rt, 20u, [] { host::sleep_thread(); }), host::sleep_thread(); }, "deadlock while waiting for sleep");
 }
 
+void their_place() {
+    is(game([](auto &rt) {
+           const s32 gate = host::create_semaphore(0u, 0u, 0, 1, 0u);
+           started(rt, 32u, [gate] { note("b"), host::wait_semaphore(gate, 1, 0u), note("b"); });
+           host::delay_thread(1u), note("a"), host::signal_semaphore(gate, 1), note("a");
+       }), "baab", "one of the same number does not take the turn");
+    is(game([](auto &rt) {
+           const u32 inside = function(rt, [](psprecomp::AllegrexContext &ctx) {
+               const auto before = gt::call_place;
+               host::delay_thread(5u);
+               check(gt::call_place.registers == before.registers && gt::call_place.registers == &ctx && gt::call_place.depth == before.depth && before.depth == 1u, "each thread has its own calls");
+               note("a");
+           });
+           const u32 other = function(rt, [](psprecomp::AllegrexContext &) { note("b"), host::delay_thread(9u), note("b"); });
+           started(rt, 20u, [&rt, other] { host::delay_thread(1u), (void)gt::call_guest(rt, *gt::call_place.registers, other, {}); });
+           (void)gt::call_guest(rt, *gt::call_place.registers, inside, {});
+       }), "bab", "in the middle of a call");
+}
+
 void ends() {
     is(game([](auto &rt) {
            const s32 thread = started(rt, 40u, [] { note("b"), host::exit_thread(5), note("never"); });
@@ -235,6 +254,12 @@ void calls() {
            check(!in_vblank_handler() && !in_handler(), "and are over");
        }), "aaxyaaa", "the vblank");
     is(game([](auto &rt) {
+           host::register_sub_intr_handler(30u, 0u, function(rt, [](psprecomp::AllegrexContext &) { note("x"); }), 0u);
+           host::enable_sub_intr(30u, 0u);
+           started(rt, 20u, [] { host::delay_thread(16690u), note("b"); });
+           host::delay_thread(16695u), note("a");
+       }), "xba", "once, also when two threads wait for the same one");
+    is(game([](auto &rt) {
            const u32 drawn = function(rt, [](psprecomp::AllegrexContext &ctx) { note("d"), check(ctx.gpr[4] == 3u && ctx.gpr[5] == 4u, "the list and its argument"); });
            call_after_drawing(drawn, 3u, 4u), call_after_drawing(drawn, 3u, 4u);
            note("a"), host::delay_thread(1u), note("a"), host::delay_thread(1u), note("a"), host::delay_thread(1u);
@@ -268,6 +293,16 @@ void time_goes_on() {
            note("a");
            check(virtual_time_us >= 10u && virtual_time_us <= 12u, "forty calls, ten microseconds: " + std::to_string(virtual_time_us));
        }), "baba", "who has waited enough runs between two calls of another");
+    game([](auto &rt) {  // a change of turn is two calls: the one that gave it and the one that went on, and who asked for it does not count it again
+        const s32 gate = host::create_semaphore(0u, 0u, 0, 1, 0u);
+        started(rt, 20u, [gate, &rt] {
+            for (int n = 0; n < 20; ++n) host::wait_semaphore(gate, 1, 0u), gt::count_call(rt, *gt::call_place.registers);
+        });
+        const std::uint64_t before = virtual_time_us;
+        for (int n = 0; n < 19; ++n) host::signal_semaphore(gate, 1), gt::count_call(rt, *gt::call_place.registers);
+        check(virtual_time_us - before == 19u, "nineteen times there and back, four calls each: " + std::to_string(virtual_time_us - before));
+        host::signal_semaphore(gate, 1);
+    });
     set_tick(0u);
     stop_after(0.02);
     game([](auto &) { for (;;) host::delay_thread(1u); }, "Wall-clock limit reached");
@@ -305,6 +340,7 @@ void cases() {
 
 int main() {
     turns();
+    their_place();
     ends();
     other_threads();
     semaphores();
