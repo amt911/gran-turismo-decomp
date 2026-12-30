@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A09274u, mColorFace_blend_func_name, Word, (Game &game, u32 out,
         mColorFace_holder_from(game, address_of(local_C), source);
         const Ptr<Object_08A08384_1> name = local_C;
         if (name == 0u) gt_core_null_object_check(game);
-        func_08A08384(game, address_of(local_10), name);
+        get_blend_func_name(game, address_of(local_10), name);
         StringObject_make(game, &local_14, &local_10);
         if (out != address_of(local_14)) gt_core_holder_reset(game, out, local_14);
         gt_core_holder_destroy(game, &local_14);
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08A09274u, mColorFace_blend_func_name, Word, (Game &game, u32 out,
         const u32 object = args->f0;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xCu, {address_of(local_4), object});
-        func_08A07468(game, owner, address_of(local_4));
+        set_blend_func_from_name(game, owner, address_of(local_4));
         release(local_4);
         return gt_core_holder_destroy(game, &local_8);
     }
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A2B5DCu, MSystemUtility_disconnectAdHoc, Word, (Game &game, u32 
     const Ptr<Object_08B0980C> owner = func_08B0979C(game);
     const Ptr<Object_08B2F44C> record = func_08B09A04(game, owner);
     if (record->f4 != 0u) func_08B3027C(game, record);
-    const u32 value = func_08B327AC(game, &g_08D69170, 0u);
+    const u32 value = Class_08CDA730_switch_network_mode(game, &g_08D69170, 0u);
     return assign_bool_582(game, object, frame.at(0u), value);
 }
 
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A2F1C8u, MPDINetwork_isInitializedCommunicator, Word, (Game &gam
         key = call_virtual(game, source, 0x3Cu, {source, 0u}).v0;
         slot = frame.at(4u);
     }
-    const u32 value = func_08B0A83C(game, g_08CF6648, key);
+    const u32 value = is_communicator_initialized(game, g_08CF6648, key);
     return assign_bool_582(game, target, slot, value);
 }
 
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A30918u, MPDINetwork_isAdHocMatchingEntryOpen, Word, (Game &game
 // Stores the value of 0x08B31AB4(0x08D69170) as a boolean object in the holder a0.
 GT_FUNCTION(0x08A30D5Cu, MNetworkInterface_isUp, Word, (Game &game, u32 target)) {
     GT_FRAME(0x20u);
-    const u32 value = func_08B31AB4(game, &g_08D69170);
+    const u32 value = Class_08CDA730_is_network_up(game, &g_08D69170);
     return assign_bool_582(game, target, frame.at(0u), value);
 }
 

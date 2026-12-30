@@ -17,7 +17,7 @@ using namespace structured;
 
 // Destroys the 0x1C-byte records in [first, end): 0x08BDD7C8 on the words at +0x10/+0x14 and free of the +0x10 pointer,
 // then 0x08BDD7B8 on the words at +0/+4 and free of the +0 pointer. Leaves the last free's result in v0.
-GT_FUNCTION(0x08BDDCC8u, func_08BDDCC8, Void, (Game &game, Ptr<Object_08BDDCC8> first, Ptr<Object_08BDDCC8> end)) {
+GT_FUNCTION(0x08BDDCC8u, destroy_records_2, Void, (Game &game, Ptr<Object_08BDDCC8> first, Ptr<Object_08BDDCC8> end)) {
     GT_FRAME(0x30u);
     if (first == end) return;
     u32 current = first;

@@ -89,7 +89,7 @@ using namespace st_08A4E01C;
 GT_FUNCTION(0x08A4EE08u, func_08A4EE08, Void, (Game &game, Ptr<Object_08A4CDD8> self, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     self->fA0 = 0.0f;
-    func_08A4E6F4(game, self, 1u, flag);
+    update_and_draw_sprites(game, self, 1u, flag);
 }
 
 } // namespace gt::game

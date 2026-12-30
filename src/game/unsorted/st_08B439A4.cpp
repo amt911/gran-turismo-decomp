@@ -54,7 +54,7 @@ using namespace structured;
 using namespace st_08B439A4;
 
 // Finds the id with the largest key in the list of the object's +0x8DC block; when virtual +0x90 returns that id, goes on to 0x08B437C0.
-GT_FUNCTION(0x08B439A4u, func_08B439A4, Void, (Game &game, Ptr<Object_08B08450> object)) {
+GT_FUNCTION(0x08B439A4u, refresh_handles_if_top_ranked, Void, (Game &game, Ptr<Object_08B08450> object)) {
     {
         GT_FRAME(0x10u);
         u32 best_id = 0u;
@@ -81,17 +81,17 @@ GT_FUNCTION(0x08B439A4u, func_08B439A4, Void, (Game &game, Ptr<Object_08B08450> 
         }
         if (answer != best_id) return;
     }
-    func_08B437C0(game, object);
+    refresh_registration_handles(game, object);
 }
 
 // Builds a request on the stack from a1-a3 and hands it, with a local address, to the virtual +0xB0 of the object a0.
-GT_FUNCTION(0x08B48258u, func_08B48258, Void, (Game &game, Ptr<Object_08B48258> object, u32 first, Ptr<u8> second, u32 third)) {
+GT_FUNCTION(0x08B48258u, send_request_with_blank_address, Void, (Game &game, Ptr<Object_08B48258> object, u32 first, Ptr<u8> second, u32 third)) {
     GT_FRAME(0x570u);
     GT_LOCAL(Object_08B3F7CC, address, 0u);
     const u32 request = frame.at(0x18u);
     func_08B47AB8(game, request);
     put(game, frame.at(0x2Cu), first);
-    func_08B47AE8(game, request, second, third);
+    set_payload(game, request, second, third);
     func_08B3FA98(game, &address);
     const Ptr<Object_08B48258_table> table = object->f0;
     const u32 method = table->fB0;

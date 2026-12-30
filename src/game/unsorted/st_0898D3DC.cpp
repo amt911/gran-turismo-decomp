@@ -35,15 +35,15 @@ using namespace structured;
 
 // Constructor of an object (a0 = self): runs the base constructor, installs the vtables and embedded members, and
 // finishes with the 0x0896A9C4 initialiser given a {256.0, 24.0} float pair in the frame.
-GT_FUNCTION(0x0898D3DCu, func_0898D3DC, Void, (Game &game, Ptr<Object_08969B48> self)) {
+GT_FUNCTION(0x0898D3DCu, mTextFace_construct_2, Void, (Game &game, Ptr<Object_08969B48> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_0896BDF8(game, pointer_cast<mWidget>(self));
+    mWidget_construct_2(game, pointer_cast<mWidget>(self));
     self->f0 = methods_08CBC030;
     self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
-    func_08984824(game, self + 0xF0u);
-    func_089CC6C0(game, address_of(self->f1E0));
+    Class_08CCE158_construct_2(game, self + 0xF0u);
+    create_string_holder(game, address_of(self->f1E0));
     self->f1F4 = &g_08D74FDC;
     self->f1E4 = 0u;
     put8(game, self + 0x1E8u, 0u);
@@ -54,7 +54,7 @@ GT_FUNCTION(0x0898D3DCu, func_0898D3DC, Void, (Game &game, Ptr<Object_08969B48> 
     self->f1F0 = 0.0f;
     local_4 = 256.0f;
     local_0 = 24.0f;
-    func_0896A9C4(game, pointer_cast<Object_08808D54>(self), 0u, 0u, &local_4, &local_0);
+    set_bounds_2(game, pointer_cast<Object_08808D54>(self), 0u, 0u, &local_4, &local_0);
 }
 
 // Looks up an object through the frame's smart pointer (0x0898E170), copies the two floats at object+0x170 into
@@ -75,20 +75,20 @@ GT_FUNCTION(0x0898E210u, MTextBoxFace_resetScale, Word, (Game &game, u32, u32 so
 
 // When a2 > 0, looks up an object through the frame's smart pointer (0x0898E170), hands it with a3 to 0x0898E268
 // (reporting a null one to 0x08A5BB7C) and destroys the pointer.
-GT_FUNCTION(0x0898E2F4u, func_0898E2F4, Void, (Game &game, u32, u32 source, u32 count, u32 extra)) {
+GT_FUNCTION(0x0898E2F4u, assign_text_from_source, Void, (Game &game, u32, u32 source, u32 count, u32 extra)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
     mTextBoxFace_holder_from(game, address_of(local_0), source);
     const u32 object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
-    func_0898E268(game, object, extra);
+    assign_string_or_default(game, object, extra);
     gt_core_holder_destroy(game, &local_0);
 }
 
 // Constructor of an object (a0 = self): builds the callback list in the frame, allocates a 0x38-byte object and
 // attaches it to self, then registers five (name, callback) pairs on self's holder; returns self.
-GT_FUNCTION(0x08991490u, func_08991490, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08991490u, construct_and_register_methods, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, text_08CA3F0C);
@@ -107,15 +107,15 @@ GT_FUNCTION(0x08991490u, func_08991490, Void, (Game &game, Ptr<u32> self)) {
     for (const Pair &pair : pairs) {
         const Ptr<Object_08A8220C> holder = *self;
         if (holder == 0u) gt_core_null_object_check(game);
-        func_08B86FB0(game, pointer_cast<Object_08808D54>(holder), pair.name, pair.callback);
+        register_named_method(game, pointer_cast<Object_08808D54>(holder), pair.name, pair.callback);
     }
 }
 
 // Constructor (a0 = self): calls 0x089FF16C, sets the vtables 0x08CCC310 at +0 and 0x08CCC4F0 at +0x38, clears
 // +0x9C and +0xA0.
-GT_FUNCTION(0x08991B10u, func_08991B10, Word, (Game &game, Ptr<mSequenceActor> self)) {
+GT_FUNCTION(0x08991B10u, mSequenceActor_construct_2, Word, (Game &game, Ptr<mSequenceActor> self)) {
     GT_FRAME(0x10u);
-    func_089FF16C(game, pointer_cast<mCompositeActor>(self));
+    mCompositeActor_construct(game, pointer_cast<mCompositeActor>(self));
     self->f0 = methods_08CCC310;
     self->f38 = methods_08CCC4F0;
     self->fA0 = 0u;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08991B10u, func_08991B10, Word, (Game &game, Ptr<mSequenceActor> s
 // +0x9C and +0xA0.
 GT_FUNCTION(0x08991B54u, mSequenceActor_construct, Void, (Game &game, Ptr<mSequenceActor> self)) {
     GT_FRAME(0x10u);
-    func_089FF16C(game, pointer_cast<mCompositeActor>(self));
+    mCompositeActor_construct(game, pointer_cast<mCompositeActor>(self));
     self->f0 = methods_08CCC310;
     self->f38 = methods_08CCC4F0;
     self->fA0 = 0u;
@@ -146,11 +146,11 @@ GT_FUNCTION(0x0899315Cu, mScrolledWindow_destroy, Word, (Game &game, Ptr<Object_
         const u32 second = self->f12C;
         if (second != 0u) gt_core_object_release_weak(game, second);
     }
-    return func_08A0DD40(game, pointer_cast<mBox>(self));
+    return mBox_destroy_2(game, pointer_cast<mBox>(self));
 }
 
 // Under the heap lock, returns the node at self+0x144 when it is set and its word at +4 is nonzero, else 0.
-GT_FUNCTION(0x08993668u, func_08993668, Word, (Game &game, Ptr<Object_08966DA4> self)) {
+GT_FUNCTION(0x08993668u, get_valid_node, Word, (Game &game, Ptr<Object_08966DA4> self)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, &g_08CF442C);
     const Ptr<Object_08993668_result> node = pointer_cast<Object_08993668_result>(self->f144.f0);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08993F1Cu, mScrollbar_destroy, Word, (Game &game, Ptr<mScrollbar> 
         self->f38 = methods_08CC8C28;
         if (member != 0u) gt_core_object_release_weak(game, member);
     }
-    return func_08A0DD40(game, pointer_cast<mBox>(self));
+    return mBox_destroy_2(game, pointer_cast<mBox>(self));
 }
 
 // Constructor (a0 = self): calls 0x08A02B98, sets the vtable word 0x08CC8EC0 at +0 and 0x08CC9118 at +0x38, then
@@ -178,7 +178,7 @@ GT_FUNCTION(0x08993F1Cu, mScrollbar_destroy, Word, (Game &game, Ptr<mScrollbar> 
 GT_FUNCTION(0x08994660u, mScrollable_construct, Void, (Game &game, Ptr<mScrollable> self)) {
     {
         GT_FRAME(0x10u);
-        func_08A02B98(game, pointer_cast<mComposite>(self));
+        mComposite_construct_2(game, pointer_cast<mComposite>(self));
         self->f0 = methods_08CC8EC0;
         self->f38 = methods_08CC9118;
         func_08A0EB5C(game, address_of(self->f118), &g_08CF6ED8);

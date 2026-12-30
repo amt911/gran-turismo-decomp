@@ -27,10 +27,10 @@ using namespace structured;
 
 // Starts an object once its 64-bit deadline (+0x700) has been reached by its clock (+0x90). With none armed, one is armed and,
 // if `flag` is set, waited for frame by frame. Returns 1 when started (now or before), 0 when the deadline is not waited out.
-GT_FUNCTION(0x088D8918u, func_088D8918, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 flag)) {
+GT_FUNCTION(0x088D8918u, start_when_deadline_reached, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 flag)) {
     GT_FRAME(0x10u);
     if (self->f5E8.f28.fE8 != 0u) return 1u;
-    if (func_088D9E58(game, self) != 0u) func_088D6E9C(game, self);
+    if (func_088D9E58(game, self) != 0u) set_flag_if_state_holds(game, self);
 
     const u32 stored_low = word(game, self + 0x700u);
     const u32 stored_high = word(game, self + 0x704u);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x088D8918u, func_088D8918, Word, (Game &game, Ptr<Object_08865F04_2
         }
     }
 
-    func_088FE6BC(game, word(game, self + 0x14u));
+    release_shared_slots(game, word(game, self + 0x14u));
     const u32 started = self->f5E8.f28.fE8;
     put(game, self + 0x6C0u, 0xFFFFFFFFu);
     put(game, self + 0x6C4u, 0xFFFFFFFFu);
@@ -75,11 +75,11 @@ GT_FUNCTION(0x088D8918u, func_088D8918, Word, (Game &game, Ptr<Object_08865F04_2
         const Ptr<Object_088CEF14_4> stream = word(game, self + 0x14u);
         self->f5E8.f28.fE8 = 1u;
         func_088FE2EC(game, stream);
-        func_08B28C74(game, self + 0x6CCu);
+        signal_waiter_locked(game, self + 0x6CCu);
         func_08B1B99C(game, word(game, self + 0x6C8u));
         put(game, self + 0x6C8u, 0u);
     }
-    func_088FE308(game, word(game, self + 0x14u));
+    reset_contents_under_lock(game, word(game, self + 0x14u));
     func_0896275C(game, self + 0x6A4u);
     const Ptr<Object_088D8918_holder> holder = self->f5E8.f28.fA8;
     put(game, self + 0x6B4u, 0u);
@@ -94,12 +94,12 @@ GT_FUNCTION(0x088D8918u, func_088D8918, Word, (Game &game, Ptr<Object_08865F04_2
 
 // Under the lock 0x08CF6250: when the singleton 0x08CF6240 is null and the list of 08A17698 is not empty, copies the first node's
 // holder to 0x08CF6244, then creates the 0x130-byte object, initialises it, stores it in the singleton and runs its vtable +8.
-GT_FUNCTION(0x08A17818u, func_08A17818, Void, (Game &game)) {
+GT_FUNCTION(0x08A17818u, create_pending_singleton, Void, (Game &game)) {
     GT_FRAME(0x30u);
     gt_libc_page_heap_heap_lock(game, &g_08CF6250);
-    Ptr<Object_08A17818_list> list = func_08A17698(game);
+    Ptr<Object_08A17818_list> list = get_static_ring(game);
     if (list->f0 != list && g_08CF6240 == 0u) {
-        list = func_08A17698(game);
+        list = get_static_ring(game);
         const Ptr<Object_08A17818_holder> node = list->f0;
         if (node + 8u != &g_08CF6244) {
             String_assign(game, &g_08CF6244, address_of(node->f8));
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08A17818u, func_08A17818, Void, (Game &game)) {
                 g_08CF6248 = node->fC;
             }
         }
-        list = func_08A17698(game);
+        list = get_static_ring(game);
         const Ptr<Object_08A17818_holder> holder = list->f0;
         func_08B5C094(game, pointer_cast<Object_08B5C094>(holder));
         const u32 stored = holder->fC;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A17818u, func_08A17818, Void, (Game &game)) {
         free_memory(game, holder);
         const u32 previous = g_08CF6244;
         const Ptr<Object_08C18CE4> allocated = static_cast<u32>(operator_new(game, 0x130u));
-        func_08B0DBF8(game, pointer_cast<Object_08B0DBF8>(allocated));
+        Class_08CD7C08_construct(game, pointer_cast<Object_08B0DBF8>(allocated));
         allocated->f0 = methods_08CD05C0;
         if (func_08B0EA48(game, allocated, previous) != 0u) {
             allocated->f30 = 0x08A17A0Cu;

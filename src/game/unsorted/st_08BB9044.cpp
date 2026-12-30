@@ -67,7 +67,7 @@ static void assign_member_string_r268(Game &game, u32 self, u32 output, u32 hold
     low_word_before(game, callee_entry_value);
     call_address(game, second_target, {address_of(local_4), second_receiver, answer});
 
-    func_08BE9EEC(game, address_of(local_8), &local_4);
+    assign_string_value(game, address_of(local_8), &local_4);
     const u32 built = local_8;
     if (output != address_of(local_8)) gt_core_holder_reset(game, output, built);
     gt_core_holder_destroy(game, &local_8);
@@ -82,7 +82,7 @@ static void assign_member_string_r268(Game &game, u32 self, u32 output, u32 hold
 }
 
 // Tail-calls the virtual method at slot 8 of the object in a1, if not null; otherwise returns with v0 untouched.
-GT_FUNCTION(0x08BB9044u, func_08BB9044, Void, (Game &game, u32, Ptr<Object_08BB9044_1> object)) {
+GT_FUNCTION(0x08BB9044u, Class_08CC3B78_call_third_virtual, Void, (Game &game, u32, Ptr<Object_08BB9044_1> object)) {
     if (object == 0u) return;
     const Ptr<Object_08BB9044_table> table = object->f0;
     call_address(game, table->f8, {object});
@@ -90,21 +90,21 @@ GT_FUNCTION(0x08BB9044u, func_08BB9044, Void, (Game &game, u32, Ptr<Object_08BB9
 
 // Calls the member at self+0x14/+0x18 on holder[0], then the member at self+0x1C/+0x20 on its answer to fill a temporary,
 // builds a string from it (0x08BE9EEC) and assigns that to `out`. a0 = self, a1 = out, a2 = holder.
-GT_FUNCTION(0x08BFC1A0u, func_08BFC1A0, Void, (Game &game, Ptr<Object_08BFC1A0> self, u32 output, u32 holder)) {
+GT_FUNCTION(0x08BFC1A0u, Class_08CCEC00_assign_string_from_members, Void, (Game &game, Ptr<Object_08BFC1A0> self, u32 output, u32 holder)) {
     assign_member_string_r268(game, self, output, holder);
 }
 
 // Calls 0x08AA2A30(arg) and 0x08AA2898(arg+4) (float), then the member at binding+0x14/+0x18 on holder[0], and ends with
 // the member at binding+0x1C/+0x20 on its answer with (receiver, first_result, float). a0 = binding, a2 = holder, t0 = arg.
-GT_FUNCTION(0x08C053E8u, func_08C053E8, Word, (Game &game, Ptr<Object_08C053E8> binding, u32, Ptr<Object_08C053E8_2> holder, u32, u32 arg)) {
+GT_FUNCTION(0x08C053E8u, Class_08CCF610_call_member_chain_with_int_float, Word, (Game &game, Ptr<Object_08C053E8> binding, u32, Ptr<Object_08C053E8_2> holder, u32, u32 arg)) {
     float value;
     u32 first_result;
     u32 second_receiver;
     u32 second_target;
     {
         GT_FRAME(0x30u);
-        first_result = func_08AA2A30(game, arg);
-        value = func_08AA2898(game, arg + 4u);
+        first_result = get_held_integer(game, arg);
+        value = get_held_float(game, arg + 4u);
         const u32 adjust = binding->f18;
         const u32 object = holder->f0;
         const u32 function = binding->f14;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08C053E8u, func_08C053E8, Word, (Game &game, Ptr<Object_08C053E8> 
 
 // Same as 08BFC1A0: two chained member calls from self on holder[0], the resulting string assigned to `out`.
 // a0 = self, a1 = out, a2 = holder.
-GT_FUNCTION(0x08C157C4u, func_08C157C4, Void, (Game &game, Ptr<Object_08BFC1A0> self, u32 output, u32 holder)) {
+GT_FUNCTION(0x08C157C4u, Class_08CD02C0_assign_chained_member_string, Void, (Game &game, Ptr<Object_08BFC1A0> self, u32 output, u32 holder)) {
     assign_member_string_r268(game, self, output, holder);
 }
 

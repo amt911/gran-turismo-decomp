@@ -65,24 +65,24 @@ GT_FUNCTION(0x08A736A8u, func_08A736A8, Word, (Game &game, Ptr<Object_08A736A8> 
 
 // (result, object): builds the description text of `object` (0x08AAB5DC builder, name, member at +0x14 via virtual +0xC
 // or "none", suffix 0x08CB0C5C), stores it through 0x08B88F44 into `result` and releases the temporaries. Returns result.
-GT_FUNCTION(0x08A7481Cu, func_08A7481C, Word, (Game &game, Ptr<Object_08A74418> result, Ptr<Object_08A7481C_1> object)) {
+GT_FUNCTION(0x08A7481Cu, Class_08CD3A18_build_description_text, Word, (Game &game, Ptr<Object_08A74418> result, Ptr<Object_08A7481C_1> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, builder, 8u);
     GT_LOCAL(u32, holder, 4u);
     func_08AAB5DC(game, &builder);
-    func_08AABA8C(game, address_of(builder), text_08CB0C40);
+    append_c_string_3(game, address_of(builder), text_08CB0C40);
     const u32 label = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
-    const u32 stream = func_08AABA8C(game, address_of(builder), label);
-    func_08AABA8C(game, stream, table_08CB0C50);
+    const u32 stream = append_c_string_3(game, address_of(builder), label);
+    append_c_string_3(game, stream, table_08CB0C50);
     const u32 member = object->f14;
     if (member == 0u) {
-        func_08AABA8C(game, address_of(builder), text_08CB0C54);
+        append_c_string_3(game, address_of(builder), text_08CB0C54);
     } else {
         call_virtual(game, member, 0xCu, {address_of(holder), member});
-        func_08AAB710(game, address_of(builder), address_of(holder));
+        append_text_3(game, address_of(builder), address_of(holder));
         release_string_374(game.rt, game.ctx, holder, frame.at(1u));
     }
-    func_08AABA8C(game, address_of(builder), table_08CB0C5C);
+    append_c_string_3(game, address_of(builder), table_08CB0C5C);
     const Ptr<u32> text = func_08AAB540(game, &builder);
     String_copy(game, pointer_cast<Object_08B88F44>(result), text);
     release_string_374(game.rt, game.ctx, builder, frame.at(0u));
@@ -92,21 +92,21 @@ GT_FUNCTION(0x08A7481Cu, func_08A7481C, Word, (Game &game, Ptr<Object_08A74418> 
 // (self, holder, name, arg): runs 0x08A98220(self, holder, name, arg), sets the vtable to 0x08CD3AE8, builds
 // the name string (0x08A7F8E8), copies it and appends the object at word(holder) + 4 (with its strlen) into a third
 // string that 0x08A69654 stores at self + 0x14, releases the three strings and calls 0x08A76ABC(self + 0x18, arg).
-GT_FUNCTION(0x08A75738u, func_08A75738, Void, (Game &game, Ptr<Object_08A7531C> self, Ptr<Object_08A75738_1> holder, Ptr<Object_08808D54> name, Ptr<u32> arg)) {
+GT_FUNCTION(0x08A75738u, Class_08CD3AE8_construct_2, Void, (Game &game, Ptr<Object_08A7531C> self, Ptr<Object_08A75738_1> holder, Ptr<Object_08808D54> name, Ptr<u32> arg)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    func_08A98220(game, address_of(self->f0), holder);
+    Class_08CD4730_construct(game, address_of(self->f0), holder);
     self->f0 = methods_08CD3AE8;
-    func_08A7F8E8(game, &local_4, name, 0u, text_08CB0D94);
+    build_qualified_path(game, &local_4, name, 0u, text_08CB0D94);
     String_copy(game, pointer_cast<Object_08B88F44>(&local_8), &local_4);
     String_append_text(game, pointer_cast<Object_08BEED1C>(&local_8), text_08CB0D94, 2u);
     const Ptr<u8> object = holder->f0->f4;
     String_copy(game, pointer_cast<Object_08B88F44>(&local_C), &local_8);
     const u32 size = gt_libc_strlen(game, object);
     String_append_text(game, pointer_cast<Object_08BEED1C>(&local_C), object, size);
-    func_08A69654(game, self + 0x14u, address_of(local_C));
+    set_interned_name(game, self + 0x14u, address_of(local_C));
     release_string_374(game.rt, game.ctx, local_C, frame.at(2u));
     release_string_374(game.rt, game.ctx, local_8, frame.at(1u));
     release_string_374(game.rt, game.ctx, local_4, frame.at(0u));
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A75738u, func_08A75738, Void, (Game &game, Ptr<Object_08A7531C> 
 // (self, arg): zeroes the three words of self, allocates 4 bytes (0x08A5BC20), stores the block at +0, +4 and
 // block + 4 at +8, runs the initialisers on frame + 4 and the block (0x08C251D0(block, 1, frame+4, frame)), stores
 // word(self) + 4 at +4 and calls 0x08A6A23C(block, arg). Returns that call's result.
-GT_FUNCTION(0x08A75B38u, func_08A75B38, Word, (Game &game, Ptr<Object_08A75B38> self, Ptr<Object_08A6A23C_1> arg)) {
+GT_FUNCTION(0x08A75B38u, construct_single_element_vector, Word, (Game &game, Ptr<Object_08A75B38> self, Ptr<Object_08A6A23C_1> arg)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     self->f0 = 0u;
@@ -126,23 +126,23 @@ GT_FUNCTION(0x08A75B38u, func_08A75B38, Word, (Game &game, Ptr<Object_08A75B38> 
     self->f8 = block + 4u;
     self->f0 = block;
     self->f4 = block;
-    func_08A696E4(game, &local_4);
-    func_08C251D0(game, block, 1u, &local_4);
+    get_global_reference(game, &local_4);
+    fill_construct_symbols_2(game, block, 1u, &local_4);
     Symbol_release(game, &local_4);
     const Ptr<u32> current = self->f0;
     self->f4 = current + 4u;
-    return func_08A6A23C(game, current, arg);
+    return assign_reference_2(game, current, arg);
 }
 
 // (first, second): calls 0x08C252FC when they differ, then returns `first`.
-GT_FUNCTION(0x08A75D88u, func_08A75D88, Void, (Game &game, Ptr<u32> first, Ptr<Object_08A75D88_1> second)) {
+GT_FUNCTION(0x08A75D88u, assign_symbol_vector, Void, (Game &game, Ptr<u32> first, Ptr<Object_08A75D88_1> second)) {
     GT_FRAME(0x10u);
-    if (first != second) func_08C252FC(game, first, second);
+    if (first != second) copy_assign_symbol_vector(game, first, second);
 }
 
 // (self, a1, a2, a3): dispatches virtual +0x24(self, a1), then tail-calls virtual +0x11C of the result with
 // (result, a1, a2, a3).
-GT_FUNCTION(0x08A76E94u, func_08A76E94, Word, (Game &game, Ptr<Object_08808D54> self, u32 arg1, Ptr<Object_089BA6E8_2> arg2, Ptr<Object_08A76E94_3> arg3)) {
+GT_FUNCTION(0x08A76E94u, hObject_dispatch_to_class_method, Word, (Game &game, Ptr<Object_08808D54> self, u32 arg1, Ptr<Object_089BA6E8_2> arg2, Ptr<Object_08A76E94_3> arg3)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A76E94_result_v2> result = call_virtual(game, self, 0x24u, {self}).v0;
     const u32 next = result->f0->f11C;
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08A76E94u, func_08A76E94, Word, (Game &game, Ptr<Object_08808D54> 
 
 // (self, -, a2, arg): returns 1. When a2 == 1, 0x08A76ABC(frame) yields the object at frame + 0 (checked through
 // 0x08A5BB7C with 0x08CB0E38 when null), calls its virtual +0xE8(object, arg) and destroys the holder at frame.
-GT_FUNCTION(0x08A77BE4u, func_08A77BE4, Word, (Game &game, u32, Ptr<u32> source, u32 mode, u32 arg)) {
+GT_FUNCTION(0x08A77BE4u, forward_single_argument, Word, (Game &game, u32, Ptr<u32> source, u32 mode, u32 arg)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode != 1u) return 1u;

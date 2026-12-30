@@ -125,6 +125,22 @@ One line of `config/shapes.tsv` names all the functions of a shape: an example, 
 The program keeps the type names of 59 classes of libstdc++ and libsupc++ (`St9exception`): the word before a method table points to the type, and the type to its name. `config/library_places.tsv` has the
 method of each place, in the order of the public library. `tools.library_names --write`, then `tools.names --write`. The game's own classes have no type names (FACTS).
 
+### Names that a model wrote (2026-12-30)
+
+About 14,000 names of `config/names.tsv` say `read by a model` in their evidence. Claude Sonnet 5.6 wrote them, from the functions that call nobody upwards, with the code and three calls of each. Then
+another model (DeepSeek V4.1 Flash) got part of the functions (about 2,600 of the names that are in the table) with three names, or three wrong ones, and chose; it chose the same name 97 times of
+100, and a name that it did not choose was left out. The evidence
+says when it read that one (`a second one chose it among three`) and how sure the first was. The functions with 20 callers or more were read by hand.
+
+**They say what the code does, and not that the game calls it so.** A name with a doubt is changed in the table. Left out: what the model called a guess, a name without a class that more than three functions
+would have, and the constructors and destructors of nobody knows what.
+
+### The fields that the game itself names (`tools/field_names.py`)
+
+A function that the game registers as the one that loads, reads or writes an attribute says which field it is, when the value comes from one field of the object or goes there: `self->scale_x`. The tool writes
+`field` lines in `config/types_by_hand.tsv`, with the functions that say it, for the structs of the class and of its children (`tools.classes --join` joins the structs of a class first). A flag inside a
+word, a field of a part, and a value that is looked up on the way (`operation_type_name` keeps a number) give no name. `--write` also changes the sources, where the compiler misses the old name.
+
 ### Giving a function a name (`config/names.tsv`)
 
 One line for each: address, name, class (`-` for none), kind and evidence. Three kinds, always counted apart: `game` (a text or a table of the program says it), `library`

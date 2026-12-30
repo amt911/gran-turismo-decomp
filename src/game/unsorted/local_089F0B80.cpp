@@ -35,7 +35,7 @@ GT_FUNCTION(0x089F0B80u, func_089F0B80, Word, (Game &game, Ptr<Object_089F09F4> 
 // Calls 0x08AE34A8 on every node of the list at object (a0) +0x18; the next node is read before each call.
 // Nodes with a negative word at +8 end the list. Returns the last call's v0/v1 pair, or for an empty list
 // the ended flag in v0 and the first node in v1.
-GT_FUNCTION(0x08AE3568u, func_08AE3568, DoubleWord, (Game &game, Ptr<Object_08AE3568> object, u32, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE3568u, free_all_voices, DoubleWord, (Game &game, Ptr<Object_08AE3568> object, u32, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AE34A8> first = object->f18;
     const bool first_ended = signed_of(first->f8) < 0;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08AE3568u, func_08AE3568, DoubleWord, (Game &game, Ptr<Object_08AE
     while (node != 0u) {
         const Ptr<Object_08AE34A8> next = node->f4;
         const bool next_ended = signed_of(next->f8) < 0;
-        result = func_08AE34A8(game, node);
+        result = free_voice(game, node);
         node = next_ended ? nullptr : next;
     }
     return result;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08AE3568u, func_08AE3568, DoubleWord, (Game &game, Ptr<Object_08AE
 GT_FUNCTION(0x08B1BFD8u, func_08B1BFD8, Void, (Game &game, Ptr<Object_08B1BFD8> self)) {
     GT_FRAME(0x10u);
     LightMutex_create(game, address_of(self->f0));
-    func_08B1BB00(game, self + 0x28u);
+    reset_ring_state_2(game, self + 0x28u);
     func_08B1BC10(game, self + 0x78u);
     put(game, self + 0x84u, 0u);
     put(game, self + 0x88u, 0u);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B1BFD8u, func_08B1BFD8, Void, (Game &game, Ptr<Object_08B1BFD8> 
 
 // Copies the 0x10-byte record at source (a2) into the one at record (a0): 0x08A6972C(record, a1) first, then the words
 // at +0 and +4, the 0x08B88F44(record+0xC, source+8) copy, and the word at source+0xC into record+0x10.
-GT_FUNCTION(0x08C2BB2Cu, func_08C2BB2C, Void, (Game &game, Ptr<Object_08C2BB2C> record, Ptr<u32> extra, Ptr<Object_08C2BB2C_2> source)) {
+GT_FUNCTION(0x08C2BB2Cu, construct_record_2, Void, (Game &game, Ptr<Object_08C2BB2C> record, Ptr<u32> extra, Ptr<Object_08C2BB2C_2> source)) {
     GT_FRAME(0x10u);
     Symbol_copy(game, address_of(record->f0), extra);
     const u32 first = source->f0;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08C2BB2Cu, func_08C2BB2C, Void, (Game &game, Ptr<Object_08C2BB2C> 
 
 // Fills count (a1) records of 0x70 bytes from record (a0): each non-null record becomes a copy of the 0x70-byte
 // template at source (a2), copied 16 bytes at a time (the four words of a chunk are read before they are written).
-GT_FUNCTION(0x08C4AE48u, func_08C4AE48, Void, (Game &game, u32 record, u32 count, u32 source)) {
+GT_FUNCTION(0x08C4AE48u, fill_112_byte_records, Void, (Game &game, u32 record, u32 count, u32 source)) {
     if (count == 0u) return;
     for (u32 index = 0u; index != count; ++index, record += 0x70u) {
         if (record == 0u) continue;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08C4AE48u, func_08C4AE48, Void, (Game &game, u32 record, u32 count
 
 // Fills count (a1) records of 0x70 bytes from dest (a0): each non-null record becomes a copy of the 0x70-byte
 // template at source (a2), copied 16 bytes at a time (the four words of a chunk are read before they are written).
-GT_FUNCTION(0x08C4B35Cu, func_08C4B35C, Void, (Game &game, u32 dest, u32 count, u32 source)) {
+GT_FUNCTION(0x08C4B35Cu, fill_112_byte_records_2, Void, (Game &game, u32 dest, u32 count, u32 source)) {
     if (count == 0u) return;
     for (u32 index = 0u; index != count; ++index, dest += 0x70u) {
         if (dest == 0u) continue;

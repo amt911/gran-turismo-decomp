@@ -30,7 +30,7 @@ using namespace structured;
 // Calls the member bound at self+0x14/+0x18 (through the object's vtable when the offset's low bit is set) on holder[0],
 // then the member at self+0x1C/+0x20 on the answer; stores the second answer in frame+4, builds a string at frame+8 from
 // it, assigns it to output (a1) when different, destroys the string and releases the block at frame+4.
-GT_FUNCTION(0x08BFF7B8u, func_08BFF7B8, Void, (Game &game, Ptr<Object_08BFF7B8> self, u32 output, Ptr<Object_08BFF7B8_2> holder)) {
+GT_FUNCTION(0x08BFF7B8u, Class_08CCEF20_get_bound_string, Void, (Game &game, Ptr<Object_08BFF7B8> self, u32 output, Ptr<Object_08BFF7B8_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08BFF7B8u, func_08BFF7B8, Void, (Game &game, Ptr<Object_08BFF7B8> 
     low_word_before(game, (second_adjust & 1u) != 0u ? second_target.address : 0u);
     const Ptr<u32> result = call_address(game, second_callee, {second_target, second_adjust, answer}).v0;
     String_copy(game, pointer_cast<Object_08B88F44>(&local_4), result);
-    func_08BE9EEC(game, address_of(local_8), &local_4);
+    assign_string_value(game, address_of(local_8), &local_4);
     if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 block = local_4;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08BFF7B8u, func_08BFF7B8, Void, (Game &game, Ptr<Object_08BFF7B8> 
 // Calls the member bound at self+0x14/+0x18 on holder[0], then the member at self+0x1C/+0x20 on the answer, which builds
 // its result in frame+4; builds a string at frame+8 from it, assigns it to output (a1) when different, destroys the
 // string and releases the block at frame+4.
-GT_FUNCTION(0x08C08F7Cu, func_08C08F7C, Void, (Game &game, Ptr<Object_08C08F7C> self, u32 output, Ptr<Object_08C08F7C_2> holder)) {
+GT_FUNCTION(0x08C08F7Cu, Class_08CCF820_get_bound_string, Void, (Game &game, Ptr<Object_08C08F7C> self, u32 output, Ptr<Object_08C08F7C_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08C08F7Cu, func_08C08F7C, Void, (Game &game, Ptr<Object_08C08F7C> 
     const u32 second_callee = (second_adjust & 1u) != 0u ? word(game, second_target->f0 + second_function) : second_function;
     low_word_before(game, (second_adjust & 1u) != 0u ? second_target.address : 0u);
     call_address(game, second_callee, {address_of(local_4), second_target, answer});
-    func_08BE9EEC(game, address_of(local_8), &local_4);
+    assign_string_value(game, address_of(local_8), &local_4);
     if (output != address_of(local_8)) gt_core_holder_reset(game, output, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 block = local_4;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08C08F7Cu, func_08C08F7C, Void, (Game &game, Ptr<Object_08C08F7C> 
 
 // Calls the member bound at binding+0x14/+0x18 on object (through its vtable when the offset's low bit is set, the
 // pointer itself otherwise), then the member bound at binding+0x1C/+0x20 on the answer.
-GT_FUNCTION(0x08C0BCDCu, func_08C0BCDC, Word, (Game &game, Ptr<Object_08C0BCDC> binding, u32 object)) {
+GT_FUNCTION(0x08C0BCDCu, Class_08CCFC00_call_bound_member_chain, Word, (Game &game, Ptr<Object_08C0BCDC> binding, u32 object)) {
     GT_FRAME(0x10u);
     const u32 offset = binding->f18;
     const u32 pointer = binding->f14;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08C0C0E4u, func_08C0C0E4, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08A69B3C, local_8, 8u);
     Symbol_from_text(game, &local_8, text);
     const Ptr<Object_08BEB08C> node = allocate_memory(game, 0x24u, 4u);
-    func_08A98220(game, address_of(node->f0), address_of(local_8));
+    Class_08CD4730_construct(game, address_of(node->f0), address_of(local_8));
     node->f0 = methods_08CCFC48;
     node->f18 = second;
     node->f14 = first;
@@ -132,23 +132,23 @@ GT_FUNCTION(0x08C0C0E4u, func_08C0C0E4, Word, (Game &game, Ptr<Object_08808D54> 
     Symbol_release(game, &local_8.f0);
     local_0 = node;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
-    func_08A7C5C8(game, destination, &local_4);
+    call_method_with_resolved_value(game, destination, &local_4);
     return gt_core_holder_destroy(game, &local_4.f0);
 }
 
 // Constructor: calls 0x08C1A47C(self, text, 1), stores the float argument (f12) at self+0x18 and puts the vtable 0x08CD1DD0 at self+0.
-GT_FUNCTION(0x08C1A4B8u, func_08C1A4B8, Void, (Game &game, Ptr<Object_08C1A39C> self, u32 text, float value)) {
+GT_FUNCTION(0x08C1A4B8u, Class_08CD1DD0_construct, Void, (Game &game, Ptr<Object_08C1A39C> self, u32 text, float value)) {
     GT_FRAME(0x20u);
-    func_08C1A47C(game, pointer_cast<Object_08C1A1E4>(self), text, 1u);
+    Class_08CD1D40_construct_2(game, pointer_cast<Object_08C1A1E4>(self), text, 1u);
     self->f18 = value;
     self->f0 = methods_08CD1DD0;
 }
 
 // Constructor: calls 0x08C1A4FC(self, text, 1), stores the low byte of enabled at self+0x18 and puts the vtable 0x08CD1DE8 at self+0.
-GT_FUNCTION(0x08C1A538u, func_08C1A538, Void, (Game &game, Ptr<Object_08C1A348> self, u32 text, u32 enabled)) {
+GT_FUNCTION(0x08C1A538u, Class_08CD1DE8_construct, Void, (Game &game, Ptr<Object_08C1A348> self, u32 text, u32 enabled)) {
     const u32 flag = enabled & 0xFFu;
     GT_FRAME(0x10u);
-    func_08C1A4FC(game, pointer_cast<Object_08C19C20>(self), text, 1u);
+    Class_08CD0E18_construct_2(game, pointer_cast<Object_08C19C20>(self), text, 1u);
     self->f18 = flag;
     self->f0 = methods_08CD1DE8;
 }

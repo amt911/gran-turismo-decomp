@@ -45,7 +45,7 @@ void format_into_string(Game &game, u32 out, u32 count, u32 argument_value, u32 
     const u32 result_slot = frame.at(8u);
     const u32 buffer = frame.at(0xCu);
     if (static_cast<s32>(count) <= 0) return;
-    const u32 value = func_0883B820(game, count, argument_value);
+    const u32 value = get_maker_for_slot(game, count, argument_value);
     gt_libc_snprintf(game, buffer, 0x100u, format, value);
     String_from_text(game, text_slot, buffer, frame.at(1u));
     StringObject_make(game, result_slot, text_slot);
@@ -62,7 +62,7 @@ u32 copy_record(Game &game, u32 destination, u32 source) {
     const u32 flag = u8_at(game, source + 8u);
     put8(game, destination + 8u, static_cast<u8>(flag));
     for (u32 element = 0u; element != 3u; ++element) {
-        func_08932450(game, destination + 0x38u + element * 0x180u, source + 0x38u + element * 0x180u);
+        copy_record_bytes(game, destination + 0x38u + element * 0x180u, source + 0x38u + element * 0x180u);
     }
     u32 words[8];
     for (u32 i = 0u; i != 8u; ++i) words[i] = word(game, source + 0xCu + i * 4u);
@@ -86,7 +86,7 @@ void copy_record_void(Game &game, u32 destination, u32 source) {
     const u32 flag = u8_at(game, source + 8u);
     put8(game, destination + 8u, static_cast<u8>(flag));
     for (u32 element = 0u; element != 3u; ++element) {
-        func_08932450(game, destination + 0x38u + element * 0x180u, source + 0x38u + element * 0x180u);
+        copy_record_bytes(game, destination + 0x38u + element * 0x180u, source + 0x38u + element * 0x180u);
     }
     u32 words[8];
     for (u32 i = 0u; i != 8u; ++i) words[i] = word(game, source + 0xCu + i * 4u);
@@ -107,7 +107,7 @@ void copy_record_void(Game &game, u32 destination, u32 source) {
 void construct_slot_object(Game &game, u32 object, u32 allocate_block) {
     const bool allocate = (allocate_block & 0xFFu) != 0u;
     GT_FRAME(0x10u);
-    func_088EE6C0(game, object);
+    Class_08CC3970_construct(game, object);
     put(game, object, methods_08CC38B8);
     put(game, object + 0x58Cu, 0xFFFFFFFFu);
     put(game, object + 0x594u, 0x64u);
@@ -120,7 +120,7 @@ void construct_slot_object(Game &game, u32 object, u32 allocate_block) {
     put8(game, object + 0x5B8u, 0u);
     put8(game, object + 0x5B9u, 0u);
     const u32 handle = func_08B0979C(game);
-    if (allocate) put(game, object + 0x538u, func_08B0A458(game, handle, 4u));
+    if (allocate) put(game, object + 0x538u, get_object_for_kind(game, handle, 4u));
     put(game, object + 0xA8u, func_08B0980C(game, handle));
     for (u32 i = 0u; i != 4u; ++i) {
         put(game, object + 0x598u + i * 4u, 0xFFFFFFFFu);
@@ -183,7 +183,7 @@ u32 checked_property(Game &game, u32 argument_value, u32 mode, u32 holder) {
         hByteStream_holder_from_2(game, address_of(slot), argument_value);
         const u32 object = slot;
         if (object == 0u) gt_core_null_object_check(game);
-        func_08A93DD4(game, object);
+        open_empty_buffer(game, object);
         return gt_core_holder_destroy(game, &slot);
     }
     if (mode != 1u) return 1u;
@@ -196,7 +196,7 @@ u32 checked_property(Game &game, u32 argument_value, u32 mode, u32 holder) {
     hByteStream_holder_from_2(game, address_of(slot), argument_value);
     const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A93CC8(game, object, holder);
+    attach_source(game, object, holder);
     return gt_core_holder_destroy(game, &slot);
 }
 
@@ -237,7 +237,7 @@ void construct_vector_array(Game &game, u32 first, u32 count, u32 source) {
     do {
         ++done;
         if (element != 0u) {
-            func_08B9432C(game, element, source);
+            copy_construct_string(game, element, source);
             const u32 begin = word(game, source + 4u);
             const u32 end = word(game, source + 8u);
             const u32 items = static_cast<u32>(static_cast<s32>(end - begin) >> 4);
@@ -253,7 +253,7 @@ void construct_vector_array(Game &game, u32 first, u32 count, u32 source) {
             put(game, element + 8u, block);
             put(game, element + 4u, block);
             put(game, element + 0xCu, block + bytes);
-            const u32 copied_end = func_08BBEC68(game, begin, end, block);
+            const u32 copied_end = copy_construct_records_to(game, begin, end, block);
             put(game, element + 8u, copied_end);
             answer = word(game, source + 0x10u);
             put(game, element + 0x10u, answer);
@@ -308,7 +308,7 @@ GT_FUNCTION(0x08A93E5Cu, adhoc_init_290338_open, Word, (Game &game, u32, u32 arg
     return checked_property(game, argument_value, mode, holder);
 }
 
-GT_FUNCTION(0x08A93F44u, func_08A93F44, Word, (Game &game, u32, u32 argument_value, u32 mode, u32 holder)) {
+GT_FUNCTION(0x08A93F44u, get_checked_property, Word, (Game &game, u32, u32 argument_value, u32 mode, u32 holder)) {
     return checked_property(game, argument_value, mode, holder);
 }
 
@@ -320,7 +320,7 @@ GT_FUNCTION(0x08AA8D20u, adhoc_init_2A2D68_Unpack, Void, (Game &game, u32 out, u
     bind_member_pair(game, out, kind, holder, 0x08AA8168u);
 }
 
-GT_FUNCTION(0x08BBF554u, func_08BBF554, Void, (Game &game, Ptr<Object_088B0AA0> first, u32 count, Ptr<Object_08BBF554_2> source)) {
+GT_FUNCTION(0x08BBF554u, construct_vector_copies, Void, (Game &game, Ptr<Object_088B0AA0> first, u32 count, Ptr<Object_08BBF554_2> source)) {
     construct_vector_array(game, first, count, source);
 }
 

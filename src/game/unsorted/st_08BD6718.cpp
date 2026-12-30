@@ -97,14 +97,14 @@ GT_FUNCTION(0x08BD7388u, func_08BD7388, Word, (Game &game, Ptr<Object_08BAEC24> 
 
 // a0 = self. Calls 0x08909D98(self[+0xC]) and 0x08BBD3B4(self[+0x10], self[+0xC]), then tail-calls
 // 0x08BBEA18(self[+0x10] + 0x98, self).
-GT_FUNCTION(0x08BD96E0u, func_08BD96E0, Void, (Game &game, Ptr<Object_08BD6718> self)) {
+GT_FUNCTION(0x08BD96E0u, Class_08CC55E0_destroy_held_object, Void, (Game &game, Ptr<Object_08BD6718> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08909D98> item = self->fC;
-        func_08909D98(game, item);
-        func_08BBD3B4(game, self->f10, item);
+        release_resources_2(game, item);
+        free_block_under_lock(game, self->f10, item);
     }
-    func_08BBEA18(game, self->f10 + 0x98u);
+    prune_unused_entries(game, self->f10 + 0x98u);
 }
 
 // Copies the 0x1C-byte records of [from, end) to the array at dest: the word at +0, and two vectors of 2-byte elements (+4 / +0x10)
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08BDE70Cu, func_08BDE70C, Void, (Game &game, Ptr<Object_08BDE70C> 
 
 // dest = a0, count = a1, source = a2: copies the 0x10-byte record at source into `count` consecutive records from dest
 // (a zero dest skips its record). v0 is 0xB6DB0000 when a count is given and no record is copied, else the last copy's result.
-GT_FUNCTION(0x08BDF14Cu, func_08BDF14C, Void, (Game &game, Ptr<Object_0892A58C> destination, u32 count, Ptr<Object_0892A68C> source)) {
+GT_FUNCTION(0x08BDF14Cu, fill_records, Void, (Game &game, Ptr<Object_0892A58C> destination, u32 count, Ptr<Object_0892A68C> source)) {
     GT_FRAME(0x40u);
     if (count != 0u) {}  // the upper half of the divide constant the original left in v0
     for (u32 i = 0u; i < count; ++i) {
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08BDF244u, func_08BDF244, Void, (Game &game, Ptr<Object_08BDD878_1
 }
 
 // dest = a0, count = a1, source = a2: the same fill as 08BDF14C: `count` records from dest all take the record at source.
-GT_FUNCTION(0x08BDF33Cu, func_08BDF33C, Void, (Game &game, Ptr<Object_08BDD878_1> destination, u32 count, u32 source)) {
+GT_FUNCTION(0x08BDF33Cu, fill_records_2, Void, (Game &game, Ptr<Object_08BDD878_1> destination, u32 count, u32 source)) {
     GT_FRAME(0x40u);
     if (count != 0u) {}  // the upper half of the divide constant the original left in v0
     for (u32 i = 0u; i < count; ++i) {
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08BDF33Cu, func_08BDF33C, Void, (Game &game, Ptr<Object_08BDD878_1
 // a0 = self. Retains the holder at self+0x2C, calls the entry of self+0x30 with this = base + (flags >> 1), a1 = flags and
 // a2 = base (base = self+0x28, flags = self+0x34; bit 0 of flags picks the entry from this's vtable), then releases the holder.
 // Returns the word at self+0x1C, read after the call.
-GT_FUNCTION(0x08BE1430u, func_08BE1430, Word, (Game &game, Ptr<Object_08BE1430> self)) {
+GT_FUNCTION(0x08BE1430u, invoke_bound_method, Word, (Game &game, Ptr<Object_08BE1430> self)) {
     GT_FRAME(0x10u);
     const u32 holder = self->f2C;
     retain_block(game, holder);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08BE1430u, func_08BE1430, Word, (Game &game, Ptr<Object_08BE1430> 
 
 // a0 = self (the free list, its lock at self+0xC), alignment = alignment (a power of two). Under the lock, returns the largest size
 // left in any chained block once its start is rounded up to the alignment and its size is rounded down; 0 when there is none.
-GT_FUNCTION(0x08BE3B38u, func_08BE3B38, Word, (Game &game, Ptr<Object_08BE3B38> self, u32 alignment)) {
+GT_FUNCTION(0x08BE3B38u, get_largest_aligned_free_size, Word, (Game &game, Ptr<Object_08BE3B38> self, u32 alignment)) {
     const u32 low_bits = alignment - 1u;
     const u32 align_mask = ~low_bits;
     const u32 lock = self + 0xCu;
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08BE3B38u, func_08BE3B38, Word, (Game &game, Ptr<Object_08BE3B38> 
 
 // a0 = list, a1 = node. Takes node out of the chain whose head is at list+4 and merges it with its adjacent free blocks (+0xC after,
 // +0x10 before), then puts what is left back at the head. v0 is the value loaded last: the head slot when node is already there.
-GT_FUNCTION(0x08BE3DA8u, func_08BE3DA8, Void, (Game &game, Ptr<Object_08BE3BD0> list, Ptr<Object_08BE3BD0_1> node)) {
+GT_FUNCTION(0x08BE3DA8u, release_and_merge_block, Void, (Game &game, Ptr<Object_08BE3BD0> list, Ptr<Object_08BE3BD0_1> node)) {
     const Ptr<Object_08BE3BD0_head> head_slot = address_of(list->f4);
     GT_FRAME(0x20u);
     unlink_437(game, node);
@@ -262,18 +262,18 @@ GT_FUNCTION(0x08BE3DA8u, func_08BE3DA8, Void, (Game &game, Ptr<Object_08BE3BD0> 
 
 // a0 = self, a1 = value, a2 = mode. Under the lock at self+0xC, finds a block with 0x08BE3C80(self, value, mode); returns the
 // block's +0x14 word, or 0 when there is no block. (value and mode are passed on unchanged; their roles are not visible here.)
-GT_FUNCTION(0x08BE40ACu, func_08BE40AC, Word, (Game &game, Ptr<Object_08BE3BD0> self, u32 value, u32 mode)) {
+GT_FUNCTION(0x08BE40ACu, get_block_word_locked, Word, (Game &game, Ptr<Object_08BE3BD0> self, u32 value, u32 mode)) {
     const u32 lock = self + 0xCu;
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, lock);
-    const Ptr<Object_08BE3BD0_1> block = func_08BE3C80(game, self, value, mode);
+    const Ptr<Object_08BE3BD0_1> block = allocate_aligned_block(game, self, value, mode);
     gt_libc_page_heap_heap_unlock(game, lock);
     return block != 0u ? u32(block->f14) : 0u;
 }
 
 // a0 = self, a1 = target. Does nothing when target is 0. Otherwise, under the lock at self+0xC, the node of self's list (self+8,
 // key at +0x14) that holds target is removed with 0x08BE3DA8(self, node); then the lock is released (tail call).
-GT_FUNCTION(0x08BE4120u, func_08BE4120, Void, (Game &game, Ptr<Object_08BE3BD0> self, u32 target)) {
+GT_FUNCTION(0x08BE4120u, free_block_by_address, Void, (Game &game, Ptr<Object_08BE3BD0> self, u32 target)) {
     if (target == 0u) return;
     const u32 lock = self + 0xCu;
     {
@@ -284,7 +284,7 @@ GT_FUNCTION(0x08BE4120u, func_08BE4120, Void, (Game &game, Ptr<Object_08BE3BD0> 
             for (;;) {
                 const u32 key = node->f14;
                 if (key == target) {
-                    func_08BE3DA8(game, self, node);
+                    release_and_merge_block(game, self, node);
                     break;
                 }
                 node = node->f8;

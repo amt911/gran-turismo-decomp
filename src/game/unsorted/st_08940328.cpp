@@ -26,7 +26,7 @@ using namespace st_08940328;
 
 // Configures the record writer (argument 0) from the source bytes (argument 1) and the owner (argument 2): six fields
 // through 0x089448AC, then, when the target's byte +3 is zero, rebuilds its flags byte +7.
-GT_FUNCTION(0x08940328u, func_08940328, Void, (Game &game, Ptr<Car> writer, Ptr<Object_08940218_1> source, Ptr<Object_088A6068_1> owner)) {
+GT_FUNCTION(0x08940328u, configure_balance_values, Void, (Game &game, Ptr<Car> writer, Ptr<Object_08940218_1> source, Ptr<Object_088A6068_1> owner)) {
     GT_FRAME(0x30u);
     s32 byte6 = source->f6;
     const Ptr<CarState> target = writer->state;
@@ -35,18 +35,18 @@ GT_FUNCTION(0x08940328u, func_08940328, Void, (Game &game, Ptr<Car> writer, Ptr<
     s32 byte2 = source->f2;
     if (func_0895B58C(game, owner) != 0u) byte6 = 0;
     u32 enabled = byte3 != 0 ? 1u : 0u;
-    if (func_0894D050(game, object) != 0u) {
+    if (get_mode_code(game, object) != 0u) {
         enabled = 0u;
         byte3 = 0;
         byte2 = 0;
     }
-    func_089448AC(game, writer, 3u, enabled);
-    func_089448AC(game, writer, 1u, static_cast<u32>(owner->f1C4));
-    const u32 count = func_08944418(game, owner);
-    func_089448AC(game, writer, 2u, count);
-    func_089448AC(game, writer, 5u, static_cast<u32>(owner->f1AC));
-    func_089448AC(game, writer, 6u, static_cast<u32>(owner->f1AD));
-    func_089448AC(game, writer, 4u, static_cast<u32>(owner->f1AE));
+    set_balance_value(game, writer, 3u, enabled);
+    set_balance_value(game, writer, 1u, static_cast<u32>(owner->f1C4));
+    const u32 count = step_clamped_level(game, owner);
+    set_balance_value(game, writer, 2u, count);
+    set_balance_value(game, writer, 5u, static_cast<u32>(owner->f1AC));
+    set_balance_value(game, writer, 6u, static_cast<u32>(owner->f1AD));
+    set_balance_value(game, writer, 4u, static_cast<u32>(owner->f1AE));
     const Ptr<u8> flags = address_of(target->f7);
     const s32 locked = target->f3;
     *flags = 0u;
@@ -96,9 +96,9 @@ GT_FUNCTION(0x08940328u, func_08940328, Void, (Game &game, Ptr<Car> writer, Ptr<
 
 // Builds a new record (0x08955300) for the object (argument 0): scale 1.0 at +0x5C, zeroed fields +0xA4..+0xB9, then
 // sets +0xB4, +0xB9, +0x5C and +0xB0 from the block at word(object) + 0x64 as 0x0895EA38 / 0x0895EA44 say.
-GT_FUNCTION(0x08940A98u, func_08940A98, Void, (Game &game, Ptr<Car> object, u32 index)) {
+GT_FUNCTION(0x08940A98u, reset_wheel_record, Void, (Game &game, Ptr<Car> object, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08940A98_record> record = func_08955300(game, object, index);
+    const Ptr<Object_08940A98_record> record = get_indexed_state_member(game, object, index);
     record->f5C = 1.0f;
     record->fA4 = 0u;
     record->fA8 = 1.0f;
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08940A98u, func_08940A98, Void, (Game &game, Ptr<Car> object, u32 
 
 // From the mode byte +0x510 and the speeds of the car at object + 8 decides a direction (0 or 1) and, when the byte
 // +0x5F8 asks for a change, calls 0x0895DCAC(object, direction) and may mark +0x5F9 with 2.
-GT_FUNCTION(0x0894A01Cu, func_0894A01C, Void, (Game &game, Ptr<Car> object)) {
+GT_FUNCTION(0x0894A01Cu, update_drive_direction, Void, (Game &game, Ptr<Car> object)) {
     GT_FRAME(0x10u);
     const Ptr<CarState> car = object->state;
     const s32 mode = car->f510;

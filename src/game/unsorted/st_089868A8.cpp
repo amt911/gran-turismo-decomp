@@ -54,16 +54,16 @@ using namespace st_089868A8;
 
 // Reads the next token of `stream` into the string `text` and returns its kind: -1 end of input, 0x100 name (or '...'),
 // 0x101 number, 0x102 "..." string, otherwise the single character read.
-GT_FUNCTION(0x089868A8u, func_089868A8, Word, (Game &game, Ptr<Object_08970758_1> stream, Ptr<Object_089868A8_1> text)) {
+GT_FUNCTION(0x089868A8u, read_next_token, Word, (Game &game, Ptr<Object_08970758_1> stream, Ptr<Object_089868A8_1> text)) {
     constexpr u32 end_of_input = 0xFFFFFFFFu;
     GT_FRAME(0x30u);
-    const auto read = [&] { return func_089865DC(game, stream); };
-    const auto read_raw = [&] { return func_089EC9C8(game, stream); };
-    const auto unread = [&](u32 character) { func_089EC958(game, stream, character); };
+    const auto read = [&] { return skip_comments_and_directives(game, stream); };
+    const auto read_raw = [&] { return read_next_character(game, stream); };
+    const auto unread = [&](u32 character) { push_back_character(game, stream, character); };
     const auto append = [&](u32 character) { append_zr925(game.rt, game.ctx, text, character); };
     const auto assign_single = [&](u32 character) {
         const u32 length = word(game, text->f0 - 12u);
-        func_08BEFC38(game, text, 0u, length, 1u, character);
+        replace_with_fill(game, text, 0u, length, 1u, character);
     };
 
     u32 current;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x089868A8u, func_089868A8, Word, (Game &game, Ptr<Object_08970758_1
     if (current == end_of_input) {
         return end_of_input;
     }
-    func_08B8634C(game, pointer_cast<Object_08B8634C>(text), 0u, word(game, text->f0 - 12u), 0u);
+    mutate_string_gap(game, pointer_cast<Object_08B8634C>(text), 0u, word(game, text->f0 - 12u), 0u);
 
     // A name.
     if (is_letter_zr925(current) || current == '_') {
@@ -103,7 +103,7 @@ GT_FUNCTION(0x089868A8u, func_089868A8, Word, (Game &game, Ptr<Object_08970758_1
         current = read();
         if (!is_digit_zr925(current) && current != '.') {
             unread(current);
-            if (s32_at(game, text->f0 - 4u) >= 0) func_08B88FF8(game, pointer_cast<u32>(text));
+            if (s32_at(game, text->f0 - 4u) >= 0) String_leak_hard(game, pointer_cast<u32>(text));
             current = static_cast<u32>(*text->f0);
         }
     }

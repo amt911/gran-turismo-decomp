@@ -40,7 +40,7 @@ void guarded_static(Game &game, u32 guard, u32 object, u32 vtable) {
 } // namespace
 
 // The singleton with a zeroed word at +0x1C and no init call, then a tail call with this.
-GT_FUNCTION(0x088944DCu, func_088944DC, Word, (Game &game, Ptr<Object_088944DC> self)) {
+GT_FUNCTION(0x088944DCu, Class_08CC1DD8_construct_2, Word, (Game &game, Ptr<Object_088944DC> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088944DC_obj> obj = allocate(game, 0x24u);
@@ -49,11 +49,11 @@ GT_FUNCTION(0x088944DCu, func_088944DC, Word, (Game &game, Ptr<Object_088944DC> 
         guarded_static(game, data_08D75EC8, &g_08D75ED0, methods_08CC1DD8);
         self->f4 = &g_08D75ED0;
     }
-    return func_0889406C(game, pointer_cast<Object_0889406C>(self));
+    return clear_block(game, pointer_cast<Object_0889406C>(self));
 }
 
 // Like the singletons, but the init gets this object + 0x82 and the result goes to a tail call with this.
-GT_FUNCTION(0x088D667Cu, func_088D667C, Word, (Game &game, Ptr<Object_08861CB0_1> self)) {
+GT_FUNCTION(0x088D667Cu, construct_with_default, Word, (Game &game, Ptr<Object_08861CB0_1> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088D5AA8_result> obj = allocate(game, 0x118u);
@@ -62,14 +62,14 @@ GT_FUNCTION(0x088D667Cu, func_088D667C, Word, (Game &game, Ptr<Object_08861CB0_1
         guarded_static(game, &g_08D75FD8, &g_08D75FE0, methods_08CC36F8);
         self->f4 = pointer_cast<Object_08BB8500>(&g_08D75FE0);
     }
-    return func_088D5AFC(game, self);
+    return set_default_2(game, self);
 }
 
-GT_FUNCTION(0x088EF110u, func_088EF110, Word, (Game &game, Ptr<Object_088EEF20> self)) {
+GT_FUNCTION(0x088EF110u, create_listener_and_entries_2, Word, (Game &game, Ptr<Object_088EEF20> self)) {
     {
         GT_FRAME(0x20u);
         const Ptr<Object_08BB86E4> obj = allocate(game, 0x3Cu);
-        func_08B083E4(game, pointer_cast<Object_088A10B4>(obj));
+        Class_08CD79E0_construct(game, pointer_cast<Object_088A10B4>(obj));
         obj->f0 = methods_08CC3A20;
         obj->f38 = self;
         self->f0 = obj;

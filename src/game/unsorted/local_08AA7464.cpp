@@ -99,12 +99,12 @@ void element_at(Game &game, u32 holder, u32 slot, u32 index) {
 }
 
 void pack_typed(Game &game, s32 type_char, u32 slot, u32 out_string) {
-    func_08AA72CC(game, static_cast<u32>(type_char), slot, out_string);
+    append_packed_value(game, static_cast<u32>(type_char), slot, out_string);
     gt_core_holder_destroy(game, slot);
 }
 
 void pack_bytes(Game &game, u32 reversed, u32 slot, u32 width, u32 out_string) {
-    func_08AA71CC(game, reversed, slot, width, out_string);
+    append_object_bytes(game, reversed, slot, width, out_string);
     gt_core_holder_destroy(game, slot);
 }
 
@@ -112,7 +112,7 @@ void pack_bytes(Game &game, u32 reversed, u32 slot, u32 width, u32 out_string) {
 
 // Packs the elements of the container held at `holder` into a string as the format text at *format says, and stores it in `out`
 // as a value of type 0x10. A format token is [u|U] letter [* [count]].
-GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, Ptr<Object_08A984F8_2> format, Ptr<Object_08AA7464_2> holder)) {
+GT_FUNCTION(0x08AA7464u, pack_values_by_format, Void, (Game &game, u32 out, Ptr<Object_08A984F8_2> format, Ptr<Object_08AA7464_2> holder)) {
     u32 cursor = format->f0;
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_4, 4u);
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, Ptr<Object_0
         }
         const u32 reversed = u_flag == 0x75 ? 1u : 0u;
 
-        if (func_08B7BA50(game, kTypeLetters, static_cast<u32>(type_char)) == 0u) {
+        if (find_char_in_string(game, kTypeLetters, static_cast<u32>(type_char)) == 0u) {
             // No type letter: a token without a `u` packs nothing.
             if (u_flag == 0) {
                 pending = 0;
@@ -278,7 +278,7 @@ GT_FUNCTION(0x08AA7464u, func_08AA7464, Void, (Game &game, u32 out, Ptr<Object_0
 
     // The packed text becomes a value of type 0x10, then its reference is dropped.
     const Ptr<u8> text = out_string;
-    func_08A950D0(game, word(game, frame.at(0x3Cu)), text, word(game, text - 0xCu), 0x10u);
+    make_holder_from_source(game, word(game, frame.at(0x3Cu)), text, word(game, text - 0xCu), 0x10u);
     release_text(game, out_string);
 }
 

@@ -15,7 +15,7 @@ u32 forward_to_object_tail(Game &game, u32 self, u32 arg1, u32 slot_offset) {
     u32 object = 0u;
     {
         GT_FRAME(0x10u);
-        object = (returned = func_08B2B118(game, self));
+        object = (returned = find_accepting_listed_object(game, self));
     }
     if (object == 0u) {
         return returned;

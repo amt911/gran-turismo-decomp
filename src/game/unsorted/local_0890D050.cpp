@@ -66,7 +66,7 @@ u32 new_plain_item(Game &game, u32 item) {
 GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1> self)) {
     GT_FRAME(0x100u);
     const Ptr<Object_08AF1068_1> root = static_cast<u32>(operator_new(game, 8u));
-    func_08AF2ECC(game, root, 0u, 0u);
+    Class_08CD7138_construct_2(game, root, 0u, 0u);
     self->f0 = root;
     init_static(game, data_08D769E8, table_08D769F0, methods_08CC56D8);
     self->f4 = table_08D769F0;
@@ -114,9 +114,9 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
 
     owner = self->f10;
     item = new_plain_item(game, static_cast<u32>(operator_new(game, 0x24u)));
-    func_08BDB484(game, frame.at(0xC0u), item);
-    func_08BDB2C0(game, frame.at(0xC8u), frame.at(0xC0u));
-    func_08AF188C(game, owner, frame.at(0xC8u), 0x20u, 0u, 1u, 1u);
+    make_shared_box_3(game, frame.at(0xC0u), item);
+    copy_counted_pointer(game, frame.at(0xC8u), frame.at(0xC0u));
+    append_pool_record(game, owner, frame.at(0xC8u), 0x20u, 0u, 1u, 1u);
     release(game, frame.at(0xCCu));
     release(game, frame.at(0xC4u));
 
@@ -125,23 +125,23 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         u32 first = frame.at(0xB0u);
         u32 second = frame.at(0xB8u);
         const Ptr<Object_08AF23FC> item = static_cast<u32>(operator_new(game, 0x18u));
-        func_08BDB2F4(game, item, 0u, 0u);
-        func_08BDB3C0(game, first, item);
-        func_08BDB2C0(game, second, first);
+        Class_08CD70E0_construct(game, item, 0u, 0u);
+        make_shared_box_2(game, first, item);
+        copy_counted_pointer(game, second, first);
     }
-    func_08AF188C(game, owner, frame.at(0xB8u), 8u, 0u, 1u, 1u);
+    append_pool_record(game, owner, frame.at(0xB8u), 8u, 0u, 1u, 1u);
     release(game, frame.at(0xBCu));
     release(game, frame.at(0xB4u));
 
-    func_08AF12B0(game, self->f10, 0u);
+    fill_three_bytes(game, self->f10, 0u);
     func_08AF11A0(game, self->f20.f0, text_08CA174C);
 
     owner = self->f20.f0;
     item = static_cast<u32>(operator_new(game, 0x24u));
     new_plain_item(game, item);
-    func_08BDB484(game, frame.at(0xA0u), item);
-    func_08BDB2C0(game, frame.at(0xA8u), frame.at(0xA0u));
-    func_08AF188C(game, owner, frame.at(0xA8u), 0x20u, 0u, 1u, 1u);
+    make_shared_box_3(game, frame.at(0xA0u), item);
+    copy_counted_pointer(game, frame.at(0xA8u), frame.at(0xA0u));
+    append_pool_record(game, owner, frame.at(0xA8u), 0x20u, 0u, 1u, 1u);
     release(game, frame.at(0xACu));
     release(game, frame.at(0xA4u));
 
@@ -166,10 +166,10 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         control->fC = item;
         control->f0 = methods_08CC5750;
         put(game, slot_address, control);
-        func_08B8E380(game, slot_address, item, item, 1u);
+        ignore_variadic_arguments(game, slot_address, item, item, 1u);
     }
-    func_08BDB2C0(game, frame.at(0x98u), frame.at(0x90u));
-    func_08AF188C(game, owner, frame.at(0x98u), 0x20000u, 1u, 1u, 1u);
+    copy_counted_pointer(game, frame.at(0x98u), frame.at(0x90u));
+    append_pool_record(game, owner, frame.at(0x98u), 0x20000u, 1u, 1u, 1u);
     release(game, frame.at(0x9Cu));
     release(game, frame.at(0x94u));
 
@@ -194,10 +194,10 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         control->fC = item;
         control->f0 = methods_08CC5750;
         put(game, slot_address, control);
-        func_08B8E380(game, slot_address, item, item, 1u);
+        ignore_variadic_arguments(game, slot_address, item, item, 1u);
     }
-    func_08BDB2C0(game, frame.at(0x88u), frame.at(0x80u));
-    func_08AF188C(game, owner, frame.at(0x88u), 0x40000u, 2u, 0u, 0u);
+    copy_counted_pointer(game, frame.at(0x88u), frame.at(0x80u));
+    append_pool_record(game, owner, frame.at(0x88u), 0x40000u, 2u, 0u, 0u);
     release(game, frame.at(0x8Cu));
     release(game, frame.at(0x84u));
 
@@ -206,11 +206,11 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         u32 first = frame.at(0x70u);
         u32 second = frame.at(0x78u);
         const Ptr<Object_08AF23FC> item = static_cast<u32>(operator_new(game, 0x18u));
-        func_08BDB2F4(game, item, 0u, 0u);
-        func_08BDB3C0(game, first, item);
-        func_08BDB2C0(game, second, first);
+        Class_08CD70E0_construct(game, item, 0u, 0u);
+        make_shared_box_2(game, first, item);
+        copy_counted_pointer(game, second, first);
     }
-    func_08AF1B78(game, owner, frame.at(0x78u), 0x800u, 1u, 1u);
+    append_shared_pool_record(game, owner, frame.at(0x78u), 0x800u, 1u, 1u);
     release(game, frame.at(0x7Cu));
     release(game, frame.at(0x74u));
 
@@ -219,11 +219,11 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         u32 first = frame.at(0x60u);
         u32 second = frame.at(0x68u);
         const Ptr<Object_08AF23FC> item = static_cast<u32>(operator_new(game, 0x18u));
-        func_08BDB2F4(game, item, 0u, 0u);
-        func_08BDB3C0(game, first, item);
-        func_08BDB2C0(game, second, first);
+        Class_08CD70E0_construct(game, item, 0u, 0u);
+        make_shared_box_2(game, first, item);
+        copy_counted_pointer(game, second, first);
     }
-    func_08AF188C(game, owner, frame.at(0x68u), 8u, 1u, 1u, 1u);
+    append_pool_record(game, owner, frame.at(0x68u), 8u, 1u, 1u, 1u);
     release(game, frame.at(0x6Cu));
     release(game, frame.at(0x64u));
 
@@ -246,10 +246,10 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         control->fC = item;
         control->f0 = methods_08CC5768;
         put(game, slot_address, control);
-        func_08B8E380(game, slot_address, item, item, 1u);
+        ignore_variadic_arguments(game, slot_address, item, item, 1u);
     }
-    func_08BDB2C0(game, frame.at(0x58u), frame.at(0x50u));
-    func_08AF188C(game, owner, frame.at(0x58u), 1u, 2u, 0u, 0u);
+    copy_counted_pointer(game, frame.at(0x58u), frame.at(0x50u));
+    append_pool_record(game, owner, frame.at(0x58u), 1u, 2u, 0u, 0u);
     release(game, frame.at(0x5Cu));
     release(game, frame.at(0x54u));
 
@@ -258,11 +258,11 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         u32 first = frame.at(0x40u);
         u32 second = frame.at(0x48u);
         const Ptr<Object_08AF23FC> item = static_cast<u32>(operator_new(game, 0x18u));
-        func_08BDB2F4(game, item, 1u, 1u);
-        func_08BDB3C0(game, first, item);
-        func_08BDB2C0(game, second, first);
+        Class_08CD70E0_construct(game, item, 1u, 1u);
+        make_shared_box_2(game, first, item);
+        copy_counted_pointer(game, second, first);
     }
-    func_08AF1B78(game, owner, frame.at(0x48u), 0x10u, 0u, 0u);
+    append_shared_pool_record(game, owner, frame.at(0x48u), 0x10u, 0u, 0u);
     release(game, frame.at(0x4Cu));
     release(game, frame.at(0x44u));
 
@@ -275,10 +275,10 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         item->fC = 0u;
         item->f4 = 0u;
         item->f8 = 0u;
-        func_08BDB33C(game, first, item);
-        func_08BDB2C0(game, second, first);
+        make_shared_box(game, first, item);
+        copy_counted_pointer(game, second, first);
     }
-    func_08AF188C(game, owner, frame.at(0x38u), 0x10000u, 0u, 1u, 1u);
+    append_pool_record(game, owner, frame.at(0x38u), 0x10000u, 0u, 1u, 1u);
     release(game, frame.at(0x3Cu));
     release(game, frame.at(0x34u));
 
@@ -291,14 +291,14 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         item->fC = 0u;
         item->f4 = 0u;
         item->f8 = 0u;
-        func_08BDB33C(game, first, item);
-        func_08BDB2C0(game, second, first);
+        make_shared_box(game, first, item);
+        copy_counted_pointer(game, second, first);
     }
-    func_08AF1B78(game, owner, frame.at(0x28u), 0x400u, 0u, 0u);
+    append_shared_pool_record(game, owner, frame.at(0x28u), 0x400u, 0u, 0u);
     release(game, frame.at(0x2Cu));
     release(game, frame.at(0x24u));
 
-    func_08AF12D0(game, self->f20.f0, 0u, 1u, 1u);
+    set_three_bytes(game, self->f20.f0, 0u, 1u, 1u);
 
     owner = self->f20.f0;
     {
@@ -309,10 +309,10 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         item->fC = 0u;
         item->f4 = 0u;
         item->f8 = 0u;
-        func_08BDB33C(game, first, item);
-        func_08BDB2C0(game, second, first);
+        make_shared_box(game, first, item);
+        copy_counted_pointer(game, second, first);
     }
-    func_08AF1B78(game, owner, frame.at(0x18u), 0x2000u, 0u, 0u);
+    append_shared_pool_record(game, owner, frame.at(0x18u), 0x2000u, 0u, 0u);
     release(game, frame.at(0x1Cu));
     release(game, frame.at(0x14u));
 
@@ -327,14 +327,14 @@ GT_FUNCTION(0x0890D050u, func_0890D050, Void, (Game &game, Ptr<Object_08869D04_1
         item->fC = 0u;
         item->f4 = 0u;
         item->f8 = 0u;
-        func_08BDB33C(game, first, item);
-        func_08BDB2C0(game, second, first);
+        make_shared_box(game, first, item);
+        copy_counted_pointer(game, second, first);
     }
-    func_08AF1B78(game, owner, frame.at(8u), 0x2000u, 0u, 0u);
+    append_shared_pool_record(game, owner, frame.at(8u), 0x2000u, 0u, 0u);
     release(game, frame.at(0xCu));
     release(game, frame.at(4u));
 
-    func_08AF12B0(game, self->f28, 0u);
+    fill_three_bytes(game, self->f28, 0u);
     func_0890B5A0(game, self);
 }
 

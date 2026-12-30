@@ -47,12 +47,12 @@ u32 tagged_float(Game &game, u32 invoker, u32 index_slot, u32 value) {
 } // namespace
 
 // Runs the tagged invoker's two methods on *index_slot, passing `value` converted to float.
-GT_FUNCTION(0x08BF02D4u, func_08BF02D4, Word, (Game &game, Ptr<Object_08BF02D4> invoker, u32 index_slot, u32 value)) {
+GT_FUNCTION(0x08BF02D4u, Class_08CCE258_call_member_with_float, Word, (Game &game, Ptr<Object_08BF02D4> invoker, u32 index_slot, u32 value)) {
     return tagged_float(game, invoker, index_slot, value);
 }
 
 // Runs the tagged invoker's two methods on *index_slot, passing `value` converted to float.
-GT_FUNCTION(0x08BFC5C4u, func_08BFC5C4, Word, (Game &game, Ptr<Object_08BF02D4> invoker, u32 index_slot, u32 value)) {
+GT_FUNCTION(0x08BFC5C4u, Class_08CCEBB8_invoke_with_float, Word, (Game &game, Ptr<Object_08BF02D4> invoker, u32 index_slot, u32 value)) {
     return tagged_float(game, invoker, index_slot, value);
 }
 

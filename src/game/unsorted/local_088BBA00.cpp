@@ -63,7 +63,7 @@ GT_FUNCTION(0x088BBA00u, func_088BBA00, Word, (Game &game, u32 argument, Ptr<Obj
 }
 
 // Stores in `destination` the signed byte at self+0x14 plus the result of virtual slot 0x34 of the first object in `list`.
-GT_FUNCTION(0x08A9631Cu, func_08A9631C, Word, (Game &game, Ptr<Object_08A9631C> self, u32 destination, u32, u32 list)) {
+GT_FUNCTION(0x08A9631Cu, add_argument, Word, (Game &game, Ptr<Object_08A9631C> self, u32 destination, u32, u32 list)) {
     return add_to_member(game, destination, list, 0x34u, self + 0x14u, true);
 }
 

@@ -32,7 +32,7 @@ GT_FUNCTION(0x08BADF14u, func_08BADF14, Word, (Game &game, Ptr<Object_08BADF14> 
 
 // Assigns the pooled handle *other (count at +0x10 raised when non-null) to *self, releasing the old one through
 // 0x08BB1F48's pool (0x08BB1D0C allocator, node at +0x1C, 0x08BB1FF0) when its count drops to zero. Returns self.
-GT_FUNCTION(0x08BB2660u, func_08BB2660, Void, (Game &game, Ptr<Object_08BB2660> self, Ptr<Object_08BB2660_1> other)) {
+GT_FUNCTION(0x08BB2660u, assign_counted_handle, Void, (Game &game, Ptr<Object_08BB2660> self, Ptr<Object_08BB2660_1> other)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB1D0C_2, local_0, 0u);
     const Ptr<Object_08BB2660_head> incoming = other->f0;
@@ -44,11 +44,11 @@ GT_FUNCTION(0x08BB2660u, func_08BB2660, Void, (Game &game, Ptr<Object_08BB2660> 
         old->f10 = uses;
         if (uses == 0u) {
             const Ptr<Object_08BB2660_head> link = old->fC;
-            const Ptr<Object_08BB3B64> pool = func_08BB1F48(game);
+            const Ptr<Object_08BB3B64> pool = get_size_class_pools(game);
             local_0.f0 = 4u;
             Ptr<Object_08BB2660_entry> node = pool->f34;
             if (node == 0u || node->f10 != 4u) {
-                node = Ptr<Object_08BB2660_given_v2>(func_08BB1D0C(game, pointer_cast<u32>(pool->f24.f0), pool->f24.f4, &local_0, 0x08BB1B40u))->f0;
+                node = Ptr<Object_08BB2660_given_v2>(find_upper_bound(game, pointer_cast<u32>(pool->f24.f0), pool->f24.f4, &local_0, 0x08BB1B40u))->f0;
                 pool->f34 = node;
             }
             if (link != 0u) {
@@ -59,12 +59,12 @@ GT_FUNCTION(0x08BB2660u, func_08BB2660, Void, (Game &game, Ptr<Object_08BB2660> 
                 node->fC = link;
             }
             old->fC = 0u;
-            func_08BB1FF0(game, pointer_cast<Object_08BB1FF0>(old));
-            const Ptr<Object_08BB3B64> handles = func_08BB1F48(game);
+            release_node_chain(game, pointer_cast<Object_08BB1FF0>(old));
+            const Ptr<Object_08BB3B64> handles = get_size_class_pools(game);
             local_0.f0 = 0x14u;
             Ptr<Object_08BB2660_entry> entry = handles->f34;
             if (entry == 0u || entry->f10 != 0x14u) {
-                entry = Ptr<Object_08BB2660_given>(func_08BB1D0C(game, pointer_cast<u32>(handles->f24.f0), handles->f24.f4, &local_0, 0x08BB1B40u))->f0;
+                entry = Ptr<Object_08BB2660_given>(find_upper_bound(game, pointer_cast<u32>(handles->f24.f0), handles->f24.f4, &local_0, 0x08BB1B40u))->f0;
                 handles->f34 = entry;
             }
             const u32 count = entry->f1C - 1u;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08BB2660u, func_08BB2660, Void, (Game &game, Ptr<Object_08BB2660> 
 }
 
 // Tail-calls the virtual method at slot +8 of the object in a1 on itself, or returns immediately when it is null.
-GT_FUNCTION(0x08BDAEBCu, func_08BDAEBC, Void, (Game &game, u32, Ptr<Object_08BDAEBC_1> object)) {
+GT_FUNCTION(0x08BDAEBCu, Class_08CC5708_call_virtual_if_present, Void, (Game &game, u32, Ptr<Object_08BDAEBC_1> object)) {
     if (object == 0u) return;
     const Ptr<Object_08BDAEBC_table> table = object->f0;
     call_address(game, table->f8, {object, object});

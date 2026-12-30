@@ -95,15 +95,15 @@ GT_FUNCTION(0x08BA9298u, func_08BA9298, Void, (Game &game, u32 dest, u32 n, u32 
     fill_handles(game, dest, n, source);
 }
 
-GT_FUNCTION(0x08BDC030u, func_08BDC030, Void, (Game &game, u32 dest, u32 n, u32 source)) {
+GT_FUNCTION(0x08BDC030u, fill_handles_2, Void, (Game &game, u32 dest, u32 n, u32 source)) {
     fill_handles(game, dest, n, source);
 }
 
-GT_FUNCTION(0x08BDC188u, func_08BDC188, Void, (Game &game, u32 dest, u32 n, u32 source)) {
+GT_FUNCTION(0x08BDC188u, fill_handles_3, Void, (Game &game, u32 dest, u32 n, u32 source)) {
     fill_handles(game, dest, n, source);
 }
 
-GT_FUNCTION(0x08C06790u, func_08C06790, Word, (Game &game, u32 at, u32 last, u32 dest)) {
+GT_FUNCTION(0x08C06790u, copy_vector4_range, Word, (Game &game, u32 at, u32 last, u32 dest)) {
     return copy_range_u32(game, at, last, dest, 16u, 0x0896418Cu);
 }
 

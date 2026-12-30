@@ -21,7 +21,7 @@ bool start_objects(Game &game) {
     constexpr u32 kSourceFile = text_08C91F50;
     constexpr u32 kState = &g_08D41AD0;
     const auto log = [&](u32 line, u32 message) {
-        if ((word(game, kLogFlag) & 1u) != 0u) (void)func_08AD83B8(game, word(game, kLogger), kSourceFile, line, message);
+        if ((word(game, kLogFlag) & 1u) != 0u) (void)log_formatted_message(game, word(game, kLogger), kSourceFile, line, message);
     };
     const auto failed = [](u32 handle) { return static_cast<s32>(handle) < 0; };
 
@@ -72,8 +72,8 @@ GT_FUNCTION(0x08AEE144u, func_08AEE144, Word, (Game &game, Ptr<s8> owner, u32 co
     constexpr u32 kLogger = &g_08CDFB40;
     constexpr u32 kSourceFile = text_08C91F50;
     GT_FRAME(0x10u);
-    func_08AD8960(game, owner, text_08C92378, kTables, 0x10u);
-    func_08AD8960(game, owner, text_08C9238C, kTables + 4u, 0x4000u);
+    get_string_or_default_3(game, owner, text_08C92378, kTables, 0x10u);
+    get_string_or_default_3(game, owner, text_08C9238C, kTables + 4u, 0x4000u);
 
     const Ptr<Object_08AEE144_record> record = kState + 0x514u;  // the last-event record, addressed from its own base
     record->f1C = 0u;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08AEE144u, func_08AEE144, Word, (Game &game, Ptr<s8> owner, u32 co
     put(game, kState + 0x510u, 0u);
     for (u32 offset = 0x8u; offset <= 0x18u; offset += 4u) put(game, record + offset, 0u);
     record->f0 = 0xFFFFFFFFu;
-    const u32 ring = func_08AD84B4(game, count << 5, 1u);
+    const u32 ring = allocate_aligned_block_2(game, count << 5, 1u);
     put(game, kState + 0x500u, ring);
 
     if (ring != 0u) {
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08AEE144u, func_08AEE144, Word, (Game &game, Ptr<s8> owner, u32 co
         }
     } else {
         if ((word(game, kLogFlag) & 1u) != 0u) {
-            func_08AD83B8(game, word(game, kLogger), kSourceFile, 0xB2Cu, text_08C923A0, word(game, kState + 0x504u));
+            log_formatted_message(game, word(game, kLogger), kSourceFile, 0xB2Cu, text_08C923A0, word(game, kState + 0x504u));
         }
     }
 
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08AEE144u, func_08AEE144, Word, (Game &game, Ptr<s8> owner, u32 co
     drop(0x4F0u, platform::stub::delete_semaphore);
     const u32 pool = word(game, kState + 0x500u);
     if (pool != 0u) {
-        func_08AD85C8(game, pool);
+        call_hook_if_non_null(game, pool);
         put(game, kState + 0x500u, 0u);
     }
     return 0u;

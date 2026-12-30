@@ -47,12 +47,12 @@ void release_counted(Game &game, u32 object) {
 // block counts up, the old one is released); frame +0x14 is released again. When out's first word is non-zero a closure
 // {0x0890EF6C, out, pointer, record word +0x10} is registered with 0x08AC0C38(owner, closure pointer, closure, 1) and
 // 0x08AC0B50() runs.
-GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> out, u32 owner, u32 key)) {
+GT_FUNCTION(0x0890F1C0u, read_file_into_shared_buffer, Void, (Game &game, Ptr<Object_0890F1C0> out, u32 owner, u32 key)) {
     GT_FRAME(0xD0u);
     GT_LOCAL(Object_08AC0C38_2, local_0, 0u);
     GT_LOCAL(u32[3], local_8, 8u);
     GT_LOCAL(u32, local_14, 0x14u);
-    func_08B0EC60(game, frame.at(0x60u), owner);
+    get_file_status(game, frame.at(0x60u), owner);
     u32 from = frame.at(0x60u);
     u32 to = frame.at(0x18u);
     for (; from != frame.at(0x90u); from += 0x10u, to += 0x10u) {  // the callee's record, four words at a time
@@ -76,7 +76,7 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
     } else {
         const Ptr<Object_08ACD404_1> lock = address_of(shared->f6C);
         RecursiveLock_acquire(game, lock);
-        const u32 handle = func_08B2CB18(game, address_of(shared->f8), size, 0x80u);
+        const u32 handle = allocate_aligned_block_3(game, address_of(shared->f8), size, 0x80u);
         RecursiveLock_release(game, lock);
         const Ptr<Object_088AFBA4_owner_v2> block = pair_value->f4;
         const Ptr<Object_08BBD3B4> object = pair_value->f0;
@@ -112,13 +112,13 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
             // the allocation failed: the object gives the handle back
             const Ptr<Object_08ACD404_1> inner_lock = address_of(object->f6C);
             RecursiveLock_acquire(game, inner_lock);
-            func_08B2CE7C(game, address_of(object->f8), handle);
-            const u32 count = func_08B2D1A8(game, address_of(object->f8));
-            if (count == object->f68) (void)func_08B34CA0(game, inner_lock);
+            free_block_3(game, address_of(object->f8), handle);
+            const u32 count = get_largest_free_block_size(game, address_of(object->f8));
+            if (count == object->f68) (void)move_pending_nodes_to_list(game, inner_lock);
             RecursiveLock_release(game, inner_lock);
         }
         if (block != 0u) release_counted(game, block);
-        func_08B8E380(game, address_of(local_14), handle, handle);
+        ignore_variadic_arguments(game, address_of(local_14), handle, handle);
         if (block != 0u) release_counted(game, block);
     }
     // out = {frame +0x10, frame +0x14}, a shared-pointer assignment
@@ -144,7 +144,7 @@ GT_FUNCTION(0x0890F1C0u, func_0890F1C0, Void, (Game &game, Ptr<Object_0890F1C0> 
     local_0.f0 = 0x0890EF6Cu;
     local_8[1] = size;
     local_0.f4 = out;
-    func_08AC0C38(game, owner, address_of(local_8[0]), &local_0, 1u);
+    call_with_pair_in_high_half(game, owner, address_of(local_8[0]), &local_0, 1u);
     func_08AC0B50(game);
 }
 

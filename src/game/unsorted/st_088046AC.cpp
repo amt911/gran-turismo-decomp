@@ -52,7 +52,7 @@ using namespace st_088046AC;
 
 // Static constructor / destructor of 21 script bindings: `initialize` (a0) 1 registers them, 0 destroys them; only for
 // `priority` (a1) 0xFFFF.
-GT_FUNCTION(0x088046ACu, func_088046AC, Void, (Game &game, u32 initialize, u32 priority)) {
+GT_FUNCTION(0x088046ACu, init_or_destroy_script_bindings, Void, (Game &game, u32 initialize, u32 priority)) {
     struct Binding {
         u32 object;
         u32 name;
@@ -102,12 +102,12 @@ GT_FUNCTION(0x088046ACu, func_088046AC, Void, (Game &game, u32 initialize, u32 p
 
 // Takes a new item into the global holder 0x08CE28A0, then hands it one string per entry of the word array that
 // 0x08B36284 returns (0x08B36278 entries).
-GT_FUNCTION(0x08805578u, func_08805578, Void, (Game &game)) {
+GT_FUNCTION(0x08805578u, append_strings_to_global_instance, Void, (Game &game)) {
     constexpr u32 kItemHolder = &g_08CE28A0;
     constexpr u32 kEmptyString = &g_08D74FD0;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, temporary, 8u);
-    func_08A9DD14(game, address_of(temporary));
+    acquire_initialized_instance(game, address_of(temporary));
     gt_core_holder_reset(game, kItemHolder, temporary);
     gt_core_holder_destroy(game, &temporary);
     const s32 count = signed_of(func_08B36278(game));
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08805578u, func_08805578, Void, (Game &game)) {
         const Ptr<Object_08A9C650> item = word(game, kItemHolder);
         if (item == 0u) gt_core_null_object_check(game);
         String_from_text(game, pointer_cast<Object_08B85EB8>(&string), list[index], frame.at(0x1u));
-        func_08A9C650(game, item, address_of(string));
+        append_string_locked_2(game, item, address_of(string));
         const u32 text = string;
         const u32 header = text - 0xCu;
         if (header != kEmptyString && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {

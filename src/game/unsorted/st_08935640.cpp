@@ -39,7 +39,7 @@ using namespace st_08935640;
 // Writes the text a2 into entry a1 of the table at owner (a0): the entry's word +0x10 (or -1 when out of range) is tried
 // under the owner's lock (0x08B344E0) with 0x0893A61C; a zero answer copies the text and commits with 0x0893A4AC.
 // Returns the table's writer handle at +0xC, or 0 when the index is past the count.
-GT_FUNCTION(0x08938984u, func_08938984, Void, (Game &game, Ptr<Object_089382B0> owner, u32 index, Ptr<Object_0880D054_2> text)) {
+GT_FUNCTION(0x08938984u, read_row_through_cache, Void, (Game &game, Ptr<Object_089382B0> owner, u32 index, Ptr<Object_0880D054_2> text)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08938AA4_1> table = owner->f4;
     const u32 count = table->f8;
@@ -52,22 +52,22 @@ GT_FUNCTION(0x08938984u, func_08938984, Void, (Game &game, Ptr<Object_089382B0> 
     const u32 lock = owner + 0x3Cu;
     const Ptr<Object_08939F4C> slot = address_of(owner->f28);
     gt_libc_page_heap_heap_lock(game, lock);
-    if (func_0893A61C(game, slot, record, index, text) == 0u) {
+    if (copy_entry_by_two_keys(game, slot, record, index, text) == 0u) {
         const Ptr<Object_08938AA4_1> table_now = owner->f4;
         const Ptr<u8> target = owner->f24 + table_now->f10[index].f4;
         if ((table_now->f4 & 1u) != 0u) {
-            func_08938940(game, owner, target, text);
+            read_and_decode_row(game, owner, target, text);
         } else {
             gt_libc_memcpy(game, text, target, writer);
         }
-        func_0893A4AC(game, slot, record, index, address_of(text->f0[0u]));
+        replace_least_used_entry(game, slot, record, index, address_of(text->f0[0u]));
     }
     gt_libc_page_heap_heap_unlock(game, lock);
 }
 
 // Sets up the state (self+8) from the parameter table (self+0xC) at a scale (f12) capped by the table's float +0x1360:
 // scaled vectors, a clamped rate and its angle, the four records of 0x08955300 and two more scaled floats.
-GT_FUNCTION(0x08940610u, func_08940610, Void, (Game &game, Ptr<Car> self, float requested)) {
+GT_FUNCTION(0x08940610u, reset_state_at_speed, Void, (Game &game, Ptr<Car> self, float requested)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, local_0, 0u);
     const Ptr<CarRecord> table = self->record;
@@ -87,14 +87,14 @@ GT_FUNCTION(0x08940610u, func_08940610, Void, (Game &game, Ptr<Car> self, float 
     const Ptr<Object_0893EB08> group = address_of(table->f270);
     state->f6DC = scale;
     func_0894020C(game, self, scale);
-    const u32 handle = func_0895DD80(game, self, 0u, scale);
+    const u32 handle = get_gear_for_engine_speed(game, self, 0u, scale);
     func_0895DCAC(game, self, handle);
 
     const u32 kind = state->f5F8;
     const float ratio = table->f270.f80[kind];
     state->f5F0 = 1.0f;
     state->f590 = mul_r157(scale, ratio);
-    func_0895BBD8(game, group, address_of(state->f590), address_of(state->f5F0));
+    scale_value_to_floor(game, group, address_of(state->f590), address_of(state->f5F0));
 
     // Keep the rate between the table's two limits (rpm, turned into radians per second).
     const float per_rpm = float_of(0x3DD67750u);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08940610u, func_08940610, Void, (Game &game, Ptr<Car> self, float 
         state->f588[0u] = rpm;
         if (0.0f < table->f170.fE4[1u]) state->f588[1u] = rpm;
         const u32 current = static_cast<u32>(state->f58E);
-        const float curve = func_0894C240(game, address_of(table->f170), current, current, &local_0);
+        const float curve = get_capped_curve_multiplier(game, address_of(table->f170), current, current, &local_0);
         const u32 current_half = u16(state->f58E);
         state->f5A4 = curve;
         state->f584 = 1.0f;
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08940610u, func_08940610, Void, (Game &game, Ptr<Car> self, float 
     state->f6C8 = 0.0f;
     state->f733 = 0u;
     for (u32 index = 0u; index < 4u; ++index) {
-        const Ptr<Object_08940610_record> record = func_08955300(game, self, index);
+        const Ptr<Object_08940610_record> record = get_indexed_state_member(game, self, index);
         record->f30 = scale;
         record->f34 = scale;
     }
@@ -145,9 +145,9 @@ GT_FUNCTION(0x08940610u, func_08940610, Void, (Game &game, Ptr<Car> self, float 
         state->f5FC[index] = mul_r157(scale, value);
     }
     const u32 layout = table->f52;
-    if (layout == 8u) func_08954AEC(game, self);
-    func_08957B30(game, self);
-    func_0895F41C(game, self);
+    if (layout == 8u) init_state_from_speed(game, self);
+    set_aid_state_by_speed(game, self);
+    reset_position_history(game, self);
 }
 
 } // namespace gt::game

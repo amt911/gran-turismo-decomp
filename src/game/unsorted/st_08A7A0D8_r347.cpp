@@ -23,7 +23,7 @@ using namespace structured;
 
 // Dictionary (self+0x10 -> tree): insert or update `key` (a1) with the Ref at `value` (a2), or erase the node when *value is
 // null; a tree whose node count reaches 0 after an update or erase is destroyed and the dictionary's tree cleared.
-GT_FUNCTION(0x08A7A0D8u, func_08A7A0D8, Void, (Game &game, Ptr<Object_08A7A0D8> self, Ptr<u32> key, Ptr<Object_08A7546C_2> value)) {
+GT_FUNCTION(0x08A7A0D8u, set_or_erase_entry_2, Void, (Game &game, Ptr<Object_08A7A0D8> self, Ptr<u32> key, Ptr<Object_08A7546C_2> value)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, empty_ref, 0u);
     GT_LOCAL(u32, empty_ref2, 4u);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A7A0D8u, func_08A7A0D8, Void, (Game &game, Ptr<Object_08A7A0D8> 
             gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), value->f0);
         }
     } else {
-        const Ptr<Object_08A7A0D8_removed> removed = func_08B5F444(game, found, end);
+        const Ptr<Object_08A7A0D8_removed> removed = unlink_tree_node_and_rebalance(game, found, end);
         gt_core_holder_destroy(game, removed + 0x14u);
         Symbol_release(game, address_of(removed->f10));
         free_memory(game, removed);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A7A0D8u, func_08A7A0D8, Void, (Game &game, Ptr<Object_08A7A0D8> 
 }
 
 // Smart-pointer assignment: when destination (a1) is not the holder at self+0x14, tail-jumps to 0x08A5BAD8 (retain new, release old).
-GT_FUNCTION(0x08A7B42Cu, func_08A7B42C, Word, (Game &game, Ptr<Object_08A7B42C> self, u32 destination)) {
+GT_FUNCTION(0x08A7B42Cu, Class_08CD40C8_copy_held_value, Word, (Game &game, Ptr<Object_08A7B42C> self, u32 destination)) {
     const Ptr<u32> holder = address_of(self->f14);
     if (holder == destination) return holder;
     return gt_core_holder_reset(game, destination, *holder);
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08A83AC0u, func_08A83AC0, Word, (Game &game, Ptr<Object_08A83AC0> 
 }
 
 // Resets the shared pointer at self+0x18 to `destination` (a1) through holder_reset unless it already is that pointer.
-GT_FUNCTION(0x08A84990u, func_08A84990, Word, (Game &game, Ptr<hLocalVariable> self, u32 destination)) {
+GT_FUNCTION(0x08A84990u, hLocalVariable_get_held_value, Word, (Game &game, Ptr<hLocalVariable> self, u32 destination)) {
     const Ptr<u32> holder = address_of(self->f18);
     if (holder == destination) return holder;
     return gt_core_holder_reset(game, destination, *holder);

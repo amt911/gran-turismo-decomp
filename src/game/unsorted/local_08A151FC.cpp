@@ -34,14 +34,14 @@ void copy_bytes(Runtime &rt, u32 source, u32 destination, u32 count) {
 } // namespace
 
 // Two unaligned copies of a 128-byte table and an 8-word pointer table, then a constructor and a tail call.
-GT_FUNCTION(0x08A151FCu, func_08A151FC, Word, (Game &game, u32 arg0)) {
+GT_FUNCTION(0x08A151FCu, create_menu_object_manager_2, Word, (Game &game, u32 arg0)) {
     GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
     const Ptr<mMenuGameObjectManager> obj = allocate_memory(game, 0x1B0u, 4u);
-    func_08A2A154(game, pointer_cast<mGameObjectManager>(obj));
+    mGameObjectManager_construct_2(game, pointer_cast<mGameObjectManager>(obj));
     obj->f0 = methods_08CD04B0;
     const Ptr<Object_08A1A8C0> embedded_object = address_of(obj->f18);
-    func_08A1A914(game, embedded_object);
+    Class_08CD0698_construct_2(game, embedded_object);
     RecursiveLock_reset(game, obj + 0xACu);
     RecursiveLock_reset(game, obj + 0xD8u);
 

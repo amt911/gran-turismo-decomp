@@ -21,7 +21,7 @@ using namespace structured;
 
 // Moves the object's list (+0x138) by `step` and, with a cursor (+0x124, byte +0x158), searches the next position (restoring the old head
 // if none) and scrolls (+0x168..+0x174) to keep the node in the window [+0x160, +0x164]. Returns whether it moved, or the plain list step.
-GT_FUNCTION(0x089B5E70u, func_089B5E70, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 step)) {
+GT_FUNCTION(0x089B5E70u, mOptionMenu_incIndex, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 step)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -33,14 +33,14 @@ GT_FUNCTION(0x089B5E70u, func_089B5E70, Word, (Game &game, Ptr<Object_0896F9DC> 
     GT_LOCAL(float, local_1C, 0x1Cu);
     const Ptr<Object_08B2068C> list = object + 0x138u;
     if (object->f124 == 0u || u8_at(game, object + 0x158u) == 0u) {
-        return func_08B2068C(game, list, step);
+        return move_position_in_range(game, list, step);
     }
     const u32 old_head = list->f0;
     u32 moved = 0u;
-    if (func_08B2068C(game, list, step) != 0u) {
+    if (move_position_in_range(game, list, step) != 0u) {
         const u32 head = list->f0;
-        const u32 position = signed_of(step) > 0 ? func_089B5BD8(game, object, head)
-                                                 : func_089B5B3C(game, object, head);
+        const u32 position = signed_of(step) > 0 ? find_unflagged_index_from(game, object, head)
+                                                 : find_child_position_at_or_before(game, object, head);
         if (signed_of(position) >= 0) {
             func_08B207A4(game, list, position);
             moved = 1u;
@@ -51,10 +51,10 @@ GT_FUNCTION(0x089B5E70u, func_089B5E70, Word, (Game &game, Ptr<Object_0896F9DC> 
     const u32 node = func_089B5E10(game, object);
     if (node != 0u) {
         // Each rectangle is four floats: the second is its top, the fourth its height.
-        func_08969B98(game, node, &local_0, &local_4, &local_8, &local_C);
+        get_screen_box(game, node, &local_0, &local_4, &local_8, &local_C);
         const float top = local_4;
         if (top < float_at(game, object + 0x160u)) {
-            func_08969B98(game, pointer_cast<Object_08965BE0>(object->f120), &local_10, &local_14, &local_18, &local_1C);
+            get_screen_box(game, pointer_cast<Object_08965BE0>(object->f120), &local_10, &local_14, &local_18, &local_1C);
             const float other = local_14;
             object->f168.f4 = 0u;
             object->f168.f8 = other;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x089B5E70u, func_089B5E70, Word, (Game &game, Ptr<Object_0896F9DC> 
             object->f168.f0 = 0u;
             object->f174 = (window_start - node_top) + other;
         } else if (object->f164 < top + local_C) {
-            func_08969B98(game, pointer_cast<Object_08965BE0>(object->f120), &local_10, &local_14, &local_18, &local_1C);
+            get_screen_box(game, pointer_cast<Object_08965BE0>(object->f120), &local_10, &local_14, &local_18, &local_1C);
             const float height = local_C;
             const float other = local_14;
             const float node_top = local_4;
@@ -108,17 +108,17 @@ GT_FUNCTION(0x089B8574u, mOptionMenu_fill_class, Word, (Game &game)) {
 
 // 0x089B88A4 with (1, 0xFFFF).
 GT_FUNCTION(0x089B88E8u, func_089B88E8, Word, (Game &game)) {
-    return func_089B88A4(game, 1u, 0xFFFFu);
+    return init_or_destroy_static_lock(game, 1u, 0xFFFFu);
 }
 
 // 0x089B88A4 with (0, 0xFFFF).
 GT_FUNCTION(0x089B88F4u, func_089B88F4, Word, (Game &game)) {
-    return func_089B88A4(game, 0u, 0xFFFFu);
+    return init_or_destroy_static_lock(game, 0u, 0xFFFFu);
 }
 
 // Forwards its three arguments to 0x089B8DA0 with a null fourth one.
 GT_FUNCTION(0x089B8EDCu, func_089B8EDC, Word, (Game &game, Ptr<Object_089B8804> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object)) {
-    return func_089B8DA0(game, self, flag, object, 0u);
+    return attach_child_before(game, self, flag, object, 0u);
 }
 
 // 0x089B93AC with (1, 0xFFFF).

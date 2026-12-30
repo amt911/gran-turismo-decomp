@@ -59,66 +59,66 @@ u32 find_keyed_entry(Game &game, u32 base, u32 count, u32 key, u32 search_contex
 } // namespace
 
 // builds `count` elements of 4 bytes at `dest`, each one from `source`, with Holder_copy_3
-GT_FUNCTION(0x08B85A28u, func_08B85A28, Void, (Game &game, u32 dest, u32 count, u32 source)) {
+GT_FUNCTION(0x08B85A28u, construct_holder_copies, Void, (Game &game, u32 dest, u32 count, u32 source)) {
     GT_FRAME(0x20u);
     construct_copies(game, dest, count, source, 0x08A76ABCu, 4u);
 }
 
 // builds `count` elements of 4 bytes at `dest`, each one from `source`, with func_08A1A718
-GT_FUNCTION(0x08C02760u, func_08C02760, Void, (Game &game, u32 dest, u32 count, u32 source)) {
+GT_FUNCTION(0x08C02760u, construct_n_copies, Void, (Game &game, u32 dest, u32 count, u32 source)) {
     GT_FRAME(0x20u);
     construct_copies(game, dest, count, source, 0x08A1A718u, 4u);
 }
 
 // builds `count` elements of 4 bytes at `dest`, each one from `source`, with func_08A1A718
-GT_FUNCTION(0x08C0282Cu, func_08C0282C, Void, (Game &game, u32 dest, u32 count, u32 source)) {
+GT_FUNCTION(0x08C0282Cu, construct_n_copies_2, Void, (Game &game, u32 dest, u32 count, u32 source)) {
     GT_FRAME(0x20u);
     construct_copies(game, dest, count, source, 0x08A1A718u, 4u);
 }
 
-// builds `count` elements of 16 bytes at `dest`, each one from `source`, with func_0896418C
-GT_FUNCTION(0x08C067F4u, func_08C067F4, Void, (Game &game, u32 dest, u32 count, u32 source)) {
+// builds `count` elements of 16 bytes at `dest`, each one from `source`, with copy_vec4_over_default_2
+GT_FUNCTION(0x08C067F4u, construct_vector4_copies, Void, (Game &game, u32 dest, u32 count, u32 source)) {
     GT_FRAME(0x20u);
     construct_copies(game, dest, count, source, 0x0896418Cu, 0x10u);
 }
 
-// builds `count` elements of 16 bytes at `dest`, each one from `source`, with func_0896418C
-GT_FUNCTION(0x08C068C0u, func_08C068C0, Void, (Game &game, u32 dest, u32 count, u32 source)) {
+// builds `count` elements of 16 bytes at `dest`, each one from `source`, with copy_vec4_over_default_2
+GT_FUNCTION(0x08C068C0u, construct_vector4_copies_2, Void, (Game &game, u32 dest, u32 count, u32 source)) {
     GT_FRAME(0x20u);
     construct_copies(game, dest, count, source, 0x0896418Cu, 0x10u);
 }
 
 // builds `count` elements of 16 bytes at `dest`, each one from `source`, with func_089FA280
-GT_FUNCTION(0x08C123F0u, func_08C123F0, Void, (Game &game, u32 dest, u32 count, u32 source)) {
+GT_FUNCTION(0x08C123F0u, construct_element_copies, Void, (Game &game, u32 dest, u32 count, u32 source)) {
     GT_FRAME(0x20u);
     construct_copies(game, dest, count, source, 0x089FA280u, 0x10u);
 }
 
 // builds `count` elements of 16 bytes at `dest`, each one from `source`, with func_089FA280
-GT_FUNCTION(0x08C1251Cu, func_08C1251C, Void, (Game &game, u32 dest, u32 count, u32 source)) {
+GT_FUNCTION(0x08C1251Cu, construct_element_copies_2, Void, (Game &game, u32 dest, u32 count, u32 source)) {
     GT_FRAME(0x20u);
     construct_copies(game, dest, count, source, 0x089FA280u, 0x10u);
 }
 
 // builds `count` elements of 4 bytes at `dest`, each one from `source`, with Symbol_copy
-GT_FUNCTION(0x08C25104u, func_08C25104, Void, (Game &game, u32 dest, u32 count, u32 source)) {
+GT_FUNCTION(0x08C25104u, fill_construct_symbols, Void, (Game &game, u32 dest, u32 count, u32 source)) {
     GT_FRAME(0x20u);
     construct_copies(game, dest, count, source, 0x08A6972Cu, 4u);
 }
 
 // builds `count` elements of 4 bytes at `dest`, each one from `source`, with String_copy
-GT_FUNCTION(0x08C30D44u, func_08C30D44, Void, (Game &game, u32 dest, u32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x08C30D44u, construct_string_copies, Void, (Game &game, u32 dest, u32 count, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     construct_copies(game, dest, count, source, 0x08B88F44u, 4u);
 }
 
 // 0x08C3FE50: find_keyed_entry over 0x08C3FDC4.
-GT_FUNCTION(0x08C3FE50u, func_08C3FE50, Word, (Game &game, u32 base, u32 count, u32 key, u32 search_argument)) {
+GT_FUNCTION(0x08C3FE50u, find_keyed_entry_2, Word, (Game &game, u32 base, u32 count, u32 key, u32 search_argument)) {
     return find_keyed_entry(game, base, count, key, search_argument, 0x08C3FDC4u);
 }
 
 // 0x08C40D84: find_keyed_entry over 0x08C40CF8.
-GT_FUNCTION(0x08C40D84u, func_08C40D84, Word, (Game &game, u32 base, u32 count, u32 key, Ptr<Object_08AF9544_3> search_context)) {
+GT_FUNCTION(0x08C40D84u, find_entry_by_string_key, Word, (Game &game, u32 base, u32 count, u32 key, Ptr<Object_08AF9544_3> search_context)) {
     return find_keyed_entry(game, base, count, key, search_context, 0x08C40CF8u);
 }
 

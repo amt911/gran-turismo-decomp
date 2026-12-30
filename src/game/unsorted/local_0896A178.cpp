@@ -13,7 +13,7 @@ void run_pair(Game &game, u32 node, u32 flag_word, Frame &frame, u32 self_target
     const u32 flag = flag_word & 0xFFu;
     const u32 status = func_08965BD4(game, node);
     if (status != skip) {
-        func_08969B98(game, node, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu));
+        get_screen_box(game, node, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu));
         func_08966040(game, node, mode);
         const float a = float_at(game, frame.at(0u));
         const float b = float_at(game, frame.at(4u));
@@ -23,7 +23,7 @@ void run_pair(Game &game, u32 node, u32 flag_word, Frame &frame, u32 self_target
         const float d = float_at(game, frame.at(0xCu));
         put_float(game, frame.at(0x14u), c);
         put_float(game, frame.at(0x10u), d);
-        func_08969D2C(game, node, frame.at(0x1Cu), frame.at(0x18u), frame.at(0x14u), frame.at(0x10u));
+        set_rectangle_from_screen_coords(game, node, frame.at(0x1Cu), frame.at(0x18u), frame.at(0x14u), frame.at(0x10u));
     }
     if (flag == 0u) return;
     if (call_pointer(game, word(game, word(game, node) + 0x19Cu), {node}).v0 == 0u) return;

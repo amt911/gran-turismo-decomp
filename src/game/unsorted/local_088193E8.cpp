@@ -57,9 +57,9 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088193E8_vtable> vtable = Ptr<Object_088193E8_object_v2>(object)->f0;
     const u32 key = call_pointer(game, vtable->f3C, {object}).v0;
-    const Ptr<Object_08817934> entry = func_08817DD0(game, owner, key);
+    const Ptr<Object_08817934> entry = get_record_at_index(game, owner, key);
     bool found = entry != 0u;
-    if (found) found = func_08817934(game, entry) != 0u;
+    if (found) found = get_entry_for_kind(game, entry) != 0u;
     if (!found) {
         const Ptr<u32> text = sp + 0x14u;
         Holder_copy_2(game, text, &g_08CF6ED8);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
 
     hArray_new_object(game, record_slot);
     Ptr<Object_0881B068> record = record_checked(game, sp);
-    const u32 name = func_08817934(game, entry);
+    const u32 name = get_entry_for_kind(game, entry);
     {
         u32 temp = sp + 0x88u;
         Ptr<u32> slot = sp + 0x8Cu;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
             const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
             Ptr<Object_08B859C4_1> finish = vec->f4;
             if (finish == vec->f8) {
-                func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
             } else {
                 if (finish != 0u) {
                     Holder_copy_3(game, finish, slot);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -147,7 +147,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -167,7 +167,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -209,7 +209,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -231,7 +231,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -251,7 +251,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -271,7 +271,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -291,7 +291,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -314,7 +314,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                     const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                     Ptr<Object_08B859C4_1> finish = vec->f4;
                     if (finish == vec->f8) {
-                        func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                        insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                     } else {
                         if (finish != 0u) {
                             Holder_copy_3(game, finish, slot);
@@ -327,7 +327,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 own_release_block(game, temp, sp + 0x5u);
             }
         } else {
-            func_08ABE090(game, value, sp + 0x9Cu, 0x80u);
+            format_time(game, value, sp + 0x9Cu, 0x80u);
             record = record_checked(game, sp);
             {
                 u32 text = sp + 0x9Cu;
@@ -339,7 +339,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                     const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                     Ptr<Object_08B859C4_1> finish = vec->f4;
                     if (finish == vec->f8) {
-                        func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                        insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                     } else {
                         if (finish != 0u) {
                             Holder_copy_3(game, finish, slot);
@@ -362,7 +362,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -382,7 +382,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -402,7 +402,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -422,7 +422,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -446,7 +446,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -467,7 +467,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -487,7 +487,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                 const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                 Ptr<Object_08B859C4_1> finish = vec->f4;
                 if (finish == vec->f8) {
-                    func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                    insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                 } else {
                     if (finish != 0u) {
                         Holder_copy_3(game, finish, slot);
@@ -516,7 +516,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                     const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                     Ptr<Object_08B859C4_1> finish = vec->f4;
                     if (finish == vec->f8) {
-                        func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                        insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                     } else {
                         if (finish != 0u) {
                             Holder_copy_3(game, finish, slot);
@@ -532,7 +532,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
             gt_core_holder_destroy(game, temp);
             // falls to the common tail below
         } else {
-            func_08ABE090(game, entry->f1C, sp + 0x11Cu, 0x80u);
+            format_time(game, entry->f1C, sp + 0x11Cu, 0x80u);
             record = record_checked(game, sp);
             {
                 u32 text = sp + 0x11Cu;
@@ -544,7 +544,7 @@ GT_FUNCTION(0x088193E8u, MCalendar_getEvent, Void, (Game &game, u32 out, u32 a1_
                     const Ptr<Object_08B8A03C> vec = address_of(record->f0[1u]);
                     Ptr<Object_08B859C4_1> finish = vec->f4;
                     if (finish == vec->f8) {
-                        func_08B8A03C(game, vec, record->f0[1u].f4, slot);
+                        insert_into_holder_vector(game, vec, record->f0[1u].f4, slot);
                     } else {
                         if (finish != 0u) {
                             Holder_copy_3(game, finish, slot);

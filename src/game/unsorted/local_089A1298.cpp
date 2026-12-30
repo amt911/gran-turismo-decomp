@@ -24,30 +24,30 @@ using namespace structured;
 
 // 0x089A1298 (object): stores vtable 0x08CCB3F0 and +0x38 0x08CCB5DC; resets the shared range (constructor 0x08BE5C0C),
 // releases it through 0x08A5BC54 when present and answers 0x089D8D30(object).
-GT_FUNCTION(0x089A1298u, func_089A1298, Word, (Game &game, Ptr<mScalarInterpolator> object)) {
+GT_FUNCTION(0x089A1298u, mScalarInterpolator_destroy_2, Word, (Game &game, Ptr<mScalarInterpolator> object)) {
     GT_FRAME(0x20u);
     object->f0 = methods_08CCB3F0;
     object->f38 = methods_08CCB5DC;
     func_08BE5C0C(game, pointer_cast<Object_08BE5C0C>(object->fA8.f0), object->fA8.f4, frame.at(0u));
     const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(object->fA8.f0);
     if (begin != 0u) free_memory(game, begin);
-    return func_089D8D30(game, pointer_cast<mInterpolator>(object));
+    return mInterpolator_destroy_2(game, pointer_cast<mInterpolator>(object));
 }
 
 // (a, b, round, limit, scale): 64-bit integer of the entry's word +0xC times `scale` (soft double), passed through 0x08ADCF48
 // when `round` is set; -1 when there is no entry.
-GT_FUNCTION(0x08ADD114u, func_08ADD114, DoubleWord, (Game &game, u32 a, u32 b, u32 round, u32 limit, u32, u32, u32, u32, float scale)) {
+GT_FUNCTION(0x08ADD114u, get_scaled_slot_value, DoubleWord, (Game &game, u32 a, u32 b, u32 round, u32 limit, u32, u32, u32, u32, float scale)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08ADCF48> entry = func_08ADBE98(game, a, b, 0u);
+    const Ptr<Object_08ADCF48> entry = get_slot_descriptor(game, a, b, 0u);
     if (entry == 0u) return pair(0xFFFFFFFFu, 0xFFFFFFFFu);
-    const u64 value = func_08B71CE0(game, entry->fC);
-    const u64 factor = func_08B70F28(game, scale);
-    const u64 product = func_08B71394(game, static_cast<u32>(value), static_cast<u32>(value >> 32), static_cast<u32>(factor), static_cast<u32>(factor >> 32));
+    const u64 value = convert_int_to_double(game, entry->fC);
+    const u64 factor = float_to_double(game, scale);
+    const u64 product = multiply_doubles(game, static_cast<u32>(value), static_cast<u32>(value >> 32), static_cast<u32>(factor), static_cast<u32>(factor >> 32));
     const GuestResult integer = call_address(game, 0x08B6F300u, {static_cast<u32>(product), static_cast<u32>(product >> 32)});
     u32 low = integer.v0;
     u32 high = integer.v1;
     if (round != 0u) {
-        low = func_08ADCF48(game, entry, integer.a1, integer.v0, integer.v1, limit);
+        low = clamp_or_wrap_value(game, entry, integer.a1, integer.v0, integer.v1, limit);
         high = static_cast<u32>(signed_of(low) >> 31);
     }
     return pair(low, high);
@@ -57,14 +57,14 @@ GT_FUNCTION(0x08ADD114u, func_08ADD114, DoubleWord, (Game &game, u32 a, u32 b, u
 // built by 0x08B28DCC, the two arguments at +0x2C / +0x30, the members at +0x34 (0x08C4FB18 with the object) and +0x40
 // (0x08C4FB30), the vtable words 0x08D68B7C at +0x5C / +0x60 and zeros at +0x64..+0x6C. With a non-zero member at
 // +0x30 the work ends in the tail call 0x08B221B4(member, self); otherwise v0 = 0x08D68B7C.
-GT_FUNCTION(0x08B22204u, func_08B22204, Word, (Game &game, Ptr<Object_0892B9DC> self, Ptr<Object_08B22204_1> first, Ptr<Object_0892B9DC_1> second)) {
+GT_FUNCTION(0x08B22204u, Class_08CD9538_construct_3, Word, (Game &game, Ptr<Object_0892B9DC> self, Ptr<Object_08B22204_1> first, Ptr<Object_0892B9DC_1> second)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD9538;
     LightMutex_create(game, address_of(self->f4));
     self->f4.f28.f0 = pointer_cast<Object_08B34748_answer>(first);
     self->f4.f28.f4 = pointer_cast<Object_08B34748_answer>(second);
     func_08C4FB18(game, self + 0x34u, self);
-    func_08C4FB30(game, self + 0x40u);
+    Class_08CD95B0_construct(game, self + 0x40u);
     const Ptr<Object_0892B9DC_1> member = pointer_cast<Object_0892B9DC_1>(self->f4.f28.f4);
     self->f4.f28.f2C.f8.f0 = &g_08D68B7C;
     self->f4.f28.f2C.f4 = &g_08D68B7C;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B22204u, func_08B22204, Word, (Game &game, Ptr<Object_0892B9DC> 
     put(game, self + 0x6Cu, 0u);
     if (member != 0u) {
         frame.close();
-        return func_08B221B4(game, pointer_cast<Object_08B21AAC>(member), pointer_cast<Object_08A18764>(self));
+        return append_object_node_locked(game, pointer_cast<Object_08B21AAC>(member), pointer_cast<Object_08A18764>(self));
     }
     return &g_08D68B7C;
 }

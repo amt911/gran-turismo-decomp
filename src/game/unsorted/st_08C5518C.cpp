@@ -70,12 +70,12 @@ GT_FUNCTION(0x08C5518Cu, func_08C5518C, Word, (Game &game, Ptr<Object_08C5518C> 
     const u32 base_offset = word(game, table - 0xCu);
     self->f8 = last_value;
 
-    return func_08C54A7C(game, self + base_offset, option);
+    return Ios_init(game, self + base_offset, option);
 }
 
 // Constructor of the object in argument 0: fills it from the table of tables at 0x08CDB0E0, builds the member at +0xC with
 // 0x08B6543C and goes on in 0x08B64654.
-GT_FUNCTION(0x08C55490u, func_08C55490, Void, (Game &game, Ptr<Object_08C550E4> self)) {
+GT_FUNCTION(0x08C55490u, destroy_and_delete, Void, (Game &game, Ptr<Object_08C550E4> self)) {
     {
         const Ptr<Object_08C55490_layout> layout = pointer_cast<Object_08C55490_layout>(&g_08CDB0E0);
         const u32 member_table = layout->fC;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08C55490u, func_08C55490, Void, (Game &game, Ptr<Object_08C550E4> 
 
 // Guarded call on the object in argument 0: the method at +0x18 of its base's member at +0x78. Returns 0 when it answers
 // something other than -1; -1 otherwise, setting bit 0 of the base's state when the method itself answered -1.
-GT_FUNCTION(0x08C565F4u, func_08C565F4, Word, (Game &game, Ptr<u32> object)) {
+GT_FUNCTION(0x08C565F4u, flush_stream_buffer, Word, (Game &game, Ptr<u32> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08C565F4u, func_08C565F4, Word, (Game &game, Ptr<u32> object)) {
 
 // Passes argument 1 to 0x08B6065C on the member at +0x78 of the base of the object in argument 0, when its guard allows it.
 // On failure (no argument 1, or the call answers 0) sets bit 2 of the base's state. Returns the object.
-GT_FUNCTION(0x08C575B8u, func_08C575B8, Word, (Game &game, Ptr<u32> object, Ptr<Object_08B6065C_1> source)) {
+GT_FUNCTION(0x08C575B8u, write_stream_buffer, Word, (Game &game, Ptr<u32> object, Ptr<Object_08B6065C_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08C575B8u, func_08C575B8, Word, (Game &game, Ptr<u32> object, Ptr<
     bool failed = source == 0u;
     if (local_0 != 0u && source != 0u) {
         const Ptr<Object_08C575B8_base> base = object + word(game, *object - 0xCu);
-        failed = func_08B6065C(game, base->f78, source) == 0u;
+        failed = copy_stream_buffer(game, base->f78, source) == 0u;
     }
     if (failed) {
         const Ptr<Object_08C575B8_state_base> state_base = word(game, *object - 0xCu) + object;

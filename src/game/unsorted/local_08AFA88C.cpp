@@ -33,7 +33,7 @@ static u32 start_query(Game &game, u32 self, u32 first, u32 second, u32 value, u
 } // namespace
 
 // Starts a query on self (a0) for the words a1/a2, with value a3, count a4, and t1/t2 handed on to 0x08B52B70.
-GT_FUNCTION(0x08AFA88Cu, func_08AFA88C, Word, (Game &game, Ptr<Object_08AFA88C> self, u32 first, u32 second, u32 value, u32 count, u32 extra1, u32 extra2)) {
+GT_FUNCTION(0x08AFA88Cu, start_query_2, Word, (Game &game, Ptr<Object_08AFA88C> self, u32 first, u32 second, u32 value, u32 count, u32 extra1, u32 extra2)) {
     return start_query(game, self, first, second, value, count, extra1, 0u, extra1, extra2);
 }
 

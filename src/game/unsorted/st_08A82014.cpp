@@ -28,7 +28,7 @@ GT_FUNCTION(0x08A82E3Cu, hLong_enlist_at_start, Word, (Game &game)) {
 
 // Adds the virtual slot 0x40 of the object in `holder` (+0, checked) to the 64-bit field at self+0x18, builds a value object
 // from the sum through 0x08A83160 and assigns it to `target` (a1) with holder_reset, then destroys the temporary.
-GT_FUNCTION(0x08A833DCu, func_08A833DC, Word, (Game &game, Ptr<Object_08A833DC> self, u32 target, u32, Ptr<Object_08A833DC_3> holder)) {
+GT_FUNCTION(0x08A833DCu, add_long, Word, (Game &game, Ptr<Object_08A833DC> self, u32 target, u32, Ptr<Object_08A833DC_3> holder)) {
     const u32 object = holder->f0;
     const u32 low = self->f18;
     const u32 high = self->f1C;
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08A833DCu, func_08A833DC, Word, (Game &game, Ptr<Object_08A833DC> 
     const u32 added_high = both.v1;
     const u32 sum_low = low + added_low;
     const u32 sum_high = high + added_high + (sum_low < low ? 1u : 0u);
-    func_08A83160(game, &local_0, 0u, sum_low, sum_high);
+    new_long_holder_from_words(game, &local_0, 0u, sum_low, sum_high);
     if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A843A0u, hLong_to_string, Word, (Game &game, Ptr<hLong> result, 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, stream, 4u);
     func_08AAB5DC(game, &stream);
-    func_08AAB940(game, address_of(stream), 0u, source->f18, source->f1C);
+    append_long(game, address_of(stream), 0u, source->f18, source->f1C);
     const Ptr<u32> text = func_08AAB540(game, &stream);
     String_copy(game, pointer_cast<Object_08B88F44>(result), text);
     const u32 data = stream;

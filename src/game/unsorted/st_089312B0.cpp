@@ -27,21 +27,21 @@ using namespace structured;
 using namespace st_089312B0;
 
 // Looks up the manager for the object (a0) via 0x089363FC and tail-calls 0x08937D90 with the manager's table at +0x1EC and the object.
-GT_FUNCTION(0x089312B0u, func_089312B0, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089312B0u, get_database_string, Word, (Game &game, u32 object)) {
     Ptr<Object_08937B28> table = 0u;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089312B0_manager> manager = SpecDB_instance(game);
         table = manager->f1EC;
     }
-    return func_08937D90(game, table, object);
+    return get_string_by_index(game, table, object);
 }
 
 // Resolves a record for a0 (+0x40/+0x44 words) into a frame; stores four frame bytes into the out pointers a1..t0, v0 = signed byte at sp+0x2A.
-GT_FUNCTION(0x08932B74u, func_08932B74, Word, (Game &game, Ptr<Object_08932B74> self, Ptr<Object_08932B74_1> out1, Ptr<u32> out2, Ptr<u32> out3, Ptr<Object_08932B74_4> out4)) {
+GT_FUNCTION(0x08932B74u, get_record_five_bytes, Word, (Game &game, Ptr<Object_08932B74> self, Ptr<Object_08932B74_1> out1, Ptr<u32> out2, Ptr<u32> out3, Ptr<Object_08932B74_4> out4)) {
     GT_FRAME(0x50u);
     const Ptr<Object_089364AC> record = SpecDB_instance(game);
-    func_08936584(game, record, out1, self->f40, self->f44, frame.at(0u));
+    load_record_by_key(game, record, out1, self->f40, self->f44, frame.at(0u));
     const u32 byte_2c = u8_at(game, frame.at(0x2Cu));
     const s32 byte_2a = s8_at(game, frame.at(0x2Au));
     const s32 byte_2b = s8_at(game, frame.at(0x2Bu));
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08932B74u, func_08932B74, Word, (Game &game, Ptr<Object_08932B74> 
 
 // Tail-calls 0x08934E38 with the words at object +0xE8 and +0xEC and the original target.
 GT_FUNCTION(0x08934EC8u, func_08934EC8, Word, (Game &game, Ptr<Object_08934EC8> object, u32 target)) {
-    return func_08934E38(game, object->fE8, object->fEC, target);
+    return copy_string_for_id(game, object->fE8, object->fEC, target);
 }
 
 // Tail-calls 0x08934ED8 with the words at object +0xF8 and +0xFC and the original target.
@@ -64,14 +64,14 @@ GT_FUNCTION(0x08934F68u, func_08934F68, Word, (Game &game, Ptr<Object_08934F68> 
 }
 
 // Calls 0x0893273C(self, mask) for a count, then 0x08935D44(self, i, frame); returns the first i whose frame word +0x10 matches mask, else -1.
-GT_FUNCTION(0x08935EC4u, func_08935EC4, Word, (Game &game, u32 self, u32 mask)) {
+GT_FUNCTION(0x08935EC4u, find_entry_by_flag_mask, Word, (Game &game, u32 self, u32 mask)) {
     GT_FRAME(0x40u);
     const s32 count = static_cast<s32>(func_0893273C(game, self));
     if (count <= 0) {
         return 0xFFFFFFFFu;
     }
     for (s32 index = 0; index < count; ++index) {
-        func_08935D44(game, self, static_cast<u32>(index), frame.at(0u));
+        read_entry_at_position(game, self, static_cast<u32>(index), frame.at(0u));
         if ((mask & word(game, frame.at(0x10u))) != 0u) {
             return static_cast<u32>(index);
         }
@@ -80,23 +80,23 @@ GT_FUNCTION(0x08935EC4u, func_08935EC4, Word, (Game &game, u32 self, u32 mask)) 
 }
 
 // Fills a 0x30-byte frame with 0x08935D44(object, position) and calls 0x08937D90 with the manager's +0x1EC table and the frame's first word.
-GT_FUNCTION(0x08936154u, func_08936154, Word, (Game &game, Ptr<Object_0892C9F0> object, u32 position)) {
+GT_FUNCTION(0x08936154u, get_entry_first_string, Word, (Game &game, Ptr<Object_0892C9F0> object, u32 position)) {
     GT_FRAME(0x30u);
-    func_08935D44(game, pointer_cast<Object_08932730>(object), position, frame.at(0u));
+    read_entry_at_position(game, pointer_cast<Object_08932730>(object), position, frame.at(0u));
     const Ptr<Object_08936154_manager> manager = SpecDB_instance(game);
-    return func_08937D90(game, manager->f1EC, word(game, frame.at(0u)));
+    return get_string_by_index(game, manager->f1EC, word(game, frame.at(0u)));
 }
 
 // Same as 0x08936154 but passes the frame word at +0xC to 0x08937D90.
-GT_FUNCTION(0x08936238u, func_08936238, Word, (Game &game, Ptr<Object_08936238> object, u32 position)) {
+GT_FUNCTION(0x08936238u, get_entry_fourth_string, Word, (Game &game, Ptr<Object_08936238> object, u32 position)) {
     GT_FRAME(0x30u);
-    func_08935D44(game, pointer_cast<Object_08932730>(object), position, frame.at(0u));
+    read_entry_at_position(game, pointer_cast<Object_08932730>(object), position, frame.at(0u));
     const Ptr<Object_08936238_manager> manager = SpecDB_instance(game);
-    return func_08937D90(game, manager->f1EC, word(game, frame.at(0xCu)));
+    return get_string_by_index(game, manager->f1EC, word(game, frame.at(0xCu)));
 }
 
 // Scans the 9 entries at 0x08CDDE0C with strcmp; stores the first index matching key (a1) at self+8, else the last matching 0x08CA1F38, else 0.
-GT_FUNCTION(0x08936944u, func_08936944, Void, (Game &game, Ptr<Object_089364AC> self, Ptr<u8> key)) {
+GT_FUNCTION(0x08936944u, set_index_by_name, Void, (Game &game, Ptr<Object_089364AC> self, Ptr<u8> key)) {
     GT_FRAME(0x30u);
     u32 candidate = 0xFFFFFFFFu;
     for (u32 index = 0u; index < 9u; ++index) {
@@ -111,24 +111,24 @@ GT_FUNCTION(0x08936944u, func_08936944, Void, (Game &game, Ptr<Object_089364AC> 
 }
 
 // Builds two text buffers on self+0xC, stores sizes at self+0x1EC/+0x1F0, returns the first size plus 0x08937CA0's answer.
-GT_FUNCTION(0x08937460u, func_08937460, Word, (Game &game, Ptr<Object_089364AC> self)) {
+GT_FUNCTION(0x08937460u, load_string_table_files, Word, (Game &game, Ptr<Object_089364AC> self)) {
     GT_FRAME(0x120u);
     GT_LOCAL(u8, local_0, 0u);
     const Ptr<Object_08937B28> first = static_cast<u32>(operator_new(game, 0xCu));
-    func_08937B44(game, first);
+    Class_08CC67C8_construct_2(game, first);
     self->f1EC = first;
-    func_08B7BB6C(game, address_of(local_0), self + 0xCu);
+    libc_strcpy(game, address_of(local_0), self + 0xCu);
     func_08B7B9AC(game, &local_0, text_08CA220C);
-    const u32 first_size = func_08937BFC(game, self->f1EC, address_of(local_0));
-    func_08B7BB6C(game, address_of(local_0), self + 0xCu);
+    const u32 first_size = load_gtst_record(game, self->f1EC, address_of(local_0));
+    libc_strcpy(game, address_of(local_0), self + 0xCu);
     func_08B7B9AC(game, &local_0, table_08CDDE0C[self->f8]);
     const Ptr<Object_08937B28> second = static_cast<u32>(operator_new(game, 0xCu));
-    func_08937B44(game, second);
+    Class_08CC67C8_construct_2(game, second);
     self->f1F0 = second;
     func_08B7B9AC(game, &local_0, text_08CA21D8);
-    const u32 third = func_089372C8(game, self, self + 0xCu, text_08CA21D8);
+    const u32 third = find_largest_file_size(game, self, self + 0xCu, text_08CA21D8);
     const u32 scaled = func_08937AFC(game, 0x10u, third);
-    const u32 answer = func_08937CA0(game, pointer_cast<Object_08937CA0>(self->f1F0), address_of(local_0), scaled, third);
+    const u32 answer = load_gtst_file(game, pointer_cast<Object_08937CA0>(self->f1F0), address_of(local_0), scaled, third);
     return first_size + answer;
 }
 

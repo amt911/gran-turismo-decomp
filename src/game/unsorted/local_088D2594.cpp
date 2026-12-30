@@ -51,7 +51,7 @@ void run_once_guard(Game &game) {
             put8(game, kFlag + 1u, static_cast<u8>(count));
             if (count == 1u) {
                 platform::cpu_resume_intr(game, token);
-                func_08B5DDFC(game);
+                initialize_global_object(game);
                 put8(game, kFlag, static_cast<u8>(count));
             } else {
                 platform::cpu_resume_intr(game, token);
@@ -66,7 +66,7 @@ void run_once_guard(Game &game) {
         guard_word = g_08D6E124;
         tail = guard_word == 0u;
     }
-    if (tail) func_08B5DDFC(game);
+    if (tail) initialize_global_object(game);
 }
 
 // 0x08C3E8DC: insertion sort of the eight-byte records [a0, a1) by the float at +4 (ascending): a record smaller than the first is moved
@@ -102,7 +102,7 @@ void sort_float_records(Game &game, u32 first, u32 last) {
         } else {
             local_0.f0 = key_word;
             local_0.f4 = key;
-            func_08C3E7E0(game, cursor, &local_0);
+            insert_record_by_float_key(game, cursor, &local_0);
         }
         cursor += 8u;
         offset += 8u;
@@ -121,7 +121,7 @@ u32 assign_string(Game &game, u32 self, u32 source) {
         constexpr u32 kEmpty = &g_08D77498;
         u32 new_data = 0u;
         if (static_cast<s32>(word(game, other_data - 0xCu + 8u)) < 0) {
-            new_data = func_08C74458(game, other_data - 0xCu, frame.at(0u), 0u);
+            new_data = clone_string_data(game, other_data - 0xCu, frame.at(0u), 0u);
             old_data = word(game, self);
         } else {
             if (other_data - 0xCu != kEmpty) {
@@ -153,7 +153,7 @@ void validate_tree(Game &game, u32 self) {
         for (;;) {
             if (child != 0u) {
                 do {
-                    func_089C4EFC(game, child);
+                    validate_tree_2(game, child);
                     child = word(game, child + 0x54u);
                 } while (child != 0u);
             }
@@ -175,13 +175,13 @@ void validate_tree(Game &game, u32 self) {
                 sum += answer;
             } while (node != 0u);
         }
-        const u32 limit = func_08A7BF7C(game, current);
+        const u32 limit = get_key_count(game, current);
         verdict = 1u;
         if (sum < limit) break;
-        const u32 parent = func_089BAB0C(game, current);
+        const u32 parent = get_linked_or_self(game, current);
         verdict = 0u;
         if (parent == current) break;
-        current = func_089BAB0C(game, current);
+        current = get_linked_or_self(game, current);
         if (current == 0u) {
             verdict = 0u;
             break;
@@ -200,7 +200,7 @@ u32 next_escaped_char(Game &game, u32 self) {
     u32 result = 0xFFFFFFFFu;
     const u32 current = u8_at(game, word(game, self + 8u));
     if (current != 0u) {
-        result = func_08B1AC1C(game, self + 8u);
+        result = read_utf8_code_point(game, self + 8u);
         if (result == 0x5Cu) {
             const u32 config = word(game, self);
             const u32 enabled = u8_at(game, config + 0xCu);
@@ -244,20 +244,20 @@ void init_entry_table(Game &game, u32 self, u32 argument_value, u32 values) {
     record.f4 = argument_value;
     record.f0 = 0xFFFFFFFFu;
     record.f8 = 0u;
-    func_088D1DAC(game, self + 0x22Cu, &record);
+    copy_three_words(game, self + 0x22Cu, &record);
     if (values == 0u) {
-        for (u32 i = 0u; i != 0x10u; ++i) func_088D1D90(game, self + 0x238u + i * 0xCu);
+        for (u32 i = 0u; i != 0x10u; ++i) clear_time_entry(game, self + 0x238u + i * 0xCu);
     } else {
         u32 value = word(game, values);
         for (u32 i = 0u; i != 0x10u; ++i) {
             local_0.f4 = value;
             local_0.f0 = 0xFFFFFFFFu;
             local_0.f8 = 0u;
-            func_088D1DAC(game, self + 0x238u + i * 0xCu, &local_0);
+            copy_three_words(game, self + 0x238u + i * 0xCu, &local_0);
             if (i + 1u != 0x10u) value = word(game, values + (i + 1u) * 4u);
         }
     }
-    func_088D1D90(game, self + 0x2F8u);
+    clear_time_entry(game, self + 0x2F8u);
 }
 
 // 0x089EFB10: constructor (a0 = the object): base constructor 0x089E20D0, vtables 0x08CBF080 / 0x08CBF2BC, the shared empty string in
@@ -265,7 +265,7 @@ void init_entry_table(Game &game, u32 self, u32 argument_value, u32 values) {
 // zeroed state. v0 = 0.
 void construct_with_limits(Game &game, u32 self) {
     GT_FRAME(0x10u);
-    func_089E20D0(game, self);
+    mImageFace_construct_2(game, self);
     put(game, self, methods_08CBF080);
     constexpr u32 kEmptyData = &g_08D74FDC;
     put(game, self + 0x38u, methods_08CBF2BC);
@@ -298,10 +298,10 @@ u32 init_pool_record(Game &game, u32 cursor) {
     constexpr u32 kRecord = &g_08D405FC;
     GT_FRAME(0x10u);
     for (u32 offset = 0u; offset <= 0x28u; offset += 4u) put(game, kRecord + offset, 0u);
-    func_08AD8960(game, cursor, text_08C90B90, kRecord + 0x28u, 0x20u);
+    get_string_or_default_3(game, cursor, text_08C90B90, kRecord + 0x28u, 0x20u);
     const u32 count = word(game, kRecord + 0x28u);
     const u32 bytes = static_cast<u32>(static_cast<s32>(count) * 0x58);
-    const u32 block = func_08AD84B4(game, bytes, 1u);
+    const u32 block = allocate_aligned_block_2(game, bytes, 1u);
     put(game, kRecord + 0x24u, block);
     u32 ready = 0u;
     if (block != 0u) {
@@ -315,7 +315,7 @@ u32 init_pool_record(Game &game, u32 cursor) {
         put(game, second_head + 0xCu, 0u);
         put(game, kRecord + 4u, first_head);
         put(game, kRecord + 0x14u, second_head);
-        func_08AD8C18(game, second_head, block, word(game, kRecord + 0x28u), 0x58u);
+        append_nodes_to_list(game, second_head, block, word(game, kRecord + 0x28u), 0x58u);
         put(game, kRecord, 1u);
         ready = 1u;
     }
@@ -337,12 +337,12 @@ void drain_bit_count(Game &game, u32 self) {
         }
         if (current == 2u) {
             func_08B27474(game, self, u16_at(game, self + 0x3Cu));
-            func_08B27444(game, self, u16_at(game, self + 0x3Cu));
+            count_code_length_symbol(game, self, u16_at(game, self + 0x3Cu));
             break;
         }
         u32 unit = 6u;
         func_08B27474(game, self, 0x10u);
-        func_08B27444(game, self, 0x10u);
+        count_code_length_symbol(game, self, 0x10u);
         const u32 after = u16_at(game, self + 0x3Eu);
         u32 argument_value = 3u;
         if (after < 7u) {
@@ -355,7 +355,7 @@ void drain_bit_count(Game &game, u32 self) {
         count = reduced;
     }
     func_08B27474(game, self, u16_at(game, self + 0x3Cu));
-    func_08B27444(game, self, u16_at(game, self + 0x3Cu));
+    count_code_length_symbol(game, self, u16_at(game, self + 0x3Cu));
     put16(game, self + 0x3Eu, 0u);
 }
 
@@ -366,11 +366,11 @@ struct HalfAngles {
 HalfAngles half_angles(Game &game, float angle, float second, float third, Frame &frame) {
     const float half = 0.5f;
     const float half_angle = angle * half;
-    func_08B498AC(game, frame.at(0u), frame.at(4u), half_angle);
+    compute_sine_cosine(game, frame.at(0u), frame.at(4u), half_angle);
     const float half_second = second * half;
-    func_08B498AC(game, frame.at(8u), frame.at(0xCu), half_second);
+    compute_sine_cosine(game, frame.at(8u), frame.at(0xCu), half_second);
     const float half_third = third * half;
-    func_08B498AC(game, frame.at(0x10u), frame.at(0x14u), half_third);
+    compute_sine_cosine(game, frame.at(0x10u), frame.at(0x14u), half_third);
     return {float_at(game, frame.at(0u)), float_at(game, frame.at(4u)), float_at(game, frame.at(8u)), float_at(game, frame.at(0xCu)),
             float_at(game, frame.at(0x10u)), float_at(game, frame.at(0x14u))};
 }
@@ -398,11 +398,11 @@ void compose_angles_b(Game &game, u32 out, float angle_x, float angle_y, float a
 
 } // namespace
 
-GT_FUNCTION(0x088D2594u, func_088D2594, Void, (Game &game, Ptr<Object_088D1858_2> self, u32 argument_value, Ptr<Object_088D2594_2> values)) {
+GT_FUNCTION(0x088D2594u, init_entry_table_2, Void, (Game &game, Ptr<Object_088D1858_2> self, u32 argument_value, Ptr<Object_088D2594_2> values)) {
     init_entry_table(game, self, argument_value, values);
 }
 
-GT_FUNCTION(0x089C4EFCu, func_089C4EFC, Void, (Game &game, Ptr<Object_089B3448> self)) {
+GT_FUNCTION(0x089C4EFCu, validate_tree_2, Void, (Game &game, Ptr<Object_089B3448> self)) {
     validate_tree(game, self);
 }
 
@@ -410,7 +410,7 @@ GT_FUNCTION(0x089EFB10u, mGraphFace_construct, Void, (Game &game, Ptr<mGraphFace
     construct_with_limits(game, self);
 }
 
-GT_FUNCTION(0x08AD9F10u, func_08AD9F10, Word, (Game &game, Ptr<s8> host)) {
+GT_FUNCTION(0x08AD9F10u, init_pool_record_2, Word, (Game &game, Ptr<s8> host)) {
     return init_pool_record(game, host);
 }
 
@@ -418,19 +418,19 @@ GT_FUNCTION(0x08B275A4u, func_08B275A4, Void, (Game &game, Ptr<Object_08B272A0> 
     drain_bit_count(game, self);
 }
 
-GT_FUNCTION(0x08B38938u, func_08B38938, Word, (Game &game, Ptr<Object_08B388FC> self)) {
+GT_FUNCTION(0x08B38938u, get_next_escaped_char, Word, (Game &game, Ptr<Object_08B388FC> self)) {
     return next_escaped_char(game, self);
 }
 
-GT_FUNCTION(0x08B4C94Cu, func_08B4C94C, Void, (Game &game, Ptr<Vector4> out, float angle_x, float angle_y, float angle_z)) {
+GT_FUNCTION(0x08B4C94Cu, compose_three_angles, Void, (Game &game, Ptr<Vector4> out, float angle_x, float angle_y, float angle_z)) {
     compose_angles_b(game, out, angle_x, angle_y, angle_z);
 }
 
-GT_FUNCTION(0x08B5DE48u, func_08B5DE48, Void, (Game &game)) {
+GT_FUNCTION(0x08B5DE48u, run_once_initialization, Void, (Game &game)) {
     run_once_guard(game);
 }
 
-GT_FUNCTION(0x08C3E8DCu, func_08C3E8DC, Void, (Game &game, Ptr<Object_08C3E8DC> first, Ptr<Object_08C3E840_1> last)) {
+GT_FUNCTION(0x08C3E8DCu, sort_records_by_float_key, Void, (Game &game, Ptr<Object_08C3E8DC> first, Ptr<Object_08C3E840_1> last)) {
     sort_float_records(game, first, last);
 }
 

@@ -39,7 +39,7 @@ GT_FUNCTION(0x08828A1Cu, MRaceOperator_exist_spectator, Word, (Game &game, u32 t
 
 // Runs a request: while 0x088DC8C0 knows its id in the object, calls the handler at request+0x24 outside the lock and clears the
 // request. If the id is then gone, records the answer of 0x088D9C24 in the holder, else finishes through 0x088E7F1C / 0x088E8688.
-GT_FUNCTION(0x088DCFD0u, func_088DCFD0, Word, (Game &game, Ptr<Object_088DCFD0> request)) {
+GT_FUNCTION(0x088DCFD0u, run_pending_car_request, Word, (Game &game, Ptr<Object_088DCFD0> request)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08865F04_2> object = request->f28;
     const u32 id = request->f20;
@@ -58,9 +58,9 @@ GT_FUNCTION(0x088DCFD0u, func_088DCFD0, Word, (Game &game, Ptr<Object_088DCFD0> 
         const GuestResult lookup = call_address(game, 0x088DC8C0u, {object, id});
         if (lookup.v0 != 0u) {
             gt_libc_page_heap_heap_unlock(game, lock);
-            func_088E7F1C(game, holder);
+            enter_state_three(game, holder);
             frame.close();
-            return func_088E8688(game, holder);
+            return mark_linked_entry_flag(game, holder);
         }
         holder->f2C8 = 3u;
         const u64 answer = func_088D9C24(game, object, lookup.a1, object->f90, object->f94);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x088DCFD0u, func_088DCFD0, Word, (Game &game, Ptr<Object_088DCFD0> 
 
 // For each word of the array [begin, end), runs the pointer to member function {pair[0], pair[1]} on element + (adjust >> 1); bit 0 of the
 // adjust makes it virtual (pair[0] is then an offset into the vtable). Returns the two words of the pointer to member.
-GT_FUNCTION(0x08BB0C98u, func_08BB0C98, DoubleWord, (Game &game, Ptr<u32> begin, Ptr<Object_08BB0C98_1> end, Ptr<Object_08BB0C98_2> member)) {
+GT_FUNCTION(0x08BB0C98u, call_method_on_each_2, DoubleWord, (Game &game, Ptr<u32> begin, Ptr<Object_08BB0C98_1> end, Ptr<Object_08BB0C98_2> member)) {
     GT_FRAME(0x40u);
     const u32 function_word = member->f0;
     const u32 adjust = member->f4;

@@ -19,16 +19,16 @@ s32 trunc_w_s(float value) {
 
 } // namespace
 
-GT_FUNCTION(0x0880E024u, func_0880E024, Float, (Game &game, Ptr<Object_0880E024> holder, Ptr<mImageShape> target, u32 index, u32 number, float first, float second)) {
+GT_FUNCTION(0x0880E024u, set_glyph_quad, Float, (Game &game, Ptr<Object_0880E024> holder, Ptr<mImageShape> target, u32 index, u32 number, float first, float second)) {
     GT_FRAME(0x30u);
     const Ptr<Vector4> table = holder->f0;
     const s32 count = trunc_w_s(table->z);
     const Ptr<Vector4> record = table + ((number - static_cast<u32>(count - 1)) << 4);
-    (void)func_089DB078(game, target, index, record->x, record->y, record->z, record->w);
+    (void)set_texcoord_rect(game, target, index, record->x, record->y, record->z, record->w);
     const Ptr<Vector4> current = holder->f0;
     const float third = hot::psp_mul(record->z, current->x);
     const float fourth = hot::psp_mul(record->w, current->y);
-    (void)func_089DAEA0(game, target, index, first, second, third, fourth);
+    (void)set_vertex_rect(game, target, index, first, second, third, fourth);
     return hot::psp_mul(record->z, holder->f0->x);
 }
 

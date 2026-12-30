@@ -32,7 +32,7 @@ void release_reference_range(Game &game, u32 begin, u32 end, u32 a2) {
 
 } // namespace
 
-GT_FUNCTION(0x08B8ECACu, func_08B8ECAC, Void, (Game &game, u32 begin, u32 end, u32 a2)) {
+GT_FUNCTION(0x08B8ECACu, release_reference_range_2, Void, (Game &game, u32 begin, u32 end, u32 a2)) {
     release_reference_range(game, begin, end, a2);
 }
 

@@ -20,13 +20,13 @@ using namespace structured;
 // 20 bits plus bit 20 when e != 0), shifted per the count via 0x08B815E4. Writes two out pointers (t0 / t1): out_a gets
 // e != 0 ? offset + e - 0x433 : offset - 0x432; out_b gets e != 0 ? 0x35 - offset : level * 32 - 0x08B815DC(entry[level-1], offset).
 // `object` is the allocator. Returns base.
-GT_FUNCTION(0x08B81F40u, func_08B81F40, Word, (Game &game, Ptr<Object_08B35E30> object, u32, u32 count, u32 packed, Ptr<u32> out_a, Ptr<u32> out_b)) {
+GT_FUNCTION(0x08B81F40u, convert_double_to_big_integer, Word, (Game &game, Ptr<Object_08B35E30> object, u32, u32 count, u32 packed, Ptr<u32> out_a, Ptr<u32> out_b)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B815E4, local_0, 0u);
     GT_LOCAL(Object_08B815E4, local_4, 4u);
     const Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u},
                                     {31u, 0x2Cu}});
-    const Ptr<Object_08B81630_1> base = func_08B82260(game, object, 1u);
+    const Ptr<Object_08B81630_1> base = allocate_block_of_class(game, object, 1u);
     const Ptr<Object_08B81630_at_> entry = base + 0x14u;
     const u32 e = (packed & 0x7FFFFFFFu) >> 20;
     u32 word4 = packed & 0x000FFFFFu;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08B81F40u, func_08B81F40, Word, (Game &game, Ptr<Object_08B35E30> 
 }
 
 // Copies `count` (a2) bytes from source (a1) to destination (a0); does nothing when count is zero.
-GT_FUNCTION(0x08B83B24u, func_08B83B24, Void, (Game &game, Ptr<u8> destination, Ptr<u8> source, u32 count)) {
+GT_FUNCTION(0x08B83B24u, copy_bytes_2, Void, (Game &game, Ptr<u8> destination, Ptr<u8> source, u32 count)) {
     if (count == 0u) return;
     u32 index = 0u;
     do {
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B83B24u, func_08B83B24, Void, (Game &game, Ptr<u8> destination, 
 }
 
 // Calls platform::sas_set_volume on the core at 0x08D74100 when the word at 0x08D740F8 is nonzero.
-GT_FUNCTION(0x08B83F40u, func_08B83F40, Void, (Game &game, u32 voice, u32 left, u32 right, u32 effect_left, u32 effect_right)) {
+GT_FUNCTION(0x08B83F40u, set_voice_volume_2, Void, (Game &game, u32 voice, u32 left, u32 right, u32 effect_left, u32 effect_right)) {
     GT_FRAME(0x10u);
     if (g_08D740F8 == 0u) {
         return;
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08B83F40u, func_08B83F40, Void, (Game &game, u32 voice, u32 left, 
 
 // Asks the object's vtable slots +0x78, then +0x90 and +0xAC (each only while the earlier ones answered 0) and returns 1
 // when one of them answered non-zero, else 0.
-GT_FUNCTION(0x08B8509Cu, func_08B8509C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B8509Cu, hObject_is_any_check_true, Word, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     if (call_virtual(game, self, 0x78u, {self}).v0 != 0u) {
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08B85200u, hModule_set_item, Word, (Game &game, Ptr<Object_08B8520
 // this (self) has a member at +0x14; holder (a1) holds the object (its word), which must exist (0x08C97BA4 checks otherwise).
 // The object's virtual at vtable +0x5C fills a stack record with (record, object); the member takes it (0x08A6A23C) and
 // the record is released (0x08A69D68, whose v0 is returned).
-GT_FUNCTION(0x08B85860u, func_08B85860, Void, (Game &game, Ptr<hSymbol> self, Ptr<Object_08B85860_1> holder)) {
+GT_FUNCTION(0x08B85860u, hSymbol_assign_member_from_object, Void, (Game &game, Ptr<hSymbol> self, Ptr<Object_08B85860_1> holder)) {
     const Ptr<u32> member = address_of(self->f14);
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A6A23C_1, local_0, 0u);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08B85860u, func_08B85860, Void, (Game &game, Ptr<hSymbol> self, Pt
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x5Cu, {address_of(local_0), object});
-    func_08A6A23C(game, member, &local_0);
+    assign_reference_2(game, member, &local_0);
     Symbol_release(game, pointer_cast<u32>(&local_0));
 }
 

@@ -63,7 +63,7 @@ using namespace structured;
 using namespace st_08ABA9D8;
 
 // entry points to a node whose +8 holds an object; if non-null, tail-calls the object's virtual slot +0x3C(object, node).
-GT_FUNCTION(0x08ABA9D8u, func_08ABA9D8, Word, (Game &game, Ptr<Object_08ABA43C>, Ptr<Object_08ABA9D8_1> entry)) {
+GT_FUNCTION(0x08ABA9D8u, Class_08CD6018_forward_entry_to_owner, Word, (Game &game, Ptr<Object_08ABA43C>, Ptr<Object_08ABA9D8_1> entry)) {
     const Ptr<Object_08ABA9D8_node> node = entry->f8;
     if (node == 0u) {
         return 0u;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08ABA9D8u, func_08ABA9D8, Word, (Game &game, Ptr<Object_08ABA43C>,
 
 // Advances the float level at object+0x25A0 by delta f12 against the up rate (+0x25A8) or down rate (+0x25AC), clamped to
 // [0, 1]; returns the product of the floats at +0x2598, +0x259C, the level and +0x25A4.
-GT_FUNCTION(0x08AC4B78u, func_08AC4B78, Void, (Game &game, Ptr<Object_08AC4B78> object, float delta)) {
+GT_FUNCTION(0x08AC4B78u, update_fade_level, Void, (Game &game, Ptr<Object_08AC4B78> object, float delta)) {
     float level;
     const float up_rate = object->f25A8;
     if (0.0f < up_rate) {
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08AC4B78u, func_08AC4B78, Void, (Game &game, Ptr<Object_08AC4B78> 
 
 // Forwards to the object held at a0+0x38: tail call of its virtual method at +0x124 (a null holder is reported to
 // 0x08A5BB7C first). When that method is this function again, it repeats on the holder.
-GT_FUNCTION(0x08B86CA8u, func_08B86CA8, Word, (Game &game, Ptr<stArray> self)) {
+GT_FUNCTION(0x08B86CA8u, stArray_forward_to_held_object, Word, (Game &game, Ptr<stArray> self)) {
     for (;;) {
         u32 holder;
         u32 method;

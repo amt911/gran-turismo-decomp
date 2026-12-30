@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A1C0BCu, mUsbPspCommPSP_holder_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A1C0C4u, mUsbPspCommPSP_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CF6444 = result;
     return result;
 }
@@ -59,9 +59,9 @@ GT_FUNCTION(0x08A1C0F4u, func_08A1C0F4, Word, (Game &game, Ptr<Object_08A1C0F4> 
 // 0x08B14708: 0x08B144F0(a0) with the caller's own a0; v0 = its result.
 // 0x08930844: 0x089306DC(1, 0); v0 = its result.
 // 0x08A1C0FC: 0x08B2D584(), then v0 = 0.
-GT_FUNCTION(0x08A1C0FCu, func_08A1C0FC, Word, (Game &game)) {
+GT_FUNCTION(0x08A1C0FCu, end_usb_export, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    func_08B2D584(game);
+    shut_down_usb_transfer(game);
     return 0u;
 }
 
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A1C184u, mUsbPspCommPSP_enlist_class, Word, (Game &game, u32 pha
 
 // 0x08A1C1E0: drops the first argument and passes the other three to 0x08B2D61C. Nothing is read or written.
 GT_FUNCTION(0x08A1C1E0u, func_08A1C1E0, Word, (Game &game, u32, Ptr<u8> name, u32 field_54, u32 field_50)) {
-    return func_08B2D61C(game, name, field_54, field_50);
+    return start_usb_module(game, name, field_54, field_50);
 }
 
 GT_FUNCTION(0x08A1C1F0u, func_08A1C1F0, Word, (Game &game, Ptr<Object_08A1C1F0> self)) {
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08A1C3B0u, MUsbPspCommPSP_endUSBExportData, Word, (Game &game, u32
     if (object == 0u) gt_core_null_object_check(game);
     func_08A1C0F4(game, object);
     gt_core_holder_destroy(game, &local_0);
-    return func_08A1C0FC(game);
+    return end_usb_export(game);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08A1C408u, mUsbPspCommPSP_syncUSB, Word, (Game &game, u32 target, 
     if (value == 0u) gt_core_null_object_check(game);
     value = func_08A1C0F4(game, value);
     gt_core_holder_destroy(game, temporary);
-    const u32 text = func_08A1C11C(game);
+    const u32 text = get_usb_state_code(game);
     adhoc_new_integer_object(game, frame.at(0u), text);
     {
         u32 temporary = frame.at(0u);
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08A1C704u, MUsbPspCommPSP_beginUSBExportData, Void, (Game &game, u
 
 // Setup of the object at self: vtable, a sub-object from operator_new(1) at +0x14, and a one-time registration of a
 // vtable at 0x08D77120 that is written (and cxa_guard_release called) only while the flag byte at 0x08D77118 is zero.
-GT_FUNCTION(0x08A1C8A8u, func_08A1C8A8, Word, (Game &game, Ptr<mUsbPspCommPSP> self)) {
+GT_FUNCTION(0x08A1C8A8u, mUsbPspCommPSP_construct_2, Word, (Game &game, Ptr<mUsbPspCommPSP> self)) {
     constexpr u32 kHi0x08D7 = 0x08D70000u;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -277,7 +277,7 @@ GT_FUNCTION(0x08A1CADCu, mSaveDataUtilPSP_holder_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08A1CAE4u, mSaveDataUtilPSP_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CF6460 = result;
     return result;
 }
@@ -304,10 +304,10 @@ GT_FUNCTION(0x08A1CD60u, mSaveDataUtilPSP_enlist_class, Word, (Game &game, u32 p
 
 // 0x08A1D398 (a0 = object, a1/a3 = words, a2 = record): call 0x08A1CDBC on a0+8, store a1 at +0x38, copy the record's
 // two strings into +0x44 / +0x54, store a3 at +0x68, then run the 0x08ACB1BC loop and tail-call 0x08A1CB1C.
-GT_FUNCTION(0x08A1D398u, func_08A1D398, Word, (Game &game, Ptr<Object_08A1CB1C> self, u32 first, Ptr<Object_08A1D398_2> record, Ptr<Object_08A1CECC_3> last)) {
+GT_FUNCTION(0x08A1D398u, run_named_request, Word, (Game &game, Ptr<Object_08A1CB1C> self, u32 first, Ptr<Object_08A1D398_2> record, Ptr<Object_08A1CECC_3> last)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A1CDBC> block = address_of(self->f8);
-    func_08A1CDBC(game, block);
+    fill_info_block(game, block);
     block->f30 = first;  // sw in the beqz's delay slot: stored on both paths
     if (record != 0u) {
         libc_strncpy(game, address_of(self->f8.f3C), record->f0, 0xDu);
@@ -318,7 +318,7 @@ GT_FUNCTION(0x08A1D398u, func_08A1D398, Word, (Game &game, Ptr<Object_08A1CB1C> 
     while (func_08ACB1BC(game, self) != 0u) {
     }
     frame.close();
-    return func_08A1CB1C(game, self);
+    return get_status_code(game, self);
 }
 
 GT_FUNCTION(0x08A1D438u, func_08A1D438, Word, (Game &game, Ptr<Object_08A1D438> self)) {
@@ -380,32 +380,32 @@ GT_FUNCTION(0x08A1D54Cu, mSaveDataUtilPSP_holder_from_2, Word, (Game &game, Ptr<
 
 // Inserts selector 0x8u in front of the four arguments.
 GT_FUNCTION(0x08A1E03Cu, MSaveDataUtilPSP_getNeedSizeKB, Void, (Game &game, u32 first, u32 second, u32 third, Ptr<Object_08A1D910_4> fourth)) {
-    func_08A1D910(game, 0x8u, first, second, third, fourth);
+    run_save_request(game, 0x8u, first, second, third, fourth);
 }
 
 // MSaveDataUtilPSP_getNeedSizeKB with other constants:
 GT_FUNCTION(0x08A1E05Cu, MSaveDataUtilPSP_fixedSave, Void, (Game &game, u32 first, u32 second, u32 third, Ptr<Object_08A1D910_4> fourth)) {
-    func_08A1D910(game, 0x3u, first, second, third, fourth);
+    run_save_request(game, 0x3u, first, second, third, fourth);
 }
 
 GT_FUNCTION(0x08A1E07Cu, MSaveDataUtilPSP_listSave, Void, (Game &game, u32 first, u32 second, u32 third, Ptr<Object_08A1D910_4> fourth)) {
-    func_08A1D910(game, 0x5u, first, second, third, fourth);
+    run_save_request(game, 0x5u, first, second, third, fourth);
 }
 
 GT_FUNCTION(0x08A1E09Cu, MSaveDataUtilPSP_autoSave, Void, (Game &game, u32 first, u32 second, u32 third, Ptr<Object_08A1D910_4> fourth)) {
-    func_08A1D910(game, 0x1u, first, second, third, fourth);
+    run_save_request(game, 0x1u, first, second, third, fourth);
 }
 
 GT_FUNCTION(0x08A1E3D0u, MSaveDataUtilPSP_fixedDelete, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth)) {
-    return func_08A1E0BC(game, 0xAu, first, second, third, fourth);
+    return run_delete_request(game, 0xAu, first, second, third, fourth);
 }
 
 GT_FUNCTION(0x08A1E3F0u, MSaveDataUtilPSP_listAllDelete, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth)) {
-    return func_08A1E0BC(game, 0x7u, first, second, third, fourth);
+    return run_delete_request(game, 0x7u, first, second, third, fourth);
 }
 
 GT_FUNCTION(0x08A1E410u, MSaveDataUtilPSP_listDelete, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth)) {
-    return func_08A1E0BC(game, 0x6u, first, second, third, fourth);
+    return run_delete_request(game, 0x6u, first, second, third, fourth);
 }
 
 GT_FUNCTION(0x08A1E430u, MSaveDataUtilPSP_autoDelete, Word, (Game &game, u32 first, u32 second, u32 third, u32 fourth)) {
@@ -415,20 +415,20 @@ GT_FUNCTION(0x08A1E430u, MSaveDataUtilPSP_autoDelete, Word, (Game &game, u32 fir
     mSaveDataUtilPSP_holder_from(game, &local_0, second);
     if (local_0 == 0) gt_core_null_object_check(game);
     gt_core_holder_destroy(game, &local_0);
-    return func_08A1E0BC(game, 9, first, second, third, fourth);
+    return run_delete_request(game, 9, first, second, third, fourth);
 }
 
 GT_FUNCTION(0x08A1E93Cu, MSaveDataUtilPSP_fixedLoad, Word, (Game &game, u32 first, u32 second, u32 third, Ptr<Object_08A1E4B4_4> fourth)) {
-    return func_08A1E4B4(game, 0x2u, first, second, third, fourth);
+    return run_load_request(game, 0x2u, first, second, third, fourth);
 }
 
 GT_FUNCTION(0x08A1E95Cu, MSaveDataUtilPSP_listLoad, Word, (Game &game, u32 first, u32 second, u32 third, Ptr<Object_08A1E4B4_4> fourth)) {
-    return func_08A1E4B4(game, 0x4u, first, second, third, fourth);
+    return run_load_request(game, 0x4u, first, second, third, fourth);
 }
 
 // Inserts selector 0x0u in front of the four arguments.
 GT_FUNCTION(0x08A1E97Cu, MSaveDataUtilPSP_autoLoad, Word, (Game &game, u32 first, u32 second, u32 third, Ptr<Object_08A1E4B4_4> fourth)) {
-    return func_08A1E4B4(game, 0x0u, first, second, third, fourth);
+    return run_load_request(game, 0x0u, first, second, third, fourth);
 }
 
 GT_FUNCTION(0x08A1EB04u, mSaveDataUtilPSP_new_object, Void, (Game &game, Ptr<u32> out)) {
@@ -448,7 +448,7 @@ GT_FUNCTION(0x08A1EB54u, mSaveDataUtilPSP_new_into, Word, (Game &game, u32 out))
 }
 
 GT_FUNCTION(0x08A1EBE4u, MAX_LAPTIME1000_WaitAdvertiseEnd, Word, (Game &game)) {
-    return func_08AC2C50(game);
+    return call_global_virtual_query(game);
 }
 
 GT_FUNCTION(0x08A1EBECu, MAX_LAPTIME1000_SetDrawPerfMeter, Void, (Game &)) {

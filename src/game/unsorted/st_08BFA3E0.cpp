@@ -16,7 +16,7 @@ using namespace structured;
 
 // Heap sift-down over 12-byte elements { value, string holder, flag byte }, then 0x08C35F34 sifts a copy of *a3 up.
 // a0 = heap array, a1 = hole index, a2 = element count, a3 = the element being placed.
-GT_FUNCTION(0x08C36114u, func_08C36114, Void, (Game &game, Ptr<Object_08C35F34> heap, u32 start, u32 count, u32 input, u32)) {
+GT_FUNCTION(0x08C36114u, sift_down_heap_record, Void, (Game &game, Ptr<Object_08C35F34> heap, u32 start, u32 count, u32 input, u32)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x10u), start);
     put(game, frame.at(0x14u), input);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08C36114u, func_08C36114, Void, (Game &game, Ptr<Object_08C35F34> 
     const Ptr<Object_08C36114_element_again> element_again = word(game, frame.at(0x14u));
     const u32 top = word(game, frame.at(0x10u));
     put8(game, frame.at(8u), element_again->f8);
-    func_08C35F34(game, heap, hole, top, copy, copy_string);
+    sift_up_heap_record(game, heap, hole, top, copy, copy_string);
     gt_core_holder_destroy(game, copy_string);
 }
 

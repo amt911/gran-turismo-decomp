@@ -29,9 +29,9 @@ using namespace structured;
 
 // Calls two member function pointers of self (+0x14/+0x18, then +0x1C/+0x20) starting at *holder (a2) to build a text, and
 // stores it in `text` (a1). t0 and `text` are the arguments of 0x08AA2920, whose result goes to the second member.
-GT_FUNCTION(0x08C3A0A8u, func_08C3A0A8, Word, (Game &game, Ptr<Object_08C3A0A8> self, u32 text, Ptr<Object_08C3A0A8_2> holder, u32, u32 parameter_source)) {
+GT_FUNCTION(0x08C3A0A8u, Class_08CD5DE8_call_chained_text_method, Word, (Game &game, Ptr<Object_08C3A0A8> self, u32 text, Ptr<Object_08C3A0A8_2> holder, u32, u32 parameter_source)) {
     GT_FRAME(0x30u);
-    const u32 parameter = func_08AA2920(game, parameter_source);
+    const u32 parameter = get_held_uint(game, parameter_source);
 
     const u32 member = self->f18;
     const u32 object = holder->f0;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08C3BDF8u, Class_08CD5E80_destroy_and_free, Void, (Game &game, Ptr
     const Ptr<Object_08C3BDF8_list> list = self + 0x14u;
     self->f0 = methods_08CD5E80;
     const u32 list_end = list->f4;
-    func_08C351DC(game, list->f0, list_end, frame.at(0u));
+    destroy_holders_3(game, list->f0, list_end, frame.at(0u));
     const Ptr<u32> begin = list->f0;
     if (begin != 0u) free_memory(game, begin);
     self->f0 = methods_08CD5E30;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08C3BFB8u, Class_08CD5E58_destroy, Word, (Game &game, Ptr<Object_0
 
 // Address of entry `index` (a1) in the area described by a0: base (+4) and entry size (+0xC) rounded up to 128 bytes. 0 when
 // the index is negative or the address is not below base + size (+8).
-GT_FUNCTION(0x08C3C3C8u, func_08C3C3C8, Word, (Game &game, Ptr<Object_08C3C1B4> area, u32 index)) {
+GT_FUNCTION(0x08C3C3C8u, Class_08CD60A8_get_block_address, Word, (Game &game, Ptr<Object_08C3C1B4> area, u32 index)) {
     if (signed_of(index) < 0) {
         return 0u;
     }
@@ -127,22 +127,22 @@ GT_FUNCTION(0x08C3C3C8u, func_08C3C3C8, Word, (Game &game, Ptr<Object_08C3C1B4> 
 }
 
 // Constructor of the object at a0 (vtable 0x08CD6350): the base constructor 0x08B24954 with matrix, a size of 8 and a2.
-GT_FUNCTION(0x08C3C4E0u, func_08C3C4E0, Void, (Game &game, Ptr<u32> self, u32 matrix, u32 a2)) {
+GT_FUNCTION(0x08C3C4E0u, Class_08CD6350_construct, Void, (Game &game, Ptr<u32> self, u32 matrix, u32 a2)) {
     GT_FRAME(0x10u);
-    func_08B24954(game, pointer_cast<Object_08B24954>(self), matrix, 8u, a2);
+    Class_08CD9620_construct_3(game, pointer_cast<Object_08B24954>(self), matrix, 8u, a2);
     *self = methods_08CD6350;
 }
 
 // Constructor of the object at a0 (vtable 0x08CD6708): the base constructor 0x08B24954 with matrix, a size of 0x1000 and a2.
-GT_FUNCTION(0x08C3CC64u, func_08C3CC64, Void, (Game &game, Ptr<u32> self, u32 matrix, u32 a2)) {
+GT_FUNCTION(0x08C3CC64u, Class_08CD6708_construct, Void, (Game &game, Ptr<u32> self, u32 matrix, u32 a2)) {
     GT_FRAME(0x10u);
-    func_08B24954(game, pointer_cast<Object_08B24954>(self), matrix, 0x1000u, a2);
+    Class_08CD9620_construct_3(game, pointer_cast<Object_08B24954>(self), matrix, 0x1000u, a2);
     *self = methods_08CD6708;
 }
 
 // Slot number of the address a1 in the pool a0 (+4 first slot, +8 area size, +0xC slot size, both rounded up to 4), or -1
 // when it is outside the area or not at the start of a slot.
-GT_FUNCTION(0x08C3E24Cu, func_08C3E24C, Word, (Game &game, Ptr<Object_08AD6334> pool, u32 address)) {
+GT_FUNCTION(0x08C3E24Cu, Class_08CD6FA8_get_slot_index, Word, (Game &game, Ptr<Object_08AD6334> pool, u32 address)) {
     const u32 start = pool->f4;
     const u32 first = (start + 3u) & ~3u;
     u32 number = 0xFFFFFFFFu;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08C3E24Cu, func_08C3E24C, Word, (Game &game, Ptr<Object_08AD6334> 
 }
 
 // Calls the first virtual function of the object of every 8-byte entry in [a0, a1) with a2, and returns a2.
-GT_FUNCTION(0x08C3EB78u, func_08C3EB78, Word, (Game &game, Ptr<Object_08C3EB78> first, u32 end, Ptr<Object_08AF1068_1> parameter)) {
+GT_FUNCTION(0x08C3EB78u, call_each_entry_object, Word, (Game &game, Ptr<Object_08C3EB78> first, u32 end, Ptr<Object_08AF1068_1> parameter)) {
     GT_FRAME(0x10u);
     for (Ptr<Object_08C3EB78> entry = first; entry != end; ++entry) {
         const u32 object = entry->f0;
@@ -166,11 +166,11 @@ GT_FUNCTION(0x08C3EB78u, func_08C3EB78, Word, (Game &game, Ptr<Object_08C3EB78> 
 
 // Partial sort of the 8-byte pairs (value, float key) by key: 0x08C3E840 makes a heap of [a0, a1), each pair of [a1, a2) with
 // a smaller key than the top replaces it (0x08C3E6F0 sifts), and 0x08C3ED78 finishes on [a0, a1).
-GT_FUNCTION(0x08C3EE20u, func_08C3EE20, Void, (Game &game, Ptr<Object_08C3E840> base, Ptr<Object_08C3E840_1> middle, Ptr<Object_08C3E840_1> end)) {
+GT_FUNCTION(0x08C3EE20u, partial_sort_float_keys, Void, (Game &game, Ptr<Object_08C3E840> base, Ptr<Object_08C3E840_1> middle, Ptr<Object_08C3E840_1> end)) {
     {
         GT_FRAME(0x30u);
         GT_LOCAL(Object_08C3E6F0_3, local_0, 0u);
-        func_08C3E840(game, base, middle);
+        make_float_key_heap(game, base, middle);
         if (middle < end) {
             const u32 count = static_cast<u32>(signed_of(middle - base) >> 3);
             for (Ptr<Object_08C3E840_1> entry = middle; entry < end; ++entry) {
@@ -183,18 +183,18 @@ GT_FUNCTION(0x08C3EE20u, func_08C3EE20, Void, (Game &game, Ptr<Object_08C3E840> 
                     const u32 top_key = bits(base->f4);
                     entry->f0 = top_value;
                     bits(entry->f4) = top_key;
-                    func_08C3E6F0(game, pointer_cast<Object_08C3E628>(base), 0u, count, &local_0);
+                    sift_down_heap_float_key(game, pointer_cast<Object_08C3E628>(base), 0u, count, &local_0);
                 }
             }
         }
           // the failed `entry < end` test
     }
-    func_08C3ED78(game, base, middle);
+    sort_heap_float_key(game, base, middle);
 }
 
 // Destructor step of the object at a0 (vtable 0x08CD7000): hands the word at +4 to the first virtual function of the object
 // at +8, if there is one, clears both and goes on to 0x08AF20E8.
-GT_FUNCTION(0x08C3F180u, func_08C3F180, Word, (Game &game, Ptr<Object_08AF11A0> self)) {
+GT_FUNCTION(0x08C3F180u, Class_08CD7000_destroy_2, Word, (Game &game, Ptr<Object_08AF11A0> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD7000;

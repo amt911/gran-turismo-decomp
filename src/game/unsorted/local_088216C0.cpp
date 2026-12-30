@@ -83,20 +83,20 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
         const u32 size_low = size.v0;
         const u32 size_high = size.v1;
         gt_core_holder_destroy(game, &local_C);
-        func_088A79AC(game, frame.at(0x1Cu), 0u);
-        func_08857EE4(game, address_of(local_18), frame.at(0x1Cu), 0u);
+        create_car_parameter(game, frame.at(0x1Cu), 0u);
+        make_car_parameter_holder(game, address_of(local_18), frame.at(0x1Cu), 0u);
         entry = local_18;
         if (entry == 0u) gt_core_null_object_check(game);
         const Ptr<Object_088A61A4> resolved = func_08854678(game, entry);
-        func_088A58A4(game, resolved, 0u, size_low, size_high);
-        func_088A6FB4(game, resolved);
+        set_car_code(game, resolved, 0u, size_low, size_high);
+        refresh_cached_performance_figures(game, resolved);
         Ptr<Object_08B8A03C> results = local_10;
         if (results == 0u) gt_core_null_object_check(game);
         ++results;
         const Ptr<Object_08B859C4_1> write = results->f4;
         const u32 limit = results->f8;
         if (write == limit) {
-            func_08B8A03C(game, results, write, &local_18);
+            insert_into_holder_vector(game, results, write, &local_18);
         } else {
             if (write != 0u) {
                 Holder_copy_3(game, write, &local_18);
@@ -106,7 +106,7 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
             }
         }
         gt_core_holder_destroy(game, &local_18);
-        func_088A7548(game, frame.at(0x1Cu));
+        release_info_and_object(game, frame.at(0x1Cu));
     }
     GT_LOCAL(Object_08821558, view, 8u);
     func_08A983E8(game, pointer_cast<u32>(&view), address_of(local_10));
@@ -116,7 +116,7 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
         if (queried == 0u) gt_core_null_object_check(game);
         flag = call_virtual(game, queried, 0x3Cu, {queried}).v0 != 0u ? 1u : 0u;
     }
-    func_08821558(game, &view, 0x088212F8u, flag);
+    sort_with_selected_comparator(game, &view, 0x088212F8u, flag);
     gt_core_holder_destroy(game, pointer_cast<u32>(&view));
     for (u32 index = 0;; ++index) {
         Ptr<Object_088216C0_list_v2> list = local_10;
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08AE8A1Cu, func_08AE8A1C, Void, (Game &game, Ptr<Object_08AE8A1C> 
     }
     const u32 byte_flags = extra->f11;
     if ((byte_flags & 0xCu) != 0u) {
-        const s32 base = static_cast<s32>(func_08AE69A0(game, address_of(extra->f70), 5u));
+        const s32 base = static_cast<s32>(get_table_value_or_default(game, address_of(extra->f70), 5u));
         position -= base;
         if ((byte_flags & 4u) != 0u) position = 0x2000 - position;
         if ((byte_flags & 8u) != 0u) position = 0;
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08AE8A1Cu, func_08AE8A1C, Void, (Game &game, Ptr<Object_08AE8A1C> 
         cell += 2u;
         if (id >= 0) {
             put(game, frame.at(0x1Cu), static_cast<u32>(i));
-            func_08AEF874(game, static_cast<u32>(id), 4u, frame.at(0u), 0u);
+            dispatch_channel_event(game, static_cast<u32>(id), 4u, frame.at(0u), 0u);
             count = static_cast<s8>(object->f30.f6);
         }
         ++i;
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08AE8A1Cu, func_08AE8A1C, Void, (Game &game, Ptr<Object_08AE8A1C> 
 // 0x08B23454 (a0 = destination block of 0xED bytes, a1 = source {+4 = provider, +8 = flag}): asks the provider (virtual +8) for a block
 // (a null provider: the empty block 0x08B215B8), passes it through 0x08B22E94 when the flag is set, and copies the result to a0.
 // v0 = a0.
-GT_FUNCTION(0x08B23454u, func_08B23454, Word, (Game &game, Ptr<Object_08B22C04> destination, Ptr<Object_08B23454_1> source)) {
+GT_FUNCTION(0x08B23454u, Class_08CD95C0_get_provider_packet, Word, (Game &game, Ptr<Object_08B22C04> destination, Ptr<Object_08B23454_1> source)) {
     GT_FRAME(0x4C0u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08B218A4, local_1DC, 0x1DCu);
@@ -238,11 +238,11 @@ GT_FUNCTION(0x08B23454u, func_08B23454, Word, (Game &game, Ptr<Object_08B22C04> 
             copy_block(game, destination, address_of(local_1DC));
             return destination;
         }
-        func_08B22E94(game, frame.at(0x3C0u), &local_1DC, flag);
+        build_remapped_packet(game, frame.at(0x3C0u), &local_1DC, flag);
         copy_block(game, address_of(local_0), frame.at(0x3C0u));
         copy_block(game, address_of(shaped), address_of(local_0));
     } else {
-        func_08B215B8(game, &shaped, 0u, 0u, 0u, 0u);
+        build_packet(game, &shaped, 0u, 0u, 0u, 0u);
     }
     copy_block(game, destination, address_of(shaped));
     return destination;
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08B23454u, func_08B23454, Word, (Game &game, Ptr<Object_08B22C04> 
 
 // 0x08BCFAC0 (a1 = object): releases the seven shared members at +0x40, +0x38, +0x2C, +0x24, +0x1C, +0x14, +0xC (in that order), then a tail
 // call of 0x08B64654(a1). A null a1 returns at once.
-GT_FUNCTION(0x08BCFAC0u, func_08BCFAC0, Void, (Game &game, Ptr<u32>, u32 object)) {
+GT_FUNCTION(0x08BCFAC0u, Class_08CC5370_release_members_and_delete, Void, (Game &game, Ptr<u32>, u32 object)) {
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);

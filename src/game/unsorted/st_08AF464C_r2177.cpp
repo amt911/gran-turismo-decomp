@@ -14,7 +14,7 @@ using namespace structured;
 // Initialises the object (a0): vtable 0x08CD72C0 at +0, constants at +4..+0x10, three calls (0x08AF42FC with
 // f12=0, f13=1, f14=0; 0x08AF430C with f12=f13=f14=0; 0x08AF431C with f12=30, f13=10, f14=0), then constants at
 // +0x38..+0x4C. v0 is left as the last call (0x08AF431C) returns it.
-GT_FUNCTION(0x08AF464Cu, func_08AF464C, Void, (Game &game, Ptr<Object_08872548_1> self)) {
+GT_FUNCTION(0x08AF464Cu, Class_08CD72C0_construct, Void, (Game &game, Ptr<Object_08872548_1> self)) {
     GT_FRAME(0x10u);
     const float one = 1.0f;
     self->f4 = 60.0f;
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08AF464Cu, func_08AF464C, Void, (Game &game, Ptr<Object_08872548_1
 
 // Initialises the object (a0) like 0x08AF464C: vtable 0x08CD72C0 at +0, constants at +4..+0x10, the same three calls
 // (0x08AF42FC, 0x08AF430C, 0x08AF431C), then constants at +0x38..+0x4C. v0 is left as the last call returns it.
-GT_FUNCTION(0x08AF474Cu, func_08AF474C, Void, (Game &game, Ptr<Object_08872548_1> self)) {
+GT_FUNCTION(0x08AF474Cu, Class_08CD72C0_construct_2, Void, (Game &game, Ptr<Object_08872548_1> self)) {
     GT_FRAME(0x10u);
     const float one = 1.0f;
     self->f4 = 60.0f;

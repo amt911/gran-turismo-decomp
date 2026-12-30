@@ -23,7 +23,7 @@ using namespace structured;
 GT_FUNCTION(0x08AFB02Cu, func_08AFB02C, Word, (Game &game, Ptr<Object_0886FA90> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD76F8;
-    func_08AFAC58(game, pointer_cast<Object_08AFAC58>(self));
+    reset_size(game, pointer_cast<Object_08AFAC58>(self));
     self->f0 = methods_08CBF428;
     return methods_08CBF428;
 }
@@ -32,14 +32,14 @@ GT_FUNCTION(0x08AFB02Cu, func_08AFB02C, Word, (Game &game, Ptr<Object_0886FA90> 
 GT_FUNCTION(0x08AFB2A8u, Class_08CD76F8_destroy, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x10u);
     *self = methods_08CD76F8;
-    func_08AFAC58(game, pointer_cast<Object_08AFAC58>(self));
+    reset_size(game, pointer_cast<Object_08AFAC58>(self));
     *self = methods_08CBF428;
     return methods_08CBF428;
 }
 
 // For each bit pair (outer index done, inner index counter) clears a bit of the byte buffer and asks 0x08AFC230;
 // when that returns zero the bit is set again. count is the number of pairs, table is passed through.
-GT_FUNCTION(0x08AFC360u, func_08AFC360, Void, (Game &game, u32 buffer, u32 count, Ptr<Vector3> table)) {
+GT_FUNCTION(0x08AFC360u, mark_pairs_outside_tetrahedra, Void, (Game &game, u32 buffer, u32 count, Ptr<Vector3> table)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     local_0 = buffer;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08AFC360u, func_08AFC360, Void, (Game &game, u32 buffer, u32 count
                 const u32 mask = static_cast<u32>(static_cast<s32>(static_cast<s8>(1u << (bit & 7u))));
                 const u32 current = *byte_addr;
                 *byte_addr = ~mask & current;
-                const u32 kept = func_08AFC230(game, count, table, done, counter);
+                const u32 kept = is_inside_any_tetrahedron(game, count, table, done, counter);
                 ++counter;
                 ++bit;
                 if (kept == 0u) {
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AFC360u, func_08AFC360, Void, (Game &game, u32 buffer, u32 count
 
 // Scales the ints of the object at [a0] (+0x18 by f13, +0x14 by f12), stores the truncated values at +8 and +4,
 // and tail-calls the object's virtual +0x34 with (object, 0, 0, y, x). Does nothing when the object is null.
-GT_FUNCTION(0x08AFCF50u, func_08AFCF50, Word, (Game &game, Ptr<Object_08AFCE94> self, float scale_x, float scale_y)) {
+GT_FUNCTION(0x08AFCF50u, apply_scaled_size, Word, (Game &game, Ptr<Object_08AFCE94> self, float scale_x, float scale_y)) {
     const Ptr<Object_08AFCE94_1> object = self->f0;
       // also what the virtual method finds in v0
     if (object == 0u) return self;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08AFCF50u, func_08AFCF50, Word, (Game &game, Ptr<Object_08AFCE94> 
 // follows its signed halfword +4 index; any other record runs 0x08C47DFC(frame+0x20, object+0x98, state), copies that state
 // back, stores the signed halfword object+0x88 into the record's +4 and appends the record index to the ring at object+0x88.
 // v0 ends as the asm's last step left it (count, followed word, halfword or object+0xA0).
-GT_FUNCTION(0x08B020ECu, func_08B020EC, Void, (Game &game, Ptr<Object_08AFD994_1> object)) {
+GT_FUNCTION(0x08B020ECu, remove_unmarked_records, Void, (Game &game, Ptr<Object_08AFD994_1> object)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B020ECu, func_08B020EC, Void, (Game &game, Ptr<Object_08AFD994_1
             put(game, frame.at(0x18u), record);
             continue;
         }
-        func_08C47DFC(game, frame.at(0x20u), records, frame.at(0x10u));
+        erase_small_list_node(game, frame.at(0x20u), records, frame.at(0x10u));
         put(game, frame.at(0x10u), word(game, frame.at(0x20u)));
         put(game, frame.at(0x14u), word(game, frame.at(0x24u)));
         put(game, frame.at(0x18u), word(game, frame.at(0x28u)));
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08B020ECu, func_08B020EC, Void, (Game &game, Ptr<Object_08AFD994_1
 
 // (object, first, origin, second, out1, out2): builds the point at frame+8 from 0x08BAC270(object, origin) and 0x08BAC428, takes the
 // dot products of first and second (0x08BBBEC4) and writes to out1/out2 the closest parameter pair on the segment.
-GT_FUNCTION(0x08B03448u, func_08B03448, Void, (Game &game, u32 object, Ptr<Object_08B03448_1> first, u32 origin, Ptr<Object_08B03448_3> second, Ptr<float> out1, Ptr<float> out2)) {
+GT_FUNCTION(0x08B03448u, compute_closest_segment_parameters, Void, (Game &game, u32 object, Ptr<Object_08B03448_1> first, u32 origin, Ptr<Object_08B03448_3> second, Ptr<float> out1, Ptr<float> out2)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08B03448u, func_08B03448, Void, (Game &game, u32 object, Ptr<Objec
     put(game, frame.at(0x24u), static_cast<u32>(pair >> 32));
     local_0 = static_cast<u32>(pair);
     local_4 = static_cast<u32>(pair >> 32);
-    func_08BAC428(game, point, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
+    subtract_vectors(game, point, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
     const float first_len = func_08BBBEC4(game, address_of(first->f0), address_of(first->f0));
     const float second_len = func_08BBBEC4(game, address_of(second->f0), address_of(second->f0));
     const float first_point = func_08BBBEC4(game, address_of(first->f0), point);

@@ -12,13 +12,13 @@ using namespace structured;
 
 // Rotates the quaternion at a0 by the angular step a1 scaled by f12: builds a delta from half the angle and the
 // product of both, then combines them into a0.
-GT_FUNCTION(0x08B4BCC0u, func_08B4BCC0, Void, (Game &game, Ptr<Vector4> rotation, Ptr<Vector3> step, float step_scale)) {
+GT_FUNCTION(0x08B4BCC0u, integrate_angular_step, Void, (Game &game, Ptr<Vector4> rotation, Ptr<Vector3> step, float step_scale)) {
     const float half = psp_mul(step_scale, 0.5f);
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(float[4], local_8, 8u);
-    func_08B498AC(game, address_of(local_0), &local_4, half);
+    compute_sine_cosine(game, address_of(local_0), &local_4, half);
 
     const float x = rotation->x;
     const float y = rotation->y;
@@ -36,9 +36,9 @@ GT_FUNCTION(0x08B4BCC0u, func_08B4BCC0, Void, (Game &game, Ptr<Vector4> rotation
     local_8[2] = product_z;
     local_8[3] = product_w;
 
-    func_08B4A6A0(game, &local_8[0], local_0);
-    func_08B4A6A0(game, address_of(rotation->x), local_4);
-    func_08B4A890(game, address_of(rotation->x), address_of(rotation->x), &local_8[0]);
+    scale_vector4(game, &local_8[0], local_0);
+    scale_vector4(game, address_of(rotation->x), local_4);
+    add_vector4(game, address_of(rotation->x), address_of(rotation->x), &local_8[0]);
 }
 
 } // namespace gt::game

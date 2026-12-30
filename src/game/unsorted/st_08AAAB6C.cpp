@@ -67,7 +67,7 @@ GT_FUNCTION(0x08AAEA28u, Class_08CD5618_destroy, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     const Ptr<Object_08AAEA28_elements> elements = address_of(self->f3C);
     self->f0 = methods_08CD5618;
-    func_08C2ADCC(game, elements->f0, elements->f4, frame.at(0u));
+    destroy_element_holders(game, elements->f0, elements->f4, frame.at(0u));
     const u32 begin = elements->f0;
     if (begin != 0u) free_memory(game, begin);
     const Ptr<Object_08C2AE10> member = address_of(self->f24);
@@ -156,9 +156,9 @@ GT_FUNCTION(0x08AB27D8u, hUByte_register_members, Word, (Game &game, Ptr<Object_
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
 
-    func_08B8850C(game, object, &g_08CF6F14, 0x08AB1B70u);
-    func_08B8A004(game, object, table_08CF6F24, 0x08AB186Cu);
-    func_08B878E8(game, object, text_08CB3B60, 0x08AB1490u, 0x08AB1490u);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x08AB1B70u);
+    register_value_member_with_pair(game, object, table_08CF6F24, 0x08AB186Cu);
+    register_attribute(game, object, text_08CB3B60, 0x08AB1490u, 0x08AB1490u);
 
     const u32 table = frame.at(8u);
     for (u32 offset = 0u; offset < 0x138u; offset += 4u) put(game, table + offset, word(game, data_08C9016C + offset));
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08AB3330u, func_08AB3330, Void, (Game &game, Ptr<Object_08AB3330> 
     string->f0 = pointer_cast<u8>(&g_08D74FDC);
     u32 character;
     do {
-        character = func_08AB2B50(game, reader);
+        character = read_char_counting_lines(game, reader);
         if (character == 0xFFFFFFFFu) break;
         Ptr<u8> data = string->f0;
         const u32 length = word(game, data - 0xCu) + 1u;

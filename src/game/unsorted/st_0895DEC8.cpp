@@ -65,7 +65,7 @@ static u32 forward_holders_053(Game &game, u32 target_source, u32 mode, u32 sour
 
 // Gear choice for the car of `self` (argument 0): returns the gear to change to, or -1 to keep the current one.
 // Argument 1 non-zero takes the gear straight from 0x0895DD80 instead of the shift-point logic.
-GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, Ptr<Car> self, u32 automatic)) {
+GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 automatic)) {
     const u32 keep = 0xFFFFFFFFu;
     GT_FRAME(0x40u);
     const Ptr<CarState> car = self->state;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, Ptr<Car> self, u32 au
         if (gear == 0u) {
             return keep;
         }
-        const s32 wanted = signed_of(func_0895DD80(game, self, 0u, speed));
+        const s32 wanted = signed_of(get_gear_for_engine_speed(game, self, 0u, speed));
         const s32 top = signed_of(state->f270.f10);
         const s32 next = wanted < top ? wanted : top;
         return next != signed_of(gear) ? static_cast<u32>(next) : keep;
@@ -148,12 +148,12 @@ GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, Ptr<Car> self, u32 au
         if (tuned->f10 == gear) {
             return keep;
         }
-        upper_value = signed_of(func_0895DD1C(game, self, 1u));
+        upper_value = signed_of(get_scaled_gear_value_a(game, self, 1u));
         score = -20000;
     } else {
         upper_value = 20000;
         if (signed_of(gear) < signed_of(tuned->f10)) {
-            upper_value = signed_of(func_0895DD1C(game, self, gear));
+            upper_value = signed_of(get_scaled_gear_value_a(game, self, gear));
         }
         u32 total = func_0895DCB8(game, self, gear);
         if (pedal < float_of(0x3D4CCCCDu)) total += g_08CDE236 * 100u;
@@ -185,7 +185,7 @@ GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, Ptr<Car> self, u32 au
             car->f53C <= float_of(0x3F4CCCCDu)) {
             return previous;
         }
-        const u32 wanted = func_0895DD80(game, self, 0u, car->speed);
+        const u32 wanted = get_gear_for_engine_speed(game, self, 0u, car->speed);
         return signed_of(wanted) < signed_of(previous) ? wanted : keep;
     }
     if (upper_value >= boundary) {
@@ -196,11 +196,11 @@ GT_FUNCTION(0x0895DEC8u, func_0895DEC8, Word, (Game &game, Ptr<Car> self, u32 au
     for (u32 slot = 0u; slot != 4u; ++slot) {
         const bool checked = slot < 2u ? check_first_pair : check_second_pair;
         if (!checked) continue;
-        const Ptr<Object_0895DEC8_sample> sample = func_08955300(game, self, slot);
+        const Ptr<Object_0895DEC8_sample> sample = get_indexed_state_member(game, self, slot);
         if (sample->f54 == 0.0f) {
             return keep;
         }
-        const Ptr<Object_0895DEC8_entry> entry = func_0894268C(game, state, slot, sample->fE9);
+        const Ptr<Object_0895DEC8_entry> entry = get_slot_by_row_and_column(game, state, slot, sample->fE9);
         if (sample->f3C < entry->f164 * sample->f38) {
             return keep;
         }
@@ -243,7 +243,7 @@ GT_FUNCTION(0x0896275Cu, func_0896275C, Void, (Game &game, Ptr<Object_088D8B20_1
 
 // When argument 1 is positive, stores at +0x18 of the manager the answer of virtual +0x3C of the object at *argument 2;
 // puts the value +0x18 had on entry, as an integer object, into the holder at argument 0.
-GT_FUNCTION(0x0896444Cu, func_0896444C, Word, (Game &game, u32 holder, s32 count, Ptr<Object_0896444C_2> reference)) {
+GT_FUNCTION(0x0896444Cu, exchange_manager_value, Word, (Game &game, u32 holder, s32 count, Ptr<Object_0896444C_2> reference)) {
     GT_FRAME(0x30u);
     const Ptr<Object_0896444C_manager> manager = g_08CFFAAC;
     const u32 previous = manager->f18;
@@ -260,7 +260,7 @@ GT_FUNCTION(0x0896444Cu, func_0896444C, Word, (Game &game, u32 holder, s32 count
 
 // Accessor of the flag byte at 0x08CF38F0: operation 0 puts it (0 / 1) into the holder at argument 0, operation 1 sets it
 // from virtual +0x3C of the object at *argument 2; other operations only answer 1.
-GT_FUNCTION(0x089644E4u, func_089644E4, Word, (Game &game, u32 holder, u32 operation, Ptr<Object_089644E4_2> reference)) {
+GT_FUNCTION(0x089644E4u, access_global_flag, Word, (Game &game, u32 holder, u32 operation, Ptr<Object_089644E4_2> reference)) {
     GT_FRAME(0x20u);
     if (operation == 0u) {
         GT_LOCAL(u32, result, 0u);
@@ -280,10 +280,10 @@ GT_FUNCTION(0x089644E4u, func_089644E4, Word, (Game &game, u32 holder, u32 opera
 
 // If 0x08966174 accepts the object, writes arguments 1-4 (negatives as 0) into the four halfwords at +0x28 of its data
 // block (+0x80) and sets bit 2 of the flags at +0xE4 for each one that changes.
-GT_FUNCTION(0x089668D8u, func_089668D8, Word, (Game &game, Ptr<Object_08808D54> self, s32 first, s32 second, s32 third, s32 fourth)) {
+GT_FUNCTION(0x089668D8u, set_padding, Word, (Game &game, Ptr<Object_08808D54> self, s32 first, s32 second, s32 third, s32 fourth)) {
     u32 returned = 0u;
     GT_FRAME(0x20u);
-    if ((returned = func_08966174(game, pointer_cast<Object_08965BE0>(self))) == 0u) return returned;
+    if ((returned = mWidget_get_packing(game, pointer_cast<Object_08965BE0>(self))) == 0u) return returned;
     const s32 values[4] = {first > 0 ? first : 0, second > 0 ? second : 0, third > 0 ? third : 0,
                            fourth > 0 ? fourth : 0};
     Ptr<Object_0896B0E4_result> data = self->f80;

@@ -12,12 +12,12 @@ using namespace structured;
 
 // Tail-calls 0x08AB9D48 with (0, 0xFFFF).
 GT_FUNCTION(0x08AB9E18u, func_08AB9E18, Word, (Game &game)) {
-    return func_08AB9D48(game, 0u, 0xFFFFu);
+    return init_or_destroy_globals_2(game, 0u, 0xFFFFu);
 }
 
 // Tail-calls 0x08AB9D48 with (1, 0xFFFF).
 GT_FUNCTION(0x08AB9E24u, func_08AB9E24, Word, (Game &game)) {
-    return func_08AB9D48(game, 1u, 0xFFFFu);
+    return init_or_destroy_globals_2(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08ABA200 with (0, 0xFFFF).
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08ABA750u, func_08ABA750, Word, (Game &game)) {
 }
 
 // holder: if *holder is an object, tail-calls its vtable slot +0x34 with the object; otherwise returns 0.
-GT_FUNCTION(0x08ABB550u, func_08ABB550, Word, (Game &game, Ptr<Object_08ABB550> holder)) {
+GT_FUNCTION(0x08ABB550u, query_held_object, Word, (Game &game, Ptr<Object_08ABB550> holder)) {
     if (holder == 0u) {
         return 0u;
     }
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08ABB550u, func_08ABB550, Word, (Game &game, Ptr<Object_08ABB550> 
 
 // Tail-calls 0x08ABB5AC with (1, 0xFFFF).
 GT_FUNCTION(0x08ABB5E4u, func_08ABB5E4, Void, (Game &game)) {
-    func_08ABB5AC(game, 1u, 0xFFFFu);
+    run_static_initializer_2(game, 1u, 0xFFFFu);
 }
 
 // holder: if *holder is an object, tail-calls its vtable slot +0x44 with (object, holder); otherwise returns untouched.
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08ABB678u, func_08ABB678, Void, (Game &game, Ptr<Object_08ABB678> 
 }
 
 // (holder, value): if *holder is an object, tail-calls its vtable slot +0x78 with (object, holder, value & 0xFF); otherwise returns untouched.
-GT_FUNCTION(0x08ABBEF8u, func_08ABBEF8, Void, (Game &game, Ptr<Object_08ABBEF8> holder, u32 value_word)) {
+GT_FUNCTION(0x08ABBEF8u, set_held_object_flag, Void, (Game &game, Ptr<Object_08ABBEF8> holder, u32 value_word)) {
     const u32 value = value_word & 0xFFu;
     if (holder == 0u) return;
     const Ptr<Object_08ABBEF8_object> object = holder->f0;

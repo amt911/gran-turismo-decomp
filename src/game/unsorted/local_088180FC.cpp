@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A39078u, mProgress_take_if_class, Word, (Game &game, u32 self, u
 }
 
 // Vtable store, a call with the member's value at +0x14, release of that member, tail call with this.
-GT_FUNCTION(0x08A3DB0Cu, func_08A3DB0C, Word, (Game &game, Ptr<mGpb> self)) {
+GT_FUNCTION(0x08A3DB0Cu, mGpb_destroy_2, Word, (Game &game, Ptr<mGpb> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CD13B0;

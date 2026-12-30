@@ -30,7 +30,7 @@ namespace gt::game {
 using namespace structured;
 
 // Event handler: forwards to the child if there is one; otherwise swallows it in a small window around zero.
-GT_FUNCTION(0x08982BE8u, func_08982BE8, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_08982BE8_1> event)) {
+GT_FUNCTION(0x08982BE8u, mToolTipFace_handle_event, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_08982BE8_1> event)) {
     u32 next = 0x08982BA4u;
     Ptr<mToolTipFace> receiver = self;
     {
@@ -57,14 +57,14 @@ GT_FUNCTION(0x08982BE8u, func_08982BE8, Word, (Game &game, Ptr<mToolTipFace> sel
 }
 
 // 0x08982D24: constructor of the 0x240-byte object (the three tables at +0x21C/+0x228 and the F0 block included).
-GT_FUNCTION(0x08982D24u, func_08982D24, Word, (Game &game, Ptr<mToolTipFace> self)) {
+GT_FUNCTION(0x08982D24u, mToolTipFace_construct_2, Word, (Game &game, Ptr<mToolTipFace> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
-    func_0896BDF8(game, pointer_cast<mWidget>(self));
+    mWidget_construct_2(game, pointer_cast<mWidget>(self));
     self->f0 = pointer_cast<Object_08982BE8_vtable>(methods_08CCCAB8);
     self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCCCF4);
     const Ptr<Object_0897D5D0> block = self + 0xF0u;
-    func_08984824(game, block);
+    Class_08CCE158_construct_2(game, block);
     const u32 sentinel = &g_08D74FD0;
     const Ptr<Object_089613A8> node = self + 0x1E4u;
     self->f1E0 = sentinel + 0xCu;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08982D24u, func_08982D24, Word, (Game &game, Ptr<mToolTipFace> sel
     const u32 allocated = allocate_memory(game, 0xCu, 4u);
     const u32 spare = allocated + 8u;
     if (spare != 0u) String_copy(game, spare, &local_4);
-    func_08B5C078(game, pointer_cast<Object_089613A8>(Ptr<Object_08982D24_allocated>(allocated)), node);
+    ListNode_hook(game, pointer_cast<Object_089613A8>(Ptr<Object_08982D24_allocated>(allocated)), node);
     const u32 block_start = local_4;
     const u32 header = block_start - 0xCu;
     if (header != sentinel) {
@@ -147,7 +147,7 @@ GT_FUNCTION(0x089833FCu, func_089833FC, Void, (Game &game, Ptr<Object_089833FC> 
 }
 
 // Whether the flag at +0x37 applies in the current mode (not in modes 0, 11, 12, 13).
-GT_FUNCTION(0x08983404u, func_08983404, Word, (Game &game, Ptr<Object_08983404> self)) {
+GT_FUNCTION(0x08983404u, is_flag_active_in_mode, Word, (Game &game, Ptr<Object_08983404> self)) {
     u32 result = 0u;
     if (self->f37 != 0u) {
         const u32 mode = g_08D69524->f0;
@@ -157,9 +157,9 @@ GT_FUNCTION(0x08983404u, func_08983404, Word, (Game &game, Ptr<Object_08983404> 
     return result;
 }
 
-// func_08983440(this): copies the renderer's floats at +0x34/+0x38 to +0xAC/+0xB0 and clears
+// fetch_renderer_floats(this): copies the renderer's floats at +0x34/+0x38 to +0xAC/+0xB0 and clears
 // the renderer's flag 0x2000 (+0x58).
-GT_FUNCTION(0x08983440u, func_08983440, Void, (Game &game, Ptr<Object_0897D5D0> self)) {
+GT_FUNCTION(0x08983440u, fetch_renderer_floats, Void, (Game &game, Ptr<Object_0897D5D0> self)) {
     constexpr u32 kRenderer = &g_08CF68E8;
     const Ptr<Object_08983440_renderer> renderer = word(game, kRenderer);
     self->fAC = renderer->f34;
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08983440u, func_08983440, Void, (Game &game, Ptr<Object_0897D5D0> 
     renderer->f58 = flags;
 }
 
-GT_FUNCTION(0x08983468u, func_08983468, Word, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08983468_1> pointer, u32 argument_value)) {
+GT_FUNCTION(0x08983468u, Class_08CCE158_invoke_member_pointer, Word, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08983468_1> pointer, u32 argument_value)) {
     const u32 packed = pointer->f8;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08983468_object> object = self + adjustment;
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08983468u, func_08983468, Word, (Game &game, Ptr<Object_0897D5D0> 
 
 // Static initialiser: registers the object at 0x08CF4128 once and its named members.
 // The two arguments gate it: the first must be 1 and the second 0xFFFF.
-GT_FUNCTION(0x089834A4u, func_089834A4, Word, (Game &game, u32 mode, u32 marker)) {
+GT_FUNCTION(0x089834A4u, register_static_members, Word, (Game &game, u32 mode, u32 marker)) {
     if (mode != 1u) return 1u;
     if (marker != 0xFFFFu) return 0xFFFFu;
     GT_FRAME(0xE0u);
@@ -229,24 +229,24 @@ GT_FUNCTION(0x089834A4u, func_089834A4, Word, (Game &game, u32 mode, u32 marker)
     return result;
 }
 
-// func_08983B2C(this, draw *out, const layout *layout): fills a text draw record — func_08A4D57C with the font
-// +0x30, the sizes +0xBC / +0xC0, the three colours (func_08964254 of +0x50 / +0x80 / +0x10, alpha 1), the
-// spacing floats, the flag bits from +0x34.. / +0xA8 / +0xA9, the clip box (func_08969B98 of the layout, or
-// the screen size at 0x08CDE764 / 0x08CDE760), and the wrap width +0x3C when +0x38 (func_08A4CCE8, else
+// fill_text_draw_record(this, draw *out, const layout *layout): fills a text draw record — select_entry_with_scale with the font
+// +0x30, the sizes +0xBC / +0xC0, the three colours (pack_color_scaled_alpha of +0x50 / +0x80 / +0x10, alpha 1), the
+// spacing floats, the flag bits from +0x34.. / +0xA8 / +0xA9, the clip box (get_screen_box of the layout, or
+// the screen size at 0x08CDE764 / 0x08CDE760), and the wrap width +0x3C when +0x38 (get_table_entry_or_default, else
 // func_08A4D738 with 0).
-GT_FUNCTION(0x08983B2Cu, func_08983B2C, Void, (Game &game, Ptr<Object_08983B2C> self, Ptr<Object_08983B2C_1> out, Ptr<Object_08983B2C_2> layout)) {
+GT_FUNCTION(0x08983B2Cu, fill_text_draw_record, Void, (Game &game, Ptr<Object_08983B2C> self, Ptr<Object_08983B2C_1> out, Ptr<Object_08983B2C_2> layout)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
     GT_LOCAL(float, local_C, 0xCu);
-    const auto colour = [&](u32 at) { return func_08964254(game, self + at, 1.0f); };
+    const auto colour = [&](u32 at) { return pack_color_scaled_alpha(game, self + at, 1.0f); };
     const auto bit = [&](u32 flags, u32 at, unsigned shift) {
         flags = (flags & ~(1u << shift)) | ((self->f0[at] & 1u) << shift);
         out->f58 = flags;
         return flags;
     };
-    (void)func_08A4D57C(game, pointer_cast<Object_08A4CDD8>(out), self->f30);
+    (void)select_entry_with_scale(game, pointer_cast<Object_08A4CDD8>(out), self->f30);
     out->f20 = self->fBC;
     out->f24 = self->fC0;
     out->f5C = self->f48;
@@ -263,7 +263,7 @@ GT_FUNCTION(0x08983B2Cu, func_08983B2C, Void, (Game &game, Ptr<Object_08983B2C> 
     out->f3C = colour(16u);
     (void)bit(out->f58, 168u, 12u);
     if (layout != 0u) {
-        (void)func_08969B98(game, pointer_cast<Object_08965BE0>(layout), &local_0, &local_4, &local_8, &local_C);
+        (void)get_screen_box(game, pointer_cast<Object_08965BE0>(layout), &local_0, &local_4, &local_8, &local_C);
         const float x = local_0, y = local_4;
         out->f48 = x;
         out->f4C = y;
@@ -276,7 +276,7 @@ GT_FUNCTION(0x08983B2Cu, func_08983B2C, Void, (Game &game, Ptr<Object_08983B2C> 
         out->f54 = g_08CDE760 + 0.0f;
     }
     if (self->f38 != 0u) {
-        put8(game, out + 88u, static_cast<u8>(static_cast<u8>((func_08A4CCE8(game, out, self->f3C)))));
+        put8(game, out + 88u, static_cast<u8>(static_cast<u8>((get_table_entry_or_default(game, out, self->f3C)))));
         out->f58 |= 256u;
     } else {
         (void)func_08A4D738(game, pointer_cast<Object_08A4CDD8>(out), 0.0f, 0.0f);

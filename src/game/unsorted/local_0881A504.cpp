@@ -81,10 +81,10 @@ u32 singleton_join(Game &game, u32 self, const SingletonSpec &spec) {
         call_address(game, spec.inner, {block});
         put(game, spec.slot, block);
         gt_core_object_retain(game, block);
-        func_08A9DD14(game, address_of(local_0));
+        acquire_initialized_instance(game, address_of(local_0));
         const u32 created = local_0;
         if (created == 0u) gt_core_null_object_check(game);
-        func_08A9BACC(game, created, spec.argument);
+        append_node_locked(game, created, spec.argument);
         gt_core_holder_destroy(game, &local_0);
     }
     put(game, frame.at(4u), word(game, spec.slot));
@@ -154,12 +154,12 @@ GT_FUNCTION(0x088F2A48u, func_088F2A48, Word, (Game &game, u32 self)) {
 }
 
 // 0x089C9B84: get-or-create singleton at 0x08D76DA4 (0x80 bytes).
-GT_FUNCTION(0x089C9B84u, func_089C9B84, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x089C9B84u, join_manager_singleton, Word, (Game &game, u32 self)) {
     return singleton_join(game, self, SingletonSpec{table_08D76DA4, 0x80u, 0x089C99DCu, text_08CA6398, 0x08C01CE4u});
 }
 
 // 0x08A250A8: the guarded singleton at 0x08D77138 owning an 0x8C-byte block (0x08CD06F8 vtable at the object).
-GT_FUNCTION(0x08A250A8u, func_08A250A8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A250A8u, init_guarded_singleton, Word, (Game &game, u32 self)) {
     return guarded_init(game, self, GuardedInit{0x08A76ACCu, methods_08CD06F8, 0x8Cu, 0x08A24D04u, 0u, 0x14u, table_08D77138, table_08D77140, methods_08CD0DE8, false});
 }
 
@@ -169,12 +169,12 @@ GT_FUNCTION(0x08A2DB78u, func_08A2DB78, Word, (Game &game, u32 self)) {
 }
 
 // 0x08A30968: get-or-create singleton at 0x08D77154 (0x14 bytes).
-GT_FUNCTION(0x08A30968u, func_08A30968, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A30968u, get_or_create_singleton, Word, (Game &game, u32 self)) {
     return singleton_join(game, self, SingletonSpec{&g_08D77154, 0x14u, 0x08A2DED0u, text_08CAC388, 0x08C1A988u});
 }
 
 // 0x08A36B8C: get-or-create singleton at 0x08D7715C (0x28 bytes).
-GT_FUNCTION(0x08A36B8Cu, func_08A36B8C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A36B8Cu, get_or_create_singleton_2, Word, (Game &game, u32 self)) {
     return singleton_join(game, self, SingletonSpec{table_08D7715C, 0x28u, 0x08A35594u, text_08CACEFC, 0x08C1B2BCu});
 }
 

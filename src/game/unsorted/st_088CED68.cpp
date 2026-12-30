@@ -14,7 +14,7 @@ namespace gt::game {
 using namespace structured;
 
 // Clears the listed words of the object at a0 (+0xA8..+0xE4) and the ten words at a0 + 0xEC + 4i; v0 ends at a0 + 0x28.
-GT_FUNCTION(0x088CED68u, func_088CED68, Word, (Game &game, Ptr<Object_088CEA34> self)) {
+GT_FUNCTION(0x088CED68u, clear_words_and_float_table, Word, (Game &game, Ptr<Object_088CEA34> self)) {
     for (const u32 offset : {0xA8u, 0xACu, 0xB0u, 0xB4u, 0xB8u, 0xBCu, 0xC0u, 0xC4u, 0xCCu, 0xD0u, 0xD4u, 0xDCu, 0xE0u, 0xE4u}) {
         put(game, self + offset, 0u);
     }
@@ -24,9 +24,9 @@ GT_FUNCTION(0x088CED68u, func_088CED68, Word, (Game &game, Ptr<Object_088CEA34> 
 
 // Looks up the record of the object at a0 (pointer at +0, index at +0x10) with 0x088DA788; returns 1 when the
 // record's words +0x14 and +0x18 are equal and its float at +0xC minus the one at +0 does not exceed 20.0f.
-GT_FUNCTION(0x088CF108u, func_088CF108, Word, (Game &game, Ptr<Object_088CEA34> self)) {
+GT_FUNCTION(0x088CF108u, is_record_span_short, Word, (Game &game, Ptr<Object_088CEA34> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_0888C228_1> record = func_088DA788(game, self->f0, self->f10);
+    const Ptr<Object_0888C228_1> record = get_slot_subobject(game, self->f0, self->f10);
     if (record->f14 != record->f18) {
         return 0u;
     }
@@ -45,7 +45,7 @@ GT_FUNCTION(0x088CF2CCu, func_088CF2CC, Word, (Game &, Ptr<Object_088CEA34>, u32
 }
 
 // Normalises the float argument by the float at a0+0x150 into [0, 1.2], returning 0.0f below zero and 1.0f above 1.2.
-GT_FUNCTION(0x088CF4F8u, func_088CF4F8, Float, (Game &game, Ptr<Object_088CEA34> self, float answer)) {
+GT_FUNCTION(0x088CF4F8u, normalize_by_scale_clamped, Float, (Game &game, Ptr<Object_088CEA34> self, float answer)) {
     const float scale = self->f150;
     const float limit = float_of(0x3F99999Au);
     if (!(0.0f < scale)) {
@@ -63,7 +63,7 @@ GT_FUNCTION(0x088CF4F8u, func_088CF4F8, Float, (Game &game, Ptr<Object_088CEA34>
 
 // Interpolates the float at a0+0x58 over the signed index at +0xC0 between the bounds at +0x4C/+0x4E (values +0x54/+0x58)
 // and below the lower bound from +0x50 with a step of 1.0 per index down to the minimum at +0x4A.
-GT_FUNCTION(0x088CF8B0u, func_088CF8B0, Float, (Game &game, Ptr<Object_088CEA34> self)) {
+GT_FUNCTION(0x088CF8B0u, interpolate_value_by_index, Float, (Game &game, Ptr<Object_088CEA34> self)) {
     const s32 index = signed_of(self->fC0);
     const s32 high = self->f4E;
     if (index >= high) {
@@ -92,18 +92,18 @@ GT_FUNCTION(0x088CF8B0u, func_088CF8B0, Float, (Game &game, Ptr<Object_088CEA34>
 }
 
 // Returns the word at a0+0xB0 unless +0x9C is set and the mode at +0x12C is neither 2 nor 3; then tail-calls 0x088CFA28.
-GT_FUNCTION(0x088CFA54u, func_088CFA54, Word, (Game &game, Ptr<Object_088CEA34> self)) {
+GT_FUNCTION(0x088CFA54u, get_total_or_stored_value, Word, (Game &game, Ptr<Object_088CEA34> self)) {
     if (self->f9C != 0u) {
         const u32 mode = self->f12C;
         if (mode != 3u && mode != 2u) {
-            return func_088CFA28(game, self);
+            return get_total_with_excess(game, self);
         }
     }
     return self->fB0;
 }
 
 // Copies the 16 floats at a0 to a0+0x40, then tail-calls 0x088D04FC(a0 + 0x90, a0 + 0x88).
-GT_FUNCTION(0x088D0590u, func_088D0590, Void, (Game &game, Ptr<Object_088D0590> self)) {
+GT_FUNCTION(0x088D0590u, copy_floats_and_transfer_record, Void, (Game &game, Ptr<Object_088D0590> self)) {
     for (u32 i = 0u; i < 0x10u; ++i) {
         self->f40[i] = self->f0[i];
     }
@@ -111,7 +111,7 @@ GT_FUNCTION(0x088D0590u, func_088D0590, Void, (Game &game, Ptr<Object_088D0590> 
 }
 
 // Fills the word at a0+0x7C and the two 16-word tables at a0+0x80 and a0+0x144 with 0x481907FF.
-GT_FUNCTION(0x088D07C0u, func_088D07C0, Void, (Game &game, Ptr<Object_0888C228_1> self)) {
+GT_FUNCTION(0x088D07C0u, fill_values_with_sentinel, Void, (Game &game, Ptr<Object_0888C228_1> self)) {
     const u32 value = 0x481907FFu;
     self->f7C = value;
     for (u32 i = 0u; i < 16u; ++i) {

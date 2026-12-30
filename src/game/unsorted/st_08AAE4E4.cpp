@@ -64,7 +64,7 @@ using namespace st_08AAE4E4;
 // Copies the holder `object` (a0) into `argument` (a1): copies the object under the name 0x08CF6ED8, and unless the
 // value at +0x14 is kind 7, builds a 0x14-byte object (class word 0x08CD5E30) with the value at +0xC and 0 at +0x10,
 // resets `object` with it, and destroys the temporaries. Returns `object`.
-GT_FUNCTION(0x08AAE700u, func_08AAE700, Word, (Game &game, Ptr<Object_08AAE250> object, Ptr<Object_08AAE700_1> source)) {
+GT_FUNCTION(0x08AAE700u, Class_08CD55E8_wrap_in_new_object, Word, (Game &game, Ptr<Object_08AAE250> object, Ptr<Object_08AAE700_1> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A5BAB8_1, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08AAE700u, func_08AAE700, Word, (Game &game, Ptr<Object_08AAE250> 
         local_4 = source;
         func_08AAE20C(game, &copy, address_of(local_4));
         const Ptr<Object_08AB7190> node = allocate_memory(game, 0x14u, 4u);
-        func_08A5B828(game, pointer_cast<Object_08A5B828>(node));
+        Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(node));
         node->f0 = methods_08CD5E30;
         func_08AAE214(game, address_of(node->fC), &copy);
         put8(game, node + 0x10u, 0u);
@@ -96,15 +96,15 @@ GT_FUNCTION(0x08AAF720u, hVoid_to_string, Word, (Game &game, Ptr<hVoid> output, 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, message, 4u);
     func_08AAB5DC(game, &message);
-    const u32 handle = func_08AABA8C(game, address_of(message), table_08CB3A44);
+    const u32 handle = append_c_string_3(game, address_of(message), table_08CB3A44);
     const u32 member = call_virtual(game, described, 0x24u, {described}).v0;
     const u32 text = func_08A7BDB0(game, member);
-    const u32 second = func_08AABA8C(game, handle, text);
-    const u32 third = func_08AABA8C(game, second, text_08CB3A48);
-    const u32 fourth = func_08AAB710(game, third, described + 0x14u);
-    const u32 fifth = func_08AABA8C(game, fourth, text_08CB3A58);
-    const u32 sixth = func_08AAB8F0(game, fifth, described->f18);
-    func_08AABA8C(game, sixth, table_08CB3A5C);
+    const u32 second = append_c_string_3(game, handle, text);
+    const u32 third = append_c_string_3(game, second, text_08CB3A48);
+    const u32 fourth = append_text_3(game, third, described + 0x14u);
+    const u32 fifth = append_c_string_3(game, fourth, text_08CB3A58);
+    const u32 sixth = append_unsigned_int(game, fifth, described->f18);
+    append_c_string_3(game, sixth, table_08CB3A5C);
     const Ptr<u32> assembled = func_08AAB540(game, &message);
     String_copy(game, pointer_cast<Object_08B88F44>(output), assembled);
     drop_block_384(game.rt, game.ctx, address_of(message), frame.at(0x0u));

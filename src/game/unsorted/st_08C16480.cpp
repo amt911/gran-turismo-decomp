@@ -57,12 +57,12 @@ using namespace st_08C16480;
 
 // Heap push of 0x2C-byte elements: moves parents down from `hole` (no higher than `top`) while the comparator object says so,
 // then stores *value there. Arguments: first, hole, top, value, comparator.
-GT_FUNCTION(0x08C16480u, func_08C16480, Void, (Game &game, Ptr<Object_08A15800_1> first, s32 hole, s32 top, Ptr<Object_08A15800_1> value, Ptr<Object_08A15534> comparator)) {
+GT_FUNCTION(0x08C16480u, push_heap_entry, Void, (Game &game, Ptr<Object_08A15800_1> first, s32 hole, s32 top, Ptr<Object_08A15800_1> value, Ptr<Object_08A15534> comparator)) {
     GT_FRAME(0x20u);
     s32 parent = (hole - 1) / 2;
     while (top < hole) {
         const Ptr<Object_08A15800_1> parent_element = first + static_cast<u32>(parent) * 44u;
-        if (func_08A15D54(game, comparator, parent_element, value) == 0u) break;
+        if (compare_entries_by_mode(game, comparator, parent_element, value) == 0u) break;
         copy_element_666(game, first + static_cast<u32>(hole) * 44u, parent_element);
         hole = parent;
         parent = (hole - 1) / 2;
@@ -72,14 +72,14 @@ GT_FUNCTION(0x08C16480u, func_08C16480, Void, (Game &game, Ptr<Object_08A15800_1
 
 // Heap repair: walks the hole down to a leaf through the children the comparator picks, then pushes a stack copy of *value
 // back up with a copy of the comparator. Arguments: first, hole, length, value, comparator.
-GT_FUNCTION(0x08C174D4u, func_08C174D4, Void, (Game &game, Ptr<Object_08A15800_1> first, u32 top, s32 length, u32 value, Ptr<Object_08A15534> comparator)) {
+GT_FUNCTION(0x08C174D4u, sift_heap_entry, Void, (Game &game, Ptr<Object_08A15800_1> first, u32 top, s32 length, u32 value, Ptr<Object_08A15534> comparator)) {
     GT_FRAME(0xB0u);
     u32 hole = top;
     u32 child = top * 2u + 2u;
     while (signed_of(child) < length) {
         const u32 left = child - 1u;
         const u32 chosen =
-            func_08A15D54(game, comparator, first + child * 44u, first + left * 44u) != 0u ? left : child;
+            compare_entries_by_mode(game, comparator, first + child * 44u, first + left * 44u) != 0u ? left : child;
         copy_element_666(game, first + hole * 44u, first + chosen * 44u);
         hole = chosen;
         child = chosen * 2u + 2u;
@@ -111,12 +111,12 @@ GT_FUNCTION(0x08C174D4u, func_08C174D4, Void, (Game &game, Ptr<Object_08A15800_1
     vector_copy->f8 = storage + bytes;
     vector_copy->f0 = storage;
     vector_copy->f4 = storage;
-    const u32 end = func_08C15F9C(game, source_begin, source_end, storage);
+    const u32 end = copy_block_range(game, source_begin, source_end, storage);
     const u32 field_48 = comparator->f48;
     vector_copy->f4 = end;
     put(game, comparator_copy + 0x48u, field_48);
 
-    func_08C16480(game, first, hole, top, value_copy, comparator_copy);
+    push_heap_entry(game, first, hole, top, value_copy, comparator_copy);
     func_08BF5B28(game, vector_copy->f0, vector_copy->f4);
     const u32 block = vector_copy->f0;
     if (block != 0u) free_memory(game, block);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08C174D4u, func_08C174D4, Void, (Game &game, Ptr<Object_08A15800_1
 
 // When count > 0, calls the member function pointer at *holder on the object 0x08A23C8C answers for a1, passing the float
 // that 0x08A87824 derives from the object looked up with a3. Arguments: -, a1, count, key, holder.
-GT_FUNCTION(0x08C194B8u, func_08C194B8, Void, (Game &game, u32, u32 source, s32 count, u32 key, Ptr<Object_08C194B8_4> holder)) {
+GT_FUNCTION(0x08C194B8u, call_method_with_looked_up_float, Void, (Game &game, u32, u32 source, s32 count, u32 key, Ptr<Object_08C194B8_4> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, outer, 4u);
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08C194B8u, func_08C194B8, Void, (Game &game, u32, u32 source, s32 
         const Ptr<Object_08C194B8_entry> entry = self->f0 + function;
         target = entry->f0;
     }
-    func_08A87CD8(game, &local_0, key);
+    construct_and_assign_entry(game, &local_0, key);
     const Ptr<Object_08A87824> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const float amount = func_08A87824(game, object);
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08C194B8u, func_08C194B8, Void, (Game &game, u32, u32 source, s32 
 }
 
 // Forwards to virtual +0xC of the object at +0x14, with the low byte of flag_word; nothing without an object.
-GT_FUNCTION(0x08C1A114u, func_08C1A114, Void, (Game &game, Ptr<Object_08C1A114> self, u32 flag_word)) {
+GT_FUNCTION(0x08C1A114u, set_bool_value, Void, (Game &game, Ptr<Object_08C1A114> self, u32 flag_word)) {
     const Ptr<Object_08C1A114_object> object = self->f14;
     const u32 flag = flag_word & 0xFFu;
     if (object == 0u) return;
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08C1A114u, func_08C1A114, Void, (Game &game, Ptr<Object_08C1A114> 
 }
 
 // Forwards to virtual +8 of the object at +0x14 for its float; 0.0 without an object.
-GT_FUNCTION(0x08C1A13Cu, func_08C1A13C, Float, (Game &game, Ptr<Object_08C1A13C> self)) {
+GT_FUNCTION(0x08C1A13Cu, get_float_value, Float, (Game &game, Ptr<Object_08C1A13C> self)) {
     const u32 object = self->f14;
     if (object == 0u) return 0.0f;
     float_before(game, 0.0f);
@@ -174,58 +174,58 @@ GT_FUNCTION(0x08C1A18Cu, func_08C1A18C, Word, (Game &game, Ptr<Object_08C1A18C> 
 }
 
 // Constructor: base 0x08B1E2D4, vtable 0x08CD1D40, +0x14 cleared, then 0x08B1E1C0 on the object.
-GT_FUNCTION(0x08C1A1E4u, func_08C1A1E4, Void, (Game &game, Ptr<Object_08C1A1E4> self, u32 value)) {
+GT_FUNCTION(0x08C1A1E4u, Class_08CD1D40_construct, Void, (Game &game, Ptr<Object_08C1A1E4> self, u32 value)) {
     {
         GT_FRAME(0x10u);
-        func_08B1E2D4(game, pointer_cast<Object_08B1E11C>(self), value);
+        Class_08CD9370_construct_2(game, pointer_cast<Object_08B1E11C>(self), value);
         self->f0 = methods_08CD1D40;
         self->f14 = 0u;
     }
-    func_08B1E1C0(game, self);
+    apply_item_if_enabled(game, self);
 }
 
 // Constructor: base 0x08B1E2D4, vtable 0x08CD1DA0, +0x14 cleared, then 0x08B1E1C0 on the object.
-GT_FUNCTION(0x08C1A254u, func_08C1A254, Void, (Game &game, Ptr<Object_08C1A254> self, u32 value)) {
+GT_FUNCTION(0x08C1A254u, Class_08CD1DA0_construct, Void, (Game &game, Ptr<Object_08C1A254> self, u32 value)) {
     {
         GT_FRAME(0x10u);
-        func_08B1E2D4(game, pointer_cast<Object_08B1E11C>(self), value);
+        Class_08CD9370_construct_2(game, pointer_cast<Object_08B1E11C>(self), value);
         self->f0 = methods_08CD1DA0;
         self->f14 = 0u;
     }
-    func_08B1E1C0(game, self);
+    apply_item_if_enabled(game, self);
 }
 
 // Constructor: base 0x08B1E2D4, vtable 0x08CD1DB8, +0x14 cleared, then 0x08B1E1C0 on the object.
-GT_FUNCTION(0x08C1A28Cu, func_08C1A28C, Void, (Game &game, Ptr<Object_08C1A28C> self, u32 value)) {
+GT_FUNCTION(0x08C1A28Cu, Class_08CD1DB8_construct, Void, (Game &game, Ptr<Object_08C1A28C> self, u32 value)) {
     {
         GT_FRAME(0x10u);
-        func_08B1E2D4(game, pointer_cast<Object_08B1E11C>(self), value);
+        Class_08CD9370_construct_2(game, pointer_cast<Object_08B1E11C>(self), value);
         self->f0 = methods_08CD1DB8;
         self->f14 = 0u;
     }
-    func_08B1E1C0(game, self);
+    apply_item_if_enabled(game, self);
 }
 
 // Constructor: base 0x08B1E334 (object, key, low byte of a2), vtable 0x08CD1D40, +0x14 cleared, then 0x08B1E1C0.
-GT_FUNCTION(0x08C1A47Cu, func_08C1A47C, Void, (Game &game, Ptr<Object_08C1A1E4> self, u32 key, u32 a2)) {
+GT_FUNCTION(0x08C1A47Cu, Class_08CD1D40_construct_2, Void, (Game &game, Ptr<Object_08C1A1E4> self, u32 key, u32 a2)) {
     {
         GT_FRAME(0x10u);
-        func_08B1E334(game, pointer_cast<Object_08B1E11C>(self), key, a2 & 0xFFu);
+        Class_08CD9370_construct_4(game, pointer_cast<Object_08B1E11C>(self), key, a2 & 0xFFu);
         self->f0 = methods_08CD1D40;
         self->f14 = 0u;
     }
-    func_08B1E1C0(game, self);
+    apply_item_if_enabled(game, self);
 }
 
 // Constructor: base 0x08B1E334 (object, key, low byte of a2), vtable 0x08CD0E18, +0x14 cleared, then 0x08B1E1C0.
-GT_FUNCTION(0x08C1A4FCu, func_08C1A4FC, Void, (Game &game, Ptr<Object_08C19C20> self, u32 key, u32 a2)) {
+GT_FUNCTION(0x08C1A4FCu, Class_08CD0E18_construct_2, Void, (Game &game, Ptr<Object_08C19C20> self, u32 key, u32 a2)) {
     {
         GT_FRAME(0x10u);
-        func_08B1E334(game, pointer_cast<Object_08B1E11C>(self), key, a2 & 0xFFu);
+        Class_08CD9370_construct_4(game, pointer_cast<Object_08B1E11C>(self), key, a2 & 0xFFu);
         self->f0 = methods_08CD0E18;
         self->f14 = 0u;
     }
-    func_08B1E1C0(game, self);
+    apply_item_if_enabled(game, self);
 }
 
 } // namespace gt::game

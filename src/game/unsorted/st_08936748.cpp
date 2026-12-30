@@ -20,7 +20,7 @@ using namespace structured;
 
 // owner (a0), entry arguments a1/a2/a3 and an out slot (t0): builds a record from the owner's +0x2D0 sub-object, feeds it
 // to a decoder, and on success hands the decoded value to the caller's out slot; returns that value (0 otherwise).
-GT_FUNCTION(0x08936748u, func_08936748, Word, (Game &game, Ptr<Object_08936748> owner, u32 entry_a1, u32 entry_a2, u32 entry_a3, Ptr<Object_08936748_4> out)) {
+GT_FUNCTION(0x08936748u, load_file_data_by_key, Word, (Game &game, Ptr<Object_08936748> owner, u32 entry_a1, u32 entry_a2, u32 entry_a3, Ptr<Object_08936748_4> out)) {
     GT_FRAME(0x240u);
     GT_LOCAL(u32[2], local_0, 0u);
     const Ptr<Object_08938E50> sub = address_of(owner->f2D0);
@@ -28,13 +28,13 @@ GT_FUNCTION(0x08936748u, func_08936748, Word, (Game &game, Ptr<Object_08936748> 
     const u32 second = func_08936578(game, owner, entry_a1, entry_a2, entry_a3);
     Ptr<Object_08936748_result> result = 0u;
     if (first == 0x23u) {
-        const u32 handle = func_08939920(game, sub, second);
+        const u32 handle = find_entry_index_by_key_2(game, sub, second);
         if (handle != 0xFFFFFFFFu) {
             const u32 buffer = frame.at(0x108u);
             GT_LOCAL(u8, iterator, 8u);
             const Ptr<Object_08936748_entry> entry = func_08938EF0(game, sub, handle);
-            func_08B0CC04(game, buffer);
-            func_08B7BB6C(game, address_of(iterator), owner + 0xCu);
+            Class_08CD7B80_construct(game, buffer);
+            libc_strcpy(game, address_of(iterator), owner + 0xCu);
             func_08B7B9AC(game, &iterator, text_08CA21B8);
             const u32 status = func_08B0C99C(game, buffer, address_of(iterator), 0u, 0u);
             if (static_cast<s32>(status) >= 0) {
@@ -43,8 +43,8 @@ GT_FUNCTION(0x08936748u, func_08936748, Word, (Game &game, Ptr<Object_08936748> 
                 result = value;
                 local_0[1] = entry->f8;
                 local_0[0] = value;
-                func_08B0C650(game, buffer, address_of(local_0[0]));
-                func_08B0C778(game, buffer);
+                forward_value_with_flag(game, buffer, address_of(local_0[0]));
+                close_and_release_file(game, buffer);
                 out->f0 = entry->f8;
             }
             Class_08CD7B80_destroy(game, buffer);
@@ -77,10 +77,10 @@ GT_FUNCTION(0x08937E78u, Class_08CC67D8_destroy_and_free, Void, (Game &game, Ptr
 
 // Sets the vtable 0x08CC67E8 at self, initialises the member at self+0x28, clears the fields at +4 and +0xC..+0x24 and
 // sets +8 to -1; returns -1.
-GT_FUNCTION(0x08938554u, func_08938554, Void, (Game &game, Ptr<Object_089382B0> self)) {
+GT_FUNCTION(0x08938554u, Class_08CC67E8_construct_2, Void, (Game &game, Ptr<Object_089382B0> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CC67E8;
-    func_08939FA4(game, address_of(self->f28));
+    Class_08CC6808_construct_2(game, address_of(self->f28));
     self->f8 = 0xFFFFFFFFu;
     self->f24 = 0u;
     self->f4 = 0u;
@@ -105,11 +105,11 @@ GT_FUNCTION(0x089385F4u, Class_08CC67E8_destroy, Word, (Game &game, Ptr<Object_0
 
 // Sets the vtable 0x08CC67F8 at self, initialises the member at self+0xA0, clears +4, +0x1C and the byte at +0x20, then
 // tail-calls 0x08938E50(self).
-GT_FUNCTION(0x08938E68u, func_08938E68, Void, (Game &game, Ptr<Object_08938E50> self)) {
+GT_FUNCTION(0x08938E68u, Class_08CC67F8_construct, Void, (Game &game, Ptr<Object_08938E50> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC67F8;
-        func_08939FA4(game, address_of(self->fA0));
+        Class_08CC6808_construct_2(game, address_of(self->fA0));
         self->f4 = 0u;
         self->f1C = 0u;
         self->f20 = 0u;
@@ -119,11 +119,11 @@ GT_FUNCTION(0x08938E68u, func_08938E68, Void, (Game &game, Ptr<Object_08938E50> 
 
 // Sets the vtable 0x08CC67F8 at self, initialises the member at self+0xA0, clears +4, +0x1C and the byte at +0x20, then
 // tail-calls 0x08938E50(self).
-GT_FUNCTION(0x08938EACu, func_08938EAC, Void, (Game &game, Ptr<Object_08938E50> self)) {
+GT_FUNCTION(0x08938EACu, Class_08CC67F8_construct_2, Void, (Game &game, Ptr<Object_08938E50> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CC67F8;
-        func_08939FA4(game, address_of(self->fA0));
+        Class_08CC6808_construct_2(game, address_of(self->fA0));
         self->f4 = 0u;
         self->f1C = 0u;
         self->f20 = 0u;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08938F88u, Class_08CC67F8_destroy_and_free, Void, (Game &game, Ptr
         GT_FRAME(0x10u);
         self->f0 = methods_08CC67F8;
         func_08938F18(game, self);
-        func_08938F50(game, self);
+        free_secondary_buffer(game, self);
         Class_08CC6808_destroy(game, address_of(self->fA0));
     }
     operator_delete(game, self);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08938F88u, Class_08CC67F8_destroy_and_free, Void, (Game &game, Ptr
 
 // self (a0), index (a1): when the info word at self+4 has kind 1 at +8, returns the second word of entry index in the
 // table at self+8; otherwise returns the word at +4 of the entry 0x08938EF0(self, index) gives.
-GT_FUNCTION(0x08939898u, func_08939898, Word, (Game &game, Ptr<Object_089382B0> self, u32 index)) {
+GT_FUNCTION(0x08939898u, get_entry_second_word, Word, (Game &game, Ptr<Object_089382B0> self, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08938AA4_1> info = self->f4;
     const u32 kind = info->f8;
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08939898u, func_08939898, Word, (Game &game, Ptr<Object_089382B0> 
 
 // self (a0), index (a1): when the info word at self+4 has kind 1 at +8, returns the first word of entry index in the
 // table at self+8; otherwise returns the word at +0 of the entry 0x08938EF0(self, index) gives.
-GT_FUNCTION(0x089398DCu, func_089398DC, Word, (Game &game, Ptr<Object_08938E50> self, u32 index)) {
+GT_FUNCTION(0x089398DCu, get_entry_first_word, Word, (Game &game, Ptr<Object_08938E50> self, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08938F18_member> info = self->f4;
     const u32 kind = info->f8;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x089398DCu, func_089398DC, Word, (Game &game, Ptr<Object_08938E50> 
 // owner (car), level (a1), scale (a2), x (a3), y (t0): stores 1.0 into *scale and the owner's +0x748/+0x749 bytes into *x/*y
 // when present, scales the +0x740 float by the table 0x08CF2990's +0x78 (resetting it in state 2), writes the level
 // 0/1/2 into *level, and returns the scaled float in f0.
-GT_FUNCTION(0x0893AE60u, func_0893AE60, Float, (Game &game, Ptr<Car> car, Ptr<Object_0893AE60_1> level, Ptr<float> scale, Ptr<u32> x, Ptr<u32> y)) {
+GT_FUNCTION(0x0893AE60u, get_scaled_value_and_level, Float, (Game &game, Ptr<Car> car, Ptr<Object_0893AE60_1> level, Ptr<float> scale, Ptr<u32> x, Ptr<u32> y)) {
     const Ptr<CarState> owner = car->state;
     if (scale != 0u) *scale = 1.0f;
     if (x != 0u) *x = static_cast<u32>(owner->f748);

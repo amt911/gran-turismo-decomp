@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A4AE9Cu, pdistd_Exist, Void, (Game &game, u32 output, s32 enable
     if (enabled <= 0) return;
     const Ptr<Object_08A4AE9C_source> source = checked_object_587(game.rt, game.ctx, holder);
     call_pointer(game, source->f0->fC, {frame.at(8u), source});
-    func_08B0EC60(game, frame.at(0x50u), word(game, frame.at(8u)));
+    get_file_status(game, frame.at(0x50u), word(game, frame.at(8u)));
     for (u32 i = 0u; i < 15u; ++i) put(game, frame.at(0x10u) + i * 4u, word(game, frame.at(0x50u) + i * 4u));
     GT_LOCAL(u32, result, 4u);
     adhoc_new_integer_object(game, address_of(result), word(game, frame.at(0x10u)) == 0u ? 1u : 0u);
@@ -120,65 +120,65 @@ GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u3
 }
 
 // Sets up the object a0: after 0x08B2EEB8, a new 0x2C-byte member is built and kept at +0x78, then a 0x1000-byte block at +0x98.
-GT_FUNCTION(0x08A4CD1Cu, func_08A4CD1C, Void, (Game &game, Ptr<Object_08A4CD1C> object)) {
+GT_FUNCTION(0x08A4CD1Cu, initialize_font_resources, Void, (Game &game, Ptr<Object_08A4CD1C> object)) {
     GT_FRAME(0x10u);
-    func_08B2EEB8(game, &g_08CF68F0);
+    step_module_load(game, &g_08CF68F0);
     const Ptr<Object_08A50400> member = static_cast<u32>(operator_new(game, 0x2Cu));
     func_08A50A7C(game, member);
     object->f78 = member;
-    func_08A50400(game, member);
+    initialize_fonts(game, member);
     const u32 buffer = static_cast<u32>(operator_new_array(game, 0x1000u));
     object->f98 = buffer;
 }
 
 // Prints `text` with `value` (0x08A4E634) when the low byte of `style` is not zero, without it (0x08A4E58C) when it is;
 // the low byte of `measure_only` is passed on.
-GT_FUNCTION(0x08A4CFCCu, func_08A4CFCC, Void, (Game &game, Ptr<Object_08A4CDD8> printer, u32 text, u32 value, u32 style, u32 measure_only)) {
+GT_FUNCTION(0x08A4CFCCu, print_text_with_optional_value, Void, (Game &game, Ptr<Object_08A4CDD8> printer, u32 text, u32 value, u32 style, u32 measure_only)) {
     const u32 with_value = style & 0xFFu;
     const u32 measure_flag = measure_only & 0xFFu;
     if (with_value != 0u) {
-        func_08A4E634(game, printer, text, value, measure_flag);
+        print_formatted_text(game, printer, text, value, measure_flag);
     } else {
-        func_08A4E58C(game, printer, text, measure_flag);
+        print_text(game, printer, text, measure_flag);
     }
 }
 
 // Tears down the object a0: releases what +0x98 and +0x78 hold, clears +0x78 and finishes in 0x08A50AB0.
-GT_FUNCTION(0x08A4D308u, func_08A4D308, Void, (Game &game, Ptr<Object_08A4CD1C> object)) {
+GT_FUNCTION(0x08A4D308u, release_resources_and_unload_module, Void, (Game &game, Ptr<Object_08A4CD1C> object)) {
     {
         GT_FRAME(0x10u);
         const u32 buffer = object->f98;
         if (buffer != 0u) operator_delete_array(game, buffer);
-        func_08A5058C(game, object->f78);
+        release_font_resources(game, object->f78);
         const Ptr<Object_08A50400> member = object->f78;
         if (member != 0u) {
-            func_08C1CC2C(game, address_of(member->f14), pointer_cast<Object_08C1CC2C_1>(member->f14.f4.f4.f0));
+            free_subtree(game, address_of(member->f14), pointer_cast<Object_08C1CC2C_1>(member->f14.f4.f4.f0));
             operator_delete(game, member);
         }
         object->f78 = 0u;
-        func_08B2EE2C(game, &g_08CF68F0);
+        unload_module_2(game, &g_08CF68F0);
     }
     func_08A50AB0(game);
 }
 
 // Destroys the singleton at 0x08CF68E8 if there is one: stops it, clears the pointer, tears it down and frees it.
-GT_FUNCTION(0x08A4D37Cu, func_08A4D37C, Void, (Game &game)) {
+GT_FUNCTION(0x08A4D37Cu, destroy_singleton, Void, (Game &game)) {
     constexpr Ptr<Object_08A4D37C_singleton> singleton = pointer_cast<Object_08A4D37C_singleton>(&g_08CF68E8);
     u32 instance;
     {
         GT_FRAME(0x10u);
         instance = singleton->f0;
         if (instance == 0u) return;
-        func_08A4DD4C(game, instance);
+        free_record_table(game, instance);
         instance = singleton->f0;
         singleton->f0 = 0u;
-        func_08A4D308(game, instance);
+        release_resources_and_unload_module(game, instance);
     }
     operator_delete(game, instance);
 }
 
 // Creates the singleton at 0x08CF68E8 unless it exists: a 0xA8-byte object, constructed, set up, then handed to 0x08A4DDB8.
-GT_FUNCTION(0x08A4D508u, func_08A4D508, Void, (Game &game)) {
+GT_FUNCTION(0x08A4D508u, create_font_singleton, Void, (Game &game)) {
     constexpr Ptr<Object_08A4D508_singleton> singleton = pointer_cast<Object_08A4D508_singleton>(&g_08CF68E8);
     u32 instance;
     {
@@ -188,10 +188,10 @@ GT_FUNCTION(0x08A4D508u, func_08A4D508, Void, (Game &game)) {
         const Ptr<Object_08A4CD1C> object = static_cast<u32>(operator_new(game, 0xA8u));
         func_08A4D420(game, object);
         singleton->f0 = object;
-        func_08A4CD1C(game, object);
+        initialize_font_resources(game, object);
         instance = singleton->f0;
     }
-    func_08A4DDB8(game, instance, text_08CAF14C);
+    reload_texture_file(game, instance, text_08CAF14C);
 }
 
 } // namespace gt::game

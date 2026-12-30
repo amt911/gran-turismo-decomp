@@ -34,7 +34,7 @@ u32 run_callback_r515(Game &game, u32 object) {
         call_address(game, function, {adjusted, flags, base});
         u32 kept = u8_at(game, object + 0xEu);
         if (kept == 0u) {
-            kept = func_08AC05F4(game, object);
+            kept = clear_child_four_words(game, object);
             put(game, object + 8u, 0u);
         }
         if (block == 0u) return kept;
@@ -54,12 +54,12 @@ u32 run_callback_r515(Game &game, u32 object) {
 } // namespace
 
 // Runs the member-function callback of `object` under a hold of its shared block, then finishes it unless +0xE is set.
-GT_FUNCTION(0x08BBFF84u, func_08BBFF84, Word, (Game &game, Ptr<Object_088AFBA4> object)) {
+GT_FUNCTION(0x08BBFF84u, run_held_callback, Word, (Game &game, Ptr<Object_088AFBA4> object)) {
     return run_callback_r515(game, object);
 }
 
 // Runs the member-function callback of `object` under a hold of its shared block, then finishes it unless +0xE is set.
-GT_FUNCTION(0x08BE0EB8u, func_08BE0EB8, Word, (Game &game, Ptr<Object_088AFBA4> object)) {
+GT_FUNCTION(0x08BE0EB8u, run_held_callback_2, Word, (Game &game, Ptr<Object_088AFBA4> object)) {
     return run_callback_r515(game, object);
 }
 

@@ -50,8 +50,8 @@ inline float ordered_sub_left(float left, float right) {
 } // namespace
 
 // Writes a transformed object and a second block: object = written, transform = transform read,
-// first and second = two 4x4 matrices; returns func_088B5ED4's result.
-GT_FUNCTION(0x088B75D8u, func_088B75D8, Word, (Game &game, Ptr<Object_088B5ED4> object, Ptr<Object_088B75D8_1> transform, Ptr<Object_088B75D8_1> first, Ptr<Object_088B75D8_3> second)) {
+// first and second = two 4x4 matrices; returns compute_offset_rect_corners's result.
+GT_FUNCTION(0x088B75D8u, compute_transformed_rect_corners, Word, (Game &game, Ptr<Object_088B5ED4> object, Ptr<Object_088B75D8_1> transform, Ptr<Object_088B75D8_1> first, Ptr<Object_088B75D8_3> second)) {
     GT_FRAME(0x1B0u);
     Ptr<Object_088B5ED4> x4 = object;
     u32 x5 = transform;
@@ -649,7 +649,7 @@ GT_FUNCTION(0x088B75D8u, func_088B75D8, Word, (Game &game, Ptr<Object_088B5ED4> 
     *Ptr<u32>{x13} = std::bit_cast<u32>(f[2]);
     x10->f0 = std::bit_cast<u32>(f[3]);
     low_word_before(game, x2);
-    return func_088B5ED4(game, x4, pointer_cast<Object_088B5ED4_1>(Ptr<Object_088B75D8_x10>(x5)), f[12], f[13]);
+    return compute_offset_rect_corners(game, x4, pointer_cast<Object_088B5ED4_1>(Ptr<Object_088B75D8_x10>(x5)), f[12], f[13]);
 }
 
 } // namespace gt::game

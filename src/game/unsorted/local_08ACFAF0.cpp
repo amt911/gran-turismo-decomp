@@ -70,8 +70,8 @@ GT_FUNCTION(0x08ACFAF0u, func_08ACFAF0, Word, (Game &game, Ptr<Object_08ACEFD4> 
     {
         GT_FRAME(0x20u);
         self->f0 = methods_08CD6B38;
-        func_08B1BFAC(game, self + 0x5F8u);
-        func_08B1BFAC(game, self + 0x528u);
+        delete_both_mutexes_2(game, self + 0x5F8u);
+        delete_both_mutexes_2(game, self + 0x528u);
         Class_08CD77F0_destroy(game, self + 0x44Cu);
         for (u32 element = self + 0x44Cu - 0xD4u;; element -= 0xD4u) {
             {

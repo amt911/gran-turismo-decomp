@@ -20,7 +20,7 @@ u32 object_of(Game &game, u32 slot) {
 
 } // namespace
 
-GT_FUNCTION(0x08C35A60u, func_08C35A60, Void, (Game &game, Ptr<Object_08C35A60> first, Ptr<Object_08C356C8_1> end)) {
+GT_FUNCTION(0x08C35A60u, insertion_sort_by_rank_and_text, Void, (Game &game, Ptr<Object_08C35A60> first, Ptr<Object_08C356C8_1> end)) {
     GT_FRAME(0x60u);
     const u32 temporary = frame.at(0x0u);
     const u32 temporary_slot = frame.at(0x4u);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08C35A60u, func_08C35A60, Void, (Game &game, Ptr<Object_08C35A60> 
             put(game, temporary, key);
             func_08AAE214(game, temporary_slot, copy);
             put8(game, temporary + 8u, u8_at(game, copy_byte));
-            func_08C35920(game, element, temporary, head);
+            insert_record_into_sorted(game, element, temporary, head);
             gt_core_holder_destroy(game, temporary_slot);
         }
         element += 12u;

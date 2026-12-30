@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A9AC60u, Array_each, Word, (Game &game, u32, Ptr<Object_0881E0AC
         hArray_holder_from(game, &local_0, source);
         const Ptr<Object_08A9ABA0> value = local_0;
         if (value == 0u) gt_core_null_object_check(game);
-        func_08A9ABA0(game, value, second);
+        for_each_element(game, value, second);
         return gt_core_holder_destroy(game, &local_0);
     }
     return 1u;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A9AFD4u, hArray_set_element, Word, (Game &game, Ptr<hArray> self
     Ptr<u32> base = self->f14.f0[0u];
     const s32 count = signed_of(self->f14.f0[1u] - base) >> 2;
     if (!(index < static_cast<u32>(count))) {
-        func_08A9AF28(game, self, index);
+        resize_to_power_of_two(game, self, index);
         base = self->f14.f0[0u];
     }
     const Ptr<u32> slot = address_of(base[index]);
@@ -101,9 +101,9 @@ GT_FUNCTION(0x08A9B8D0u, hAny_fill_class, Word, (Game &game)) {
 // Constructor of the object at `self` (a0): base init 0x08A5B828, vtable 0x08CD48C0, self-linked list heads at +0x10 and
 // +0x24, 0x08A76AB4 on the four +0x34..+0x40 nodes, table 0x08D74FDC+0xC at +0x44/+0x48, 0x08B28DCC on +0x4C, 0x08A98A70 on
 // +0x74/+0x78, byte 0 at +0x7C.
-GT_FUNCTION(0x08A9DBE0u, func_08A9DBE0, Void, (Game &game, Ptr<Object_08A9CEFC> self)) {
+GT_FUNCTION(0x08A9DBE0u, Class_08CD48C0_construct_2, Void, (Game &game, Ptr<Object_08A9CEFC> self)) {
     GT_FRAME(0x10u);
-    func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
+    Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(self));
     self->f0 = methods_08CD48C0;
     const Ptr<Object_08C301B0> head = address_of(self->fC);
     const u32 link = self + 0x10u;

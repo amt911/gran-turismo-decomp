@@ -23,7 +23,7 @@ s32 sar(s32 value, unsigned bits) { return value >> bits; }
 // sizes) ends in a tail call to 0x08BF95B0; otherwise 0x08BF8BD4 answers the number of chunks and each pass copies
 // the elements of one side over the other (forward when the left side is smaller, backward otherwise) while the
 // saved element goes in at the seam. v0 is not part of the answer (the original leaves whatever the calls left).
-GT_FUNCTION(0x08BF95F0u, func_08BF95F0, Void, (Game &game, Ptr<Object_08BF95B0> first, Ptr<Object_08BF95B0_1> middle, u32 last)) {
+GT_FUNCTION(0x08BF95F0u, rotate_pair_range, Void, (Game &game, Ptr<Object_08BF95B0> first, Ptr<Object_08BF95B0_1> middle, u32 last)) {
     GT_FRAME(0x20u);
     if (middle == first || middle == last) return;  // nothing to rotate
     const s32 total = sar(static_cast<s32>(last - first), 3);
@@ -31,9 +31,9 @@ GT_FUNCTION(0x08BF95F0u, func_08BF95F0, Void, (Game &game, Ptr<Object_08BF95B0> 
     const s32 rest = total - left;
     if (left == rest) {
         frame.close();
-        return func_08BF95B0(game, first, middle, middle);
+        return swap_pair_ranges(game, first, middle, middle);
     }
-    const s32 chunks = static_cast<s32>(func_08BF8BD4(game, static_cast<u32>(total), static_cast<u32>(left)));
+    const s32 chunks = static_cast<s32>(compute_gcd(game, static_cast<u32>(total), static_cast<u32>(left)));
     if (chunks > 0) {
         const u32 left_bytes = static_cast<u32>(left) << 3;
         const u32 right_bytes = static_cast<u32>(rest) << 3;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08BF95F0u, func_08BF95F0, Void, (Game &game, Ptr<Object_08BF95B0> 
 // shifting the elements from the end down to the position; when the buffer is full it grows through 0x08B35DA0 and
 // rebuilds it through 0x08C47104 / 0x08C470F4 (0x08B5ADDC raises a length error past 0x1FFFFFFF elements).
 // v0 = the value's first word, or the new capacity after a grow.
-GT_FUNCTION(0x08C47C08u, func_08C47C08, Void, (Game &game, Ptr<Object_08C47C08> container, Ptr<Object_08C470F4> position, u32 value)) {
+GT_FUNCTION(0x08C47C08u, insert_eight_byte_element_2, Void, (Game &game, Ptr<Object_08C47C08> container, Ptr<Object_08C470F4> position, u32 value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -132,13 +132,13 @@ GT_FUNCTION(0x08C47C08u, func_08C47C08, Void, (Game &game, Ptr<Object_08C47C08> 
             allocated = static_cast<u32>(gt_libc_malloc(game, bytes));
         }
     }
-    const Ptr<Object_08C47C08_first_slot> first_slot = func_08C47104(game, container->f0, position, allocated);
+    const Ptr<Object_08C47C08_first_slot> first_slot = copy_eight_byte_records_2(game, container->f0, position, allocated);
     if (first_slot != 0u) {
         for (u32 offset = 0u; offset < 8u; offset += 2u) {
             put16(game, first_slot + offset, u16_at(game, value + offset));
         }
     }
-    const u32 new_end = func_08C47104(game, position, container->f4, address_of(first_slot->f8));
+    const u32 new_end = copy_eight_byte_records_2(game, position, container->f4, address_of(first_slot->f8));
     func_08C470F4(game, container->f0, container->f4);
     const Ptr<Object_08C470F4> old_begin = container->f0;
     const u32 new_capacity = allocated + bytes;

@@ -30,7 +30,7 @@ namespace gt::game {
 using namespace structured;
 
 // Sets the member at +0xB88 to value; when it differs and value is non-zero, rebuilds +0xB8C and +0xB90 with 0x08AF94CC.
-GT_FUNCTION(0x08899AB0u, func_08899AB0, Void, (Game &game, Ptr<Object_088737EC> object, Ptr<Object_08899AB0_1> value)) {
+GT_FUNCTION(0x08899AB0u, set_source_and_cache_values, Void, (Game &game, Ptr<Object_088737EC> object, Ptr<Object_08899AB0_1> value)) {
     GT_FRAME(0x10u);
     if (object->fB88 == value) return;
     if (value != 0u) {
@@ -48,7 +48,7 @@ using namespace structured;
 using namespace st_088987BC;
 
 // Calls the member object at +0x40's virtual slot 0x28; returns 0 (leaving v0 as the null member) when there is none.
-GT_FUNCTION(0x088987BCu, func_088987BC, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088987BCu, Class_08CC20A8_forward_to_child_first, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     const Ptr<Object_088984E4> object = word(game, self + 0x40u);
     if (object == 0u) return object;
     const Ptr<Object_08898570_vtable> vtable = object->f0;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x088987BCu, func_088987BC, Word, (Game &game, Ptr<Object_08865F04_2
 }
 
 // Calls the member object at +0x40's virtual slot 0x2C; returns 0 (leaving v0 as the null member) when there is none.
-GT_FUNCTION(0x088987E0u, func_088987E0, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088987E0u, Class_08CC20A8_forward_to_child_second, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     const Ptr<Object_088984E4> object = word(game, self + 0x40u);
     if (object == 0u) return object;
     const Ptr<Object_08898570_vtable> vtable = object->f0;
@@ -96,9 +96,9 @@ GT_FUNCTION(0x08898DB4u, func_08898DB4, Word, (Game &game, Ptr<Object_08865F04_2
 // Constructor: base 0x088F8884, member at +0x20 built by 0x08897B8C, vtable 0x08CC2190, zero byte at +0x50; returns the vtable.
 GT_FUNCTION(0x08898F30u, func_08898F30, Word, (Game &game, Ptr<Object_08898E64> self)) {
     GT_FRAME(0x10u);
-    func_088F8884(game, self);
+    Class_08CC3E60_construct(game, self);
     self->f0 = methods_08CC2020;
-    func_08897B8C(game, address_of(self->f20));
+    Class_08CC1FF0_construct(game, address_of(self->f20));
     self->f0 = methods_08CC2190;
     self->f50 = 0u;
     return methods_08CC2190;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08898F30u, func_08898F30, Word, (Game &game, Ptr<Object_08898E64> 
 
 // Updates the flag byte at +0xB09 (and +0xB08) from a scaled float comparison through the object at self->+0x20's holder;
 // returns the byte at +0xB09, or 0.
-GT_FUNCTION(0x0889A19Cu, func_0889A19C, Word, (Game &game, Ptr<Object_0889A19C> self, u32 flag_word, float scale)) {
+GT_FUNCTION(0x0889A19Cu, update_small_on_screen_flag, Word, (Game &game, Ptr<Object_0889A19C> self, u32 flag_word, float scale)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     if (self->f8EC != 0u) {

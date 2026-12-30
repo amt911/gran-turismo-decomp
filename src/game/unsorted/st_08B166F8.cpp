@@ -38,10 +38,10 @@ using namespace st_08B166F8;
 
 // Attaches a node (argument 2, created when null) to the object, builds a string of the object's text at +0xA0 joined with `text`,
 // hands it to the object's virtual +0x9C and returns the node (0 when none could be created).
-GT_FUNCTION(0x08B166F8u, func_08B166F8, Word, (Game &game, Ptr<Object_08B0CE24> self, Ptr<u8> text, Ptr<Object_08B10BB4_1> node)) {
+GT_FUNCTION(0x08B166F8u, enqueue_joined_path_request, Word, (Game &game, Ptr<Object_08B0CE24> self, Ptr<u8> text, Ptr<Object_08B10BB4_1> node)) {
     GT_FRAME(0x30u);
     if (node == 0u) {
-        node = func_08B17B84(game);
+        node = allocate_request(game);
         if (node == 0u) {
             return node;
         }
@@ -60,18 +60,18 @@ GT_FUNCTION(0x08B166F8u, func_08B166F8, Word, (Game &game, Ptr<Object_08B0CE24> 
     put(game, frame.at(4u), length);
     put(game, frame.at(8u), 0u);
     *data = 0u;
-    func_08B23928(game, frame.at(0u), word(game, self + 0xA0u));
-    const Ptr<u8> found = func_08B237D8(game, word(game, self + 0xA4u), text);
-    func_08B23A70(game, frame.at(0u), found);
+    copy_normalized_path(game, frame.at(0u), word(game, self + 0xA0u));
+    const Ptr<u8> found = skip_common_path_components(game, word(game, self + 0xA4u), text);
+    append_path_components(game, frame.at(0u), found);
     call_virtual(game, self, 0x9Cu, {self, data, word(game, frame.at(8u))});
     func_08B17AA8(game, block);
-    func_08B10BB4(game, self, node);
+    enqueue_request(game, self, node);
     return node;
 }
 
 // Asks the object (argument 0) for a 60-byte record through its virtual +0xA4, using the value of its virtual +0xA0, and stores
 // the record at +0xA8 of the destination (argument 1).
-GT_FUNCTION(0x08B168B8u, func_08B168B8, Word, (Game &game, u32 self, u32 destination)) {
+GT_FUNCTION(0x08B168B8u, store_record_from_virtual, Word, (Game &game, u32 self, u32 destination)) {
     GT_FRAME(0xA0u);
     const u32 handle = call_virtual(game, self, 0xA0u, {self}).v0;
     const u32 data = func_08B17A98(game, handle);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B168B8u, func_08B168B8, Word, (Game &game, u32 self, u32 destina
 
 // Takes a value of the object (argument 0) for itself and one for the field +0xA0 of argument 1, combines both through the
 // virtual +0xB4, stores the answer at +0xA8 of argument 1 and releases both values.
-GT_FUNCTION(0x08B16BB0u, func_08B16BB0, Word, (Game &game, Ptr<Object_08B16BB0> self, Ptr<Object_08B16BB0_1> other)) {
+GT_FUNCTION(0x08B16BB0u, store_combined_value, Word, (Game &game, Ptr<Object_08B16BB0> self, Ptr<Object_08B16BB0_1> other)) {
     u32 second = 0u;
     {
         GT_FRAME(0x20u);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B16BB0u, func_08B16BB0, Word, (Game &game, Ptr<Object_08B16BB0> 
 
 // Like 0x08B168B8, but the record comes from the virtual +0xA8, which also gets the fields +0x98, +0x9C and whether +0x7C is 3
 // of argument 1; the record is stored at +0xA8 of argument 1.
-GT_FUNCTION(0x08B16DA4u, func_08B16DA4, Word, (Game &game, Ptr<Object_08B16DA4> self, Ptr<Object_08B16DA4_1> other)) {
+GT_FUNCTION(0x08B16DA4u, store_record_from_fields, Word, (Game &game, Ptr<Object_08B16DA4> self, Ptr<Object_08B16DA4_1> other)) {
     GT_FRAME(0xA0u);
     const u32 handle = call_virtual(game, self, 0xA0u, {self}).v0;
     const u32 data = func_08B17A98(game, handle);
@@ -122,8 +122,8 @@ GT_FUNCTION(0x08B17698u, func_08B17698, Word, (Game &game, u32 mode, u32 priorit
         if (priority != 0xFFFFu) return 0xFFFFu;
         {
             GT_FRAME(0x10u);
-            func_08B1A8E4(game, &g_08D62B2C, 0x08B17044u, 0u);
-            func_08B17604(game, &g_08D6112C);
+            push_node_with_values(game, &g_08D62B2C, 0x08B17044u, 0u);
+            Class_08CD91A0_construct_2(game, &g_08D6112C);
         }
         return RecursiveLock_reset(game, &g_08D61100);
     } else if (mode == 0u) {
@@ -140,11 +140,11 @@ GT_FUNCTION(0x08B17698u, func_08B17698, Word, (Game &game, u32 mode, u32 priorit
 
 // Static constructor / destructor entry: mode (argument 0) 1 constructs (and links the record at 0x08D62BD0 into the list head at
 // 0x08D77350) and 0 destroys, only for priority (argument 1) 0xFFFF.
-GT_FUNCTION(0x08B17D00u, func_08B17D00, Void, (Game &game, u32 mode, u32 priority)) {
+GT_FUNCTION(0x08B17D00u, run_static_init_or_teardown, Void, (Game &game, u32 mode, u32 priority)) {
     GT_FRAME(0x20u);
     if (mode == 1u) {
         if (priority != 0xFFFFu) return;
-        func_08B17C44(game, &g_08D62BD8);
+        Class_08CD91C8_construct_2(game, &g_08D62BD8);
         const u32 head = g_08D77350;
         const u32 value = g_08CE0A2C;
         g_08D62BD0 = head;
@@ -162,13 +162,13 @@ GT_FUNCTION(0x08B17D00u, func_08B17D00, Void, (Game &game, u32 mode, u32 priorit
 
 // Fills the destination (argument 0: two words and a flag byte) from the source (argument 1) with argument 2, or zeroes it when
 // the source's pointer or argument 2 is null. Returns the destination.
-GT_FUNCTION(0x08B195ECu, func_08B195EC, Void, (Game &game, Ptr<Object_08B18A58> destination, Ptr<Object_08B195EC_1> source, u32 extra, u32 option)) {
+GT_FUNCTION(0x08B195ECu, assign_record_or_clear, Void, (Game &game, Ptr<Object_08B18A58> destination, Ptr<Object_08B195EC_1> source, u32 extra, u32 option)) {
     GT_FRAME(0x20u);
     const u32 pointer = source->f0;
     if (pointer != 0u && extra != 0u) {
         GT_LOCAL(Object_08B18A58, temporary, 0u);
-        func_08B194E0(game, pointer_cast<Object_08B194E0>(&temporary), pointer, source->f4, extra, option);
-        func_08B18A58(game, destination, &temporary);
+        fill_record_or_clear(game, pointer_cast<Object_08B194E0>(&temporary), pointer, source->f4, extra, option);
+        copy_handle_and_notify(game, destination, &temporary);
         func_08B18A98(game, &temporary);
     } else {
         destination->f0 = 0u;
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08B195ECu, func_08B195EC, Void, (Game &game, Ptr<Object_08B18A58> 
 
 // Writes the UTF-8 form (1 to 3 bytes) of the 16-bit character (argument 1) at argument 0; returns the position after it, or
 // argument 0 itself when the flag byte (argument 2) is zero.
-GT_FUNCTION(0x08B1AC90u, func_08B1AC90, Word, (Game &game, Ptr<Object_08B1AC90> out, u32 code, u32 advance_word)) {
+GT_FUNCTION(0x08B1AC90u, write_utf8_character, Word, (Game &game, Ptr<Object_08B1AC90> out, u32 code, u32 advance_word)) {
     const u32 advance = advance_word & 0xFFu;
     const u32 length = 3u - (code < 0x800u ? 1u : 0u) - (code < 0x80u ? 1u : 0u);
     const u32 last = (code & 0x3Fu) | 0xFFFFFF80u;
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08B1AC90u, func_08B1AC90, Word, (Game &game, Ptr<Object_08B1AC90> 
 }
 
 // The 64-bit time elapsed since the start stored at +0x28 of the object (read under its lock); 0 when no start is set.
-GT_FUNCTION(0x08B1B000u, func_08B1B000, DoubleWord, (Game &game, Ptr<Object_08B1B000> self)) {
+GT_FUNCTION(0x08B1B000u, get_elapsed_time, DoubleWord, (Game &game, Ptr<Object_08B1B000> self)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, self);
     const u32 start_low = self->f28;
@@ -212,9 +212,9 @@ GT_FUNCTION(0x08B1B000u, func_08B1B000, DoubleWord, (Game &game, Ptr<Object_08B1
 }
 
 // The fraction of the object's 64-bit total at +0x30 that has elapsed (0x08B1B000); 0 when the total is not positive.
-GT_FUNCTION(0x08B1B0F4u, func_08B1B0F4, Float, (Game &game, Ptr<Object_08B1B000> self)) {
+GT_FUNCTION(0x08B1B0F4u, get_elapsed_fraction, Float, (Game &game, Ptr<Object_08B1B000> self)) {
     GT_FRAME(0x30u);
-    const u64 elapsed = func_08B1B000(game, self);
+    const u64 elapsed = get_elapsed_time(game, self);
     gt_libc_page_heap_heap_lock(game, self);
     const u32 total_high = self->f34;
     const u32 total_low = self->f30;
@@ -222,8 +222,8 @@ GT_FUNCTION(0x08B1B0F4u, func_08B1B0F4, Float, (Game &game, Ptr<Object_08B1B000>
     if (signed_of(total_high) <= 0 && (total_high != 0u || total_low == 0u)) {
         return 0.0f;
     }
-    const float passed = func_08B6EF68(game, static_cast<u32>(elapsed), static_cast<u32>(elapsed >> 32));
-    const float total = func_08B6EF68(game, total_low, total_high);
+    const float passed = convert_int64_to_float(game, static_cast<u32>(elapsed), static_cast<u32>(elapsed >> 32));
+    const float total = convert_int64_to_float(game, total_low, total_high);
     return passed / total;
 }
 

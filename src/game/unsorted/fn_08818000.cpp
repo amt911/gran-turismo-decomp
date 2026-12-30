@@ -41,7 +41,7 @@ GT_FUNCTION(0x0881800Cu, MCalendar_incDate, Word, (Game &game, u32, u32 source))
     return Calendar_incDate(game, value);
 }
 
-// func_08818064() -> func_08817960(func_08817A54(the object a holder made by mCalendar_holder_from gives)); the holder released.
+// func_08818064() -> store_queried_value(func_08817A54(the object a holder made by mCalendar_holder_from gives)); the holder released.
 GT_FUNCTION(0x08818064u, func_08818064, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08818064u, func_08818064, Word, (Game &game, u32, u32 source)) {
     if (object == 0u) (void)gt_core_null_object_check(game);
     const Ptr<u32> value = func_08817A54(game, object);
     (void)gt_core_holder_destroy(game, &local_0);
-    return func_08817960(game, value);
+    return store_queried_value(game, value);
 }
 
 GT_FUNCTION(0x088180BCu, mCalendar_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08818C38u, MCalendar_dayToDate, Void, (Game &game, u32 out, s32 co
     if (source == 0u) gt_core_null_object_check(game);
     const u32 value = call_pointer(game, source->f0->f3C, {source}).v0;
     const u32 result_string = frame.at(0x34u);
-    const u32 packed = func_08B1B420(game, value);
+    const u32 packed = convert_days_to_date(game, value);
     put(game, frame.at(0x30u), packed);
     put(game, frame.at(0x40u), packed);
     hMap_new_object(game, result_string);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08818F28u, MCalendar_putRunCourseEvent, Void, (Game &game, u32, u3
     const u32 text_holder = record->fC;
     if (text_holder == 0u) gt_core_null_object_check(game);
     call_virtual(game, text_holder, 0xCu, {frame.at(0x14u), text_holder});
-    const u32 text_result = func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CE2A9C), word(game, frame.at(0x14u)), 0u);
+    const u32 text_result = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_08CE2A9C), word(game, frame.at(0x14u)), 0u);
     const u32 text = word(game, frame.at(0x14u));
     const u32 header = text - 0xCu;
     if (header != &g_08D74FD0) {
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08818F28u, MCalendar_putRunCourseEvent, Void, (Game &game, u32, u3
     put(game, frame.at(0x4u), fourth_value.v0);
     put(game, frame.at(0x8u), fifth_value);
     put(game, frame.at(0xCu), sixth_value);
-    func_08818210(game, name_id, id_value, first_pair.v0, first_pair.v1, flags, 0u, third_pair.v0);
+    append_run_course_event(game, name_id, id_value, first_pair.v0, first_pair.v1, flags, 0u, third_pair.v0);
 }
 
 // Sets the object's vtable (0x08CBE1F0) and a block from 0x08B62344(0x39E4) (its +4 passed to 0x08B89CD4, the block kept at +0x14).
@@ -205,7 +205,7 @@ GT_FUNCTION(0x0881A5B4u, mCalendar_construct, Void, (Game &game, Ptr<mCalendar> 
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBE1F0;
     const Ptr<Object_0881A5B4_member> member = static_cast<u32>(operator_new(game, 0x39E4u));
-    func_08B89CD4(game, address_of(member->f4));
+    Class_08CBE300_construct(game, address_of(member->f4));
     const Ptr<Object_0881A5B4_slot> slot = address_of(self->f14);
     slot->f0 = member;
     const Ptr<s8> guard = &g_08D75118;
@@ -220,9 +220,9 @@ GT_FUNCTION(0x0881A5B4u, mCalendar_construct, Void, (Game &game, Ptr<mCalendar> 
     slot->f4 = &g_08D75120;
 }
 
-// Holders made by a builder (build_and_assign): func_0881A6C4 (mCalendar_new_object_for(local, 0)), adhoc_init_0049D4_load_map_and_array (func_08808F2C(local,
-// a, b, 0, 0)), func_089FCE88 (mExternalNode_new_object_for(local, 0x08C8DAF8)).
-GT_FUNCTION(0x0881A6C4u, func_0881A6C4, Void, (Game &game, u32 self)) {
+// Holders made by a builder (build_and_assign): assign_new_calendar_object (mCalendar_new_object_for(local, 0)), adhoc_init_0049D4_load_map_and_array (load_map_and_array_from_xml(local,
+// a, b, 0, 0)), create_external_node (mExternalNode_new_object_for(local, 0x08C8DAF8)).
+GT_FUNCTION(0x0881A6C4u, assign_new_calendar_object, Void, (Game &game, u32 self)) {
     std::initializer_list<u32> arguments = {0u};
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -255,7 +255,7 @@ GT_FUNCTION(0x0881A768u, mCarCollection_the_class, Word, (Game &game)) {
     return g_08CE2AC0;
 }
 
-GT_FUNCTION(0x0881A774u, func_0881A774, Void, (Game &game, Ptr<Object_0881A774> value)) {
+GT_FUNCTION(0x0881A774u, free_member_buffer, Void, (Game &game, Ptr<Object_0881A774> value)) {
     GT_FRAME(0x10u);
     {
         const Ptr<Object_0881A774> self = value;
@@ -268,7 +268,7 @@ GT_FUNCTION(0x0881A774u, func_0881A774, Void, (Game &game, Ptr<Object_0881A774> 
 }
 
 GT_FUNCTION(0x0881AA10u, func_0881AA10, Word, (Game &game, Ptr<Object_0881A880> object, u32 count, u32 first_output, u32 second_output)) {
-    return func_0881A880(game, object, count, first_output, second_output);
+    return get_entry_by_code(game, object, count, first_output, second_output);
 }
 
 GT_FUNCTION(0x0881AA7Cu, func_0881AA7C, Word, (Game &game, Ptr<Object_0881AA7C> resolved)) {
@@ -285,7 +285,7 @@ GT_FUNCTION(0x0881ACA0u, func_0881ACA0, Word, (Game &, Ptr<Object_0881ACA0> base
 // Walks the table at a0 from index source_index - a2 (clamped to 0; nothing is done when that is 30 or more), up to index 30. While the
 // walked index is below 30 it calls 0x088A6C18 on the left entry (+8 per step, from 0x354) and the right entry of that index;
 // otherwise it calls 0x088A79AC, then 0x088A6C18 on the left entry and a block in the frame, then 0x088A7548 on that block.
-GT_FUNCTION(0x0881ACC0u, func_0881ACC0, Void, (Game &game, Ptr<Object_0881A880> table, u32 source_index, u32 offset)) {
+GT_FUNCTION(0x0881ACC0u, shift_car_parameters_down, Void, (Game &game, Ptr<Object_0881A880> table, u32 source_index, u32 offset)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_0881AFA0_1, local_0, 0u);
     s32 count = static_cast<s32>(source_index - offset);
@@ -301,9 +301,9 @@ GT_FUNCTION(0x0881ACC0u, func_0881ACC0, Void, (Game &game, Ptr<Object_0881A880> 
         if (static_cast<s32>(index) < 0x1E) {
             CarParameter_deep_copy(game, left, right);
         } else {
-            func_088A79AC(game, &local_0, 0u);
+            create_car_parameter(game, &local_0, 0u);
             CarParameter_deep_copy(game, left, &local_0);
-            func_088A7548(game, &local_0);
+            release_info_and_object(game, &local_0);
         }
     }
 }
@@ -313,7 +313,7 @@ GT_FUNCTION(0x0881AE5Cu, CarCollection_remove_favorite, Word, (Game &game, Ptr<O
     const s32 index = static_cast<s32>(CarCollection_get_index_favorite(game, self, first, wanted_key1, wanted_key2, wanted_value));
     u32 done = 0u;
     if (index >= 0) {
-        func_0881ACC0(game, self, static_cast<u32>(index) + 1u, 1u);
+        shift_car_parameters_down(game, self, static_cast<u32>(index) + 1u, 1u);
         done = 1u;
     }
     return done;
@@ -333,7 +333,7 @@ GT_FUNCTION(0x0881AF28u, CarCollection_get_favorite_size, Word, (Game &)) {
 
 GT_FUNCTION(0x0881B030u, mCarCollection_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CE2AC0 = result;
     return result;
 }
@@ -427,7 +427,7 @@ GT_FUNCTION(0x0881BE7Cu, func_0881BE7C, Void, (Game &game, u32, u32 source, u32 
     const Ptr<Object_0881BE7C_object> object = x->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 result = call_pointer(game, object->f0->f4C, {object}).v0;
-    (void)func_0881A7AC(game, value, result);
+    (void)initialize_entry_table(game, value, result);
 }
 
 GT_FUNCTION(0x0881BF1Cu, mCarCollection_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
@@ -440,7 +440,7 @@ GT_FUNCTION(0x0881BF1Cu, mCarCollection_holder_from_2, Word, (Game &game, Ptr<u3
 
 // Classifies the object args[0] by type, writes its 64-bit car code to *out_code and an extra word to *out_extra (the second object's
 // slot 0x3C, or a colour), then checks the code: a failed check gives -1 and 0. owner->+0 bounds the index. Returns the kind, 0 if unknown.
-GT_FUNCTION(0x0881BF5Cu, func_0881BF5C, Word, (Game &game, Ptr<s32> owner, u32 mode, Ptr<Object_0881BF5C_2> args, Ptr<Object_0881BF5C_3> out_code, Ptr<Object_0881BF5C_4> out_extra)) {
+GT_FUNCTION(0x0881BF5Cu, parse_car_argument, Word, (Game &game, Ptr<s32> owner, u32 mode, Ptr<Object_0881BF5C_2> args, Ptr<Object_0881BF5C_3> out_code, Ptr<Object_0881BF5C_4> out_extra)) {
     GT_FRAME(0x2B0u);
     const auto checked_object = [&](Ptr<Object_0881BF5C_2> slot) {
         const u32 object = slot->f0[0u];
@@ -468,7 +468,7 @@ GT_FUNCTION(0x0881BF5Cu, func_0881BF5C, Word, (Game &game, Ptr<s32> owner, u32 m
         func_0893600C(game, &context);
         const u32 low = out_code->f0;
         const u32 high = out_code->f4;
-        if (func_08935B10(game, address_of(context), 0u, low, high) == 0u) {
+        if (dispatch_by_lookup_key(game, address_of(context), 0u, low, high) == 0u) {
             put_code(pair(0xFFFFFFFFu, 0xFFFFFFFFu));
             out_extra->f0 = 0u;
         }
@@ -507,7 +507,7 @@ GT_FUNCTION(0x0881BF5Cu, func_0881BF5C, Word, (Game &game, Ptr<s32> owner, u32 m
         }
         GT_LOCAL(Object_08838DA8_1, buffer, 4u);
         func_0893119C(game, index, address_of(buffer), 0x100u);
-        put_code(func_08930170(game, &buffer));
+        put_code(find_value_with_fallback(game, &buffer));
         put_extra_by_mode();
         return finish();
     }

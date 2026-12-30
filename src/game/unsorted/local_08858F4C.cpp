@@ -47,13 +47,13 @@ inline u32 register_table_b(Game &game, u32 self, u32 text, u32 begin, u32 end, 
         const u32 value = word(game, cursor + 4u);
         cursor += 8u;
         adhoc_new_integer_object(game, address_of(temporary), value);
-        func_08B86E98(game, object, name, &temporary);
+        call_named_method_with_argument(game, object, name, &temporary);
         (void)gt_core_holder_destroy(game, &temporary);
         object = registrar;
     } while (cursor != end);
     const u32 target = word(game, self);
     if (target == 0u) gt_core_null_object_check(game);
-    func_08A7CE50(game, target, pointer_cast<Object_08A7CE50_1>(&registrar));
+    define_holder_by_name(game, target, pointer_cast<Object_08A7CE50_1>(&registrar));
     return gt_core_holder_destroy(game, &registrar);
 }
 
@@ -210,12 +210,12 @@ GT_FUNCTION(0x0885B850u, func_0885B850, Void, (Game &game, Ptr<Object_08858E20> 
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
-GT_FUNCTION(0x08A2A5F8u, func_08A2A5F8, Void, (Game &game, Ptr<Object_08858E20> self)) {
+GT_FUNCTION(0x08A2A5F8u, register_method_table, Void, (Game &game, Ptr<Object_08858E20> self)) {
     register_table_b(game, self, text_08CABCD8, data_08CDEC04, &g_08CDEC44, text_08CABCEC);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
-GT_FUNCTION(0x08A2A950u, func_08A2A950, Void, (Game &game, Ptr<Object_08858E20> self)) {
+GT_FUNCTION(0x08A2A950u, register_method_table_2, Void, (Game &game, Ptr<Object_08858E20> self)) {
     register_table_b(game, self, text_08CABF4C, data_08CDEC5C, table_08CDECFC, text_08CABF60);
 }
 

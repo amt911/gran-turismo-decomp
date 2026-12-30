@@ -29,10 +29,10 @@ GT_FUNCTION(0x08AD11E4u, func_08AD11E4, Float, (Game &game, Ptr<Vector3> vector,
     buffer.y = vector->y;
     buffer.z = vector->z;
     buffer.x = vector->x;
-    func_08B4AA68(game, &buffer.x, &buffer.x, a2);
-    const float length = std::sqrt(func_08B4A720(game, &buffer));
-    const float dot_second = func_08B4A9A0(game, &buffer, second);
-    const float dot_third = func_08B4A9A0(game, &buffer, third);
+    subtract_vector3(game, &buffer.x, &buffer.x, a2);
+    const float length = std::sqrt(get_squared_length_vector3(game, &buffer));
+    const float dot_second = dot_vector3(game, &buffer, second);
+    const float dot_third = dot_vector3(game, &buffer, third);
     const float reach = psp_mul(length, float_of(0x43ABA666u));
     const float denominator = reach - dot_third;
     float inner = dot_second;
@@ -45,12 +45,12 @@ GT_FUNCTION(0x08AD11E4u, func_08AD11E4, Float, (Game &game, Ptr<Vector3> vector,
 
 // Initialises the object (a0): resets its members, sets the float defaults and flags, allocates the 0x80 x 0x18 table at +0x29C
 // (vtable 0x08D77268, registered once through 0x08B6441C), builds the members at +0x2A4 and +0x40B0 and the float at +0x240.
-GT_FUNCTION(0x08AD31E0u, func_08AD31E0, Void, (Game &game, Ptr<Object_08AD1528> self)) {
+GT_FUNCTION(0x08AD31E0u, initialize_members, Void, (Game &game, Ptr<Object_08AD1528> self)) {
     constexpr u32 kTable = &g_08D77268;
     constexpr u32 kFlag = &g_08D77260;
     GT_FRAME(0x20u);
     const Ptr<Object_08AD31E0_member> member = address_of(self->f29C);
-    func_08AD16C0(game, self);
+    reset_matrices(game, self);
     func_08AD1098(game, address_of(self->f1D0));
     self->f260 = 50.0f;
     self->f268 = 1.0f;
@@ -67,9 +67,9 @@ GT_FUNCTION(0x08AD31E0u, func_08AD31E0, Void, (Game &game, Ptr<Object_08AD1528> 
     self->f276 = 0u;
     self->f278 = 0u;
     self->f279 = 0u;
-    func_08AD0FAC(game, address_of(self->f27C));
+    reset_to_default_values_2(game, address_of(self->f27C));
     const Ptr<Object_08AD6AB8> allocation = static_cast<u32>(operator_new(game, 0xA0u));
-    func_08AD6AB8(game, allocation, 0x80u, 0x18u);
+    initialize_voice_pool(game, allocation, 0x80u, 0x18u);
     member->f0 = allocation;
     if (s8_at(game, kFlag) == 0) {
         if (static_cast<u32>(cxa_guard_acquire(game, kFlag)) != 0u) {
@@ -84,16 +84,16 @@ GT_FUNCTION(0x08AD31E0u, func_08AD31E0, Void, (Game &game, Ptr<Object_08AD1528> 
 }
 
 // Forwards (a0, a1) to 0x08AD3A8C(context, a0, a1, context) with the global context at 0x08D404CC; returns 0 when it is null.
-GT_FUNCTION(0x08AD3CB0u, func_08AD3CB0, Word, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x08AD3CB0u, get_record_from_global_table, Word, (Game &game, u32 first, u32 second)) {
     const Ptr<Object_08AD393C> context = g_08D404CC;
     if (context == 0u) {
         return 0u;
     }
-    return func_08AD3A8C(game, context, first, second);
+    return get_record_from_table(game, context, first, second);
 }
 
 // Calls the virtual function at slot 0x64 of the object (a0), then tail-calls the one at slot 0x1C with the same object.
-GT_FUNCTION(0x08AD430Cu, func_08AD430C, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AD430Cu, call_virtuals_64_and_1c, Word, (Game &game, u32 object)) {
     {
         GT_FRAME(0x10u);
         call_virtual(game, object, 0x64u, {object});
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08AD430Cu, func_08AD430C, Word, (Game &game, u32 object)) {
 }
 
 // Calls the virtual function at slot 0x24 of the object (a0), then tail-calls the one at slot 0x6C with the same object.
-GT_FUNCTION(0x08AD4388u, func_08AD4388, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x08AD4388u, call_virtuals_24_and_6c, Word, (Game &game, u32 object)) {
     {
         GT_FRAME(0x10u);
         call_virtual(game, object, 0x24u, {object});
@@ -113,13 +113,13 @@ GT_FUNCTION(0x08AD4388u, func_08AD4388, Word, (Game &game, u32 object)) {
 // Builds the table at the object (a0): this[0] = 1.0f, the halfwords +4 = count (a1) and +6 = half (a2), 0x08AD6854(this + 8, 0x38,
 // count), clears +0x34..+0x3C; for a count above 0x1FFFFFFF calls 0x08B5A9C8; allocates count * 8 bytes at +0x34 / +0x38 /
 // +0x3C, runs 0x08C3E1CC(block, count, frame + 8, frame) and 0x08B2AE10 on the six blocks from +0x40 to +0x90.
-GT_FUNCTION(0x08AD6AB8u, func_08AD6AB8, Void, (Game &game, Ptr<Object_08AD6AB8> self, u32 count, u32 half)) {
+GT_FUNCTION(0x08AD6AB8u, initialize_voice_pool, Void, (Game &game, Ptr<Object_08AD6AB8> self, u32 count, u32 half)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08C3E19C_2, local_8, 8u);
     self->f6 = half;
     self->f0 = 1.0f;
     self->f4 = count;
-    func_08AD6854(game, address_of(self->f8), 0x38u, count);
+    create_element_pool_2(game, address_of(self->f8), 0x38u, count);
     self->f34 = 0u;
     self->f38 = 0u;
     self->f3C = 0u;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08AD800Cu, func_08AD800C, Void, (Game &game, Ptr<Object_08AD7E28> 
         GT_FRAME(0x20u);
         func_08AD7E28(game, first, second, third);
     }
-    func_08AD7EB0(game, first, second, third);
+    compute_crossfade_amplitude(game, first, second, third);
 }
 
 } // namespace gt::game

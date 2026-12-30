@@ -47,7 +47,7 @@ void destroy_array(Game &game, u32 self) {
     if (array == 0u) return;
     for (u32 offset = 0u; offset != 0xBE0u; offset += kElement) {
         const u32 base = word(game, self + 0xC0u);
-        func_088E8184(game, base + offset);
+        reset_and_release_owner(game, base + offset);
     }
     array = word(game, self + 0xC0u);
     if (array == 0u) return;
@@ -82,7 +82,7 @@ void destroy_array(Game &game, u32 self) {
                 put(game, job + 0x34u, 0u);
                 put(game, job + 0x38u, 0u);
             }
-            if (u8_at(game, job + 0x30u) != 0u) (void)func_08B34C1C(game, job);
+            if (u8_at(game, job + 0x30u) != 0u) (void)pulse_first_waiter(game, job);
         }
         RecursiveLock_release(game, job);
         if (first != 0u) {
@@ -100,8 +100,8 @@ void destroy_array(Game &game, u32 self) {
 
 void destroy_object(Game &game, u32 self) {
     GT_FRAME(0x30u);
-    func_088D9B1C(game, self, 1u);
-    func_088D7214(game, self, 1u);
+    process_reached_deadlines(game, self, 1u);
+    shut_down_service(game, self, 1u);
     {
         const u32 pointer = word(game, self + 0x77Cu);
         if (pointer != 0u) {
@@ -164,11 +164,11 @@ void destroy_object(Game &game, u32 self) {
             put(game, self + 0x130u, 0u);
         }
     }
-    func_088E4464(game, word(game, self + 0x63Cu));
+    wait_while_object_busy(game, word(game, self + 0x63Cu));
     {
         const u32 object = word(game, self + 0x63Cu);
         if (object != 0u) {
-            func_088E5A34(game, object);
+            destroy_members(game, object);
             operator_delete(game, object);
             put(game, self + 0x63Cu, 0u);
         }
@@ -192,7 +192,7 @@ void destroy_object(Game &game, u32 self) {
     {
         const u32 object = word(game, self + 0x14u);
         if (object != 0u) {
-            func_088FE99C(game, object);
+            release_contents_and_buffer(game, object);
             operator_delete(game, object);
             put(game, self + 0x14u, 0u);
         }
@@ -207,7 +207,7 @@ void destroy_object(Game &game, u32 self) {
     {
         const u32 object = word(game, self + 0x154u);
         if (object != 0u) {
-            func_088F4A40(game, object);
+            release_owner_4(game, object);
             operator_delete(game, object);
             put(game, self + 0x154u, 0u);
         }
@@ -219,7 +219,7 @@ void destroy_object(Game &game, u32 self) {
             put(game, self + 0x598u, 0u);
         }
     }
-    func_08B19F60(game, self + 0x718u);
+    deactivate_and_release(game, self + 0x718u);
     {
         const u32 pointer = word(game, self + 0x62Cu);
         if (pointer != 0u) {
@@ -240,7 +240,7 @@ void destroy_object(Game &game, u32 self) {
     release_shared(game, word(game, self + 0x6B8u));
     release_shared(game, word(game, self + 0x6B0u));
     release_shared(game, word(game, self + 0x6A8u));
-    func_08B8FE44(game, word(game, self + 0x698u), word(game, self + 0x69Cu), frame.at(1u));
+    destroy_shared_entry_range_2(game, word(game, self + 0x698u), word(game, self + 0x69Cu), frame.at(1u));
     if (word(game, self + 0x698u) != 0u) (void)gt_libc_free(game, word(game, self + 0x698u));
     release_shared(game, word(game, self + 0x694u));
     release_shared(game, word(game, self + 0x68Cu));
@@ -248,7 +248,7 @@ void destroy_object(Game &game, u32 self) {
     release_shared(game, word(game, self + 0x67Cu));
     release_shared(game, word(game, self + 0x674u));
     release_shared(game, word(game, self + 0x66Cu));
-    func_08B8FE44(game, word(game, self + 0x65Cu), word(game, self + 0x660u), frame.at(0u));
+    destroy_shared_entry_range_2(game, word(game, self + 0x65Cu), word(game, self + 0x660u), frame.at(0u));
     if (word(game, self + 0x65Cu) != 0u) (void)gt_libc_free(game, word(game, self + 0x65Cu));
 
     const u32 holder = self + 0x610u;
@@ -265,14 +265,14 @@ void destroy_object(Game &game, u32 self) {
     func_08AD0574(game);
     LightMutex_delete_mutex(game, self + 0xF0u);
     LightMutex_delete_mutex(game, self + 0xC8u);
-    func_088D5CF0(game, self + 0xCu);
-    func_088D5CF0(game, self + 4u);
+    release_owned_object(game, self + 0xCu);
+    release_owned_object(game, self + 4u);
 }
 
 void push_string(Game &game, u32 vector, u32 value) {
     const u32 end = word(game, vector + 4u);
     if (end == word(game, vector + 8u)) {
-        func_08C25730(game, vector, end, value);
+        insert_symbol_at(game, vector, end, value);
         return;
     }
     if (end != 0u) (void)Symbol_copy(game, end, value);
@@ -289,7 +289,7 @@ GT_FUNCTION(0x088E379Cu, func_088E379C, Void, (Game &game, Ptr<Object_08865F04_2
     destroy_object(game, self);
 }
 
-GT_FUNCTION(0x08A76330u, func_08A76330, Void, (Game &game, Ptr<Object_089E8408_current> self, Ptr<Object_08A76330_1> source)) {
+GT_FUNCTION(0x08A76330u, parse_name_path, Void, (Game &game, Ptr<Object_089E8408_current> self, Ptr<Object_08A76330_1> source)) {
     constexpr u32 kEmptyRep = &g_08D74FD0;
     constexpr u32 kEmptyText = &g_08CF6FDC;
     GT_FRAME(0x50u);
@@ -332,7 +332,7 @@ GT_FUNCTION(0x08A76330u, func_08A76330, Void, (Game &game, Ptr<Object_089E8408_c
                 if (c == 0 || !(static_cast<u32>(c - '0') < 10u || (static_cast<u32>(c - 'A') < 26u || static_cast<u32>(c - 'a') < 26u) || c == '_')) break;
                 byte = static_cast<u32>(c);
             }
-            func_08A69654(game, &identifier, address_of(current));
+            set_interned_name(game, &identifier, address_of(current));
             push_string(game, vector, address_of(identifier));
             Symbol_release(game, &identifier.f0);
         } else if (c == '\'') {
@@ -365,7 +365,7 @@ GT_FUNCTION(0x08A76330u, func_08A76330, Void, (Game &game, Ptr<Object_089E8408_c
                 c = *text;
             }
             if (c == '\'') {
-                func_08A69654(game, &quoted, address_of(current));
+                set_interned_name(game, &quoted, address_of(current));
                 ++text;
                 push_string(game, vector, address_of(quoted));
                 Symbol_release(game, &quoted.f0);
@@ -390,8 +390,8 @@ GT_FUNCTION(0x08A76330u, func_08A76330, Void, (Game &game, Ptr<Object_089E8408_c
         }
     }
 
-    func_08A760B4(game, self, vector);
-    func_08C24F04(game, word(game, vector), word(game, vector + 4u));
+    assign_name_path(game, self, vector);
+    release_symbol_range(game, word(game, vector), word(game, vector + 4u));
     const u32 begin = word(game, vector);
     if (begin != 0u) (void)free_memory(game, begin);
 }

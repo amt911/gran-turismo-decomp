@@ -30,7 +30,7 @@ void destroy_range(Game &game, u32 first, u32 last, u32 destroy, u32 marker) {
 
 } // namespace
 
-GT_FUNCTION(0x089DBE58u, func_089DBE58, Word, (Game &game, Ptr<mImageShape> self)) {
+GT_FUNCTION(0x089DBE58u, mImageShape_destroy_2, Word, (Game &game, Ptr<mImageShape> self)) {
     constexpr u32 kEmptyStringRep = &g_08D74FD0;
     constexpr u32 kDestroyFirst = 0x08C06684u;
     constexpr u32 kDestroyOther = 0x08BF0BF0u;
@@ -39,7 +39,7 @@ GT_FUNCTION(0x089DBE58u, func_089DBE58, Word, (Game &game, Ptr<mImageShape> self
     self->f38 = methods_08CBC970;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);
-    const u32 chars = self->f134;
+    const u32 chars = self->image_path;
     const u32 rep = chars - 0xCu;
     if (rep != kEmptyStringRep) {
         if (static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) <= 0)
@@ -48,7 +48,7 @@ GT_FUNCTION(0x089DBE58u, func_089DBE58, Word, (Game &game, Ptr<mImageShape> self
     destroy_range(game, self + 0x11Cu, self + 0x134u, kDestroyFirst, frame.at(2u));
     destroy_range(game, self + 0x104u, self + 0x11Cu, kDestroyOther, frame.at(1u));
     destroy_range(game, self + 0xECu, self + 0x104u, kDestroyOther, frame.at(0u));
-    return func_0896BC0C(game, pointer_cast<mWidget>(self));
+    return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }
 
 } // namespace gt::game

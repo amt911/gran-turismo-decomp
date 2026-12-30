@@ -25,7 +25,7 @@ static float ordered_add(float a, float b) { return std::isnan(a) ? a + a : a + 
 } // namespace
 
 // Computes the float at state + 0x684 and the pair at state + 0x688 of a car object from its state (+8) and tables (+0xC),
-// then ends in func_089582AC with the common factor of the pair.
+// then ends in add_amount_for_device_types with the common factor of the pair.
 GT_FUNCTION(0x089572C4u, func_089572C4, Void, (Game &game, Ptr<Car> object)) {
     float scale;
     {
@@ -45,14 +45,14 @@ GT_FUNCTION(0x089572C4u, func_089572C4, Void, (Game &game, Ptr<Car> object)) {
         state->f680 = ratio;
         const float speed_squared = ordered_mul(speed, speed);
         const float rest = 1.0f - ratio;
-        float slip = func_08B4A430(game, dot, speed);
+        float slip = compute_arctangent2(game, dot, speed);
         const float low_gain = params->f4;
         const float table_gain = table->f1400;
         const u32 kind = table->f52;
         const float gain = ordered_add(low_gain, ordered_mul(1.0f - low_gain, rest));
         // gain first: with two NaNs the original keeps the gain's
         float force = ordered_mul(ordered_mul(gain, speed_squared), table_gain);
-        if (kind == 8u) force = ordered_mul(force, func_08954AB8(game, object));
+        if (kind == 8u) force = ordered_mul(force, get_state_row_value(game, object));
         if (0.0f <= state->speed) force = -force;
         state->f684 = force;
         const bool negative = slip < 0.0f;
@@ -71,12 +71,12 @@ GT_FUNCTION(0x089572C4u, func_089572C4, Void, (Game &game, Ptr<Car> object)) {
             state->f688[i] = ordered_mul(scale, table->f1404[i]);
         }
     }
-    func_089582AC(game, object, scale);
+    add_amount_for_device_types(game, object, scale);
 }
 
 // When the flag at +0x48 is set: replaces the reference at +0x44 by the one at +0x10, clears the flag, asks the virtual at slot +8 and,
 // if it answers zero, drops the reference at +0x10. All under the lock at self + 0x18. Returns the unlock's result, or 0 with no flag.
-GT_FUNCTION(0x08961784u, func_08961784, Word, (Game &game, Ptr<Object_08961784> self)) {
+GT_FUNCTION(0x08961784u, apply_pending_if_flagged, Word, (Game &game, Ptr<Object_08961784> self)) {
     if (self->f48 == 0u) return 0u;
     const u32 lock = self + 0x18u;
     {

@@ -67,17 +67,17 @@ GT_FUNCTION(0x089FE710u, mDBox_enlist_at_start, Word, (Game &game)) {
 }
 
 // Constructor: installs the vtables 0x08CC8738 at +0x38 and 0x08CC84E0 at +0, then calls the base constructor 0x08A0DD40(self).
-GT_FUNCTION(0x089FE990u, func_089FE990, Word, (Game &game, Ptr<mDBox> self)) {
+GT_FUNCTION(0x089FE990u, mDBox_destroy_2, Word, (Game &game, Ptr<mDBox> self)) {
     self->f38 = methods_08CC8738;
     self->f0 = methods_08CC84E0;
-    return func_08A0DD40(game, pointer_cast<mBox>(self));
+    return mBox_destroy_2(game, pointer_cast<mBox>(self));
 }
 
 // Constructor: installs the vtables 0x08CC8738 at +0x38 and 0x08CC84E0 at +0, then calls the base constructor 0x08A0DD40(self).
 GT_FUNCTION(0x089FE9ACu, mDBox_destroy, Word, (Game &game, Ptr<mDBox> self)) {
     self->f38 = methods_08CC8738;
     self->f0 = methods_08CC84E0;
-    return func_08A0DD40(game, pointer_cast<mBox>(self));
+    return mBox_destroy_2(game, pointer_cast<mBox>(self));
 }
 
 // Tails into 0x089FEA10 with the global pointer at 0x08CF5C08; v0 holds 0x08CF0000 on entry.

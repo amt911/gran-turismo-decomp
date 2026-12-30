@@ -16,9 +16,9 @@ using namespace structured;
 
 namespace {
 
-// func_08C1667C(base = a0, left = a1, reference = a2, key = a3): the partition step of a quick sort over 0x2C-byte records:
-// func_08A15D54(reference, left, key) advances `left` while it answers nonzero; `right` - 0x2C is walked down the same way
-// with func_08A15D54(reference, key, right); while left < right the two records are swapped (words +0/+4, floats +8/+0xC/
+// partition_entries(base = a0, left = a1, reference = a2, key = a3): the partition step of a quick sort over 0x2C-byte records:
+// compare_entries_by_mode(reference, left, key) advances `left` while it answers nonzero; `right` - 0x2C is walked down the same way
+// with compare_entries_by_mode(reference, key, right); while left < right the two records are swapped (words +0/+4, floats +8/+0xC/
 // +0x10/+0x14 and +0x18/+0x1C/+0x20/+0x24, word +0x28, through the frame at sp+8..sp+0x28) and left advances once more.
 // The original's pointer-equality guards around the float blocks cannot fire for two distinct records. v0 = left.
 // --- the insert-one-element shape of 0x08C2B298 and 0x08C3548C ---------------------------------------------------------
@@ -76,7 +76,7 @@ void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move
 
 // The locale-step pair 0x08C55DF0 / 0x08C55FDC (identical code): (out = a0, text = a1, flag = flag_word): byte out cleared, the
 // record at text + *(text - 0xC); when its word +0x14 is zero the object at +0x70 (when set) is asked through
-// func_08C70238, and with `flag` set and the record's word +0xC holding 0x1000 the digit run is walked: the first character
+// flush_stream, and with `flag` set and the record's word +0xC holding 0x1000 the digit run is walked: the first character
 // at the record's +0x78 object (its byte cursor +8 while below +0xC, else its virtual slot 0x24), then the table at the
 // record's +0x7C (word +0x18's bytes, sign-extended) tests bit 8 of that character and of each following one (each cursor
 // read, an exhausted cursor asking the slot, -1 ending the run): the loop consumes characters while their bit 8 stays set,
@@ -94,7 +94,7 @@ u32 locale_digit_step(Game &game, u32 out, u32 text, u32 flag_word) {
     } else {
         const u32 inner = word(game, record + 0x70u);
         if (inner != 0u) {
-            func_08C70238(game, inner);
+            flush_stream(game, inner);
             data = word(game, text);
         }
         if (flag != 0u) {
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08C2B298u, func_08C2B298, Void, (Game &game, Ptr<Object_08AAE4E4_1
     insert_one_element(game, self, position, source, 0x08AAE3A8u, 0x08C2B234u, 0x08C2AD88u, text_08CB1CA0);
 }
 
-GT_FUNCTION(0x08C3548Cu, func_08C3548C, Void, (Game &game, Ptr<Object_08AAE4E4_1> self, Ptr<u32> position, u32 source)) {
+GT_FUNCTION(0x08C3548Cu, insert_one_element_2, Void, (Game &game, Ptr<Object_08AAE4E4_1> self, Ptr<u32> position, u32 source)) {
     insert_one_element(game, self, position, source, 0x08AAE214u, 0x08C35428u, 0x08C35154u, text_08CB398C);
 }
 

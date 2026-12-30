@@ -28,19 +28,19 @@ using namespace st_088D0B0C_r216;
 // Advances an animation clock: `object` (+0 current, +4 rate, +0x28 level, +0xC / +0x14 / +0x18 words, +0x24 / +0x27 bytes),
 // `first` (a vector the frame fills), `context` (the animation state). Uses 0x088FAC80, 0x088FB000, 0x088FB144,
 // 0x088FB028, 0x088FB17C and 0x088FB100; returns as the asm leaves v0.
-GT_FUNCTION(0x088D0B0Cu, func_088D0B0C, Void, (Game &game, Ptr<Object_0888C228_1> object, u32 first, Ptr<Object_08898918_1> context)) {
+GT_FUNCTION(0x088D0B0Cu, advance_track_position_and_count, Void, (Game &game, Ptr<Object_0888C228_1> object, u32 first, Ptr<Object_08898918_1> context)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_088FAC80, local_0, 0u);
-    func_088FAC80(game, &local_0, context, first, object->f0);
+    locate_point_on_track_pair(game, &local_0, context, first, object->f0);
     const float value = local_0.f4;
     if (value < 0.0f) return;
     object->f0 = value;
-    const float clock = func_088FB000(game, context);
-    const s32 steps = signed_of(func_088FB144(game, pointer_cast<Object_088FB144>(context), clock, object->f4, object->f0));
+    const float clock = get_third_header_float(game, context);
+    const s32 steps = signed_of(get_turn_orientation_2(game, pointer_cast<Object_088FB144>(context), clock, object->f4, object->f0));
     bool advance = false;
     if (steps > 0) {
         const float rate = object->f4;
-        const float level = func_088FB028(game, pointer_cast<Object_088FB028>(context));
+        const float level = get_first_header_float(game, pointer_cast<Object_088FB028>(context));
         advance = (level - 10.0f) <= rate;
     } else if (steps < 0) {
         advance = true;
@@ -48,8 +48,8 @@ GT_FUNCTION(0x088D0B0Cu, func_088D0B0C, Void, (Game &game, Ptr<Object_0888C228_1
     if (advance) {
         const u32 count = static_cast<u32>(steps) + object->f18;
         object->f18 = count;
-        const float clock_again = func_088FB000(game, context);
-        const float level = func_088FB17C(game, context, clock_again, object->f4, object->f0);
+        const float clock_again = get_third_header_float(game, context);
+        const float level = get_crossing_ratio_3(game, context, clock_again, object->f4, object->f0);
         const u32 current = object->f18;
         const u32 stored = object->f14;
         object->f28 = level;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x088D0B0Cu, func_088D0B0C, Void, (Game &game, Ptr<Object_0888C228_1
     }
     const float limit = object->f0;
     if (limit <= object->fC) return;
-    const float reached = func_088FB100(game, pointer_cast<Object_088FB100>(context), 0u, limit, object->f4);
+    const float reached = get_wrapped_difference_2(game, pointer_cast<Object_088FB100>(context), 0u, limit, object->f4);
     if (reached <= 0.0f) return;
     const u32 target = object->f14;
     const u32 current = object->f18;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x088D0B0Cu, func_088D0B0C, Void, (Game &game, Ptr<Object_0888C228_1
 }
 
 // (self, index): tail-calls 0x088E845C with slot `index` (0x2F8 bytes each) of the array at self + 0xC0.
-GT_FUNCTION(0x088DAA64u, func_088DAA64, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
+GT_FUNCTION(0x088DAA64u, forward_slot_query, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 index)) {
     const u32 offset = index * 0x2F8u;
     return func_088E845C(game, self->fC0 + offset);
 }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x088DAA64u, func_088DAA64, Word, (Game &game, Ptr<Object_08865F04_2
 // kind 4 with a clear flag byte at word(object + 0x598) + index * 8 takes the slot over (0x088E8A44, virtual +0x98 on
 // the 0x134 object, virtual +0x64 on the 0x148 object, tracker virtual +0x10 with 1); kind 3 with bytes slot + 0x2A2 and
 // tracker + 9 set calls the tracker's virtual +0x10 with 0. Returns 0.
-GT_FUNCTION(0x088DF63Cu, func_088DF63C, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
+GT_FUNCTION(0x088DF63Cu, update_slot_trackers, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
     GT_FRAME(0x20u);
     if (func_088D9E58(game, object) == 0u) {
         return;
@@ -94,12 +94,12 @@ GT_FUNCTION(0x088DF63Cu, func_088DF63C, Void, (Game &game, Ptr<Object_08865F04_2
     for (u32 index = 0u; signed_of(index) < signed_of(func_088D9F80(game, object)); ++index) {
         const Ptr<Object_088D9B9C_table> slots = object->fC0;
         const Ptr<Object_088E7E94> slot = address_of(slots->f0[index]);
-        const Ptr<Object_088DF63C_tracker> tracker = func_088F8D58(game, word(game, object + 0x14Cu), index);
-        const u32 kind = func_088E85C4(game, slot);
+        const Ptr<Object_088DF63C_tracker> tracker = get_selected_slot_object(game, word(game, object + 0x14Cu), index);
+        const u32 kind = get_effective_mode(game, slot);
         if (kind == 4u) {
             const Ptr<Object_088E4B6C_2> flag = object->f598 + index * 8u;
             if (flag->f0 == 0u) {
-                func_088E8A44(game, slot, 5u);
+                set_mode(game, slot, 5u);
                 const Ptr<Object_0888B208> first = word(game, object + 0x134u);
                 call_virtual(game, first, 0x98u, {first, index, flag});
                 flag->f0 = 1u;

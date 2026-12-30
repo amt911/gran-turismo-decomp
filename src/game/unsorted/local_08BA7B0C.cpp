@@ -25,7 +25,7 @@ u32 fetch_add(Runtime &rt, u32 address, u32 delta) {
 
 } // namespace
 
-GT_FUNCTION(0x08BA7B0Cu, func_08BA7B0C, Void, (Game &game, Ptr<Object_08B8EA8C> vector, Ptr<Object_08BA7AC8> destination, Ptr<Object_08BA7B0C_2> source)) {
+GT_FUNCTION(0x08BA7B0Cu, erase_ref_counted_range, Void, (Game &game, Ptr<Object_08B8EA8C> vector, Ptr<Object_08BA7AC8> destination, Ptr<Object_08BA7B0C_2> source)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x10u), source);
     const s32 count = static_cast<s32>(vector->f4 - source) >> 3;

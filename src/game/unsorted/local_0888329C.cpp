@@ -100,7 +100,7 @@ u32 copy_comparator(Game &game, u32 to, u32 from, u32 tag) {
     put(game, to + 0x44u, storage + bytes);
     put(game, to + 0x3Cu, storage);
     put(game, to + 0x40u, storage);
-    result = func_08C15F9C(game, word(game, from + 0x3Cu), word(game, from + 0x40u), storage);
+    result = copy_block_range(game, word(game, from + 0x3Cu), word(game, from + 0x40u), storage);
     put(game, to + 0x40u, result);
     put(game, to + 0x48u, word(game, from + 0x48u));
     return result;
@@ -114,11 +114,11 @@ void destroy_comparator(Game &game, u32 object, u32 tag) {
 }
 
 u32 pool_row(Game &game, u32 key_slot, u32 size) {
-    const u32 registry = func_08BB1F48(game);
+    const u32 registry = get_size_class_pools(game);
     put(game, key_slot, size);
     u32 row = word(game, registry + 0x34u);
     if (row == 0u || word(game, row + 0x10u) != size) {
-        row = word(game, func_08BB1D0C(game, word(game, registry + 0x24u), word(game, registry + 0x28u), key_slot, 0x08BB1B40u));
+        row = word(game, find_upper_bound(game, word(game, registry + 0x24u), word(game, registry + 0x28u), key_slot, 0x08BB1B40u));
         put(game, registry + 0x34u, row);
     }
     return row;
@@ -141,7 +141,7 @@ u32 release_counted(Game &game, u32 key_slot, u32 node) {
     const u32 payload_row = pool_row(game, key_slot, 4u);
     if (payload != 0u) (void)pool_push(game, payload_row, payload);
     put(game, node + 0xCu, 0u);
-    func_08BB1FF0(game, node);
+    release_node_chain(game, node);
     const u32 node_row = pool_row(game, key_slot, 0x14u);
     return pool_push(game, node_row, node);
 }
@@ -211,7 +211,7 @@ void pool_release(Runtime &rt, u32 block) {
 // maximum of the second and third components at self + 0xC6C..0xC80, +0x22 a count in bits 10-13 of self + 0x16C0,
 // +0x24 a four-float block at self + 0xCD0, and +0xA / +0x12 (stepping two bytes per wheel) four wheel bases that fill
 // self + 0x1060 / 0x1074 and 0xDA8. v0 = self's flag word +0x16E0 with bits 0x1C set.
-GT_FUNCTION(0x0888329Cu, func_0888329C, Void, (Game &game, Ptr<Object_088737EC> self, u32 resource)) {
+GT_FUNCTION(0x0888329Cu, load_geometry_from_resource, Void, (Game &game, Ptr<Object_088737EC> self, u32 resource)) {
     GT_FRAME(0x160u);
     GT_LOCAL(Vector4, local_10, 0x10u);
     GT_LOCAL(Vector4, local_20, 0x20u);
@@ -246,12 +246,12 @@ GT_FUNCTION(0x0888329Cu, func_0888329C, Void, (Game &game, Ptr<Object_088737EC> 
     copy4(game, address_of(local_20), row_of(game, object, static_cast<u32>(s16_at(game, (fields + 6u)))));
     put_float(game, frame.at(0x4Cu), 1.0f);   // the first row's w
     local_30.w = 0.0f;   // the second row's w, out of its length
-    const float first_length = std::sqrt(func_08B4A744(game, &local_30));
-    func_08B4A6A0(game, &local_30.x, 1.0f / first_length);
+    const float first_length = std::sqrt(get_squared_length_vector4(game, &local_30));
+    scale_vector4(game, &local_30.x, 1.0f / first_length);
     local_20.w = 0.0f;   // the third row's w, out of its length
-    const float second_length = std::sqrt(func_08B4A744(game, &local_20));
-    func_08B4A6A0(game, &local_20.x, 1.0f / second_length);
-    func_08B4A82C(game, frame.at(0u), pointer_cast<Vector3>(&local_20), pointer_cast<Vector3>(&local_30));
+    const float second_length = std::sqrt(get_squared_length_vector4(game, &local_20));
+    scale_vector4(game, &local_20.x, 1.0f / second_length);
+    cross_vector3(game, frame.at(0u), pointer_cast<Vector3>(&local_20), pointer_cast<Vector3>(&local_30));
     // The 4x4 at +0x50: the cross, then the second, third and first axes as rows.
     put_float(game, frame.at(0x50u), float_at(game, frame.at(0u)));
     put_float(game, frame.at(0x54u), float_at(game, frame.at(4u)));
@@ -262,8 +262,8 @@ GT_FUNCTION(0x0888329Cu, func_0888329C, Void, (Game &game, Ptr<Object_088737EC> 
     copy4(game, frame.at(0x80u), frame.at(0x40u));
     copy4(game, address_of(local_10), frame.at(0u));
     local_10.w = 0.0f;
-    func_08BA53CC(game, self + 0xC18u, frame.at(0x50u));
-    func_08B4F5E0(game, address_of(self->fC08), frame.at(0x50u));
+    copy_three_floats_2(game, self + 0xC18u, frame.at(0x50u));
+    set_from_rotation_matrix(game, address_of(self->fC08), frame.at(0x50u));
     self->f16E0 |= 3u;
     // The position: three rows of slot 0xC4, the first axis' w forced to 1 and the second's to 0 for the lengths.
     if (s16_at(game, (fields + 0x1Au)) >= 0) {
@@ -277,12 +277,12 @@ GT_FUNCTION(0x0888329Cu, func_0888329C, Void, (Game &game, Ptr<Object_088737EC> 
         self->fC08.f88 = float_at(game, frame.at(0xCu)) + 1.0f;
         put_float(game, frame.at(0xCu), 1.0f);
         local_10.w = 0.0f;
-        const float third_length = std::sqrt(func_08B4A744(game, &local_10));
-        func_08B4A6A0(game, &local_10.x, 1.0f / third_length);
+        const float third_length = std::sqrt(get_squared_length_vector4(game, &local_10));
+        scale_vector4(game, &local_10.x, 1.0f / third_length);
         local_20.w = 0.0f;
-        const float fourth_length = std::sqrt(func_08B4A744(game, &local_20));
-        func_08B4A6A0(game, &local_20.x, 1.0f / fourth_length);
-        func_08B4A82C(game, frame.at(0x50u), pointer_cast<Vector3>(&local_20), pointer_cast<Vector3>(&local_10));
+        const float fourth_length = std::sqrt(get_squared_length_vector4(game, &local_20));
+        scale_vector4(game, &local_20.x, 1.0f / fourth_length);
+        cross_vector3(game, frame.at(0x50u), pointer_cast<Vector3>(&local_20), pointer_cast<Vector3>(&local_10));
         // The 4x4 at +0x90: that cross, then the second axis, the first and the position row.
         put_float(game, frame.at(0xA0u), local_20.x);
         put_float(game, frame.at(0xA4u), local_20.y);
@@ -304,7 +304,7 @@ GT_FUNCTION(0x0888329Cu, func_0888329C, Void, (Game &game, Ptr<Object_088737EC> 
         put_float(game, frame.at(0x4Cu), 0.0f);
         put_float(game, frame.at(0x9Cu), 0.0f);
         put_float(game, frame.at(0xCCu), float_at(game, frame.at(0xCu)));
-        func_088822CC(game, &local_30, frame.at(0x90u));
+        build_plane_from_normal_point(game, &local_30, frame.at(0x90u));
         const Ptr<Vector4> tag_block = self + 0xC3Cu;
         tag_block->x = local_30.x;
         tag_block->w = local_30.w;
@@ -367,7 +367,7 @@ GT_FUNCTION(0x0888329Cu, func_0888329C, Void, (Game &game, Ptr<Object_088737EC> 
         self->f16E0 |= 0x4000u;
     }
     // Four wheels: indices +0xA and +0x12 of the record (two bytes further every wheel) are the wheel basis and its
-    // reference point; func_08BA5174 stores the basis at self + 0x1074 + 0x24i, the reference row stays on the frame.
+    // reference point; copy_vector3 stores the basis at self + 0x1074 + 0x24i, the reference row stays on the frame.
     const float degrees = std::bit_cast<float>(0x3C8EFA35u);
     for (u32 wheel = 0u; wheel < 4u; ++wheel) {
         const u32 basis = row_of(game, object, static_cast<u32>(s16_at(game, (fields + 0xAu))));
@@ -376,11 +376,11 @@ GT_FUNCTION(0x0888329Cu, func_0888329C, Void, (Game &game, Ptr<Object_088737EC> 
         fields += 2u;
         copy4(game, frame.at(0x40u), reference);
         put_float(game, frame.at(0x4Cu), reference->fC);
-        func_08BA5174(game, self + 0x1074u + 0x24u * wheel, frame.at(0x50u));
+        copy_vector3(game, self + 0x1074u + 0x24u * wheel, frame.at(0x50u));
         const float x = float_at(game, frame.at(0x40u));
         const float y = float_at(game, frame.at(0x44u));
         const float z = float_at(game, frame.at(0x48u));
-        const float angle = func_08B6728C(game, self->f16FC[wheel] +
+        const float angle = compute_float_remainder_checked(game, self->f16FC[wheel] +
                                            ((x + self->f170C[wheel]) * 0.5f) *
                                                self->f16F8, 360.0f);
         self->f16FC[wheel] = angle;
@@ -404,10 +404,10 @@ GT_FUNCTION(0x0888329Cu, func_0888329C, Void, (Game &game, Ptr<Object_088737EC> 
 // slot, the old element at `position` released and the later reference of the inserted value dropped again.
 // Without room: the capacity is 0x3FFFFFFF-reported (throw_length_error(0x08CA0A48)) first, otherwise 1 element for an empty
 // vector, twice the size when that did not overflow, the maximum when it did; the buffer comes from the block pool
-// (func_08BB6964, the allocate body the original inlines), the head [begin, position) is copied with counts taken, the new
-// element stored, the tail [position, end) copied behind it, the old range released (func_08BB24B0) and the old buffer given
+// (allocate_pool_block, the allocate body the original inlines), the head [begin, position) is copied with counts taken, the new
+// element stored, the tail [position, end) copied behind it, the old range released (release_range_2) and the old buffer given
 // back to the pool (set up on first use). v0 = the new end of storage, or the leftover the original's last step leaves.
-GT_FUNCTION(0x08BB43C8u, func_08BB43C8, Void, (Game &game, Ptr<Object_08BB43C8> vector, Ptr<Object_08BB24B0_1> position, Ptr<Object_08BB43C8_2> value)) {
+GT_FUNCTION(0x08BB43C8u, insert_counted_pointer, Void, (Game &game, Ptr<Object_08BB43C8> vector, Ptr<Object_08BB24B0_1> position, Ptr<Object_08BB43C8_2> value)) {
     GT_FRAME(0x50u);
     const u32 key_slot = frame.at(4u);
     const u32 bytes_slot = frame.at(0x10u);
@@ -424,15 +424,15 @@ GT_FUNCTION(0x08BB43C8u, func_08BB43C8, Void, (Game &game, Ptr<Object_08BB43C8> 
             bytes = doubled < size ? 0xFFFFFFFCu : doubled << 2u;
         }
         put(game, bytes_slot, bytes);
-        const Ptr<u32> fresh = func_08BB6964(game, bytes);
-        const Ptr<Object_08BB43C8_cursor> cursor = func_08BB2620(game, pointer_cast<Object_08BB2620>(vector->f0), position, fresh);
+        const Ptr<u32> fresh = allocate_pool_block(game, bytes);
+        const Ptr<Object_08BB43C8_cursor> cursor = copy_counted_pointers(game, pointer_cast<Object_08BB2620>(vector->f0), position, fresh);
         if (cursor != 0u) {
             const Ptr<Object_08BB43C8_item> item = value->f0;
             cursor->f0 = item;
             if (item != 0u) item->f10 += 1u;
         }
-        const Ptr<Object_08BB24B0_1> new_end = func_08BB2620(game, pointer_cast<Object_08BB2620>(position), end, address_of(cursor->f4));
-        func_08BB24B0(game, vector->f0, end);
+        const Ptr<Object_08BB24B0_1> new_end = copy_counted_pointers(game, pointer_cast<Object_08BB2620>(position), end, address_of(cursor->f4));
+        release_range_2(game, vector->f0, end);
         const Ptr<u32> old = vector->f0;
         if (old != 0u) {
             pool_setup(game);
@@ -497,7 +497,7 @@ GT_FUNCTION(0x08BB43C8u, func_08BB43C8, Void, (Game &game, Ptr<Object_08BB43C8> 
 // (the top moves into the element's place) and sifts down from 0; finally 0x08C178B0(first, middle, &compare) sorts the
 // heap. The count is (middle - first) / 0x2C through the compiler's inverse 0xBA2E8BA3 (low half only, as the asm's
 // `mult`/`mflo`). v0 = the last call's result, as the original leaves it.
-GT_FUNCTION(0x08C17E04u, func_08C17E04, Void, (Game &game, Ptr<Object_08A15800_1> first, Ptr<Object_08A15800_1> middle, Ptr<Object_08A15800_1> last, Ptr<Object_08A15534> compare)) {
+GT_FUNCTION(0x08C17E04u, partial_sort_entries, Void, (Game &game, Ptr<Object_08A15800_1> first, Ptr<Object_08A15800_1> middle, Ptr<Object_08A15800_1> last, Ptr<Object_08A15534> compare)) {
     GT_FRAME(0x250u);
     GT_LOCAL(Object_08A15534, local_64, 0x64u);
     GT_LOCAL(Object_08A15534, local_B0, 0xB0u);
@@ -513,24 +513,24 @@ GT_FUNCTION(0x08C17E04u, func_08C17E04, Void, (Game &game, Ptr<Object_08A15800_1
             const u32 parent = static_cast<u32>(top - step);
             copy_words(game, frame.at(0x38u), first + parent * 0x2Cu, 0x2Cu);
             copy_comparator(game, address_of(local_B0), frame.at(0x194u), frame.at(8u));
-            func_08C174D4(game, first, parent, static_cast<u32>(length), frame.at(0x38u), &local_B0);
+            sift_heap_entry(game, first, parent, static_cast<u32>(length), frame.at(0x38u), &local_B0);
             destroy_comparator(game, address_of(local_B0), frame.at(7u));
         }
     }
     destroy_comparator(game, frame.at(0x194u), frame.at(6u));
     for (Ptr<Object_08A15800_1> element = middle; element < last; ++element) {
-        if (func_08A15D54(game, compare, element, first) == 0u) continue;
+        if (compare_entries_by_mode(game, compare, element, first) == 0u) continue;
         // The element's old value is saved first: the top moves into its place, then the value sifts down from 0.
         copy_words(game, frame.at(0xCu), element, 0x2Cu);
         copy_comparator(game, frame.at(0x148u), compare, frame.at(5u));
         copy_words(game, element, first, 0x2Cu);
         copy_comparator(game, address_of(local_64), frame.at(0x148u), frame.at(4u));
-        func_08C174D4(game, first, 0u, static_cast<u32>(length), frame.at(0xCu), &local_64);
+        sift_heap_entry(game, first, 0u, static_cast<u32>(length), frame.at(0xCu), &local_64);
         destroy_comparator(game, address_of(local_64), frame.at(3u));
         destroy_comparator(game, frame.at(0x148u), frame.at(2u));
     }
     copy_comparator(game, address_of(local_FC), compare, frame.at(1u));
-    func_08C178B0(game, first, middle, &local_FC);
+    sort_heap_entries(game, first, middle, &local_FC);
     destroy_comparator(game, address_of(local_FC), frame.at(0u));
 }
 
@@ -547,9 +547,9 @@ GT_FUNCTION(0x08C17E04u, func_08C17E04, Void, (Game &game, Ptr<Object_08A15800_1
 // registration compares v0 only.
 GT_FUNCTION(0x08C518D4u, func_08C518D4, Word, (Game &game, Ptr<Object_08C51360> tree, Ptr<Object_08B5F174> hint, Ptr<Object_08C51360_3> value)) {
     GT_FRAME(0x40u);
-    const auto insert_at = [&](Ptr<Object_08B5F174> x, Ptr<Object_08B5F174> y) { return func_08C51360(game, tree, x, y, value); };
+    const auto insert_at = [&](Ptr<Object_08B5F174> x, Ptr<Object_08B5F174> y) { return insert_node_at_2(game, tree, x, y, value); };
     const auto insert_unique = [&] {
-        const u32 node = static_cast<u32>(func_08C515B4(game, tree, value));
+        const u32 node = static_cast<u32>(find_or_insert_string_key_2(game, tree, value));
         return node;
     };
     u32 result;
@@ -561,7 +561,7 @@ GT_FUNCTION(0x08C518D4u, func_08C518D4, Word, (Game &game, Ptr<Object_08C51360> 
         if (hint == tree->f4.f8.f0) {
             result = insert_at(hint, hint);
         } else {
-            const Ptr<Object_08B5F174> before = func_08B5F174(game, hint);
+            const Ptr<Object_08B5F174> before = get_previous_tree_node(game, hint);
             if (!key_less(game, before + 0x10u, value)) result = insert_unique();
             else if (before->fC.f0 != 0u) result = insert_at(hint, hint);
             else result = insert_at(0u, before);
@@ -570,7 +570,7 @@ GT_FUNCTION(0x08C518D4u, func_08C518D4, Word, (Game &game, Ptr<Object_08C51360> 
         if (hint == tree->f4.fC.f0) {
             result = insert_at(0u, hint);
         } else {
-            const Ptr<Object_08B5F174> after = func_08B5F100(game, pointer_cast<Object_08B5F100>(hint));
+            const Ptr<Object_08B5F174> after = tree_increment(game, pointer_cast<Object_08B5F100>(hint));
             if (!key_less(game, value, after + 0x10u)) result = insert_unique();
             else if (hint->fC.f0 != 0u) result = insert_at(after, after);
             else result = insert_at(0u, hint);

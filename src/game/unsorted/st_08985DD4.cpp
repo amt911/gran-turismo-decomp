@@ -21,7 +21,7 @@ using namespace structured;
 
 // Tail call 0x089EC820 with the caller's second argument moved to a2 and a1 = 0x08CA38E0 (a0 is kept).
 GT_FUNCTION(0x08985DD4u, func_08985DD4, Word, (Game &game, Ptr<Object_08985DD4> first, u32 second, u32, u32, u32, u32, u32, u32)) {
-    return func_089EC820(game, first, text_08CA38E0, second);
+    return print_indented(game, first, text_08CA38E0, second);
 }
 
 // Tail call 0x089890C8 with (1, 0xFFFF).
@@ -48,12 +48,12 @@ GT_FUNCTION(0x089905C0u, mTextBoxFace_fill_class, Word, (Game &game)) {
 // pointers to 0x08D74FD0 + 0xC at +0x228, then sets bit 0x40000 in the flags at +0xE0 (v1 = flags, v0 = 1).
 GT_FUNCTION(0x08990FFCu, mTextBoxFace_construct, Void, (Game &game, Ptr<mTextBoxFace> self)) {
     GT_FRAME(0x10u);
-    func_08994FD4(game, pointer_cast<mScrollRange>(self));
+    mScrollRange_construct(game, pointer_cast<mScrollRange>(self));
     self->f0 = methods_08CCC840;
     self->f38.f0 = pointer_cast<Object_0897D5D0_0>(methods_08CCCA9C);
     func_08A399C0(game, address_of(self->f12C), &g_08CF6ED8);
     const Ptr<Object_0897D5D0> sub = self + 0x130u;
-    func_08984824(game, sub);
+    Class_08CCE158_construct_2(game, sub);
     self->f220.f0 = 0u;
     self->f224.f0 = 0u;
     for (u32 index = 0u; index != 0x80u; ++index) put(game, self + 0x228u + index * 4u, &g_08D74FDC);

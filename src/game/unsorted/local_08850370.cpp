@@ -38,7 +38,7 @@ void copy_quads(Game &game, u32 to, u32 from, u32 size) {
 }
 // Registers `block` under the name at `name_address`, gives the handle to *output and returns the new count of registrations.
 u32 register_block(Game &game, u32 output, u32 handle, u32 name_address, u32 block) {
-    func_08A52AB8(game, handle, word(game, name_address), block, 0xFFFFFFFFu, 0x0884F734u, 0u);
+    make_record_object(game, handle, word(game, name_address), block, 0xFFFFFFFFu, 0x0884F734u, 0u);
     if (output != handle) gt_core_holder_reset(game, output, word(game, handle));
     gt_core_holder_destroy(game, handle);
     const u32 count = g_08CE2CEC + 1u;
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08850370u, adhoc_init_04B808_getSettingInfoGear, Word, (Game &game
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_088A5D0C> converted = resolve_holder(game, address_of(local_4), source);
     const u32 data = func_088A5D0C(game, converted);
-    const Ptr<u8> block = func_08B2B5E0(game, 0x70u);
+    const Ptr<u8> block = allocate_with_retry(game, 0x70u);
     copy_quads(game, block, data + 0x290u, 0x70u);
     return register_block(game, output, address_of(local_0), table_08CE2CF4, block);
 }

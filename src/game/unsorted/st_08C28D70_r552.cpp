@@ -16,7 +16,7 @@ using namespace structured;
 // Gcd-cycle rotate of the 4-byte reference-counted elements in [first, last) about middle; first == middle returns with
 // v0 untouched, last == middle returns last - first. Swaps go through 0x08A5BAD8, the temporary is copied by
 // 0x08A76ABC and destroyed by 0x08A5B9EC.
-GT_FUNCTION(0x08C2E514u, func_08C2E514, Void, (Game &game, Ptr<u32> first, Ptr<u32> middle, u32 last)) {
+GT_FUNCTION(0x08C2E514u, rotate_holder_range, Void, (Game &game, Ptr<u32> first, Ptr<u32> middle, u32 last)) {
     if (first == middle) return;
     if (last == middle) {
         return;
@@ -28,10 +28,10 @@ GT_FUNCTION(0x08C2E514u, func_08C2E514, Void, (Game &game, Ptr<u32> first, Ptr<u
     put(game, frame.at(0x1Cu), static_cast<u32>(left_count));
     put(game, frame.at(0x18u), static_cast<u32>(right_count));
     if (left_count == right_count) {
-        func_08C2E14C(game, first, middle, middle);
+        swap_holder_ranges(game, first, middle, middle);
         return;
     }
-    const s32 divisor = static_cast<s32>(func_08BF8BD4(game, static_cast<u32>(total), static_cast<u32>(left_count)));
+    const s32 divisor = static_cast<s32>(compute_gcd(game, static_cast<u32>(total), static_cast<u32>(left_count)));
     if (divisor <= 0) return;
     const u32 left_bytes = static_cast<u32>(left_count) * 4u;
     const u32 right_bytes = static_cast<u32>(right_count) * 4u;

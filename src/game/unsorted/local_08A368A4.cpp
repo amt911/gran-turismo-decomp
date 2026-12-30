@@ -108,7 +108,7 @@ GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner
         mSound_holder_from_2(game, sp + 4u, owner);
         const Ptr<Object_08A3523C> stream = word(game, sp + 4u);
         if (stream == 0u) gt_core_null_object_check(game);
-        func_08A3523C(game, stream, word(game, sp + 0x10u), word(game, sp + 0x14u), value_of_third, byte_of_fourth, scale);
+        start_music_stream_with_params(game, stream, word(game, sp + 0x10u), word(game, sp + 0x14u), value_of_third, byte_of_fourth, scale);
         gt_core_holder_destroy(game, sp + 4u);
         release_reference(game, word(game, sp + 0x14u), sp + 1u);
     }
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner
 // into the buffer at +0x270, over which four CRC-like chains run (32-bit state, table[byte ^ state >> 24]
 // ^ state << 8, tables at 0x08CB616C / 0x08CB6170 / 0x08CB6174 / 0x08CB6178). When the four words at the
 // record match, the index's bit is set in the second table at +0x26C. v0 = whether the bit is set there.
-GT_FUNCTION(0x08B12D50u, func_08B12D50, Word, (Game &game, Ptr<Object_08B0CE24> state, u32 index)) {
+GT_FUNCTION(0x08B12D50u, verify_block_checksum, Word, (Game &game, Ptr<Object_08B0CE24> state, u32 index)) {
     GT_FRAME(0x40u);
 
     gt_libc_page_heap_heap_lock(game, state + 0x1E0u);  // lock
@@ -140,26 +140,26 @@ GT_FUNCTION(0x08B12D50u, func_08B12D50, Word, (Game &game, Ptr<Object_08B0CE24> 
             if (slot != word(game, state + 0x238u)) {
                 put(game, state + 0x238u, slot);
                 gt_libc_page_heap_heap_lock(game, state + 0x1B8u);  // lock
-                func_08B11F30(game, state, word(game, state + 0x234u) + (slot << 11), word(game, state + 0x23Cu), 0x800u);
+                seek_and_read_file(game, state, word(game, state + 0x234u) + (slot << 11), word(game, state + 0x23Cu), 0x800u);
                 gt_libc_page_heap_heap_unlock(game, state + 0x1B8u);
             }
             const Ptr<Object_08B12D50_record> record = word(game, state + 0x23Cu) + (shifted & 0x7FFu);
-            const u32 handle = func_08B11F8C(game, state, address_of(state->f12C), index << 16);
+            const u32 handle = open_file_at_offset(game, state, address_of(state->f12C), index << 16);
             const u32 buffer = word(game, state + 0x270u);
             bool matched = true;
             if (static_cast<s32>(handle) < 0) {
                 matched = false;
-                func_08B11E3C(game, state);
+                clear_two_buffers(game, state);
             } else {
                 u32 third = 0u;
                 u32 second = 0u;
                 u32 first = 0u;
                 u32 fourth = 0u;
                 for (u32 round = 0x20u; round != 0u; --round) {
-                    if (func_08B33D3C(game, handle, buffer, 0x800u) != 0x800u) {
+                    if (read_file_3(game, handle, buffer, 0x800u) != 0x800u) {
                         matched = false;
-                        func_08B33A24(game, handle);
-                        func_08B11E3C(game, state);
+                        close_handle_with_retry(game, handle);
+                        clear_two_buffers(game, state);
                         break;
                     }
                     const u32 source = word(game, state + 0x270u);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08B12D50u, func_08B12D50, Word, (Game &game, Ptr<Object_08B0CE24> 
                     fourth = crc_chain(game, source, fourth, g_08CB6178);
                 }
                 if (matched) {
-                    func_08B33A24(game, handle);
+                    close_handle_with_retry(game, handle);
                     matched = record->f0 == third && record->f4 == second &&
                               record->f8 == first && record->fC == fourth;
                     if (matched) {

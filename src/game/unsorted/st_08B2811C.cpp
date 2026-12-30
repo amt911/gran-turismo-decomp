@@ -61,7 +61,7 @@ using namespace structured;
 using namespace st_08B2811C;
 
 // Class (0 to 0x12) of the unsigned 64-bit number a1:a0, found by comparing it with tables of thresholds.
-GT_FUNCTION(0x08B29070u, func_08B29070, Word, (Game &game, u32 lo, u32 hi)) {
+GT_FUNCTION(0x08B29070u, get_decimal_magnitude, Word, (Game &game, u32 lo, u32 hi)) {
     u32 result;
     if (hi == 0u) {
         const Ptr<Object_08B29070_table> table = &g_08C93A00;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08B29070u, func_08B29070, Word, (Game &game, u32 lo, u32 hi)) {
 }
 
 // CRC a0 updated over the length bytes at label, most significant byte first (table at 0x08CD9E88).
-GT_FUNCTION(0x08B29E00u, func_08B29E00, Word, (Game &game, u32 crc, Ptr<u8> label, u32 length)) {
+GT_FUNCTION(0x08B29E00u, update_crc_msb_first, Word, (Game &game, u32 crc, Ptr<u8> label, u32 length)) {
     const u32 end = label + length;
     for (u32 cursor = label; cursor != end; ++cursor) {
         crc = word(game, data_08CD9E88 + (u32(*Ptr<u8>{cursor}) ^ (crc >> 24)) * 4u) ^ (crc << 8);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08B2B06Cu, func_08B2B06C, Word, (Game &game, Ptr<u32>, u32 align, 
 }
 
 // Sets the vtable of object a0 and pushes its link at +4 onto the list headed at 0x08D773F4.
-GT_FUNCTION(0x08B2B3F8u, func_08B2B3F8, Void, (Game &game, Ptr<Object_08B2B080> object)) {
+GT_FUNCTION(0x08B2B3F8u, Class_08CDA6C0_construct_2, Void, (Game &game, Ptr<Object_08B2B080> object)) {
     object->f0 = methods_08CDA6C0;
     const Ptr<Object_08B2B3F8_link> link = address_of(object->f4);
     const u32 head = g_08D773F4;
@@ -115,16 +115,16 @@ GT_FUNCTION(0x08B2B3F8u, func_08B2B3F8, Void, (Game &game, Ptr<Object_08B2B080> 
 
 // Calls 0x08B2B434(1, 0xFFFF).
 GT_FUNCTION(0x08B2B478u, func_08B2B478, Void, (Game &game)) {
-    func_08B2B434(game, 1u, 0xFFFFu);
+    init_or_destroy_static_lock_2(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08B2B434(0, 0xFFFF).
 GT_FUNCTION(0x08B2B484u, func_08B2B484, Void, (Game &game)) {
-    func_08B2B434(game, 0u, 0xFFFFu);
+    init_or_destroy_static_lock_2(game, 0u, 0xFFFFu);
 }
 
 // Pops the head of the free list of pool a0 (head +0x10, used count +0x14, free count +0x18) and returns it.
-GT_FUNCTION(0x08B2B7D8u, func_08B2B7D8, Word, (Game &game, Ptr<Object_08AD6334> list)) {
+GT_FUNCTION(0x08B2B7D8u, pop_free_node, Word, (Game &game, Ptr<Object_08AD6334> list)) {
     const Ptr<Object_08B2B800_1> head = list->f10;
     const u32 free_count = list->f18;
     const u32 used_count = list->f14;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08B2B7D8u, func_08B2B7D8, Word, (Game &game, Ptr<Object_08AD6334> 
 
 // Clears the byte map a1 of pool a0 (+0x14 plus +0x18 entries), then sets the byte of each node in the list at +0x10,
 // at the index the pool's virtual +0x10 gives for the node.
-GT_FUNCTION(0x08B2B828u, func_08B2B828, Void, (Game &game, Ptr<Object_08B2B828> pool, u32 map)) {
+GT_FUNCTION(0x08B2B828u, mark_free_slots, Void, (Game &game, Ptr<Object_08B2B828> pool, u32 map)) {
     GT_FRAME(0x20u);
     const u32 total = pool->f18 + pool->f14;
     if (total != 0u) {
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08B2B828u, func_08B2B828, Void, (Game &game, Ptr<Object_08B2B828> 
 
 // If the block that follows header a1 (at a1 + 4 + size, size = word(a1) without its low two bits) is following_block, a1 takes it
 // in: the size grows and word +4 is taken from it. Returns a1 then, else 0.
-GT_FUNCTION(0x08B2BEE0u, func_08B2BEE0, Word, (Game &game, Ptr<Object_08B2B918>, Ptr<Object_08B2BEE0_1> block, Ptr<Object_08B2BEE0_1> following_block)) {
+GT_FUNCTION(0x08B2BEE0u, merge_adjacent_block, Word, (Game &game, Ptr<Object_08B2B918>, Ptr<Object_08B2BEE0_1> block, Ptr<Object_08B2BEE0_1> following_block)) {
     const u32 size = block->f0;
     const Ptr<Object_08B2BEE0_next> next = block + 4u + (size & ~3u);
     if (next != following_block) {
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08B2BEE0u, func_08B2BEE0, Word, (Game &game, Ptr<Object_08B2B918>,
 
 // Inserts free block a1 into the address-ordered list of heap a0 (head +0x38, next at +4), then merges it with its
 // neighbours through 0x08B2BEE0.
-GT_FUNCTION(0x08B2BF20u, func_08B2BF20, Void, (Game &game, Ptr<Object_08B2B918> heap, Ptr<Object_08B2BEE0_1> block)) {
+GT_FUNCTION(0x08B2BF20u, insert_free_block, Void, (Game &game, Ptr<Object_08B2B918> heap, Ptr<Object_08B2BEE0_1> block)) {
     u32 following;
     u32 merged;
     {
@@ -194,16 +194,16 @@ GT_FUNCTION(0x08B2BF20u, func_08B2BF20, Void, (Game &game, Ptr<Object_08B2B918> 
             merged = block;
         } else {
             previous->f4 = block;
-            merged = func_08B2BEE0(game, heap, previous, block);
+            merged = merge_adjacent_block(game, heap, previous, block);
         }
         if (merged == 0u) return;
     }
-    func_08B2BEE0(game, heap, merged, following);
+    merge_adjacent_block(game, heap, merged, following);
 }
 
 // Allocates a1 bytes (rounded up to 4, plus 0xC of header) from heap a0 under its lock. Returns the address placed,
 // or 0 when there is no room; +0x34 is the count of free bytes.
-GT_FUNCTION(0x08B2BFDCu, func_08B2BFDC, Word, (Game &game, Ptr<Object_08B2B918> heap, u32 request)) {
+GT_FUNCTION(0x08B2BFDCu, allocate_block_with_id, Word, (Game &game, Ptr<Object_08B2B918> heap, u32 request)) {
     GT_FRAME(0x20u);
     u32 result = 0u;
     const u32 rounded = (request + 3u) & ~3u;
@@ -213,24 +213,24 @@ GT_FUNCTION(0x08B2BFDCu, func_08B2BFDC, Word, (Game &game, Ptr<Object_08B2B918> 
     if (free_bytes >= need) {
         heap->f0.f28.fC = free_bytes - need;
         if (signed_of(func_08B2BA24(game, heap)) < 8) {
-            func_08B2BC5C(game, heap);
+            rebuild_free_list_if_set(game, heap);
             if (signed_of(func_08B2BA24(game, heap)) < 8) {
                 heap->f0.f28.fC = need + heap->f0.f28.fC;
                 gt_libc_page_heap_heap_unlock(game, heap);
                 return 0u;
             }
         }
-        Ptr<Object_08B2BA34_1> entry = func_08B2BA7C(game, heap);
+        Ptr<Object_08B2BA34_1> entry = insert_entry_with_new_id(game, heap);
         result = entry->f0;
-        Ptr<Object_08B2BEE0_1> placed = func_08B2BE68(game, heap, rounded);
+        Ptr<Object_08B2BEE0_1> placed = allocate_block_3(game, heap, rounded);
         if (placed == 0u) {
-            func_08B2BC5C(game, heap);
+            rebuild_free_list_if_set(game, heap);
             const Ptr<Object_08B2B9BC_entries> table = heap->f0.f28.f1C;
             const u32 index = func_08B2B9BC(game, heap, result);
             entry = address_of(table->f0[index]);
-            placed = func_08B2BE68(game, heap, rounded);
+            placed = allocate_block_3(game, heap, rounded);
             if (placed == 0u) {
-                func_08B2BA34(game, heap, entry);
+                remove_entry(game, heap, entry);
                 heap->f0.f28.fC = need + heap->f0.f28.fC;
                 gt_libc_page_heap_heap_unlock(game, heap);
                 return 0u;

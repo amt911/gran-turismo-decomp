@@ -31,11 +31,11 @@ float add_single_first(float a, float b) {
 // three floats at +0xC..+0x14 are summed onto the float at +0x98 and stored there; the walk stops when the float
 // at +0x90 is below the sum. v0 ends as the last virtual's object pointer, or count - 1 when the walk reached the
 // count, or the count itself when it was not above zero.
-GT_FUNCTION(0x089D9A84u, func_089D9A84, Word, (Game &game, Ptr<Object_089D83F4> self)) {
+GT_FUNCTION(0x089D9A84u, find_part_at_position, Word, (Game &game, Ptr<Object_089D83F4> self)) {
     Ptr<Object_089DA370_1> result = 0u;
     GT_FRAME(0x30u);
     self->f94 = 0.0f;
-    const float start = func_089D83F4(game, self);
+    const float start = mInterpolator_get_start_delay(game, self);
     self->f98 = start;
     const Ptr<Object_089DA370_1> count = call_pointer(game, self->f0->f1C8, {self}).v0;
     self->fA4 = 0u;

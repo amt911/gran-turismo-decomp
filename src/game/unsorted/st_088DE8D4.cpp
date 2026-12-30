@@ -49,16 +49,16 @@ using namespace st_088DE8D4;
 
 // Updates record `index` (760 bytes each, table at object+0xC0) of the object unless its state at +4 is 3.
 // Returns 0 when it is 3 or 0x088DE24C answers 0, else 1.
-GT_FUNCTION(0x088DE8D4u, func_088DE8D4, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index)) {
+GT_FUNCTION(0x088DE8D4u, withdraw_entry, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088E7E94> record = address_of(object->fC0->f0[index]);
     if (record->f4 == 3u) {
         return 0u;
     }
-    if (func_088DE24C(game, object, 0u, 0u) == 0u) {
+    if (acquire_lock_and_set_object(game, object, 0u, 0u) == 0u) {
         return 0u;
     }
-    func_088DB3CC(game, object, index);
+    release_slot_entry(game, object, index);
     const Ptr<Object_088DE24C_2> field_640 = object->f5E8.f28.f2C.f4;
     if (field_640 != 0u && record->f1C == 0u) func_088E46BC(game, field_640, index);
     if (record->f2B4 != 0u) {
@@ -72,13 +72,13 @@ GT_FUNCTION(0x088DE8D4u, func_088DE8D4, Word, (Game &game, Ptr<Object_08865F04_2
     }
     func_088D9BBC(game, object, 0u, 0u);
     const Ptr<Object_08865F04_2> field_14C = word(game, object + 0x14Cu);
-    if (field_14C != 0u) func_088F8A20(game, field_14C, index);
+    if (field_14C != 0u) mask_slot(game, field_14C, index);
     return 1u;
 }
 
 // Walks the object's entries (0x2F8 bytes, table at +0xC0) if the list at +0x65C has room for 0x088DAA8C's count.
 // Returns 1 when 0x088E884C accepted at least one entry, else 0.
-GT_FUNCTION(0x088DF220u, func_088DF220, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
+GT_FUNCTION(0x088DF220u, query_idle_entries, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08B9A958> list = object + 0x65Cu;
     const u32 list_end = list->f4;
@@ -92,12 +92,12 @@ GT_FUNCTION(0x088DF220u, func_088DF220, Void, (Game &game, Ptr<Object_08865F04_2
     for (s32 index = 0; index < signed_of(func_088D9F80(game, object)); ++index, offset += 0x2F8u) {
         const Ptr<Object_088E7E94> entry = object->fC0 + offset;
         if (entry->f11 != 0u) {
-            func_088E8108(game, entry);
+            start_pending_busy_state(game, entry);
         } else if (entry->f10 == 0u) {
             const u32 key = func_088E7F14(game, entry);
             if (key != 0xFFFFFFFFu) {
                 const Ptr<Object_088E884C_1> slot = list->f0 + key * 16u;
-                if (func_088E884C(game, entry, slot, key, list + 0xCu) != 0u) found = 1u;
+                if (query_object_and_keep_result(game, entry, slot, key, list + 0xCu) != 0u) found = 1u;
             }
         }
     }
@@ -105,7 +105,7 @@ GT_FUNCTION(0x088DF220u, func_088DF220, Void, (Game &game, Ptr<Object_08865F04_2
 
 // Copies to `out` (a2) the four words that record `index` (a1) of object a0 answers through its child's virtual
 // getter (+0x40 when the flag flag_word is set, else +0x38). Returns 1, or 0 when the index or the child is missing.
-GT_FUNCTION(0x088E060Cu, func_088E060C, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index, u32 out, u32 flag_word)) {
+GT_FUNCTION(0x088E060Cu, copy_entry_object_quad, Word, (Game &game, Ptr<Object_08865F04_2> object, u32 index, u32 out, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     if (signed_of(index) < 0 || !(signed_of(index) < signed_of(func_088D9F80(game, object)))) {
@@ -122,7 +122,7 @@ GT_FUNCTION(0x088E060Cu, func_088E060C, Word, (Game &game, Ptr<Object_08865F04_2
 
 // When object+0x5D0 and +0x5D4 are set, visits the records of the list 0x088FE398 gives for object+0x14 and hands
 // every 0x30-byte entry of each record with a non-negative state to 0x088E0984.
-GT_FUNCTION(0x088E0A58u, func_088E0A58, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
+GT_FUNCTION(0x088E0A58u, add_items_from_list_records, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
     GT_FRAME(0x20u);
     if (object->f5D0 == 0u || object->f5D4 == 0u) {
         return;
@@ -136,12 +136,12 @@ GT_FUNCTION(0x088E0A58u, func_088E0A58, Void, (Game &game, Ptr<Object_08865F04_2
     s32 index = 0;
     do {
         const Ptr<Object_088E0A58_record> record = list->f14 + static_cast<u32>(index) * 0x20u;
-        const u32 state = func_088FE620(game, word(game, object + 0x14u), record->f4);
+        const u32 state = get_element_index_by_key(game, word(game, object + 0x14u), record->f4);
         if (signed_of(state) >= 0) {
             u32 offset = 0u;
             for (s32 item = 0; item < record->f8; ++item, offset += 0x30u) {
                 const Ptr<Vector3> entry = record->fC + offset;
-                func_088E0984(game, object, state, entry, entry + 0x10u, 0u, 0u);
+                add_item_for_key(game, object, state, entry, entry + 0x10u, 0u, 0u);
             }
         }
         ++index;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x088E0A58u, func_088E0A58, Void, (Game &game, Ptr<Object_08865F04_2
 
 // If the owner's list (+0x65C..+0x660) has room, stamps each pending entry (+0x77C, 0x38 bytes) with the time and,
 // when 0x088E8348 accepts its state (+0xC0, 0x2F8 bytes), queues task 0x088DCFD0 for it on +0x718 and marks it done.
-GT_FUNCTION(0x088E1404u, func_088E1404, Void, (Game &game, Ptr<Object_08865F04_2> owner)) {
+GT_FUNCTION(0x088E1404u, queue_pending_entry_tasks, Void, (Game &game, Ptr<Object_08865F04_2> owner)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08B1A338_2, local_8, 8u);
     const u32 list_end = word(game, owner + 0x660u);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x088E1404u, func_088E1404, Void, (Game &game, Ptr<Object_08865F04_2
         }
         local_8.f0 = 0x088DCFD0u;
         local_8.f4 = entry;
-        func_08B1A338(game, frame.at(0u), address_of(owner->f718.f0), &local_8);
+        enqueue_shared_value_with_pair(game, frame.at(0u), address_of(owner->f718.f0), &local_8);
         release_block(game, word(game, frame.at(4u)));
         entry->f2C = 1u;
     }
@@ -190,7 +190,7 @@ GT_FUNCTION(0x088E1404u, func_088E1404, Void, (Game &game, Ptr<Object_08865F04_2
 
 // Builds up to two objects for the kinds 0x08B092F0 and 0x08B09308 answer (the second stands in when the first is 0)
 // and returns the 8-byte wrapper 0x088E4114 makes of them, or 0 without a first object.
-GT_FUNCTION(0x088E3FB8u, func_088E3FB8, Word, (Game &game)) {
+GT_FUNCTION(0x088E3FB8u, create_object_pair_wrapper, Word, (Game &game)) {
     GT_FRAME(0x20u);
     u32 primary_kind = func_08B092F0(game);
     u32 secondary_kind = func_08B09308(game);
@@ -213,7 +213,7 @@ GT_FUNCTION(0x088E3FB8u, func_088E3FB8, Word, (Game &game)) {
 }
 
 // Under the lock at (*a0)+0x1C8, zeroes the 64-bit value at (*a0) + 0x488 + index * 8 (index = a1).
-GT_FUNCTION(0x088E4804u, func_088E4804, Void, (Game &game, Ptr<Object_088DE24C_2> handle, u32 index)) {
+GT_FUNCTION(0x088E4804u, clear_locked_wide_entry, Void, (Game &game, Ptr<Object_088DE24C_2> handle, u32 index)) {
     u32 lock;
     {
         GT_FRAME(0x10u);
@@ -228,13 +228,13 @@ GT_FUNCTION(0x088E4804u, func_088E4804, Void, (Game &game, Ptr<Object_088DE24C_2
 
 // Passes its arguments to 0x088E511C; on a non-zero answer, tail calls virtual +0x7C of *a0 with them
 // reordered: (*a0, a1, t0, t1, 1, a2).
-GT_FUNCTION(0x088E5234u, func_088E5234, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 second, u32 third, u32, u32 fourth, u32 fifth)) {
+GT_FUNCTION(0x088E5234u, forward_if_match_confirmed, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 second, u32 third, u32, u32 fourth, u32 fifth)) {
     u32 object;
     u32 table;
     u32 method;
     {
         GT_FRAME(0x20u);
-        if (func_088E511C(game, pointer_cast<u32>(self)) == 0u) return;
+        if (is_match_id_confirmed_2(game, pointer_cast<u32>(self)) == 0u) return;
         object = self->f0;
         table = Ptr<Object_088EB410>(object)->f0;
         method = Ptr<Object_088E444C_table>(table)->f7C;
@@ -244,7 +244,7 @@ GT_FUNCTION(0x088E5234u, func_088E5234, Void, (Game &game, Ptr<Object_088DE24C_2
 
 // Unless (*a0)+0xA4 is already set, stores there what virtual +0x18 of the factory a1 returns, sets that new member up
 // (virtuals +8, +0x14, +0x18), clears (*a0)+0x50C and +0x508 and tail calls its virtual +0x28.
-GT_FUNCTION(0x088E537Cu, func_088E537C, Void, (Game &game, Ptr<Object_088E4114> self, u32 factory)) {
+GT_FUNCTION(0x088E537Cu, create_and_setup_member, Void, (Game &game, Ptr<Object_088E4114> self, u32 factory)) {
     u32 last;
     u32 table;
     u32 method;
@@ -272,7 +272,7 @@ GT_FUNCTION(0x088E537Cu, func_088E537C, Void, (Game &game, Ptr<Object_088E4114> 
 
 // Shuts down the children at a0+4 and a0+0 that are active (byte +0x521): waits while their word +0x508 is 1,
 // releases what they hold and clears the flag. Ends with 0x08B09918(0x08B0979C()).
-GT_FUNCTION(0x088E57CCu, func_088E57CC, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x088E57CCu, shut_down_active_children, Void, (Game &game, Ptr<u32> self)) {
     u32 last;
     {
         GT_FRAME(0x20u);
@@ -289,13 +289,13 @@ GT_FUNCTION(0x088E57CCu, func_088E57CC, Void, (Game &game, Ptr<u32> self)) {
             call_virtual(game, child, 0xCu, {child});
             const u32 converted = func_088EEEB0(game, child->f118);
             func_088ECB14(game, child, converted);
-            func_088ED6F4(game, child, 0u);
+            set_child_value(game, child, 0u);
             const Ptr<Object_08B089DC> resource = child->f28[3u].f8;
             child->f530 = 0u;
             child->f525 = 0u;
-            func_08B08D54(game, resource);
-            func_08B08D84(game, child->f28[3u].f8, 0u);
-            func_08B09040(game, child->f28[3u].f8, 0u);
+            clear_state_if_two(game, resource);
+            set_byte_under_lock(game, child->f28[3u].f8, 0u);
+            set_use_lan(game, child->f28[3u].f8, 0u);
             child->f521 = 0u;
         }
         last = func_08B0979C(game);
@@ -305,7 +305,7 @@ GT_FUNCTION(0x088E57CCu, func_088E57CC, Void, (Game &game, Ptr<u32> self)) {
 
 // Unless (*a0)+0x534 is 1 or the two records from virtual +0x50 disagree, fills the record 0x088ED374 gives with
 // {a1, a2} and, if a3 is not null, its five words. Returns 1 when a record was filled, else 0.
-GT_FUNCTION(0x088E5E60u, func_088E5E60, Word, (Game &game, Ptr<Object_088DE24C_2> self, Ptr<u8> first, u32 second, Ptr<Object_088DEA1C_3> extra)) {
+GT_FUNCTION(0x088E5E60u, queue_data_record, Word, (Game &game, Ptr<Object_088DE24C_2> self, Ptr<u8> first, u32 second, Ptr<Object_088DEA1C_3> extra)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088EB410> head = self->f0;
     if (head->f534 == 1u) {
@@ -330,7 +330,7 @@ GT_FUNCTION(0x088E5E60u, func_088E5E60, Word, (Game &game, Ptr<Object_088DE24C_2
     gt_libc_page_heap_heap_lock(game, self->f0 + 0xC4u);
     const Ptr<Object_088E43D0_helper> partner = self->f4;
     if (partner != 0u) gt_libc_page_heap_heap_lock(game, partner + 0xC4u);
-    const Ptr<Object_088E5E60_record> record = func_088ED374(game, self->f0, 1u);
+    const Ptr<Object_088E5E60_record> record = reserve_ring_element(game, self->f0, 1u);
     if (record != 0u) {
         record->f0 = first;
         record->f4 = second;
@@ -359,7 +359,7 @@ GT_FUNCTION(0x088E5E60u, func_088E5E60, Word, (Game &game, Ptr<Object_088DE24C_2
 
 // When a1 is not null: virtual +0x3C on *a0 (and on a0+4 if set), then under their locks writes {0, signed byte *a1,
 // flag 0} into the record 0x088ED374 gives.
-GT_FUNCTION(0x088E5FE4u, func_088E5FE4, Void, (Game &game, Ptr<Object_088DE24C_2> self, Ptr<s8> source)) {
+GT_FUNCTION(0x088E5FE4u, queue_byte_record, Void, (Game &game, Ptr<Object_088DE24C_2> self, Ptr<s8> source)) {
     u32 lock;
     {
         GT_FRAME(0x10u);
@@ -371,7 +371,7 @@ GT_FUNCTION(0x088E5FE4u, func_088E5FE4, Void, (Game &game, Ptr<Object_088DE24C_2
         gt_libc_page_heap_heap_lock(game, self->f0 + 0xC4u);
         const Ptr<Object_088E43D0_helper> partner_to_lock = self->f4;
         if (partner_to_lock != 0u) gt_libc_page_heap_heap_lock(game, partner_to_lock + 0xC4u);
-        const Ptr<Object_088E5FE4_record> record = func_088ED374(game, self->f0, 0u);
+        const Ptr<Object_088E5FE4_record> record = reserve_ring_element(game, self->f0, 0u);
         record->f0 = 0u;
         const s32 value = *source;
         record->f8 = 0u;

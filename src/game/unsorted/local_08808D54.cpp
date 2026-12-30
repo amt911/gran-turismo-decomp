@@ -36,14 +36,14 @@ GT_FUNCTION(0x08808D54u, hMapArray_register_members, Word, (Game &game, Ptr<Obje
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, result);
-    func_08B878E8(game, object, text_08C980CC, 0x08808BC8u, 0x08808BC8u);
-    return func_08B878E8(game, object, text_08C980D0, 0x08808C48u, 0x08808C48u);
+    register_attribute(game, object, text_08C980CC, 0x08808BC8u, 0x08808BC8u);
+    return register_attribute(game, object, text_08C980D0, 0x08808C48u, 0x08808C48u);
 }
 
 // Copies the 4-float vector at source to self, then applies the transform chosen by mode to self with the vector at `vector`:
 // mode 0 calls 0x08B4C030 (z), 0x08B4BF18 (y) and ends in 0x08B4BE00 (x); modes 1..5 end in one function taking (x, y, z).
 // Other modes only copy.
-GT_FUNCTION(0x08AF56D8u, func_08AF56D8, Void, (Game &game, Ptr<Vector4> self, Ptr<Vector4> source, Ptr<Vector3> vector, u32 mode)) {
+GT_FUNCTION(0x08AF56D8u, rotate_vector_by_order, Void, (Game &game, Ptr<Vector4> self, Ptr<Vector4> source, Ptr<Vector3> vector, u32 mode)) {
     GT_FRAME(0x10u);
     const float x = source->x;
     const float y = source->y;
@@ -55,11 +55,11 @@ GT_FUNCTION(0x08AF56D8u, func_08AF56D8, Void, (Game &game, Ptr<Vector4> self, Pt
     self->w = w;
     if (mode >= 6u) return;
     if (mode == 0u) {
-        func_08B4C030(game, self, vector->z);
-        func_08B4BF18(game, self, vector->y);
+        rotate_about_z_3(game, self, vector->z);
+        rotate_about_y_3(game, self, vector->y);
         const float last = vector->x;
         frame.close();
-        return func_08B4BE00(game, self, last);
+        return rotate_about_x_3(game, self, last);
     }
     const float along_x = vector->x;
     const float along_y = vector->y;

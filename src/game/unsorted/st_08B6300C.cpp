@@ -18,7 +18,7 @@ using namespace structured;
 
 // __pbase_type_info::__do_catch-like: a0 = this type, a1 = the thrown type, a2 = the thrown object pointer (in/out). Dereferences the
 // pointer when the thrown type answers slot 8, asks this type through slot 0x10, and on success stores the adjusted pointer; returns 1 or 0.
-GT_FUNCTION(0x08B639D8u, func_08B639D8, Word, (Game &game, u32 self, u32 thrown_type, Ptr<Object_08B639D8_2> object_slot)) {
+GT_FUNCTION(0x08B639D8u, can_catch_thrown_object, Word, (Game &game, u32 self, u32 thrown_type, Ptr<Object_08B639D8_2> object_slot)) {
     GT_FRAME(0x20u);
     const u32 local = frame.at(0u);
     const u32 value = object_slot->f0;
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08B639D8u, func_08B639D8, Word, (Game &game, u32 self, u32 thrown_
 
 // One-time initialisation guarded by the byte at 0x08D721C4 (+1 counts the threads that entered): the first one runs 0x08B641D0, the others
 // wait for the flag. Then tail-calls platform::lock_mutex(handle at 0x08D721B8, 1, 0). No arguments.
-GT_FUNCTION(0x08B64260u, func_08B64260, Word, (Game &game)) {
+GT_FUNCTION(0x08B64260u, lock_guard_mutex, Word, (Game &game)) {
     constexpr Ptr<Object_08B64260_flag> flag = &g_08D721C4;
     {
         GT_FRAME(0x10u);
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B64260u, func_08B64260, Word, (Game &game)) {
             flag->f1 = static_cast<u32>(entered);
             platform::cpu_resume_intr(game, caller);
             if (entered == 1) {
-                func_08B641D0(game);
+                create_listed_mutex(game);
                 flag->f0 = static_cast<u32>(entered);
             } else {
                 while (flag->f0 == 0) {
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B64260u, func_08B64260, Word, (Game &game)) {
 }
 
 // truncf: f12 rounded toward zero by masking the fraction bits below the binary point.
-GT_FUNCTION(0x08B66684u, func_08B66684, Float, (Game &, float value)) {
+GT_FUNCTION(0x08B66684u, truncate_float_2, Float, (Game &, float value)) {
     const u32 bits = bits_of(value);
     const s32 exponent = static_cast<s32>(bit_field(bits, 23u, 8u)) - 127;
     const u32 sign = bits & 0x80000000u;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B66684u, func_08B66684, Float, (Game &, float value)) {
 
 // a0:a1 = a 64-bit request. Returns the 64-bit value of 0x08B67E04, replaced by the answer of a request record run through 0x08B6E524
 // when the mode at 0x08C96698 is set and the time left is positive; failures and the record's error go to the errno of 0x08B77D40.
-GT_FUNCTION(0x08B666E8u, func_08B666E8, DoubleWord, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x08B666E8u, compute_arcsine_checked_2, DoubleWord, (Game &game, u32 first, u32 second)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -84,15 +84,15 @@ GT_FUNCTION(0x08B666E8u, func_08B666E8, DoubleWord, (Game &game, u32 first, u32 
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_20, 0x20u);
-    const u64 initial = func_08B67E04(game, first, second);
+    const u64 initial = compute_double_arcsine(game, first, second);
     u32 low = static_cast<u32>(initial);
     u32 high = static_cast<u32>(initial >> 32);
     const s32 mode = s32_at(game, &g_08C96698);
-    if (mode != -1 && func_08B6E4FC(game, first, second) == 0u) {
+    if (mode != -1 && is_double_nan(game, first, second) == 0u) {
         const u64 next = func_08B6E268(game, first, second);
         const u32 limit_low = g_08CB65D8;
         const u32 limit_high = g_08CB65DC;
-        const u32 compared = func_08B71A90(game, static_cast<u32>(next), static_cast<u32>(next >> 32), limit_low, limit_high);
+        const u32 compared = compare_doubles(game, static_cast<u32>(next), static_cast<u32>(next >> 32), limit_low, limit_high);
         if (signed_of(compared) > 0) {
             local_0 = 1u;
             local_4 = text_08CB5E30;
@@ -104,11 +104,11 @@ GT_FUNCTION(0x08B666E8u, func_08B666E8, DoubleWord, (Game &game, u32 first, u32 
             local_18 = 0u;
             local_1C = 0u;
             if (mode == 2 || func_08B6E524(game) == 0u) {
-                const Ptr<u32> error_slot = func_08B77D40(game);
+                const Ptr<u32> error_slot = get_thread_record(game);
                 *error_slot = 0x21u;
             }
             if (local_20 != 0u) {
-                const Ptr<u32> error_slot = func_08B77D40(game);
+                const Ptr<u32> error_slot = get_thread_record(game);
                 *error_slot = local_20;
             }
             low = local_18;

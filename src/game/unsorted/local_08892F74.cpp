@@ -25,7 +25,7 @@ void construct_with_extra_word(Game &game, u32 dest, u32 count, u32 source) {
     do {
         ++done;
         if (dest != 0u) {
-            func_0896418C(game, dest, source);
+            copy_vec4_over_default_2(game, dest, source);
             answer = word(game, source + 0x10u);
             put(game, dest + 0x10u, answer);
         }
@@ -35,26 +35,26 @@ void construct_with_extra_word(Game &game, u32 dest, u32 count, u32 source) {
 
 } // namespace
 
-GT_FUNCTION(0x08892F74u, func_08892F74, Void, (Game &game, Ptr<Object_08892F74> base, u32 index, u32 text)) {
+GT_FUNCTION(0x08892F74u, set_long_text, Void, (Game &game, Ptr<Object_08892F74> base, u32 index, u32 text)) {
     bool fits;
     {
         GT_FRAME(0x10u);
         fits = length_fits(game, text, 0x7Fu);
     }
-    if (fits) func_08B7BB6C(game, base + (index << 7u) + 0x230Cu, text);
+    if (fits) libc_strcpy(game, base + (index << 7u) + 0x230Cu, text);
 }
 
-GT_FUNCTION(0x08892FE4u, func_08892FE4, Void, (Game &game, Ptr<Object_08892F74> base, u32 index, u32 text)) {
+GT_FUNCTION(0x08892FE4u, set_short_text, Void, (Game &game, Ptr<Object_08892F74> base, u32 index, u32 text)) {
     bool fits;
     {
         GT_FRAME(0x10u);
         fits = length_fits(game, text, 7u);
     }
-    if (fits) func_08B7BB6C(game, base + (index << 3u) + 0x260Cu, text);
+    if (fits) libc_strcpy(game, base + (index << 3u) + 0x260Cu, text);
 }
 
 // constructs `count` items of 0x20 bytes at `destination` from `source` (see construct_with_extra_word)
-GT_FUNCTION(0x08C0D8F8u, func_08C0D8F8, Void, (Game &game, Ptr<Object_08C0D8F8> destination, u32 count, Ptr<Object_08C0D8F8_2> source)) {
+GT_FUNCTION(0x08C0D8F8u, construct_items_from_source, Void, (Game &game, Ptr<Object_08C0D8F8> destination, u32 count, Ptr<Object_08C0D8F8_2> source)) {
     GT_FRAME(0x20u);
     construct_with_extra_word(game, destination, count, source);
 }

@@ -39,11 +39,11 @@ u32 release_counted_and_dispatch(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x08BD74BCu, func_08BD74BC, Word, (Game &game, Ptr<Object_08BD74BC> self)) {
+GT_FUNCTION(0x08BD74BCu, release_counted_and_dispatch_2, Word, (Game &game, Ptr<Object_08BD74BC> self)) {
     return release_counted_and_dispatch(game, self);
 }
 
-GT_FUNCTION(0x08BD787Cu, func_08BD787C, Word, (Game &game, Ptr<Object_08BD74BC> self)) {
+GT_FUNCTION(0x08BD787Cu, release_counted_and_dispatch_3, Word, (Game &game, Ptr<Object_08BD74BC> self)) {
     return release_counted_and_dispatch(game, self);
 }
 

@@ -13,10 +13,10 @@ using namespace structured;
 
 // Scales f12 by 0.017453293 (0x3C8EFA35), asks 0x08B49F68 for a factor and adds factor * (self[0], self[4]) to
 // (self[0xC], self[0x10]); angle_degrees = factor * y (psp_mul keeps inf*0 as the PSP NaN).
-GT_FUNCTION(0x089C3CF0u, func_089C3CF0, Void, (Game &game, Ptr<Object_089C3CF0> self, float angle_degrees)) {
+GT_FUNCTION(0x089C3CF0u, shear_second_axis_by_angle, Void, (Game &game, Ptr<Object_089C3CF0> self, float angle_degrees)) {
     GT_FRAME(0x10u);
     const float angle = psp_mul(angle_degrees, float_of(0x3C8EFA35u));
-    const float scale = func_08B49F68(game, angle);
+    const float scale = compute_tangent(game, angle);
     const float x = self->f0;
     const float y = self->f4;
     const float vx = self->fC;

@@ -194,7 +194,7 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 // 0x089AFA10 (a0 = object, a1 = an object whose member +0x14 owns the tree, a2 = a vector to fill): the
 // key comes from the getter 0x089FEDFC (the word at 0x08CF5C44); the tree at frame +0x20 is made empty
 // (its header at +0x24: no root, links to itself, count 0) and, under the lock 0x08CF4AA4, the caller's
-// vector is assigned from the tree's owner and erased (func_08BFBB38, func_08BF9B6C). lower_bound(tree,
+// vector is assigned from the tree's owner and erased (assign_word_vector, func_08BF9B6C). lower_bound(tree,
 // &key) (func_08BF9104) either finds a node whose key at +0x10 is not above the key, or a hint_insert
 // (func_08BF99BC) with the key and a zero second word makes one. The node's +0x14 receives a 12-byte
 // object (operator_new) whose words are 0x08CCEAC8, 0x08BF8A30 and 0; then the object's +0x14 member is
@@ -230,16 +230,16 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 // the function. Otherwise each record again walks its entry: a state word at +8 with 0x100 / 0x200 /
 // 0x800, or 2 / 4 / 8, selects the object (the word array entry) for the object's 0x94 and then 0xA4
 // virtual with the object's vtable word as the second argument; in the 2 / 4 / 8 arm a byte at +0x31
-// sends it to func_08B46AA0 instead, and a byte at +0x32 picks func_08B471FC over func_08B4665C after
-// func_08B3F910 / func_08B463D4 marked it (the marked arm's 0x94 virtual carries 1 in a2). v0 is the
+// sends it to accept_connection instead, and a byte at +0x32 picks receive_datagram over receive_stream_messages after
+// has_nonzero_key / has_matching_entry marked it (the marked arm's 0x94 virtual carries 1 in a2). v0 is the
 // queue's answer, 0 when the list is empty, or the last virtual call's.
 
 // 0x088B0818 (a0 = object with a tree at +8 under the lock +0x20, a1 = a key string, a2 = a pair
 // {object, control block}): under the lock, a null pair does nothing. The key is copy-constructed at
-// frame +4 (func_08B93CD8) and looked up (func_08BAEE1C); the end marker is self+0xC. At a node the
+// frame +4 (String_construct_characters) and looked up (func_08BAEE1C); the end marker is self+0xC. At a node the
 // key's cell is compared with the node's key cell (+0x10) through gt_libc_memcmp over the shorter
 // length, a non-zero answer used as is and otherwise the length difference: below zero inserts.
-// func_08B9432C copy-constructs the pair at frame +0x10, func_08BAFA9C inserts it with the found node
+// copy_construct_string copy-constructs the pair at frame +0x10, insert_key_with_hint inserts it with the found node
 // as the hint and the temporary's control block (frame +0x18) and key cell (frame +0x10) are
 // released. Then the node's +0x14 takes the object (it and the passed control block get a reference
 // each), the control block it held at +0x18 is released and replaced, and the passed control block's
@@ -250,8 +250,8 @@ GuestResult call_keep(Runtime &rt, AllegrexContext &ctx, u32 target, std::initia
 // 0x089DEBD4 (a0 = object, a1 = a holder whose word is an object with a count): the object's +0x140
 // word, xor 0x80 and shifted right 7, picks one of its 12-byte vectors at +0xE0 + 0xC * bit + 0xC
 // (begin, end, capacity). The holder's object answers its count through the 0x7C virtual (a null one is
-// reported by gt_core_null_object_check first): with a count the vector is resized to it (func_08BF1080 when it
-// already holds more, otherwise func_08BF1768), and for every index two floats are fetched: the object's
+// reported by gt_core_null_object_check first): with a count the vector is resized to it (erase_float_pairs when it
+// already holds more, otherwise fill_insert_float_pairs), and for every index two floats are fetched: the object's
 // 0x84 virtual fills a temporary (index), that temporary's 0x84 (0) fills another, whose 0x54 virtual
 // answers the float stored at the entry's +0 (gt_core_holder_destroy releases it); then the first temporary's
 // 0x84 (1) and 0x54 give the float at the entry's +4. Both temporaries are released each round. v0 is

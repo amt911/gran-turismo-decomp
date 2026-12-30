@@ -45,7 +45,7 @@ u32 resize_word_vector(Game &game, u32 self, u32 count, u32 offset) {
     const u32 end = word(game, vector + 4u);
     const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
     if (count < size) {
-        func_08B85798(game, vector, begin + count * 4u, end);
+        erase_holder_range(game, vector, begin + count * 4u, end);
     } else {
         func_08B85F30(game, vector, end, count - size, &local_0);
     }
@@ -80,27 +80,27 @@ GT_FUNCTION(0x08876D70u, func_08876D70, Void, (Game &game, Ptr<Object_08876D70> 
     release_string(game, text.f0, frame.at(0u));
 }
 
-GT_FUNCTION(0x08877964u, func_08877964, Void, (Game &game, Ptr<Object_08877964> self, u32 source)) {
+GT_FUNCTION(0x08877964u, parse_and_set_fourth_flag, Void, (Game &game, Ptr<Object_08877964> self, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, text, 4u);
     Tokenizer_start(game, &text, source);
     const Ptr<u8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
-    const u32 found = func_088755B4(game, self, name);
-    func_0886B47C(game, self->f0, 3u, (found ^ 1u) & 0xFFu);
+    const u32 found = parse_text_or_one(game, self, name);
+    set_flag_bit(game, self->f0, 3u, (found ^ 1u) & 0xFFu);
     release_string(game, text.f0, frame.at(0u));
 }
 
-GT_FUNCTION(0x088781B4u, func_088781B4, Void, (Game &game, Ptr<Object_088781B4> self, u32 source)) {
+GT_FUNCTION(0x088781B4u, parse_and_set_fifth_flag, Void, (Game &game, Ptr<Object_088781B4> self, u32 source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AB85F0, text, 4u);
     Tokenizer_start(game, &text, source);
     const Ptr<u8> name = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&text));
-    const u32 found = func_088755B4(game, self, name);
-    func_0886B47C(game, self->f0, 4u, (found ^ 1u) & 0xFFu);
+    const u32 found = parse_text_or_one(game, self, name);
+    set_flag_bit(game, self->f0, 4u, (found ^ 1u) & 0xFFu);
     release_string(game, text.f0, frame.at(0u));
 }
 
-GT_FUNCTION(0x088FC630u, func_088FC630, Void, (Game &game, Ptr<Object_088FBC1C> self)) {
+GT_FUNCTION(0x088FC630u, Class_08CC4200_reset_shared_reference, Void, (Game &game, Ptr<Object_088FBC1C> self)) {
     u32 target = 0u;
     Ptr<Object_088FC630_counted> counted = 0u;
     {

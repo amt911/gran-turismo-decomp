@@ -37,7 +37,7 @@ void add_table_words(Game &game, u32 self, u32 guard, u32 table, u32 (*const (&b
     u32 entry = table;
     do {
         const u32 target = checked_target(game, self);
-        func_08A7CC30(game, target, word(game, entry));
+        define_object_by_name(game, target, word(game, entry));
         entry += 4u;
     } while (word(game, entry) != 0u);
 }
@@ -47,7 +47,7 @@ template <typename Maker>
 void add_value(Game &game, u32 self, u32 temporary, Maker make) {
     const u32 target = checked_target(game, self);
     make(game, temporary);
-    func_08A7CE50(game, target, temporary);
+    define_holder_by_name(game, target, temporary);
     gt_core_holder_destroy(game, temporary);
 }
 
@@ -55,44 +55,44 @@ void add_value(Game &game, u32 self, u32 temporary, Maker make) {
 
 // Registers the eight table words (table 0x08CF63E8, guard 0x08CF63E0) and eight value objects with the object held by self,
 // then runs five more steps on self.
-GT_FUNCTION(0x08A1AC08u, func_08A1AC08, Word, (Game &game, Ptr<Object_08858E20> self)) {
+GT_FUNCTION(0x08A1AC08u, register_classes_and_methods, Word, (Game &game, Ptr<Object_08858E20> self)) {
     GT_FRAME(0x40u);
     static constexpr u32 (*builders[8])(Game &) = {mGameObjectManager_the_class, mEngineSound_the_class, mSoundContext_the_class, mSoundEffect_the_class,
                                                    mStreamPlayer_the_class, mSaveDataUtilPSP_the_class, mUsbPspCommPSP_the_class, mVoucher_the_class};
     add_table_words(game, self, data_08CF63E0, data_08CF63E8, builders);
     add_value(game, self, frame.at(0x1Cu), with_words<func_08A2982C>);
     add_value(game, self, frame.at(0x18u), with_words<func_08A29588>);
-    add_value(game, self, frame.at(0x14u), with_words<func_08A1AEDC>);
-    add_value(game, self, frame.at(0x10u), with_words<func_08A278B0>);
-    add_value(game, self, frame.at(0xCu), func_08A270AC);
+    add_value(game, self, frame.at(0x14u), with_words<register_handler_set_2>);
+    add_value(game, self, frame.at(0x10u), with_words<register_product_info_methods>);
+    add_value(game, self, frame.at(0xCu), register_script_class_2);
     add_value(game, self, frame.at(0x8u), with_words<func_08A25498>);
-    add_value(game, self, frame.at(0x4u), with_words<func_08A26B98>);
-    add_value(game, self, frame.at(0x0u), func_08A20010);
-    func_08A2A724(game, self);
+    add_value(game, self, frame.at(0x4u), with_words<register_script_method>);
+    add_value(game, self, frame.at(0x0u), register_script_class);
+    define_object_with_attribute(game, self);
     func_08A2A824(game, self);
-    func_08A2A5F8(game, self);
-    func_08A2A950(game, self);
-    return func_08A1ED68(game, self);
+    register_method_table(game, self);
+    register_method_table_2(game, self);
+    return register_methods_and_constant(game, self);
 }
 
 // The same shape with 19 table words (table 0x08CF65B8, guard 0x08CF65A0) and four value objects, followed by the update
 // functions on self.
-GT_FUNCTION(0x08A2C2B4u, func_08A2C2B4, Word, (Game &game, Ptr<Object_08858E20> self)) {
+GT_FUNCTION(0x08A2C2B4u, register_builtin_classes, Word, (Game &game, Ptr<Object_08858E20> self)) {
     GT_FRAME(0x30u);
     static constexpr u32 (*builders[19])(Game &) = {mBlob_the_class, mCipher_the_class, mDomNode_the_class, mDomNodeList_the_class, mGamePort_the_class,
                                                     mGpb_the_class, mMusic_the_class, mPipe_the_class, mProgress_the_class, mRandom_the_class,
                                                     mSound_the_class, mTime_the_class, mXml_the_class, mMonitor_the_class, mThread_the_class,
                                                     mPDINetwork_the_class, mPDINetworkUserId_the_class, mNetworkPlatform_the_class, mRText_the_class};
     add_table_words(game, self, data_08CF65A0, data_08CF65B8, builders);
-    const u32 found = func_08A2C248(game);
-    func_08AA3040(game, found, self);
+    const u32 found = get_static_entry_2(game);
+    call_chained_callbacks(game, found, self);
     func_08A4A3A0(game, self);
-    func_08A47388(game, self);
+    register_single_method(game, self);
     func_08A46DCC(game, self);
-    add_value(game, self, frame.at(0xCu), with_words<func_08A2C594>);
-    add_value(game, self, frame.at(0x8u), with_words<func_08A3D394>);
-    add_value(game, self, frame.at(0x4u), with_words<func_08A30AC8>);
-    add_value(game, self, frame.at(0x0u), with_words<func_08A2D068>);
+    add_value(game, self, frame.at(0xCu), with_words<register_dynamic_resource_methods>);
+    add_value(game, self, frame.at(0x8u), with_words<register_class_methods>);
+    add_value(game, self, frame.at(0x4u), with_words<register_handler_set_3>);
+    add_value(game, self, frame.at(0x0u), with_words<register_script_method_2>);
     func_08A46340(game, self);
     func_08A46B74(game, self);
     func_08A4691C(game, self);

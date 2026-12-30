@@ -27,7 +27,7 @@ void release(Game &game, u32 chars, u32 allocator) {
 
 } // namespace
 
-GT_FUNCTION(0x08A6D698u, func_08A6D698, Void, (Game &game, Ptr<Object_08A6D698> self, u32 holder, u32, Ptr<Object_08A6D698_3> argument_value)) {
+GT_FUNCTION(0x08A6D698u, remove_substring, Void, (Game &game, Ptr<Object_08A6D698> self, u32 holder, u32, Ptr<Object_08A6D698_3> argument_value)) {
     constexpr u32 kRangeText = text_08CB0740;
     GT_FRAME(0x30u);
     const Ptr<Object_08B8D750> text = address_of(self->f14);
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08A6D698u, func_08A6D698, Void, (Game &game, Ptr<Object_08A6D698> 
         call_address(game, slot, {out, object});
     }
     u32 needle = word(game, frame.at(0xCu));
-    const s32 position = static_cast<s32>(func_08B8D750(game, text, needle, 0u, word(game, needle - 0xCu)));
+    const s32 position = static_cast<s32>(find_substring_2(game, text, needle, 0u, word(game, needle - 0xCu)));
     release(game, word(game, frame.at(0xCu)), frame.at(1u));  // read again after the search
     bool erased = false;
     if (position != -1) {
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08A6D698u, func_08A6D698, Void, (Game &game, Ptr<Object_08A6D698> 
             return;
         }
         const u32 rest = size - static_cast<u32>(position);
-        func_08B8634C(game, pointer_cast<Object_08B8634C>(text), static_cast<u32>(position), needle_size < rest ? needle_size : rest, 0u);
+        mutate_string_gap(game, pointer_cast<Object_08B8634C>(text), static_cast<u32>(position), needle_size < rest ? needle_size : rest, 0u);
         erased = true;
     }
     GT_LOCAL(u32, local, 8u);

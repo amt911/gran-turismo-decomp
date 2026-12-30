@@ -25,7 +25,7 @@ using namespace structured;
 
 // Sets +0x18 to a1. With a1 non-zero, +0x14 is re-made by 0x08B35840 and its old value is copied into the new buffer
 // and freed; with a1 zero +0x14 is freed and both fields are cleared. Finally +0x1C takes the new +0x18 when smaller.
-GT_FUNCTION(0x08A947F0u, func_08A947F0, Word, (Game &game, Ptr<hByteData> self, u32 value)) {
+GT_FUNCTION(0x08A947F0u, resize_buffer, Word, (Game &game, Ptr<hByteData> self, u32 value)) {
     GT_FRAME(0x10u);
     u32 end;
     if (value == 0u) {
@@ -37,13 +37,13 @@ GT_FUNCTION(0x08A947F0u, func_08A947F0, Word, (Game &game, Ptr<hByteData> self, 
     } else {
         end = self->f18;
         if (value != end) {
-            const u32 limit = self->f20;
+            const u32 limit = self->align;
             const Ptr<Object_0880D054_2> old = self->f14;
             self->f18 = value;
             const Ptr<Object_0880D054_2> buffer = static_cast<u32>(gt_libc_memalign(game, limit, value));
             self->f14 = buffer;
             if (old != 0u) {
-                const u32 cap = self->f1C;
+                const u32 cap = self->size;
                 const u32 count = self->f18;
                 gt_libc_memcpy(game, buffer, address_of(old->f0[0u]), count < cap ? count : cap);
                 gt_libc_free(game, old);
@@ -51,8 +51,8 @@ GT_FUNCTION(0x08A947F0u, func_08A947F0, Word, (Game &game, Ptr<hByteData> self, 
             end = self->f18;
         }
     }
-    const u32 smaller = end < self->f1C ? 1u : 0u;
-    if (smaller != 0u) self->f1C = end;
+    const u32 smaller = end < self->size ? 1u : 0u;
+    if (smaller != 0u) self->size = end;
     return smaller;
 }
 
@@ -61,20 +61,20 @@ GT_FUNCTION(0x08A947F0u, func_08A947F0, Word, (Game &game, Ptr<hByteData> self, 
 GT_FUNCTION(0x08A97534u, hBool_to_double, DoubleWord, (Game &game, Ptr<hBool> self)) {
     GT_FRAME(0x10u);
     const s32 byte = s8(self->f14);
-    const u64 value = func_08B71CE0(game, static_cast<u32>(byte));
+    const u64 value = convert_int_to_double(game, static_cast<u32>(byte));
     if (byte < 0) {
-        return func_08B71328(game, static_cast<u32>(value), static_cast<u32>(value >> 32), 0u, 0x40700000u);
+        return double_add(game, static_cast<u32>(value), static_cast<u32>(value >> 32), 0u, 0x40700000u);
     }
     return value;
 }
 
 // When mode (a2) is 1: builds a handle with 0x08A97894(&frame), checks the handle and the object at *a3, calls the object's
 // virtual +0x30, stores (result != 0) at handle+0x14 and destroys the handle. v0 is that flag, or 1 for any other mode.
-GT_FUNCTION(0x08A978D4u, func_08A978D4, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_08A978D4_3> holder)) {
+GT_FUNCTION(0x08A978D4u, set_bool_from_virtual_query, Word, (Game &game, u32, u32 source, u32 mode, Ptr<Object_08A978D4_3> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode == 1u) {
-        func_08A97894(game, &local_0, source);
+        make_bool_value(game, &local_0, source);
         const Ptr<Object_08A978D4_handle> handle = local_0;
         if (handle == 0u) gt_core_null_object_check(game);
         const u32 object = holder->f0;
@@ -91,15 +91,15 @@ GT_FUNCTION(0x08A978D4u, func_08A978D4, Word, (Game &game, u32, u32 source, u32 
 GT_FUNCTION(0x08A99680u, func_08A99680, Void, (Game &game, Ptr<Object_08A99680> base, u32 index)) {
     const Ptr<u32> begin = base->f14;
     const u32 end = base->f18;
-    func_08C2E514(game, begin, address_of(begin[index]), end);
+    rotate_holder_range(game, begin, address_of(begin[index]), end);
 }
 
 // self = an object: 0x08AA97D4(self) initialises it; registers eleven (global string, vtable) entries in the map at
 // self+8 through 0x08C338D4, each with a freshly allocated 8-byte node, and releases each temporary string.
-GT_FUNCTION(0x08AA9D84u, func_08AA9D84, Void, (Game &game, Ptr<Object_08AA8F38> self)) {
+GT_FUNCTION(0x08AA9D84u, register_named_entries, Void, (Game &game, Ptr<Object_08AA8F38> self)) {
     const Ptr<Object_0896BF44> map_object = address_of(self->f8);
     GT_FRAME(0x60u);
-    func_08AA97D4(game, self);
+    clear_all_containers(game, self);
     struct Registration {
         u32 string_global;
         u32 vtable;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08AA9D84u, func_08AA9D84, Void, (Game &game, Ptr<Object_08AA8F38> 
     for (const Registration &entry : registrations) {
         const u32 slot = frame.at(entry.slot);
         String_from_text(game, slot, word(game, entry.string_global), frame.at(entry.byte));
-        const Ptr<Object_08AA9D84_value_slot> value_slot = func_08C338D4(game, map_object, slot);
+        const Ptr<Object_08AA9D84_value_slot> value_slot = find_or_insert_string_key(game, map_object, slot);
         const Ptr<Object_08AA9D84_node> node = static_cast<u32>(operator_new(game, 8u));
         node->f0 = entry.vtable;
         node->f4 = 0u;

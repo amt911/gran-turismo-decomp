@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B580F0u, PspLists_sin_cos, Void, (Game &game, u32 sine, u32 cosi
 }
 
 // Sine of an angle in degrees, as the vector unit gives it.
-GT_FUNCTION(0x08B58134u, func_08B58134, Float, (Game &game, float degrees)) {
+GT_FUNCTION(0x08B58134u, sin_degrees, Float, (Game &game, float degrees)) {
     rotate_degrees(game, degrees);
     GT_FRAME(0x10u);
     vfpu::store_scalar(game.rt, game.ctx, 0x00u, frame.at(0u));
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B58134u, func_08B58134, Float, (Game &game, float degrees)) {
 }
 
 // Cosine of an angle in degrees, as the vector unit gives it.
-GT_FUNCTION(0x08B58178u, func_08B58178, Float, (Game &game, float degrees)) {
+GT_FUNCTION(0x08B58178u, cos_degrees, Float, (Game &game, float degrees)) {
     rotate_degrees(game, degrees);
     GT_FRAME(0x10u);
     vfpu::store_scalar(game.rt, game.ctx, 0x20u, frame.at(0u));
@@ -102,17 +102,17 @@ GT_FUNCTION(0x08B581BCu, PspLists_set_clear_depth, Void, (Game &game, float dept
 GT_FUNCTION(0x08B581F4u, PspLists_set_clear_colour, Void, (Game &game, float red, float green, float blue, float alpha)) {
     u32 answer = 0u;
     GT_FRAME(0x10u);
-    answer = func_08B57E40(game, red, green, blue, alpha);
+    answer = pack_colour_from_floats(game, red, green, blue, alpha);
     render_state->clear_colour = answer;
 }
 
-// PspLists_clear(mask = top_left_vertex): pushes a six-word command block on the graphics display list (state = 0x08D6CE00, list pointer state[0x5C], the block pointer state[0x60] moves down 0x18). func_08B59118(state, 0x3C) is called first. clear_colour = 0 and clear_flags = 1; mask & 2: clear_colour = state[0xA4] with its top byte cleared and clear_flags = 0x101; mask & 0x10: clear_flags |= 0x200, clear_colour |= state[0xDC] << 24;
+// PspLists_clear(mask = top_left_vertex): pushes a six-word command block on the graphics display list (state = 0x08D6CE00, list pointer state[0x5C], the block pointer state[0x60] moves down 0x18). run_pending_handlers(state, 0x3C) is called first. clear_colour = 0 and clear_flags = 1; mask & 2: clear_colour = state[0xA4] with its top byte cleared and clear_flags = 0x101; mask & 0x10: clear_flags |= 0x200, clear_colour |= state[0xDC] << 24;
 // mask & 4: clear_flags |= 0x400 and depth_value = trunc(state[0xC4] * state[0xC8]) & 0xFFFF (when the product is >= the float at 0x08CB61D4 the constant is subtracted first and bit 31 is set in the integer: the unsigned conversion), otherwise depth_value = 0.
 // The block at top_left_vertex = state[0x60] - 0x18 gets halfwords 0 at +4 / +6 and depth_value at +8, and the block at bottom_right_vertex = state[0x60] - 0xC halfwords state[0xB0] / state[0xB2] / depth_value at +4 / +6 / +8; clear_colour is stored at top_left_vertex[0] and bottom_right_vertex[0]. The list gets 0xD3000000 | clear_flags & 0xFFFFFF, 0x10000000 | (top_left_vertex >> 24) << 16, 0x01000000 | top_left_vertex & 0xFFFFFF, 0x1280011C, 0x04060002, 0xD3000000 and the pointer moves on 0x18; v0 = the old list pointer.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (limit <= product) {`.
 GT_FUNCTION(0x08B58218u, PspLists_clear, Word, (Game &game, u32 what)) {
     GT_FRAME(0x10u);
-    func_08B59118(game, &render_state, Pending::ScreenOffset | Pending::Scissor | Pending::ScreenScale | Pending::DepthRange);
+    run_pending_handlers(game, &render_state, Pending::ScreenOffset | Pending::Scissor | Pending::ScreenScale | Pending::DepthRange);
     u32 clear_colour = 0u;
     u32 clear_flags = 1u;
     if ((what & 2u) != 0u) {
@@ -167,8 +167,8 @@ GT_FUNCTION(0x08B583D0u, PspLists_set_stencil_test, Void, (Game &game, u32 compa
     render::write(render::command(Command::StencilTest, ((mask & 0xFFu) << 16) | ((value & 0xFFu) << 8) | (comparison & 7u)));
 }
 
-// func_08B583FC(r, g, b): state +0x108 = b << 16 | g << 8 | r; bit 11 of the flags only when +0xFC is 778.
-GT_FUNCTION(0x08B583FCu, func_08B583FC, Void, (Game &game, u32 red, u32 green, u32 blue)) {
+// set_target_blend_colour(r, g, b): state +0x108 = b << 16 | g << 8 | r; bit 11 of the flags only when +0xFC is 778.
+GT_FUNCTION(0x08B583FCu, set_target_blend_colour, Void, (Game &game, u32 red, u32 green, u32 blue)) {
     u32 answer = 0u;
     const u32 colour = ((blue & 0xFFu) << 16) | ((green & 0xFFu) << 8) | (red & 0xFFu);
     const u32 mode = render_state->blend_target;
@@ -187,11 +187,11 @@ GT_FUNCTION(0x08B58444u, PspLists_set_blend_factors, Void, (Game &game, u32 sour
     render_state->blend_target = target;
 }
 
-// Calls func_08B57E40 and stores its answer at the state block (+0x108 and +0x104). When the state's word at +0xF8 or
+// Calls pack_colour_from_floats and stores its answer at the state block (+0x108 and +0x104). When the state's word at +0xF8 or
 // +0xFC is 0x30A, the flag word at +0x6C gains bit 0x800; the answer is that flag word, else the +0xFC word.
-GT_FUNCTION(0x08B58464u, func_08B58464, Word, (Game &game, float red, float green, float blue, float alpha)) {
+GT_FUNCTION(0x08B58464u, set_blend_colour, Word, (Game &game, float red, float green, float blue, float alpha)) {
     GT_FRAME(0x10u);
-    const u32 answer = func_08B57E40(game, red, green, blue, alpha);
+    const u32 answer = pack_colour_from_floats(game, red, green, blue, alpha);
     render_state->blend_colour_b = answer;
     render_state->blend_colour_a = answer;
     const u32 source_factor = render_state->blend_source;
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08B584D0u, PspLists_set_blend, Void, (Game &game, u32 operation, u
 }
 
 // Leaf: packs the low bytes of red, green, blue into the word at 0x08D6CE00+0x104 (blue:green:red); if the word at +0xF8 is 0x30A, sets 0x800 in the word at +0x6C. v0 is 0x30A, or the new +0x6C word when set.
-GT_FUNCTION(0x08B584F4u, func_08B584F4, Void, (Game &game, u32 red, u32 green, u32 blue)) {
+GT_FUNCTION(0x08B584F4u, set_source_blend_colour, Void, (Game &game, u32 red, u32 green, u32 blue)) {
     const Ptr<render::State> base = &render_state;
     const u32 packed = ((blue & 0xFFu) << 16) | ((green & 0xFFu) << 8) | (red & 0xFFu);
     const u32 state = base->blend_source;
@@ -231,11 +231,11 @@ GT_FUNCTION(0x08B584F4u, func_08B584F4, Void, (Game &game, u32 red, u32 green, u
     base->pending = flags;
 }
 
-// func_08B5853C(selector = which - 0x42, value = value_word): a dispatch table at 0x08C957AC of 0x68 entries (0x08B58590 when the
+// apply_blend_preset(selector = which - 0x42, value = value_word): a dispatch table at 0x08C957AC of 0x68 entries (0x08B58590 when the
 // selector is 0x68 or more), each choosing the three codes handed to PspLists_set_blend and the two colours handed to
-// func_08B584F4(a, a, a) and the tail jump to func_08B583FC(b, b, b); some entries take their colours from the low byte of
+// set_source_blend_colour(a, a, a) and the tail jump to set_target_blend_colour(b, b, b); some entries take their colours from the low byte of
 // value (one of them its complement).
-GT_FUNCTION(0x08B5853Cu, func_08B5853C, Void, (Game &game, u32 which, u32 value_word)) {
+GT_FUNCTION(0x08B5853Cu, apply_blend_preset, Void, (Game &game, u32 which, u32 value_word)) {
     const u32 selector = which - 0x42u;
     const u32 value = value_word & 0xFFu;
     GT_FRAME(0x10u);
@@ -332,17 +332,17 @@ GT_FUNCTION(0x08B5853Cu, func_08B5853C, Void, (Game &game, u32 which, u32 value_
         break;
     }
     PspLists_set_blend(game, first, second, third);
-    func_08B584F4(game, left, left, left);
+    set_source_blend_colour(game, left, left, left);
     frame.close();
-    func_08B583FC(game, right, right, right);
+    set_target_blend_colour(game, right, right, right);
 }
 
-// PspLists_set_blend_preset(x): func_08B5853C(a0, clamp(trunc(x * K), 0, 255)), K the float at 0x08CB61D8 (tail call).
+// PspLists_set_blend_preset(x): apply_blend_preset(a0, clamp(trunc(x * K), 0, 255)), K the float at 0x08CB61D8 (tail call).
 GT_FUNCTION(0x08B58718u, PspLists_set_blend_preset, Void, (Game &game, u32 which, float amount)) {
     const float scaled = hot::psp_mul(amount, g_08CB61D8);
     const auto truncated = static_cast<s32>(truncated_word(scaled));
     const s32 clamped = truncated > 0 ? (truncated < 255 ? truncated : 255) : 0;
-    func_08B5853C(game, which, static_cast<u32>(clamped) & 255u);
+    apply_blend_preset(game, which, static_cast<u32>(clamped) & 255u);
 }
 
 // PspLists_set_alpha_test(a, b, c): records them (+0xF0 word, +0xF4 and +0xF5 bytes) and appends the command 0xDB000000 | c << 16 | b << 8 | a & 7.
@@ -387,7 +387,7 @@ GT_FUNCTION(0x08B587F8u, PspLists_set_front_face, Void, (Game &game, u32 which))
 }
 
 // Sets bits of the mask at +0x48 (new ones are recorded at +0x44) and of +0x70; marks dirty. Returns the old +0x70.
-GT_FUNCTION(0x08B58814u, func_08B58814, Word, (Game &game, Ptr<render::State> self, u32 bits)) {
+GT_FUNCTION(0x08B58814u, enable_switches, Word, (Game &game, Ptr<render::State> self, u32 bits)) {
     const u32 mask = self->switches_ours;
     const u32 previous = self->switches;
     const u32 present = bits & mask;
@@ -407,12 +407,12 @@ GT_FUNCTION(0x08B58814u, func_08B58814, Word, (Game &game, Ptr<render::State> se
     return previous;
 }
 
-// Maps a graphics mode to one bit of the library's dirty set (func_08B58814 marks it). Modes 0x77 and 0x78 set a byte and a flag
+// Maps a graphics mode to one bit of the library's dirty set (enable_switches marks it). Modes 0x77 and 0x78 set a byte and a flag
 // bit and return the state address; the other modes without a bit return 0 (0x8002 above 0x78, except 0x8002 itself).
 GT_FUNCTION(0x08B58874u, PspLists_enable, Word, (Game &game, u32 what)) {
     const auto set_bit = [&](u32 shift, u32 result) {
         low_word_before(game, result);
-        return func_08B58814(game, &render_state, 1u << (shift & 31u));
+        return enable_switches(game, &render_state, 1u << (shift & 31u));
     };
     if (what < 0x6Eu) {
         if (what >= 0x6Cu) return set_bit(what - 0x64u, 0u);
@@ -441,18 +441,18 @@ GT_FUNCTION(0x08B58874u, PspLists_enable, Word, (Game &game, u32 what)) {
     return 0x8002u;
 }
 
-// PspLists_set_depth_offset(x): float +0xCC of the state = x, then func_08B58B5C(state) (tail call).
+// PspLists_set_depth_offset(x): float +0xCC of the state = x, then update_depth_range(state) (tail call).
 GT_FUNCTION(0x08B5894Cu, PspLists_set_depth_offset, Void, (Game &game, float offset)) {
     render_state->depth_offset = offset;
-    func_08B58B5C(game, &render_state);
+    update_depth_range(game, &render_state);
 }
 
-// PspLists_set_depth_range(x, y): floats +0x138 and +0x13C of the state = x, y, then func_08B58B5C(state) (tail call).
+// PspLists_set_depth_range(x, y): floats +0x138 and +0x13C of the state = x, y, then update_depth_range(state) (tail call).
 GT_FUNCTION(0x08B58960u, PspLists_set_depth_range, Void, (Game &game, float nearest, float farthest)) {
     render_state->depth_near = nearest;
     render_state->depth_far = farthest;
       // v0 holds the state address when the tail call starts
-    func_08B58B5C(game, &render_state);
+    update_depth_range(game, &render_state);
 }
 
 // PspLists_set_scissor(a, b, c, d): halfwords +0x140..+0x146 of the state = a..d; bit 3 of the flags.
@@ -468,7 +468,7 @@ GT_FUNCTION(0x08B58978u, PspLists_set_scissor, Void, (Game &game, u32 x, u32 y, 
 // Transform setup of the object at a0: the four 16-bit fields +0x130/+0x132 (scaled by 16 and added to the words at
 // +0xAC/+0xAE) and +0x134/+0x136 become floats at +0x110..+0x124 through the constants at 0x08CB61E0..EC; flags |= 0x18
 // at +0x6C; +0x180/+0x184 cleared. Exit: v0 = 0x08CB0000, v1 = the flags, f0 = the last constant (as the original).
-GT_FUNCTION(0x08B589A0u, func_08B589A0, Void, (Game &game, Ptr<render::State> self)) {
+GT_FUNCTION(0x08B589A0u, update_viewport_transform, Void, (Game &game, Ptr<render::State> self)) {
     const float f136 = static_cast<float>(static_cast<s32>(sext(self->view_height, 16)));
     const float f134 = static_cast<float>(static_cast<s32>(sext(self->view_width, 16)));
     const u32 x = u32(self->screen_offset_x) + (sext(self->view_x, 16) << 4);
@@ -492,13 +492,13 @@ GT_FUNCTION(0x08B589A0u, func_08B589A0, Void, (Game &game, Ptr<render::State> se
     bits(self->flat_offset.y) = 0u;
 }
 
-// PspLists_set_viewport(a, b, c, d): halfwords +0x130..+0x136 of the state = a..d, then func_08B589A0(state) (tail call).
+// PspLists_set_viewport(a, b, c, d): halfwords +0x130..+0x136 of the state = a..d, then update_viewport_transform(state) (tail call).
 GT_FUNCTION(0x08B58A54u, PspLists_set_viewport, Void, (Game &game, u32 x, u32 y, u32 width, u32 height)) {
     render_state->view_x = static_cast<u16>(x);
     render_state->view_y = static_cast<u16>(y);
     render_state->view_width = static_cast<u16>(width);
     render_state->view_height = static_cast<u16>(height);
-    func_08B589A0(game, &render_state);
+    update_viewport_transform(game, &render_state);
 }
 
 // PspLists_set_depth_written(flag): appends 0xE7000000 | (flag & 0xFF == 0).
@@ -510,17 +510,17 @@ GT_FUNCTION(0x08B58A74u, PspLists_set_depth_written, Void, (Game &game, u32 writ
 
 // 0x08B58AA0: appends the one-word command 0xE8 (~colour_written) to the display list at 0x08D6CE00 + 0x5C and stores colour_written
 // at +0xA8; v0 = the value that was at +0xA8.
-GT_FUNCTION(0x08B58AA0u, func_08B58AA0, Void, (Game &game, u32 colour_written)) {
+GT_FUNCTION(0x08B58AA0u, set_colour_written_2, Void, (Game &game, u32 colour_written)) {
     const u32 command = render::command(Command::ColourKept, ~colour_written);
     render_state->colour_written = colour_written;
     render::write(command);
 }
 
-// PspLists_set_colour_written(r, g, b, a): func_08B58AA0 with the colour of the four nonzero flags: 0xFF in the byte of each one set.
+// PspLists_set_colour_written(r, g, b, a): set_colour_written_2 with the colour of the four nonzero flags: 0xFF in the byte of each one set.
 GT_FUNCTION(0x08B58AD0u, PspLists_set_colour_written, Void, (Game &game, u32 red, u32 green, u32 blue, u32 alpha)) {
     const u32 colour = ((red & 0xFFu) != 0u ? 0xFFu : 0u) | ((green & 0xFFu) != 0u ? 0xFF00u : 0u) |
                                  ((blue & 0xFFu) != 0u ? 0x00FF0000u : 0u) | ((alpha & 0xFFu) != 0u ? 0xFF000000u : 0u);
-    func_08B58AA0(game, colour);
+    set_colour_written_2(game, colour);
 }
 
 // 0x08B58B10 (a0 = a selector byte): platform::display_set_frame_buf(0, 0, 0, 1) for 0; for 1 the three fields at 0x08D6CE00 + 0x80 / 0x98 / 0x84
@@ -539,7 +539,7 @@ GT_FUNCTION(0x08B58B10u, PspLists_show_screen, Void, (Game &game, u32 on)) {
 // c = [+0xC8] * [+0xCC], the words +0x178 = b - a, +0x118 = (b - a) * k (k = the constant 0x08CB61F0), +0x128 = c + (a + b) * k and +0x188 = a + c. The limits [+0x138] and
 // [+0x13C], clamped to [0, the constant 0x08CB61F4] and scaled by [+0xC8], are turned into fixed-point words (the constant 0x08CB61F8 or more is cut by it and sets bit 31
 // of the word); the smaller goes to the halfword +0xD6 and the larger to +0xD8. The flag word +0x6C gets bit 0x20.
-GT_FUNCTION(0x08B58B5Cu, func_08B58B5C, Void, (Game &game, Ptr<render::State> self)) {
+GT_FUNCTION(0x08B58B5Cu, update_depth_range, Void, (Game &game, Ptr<render::State> self)) {
     const float scale = self->depth_units;
     const float lower = self->depth_near;
     const float upper = self->depth_far;
@@ -577,10 +577,10 @@ GT_FUNCTION(0x08B58B5Cu, func_08B58B5C, Void, (Game &game, Ptr<render::State> se
     self->pending = flags;
 }
 
-// func_08B58C9C(depth, depth_format, depth_width, depth_height): records a draw's parameters in the state (+0xB8 depth, +0xBC depth_format, +0xC8 the float at 0x08CB61FC, +0xCC 0, halfwords +0xD0
+// set_depth_buffer(depth, depth_format, depth_width, depth_height): records a draw's parameters in the state (+0xB8 depth, +0xBC depth_format, +0xC8 the float at 0x08CB61FC, +0xCC 0, halfwords +0xD0
 // depth_width, +0xD2 depth_height, +0xD4 (depth_width + 63) & ~63), appends two commands (0x9E000000 | depth, 0x9F000000 | depth's top byte << 16 | the low 11 bits of the rounded depth_width) and
-// tail calls func_08B58B5C(state, the new write pointer, depth_width, depth_height, the second command, the rounded depth_width, the first command, the old write pointer).
-GT_FUNCTION(0x08B58C9Cu, func_08B58C9C, Void, (Game &game, u32 depth, u32 depth_format, u32 depth_width, u32 depth_height)) {
+// tail calls update_depth_range(state, the new write pointer, depth_width, depth_height, the second command, the rounded depth_width, the first command, the old write pointer).
+GT_FUNCTION(0x08B58C9Cu, set_depth_buffer, Void, (Game &game, u32 depth, u32 depth_format, u32 depth_width, u32 depth_height)) {
     const float value = g_08CB61FC;
     const u32 rounded = (depth_width + 0x3Fu) & ~0x3Fu;
     const u32 second = render::command(Command::DepthWidth, ((depth >> 24) << 16) | (rounded & 0x7FFu));
@@ -593,7 +593,7 @@ GT_FUNCTION(0x08B58C9Cu, func_08B58C9C, Void, (Game &game, u32 depth, u32 depth_
     bits(render_state->depth_offset) = 0u;
     render_state->depth_row = static_cast<u16>(rounded);
     render::write(first, second);
-    func_08B58B5C(game, &render_state);
+    update_depth_range(game, &render_state);
 }
 
 } // namespace gt::game

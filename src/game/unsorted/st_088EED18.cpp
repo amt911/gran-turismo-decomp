@@ -20,7 +20,7 @@ using namespace structured;
 
 // Copies 0x40 bytes between self + 8 and self + 0x48 (byte +0x88 non-zero: +8 -> +0x48, else +0x48 -> +8).
 // v0 = word(self) early (with v1 = self + 8) when word(self) is zero; otherwise v0 is the first word of the last 16-byte group.
-GT_FUNCTION(0x088EED18u, func_088EED18, Void, (Game &game, Ptr<Object_088EEC88> self)) {
+GT_FUNCTION(0x088EED18u, copy_between_internal_buffers, Void, (Game &game, Ptr<Object_088EEC88> self)) {
     const Ptr<Object_088EEC88_1> flag = self->f0;
     if (flag == 0u) {
         return;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x088EED18u, func_088EED18, Void, (Game &game, Ptr<Object_088EEC88> 
 
 // Copies 0x40 bytes between the block at word(self) and self + 8 (byte +0x88 non-zero: pointer -> +8, else +8 -> pointer).
 // When word(self) is zero, returns early leaving v0 untouched (v1 = 0); otherwise v0 is the first word of the last 16-byte group.
-GT_FUNCTION(0x088EEDD8u, func_088EEDD8, Void, (Game &game, Ptr<Object_088EEC88> self)) {
+GT_FUNCTION(0x088EEDD8u, copy_between_source_and_buffer, Void, (Game &game, Ptr<Object_088EEC88> self)) {
     const Ptr<Object_088EEC88_1> pointer = self->f0;
     if (pointer == 0u) return;
     const bool flagged = self->f88 != 0u;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x088EEDD8u, func_088EEDD8, Void, (Game &game, Ptr<Object_088EEC88> 
 }
 
 // Returns 1 when the record's halfword at +0 and byte at +2 are zero and byte +3 has bit 3 set; 0 otherwise.
-GT_FUNCTION(0x088F0F68u, func_088F0F68, Word, (Game &game, Ptr<Object_088F0EF4> record)) {
+GT_FUNCTION(0x088F0F68u, is_record_marked_2, Word, (Game &game, Ptr<Object_088F0EF4> record)) {
     u32 marked = 0u;
     if (record->f0 == 0u && record->f2 == 0u && (record->f3 & 8u) != 0u) marked = 1u;
     return marked;
@@ -97,7 +97,7 @@ GT_FUNCTION(0x088F0F68u, func_088F0F68, Word, (Game &game, Ptr<Object_088F0EF4> 
 
 // Sets bit index in the bitmap word at this + 0x2C + (index >> 5) * 4, only for 0 <= index < 4.
 // v0 is left as the word offset when the index is 4 or more, and as the new word after the store.
-GT_FUNCTION(0x088F8A20u, func_088F8A20, Void, (Game &game, Ptr<Object_08865F04_2> this_object, s32 index)) {
+GT_FUNCTION(0x088F8A20u, mask_slot, Void, (Game &game, Ptr<Object_08865F04_2> this_object, s32 index)) {
     if (index < 0) return;
     const Ptr<Object_088F8A20_slot> slot = address_of(this_object->f2C[index >> 5]);
     if (index >= 4) {
@@ -110,11 +110,11 @@ GT_FUNCTION(0x088F8A20u, func_088F8A20, Void, (Game &game, Ptr<Object_08865F04_2
 // Wraps f12 into the range of the block at word(self + 0x1F8): value = index * block[+0x14] + f12, the index being a1
 // (at least 0, wrapped by the count from 0x08907AA0 when past it). Above block[+0x18] it drops by that many steps; then
 // below table[+4] (or if it was below it and not above the bound) it grows one step. Result in f0, table in v0.
-GT_FUNCTION(0x08918FB0u, func_08918FB0, Float, (Game &game, Ptr<Object_08918B40> self, u32 limit, float input)) {
+GT_FUNCTION(0x08918FB0u, get_wrapped_step_position, Float, (Game &game, Ptr<Object_08918B40> self, u32 limit, float input)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}});
     u32 index = static_cast<s32>(limit) > 0 ? limit : 0u;
-    const u32 count = func_08907AA0(game, self->f1F8);
+    const u32 count = count_inner_steps(game, self->f1F8);
     if (signed_of(count + 1u) < signed_of(index)) {
         index = count + static_cast<u32>(remainder(static_cast<s32>(index - count + 1u), static_cast<s32>(count))) - 1u;
     }
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08918FB0u, func_08918FB0, Float, (Game &game, Ptr<Object_08918B40>
     Ptr<Object_08918D88_2> table = block->f24;
     if (low < value) {
         // above the low bound: shift it down one row
-        const u32 steps = func_08907AA0(game, block);
+        const u32 steps = count_inner_steps(game, block);
         block = self->f1F8;
         value -= psp_mul(static_cast<float>(static_cast<s32>(steps)), block->f14);
         table = block->f24;

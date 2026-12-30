@@ -21,7 +21,7 @@ namespace {
 
 // Shared by func_08C1C1A8 / func_08BE9D90 (the same unique-key insert of a red-black tree whose keys are counted strings: a string's length is the word at data - 0xC, a node's key pointer is at node + 0x10, left / right children at node + 8 / 0xC, the tree's header at tree + 4, its leftmost node at tree[0xC]).
 // The descent compares the key with each node: n = min(lengths), r = gt_libc_memcmp(key, node key, n) (a memcmp), the order is r when non-zero, else the length difference; a negative order goes left. The last node visited is parent; when the key does not belong before parent the predecessor candidate is parent itself,
-// otherwise parent is the leftmost node (insert at once) or its predecessor func_08B5F174(parent) is compared again (order of predecessor against key, memcmp(predecessor key, key, n)); an order >= 0 means the key exists (flag 0, result = that node), a negative one inserts with `insert`(tree, 0, parent, key) (flag 1, result = the new node).
+// otherwise parent is the leftmost node (insert at once) or its predecessor get_previous_tree_node(parent) is compared again (order of predecessor against key, memcmp(predecessor key, key, n)); an order >= 0 means the key exists (flag 0, result = that node), a negative one inserts with `insert`(tree, 0, parent, key) (flag 1, result = the new node).
 // v0 = the node, v1 = the word at sp + 0xC whose low byte is the flag (the upper bytes are stale stack, not compared).
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (compared != 0u) order = compared;`; `if (insert_now) node = call_set(rt, ctx, insert, {tree, 0u, parent, key});`; `const u32 flag = insert_now ? 1u : 0u;`.
 u64 rb_find_insert_pair(Game &game, u32 tree, u32 key, u32 insert) {
@@ -55,7 +55,7 @@ u64 rb_find_insert_pair(Game &game, u32 tree, u32 key, u32 insert) {
         if (parent == word(game, tree + 0xCu)) {
             insert_now = true;
         } else {
-            node = func_08B5F174(game, parent);
+            node = get_previous_tree_node(game, parent);
         }
     }
     if (!insert_now) {
@@ -94,9 +94,9 @@ float arcsine_poly(float z) {
 
 } // namespace
 
-// func_08B49D98(f12 = x; f0 result): arcsine. |x| <= 0.5: x * p(x * x) (returned at once, no sign step). Otherwise h = (1 - |x|) * 0.5, s = sqrt(h), r = (s * p(s * s)) * -2 + 0x3F490FDB + 0x3F490FDB (pi/4 twice); for |x| > 1 r is 0x3FC90FDB (pi/2) instead; r is negated when x < 0.
+// compute_arcsine(f12 = x; f0 result): arcsine. |x| <= 0.5: x * p(x * x) (returned at once, no sign step). Otherwise h = (1 - |x|) * 0.5, s = sqrt(h), r = (s * p(s * s)) * -2 + 0x3F490FDB + 0x3F490FDB (pi/4 twice); for |x| > 1 r is 0x3FC90FDB (pi/2) instead; r is negated when x < 0.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if (std::fabs(x) <= one) {`.
-GT_FUNCTION(0x08B49D98u, func_08B49D98, Float, (Game &, float x)) {
+GT_FUNCTION(0x08B49D98u, compute_arcsine, Float, (Game &, float x)) {
     const float half = 0.5f;
     const float one = 1.0f;
     float result = std::bit_cast<float>(0x3FC90FDBu);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08BAF940u, func_08BAF940, DoubleWord, (Game &game, Ptr<Object_0896
     return rb_find_insert_pair(game, tree, key, 0x08BAF828u);
 }
 
-// func_08BE9D90(tree = a0, key = a1): the same for another instance (node constructor func_08BE9C90).
+// func_08BE9D90(tree = a0, key = a1): the same for another instance (node constructor insert_string_tree_node).
 GT_FUNCTION(0x08BE9D90u, func_08BE9D90, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
     return rb_find_insert_pair(game, tree, key, 0x08BE9C90u);
 }
@@ -131,12 +131,12 @@ GT_FUNCTION(0x08BF754Cu, func_08BF754C, DoubleWord, (Game &game, Ptr<Object_0896
     return rb_find_insert_pair(game, tree, key, 0x08BF7448u);
 }
 
-// func_08C1BF48(tree = a0, key = a1): unique-key insert of a counted string key (rb_find_insert with the node constructor func_08C1BE44).
+// func_08C1BF48(tree = a0, key = a1): unique-key insert of a counted string key (rb_find_insert with the node constructor insert_string_keyed_node).
 GT_FUNCTION(0x08C1BF48u, func_08C1BF48, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
     return rb_find_insert_pair(game, tree, key, 0x08C1BE44u);
 }
 
-// func_08C1C1A8(tree = a0, key = a1): unique-key insert of a counted string key (rb_find_insert with the node constructor func_08C1C0A4).
+// func_08C1C1A8(tree = a0, key = a1): unique-key insert of a counted string key (rb_find_insert with the node constructor insert_string_keyed_node_2).
 GT_FUNCTION(0x08C1C1A8u, func_08C1C1A8, DoubleWord, (Game &game, Ptr<Object_0896BF44> tree, u32 key)) {
     return rb_find_insert_pair(game, tree, key, 0x08C1C0A4u);
 }

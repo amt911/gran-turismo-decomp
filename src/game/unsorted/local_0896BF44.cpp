@@ -56,8 +56,8 @@ void register_names(Game &game, u32 self, u32 base, u32 first_function) {
 
 // The "insert with a hint" of a sorted unique-key tree (the standard library's _Rb_tree::insert_unique(hint, value)): tree = a0 (header at +4, leftmost +0xC, rightmost +0x10, size +0x14), hint = a1 (a node, key at +0x10), value = a2 (key = its first word). The three members differ in the key comparison (`signed_keys`) and in the two callees `insert_unique` (value) -> {iterator in v0} and `insert_at` (x, y, value) -> iterator:
 //  - hint == the header: an empty tree, or a key that is not above the rightmost one, goes through insert_unique; otherwise insert_at(0, rightmost);
-//  - key < hint key: hint == leftmost -> insert_at(hint, hint); else with the predecessor p (func_08B5F174): p key < key -> (p's right child (+0xC) set ? insert_at(hint, hint) : insert_at(0, p)), otherwise insert_unique;
-//  - hint key < key: hint == rightmost -> insert_at(0, hint); else with the successor s (func_08B5F100): key < s key -> (hint's right child set ? insert_at(s, s) : insert_at(0, hint)), otherwise insert_unique;
+//  - key < hint key: hint == leftmost -> insert_at(hint, hint); else with the predecessor p (get_previous_tree_node): p key < key -> (p's right child (+0xC) set ? insert_at(hint, hint) : insert_at(0, p)), otherwise insert_unique;
+//  - hint key < key: hint == rightmost -> insert_at(0, hint); else with the successor s (tree_increment): key < s key -> (hint's right child set ? insert_at(s, s) : insert_at(0, hint)), otherwise insert_unique;
 //  - equal keys: v0 = hint.
 // v0 is the result on every path; v1 = the same iterator after insert_unique (the original copies the answer pair), the hint key on the equal-key return.
 // Branches the routes do not take (checked against the asm by hand): every compared case has the hint at the header (the first arm) or a key below the hint's with a predecessor whose key is below the new key; the arms where the hint key is below the key (rightmost / successor), the equal-key return and a predecessor key not below the key (insert_unique after the predecessor) never ran.
@@ -86,7 +86,7 @@ u32 tree_insert_hint_n_u32(Game &game, u32 tree, u32 hint, u32 value, u32 insert
             if (hint == word(game, tree + 0xCu)) {
                 result = at(hint, hint);
             } else {
-                const u32 predecessor = func_08B5F174(game, hint);
+                const u32 predecessor = get_previous_tree_node(game, hint);
                 if (less(word(game, predecessor + 0x10u), word(game, value))) {
                     result = word(game, predecessor + 0xCu) != 0u ? at(hint, hint) : at(0u, predecessor);
                 } else {
@@ -97,7 +97,7 @@ u32 tree_insert_hint_n_u32(Game &game, u32 tree, u32 hint, u32 value, u32 insert
             if (word(game, tree + 0x10u) == hint) {
                 result = at(0u, hint);
             } else {
-                const u32 successor = func_08B5F100(game, hint);
+                const u32 successor = tree_increment(game, hint);
                 if (less(word(game, value), word(game, successor + 0x10u))) {
                     result = word(game, hint + 0xCu) != 0u ? at(successor, successor) : at(0u, hint);
                 } else {

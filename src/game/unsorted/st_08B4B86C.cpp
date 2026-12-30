@@ -40,7 +40,7 @@ using namespace st_08B4B86C;
 
 // Writes to the three floats at `out` twice the product of the matrix built from the quaternion and the vector `input`.
 // The vector is read again for each row, after the store of the row before: the output may be the input.
-GT_FUNCTION(0x08B4B86Cu, func_08B4B86C, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<Vector3> out, Ptr<Vector3> input)) {
+GT_FUNCTION(0x08B4B86Cu, rotate_vector3_by_quaternion, Void, (Game &game, Ptr<Vector4> quaternion, Ptr<Vector3> out, Ptr<Vector3> input)) {
     const float q1 = quaternion->y;
     const float q0 = quaternion->x;
     const float q2 = quaternion->z;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B4B86Cu, func_08B4B86C, Void, (Game &game, Ptr<Vector4> quaterni
 
 // Inverts the 3x3 matrix with rows (a b c), (d e f), (g h w), w being the float on the stack, by its cofactors, into the nine floats
 // pointed to, row by row (the last pointer is on the stack too); writes nothing when the determinant is 0.
-GT_FUNCTION(0x08B50DD4u, func_08B50DD4, Void, (Game &game, Ptr<float> out00, Ptr<float> out01, Ptr<float> out02, Ptr<float> out10, Ptr<float> out11, Ptr<float> out12, Ptr<float> out20, Ptr<float> out21, float a, float b, float c, float d, float e, float f, float g, float h)) {
+GT_FUNCTION(0x08B50DD4u, invert_3x3_matrix, Void, (Game &game, Ptr<float> out00, Ptr<float> out01, Ptr<float> out02, Ptr<float> out10, Ptr<float> out11, Ptr<float> out12, Ptr<float> out20, Ptr<float> out21, float a, float b, float c, float d, float e, float f, float g, float h)) {
     Frame frame(game, 0x10u);
     const float w = float_at(game, frame.at(0x14u));
     const float minus_c = -c;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B50DD4u, func_08B50DD4, Void, (Game &game, Ptr<float> out00, Ptr
 }
 
 // Float math wrapper around exp (f12 = x): reports overflow/underflow through matherr and errno and returns the result.
-GT_FUNCTION(0x08B67100u, func_08B67100, Float, (Game &game, float x)) {
+GT_FUNCTION(0x08B67100u, compute_exponential_checked, Float, (Game &game, float x)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08B67100u, func_08B67100, Float, (Game &game, float x)) {
     if (version == 0xFFFFFFFFu) {
         return result;
     }
-    if (func_08B6EC94(game, x) == 0u) {
+    if (is_float_finite(game, x) == 0u) {
         return result;
     }
     const bool overflow = g_08CB62BC < x;
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08B67100u, func_08B67100, Float, (Game &game, float x)) {
     local_0 = overflow ? 3u : 4u;
     local_4 = text_08CB5E54;
     local_20 = 0u;
-    const u64 both = func_08B70F28(game, x);
+    const u64 both = float_to_double(game, x);
     const u32 low = static_cast<u32>(both);
     const u32 high = static_cast<u32>(both >> 32);
     local_8 = low;
@@ -159,13 +159,13 @@ GT_FUNCTION(0x08B67100u, func_08B67100, Float, (Game &game, float x)) {
     }
     // Version 2 skips matherr; errno is set to ERANGE also when matherr answers 0.
     if (version == 2u || func_08B6E524(game) == 0u) {
-        const Ptr<u32> errno_address = func_08B77D40(game);
+        const Ptr<u32> errno_address = get_thread_record(game);
         *errno_address = 0x22u;
     }
     u32 value_low;
     u32 value_high;
     if (local_20 != 0u) {
-        const Ptr<Object_08B67100_errno_address_v2> errno_address = func_08B77D40(game);
+        const Ptr<Object_08B67100_errno_address_v2> errno_address = get_thread_record(game);
         const u32 error = local_20;
         value_low = local_18;
         value_high = local_1C;
@@ -174,12 +174,12 @@ GT_FUNCTION(0x08B67100u, func_08B67100, Float, (Game &game, float x)) {
         value_low = local_18;
         value_high = local_1C;
     }
-    return func_08B71EC8(game, value_low, value_high);
+    return double_to_float(game, value_low, value_high);
 }
 
 // log2 of the float x = f12: the exponent is split out of the bit pattern (a denormal is scaled by 0x08CB63FC and the
 // exponent offset by -25) and 0x08B6AF7C gives the mantissa part; zero, negative and inf/NaN take the special paths.
-GT_FUNCTION(0x08B6B238u, func_08B6B238, Float, (Game &game, float x)) {
+GT_FUNCTION(0x08B6B238u, compute_base10_log, Float, (Game &game, float x)) {
     GT_FRAME(0x20u);
     u32 bits = bits_of(x);
     if ((bits & 0x7FFFFFFFu) == 0u) {
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08B6B238u, func_08B6B238, Float, (Game &game, float x)) {
     const u32 mantissa_bits = (bits & 0x7FFFFFu) | ((0x7Fu - underflow) << 23);
     exponent += underflow;
     const float exponent_float = static_cast<float>(signed_of(exponent));
-    const float mantissa = func_08B6AF7C(game, float_of(mantissa_bits));
+    const float mantissa = compute_natural_log(game, float_of(mantissa_bits));
     const float high_part = mul_r535(exponent_float, g_08CB6400);
     const float low_part = mul_r535(mantissa, g_08CB6404);
     const float sum = add_r535(high_part, low_part);

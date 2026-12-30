@@ -38,7 +38,7 @@ GT_FUNCTION(0x0880DB3Cu, mPaintingBooth_fill_class, Word, (Game &game)) {
 
 // (table, index < 10): sets flag 0x4000 at +0xE0 of the entry's object; then, if the float at +0x90 of the first object of its
 // group of three is <= 0 or its virtual 0x1A4 returns non-zero, calls virtual 0x1A8 and 0x08A0F0CC on each of the three.
-GT_FUNCTION(0x0880DC94u, func_0880DC94, Void, (Game &game, Ptr<Object_0880DBCC> table, s32 index)) {
+GT_FUNCTION(0x0880DC94u, hide_indexed_widget_group, Void, (Game &game, Ptr<Object_0880DBCC> table, s32 index)) {
     u32 last_object;
     {
         GT_FRAME(0x10u);
@@ -63,10 +63,10 @@ GT_FUNCTION(0x0880DC94u, func_0880DC94, Void, (Game &game, Ptr<Object_0880DBCC> 
             call_virtual(game, object, 0x1A8u, {object, 0u});
             last_object = slot->f0;
             if (member == 2u) break;
-            func_08A0F0CC(game, last_object);
+            mActor_restart(game, last_object);
         }
     }
-    func_08A0F0CC(game, last_object);
+    mActor_restart(game, last_object);
 }
 
 // Calls 0x0880DDC0(1, 0xFFFF).
@@ -81,7 +81,7 @@ GT_FUNCTION(0x0880FBF4u, mRaceDisplayFace_fill_class, Word, (Game &game)) {
 }
 
 // Returns the entry of the four-word table at 0x08CDC5FC selected by the object's byte at +4, or 0 when it is out of range.
-GT_FUNCTION(0x08817934u, func_08817934, Word, (Game &game, Ptr<Object_08817934> object)) {
+GT_FUNCTION(0x08817934u, get_entry_for_kind, Word, (Game &game, Ptr<Object_08817934> object)) {
     const u32 kind = object->f4;
     u32 value = 0u;
     if (kind < 4u) value = table_08CDC5FC[kind];
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08817AFCu, mCalendar_enlist_at_start, Word, (Game &game)) {
 }
 
 // Calls 0x08817A54, then virtual 0xDC(object, 0) of the object held at argument 1, and hands both results to 0x08817C2C.
-GT_FUNCTION(0x08817EBCu, func_08817EBC, Word, (Game &game, Ptr<mCalendar> self, Ptr<Object_08817EBC_1> holder)) {
+GT_FUNCTION(0x08817EBCu, mCalendar_load_records_from_script_array, Word, (Game &game, Ptr<mCalendar> self, Ptr<Object_08817EBC_1> holder)) {
     u32 first;
     u32 second;
     {
@@ -104,17 +104,17 @@ GT_FUNCTION(0x08817EBCu, func_08817EBC, Word, (Game &game, Ptr<mCalendar> self, 
         if (object == 0u) gt_core_null_object_check(game);
         second = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
     }
-    return func_08817C2C(game, first, second);
+    return load_records_from_array(game, first, second);
 }
 
 // Appends the 0x94-byte record at argument 1 to the array of the container at argument 0 + 4 (count at +4, records from +0x10),
 // after calling 0x08B89DAC when the word at +0xC is 0x64; ends in 0x08B89DD4(container, 1).
-GT_FUNCTION(0x08818168u, func_08818168, Void, (Game &game, Ptr<Object_08818168> self, Ptr<Object_08818168_1> source)) {
+GT_FUNCTION(0x08818168u, append_record_to_ring, Void, (Game &game, Ptr<Object_08818168> self, Ptr<Object_08818168_1> source)) {
     const Ptr<Object_08B89DAC> container = address_of(self->f4);
     u32 final_word;
     {
         GT_FRAME(0x10u);
-        if (container->fC == 0x64u) func_08B89DAC(game, container, 1u);
+        if (container->fC == 0x64u) consume_ring_entries(game, container, 1u);
         const u32 count = container->f4;
         const Ptr<Object_08818168_record> record = container + count * 0x94u + 0x10u;
         for (u32 offset = 0u; offset != 0x90u; offset += 0x10u) {
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08818168u, func_08818168, Void, (Game &game, Ptr<Object_08818168> 
         final_word = source->f90;
         record->f90 = final_word;
     }
-    func_08B89DD4(game, container, 1u);
+    add_ring_entries(game, container, 1u);
 }
 
 // Hands the object held by the global at 0x08CE2A94 to 0x08818A04.
@@ -140,9 +140,9 @@ GT_FUNCTION(0x08818C2Cu, mCalendar_fill_class, Word, (Game &game)) {
 }
 
 // Calls 0x0881AB64 with the object and its member at +0x1C4.
-GT_FUNCTION(0x0881AC30u, func_0881AC30, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 key, Ptr<Object_0881A880> tag, u32 extra)) {
+GT_FUNCTION(0x0881AC30u, remove_added_car_entry, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 key, Ptr<Object_0881A880> tag, u32 extra)) {
     GT_FRAME(0x10u);
-    func_0881AB64(game, object, address_of(object->f1C4), key, tag, extra);
+    remove_keyed_entry(game, object, address_of(object->f1C4), key, tag, extra);
 }
 
 } // namespace gt::game

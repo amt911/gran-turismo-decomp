@@ -28,11 +28,11 @@ u32 destroy_four_arrays_350(Game &game, u32 object) {
     GT_FRAME(0x30u);
     put(game, object, methods_08CC9FD8);
     put(game, object + 0x38u, methods_08CCA230);
-    release_array_350(game, object + 0x150u, func_08C01F00);
-    release_array_350(game, object + 0x144u, func_08C01F00);
+    release_array_350(game, object + 0x150u, walk_empty_loop);
+    release_array_350(game, object + 0x144u, walk_empty_loop);
     release_array_350(game, object + 0x138u, func_08BEEA84);
     release_array_350(game, object + 0x12Cu, func_08BEEA84);
-    return func_08A0DD40(game, object);
+    return mBox_destroy_2(game, object);
 }
 
 } // namespace

@@ -26,7 +26,7 @@ static float mul_r2064(float a, float b) { return std::isnan(a) ? quiet_r2064(a)
 // Updates the two floats of `object` (a0) at +0xE4 / +0xE8 from a 4-float record at +0xA0 (the record 0x089AA48C or 0x089A3130(a1) returns,
 // filled by 0x08969B98 when that is non-zero), moved halfway to the previous record; passes the new pair through 0x089A8A78 under
 // the lock at 0x08CF4A2C.
-GT_FUNCTION(0x089AAB80u, func_089AAB80, Void, (Game &game, Ptr<Object_089AA48C> object, Ptr<Object_08968668> aux)) {
+GT_FUNCTION(0x089AAB80u, set_position_to_widget_center, Void, (Game &game, Ptr<Object_089AA48C> object, Ptr<Object_08968668> aux)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -34,15 +34,15 @@ GT_FUNCTION(0x089AAB80u, func_089AAB80, Void, (Game &game, Ptr<Object_089AA48C> 
     GT_LOCAL(float, local_14, 0x14u);
     GT_LOCAL(float, local_18, 0x18u);
     GT_LOCAL(float, local_1C, 0x1Cu);
-    u32 result = func_089AA48C(game, object);
-    if (aux != 0u) result = func_089A3130(game, aux);
+    u32 result = get_first_live_link(game, object);
+    if (aux != 0u) result = get_focused_widget(game, aux);
     bits(local_10) = 0u;
     bits(local_14) = 0u;
     bits(local_18) = 0u;
     bits(local_1C) = 0u;
     const Ptr<Vector4> record = address_of(object->fA0);
     if (result != 0u) {
-        func_08969B98(game, result, &local_10, &local_14, &local_18, &local_1C);
+        get_screen_box(game, result, &local_10, &local_14, &local_18, &local_1C);
     } else if (address_of(local_10) != record) {
         local_1C = record->w;
         local_10 = record->x;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x089AAB80u, func_089AAB80, Void, (Game &game, Ptr<Object_089AA48C> 
     const float x_new = add_r2064(local_10, mul_r2064(local_18, half));
     local_4 = y_new;
     local_0 = x_new;
-    func_089A8A78(game, pointer_cast<Object_08809BB0_1>(object), &local_0, &local_4);
+    clamp_point_to_rect(game, pointer_cast<Object_08809BB0_1>(object), &local_0, &local_4);
     gt_libc_page_heap_heap_lock(game, data_08CF4A2C);
     const float fy = local_4;
     const float fx = local_0;

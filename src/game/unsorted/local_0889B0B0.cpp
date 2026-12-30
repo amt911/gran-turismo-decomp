@@ -21,7 +21,7 @@ static float mul_ordered_r2007(float a, float b) { return std::isnan(a) ? float_
 // Builds a frame at `self` from an origin and two points: first axis = normalize(first - origin), third = normalize(cross of it with
 // second - origin) through 088996D8, middle = cross(third, first); translation = origin, w = 1.
 // Differs from the original only in the bits of a NaN, as the old C does (same arithmetic).
-GT_FUNCTION(0x0889B0B0u, func_0889B0B0, Void, (Game &game, Ptr<Object_0889B0B0> self, Ptr<Vector3> origin, Ptr<Vector3> first_point, Ptr<Vector3> second_point)) {
+GT_FUNCTION(0x0889B0B0u, build_frame_from_points, Void, (Game &game, Ptr<Object_0889B0B0> self, Ptr<Vector3> origin, Ptr<Vector3> first_point, Ptr<Vector3> second_point)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Vector3, local_0, 0u);
     const Saved saved(game, frame, {{31u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
@@ -43,14 +43,14 @@ GT_FUNCTION(0x0889B0B0u, func_0889B0B0, Void, (Game &game, Ptr<Object_0889B0B0> 
     self->f0.x = mul_ordered_r2007(ax, scale);
     self->f0.y = mul_ordered_r2007(ay, scale);
     const Ptr<Vector3> third = address_of(self->f20);
-    func_088996D8(game, third, address_of(self->f0), &local_0);
+    cross_product(game, third, address_of(self->f0), &local_0);
     const float tx = third->x, ty = third->y, tz = third->z;
     const float third_length = add_ordered_r2007(add_ordered_r2007(psp_mul(tx, tx), psp_mul(ty, ty)), psp_mul(tz, tz));
     const float third_scale = one / std::sqrt(third_length);
     third->z = mul_ordered_r2007(third_scale, tz);
     third->y = mul_ordered_r2007(third_scale, ty);
     third->x = mul_ordered_r2007(third_scale, tx);
-    func_088996D8(game, address_of(self->f10), third, address_of(self->f0));
+    cross_product(game, address_of(self->f10), third, address_of(self->f0));
     self->fC = 0u;
     self->f1C = 0u;
     self->f2C = 0u;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x0889B0B0u, func_0889B0B0, Void, (Game &game, Ptr<Object_0889B0B0> 
 // Runs a pass over the state block in its frame: calls 08B7470C once, then loops 08B7394C; a status other than 0/5 or a non-zero
 // callback(state, argument) returns 3, status 5 returns 5, otherwise 08B75204 and again. f20-f31 are stored in the block;
 // the original also reloads them from there on return, which is not written here (seen only if a callee overwrites those slots).
-GT_FUNCTION(0x08B7527Cu, func_08B7527C, Word, (Game &game, u32 callback, u32 callback_argument)) {
+GT_FUNCTION(0x08B7527Cu, walk_stack_frames, Word, (Game &game, u32 callback, u32 callback_argument)) {
     Frame frame(game, 0xF20u);
     const u32 state = frame.at(0u);
     put(game, state + 0xEB4u, callback);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B7527Cu, func_08B7527C, Word, (Game &game, u32 callback, u32 cal
     save_floats(game, frame, 0xEF0u, 12u);
     func_08B7470C(game, state, state + 0xF20u, word(game, state + 0xEE4u));
     for (;;) {
-        const u32 status = func_08B7394C(game, state, state + 0x4E8u);
+        const u32 status = build_frame_state(game, state, state + 0x4E8u);
         put(game, state + 0xEB0u, status);
         if (status != 0u && status != 5u) break;
         const u32 argument_now = word(game, state + 0xEB8u);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B7527Cu, func_08B7527C, Word, (Game &game, u32 callback, u32 cal
         if (call_address(game, target, {state, argument_now}).v0 != 0u) break;
         const u32 answer = word(game, state + 0xEB0u);
         if (answer == 5u) return answer;
-        func_08B75204(game, state, state + 0x4E8u);
+        update_unwind_return_address(game, state, state + 0x4E8u);
     }
     put(game, state + 0xEB0u, 3u);
     return word(game, state + 0xEB0u);

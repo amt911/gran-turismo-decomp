@@ -17,7 +17,7 @@ namespace gt::game {
 using namespace structured;
 
 // Calls 0x08B88F44(self, 0) and returns self.
-GT_FUNCTION(0x08BE96DCu, func_08BE96DC, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08BE96DCu, Class_08CCDBB8_construct_empty_string, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x10u);
     String_copy(game, pointer_cast<Object_08B88F44>(self), 0u);
     return self;
@@ -25,11 +25,11 @@ GT_FUNCTION(0x08BE96DCu, func_08BE96DC, Word, (Game &game, Ptr<u32> self)) {
 
 // Fills the word at sp+4 through 0x08B88F44 and 0x08AA2D50, then, unless the object read back is 0x08D74FD0 + 0xC, calls
 // 0x08B60804 with (object - 4, -1) and, when its result is <= 0, 0x08B8542C with (object - 0xC, sp). Returns the entry a0.
-GT_FUNCTION(0x08BE9EECu, func_08BE9EEC, Void, (Game &game, u32 entry, Ptr<u32> source)) {
+GT_FUNCTION(0x08BE9EECu, assign_string_value, Void, (Game &game, u32 entry, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local, 4u);
     String_copy(game, pointer_cast<Object_08B88F44>(&local), source);
-    func_08AA2D50(game, entry, address_of(local));
+    assign_new_string(game, entry, address_of(local));
     const u32 object = local;
     const u32 node = object - 0xCu;
     if (node != &g_08D74FD0) {
@@ -40,11 +40,11 @@ GT_FUNCTION(0x08BE9EECu, func_08BE9EEC, Void, (Game &game, u32 entry, Ptr<u32> s
 
 // Prepares through 0x08AA2A30(t0) and 0x089761DC(sp, t0+4), makes two virtual calls from the self tables at +0x14/+0x18 and
 // +0x1C/+0x20, the last with (target, prepared, sp) and returns its result.
-GT_FUNCTION(0x08BECB24u, func_08BECB24, Word, (Game &game, Ptr<Object_08BECB24> self, u32, Ptr<Object_08BECB24_2> pointer, u32, Ptr<Object_08BECB24_4> argument_word)) {
+GT_FUNCTION(0x08BECB24u, Class_08CCDE98_invoke_chained_methods, Word, (Game &game, Ptr<Object_08BECB24> self, u32, Ptr<Object_08BECB24_2> pointer, u32, Ptr<Object_08BECB24_4> argument_word)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_089761DC, local_0, 0u);
-    const u32 prepared = func_08AA2A30(game, argument_word);
-    func_089761DC(game, &local_0, address_of(argument_word->f4));
+    const u32 prepared = get_held_integer(game, argument_word);
+    get_float_pair(game, &local_0, address_of(argument_word->f4));
     const u32 member = self->f18;
     const u32 object = pointer->f0;
     const u32 adjust = self->f14;

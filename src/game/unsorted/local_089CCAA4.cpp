@@ -124,7 +124,7 @@ GT_FUNCTION(0x089CCAA4u, mListBox_enlist_class, Word, (Game &game, u32 mode, u32
     ClassRecord_enlist(game, &g_08CF4F78, text_08CA67C0, 0x1D0u, 0x089CC8A4u, 0x089D3CB0u, 0x089CC8C8u);
     func_08B2095C(game, &g_08CF5104, data_08C8CCC4, 2u);
     func_0897D534(game, &g_08CF4F68, text_08CA67C0, 0x089D0B80u, 0x089D0398u);
-    return register_scripts(game, frame, with_words<func_08C02424>, 0xB0u, kScriptEntries1, 23u);
+    return register_scripts(game, frame, with_words<init_and_push_free_node_2>, 0xB0u, kScriptEntries1, 23u);
 }
 
 // Registers a second class for (1, 0xFFFF): locks 0x08CF55FC, sets up the class table and 23 natives;

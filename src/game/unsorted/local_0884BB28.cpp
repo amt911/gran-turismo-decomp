@@ -52,7 +52,7 @@ GT_FUNCTION(0x0884BB28u, MRaceParameter_getHashCodeForOnline, Word, (Game &game,
 // Destroys the object at self: frees the blocks at +0xC and +8 (when set, clearing +4 first and the slot after), then
 // calls the vtable slot +0 of each 0x440-byte element of the array at +0x10 from the last to the first and frees the
 // array block (array - 4); +0x10 becomes 0.
-GT_FUNCTION(0x088AF1D0u, func_088AF1D0, Void, (Game &game, Ptr<Object_088AF0F8> self)) {
+GT_FUNCTION(0x088AF1D0u, Class_08CC2F18_destroy, Void, (Game &game, Ptr<Object_088AF0F8> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088ABCA8_1> first_block = self->fC;
     self->f4 = 0u;
@@ -82,14 +82,14 @@ GT_FUNCTION(0x088AF1D0u, func_088AF1D0, Void, (Game &game, Ptr<Object_088AF0F8> 
 }
 
 // Checks the record with func_089261BC(self, record, fourth); when that answers nonzero, releases the string at
-// record + 0x5C8 and tail-calls func_089281E4(self->field_1E0, 0); otherwise copies 0x1D0 bytes from the table's
+// record + 0x5C8 and tail-calls set_mode_and_apply(self->field_1E0, 0); otherwise copies 0x1D0 bytes from the table's
 // +0x10 to self + 0x10, clears the byte at record + 0x1FC5 when it is 1 and returns 1.
 GT_FUNCTION(0x08920470u, func_08920470, Word, (Game &game, Ptr<Object_08920470> self, Ptr<Object_08865F04_2> record, u32, u32 fourth)) {
     GT_FRAME(0x10u);
     if (func_089261BC(game, self, record, fourth) != 0u) {
-        func_08918298(game, record->f5C8, 0u, 0u, 0u);
+        set_flags_and_record_list(game, record->f5C8, 0u, 0u, 0u);
         frame.close();
-        return func_089281E4(game, self->f1E0, 0u);
+        return set_mode_and_apply(game, self->f1E0, 0u);
     }
     const Ptr<Object_0891FC34_3> holder = self->f1E0;
     const Ptr<Object_0891FC34_3> table = holder->f1FB4;
@@ -123,14 +123,14 @@ GT_FUNCTION(0x08A629FCu, hThread_construct, Void, (Game &game, Ptr<hThread> self
     self->f14 = 0u;
     self->f18 = 0u;
     self->f1C = 0u;
-    self->f20 = func_08A5CB28(game);
+    self->f20 = get_current_thread_object(game);
     sub->f4 = 0u;
     sub->f8 = 0u;
     sub->f0 = 0u;
     self->f30 = 0u;
     self->f34 = 0u;
     self->f38 = 0u;
-    self->f3C = func_08A72818(game, 0u, 0u, 0u, 1u);
+    self->f3C = create_with_groups(game, 0u, 0u, 0u, 1u);
     self->f40 = 0u;
     self->f44 = 0u;
     self->f48 = 0u;
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08A629FCu, hThread_construct, Void, (Game &game, Ptr<hThread> self
 // Sets the four float arguments (f12-f15) from the flag bit 4 at self+0xE2 (identity or swap), calls 0x08B5A838,
 // 0x08B569A0, builds a 64-bit value from 0x08C45F08(self, self+0x20) into the frame records for 0x08C46184, runs
 // 0x08B566BC on the record and finishes with 0x08B053E8(self->0xD8) and 0x08B56940.
-GT_FUNCTION(0x08B05444u, func_08B05444, Void, (Game &game, Ptr<Object_08AFD524> self)) {
+GT_FUNCTION(0x08B05444u, draw_element_lines, Void, (Game &game, Ptr<Object_08AFD524> self)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -159,9 +159,9 @@ GT_FUNCTION(0x08B05444u, func_08B05444, Void, (Game &game, Ptr<Object_08AFD524> 
     put(game, frame.at(0x54u), high);
     local_0 = low;
     local_4 = high;
-    func_08C46184(game, frame.at(8u), low, high);
+    build_transform_matrix(game, frame.at(8u), low, high);
     render::multiply_matrix(game, frame.at(8u));
-    func_08B053E8(game, self->fD8);
+    draw_all_element_lines(game, self->fD8);
     render::pop_matrix(game);
 }
 

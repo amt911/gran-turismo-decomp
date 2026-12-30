@@ -63,7 +63,7 @@ GT_FUNCTION(0x089DBCE8u, mImageShape_destroy, Word, (Game &game, Ptr<mImageShape
     self->f38 = methods_08CBC970;
     gt_core_holder_destroy(game, self + 0x13Cu);
     gt_core_holder_destroy(game, self + 0x138u);
-    const u32 text = self->f134;
+    const u32 text = self->image_path;
     const u32 header = text - 0xCu;
     // The shared empty string is left alone.
     if (header != &g_08D74FD0 && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -84,12 +84,12 @@ GT_FUNCTION(0x089DBCE8u, mImageShape_destroy, Word, (Game &game, Ptr<mImageShape
         const u32 block = Ptr<Object_089E8408_current>(cursor)->f0[0u];
         if (block != 0u) gt_libc_free(game, block);
     }
-    return func_0896BC0C(game, pointer_cast<mWidget>(self));
+    return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }
 
 // Resizes the active vector of 16-byte elements (bit 9 of +0x140 picks it) of a0 to a2 elements, then copies a2 elements
 // from the source array a1 into it.
-GT_FUNCTION(0x089DCD6Cu, func_089DCD6C, Void, (Game &game, Ptr<Object_089DCD6C> self, u32 source, u32 want)) {
+GT_FUNCTION(0x089DCD6Cu, set_vector4_list, Void, (Game &game, Ptr<Object_089DCD6C> self, u32 source, u32 want)) {
     GT_FRAME(0x30u);
     const float one = 1.0f;
     put_float(game, frame.at(0u), one);
@@ -102,9 +102,9 @@ GT_FUNCTION(0x089DCD6Cu, func_089DCD6C, Void, (Game &game, Ptr<Object_089DCD6C> 
     const Ptr<Object_08BF0C9C_1> end = vector->f0[1u];
     const u32 count = static_cast<u32>(signed_of(end - begin) >> 4);
     if (want < count) {
-        func_08C06570(game, vector, begin + want * 0x10u, end);
+        erase_vector_range_2(game, vector, begin + want * 0x10u, end);
     } else {
-        func_08C0729C(game, vector, end, want - count, frame.at(0u));
+        fill_insert_vec4(game, vector, end, want - count, frame.at(0u));
     }
     for (u32 index = 0u; index < want; ++index) {
         const u32 active_now = bit_field(self->f140, 9u, 1u);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x089DCD6Cu, func_089DCD6C, Void, (Game &game, Ptr<Object_089DCD6C> 
 
 // Appends a 16-byte float record to the vector at object (a0) + 0x3C. An empty vector takes the record at a1; otherwise the
 // new one combines it with the last (x, y = max; z, w = min; z = x, w = y when z <= x or w <= y). 0x08C16984 grows it.
-GT_FUNCTION(0x08A15DA8u, func_08A15DA8, Void, (Game &game, Ptr<Object_08A15534> object, Ptr<Vector4> record)) {
+GT_FUNCTION(0x08A15DA8u, push_intersected_rectangle, Void, (Game &game, Ptr<Object_08A15534> object, Ptr<Vector4> record)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector4, local_0, 0u);
     const Ptr<Object_08C16984> vector = address_of(object->f3C);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A15DA8u, func_08A15DA8, Void, (Game &game, Ptr<Object_08A15534> 
     if (signed_of(end - begin) >> 4 == 0) {
         const u32 capacity = vector->f8;
         if (end == capacity) {
-            func_08C16984(game, vector, end, record);
+            insert_element_into_vector(game, vector, end, record);
             return;
         }
         Ptr<Object_08C15F9C> slot = end;
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08A15DA8u, func_08A15DA8, Void, (Game &game, Ptr<Object_08A15534> 
     local_0.z = z;
     local_0.w = w;
     if (end == capacity) {
-        func_08C16984(game, vector, end, &local_0);
+        insert_element_into_vector(game, vector, end, &local_0);
         return;
     }
     Ptr<Object_08C15F9C> slot = end;

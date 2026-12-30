@@ -18,8 +18,8 @@ using namespace structured;
 
 // Sets bit 4 of the word at self+0x1A0 to whether the floats at self+0x16C and self+0x18C are both 1.0f.
 // Returns the updated word.
-GT_FUNCTION(0x08A0761Cu, func_08A0761C, Word, (Game &game, Ptr<Object_08A0761C> self)) {
-    const bool both = self->f160.fC == 1.0f && self->f180.fC == 1.0f;
+GT_FUNCTION(0x08A0761Cu, update_both_values_one_flag, Word, (Game &game, Ptr<Object_08A0761C> self)) {
+    const bool both = self->umbra_color.fC == 1.0f && self->penumbra_color.fC == 1.0f;
     const u32 flags = with_bit_field(self->f1A0, both ? 1u : 0u, 4u, 1u);
     self->f1A0 = flags;
     return flags;
@@ -42,23 +42,23 @@ GT_FUNCTION(0x08A09268u, mColorFace_fill_class, Word, (Game &game)) {
 }
 
 // self: stores 1.0f at self+0, +4, +8, +0xC and -1 at self+0x10, then jumps to 0x08A0B09C.
-GT_FUNCTION(0x08A0B0CCu, func_08A0B0CC, Void, (Game &game, Ptr<Object_08A0B050> self, u32 key)) {
+GT_FUNCTION(0x08A0B0CCu, construct_from_key, Void, (Game &game, Ptr<Object_08A0B050> self, u32 key)) {
     self->f0 = 1.0f;
     self->f4 = 1.0f;
     self->f8 = 1.0f;
     self->fC = 1.0f;
     self->f10 = 0xFFFFFFFFu;
-    func_08A0B09C(game, self, key);
+    select_entry_by_key(game, self, key);
 }
 
 // self: stores 1.0f at self+0, +4, +8, +0xC and -1 at self+0x10, then jumps to 0x08A0B09C.
-GT_FUNCTION(0x08A0B0F0u, func_08A0B0F0, Void, (Game &game, Ptr<Object_08A0B050> self, u32 key)) {
+GT_FUNCTION(0x08A0B0F0u, construct_from_key_2, Void, (Game &game, Ptr<Object_08A0B050> self, u32 key)) {
     self->f0 = 1.0f;
     self->f4 = 1.0f;
     self->f8 = 1.0f;
     self->fC = 1.0f;
     self->f10 = 0xFFFFFFFFu;
-    func_08A0B09C(game, self, key);
+    select_entry_by_key(game, self, key);
 }
 
 // Tail-calls 0x08A0BADC(1, 0xFFFF).

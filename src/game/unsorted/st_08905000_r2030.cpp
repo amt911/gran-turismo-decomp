@@ -14,13 +14,13 @@ using namespace structured;
 
 // Same body as 0x08902C00 (a0 = output pair, a1 = object, a2/a3/t0 = three geometry structs): measures the gap through
 // 0x08905594 and the 0x08B4xxxx vector helpers, writes (length, wrapped distance or -1) to the output and returns it.
-GT_FUNCTION(0x08905000u, func_08905000, Void, (Game &game, Ptr<Object_08905000> output, Ptr<Object_08903350> object, Ptr<Object_08905000_2> first, Ptr<Object_08905000_3> second, Ptr<Object_08905000_4> third)) {
+GT_FUNCTION(0x08905000u, locate_point_between_rows_2, Void, (Game &game, Ptr<Object_08905000> output, Ptr<Object_08903350> object, Ptr<Object_08905000_2> first, Ptr<Object_08905000_3> second, Ptr<Object_08905000_4> third)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(Vector3, record, 0x48u);
 
-    const u32 first_hit = func_08905594(game, &record, first, address_of(second->f0), address_of(third->f0), second + 0xCu, third + 0xCu);
+    const u32 first_hit = locate_point_in_quad(game, &record, first, address_of(second->f0), address_of(third->f0), second + 0xCu, third + 0xCu);
     if (first_hit == 0u) {
-        if (func_08905594(game, &record, first, address_of(second->fC), address_of(third->fC), address_of(second->f18), address_of(third->f18)) == 0u) {
+        if (locate_point_in_quad(game, &record, first, address_of(second->fC), address_of(third->fC), address_of(second->f18), address_of(third->f18)) == 0u) {
             output->f0 = 0.0f;
             output->f4 = -1.0f;
             return;
@@ -49,19 +49,19 @@ GT_FUNCTION(0x08905000u, func_08905000, Void, (Game &game, Ptr<Object_08905000> 
         scratch[0] = third->fC.f0 - third->f0.f0;
         bits(tail[1]) = 0u;
         bits(scratch[1]) = 0u;
-        func_08B4AA68(game, &scratch[0], &scratch[0], &tail[0]);
+        subtract_vector3(game, &scratch[0], &scratch[0], &tail[0]);
         mid[0] = scratch[0];
         mid[1] = scratch[1];
         mid[2] = scratch[2];
-        func_08B4A5E8(game, &mid[0], record.x);
+        scale_vector3(game, &mid[0], record.x);
         second_end[0] = tail[0];
         second_end[1] = tail[1];
         second_end[2] = tail[2];
-        func_08B4AA34(game, &second_end[0], &second_end[0], &mid[0]);
+        add_vector3(game, &second_end[0], &second_end[0], &mid[0]);
         measure.x = second_end[0];
         measure.y = second_end[1];
         measure.z = second_end[2];
-        const float squared = func_08B4A720(game, &measure);
+        const float squared = get_squared_length_vector3(game, &measure);
         length = std::sqrt(squared) * (record.y - 1.0f);
     } else {
         GT_LOCAL(float[3], scratch, 0u);
@@ -75,19 +75,19 @@ GT_FUNCTION(0x08905000u, func_08905000, Void, (Game &game, Ptr<Object_08905000> 
         scratch[0] = third->f18.x - third->fC.f0;
         bits(tail[1]) = 0u;
         bits(scratch[1]) = 0u;
-        func_08B4AA68(game, &scratch[0], &scratch[0], &tail[0]);
+        subtract_vector3(game, &scratch[0], &scratch[0], &tail[0]);
         mid[0] = scratch[0];
         mid[1] = scratch[1];
         mid[2] = scratch[2];
-        func_08B4A5E8(game, &mid[0], record.x);
+        scale_vector3(game, &mid[0], record.x);
         second_end[0] = tail[0];
         second_end[1] = tail[1];
         second_end[2] = tail[2];
-        func_08B4AA34(game, &second_end[0], &second_end[0], &mid[0]);
+        add_vector3(game, &second_end[0], &second_end[0], &mid[0]);
         measure.x = second_end[0];
         measure.y = second_end[1];
         measure.z = second_end[2];
-        const float squared = func_08B4A720(game, &measure);
+        const float squared = get_squared_length_vector3(game, &measure);
         length = std::sqrt(squared) * record.y;
     }
     output->f0 = length;

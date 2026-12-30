@@ -45,7 +45,7 @@ using namespace st_08C4935C;
 
 // Sifts `value` down from `hole` in the heap of `count` halfword indices at `first`, keyed by a float of each index's row.
 // `comparer` is {column, table}. The hole goes to the bottom, then 0x08C4929C places the value going back up towards the start.
-GT_FUNCTION(0x08C4935Cu, func_08C4935C, Void, (Game &game, Ptr<u16> first, u32 top, s32 count, u32 sifted_index, Ptr<Object_08C4935C_4> comparer)) {
+GT_FUNCTION(0x08C4935Cu, adjust_index_heap, Void, (Game &game, Ptr<u16> first, u32 top, s32 count, u32 sifted_index, Ptr<Object_08C4935C_4> comparer)) {
     const u32 value = static_cast<u32>(static_cast<s16>(sifted_index));
     GT_FRAME(0x20u);
     const u32 column = comparer->f0;
@@ -76,12 +76,12 @@ GT_FUNCTION(0x08C4935Cu, func_08C4935C, Void, (Game &game, Ptr<u16> first, u32 t
     }
     put(game, frame.at(0u), column);
     put(game, frame.at(4u), table);
-    func_08C4929C(game, pointer_cast<s16>(first), hole, top, value, frame.at(0u));
+    push_heap_index(game, pointer_cast<s16>(first), hole, top, value, frame.at(0u));
 }
 
 // Heap sort of the halfword indices in [begin, end): the top goes to the end and 0x08C4935C sifts the displaced one into the smaller heap.
 // The third argument points to the comparer {column, table}.
-GT_FUNCTION(0x08C49480u, func_08C49480, Void, (Game &game, Ptr<u16> begin, u32 end, Ptr<Object_08C49480_2> comparer)) {
+GT_FUNCTION(0x08C49480u, sort_index_heap, Void, (Game &game, Ptr<u16> begin, u32 end, Ptr<Object_08C49480_2> comparer)) {
     GT_FRAME(0x30u);
     const s32 span = signed_of(end - begin);
     const u32 column = comparer->f0;
@@ -99,13 +99,13 @@ GT_FUNCTION(0x08C49480u, func_08C49480, Void, (Game &game, Ptr<u16> begin, u32 e
         put(game, frame.at(4u), table);
         put(game, frame.at(0u), column);
         *Ptr<s16>{end} = top;
-        func_08C4935C(game, begin, 0u, static_cast<u32>(count), value, frame.at(0u));
+        adjust_index_heap(game, begin, 0u, static_cast<u32>(count), value, frame.at(0u));
         bytes -= 2;
     } while (count >= 2);
 }
 
 // Copies the 0x54-byte records of [first, last) to the destination (a null destination is skipped) and returns the destination's end.
-GT_FUNCTION(0x08C49E50u, func_08C49E50, Void, (Game &game, Ptr<Object_08C49E50> source, u32 last, Ptr<Object_08C49E50_2> destination)) {
+GT_FUNCTION(0x08C49E50u, uninitialized_copy_large_records, Void, (Game &game, Ptr<Object_08C49E50> source, u32 last, Ptr<Object_08C49E50_2> destination)) {
     for (; source != last; ++source, ++destination) {
         if (destination == 0u) continue;
         for (u32 offset = 0u; offset < 0x50u; offset += 0x10u) {
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08C49E50u, func_08C49E50, Void, (Game &game, Ptr<Object_08C49E50> 
 }
 
 // Copies the 6-byte records (three halfwords) of [first, last) to the destination (a null destination is skipped) and returns its end.
-GT_FUNCTION(0x08C49F24u, func_08C49F24, Void, (Game &game, Ptr<Object_08C49F24> source, u32 last, Ptr<Object_08C49F24_2> destination)) {
+GT_FUNCTION(0x08C49F24u, uninitialized_copy_six_byte_records, Void, (Game &game, Ptr<Object_08C49F24> source, u32 last, Ptr<Object_08C49F24_2> destination)) {
     for (; source != last; ++source, ++destination) {
         if (destination == 0u) continue;
         const u32 x = source->f0;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08C49F24u, func_08C49F24, Void, (Game &game, Ptr<Object_08C49F24> 
 }
 
 // Copies the 0x18-byte records of [first, last) to the destination (a null destination is skipped) and returns its end.
-GT_FUNCTION(0x08C4AD94u, func_08C4AD94, Void, (Game &game, Ptr<Object_08C4AD94> source, Ptr<Object_08C498C4_1> last, Ptr<Object_08C4AD94_2> destination)) {
+GT_FUNCTION(0x08C4AD94u, copy_24_byte_records, Void, (Game &game, Ptr<Object_08C4AD94> source, Ptr<Object_08C498C4_1> last, Ptr<Object_08C4AD94_2> destination)) {
     for (; source != last; ++source, ++destination) {
         if (destination == 0u) continue;
         const u32 word0 = source->f0;
@@ -156,13 +156,13 @@ GT_FUNCTION(0x08C4AD94u, func_08C4AD94, Void, (Game &game, Ptr<Object_08C4AD94> 
 
 // Converts a typed value {type token, payload pointer} to the 64-bit number stored at `out`, matching the token against each type.
 // Returns 1 when converted, 0 for an unknown type (or an empty payload that no later type takes).
-GT_FUNCTION(0x08C4DF20u, func_08C4DF20, Word, (Game &game, Ptr<Object_08B19EBC> descriptor, Ptr<Object_08B19EBC_1> out)) {
+GT_FUNCTION(0x08C4DF20u, convert_value_to_double, Word, (Game &game, Ptr<Object_08B19EBC> descriptor, Ptr<Object_08B19EBC_1> out)) {
     GT_FRAME(0x10u);
     u32 token = descriptor->f0;
     if (token == static_cast<u32>(func_08B9DDB0(game))) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
-            const u64 converted = func_08B70F28(game, payload->f0);
+            const u64 converted = float_to_double(game, payload->f0);
             out->f0 = static_cast<u32>(converted);
             out->f4 = static_cast<u32>(converted >> 32);
             return 1u;
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08C4DF20u, func_08C4DF20, Word, (Game &game, Ptr<Object_08B19EBC> 
     if (token == func_08BC473C(game)) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
-            put_wide_207(game, out, func_08B71CE0(game, static_cast<u32>(s8_at(game, payload))));
+            put_wide_207(game, out, convert_int_to_double(game, static_cast<u32>(s8_at(game, payload))));
             return 1u;
         }
     }
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08C4DF20u, func_08C4DF20, Word, (Game &game, Ptr<Object_08B19EBC> 
     if (token == func_08BC45C4(game)) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
-            put_wide_207(game, out, func_08B71CE0(game, static_cast<u32>(s16_at(game, payload))));
+            put_wide_207(game, out, convert_int_to_double(game, static_cast<u32>(s16_at(game, payload))));
             return 1u;
         }
     }
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08C4DF20u, func_08C4DF20, Word, (Game &game, Ptr<Object_08B19EBC> 
     if (token == func_08BC42D4(game)) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
-            put_wide_207(game, out, func_08B71CE0(game, bits(payload->f0)));
+            put_wide_207(game, out, convert_int_to_double(game, bits(payload->f0)));
             return 1u;
         }
     }
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08C4DF20u, func_08C4DF20, Word, (Game &game, Ptr<Object_08B19EBC> 
         if (payload != 0u) {
             const u32 high = payload->f4;
             const u32 low = bits(payload->f0);
-            put_wide_207(game, out, func_08B6EE80(game, low, high));
+            put_wide_207(game, out, convert_int64_to_double(game, low, high));
             return 1u;
         }
     }
@@ -244,15 +244,15 @@ GT_FUNCTION(0x08C4DF20u, func_08C4DF20, Word, (Game &game, Ptr<Object_08B19EBC> 
             const u32 low = bits(payload->f0);
             const u32 high = payload->f4;
             // 0x08B6EE4C orders the 64-bit value against zero: a positive answer means it converts directly.
-            if (signed_of(func_08B6EE4C(game, low, high, 0u, 0u)) > 0) {
-                put_wide_207(game, out, func_08B6EE80(game, low, high));
+            if (signed_of(compare_signed_int64(game, low, high, 0u, 0u)) > 0) {
+                put_wide_207(game, out, convert_int64_to_double(game, low, high));
             } else {
                 // Otherwise half of it (the lost bit kept) is converted and doubled.
                 const u32 half_low = (low & 1u) | (high << 31) | (low >> 1);
-                const u64 half = func_08B6EE80(game, half_low, high >> 1);
+                const u64 half = convert_int64_to_double(game, half_low, high >> 1);
                 const u32 half_first = static_cast<u32>(half);
                 const u32 half_second = static_cast<u32>(half >> 32);
-                put_wide_207(game, out, func_08B71328(game, half_first, half_second, half_first, half_second));
+                put_wide_207(game, out, double_add(game, half_first, half_second, half_first, half_second));
             }
             return 1u;
         }
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08C4DF20u, func_08C4DF20, Word, (Game &game, Ptr<Object_08B19EBC> 
     if (token == func_08BC4A2C(game)) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
-            put_wide_207(game, out, func_08B71CE0(game, static_cast<u32>(s8_at(game, payload))));
+            put_wide_207(game, out, convert_int_to_double(game, static_cast<u32>(s8_at(game, payload))));
             return 1u;
         }
     }
@@ -278,7 +278,7 @@ GT_FUNCTION(0x08C4DF20u, func_08C4DF20, Word, (Game &game, Ptr<Object_08B19EBC> 
 
 // Converts a typed value {type token, payload pointer} to the boolean byte stored at `out` (one type stores its raw byte).
 // Returns 1 when a type matched, 0 otherwise.
-GT_FUNCTION(0x08C4E448u, func_08C4E448, Word, (Game &game, Ptr<Object_08B19EF4> descriptor, Ptr<u8> out)) {
+GT_FUNCTION(0x08C4E448u, get_value_as_bool, Word, (Game &game, Ptr<Object_08B19EF4> descriptor, Ptr<u8> out)) {
     GT_FRAME(0x10u);
     u32 token = descriptor->f0;
     if (token == static_cast<u32>(func_08B9DDB0(game))) {
@@ -388,7 +388,7 @@ GT_FUNCTION(0x08C4E448u, func_08C4E448, Word, (Game &game, Ptr<Object_08B19EF4> 
 
 // Checked cast of a handle: returns the held object's address + 8 when its type (virtual +8, or a default when empty) is the static at 0x08D77380,
 // else 0. Both statics are built on first use under their guards.
-GT_FUNCTION(0x08C4E6B0u, func_08C4E6B0, Word, (Game &game, Ptr<Object_08C4E6B0> handle)) {
+GT_FUNCTION(0x08C4E6B0u, get_payload_if_type_matches, Word, (Game &game, Ptr<Object_08C4E6B0> handle)) {
     GT_FRAME(0x20u);
     if (handle == 0u) {
         return 0u;

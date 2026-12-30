@@ -34,7 +34,7 @@ using namespace structured;
 using namespace st_089C5148;
 
 // Returns the element count of the vector at object+0x160+0xC*index, where index is the word at object+0x178.
-GT_FUNCTION(0x089CDFC4u, func_089CDFC4, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
+GT_FUNCTION(0x089CDFC4u, count_current_vector_elements, Word, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     const u32 index = object->fF0.f88;
     const Ptr<Object_089CDFC4_vector> vector = object + index * 0xCu + 0x160u;
     const u32 begin = vector->f0;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x089CDFC4u, func_089CDFC4, Word, (Game &game, Ptr<Object_0896E9F4_1
 
 // (owner, value): pushes value into the vector at owner + 0x14. A full vector (end == limit) goes to 0x08C1ABE0(list, end, value);
 // otherwise 0x08A40C24 builds the element at a non-null end and the end advances by 4.
-GT_FUNCTION(0x08A413B0u, func_08A413B0, Void, (Game &game, Ptr<Object_08A413B0> owner, Ptr<u32> value)) {
+GT_FUNCTION(0x08A413B0u, push_back_value, Void, (Game &game, Ptr<Object_08A413B0> owner, Ptr<u32> value)) {
     const Ptr<Object_08C1ABE0> list = address_of(owner->f14);
     u32 end;
     {
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A413B0u, func_08A413B0, Void, (Game &game, Ptr<Object_08A413B0> 
             return;
         }
     }
-    func_08C1ABE0(game, list, end, value);
+    insert_holder_into_vector(game, list, end, value);
 }
 
 // (-, source, a2, other): builds two holders on the frame (0x08A40E90 from other, 0x08A40CF8 from source), checks the second's
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A41414u, mDomNodeList_push, Word, (Game &game, u32, u32 source, 
     mDomNodeList_holder_from(game, &second_holder, source);
     const Ptr<Object_08A413B0> object = second_holder;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A413B0(game, object, &first_holder);
+    push_back_value(game, object, &first_holder);
     gt_core_holder_destroy(game, &second_holder);
     return gt_core_holder_destroy(game, &first_holder);
 }

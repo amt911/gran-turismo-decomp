@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> 
     GT_LOCAL(Object_089E8408_current, name_vector, 0x34u);
     Ptr<Object_08808D54> klass = self->f14;
     if (klass == 0u) gt_core_null_object_check(game);
-    func_08A7F8E8(game, &name, klass, 0u, text_08CA9CCC);
+    build_qualified_path(game, &name, klass, 0u, text_08CA9CCC);
     func_08A76724(game, &name_vector, address_of(name));
     func_08A8DB8C(game, out, address_of(name_vector));
     func_08A75A88(game, &name_vector.f0[0]);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> 
     put(game, frame.at(0x4Cu), header);
     put(game, frame.at(0x50u), header);
     if (klass == 0u) gt_core_null_object_check(game);
-    func_08A7D1F8(game, klass, tree);
+    insert_entries_under_lock(game, klass, tree);
 
     GT_LOCAL(u32, owner_ref, 0x10u);
     GT_LOCAL(u32, owner_slot, 8u);
@@ -93,9 +93,9 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> 
                 func_08A7C0E0(game, &owner_ref, address_of(owner_slot));
                 const Ptr<Object_08808D54> owner = owner_ref;
                 if (owner == 0u) gt_core_null_object_check(game);
-                func_08A7F8E8(game, &text, owner, 0u, text_08CA9CCC);
+                build_qualified_path(game, &text, owner, 0u, text_08CA9CCC);
                 func_08A76724(game, &lookup_name, address_of(text));
-                func_08A8CE2C(game, pointer_cast<Object_08A8CE2C>(&found), out, pointer_cast<Object_08A8CE2C_2>(&lookup_name));
+                resolve_symbol_path(game, pointer_cast<Object_08A8CE2C>(&found), out, pointer_cast<Object_08A8CE2C_2>(&lookup_name));
                 func_08A75A88(game, &lookup_name.f0[0]);
                 if (found == 0u) {
                     const Ptr<Object_08808D54> registered = owner_ref;
@@ -123,10 +123,10 @@ GT_FUNCTION(0x08A192D4u, func_08A192D4, Void, (Game &game, Ptr<Object_08A18E28> 
                 gt_core_holder_destroy(game, &owner_ref);
             }
         }
-        node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
+        node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
     }
     func_08A8C1C4(game, out);
-    func_08C00860(game, tree, word(game, frame.at(0x48u)));
+    erase_subtree(game, tree, word(game, frame.at(0x48u)));
     release_string(game, name, frame.at(0u));
 }
 

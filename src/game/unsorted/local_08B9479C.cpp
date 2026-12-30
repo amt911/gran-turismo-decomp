@@ -46,7 +46,7 @@ GT_FUNCTION(0x08B9479Cu, func_08B9479C, Void, (Game &game, u32 destination, u32 
 
 // Sorts 8-byte records [begin, middle) and [middle, end): sifts the left part into a heap, inserts each smaller
 // right record (keys compared as strings), then sorts the heap of [begin, middle). `flag` is a byte kept in the frame.
-GT_FUNCTION(0x08BDAA80u, func_08BDAA80, Void, (Game &game, Ptr<Object_08BDA784> begin, Ptr<Object_08BDA4F0> middle, Ptr<Object_08BDA4F0> end, Ptr<Object_08BDA4F0> flag)) {
+GT_FUNCTION(0x08BDAA80u, partial_sort_by_string, Void, (Game &game, Ptr<Object_08BDA784> begin, Ptr<Object_08BDA4F0> middle, Ptr<Object_08BDA4F0> end, Ptr<Object_08BDA4F0> flag)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08BDA87C_3, local_0, 0u);
     const u32 span = middle - begin;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08BDAA80u, func_08BDAA80, Void, (Game &game, Ptr<Object_08BDA784> 
             put(game, frame.at(8u), low);
             put(game, frame.at(0xCu), high);
             record -= 8u;
-            func_08BDA87C(game, begin, static_cast<u32>(half) - index, static_cast<u32>(count), frame.at(8u), record + 8u);
+            adjust_heap_by_string(game, begin, static_cast<u32>(half) - index, static_cast<u32>(count), frame.at(8u), record + 8u);
             if (static_cast<u32>(half) == index) break;
         }
     }
@@ -77,17 +77,17 @@ GT_FUNCTION(0x08BDAA80u, func_08BDAA80, Void, (Game &game, Ptr<Object_08BDA784> 
                 put(game, cursor + 4u, head_high);
                 local_0.f4 = probe_high;
                 local_0.f0 = probe;
-                func_08BDA87C(game, begin, 0u, static_cast<u32>(count), &local_0, cursor);
+                adjust_heap_by_string(game, begin, 0u, static_cast<u32>(count), &local_0, cursor);
             }
             cursor += 8u;
         } while (cursor < end);
     }
-    func_08BDA9C8(game, begin, middle);
+    sort_heap_by_string(game, begin, middle);
 }
 
 // Runs the invoker's first method on the object picked by *index_slot, converts `value` to a float,
 // and ends in the second method with the adjusted result and that float.
-GT_FUNCTION(0x08C00610u, func_08C00610, Word, (Game &game, Ptr<Object_08C00610> invoker, Ptr<Object_08C00610_1> index_slot, u32 value)) {
+GT_FUNCTION(0x08C00610u, Class_08CCF080_call_methods_with_float, Word, (Game &game, Ptr<Object_08C00610> invoker, Ptr<Object_08C00610_1> index_slot, u32 value)) {
     GT_FRAME(0x10u);
     const u32 tag = invoker->f18;
     const u32 index = index_slot->f0;

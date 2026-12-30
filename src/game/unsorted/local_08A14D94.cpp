@@ -38,7 +38,7 @@ u32 registry(Game &game, u32 ref) {
 
 } // namespace
 
-GT_FUNCTION(0x08A14D94u, func_08A14D94, Void, (Game &game, Ptr<Object_08A14D94> self)) {
+GT_FUNCTION(0x08A14D94u, load_project_and_start_thread, Void, (Game &game, Ptr<Object_08A14D94> self)) {
     constexpr u32 kEmptyText = text_08CA9B30;
     constexpr u32 kFormatText = text_08CA9B40;
     constexpr u32 kWorkerEntry = 0x08A14D6Cu;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A14D94u, func_08A14D94, Void, (Game &game, Ptr<Object_08A14D94> 
     const Ptr<Object_089C5D04_1> found_in = registry(game, address_of(registry_ref));
     GT_LOCAL(Object_08B85EB8, text, 8u);
     String_from_text(game, &text, kEmptyText, frame.at(3u));
-    func_089C5D04(game, &handle_ref.f0, found_in, address_of(text));
+    get_project_value_by_name(game, &handle_ref.f0, found_in, address_of(text));
     release(game, address_of(text), frame.at(1u));
     if (handle_ref.f0 == 0u) {
         GT_LOCAL(u8, buffer, 0x24u);
@@ -59,22 +59,22 @@ GT_FUNCTION(0x08A14D94u, func_08A14D94, Void, (Game &game, Ptr<Object_08A14D94> 
         const Ptr<Object_089C4FD4> owner = registry(game, address_of(registry_ref));
         GT_LOCAL(Object_08B85EB8, label, 4u);
         String_from_text(game, &label, &buffer, frame.at(2u));
-        func_089C9F24(game, owner, &handle_ref, address_of(label), 1u);
+        load_project_from_file(game, owner, &handle_ref, address_of(label), 1u);
         release(game, address_of(label), frame.at(0u));
     }
-    func_089C6370(game, registry(game, address_of(registry_ref)));
+    create_update_context(game, registry(game, address_of(registry_ref)));
     const Ptr<Object_08A14D94_entry> entry = func_089C4FD4(game, registry(game, address_of(registry_ref)));
     const Ptr<Object_08A1AA24> slot_object = address_of(self->f18);
     call_pointer(game, entry->f0->f124, {entry});
     func_08AD0018(game, slot_object);
-    func_08A1AA24(game, slot_object, entry);
+    set_value_locked(game, slot_object, entry);
     put(game, frame.at(0x18u), 0x10000u);
     put(game, frame.at(0x20u), self);
     put(game, frame.at(0x1Cu), kWorkerEntry);
     put(game, frame.at(0x14u), 0u);
-    const u32 attributes = func_08B2E314(game, 1u, 5u);
+    const u32 attributes = get_ranged_priority(game, 1u, 5u);
     const u32 state = func_08B2E134(game, attributes);
-    const Ptr<Object_08B1BA0C> handle = func_08B2E7DC(game, frame.at(0x1Cu), frame.at(0x14u), state);
+    const Ptr<Object_08B1BA0C> handle = create_thread_record(game, frame.at(0x1Cu), frame.at(0x14u), state);
     put(game, self + 0x104u, handle);
     func_08B2E214(game, address_of(handle->f0));
     gt_core_holder_destroy(game, &handle_ref.f0);

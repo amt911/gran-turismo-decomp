@@ -110,9 +110,9 @@ GT_FUNCTION(0x08858AC4u, mCarObject_register_members, Word, (Game &game, Ptr<Obj
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, shared);
-    func_08B8850C(game, self, &g_08CF6F14, 0x08858D90u);
-    func_08B87108(game, self, text_08C9E5DC, 0x08858958u);
-    return func_08B87108(game, self, text_08C9E5E8, 0x08858870u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08858D90u);
+    register_native_method(game, self, text_08C9E5DC, 0x08858958u);
+    return register_native_method(game, self, text_08C9E5E8, 0x08858870u);
 }
 
 // MRaceOperator::clear: under the mutex at a0 + 8, resets the fields of the object a0 points to, its parts, its helper at
@@ -137,10 +137,10 @@ GT_FUNCTION(0x0885C3C8u, RaceOperator_clear, Word, (Game &game, Ptr<Object_0885C
         object->f2C = 0xFFFFFFFFu;
         object->f28 = 0xFFFFFFFFu;
         const Ptr<Object_0885C3C8_first_owner> first_owner = self->f0;
-        func_088D5AFC(game, first_owner->f7C);
-        func_0889406C(game, self->f0->f80);
+        set_default_2(game, first_owner->f7C);
+        clear_block(game, self->f0->f80);
         func_08893D08(game, self->f0->f84);
-        func_088D43E4(game, self->f0->f88);
+        reset_record_and_fields(game, self->f0->f88);
         const Ptr<Object_0885C3C8_helper> helper = self->f0->f78;
         if (helper != 0u) {
             const u32 held = helper->f4;
@@ -153,7 +153,7 @@ GT_FUNCTION(0x0885C3C8u, RaceOperator_clear, Word, (Game &game, Ptr<Object_0885C
         }
         self->f0->f78 = 0u;
         for (u32 offset = 0u; offset != 0x620u; offset += 0x188u) {
-            func_0885D5E0(game, self->f0->f0 + offset);
+            initialize_record(game, self->f0->f0 + offset);
         }
         u32 address = 0u;
         for (u32 index = 0u; index != 2u; ++index) {
@@ -202,7 +202,7 @@ GT_FUNCTION(0x0885C5C0u, func_0885C5C0, Word, (Game &game, Ptr<Object_0885C3C8> 
 
 // Under the mutex at a0 + 8, adds a record to the table of up to four (a1, a2, the byte object_argument, t0 and t1 describe it) and
 // stamps it with the personal id and its index. Returns the index, or -1 when the table is full.
-GT_FUNCTION(0x0885CBCCu, func_0885CBCC, Word, (Game &game, Ptr<Object_0885CBCC> self, Ptr<u8> source, u32 parameter, u32 object_argument, Ptr<Object_0881AFA0_1> entries, Ptr<u32> extra)) {
+GT_FUNCTION(0x0885CBCCu, add_reservation, Word, (Game &game, Ptr<Object_0885CBCC> self, Ptr<u8> source, u32 parameter, u32 object_argument, Ptr<Object_0881AFA0_1> entries, Ptr<u32> extra)) {
     const u32 flag = object_argument & 0xFFu;
     GT_FRAME(0x30u);
     const u32 mutex = self + 8u;
@@ -214,9 +214,9 @@ GT_FUNCTION(0x0885CBCCu, func_0885CBCC, Word, (Game &game, Ptr<Object_0885CBCC> 
     } else {
         const u32 used = static_cast<u32>(index);
         const Ptr<Object_0885D480> record = table->f0 + used * 392u;
-        func_0885D480(game, record, source);
-        func_0885DAB0(game, address_of(record->f0), parameter);
-        func_0885DBF4(game, record, flag, entries, extra);
+        set_string_or_clear(game, record, source);
+        copy_three_char_string(game, address_of(record->f0), parameter);
+        fill_entry_record(game, record, flag, entries, extra);
         const u64 id = RaceOperator_personal_id(game, pointer_cast<Object_0885BBD8>(self));
         record->f38 = static_cast<u32>(id);
         record->f3C = static_cast<u32>(id >> 32) | (used << 24);
@@ -227,7 +227,7 @@ GT_FUNCTION(0x0885CBCCu, func_0885CBCC, Word, (Game &game, Ptr<Object_0885CBCC> 
 }
 
 // The spare entry a1 (48 bytes each, from +0xB8) of the record a0, or null when its word at +0x118 + 4 * a1 is -1.
-GT_FUNCTION(0x0885DA7Cu, func_0885DA7C, Word, (Game &game, Ptr<Object_0885D4CC> record, u32 index)) {
+GT_FUNCTION(0x0885DA7Cu, get_spare_driver_parameter, Word, (Game &game, Ptr<Object_0885D4CC> record, u32 index)) {
     const u32 state = record->f118[index];
     Ptr<Object_0885C1D0_3> entry = 0u;
     if (state != 0xFFFFFFFFu) entry = address_of(record->fB8[index]);
@@ -236,7 +236,7 @@ GT_FUNCTION(0x0885DA7Cu, func_0885DA7C, Word, (Game &game, Ptr<Object_0885D4CC> 
 
 // Fills the record a0: copies the car parameter a2 (if any) with the target flag target_word, and takes the two entries of the list
 // a3 (if any), marking at +0x40 which were taken.
-GT_FUNCTION(0x0885DBF4u, func_0885DBF4, Void, (Game &game, Ptr<Object_0885D480> record, u32 target_word, Ptr<Object_0881AFA0_1> parameter, Ptr<u32> list)) {
+GT_FUNCTION(0x0885DBF4u, fill_entry_record, Void, (Game &game, Ptr<Object_0885D480> record, u32 target_word, Ptr<Object_0881AFA0_1> parameter, Ptr<u32> list)) {
     const u32 target = target_word & 0xFFu;
     GT_FRAME(0x30u);
     record->f16 = 1u;
@@ -253,7 +253,7 @@ GT_FUNCTION(0x0885DBF4u, func_0885DBF4, Void, (Game &game, Ptr<Object_0885D480> 
         for (u32 index = 0u; index != 2u; ++index) {
             const Ptr<Object_0885C1D0_3> item = list[index];
             if (item != 0u && parameter != 0u) {
-                func_08897470(game, address_of(record->f58[index]), item);
+                assign_from(game, address_of(record->f58[index]), item);
                 record->f40[index] = 1u;
             } else {
                 record->f40[index] = 0u;
@@ -268,7 +268,7 @@ GT_FUNCTION(0x0885DBF4u, func_0885DBF4, Void, (Game &game, Ptr<Object_0885D480> 
 
 // The signed byte at +4 of the data of entry a1 (80 bytes each, from +0x4120 of the block a0 points to); a1 itself when
 // that byte is -1.
-GT_FUNCTION(0x0885E61Cu, func_0885E61C, Word, (Game &game, Ptr<Object_0885E61C> self, u32 index)) {
+GT_FUNCTION(0x0885E61Cu, get_mapped_index, Word, (Game &game, Ptr<Object_0885E61C> self, u32 index)) {
     const Ptr<Object_0885E61C_entry> entry = address_of(self->f0->f4120[index]);
     const Ptr<Object_0885E61C_data> data = entry + entry->f24;
     const s32 value = data->f4;

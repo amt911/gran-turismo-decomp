@@ -175,7 +175,7 @@ GT_FUNCTION(0x088578B0u, MCarParameter_isCVT, Word, (Game &game, u32 value, Ptr<
     const u32 container = func_08854678(game, owner);
     const Ptr<Object_08932598> block = CarParameter_selected_block_address(game, container);
     gt_core_holder_destroy(game, &spec_slot);
-    const u32 flag = func_08932598(game, block);
+    const u32 flag = is_cvt(game, block);
     adhoc_new_bool_object(game, address_of(made_slot), flag);
     if (result != address_of(made_slot)) gt_core_holder_reset(game, result, made_slot);
     return gt_core_holder_destroy(game, &made_slot);

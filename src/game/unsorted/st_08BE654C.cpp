@@ -109,15 +109,15 @@ GT_FUNCTION(0x08BE75C4u, mScriptWatcher_destroy, Word, (Game &game, Ptr<mScriptW
 // object, stores the vtable 0x08CCFC90 in it and destroys the two halves at +0x20 and +0x30 with 0x089FA09C. The record is then
 // inserted (0x08BE5CB8 below the count (end - begin) / 64, else 0x08BE8700), the halves are destroyed with 0x089F9B74 and
 // 0x089D6684 destroys the scratch object; its result is returned.
-GT_FUNCTION(0x08BE8A4Cu, func_08BE8A4C, Word, (Game &game, Ptr<mFaceColorInterpolator> self, u32 index)) {
+GT_FUNCTION(0x08BE8A4Cu, mFaceColorInterpolator_resize_elements, Word, (Game &game, Ptr<mFaceColorInterpolator> self, u32 index)) {
     const Ptr<Object_08BE5A78> vector = address_of(self->fA8);
     const u32 vtable = methods_08CCFC90;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, temporary, 0u);
-    func_089D76A8(game, pointer_cast<Object_089D76A8>(&temporary));
+    Class_08CCF440_construct_2(game, pointer_cast<Object_089D76A8>(&temporary));
     temporary = vtable;
-    func_089FA09C(game, frame.at(0x20u));
-    func_089FA09C(game, frame.at(0x30u));
+    construct_with_default_record_2(game, frame.at(0x20u));
+    construct_with_default_record_2(game, frame.at(0x30u));
     const Ptr<Object_08C0CE08_2> begin = pointer_cast<Object_08C0CE08_2>(vector->f0);
     const Ptr<Object_089F7908> end = pointer_cast<Object_089F7908>(vector->f4);
     const u32 count = static_cast<u32>(signed_of(end - begin) >> 6);
@@ -127,8 +127,8 @@ GT_FUNCTION(0x08BE8A4Cu, func_08BE8A4C, Word, (Game &game, Ptr<mFaceColorInterpo
         func_08BE8700(game, vector, pointer_cast<Object_08BE7828>(end), index - count, pointer_cast<Object_08BE84CC_2>(&temporary));
     }
     temporary = vtable;
-    func_089F9B74(game, frame.at(0x30u));
-    func_089F9B74(game, frame.at(0x20u));
+    destroy_range_and_free(game, frame.at(0x30u));
+    destroy_range_and_free(game, frame.at(0x20u));
     return func_089D6684(game, &temporary);
 }
 
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08BE8A4Cu, func_08BE8A4C, Word, (Game &game, Ptr<mFaceColorInterpo
 // or the vtable entry at that offset when bit 0 of this[0x18] is set. Its result, moved by this[0x28] >> 1, is the object of the
 // second function, this[0x24] (or its vtable entry when bit 0 of this[0x28] is set), which runs on that object and a frame
 // filled by 0x08BE9098 from a2. Returns the second function's v0.
-GT_FUNCTION(0x08BEBECCu, func_08BEBECC, Word, (Game &game, Ptr<Object_08BEBECC> self, Ptr<Object_08BEBECC_1> ref, Ptr<Object_08974C20_3> extra)) {
+GT_FUNCTION(0x08BEBECCu, Class_08CCDA98_set_bound_float_pair, Word, (Game &game, Ptr<Object_08BEBECC> self, Ptr<Object_08BEBECC_1> ref, Ptr<Object_08974C20_3> extra)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_089761DC, local_0, 0u);
     const u32 flags = self->f18;
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08BEBECCu, func_08BEBECC, Word, (Game &game, Ptr<Object_08BEBECC> 
     const u32 second_field = self->f24;
     u32 second = second_field;
     if ((second_flags & 1u) != 0u) second = word(game, target->f0 + second_field);
-    func_08BE9098(game, &local_0, extra);
+    read_float_pair(game, &local_0, extra);
     return call_address(game, second, {target, address_of(local_0)}).v0;
 }
 

@@ -96,10 +96,10 @@ using namespace st_08B7564C;
 // Advances the 64-bit LCG state at +0xA8 (multiplier 0x5851F42D4C957F2D, +1) and returns the new high word with bit 31
 // cleared. 0x08B796C4 gives the object: the state is read from the second answer, stored in the first and read back
 // from a third.
-GT_FUNCTION(0x08B7AD4Cu, func_08B7AD4C, Word, (Game &game)) {
+GT_FUNCTION(0x08B7AD4Cu, get_random_number_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B7AD4C_destination> destination = func_08B796C4(game);
-    const Ptr<Object_08B7AD4C_source> source = func_08B796C4(game);
+    const Ptr<Object_08B7AD4C_destination> destination = libc_reent(game);
+    const Ptr<Object_08B7AD4C_source> source = libc_reent(game);
     const u32 low = source->fA8;
     const u32 high = source->fAC;
     const u64 product = static_cast<u64>(low) * 0x4C957F2Du;
@@ -111,13 +111,13 @@ GT_FUNCTION(0x08B7AD4Cu, func_08B7AD4C, Word, (Game &game)) {
     const u32 next_high = carry + accumulated;
     destination->fA8 = next_low;
     destination->fAC = next_high;
-    const Ptr<Object_08B7AD4C_again> again = func_08B796C4(game);
+    const Ptr<Object_08B7AD4C_again> again = libc_reent(game);
     return again->fAC & 0x7FFFFFFFu;
 }
 
 // strtoll with reentrancy block `a0`: text `a1`, optional end pointer `a2`, base `a3` (0 = from the prefix). On overflow
 // returns the 64-bit limit and sets errno to ERANGE.
-GT_FUNCTION(0x08B7E014u, func_08B7E014, DoubleWord, (Game &game, u32 errno_out, Ptr<s8> text, u32 end_out, u32 base)) {
+GT_FUNCTION(0x08B7E014u, parse_signed_int64, DoubleWord, (Game &game, u32 errno_out, Ptr<s8> text, u32 end_out, u32 base)) {
     GT_FRAME(0x40u);
     put(game, frame.at(4u), errno_out);
     put(game, frame.at(8u), end_out);
@@ -153,9 +153,9 @@ GT_FUNCTION(0x08B7E014u, func_08B7E014, DoubleWord, (Game &game, u32 errno_out, 
     const u32 base_high = static_cast<u32>(signed_of(base) >> 31);
     const u32 limit_low = negative ? 0u : 0xFFFFFFFFu;
     const u32 limit_high = negative ? 0x80000000u : 0x7FFFFFFFu;
-    const u32 remainder_digit = func_08B708C4(game, limit_low, limit_high, base, base_high);
+    const u32 remainder_digit = modulo_unsigned_int64(game, limit_low, limit_high, base, base_high);
     put(game, frame.at(0u), remainder_digit);
-    const u64 cutoff = func_08B702B4(game, limit_low, limit_high, base, base_high);
+    const u64 cutoff = divide_unsigned_int64(game, limit_low, limit_high, base, base_high);
     const u64 wide_base = static_cast<u64>(base_high) << 32 | base;
 
     u64 total = 0u;

@@ -34,7 +34,7 @@ u32 number_cache(Game &game, u32 ios, u32 slot, u32 index) {
     put8(game, built + 0x25u, 0u);
     put8(game, built + 0x64u, 0u);
     func_08C661C4(game, built, locale_at);
-    func_08B5C2F8(game, word(game, locale_at), built, index);
+    install_slot_entry(game, word(game, locale_at), built, index);
     return word(game, slot);
 }
 
@@ -111,7 +111,7 @@ u64 put_number(Game &game, u32 self, u32 iterator, u32 ios, u32 fill_byte, u32 l
     u64 magnitude = pair(low, high);
     if (negative) magnitude = 0u - magnitude;
     // The second argument is the unused half of the register pair.
-    u32 length = func_08C5B850(game, buffer + 0x28u, buffer + 0x28u, static_cast<u32>(magnitude), static_cast<u32>(magnitude >> 32),
+    u32 length = write_uint64_digits_backwards(game, buffer + 0x28u, buffer + 0x28u, static_cast<u32>(magnitude), static_cast<u32>(magnitude >> 32),
                                literals, flags);
     const u32 grouping_used = u8_at(game, cache + 0x10u);
     u32 text = buffer - length + 0x28u;
@@ -124,7 +124,7 @@ u64 put_number(Game &game, u32 self, u32 iterator, u32 ios, u32 fill_byte, u32 l
         const u32 separator = static_cast<u32>(s8_at(game, cache + 0x25u));
         const u32 grouping = word(game, cache + 8u);
         const u32 grouping_size = word(game, cache + 0xCu);
-        func_08C59E34(game, word(game, locals + 0x18u), grouping, grouping_size, separator, ios, grouped, text, locals);
+        group_digits_and_get_length(game, word(game, locals + 0x18u), grouping, grouping_size, separator, ios, grouped, text, locals);
         text = grouped;
     }
 
@@ -159,7 +159,7 @@ u64 put_number(Game &game, u32 self, u32 iterator, u32 ios, u32 fill_byte, u32 l
     if (signed_of(length) < width) {
         // Pads to the field width in a new stack buffer.
         const u32 padded = padded_room.at(0u);
-        func_08C5F858(game, word(game, locals + 0x18u), word(game, locals + 0x1Cu), static_cast<u32>(width), ios, padded, text,
+        write_padded_number_set_length(game, word(game, locals + 0x18u), word(game, locals + 0x1Cu), static_cast<u32>(width), ios, padded, text,
                       locals);
         length = word(game, locals);
         text = padded;
@@ -170,12 +170,12 @@ u64 put_number(Game &game, u32 self, u32 iterator, u32 ios, u32 fill_byte, u32 l
 } // namespace
 
 // num_put of a signed 64-bit integer (low:high): self = locale facet, iterator = {stream buffer, failed}, ios, fill character.
-GT_FUNCTION(0x08C677D4u, func_08C677D4, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, u32 iterator, Ptr<Object_08B659B4> ios, u32 fill, u32 low, u32 high)) {
+GT_FUNCTION(0x08C677D4u, put_signed_long_long, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, u32 iterator, Ptr<Object_08B659B4> ios, u32 fill, u32 low, u32 high)) {
     return put_number(game, self, iterator, ios, fill, low, high, true);
 }
 
 // num_put of an unsigned 64-bit integer (low:high): self = locale facet, iterator = {stream buffer, failed}, ios, fill character.
-GT_FUNCTION(0x08C67BD8u, func_08C67BD8, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, u32 iterator, Ptr<Object_08B659B4> ios, u32 fill, u32 low, u32 high)) {
+GT_FUNCTION(0x08C67BD8u, put_unsigned_long_long, DoubleWord, (Game &game, Ptr<Object_08C59E90> self, u32 iterator, Ptr<Object_08B659B4> ios, u32 fill, u32 low, u32 high)) {
     return put_number(game, self, iterator, ios, fill, low, high, false);
 }
 

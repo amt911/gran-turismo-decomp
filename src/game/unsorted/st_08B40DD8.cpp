@@ -57,7 +57,7 @@ using namespace structured;
 using namespace st_08B40DD8;
 
 // Advances the state machine of every record in the list of the object (a0). Returns 1 when no record has its byte +4 set.
-GT_FUNCTION(0x08B40DD8u, func_08B40DD8, Word, (Game &game, Ptr<Object_08B08450> object)) {
+GT_FUNCTION(0x08B40DD8u, advance_record_states, Word, (Game &game, Ptr<Object_08B08450> object)) {
     GT_FRAME(0x30u);
     Ptr<Object_08B40DD8_node> node = func_08B3F3C8(game, address_of(object->f8DC));
     if (node == 0u) {
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B40DD8u, func_08B40DD8, Word, (Game &game, Ptr<Object_08B08450> 
 
 // Asks the device of the object (a0, pointer at +0xB0) for 0x4E9C and, if it answers, sends it request 0x4E9B with a
 // block built on the stack. Returns 1 when that request's result is not zero.
-GT_FUNCTION(0x08B40FD4u, func_08B40FD4, Word, (Game &game, Ptr<Object_08B08450> object)) {
+GT_FUNCTION(0x08B40FD4u, Class_08CDA9A0_send_request_if_device_ready, Word, (Game &game, Ptr<Object_08B08450> object)) {
     GT_FRAME(0x540u);
     const Ptr<Object_08B46270> device = object->fB0;
     const u32 status = call_virtual(game, device, 0x54u, {device, 0x4E9Cu, 0u, 0u}).v0;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08B40FD4u, func_08B40FD4, Word, (Game &game, Ptr<Object_08B08450> 
 
 // When the object (a0) reports ready (virtual +0x24), sets up the record held in slot a2 with type byte t1, copies t0
 // bytes from a3 into the object. Returns 1 when it ran, 0 when not ready.
-GT_FUNCTION(0x08B41084u, func_08B41084, Word, (Game &game, Ptr<Object_08B08450> object, u32 a1, Ptr<Object_08B41084_2> slot, Ptr<u8> data, u32 size, u32 type_word)) {
+GT_FUNCTION(0x08B41084u, Class_08CDA9A0_set_up_slot_record, Word, (Game &game, Ptr<Object_08B08450> object, u32 a1, Ptr<Object_08B41084_2> slot, Ptr<u8> data, u32 size, u32 type_word)) {
     const u32 type = type_word & 0xFFu;
     GT_FRAME(0x20u);
     if (call_virtual(game, object, 0x24u, {object, a1}).v0 == 0u) {
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08B41084u, func_08B41084, Word, (Game &game, Ptr<Object_08B08450> 
     func_08B089A8(game, record, 0x100u, type);
     record->f38 = 1u;
     const Ptr<Object_08B3F7CC> name = func_08B08998(game, record, type);
-    func_08B3F7CC(game, name, address_of(object->fBB8));
+    copy_record_4(game, name, address_of(object->fBB8));
     if (data != 0u && size != 0u) {
         gt_libc_memcpy(game, object + 0xBD2u, data, size);
         object->fCD4 = size;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08B41084u, func_08B41084, Word, (Game &game, Ptr<Object_08B08450> 
 }
 
 // Hands the record held in slot a1, with type byte type_word, to the object (a0, virtual +0x34). Returns 1 when accepted.
-GT_FUNCTION(0x08B4115Cu, func_08B4115C, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B4115C_1> slot, u32 type_word)) {
+GT_FUNCTION(0x08B4115Cu, Class_08CDA9A0_submit_slot_record, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B4115C_1> slot, u32 type_word)) {
     const u32 type = type_word & 0xFFu;
     GT_FRAME(0x10u);
     const u32 record = slot->f0;
@@ -165,39 +165,39 @@ GT_FUNCTION(0x08B4115Cu, func_08B4115C, Word, (Game &game, Ptr<Object_08B08450> 
 
 // Under the lock of the object (a0): finds the record for a1 and passes it with a2, a3, t0 and byte t1 to 0x08B40950.
 // Returns that result, or 0 when there is no record.
-GT_FUNCTION(0x08B411D4u, func_08B411D4, Word, (Game &game, Ptr<Object_08B08450> object, u32 key, u32 data, u32 size, u32 extra, u32 type_word)) {
+GT_FUNCTION(0x08B411D4u, send_to_entry_by_key, Word, (Game &game, Ptr<Object_08B08450> object, u32 key, u32 data, u32 size, u32 extra, u32 type_word)) {
     const u32 type = type_word & 0xFFu;
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f12C);
     GT_FRAME(0x20u);
     gt_libc_page_heap_heap_lock(game, lock);
     const u32 record = func_08B3EE18(game, address_of(object->f8DC), key);
     u32 result = 0u;
-    if (record != 0u) result = func_08B40950(game, object, record, data, size, extra, type);
+    if (record != 0u) result = send_to_entry(game, object, record, data, size, extra, type);
     gt_libc_page_heap_heap_unlock(game, lock);
     return result;
 }
 
 // Refills the record held in slot a1 for the object (a0): builds a temporary on the stack, copies it to record +0x10
 // and stores the answer of the object's virtual +0x98 at record +0x38.
-GT_FUNCTION(0x08B41288u, func_08B41288, Void, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B41288_1> slot)) {
+GT_FUNCTION(0x08B41288u, Class_08CDA9A0_refresh_slot_record, Void, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B41288_1> slot)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_088D4768_1, temporary, 0u);
     const Ptr<Object_08B089A8> record = slot->f0;
     func_08B09F98(game, &temporary);
     func_08B0979C(game);
     func_08B09528(game);
-    func_08B09298(game, record + 0x10u, address_of(temporary));
+    copy_ten_words(game, record + 0x10u, address_of(temporary));
     func_08B089A8(game, record, 0x100u, object->fAC);
     const u32 answer = call_virtual(game, object, 0x98u, {object}).v0;
     record->f38 = answer;
     const Ptr<Object_08B3F7CC> name = func_08B08998(game, record, object->fAC);
-    func_08B3F7CC(game, name, address_of(object->fBB8));
+    copy_record_4(game, name, address_of(object->fBB8));
     func_08B09290(game);
 }
 
 // Under the lock of the object (a0): looks up id a1 in its slot table and returns word +4 of what the slot's entry
 // points to, or 0 when there is none.
-GT_FUNCTION(0x08B415E4u, func_08B415E4, Word, (Game &game, Ptr<Object_08B08450> object, u32 id)) {
+GT_FUNCTION(0x08B415E4u, Class_08CDA9A0_get_value_by_id, Word, (Game &game, Ptr<Object_08B08450> object, u32 id)) {
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f12C);
     const Ptr<Object_08B41560_table> table = object + 0x454u;
     GT_FRAME(0x10u);
@@ -217,7 +217,7 @@ GT_FUNCTION(0x08B415E4u, func_08B415E4, Word, (Game &game, Ptr<Object_08B08450> 
 
 // Handles a message (a3, total length t0, packet a1) for the object (a0): when the length is consistent and the id at
 // message +8 has a slot whose record accepts its sequence (+0x10, +0x14), forwards the data to 0x08B3E670.
-GT_FUNCTION(0x08B41834u, func_08B41834, Void, (Game &game, Ptr<Object_08B41834> object, Ptr<Object_08B41834_1> packet, u32, Ptr<Object_08B41834_3> message, u32 length)) {
+GT_FUNCTION(0x08B41834u, receive_sequenced_data, Void, (Game &game, Ptr<Object_08B41834> object, Ptr<Object_08B41834_1> packet, u32, Ptr<Object_08B41834_3> message, u32 length)) {
     u32 record;
     u32 data;
     u32 sequence_low;
@@ -263,21 +263,21 @@ GT_FUNCTION(0x08B41834u, func_08B41834, Void, (Game &game, Ptr<Object_08B41834> 
             }
         }
     }
-    func_08B3E670(game, record, data, sequence_low, sequence_high);
+    copy_into_buffer(game, record, data, sequence_low, sequence_high);
 }
 
 // Handles an open request (a1: word at +0, name at +0x1A) for the object (a0): creates a new record, or refreshes the
 // records that match the name. Returns 0 when the named record is in state 3 or 4 or the creation fails, else 1.
-GT_FUNCTION(0x08B41954u, func_08B41954, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B41954_1> request, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08B41954u, add_or_refresh_record, Word, (Game &game, Ptr<Object_08B08450> object, Ptr<Object_08B41954_1> request, u32, u32, u32, u32, u32, u32)) {
     const Ptr<Object_08B3F7CC> name = address_of(request->f1A);
     const Ptr<Object_08B3EBF4> records = address_of(object->f8DC);
     GT_FRAME(0x30u);
-    const Ptr<Object_08B42618_1> existing = func_08B3F144(game, records, pointer_cast<Object_08838DA8_1>(name));
+    const Ptr<Object_08B42618_1> existing = find_record_by_key_2(game, records, pointer_cast<Object_08838DA8_1>(name));
     if (existing != 0u && existing->f28 - 3u < 2u) {
         return 0u;
     }
     if (call_virtual(game, object, 0xA0u, {object}).v0 != 0u) {
-        const u32 handle = func_08B402E4(game, object, name, request->f0, 0u, 0xFFFFFFFFu);
+        const u32 handle = add_list_entry(game, object, name, request->f0, 0u, 0xFFFFFFFFu);
         if (signed_of(handle) <= 0) {
             return 0u;
         }
@@ -297,20 +297,20 @@ GT_FUNCTION(0x08B41954u, func_08B41954, Word, (Game &game, Ptr<Object_08B08450> 
         for (Ptr<Object_08B41954_node> node = func_08B3F3C8(game, records); node != 0u; node = node->f8) {
             const Ptr<Object_08B41954_record_v2> record = node->f0;
             const Ptr<Object_08B3F7CC> record_name = address_of(record->f12);
-            if (func_08B3F980(game, record_name, pointer_cast<Object_08838DA8_1>(name)) != 0u) {
+            if (is_four_byte_key_equal(game, record_name, pointer_cast<Object_08838DA8_1>(name)) != 0u) {
                 record->f8 = request->f0;
-                func_08B3F7CC(game, record_name, name);
+                copy_record_4(game, record_name, name);
                 if (word(game, record + 0x28u) != 3u) put(game, record + 0x28u, 4u);
             }
         }
     }
-    func_08B402AC(game, object);
+    update_cached_byte(game, object);
     return 1u;
 }
 
 // Under the lock of the object (a0): removes the entry with id a1 (-1: the chain from the first live slot) from the slot
 // table, relinking its neighbours, and destroys its record. Returns 1 when a record was removed, else 0.
-GT_FUNCTION(0x08B41AF4u, func_08B41AF4, Word, (Game &game, Ptr<Object_08B08450> object, u32 id)) {
+GT_FUNCTION(0x08B41AF4u, remove_entry_by_id, Word, (Game &game, Ptr<Object_08B08450> object, u32 id)) {
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f12C);
     const Ptr<Object_08B4173C_table> table = address_of(object->f454);
     const Ptr<Object_08B2C2E0> pool = address_of(object->fCC);
@@ -327,10 +327,10 @@ GT_FUNCTION(0x08B41AF4u, func_08B41AF4, Word, (Game &game, Ptr<Object_08B08450> 
     while (true) {
         const s32 pending = record->f28;
         if (pending >= 0) {
-            const Ptr<Object_08B3ED24> holder = func_08B3EBD0(game, object + 0x154u, static_cast<u32>(pending));
+            const Ptr<Object_08B3ED24> holder = get_element_at(game, object + 0x154u, static_cast<u32>(pending));
             if (holder != 0u && holder->f10 != 0u) {
                 const u32 channel = static_cast<u32>(record->f16);
-                func_08B3ED24(game, holder, channel, static_cast<u32>(record->f0));
+                call_channel_handler(game, holder, channel, static_cast<u32>(record->f0));
             }
         }
         const u32 count = table->f480;
@@ -356,11 +356,11 @@ GT_FUNCTION(0x08B41AF4u, func_08B41AF4, Word, (Game &game, Ptr<Object_08B08450> 
                 next->f4 = 0u;
             }
         }
-        func_08B3E5F8(game, record);
-        func_08B2CE7C(game, pool, record);
+        free_held_blocks(game, record);
+        free_block_3(game, pool, record);
         if (id != 0xFFFFFFFFu) break;
         const Ptr<Object_08B41AF4_entry> following = entry->f8;
-        func_08B2CE7C(game, pool, entry);
+        free_block_3(game, pool, entry);
         if (following == 0u) break;
         record = following->f0;
         if (record == 0u) break;
@@ -372,7 +372,7 @@ GT_FUNCTION(0x08B41AF4u, func_08B41AF4, Word, (Game &game, Ptr<Object_08B08450> 
 
 // Under the lock of the object (a0): removes (0x08B41AF4) every record of group value (signed halfword) whose byte +8 is
 // clear, walking the chain from the first live slot. Returns 0 when a removal fails, else 1.
-GT_FUNCTION(0x08B41E58u, func_08B41E58, Void, (Game &game, Ptr<Object_08B08450> object, u32 value)) {
+GT_FUNCTION(0x08B41E58u, remove_unflagged_group_entries, Void, (Game &game, Ptr<Object_08B08450> object, u32 value)) {
     const s32 group = static_cast<s16>(value);
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f12C);
     GT_FRAME(0x20u);
@@ -386,7 +386,7 @@ GT_FUNCTION(0x08B41E58u, func_08B41E58, Void, (Game &game, Ptr<Object_08B08450> 
             const Ptr<Object_08B41E58_record> record = entry->f0;
             if (record == 0u || record->f16 != group || record->f8 != 0u) continue;
             const u32 id = static_cast<u32>(record->f0);
-            if (func_08B41AF4(game, object, id) == 0u) result = 0u;
+            if (remove_entry_by_id(game, object, id) == 0u) result = 0u;
         }
     }
     gt_libc_page_heap_heap_unlock(game, lock);

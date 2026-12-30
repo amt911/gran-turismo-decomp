@@ -51,17 +51,17 @@ GT_FUNCTION(0x08A7BDA4u, hModule_enlist_at_end, Word, (Game &game)) {
 
 // Builds a temporary value from `first`, hands the object of a second temporary, `second` and that value to 0x08A9D890,
 // destroys both temporaries and returns its result.
-GT_FUNCTION(0x08A7C194u, func_08A7C194, Word, (Game &game, u32 first, u32 second)) {
+GT_FUNCTION(0x08A7C194u, require_script_in_object, Word, (Game &game, u32 first, u32 second)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, outer, 4u);
     GT_LOCAL(Object_08A9C1C0_3, inner, 8u);
-    func_08A9DD14(game, address_of(outer));
+    acquire_initialized_instance(game, address_of(outer));
     local_0 = first;
     func_08A7C0E0(game, &inner.f0, address_of(local_0));
     const Ptr<Object_08A9BED4> object = outer;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 result = func_08A9D890(game, object, second, &inner);
+    const u32 result = require_script(game, object, second, &inner);
     gt_core_holder_destroy(game, &inner.f0);
     gt_core_holder_destroy(game, &outer);
     return result;
@@ -78,14 +78,14 @@ GT_FUNCTION(0x08A8045Cu, hMethodObject_enlist_at_start, Word, (Game &game)) {
 }
 
 // Returns 1 when `self` and the object `*slot` have equal words at +0x14 and +0x18, else 0.
-GT_FUNCTION(0x08A8091Cu, func_08A8091C, Word, (Game &game, u32 self, u32 slot)) {
+GT_FUNCTION(0x08A8091Cu, is_equal_to, Word, (Game &game, u32 self, u32 slot)) {
     GT_FRAME(0x10u);
     const bool same = same_key_words_815(game.rt, game.ctx, self, slot);
     return same ? 1u : 0u;
 }
 
 // The inverse of 0x08A8091C: returns 1 when the words at +0x14 or +0x18 of `self` and `*slot` differ, else 0.
-GT_FUNCTION(0x08A809A8u, func_08A809A8, Word, (Game &game, u32 self, u32 slot)) {
+GT_FUNCTION(0x08A809A8u, is_not_equal_to, Word, (Game &game, u32 self, u32 slot)) {
     GT_FRAME(0x10u);
     const bool same = same_key_words_815(game.rt, game.ctx, self, slot);
     return same ? 0u : 1u;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A81838u, adhoc_init_27E3E4_each, Word, (Game &game, u32, u32 sou
     hMap_holder_from(game, &local_0, source);
     const Ptr<Object_08A816C4> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A816C4(game, object, extra);
+    call_for_each_entry(game, object, extra);
     return gt_core_holder_destroy(game, &local_0);
 }
 
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08A81E4Cu, adhoc_init_27E3E4_insert, Word, (Game &game, u32, u32 s
     hMap_holder_from(game, &local_0, source);
     const Ptr<Object_08A80F84> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A81C60(game, object, extra);
+    insert_entries_from_collection(game, object, extra);
     return gt_core_holder_destroy(game, &local_0);
 }
 

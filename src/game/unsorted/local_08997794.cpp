@@ -18,7 +18,7 @@ using namespace structured;
 
 // Walks the list given by func_08BF0BB0(0) (next node at +0xC): converts each node's name into two temporary strings on the
 // frame, looks the name up in the tree at `self`, then releases both strings.
-GT_FUNCTION(0x08997794u, func_08997794, Void, (Game &game, Ptr<Object_0896BF44> self)) {
+GT_FUNCTION(0x08997794u, register_listed_names, Void, (Game &game, Ptr<Object_0896BF44> self)) {
     constexpr u32 empty_string = &g_08D74FD0;
     GT_FRAME(0x50u);
     // Drops one reference of a string's cell (12 bytes before its text) and frees it at the last one.
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08997794u, func_08997794, Void, (Game &game, Ptr<Object_0896BF44> 
 
 // Equality of two objects of one class (1 equal, 0 at the first difference): slot 0x24 answers, words +0x18 and +0x1C, slot 0x114
 // answers, the pointers at +0x24 (null when the word at pointer + 4 is zero), then words +0x28, +0x2C and +0x30.
-GT_FUNCTION(0x089D5690u, func_089D5690, Word, (Game &game, Ptr<mKeyPressEvent> first, Ptr<Object_089D5690_1> second)) {
+GT_FUNCTION(0x089D5690u, mKeyPressEvent_is_equal, Word, (Game &game, Ptr<mKeyPressEvent> first, Ptr<Object_089D5690_1> second)) {
     GT_FRAME(0x10u);
     const u32 first_kind = call_virtual(game, first, 0x24u, {first}).v0;
     const u32 second_kind = call_virtual(game, second, 0x24u, {second}).v0;

@@ -51,20 +51,20 @@ GT_FUNCTION(0x089660C0u, func_089660C0, Word, (Game &game, Ptr<Object_089660C0> 
 }
 
 // Returns 1 (in v0 and v1) when 0x08966168(self) is nonzero, else 1 when 0x08965CE8(self) is nonzero, else 0.
-GT_FUNCTION(0x08966174u, func_08966174, Word, (Game &game, Ptr<Object_08965BE0> self)) {
+GT_FUNCTION(0x08966174u, mWidget_get_packing, Word, (Game &game, Ptr<Object_08965BE0> self)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     u32 found = 1u;
-    if (func_08966168(game, self) == 0u) found = func_08965CE8(game, self) != 0u ? 1u : 0u;
+    if (mWidget_get_packable(game, self) == 0u) found = mWidget_get_pack_children(game, self) != 0u ? 1u : 0u;
     return found;
 }
 
 // (self, out0, out1, out2, out3): when 0x08966174(self) allows, stores the transform block's four signed halfwords
 // (+0x28..+0x2E) in the non-null outputs, else stores 0 in each.
-GT_FUNCTION(0x08966B20u, func_08966B20, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u32> out0, Ptr<u32> out1, Ptr<u32> out2, Ptr<u32> out3)) {
+GT_FUNCTION(0x08966B20u, get_padding, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<u32> out0, Ptr<u32> out1, Ptr<u32> out2, Ptr<u32> out3)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x14u}});
-    if (func_08966174(game, pointer_cast<Object_08965BE0>(self)) != 0u) {
+    if (mWidget_get_packing(game, pointer_cast<Object_08965BE0>(self)) != 0u) {
         if (out0 != 0u) *out0 = static_cast<u32>(self->f80->f28[0u]);
         if (out1 != 0u) *out1 = static_cast<u32>(self->f80->f28[1u]);
         if (out2 != 0u) *out2 = static_cast<u32>(self->f80->f28[2u]);

@@ -33,9 +33,9 @@ void log_field(Game &game, u32 writer, u32 field, u32 name, u32 text) {
 } // namespace
 
 // Gets the writer of `object` and, under the heap lock, logs its fields +0x20..+0x34, releasing the members at +0x20.
-GT_FUNCTION(0x089A71C8u, func_089A71C8, Void, (Game &game, Ptr<mRootTransition> object, Ptr<Object_08809BB0_1> context)) {
+GT_FUNCTION(0x089A71C8u, log_and_release_members, Void, (Game &game, Ptr<mRootTransition> object, Ptr<Object_08809BB0_1> context)) {
     GT_FRAME(0x50u);
-    const Ptr<Object_089A71C8_writer> writer = func_089A717C(game, object);
+    const Ptr<Object_089A71C8_writer> writer = mRootTransition_root_window(game, object);
     if (writer == 0u) return;
     const Ptr<Object_089A71C8_table> table = writer->f0;
     low_word_before(game, table);

@@ -61,7 +61,7 @@ u32 named_member_refresh(Game &game, u32 self, u32 name, u32 (*getter)(Game &), 
     const u32 old_object = word(game, self + 0x38u);
     if (old_object != 0u) gt_core_object_release_weak(game, old_object);
     put(game, self + 0x38u, object);
-    return func_08B8850C(game, self, &g_08CF6F14, callback);
+    return register_method_by_symbol(game, self, &g_08CF6F14, callback);
 }
 
 } // namespace

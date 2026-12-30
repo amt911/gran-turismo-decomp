@@ -43,7 +43,7 @@ u32 make_singleton(Game &game, u32 self, u32 size, void (*init)(Game &, u32), u3
 } // namespace
 
 // Reads a string property from `visitor` and hands it to the virtual +0x108 of `self`.
-GT_FUNCTION(0x089BE0ACu, func_089BE0AC, Void, (Game &game, Ptr<Object_089BE0AC> self, Ptr<Object_089BE0AC_1> visitor)) {
+GT_FUNCTION(0x089BE0ACu, mNode_load_name, Void, (Game &game, Ptr<Object_089BE0AC> self, Ptr<Object_089BE0AC_1> visitor)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text, 4u);
     const u32 descriptor = frame.at(8u);
@@ -64,15 +64,15 @@ GT_FUNCTION(0x089BE0ACu, func_089BE0AC, Void, (Game &game, Ptr<Object_089BE0AC> 
 }
 
 // Makes the 0xD4-byte object and its static companion, storing both pointers in `self`.
-GT_FUNCTION(0x08ACC184u, func_08ACC184, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08ACC184u, create_singleton_pair, Word, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
-    return make_singleton(game, self, 0xD4u, with_words<func_08ACB73C>, data_08D77240, data_08D77248, methods_08CD6A70);
+    return make_singleton(game, self, 0xD4u, with_words<Class_08CD6A18_construct>, data_08D77240, data_08D77248, methods_08CD6A70);
 }
 
 // Makes the 0x35C-byte object and its static companion, storing both pointers in `self`.
-GT_FUNCTION(0x08ACCA18u, func_08ACCA18, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08ACCA18u, create_singleton_pair_2, Word, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
-    return make_singleton(game, self, 0x35Cu, with_words<func_08ACC2BC>, data_08D77250, data_08D77258, methods_08CD6AF8);
+    return make_singleton(game, self, 0x35Cu, with_words<Class_08CD6AA0_construct>, data_08D77250, data_08D77258, methods_08CD6AF8);
 }
 
 } // namespace gt::game

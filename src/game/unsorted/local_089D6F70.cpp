@@ -27,7 +27,7 @@ GT_FUNCTION(0x089D6F70u, func_089D6F70, Float, (Game &, float x, float offset, f
 }
 
 // Polynomial term: x^4 * scale + offset.
-GT_FUNCTION(0x089D7060u, func_089D7060, Float, (Game &, float x, float offset, float scaled)) {
+GT_FUNCTION(0x089D7060u, ease_in_quintic, Float, (Game &, float x, float offset, float scaled)) {
     float power = hot::psp_mul(scaled, x);
     power = hot::psp_mul(x, power);
     power = hot::psp_mul(x, power);

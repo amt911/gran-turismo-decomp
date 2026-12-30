@@ -31,7 +31,7 @@ u32 singleton_once(Game &game, u32 guard, u32 storage, u32 vtable) {
 } // namespace
 
 // 0x088452D4 (a0 = object, a1 = argument): base init (SlotObject_construct), vtable 0x08CBD788, an 8-byte node from
-// operator_new initialised by func_08893F7C and func_08893C40(node, argument) stored at +0x14, then the +0x18 slot gets
+// operator_new initialised by Class_08CC1DA8_construct_2 and copy_array_contents(node, argument) stored at +0x14, then the +0x18 slot gets
 // the function-local static (guard 0x08D751A0, storage 0x08D751A8, vtable 0x08CBEC38).
 // 0x08857B24 (a0 = object, a1 = argument, flag_word = a byte): the same constructor shape as 0x088452D4: base init, vtable
 // 0x08CBD238, an 8-byte node initialised by func_088A7B3C(node, argument, byte) at +0x14, and the function-local static

@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A59434u, stLong_set_value, Void, (Game &game, Ptr<stLong>, Ptr<O
 
 // a0 = self, a1 = output holder, a3 = holder. Takes the word at self+0x14 modulo the virtual +0x4C value of the object *a3,
 // wraps it with 0x08A5FA8C into a frame holder, moves it to a1 and releases it.
-GT_FUNCTION(0x08A5FF2Cu, func_08A5FF2C, Word, (Game &game, Ptr<Object_08A5FF2C> self, u32 output, u32, Ptr<Object_08A5FF2C_3> holder)) {
+GT_FUNCTION(0x08A5FF2Cu, modulo_value, Word, (Game &game, Ptr<Object_08A5FF2C> self, u32 output, u32, Ptr<Object_08A5FF2C_3> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A5FF2C_first> first = holder->f0;
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08A79214u, Object_toDouble, Word, (Game &game, u32 out, Ptr<Object
 
 // Flips the index of the table 0x08D00440, runs the 0x08B5908C / 0x08B58F84 pair, hands 0x08AFA9F8 the 0xD4-byte entry of
 // self+0xFC picked by the word at +0xF8, calls the +0x18 method of the object from 0x08AFAA04, registers a name and ends in 0x08B58874.
-GT_FUNCTION(0x08ACF010u, func_08ACF010, Void, (Game &game, Ptr<Object_08ACEFD4> self)) {
+GT_FUNCTION(0x08ACF010u, begin_next_frame, Void, (Game &game, Ptr<Object_08ACEFD4> self)) {
     const Ptr<Object_08AF4E9C> base = self + 0xFCu;
     {
         GT_FRAME(0x10u);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08ACF010u, func_08ACF010, Void, (Game &game, Ptr<Object_08ACEFD4> 
 
 // Module initialiser for (initialize (initialize) 1, priority (priority) 0xFFFF): registers the 2-byte table 0x08C90808 at
 // 0x08D40580 and clears 0x08D4056C and the two 0x44-byte entries from 0x08D404E4.
-GT_FUNCTION(0x08AD4FE8u, func_08AD4FE8, Word, (Game &game, u32 initialize, u32 priority)) {
+GT_FUNCTION(0x08AD4FE8u, initialize_module_globals, Word, (Game &game, u32 initialize, u32 priority)) {
     if (initialize != 1u) {
         return 1u;
     }

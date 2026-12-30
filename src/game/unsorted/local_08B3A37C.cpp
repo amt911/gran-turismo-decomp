@@ -35,9 +35,9 @@ void release_string(Game &game, u32 chars, u32 frame_address) {
 
 } // namespace
 
-// func_08B3A37C(state): a generator step. The state word becomes next = state * 17 + 17; the answer mixes the byte-swapped bit reversal r of next: r ^ rotr(r * 257 + 0x101, 16)
+// generate_random_word(state): a generator step. The state word becomes next = state * 17 + 17; the answer mixes the byte-swapped bit reversal r of next: r ^ rotr(r * 257 + 0x101, 16)
 // (r * 257 is (r << 8) + r). v1 = r as the instructions leave it.
-GT_FUNCTION(0x08B3A37Cu, func_08B3A37C, Word, (Game &game, Ptr<Object_08B3A37C> state)) {
+GT_FUNCTION(0x08B3A37Cu, generate_random_word, Word, (Game &game, Ptr<Object_08B3A37C> state)) {
     const u32 current = state->f0;
     const u32 next = (current << 4) + current + 0x11u;
     const u32 r = byte_swap(bit_reverse(next));
@@ -48,11 +48,11 @@ GT_FUNCTION(0x08B3A37Cu, func_08B3A37C, Word, (Game &game, Ptr<Object_08B3A37C> 
     return result;
 }
 
-// func_08C338D4(map, key): map operator[] for a string key. func_08C31D6C() answers the lower bound node; when it is not the header (map + 4) and the key does not compare below that node's key
+// find_or_insert_string_key(map, key): map operator[] for a string key. func_08C31D6C() answers the lower bound node; when it is not the header (map + 4) and the key does not compare below that node's key
 // (gt_libc_memcmp on the lengths' minimum, the length difference breaking a tie) the answer is node + 0x14. Otherwise a temporary key string (String_copy(&temp, key), value word 0) is
 // inserted by func_08C335FC(map, node, &temp), the temporary is released and the answer is the new node + 0x14.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the shared empty temporary string (release_string returns at once) and a release that frees the string (exchange_and_add answering 0 or less: String_free_block(rep, &frame)).
-GT_FUNCTION(0x08C338D4u, func_08C338D4, Word, (Game &game, Ptr<Object_0896BF44> map, Ptr<u32> key)) {
+GT_FUNCTION(0x08C338D4u, find_or_insert_string_key, Word, (Game &game, Ptr<Object_0896BF44> map, Ptr<u32> key)) {
     GT_FRAME(0x40u);
     const u32 temp = frame.at(0xCu);
     Ptr<Object_08B5F174> node = func_08C31D6C(game, map, key);

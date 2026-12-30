@@ -13,7 +13,7 @@ using namespace structured;
 
 // Lays out the text a1 with the printer a0 (a2 passed on, style_word = style, t0 = measure only) and leaves the block's width at
 // +0x34 and height at +0x38. Flag 0x100 of +0x58 selects aligned layout, 0x200 multiple lines.
-GT_FUNCTION(0x08A4D79Cu, func_08A4D79C, Void, (Game &game, Ptr<Object_08A4CDD8> printer, Ptr<u8> text, u32 third, u32 style_word, u32 measure_only_word)) {
+GT_FUNCTION(0x08A4D79Cu, lay_out_text, Void, (Game &game, Ptr<Object_08A4CDD8> printer, Ptr<u8> text, u32 third, u32 style_word, u32 measure_only_word)) {
     const u32 style = style_word & 0xFFu;
     const u32 measure_only = measure_only_word & 0xFFu;
     GT_FRAME(0x30u);
@@ -60,24 +60,24 @@ GT_FUNCTION(0x08A4D79Cu, func_08A4D79C, Void, (Game &game, Ptr<Object_08A4CDD8> 
         }
         if ((layout & 3u) == 0u) {
             printer->f28 = 0.0f;
-            func_08A4CFCC(game, printer, text, third, style, measure_only);
+            print_text_with_optional_value(game, printer, text, third, style, measure_only);
             bits(printer->f34) = bits(printer->f28);
         } else if ((flags & 0x200u) != 0u) {
-            func_08A4D0E8(game, printer, text, third, lines, style, measure_only, line_height);
+            print_text_lines(game, printer, text, third, lines, style, measure_only, line_height);
         } else {
-            func_08A4CFEC(game, printer, text, third, style, measure_only, line_height);
+            print_aligned_line(game, printer, text, third, style, measure_only, line_height);
         }
     } else {
         const float old_y = printer->f2C;
-        func_08A4CFCC(game, printer, text, third, style, measure_only);
-        if (0.0f < printer->f28) func_08A4D764(game, printer);
+        print_text_with_optional_value(game, printer, text, third, style, measure_only);
+        if (0.0f < printer->f28) start_new_line(game, printer);
         const float width = printer->f50 - printer->f48;
         const float advance = printer->f2C - old_y;
         printer->f34 = width;
         printer->f38 = advance;
     }
     if (measure_only == 0u) {
-        func_08A4CF7C(game, printer);
+        end_drawing_level(game, printer);
         printer->f3C = saved_colour;
     }
 }

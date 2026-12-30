@@ -25,7 +25,7 @@ using namespace structured;
 // frame+4 is released unless it is the empty marker. Then 0x08A89AA0(frame+0xC, name) fills a holder (null is
 // reported to 0x08A5BB7C), 0x08A89F54(holder, frame+8) runs, the holder is destroyed, and the node at frame+8 is
 // released the same way.
-GT_FUNCTION(0x08A8A034u, func_08A8A034, Void, (Game &game, u32, u32 name, u32 selector, Ptr<Object_08A8A034_3> pointer_address)) {
+GT_FUNCTION(0x08A8A034u, set_exception_optional_message, Void, (Game &game, u32, u32 name, u32 selector, Ptr<Object_08A8A034_3> pointer_address)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, string_slot, 8u);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A8A034u, func_08A8A034, Void, (Game &game, u32, u32 name, u32 se
 
 // self = a0, arg = a1. Calls virtual +8 of the object at arg with (arg, word(self+0x78)), then takes word(self+0x30)
 // (reports 0x08CB1CC0 when null) and tail-calls 0x08A907CC(object, arg).
-GT_FUNCTION(0x08A8C628u, func_08A8C628, Word, (Game &game, Ptr<Object_08A8C628> self, u32 arg)) {
+GT_FUNCTION(0x08A8C628u, register_and_append_entry, Word, (Game &game, Ptr<Object_08A8C628> self, u32 arg)) {
     u32 next;
     {
         GT_FRAME(0x10u);
@@ -64,12 +64,12 @@ GT_FUNCTION(0x08A8C628u, func_08A8C628, Word, (Game &game, Ptr<Object_08A8C628> 
         next = self->f30;
         if (next == 0u) gt_core_null_object_check(game);
     }
-    return func_08A907CC(game, next, arg);
+    return append_entry_get_index(game, next, arg);
 }
 
 // self = a0, value = a1. Appends value to the vector at object+0x1C (object = word(self+0x30), reporting 0x08CB1E08
 // when null) and returns the old element count (end - begin) / 4.
-GT_FUNCTION(0x08A907CCu, func_08A907CC, Word, (Game &game, Ptr<hCode> self, u32 value)) {
+GT_FUNCTION(0x08A907CCu, append_entry_get_index, Word, (Game &game, Ptr<hCode> self, u32 value)) {
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0u);
     put(game, slot, value);
@@ -98,28 +98,28 @@ GT_FUNCTION(0x08A907CCu, func_08A907CC, Word, (Game &game, Ptr<hCode> self, u32 
 
 // Appends the entry for range (the range's count is (end - first) / 4) to the object keyed by the third argument's word, then creates an integer
 // object (0x08A85B1C) for the owner; answers the owner.
-GT_FUNCTION(0x08A9A048u, func_08A9A048, Void, (Game &game, u32 owner, Ptr<Object_08A98CDC> range, Ptr<Object_08A9A048_2> key_address)) {
+GT_FUNCTION(0x08A9A048u, find_index_by_name_value, Void, (Game &game, u32 owner, Ptr<Object_08A98CDC> range, Ptr<Object_08A9A048_2> key_address)) {
     GT_FRAME(0x10u);
     const Ptr<u32> first = range->f14;
     const u32 last = range->f18;
-    const u32 answer = func_08A98CDC(game, range, key_address->f0, 0u, static_cast<u32>(signed_of(last - first) >> 2));
+    const u32 answer = find_index_by_name(game, range, key_address->f0, 0u, static_cast<u32>(signed_of(last - first) >> 2));
     adhoc_new_integer_object(game, owner, answer);
 }
 
 // Copies the current singleton (0x08A9DCB0(0)) into self (0x08A5BAB8), then answers the singleton when its byte +0x7C is
 // nonzero, otherwise answers 0x08A9C340(singleton).
-GT_FUNCTION(0x08A9DD70u, func_08A9DD70, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08A9DD70u, acquire_instance_and_return, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A5BAB8_1, local_0, 0u);
-    const u32 first = func_08A9DCB0(game, 0u);
+    const u32 first = get_or_forget_instance(game, 0u);
     local_0.f0 = first;
     gt_core_holder_copy_2(game, self, &local_0);
-    const Ptr<Object_08A9DD70_probe> probe = func_08A9DCB0(game, 0u);
+    const Ptr<Object_08A9DD70_probe> probe = get_or_forget_instance(game, 0u);
     if (probe->f7C != 0u) {
         return probe;
     }
-    const Ptr<Object_08A9C340> made = func_08A9DCB0(game, 0u);
-    return func_08A9C340(game, made);
+    const Ptr<Object_08A9C340> made = get_or_forget_instance(game, 0u);
+    return initialize_once(game, made);
 }
 
 } // namespace gt::game

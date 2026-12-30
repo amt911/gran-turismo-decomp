@@ -40,7 +40,7 @@ u32 copy_scoped_float_pair(Game &game, void (*make_scope)(Game &, u32, u32), u32
 
 // Resets the camera `camera`: near 3, far 25, smoothing 0.08, vectors and the three filters (+0x2C, +0x58, +0x84) cleared,
 // +0xD4 identity-like, +0x28 = 1. Gives camera + 0xB0.
-GT_FUNCTION(0x0891AA34u, func_0891AA34, Word, (Game &game, Ptr<Object_0891A698> camera)) {
+GT_FUNCTION(0x0891AA34u, Class_08CC5CA0_reset_camera, Word, (Game &game, Ptr<Object_0891A698> camera)) {
     GT_FRAME(0x20u);
     camera->f14 = 3.0f;
     camera->f18 = 25.0f;
@@ -58,22 +58,22 @@ GT_FUNCTION(0x0891AA34u, func_0891AA34, Word, (Game &game, Ptr<Object_0891A698> 
 
 // Applies preset `selector` (0-4) to `object`: 0 calls 0x089665BC with 0; 1-3 call it with 1 and then go to 0x08966204 with
 // 0.5, 0.0 or 1.0; 4 goes to 0x089663BC. Any other selector does nothing and gives 0.
-GT_FUNCTION(0x08966610u, func_08966610, Word, (Game &game, Ptr<Object_08808D54> object, u32 selector)) {
+GT_FUNCTION(0x08966610u, apply_horizontal_scale_preset, Word, (Game &game, Ptr<Object_08808D54> object, u32 selector)) {
     if (selector >= 5u) return 0u;
     float amount = 0.0f;
     if (selector >= 1u && selector <= 3u) {
         GT_FRAME(0x10u);
-        func_089665BC(game, object, 1u);
+        mWidget_set_pack_expand_x(game, object, 1u);
         if (selector == 1u) amount = 0.5f;
         if (selector == 3u) amount = 1.0f;
     }
     switch (selector) {
     case 0u:
-        return func_089665BC(game, object, 0u);
+        return mWidget_set_pack_expand_x(game, object, 0u);
     case 4u:
-        return func_089663BC(game, object, 1u);
+        return mWidget_set_pack_fill_x(game, object, 1u);
     default:
-        return func_08966204(game, object, amount);
+        return mWidget_set_pack_alignment_x(game, object, amount);
     }
 }
 
@@ -89,7 +89,7 @@ GT_FUNCTION(0x0898970Cu, MTextFace_resetScale, Word, (Game &game, u32, u32 sourc
 
 // Walks the list of `map` (sentinel at +0x98) comparing each node's string (+8) with the key's over the shorter length.
 // Stops at a node that compares equal and has the key's length. Gives the node reached (the sentinel when none).
-GT_FUNCTION(0x08BD5D54u, func_08BD5D54, Word, (Game &game, Ptr<Object_08BBD3B4> map, Ptr<Object_08BD5D54_1> key_holder)) {
+GT_FUNCTION(0x08BD5D54u, find_node_by_string_key, Word, (Game &game, Ptr<Object_08BBD3B4> map, Ptr<Object_08BD5D54_1> key_holder)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08BBEA18> sentinel = map + 0x98u;
     Ptr<Object_08BBEA18> node = map->f6C.f2C.f0;

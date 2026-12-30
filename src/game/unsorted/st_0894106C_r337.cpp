@@ -12,7 +12,7 @@ using namespace structured;
 
 // a0 = n, a1 = halfword samples in[0..n], a2 = output A, a3 = output B. Smooths and bounds the polyline: ends scaled by
 // 13/16 and 19/16, inner values blended by 3/5 and 2/5, then A lowered to and B raised to the samples in[1..n].
-GT_FUNCTION(0x08949730u, func_08949730, Word, (Game &game, u32 n, Ptr<s16> in, Ptr<s16> a_out, Ptr<s16> b_out)) {
+GT_FUNCTION(0x08949730u, compute_gear_ratio_tuning_range, Word, (Game &game, u32 n, Ptr<s16> in, Ptr<s16> a_out, Ptr<s16> b_out)) {
     const s32 first_sample = *in;
     const s32 second_sample = in[1u];
     b_out[1u] = static_cast<u32>((second_sample * 19) / 16);

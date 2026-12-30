@@ -73,14 +73,14 @@ using namespace st_08A17710;
 
 // Under the lock at 0x08CF6250, makes a 0x10-byte record holding a copy of the string `name` and a weak reference to
 // `target`, and hands it to 0x08B5C078 with the value of 0x08A17698.
-GT_FUNCTION(0x08A17710u, func_08A17710, Void, (Game &game, Ptr<u32> name, Ptr<Object_08A1256C> target)) {
+GT_FUNCTION(0x08A17710u, queue_named_target, Void, (Game &game, Ptr<u32> name, Ptr<Object_08A1256C> target)) {
     const u32 lock = &g_08CF6250;
     GT_FRAME(0x30u);
     const u32 scratch = frame.at(0u);
     GT_LOCAL(u32[2], text, 4u);
     const u32 holder = frame.at(8u);
     gt_libc_page_heap_heap_lock(game, lock);
-    const Ptr<Object_089613A8> queue = func_08A17698(game);
+    const Ptr<Object_089613A8> queue = get_static_ring(game);
     String_copy(game, pointer_cast<Object_08B88F44>(&text[0]), name);
     text[1] = target;
     if (target != 0u) gt_core_object_retain_weak(game, target);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08A17710u, func_08A17710, Void, (Game &game, Ptr<u32> name, Ptr<Ob
         record->fC = held;
         if (held != 0u) gt_core_object_retain_weak(game, held);
     }
-    func_08B5C078(game, pointer_cast<Object_089613A8>(record), queue);
+    ListNode_hook(game, pointer_cast<Object_089613A8>(record), queue);
     const u32 held = text[1];
     if (held != 0u) gt_core_object_release_weak(game, held);
     release_string_085(game.rt, game.ctx, text[0], scratch);
@@ -120,29 +120,29 @@ GT_FUNCTION(0x08A18874u, func_08A18874, Void, (Game &game, Ptr<Object_08A18764> 
             object->f264 = second;
         }
     }
-    func_08B21A4C(game, pointer_cast<Object_08B21A4C>(object));
+    flush_pending_item(game, pointer_cast<Object_08B21A4C>(object));
 }
 
 // Builds a description of `object` in a text stream (name from 0x08A5D454, then the member at +0x14 or a fallback) and
 // copies the text into the string `result`, which is returned.
-GT_FUNCTION(0x08A1917Cu, func_08A1917C, Word, (Game &game, Ptr<Object_08A18E28> result, Ptr<Object_08A1917C_1> object)) {
+GT_FUNCTION(0x08A1917Cu, Class_08CD0618_describe_object, Word, (Game &game, Ptr<Object_08A18E28> result, Ptr<Object_08A1917C_1> object)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 8u);
     GT_LOCAL(u32, member_text, 4u);
     func_08AAB5DC(game, &text);
-    func_08AABA8C(game, address_of(text), text_08CA9CB0);
+    append_c_string_3(game, address_of(text), text_08CA9CB0);
     const u32 name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
-    const u32 stream = func_08AABA8C(game, address_of(text), name);
-    func_08AABA8C(game, stream, table_08CA9CBC);
+    const u32 stream = append_c_string_3(game, address_of(text), name);
+    append_c_string_3(game, stream, table_08CA9CBC);
     const u32 member = object->f14;
     if (member == 0u) {
-        func_08AABA8C(game, address_of(text), text_08CA9CC0);
+        append_c_string_3(game, address_of(text), text_08CA9CC0);
     } else {
         call_virtual(game, member, 0xCu, {address_of(member_text), member});
-        func_08AAB710(game, address_of(text), address_of(member_text));
+        append_text_3(game, address_of(text), address_of(member_text));
         release_string_085(game.rt, game.ctx, member_text, frame.at(1u));
     }
-    func_08AABA8C(game, address_of(text), table_08CA9CC8);
+    append_c_string_3(game, address_of(text), table_08CA9CC8);
     const Ptr<u32> characters = func_08AAB540(game, &text);
     String_copy(game, pointer_cast<Object_08B88F44>(result), characters);
     release_string_085(game.rt, game.ctx, text, frame.at(0u));
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08A1917Cu, func_08A1917C, Word, (Game &game, Ptr<Object_08A18E28> 
 }
 
 // Formats a path into the buffer at 0x08CF634C the first time and caches its address at 0x08CF63CC; returns it.
-GT_FUNCTION(0x08A19698u, func_08A19698, Word, (Game &game)) {
+GT_FUNCTION(0x08A19698u, get_cached_path, Word, (Game &game)) {
     GT_FRAME(0x90u);
     GT_LOCAL(u8, local_6, 6u);
     const Ptr<Object_08A19698_cache> cache = &g_08CF63CC;
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08A19698u, func_08A19698, Word, (Game &game)) {
     put16(game, frame.at(4u), tail);
     put(game, directory, head);
     gt_libc_memset(game, &local_6, 0u, 0x7Au);
-    func_08A9FFD0(game, directory, 0x80u, text_08CA9CF8);
+    copy_string_global_by_name(game, directory, 0x80u, text_08CA9CF8);
     const u32 path = data_08CF634C;
     gt_libc_snprintf(game, path, 0x80u, text_08CA9D0C, directory);
     cache->f0 = path;
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08A19698u, func_08A19698, Word, (Game &game)) {
 }
 
 // Returns the word at +0x64, read while holding the lock at +0x68.
-GT_FUNCTION(0x08A1AA6Cu, func_08A1AA6C, Word, (Game &game, Ptr<Object_08A1A8C0> object)) {
+GT_FUNCTION(0x08A1AA6Cu, get_value_locked, Word, (Game &game, Ptr<Object_08A1A8C0> object)) {
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->f68);
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, lock);
@@ -195,12 +195,12 @@ GT_FUNCTION(0x08A1BCC4u, mVoucher_register_members, Word, (Game &game, Ptr<Objec
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, context);
-    u32 result = func_08B8850C(game, object, &g_08CF6F14, 0x08A1C020u);
+    u32 result = register_method_by_symbol(game, object, &g_08CF6F14, 0x08A1C020u);
     static constexpr u32 methods[][2] = {
         {text_08CAA134, 0x08A1B720u}, {text_08CAA144, 0x08A1B7B4u}, {text_08CAA154, 0x08A1B848u}, {text_08CAA160, 0x08A1B8DCu},
         {text_08CAA16C, 0x08A1B970u}, {text_08CAA178, 0x08A1BA04u}, {text_08CAA184, 0x08A1BA98u}, {text_08CAA194, 0x08A1BC30u},
     };
-    for (const auto &entry : methods) result = func_08B87108(game, object, entry[0], entry[1]);
+    for (const auto &entry : methods) result = register_native_method(game, object, entry[0], entry[1]);
     return result;
 }
 
@@ -237,13 +237,13 @@ GT_FUNCTION(0x08A1D728u, mSaveDataUtilPSP_register_members, Word, (Game &game, P
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, context);
-    u32 result = func_08B8850C(game, object, &g_08CF6F14, 0x08A1EB54u);
+    u32 result = register_method_by_symbol(game, object, &g_08CF6F14, 0x08A1EB54u);
     static constexpr u32 methods[][2] = {
         {text_08CAA384, 0x08A1E09Cu}, {text_08CAA390, 0x08A1E97Cu}, {text_08CAA39C, 0x08A1E07Cu}, {text_08CAA3A8, 0x08A1E95Cu},
         {text_08CAA3B4, 0x08A1E05Cu}, {text_08CAA3C0, 0x08A1E93Cu}, {text_08CAA3CC, 0x08A1E430u}, {text_08CAA3D8, 0x08A1E410u},
         {text_08CAA3E4, 0x08A1E3F0u}, {text_08CAA3F4, 0x08A1E3D0u}, {text_08CAA400, 0x08A1E03Cu},
     };
-    for (const auto &entry : methods) result = func_08B87108(game, object, entry[0], entry[1]);
+    for (const auto &entry : methods) result = register_native_method(game, object, entry[0], entry[1]);
     return result;
 }
 

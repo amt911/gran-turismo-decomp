@@ -37,14 +37,14 @@ u32 scaled_entry(Game &game, u32 table, u32 index, u32 extra) {
 } // namespace
 
 // Tails to 0x08957930(object, a1, f12 = self[0x34]) where object = self[0xC]; without one returns 0 in v0 and 0.0 in f0.
-GT_FUNCTION(0x088A9060u, func_088A9060, Float, (Game &game, Ptr<Object_08899D84> self, u32 input)) {
+GT_FUNCTION(0x088A9060u, Class_08CC2CB8_get_car_control_value, Float, (Game &game, Ptr<Object_08899D84> self, u32 input)) {
     const Ptr<Car> object = self->fC;
     if (object == 0u) return 0.0f;
-    return func_08957930(game, object, input);
+    return get_control_value(game, object, input);
 }
 
-// func_088D43E4(this): func_088D43A8(this), +0x7C = -1, +0x84 = 0, bytes +0x80 = +0x81 = 0.
-GT_FUNCTION(0x088D43E4u, func_088D43E4, Word, (Game &game, Ptr<Object_088D43A8> self)) {
+// reset_record_and_fields(this): func_088D43A8(this), +0x7C = -1, +0x84 = 0, bytes +0x80 = +0x81 = 0.
+GT_FUNCTION(0x088D43E4u, reset_record_and_fields, Word, (Game &game, Ptr<Object_088D43A8> self)) {
     GT_FRAME(0x10u);
     func_088D43A8(game, self);
     self->f7C = 0xFFFFFFFFu;
@@ -55,23 +55,23 @@ GT_FUNCTION(0x088D43E4u, func_088D43E4, Word, (Game &game, Ptr<Object_088D43A8> 
 }
 
 // Returns the low word of HI:LO after adding a1 * word(a0+0xC) to word(a0+0x10), plus 4u; 0 when a1 is negative or not below word(a0+8).
-GT_FUNCTION(0x0893A104u, func_0893A104, Word, (Game &game, Ptr<Object_08939F4C> table, u32 index)) {
+GT_FUNCTION(0x0893A104u, get_element_at_offset_four, Word, (Game &game, Ptr<Object_08939F4C> table, u32 index)) {
     return scaled_entry(game, table, index, 4u);
 }
 
 // Returns the low word of HI:LO after adding a1 * word(a0+0xC) to word(a0+0x10), plus 8u; 0 when a1 is negative or not below word(a0+8).
-GT_FUNCTION(0x0893A3A4u, func_0893A3A4, Word, (Game &game, Ptr<Object_08939F4C> table, u32 index)) {
+GT_FUNCTION(0x0893A3A4u, get_element_at_offset_eight, Word, (Game &game, Ptr<Object_08939F4C> table, u32 index)) {
     return scaled_entry(game, table, index, 8u);
 }
 
 // Returns the low word of HI:LO after adding a1 * word(a0+0xC) to word(a0+0x10), plus 0x10u; 0 when a1 is negative or not below word(a0+8).
-GT_FUNCTION(0x0893A3DCu, func_0893A3DC, Word, (Game &game, Ptr<Object_08939F4C> table, u32 index)) {
+GT_FUNCTION(0x0893A3DCu, get_element_at_offset_sixteen, Word, (Game &game, Ptr<Object_08939F4C> table, u32 index)) {
     return scaled_entry(game, table, index, 0x10u);
 }
 
-// func_08964254(color, f12 = alpha) -> the colour's four floats clamped to [0, 1], times 255, the fourth also times
+// pack_color_scaled_alpha(color, f12 = alpha) -> the colour's four floats clamped to [0, 1], times 255, the fourth also times
 // alpha, truncated and packed into bytes (vsat0, vscl, vmul, vf2iz 23, vi2uc).
-GT_FUNCTION(0x08964254u, func_08964254, Word, (Game &game, u32 color, float alpha)) {
+GT_FUNCTION(0x08964254u, pack_color_scaled_alpha, Word, (Game &game, u32 color, float alpha)) {
     GT_FRAME(0x10u);
     put_float(game, frame.at(0u), alpha);
     vfpu::load_quad(game.rt, game.ctx, 0x00u, color);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A17C48u, func_08A17C48, Void, (Game &game, Ptr<Object_08A17C10> 
 
 // Allocates an 8-byte-aligned pair from the arena at self+0x24, advances the arena pointer, and calls 0x08B71EC8 with
 // the pair's two words.
-GT_FUNCTION(0x08A9E1B0u, func_08A9E1B0, Word, (Game &game, Ptr<Object_08A9E0F4> self)) {
+GT_FUNCTION(0x08A9E1B0u, Class_08CD48E0_forward_next_double_word, Word, (Game &game, Ptr<Object_08A9E0F4> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A9E1B0_entry> entry = (self->f24 + 7u) & ~7u;
     self->f24 = address_of(entry->f8);
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B34DB0u, func_08B34DB0, Void, (Game &game)) {
 }
 
 // This-adjusting thunk (-8).
-GT_FUNCTION(0x08BD2ACCu, func_08BD2ACC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD2ACCu, Class_08CC5454_destroy_and_delete, Void, (Game &game, u32 self)) {
     const Ptr<Object_08BBC024> object = self - 8u;
     object->f0 = methods_08CC4338;
     object->f8 = methods_08CC4320;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08BD2ACCu, func_08BD2ACC, Void, (Game &game, u32 self)) {
 }
 
 // Forwards to 0x08BBD0E4 with the eight argument registers a0-t3, after storing a2-t3 in the frame's outgoing slots (a2 is then 0).
-GT_FUNCTION(0x08BD2B14u, func_08BD2B14, Void, (Game &game, Ptr<Object_08B9BD70> first, u32 second, u32 third, u32 fourth, u32 fifth,
+GT_FUNCTION(0x08BD2B14u, forward_with_third_zeroed, Void, (Game &game, Ptr<Object_08B9BD70> first, u32 second, u32 third, u32 fourth, u32 fifth,
                                               u32 sixth, u32 seventh, u32 eighth)) {
     GT_SHARED_FRAME(0x30u);
     GT_LOCAL(u32, local_18, 0x18u);
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08BD2B14u, func_08BD2B14, Void, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 // This-adjusting thunk (-8).
-GT_FUNCTION(0x08BD2B80u, func_08BD2B80, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BD2B80u, Class_08CC5454_destroy, Word, (Game &game, u32 self)) {
     const Ptr<Object_08BBC024> object = self - 8u;
     object->f0 = methods_08CC4338;
     object->f8 = methods_08CC4320;

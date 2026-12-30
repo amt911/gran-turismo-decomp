@@ -24,12 +24,12 @@ GT_FUNCTION(0x08B0B870u, func_08B0B870, Word, (Game &game, Ptr<u8> string, Ptr<u
 
 // Calls 0x08B0B34C with a stack out-parameter, then 0x08B0B104 on the returned object; if that fails returns the
 // out-parameter, otherwise returns the negated unaligned word at object+4 (0 when the object is null).
-GT_FUNCTION(0x08B0B87Cu, func_08B0B87C, Word, (Game &game, u32 self, u32 key)) {
+GT_FUNCTION(0x08B0B87Cu, get_entry_size, Word, (Game &game, u32 self, u32 key)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_0880D054_2> object = func_08B0B34C(game, self, key, &local_0);
     if (object != 0u) {
-        const u32 answer_2 = func_08B0B104(game, object);
+        const u32 answer_2 = has_magic_number(game, object);
         if (answer_2 == 0u) return local_0;
         else return 0u - unaligned_word(game, object + 4u);
     }
@@ -38,25 +38,25 @@ GT_FUNCTION(0x08B0B87Cu, func_08B0B87C, Word, (Game &game, u32 self, u32 key)) {
 
 // Calls 0x08B34D40 and 0x08B34D80 on 0x08D47454; if the flag at self+0x30 was set, takes the pointer at self+0x28
 // (clearing the flag and the pointer) and tail-calls 0x08B154C0 on it.
-GT_FUNCTION(0x08B0C290u, func_08B0C290, Void, (Game &game, Ptr<Object_08B0C290> self)) {
+GT_FUNCTION(0x08B0C290u, process_pending_pointer, Void, (Game &game, Ptr<Object_08B0C290> self)) {
     bool tail = false;
     u32 pending = 0u;
     {
         GT_FRAME(0x10u);
-        func_08B34D40(game, &g_08D47454);
+        enter_critical_section(game, &g_08D47454);
         if (self->f30 != 0u) {
             pending = self->f28;
             self->f30 = 0u;
             self->f28 = 0u;
         }
-        func_08B34D80(game, &g_08D47454);
+        leave_critical_section(game, &g_08D47454);
         tail = pending != 0u;
     }
     if (tail) func_08B154C0(game, pending);
 }
 
 // Detaches the pointer at self+8 (clearing the slot); if it was non-null, tail-calls 0x08B0EA58 on it.
-GT_FUNCTION(0x08B0C358u, func_08B0C358, Void, (Game &game, Ptr<Object_08AC0290_1> self)) {
+GT_FUNCTION(0x08B0C358u, detach_and_release_object, Void, (Game &game, Ptr<Object_08AC0290_1> self)) {
     const Ptr<Object_08AC0248_1> object = self->f8;
     self->f8 = 0u;
     if (object != 0u) func_08B0EA58(game, object);
@@ -73,27 +73,27 @@ GT_FUNCTION(0x08B0C3D0u, func_08B0C3D0, Void, (Game &game)) {
 }
 
 // If self+0x38 is non-null calls 0x08B0DF0C on self, then tail-calls 0x08B0DEB0 with self.
-GT_FUNCTION(0x08B1029Cu, func_08B1029C, Word, (Game &game, Ptr<Object_08AC0248_1> self)) {
+GT_FUNCTION(0x08B1029Cu, finish_and_fire_callbacks, Word, (Game &game, Ptr<Object_08AC0248_1> self)) {
     {
         GT_FRAME(0x10u);
         if (self->f4.f2C.f8.f0 != 0u) func_08B0DF0C(game, self);
     }
-    return func_08B0DEB0(game, self);
+    return fire_and_clear_callbacks(game, self);
 }
 
 // Calls virtual slot +0x10 of self to get a value, creates the block 0x08B1B900 for self+0x94, stores it at self+0x90
 // and links it: back pointer at +8, function pointer 0x08B102D0 at +4 (which is also the return value).
-GT_FUNCTION(0x08B1039Cu, func_08B1039C, Void, (Game &game, Ptr<Object_08B1039C> self)) {
+GT_FUNCTION(0x08B1039Cu, create_object_thread, Void, (Game &game, Ptr<Object_08B1039C> self)) {
     GT_FRAME(0x10u);
     const u32 value = call_virtual(game, self, 0x10u, {self}).v0;
-    const Ptr<Object_08B1BA0C> answer_2 = func_08B1B900(game, self + 0x94u, value);
+    const Ptr<Object_08B1BA0C> answer_2 = create_thread_record_without_info(game, self + 0x94u, value);
     self->f90 = answer_2;
     answer_2->f8 = self;
     answer_2->f4 = 0x08B102D0u;
 }
 
 // Clears holder+0xC; if it held an object, calls the object's virtual slot +0x14 and tail-calls 0x08B18088 on it.
-GT_FUNCTION(0x08B104F8u, func_08B104F8, Void, (Game &game, u32, Ptr<Object_08B104F8_1> holder)) {
+GT_FUNCTION(0x08B104F8u, detach_and_release_object_2, Void, (Game &game, u32, Ptr<Object_08B104F8_1> holder)) {
     bool tail = false;
     Ptr<Object_08B18088> object = 0u;
     {
@@ -105,12 +105,12 @@ GT_FUNCTION(0x08B104F8u, func_08B104F8, Void, (Game &game, u32, Ptr<Object_08B10
             tail = true;
         }
     }
-    if (tail) func_08B18088(game, object);
+    if (tail) update_counter_and_wake_waiters(game, object);
 }
 
 // Gets the object at self+0x54; if non-null, calls its virtual slot +8 and, when that returns nonzero, tail-calls
 // 0x08B0C290 on the result.
-GT_FUNCTION(0x08B106ACu, func_08B106AC, Void, (Game &game, Ptr<Object_08AC0248_1> self)) {
+GT_FUNCTION(0x08B106ACu, process_child_pending_pointer, Void, (Game &game, Ptr<Object_08AC0248_1> self)) {
     bool tail = false;
     Ptr<Object_08B0C290> result = 0u;
     {
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B106ACu, func_08B106AC, Void, (Game &game, Ptr<Object_08AC0248_1
             tail = result != 0u;
         }
     }
-    if (tail) func_08B0C290(game, result);
+    if (tail) process_pending_pointer(game, result);
 }
 
 } // namespace gt::game

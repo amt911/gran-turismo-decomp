@@ -33,7 +33,7 @@ void make_holder_08C04C5C(Game &game, u32 self, u32 text, u32 pair_value, u32 th
     const u32 fourth_second = word(game, fourth + 4u);
     Symbol_from_text(game, temporary, text);
     const u32 object = allocate_memory(game, 0x2Cu, 4u);
-    func_08A98220(game, object, temporary);
+    Class_08CD4730_construct(game, object, temporary);
     put(game, object, vtable);
     put(game, object + 0x14u, first);
     put(game, object + 0x18u, second);
@@ -47,13 +47,13 @@ void make_holder_08C04C5C(Game &game, u32 self, u32 text, u32 pair_value, u32 th
     Symbol_release(game, temporary);
     local_0 = object;  // the delay slot of the `jal 0x08A5D414`
     func_08A5D414(game, &slot.f0, address_of(local_0));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), &slot);  // a0 reloaded from the stack
+    call_method_with_resolved_value(game, word(game, frame.at(0x10u)), &slot);  // a0 reloaded from the stack
     gt_core_holder_destroy(game, &slot.f0);
 }
 
 } // namespace
 
-GT_FUNCTION(0x08C04C5Cu, func_08C04C5C, Void, (Game &game, u32 self, u32 text, Ptr<Object_08C04C5C_2> pair_value, Ptr<Object_08C04C5C_3> third, Ptr<Object_08C04C5C_4> fourth)) {
+GT_FUNCTION(0x08C04C5Cu, create_bound_holder, Void, (Game &game, u32 self, u32 text, Ptr<Object_08C04C5C_2> pair_value, Ptr<Object_08C04C5C_3> third, Ptr<Object_08C04C5C_4> fourth)) {
     make_holder_08C04C5C(game, self, text, pair_value, third, fourth, methods_08CCF4F0);
 }
 

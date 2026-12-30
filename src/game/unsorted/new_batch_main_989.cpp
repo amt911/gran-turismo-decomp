@@ -1,14 +1,14 @@
 // Main session batch 989: functions from the 608/612/616-byte band of main23's list that were never drafted.
 // Written from `tools.disasm` one function at a time. Role words in the comments describe access shapes; none is a game name.
 //
-// Written 6: Class_08CC2FC0_destroy_and_free (destructor of a six-member record), func_089112C8 (global table init/deinit switch),
-// func_088C2E20 and func_088C6EB4 (state-machine steps of one family), func_088DC974 (selection sort over an index list),
+// Written 6: Class_08CC2FC0_destroy_and_free (destructor of a six-member record), init_or_destroy_static_tables (global table init/deinit switch),
+// step_entry_selection and sample_path_at_distance_2 (state-machine steps of one family), sort_grid_order (selection sort over an index list),
 // func_08B6AB30 (a float kernel: range reduction + polynomial, no guest call at all).
 //
 // Left out on purpose, with the reason:
 //  - func_08B758A4: a C++ exception landing pad. It hands its own frame (sp, ra and s0-s7) to 0x08B7470C, a setjmp-shaped
 //    call, and its result depends on which landing pad runs; the harness cannot compare a saved continuation.
-//  - func_088EC7D8: `subu sp, sp, v0` allocates a buffer whose size comes from a global and a caller field, and then indexes
+//  - submit_text_request: `subu sp, sp, v0` allocates a buffer whose size comes from a global and a caller field, and then indexes
 //    a struct as `field + sp` (a stack-relative address this draft cannot reproduce faithfully); the six-argument indirect
 //    calls read that frame.
 //  - MSpecDB_getCarLabelListByTunerLabel: left for a later pass (twenty calls over four stack objects and a container erase; nothing here is

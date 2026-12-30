@@ -61,24 +61,24 @@ GT_FUNCTION(0x089F84C4u, mFaceColorInterpolator_end_value, Void, (Game &game, u3
         GT_LOCAL(u32, holder, 8u);
         GT_LOCAL(Object_089F9B34, built, 0xCu);
         const Ptr<Object_089F7D30> target = resolve(&handle);
-        const Ptr<Object_089F9B34> source = func_089F7D30(game, target, 0u);
+        const Ptr<Object_089F9B34> source = mFaceColorInterpolator_getEndValue(game, target, 0u);
         func_089FA280(game, &built, source);
-        func_08C0C384(game, address_of(holder), &built);
+        build_color_array_from_copy(game, address_of(holder), &built);
         const u32 held = holder;
         if (list != address_of(holder)) gt_core_holder_reset(game, list, held);
         gt_core_holder_destroy(game, &holder);
-        func_089F9B74(game, &built);
+        destroy_range_and_free(game, &built);
         gt_core_holder_destroy(game, &handle.f0);
     } else {
           // the `mode == 1` constant
         if (mode != 1u) return;
         GT_LOCAL(Object_089F7E5C, handle, 0u);
         GT_LOCAL(Object_089F7BD4_1, converted, 0x1Cu);
-        func_08C0C3C4(game, pointer_cast<Object_089F9D80>(&converted), point);
+        construct_from_color(game, pointer_cast<Object_089F9D80>(&converted), point);
         const Ptr<Object_089F7C44> target = resolve(&handle);
-        func_089F7C44(game, target, &converted);
+        set_all_end_values_2(game, target, &converted);
         gt_core_holder_destroy(game, &handle.f0);
-        func_089F9B74(game, pointer_cast<Object_089F9B34>(&converted));
+        destroy_range_and_free(game, pointer_cast<Object_089F9B34>(&converted));
     }
 }
 
@@ -89,7 +89,7 @@ GT_FUNCTION(0x089F967Cu, mFaceColorInterpolator_construct, Void, (Game &game, Pt
     GT_LOCAL(u32, source, 4u);
     const u32 first = frame.at(0x24u);
     const u32 second = frame.at(0x34u);
-    func_089D8E2C(game, pointer_cast<mInterpolator>(object));
+    mInterpolator_construct_2(game, pointer_cast<mInterpolator>(object));
     object->f0 = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
     object->f38 = methods_08CC7E24;
     object->fA8.f0 = 0u;
@@ -99,14 +99,14 @@ GT_FUNCTION(0x089F967Cu, mFaceColorInterpolator_construct, Void, (Game &game, Pt
     object->fA8.f0 = pointer_cast<Object_089A0774>(block);
     object->fA8.f4 = pointer_cast<Object_08BECEAC_2>(block);
     object->fA8.f8 = pointer_cast<Object_0897434C>(block);
-    func_089D76A8(game, pointer_cast<Object_089D76A8>(&source));
+    Class_08CCF440_construct_2(game, pointer_cast<Object_089D76A8>(&source));
     source = pointer_cast<Object_089F9B34>(methods_08CCFC90);
-    func_089FA09C(game, first);
-    func_089FA09C(game, second);
+    construct_with_default_record_2(game, first);
+    construct_with_default_record_2(game, second);
     func_08BE834C(game, block, 0u, pointer_cast<Object_08BE834C_2>(&source));
     source = pointer_cast<Object_089F9B34>(methods_08CCFC90);
-    func_089F9B74(game, second);
-    func_089F9B74(game, first);
+    destroy_range_and_free(game, second);
+    destroy_range_and_free(game, first);
     func_089D6684(game, &source);
     const Ptr<Object_08BE834C> begin = pointer_cast<Object_08BE834C>(object->fA8.f0);
     object->fA8.f4 = pointer_cast<Object_08BECEAC_2>(begin);
@@ -115,34 +115,34 @@ GT_FUNCTION(0x089F967Cu, mFaceColorInterpolator_construct, Void, (Game &game, Pt
 
 // (object, key): sets the object's vtable, then walks the registry's tree until the node whose key (+0x14) is `key`,
 // which is handled by 0x08B855E0 with the object. Returns the object.
-GT_FUNCTION(0x089F9ED4u, func_089F9ED4, Void, (Game &game, Ptr<u32> object, u32 key)) {
+GT_FUNCTION(0x089F9ED4u, construct_name_from_key, Void, (Game &game, Ptr<u32> object, u32 key)) {
     GT_FRAME(0x20u);
     *object = pointer_cast<u32>(&g_08D74FDC);
-    Ptr<Object_08B5F174> node = Ptr<Object_0896BF44>(func_089F9E54(game))->f4.f8.f0;
-    const Ptr<Object_08B5F174> end = address_of(Ptr<Object_0896BF44>(func_089F9E54(game))->f4);
+    Ptr<Object_08B5F174> node = Ptr<Object_0896BF44>(get_static_tree(game))->f4.f8.f0;
+    const Ptr<Object_08B5F174> end = address_of(Ptr<Object_0896BF44>(get_static_tree(game))->f4);
     while (node != end) {
         if (key == node->f10.f4) {
             String_assign(game, object, node + 0x10u);
             break;
         }
-        node = func_08B5F100(game, pointer_cast<Object_08B5F100>(node));
+        node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
     }
 }
 
 // (vector, value): stores the value at +0xC. A value >= 0 selects a source vector to copy and, if one 32-byte entry
 // results, applies the value to it and resets it to -1 (returns -1, else 1). A negative value resizes to one white entry.
-GT_FUNCTION(0x089FB25Cu, func_089FB25C, Void, (Game &game, Ptr<Object_089FB25C> vector, u32 value)) {
+GT_FUNCTION(0x089FB25Cu, set_entry_index, Void, (Game &game, Ptr<Object_089FB25C> vector, u32 value)) {
     GT_FRAME(0x30u);
     vector->fC = value;
     if (signed_of(value) >= 0) {
         const u32 found = func_089F9CA8(game, value);
-        if (vector != found) func_08C0E654(game, pointer_cast<Object_08C0DCF0>(vector), found);
+        if (vector != found) assign_element_vector(game, pointer_cast<Object_08C0DCF0>(vector), found);
         const Ptr<Object_08A0B050> begin = vector->f0;
         const Ptr<Object_08BE6028> end = vector->f4;
         if (signed_of(end - begin) >> 5 != 1) {
             return;
         }
-        func_08A0B050(game, begin, vector->fC);
+        set_index_and_load_entry(game, begin, vector->fC);
         vector->fC = 0xFFFFFFFFu;
     } else {
         const Ptr<Object_08BE6028> end = vector->f4;
@@ -157,9 +157,9 @@ GT_FUNCTION(0x089FB25Cu, func_089FB25C, Void, (Game &game, Ptr<Object_089FB25C> 
         if (count >= 2u) {
             func_08C0DBBC(game, pointer_cast<Object_08C0DBBC>(vector), address_of(begin->f20), end);
         } else {
-            func_08C0E3B8(game, pointer_cast<Object_089E8408_current>(vector), end, 1u - count, filler);
+            fill_insert_elements_2(game, pointer_cast<Object_089E8408_current>(vector), end, 1u - count, filler);
         }
-        func_08A0B050(game, vector->f0, vector->fC);
+        set_index_and_load_entry(game, vector->f0, vector->fC);
     }
 }
 

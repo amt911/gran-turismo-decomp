@@ -37,7 +37,7 @@ GT_FUNCTION(0x089EF980u, mGraphFace_destroy, Word, (Game &game, Ptr<mGraphFace> 
     gt_core_holder_destroy(game, self + 0x240u);
     release_shared_string(game, self->f23C, sp + 1u);
     release_shared_string(game, self->f238[0u], sp);
-    return func_089E2430(game, pointer_cast<mImageFace>(self));
+    return mImageFace_destroy_2(game, pointer_cast<mImageFace>(self));
 }
 
 } // namespace gt::game

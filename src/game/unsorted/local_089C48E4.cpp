@@ -20,7 +20,7 @@ s32 trunc_w_s(float value) {
 
 } // namespace
 
-GT_FUNCTION(0x089C48E4u, func_089C48E4, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 argument_value)) {
+GT_FUNCTION(0x089C48E4u, mRenderContextPSP_set_scissor_to_rect, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 argument_value)) {
     // Asks the object for its rectangle and sets it, rounding the position to whole pixels.
     GT_FRAME(0x30u);
     const u32 rect = frame.at(0u);

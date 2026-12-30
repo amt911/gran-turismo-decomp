@@ -70,7 +70,7 @@ static u32 member_chain_tail_r519(Game &game, u32 object, u32 a1, u32 holder, u3
 
 // Chains two member functions of the object (+0x14/+0x18 on *a2, then +0x1C/+0x20 on its result), builds a temporary
 // from the value with 0x08BF3BD0, assigns it to a1 and destroys it. a0 = object, a1 = destination, a2 = holder.
-GT_FUNCTION(0x08C37078u, func_08C37078, Word, (Game &game, Ptr<Object_08C36BAC> object, u32 destination, Ptr<Object_08C37078_2> holder)) {
+GT_FUNCTION(0x08C37078u, Class_08CD5690_call_uint_getter_chain, Word, (Game &game, Ptr<Object_08C36BAC> object, u32 destination, Ptr<Object_08C37078_2> holder)) {
     GT_FRAME(0x20u);
     const u32 adjust = object->f18;
     const u32 base = holder->f0;
@@ -92,18 +92,18 @@ GT_FUNCTION(0x08C37078u, func_08C37078, Word, (Game &game, Ptr<Object_08C36BAC> 
     const u32 value = call_pointer(game, next_method, {self, result}).v0;
 
     GT_LOCAL(u32, temporary, 0u);
-    func_08BF3BD0(game, address_of(temporary), value);
+    assign_uint_value(game, address_of(temporary), value);
     if (destination != address_of(temporary)) gt_core_holder_reset(game, destination, temporary);
     return gt_core_holder_destroy(game, &temporary);
 }
 
 // Member function chain of `object` on *holder, ending in a tail call that receives what 0x08AA2920(first_argument) returned.
-GT_FUNCTION(0x08C38290u, func_08C38290, Word, (Game &game, Ptr<Object_08C38290> object, u32 second_argument, u32 holder, u32 fourth_argument, u32 first_argument)) {
+GT_FUNCTION(0x08C38290u, Class_08CD59B0_call_member_chain_with_result, Word, (Game &game, Ptr<Object_08C38290> object, u32 second_argument, u32 holder, u32 fourth_argument, u32 first_argument)) {
     return member_chain_tail_r519(game, object, second_argument, holder, fourth_argument, first_argument, 0x08AA2920u);
 }
 
 // Member function chain of `object` on *holder, ending in a tail call that receives what 0x08AA29A8(first_argument) returned.
-GT_FUNCTION(0x08C38400u, func_08C38400, Word, (Game &game, Ptr<Object_08C38290> object, u32 second_argument, u32 holder, u32 fourth_argument, u32 first_argument)) {
+GT_FUNCTION(0x08C38400u, Class_08CD5920_call_member_chain_with_result, Word, (Game &game, Ptr<Object_08C38290> object, u32 second_argument, u32 holder, u32 fourth_argument, u32 first_argument)) {
     return member_chain_tail_r519(game, object, second_argument, holder, fourth_argument, first_argument, 0x08AA29A8u);
 }
 

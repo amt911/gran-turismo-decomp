@@ -14,10 +14,10 @@ using namespace structured;
 
 // Looks up the record from 0x08B51F38; returns 1 when the record exists and its byte +4 (taken as 0 while byte +0xC is clear) equals
 // the signed byte `wanted_byte`, else 0.
-GT_FUNCTION(0x08B520F8u, func_08B520F8, Word, (Game &game, Ptr<Object_08B51EE8> object, u32 wanted_byte)) {
+GT_FUNCTION(0x08B520F8u, read_and_match_character, Word, (Game &game, Ptr<Object_08B51EE8> object, u32 wanted_byte)) {
     const s32 wanted = static_cast<s8>(wanted_byte);
     GT_FRAME(0x10u);
-    const Ptr<Object_08B520F8_record> record = func_08B51F38(game, object);
+    const Ptr<Object_08B520F8_record> record = read_next_or_mark_end(game, object);
     u32 result = 1u;
     if (record == 0u) {
         result = 0u;

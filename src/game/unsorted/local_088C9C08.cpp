@@ -45,7 +45,7 @@ u32 pack_alpha(float value) {
 // 0x08B55588(4, 4) and 0x08B56940 run per record. v0 = word(this + 0x28) when it is not positive (0 at the end).
 // The four-byte colour field of a vertex is (alpha << 24) | 0xFFFFFF for an alpha under 0x100, else 0xFFFFFFFF; the
 // second pair ORs (alpha << 24) or 0x00FF0000 into the colour already built.
-GT_FUNCTION(0x088C9C08u, func_088C9C08, Void, (Game &game, Ptr<Object_088C9918> self, u32 argument_value)) {
+GT_FUNCTION(0x088C9C08u, draw_quad_rows, Void, (Game &game, Ptr<Object_088C9918> self, u32 argument_value)) {
     GT_FRAME(0x90u);
     GT_LOCAL(Object_088C98F0_1, local_10, 0x10u);
     GT_LOCAL(Object_088C98F0_1, local_20, 0x20u);
@@ -68,10 +68,10 @@ GT_FUNCTION(0x088C9C08u, func_088C9C08, Void, (Game &game, Ptr<Object_088C9918> 
                 const float first_alpha = index == 0u ? 0.0f : 204.0f;
                 const Ptr<Object_088C7948_out> object = render::take_vertices(game, 0x60u);
                 const u32 colour = pack_alpha(first_alpha);
-                func_088C98F0(game, address_of(record->fC), frame.at(0x00u));
-                func_088C98F0(game, address_of(record->f0), &local_10);
-                func_088C98F0(game, address_of(next_record->f0), &local_20);
-                func_088C98F0(game, address_of(next_record->fC), &local_30);
+                copy_vector_as_point_2(game, address_of(record->fC), frame.at(0x00u));
+                copy_vector_as_point_2(game, address_of(record->f0), &local_10);
+                copy_vector_as_point_2(game, address_of(next_record->f0), &local_20);
+                copy_vector_as_point_2(game, address_of(next_record->fC), &local_30);
                 for (u32 corner = 0u; corner != 4u; ++corner)
                     render::transform_vector(game, frame.at(0x10u * corner), frame.at(0x10u * corner));
                 object->f0 = 0.0f;
@@ -116,13 +116,13 @@ GT_FUNCTION(0x088C9C08u, func_088C9C08, Void, (Game &game, Ptr<Object_088C9918> 
 }
 
 // 0x08C4C0A0 (a0 = vector, a1 = position, a2 = count, a3 = value): the same fill-insert for 112-byte elements
-// (0xB6DB6DB7 after an arithmetic >> 4, so element = 0x70). Same shape as func_08BF1298: room path (the value to the
-// frame temporary at +0xC, func_08C4AD04 constructing the last `count` elements past the end, the backwards element
-// copy, func_08C4B078 filling) or the tail path (func_08C4AE48, func_08C4B0D0, func_08C4B078), and the full path
-// (gt_libc_malloc allocation with throw_length_error(0x08CB4AFC) beyond 0x2492492, func_08C4B3C0 prefix and tail,
-// func_08C4B35C copies, func_08C498B4 destruction, gt_libc_free free). v0 = block + bytes on the full path, the last
+// (0xB6DB6DB7 after an arithmetic >> 4, so element = 0x70). Same shape as fill_insert_records_2: room path (the value to the
+// frame temporary at +0xC, copy_112_byte_records constructing the last `count` elements past the end, the backwards element
+// copy, fill_112_byte_record_range filling) or the tail path (fill_112_byte_records, copy_112_byte_records_2, fill_112_byte_record_range), and the full path
+// (gt_libc_malloc allocation with throw_length_error(0x08CB4AFC) beyond 0x2492492, copy_112_byte_records_3 prefix and tail,
+// fill_112_byte_records_2 copies, func_08C498B4 destruction, gt_libc_free free). v0 = block + bytes on the full path, the last
 // call's answer otherwise, and the caller's own v0 when count is 0.
-GT_FUNCTION(0x08C4C0A0u, func_08C4C0A0, Void, (Game &game, Ptr<Object_08B05DC4> vector, Ptr<Object_08C4B078> position, u32 count, u32 value)) {
+GT_FUNCTION(0x08C4C0A0u, insert_112_byte_copies, Void, (Game &game, Ptr<Object_08B05DC4> vector, Ptr<Object_08C4B078> position, u32 count, u32 value)) {
     GT_FRAME(0xC0u);
     GT_LOCAL(u32, local_8, 8u);
     put(game, frame.at(0x80u), count);
@@ -150,10 +150,10 @@ GT_FUNCTION(0x08C4C0A0u, func_08C4C0A0, Void, (Game &game, Ptr<Object_08B05DC4> 
             block = static_cast<u32>(gt_libc_malloc(game, bytes));
             front = vector->f0;
         }
-        const u32 prefix_end = func_08C4B3C0(game, front, position, block);
-        func_08C4B35C(game, prefix_end, count, value);
+        const u32 prefix_end = copy_112_byte_records_3(game, front, position, block);
+        fill_112_byte_records_2(game, prefix_end, count, value);
         const u32 new_end =
-            func_08C4B3C0(game, position, vector->f4, prefix_end + count * kElement);
+            copy_112_byte_records_3(game, position, vector->f4, prefix_end + count * kElement);
         func_08C498B4(game, vector->f0, vector->f4);
         const u32 old = vector->f0;
         if (old != 0u) gt_libc_free(game, old);
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08C4C0A0u, func_08C4C0A0, Void, (Game &game, Ptr<Object_08B05DC4> 
     const u32 after_units = static_cast<u32>(signed_of(end - position) >> 4);
     const u32 after = after_units * kInverseSeven;
     if (count < after) {
-        func_08C4AD04(game, end - count * kElement, end, end);
+        copy_112_byte_records(game, end - count * kElement, end, end);
         const u32 source_end = end - count * kElement;
         const u32 moved = static_cast<u32>(signed_of(source_end - position) >> 4) * kInverseSeven;
         vector->f4 += count * kElement;
@@ -181,14 +181,14 @@ GT_FUNCTION(0x08C4C0A0u, func_08C4C0A0, Void, (Game &game, Ptr<Object_08B05DC4> 
             }
         }
          // the fill leaves v0 alone for an empty range
-        func_08C4B078(game, position, position + count * kElement, temporary);
+        fill_112_byte_record_range(game, position, position + count * kElement, temporary);
         return;
     }
-    func_08C4AE48(game, end, count - after, temporary);
+    fill_112_byte_records(game, end, count - after, temporary);
     vector->f4 += (count - after) * kElement;
-    func_08C4B0D0(game, position, end, vector->f4);
+    copy_112_byte_records_2(game, position, end, vector->f4);
     vector->f4 += (after_units << 4);
-    func_08C4B078(game, position, end, temporary);
+    fill_112_byte_record_range(game, position, end, temporary);
 }
 
 } // namespace gt::game

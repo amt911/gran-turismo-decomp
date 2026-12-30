@@ -180,7 +180,7 @@ bool integer_field(Game &game, Frame &frame, u32 sink, u32 &va, Spec spec,
         put(game, frame.at(0x2D4), precision);
         put(game, frame.at(0x2D8), spec.flags);
         put(game, frame.at(0x2B8), 0u);
-        const u32 digits = func_08B29070(game, word(game, frame.at(8)), word(game, frame.at(0xC))) + 1u;
+        const u32 digits = get_decimal_magnitude(game, word(game, frame.at(8)), word(game, frame.at(0xC))) + 1u;
         prefix = word(game, frame.at(0x2D0));
         precision = word(game, frame.at(0x2D4));
         spec.flags = word(game, frame.at(0x2D8));
@@ -201,7 +201,7 @@ bool integer_field(Game &game, Frame &frame, u32 sink, u32 &va, Spec spec,
                 put(game, frame.at(0x2D0), prefix);
                 put(game, frame.at(0x2D4), precision);
                 put(game, frame.at(0x2D8), spec.flags);
-                const u32 digit = func_08C3029C(game, frame.at(8), frame.at(0x2A2), word(game, entry), word(game, entry + 4u));
+                const u32 digit = divide_u64_small_quotient(game, frame.at(8), frame.at(0x2A2), word(game, entry), word(game, entry + 4u));
                 prefix = word(game, frame.at(0x2D0));
                 precision = word(game, frame.at(0x2D4));
                 spec.flags = word(game, frame.at(0x2D8));
@@ -407,7 +407,7 @@ bool float_field(Game &game, Frame &frame, u32 sink, u32 &va, const Spec &spec,
                 running_exponent = static_cast<s32>(divisor_exponent);
                 put(game, frame.at(0x2D4), static_cast<u32>(precision));
                 put(game, frame.at(0x2D8), flags);
-                digit = func_08C3029C(game, frame.at(0x10), shift & 0x20u, divisor_low, divisor_high);
+                digit = divide_u64_small_quotient(game, frame.at(0x10), shift & 0x20u, divisor_low, divisor_high);
                 leftover = digit;
                 precision = static_cast<s32>(word(game, frame.at(0x2D4)));
                 flags = word(game, frame.at(0x2D8));
@@ -509,12 +509,12 @@ bool float_field(Game &game, Frame &frame, u32 sink, u32 &va, const Spec &spec,
         put(game, frame.at(4), magnitude);
         put8(game, buffer + 1u, exponent_sign);
         u32 out = buffer + 2u;
-        const u32 hundreds = func_08C303C4(game, frame.at(4), 100u);
+        const u32 hundreds = divide_small_quotient(game, frame.at(4), 100u);
         if (hundreds != 0u) {
             put8(game, out, hundreds + 0x30u);
             ++out;
         }
-        const u32 tens = func_08C303C4(game, frame.at(4), 10u);
+        const u32 tens = divide_small_quotient(game, frame.at(4), 10u);
         put8(game, out, tens + 0x30u);
         put8(game, out + 1u, word(game, frame.at(4)) + 0x30u);
         if (!sink_write(game, sink, buffer, (out + 2u) - buffer)) return false;
@@ -527,7 +527,7 @@ bool float_field(Game &game, Frame &frame, u32 sink, u32 &va, const Spec &spec,
 
 // The printf engine: formats `format` with the arguments at `va` into `sink` (vtable +8 takes one character, +0x10 writes a run;
 // the parse state and the running count live in the sink). Gives the count written, or -1 when a write reported -1.
-GT_FUNCTION(0x08B36358u, func_08B36358, Word, (Game &game, Ptr<Object_08B36358> sink, u32 format, u32 va)) {
+GT_FUNCTION(0x08B36358u, format_to_sink, Word, (Game &game, Ptr<Object_08B36358> sink, u32 format, u32 va)) {
     Frame frame(game, 0x310u);
     put(game, frame.at(0x2C8), va);
     sink->f8 = format;

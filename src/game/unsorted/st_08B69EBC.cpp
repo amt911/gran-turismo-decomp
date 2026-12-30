@@ -11,7 +11,7 @@ namespace gt::game {
 using namespace structured;
 
 // If object->+8 holds a function pointer, tail-calls it with (1, object); otherwise returns leaving v0 untouched.
-GT_FUNCTION(0x08B733F0u, func_08B733F0, Void, (Game &game, Ptr<Object_08B733F0> object)) {
+GT_FUNCTION(0x08B733F0u, run_exception_cleanup, Void, (Game &game, Ptr<Object_08B733F0> object)) {
     const u32 target = object->f8;
     if (target == 0u) return;
     call_address(game, target, {1u, object});

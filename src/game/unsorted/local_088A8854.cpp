@@ -13,7 +13,7 @@ using namespace structured;
 namespace {
 
 // Scales the three floats at `offset` in the object at self+4 by self+0xC and those in the object at self+8 by self+0x10,
-// combines both (func_08B4AA34) and hands the result, with a slot holding `target`, to func_08BADADC.
+// combines both (add_vector3) and hands the result, with a slot holding `target`, to store_three_words.
 u32 float_vector_chain(Game &game, u32 self, u32 target, u32 offset) {
     GT_FRAME(0x60u);
     GT_LOCAL(float[3], second, 0u);
@@ -28,30 +28,30 @@ u32 float_vector_chain(Game &game, u32 self, u32 target, u32 offset) {
     put_float(game, first + 8u, float_at(game, object + offset + 8u));
     const float first_scale = float_at(game, self + 0xCu);
     const float second_scale = float_at(game, self + 0x10u);
-    func_08B4A5E8(game, first, first_scale);
+    scale_vector3(game, first, first_scale);
     second[0] = float_at(game, other + offset);
     second[1] = float_at(game, other + offset + 4u);
     second[2] = float_at(game, other + offset + 8u);
-    func_08B4A5E8(game, &second[0], second_scale);
+    scale_vector3(game, &second[0], second_scale);
     for (u32 i = 0u; i < 12u; i += 4u) put(game, combined + i, word(game, first + i));
-    func_08B4AA34(game, combined, combined, &second[0]);
-    return func_08BADADC(game, slot, combined);
+    add_vector3(game, combined, combined, &second[0]);
+    return store_three_words(game, slot, combined);
 }
 
 } // namespace
 
 // float_vector_chain on the vectors at +0x10.
-GT_FUNCTION(0x088A8854u, func_088A8854, Word, (Game &game, Ptr<Object_088A8568> self, u32 target)) {
+GT_FUNCTION(0x088A8854u, Class_08CC2C68_get_first_blended_vector, Word, (Game &game, Ptr<Object_088A8568> self, u32 target)) {
     return float_vector_chain(game, self, target, 0x10u);
 }
 
 // float_vector_chain on the vectors at +0x1C.
-GT_FUNCTION(0x088A8924u, func_088A8924, Word, (Game &game, Ptr<Object_088A8568> self, u32 target)) {
+GT_FUNCTION(0x088A8924u, Class_08CC2C68_get_second_blended_vector, Word, (Game &game, Ptr<Object_088A8568> self, u32 target)) {
     return float_vector_chain(game, self, target, 0x1Cu);
 }
 
 // float_vector_chain on the vectors at +0x28.
-GT_FUNCTION(0x088A89F4u, func_088A89F4, Word, (Game &game, Ptr<Object_088A8568> self, u32 target)) {
+GT_FUNCTION(0x088A89F4u, Class_08CC2C68_get_third_blended_vector, Word, (Game &game, Ptr<Object_088A8568> self, u32 target)) {
     return float_vector_chain(game, self, target, 0x28u);
 }
 

@@ -35,7 +35,7 @@ u32 element_at(Game &game, u32 begin, u32 index, u32 name) {
 
 } // namespace
 
-GT_FUNCTION(0x08AB73CCu, func_08AB73CC, Void, (Game &game, Ptr<Object_08AB70A4> node, Ptr<Object_08A62908_1> log)) {
+GT_FUNCTION(0x08AB73CCu, Class_08CD5E80_print_member_tree, Void, (Game &game, Ptr<Object_08AB70A4> node, Ptr<Object_08A62908_1> log)) {
     constexpr u32 kFormatNode = text_08CB42B0;
     constexpr u32 kFormatOpen = data_08CB42BC;
     constexpr u32 kChildName = text_08CB4274;
@@ -47,14 +47,14 @@ GT_FUNCTION(0x08AB73CCu, func_08AB73CC, Void, (Game &game, Ptr<Object_08AB70A4> 
     if (u8_at(game, node + 0x10u) != 0u) {
         GT_LOCAL(u32, name, 0x14u);
         GT_LOCAL(u32, text, 0x10u);
-        func_08AB7054(game, address_of(name), pointer_cast<Object_08AB7054_1>(node));
+        get_member_type_name(game, address_of(name), pointer_cast<Object_08AB7054_1>(node));
         const u32 name_data = name;
-        func_08AB7004(game, address_of(text), pointer_cast<Object_08AB7004_1>(node));
-        func_08A767EC(game, log, kFormatNode, name_data, static_cast<u32>(text));
+        quote_member_name_if_needed(game, address_of(text), pointer_cast<Object_08AB7004_1>(node));
+        print_indented_format(game, log, kFormatNode, name_data, static_cast<u32>(text));
         release(game, address_of(text), frame.at(4u));
         release(game, address_of(name), frame.at(3u));
         if (node->f14 != word(game, node + 0x18u)) {
-            func_08A767EC(game, log, kFormatOpen);
+            print_indented_format(game, log, kFormatOpen);
             func_08A768CC(game, log);
             for (u32 index = 0u; index < ((word(game, node + 0x18u) - node->f14) >> 2); ++index) {
         const Ptr<Object_08AB73CC_child> child = element_at(game, node->f14, index, kChildName);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AB73CCu, func_08AB73CC, Void, (Game &game, Ptr<Object_08AB70A4> 
     }
             func_08A768E0(game, log);
         }
-        func_08A767EC(game, log, kFormatClose);
+        print_indented_format(game, log, kFormatClose);
         return;
     }
 
@@ -71,16 +71,16 @@ GT_FUNCTION(0x08AB73CCu, func_08AB73CC, Void, (Game &game, Ptr<Object_08AB70A4> 
     put(game, chain, 0u);
     put(game, chain + 4u, 0u);
     put(game, chain + 8u, 0u);
-    func_08AB70A4(game, node, chain);
+    forward_to_member_object_2(game, node, chain);
     for (u32 index = 0u; index < ((word(game, chain + 4u) - word(game, chain)) >> 2); ++index) {
         const Ptr<Object_08AAE2D4_1> link = element_at(game, word(game, chain), index, kChainName);
         const u32 name = frame.at(0xCu);
-        func_08AAE2D4(game, name, link);
+        get_type_name(game, name, link);
         const u32 name_data = word(game, name);
         const Ptr<Object_08AAE224_1> link_again = element_at(game, word(game, chain), index, kChainName);
         GT_LOCAL(u32, text, 8u);
-        func_08AAE224(game, address_of(text), link_again);
-        func_08A767EC(game, log, kFormatChain, name_data, static_cast<u32>(text));
+        quote_member_identifier_if_needed(game, address_of(text), link_again);
+        print_indented_format(game, log, kFormatChain, name_data, static_cast<u32>(text));
         release(game, address_of(text), frame.at(2u));
         release(game, name, frame.at(1u));
         func_08A768CC(game, log);
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AB73CCu, func_08AB73CC, Void, (Game &game, Ptr<Object_08AB70A4> 
     }
     for (u32 index = 0u; index < ((word(game, chain + 4u) - word(game, chain)) >> 2); ++index) {
         func_08A768E0(game, log);
-        func_08A767EC(game, log, kFormatClose);
+        print_indented_format(game, log, kFormatClose);
     }
     func_08C3BACC(game, word(game, chain), word(game, chain + 4u), frame.at(0u));
     const u32 storage = word(game, chain);

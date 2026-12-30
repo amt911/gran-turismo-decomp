@@ -14,15 +14,15 @@ using namespace structured;
 
 // Looks up the object for self's first word; if 0x0886A950 accepts it for the key at 0x08CA008C, 0x0886AB7C is run on it.
 // Then continues in 0x08879E14 with the same self and second argument.
-GT_FUNCTION(0x08879FC8u, func_08879FC8, Void, (Game &game, Ptr<Object_08879FC8> self, u32 second)) {
+GT_FUNCTION(0x08879FC8u, shut_down_match_and_read_record, Void, (Game &game, Ptr<Object_08879FC8> self, u32 second)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_0886AB7C> found = func_0886B2F4(game, self->f0);
         if (found != 0u && func_0886A950(game, found, text_08CA008C) != 0u) {
-            func_0886AB7C(game, found);
+            shut_down_2(game, found);
         }
     }
-    func_08879E14(game, self, second);
+    read_record_with_source_setter(game, self, second);
 }
 
 } // namespace gt::game

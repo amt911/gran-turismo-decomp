@@ -174,7 +174,7 @@ GT_FUNCTION(0x0882E134u, MOrganizer_entryRace, Void, (Game &game, u32 value, u32
         gt_core_holder_destroy(game, &second_holder);
     }
     const u32 first = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
-    const u32 answer = func_08860FD8(game, owner, first, second);
+    const u32 answer = build_entry_car_without_partner(game, owner, first, second);
     GT_LOCAL(u32, result, 0u);
     adhoc_new_bool_object(game, address_of(result), answer);
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
@@ -217,7 +217,7 @@ GT_FUNCTION(0x0882EE14u, MOrganizer_getCameraSubjectPosition, Word, (Game &game,
     gt_core_holder_destroy(game, &holder);
     const Ptr<Object_08917F78_1> source = func_0885E710(game, owner);
     const u32 values = frame.at(0xCu);
-    func_08917F78(game, values, source, 0u);
+    get_indexed_three_floats(game, values, source, 0u);
     GT_LOCAL(u32, array, 8u);
     ArrayObject_make(game, &array, 3u);
     GT_LOCAL(u32, item, 0u);
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08830268u, MOrganizer_checkAcceptRaceRequest, Void, (Game &game, u
     GT_LOCAL(u32, holder, 4u);
     const Ptr<Object_08865F04_2> owner = func_0885EDF8(game, context_value_009(game.rt, game.ctx, address_of(holder), context));
     gt_core_holder_destroy(game, &holder);
-    const u32 answer = func_088D6D58(game, owner, key);
+    const u32 answer = is_entry_set_or_count_reached(game, owner, key);
     GT_LOCAL(u32, result, 0u);
     adhoc_new_integer_object(game, address_of(result), answer);
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);

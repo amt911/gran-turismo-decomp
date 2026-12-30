@@ -26,7 +26,7 @@ void new_registered_object(Game &game, u32 holder, u32 argument_value, u32 first
     const u32 second_high = word(game, second_pair + 4u);
     const u32 first_high = word(game, first_pair + 4u);
     const u32 object = allocate_memory(game, 0x24u, 4u);
-    func_08A80214(game, object, argument_value);
+    Class_08CD4120_construct(game, object, argument_value);
     put(game, object, vtable);
     put(game, object + 0x18u, first_high);
     put(game, object + 0x14u, first_low);
@@ -34,7 +34,7 @@ void new_registered_object(Game &game, u32 holder, u32 argument_value, u32 first
     put(game, object + 0x1Cu, second_low);
     local_0 = object;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
-    func_08A7C5C8(game, holder, &local_4);
+    call_method_with_resolved_value(game, holder, &local_4);
     gt_core_holder_destroy(game, &local_4.f0);
 }
 

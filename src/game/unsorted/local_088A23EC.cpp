@@ -29,7 +29,7 @@ namespace {
 // Releases the object held in the global `slot` when it is set: frees what `slot + field` points to, then clears `size` bytes of the global.
 void release_global(Game &game, u32 slot, u32 field, u32 size) {
     if (word(game, slot) == 0u) return;
-    func_08AD85C8(game, word(game, slot + field));
+    call_hook_if_non_null(game, word(game, slot + field));
     gt_libc_memset(game, slot, 0u, size);
 }
 
@@ -37,7 +37,7 @@ void release_global(Game &game, u32 slot, u32 field, u32 size) {
 
 // Releases the record mapped at `index` (16-bit table at self+0x10, -1 = none); if the byte self+0x18 is set, goes on to
 // 0x088A2364(self[0x3C], index).
-GT_FUNCTION(0x088A23ECu, func_088A23EC, Void, (Game &game, Ptr<Object_08891080_2> self, u32 index)) {
+GT_FUNCTION(0x088A23ECu, release_mapped_record, Void, (Game &game, Ptr<Object_08891080_2> self, u32 index)) {
     GT_FRAME(0x20u);
     const s32 slot = self->f10[index];
     if (slot < 0) return;
@@ -47,20 +47,20 @@ GT_FUNCTION(0x088A23ECu, func_088A23EC, Void, (Game &game, Ptr<Object_08891080_2
     const u32 used = self->f1C - 1u;
     const Ptr<Object_088A3710_1> area = self->f60 + static_cast<u32>(slot) * 20u;
     self->f1C = used;
-    func_0892C034(game, pointer_cast<u8>(area));
+    free_buffers(game, pointer_cast<u8>(area));
     if (self->f18 == 0u) return;
     const Ptr<Object_088A11F8> listener = self->f3C;
     frame.close();
-    func_088A2364(game, listener, index);
+    free_node_and_linked(game, listener, index);
 }
 
 // Constructor of the object with vtable 0x08CD0A28 (same code as 0x08A1EA50).
-GT_FUNCTION(0x08A1E99Cu, func_08A1E99C, Word, (Game &game, Ptr<mSaveDataUtilPSP> object)) {
+GT_FUNCTION(0x08A1E99Cu, mSaveDataUtilPSP_construct_2, Word, (Game &game, Ptr<mSaveDataUtilPSP> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     object->f0 = methods_08CD0A28;
     const Ptr<Object_08ACB6A0> member = static_cast<u32>(operator_new(game, 0x60Cu));
-    func_08ACB6A0(game, member);
+    create_object_with_static_2(game, member);
     member->f608 = 0u;
     object->f14 = member;
     const Ptr<s8> guard = table_08D77128;

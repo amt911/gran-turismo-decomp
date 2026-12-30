@@ -27,7 +27,7 @@ using namespace st_08B8BC08;
 
 // Looks up the string at [argument 1] in the binary tree of the container (argument 0: header node at +4, root at +8; node
 // text at +0x10, its length at text-0xC). Returns the matching node, or the header when the key is not there.
-GT_FUNCTION(0x08B93D94u, func_08B93D94, Word, (Game &game, Ptr<Object_08B93D94> value, Ptr<Object_08B93D94_1> key_string)) {
+GT_FUNCTION(0x08B93D94u, find_node_by_string, Word, (Game &game, Ptr<Object_08B93D94> value, Ptr<Object_08B93D94_1> key_string)) {
     const Ptr<Object_08B93D94> container = value;
     const Ptr<Object_08B93D94_1> key_reference = key_string;
     GT_FRAME(0x30u);

@@ -35,11 +35,11 @@ using namespace st_08890C5C;
 
 // Resolves the entry of `self` (a0) through 0x08890AC0 and its record through 0x0888F548; when the record's flags (+4,
 // big-endian) are zero, adds the word at self+0 to the big-endian word at first+8; answers that value big-endian.
-GT_FUNCTION(0x08890C5Cu, func_08890C5C, Word, (Game &game, Ptr<u32> self, u32 index)) {
+GT_FUNCTION(0x08890C5Cu, get_secondary_entry_data, Word, (Game &game, Ptr<u32> self, u32 index)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    const Ptr<Object_08890C5C_first> first = func_08890AC0(game, self, index);
+    const Ptr<Object_08890C5C_first> first = get_secondary_entry_address(game, self, index);
     const Ptr<Object_08890C5C_answer> answer = func_0888F548(game, pointer_cast<Object_0888F53C>(self));
     u32 value = first->f8;
     if (byte_swapped_521(answer->f4) == 0u) {
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08891278u, func_08891278, Void, (Game &game, Ptr<Object_08891278> 
 }
 
 // Stores five words (a1..a3, t0, t1) into the object at self+0 via 0x08891080, then into self+0x14 via 0x08891278.
-GT_FUNCTION(0x088914B4u, func_088914B4, Void, (Game &game, Ptr<Object_088914B4> self, Ptr<Object_08865F04_2> value1, Ptr<Object_08891080_2> value2, Ptr<Object_08865F04_2> value3, u32 value4, Ptr<Object_0888E77C_4> value5)) {
+GT_FUNCTION(0x088914B4u, set_values_on_both_members, Void, (Game &game, Ptr<Object_088914B4> self, Ptr<Object_08865F04_2> value1, Ptr<Object_08891080_2> value2, Ptr<Object_08865F04_2> value3, u32 value4, Ptr<Object_0888E77C_4> value5)) {
     {
         GT_FRAME(0x20u);
         const Saved saved(game.rt, game.ctx, frame,
@@ -96,9 +96,9 @@ GT_FUNCTION(0x088914B4u, func_088914B4, Void, (Game &game, Ptr<Object_088914B4> 
 GT_FUNCTION(0x08891854u, func_08891854, Void, (Game &game, Ptr<Object_08891014> self, Ptr<u8> key, u32 count)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-    if (self->f38[2u] >= count && func_08891124(game, key) != 0u) {
+    if (self->f38[2u] >= count && is_replay_data_valid(game, key) != 0u) {
         gt_libc_memcpy(game, self->f2C[2u], key, count);
-        func_08890068(game, self->f44[2u]);
+        relocate_file_pointers(game, self->f44[2u]);
         const Ptr<Object_08891854_stream> stream = func_0889095C(game, self->f44[2u], 0u);
         const Ptr<Object_08891854_record> record = byte_swapped_521(stream->fC);
         const u32 flags = record->f7C;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08891854u, func_08891854, Void, (Game &game, Ptr<Object_08891014> 
 // (self+0x44 + 4*self+0x70) with the object's words +4..+0x18 to 0x0888FBD8, feeds both 0x08890C5C and 0x08890B20
 // results of that entry to 0x0889605C, runs 0x088963C4 on self+0x24, writes 0x481907FF into the indexed self+0x50
 // and sets the byte at self+0x6B. Leaves the command in v0 and the indexed slot in v1.
-GT_FUNCTION(0x08891984u, func_08891984, Word, (Game &game, Ptr<Object_08891014> self)) {
+GT_FUNCTION(0x08891984u, prepare_current_replay_entry, Word, (Game &game, Ptr<Object_08891014> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
     const Ptr<Object_0889605C> first = func_088984D4(game, self->fC, self->f18);
@@ -125,14 +125,14 @@ GT_FUNCTION(0x08891984u, func_08891984, Word, (Game &game, Ptr<Object_08891014> 
     const u32 arg_8 = self->f8;
     const Ptr<Object_08865F04_2> arg_4 = self->f4;
     self->f28 = second;
-    func_0888FBD8(game, entry, arg_4, arg_8, arg_c, arg_10, arg_14, 1u, arg_18);
+    write_replay_data_with_flag(game, entry, arg_4, arg_8, arg_c, arg_10, arg_14, 1u, arg_18);
     const Ptr<Object_0889605C> key = self->f24;
     const Ptr<u32> entry2 = self->f44[self->f70];
-    const Ptr<Object_08894B60> first_value = func_08890C5C(game, entry2, 0u);
+    const Ptr<Object_08894B60> first_value = get_secondary_entry_data(game, entry2, 0u);
     const Ptr<u32> entry3 = self->f44[self->f70];
-    const u32 second_value = func_08890B20(game, entry3, 0u);
+    const u32 second_value = get_secondary_entry_word(game, entry3, 0u);
     func_0889605C(game, key, first_value, second_value);
-    func_088963C4(game, self->f24);
+    flag_and_dispatch_by_state(game, self->f24);
     const u32 slot = self + self->f70 * 4u;
     put(game, slot + 0x50u, 0x481907FFu);
     self->f6B = 1u;
@@ -141,17 +141,17 @@ GT_FUNCTION(0x08891984u, func_08891984, Word, (Game &game, Ptr<Object_08891014> 
 
 // Calls 0x088921E0 with the object that `holder` points to and a zero seventh argument (the mode).
 GT_FUNCTION(0x0889245Cu, func_0889245C, Word, (Game &game, Ptr<Object_0889245C> holder, Ptr<Object_088921E0_1> data, u32 entry_index, u32 context, u32 car_table, Ptr<Object_08865F04_2> owner)) {
-    return func_088921E0(game, holder->f0, data, entry_index, context, car_table, owner, 0u);
+    return load_entry_car_from_data(game, holder->f0, data, entry_index, context, car_table, owner, 0u);
 }
 
 // Calls 0x088921E0 with the object that `holder` points to and a mode of 1, the other arguments unchanged.
 GT_FUNCTION(0x08892468u, func_08892468, Void, (Game &game, Ptr<Object_08892468> holder, Ptr<Object_088921E0_1> data, u32 entry_index, u32 context, Ptr<Object_08865F04_2> car_table, Ptr<Object_08865F04_2> owner)) {
-    func_088921E0(game, holder->f0, data, entry_index, context, car_table, owner, 1u);
+    load_entry_car_from_data(game, holder->f0, data, entry_index, context, car_table, owner, 1u);
 }
 
 // Clears 0x26D0 bytes of the object (a0) with memset (0x08B36018) and sets the two sentinels at +0x22A8 / +0x22AC to -1;
 // returns the memset result.
-GT_FUNCTION(0x08892B68u, func_08892B68, Word, (Game &game, Ptr<Object_08892B68> self)) {
+GT_FUNCTION(0x08892B68u, clear_and_reset, Word, (Game &game, Ptr<Object_08892B68> self)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
     const u32 result = gt_libc_memset(game, address_of(self->f0), 0u, 0x26D0u);

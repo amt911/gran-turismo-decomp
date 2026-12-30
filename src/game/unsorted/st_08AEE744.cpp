@@ -27,7 +27,7 @@ using namespace structured;
 
 // Opens the file `path`, retrying until it works or *stop turns non-zero. handle_out gets the handle (or the negative error, -1 to start),
 // size_out gets the file size (0 to start).
-GT_FUNCTION(0x08AEE744u, func_08AEE744, Void, (Game &game, Ptr<Object_08838DA8_1> path, Ptr<u32> handle_out, Ptr<u32> size_out, Ptr<Object_08AEE6E0> stop)) {
+GT_FUNCTION(0x08AEE744u, open_file_with_retry, Void, (Game &game, Ptr<Object_08838DA8_1> path, Ptr<u32> handle_out, Ptr<u32> size_out, Ptr<Object_08AEE6E0> stop)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08AEE744_state> state = pointer_cast<Object_08AEE744_state>(&g_08D41AD0);
     *handle_out = 0xFFFFFFFFu;
@@ -36,8 +36,8 @@ GT_FUNCTION(0x08AEE744u, func_08AEE744, Void, (Game &game, Ptr<Object_08838DA8_1
       // the address load in the delay slot of the stop test
     if (stopped != 0u) return;
     for (;;) {
-        if (func_08AEE5A0(game, path) != 0u) {
-            if (func_08AEE608(game) == 0u) return;
+        if (matches_six_byte_prefix(game, path) != 0u) {
+            if (wait_for_disc_ready(game) == 0u) return;
         }
         const u32 flags = state->f534;
         const s32 handle = platform::open(game, path, flags | 1u, 0);
@@ -60,9 +60,9 @@ GT_FUNCTION(0x08AEE744u, func_08AEE744, Void, (Game &game, Ptr<Object_08838DA8_1
         *handle_out = static_cast<u32>(answer);
         if (answer >= 0) return;
         if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            func_08AD83B8(game, g_08CDFB40->f0, text_08C91F50, 0xBFEu, text_08C924E4, path);
+            log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0xBFEu, text_08C924E4, path);
         }
-        func_08AEE6E0(game, stop);
+        wait_for_nonzero_word(game, stop);
         const u32 stop_now = stop->f0;
         if (stop_now != 0u) return;
     }
@@ -75,31 +75,31 @@ GT_FUNCTION(0x08AF23FCu, func_08AF23FC, Word, (Game &game, Ptr<Object_08AF23FC> 
     GT_LOCAL(Object_08AF2B70, local_0, 0u);
     func_08AF29B8(game, target, record->f15 ^ 1u);
     if (record->f14 == 0u) {
-        return func_08AF23C0(game, pointer_cast<Object_08AF23C0>(record), target);
+        return Class_08CD70B0_call_first_method_on_list(game, pointer_cast<Object_08AF23C0>(record), target);
     }
-    func_08AF2B70(game, &local_0, target);
+    set_target_and_clear_elements(game, &local_0, target);
     const u32 field_8 = record->f8;
     const u32 field_4 = record->f4;
     put(game, frame.at(8u), field_8);
     put(game, frame.at(0xCu), field_4);
     put(game, frame.at(0x10u), 0u);
     put(game, frame.at(4u), 0u);
-    func_08C3F42C(game, frame.at(0xCu), frame.at(4u), address_of(local_0));
+    call_fourth_method_on_nodes(game, frame.at(0xCu), frame.at(4u), address_of(local_0));
     const Ptr<Object_08AF10C4> first_part = func_08AF296C(game, target);
-    func_08AF1124(game, first_part);
+    sort_by_float_key(game, first_part);
     const u32 second_part = func_08AF296C(game, target);
-    return func_08AF1068(game, second_part, target, record->f15);
+    return call_entries_by_mode(game, second_part, target, record->f15);
 }
 
 // Sets up `self` from `source` and then moves its position (+0x14..+0x1C) back by `scale` times the vector at source +0x20,
 // handing the result to 0x08AF430C.
-GT_FUNCTION(0x08AF4478u, func_08AF4478, Void, (Game &game, Ptr<Object_08872548_1> self, Ptr<Object_0886CBE8_1> source, float scale)) {
+GT_FUNCTION(0x08AF4478u, set_look_at_pulled_back, Void, (Game &game, Ptr<Object_08872548_1> self, Ptr<Object_0886CBE8_1> source, float scale)) {
     float x, y, z;
     {
         GT_FRAME(0x20u);
         func_08B507B8(game, source);
         func_08AF43B4(game, pointer_cast<Object_08AF43B4>(self), address_of(source->f30));
-        func_08AF43EC(game, pointer_cast<Object_08AF43EC>(self), address_of(source->f10));
+        set_up_vector(game, pointer_cast<Object_08AF43EC>(self), address_of(source->f10));
         x = self->f14.x - source->f20 * scale;
         y = self->f14.y - scale * source->f24;
         z = self->f14.z - scale * source->f28;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08AF4478u, func_08AF4478, Void, (Game &game, Ptr<Object_08872548_1
 
 // Walks node `index` of the tree (0x80-byte nodes at tree +0x9C): builds its 0x40-byte result in `work`, copies it to
 // out[index] and recurses into the children at +8 (before) and +6 (after). `keys` has 24 bytes per node.
-GT_FUNCTION(0x08AF5A4Cu, func_08AF5A4C, Word, (Game &game, Ptr<Object_08AF5A4C> tree, u32 index, Ptr<u8> work, Ptr<Object_08AF5A4C_3> out, Ptr<Object_08AF5830_1> keys)) {
+GT_FUNCTION(0x08AF5A4Cu, build_node_tree_matrices, Word, (Game &game, Ptr<Object_08AF5A4C> tree, u32 index, Ptr<u8> work, Ptr<Object_08AF5A4C_3> out, Ptr<Object_08AF5830_1> keys)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(u8, local_40, 0x40u);
@@ -117,36 +117,36 @@ GT_FUNCTION(0x08AF5A4Cu, func_08AF5A4C, Word, (Game &game, Ptr<Object_08AF5A4C> 
     const s32 first_child = node->f8;
     const Ptr<Object_08AF5830_1> key = index * 24u + keys;
     if (first_child >= 0) {
-        func_08B4E734(game, address_of(local_40), work);
-        func_08AF5A4C(game, tree, static_cast<u32>(first_child), &local_40, out, keys);
+        copy_matrix4_vfpu(game, address_of(local_40), work);
+        build_node_tree_matrices(game, tree, static_cast<u32>(first_child), &local_40, out, keys);
     }
-    func_08AF5830(game, work, key, address_of(node->f40), key + 0xCu, node->fC);
+    build_transform_matrix_3(game, work, key, address_of(node->f40), key + 0xCu, node->fC);
     const u32 result = gt_libc_memmove(game, address_of(out[index].f0), work, 0x40u);
     const s32 second_child = node->f6;
     if (second_child >= 0) {
-        func_08B4E734(game, address_of(local_0), work);
-        return func_08AF5A4C(game, tree, static_cast<u32>(second_child), &local_0, out, keys);
+        copy_matrix4_vfpu(game, address_of(local_0), work);
+        return build_node_tree_matrices(game, tree, static_cast<u32>(second_child), &local_0, out, keys);
     }
     return result;
 }
 
 // Walks node `index` of the object's tree (0x80-byte nodes at +0x9C) with the matrix `matrix`: applies the node, recurses into the
 // children at +8 and +6, and when +0xA names an output slot copies the matrix to that 0x48-byte entry of the array at +0x50.
-GT_FUNCTION(0x08AF5BF0u, func_08AF5BF0, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 index, Ptr<u8> matrix)) {
+GT_FUNCTION(0x08AF5BF0u, update_node_tree_matrices, Void, (Game &game, Ptr<Object_088853F0_1> object, u32 index, Ptr<u8> matrix)) {
     GT_FRAME(0xA0u);
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(u8, local_40, 0x40u);
     const Ptr<Object_08AF5BF0_node> node = object->f9C + index * 128u;
     const s32 first_child = node->f8;
     if (first_child >= 0) {
-        func_08B4E734(game, address_of(local_40), matrix);
-        func_08AF5BF0(game, object, static_cast<u32>(first_child), &local_40);
+        copy_matrix4_vfpu(game, address_of(local_40), matrix);
+        update_node_tree_matrices(game, object, static_cast<u32>(first_child), &local_40);
     }
-    func_08AF5830(game, matrix, address_of(node->f50), address_of(node->f40), node + 0x5Cu, node->fC);
+    build_transform_matrix_3(game, matrix, address_of(node->f50), address_of(node->f40), node + 0x5Cu, node->fC);
     const s32 second_child = node->f6;
     if (second_child >= 0) {
-        func_08B4E734(game, address_of(local_0), matrix);
-        func_08AF5BF0(game, object, static_cast<u32>(second_child), &local_0);
+        copy_matrix4_vfpu(game, address_of(local_0), matrix);
+        update_node_tree_matrices(game, object, static_cast<u32>(second_child), &local_0);
     }
     const s32 slot = node->fA;
     if (slot < 0) {
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08AF5BF0u, func_08AF5BF0, Void, (Game &game, Ptr<Object_088853F0_1
 
 // Walks node `index` of the object's tree (0x80-byte nodes at +0x9C) with a quaternion `rotation` (4 floats) and a `position` (3 floats):
 // combines them with the node's 0x20-byte local entry, publishes the result to output[index] and recurses into the children at +8 and +6.
-GT_FUNCTION(0x08AF5D60u, func_08AF5D60, Void, (Game &game, Ptr<Object_08AF5D60> object, u32 index, Ptr<Vector4> rotation, Ptr<float> position, Ptr<Object_08AF5D60_4> output, Ptr<Object_08AF5D60_4> locals)) {
+GT_FUNCTION(0x08AF5D60u, compose_node_tree_transforms, Void, (Game &game, Ptr<Object_08AF5D60> object, u32 index, Ptr<Vector4> rotation, Ptr<float> position, Ptr<Object_08AF5D60_4> output, Ptr<Object_08AF5D60_4> locals)) {
     GT_FRAME(0x90u);
     GT_LOCAL(Object_08C3FBBC_1, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08AF5D60u, func_08AF5D60, Void, (Game &game, Ptr<Object_08AF5D60> 
     if (first_child >= 0) {
         copy(pointer_cast<u32>(&local_3C), pointer_cast<u32>(rotation), 4u);
         copy(pointer_cast<u32>(&local_14), pointer_cast<u32>(position), 3u);
-        func_08AF5D60(game, object, static_cast<u32>(first_child), &local_3C, &local_14, output, locals);
+        compose_node_tree_transforms(game, object, static_cast<u32>(first_child), &local_3C, &local_14, output, locals);
     }
     const Ptr<Object_08AF5D60_4> local = index * 32u + locals;
     if (local->f1C != 0u) {
@@ -191,19 +191,19 @@ GT_FUNCTION(0x08AF5D60u, func_08AF5D60, Void, (Game &game, Ptr<Object_08AF5D60> 
         copy(pointer_cast<u32>(&local_4C), pointer_cast<u32>(local), 4u);
         copy(pointer_cast<u32>(&local_20), local + 0x10u, 3u);
         func_08B4BAA8(game, rotation, &local_20);
-        func_08B4AA34(game, position, position, &local_20.f0.x);
+        add_vector3(game, position, position, &local_20.f0.x);
         func_08B4B858(game, rotation, &local_4C);
     }
     const Ptr<Object_08AF5D60_4> result = index * 32u + output;
     local_4.f0 = rotation;
-    func_08C3FBBC(game, result, &local_4);
+    copy_referenced_four_floats(game, result, &local_4);
     put(game, frame.at(0u), position);
-    func_08C3FB94(game, address_of(result->f10), frame.at(0u));
+    copy_referenced_vector(game, address_of(result->f10), frame.at(0u));
     const s32 second_child = node->f6;
     if (second_child >= 0) {
         copy(pointer_cast<u32>(&local_2C), pointer_cast<u32>(rotation), 4u);
         copy(pointer_cast<u32>(&local_8), pointer_cast<u32>(position), 3u);
-        func_08AF5D60(game, object, static_cast<u32>(second_child), &local_2C, &local_8, output, locals);
+        compose_node_tree_transforms(game, object, static_cast<u32>(second_child), &local_2C, &local_8, output, locals);
     }
 }
 

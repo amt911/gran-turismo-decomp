@@ -15,7 +15,7 @@ using namespace structured;
 namespace {
 
 // Takes up to two entries of `entries` (count says how many) and hands them, with a freshly built object, to `apply`;
-// then stores the holder that func_08857EE4 makes from the result into `out`.
+// then stores the holder that make_car_parameter_holder makes from the result into `out`.
 static void update_container(Game &game, u32 out, u32 source, u32 count, u32 entries, void (*apply)(Game &, u32, u32, u32)) {
     GT_FRAME(0x30u);
     if (static_cast<s32>(count) <= 0) return;
@@ -27,7 +27,7 @@ static void update_container(Game &game, u32 out, u32 source, u32 count, u32 ent
     if (first == 0u) gt_core_null_object_check(game);
     const u32 container = func_088294D0(game, first);
     gt_core_holder_destroy(game, &scratch);
-    func_088A79AC(game, &built, 0u);
+    create_car_parameter(game, &built, 0u);
     const u32 entry = word(game, entries);
     if (entry == 0u) gt_core_null_object_check(game);
     const u32 index = call_virtual(game, entry, 0x3Cu, {entry}).v0;
@@ -38,23 +38,23 @@ static void update_container(Game &game, u32 out, u32 source, u32 count, u32 ent
         if (other == 0u) gt_core_null_object_check(game);
         other_index = call_virtual(game, other, 0x30u, {other}).v0;
     }
-    func_08857EE4(game, address_of(holder), pointer_cast<Object_08857B24_1>(&built), other_index);
+    make_car_parameter_holder(game, address_of(holder), pointer_cast<Object_08857B24_1>(&built), other_index);
     const u32 made = holder;
     if (out != address_of(holder)) gt_core_holder_reset(game, out, made);
     gt_core_holder_destroy(game, &holder);
-    func_088A7548(game, &built);
+    release_info_and_object(game, &built);
 }
 
 } // namespace
 
-// Leaves an entry: the shared container update ending in func_08861C2C.
+// Leaves an entry: the shared container update ending in withdraw_entry_and_copy_car.
 GT_FUNCTION(0x0882D9F8u, MOrganizer_leaveEntry, Void, (Game &game, u32 out, u32 source, u32 count, u32 entries)) {
-    update_container(game, out, source, count, entries, with_words<func_08861C2C>);
+    update_container(game, out, source, count, entries, with_words<withdraw_entry_and_copy_car>);
 }
 
-// Leaves a race: the shared container update ending in func_0885FF1C.
+// Leaves a race: the shared container update ending in rebuild_entry_from_record.
 GT_FUNCTION(0x0882E25Cu, MOrganizer_leaveRace, Void, (Game &game, u32 out, u32 source, u32 count, u32 entries)) {
-    update_container(game, out, source, count, entries, with_words<func_0885FF1C>);
+    update_container(game, out, source, count, entries, with_words<rebuild_entry_from_record>);
 }
 
 } // namespace gt::game

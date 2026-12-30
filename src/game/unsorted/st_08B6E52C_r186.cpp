@@ -62,7 +62,7 @@ using namespace st_08B6E52C_r186;
 
 // Rounds the double in a0 (low) / a1 (high) to an integral value, halves going to even (rint), and returns it in v0 / v1.
 // An exponent of 0x400 (infinity or NaN) returns the value added to itself.
-GT_FUNCTION(0x08B6E52Cu, func_08B6E52C, DoubleWord, (Game &game, u32 low, u32 high)) {
+GT_FUNCTION(0x08B6E52Cu, round_double_half_even, DoubleWord, (Game &game, u32 low, u32 high)) {
     Frame frame(game, 0x20u);
     const u32 sign = high >> 31;
     const u32 field = bit_field(high, 20u, 11u);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B6E52Cu, func_08B6E52C, DoubleWord, (Game &game, u32 low, u32 hi
             if (exponent != 0x400) {
                 return pair(low, high);
             }
-            const u64 doubled = func_08B71328(game, low, high, low, high);
+            const u64 doubled = double_add(game, low, high, low, high);
             return pair(low_word_r186(doubled), high_word_r186(doubled));
         }
         // The fraction bits are all in the low word.

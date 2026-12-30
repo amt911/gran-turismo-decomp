@@ -22,7 +22,7 @@ u64 give_record_product_860(Game &game) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B3433C, local_0, 0u);
     u64 product = ~u64{0};
-    if (signed_of(func_08B3433C(game, &local_0)) >= 0) {
+    if (signed_of(get_memory_stick_capacity(game, &local_0)) >= 0) {
         product = static_cast<u64>(local_0.f8) * local_0.fC * local_0.f4;
     }
     return product;
@@ -62,19 +62,19 @@ GT_FUNCTION(0x08A394CCu, mProgress_offset, Void, (Game &game, u32 out, u32 holde
 }
 
 // Returns the 64-bit product of three words of the record filled by 0x08B3433C, or -1 when it fails.
-GT_FUNCTION(0x08B343D0u, func_08B343D0, DoubleWord, (Game &game)) {
+GT_FUNCTION(0x08B343D0u, get_storage_byte_count, DoubleWord, (Game &game)) {
     return give_record_product_860(game);
 }
 
 // Returns the 64-bit product of three words of the record filled by 0x08B3433C, or -1 when it fails.
-GT_FUNCTION(0x08B34430u, func_08B34430, DoubleWord, (Game &game)) {
+GT_FUNCTION(0x08B34430u, get_storage_byte_count_2, DoubleWord, (Game &game)) {
     return give_record_product_860(game);
 }
 
-// func_08B498AC(f12 = angle, s_out, c_out): sine and cosine of the angle by a polynomial (coefficients at 0x08CB69B0) on
+// compute_sine_cosine(f12 = angle, s_out, c_out): sine and cosine of the angle by a polynomial (coefficients at 0x08CB69B0) on
 // the VFPU, the angle first reduced against pi/2, pi, 1/pi and 2pi (vcst). One VFPU instruction a line, prefixes
 // (vpfxt) included, as the asm runs them; S000 is stored to s_out and S001 to c_out.
-GT_FUNCTION(0x08B498ACu, func_08B498AC, Word, (Game &game, u32 sin_out, Ptr<float> cos_out, float angle)) {
+GT_FUNCTION(0x08B498ACu, compute_sine_cosine, Word, (Game &game, u32 sin_out, Ptr<float> cos_out, float angle)) {
     gt::vfpu::constant(game.ctx, 0x01u, 1u, 8u);
     gt::vfpu::load_half(game.ctx, 0x40u, 0x3800u);
     gt::vfpu::constant(game.ctx, 0x21u, 1u, 9u);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B498ACu, func_08B498AC, Word, (Game &game, u32 sin_out, Ptr<floa
 // `floorf` by bit masks: below 1 in magnitude it answers +0, -0 or -1 depending on the sign and the magnitude,
 // an integral value comes back unchanged, a fraction is cleared (magnitude increased by one unit when the
 // value is negative), and a NaN or infinity is doubled and returned.
-GT_FUNCTION(0x08B663B4u, func_08B663B4, Float, (Game &game, float x)) {
+GT_FUNCTION(0x08B663B4u, floor_float_2, Float, (Game &game, float x)) {
     const u32 bits = bits_of(x);
     const u32 magnitude = bits << 1u >> 1u;
     const s32 exponent = static_cast<s32>(magnitude >> 23) - 0x7F;

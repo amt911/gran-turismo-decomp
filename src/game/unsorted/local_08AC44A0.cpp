@@ -124,11 +124,11 @@ u32 store_wide_char(Game &game, u32 destination, u32 source, u32 convert) {
 
 } // namespace
 
-GT_FUNCTION(0x08AC44A0u, func_08AC44A0, Word, (Game &game, Ptr<s8> cursor, u32 end)) {
+GT_FUNCTION(0x08AC44A0u, find_terminator_bounded_2, Word, (Game &game, Ptr<s8> cursor, u32 end)) {
     return find_terminator_bounded(game, cursor, end);
 }
 
-GT_FUNCTION(0x08AD8BD0u, func_08AD8BD0, Word, (Game &game, Ptr<s8> cursor)) {
+GT_FUNCTION(0x08AD8BD0u, has_wildcard_2, Word, (Game &game, Ptr<s8> cursor)) {
     return has_wildcard(game, cursor);
 }
 
@@ -136,15 +136,15 @@ GT_FUNCTION(0x08AD9CD4u, func_08AD9CD4, Word, (Game &game, u32 code, u32 value, 
     return scale_by_code(game, code, value, alternate_result);
 }
 
-GT_FUNCTION(0x08AE35BCu, func_08AE35BC, Word, (Game &game, Ptr<Object_08AE3158> self, u32 wanted)) {
+GT_FUNCTION(0x08AE35BCu, is_in_chain, Word, (Game &game, Ptr<Object_08AE3158> self, u32 wanted)) {
     return chain_contains(game, self, wanted);
 }
 
-GT_FUNCTION(0x08B18B58u, func_08B18B58, Word, (Game &game, Ptr<s8> cursor)) {
+GT_FUNCTION(0x08B18B58u, find_dot_or_bracket_2, Word, (Game &game, Ptr<s8> cursor)) {
     return find_dot_or_bracket(game, cursor);
 }
 
-GT_FUNCTION(0x08B80948u, func_08B80948, Word, (Game &game, Ptr<u32>, Ptr<u16> destination, Ptr<u8> source, u32 convert)) {
+GT_FUNCTION(0x08B80948u, store_wide_char_2, Word, (Game &game, Ptr<u32>, Ptr<u16> destination, Ptr<u8> source, u32 convert)) {
     return store_wide_char(game, destination, source, convert);
 }
 

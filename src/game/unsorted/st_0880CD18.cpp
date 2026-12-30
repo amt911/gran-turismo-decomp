@@ -85,7 +85,7 @@ GT_FUNCTION(0x0880CF40u, MSceneFace_loadCommandFile, Word, (Game &game, u32 out,
 
 // (self, index): for index below 10, unless the first widget of the index's triple answers its method +0x1A4, turns on its two
 // widgets through method +0x1A8 (argument 1), passing each to 0x08A0F0CC afterwards.
-GT_FUNCTION(0x0880DBCCu, func_0880DBCC, Void, (Game &game, Ptr<Object_0880DBCC> self, u32 index)) {
+GT_FUNCTION(0x0880DBCCu, show_indexed_widget_pair, Void, (Game &game, Ptr<Object_0880DBCC> self, u32 index)) {
     u32 last_widget;
     {
         GT_FRAME(0x10u);
@@ -98,13 +98,13 @@ GT_FUNCTION(0x0880DBCCu, func_0880DBCC, Void, (Game &game, Ptr<Object_0880DBCC> 
         if (call_virtual(game, widget, 0x1A4u, {widget, index}).v0 != 0u) return;
         const Ptr<Object_089D83F4> shown = first_slot->f0;
         call_virtual(game, shown, 0x1A8u, {shown, 1u});
-        func_08A0F0CC(game, first_slot->f0);
+        mActor_restart(game, first_slot->f0);
         const Ptr<Object_0880DBCC_first_slot> second_slot = address_of(self->f180[triple + 6u]);
         const Ptr<Object_089D83F4> second = second_slot->f0;
         call_virtual(game, second, 0x1A8u, {second, 1u});
         last_widget = second_slot->f0;
     }
-    func_08A0F0CC(game, last_widget);
+    mActor_restart(game, last_widget);
 }
 
 // Script native (out, -, argc, args) for the float at +0x2D4 of the object's member at +0xE8: with an argument it sets it,
@@ -140,7 +140,7 @@ GT_FUNCTION(0x0880F470u, mRaceDisplayFace_se_volume, Word, (Game &game, u32 out,
 
 // (source, destination): unrolls a ring of 100 records of 0x94 bytes (first index at +0xC, count at +0x10) into a flat list
 // behind the two header words; the destination may be unaligned. Returns the end of the 100-record area.
-GT_FUNCTION(0x08817B10u, func_08817B10, Void, (Game &game, Ptr<Object_08817B10> source, u32 destination)) {
+GT_FUNCTION(0x08817B10u, unroll_record_ring, Void, (Game &game, Ptr<Object_08817B10> source, u32 destination)) {
     put_unaligned(game, destination, source->f0);
     const u32 count = source->f10;
     put_unaligned(game, destination + 4u, count);

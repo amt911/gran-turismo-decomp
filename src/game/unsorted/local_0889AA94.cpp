@@ -25,7 +25,7 @@ s32 trunc_w_s(float value) {
 
 } // namespace
 
-GT_FUNCTION(0x0889AA94u, func_0889AA94, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_08899D84> mode, float seconds)) {
+GT_FUNCTION(0x0889AA94u, advance_clock_and_notify, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_08899D84> mode, float seconds)) {
     // Adds the duration (f12 seconds, in milliseconds) to the clock and tells the attached listeners.
     const float millis = hot::psp_mul(seconds, 1000.0f);
     const u32 clock = self->fB00;
@@ -40,17 +40,17 @@ GT_FUNCTION(0x0889AA94u, func_0889AA94, Void, (Game &game, Ptr<Object_088737EC> 
             const Ptr<Object_0889A5BC_inner> listener = owner->f8;
             if (listener != 0u) {
                 const Ptr<Object_08AF7FF8_1> target = listener->f68;
-                func_08AF8214(game, target->f0, target, self);
+                run_entry_handlers_and_scripts(game, target->f0, target, self);
             }
         }
     }
     const Ptr<Object_08AF8590> extra = self->f60.f8[0u];
     if (extra == 0u) return;
     const Ptr<Object_08AF7FF8_1> target = extra->f68;
-    func_08AF8214(game, target->f0, target, self);
+    run_entry_handlers_and_scripts(game, target->f0, target, self);
 }
 
-GT_FUNCTION(0x08AC16E0u, func_08AC16E0, Word, (Game &game, Ptr<Object_0887D38C> self, float increment)) {
+GT_FUNCTION(0x08AC16E0u, Class_08CD6530_advance_all_streams, Word, (Game &game, Ptr<Object_0887D38C> self, float increment)) {
     // Adds f12 (as 16-bit fixed point) to the accumulator and passes the step to every entry.
     const float scaled = hot::psp_mul(increment, 65535.0f);
     GT_FRAME(0x20u);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08AC16E0u, func_08AC16E0, Word, (Game &game, Ptr<Object_0887D38C> 
     do {
         const Ptr<Object_08AC2204> entries = self->f38;
         ++index;
-        func_08AC2324(game, offset + entries, step);
+        advance_stream(game, offset + entries, step);
         offset += 0x2Cu;
     } while (index < u32(self->f3C));
     return 0u;

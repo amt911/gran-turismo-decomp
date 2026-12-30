@@ -17,7 +17,7 @@ using namespace structured;
 // One-shot guard: a0 must be 1 (else returns 1) and a1 must be 0xFFFF (else returns 0xFFFF); advances the 64-bit
 // counter at 0x08D75F48/0x08D75F4C and on (1, 0) sets up and releases the block at 0x08D75F5C then calls 0x08B77B1C.
 // Always advances 0x08D75F88/0x08D75F8C; on (1, 0) tail-calls 0x08BB1F48, otherwise returns 1.
-GT_FUNCTION(0x088BA30Cu, func_088BA30C, Word, (Game &game, u32 command, u32 value)) {
+GT_FUNCTION(0x088BA30Cu, initialize_static_objects_2, Word, (Game &game, u32 command, u32 value)) {
     GT_FRAME(0x10u);
     if (command != 1u) {
         return 1u;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x088BA30Cu, func_088BA30C, Word, (Game &game, u32 command, u32 valu
     const u32 next_high_again = (next_low_again < low_again ? 1u : 0u) + high_again;
     g_08D75F88 = next_low_again;
     g_08D75F8C = next_high_again;
-    if (next_low_again == 1u && next_high_again == 0u) { frame.close(); return func_08BB1F48(game); }
+    if (next_low_again == 1u && next_high_again == 0u) { frame.close(); return get_size_class_pools(game); }
     return 1u;
 }
 

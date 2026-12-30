@@ -69,8 +69,8 @@ GT_FUNCTION(0x08B00484u, func_08B00484, Word,
     put(game, frame.at(4u), high);
     put(game, frame.at(0x30u), low);
     put(game, frame.at(0x34u), high);
-    func_08BAC284(game, frame.at(0x20u), low, high);
-    func_08C46508(game, address_of(object->f20), frame.at(0x20u));
+    rotate_vector_by_quaternion(game, frame.at(0x20u), low, high);
+    add_to_vector3(game, address_of(object->f20), frame.at(0x20u));
     object->fE6 = 0x7FFFu;
     func_08AFEA88(game, object);
     if (offset != 0u) {
@@ -85,16 +85,16 @@ GT_FUNCTION(0x08B00484u, func_08B00484, Word,
         put(game, frame.at(0xCu), 0u);
         put(game, frame.at(0x10u), 0u);
     }
-    func_08AFEB98(game, pointer_cast<Object_08AFD524>(object), frame.at(8u));
-    func_08B055EC(game, address_of(object->fB0));
-    return func_08AFFCF4(game, object);
+    set_angular_velocity(game, pointer_cast<Object_08AFD524>(object), frame.at(8u));
+    reset_to_unit_y(game, address_of(object->fB0));
+    return update_bounding_box(game, object);
 }
 
 // (record, first, second): adds the 14-bit field at +2 of `second` into the one at +2 of `first`, writes each node of the chain
 // at *(record) + 240 * signed halfword `second[0]` its +0xEA halfword (the difference (first - record[0x7C]) / 3) stepping by
 // 0x08C46D74's signed halfword index, then builds the two blocks on the frame, runs 0x08C48EC4 on them, copies second[0] to
 // first[0], sets bit 15 of second+2 and returns `first`.
-GT_FUNCTION(0x08B02D8Cu, func_08B02D8C, Word, (Game &game, Ptr<Object_08AFD994_1> record, Ptr<Object_08B02D8C_1> first, Ptr<Object_08B02D8C_2> second, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>)) {
+GT_FUNCTION(0x08B02D8Cu, merge_element_chains, Word, (Game &game, Ptr<Object_08AFD994_1> record, Ptr<Object_08B02D8C_1> first, Ptr<Object_08B02D8C_2> second, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>, Ptr<Object_08AFD524>)) {
     GT_FRAME(0xA0u);
     GT_LOCAL(Object_08C48EC4_1, local_0, 0u);
     const u32 block = frame.at(0x70u);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08B02D8Cu, func_08B02D8C, Word, (Game &game, Ptr<Object_08AFD994_1
         const Ptr<Object_08AFD524> node = word(game, frame.at(0x78u));
         node->fEA = scaled;
         put(game, frame.at(0x7Cu), node);
-        const s32 step = static_cast<s16>(func_08C46D74(game, node, block, record));
+        const s32 step = static_cast<s16>(forward_variadic_call(game, node, block, record));
         u32 next = 0u;
         if (step >= 0) next = word(game, word(game, frame.at(0x74u))) + static_cast<u32>(step) * 240u;
         put(game, frame.at(0x78u), next);

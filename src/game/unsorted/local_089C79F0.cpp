@@ -31,7 +31,7 @@ void release_string(Game &game, u32 pointer, u32 second) {
 
 } // namespace
 
-GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, Ptr<mManager> self, u32 flags, Ptr<Object_08808D54> tree, Ptr<u32> argument_value)) {
+GT_FUNCTION(0x089C79F0u, register_tree_by_path, Void, (Game &game, Ptr<mManager> self, u32 flags, Ptr<Object_08808D54> tree, Ptr<u32> argument_value)) {
     GT_FRAME(0x90u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, Ptr<mManager> self, u
                 String_copy(game, frame.at(0x40u), &key);
                 put(game, frame.at(0x44u), local_2C);
                 func_089BAC2C(game, frame.at(0x48u), address_of(local));
-                const u64 written = func_08C011A0(game, member, frame.at(0x40u));
+                const u64 written = insert_string_key(game, member, frame.at(0x40u));
                 put(game, frame.at(0x54u), static_cast<u32>(written >> 32));
                 put(game, frame.at(0x1Cu), static_cast<u32>(written));
                 put8(game, frame.at(0x20u), u8_at(game, frame.at(0x54u)));
@@ -75,7 +75,7 @@ GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, Ptr<mManager> self, u
                 String_copy(game, frame.at(0x34u), &key);
                 put(game, frame.at(0x38u), word(game, frame.at(0x24u)));
                 func_089BAC2C(game, frame.at(0x3Cu), address_of(local));
-                const u64 written = func_08C011A0(game, member, frame.at(0x34u));
+                const u64 written = insert_string_key(game, member, frame.at(0x34u));
                 put(game, frame.at(0x54u), static_cast<u32>(written >> 32));
                 put(game, frame.at(0x14u), static_cast<u32>(written));
                 put8(game, frame.at(0x18u), u8_at(game, frame.at(0x54u)));
@@ -92,7 +92,7 @@ GT_FUNCTION(0x089C79F0u, func_089C79F0, Void, (Game &game, Ptr<mManager> self, u
     while (node != 0u) {
         Ptr<Object_08808D54> child = node->fC;
         while (child != 0u) {
-            func_089C79F0(game, self, flags | 8u, child, &key);
+            register_tree_by_path(game, self, flags | 8u, child, &key);
             child = child->f54;
         }
         node = node->f18;

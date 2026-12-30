@@ -21,7 +21,7 @@ using namespace structured;
 // set and the object enabled (+0x10) it calls the object's virtual +0x30(0), its virtual +0xD8 when 0x088E85E8 holds,
 // then 0x088E8DE0(this, a, b, c, d); in display mode 1 the flags +0x17 / +0x16 follow the display's +0x35 / +0x34 (the
 // object's virtuals +0x5C / +0x60, +0x68 / +0x6C when they change); finally 0x088E8D1C and +0x2B5 = +0x2B4.
-GT_FUNCTION(0x088E8EB0u, func_088E8EB0, Void, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088D1858_2> a, Ptr<Object_08898918_1> b, Ptr<Object_08865F04_2> c, u32 d)) {
+GT_FUNCTION(0x088E8EB0u, update_shown_object_state, Void, (Game &game, Ptr<Object_088E7E94> self, Ptr<Object_088D1858_2> a, Ptr<Object_08898918_1> b, Ptr<Object_08865F04_2> c, u32 d)) {
     GT_FRAME(0x20u);
     u32 live = self->f2B4 != 0u ? 1u : 0u;
     if (live != 0u && self->fC == 0u) live = 0u;
@@ -31,11 +31,11 @@ GT_FUNCTION(0x088E8EB0u, func_088E8EB0, Void, (Game &game, Ptr<Object_088E7E94> 
     const Ptr<Object_088A3710> object = self->fC;
     if (object == 0u || self->f10 == 0u) return;
     call_virtual(game, object, 0x30u, {object, 0u});
-    if (func_088E85E8(game, self) != 0u) {
+    if (is_effective_flag_set(game, self) != 0u) {
         const Ptr<Object_088A3710> again = self->fC;
         call_virtual(game, again, 0xD8u, {again});
     }
-    func_088E8DE0(game, self, a, b, c, d);
+    update_progress_from_object(game, self, a, b, c, d);
     Ptr<Object_088E82AC_mirror> display = pointer_cast<Object_088E82AC_mirror>(self->f2E4);
     if (display != 0u && self->f1C == 1u) {
         const s32 wanted = display->f35;
@@ -54,13 +54,13 @@ GT_FUNCTION(0x088E8EB0u, func_088E8EB0, Void, (Game &game, Ptr<Object_088E7E94> 
             call_virtual(game, target, on ? 0x68u : 0x6Cu, {target});
         }
     }
-    func_088E8D1C(game, self);
+    update_mode_from_progress(game, self);
     self->f2B5 = self->f2B4;
 }
 
 // Forward to the listener at owner+0x134: (sender, index, index) to its virtual +0x88 when index is -1, its virtual
 // +0x84 otherwise; v0 is -1 when owner or its listener is null, else the listener's vtable.
-GT_FUNCTION(0x088E97B0u, func_088E97B0, Void, (Game &game, u32 sender, u32 index, Ptr<Object_088E97B0_2> owner)) {
+GT_FUNCTION(0x088E97B0u, notify_listener_of_index, Void, (Game &game, u32 sender, u32 index, Ptr<Object_088E97B0_2> owner)) {
     if (owner == 0u) return;
     const Ptr<Object_088E97B0_listener> listener = owner->f134;
     if (listener == 0u) {
@@ -75,7 +75,7 @@ GT_FUNCTION(0x088E97B0u, func_088E97B0, Void, (Game &game, u32 sender, u32 index
 // self+0x138[index] is kept when its +0xC is set, its +4 is 1, 0x088E85E8(record) holds and its bytes +0x55 and +0x56
 // are clear; the key goes to the next halfword of self+0x13C and 0x088E8518(record, 0) runs. When any were kept,
 // tail-call the listener's (self+0x134) virtual +0x6C with (listener, self+4, keys, count, 1, 1).
-GT_FUNCTION(0x088EA900u, func_088EA900, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088EA900u, send_newly_ready_entries, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x20u);
     u32 collected = 0u;
     for (u32 index = 0u;; ++index) {
@@ -83,11 +83,11 @@ GT_FUNCTION(0x088EA900u, func_088EA900, Void, (Game &game, Ptr<Object_08865F04_2
         const u32 key = u16_at(game, word(game, self + 0x138u) + index * 2u);
         const Ptr<Object_088E7E94> record = address_of(self->fC0->f0[key]);
         if (record->fC == 0u || record->f4 != 1u) continue;
-        if (func_088E85E8(game, record) == 0u) continue;
+        if (is_effective_flag_set(game, record) == 0u) continue;
         if (record->f30.f25 != 0u || u8_at(game, record + 0x56u) != 0u) continue;
         put16(game, word(game, self + 0x13Cu) + collected * 2u, key);
         ++collected;
-        func_088E8518(game, record, 0u);
+        set_state_timestamp(game, record, 0u);
     }
     if (collected == 0u) {
         return;
@@ -100,13 +100,13 @@ GT_FUNCTION(0x088EA900u, func_088EA900, Void, (Game &game, Ptr<Object_08865F04_2
 
 // Initialize the object (a0): 0x088EAFA8(self, 0), vtable 0x08CC3800 at +0, then the new object from 0x08B0979C handed
 // to 0x08B0A458(created, 5), whose result goes to +0x538.
-GT_FUNCTION(0x088EAA34u, func_088EAA34, Word, (Game &game, Ptr<Object_088EAA34> self)) {
+GT_FUNCTION(0x088EAA34u, Class_08CC3800_construct, Word, (Game &game, Ptr<Object_088EAA34> self)) {
     Ptr<Object_08B08450> result = 0u;
     GT_FRAME(0x10u);
     func_088EAFA8(game, self, 0u);
     self->f0 = methods_08CC3800;
     const Ptr<Object_08B0980C> created = func_08B0979C(game);
-    self->f538 = (result = func_08B0A458(game, created, 5u));
+    self->f538 = (result = get_object_for_kind(game, created, 5u));
     return result;
 }
 
@@ -129,7 +129,7 @@ GT_FUNCTION(0x088EAB20u, func_088EAB20, Word, (Game &game, Ptr<Object_088EAA34> 
 
 // Query the member at self+0x538: its virtual +0xA0(self, byte), else its virtual +0x38(self, word(self+0xA8), byte).
 // When either answers nonzero, word +0x560 is cleared and the result is 2; otherwise 0.
-GT_FUNCTION(0x088EABC8u, func_088EABC8, Word, (Game &game, Ptr<Object_088EAA34> self, u32 byte_word)) {
+GT_FUNCTION(0x088EABC8u, Class_08CC3800_try_member_and_clear_word, Word, (Game &game, Ptr<Object_088EAA34> self, u32 byte_word)) {
     const u32 byte = byte_word & 0xFFu;
     GT_FRAME(0x10u);
     const Ptr<Object_08B08450> member = self->f538;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x088EB1BCu, func_088EB1BC, Word, (Game &game, Ptr<Object_088EB1BC> 
 
 // Run the component's (self+0x538) virtual +0xBC: answers 1 when that is nonzero, word(self+0x558) is not -1 and
 // word(self+0x530) is 6; 0 otherwise.
-GT_FUNCTION(0x088EB3B0u, func_088EB3B0, Word, (Game &game, Ptr<Object_088EB3B0> self)) {
+GT_FUNCTION(0x088EB3B0u, is_member_ready_in_state_six, Word, (Game &game, Ptr<Object_088EB3B0> self)) {
     GT_FRAME(0x10u);
     const u32 component = self->f538;
     if (call_virtual(game, component, 0xBCu, {component}).v0 == 0u) {
@@ -177,7 +177,7 @@ GT_FUNCTION(0x088EB714u, func_088EB714, Word, (Game &game, Ptr<Object_088EB714> 
 
 // Read word(self+0x5A8 + 4*index) (self, index): index -1 first asks the component at self+0x538 through its virtual
 // +0x90; the result is 0 when the index (given or answered) is -1.
-GT_FUNCTION(0x088EB754u, func_088EB754, Word, (Game &game, Ptr<Object_088EB754> self, u32 index)) {
+GT_FUNCTION(0x088EB754u, get_slot_entry, Word, (Game &game, Ptr<Object_088EB754> self, u32 index)) {
     GT_FRAME(0x10u);
     if (index == 0xFFFFFFFFu) {
         const u32 component = self->f538;
@@ -208,10 +208,10 @@ GT_FUNCTION(0x088EC13Cu, func_088EC13C, Word, (Game &game, Ptr<Object_088EC13C> 
 // +0xBC holds, it runs the component's +0xA0, the object's +0xA8 (only when that answered) and its +0xAC, and answers
 // 6; when span < counter it runs the object's virtual +0x10 and 0x08B0A998(0x1E), answering 0; otherwise it answers 5.
 // The counter is bumped either way.
-GT_FUNCTION(0x088EC1A8u, func_088EC1A8, Word, (Game &game, Ptr<Object_088EC1A8> object)) {
+GT_FUNCTION(0x088EC1A8u, step_wait_with_timeout, Word, (Game &game, Ptr<Object_088EC1A8> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B099A4> id = func_08B0979C(game);
-    const u32 scale = func_08B099A4(game, id, 1u);
+    const u32 scale = get_timeout(game, id, 1u);
     const u32 span = scale * 0x3Cu;
     const u32 child = object->f538;
     u32 answer = 0u;

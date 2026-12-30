@@ -13,7 +13,7 @@ namespace gt::game {
 using namespace structured;
 
 // (object, index): float at the record (word(object+0xC)) for half-index index>>1: -f(+0x10) - (f(+0x318) - f(+0x330)) + f(+0xC).
-GT_FUNCTION(0x0893C91Cu, func_0893C91C, Float, (Game &game, Ptr<Car> self, u32 half_index)) {
+GT_FUNCTION(0x0893C91Cu, get_combined_record_offset, Float, (Game &game, Ptr<Car> self, u32 half_index)) {
     const s32 index = static_cast<s32>(half_index) >> 1;
     const Ptr<CarRecord> base = self->record;
     const u32 scaled = static_cast<u32>(index) * 4u;

@@ -11,7 +11,7 @@ using namespace structured;
 
 // Moves current toward target by at most step: returns target when |target - current| < snap, otherwise adds or
 // subtracts step depending on which side current is (small differences of the wrong side snap to target).
-GT_FUNCTION(0x089A94ECu, func_089A94EC, Float, (Game &, float target, float initial, float snap, float step)) {
+GT_FUNCTION(0x089A94ECu, approach_target_value_2, Float, (Game &, float target, float initial, float snap, float step)) {
     float current = initial;
     const float diff = target - initial;
     const float delta = diff * step;

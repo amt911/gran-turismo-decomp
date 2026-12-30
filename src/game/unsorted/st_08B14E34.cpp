@@ -21,7 +21,7 @@ namespace gt::game {
 using namespace structured;
 
 // Rounds size up to 64 bytes and tail-calls the aligned allocator (0x08B2B4D8 when the flag byte is set, 0x08B35840 otherwise) for 64 bytes.
-GT_FUNCTION(0x08B15490u, func_08B15490, Word, (Game &game, u32 size_bytes, u32 allocator_flag)) {
+GT_FUNCTION(0x08B15490u, allocate_rounded_to_64, Word, (Game &game, u32 size_bytes, u32 allocator_flag)) {
     const u32 size = (size_bytes + 63u) & ~63u;
     const u32 allocator = (allocator_flag & 0xFFu) != 0u ? 0x08B2B4D8u : 0x08B35840u;
     return call_pointer(game, allocator, {64u, size}).v0;
@@ -30,11 +30,11 @@ GT_FUNCTION(0x08B15490u, func_08B15490, Word, (Game &game, u32 size_bytes, u32 a
 // Runs 0x08B0CE58 and 0x08B15C84 on the frame temporary at sp, then 0x08B0EA48(frame, source). If a record comes back, it fills
 // the temporary from the pair (a2), 0x08B0DE3C(record), copies the 0x3C bytes of record + 0xA8 into the object, and 0x08B0EA58(record).
 // 0x08B159F4 runs on the temporary last; returns the object.
-GT_FUNCTION(0x08B15CB8u, func_08B15CB8, Void, (Game &game, Ptr<Object_08B15CB8> object, u32 source, Ptr<Object_08B15CB8_2> pair)) {
+GT_FUNCTION(0x08B15CB8u, fetch_record_for_source, Void, (Game &game, Ptr<Object_08B15CB8> object, u32 source, Ptr<Object_08B15CB8_2> pair)) {
     GT_FRAME(0x150u);
     GT_LOCAL(Object_08B159BC, local_0, 0u);
-    func_08B0CE58(game, pointer_cast<Object_08B0CE58>(object));
-    func_08B15C84(game, &local_0);
+    reset_fields_and_records(game, pointer_cast<Object_08B0CE58>(object));
+    Class_08CD9088_construct(game, &local_0);
     const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, address_of(local_0), source);
     if (record != 0u) {
         local_0.fF8.f28 = pair->f0;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B15CB8u, func_08B15CB8, Void, (Game &game, Ptr<Object_08B15CB8> 
         local_0.fF8.f14 = 1u;
         local_0.fF8.f30 = 0u;
         put(game, record + 0x7Cu, 0u);
-        func_08B0DE3C(game, record);
+        call_slots_8_and_10(game, record);
         u32 from = record + 0xA8u;
         Ptr<Object_08B15CB8> to = object;
         const u32 end = record + 0xD8u;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B15CB8u, func_08B15CB8, Void, (Game &game, Ptr<Object_08B15CB8> 
 // and the whole record is copied. Otherwise the provider's virtual +0xAC builds it at frame + 0x40 for (provider, target) and it is
 // copied to the frame: a non-zero first word is stored alone, a zero one copies the whole record. Returns 1 when the whole record
 // was stored, 0 when only the first word was.
-GT_FUNCTION(0x08B16ECCu, func_08B16ECC, Word, (Game &game, Ptr<Object_08B16ECC> provider, Ptr<Object_08B16ECC_1> target)) {
+GT_FUNCTION(0x08B16ECCu, store_result_record, Word, (Game &game, Ptr<Object_08B16ECC> provider, Ptr<Object_08B16ECC_1> target)) {
     GT_FRAME(0x90u);
     GT_LOCAL(Object_08B16ECC_from_copy_record, local_40, 0x40u);
     const auto copy_record = [&](Ptr<Object_08B16ECC_from_copy_record> from, Ptr<Object_08B16ECC_to_copy_record> to) {
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B16ECCu, func_08B16ECC, Word, (Game &game, Ptr<Object_08B16ECC> 
         to->f38 = from->f38;
     };
     if (target->f7C == 1u) {
-        func_08B0CE58(game, frame.at(0u));
+        reset_fields_and_records(game, frame.at(0u));
         put(game, frame.at(0x10u), 0xFFFFFFFFu);
         put(game, frame.at(0x14u), 0u);
         copy_record(frame.at(0u), address_of(target->fA8));
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08B17178u, Class_08CD91A0_destroy, Word, (Game &game, Ptr<Object_0
 }
 
 // Locks 0x08D61100, stores 0x08D51100 at object + 0x10 and calls 0x08B181E0(object), then tail-calls the unlock 0x08B34B24.
-GT_FUNCTION(0x08B17240u, func_08B17240, Void, (Game &game, Ptr<Object_08B17240> self)) {
+GT_FUNCTION(0x08B17240u, set_field_and_run_locked, Void, (Game &game, Ptr<Object_08B17240> self)) {
     {
         GT_FRAME(0x10u);
         RecursiveLock_acquire(game, &g_08D61100);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08B17CBCu, Class_08CD91C8_destroy, Void, (Game &game, Ptr<Object_0
 
 // Calls the virtual at vtable +0x1C (this, 0), hands the pair at this + 0x1860 + index * 8 (index at +0x1874) to 0x08B24D84(this, low, high),
 // flips the index between 0 and 1, and tail-calls the virtual at vtable +0x18 (this).
-GT_FUNCTION(0x08B180F4u, func_08B180F4, Word, (Game &game, Ptr<Object_08B180F4> self)) {
+GT_FUNCTION(0x08B180F4u, submit_pair_and_flip_index, Word, (Game &game, Ptr<Object_08B180F4> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B180F4_vtable> vtable = self->f0;
     call_pointer(game, vtable->f1C, {self, 0u});
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08B180F4u, func_08B180F4, Word, (Game &game, Ptr<Object_08B180F4> 
 
 // Copies the pair source[0], source[4] and the byte source[8] to out; when the byte is set, tail-calls the virtual +0x18 of the
 // object at source[0] with (object, source[4]); otherwise returns out.
-GT_FUNCTION(0x08B18A58u, func_08B18A58, Void, (Game &game, Ptr<Object_08B18A58> out, Ptr<Object_08B18A58> source)) {
+GT_FUNCTION(0x08B18A58u, copy_handle_and_notify, Void, (Game &game, Ptr<Object_08B18A58> out, Ptr<Object_08B18A58> source)) {
     const Ptr<Object_08B18A58_object> object = source->f0;
     const u32 second = source->f4;
     const u32 flag = source->f8;
@@ -179,14 +179,14 @@ GT_FUNCTION(0x08B18A58u, func_08B18A58, Void, (Game &game, Ptr<Object_08B18A58> 
 }
 
 // Returns the position after the first ':' in text (0x08B7C9E4(text, 0x3A)), or text itself when there is none.
-GT_FUNCTION(0x08B18AE4u, func_08B18AE4, Word, (Game &game, Ptr<u8> text)) {
+GT_FUNCTION(0x08B18AE4u, skip_past_colon, Word, (Game &game, Ptr<u8> text)) {
     GT_FRAME(0x10u);
-    const u32 found = func_08B7C9E4(game, text, 0x3Au);
+    const u32 found = find_last_char_3(game, text, 0x3Au);
     return found != 0u ? found + 1u : text.address;
 }
 
 // When a1 (the object) is non-null, tail-calls its virtual +0x1C with (object, word(a0 + 4)); otherwise returns with v0 untouched.
-GT_FUNCTION(0x08B18BCCu, func_08B18BCC, Void, (Game &game, Ptr<Object_08B18BCC> holder, u32 object, u32 a2)) {
+GT_FUNCTION(0x08B18BCCu, invoke_with_stored_value, Void, (Game &game, Ptr<Object_08B18BCC> holder, u32 object, u32 a2)) {
     if (object == 0u) return;
     call_slot(game, object, 0x1Cu, {object, holder->f4, a2});
 }

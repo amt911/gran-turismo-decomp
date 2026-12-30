@@ -34,7 +34,7 @@ GT_FUNCTION(0x08A57CB0u, adhoc_init_254118_getElement, Word, (Game &game, u32 se
             const u32 object = source->f0;
             if (object == 0u) gt_core_null_object_check(game);
             const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
-            func_08A56784(game, pointer_cast<Object_08A54104_1>(&slot), target, value);
+            get_element(game, pointer_cast<Object_08A54104_1>(&slot), target, value);
             if (self != address_of(slot)) gt_core_holder_reset(game, self, slot);
             gt_core_holder_destroy(game, &slot);
             return gt_core_holder_destroy(game, &local_0);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08A5A764u, func_08A5A764, Word, (Game &game, Ptr<stArray>, u32 siz
 }
 
 // Varargs register-save prologue: spills the seven words after the first into the caller's frame slots sp+4..sp+0x1C.
-GT_FUNCTION(0x08A5BD0Cu, func_08A5BD0C, Void, (Game &game, u32, u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)) {
+GT_FUNCTION(0x08A5BD0Cu, spill_variadic_arguments, Void, (Game &game, u32, u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)) {
     GT_SHARED_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A5BD0Cu, func_08A5BD0C, Void, (Game &game, u32, u32 first, u32 s
 }
 
 // Varargs register-save prologue: spills the six words after the first two into the caller's frame slots sp+8..sp+0x1C.
-GT_FUNCTION(0x08A5BD34u, func_08A5BD34, Void, (Game &game, u32, u32, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)) {
+GT_FUNCTION(0x08A5BD34u, spill_variadic_arguments_2, Void, (Game &game, u32, u32, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)) {
     GT_SHARED_FRAME(0x20u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A5BD34u, func_08A5BD34, Void, (Game &game, u32, u32, u32 second,
 
 // Constructor (self, value, ...): stores the variadic words in the frame, runs the base constructor 0x08A5CB28, sets the
 // vtable 0x08D74FDC and builds the frame block with 0x08A9E138, 0x08A9E20C and 0x08A9E848. Returns self.
-GT_FUNCTION(0x08A5CCA8u, func_08A5CCA8, Word, (Game &game, Ptr<u32> self, u32 value, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)) {
+GT_FUNCTION(0x08A5CCA8u, construct_with_format_args, Word, (Game &game, Ptr<u32> self, u32 value, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)) {
     GT_SHARED_FRAME(0x60u);
     GT_LOCAL(u32, sp, 0u);
     GT_LOCAL(u32[6], args, 0x48u);
@@ -129,9 +129,9 @@ GT_FUNCTION(0x08A5CCA8u, func_08A5CCA8, Word, (Game &game, Ptr<u32> self, u32 va
     args[3] = fifth;
     args[4] = sixth;
     args[5] = seventh;
-    func_08A5CB28(game);
+    get_current_thread_object(game);
     *self = pointer_cast<u32>(&g_08D74FDC);
-    func_08A9E138(game, &block, self);
+    Class_08CD48E0_construct_2(game, &block, self);
     sp = address_of(args[0]);
     func_08A9E20C(game, pointer_cast<Object_08A9E20C>(&block), value, address_of(args[0]));
     block.f0 = methods_08CD48E0;
@@ -145,13 +145,13 @@ GT_FUNCTION(0x08A5D950u, hULong_to_float, Float, (Game &game, Ptr<hULong> record
     const Ptr<u32> low = record->f18;
     const u32 high = record->f1C;
     GT_FRAME(0x10u);
-    const s32 sign = signed_of(func_08B6EE4C(game, low, high, 0u, 0u));
+    const s32 sign = signed_of(compare_signed_int64(game, low, high, 0u, 0u));
     if (sign > 0) {
-        return func_08B6EF68(game, low, high);
+        return convert_int64_to_float(game, low, high);
     } else {
         const u32 shifted_low = (low >> 1u) | (high << 31u);
         const u32 shifted_high = high >> 1u;
-        const float half = func_08B6EF68(game, (low & 1u) | shifted_low, shifted_high);
+        const float half = convert_int64_to_float(game, (low & 1u) | shifted_low, shifted_high);
         return half + half;
     }
 }

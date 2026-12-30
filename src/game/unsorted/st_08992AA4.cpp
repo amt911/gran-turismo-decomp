@@ -32,14 +32,14 @@ using namespace st_08992AA4;
 
 // Fills the holder `out` with the value object for `text` of `owner`: two byte flags are stored at +0x10 / +0x11 of the object,
 // and the last argument says whether to look it up first and register it afterwards.
-GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<u32> out, Ptr<Object_089A41A8> owner, Ptr<u32> text, u32 first_word, u32 second_word, u32 cache_word)) {
+GT_FUNCTION(0x089A50A0u, get_or_create_value_object, Void, (Game &game, Ptr<u32> out, Ptr<Object_089A41A8> owner, Ptr<u32> text, u32 first_word, u32 second_word, u32 cache_word)) {
     const u32 first_flag = first_word & 0xFFu;
     const u32 second_flag = second_word & 0xFFu;
     u32 use_cache = cache_word & 0xFFu;
     GT_FRAME(0x60u);
     func_089E4C14(game, out, &g_08CF6ED8);
     if (use_cache != 0u) {
-        if (func_089A41A8(game, owner, out, text) != 0u || func_089A4284(game, owner, out, text) != 0u) {
+        if (get_converted_value_by_key(game, owner, out, text) != 0u || func_089A4284(game, owner, out, text) != 0u) {
             return;
         }
     }
@@ -62,10 +62,10 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<u32> out, Ptr<Obj
     u32 temporary;
     if (comparison == 0u) {
         temporary = frame.at(0x10u);
-        func_089F52BC(game, temporary, owner);
+        Class_08CCFB80_new_object_for(game, temporary, owner);
     } else {
         temporary = frame.at(0xCu);
-        func_089E4C2C(game, temporary, owner);
+        Class_08CD03E0_new_object_for(game, temporary, owner);
     }
     if (out != temporary) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), word(game, temporary));
     gt_core_holder_destroy(game, temporary);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x089A50A0u, func_089A50A0, Void, (Game &game, Ptr<u32> out, Ptr<Obj
         use_cache = 0u;
     }
     if ((owner->f138 & 2u) != 0u) func_08B3544C(game);
-    if (use_cache != 0u) func_089A4EFC(game, owner, text, out);
+    if (use_cache != 0u) insert_weak_ref_if_expired(game, owner, text, out);
 }
 
 } // namespace gt::game

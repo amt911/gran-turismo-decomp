@@ -22,7 +22,7 @@ static float add_from(float first, float second) { return std::isnan(first) ? fl
 
 // Advances one particle of an emitter by `step`: ages it, updates decay and growth, rescales the spawn ring (20-byte entries),
 // then moves the particle according to the flags at +0x100 (one-shot 0x800, surface snap 0x400, bounce 0x200, else free flight).
-GT_FUNCTION(0x088F7D54u, func_088F7D54, Void, (Game &game, Ptr<Object_088F6F04> object, Ptr<Object_088F7D54_1> emitter, float step)) {
+GT_FUNCTION(0x088F7D54u, advance_particle, Void, (Game &game, Ptr<Object_088F6F04> object, Ptr<Object_088F7D54_1> emitter, float step)) {
     GT_FRAME(0x80u);
     GT_LOCAL(float[4], local_0, 0u);
     const Ptr<Object_088F7D54_state> state = address_of(object->f34);  // +0x34 flags source, +0x38 decay, +0x6C growth, +0x70 log2 rate
@@ -60,7 +60,7 @@ GT_FUNCTION(0x088F7D54u, func_088F7D54, Void, (Game &game, Ptr<Object_088F6F04> 
             if (float_of(0x4F000000u) <= scaled) converted = truncated_word(scaled - float_of(0x4F000000u)) | 0x80000000u;
             entry->f10 = converted;
             if (value <= 0.0f) {
-                if (resting) func_088F7528(game, object, 6u);
+                if (resting) pop_ring_record(game, object, 6u);
                 else resting = true;
             } else {
                 resting = false;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x088F7D54u, func_088F7D54, Void, (Game &game, Ptr<Object_088F6F04> 
 
     u32 flags = object->f100;
     if ((flags & 0x800u) != 0u) {
-        func_088F6F04(game, object, object + 0xECu, 0u, tick);
+        append_ring_record(game, object, object + 0xECu, 0u, tick);
         flags = object->f100 & ~0x800u;
         object->f100 = flags;
     }
@@ -82,7 +82,7 @@ GT_FUNCTION(0x088F7D54u, func_088F7D54, Void, (Game &game, Ptr<Object_088F6F04> 
                              psp_mul(object->f0.y, state->f1C.f4) +
                              psp_mul(object->f0.z, state->f1C.f8) + state->f1C.fC;
         if (facing < 0.0f) {
-            const float height = func_088F67C0(game, address_of(state->f1C), object->f0.x, object->f0.z);
+            const float height = get_plane_height_at(game, address_of(state->f1C), object->f0.x, object->f0.z);
             object->f0.y = height;
             flags = object->f100;
         }
@@ -102,9 +102,9 @@ GT_FUNCTION(0x088F7D54u, func_088F7D54, Void, (Game &game, Ptr<Object_088F6F04> 
             put(game, frame.at(0x10u), 0u);
             put(game, frame.at(0x14u), 0u);
             put(game, frame.at(0x18u), 0u);
-            const u32 bounced = func_088F6C78(game, inner, frame.at(0x10u), address_of(object->f1C), address_of(emitter->f0), address_of(state->f1C), float_of(0x3E19999Au), step);
-            func_088F6804(game, address_of(object->f0), inner, step);
-            const float height = func_088F67C0(game, address_of(state->f1C), object->f0.x, object->f0.z);
+            const u32 bounced = apply_friction_and_push(game, inner, frame.at(0x10u), address_of(object->f1C), address_of(emitter->f0), address_of(state->f1C), float_of(0x3E19999Au), step);
+            add_scaled_vector_2(game, address_of(object->f0), inner, step);
+            const float height = get_plane_height_at(game, address_of(state->f1C), object->f0.x, object->f0.z);
             object->f0.y = height + psp_mul(object->f2C, 0.5f);
             if (bounced != 0u) object->f100 &= ~0x100u;
         } else {
@@ -114,10 +114,10 @@ GT_FUNCTION(0x088F7D54u, func_088F7D54, Void, (Game &game, Ptr<Object_088F6F04> 
             const float strength = state->f18;
             const float seed = mul_from(source_height, strength);
             const float spread = psp_mul(emitter->f0, 1.0f - ratio);
-            func_088F6A74(game, inner, seed, spread, step);
-            func_088F6804(game, address_of(object->f0), inner, step);
-            if (func_088F7B48(game, address_of(object->f0), frame.at(0x1Cu), state + 0x1Cu) != 0u) {
-                if (func_088F6678(game, state + 0x1Cu, frame.at(0x1Cu), inner, &local_0[0]) == 0u) local_0[0] = 0.0f;
+            apply_drag_and_fall(game, inner, seed, spread, step);
+            add_scaled_vector_2(game, address_of(object->f0), inner, step);
+            if (is_crossing_plane(game, address_of(object->f0), frame.at(0x1Cu), state + 0x1Cu) != 0u) {
+                if (compute_ray_plane_parameter(game, state + 0x1Cu, frame.at(0x1Cu), inner, &local_0[0]) == 0u) local_0[0] = 0.0f;
                 float remaining = local_0[0];
                 if (remaining < 0.0f) {
                     remaining = 0.0f;
@@ -132,25 +132,25 @@ GT_FUNCTION(0x088F7D54u, func_088F7D54, Void, (Game &game, Ptr<Object_088F6F04> 
                 object->f0.x = float_at(game, frame.at(0x1Cu));
                 step = step - remaining;
                 object->f0.y = float_at(game, frame.at(0x20u));
-                func_088F6804(game, address_of(object->f0), inner, remaining);
+                add_scaled_vector_2(game, address_of(object->f0), inner, remaining);
                 object->f10.x = local_0[1];
                 inner->y = local_0[2];
                 inner->z = kept_z;
-                func_088F6A74(game, inner, seed, spread, local_0[0]);
-                func_088F66F8(game, state + 0x1Cu, inner);
-                if (func_088F77F4(game, inner, float_of(0x3F666666u), float_of(0x3F333333u), float_of(0x3E800000u)) != 0u) {
+                apply_drag_and_fall(game, inner, seed, spread, local_0[0]);
+                reflect_vector_in_place(game, state + 0x1Cu, inner);
+                if (bounce_and_damp_vector(game, inner, float_of(0x3F666666u), float_of(0x3F333333u), float_of(0x3E800000u)) != 0u) {
                     object->f100 |= 0x200u;
                 }
-                func_088F6A74(game, inner, seed, spread, step);
-                func_088F6804(game, address_of(object->f0), inner, step);
-                const u32 crossed = func_088F7B48(game, address_of(object->f0), frame.at(0x1Cu), state + 0x1Cu);
+                apply_drag_and_fall(game, inner, seed, spread, step);
+                add_scaled_vector_2(game, address_of(object->f0), inner, step);
+                const u32 crossed = is_crossing_plane(game, address_of(object->f0), frame.at(0x1Cu), state + 0x1Cu);
                 flags = object->f100;
                 if (crossed != 0u) {
                     flags |= 0x200u;
                     object->f100 = flags;
                 }
                 if ((flags & 0x200u) != 0u) {
-                    const float height = func_088F67C0(game, address_of(state->f1C), object->f0.x, object->f0.z);
+                    const float height = get_plane_height_at(game, address_of(state->f1C), object->f0.x, object->f0.z);
                     object->f0.y = height + psp_mul(object->f2C, 0.5f);
                 }
             }

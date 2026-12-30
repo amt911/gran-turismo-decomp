@@ -122,7 +122,7 @@ void set_fail(Game &game, const TimeExtractor &state) { put(game, state.err, wor
 
 void read_number(Game &game, const TimeExtractor &state, u32 field, u32 minimum, u32 maximum, u32 digits) {
     put(game, state.scratch, state.err);
-    set_begin(game, state, func_08C5C160(game, self_of(game, state), state.begin, state.end, field, minimum, static_cast<s32>(maximum), digits, state.io));
+    set_begin(game, state, parse_bounded_decimal_field(game, self_of(game, state), state.begin, state.end, field, minimum, static_cast<s32>(maximum), digits, state.io));
 }
 
 // Matches one of `count` names, copied from the time facet's cache into the frame.
@@ -132,11 +132,11 @@ void read_name(Game &game, const TimeExtractor &state, u32 field, u32 source, u3
         put(game, state.scratch + offset + 4u * index, word(game, cache + source + 4u * index));
     }
     set_begin(game, state,
-              func_08C5C4B4(game, self_of(game, state), state.begin, state.end, field, state.scratch + offset, count, state.io, state.err));
+              match_input_name(game, self_of(game, state), state.begin, state.end, field, state.scratch + offset, count, state.io, state.err));
 }
 
 void read_format(Game &game, const TimeExtractor &state, u32 format) {
-    set_begin(game, state, func_08C5FBAC(game, self_of(game, state), state.begin, state.end, state.io, state.err, time_of(game, state), format));
+    set_begin(game, state, parse_time_by_format(game, self_of(game, state), state.begin, state.end, state.io, state.err, time_of(game, state), format));
 }
 
 u32 facet_format(Game &game, const TimeExtractor &state, u32 offset) { return word(game, word(game, state.facet + 8u) + offset); }
@@ -149,7 +149,7 @@ void read_zone(Game &game, const TimeExtractor &state) {
         return;
     }
     const u32 field = state.scratch + 0x14u;
-    set_begin(game, state, func_08C5C4B4(game, self_of(game, state), state.begin, state.end, field, data_08CE0E1C, 0xEu, state.io, state.err));
+    set_begin(game, state, match_input_name(game, self_of(game, state), state.begin, state.end, field, data_08CE0E1C, 0xEu, state.io, state.err));
     const u32 current = peek_character(game, state.begin);
     const u32 last = peek_character(game, state.end);
     if ((current == end_of_input) == (last == end_of_input)) return;
@@ -229,7 +229,7 @@ void convert_field(Game &game, const TimeExtractor &state, s32 conversion) {
 
 // Reads a time from the characters between two stream iterators according to a strftime-like format (time_get with a format).
 // first / last point at the iterators, io holds the locale, err the error bits, tm the result. Returns the final first iterator.
-GT_FUNCTION(0x08C5FBACu, func_08C5FBAC, DoubleWord, (Game &game, u32 self, Ptr<Object_08C5FBAC_1> first, Ptr<Object_08C5FBAC_2> last, Ptr<Object_08C5FBAC_3> io, Ptr<u32> err, u32 tm, u32 format)) {
+GT_FUNCTION(0x08C5FBACu, parse_time_by_format, DoubleWord, (Game &game, u32 self, Ptr<Object_08C5FBAC_1> first, Ptr<Object_08C5FBAC_2> last, Ptr<Object_08C5FBAC_3> io, Ptr<u32> err, u32 tm, u32 format)) {
     GT_FRAME(0x240u);
     TimeExtractor state{io, err, 0u, 0u, frame.at(0x28u), frame.at(0x20u), frame.at(0u)};
     const u32 first_buffer = first->f0;
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08C5FBACu, func_08C5FBAC, DoubleWord, (Game &game, u32 self, Ptr<O
         func_08B5A9FC(game);  // bad_cast: does not return
         return pair(word(game, state.begin), word(game, state.begin + 4u));
     }
-    state.ctype = func_08B64C80(game, address_of(io->f6C));
+    state.ctype = get_entry_for_locale_id(game, address_of(io->f6C));
     const u32 length = gt_libc_strlen(game, word(game, frame.at(0x200u)));
     put(game, frame.at(0x204u), length);
     u32 position = 0u;

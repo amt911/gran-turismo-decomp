@@ -20,12 +20,12 @@ void set_unit_axes_r18(Game &game, u32 matrix) {
 
 // Builds the destination matrix (argument 1) from the camera-like state (argument 0): when the byte at +0x35 is set, resets it,
 // advances the angle at +0x10 and fixes the other parameters, else runs 0x08921584; then applies two transforms of the state.
-GT_FUNCTION(0x08924690u, func_08924690, Void, (Game &game, Ptr<Object_08920468> state, Ptr<Object_08924690_1> out)) {
+GT_FUNCTION(0x08924690u, Class_08CC6000_build_camera_matrix, Void, (Game &game, Ptr<Object_08920468> state, Ptr<Object_08924690_1> out)) {
     GT_FRAME(0x70u);
     const u32 matrix = frame.at(0u);
     const u32 animated = state->f35;
     if (animated == 0u) {
-        func_08921584(game, state);
+        update_from_input(game, state);
     } else {
         out->f28 = 1.0f;
         out->f0 = 1.0f;
@@ -50,9 +50,9 @@ GT_FUNCTION(0x08924690u, func_08924690, Void, (Game &game, Ptr<Object_08920468> 
     put(game, matrix + 0x30u, 0u);
     put(game, matrix + 0x38u, 0u);
     func_08B4E9D4(game, out, matrix);
-    func_08B4F3B0(game, out, state->f10);
-    func_08B4F2E4(game, out, state->fC);
-    func_08B4F47C(game, out, state->f14);
+    rotate_about_y(game, out, state->f10);
+    rotate_about_x(game, out, state->fC);
+    rotate_about_z(game, out, state->f14);
     put(game, matrix + 0x30u, bits(state->f1C));
     put(game, matrix + 0x34u, bits(state->f20));
     put(game, matrix + 0x38u, bits(state->f2C));

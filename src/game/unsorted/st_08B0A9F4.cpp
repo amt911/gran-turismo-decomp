@@ -13,7 +13,7 @@ using namespace structured;
 
 // Under the lock at +0x48, walks the 16-entry ring of words at +8 from the index at +4 up to the one at +0 and returns the
 // last word read (0 when both indices are equal). The indices are not changed.
-GT_FUNCTION(0x08B0A9F4u, func_08B0A9F4, Word, (Game &game, Ptr<Object_08B0A9F4> ring)) {
+GT_FUNCTION(0x08B0A9F4u, get_newest_ring_item, Word, (Game &game, Ptr<Object_08B0A9F4> ring)) {
     const u32 lock = ring + 0x48u;
     u32 last = 0u;
     GT_FRAME(0x10u);

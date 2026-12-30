@@ -93,7 +93,7 @@ GT_FUNCTION(0x088F9B68u, func_088F9B68, Word, (Game &game, Ptr<Object_088F957C> 
 
 // Destroys the object at word(self): releases each element of its two vectors (words +0x10/+0x14 and +4/+8), destroys the
 // ranges, moves them to the stack and clears them, then frees each old begin when non-null.
-GT_FUNCTION(0x088F9F00u, func_088F9F00, Void, (Game &game, Ptr<Object_088DAF78_1> self)) {
+GT_FUNCTION(0x088F9F00u, release_all_entries, Void, (Game &game, Ptr<Object_088DAF78_1> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -152,7 +152,7 @@ GT_FUNCTION(0x088F9F00u, func_088F9F00, Void, (Game &game, Ptr<Object_088DAF78_1
 
 // Walks the polygon edge list built by 0x088FAD1C (self + 4) and tests the point against each edge; on a hit writes the
 // edge's plane to `out` and returns the id given in t0, else -1.
-GT_FUNCTION(0x088FA8ACu, func_088FA8AC, Word, (Game &game, Ptr<Object_088FA8AC> self, Ptr<Object_088FA8AC_1> out, Ptr<Object_088FA8AC_2> point, Ptr<Object_088FA8AC_3> direction, u32 id)) {
+GT_FUNCTION(0x088FA8ACu, Class_08CC4160_find_crossed_edge_plane, Word, (Game &game, Ptr<Object_088FA8AC> self, Ptr<Object_088FA8AC_1> out, Ptr<Object_088FA8AC_2> point, Ptr<Object_088FA8AC_3> direction, u32 id)) {
     const float negated_x = -direction->f0;
     const float z = direction->f8;
     GT_FRAME(0xC0u);
@@ -169,7 +169,7 @@ GT_FUNCTION(0x088FA8ACu, func_088FA8AC, Word, (Game &game, Ptr<Object_088FA8AC> 
     const Ptr<Object_088FAD1C_1> list = self->f4;
     put(game, frame.at(0x10u), id);
     put(game, frame.at(0x14u), id);
-    func_088FAD1C(game, frame.at(0x60u), list, frame.at(0x10u));
+    get_entry_index_range_2(game, frame.at(0x60u), list, frame.at(0x10u));
     const Ptr<Object_088FA8AC_vertices> vertices = word(game, frame.at(0x60u));
     Ptr<s16> cursor = word(game, frame.at(0x64u));
     const u32 end = word(game, frame.at(0x68u));
@@ -201,7 +201,7 @@ GT_FUNCTION(0x088FA8ACu, func_088FA8AC, Word, (Game &game, Ptr<Object_088FA8AC> 
         put(game, frame.at(0x74u), high);
         local_8 = low;
         local_C = high;
-        func_08BBBF50(game, frame.at(0x50u), low, high);
+        multiply_components(game, frame.at(0x50u), low, high);
         const float along_high = float_at(game, frame.at(0x54u));
         const float along_low = float_at(game, frame.at(0x50u));
         const float across_low = float_at(game, frame.at(0x58u));
@@ -220,7 +220,7 @@ GT_FUNCTION(0x088FA8ACu, func_088FA8AC, Word, (Game &game, Ptr<Object_088FA8AC> 
         local_24.z = start_x - end_x;
         const Ptr<Vector3> length = func_08BBBE8C(game, address_of(local_24));
         local_0 = length;
-        func_08BBBEF8(game, &local_24, length);
+        normalize_vector(game, &local_24, length);
         const float normal_z = local_24.z;
         const float normal_x = local_24.x;
         const float normal_y = local_24.y;
@@ -244,7 +244,7 @@ GT_FUNCTION(0x088FA8ACu, func_088FA8AC, Word, (Game &game, Ptr<Object_088FA8AC> 
 // Box (three minimum floats at +0, three maximum at +0xC) against a point and direction: per axis 0x088FB274 writes the
 // plane entering (or exiting) the slab into `near` / `far`, a point outside moving away answers 0, and the first case
 // found continues in 0x088FB3D8(box, near, far, axis + 1); zero direction on all axes answers 0.
-GT_FUNCTION(0x088FB728u, func_088FB728, Word, (Game &game, Ptr<float> box, Ptr<Object_088FB728_1> near, Ptr<Vector3> far, Ptr<Object_088FB728_3> point, Ptr<float> direction)) {
+GT_FUNCTION(0x088FB728u, clip_line_to_box, Word, (Game &game, Ptr<float> box, Ptr<Object_088FB728_1> near, Ptr<Vector3> far, Ptr<Object_088FB728_3> point, Ptr<float> direction)) {
     GT_FRAME(0x40u);
     for (u32 axis = 0u;;) {
         const float at = float_at(game, point + axis * 4u);
@@ -253,28 +253,28 @@ GT_FUNCTION(0x088FB728u, func_088FB728, Word, (Game &game, Ptr<float> box, Ptr<O
             if (direction[axis] <= 0.0f) {
                 return 0u;
             }
-            func_088FB274(game, address_of(near->f0), address_of(point->f0), pointer_cast<Vector3>(direction), axis, low);
+            compute_line_point_at_axis(game, address_of(near->f0), address_of(point->f0), pointer_cast<Vector3>(direction), axis, low);
             const float high = box[axis + 3u];
-            func_088FB274(game, far, address_of(point->f0), pointer_cast<Vector3>(direction), axis, high);
-            return func_088FB3D8(game, box, address_of(near->f0.x), address_of(far->x), axis + 1u);
+            compute_line_point_at_axis(game, far, address_of(point->f0), pointer_cast<Vector3>(direction), axis, high);
+            return is_segment_in_bounds(game, box, address_of(near->f0.x), address_of(far->x), axis + 1u);
         }
         const float high = box[axis + 3u];
         if (high < at) {
             if (0.0f <= direction[axis]) {
                 return 0u;
             }
-            func_088FB274(game, address_of(near->f0), address_of(point->f0), pointer_cast<Vector3>(direction), axis, high);
+            compute_line_point_at_axis(game, address_of(near->f0), address_of(point->f0), pointer_cast<Vector3>(direction), axis, high);
             const float minimum = box[axis];
-            func_088FB274(game, far, address_of(point->f0), pointer_cast<Vector3>(direction), axis, minimum);
-            return func_088FB3D8(game, box, address_of(near->f0.x), address_of(far->x), axis + 1u);
+            compute_line_point_at_axis(game, far, address_of(point->f0), pointer_cast<Vector3>(direction), axis, minimum);
+            return is_segment_in_bounds(game, box, address_of(near->f0.x), address_of(far->x), axis + 1u);
         }
         if (direction[axis] != 0.0f) {
             gt_libc_memmove(game, pointer_cast<u8>(near), pointer_cast<u8>(point), 0xCu);
             const float heading = direction[axis];
             const float plane = heading < 0.0f ? box[axis]
                                                : float(box[axis + 3u]);
-            func_088FB274(game, far, address_of(point->f0), pointer_cast<Vector3>(direction), axis, plane);
-            return func_088FB3D8(game, box, address_of(near->f0.x), address_of(far->x), axis + 1u);
+            compute_line_point_at_axis(game, far, address_of(point->f0), pointer_cast<Vector3>(direction), axis, plane);
+            return is_segment_in_bounds(game, box, address_of(near->f0.x), address_of(far->x), axis + 1u);
         }
         axis += 1u;
         if (axis == 3u) {
@@ -285,7 +285,7 @@ GT_FUNCTION(0x088FB728u, func_088FB728, Word, (Game &game, Ptr<float> box, Ptr<O
 
 // Calls 0x08B1BE58 with the word at second + 0x10 and stores self + 0x10 + index * 8 at self + 0x2C, then tail-jumps to
 // 0x088FBDC0 with (self, second, third).
-GT_FUNCTION(0x088FBE28u, func_088FBE28, Void, (Game &game, Ptr<Object_088FBC04> self, Ptr<Object_088FBDC0_1> second, u32 third)) {
+GT_FUNCTION(0x088FBE28u, Class_08CC4280_select_slot_and_update_playback, Void, (Game &game, Ptr<Object_088FBC04> self, Ptr<Object_088FBDC0_1> second, u32 third)) {
     const Ptr<Object_088FBE28_slots> slots = address_of(self->f10);
     {
         GT_FRAME(0x20u);
@@ -294,12 +294,12 @@ GT_FUNCTION(0x088FBE28u, func_088FBE28, Void, (Game &game, Ptr<Object_088FBC04> 
         const Ptr<Object_088FBE28_slot> slot = address_of(slots->f0[index]);
         slots->f1C = slot;
     }
-    func_088FBDC0(game, pointer_cast<Object_088FBC1C>(self), second, third);
+    update_found_engine_playback(game, pointer_cast<Object_088FBC1C>(self), second, third);
 }
 
 // Looks up entry i in the table at word(word(self)+0x20)+0x48+0x18: i*2 must be below the halfword at +0x10, its index
 // (signed halfword at entry + 0x2C) below the halfword at +0x28; returns the word at +0xA4 + index*4, else 0.
-GT_FUNCTION(0x088FE5B4u, func_088FE5B4, Word, (Game &game, Ptr<Object_088CEF14_4> self, u32 i)) {
+GT_FUNCTION(0x088FE5B4u, find_value_for_entry, Word, (Game &game, Ptr<Object_088CEF14_4> self, u32 i)) {
     const Ptr<Object_088FE3A4_owner> node = self->f0->f20;
     if (node == 0u) {
         return 0u;
@@ -321,14 +321,14 @@ GT_FUNCTION(0x088FE5B4u, func_088FE5B4, Word, (Game &game, Ptr<Object_088CEF14_4
 
 // Under the lock at self + 0x10: clears the byte at +0xB, runs 0x088FE6BC and 0x088FE308, unlocks, runs 0x08B28DC4, then
 // releases the helper at +4 through its first virtual (helper, word(self)) and clears both words.
-GT_FUNCTION(0x088FE99Cu, func_088FE99C, Void, (Game &game, Ptr<Object_088CEF14_4> self)) {
+GT_FUNCTION(0x088FE99Cu, release_contents_and_buffer, Void, (Game &game, Ptr<Object_088CEF14_4> self)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const u32 lock = self + 0x10u;
     gt_libc_page_heap_heap_lock(game, lock);
     self->fB = 0u;
-    func_088FE6BC(game, self);
-    func_088FE308(game, self);
+    release_shared_slots(game, self);
+    reset_contents_under_lock(game, self);
     gt_libc_page_heap_heap_unlock(game, lock);
     LightMutex_delete_mutex(game, lock);
     const Ptr<Object_088FE99C_helper> helper = self->f4;

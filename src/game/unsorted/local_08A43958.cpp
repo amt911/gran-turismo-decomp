@@ -42,7 +42,7 @@ GT_FUNCTION(0x08A43958u, mDomNode_set_item, Void, (Game &game, Ptr<mDomNode> out
             if (source == 0u) gt_core_null_object_check(game);
             call_slot(game, source, 0x0Cu, {sp + 0x18u, source});
             mDomNode_holder_from(game, sp + 0x14u, second_holder);
-            func_08A42F54(game, output, sp + 0x18u, sp + 0x14u);
+            push_or_erase_by_key(game, output, sp + 0x18u, sp + 0x14u);
             gt_core_holder_destroy(game, sp + 0x14u);
             release(word(game, sp + 0x18u), sp + 3u);
         } else {
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A43958u, mDomNode_set_item, Void, (Game &game, Ptr<mDomNode> out
             const u32 second = second_holder->f0;
             if (second == 0u) gt_core_null_object_check(game);
             call_virtual(game, second, 0x0Cu, {sp + 0x0Cu, second});
-            func_08A436A0(game, output, sp + 0x10u, sp + 0x0Cu);
+            set_string_item_by_key(game, output, sp + 0x10u, sp + 0x0Cu);
             // 0x08A43AA8 `lui v0, 0xA` sets only the sentinel's high half (0x08D70000); 0x08A43AAC writes the full
             // sentinel into s1, not v0. So v0 is this high half on every exit that no release call overwrites.
             release(word(game, sp + 0x0Cu), sp + 2u);
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A43958u, mDomNode_set_item, Void, (Game &game, Ptr<mDomNode> out
         if (source == 0u) gt_core_null_object_check(game);
         call_slot(game, source, 0x0Cu, {sp + 8u, source});
         func_08A40C14(game, sp + 4u, &g_08CF6ED8);
-        func_08A42F54(game, output, sp + 8u, sp + 4u);
+        push_or_erase_by_key(game, output, sp + 8u, sp + 4u);
         gt_core_holder_destroy(game, sp + 4u);
         release(word(game, sp + 8u), sp);
     }

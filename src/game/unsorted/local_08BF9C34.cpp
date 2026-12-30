@@ -23,7 +23,7 @@ u32 copy_elements_backward(Game &game, u32 end, u32 destination, s32 count) {
 
 } // namespace
 
-GT_FUNCTION(0x08BF9C34u, func_08BF9C34, Void,
+GT_FUNCTION(0x08BF9C34u, merge_ranges_backward, Void,
             (Game &game, Ptr<Object_08BF8FC0_1> first_begin, Ptr<Object_08BF9C34_1> first_end, Ptr<Object_08BF93C8_4> second_begin, Ptr<Object_08BF9C34_1> second_end, u32 destination)) {
     const auto count_of = [](Ptr<Object_08BF9C34_1> end, u32 begin) { return static_cast<s32>(end - begin) >> 3; };
     if (first_begin == first_end) {

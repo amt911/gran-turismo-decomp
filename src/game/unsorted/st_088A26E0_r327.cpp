@@ -13,7 +13,7 @@ using namespace structured;
 // `holder` (a0) points to the record, `out` (a1) is the destination: writes the byte-swapped word at record+4 to out and
 // copies the 0x180-byte block record+0x30+384*(s8)(record+8)+8 to out+4 (word by word when out+4 is 16-byte aligned,
 // otherwise in 16-byte runs of unaligned stores). v0 is left as the last loaded source word.
-GT_FUNCTION(0x088A748Cu, func_088A748C, Void, (Game &game, Ptr<Object_088A748C> holder, Ptr<Object_088A748C_1> out)) {
+GT_FUNCTION(0x088A748Cu, get_setting_data, Void, (Game &game, Ptr<Object_088A748C> holder, Ptr<Object_088A748C_1> out)) {
     const Ptr<Object_088A748C_record> record = holder->f0;
     const s32 level = record->f8;
     const u32 block = record + static_cast<u32>(level) * 384u + 0x30u;

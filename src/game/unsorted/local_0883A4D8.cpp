@@ -28,7 +28,7 @@ template <std::size_t N> u32 register_methods(Game &game, u32 holder, const u32 
     for (const auto &method : methods) {
         const u32 object = word(game, holder);
         if (object == 0u) gt_core_null_object_check(game);
-        result = func_08B86FB0(game, object, method[0], method[1]);
+        result = register_named_method(game, object, method[0], method[1]);
     }
     return result;
 }
@@ -46,14 +46,14 @@ void add_long_constant(Game &game, u32 holder, u32 value, u32 name, u32 high) {
     const u32 target = word(game, holder);
     if (target == 0u) gt_core_null_object_check(game);
     adhoc_new_long_object(game, value, 0u, 0xFFFFFFFFu, high);
-    func_08B8D810(game, target, name, value);
+    call_named_method_with_argument_2(game, target, name, value);
     gt_core_holder_destroy(game, value);
 }
 
 } // namespace
 
 // Makes the script class of MSpecDB in `holder`, adds two integer constants and its methods. Gives the holder.
-GT_FUNCTION(0x0883A4D8u, func_0883A4D8, Word, (Game &game, Ptr<Object_0883A4D8> holder)) {
+GT_FUNCTION(0x0883A4D8u, define_spec_db_class, Word, (Game &game, Ptr<Object_0883A4D8> holder)) {
     static constexpr u32 kMethods[][2] = {
         {text_08C9BD9C, 0x0883BA58u}, {text_08C9BDAC, 0x0883BB48u}, {text_08C9BDB8, 0x0883BAA0u},
         {text_08C9BDC8, 0x0883B600u}, {text_08C9BDD4, 0x0883A3D4u}, {text_08C9BDE0, 0x0883BB54u},
@@ -96,7 +96,7 @@ GT_FUNCTION(0x0883A4D8u, func_0883A4D8, Word, (Game &game, Ptr<Object_0883A4D8> 
 }
 
 // Registers on the class in *holder 11 methods, one integer constant (0x481907FF) and 7 more methods.
-GT_FUNCTION(0x08A1ED68u, func_08A1ED68, Word, (Game &game, Ptr<Object_08858E20> holder)) {
+GT_FUNCTION(0x08A1ED68u, register_methods_and_constant, Word, (Game &game, Ptr<Object_08858E20> holder)) {
     static constexpr u32 kFirst[][2] = {
         {text_08CAA490, 0x08A1EBE4u}, {text_08CAA4A4, 0x08A1EBECu}, {text_08CAA4B8, 0x08A1EBF4u},
         {text_08CAA4C8, 0x08A1EBFCu}, {text_08CAA4E0, 0x08A1EC04u}, {text_08CAA4F8, 0x08A1FE40u},
@@ -114,13 +114,13 @@ GT_FUNCTION(0x08A1ED68u, func_08A1ED68, Word, (Game &game, Ptr<Object_08858E20> 
     const Ptr<Object_08808D54> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     adhoc_new_integer_object(game, address_of(local_0), 0x481907FFu);
-    func_08B86E98(game, object, text_08CAA56C, &local_0);
+    call_named_method_with_argument(game, object, text_08CAA56C, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return register_methods(game, holder, kSecond);
 }
 
 // Makes the script class of MSystemBGM in `holder` and registers its 13 methods.
-GT_FUNCTION(0x08A20010u, func_08A20010, Void, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08A20010u, register_script_class, Void, (Game &game, u32 holder)) {
     static constexpr u32 kMethods[][2] = {
         {text_08CAA6D0, 0x08A2041Cu}, {text_08CAA6D8, 0x08A20414u}, {text_08CAA6E0, 0x08A2040Cu},
         {text_08CAA6E8, 0x08A20404u}, {text_08CAA6F0, 0x08A203FCu}, {text_08CAA6F8, 0x08A20360u},
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A20010u, func_08A20010, Void, (Game &game, u32 holder)) {
 }
 
 // Makes the script class of MSystemPatch in `holder` and registers its 16 methods.
-GT_FUNCTION(0x08A270ACu, func_08A270AC, Void, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08A270ACu, register_script_class_2, Void, (Game &game, u32 holder)) {
     static constexpr u32 kMethods[][2] = {
         {text_08CAB3F0, 0x08A26E98u}, {text_08CAB3F8, 0x08A26EA0u}, {text_08CAB3FC, 0x08A26EA8u},
         {text_08CAB404, 0x08A2741Cu}, {text_08CAB410, 0x08A27460u}, {text_08CAB420, 0x08A27808u},

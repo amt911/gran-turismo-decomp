@@ -58,7 +58,7 @@ static u32 block_attribute_017(Game &game, u32 output, u32 source, u32 count, u3
         return returned;
     }
     const u32 converted = converted_value_017(game.rt, game.ctx, frame.at(4u), source);
-    const u32 block = func_088A65E8(game, converted);
+    const u32 block = get_selected_parameter_block(game, converted);
     const u32 value = halfword ? u16_at(game, block + field) : u8_at(game, block + field);
     GT_LOCAL(u32, result, 0u);
     adhoc_new_integer_object(game, address_of(result), value);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08850854u, adhoc_init_04B808_isApplicable, Void, (Game &game, u32 
     const u32 second_object = object_holder->f0;
     if (second_object == 0u) gt_core_null_object_check(game);
     const u32 second = call_virtual(game, second_object, 0xD8u, {second_object}).v0;
-    const u32 number = func_088A6ABC(game, converted, first, second);
+    const u32 number = is_saved_data_applicable(game, converted, first, second);
     GT_LOCAL(u32, result, 0u);
     adhoc_new_integer_object(game, address_of(result), number);
     const u32 value = result;

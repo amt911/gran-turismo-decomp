@@ -287,11 +287,11 @@ GT_FUNCTION(0x08BBA094u, func_08BBA094, Void, (Game &game)) {
     guarded_static_sized(game, data_08D76060, data_08D76100, text_08CA0BB8, 0x08BB976Cu, 4u, methods_08CC3D30, 0x08BB97B0u);
 }
 
-GT_FUNCTION(0x08BC5B70u, func_08BC5B70, Void, (Game &game)) {
+GT_FUNCTION(0x08BC5B70u, init_static_sized_once, Void, (Game &game)) {
     guarded_static_sized(game, data_08D76280, data_08D76788, text_08CA0E48, 0x08BC5A9Cu, 4u, methods_08CC4918, 0x08BC5AE0u);
 }
 
-GT_FUNCTION(0x08BC624Cu, func_08BC624C, Void, (Game &game)) {
+GT_FUNCTION(0x08BC624Cu, init_static_sized_once_2, Void, (Game &game)) {
     guarded_static_sized(game, data_08D76278, data_08D7681C, text_08CA0E8C, 0x08BC6178u, 4u, methods_08CC4400, 0x08BC61BCu);
 }
 
@@ -328,7 +328,7 @@ GT_FUNCTION(0x08C31D6Cu, func_08C31D6C, Word, (Game &game, Ptr<Object_0896BF44> 
     return tree_lower_bound(game, tree, key_slot);
 }
 
-GT_FUNCTION(0x08C31F14u, func_08C31F14, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<u32> key_slot)) {
+GT_FUNCTION(0x08C31F14u, get_lower_bound, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<u32> key_slot)) {
     return tree_lower_bound(game, tree, key_slot);
 }
 
@@ -341,19 +341,19 @@ GT_FUNCTION(0x08C3FFD4u, func_08C3FFD4, DoubleWord, (Game &game, Ptr<Object_08AF
 }
 
 // func_XXXXXXXX (construct each element): see construct_range.
-GT_FUNCTION(0x08C406A4u, func_08C406A4, Void, (Game &game, Ptr<Object_08AF7460_1> self, u32 vec, u32 count)) {
+GT_FUNCTION(0x08C406A4u, rebase_array_and_elements, Void, (Game &game, Ptr<Object_08AF7460_1> self, u32 vec, u32 count)) {
     construct_range(game, self, vec, count, 0x08C405D4u, 0x08AF76E8u);
 }
 
-GT_FUNCTION(0x08C4081Cu, func_08C4081C, Void, (Game &game, u32 self, u32 vec, u32 count)) {
+GT_FUNCTION(0x08C4081Cu, rebase_array_and_elements_2, Void, (Game &game, u32 self, u32 vec, u32 count)) {
     construct_range(game, self, vec, count, 0x08C40294u, 0x08AF770Cu);
 }
 
-GT_FUNCTION(0x08C41B64u, func_08C41B64, Void, (Game &game, u32 self, u32 vec, u32 count)) {
+GT_FUNCTION(0x08C41B64u, construct_element_range, Void, (Game &game, u32 self, u32 vec, u32 count)) {
     construct_range(game, self, vec, count, 0x08C40F3Cu, 0x08AF98B0u);
 }
 
-GT_FUNCTION(0x08C41C80u, func_08C41C80, Void, (Game &game, u32 self, u32 vec, u32 count)) {
+GT_FUNCTION(0x08C41C80u, construct_element_range_2, Void, (Game &game, u32 self, u32 vec, u32 count)) {
     construct_range(game, self, vec, count, 0x08C4123Cu, 0x08AF98D0u);
 }
 

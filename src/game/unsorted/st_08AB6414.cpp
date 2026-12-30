@@ -59,7 +59,7 @@ GT_FUNCTION(0x08AB6414u, hBinaryReader_endian, Word, (Game &game, u32 destinatio
 
 // (voice, value, mode, index, time, field_14, to_group): builds the message {0xC, value, table[mode], index or table[index],
 // scaled time, field_14} and sends it to the group or to the voice's channel. A negative table[mode] does nothing.
-GT_FUNCTION(0x08AE4688u, func_08AE4688, Void,
+GT_FUNCTION(0x08AE4688u, send_timed_table_message, Void,
             (Game &game, Ptr<Object_08AE3678> voice, u32 value, u32 mode, u32 index, u32 time, u32 field_14, u32 to_group)) {
     GT_FRAME(0x50u);
     const Ptr<u32> table = table_08CDFCC4;
@@ -75,19 +75,19 @@ GT_FUNCTION(0x08AE4688u, func_08AE4688, Void,
     put(game, message + 4u, value);
     put(game, message + 8u, static_cast<u32>(selected));
     put(game, message + 0xCu, other);
-    const u32 scaled = func_08AE4120(game, voice, time, weight);
+    const u32 scaled = scale_time_by_factor(game, voice, time, weight);
     put(game, message + 0x10u, scaled);
     put(game, message + 0x14u, field_14);
     if (to_group != 0u) {
-        func_08AE4568(game, voice, message);
+        send_to_same_id_voices(game, voice, message);
     } else {
-        func_08AE85E8(game, static_cast<u32>(voice->f1A), message);
+        dispatch_record_message(game, static_cast<u32>(voice->f1A), message);
     }
 }
 
 // Chains two pointers to member function of a0: the one at +0x14/+0x18 is called on a1, and its result is the object of the
 // one at +0x1C/+0x20, which is tail called. Each pair is (function or vtable offset, adjustment * 2 + is_virtual).
-GT_FUNCTION(0x08B8CE80u, func_08B8CE80, Word, (Game &game, Ptr<Object_08B8CE80> self, u32 base)) {
+GT_FUNCTION(0x08B8CE80u, Class_08CBE938_call_chained_member_functions, Word, (Game &game, Ptr<Object_08B8CE80> self, u32 base)) {
     u32 object;
     u32 result;
     u32 target;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08B8CE80u, func_08B8CE80, Word, (Game &game, Ptr<Object_08B8CE80> 
 
 // (self, node, wanted, offset): searches the tree under `node` (children at +4, their offsets at +8) for `wanted`. Returns the
 // offset summed along the path plus self's virtual +0xC, or 0 when it is not there.
-GT_FUNCTION(0x08B93430u, func_08B93430, Word, (Game &game, u32 self, Ptr<Object_08B93430_1> node, u32 wanted, u32 offset)) {
+GT_FUNCTION(0x08B93430u, find_offset_in_tree, Word, (Game &game, u32 self, Ptr<Object_08B93430_1> node, u32 wanted, u32 offset)) {
     u32 returned = 0u;
     GT_FRAME(0x20u);
     if (node == wanted) {
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08B93430u, func_08B93430, Word, (Game &game, u32 self, Ptr<Object_
     Ptr<u32> child = node->f4;
     if (child != 0u) {
         for (Ptr<u32> child_offset = node->f8; *child != 0u; ++child, ++child_offset) {
-            if ((returned = func_08B93430(game, self, *child, wanted, *child_offset + offset)) != 0u) return returned;
+            if ((returned = find_offset_in_tree(game, self, *child, wanted, *child_offset + offset)) != 0u) return returned;
         }
     }
     return 0u;

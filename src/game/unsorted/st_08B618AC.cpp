@@ -208,7 +208,7 @@ GT_FUNCTION(0x08B618ACu, func_08B618AC, DoubleWord, (Game &game, Ptr<Object_08B6
 }
 
 // Destroys a list: 0x08B733F0 on the payload (+0x30) of every node from the head at list+0 (next at +0x10), then frees the list.
-GT_FUNCTION(0x08B61FC8u, func_08B61FC8, Void, (Game &game, Ptr<Object_08B61FC8> list)) {
+GT_FUNCTION(0x08B61FC8u, destroy_exception_list, Void, (Game &game, Ptr<Object_08B61FC8> list)) {
     if (list == 0u) return;
     {
         GT_FRAME(0x10u);
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08B61FC8u, func_08B61FC8, Void, (Game &game, Ptr<Object_08B61FC8> 
         Ptr<Object_08B61FC8_next> node = list->f0;
         while (node != 0u) {
             const Ptr<Object_08B61FC8_next> next = node->f10;
-            func_08B733F0(game, address_of(node->f30));
+            run_exception_cleanup(game, address_of(node->f30));
             node = next;
         }
     }
@@ -225,12 +225,12 @@ GT_FUNCTION(0x08B61FC8u, func_08B61FC8, Void, (Game &game, Ptr<Object_08B61FC8> 
 
 // If the state word at 0x08CE0E04 is set (a negative one is first handled by 0x08B62038), allocates 8 bytes and calls 0x08B6459C.
 // Returns 0x08D721A8.
-GT_FUNCTION(0x08B62100u, func_08B62100, Word, (Game &game)) {
+GT_FUNCTION(0x08B62100u, get_exception_globals, Word, (Game &game)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     s32 state = s32_at(game, &g_08CE0E04);
     if (state < 0) {
-        func_08B62038(game);
+        initialize_library_once(game);
         state = s32_at(game, &g_08CE0E04);
     }
     if (state != 0) {
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08B646A8u, Codecvt_do_length, Word, (Game &, u32, u32, u32 start, 
 }
 
 // Constructor (vtable 0x08CDC170): object, -, buffer (null: taken from 0x08B64CC0), byte flag, enabled. Clears two 256-byte areas.
-GT_FUNCTION(0x08B650ACu, func_08B650AC, Void, (Game &game, Ptr<Object_08B64CD0> object, u32, u32 buffer, u32 byte_flag_word, u32 enable_flag)) {
+GT_FUNCTION(0x08B650ACu, Ctype_construct_2, Void, (Game &game, Ptr<Object_08B64CD0> object, u32, u32 buffer, u32 byte_flag_word, u32 enable_flag)) {
     const u32 byte_flag = byte_flag_word & 0xFFu;
     const u32 enabled = enable_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);

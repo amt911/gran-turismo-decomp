@@ -103,7 +103,7 @@ static void apply_three_values_081(Game &game, u32 script, s32 count, u32 values
     mComposite_holder_from(game, address_of(local_0), script);
     object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A01C8C(game, object, flag, first, second, third);
+    lay_out_nodes_in_grid(game, object, flag, first, second, third);
     gt_core_holder_destroy(game, &local_0);
 }
 
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08A014DCu, MComposite_movetoLast, Void, (Game &game, u32, u32 scri
     mWidget_holder_from(game, address_of(value), values);
     const Ptr<Object_08A003F8> object = target;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A003F8(game, object, value);
+    move_child_to_last(game, object, value);
     gt_core_holder_destroy(game, &value);
     gt_core_holder_destroy(game, &target);
 }
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A0255Cu, mComposite_first_window, Word, (Game &game, u32 string,
     mComposite_holder_from(game, address_of(target), source);
     const Ptr<Object_08A00B0C> object = target;
     if (object == 0u) gt_core_null_object_check(game);
-    value = func_08A00B0C(game, object);
+    value = find_first_unflagged_child_2(game, object);
     Holder_copy_2(game, address_of(text), address_of(value));
     if (string != address_of(text)) gt_core_holder_reset(game, string, text);
     gt_core_holder_destroy(game, &text);
@@ -194,8 +194,8 @@ GT_FUNCTION(0x08A0255Cu, mComposite_first_window, Word, (Game &game, u32 string,
 
 // Assigns the string a1 points to (length at text - 0xC) to the one at a0 + 0x104, then calls 0x08A02110(a0, 1). An equal
 // string is skipped if it is empty or the word at a0 + 0x108 is set; an empty new string releases the old block instead.
-GT_FUNCTION(0x08A0268Cu, func_08A0268C, Word, (Game &game, Ptr<Object_08A02110> self, Ptr<u32> source, u32, u32, u32, u32, u32, u32)) {
-    const Ptr<u32> string = address_of(self->f104);
+GT_FUNCTION(0x08A0268Cu, mComposite_set_mask_path, Word, (Game &game, Ptr<Object_08A02110> self, Ptr<u32> source, u32, u32, u32, u32, u32, u32)) {
+    const Ptr<u32> string = address_of(self->mask_path);
     GT_FRAME(0x30u);
     const Ptr<Object_08838DA8_1> incoming = *source;
     const Ptr<Object_08838DA8_1> current = *string;
@@ -221,14 +221,14 @@ GT_FUNCTION(0x08A0268Cu, func_08A0268C, Word, (Game &game, Ptr<Object_08A02110> 
         const u32 empty_block = &g_08D74FD0;
         const u32 previous = frame.at(4u);
         put(game, previous, empty_block + 0xCu);
-        func_08BEEF60(game, previous, string);
+        swap_strings(game, previous, string);
         const u32 text = word(game, previous);
         const u32 block = text - 0xCu;
         if (block != empty_block && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, block);
         }
     }
-    return func_08A02110(game, self, 1u);
+    return reload_object_from_name(game, self, 1u);
 }
 
 } // namespace gt::game

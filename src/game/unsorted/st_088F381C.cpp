@@ -40,11 +40,11 @@ using namespace st_088F381C;
 
 // Sets up the object at a0 (a1-a3 and f12, f13 are its parameters): computes the constants of a sphere, fills the block
 // at +0x34 and updates the flags at +0x100. Returns the flags as they were before their low byte was cleared.
-GT_FUNCTION(0x088F6DFCu, func_088F6DFC, Void, (Game &game, Ptr<Object_088F5BB8_2> object, u32 first, Ptr<Vector3> second, Ptr<Vector4> third, float field_38, float field_00)) {
+GT_FUNCTION(0x088F6DFCu, init_with_sphere_properties, Void, (Game &game, Ptr<Object_088F5BB8_2> object, u32 first, Ptr<Vector3> second, Ptr<Vector4> third, float field_38, float field_00)) {
     GT_FRAME(0x50u);
     GT_LOCAL(Object_088F63C8, sphere, 0u);
-    func_088F63C8(game, &sphere, 7874.0f, 2.6f, 0.001f);
-    func_088F7364(game, object, first, second, pointer_cast<Object_088F7364_3>(&sphere));
+    init_sphere_properties(game, &sphere, 7874.0f, 2.6f, 0.001f);
+    initialize_record_2(game, object, first, second, pointer_cast<Object_088F7364_3>(&sphere));
 
     const Ptr<Object_088F6DFC_block> block = address_of(object->f34);
     const float scaled = sphere.fC * 0.5f * sphere.f4;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x088F6DFCu, func_088F6DFC, Void, (Game &game, Ptr<Object_088F5BB8_2
     block->f0 = field_00;
     block->f4 = 27.0f;
     block->f18 = scaled / divisor;
-    func_088F6C54(game, object + 0x50u, third);
+    set_and_normalize(game, object + 0x50u, third);
     block->f3C = float_of(0xBE60389Bu);
     block->f38 = field_38;
 
@@ -63,7 +63,7 @@ GT_FUNCTION(0x088F6DFCu, func_088F6DFC, Void, (Game &game, Ptr<Object_088F5BB8_2
 
 // Runs the member function of the state in the byte at a0 + 0x100 (table at 0x08CDD79C: function or vtable offset, then
 // this-adjustment * 2 + virtual flag); a state without a function clears bit 8 of the flags instead.
-GT_FUNCTION(0x088F73ECu, func_088F73EC, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 a1, float dt)) {
+GT_FUNCTION(0x088F73ECu, run_state_update, Void, (Game &game, Ptr<Object_088F5BB8_2> self, u32 a1, float dt)) {
     const Ptr<Object_088F73EC_entry> entry = method_08CDD79C + u8_at(game, self + 0x100u) * 8u;
     u32 function = entry->f0;
     const u32 info = entry->f4;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x088F73ECu, func_088F73EC, Void, (Game &game, Ptr<Object_088F5BB8_2
 
 // An arctangent of the point (f12 = x, f13 = y) by octants: 0x08B65F0C on the ratio of the smaller to the larger
 // absolute coordinate, then scaled and offset by the tables of the octant.
-GT_FUNCTION(0x088F7A88u, func_088F7A88, Float, (Game &game, float x, float y)) {
+GT_FUNCTION(0x088F7A88u, compute_arctangent_of_point, Float, (Game &game, float x, float y)) {
     const float abs_x = std::fabs(x);
     const float abs_y = std::fabs(y);
     GT_FRAME(0x10u);
@@ -104,7 +104,7 @@ GT_FUNCTION(0x088F7A88u, func_088F7A88, Float, (Game &game, float x, float y)) {
     }
     if (x < 0.0f) octant |= 1u;
     if (y < 0.0f) octant |= 2u;
-    const float angle = func_08B65F0C(game, ratio);
+    const float angle = compute_arctangent_2(game, ratio);
     const float scale = table_08CDD7A4[octant];
     const float offset = table_08CDD7C4[octant];
     return offset + psp_mul(angle, scale);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x088F7A88u, func_088F7A88, Float, (Game &game, float x, float y)) {
 
 // Draws a textured square around the point at a0 + 0x3C (x, y, z, colour), its half side 3 * z * (a1 + 0x120):
 // four vertices of (u, v, colour, x, y, z).
-GT_FUNCTION(0x088F7C30u, func_088F7C30, Word, (Game &game, Ptr<Object_088F7C30> source, Ptr<Object_088F7C30_1> view)) {
+GT_FUNCTION(0x088F7C30u, draw_textured_square, Word, (Game &game, Ptr<Object_088F7C30> source, Ptr<Object_088F7C30_1> view)) {
     {
         GT_FRAME(0x20u);
         const Ptr<Object_088F7C30_record> record = address_of(source->f3C);
@@ -141,13 +141,13 @@ GT_FUNCTION(0x088F7C30u, func_088F7C30, Word, (Game &game, Ptr<Object_088F7C30> 
 
 // The least non-negative value (virtual +0x2C) among the objects that 0x088F8DB4 gives for the four slots of a0 that are
 // not skipped; 0 when there is none.
-GT_FUNCTION(0x088F8E10u, func_088F8E10, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088F8E10u, get_least_slot_value, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x20u);
     s32 least = 0x7FFFFFFF;
     bool found = false;
     for (u32 index = 0u; index != 4u; ++index) {
         if (slot_is_skipped_042(game, self, index)) continue;
-        const u32 object = func_088F8DB4(game, self, index);
+        const u32 object = find_selected_slot_object(game, self, index);
         if (object == 0u) continue;
         const s32 value = signed_of(call_virtual(game, object, 0x2Cu, {object}).v0);
         if (value >= 0 && value < least) {
@@ -159,11 +159,11 @@ GT_FUNCTION(0x088F8E10u, func_088F8E10, Word, (Game &game, Ptr<Object_08865F04_2
 }
 
 // Copies the two 12-byte vectors a3 and t0 into a1 and a2, then calls 0x088FB3D8(a0, a1, a2, 0).
-GT_FUNCTION(0x088FB8F8u, func_088FB8F8, Word, (Game &game, Ptr<float> self, Ptr<Object_088FB8F8_1> first, Ptr<Object_088FB8F8_2> second, Ptr<u8> first_source, Ptr<u8> second_source)) {
+GT_FUNCTION(0x088FB8F8u, copy_and_clip_segment, Word, (Game &game, Ptr<float> self, Ptr<Object_088FB8F8_1> first, Ptr<Object_088FB8F8_2> second, Ptr<u8> first_source, Ptr<u8> second_source)) {
     GT_FRAME(0x20u);
     gt_libc_memmove(game, pointer_cast<u8>(first), first_source, 0xCu);
     gt_libc_memmove(game, pointer_cast<u8>(second), second_source, 0xCu);
-    return func_088FB3D8(game, self, address_of(first->f0), address_of(second->f0), 0u);
+    return is_segment_in_bounds(game, self, address_of(first->f0), address_of(second->f0), 0u);
 }
 
 } // namespace gt::game

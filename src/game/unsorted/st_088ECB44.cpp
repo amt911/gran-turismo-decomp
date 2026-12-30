@@ -28,7 +28,7 @@ GT_FUNCTION(0x088ECB44u, func_088ECB44, Void, (Game &game, Ptr<Object_088ECB44> 
 
 // Queries vtable +0x18 for a 64-bit time, adds a1 * 1000 ticks, builds a 0x10-byte record on the stack and submits it through
 // the virtual +0xF4 of word(self + 0x538).
-GT_FUNCTION(0x088ECBB0u, func_088ECBB0, Word, (Game &game, Ptr<Object_088ECBB0> self, u32 first, u32 second, u32 third, u32 delay)) {
+GT_FUNCTION(0x088ECBB0u, send_delayed_time_message, Word, (Game &game, Ptr<Object_088ECBB0> self, u32 first, u32 second, u32 third, u32 delay)) {
     GT_FRAME(0x30u);
     const Ptr<Object_088ECBB0_table> table = self->f0;
     const GuestResult both = call_pointer(game, table->f18, {self, 0u, second, third});
@@ -48,7 +48,7 @@ GT_FUNCTION(0x088ECBB0u, func_088ECBB0, Word, (Game &game, Ptr<Object_088ECBB0> 
 
 // Packs a header {byte(a1), a2, a3, 0} plus a copy of (a3, t0) bytes at frame+4 and sends it through the virtual +0xF4 of
 // word(self + 0x538) as (member, 2, byte(a1 + 2), 9, frame, 0xF4).
-GT_FUNCTION(0x088ECE38u, func_088ECE38, Word, (Game &game, Ptr<Object_088ECE38> self, Ptr<Object_088ECE38_1> header, u32 kind, Ptr<u8> data, u32 size)) {
+GT_FUNCTION(0x088ECE38u, send_data_with_header, Word, (Game &game, Ptr<Object_088ECE38> self, Ptr<Object_088ECE38_1> header, u32 kind, Ptr<u8> data, u32 size)) {
     GT_FRAME(0x110u);
     GT_LOCAL(Object_0880D054_2, local_4, 4u);
     const u32 first = header->f0;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x088ECE38u, func_088ECE38, Word, (Game &game, Ptr<Object_088ECE38> 
 }
 
 // Writes byte(a1) into a stack byte and sends (2, byte(a1 + 2), 0xA, scratch, 4) through the virtual +0xF4 of word(self + 0x538).
-GT_FUNCTION(0x088ECEACu, func_088ECEAC, Word, (Game &game, Ptr<Object_088ECEAC> self, Ptr<Object_088ECEAC_1> source)) {
+GT_FUNCTION(0x088ECEACu, send_single_byte_message, Word, (Game &game, Ptr<Object_088ECEAC> self, Ptr<Object_088ECEAC_1> source)) {
     GT_FRAME(0x20u);
     put8(game, frame.at(0u), source->f0);
     const u32 third = source->f2;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x088ECEACu, func_088ECEAC, Word, (Game &game, Ptr<Object_088ECEAC> 
 
 // Stores a1 at +0x38 of the object at self + 0x114; when a1 is non-zero it also calls that object's vtable +8, then tail-jumps
 // to 0x088ECB0C (non-zero) or 0x088ECB14 (zero) with (self, object).
-GT_FUNCTION(0x088ED6F4u, func_088ED6F4, Word, (Game &game, Ptr<Object_088EB410> self, u32 value)) {
+GT_FUNCTION(0x088ED6F4u, set_child_value, Word, (Game &game, Ptr<Object_088EB410> self, u32 value)) {
     u32 target = 0x088ECB14u;
     {
         GT_FRAME(0x10u);
@@ -91,13 +91,13 @@ GT_FUNCTION(0x088ED6F4u, func_088ED6F4, Word, (Game &game, Ptr<Object_088EB410> 
 
 // Calls 0x08B0979C then 0x08B09818 on the result; if non-zero calls 0x088EEEB8(word(self + 0x118)) and 0x088EE1EC(self) and
 // returns 6, otherwise calls the vtable +0x10 of self and returns 0.
-GT_FUNCTION(0x088EE660u, func_088EE660, Word, (Game &game, Ptr<Object_088EC56C_2> self)) {
+GT_FUNCTION(0x088EE660u, process_queue_if_ready, Word, (Game &game, Ptr<Object_088EC56C_2> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B09818> answer = func_08B0979C(game);
     const u32 handle = func_08B09818(game, answer);
     if (handle != 0u) {
-        func_088EEEB8(game, self->f118);
-        func_088EE1EC(game, self);
+        copy_all_internal_buffers(game, self->f118);
+        process_queued_entry(game, self);
         return 6u;
     } else {
         const Ptr<Object_088E6250_table> table = self->f0;
@@ -125,9 +125,9 @@ GT_FUNCTION(0x088EF034u, func_088EF034, Void, (Game &game, Ptr<Object_088EEF20> 
 
 // Initialises the object: calls 0x08B083E4(self), sets the vtable word at +0 to 0x08CC3A38, clears word +0x38 and byte +0x280,
 // zeroes 0x120 bytes at +0x40 and at +0x160, and sets byte +0x40 to 0xFF.
-GT_FUNCTION(0x088EF210u, func_088EF210, Void, (Game &game, Ptr<Object_088EEF20> self)) {
+GT_FUNCTION(0x088EF210u, Class_08CC3A38_construct_2, Void, (Game &game, Ptr<Object_088EEF20> self)) {
     GT_FRAME(0x10u);
-    func_08B083E4(game, pointer_cast<Object_088A10B4>(self));
+    Class_08CD79E0_construct(game, pointer_cast<Object_088A10B4>(self));
     self->f0 = pointer_cast<Object_08BB86E4>(methods_08CC3A38);
     self->f8.f28.f8 = 0u;
     self->f280 = 0u;

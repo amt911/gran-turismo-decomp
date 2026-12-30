@@ -41,14 +41,14 @@ public:
                u32 object_slot, u32 holder_slot) {
         const u32 object = allocate_memory(game_, size, 4u);
         Symbol_from_text(game_, at(type_slot), type);
-        func_08A52660(game_, object, at(type_slot));
+        stType_construct_5(game_, object, at(type_slot));
         Symbol_release(game_, at(type_slot));
         for (const Field &field : fields) put(game_, object + field.offset, field.value);
         put(game_, at(object_slot), object);
         hold(holder_slot, object_slot);
     }
     void plain(u32 slot) {
-        func_08B8C25C(game_, at(slot));
+        add_short_node(game_, at(slot));
         held_.push_back(slot);
     }
     void box(u32 inner_slot, u32 n, u32 object_slot, u32 holder_slot) {
@@ -64,13 +64,13 @@ public:
         Symbol_from_text(game_, at(name_slot), name);
         held_.clear();
         build();
-        func_08A535A4(game_, target, at(name_slot), at(value_slot), third, flags);
+        define_member(game_, target, at(name_slot), at(value_slot), third, flags);
         for (auto slot = held_.rbegin(); slot != held_.rend(); ++slot) gt_core_holder_destroy(game_, at(*slot));
         Symbol_release(game_, at(name_slot));
     }
     void finish(u32 owner, u32 global) {
         if (owner == 0u) gt_core_null_object_check(game_);
-        func_08A7CE50(game_, owner, handle_slot_);
+        define_holder_by_name(game_, owner, handle_slot_);
         put(game_, global, word(game_, handle_slot_));
         gt_core_holder_destroy(game_, handle_slot_);
     }
@@ -89,10 +89,10 @@ private:
 
 } // namespace
 
-// func_08822920(holder): defines a script class (symbol 0x08C997C0; a 0x5C-byte object built by stStructure_construct(object, symbol, 0x26D0),
-// held at frame +0x1D0) with 25 attributes through func_08A535A4 (report 0x08C9971C for an empty class), as func_08822920 does;
-// then func_08A7CE50(*holder, &class) (report 0x08C99738), the class kept at 0x08CE2B14 and its handle released.
-GT_FUNCTION(0x08822920u, func_08822920, Void, (Game &game, u32 holder)) {
+// define_race_display_report_class(holder): defines a script class (symbol 0x08C997C0; a 0x5C-byte object built by stStructure_construct(object, symbol, 0x26D0),
+// held at frame +0x1D0) with 25 attributes through define_member (report 0x08C9971C for an empty class), as define_race_display_report_class does;
+// then define_holder_by_name(*holder, &class) (report 0x08C99738), the class kept at 0x08CE2B14 and its handle released.
+GT_FUNCTION(0x08822920u, define_race_display_report_class, Void, (Game &game, u32 holder)) {
     Frame frame(game, 0x220u);
     put(game, frame.at(0x1E0u), holder);
     ClassBuilder builder(game, frame, frame.at(0x1D0u));
@@ -179,10 +179,10 @@ GT_FUNCTION(0x08822920u, func_08822920, Void, (Game &game, u32 holder)) {
     builder.finish(word(game, word(game, frame.at(0x1E0u))), &g_08CE2B14);
 }
 
-// func_08828D74(holder): defines a script class (symbol 0x08C9A214; a 0x5C-byte object built by stStructure_construct(object, symbol, 0x1C),
-// held at frame +0x78) with 7 attributes through func_08A535A4 (report 0x08C9A1A8 for an empty class), as func_08822920 does;
-// then func_08A7CE50(*holder, &class) (report 0x08C9A28C), the class kept at 0x08CE2B3C and its handle released.
-GT_FUNCTION(0x08828D74u, func_08828D74, Void, (Game &game, Ptr<u32> holder)) {
+// define_seven_attribute_class(holder): defines a script class (symbol 0x08C9A214; a 0x5C-byte object built by stStructure_construct(object, symbol, 0x1C),
+// held at frame +0x78) with 7 attributes through define_member (report 0x08C9A1A8 for an empty class), as define_race_display_report_class does;
+// then define_holder_by_name(*holder, &class) (report 0x08C9A28C), the class kept at 0x08CE2B3C and its handle released.
+GT_FUNCTION(0x08828D74u, define_seven_attribute_class, Void, (Game &game, Ptr<u32> holder)) {
     Frame frame(game, 0xB0u);
     ClassBuilder builder(game, frame, frame.at(0x78u));
     builder.begin(0x38u, text_08C9A214, 0x1Cu, 0x3Cu);
@@ -210,10 +210,10 @@ GT_FUNCTION(0x08828D74u, func_08828D74, Void, (Game &game, Ptr<u32> holder)) {
     builder.finish(*holder, &g_08CE2B3C);
 }
 
-// func_08834670(holder): defines a script class (symbol 0x08C9B490; a 0x5C-byte object built by stStructure_construct(object, symbol, 0x8),
-// held at frame +0x58) with 5 attributes through func_08A535A4 (report 0x08C9B1D4 for an empty class), as func_08822920 does;
-// then func_08A7CE50(*holder, &class) (report 0x08C9B4F8), the class kept at 0x08CE2B90 and its handle released.
-GT_FUNCTION(0x08834670u, func_08834670, Void, (Game &game, Ptr<u32> holder)) {
+// define_five_attribute_class(holder): defines a script class (symbol 0x08C9B490; a 0x5C-byte object built by stStructure_construct(object, symbol, 0x8),
+// held at frame +0x58) with 5 attributes through define_member (report 0x08C9B1D4 for an empty class), as define_race_display_report_class does;
+// then define_holder_by_name(*holder, &class) (report 0x08C9B4F8), the class kept at 0x08CE2B90 and its handle released.
+GT_FUNCTION(0x08834670u, define_five_attribute_class, Void, (Game &game, Ptr<u32> holder)) {
     Frame frame(game, 0x90u);
     ClassBuilder builder(game, frame, frame.at(0x58u));
     builder.begin(0x28u, text_08C9B490, 0x8u, 0x2Cu);
@@ -235,10 +235,10 @@ GT_FUNCTION(0x08834670u, func_08834670, Void, (Game &game, Ptr<u32> holder)) {
     builder.finish(*holder, &g_08CE2B90);
 }
 
-// func_08834A8C(holder): defines a script class (symbol 0x08C9B500; a 0x5C-byte object built by stStructure_construct(object, symbol, 0x18),
-// held at frame +0x88) with 8 attributes through func_08A535A4 (report 0x08C9B1D4 for an empty class), as func_08822920 does;
-// then func_08A7CE50(*holder, &class) (report 0x08C9B4F8), the class kept at 0x08CE2B8C and its handle released.
-GT_FUNCTION(0x08834A8Cu, func_08834A8C, Void, (Game &game, u32 holder)) {
+// define_eight_attribute_class(holder): defines a script class (symbol 0x08C9B500; a 0x5C-byte object built by stStructure_construct(object, symbol, 0x18),
+// held at frame +0x88) with 8 attributes through define_member (report 0x08C9B1D4 for an empty class), as define_race_display_report_class does;
+// then define_holder_by_name(*holder, &class) (report 0x08C9B4F8), the class kept at 0x08CE2B8C and its handle released.
+GT_FUNCTION(0x08834A8Cu, define_eight_attribute_class, Void, (Game &game, u32 holder)) {
     Frame frame(game, 0xD0u);
     put(game, frame.at(0x90u), holder);
     ClassBuilder builder(game, frame, frame.at(0x88u));

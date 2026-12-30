@@ -105,7 +105,7 @@ using namespace st_08A4484C;
 
 // Refreshes the object's cached copy (+0x14, key at +0x18) from the owner in *owner_slot (virtual +0xD8 gives the key),
 // then copies the owner's data (virtual +0xDC) into it.
-GT_FUNCTION(0x08A4484Cu, func_08A4484C, Word, (Game &game, Ptr<mBlob> object, Ptr<Object_08A4484C_1> owner_slot)) {
+GT_FUNCTION(0x08A4484Cu, mBlob_refresh_cached_data, Word, (Game &game, Ptr<mBlob> object, Ptr<Object_08A4484C_1> owner_slot)) {
     u32 result = 0u;
     u32 key = 0u;
     Ptr<u8> data = 0u;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A4484Cu, func_08A4484C, Word, (Game &game, Ptr<mBlob> object, Pt
             }
             object->f14 = 0u;
             if (key != 0u) {
-                object->f14 = func_08B2B5E0(game, key);
+                object->f14 = allocate_with_retry(game, key);
                 object->f1C = 1u;
             }
             object->f18 = key;
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08A4ABE4u, pdistd_GetFileStatus, Void, (Game &game, u32 output, s3
     const u32 parsed = frame.at(0x70u);
     const u32 record = frame.at(0x28u);
     call_virtual(game, source, 0xCu, {address_of(text), source});
-    func_08B0EC60(game, parsed, text);
+    get_file_status(game, parsed, text);
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, record + offset, word(game, parsed + offset));
     GT_LOCAL(u32, table, 0x24u);
     func_08A6BA44(game, &table);
@@ -153,12 +153,12 @@ GT_FUNCTION(0x08A4ABE4u, pdistd_GetFileStatus, Void, (Game &game, u32 output, s3
     put_integer_091(game.rt, game.ctx, address_of(table), text_08CAEFE8, record + 8u, frame.at(0x14u));
     put_integer_091(game.rt, game.ctx, address_of(table), text_08CAEFF4, record + 0x18u, frame.at(0x10u));
 
-    const u32 long_entry = func_08A6BBE8(game, &table, text_08CAF004);
+    const u32 long_entry = get_or_insert_value_by_text(game, &table, text_08CAF004);
     GT_LOCAL(u32, long_holder, 0xCu);
     adhoc_new_long_object(game, &long_holder, 0u, word(game, record + 0x10u), word(game, record + 0x14u));
     move_into_entry_091(game.rt, game.ctx, long_entry, address_of(long_holder));
 
-    const u32 zero_entry = func_08A6BBE8(game, &table, text_08CAF00C);
+    const u32 zero_entry = get_or_insert_value_by_text(game, &table, text_08CAF00C);
     const u32 zero_holder = frame.at(8u);
     adhoc_new_integer_object(game, zero_holder, 0u);
     move_into_entry_091(game.rt, game.ctx, zero_entry, zero_holder);
@@ -185,15 +185,15 @@ GT_FUNCTION(0x08A4AFB4u, pdistd_ReadFile, Void, (Game &game, u32 output, s32 cou
     const u32 filled = frame.at(0xB0u);
     call_virtual(game, source, 0xCu, {address_of(path), source});
     const u32 characters = path;
-    func_08B0CE58(game, descriptor);
-    func_08B10204(game, filled, characters, 1u);
+    reset_fields_and_records(game, descriptor);
+    request_file_with_zero_pair_2(game, filled, characters, 1u);
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, copy + offset, word(game, filled + offset));
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, descriptor + offset, word(game, copy + offset));
     GT_LOCAL(Object_08A5BAD8, name, 0x20u);
     Holder_copy_2(game, address_of(name), &g_08CF6ED8);
     if (word(game, descriptor) == 0u) {
         GT_LOCAL(u32, temporary, 0x28u);
-        func_08A44D9C(game, &temporary, word(game, descriptor + 0x20u), word(game, descriptor + 0x10u), 1u);
+        create_blob_holder_2(game, &temporary, word(game, descriptor + 0x20u), word(game, descriptor + 0x10u), 1u);
         gt_core_holder_reset(game, &name, temporary);
         gt_core_holder_destroy(game, &temporary);
     }
@@ -204,10 +204,10 @@ GT_FUNCTION(0x08A4AFB4u, pdistd_ReadFile, Void, (Game &game, u32 output, s32 cou
     put_integer_091(game.rt, game.ctx, address_of(table), text_08CAEFE8, descriptor + 8u, frame.at(0x10u));
     put_integer_091(game.rt, game.ctx, address_of(table), text_08CAEFF4, descriptor + 0x18u, frame.at(0xCu));
 
-    const u32 name_entry = func_08A6BBE8(game, &table, text_08CAF014);
+    const u32 name_entry = get_or_insert_value_by_text(game, &table, text_08CAF014);
     if (name_entry != address_of(name)) gt_core_holder_reset(game, name_entry, name.f0);
 
-    const u32 zero_entry = func_08A6BBE8(game, &table, text_08CAF00C);
+    const u32 zero_entry = get_or_insert_value_by_text(game, &table, text_08CAF00C);
     const u32 zero_holder = frame.at(8u);
     adhoc_new_integer_object(game, zero_holder, 0u);
     move_into_entry_091(game.rt, game.ctx, zero_entry, zero_holder);

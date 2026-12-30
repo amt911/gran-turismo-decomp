@@ -75,8 +75,8 @@ void destroy_container(Game &game, u32 container) {
 GT_FUNCTION(0x08ACFCF8u, Class_08CD6B38_destroy, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD6B38;
-    func_08B1BFAC(game, self + 0x5F8u);
-    func_08B1BFAC(game, self + 0x528u);
+    delete_both_mutexes_2(game, self + 0x5F8u);
+    delete_both_mutexes_2(game, self + 0x528u);
     Class_08CD77F0_destroy(game, self + 0x44Cu);
     const Ptr<Object_08AFA5C0> high = self + 0x2A4u;
     if (high != 0u && high != self + 0x44Cu) {

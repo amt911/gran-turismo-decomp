@@ -34,7 +34,7 @@ void release_object(Game &game, u32 object, u32 &carried_value) {
 // pending pointer at +0xC becomes current at +4, the +0x10 pointer is published over the +0x8 one (a reference for the
 // new, a release for the old), the dirty byte clears and the object's vtable slot +8 runs; when that answers 0 the
 // pending pointers are dropped, and the mutex is released as a tail call.
-GT_FUNCTION(0x089614D8u, func_089614D8, Word, (Game &game, Ptr<Object_089614D8> self)) {
+GT_FUNCTION(0x089614D8u, commit_pending_reference, Word, (Game &game, Ptr<Object_089614D8> self)) {
     if (self->f14 == 0u) {
         return 0u;
     }

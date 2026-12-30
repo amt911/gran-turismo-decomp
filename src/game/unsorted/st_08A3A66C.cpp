@@ -51,12 +51,12 @@ using namespace st_08A3A66C;
 
 // When the object at self+0x14 exists: updates self, then starts it with the value at +0x20, ramped over the time at +0x28
 // when that is above 0. The result is kept at +0x18.
-GT_FUNCTION(0x08A3A66Cu, func_08A3A66C, Void, (Game &game, Ptr<mMusic> self, u32 unit)) {
+GT_FUNCTION(0x08A3A66Cu, restart_with_stored_params, Void, (Game &game, Ptr<mMusic> self, u32 unit)) {
     GT_FRAME(0x10u);
     if (self->f14 == 0u) {
         return;
     }
-    func_08A3A4CC(game, self, self->f28);
+    stop_playback_2(game, self, self->f28);
     const float time = self->f28;
     const Ptr<Object_08ABC92C> target = self->f14;
     const u32 field_1C = self->f1C;
@@ -64,20 +64,20 @@ GT_FUNCTION(0x08A3A66Cu, func_08A3A66C, Void, (Game &game, Ptr<mMusic> self, u32
     const u32 field_24 = self->f24;
     u32 handle;
     if (0.0f < time) {
-        handle = func_08ABC9D0(game, pointer_cast<Object_08ABC9D0>(target), unit, field_1C, field_24, time, value);
+        handle = forward_values_flag_and_floats(game, pointer_cast<Object_08ABC9D0>(target), unit, field_1C, field_24, time, value);
     } else {
-        handle = func_08ABC990(game, pointer_cast<Object_08ABC990>(target), unit, field_1C, field_24, value);
+        handle = forward_values_flag_and_scale(game, pointer_cast<Object_08ABC990>(target), unit, field_1C, field_24, value);
     }
     self->f18 = handle;
 }
 
 // Asks the member at self+0x18 (0x08ABC8B4) for a byte and returns it; 0 when there is no member.
-GT_FUNCTION(0x08A3A788u, func_08A3A788, Word, (Game &game, Ptr<Object_08A3A788> self)) {
+GT_FUNCTION(0x08A3A788u, is_playing, Word, (Game &game, Ptr<Object_08A3A788> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08ABC8B4> member = self->f18;
     u32 answer = 0u;
     if (member != 0u) {
-        func_08ABC8B4(game, member, frame.at(0u), 0u, 0u);
+        forward_three_values_to_object(game, member, frame.at(0u), 0u, 0u);
         answer = u8_at(game, frame.at(0u));
     }
     return answer;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08A3A788u, func_08A3A788, Word, (Game &game, Ptr<Object_08A3A788> 
 
 // With a positive count (a2): the object of holder a1 (through 0x08A3A9D0) gets at +0x28 the float that the virtual +0x54
 // of the object in holder a3 returns.
-GT_FUNCTION(0x08A3AB70u, func_08A3AB70, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A3AB70_3> value_holder)) {
+GT_FUNCTION(0x08A3AB70u, set_music_float_value, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A3AB70_3> value_holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08A3AD70u, MMusic_fadeout, Word, (Game &game, u32, u32 source, s32
     mMusic_holder_from(game, &local_0, source);
     const Ptr<mMusic> record = local_0;
     if (record == 0u) gt_core_null_object_check(game);
-    func_08A3A480(game, record, scale);
+    stop_playback_with_fade(game, record, scale);
     return gt_core_holder_destroy(game, &local_0);
 }
 
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A3AEA4u, mMusic_destroy, Word, (Game &game, Ptr<mMusic> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBB9A0;
-        func_08A3A6FC(game, self);
+        unload_source(game, self);
         gt_core_holder_destroy(game, self + 0x34u);
         gt_core_holder_destroy(game, address_of(self->f30));
     }
@@ -146,12 +146,12 @@ GT_FUNCTION(0x08A3B4B4u, MMusic_setCurrentVolume, Void, (Game &game, u32, u32 so
     const u32 method = object->f0->f54;
     low_word_before(game, method);
     const float value = call_pointer(game, method, {object}).f0;
-    func_08A3A7C8(game, record, value);
+    set_volume_3(game, record, value);
     gt_core_holder_destroy(game, &local_0);
 }
 
 // Makes a new 0x40-byte object (0x08A3CB7C constructs it), wraps it in a holder and stores that in holder a0.
-GT_FUNCTION(0x08A3D0A4u, func_08A3D0A4, Word, (Game &game, u32 destination)) {
+GT_FUNCTION(0x08A3D0A4u, create_new_monitor, Word, (Game &game, u32 destination)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, created, 4u);
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08A3D588u, MLocale_setLanguage, Void, (Game &game, u32, s32 count,
     if (object == 0u) gt_core_null_object_check(game);
     const u32 text = frame.at(4u);
     call_virtual(game, object, 0xCu, {text, object});
-    func_08B49814(game, pointer_cast<Object_08B49814>(&g_08D69524), word(game, text));
+    set_language_by_name(game, pointer_cast<Object_08B49814>(&g_08D69524), word(game, text));
     release_text_365(game.rt, game.ctx, word(game, text), frame.at(0u));
 }
 
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08A3D940u, MGpb_beginDecrypt, Void, (Game &game, u32, u32 source, 
     const u32 second = value_holder->f0;
     if (second == 0u) gt_core_null_object_check(game);
     const u32 value_D8 = call_virtual(game, second, 0xD8u, {second}).v0;
-    func_08B0B154(game, target, value_DC, value_D8);
+    copy_into_new_buffer(game, target, value_DC, value_D8);
 }
 
 // Constructor (self, a1): builds the base, makes the 0x1C-byte member at +0x14, initialises once the static object at
@@ -226,7 +226,7 @@ GT_FUNCTION(0x08A3F3CCu, mGameInputButton_get_item, Word, (Game &game, Ptr<mGame
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 key = call_virtual(game, object, 0x3Cu, {object}).v0;
-    const u32 value = func_08B21410(game, address_of(source->f14), key);
+    const u32 value = is_bit_set_2(game, address_of(source->f14), key);
     adhoc_new_integer_object(game, address_of(local_0), value);
     Holder_copy_3(game, result, &local_0);
     gt_core_holder_destroy(game, &local_0);

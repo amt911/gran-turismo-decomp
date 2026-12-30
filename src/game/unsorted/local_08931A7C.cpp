@@ -34,7 +34,7 @@ u32 query_pair(Game &game, u32 object, bool byte_result) {
     const u32 high = word(game, object + 0x14u);
     const u32 key = func_08936578(game, first, 0u, low, high);
     const u32 second = SpecDB_instance(game);
-    const u32 found = func_08936544(game, second, key, 0x22u, frame.at(0u));
+    const u32 found = load_resource_from_indexed_table(game, second, key, 0x22u, frame.at(0u));
     if (found == 0u) return 0xFFFFFFFFu;
     return byte_result ? u8_at(game, frame.at(0x14u)) : word(game, frame.at(0u));
 }
@@ -42,27 +42,27 @@ u32 query_pair(Game &game, u32 object, bool byte_result) {
 } // namespace
 
 // The first word of the record found for the code of `object`, or -1.
-GT_FUNCTION(0x08931A7Cu, func_08931A7C, Word, (Game &game, Ptr<Object_08931A7C> object)) {
+GT_FUNCTION(0x08931A7Cu, find_record_first_word, Word, (Game &game, Ptr<Object_08931A7C> object)) {
     return query_pair(game, object, false);
 }
 
 // The byte at +0x14 of the record found for the code of `object`, or -1.
-GT_FUNCTION(0x089321E8u, func_089321E8, Word, (Game &game, Ptr<Object_08931A7C> object)) {
+GT_FUNCTION(0x089321E8u, find_record_byte, Word, (Game &game, Ptr<Object_08931A7C> object)) {
     return query_pair(game, object, true);
 }
 
 // Clears the entry table at `table`.
-GT_FUNCTION(0x08AB7924u, func_08AB7924, Word, (Game &game, Ptr<Object_08AB7924> table)) {
+GT_FUNCTION(0x08AB7924u, clear_entry_table, Word, (Game &game, Ptr<Object_08AB7924> table)) {
     return clear_entries(game, table);
 }
 
 // Clears the entry table at `table`.
-GT_FUNCTION(0x08AB7D88u, func_08AB7D88, Word, (Game &game, Ptr<Object_08AB7924> table)) {
+GT_FUNCTION(0x08AB7D88u, clear_entry_table_2, Word, (Game &game, Ptr<Object_08AB7924> table)) {
     return clear_entries(game, table);
 }
 
 // Clears the entry table at `table`.
-GT_FUNCTION(0x08AB7DECu, func_08AB7DEC, Word, (Game &game, Ptr<Object_08AB7924> table)) {
+GT_FUNCTION(0x08AB7DECu, clear_entry_table_3, Word, (Game &game, Ptr<Object_08AB7924> table)) {
     return clear_entries(game, table);
 }
 

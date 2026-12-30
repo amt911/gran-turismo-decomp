@@ -27,7 +27,7 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 bytes) {
 // 0x08B0CE58(sp + 0x80) with word 5 at its head. The block moves to sp + 0x40; self + 0x1B4 becomes 1 when its first
 // word is zero and its second is 3, else 0. The byte at +0x2B5 is cleared and v0 = self[0x1B4] after the lock's
 // release (0x08B3457C).
-GT_FUNCTION(0x08AC3DDCu, func_08AC3DDC, Word, (Game &game, Ptr<Object_08AC3DDC> self, Ptr<u8> name)) {
+GT_FUNCTION(0x08AC3DDCu, set_path_and_check_directory, Word, (Game &game, Ptr<Object_08AC3DDC> self, Ptr<u8> name)) {
     GT_FRAME(0x120u);
     const Ptr<u8> string = address_of(self->f1B6);
     gt_libc_page_heap_heap_lock(game, self + 0x18Cu);
@@ -47,10 +47,10 @@ GT_FUNCTION(0x08AC3DDCu, func_08AC3DDC, Word, (Game &game, Ptr<Object_08AC3DDC> 
     const u32 block_bytes = 0xF0u - 0xC0u;
     u32 block_source;
     if (opened == 0u) {
-        func_08B0EC60(game, frame.at(0xC0u), string);
+        get_file_status(game, frame.at(0xC0u), string);
         block_source = frame.at(0xC0u);
     } else {
-        func_08B0CE58(game, frame.at(0x80u));
+        reset_fields_and_records(game, frame.at(0x80u));
         put(game, frame.at(0x80u), 5u);
         block_source = frame.at(0x80u);
     }

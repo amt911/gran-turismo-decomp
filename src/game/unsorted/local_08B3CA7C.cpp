@@ -36,7 +36,7 @@ inline void push_node(Game &game, u32 list, u32 buffer, s32 length, u32 low, u32
             copy_bytes(game, copy, buffer, length);
         }
     }
-    func_08B5C078(game, node, list);
+    ListNode_hook(game, node, list);
 }
 
 inline void push_copied_node(Game &game, u32 list, u32 buffer, s32 length, u32 low, u32 high, u32 flag) {
@@ -58,7 +58,7 @@ inline void push_copied_node(Game &game, u32 list, u32 buffer, s32 length, u32 l
             copy_bytes(game, copy, staged, length);
         }
     }
-    func_08B5C078(game, node, list);
+    ListNode_hook(game, node, list);
     if (staged != 0u) operator_delete_array(game, staged);
 }
 
@@ -76,7 +76,7 @@ inline void push_copied_node(Game &game, u32 list, u32 buffer, s32 length, u32 l
 // A node is 0x1C bytes: next +0, prev +4, flag byte +8, lo +0xC, hi +0x10, bit buffer +0x14, buffer length +0x18.
 // 0x08B35DA0(0x1C) allocates it, 0x08B6461C(n) a buffer, 0x08B5C078(node, header) links it at the end of a list and
 // 0x08C52288(header) destroys one ({next at +0, prev at +4}, the header is its own marker).
-GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, Ptr<Object_08B37B34> object, Ptr<Object_089613A8> output, Ptr<Object_08B3CA7C_2> mask_holder)) {
+GT_FUNCTION(0x08B3CA7Cu, gather_masked_slot_ranges, Void, (Game &game, Ptr<Object_08B37B34> object, Ptr<Object_089613A8> output, Ptr<Object_08B3CA7C_2> mask_holder)) {
     GT_FRAME(0xA0u);
 
     // One bit per gathered id, sized from the global bit count at 0x08D694E4: (count / 8, signed, rounded toward zero)
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, Ptr<Object_08B37B34> 
                 bounds_high = high > bounds_high ? high : bounds_high;
                 push_node(game, flag != 0u ? list_b : list_a, node->f14, static_cast<s32>(node->f18), static_cast<u32>(low), static_cast<u32>(high), flag);
             }
-            func_08C52288(game, list_c);
+            free_circular_list(game, list_c);
         }
     }
 
@@ -242,9 +242,9 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, Ptr<Object_08B37B34> 
 
     // List A first (0x08B3B900), then list B (0x08B3A778), then the combined range node.
     for (Ptr<Object_08B3CA7C_node_v4> node = word(game, list_a); node != list_a; node = node->f0)
-        func_08B3B900(game, output, address_of(node->f8));
+        insert_range_into_list(game, output, address_of(node->f8));
     for (Ptr<Object_08B3CA7C_node_v5> node = word(game, list_b); node != list_b; node = node->f0)
-        func_08B3A778(game, output, address_of(node->f8));
+        merge_range_into_list(game, output, address_of(node->f8));
     const Ptr<Object_08B5F174> combined = static_cast<u32>(gt_libc_malloc(game, 0x1Cu));
     if (combined + 8u != 0u) {
         combined->fC.f0 = static_cast<u32>(bounds_low);
@@ -259,10 +259,10 @@ GT_FUNCTION(0x08B3CA7Cu, func_08B3CA7C, Void, (Game &game, Ptr<Object_08B37B34> 
             copy_bytes(game, copy, bits, byte_count);
         }
     }
-    func_08B5C078(game, pointer_cast<Object_089613A8>(combined), output);
+    ListNode_hook(game, pointer_cast<Object_089613A8>(combined), output);
     if (bits != 0u) operator_delete_array(game, bits);
-    func_08C52288(game, list_b);
-    func_08C52288(game, list_a);
+    free_circular_list(game, list_b);
+    free_circular_list(game, list_a);
 }
 
 } // namespace gt::game

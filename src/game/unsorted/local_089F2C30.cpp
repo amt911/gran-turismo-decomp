@@ -45,12 +45,12 @@ GT_FUNCTION(0x089F2C30u, MFrameImageFace_getTLImagePath, Word, (Game &game, u32 
     }
 }
 
-// 0x08A406E4: the object mGameInputData_holder_from_2 builds at frame+4 (null trips 0x08CADA84); func_08A4064C formats it into the
+// 0x08A406E4: the object mGameInputData_holder_from_2 builds at frame+4 (null trips 0x08CADA84); make_formatted_string_object formats it into the
 // string at frame+0 with a 0x80-byte buffer at frame+8.
 GT_FUNCTION(0x08A406E4u, mGameInputData_name, Word, (Game &game, u32 target, u32)) {
     GT_FRAME(0xA0u);
     const Ptr<Object_08A4064C_1> object = produce(game, 0x08A3F684u, frame.at(4u), text_08CADA84);
-    func_08A4064C(game, frame.at(0u), object, frame.at(8u), 0x80u);
+    make_formatted_string_object(game, frame.at(0u), object, frame.at(8u), 0x80u);
     {
         u32 temporary = frame.at(0u);
         u32 object_address = frame.at(4u);
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A71594u, adhoc_init_26D844_peek, Word, (Game &game, u32 result_h
     {
         const u32 out = result_holder;
         const Ptr<Object_08A70D40> object = produce(game, 0x08A70F28u, frame.at(0u), text_08CB0A14);
-        const u32 value = func_08A710DC(game, object);
+        const u32 value = read_and_append_byte(game, object);
         adhoc_new_integer_object(game, frame.at(4u), value);
         {
             u32 temporary = frame.at(4u);

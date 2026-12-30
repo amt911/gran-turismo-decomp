@@ -25,7 +25,7 @@ void copy_elements(Game &game, u32 begin, u32 end, u32 destination, u32 stride, 
 
 } // namespace
 
-GT_FUNCTION(0x08C121C8u, func_08C121C8, Void, (Game &game, u32 begin, u32 end, u32 destination)) {
+GT_FUNCTION(0x08C121C8u, copy_elements_3, Void, (Game &game, u32 begin, u32 end, u32 destination)) {
     copy_elements(game, begin, end, destination, 0x10u, 0x089FA280u);
 }
 

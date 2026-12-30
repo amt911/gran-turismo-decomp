@@ -27,7 +27,7 @@ void reset_global_list(Game &game) {
         func_08BB1534(game);
         cursor = previous;
     }
-    func_08BB1324(game, head, word(game, head), word(game, head + 4u));
+    erase_range_2(game, head, word(game, head), word(game, head + 4u));
     put(game, head + 0xCu, &g_08D75F68);
     put(game, head + 0x10u, 0u);
     put(game, head + 0x1Cu, 0u);
@@ -72,19 +72,19 @@ float div_pick(float first, float second, bool keep_first) {
 } // namespace
 
 // Resets the global list at 0x08D75F5C.
-GT_FUNCTION(0x088B276Cu, func_088B276C, Void, (Game &game)) {
+GT_FUNCTION(0x088B276Cu, reset_global_list_2, Void, (Game &game)) {
     reset_global_list(game);
 }
 
-// func_088B276C with other constants: resets the same global list.
-GT_FUNCTION(0x088B8234u, func_088B8234, Void, (Game &game)) {
+// reset_global_list_2 with other constants: resets the same global list.
+GT_FUNCTION(0x088B8234u, reset_global_list_alternate, Void, (Game &game)) {
     reset_global_list(game);
 }
 
 // Builds a look-at matrix at m from eye, target and up (the third up component is the caller's stack argument).
 // Normalises target-eye and the side vector, writes the axes and zeros/ones, then calls func_08B4E9D4(m, tmp) with a
 // translation-only temporary matrix at sp. Void; arguments are m and the eight float registers f12..f19.
-GT_FUNCTION(0x08B509ECu, func_08B509EC, Void, (Game &game, Ptr<Object_0886CBE8_1> m, float eye_x, float eye_y, float eye_z,
+GT_FUNCTION(0x08B509ECu, build_look_at_matrix, Void, (Game &game, Ptr<Object_0886CBE8_1> m, float eye_x, float eye_y, float eye_z,
                                                 float target_x, float target_y, float target_z, float up_x, float up_y)) {
     Frame frame(game, 0x50u);
     const u32 t = frame.at(0u);

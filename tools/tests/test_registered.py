@@ -4,7 +4,7 @@ import pytest
 
 from tools.classes import Program
 from tools.names import Name
-from tools.registered import ATTRIBUTE, METHOD, REGISTRARS, destructors, handlers, lines, parts, place_names, read_places, roles
+from tools.registered import ATTRIBUTE, LOADS, METHOD, READS, REGISTRARS, WRITES, by_pairs, destructors, handlers, lines, newer, parts, place_names, read_places, roles
 
 CODE = 0x08804000
 ADDS_ATTRIBUTE, ADDS_METHOD = (next(a for a, kind in REGISTRARS.items() if kind == wanted) for wanted in (ATTRIBUTE, METHOD))
@@ -76,6 +76,78 @@ def test_the_instruction_after_a_call_runs_once():
 def handler(address, text, by, kind=ATTRIBUTE):
     from tools.registered import Handler
     return Handler(address, text, 0x08C10000, kind, by)
+
+
+PAIR_OF_GET, PAIR_OF_SET, ANOTHER = 0x08C8C2C8, 0x08C8C2C0, CODE + 0x180
+
+
+def load(register: int, base: int, offset: int = 0) -> int:
+    return 35 << 26 | base << 21 | register << 16 | offset & 0xFFFF
+
+
+def keep(register: int, offset: int) -> int:
+    return 43 << 26 | 29 << 21 | register << 16 | offset
+
+
+def at_the_stack(register: int, offset: int) -> int:
+    return 9 << 26 | 29 << 21 | register << 16 | offset
+
+
+def with_pairs(*code: list[int]) -> Program:
+    made = program({ANOTHER: [JR, NOP]} | registers(*code), TEXTS)
+    return Program(made.start, made.words, made.segments, made.functions, made.text, {PAIR_OF_GET: GET, PAIR_OF_SET: SET})
+
+
+def two(text: int = 0x08C10000) -> list[int]:
+    """What the game does: the word of each pair to the stack, and where it is there to the one that registers."""
+    return [*give(2, PAIR_OF_GET), *give(3, PAIR_OF_SET), load(8, 2, 4), load(9, 3, 4), load(2, 2), load(3, 3), *give(5, text), at_the_stack(6, 0xB8), at_the_stack(7, 0xB0),
+            keep(2, 0xB8), keep(8, 0xBC), keep(3, 0xB0), jal(ANOTHER), keep(9, 0xB4)]
+
+
+def test_an_attribute_may_be_registered_with_the_pairs_of_the_one_that_reads_and_the_one_that_writes():
+    found = by_pairs(with_pairs(two()))
+    assert [(h.address, h.text, h.kind, h.by) for h in found] == [(GET, "map", READS, FILLS), (SET, "map", WRITES, FILLS)]
+    names, left = lines(found, {FILLS: "mBox"}, {})
+    assert [(n.identifier, n.kind) for n in names] == [("mBox_get_map", "game"), ("mBox_set_map", "game")] and not left
+    assert "the text at 08C10000, an attribute that 08804200 registers for mBox: the function that reads it" in names[0].evidence
+
+
+def test_a_method_may_be_registered_with_its_pair():
+    code = [*give(2, PAIR_OF_GET), load(2, 2), *give(5, 0x08C10010), at_the_stack(6, 0x10), jal(ANOTHER), keep(2, 0x10)]
+    found = by_pairs(with_pairs(code))
+    assert [(h.address, h.text, h.kind) for h in found] == [(GET, "delete", METHOD)]
+
+
+def test_what_the_one_that_enlists_a_class_registers_with_a_pair_loads_a_property():
+    code = [*give(2, PAIR_OF_GET), load(2, 2), *give(5, 0x08C10020), at_the_stack(6, 0x10), jal(ANOTHER), keep(2, 0x10)]
+    (one,) = by_pairs(with_pairs(code), enlist={FILLS})
+    assert one.kind == LOADS
+    names, _ = lines([one], {FILLS: "mBox"}, {})
+    assert [n.identifier for n in names] == ["mBox_load_RearSpringRate"]
+    assert "a property that 08804200 registers for mBox: the function that loads it" in names[0].evidence
+
+
+@pytest.mark.parametrize("code", [
+    [at_the_stack(6, 0xB8), *give(5, 0x08C10000), jal(ANOTHER), NOP],  # nobody put a pair there
+    [*two()[:-3], keep(16, 0xB8), jal(ANOTHER), keep(9, 0xB4)],  # something else was put over it
+    [*give(5, 0x08C10000), *give(2, PAIR_OF_GET), at_the_stack(6, 0xB8), jal(ANOTHER), load(2, 2)],  # it is in a register and not there
+    two(0x08C10030),  # no text
+])
+def test_a_pair_that_the_code_does_not_say_is_left_out(code):
+    assert by_pairs(with_pairs(code)) == []
+
+
+def test_what_an_earlier_call_got_is_not_of_the_next_one():
+    again = [*give(5, 0x08C10010), at_the_stack(6, 0xB8), jal(ANOTHER), NOP]
+    assert [h.text for h in by_pairs(with_pairs(two(), again))] == ["map", "map"]
+
+
+def test_a_name_of_the_game_is_better_than_the_one_of_a_model_and_than_no_other():
+    names = [Name(GET, "get_map", "mBox", "game", "the text"), Name(SET, "set_map", "mBox", "game", "the text"), Name(FILLS, "fill_class", "mBox", "ours", "a place")]
+    table = {GET: Name(GET, "get_bits", "-", "ours", "counts bits (read by a model; sure)"), SET: Name(SET, "keep", "mBox", "ours", "place 08"),
+             FILLS: Name(FILLS, "fill", "-", "ours", "fills (read by a model; sure)")}
+    assert newer(names, table) == {GET: names[0]}
+    assert newer(names, {}) == {n.address: n for n in names}
 
 
 def test_the_class_is_the_one_that_the_function_fills():

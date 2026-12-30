@@ -68,7 +68,7 @@ GT_FUNCTION(0x089912E8u, mTextBoxFace_destroy, Word, (Game &game, Ptr<mTextBoxFa
     release_string(game, word(game, self + 0x160u), frame.at(0x0u));
     func_0897D548(game, address_of(self->f130));
     gt_core_holder_destroy(game, address_of(self->f12C));
-    return func_08995714(game, pointer_cast<mScrollRange>(self));
+    return mScrollRange_destroy_2(game, pointer_cast<mScrollRange>(self));
 }
 
 } // namespace gt::game

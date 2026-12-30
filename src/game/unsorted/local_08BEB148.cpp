@@ -50,152 +50,152 @@ u32 call_member_chain(Game &game, u32 self, u32 base) {
 } // namespace
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08BEB148u, func_08BEB148, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08BEB148u, Class_08CCDCD8_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08BEB69Cu, func_08BEB69C, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08BEB69Cu, Class_08CCDC00_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08BF0390u, func_08BF0390, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08BF0390u, Class_08CCE258_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08BF2464u, func_08BF2464, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08BF2464u, Class_08CCE450_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08BF270Cu, func_08BF270C, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08BF270Cu, Class_08CCE408_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08BF3738u, func_08BF3738, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08BF3738u, Class_08CCE4B0_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08BF3E1Cu, func_08BF3E1C, Word, (Game &game, Ptr<Object_08BF3AF8> self, u32 base)) {
+GT_FUNCTION(0x08BF3E1Cu, Class_08CCE4F8_call_member_chain, Word, (Game &game, Ptr<Object_08BF3AF8> self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08BF69CCu, func_08BF69CC, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08BF69CCu, Class_08CCE838_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08BF8408u, func_08BF8408, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08BF8408u, Class_08CCE9E8_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08BFC680u, func_08BFC680, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08BFC680u, Class_08CCEBB8_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08BFC928u, func_08BFC928, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08BFC928u, Class_08CCEB70_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C006CCu, func_08C006CC, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C006CCu, Class_08CCF080_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C02570u, func_08C02570, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C02570u, Class_08CCF290_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C03CB0u, func_08C03CB0, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C03CB0u, Class_08CCF3B0_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C04298u, func_08C04298, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C04298u, Class_08CCF2D8_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C05738u, func_08C05738, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C05738u, Class_08CCF580_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C059E0u, func_08C059E0, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C059E0u, Class_08CCF538_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C07784u, func_08C07784, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C07784u, Class_08CCF6E8_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C08A14u, func_08C08A14, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C08A14u, Class_08CCF868_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C0A274u, func_08C0A274, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C0A274u, Class_08CCF9A0_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C0A7C8u, func_08C0A7C8, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C0A7C8u, Class_08CCF910_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C0BF88u, func_08C0BF88, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C0BF88u, Class_08CCFBB8_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C0F294u, func_08C0F294, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C0F294u, Class_08CCFDD8_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C10700u, func_08C10700, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C10700u, Class_08CCFEF8_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C13508u, func_08C13508, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C13508u, Class_08CD0110_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C13DF0u, func_08C13DF0, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C13DF0u, Class_08CD01A0_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C13F8Cu, func_08C13F8C, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C13F8Cu, Class_08CD0230_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C140E0u, func_08C140E0, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C140E0u, Class_08CD01E8_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C2D004u, func_08C2D004, Word, (Game &game, u32 self, u32 base)) {
+GT_FUNCTION(0x08C2D004u, Class_08CD4418_call_member_chain, Word, (Game &game, u32 self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 
 // Runs the chain of the two member functions of `self`, starting on `base`.
-GT_FUNCTION(0x08C37200u, func_08C37200, Word, (Game &game, Ptr<Object_08C36BAC> self, u32 base)) {
+GT_FUNCTION(0x08C37200u, Class_08CD5690_call_member_chain, Word, (Game &game, Ptr<Object_08C36BAC> self, u32 base)) {
     return call_member_chain(game, self, base);
 }
 

@@ -1143,12 +1143,6 @@ class Builder:
                 self.types.classes[self.names[root]] = VECTORS[self.names[root]]
             elif not self._number(root):
                 self._struct(root)
-        for of, offset, name in self.hand.of("field"):
-            one = self.types.classes[self._class_of(of)]
-            before = one.fields.get(int(offset, 0))
-            if before is None:
-                raise ValueError(f"field {of} {offset}: {one.name} has no field there")
-            one.fields[before.offset] = Field(before.offset, before.kind, name)
         if self.kinds:
             raise ValueError("; ".join(f"kind {self.names[root]} {offset:#x}: no field is accessed there" for root, offset in self.kinds))
         self._fit()
@@ -1157,6 +1151,12 @@ class Builder:
             self._words(self._class_of(of))
         for of, name in self.hand.of("written"):
             self._written(self._class_of(of), name)
+        for of, offset, name in self.hand.of("field"):  # after `words`: some are inside a struct until then
+            one = self.types.classes[self._class_of(of)]
+            before = one.fields.get(int(offset, 0))
+            if before is None:
+                raise ValueError(f"field {of} {offset}: {one.name} has no field there")
+            one.fields[before.offset] = Field(before.offset, before.kind, name)
         for of, size in [*self.hand.of("size"), *((of, size) for of, _, size in self.hand.of("class"))]:  # last: what became one word takes less in the struct where it is
             one = self.types.classes[self._class_of(of)]
             if int(size, 0) < (fields := max((offset + self.types.bytes_of(f.kind) for offset, f in one.fields.items()), default=0)):

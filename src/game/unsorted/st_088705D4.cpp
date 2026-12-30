@@ -19,7 +19,7 @@ using namespace structured;
 
 // Drops the manager's last table entry (manager at a0): clears a flag, releases a slot's reference and either rebuilds the table
 // (0x0886BB1C) or re-adds the entry through 0x088758C0; then tail-calls 0x08875DB0 for the remaining last entry.
-GT_FUNCTION(0x08875F1Cu, func_08875F1C, Void, (Game &game, Ptr<Object_08875974> self, float)) {
+GT_FUNCTION(0x08875F1Cu, pop_last_table_entry, Void, (Game &game, Ptr<Object_08875974> self, float)) {
     const Ptr<Object_08875F1C_entries> entries = address_of(self->f82C);
     u32 remaining;
     {
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08875F1Cu, func_08875F1C, Void, (Game &game, Ptr<Object_08875974> 
                         current_object->f10[1u - current].f4 = 0u;
                         current_object->f18[1u - current].f0 = 0u;
                         release_block(game, acquired);
-                        func_0886BB1C(game, self->f0);
+                        decrement_second_count(game, self->f0);
                     } else {
                         const u32 acquired = current_object->f18[current].f0;
                         current_object->f10[current].f4 = 0u;
@@ -53,18 +53,18 @@ GT_FUNCTION(0x08875F1Cu, func_08875F1C, Void, (Game &game, Ptr<Object_08875974> 
                         const Ptr<Object_088758C0> live = slot->f0;
                         const u32 flipped = 1u - u8_at(game, live + 0x25u);
                         put8(game, live + 0x25u, flipped);
-                        func_088758C0(game, slot->f0);
+                        cache_selected_entry_bounds(game, slot->f0);
                         const u32 used = entries->f0;
                         if (signed_of(used) < 5) entries->f0 = used + 1u;
                     }
-                    func_0886BAF8(game, self->f0);
+                    decrement_count_atomically(game, self->f0);
                     remaining = entries->f0;
                 }
             }
         }
     }
     if (remaining == 0u) return;
-    func_08875DB0(game, self, entries + (remaining - 1u) * 8u + 4u);
+    run_script_stream(game, self, entries + (remaining - 1u) * 8u + 4u);
 }
 
 // Destructor of the object at a0: destroys the three sub-objects at +0x40..+0x48 (virtual slot 0x2C, then cleared), sets the

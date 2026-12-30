@@ -51,7 +51,7 @@ using namespace st_0887B0DC;
 
 // Lets go of the helper at +4 and the object at +0 of `self`. With bit 30 of +0x24 set, also releases the +0xC entries
 // (stride 0x38 from +0x2C), clears the count, +0x10, +0x14 and the bit.
-GT_FUNCTION(0x0887B0DCu, func_0887B0DC, Word, (Game &game, Ptr<Object_0887AA74> self)) {
+GT_FUNCTION(0x0887B0DCu, release_objects_and_entries, Word, (Game &game, Ptr<Object_0887AA74> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08865F04_2> helper = word(game, self + 4u);
     if (helper != 0u) {
@@ -74,7 +74,7 @@ GT_FUNCTION(0x0887B0DCu, func_0887B0DC, Word, (Game &game, Ptr<Object_0887AA74> 
         s32 index = 0;
         Ptr<Object_0887B060> entry = self + 0x2Cu;
         do {
-            func_0887B060(game, entry);
+            reset_entry(game, entry);
             ++index;
             ++entry;
         } while (index < s32_at(game, self + 0xCu));
@@ -89,27 +89,27 @@ GT_FUNCTION(0x0887B0DCu, func_0887B0DC, Word, (Game &game, Ptr<Object_0887AA74> 
 }
 
 // Tears down `self`: 0x0887B0DC, then its 24 entries of 0x38 bytes (from +0x2C), last first, with their buffer at +0x10.
-GT_FUNCTION(0x0887B37Cu, func_0887B37C, Void, (Game &game, Ptr<Object_0887AA74> self)) {
+GT_FUNCTION(0x0887B37Cu, destroy_entry_table, Void, (Game &game, Ptr<Object_0887AA74> self)) {
     GT_FRAME(0x20u);
-    func_0887B0DC(game, self);
+    release_objects_and_entries(game, self);
     const Ptr<Object_0887B060> begin = self + 0x2Cu;
     const Ptr<Object_08B8ED98> end = address_of(self->f56C);
     if (begin == 0u || begin == end) return;
     u32 entry = end;
     for (u32 left = 0x18u; left != 0u; --left) {
         entry -= 0x38u;
-        func_08B8ED98(game, entry + 0x1Cu);
+        release_shared_blocks_2(game, entry + 0x1Cu);
         const Ptr<Object_088E884C_1> first = Ptr<Object_08B8ED98>(entry)->f10;
         const u32 last = Ptr<Object_08B8ED98>(entry)->f14;
-        func_08B8FE44(game, first, last, frame.at(0u));
+        destroy_shared_entry_range_2(game, first, last, frame.at(0u));
         const u32 buffer = Ptr<Object_08B8ED98>(entry)->f10;
         if (buffer != 0u) gt_libc_free(game, buffer);
-        func_08B8ED98(game, entry);
+        release_shared_blocks_2(game, entry);
     }
 }
 
 // Runs the object's virtual +0x28 with `value`; when it reports 0, tail-calls 0x0887C2F8(owner+4, object, value).
-GT_FUNCTION(0x0887C4C4u, func_0887C4C4, Word, (Game &game, Ptr<Object_0887C4B4> owner, Ptr<Object_0887C2F8_1> object, Ptr<u32> value)) {
+GT_FUNCTION(0x0887C4C4u, Class_08CBFE88_push_entry_if_unhandled, Word, (Game &game, Ptr<Object_0887C4B4> owner, Ptr<Object_0887C2F8_1> object, Ptr<u32> value)) {
     u32 result = 0u;
     Ptr<Object_0887C2BC> member = 0u;
     {
@@ -117,7 +117,7 @@ GT_FUNCTION(0x0887C4C4u, func_0887C4C4, Word, (Game &game, Ptr<Object_0887C4B4> 
         if ((result = call_virtual(game, object, 0x28u, {object, value}).v0) != 0u) return result;
         member = owner->f4;
     }
-    return func_0887C2F8(game, member, object, value);
+    return push_object_entry(game, member, object, value);
 }
 
 // Destructor of a node (vtable 0x08CBFE88, link at +4): destroys the node linked at +8, clears the link, sets the base
@@ -162,20 +162,20 @@ GT_FUNCTION(0x0887DE44u, func_0887DE44, Void, (Game &game, Ptr<Object_0887D38C> 
     block->f0 = methods_08CC0FC8;
     block->f8 = 1u;
     self->f58.f4 = pointer_cast<Object_08BA42D0_control>(block);
-    func_08B8E380(game, self + 0x5Cu, list, list, 1u);
+    ignore_variadic_arguments(game, self + 0x5Cu, list, list, 1u);
     self->f60 = value;
 }
 
 // Calls 0x08882B20(self, source->field_74) and returns self.
-GT_FUNCTION(0x0887ED1Cu, func_0887ED1C, Word, (Game &game, Ptr<Object_08875418_1> self, Ptr<Object_0887ED1C_1> source, Ptr<u8> name)) {
+GT_FUNCTION(0x0887ED1Cu, Class_08CC1130_construct_point_set_by_name, Word, (Game &game, Ptr<Object_08875418_1> self, Ptr<Object_0887ED1C_1> source, Ptr<u8> name)) {
     GT_FRAME(0x10u);
-    func_08882B20(game, self, source->f74, name);
+    create_point_set_by_name(game, self, source->f74, name);
     return self;
 }
 
 // Replaces listener `which` (0 or 1) in the block at owner+0xC by `listener` (may be 0): the old one gets virtual +0x2C;
 // the new one gives the handle to store (+0x18), which is then given its kind, owner and name, and tail-called at +0x28.
-GT_FUNCTION(0x08880468u, func_08880468, Word, (Game &game, Ptr<Object_08880468> owner, u32 which, u32 listener)) {
+GT_FUNCTION(0x08880468u, Class_08CC12A0_set_listener, Word, (Game &game, Ptr<Object_08880468> owner, u32 which, u32 listener)) {
     Ptr<Object_08880468_current> current = 0u;
     Ptr<Object_08880468_table> table = 0u;
     {
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08880468u, func_08880468, Word, (Game &game, Ptr<Object_08880468> 
         }
         const Ptr<Object_08880468_added_table> added_table = added->f0;
         const u32 set_kind = added_table->f8;
-        const u32 kind_value = func_0887BD94(game, kind);
+        const u32 kind_value = get_offset_table_value(game, kind);
         call_address(game, set_kind, {added, kind_value});
         current = word(game, owner->fC.f0 + slot);
         call_virtual(game, current, 0x14u, {current, owner});
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08880468u, func_08880468, Word, (Game &game, Ptr<Object_08880468> 
 
 // Tail-calls 0x08880760(self->field_C, self->field_8, value).
 GT_FUNCTION(0x088807F8u, func_088807F8, Void, (Game &game, Ptr<Object_0886AAA4_1> self, Ptr<Object_08838DA8_1> value)) {
-    func_08880760(game, pointer_cast<Object_088737EC>(self->fC), self->f8, value);
+    start_request_once(game, pointer_cast<Object_088737EC>(self->fC), self->f8, value);
 }
 
 // Destructor of a node (vtable 0x08CC12A0, link at +0xC): destroys the node linked at +0x10, clears the link, sets the

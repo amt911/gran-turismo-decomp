@@ -35,14 +35,14 @@ using namespace structured;
 using namespace st_08B0B7DC_r410;
 
 // 0x08B0F840 with a zero two-word value, the given ranges and the low byte of `mode_word` as the mode.
-GT_FUNCTION(0x08B0F8F0u, func_08B0F8F0, Word, (Game &game, u32 first, u32 second, Ptr<Object_08B0F840_3> ranges, u32 mode_word)) {
+GT_FUNCTION(0x08B0F8F0u, create_record_with_zero_value, Word, (Game &game, u32 first, u32 second, Ptr<Object_08B0F840_3> ranges, u32 mode_word)) {
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B0F840_2, zero_value, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x10u}});
     zero_value.f0 = 0u;
     zero_value.f4 = 0u;
-    return func_08B0F840(game, first, second, &zero_value, ranges, mode);
+    return create_and_setup_record(game, first, second, &zero_value, ranges, mode);
 }
 
 } // namespace gt::game

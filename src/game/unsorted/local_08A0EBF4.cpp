@@ -20,7 +20,7 @@ float component(Game &game, u32 object) {
 
 // a0 is unused, a1 is handed on to the temporary builder, count is 3 or 4 (how many components), pointers is an array of
 // that many object pointers: builds a temporary, asserts each pointer non-null and reads its float through vtable slot 0x54,
-// then hands the temporary and the components to func_08A0E918 and destroys the temporary.
+// then hands the temporary and the components to set_fade_window and destroys the temporary.
 GT_FUNCTION(0x08A0EBF4u, MAdjustment_adjust, Void, (Game &game, u32 unused, u32 source, u32 count, Ptr<Object_08A0EBF4_3> pointers)) {
     GT_FRAME(0x40u);
     if (count == 3u) {
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08A0EBF4u, MAdjustment_adjust, Void, (Game &game, u32 unused, u32 
         const float first = component(game, pointers->f0);
         const float second = component(game, pointers->f4);
         const float third = component(game, pointers->f8);
-        func_08A0E918(game, object, first, second, third, 0.0f);
+        set_fade_window(game, object, first, second, third, 0.0f);
         gt_core_holder_destroy(game, &temporary);
         return;
     }
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A0EBF4u, MAdjustment_adjust, Void, (Game &game, u32 unused, u32 
         const float second = component(game, pointers->f4);
         const float third = component(game, pointers->f8);
         const float fourth = component(game, pointers->fC);
-        func_08A0E918(game, object, first, second, third, fourth);
+        set_fade_window(game, object, first, second, third, fourth);
         gt_core_holder_destroy(game, &temporary);
         return;
     }

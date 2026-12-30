@@ -30,7 +30,7 @@ GT_FUNCTION(0x08917B60u, func_08917B60, Void, (Game &game, Ptr<Object_0888E77C_2
                 if (static_cast<s32>(call_virtual(game, object, 0x24u, {object, 0u}).v0) < 0) return;
                 func_089178A0(game, object);
                 const u32 second = call_virtual(game, object, 0x24u, {object, 0u}).v0;
-                const Ptr<Object_08917B60_found> found = func_088DA5F4(game, given_argument, second);
+                const Ptr<Object_08917B60_found> found = find_selected_object_in_range(game, given_argument, second);
                 if (found != 0u) {
                     const u32 found_flag = found->fB;
                     tail = found_flag != 0u;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08917B60u, func_08917B60, Void, (Game &game, Ptr<Object_0888E77C_2
 
 // Chooses a mode (a1) and a value (online) for the object from its kind (0x08917888/90/98), the index and the low byte of the flag,
 // then tail-calls 0x08917ECC(object, mode, value).
-GT_FUNCTION(0x08918170u, func_08918170, Void, (Game &game, Ptr<Object_0888E77C_2> self, u32 index, u32 online)) {
+GT_FUNCTION(0x08918170u, apply_mode_for_index, Void, (Game &game, Ptr<Object_0888E77C_2> self, u32 index, u32 online)) {
     const u32 flag = online & 0xFFu;
     u32 mode = 0u;
     u32 value = 0u;
@@ -94,17 +94,17 @@ GT_FUNCTION(0x08918170u, func_08918170, Void, (Game &game, Ptr<Object_0888E77C_2
 // Updates the result from X (level +0x218, index +0x224, record table 0x08CF225C + index*72) and Y (+0x5C8): scales the level by
 // 1/660, reports a negative index, bumps +0x21C / calls 0x089281E4 when the level is high, caps the scale at 1, copies the
 // 72-byte record into the frame and calls 0x0891E2A8(result, X, frame); returns the result.
-GT_FUNCTION(0x0891E93Cu, func_0891E93C, Void, (Game &game, Ptr<float> result, Ptr<Object_0891C6A0> x, Ptr<Object_08865F04_2> y)) {
+GT_FUNCTION(0x0891E93Cu, advance_timed_row_pose, Void, (Game &game, Ptr<float> result, Ptr<Object_0891C6A0> x, Ptr<Object_08865F04_2> y)) {
     Frame frame(game, 0x70u);
     float scale = x->f218 / 660.0f;
     if (signed_of(x->f224) < 0) {
-        const u32 answer = func_08B1ED60(game, &g_08CF28A8);
-        func_08B1EFF8(game, answer);
+        const u32 answer = step_random_state(game, &g_08CF28A8);
+        convert_bits_to_unit_float(game, answer);
         x->f224 = 0u;
     }
     float level = x->f218;
     if (!(level < 30.0f)) {
-        if (func_08918148(game, y->f5C8) != 0u) x->f22C = 1u;
+        if (is_entry_flag_set_2(game, y->f5C8) != 0u) x->f22C = 1u;
         level = x->f218;
     }
     const bool flagged = !(level < 180.0f) && x->f22C != 0u;
@@ -113,18 +113,18 @@ GT_FUNCTION(0x0891E93Cu, func_0891E93C, Void, (Game &game, Ptr<float> result, Pt
         const Ptr<Object_0891FC34_3> target = x->f1E0;
         x->f220 = 0u;
         x->f21C = next;
-        func_089281E4(game, target, 3u);
+        set_mode_and_apply(game, target, 3u);
     }
     if (1.0f < scale) scale = 1.0f;
     const Ptr<u32> record = &g_08CF225C + x->f224 * 72u;
     for (u32 i = 0u; i < 18u; ++i) put(game, frame.at(i * 4u), record[i]);
-    func_0891E2A8(game, result, x, frame.at(0u), scale);
+    interpolate_row_by_kind(game, result, x, frame.at(0u), scale);
 }
 
 // Applies the bit copy described by the header byte at a1 (top two bits = kind, low six = mask) to the object a0
 // (count at word(word(a0 + 4) + 0xC)) and the destination a2: kind 1 copies a1+1, kinds 0 and 2 copy from
 // word(a0 + 0x20) + mask * count through 0x08B79A88, and kind 2 then patches the bytes flagged in the bitmap at a1+1.
-GT_FUNCTION(0x08938808u, func_08938808, Void, (Game &game, Ptr<Object_089382B0> object, Ptr<Object_08938808_1> header, Ptr<Object_0880D054_2> dst)) {
+GT_FUNCTION(0x08938808u, decode_row_by_header, Void, (Game &game, Ptr<Object_089382B0> object, Ptr<Object_08938808_1> header, Ptr<Object_0880D054_2> dst)) {
     const Ptr<u8> bitmap = address_of(header->f1);
     const u32 kind = u32(header->f0) >> 6;
     const u32 mask = header->f0 & 0x3Fu;

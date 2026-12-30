@@ -13,7 +13,7 @@ using namespace structured;
 
 // Writes the normalised direction of (x, y, z) at +0..+8 into +0x10..+0x18 (1, 0, 0 when the horizontal length is zero)
 // and returns f0 = x*x + z*z + y*y.
-GT_FUNCTION(0x088F6AE4u, func_088F6AE4, Void, (Game &game, Ptr<Object_088F6AE4> vec)) {
+GT_FUNCTION(0x088F6AE4u, compute_normalized_direction, Void, (Game &game, Ptr<Object_088F6AE4> vec)) {
     GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u},
                                         {23u, 0x1Cu}, {24u, 0x20u}, {25u, 0x24u}});
@@ -28,9 +28,9 @@ GT_FUNCTION(0x088F6AE4u, func_088F6AE4, Void, (Game &game, Ptr<Object_088F6AE4> 
     float out_14 = 0.0f;
     float out_18 = 0.0f;
     if (planar != 0.0f) {
-        const float angle = func_088F7A88(game, x, z);
-        const float first_part = func_08B662C4(game, angle);
-        const float second_part = func_08B66524(game, angle);
+        const float angle = compute_arctangent_of_point(game, x, z);
+        const float first_part = compute_cosine_2(game, angle);
+        const float second_part = compute_sine_2(game, angle);
         if (planar < y) {
             const float d = y / length;
             const float s = std::sqrt(1.0f - d * d);

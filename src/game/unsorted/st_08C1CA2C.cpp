@@ -46,7 +46,7 @@ using namespace st_08C1CA2C;
 
 // String compare of the string at argument 0 (length at data - 0xC) with the C string in argument 1: the memcmp of the
 // common part, or the difference of the lengths when that is equal.
-GT_FUNCTION(0x08C1CDCCu, func_08C1CDCC, Word, (Game &game, Ptr<Object_08A4F76C> string, Ptr<Object_08838DA8_1> other)) {
+GT_FUNCTION(0x08C1CDCCu, compare_with_c_string, Word, (Game &game, Ptr<Object_08A4F76C> string, Ptr<Object_08838DA8_1> other)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
     const Ptr<Object_08838DA8_1> data = string->f0;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08C1ED14u, func_08C1ED14, Word, (Game &game, Ptr<Object_089BA6E8_2
 
 // Sets up the stack in argument 1 for the object in argument 0, then releases and pops entries while it holds more than
 // object[+8] + stack[+0x48] of them. Gives 0.
-GT_FUNCTION(0x08C1FB10u, func_08C1FB10, Word, (Game &game, Ptr<Object_08A618AC> object, Ptr<Object_08A615B4> stack)) {
+GT_FUNCTION(0x08C1FB10u, Class_08CD3038_pop_excess_stack_entries, Word, (Game &game, Ptr<Object_08A618AC> object, Ptr<Object_08A615B4> stack)) {
     GT_FRAME(0x20u);
     func_08A615B4(game, stack, 0u);
     func_08A615BC(game, stack, object->fC.f0);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08C1FB10u, func_08C1FB10, Word, (Game &game, Ptr<Object_08A618AC> 
 
 // Builds two temporary holders from argument 1 and object + 8 (argument 0), hands them to the virtual slots 0xC0 / 0xC4
 // of the first one's object, stores the second through 0x08A61584 and destroys both.
-GT_FUNCTION(0x08C20224u, func_08C20224, Word, (Game &game, Ptr<Object_08A623B8> object, Ptr<Object_08A61584> context)) {
+GT_FUNCTION(0x08C20224u, Class_08CD2930_execute_compound_assignment, Word, (Game &game, Ptr<Object_08A623B8> object, Ptr<Object_08A61584> context)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, source, 0u);
     GT_LOCAL(Object_08A61584_1, result, 4u);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08C20224u, func_08C20224, Word, (Game &game, Ptr<Object_08A623B8> 
     if (target == 0u) gt_core_null_object_check(game);
     call_virtual(game, target, 0xC0u, {target, found});
     Holder_make_empty(game, address_of(result));
-    func_08A7858C(game, address_of(result), address_of(object->f8), 2u, pointer_cast<Object_08A7858C_3>(found));
+    apply_binary_operator(game, address_of(result), address_of(object->f8), 2u, pointer_cast<Object_08A7858C_3>(found));
     target = source;
     if (target == 0u) gt_core_null_object_check(game);
     call_virtual(game, target, 0xC4u, {target, address_of(result)});
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08C20224u, func_08C20224, Word, (Game &game, Ptr<Object_08A623B8> 
 
 // Builds temporaries from the key at object + 8 (argument 0) and the table of argument 1, stores the last one through
 // 0x08A61584 and destroys them.
-GT_FUNCTION(0x08C20838u, func_08C20838, Word, (Game &game, Ptr<Object_08A622CC> self, Ptr<Object_08A61584> context)) {
+GT_FUNCTION(0x08C20838u, Class_08CD2908_define_module_variable, Word, (Game &game, Ptr<Object_08A622CC> self, Ptr<Object_08A61584> context)) {
     const Ptr<u32> key = address_of(self->f8);
     GT_FRAME(0x30u);
     GT_LOCAL(u32, lookup, 0u);
@@ -154,9 +154,9 @@ GT_FUNCTION(0x08C20838u, func_08C20838, Word, (Game &game, Ptr<Object_08A622CC> 
     func_08A5D438(game, pointer_cast<u32>(&holder));
     const u32 owner = table->f0;
     if (owner == 0u) gt_core_null_object_check(game);
-    func_08A77148(game, owner, &holder, key);
-    func_08A759E0(game, &lookup, pointer_cast<Object_08A759E0_1>(key), 0u);
-    func_08A7B0E8(game, address_of(result), address_of(lookup), table, address_of(holder));
+    resolve_member_chain(game, owner, &holder, key);
+    copy_symbol_at_index(game, &lookup, pointer_cast<Object_08A759E0_1>(key), 0u);
+    create_module_variable(game, address_of(result), address_of(lookup), table, address_of(holder));
     func_08A61584(game, context, &result);
     gt_core_holder_destroy(game, &result.f0);
     Symbol_release(game, &lookup);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08C20838u, func_08C20838, Word, (Game &game, Ptr<Object_08A622CC> 
 
 // When the owner's virtual slot 0xC (table offset 0x30) answers non-zero for argument 1, tail-calls 0x08A61DD4 with
 // object[+8] (argument 0); otherwise gives 0.
-GT_FUNCTION(0x08C217F4u, func_08C217F4, Word, (Game &game, Ptr<Object_08A6168C> object, Ptr<Object_08A61584> context)) {
+GT_FUNCTION(0x08C217F4u, Class_08CD2AC0_jump_if_true, Word, (Game &game, Ptr<Object_08A6168C> object, Ptr<Object_08A61584> context)) {
     u32 result = 0u;
     u32 value;
     {
@@ -175,12 +175,12 @@ GT_FUNCTION(0x08C217F4u, func_08C217F4, Word, (Game &game, Ptr<Object_08A6168C> 
         if ((result = call_virtual(game, owner, 0x30u, {owner}).v0) == 0u) return result;
         value = object->f8.f0;
     }
-    return func_08A61DD4(game, context, value);
+    return set_cursor_to_index(game, context, value);
 }
 
 // Fills a temporary holder (refreshed from the table of argument 1 when the owner's state +0x34 is 7 or more) and hands a
 // copy of it, with object + 8 (argument 0), to 0x08C203C8.
-GT_FUNCTION(0x08C21C84u, func_08C21C84, Word, (Game &game, Ptr<Object_08A64AEC> object, Ptr<Object_08A61584> context)) {
+GT_FUNCTION(0x08C21C84u, Class_08CD28E0_create_and_add_from_context, Word, (Game &game, Ptr<Object_08A64AEC> object, Ptr<Object_08A61584> context)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, copy, 0u);
     GT_LOCAL(Object_08A5BAD8, holder, 4u);
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08C21C84u, func_08C21C84, Word, (Game &game, Ptr<Object_08A64AEC> 
     }
     const Ptr<Object_08808D54> target = func_08A61624(game, context);
     Holder_copy_3(game, address_of(copy), &holder.f0);
-    func_08C203C8(game, target, object + 8u, &copy);
+    create_and_add_from_source(game, target, object + 8u, &copy);
     gt_core_holder_destroy(game, &copy);
     return gt_core_holder_destroy(game, &holder.f0);
 }

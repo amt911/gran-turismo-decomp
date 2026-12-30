@@ -33,17 +33,17 @@ using namespace st_08A2DFE4;
 
 // Passes the object held at 0x08CF6648 to 0x08B094AC.
 GT_FUNCTION(0x08A2DFE4u, MPDINetwork_endUpdate, Void, (Game &game)) {
-    func_08B094AC(game);
+    release_global_objects(game);
 }
 
 // Passes the object held at 0x08CF6648 to 0x08B09A10.
 GT_FUNCTION(0x08A2E008u, MPDINetwork_clearUserList, Word, (Game &game)) {
-    return func_08B09A10(game, g_08CF6648);
+    return clear_user_list(game, g_08CF6648);
 }
 
 // Passes the object held at 0x08CF6648 to 0x08B09A7C.
 GT_FUNCTION(0x08A2E014u, MPDINetwork_refreshUserList, Word, (Game &game)) {
-    return func_08B09A7C(game, g_08CF6648);
+    return clear_flag_if_active(game, g_08CF6648);
 }
 
 // Passes the object held at 0x08CF6648 to 0x08B09518.

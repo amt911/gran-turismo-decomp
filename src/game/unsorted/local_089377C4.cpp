@@ -22,7 +22,7 @@ using namespace structured;
 
 // Builds the display text of self into self+0xC and sums every appended part into self+4.
 // self is the object, name the optional name string (default when null).
-GT_FUNCTION(0x089377C4u, func_089377C4, Void, (Game &game, Ptr<Object_089364AC> self, u32 name)) {
+GT_FUNCTION(0x089377C4u, build_display_text, Void, (Game &game, Ptr<Object_089364AC> self, u32 name)) {
     GT_FRAME(0x10u);
     const u32 text = self + 0xCu;
     auto add = [&](u32 part) {
@@ -32,21 +32,21 @@ GT_FUNCTION(0x089377C4u, func_089377C4, Void, (Game &game, Ptr<Object_089364AC> 
     func_08B7B9AC(game, text, name != 0u ? name : text_08CA21A8.address);
     func_08B7B9AC(game, text, data_08CA221C);
     self->f4 = 0u;
-    for (u32 index = 0u; index != 0x2Cu; ++index) add(func_0893769C(game, self, index));
+    for (u32 index = 0u; index != 0x2Cu; ++index) add(load_indexed_database(game, self, index));
     u32 cursor = data_08CDDEF0;
     s32 byte = *Ptr<s8>{cursor};
     while (byte != ',') {
-        add(func_08937574(game, self, static_cast<u32>(byte)));
+        add(register_indexed_object_2(game, self, static_cast<u32>(byte)));
         byte = s8_at(game, ++cursor);
     }
-    add(func_08937460(game, self));
-    add(func_08937098(game, self));
-    add(func_089371B0(game, self));
+    add(load_string_table_files(game, self));
+    add(copy_first_built_text(game, self));
+    add(copy_second_built_text(game, self));
 }
 
 // Moves the held object of self+0x68 through the holder: swaps in the new holder under the lock,
 // releases the old reference and updates the cached kind at self+0x6C.
-GT_FUNCTION(0x089ABDCCu, func_089ABDCC, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089ABDCC_1> holder)) {
+GT_FUNCTION(0x089ABDCCu, set_transition_held_object, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089ABDCC_1> holder)) {
     constexpr u32 kHeldLock = data_08CF4ACC;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x089ABDCCu, func_089ABDCC, Void, (Game &game, Ptr<Object_08809BB0_1
     gt_libc_page_heap_heap_lock(game, kHeldLock);
     if (address_of(previous) != slot) gt_core_holder_reset(game, &previous, bits(self->f18.f50));
     const u32 held = previous.f0;
-    if (held != 0u) put8(game, self + 0x6Cu, func_089A7120(game, held));
+    if (held != 0u) put8(game, self + 0x6Cu, is_active(game, held));
     mRootTransition_new_object_for_2(game, &local_0, 0u);
     if (slot != address_of(local_0)) gt_core_holder_reset(game, slot, local_0);
     gt_core_holder_destroy(game, &local_0);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x089ABDCCu, func_089ABDCC, Void, (Game &game, Ptr<Object_08809BB0_1
     func_08B1C47C(game);
     Ptr<mRootTransition> old = previous.f0;
     if (old != 0u) {
-        func_089A81C4(game, old, self);
+        finish_and_reset(game, old, self);
         old = previous.f0;
     }
     u32 next = holder->f0;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x089ABDCCu, func_089ABDCC, Void, (Game &game, Ptr<Object_08809BB0_1
         func_089A6C20(game, old, 0u);
     }
     const Ptr<mRootTransition> current = previous.f0;
-    if (current != 0u) func_089A71C8(game, current, self);
+    if (current != 0u) log_and_release_members(game, current, self);
     gt_libc_page_heap_heap_lock(game, kHeldLock);
     if (slot != address_of(previous)) gt_core_holder_reset(game, slot, previous.f0);
     gt_libc_page_heap_heap_unlock(game, kHeldLock);

@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A1F8FCu, MAX_LAPTIME1000_GetMoneyString, Void, (Game &game, u32 
         const GuestResult both = call_virtual(game, object, 0x40u, {object});
         const u32 low = both.v0;
         const u32 high = both.v1;
-        func_08ABE53C(game, low, high, &text, 0x80u);
+        format_money_string(game, low, high, &text, 0x80u);
     } else {
         const u32 number = call_virtual(game, object, 0x3Cu, {object}).v0;
         func_08ABE760(game, number, &text, 0x80u);
@@ -117,10 +117,10 @@ GT_FUNCTION(0x08A2E128u, MPDINetwork_setupTimeout, Void, (Game &game, u32, u32, 
             receiver = g_08CF6648;  // read before the null check
             if (object == 0u) gt_core_null_object_check(game);
             value = call_virtual(game, object, 0x3Cu, {object}).v0;
-            if (index < 3u) func_08B0997C(game, receiver, index, value);
+            if (index < 3u) set_timeout(game, receiver, index, value);
         }
     }
-    func_08B0997C(game, receiver, 3u, value);
+    set_timeout(game, receiver, 3u, value);
 }
 
 // (result holder, object ref): makes a second object with 0x08A3F988, copies the member +0x14 (through its virtual +0x10)
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08A5AB64u, stArray_set_value, Word, (Game &game, Ptr<stArray> self
         const u32 source = slot->f0;
         if (source == 0u) gt_core_null_object_check(game);
         call_virtual(game, source, 0x84u, {address_of(local_0), source, index});
-        func_08A5670C(game, list, index, address_of(local_0));
+        set_element_2(game, list, index, address_of(local_0));
         ++index;
         result = gt_core_holder_destroy(game, &local_0);
     } while (count != index);

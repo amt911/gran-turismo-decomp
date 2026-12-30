@@ -49,7 +49,7 @@ u32 static_object_constructor(Game &game, u32 self, const StaticObjectShape &sha
     return result;
 }
 
-// func_08C40C90(tree, index, key) and func_08C40B9C(tree, index, key): the key is kept on the stack; end = tree + index * 8; for a non-null tree, found = LOOKUP(tree, end, &key) (func_08C40C04 / func_08C40B10);
+// lookup_key_in_tree(tree, index, key) and look_up_by_name(tree, index, key): the key is kept on the stack; end = tree + index * 8; for a non-null tree, found = LOOKUP(tree, end, &key) (lower_bound_by_name_3 / lower_bound_by_name_2);
 // a result other than `end` whose first word passes gt_libc_strcmp(found[0], key) == 0 is the answer, else 0 (a null tree answers 0 too).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null tree (the `beqz` to 08C40CDC / 08C40BE8), a lookup that answers `end` (the `beq`) and gt_libc_strcmp answering non-zero (the final `beqz`): every compared call finds the entry (answer = the entry).
 u32 lookup_in_tree(Game &game, u32 tree, u32 index, u32 key, u32 lookup) {
@@ -67,13 +67,13 @@ u32 lookup_in_tree(Game &game, u32 tree, u32 index, u32 key, u32 lookup) {
     return found;
 }
 
-// CarParameter_set_rear_tire_category(this, value) and CarParameter_set_front_tire_category(this, value): func_0892F95C(this[0][0x4C0], K, value) answers a pair (v0, v1) (K = 0x1A / 0x19); unless both words are -1 the object at this[0] + this[0][8] * 0x180 + 0x38 is handed on
-// to func_089348D0(object, 0 when v0 == -1 else K, v0, v1) and the answer is 1; both words -1 give 0.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): func_0892F95C answering a pair whose first word is -1 (the `bne` not taken: value = 0 for the call) and the pair (-1, -1) (answer 0 without a call); every compared call has a first word other than -1.
+// CarParameter_set_rear_tire_category(this, value) and CarParameter_set_front_tire_category(this, value): find_entry_by_rank_and_value(this[0][0x4C0], K, value) answers a pair (v0, v1) (K = 0x1A / 0x19); unless both words are -1 the object at this[0] + this[0][8] * 0x180 + 0x38 is handed on
+// to set_setup_value_by_kind(object, 0 when v0 == -1 else K, v0, v1) and the answer is 1; both words -1 give 0.
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): find_entry_by_rank_and_value answering a pair whose first word is -1 (the `bne` not taken: value = 0 for the call) and the pair (-1, -1) (answer 0 without a call); every compared call has a first word other than -1.
 u32 lookup_then_apply(Game &game, u32 self, u32 value, u32 kind) {
     GT_FRAME(0x10u);
     const u32 owner = word(game, self);
-    const u64 pair = func_0892F95C(game, word(game, owner + 0x4C0u), kind, value);
+    const u64 pair = find_entry_by_rank_and_value(game, word(game, owner + 0x4C0u), kind, value);
     u32 result = kind;
     if (static_cast<u32>(pair) == 0xFFFFFFFFu) {
         result = 0u;
@@ -85,7 +85,7 @@ u32 lookup_then_apply(Game &game, u32 self, u32 value, u32 kind) {
     const u32 slot = static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (current + 8u)))));
     high_word_before(game, slot);
     const u32 object = current + (slot << 9) - (slot << 7) + 0x38u;
-    func_089348D0(game, object, result, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
+    set_setup_value_by_kind(game, object, result, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
     return 1u;
 }
 
@@ -98,14 +98,14 @@ GT_FUNCTION(0x088744FCu, func_088744FC, Void, (Game &game, Ptr<Object_088738E8> 
     static_object_constructor(game, self, {methods_08CBFA98, 0x1Cu, 0x08874338u, &g_08D753C8, &g_08D753D0, methods_08CBFAC0});
 }
 
-// func_08884420(this): the shape above with vtable 0x08CC1460, a 0x1980-byte block (func_08884314), guard 0x08D75E38, object 0x08D75E40 (vtable 0x08CC14C0); then func_088824F8(this, 0) as a tail call.
+// func_08884420(this): the shape above with vtable 0x08CC1460, a 0x1980-byte block (func_08884314), guard 0x08D75E38, object 0x08D75E40 (vtable 0x08CC14C0); then set_four_override_values(this, 0) as a tail call.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): cxa_guard_acquire answering 0 (the `beqz` to 088844B8, nothing built); the guard-set path is taken by some calls.
 GT_FUNCTION(0x08884420u, func_08884420, Void, (Game &game, Ptr<Object_0887E1B0> self)) {
     {
         GT_FRAME(0x20u);
         static_object_constructor(game, self, {methods_08CC1460, 0x1980u, 0x08884314u, &g_08D75E38, &g_08D75E40, methods_08CC14C0});
     }
-    func_088824F8(game, pointer_cast<Object_088824F8>(self), 0u);
+    set_four_override_values(game, pointer_cast<Object_088824F8>(self), 0u);
 }
 
 GT_FUNCTION(0x088A6494u, CarParameter_set_front_tire_category, Word, (Game &game, Ptr<Object_088A6494> self, u32 category)) {
@@ -116,11 +116,11 @@ GT_FUNCTION(0x088A6508u, CarParameter_set_rear_tire_category, Word, (Game &game,
     return lookup_then_apply(game, self, category, 0x1Au);
 }
 
-GT_FUNCTION(0x08C40B9Cu, func_08C40B9C, Word, (Game &game, Ptr<Object_08AF92E8_2> tree, u32 count, u32 key)) {
+GT_FUNCTION(0x08C40B9Cu, look_up_by_name, Word, (Game &game, Ptr<Object_08AF92E8_2> tree, u32 count, u32 key)) {
     return lookup_in_tree(game, tree, count, key, 0x08C40B10u);
 }
 
-GT_FUNCTION(0x08C40C90u, func_08C40C90, Word, (Game &game, u32 tree, u32 index, u32 key)) {
+GT_FUNCTION(0x08C40C90u, lookup_key_in_tree, Word, (Game &game, u32 tree, u32 index, u32 key)) {
     return lookup_in_tree(game, tree, index, key, 0x08C40C04u);
 }
 

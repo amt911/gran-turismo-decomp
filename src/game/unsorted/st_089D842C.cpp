@@ -56,7 +56,7 @@ using namespace structured;
 using namespace st_089D842C;
 
 // Stores the float in +0x88 when the byte at +0x8C is set, else in +0x84, then tail-calls the object's virtual +0x198.
-GT_FUNCTION(0x089D842Cu, func_089D842C, Word, (Game &game, Ptr<Object_089D83F4> object, float value)) {
+GT_FUNCTION(0x089D842Cu, mInterpolator_set_start_delay, Word, (Game &game, Ptr<Object_089D83F4> object, float value)) {
     const u32 offset = object->f8C == 0u ? 0x84u : 0x88u;
     put_float(game, object + offset, value);
     const Ptr<Object_089D842C_table> table = object->f0;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x089D842Cu, func_089D842C, Word, (Game &game, Ptr<Object_089D83F4> 
 }
 
 // Stores the float in +0x84 when the byte at +0x8C is set, else in +0x88, then tail-calls the object's virtual +0x198.
-GT_FUNCTION(0x089D844Cu, func_089D844C, Word, (Game &game, Ptr<Object_089D83F4> object, float value)) {
+GT_FUNCTION(0x089D844Cu, mInterpolator_set_end_delay, Word, (Game &game, Ptr<Object_089D83F4> object, float value)) {
     const u32 offset = object->f8C == 0u ? 0x88u : 0x84u;
     put_float(game, object + offset, value);
     const Ptr<Object_089D842C_table> table = object->f0;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x089D844Cu, func_089D844C, Word, (Game &game, Ptr<Object_089D83F4> 
 
 // A float of the object's current record. With the byte at +0x8C set, the record is picked by (virtual +0x1C8) - value - 1
 // and its float at +0xC is returned; otherwise virtual +0x1D0 gives the record and its float at +0x10 is returned.
-GT_FUNCTION(0x089DA4E0u, func_089DA4E0, Float, (Game &game, Ptr<Object_089D83F4> object, Ptr<Object_089DA370_1> value)) {
+GT_FUNCTION(0x089DA4E0u, mInterpolator_getEndDuration, Float, (Game &game, Ptr<Object_089D83F4> object, Ptr<Object_089DA370_1> value)) {
     GT_FRAME(0x10u);
     if (object->f8C != 0u) {
         const Ptr<Object_089D842C_table> table = object->f0;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x089DA994u, mImageShape_enlist_class, Word, (Game &game, u32 select
                 const u32 second = word(game, entry.pair + 4u);
                 put(game, copy, first);
                 put(game, copy + 4u, second);
-                result = func_08C0645C(game, entry.name, entry.text, copy);
+                result = init_and_push_free_node_3(game, entry.name, entry.text, copy);
                 offset -= 8u;
             }
             return result;
@@ -141,7 +141,7 @@ GT_FUNCTION(0x089DA994u, mImageShape_enlist_class, Word, (Game &game, u32 select
 // +0x140 and three default 16-byte records. Returns the flag word.
 GT_FUNCTION(0x089DE7D4u, mImageShape_construct, Void, (Game &game, Ptr<mImageShape> object)) {
     GT_FRAME(0x10u);
-    func_0896BDF8(game, pointer_cast<mWidget>(object));
+    mWidget_construct_2(game, pointer_cast<mWidget>(object));
     object->f0 = methods_08CBC738;
     object->f38 = methods_08CBC970;
     object->fE8 = g_08C8CC04;
@@ -151,7 +151,7 @@ GT_FUNCTION(0x089DE7D4u, mImageShape_construct, Void, (Game &game, Ptr<mImageSha
         entry->f8[0u] = 0u;
     }
     constexpr u32 kEmptyString = &g_08D74FDC;
-    object->f134 = kEmptyString;
+    object->image_path = kEmptyString;
     func_089E4BB8(game, object + 0x138u);
     func_089E4BB8(game, object + 0x13Cu);
 
@@ -178,14 +178,14 @@ GT_FUNCTION(0x089DE7D4u, mImageShape_construct, Void, (Game &game, Ptr<mImageSha
     third->f4 = 0u;
     third->f8 = 0u;
     object->f1B8 = 0u;
-    object->f1B0 = 0.0f;
+    object->shadow_dx = 0.0f;
     object->f1BC = 0u;
-    object->f1B4 = 0.0f;
+    object->shadow_dy = 0.0f;
 }
 
 // Texture-cell rectangle of a sprite sheet: clamps the column (+0x20A, count +0x208) and row (+0x20B, count +0x209), writes
 // the four corner coordinates from +0x1E8 and tail-calls 0x089E00E4.
-GT_FUNCTION(0x089E0188u, func_089E0188, Word, (Game &game, Ptr<mImageFace> object)) {
+GT_FUNCTION(0x089E0188u, update_cell_texture_coords, Word, (Game &game, Ptr<mImageFace> object)) {
     const u32 columns = object->f208;
     u32 column = object->f20A;
     const s32 last_column = signed_of(columns) - 1;
@@ -223,7 +223,7 @@ GT_FUNCTION(0x089E0188u, func_089E0188, Word, (Game &game, Ptr<mImageFace> objec
     object->f1F4 = top_again;
     object->f1FC = bottom;
 
-    return func_089E00E4(game, object);
+    return update_boxes_match_flag(game, object);
 }
 
 // Destructor: restores the vtables, destroys the six holders from +0x220 down to +0x20C, releases the strings at +0x1AC,
@@ -236,13 +236,13 @@ GT_FUNCTION(0x089E2548u, mImageFace_destroy, Word, (Game &game, Ptr<mImageFace> 
     release_string_574(game.rt, game.ctx, object + 0x1ACu, frame.at(2u));
     release_string_574(game.rt, game.ctx, object + 0x1A8u, frame.at(1u));
     release_string_574(game.rt, game.ctx, object + 0x1A4u, frame.at(0u));
-    return func_08A08B2C(game, pointer_cast<Object_089E1F4C>(object));
+    return mColorFace_destroy_2(game, pointer_cast<Object_089E1F4C>(object));
 }
 
 // Constructor over base 0x089FE2F8 (object, argument): vtable, both scales at +0x18 / +0x1C to 1.0, size halfwords to zero.
-GT_FUNCTION(0x089E4B34u, func_089E4B34, Word, (Game &game, Ptr<Object_089E4B34> object, u32 a1)) {
+GT_FUNCTION(0x089E4B34u, Class_08CCF8B0_construct_2, Word, (Game &game, Ptr<Object_089E4B34> object, u32 a1)) {
     GT_FRAME(0x10u);
-    func_089FE2F8(game, object, a1);
+    Class_08CCFD98_construct(game, object, a1);
     constexpr u32 kVtable = methods_08CCF8B0;
     object->f1C = 1.0f;
     object->f0 = kVtable;
@@ -253,10 +253,10 @@ GT_FUNCTION(0x089E4B34u, func_089E4B34, Word, (Game &game, Ptr<Object_089E4B34> 
 }
 
 // The float 0x0896A35C(object, 0, 0, 0, &out) produces, minus the sum of the signed halves at +0x124 and +0x126.
-GT_FUNCTION(0x089E4E3Cu, func_089E4E3C, Float, (Game &game, Ptr<Object_089E4E3C> object)) {
+GT_FUNCTION(0x089E4E3Cu, get_height_minus_margins, Float, (Game &game, Ptr<Object_089E4E3C> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, &local_0);
+    get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, 0u, &local_0);
     const s32 sum = object->f124 + object->f126;
     return local_0 - static_cast<float>(sum);
 }

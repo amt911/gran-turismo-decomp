@@ -56,12 +56,12 @@ void vector_assign(Game &game, u32 self, u32 other, u32 shift, Copy copy, Destro
 } // namespace
 
 // Copy assignment of a vector of 2-byte elements: `self` takes the contents of `other`.
-GT_FUNCTION(0x08B8AD88u, func_08B8AD88, Void, (Game &game, Ptr<Object_088219F8> self, Ptr<Object_088219F8> other)) {
-    vector_assign(game, self, other, 1u, with_words<func_08B8A654>, func_08B8A644, func_08B8A7C0);
+GT_FUNCTION(0x08B8AD88u, assign_halfword_vector, Void, (Game &game, Ptr<Object_088219F8> self, Ptr<Object_088219F8> other)) {
+    vector_assign(game, self, other, 1u, with_words<copy_halfwords>, func_08B8A644, func_08B8A7C0);
 }
 
 // Copy assignment of a vector of 4-byte elements: `self` takes the contents of `other`.
-GT_FUNCTION(0x08BFBB38u, func_08BFBB38, Void, (Game &game, Ptr<Object_088219F8> self, Ptr<Object_089AFA10_2> other)) {
+GT_FUNCTION(0x08BFBB38u, assign_word_vector, Void, (Game &game, Ptr<Object_088219F8> self, Ptr<Object_089AFA10_2> other)) {
     vector_assign(game, self, other, 2u, with_words<func_08BF8DE8>, func_08BF8B48, func_08BF91D8);
 }
 

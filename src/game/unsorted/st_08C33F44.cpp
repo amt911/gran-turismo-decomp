@@ -36,13 +36,13 @@ using namespace st_08C33F44;
 
 // Asks the object in *source (argument 2) for a temporary string (virtual +0xC), hands it to 0x08C33F1C with the
 // target (argument 1) and drops the string's reference.
-GT_FUNCTION(0x08C33F44u, func_08C33F44, Void, (Game &game, Ptr<Object_08C33268>, Ptr<Object_08AA9BEC> target, Ptr<Object_08C33F44_2> source)) {
+GT_FUNCTION(0x08C33F44u, Class_08CD5548_write_object_string, Void, (Game &game, Ptr<Object_08C33268>, Ptr<Object_08AA9BEC> target, Ptr<Object_08C33F44_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, text, 4u);
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {address_of(text), object});
-    func_08C33F1C(game, target, &text);
+    write_key_stamp_2(game, target, &text);
 
     const u32 characters = text;
     const u32 header = characters - 0xCu;
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08C33F44u, func_08C33F44, Void, (Game &game, Ptr<Object_08C33268>,
 
 // Gets a holder from the object in *source (argument 2, virtual +0xF0), passes a copy of it to 0x08C34248 with the
 // target (argument 1) and destroys both holders.
-GT_FUNCTION(0x08C34520u, func_08C34520, Word, (Game &game, Ptr<Object_08C32FCC>, Ptr<Object_08AA8F38> target, Ptr<Object_08C34520_2> source)) {
+GT_FUNCTION(0x08C34520u, Class_08CD55A8_write_held_value, Word, (Game &game, Ptr<Object_08C32FCC>, Ptr<Object_08AA8F38> target, Ptr<Object_08C34520_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, copy, 0u);
     GT_LOCAL(u32, holder, 4u);
@@ -63,13 +63,13 @@ GT_FUNCTION(0x08C34520u, func_08C34520, Word, (Game &game, Ptr<Object_08C32FCC>,
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xF0u, {address_of(holder), object});
     Holder_copy_3(game, address_of(copy), &holder);
-    func_08C34248(game, target, &copy);
+    dispatch_to_type_handler_2(game, target, &copy);
     gt_core_holder_destroy(game, &copy);
     return gt_core_holder_destroy(game, &holder);
 }
 
 // Destroys the holder at +4 of every 12-byte element in [first, end).
-GT_FUNCTION(0x08C35198u, func_08C35198, Void, (Game &game, Ptr<Object_08C35198> first, Ptr<Object_08C35198_1> end, u32)) {
+GT_FUNCTION(0x08C35198u, destroy_element_holders_2, Void, (Game &game, Ptr<Object_08C35198> first, Ptr<Object_08C35198_1> end, u32)) {
     GT_FRAME(0x10u);
     for (u32 element = first; element != end; element += 0xCu) {
         gt_core_holder_destroy(game, element + 4u);
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C35198u, func_08C35198, Void, (Game &game, Ptr<Object_08C35198> 
 
 // Builds a 0x24-byte object (vtable 0x08CD5A40) holding the two word pairs at arguments 2 and 3, and stores a
 // shared pointer to it into self (argument 0). Argument 1 goes to the constructor of the temporary.
-GT_FUNCTION(0x08C38B2Cu, func_08C38B2C, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, Ptr<Object_08C38B2C_2> first_pair, Ptr<Object_08C38B2C_3> second_pair)) {
+GT_FUNCTION(0x08C38B2Cu, set_two_pair_object, Void, (Game &game, Ptr<Object_08808D54> self, u32 name, Ptr<Object_08C38B2C_2> first_pair, Ptr<Object_08C38B2C_3> second_pair)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08A69B3C, text, 8u);
     GT_LOCAL(Object_08A7C5C8_1, pointer, 4u);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08C38B2Cu, func_08C38B2C, Void, (Game &game, Ptr<Object_08808D54> 
     const u32 second_high = second_pair->f4;
     Symbol_from_text(game, &text, name);
     const Ptr<Object_08C37DC4> object = allocate_memory(game, 0x24u, 4u);
-    func_08A80214(game, address_of(object->f0), address_of(text));
+    Class_08CD4120_construct(game, address_of(object->f0), address_of(text));
     object->f0 = methods_08CD5A40;
     object->f18 = first_high;
     object->f14 = first_low;
@@ -98,16 +98,16 @@ GT_FUNCTION(0x08C38B2Cu, func_08C38B2C, Void, (Game &game, Ptr<Object_08808D54> 
     Symbol_release(game, &text.f0);
     raw = object;
     func_08A5D414(game, &pointer.f0, address_of(raw));
-    func_08A7C5C8(game, self, &pointer);
+    call_method_with_resolved_value(game, self, &pointer);
     gt_core_holder_destroy(game, &pointer.f0);
 }
 
 // Constructor: runs 0x08B0DF38 on the object and 0x08B0C304 on its member at +0xF8, then fills in their fields.
-GT_FUNCTION(0x08C3C6D4u, func_08C3C6D4, Word, (Game &game, Ptr<Object_08AC0248_1> self)) {
+GT_FUNCTION(0x08C3C6D4u, Class_08CD64B8_construct, Word, (Game &game, Ptr<Object_08AC0248_1> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08C3C65C> member = address_of(self->fF8);
-    func_08B0DF38(game, pointer_cast<Object_08B0DF38>(self));
-    func_08B0C304(game, pointer_cast<Object_08B0C23C>(member));
+    reset_request(game, pointer_cast<Object_08B0DF38>(self));
+    Class_08CD7B68_construct(game, pointer_cast<Object_08B0C23C>(member));
     member->f18 = 0x08AC0290u;
     member->f1C = 0u;
     put(game, self + 0x54u, member);
@@ -119,9 +119,9 @@ GT_FUNCTION(0x08C3C6D4u, func_08C3C6D4, Word, (Game &game, Ptr<Object_08AC0248_1
 }
 
 // Constructor of (object, argument 1, size): the base 0x08B24954 with 0x2000, then the vtable 0x08CD6790.
-GT_FUNCTION(0x08C3CCE0u, func_08C3CCE0, Void, (Game &game, Ptr<u32> object, u32 source, u32 size)) {
+GT_FUNCTION(0x08C3CCE0u, Class_08CD6790_construct, Void, (Game &game, Ptr<u32> object, u32 source, u32 size)) {
     GT_FRAME(0x10u);
-    func_08B24954(game, pointer_cast<Object_08B24954>(object), source, 0x2000u, size);
+    Class_08CD9620_construct_3(game, pointer_cast<Object_08B24954>(object), source, 0x2000u, size);
     *object = methods_08CD6790;
 }
 
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08C3D074u, func_08C3D074, Void, (Game &game, Ptr<u32> destination,
 }
 
 // Fills the words in [first, end) with the word at argument 2; returns end, and leaves v0 alone for an empty range.
-GT_FUNCTION(0x08C3D0A4u, func_08C3D0A4, Void, (Game &game, Ptr<u32> first, Ptr<Object_08C3D0A4_1> end, Ptr<Object_08C3D0A4_2> object)) {
+GT_FUNCTION(0x08C3D0A4u, fill_word_range_3, Void, (Game &game, Ptr<u32> first, Ptr<Object_08C3D0A4_1> end, Ptr<Object_08C3D0A4_2> object)) {
     const u32 value = object->f0;
     if (first == end) return;
     for (Ptr<u32> cursor = first; cursor != end; ++cursor) *cursor = value;

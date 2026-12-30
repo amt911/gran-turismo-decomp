@@ -54,7 +54,7 @@ void convert_entries(Game &game, u32 range, u32 holder_ref, u32 high_ref, u32 lo
 
 } // namespace
 
-GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, Ptr<Object_08838380> result_ref, Ptr<Object_08838380_1> object, u32 query)) {
+GT_FUNCTION(0x08838380u, build_controller_config_map, Void, (Game &game, Ptr<Object_08838380> result_ref, Ptr<Object_08838380_1> object, u32 query)) {
     constexpr u32 kFirstConstant = text_08C9BB38;
     constexpr u32 kSecondConstant = text_08C9BB40;
     GT_FRAME(0x90u);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08838380u, func_08838380, Void, (Game &game, Ptr<Object_08838380> 
                 }
                 convert_entries(game, item + 0x10u, address_of(second_holder), frame.at(0x18u), frame.at(0x14u));
                 gt_core_holder_destroy(game, &second_holder);
-                const u32 name = func_088374A8(game, value);
+                const u32 name = get_object_by_selector(game, value);
                 holder = element_holder;
                 slot = holder_slot(game, holder);
                 String_from_text(game, &local_C, name, frame.at(3u));

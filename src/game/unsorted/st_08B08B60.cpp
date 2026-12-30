@@ -31,7 +31,7 @@ using namespace st_08B08B60;
 
 // (record, callback): with a callback, calls it with each byte-swapped word at the start of the 0x10-byte entries from
 // record+0x24; the count is the byte-swapped word at record+0xC. v0 is the raw count word unless a callback changes it.
-GT_FUNCTION(0x08B0B7DCu, func_08B0B7DC, Void, (Game &game, Ptr<Object_08B0B7DC> self, u32 callback)) {
+GT_FUNCTION(0x08B0B7DCu, for_each_entry_word_2, Void, (Game &game, Ptr<Object_08B0B7DC> self, u32 callback)) {
     GT_FRAME(0x20u);
     if (callback == 0u) return;
     const u32 raw = self->fC;

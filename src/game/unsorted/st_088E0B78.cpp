@@ -14,7 +14,7 @@ using namespace structured;
 
 // self = object, value = a1, a2 passed on: when +0x5D0 or +0x5D4 is zero, locks and unlocks +0x5E8 and re-reads +0x5D4;
 // then tail-calls 0x088F9C80(word at +0x5D4, value, a2).
-GT_FUNCTION(0x088E0BE4u, func_088E0BE4, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 value)) {
+GT_FUNCTION(0x088E0BE4u, find_value_after_sync, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 value)) {
     const Ptr<Object_08ACD7F4_1> member = address_of(self->f5E8);
     Ptr<Object_088DAF78_1> target = self->f5D4;
     GT_FRAME(0x10u);

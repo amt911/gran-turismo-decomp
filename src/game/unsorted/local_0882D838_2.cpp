@@ -46,11 +46,11 @@ GT_FUNCTION(0x0882D838u, mOrganizer_construct, Void, (Game &game, Ptr<mOrganizer
     VisibleRegisters visible(game);
     visible.set(2u, self);
     visible.set(1u, 0x08CF0000u);
-    func_08A2A154(game, pointer_cast<mGameObjectManager>(self));
+    mGameObjectManager_construct_2(game, pointer_cast<mGameObjectManager>(self));
     self->f0 = methods_08CBBBC0;
     const Ptr<Object_08860050> member = operator_new(game, 0x10u);
     visible.set(0u, member);
-    func_08865D1C(game, member);
+    create_object_with_static_3(game, member);
     func_08A21F8C(game, address_of(member->f8), kEmptyName);
     func_08835AA8(game, member + 0xCu, kEmptyName);
     self->f18.f0 = member;
@@ -82,19 +82,19 @@ GT_FUNCTION(0x088A61A4u, CarParameter_begin_info, Void, (Game &game, Ptr<Object_
     const s32 selected = base->f8;
     const Ptr<Object_0893C2C0> block = base->f4C8;  // read again: the clear may have reached the holder
     visible.set(0u, block);
-    func_0892E51C(game, address_of(base->f38[selected]), pointer_cast<Object_088A6068_1>(block));
+    build_parameters_from_spec(game, address_of(base->f38[selected]), pointer_cast<Object_088A6068_1>(block));
     const Ptr<CarRecord> middle = address_of(block->f690);
     visible.set(2u, middle);
-    func_08944100(game, middle, block, holder->f0 + 0xCu, 0xFFFFFFFFu);
+    build_physics_with_engine_data(game, middle, block, holder->f0 + 0xCu, 0xFFFFFFFFu);
     const Ptr<Object_08948D04_1> last = address_of(block->f1B30);
     visible.set(1u, last);
-    func_08951304(game, block, address_of(block->f1C30), last, holder->f0 + 0xCu);
-    block->f1CAC = func_08948D04(game, middle, last);
+    build_power_and_gear_info(game, block, address_of(block->f1C30), last, holder->f0 + 0xCu);
+    block->f1CAC = compute_performance_score(game, middle, last);
 }
 
 // Behind a virtual guard (slot 0x10C) and a non-null object at self+0x24: builds a scratch word vector holding self+0x1C followed by the
 // elements of the container at self+0x28, hands it to slot 0xCC of that object, then frees it. Always returns 1.
-GT_FUNCTION(0x0899CB44u, func_0899CB44, Word, (Game &game, Ptr<mScriptEvent> self)) {
+GT_FUNCTION(0x0899CB44u, mScriptEvent_invoke_event_callback, Word, (Game &game, Ptr<mScriptEvent> self)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x0899CB44u, func_0899CB44, Word, (Game &game, Ptr<mScriptEvent> sel
     put(game, frame.at(0x14u), block);
     put(game, frame.at(0x18u), block);
     Holder_make_empty(game, address_of(local_4));
-    func_08B85AF4(game, block, count, &local_4);
+    fill_with_holder_copies(game, block, count, &local_4);
     gt_core_holder_destroy(game, &local_4);
 
     const u32 begin = word(game, frame.at(0x14u));
@@ -166,7 +166,7 @@ GT_FUNCTION(0x0899CB44u, func_0899CB44, Word, (Game &game, Ptr<mScriptEvent> sel
 
 // Initialises the session object `self` from a parameter block: its three strings, two words and a 16-byte constant, then runs it
 // until it is no longer busy. `slot` receives 0 or the word at self+0x84; `flag` demands the value 0x7530 or mode 1. Returns 0, a status or 14.
-GT_FUNCTION(0x08A1CECCu, func_08A1CECC, Word, (Game &game, Ptr<Object_08A1CB1C> self, u32 first, Ptr<Object_08A1CECC_2> block, Ptr<Object_08A1CECC_3> third, u32 slot, u32 flag)) {
+GT_FUNCTION(0x08A1CECCu, run_session_request, Word, (Game &game, Ptr<Object_08A1CB1C> self, u32 first, Ptr<Object_08A1CECC_2> block, Ptr<Object_08A1CECC_3> third, u32 slot, u32 flag)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A1CECCu, func_08A1CECC, Word, (Game &game, Ptr<Object_08A1CB1C> 
     visible.set(6u, extra_b);
     visible.set(7u, self);
     visible.set(8u, inner);
-    func_08A1CDBC(game, inner);
+    fill_info_block(game, inner);
     inner->f30 = first;
     libc_strncpy(game, address_of(self->f8.f3C), text_a, 0xDu);
     libc_strncpy(game, address_of(self->f8.f4C), text_b, 0x14u);
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08A1CECCu, func_08A1CECC, Word, (Game &game, Ptr<Object_08A1CB1C> 
     func_08ACB5B4(game, self, inner);
     while (func_08ACB1BC(game, self) != 0u) {
     }
-    const u32 status = func_08A1CB1C(game, self);
+    const u32 status = get_status_code(game, self);
     if (status != 0u) {
         put(game, local_0, 0u);
         return status;

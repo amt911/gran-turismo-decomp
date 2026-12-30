@@ -47,7 +47,7 @@ using namespace st_08B6518C;
 // vtable 0x08CDC170 at +0, the t0 boolean (0/1) at +4, the flag byte at +0xC (only when the pointer is non-null), +0x10 and
 // +0x14 zero, +0x18 = the pointer (or 0x08B64CC0() when it is null) and the two 0x100-byte buffers at +0x1D and +0x11D zeroed
 // with guest::memset, with the bytes at +0x1C and +0x21D cleared. Returns the last memset's answer (v0).
-GT_FUNCTION(0x08B6518Cu, func_08B6518C, Word, (Game &game, Ptr<Object_08B64CD0> self, u32 inherited, u32 pointer, u32 flag_byte, u32 enable_flag)) {
+GT_FUNCTION(0x08B6518Cu, Ctype_construct_3, Word, (Game &game, Ptr<Object_08B64CD0> self, u32 inherited, u32 pointer, u32 flag_byte, u32 enable_flag)) {
     const bool flagged = (flag_byte & 0xFFu) != 0u;
     const bool word_at_four = enable_flag != 0u;
     GT_FRAME(0x10u);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B6518Cu, func_08B6518C, Word, (Game &game, Ptr<Object_08B64CD0> 
 // x == 1 tail-calls atanf (0x08B65F0C); a zero y or x answers +-0 / pi / +-pi/2. Otherwise z = atanf(fabsf(y / x)) (0x08B663A4
 // then 0x08B65F0C), +-pi/2 when |y|/|x| > 2^60 and 0 when a negative x has |y/x| < 2^-60, and the sign pair m picks the
 // quadrant: z, -z, pi - (z - pi_lo) or (z - pi_lo) - pi.
-GT_FUNCTION(0x08B6A844u, func_08B6A844, Float, (Game &game, float y, float x)) {
+GT_FUNCTION(0x08B6A844u, compute_arctangent2_2, Float, (Game &game, float y, float x)) {
     float result = 0.0f;
     constexpr u32 kPi = &g_08CB6358;
     constexpr u32 kNegativePi = &g_08CB635C;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08B6A844u, func_08B6A844, Float, (Game &game, float y, float x)) {
     }
     if (x_bits == 0x3F800000u) {
         frame.close();
-        return func_08B65F0C(game, y);
+        return compute_arctangent_2(game, y);
     }
     const u32 m = (y_bits >> 31) | ((static_cast<u32>(signed_of(x_bits) >> 30)) & 2u);
     if (ay == 0u) {
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08B6A844u, func_08B6A844, Float, (Game &game, float y, float x)) {
         const float ratio = y / x;
           // div.s sits in the delay slot of the fabsf call
         const float absolute = func_08B663A4(game, ratio);
-        z = func_08B65F0C(game, absolute);  // mov.s f12, f0 sits in the atanf call's delay slot
+        z = compute_arctangent_2(game, absolute);  // mov.s f12, f0 sits in the atanf call's delay slot
     }
     switch (m) {
     case 0u: result = z; break;

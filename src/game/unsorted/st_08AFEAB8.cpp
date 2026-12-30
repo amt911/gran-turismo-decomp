@@ -53,7 +53,7 @@ using namespace st_08AFEAB8;
 // One update step of the object (a0 = self, a1 = input transform, a2 = state): copies the three floats at
 // self->[0xD8]+0x24, runs 0x08BAE278 on them, feeds the pair through 0x08C45F6C and 0x08BAC284 into a 3-word result via
 // 0x08BAE2FC, stores it at self+0x20..+0x28, and finishes with 0x08AFEA94(self, a2).
-GT_FUNCTION(0x08AFEAB8u, func_08AFEAB8, Void, (Game &game, Ptr<Object_08AFD67C> self, u32 input, Ptr<Object_08AFEA94_1> state)) {
+GT_FUNCTION(0x08AFEAB8u, update_position, Void, (Game &game, Ptr<Object_08AFD67C> self, u32 input, Ptr<Object_08AFEA94_1> state)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32[4], local_0, 0u);
     GT_LOCAL(u32[3], local_10, 0x10u);
@@ -77,21 +77,21 @@ GT_FUNCTION(0x08AFEAB8u, func_08AFEAB8, Void, (Game &game, Ptr<Object_08AFD67C> 
     local_0[3] = result_high;
     const Ptr<Vector4> pair_low = result_high->f0;
     const Ptr<Vector3> pair_high = result_high->f4;
-    func_08BAC284(game, frame.at(0x28u), pair_low, pair_high);
-    func_08BAE2FC(game, frame.at(0x1Cu), local_0[2], frame.at(0x28u));
+    rotate_vector_by_quaternion(game, frame.at(0x28u), pair_low, pair_high);
+    add_vector3_2(game, frame.at(0x1Cu), local_0[2], frame.at(0x28u));
     const u32 x = word(game, frame.at(0x1Cu));
     const u32 y = word(game, frame.at(0x20u));
     const u32 z = word(game, frame.at(0x24u));
     bits(self->f20.f0) = x;
     bits(self->f20.f4) = y;
     bits(self->f20.f8) = z;
-    func_08AFEA94(game, self, state);
+    copy_four_words_and_update(game, self, state);
 }
 
 // Initialises the vehicle state (self = a0): stores the quad (a3) at self+0..0xC, pair (a2) at self+0x20, triple (t0) or
 // zeros at self+0x38, zeroes +0x80..+0x94, fills flags and counters (+0xE2, +0xE0, +0xD0..+0xEC) from record (a1) and the
 // flags (t2, t3) and caller stack bytes, then runs the setup calls and ends with 0x08AFFCF4(self).
-GT_FUNCTION(0x08B0029Cu, func_08B0029C, Void,
+GT_FUNCTION(0x08B0029Cu, initialize_state, Void,
             (Game &game, Ptr<Object_08AFD524> self, Ptr<Object_088A82F8_2> record, Ptr<Vector3> pair, Ptr<Vector4> quad, Ptr<Vector3> triple, Ptr<Vector3> triple_b, u32 flag_a_word, u32 flag_b_word)) {
     const u32 flag_a = flag_a_word & 0xFFu;
     const u32 flag_b = flag_b_word & 0xFFu;
@@ -142,8 +142,8 @@ GT_FUNCTION(0x08B0029Cu, func_08B0029C, Void,
     put(game, frame.at(4u), static_cast<u32>(forwarded >> 32));
     put(game, frame.at(0x30u), static_cast<u32>(forwarded));
     put(game, frame.at(0x34u), static_cast<u32>(forwarded >> 32));
-    func_08BAC284(game, frame.at(0x20u), static_cast<u32>(forwarded), static_cast<u32>(forwarded >> 32));
-    func_08C46508(game, address_of(self->f20), frame.at(0x20u));
+    rotate_vector_by_quaternion(game, frame.at(0x20u), static_cast<u32>(forwarded), static_cast<u32>(forwarded >> 32));
+    add_to_vector3(game, address_of(self->f20), frame.at(0x20u));
     self->fE6 = 0x7FFFu;
     func_08AFEA88(game, pointer_cast<Object_08AFD67C>(self));
     if (triple_b != 0u) {
@@ -158,9 +158,9 @@ GT_FUNCTION(0x08B0029Cu, func_08B0029C, Void,
         put(game, frame.at(0xCu), 0u);
         put(game, frame.at(0x10u), 0u);
     }
-    func_08AFEB98(game, self, frame.at(8u));
-    func_08B055EC(game, address_of(self->fB0));
-    func_08AFFCF4(game, pointer_cast<Object_08AFD67C>(self));
+    set_angular_velocity(game, self, frame.at(8u));
+    reset_to_unit_y(game, address_of(self->fB0));
+    update_bounding_box(game, pointer_cast<Object_08AFD67C>(self));
 }
 
 } // namespace gt::game

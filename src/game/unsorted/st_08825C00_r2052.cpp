@@ -41,7 +41,7 @@ using namespace structured;
 using namespace st_08825C00_r2052;
 
 // Rotates the object at self+0xC by three angles in degrees (f13, then f14, then f12) and puts back its four floats at +0x30.
-GT_FUNCTION(0x0887051Cu, func_0887051C, Void, (Game &game, Ptr<Object_0887051C> self, float angle_12, float angle_13, float angle_14)) {
+GT_FUNCTION(0x0887051Cu, set_rotation_from_angles, Void, (Game &game, Ptr<Object_0887051C> self, float angle_12, float angle_13, float angle_14)) {
     const float radians_per_degree = float_of(0x3C8EFA35u);
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
@@ -57,9 +57,9 @@ GT_FUNCTION(0x0887051Cu, func_0887051C, Void, (Game &game, Ptr<Object_0887051C> 
     local_4 = y;
     local_8 = z;
     local_C = w;
-    func_08B4F174(game, object, angle_13 * radians_per_degree);
-    func_08B4F47C(game, self->fC, angle_14 * radians_per_degree);
-    func_08B4F2E4(game, self->fC, angle_12 * radians_per_degree);
+    build_rotation_y(game, object, angle_13 * radians_per_degree);
+    rotate_about_z(game, self->fC, angle_14 * radians_per_degree);
+    rotate_about_x(game, self->fC, angle_12 * radians_per_degree);
     const Ptr<Object_0886CBE8_1> target = self->fC;
     bits(target->f30.f0[0u]) = local_0;
     bits(target->f30.f0[1u]) = local_4;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x0887051Cu, func_0887051C, Void, (Game &game, Ptr<Object_0887051C> 
 
 // Feeds the holder's (a1) stream to self (a0) while 0x0886BAEC says 0: runs 0x08875AD8 on the cursor and skips that
 // string; at the end releases the owner's current slot item and drops self's counter at +0x82C (v0 = counter - 1).
-GT_FUNCTION(0x08875DB0u, func_08875DB0, Void, (Game &game, Ptr<Object_08875974> self, Ptr<Object_08875DB0_1> holder)) {
+GT_FUNCTION(0x08875DB0u, run_script_stream, Void, (Game &game, Ptr<Object_08875974> self, Ptr<Object_08875DB0_1> holder)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     func_0886B30C(game, self->f0, holder->f0->f30);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08875DB0u, func_08875DB0, Void, (Game &game, Ptr<Object_08875974> 
         if (func_0886BAEC(game, pointer_cast<Object_0886B120>(self->f0)) != 0u) return;
         const Ptr<Object_088758C0> owner = holder->f0;
         if (owner->f28 != owner->f2C) {
-            func_08875AD8(game, self, owner->f28);
+            run_script_commands(game, self, owner->f28);
             // Skips the rest of the current string and the zero bytes after it, never past the end.
             Ptr<Object_088758C0> stream = holder->f0;
             Ptr<Object_088758C0_start> cursor = stream->f28;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08875DB0u, func_08875DB0, Void, (Game &game, Ptr<Object_08875974> 
         put(game, slot + 4u, 0u);
         put(game, slot + 8u, 0u);
         release_block(game, item);
-        func_0886BB1C(game, self->f0);
+        decrement_second_count(game, self->f0);
         const s32 pending = signed_of(self->f82C.f0);
         if (pending > 0) self->f82C.f0 = static_cast<u32>(pending - 1);
         return;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08875DB0u, func_08875DB0, Void, (Game &game, Ptr<Object_08875974> 
 
 // Script command (the object, its word +0 the target; the script arguments; two bytes): reads five values
 // from the arguments and, when there are any, makes a 0x7C-byte object from them and attaches it to the target.
-GT_FUNCTION(0x08876188u, func_08876188, Void, (Game &game, Ptr<Object_08875418> object, u32 arguments, u32 flag_argument, u32 mode_argument)) {
+GT_FUNCTION(0x08876188u, create_child_from_arguments, Void, (Game &game, Ptr<Object_08875418> object, u32 arguments, u32 flag_argument, u32 mode_argument)) {
     const u32 flag = flag_argument & 0xFFu;
     const u32 mode = mode_argument & 0xFFu;
     GT_FRAME(0x60u);
@@ -120,17 +120,17 @@ GT_FUNCTION(0x08876188u, func_08876188, Void, (Game &game, Ptr<Object_08875418> 
     const u32 first = Tokenizer_next_word(game, values);
     const Ptr<u8> second = Tokenizer_next_word(game, values);
     const Ptr<u8> third = Tokenizer_next_word(game, values);
-    const u32 third_item = func_088755B4(game, object, third);
+    const u32 third_item = parse_text_or_one(game, object, third);
     const Ptr<u8> fourth = Tokenizer_next_word(game, values);
-    const u32 fourth_item = func_08875584(game, object, fourth);
+    const u32 fourth_item = parse_text_or_zero(game, object, fourth);
     const Ptr<u8> fifth = Tokenizer_next_word(game, values);
     if (s32_at(game, frame.at(0xCu)) > 0) {
         const u32 target = object->f0;
         const Ptr<Object_08875418_1> made = static_cast<u32>(operator_new(game, 0x7Cu));
         func_0887F4FC(game, made, second, target);
-        func_08875418(game, object, made, third_item, fourth_item, fifth);
-        func_0887EE40(game, made, first, flag, word(game, frame.at(0x20u)));
-        func_0886ADEC(game, pointer_cast<Object_0886ADEC>(made), 1u);
+        configure_child_from_options(game, object, made, third_item, fourth_item, fifth);
+        start_item_if_targeted(game, made, first, flag, word(game, frame.at(0x20u)));
+        apply_member_parts(game, pointer_cast<Object_0886ADEC>(made), 1u);
         func_0886B2E8(game, object->f0, made);
     }
     const u32 characters = word(game, values);

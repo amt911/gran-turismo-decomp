@@ -12,16 +12,16 @@ namespace gt::game {
 using namespace structured;
 
 // Asks the object at +0xC (a1 = 0), or answers 0.0 without one.
-GT_FUNCTION(0x088A8EE4u, func_088A8EE4, Float, (Game &game, Ptr<Object_08899D84> self)) {
+GT_FUNCTION(0x088A8EE4u, Class_08CC2CB8_get_car_input_value, Float, (Game &game, Ptr<Object_08899D84> self)) {
     const Ptr<Car> object = self->fC;
     if (object == 0u) {
         return 0.0f;
     }
-    return func_089558C8(game, object, 0u);
+    return get_input_value(game, object, 0u);
 }
 
 // Forwards to the object at +0xC when there is one; otherwise answers 1.
-GT_FUNCTION(0x088A9180u, func_088A9180, Word, (Game &game, Ptr<Object_08899D84> self)) {
+GT_FUNCTION(0x088A9180u, Class_08CC2CB8_query_car_or_true, Word, (Game &game, Ptr<Object_08899D84> self)) {
     const Ptr<Car> object = self->fC;
     if (object == 0u) {
         return 1u;
@@ -30,12 +30,12 @@ GT_FUNCTION(0x088A9180u, func_088A9180, Word, (Game &game, Ptr<Object_08899D84> 
 }
 
 // Forwards to the object at +0xC when there is one; otherwise answers 1.
-GT_FUNCTION(0x088A91D4u, func_088A91D4, Word, (Game &game, Ptr<Object_08899D84> self)) {
+GT_FUNCTION(0x088A91D4u, Class_08CC2CB8_get_state_or_hidden, Word, (Game &game, Ptr<Object_08899D84> self)) {
     const Ptr<Car> object = self->fC;
     if (object == 0u) {
         return 1u;
     }
-    return func_08955540(game, object);
+    return get_state_or_hidden(game, object);
 }
 
 } // namespace gt::game

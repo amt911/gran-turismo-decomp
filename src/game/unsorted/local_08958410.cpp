@@ -27,7 +27,7 @@ float mul_first(float first, float second) { return std::isnan(first) ? first + 
 
 // Picks a float by the kind byte of the record for self's index: 2 ramps by a value of the object at self+8, 3 is the record's
 // +0xC unless a flag is set, 4 hands over to 0x08954F18 with half of `amount`; any other kind gives 0.
-GT_FUNCTION(0x08958410u, func_08958410, Float, (Game &game, Ptr<Car> self, u32 amount)) {
+GT_FUNCTION(0x08958410u, get_value_by_record_kind, Float, (Game &game, Ptr<Car> self, u32 amount)) {
     GT_FRAME(0x10u);
     const u32 index = self->record->f140E;
     const Ptr<Object_08958410_record> record = index * 24u + &g_08CF3440;
@@ -46,18 +46,18 @@ GT_FUNCTION(0x08958410u, func_08958410, Float, (Game &game, Ptr<Car> self, u32 a
         return func_08954F18(game, self, static_cast<u32>(static_cast<s32>(amount) >> 1));
     }
     if (kind != 3u) return 0.0f;
-    const Ptr<Object_08958410_result> result = func_08955300(game, self, amount);
+    const Ptr<Object_08958410_result> result = get_indexed_state_member(game, self, amount);
     const u32 flag = u8_at(game, result->fE9 + table_08CDE0E8);
     return flag != 0u ? 0.0f : float(record->fC);
 }
 
 // Has 0x08B2A0EC turn (hue, saturation, value) into three floats and packs them, x 255 and truncated, as bytes with 0xFF on top.
-GT_FUNCTION(0x08B2A230u, func_08B2A230, Word, (Game &game, float hue, float saturation, float value)) {
+GT_FUNCTION(0x08B2A230u, convert_hsv_to_packed_color, Word, (Game &game, float hue, float saturation, float value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
-    func_08B2A0EC(game, &local_0, &local_4, &local_8, hue, saturation, value);
+    convert_hsv_to_rgb_2(game, &local_0, &local_4, &local_8, hue, saturation, value);
     const u32 first = truncated_word(psp_mul(local_0, 255.0f));
     const u32 second = truncated_word(psp_mul(local_4, 255.0f));
     const u32 third = truncated_word(psp_mul(local_8, 255.0f));
@@ -65,9 +65,9 @@ GT_FUNCTION(0x08B2A230u, func_08B2A230, Word, (Game &game, float hue, float satu
 }
 
 // 0x08B4E734(out, matrix) first; then adds the transposed 3x4 matrix times the vector at vector+0x30 to the four floats at out+0x30.
-GT_FUNCTION(0x08B4E780u, func_08B4E780, Void, (Game &game, Ptr<Object_08B4E780> out, Ptr<Object_08B4E780_1> matrix, Ptr<Object_08B4E780_2> vector)) {
+GT_FUNCTION(0x08B4E780u, copy_and_translate_matrix, Void, (Game &game, Ptr<Object_08B4E780> out, Ptr<Object_08B4E780_1> matrix, Ptr<Object_08B4E780_2> vector)) {
     GT_FRAME(0x10u);
-    func_08B4E734(game, out, matrix);
+    copy_matrix4_vfpu(game, out, matrix);
     const float m0 = matrix->f0, m1 = matrix->f4, m2 = matrix->f8;
     const float m3 = matrix->fC, m4 = matrix->f10, m5 = matrix->f14;
     const float m6 = matrix->f18, m7 = matrix->f1C, m8 = matrix->f20;

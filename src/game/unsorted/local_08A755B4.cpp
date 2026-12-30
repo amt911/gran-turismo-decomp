@@ -29,15 +29,15 @@ void own_release_block(Game &game, u32 block, u32 scratch) {
 } // namespace
 
 // Builds `out` from `source`, a text made from `arg` and `last`: three temporary texts in the frame, released from the last to the first.
-GT_FUNCTION(0x08A755B4u, func_08A755B4, Word, (Game &game, Ptr<Object_08A7531C> out, Ptr<Object_08A755B4_1> source, Ptr<Object_08808D54> arg, Ptr<u32> last)) {
+GT_FUNCTION(0x08A755B4u, Class_08CD3AE8_construct, Word, (Game &game, Ptr<Object_08A7531C> out, Ptr<Object_08A755B4_1> source, Ptr<Object_08808D54> arg, Ptr<u32> last)) {
     GT_FRAME(0x30u);
     const u32 sp = frame.at(0u);
     const Ptr<u32> first_text = sp + 4u;
     const Ptr<u32> second_text = sp + 8u;
     const Ptr<Object_08A755B4_t3> third_text = sp + 0xCu;
-    func_08A98220(game, address_of(out->f0), source);
+    Class_08CD4730_construct(game, address_of(out->f0), source);
     out->f0 = methods_08CD3AE8;
-    func_08A7F8E8(game, first_text, arg, 0u, text_08CB0D94);
+    build_qualified_path(game, first_text, arg, 0u, text_08CB0D94);
     String_copy(game, pointer_cast<Object_08B88F44>(second_text), first_text);
     String_append_text(game, pointer_cast<Object_08BEED1C>(second_text), text_08CB0D94, 2u);
     const Ptr<Object_08A755B4_inner> inner = source->f0;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08A755B4u, func_08A755B4, Word, (Game &game, Ptr<Object_08A7531C> 
     String_copy(game, pointer_cast<Object_08B88F44>(third_text), second_text);
     const u32 length = gt_libc_strlen(game, suffix);
     String_append_text(game, pointer_cast<Object_08BEED1C>(third_text), suffix, length);
-    func_08A69654(game, out + 0x14u, third_text);
+    set_interned_name(game, out + 0x14u, third_text);
     own_release_block(game, third_text->f0, sp + 2u);
     own_release_block(game, *second_text, sp + 1u);
     own_release_block(game, *first_text, sp);

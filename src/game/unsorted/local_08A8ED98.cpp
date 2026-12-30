@@ -57,8 +57,8 @@ void teardown_chain(Game &game, u32 self) {
         const u32 bytes = static_cast<u32>(static_cast<s32>(last - first_after) >> 2) << 2;  // a0 is re-read after the call
         free_memory(game, first_after);
     }
-    func_08C2B458(game, self + 0x3Cu);
-    func_08C2B458(game, self + 0x34u);
+    clear_entry_list(game, self + 0x3Cu);
+    clear_entry_list(game, self + 0x34u);
     gt_core_holder_destroy(game, self + 0x30u);
     func_08C2AF5C(game, self + 0x28u);
     gt_core_holder_destroy(game, self + 0x24u);
@@ -66,7 +66,7 @@ void teardown_chain(Game &game, u32 self) {
 
     const u32 head = word(game, self + 0x14u);
     const u32 head_end = word(game, self + 0x18u);
-    func_08C2AD44(game, head, head_end, frame.at(0x0u));
+    destroy_holders_2(game, head, head_end, frame.at(0x0u));
     const u32 head_first = word(game, self + 0x14u);
     if (head_first != 0u) {
         const u32 bytes = static_cast<u32>(static_cast<s32>(word(game, self + 0x1Cu) - head_first) >> 2) << 2;

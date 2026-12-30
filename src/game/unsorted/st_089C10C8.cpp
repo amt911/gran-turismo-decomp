@@ -31,14 +31,14 @@ GT_FUNCTION(0x089C151Cu, MMovieFace_load, Void, (Game &game, u32, u32 receiver, 
     GT_LOCAL(u32, third_holder, 8u);
     mMovieFace_holder_from(game, address_of(first_holder), receiver);
     mRenderContext_holder_from(game, &second_holder, pointer_cast<Object_089AB2C4_1>(source));
-    func_08A6C410(game, &third_holder, address_of(source->f4));
+    convert_to_string(game, &third_holder, address_of(source->f4));
     const Ptr<Object_089C1440> first = first_holder;
     if (first == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A6BFFC> third = third_holder;
     const u32 second = second_holder;
     if (third == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08A6BFFC(game, third);
-    func_089C1440(game, first, second, converted);
+    set_source_name(game, first, second, converted);
     gt_core_holder_destroy(game, &third_holder);
     gt_core_holder_destroy(game, &second_holder);
     gt_core_holder_destroy(game, &first_holder);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x089C19DCu, mMoveActor_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x089C1A1C on the object (a0) with its field at +0x90 and the float at +0xA0.
 GT_FUNCTION(0x089C1AD4u, func_089C1AD4, Void, (Game &game, Ptr<mMoveActor> object)) {
-    func_089C1A1C(game, object, address_of(object->f90), object->fA0);
+    set_box_and_reset_state(game, object, address_of(object->f90), object->fA0);
 }
 
 // Asks 0x08C00754 for its record; when the record's word at +0x14 is zero, jumps to 0x08A10154 with the object (a0).
@@ -81,7 +81,7 @@ GT_FUNCTION(0x089C38B0u, mMotionEvent_fill_class, Word, (Game &game)) {
 
 // Runs the call sequence for mode (a1): 0 and 1 use 0x08B58874 / 0x08B584D0 / 0x08B58744, 2 uses 0x08B54FB8; both finish by
 // jumping with 0x6F. Any other mode returns 2.
-GT_FUNCTION(0x089C4810u, func_089C4810, Word, (Game &game, Ptr<Object_08809BB0_1>, u32 mode)) {
+GT_FUNCTION(0x089C4810u, set_blend_mode, Word, (Game &game, Ptr<Object_08809BB0_1>, u32 mode)) {
     u32 last_function = 0u;
     {
         GT_FRAME(0x10u);
@@ -104,21 +104,21 @@ GT_FUNCTION(0x089C4810u, func_089C4810, Word, (Game &game, Ptr<Object_08809BB0_1
 
 // Recurses into every item of every group in the object's list at +0x44 (groups link at +0x18, items start at group+0xC and
 // link at +0x54), then jumps to 0x08A7D24C with the object (a0).
-GT_FUNCTION(0x089C4BB0u, func_089C4BB0, Void, (Game &game, Ptr<Object_089675A0> object)) {
+GT_FUNCTION(0x089C4BB0u, clear_caches_recursively, Void, (Game &game, Ptr<Object_089675A0> object)) {
     {
         GT_FRAME(0x10u);
         for (Ptr<Object_089C4BB0_group> group = word(game, object + 0x44u); group != 0u; group = group->f18) {
             for (Ptr<Object_089675A0> item = group->fC; item != 0u; item = word(game, item + 0x54u)) {
-                func_089C4BB0(game, item);
+                clear_caches_recursively(game, item);
             }
         }
     }
-    func_08A7D24C(game, object);
+    clear_entries_and_evict_cache(game, object);
 }
 
 // Jumps to 0x089C4CD0 with (1, 0xFFFF).
 GT_FUNCTION(0x089C4DC0u, func_089C4DC0, Word, (Game &game)) {
-    return func_089C4CD0(game, 1u, 0xFFFFu);
+    return init_static_objects(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

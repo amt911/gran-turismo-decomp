@@ -56,16 +56,16 @@ using namespace structured;
 
 // Formats argument 1 into the object (a0) through a 0x50-byte temporary: with bit 0x1000 of +0x58 set by 0x08B36358, else as a
 // string with its length. Argument 2 goes to 0x08B36358; argument 3 is a byte flag. Returns what the writer returned.
-GT_FUNCTION(0x08A4E634u, func_08A4E634, Void, (Game &game, Ptr<Object_08A4CDD8> object, u32 text, u32 value, u32 flag)) {
+GT_FUNCTION(0x08A4E634u, print_formatted_text, Void, (Game &game, Ptr<Object_08A4CDD8> object, u32 text, u32 value, u32 flag)) {
     const u32 inverted = (flag & 0xFFu) ^ 1u;
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08A4DE78, sink, 0u);
-    func_08A4DEC8(game, &sink, object, inverted);
+    Class_08CD1EF8_construct_2(game, &sink, object, inverted);
     const u32 flags = object->f58;
     object->f70 = 0xFFFFFFFFu;
-    if ((flags & 0x1000u) != 0u) func_08B36358(game, pointer_cast<Object_08B36358>(&sink), text, value);
-    else func_08A4E084(game, &sink, text, gt_libc_strlen(game, text));
-    func_08A4E6F4(game, object, 0u, inverted);
+    if ((flags & 0x1000u) != 0u) format_to_sink(game, pointer_cast<Object_08B36358>(&sink), text, value);
+    else Class_08CD1EF8_layout_plain_text(game, &sink, text, gt_libc_strlen(game, text));
+    update_and_draw_sprites(game, object, 0u, inverted);
     Class_08CD1EF8_destroy(game, &sink);
 }
 
@@ -78,7 +78,7 @@ using namespace st_08A4E634;
 
 // a0 = object, a1 = handle, a2 = option. A non-zero option makes one call; else a parameter block is filled from the first table
 // entry whose key 0x08C1CDCC accepts (returns 0) and passed on. Returns the last call's result, or 0 when the status is set.
-GT_FUNCTION(0x08A4F8B4u, func_08A4F8B4, Word, (Game &game, Ptr<Object_08A4F76C> object, u32 handle, u32 option)) {
+GT_FUNCTION(0x08A4F8B4u, open_font_2, Word, (Game &game, Ptr<Object_08A4F76C> object, u32 handle, u32 option)) {
     GT_FRAME(0xD0u);
     GT_LOCAL(u32, status, 0u);
     const u32 block = frame.at(4u);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A4F8B4u, func_08A4F8B4, Word, (Game &game, Ptr<Object_08A4F76C> 
         put16(game, frame.at(0x18u), 0u);
         put16(game, frame.at(0x1Au), 0u);
         for (Ptr<Object_08A4F8B4_entry> entry = table; key != 0u;) {
-            if (func_08C1CDCC(game, object, key) == 0u) {
+            if (compare_with_c_string(game, object, key) == 0u) {
                 const u32 field_C = entry->fC;
                 const u32 scale = entry->f4;
                 const u32 field_0 = entry->f0;
@@ -119,13 +119,13 @@ GT_FUNCTION(0x08A4F8B4u, func_08A4F8B4, Word, (Game &game, Ptr<Object_08A4F76C> 
 }
 
 // Releases the four children the container (a0) keeps at +0xC, +8, +4 and +0; the last one by a tail call.
-GT_FUNCTION(0x08A5058Cu, func_08A5058C, Void, (Game &game, Ptr<Object_08A50400> object)) {
+GT_FUNCTION(0x08A5058Cu, release_font_resources, Void, (Game &game, Ptr<Object_08A50400> object)) {
     u32 last;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A50EC0> first = object->fC;
         if (first != 0u) {
-            func_08A514DC(game, first);
+            stop_thread_and_close_fonts(game, first);
             const Ptr<Object_08A50EC0> current = object->fC;
             if (current != 0u) {
                 func_08B28BE0(game);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08A5058Cu, func_08A5058C, Void, (Game &game, Ptr<Object_08A50400> 
 
 // Sets the renderer's default state and clears the object's (a0) fields +0x84..+0x90. Unless the table at 0x08CF68E8 has +0x6C
 // set, stores the third and fourth words 0x08B551D0 returns, divided by the table's floats +8 and +0xC, at +0x7C and +0x80.
-GT_FUNCTION(0x08A50B8Cu, func_08A50B8C, Void, (Game &game, Ptr<Object_08A4CDD8> object)) {
+GT_FUNCTION(0x08A50B8Cu, begin_drawing, Void, (Game &game, Ptr<Object_08A4CDD8> object)) {
     GT_FRAME(0x20u);
     object->f84 = 0u;
     object->f88 = 0u;
@@ -198,9 +198,9 @@ GT_FUNCTION(0x08A52C1Cu, stType_register_members, Word, (Game &game, Ptr<Object_
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, created);
-    func_08B8A004(game, self, table_08CF6FE0, 0x08A52F9Cu);
-    func_08B8A004(game, self, table_08CF6F34, 0x08A52F9Cu);
-    return func_08B87108(game, self, text_08CAF518, 0x08A52EC4u);
+    register_value_member_with_pair(game, self, table_08CF6FE0, 0x08A52F9Cu);
+    register_value_member_with_pair(game, self, table_08CF6F34, 0x08A52F9Cu);
+    return register_native_method(game, self, text_08CAF518, 0x08A52EC4u);
 }
 
 // Builds into a0 from the source a1: a2 is a size (negative: skip the sized copy), a3 and t0 go to the second object's
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08A52D3Cu, func_08A52D3C, Void, (Game &game, u32 destination, u32 
     if (other == 0u) gt_core_null_object_check(game);
     const u32 answer = call_virtual(game, other, 0x120u, {other}).v0;
     const Ptr<Object_08A56018> wrapper = allocate_memory(game, 0x18u, 4u);
-    func_08A56018(game, wrapper, 0u, answer, option, extra);
+    Class_08CD2100_construct(game, wrapper, 0u, answer, option, extra);
     local_0.f0 = wrapper;
     gt_core_holder_copy_2(game, &local_8, &local_0);
     func_08A57B54(game, destination, &record_holder.f0, &local_8.f0, 0u);
@@ -261,7 +261,7 @@ GT_FUNCTION(0x08A52F9Cu, func_08A52F9C, Word, (Game &game, u32 out, u32 source, 
 
 // Looks up a3 in the tree at a1+0x38 and, when found, puts into the holder a0 the object built from that entry and the strings
 // a2. Returns a0.
-GT_FUNCTION(0x08A54830u, func_08A54830, Word, (Game &game, Ptr<stStructure> self, Ptr<Object_08A54830_1> tree, Ptr<Object_08A54830_2> strings, u32 key)) {
+GT_FUNCTION(0x08A54830u, stStructure_get_member_value, Word, (Game &game, Ptr<stStructure> self, Ptr<Object_08A54830_1> tree, Ptr<Object_08A54830_2> strings, u32 key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     Holder_make_empty(game, self);

@@ -65,7 +65,7 @@ GT_FUNCTION(0x08825960u, MRaceOperator_loadGhostReplay, Void, (Game &game, u32 r
     if (reloaded == 0u) gt_core_null_object_check(game);
     const u32 third = call_virtual(game, reloaded, 0xD8u, {reloaded}).v0;
 
-    const u32 answer = func_0885CCDC(game, operator_object, first, handle_value, second, third);
+    const u32 answer = load_ghost_replay(game, operator_object, first, handle_value, second, third);
     gt_core_holder_destroy(game, &local_4);
     adhoc_new_bool_object(game, address_of(local_0), answer);
     move_holder(game, result, address_of(local_0));
@@ -87,7 +87,7 @@ GT_FUNCTION(0x0882650Cu, MRaceOperator_setAccountCarParameter, Void, (Game &game
     const Ptr<Object_0881AFA0_1> second = func_08854678(game, handle);
     gt_core_holder_destroy(game, &local_4);
 
-    func_0885C978(game, operator_object, first, second);
+    set_slot_car_parameter(game, operator_object, first, second);
     adhoc_new_integer_object(game, address_of(local_0), 0u);
     move_holder(game, result, address_of(local_0));
 }
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08826A4Cu, MRaceOperator_setTargetCarParameter, Void, (Game &game,
         if (handle == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881AFA0_1> value = func_08854678(game, handle);
         gt_core_holder_destroy(game, &local_4);
-        func_0885C978(game, operator_object, static_cast<u32>(slot), value);
+        set_slot_car_parameter(game, operator_object, static_cast<u32>(slot), value);
     }
     adhoc_new_bool_object(game, address_of(local_0), slot >= 0 ? 1u : 0u);
     move_holder(game, result, address_of(local_0));
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08826E68u, MRaceOperator_setAccountDriverParameter, Void, (Game &g
     const Ptr<Object_0885C1D0_3> third = func_0884D3D8(game, handle);
     gt_core_holder_destroy(game, &local_4);
 
-    func_0885C1D0(game, operator_object, first, second, third);
+    set_driver_parameter(game, operator_object, first, second, third);
     adhoc_new_integer_object(game, address_of(local_0), 0u);
     move_holder(game, result, address_of(local_0));
 }
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08827758u, MRaceOperator_setSlotCarParameter, Void, (Game &game, u
         if (handle == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0881AFA0_1> value = func_08854678(game, handle);
         gt_core_holder_destroy(game, &local_4);
-        func_0885C978(game, operator_object, index, value);
+        set_slot_car_parameter(game, operator_object, index, value);
     }
     adhoc_new_bool_object(game, address_of(local_0), index + 1u != 0u ? 1u : 0u);
     move_holder(game, result, address_of(local_0));

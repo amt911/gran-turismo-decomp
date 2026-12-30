@@ -30,12 +30,12 @@ namespace {
 
 // Constructor of `self`: builds the sub-objects at +0x28, +0x74, +0x80, +0x90 and +0x1B0, sets the vtable word at +0x1A0,
 // reserves 8 words in the emptied vector at +0x1A4 and sets the byte at +0x1C4. Returns 1.
-GT_FUNCTION(0x08869900u, func_08869900, Word, (Game &game, Ptr<Object_08869900> self)) {
+GT_FUNCTION(0x08869900u, Class_08CD70F8_construct, Word, (Game &game, Ptr<Object_08869900> self)) {
     GT_FRAME(0x10u);
     VisibleRegisters visible(game);
     visible.set(0u, self);
     LightMutex_create(game, address_of(self->f0));
-    func_088B07B8(game, self + 0x28u);
+    init_list_and_lock(game, self + 0x28u);
     func_0887AF08(game, self + 0x74u);
     func_08B04D98(game, self + 0x80u, 0u, 0u, 0u);
     func_0890BD30(game, self + 0x90u);
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08869900u, func_08869900, Word, (Game &game, Ptr<Object_08869900> 
     words->f0 = 0u;
     words->f4 = 0u;
     words->f8 = 0u;
-    func_08B8EA8C(game, words, 8u);
+    reserve_word_capacity(game, words, 8u);
     func_0886A658(game, address_of(self->f1B0));
     self->f1C4 = 1u;
     return 1u;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08B7748Cu, func_08B7748C, Word, (Game &game, u32 path, u32 flags))
 }
 
 // Heap build over the 8-byte records [start, end): sifts each record from index (count - 2) / 2 down to 0. Under 16 bytes does nothing.
-GT_FUNCTION(0x08BDB740u, func_08BDB740, Void, (Game &game, Ptr<Object_08BDB740> start, Ptr<Object_08BDB740_1> end)) {
+GT_FUNCTION(0x08BDB740u, make_heap_int64, Void, (Game &game, Ptr<Object_08BDB740> start, Ptr<Object_08BDB740_1> end)) {
     u32 spare = later_argument(game, 3u);
     const s32 length = signed_of(end - start);
     GT_FRAME(0x20u);
@@ -82,14 +82,14 @@ GT_FUNCTION(0x08BDB740u, func_08BDB740, Void, (Game &game, Ptr<Object_08BDB740> 
     for (s32 index = top; index >= 0; --index) {
         const u32 low = Ptr<Object_08BDB740>(record)->f0;
         const u32 high = Ptr<Object_08BDB740>(record)->f4;
-        func_08BDB668(game, pointer_cast<Object_08BDB598>(start), static_cast<u32>(index), count, spare, low, high);
+        adjust_heap_int64(game, pointer_cast<Object_08BDB598>(start), static_cast<u32>(index), count, spare, low, high);
         spare = 0u;
         record -= 8u;
     }
 }
 
-// Heap sort of the 8-byte records [start, end): the top goes to the end and func_08BDB668 sifts the displaced record into the smaller heap.
-GT_FUNCTION(0x08BDB9ECu, func_08BDB9EC, Void, (Game &game, Ptr<Object_08BDB740> start, Ptr<Object_08BDB740_1> end)) {
+// Heap sort of the 8-byte records [start, end): the top goes to the end and adjust_heap_int64 sifts the displaced record into the smaller heap.
+GT_FUNCTION(0x08BDB9ECu, sort_heap_int64, Void, (Game &game, Ptr<Object_08BDB740> start, Ptr<Object_08BDB740_1> end)) {
     u32 spare = later_argument(game, 3u);
     const u32 length = end - start;
     GT_FRAME(0x20u);
@@ -105,13 +105,13 @@ GT_FUNCTION(0x08BDB9ECu, func_08BDB9EC, Void, (Game &game, Ptr<Object_08BDB740> 
         const u32 high = Ptr<Object_08BDB740_1>(record)->f4;
         Ptr<Object_08BDB740_1>(record)->f0 = first;
         Ptr<Object_08BDB740_1>(record)->f4 = second;
-        func_08BDB668(game, pointer_cast<Object_08BDB598>(start), 0u, left >> 3, spare, low, high);
+        adjust_heap_int64(game, pointer_cast<Object_08BDB598>(start), 0u, left >> 3, spare, low, high);
         spare = 0u;
     } while (left >= 0x10);
 }
 
-// Heap sort of the 8-byte pairs in [first, last): the top goes to the end and func_08C3E380 sifts the displaced pair into the smaller heap.
-GT_FUNCTION(0x08C3E450u, func_08C3E450, Void, (Game &game, Ptr<Object_08AD6A00> first, u32 last)) {
+// Heap sort of the 8-byte pairs in [first, last): the top goes to the end and sift_down_heap_wide_key sifts the displaced pair into the smaller heap.
+GT_FUNCTION(0x08C3E450u, sort_heap_wide_key, Void, (Game &game, Ptr<Object_08AD6A00> first, u32 last)) {
     GT_FRAME(0x20u);
     s32 bytes = signed_of(last - first);
     while (bytes >= 16) {
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08C3E450u, func_08C3E450, Void, (Game &game, Ptr<Object_08AD6A00> 
         bytes -= 8;
         Ptr<Object_08AD6A00_1>(last)->f4 = top_high;
         // The fourth argument is never set here: it goes on as the previous call left it.
-        func_08C3E380(game, first, 0u, static_cast<u32>(bytes >> 3), later_argument(game, 3u), low, high);
+        sift_down_heap_wide_key(game, first, 0u, static_cast<u32>(bytes >> 3), later_argument(game, 3u), low, high);
     }
 }
 

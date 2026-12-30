@@ -29,10 +29,10 @@ using namespace structured;
 namespace {
 
 // bound_node(out, _, first, second, third) with the member's vtable: the same bound-call node as batch 104's
-// func_08BF3EA4 (its template, named there). Symbol_from_text(sp + 8); a 0x2C-byte object from allocate_memory(0x2C, 4)
-// initialised by func_08A98220(object, sp + 8) gets the vtable and the three two-word pairs first / second / third at
+// register_three_method_property (its template, named there). Symbol_from_text(sp + 8); a 0x2C-byte object from allocate_memory(0x2C, 4)
+// initialised by Class_08CD4730_construct(object, sp + 8) gets the vtable and the three two-word pairs first / second / third at
 // +0x14 / +0x1C / +0x24; Symbol_release(sp + 8) releases the temporary; the object goes into a counted pointer on the
-// stack (func_08A5D414), func_08A7C5C8(out, pointer) takes it and gt_core_holder_destroy releases the pointer (its v0 back).
+// stack (func_08A5D414), call_method_with_resolved_value(out, pointer) takes it and gt_core_holder_destroy releases the pointer (its v0 back).
 // The original tests first[0] against 0x08B867AC and first[1] against 0 on the way, and stores the same two words on
 // every path.
 u32 bound_node_u32(Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third, u32 vtable) {
@@ -45,7 +45,7 @@ u32 bound_node_u32(Game &game, u32 destination, u32 text, u32 first, u32 second,
     const u32 third_pair_high = word(game, third + 4u);
     Symbol_from_text(game, frame.at(8u), text);
     const u32 object = allocate_memory(game, 0x2Cu, 4u);
-    func_08A98220(game, object, frame.at(8u));
+    Class_08CD4730_construct(game, object, frame.at(8u));
     put(game, object, vtable);
     put(game, object + 0x18u, first_pair_high);
     put(game, object + 0x14u, first_pair_low);
@@ -56,15 +56,15 @@ u32 bound_node_u32(Game &game, u32 destination, u32 text, u32 first, u32 second,
     Symbol_release(game, frame.at(8u));
     local_0 = object;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), &local_4);
+    call_method_with_resolved_value(game, word(game, frame.at(0x10u)), &local_4);
     return gt_core_holder_destroy(game, &local_4.f0);
 }
 
 // bound_node(out, _, first, second, third) with the member's vtable: the same bound-call node as batch 104's
-// func_08BF3EA4 (its template, named there). Symbol_from_text(sp + 8); a 0x2C-byte object from allocate_memory(0x2C, 4)
-// initialised by func_08A98220(object, sp + 8) gets the vtable and the three two-word pairs first / second / third at
+// register_three_method_property (its template, named there). Symbol_from_text(sp + 8); a 0x2C-byte object from allocate_memory(0x2C, 4)
+// initialised by Class_08CD4730_construct(object, sp + 8) gets the vtable and the three two-word pairs first / second / third at
 // +0x14 / +0x1C / +0x24; Symbol_release(sp + 8) releases the temporary; the object goes into a counted pointer on the
-// stack (func_08A5D414), func_08A7C5C8(out, pointer) takes it and gt_core_holder_destroy releases the pointer (its v0 back).
+// stack (func_08A5D414), call_method_with_resolved_value(out, pointer) takes it and gt_core_holder_destroy releases the pointer (its v0 back).
 // The original tests first[0] against 0x08B867AC and first[1] against 0 on the way, and stores the same two words on
 // every path.
 void bound_node_void(Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third, u32 vtable) {
@@ -77,7 +77,7 @@ void bound_node_void(Game &game, u32 destination, u32 text, u32 first, u32 secon
     const u32 pair_24_high = word(game, third + 4u);
     Symbol_from_text(game, frame.at(8u), text);
     const u32 object = allocate_memory(game, 0x2Cu, 4u);
-    func_08A98220(game, object, frame.at(8u));
+    Class_08CD4730_construct(game, object, frame.at(8u));
     put(game, object, vtable);
     put(game, object + 0x18u, method_high);
     put(game, object + 0x14u, method_low);
@@ -88,7 +88,7 @@ void bound_node_void(Game &game, u32 destination, u32 text, u32 first, u32 secon
     Symbol_release(game, frame.at(8u));
     local_0 = object;
     func_08A5D414(game, &local_4.f0, address_of(local_0));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), &local_4);
+    call_method_with_resolved_value(game, word(game, frame.at(0x10u)), &local_4);
     gt_core_holder_destroy(game, &local_4.f0);
 }
 
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08BEAA6Cu, func_08BEAA6C, Void, (Game &game, u32 destination, u32 
     bound_node_void(game, destination, text, first, second, third, methods_08CCDB28);
 }
 
-GT_FUNCTION(0x08BEE27Cu, func_08BEE27C, Word, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08BEE27Cu, make_bound_value_node, Word, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
     return bound_node_u32(game, destination, text, first, second, third, methods_08CCE0B0);
 }
 
@@ -139,19 +139,19 @@ GT_FUNCTION(0x08BF2010u, func_08BF2010, Void, (Game &game, u32 destination, u32 
     bound_node_void(game, destination, text, first, second, third, methods_08CCE2E8);
 }
 
-GT_FUNCTION(0x08BF43B0u, func_08BF43B0, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08BF43B0u, Class_08CCE698_construct, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
     bound_node_void(game, destination, text, first, second, third, methods_08CCE698);
 }
 
-GT_FUNCTION(0x08BF5CF0u, func_08BF5CF0, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08BF5CF0u, Class_08CCE880_construct, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
     bound_node_void(game, destination, text, first, second, third, methods_08CCE880);
 }
 
-GT_FUNCTION(0x08BF7F60u, func_08BF7F60, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08BF7F60u, create_bound_method_node, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
     bound_node_void(game, destination, text, first, second, third, methods_08CCE958);
 }
 
-GT_FUNCTION(0x08BF80DCu, func_08BF80DC, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08BF80DCu, create_bound_method_node_2, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
     bound_node_void(game, destination, text, first, second, third, methods_08CCE8C8);
 }
 
@@ -171,11 +171,11 @@ GT_FUNCTION(0x08BFB3C0u, func_08BFB3C0, Void, (Game &game, u32 destination, u32 
     bound_node_void(game, destination, text, first, second, third, methods_08CCEB70);
 }
 
-GT_FUNCTION(0x08BFD5E4u, func_08BFD5E4, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08BFD5E4u, make_void_bound_node, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
     bound_node_void(game, destination, text, first, second, third, methods_08CCEE38);
 }
 
-GT_FUNCTION(0x08BFEE30u, func_08BFEE30, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08BFEE30u, make_void_bound_node_2, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
     bound_node_void(game, destination, text, first, second, third, methods_08CCEF68);
 }
 
@@ -183,19 +183,19 @@ GT_FUNCTION(0x08BFFF08u, func_08BFFF08, Word, (Game &game, u32 destination, u32 
     return bound_node_u32(game, destination, text, first, second, third, methods_08CCF0C8);
 }
 
-GT_FUNCTION(0x08C00084u, func_08C00084, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08C00084u, make_void_bound_node_3, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
     bound_node_void(game, destination, text, first, second, third, methods_08CCF080);
 }
 
-GT_FUNCTION(0x08C02DC0u, func_08C02DC0, Word, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08C02DC0u, construct_u32_binding_node, Word, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
     return bound_node_u32(game, destination, text, first, second, third, methods_08CCF3F8);
 }
 
-GT_FUNCTION(0x08C02F3Cu, func_08C02F3C, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08C02F3Cu, construct_binding_node, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
     bound_node_void(game, destination, text, first, second, third, methods_08CCF3B0);
 }
 
-GT_FUNCTION(0x08C030B8u, func_08C030B8, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
+GT_FUNCTION(0x08C030B8u, construct_binding_node_2, Void, (Game &game, u32 destination, u32 text, u32 first, u32 second, u32 third)) {
     bound_node_void(game, destination, text, first, second, third, methods_08CCF368);
 }
 

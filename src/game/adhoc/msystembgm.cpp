@@ -18,7 +18,7 @@ GT_FUNCTION(0x08A20514u, MSystemBGM_getContextSize, Void, (Game &game, u32 out))
 
 // MSystemBGM.stop(...): the play/stop body (result, argc, argv, play) with play = 0; it does not read argc and argv.
 GT_FUNCTION(0x08A20414u, MSystemBGM_stop, Void, (Game &game, u32 out)) {
-    func_08A202F0(game, out, 0u, 0u, 0u);
+    get_flag_as_bool_object(game, out, 0u, 0u, 0u);
 }
 
 } // namespace gt::game

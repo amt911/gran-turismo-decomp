@@ -15,9 +15,9 @@ namespace {
 u32 build_pair(Game &game, u32 self, u32 a1, u32 a2, u32 value, u32 count, u32 extra1) {
     GT_FRAME(0x100u);
     GT_LOCAL(Object_08AFA5C0, sp, 0u);
-    func_08AFB4E8(game, self);
+    Class_08CD77F0_construct_2(game, self);
     put(game, self, methods_08CD7848);
-    func_08AFB4B4(game, &sp);
+    Class_08CD77F0_construct(game, &sp);
     Class_08CD77F0_destroy(game, &sp);
     return func_08AFAE68(game, self, a1, a2, value, count, extra1);
 }

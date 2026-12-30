@@ -63,36 +63,36 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, Ptr<Object_088F4AB8> 
         return;
     }
 
-    // func_08955334 answers the length; func_089551E0 fills three floats of the car, which are copied.
+    // func_08955334 answers the length; get_reordered_vector fills three floats of the car, which are copied.
     const float duration = func_08955334(game, car);
-    func_089551E0(game, car, at(kCarVector));
+    get_reordered_vector(game, car, at(kCarVector));
     storef(kCarCopy, loadf(kCarVector));
     storef(kCarCopy + 4u, loadf(kCarVector + 4u));
     storef(kCarCopy + 8u, loadf(kCarVector + 8u));
 
     // Nine getters, each with a bias of 0: two triples, then the three angles of the first matrix.
-    const float first_x = func_08956184(game, car, 0.0f);
-    const float first_y = func_08956098(game, car, 0.0f);
-    const float first_z = func_0895601C(game, car, 0.0f);
-    const float second_x = func_08955FB0(game, car, 0.0f);
-    const float second_y = func_08955F44(game, car, 0.0f);
-    const float second_z = func_08955ED8(game, car, 0.0f);
-    const float angle_x = func_08956200(game, car, 0.0f);
-    const float angle_y = func_089562D0(game, car, 0.0f);
-    const float angle_z = func_08956268(game, car, 0.0f);
+    const float first_x = blend_key_vector_x(game, car, 0.0f);
+    const float first_y = blend_key_vector_y(game, car, 0.0f);
+    const float first_z = blend_key_vector_z(game, car, 0.0f);
+    const float second_x = blend_first_progress_value(game, car, 0.0f);
+    const float second_y = blend_second_progress_value(game, car, 0.0f);
+    const float second_z = blend_third_progress_value(game, car, 0.0f);
+    const float angle_x = blend_base_vector_x(game, car, 0.0f);
+    const float angle_y = blend_base_vector_z(game, car, 0.0f);
+    const float angle_z = blend_base_vector_y(game, car, 0.0f);
     storef(kFirstTriple, first_x);
     storef(kFirstTriple + 4u, first_y);
     storef(kFirstTriple + 8u, first_z);
     storef(kSecondTriple, second_x);
     storef(kSecondTriple + 4u, second_y);
     storef(kSecondTriple + 8u, second_z);
-    func_08B4CBDC(game, at(kAngleMatrix), angle_x, angle_y, -angle_z);
+    quaternion_from_euler_add_w(game, at(kAngleMatrix), angle_x, angle_y, -angle_z);
     put(game, at(kUpAxis), 0u);
     put_float(game, at(kUpAxis + 4u), 1.0f);
     put(game, at(kUpAxis + 8u), 0u);
     func_08B4BAA8(game, at(kAngleMatrix), at(kUpAxis));
 
-    const Ptr<Object_088F4C70_entries> entries = func_088AA6D8(game, list);
+    const Ptr<Object_088F4C70_entries> entries = get_nested_member_word(game, list);
     const u32 count = entries->f30;
     if (static_cast<s32>(count) > 0) {
         const float reach = std::fabs(hot::psp_mul(duration, kDurationScale));
@@ -107,12 +107,12 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, Ptr<Object_088F4AB8> 
             storef(kPoint, item->x);
             storef(kPoint + 4u, item->y);
             func_08B4BAA8(game, at(kAngleMatrix), at(kPoint));
-            func_08B4AA34(game, at(kPoint), at(kPoint), at(kFirstTriple));
+            add_vector3(game, at(kPoint), at(kPoint), at(kFirstTriple));
             storef(kMoved, loadf(kPoint));
             storef(kMoved + 4u, loadf(kPoint + 4u));
             storef(kMoved + 8u, loadf(kPoint + 8u));
-            func_08B4AA68(game, at(kMoved), at(kMoved), at(kSecondTriple));
-            const float side = func_08B4A9A0(game, at(kUpAxis), at(kMoved));
+            subtract_vector3(game, at(kMoved), at(kMoved), at(kSecondTriple));
+            const float side = dot_vector3(game, at(kUpAxis), at(kMoved));
             if (!(side < 0.0f)) {
                 ++index;
                 continue;
@@ -134,16 +134,16 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, Ptr<Object_088F4AB8> 
             put(game, at(kVector), 0u);
             put_float(game, at(kVector + 4u), 1.0f);
             put(game, at(kVector + 8u), 0u);
-            func_08B4FE74(game, at(kAimMatrix), at(kPoint), at(kVector));
+            set_rotation_between_vectors(game, at(kAimMatrix), at(kPoint), at(kVector));
             func_08B4BAA8(game, at(kAimMatrix), at(kPoint));
-            // func_08BB9130 jitters x and z by up to 0.05 either way.
+            // get_random_float_in_range jitters x and z by up to 0.05 either way.
             const float base_x = loadf(kPoint);
-            const float delta_x = func_08BB9130(game, random_state, kJitterStart, kJitterEnd);
+            const float delta_x = get_random_float_in_range(game, random_state, kJitterStart, kJitterEnd);
             storef(kPoint, base_x + delta_x);
             const float base_z = loadf(kPoint + 8u);
-            const float delta_z = func_08BB9130(game, random_state, kJitterStart, kJitterEnd);
+            const float delta_z = get_random_float_in_range(game, random_state, kJitterStart, kJitterEnd);
             storef(kPoint + 8u, base_z + delta_z);
-            func_08B4F71C(game, at(kAimMatrix));
+            invert_quaternion(game, at(kAimMatrix));
             func_08B4BAA8(game, at(kAimMatrix), at(kPoint));
 
             buffer->f8[offset] = loadf(kPoint);
@@ -152,7 +152,7 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, Ptr<Object_088F4AB8> 
             buffer->f10[offset + 1u] = loadf(kUpAxis);
             buffer->f18[offset] = loadf(kUpAxis + 4u);
             buffer->f18[offset + 1u] = loadf(kUpAxis + 8u);
-            const float up_dot_second = func_08B4A9A0(game, at(kUpAxis), at(kSecondTriple));
+            const float up_dot_second = dot_vector3(game, at(kUpAxis), at(kSecondTriple));
             buffer->f20[offset] = -up_dot_second;
             buffer->f20[offset + 1u] = loadf(kCarCopy);
             buffer->f28[offset] = loadf(kCarCopy + 4u);
@@ -165,8 +165,8 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, Ptr<Object_088F4AB8> 
             buffer->f40[offset + 1u] = 0.0f;
             put8(game, params + 0x42u, 0x80u);
             put8(game, params + 0x41u, 0x1Eu);
-            const u32 word = func_08B1ED60(game, random_state);
-            const float sample = func_08B1EFF8(game, word);
+            const u32 word = step_random_state(game, random_state);
+            const float sample = convert_bits_to_unit_float(game, word);
             put8(game, params + 0x40u, 1u);
             put_half(game, params + 0x44u, trunc_unsigned(hot::psp_mul(sample, kSampleScale)) + 0x708u);
             put_half(game, params + 0x46u, trunc_unsigned(reach));
@@ -178,8 +178,8 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, Ptr<Object_088F4AB8> 
         }
     }
 
-    // The second entry: func_088A4264 answers the position, which goes into the command with its clock.
-    const Ptr<Vector3> position = func_088A4264(game, selector);
+    // The second entry: get_enabled_member_data answers the position, which goes into the command with its clock.
+    const Ptr<Vector3> position = get_enabled_member_data(game, selector);
     if (position == 0u) {
         return;
     }
@@ -198,29 +198,29 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, Ptr<Object_088F4AB8> 
     buffer->f10[offset + 1u] = loadf(kUpAxis);
     buffer->f18[offset] = loadf(kUpAxis + 4u);
     buffer->f18[offset + 1u] = loadf(kUpAxis + 8u);
-    const float up_dot_second = func_08B4A9A0(game, at(kUpAxis), at(kSecondTriple));
+    const float up_dot_second = dot_vector3(game, at(kUpAxis), at(kSecondTriple));
     buffer->f20[offset] = -up_dot_second;
     const Ptr<Vector3> direction = func_088A429C(game, selector);
     storef(kMoved, direction->x);
     storef(kMoved + 4u, direction->y);
     storef(kMoved + 8u, direction->z);
-    const float dot = func_08B4A9A0(game, at(kMoved), at(kCarCopy));
+    const float dot = dot_vector3(game, at(kMoved), at(kCarCopy));
     const float twice_dot = dot + dot;
     storef(kScaled, loadf(kMoved));
     storef(kScaled + 4u, loadf(kMoved + 4u));
     storef(kScaled + 8u, loadf(kMoved + 8u));
-    func_08B4A5E8(game, at(kScaled), twice_dot);
+    scale_vector3(game, at(kScaled), twice_dot);
     storef(kCombined, loadf(kScaled));
     storef(kCombined + 4u, loadf(kScaled + 4u));
     storef(kCombined + 8u, loadf(kScaled + 8u));
-    func_08B4AA68(game, at(kCombined), at(kCombined), at(kCarCopy));
+    subtract_vector3(game, at(kCombined), at(kCombined), at(kCarCopy));
     put_float(game, at(kVector + 4u), -loadf(kCombined + 4u));
     put_float(game, at(kVector), -loadf(kCombined));
     put_float(game, at(kVector + 8u), -loadf(kCombined + 8u));
     put(game, at(kPoint), 0u);
     put_float(game, at(kPoint + 4u), 1.0f);
     put(game, at(kPoint + 8u), 0u);
-    func_08B4FE74(game, at(kElementMatrix), at(kMoved), at(kPoint));
+    set_rotation_between_vectors(game, at(kElementMatrix), at(kMoved), at(kPoint));
     func_08B4BAA8(game, at(kElementMatrix), at(kVector));
     // y is made positive and cut to half, or to the length of (x, z) if that is less
     float up = loadf(kVector + 4u);
@@ -234,20 +234,20 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, Ptr<Object_088F4AB8> 
     put_float(game, at(kVector + 4u), half_up);
     if (across < half_up) put_float(game, at(kVector + 4u), across);
     // made unit length, lifted a little, made unit length again
-    const float length = std::sqrt(func_08B4A720(game, at(kVector)));
-    func_08B4A5E8(game, at(kVector), 1.0f / length);
+    const float length = std::sqrt(get_squared_length_vector3(game, at(kVector)));
+    scale_vector3(game, at(kVector), 1.0f / length);
     const float lifted = loadf(kVector + 4u) + kLift;
     put_float(game, at(kVector + 4u), lifted);
-    const float lifted_length = std::sqrt(func_08B4A720(game, at(kVector)));
-    func_08B4A5E8(game, at(kVector), 1.0f / lifted_length);
-    func_08B4F71C(game, at(kElementMatrix));
+    const float lifted_length = std::sqrt(get_squared_length_vector3(game, at(kVector)));
+    scale_vector3(game, at(kVector), 1.0f / lifted_length);
+    invert_quaternion(game, at(kElementMatrix));
     func_08B4BAA8(game, at(kElementMatrix), at(kVector));
-    const float car_length_squared = func_08B4A9A0(game, at(kCarCopy), at(kCarCopy));
-    func_08B4A5E8(game, at(kVector), hot::psp_mul(std::sqrt(car_length_squared), kHalf));
+    const float car_length_squared = dot_vector3(game, at(kCarCopy), at(kCarCopy));
+    scale_vector3(game, at(kVector), hot::psp_mul(std::sqrt(car_length_squared), kHalf));
 
     const float base_y = loadf(kVector + 4u);
-    const u32 word = func_08B1ED60(game, address_of(self->fC));
-    const float sample = func_08B1EFF8(game, word);
+    const u32 word = step_random_state(game, address_of(self->fC));
+    const float sample = convert_bits_to_unit_float(game, word);
     const float advance = base_y + hot::psp_mul(sample, kAdvancePerSample);
     put_float(game, at(kVector + 4u), advance);
     buffer->f20[offset + 1u] = loadf(kVector);
@@ -298,8 +298,8 @@ GT_FUNCTION(0x088F4C70u, func_088F4C70, Void, (Game &game, Ptr<Object_088F4AB8> 
     put8(game, params + 0x41u, capped_units + 0x1Eu);
 
     put8(game, params + 0x42u, 0x80u);
-    const u32 last_word = func_08B1ED60(game, address_of(self->fC));
-    const float last_sample = func_08B1EFF8(game, last_word);
+    const u32 last_word = step_random_state(game, address_of(self->fC));
+    const float last_sample = convert_bits_to_unit_float(game, last_word);
     put_half(game, params + 0x44u, trunc_unsigned(hot::psp_mul(last_sample, kSampleScale)) + 0x7D0u);
     put_half(game, params + 0x46u, trunc_unsigned(std::fabs(hot::psp_mul(duration, kDurationScale))) + squared_term);
 

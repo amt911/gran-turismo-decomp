@@ -13,7 +13,7 @@ namespace {
 // A tagged callback pair (a0 = the destination, a1 = an object with the pairs at +0x14/+0x18 and +0x1C/+0x20,
 // a2 = a base pointer). Each pair is a tagged pointer: a clear low bit calls the pair's own word at +0x14
 // (resp. +0x1C) with base + (tag >> 1), a set one calls [word(base + (tag >> 1)) + that word]; the first call also
-// gets the pair's own word in a1, the second the first answer. func_0896418C(destination, second answer) runs, the
+// gets the pair's own word in a1, the second the first answer. copy_vec4_over_default_2(destination, second answer) runs, the
 // word at +0x10 of the second answer is copied to the destination's +0x10, and v0 = the destination (three
 // instances: 0x08BF0570, 0x08C08E1C, 0x08C13230).
 u32 tagged_pair_call(Game &game, u32 self, u32 holder, u32 base) {
@@ -30,14 +30,14 @@ u32 tagged_pair_call(Game &game, u32 self, u32 holder, u32 base) {
     u32 second_target = second_base;
     if ((second_tag & 1u) != 0u) second_target = word(game, word(game, second_argument) + second_base);
     const u32 second = call_pointer(game, second_target, {second_argument, first}).v0;
-    func_0896418C(game, self, second);
+    copy_vec4_over_default_2(game, self, second);
     put(game, self + 0x10u, word(game, second + 0x10u));
     return self;
 }
 
 } // namespace
 
-GT_FUNCTION(0x08C08E1Cu, func_08C08E1C, Word, (Game &game, Ptr<Object_08C08E1C> self, Ptr<Object_08C08E1C_1> holder, u32 base)) {
+GT_FUNCTION(0x08C08E1Cu, Class_08CCF7D8_call_member_pair, Word, (Game &game, Ptr<Object_08C08E1C> self, Ptr<Object_08C08E1C_1> holder, u32 base)) {
     return tagged_pair_call(game, self, holder, base);
 }
 

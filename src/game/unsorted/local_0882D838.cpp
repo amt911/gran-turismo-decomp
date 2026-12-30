@@ -16,7 +16,7 @@ using namespace structured;
 
 // Lower bound of the key (key_ref points at the string pointer) in the tree at header + 8; a node has its children at +8 / +0xC
 // and its key string at +0x10, with the length 0xC before the text. Gives the node with an equal key, else the sentinel (header + 4).
-GT_FUNCTION(0x08C1B84Cu, func_08C1B84C, Word, (Game &game, Ptr<Object_08C1B84C> header, Ptr<Object_08A40F7C_1> key_ref)) {
+GT_FUNCTION(0x08C1B84Cu, find_by_string_key_2, Word, (Game &game, Ptr<Object_08C1B84C> header, Ptr<Object_08A40F7C_1> key_ref)) {
     const Ptr<Object_08C1B84C_result> sentinel = address_of(header->f4);
     Frame frame(game, 0x30u);
     const auto compare = [&game, &frame](Ptr<Object_08838DA8_1> left, Ptr<Object_08838DA8_1> right, u32 left_slot) {

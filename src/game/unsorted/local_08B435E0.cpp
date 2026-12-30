@@ -22,7 +22,7 @@ u32 sext(u32 value, unsigned bits) {
 // Looks up the entry of the table at +0x454 whose flag byte is set and whose id (+0x200) matches the sign-extended a1. A hit
 // with a non-null slot and object runs the object's vtable slot 0x90 and, when it agrees, 08B43554 with the object's halfword
 // cleared. 08B3457C closes it; the result is 1 for a hit, else 0.
-GT_FUNCTION(0x08B435E0u, func_08B435E0, Word, (Game &game, Ptr<Object_08B08450> self, u32 key)) {
+GT_FUNCTION(0x08B435E0u, Class_08CDA9A0_release_record_ownership, Word, (Game &game, Ptr<Object_08B08450> self, u32 key)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
     const u32 id = sext(key, 16);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08B435E0u, func_08B435E0, Word, (Game &game, Ptr<Object_08B08450> 
         if (wanted == call_pointer(game, method, {self}).v0) {
             const u32 value = sext(object->f0, 16);
             object->f16 = 0u;
-            func_08B43554(game, self, value, 0u);
+            send_id_pair_command(game, self, value, 0u);
         }
     }
     gt_libc_page_heap_heap_unlock(game, lock);

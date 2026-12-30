@@ -63,7 +63,7 @@ using namespace st_08950314;
 // Gives the object's sub-object (+8) a damped step: its blend is scale (+0x520) times the +0x80 float of the object's
 // +0xC part when the +0x50C byte is 3, else 11.25 times scale, divided by 0x08958AA0(a0) when 0x08958904(a0) is
 // non-zero. Moves +0x758 / +0x75C toward the blend, stores the velocity at +0x760; f0 = velocity.
-GT_FUNCTION(0x08950314u, func_08950314, Void, (Game &game, Ptr<Car> owner)) {
+GT_FUNCTION(0x08950314u, step_damped_value, Void, (Game &game, Ptr<Car> owner)) {
     GT_FRAME(0x20u);
     const Ptr<CarState> sub = owner->state;
     const u32 mode = sub->f50C;
@@ -75,8 +75,8 @@ GT_FUNCTION(0x08950314u, func_08950314, Void, (Game &game, Ptr<Car> owner)) {
     } else {
         blend = ordered_mul_r524(scale, 11.25f);
     }
-    if (func_08958904(game, owner) != 0u) {
-        blend = blend / func_08958AA0(game, owner);
+    if (is_feedback_flag_set(game, owner) != 0u) {
+        blend = blend / get_feedback_scale(game, owner);
     }
     const float step = float_of(0x3C88AB7Cu);  // the frame time, about 1 / 59.94
     const float old_x = sub->f758;
@@ -92,12 +92,12 @@ GT_FUNCTION(0x08950314u, func_08950314, Void, (Game &game, Ptr<Car> owner)) {
 
 // For the four wheels of `object`, writes a float pair into the block from 0x08955300: the size pair (+0x28/+0x2C of the data at
 // +8) scaled by the axle's factor, mirrored for even wheels, then moved by the offset pair (+0x1C/+0x20), added in front.
-GT_FUNCTION(0x0895469Cu, func_0895469C, Void, (Game &game, Ptr<Car> object)) {
+GT_FUNCTION(0x0895469Cu, compute_wheel_offsets_xy, Void, (Game &game, Ptr<Car> object)) {
     GT_FRAME(0x20u);
     const Ptr<CarState> data = object->state;
     const Ptr<CarRecord> table = object->record;
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const Ptr<Object_0895469C_point> point = func_08955300(game, object, wheel);
+        const Ptr<Object_0895469C_point> point = get_indexed_state_member(game, object, wheel);
         const float width = table->f28[wheel >> 1];
         float x = ordered_mul_r524(data->right.x, width);
         float y = ordered_mul_r524(width, data->right.y);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x0895469Cu, func_0895469C, Void, (Game &game, Ptr<Car> object)) {
 
 // Adds `sample` to the ring of 12 words at +0x2C of `object` (position +0x5C, negative while still filling) and stores at +0x24
 // three times the sum divided by the number of samples, plus 25 per sample, minus 25.
-GT_FUNCTION(0x08958C18u, func_08958C18, Word, (Game &game, Ptr<World> object, u32 sample)) {
+GT_FUNCTION(0x08958C18u, update_rolling_average, Word, (Game &game, Ptr<World> object, u32 sample)) {
     GT_FRAME(0x10u);
     const s32 position = signed_of(object->f5C);
     u32 sum = 0u;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08958C18u, func_08958C18, Word, (Game &game, Ptr<World> object, u3
         base = 300u;
     }
     const u64 tripled = static_cast<u64>(sum) * 3u;
-    const u32 average = static_cast<u32>(func_08B702B4(game, static_cast<u32>(tripled), static_cast<u32>(tripled >> 32), static_cast<u32>(samples), static_cast<u32>(samples >> 31)));
+    const u32 average = static_cast<u32>(divide_unsigned_int64(game, static_cast<u32>(tripled), static_cast<u32>(tripled >> 32), static_cast<u32>(samples), static_cast<u32>(samples >> 31)));
     const u32 result = base + average - 25u;
     object->f24 = result;
     return result;
@@ -157,12 +157,12 @@ GT_FUNCTION(0x08958C18u, func_08958C18, Word, (Game &game, Ptr<World> object, u3
 // record's 0x34 bytes at +4 to +0x3C, sets the new id at +0x38, copies the packet's 0x34 bytes to +4, then advances the
 // state at +0xA0 and its counters; returns 1 for an id of 0 or -1, the packet's id when unchanged, -1/1/2 by state,
 // else the new +0xA4 count.
-GT_FUNCTION(0x08959C9Cu, func_08959C9C, Void, (Game &game, Ptr<Car> owner, Ptr<Object_08959C9C_1> packet, u32 id)) {
+GT_FUNCTION(0x08959C9Cu, record_entry_event, Void, (Game &game, Ptr<Car> owner, Ptr<Object_08959C9C_1> packet, u32 id)) {
     GT_FRAME(0x10u);
     if (packet->f0 + 1u < 2u) {
         return;
     }
-    const Ptr<Object_089593B8> record = func_08959180(game, owner->world, owner->state->f0[0u]);
+    const Ptr<Object_089593B8> record = get_indexed_entry_block(game, owner->world, owner->state->f0[0u]);
     const u32 previous_id = record->f4.f0;
     const u32 packet_id = packet->f0;
     if (previous_id == packet_id) {

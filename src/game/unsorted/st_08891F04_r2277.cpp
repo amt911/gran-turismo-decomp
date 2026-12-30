@@ -29,7 +29,7 @@ using namespace st_08891F04_r2277;
 // Formats a number (a0, a1 = its two words; a3 = decimals) into the buffer (t0, size t1), then rewrites it with a '.'
 // before the decimals and, when a group size (a2) is given, a ',' between groups; the text is built backwards on the
 // stack and copied back.
-GT_FUNCTION(0x08ABE3A4u, func_08ABE3A4, Void, (Game &game, u32 low, u32 high, s32 group, s32 decimals, Ptr<u8> buffer, u32 size)) {
+GT_FUNCTION(0x08ABE3A4u, format_decimal_number, Void, (Game &game, u32 low, u32 high, s32 group, s32 decimals, Ptr<u8> buffer, u32 size)) {
     GT_FRAME(0xA0u);
     // The caller's registers stay in the frame: a text buffer that reaches up here reads them.
     const Saved saved(game.rt, game.ctx, frame, {{19u, 0x8Cu}, {18u, 0x88u}, {17u, 0x84u}, {31u, 0x90u}, {16u, 0x80u}});

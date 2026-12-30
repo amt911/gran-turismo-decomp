@@ -61,7 +61,7 @@ GT_FUNCTION(0x08850750u, adhoc_init_04B808_setSettingData, Void, (Game &game, u3
     const u32 again = value_slot->f0;
     if (again == 0u) gt_core_null_object_check(game);
     call_virtual(game, again, 0xD8u, {again});
-    const u32 number = func_088A7628(game, converted, field_dc);
+    const u32 number = set_setting_data(game, converted, field_dc);
     assign_integer(game, output, frame.at(0u), number);
 }
 

@@ -19,14 +19,14 @@ using namespace structured;
 
 // Reads the word table at 0x08D40674 + 0x234 + 4*`index` (a0) when the index is below 0x20; otherwise asserts through
 // 0x08AD83B8 when the flag word at 0x08CDFB3C is odd and answers 0.
-GT_FUNCTION(0x08ADEACCu, func_08ADEACC, Word, (Game &game, u32 index)) {
+GT_FUNCTION(0x08ADEACCu, get_table_word, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
     if (index < 0x20u) {
         return word(game, &g_08D40674 + index * 4u + 0x234u);
     }
     if ((g_08CDFB3C->f0 & 1u) != 0u) {
-        func_08AD83B8(game, g_08CDFB40->f0, text_08C90FE4, 0x2D4u, text_08C9101C, index);
+        log_formatted_message(game, g_08CDFB40->f0, text_08C90FE4, 0x2D4u, text_08C9101C, index);
     }
     return 0u;
 }
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08ADEACCu, func_08ADEACC, Word, (Game &game, u32 index)) {
 // Allocates a free node from the global list at 0x08D409A4 for the owner a0 (a1/a2 kept on the frame, a3 count,
 // t0 value source), fills its halfwords at +0x38 from 0x08AEF0FC(source, i), announces them with 0x08AE9E94,
 // initialises the node (0x08AE68D8, 0x08ADC1CC) and splices it into the owner's list at +0x18. Answers the node, or 0 on failure.
-GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> owner, u32 first, u32 second, s32 count, Ptr<Object_08AE70C0_4> source)) {
+GT_FUNCTION(0x08AE70C0u, create_voice_group, Word, (Game &game, Ptr<Object_08AE70C0> owner, u32 first, u32 second, s32 count, Ptr<Object_08AE70C0_4> source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> 
     const Ptr<Object_08AE740C> node = static_cast<s32>(free->f8) >= 0 ? free : nullptr;
     if (node == 0u) {
         if ((g_08CDFB3C->f0 & 0x2u) != 0u)
-            func_08AD83B8(game, g_08CDFB44, text_08C91908, 0x37Eu, text_08C919F0);
+            log_formatted_message(game, g_08CDFB44, text_08C91908, 0x37Eu, text_08C919F0);
         return 0u;
     }
     const Ptr<s16> table = node + 0x38u;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> 
         Ptr<s16> at = table;
         s32 index = 0;
         for (;;) {
-            const u32 value = func_08AEF0FC(game, source, static_cast<u32>(index));
+            const u32 value = claim_entry_for_source(game, source, static_cast<u32>(index));
             const s32 stored = static_cast<s16>(value);
             *at = value;
             ++index;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> 
                 aborting = true;
                 break;
             }
-            func_08AE9E94(game, static_cast<u32>(stored), 0x08AE6EF4u, table);
+            set_record_callback(game, static_cast<u32>(stored), 0x08AE6EF4u, table);
             if (index >= count) break;
         }
         if (!aborting) {
@@ -88,11 +88,11 @@ GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> 
             }
             if (value < 0) {
                 if ((g_08CDFB3C->f0 & 0x2u) != 0u)
-                    func_08AD83B8(game, g_08CDFB44, text_08C91908, 0x39Eu, text_08C919DC);
+                    log_formatted_message(game, g_08CDFB44, text_08C91908, 0x39Eu, text_08C919DC);
                 aborting = true;
             } else {
                 for (s32 i = 0; i < count; ++i)
-                    func_08AE9E94(game, static_cast<u32>(table[i]), 0x08AE6F58u, node);
+                    set_record_callback(game, static_cast<u32>(table[i]), 0x08AE6F58u, node);
             }
         }
     }
@@ -100,9 +100,9 @@ GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> 
         for (s32 i = 0; i < count; ++i) {
             const s32 entry = table[i];
             if (entry >= 0) {
-                func_08AEF874(game, static_cast<u32>(entry), 3u, 0u, 0u);
+                dispatch_channel_event(game, static_cast<u32>(entry), 3u, 0u, 0u);
                 const s32 reloaded = table[i];
-                func_08AEF1A8(game, static_cast<u32>(reloaded));
+                clear_entry_flag(game, static_cast<u32>(reloaded));
             }
         }
         const Ptr<Object_08AE740C> previous = node->f0;
@@ -148,14 +148,14 @@ GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> 
     node->f42 = 0u;
     node->f50 = 0u;
     node->f51 = 0u;
-    func_08AE68D8(game, address_of(node->f5C));
+    reset_header_and_entries(game, address_of(node->f5C));
     node->f5C.f0 = minus_one;
     const u32 reloaded_second = local_4;
     node->fA8 = 0u;
     node->fAC = 0u;
     node->fB0 = 0u;
     node->fB4 = 0u;
-    func_08ADC1CC(game, reloaded_second);
+    try_add_record_reference(game, reloaded_second);
     const Ptr<Object_08AE740C> current = node->f0;
     if (current != node) {
         current->f4 = node->f4;
@@ -178,7 +178,7 @@ GT_FUNCTION(0x08AE70C0u, func_08AE70C0, Word, (Game &game, Ptr<Object_08AE70C0> 
 // Creates a voice group from the record 0x08ADBE98(kind, mode) finds: builds a parameter block on the stack, lets
 // 0x08AE70C0 allocate the result, starts each of its voices and fills in the result. Returns it, or 0.
 // a0 = object, a1 = context, a2 = kind, a3 = mode, t0 = first, t1 = count, t2 = second, t3 = third.
-GT_FUNCTION(0x08AE7618u, func_08AE7618, Word,
+GT_FUNCTION(0x08AE7618u, create_voice_group_from_record, Word,
             (Game &game, Ptr<Object_08AE753C> object, u32 context, u32 kind, u32 mode, u32 first, u32 count, u32 second, u32 third)) {
     GT_FRAME(0xA0u);
     Saved saved(game.rt, game.ctx, frame,
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08AE7618u, func_08AE7618, Word,
     put(game, frame.at(0x64u), object);
     put(game, frame.at(0x68u), context);
     put(game, frame.at(0x6Cu), mode);
-    const Ptr<Object_08ADCF48> record = func_08ADBE98(game, kind, mode, frame.at(0x60u));
+    const Ptr<Object_08ADCF48> record = get_slot_descriptor(game, kind, mode, frame.at(0x60u));
     if (record == 0u) {
         return 0u;
     }
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08AE7618u, func_08AE7618, Word,
     }
     put(game, frame.at(0x50u), bit_field(node->f11, 6u, 1u));
 
-    const Ptr<Object_08AE740C> result = func_08AE70C0(game, word(game, frame.at(0x64u)), word(game, frame.at(0x68u)), kind, static_cast<u32>(voices), frame.at(0u));
+    const Ptr<Object_08AE740C> result = create_voice_group(game, word(game, frame.at(0x64u)), word(game, frame.at(0x68u)), kind, static_cast<u32>(voices), frame.at(0u));
     if (result == 0u) {
         return 0u;
     }
@@ -262,15 +262,15 @@ GT_FUNCTION(0x08AE7618u, func_08AE7618, Word,
         const u32 id = static_cast<u32>(*voice);
         layer += layer_step;
         source += source_step;
-        func_08AEF874(game, id, 0u, frame.at(0u), 0u);
-        func_08AEF874(game, static_cast<u32>(*voice), 7u, 0u, 0u);
+        dispatch_channel_event(game, id, 0u, frame.at(0u), 0u);
+        dispatch_channel_event(game, static_cast<u32>(*voice), 7u, 0u, 0u);
     }
     result->f48 = record->f18;
     result->f4A = record->f1A;
     const s32 samples = signed_of(record->fC << 12);
     result->f4C = static_cast<u32>(samples / 44100);
     if ((record->f0 & 4u) != 0u) {
-        const u32 converted = func_08ADCEC4(game, kind, word(game, frame.at(0x6Cu)), result + 0x30u);
+        const u32 converted = get_row_cells(game, kind, word(game, frame.at(0x6Cu)), result + 0x30u);
         put(game, result + 0x2Cu, converted);
     }
     result->f54 = word(game, frame.at(0x38u));
@@ -282,7 +282,7 @@ GT_FUNCTION(0x08AE7618u, func_08AE7618, Word,
 
 // For the four 12-byte entries of the source (from +0x1A) whose halfword +6 is set, adds
 // scale * (s16)+8 * 0x08CB6140 * 0x08CB6144 / (s16)+0xA to the matching float and stores its fractional part.
-GT_FUNCTION(0x08AE87F8u, func_08AE87F8, Void, (Game &game, Ptr<Object_08AE87C4> source, Ptr<float> slot, float scale)) {
+GT_FUNCTION(0x08AE87F8u, accumulate_fractional_steps, Void, (Game &game, Ptr<Object_08AE87C4> source, Ptr<float> slot, float scale)) {
     const float first_factor = g_08CB6140;
     const float second_factor = g_08CB6144;
     Ptr<Object_08AE87F8_record> record = source + 0x1Au;

@@ -16,7 +16,7 @@ using namespace structured;
 
 // Under the lock at self, passes the frame interval (word +0xF0 of the object at 0x08CFFAAC, times 1e-6,
 // clamped to [1/60, 0.05]) to 0x08869444 for the member at self + 0x30.
-GT_FUNCTION(0x0880B938u, func_0880B938, Word, (Game &game, Ptr<Object_0880B5E8> self)) {
+GT_FUNCTION(0x0880B938u, update_menu_locked, Word, (Game &game, Ptr<Object_0880B5E8> self)) {
     const Ptr<Object_0880B938_source> source = g_08CFFAAC;
     {
         GT_FRAME(0x20u);
@@ -29,7 +29,7 @@ GT_FUNCTION(0x0880B938u, func_0880B938, Word, (Game &game, Ptr<Object_0880B5E8> 
             interval = longest;
         }
         gt_libc_page_heap_heap_lock(game, self);
-        func_08869444(game, self + 0x30u, interval);
+        update_menu(game, self + 0x30u, interval);
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self));
 }

@@ -22,7 +22,7 @@ namespace {
 static u32 make_room_675(Game &game, u32 slot) {
     const u32 text = word(game, slot);
     const u32 grown = word(game, text - 0xCu) + 1u;
-    if (word(game, text - 8u) < grown || s32_at(game, text - 4u) > 0) func_08C75840(game, slot, grown);
+    if (word(game, text - 8u) < grown || s32_at(game, text - 4u) > 0) reserve_string_capacity_2(game, slot, grown);
     return grown;
 }
 static void store_last_675(Game &game, u32 slot, u32 character, u32 grown) {
@@ -44,7 +44,7 @@ static void release_string_675(Game &game, u32 text) {
 
 // money_put of a digit string: writes the amount at t0 to the stream buffer iterator a1 using the locale of the ios a2 (fill
 // character a3): grouping, decimal point, symbol, sign and padding. Returns the updated iterator (buffer, failed byte).
-GT_FUNCTION(0x08C6500Cu, func_08C6500C, DoubleWord, (Game &game, Ptr<Object_08C593D8>, Ptr<Object_08C6500C_1> iterator, Ptr<Object_08C6500C_2> ios, u32 fill, Ptr<Object_08C6500C_4> digits_string)) {
+GT_FUNCTION(0x08C6500Cu, put_money_digits, DoubleWord, (Game &game, Ptr<Object_08C593D8>, Ptr<Object_08C6500C_1> iterator, Ptr<Object_08C6500C_2> ios, u32 fill, Ptr<Object_08C6500C_4> digits_string)) {
     const u32 fill_character = static_cast<u32>(static_cast<s8>(fill));
     VariableFrame frame(game, 0xA0u);
     const Frame slots(game, 0u);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08C6500Cu, func_08C6500C, DoubleWord, (Game &game, Ptr<Object_08C5
     put(game, frame.at(0x50u), fill_character);
     put(game, frame.at(0x20u), buffer);
     put8(game, frame.at(0x24u), failed);
-    const u32 ctype_value = func_08B64C80(game, locale);
+    const u32 ctype_value = get_entry_for_locale_id(game, locale);
     put(game, frame.at(0x48u), ctype_value);
     const u32 index = LocaleId_index_of(game, &g_08D77490);
     const Ptr<Object_08C6500C_ios_loaded> ios_loaded = word(game, frame.at(0x4Cu));
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08C6500Cu, func_08C6500C, DoubleWord, (Game &game, Ptr<Object_08C5
         for (u32 offset = 0x14u; offset <= 0x34u; offset += 4u) put(game, made + offset, 0u);
         made->f43 = 0u;
         func_08C6304C(game, made, locale);
-        func_08B5C2F8(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(made), index);
+        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(made), index);
         punct = cache_slot->f0;
     }
 
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08C6500Cu, func_08C6500C, DoubleWord, (Game &game, Ptr<Object_08C5
 
     if (count != 0u) {
         put(game, number, table_08D774A4);
-        func_08C75840(game, number, count * 2u);
+        reserve_string_capacity_2(game, number, count * 2u);
         const s32 fraction = signed_of(punct->f2C);
         s32 whole = signed_of(count - static_cast<u32>(fraction));
         if (whole > 0) {
@@ -130,10 +130,10 @@ GT_FUNCTION(0x08C6500Cu, func_08C6500C, DoubleWord, (Game &game, Ptr<Object_08C5
             if (grouping_length != 0u) {
                 const Ptr<u8> grouped = frame.alloca_bytes(count * 2u, 0x1Eu, 4u);
                 const u32 separator = static_cast<u32>(punct->f12);
-                const u32 grouped_end = func_08C5942C(game, grouped, separator, punct->f8, grouping_length, digits, digits + static_cast<u32>(whole));
-                func_08C74DD8(game, number, grouped, grouped_end - grouped);
+                const u32 grouped_end = insert_digit_separators(game, grouped, separator, punct->f8, grouping_length, digits, digits + static_cast<u32>(whole));
+                assign_characters(game, number, grouped, grouped_end - grouped);
             } else {
-                func_08C74DD8(game, number, digits, static_cast<u32>(whole));
+                assign_characters(game, number, digits, static_cast<u32>(whole));
             }
         }
         if (signed_of(punct->f2C) > 0) {
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08C6500Cu, func_08C6500C, DoubleWord, (Game &game, Ptr<Object_08C5
         if ((flags & 0x200u) != 0u) total += punct->f18;
         put(game, frame.at(0x30u), adjust);
         put(game, output, table_08D774A4);
-        func_08C75840(game, output, total * 2u);
+        reserve_string_capacity_2(game, output, total * 2u);
 
         const u32 width = word(game, word(game, frame.at(0x4Cu)) + 8u);
         const bool internal = word(game, frame.at(0x30u)) == 0x10u && total < width;

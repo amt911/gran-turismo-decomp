@@ -31,7 +31,7 @@ s32 scaled_by_100(s32 value, u32 factor) {
 
 // 0x0892CE18 (a1 = a record, a2 = a factor block): the signed half at +0x20 and the byte at +0x24 are each scaled by the
 // record's factors (u16 at +0, byte at +5) and divided by 1000 and 100; v0 is the first result.
-GT_FUNCTION(0x0892CE18u, func_0892CE18, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> self, Ptr<Object_0892CE18_2> factors)) {
+GT_FUNCTION(0x0892CE18u, scale_two_fields_by_factors, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> self, Ptr<Object_0892CE18_2> factors)) {
     const s32 half = scaled_by_1000(static_cast<s32>(static_cast<u32>(static_cast<s16>((self->f20)))),
                                     factors->f0);
     self->f20 = static_cast<u32>(half);
@@ -41,7 +41,7 @@ GT_FUNCTION(0x0892CE18u, func_0892CE18, Void, (Game &game, Ptr<Object_0892C9F0>,
 }
 
 // 0x0892CF40.
-GT_FUNCTION(0x0892CF40u, func_0892CF40, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> self, Ptr<Object_0892CF40_2> factors)) {
+GT_FUNCTION(0x0892CF40u, scale_two_fields_by_percent, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> self, Ptr<Object_0892CF40_2> factors)) {
     const s32 first = scaled_by_100(static_cast<s32>(self->f10A),
                                     factors->f0);
     const s32 second = scaled_by_100(static_cast<s32>(self->f10C),
@@ -51,7 +51,7 @@ GT_FUNCTION(0x0892CF40u, func_0892CF40, Void, (Game &game, Ptr<Object_0892C9F0>,
 }
 
 // 0x0892D108: byte-identical to 0x0892CF40.
-GT_FUNCTION(0x0892D108u, func_0892D108, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> self, Ptr<Object_0892D108_2> factors)) {
+GT_FUNCTION(0x0892D108u, scale_two_fields_by_percent_2, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> self, Ptr<Object_0892D108_2> factors)) {
     const s32 first = scaled_by_100(static_cast<s32>(self->f10A),
                                     factors->f0);
     const s32 second = scaled_by_100(static_cast<s32>(self->f10C),
@@ -61,7 +61,7 @@ GT_FUNCTION(0x0892D108u, func_0892D108, Void, (Game &game, Ptr<Object_0892C9F0>,
 }
 
 // 0x0892D164: byte-identical to 0x0892CF40.
-GT_FUNCTION(0x0892D164u, func_0892D164, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> self, Ptr<Object_0892D164_2> factors)) {
+GT_FUNCTION(0x0892D164u, scale_two_fields_by_percent_3, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> self, Ptr<Object_0892D164_2> factors)) {
     const s32 first = scaled_by_100(static_cast<s32>(self->f10A),
                                     factors->f0);
     const s32 second = scaled_by_100(static_cast<s32>(self->f10C),
@@ -91,7 +91,7 @@ GT_FUNCTION(0x0892D6A4u, func_0892D6A4, Void, (Game &game, Ptr<Object_0892C9F0>,
 }
 
 // 0x08C1E04C: a half at +0x14 from the object's vtable slot 0x38.
-GT_FUNCTION(0x08C1E04Cu, func_08C1E04C, Word, (Game &game, Ptr<hShort> self, Ptr<Object_08C1E04C_1> holder)) {
+GT_FUNCTION(0x08C1E04Cu, hShort_read_value_from_object, Word, (Game &game, Ptr<hShort> self, Ptr<Object_08C1E04C_1> holder)) {
     GT_FRAME(0x10u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08C1E04Cu, func_08C1E04C, Word, (Game &game, Ptr<hShort> self, Ptr
 }
 
 // 0x08C1E458: a byte at +0x14 from the object's vtable slot 0x34.
-GT_FUNCTION(0x08C1E458u, func_08C1E458, Word, (Game &game, Ptr<hByte> self, Ptr<Object_08C1E458_1> holder)) {
+GT_FUNCTION(0x08C1E458u, hByte_read_value_from_object, Word, (Game &game, Ptr<hByte> self, Ptr<Object_08C1E458_1> holder)) {
     GT_FRAME(0x10u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);

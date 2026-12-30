@@ -25,11 +25,11 @@ using namespace st_089AA708;
 
 // Updates self's position channels (x at +0x74, y at +0x80, z at +0x8C) toward the targets at +0xE4/+0xE8/+0xEC with a step from dt,
 // under the mutex 0x08CF4A2C; +0xC0, +0xFC, +0xFD, +0xFA must be set and +0x6D clear. z moves only once x and y arrived, then +0xFB is set.
-GT_FUNCTION(0x089AA708u, func_089AA708, Void, (Game &game, Ptr<Object_089A8920> self, float dt)) {
+GT_FUNCTION(0x089AA708u, move_position_toward_target, Void, (Game &game, Ptr<Object_089A8920> self, float dt)) {
     const u32 lock = data_08CF4A2C;
     {
         GT_FRAME(0x30u);
-        func_089A8920(game, self, dt);
+        add_seconds_as_ticks(game, self, dt);
         const u32 source = self->fC0;
         if (source == 0u) {
             return;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x089AA708u, func_089AA708, Void, (Game &game, Ptr<Object_089A8920> 
         if (distance_x < one) {
             x_channel->f8 = target_x;
         } else {
-            const float moved = func_089A94EC(game, target_x, current_x, 8.0f, step);
+            const float moved = approach_target_value_2(game, target_x, current_x, 8.0f, step);
             x_channel->f8 = moved;
         }
         x_channel->f0 = 0u;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x089AA708u, func_089AA708, Void, (Game &game, Ptr<Object_089A8920> 
             y_channel->f4 = 0u;
         } else {
             const float from = self->fE8;
-            const float moved = func_089A94EC(game, from, y_channel->f8, 8.0f, step);
+            const float moved = approach_target_value_2(game, from, y_channel->f8, 8.0f, step);
             y_channel->f8 = moved;
             y_channel->f0 = 0u;
             y_channel->f4 = 0u;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x089AA708u, func_089AA708, Void, (Game &game, Ptr<Object_089A8920> 
                 z_channel->f0 = 0u;
                 self->fFA = 0u;
             } else {
-                func_08B29034(game, z_channel, target_z, step);
+                blend_value_toward_target(game, z_channel, target_z, step);
             }
             self->fFB = 1u;
         }

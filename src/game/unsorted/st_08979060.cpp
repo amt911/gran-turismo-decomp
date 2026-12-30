@@ -125,12 +125,12 @@ GT_FUNCTION(0x08979910u, MUpdateContext_removeTickCallback, Void, (Game &game, u
     const u32 self = holder;
     if (self == 0u) gt_core_null_object_check(game);
     const u32 value = entry_value_342(game.rt, game.ctx, entries);
-    func_089798C0(game, self, value);
+    clear_tick_callback_slot(game, self, value);
     gt_core_holder_destroy(game, &holder);
 }
 
 // Resets the four holders at a0 + 0x19C, each from a temporary built by 0x08A76AAC with 0x08CF6ED8.
-GT_FUNCTION(0x0897999Cu, func_0897999C, Void, (Game &game, Ptr<Object_089771F4> self)) {
+GT_FUNCTION(0x0897999Cu, clear_tick_callbacks, Void, (Game &game, Ptr<Object_089771F4> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, temporary, 0u);
     u32 slot = self + 0x19Cu;
@@ -143,15 +143,15 @@ GT_FUNCTION(0x0897999Cu, func_0897999C, Void, (Game &game, Ptr<Object_089771F4> 
 
 // Resets the object a0: clears its flags and holders, updates its view, copies the pair at +0x74 to +0x7C, empties the
 // list at +0x18 under the lock at +0x20, and ends in 0x08A5BC6C.
-GT_FUNCTION(0x08979A6Cu, func_08979A6C, Word, (Game &game, Ptr<Object_089771F4> self)) {
+GT_FUNCTION(0x08979A6Cu, mUpdateContext_reset_state, Word, (Game &game, Ptr<Object_089771F4> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_089FD5AC> list = address_of(self->f18);
         const u32 lock = self + 0x20u;
         self->f1AC = 0u;
         self->f198 = 0u;
-        func_0897999C(game, self);
-        func_0897851C(game, self);
+        clear_tick_callbacks(game, self);
+        reset_two_holder_lists(game, self);
         const u32 view = func_08977260(game, pointer_cast<Object_08977260>(self));
         call_virtual(game, view, 0x198u, {view});
         const Ptr<Object_0897876C_end_word> first = self->f48.f2C.f0;
@@ -198,21 +198,21 @@ GT_FUNCTION(0x0897E0ACu, mTransform_register_members, Word, (Game &game, Ptr<Obj
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, &g_08CF6F14, 0x0897E00Cu);
-    func_08B87108(game, object, text_08CA3358, 0x0897DC1Cu);
-    func_08B87108(game, object, text_08CA3360, 0x0897DCECu);
-    func_08B87108(game, object, text_08CA336C, 0x0897DDBCu);
-    func_08B87108(game, object, text_08CA3374, 0x0897DE4Cu);
-    func_08B87108(game, object, text_08CA337C, 0x0897DEDCu);
-    return func_08B87108(game, object, text_08CA3384, 0x0897DB90u);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x0897E00Cu);
+    register_native_method(game, object, text_08CA3358, 0x0897DC1Cu);
+    register_native_method(game, object, text_08CA3360, 0x0897DCECu);
+    register_native_method(game, object, text_08CA336C, 0x0897DDBCu);
+    register_native_method(game, object, text_08CA3374, 0x0897DE4Cu);
+    register_native_method(game, object, text_08CA337C, 0x0897DEDCu);
+    return register_native_method(game, object, text_08CA3384, 0x0897DB90u);
 }
 
 // Asks 0x089BD4DC about a0 and, when it answers non-null, continues in 0x089A2BF8(answer, a0).
-GT_FUNCTION(0x0897E404u, func_0897E404, Void, (Game &game, Ptr<mToolTipFace> self)) {
+GT_FUNCTION(0x0897E404u, notify_live_target_with_self, Void, (Game &game, Ptr<mToolTipFace> self)) {
     Ptr<Object_089A2BF8> found = 0u;
     {
         GT_FRAME(0x10u);
-        found = func_089BD4DC(game, pointer_cast<Object_089BD4DC>(self));
+        found = resolve_cached_live_target(game, pointer_cast<Object_089BD4DC>(self));
     }
     if (found != 0u) func_089A2BF8(game, found, self);
 }
@@ -226,7 +226,7 @@ GT_FUNCTION(0x0897FDE0u, mToolTipFace_value, Word, (Game &game, u32 out, u32 sou
     mToolTipFace_holder_from(game, address_of(holder), source);
     const Ptr<mToolTipFace> self = holder;
     if (self == 0u) gt_core_null_object_check(game);
-    func_0897F134(game, address_of(text), self);
+    get_text_locked(game, address_of(text), self);
     StringObject_make(game, &created, &text);
     if (out != address_of(created)) gt_core_holder_reset(game, out, created);
     gt_core_holder_destroy(game, &created);

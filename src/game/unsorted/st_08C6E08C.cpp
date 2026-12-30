@@ -81,7 +81,7 @@ using namespace st_08C6E08C;
 
 // num_get reader of an unsigned 64-bit integer: `begin` and `end` are {reader, character} cursors, `host` the ios_base,
 // `state_out` the iostate word, `value_out` the parsed value. Returns the cursor {reader, character} where it stopped.
-GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C6E08C_1> begin, Ptr<Object_08C6E08C_2> end, Ptr<Object_08C6E08C_3> host, u32 state_out, u32 value_out)) {
+GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C6E08C_1> begin, Ptr<Object_08C6E08C_2> end, Ptr<Object_08C6E08C_3> host, u32 state_out, u32 value_out)) {
     GT_FRAME(0x90u);
     const Saved callers(game.rt, game.ctx, frame,
                         {{16u, 0x60u}, {17u, 0x64u}, {18u, 0x68u}, {19u, 0x6Cu}, {20u, 0x70u}, {21u, 0x74u}, {22u, 0x78u},
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
         created->f25 = 0u;
         created->f64 = 0u;
         func_08C661C4(game, created, word(game, frame.at(0x3Cu)));
-        func_08B5C2F8(game, word(game, word(game, frame.at(0x3Cu))), pointer_cast<Object_08B5C2F8_1>(created), index);
+        install_slot_entry(game, word(game, word(game, frame.at(0x3Cu))), pointer_cast<Object_08B5C2F8_1>(created), index);
         cache = cache_entry->f0;
     }
     const u32 flags_field = host->fC;
@@ -209,8 +209,8 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
     put(game, search_count_slot, base == 16u ? 0x16u : base);
     const bool reserve = cache->f10 != 0u;
     put(game, text, table_08D774A4);  // the shared empty string
-    if (reserve) func_08C75840(game, text, 0x20u);
-    const u64 limit = func_08B702B4(game, 0xFFFFFFFFu, 0xFFFFFFFFu, base, 0u);
+    if (reserve) reserve_string_capacity_2(game, text, 0x20u);
+    const u64 limit = divide_unsigned_int64(game, 0xFFFFFFFFu, 0xFFFFFFFFu, base, 0u);
     put(game, digits_slot, word(game, atoms_slot) + 4u);
 
     if (at_end) {
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
                     break;
                 }
                 const u32 atom =
-                    func_08B79998(game, word(game, digits_slot), static_cast<u32>(current), word(game, search_count_slot));
+                    find_byte_in_memory(game, word(game, digits_slot), static_cast<u32>(current), word(game, search_count_slot));
                 if (atom == 0u) {
                     at_end = false;
                     break;
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08C6E08Cu, func_08C6E08C, DoubleWord, (Game &game, Ptr<Object_08C5
         const u32 group = word(game, group_length);
         make_room_zr917(game.rt, game.ctx, text, size);
         append_zr917(game, text, group, size, &g_08CDBE28);
-        if (func_08B60568(game, cache->f8, cache->fC, text) == 0u) {
+        if (verify_digit_grouping(game, cache->f8, cache->fC, text) == 0u) {
             const Ptr<u32> failed_state = word(game, flags_slot);
             *failed_state |= 4u;
         }

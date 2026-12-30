@@ -26,7 +26,7 @@ using namespace structured;
 
 // Builds the object (a0) from the source (a1) with value a2 at +0: copies two arrays of `count` references (retaining each
 // non-null one) and duplicates up to six strings, stopping at the first null one.
-GT_FUNCTION(0x08B5CFFCu, func_08B5CFFC, Word, (Game &game, Ptr<Object_08B5CFFC> object, Ptr<Object_08B5CFFC_1> source, u32 value)) {
+GT_FUNCTION(0x08B5CFFCu, construct_copy_from_source, Word, (Game &game, Ptr<Object_08B5CFFC> object, Ptr<Object_08B5CFFC_1> source, u32 value)) {
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     u32 count = source->f8;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08B5CFFCu, func_08B5CFFC, Word, (Game &game, Ptr<Object_08B5CFFC> 
 // Compares the text, read forwards, against the string at *expected (its length at string - 0xC), read backwards from the end of
 // the shorter of the two: answers whether it matches, also checking the text byte after the compared part against the string's
 // first byte.
-GT_FUNCTION(0x08B60568u, func_08B60568, Word, (Game &game, u32 text, u32 length, Ptr<Object_08B60568_2> expected)) {
+GT_FUNCTION(0x08B60568u, verify_digit_grouping, Word, (Game &game, u32 text, u32 length, Ptr<Object_08B60568_2> expected)) {
     const Ptr<s8> pattern = expected->f0;
     const u32 text_last = length - 1u;
     u32 remaining = word(game, pattern - 0xCu) - 1u;
@@ -128,11 +128,11 @@ GT_FUNCTION(0x08B60568u, func_08B60568, Word, (Game &game, u32 text, u32 length,
 
 // Creates an object from a2 and, unless 0x08B61534 reports the slot (a0) busy, stores in it what 0x08B78750 makes of a1 and
 // the object. Returns the slot (with its flag at +4 set) or 0.
-GT_FUNCTION(0x08B615E0u, func_08B615E0, Word, (Game &game, Ptr<Object_08B61528> slot, u32 source, u32 key)) {
+GT_FUNCTION(0x08B615E0u, open_stream_into_slot, Word, (Game &game, Ptr<Object_08B61528> slot, u32 source, u32 key)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B77F84_2> object = func_08B613D8(game, key);
+    const Ptr<Object_08B77F84_2> object = get_file_open_mode(game, key);
     if (object != 0u && func_08B61534(game, pointer_cast<u32>(slot)) == 0u) {
-        const Ptr<Object_08B6197C_1> handle = func_08B78750(game, source, object);
+        const Ptr<Object_08B6197C_1> handle = open_stream_for_current_thread(game, source, object);
         slot->f0 = handle;
         if (handle != 0u) {
             slot->f4 = 1u;
@@ -150,10 +150,10 @@ GT_FUNCTION(0x08B61674u, func_08B61674, Word, (Game &game, Ptr<Object_08B61674> 
         return 0u;
     }
     if (slot->f4 != 0u) {
-        const Ptr<u32> error = func_08B77D40(game);
+        const Ptr<u32> error = get_thread_record(game);
         *error = 0u;
-        while (func_08B77E28(game, slot->f0) != 0u) {
-            if (*Ptr<u32>{func_08B77D40(game)} != 4u) {
+        while (close_stream_2(game, slot->f0) != 0u) {
+            if (*Ptr<u32>{get_thread_record(game)} != 4u) {
                 slot->f0 = 0u;
                 return 0u;
             }
@@ -164,33 +164,33 @@ GT_FUNCTION(0x08B61674u, func_08B61674, Word, (Game &game, Ptr<Object_08B61674> 
 }
 
 // Calls 0x08B7E894 on the handle of the object (a0) with a1 and a2, again while it returns -1 with error 4. Returns its result.
-GT_FUNCTION(0x08B61718u, func_08B61718, Word, (Game &game, Ptr<Object_08B61528> object, u32 buffer, u32 size)) {
+GT_FUNCTION(0x08B61718u, read_retrying_on_interrupt, Word, (Game &game, Ptr<Object_08B61528> object, u32 buffer, u32 size)) {
     GT_FRAME(0x20u);
     u32 result;
     do {
         const u32 handle = func_08B61664(game, pointer_cast<Object_08B61664>(object));
         result = func_08B7E894(game, handle, buffer, size);
         if (result != 0xFFFFFFFFu) break;
-    } while (*Ptr<u32>{func_08B77D40(game)} == 4u);
+    } while (*Ptr<u32>{get_thread_record(game)} == 4u);
     return result;
 }
 
 // Parses the text (a0) into the 8-byte value at a1 under the locale at 0x08CB5B14; on failure sets bit 2 of the state word
 // at a2. Does nothing if that bit is already set.
-GT_FUNCTION(0x08B61A80u, func_08B61A80, Void, (Game &game, u32 text, Ptr<Object_08B61A80_1> out, Ptr<u32> state)) {
+GT_FUNCTION(0x08B61A80u, scan_long_double_c_locale, Void, (Game &game, u32 text, Ptr<Object_08B61A80_1> out, Ptr<u32> state)) {
     GT_FRAME(0x30u);
     const u32 failed = *state & 4u;
     if (failed != 0u) {
         return;
     }
-    const u32 current_locale = func_08B79794(game, 0u, 0u);
-    const Ptr<u8> saved_locale = func_08B7BBF4(game, current_locale);
-    func_08B79794(game, 0u, table_08CB5B14);
-    const Ptr<u32> error = func_08B77D40(game);
+    const u32 current_locale = set_name_if_known(game, 0u, 0u);
+    const Ptr<u8> saved_locale = duplicate_string_2(game, current_locale);
+    set_name_if_known(game, 0u, table_08CB5B14);
+    const Ptr<u32> error = get_thread_record(game);
     *error = 0u;
-    const u32 matched = func_08B7B5D8(game, text, text_08CB5B18, frame.at(0x0u));
+    const u32 matched = scan_string(game, text, text_08CB5B18, frame.at(0x0u));
 
-    if (matched != 0u && matched != 0xFFFFFFFFu && *Ptr<u32>{func_08B77D40(game)} != 0x22u) {
+    if (matched != 0u && matched != 0xFFFFFFFFu && *Ptr<u32>{get_thread_record(game)} != 0x22u) {
         const u32 low = word(game, frame.at(0x0u));
         const u32 high = word(game, frame.at(0x4u));
         out->f0 = low;
@@ -198,39 +198,39 @@ GT_FUNCTION(0x08B61A80u, func_08B61A80, Void, (Game &game, u32 text, Ptr<Object_
     } else {
         *state |= 4u;
     }
-    func_08B79794(game, 0u, saved_locale);
+    set_name_if_known(game, 0u, saved_locale);
     gt_libc_free(game, saved_locale);
 }
 
 // Converts the text (a0) to a 64-bit value stored at a1, under the locale at 0x08CB5B14; if nothing was read or it is out of
 // range, sets bit 2 of the state word at a2. Does nothing if that bit is already set.
-GT_FUNCTION(0x08B61CDCu, func_08B61CDC, Void, (Game &game, Ptr<u8> text, Ptr<Object_08B61CDC_1> out, Ptr<u32> state)) {
+GT_FUNCTION(0x08B61CDCu, parse_double_c_locale, Void, (Game &game, Ptr<u8> text, Ptr<Object_08B61CDC_1> out, Ptr<u32> state)) {
     GT_FRAME(0x30u);
     const u32 failed = *state & 4u;
     if (failed != 0u) {
         return;
     }
-    const u32 current_locale = func_08B79794(game, 0u, 0u);
-    const Ptr<u8> saved_locale = func_08B7BBF4(game, current_locale);
-    func_08B79794(game, 0u, table_08CB5B14);
-    const Ptr<u32> error = func_08B77D40(game);
+    const u32 current_locale = set_name_if_known(game, 0u, 0u);
+    const Ptr<u8> saved_locale = duplicate_string_2(game, current_locale);
+    set_name_if_known(game, 0u, table_08CB5B14);
+    const Ptr<u32> error = get_thread_record(game);
     *error = 0u;
-    const u64 value = func_08B7DC1C(game, text, frame.at(0x0u));
+    const u64 value = parse_double_current_thread(game, text, frame.at(0x0u));
     const u32 end = word(game, frame.at(0x0u));
 
-    if (text != end && *Ptr<u32>{func_08B77D40(game)} != 0x22u) {
+    if (text != end && *Ptr<u32>{get_thread_record(game)} != 0x22u) {
         out->f0 = static_cast<u32>(value);
         out->f4 = static_cast<u32>(value >> 32);
     } else {
         *state |= 4u;
     }
-    func_08B79794(game, 0u, saved_locale);
+    set_name_if_known(game, 0u, saved_locale);
     gt_libc_free(game, saved_locale);
 }
 
 // Frees the block at a0: a block of the 512-byte pool at 0x08D6E1A0 has its bit cleared in the used mask with interrupts
 // suspended; any other goes to free() from 0x50 bytes before.
-GT_FUNCTION(0x08B61DF4u, func_08B61DF4, Void, (Game &game, u32 block)) {
+GT_FUNCTION(0x08B61DF4u, free_pooled_block, Void, (Game &game, u32 block)) {
     constexpr u32 pool_begin = data_08D6E1A0;
     constexpr u32 pool_end = data_08D721A0;
     constexpr Ptr<Object_08B61DF4_used_mask> used_mask = &g_08D6E194;

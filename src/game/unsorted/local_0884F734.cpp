@@ -22,7 +22,7 @@ namespace gt::game {
 using namespace structured;
 
 // Frees the block, then takes one from the counter at 0x08CE2CEC and returns the new count.
-GT_FUNCTION(0x0884F734u, func_0884F734, Word, (Game &game, u32 block)) {
+GT_FUNCTION(0x0884F734u, free_block_and_decrement_count, Word, (Game &game, u32 block)) {
     {
         GT_FRAME(0x10u);
         gt_libc_free(game, block);
@@ -34,7 +34,7 @@ GT_FUNCTION(0x0884F734u, func_0884F734, Word, (Game &game, u32 block)) {
 
 // value - step; unless the flag's low byte is set, wrapped by the float at object+0x14: above half of it drops by it,
 // below the negated half grows by it.
-GT_FUNCTION(0x089010A0u, func_089010A0, Float, (Game &game, Ptr<Object_08900DE8> object, u32 flag, float value, float step)) {
+GT_FUNCTION(0x089010A0u, subtract_and_wrap, Float, (Game &game, Ptr<Object_08900DE8> object, u32 flag, float value, float step)) {
     const float moved = value - step;
     if ((flag & 0xFFu) != 0u) return moved;
     const float limit = object->f14;
@@ -46,7 +46,7 @@ GT_FUNCTION(0x089010A0u, func_089010A0, Float, (Game &game, Ptr<Object_08900DE8>
 
 // Clamps a byte value: value and other are taken modulo 256; when other < value it becomes other, when value < low it becomes
 // low's byte. Returns (value - (value - low) % step) & 0xFF.
-GT_FUNCTION(0x08944388u, func_08944388, Word, (Game &game, u32 value, u32 low, u32 other, u32 step)) {
+GT_FUNCTION(0x08944388u, clamp_byte_to_step, Word, (Game &game, u32 value, u32 low, u32 other, u32 step)) {
     const u32 masked = value & 0xFFu;
     u32 clamped = masked;
     if (signed_of(other) < signed_of(masked)) clamped = other & 0xFFu;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08944388u, func_08944388, Word, (Game &game, u32 value, u32 low, u
 }
 
 // Calls the function of every node of the list with its argument; a node is {function, argument, next}.
-GT_FUNCTION(0x08ABD144u, func_08ABD144, Void, (Game &game, Ptr<Object_08ABD144> list)) {
+GT_FUNCTION(0x08ABD144u, call_listed_functions, Void, (Game &game, Ptr<Object_08ABD144> list)) {
     GT_FRAME(0x10u);
     for (Ptr<Object_08ABD144> node = list; node != 0u; node = node->f8) {
         const u32 function = node->f0;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08ABD144u, func_08ABD144, Void, (Game &game, Ptr<Object_08ABD144> 
 
 // Walks the list at the global 0x08D74F44 (an empty list answers 0x08D70000). Each node's +4 is an object whose function at
 // +8 runs with the registers as they stand, v0 holding the object, so a callee that leaves v0 alone answers the object.
-GT_FUNCTION(0x08B20C00u, func_08B20C00, Word, (Game &game)) {
+GT_FUNCTION(0x08B20C00u, call_listed_object_methods, Word, (Game &game)) {
     Ptr<Object_08B20C00_node> node = g_08D74F44;
     if (node == 0u) return 0x08D70000u;
     GT_FRAME(0x10u);
@@ -98,15 +98,15 @@ GT_FUNCTION(0x08B29E88u, gt_game_crc32, Word, (Game &game, u32 initial, Ptr<u8> 
 }
 
 // The word behind the pointer that 0x08B62100's result holds, or 0 when that pointer is null.
-GT_FUNCTION(0x08B65C84u, func_08B65C84, Word, (Game &game)) {
+GT_FUNCTION(0x08B65C84u, get_current_exception_type, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B65C84_object> object = Ptr<Object_08B65C84_given>(func_08B62100(game))->f0;
+    const Ptr<Object_08B65C84_object> object = Ptr<Object_08B65C84_given>(get_exception_globals(game))->f0;
     if (object == 0u) return 0u;
     return object->f0;
 }
 
 // Copies a 3x3 float matrix to destination transposed (element row*3+col goes to col*3+row).
-GT_FUNCTION(0x08C464BCu, func_08C464BC, Void, (Game &game, Ptr<float> destination, Ptr<float> source)) {
+GT_FUNCTION(0x08C464BCu, transpose_matrix3, Void, (Game &game, Ptr<float> destination, Ptr<float> source)) {
     for (u32 index = 0u; index < 9u; ++index) {
         const float value = source[index];
         destination[(index % 3u) * 3u + index / 3u] = value;

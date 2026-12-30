@@ -25,7 +25,7 @@ using namespace structured;
 
 // Notifies a matching item through the owner, then optionally builds and attaches the flagged object.
 // Arguments: self is the gate object, item is the candidate, owner is the object holding the callback slot.
-GT_FUNCTION(0x089702C8u, func_089702C8, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08809BB0_1> item, u32 owner)) {
+GT_FUNCTION(0x089702C8u, mWidget_notify_item_and_call_handler, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08809BB0_1> item, u32 owner)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -35,7 +35,7 @@ GT_FUNCTION(0x089702C8u, func_089702C8, Word, (Game &game, Ptr<Object_08808D54> 
     GT_LOCAL(Object_08A5BAD8, local_20, 0x20u);
     const GuestResult answer = call_virtual(game, owner, 0x118u, {owner});
     if (answer.v0 == self && item != 0u) {
-        func_08968B00(game, item, self);
+        visit_tree_attachments_second(game, item, self);
     }
     if ((self->f60 & 4u) == 0u || (self->fE0 & 0x20000000u) == 0u) {
         return 0u;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08973B54u, mWatcher_holder_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08973B5Cu, mWatcher_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CF3F7C = result;
     return result;
 }
@@ -118,8 +118,8 @@ GT_FUNCTION(0x08973B8Cu, func_08973B8C, Void, (Game &game, Ptr<Object_08973B8C> 
     self->f18 = value;
 }
 
-// func_08973B94(this): constructor — base SlotObject_construct, vtable 0x08CBA718, the stamp +0x20 cleared, +0x14 = 1.
-GT_FUNCTION(0x08973B94u, func_08973B94, Void, (Game &game, Ptr<mWatcher> self)) {
+// mWatcher_construct(this): constructor — base SlotObject_construct, vtable 0x08CBA718, the stamp +0x20 cleared, +0x14 = 1.
+GT_FUNCTION(0x08973B94u, mWatcher_construct, Void, (Game &game, Ptr<mWatcher> self)) {
     {
         GT_FRAME(0x10u);
         (void)SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -131,9 +131,9 @@ GT_FUNCTION(0x08973B94u, func_08973B94, Void, (Game &game, Ptr<mWatcher> self)) 
     self->f18 = 0u;
 }
 
-// func_08973C2C(this) -> 1 (and the stamp +0x20 = now) once more than the period +0x18 (in 60 Hz frames of
+// is_period_elapsed(this) -> 1 (and the stamp +0x20 = now) once more than the period +0x18 (in 60 Hz frames of
 // 16666 us) has passed since the stamp; 1 when there is no period; else 0.
-GT_FUNCTION(0x08973C2Cu, func_08973C2C, Word, (Game &game, Ptr<Object_08973C2C> self)) {
+GT_FUNCTION(0x08973C2Cu, is_period_elapsed, Word, (Game &game, Ptr<Object_08973C2C> self)) {
     const u32 period = self->f18;
     if (static_cast<s32>(period) <= 0) return 1u;
     GuestResult now;
@@ -206,9 +206,9 @@ GT_FUNCTION(0x08973DC4u, func_08973DC4, Word, (Game &game, Ptr<u32> target)) {
     return Holder_copy(game, target, &g_08CF6ED8);
 }
 
-// func_08973DD0(this): marks this pending (+0x14 = 0), stamps it (+0x20 = func_08B2E05C()) and queues it
-// (func_089788CC) on the shared object's func_089C4FD4.
-GT_FUNCTION(0x08973DD0u, func_08973DD0, Void, (Game &game, Ptr<Object_08973DD0> self)) {
+// stamp_and_queue_pending(this): marks this pending (+0x14 = 0), stamps it (+0x20 = func_08B2E05C()) and queues it
+// (queue_value) on the shared object's func_089C4FD4.
+GT_FUNCTION(0x08973DD0u, stamp_and_queue_pending, Void, (Game &game, Ptr<Object_08973DD0> self)) {
     self->f14 = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08973DD0u, func_08973DD0, Void, (Game &game, Ptr<Object_08973DD0> 
     const u64 now = func_08B2E05C(game);
     self->f20 = static_cast<u32>(now);
     self->f24 = static_cast<u32>(now >> 32);
-    func_089788CC(game, queue, self);
+    queue_value(game, queue, self);
 }
 
 GT_FUNCTION(0x08973E4Cu, mWatcher_take_or_empty, Word, (Game &game, Ptr<u32> out, Ptr<Object_08973E4C_1> source)) {

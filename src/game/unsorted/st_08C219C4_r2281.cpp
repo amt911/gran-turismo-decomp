@@ -15,7 +15,7 @@ using namespace structured;
 // the value within [t0 + 1, t1]; t3 is the stream whose locale facet at +0x6C maps characters, the caller's stack word
 // holds the error flags. Returns the begin iterator {buffer, cached character} in v0 / v1; sets bit 4 of the flags on a
 // short field.
-GT_FUNCTION(0x08C5C160u, func_08C5C160, DoubleWord,
+GT_FUNCTION(0x08C5C160u, parse_bounded_decimal_field, DoubleWord,
             (Game &game, u32, Ptr<Object_08C5C160_1> begin, Ptr<Object_08C5C160_2> end, u32 result, u32 minimum, s32 maximum, u32 digits, Ptr<Object_08C5C160_7> stream)) {
     constexpr u32 kEnd = 0xFFFFFFFFu;
     Frame frame(game, 0x60u);
@@ -27,7 +27,7 @@ GT_FUNCTION(0x08C5C160u, func_08C5C160, DoubleWord,
     Ptr<Object_08C5C160_cached> end_buffer = end->f0;
     u32 cached = begin->f4;
     u32 end_cached = end->f4;
-    put(game, frame.at(0x20u), func_08B64C80(game, address_of(stream->f6C)));
+    put(game, frame.at(0x20u), get_entry_for_locale_id(game, address_of(stream->f6C)));
     s32 scale = 10;
     if (digits != 2u) scale = digits != 4u ? 1 : 1000;
     const u32 lowest = minimum + 1u;

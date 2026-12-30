@@ -33,7 +33,7 @@ using namespace st_08BCCA54_r2185;
 // Constructor: allocates a 0x4B0-byte object, initialises all its members with their defaults and stores it in the holder
 // at a0 (object at +0, zero at +4, flag byte at +8). Returns the holder,
 // which lives in the frame (sp+4) and is read again from there at every use, as is the address object+0x458 (sp+0).
-GT_FUNCTION(0x08BCCA54u, func_08BCCA54, Word, (Game &game, u32 holder)) {
+GT_FUNCTION(0x08BCCA54u, Class_08CC43B8_construct, Word, (Game &game, u32 holder)) {
     Frame frame(game, 0x50u);
     put(game, frame.at(4u), holder);
     Saved(game.rt, game.ctx, frame, {{31u, 0x34u}, {30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u},
@@ -65,17 +65,17 @@ GT_FUNCTION(0x08BCCA54u, func_08BCCA54, Word, (Game &game, u32 holder)) {
     func_08BA1498(game);
     object->f38 = 0u;
     func_08BA1AB8(game);
-    func_08BA3718(game, object + 0x3Cu);
+    construct_records_and_static_entry(game, object + 0x3Cu);
     func_08B9FE44(game);
     func_08BA1964(game);
-    func_08BC624C(game);
+    init_static_sized_once_2(game);
     object->f3EC = 1.0f;
     object->f3F0 = 1.0f;
     object->f3F4 = 1.0f;
     object->f3F8 = 0.5f;
     put(game, frame.at(0u), object + 0x458u);
     func_08BCC9C8(game);
-    func_08BCBD68(game);
+    init_static_plain_once_2(game);
     func_08BCBCDC(game);
     func_08BCBBEC(game);
     func_08BCBAFC(game);
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08BCCA54u, func_08BCCA54, Word, (Game &game, u32 holder)) {
     object->f40C = 0.5f;
     object->f414 = 0.5f;
     func_08BCC93C(game);
-    func_08BC5B70(game);
+    init_static_sized_once(game);
     func_08BC5C54(game);
     object->f424 = 0u;
     object->f430 = 1.0f;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08BCCA54u, func_08BCCA54, Word, (Game &game, u32 holder)) {
     func_08BCC2AC(game);
     func_08BBA1DC(game);
     func_08BCC1BC(game);
-    func_08BC52E0(game);
+    init_static_plain_once(game);
     object->f49C = 100.0f;
     func_08BC53B0(game);
     object->f4A0 = 1000.0f;
@@ -141,12 +141,12 @@ GT_FUNCTION(0x08BCCA54u, func_08BCCA54, Word, (Game &game, u32 holder)) {
 // Calls 0x089D76A8 on a scratch object in the frame, then takes the record at index of the vector at self+0xA8 (40-byte records).
 // Below the record count (the exact division by 40) it goes to 0x08BE5DC0, otherwise index minus the count goes to 0x08BE6DB8. The scratch object
 // gets the vtable 0x08CCE6E0 and 0x089D6684 destroys it; that call's result is returned.
-GT_FUNCTION(0x08BE7134u, func_08BE7134, Word, (Game &game, Ptr<mScalarInterpolator> self, u32 index)) {
+GT_FUNCTION(0x08BE7134u, mScalarInterpolator_resize_records, Word, (Game &game, Ptr<mScalarInterpolator> self, u32 index)) {
     const Ptr<Object_08BE5A78> container = address_of(self->fA8);
     const u32 vtable = methods_08CCE6E0;
     GT_FRAME(0x40u);
     const u32 temporary = frame.at(0u);
-    func_089D76A8(game, temporary);
+    Class_08CCF440_construct_2(game, temporary);
     const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(self->fA8.f0);
     const Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(container->f4);
     const u32 count = static_cast<u32>(signed_of(end - begin) >> 3);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08BE7134u, func_08BE7134, Word, (Game &game, Ptr<mScalarInterpolat
     if (index < limit) {
         func_08BE5DC0(game, container, pointer_cast<Object_089A0774>(element), pointer_cast<Object_08BE5DC0_2>(end));
     } else {
-        func_08BE6DB8(game, container, pointer_cast<Object_08BE5DC0_2>(end), index - limit, temporary);
+        fill_insert_elements(game, container, pointer_cast<Object_08BE5DC0_2>(end), index - limit, temporary);
     }
       // v0 holds the vtable when the destroy call starts
     put(game, temporary, vtable);

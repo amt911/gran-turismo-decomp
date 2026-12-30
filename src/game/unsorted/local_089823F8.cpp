@@ -54,21 +54,21 @@ void rest_timers(Runtime &rt, u32 self, float leg, float target) {
 
 } // namespace
 
-GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_08809BB0_1> context, float hold, float reset, float step)) {
+GT_FUNCTION(0x089823F8u, update_scrolling_text, Word, (Game &game, Ptr<mToolTipFace> self, Ptr<Object_08809BB0_1> context, float hold, float reset, float step)) {
     constexpr u32 kFrameClock = &g_08CF68E8;
     GT_FRAME(0x40u);
     const s32 state = static_cast<s8>(u8_at(game, self + 0x206u));
     switch (static_cast<u32>(state) < 0x15u ? state : -1) {
     case 0: {
         {
-            func_08983E84(game, self + 0xF0u);
+            apply_text_draw_settings(game, self + 0xF0u);
             const float speed = float_at(game, word(game, kFrameClock) + 0x20u) * 14.0f;
             own_set(game, self, 0x234u, speed);
             if (speed <= 0.0f) own_set(game, self, 0x234u, 8.0f);
-            func_0897F134(game, frame.at(4u), self);
-            const float now = func_08A4DA48(game, word(game, kFrameClock), word(game, frame.at(4u)));
+            get_text_locked(game, frame.at(4u), self);
+            const float now = measure_text_height(game, word(game, kFrameClock), word(game, frame.at(4u)));
             own_set(game, self, 0x208u, now);
-            func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, self + 0x20Cu, self + 0x210u);
+            get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, self + 0x20Cu, self + 0x210u);
         }
         const float width = float_at(game, self + 0x20Cu);
         const float value = float_at(game, self + 0x208u);
@@ -218,14 +218,14 @@ GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, Ptr<mToolTipFace> sel
         break;
     case 20: {
         {
-            func_08983E84(game, self + 0xF0u);
+            apply_text_draw_settings(game, self + 0xF0u);
             const float speed = float_at(game, word(game, kFrameClock) + 0x20u) * 14.0f;
             own_set(game, self, 0x234u, speed);
             if (speed <= 0.0f) own_set(game, self, 0x234u, 8.0f);
-            func_0897F134(game, frame.at(4u), self);
-            const float now = func_08A4DA48(game, word(game, kFrameClock), word(game, frame.at(4u)));
+            get_text_locked(game, frame.at(4u), self);
+            const float now = measure_text_height(game, word(game, kFrameClock), word(game, frame.at(4u)));
             own_set(game, self, 0x208u, now);
-            func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, self + 0x20Cu, self + 0x210u);
+            get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, self + 0x20Cu, self + 0x210u);
         }
         const float leg = float_at(game, self + 0x20Cu) + 20.0f;
         own_set(game, self, 0x218u, 0.0f);
@@ -246,8 +246,8 @@ GT_FUNCTION(0x089823F8u, func_089823F8, Word, (Game &game, Ptr<mToolTipFace> sel
     default:
         break;
     }
-    func_08B29034(game, address_of(self->f21C), float_at(game, self + 0x214u), 0.1f);
-    return func_08B29034(game, address_of(self->f228), float_at(game, self + 0x218u), 0.3f);
+    blend_value_toward_target(game, address_of(self->f21C), float_at(game, self + 0x214u), 0.1f);
+    return blend_value_toward_target(game, address_of(self->f228), float_at(game, self + 0x218u), 0.3f);
 }
 
 } // namespace gt::game

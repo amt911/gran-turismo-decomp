@@ -69,12 +69,12 @@ GT_FUNCTION(0x088EB868u, func_088EB868, Word, (Game &game, Ptr<Object_088EB868> 
         if (found != 0u) value = found->f38;
         manager = func_08B0979C(game);
     }
-    return func_08B09FA0(game, manager, value);
+    return send_record_request(game, manager, value);
 }
 
 // Stores `value` (a1) at +0x558 of the object (a2), then hands it and what its helper's virtual +0x74 returns to
 // 0x088ED6F4.
-GT_FUNCTION(0x088EBCBCu, func_088EBCBC, Word, (Game &game, u32, u32 value, Ptr<Object_088EB410> self)) {
+GT_FUNCTION(0x088EBCBCu, store_value_and_update_child, Word, (Game &game, u32, u32 value, Ptr<Object_088EB410> self)) {
     u32 result;
     {
         GT_FRAME(0x10u);
@@ -82,11 +82,11 @@ GT_FUNCTION(0x088EBCBCu, func_088EBCBC, Word, (Game &game, u32, u32 value, Ptr<O
         self->f558 = value;
         result = call_virtual(game, helper, 0x74u, {helper}).v0;
     }
-    return func_088ED6F4(game, self, result);
+    return set_child_value(game, self, result);
 }
 
 // Stores `value` (a1) at +0x55C of the object (a2), and at +0x11C what its helper's virtual +0x74 returns.
-GT_FUNCTION(0x088EBCFCu, func_088EBCFC, Word, (Game &game, u32, u32 value, Ptr<Object_088EBCFC_2> self)) {
+GT_FUNCTION(0x088EBCFCu, store_value_and_member_result, Word, (Game &game, u32, u32 value, Ptr<Object_088EBCFC_2> self)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     const u32 helper = self->f538;
@@ -97,10 +97,10 @@ GT_FUNCTION(0x088EBCFCu, func_088EBCFC, Word, (Game &game, u32, u32 value, Ptr<O
 
 // Advances the counter at +0x560 of the object (a0). Returns 3 when the helper's virtual +0xA4 handles it (counter
 // restarts), 2 while the counter is within 60 * n, else 0 (calling 0x08B0A998 once past the limit unless virtual +0xB4).
-GT_FUNCTION(0x088EBFDCu, func_088EBFDC, Word, (Game &game, Ptr<Object_088EBFDC> self)) {
+GT_FUNCTION(0x088EBFDCu, poll_helper_with_timeout, Word, (Game &game, Ptr<Object_088EBFDC> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B099A4> manager = func_08B0979C(game);
-    const u32 count = func_08B099A4(game, manager, 0u);
+    const u32 count = get_timeout(game, manager, 0u);
     const u32 limit = count * 60u;
     u32 helper = self->f538;
     u32 elapsed = 0u;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x088EBFDCu, func_088EBFDC, Word, (Game &game, Ptr<Object_088EBFDC> 
 }
 
 // Address of the current 32-byte element (index at +0x53C, base at +0x544), or 0 when the index equals the end at +0x540.
-GT_FUNCTION(0x088ECA80u, func_088ECA80, Word, (Game &game, Ptr<Object_088EC56C_2> self)) {
+GT_FUNCTION(0x088ECA80u, get_current_element, Word, (Game &game, Ptr<Object_088EC56C_2> self)) {
     const u32 index = self->f53C;
     const u32 end = self->f540;
     Ptr<Object_088ECA80_result> element = 0u;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x088ECA80u, func_088ECA80, Word, (Game &game, Ptr<Object_088EC56C_2
 
 // Under the lock at +0x1C8: when the flag byte `index` at +0x210 is set, runs virtual +0x74 (object, index) and clears
 // it. Arguments: object, index.
-GT_FUNCTION(0x088ECF3Cu, func_088ECF3C, Void, (Game &game, Ptr<Object_088ECF3C> self, u32 index)) {
+GT_FUNCTION(0x088ECF3Cu, process_flagged_index, Void, (Game &game, Ptr<Object_088ECF3C> self, u32 index)) {
     const u32 lock = self + 0x1C8u;
     const Ptr<u8> flag = self + index + 0x210u;
     {
@@ -152,7 +152,7 @@ GT_FUNCTION(0x088ECF3Cu, func_088ECF3C, Void, (Game &game, Ptr<Object_088ECF3C> 
 
 // Services slot `index` (0x90 bytes each from +0x218) of the object if its id matches +0x51C: a slot marked at +0x88 goes
 // to virtual +0x78; one marked at +0x89 is given to the callback at +0x1F8 under the lock at +0x1C8 and unmarked.
-GT_FUNCTION(0x088ECFB0u, func_088ECFB0, Void, (Game &game, Ptr<Object_088ECF3C> self, u32 index)) {
+GT_FUNCTION(0x088ECFB0u, service_current_slot, Void, (Game &game, Ptr<Object_088ECF3C> self, u32 index)) {
     const Ptr<Object_088ECFB0_slot> slot = address_of(self->f218[index]);
     const u32 lock = self + 0x1C8u;
     u32 method = 0u;
@@ -228,13 +228,13 @@ GT_FUNCTION(0x088ED2ACu, Class_08CC3970_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // Under the lock at +8 of the object (a0), runs 0x088EED18 on each of the four 0x90-byte elements of the array at +4.
-GT_FUNCTION(0x088EEEB8u, func_088EEEB8, Void, (Game &game, Ptr<Object_088EEEB8> self)) {
+GT_FUNCTION(0x088EEEB8u, copy_all_internal_buffers, Void, (Game &game, Ptr<Object_088EEEB8> self)) {
     const u32 lock = self + 8u;
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, lock);
         for (u32 offset = 0u; offset != 0x240u; offset += 0x90u) {
-            func_088EED18(game, self->f4 + offset);
+            copy_between_internal_buffers(game, self->f4 + offset);
         }
     }
     gt_libc_page_heap_heap_unlock(game, lock);
@@ -242,7 +242,7 @@ GT_FUNCTION(0x088EEEB8u, func_088EEEB8, Void, (Game &game, Ptr<Object_088EEEB8> 
 
 // Under the lock at +4 of the object (a0), syncs 18 16-byte entries with the table at +0x38: when the flag at +0x280 is
 // set the entries at +0x160 are written to the table (flag cleared), else the table is read into +0x40.
-GT_FUNCTION(0x088EF344u, func_088EF344, Word, (Game &game, Ptr<Object_088EEF20> self)) {
+GT_FUNCTION(0x088EF344u, Class_08CC3A38_sync_entries_with_table, Word, (Game &game, Ptr<Object_088EEF20> self)) {
     const u32 lock = self + 4u;
     {
         GT_FRAME(0x10u);
@@ -261,9 +261,9 @@ GT_FUNCTION(0x088EF344u, func_088EF344, Word, (Game &game, Ptr<Object_088EEF20> 
 }
 
 // Runs 0x088EF828 on the object (a0), then clears its byte at +0x92.
-GT_FUNCTION(0x088EF448u, func_088EF448, Word, (Game &game, Ptr<Object_088EF448> self)) {
+GT_FUNCTION(0x088EF448u, load_default_table, Word, (Game &game, Ptr<Object_088EF448> self)) {
     GT_FRAME(0x10u);
-    const u32 result = func_088EF828(game, self);
+    const u32 result = copy_default_table(game, self);
     self->f92 = 0u;
     return result;
 }

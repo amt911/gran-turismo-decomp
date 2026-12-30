@@ -18,9 +18,9 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_0893C54C(const float *angle) -> the angle wrapped into [-pi, pi] (one turn added or taken; beyond
-// three half-turns func_0893C4F0 does it).
-GT_FUNCTION(0x0893C54Cu, func_0893C54C, Float, (Game &game, Ptr<float> source_angle)) {
+// normalize_angle_2(const float *angle) -> the angle wrapped into [-pi, pi] (one turn added or taken; beyond
+// three half-turns wrap_angle_2 does it).
+GT_FUNCTION(0x0893C54Cu, normalize_angle_2, Float, (Game &game, Ptr<float> source_angle)) {
     const float angle = *source_angle;
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
@@ -35,18 +35,18 @@ GT_FUNCTION(0x0893C54Cu, func_0893C54C, Float, (Game &game, Ptr<float> source_an
         else local_0 = angle - two_pi;
     }
     if (far) {
-        return func_0893C4F0(game, &local_0);
+        return wrap_angle_2(game, &local_0);
     }
     return local_0;
 }
 
-// func_0893C60C(a, b) -> angle(a) - angle(b), wrapped into [-pi, pi) by one turn.
-GT_FUNCTION(0x0893C60Cu, func_0893C60C, Float, (Game &game, Ptr<float> minuend, Ptr<float> b)) {
+// get_angle_difference(a, b) -> angle(a) - angle(b), wrapped into [-pi, pi) by one turn.
+GT_FUNCTION(0x0893C60Cu, get_angle_difference, Float, (Game &game, Ptr<float> minuend, Ptr<float> b)) {
     constexpr float kPi = std::bit_cast<float>(0x40490FDBu);
     constexpr float kTwoPi = std::bit_cast<float>(0x40C90FDBu);
     GT_FRAME(0x20u);
-    const float angle_a = func_0893C54C(game, minuend);
-    float difference = angle_a - func_0893C54C(game, b);
+    const float angle_a = normalize_angle_2(game, minuend);
+    float difference = angle_a - normalize_angle_2(game, b);
     if (kPi <= difference) {
         difference = difference - kTwoPi;
     } else if (difference < -kPi) {
@@ -61,7 +61,7 @@ GT_FUNCTION(0x0893C780u, func_0893C780, Word, (Game &game, Ptr<Car> self, u32 in
 }
 
 // Fade level and phase for a frame of a timed display.
-GT_FUNCTION(0x0893C798u, func_0893C798, Float, (Game &game, s32 frames, Ptr<u32> phase, float value)) {
+GT_FUNCTION(0x0893C798u, get_fade_level_and_phase, Float, (Game &game, s32 frames, Ptr<u32> phase, float value)) {
     if (frames >= 0x2D0) {
         value = 0.0f;
         *phase = 0u;
@@ -83,15 +83,15 @@ GT_FUNCTION(0x0893C798u, func_0893C798, Float, (Game &game, s32 frames, Ptr<u32>
 GT_FUNCTION(0x0893C804u, func_0893C804, Void, (Game &)) {
 }
 
-// func_0893C968(this): for the four wheels, entry i (kEntryAt) = {v0, v2, -v1} of the three components
-// func_0893C80C(this, i, j, func_0893C91C(this, i)) gives.
-GT_FUNCTION(0x0893C968u, func_0893C968, Void, (Game &game, Ptr<Car> self)) {
+// update_wheel_vectors(this): for the four wheels, entry i (kEntryAt) = {v0, v2, -v1} of the three components
+// get_combined_slot_value(this, i, j, get_combined_record_offset(this, i)) gives.
+GT_FUNCTION(0x0893C968u, update_wheel_vectors, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x40u);
     for (u32 i = 0; i < 4u; ++i) {
         const Ptr<Object_0893C968_entry> entry = func_0893C780(game, self, i);
-        const float t = func_0893C91C(game, self, i);
+        const float t = get_combined_record_offset(game, self, i);
         for (u32 j = 0; j < 3u; ++j)
-            put(game, frame.at(4u * j), std::bit_cast<u32>(func_0893C80C(game, self, i, j, t)));
+            put(game, frame.at(4u * j), std::bit_cast<u32>(get_combined_slot_value(game, self, i, j, t)));
         entry->f0 = word(game, frame.at(0u));
         entry->f4 = word(game, frame.at(8u));
         entry->f8 = std::bit_cast<u32>(-float_at(game, frame.at(4u)));
@@ -99,18 +99,18 @@ GT_FUNCTION(0x0893C968u, func_0893C968, Void, (Game &game, Ptr<Car> self)) {
 }
 
 // 0x0893CBCC (a0 = self): one grip/slip update step. state = self[8], q = self[0xC]. Nothing happens when state[0x69C] is
-// zero or func_089557BC(self) answers non-zero. Otherwise func_089547A0(self), func_0893CA3C(self; f12 = state[0x6A8]) and
-// state[0x69C] = func_0893C870(self, state[0x69C] << 4) & 0xFF run; with a non-zero low nibble of that byte: for i = 0..3
-// d_i = q[0x364 + 116 * (i >> 1)] - func_08955300(self, i)[0xC8] (0 when negative) fill sp[0..0xC]; with a = d0, b = d1,
+// zero or func_089557BC(self) answers non-zero. Otherwise compute_wheel_offsets_z(self), update_slot_records_2(self; f12 = state[0x6A8]) and
+// state[0x69C] = flag_wheels_below_limit(self, state[0x69C] << 4) & 0xFF run; with a non-zero low nibble of that byte: for i = 0..3
+// d_i = q[0x364 + 116 * (i >> 1)] - get_indexed_state_member(self, i)[0xC8] (0 when negative) fill sp[0..0xC]; with a = d0, b = d1,
 // c = d2, e = d3, rate = q[0x20]: x = a + (c - a) * rate, y = b + (e - b) * rate, u = (a + b) / 2, w = (c + e) / 2. The
-// smaller of x / y (when they differ) goes through func_08B4A430(x - y; f13 = q[0x1C]) whose answer is added to
+// smaller of x / y (when they differ) goes through compute_arctangent2(x - y; f13 = q[0x1C]) whose answer is added to
 // state[0x700], and half of it accumulates; the same with u / w (f13 = q[0x18]) into state[0x6FC]. The sum goes into
 // state[0x18] (the whole block is skipped when x and y are both zero, and the u / w half when u and w are both zero).
-// Then func_0893C3E4(state + 0x1C, + 0x28, + 0x34, + 0x6FC, + 0x700, + 0x704), and v = state[0x54] * sum_j
+// Then compute_rotation_axes(state + 0x1C, + 0x28, + 0x34, + 0x6FC, + 0x700, + 0x704), and v = state[0x54] * sum_j
 // state[0x6CC + 4j] * state[0x4C + 4j] + state[0x60] * sum_j state[0x6CC + 4j] * state[0x58 + 4j] (j = 0..2) is clamped to
 // at most 0 and kept in state[0x6D4] when it is above the old value. v0 = state + 0xC (the loop's leftover pointer) on
 // every path that reaches the tail; the two early exits leave 0 and the first call's answer.
-GT_FUNCTION(0x0893CBCCu, func_0893CBCC, Void, (Game &game, Ptr<Car> self)) {
+GT_FUNCTION(0x0893CBCCu, update_tilt_from_wheel_gaps, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x60u);
     const Ptr<Object_0893CBCC_state> state = pointer_cast<Object_0893CBCC_state>(self->state);  // s1
     if (state->f69C == 0u) {
@@ -119,15 +119,15 @@ GT_FUNCTION(0x0893CBCCu, func_0893CBCC, Void, (Game &game, Ptr<Car> self)) {
     }
     const Ptr<CarRecord> q = self->record;  // s4
     if (func_089557BC(game, self) != 0u) return;
-    func_089547A0(game, self);
-    func_0893CA3C(game, self);
-    const u32 nibbles = func_0893C870(game, self, u32(state->f69C) << 4u) & 0xFFu;
+    compute_wheel_offsets_z(game, self);
+    update_slot_records_2(game, self);
+    const u32 nibbles = flag_wheels_below_limit(game, self, u32(state->f69C) << 4u) & 0xFFu;
     state->f69C = nibbles;
     const float half = std::bit_cast<float>(0x3F000000u);
     if ((nibbles & 0xFu) != 0u) {
         for (u32 i = 0u; i != 4u; ++i) {
             const float base = q->f360[i >> 1u].f0[1u];  // the delay slot of the call
-            const Ptr<Object_0893CBCC_entry> entry = func_08955300(game, self, i);
+            const Ptr<Object_0893CBCC_entry> entry = get_indexed_state_member(game, self, i);
             const float gap = base - entry->fC8;
             if (gap < 0.0f) put(game, frame.at(4u * i), 0u);
             else put_float(game, frame.at(4u * i), gap);
@@ -144,11 +144,11 @@ GT_FUNCTION(0x0893CBCCu, func_0893CBCC, Void, (Game &game, Ptr<Car> self)) {
         float total = 0.0f;
         if (!(x == 0.0f && y == 0.0f)) {
             if (y < x) {
-                const float answer = func_08B4A430(game, x - y, q->track);
+                const float answer = compute_arctangent2(game, x - y, q->track);
                 state->f700 = answer + state->f700;
                 total = hot::psp_mul(y, half);
             } else if (x < y) {
-                const float answer = func_08B4A430(game, x - y, q->track);
+                const float answer = compute_arctangent2(game, x - y, q->track);
                 state->f700 = answer + state->f700;
                 total = hot::psp_mul(x, half);
             } else {
@@ -158,11 +158,11 @@ GT_FUNCTION(0x0893CBCCu, func_0893CBCC, Void, (Game &game, Ptr<Car> self)) {
         if (u != 0.0f || w != 0.0f) {
             float smaller;
             if (w < u) {
-                const float answer = func_08B4A430(game, u - w, q->wheel_base);
+                const float answer = compute_arctangent2(game, u - w, q->wheel_base);
                 state->f6FC = answer + state->f6FC;
                 smaller = hot::psp_mul(w, half);
             } else if (u < w) {
-                const float answer = func_08B4A430(game, u - w, q->wheel_base);
+                const float answer = compute_arctangent2(game, u - w, q->wheel_base);
                 state->f6FC = answer + state->f6FC;
                 smaller = hot::psp_mul(u, half);
             } else {
@@ -172,7 +172,7 @@ GT_FUNCTION(0x0893CBCCu, func_0893CBCC, Void, (Game &game, Ptr<Car> self)) {
         }
         state->f18 = total + state->f18;
     }
-    func_0893C3E4(game, address_of(state->f1C), address_of(state->f28), address_of(state->f34), address_of(state->f6FC), address_of(state->f700), address_of(state->f704));
+    compute_rotation_axes(game, address_of(state->f1C), address_of(state->f28), address_of(state->f34), address_of(state->f6FC), address_of(state->f700), address_of(state->f704));
     float sum_a = 0.0f;  // f3
     float sum_b = 0.0f;  // f4
     for (u32 j = 0u; j != 3u; ++j) {
@@ -185,11 +185,11 @@ GT_FUNCTION(0x0893CBCCu, func_0893CBCC, Void, (Game &game, Ptr<Car> self)) {
     if (state->f6CC[2u] < value) state->f6CC[2u] = value;
 }
 
-// func_0893CF04(this): the car's (+0x8) downforce share +0x6A8 — 1 on the ground (func_089557BC), else the
-// dot of +0x64.. and +0x34.. (at least 0.5) — and each wheel's (func_08955300) +0xD0 — 1, or its contact
+// update_downforce_shares(this): the car's (+0x8) downforce share +0x6A8 — 1 on the ground (func_089557BC), else the
+// dot of +0x64.. and +0x34.. (at least 0.5) — and each wheel's (get_indexed_state_member) +0xD0 — 1, or its contact
 // normal (func_0893C780) dotted with the car's up (+0x34, -+0x38, +0x3C), at least 0.5; then
-// func_0893CA3C(share) and +0x69C = func_0893C870(this, 0).
-GT_FUNCTION(0x0893CF04u, func_0893CF04, Void, (Game &game, Ptr<Car> self)) {
+// update_slot_records_2(share) and +0x69C = flag_wheels_below_limit(this, 0).
+GT_FUNCTION(0x0893CF04u, update_downforce_shares, Void, (Game &game, Ptr<Car> self)) {
     const Ptr<CarState> car = self->state;
     GT_FRAME(0x30u);
     const u32 grounded = func_089557BC(game, self);
@@ -203,7 +203,7 @@ GT_FUNCTION(0x0893CF04u, func_0893CF04, Void, (Game &game, Ptr<Car> self)) {
         if (share < 0.5f) car->f6A8 = 0.5f;
     }
     for (u32 i = 0u; i < 4u; ++i) {
-        const Ptr<Object_0893CF04_wheel> wheel = func_08955300(game, self, i);
+        const Ptr<Object_0893CF04_wheel> wheel = get_indexed_state_member(game, self, i);
         if (grounded != 0u) {
             wheel->fD0 = 1.0f;
             continue;
@@ -214,13 +214,13 @@ GT_FUNCTION(0x0893CF04u, func_0893CF04, Void, (Game &game, Ptr<Car> self)) {
         wheel->fD0 = dot;
         if (dot < 0.5f) wheel->fD0 = 0.5f;
     }
-    (void)func_0893CA3C(game, self);
-    car->f69C = static_cast<u8>(static_cast<u8>(func_0893C870(game, self, 0u)));
+    (void)update_slot_records_2(game, self);
+    car->f69C = static_cast<u8>(static_cast<u8>(flag_wheels_below_limit(game, self, 0u)));
 }
 
 // Float table lookup: the entry for a1 >> 1 at self holds floats at +0x1384 (first) and +0x28 (second). When first is nonzero,
 // second -= first * (1 - 0x08B499B8(0x08B4A430(a1-float, first))). Returns second, negated when a1 is even.
-GT_FUNCTION(0x0893D064u, func_0893D064, Float, (Game &game, Ptr<CarRecord> self, u32 selector, float, float past)) {
+GT_FUNCTION(0x0893D064u, get_wheel_lateral_offset, Float, (Game &game, Ptr<CarRecord> self, u32 selector, float, float past)) {
     float kept_f21 = 0.0f;
     float kept_f20 = 0.0f;
     GT_FRAME(0x20u);
@@ -231,9 +231,9 @@ GT_FUNCTION(0x0893D064u, func_0893D064, Float, (Game &game, Ptr<CarRecord> self,
     const float first = self->f1384[static_cast<s32>(selector) >> 1];
     float second = self->f28[static_cast<s32>(selector) >> 1];
     if (!(first == 0.0f)) {
-        const float answer = func_08B4A430(game, past, first);
+        const float answer = compute_arctangent2(game, past, first);
         const float next_f0_2 = answer;
-        const float answer_2 = func_08B499B8(game, next_f0_2);
+        const float answer_2 = compute_sine(game, next_f0_2);
         second = second - first * (1.0f - answer_2);
     }
     if ((selector & 1u) == 0u) second = -second;
@@ -242,7 +242,7 @@ GT_FUNCTION(0x0893D064u, func_0893D064, Float, (Game &game, Ptr<CarRecord> self,
 
 // Interpolates between the two floats at self + (a1 >> 1) * 4 + 0x136C / + 0x1374 by f13 (an extra term from the scale at
 // self + 0x1394 scaled by f12, signed by a1, when a1 < 2), and answers it in extra_amount; v0 keeps the address that was indexed.
-GT_FUNCTION(0x0893D0F4u, func_0893D0F4, Float, (Game &game, Ptr<CarRecord> self, u32 index, float extra_amount, float blend)) {
+GT_FUNCTION(0x0893D0F4u, interpolate_indexed_value, Float, (Game &game, Ptr<CarRecord> self, u32 index, float extra_amount, float blend)) {
     const float origin = self->f136C[static_cast<s32>(index) >> 1];
     const float step = self->f1374[static_cast<s32>(index) >> 1] * blend;
     float value = origin + step;
@@ -260,15 +260,15 @@ GT_FUNCTION(0x0893D0F4u, func_0893D0F4, Float, (Game &game, Ptr<CarRecord> self,
     return value;
 }
 
-// func_0893D188(self): the four wheels' drive shares of a car (self+8 = car state). With func_089557BC(self) set it
+// update_wheel_surface_state(self): the four wheels' drive shares of a car (self+8 = car state). With func_089557BC(self) set it
 // only copies wheel 0's position (+0x30 / +0x34) to state+0x690 unless that wheel is off (+0x2C). Otherwise it counts
 // the wheels on the ground (func_08954670) and those with surface flag +0x2F bit 0, then per wheel: the surface type
-// (func_08954618, steady when func_08954688 confirms it, +0xEC), the surface table self->+0xE4 by type (+0x1A8 grip,
+// (get_effective_kind, steady when func_08954688 confirms it, +0xEC), the surface table self->+0xE4 by type (+0x1A8 grip,
 // +0x208 frequency, +0x280 squared bumps, +0x268 scaled by the wheel's +0x4C) gives the bump force +0xC4 = grip x
 // (cos(x f) + sin(z f) [- 2] ...). From state byte +1 >= 0x7D the slip +0xC0 also follows the wheel's speed and the
 // sideways slip for types 3-4, the axle weights self+0xC +0x60 are summed, and the slip share goes to state+0x698.
 // Ends storing the counts and wheel 0's position in the state; returns the grounded count.
-GT_FUNCTION(0x0893D188u, func_0893D188, Void, (Game &game, Ptr<Car> self)) {
+GT_FUNCTION(0x0893D188u, update_wheel_surface_state, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, grounded_slot, 0u);
     const Ptr<CarState> state = self->state;
@@ -287,7 +287,7 @@ GT_FUNCTION(0x0893D188u, func_0893D188, Void, (Game &game, Ptr<Car> self)) {
     grounded_slot = 0u;
     u32 flagged = 0u;
     for (u32 i = 0u; i < 4u; ++i) {
-        const Ptr<Object_0893D188_tyre> tyre = func_08955300(game, self, i);
+        const Ptr<Object_0893D188_tyre> tyre = get_indexed_state_member(game, self, i);
         const Ptr<Object_08954618> wheel = func_0893C780(game, self, i);
         tyre->fED = 0u;
         if (wheel->f2C != 0u) continue;
@@ -301,7 +301,7 @@ GT_FUNCTION(0x0893D188u, func_0893D188, Void, (Game &game, Ptr<Car> self)) {
     float slip_sum = 0.0f;
     const Ptr<Object_0893D188_surfaces> surfaces = self->world + 0xE4u;
     for (u32 i = 0u; i < 4u; ++i) {
-        const Ptr<Object_0893BB3C_wheel> tyre = func_08955300(game, self, i);
+        const Ptr<Object_0893BB3C_wheel> tyre = get_indexed_state_member(game, self, i);
         const Ptr<Object_08954618> wheel = func_0893C780(game, self, i);
         const float previous_slip = tyre->fC4;
         if (wheel->f2C != 0u) {
@@ -310,7 +310,7 @@ GT_FUNCTION(0x0893D188u, func_0893D188, Void, (Game &game, Ptr<Car> self)) {
         } else {
             const u32 old_type = tyre->fE9;
             const float height = wheel->fC;
-            const u32 type = func_08954618(game, wheel);
+            const u32 type = get_effective_kind(game, wheel);
             tyre->fE9 = type;
             const bool steady = old_type == type && func_08954688(game, wheel, old_type) != 0u;
             tyre->fEC = steady ? 1u : 0u;
@@ -325,8 +325,8 @@ GT_FUNCTION(0x0893D188u, func_0893D188, Void, (Game &game, Ptr<Car> self)) {
                 const float frequency = surfaces->f208[current];
                 const float z = wheel->f8;
                 const u32 squared = static_cast<u32>(static_cast<s32>(static_cast<s8>(surfaces->f280[current])));
-                const float a = func_08B49CC8(game, hot::psp_mul(wheel->f0, frequency));
-                float bump = a + func_08B499B8(game, hot::psp_mul(z, frequency));
+                const float a = compute_cosine(game, hot::psp_mul(wheel->f0, frequency));
+                float bump = a + compute_sine(game, hot::psp_mul(z, frequency));
                 if (squared == 1u) {
                     const bool negative = bump < 0.0f;
                     bump = hot::psp_mul(bump, bump);
@@ -411,7 +411,7 @@ GT_FUNCTION(0x0893D188u, func_0893D188, Void, (Game &game, Ptr<Car> self)) {
 // the block. The byte at 0x08CDE655 selects the plain piecewise form; otherwise the shape is eased through the curve
 // at 0x08B49D7C and blended with the weights at 0x08CF2A28..0x08CF2A40 when the byte at 0x08CF2A48 is set.
 // v0 = f0 = the mapped value.
-GT_FUNCTION(0x0893D6A4u, func_0893D6A4, Float, (Game &game, Ptr<Object_0893D6A4> block, u32 index, float input)) {
+GT_FUNCTION(0x0893D6A4u, map_input_through_curve, Float, (Game &game, Ptr<Object_0893D6A4> block, u32 index, float input)) {
     GT_FRAME(0x30u);
     const float a18 = block->f18;
     const float negative_knee_output = block->f1C;
@@ -421,7 +421,7 @@ GT_FUNCTION(0x0893D6A4u, func_0893D6A4, Float, (Game &game, Ptr<Object_0893D6A4>
     const float positive_knee_output = block->f2C;
     const float a30 = block->f30;
     const float a34 = block->f34;
-    const auto curve = [&](float x) { return func_08B49D7C(game, x); };
+    const auto curve = [&](float x) { return sqrt_or_zero(game, x); };
     float result;
     if (static_cast<u8>(g_08CDE655) != 0u) {
         if (input < 0.0f) {
@@ -487,24 +487,24 @@ GT_FUNCTION(0x0893D6A4u, func_0893D6A4, Float, (Game &game, Ptr<Object_0893D6A4>
     return result;
 }
 
-// func_0893D9AC(car): one suspension step for the four wheels (func_08955300(car, i); axle i/2 has its parameters at
+// update_suspension(car): one suspension step for the four wheels (get_indexed_state_member(car, i); axle i/2 has its parameters at
 // state+0x360 + 0x74 * axle, state = car+0xC, constants = car+8).
 // 1. Each wheel's +0xE4 gets a load-transfer term built from the axle's state+0x10 / +0x28 values, the wheel geometry
 //    of func_0893C780 and the constants +0x34.. / +0x6CC...
 // 2. The wheel travel +0xCC integrates with the time step func_0895549C over the spring force +0xDC, damper force +0xE0
 //    (per the axle's mass +0x40) and gravity (constants +0x3C * 9.8), clamped to the axle's range [+4, +8]. Above the
-//    ground height +0xC8 the wheel is airborne: rate +0xD4 kept within [-1, 1], damper func_0893D6A4, no load. On it
+//    ground height +0xC8 the wheel is airborne: rate +0xD4 kept within [-1, 1], damper map_input_through_curve, no load. On it
 //    the travel is held at the ground, the rate follows the ground (constants +0x4F8), the spring and bump stop
-//    (+0x14, +0x3C below +0) and the damper (with the bump term +0x48, plus func_089584F4 when state+0x140E is set)
+//    (+0x14, +0x3C below +0) and the damper (with the bump term +0x48, plus compute_suspension_force when state+0x140E is set)
 //    give the load +0x54 (zero below 0.0098). Byte +0xE8 records the contact change (0 none, 1 kept, 2 landed, 3 left).
-//    func_0893D064 and func_0893D0F4 then fill +0xC and +0x1C from the travel past the axle's +0x10.
+//    get_wheel_lateral_offset and interpolate_indexed_value then fill +0xC and +0x1C from the travel past the axle's +0x10.
 // 3. Each axle's anti-roll term (by +0x5C: clamped constants +0x720 x +0x50 or a squared spring +0x38) and the
 //    roll / pitch terms (constants +0x6B8, +0x6A4, +0x688 / +0x68C, mode byte 0x08CDE508+0x185) give each wheel's +0xD8.
-GT_FUNCTION(0x0893D9ACu, func_0893D9AC, Void, (Game &game, Ptr<Car> car)) {
+GT_FUNCTION(0x0893D9ACu, update_suspension, Void, (Game &game, Ptr<Car> car)) {
     GT_FRAME(0x60u);
     const Ptr<CarState> constants = car->state;
     const Ptr<CarRecord> state = car->record;
-    const auto wheel_of = [&](u32 index) { return func_08955300(game, car, index); };
+    const auto wheel_of = [&](u32 index) { return get_indexed_state_member(game, car, index); };
     const auto axle_of = [&](u32 index) { return state + 0x360u + (index >> 1) * 0x74u; };
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<Object_0893D9AC_wheel> wheel = wheel_of(i);
@@ -555,7 +555,7 @@ GT_FUNCTION(0x0893D9ACu, func_0893D9AC, Void, (Game &game, Ptr<Car> car)) {
                     wheel->fD4 = rate;
                 }
             }
-            wheel->fE0 = func_0893D6A4(game, axle, axle_index, rate);
+            wheel->fE0 = map_input_through_curve(game, axle, axle_index, rate);
             wheel->fCC = position;
             wheel->f54 = 0.0f;
             load = 0.0f;
@@ -567,13 +567,13 @@ GT_FUNCTION(0x0893D9ACu, func_0893D9AC, Void, (Game &game, Ptr<Car> car)) {
             if (compression < 0.0f) spring = spring + hot::psp_mul(hot::psp_mul(compression, compression), axle->f3C[0u]);
             float follow = hot::psp_mul(params->f4F8, ground - travel);
             wheel->fD4 = follow;
-            float damper = func_0893D6A4(game, axle, axle_index, follow);
+            float damper = map_input_through_curve(game, axle, axle_index, follow);
             if (follow < 0.0f && compression < 0.0f) {
                 if (follow < -1.0f) follow = -1.0f;
                 damper = damper - hot::psp_mul(follow, axle->f48);
             }
             if (car->record->f140E != 0u) {
-                damper = damper + func_089584F4(game, car, i, held);
+                damper = damper + compute_suspension_force(game, car, i, held);
             }
             wheel->fCC = held;
             wheel->fDC = spring;
@@ -595,8 +595,8 @@ GT_FUNCTION(0x0893D9ACu, func_0893D9AC, Void, (Game &game, Ptr<Car> car)) {
         }
         wheel->fE8 = contact;
         const float past = wheel->fCC - axle->f10[0u];
-        wheel->fC = func_0893D064(game, state, i, constants->f520, past);
-        wheel->f1C = func_0893D0F4(game, state, i, constants->f520, past);
+        wheel->fC = get_wheel_lateral_offset(game, state, i, constants->f520, past);
+        wheel->f1C = interpolate_indexed_value(game, state, i, constants->f520, past);
     }
     float roll[2];
     for (u32 axle_index = 0u; axle_index < 2u; ++axle_index) {
@@ -653,8 +653,8 @@ GT_FUNCTION(0x0893E0F4u, func_0893E0F4, Word, (Game &)) {
     return 0u;
 }
 
-// func_0893EB08(this): the byte at +0x12 = 1, 2 or 3 for the u16 at +0x36 below 4500, below 5000, or more.
-GT_FUNCTION(0x0893EB08u, func_0893EB08, Void, (Game &game, Ptr<Object_0893EB08> self)) {
+// classify_value_into_band(this): the byte at +0x12 = 1, 2 or 3 for the u16 at +0x36 below 4500, below 5000, or more.
+GT_FUNCTION(0x0893EB08u, classify_value_into_band, Void, (Game &game, Ptr<Object_0893EB08> self)) {
     const u32 value = self->f36[0u];
     const u32 band = value < 4500u ? 1u : (value < 5000u ? 2u : 3u);
     self->f12 = static_cast<u8>(band);
@@ -681,7 +681,7 @@ GT_FUNCTION(0x0893EB60u, func_0893EB60, Word, (Game &)) {
 // *out = 1.0 and the result is 0 (v0 = state). Otherwise the side s = byte(word(object + 0xC) + 0x272) * 2 and its pair s ^ 1 index two 0x08955300(object, n)
 // records: r = (value +0x34 of both added) / 2 (made positive) goes to *out as r * the constant 0x3C449BA5 + the constant 0x3E99999A, and the result is the
 // sum of the two +0x84 values times the constant 0x3E4CCCCD.
-GT_FUNCTION(0x0893EB68u, func_0893EB68, Float, (Game &game, Ptr<Car> object, Ptr<float> out)) {
+GT_FUNCTION(0x0893EB68u, compute_wheel_pair_slip_factor, Float, (Game &game, Ptr<Car> object, Ptr<float> out)) {
     GT_FRAME(0x30u);
     const Ptr<CarState> state = object->state;
     if (state->brake == 0.0f || state->f5EC == 0.0f) {
@@ -690,14 +690,14 @@ GT_FUNCTION(0x0893EB68u, func_0893EB68, Float, (Game &game, Ptr<Car> object, Ptr
     }
     const u32 side = static_cast<u32>(object->record->f270.f2) << 1;
     const u32 pair_value = side ^ 1u;
-    const Ptr<Object_0893EB68_first> first = func_08955300(game, object, side);
+    const Ptr<Object_0893EB68_first> first = get_indexed_state_member(game, object, side);
     const float first_speed = first->f34;
-    const Ptr<Object_0893EB68_second> second = func_08955300(game, object, pair_value);
+    const Ptr<Object_0893EB68_second> second = get_indexed_state_member(game, object, pair_value);
     float half = hot::psp_mul(first_speed + second->f34, 0.5f);
     if (half < 0.0f) half = -half;
-    const Ptr<Object_0893EB68_first_again> first_again = func_08955300(game, object, side);
+    const Ptr<Object_0893EB68_first_again> first_again = get_indexed_state_member(game, object, side);
     const float first_load = first_again->f84;
-    const Ptr<Object_0893EB68_second_again> second_again = func_08955300(game, object, pair_value);
+    const Ptr<Object_0893EB68_second_again> second_again = get_indexed_state_member(game, object, pair_value);
     const float total = first_load + second_again->f84;
     const float blend = hot::psp_mul(half, std::bit_cast<float>(0x3C449BA5u)) + std::bit_cast<float>(0x3E99999Au);
     const float result = hot::psp_mul(total, std::bit_cast<float>(0x3E4CCCCDu));
@@ -705,14 +705,14 @@ GT_FUNCTION(0x0893EB68u, func_0893EB68, Float, (Game &game, Ptr<Car> object, Ptr
     return result;
 }
 
-// func_0893ECA4(this) -> func_0893EB40(&the object at +0xC's +0x270).
-GT_FUNCTION(0x0893ECA4u, func_0893ECA4, Word, (Game &game, Ptr<Car> self)) {
+// forward_to_embedded_object(this) -> func_0893EB40(&the object at +0xC's +0x270).
+GT_FUNCTION(0x0893ECA4u, forward_to_embedded_object, Word, (Game &game, Ptr<Car> self)) {
     const Ptr<Object_0893EB08> target = address_of(self->record->f270);
     GT_FRAME(0x10u);
     return func_0893EB40(game, target);
 }
 
-GT_FUNCTION(0x0893ECC4u, func_0893ECC4, Float, (Game &game, Ptr<Car> self, float angular_speed)) {
+GT_FUNCTION(0x0893ECC4u, get_torque_at_speed, Float, (Game &game, Ptr<Car> self, float angular_speed)) {
     constexpr float kTwoPi = 6.283185482025146484375f;  // 0x40C90FDB
     float rpm = angular_speed * 60.0f;
     rpm = rpm / kTwoPi;
@@ -737,10 +737,10 @@ GT_FUNCTION(0x0893ECC4u, func_0893ECC4, Float, (Game &game, Ptr<Car> self, float
     }
 }
 
-GT_FUNCTION(0x0893F010u, func_0893F010, Word, (Game &game, Ptr<Car> self, Ptr<Object_0893F010_1> out)) {
+GT_FUNCTION(0x0893F010u, unpack_status_flags, Word, (Game &game, Ptr<Car> self, Ptr<Object_0893F010_1> out)) {
     GT_FRAME(0x10u);
     u32 ret = 0u;
-    if (func_0893ECA4(game, self) != 0u) {
+    if (forward_to_embedded_object(game, self) != 0u) {
         const Ptr<Object_0893F010_base> base = address_of(self->state->f778);
         const u32 flags = u8_at(game, base + 8u);
         out->f0 = flags & 1u;

@@ -132,7 +132,7 @@ using namespace st_08B83234_r2223;
 
 // Forwards voice..t1 to platform::sas_set_adsr_mode(0x08D74100, voice..t1, 0x80420000) when the module at 0x08D740F8 is up and returns its
 // answer; otherwise returns the error 0x80420100.
-GT_FUNCTION(0x08B84164u, func_08B84164, Word, (Game &game, u32 voice, u32 flags, u32 attack_mode, u32 value, u32 sustain_mode, u32 release_mode)) {
+GT_FUNCTION(0x08B84164u, set_voice_adsr_mode, Word, (Game &game, u32 voice, u32 flags, u32 attack_mode, u32 value, u32 sustain_mode, u32 release_mode)) {
     const u32 arg0 = voice, arg1 = flags, arg2 = attack_mode, arg3 = value;
     const u32 arg4 = sustain_mode, arg5 = release_mode;
     Frame frame(game, 0x10u);

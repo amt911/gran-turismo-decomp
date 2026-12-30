@@ -43,12 +43,12 @@ void release_string(Game &game, u32 slot, u32 scratch) {
 // Sets up one named entry: a string built from a literal (a1 of the builder), then the owner's lookup with it.
 // 0x08AA0DAC (a0 = result object, which is returned): fills a table of 38 callee results at 0x08CFF710 once (a guard byte at 0x08CFF708),
 // registers each with the owner of a0, then makes a series of string-keyed registrations on the owner of a0.
-GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08AA0DACu, build_builtin_module, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, text_a, 0x3Cu);
     GT_LOCAL(u32, text_b, 0x40u);
 
-    func_08A9DD14(game, address_of(text_a));
+    acquire_initialized_instance(game, address_of(text_a));
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
     hModule_construct(game, object, table_08CF6F38);
     put(game, frame.at(8u), object);
@@ -60,8 +60,8 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
         const u32 data = text_a;
         if (data == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, out, 0x38u);
-        func_08A9BB40(game, &out, data);
-        func_08C3055C(game, owner, table_08CF7054, address_of(out));
+        copy_first_value_locked(game, &out, data);
+        define_converted_value(game, owner, table_08CF7054, address_of(out));
         gt_core_holder_destroy(game, &out);
     }
     {
@@ -69,8 +69,8 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
         const u32 data = text_a;
         if (data == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, out, 0x34u);
-        func_08A9BB98(game, &out, data);
-        func_08C3055C(game, owner, table_08CF6FF0, address_of(out));
+        copy_second_value_locked(game, &out, data);
+        define_converted_value(game, owner, table_08CF6FF0, address_of(out));
         gt_core_holder_destroy(game, &out);
     }
     // two strings built from the literal at 0x08CB294C (1 byte at sp+5) and released, then registered
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
         GT_LOCAL(u32, out, 0x30u);
         String_from_text(game, &built, text_08CB294C, frame.at(5u));
         StringObject_make(game, &out, pointer_cast<u32>(&built));
-        func_08C3062C(game, owner, text_08CB2950, address_of(out));
+        define_value_by_name_2(game, owner, text_08CB2950, address_of(out));
         gt_core_holder_destroy(game, &out);
         release_string(game, address_of(built), frame.at(3u));
     }
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
         GT_LOCAL(u32, out, 0x28u);
         String_from_text(game, &built, text_08CB295C, frame.at(4u));
         StringObject_make(game, &out, pointer_cast<u32>(&built));
-        func_08C3062C(game, owner, text_08CB2968, address_of(out));
+        define_value_by_name_2(game, owner, text_08CB2968, address_of(out));
         gt_core_holder_destroy(game, &out);
         release_string(game, address_of(built), frame.at(2u));
     }
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
         const Ptr<Object_08808D54> owner = owner_of(game, self);
         GT_LOCAL(u32, out, 0x1Cu);
         func_08A6C358(game, address_of(out), address_of(text_b));
-        func_08C3062C(game, owner, text_08CB2974, address_of(out));
+        define_value_by_name_2(game, owner, text_08CB2974, address_of(out));
         gt_core_holder_destroy(game, &out);
     }
 
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
             if (owner == 0u) gt_core_null_object_check(game);
             const u32 current = entry;
             ++entry;
-            func_08A7CC30(game, pointer_cast<Object_08808D54>(owner), word(game, current));
+            define_object_by_name(game, pointer_cast<Object_08808D54>(owner), word(game, current));
             const u32 answer_2 = word(game, current + 4u);
             if (answer_2 == 0u) break;
             owner = *self;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
         Ptr<Object_08A8220C> owner = *self;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 value = hByteData_the_class(game);
-        func_08A7CAD4(game, pointer_cast<Object_08808D54>(owner), text_08CB297C, value);
+        define_word_value_by_name(game, pointer_cast<Object_08808D54>(owner), text_08CB297C, value);
     }
     // four objects built in place and handed to the owner
     static const u32 kBuilders[][2] = {
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
         const Ptr<Object_08808D54> owner = owner_of(game, self);
         const u32 out = frame.at(builder[1]);
         call_address(game, builder[0], {out});
-        func_08A7CE50(game, owner, out);
+        define_holder_by_name(game, owner, out);
         gt_core_holder_destroy(game, out);
     }
     // string-keyed registrations on the owner: 0x08BE6154(owner, key, 0, handler) and 0x08B86FB0(owner, key, handler)
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
     };
     for (const auto &entry : kWithZero) {
         const Ptr<Object_08808D54> owner = owner_of(game, self);
-        func_08BE6154(game, owner, entry[0], 0u, entry[1]);
+        register_method(game, owner, entry[0], 0u, entry[1]);
     }
     static const u32 kPlain[][2] = {
         {text_08CB29C4, 0x08AA0C8Cu}, {text_08CB29DC, 0x08AA0C94u}, {text_08CB29F4, 0x08AA0C9Cu}, {text_08CB2A04, 0x08AA0CA4u}, {text_08CB2A14, 0x08AA17F8u},
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08AA0DACu, func_08AA0DAC, Void, (Game &game, Ptr<u32> self)) {
     };
     for (const auto &entry : kPlain) {
         const Ptr<Object_08808D54> owner = owner_of(game, self);
-        func_08B86FB0(game, owner, entry[0], entry[1]);
+        register_named_method(game, owner, entry[0], entry[1]);
     }
     gt_core_holder_destroy(game, &text_b);
     gt_core_holder_destroy(game, &text_a);

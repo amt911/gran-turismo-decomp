@@ -68,21 +68,21 @@ u32 checked_holder(Game &game, u32 holder) {
 
 // Tail call of func_08C31384 with the holder of `self` (checked for null) in place of `self`.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null holder.
-GT_FUNCTION(0x08AA9100u, func_08AA9100, Void, (Game &game, Ptr<Object_08AA9100> self, Ptr<Object_08AA9100> first, u32 second, u32 third)) {
+GT_FUNCTION(0x08AA9100u, forward_three_to_held_2, Void, (Game &game, Ptr<Object_08AA9100> self, Ptr<Object_08AA9100> first, u32 second, u32 third)) {
     const u32 holder = checked_holder(game, self->f4);
     func_08C31384(game, holder, first, second, third);
 }
 
-// func_08AA93F0(this, h): the same with a signed halfword, tail call func_08C3131C.
+// forward_signed_halfword_to_held(this, h): the same with a signed halfword, tail call func_08C3131C.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null holder, as above.
-GT_FUNCTION(0x08AA93F0u, func_08AA93F0, Void, (Game &game, Ptr<Object_08AA93F0> self, u32 value)) {
+GT_FUNCTION(0x08AA93F0u, forward_signed_halfword_to_held, Void, (Game &game, Ptr<Object_08AA93F0> self, u32 value)) {
     const u32 holder = checked_holder(game, self->f4);
     func_08C3131C(game, holder, static_cast<u32>(static_cast<s32>(static_cast<s16>((value)))));
 }
 
 // Passes `value`, taken as a signed byte, to func_08C31304 on the holder in self->f4.
 // A null holder goes through the null object check first and is still passed on.
-GT_FUNCTION(0x08AA9510u, func_08AA9510, Void, (Game &game, Ptr<Object_08AA9510> self, u32 value)) {
+GT_FUNCTION(0x08AA9510u, forward_signed_byte_to_held, Void, (Game &game, Ptr<Object_08AA9510> self, u32 value)) {
     const Ptr<Object_08AA195C> holder = checked_holder(game, self->f4);
     func_08C31304(game, holder, static_cast<u32>(static_cast<s32>(static_cast<s8>(value))));
 }
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08BF5E10u, func_08BF5E10, Void, (Game &game, Ptr<Object_08808D54> 
     pair_call_b_void(game, self, name, second, third, method_08C8C608, 0x08BF5CF0u);
 }
 
-GT_FUNCTION(0x08C0305Cu, func_08C0305C, Void, (Game &game, u32 self, u32 name, u32 second, u32 third)) {
+GT_FUNCTION(0x08C0305Cu, register_member_binding_2, Void, (Game &game, u32 self, u32 name, u32 second, u32 third)) {
     pair_call_b_void(game, self, name, second, third, method_08C8CDC0, 0x08C02F3Cu);
 }
 

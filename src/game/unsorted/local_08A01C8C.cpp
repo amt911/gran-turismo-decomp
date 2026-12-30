@@ -39,8 +39,8 @@ inline float mul_left(float left, float right) {
 } // namespace
 
 // Lays out a grid of nodes behind object->+0xF4: mode selects which axis is the outer one, count sets the division and the
-// two scales give the step lengths; places the corners and each unmarked node with func_0896A9C4 / func_0896A35C.
-GT_FUNCTION(0x08A01C8Cu, func_08A01C8C, Void, (Game &game, Ptr<Object_08A01014> object, u32 mode, u32 count, float scale_first, float scale_second)) {
+// two scales give the step lengths; places the corners and each unmarked node with set_bounds_2 / get_rectangle_by_mode.
+GT_FUNCTION(0x08A01C8Cu, lay_out_nodes_in_grid, Void, (Game &game, Ptr<Object_08A01014> object, u32 mode, u32 count, float scale_first, float scale_second)) {
     GT_FRAME(0x60u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A01C8Cu, func_08A01C8C, Void, (Game &game, Ptr<Object_08A01014> 
     const bool mode_set = (mode & 0xFFu) != 0u;
     bits(local_0) = 0u;
     bits(local_4) = 0u;
-    const u32 produced = func_08A01014(game, object, &local_0, &local_4);
+    const u32 produced = measure_largest_child_size(game, object, &local_0, &local_4);
     const s32 numerator = signed_of((produced + count) - 1u);
     const s32 per_axis = quotient(numerator, signed_of(count));
     // mode != 0: bound_s3 = count, bound_s2 = per_axis; mode == 0: the other way round.
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A01C8Cu, func_08A01C8C, Void, (Game &game, Ptr<Object_08A01014> 
     const float corner_second = add_left(add_left(doubled, along_s2), tail_s2);
     local_8 = corner_first;
     local_C = corner_second;
-    func_0896A9C4(game, pointer_cast<Object_08808D54>(object), 0u, 0u, &local_8, &local_C);
+    set_bounds_2(game, pointer_cast<Object_08808D54>(object), 0u, 0u, &local_8, &local_C);
     // f21 follows the first word, f20 the second (both start half a step past scale_first).
     float from_first = add_right(scale_first, mul_left(local_0, 0.5f));
     float from_second = add_right(scale_first, mul_left(local_4, 0.5f));
@@ -77,14 +77,14 @@ GT_FUNCTION(0x08A01C8Cu, func_08A01C8C, Void, (Game &game, Ptr<Object_08A01014> 
     s32 step = 0;
     for (;;) {
         if ((node->fE0 & 0x1000u) == 0u) {
-            func_0896A35C(game, pointer_cast<Object_08965BE0>(node), 0u, 0u, &local_8, &local_C);
+            get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(node), 0u, 0u, &local_8, &local_C);
             const float offset_second = mul_left(local_C, -0.5f);
             const float offset_first = mul_left(local_8, -0.5f);
             const float out_first = add_left(from_second, offset_second);
             const float out_second = add_right(from_first, offset_first);
             local_10 = out_first;
             local_14 = out_second;
-            func_0896A9C4(game, node, &local_14, &local_10, 0u, 0u);
+            set_bounds_2(game, node, &local_14, &local_10, 0u, 0u);
             if (mode_set) {
                 const float base = local_0;
                 const float half_step = mul_left(base, 0.5f);

@@ -39,7 +39,7 @@ GT_FUNCTION(0x08988EE4u, mTextFace_holder_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08988EECu, mTextFace_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CF42F4 = result;
     return result;
 }
@@ -57,27 +57,27 @@ GT_FUNCTION(0x08988F24u, func_08988F24, Void, (Game &game, Ptr<Object_08969B48> 
     put8(game, self + 490u, value);
 }
 
-GT_FUNCTION(0x08988F2Cu, func_08988F2C, Word, (Game &, u32 self)) {
+GT_FUNCTION(0x08988F2Cu, mTextFace_get_text_color, Word, (Game &, u32 self)) {
     return self + 256u;
 }
 
-GT_FUNCTION(0x08988F34u, func_08988F34, Float, (Game &game, Ptr<Object_08988F34> self)) {
-    return self->f138;
+GT_FUNCTION(0x08988F34u, mTextFace_get_shadow_distance, Float, (Game &game, Ptr<Object_08988F34> self)) {
+    return self->shadow_distance;
 }
 
-GT_FUNCTION(0x08988F3Cu, func_08988F3C, Void, (Game &game, Ptr<Object_08988F3C> self, float value)) {
-    self->f138 = std::bit_cast<u32>(value);
+GT_FUNCTION(0x08988F3Cu, mTextFace_set_shadow_distance, Void, (Game &game, Ptr<Object_08988F3C> self, float value)) {
+    self->shadow_distance = std::bit_cast<u32>(value);
 }
 
-// func_08988F44(this, x): x's virtual +0x110 (x, +0x1E4), func_08983F74(this + 0xF0, x),
-// func_089A9478(x, this + 0x1F4), func_08983440(this + 0xF0), then x's virtual +0x114.
-GT_FUNCTION(0x08988F44u, func_08988F44, Word, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_08809BB0_1> x)) {
+// mTextFace_draw_text(this, x): x's virtual +0x110 (x, +0x1E4), apply_object_draw_settings(this + 0xF0, x),
+// lay_out_text_with_entry_value(x, this + 0x1F4), fetch_renderer_floats(this + 0xF0), then x's virtual +0x114.
+GT_FUNCTION(0x08988F44u, mTextFace_draw_text, Word, (Game &game, Ptr<Object_08969B48> self, Ptr<Object_08809BB0_1> x)) {
     {
         GT_FRAME(0x10u);
         (void)call_slot(game, x, 0x110u, {x, self->f1E4});
-        (void)func_08983F74(game, self + 0xF0u, x);
-        (void)func_089A9478(game, x, address_of(self->f1F4));
-        func_08983440(game, self + 0xF0u);
+        (void)apply_object_draw_settings(game, self + 0xF0u, x);
+        (void)lay_out_text_with_entry_value(game, x, address_of(self->f1F4));
+        fetch_renderer_floats(game, self + 0xF0u);
     }
     low_word_before(game, x->f0);
     const Ptr<Object_08988F44_answer> answer = x->f0;
@@ -102,12 +102,12 @@ GT_FUNCTION(0x08988FBCu, mTextFace_call_member, Word, (Game &game, Ptr<Object_08
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
 
-// func_0897E52C with other constants:
-GT_FUNCTION(0x08988FF8u, func_08988FF8, Word, (Game &game, Ptr<Object_08969B48> self, u32 first, u32 second)) {
+// mToolTipFace_dispatch_value_to_members with other constants:
+GT_FUNCTION(0x08988FF8u, mTextFace_dispatch_value_to_members, Word, (Game &game, Ptr<Object_08969B48> self, u32 first, u32 second)) {
     GT_FRAME(0x10u);
     u32 accepted = 1u;
-    if (func_0897D5D0(game, address_of(self->f38), first, second) == 0u &&
-        func_0897D5D0(game, self + 0xF0u, first, second) == 0u) {
+    if (dispatch_value_for_key(game, address_of(self->f38), first, second) == 0u &&
+        dispatch_value_for_key(game, self + 0xF0u, first, second) == 0u) {
         accepted = 0u;
     }
     return accepted;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08989264u, mTextFace_copy_from, Void, (Game &game, Ptr<Object_0896
     GT_FRAME(0x10);
     mWidget_copy_from(game, pointer_cast<Object_08808D54>(self), source);
     if (source == 0) return;
-    func_0898449C(game, self + 0xF0, address_of(source->fF0));
+    assign_style(game, self + 0xF0, address_of(source->fF0));
     const Ptr<Object_089CBF70> owned = self->f1E0;
     if (owned == 0) gt_core_null_object_check(game);
     const Ptr<Object_08989264_table> table = owned->f0;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08989264u, mTextFace_copy_from, Void, (Game &game, Ptr<Object_0896
     self->f1E4 = value;
 }
 
-GT_FUNCTION(0x089892ECu, func_089892EC, Void, (Game &game, Ptr<Object_089892EC> self, u32 mode)) {
+GT_FUNCTION(0x089892ECu, set_mode_byte, Void, (Game &game, Ptr<Object_089892EC> self, u32 mode)) {
     const u32 old = self->f1E9;
     const u32 new_mode = mode & 0xFFu;
     if (old == new_mode) return;
@@ -139,10 +139,10 @@ GT_FUNCTION(0x089892ECu, func_089892EC, Void, (Game &game, Ptr<Object_089892EC> 
 }
 
 GT_FUNCTION(0x0898930Cu, func_0898930C, Void, (Game &game, Ptr<Object_089892EC> self)) {
-    func_089892EC(game, self, 1u);
+    set_mode_byte(game, self, 1u);
 }
 
-GT_FUNCTION(0x08989314u, func_08989314, Void, (Game &game, Ptr<Object_08969B48> self)) {
+GT_FUNCTION(0x08989314u, mTextFace_update_text_timers, Void, (Game &game, Ptr<Object_08969B48> self)) {
     // Advances the object's timers when it is active, otherwise only raises its pending flag.
     {
         GT_FRAME(0x10u);
@@ -160,10 +160,10 @@ GT_FUNCTION(0x08989314u, func_08989314, Void, (Game &game, Ptr<Object_08969B48> 
     }
     const float elapsed = float_at(game, self + 0x1ECu);
     const float duration = self->f1F0;
-    func_08966CF0(game, pointer_cast<Object_08965BE0>(self), elapsed, duration);
+    set_second_float_pair(game, pointer_cast<Object_08965BE0>(self), elapsed, duration);
 }
 
-GT_FUNCTION(0x089893DCu, func_089893DC, Word, (Game &game, Ptr<Object_089893DC> self)) {
+GT_FUNCTION(0x089893DCu, get_text_page, Word, (Game &game, Ptr<Object_089893DC> self)) {
     const u32 member = self->f1E0;
     {
         GT_FRAME(0x10u);
@@ -172,7 +172,7 @@ GT_FUNCTION(0x089893DCu, func_089893DC, Word, (Game &game, Ptr<Object_089893DC> 
     return func_089CBF68(game, member);
 }
 
-GT_FUNCTION(0x08989414u, func_08989414, Word, (Game &game, Ptr<Object_08989414> self)) {
+GT_FUNCTION(0x08989414u, get_text_key, Word, (Game &game, Ptr<Object_08989414> self)) {
     const Ptr<Object_089CBF70> member = self->f1E0;
     {
         GT_FRAME(0x10u);
@@ -181,22 +181,22 @@ GT_FUNCTION(0x08989414u, func_08989414, Word, (Game &game, Ptr<Object_08989414> 
     return func_089CBF70(game, member);
 }
 
-GT_FUNCTION(0x0898944Cu, func_0898944C, Void, (Game &game, u32 self, Ptr<Object_08969B48> object)) {
+GT_FUNCTION(0x0898944Cu, get_name_string, Void, (Game &game, u32 self, Ptr<Object_08969B48> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_089CBF70> name = object->f1E0;
     if (name == 0u) gt_core_null_object_check(game);
-    func_089CBFE4(game, self, name);
+    make_string_locked(game, self, name);
 }
 
 // 0x089894E4 (holder = object, a1): the object at +0x1E0 is null-checked (assert 0x08CA39B4), then a tail call of
 // 0x089CC7A8(object, a1).
-GT_FUNCTION(0x089894E4u, func_089894E4, Void, (Game &game, Ptr<Object_089894E4> holder, u32 argument_value)) {
+GT_FUNCTION(0x089894E4u, reserve_text_capacity, Void, (Game &game, Ptr<Object_089894E4> holder, u32 argument_value)) {
     const Ptr<Object_089CC7A8> object = holder->f1E0;
     {
         GT_FRAME(0x10u);
         if (object == 0u) gt_core_null_object_check(game);
     }
-    func_089CC7A8(game, object, argument_value);
+    reserve_capacity_locked(game, object, argument_value);
 }
 
 GT_FUNCTION(0x08989594u, func_08989594, Word, (Game &game, u32 target, u32 source)) {
@@ -264,7 +264,7 @@ GT_FUNCTION(0x089897D0u, MTextFace_TransientReset, Word, (Game &game, u32, u32 s
     mTextFace_holder_from(game, address_of(sp), source);
     const Ptr<Object_089897D0_object> object = sp;
     if (object == 0u) gt_core_null_object_check(game);
-    func_089833D0(game, address_of(object->fF0));
+    store_queried_64_bit_value(game, address_of(object->fF0));
     return gt_core_holder_destroy(game, &sp);
 }
 
@@ -276,24 +276,24 @@ GT_FUNCTION(0x089898DCu, mTextFace_holder_from_2, Word, (Game &game, u32 self, u
     return mTextFace_take_or_empty(game, self, argument_value);
 }
 
-// State-gated: func_0898A188 (after func_089BA5D4, state 1), func_0898A1D4 (after func_08969B48, state 2).
-GT_FUNCTION(0x0898A188u, func_0898A188, Word, (Game &game, Ptr<Object_08969B48> self)) {
+// State-gated: mTextFace_destroy_tree_and_set_default_text (after mNode_destroy_tree_if_mode_one, state 1), mTextFace_reset_and_restore_text (after mWidget_destroy_tree_and_reset_value, state 2).
+GT_FUNCTION(0x0898A188u, mTextFace_destroy_tree_and_set_default_text, Word, (Game &game, Ptr<Object_08969B48> self)) {
     {
         GT_FRAME(0x10u);
-        (void)func_089BA5D4(game, self);
+        (void)mNode_destroy_tree_if_mode_one(game, self);
     }
     const u32 value = u8_at(game, self + 0x1E8u);
-    if (value == 1u) return func_0898A0CC(game, self, table_08C8C0C4);
+    if (value == 1u) return set_text_from_chars(game, self, table_08C8C0C4);
     return 1u;
 }
 
-GT_FUNCTION(0x0898A1D4u, func_0898A1D4, Word, (Game &game, Ptr<Object_08969B48> self)) {
+GT_FUNCTION(0x0898A1D4u, mTextFace_reset_and_restore_text, Word, (Game &game, Ptr<Object_08969B48> self)) {
     {
         GT_FRAME(0x10u);
-        (void)func_08969B48(game, self);
+        (void)mWidget_destroy_tree_and_reset_value(game, self);
     }
     const u32 value = u8_at(game, self + 0x1E8u);
-    if (value == 2u) return func_0898A0CC(game, self, table_08C8C0C4);
+    if (value == 2u) return set_text_from_chars(game, self, table_08C8C0C4);
     return 2u;
 }
 
@@ -302,7 +302,7 @@ GT_FUNCTION(0x0898AA7Cu, func_0898AA7C, Void, (Game &game)) {
     StringTree_erase_subtree(game, &g_08D76B14, argument_value);
 }
 
-GT_FUNCTION(0x0898AACCu, func_0898AACC, Word, (Game &game)) {
+GT_FUNCTION(0x0898AACCu, clear_name_tree, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0896BF44> list = func_08BF0630(game);
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->f4.f4.f0));
@@ -313,7 +313,7 @@ GT_FUNCTION(0x0898AACCu, func_0898AACC, Word, (Game &game)) {
     return list + 4u;
 }
 
-GT_FUNCTION(0x0898AB10u, func_0898AB10, Void, (Game &game)) {
+GT_FUNCTION(0x0898AB10u, register_map_names, Void, (Game &game)) {
     u32 object;
     {
         GT_FRAME(0x10u);

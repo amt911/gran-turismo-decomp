@@ -40,14 +40,14 @@ GT_FUNCTION(0x08A57930u, adhoc_init_254118_setMember, Word, (Game &game, u32, u3
     const Ptr<Object_08A57930_table> table = object->f0;
     const u32 method = table->f5C;
     call_pointer(game, method, {address_of(scratch), object});
-    func_08A565C0(game, value, address_of(scratch), pointer_slot + 4u);
+    set_member(game, value, address_of(scratch), pointer_slot + 4u);
     Symbol_release(game, &scratch);
     return gt_core_holder_destroy(game, &slot);
 }
 
 // a0 = out, source, a2 = mode, a3 = extra. Mode 0: takes a holder at frame+4, a result holder at frame+8 made from its object, stores
 // it in out (unless out is frame+8) and releases both. Mode 1: takes a holder at frame, calls 0x08A56824(object, extra), releases it.
-GT_FUNCTION(0x08A57D74u, func_08A57D74, Word, (Game &game, u32 out, u32 source, u32 mode, u32 extra)) {
+GT_FUNCTION(0x08A57D74u, get_or_set_record_value, Word, (Game &game, u32 out, u32 source, u32 mode, u32 extra)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode == 0u) {
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08A584B8u, stRecord_new_object_for_2, Word, (Game &game, Ptr<u32> 
 
 // Copies the string object at self+0x14 (virtual +0x120) into the member holder self+0x18 and its data (destination from self+0x1C
 // or the +0xC of self+0x18) into destination a1; returns destination + the size rounded up to 16.
-GT_FUNCTION(0x08A58634u, func_08A58634, Word, (Game &game, Ptr<Object_08A58634> self, Ptr<u8> destination)) {
+GT_FUNCTION(0x08A58634u, load_data_from_buffer, Word, (Game &game, Ptr<Object_08A58634> self, Ptr<u8> destination)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A5BAB8_1, local_0, 0u);
     const u32 member = self + 0x18u;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08A58634u, func_08A58634, Word, (Game &game, Ptr<Object_08A58634> 
     if (source == 0u) gt_core_null_object_check(game);
     const u32 length = call_virtual(game, source, 0x120u, {source}).v0;
     const Ptr<Object_08A56018> block = allocate_memory(game, 0x18u, 4u);
-    func_08A56018(game, block, 0u, length, 0u, 0u);
+    Class_08CD2100_construct(game, block, 0u, length, 0u, 0u);
     local_0.f0 = block;
     gt_core_holder_copy_2(game, &text, &local_0);
     const u32 made = text.f0;
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A58634u, func_08A58634, Word, (Game &game, Ptr<Object_08A58634> 
 // a0 = self, a1 = record. For each of the count (self+0x3C) entries of self+0x38, multiplies the index by its virtual +0x120,
 // adds the record's +0x1C (or the +0xC of its +0x18), resolves the result with 0x08A57B54(list, stamp, offset) into a frame
 // holder, hands it to 0x08A56974 and releases it; returns 0 (also at once when the count is 0).
-GT_FUNCTION(0x08A5B2D0u, func_08A5B2D0, Word, (Game &game, Ptr<stArray> self, Ptr<Object_08A5B2D0_1> record)) {
+GT_FUNCTION(0x08A5B2D0u, stArray_process_each_element, Word, (Game &game, Ptr<stArray> self, Ptr<Object_08A5B2D0_1> record)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     if (self->f3C == 0u) {
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08A5B2D0u, func_08A5B2D0, Word, (Game &game, Ptr<stArray> self, Pt
 // a0 = owner, a1 = record, a2 = count, a3 = output. Scales the virtual +0x120 size of owner+0x38 by the count, adds the record's
 // +0x1C (or the +0xC of its +0x18), resolves that extent with 0x08A57B54(owner+0x38, record+0x18, extent) into a frame holder,
 // gives it to output through 0x08A56824 and releases it.
-GT_FUNCTION(0x08A5B4D8u, func_08A5B4D8, Word, (Game &game, Ptr<stArray> owner, Ptr<Object_08A5B4D8_1> record, u32 count, u32 output)) {
+GT_FUNCTION(0x08A5B4D8u, stArray_set_element_value, Word, (Game &game, Ptr<stArray> owner, Ptr<Object_08A5B4D8_1> record, u32 count, u32 output)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<u32> list = address_of(owner->f38);
@@ -177,18 +177,18 @@ GT_FUNCTION(0x08A5D9D4u, hULong_to_double, DoubleWord, (Game &game, Ptr<hULong> 
     GT_FRAME(0x10u);
     const u32 value_hi = record->f1C;
     const Ptr<u32> value_lo = record->f18;
-    const u32 answer = func_08B6EE4C(game, value_lo, value_hi, 0u, 0u);
+    const u32 answer = compare_signed_int64(game, value_lo, value_hi, 0u, 0u);
     const u32 carry = value_hi << 31;
     if (signed_of(answer) > 0) {
-        return func_08B6EE80(game, value_lo, value_hi);
+        return convert_int64_to_double(game, value_lo, value_hi);
     }
     const u32 half_lo = (value_lo >> 1) | carry;
     const u32 half_hi = value_hi >> 1;
     const u32 low = (value_lo & 1u) | half_lo;
-    const u64 both = func_08B6EE80(game, low, half_hi);
+    const u64 both = convert_int64_to_double(game, low, half_hi);
     const u32 result_lo = static_cast<u32>(both);
     const u32 result_hi = static_cast<u32>(both >> 32);
-    return func_08B71328(game, result_lo, result_hi, result_lo, result_hi);
+    return double_add(game, result_lo, result_hi, result_lo, result_hi);
 }
 
 // a0 = self, a2 = holder of an object whose virtual +0x4C value is wrapped by 0x08A5FA8C into a frame temporary, handed to self

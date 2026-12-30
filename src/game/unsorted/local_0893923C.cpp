@@ -48,7 +48,7 @@ u32 search_code_table(Game &game, u32 bits, u32 out, u32 self, u32 table_at, u32
 } // namespace
 
 // 0x0893923C: the same code search as 0x089382B0, over the table at self+0xC with rows at self+0x14.
-GT_FUNCTION(0x0893923Cu, func_0893923C, Word, (Game &game, Ptr<Object_0893923C> self, u32 bits, Ptr<u8> out)) {
+GT_FUNCTION(0x0893923Cu, find_symbol_by_code_2, Word, (Game &game, Ptr<Object_0893923C> self, u32 bits, Ptr<u8> out)) {
     GT_FRAME(0x20u);
     return search_code_table(game, bits, out, self, 0xCu, 0x14u);
 }

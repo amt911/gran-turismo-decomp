@@ -98,7 +98,7 @@ GT_FUNCTION(0x088C98E4u, func_088C98E4, Word, (Game &game)) {
 
 // Under the mutex at object+0x38, when the object is ready and marked dirty (+8) and the code of its +0x10 object is
 // below 10: stores the code at +0x28, refreshes and clears the mark.
-GT_FUNCTION(0x088CB26Cu, func_088CB26C, Word, (Game &game, Ptr<Object_088C969C> self)) {
+GT_FUNCTION(0x088CB26Cu, refresh_mesh_if_dirty, Word, (Game &game, Ptr<Object_088C969C> self)) {
     const u32 mutex = self + 0x38u;
     {
         GT_FRAME(0x10u);
@@ -109,10 +109,10 @@ GT_FUNCTION(0x088CB26Cu, func_088CB26C, Word, (Game &game, Ptr<Object_088C969C> 
         gt_libc_page_heap_heap_lock(game, mutex);
         const Ptr<Object_088FD9AC> source = self->f10;
         if (source != 0u) {
-            if (signed_of(func_088FDA60(game, source)) < 10) {
-                self->f28 = func_088FDA60(game, self->f10);
-                func_088CAB30(game, self);
-                func_088CB1CC(game, self);
+            if (signed_of(get_current_entry_first_word(game, source)) < 10) {
+                self->f28 = get_current_entry_first_word(game, self->f10);
+                apply_tagged_floats_to_tables(game, self);
+                fill_all_mesh_points(game, self);
                 self->f8 = 0u;
             }
         }
@@ -122,22 +122,22 @@ GT_FUNCTION(0x088CB26Cu, func_088CB26C, Word, (Game &game, Ptr<Object_088C969C> 
 
 // Passes on to 0x088CBC70 with the arguments (0, 0xFFFF).
 GT_FUNCTION(0x088CBE54u, func_088CBE54, Word, (Game &game)) {
-    return func_088CBC70(game, 0u, 0xFFFFu);
+    return init_or_destroy_static_blocks(game, 0u, 0xFFFFu);
 }
 
 // Passes on to 0x088CBC70 with the arguments (1, 0xFFFF).
 GT_FUNCTION(0x088CBE60u, func_088CBE60, Word, (Game &game)) {
-    return func_088CBC70(game, 1u, 0xFFFFu);
+    return init_or_destroy_static_blocks(game, 1u, 0xFFFFu);
 }
 
 // Passes on to 0x088CD208 with the third argument as the second.
 GT_FUNCTION(0x088CD2F4u, func_088CD2F4, Void, (Game &game, Ptr<Object_088CB414> self, u32, Ptr<Object_088CB668_1> a2)) {
-    func_088CD208(game, self, a2);
+    assign_passing_entries_to_windows(game, self, a2);
 }
 
 // Copies what the virtual getters of the source (a1) answer into the record (a0): flags, numbers, a float and, for each
 // of a2 entries, two words.
-GT_FUNCTION(0x088CD9C8u, func_088CD9C8, Void, (Game &game, Ptr<Object_088CD9C8> record, Ptr<Object_088CD9C8_1> source, s32 count)) {
+GT_FUNCTION(0x088CD9C8u, copy_source_values_to_record, Void, (Game &game, Ptr<Object_088CD9C8> record, Ptr<Object_088CD9C8_1> source, s32 count)) {
     GT_FRAME(0x20u);
     const auto get = [&](u32 slot) { return call_virtual(game, source, slot, {source}).v0; };
     // These calls also carry the source's table in a1.
@@ -176,7 +176,7 @@ GT_FUNCTION(0x088CD9C8u, func_088CD9C8, Void, (Game &game, Ptr<Object_088CD9C8> 
 }
 
 // The 64-bit field at +8 of the object at self+4, 0 without one.
-GT_FUNCTION(0x088CE3CCu, func_088CE3CC, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
+GT_FUNCTION(0x088CE3CCu, get_record_second_doubleword, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
     const Ptr<Object_088CE240_object> object = self->f4;
     if (object == 0u) {
         return pair(0u, 0u);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x088CE3CCu, func_088CE3CC, DoubleWord, (Game &game, Ptr<Object_088C
 }
 
 // The 64-bit field at +0x10 of the object at self+4, 0 without one.
-GT_FUNCTION(0x088CE50Cu, func_088CE50C, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
+GT_FUNCTION(0x088CE50Cu, get_record_third_doubleword, DoubleWord, (Game &game, Ptr<Object_088CE240> self)) {
     const Ptr<Object_088CE240_object> object = self->f4;
     if (object == 0u) {
         return pair(0u, 0u);

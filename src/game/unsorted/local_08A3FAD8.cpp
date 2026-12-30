@@ -23,7 +23,7 @@ u32 pair_apply(Game &game, u32 destination, u32 source, u32 first_build) {
     if (first == 0u) gt_core_null_object_check(game);
     const u32 second = second_slot;
     if (second == 0u) gt_core_null_object_check(game);
-    func_08B2171C(game, second + 0x14u, first + 0x1Cu);
+    copy_sized_data(game, second + 0x14u, first + 0x1Cu);
     if (destination != address_of(second_slot)) gt_core_holder_reset(game, destination, second_slot);
     gt_core_holder_destroy(game, &second_slot);
     return gt_core_holder_destroy(game, &first_slot);

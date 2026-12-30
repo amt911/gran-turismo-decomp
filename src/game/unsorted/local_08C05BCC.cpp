@@ -42,16 +42,16 @@ u32 first_dispatch(Game &game, u32 invoker, u32 index) {
 
 } // namespace
 
-GT_FUNCTION(0x08C05BCCu, func_08C05BCC, Word, (Game &game, Ptr<Object_08C05BCC> invoker, Ptr<Object_08C05BCC_1> object, u32 value_argument)) {
+GT_FUNCTION(0x08C05BCCu, Class_08CCF4F0_set_bound_bool, Word, (Game &game, Ptr<Object_08C05BCC> invoker, Ptr<Object_08C05BCC_1> object, u32 value_argument)) {
     GT_FRAME(0x10u);
     const u32 result = first_dispatch(game, invoker, object->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
-    const u32 value = func_08B8C590(game, value_argument);
+    const u32 value = get_bool_value(game, value_argument);
     frame.close();
     return call_address(game, target.function, {target.pointer, value}).v0;
 }
 
-GT_FUNCTION(0x08C076C8u, func_08C076C8, Word, (Game &game, Ptr<Object_08C05BCC> invoker, Ptr<Object_08C076C8_1> object, u32 value_argument)) {
+GT_FUNCTION(0x08C076C8u, Class_08CCF6E8_call_member_chain_with_float, Word, (Game &game, Ptr<Object_08C05BCC> invoker, Ptr<Object_08C076C8_1> object, u32 value_argument)) {
     GT_FRAME(0x10u);
     const u32 result = first_dispatch(game, invoker, object->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
@@ -60,25 +60,25 @@ GT_FUNCTION(0x08C076C8u, func_08C076C8, Word, (Game &game, Ptr<Object_08C05BCC> 
     return call_address(game, target.function, {target.pointer}, {value}).v0;
 }
 
-GT_FUNCTION(0x08C0A460u, func_08C0A460, Word, (Game &game, Ptr<Object_08C05BCC> invoker, Ptr<Object_08C0A460_1> object, u32 value_argument)) {
+GT_FUNCTION(0x08C0A460u, Class_08CCF958_set_bound_bool, Word, (Game &game, Ptr<Object_08C05BCC> invoker, Ptr<Object_08C0A460_1> object, u32 value_argument)) {
     GT_FRAME(0x10u);
     const u32 result = first_dispatch(game, invoker, object->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
-    const u32 value = func_08B8C590(game, value_argument);
+    const u32 value = get_bool_value(game, value_argument);
     frame.close();
     return call_address(game, target.function, {target.pointer, value}).v0;
 }
 
-GT_FUNCTION(0x08C0BC20u, func_08C0BC20, Word, (Game &game, Ptr<Object_08C05BCC> invoker, Ptr<Object_08C0BC20_1> object, u32 value_argument)) {
+GT_FUNCTION(0x08C0BC20u, Class_08CCFC00_set_bound_bool, Word, (Game &game, Ptr<Object_08C05BCC> invoker, Ptr<Object_08C0BC20_1> object, u32 value_argument)) {
     GT_FRAME(0x10u);
     const u32 result = first_dispatch(game, invoker, object->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
-    const u32 value = func_08B8C590(game, value_argument);
+    const u32 value = get_bool_value(game, value_argument);
     frame.close();
     return call_address(game, target.function, {target.pointer, value}).v0;
 }
 
-GT_FUNCTION(0x08C1344Cu, func_08C1344C, Word, (Game &game, Ptr<Object_08C05BCC> invoker, Ptr<Object_08C1344C_1> object, u32 value_argument)) {
+GT_FUNCTION(0x08C1344Cu, Class_08CD0110_invoke_with_float_value, Word, (Game &game, Ptr<Object_08C05BCC> invoker, Ptr<Object_08C1344C_1> object, u32 value_argument)) {
     GT_FRAME(0x10u);
     const u32 result = first_dispatch(game, invoker, object->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
@@ -87,11 +87,11 @@ GT_FUNCTION(0x08C1344Cu, func_08C1344C, Word, (Game &game, Ptr<Object_08C05BCC> 
     return call_address(game, target.function, {target.pointer}, {value}).v0;
 }
 
-GT_FUNCTION(0x08C1E858u, func_08C1E858, Word, (Game &game, Ptr<Object_08C05BCC> invoker, Ptr<Object_08C1E858_1> object, u32 value_argument)) {
+GT_FUNCTION(0x08C1E858u, Class_08CD22D0_call_setter_with_bool, Word, (Game &game, Ptr<Object_08C05BCC> invoker, Ptr<Object_08C1E858_1> object, u32 value_argument)) {
     GT_FRAME(0x10u);
     const u32 result = first_dispatch(game, invoker, object->f0);
     const Dispatch target = second_dispatch(game, invoker, result);
-    const u32 value = func_08B8C590(game, value_argument);
+    const u32 value = get_bool_value(game, value_argument);
     frame.close();
     return call_address(game, target.function, {target.pointer, value}).v0;
 }

@@ -25,7 +25,7 @@ using namespace structured;
 
 // Reads one byte from the stream (a1) through its vtable slot +8 and hands it with bit 0 flipped to 0x0896A7B0 for the
 // object (a0), after releasing the temporary std::string the reader left in the frame.
-GT_FUNCTION(0x089727C0u, func_089727C0, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_089727C0_1> stream)) {
+GT_FUNCTION(0x089727C0u, mWidget_load_detach_parent, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<Object_089727C0_1> stream)) {
     GT_FRAME(0x30u);
     const u32 empty_rep = &g_08D74FD0;
     VisibleRegisters visible(game);
@@ -46,19 +46,19 @@ GT_FUNCTION(0x089727C0u, func_089727C0, Void, (Game &game, Ptr<Object_08808D54> 
             String_free_block(game, owner);
     }
     const u32 value = u8_at(game, frame.at(1u));
-    func_0896A7B0(game, object, value ^ 1u);
+    mWidget_set_packable(game, object, value ^ 1u);
 }
 
 // After 0x08A02218(object, parameter), creates the children at +0x120 / +0x124 / +0x128 that are still missing; with flag 4 at
 // +0x60 binds three named slots (+0x12C..+0x134). Ends in the object's virtual +0x250(object, parameter).
-GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 parameter)) {
+GT_FUNCTION(0x089B684Cu, mOptionMenu_reload_and_bind_menu_children, Word, (Game &game, Ptr<Object_0896F9DC> object, u32 parameter)) {
     GT_FRAME(0x50u);
     GT_LOCAL(float, local_20, 0x20u);
     const Saved saved(game, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u}, {21u, 0x44u}, {31u, 0x48u}});
     VisibleRegisters visible(game);
     visible.set(2u, object);
     visible.set(3u, parameter);
-    func_08A02218(game, pointer_cast<Object_08A02110>(object), parameter);
+    mComposite_set_owner_and_reload_object(game, pointer_cast<Object_08A02110>(object), parameter);
 
     if (object->f120 == 0u) {
         GT_LOCAL(Object_0880B184_2, found, 0x18u);
@@ -77,8 +77,8 @@ GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> 
             const Ptr<Object_08808D54> child = wrapped;
             object->f120 = child;
             bits(local_20) = 0u;
-            func_0896A9C4(game, child, 0u, &local_20, 0u, 0u);
-            func_08966818(game, object->f120, 0u);
+            set_bounds_2(game, child, 0u, &local_20, 0u, 0u);
+            mWidget_set_pack_allocate_y(game, object->f120, 0u);
             gt_core_holder_destroy(game, &wrapped);
         }
         gt_core_holder_destroy(game, &found.f0);
@@ -102,8 +102,8 @@ GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> 
             const Ptr<Object_08808D54> child = wrapped;
             object->f124 = child;
             bits(local_20) = 0u;
-            func_0896A9C4(game, child, 0u, &local_20, 0u, 0u);
-            func_0896A824(game, object->f124, 1u);
+            set_bounds_2(game, child, 0u, &local_20, 0u, 0u);
+            mWidget_set_packing(game, object->f124, 1u);
             gt_core_holder_destroy(game, &wrapped);
         }
         gt_core_holder_destroy(game, &found);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x089B684Cu, func_089B684C, Word, (Game &game, Ptr<Object_0896F9DC> 
             const u32 child = wrapped;
             object->f128 = child;
             bits(local_20) = 0u;
-            func_0896A9C4(game, child, 0u, &local_20, 0u, 0u);
+            set_bounds_2(game, child, 0u, &local_20, 0u, 0u);
             gt_core_holder_destroy(game, &wrapped);
         }
         gt_core_holder_destroy(game, &found.f0);

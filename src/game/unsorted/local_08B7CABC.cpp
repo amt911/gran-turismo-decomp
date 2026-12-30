@@ -21,12 +21,12 @@ struct Double {
 };
 Double as_double(u64 value) { return {static_cast<u32>(value), static_cast<u32>(value >> 32)}; }
 Double constant_at(Game &game, u32 address) { return {word(game, address), word(game, address + 4u)}; }
-Double add(Game &game, Double a, Double b) { return as_double(func_08B71328(game, a.low, a.high, b.low, b.high)); }
-Double subtract(Game &game, Double a, Double b) { return as_double(func_08B712B0(game, a.low, a.high, b.low, b.high)); }
-Double multiply(Game &game, Double a, Double b) { return as_double(func_08B71394(game, a.low, a.high, b.low, b.high)); }
-Double divide(Game &game, Double a, Double b) { return as_double(func_08B71720(game, a.low, a.high, b.low, b.high)); }
-Double to_double(Game &game, u32 value) { return as_double(func_08B71CE0(game, value)); }
-Double unit_in_last_place(Game &game, Double a) { return as_double(func_08B81D1C(game, a.low, a.high)); }
+Double add(Game &game, Double a, Double b) { return as_double(double_add(game, a.low, a.high, b.low, b.high)); }
+Double subtract(Game &game, Double a, Double b) { return as_double(subtract_doubles(game, a.low, a.high, b.low, b.high)); }
+Double multiply(Game &game, Double a, Double b) { return as_double(multiply_doubles(game, a.low, a.high, b.low, b.high)); }
+Double divide(Game &game, Double a, Double b) { return as_double(divide_doubles(game, a.low, a.high, b.low, b.high)); }
+Double to_double(Game &game, u32 value) { return as_double(convert_int_to_double(game, value)); }
+Double unit_in_last_place(Game &game, Double a) { return as_double(compute_double_ulp(game, a.low, a.high)); }
 // The word as an unsigned number: the conversion is of a signed one, so 2^32 is added to a negative result.
 Double unsigned_to_double(Game &game, u32 value) {
     Double result = to_double(game, value);
@@ -53,7 +53,7 @@ void vanished(Game &game, u32 context, u32 stack) {
     put(game, context, 0x22u);
     put(game, stack + 0x38u, 0u);
 }
-void release(Game &game, u32 context, u32 stack, u32 offset) { func_08B82318(game, context, word(game, stack + offset)); }
+void release(Game &game, u32 context, u32 stack, u32 offset) { free_block_2(game, context, word(game, stack + offset)); }
 
 // What the text of a number holds: its sign, its digits (the first nine in `first`, the next seven in `second`), the exponent
 // and where the reading stopped.
@@ -313,14 +313,14 @@ Step correct(Game &game, u32 context, u32 stack) {
     const u32 size_class = word(game, word(game, stack + 0x20u) + 4u);
     put(game, stack + 0x10u, start.low);
     put(game, stack + 0x14u, start.high);
-    const u32 copy = func_08B82260(game, context, size_class);
+    const u32 copy = allocate_block_of_class(game, context, size_class);
     const u32 source = word(game, stack + 0x20u);
     const u32 words_of_digits = word(game, stack + 0x44u);
     put(game, stack + 0x24u, copy);
     gt_libc_memcpy(game, copy + 0xCu, words_of_digits, (word(game, source + 0x10u) << 2) + 8u);
-    const u32 estimate = func_08B81F40(game, context, 0u, word(game, stack + 0x10u), word(game, stack + 0x14u), stack, stack + 4u);
+    const u32 estimate = convert_double_to_big_integer(game, context, 0u, word(game, stack + 0x10u), word(game, stack + 0x14u), stack, stack + 4u);
     put(game, stack + 0x28u, estimate);
-    put(game, stack + 0x1Cu, func_08B815FC(game, context, 1u));
+    put(game, stack + 0x1Cu, create_big_integer(game, context, 1u));
 
     const s32 exponent = static_cast<s32>(word(game, stack + 0x30u));
     s32 digits_fives = exponent >= 0 ? exponent : 0;
@@ -347,39 +347,39 @@ Step correct(Game &game, u32 context, u32 stack) {
         digits_twos = static_cast<s32>(static_cast<u32>(digits_twos) - static_cast<u32>(common));
     }
     if (value_fives > 0) {
-        const u32 power = func_08B81874(game, context, word(game, stack + 0x1Cu), static_cast<u32>(value_fives));
+        const u32 power = multiply_by_power_of_five(game, context, word(game, stack + 0x1Cu), static_cast<u32>(value_fives));
         const u32 factor = word(game, stack + 0x28u);
         put(game, stack + 0x1Cu, power);
-        const u32 product = func_08B81630(game, context, power, factor);
+        const u32 product = multiply_big_integers(game, context, power, factor);
         release(game, context, stack, 0x28u);
         put(game, stack + 0x28u, product);
     }
     if (value_twos > 0) {
-        put(game, stack + 0x28u, func_08B819B4(game, context, word(game, stack + 0x28u), static_cast<u32>(value_twos)));
+        put(game, stack + 0x28u, shift_big_integer_left(game, context, word(game, stack + 0x28u), static_cast<u32>(value_twos)));
     }
     if (digits_fives > 0) {
-        put(game, stack + 0x24u, func_08B81874(game, context, word(game, stack + 0x24u), static_cast<u32>(digits_fives)));
+        put(game, stack + 0x24u, multiply_by_power_of_five(game, context, word(game, stack + 0x24u), static_cast<u32>(digits_fives)));
     }
     if (digits_twos > 0) {
-        put(game, stack + 0x24u, func_08B819B4(game, context, word(game, stack + 0x24u), static_cast<u32>(digits_twos)));
+        put(game, stack + 0x24u, shift_big_integer_left(game, context, word(game, stack + 0x24u), static_cast<u32>(digits_twos)));
     }
     if (unit_twos > 0) {
-        put(game, stack + 0x1Cu, func_08B819B4(game, context, word(game, stack + 0x1Cu), static_cast<u32>(unit_twos)));
+        put(game, stack + 0x1Cu, shift_big_integer_left(game, context, word(game, stack + 0x1Cu), static_cast<u32>(unit_twos)));
     }
-    const u32 delta = func_08B81B70(game, context, word(game, stack + 0x28u), word(game, stack + 0x24u));
+    const u32 delta = subtract_big_integers(game, context, word(game, stack + 0x28u), word(game, stack + 0x24u));
     const u32 half_unit = word(game, stack + 0x1Cu);
     const u32 delta_sign = word(game, delta + 0xCu);
     put(game, delta + 0xCu, 0u);
     put(game, stack + 0x18u, delta);
-    const s32 order = static_cast<s32>(func_08B81B0C(game, delta, half_unit));
+    const s32 order = static_cast<s32>(compare_big_integers(game, delta, half_unit));
 
     if (order < 0) {
         const u32 unit_word = word(game, stack + 0x18u);
         if (delta_sign != 0u || word(game, stack + 0x38u) != 0u || (word(game, stack + 0x3Cu) & 0xFFFFFu) != 0u) return Step::done;
-        const u32 doubled = func_08B819B4(game, context, unit_word, 1u);
+        const u32 doubled = shift_big_integer_left(game, context, unit_word, 1u);
         const u32 unit = word(game, stack + 0x1Cu);
         put(game, stack + 0x18u, doubled);
-        if (static_cast<s32>(func_08B81B0C(game, doubled, unit)) > 0) step_below_power_of_two(game, stack, word(game, stack + 0x3Cu));
+        if (static_cast<s32>(compare_big_integers(game, doubled, unit)) > 0) step_below_power_of_two(game, stack, word(game, stack + 0x3Cu));
         return Step::done;
     }
     if (order == 0) {
@@ -406,7 +406,7 @@ Step correct(Game &game, u32 context, u32 stack) {
         return Step::range_error;
     }
 
-    const Double ratio = as_double(func_08B820E0(game, word(game, stack + 0x18u), word(game, stack + 0x1Cu)));
+    const Double ratio = as_double(divide_big_integers_as_double(game, word(game, stack + 0x18u), word(game, stack + 0x1Cu)));
     const Double limit = constant_at(game, data_08CB6958);
     Double adjustment;
     Double signed_adjustment;
@@ -460,9 +460,9 @@ Step correct(Game &game, u32 context, u32 stack) {
     } else {
         if (exponent_bits <= 0x03400000u) {
             const Double one = constant_at(game, data_08CB6960);
-            if (static_cast<s32>(func_08B71B30(game, adjustment.low, adjustment.high, one.low, one.high)) >= 0) {
+            if (static_cast<s32>(compare_doubles_2(game, adjustment.low, adjustment.high, one.low, one.high)) >= 0) {
                 const Double raised = add(game, adjustment, constant_at(game, data_08CB6968));
-                signed_adjustment = to_double(game, func_08B71DC8(game, raised.low, raised.high));
+                signed_adjustment = to_double(game, convert_double_to_int(game, raised.low, raised.high));
                 if (delta_sign == 0u) signed_adjustment.high = 0x80000000u ^ signed_adjustment.high;
             }
         }
@@ -473,7 +473,7 @@ Step correct(Game &game, u32 context, u32 stack) {
     high = word(game, stack + 0x3Cu);
     if (exponent_bits != (high & 0x7FF00000u)) return Step::again;
 
-    const Double whole = to_double(game, func_08B71DC8(game, adjustment.low, adjustment.high));
+    const Double whole = to_double(game, convert_double_to_int(game, adjustment.low, adjustment.high));
     const Double fraction = subtract(game, adjustment, whole);
     if (delta_sign == 0u && word(game, stack + 0x38u) == 0u && (high & 0xFFFFFu) == 0u) {
         const Double bound = constant_at(game, data_08CB6990);
@@ -483,7 +483,7 @@ Step correct(Game &game, u32 context, u32 stack) {
     const Double lower = constant_at(game, data_08CB6980);
     if (static_cast<s32>(func_08B71BD0(game, fraction.low, fraction.high, lower.low, lower.high)) < 0) return Step::done;
     const Double upper = constant_at(game, data_08CB6988);
-    if (static_cast<s32>(func_08B71A90(game, fraction.low, fraction.high, upper.low, upper.high)) <= 0) return Step::again;
+    if (static_cast<s32>(compare_doubles(game, fraction.low, fraction.high, upper.low, upper.high)) <= 0) return Step::again;
     return Step::done;
 }
 
@@ -535,7 +535,7 @@ void convert_decimal(Game &game, u32 context, const Decimal &number, u32 stack) 
             return;
         }
     }
-    const u32 digits_number = func_08B81488(game, context, number.digits, static_cast<s32>(leading), total, number.first);
+    const u32 digits_number = convert_decimal_to_big_integer(game, context, number.digits, static_cast<s32>(leading), total, number.first);
     put(game, stack + 0x20u, digits_number);
     put(game, stack + 0x44u, digits_number + 0xCu);
     for (;;) {
@@ -562,7 +562,7 @@ void convert_decimal(Game &game, u32 context, const Decimal &number, u32 stack) 
 
 // strtod: converts the decimal text to a double, correctly rounded with big numbers. `context` receives the error code (0x22 when
 // out of range) and owns the big numbers; `end_out`, if not null, receives where the reading stopped.
-GT_FUNCTION(0x08B7CABCu, func_08B7CABC, DoubleWord, (Game &game, Ptr<Object_08B35E30> context, Ptr<u8> text, u32 end_out)) {
+GT_FUNCTION(0x08B7CABCu, parse_double, DoubleWord, (Game &game, Ptr<Object_08B35E30> context, Ptr<u8> text, u32 end_out)) {
     GT_FRAME(0x80u);
     const Decimal number = read_decimal(game, text);
     put(game, frame.at(0x2Cu), number.end);

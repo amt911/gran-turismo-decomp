@@ -51,7 +51,7 @@ using namespace st_08B046C0;
 
 // Walks a chain of 84-byte elements in the table at owner +0x60, from the index in record +4 until a negative link (+0x52).
 // Each element whose kind (+0x50) is below 3 is given to the visitor object (a3, virtual +0xC) with a1 and three of its floats.
-GT_FUNCTION(0x08B046C0u, func_08B046C0, Word, (Game &game, Ptr<Object_08B03CE4> owner, u32 passed, Ptr<Object_08B046C0_2> record, u32 visitor)) {
+GT_FUNCTION(0x08B046C0u, visit_chain_nodes, Word, (Game &game, Ptr<Object_08B03CE4> owner, u32 passed, Ptr<Object_08B046C0_2> record, u32 visitor)) {
     const s32 first = record->f4;
     if (first < 0) {
         return static_cast<u32>(first);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B046C0u, func_08B046C0, Word, (Game &game, Ptr<Object_08B03CE4> 
 
 // Sums two 0x08BBBEC4 products (vectors a0 +0 / +0xC against a2 +0x38 / +0x50) and adds the floored, record-scaled total.
 // a1 is the record with the factors; f12 scales the floor, f13 caps the record's limit.
-GT_FUNCTION(0x08B0603Cu, func_08B0603C, Float, (Game &game, Ptr<Object_08B057F0_1> vectors, Ptr<Object_08B014BC_1> record, Ptr<Object_08AFD524> block, float scale, float cap)) {
+GT_FUNCTION(0x08B0603Cu, compute_two_product_total, Float, (Game &game, Ptr<Object_08B057F0_1> vectors, Ptr<Object_08B014BC_1> record, Ptr<Object_08AFD524> block, float scale, float cap)) {
     GT_FRAME(0x20u);
     const float along_first = func_08BBBEC4(game, address_of(vectors->f0), address_of(block->f38));
     const float along_second = func_08BBBEC4(game, address_of(vectors->fC), address_of(block->f50));

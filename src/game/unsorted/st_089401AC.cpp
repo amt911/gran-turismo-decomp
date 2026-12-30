@@ -17,7 +17,7 @@ using namespace structured;
 
 // Whether the object (a0) allows the action kind (a1, 1-6) given the flags of its record at +8: 0 or 1, 6 for a kind of 0 or
 // less and -1 for a kind of 7 or more. The answer is returned in both v0 and v1.
-GT_FUNCTION(0x089445D8u, func_089445D8, Word, (Game &game, Ptr<Car> self, u32 kind)) {
+GT_FUNCTION(0x089445D8u, is_action_allowed, Word, (Game &game, Ptr<Car> self, u32 kind)) {
     GT_FRAME(0x10u);
     if (signed_of(kind) <= 0) return 6u;
     if (signed_of(kind) >= 7) return 0xFFFFFFFFu;
@@ -32,19 +32,19 @@ GT_FUNCTION(0x089445D8u, func_089445D8, Word, (Game &game, Ptr<Car> self, u32 ki
     default: mask = 0x10u; break;
     }
     if ((record->fB & mask) != 0u) return 0u;
-    if (kind == 3u) return func_08944588(game, self) != 0u ? 1u : 0u;
+    if (kind == 3u) return has_balance_or_override(game, self) != 0u ? 1u : 0u;
     if (kind == 2u) return record->f540[1u] != 0 ? 1u : 0u;
     return 1u;
 }
 
 // Returns the value (f12), replaced by an entry of the table at 0x08CF2AB0 when the object (a0) has a record kind other than
 // 2, flag +0xE clear and action 2 allowed: the entry is picked by the level from 0x089444F8, in steps of 5.
-GT_FUNCTION(0x089448D4u, func_089448D4, Float, (Game &game, Ptr<Car> self, float otherwise)) {
+GT_FUNCTION(0x089448D4u, get_level_table_override, Float, (Game &game, Ptr<Car> self, float otherwise)) {
     GT_FRAME(0x20u);
     const Ptr<CarState> record = self->state;
     if (record->f3 == 2 || record->fE != 0u) return otherwise;
-    if (signed_of(func_089445D8(game, self, 2u)) <= 0) return otherwise;
-    const s32 level = signed_of(func_089444F8(game, self, 2u, 0u, 0u));
+    if (signed_of(is_action_allowed(game, self, 2u)) <= 0) return otherwise;
+    const s32 level = signed_of(get_balance_and_limits(game, self, 2u, 0u, 0u));
     s32 above = 0;
     if (level >= 5) above = level < 51 ? level - 5 : 45;
     return float_at(game, table_08CF2AB0 + static_cast<u32>(above / 5) * 4u);
@@ -58,7 +58,7 @@ using namespace structured;
 
 // Blends a value (f12) towards 1: the weight is 0.3 of how far f13 is below 4.1666665 (as a fraction of it), never negative.
 // Returns (1 - weight) * value + weight.
-GT_FUNCTION(0x089401ACu, func_089401AC, Float, (Game &, float value, float level)) {
+GT_FUNCTION(0x089401ACu, blend_value_towards_one, Float, (Game &, float value, float level)) {
     const float full = float_of(0x40855556u);
     const float shortfall = (full - level) / full;
     float weight = 0.0f;
@@ -68,7 +68,7 @@ GT_FUNCTION(0x089401ACu, func_089401AC, Float, (Game &, float value, float level
 
 // Sets byte +4 of the record at self+8 from byte +1 of the request (a1): 0 when the record's kind (+3) is 2, the request's byte
 // when it is 0 or 4. Then runs 0x08958B94 with "request byte +0xB is set" and continues into 0x0895BB58(self, value_word & 0xFF).
-GT_FUNCTION(0x08940218u, func_08940218, Void, (Game &game, Ptr<Car> self, Ptr<Object_08940218_1> request, u32 value_word)) {
+GT_FUNCTION(0x08940218u, apply_feedback_request, Void, (Game &game, Ptr<Car> self, Ptr<Object_08940218_1> request, u32 value_word)) {
     const u32 value = value_word & 0xFFu;
     {
         GT_FRAME(0x10u);
@@ -81,14 +81,14 @@ GT_FUNCTION(0x08940218u, func_08940218, Void, (Game &game, Ptr<Car> self, Ptr<Ob
             record->f4 = setting;
         }
         const u32 enabled = request->fB != 0 ? 1u : 0u;
-        func_08958B94(game, self, enabled);
+        set_feedback_flag(game, self, enabled);
     }
-    func_0895BB58(game, self, value);
+    set_feedback_switch(game, self, value);
 }
 
 // Converts two byte arrays (t0, t1; count_word entries) into floats at a1 (byte * 0x3E8E38E4) and a2 (byte * 0.2 * pi / 180), then
 // continues into 0x08946734(self, count, first output, second output, 0, 0).
-GT_FUNCTION(0x0894161Cu, func_0894161C, Void,
+GT_FUNCTION(0x0894161Cu, build_curve_from_byte_arrays, Void,
             (Game &game, Ptr<Object_0894161C> self, Ptr<float> first_output, Ptr<float> second_output, u32 count_word, Ptr<u8> first_source, Ptr<u8> second_source)) {
     const u32 count = count_word & 0xFFu;
     for (u32 index = 0u; index < count; ++index) {
@@ -97,15 +97,15 @@ GT_FUNCTION(0x0894161Cu, func_0894161C, Void,
         const u32 second = second_source[index];
         second_output[index] = static_cast<float>(signed_of(second)) * float_of(0x3E4CCCCDu) * float_of(0x3C8EFA35u);
     }
-    func_08946734(game, self, count, first_output, second_output);
+    check_three_conditions_and_clear(game, self, count, first_output, second_output);
 }
 
 // Adds an amount (f12) to the object's (a0) current value, capped at the float at 0x08CF2EC4, and stores the sum. Returns the
 // part of the amount that fitted.
-GT_FUNCTION(0x08947C74u, func_08947C74, Void, (Game &game, Ptr<Car> self, float amount)) {
+GT_FUNCTION(0x08947C74u, add_to_level_capped, Void, (Game &game, Ptr<Car> self, float amount)) {
     GT_FRAME(0x20u);
     const float current = func_08947B98(game, self);
-    func_08947B50(game, self, amount);
+    add_to_feedback_level(game, self, amount);
     float sum = current + amount;
     const float limit = g_08CF2EC4;
     if (limit < sum) {
@@ -117,20 +117,20 @@ GT_FUNCTION(0x08947C74u, func_08947C74, Void, (Game &game, Ptr<Car> self, float 
 
 // Runs 0x089494D4(object, a1) into a stack record and then 0x08949730(byte +0x155, record, a3, t0), with the object's
 // halfword at +0x150 replaced by a2 for the duration.
-GT_FUNCTION(0x089498F4u, func_089498F4, Word, (Game &game, Ptr<Object_0893C2C0> object, u32 source, u32 replacement, Ptr<s16> third, Ptr<s16> fourth)) {
+GT_FUNCTION(0x089498F4u, compute_tuning_range_with_override, Word, (Game &game, Ptr<Object_0893C2C0> object, u32 source, u32 replacement, Ptr<s16> third, Ptr<s16> fourth)) {
     GT_FRAME(0x30u);
     GT_LOCAL(s16, local_0, 0u);
     const u32 previous = u16(object->f150);
     object->f150 = replacement;
-    func_089494D4(game, object, source, pointer_cast<u16>(&local_0), 0u);
-    const u32 result = func_08949730(game, object->f155, &local_0, third, fourth);
+    build_gear_ratio_table(game, object, source, pointer_cast<u16>(&local_0), 0u);
+    const u32 result = compute_gear_ratio_tuning_range(game, object->f155, &local_0, third, fourth);
     object->f150 = previous;
     return result;
 }
 
 // Updates the state (+8) of the object (a0). With the flag (airborne) set it only clears byte +0xF. Otherwise that byte says whether
 // the object is at rest: then nine accumulators are cleared, else the pair at +0x6CC advances by the frame time.
-GT_FUNCTION(0x0894AA7Cu, func_0894AA7C, Void, (Game &game, Ptr<Car> object, u32 airborne)) {
+GT_FUNCTION(0x0894AA7Cu, update_standstill_state, Void, (Game &game, Ptr<Car> object, u32 airborne)) {
     const u32 flag = airborne & 0xFFu;
     GT_FRAME(0x30u);
     const Ptr<CarState> state = object->state;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x0894AA7Cu, func_0894AA7C, Void, (Game &game, Ptr<Car> object, u32 
         if (float_of(0xBE8E38E4u) < speed && speed < float_of(0x3E8E38E4u)) {
             bool stopped = true;
             for (u32 index = 0u; index < 4u; ++index) {
-                const Ptr<Object_0894AA7C_wheel> wheel = func_08955300(game, object, index);
+                const Ptr<Object_0894AA7C_wheel> wheel = get_indexed_state_member(game, object, index);
                 if (!(wheel->f70 == 0.0f)) {
                     stopped = false;
                     break;
@@ -179,7 +179,7 @@ GT_FUNCTION(0x0894AA7Cu, func_0894AA7C, Void, (Game &game, Ptr<Car> object, u32 
 
 // For each of two entries whose float at self+0xE4 is not zero, calls 0x0894C07C(self, first_input or second_input as a signed halfword, index)
 // and stores the result in the float pair at a3 (zero otherwise). Returns 1 plus the sum of the results.
-GT_FUNCTION(0x0894C178u, func_0894C178, Float, (Game &game, Ptr<Object_0894BFA0> self, u32 first_input, u32 second_input, Ptr<float> output)) {
+GT_FUNCTION(0x0894C178u, compute_combined_curve_multiplier, Float, (Game &game, Ptr<Object_0894BFA0> self, u32 first_input, u32 second_input, Ptr<float> output)) {
     GT_FRAME(0x40u);
     put16(game, frame.at(0u), first_input);
     put16(game, frame.at(2u), second_input);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x0894C178u, func_0894C178, Float, (Game &game, Ptr<Object_0894BFA0>
     for (u32 index = 0u; index < 2u; ++index) {
         if (self->fE4[index] == 0.0f) continue;
         const u32 input = static_cast<u32>(s16_at(game, frame.at(index * 2u)));
-        const float share = func_0894C07C(game, self, input, index);
+        const float share = evaluate_piecewise_curve(game, self, input, index);
         sum = sum + share;
         output[index] = share;
     }

@@ -39,14 +39,14 @@ void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
     const u32 header = self + 0x4Cu;
 
     gt_libc_page_heap_heap_lock(game, kLockAddress);
-    const u32 language = func_08B49634(game, word(game, kLanguageIndex));
+    const u32 language = get_language_code(game, word(game, kLanguageIndex));
     gt_libc_snprintf(game, sp(0x28u), 0x80u, kKeyFormat, word(game, first), language, word(game, third));
     String_from_text(game, sp(0x10u), sp(0x28u), sp(4u));
     const u32 found = func_08C00DB4(game, map, sp(0x10u));
     release_string(game, sp(0x10u), sp(2u));
 
     if (header == found) {
-        func_089F0AA4(game, sp(0x14u));
+        Class_08CCFA50_new_object(game, sp(0x14u));
         const u32 object = word(game, sp(0x14u));
         if (object == 0u) (void)gt_core_null_object_check(game);
         func_089F0AF4(game, object, sp(0x28u));
@@ -68,7 +68,7 @@ void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
             existing = order >= 0;
         }
         if (!existing) {
-            func_089F0AA4(game, sp(8u));
+            Class_08CCFA50_new_object(game, sp(8u));
             String_copy(game, sp(0x20u), sp(0xCu));
             func_089F09EC(game, sp(0x24u), sp(8u));
             const u32 inserted = func_08C0195C(game, map, point, sp(0x20u));
@@ -86,7 +86,7 @@ void lookup_or_create(Game &game, u32 self, u32 first, u32 third) {
 
 } // namespace
 
-GT_FUNCTION(0x089C8C70u, func_089C8C70, Void, (Game &game, Ptr<Object_089C8C70> self, Ptr<u32> first, Ptr<u32> third)) {
+GT_FUNCTION(0x089C8C70u, lookup_or_create_entry, Void, (Game &game, Ptr<Object_089C8C70> self, Ptr<u32> first, Ptr<u32> third)) {
     lookup_or_create(game, self, first, third);
 }
 

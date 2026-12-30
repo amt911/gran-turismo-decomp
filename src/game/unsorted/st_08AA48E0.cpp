@@ -35,7 +35,7 @@ GT_FUNCTION(0x08AA48E0u, adhoc_init_2A0468_IsAbsolute, Void, (Game &game, u32 se
     const u32 source = holder->f0;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {address_of(local_4), source});
-    const u32 value = func_08AA43CC(game, &local_4);
+    const u32 value = is_absolute_path(game, &local_4);
     adhoc_new_bool_object(game, address_of(local_8), value);
     if (self != address_of(local_8)) gt_core_holder_reset(game, self, local_8);
     gt_core_holder_destroy(game, &local_8);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08AA49B8u, adhoc_init_2A0468_GetCurrentDir, Void, (Game &game, u32
     GT_FRAME(0x20u);
     GT_LOCAL(u32, text_slot, 4u);
     GT_LOCAL(u32, second_slot, 8u);
-    func_08AA45F8(game, address_of(text_slot));
+    construct_fixed_string(game, address_of(text_slot));
     StringObject_make(game, &second_slot, &text_slot);
     if (self != address_of(second_slot)) gt_core_holder_reset(game, self, second_slot);
     gt_core_holder_destroy(game, &second_slot);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AA5DE4u, func_08AA5DE4, Void, (Game &game, Ptr<Object_08AA5D2C> 
 
 // a0 = a value to return, a1 = an object, a2 = an index: calls 0x08B88F44(a0, object->field_38[index], index*4) and
 // returns a0.
-GT_FUNCTION(0x08AA95E8u, func_08AA95E8, Void, (Game &game, u32 result, Ptr<Object_08AA95E8_1> object, u32 index)) {
+GT_FUNCTION(0x08AA95E8u, get_string_at_index, Void, (Game &game, u32 result, Ptr<Object_08AA95E8_1> object, u32 index)) {
     GT_FRAME(0x10u);
     String_copy(game, result, object->f38 + index * 4u);
 }
@@ -82,20 +82,20 @@ GT_FUNCTION(0x08AA95E8u, func_08AA95E8, Void, (Game &game, u32 result, Ptr<Objec
 GT_FUNCTION(0x08AA96B4u, Class_08CD5358_destroy, Word, (Game &game, Ptr<Object_08AA961C> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD5358;
-    func_08C2FBF8(game, self->f20.f4.f10.f4, self->f20.f4.f10.f8);
+    release_string_range_2(game, self->f20.f4.f10.f4, self->f20.f4.f10.f8);
     const Ptr<u32> block = self->f20.f4.f10.f4;
     if (block != 0u) free_memory(game, block);
-    func_08C32A04(game, address_of(self->f20), self->f20.f4.f4.f0);
+    erase_subtree_3(game, address_of(self->f20), self->f20.f4.f4.f0);
     func_08C3295C(game, self + 0x8u, word(game, self + 0x10u));
     return gt_core_holder_destroy(game, address_of(self->f4));
 }
 
 // a0 = the object, a1 = an output holder: looks up the handler for the key from 0x08AA8F38(a0); with one, calls
 // handler->vtable[3](handler, a0, out); without, moves an empty string (0x08A76AA0) into out.
-GT_FUNCTION(0x08AA9B68u, func_08AA9B68, Void, (Game &game, Ptr<Object_08AA8F38> self, Ptr<Object_08AA9B68_1> out)) {
+GT_FUNCTION(0x08AA9B68u, invoke_handler_by_name, Void, (Game &game, Ptr<Object_08AA8F38> self, Ptr<Object_08AA9B68_1> out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 key = func_08AA8F38(game, self);
+    const u32 key = read_table_entry(game, self);
     const u32 handler = func_08AA9AC8(game, self, key);
     if (handler != 0u) {
         call_virtual(game, handler, 0xCu, {handler, self, out});
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08AA9B68u, func_08AA9B68, Void, (Game &game, Ptr<Object_08AA8F38> 
 
 // a0 = the object: formats 0x08CB3198 into a stack buffer, passes the buffer and its strlen to 0x08BEED1C and
 // returns a0.
-GT_FUNCTION(0x08AAB940u, func_08AAB940, Void, (Game &game, u32 self, u32, u32, u32)) {
+GT_FUNCTION(0x08AAB940u, append_long, Void, (Game &game, u32 self, u32, u32, u32)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
     gt_libc_sprintf(game, address_of(local_0), text_08CB3198);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08AAB940u, func_08AAB940, Void, (Game &game, u32 self, u32, u32, u
 
 // a0 = a value to return, a1 = an object with a type index at +0x14: calls 0x08B85EB8(a0, table[type], scratch)
 // with the table at 0x08CDFA60 and returns a0.
-GT_FUNCTION(0x08AAE2D4u, func_08AAE2D4, Void, (Game &game, u32 result, Ptr<Object_08AAE2D4_1> object)) {
+GT_FUNCTION(0x08AAE2D4u, get_type_name, Void, (Game &game, u32 result, Ptr<Object_08AAE2D4_1> object)) {
     GT_FRAME(0x20u);
     const u32 name = table_08CDFA60[object->f14];
     String_from_text(game, result, name, frame.at(0u));
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08AAE2D4u, func_08AAE2D4, Void, (Game &game, u32 result, Ptr<Objec
 // a0 = the object, a1 = a value: object->vtable[8](out, object, list) fills a circular list at frame+4; each
 // node's entry (+8, non-null) gets entry->vtable[6](entry, value), then out's object too; then out and the list
 // are released.
-GT_FUNCTION(0x08AAE3E0u, func_08AAE3E0, Void, (Game &game, Ptr<Object_08AAE288> object, u32 value)) {
+GT_FUNCTION(0x08AAE3E0u, Class_08CD5618_apply_to_collected_entries, Void, (Game &game, Ptr<Object_08AAE288> object, u32 value)) {
     GT_FRAME(0x30u);
     const u32 list = frame.at(0x4u);
     GT_LOCAL(u32, out, 0u);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08AAE3E0u, func_08AAE3E0, Void, (Game &game, Ptr<Object_08AAE288> 
     const u32 extra = out;
     if (extra != 0u) call_virtual(game, extra, 0x18u, {extra, value});
     gt_core_holder_destroy(game, &out);
-    func_08C35220(game, list);
+    destroy_list_nodes_2(game, list);
 }
 
 } // namespace gt::game

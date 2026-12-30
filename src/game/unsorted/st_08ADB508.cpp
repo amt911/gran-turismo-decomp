@@ -25,7 +25,7 @@ using namespace st_08ADB508;
 // seven bits index the signed-byte pair at 0x08CDFB84 (destination, bit count) and the value after the byte is base-128
 // digits up to a byte with the high bit set, or for kind 4 the run of non-negative bytes starting there (the cursor).
 // Destination >= 0 sets bit 1<<count of the word before entry `destination` and stores the value at entry + count.
-GT_FUNCTION(0x08ADDBE8u, func_08ADDBE8, Void, (Game &game, Ptr<u32> table, u32 cursor)) {
+GT_FUNCTION(0x08ADDBE8u, decode_string_into_table, Void, (Game &game, Ptr<u32> table, u32 cursor)) {
     constexpr u32 kRecords = data_08CDFB84;
     u32 key = *Ptr<u8>{cursor};
     if (key < 0x81u) {  return; }  // the sltiu test's 1
@@ -62,36 +62,36 @@ GT_FUNCTION(0x08ADDBE8u, func_08ADDBE8, Void, (Game &game, Ptr<u32> table, u32 c
 // not, 0x08AEB954() and 0x08AD9798() must differ, else a negative halfword +0x22 ends through 0x08ADE0E4(self, flag) and
 // a non-negative one marks. Marking sets bit 0x10 (when flag is set) and bit 2 of the two bytes at +0x8A under
 // 0x08AEB808 / 0x08AEB82C.
-GT_FUNCTION(0x08ADF670u, func_08ADF670, Word, (Game &game, Ptr<Object_08ADDF88> self, u32 flag, float value)) {
+GT_FUNCTION(0x08ADF670u, stop_with_optional_fade, Word, (Game &game, Ptr<Object_08ADDF88> self, u32 flag, float value)) {
     GT_FRAME(0x10u);
     if (0.0f < value) {
-        return func_08AE0EB0(game, self, 0u, 1u, value);
+        return set_level_over_time(game, self, 0u, 1u, value);
     }
     const s32 field = self->f22;
-    if (field >= 0) func_08ADAFAC(game, static_cast<u32>(field), 0u, 0xFFFFFFFFu, 0xFFFFFFFFu, 0u);
+    if (field >= 0) set_threshold_callback(game, static_cast<u32>(field), 0u, 0xFFFFFFFFu, 0xFFFFFFFFu, 0u);
     bool marks = func_08AD97CC(game) != 0u;
     if (!marks) {
-        const u32 first = func_08AEB954(game);
+        const u32 first = get_current_thread_id(game);
         const u32 second = func_08AD9798(game);
         if (first != second) marks = true;
         else if (self->f22 >= 0) marks = true;
         else {
-            return func_08ADE0E4(game, self, flag);
+            return destroy_node_2(game, self, flag);
               // v0 = the halfword the test left
         }
     }
     const Ptr<Object_08ADF670_bits> bits = self + 0x8Au;
     if (flag != 0u && (bits->f1 & 0x10u) == 0u) {
-        func_08AEB808(game);
+        call_enter_hook(game);
         self->f8A[0u].f0 = u8(self->f8A[0u].f0) | 0x10u;
         bits->f1 |= 0x10u;
-        func_08AEB82C(game);
+        call_leave_hook(game);
     }
     if ((bits->f1 & 2u) == 0u) {
-        func_08AEB808(game);
+        call_enter_hook(game);
         self->f8A[0u].f0 = u8(self->f8A[0u].f0) | 2u;
         bits->f1 |= 2u;
-        return func_08AEB82C(game);
+        return call_leave_hook(game);
     } else {
         return 2u;  // the tested bit, left in v0
     }

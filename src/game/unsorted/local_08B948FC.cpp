@@ -42,13 +42,13 @@ u64 tree_lookup(Game &game, u32 self, u32 holder, u32 link) {
             if (anchor == word(game, self + 0xCu)) {
                 insert = true;
             } else {
-                node = func_08B5F174(game, anchor);
+                node = get_previous_tree_node(game, anchor);
             }
         }
     } else if (anchor == word(game, self + 0xCu)) {
         insert = true;
     } else {
-        node = func_08B5F174(game, anchor);
+        node = get_previous_tree_node(game, anchor);
     }
     u32 flag = 0u;
     if (!insert) {
@@ -74,7 +74,7 @@ u64 tree_lookup(Game &game, u32 self, u32 holder, u32 link) {
 
 } // namespace
 
-GT_FUNCTION(0x08B948FCu, func_08B948FC, DoubleWord, (Game &game, Ptr<Object_08B948FC> self, Ptr<Object_08B948FC_1> holder)) {
+GT_FUNCTION(0x08B948FCu, insert_unique_node, DoubleWord, (Game &game, Ptr<Object_08B948FC> self, Ptr<Object_08B948FC_1> holder)) {
     return tree_lookup(game, self, holder, 0x08B947FCu);
 }
 

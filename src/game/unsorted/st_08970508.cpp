@@ -102,7 +102,7 @@ static u32 add_record_055(Game &game, u32 self, s32 index, u32 source_offset) {
         return func_08BED6FC(game, records, element + source_offset, element);
     }
     const u32 record = frame.at(0u);
-    func_089D76A8(game, record);
+    Class_08CCF440_construct_2(game, record);
     const u32 end = word(game, records + 4u);
     const u32 capacity = word(game, records + 8u);
     put(game, record, methods_08CCDE00);
@@ -120,17 +120,17 @@ static u32 add_record_055(Game &game, u32 self, s32 index, u32 source_offset) {
 }
 
 // Shows the value (a1) as text on the object (a0) when its flag 4 is set, using the format at 0x08CA2B74.
-GT_FUNCTION(0x08970508u, func_08970508, Word, (Game &game, Ptr<Object_08970508> object, u32 value)) {
+GT_FUNCTION(0x08970508u, mWidget_show_value_with_first_format, Word, (Game &game, Ptr<mWidget> object, u32 value)) {
     return show_value_text_055(game, object, value, text_08CA2B74);
 }
 
 // Shows the value (a1) as text on the object (a0) when its flag 4 is set, using the format at 0x08CA2B84.
-GT_FUNCTION(0x08970630u, func_08970630, Word, (Game &game, Ptr<Object_08970508> object, u32 value)) {
+GT_FUNCTION(0x08970630u, mWidget_show_value_with_second_format, Word, (Game &game, Ptr<mWidget> object, u32 value)) {
     return show_value_text_055(game, object, value, text_08CA2B84);
 }
 
 // Loads a word from the stream (a1) and calls 0x089664D4(self, word).
-GT_FUNCTION(0x08971294u, func_08971294, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08971294_1> stream)) {
+GT_FUNCTION(0x08971294u, mWidget_load_pack_type_y, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08971294_1> stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08971294_table> table = stream->f0;
@@ -138,11 +138,11 @@ GT_FUNCTION(0x08971294u, func_08971294, Word, (Game &game, Ptr<Object_08808D54> 
     make_reader_055(game, reader, methods_08CCD978, address_of(local_4));
     call_pointer(game, table->f8, {stream, reader, table});
     destroy_reader_055(game.rt, game.ctx, reader, frame.at(0u));
-    return func_089664D4(game, self, local_4);
+    return apply_vertical_scale_preset(game, self, local_4);
 }
 
 // Loads a byte from the stream (a1) and calls 0x089666F8(self, 3), or (self, 0) when the byte is zero.
-GT_FUNCTION(0x08971F10u, func_08971F10, Word, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08971F10_1> stream)) {
+GT_FUNCTION(0x08971F10u, mWidget_load_pack_end, Word, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08971F10_1> stream)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08971F10_table> table = stream->f0;
     const u32 reader = frame.at(0x4u);
@@ -150,44 +150,44 @@ GT_FUNCTION(0x08971F10u, func_08971F10, Word, (Game &game, Ptr<Object_08965BE0> 
     call_pointer(game, table->f8, {stream, reader, table});
     destroy_reader_055(game.rt, game.ctx, reader, frame.at(0u));
     const u32 enabled = u8_at(game, frame.at(0x1u));
-    return func_089666F8(game, self, enabled != 0u ? 3u : 0u);
+    return mWidget_set_pack_side(game, self, enabled != 0u ? 3u : 0u);
 }
 
 // Loads a string from the stream (a1) and calls 0x08966E24(self, string, 0).
-GT_FUNCTION(0x08972E2Cu, func_08972E2C, Word, (Game &game, Ptr<Object_08808D54> self, u32 stream)) {
+GT_FUNCTION(0x08972E2Cu, mWidget_load_minimum_width, Word, (Game &game, Ptr<Object_08808D54> self, u32 stream)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, text, 4u);
     const u32 reader = frame.at(0x8u);
     make_reader_055(game, reader, methods_08CCD9F0, address_of(text));
     call_virtual(game, stream, 8u, {stream, reader});
     destroy_reader_055(game.rt, game.ctx, reader, frame.at(0u));
-    return func_08966E24(game, self, &text, 0u);
+    return set_size_2(game, self, &text, 0u);
 }
 
 // Loads a string from the stream (a1) and calls 0x08966E24(self, 0, string).
-GT_FUNCTION(0x08972EF0u, func_08972EF0, Word, (Game &game, Ptr<Object_08808D54> self, u32 stream)) {
+GT_FUNCTION(0x08972EF0u, mWidget_load_minimum_height, Word, (Game &game, Ptr<Object_08808D54> self, u32 stream)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, text, 4u);
     const u32 reader = frame.at(0x8u);
     make_reader_055(game, reader, methods_08CCD9F0, address_of(text));
     call_virtual(game, stream, 8u, {stream, reader});
     destroy_reader_055(game.rt, game.ctx, reader, frame.at(0u));
-    return func_08966E24(game, self, 0u, &text);
+    return set_size_2(game, self, 0u, &text);
 }
 
 // Puts a record into the vector of self (a0) at position a1, or appends one when a1 is out of range.
-GT_FUNCTION(0x08975C10u, func_08975C10, Word, (Game &game, Ptr<mVectorInterpolator> self, s32 index)) {
+GT_FUNCTION(0x08975C10u, mVectorInterpolator_add_record, Word, (Game &game, Ptr<mVectorInterpolator> self, s32 index)) {
     return add_record_055(game, self, index, 0u);
 }
 
 // As 0x08975C10, but in range 0x08BED6FC gets the following element (slot + 0x30) as its second argument.
-GT_FUNCTION(0x08975D44u, func_08975D44, Word, (Game &game, Ptr<mVectorInterpolator> self, s32 index)) {
+GT_FUNCTION(0x08975D44u, mVectorInterpolator_add_record_with_next, Word, (Game &game, Ptr<mVectorInterpolator> self, s32 index)) {
     return add_record_055(game, self, index, 0x30u);
 }
 
 // Builds in a0 an object from the two floats at a1: 0x08A98C1C makes a container of 2, each float is boxed and stored
 // in it, and 0x08A76ABC converts it into the result. Returns a0.
-GT_FUNCTION(0x089762F4u, func_089762F4, Void, (Game &game, u32 result, Ptr<Object_089762F4_1> pair)) {
+GT_FUNCTION(0x089762F4u, make_float_pair_array, Void, (Game &game, u32 result, Ptr<Object_089762F4_1> pair)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, container, 8u);
     GT_LOCAL(u32, first_box, 4u);
@@ -218,12 +218,12 @@ GT_FUNCTION(0x089780E0u, MUpdateContext_setNarrowingMode, Void, (Game &game, u32
     GT_LOCAL(u32, name_holder, 4u);
     GT_LOCAL(Object_08B20920, lookup, 8u);
     mUpdateContext_holder_from(game, &target_holder, source);
-    func_08A6C410(game, &name_holder, address_of(objects->f0));
-    func_08B20920(game, &lookup, data_08C8BDAC);
+    convert_to_string(game, &name_holder, address_of(objects->f0));
+    set_entries_and_count_2(game, &lookup, data_08C8BDAC);
     const Ptr<Object_08A6BFFC> name = name_holder;
     if (name == 0u) gt_core_null_object_check(game);
     const Ptr<u8> key = func_08A6BFFC(game, name);
-    const u32 handle = func_08B20A54(game, pointer_cast<Object_08B209C4>(&lookup), key, 0u);
+    const u32 handle = get_value_or_default(game, pointer_cast<Object_08B209C4>(&lookup), key, 0u);
 
     float first_value = 1.0f;
     float second_value = 0.0f;

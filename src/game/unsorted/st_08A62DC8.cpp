@@ -38,7 +38,7 @@ using namespace st_08A62DC8;
 
 // Appends to the string `out` an escaped copy of the text that `source` (virtual +0xC) hands out: bytes 7..0xD as
 // two-character escapes, printable ASCII as is, anything else formatted; returns `out`.
-GT_FUNCTION(0x08A6A6F0u, func_08A6A6F0, Word, (Game &game, Ptr<hSymbol> out, u32 source)) {
+GT_FUNCTION(0x08A6A6F0u, hSymbol_format_escaped_string, Word, (Game &game, Ptr<hSymbol> out, u32 source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u8, local_8, 8u);

@@ -14,7 +14,7 @@ using namespace structured;
 
 // Clears bytes +0x12 and +0x2B7 of a0 and sets word +8 to 9; when +0x1C is null and the object at +0x2E4 exists,
 // clears its byte +3 and sets its word +0x38 to 9.
-GT_FUNCTION(0x088E82ACu, func_088E82AC, Void, (Game &game, Ptr<Object_088E7E94> self)) {
+GT_FUNCTION(0x088E82ACu, reset_to_mode_nine, Void, (Game &game, Ptr<Object_088E7E94> self)) {
     const u32 field_1c = self->f1C;
     self->f12 = 0u;
     self->f2B7 = 0u;
@@ -33,7 +33,7 @@ GT_FUNCTION(0x088E82ACu, func_088E82AC, Void, (Game &game, Ptr<Object_088E7E94> 
 
 // Whether the 64-bit stamp (+0x2D4 high, +0x2D0 low) of the object is older than (a3 high, a2 low), for an unmarked
 // (+0x2B4), started (+0xC), unpaused (+0x11) object.
-GT_FUNCTION(0x088E88C4u, func_088E88C4, Word, (Game &game, Ptr<Object_088E7E94> self, u32, u32 low, u32 high)) {
+GT_FUNCTION(0x088E88C4u, is_stamp_older_than, Word, (Game &game, Ptr<Object_088E7E94> self, u32, u32 low, u32 high)) {
     const u32 marked = self->f2B4;
     u32 result = marked ^ 1u;
     if (marked == 0u) {

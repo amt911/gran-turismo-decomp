@@ -74,12 +74,12 @@ GT_FUNCTION(0x08A124F0u, mStream_fill_class, Word, (Game &game)) {
 }
 
 // Calls 0x08B6F518 with the 64-bit unsigned product record.field_0C * 1000000 (low, high), record.field_10 and 0.
-GT_FUNCTION(0x08A12944u, func_08A12944, Word, (Game &game, Ptr<Object_08A12944> record)) {
+GT_FUNCTION(0x08A12944u, get_fraction_in_microseconds, Word, (Game &game, Ptr<Object_08A12944> record)) {
     GT_FRAME(0x10u);
     const u32 field_0C = record->fC;
     const u64 product = static_cast<u64>(field_0C) * 1000000u;
     const u32 field_10 = record->f10;
-    return static_cast<u32>(func_08B6F518(game, static_cast<u32>(product), static_cast<u32>(product >> 32), field_10, 0u));
+    return static_cast<u32>(divide_signed_int64(game, static_cast<u32>(product), static_cast<u32>(product >> 32), field_10, 0u));
 }
 
 // Forwards to 0x08ACCC80 with the member at object+0x240 and 0.

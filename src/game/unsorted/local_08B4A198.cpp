@@ -104,7 +104,7 @@ void destroy_members_bd_void(Game &game, u32 self, bool extra_call) {
 
 } // namespace
 
-GT_FUNCTION(0x08B4A198u, func_08B4A198, Float, (Game &, float x)) {
+GT_FUNCTION(0x08B4A198u, compute_arctangent, Float, (Game &, float x)) {
     const float pi_over_two = std::bit_cast<float>(0x3FC90FDBu);
     float result;
     if (x <= 1.0f) {

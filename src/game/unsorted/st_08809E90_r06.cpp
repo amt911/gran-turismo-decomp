@@ -36,7 +36,7 @@ GT_FUNCTION(0x08809E90u, MRenderControl_begin, Void, (Game &game, u32, u32 sourc
     const Ptr<Object_0885F3AC> created = func_088294D0(game, holder);
     gt_core_holder_destroy(game, &local_0);
     func_0885F3AC(game, created, 1u);
-    func_08969B98(game, pointer_cast<Object_08965BE0>(object), &local_8, &local_C, &local_10, &local_14);
+    get_screen_box(game, pointer_cast<Object_08965BE0>(object), &local_8, &local_C, &local_10, &local_14);
     const float scale_x = g_08CDE764;
     const float scale_y = g_08CDE760;
     const float first = local_8 / scale_x;

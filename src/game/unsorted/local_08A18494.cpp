@@ -18,7 +18,7 @@ float add_in_order(float a, float b) { return std::isnan(a) ? a + a : a + b; }
 
 // Lays out object `object` for `self`: six helpers fill position, size, margins and flags into the frame; the child at self[0]
 // and the edges at self+8..+0x14 adjust them, and 0x08A1845C gets the resulting x, y, width and height.
-GT_FUNCTION(0x08A18494u, func_08A18494, Void, (Game &game, Ptr<Object_08A17B38> self, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A18494u, place_item_in_line, Void, (Game &game, Ptr<Object_08A17B38> self, Ptr<Object_08808D54> object)) {
     VisibleRegisters visible(game);
     GT_FRAME(0x50u);
     GT_LOCAL(u8, local_0, 0u);
@@ -36,12 +36,12 @@ GT_FUNCTION(0x08A18494u, func_08A18494, Void, (Game &game, Ptr<Object_08A17B38> 
     GT_LOCAL(float, y_slot, 8u);
     GT_LOCAL(float, width_slot, 0xCu);
     GT_LOCAL(float, height_slot, 0x10u);
-    func_08A1804C(game, self, object, &x_slot, &y_slot);
-    func_08A17CAC(game, pointer_cast<Object_08A17CAC>(self), object, &width_slot, &height_slot);
-    func_08A17CD8(game, pointer_cast<Object_08A17CD8>(self), object, &local_14, &local_18, &local_1C, &local_20);
-    func_08A17D24(game, self, object, address_of(local_24), frame.at(0x28u));
-    func_08A17D50(game, pointer_cast<Object_08A17D50>(self), object, address_of(local_0), address_of(local_1));
-    func_08A17E90(game, self, object, address_of(local_2), address_of(local_3));
+    get_position_maybe_transposed(game, self, object, &x_slot, &y_slot);
+    get_size_oriented(game, pointer_cast<Object_08A17CAC>(self), object, &width_slot, &height_slot);
+    get_padding_oriented(game, pointer_cast<Object_08A17CD8>(self), object, &local_14, &local_18, &local_1C, &local_20);
+    get_optional_values_in_order(game, self, object, address_of(local_24), frame.at(0x28u));
+    get_start_flags_in_order(game, pointer_cast<Object_08A17D50>(self), object, address_of(local_0), address_of(local_1));
+    get_end_flags_in_order(game, self, object, address_of(local_2), address_of(local_3));
 
     const float margin_width = static_cast<float>(signed_of(local_14 + local_18));
     const float margin_height = static_cast<float>(signed_of(local_1C + local_20));
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A18494u, func_08A18494, Void, (Game &game, Ptr<Object_08A17B38> 
     }
     if (local_0 != 0u) total_width = add_in_order(self->f4, total_width);
 
-    const u32 kind = func_08A17B38(game, self, object);
+    const u32 kind = map_flag_bits_to_code(game, self, object);
     const float left = static_cast<float>(s32_at(game, address_of(local_14)));
     if (kind == 2u) {
         const float far_edge = self->fC;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A18494u, func_08A18494, Void, (Game &game, Ptr<Object_08A17B38> 
             y_slot = top + static_cast<float>(s32_at(game, address_of(local_1C)));
         }
     }
-    func_08A1845C(game, self, object, x_slot, y_slot, width_slot, height_slot);
+    apply_rect_from_floats(game, self, object, x_slot, y_slot, width_slot, height_slot);
 }
 
 } // namespace gt::game

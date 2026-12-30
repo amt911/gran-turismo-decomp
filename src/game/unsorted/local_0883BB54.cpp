@@ -38,42 +38,42 @@ void store_lookup(Game &game, u32 out, u32 count, u32 list, u32 (*lookup)(Game &
 
 // Script method: gives in `out` what 0x0892FFA0 finds for the first of the `count` entries at `list`.
 GT_FUNCTION(0x0883BB54u, MSpecDB_isExistID, Void, (Game &game, u32 out, u32 count, u32 list)) {
-    store_lookup(game, out, count, list, func_0892FFA0);
+    store_lookup(game, out, count, list, has_key_for_ids_2);
 }
 
 // Script method: gives in `out` what 0x08930204 finds for the first of the `count` entries at `list`.
 GT_FUNCTION(0x0883DC54u, MSpecDB_getIndexByCourseCode, Void, (Game &game, u32 out, u32 count, u32 list)) {
-    store_lookup(game, out, count, list, func_08930204);
+    store_lookup(game, out, count, list, find_name_index_in_table_34);
 }
 
 // Reads three floats from `source` and applies them to `object`: one reader and writer below 0.9 of its progress, another from there on.
-GT_FUNCTION(0x08B4F548u, func_08B4F548, Word, (Game &game, Ptr<Vector4> object, Ptr<Object_08B4F548_1> source)) {
+GT_FUNCTION(0x08B4F548u, set_from_source_euler_angles, Word, (Game &game, Ptr<Vector4> object, Ptr<Object_08B4F548_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
-    const float progress = func_08C524CC(game, source);
+    const float progress = get_absolute_value(game, source);
     if (progress < float_of(0x3F666666u)) {
         func_08B50994(game, source, &local_0, &local_4, &local_8);
-        return func_08B4C6BC(game, object, local_0, local_4, local_8);
+        return set_from_euler_zyx(game, object, local_0, local_4, local_8);
     }
     func_08B5099C(game, source, &local_0, &local_4, &local_8);
-    return func_08B4C804(game, object, local_0, local_4, local_8);
+    return quaternion_from_euler_add_y(game, object, local_0, local_4, local_8);
 }
 
 // As 0x08B4F548, with the three floats read from the record at `source` by the readers of 0x08C52718 / 0x08C52670.
-GT_FUNCTION(0x08B4F82Cu, func_08B4F82C, Word, (Game &game, Ptr<Vector4> object, Ptr<Object_08B4F548_1> source)) {
+GT_FUNCTION(0x08B4F82Cu, set_from_mat3, Word, (Game &game, Ptr<Vector4> object, Ptr<Object_08B4F548_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
-    const float progress = func_08C524CC(game, source);
+    const float progress = get_absolute_value(game, source);
     if (progress < float_of(0x3F666666u)) {
-        func_08C52718(game, source, &local_0, &local_4, &local_8);
-        return func_08B4C6BC(game, object, local_0, local_4, local_8);
+        get_euler_zyx_from_mat3(game, source, &local_0, &local_4, &local_8);
+        return set_from_euler_zyx(game, object, local_0, local_4, local_8);
     }
-    func_08C52670(game, source, &local_0, &local_4, &local_8);
-    return func_08B4C804(game, object, local_0, local_4, local_8);
+    get_euler_yzx_from_mat3(game, source, &local_0, &local_4, &local_8);
+    return quaternion_from_euler_add_y(game, object, local_0, local_4, local_8);
 }
 
 // Turns `code` into an answer (0, 1 and 2 go through their own library call, others are the answer themselves).

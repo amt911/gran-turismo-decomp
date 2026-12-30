@@ -81,7 +81,7 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
                 const u32 function = vtable->f84;
                 call_pointer(game, function, {address_of(scratch), object, index});
             }
-            const u32 key = func_0883B7F8(game, 1u, address_of(scratch));
+            const u32 key = get_tuner_for_slot(game, 1u, address_of(scratch));
             String_from_text(game, frame.at(0x10u), key, frame.at(2u));
             const Ptr<Object_08838DA8_1> listed = local_4;  // a0
             Ptr<Object_08838DA8_1> candidate = word(game, frame.at(0x10u));  // s2
@@ -100,7 +100,7 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
                     Ptr<Object_08B859C4_1> end = entry->f4;
                     const u32 limit = entry->f8;
                     if (end == limit) {
-                        func_08B8A03C(game, entry, listed_length->f14.f4, &scratch);
+                        insert_into_holder_vector(game, entry, listed_length->f14.f4, &scratch);
                     } else {
                         if (end != 0u) {
                             Holder_copy_3(game, end, &scratch);

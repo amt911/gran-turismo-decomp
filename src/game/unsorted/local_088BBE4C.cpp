@@ -65,7 +65,7 @@ GT_FUNCTION(0x088BBE4Cu, func_088BBE4C, Word, (Game &game, Ptr<u32>, Ptr<Object_
     Ptr<Object_088BB57C> target = 0u;
     {
         GT_FRAME(0x10u);
-        func_088C4D28(game, self);
+        pass_fifty_or_zero(game, self);
         const Ptr<Object_088BC000_result> block = pointer_cast<Object_088BC000_result>(self->f4.f4);
         if (sext(u8(block->f3), 8) != 2u) return block;
         const Ptr<Object_088BB664_1> source = self->f18;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x088BBE4Cu, func_088BBE4C, Word, (Game &game, Ptr<u32>, Ptr<Object_
         const u32 value = (other << 8) | high_flag;
         target->f68 = value;
     }
-    return func_088BB57C(game, target);
+    return advance_random_seed(game, target);
 }
 
 // Constructor: stores the vtable 0x08CD2338 at self and runs 0x08A6AFBC(self). When the object at self+0x1C is not the

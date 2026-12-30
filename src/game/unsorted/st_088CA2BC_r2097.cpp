@@ -16,7 +16,7 @@ using namespace structured;
 
 // (self, destination): size = 0x088D4808(self); when size is above 0x60 the destination is zeroed over size bytes; then the 0x60
 // bytes at *(self) are copied there, 16 at a time, at any alignment. v0 = destination + size.
-GT_FUNCTION(0x088D5028u, func_088D5028, Void, (Game &game, Ptr<Object_08861CB0_1> self, Ptr<u8> destination)) {
+GT_FUNCTION(0x088D5028u, write_header_to_buffer, Void, (Game &game, Ptr<Object_08861CB0_1> self, Ptr<u8> destination)) {
     GT_FRAME(0x10u);
     const u32 size = func_088D4808(game);
     if (signed_of(size - 0x60u) > 0) gt_libc_memset(game, destination, 0u, size);
@@ -40,7 +40,7 @@ GT_FUNCTION(0x088D5028u, func_088D5028, Void, (Game &game, Ptr<Object_08861CB0_1
 }
 
 // Returns the byte-swapped halfword at +0x66 of the table behind object self, at entry index, sign-extended.
-GT_FUNCTION(0x088D61C4u, func_088D61C4, Word, (Game &game, Ptr<Object_08861CB0_1> self, u32 index)) {
+GT_FUNCTION(0x088D61C4u, get_big_endian_table_entry, Word, (Game &game, Ptr<Object_08861CB0_1> self, u32 index)) {
     const Ptr<Object_088D5AA8_result> table = self->f0;
     const u32 halfword = table->f66[index];
     const u32 swapped = ((halfword & 0xFFu) << 8) | (halfword >> 8);
@@ -49,12 +49,12 @@ GT_FUNCTION(0x088D61C4u, func_088D61C4, Word, (Game &game, Ptr<Object_08861CB0_1
 
 // Scans the indices below the count 0x088D9F80(self) returns (asked again before each check) for the first one
 // 0x088DB2C8(self, index) accepts; returns that index, or -1 when the count runs out first.
-GT_FUNCTION(0x088DB2E4u, func_088DB2E4, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088DB2E4u, find_first_masked_index, Word, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
     for (s32 index = 0;; ++index) {
         const s32 count = signed_of(func_088D9F80(game, self));
         if (index >= count) break;
-        if (func_088DB2C8(game, self, static_cast<u32>(index)) != 0u) {
+        if (is_mask_bit_set_2(game, self, static_cast<u32>(index)) != 0u) {
             return static_cast<u32>(index);
         }
     }
@@ -63,14 +63,14 @@ GT_FUNCTION(0x088DB2E4u, func_088DB2E4, Word, (Game &game, Ptr<Object_08865F04_2
 
 // Returns 1 when the object's slot at +0x640 is already set. Otherwise the slot is refilled from +0x63C under the heap lock;
 // when it is then set, 0x088E58DC(slot) decides: 0 releases the slot (result 0), else it is finished and set up (result 1).
-GT_FUNCTION(0x088DC1F0u, func_088DC1F0, Word, (Game &game, Ptr<Object_08865F04_2> object)) {
+GT_FUNCTION(0x088DC1F0u, ensure_pending_object_ready, Word, (Game &game, Ptr<Object_08865F04_2> object)) {
     const Ptr<Object_08ACD7F4_1> pending = address_of(object->fC8);
     u32 result = 1u;
     GT_FRAME(0x10u);
     if (object->f5E8.f28.f2C.f4 == 0u) {
         object->f5BC = 1u;
         object->f5B0 = 0u;
-        func_088E412C(game, 1u);
+        lock_global_mutex_2(game, 1u);
         gt_libc_page_heap_heap_lock(game, pending);
         const Ptr<Object_088DE24C_2> loaded = object->f5E8.f28.f2C.f0;
         object->f5E8.f28.f2C.f4 = loaded;
@@ -86,13 +86,13 @@ GT_FUNCTION(0x088DC1F0u, func_088DC1F0, Word, (Game &game, Ptr<Object_08865F04_2
                 func_088E49D0(game, released, value);
                 object->f5E8.f28.f2C.f4 = 0u;
             } else {
-                func_088E4B08(game, object->f5E8.f28.f2C.f4, 0x088DE6F8u, 0x088DB990u, 0x088E15BCu, object, object->fC8.f28.f2C.f8.f0);
+                set_callbacks_and_contexts(game, object->f5E8.f28.f2C.f4, 0x088DE6F8u, 0x088DB990u, 0x088E15BCu, object, object->fC8.f28.f2C.f8.f0);
                 func_088E4B34(game, object->f5E8.f28.f2C.f4, 0x088DC128u, object);
                 const Ptr<Object_08891080_2> owner = word(game, object + 0x148u);
                 const Ptr<Object_088DE24C_2> finished = object->f5E8.f28.f2C.f4;
                 const Ptr<Object_088E49C8_1> value = call_virtual(game, owner, 0x70u, {owner}).v0;
                 func_088E49C8(game, finished, value);
-                func_088E5148(game, object->f5E8.f28.f2C.f4, 0u, 0u);
+                set_halfword_data(game, object->f5E8.f28.f2C.f4, 0u, 0u);
                 func_088E4718(game, object->f5E8.f28.f2C.f4, 0x088DCBD4u, object);
                 result = 1u;
             }

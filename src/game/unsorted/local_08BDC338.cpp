@@ -129,7 +129,7 @@ void insert_shared_values(Game &game, u32 vector, u32 position, u32 count, u32 v
 
 // 0x08BA9DB8: the insertion through the mirror library's eight callees.
 // 0x08BDC338: the insertion through the second library's eight callees.
-GT_FUNCTION(0x08BDC338u, func_08BDC338, Void, (Game &game, Ptr<Object_08916A3C> vector, u32 position, u32 count, Ptr<Object_08BDC338_3> value)) {
+GT_FUNCTION(0x08BDC338u, insert_shared_values_2, Void, (Game &game, Ptr<Object_08916A3C> vector, u32 position, u32 count, Ptr<Object_08BDC338_3> value)) {
     insert_shared_values(game, vector, position, count, value, kInsertSecond);
 }
 

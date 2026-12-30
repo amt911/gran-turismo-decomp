@@ -76,7 +76,7 @@ void quaternion_product(Game &game, u32 destination, u32 left, u32 right) {
 
 // Updates a painter's node caches from the self transform and paints the entries of the list at self+0x8E0.
 // self is the scene object, painter the active painter passed in a1.
-GT_FUNCTION(0x0889A5BCu, func_0889A5BC, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_08899D84> painter)) {
+GT_FUNCTION(0x0889A5BCu, update_and_paint_entries, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_08899D84> painter)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(u32[4], local_18, 0x18u);
     GT_LOCAL(Vector3, local_40, 0x40u);
@@ -84,26 +84,26 @@ GT_FUNCTION(0x0889A5BCu, func_0889A5BC, Void, (Game &game, Ptr<Object_088737EC> 
     self->fB04 = painter;
     (void)call_virtual(game, painter, 0x10u, {painter, frame.at(0x28u)});
     (void)call_virtual(game, painter, 0x14u, {painter, frame.at(0x4Cu)});
-    func_08B4B114(game, frame.at(0x4Cu), address_of(self->f460), float_at(game, frame.at(0x28u)), float_at(game, frame.at(0x2Cu)), float_at(game, frame.at(0x30u)));
+    build_matrix4_from_quaternion_translation(game, frame.at(0x4Cu), address_of(self->f460), float_at(game, frame.at(0x28u)), float_at(game, frame.at(0x2Cu)), float_at(game, frame.at(0x30u)));
     self->fB08 = 0u;
     const u32 limit = call_virtual(game, painter, 0x100u, {painter}).v0;
     const Ptr<Object_0889A5BC_nested> nested = self->f20;
     if (nested != 0u) {
         const Ptr<Object_0889A5BC_inner> inner = nested->f8;
-        if (inner != 0u) func_08AF8FF0(game, inner->f68, limit);
+        if (inner != 0u) set_frame_if_changed(game, inner->f68, limit);
     }
     const Ptr<Object_08AF8590> first_node = self->f28.f8[0u];
     if (first_node != 0u) {
-        if (signed_of(limit) < signed_of(func_08AF923C(game, first_node))) {
+        if (signed_of(limit) < signed_of(get_larger_count(game, first_node))) {
             const Ptr<Object_08AF8590> inner = self->f28.f8[0u];
-            func_08AF8FF0(game, inner != 0u ? Ptr<Object_08AF7FF8_1>(inner->f68) : nullptr, limit);
+            set_frame_if_changed(game, inner != 0u ? Ptr<Object_08AF7FF8_1>(inner->f68) : nullptr, limit);
         }
     }
     const Ptr<Object_08AF8590> second_node = self->f60.f8[0u];
     if (second_node != 0u) {
-        if (signed_of(limit) < signed_of(func_08AF923C(game, second_node))) {
+        if (signed_of(limit) < signed_of(get_larger_count(game, second_node))) {
             const Ptr<Object_08AF8590> inner = self->f60.f8[0u];
-            func_08AF8FF0(game, inner != 0u ? Ptr<Object_08AF7FF8_1>(inner->f68) : nullptr, limit);
+            set_frame_if_changed(game, inner != 0u ? Ptr<Object_08AF7FF8_1>(inner->f68) : nullptr, limit);
         }
     }
     const u32 entries = call_virtual(game, painter, 0xF4u, {painter}).v0;
@@ -150,8 +150,8 @@ GT_FUNCTION(0x0889A5BCu, func_0889A5BC, Void, (Game &game, Ptr<Object_088737EC> 
         local_18[3] = placed_high;
         const Ptr<float> high = placed_high->f4;  // the asm loads a2 before a1 (the delay slot)
         const Ptr<float> low = placed_high->f0;
-        func_08BAC428(game, &local_40.x, low, high);
-        func_08BAC284(game, handle, local_18[2], &local_40);
+        subtract_vectors(game, &local_40.x, low, high);
+        rotate_vector_by_quaternion(game, handle, local_18[2], &local_40);
         const u64 product = func_08BAC248(game, frame.at(0x5Cu), destination);
         const Ptr<Vector4> product_low = static_cast<u32>(product);
         const Ptr<Vector4> product_high = static_cast<u32>(product >> 32);
@@ -163,7 +163,7 @@ GT_FUNCTION(0x0889A5BCu, func_0889A5BC, Void, (Game &game, Ptr<Object_088737EC> 
     }
     const Ptr<Object_0889A5BC_nested> world = self->f20;
     const Ptr<Object_08AF5D60_4> closed = list->f0;
-    func_08AF61A4(game, world != 0u ? pointer_cast<Object_08AF5D60>(world->f8) : nullptr, closed, closed, 0u, 0u);
+    compose_tree_from_optional_vectors(game, world != 0u ? pointer_cast<Object_08AF5D60>(world->f8) : nullptr, closed, closed, 0u, 0u);
 }
 
 } // namespace gt::game

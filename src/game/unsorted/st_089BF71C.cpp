@@ -13,7 +13,7 @@ namespace gt::game {
 using namespace structured;
 
 // Under the mutex at self+0x2B0, calls virtual +0x78 of the object at self+0x264 with the second argument, then unlocks.
-GT_FUNCTION(0x089BF71Cu, func_089BF71C, Void, (Game &game, Ptr<Object_089BF71C> self, u32 value)) {
+GT_FUNCTION(0x089BF71Cu, set_video_range, Void, (Game &game, Ptr<Object_089BF71C> self, u32 value)) {
     const u32 mutex = self + 0x2B0u;
     {
         GT_FRAME(0x10u);

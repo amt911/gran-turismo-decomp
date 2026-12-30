@@ -12,14 +12,14 @@ using namespace structured;
 
 // Recursive segment test through a split tree of boxes: a0 tree, a1 context, a2 box, a3 / t0 segment ends, t1 node
 // index, t2 depth left (leaves below 0, tested by 0x08903B30), t3 lane. Returns 1 as soon as a child reports a hit.
-GT_FUNCTION(0x089041C8u, func_089041C8, Word,
+GT_FUNCTION(0x089041C8u, intersect_segment_with_tree_3, Word,
             (Game &game, Ptr<Object_08903350> tree, Ptr<Object_088D2D10_1> context, Ptr<float> box, Ptr<float> start, Ptr<float> finish, u32 index, s32 level, u32 lane)) {
     GT_FRAME(0x70u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{30u, 0x50u}, {31u, 0x54u}, {21u, 0x4Cu}, {22u, 0x48u}, {20u, 0x44u}, {30u, 0x40u},
                        {19u, 0x3Cu}, {18u, 0x38u}, {17u, 0x34u}, {16u, 0x30u}});
     if (level < 0) {
-        return func_08903B30(game, tree, context, pointer_cast<Vector3>(start), pointer_cast<Vector3>(finish), lane);
+        return intersect_segment_with_cell_2(game, tree, context, pointer_cast<Vector3>(start), pointer_cast<Vector3>(finish), lane);
     }
     const u32 split_byte = u8_at(game, tree->f80 + index);
     const u32 axis = split_byte >> 6;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x089041C8u, func_089041C8, Word,
         for (u32 offset = 0u; offset < 0x18u; offset += 4u) put(game, child + offset, word(game, box + offset));
     };
     const auto descend = [&](Ptr<float> from, Ptr<float> to, u32 child_index, u32 next_lane) {
-        return func_089041C8(game, tree, context, child, from, to, child_index, child_level, next_lane) != 0u;
+        return intersect_segment_with_tree_3(game, tree, context, child, from, to, child_index, child_level, next_lane) != 0u;
     };
 
     bool hit;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x089041C8u, func_089041C8, Word,
 
 // Binary search of the table (a0: count at +0, then 8-byte (value, key) entries) by the key f12, then linear
 // interpolation between the two entries around it, returned in f0; v0 is the address of the upper entry.
-GT_FUNCTION(0x08907874u, func_08907874, Float, (Game &game, Ptr<Object_08907874> table, float key)) {
+GT_FUNCTION(0x08907874u, interpolate_linear_by_key, Float, (Game &game, Ptr<Object_08907874> table, float key)) {
     const s32 count = table->f0;
     s32 nearest = -1;
     if (count > 0) {

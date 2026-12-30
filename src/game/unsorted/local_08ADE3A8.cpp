@@ -21,9 +21,9 @@ u32 sext(u32 value, unsigned bits) {
 // its +8 is negative) through +4, and for each node whose +0x8B has bit 1 clear (and, when a2 == 0, whose signed byte +0xE9
 // is <= 0) with a nonzero +0x94, calls the selector (0x08AD8AF0 or 0x08AD8A84, by 0x08AD8BD0(a1) != 0) with (a1, +0x94);
 // a nonzero result stores the node in the output array. v0 = the number of stored nodes.
-GT_FUNCTION(0x08ADE3A8u, func_08ADE3A8, Word, (Game &game, Ptr<u32> out, Ptr<s8> arg, u32 flag)) {
+GT_FUNCTION(0x08ADE3A8u, collect_nodes_matching_name, Word, (Game &game, Ptr<u32> out, Ptr<s8> arg, u32 flag)) {
     GT_FRAME(0x20u);
-    const u32 selector = func_08AD8BD0(game, arg) != 0u ? 0x08AD8AF0u : 0x08AD8A84u;
+    const u32 selector = has_wildcard_2(game, arg) != 0u ? 0x08AD8AF0u : 0x08AD8A84u;
     const Ptr<Object_08ADE3A8_head> head = g_08D4067C;
     Ptr<Object_08ADE3A8_head> node = static_cast<s32>(head->f8) < 0 ? nullptr : head;
     u32 count = 0u;

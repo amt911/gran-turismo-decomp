@@ -36,7 +36,7 @@ u32 release_leaving(Game &game, u32 block, u32 left) {
 // State machine step of the object `self`: makes a shared copy at sp+8 (0x08BE13DC), calls virtual +0xC(self, 0), then by
 // the state at +4: 0x4A builds a counted block (0x089624EC, 0x08B62344) and swaps the pair at +0x64, 0x5C calls the
 // pointer at +0x54, 0 runs 0x08AC04B4 and the vtable +0xC; the copy is released last. v0 depends on the path taken.
-GT_FUNCTION(0x08BE27C4u, func_08BE27C4, Word, (Game &game, Ptr<Object_08AC032C> self)) {
+GT_FUNCTION(0x08BE27C4u, step_load_task, Word, (Game &game, Ptr<Object_08AC032C> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08BE27C4u, func_08BE27C4, Word, (Game &game, Ptr<Object_08AC032C> 
             } else {
                 const Ptr<Object_08ACD404_1> lock = address_of(object->f6C);
                 RecursiveLock_acquire(game, lock);
-                value = func_08B2CB18(game, address_of(object->f8), value, extra);
+                value = allocate_aligned_block_3(game, address_of(object->f8), value, extra);
                 RecursiveLock_release(game, lock);
                 const Ptr<Object_088AFBA4_owner_v2> counter = found->f4;
                 const Ptr<Object_08BBD3B4> object_now = found->f0;
@@ -85,13 +85,13 @@ GT_FUNCTION(0x08BE27C4u, func_08BE27C4, Word, (Game &game, Ptr<Object_08AC032C> 
                     const Ptr<Object_08ACD404_1> sync = address_of(object_now->f6C);
                     const Ptr<Object_08B2C2E0> inner = address_of(object_now->f8);
                     RecursiveLock_acquire(game, sync);
-                    func_08B2CE7C(game, inner, value);
-                    const u32 measured = func_08B2D1A8(game, inner);
-                    if (measured == object_now->f68) func_08B34CA0(game, sync);
+                    free_block_3(game, inner, value);
+                    const u32 measured = get_largest_free_block_size(game, inner);
+                    if (measured == object_now->f68) move_pending_nodes_to_list(game, sync);
                     RecursiveLock_release(game, sync);
                 }
                 release_block(game, counter);
-                func_08B8E380(game, address_of(local_4), value, value);
+                ignore_variadic_arguments(game, address_of(local_4), value, value);
                 release_block(game, counter);
             }
             const u32 current = self->f54.f14;
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08BE27C4u, func_08BE27C4, Word, (Game &game, Ptr<Object_08AC032C> 
             }
             release_block(game, block_now);
             self->f4 = 0x5Cu;
-            left = func_08AC0448(game, self, self->f54.f10, self->f54.fC, shared);
+            left = start_request_2(game, self, self->f54.f10, self->f54.fC, shared);
         }
     } else if (state == 0x5Cu) {
         const Ptr<Object_08B159BC> owner = pointer_cast<Object_08B159BC>(self->f8);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08BE27C4u, func_08BE27C4, Word, (Game &game, Ptr<Object_08AC032C> 
             left = call_pointer(game, self->f54.f0, {self + 0x64u, value}).v0;
         }
     } else if (state == 0u) {
-        func_08AC04B4(game, self, 0u, self->f50, 1u, 0u);
+        start_keyed_request(game, self, 0u, self->f50, 1u, 0u);
         const Ptr<Object_08AC0448_vtable> table = self->f0;
         self->f4 = 0x4Au;
         call_pointer(game, table->fC, {self, shared});

@@ -52,7 +52,7 @@ using namespace structured;
 using namespace st_08BA5240;
 
 // Fills the words (floats) of [first, end) with the one at `value`.
-GT_FUNCTION(0x08BA5240u, func_08BA5240, Void, (Game &game, Ptr<u32> first, Ptr<Object_08BA5240_1> end, Ptr<Object_08BA5240_2> object)) {
+GT_FUNCTION(0x08BA5240u, fill_word_range, Void, (Game &game, Ptr<u32> first, Ptr<Object_08BA5240_1> end, Ptr<Object_08BA5240_2> object)) {
     const u32 value = object->f0;
     if (first == end) return;
     for (Ptr<u32> cursor = first; cursor != end; ++cursor) *cursor = value;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08BA52B8u, func_08BA52B8, Void, (Game &game, Ptr<u32> value, Ptr<O
 }
 
 // Destroys and frees the object in the second argument, if any: 0x088829A0 and then 0x08B64654.
-GT_FUNCTION(0x08BA542Cu, func_08BA542C, Void, (Game &game, Ptr<u32>, Ptr<Object_088829A0> object)) {
+GT_FUNCTION(0x08BA542Cu, Class_08CC14C0_destroy_and_free_object, Void, (Game &game, Ptr<u32>, Ptr<Object_088829A0> object)) {
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
@@ -83,14 +83,14 @@ GT_FUNCTION(0x08BA542Cu, func_08BA542C, Void, (Game &game, Ptr<u32>, Ptr<Object_
 }
 
 // Sets the object's two vtable pointers (thunk for the base at -4).
-GT_FUNCTION(0x08BA57B4u, func_08BA57B4, Word, (Game &game, Ptr<Object_0886FA90> object)) {
+GT_FUNCTION(0x08BA57B4u, Class_08CC14D8_set_vtable_pointers, Word, (Game &game, Ptr<Object_0886FA90> object)) {
     object->f0 = methods_08CBF428;
     object->f4 = methods_08CC16A0;
     return methods_08CBF428;
 }
 
 // Sets the object's two vtable pointers.
-GT_FUNCTION(0x08BA58F4u, func_08BA58F4, Word, (Game &game, Ptr<Object_0886FA90> object)) {
+GT_FUNCTION(0x08BA58F4u, Class_08CC14D8_set_vtable_pointers_2, Word, (Game &game, Ptr<Object_0886FA90> object)) {
     object->f0 = methods_08CBF428;
     object->f4 = methods_08CC16A0;
     return methods_08CBF428;
@@ -107,12 +107,12 @@ GT_FUNCTION(0x08BA90B8u, func_08BA90B8, Void, (Game &game, Ptr<Object_08BA8D90_1
 }
 
 // Sets the vtable of the member at +0xA4 in each 0xAC-byte record of [first, end).
-GT_FUNCTION(0x08BAA4E0u, func_08BAA4E0, Void, (Game &game, Ptr<Object_08BAA4E0> a0, Ptr<Object_08BAA4E0_1> end)) {
+GT_FUNCTION(0x08BAA4E0u, set_record_vtables, Void, (Game &game, Ptr<Object_08BAA4E0> a0, Ptr<Object_08BAA4E0_1> end)) {
     set_record_vtables_877(game.rt, game.ctx, a0, end);
 }
 
 // Sets the vtable of the member at +0xA4 in each 0xAC-byte record of [first, end).
-GT_FUNCTION(0x08BAAD78u, func_08BAAD78, Void, (Game &game, Ptr<Object_08BAA4E0> to, Ptr<Object_08BAAD78_1> end)) {
+GT_FUNCTION(0x08BAAD78u, set_record_vtables_2, Void, (Game &game, Ptr<Object_08BAA4E0> to, Ptr<Object_08BAAD78_1> end)) {
     set_record_vtables_877(game.rt, game.ctx, to, end);
 }
 
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08BAAD78u, func_08BAAD78, Void, (Game &game, Ptr<Object_08BAA4E0> 
 GT_FUNCTION(0x08BABC90u, func_08BABC90, Void, (Game &game, Ptr<Object_08894B70> object, u32 current, u32 wanted)) {
     const u32 from = current & 0xFFu;
     const u32 to = wanted & 0xFFu;
-    func_08894CC8(game, object, to - from);
+    write_packed_halfword(game, object, to - from);
 }
 
 } // namespace gt::game

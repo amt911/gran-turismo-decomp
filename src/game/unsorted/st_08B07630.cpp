@@ -13,9 +13,9 @@ namespace gt::game {
 using namespace structured;
 
 // Calls 0x08B31AB4 with 0x08D69170 and stores whether it answered non-zero as the byte at self (a0)+0x11D; v0 is 0 or 1.
-GT_FUNCTION(0x08B09360u, func_08B09360, Void, (Game &game, Ptr<Object_08B09360> self)) {
+GT_FUNCTION(0x08B09360u, update_network_up_flag, Void, (Game &game, Ptr<Object_08B09360> self)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08B31AB4(game, &g_08D69170);
+    const u32 result = Class_08CDA730_is_network_up(game, &g_08D69170);
     const u32 found = result != 0u ? 1u : 0u;
     self->f11D = found;
 }

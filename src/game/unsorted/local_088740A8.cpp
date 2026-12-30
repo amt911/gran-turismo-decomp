@@ -14,7 +14,7 @@ namespace gt::game {
 using namespace structured;
 
 // Clears the two holder slots of the object's records at +0xC and +0x14, releasing each holder; the last destroy is a tail jump.
-GT_FUNCTION(0x088740A8u, func_088740A8, Void, (Game &game, Ptr<Object_088737EC> object)) {
+GT_FUNCTION(0x088740A8u, clear_record_holders, Void, (Game &game, Ptr<Object_088737EC> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08873ADC_node> first_record = pointer_cast<Object_08873ADC_node>(object->fC.f0);
     const u32 first_slot = first_record + (u8_at(game, first_record + 0x25u) << 3) + 0x10u;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x088740A8u, func_088740A8, Void, (Game &game, Ptr<Object_088737EC> 
 // other value makes it a + 0x40B1C71D. When that value is 0 and f1 < radius, record + 0x2C becomes 1.0, or
 // 0x088BCE94(object, a) when byte(word(object + 0x14) + 1) is not 0. A record + 0x28 that is neither 1.0 nor 0.0
 // sets the halfword at record + 0x38 to 12. v0 / v1 / f0-f2 stay as the asm leaves them.
-GT_FUNCTION(0x088BE83Cu, func_088BE83C, Void, (Game &game, Ptr<Object_088BBA00_1> object, float a, float b)) {
+GT_FUNCTION(0x088BE83Cu, update_speed_control_inputs, Void, (Game &game, Ptr<Object_088BBA00_1> object, float a, float b)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088BB57C> record = object->f24;
     const u32 kind = func_088B1A0C(game, object->f0);
@@ -53,11 +53,11 @@ GT_FUNCTION(0x088BE83Cu, func_088BE83C, Void, (Game &game, Ptr<Object_088BBA00_1
         const float x = rig->f6CC;
         const float z_squared = psp_mul(z, z);
         const float x_squared = psp_mul(x, x);
-        radius = func_08B49D7C(game, x_squared + z_squared);
+        radius = sqrt_or_zero(game, x_squared + z_squared);
     } else {
         radius = object->f4.f4->f6C4;
     }
-    const float value = func_088BB914(game, radius, a - g_08CE304C, 0.75f, b);
+    const float value = compute_clamped_rate(game, radius, a - g_08CE304C, 0.75f, b);
     const u32 tag = record->f12;
     const bool short_tag = tag - 3u < 2u;
     record->f28 = value;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x088BE83Cu, func_088BE83C, Void, (Game &game, Ptr<Object_088BBA00_1
         if (flags->f1 == 0u) {
             record->f2C = 1.0f;
         } else {
-            record->f2C = func_088BCE94(game, object, a);
+            record->f2C = compute_speed_control_input(game, object, a);
         }
         threshold = record->f28;
     }

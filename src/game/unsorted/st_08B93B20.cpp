@@ -55,9 +55,9 @@ using namespace structured;
 using namespace st_08B93B20;
 
 // Calls 0x08B943A0 on the object (offset, old count, count), then writes `count` bytes from `source` at [object] + offset.
-GT_FUNCTION(0x08B94540u, func_08B94540, Void, (Game &game, Ptr<Object_08B94540> object, u32 offset, u32 old_count, Ptr<u8> source, u32 count)) {
+GT_FUNCTION(0x08B94540u, replace_string_range_2, Void, (Game &game, Ptr<Object_08B94540> object, u32 offset, u32 old_count, Ptr<u8> source, u32 count)) {
     GT_FRAME(0x20u);
-    func_08B943A0(game, pointer_cast<Object_08B943A0>(object), offset, old_count, count);
+    resize_string_gap(game, pointer_cast<Object_08B943A0>(object), offset, old_count, count);
     if (count != 0u) {
         const Ptr<Object_0880D054_2> destination = object->f0 + offset;
         if (count == 1u) {
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B95E40u, func_08B95E40, Word, (Game &game)) {
 
 // Passes the pointer at +8 (with the word at +0x10) to 0x08AF771C and 0x08AF6D14; when the latter returns 0, ends in
 // 0x08AF7B0C(pointer, -1).
-GT_FUNCTION(0x08B975B8u, func_08B975B8, Word, (Game &game, Ptr<Object_08B975B8> self)) {
+GT_FUNCTION(0x08B975B8u, Class_08CBFBC8_relocate_block_and_place_textures, Word, (Game &game, Ptr<Object_08B975B8> self)) {
     Ptr<Object_08B975B8> result = 0u;
     u32 target;
     bool finish = false;
@@ -94,17 +94,17 @@ GT_FUNCTION(0x08B975B8u, func_08B975B8, Word, (Game &game, Ptr<Object_08B975B8> 
         result = self;
         target = self->f8;
         if (target != 0u) {
-            func_08AF771C(game, target, self->f10);
+            relocate_track_block(game, target, self->f10);
             finish = (result = func_08AF6D14(game, pointer_cast<Object_08AF6D14>(Ptr<Object_0890153C>(target)))) == 0u;
         }
     }
-    if (finish) return func_08AF7B0C(game, target, 0xFFFFFFFFu);
+    if (finish) return place_all_textures(game, target, 0xFFFFFFFFu);
     return result;
 }
 
 // Destroys the 12-byte entries of the object at argument 1 (48 from +0x124, then 24 from +4), last to first, through
 // 0x08AC26B4(entry + 8), and ends in 0x08B64654(object). Nothing for a null object.
-GT_FUNCTION(0x08B9AC68u, func_08B9AC68, Void, (Game &game, Ptr<u32>, u32 object)) {
+GT_FUNCTION(0x08B9AC68u, Class_08CBFED8_destroy, Void, (Game &game, Ptr<u32>, u32 object)) {
     if (object == 0u) return;
     {
         GT_FRAME(0x20u);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08B9AC68u, func_08B9AC68, Void, (Game &game, Ptr<u32>, u32 object)
 }
 
 // Clone: allocates an 8-byte object with vtable 0x08CC02C0 and copies the float at +4. Returns the new object.
-GT_FUNCTION(0x08B9EE80u, func_08B9EE80, Word, (Game &game, Ptr<Object_08B9C1F8> source)) {
+GT_FUNCTION(0x08B9EE80u, Class_08CC02C0_clone_object, Word, (Game &game, Ptr<Object_08B9C1F8> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C1F8> copy = static_cast<u32>(operator_new(game, 8u));
     copy->f0 = pointer_cast<Object_08B9F434_table>(methods_08CC02C0);
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08B9EE80u, func_08B9EE80, Word, (Game &game, Ptr<Object_08B9C1F8> 
 
 // Constructor of the object at argument 0: allocates a 0x10-byte block, clears it and attaches it through 0x08B9D388, then
 // sets the byte at +8. Returns the object.
-GT_FUNCTION(0x08B9FCD0u, func_08B9FCD0, Word, (Game &game, Ptr<Object_08B9BD70> self)) {
+GT_FUNCTION(0x08B9FCD0u, Class_08CC0D08_construct, Word, (Game &game, Ptr<Object_08B9BD70> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9FCD0_block> block = static_cast<u32>(operator_new(game, 0x10u));
     func_08B9FC30(game);

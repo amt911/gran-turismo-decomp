@@ -17,7 +17,7 @@ using namespace structured;
 // returns x; a negative one is (x - x) / (x - x), which the PSP answers as the negative quiet NaN 0xFFC00000. The
 // normal / subnormal paths normalise the mantissa, halve the exponent and run 25 restoring-division steps, then build
 // the result from the mantissa (rounded by its lowest bit when the remainder is non-zero) and half the exponent.
-GT_FUNCTION(0x08B6C020u, func_08B6C020, Float, (Game &, float value)) {
+GT_FUNCTION(0x08B6C020u, compute_square_root, Float, (Game &, float value)) {
     const u32 bits = std::bit_cast<u32>(value);
     const u32 magnitude = bits & ~(1u << 31u);
     if (magnitude > 0x7F7FFFFFu) {
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08B6C020u, func_08B6C020, Float, (Game &, float value)) {
 
 // Payne-Hanek range reduction of x by a multiple of pi/2 into y, returning the quadrant (n & 7).
 // Arguments: x, y double addresses; exponent, count, precision and the 2/pi table pointer.
-GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, Ptr<Object_08B6975C_2> y_address, u32 exp, u32 cnt, u32 prec_arg, u32 table)) {
+GT_FUNCTION(0x08B6C518u, reduce_large_double_angle, Word, (Game &game, u32 x_address, Ptr<Object_08B6975C_2> y_address, u32 exp, u32 cnt, u32 prec_arg, u32 table)) {
     const s32 exponent = static_cast<s32>(exp);
     const s32 count = static_cast<s32>(cnt);
     const s32 precision = static_cast<s32>(prec_arg);
@@ -96,27 +96,27 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, Ptr<Ob
         address->f4 = high(value);
     };
     const auto mul = [&](u64 a, u64 b) {
-        return func_08B71394(game, low(a), high(a), low(b), high(b));
+        return multiply_doubles(game, low(a), high(a), low(b), high(b));
     };
     const auto add = [&](u64 a, u64 b) {
-        return func_08B71328(game, low(a), high(a), low(b), high(b));
+        return double_add(game, low(a), high(a), low(b), high(b));
     };
     const auto sub = [&](u64 a, u64 b) {
-        return func_08B712B0(game, low(a), high(a), low(b), high(b));
+        return subtract_doubles(game, low(a), high(a), low(b), high(b));
     };
-    const auto i2d = [&](u32 value) { return func_08B71CE0(game, value); };
+    const auto i2d = [&](u32 value) { return convert_int_to_double(game, value); };
     const auto d2i = [&](u64 value) {
-        return static_cast<s32>(func_08B71DC8(game, low(value), high(value)));
+        return static_cast<s32>(convert_double_to_int(game, low(value), high(value)));
     };
     const auto compare = [&](u64 a, u64 b) {
-        return static_cast<s32>(func_08B71B30(game, low(a), high(a), low(b), high(b)));
+        return static_cast<s32>(compare_doubles_2(game, low(a), high(a), low(b), high(b)));
     };
     const auto not_equal = [&](u64 a, u64 b) {
         return func_08B71980(game, low(a), high(a), low(b), high(b));
     };
-    const auto floor_ = [&](u64 value) { return func_08B6E290(game, low(value), high(value)); };
+    const auto floor_ = [&](u64 value) { return compute_floor(game, low(value), high(value)); };
     const auto scalbn = [&](u64 value, s32 shift) {
-        return func_08B6E74C(game, low(value), high(value), static_cast<u32>(shift));
+        return scale_double_by_exponent(game, low(value), high(value), static_cast<u32>(shift));
     };
 
     // Prologue (0x08B6C518..0x08B6C5D4): jv = (e0-3)/24 by the reciprocal multiply, jk = init_jk[prec], jx = nx-1.
@@ -548,7 +548,7 @@ GT_FUNCTION(0x08B6C518u, func_08B6C518, Word, (Game &game, u32 x_address, Ptr<Ob
 // E4 - ((DC * x^2 - E0) - (x^2 * r - x * tail)); otherwise (C0 - h) - ((DC * x^2 - h) - (x^2 * r - x * tail)). Products use the PSP multiply.
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `if
 // (!above_tiny && ctx.fpu_float_to_word_ct<1u>(x) == 0u) {`; `if (above_high) {`.
-GT_FUNCTION(0x08B6D564u, func_08B6D564, Float, (Game &game, float x, float tail)) {
+GT_FUNCTION(0x08B6D564u, compute_cosine_kernel, Float, (Game &game, float x, float tail)) {
     const u32 magnitude = std::bit_cast<u32>(x) & 0x7FFFFFFFu;
     const bool above_tiny = signed_of(magnitude) > 0x31FFFFFF;
     const bool above_mid = signed_of(magnitude) > 0x3E999999;
@@ -581,7 +581,7 @@ GT_FUNCTION(0x08B6D564u, func_08B6D564, Float, (Game &game, float x, float tail)
 // row down in base 256, scales by 2^bit, splits off the wheel position and the fraction, carries the fraction back,
 // scales by 2^exponent and applies the coefficient series at 0x08C96620; the table index picks the out floats written.
 // v0 = wheel position & 7.
-GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, Ptr<Object_08B6BAFC> out, u32 bit_value, u32 count_value, u32 table_index, Ptr<s32> values)) {
+GT_FUNCTION(0x08B6D6B4u, reduce_large_angle, Word, (Game &game, Ptr<float> weights, Ptr<Object_08B6BAFC> out, u32 bit_value, u32 count_value, u32 table_index, Ptr<s32> values)) {
     const s32 bit = signed_of(bit_value);
     const s32 count = signed_of(count_value);
     GT_FRAME(0x190u);
@@ -632,7 +632,7 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, P
     // The digit words scaled by 2^exponent into the row array feed the coefficient series; the table index picks how the
     // output floats are built (`sign` reverses them). Every path that reaches it ends the function; v0 = wheel & 7.
     const auto publish = [&](s32 exponent, s32 sign) -> u32 {
-        float factor = func_08B6ECC4(game, static_cast<u32>(exponent), g_08CB64FC);
+        float factor = scale_by_power_of_two(game, static_cast<u32>(exponent), g_08CB64FC);
         for (s32 k = 0; k <= elements; ++k) {
             const u32 slot = frame.at(0xF0u) + static_cast<u32>(elements - k) * 4u;
             const float digit = static_cast<float>(s32_at(game, frame.at(0u) + static_cast<u32>(elements - k) * 4u));
@@ -716,8 +716,8 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, P
             }
         }
         // The value times 2^scale_bits, its whole part as the wheel position and the rest as the fraction.
-        float value = func_08B6ECC4(game, static_cast<u32>(scale_bits), carry);
-        const float eighths = func_08B663B4(game, psp_mul(value, g_08CB64F0));
+        float value = scale_by_power_of_two(game, static_cast<u32>(scale_bits), carry);
+        const float eighths = floor_float_2(game, psp_mul(value, g_08CB64F0));
         value = value + psp_mul(eighths, g_08CB64F4);
         wheel = gt::trunc_word(value);
         float fraction = value - static_cast<float>(wheel);
@@ -767,11 +767,11 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, P
             // The fraction's complement, less 2^scale_bits when the digits carried.
             fraction = g_08CB64FC - fraction;
             if (carry_flag != 0)
-                fraction = fraction - func_08B6ECC4(game, static_cast<u32>(scale_bits), g_08CB64FC);
+                fraction = fraction - scale_by_power_of_two(game, static_cast<u32>(scale_bits), g_08CB64FC);
         }
         if (fraction != 0.0f) {
             // The fraction as a fixed-point value; 256 or more needs one more digit on top.
-            const float scaled = func_08B6ECC4(game, static_cast<u32>(-scale_bits), fraction);
+            const float scaled = scale_by_power_of_two(game, static_cast<u32>(-scale_bits), fraction);
             s32 exponent = scale_bits;
             if (g_08CB6500 <= scaled) {
                 const float quotient = static_cast<float>(gt::trunc_word(psp_mul(scaled, g_08CB64E8)));
@@ -838,7 +838,7 @@ GT_FUNCTION(0x08B6D6B4u, func_08B6D6B4, Word, (Game &game, Ptr<float> weights, P
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): none that matter: below 2^-27 the truncation is always 0
 // (answers x), and both that arm and the polynomial
 // arm (use_y == 0 and use_y != 0) are taken.
-GT_FUNCTION(0x08B6DEF8u, func_08B6DEF8, Float, (Game &game, u32 use_y, float x, float y)) {
+GT_FUNCTION(0x08B6DEF8u, compute_sine_kernel, Float, (Game &game, u32 use_y, float x, float y)) {
     const u32 magnitude = bits_of(x) & 0x7FFFFFFFu;
     if (!(static_cast<s32>(0x31FFFFFFu) < static_cast<s32>(magnitude)) && truncated_word(x) == 0u) {
         return x;
@@ -859,24 +859,24 @@ GT_FUNCTION(0x08B6E524u, func_08B6E524, Word, (Game &)) {
     return 0u;
 }
 
-GT_FUNCTION(0x08B6EC94u, func_08B6EC94, Word, (Game &, float value)) {
+GT_FUNCTION(0x08B6EC94u, is_float_finite, Word, (Game &, float value)) {
     return (std::bit_cast<u32>(value) & 0x7FFFFFFFu) > 0x7F7FFFFFu ? 0u : 1u;
 }
 
-// func_08B6ECB0(x) -> whether x is a NaN; func_08B6EC94(x) -> whether it is finite (the absolute bits against 0x7F800000).
+// func_08B6ECB0(x) -> whether x is a NaN; is_float_finite(x) -> whether it is finite (the absolute bits against 0x7F800000).
 GT_FUNCTION(0x08B6ECB0u, func_08B6ECB0, Word, (Game &, float value)) {
     return (std::bit_cast<u32>(value) & 0x7FFFFFFFu) > 0x7F800000u ? 1u : 0u;
 }
 
-GT_FUNCTION(0x08B6EE30u, func_08B6EE30, Float, (Game &, float constant, float sign_source)) {
+GT_FUNCTION(0x08B6EE30u, copy_sign_float, Float, (Game &, float constant, float sign_source)) {
     const u32 answer = bits_of(constant) & 0x7FFFFFFFu;
     const u32 value = bits_of(sign_source) & 0x80000000u;
     const u32 answer_2 = answer | value;
     return std::bit_cast<float>(answer_2);
 }
 
-// func_08B6EE4C(a, b) -> 0, 1 or 2 as the 64-bit a (a1:a0) is less than, equal to or greater than b (value:a2): signed high words, unsigned low words.
-GT_FUNCTION(0x08B6EE4Cu, func_08B6EE4C, Word, (Game &, u32 low_a, u32 a1, u32 low_b, u32 value)) {
+// compare_signed_int64(a, b) -> 0, 1 or 2 as the 64-bit a (a1:a0) is less than, equal to or greater than b (value:a2): signed high words, unsigned low words.
+GT_FUNCTION(0x08B6EE4Cu, compare_signed_int64, Word, (Game &, u32 low_a, u32 a1, u32 low_b, u32 value)) {
     const auto high_a = static_cast<s32>(a1), high_b = static_cast<s32>(value);
     if (high_a < high_b) return 0u;
     else if (high_b < high_a) return 2u;
@@ -884,11 +884,11 @@ GT_FUNCTION(0x08B6EE4Cu, func_08B6EE4C, Word, (Game &, u32 low_a, u32 a1, u32 lo
     else return low_b < low_a ? 2u : 1u;
 }
 
-// func_08B6EF68(low, high) -> f0: libgcc's 64-bit integer to float through doubles: (double) high x 2^32 (the double at
-// 0x08CB6908) plus (double) low (as unsigned: + 2^32 when negative) with the soft-float helpers func_08B71CE0 (int to
-// double), func_08B71394 (multiply), func_08B71328 (add) and func_08B71EC8 (to float). Values beyond 2^53 first get the
+// convert_int64_to_float(low, high) -> f0: libgcc's 64-bit integer to float through doubles: (double) high x 2^32 (the double at
+// 0x08CB6908) plus (double) low (as unsigned: + 2^32 when negative) with the soft-float helpers convert_int_to_double (int to
+// double), multiply_doubles (multiply), double_add (add) and double_to_float (to float). Values beyond 2^53 first get the
 // low 11 bits folded into a sticky bit (0x800) so the double rounds like the float would.
-GT_FUNCTION(0x08B6EF68u, func_08B6EF68, Float, (Game &game, u32 low, u32 high)) {
+GT_FUNCTION(0x08B6EF68u, convert_int64_to_float, Float, (Game &game, u32 low, u32 high)) {
     u64 both_4 = 0u;
     GT_FRAME(0x20u);
     const u32 biased_low = low - 1u;
@@ -897,26 +897,26 @@ GT_FUNCTION(0x08B6EF68u, func_08B6EF68, Float, (Game &game, u32 low, u32 high)) 
     if (large && (low & 0x7FFu) != 0u) low = (low & ~0x7FFu) | 0x800u;
     const u32 two32_low = g_08CB6908;
     const u32 two32_high = g_08CB690C;
-    const u64 both = func_08B71CE0(game, high);
+    const u64 both = convert_int_to_double(game, high);
     const u32 h_low = static_cast<u32>(both);
-    const u64 both_2 = func_08B71394(game, h_low, static_cast<u32>(both >> 32), two32_low, two32_high);
+    const u64 both_2 = multiply_doubles(game, h_low, static_cast<u32>(both >> 32), two32_low, two32_high);
     const u32 scaled_low = static_cast<u32>(both_2);
     const u32 scaled_high = static_cast<u32>(both_2 >> 32);
-    const u64 both_3 = func_08B71CE0(game, low);
+    const u64 both_3 = convert_int_to_double(game, low);
     u32 l_low = static_cast<u32>(both_3);
     u32 l_high = static_cast<u32>(both_3 >> 32);
     if (signed_of(low) < 0) {
-        l_low = static_cast<u32>(both_4 = func_08B71328(game, l_low, l_high, two32_low, two32_high));
+        l_low = static_cast<u32>(both_4 = double_add(game, l_low, l_high, two32_low, two32_high));
         l_high = static_cast<u32>(both_4 >> 32);
     }
-    const u64 both_5 = func_08B71328(game, scaled_low, scaled_high, l_low, l_high);
+    const u64 both_5 = double_add(game, scaled_low, scaled_high, l_low, l_high);
     const u32 sum_low = static_cast<u32>(both_5);
-    return func_08B71EC8(game, sum_low, static_cast<u32>(both_5 >> 32));
+    return double_to_float(game, sum_low, static_cast<u32>(both_5 >> 32));
 }
 
-// Signed 64-bit division, libgcc's divdi3 shape over the same unsigned core as func_08B702B4: the magnitudes are divided and the quotient negated when
+// Signed 64-bit division, libgcc's divdi3 shape over the same unsigned core as divide_unsigned_int64: the magnitudes are divided and the quotient negated when
 // exactly one sign is negative; a zero divisor takes the core's `d0 = 1 / d0` step, which the Allegrex divu answers with 0xFFFFFFFF.
-GT_FUNCTION(0x08B6F518u, func_08B6F518, DoubleWord, (Game &, u32 dividend_low, u32 dividend_high, u32 divisor_low, u32 divisor_high)) {
+GT_FUNCTION(0x08B6F518u, divide_signed_int64, DoubleWord, (Game &, u32 dividend_low, u32 dividend_high, u32 divisor_low, u32 divisor_high)) {
     u64 dividend = (u64{dividend_high} << 32) | dividend_low;
     u64 divisor = (u64{divisor_high} << 32) | divisor_low;
     bool negative = false;
@@ -934,7 +934,7 @@ GT_FUNCTION(0x08B6F518u, func_08B6F518, DoubleWord, (Game &, u32 dividend_low, u
 }
 
 // Signed 64-bit remainder of the dividend pair by the divisor pair, with the console's break on a zero divisor.
-GT_FUNCTION(0x08B6FBA4u, func_08B6FBA4, DoubleWord, (Game &game, u32 dividend_low, u32 dividend_high, u32 divisor_low, u32 divisor_high)) {
+GT_FUNCTION(0x08B6FBA4u, modulo_signed_int64, DoubleWord, (Game &game, u32 dividend_low, u32 dividend_high, u32 divisor_low, u32 divisor_high)) {
     const u64 dividend = (u64{dividend_high} << 32) | dividend_low;
     const u64 divisor = (u64{divisor_high} << 32) | divisor_low;
     const bool negative = static_cast<s32>(dividend_high) < 0;

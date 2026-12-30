@@ -128,7 +128,7 @@ u32 allocate_blocks(Game &game, u32 want, u32 spare) {
         // Nothing big enough: a new chunk of at least `limit` blocks, and the limit grows by half.
         const u32 limit = word(game, kPool + 0x18u);
         const u32 blocks = want < limit ? limit : want;  // `movz s1, s3, v0` with v0 = want < limit: the larger
-        const u32 chunk = func_08B2B4D8(game, 0x10u, blocks << 3);
+        const u32 chunk = allocate_aligned_with_retry(game, 0x10u, blocks << 3);
         if (chunk == 0u) return 0u;
         put(game, spare, chunk);
         const u32 grown = word(game, kPool + 0x18u);  // read again after the allocation

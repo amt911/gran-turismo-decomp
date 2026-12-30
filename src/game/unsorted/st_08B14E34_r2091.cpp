@@ -39,18 +39,18 @@ using namespace structured;
 using namespace st_08B14E34_r2091;
 
 // Builds a 0x3C-byte record in the frame with 0x08B18534(name, entries, capacity, flag) (arguments 2 to 5) and copies it to target. Returns target.
-GT_FUNCTION(0x08B14E34u, func_08B14E34, Word, (Game &game, u32 target, u32, Ptr<u8> name, Ptr<Object_08B14E34_3> entries, u32 capacity, u32 flag_word)) {
+GT_FUNCTION(0x08B14E34u, read_directory_record, Word, (Game &game, u32 target, u32, Ptr<u8> name, Ptr<Object_08B14E34_3> entries, u32 capacity, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x50u);
     GT_LOCAL(Object_08B18534, local_0, 0u);
-    func_08B18534(game, &local_0, name, entries, capacity, flag);
+    read_directory_entries(game, &local_0, name, entries, capacity, flag);
     copy_words_r2091(game, target, address_of(local_0), 15u);
     return target;
 }
 
 // Calls virtual +0xA0 of self, passes the result to 0x08B17A98, then calls virtual +0xC0 when record+0x7C is 0xA else
 // virtual +0xC4 (with that result as a1 and a2), stores its answer at record+0xA8 and tail-calls 0x08B17AA8 on the +0xA0 result.
-GT_FUNCTION(0x08B16824u, func_08B16824, Word, (Game &game, u32 self, Ptr<Object_08B16824_1> record)) {
+GT_FUNCTION(0x08B16824u, update_value_by_kind_ten, Word, (Game &game, u32 self, Ptr<Object_08B16824_1> record)) {
     u32 handle;
     {
         GT_FRAME(0x10u);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08B16824u, func_08B16824, Word, (Game &game, u32 self, Ptr<Object_
 
 // Reads the directory `name` (argument 1) into up to `capacity` (argument 3) 64-byte entries at argument 2 (null: only counts);
 // argument 4 set also parses the value of each entry that is not type 3. Error at +0 and count at +0x10 of argument 0.
-GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> self, Ptr<u8> name, Ptr<Object_08B14E34_3> entries, u32 capacity, u32 flag)) {
+GT_FUNCTION(0x08B18534u, read_directory_entries, Void, (Game &game, Ptr<Object_08B18534> self, Ptr<u8> name, Ptr<Object_08B14E34_3> entries, u32 capacity, u32 flag)) {
     const u32 parse_values = flag & 0xFFu;
     GT_FRAME(0x330u);
     const u32 result = frame.at(0u);      // copy of the parse result
@@ -80,10 +80,10 @@ GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> 
     const u32 parsed = frame.at(0x2B0u);
 
     put(game, frame.at(0x2F0u), parse_values);
-    func_08B0CE58(game, pointer_cast<Object_08B0CE58>(self));
+    reset_fields_and_records(game, pointer_cast<Object_08B0CE58>(self));
     const s32 handle = platform::dopen(game, name);
     if (handle < 0) {
-        self->f0 = func_08B1830C(game, handle);
+        self->f0 = classify_status_code(game, handle);
         return;
     }
     const u32 count = entries != 0u ? capacity : 0xFFFFFFFFu;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> 
             put(game, frame.at(0x2A8u), 0u);
             const s32 status = platform::dread(game, handle, record);
             if (status < 0) {
-                self->f0 = func_08B1830C(game, status);
+                self->f0 = classify_status_code(game, status);
                 break;
             }
             if (status == 0) {
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> 
                     func_08B1CBFC(game, builder, name);
                     func_08B1CD8C(game, builder, table_08CB4C14);
                     func_08B1CD8C(game, builder, address_of(entry->fC));
-                    func_08B1837C(game, parsed, word(game, builder));
+                    read_file_info(game, parsed, word(game, builder));
                     copy_words_r2091(game, result, parsed, 15u);
                     if (word(game, result) != 0u) {
                         entry->f8 = 0u;
@@ -158,9 +158,9 @@ GT_FUNCTION(0x08B18534u, func_08B18534, Void, (Game &game, Ptr<Object_08B18534> 
 
 // Finds the object's entry in the list at 0x08D688FC (next at +4, text at +8): the result of 0x08B18FA8(self) when it is not
 // zero, otherwise the entry whose text matches self (equal, or a prefix followed by ':') by 0x08B35F60 / 0x08B35FD8, or 0.
-GT_FUNCTION(0x08B19030u, func_08B19030, Word, (Game &game, Ptr<u8> self)) {
+GT_FUNCTION(0x08B19030u, find_entry_by_name_suffix, Word, (Game &game, Ptr<u8> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08B18FA8_result> found = func_08B18FA8(game, self);
+    const Ptr<Object_08B18FA8_result> found = find_node_by_name(game, self);
     if (found != 0u) {
         return found;
     }
@@ -194,11 +194,11 @@ GT_FUNCTION(0x08B19030u, func_08B19030, Word, (Game &game, Ptr<u8> self)) {
 // 3, 8, 10 run 0x08B2F5D0 and 0x08B31150 then tail-call 0x08B3120C;
 // 7 runs 0x08B2FA04, 0x08B3120C, 0x08B31328 then tail-calls 0x08B30A6C; 9 tail-calls 0x08B2F70C(self, 8); the rest
 // tail-call 0x08B30A6C.
-GT_FUNCTION(0x08B3141Cu, func_08B3141C, Word, (Game &game, Ptr<Object_08B2F44C> self, u32 selector, Ptr<Object_08B2F5D0_1> first, u32 second, Ptr<Object_08B30A6C_4> third)) {
+GT_FUNCTION(0x08B3141Cu, handle_matching_event, Word, (Game &game, Ptr<Object_08B2F44C> self, u32 selector, Ptr<Object_08B2F5D0_1> first, u32 second, Ptr<Object_08B30A6C_4> third)) {
     GT_FRAME(0x20u);
     if (selector >= 0xBu) {
         frame.close();
-        return func_08B30A6C(game, self, selector, first, second, third);
+        return handle_matching_message(game, self, selector, first, second, third);
     }
       // the jump table entry
     switch (selector) {
@@ -222,45 +222,45 @@ GT_FUNCTION(0x08B3141Cu, func_08B3141C, Word, (Game &game, Ptr<Object_08B2F44C> 
             }
             if (!matches) {
                 frame.close();
-                return func_08B2FBEC(game, self, first, 0u, 0u);
+                return cancel_matching_target(game, self, first, 0u, 0u);
             }
         }
         if (self->f7 != 0u) {
-            func_08B2FE44(game, self, first, 0u, 0u);
+            select_matching_target(game, self, first, 0u, 0u);
             const u32 flag = self->f7;
             if (flag != 0u) {
                 return flag;
             }
         }
         frame.close();
-        return func_08B30A6C(game, self, selector, first, second, third);
+        return handle_matching_message(game, self, selector, first, second, third);
     }
     case 3u:
     case 8u:
     case 10u:
-        func_08B2F5D0(game, self, first);
-        func_08B31150(game, self, first);
+        remove_member_by_address(game, self, first);
+        clear_shared_objects_by_key(game, self, first);
         frame.close();
-        return func_08B3120C(game, self);
+        return send_entry_list(game, self);
     case 7u:
-        func_08B2FA04(game, self, first);
-        func_08B3120C(game, self);
-        func_08B31328(game, self, address_of(first->f0));
+        add_member(game, self, first);
+        send_entry_list(game, self);
+        send_shared_objects_to_address(game, self, address_of(first->f0));
         frame.close();
-        return func_08B30A6C(game, self, selector, first, second, third);
+        return handle_matching_message(game, self, selector, first, second, third);
     case 9u:
         frame.close();
-        return func_08B2F70C(game, self, 8u);
+        return notify_event(game, self, 8u);
     default:
         frame.close();
-        return func_08B30A6C(game, self, selector, first, second, third);
+        return handle_matching_message(game, self, selector, first, second, third);
     }
 }
 
 // Walks the list that platform::net_adhocctl_get_scan_info returns for the record at a0 (whose word +4 must be 2) and copies up to a2 entries of
 // 0x14 bytes into the output at a1: word +4 to +0, words +8..+0xF to +4, and the six bytes at +0x10 to +0xC. Returns
 // -1 when the record is not of type 2, 0 for an empty or failed list, else the number of entries copied.
-GT_FUNCTION(0x08B31FACu, func_08B31FAC, Word, (Game &game, Ptr<Object_08B31FAC> record, Ptr<Object_08B31FAC_1> out, u32 count)) {
+GT_FUNCTION(0x08B31FACu, get_adhoc_scan_results, Word, (Game &game, Ptr<Object_08B31FAC> record, Ptr<Object_08B31FAC_1> out, u32 count)) {
     GT_FRAME(0x1F0u);
     GT_LOCAL(u32, local_0, 0u);
     u32 written = 0xFFFFFFFFu;

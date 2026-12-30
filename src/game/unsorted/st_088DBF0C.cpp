@@ -15,7 +15,7 @@ using namespace structured;
 
 // Per-frame step of the controller `self`: nothing while the byte at self+0x5BF is clear, else one step of the state
 // machine at self+0x5C4 (0 switches it off and tail-calls 0x088E4380; 1-5 wait on callees and set the next state).
-GT_FUNCTION(0x088DBF0Cu, func_088DBF0C, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088DBF0Cu, update_network_finish_sequence, Void, (Game &game, Ptr<Object_08865F04_2> self)) {
     Ptr<Object_088DE24C_2> player = 0u;
     {
         GT_FRAME(0x10u);
@@ -48,13 +48,13 @@ GT_FUNCTION(0x088DBF0Cu, func_088DBF0C, Void, (Game &game, Ptr<Object_08865F04_2
                 self->f5C4 = 2u;
                 return;
             }
-            const u64 deadline = func_088E48E8(game, self->f5E8.f28.f2C.f4);
+            const u64 deadline = get_ready_wide_value(game, self->f5E8.f28.f2C.f4);
             const u32 low = static_cast<u32>(deadline);
             const u32 high = static_cast<u32>(deadline >> 32);
             if ((low | high) == 0u) {
                 return;
             }
-            const u64 now = func_088D9C70(game, self);
+            const u64 now = get_time_milliseconds(game, self);
             const u32 carried = low + 0x3E8u;
             const u32 limit_high = high + (carried < low ? 1u : 0u);
             if (limit_high < static_cast<u32>(now >> 32) || (limit_high == static_cast<u32>(now >> 32) && carried < static_cast<u32>(now))) {
@@ -64,18 +64,18 @@ GT_FUNCTION(0x088DBF0Cu, func_088DBF0C, Void, (Game &game, Ptr<Object_08865F04_2
             return;
         }
         case 2u:
-            func_088D7158(game, self, 0u);
+            request_race_finish(game, self, 0u);
             self->f5C4 = 3u;
             return;
         case 3u: {
             if (func_088DA0BC(game, self) != 0u) return;
-            if (func_088DA3EC(game, self) == 0u) {
+            if (do_network_entries_match(game, self) == 0u) {
                 return;
             }
-            func_088DB4A8(game, self, 3u);
+            set_record_byte_if_confirmed(game, self, 3u);
             const Ptr<Object_088DC180> inner = word(game, self + 0x130u);
             if (inner->f1A != 3u) return;
-            const u64 now = func_088D9C70(game, self);
+            const u64 now = get_time_milliseconds(game, self);
             const u32 carried = static_cast<u32>(now) + 0x5DCu;
             inner->f28 = carried;
             inner->f2C = static_cast<u32>(now >> 32) + (carried < static_cast<u32>(now) ? 1u : 0u);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x088DBF0Cu, func_088DBF0C, Void, (Game &game, Ptr<Object_08865F04_2
         case 4u: {
             const Ptr<Object_088DC180> inner = word(game, self + 0x130u);
             inner->f18 = 1u;
-            const u32 started = func_088D78EC(game, self, 0u, 0u);
+            const u32 started = start_race_once(game, self, 0u, 0u);
             if (started != 0u) self->f5C4 = 5u;
             return;
         }
@@ -93,17 +93,17 @@ GT_FUNCTION(0x088DBF0Cu, func_088DBF0C, Void, (Game &game, Ptr<Object_08865F04_2
             if (func_088DA0BC(game, self) == 0u) {
                 return;
             }
-            if (func_088DA3EC(game, self) == 0u) {
+            if (do_network_entries_match(game, self) == 0u) {
                 return;
             }
-            func_088DB4A8(game, self, 1u);
+            set_record_byte_if_confirmed(game, self, 1u);
             const Ptr<Object_088DC180> inner = word(game, self + 0x130u);
             if (inner->f1A != 3u) self->f5C4 = 0u;
             return;
         }
         }
     }
-    func_088E4380(game, player);
+    clear_slot_present_flags(game, player);
 }
 
 } // namespace gt::game

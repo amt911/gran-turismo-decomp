@@ -29,7 +29,7 @@ using namespace st_08AF7C8C;
 
 // Stores the record (a1, a2, a3, t0) at 0x08D471C4 + index * 16 (index = a0) and clears the word at 0x08D471C0.
 // v0 = 0x08D40000 (the upper half of that address).
-GT_FUNCTION(0x08AF7C8Cu, func_08AF7C8C, Word, (Game &game, u32 index, u32 field_0, u32 field_4, u32 field_8, u32 field_c)) {
+GT_FUNCTION(0x08AF7C8Cu, set_sprite_entry, Word, (Game &game, u32 index, u32 field_0, u32 field_4, u32 field_8, u32 field_c)) {
     const Ptr<Object_08AF7C8C_entry> entry = &g_08D471C4 + index * 16u;
     entry->fC = field_c;
     entry->f0 = field_0;
@@ -45,15 +45,15 @@ GT_FUNCTION(0x08AFA57Cu, func_08AFA57C, Word, (Game &game, Ptr<Object_08AFA3F0> 
 }
 
 // Passes `byte` and `name` on to the object at +0x4C, when there is one.
-GT_FUNCTION(0x08AFC88Cu, func_08AFC88C, Void, (Game &game, Ptr<Object_08AFC88C> object, u32 byte, Ptr<u8> name)) {
+GT_FUNCTION(0x08AFC88Cu, set_child_named_entry_byte, Void, (Game &game, Ptr<Object_08AFC88C> object, u32 byte, Ptr<u8> name)) {
     const Ptr<Object_08AFC7C8> target = object->f4C;
     if (target == 0u) return;
-    func_08AFC7C8(game, target, byte, name);
+    set_named_entry_byte(game, target, byte, name);
 }
 
 // As 0x08B063FC for the two-sided blocks: a0 the object, a2 / a3 / t0 the sources, a1 the table for 0x08B06978, t1 / t2 the
 // two fields of the packed words; f12 / f13 go to 0x08B061D8. Each of the three blocks is blended by 0x08B06978. Returns 3.
-GT_FUNCTION(0x08B06C10u, func_08B06C10, Word,
+GT_FUNCTION(0x08B06C10u, build_two_body_axis_constraints, Word,
             (Game &game, Ptr<Object_08B06C10> object, Ptr<Object_08AFEC54_1> table, Ptr<Object_08B014BC_1> source, Ptr<Object_08AFD524> left, Ptr<Object_08AFD524> right, u32 middle, u32 top, float scale, float cap)) {
     GT_FRAME(0xF0u);
     GT_LOCAL(u32[2], local_48, 0x48u);
@@ -82,9 +82,9 @@ GT_FUNCTION(0x08B06C10u, func_08B06C10, Word,
     put(game, frame.at(0x90u), holder);
     local_50[2] = holder;
     const Ptr<Object_08B06C10_pair> pair = holder->f0;
-    func_08BAE2FC(game, frame.at(0x78u), pair->f0, pair->f4);
-    func_08BAC428(game, &local_6C, frame.at(0x78u), holder->f4);
-    func_08BAC428(game, frame.at(0x60u), &local_6C, local_50[3]);
+    add_vector3_2(game, frame.at(0x78u), pair->f0, pair->f4);
+    subtract_vectors(game, &local_6C, frame.at(0x78u), holder->f4);
+    subtract_vectors(game, frame.at(0x60u), &local_6C, local_50[3]);
 
     for (u32 axis = 0u; axis < 3u; ++axis) {
         const Ptr<Object_08B057F0_1> block = address_of(object->f0[axis]);
@@ -99,10 +99,10 @@ GT_FUNCTION(0x08B06C10u, func_08B06C10, Word,
         put(game, along_slot + 4u, static_cast<u32>(along >> 32));
         put(game, frame.at(0x90u), static_cast<u32>(along));
         put(game, along_slot, static_cast<u32>(along));
-        func_08BAE2B0(game, address_of(block->fC), static_cast<u32>(along), static_cast<u32>(along >> 32));
+        compute_cross_product(game, address_of(block->fC), static_cast<u32>(along), static_cast<u32>(along >> 32));
         const Ptr<float> value = func_08C46D64(game, block);
         put(game, frame.at(0x14u - axis * 8u), value);
-        func_08BAE364(game, address_of(block->f18[0u].f0), value);
+        negate_vector3(game, address_of(block->f18[0u].f0), value);
 
         const u64 across = func_08BAE264(game, word(game, frame.at(0xA0u)), block);
         const u32 across_slot = frame.at(0x38u - axis * 0x10u);
@@ -112,26 +112,26 @@ GT_FUNCTION(0x08B06C10u, func_08B06C10, Word,
         put(game, frame.at(0x90u), static_cast<u32>(across));
         const Ptr<Object_08B06C10_scaled> scaled = func_08C4ACC8(game, across_slot);
         put(game, frame.at(0x10u - axis * 8u), scaled);
-        func_08BAE2B0(game, frame.at(0x78u), scaled->f0, scaled->f4);
-        func_08BAE364(game, address_of(block->f18[1u].f0), frame.at(0x78u));
+        compute_cross_product(game, frame.at(0x78u), scaled->f0, scaled->f4);
+        negate_vector3(game, address_of(block->f18[1u].f0), frame.at(0x78u));
 
         const float sample = source->f0[0u].f34[axis];
         const float weight = float_at(game, frame.at(0x60u + axis * 4u));
         block->f68 = float_of(0xFF7FFFFFu);
         block->f60 = sample;
-        const float result = func_08B061D8(game, block, left, right, scale, cap, weight);
+        const float result = sum_products_minus_offset(game, block, left, right, scale, cap, weight);
         const u32 packed = block->f6C;
         block->f64 = result;
         const u32 low_field = with_bit_field(packed, 0xFFFu, 0u, 12u);
         const u32 middle_field = with_bit_field(low_field, word(game, frame.at(0xA8u)), 12u, 10u);
         block->f6C = with_bit_field(middle_field, word(game, frame.at(0xACu)), 22u, 10u);
-        func_08B06978(game, block, left, right, word(game, frame.at(0xA4u)));
+        prepare_two_body_constraint(game, block, left, right, word(game, frame.at(0xA4u)));
     }
     return 3u;
 }
 
 // Atomically clears the flag at (*arg0)+0x1A8 when it is 2; any other value is left alone. Returns v0 = 1 either way.
-GT_FUNCTION(0x08B08D54u, func_08B08D54, Void, (Game &game, Ptr<Object_08B089DC> self)) {
+GT_FUNCTION(0x08B08D54u, clear_state_if_two, Void, (Game &game, Ptr<Object_08B089DC> self)) {
     const Ptr<Object_08B08D54_flag> flag = address_of(self->f0->f1A8);
     if (flag->f0 == 2u) flag->f0 = 0u;
 }

@@ -61,7 +61,7 @@ static u32 destroy_buffer_owner_328(Game &game, u32 object) {
 
 // Builds a polygon outline: one block of fixed rows / coordinate pairs, then the corners from `corner` up to `last`
 // (both arguments plus one, modulo 4). Returns the number of points.
-GT_FUNCTION(0x088F3484u, func_088F3484, Word,
+GT_FUNCTION(0x088F3484u, build_polygon_outline, Word,
             (Game &game, Ptr<Object_088F2BA8> owner, u32 start_corner, u32 end_corner, Ptr<u32> rows, Ptr<Object_088F3484_4> pairs, Ptr<u32> second_block, Ptr<u32> first_block, Ptr<Object_088F3484_7> corner_rows)) {
     u32 corner = (start_corner + 1u) & 3u;
     const u32 last = (end_corner + 1u) & 3u;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x088F4094u, func_088F4094, Word, (Game &game, Ptr<Object_088F2BA8> 
 }
 
 // Destructor: sets the vtable, frees the buffer at +4 of the object and tail-calls the base destructor 0x08AF20E8.
-GT_FUNCTION(0x088F40CCu, func_088F40CC, Word, (Game &game, Ptr<Object_088F2BA8> object)) {
+GT_FUNCTION(0x088F40CCu, Class_08CC3C58_destroy_2, Word, (Game &game, Ptr<Object_088F2BA8> object)) {
     return destroy_buffer_owner_328(game, object);
 }
 
@@ -125,14 +125,14 @@ GT_FUNCTION(0x088F5594u, func_088F5594, Word, (Game &game, Ptr<Object_088F5594> 
         }
         out->f4 = instance;
     }
-    return func_088F574C(game);
+    return init_suspension_records(game);
 }
 
 // Looks up a target with 0x088F5C8C and, if found, passes it to 0x088F6DFC with stack copies of the point `position`
 // (w = 1), the vector `direction` and the 4-word value `colour`, plus the two floats.
-GT_FUNCTION(0x088F5D20u, func_088F5D20, Void, (Game &game, Ptr<Object_088F5AFC> self, Ptr<u32> position, Ptr<u32> direction, Ptr<u32> colour, float first, float second)) {
+GT_FUNCTION(0x088F5D20u, spawn_sphere_node, Void, (Game &game, Ptr<Object_088F5AFC> self, Ptr<u32> position, Ptr<u32> direction, Ptr<u32> colour, float first, float second)) {
     GT_FRAME(0x50u);
-    const Ptr<Object_088F5BB8_2> target = func_088F5C8C(game, self);
+    const Ptr<Object_088F5BB8_2> target = activate_free_node(game, self);
     if (target == 0u) return;
     const u32 position_copy = frame.at(0xCu);
     const u32 direction_copy = frame.at(0u);
@@ -141,12 +141,12 @@ GT_FUNCTION(0x088F5D20u, func_088F5D20, Void, (Game &game, Ptr<Object_088F5AFC> 
     put_float(game, position_copy + 0xCu, 1.0f);
     for (u32 i = 0u; i < 3u; ++i) put(game, direction_copy + i * 4u, direction[i]);
     for (u32 i = 0u; i < 4u; ++i) put(game, colour_copy + i * 4u, colour[i]);
-    func_088F6DFC(game, target, position_copy, direction_copy, colour_copy, first, second);
+    init_with_sphere_properties(game, target, position_copy, direction_copy, colour_copy, first, second);
 }
 
 // Updates a camera object from the viewport `view`: loads its matrices, stores transposed copies and the eye position,
 // then derives the clip planes, the screen scale factors and the field of view.
-GT_FUNCTION(0x088F6FC8u, func_088F6FC8, Void, (Game &game, Ptr<Object_088F6FC8> camera, u32 viewport_index)) {
+GT_FUNCTION(0x088F6FC8u, update_from_viewport, Void, (Game &game, Ptr<Object_088F6FC8> camera, u32 viewport_index)) {
     GT_FRAME(0x40u);
     const Ptr<Object_088F6FC8_viewport> viewport = func_08AF2834(game, viewport_index);
     render::select_matrices(game, 1u);
@@ -251,13 +251,13 @@ GT_FUNCTION(0x088F6FC8u, func_088F6FC8, Void, (Game &game, Ptr<Object_088F6FC8> 
     camera->f128 = 90.0f;
     camera->f12C = 1.0f;
     if (!(scale_y == 0.0f)) {
-        const float half_angle = func_08B65F0C(game, 1.0f / scale_y);
+        const float half_angle = compute_arctangent_2(game, 1.0f / scale_y);
         const float angle = half_angle + half_angle;
-        const u64 scaled = func_08B70F28(game, psp_mul(angle, 180.0f));
+        const u64 scaled = float_to_double(game, psp_mul(angle, 180.0f));
         // Divided by pi as a double, then back to float.
-        const u64 degrees = func_08B71720(game, static_cast<u32>(scaled), static_cast<u32>(scaled >> 32), 0x54442D18u, 0x400921FBu);
+        const u64 degrees = divide_doubles(game, static_cast<u32>(scaled), static_cast<u32>(scaled >> 32), 0x54442D18u, 0x400921FBu);
         const float field_of_view =
-            func_08B71EC8(game, static_cast<u32>(degrees), static_cast<u32>(degrees >> 32));
+            double_to_float(game, static_cast<u32>(degrees), static_cast<u32>(degrees >> 32));
         const float aspect = scale_x / scale_y;
         camera->f128 = field_of_view;
         camera->f12C = aspect;
@@ -266,7 +266,7 @@ GT_FUNCTION(0x088F6FC8u, func_088F6FC8, Void, (Game &game, Ptr<Object_088F6FC8> 
 
 // Calls the member-function pointer (8-byte entry: function or vtable offset, then this-adjustment * 2 | virtual bit)
 // picked by the object's byte +0x100 from the table 0x08CDD794; a null entry does nothing.
-GT_FUNCTION(0x088F7440u, func_088F7440, Void, (Game &game, u32 object, Ptr<Object_088F6FC8> camera, u32 flag)) {
+GT_FUNCTION(0x088F7440u, run_state_camera_handler, Void, (Game &game, u32 object, Ptr<Object_088F6FC8> camera, u32 flag)) {
     constexpr Ptr<Object_088F7440_entry> table = pointer_cast<Object_088F7440_entry>(method_08CDD794);
     const Ptr<Object_088F7440_entry> entry = table + u8_at(game, object + 0x100u) * 8u;
     u32 target = entry->f0;
@@ -283,7 +283,7 @@ GT_FUNCTION(0x088F7440u, func_088F7440, Void, (Game &game, u32 object, Ptr<Objec
 
 // Asks `provider` (virtual +0x28) for a buffer; when there is one, stores it at +0xC of the object at owner+8 and
 // tail-calls 0x08AF1DC8 to fill that object from the data at source+4 (144).
-GT_FUNCTION(0x088F95A8u, func_088F95A8, Void, (Game &game, Ptr<Object_088F95A8> owner, Ptr<Object_088F95A8_1> source, u32 provider)) {
+GT_FUNCTION(0x088F95A8u, Class_08CC3F08_request_buffer_and_fill, Void, (Game &game, Ptr<Object_088F95A8> owner, Ptr<Object_088F95A8_1> source, u32 provider)) {
     u32 answer = 0u;
     Ptr<Object_08BBB630> destination = 0u;
     Ptr<Object_08885F78_1> data = 0u;
@@ -325,19 +325,19 @@ GT_FUNCTION(0x088F9970u, func_088F9970, Void, (Game &game, Ptr<Object_088F95A8> 
 
 // Creates an entry through 0x08B03BD0 (name defaults to the string at 0x08C8A444), sets it up according to which options
 // are zero, appends its packed key / id word to the owner's vector and returns the id (0 on failure).
-GT_FUNCTION(0x088F9CE4u, func_088F9CE4, Word, (Game &game, Ptr<Object_088DAF78_1> self, Ptr<Object_088A82F8_2> record, u32 key, Ptr<Vector3> pair, u32 name, Ptr<Vector3> first_option, Ptr<Vector3> second_option, u32 mode)) {
+GT_FUNCTION(0x088F9CE4u, add_item_and_record_id, Word, (Game &game, Ptr<Object_088DAF78_1> self, Ptr<Object_088A82F8_2> record, u32 key, Ptr<Vector3> pair, u32 name, Ptr<Vector3> first_option, Ptr<Vector3> second_option, u32 mode)) {
     Frame frame(game, 0x40u);
     const Ptr<Object_088A386C_1> pool = self->f0->f1C;
     put(game, frame.at(4u), 0x1000u);
     put(game, frame.at(8u), 1u);
     put(game, frame.at(0u), 0u);
-    const u32 id = func_08B03BD0(game, pool, record, pair, name != 0u ? name : data_08C8A444.address, first_option, second_option, mode & 0xFFu, 0u);
+    const u32 id = add_item_and_get_index(game, pool, record, pair, name != 0u ? name : data_08C8A444.address, first_option, second_option, mode & 0xFFu, 0u);
     if (signed_of(id) < 0) {
         return 0u;
     }
-    const Ptr<Object_08AFD524> entry = func_08B03BB4(game, pointer_cast<Object_08B03BB4>(self->f0->f1C), id);
+    const Ptr<Object_08AFD524> entry = get_element_3(game, pointer_cast<Object_08B03BB4>(self->f0->f1C), id);
     const u32 options = name | first_option | second_option;
-    if (options == 0u) func_08AFFECC(game, entry);
+    if (options == 0u) align_to_plane(game, entry);
     if ((first_option | second_option) == 0u) entry->fE2 |= 4u;
     const u32 packed = with_bit_field(id & 0xFFFFu, key, 16u, 15u) | 0x80000000u;
     const Ptr<Object_088CE7F0_result> owner = self->f0;
@@ -345,7 +345,7 @@ GT_FUNCTION(0x088F9CE4u, func_088F9CE4, Word, (Game &game, Ptr<Object_088DAF78_1
     const Ptr<Object_08BBB6F8> vector = address_of(owner->f4);
     const Ptr<Object_08BBB6E8> end = vector->f4;
     if (end == vector->f8) {
-        func_08BBBA44(game, vector, end, frame.at(0x10u));
+        insert_halfword_pair(game, vector, end, frame.at(0x10u));
     } else {
         Ptr<Object_08BBB6E8> next = 4u;
         if (end != 0u) {

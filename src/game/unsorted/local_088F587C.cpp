@@ -25,12 +25,12 @@ static float add_in_order(float a, float b) { return std::isnan(a) ? float_of(bi
 
 // Fills the 0x3C-byte record `out` from the car object `source` (`id` is stored at +2), unless the holder's byte +2 is
 // set. The weight at +0x2C comes from two curves of the gear's group.
-GT_FUNCTION(0x088F587Cu, func_088F587C, Void, (Game &game, Ptr<Object_088F587C> out, Ptr<Car> source, u32 id)) {
+GT_FUNCTION(0x088F587Cu, fill_record_from_car, Void, (Game &game, Ptr<Object_088F587C> out, Ptr<Car> source, u32 id)) {
     GT_FRAME(0x40u);
     const Ptr<CarState> holder = source->state;
     if (holder->f2 != 0u) return;
     const u32 reduced = func_08949A08(game, source->record);
-    const Ptr<Object_088F587C_state> state = func_08955300(game, source, id);
+    const Ptr<Object_088F587C_state> state = get_indexed_state_member(game, source, id);
     const Ptr<Object_088F587C_pose> pose = func_0893C780(game, source, id);
     float weight = 0.0f;
     if (state->f10C != 0u) {
@@ -48,10 +48,10 @@ GT_FUNCTION(0x088F587Cu, func_088F587C, Void, (Game &game, Ptr<Object_088F587C> 
         if (reduced != 0u) scale = scale * 0.8f;
         const u32 offset = group * 132u;
         constexpr u32 curves = &g_08CE9C88;
-        const float across = func_089467AC(game, curves + offset + 0x20u, scale);
-        const float along = func_089467AC(game, curves + offset + 0x6Cu, state->f100);
+        const float across = evaluate_curve_at(game, curves + offset + 0x20u, scale);
+        const float along = evaluate_curve_at(game, curves + offset + 0x6Cu, state->f100);
         const Ptr<Object_088F587C_settings> settings = curves + offset;
-        weight = func_08B49D7C(game, add_in_order(across * across, along * along));
+        weight = sqrt_or_zero(game, add_in_order(across * across, along * along));
         const float over = state->f4C - settings->f7C;
         if (0.0f < over) weight = add_in_order(psp_mul(over, settings->f80), weight);
         if (state->fE9 == 8u) {

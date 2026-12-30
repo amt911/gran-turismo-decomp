@@ -71,9 +71,9 @@ using namespace structured;
 using namespace st_0881AC4C;
 
 // Calls 0x0881AB64 with the object and the address of its field +0x34.
-GT_FUNCTION(0x0881AC4Cu, func_0881AC4C, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 key, Ptr<Object_0881A880> tag, u32 extra)) {
+GT_FUNCTION(0x0881AC4Cu, remove_ridden_car_entry, Void, (Game &game, Ptr<Object_0881A880> object, u32, u32 key, Ptr<Object_0881A880> tag, u32 extra)) {
     GT_FRAME(0x10u);
-    func_0881AB64(game, object, address_of(object->f34), key, tag, extra);
+    remove_keyed_entry(game, object, address_of(object->f34), key, tag, extra);
 }
 
 // The 8-byte entry at collection + 0x354 of the favourite index of the collection, or null when that index is negative.
@@ -89,7 +89,7 @@ GT_FUNCTION(0x0881B0CCu, mCarCollection_enlist_at_start, Word, (Game &game)) {
 }
 
 // Passes to 0x0881B40C the result of 0x0881B068 and what the object of *holder (second argument) returns from virtual +0xDC.
-GT_FUNCTION(0x0881BC1Cu, func_0881BC1C, Word, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_0881BC1C_1> holder)) {
+GT_FUNCTION(0x0881BC1Cu, mCarCollection_deserialize_from_holder, Word, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_0881BC1C_1> holder)) {
     u32 owner;
     u32 value;
     {
@@ -99,7 +99,7 @@ GT_FUNCTION(0x0881BC1Cu, func_0881BC1C, Word, (Game &game, Ptr<Object_0881B068> 
         if (object == 0u) gt_core_null_object_check(game);
         value = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
     }
-    return func_0881B40C(game, owner, value);
+    return deserialize_from_buffer(game, owner, value);
 }
 
 // Forwards to 0x0881C3E8 with the global word at 0x08CE2AC0.
@@ -136,17 +136,17 @@ GT_FUNCTION(0x0881EE14u, MCarCollection_updateParamForFavorite, Void, (Game &gam
 
 // Forwards its two arguments to 0x0881F5CC with two zeros after them.
 GT_FUNCTION(0x0881FAECu, func_0881FAEC, Word, (Game &game, Ptr<Object_0881F5CC> table, u32 result)) {
-    return func_0881F5CC(game, table, result, 0u, 0u);
+    return list_filtered_cars(game, table, result, 0u, 0u);
 }
 
 // Forwards to 0x088209A0 with (1, 0xFFFF).
 GT_FUNCTION(0x08820A3Cu, func_08820A3C, Word, (Game &game)) {
-    return func_088209A0(game, 1u, 0xFFFFu);
+    return init_or_destroy_callback_globals(game, 1u, 0xFFFFu);
 }
 
 // Forwards to 0x088209A0 with (0, 0xFFFF).
 GT_FUNCTION(0x08820A48u, func_08820A48, Word, (Game &game)) {
-    return func_088209A0(game, 0u, 0xFFFFu);
+    return init_or_destroy_callback_globals(game, 0u, 0xFFFFu);
 }
 
 // With at least two arguments (count, values): builds an object from each of the first two, hands them to 0x08820A54 and
@@ -159,11 +159,11 @@ GT_FUNCTION(0x08820C0Cu, adhoc_init_01CC98_setEventCallback, Word, (Game &game, 
     GT_LOCAL(u32, first_holder, 0u);
     GT_LOCAL(u32, second_holder, 4u);
     mRenderContext_holder_from(game, &first_holder, pointer_cast<Object_089AB2C4_1>(values));
-    func_08820A54(game, first_holder);
+    set_first_event_callback(game, first_holder);
     mWidget_holder_from(game, address_of(second_holder), address_of(values->f4));
-    func_08820B68(game, second_holder);
+    set_second_event_callback(game, second_holder);
     const u32 manager = func_08B0979C(game);
-    func_08B0ABC0(game, manager, 0x08820DF8u, 0u);
+    set_event_callback(game, manager, 0x08820DF8u, 0u);
     gt_core_holder_destroy(game, &second_holder);
     return gt_core_holder_destroy(game, &first_holder);
 }

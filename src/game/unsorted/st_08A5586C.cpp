@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A56A24u, stRecord_to_symbol, Word, (Game &game, Ptr<Object_08A54
 
 // (result, owner, source holder): the source's virtual +0x5C builds a temporary, which the virtual +0x148 of the object at
 // owner+0x14 receives as (result, object, owner, temporary). The temporary is destroyed; returns result.
-GT_FUNCTION(0x08A56F80u, func_08A56F80, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A56F80_1> owner, Ptr<Object_08A56F80_2> source_holder)) {
+GT_FUNCTION(0x08A56F80u, stRecord_get_member_by_object, Word, (Game &game, Ptr<Object_08A54104_1> result, Ptr<Object_08A56F80_1> owner, Ptr<Object_08A56F80_2> source_holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A56F80_target> target = owner->f14;
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A58910u, func_08A58910, Void, (Game &game, Ptr<Object_08A58910>,
 }
 
 // (owner, value): calls virtual +4 of the object at owner+0x38, if there is one, then stores value there.
-GT_FUNCTION(0x08A58928u, func_08A58928, Void, (Game &game, Ptr<Object_08A58928> owner, Ptr<Object_08A58910> value)) {
+GT_FUNCTION(0x08A58928u, replace_attached_object, Void, (Game &game, Ptr<Object_08A58928> owner, Ptr<Object_08A58910> value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A58910> object = owner->f38;
     if (object != 0u) {

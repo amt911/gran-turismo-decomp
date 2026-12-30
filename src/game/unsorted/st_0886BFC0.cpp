@@ -32,29 +32,29 @@ using namespace st_0886BFC0;
 
 // (self): runs the setup at member(+4)+0x88, looks up and releases the two named pieces (0x08C9F6C0 / 0x08C9F6BC),
 // registers six more names through 0x0886BF44, initialises the member if needed and sets its state word +0x158 to 5.
-GT_FUNCTION(0x0886BFC0u, func_0886BFC0, Void, (Game &game, Ptr<Object_0886AF24> self)) {
+GT_FUNCTION(0x0886BFC0u, remove_named_objects_and_set_state, Void, (Game &game, Ptr<Object_0886AF24> self)) {
     GT_FRAME(0x10u);
     func_0887D4E4(game, address_of(self->f4->f88));
     const Ptr<Object_0886E088> first = func_0886B9A4(game, pointer_cast<Object_0886B920>(self), text_08C9F6C0, text_08C9F6B4);
-    if (first != 0u) func_0886E088(game, first);
+    if (first != 0u) remove_child_and_reset_transition(game, first);
     const Ptr<Object_0886EBD0> second = func_0886B9A4(game, pointer_cast<Object_0886B920>(self), text_08C9F6BC, text_08C9F6B4);
     if (second != 0u) func_0886EBD0(game, second);
-    func_0886BF44(game, self, text_08C9F6C4);
-    func_0886BF44(game, self, text_08C9F6C8);
-    func_0886BF44(game, self, text_08C9F6CC);
-    func_0886BF44(game, self, text_08C9F6D0);
-    func_0886BF44(game, self, text_08C9F6D4);
-    func_0886BF44(game, self, text_08C9F6D8);
+    remove_objects_by_name(game, self, text_08C9F6C4);
+    remove_objects_by_name(game, self, text_08C9F6C8);
+    remove_objects_by_name(game, self, text_08C9F6CC);
+    remove_objects_by_name(game, self, text_08C9F6D0);
+    remove_objects_by_name(game, self, text_08C9F6D4);
+    remove_objects_by_name(game, self, text_08C9F6D8);
     Ptr<Object_08B93A2C> member = pointer_cast<Object_08B93A2C>(self->f4);
     if (word(game, member + 0x158u) == 0u) {
-        func_0886BC14(game, self);
+        increment_held_first_counter(game, self);
         member = pointer_cast<Object_08B93A2C>(self->f4);
     }
     put(game, member + 0x158u, 5u);
 }
 
 // (object): resets the list at member(+4)+0x1F4 around the node at +0x1F8 and leaves 0x08B95120's result in v0.
-GT_FUNCTION(0x0886C74Cu, func_0886C74C, Void, (Game &game, Ptr<Object_0886C74C> self)) {
+GT_FUNCTION(0x0886C74Cu, clear_tree, Void, (Game &game, Ptr<Object_0886C74C> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0886C74C_base> base = self->f4;
     const Ptr<Object_08B95120> block = address_of(base->f1F4);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x0886DB78u, func_0886DB78, Word, (Game &game, Ptr<Object_0886AF24> 
     GT_FRAME(0x20u);
     owner->f0 = methods_08CBF748;
     const Ptr<Object_08B93A2C> body = static_cast<u32>(operator_new(game, 0x338u));
-    func_08B93A70(game, body);
+    Class_08CBF758_construct(game, body);
     const Ptr<Object_0890AFC0> block = address_of(body->f60);
     body->fC = 0u;
     body->f28 = 0u;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x0886DB78u, func_0886DB78, Word, (Game &game, Ptr<Object_0886AF24> 
     body->f34 = 0u;
     func_0887D080(game, address_of(body->f38));
     body->f44 = 0u;
-    func_0890B2F4(game, block);
+    create_default_settings_2(game, block);
     body->f68 = 0u;
     body->f6C = 0u;
     body->f70 = 0u;
@@ -171,15 +171,15 @@ GT_FUNCTION(0x0886DB78u, func_0886DB78, Word, (Game &game, Ptr<Object_0886AF24> 
 
 // (self, value): when 0x0886A9A0(self, 6) is zero, prepares member(+0x70)+0x28; 0x08874BE0 on that member with value answers
 // 1, or 0 after 0x0886AA0C(self, 6) when it answers zero.
-GT_FUNCTION(0x0886DF90u, func_0886DF90, Void, (Game &game, Ptr<Object_0886DF90> self, u32 value)) {
+GT_FUNCTION(0x0886DF90u, set_source_or_remove_child, Void, (Game &game, Ptr<Object_0886DF90> self, u32 value)) {
     GT_FRAME(0x10u);
-    if (func_0886A9A0(game, pointer_cast<Object_0886A9A0>(self), 6u) == 0u)
-        func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), address_of(self->f70->f28));
-    const u32 answer = func_08874BE0(game, address_of(self->f70->f28), value);
+    if (get_child(game, pointer_cast<Object_0886A9A0>(self), 6u) == 0u)
+        attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), address_of(self->f70->f28));
+    const u32 answer = set_source_from_spec_3(game, address_of(self->f70->f28), value);
     if (answer != 0u) {
         return;
     }
-    func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 6u);
+    remove_child(game, pointer_cast<Object_0886AA0C>(self), 6u);
 }
 
 // (self): destructor: vtable 0x08CBF7D8, 0x0886AA0C(self, 5), 0x0886AA0C(self, 2), calls slot 0 of the object at +0x74 with
@@ -188,8 +188,8 @@ GT_FUNCTION(0x0886E980u, Class_08CBF7D8_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBF7D8;
-        func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 5u);
-        func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 2u);
+        remove_child(game, pointer_cast<Object_0886AA0C>(self), 5u);
+        remove_child(game, pointer_cast<Object_0886AA0C>(self), 2u);
         const Ptr<u32> object = self->f74;
         if (object != 0u) {
             call_virtual(game, object, 0u, {object, self->f70});
@@ -207,8 +207,8 @@ GT_FUNCTION(0x0886F1F4u, func_0886F1F4, Word, (Game &game, Ptr<Object_0886E980> 
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBF7D8;
-        func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 5u);
-        func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 2u);
+        remove_child(game, pointer_cast<Object_0886AA0C>(self), 5u);
+        remove_child(game, pointer_cast<Object_0886AA0C>(self), 2u);
         const Ptr<u32> object = self->f74;
         if (object != 0u) {
             call_virtual(game, object, 0u, {object, self->f70});
@@ -225,8 +225,8 @@ GT_FUNCTION(0x0886F268u, Class_08CBF7D8_destroy, Word, (Game &game, Ptr<Object_0
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBF7D8;
-        func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 5u);
-        func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 2u);
+        remove_child(game, pointer_cast<Object_0886AA0C>(self), 5u);
+        remove_child(game, pointer_cast<Object_0886AA0C>(self), 2u);
         const Ptr<u32> object = self->f74;
         if (object != 0u) {
             call_virtual(game, object, 0u, {object, self->f70});

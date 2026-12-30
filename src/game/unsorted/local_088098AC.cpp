@@ -30,7 +30,7 @@ GT_FUNCTION(0x088098ACu, adhoc_init_005980_setFinishCallback, Void, (Game &game,
     }
     const Ptr<Object_08A3B330> object = object_slot;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A3B330(game, object, 0x08809740u, object_slot, &first_slot, &second_slot);
+    set_data_and_holders(game, object, 0x08809740u, object_slot, &first_slot, &second_slot);
     gt_core_holder_destroy(game, &second_slot.f0);
     gt_core_holder_destroy(game, &first_slot.f0);
     gt_core_holder_destroy(game, &object_slot);

@@ -106,7 +106,7 @@ GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, 
         if (!(last < length)) func_08B5AEDC(game, text_08C985B8);
         Ptr<s8> character_at = data + last;
         if (static_cast<s32>(word(game, data - 0xCu + 8u)) >= 0) {
-            func_08B88FF8(game, &text);
+            String_leak_hard(game, &text);
             data = text;
             character_at = data + last;
         }
@@ -116,7 +116,7 @@ GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, 
             // keeps the shared empty representation in place of a copy
         } else {
             String_from_text(game, pointer_cast<Object_08B85EB8>(&local_8), table_08C985CC, frame.at(0x3));
-            func_08B89124(game, copy_slot, &text, &local_8);
+            concatenate_strings(game, copy_slot, &text, &local_8);
             String_assign(game, &text, copy_slot);
             release_string(game, word(game, frame.at(0xC)), kEmpty, frame.at(0x2));
             release_string(game, local_8, kEmpty, frame.at(0x1));

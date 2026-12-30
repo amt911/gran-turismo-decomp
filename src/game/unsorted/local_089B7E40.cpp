@@ -99,7 +99,7 @@ void read_line(Game &game, u32 buffer, u32 size, u32 reader) {
         for (;;) {
             u32 available = word(game, reader + 4u);
             if (available == 0u) {
-                if (func_08B7B0CC(game, reader) != 0u) {
+                if (refill_read_buffer(game, reader) != 0u) {
                     if (result == cursor) result = 0u;
                     else put8(game, cursor, 0u);
                     break;
@@ -108,7 +108,7 @@ void read_line(Game &game, u32 buffer, u32 size, u32 reader) {
             }
             const u32 data = word(game, reader);
             if (room < available) available = room;
-            const u32 found = func_08B79998(game, data, 10u, available);
+            const u32 found = find_byte_in_memory(game, data, 10u, available);
             if (found != 0u) {
                 const u32 length = found + 1u - data;
                 answer = word(game, reader + 4u) - length;
@@ -177,7 +177,7 @@ void collect_flags(Game &game, u32 argument_value, u32 count, u32 holder) {
     mOptionMenu_holder_from_2(game, address_of(local_0), argument_value);
     const u32 target = local_0;
     if (target == 0u) gt_core_null_object_check(game);
-    func_089B7CF8(game, target, first_slot, flags, items);
+    select_index_from_node_walk(game, target, first_slot, flags, items);
     gt_core_holder_destroy(game, &local_0);
     gt_libc_free(game, flags);
     gt_core_holder_destroy(game, &second_slot);

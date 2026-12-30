@@ -15,16 +15,16 @@ namespace gt::game {
 using namespace structured;
 
 // Calls 0x0896A35C with the second argument (a1) as its first argument and self (a0), self+4 and two zeros after it, then returns self.
-GT_FUNCTION(0x08BE9428u, func_08BE9428, Word, (Game &game, Ptr<Object_08BE9428> self, u32 value)) {
+GT_FUNCTION(0x08BE9428u, mWidget_get_window_position, Word, (Game &game, Ptr<Object_08BE9428> self, u32 value)) {
     GT_FRAME(0x10u);
-    func_0896A35C(game, value, address_of(self->f0), address_of(self->f4), 0u, 0u);
+    get_rectangle_by_mode(game, value, address_of(self->f0), address_of(self->f4), 0u, 0u);
     return self;
 }
 
 // Evaluates two floats (0x08AA2898 on t0 and t0+4), calls the member at self+0x14/+0x18 on holder[0] + (adjust >> 1), then
 // tail-calls the member at self+0x1C/+0x20 on its answer + (adjust >> 1) with (that pointer, object, float1, float2).
 // a0 = self, a1 = ? (unused), a2 = holder, t0 = source.
-GT_FUNCTION(0x08BFC0C4u, func_08BFC0C4, Word, (Game &game, Ptr<Object_08BFC0C4> self, u32, Ptr<Object_08BFC0C4_2> holder, u32, u32 source)) {
+GT_FUNCTION(0x08BFC0C4u, Class_08CCEC48_call_member_chain_with_floats, Word, (Game &game, Ptr<Object_08BFC0C4> self, u32, Ptr<Object_08BFC0C4_2> holder, u32, u32 source)) {
     float first_value;
     float second_value;
     u32 target;
@@ -32,8 +32,8 @@ GT_FUNCTION(0x08BFC0C4u, func_08BFC0C4, Word, (Game &game, Ptr<Object_08BFC0C4> 
     u32 object;
     {
         GT_FRAME(0x20u);
-        first_value = func_08AA2898(game, source);
-        second_value = func_08AA2898(game, source + 4u);
+        first_value = get_held_float(game, source);
+        second_value = get_held_float(game, source + 4u);
         const u32 adjust = self->f18;
         const u32 base = holder->f0;
         const u32 function = self->f14;

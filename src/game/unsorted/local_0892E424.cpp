@@ -47,7 +47,7 @@ float ordered_mul(float first, float second) {
 
 // Four floats of the section (+4, +8, +0xC, +0x10) to the halfwords out+0x16, +0x18, +0x12, +0x14 as unsigned integers, the float
 // +0x14 times 10000 truncated to out+0x40, the halfwords +0x30 / +0x32 copied to out+0x34 / +0x36.
-GT_FUNCTION(0x0892E424u, func_0892E424, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> out, Ptr<Object_0892E424_2> buffer)) {
+GT_FUNCTION(0x0892E424u, convert_section_floats, Void, (Game &game, Ptr<Object_0892C9F0>, Ptr<Object_088A6068_1> out, Ptr<Object_0892E424_2> buffer)) {
     out->f16 = float_to_unsigned(buffer->f4);
     out->f18 = float_to_unsigned(buffer->f8);
     out->f12 = float_to_unsigned(buffer->fC);
@@ -63,12 +63,12 @@ GT_FUNCTION(0x08AB9FC0u, func_08AB9FC0, Word, (Game &game)) {
 }
 
 // Calls method 0x10 of every object of the list at 0x08CFFA24 (next pointer at +8).
-GT_FUNCTION(0x08ABA1B4u, func_08ABA1B4, Word, (Game &game)) {
+GT_FUNCTION(0x08ABA1B4u, notify_all_first_list_objects, Word, (Game &game)) {
     return for_each_by_link(game, &g_08CFFA24, 0x08D00000u, 8u, 0x10u);
 }
 
 // Determinant of a 4x4 matrix by 2x2 minors: eight elements in the float registers, the other eight on the caller's stack.
-GT_FUNCTION(0x08B51400u, func_08B51400, Float, (Game &game, float a, float b, float c, float d, float e, float f, float g, float h)) {
+GT_FUNCTION(0x08B51400u, compute_4x4_determinant, Float, (Game &game, float a, float b, float c, float d, float e, float f, float g, float h)) {
     Frame frame(game, 0x10u);
     const float i = float_at(game, frame.at(0x10u));
     const float k = float_at(game, frame.at(0x18u));

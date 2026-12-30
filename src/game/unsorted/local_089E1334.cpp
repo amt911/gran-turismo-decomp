@@ -29,22 +29,22 @@ void write_float_pair(Game &game, u32 source, u32 count, u32 holder, u32 first_m
     local_4.f0 = result.f0;
     bits(local_4.f4) = 0u;
     if (first_object == 0u) gt_core_null_object_check(game);
-    func_089E0550(game, first_object, first_mode, &local_4);
+    set_corner_coords(game, first_object, first_mode, &local_4);
     const u32 second_object = local_0;
     if (second_object == 0u) gt_core_null_object_check(game);
-    func_089E0550(game, second_object, second_mode, &local_C);
+    set_corner_coords(game, second_object, second_mode, &local_C);
     gt_core_holder_destroy(game, &local_0);
 }
 
 } // namespace
 
 // Writes a float pair with first mode 0 and second mode 3 using the source, count and holder arguments.
-GT_FUNCTION(0x089E1334u, func_089E1334, Void, (Game &game, u32, u32 source, u32 count, u32 holder)) {
+GT_FUNCTION(0x089E1334u, write_float_pair_modes_zero_three, Void, (Game &game, u32, u32 source, u32 count, u32 holder)) {
     write_float_pair(game, source, count, holder, 0u, 3u);
 }
 
 // Writes a float pair with first mode 1 and second mode 2 using the source, count and holder arguments.
-GT_FUNCTION(0x089E13FCu, func_089E13FC, Void, (Game &game, u32, u32 source, u32 count, u32 holder)) {
+GT_FUNCTION(0x089E13FCu, write_float_pair_modes_one_two, Void, (Game &game, u32, u32 source, u32 count, u32 holder)) {
     write_float_pair(game, source, count, holder, 1u, 2u);
 }
 

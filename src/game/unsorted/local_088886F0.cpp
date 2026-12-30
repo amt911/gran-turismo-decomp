@@ -17,7 +17,7 @@ u32 decrement_count(Game &game, u32 address) {
 
 } // namespace
 
-GT_FUNCTION(0x088886F0u, func_088886F0, Void, (Game &game, Ptr<Object_088886F0> pair_value)) {
+GT_FUNCTION(0x088886F0u, release_object_and_block_2, Void, (Game &game, Ptr<Object_088886F0> pair_value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088886F0_owner> owner = pair_value->f0;
     if (owner != 0u) call_pointer(game, owner->f0->f8, {owner});

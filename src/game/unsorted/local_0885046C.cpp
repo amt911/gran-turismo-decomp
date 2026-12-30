@@ -38,7 +38,7 @@ u32 resolve_016(Game &game, u32 holder, u32 source) {
 
 // Registers `block` under the global list, copies its handle to `output` when different, destroys it and returns the new count.
 u32 register_block_016(Game &game, u32 output, u32 handle, u32 list_address, u32 block) {
-    func_08A52AB8(game, handle, word(game, list_address), block, 0xFFFFFFFFu, 0x0884F734u, 0u);
+    make_record_object(game, handle, word(game, list_address), block, 0xFFFFFFFFu, 0x0884F734u, 0u);
     if (output != handle) gt_core_holder_reset(game, output, word(game, handle));
     gt_core_holder_destroy(game, handle);
     const u32 count = g_08CE2CEC + 1u;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x0885046Cu, adhoc_init_04B808_getSettingInfoWing, Word, (Game &game
     const Ptr<Object_088A5D0C> converted = resolve_016(game, address_of(local_4), source);
     const Ptr<Object_0885046C_data> data = func_088A5D0C(game, converted);
     if (u8_at(game, data + 0x300u) == 0u) return 0u;
-    const Ptr<Object_0885046C_block> block = func_08B2B5E0(game, 0x18u);
+    const Ptr<Object_0885046C_block> block = allocate_with_retry(game, 0x18u);
     const Ptr<Object_0885046C_address> address = address_of(data->f300);
     // All six words are read before the first store.
     const u32 word_0 = address->f0;
@@ -75,11 +75,11 @@ GT_FUNCTION(0x0885046Cu, adhoc_init_04B808_getSettingInfoWing, Word, (Game &game
     return register_block_016(game, output, address_of(local_0), table_08CE2CF0, block);
 }
 
-// func_0896D850(this, x): inherits the low flag bits from its owner (func_08965CE0) when bit 12 of +0xE0
-// says so, clears bit 15 of +0xE0 and bits 6-7 of +0xE4; with x, a visible (func_08968C38) or flagged
-// (bit 19) node updates its children (+0x84 list, func_08A0F514 under func_089B8980 / func_089B87B8) and
-// its attachment +0xD0 (func_0896D72C); a visible or flagged node then gets its virtual +0x224(x).
-GT_FUNCTION(0x0896D850u, func_0896D850, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08809BB0_1> value)) {
+// update_node_tree(this, x): inherits the low flag bits from its owner (func_08965CE0) when bit 12 of +0xE0
+// says so, clears bit 15 of +0xE0 and bits 6-7 of +0xE4; with x, a visible (mWidget_get_visible) or flagged
+// (bit 19) node updates its children (+0x84 list, call_virtual_if_allowed under enter_nested_lock / leave_nested_lock) and
+// its attachment +0xD0 (tick_timer_and_post_event); a visible or flagged node then gets its virtual +0x224(x).
+GT_FUNCTION(0x0896D850u, update_node_tree, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08809BB0_1> value)) {
     u32 visible;
     {
         GT_FRAME(0x20u);
@@ -93,18 +93,18 @@ GT_FUNCTION(0x0896D850u, func_0896D850, Word, (Game &game, Ptr<Object_08808D54> 
         flags &= ~0x8000u;
         self->fE0 = flags;
         self->fE4 = more & ~0xC0u;
-        visible = func_08968C38(game, pointer_cast<Object_08968C38>(self));
+        visible = mWidget_get_visible(game, pointer_cast<mWidget>(self));
         if (value != 0u) {
             const Ptr<Object_0896D850_children> children = address_of(self->f84);
             if ((visible != 0u || (flags & 0x80000u) != 0u) && children->f8 != 0u) {
-                func_089B8980(game);
+                enter_nested_lock(game);
                 for (Ptr<Object_08808D54> child = children->fC; child != 0u; child = child->f54) {
-                    func_08A0F514(game, child, value);
+                    call_virtual_if_allowed(game, child, value);
                 }
-                func_089B87B8(game);
+                leave_nested_lock(game);
             }
             const Ptr<Object_08965B24> attachment = self->fD0;
-            if (attachment != 0u) func_0896D72C(game, attachment, value, self);
+            if (attachment != 0u) tick_timer_and_post_event(game, attachment, value, self);
         }
         if (visible == 0u && (self->fE0 & 0x80000u) == 0u) return 0u;
     }
@@ -114,7 +114,7 @@ GT_FUNCTION(0x0896D850u, func_0896D850, Word, (Game &game, Ptr<Object_08808D54> 
 // Writes a 12-byte output record through a0 (filled by 0x08AA27A4) and returns the result of an indirect call
 // (a1[0x18] selects a slot in the object at *a2, a1[0x14] is the adjustment), then resets the smart pointer at a1.
 // a2 is the object; a3/t0 are passed on to 0x08AA27A4.
-GT_FUNCTION(0x08C2CC88u, func_08C2CC88, Void, (Game &game, Ptr<Object_08C2C8EC> holder, u32 output, Ptr<Object_08C2CC88_2> object, u32, u32 extra)) {
+GT_FUNCTION(0x08C2CC88u, Class_08CD44A8_invoke_member_with_string, Void, (Game &game, Ptr<Object_08C2C8EC> holder, u32 output, Ptr<Object_08C2CC88_2> object, u32, u32 extra)) {
     auto &[runtime, context] = game;
     VisibleRegisters registers(context);
     Frame frame(game, 0x30u);
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08C2CC88u, func_08C2CC88, Void, (Game &game, Ptr<Object_08C2C8EC> 
     registers.set(2u, output);
     registers.set(1u, holder);
     registers.set(0u, object);
-    func_08AA27A4(game, output_pointer, extra);
+    get_held_string(game, output_pointer, extra);
     const u32 block = object->f0;
     const u32 first_step = holder->f18;
     const u32 first_adjust = holder->f14;

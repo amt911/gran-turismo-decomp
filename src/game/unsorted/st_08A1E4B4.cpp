@@ -66,21 +66,21 @@ using namespace st_08A1E4B4;
 
 // Splits a buffer (buffer, length, out head, out head size, out tail, out tail size) into two new copies; the word at +0x20 of
 // the buffer, when set, is the head's length. Returns 0 when 0x08AF6CE8 refuses, else 1.
-GT_FUNCTION(0x08A1EC18u, func_08A1EC18, Void,
+GT_FUNCTION(0x08A1EC18u, split_buffer_into_copies, Void,
             (Game &game, Ptr<Object_08A1EC18> buffer, u32 length, Ptr<Object_08A1EC18_2> head_out, Ptr<Object_08A1EC18_3> head_size_out, Ptr<Object_08A1EC18_4> tail_out, Ptr<Object_08A1EC18_5> tail_size_out)) {
     GT_FRAME(0x20u);
     head_out->f0 = 0u;
     head_size_out->f0 = 0u;
     tail_out->f0 = 0u;
     tail_size_out->f0 = 0u;
-    if (func_08AF6CE8(game, pointer_cast<Object_08AF6CE8>(buffer)) == 0u) {
+    if (has_3sxt_tag(game, pointer_cast<Object_08AF6CE8>(buffer)) == 0u) {
         return;
     }
     const u32 split = buffer->f20;
     const u32 tail_size = split != 0u ? length - split : 0u;
     const u32 head_size = length - tail_size;
     head_size_out->f0 = head_size;
-    const Ptr<Object_0880D054_2> head = func_08B2B5E0(game, head_size);
+    const Ptr<Object_0880D054_2> head = allocate_with_retry(game, head_size);
     head_out->f0 = head;
     gt_libc_memcpy(game, head, address_of(buffer->f0[0u]), head_size_out->f0);
     if (tail_size != 0u) {
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A1ED00u, MAX_LAPTIME1000_UseLogoFont, Void, (Game &game, u32, u3
 
 // Detaches the object (+0x14) and count (+0x18) of `self`; with a count, calls the object's virtual +0x34 (with 0.0f) and then
 // tail calls its virtual +0x38, both with (object, count).
-GT_FUNCTION(0x08A20858u, func_08A20858, Void, (Game &game, Ptr<mStreamPlayer> self)) {
+GT_FUNCTION(0x08A20858u, detach_and_stop_playback, Void, (Game &game, Ptr<mStreamPlayer> self)) {
     Ptr<Object_08A20858_object> object = 0u;
     u32 count = 0u;
     u32 next = 0u;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A20858u, func_08A20858, Void, (Game &game, Ptr<mStreamPlayer> se
 
 // (self, which, flag byte, two floats): first ends what self holds at +0x18 (virtuals +0x34 / +0x38 of the object at +0x14), then
 // starts anew through virtual +0x2C, keeps its handle at +0x18 and returns whether there is one.
-GT_FUNCTION(0x08A208CCu, func_08A208CC, Word, (Game &game, Ptr<Object_08A208CC> self, u32 which, u32 flags_word, float first, float second)) {
+GT_FUNCTION(0x08A208CCu, start_playback, Word, (Game &game, Ptr<Object_08A208CC> self, u32 which, u32 flags_word, float first, float second)) {
     const u32 flags = flags_word & 0xFFu;
     GT_FRAME(0x30u);
     const u32 handle = self->f18;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08A208CCu, func_08A208CC, Word, (Game &game, Ptr<Object_08A208CC> 
 }
 
 // Constructor of `self`: base 0x08A76ACC, its vtable, 1.0f at +0x1C and nothing held at +0x14 / +0x18.
-GT_FUNCTION(0x08A2150Cu, func_08A2150C, Word, (Game &game, Ptr<mSoundEffect> self)) {
+GT_FUNCTION(0x08A2150Cu, mSoundEffect_construct_2, Word, (Game &game, Ptr<mSoundEffect> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f1C = 1.0f;

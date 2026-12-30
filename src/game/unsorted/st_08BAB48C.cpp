@@ -60,7 +60,7 @@ GT_FUNCTION(0x08BAB48Cu, Class_08CC1A10_destroy, Word, (Game &game, Ptr<Object_0
         u32 record = self + 0x100u;
         for (u32 remaining = 3u; remaining != 0u; --remaining) {
             record -= 0x50u;
-            func_08BAA4E0(game, Ptr<Object_08B1C2BC>(record)->f40, Ptr<Object_08B1C2BC>(record)->f44);
+            set_record_vtables(game, Ptr<Object_08B1C2BC>(record)->f40, Ptr<Object_08B1C2BC>(record)->f44);
             const u32 buffer = Ptr<Object_08B1C2BC>(record)->f40;
             if (buffer != 0u) gt_libc_free(game, buffer);
         }
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08BAB48Cu, Class_08CC1A10_destroy, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08BABCA0u, func_08BABCA0, Void, (Game &game, Ptr<Object_08894B70> object, u32 current, u32 wanted)) {
     const s32 from = static_cast<s8>(current);
     const s32 to = static_cast<s8>(wanted);
-    func_08894CC8(game, object, static_cast<u32>(to - from));
+    write_packed_halfword(game, object, static_cast<u32>(to - from));
 }
 
 // Finds the string key at *a1 in the tree map in self (root at +8, end node at +4): the node whose key is equal, else the end
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08BAED18u, func_08BAED18, Word, (Game &game, Ptr<Object_08BAED18> 
 
 // Under the lock at +0x6C of the owner (a0 +0x10), runs 0x08B2CE7C on the owner's table (+8) with the key at a0 +0xC; calls
 // 0x08B34CA0 on the lock when the table's count then equals the owner's word +0x68, and ends in 0x08B34B24 on the lock.
-GT_FUNCTION(0x08BAEEBCu, func_08BAEEBC, Word, (Game &game, Ptr<Object_08BAEEBC> object)) {
+GT_FUNCTION(0x08BAEEBCu, Class_08CC2F90_free_block_locked, Word, (Game &game, Ptr<Object_08BAEEBC> object)) {
     u32 lock;
     {
         GT_FRAME(0x20u);
@@ -138,9 +138,9 @@ GT_FUNCTION(0x08BAEEBCu, func_08BAEEBC, Word, (Game &game, Ptr<Object_08BAEEBC> 
         lock = owner + 0x6Cu;
         const Ptr<Object_08B2C2E0> table = address_of(owner->f8);
         RecursiveLock_acquire(game, lock);
-        func_08B2CE7C(game, table, key);
-        const u32 count = func_08B2D1A8(game, table);
-        if (count == owner->f68) func_08B34CA0(game, lock);
+        free_block_3(game, table, key);
+        const u32 count = get_largest_free_block_size(game, table);
+        if (count == owner->f68) move_pending_nodes_to_list(game, lock);
     }
     return static_cast<u32>(RecursiveLock_release(game, lock));
 }
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08BB0608u, Class_08CC2FC0_destroy, Word, (Game &game, Ptr<Object_0
 
 // One-time setup of the static block at 0x08D75F5C, guarded by the flag byte at 0x08D75F50; registers 0x088B276C with
 // 0x08B77B1C. Returns the block.
-GT_FUNCTION(0x08BB1544u, func_08BB1544, Word, (Game &game)) {
+GT_FUNCTION(0x08BB1544u, get_heap_state, Word, (Game &game)) {
     const Ptr<s8> guard = pointer_cast<s8>(&g_08D75F50);
     const Ptr<Object_08BB13D4> block = &g_08D75F5C;
     const Ptr<Object_08BB1544_name> name = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
@@ -204,14 +204,14 @@ GT_FUNCTION(0x08BB1544u, func_08BB1544, Word, (Game &game)) {
 }
 
 // Fills the bytes of [a0, a1) with the byte at object.
-GT_FUNCTION(0x08BB16ECu, func_08BB16EC, Void, (Game &game, Ptr<u8> a0, u32 end, Ptr<Object_08BB16EC_2> object)) {
+GT_FUNCTION(0x08BB16ECu, fill_bytes_2, Void, (Game &game, Ptr<u8> a0, u32 end, Ptr<Object_08BB16EC_2> object)) {
     const u32 value = object->f0;
     for (u32 cursor = a0; cursor != end; ++cursor) *Ptr<u8>{cursor} = value;
 }
 
 // Frees the two buffers (+8 and +0) of the object in a1 through 0x08B61FC0, clears its four words and ends in 0x08B64654 on
 // it. A null object does nothing.
-GT_FUNCTION(0x08BB8C5Cu, func_08BB8C5C, Void, (Game &game, Ptr<u32>, Ptr<Object_08BB8C5C_1> object)) {
+GT_FUNCTION(0x08BB8C5Cu, Class_08CC3B00_destroy, Void, (Game &game, Ptr<u32>, Ptr<Object_08BB8C5C_1> object)) {
     {
         GT_FRAME(0x10u);
         if (object == 0u) return;

@@ -43,14 +43,14 @@ u32 apply_bound_pair(Game &game, u32 self, u32 target, u32 base_slot, void (*fin
 
 } // namespace
 
-// The bound-pair chain of apply_bound_pair on object `self`, finished by func_08C3144C; the holder goes to `target`.
-GT_FUNCTION(0x08C3A340u, func_08C3A340, Word, (Game &game, u32 self, u32 target, u32 base_slot)) {
-    return apply_bound_pair(game, self, target, base_slot, func_08C3144C);
+// The bound-pair chain of apply_bound_pair on object `self`, finished by forward_long_object_assignment; the holder goes to `target`.
+GT_FUNCTION(0x08C3A340u, Class_08CD5D10_call_long_getter_chain, Word, (Game &game, u32 self, u32 target, u32 base_slot)) {
+    return apply_bound_pair(game, self, target, base_slot, forward_long_object_assignment);
 }
 
-// The bound-pair chain of apply_bound_pair on object `self`, finished by func_08C3150C; the holder goes to `target`.
-GT_FUNCTION(0x08C3A674u, func_08C3A674, Word, (Game &game, u32 self, u32 target, u32 base_slot)) {
-    return apply_bound_pair(game, self, target, base_slot, func_08C3150C);
+// The bound-pair chain of apply_bound_pair on object `self`, finished by make_long_value_2; the holder goes to `target`.
+GT_FUNCTION(0x08C3A674u, Class_08CD5BF0_get_chained_long_value, Word, (Game &game, u32 self, u32 target, u32 base_slot)) {
+    return apply_bound_pair(game, self, target, base_slot, make_long_value_2);
 }
 
 } // namespace gt::game

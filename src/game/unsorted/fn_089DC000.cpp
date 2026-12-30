@@ -91,7 +91,7 @@ GT_FUNCTION(0x089DC2C0u, mImageShape_outline_color, Word, (Game &game, u32 out, 
         }
         const Ptr<Object_089DB588> owner = holder;
         if (owner == 0u) gt_core_null_object_check(game);
-        func_089DB588(game, owner, block);
+        set_outline_color(game, owner, block);
     }
     return gt_core_holder_destroy(game, &holder);
 }
@@ -149,13 +149,13 @@ GT_FUNCTION(0x089DC564u, mImageShape_base_color, Void, (Game &game, u32 destinat
         }
         Ptr<mImageShape> built = local_14;
         if (built == 0u) (void)gt_core_null_object_check(game);
-        func_089DB5CC(game, built, buffer);
+        set_color_2(game, built, buffer);
     }
     gt_core_holder_destroy(game, &local_14);
 }
 
 // Element count of the vector picked by one flag bit.
-GT_FUNCTION(0x089DCAACu, func_089DCAAC, Word, (Game &game, Ptr<Object_089DCAAC> self)) {
+GT_FUNCTION(0x089DCAACu, get_color_count, Word, (Game &game, Ptr<Object_089DCAAC> self)) {
     const u32 which = (self->f140 >> 9) & 1u;
     const u32 begin = self->f11C[which].f0;
     const u32 end = self->f11C[which].f4;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x089DCAACu, func_089DCAAC, Word, (Game &game, Ptr<Object_089DCAAC> 
 
 // Converts the source's list of four-float rows (list selected by bit 9 of +0x140) into a container of four-float objects
 // and gives it to `object` (0x08A76ABC).
-GT_FUNCTION(0x089DCADCu, func_089DCADC, Void, (Game &game, u32 object, Ptr<Object_089DCADC_1> source)) {
+GT_FUNCTION(0x089DCADCu, get_colors_as_array, Void, (Game &game, u32 object, Ptr<Object_089DCADC_1> source)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, rows, 0x10u);
     const u32 vector = frame.at(0x14u);
@@ -192,9 +192,9 @@ GT_FUNCTION(0x089DCADCu, func_089DCADC, Void, (Game &game, u32 object, Ptr<Objec
     gt_core_holder_destroy(game, &rows);
 }
 
-// func_089DCCD0(this, n): resizes the vector of float[4] at +0x11C (+0x128 with bit 9 of +0x140) to n:
-// shrinking erases the tail (func_08C06570), growing appends (1, 1, 1, 1) values (func_08C0729C).
-GT_FUNCTION(0x089DCCD0u, func_089DCCD0, Void, (Game &game, Ptr<mImageShape> self, u32 n)) {
+// resize_vector4_list(this, n): resizes the vector of float[4] at +0x11C (+0x128 with bit 9 of +0x140) to n:
+// shrinking erases the tail (erase_vector_range_2), growing appends (1, 1, 1, 1) values (fill_insert_vec4).
+GT_FUNCTION(0x089DCCD0u, resize_vector4_list, Void, (Game &game, Ptr<mImageShape> self, u32 n)) {
     const Ptr<Object_089E8408_current> vector = self + 284u + 12u * ((word(game, self + 320u) >> 9) & 1u);
     GT_FRAME(0x20u);
     const u32 one = std::bit_cast<u32>(1.0f);
@@ -204,9 +204,9 @@ GT_FUNCTION(0x089DCCD0u, func_089DCCD0, Void, (Game &game, Ptr<mImageShape> self
     const Ptr<Object_08BF0C9C_1> end = vector->f0[1u];
     const u32 size = static_cast<u32>(static_cast<s32>(end - begin) >> 4);
     if (n < size)
-        (void)func_08C06570(game, vector, begin + 16u * n, end);
+        (void)erase_vector_range_2(game, vector, begin + 16u * n, end);
     else
-        (void)func_08C0729C(game, vector, end, n - size, fill);
+        (void)fill_insert_vec4(game, vector, end, n - size, fill);
 }
 
 // 0x089DCE68 (a0 = sequence object, a1 = pointer to its current holder): the object owns two vectors of 16-byte
@@ -216,7 +216,7 @@ GT_FUNCTION(0x089DCCD0u, func_089DCCD0, Void, (Game &game, Ptr<mImageShape> self
 //  - +0x78 count 0: one element, holding the +0x54 float of up to four children (vtable +0x84), the rest 1.0f;
 //  - otherwise: `count` elements, each holding three (child kind 3) or four (kind 4) +0x54 floats of its children,
 //    the missing one 1.0f. A kind that is neither leaves the value as it was (1.0f from the fill on the first pass).
-GT_FUNCTION(0x089DCE68u, func_089DCE68, Void, (Game &game, Ptr<Object_089DCE68> self, Ptr<Object_089DCE68_1> holder)) {
+GT_FUNCTION(0x089DCE68u, load_vector4_list, Void, (Game &game, Ptr<Object_089DCE68> self, Ptr<Object_089DCE68_1> holder)) {
     GT_FRAME(0xA0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_24, 0x24u);
@@ -273,8 +273,8 @@ GT_FUNCTION(0x089DCE68u, func_089DCE68, Void, (Game &game, Ptr<Object_089DCE68> 
             const u32 size = static_cast<u32>(signed_of(end - begin) >> 4);
             // the helpers take the std::vector object, which starts at +0xC of the sequence object's vector block
             const Ptr<Object_089E8408_current> object = address_of(self->fEC[variant + 4u]);
-            if (1u < size) func_08C06570(game, object, begin + (1u << 4), end);
-            else func_08C0729C(game, object, end, 1u - size, fill);
+            if (1u < size) erase_vector_range_2(game, object, begin + (1u << 4), end);
+            else fill_insert_vec4(game, object, end, 1u - size, fill);
         }
         Vector4_assign(game, self->fEC[variant + 4u].f0[0u], values);
         return;
@@ -289,8 +289,8 @@ GT_FUNCTION(0x089DCE68u, func_089DCE68, Void, (Game &game, Ptr<Object_089DCE68> 
         const u32 size = static_cast<u32>(signed_of(end - begin) >> 4);
         // the helpers take the std::vector object, which starts at +0xC of the sequence object's vector block
         const Ptr<Object_089E8408_current> object = address_of(self->fEC[variant + 4u]);
-        if (total < size) func_08C06570(game, object, begin + (total << 4), end);
-        else func_08C0729C(game, object, end, total - size, fill);
+        if (total < size) erase_vector_range_2(game, object, begin + (total << 4), end);
+        else fill_insert_vec4(game, object, end, total - size, fill);
     }
     u32 index = 0u;
     do {
@@ -382,7 +382,7 @@ GT_FUNCTION(0x089DCE68u, func_089DCE68, Void, (Game &game, Ptr<Object_089DCE68> 
     } while (index != total);
 }
 
-// mImageShape_copy_from(self, other): the copy assignment of an object. mWidget_copy_from(self, other) first; a null `other` ends there (v0 = that answer). Otherwise self[0xE8] = other[0xE8]; for the two blocks of three vectors at 0xEC, 0x104 (func_08C07E24(self + k, other + k) when they differ) and 0x11C (func_08C070FC), twice with a step of 0xC; String_assign(self + 0x134, other + 0x134);
+// mImageShape_copy_from(self, other): the copy assignment of an object. mWidget_copy_from(self, other) first; a null `other` ends there (v0 = that answer). Otherwise self[0xE8] = other[0xE8]; for the two blocks of three vectors at 0xEC, 0x104 (assign_float_pair_vector(self + k, other + k) when they differ) and 0x11C (assign_vec4_vector), twice with a step of 0xC; String_assign(self + 0x134, other + 0x134);
 // the flag bits 0-6 of self[0x140] come from other[0x140] and bits 7-12 are cleared; self[0x144] = other[0x144]; the members at 0x150, 0x170 and 0x190 are assigned with Vector4_assign(self + k, other + k) when they differ, each followed by self[k + 0x10] = other[k + 0x10]; self[0x1B0] / self[0x1B4] = other's, self[0x1B8] and self[0x1BC] = 0. v0 = the last call's answer, or other[0x144] when no call ran after it.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (other == 0u) return;`; `if (a != a_other) (void)call_set(rt, ctx, 0x08C07E24u, {a, a_other});`; `if (b != b_other) (void)call_set(rt, ctx, 0x08C07E24u, {b, b_other});`; `if (c != c_other) (void)call_set(rt, ctx, 0x08C070FCu, {c, c_other});`; `if (member != member_other) {`; `if (self + offset != other + offset) {`
 GT_FUNCTION(0x089DDA80u, mImageShape_copy_from, Void, (Game &game, Ptr<mImageShape> self, Ptr<Object_0896E9F4_1> other)) {
@@ -398,11 +398,11 @@ GT_FUNCTION(0x089DDA80u, mImageShape_copy_from, Void, (Game &game, Ptr<mImageSha
     u32 c = self + 0x11Cu;
     u32 c_other = other + 0x11Cu;
     for (unsigned i = 0u; i != 2u; ++i, ++a, a_other += 0xCu, b += 0xCu, b_other += 0xCu, c += 0xCu, c_other += 0xCu) {
-        if (a != a_other) (void)func_08C07E24(game, a, a_other);
-        if (b != b_other) (void)func_08C07E24(game, b, b_other);
-        if (c != c_other) (void)func_08C070FC(game, c, c_other);
+        if (a != a_other) (void)assign_float_pair_vector(game, a, a_other);
+        if (b != b_other) (void)assign_float_pair_vector(game, b, b_other);
+        if (c != c_other) (void)assign_vec4_vector(game, c, c_other);
     }
-    String_assign(game, address_of(self->f134), other + 0x134u);
+    String_assign(game, address_of(self->image_path), other + 0x134u);
     u32 flags = (word(game, self + 0x140u) & ~0x7Fu) | (bits(other->fF0.f50) & 0x7Fu);
     put(game, self + 0x140u, flags);
     Ptr<Object_08A0B050> member = address_of(self->f150);
@@ -429,14 +429,14 @@ GT_FUNCTION(0x089DDA80u, mImageShape_copy_from, Void, (Game &game, Ptr<mImageSha
     const u32 f1 = other->fF0.fC4;
     const u32 f0 = other->fF0.fC0;
     self->f1B8 = 0u;
-    bits(self->f1B0) = f0;
-    bits(self->f1B4) = f1;
+    bits(self->shadow_dx) = f0;
+    bits(self->shadow_dy) = f1;
     self->f1BC = 0u;
 }
 
-// func_089DDC94(this) -> the item count (8-byte items) of one of two vectors at +0xEC / +0xF8, chosen
+// get_vertex_count(this) -> the item count (8-byte items) of one of two vectors at +0xEC / +0xF8, chosen
 // by bit 7 of the word at +0x140.
-GT_FUNCTION(0x089DDC94u, func_089DDC94, Word, (Game &game, Ptr<mImageShape> window)) {
+GT_FUNCTION(0x089DDC94u, get_vertex_count, Word, (Game &game, Ptr<mImageShape> window)) {
     const u32 which = (word(game, window + 0x140u) >> 7) & 1u;
     return static_cast<u32>(static_cast<s32>(window->fEC[which].f0[1u] - window->fEC[which].f0[0u]) >> 3);
 }
@@ -446,7 +446,7 @@ GT_FUNCTION(0x089DDC94u, func_089DDC94, Word, (Game &game, Ptr<mImageShape> wind
 // (0x08A98C1C(list, count)); for each entry a list of two strings is created, its two strings are the float pair of the entry formatted with 0x08A87EEC (assigned to the
 // string slots at +0x14 and +0x14 + 4 of the pair, 0x08A5BAD8 unless it already is the target), and the pair itself becomes entry i of the list (+0x14 + 4 * i). The list is
 // then copied into the output (0x08A76ABC) and released (0x08A5B9EC); every temporary goes through 0x08A5B9EC.
-GT_FUNCTION(0x089DDCC4u, func_089DDCC4, Void, (Game &game, u32 output, Ptr<Object_089DDCC4_1> object)) {
+GT_FUNCTION(0x089DDCC4u, get_vertices_as_array, Void, (Game &game, u32 output, Ptr<Object_089DDCC4_1> object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, list, 8u);
     GT_LOCAL(u32, pair_value_2, 0xCu);
@@ -485,7 +485,7 @@ GT_FUNCTION(0x089DDCC4u, func_089DDCC4, Void, (Game &game, u32 output, Ptr<Objec
 }
 
 // Element count of the vector picked by one flag bit.
-GT_FUNCTION(0x089DDE74u, func_089DDE74, Word, (Game &game, Ptr<Object_089DDE74> self)) {
+GT_FUNCTION(0x089DDE74u, get_texcoord_count, Word, (Game &game, Ptr<Object_089DDE74> self)) {
     const u32 which = (self->f140 >> 8) & 1u;
     const Ptr<Object_089DDE74_list> list = address_of(self->f100[which]);
     const u32 begin = list->f4;
@@ -498,7 +498,7 @@ GT_FUNCTION(0x089DDE74u, func_089DDE74, Word, (Game &game, Ptr<Object_089DDE74> 
 // (0x08A98C1C(list, count)); for each entry a list of two strings is created, its two strings are the float pair of the entry formatted with 0x08A87EEC (assigned to the
 // string slots at +0x14 and +0x14 + 4 of the pair, 0x08A5BAD8 unless it already is the target), and the pair itself becomes entry i of the list (+0x14 + 4 * i). The list is
 // then copied into the output (0x08A76ABC) and released (0x08A5B9EC); every temporary goes through 0x08A5B9EC.
-GT_FUNCTION(0x089DDEA4u, func_089DDEA4, Void, (Game &game, u32 output, Ptr<Object_089DDEA4_1> object)) {
+GT_FUNCTION(0x089DDEA4u, get_texcoords_as_array, Void, (Game &game, u32 output, Ptr<Object_089DDEA4_1> object)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, list, 8u);
     GT_LOCAL(u32, pair_value_2, 0xCu);
@@ -536,8 +536,8 @@ GT_FUNCTION(0x089DDEA4u, func_089DDEA4, Void, (Game &game, u32 output, Ptr<Objec
     gt_core_holder_destroy(game, &list);
 }
 
-// func_089DE054(effect, n): as func_089DE1BC for the first list (bit 7; +0xEC / +0xF8).
-GT_FUNCTION(0x089DE054u, func_089DE054, Void, (Game &game, Ptr<mImageShape> effect, u32 value)) {
+// resize_vertices(effect, n): as resize_texture_coords for the first list (bit 7; +0xEC / +0xF8).
+GT_FUNCTION(0x089DE054u, resize_vertices, Void, (Game &game, Ptr<mImageShape> effect, u32 value)) {
     const u32 pick = (word(game, effect + 320u) >> 7) & 1u;
     {
         Ptr<Object_089E8408_current> vector = effect + 224u + pick * 12u + 12u;
@@ -547,14 +547,14 @@ GT_FUNCTION(0x089DE054u, func_089DE054, Void, (Game &game, Ptr<mImageShape> effe
         const Ptr<Object_089DCCD0_begin> begin = vector->f0[0u];
         const Ptr<Object_08BF0C9C_1> end = vector->f0[1u];
         const auto size = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
-        if (n < size) func_08BF1080(game, vector, address_of(begin->f0[n]), pointer_cast<Object_08BF1080_2>(end));
-        else func_08BF1768(game, vector, pointer_cast<Object_08BF0DA0>(end), n - size, &local_0);
+        if (n < size) erase_float_pairs(game, vector, address_of(begin->f0[n]), pointer_cast<Object_08BF1080_2>(end));
+        else fill_insert_float_pairs(game, vector, pointer_cast<Object_08BF0DA0>(end), n - size, &local_0);
     }
 }
 
-// func_089DE1BC(effect, n): resizes the effect's current second list (by bit 8 of +0x140; +0x104 / +0x110)
+// resize_texture_coords(effect, n): resizes the effect's current second list (by bit 8 of +0x140; +0x104 / +0x110)
 // to n (resize_pairs).
-GT_FUNCTION(0x089DE1BCu, func_089DE1BC, Void, (Game &game, Ptr<mImageShape> effect, u32 value)) {
+GT_FUNCTION(0x089DE1BCu, resize_texture_coords, Void, (Game &game, Ptr<mImageShape> effect, u32 value)) {
     const u32 pick = (word(game, effect + 320u) >> 8) & 1u;
     {
         Ptr<Object_089E8408_current> vector = effect + 256u + pick * 12u + 4u;
@@ -564,14 +564,14 @@ GT_FUNCTION(0x089DE1BCu, func_089DE1BC, Void, (Game &game, Ptr<mImageShape> effe
         const Ptr<Object_089DCCD0_begin> begin = vector->f0[0u];
         const Ptr<Object_08BF0C9C_1> end = vector->f0[1u];
         const auto size = static_cast<u32>(static_cast<s32>(end - begin) >> 3);
-        if (n < size) func_08BF1080(game, vector, address_of(begin->f0[n]), pointer_cast<Object_08BF1080_2>(end));
-        else func_08BF1768(game, vector, pointer_cast<Object_08BF0DA0>(end), n - size, &local_0);
+        if (n < size) erase_float_pairs(game, vector, address_of(begin->f0[n]), pointer_cast<Object_08BF1080_2>(end));
+        else fill_insert_float_pairs(game, vector, pointer_cast<Object_08BF0DA0>(end), n - size, &local_0);
     }
 }
 
 // Refills one of the object's two vectors of float pairs (the one the selector at +0x140 picks) from the object in `holder`:
 // one pair per element of it (virtual 0x7C counts, 0x84 gets an element, 0x54 reads a float). With no elements, empties the vector.
-GT_FUNCTION(0x089DE324u, func_089DE324, Void, (Game &game, Ptr<Object_089DE324> self, Ptr<Object_089DE324_1> holder)) {
+GT_FUNCTION(0x089DE324u, set_texture_coords_from_list, Void, (Game &game, Ptr<Object_089DE324> self, Ptr<Object_089DE324_1> holder)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -600,9 +600,9 @@ GT_FUNCTION(0x089DE324u, func_089DE324, Void, (Game &game, Ptr<Object_089DE324> 
     const Ptr<Object_089DCCD0_begin> begin = vector->f0[0u];
     const u32 elements = static_cast<u32>(static_cast<s32>(vector->f0[1u] - begin) >> 3);
     if (count < elements) {
-        func_08BF1080(game, vector, address_of(begin->f0[count]), vector->f0[1u]);
+        erase_float_pairs(game, vector, address_of(begin->f0[count]), vector->f0[1u]);
     } else {
-        func_08BF1768(game, vector, vector->f0[1u], count - elements, frame.at(0x10u));
+        fill_insert_float_pairs(game, vector, vector->f0[1u], count - elements, frame.at(0x10u));
     }
     for (u32 index = 0u; index != count; ++index) {
         object = word(game, word(game, frame.at(0x30u)));
@@ -630,10 +630,10 @@ GT_FUNCTION(0x089DE324u, func_089DE324, Void, (Game &game, Ptr<Object_089DE324> 
 
 // 0x089DE688: constructor-shaped. Calls 0x0896BDF8(this), sets the vtables, clears three record tables, then two
 // 0x089E4BB8 sub-inits, and fills the four slots at +0x150..+0x1B8. v0 = the masked word at +0x140.
-GT_FUNCTION(0x089DE688u, func_089DE688, Word, (Game &game, Ptr<mImageShape> self)) {
+GT_FUNCTION(0x089DE688u, mImageShape_construct_2, Word, (Game &game, Ptr<mImageShape> self)) {
     constexpr u32 kOneFloat = 0x3F800000u;
     GT_FRAME(0x10u);
-    func_0896BDF8(game, pointer_cast<mWidget>(self));
+    mWidget_construct_2(game, pointer_cast<mWidget>(self));
     self->f0 = methods_08CBC738;
     self->f38 = methods_08CBC970;
     self->fE8 = g_08C8CC04;
@@ -655,7 +655,7 @@ GT_FUNCTION(0x089DE688u, func_089DE688, Word, (Game &game, Ptr<mImageShape> self
         at->f0[1u] = 0u;
         at->f8[0u] = 0u;
     }
-    self->f134 = &g_08D74FDC;
+    self->image_path = &g_08D74FDC;
     func_089E4BB8(game, self + 0x138u);
     func_089E4BB8(game, self + 0x13Cu);
     // ins v0, zero, 2, 11: clear bits 2..12 of the word at +0x140, after or-ing 3 into it.
@@ -678,9 +678,9 @@ GT_FUNCTION(0x089DE688u, func_089DE688, Word, (Game &game, Ptr<mImageShape> self
     bits(self->f190.fC) = kOneFloat;
     self->f190.f10 = 0xFFFFFFFFu;
     self->f1B8 = 0u;
-    self->f1B0 = 0.0f;
+    self->shadow_dx = 0.0f;
     self->f1BC = 0u;
-    self->f1B4 = 0.0f;
+    self->shadow_dy = 0.0f;
     return flags;
 }
 
@@ -719,7 +719,7 @@ GT_FUNCTION(0x089DF9F0u, mImageFace_holder_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089DF9F8u, mImageFace_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CF5474 = result;
     return result;
 }

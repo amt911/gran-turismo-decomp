@@ -84,7 +84,7 @@ GT_FUNCTION(0x08AA17F8u, adhoc_init_29CDAC_ErrorAbort, Void, (Game &game, u32, u
     call_virtual(game, object, 0xCu, {source, object});
     GT_LOCAL(u32, converted, 4u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&converted), word(game, source), frame.at(2u));
-    func_08A5CEB8(game, text_08CB2A14, text_08CB2A78, 0xA3u, text_08C8FBDC, &converted);
+    emit_formatted_message(game, text_08CB2A14, text_08CB2A78, 0xA3u, text_08C8FBDC, &converted);
     release_string_103(game.rt, game.ctx, converted, frame.at(1u));
     const u32 source_data = word(game, source);
     release_string_103(game.rt, game.ctx, source_data, frame.at(0u));
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AA17F8u, adhoc_init_29CDAC_ErrorAbort, Void, (Game &game, u32, u
 
 // Makes a 0x18-byte object (vtable 0x08CB6B88) around the value the holder's object (argument 1) returns from its virtual
 // +0x5C, assigns it to the handle in argument 0 and returns that handle.
-GT_FUNCTION(0x08AA2178u, func_08AA2178, Void, (Game &game, u32 self, Ptr<Object_08A69A0C_1> holder)) {
+GT_FUNCTION(0x08AA2178u, assign_symbol_from_holder, Void, (Game &game, u32 self, Ptr<Object_08A69A0C_1> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, source, 4u);
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08AA2178u, func_08AA2178, Void, (Game &game, u32 self, Ptr<Object_
 
 // Takes what the holder's object (argument 1) returns from its virtual +0x4C, wraps it in a temporary smart pointer,
 // assigns it to the handle in argument 0 and returns that handle.
-GT_FUNCTION(0x08AA2420u, func_08AA2420, Void, (Game &game, u32 self, Ptr<Object_08A5F800_1> holder)) {
+GT_FUNCTION(0x08AA2420u, assign_uint_from_holder, Void, (Game &game, u32 self, Ptr<Object_08A5F800_1> holder)) {
     GT_FRAME(0x20u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -176,9 +176,9 @@ GT_FUNCTION(0x08AA4B5Cu, adhoc_init_2A0468_GetBaseName, Void, (Game &game, u32 t
 
 // Resizes the string vector at self + 0x1C to the count 0x08AA65E4 gives (nothing when it is 0), padding with empty
 // strings, then fills each entry with the string 0x08AA6908 builds.
-GT_FUNCTION(0x08AA6B80u, func_08AA6B80, Void, (Game &game, Ptr<Object_08AA6908_1> self)) {
+GT_FUNCTION(0x08AA6B80u, read_string_vector, Void, (Game &game, Ptr<Object_08AA6908_1> self)) {
     GT_FRAME(0x30u);
-    const u32 count = func_08AA65E4(game, self);
+    const u32 count = read_variable_length_integer(game, self);
     if (count == 0u) return;
     const Ptr<Object_08C30F28> strings = address_of(self->f1C);
     const Ptr<u32> end = strings->f4;
@@ -187,9 +187,9 @@ GT_FUNCTION(0x08AA6B80u, func_08AA6B80, Void, (Game &game, Ptr<Object_08AA6908_1
     GT_LOCAL(u32, filler, 4u);
     filler = &g_08D74FDC;
     if (count < size) {
-        func_08C311E0(game, strings, begin + count * 4u, self->f1C.f4);
+        erase_string_range(game, strings, begin + count * 4u, self->f1C.f4);
     } else {
-        func_08C30F28(game, strings, self->f1C.f4, count - size, &filler);
+        fill_insert_strings(game, strings, self->f1C.f4, count - size, &filler);
     }
     release_string_103(game.rt, game.ctx, filler, frame.at(1u));
     GT_LOCAL(Object_08AA6908, text, 8u);
@@ -206,17 +206,17 @@ GT_FUNCTION(0x08AA6B80u, func_08AA6B80, Void, (Game &game, Ptr<Object_08AA6908_1
 
 // (reverse flag, source holder, length or -1 for the object's own, string): grows the string with 0x08B86598 and copies
 // `length` bytes of the object's buffer (virtual +0xDC) to the string's tail, backwards when the flag is set.
-GT_FUNCTION(0x08AA71CCu, func_08AA71CC, Void, (Game &game, u32 reversed, Ptr<u32> holder, u32 length, Ptr<Object_08AA71CC_3> string)) {
+GT_FUNCTION(0x08AA71CCu, append_object_bytes, Void, (Game &game, u32 reversed, Ptr<u32> holder, u32 length, Ptr<Object_08AA71CC_3> string)) {
     const u32 reverse = reversed & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_0897783C_object> object = *holder;
     if (object == 0u) return;
     if (length == 0xFFFFFFFFu) length = call_virtual(game, object, 0xD8u, {object, object}).v0;
     if (length == 0u) return;
-    func_08B86598(game, string, length, 0u);
+    append_repeated_char(game, string, length, 0u);
     u32 data = string->f0;
     if (s32_at(game, data - 4u) >= 0) {
-        func_08B88FF8(game, pointer_cast<u32>(string));
+        String_leak_hard(game, pointer_cast<u32>(string));
         data = string->f0;
     }
     const u32 size = word(game, data - 0xCu);
@@ -235,7 +235,7 @@ GT_FUNCTION(0x08AA71CCu, func_08AA71CC, Void, (Game &game, u32 reversed, Ptr<u32
 
 // (table, key string): finds the key in the map at table + 0x20 (first through 0x08C315C4, then by lower bound), inserting
 // it when missing. A first-lookup hit returns its stamp; otherwise the entry gets the table's stamp (+0x34), returned.
-GT_FUNCTION(0x08AA9BECu, func_08AA9BEC, Word, (Game &game, Ptr<Object_08AA9BEC> self, Ptr<u32> key)) {
+GT_FUNCTION(0x08AA9BECu, get_or_assign_key_stamp, Word, (Game &game, Ptr<Object_08AA9BEC> self, Ptr<u32> key)) {
     GT_FRAME(0x50u);
     const Ptr<Object_0896BF44> map = address_of(self->f20);
     const u32 end = self + 0x24u;
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08AA9BECu, func_08AA9BEC, Word, (Game &game, Ptr<Object_08AA9BEC> 
     if (end != found) {
         return found->f14;
     }
-    const Ptr<Object_08B5F174> node = func_08C31F14(game, map, key);
+    const Ptr<Object_08B5F174> node = get_lower_bound(game, map, key);
     const u32 copy = frame.at(0xCu);
     if (end != node) {
         const Ptr<Object_08838DA8_1> key_data = *key;
@@ -264,7 +264,7 @@ GT_FUNCTION(0x08AA9BECu, func_08AA9BEC, Word, (Game &game, Ptr<Object_08AA9BEC> 
     }
     String_copy(game, copy, key);
     put(game, frame.at(0x10u), 0u);
-    const Ptr<Object_08B5F174> inserted = func_08C33C44(game, map, node, copy);
+    const Ptr<Object_08B5F174> inserted = insert_at_hint(game, map, node, copy);
     release_string_103(game.rt, game.ctx, word(game, copy), frame.at(0u));
     inserted->f10.f4 = stamp;
     return stamp;

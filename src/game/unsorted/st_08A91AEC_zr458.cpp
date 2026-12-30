@@ -32,11 +32,11 @@ GT_FUNCTION(0x08AAE4E4u, func_08AAE4E4, Void, (Game &game, u32 value, Ptr<Object
     GT_LOCAL(u32, third_slot, 4u);
     GT_LOCAL(u32, value_slot, 0u);
 
-    func_08AAE358(game, &first_slot, value);
+    set_from_source_object(game, &first_slot, value);
     const u32 first = first_slot;  // read before the release (its delay slot)
     gt_core_holder_destroy(game, &first_slot);
     if (first != 0u) {
-        func_08AAE358(game, &second_slot, value);
+        set_from_source_object(game, &second_slot, value);
         const u32 second = second_slot;
         if (second == 0u) gt_core_null_object_check(game);
         func_08AAE4E4(game, second, list);
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08AAE4E4u, func_08AAE4E4, Void, (Game &game, u32 value, Ptr<Object
     const Ptr<u32> finish = list->f4;
     const u32 end = list->f8;
     if (finish == end) {
-        func_08C3548C(game, list, finish, address_of(third_slot));
+        insert_one_element_2(game, list, finish, address_of(third_slot));
     } else {
         Ptr<u32> next = finish;
         if (finish != 0u) {

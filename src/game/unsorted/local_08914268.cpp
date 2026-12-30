@@ -68,7 +68,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
 
     if (u8_at(game, self + 0x28u) == 0u) {
         if (s8_at(game, self + 0x2Du) >= 3) return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self));
-        func_08911FAC(game, self, word(game, helper_slot), word(game, owner_slot));
+        initialize_from_source_object(game, self, word(game, helper_slot), word(game, owner_slot));
     }
     const u32 requested = u8_at(game, self + 0x2Au);
     const Ptr<Object_08911044> wave_a = address_of(self->f168);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
     call_virtual(game, object, 0x18u, {object, anchor});
     object = word(game, owner_slot);
     if (call_virtual(game, object, 0x38u, {object}).v0 != 0u) {
-        func_08911594(game, &local_0, self);
+        average_sample_history(game, &local_0, self);
     } else {
         local_0.f0 = anchor->x;
         local_0.f4 = bits_of(anchor->y);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
         slope = div_s(drop, divisor);
         sign = slope < 0.0f ? -1.0f : 1.0f;
     }
-    const float shaped = psp_mul(sign, func_08B84A2C(game, std::fabs(slope), 0.5f));
+    const float shaped = psp_mul(sign, compute_power(game, std::fabs(slope), 0.5f));
     const float depth = self->f1A0;
     const float inside = self->f120.f8;
     self->f180.f0 = shaped;
@@ -137,10 +137,10 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
     const float rate = psp_mul(psp_mul(self->f198, float_of(0x411CE80Au)), float_of(0x44330CCDu)) / depth;
     const float travel = add_s(held, swing);
     if (rate <= 0.0f) return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, self));
-    self->f138.f0 = func_08B49D7C(game, inside / depth);
+    self->f138.f0 = sqrt_or_zero(game, inside / depth);
     float step = div_s(travel, psp_mul(rate, 1.05f));
     if (step < 0.0f) step = 0.0f;
-    self->f150.f0 = func_08B49D7C(game, step);
+    self->f150.f0 = sqrt_or_zero(game, step);
 
     // The mode the body works in: 4 for a signed byte under +0x2D of 3 or more, else the switch on +0x2F decides.
     const u32 mode_slot = frame.at(0x108u);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
         put_float(game, frame.at(0x1Cu), level_a);
         put_float(game, frame.at(0x20u), squared_a);
         put_float(game, frame.at(0x24u), magnitude_a);
-        const float amount_a = psp_mul(clamp_0_05_4(func_08B4A7EC(game, frame.at(0x18u), &g_08CF1B90)), scaled_a);
+        const float amount_a = psp_mul(clamp_0_05_4(dot_vector4(game, frame.at(0x18u), &g_08CF1B90)), scaled_a);
         const float near_a = self->f120.f8;
         u32 child = self->f0.f28.fAC;
         if (child != 0u) {
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
         put_float(game, frame.at(0x1Cu), level_d);
         put_float(game, frame.at(0x20u), squared_b);
         put_float(game, frame.at(0x24u), magnitude_b);
-        const float amount_b = psp_mul(clamp_0_05_4(func_08B4A7EC(game, frame.at(0x18u), &g_08CF1B58)), scaled_b);
+        const float amount_b = psp_mul(clamp_0_05_4(dot_vector4(game, frame.at(0x18u), &g_08CF1B58)), scaled_b);
         const float near_b = self->f120.f8;
         child = word(game, self + 0xDCu);
         if (child != 0u) {
@@ -225,11 +225,11 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
         }
     }
 
-    func_08911044(game, address_of(self->f120));
-    func_08911044(game, address_of(self->f138));
-    func_08911044(game, address_of(self->f150));
-    func_08911044(game, address_of(self->f168));
-    func_08911044(game, address_of(self->f180));
+    update_smoothed_value(game, address_of(self->f120));
+    update_smoothed_value(game, address_of(self->f138));
+    update_smoothed_value(game, address_of(self->f150));
+    update_smoothed_value(game, address_of(self->f168));
+    update_smoothed_value(game, address_of(self->f180));
 
     // One of two bodies, and the tails below; the byte at +0x2D is re-read because a virtual may have written it.
     if (s8_at(game, self + 0x2Du) < 2) {
@@ -323,8 +323,8 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
             tail->y = float_at(game, frame.at(0x40u));
             tail->z = float_at(game, frame.at(0x44u));
             const float reach = psp_mul(psp_mul(__builtin_sqrtf(total), float_at(game, self + 0x118u)), row->f4);
-            func_08911F48(game, word(game, helper_slot), self + 0x104u, text_08CA1A04);
-            const float sized = func_08B1ECFC(game, 0.5f) + 0.6f;
+            fill_pointer_and_call_slot_two(game, word(game, helper_slot), self + 0x104u, text_08CA1A04);
+            const float sized = get_random_scaled_float(game, 0.5f) + 0.6f;
             if (0.0f < reach) {
                 const u32 target = word(game, self + 0x104u);
                 if (target != 0u) start_child(game, target, reach, sized);
@@ -337,7 +337,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
         }
         if (0.0f < float_at(game, frame.at(0x98u))) {
             const u32 message = word(game, mode_slot) != 0u ? text_08CA1A18.address : text_08CA1A10.address;
-            func_08911F48(game, word(game, helper_slot), self + 0x10Cu, message);
+            fill_pointer_and_call_slot_two(game, word(game, helper_slot), self + 0x10Cu, message);
             const u32 previous = g_08CF1BA0;
             const float amount = psp_mul(float_at(game, frame.at(0x98u)), row->f14);
             const float fade = previous == 0u ? 1.05f : 0.95f;
@@ -390,7 +390,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
                 const float across = psp_mul(low, row->f3C);
                 const u32 message = word(game, mode_slot) != 0u ? text_08CA1A2C.address : text_08CA1A20.address;
                 const float down = psp_mul(high, row->f40);
-                func_08911F48(game, word(game, helper_slot), address_of(block->f30), message);
+                fill_pointer_and_call_slot_two(game, word(game, helper_slot), address_of(block->f30), message);
                 const float amount = across < down ? down : across;
                 if (0.0f < amount) {
                     const u32 target = block->f30.f0;
@@ -432,7 +432,7 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
                     const Ptr<Object_089109A0> item = address_of(entry->f20[bit]);
                     const float weight = float_at(game, frame.at(0x60u) + 4u * item->f48);
                     const u32 rest = ((1u << (7u - bit)) ^ mask) & 0xFFu;
-                    const float influence = func_089109A0(game, item, weight);
+                    const float influence = evaluate_curve(game, item, weight);
                     switch (item->f49) {
                     case 1:
                         total = total + influence;
@@ -461,16 +461,16 @@ GT_FUNCTION(0x08914268u, func_08914268, Word, (Game &game, Ptr<Object_08911594_1
                     if (s8_at(game, entry + word(game, frame.at(0xF4u))) == 0) {
                         child = refer->f8.f0;
                     } else if ((entry->fF & 1u) != 0u) {
-                        const Ptr<Object_08914268_made> made = func_08ABB924(game, entry);
+                        const Ptr<Object_08914268_made> made = find_first_listener_answer_2(game, entry);
                         if (made != 0u) {
-                            func_08911D88(game, word(game, helper_slot), address_of(refer->f8));
+                            fill_empty_shared_pointer(game, word(game, helper_slot), address_of(refer->f8));
                             child = refer->f8.f0;
                             if (child != 0u) call_virtual(game, child, 0xCu, {child, 0u, 0u, made->f4});
                         } else {
                             child = refer->f8.f0;
                         }
                     } else {
-                        func_08911F48(game, word(game, helper_slot), address_of(refer->f8), entry);
+                        fill_pointer_and_call_slot_two(game, word(game, helper_slot), address_of(refer->f8), entry);
                         child = refer->f8.f0;
                     }
                 }

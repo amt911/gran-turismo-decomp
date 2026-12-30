@@ -39,7 +39,7 @@ void member_call_then_release(Game &game, u32 self, u32 holder, u32 value) {
                                 ? word(game, word(game, first + next_shifted) + word(game, self + 0x24u))
                                 : word(game, self + 0x24u);
     const u32 temporary = frame.at(4u);
-    func_08BE9070(game, temporary, value);
+    get_string_value(game, temporary, value);
     call_address(game, next_target, {first + next_shifted, temporary});
     const u32 data = word(game, temporary);
     const u32 block = data - 0xCu;
@@ -55,23 +55,23 @@ void member_call_then_release(Game &game, u32 self, u32 holder, u32 value) {
 
 } // namespace
 
-GT_FUNCTION(0x08C038E4u, func_08C038E4, Void, (Game &game, Ptr<Object_08C038E4> self, u32 holder, u32 value)) {
+GT_FUNCTION(0x08C038E4u, Class_08CCF3F8_call_member_then_release, Void, (Game &game, Ptr<Object_08C038E4> self, u32 holder, u32 value)) {
     member_call_then_release(game, self, holder, value);
 }
 
-GT_FUNCTION(0x08C06220u, func_08C06220, Void, (Game &game, Ptr<Object_08C038E4> self, u32 holder, u32 value)) {
+GT_FUNCTION(0x08C06220u, Class_08CCF460_call_member_then_release, Void, (Game &game, Ptr<Object_08C038E4> self, u32 holder, u32 value)) {
     member_call_then_release(game, self, holder, value);
 }
 
-GT_FUNCTION(0x08C07C6Cu, func_08C07C6C, Void, (Game &game, Ptr<Object_08C038E4> self, u32 holder, u32 value)) {
+GT_FUNCTION(0x08C07C6Cu, Class_08CCF658_call_member_then_release, Void, (Game &game, Ptr<Object_08C038E4> self, u32 holder, u32 value)) {
     member_call_then_release(game, self, holder, value);
 }
 
-GT_FUNCTION(0x08C09090u, func_08C09090, Void, (Game &game, Ptr<Object_08C038E4> self, u32 holder, u32 value)) {
+GT_FUNCTION(0x08C09090u, Class_08CCF820_call_member_then_release, Void, (Game &game, Ptr<Object_08C038E4> self, u32 holder, u32 value)) {
     member_call_then_release(game, self, holder, value);
 }
 
-GT_FUNCTION(0x08C37434u, func_08C37434, Void, (Game &game, Ptr<Object_08C038E4> self, u32 holder, u32 value)) {
+GT_FUNCTION(0x08C37434u, Class_08CD5648_call_member_then_release, Void, (Game &game, Ptr<Object_08C038E4> self, u32 holder, u32 value)) {
     member_call_then_release(game, self, holder, value);
 }
 

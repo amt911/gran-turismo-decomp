@@ -50,7 +50,7 @@ GT_FUNCTION(0x08842018u, mReplayInfo_total_frame_num, Word, (Game &game, u32 tar
 // (self, -, source): when word(source) is zero, resets the slot self+0x14 with 0 unless source is that slot. Otherwise,
 // if the child at self+0x14 exists and its virtual +0x28 is non-zero, tail-calls the child's virtual +0x64(child, source);
 // else resets the slot with word(source) unless source is that slot.
-GT_FUNCTION(0x08A74758u, func_08A74758, Word, (Game &game, Ptr<Object_08A74418> self, u32, Ptr<Object_08A74758_2> source)) {
+GT_FUNCTION(0x08A74758u, Class_08CD3A18_assign_value, Word, (Game &game, Ptr<Object_08A74418> self, u32, Ptr<Object_08A74758_2> source)) {
     GT_FRAME(0x10u);
     const Ptr<u32> slot = address_of(self->f14);
     const u32 value = source->f0;

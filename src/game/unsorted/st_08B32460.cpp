@@ -34,7 +34,7 @@ using namespace st_08B32460;
 // Resets the subsystem at self: clears self+4, ends the session at 0x08CE0C84 when it is active, queries
 // platform::net_adhocctl_get_state(&flag) and ends the stream when the status and the flag are both non-zero, then tears down
 // self+0x18 with 0x08B323E4 and calls platform::net_adhoc_term.
-GT_FUNCTION(0x08B32460u, func_08B32460, Void, (Game &game, Ptr<Object_08B31950> self)) {
+GT_FUNCTION(0x08B32460u, terminate_adhoc, Void, (Game &game, Ptr<Object_08B31950> self)) {
     GT_FRAME(0x20u);
     self->f4 = 0u;
     const u32 handle = g_08CE0C84;
@@ -42,18 +42,18 @@ GT_FUNCTION(0x08B32460u, func_08B32460, Void, (Game &game, Ptr<Object_08B31950> 
     const s32 status = platform::net_adhocctl_get_state(game, frame.at(0u));
     const u32 flag = word(game, frame.at(0u));
     if (status >= 0 && flag != 0u) platform::net_adhocctl_disconnect(game);
-    func_08B323E4(game, address_of(self->f18));
+    terminate_adhocctl(game, address_of(self->f18));
     platform::net_adhoc_term(game);
 }
 
 // Constructor for the object at self: installs the vtable 0x08CDA730, clears self+4 and self+8, allocates
 // 0x2C00 bytes with 0x08B318E4 into self+0x18, and clears the nine bytes at self+0xC..self+0x14.
-GT_FUNCTION(0x08B328E8u, func_08B328E8, Word, (Game &game, Ptr<Object_08B31950> self)) {
+GT_FUNCTION(0x08B328E8u, Class_08CDA730_construct_2, Word, (Game &game, Ptr<Object_08B31950> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CDA730;
     self->f4 = 0u;
     self->f8 = 0u;
-    const u32 answer = func_08B318E4(game, 0x2C00u);
+    const u32 answer = allocate_memory_block_2(game, 0x2C00u);
     self->f18.f0 = answer;
     for (u32 offset = 0u; offset < 9u; ++offset) put8(game, self + 0xCu + offset, 0u);
     return answer;
@@ -61,9 +61,9 @@ GT_FUNCTION(0x08B328E8u, func_08B328E8, Word, (Game &game, Ptr<Object_08B31950> 
 
 // Constructs the object at self by calling 0x08B22C74(self, second, 0x08C93B34), then installs the vtable
 // 0x08CDA820 at self+0 (v0 = that vtable).
-GT_FUNCTION(0x08B32AD0u, func_08B32AD0, Word, (Game &game, Ptr<Object_08B32A98> self, u32 second)) {
+GT_FUNCTION(0x08B32AD0u, Class_08CDA820_construct_2, Word, (Game &game, Ptr<Object_08B32A98> self, u32 second)) {
     GT_FRAME(0x10u);
-    func_08B22C74(game, pointer_cast<Object_08B22C04>(self), second, text_08C93B34);
+    Class_08CD95C0_construct_3(game, pointer_cast<Object_08B22C04>(self), second, text_08C93B34);
     self->f0 = methods_08CDA820;
     return methods_08CDA820;
 }
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B331E4u, func_08B331E4, Void, (Game &game, Ptr<Object_08B331E4> 
 
 // If the counter at 0x08D69274 is positive, writes it into a stack slot, runs platform::devctl(0x08CB54FC,
 // 0x02415822, &slot, 4, 0, 0), releases the counter through platform::delete_callback and clears it.
-GT_FUNCTION(0x08B340D0u, func_08B340D0, Void, (Game &game)) {
+GT_FUNCTION(0x08B340D0u, unregister_memory_stick_callback, Void, (Game &game)) {
     constexpr u32 kCounter = &g_08D69274;
     GT_FRAME(0x20u);
     const s32 count = static_cast<s32>(word(game, kCounter));
@@ -97,8 +97,8 @@ GT_FUNCTION(0x08B340D0u, func_08B340D0, Void, (Game &game)) {
 GT_FUNCTION(0x08B38D70u, Class_08CDA928_destroy, Word, (Game &game, Ptr<Object_08B38C00> self)) {
     GT_FRAME(0x10u);
     self->f0 = pointer_cast<Object_08B38C00_0>(methods_08CDA928);
-    func_08C50CCC(game, address_of(self->f1C));
-    func_08C50CCC(game, address_of(self->f14));
+    Class_08CDA908_destroy(game, address_of(self->f1C));
+    Class_08CDA908_destroy(game, address_of(self->f14));
     const Ptr<Object_08C4F1B4> counted = self->f10;
     self->fC = methods_08CDA8F8;
     if (counted != 0u) {

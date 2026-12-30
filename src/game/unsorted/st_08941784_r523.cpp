@@ -40,7 +40,7 @@ using namespace st_08941784_r523;
 
 // min(1, throttle(+0x534) / (s / (c + (s + c)))) of the car's constants block (argument 0 is the car), where
 // s = (+0x57C + +0x580) * (s16 at +0x58E) * 0x38DBC304 and c is the float at 0x08CF2EA4.
-GT_FUNCTION(0x08947AD8u, func_08947AD8, Float, (Game &game, Ptr<Car> car)) {
+GT_FUNCTION(0x08947AD8u, compute_clamped_throttle_ratio, Float, (Game &game, Ptr<Car> car)) {
     const Ptr<CarState> constants = car->state;
     const float revs = static_cast<float>(constants->f58E);
     const float sum = constants->f57C + constants->f580;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08947AD8u, func_08947AD8, Float, (Game &game, Ptr<Car> car)) {
 
 // A ratio in [0, 1] for the record at object+8, from its loads (+0x57C, +0x580, +0x6AC), its signed value at +0x6C4, the table
 // entry of object+0xC picked by the flag byte +0x5F8, and the float argument. 1.0 when the loads do not add up to more than zero.
-GT_FUNCTION(0x0894F514u, func_0894F514, Float, (Game &game, Ptr<Car> object, float speed_margin)) {
+GT_FUNCTION(0x0894F514u, compute_load_ratio, Float, (Game &game, Ptr<Car> object, float speed_margin)) {
     const Ptr<CarState> record = object->state;
     const Ptr<CarRecord> table = object->record;
     const u32 side = record->f5F8;

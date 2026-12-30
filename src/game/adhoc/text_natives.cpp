@@ -105,7 +105,7 @@ GT_FUNCTION(0x0883BBD8u, MSpecDB_getCarLabel, Void, (Game &game, u32 result, u32
     const Ptr<u32> object = argv->f0;
     if (object == 0u) call_address(game, kNullObjectCheck, {});
     const GuestResult code = to_ulong(game, object);
-    func_0892FFE0(game, code.v0, code.v1, &buffer, kLabelBytes);
+    copy_string_by_ids(game, code.v0, code.v1, &buffer, kLabelBytes);
     return_c_string(game, result, address_of(buffer), frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
@@ -125,7 +125,7 @@ GT_FUNCTION(0x0883E534u, MSpecDB_getCourseLabel, Void, (Game &game, u32 result, 
     const Ptr<u32> target = argv->f0;
     if (target == 0u) call_address(game, kNullObjectCheck, {});
     const GuestResult code = to_ulong(game, target);
-    func_0892FFE0(game, code.v0, code.v1, &buffer, kLabelBytes);
+    copy_string_by_ids(game, code.v0, code.v1, &buffer, kLabelBytes);
     return_c_string(game, result, address_of(buffer), frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
@@ -135,11 +135,11 @@ GT_FUNCTION(0x0883C1C8u, MSpecDB_getCarShortName, Void, (Game &game, u32 result,
     GT_FRAME(0x130u);
     GT_LOCAL(u8, buffer, 0xCu);
     fill_label(game, address_of(buffer), kNoSuchCar, 12u);
-    func_0883B848(game, pointer_cast<Object_0883B848>(argv));
+    get_code_from_value(game, pointer_cast<Object_0883B848>(argv));
     const Ptr<u32> object = argv->f0;
     if (object == 0u) call_address(game, kNullObjectCheck, {});
     const GuestResult code = to_ulong(game, object);
-    func_08930A9C(game, code.v0, code.v1, &buffer, kLabelBytes);
+    copy_car_short_name(game, code.v0, code.v1, &buffer, kLabelBytes);
     return_c_string(game, result, address_of(buffer), frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
@@ -155,7 +155,7 @@ GT_FUNCTION(0x088557B4u, MCarParameter_getCarLabel, Void, (Game &game, u32 resul
     GT_LOCAL(u8, buffer, 0x10u);
     fill_label(game, address_of(buffer), kNoSuchCarParameter, 12u);
     const u64 code = CarParameter_car_code(game, core);
-    func_0892FFE0(game, static_cast<u32>(code), static_cast<u32>(code >> 32), &buffer, kLabelBytes);
+    copy_string_by_ids(game, static_cast<u32>(code), static_cast<u32>(code >> 32), &buffer, kLabelBytes);
     return_c_string(game, result, address_of(buffer), frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
@@ -163,7 +163,7 @@ GT_FUNCTION(0x088557B4u, MCarParameter_getCarLabel, Void, (Game &game, u32 resul
 GT_FUNCTION(0x0883DE98u, MSpecDB_getTunerCode, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
     if (signed_of(argc) <= 0) return;
     GT_FRAME(0x130u);
-    const u32 name = func_0883B7F8(game, argc, argv);
+    const u32 name = get_tuner_for_slot(game, argc, argv);
     gt_libc_snprintf(game, frame.at(0xCu), kLabelBytes, kTunerFormat, name);
     return_c_string(game, result, frame.at(0xCu), frame.at(4u), frame.at(8u), frame.at(1u));
 }
@@ -172,7 +172,7 @@ GT_FUNCTION(0x0883DE98u, MSpecDB_getTunerCode, Void, (Game &game, u32 result, u3
 GT_FUNCTION(0x0883DF78u, MSpecDB_getTunerLabel, Void, (Game &game, u32 result, u32 argc, u32 argv)) {
     if (signed_of(argc) <= 0) return;
     GT_FRAME(0x130u);
-    const u32 name = func_0883B7F8(game, argc, argv);
+    const u32 name = get_tuner_for_slot(game, argc, argv);
     gt_libc_snprintf(game, frame.at(0xCu), kLabelBytes, kTunerLabelFormat, name);
     return_c_string(game, result, frame.at(0xCu), frame.at(4u), frame.at(8u), frame.at(1u));
 }
@@ -180,7 +180,7 @@ GT_FUNCTION(0x0883DF78u, MSpecDB_getTunerLabel, Void, (Game &game, u32 result, u
 // MLocale.getLanguage() -> the current language's name.
 GT_FUNCTION(0x08A3D61Cu, MLocale_getLanguage, Void, (Game &game, u32 result)) {
     GT_FRAME(0x20u);
-    const u32 name = func_08B49634(game, word(game, kCurrentLanguage));
+    const u32 name = get_language_code(game, word(game, kCurrentLanguage));
     return_c_string(game, result, name, frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
@@ -200,14 +200,14 @@ GT_FUNCTION(0x08A2B928u, MSystemUtility_getNickname, Void, (Game &game, u32 resu
 // MProductInformation.GetVersionBranch().
 GT_FUNCTION(0x08A2868Cu, MProductInformation_GetVersionBranch, Void, (Game &game, u32 result)) {
     GT_FRAME(0x20u);
-    const u32 name = func_08ABD9B8(game);
+    const u32 name = get_version_branch(game);
     return_c_string(game, result, name, frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
 // MProductInformation.GetGameProductNumberShort().
 GT_FUNCTION(0x08A28E18u, MProductInformation_GetGameProductNumberShort, Void, (Game &game, u32 result)) {
     GT_FRAME(0x20u);
-    const u32 name = func_08ABDC6C(game);
+    const u32 name = get_product_number_short(game);
     return_c_string(game, result, name, frame.at(4u), frame.at(8u), frame.at(1u));
 }
 
@@ -235,7 +235,7 @@ GT_FUNCTION(0x08A26C38u, MMisc_GetMoneyString, Void, (Game &game, u32 result, u3
     if (amount == 0u) call_address(game, kNullObjectCheck, {});
     high_word_before(game, *amount);
     const GuestResult value = call_virtual(game, amount, kToLongSlot, {amount});
-    func_08ABE53C(game, value.v0, value.v1, &local_C, 0x40u);
+    format_money_string(game, value.v0, value.v1, &local_C, 0x40u);
     return_c_string(game, result, address_of(local_C), frame.at(4u), frame.at(8u), frame.at(1u));
 }
 

@@ -32,7 +32,7 @@ void make_holder_spilled(Game &game, u32 self, u32 text, u32 pair_value, u32 thi
     put(game, frame.at(0x10u), self);
     Symbol_from_text(game, temp, text);
     const u32 object = allocate_memory(game, 0x2Cu, 4u);
-    func_08A98220(game, object, temp);
+    Class_08CD4730_construct(game, object, temp);
     put(game, object, vtable);
     put(game, object + 0x14u, first);
     put(game, object + 0x18u, second);
@@ -43,7 +43,7 @@ void make_holder_spilled(Game &game, u32 self, u32 text, u32 pair_value, u32 thi
     Symbol_release(game, temp);
     local_0 = object;
     func_08A5D414(game, &slot.f0, address_of(local_0));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), &slot);
+    call_method_with_resolved_value(game, word(game, frame.at(0x10u)), &slot);
     gt_core_holder_destroy(game, &slot.f0);
 }
 

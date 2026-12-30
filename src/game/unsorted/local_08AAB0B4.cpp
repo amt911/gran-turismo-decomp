@@ -32,8 +32,8 @@ void release_string(Game &game, u32 slot) {
 
 // Reads a versioned record from the stream at self + 4 into self's map or string vector.
 // Handles versions below 13 (map entries), 13 (drops one number), and 14+ (string vector).
-// self is the record object; out is passed to func_08AA9B68 before func_08AA97D4(self).
-GT_FUNCTION(0x08AAB0B4u, func_08AAB0B4, Void, (Game &game, Ptr<Object_08AA8F38> self, u32 out)) {
+// self is the record object; out is passed to invoke_handler_by_name before clear_all_containers(self).
+GT_FUNCTION(0x08AAB0B4u, deserialize_from_stream, Void, (Game &game, Ptr<Object_08AA8F38> self, u32 out)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08AAB0B4u, func_08AAB0B4, Void, (Game &game, Ptr<Object_08AA8F38> 
         if (object == 0u) gt_core_null_object_check(game);
         return object;
     };
-    const auto number = [&] { return func_08A71C1C(game, stream()); };
+    const auto number = [&] { return read_variable_length_number(game, stream()); };
     const auto virtual_call = [&](u32 object, u32 slot, std::initializer_list<u32> args) {
         return call_virtual(game, object, slot, args).v0;
     };
@@ -53,10 +53,10 @@ GT_FUNCTION(0x08AAB0B4u, func_08AAB0B4, Void, (Game &game, Ptr<Object_08AA8F38> 
     if (version < 0xDu) {
         u32 count;
         if (version < 0xCu) {
-            func_08AA9D84(game, self);
+            register_named_entries(game, self);
             count = word(game, self + 0x44u);
         } else {
-            func_08AAA2C0(game, self);
+            register_all_named_entries(game, self);
             count = number();
         }
         const Ptr<Object_0896BF44> map = address_of(self->f8);
@@ -65,9 +65,9 @@ GT_FUNCTION(0x08AAB0B4u, func_08AAB0B4, Void, (Game &game, Ptr<Object_08AA8F38> 
         if (count != 0u) put(game, frame.at(0x28u), end);
         for (u32 i = 0; i < count; ++i) {
             const Ptr<Object_08A71B00> source = stream();
-            func_08C33360(game, &key[0], source);
+            construct_from_stream(game, &key[0], source);
             const u32 value = number();
-            const Ptr<Object_08B5F174> found = func_08C316C8(game, map, pointer_cast<Object_08C316C8_1>(&key[0]));
+            const Ptr<Object_08B5F174> found = find_by_string_key_3(game, map, pointer_cast<Object_08C316C8_1>(&key[0]));
             if (found == word(game, frame.at(0x28u))) {
                 const Ptr<Object_08C312D4> node = static_cast<u32>(operator_new(game, 0xCu));
                 put(game, frame.at(0x20u), node);
@@ -100,11 +100,11 @@ GT_FUNCTION(0x08AAB0B4u, func_08AAB0B4, Void, (Game &game, Ptr<Object_08AA8F38> 
             release_string(game, address_of(key[0]));
         }
     } else if (version < 0xEu) {
-        func_08AAA2C0(game, self);
+        register_all_named_entries(game, self);
         number();
     } else {
-        func_08AAA2C0(game, self);
-        const u32 target = func_08C31354(game, stream());
+        register_all_named_entries(game, self);
+        const u32 target = get_filled_word(game, stream());
         u32 object = stream();
         const u32 saved = virtual_call(object, 0x118u, {object});
         object = stream();
@@ -115,22 +115,22 @@ GT_FUNCTION(0x08AAB0B4u, func_08AAB0B4, Void, (Game &game, Ptr<Object_08AA8F38> 
         const u32 size = (vector->f4 - begin) >> 2u;
         local_4 = &g_08D74FDC;
         if (count < size)
-            func_08C311E0(game, vector, begin + count * 4u, self->f38.f4);
+            erase_string_range(game, vector, begin + count * 4u, self->f38.f4);
         else
-            func_08C30F28(game, vector, self->f38.f4, count - size, &local_4);
+            fill_insert_strings(game, vector, self->f38.f4, count - size, &local_4);
         release_string(game, address_of(local_4));
         for (u32 i = 0; i < count; ++i) {
             const u32 slot = self->f38.f0 + i * 4u;
             const Ptr<Object_08A71B00> source = stream();
-            func_08C33360(game, &local_8, source);
+            construct_from_stream(game, &local_8, source);
             String_assign(game, slot, &local_8);
             release_string(game, address_of(local_8));
         }
         object = stream();
         virtual_call(object, 0x114u, {object, saved});
     }
-    func_08AA9B68(game, self, local_24);
-    func_08AA97D4(game, self);
+    invoke_handler_by_name(game, self, local_24);
+    clear_all_containers(game, self);
 }
 
 } // namespace gt::game

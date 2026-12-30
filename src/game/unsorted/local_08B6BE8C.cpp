@@ -32,7 +32,7 @@ inline float mul_second_nan(float first, float second) {
 } // namespace
 
 // Computes an exponential-like function of x, selecting scaling and polynomial branches by magnitude and sign.
-GT_FUNCTION(0x08B6BE8Cu, func_08B6BE8C, Float, (Game &game, float x)) {
+GT_FUNCTION(0x08B6BE8Cu, compute_hyperbolic_sine, Float, (Game &game, float x)) {
     GT_FRAME(0x20u);
     const u32 magnitude = bits_of(x) & 0x7FFFFFFFu;
     float result = 0.0f;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B6BE8Cu, func_08B6BE8C, Float, (Game &game, float x)) {
     }
     if (rational) {
         const float reduced = func_08B663A4(game, x);
-        const float t = func_08B6E920(game, reduced);
+        const float t = compute_exp_minus_one(game, reduced);
         if (magnitude > 0x3F7FFFFFu) {
             const float c = g_08CB64BC;
             float q = t + c;

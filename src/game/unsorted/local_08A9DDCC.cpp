@@ -38,7 +38,7 @@ void release_block_08A9DDCC(Game &game, u32 slot, u32 sink) {
 GT_FUNCTION(0x08A9DDCCu, Class_08CD48C0_destroy_and_free, Void, (Game &game, Ptr<Object_08A9CEFC> self)) {
     GT_FRAME(0x20u);
     self->f0 = methods_08CD48C0;
-    func_08A9DCB0(game, 1u);
+    get_or_forget_instance(game, 1u);
     gt_core_holder_destroy(game, self + 0x78u);
     gt_core_holder_destroy(game, self + 0x74u);
     LightMutex_delete_mutex(game, self + 0x4Cu);
@@ -48,9 +48,9 @@ GT_FUNCTION(0x08A9DDCCu, Class_08CD48C0_destroy_and_free, Void, (Game &game, Ptr
     gt_core_holder_destroy(game, self + 0x3Cu);
     gt_core_holder_destroy(game, self + 0x38u);
     gt_core_holder_destroy(game, address_of(self->f34));
-    func_08C2F9F0(game, self + 0x2Cu);
-    func_08C2F9A4(game, address_of(self->f24));
-    func_08C301B0(game, address_of(self->fC), self->fC.f8);
+    destroy_list_nodes(game, self + 0x2Cu);
+    free_list_nodes_3(game, address_of(self->f24));
+    destroy_string_subtree(game, address_of(self->fC), self->fC.f8);
     func_08A5BB5C(game, address_of(self->f0));
     free_memory(game, self);
 }

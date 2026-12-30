@@ -44,10 +44,10 @@ using namespace st_08A89448;
 // 0x08B6461C(0x1000) allocates the buffer and +0x144 is set to 1.
 GT_FUNCTION(0x08A89448u, hFileStream_construct, Void, (Game &game, Ptr<Object_08A88C48> self, Ptr<u8> buffer)) {
     GT_FRAME(0x10u);
-    func_08A719F0(game, pointer_cast<Object_08A719F0>(self));
+    hStream_construct(game, pointer_cast<Object_08A719F0>(self));
     self->f0 = pointer_cast<Object_08A88C48_table>(methods_08CCF110);
     self->f1C = &g_08D74FDC;
-    func_08B0CC04(game, address_of(self->f20));
+    Class_08CD7B80_construct(game, address_of(self->f20));
     self->f20.f20.fF8.f0 = buffer;
     self->f20.f20.fF8.f4 = 0u;
     put(game, self + 0x140u, 0u);

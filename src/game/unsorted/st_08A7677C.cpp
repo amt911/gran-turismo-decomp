@@ -43,7 +43,7 @@ GT_FUNCTION(0x08A80D88u, hMethodObject_register_members, Word, (Game &game, Ptr<
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
-    func_08B878E8(game, object, text_08CB1584, 0x08A80BECu, 0x08A80BECu);
+    register_attribute(game, object, text_08CB1584, 0x08A80BECu, 0x08A80BECu);
     const u32 pair_hi = g_08C8F1BC;
     const u32 pair_lo = method_08C8F1B8[0u];
     local_10.f0 = pair_lo;

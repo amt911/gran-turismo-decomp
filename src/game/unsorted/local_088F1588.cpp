@@ -27,15 +27,15 @@ inline float first_nan_add(float a, float b) { return std::isnan(a) ? a + a : a 
 
 // Camera-style follower: looks `key` up in *(holder) and updates the `result` block (state byte, heading pair, direction, counters)
 // from the found object and from the watcher at holder + 4. With no object it hands `result` to 0x088F0FBC.
-GT_FUNCTION(0x088F1588u, func_088F1588, Void, (Game &game, Ptr<Object_088F1588> result, Ptr<Object_088F024C_1> holder, u32 key)) {
+GT_FUNCTION(0x088F1588u, update_follow_state, Void, (Game &game, Ptr<Object_088F1588> result, Ptr<Object_088F024C_1> holder, u32 key)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_088A444C, local_0, 0u);
-    const Ptr<Object_088A444C_1> object = func_088DCD90(game, holder->f0, key);
+    const Ptr<Object_088A444C_1> object = get_entry_vehicle_2(game, holder->f0, key);
     if (object == 0u) {
         func_088F0FBC(game, address_of(result->f0));
         return;
     }
-    const Ptr<float> value = func_088DF13C(game, holder->f0, key);
+    const Ptr<float> value = get_entry_data(game, holder->f0, key);
     put_float(game, result, *value);
     const s32 elements = static_cast<s32>(call_virtual(game, object, 0x8Cu, {object}).v0);
     u32 answered = 0u;
@@ -63,37 +63,37 @@ GT_FUNCTION(0x088F1588u, func_088F1588, Void, (Game &game, Ptr<Object_088F1588> 
     const float heading = *first;
     const Ptr<Object_088F1588_second> second = call_virtual(game, object, 0x3Cu, {object}).v0;
     result->f4 = second->f4;
-    const float turn = func_08B499B8(game, heading);
+    const float turn = compute_sine(game, heading);
     const float side = -turn;
     // 0x08B498AC writes the pair at +8 / +0xC, read back after the call.
-    func_08B498AC(game, result + 8u, address_of(result->fC), result->f4);
+    compute_sine_cosine(game, result + 8u, address_of(result->fC), result->f4);
     const float cosine = result->fC;
     const float sine = result->f8;
     const float scaled_cos = psp_mul(turn, cosine);
     const float scaled_sin = psp_mul(sine, side);
     result->fC = scaled_cos;
     result->f8 = scaled_sin;
-    func_088A444C(game, &local_0, object);
+    get_car_velocity(game, &local_0, object);
     const float up = -float_of(local_0.f8);
     const float x = float_of(local_0.f0);
     const float z = float_of(local_0.f4);
     const float length = first_nan_add(first_nan_add(psp_mul(x, x), nan_keeping_square(up)), psp_mul(z, z));
     result->f10 = x;
     result->f14 = up;
-    result->f18 = func_08B49D7C(game, length);
-    func_088A4630(game, object);
+    result->f18 = sqrt_or_zero(game, length);
+    do_nothing(game, object);
     const u32 watcher = holder->f4;
     const float asked = call_virtual(game, watcher, 0x14u, {watcher}).f0;
     const float position = float_at(game, result);  // read before the 0x18 query runs
     if (call_virtual(game, watcher, 0x18u, {watcher, 6u}).v0 != 0u) {
         func_088C50B8(game, pointer_cast<Object_088C50B8>(&local_0), watcher, 6u);
         const u32 start = static_cast<u32>(result->f1C);
-        const u32 slot = func_088C50D4(game, pointer_cast<Object_088C50B8>(&local_0), start, position, asked);
+        const u32 slot = find_key_index_near(game, pointer_cast<Object_088C50B8>(&local_0), start, position, asked);
         const u32 narrowed = static_cast<u32>(static_cast<s32>(static_cast<s16>(slot)));
         result->f1C = narrowed;
         u32 index = narrowed - 1u;
         if (static_cast<s32>(index) < 0) index = local_0.f0 - 1u;
-        result->f20 = func_088F1000(game, index, watcher, 6u, position);
+        result->f20 = compute_heading_angle(game, index, watcher, 6u, position);
     }
     const u32 fade = result->f36;
     if (fade != 0u) {

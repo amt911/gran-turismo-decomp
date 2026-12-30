@@ -52,11 +52,11 @@ using namespace st_08820DF8;
 
 // Debug dump of the record in a0: builds an object at sp + 0x28 and fills it according to the record's first word
 // (2, 3: a member's value; 4, 5: the +4 word; 0x20: the sub-record's name, +8/+0xC, optional data and +4).
-GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> record)) {
+GT_FUNCTION(0x08820DF8u, post_record_event, Word, (Game &game, Ptr<Object_08820DF8> record)) {
     u32 result = 0u;
     GT_FRAME(0x60u);
-    if ((result = func_08820B14(game)) == 0u) return result;
-    if ((result = func_08820AC0(game)) == 0u) return result;
+    if ((result = get_first_event_callback(game)) == 0u) return result;
+    if ((result = get_second_event_callback(game)) == 0u) return result;
     GT_LOCAL(u32, dump, 0x28u);
     ArrayObject_make(game, &dump, 8u);
 
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
             adhoc_new_integer_object(game, address_of(holder), value);
             if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
             gt_core_holder_destroy(game, &holder);
-            func_08820D1C(game, text_08C99418, address_of(dump));
+            post_event_to_callbacks(game, text_08C99418, address_of(dump));
             break;
         }
         case 3u: {
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
             mPDINetworkUserId_new_object_for(game, &holder, value);
             if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
             gt_core_holder_destroy(game, &holder);
-            func_08820D1C(game, text_08C9942C, address_of(dump));
+            post_event_to_callbacks(game, text_08C9942C, address_of(dump));
             break;
         }
         case 4u: {
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
             gt_core_holder_destroy(game, &holder);
             const u32 characters = text;
             release_string_705(game.rt, game.ctx, characters, frame.at(0x01u));
-            func_08820D1C(game, text_08C99558, address_of(dump));
+            post_event_to_callbacks(game, text_08C99558, address_of(dump));
             break;
         }
         case 5u: {
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
             gt_core_holder_destroy(game, &holder);
             const u32 characters = text;
             release_string_705(game.rt, game.ctx, characters, frame.at(0x00u));
-            func_08820D1C(game, text_08C99564, address_of(dump));
+            post_event_to_callbacks(game, text_08C99564, address_of(dump));
             break;
         }
         case 0x20u: {
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
             default: break;
             }
             if (literal == 0u) break;
-            func_08B8A4C0(game, &name, literal, length);
+            assign_chars(game, &name, literal, length);
 
             Ptr<Object_08820DF8_object_v5> object = dump;
             const u32 low = sub->f0[0u].f8;
@@ -153,10 +153,10 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
 
             const s32 size = signed_of(sub->f10);
             if (size > 0) {
-                const Ptr<Object_0880D054_2> data = func_08B2B5E0(game, static_cast<u32>(size));
+                const Ptr<Object_0880D054_2> data = allocate_with_retry(game, static_cast<u32>(size));
                 gt_libc_memcpy(game, data, sub->f14, sub->f10);
                 GT_LOCAL(u32, data_holder, 0x30u);
-                func_08A44D9C(game, &data_holder, data, sub->f10, 1u);
+                create_blob_holder_2(game, &data_holder, data, sub->f10, 1u);
                 object = dump;
                 target = object->f14 + 4u;
                 if (target != address_of(data_holder)) gt_core_holder_reset(game, target, data_holder);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
             adhoc_new_integer_object(game, address_of(holder), value);
             if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
             gt_core_holder_destroy(game, &holder);
-            func_08820D1C(game, name, address_of(dump));
+            post_event_to_callbacks(game, name, address_of(dump));
             release_string_705(game.rt, game.ctx, name, frame.at(0x02u));
             break;
         }
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08820DF8u, func_08820DF8, Word, (Game &game, Ptr<Object_08820DF8> 
 }
 
 // Length of the zero-terminated 16-bit string at a0.
-GT_FUNCTION(0x088212D0u, func_088212D0, Word, (Game &game, Ptr<u16> text)) {
+GT_FUNCTION(0x088212D0u, get_wide_string_length, Word, (Game &game, Ptr<u16> text)) {
     u32 length = 0u;
     while (text[length] != 0u) ++length;
     return length;
@@ -226,8 +226,8 @@ GT_FUNCTION(0x08829B34u, MOrganizer_fetchRaceDisplay, Word, (Game &game, u32, u3
 // Gets the value object for the key in a1, converts its content and passes it to 0x0885E758 with two zeros.
 GT_FUNCTION(0x08829C4Cu, MOrganizer_clearEventCallback, Void, (Game &game, u32, u32 key)) {
     GT_FRAME(0x20u);
-    func_08829598(game, 0u);
-    func_08829604(game, 0u);
+    set_first_event_callback_2(game, 0u);
+    set_second_event_callback_2(game, 0u);
     GT_LOCAL(u32, holder, 0u);
     mOrganizer_holder_from(game, &holder, key);
     const Ptr<Object_0881B068> object = holder;
@@ -265,7 +265,7 @@ GT_FUNCTION(0x0882E624u, MOrganizer_startVehiclePitWork, Void, (Game &game, u32 
     const Ptr<Object_0881B068> object = pattern;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08860AD0> converted = func_088294D0(game, object);
-    func_08860AD8(game, converted, first, values);
+    set_slot_entry_from_block(game, converted, first, values);
     gt_core_holder_destroy(game, &pattern);
 
     GT_LOCAL(u32, result, 0u);
@@ -283,7 +283,7 @@ GT_FUNCTION(0x08833B90u, MOrganizer_startReplayWithCurrentRace, Word, (Game &gam
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08862A90> converted = func_088294D0(game, object);
     gt_core_holder_destroy(game, &source);
-    const u32 flag = func_08862BF8(game, converted);
+    const u32 flag = start_matching_replay(game, converted);
     GT_LOCAL(u32, result, 0u);
     adhoc_new_bool_object(game, address_of(result), flag);
     if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
@@ -301,7 +301,7 @@ GT_FUNCTION(0x08833CACu, MOrganizer_isOnline, Word, (Game &game, u32 destination
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B068> converted = func_088294D0(game, object);
     const Ptr<Object_08865F04_2> subject = func_0885EDF8(game, converted);
-    const u32 flag = func_088DE9CC(game, subject);
+    const u32 flag = is_online_link_ready(game, subject);
     adhoc_new_bool_object(game, address_of(result), flag);
     if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
     gt_core_holder_destroy(game, &result);

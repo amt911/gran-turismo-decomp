@@ -46,31 +46,31 @@ GT_FUNCTION(0x0887C7A0u, func_0887C7A0, Void, (Game &game, Ptr<Object_0887C4B4> 
 // object = a0: when word +0x640 is set runs 0x088DBF0C, 0x088DBE80 and 0x088DBC40 on it; then one of the byte flags at
 // +0x20 / +0x22 / +0x23 (or word +0x30 == 2 with byte +0x1F) picks a handler, else loops over 0x088D636C(object+4) into
 // 0x088DD144(object, index, value, 0, 0); every path runs 0x088E06E8(object) and tail-calls 0x088DF63C(object).
-GT_FUNCTION(0x088E1310u, func_088E1310, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
+GT_FUNCTION(0x088E1310u, update_race_state, Void, (Game &game, Ptr<Object_08865F04_2> object)) {
     GT_FRAME(0x10u);
     if (object->f5E8.f28.f2C.f4 != 0u) {
-        func_088DBF0C(game, object);
-        func_088DBE80(game, object);
-        func_088DBC40(game, object);
+        update_network_finish_sequence(game, object);
+        handle_pending_session_result(game, object);
+        process_pending_entries(game, object);
     }
     const auto finish = [&]() {
         func_088E06E8(game, object);
         frame.close();
-        return func_088DF63C(game, object);
+        return update_slot_trackers(game, object);
     };
     if (u8_at(game, object + 0x20u) != 0u) {
-        func_088DD7D8(game, object);
+        set_up_all_race_entries(game, object);
         put8(game, object + 0x20u, 0u);
         finish();
         return;
     }
     if (u8_at(game, object + 0x22u) != 0u) {
-        func_088E0CB8(game, object);
+        reset_and_set_up_race(game, object);
         finish();
         return;
     }
     if (u8_at(game, object + 0x23u) != 0u || (word(game, object + 0x30u) == 2u && u8_at(game, object + 0x1Fu) != 0u)) {
-        func_088DDB6C(game, object);
+        finish_race(game, object);
         finish();
         return;
     }
@@ -78,14 +78,14 @@ GT_FUNCTION(0x088E1310u, func_088E1310, Void, (Game &game, Ptr<Object_08865F04_2
         const s32 count = static_cast<s32>(func_088D9F80(game, object));
         if (!(static_cast<s32>(index) < count)) break;
         const u32 value = func_088D636C(game, address_of(object->f4[0u]), index);
-        func_088DD144(game, object, index, value, 0u, 0u);
+        set_up_race_entry(game, object, index, value, 0u, 0u);
     }
     finish();
 }
 
 // The 64-bit entry of object `object` whose rank equals `key` and whose value equals `value`. (0, 0x1F) when key is
 // 0x1F; (-1, -1) when there is none, giving up at the first rank above key.
-GT_FUNCTION(0x0892F95Cu, func_0892F95C, DoubleWord, (Game &game, Ptr<Object_0892C4B8_1> object, u32 key, u32 value)) {
+GT_FUNCTION(0x0892F95Cu, find_entry_by_rank_and_value, DoubleWord, (Game &game, Ptr<Object_0892C4B8_1> object, u32 key, u32 value)) {
     GT_FRAME(0x30u);
     if (key == 0x1Fu) return pair(0u, 0x1Fu);
     const s32 count = static_cast<s32>(func_0892F868(game, object));

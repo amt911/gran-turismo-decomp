@@ -24,7 +24,7 @@ namespace gt::game {
 using namespace structured;
 
 // Returns the value cached at +0x48 of `self`, or else tail-calls the virtual method at slot +0x20.
-GT_FUNCTION(0x08B973E0u, func_08B973E0, Word, (Game &game, Ptr<Object_08B973D0> self)) {
+GT_FUNCTION(0x08B973E0u, Class_08CBFAF0_get_cached_or_virtual_value, Word, (Game &game, Ptr<Object_08B973D0> self)) {
     const u32 cached = self->f48;
     if (cached != 0u) return cached;
     const Ptr<Object_08B973E0_table> table = self->f0;
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08B973E0u, func_08B973E0, Word, (Game &game, Ptr<Object_08B973D0> 
 
 // Destructor of an object holding four refcounted handles (+0x28, +0x20, +0x14, +0xC): sets vtable 0x08CC2F78, releases
 // them, then tail-calls the base destructor 0x08B64654(self).
-GT_FUNCTION(0x08B989A8u, func_08B989A8, Void, (Game &game, Ptr<Object_08B97610> self)) {
+GT_FUNCTION(0x08B989A8u, Class_08CBFCA8_destroy_2, Void, (Game &game, Ptr<Object_08B97610> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08B9774C_answer>(methods_08CC2F78);
@@ -48,12 +48,12 @@ GT_FUNCTION(0x08B989A8u, func_08B989A8, Void, (Game &game, Ptr<Object_08B97610> 
 
 // Builds a 0x68-byte object from two shared handles stored at self+0 and self+4: allocates an inner 0x2C-byte object,
 // two small holders, a copied pair of handles and a callback holder; destroys the temporaries at the end.
-GT_FUNCTION(0x08B99268u, func_08B99268, Void, (Game &game, Ptr<Object_08B99268> self)) {
+GT_FUNCTION(0x08B99268u, create_object_from_member_handles, Void, (Game &game, Ptr<Object_08B99268> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_C, 0xCu);
     const Ptr<Object_08B975B8> inner = static_cast<u32>(operator_new(game, 0x2Cu));
-    func_088B11D4(game, pointer_cast<Object_088AFB34>(inner));
+    Class_08CC2F78_construct(game, pointer_cast<Object_088AFB34>(inner));
     inner->f0 = pointer_cast<Object_08B97794_answer>(methods_08CBFBC8);
     put(game, frame.at(8u), inner);
     const Ptr<Object_08B97794> first = static_cast<u32>(operator_new(game, 0x10u));
@@ -62,14 +62,14 @@ GT_FUNCTION(0x08B99268u, func_08B99268, Void, (Game &game, Ptr<Object_08B99268> 
     first->f8 = 1u;
     first->fC = inner;
     local_C = first;
-    func_08B8E380(game, address_of(local_C), inner, inner, 1u);
+    ignore_variadic_arguments(game, address_of(local_C), inner, inner, 1u);
     const u32 holder = self->f4;
     const Ptr<Object_08874C04_entry> pointer = self->f0;
     put(game, frame.at(0x14u), holder);
     put(game, frame.at(0x10u), pointer);
     retain_block(game, holder);
     const Ptr<Object_088B0418> second = static_cast<u32>(operator_new(game, 0x68u));
-    func_088B0418(game, second, frame.at(0x10u), frame.at(8u));
+    Class_08CC2FC0_construct(game, second, frame.at(0x10u), frame.at(8u));
     local_0 = second;
     const Ptr<Object_08B97770> third = static_cast<u32>(operator_new(game, 0x10u));
     third->f4 = 1u;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B99268u, func_08B99268, Void, (Game &game, Ptr<Object_08B99268> 
     third->f8 = 1u;
     put(game, frame.at(4u), third);
     func_08B97820(game, frame.at(4u), second == 0u ? 0u : second + 0x20u, second);
-    func_088B0C18(game, local_0);
+    load_next_listed_entry(game, local_0);
     release_block(game, word(game, frame.at(4u)));
     release_block(game, word(game, frame.at(0x14u)));
     release_block(game, local_C);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B99268u, func_08B99268, Void, (Game &game, Ptr<Object_08B99268> 
 
 // Destructor of an object holding four refcounted handles (+0x28, +0x20, +0x14, +0xC): sets vtable 0x08CC2F78, releases
 // them, then tail-calls the base destructor 0x08B64654(self).
-GT_FUNCTION(0x08B99618u, func_08B99618, Void, (Game &game, Ptr<Object_088759BC> self)) {
+GT_FUNCTION(0x08B99618u, Class_08CBFCE0_destroy, Void, (Game &game, Ptr<Object_088759BC> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = pointer_cast<Object_08B995D0_answer>(methods_08CC2F78);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B99618u, func_08B99618, Void, (Game &game, Ptr<Object_088759BC> 
 
 // Allocates a 0x14-byte object (0x08B62344) with vtable 0x08CC0DF8, copies words +8, +4, +0xC and the byte at +0x10 of
 // `source` into it and returns it.
-GT_FUNCTION(0x08B9EB34u, func_08B9EB34, Word, (Game &game, Ptr<Object_08B9C6A8> source)) {
+GT_FUNCTION(0x08B9EB34u, Class_08CC0DF8_clone_object, Word, (Game &game, Ptr<Object_08B9C6A8> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C6A8> object = static_cast<u32>(operator_new(game, 0x14u));
     object->f0 = methods_08CC0DF8;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B9EB34u, func_08B9EB34, Word, (Game &game, Ptr<Object_08B9C6A8> 
 
 // Allocates a 0x14-byte object (0x08B62344) with vtable 0x08CC0C28, copies words +0x10, +4, +8 and +0xC of `source`
 // into it and returns it.
-GT_FUNCTION(0x08B9EC60u, func_08B9EC60, Word, (Game &game, Ptr<Object_08B9C518> source)) {
+GT_FUNCTION(0x08B9EC60u, Class_08CC0C28_clone_object, Word, (Game &game, Ptr<Object_08B9C518> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9C518> object = static_cast<u32>(operator_new(game, 0x14u));
     object->f0 = methods_08CC0C28;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08B9EC60u, func_08B9EC60, Word, (Game &game, Ptr<Object_08B9C518> 
 
 // Allocates a 0x14-byte holder (0x08B62344) with vtable 0x08CC0DF8 for the three words and byte at +0xC of `source`,
 // swaps it into *slot and tail-calls the vtable +4 destructor of the old holder if there was one.
-GT_FUNCTION(0x08B9EFE8u, func_08B9EFE8, Word, (Game &game, u32, Ptr<Object_08B9EFE8_1> slot, Ptr<Object_08B9EFE8_2> source)) {
+GT_FUNCTION(0x08B9EFE8u, Class_08CC0DC8_set_boxed_three_words_and_byte, Word, (Game &game, u32, Ptr<Object_08B9EFE8_1> slot, Ptr<Object_08B9EFE8_2> source)) {
     Ptr<Object_08B9C6A8> result = 0u;
     Ptr<Object_08B9C6A8> old = 0u;
     {
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08B9EFE8u, func_08B9EFE8, Word, (Game &game, u32, Ptr<Object_08B9E
 
 // Allocates a 0x14-byte holder (0x08B62344) with vtable 0x08CC0C28 for the four words at `source`, swaps it into *slot
 // and tail-calls the vtable +4 destructor of the old holder if there was one.
-GT_FUNCTION(0x08B9F138u, func_08B9F138, Word, (Game &game, u32, Ptr<Object_08B9F138_1> slot, Ptr<Object_08B9F138_2> source)) {
+GT_FUNCTION(0x08B9F138u, Class_08CC0BF8_set_boxed_four_words, Word, (Game &game, u32, Ptr<Object_08B9F138_1> slot, Ptr<Object_08B9F138_2> source)) {
     Ptr<Object_08B9C518> result = 0u;
     Ptr<Object_08B9C518> old = 0u;
     {

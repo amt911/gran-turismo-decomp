@@ -93,7 +93,7 @@ GT_FUNCTION(0x089C0360u, mMovieFace_audio_level, Word, (Game &game, u32 out, u32
         const u32 getter = source->f0->f54;
         low_word_before(game, getter);  // v0 at the call, for a getter that leaves it alone
         const float value = call_pointer(game, getter, {source}).f0;
-        func_089BF568(game, target, value);
+        set_audio_level(game, target, value);
         return gt_core_holder_destroy(game, &target_holder);
     } else {
         GT_LOCAL(u32, source_holder, 0u);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x089C2BB0u, mMoveActor_destinationY, Void, (Game &game, u32 out, u3
 
 // Allocates a 0x2C-byte object, constructs it with 0x089C3684(object, a1, a2, f12, f13) and hands a pointer to it to
 // 0x08965854 together with a0.
-GT_FUNCTION(0x089C3C04u, func_089C3C04, Void, (Game &game, u32 owner, Ptr<Object_08809BB0_1> first, u32 second, float x, float y)) {
+GT_FUNCTION(0x089C3C04u, spawn_motion_event, Void, (Game &game, u32 owner, Ptr<Object_08809BB0_1> first, u32 second, float x, float y)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08965984> object = allocate_memory(game, 0x2Cu, 4u);
     mMotionEvent_construct(game, object, first, second, x, y);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x089C3C04u, func_089C3C04, Void, (Game &game, u32 owner, Ptr<Object
 
 // Loads a data block (a1) into a new buffer and gives it to the object held by a0: if the signed bytes of its magic join
 // to -0x8113B it is unpacked (size = minus the word at +4), otherwise a2 bytes are copied. Returns a0.
-GT_FUNCTION(0x089C4DE0u, func_089C4DE0, Void, (Game &game, Ptr<Object_089C4DE0> holder, Ptr<u8> data, u32 size)) {
+GT_FUNCTION(0x089C4DE0u, load_object_from_data_block, Void, (Game &game, Ptr<Object_089C4DE0> holder, Ptr<u8> data, u32 size)) {
     GT_FRAME(0x1850u);
     u32 magic = 0u;
     for (u32 i = 0u; i < 4u; ++i) magic |= static_cast<u32>(s8(data[i])) << (8u * i);
@@ -140,12 +140,12 @@ GT_FUNCTION(0x089C4DE0u, func_089C4DE0, Void, (Game &game, Ptr<Object_089C4DE0> 
     const Ptr<Object_0880D054_2> buffer = static_cast<u32>(gt_libc_malloc(game, size));
     if (packed) {
         GT_LOCAL(Object_08B24DA4, stream, 0u);
-        func_08B26B74(game, &stream, buffer, data, 1u);
+        Class_08CD9648_construct_3(game, &stream, buffer, data, 1u);
         Class_08CD9648_destroy(game, &stream);
     } else {
         gt_libc_memcpy(game, buffer, data, size);
     }
-    func_089E4C2C(game, holder, 0u);
+    Class_08CD03E0_new_object_for(game, holder, 0u);
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x1Cu, {object, buffer, size, 1u});
@@ -153,7 +153,7 @@ GT_FUNCTION(0x089C4DE0u, func_089C4DE0, Void, (Game &game, Ptr<Object_089C4DE0> 
 
 // Sets up `self` (a0): creates a 0x4D0-byte object stored in the holder at +0x38, then looks two entries up in a second
 // object into the fields at +0x3C and +0x40.
-GT_FUNCTION(0x089C6370u, func_089C6370, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x089C6370u, create_update_context, Void, (Game &game, u32 self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, source_holder, 0u);
     GT_LOCAL(u32, raw_slot, 4u);
@@ -166,19 +166,19 @@ GT_FUNCTION(0x089C6370u, func_089C6370, Void, (Game &game, u32 self)) {
     if (self + 0x38u != address_of(new_holder)) gt_core_holder_reset(game, self + 0x38u, new_holder);
     gt_core_holder_destroy(game, &new_holder);
 
-    func_08A9DD14(game, address_of(source_holder));
+    acquire_initialized_instance(game, address_of(source_holder));
     const u32 source = source_holder;
     if (source == 0u) gt_core_null_object_check(game);
-    const u32 data = func_08A9BC30(game, source);
+    const u32 data = get_first_member_after_lock_2(game, source);
     func_08A7C0F0(game, &table_holder, data);
     gt_core_holder_destroy(game, &source_holder);
 
     Ptr<Object_08808D54> table = table_holder;
     if (table == 0u) gt_core_null_object_check(game);
-    func_08A7CBE4(game, table, text_08CA63AC, self + 0x3Cu);
+    set_value_by_name_2(game, table, text_08CA63AC, self + 0x3Cu);
     table = table_holder;
     if (table == 0u) gt_core_null_object_check(game);
-    func_08A7CBE4(game, table, text_08CA63BC, self + 0x40u);
+    set_value_by_name_2(game, table, text_08CA63BC, self + 0x40u);
     gt_core_holder_destroy(game, &table_holder);
 }
 
@@ -231,7 +231,7 @@ GT_FUNCTION(0x089C7508u, MManager_existGpbBinary, Void, (Game &game, u32 out, u3
     const u32 source = value_ref->f0;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {address_of(text_slot), source});
-    const u32 number = func_089C677C(game, target, &text_slot);
+    const u32 number = has_key_in_entries(game, target, &text_slot);
     adhoc_new_integer_object(game, address_of(boxed), number);
     if (out != address_of(boxed)) gt_core_holder_reset(game, out, boxed);
     gt_core_holder_destroy(game, &boxed);

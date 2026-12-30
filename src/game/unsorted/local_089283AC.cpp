@@ -24,7 +24,7 @@ void set_state_pairs(Game &game, const u32 (&pairs)[4][2]) {
 
 // Advances the state machine of the actor (self) for the given input/other object: updates its
 // state pairs, runs the current phase and dispatches the pending step/list handling.
-GT_FUNCTION(0x089283ACu, func_089283AC, Void, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08865F04_2> other)) {
+GT_FUNCTION(0x089283ACu, update_state_machine, Void, (Game &game, Ptr<Object_0891FC34_3> self, Ptr<Object_08865F04_2> other)) {
     Frame frame(game, 0x20u);
     Game &entry_game = game;
     Saved saved(entry_game.rt, entry_game.ctx, frame,
@@ -45,44 +45,44 @@ GT_FUNCTION(0x089283ACu, func_089283AC, Void, (Game &game, Ptr<Object_0891FC34_3
     }
     const Ptr<Object_08927148_1> phase = self->f1FB8;
     if (phase == 0xBu) {
-        if (func_089273B4(game, self) != 0u) return;
+        if (is_neither_flag_set(game, self) != 0u) return;
         const u32 object = func_089273D8(game, self);
         if (call_virtual(game, object, 0xCu, {object, 0x20u}).v0 == 0u) return;
         frame.close();
-        func_089281E4(game, self, 3u);
+        set_mode_and_apply(game, self, 3u);
         return;
     }
     if (phase != 0u && phase != 3u) return;
-    if (func_089273B4(game, self) != 0u) {
+    if (is_neither_flag_set(game, self) != 0u) {
         if (phase == 0u && self->f1FC == 0x22u) return;
         frame.close();
-        func_08927D14(game, self, address_of(self->f2184[0u]));
+        step_cursor_on_input(game, self, address_of(self->f2184[0u]));
         return;
     }
-    const u32 previous = func_089275B0(game, self, other);
-    const u32 step = func_08927EAC(game, self, other);
+    const u32 previous = cycle_selected_entry(game, self, other);
+    const u32 step = has_entry_data_field(game, self, other);
     u32 mode = 1u;
     u32 answer = 0u;
     if (step != 1u) {
-        answer = func_08927E4C(game, self);
+        answer = cycle_counter_on_query(game, self);
         mode = self->f2050;
     }
     const bool same = previous == 1u;
     if (same || answer == 1u || u32(self->f2054) != step) {
-        if (mode == 0u) func_089281E4(game, self, 3u);
-        else func_089274C8(game, self, address_of(self->f2184[1u]));
+        if (mode == 0u) set_mode_and_apply(game, self, 3u);
+        else select_entry_from_record(game, self, address_of(self->f2184[1u]));
     }
     self->f2054 = step;
     if (mode != 1u) return;
     const Ptr<Object_08927148_1> slot = address_of(self->f2184[1u]);
-    func_08927D14(game, self, slot);
+    step_cursor_on_input(game, self, slot);
     if (same) {
         slot->f8 = slot->fC;
-        func_089274C8(game, self, slot);
-        func_089200CC(game, self, other, self->f1FB0);
+        select_entry_from_record(game, self, slot);
+        set_target_vehicle(game, self, other, self->f1FB0);
     }
     frame.close();
-    func_08927BE4(game, self, slot, 0u, 0u);
+    skip_to_usable_entry(game, self, slot, 0u, 0u);
 }
 
 } // namespace gt::game

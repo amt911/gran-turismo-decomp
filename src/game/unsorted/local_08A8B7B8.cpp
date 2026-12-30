@@ -91,15 +91,15 @@ GT_FUNCTION(0x08A8B7B8u, func_08A8B7B8, Word, (Game &game, Ptr<Object_08A8B7B8> 
 
 // Dispatches through the holder and builds the result (int or float).
 
-GT_FUNCTION(0x08BFFC10u, func_08BFFC10, Word, (Game &game, u32 destination, u32 first_argument, u32 second_argument, u32 third_argument, u32 holder)) {
+GT_FUNCTION(0x08BFFC10u, build_and_dispatch_call, Word, (Game &game, u32 destination, u32 first_argument, u32 second_argument, u32 third_argument, u32 holder)) {
     return dispatch_builder(game, destination, first_argument, second_argument, third_argument, holder, 0x089BEE4Cu, 0x08A85B1Cu, false);
 }
 
-GT_FUNCTION(0x08C0B060u, func_08C0B060, Word, (Game &game, u32 destination, u32 first_argument, u32 second_argument, u32 third_argument, u32 holder)) {
+GT_FUNCTION(0x08C0B060u, build_float_result, Word, (Game &game, u32 destination, u32 first_argument, u32 second_argument, u32 third_argument, u32 holder)) {
     return dispatch_builder(game, destination, first_argument, second_argument, third_argument, holder, 0x089EE140u, 0x08A87EECu, true);
 }
 
-GT_FUNCTION(0x08C0B204u, func_08C0B204, Word, (Game &game, u32 destination, u32 first_argument, u32 second_argument, u32 third_argument, u32 holder)) {
+GT_FUNCTION(0x08C0B204u, build_int_result_2, Word, (Game &game, u32 destination, u32 first_argument, u32 second_argument, u32 third_argument, u32 holder)) {
     return dispatch_builder(game, destination, first_argument, second_argument, third_argument, holder, 0x089EE140u, 0x08A85B1Cu, false);
 }
 

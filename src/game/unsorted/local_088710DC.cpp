@@ -86,14 +86,14 @@ GT_FUNCTION(0x08ABC0D4u, func_08ABC0D4, Void, (Game &game, u32 holder, u32 value
 
 // Forwards to virtual +0x1C of the object *a0 as (object, a0, a1, the low byte of a2).
 // Returns 0 when a0 or the object is null.
-GT_FUNCTION(0x08ABC958u, func_08ABC958, Word, (Game &game, u32 holder, u32 value, u32 flags, float)) {
+GT_FUNCTION(0x08ABC958u, forward_value_and_flag, Word, (Game &game, u32 holder, u32 value, u32 flags, float)) {
     if (holder == 0u) return 0u;
     return forward_to_object_605(game, holder, value, 0x1Cu, flags & 0xFFu);
 }
 
 // Forwards to virtual +0x34 of the object *a0 as (object, a0, a1, the low byte of a2).
 // Returns 0 when a0 or the object is null.
-GT_FUNCTION(0x08ABCA10u, func_08ABCA10, Word, (Game &game, u32 holder, u32 value, u32 flags, float, float)) {
+GT_FUNCTION(0x08ABCA10u, forward_value_and_flag_2, Word, (Game &game, u32 holder, u32 value, u32 flags, float, float)) {
     if (holder == 0u) return 0u;
     return forward_to_object_605(game, holder, value, 0x34u, flags & 0xFFu);
 }
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08ABCBB4u, func_08ABCBB4, Void, (Game &game, u32 holder, u32 value
 // 0x08BF9DBC (first1 = a0, last1 = a1, first2 = a2, last2 = a3, out = t0): merges two sorted ranges of 8-byte elements
 // (a pointer and a word); the element whose pointed-to object has the smaller signed word at +0x134 goes first, equal
 // keys compare their second words (signed), and the rest of each range is copied. v0 = the end of the output.
-GT_FUNCTION(0x08BF9DBCu, func_08BF9DBC, Void, (Game &game, Ptr<Object_08BF93C8_4> first1, Ptr<Object_08BF9C34_1> last1, Ptr<Object_08BF8FC0_1> first2, u32 last2, Ptr<Object_08BF8FC0_1> out)) {
+GT_FUNCTION(0x08BF9DBCu, merge_sorted_ranges, Void, (Game &game, Ptr<Object_08BF93C8_4> first1, Ptr<Object_08BF9C34_1> last1, Ptr<Object_08BF8FC0_1> first2, u32 last2, Ptr<Object_08BF8FC0_1> out)) {
     Ptr<Object_08BF93C8_4> left = first1;
     u32 right = first2;
     u32 write = out;

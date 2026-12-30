@@ -71,15 +71,15 @@ u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 a
 
 } // namespace
 
-GT_FUNCTION(0x08A5E7BCu, func_08A5E7BC, Word, (Game &game, Ptr<Object_08A5E7BC> pair_value, u32 out, u32, Ptr<Object_08A5E7BC_3> holder_ref)) {
+GT_FUNCTION(0x08A5E7BCu, compare_less, Word, (Game &game, Ptr<Object_08A5E7BC> pair_value, u32 out, u32, Ptr<Object_08A5E7BC_3> holder_ref)) {
     return pair_compare_emit(game, pair_value, out, holder_ref, text_08CB0080, 0x50u, PairOrder::UnsignedLess);
 }
 
-GT_FUNCTION(0x08C32724u, func_08C32724, Word, (Game &game, Ptr<Object_08C3140C>, u32 map, Ptr<Object_08C32724_2> holder)) {
+GT_FUNCTION(0x08C32724u, Class_08CD53E8_insert_multi_s8_key, Word, (Game &game, Ptr<Object_08C3140C>, u32 map, Ptr<Object_08C32724_2> holder)) {
     return multimap_insert(game, map, holder, 0x08C31C64u, 0x08C31598u, KeyLoad::SignedByte);
 }
 
-GT_FUNCTION(0x08C327CCu, func_08C327CC, Word, (Game &game, Ptr<Object_08C313E4>, u32 map, Ptr<Object_08C32724_2> holder)) {
+GT_FUNCTION(0x08C327CCu, Class_08CD53C8_insert_multi_u8_key, Word, (Game &game, Ptr<Object_08C313E4>, u32 map, Ptr<Object_08C32724_2> holder)) {
     return multimap_insert(game, map, holder, 0x08C31CE8u, 0x08B8C564u, KeyLoad::UnsignedByte);
 }
 

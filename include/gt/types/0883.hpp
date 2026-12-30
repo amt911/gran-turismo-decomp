@@ -1216,9 +1216,9 @@ GT_STRUCT(mRaceFadeActor, 0x88) {
     GT_MEMBER(u32, f60, 0x60);
     GT_MEMBER(Ptr<Object_08808D54>, f78, 0x78);
     GT_MEMBER(u32, f7C, 0x7c);
-    GT_MEMBER(u8, f80, 0x80);
+    GT_MEMBER(u8, continuous, 0x80);
     GT_MEMBER(u8, f81, 0x81);
-    GT_MEMBER(float, f84, 0x84);
+    GT_MEMBER(float, speed, 0x84);
 };
 
 GT_STRUCT(mRaceSound, 0xc0) {

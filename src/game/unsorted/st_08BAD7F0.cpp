@@ -78,7 +78,7 @@ GT_FUNCTION(0x08BB3AE4u, func_08BB3AE4, Word, (Game &game, Ptr<Object_08BB35FC> 
 }
 
 // Allocates an 8-byte object (0x08B62344) with vtable 0x08CC3CC8 and a copy of the float at +4 of self; returns it.
-GT_FUNCTION(0x08BB9AA8u, func_08BB9AA8, Word, (Game &game, Ptr<Object_08BB9AA8> self)) {
+GT_FUNCTION(0x08BB9AA8u, Class_08CC3CC8_clone, Word, (Game &game, Ptr<Object_08BB9AA8> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BB9AA8> object = static_cast<u32>(operator_new(game, 8u));
     object->f0 = pointer_cast<Object_08BB9BB0_table>(methods_08CC3CC8);

@@ -72,17 +72,17 @@ using namespace st_089EB064;
 
 // Under the lock 0x08CF575C, walks the cells of the rectangle of columns +0x1B8..+0x1BC and rows +0x1C0..+0x1C4 of
 // `self` (a0), hands each cell's object to 0x08A009CC with `target` (a1) and serves the pending request at +0x1D8.
-GT_FUNCTION(0x089EB064u, func_089EB064, Word, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> target)) {
+GT_FUNCTION(0x089EB064u, mIconBox_update_visible_cell_items, Word, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> target)) {
     u32 result = 0u;
     constexpr u32 lock = &g_08CF575C;
     {
         GT_FRAME(0x30u);
-        func_08A00AB0(game, pointer_cast<Object_08A00AB0>(self), target);
-        if ((result = func_08968C38(game, pointer_cast<Object_08968C38>(self))) == 0u) return result;
+        mComposite_update_children_inherit_flags(game, pointer_cast<Object_08A00AB0>(self), target);
+        if ((result = mWidget_get_visible(game, pointer_cast<mWidget>(self))) == 0u) return result;
         const s32 selected_state = s32_at(game, self + 0x19Cu);
         if (selected_state < 0) return static_cast<u32>(selected_state);
         gt_libc_page_heap_heap_lock(game, lock);
-        func_089EA1C0(game, pointer_cast<Object_089699D8>(self), target);
+        update_visible_cells(game, pointer_cast<Object_089699D8>(self), target);
 
         s32 row = signed_of(self->f1C0);
         s32 last_row = signed_of(self->f1C4);
@@ -93,18 +93,18 @@ GT_FUNCTION(0x089EB064u, func_089EB064, Word, (Game &game, Ptr<mIconBox> self, P
                 if (!(last_column < column)) {
                     do {
                         if (column < signed_of(self->f154) && row < signed_of(self->f158)) {
-                            const u32 cell = func_089E4DE0(game, self, static_cast<u32>(column), static_cast<u32>(row));
-                            const Ptr<Object_08808D54> object = func_089E583C(game, pointer_cast<Object_089699D8>(self), cell);
+                            const u32 cell = get_cell_index(game, self, static_cast<u32>(column), static_cast<u32>(row));
+                            const Ptr<Object_08808D54> object = place_item_widget(game, pointer_cast<Object_089699D8>(self), cell);
                             if (object != 0u) {
                                 const u32 known = self->f15C;
-                                if (known == 0u || object != known) func_08A009CC(game, pointer_cast<Object_08A009CC>(self), target, object);
+                                if (known == 0u || object != known) update_child_and_inherit_flags(game, pointer_cast<Object_08A009CC>(self), target, object);
                             }
-                            const bool active = func_08969330(game, pointer_cast<Object_08969330>(self)) != 0u;
+                            const bool active = mWidget_get_focus(game, pointer_cast<mWidget>(self)) != 0u;
                             if (active && cell == word(game, self + 0x19Cu)) {
                                 if (self->f1D8 != 0u && (self->fE0 & 0x01000000u) == 0u) {
                                     const Ptr<Object_08808D54> preferred = self->f190;
                                     const Ptr<Object_08808D54> subject = preferred != 0u ? preferred : object;
-                                    if (subject != 0u && func_08968C84(game, subject) != 0u) {
+                                    if (subject != 0u && mWidget_get_can_focus(game, subject) != 0u) {
                                         func_089AFF3C(game, target, subject);
                                     }
                                 }
@@ -136,7 +136,7 @@ GT_FUNCTION(0x089EBE18u, func_089EBE18, Word, (Game &game, Ptr<Object_089EBE18> 
 }
 
 // Hands `value` (a1) to 0x08A71AB8 on the stream at +0x10 of the object (a0) and counts it at +0x28.
-GT_FUNCTION(0x089EC7BCu, func_089EC7BC, Word, (Game &game, Ptr<Object_08985E1C> self, u32 value)) {
+GT_FUNCTION(0x089EC7BCu, write_byte_and_count, Word, (Game &game, Ptr<Object_08985E1C> self, u32 value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A71AB8> stream = self->f10;
     require_object_078(game.rt, game.ctx, stream, text_08CA7CD0);
@@ -219,7 +219,7 @@ GT_FUNCTION(0x089EEA4Cu, MGraphFace_changePoints, Void, (Game &game, u32, u32 re
         current = widget_holder;
     }
     require_object_078(game.rt, game.ctx, current, widget_name);
-    func_089EDEDC(game, widget, current->f264);
+    compute_segment_lengths(game, widget, current->f264);
     gt_core_holder_destroy(game, &widget_holder);
 }
 
@@ -243,7 +243,7 @@ GT_FUNCTION(0x089F01F4u, mGraphFace_copy_from, Void, (Game &game, Ptr<mGraphFace
     const u32 field_22C = word(game, source + 0x22Cu);
     bits(self->f234) = field_234;
     self->f230 = field_230;
-    self->f22C = field_22C;
+    self->graph_type = field_22C;
     String_assign(game, self + 0x238u, source + 0x238u);
     String_assign(game, address_of(self->f23C), source + 0x23Cu);
     const u32 field_248 = word(game, source + 0x248u);
@@ -254,17 +254,17 @@ GT_FUNCTION(0x089F01F4u, mGraphFace_copy_from, Void, (Game &game, Ptr<mGraphFace
     put(game, self + 0x24Cu, field_24C);
     put(game, self + 0x250u, field_250);
     put(game, self + 0x254u, field_254);
-    func_089EDA30(game, self, address_of(source->f264));
+    set_point_data(game, self, address_of(source->f264));
 }
 
 // Reads a text from the stream (a1), builds a value from it with 0x089ECF44 and stores it in the object (a0) with 0x089F0054.
-GT_FUNCTION(0x089F0304u, func_089F0304, Void, (Game &game, Ptr<Object_089F0054> self, u32 stream)) {
+GT_FUNCTION(0x089F0304u, read_path, Void, (Game &game, Ptr<Object_089F0054> self, u32 stream)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, name, 8u);
     GT_LOCAL(u32, result, 4u);
     name = &g_08D74FDC;
     read_through_078(game.rt, game.ctx, stream, frame.at(0xCu), methods_08CCD9D8, address_of(name), frame.at(2u));
-    func_089ECF44(game, address_of(result), stream, &name);
+    copy_string_2(game, address_of(result), stream, &name);
     func_089F0054(game, self, &result);
     release_text_078(game.rt, game.ctx, result, frame.at(1u));
     const u32 text = name;
@@ -272,7 +272,7 @@ GT_FUNCTION(0x089F0304u, func_089F0304, Void, (Game &game, Ptr<Object_089F0054> 
 }
 
 // Reads a float from the stream (a1) into +0x250 of the object (a0).
-GT_FUNCTION(0x089F059Cu, func_089F059C, Void, (Game &game, Ptr<Object_089F059C> self, u32 stream)) {
+GT_FUNCTION(0x089F059Cu, mGraphFace_load_tail_length, Void, (Game &game, Ptr<Object_089F059C> self, u32 stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, value, 4u);
     read_through_078(game.rt, game.ctx, stream, frame.at(8u), methods_08CCD9F0, address_of(value), frame.at(0u));
@@ -280,7 +280,7 @@ GT_FUNCTION(0x089F059Cu, func_089F059C, Void, (Game &game, Ptr<Object_089F059C> 
 }
 
 // Reads a float from the stream (a1) into +0x234 of the object (a0).
-GT_FUNCTION(0x089F07B8u, func_089F07B8, Void, (Game &game, Ptr<Object_089F07B8> self, u32 stream)) {
+GT_FUNCTION(0x089F07B8u, mGraphFace_load_line_width, Void, (Game &game, Ptr<Object_089F07B8> self, u32 stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, value, 4u);
     read_through_078(game.rt, game.ctx, stream, frame.at(8u), methods_08CCD9F0, address_of(value), frame.at(0u));
@@ -293,7 +293,7 @@ GT_FUNCTION(0x089F12C4u, mFunctionEvent_construct, Void, (Game &game, Ptr<mFunct
     GT_FRAME(0x40u);
     const Ptr<Object_089F1120_range> vector = self + 0x20u;
     const u32 bytes = count * 4u;
-    func_089FD978(game, pointer_cast<Object_089FD978>(self));
+    mEvent_construct(game, pointer_cast<Object_089FD978>(self));
     self->f0 = methods_08CBA5F8;
     Holder_copy_3(game, self + 0x1Cu, parent);
     self->f20 = 0u;
@@ -305,7 +305,7 @@ GT_FUNCTION(0x089F12C4u, mFunctionEvent_construct, Void, (Game &game, Ptr<mFunct
     vector->f4 = block;
     GT_LOCAL(u32, holder, 4u);
     Holder_make_empty(game, address_of(holder));
-    func_08B85AF4(game, block, count, &holder);
+    fill_with_holder_copies(game, block, count, &holder);
     gt_core_holder_destroy(game, &holder);
     u32 begin = self->f20;
     vector->f4 = bytes + begin;
@@ -323,7 +323,7 @@ GT_FUNCTION(0x089F12C4u, mFunctionEvent_construct, Void, (Game &game, Ptr<mFunct
 
 // Allocates a 0x2C byte object, constructs it with 0x089F12C4(object, a1, a2, a3) and passes it, through a stack slot, to
 // 0x089FDAB0 with a0.
-GT_FUNCTION(0x089F14D0u, func_089F14D0, Word, (Game &game, u32 owner, u32 parent, u32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x089F14D0u, create_and_register_function_event_2, Word, (Game &game, u32 owner, u32 parent, u32 count, Ptr<u32> source)) {
     GT_FRAME(0x30u);
     const Ptr<mFunctionEvent> object = allocate_memory(game, 0x2Cu, 4u);
     mFunctionEvent_construct(game, object, parent, count, source);

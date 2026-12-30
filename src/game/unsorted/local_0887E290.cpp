@@ -69,17 +69,17 @@ GT_FUNCTION(0x0887E3C8u, Class_08CC1090_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // Total over the global list of the objects' virtual method at table +0x48.
-GT_FUNCTION(0x08B0D580u, func_08B0D580, DoubleWord, (Game &game)) {
+GT_FUNCTION(0x08B0D580u, sum_item_values, DoubleWord, (Game &game)) {
     return total_over_list(game, 0x48u);
 }
 
 // Total over the global list of the objects' virtual method at table +0x4C.
-GT_FUNCTION(0x08B0D5FCu, func_08B0D5FC, DoubleWord, (Game &game)) {
+GT_FUNCTION(0x08B0D5FCu, sum_item_values_2, DoubleWord, (Game &game)) {
     return total_over_list(game, 0x4Cu);
 }
 
 // Destructor of `self`: releases the handle held at +0x4.
-GT_FUNCTION(0x08C3F0A0u, func_08C3F0A0, Void, (Game &game, Ptr<Object_08AF11A0> self)) {
+GT_FUNCTION(0x08C3F0A0u, Class_08CD7000_destroy, Void, (Game &game, Ptr<Object_08AF11A0> self)) {
     release_slot(game, self, methods_08CD7000, 0x4u, with_words<func_08AF20E8>);
     operator_delete(game, self);
 }

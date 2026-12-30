@@ -41,7 +41,7 @@ u32 copy_field_at_14(Game &game, u32 dst, u32 src, Field kind) {
     float float_value = 0.0f;
     GT_FRAME(0x10u);
     if (dst != src) {
-        func_08A781D4(game, dst, src);
+        assign_tree(game, dst, src);
         switch (kind) {
         case Field::Word: {
             const u32 value = word(game, src + 0x14u);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A5F4C0u, func_08A5F4C0, Word, (Game &game, Ptr<Object_08A5B8B0> 
 }
 
 // 0x08A72E00: copy the halfword at +0x14 of a1 to a0; v0 = a0.
-GT_FUNCTION(0x08A72E00u, func_08A72E00, Word, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
+GT_FUNCTION(0x08A72E00u, copy_value_3, Word, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
     return copy_field_at_14(game, dst, src, Field::Half);
 }
 
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08A97484u, func_08A97484, Word, (Game &game, Ptr<Object_08A5B8B0> 
 }
 
 // 0x08AAFCC0: copy the halfword at +0x14 of a1 to a0; v0 = a0.
-GT_FUNCTION(0x08AAFCC0u, func_08AAFCC0, Word, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
+GT_FUNCTION(0x08AAFCC0u, copy_halfword_value, Word, (Game &game, Ptr<Object_08A5B8B0> dst, Ptr<Object_08A5D888_1> src)) {
     return copy_field_at_14(game, dst, src, Field::Half);
 }
 

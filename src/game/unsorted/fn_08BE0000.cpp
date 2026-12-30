@@ -79,7 +79,7 @@ GT_FUNCTION(0x08BE0614u, func_08BE0614, Word, (Game &game, Ptr<Object_08BE0614> 
     return 0x08BE08B4u;
 }
 
-GT_FUNCTION(0x08BE0668u, func_08BE0668, Word, (Game &game, Ptr<Object_08BE0668> self)) {
+GT_FUNCTION(0x08BE0668u, Class_08CC6910_call_child_method, Word, (Game &game, Ptr<Object_08BE0668> self)) {
     const Ptr<Object_08BE0828_2> child = self->fC;
     if (child == 0u) return child;
     {
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08BE0668u, func_08BE0668, Word, (Game &game, Ptr<Object_08BE0668> 
     }
 }
 
-GT_FUNCTION(0x08BE068Cu, func_08BE068C, Word, (Game &game, Ptr<Object_08BE068C> self)) {
+GT_FUNCTION(0x08BE068Cu, Class_08CC68A8_call_child_method, Word, (Game &game, Ptr<Object_08BE068C> self)) {
     const Ptr<Object_08BE079C_2> child = self->fC;
     if (child == 0u) return child;
     {
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08BE3BC0u, func_08BE3BC0, Word, (Game &game, Ptr<Object_08BE3BC0> 
 // 0x08BE3BD0 (a1 = a list node, a2 = an amount): allocates a 0x1C-byte record (0x08B62344), copies the node's +0xC and +0x14 links into it
 // with the amount at +0x18, moves the amount from the node's +0x18 to its +0x14, and links the record in as the node's new first entry
 // (the node's list head at +0, and the record's owner at +0x10). v0 is the record, or 0 when the allocation failed.
-GT_FUNCTION(0x08BE3BD0u, func_08BE3BD0, Word, (Game &game, Ptr<Object_08BE3BD0>, Ptr<Object_08BE3BD0_1> node, u32 amount)) {
+GT_FUNCTION(0x08BE3BD0u, split_off_block, Word, (Game &game, Ptr<Object_08BE3BD0>, Ptr<Object_08BE3BD0_1> node, u32 amount)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BE3BD0_1> record = static_cast<u32>(operator_new(game, 0x1Cu));
     if (record != 0u) {

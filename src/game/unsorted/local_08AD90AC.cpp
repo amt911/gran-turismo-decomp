@@ -17,47 +17,47 @@ namespace {
 
 // Shuts the sub-modules down and releases the two handles and the block held by the module state at `state`.
 static void tear_down_modules(Game &game, u32 state) {
-    func_08AEA0A4(game);
+    release_global_buffer(game);
     func_08ADDF3C(game);
-    func_08AE2EB4(game);
-    func_08AE687C(game);
+    release_and_clear_object(game);
+    release_and_clear_table(game);
     func_08ADB4BC(game);
-    func_08AD9FF0(game);
-    func_08AEB3BC(game);
+    shutdown_entry_system(game);
+    shut_down_sound_system(game);
     const u32 second_handle = word(game, state + 0x28u);
     if (second_handle != 0u) func_08AEB8C8(game, second_handle);
     const u32 first_handle = word(game, state + 0x24u);
     if (first_handle != 0u) func_08AEB8C8(game, first_handle);
     const u32 block = word(game, state + 0x18u);
-    if (block != 0u) func_08AD85C8(game, block);
+    if (block != 0u) call_hook_if_non_null(game, block);
 }
 
 } // namespace
 
 // Initialises the module whose state is at 0x08D405D0 for the host. Does nothing when already running; tears down when a step fails.
-GT_FUNCTION(0x08AD90ACu, func_08AD90AC, Void, (Game &game, Ptr<s8> host)) {
+GT_FUNCTION(0x08AD90ACu, initialize_sound_system, Void, (Game &game, Ptr<s8> host)) {
     constexpr Ptr<Object_08AD90AC_state> state = &g_08D405D0;
     constexpr Ptr<Object_08AD90AC_log_flags> log_flags = &g_08CDFB3C;
     constexpr Ptr<Object_08AD90AC_logger> logger = &g_08CDFB40;
     constexpr Ptr<u8> source_name = text_08C9085C;
     GT_FRAME(0x20u);
     const auto log_error = [&](u32 line, u32 message) {
-        if ((log_flags->f0 & 1u) != 0u) func_08AD83B8(game, logger->f0, source_name, line, message);
+        if ((log_flags->f0 & 1u) != 0u) log_formatted_message(game, logger->f0, source_name, line, message);
     };
 
     if (state->f0 != 0u) {
         log_error(0x266u, text_08C908BC);
         return;
     }
-    if ((log_flags->f0 & 4u) != 0u) func_08AD8464(game, text_08C908D8);
+    if ((log_flags->f0 & 4u) != 0u) print_formatted_message(game, text_08C908D8);
     for (u32 offset = 4u; offset <= 0x28u; offset += 4u) put(game, state + offset, 0u);
     state->f0 = 0u;
 
-    const u32 first_handle = func_08AEB850(game, text_08C908FC);
+    const u32 first_handle = create_semaphore_block(game, text_08C908FC);
     state->f24 = first_handle;
     u32 second_handle = 0u;
     if (first_handle != 0u) {
-        second_handle = func_08AEB850(game, text_08C9090C);
+        second_handle = create_semaphore_block(game, text_08C9090C);
         state->f28 = second_handle;
     }
     if (second_handle == 0u) {
@@ -65,13 +65,13 @@ GT_FUNCTION(0x08AD90ACu, func_08AD90AC, Void, (Game &game, Ptr<s8> host)) {
         tear_down_modules(game, state);
         return;
     }
-    state->f8 = func_08AEB954(game);
+    state->f8 = get_current_thread_id(game);
     state->f20 = 0x2000u;
     state->f14 = 0xFFFFFFFFu;
-    func_08AD8960(game, host, text_08C90934, address_of(state->fC), 0u);
-    func_08AD8960(game, host, text_08C90944, address_of(state->f1C), 0x20u);
+    get_string_or_default_3(game, host, text_08C90934, address_of(state->fC), 0u);
+    get_string_or_default_3(game, host, text_08C90944, address_of(state->f1C), 0x20u);
 
-    const Ptr<Object_08AD90AC_block> block = func_08AD84B4(game, state->f1C.f0 * 32u + 0x20u, 1u);
+    const Ptr<Object_08AD90AC_block> block = allocate_aligned_block_2(game, state->f1C.f0 * 32u + 0x20u, 1u);
     if (block == 0u) {
         log_error(0x284u, text_08C9098C);
         tear_down_modules(game, state);
@@ -89,17 +89,17 @@ GT_FUNCTION(0x08AD90ACu, func_08AD90AC, Void, (Game &game, Ptr<s8> host)) {
         header->f4 = 0u;
         header->f8 = 0u;
     }
-    if (func_08AEAD38(game, host) == 0u || func_08AD9F10(game, host) == 0u || func_08ADB3E8(game, host) == 0u ||
-        func_08AE6620(game, host) == 0u || func_08AE2D38(game, host) == 0u || func_08ADDE30(game, host) == 0u || func_08AE9F98(game) == 0u) {
+    if (initialize_audio_system(game, host) == 0u || init_pool_record_2(game, host) == 0u || initialize_node_pool(game, host) == 0u ||
+        initialize_pool_table(game, host) == 0u || initialize_manager_pools(game, host) == 0u || initialize_block_pool_2(game, host) == 0u || build_sorted_table_copy(game) == 0u) {
         tear_down_modules(game, state);
         return;
     }
-    func_08AD97D8(game, 1u);
+    set_current_index(game, 1u);
     const u32 flags = log_flags->f0;
     state->f0 = 1u;
     if ((flags & 4u) != 0u) {
-        func_08AD8464(game, text_08C90978, u32(state->f10));
-        if ((log_flags->f0 & 4u) != 0u) func_08AD8464(game, text_08C90954);
+        print_formatted_message(game, text_08C90978, u32(state->f10));
+        if ((log_flags->f0 & 4u) != 0u) print_formatted_message(game, text_08C90954);
     }
 }
 

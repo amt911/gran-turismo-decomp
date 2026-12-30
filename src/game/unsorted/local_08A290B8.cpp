@@ -29,7 +29,7 @@ void parse_string_member(Game &game, u32 out, u32 count, u32 holder, u64 (*parse
     u32 data = word(game, text_slot);
     if (accepted.v0 != 0u) {
         const u64 value = parse(game, data, accepted.a1, 0u, 0u);
-        func_08A83160(game, &result_slot, member, static_cast<u32>(value), static_cast<u32>(value >> 32));
+        new_long_holder_from_words(game, &result_slot, member, static_cast<u32>(value), static_cast<u32>(value >> 32));
         const u32 result = result_slot;
         if (out != address_of(result_slot)) gt_core_holder_reset(game, out, result);
         gt_core_holder_destroy(game, &result_slot);
@@ -46,12 +46,12 @@ void parse_string_member(Game &game, u32 out, u32 count, u32 holder, u64 (*parse
 
 // Product information member as an unsigned 64-bit number: `out` receives the holder of the value.
 GT_FUNCTION(0x08A290B8u, MProductInformation_GetProductInformationUInt64, Void, (Game &game, u32 out, u32 count, u32 holder)) {
-    parse_string_member(game, out, count, holder, func_08B1DA9C);
+    parse_string_member(game, out, count, holder, get_value_as_int64);
 }
 
 // Product information member as a signed 64-bit number: `out` receives the holder of the value.
 GT_FUNCTION(0x08A29190u, MProductInformation_GetProductInformationInt64, Void, (Game &game, u32 out, u32 count, u32 holder)) {
-    parse_string_member(game, out, count, holder, func_08B1D9C8);
+    parse_string_member(game, out, count, holder, get_int64_value_or_default);
 }
 
 } // namespace gt::game

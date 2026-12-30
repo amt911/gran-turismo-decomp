@@ -36,14 +36,14 @@ void store_record_half(Game &game, u32 self, u32 value, u32 offset) {
 } // namespace
 
 // Turns state 6 of `self` on (`enable` != 0) or off if needed, then forwards `enable` to 0x088738DC for the member at self[0x70]+0x28.
-GT_FUNCTION(0x0886E008u, func_0886E008, Void, (Game &game, Ptr<Object_0886E008> self, u32 enable)) {
+GT_FUNCTION(0x0886E008u, set_child_six_enabled, Void, (Game &game, Ptr<Object_0886E008> self, u32 enable)) {
     GT_FRAME(0x10u);
     if (enable != 0u) {
-        if (func_0886A9A0(game, pointer_cast<Object_0886A9A0>(self), 6u) == 0u) {
-            func_0886AAA4(game, pointer_cast<Object_0886A9C0>(self), address_of(self->f70->f28));
+        if (get_child(game, pointer_cast<Object_0886A9A0>(self), 6u) == 0u) {
+            attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), address_of(self->f70->f28));
         }
     } else {
-        if (func_0886A9A0(game, pointer_cast<Object_0886A9A0>(self), 6u) != 0u) func_0886AA0C(game, pointer_cast<Object_0886AA0C>(self), 6u);
+        if (get_child(game, pointer_cast<Object_0886A9A0>(self), 6u) != 0u) remove_child(game, pointer_cast<Object_0886AA0C>(self), 6u);
     }
     const Ptr<Object_0886AAA4_1> target = address_of(self->f70->f28);
     frame.close();
@@ -61,7 +61,7 @@ GT_FUNCTION(0x088A6324u, CarParameter_set_quicktune_weight, Void, (Game &game, u
 }
 
 // Destroys the two objects of ring slot `index` (a0): each non-null one gets its virtual +4 and its slot is cleared.
-GT_FUNCTION(0x08930888u, func_08930888, Word, (Game &game, u32 index)) {
+GT_FUNCTION(0x08930888u, destroy_ring_slot_objects, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
     u32 result = 0u;
     for (const u32 base : {(&g_08CF297C).address, table_08CF296C.address}) {
@@ -78,16 +78,16 @@ GT_FUNCTION(0x08930888u, func_08930888, Word, (Game &game, u32 index)) {
 
 // Looks up the id at a0 + 0x10/+0x14 through 0x089363FC/0x08936578, fills the stack record with 0x08936544
 // and returns 0x08937D90(...) when it succeeds, else 0.
-GT_FUNCTION(0x08932248u, func_08932248, Word, (Game &game, Ptr<Object_08932248> self)) {
+GT_FUNCTION(0x08932248u, get_record_string_by_id, Word, (Game &game, Ptr<Object_08932248> self)) {
     GT_FRAME(0x30u);
     const u32 first = SpecDB_instance(game);
     const u32 second = func_08936578(game, first, 0u, self->f10, self->f14);
     const Ptr<Object_089364AC> third = SpecDB_instance(game);
     const u32 sp = frame.at(0u);
-    const u32 found = static_cast<u32>(func_08936544(game, third, second, 0x22u, sp));
+    const u32 found = static_cast<u32>(load_resource_from_indexed_table(game, third, second, 0x22u, sp));
     if (found == 0u) return 0u;
     const Ptr<Object_08932248_again> again = SpecDB_instance(game);
-    return func_08937D90(game, again->f1EC, word(game, sp + 4u));
+    return get_string_by_index(game, again->f1EC, word(game, sp + 4u));
 }
 
 } // namespace gt::game

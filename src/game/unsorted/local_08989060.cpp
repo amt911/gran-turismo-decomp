@@ -20,10 +20,10 @@ using namespace structured;
 
 // Runs 0x0896ABF4, then scales the pair of floats at +0x130 / +0x134 of the object by (scale_x, scale_y), keeps a copy at
 // +0x1AC / +0x1B0 and sets the byte +0x1B4. Returns 1.
-GT_FUNCTION(0x08989060u, func_08989060, Word, (Game &game, Ptr<Object_08969B48> object, float scale_x, float scale_y)) {
+GT_FUNCTION(0x08989060u, mTextFace_scale_bounds_and_face_size, Word, (Game &game, Ptr<Object_08969B48> object, float scale_x, float scale_y)) {
     const Ptr<Object_0897D5D0> member = object + 0xF0u;
     GT_FRAME(0x20u);
-    func_0896ABF4(game, pointer_cast<Object_08808D54>(object), scale_x, scale_y);
+    mWidget_scale_bounds_and_padding(game, pointer_cast<Object_08808D54>(object), scale_x, scale_y);
     const float height = member->f44;
     const float width = member->f40;
     member->fC4 = 1u;
@@ -37,11 +37,11 @@ GT_FUNCTION(0x08989060u, func_08989060, Word, (Game &game, Ptr<Object_08969B48> 
 }
 
 // Finds the entry 0x08ADBE98(self, name, 0) gives and applies 0x08ADCF48 to it with the value (low, high) and flags; -1 when absent.
-GT_FUNCTION(0x08ADD0ACu, func_08ADD0AC, Word, (Game &game, u32 self, u32 name, u32 value_low, u32 value_high, u32 flags, u32, u32, u32)) {
+GT_FUNCTION(0x08ADD0ACu, set_named_slot_value_2, Word, (Game &game, u32 self, u32 name, u32 value_low, u32 value_high, u32 flags, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADCF48> found = func_08ADBE98(game, self, name, 0u);
+    const Ptr<Object_08ADCF48> found = get_slot_descriptor(game, self, name, 0u);
     if (found == 0u) return 0xFFFFFFFFu;
-    return func_08ADCF48(game, found, 0u, value_low, value_high, flags);
+    return clamp_or_wrap_value(game, found, 0u, value_low, value_high, flags);
 }
 
 // MUnit::GetCourseLengthString: (units, length, from) -> the length in the shown unit, rounded. `from` is 0 for km, 1 for
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B491D0u, UnitSystem_get_course_length_for_display, Word, (Game &
 
 // Constructor of the object: allocates and prepares a 0x14-byte item, hands both to 0x08BB9718 and marks the object
 // ready at +8. Returns the object.
-GT_FUNCTION(0x08BBA134u, func_08BBA134, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
+GT_FUNCTION(0x08BBA134u, Class_08CC3D58_construct_with_new_item, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BBA134_item> item = static_cast<u32>(operator_new(game, 0x14u));
     func_08BBA094(game);
@@ -71,15 +71,15 @@ GT_FUNCTION(0x08BBA134u, func_08BBA134, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 // A delay loop counting up to (to - from); it changes no memory.
-GT_FUNCTION(0x08C01DDCu, func_08C01DDC, Void, (Game &game, Ptr<u8>, Ptr<u8>)) {
+GT_FUNCTION(0x08C01DDCu, do_nothing_2, Void, (Game &game, Ptr<u8>, Ptr<u8>)) {
 }
 
 // A delay loop counting up to (to - from); it changes no memory.
-GT_FUNCTION(0x08C249F8u, func_08C249F8, Void, (Game &game, u32, u32)) {
+GT_FUNCTION(0x08C249F8u, destroy_byte_range, Void, (Game &game, u32, u32)) {
 }
 
 // A delay loop counting up to (to - from); it changes no memory.
-GT_FUNCTION(0x08C24A18u, func_08C24A18, Void, (Game &game, Ptr<u8>, Ptr<u8>)) {
+GT_FUNCTION(0x08C24A18u, destroy_byte_range_2, Void, (Game &game, Ptr<u8>, Ptr<u8>)) {
 }
 
 } // namespace gt::game

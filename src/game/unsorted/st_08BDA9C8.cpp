@@ -109,14 +109,14 @@ static u32 construct_records_147(Game &game, u32 source, u32 last, u32 destinati
         const u32 end = word(game, source + 8u);
         const u32 begin = word(game, source + 4u);
         put(game, destination + 0xCu, block + bytes);
-        const u32 copied_end = func_08BDEAD8(game, begin, end, block);
+        const u32 copied_end = relocate_records_4(game, begin, end, block);
         put(game, destination + 8u, copied_end);
     }
     return destination;
 }
 
 // Heap sort of the 8-byte pairs in [first, last): the top goes to the end and 0x08BDA87C sifts the pair it displaced into the smaller heap.
-GT_FUNCTION(0x08BDA9C8u, func_08BDA9C8, Void, (Game &game, Ptr<Object_08BDA784> first, u32 last)) {
+GT_FUNCTION(0x08BDA9C8u, sort_heap_by_string, Void, (Game &game, Ptr<Object_08BDA784> first, u32 last)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BDA87C_3, local_0, 0u);
     s32 bytes = signed_of(last - first);
@@ -131,12 +131,12 @@ GT_FUNCTION(0x08BDA9C8u, func_08BDA9C8, Void, (Game &game, Ptr<Object_08BDA784> 
         bytes -= 8;
         local_0.f4 = high;
         local_0.f0 = low;
-        func_08BDA87C(game, first, 0u, static_cast<u32>(bytes >> 3), &local_0, last + 4u);
+        adjust_heap_by_string(game, first, 0u, static_cast<u32>(bytes >> 3), &local_0, last + 4u);
     }
 }
 
 // Sifts the pair (a2 = low, a3 = high) up from the slot a0: earlier pairs that are greater (high signed, then low) move up one slot.
-GT_FUNCTION(0x08BDB52Cu, func_08BDB52C, Void, (Game &game, u32 hole, Ptr<Object_08BDB52C_1>, u32 low, u32 high)) {
+GT_FUNCTION(0x08BDB52Cu, insert_int64_in_order, Void, (Game &game, u32 hole, Ptr<Object_08BDB52C_1>, u32 low, u32 high)) {
     while (true) {
         const u32 previous_high = word(game, hole - 4u);
         const u32 previous_low = word(game, hole - 8u);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08BDB52Cu, func_08BDB52C, Void, (Game &game, u32 hole, Ptr<Object_
 }
 
 // Insertion sort of the 8-byte pairs in [first, last), ordered by the high word (signed), then the low word.
-GT_FUNCTION(0x08BDB8A0u, func_08BDB8A0, Void, (Game &game, Ptr<Object_08BDB52C_1> first, Ptr<Object_08BDB740_1> last)) {
+GT_FUNCTION(0x08BDB8A0u, insertion_sort_int64, Void, (Game &game, Ptr<Object_08BDB52C_1> first, Ptr<Object_08BDB740_1> last)) {
     GT_FRAME(0x20u);
     if (first == last) return;
     for (Ptr<Object_08BDB52C> current = address_of(first->f8); current != last; ++current) {
@@ -164,16 +164,16 @@ GT_FUNCTION(0x08BDB8A0u, func_08BDB8A0, Void, (Game &game, Ptr<Object_08BDB52C_1
             put(game, first, low);
             put(game, first + 4u, high);
         } else {
-            func_08BDB52C(game, current, first, low, high);
+            insert_int64_in_order(game, current, first, low, high);
         }
     }
 }
 
 // Partial sort of the pairs in [first, last) up to middle: a heap of [first, middle) keeps the smallest, then is sorted.
-GT_FUNCTION(0x08BDBA80u, func_08BDBA80, Void, (Game &game, Ptr<Object_08BDB740> first, Ptr<Object_08BDB740_1> middle, Ptr<Object_08BDB740_1> last)) {
+GT_FUNCTION(0x08BDBA80u, partial_sort_int64, Void, (Game &game, Ptr<Object_08BDB740> first, Ptr<Object_08BDB740_1> middle, Ptr<Object_08BDB740_1> last)) {
     {
         GT_FRAME(0x20u);
-        func_08BDB740(game, first, middle);
+        make_heap_int64(game, first, middle);
         if (middle < last) {
             const s32 count = signed_of(middle - first) >> 3;
             for (Ptr<Object_08BDB740_1> current = middle; current < last; ++current) {
@@ -184,16 +184,16 @@ GT_FUNCTION(0x08BDBA80u, func_08BDBA80, Void, (Game &game, Ptr<Object_08BDB740> 
                 if (signed_of(high) < signed_of(top_high) || (high == top_high && low < top_low)) {
                     current->f0 = top_low;
                     current->f4 = top_high;
-                    func_08BDB668(game, pointer_cast<Object_08BDB598>(first), 0u, static_cast<u32>(count), 0u, low, high);
+                    adjust_heap_int64(game, pointer_cast<Object_08BDB598>(first), 0u, static_cast<u32>(count), 0u, low, high);
                 }
             }
         }
     }
-    func_08BDB9EC(game, first, middle);
+    sort_heap_int64(game, first, middle);
 }
 
 // Copy-constructs the shared pointers (value, block) of [a0, a1) at a2 onward; returns the destination past the last.
-GT_FUNCTION(0x08BDBFE0u, func_08BDBFE0, Void, (Game &game, Ptr<Object_08BDBFE0> source, u32 last, Ptr<Object_08BDBFE0_2> destination)) {
+GT_FUNCTION(0x08BDBFE0u, copy_shared_pointer_range, Void, (Game &game, Ptr<Object_08BDBFE0> source, u32 last, Ptr<Object_08BDBFE0_2> destination)) {
     for (; source != last; ++source, ++destination) {
         if (destination == 0u) continue;
         destination->f0 = source->f0;
@@ -204,7 +204,7 @@ GT_FUNCTION(0x08BDBFE0u, func_08BDBFE0, Void, (Game &game, Ptr<Object_08BDBFE0> 
 }
 
 // Fills the shared pointers (value, block) of [a0, a1) with the one at a2.
-GT_FUNCTION(0x08BDC228u, func_08BDC228, Void, (Game &game, Ptr<Object_08BDC228> first, u32 last, Ptr<Object_08BDC228_2> source)) {
+GT_FUNCTION(0x08BDC228u, fill_shared_pointers, Void, (Game &game, Ptr<Object_08BDC228> first, u32 last, Ptr<Object_08BDC228_2> source)) {
     GT_FRAME(0x20u);
     for (Ptr<Object_08BDC228> current = first; current != last; ++current) {
         const u32 value = source->f0;
@@ -220,12 +220,12 @@ GT_FUNCTION(0x08BDC228u, func_08BDC228, Void, (Game &game, Ptr<Object_08BDC228> 
 }
 
 // Assigns the vector of 2-byte elements at a1 to the one at a0; returns a0.
-GT_FUNCTION(0x08BDDFDCu, func_08BDDFDC, Void, (Game &game, Ptr<Object_08BDDFDC> object, u32 other)) {
+GT_FUNCTION(0x08BDDFDCu, assign_pair_vector, Void, (Game &game, Ptr<Object_08BDDFDC> object, u32 other)) {
     assign_halfword_vector_147(game, object, other, 0x08BDD8D8u, 0x08BDD7B8u, 0x08B8CF98u);
 }
 
 // Assigns the vector of 2-byte elements at a1 to the one at a0 (second element type); returns a0.
-GT_FUNCTION(0x08BDEC3Cu, func_08BDEC3C, Void, (Game &game, Ptr<Object_08BDDFDC> object, u32 other)) {
+GT_FUNCTION(0x08BDEC3Cu, assign_pair_vector_2, Void, (Game &game, Ptr<Object_08BDDFDC> object, u32 other)) {
     assign_halfword_vector_147(game, object, other, 0x08BDD910u, 0x08BDD7C8u, 0x08B8CFE0u);
 }
 
@@ -234,8 +234,8 @@ GT_FUNCTION(0x08BDEDECu, func_08BDEDEC, Void, (Game &game, Ptr<Object_08BDE44C> 
     GT_FRAME(0x20u);
     for (Ptr<Object_08BDE44C> record = first; record != last; ++record) {
         record->f0 = source->f0;
-        func_08BDDFDC(game, address_of(record->f4), source + 4u);
-        func_08BDEC3C(game, address_of(record->f10), source + 0x10u);
+        assign_pair_vector(game, address_of(record->f4), source + 4u);
+        assign_pair_vector_2(game, address_of(record->f10), source + 0x10u);
     }
 }
 

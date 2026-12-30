@@ -21,7 +21,7 @@ u32 make_block_120(Game &game, u32 out) {
     const u32 block = static_cast<u32>(operator_new(game, 0x120u));
     put(game, block, methods_08CC1A10);
     put(game, block + 4u, 0u);
-    func_0888A600(game, block + 8u);
+    create_default_object_pair_2(game, block + 8u);
     for (u32 i = 0u; i < 3u; ++i) {
         const u32 record = block + 0x10u + i * 0x50u;
         put(game, record + 0x40u, 0u);
@@ -48,11 +48,11 @@ u32 make_block_120(Game &game, u32 out) {
 
 } // namespace
 
-GT_FUNCTION(0x0888A6ACu, func_0888A6AC, Word, (Game &game, Ptr<Object_0888A6AC> out)) {
+GT_FUNCTION(0x0888A6ACu, make_block, Word, (Game &game, Ptr<Object_0888A6AC> out)) {
     return make_block_120(game, out);
 }
 
-GT_FUNCTION(0x0888A78Cu, func_0888A78C, Word, (Game &game, Ptr<Object_0888A6AC> out)) {
+GT_FUNCTION(0x0888A78Cu, make_block_2, Word, (Game &game, Ptr<Object_0888A6AC> out)) {
     return make_block_120(game, out);
 }
 

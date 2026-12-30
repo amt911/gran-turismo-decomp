@@ -36,12 +36,12 @@ GT_FUNCTION(0x08848DB8u, mRaceParameter_new_object_for, Void, (Game &game, u32 o
 }
 
 // out = holder of a new 28-byte mCarParameter_construct_3(count, low byte of flag).
-GT_FUNCTION(0x08857EE4u, func_08857EE4, Void, (Game &game, u32 out, Ptr<Object_08857B24_1> count, u32 flag)) {
+GT_FUNCTION(0x08857EE4u, make_car_parameter_holder, Void, (Game &game, u32 out, Ptr<Object_08857B24_1> count, u32 flag)) {
     holder_new(game, out, 28u, 0x30u, [&](u32 object) { mCarParameter_construct_3(game, object, count, flag & 0xFFu); });
 }
 
 // Clears bits 18-19 of +0x60, releases +0x74 (gt_core_object_release_weak) and resets the smart pointers +0x64..+0x70.
-GT_FUNCTION(0x08A105B8u, func_08A105B8, Word, (Game &game, Ptr<Object_08A105B8> self)) {
+GT_FUNCTION(0x08A105B8u, mActor_release_references, Word, (Game &game, Ptr<Object_08A105B8> self)) {
     GT_FRAME(0x30u);
     const u32 flags = self->f60;
     const u32 object = self->f74;
@@ -71,12 +71,12 @@ GT_FUNCTION(0x08A5FA8Cu, hUInt_new_object_for_2, Void, (Game &game, Ptr<u32> out
 }
 
 // out = holder of a new 32-byte hLong_construct(first, second).
-GT_FUNCTION(0x08A83160u, func_08A83160, Void, (Game &game, Ptr<u32> out, u32, u32 first, u32 second)) {
+GT_FUNCTION(0x08A83160u, new_long_holder_from_words, Void, (Game &game, Ptr<u32> out, u32, u32 first, u32 second)) {
     holder_new(game, out, 32u, 0x30u, [&](u32 object) { hLong_construct(game, object, 0u, first, second); });
 }
 
 // out = holder of a new 36-byte hByteData_construct(source, size, extra).
-GT_FUNCTION(0x08A950D0u, func_08A950D0, Void, (Game &game, u32 out, Ptr<u8> source, u32 size, u32 extra)) {
+GT_FUNCTION(0x08A950D0u, make_holder_from_source, Void, (Game &game, u32 out, Ptr<u8> source, u32 size, u32 extra)) {
     holder_new(game, out, 36u, 0x30u, [&](u32 object) { hByteData_construct(game, object, source, size, extra); });
 }
 

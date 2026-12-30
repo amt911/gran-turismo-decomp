@@ -43,7 +43,7 @@ using namespace st_0888B640;
 
 // Moves the selection of self (only in state +0x1C == 1) from `from` (a1) to `to` (a2), using the view at +4 and the list
 // at +0x14.
-GT_FUNCTION(0x0888BAF0u, func_0888BAF0, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 from, u32 to)) {
+GT_FUNCTION(0x0888BAF0u, Class_08CC1B78_move_selection, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 from, u32 to)) {
     u32 result = 0u;
     u32 target = 0u;
     Ptr<Object_08865F04_2> first = 0u;
@@ -60,8 +60,8 @@ GT_FUNCTION(0x0888BAF0u, func_0888BAF0, Word, (Game &game, Ptr<Object_0888B1F8> 
             first = self->f14;
             second = 0u;
         } else {
-            func_08891E08(game, self->f14, 1u);
-            func_08892678(game, self->f14);
+            prepare_replay_entry_with_flag(game, self->f14, 1u);
+            rebuild_owned_replay_entry(game, self->f14);
             const Ptr<Object_08891014> cursor = func_08891644(game, pointer_cast<Object_08891534>(self->f14));
             const u32 row = func_08891488(game, cursor);
             if (signed_of(row) >= 0) {
@@ -69,10 +69,10 @@ GT_FUNCTION(0x0888BAF0u, func_0888BAF0, Word, (Game &game, Ptr<Object_0888B1F8> 
                 first = self->f4;
                 second = row;
             } else {
-                if ((result = func_08891624(game, self->f14)) == 0u) return result;
-                const Ptr<Object_0888BAF0_item> item = func_088DA788(game, self->f4, from);
+                if ((result = is_current_value_set_2(game, self->f14)) == 0u) return result;
+                const Ptr<Object_0888BAF0_item> item = get_slot_subobject(game, self->f4, from);
                 if (item->f14 <= 0) return item;
-                if ((result = func_088915A8(game, self->f14)) == 0u) return result;
+                if ((result = is_current_value_set(game, self->f14)) == 0u) return result;
                 target = 0x088DA8DCu;
                 first = self->f4;
                 second = to;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x0888BAF0u, func_0888BAF0, Word, (Game &game, Ptr<Object_0888B1F8> 
 
 // Closes the screen of self: stops the list by the state at +0x1C, resets the slots of every entry unless the race is
 // endless, sends message 5 to +0x18 and runs the callback at +0x24 with +0x30.
-GT_FUNCTION(0x0888BC00u, func_0888BC00, Word, (Game &game, Ptr<Object_0888B1F8> self)) {
+GT_FUNCTION(0x0888BC00u, Class_08CC1B78_close_screen, Word, (Game &game, Ptr<Object_0888B1F8> self)) {
     GT_FRAME(0xC0u);
     GT_LOCAL(Object_0889349C_1, local_0, 0u);
     const u32 state = self->f1C;
@@ -97,14 +97,14 @@ GT_FUNCTION(0x0888BC00u, func_0888BC00, Word, (Game &game, Ptr<Object_0888B1F8> 
     if (RaceParameter_endless(game, address_of(self->f4->f4[0u])) == 0u) {
         const s32 count = signed_of(func_088D9F80(game, self->f4));
         for (s32 index = 0; index < count; ++index) {
-            const u32 object = func_088DA588(game, self->f4, static_cast<u32>(index));
+            const u32 object = get_slot_selected_object(game, self->f4, static_cast<u32>(index));
             if (object == 0u) continue;
             call_virtual(game, object, 0x1Cu, {object, 1u});
             call_virtual(game, object, 0x18u, {object, 1u, 0x32u});
         }
     }
     local_0.f0 = 5u;
-    func_088936A4(game, pointer_cast<Object_088936A4>(self->f18), &local_0);
+    invoke_object_callback(game, pointer_cast<Object_088936A4>(self->f18), &local_0);
     const u32 callback = self->f24;
     if (callback != 0u) return call_pointer(game, callback, {self->f30}).v0;
     return callback;
@@ -119,18 +119,18 @@ GT_FUNCTION(0x0888C0E4u, func_0888C0E4, Word, (Game &game, Ptr<Object_0888B1F8> 
     const u32 flag_bits = flags->f0;
     const Ptr<Object_088D1858_2> pending = pointer_cast<Object_088D1858_2>(self->f4->f5E8.f28.f8);
     if ((flag_bits & 0x20u) == 0u) return flags;
-    const Ptr<u8> entry = func_088DA788(game, self->f4, key);
+    const Ptr<u8> entry = get_slot_subobject(game, self->f4, key);
     for (const u32 offset : {0x25u, 0x27u, 0x26u}) {
         const u32 busy = entry[offset];
         if (busy != 0u) return busy;
     }
     const u32 waiting = pending->f0[0u].f0;
     if (waiting == 0u) return waiting;
-    if ((result = func_088DB2C8(game, self->f4, key)) == 0u) return result;
-    const u32 index = func_088E0BE4(game, self->f4, value);
-    if (index != (result = func_088DAF90(game, self->f4, text_08CA0770)) &&
-        index != (result = func_088DAF90(game, self->f4, text_08CA0778)) &&
-        index != (result = func_088DAF90(game, self->f4, text_08CA0780)))
+    if ((result = is_mask_bit_set_2(game, self->f4, key)) == 0u) return result;
+    const u32 index = find_value_after_sync(game, self->f4, value);
+    if (index != (result = find_element_index_by_key_2(game, self->f4, text_08CA0770)) &&
+        index != (result = find_element_index_by_key_2(game, self->f4, text_08CA0778)) &&
+        index != (result = find_element_index_by_key_2(game, self->f4, text_08CA0780)))
         return result;
     put16(game, frame.at(0u), key);
     put8(game, self->f4->f5E8.f28.f8, 0u);
@@ -139,30 +139,30 @@ GT_FUNCTION(0x0888C0E4u, func_0888C0E4, Word, (Game &game, Ptr<Object_0888B1F8> 
 
 // Forwards (a1, a2, 1) to 0x088D08E0; then, in state +0x1C == 1 with the flag flag_word set and `value` (a2) below the limit of
 // the table, tail calls 0x088D2594(table, value, 0).
-GT_FUNCTION(0x0888C228u, func_0888C228, Void, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_0888C228_1> object, u32 value, u32 flag_word)) {
+GT_FUNCTION(0x0888C228u, set_value_and_update_table, Void, (Game &game, Ptr<Object_0888B1F8> self, Ptr<Object_0888C228_1> object, u32 value, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     Ptr<Object_088D1858_2> table = 0u;
     {
         GT_FRAME(0x10u);
-        func_088D08E0(game, object, value, 1u);
+        set_value_and_track_lowest(game, object, value, 1u);
         if (self->f1C != 1u) return;
         table = pointer_cast<Object_088D1858_2>(self->f4->f5E8.f28.f8);
         if (flag == 0u) return;
         const bool below = value < table->f22C.f4;
         if (!below) return;
     }
-    func_088D2594(game, table, value, 0u);
+    init_entry_table_2(game, table, value, 0u);
 }
 
 // Two differences for entry a1 of self: (object word - table word, table word - record word), from the pair at table+0x210
 // when the selector selector_word is 1, else from the 12-byte entry picked by record+0x30. A nonzero reverse_word reverses both.
-GT_FUNCTION(0x0888CAFCu, func_0888CAFC, DoubleWord, (Game &game, Ptr<Object_0888B1F8> self, u32 key, u32 selector_word, u32 reverse_word)) {
+GT_FUNCTION(0x0888CAFCu, get_entry_differences, DoubleWord, (Game &game, Ptr<Object_0888B1F8> self, u32 key, u32 selector_word, u32 reverse_word)) {
     const u32 selector = selector_word & 0xFFu;
     const u32 reverse = reverse_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<Object_08865F04_2> world = self->f4;
     const Ptr<Object_088D1858_2> table = pointer_cast<Object_088D1858_2>(world->f5E8.f28.f8);
-    const Ptr<Object_0888C228_1> record = func_088DA788(game, world, key);
+    const Ptr<Object_0888C228_1> record = get_slot_subobject(game, world, key);
     u32 table_time = 0u;
     u32 object_word = 0u;
     u32 table_word = 0u;
@@ -185,7 +185,7 @@ GT_FUNCTION(0x0888CAFCu, func_0888CAFC, DoubleWord, (Game &game, Ptr<Object_0888
 
 // Like 0x0888C0E4 for the flag bits 0x40 or 4 of entry `key` (a1) and no name test; with bit 4 set, `time` (f12) divided by
 // the object's virtual slot 0x10 must also reach 5.0.
-GT_FUNCTION(0x0888E62Cu, func_0888E62C, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 key, float time)) {
+GT_FUNCTION(0x0888E62Cu, Class_08CC1B78_try_dispatch_flagged_entry, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 key, float time)) {
     u32 result = 0u;
     GT_FRAME(0x40u);
     const Ptr<Object_0888E62C_flags> flags = func_0889417C(game, self->fC);
@@ -194,15 +194,15 @@ GT_FUNCTION(0x0888E62Cu, func_0888E62C, Word, (Game &game, Ptr<Object_0888B1F8> 
     if ((flag_bits & 0x40u) == 0u) {
         if ((flag_bits & 4u) == 0u) return flag_bits & 4u;
     }
-    const Ptr<u8> entry = func_088DA788(game, self->f4, key);
+    const Ptr<u8> entry = get_slot_subobject(game, self->f4, key);
     for (const u32 offset : {0x25u, 0x27u, 0x26u}) {
         const u32 busy = entry[offset];
         if (busy != 0u) return busy;
     }
     const u32 waiting = pending->f0[0u].f0;
     if (waiting == 0u) return waiting;
-    if ((result = func_088DB2C8(game, self->f4, key)) == 0u) return result;
-    const Ptr<Object_0888E62C_object> object = func_088DCD28(game, self->f4, key);
+    if ((result = is_mask_bit_set_2(game, self->f4, key)) == 0u) return result;
+    const Ptr<Object_0888E62C_object> object = get_entry_vehicle(game, self->f4, key);
     const u32 method = object->f0->f10;
     low_word_before(game, method);
     const float duration = call_pointer(game, method, {object}).f0;
@@ -214,7 +214,7 @@ GT_FUNCTION(0x0888E62Cu, func_0888E62C, Word, (Game &game, Ptr<Object_0888B1F8> 
 }
 
 // Returns the word at [row a1][column a2] of the two-column table at +0x1B0 of the block self (self) points to.
-GT_FUNCTION(0x0888EBF4u, func_0888EBF4, Word, (Game &game, Ptr<Object_0885CCDC_2> self, u32 row, u32 column)) {
+GT_FUNCTION(0x0888EBF4u, get_table_entry, Word, (Game &game, Ptr<Object_0885CCDC_2> self, u32 row, u32 column)) {
     const Ptr<Object_0888EBE0_answer> table = self->f0;
     return table->f1B0[row * 2u + column];
 }

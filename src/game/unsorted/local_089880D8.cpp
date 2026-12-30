@@ -43,20 +43,20 @@ void keyword_property(Game &game, Frame &frame, u32 self, u32 parser, u32 keywor
     if (order != 0u) return;
     const u32 text = frame.at(20u);
     put(game, text, kEmptyString);
-    (void)func_08987A74(game, parser, text);
-    if (func_08987A74(game, parser, text) == token) apply(word(game, self + 12u), text);
-    func_0898682C(game, parser, 1u);
+    (void)read_and_store_token(game, parser, text);
+    if (read_and_store_token(game, parser, text) == token) apply(word(game, self + 12u), text);
+    skip_brace_block(game, parser, 1u);
     release_string(game, word(game, text));
 }
 
 } // namespace
 
-// func_089880D8(this, parser): keyword_property for 0x08CA3960: a number (257) becomes the target's half
-// (func_08985D5C).
-GT_FUNCTION(0x089880D8u, func_089880D8, Void, (Game &game, Ptr<Object_089880D8> self, Ptr<Object_08970758_1> parser)) {
+// Class_08CCE498_parse_halfword_property(this, parser): keyword_property for 0x08CA3960: a number (257) becomes the target's half
+// (parse_signed_halfword).
+GT_FUNCTION(0x089880D8u, Class_08CCE498_parse_halfword_property, Void, (Game &game, Ptr<Object_089880D8> self, Ptr<Object_08970758_1> parser)) {
     Frame frame(game, 0x40u);
     keyword_property(game, frame, self, parser, text_08CA3960, 257u, [&](u32 target, u32 text) {
-        put16(game, target, func_08985D5C(game, word(game, text)));
+        put16(game, target, parse_signed_halfword(game, word(game, text)));
     });
 }
 

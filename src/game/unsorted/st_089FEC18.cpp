@@ -54,7 +54,7 @@ GT_FUNCTION(0x089FFDA0u, mCompositeActor_destroy, Word, (Game &game, Ptr<mCompos
         object->f38 = methods_08CC7588;
         Class_08CCEF10_destroy(game, address_of(object->f78));
     }
-    return func_08A101F8(game, pointer_cast<mActor>(object));
+    return mActor_destroy_2(game, pointer_cast<mActor>(object));
 }
 
 // Calls 0x08A10154(object) unless the word at +0x14 of what 0x08C0F084 returns is set (then returns that pointer).

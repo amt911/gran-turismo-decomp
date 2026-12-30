@@ -68,7 +68,7 @@ GT_FUNCTION(0x088845A0u, func_088845A0, Word, (Game &game, Ptr<Object_088845A0> 
 }
 
 // Advances the object's point at +0x3E0 along the direction of the entry at self + 0x70 + word(self + 0x3E8) * 68: builds vectors A
-// and B, scales B by the ratio of its lengths against +0x3E0, adds the moved result to self + 8 and calls func_088AB798(self, self + 4, 1)
+// and B, scales B by the ratio of its lengths against +0x3E0, adds the moved result to self + 8 and calls place_wheel_points_at_pose(self, self + 4, 1)
 // when the direction has positive length.
 GT_FUNCTION(0x088AD340u, func_088AD340, Void, (Game &game, Ptr<Object_088AB42C> self)) {
     GT_FRAME(0x60u);
@@ -86,29 +86,29 @@ GT_FUNCTION(0x088AD340u, func_088AD340, Void, (Game &game, Ptr<Object_088AB42C> 
     vector_b.f4 = entry->f4.f4;
     local_20[1] = entry->f4.f4;
     low_word_before(game, entry);  // still in v0 if the callees leave it alone
-    func_08B4AC30(game, &vector_b.f0, &vector_b.f0, &vector_a[0]);
-    const float length = func_08B4ABEC(game, pointer_cast<Object_088AB868_2>(&vector_b), position);
+    subtract_vector2(game, &vector_b.f0, &vector_b.f0, &vector_a[0]);
+    const float length = cross_vector2(game, pointer_cast<Object_088AB868_2>(&vector_b), position);
     if (!(0.0f < length)) return;
     const float own = func_08B4A708(game, position);
     float scale = 1.0f;
-    if (!(own == 0.0f)) scale = func_08B4ABCC(game, &vector_b, pointer_cast<Object_08B4ABCC_1>(position)) / own;
+    if (!(own == 0.0f)) scale = dot_vector2(game, &vector_b, pointer_cast<Object_08B4ABCC_1>(position)) / own;
     GT_LOCAL(float[2], copy, 8u);
     GT_LOCAL(float[2], direction, 0u);
     GT_LOCAL(float[2], moved, 0x10u);
     GT_LOCAL(float[2], target, 0x30u);
     copy[0] = vector_a[0];
     copy[1] = vector_a[1];
-    func_08B4AC30(game, &copy[0], &copy[0], &local_20[0]);
+    subtract_vector2(game, &copy[0], &copy[0], &local_20[0]);
     direction[1] = position->f4;
     direction[0] = position->f0;
-    func_08B4A560(game, &direction[0], scale);
+    scale_vector2(game, &direction[0], scale);
     moved[0] = copy[0];
     moved[1] = copy[1];
-    func_08B4AC0C(game, &moved[0], &moved[0], &direction[0]);
+    add_vector2(game, &moved[0], &moved[0], &direction[0]);
     target[0] = moved[0];
     target[1] = moved[1];
-    func_08B4AC0C(game, address_of(self->f4.f4), address_of(self->f4.f4), &target[0]);
-    func_088AB798(game, self, address_of(self->f4), 1u);
+    add_vector2(game, address_of(self->f4.f4), address_of(self->f4.f4), &target[0]);
+    place_wheel_points_at_pose(game, self, address_of(self->f4), 1u);
 }
 
 } // namespace gt::game

@@ -16,14 +16,14 @@ using namespace structured;
 // With virtual +0xA4 nonzero: if virtual +0xA0 is zero calls 0x08B4485C(object, 0) and 0x08B42710(object, 0); else walks the list
 // from 0x08B3F3C8(object + 0x8DC) (+0 entry, +8 next) for the first entry with byte +4 zero and stamp +0x30 away from the 64-bit
 // time a2:a3. That one is started (0x08B40A40) if its time +0x40 is zero, or sends a 0x58-byte block once 0xBB9 have passed.
-GT_FUNCTION(0x08B44948u, func_08B44948, Void, (Game &game, Ptr<Object_08B08450> object, u32 a1, u32 low, u32 high)) {
+GT_FUNCTION(0x08B44948u, service_next_pending_entry, Void, (Game &game, Ptr<Object_08B08450> object, u32 a1, u32 low, u32 high)) {
     GT_FRAME(0x80u);
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(Object_08B3E788, local_8, 8u);
     if (call_virtual(game, object, 0xA4u, {object, a1}).v0 == 0u) return;
     if (call_virtual(game, object, 0xA0u, {object}).v0 == 0u) {
-        func_08B4485C(game, object, 0u);
-        func_08B42710(game, object, 0u);
+        send_throttled_timestamp_2(game, object, 0u);
+        send_throttled_timestamp(game, object, 0u);
         return;
     }
     for (Ptr<Object_08B44948_link> link = func_08B3F3C8(game, address_of(object->f8DC)); link != 0u; link = link->f8) {
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B44948u, func_08B44948, Void, (Game &game, Ptr<Object_08B08450> 
         const u32 last_low = entry->f40;
         const u32 last_high = entry->f44;
         if ((last_low | last_high) == 0u) {
-            func_08B40A40(game, object, entry, 0u);
+            send_type_four_message(game, object, entry, 0u);
             entry->f40 = low;
             entry->f44 = high;
             return;
@@ -66,11 +66,11 @@ GT_FUNCTION(0x08B44948u, func_08B44948, Void, (Game &game, Ptr<Object_08B08450> 
         }
         const Ptr<Object_08B46270> holder = object->fB0;
         call_virtual(game, holder, 0x50u, {holder, entry + 0x12u});
-        func_08B3F478(game, &local_8);
+        reset_both_records(game, &local_8);
         gt_libc_memset(game, &local_0, 0u, 0x58u);
-        func_08B3E7FC(game, &local_8, pointer_cast<Object_08B3E7FC_1>(entry));
-        func_08B41F70(game, object, entry->f0);
-        func_08B42A90(game, object, 0x4E25u, &local_0, 0x58u, 0u, 1u, 0u, 0u);
+        copy_record_fields(game, &local_8, pointer_cast<Object_08B3E7FC_1>(entry));
+        remove_group_and_entry(game, object, entry->f0);
+        send_command_to_entries(game, object, 0x4E25u, &local_0, 0x58u, 0u, 1u, 0u, 0u);
         return;
     }
 }

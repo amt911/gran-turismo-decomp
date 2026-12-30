@@ -13,7 +13,7 @@ using namespace structured;
 // out[k] = sum_j v[j] * m[4*j + k] for a 4-float vector v and 4x4 row-major matrix m (the products are psp_mul, and a
 // +0.0f on the first term normalises -0.0); out == v reads all of v first and stores k = 0, 1, 3, 2.
 // Otherwise each out[k] is stored right after its sum.
-GT_FUNCTION(0x08C46A5Cu, func_08C46A5C, Void, (Game &game, Ptr<float> out, Ptr<float> matrix, Ptr<Vector4> vector)) {
+GT_FUNCTION(0x08C46A5Cu, transform_vector4, Void, (Game &game, Ptr<float> out, Ptr<float> matrix, Ptr<Vector4> vector)) {
     GT_FRAME(0x30u);
     if (out == vector) {
         const float x = vector->x, y = vector->y;

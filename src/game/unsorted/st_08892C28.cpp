@@ -46,7 +46,7 @@ using namespace st_08892C28;
 
 // Writes the signed halfword signed_value to the bit writer at self+0x28 through 0x08B1CA60: a 3-bit size class, a 1-bit sign,
 // then the magnitude in `width` bits. Returns what the final call returns.
-GT_FUNCTION(0x08894CC8u, func_08894CC8, Void, (Game &game, Ptr<Object_08894B70> self, u32 signed_value)) {
+GT_FUNCTION(0x08894CC8u, write_packed_halfword, Void, (Game &game, Ptr<Object_08894B70> self, u32 signed_value)) {
     const Ptr<Object_08B1C920> writer = address_of(self->f28);
     s32 magnitude = static_cast<s16>(signed_value);
     u32 unused_argument = signed_value;  // what the first call receives in the register the value skips
@@ -70,15 +70,15 @@ GT_FUNCTION(0x08894CC8u, func_08894CC8, Void, (Game &game, Ptr<Object_08894B70> 
             unused_argument = static_cast<u32>(step);
             size_class = width >> 1;
         }
-        func_08B1CA60(game, writer, unused_argument, size_class, 0u, 3u);
-        func_08B1CA60(game, writer, 0u, negative, 0u, 1u);
+        write_bits(game, writer, unused_argument, size_class, 0u, 3u);
+        write_bits(game, writer, 0u, negative, 0u, 1u);
     }
-    func_08B1CA60(game, writer, 0u, static_cast<u32>(magnitude), static_cast<u32>(magnitude >> 31), width);
+    write_bits(game, writer, 0u, static_cast<u32>(magnitude), static_cast<u32>(magnitude >> 31), width);
 }
 
 // Under the lock at this + 4, calls 0x088A1004 on each 0x7C-byte record of the table at *(this + 0x3C) (count at this + 0x38),
 // then unlocks; v0 is the unlock's answer.
-GT_FUNCTION(0x088A117Cu, func_088A117C, Word, (Game &game, Ptr<Object_088A1128> self)) {
+GT_FUNCTION(0x088A117Cu, Class_08CC27D0_apply_pending_records, Word, (Game &game, Ptr<Object_088A1128> self)) {
     const u32 lock = self + 4u;
     {
         GT_FRAME(0x20u);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x088A117Cu, func_088A117C, Word, (Game &game, Ptr<Object_088A1128> 
             s32 index = 0;
             u32 offset = 0u;
             do {
-                func_088A1004(game, self->f3C + offset);
+                apply_pending_record(game, self->f3C + offset);
                 ++index;
                 offset += 0x7Cu;
             } while (index < signed_of(self->f38));

@@ -16,7 +16,7 @@ namespace {
 
 // --- two stack-built pieces handed to a setter (2 addresses) -------------------------------------------------
 // a0 = the output holder. `first(a0 = sp)` and mGameInputButton_new_object_2(a0 = sp+4) build two handles (each checked against an
-// "empty" string), then func_08B21858 copies what the second holds (+0x14) from the first's name (+0x18), the
+// "empty" string), then copy_sized_data_2 copies what the second holds (+0x14) from the first's name (+0x18), the
 // output is released when it is not sp+4, and both temporaries are destroyed. v0 = the last destruction's answer.
 u32 frame_pair_assign(Game &game, u32 out, u32 source, u32 first_maker, u32 first_text) {
     GT_FRAME(0x30u);
@@ -29,7 +29,7 @@ u32 frame_pair_assign(Game &game, u32 out, u32 source, u32 first_maker, u32 firs
     const u32 second = second_cell;
     if (second == 0u) gt_core_null_object_check(game);
     const u32 name = func_08B21C64(game, first + 0x18u);
-    func_08B21858(game, second + 0x14u, name);
+    copy_sized_data_2(game, second + 0x14u, name);
     if (out != address_of(second_cell)) gt_core_holder_reset(game, out, second_cell);
     gt_core_holder_destroy(game, &second_cell);
     return gt_core_holder_destroy(game, &first_cell);
@@ -41,7 +41,7 @@ u32 swap_bytes(u32 value) {
 
 // A 64-bit value printed through a value object: 0x088418B4(sp + 4) fills a holder (reported through
 // gt_core_null_object_check(0x08C9C584) when null), func_0884177C(object) is released at once, and func_0888EB9C(object)'s
-// object holds a big-endian 64-bit value at `offset` (two wsbw byte swaps); func_08A83160(sp, a1, low, high)
+// object holds a big-endian 64-bit value at `offset` (two wsbw byte swaps); new_long_holder_from_words(sp, a1, low, high)
 // builds the value object that gt_core_holder_reset assigns to a0 unless it is the frame address; gt_core_holder_destroy ends it.
 u32 print_int64(Game &game, u32 out, u32 width, u32 offset) {
     GT_FRAME(0x20u);
@@ -55,7 +55,7 @@ u32 print_int64(Game &game, u32 out, u32 width, u32 offset) {
     const u32 value = func_0888EB9C(game, object);
     const u32 high = swap_bytes(word(game, value + offset));
     const u32 low = swap_bytes(word(game, value + offset + 4u));
-    func_08A83160(game, &local_0, width, low, high);
+    new_long_holder_from_words(game, &local_0, width, low, high);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }

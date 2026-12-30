@@ -49,15 +49,15 @@ u32 word_unaligned(Runtime &rt, u32 address) {
 
 GT_FUNCTION(0x0888EE48u, func_0888EE48, Word, (Game &game, Ptr<Object_0888EA68> self, u32 first_argument, u32 second_argument)) {
     GT_FRAME(0x50u);
-    if (func_0888FC28(game, first_argument) == 0u) {
+    if (is_replay_header_valid(game, first_argument) == 0u) {
         return 0u;
     }
-    if (self->f1D4 != 0u) func_0888EA68(game, self);
+    if (self->f1D4 != 0u) release_loaded_objects(game, self);
     func_0888F3CC(game, frame.at(0u));
     func_0888F53C(game, frame.at(0u), first_argument, second_argument);
     const u32 value = word(game, frame.at(4u));
     self->f0 = value;
-    const u32 first = func_08890068(game, frame.at(0u));
+    const u32 first = relocate_file_pointers(game, frame.at(0u));
     put(game, frame.at(0x10u), first);
     const u32 source = func_0888F548(game, frame.at(0u));
     copy_words(game, self + 8u, source, 94u);
@@ -78,28 +78,28 @@ GT_FUNCTION(0x0888EE48u, func_0888EE48, Word, (Game &game, Ptr<Object_0888EA68> 
             target->f0[2u] = 0u; // the original swaps the index before the loop, so always 0
         }
     }
-    func_08890478(game, frame.at(0u), address_of(self->f188));
-    func_08890448(game, frame.at(0u), address_of(self->f190));
-    func_08890418(game, frame.at(0u), address_of(self->f198));
+    read_header_front_part(game, frame.at(0u), address_of(self->f188));
+    read_header_block(game, frame.at(0u), address_of(self->f190));
+    read_header_array(game, frame.at(0u), address_of(self->f198));
     for (u32 slot = 0u; slot != 4u; ++slot) {
-        if (func_0888FF7C(game, frame.at(0u), slot) == 0u) continue;
+        if (has_entry_with_id(game, frame.at(0u), slot) == 0u) continue;
         const Ptr<Object_0881AFA0_1> registered = static_cast<u32>(operator_new(game, 8u));
-        func_088A79AC(game, registered, 0u);
+        create_car_parameter(game, registered, 0u);
         self->f1A0[slot].f0 = registered;
-        func_088902EC(game, frame.at(0u), slot, registered);
+        send_entry_value_by_id(game, frame.at(0u), slot, registered);
         if (static_cast<s32>(self->f1D0) < 0) {
             if (CarParameter_target(game, pointer_cast<Object_088A5928>(self->f1A0[slot].f0)) != 0u)
                 self->f1D0 = slot;
         }
         for (u32 part = 0u; part != 2u; ++part) {
-            if (func_08890004(game, frame.at(0u), slot, part) == 0u) continue;
+            if (is_item_index_in_range(game, frame.at(0u), slot, part) == 0u) continue;
             const Ptr<Object_08866510_4> block = static_cast<u32>(operator_new(game, 0x30u));
-            func_08897B8C(game, block);
+            Class_08CC1FF0_construct(game, block);
             put(game, self + 0x1B0u + slot * 8u + part * 4u, block);
-            func_08890330(game, frame.at(0u), slot, part, block);
+            assign_record_item(game, frame.at(0u), slot, part, block);
         }
     }
-    if (word(game, frame.at(0x10u)) != 0u) func_08890554(game, frame.at(0u));
+    if (word(game, frame.at(0x10u)) != 0u) unrelocate_file_pointers(game, frame.at(0u));
     self->f1D4 = 1u;
     func_0888F3E0(game);
     return 1u;
@@ -122,9 +122,9 @@ GT_FUNCTION(0x08A2E8CCu, mPDINetwork_register_members, Word, (Game &game, Ptr<Ob
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, holder);
-    u32 result = func_08B8850C(game, self, &g_08CF6F14, 0x08C1AA40u);
+    u32 result = register_method_by_symbol(game, self, &g_08CF6F14, 0x08C1AA40u);
     for (const auto &registration : kRegistrations)
-        result = func_08B87108(game, self, registration[0], registration[1]);
+        result = register_native_method(game, self, registration[0], registration[1]);
     return result;
 }
 

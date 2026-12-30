@@ -25,21 +25,21 @@ GT_FUNCTION(0x089178ACu, func_089178AC, Void, (Game &game)) {
 
 // Passes element `index` of the word array at owner + 8 on to 0x08927B04.
 GT_FUNCTION(0x08917A58u, func_08917A58, Word, (Game &game, Ptr<Object_08917A58> owner, u32 index, float amount)) {
-    return func_08927B04(game, owner->f8[index], amount);
+    return forward_nonnegligible_amount(game, owner->f8[index], amount);
 }
 
 // Passes element `index` (the third argument) of the word array at owner + 8 on to 0x089281E4.
 GT_FUNCTION(0x08917E70u, func_08917E70, Void, (Game &game, Ptr<Object_08917E70> owner, u32 mode, u32 index)) {
-    func_089281E4(game, owner->f8[index], mode);
+    set_mode_and_apply(game, owner->f8[index], mode);
 }
 
 // Forwards the object at owner + 8 to 0x089281E4 when the third argument is negative, else to 0x08927550.
 GT_FUNCTION(0x08917ECCu, func_08917ECC, Void, (Game &game, Ptr<Object_0888E77C_2> owner, u32 mode, s32 selector)) {
     const Ptr<Object_0891FC34_3> object = owner->f8[0u];
     if (selector < 0) {
-        func_089281E4(game, object, mode);
+        set_mode_and_apply(game, object, mode);
     } else {
-        func_08927550(game, object, mode, static_cast<u32>(selector));
+        select_item_unless_locked(game, object, mode, static_cast<u32>(selector));
     }
 }
 
@@ -47,18 +47,18 @@ GT_FUNCTION(0x08917ECCu, func_08917ECC, Void, (Game &game, Ptr<Object_0888E77C_2
 GT_FUNCTION(0x08917F44u, func_08917F44, Void, (Game &game, Ptr<Object_08917E54> owner)) {
     const Ptr<Object_08927278> object = owner->f8;
     object->f2180 = 0u;
-    func_08927278(game, owner->f8);
+    reset_entries_select_first(game, owner->f8);
 }
 
 // Returns 0x10 past what 0x089277B4 gives for element `index` of the word array at owner + 8.
-GT_FUNCTION(0x08918040u, func_08918040, Word, (Game &game, Ptr<Object_08917938> owner, u32 index)) {
+GT_FUNCTION(0x08918040u, get_indexed_entry_data, Word, (Game &game, Ptr<Object_08917938> owner, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08918040_result_v2> result = func_089277B4(game, owner->f8[index]);
     return result + 0x10u;
 }
 
 // Whether the byte at +0xC0 of what 0x089277A4 gives for (owner's word +0xC, 3) is set.
-GT_FUNCTION(0x08918148u, func_08918148, Word, (Game &game, Ptr<Object_0888E77C_2> owner)) {
+GT_FUNCTION(0x08918148u, is_entry_flag_set_2, Word, (Game &game, Ptr<Object_0888E77C_2> owner)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08918148_entry> entry = func_089277A4(game, owner->f8[1u], 3u);
     return entry->fC0 != 0u ? 1u : 0u;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08918148u, func_08918148, Word, (Game &game, Ptr<Object_0888E77C_2
 
 // With the byte +0x2180 of the object at self + 8 set and index <= 0: whether virtual +0x24 (self, 0, index)
 // returns `expected`. Otherwise 0.
-GT_FUNCTION(0x08918438u, func_08918438, Word, (Game &game, Ptr<Object_0888E77C_2> self, u32 expected, s32 index)) {
+GT_FUNCTION(0x08918438u, is_value_matching, Word, (Game &game, Ptr<Object_0888E77C_2> self, u32 expected, s32 index)) {
     GT_FRAME(0x10u);
     bool matches = false;
     if (u8_at(game, self->f8[0u] + 0x2180u) != 0u && index <= 0) {
@@ -77,13 +77,13 @@ GT_FUNCTION(0x08918438u, func_08918438, Word, (Game &game, Ptr<Object_0888E77C_2
 
 // Stores (first, second) at object +0x1F8 / +0x1FC, resets its state, then searches the table `first` (count at +0x20,
 // 0x7C-byte entries at +0x24, three word pointers at +0x34) for a word equal to 0x64; sets byte 0x08CF212C if none.
-GT_FUNCTION(0x089191DCu, func_089191DC, Word, (Game &game, Ptr<Object_08918B40> object, Ptr<Object_08907AA0> first, Ptr<Object_08907AA0> second)) {
+GT_FUNCTION(0x089191DCu, set_tables_and_reset_state, Word, (Game &game, Ptr<Object_08918B40> object, Ptr<Object_08907AA0> first, Ptr<Object_08907AA0> second)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0891A698> block = object->f204;
     object->f1F8 = first;
     object->f1FC = second;
     object->f200 = 0u;
-    func_089262EC(game, pointer_cast<Object_089262EC>(block));
+    call_method_along_chain(game, pointer_cast<Object_089262EC>(block));
     object->f208 = 0.0f;
     g_08CF212C = 0u;
     const Ptr<Object_08907AA0> table = object->f1F8;

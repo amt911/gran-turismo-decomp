@@ -17,10 +17,10 @@ using namespace structured;
 
 // Chains two pointer-to-member calls (self+0x14 on *source, then self+0x1C on its answer) and builds a holder from the
 // result and its word +0x10, which is stored into destination. context (t0) goes to 0x08AA2A30, whose value feeds the second call.
-GT_FUNCTION(0x08C10A58u, func_08C10A58, Word, (Game &game, Ptr<Object_08C10A58> self, u32 destination, Ptr<Object_08C10A58_2> source, u32, u32 context)) {
+GT_FUNCTION(0x08C10A58u, Class_08CCFFD8_get_indexed_color, Word, (Game &game, Ptr<Object_08C10A58> self, u32 destination, Ptr<Object_08C10A58_2> source, u32, u32 context)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 extra = func_08AA2A30(game, context);
+    const u32 extra = get_held_integer(game, context);
 
     const u32 object = source->f0;
     const u32 first_code = self->f18;
@@ -46,9 +46,9 @@ GT_FUNCTION(0x08C10A58u, func_08C10A58, Word, (Game &game, Ptr<Object_08C10A58> 
     const Ptr<Object_08C10A58_answer> answer = call_pointer(game, second_target, {second_this, extra}).v0;
 
     GT_LOCAL(Object_08BEFE64_1, local, 0x10u);
-    func_0896418C(game, address_of(local), answer);
+    copy_vec4_over_default_2(game, address_of(local), answer);
     local.f10 = answer->f10;
-    func_08BEFE64(game, address_of(local_0), &local);
+    make_color_object(game, address_of(local_0), &local);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }

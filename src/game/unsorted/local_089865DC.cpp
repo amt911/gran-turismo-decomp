@@ -14,12 +14,12 @@ using namespace structured;
 namespace {
 
 u32 get_char(Game &game, u32 source) {
-    return func_089EC9C8(game, source);
+    return read_next_character(game, source);
 }
 
 } // namespace
 
-GT_FUNCTION(0x089865DCu, func_089865DC, Word, (Game &game, Ptr<Object_08970758_1> source)) {
+GT_FUNCTION(0x089865DCu, skip_comments_and_directives, Word, (Game &game, Ptr<Object_08970758_1> source)) {
     constexpr u32 kEmptyRep = &g_08D74FD0;
     constexpr u32 kEndOfInput = 0xFFFFFFFFu;
     GT_FRAME(0x40u);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x089865DCu, func_089865DC, Word, (Game &game, Ptr<Object_08970758_1
             current = get_char(game, source);
             if (current == kEndOfInput || current == 0x0Au) break;
         }
-        func_089861BC(game, source, pointer_cast<Object_089861BC_1>(&string_slot));
+        parse_numbered_quoted_text(game, source, pointer_cast<Object_089861BC_1>(&string_slot));
         const Ptr<Object_089865DC_rep> rep = string_slot - 0xCu;
         if (rep != kEmptyRep) {
             const u32 count = exchange_and_add(game, address_of(rep->f8), kEndOfInput);
@@ -65,23 +65,23 @@ GT_FUNCTION(0x089865DCu, func_089865DC, Word, (Game &game, Ptr<Object_08970758_1
         return current;
     }
     if (second != 0x2Au) {
-        func_089EC958(game, source, second);
+        push_back_character(game, source, second);
         return 0x2Fu;
     }
 
     // "/*": the end of input inside the first two characters gives everything back.
     const u32 first = get_char(game, source);
     if (first == kEndOfInput) {
-        func_089EC958(game, source, kEndOfInput);
-        func_089EC958(game, source, 0x2Au);
+        push_back_character(game, source, kEndOfInput);
+        push_back_character(game, source, 0x2Au);
         return 0x2Fu;
     }
     u32 previous = first;
     current = get_char(game, source);
     if (current == kEndOfInput) {
-        func_089EC958(game, source, kEndOfInput);
-        func_089EC958(game, source, previous);
-        func_089EC958(game, source, 0x2Au);
+        push_back_character(game, source, kEndOfInput);
+        push_back_character(game, source, previous);
+        push_back_character(game, source, 0x2Au);
         return 0x2Fu;
     }
     s32 depth = 1;

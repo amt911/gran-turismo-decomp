@@ -112,13 +112,13 @@ GT_FUNCTION(0x08AAC888u, stBool_fill_class, Word, (Game &game)) {
 }
 
 // Address of word slot `index` of the 26 at `slots`, or of the spare slot when out of range.
-GT_FUNCTION(0x08AAC938u, func_08AAC938, Word, (Game &, u32 slots, u32 index)) {
+GT_FUNCTION(0x08AAC938u, get_slot_or_spare, Word, (Game &, u32 slots, u32 index)) {
     return index < 0x1Au ? slots + index * 4u : (&g_08CF6FDC).address;
 }
 
 // Evicts `key` from the 2048-entry cache at `table` (16 bytes: key, check = key+0x14, owner, holder) when the entry still
 // matches key, check and *owner: clears it, resets the owner field and assigns a fresh holder.
-GT_FUNCTION(0x08AAD700u, func_08AAD700, Void, (Game &game, u32 table, Ptr<Object_08AAD700_1> key, Ptr<Object_08AAD700_2> object)) {
+GT_FUNCTION(0x08AAD700u, evict_cache_entry, Void, (Game &game, u32 table, Ptr<Object_08AAD700_1> key, Ptr<Object_08AAD700_2> object)) {
     GT_FRAME(0x20u);
     if (key == 0u) return;
     const u32 owner = object->f0;
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08AAD700u, func_08AAD700, Void, (Game &game, u32 table, Ptr<Object
     GT_LOCAL(u32, fresh, 0u);
     entry->f0 = 0u;
     entry->f4 = 0u;
-    func_08A6A23C(game, address_of(entry->f8), pointer_cast<Object_08A6A23C_1>(&g_08CF6FDC));
+    assign_reference_2(game, address_of(entry->f8), pointer_cast<Object_08A6A23C_1>(&g_08CF6FDC));
     func_08A5D414(game, &fresh, &g_08CF6ED8);
     if (holder != address_of(fresh)) gt_core_holder_reset(game, holder, fresh);
     gt_core_holder_destroy(game, &fresh);

@@ -98,7 +98,7 @@ using namespace st_088F7364;
 
 // Copies the 16 bytes src -> dst, writes dst+0x10..+0x18 from pair and dst+0x1C..+0x2C from ext, clears word dst+0x30
 // and bytes dst+0xFC/+0xFD, sets bit 8 / clears bit 9 of word dst+0x100, and returns that word.
-GT_FUNCTION(0x088F7364u, func_088F7364, Void, (Game &game, Ptr<Object_088F5BB8_2> dst, u32 src, Ptr<Vector3> pair, Ptr<Object_088F7364_3> ext)) {
+GT_FUNCTION(0x088F7364u, initialize_record_2, Void, (Game &game, Ptr<Object_088F5BB8_2> dst, u32 src, Ptr<Vector3> pair, Ptr<Object_088F7364_3> ext)) {
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put_float(game, dst + offset, float_at(game, src + offset));
     const float ext0 = ext->f0;  // all five are read before any is stored (the ranges may overlap)
     const float ext1 = ext->f4;
@@ -123,7 +123,7 @@ GT_FUNCTION(0x088F7364u, func_088F7364, Void, (Game &game, Ptr<Object_088F5BB8_2
 
 // a0 = vector of 28-byte elements, a1 = record {count, list}: resizes the vector to `count` elements (erasing the tail or
 // appending copies of a temporary built from the record), then hands element i the i-th word of the list.
-GT_FUNCTION(0x0892A454u, func_0892A454, Word, (Game &game, Ptr<Object_0892A454> vector, Ptr<Object_0892A454_1> record)) {
+GT_FUNCTION(0x0892A454u, resize_and_assign_elements, Word, (Game &game, Ptr<Object_0892A454> vector, Ptr<Object_0892A454_1> record)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_0892A424, prototype, 4u);
     const u32 wanted = record->f0;  // read before the call (its delay slot)
@@ -132,7 +132,7 @@ GT_FUNCTION(0x0892A454u, func_0892A454, Word, (Game &game, Ptr<Object_0892A454> 
     const Ptr<Object_08BDE18C_2> begin = vector->f0;
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2) * 0xB6DB6DB7u;  // / 28, exact
     if (wanted < size) {
-        func_08BDEE7C(game, vector, begin + wanted * 28u, end);
+        erase_records(game, vector, begin + wanted * 28u, end);
     } else {
         func_08BDF434(game, vector, pointer_cast<Object_08BDE44C>(Ptr<Object_08BDE44C_1>(end)), wanted - size, pointer_cast<Object_08BDF434_3>(&prototype));
     }
@@ -175,8 +175,8 @@ GT_FUNCTION(0x08AB4EE8u, hNumeric_register_members, Word, (Game &game, Ptr<Objec
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, handle);
-    func_08B87108(game, self, text_08CB3E78, 0x08AB4E18u);
-    return func_08B87108(game, self, text_08CB3E80, 0x08AB4CECu);
+    register_native_method(game, self, text_08CB3E78, 0x08AB4E18u);
+    return register_native_method(game, self, text_08CB3E80, 0x08AB4CECu);
 }
 
 } // namespace gt::game

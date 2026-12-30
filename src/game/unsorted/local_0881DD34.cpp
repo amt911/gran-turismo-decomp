@@ -36,7 +36,7 @@ u32 push_back(Game &game, u32 vector, u32 element) {
 } // namespace
 
 // Adds up to 30 entries from the object at +0x354 into the owner's list; flag selects text or plain records.
-GT_FUNCTION(0x0881DD34u, func_0881DD34, Void, (Game &game, Ptr<u32> owner, u32 object, u32 flag)) {
+GT_FUNCTION(0x0881DD34u, list_favorite_cars, Void, (Game &game, Ptr<u32> owner, u32 object, u32 flag)) {
     const u32 masked_flag = flag & 0xFFu;
     GT_FRAME(0x50u);
     const u32 text = frame.at(4u);
@@ -54,7 +54,7 @@ GT_FUNCTION(0x0881DD34u, func_0881DD34, Void, (Game &game, Ptr<u32> owner, u32 o
             const GuestResult color = call_address(game, 0x088A6164u, {entry});
             const u32 low_code = static_cast<u32>(again);
             const u32 high_code = static_cast<u32>(again >> 32);
-            const u32 code = func_0881A8C0(game, word(game, object_slot), color.a1, low_code, high_code, color.v0);
+            const u32 code = get_color_owned_count(game, word(game, object_slot), color.a1, low_code, high_code, color.v0);
             const Ptr<Object_08A8220C> holder = *owner;
             if (holder == 0u) (void)call_address(game, 0x08A5BB7Cu, {text_08C99264});
             const u64 low = CarParameter_car_code(game, entry);
@@ -65,7 +65,7 @@ GT_FUNCTION(0x0881DD34u, func_0881DD34, Void, (Game &game, Ptr<u32> owner, u32 o
         } else {
             const Ptr<Object_08A8220C> holder = *owner;
             if (holder == 0u) (void)call_address(game, 0x08A5BB7Cu, {text_08C99264});
-            func_08857EE4(game, address_of(plain), entry, 0u);
+            make_car_parameter_holder(game, address_of(plain), entry, 0u);
             const u32 after_push = push_back(game, holder + 0x14u, address_of(plain));
             (void)call_address(game, 0x08A5B9ECu, {address_of(plain), after_push});
         }

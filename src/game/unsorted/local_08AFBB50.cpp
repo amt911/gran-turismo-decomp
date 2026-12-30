@@ -15,14 +15,14 @@ namespace {
 u32 draft_08AFB_group(Game &game, u32 self, u32 a1, u32 a2, u32 value, u32 count, u32 extra1, u32 extra2) {
     GT_FRAME(0x100u);
     GT_LOCAL(Object_08AFA5C0, local_0, 0u);
-    func_08AFB4E8(game, self);
+    Class_08CD77F0_construct_2(game, self);
     put(game, self, methods_08CD78F8);
     put(game, self + 0xD4u, methods_08CD7954);
     put(game, self + 0xD8u, 0u);
     put(game, self + 0xDCu, 0u);
-    func_08AFB4B4(game, &local_0);
+    Class_08CD77F0_construct(game, &local_0);
     Class_08CD77F0_destroy(game, &local_0);
-    return func_08AFA88C(game, self, a1, a2, value, count, extra1, extra2);
+    return start_query_2(game, self, a1, a2, value, count, extra1, extra2);
 }
 
 } // namespace

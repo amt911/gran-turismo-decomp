@@ -44,7 +44,7 @@ inline float ordered_div(float a, float b) {
 
 // 0x08B6E920 (f12 = x): the shape of fdlibm's expm1f, returning expm1(x) in f0.
 // The constants are floats in .rodata (0x08CB6568..0x08CB65B8).
-GT_FUNCTION(0x08B6E920u, func_08B6E920, Float, (Game &game, float x)) {
+GT_FUNCTION(0x08B6E920u, compute_exp_minus_one, Float, (Game &game, float x)) {
     const u32 raw = bits_of(x);
     const u32 magnitude = raw & 0x7FFFFFFFu;
     const u32 sign = raw & 0x80000000u;

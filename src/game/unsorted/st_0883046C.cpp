@@ -99,7 +99,7 @@ GT_FUNCTION(0x0883046Cu, MOrganizer_getGhostSlotID, Void, (Game &game, u32 desti
     const Ptr<Object_08865F04_2> converted = func_0885EDEC(game, context);
     const u32 object = checked_object_010(game.rt, game.ctx, pointer);
     const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
-    const u32 result = func_088DA9E0(game, converted, value);
+    const u32 result = get_slot_value_or_minus_one(game, converted, value);
     if (signed_of(result) < 0) return;
     adhoc_new_integer_object(game, frame.at(0u), result);
     move_holder_010(game.rt, game.ctx, destination, frame.at(0u));
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08830D6Cu, MOrganizer_reloadCourse, Void, (Game &game, u32 destina
         low = (both = call_virtual(game, object, 0x50u, {object})).v0;
         high = both.v1;
     }
-    const u32 result = func_0885FD54(game, context, 0u, low, high);
+    const u32 result = reload_course(game, context, 0u, low, high);
     adhoc_new_bool_object(game, frame.at(4u), result);
     move_holder_010(game.rt, game.ctx, destination, frame.at(4u));
 }
@@ -143,7 +143,7 @@ GT_FUNCTION(0x088312C0u, MOrganizer_getGadgetIDFromName, Void, (Game &game, u32 
     call_virtual(game, object, 0xCu, {frame.at(0xCu), object});
     const Ptr<Object_0881B068> context = script_context_010(game.rt, game.ctx, frame.at(8u), source);
     const Ptr<Object_08865F04_2> target = func_0885EDF8(game, context);
-    const u32 result = func_088DAF90(game, target, word(game, frame.at(0xCu)));
+    const u32 result = find_element_index_by_key_2(game, target, word(game, frame.at(0xCu)));
     adhoc_new_integer_object(game, frame.at(4u), result);
     move_holder_010(game.rt, game.ctx, destination, frame.at(4u));
     release_string_010(game.rt, game.ctx, word(game, frame.at(0xCu)), frame.at(0u));
@@ -155,14 +155,14 @@ GT_FUNCTION(0x08833454u, MOrganizer_extractRaceParameterFromGameWorld, Void, (Ga
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08861CB0_1, local_4, 4u);
-    func_088D65DC(game, &local_4);
+    Class_08CC36F8_construct(game, &local_4);
     const Ptr<Object_08B0980C> root = func_08B0979C(game);
     const Ptr<Object_08B089DC> node = func_08B0980C(game, root);
     const u32 data = func_08B08AC0(game, node);
-    func_088D5108(game, &local_4, data);
+    read_header_from_buffer(game, &local_4, data);
     mRaceParameter_new_object_for(game, address_of(local_0), address_of(local_4));
     move_holder_010(game.rt, game.ctx, destination, address_of(local_0));
-    func_088D5CF0(game, &local_4);
+    release_owned_object(game, &local_4);
 }
 
 // When count (a2) > 0, passes the context and the virtual +0xDC and +0xD8 of the object at a3 to 0x08864AC8 and stores
@@ -198,7 +198,7 @@ GT_FUNCTION(0x088341ECu, MOrganizer_pauseHandleAvailable, Void, (Game &game, u32
 
 // When count (a2) > 0, hands the string made from the first argument of the list (a3) to 0x088350E4 of the current
 // record; when there is a second one of the class 0x088292D0 gives, it is assigned to the record's +0x7C.
-GT_FUNCTION(0x088355B4u, func_088355B4, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_088355B4_3> list)) {
+GT_FUNCTION(0x088355B4u, set_name_and_organizer, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_088355B4_3> list)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -246,8 +246,8 @@ GT_FUNCTION(0x088357A0u, mRaceFadeActor_register_members, Word, (Game &game, Ptr
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, found);
 
-    func_08B8850C(game, object, &g_08CF6F14, 0x08835760u);
-    func_08B8A004(game, object, table_08CF6F24, 0x088355B4u);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x08835760u);
+    register_value_member_with_pair(game, object, table_08CF6F24, 0x088355B4u);
 
     const u32 first_low = method_08C880D4[0u];
     const u32 first_high = g_08C880D8;
@@ -257,7 +257,7 @@ GT_FUNCTION(0x088357A0u, mRaceFadeActor_register_members, Word, (Game &game, Ptr
     put(game, frame.at(0x24u), first_high);
     local_18[0] = second_low;
     local_18[1] = second_high;
-    func_08B8C958(game, object, text_08C9B5EC, frame.at(0x20u), address_of(local_18[0]));
+    register_paired_member_2(game, object, text_08C9B5EC, frame.at(0x20u), address_of(local_18[0]));
 
     const u32 third_low = method_08C880C4[0u];
     const u32 third_high = g_08C880C8;
@@ -267,7 +267,7 @@ GT_FUNCTION(0x088357A0u, mRaceFadeActor_register_members, Word, (Game &game, Ptr
     local_10[1] = third_high;
     local_8[0] = fourth_low;
     local_8[1] = fourth_high;
-    return func_08B8C7DC(game, object, text_08C9B5F4, address_of(local_10[0]), address_of(local_8[0]));
+    return register_paired_member(game, object, text_08C9B5F4, address_of(local_10[0]), address_of(local_8[0]));
 }
 
 } // namespace gt::game

@@ -25,33 +25,33 @@ static void write_record_geometry_625(Game &game, u32 record, u32 point, u32 nea
     put(game, record + 8u, z);
     put(game, record + 4u, y);
     const u64 near_pair = func_08BAE264(game, near_side, point);
-    func_08BAE2B0(game, record + 0xCu, static_cast<u32>(near_pair), static_cast<u32>(near_pair >> 32));
+    compute_cross_product(game, record + 0xCu, static_cast<u32>(near_pair), static_cast<u32>(near_pair >> 32));
     const u32 joined = func_08C46D64(game, point);
-    func_08BAE364(game, record + 0x18u, joined);
+    negate_vector3(game, record + 0x18u, joined);
     const u64 far_pair = func_08BAE264(game, far_side, point);
     put(game, pair + 4u, static_cast<u32>(far_pair >> 32));
     put(game, pair, static_cast<u32>(far_pair));
     const u32 box = func_08C4ACC8(game, pair);
-    func_08BAE2B0(game, spare, word(game, box), word(game, box + 4u));
-    func_08BAE364(game, record + 0x24u, spare);
+    compute_cross_product(game, spare, word(game, box), word(game, box + 4u));
+    negate_vector3(game, record + 0x24u, spare);
 }
 // Computes the record's offset, packs its fields and registers it with 0x08B06978.
 static void finish_record_625(Game &game, u32 record, u32 first_other, u32 second_other, u32 value, u32 field_low,
                               u32 field_high, float scale, float bound, float offset) {
-    const float amount = func_08B061D8(game, record, first_other, second_other, scale, bound, offset);
+    const float amount = sum_products_minus_offset(game, record, first_other, second_other, scale, bound, offset);
     put_float(game, record + 0x64u, amount);
     u32 packed = with_bit_field(word(game, record + 0x6Cu), 0xFFFu, 0u, 12u);
     packed = with_bit_field(packed, field_low, 12u, 10u);
     packed = with_bit_field(packed, field_high, 22u, 10u);
     put(game, record + 0x6Cu, packed);
-    func_08B06978(game, record, first_other, second_other, value);
+    prepare_two_body_constraint(game, record, first_other, second_other, value);
 }
 
 } // namespace
 
 // Appends up to three 0x70-byte records to the table, shaped by shape; returns the old count plus 3, or plus 2 when
 // the reach at shape+0x30 is zero. value, the other pair, the packed fields and scale/bound shape each record.
-GT_FUNCTION(0x08B07048u, func_08B07048, Word, (Game &game, Ptr<Object_08B06C10> table, Ptr<Object_08AFEC54_1> value, Ptr<Object_08B014BC_1> shape, Ptr<Object_08AFD524> first_other,
+GT_FUNCTION(0x08B07048u, append_shape_constraint_records, Word, (Game &game, Ptr<Object_08B06C10> table, Ptr<Object_08AFEC54_1> value, Ptr<Object_08B014BC_1> shape, Ptr<Object_08AFD524> first_other,
                                                Ptr<Object_08AFD524> second_other, u32 field_low, u32 field_high, float scale,
                                                float bound)) {
     const float lowest = float_of(0xFF7FFFFFu);
@@ -66,14 +66,14 @@ GT_FUNCTION(0x08B07048u, func_08B07048, Word, (Game &game, Ptr<Object_08B06C10> 
     GT_LOCAL(float, spare, 0xDCu);
 
     const u32 carried = func_08C4AC68(game, shape + 0x24u);
-    const u32 count = func_08B06C10(game, table, value, shape, first_other, second_other, field_low, field_high, scale, bound);
+    const u32 count = build_two_body_axis_constraints(game, table, value, shape, first_other, second_other, field_low, field_high, scale, bound);
     const u32 appended = table + count * 0x70u;
-    func_08B0562C(game, pointer_cast<Object_08B0562C>(shape), address_of(start_point), address_of(end_point));
+    build_basis_vector_2(game, pointer_cast<Object_08B0562C>(shape), address_of(start_point), address_of(end_point));
 
     const u64 near_edge = func_08BDCCB8(game, shape + 0xCu, shape);
-    func_08BAE2FC(game, &near_side, static_cast<u32>(near_edge), static_cast<u32>(near_edge >> 32));
+    add_vector3_2(game, &near_side, static_cast<u32>(near_edge), static_cast<u32>(near_edge >> 32));
     const u64 far_edge = func_08BDCCB8(game, shape + 0x18u, carried);
-    func_08BAE2FC(game, &far_side, static_cast<u32>(far_edge), static_cast<u32>(far_edge >> 32));
+    add_vector3_2(game, &far_side, static_cast<u32>(far_edge), static_cast<u32>(far_edge >> 32));
 
     const u64 first_delta = func_08BDCCB8(game, address_of(far_side), second_other + 0x20u);
     local_54[0] = static_cast<u32>(first_delta);
@@ -84,9 +84,9 @@ GT_FUNCTION(0x08B07048u, func_08B07048, Word, (Game &game, Ptr<Object_08B06C10> 
     const u64 boxed = func_08C4ACAC(game, frame.at(0x5Cu), address_of(near_side));
     const Ptr<Object_08B07048_boxed_low> boxed_low = static_cast<u32>(boxed);
     const Ptr<Object_08B07048_behind> behind = boxed_low->f0;
-    func_08BAE2FC(game, &spare, behind->f0, behind->f4);
-    func_08BAC428(game, &local_D0, &spare, boxed_low->f4);
-    func_08BAC428(game, &direction.f0, &local_D0, static_cast<u32>(boxed >> 32));
+    add_vector3_2(game, &spare, behind->f0, behind->f4);
+    subtract_vectors(game, &local_D0, &spare, boxed_low->f4);
+    subtract_vectors(game, &direction.f0, &local_D0, static_cast<u32>(boxed >> 32));
 
     write_record_geometry_625(game, appended, address_of(start_point), address_of(near_side), address_of(far_side), frame.at(0x44u), address_of(spare));
     float colour = shape->f0[0u].f34[count];
@@ -111,11 +111,11 @@ GT_FUNCTION(0x08B07048u, func_08B07048, Word, (Game &game, Ptr<Object_08B06C10> 
     GT_LOCAL(float, side, 0xB8u);
     const u32 third_point = frame.at(0xC4u);
     const u64 edge = func_08BDCCB8(game, shape + 0x18u, address_of(end_point));
-    func_08BAE2FC(game, &side, static_cast<u32>(edge), static_cast<u32>(edge >> 32));
+    add_vector3_2(game, &side, static_cast<u32>(edge), static_cast<u32>(edge >> 32));
     if (reach < 0.0f) {
         const Ptr<float> mirrored = func_08C46D64(game, address_of(start_point));
         reach = -reach;
-        func_08BAE364(game, third_point, mirrored);
+        negate_vector3(game, third_point, mirrored);
     } else {
         const u32 x = bits(start_point.f0);
         const u32 z = bits(start_point.f8);

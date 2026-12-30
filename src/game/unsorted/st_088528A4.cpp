@@ -11,7 +11,7 @@ namespace gt::game {
 using namespace structured;
 
 // For the object at *self (member): when neither +0x17 nor +0x16 is set, sets the byte +0x15 to 1. Returns 1.
-GT_FUNCTION(0x0885CBA4u, func_0885CBA4, Word, (Game &game, Ptr<Object_0885CBA4> member)) {
+GT_FUNCTION(0x0885CBA4u, disable_replay, Word, (Game &game, Ptr<Object_0885CBA4> member)) {
     const Ptr<Object_0885CBA4_self> self = member->f0;
     const u32 first = self->f17;
     if (first != 0u) {

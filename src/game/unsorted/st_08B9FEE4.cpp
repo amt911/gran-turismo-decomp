@@ -73,7 +73,7 @@ using namespace structured;
 using namespace st_08B9FEE4;
 
 // Constructor of the object in a0: allocates and builds a 0x14-byte item, hands it to 0x08B9D5B4 and marks the byte at +8. Returns the object.
-GT_FUNCTION(0x08B9FEE4u, func_08B9FEE4, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
+GT_FUNCTION(0x08B9FEE4u, Class_08CC0BF8_construct, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B9FEE4_item> item = static_cast<u32>(operator_new(game, 0x14u));
     func_08B9FE44(game);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B9FEE4u, func_08B9FEE4, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 // Constructor of the object in a0: allocates and builds an 8-byte item, hands it to 0x08B9E774 and marks the byte at +8. Returns the object.
-GT_FUNCTION(0x08BA029Cu, func_08BA029C, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
+GT_FUNCTION(0x08BA029Cu, Class_08CC0028_construct, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BA029C_item> item = static_cast<u32>(operator_new(game, 8u));
     func_08BA0210(game);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08BA029Cu, func_08BA029C, Word, (Game &game, Ptr<Object_08B9BD70> 
 
 // Constructor of the object in a0: allocates an 8-byte node, initialises it twice over, hands it to 0x08B9E548 and marks the byte at +8.
 // Returns the object.
-GT_FUNCTION(0x08BA0304u, func_08BA0304, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
+GT_FUNCTION(0x08BA0304u, Class_08CC0110_construct, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BA0304_node> node = static_cast<u32>(operator_new(game, 8u));
     func_08BA0210(game);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08BA0304u, func_08BA0304, Word, (Game &game, Ptr<Object_08B9BD70> 
 }
 
 // Constructor of the object in a0: allocates and builds a 0x400-byte item, hands it to 0x08B9BD70 and marks the byte at +8. Returns the object.
-GT_FUNCTION(0x08BA3824u, func_08BA3824, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
+GT_FUNCTION(0x08BA3824u, Class_08CBFF28_construct, Word, (Game &game, Ptr<Object_08B9BD70> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0887C894> item = static_cast<u32>(operator_new(game, 0x400u));
     func_0887CDA4(game, item);
@@ -147,22 +147,22 @@ GT_FUNCTION(0x08BA4F74u, func_08BA4F74, Word, (Game &game)) {
 
 // Updates the item at a0+8 with the word at a0+0x10; when 0x08AF7FEC then answers 0, releases the item and tail calls 0x08AF93DC
 // with the handle at item+0x68.
-GT_FUNCTION(0x08BA616Cu, func_08BA616C, Void, (Game &game, Ptr<Object_08BA616C> object)) {
+GT_FUNCTION(0x08BA616Cu, Class_08CC1768_relocate_and_start_playback, Void, (Game &game, Ptr<Object_08BA616C> object)) {
     Ptr<Object_08AF7FF8_1> handle = 0u;
     {
         GT_FRAME(0x10u);
         const Ptr<Object_088853F0_1> item = object->f8;
         if (item == 0u) return;
-        func_08AF98F0(game, item, object->f10);
+        relocate_to_new_base(game, item, object->f10);
         if (func_08AF7FEC(game, item) != 0u) return;
-        func_08AF9010(game, item);
+        set_up_loaded_resources(game, item);
         handle = item->f68;
     }
-    func_08AF93DC(game, handle->f0, handle, 0u, 0u);
+    initialize_playback_state(game, handle->f0, handle, 0u, 0u);
 }
 
 // Transforms (x, y, z, 1) of record number a0+0x1C (0x30 bytes each) through 0x08B4A774 and writes the three results to a1.
-GT_FUNCTION(0x08BA62F0u, func_08BA62F0, Void, (Game &game, Ptr<Object_08BA60BC> object, Ptr<Vector3> out)) {
+GT_FUNCTION(0x08BA62F0u, Class_08CC1748_get_transformed_record_position, Void, (Game &game, Ptr<Object_08BA60BC> object, Ptr<Vector3> out)) {
     GT_FRAME(0x20u);
     const Ptr<Object_088853F0_1> table = object->f10;
     const u32 offset = object->f1C * 0x30u;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08BA62F0u, func_08BA62F0, Void, (Game &game, Ptr<Object_08BA60BC> 
     put_float(game, frame.at(0u), x);
     put_float(game, frame.at(8u), z);
     put_float(game, frame.at(0xCu), 1.0f);
-    func_08B4A774(game, frame.at(0u), transform, frame.at(0u));
+    transform_vector4_by_matrix(game, frame.at(0u), transform, frame.at(0u));
     const float out_y = float_at(game, frame.at(4u));
     const float out_z = float_at(game, frame.at(8u));
     const float out_x = float_at(game, frame.at(0u));
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08BA62F0u, func_08BA62F0, Void, (Game &game, Ptr<Object_08BA60BC> 
 }
 
 // Allocates a 0x20-byte block for the object held at *a0, copying its words at +0x40 / +0x44 and the word at *a1. Returns the block or 0.
-GT_FUNCTION(0x08BA6BA4u, func_08BA6BA4, Word, (Game &game, Ptr<Object_08BA6BA4> holder, Ptr<Object_08BA6BA4_1> source)) {
+GT_FUNCTION(0x08BA6BA4u, create_owner_record_with_value, Word, (Game &game, Ptr<Object_08BA6BA4> holder, Ptr<Object_08BA6BA4_1> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08BA60BC> block = func_08AF1060(game, 0x20u);
     if (block == 0u) return block;
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> 
     GT_LOCAL(u32, local_C, 0xCu);
 
     const Ptr<Object_08BA616C> inner = static_cast<u32>(operator_new(game, 0x2Cu));
-    func_088B11D4(game, pointer_cast<Object_088AFB34>(inner));
+    Class_08CC2F78_construct(game, pointer_cast<Object_088AFB34>(inner));
     inner->f0 = pointer_cast<Object_08BA62A8_answer>(methods_08CC1768);
     put(game, frame.at(8u), inner);
 
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> 
     inner_block->f8 = 1u;
     inner_block->fC = inner;
     local_C = inner_block;
-    func_08B8E380(game, address_of(local_C), inner, inner, 1u);
+    ignore_variadic_arguments(game, address_of(local_C), inner, inner, 1u);
 
     const u32 held_block = holder->f4;
     const Ptr<Object_08886B00_first_record> held_value = holder->f0;
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> 
     retain_block(game, held_block);
 
     const Ptr<Object_088B0418> outer = static_cast<u32>(operator_new(game, 0x68u));
-    func_088B0418(game, outer, frame.at(0x10u), frame.at(8u));
+    Class_08CC2FC0_construct(game, outer, frame.at(0x10u), frame.at(8u));
     local_0 = outer;
 
     const Ptr<Object_08B97770> outer_block = static_cast<u32>(operator_new(game, 0x10u));
@@ -241,7 +241,7 @@ GT_FUNCTION(0x08BA7404u, func_08BA7404, Void, (Game &game, Ptr<Object_08BA7404> 
     put(game, frame.at(4u), outer_block);
     func_08B97820(game, frame.at(4u), outer == 0u ? 0u : outer + 0x20u, outer);
 
-    func_088B0C18(game, local_0);
+    load_next_listed_entry(game, local_0);
     release_block(game, word(game, frame.at(4u)));
     release_block(game, word(game, frame.at(0x14u)));
     release_block(game, local_C);

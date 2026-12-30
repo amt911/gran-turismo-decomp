@@ -52,7 +52,7 @@ using namespace st_089E5B5C;
 
 // Next value on the way from `current` to `target`: a proportional step (delta * rate), or with flag 0x10 at object+0x150 and
 // the gap within `limit`, a constant step of |limit| * rate. Snaps to the target when close enough.
-GT_FUNCTION(0x089E5B5Cu, func_089E5B5C, Float, (Game &game, Ptr<Object_089699D8> self, float target, float current, float step_limit, float rate)) {
+GT_FUNCTION(0x089E5B5Cu, step_value_toward_target_2, Float, (Game &game, Ptr<Object_089699D8> self, float target, float current, float step_limit, float rate)) {
     const u32 flags = self->f150.f0;
     const float limit = std::fabs(step_limit);
     const float delta = target - current;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x089E6460u, MIconBox_enterDragMode, Word, (Game &game, u32, u32 nam
     func_08969188(game, &text_c, address_of(local_0));
     const Ptr<mIconBox> object = text_a;
     if (object == 0u) gt_core_null_object_check(game);
-    func_089E63F0(game, object, text_b, text_c);
+    enter_drag_mode(game, object, text_b, text_c);
     gt_core_holder_destroy(game, &text_c);
     gt_core_holder_destroy(game, &text_b);
     return gt_core_holder_destroy(game, &text_a);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x089E6758u, mIconBox_property_map, Word, (Game &game, Ptr<mIconBox>
 }
 
 // Number of 4-byte elements in the vector of the current entry (index at object+0x180, 12-byte entries from object+0x160).
-GT_FUNCTION(0x089E6B00u, func_089E6B00, Word, (Game &game, Ptr<Object_089699D8> object)) {
+GT_FUNCTION(0x089E6B00u, get_item_count, Word, (Game &game, Ptr<Object_089699D8> object)) {
     const u32 index = object->f180;
     const u32 entry = object + index * 12u + 0x160u;
     const u32 begin = word(game, entry + 8u);
@@ -115,9 +115,9 @@ GT_FUNCTION(0x089E94F8u, mIconBox_fill_class, Word, (Game &game)) {
 }
 
 // Constructor step: runs 0x08993DEC(object, 0), then sets the vtables at +0x38 and +0.
-GT_FUNCTION(0x089ECFE0u, func_089ECFE0, Word, (Game &game, Ptr<mHScrollbar> object)) {
+GT_FUNCTION(0x089ECFE0u, mHScrollbar_construct_2, Word, (Game &game, Ptr<mHScrollbar> object)) {
     GT_FRAME(0x10u);
-    func_08993DEC(game, pointer_cast<mScrollbar>(object), 0u);
+    mScrollbar_construct(game, pointer_cast<mScrollbar>(object), 0u);
     object->f38 = methods_08CC8EA0;
     object->f0 = methods_08CC8C48;
     return methods_08CC8EA0;

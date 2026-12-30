@@ -36,7 +36,7 @@ void make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 
     const u32 fourth_second = word(game, fourth + 4u);
     Symbol_from_text(game, temporary, text);
     const u32 object = allocate_memory(game, 0x2Cu, 4u);
-    func_08A98220(game, object, temporary);
+    Class_08CD4730_construct(game, object, temporary);
                // lui a2 (relocated): a2 keeps this value from here on
               // v0 = s3 on every path before the finishing call
     ;     // v1 = a2 + 0x27AC
@@ -51,13 +51,13 @@ void make_holder(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 
     local_0 = object;  // the delay slot of the next call
     func_08A5D414(game, &slot.f0, address_of(local_0));
     const u32 self_reloaded = word(game, frame.at(0x10u));  // lw a0, 0x10(sp) in the delay slot
-    func_08A7C5C8(game, self_reloaded, &slot);
+    call_method_with_resolved_value(game, self_reloaded, &slot);
     gt_core_holder_destroy(game, &slot.f0);
 }
 
 } // namespace
 
-GT_FUNCTION(0x08B8C838u, func_08B8C838, Void, (Game &game, u32 self, u32 text, Ptr<Object_08B8C838_2> pair_value, Ptr<Object_08B8C838_3> third, Ptr<Object_08B8C838_4> fourth)) {
+GT_FUNCTION(0x08B8C838u, construct_member_holder, Void, (Game &game, u32 self, u32 text, Ptr<Object_08B8C838_2> pair_value, Ptr<Object_08B8C838_3> third, Ptr<Object_08B8C838_4> fourth)) {
     make_holder(game, self, text, pair_value, third, fourth, methods_08CBE938, 0x08B80000u);
 }
 

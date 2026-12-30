@@ -69,7 +69,7 @@ void string_append(Game &game, u32 string, u32 character) {
     const u32 capacity = word(game, data - 0x08u);
     const bool shared = s32_at(game, data - 0x04u) > 0;
     if (capacity < size + 1u || shared) {
-        func_08C75840(game, string, size + 1u);
+        reserve_string_capacity_2(game, string, size + 1u);
         data = word(game, string);
     }
     const u32 length = word(game, data - 0x0Cu);
@@ -99,7 +99,7 @@ u32 numpunct_cache(Game &game, u32 io) {
     put8(game, cache + 0x25u, 0u);
     put8(game, cache + 0x64u, 0u);
     func_08C661C4(game, cache, locale);
-    func_08B5C2F8(game, word(game, locale), cache, index);
+    install_slot_entry(game, word(game, locale), cache, index);
     return word(game, slot);
 }
 
@@ -170,7 +170,7 @@ u64 extract_unsigned_number(Game &game, u32 first, u32 last, u32 io, u32 error, 
     const u32 loaded_base = word(game, base_slot);
     const u32 digit_count = loaded_base == 16u ? 22u : loaded_base;
     put(game, grouping, table_08D774A4);
-    if (use_grouping) func_08C75840(game, grouping, 32u);
+    if (use_grouping) reserve_string_capacity_2(game, grouping, 32u);
     s32 separator_count = 0;
     bool overflow = false;
     const u32 scaled_max = 0xFFFFFFFFu / word(game, base_slot);
@@ -188,7 +188,7 @@ u64 extract_unsigned_number(Game &game, u32 first, u32 last, u32 io, u32 error, 
         } else if (character == decimal_point) {
             break;
         } else {
-            const u32 found = func_08B79998(game, numbers, static_cast<u32>(character), digit_count);
+            const u32 found = find_byte_in_memory(game, numbers, static_cast<u32>(character), digit_count);
             if (found == 0u) break;
             s32 digit = static_cast<s32>(found - numbers);
             if (digit > 15) digit -= 6;
@@ -208,7 +208,7 @@ u64 extract_unsigned_number(Game &game, u32 first, u32 last, u32 io, u32 error, 
 
     if (word(game, word(game, grouping) - 0x0Cu) != 0u) {
         string_append(game, grouping, static_cast<u32>(separator_count));
-        const u32 verified = func_08B60568(game, word(game, cache + 0x08u), word(game, cache + 0x0Cu), grouping);
+        const u32 verified = verify_digit_grouping(game, word(game, cache + 0x08u), word(game, cache + 0x0Cu), grouping);
         if (verified == 0u) put(game, error, word(game, error) | 0x04u);
     }
 
@@ -234,12 +234,12 @@ u64 extract_unsigned_number(Game &game, u32 first, u32 last, u32 io, u32 error, 
 } // namespace
 
 // Parses an unsigned number from the iterator range [first, last) into *value; returns the iterator where it stopped.
-GT_FUNCTION(0x08C6B8FCu, func_08C6B8FC, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, u32 first, u32 last, Ptr<Object_08C6B8FC_3> io, u32 error, u32 value)) {
+GT_FUNCTION(0x08C6B8FCu, parse_unsigned_number, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, u32 first, u32 last, Ptr<Object_08C6B8FC_3> io, u32 error, u32 value)) {
     return extract_unsigned_number(game, first, last, io, error, value);
 }
 
 // The same as 08C6B8FC: a second instance of the number extraction.
-GT_FUNCTION(0x08C6C56Cu, func_08C6C56C, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, u32 first, u32 last, Ptr<Object_08C6B8FC_3> io, u32 error, u32 value)) {
+GT_FUNCTION(0x08C6C56Cu, parse_unsigned_number_2, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, u32 first, u32 last, Ptr<Object_08C6B8FC_3> io, u32 error, u32 value)) {
     return extract_unsigned_number(game, first, last, io, error, value);
 }
 

@@ -39,7 +39,7 @@ using namespace gt::game::natives;
 
 // The value of the integer object behind an argument. `holder` is in the frame of the caller.
 u32 integer_argument(Game &game, u32 holder, u32 argument) {
-    func_08A85940(game, holder, argument);
+    convert_to_integer_2(game, holder, argument);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = func_08A855E8(game, object);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08A38170u, MRandom_GetValue, Void, (Game &game, u32 result, u32 ar
     const u32 hi = integer_argument(game, address_of(local_C), argv + 4u);
     if (argc == 2u) {
         const float span = static_cast<float>(signed_of(hi - lo));
-        const float drawn = func_08B1ECFC(game, span) + static_cast<float>(signed_of(lo));
+        const float drawn = get_random_scaled_float(game, span) + static_cast<float>(signed_of(lo));
         return_integer(game, result, frame.at(0x8u), truncated_word(drawn));
         return;
     }
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A38170u, MRandom_GetValue, Void, (Game &game, u32 result, u32 ar
     if (seed == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, state, 4u);
     state = to_int(game, seed);
-    const float drawn = func_08BB9130(game, address_of(state), static_cast<float>(signed_of(lo)), static_cast<float>(signed_of(hi)));
+    const float drawn = get_random_float_in_range(game, address_of(state), static_cast<float>(signed_of(lo)), static_cast<float>(signed_of(hi)));
     return_integer(game, result, frame.at(0x0u), truncated_word(drawn));
 }
 

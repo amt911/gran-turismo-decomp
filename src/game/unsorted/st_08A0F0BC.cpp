@@ -46,7 +46,7 @@ using namespace structured;
 using namespace st_08A0F0BC;
 
 // Runs the virtual +0x1A4 of `self`, then tail-calls its virtual +0x1A8 (read before the call) with (self, answer ^ 1).
-GT_FUNCTION(0x08A0F16Cu, func_08A0F16C, Word, (Game &game, Ptr<Object_089D83F4> self)) {
+GT_FUNCTION(0x08A0F16Cu, mActor_flip, Word, (Game &game, Ptr<Object_089D83F4> self)) {
     u32 tail;
     u32 tail_argument;
     {
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A0F16Cu, func_08A0F16C, Word, (Game &game, Ptr<Object_089D83F4> 
 
 // (self): walks the nodes from word(self + 0x4C); the first whose virtual +0x174 answers 0 is tail-called through its
 // virtual +0x168 with (node), else the chain continues through the node's +0x4C and 0 is returned when it runs out.
-GT_FUNCTION(0x08A0F858u, func_08A0F858, Word, (Game &game, Ptr<Object_08A0F858> self)) {
+GT_FUNCTION(0x08A0F858u, invoke_first_unflagged_node, Word, (Game &game, Ptr<Object_08A0F858> self)) {
     Ptr<Object_08A0F858_node> node = self->f4C;
     if (node == 0u) {
         return 0u;
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A12150u, mStream_holder_from, Void, (Game &game, Ptr<u32> out, u
 
 // (self): locks the mutex at self + 0x10, reads the word at +0x1C0 (in the second call's delay slot, so before it),
 // unlocks and returns it.
-GT_FUNCTION(0x08A135B8u, func_08A135B8, Word, (Game &game, Ptr<Object_08A12AE0> self)) {
+GT_FUNCTION(0x08A135B8u, Class_08CD0418_get_locked_word, Word, (Game &game, Ptr<Object_08A12AE0> self)) {
     const Ptr<Object_08ACD404_1> mutex = address_of(self->f10);
     GT_FRAME(0x10u);
     RecursiveLock_acquire(game, mutex);
@@ -109,19 +109,19 @@ GT_FUNCTION(0x08A135B8u, func_08A135B8, Word, (Game &game, Ptr<Object_08A12AE0> 
 }
 
 // (self): runs 0x08B2E924(self), then tail-calls 0x08A14B14(self).
-GT_FUNCTION(0x08A14D6Cu, func_08A14D6C, Word, (Game &game, Ptr<Object_08A14B14> self)) {
+GT_FUNCTION(0x08A14D6Cu, prepare_and_run_load_loop, Word, (Game &game, Ptr<Object_08A14B14> self)) {
     {
         GT_FRAME(0x10u);
         func_08B2E924(game);
     }
-    return func_08A14B14(game, self);
+    return run_project_load_loop(game, self);
 }
 
 // (holder, min_x, min_y, max_x, max_y; five output pointers): rotates the four corners and the midpoints of the box
 // (min x, min y) / (max x, max y) by the angle in `holder` (word +0 clear: cosine at +4, negated sine at +8; else
 // identity) and grows the box around the rotated points. The box floats are stored at the five output pointers.
 // v0 is the frame's end address.
-GT_FUNCTION(0x08A153C4u, func_08A153C4, Void, (Game &game, Ptr<Vector3> holder, Ptr<float> min_x, Ptr<float> min_y, Ptr<float> max_x, Ptr<float> max_y)) {
+GT_FUNCTION(0x08A153C4u, rotate_box_bounds, Void, (Game &game, Ptr<Vector3> holder, Ptr<float> min_x, Ptr<float> min_y, Ptr<float> max_x, Ptr<float> max_y)) {
     Frame frame(game, 0x20u);
     float cosine = 1.0f;
     float sine = 0.0f;
@@ -170,12 +170,12 @@ GT_FUNCTION(0x08A153C4u, func_08A153C4, Void, (Game &game, Ptr<Vector3> holder, 
 
 // (holder, first, second): runs 0x08A153C4(holder, first, first+4, first+8, first+0xC), then tail-calls it with the four
 // words at `second`.
-GT_FUNCTION(0x08A154E4u, func_08A154E4, Void, (Game &game, Ptr<Vector3> holder, Ptr<Vector4> first, Ptr<Vector4> second)) {
+GT_FUNCTION(0x08A154E4u, rotate_two_box_bounds, Void, (Game &game, Ptr<Vector3> holder, Ptr<Vector4> first, Ptr<Vector4> second)) {
     {
         Frame frame(game, 0x10u);
-        func_08A153C4(game, holder, address_of(first->x), address_of(first->y), address_of(first->z), address_of(first->w));
+        rotate_box_bounds(game, holder, address_of(first->x), address_of(first->y), address_of(first->z), address_of(first->w));
     }
-    func_08A153C4(game, holder, address_of(second->x), address_of(second->y), address_of(second->z), address_of(second->w));
+    rotate_box_bounds(game, holder, address_of(second->x), address_of(second->y), address_of(second->z), address_of(second->w));
 }
 
 } // namespace gt::game

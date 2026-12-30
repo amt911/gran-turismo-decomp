@@ -36,7 +36,7 @@ GT_FUNCTION(0x08A7FBE8u, Module_getModulePath, Word, (Game &game, u32 destinatio
     hModule_holder_from(game, &holder, source);
     const Ptr<Object_08808D54> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A7F8E8(game, &built, object, 0u, text_08CB14B4);
+    build_qualified_path(game, &built, object, 0u, text_08CB14B4);
     StringObject_make(game, &copy, &built);
     if (destination != address_of(copy)) gt_core_holder_reset(game, destination, copy);
     gt_core_holder_destroy(game, &copy);

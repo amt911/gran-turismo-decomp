@@ -32,7 +32,7 @@ namespace {
 // base(object, &h) and given the vtable, the method pair method_pair[0] / method_pair[1] at +0x14 / +0x18 and data_pair[0] / data_pair[1] at +0x1C / +0x20
 // (the original tests method_pair[0] against 0x08B867AC and method_pair[1] against 0, but every path stores the same two words), h
 // destroyed (Symbol_release), the object wrapped (func_08A5D414(&w, &object)) and added to the owner
-// (func_08A7C5C8(owner, &w)), w destroyed.
+// (call_method_with_resolved_value(owner, &w)), w destroyed.
 u32 make_native_method_u32(Game &game, u32 owner, u32 text, u32 method_pair, u32 data_pair, u32 base, u32 vtable) {
     const u32 method = word(game, method_pair);
     const u32 adjust = word(game, method_pair + 4u);
@@ -54,7 +54,7 @@ u32 make_native_method_u32(Game &game, u32 owner, u32 text, u32 method_pair, u32
                                                                       // the `lui` of 0x08B867AC)
     slot = object;
     func_08A5D414(game, &wrapped.f0, address_of(slot));
-    func_08A7C5C8(game, owner, &wrapped);
+    call_method_with_resolved_value(game, owner, &wrapped);
     return gt_core_holder_destroy(game, &wrapped.f0);
 }
 
@@ -63,7 +63,7 @@ u32 make_native_method_u32(Game &game, u32 owner, u32 text, u32 method_pair, u32
 // base(object, &h) and given the vtable, the method pair method_pair[0] / method_pair[1] at +0x14 / +0x18 and data_pair[0] / data_pair[1] at +0x1C / +0x20
 // (the original tests method_pair[0] against 0x08B867AC and method_pair[1] against 0, but every path stores the same two words), h
 // destroyed (Symbol_release), the object wrapped (func_08A5D414(&w, &object)) and added to the owner
-// (func_08A7C5C8(owner, &w)), w destroyed.
+// (call_method_with_resolved_value(owner, &w)), w destroyed.
 void make_native_method_void(Game &game, u32 owner, u32 text, u32 method_pair, u32 data_pair, u32 base, u32 vtable) {
     const u32 method = word(game, method_pair);
     const u32 adjust = word(game, method_pair + 4u);
@@ -85,7 +85,7 @@ void make_native_method_void(Game &game, u32 owner, u32 text, u32 method_pair, u
                                                                       // the `lui` of 0x08B867AC)
     slot = object;
     func_08A5D414(game, &wrapped.f0, address_of(slot));
-    func_08A7C5C8(game, owner, &wrapped);
+    call_method_with_resolved_value(game, owner, &wrapped);
     gt_core_holder_destroy(game, &wrapped.f0);
 }
 
@@ -104,15 +104,15 @@ GT_FUNCTION(0x08BEAC80u, func_08BEAC80, Word, (Game &game, Ptr<Object_08808D54> 
     return make_native_method_u32(game, owner, holder_source, method_pair, data_pair, 0x08A80214u, methods_08CCDD68);
 }
 
-GT_FUNCTION(0x08BECC54u, func_08BECC54, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
+GT_FUNCTION(0x08BECC54u, make_void_native_method, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
     make_native_method_void(game, owner, holder_source, method_pair, data_pair, 0x08A80214u, methods_08CCDE50);
 }
 
-GT_FUNCTION(0x08BED1F4u, func_08BED1F4, Word, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
+GT_FUNCTION(0x08BED1F4u, make_u32_native_method, Word, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
     return make_native_method_u32(game, owner, holder_source, method_pair, data_pair, 0x08A80214u, methods_08CCDE98);
 }
 
-GT_FUNCTION(0x08BEE3F8u, func_08BEE3F8, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
+GT_FUNCTION(0x08BEE3F8u, make_void_native_method_2, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
     make_native_method_void(game, owner, holder_source, method_pair, data_pair, 0x08A80214u, methods_08CCE068);
 }
 
@@ -265,7 +265,7 @@ GT_FUNCTION(0x08C144DCu, func_08C144DC, Void, (Game &game, Ptr<Object_08808D54> 
 }
 
 // makes a native method of `owner` from the method and data pairs given
-GT_FUNCTION(0x08C14F9Cu, func_08C14F9C, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
+GT_FUNCTION(0x08C14F9Cu, make_native_void_method, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, u32 method_pair, u32 data_pair)) {
     make_native_method_void(game, owner, holder_source, method_pair, data_pair, 0x08A80214u, methods_08CD0278);
 }
 

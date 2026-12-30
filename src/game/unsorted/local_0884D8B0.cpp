@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A8B224u, func_08A8B224, Word, (Game &game, Ptr<Object_08A8B224> 
     const u32 high = self->f1C;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult method = own_call_virtual(game, object, 0x58u, {object});
-    const u64 compared = func_08B71328(game, low, high, method.v0, method.v1);
+    const u64 compared = double_add(game, low, high, method.v0, method.v1);
     func_08A8B098(game, frame.at(0), 0u, static_cast<u32>(compared), static_cast<u32>(compared >> 32));
     {
         u32 temporary = frame.at(0);

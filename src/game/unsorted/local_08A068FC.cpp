@@ -30,7 +30,7 @@ u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
     }
     const u32 vec = owner + 0xA8u;
     const u32 temp = frame.at(0u);
-    func_089D76A8(game, temp);
+    Class_08CCF440_construct_2(game, temp);
     u32 end = word(game, vec + 0x4u);
     const u32 capacity_end = word(game, vec + 0x8u);
     scale = 1.0f;
@@ -54,9 +54,9 @@ u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
             put_float(game, end + 0x1Cu, float_at(game, frame.at(0x1Cu)));
             put(game, end + 0x0u, methods_08CCFF88);
             scale = float_at(game, frame.at(0x1Cu));
-            func_0896418C(game, end + 0x20u, frame.at(0x20u));
+            copy_vec4_over_default_2(game, end + 0x20u, frame.at(0x20u));
             put(game, end + 0x30u, word(game, frame.at(0x30u)));
-            func_0896418C(game, end + 0x40u, frame.at(0x40u));
+            copy_vec4_over_default_2(game, end + 0x40u, frame.at(0x40u));
             put(game, end + 0x50u, word(game, frame.at(0x50u)));
             end = word(game, vec + 0x4u);
         }
@@ -68,7 +68,7 @@ u32 insert_record_u32(Game &game, u32 owner, u32 index, bool after) {
 
 } // namespace
 
-GT_FUNCTION(0x08A068FCu, func_08A068FC, Word, (Game &game, Ptr<mColorInterpolator> owner, u32 index)) {
+GT_FUNCTION(0x08A068FCu, mColorInterpolator_insert_record, Word, (Game &game, Ptr<mColorInterpolator> owner, u32 index)) {
     return insert_record_u32(game, owner, index, true);
 }
 

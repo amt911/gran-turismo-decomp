@@ -14,15 +14,15 @@ using namespace structured;
 
 // (self, amount): for a positive amount calls 0x0898D8A0(self, amount), for a negative one 0x0898D854(self, -amount);
 // v0 is 0 when amount is zero. Both callees receive the amount in a1.
-GT_FUNCTION(0x0898D8D4u, func_0898D8D4, Word, (Game &game, Ptr<mTextBoxFace> self, u32 amount)) {
+GT_FUNCTION(0x0898D8D4u, move_cursor_by, Word, (Game &game, Ptr<mTextBoxFace> self, u32 amount)) {
     GT_FRAME(0x10u);
     if (amount == 0u) {
         return 0u;
     }
     if (signed_of(amount) >= 0) {
-        return func_0898D8A0(game, self, amount);
+        return rewind_cursor(game, self, amount);
     }
-    return func_0898D854(game, self, 0u - amount);
+    return advance_cursor_2(game, self, 0u - amount);
 }
 
 // Tail-calls 0x089A76A4 with the global word at 0x08CF498C.

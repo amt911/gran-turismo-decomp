@@ -73,7 +73,7 @@ GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, Ptr<u32> object, Ptr<
         const u64 code = SpecDB_car_code_32_to_64(game, id);
         const u32 code_low = static_cast<u32>(code);
         const u32 code_high = static_cast<u32>(code >> 32);
-        const u32 record = func_0881A8C0(game, base, 0u, code_low, code_high, entry->f2);
+        const u32 record = get_color_owned_count(game, base, 0u, code_low, code_high, entry->f2);
         const Ptr<Object_08A8220C> target = *object;
         if (target == 0u) gt_core_null_object_check(game);
         func_0884CD28(game, address_of(item), 0u, code_low, code_high, entry->f2, record);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x0881D994u, func_0881D994, Void, (Game &game, Ptr<u32> object, Ptr<
 
 // Fills the list object (a0) with one item for each of the 100 slots of `base` (a1) from 0x0881ACB0 that holds a car id.
 // Returns the object.
-GT_FUNCTION(0x0881DB64u, func_0881DB64, Void, (Game &game, Ptr<u32> object, Ptr<Object_0881ACB0> base)) {
+GT_FUNCTION(0x0881DB64u, list_newly_gained_cars, Void, (Game &game, Ptr<u32> object, Ptr<Object_0881ACB0> base)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, item, 0u);
     hArray_new_object(game, object);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x0881DB64u, func_0881DB64, Void, (Game &game, Ptr<u32> object, Ptr<
         const u64 code = SpecDB_car_code_32_to_64(game, id);
         const u32 code_low = static_cast<u32>(code);
         const u32 code_high = static_cast<u32>(code >> 32);
-        const u32 record = func_0881A8C0(game, base, 0u, code_low, code_high, entry->f2);
+        const u32 record = get_color_owned_count(game, base, 0u, code_low, code_high, entry->f2);
         const Ptr<Object_08A8220C> target = *object;
         if (target == 0u) gt_core_null_object_check(game);
         func_0884CD28(game, address_of(item), 0u, code_low, code_high, entry->f2, record);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x0881DF14u, MCarCollection_getHavingColorList, Void, (Game &game, u
     const u32 code_high = both.v1;
     hArray_new_object(game, &list_holder);
     const s32 count = signed_of(func_08930458(game, code_low, code_high));
-    const Ptr<Object_0881DF14_entries> entries = func_0881A840(game, engine, 0u, code_low, code_high);
+    const Ptr<Object_0881DF14_entries> entries = get_car_record(game, engine, 0u, code_low, code_high);
     for (s32 index = 0; index < count; ++index) {
         if ((entries->f2[index] & 0xFu) == 0u) {
             continue;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x0881E458u, MCarCollection_getDiffInfo, Void,
     GT_LOCAL(u32, result, 0x18u);
     const Ptr<Object_0881A880> first = engine_of_005(game.rt, game.ctx, frame.at(0xCu), first_reference);
     const Ptr<Object_0881A880> second = engine_of_005(game.rt, game.ctx, frame.at(8u), second_reference);
-    func_0881B950(game, first, second, &first_count, &second_count);
+    add_unowned_colors_both_ways(game, first, second, &first_count, &second_count);
     ArrayObject_make(game, &result, 2u);
     const u32 first_member = word(game, result + 0x14u);
     adhoc_new_integer_object(game, first_value, first_count.f0);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x0881E5B0u, MCarCollection_removeFavorite, Void, (Game &game, u32 o
     GT_LOCAL(Object_0881BF5C_3, local_10, 0x10u);
     if (signed_of(count) <= 0) return;
     const Ptr<Object_0881A880> engine = engine_of_005(game.rt, game.ctx, frame.at(8u), reference);
-    func_0881BF5C(game, address_of(engine->f0), count, arguments, &local_10, &local_C);
+    parse_car_argument(game, address_of(engine->f0), count, arguments, &local_10, &local_C);
     const u32 code_low = local_10.f0;
     const u32 code_high = local_10.f4;
     if (code_low == 0xFFFFFFFFu && code_high == 0xFFFFFFFFu) {
@@ -189,7 +189,7 @@ GT_FUNCTION(0x0881EAD0u, MCarCollection_pushFavorite, Void, (Game &game, u32 out
     GT_LOCAL(Object_0881BF5C_3, local_10, 0x10u);
     if (signed_of(count) <= 0) return;
     const Ptr<Object_0881A880> engine = engine_of_005(game.rt, game.ctx, frame.at(8u), reference);
-    func_0881BF5C(game, address_of(engine->f0), count, arguments, &local_10, &local_C);
+    parse_car_argument(game, address_of(engine->f0), count, arguments, &local_10, &local_C);
     const u32 code_low = local_10.f0;
     const u32 code_high = local_10.f4;
     if (code_low == 0xFFFFFFFFu && code_high == 0xFFFFFFFFu) {

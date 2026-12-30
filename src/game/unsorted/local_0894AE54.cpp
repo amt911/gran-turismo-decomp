@@ -45,7 +45,7 @@ float fmul(float a, float b) {
 
 } // namespace
 
-GT_FUNCTION(0x0894AE54u, func_0894AE54, Void, (Game &game, Ptr<Car> self, u32 airborne)) {
+GT_FUNCTION(0x0894AE54u, accumulate_wheel_forces, Void, (Game &game, Ptr<Car> self, u32 airborne)) {
     const bool reset = (airborne & 0xFFu) != 0u;
     GT_FRAME(0x50u);
     const Ptr<CarState> state = self->state;
@@ -53,14 +53,14 @@ GT_FUNCTION(0x0894AE54u, func_0894AE54, Void, (Game &game, Ptr<Car> self, u32 ai
     const float step_time = func_0895549C(game, self);
     if (reset) {
         state->f6B8 = 0.0f;
-        for (u32 wheel = 0u; wheel != 4u; ++wheel) Ptr<Object_0894AE54_given>(func_08955300(game, self, wheel))->f80 = 0u;
+        for (u32 wheel = 0u; wheel != 4u; ++wheel) Ptr<Object_0894AE54_given>(get_indexed_state_member(game, self, wheel))->f80 = 0u;
         return;
     }
     float sum_x = 0.0f;
     float sum_y = 0.0f;
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
-        const Ptr<Object_0894AE54_record> record = func_08955300(game, self, wheel);
-        const Ptr<Object_0894AE54_contact> contact = func_089554A8(game, self, wheel);
+        const Ptr<Object_0894AE54_record> record = get_indexed_state_member(game, self, wheel);
+        const Ptr<Object_0894AE54_contact> contact = get_indexed_member(game, self, wheel);
         const float dir_y = contact->f10;
         const float dir_x = contact->fC;
         const float neg_y = -dir_y;
@@ -92,8 +92,8 @@ GT_FUNCTION(0x0894AE54u, func_0894AE54, Void, (Game &game, Ptr<Car> self, u32 ai
                         } else {
                             curve = fmul(curve, float_of(0x4034F4ABu));
                         }
-                        const float first = func_08B49CC8(game, curve);
-                        const float second = func_08B499B8(game, fmul(angle, float_of(0x3F90C3BCu)));
+                        const float first = compute_cosine(game, curve);
+                        const float second = compute_sine(game, fmul(angle, float_of(0x3F90C3BCu)));
                         slip = fmul(fmul(first, second), record->f58);
                         use_dir_y = contact->f10;
                         use_dir_x = contact->fC;

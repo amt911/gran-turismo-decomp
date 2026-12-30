@@ -12,9 +12,9 @@ namespace gt::game {
 using namespace structured;
 
 // Calls 0x08ABA314, then walks the list at 0x08CFFA18 and calls virtual slot +0x14 of each node's object.
-GT_FUNCTION(0x08AB9588u, func_08AB9588, Word, (Game &game)) {
+GT_FUNCTION(0x08AB9588u, notify_all_listed_objects_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    func_08ABA314(game);
+    notify_all_second_list_objects(game);
     u32 result = 0x08D00000u;
     for (Ptr<Object_08AB9588_node> node = g_08CFFA18; node != 0u; node = node->f4) {
         const u32 object = node->f0;

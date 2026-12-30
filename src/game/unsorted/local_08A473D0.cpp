@@ -44,7 +44,7 @@ void release_string(Game &game, u32 slot) {
 // Builds the destination string from the source string: when mode at 0x08D69524 is below 10 and its bit in 0x3D8 is
 // set, copies the source through a COW string replacing '.' with ',' then rebuilds and assigns it; otherwise assigns the
 // source directly. Finally constructs destination from the result and releases the temporary cell.
-GT_FUNCTION(0x08A473D0u, func_08A473D0, Void, (Game &game, u32 destination, Ptr<u32> source)) {
+GT_FUNCTION(0x08A473D0u, copy_with_decimal_comma, Void, (Game &game, u32 destination, Ptr<u32> source)) {
     Frame frame(game, 0x50u);
     auto &[runtime, context] = game;
     SavedAndReloaded saved(runtime, context, frame,

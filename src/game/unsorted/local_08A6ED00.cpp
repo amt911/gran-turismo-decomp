@@ -39,7 +39,7 @@ static u32 scan_pair(Game &game, u32 result, u32 subject, u32 count, u32 argumen
             position = call_virtual(game, third, 0x3Cu, {third}).v0;
         }
         const u32 pattern = word(game, pattern_text);
-        found = func_08B8D750(game, &subject_text, pattern, position, word(game, pattern - 0xCu));
+        found = find_substring_2(game, &subject_text, pattern, position, word(game, pattern - 0xCu));
 
         // Both strings are released; the shared empty one is left alone.
         for (const u32 text : {pattern_text, address_of(subject_text).address}) {

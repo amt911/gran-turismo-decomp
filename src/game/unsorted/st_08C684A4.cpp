@@ -68,7 +68,7 @@ using namespace st_08C684A4;
 
 // num_get float extraction: reads sign, digits, grouping, point and exponent from [*a1, *a2) with the locale of stream a3,
 // appends the plain text to the string at t1, sets fail / eof bits in *t0 and returns the advanced begin iterator.
-GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C684A4_1> begin, Ptr<Object_08C684A4_2> end, Ptr<Object_08C684A4_3> stream, u32 state, u32 extracted)) {
+GT_FUNCTION(0x08C684A4u, extract_float, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C684A4_1> begin, Ptr<Object_08C684A4_2> end, Ptr<Object_08C684A4_3> stream, u32 state, u32 extracted)) {
     GT_FRAME(0x70u);
     const u32 found = frame.at(4u);  // string of digit group sizes
     const Ptr<u8> global_terminator = &g_08CDBE28;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, Ptr<Object_08C5
         object->f25 = 0u;
         object->f64 = 0u;
         func_08C661C4(game, object, locale);
-        func_08B5C2F8(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(object), index);
+        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(object), index);
         cache = slot->f0;
     }
     const Ptr<Object_08C684A4_literals> literals = address_of(cache->f4A);
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, Ptr<Object_08C5
     }
 
     put(game, found, table_08D774A4);
-    if (cache->f10 != 0u) func_08C75840(game, found, 0x20u);
+    if (cache->f10 != 0u) reserve_string_capacity_2(game, found, 0x20u);
     put(game, frame.at(0x14u), literals + 4u);
 
     auto set_decimal = [&](bool value) { put(game, frame.at(0x20u), value ? 1u : 0u); };
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, Ptr<Object_08C5
                 at_end = advance();
             } else {
                 const u32 hit =
-                    func_08B79998(game, word(game, frame.at(0x14u)), static_cast<u32>(current), 10u);
+                    find_byte_in_memory(game, word(game, frame.at(0x14u)), static_cast<u32>(current), 10u);
                 if (hit != 0u) {
                     const u32 digits = g_08CE0E14;
                     const u32 digit = u8_at(game, hit - literals + digits);
@@ -293,7 +293,7 @@ GT_FUNCTION(0x08C684A4u, func_08C684A4, DoubleWord, (Game &game, Ptr<Object_08C5
         if (!decimal && !exponent) {
             append_zr922(game.rt, game.ctx, group_string, group_byte(), global_terminator);
         }
-        const u32 verified = func_08B60568(game, cache->f8, cache->fC, found);
+        const u32 verified = verify_digit_grouping(game, cache->f8, cache->fC, found);
         data = word(game, found);
         if (verified == 0u) add_state(4u);
     }

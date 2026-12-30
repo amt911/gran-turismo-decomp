@@ -67,7 +67,7 @@ u32 chunk_reserve(Game &game, u32 need, u32 slot) {
         }
         u32 units = word(game, kChunkState + 0x18u);
         if (!(need < units)) units = need;
-        const u32 memory = func_08B2B4D8(game, 0x10u, units << 3);
+        const u32 memory = allocate_aligned_with_retry(game, 0x10u, units << 3);
         put(game, slot, memory);
         if (memory == 0u) break;
         const u32 growth = word(game, kChunkState + 0x18u);
@@ -216,20 +216,20 @@ u32 make_record(Game &game, u32 pool, u32 found, const Frame &frame) {
 
 // 0x08BB5D50 (out, key): pushes a copy of the 4-byte key {byte, byte, u16} onto the vector `out`, the copy taken from the
 // allocator's size class 4. The class-4 record comes from the pool's +0x30 cache, else from the record array (a class-4
-// record found by func_08BB1D0C is cached, one of another class — or none — means func_08BB3AE4 inserts a new class-4
+// record found by find_upper_bound is cached, one of another class — or none — means func_08BB3AE4 inserts a new class-4
 // record carved from the pool, and that one is cached too). With an empty free chain the record's chunk is refilled by
 // the chunk allocator first, then its chain head becomes the new block. The key is copied in (half at +2, then the two
 // bytes), the block goes on `out` (func_08BB4C74 when the vector is full) and v0 = out.
-GT_FUNCTION(0x08BB5D50u, func_08BB5D50, Void, (Game &game, Ptr<Object_08BB4C74> out, Ptr<Object_08BB5D50_1> key)) {
+GT_FUNCTION(0x08BB5D50u, push_pooled_key_copy, Void, (Game &game, Ptr<Object_08BB4C74> out, Ptr<Object_08BB5D50_1> key)) {
     constexpr u32 kRecordClass = 0x10u;
     constexpr u32 kRecordFree = 0x0Cu;
     Frame frame(game, 0x60u);
-    const Ptr<Object_08BB3B64> pool = func_08BB1F48(game);  // no arguments read: a0/a1 stay as the caller's
+    const Ptr<Object_08BB3B64> pool = get_size_class_pools(game);  // no arguments read: a0/a1 stay as the caller's
     put(game, frame.at(4u), 4u);
     Ptr<Object_08BB3B64> record = pool->f30;
     const bool cached = record != 0u && record->f10 == 4u;
     if (!cached) {
-        const Ptr<Object_08BB5D50_found> found = func_08BB1D0C(game, pointer_cast<u32>(pool->f24.f0), pool->f24.f4, frame.at(4u), 0x08BB1B40u);
+        const Ptr<Object_08BB5D50_found> found = find_upper_bound(game, pointer_cast<u32>(pool->f24.f0), pool->f24.f4, frame.at(4u), 0x08BB1B40u);
         record = 0u;
         if (pool->f24.f4 != found) {  // a record of that class is already in the array
             record = found->f0;

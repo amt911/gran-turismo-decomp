@@ -15,12 +15,12 @@ namespace gt::game {
 using namespace structured;
 
 // Stream insertion of the value a1 into the stream a0 through the facet at ios+0x80 (virtual +0x24), inside a sentry. Returns the stream.
-GT_FUNCTION(0x08C71D00u, func_08C71D00, Word, (Game &game, Ptr<u32> stream, u32 value)) {
+GT_FUNCTION(0x08C71D00u, insert_formatted_value, Word, (Game &game, Ptr<u32> stream, u32 value)) {
     Frame frame(game, 0x50u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u},
                                           {21u, 0x44u}, {31u, 0x48u}});
     const u32 sentry = frame.at(0x10u);
-    func_08C70314(game, sentry, stream);
+    construct_stream_sentry(game, sentry, stream);
     if (u8_at(game, sentry) != 0u) {
         const Ptr<Object_08C71D00_ios> ios = stream + word(game, *stream - 0xCu);
         const u32 facet = ios->f80;
@@ -28,18 +28,18 @@ GT_FUNCTION(0x08C71D00u, func_08C71D00, Word, (Game &game, Ptr<u32> stream, u32 
             // no facet: 0x08B5A9FC raises and 0x08B62198 catches; the badbit at +0x14 is set, then 0x08B62260 ends the
             // catch when bit 0 of the word at +0x10 is clear, else the exception is rethrown.
             func_08B5A9FC(game);
-            func_08B62198(game, sentry);
+            begin_catch(game, sentry);
             const Ptr<Object_08C71D00_state_object> state_object = stream + word(game, *stream - 0xCu);
             const u32 bad = state_object->f14 | 1u;
             const bool already_bad = (state_object->f10 & 1u) != 0u;
             state_object->f14 = bad;
             if (!already_bad) {
-                func_08B62260(game);
+                end_catch(game);
             } else {
                 func_08B6250C(game);
                 // The handler code that follows has no way out: it repeats until one of the calls unwinds.
                 for (;;) {
-                    if (func_08B62318(game) == 0u) {
+                    if (has_uncaught_exception(game) == 0u) {
                         const Ptr<u32> base = word(game, frame.at(0x14u));
                         const Ptr<Object_08C71D00_head> head = base + word(game, *base - 0xCu);
                         const u32 slot_object = head->f78;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C71D00u, func_08C71D00, Word, (Game &game, Ptr<u32> stream, u32 
     }
     const Ptr<u32> handle = word(game, frame.at(0x14u));
     const Ptr<Object_08C71D00_head_v2> head = handle + word(game, *handle - 0xCu);
-    if ((head->fC & 0x2000u) != 0u && func_08B62318(game) == 0u) {
+    if ((head->fC & 0x2000u) != 0u && has_uncaught_exception(game) == 0u) {
         const u32 slot_object = head->f78;
         if (slot_object == 0u || call_virtual(game, slot_object, 0x18u, {slot_object}).v0 == 0xFFFFFFFFu) {
             const Ptr<u32> base = word(game, frame.at(0x14u));

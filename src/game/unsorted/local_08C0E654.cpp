@@ -75,7 +75,7 @@ u32 vector_assign(Game &game, u32 self, u32 other, unsigned shift, Assign assign
 } // namespace
 
 // Vector assignment `self = other` of 32-byte elements.
-GT_FUNCTION(0x08C0E654u, func_08C0E654, Void, (Game &game, Ptr<Object_08C0DCF0> self, u32 other)) {
+GT_FUNCTION(0x08C0E654u, assign_element_vector, Void, (Game &game, Ptr<Object_08C0DCF0> self, u32 other)) {
     const auto assign = [](Game &inner, u32 target, u32 source) {
         if (source == target) return;
         Vector4_assign(inner, target, source);
@@ -85,8 +85,8 @@ GT_FUNCTION(0x08C0E654u, func_08C0E654, Void, (Game &game, Ptr<Object_08C0DCF0> 
 }
 
 // Vector assignment `self = other` of 16-byte elements.
-GT_FUNCTION(0x08C12E58u, func_08C12E58, Word, (Game &game, Ptr<Object_089ACCA0_3> self, u32 other)) {
-    return vector_assign(game, self, other, 4u, with_words<func_089FB570>, func_08C121C8, with_words<func_08C12060>, with_words<func_08C12284>);
+GT_FUNCTION(0x08C12E58u, assign_vector_4, Word, (Game &game, Ptr<Object_089ACCA0_3> self, u32 other)) {
+    return vector_assign(game, self, other, 4u, with_words<func_089FB570>, copy_elements_3, with_words<func_08C12060>, with_words<func_08C12284>);
 }
 
 } // namespace gt::game

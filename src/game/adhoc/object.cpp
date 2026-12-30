@@ -65,7 +65,7 @@ GT_FUNCTION(0x08A7758Cu, Object_getObjectAttribute, Void, (Game &game, u32 out, 
     if (name == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, symbol, 0u);
     call_virtual(game, name, kToSymbol, {address_of(symbol), name});
-    func_08A774B0(game, self, out, address_of(symbol));
+    get_attribute_value(game, self, out, address_of(symbol));
     Symbol_release(game, &symbol);
 }
 
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08A7788Cu, Object_setObjectAttribute, Void, (Game &game, u32, Ptr<
     const u32 name = argv->f0;
     if (name == 0u) gt_core_null_object_check(game);
     call_virtual(game, name, kToSymbol, {address_of(symbol), name});
-    func_08A7761C(game, self, address_of(symbol), argv + 4u);
+    set_attribute_value(game, self, address_of(symbol), argv + 4u);
     Symbol_release(game, &symbol);
     gt_core_holder_destroy(game, &holder);
 }

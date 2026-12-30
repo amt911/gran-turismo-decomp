@@ -63,9 +63,9 @@ GT_FUNCTION(0x0884085Cu, MSpecDB_checkGenericFlag, Void, (Game &game, u32 target
     u32 value;
     if (wide) {
         const GuestResult number = call_virtual(game, object, 0x50u, {object});
-        value = func_0892C810(game, characters, number.a1, number.v0, number.v1);
+        value = is_record_flag_set(game, characters, number.a1, number.v0, number.v1);
     } else {
-        value = func_08937A60(game, characters, call_virtual(game, object, 0x3Cu, {object}).v0);
+        value = is_named_flag_set(game, characters, call_virtual(game, object, 0x3Cu, {object}).v0);
     }
     GT_LOCAL(u32, temporary, 4u);
     adhoc_new_bool_object(game, address_of(temporary), value);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08849B8Cu, mRaceParameter_course_code, Void, (Game &game, u32 targ
     const Ptr<Object_08861CB0_1> object = func_08846E50(game, value);
     gt_core_holder_destroy(game, slot);
     if (!set) {
-        const u64 number = func_088D5E80(game, object);
+        const u64 number = get_course_code(game, object);
         GT_LOCAL(u32, temporary, 4u);
         adhoc_new_long_object(game, &temporary, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32));
         keep_temporary(game, target, address_of(temporary));
@@ -98,12 +98,12 @@ GT_FUNCTION(0x08849B8Cu, mRaceParameter_course_code, Void, (Game &game, u32 targ
     if (text) {
         const u32 string = frame.at(0x10u);
         call_virtual(game, argument, 0xCu, {string, argument});
-        func_088D5FA4(game, object, word(game, string));
+        set_course_code_from_string(game, object, word(game, string));
         release_string(game, string);
         return;
     }
     const GuestResult number = call_virtual(game, argument, 0x50u, {argument});
-    func_088D5ED0(game, object, number.a1, number.v0, number.v1, 0u);
+    set_course_code(game, object, number.a1, number.v0, number.v1, 0u);
 }
 
 } // namespace gt::game

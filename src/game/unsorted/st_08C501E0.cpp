@@ -24,7 +24,7 @@ using namespace st_08C501E0;
 
 // The table walk of 0x08C50034 over a ring: (object, count, source, visitor, bounds {limit, span}); index and table value at
 // or past `limit` are moved up by `span` before visitor(object, position, target).
-GT_FUNCTION(0x08C501E0u, func_08C501E0, Void, (Game &game, Ptr<Object_08B2A634> object, u32 count, Ptr<Object_08B1EDE8> source, u32 visitor, Ptr<Object_08C501E0_4> bounds)) {
+GT_FUNCTION(0x08C501E0u, unshuffle_ring_elements, Void, (Game &game, Ptr<Object_08B2A634> object, u32 count, Ptr<Object_08B1EDE8> source, u32 visitor, Ptr<Object_08C501E0_4> bounds)) {
     GT_FRAME(0x50u);
     const u32 limit = bounds->f0;
     const u32 span = bounds->f4;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08C501E0u, func_08C501E0, Void, (Game &game, Ptr<Object_08B2A634> 
         u32 rounds = linear;
         for (u32 index = 1u; index != size + 1u; ++index, entry_offset -= 2u) {
             const Ptr<u16> entry = entry_offset + word(game, frame.at(4u));
-            const float multiplier = func_08B1EF70(game, word(game, frame.at(0x14u)));
+            const float multiplier = get_random_unit_float(game, word(game, frame.at(0x14u)));
             const float product = psp_mul(multiplier, static_cast<float>(rounds));
             --rounds;
             *entry = static_cast<u32>(gt::trunc_word(product));
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08C501E0u, func_08C501E0, Void, (Game &game, Ptr<Object_08B2A634> 
 
 // (a0 = object, a1 = source stream; v0 = object): the object's words +0 and +4 become -1 and +8..+0x1C zero; unless bit 0 or 2
 // is set at +0x14 of the source's sub-object, its stream at +0x78 (virtual +0x10) gives eight words for the object and sp.
-GT_FUNCTION(0x08C557CCu, func_08C557CC, Word, (Game &game, Ptr<u32> object, Ptr<Object_08C557CC_1> source)) {
+GT_FUNCTION(0x08C557CCu, get_stream_position, Word, (Game &game, Ptr<u32> object, Ptr<Object_08C557CC_1> source)) {
     GT_FRAME(0x50u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x44u}, {16u, 0x40u}, {31u, 0x48u}});
     const u32 source_table = source->f0;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08C557CCu, func_08C557CC, Word, (Game &game, Ptr<u32> object, Ptr<
 
 // (a0 = object, a1 = destination, a2 = limit): inside a sentry (0x08C55FDC), the object's source gives a count (end - begin, or
 // virtual +0x1C when empty) and virtual +0x20 copies min(limit, count); -1 sets state bit 1. Returns the object's word +4.
-GT_FUNCTION(0x08C5693Cu, func_08C5693C, Word, (Game &game, Ptr<Object_08C5693C> object, u32 destination, u32 limit)) {
+GT_FUNCTION(0x08C5693Cu, read_available_characters, Word, (Game &game, Ptr<Object_08C5693C> object, u32 destination, u32 limit)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});

@@ -51,20 +51,20 @@ using namespace structured;
 using namespace st_08C01DFC;
 
 // Erases the bytes [first, last) of the buffer whose end is at buffer+4: moves the tail down, runs 0x08C01DDC on what is left over and returns first.
-GT_FUNCTION(0x08C01DFCu, func_08C01DFC, Void, (Game &game, Ptr<Object_088219F8> buffer, Ptr<u8> first, Ptr<u8> last)) {
+GT_FUNCTION(0x08C01DFCu, erase_byte_range, Void, (Game &game, Ptr<Object_088219F8> buffer, Ptr<u8> first, Ptr<u8> last)) {
     GT_FRAME(0x30u);
     const u32 removed = last - first;
     const u32 tail = buffer->f4 - last;
     gt_libc_memmove(game, first, last, tail);
-    func_08C01DDC(game, address_of(first[tail]), buffer->f4);
+    do_nothing_2(game, address_of(first[tail]), buffer->f4);
     buffer->f4 = buffer->f4 - removed;
 }
 
 // Calls two member-function pointers of the entry (+0x14/+0x18, then +0x1C/+0x20) starting at the object *source, formats the
 // float the second returns into a temporary string (0x08B8C5AC) and assigns it to destination. The fifth argument goes through 0x08AA2A30.
-GT_FUNCTION(0x08C054C4u, func_08C054C4, Word, (Game &game, Ptr<Object_08C054C4> entry, u32 destination, Ptr<Object_08C054C4_2> source, u32, u32 key)) {
+GT_FUNCTION(0x08C054C4u, Class_08CCF5C8_get_indexed_float, Word, (Game &game, Ptr<Object_08C054C4> entry, u32 destination, Ptr<Object_08C054C4_2> source, u32, u32 key)) {
     GT_FRAME(0x30u);
-    const u32 converted = func_08AA2A30(game, key);
+    const u32 converted = get_held_integer(game, key);
     const u32 adjust = entry->f18;
     const u32 base = source->f0;
     const u32 member = entry->f14;
@@ -89,14 +89,14 @@ GT_FUNCTION(0x08C054C4u, func_08C054C4, Word, (Game &game, Ptr<Object_08C054C4> 
     const float value = call_pointer(game, next_function, {next_object, converted}).f0;
 
     GT_LOCAL(u32, text, 0u);
-    func_08B8C5AC(game, address_of(text), value);
+    assign_float_value(game, address_of(text), value);
     if (destination != address_of(text)) gt_core_holder_reset(game, destination, text);
     return gt_core_holder_destroy(game, &text);
 }
 
 // Calls two member-function pointers of the entry (+0x14/+0x18, then +0x1C/+0x20) starting at object `base`, turns the second
 // result into a value at `result` (0x08B88F44) and returns `result`.
-GT_FUNCTION(0x08C0632Cu, func_08C0632C, Word, (Game &game, u32 result, Ptr<Object_08C0632C_1> entry, u32 base)) {
+GT_FUNCTION(0x08C0632Cu, Class_08CCF460_get_chained_member_string, Word, (Game &game, u32 result, Ptr<Object_08C0632C_1> entry, u32 base)) {
     GT_FRAME(0x10u);
     const u32 adjust = entry->f18;
     const Ptr<Object_08C0632C_object> object = base + static_cast<u32>(signed_of(adjust) >> 1);
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08C0632Cu, func_08C0632C, Word, (Game &game, u32 result, Ptr<Objec
 }
 
 // Calls 0x089641C4(element, extra) for each 16-byte element of [first, end).
-GT_FUNCTION(0x08C06634u, func_08C06634, Void, (Game &game, u32 first, u32 end, u32 extra)) {
+GT_FUNCTION(0x08C06634u, fill_vector4_range, Void, (Game &game, u32 first, u32 end, u32 extra)) {
     GT_FRAME(0x10u);
     for (u32 element = first; element != end; element += 0x10u) Vector4_assign(game, element, extra);
 }
@@ -130,8 +130,8 @@ GT_FUNCTION(0x08C0C2C4u, Class_08CCFC90_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CCFC90;
-        func_089F9B74(game, self + 0x30u);
-        func_089F9B74(game, self + 0x20u);
+        destroy_range_and_free(game, self + 0x30u);
+        destroy_range_and_free(game, self + 0x20u);
         func_089D6684(game, address_of(self->f0));
     }
     operator_delete(game, self);
@@ -139,11 +139,11 @@ GT_FUNCTION(0x08C0C2C4u, Class_08CCFC90_destroy_and_free, Void, (Game &game, Ptr
 
 // Builds a temporary from block+4 (0x089FA424), then calls two member-function pointers of the entry (+0x14/+0x18, then
 // +0x1C/+0x20) starting at the object *source; the second gets the 0x08AA2A30 result of the block and the temporary.
-GT_FUNCTION(0x08C0C518u, func_08C0C518, Void, (Game &game, Ptr<Object_08C0C3EC> entry, u32, Ptr<Object_08C0C518_2> source, u32, Ptr<Object_08C0C518_4> block)) {
+GT_FUNCTION(0x08C0C518u, Class_08CCFD40_invoke_setter_with_color, Void, (Game &game, Ptr<Object_08C0C3EC> entry, u32, Ptr<Object_08C0C518_2> source, u32, Ptr<Object_08C0C518_4> block)) {
     GT_FRAME(0x30u);
-    const u32 converted = func_08AA2A30(game, block);
+    const u32 converted = get_held_integer(game, block);
     GT_LOCAL(Object_089F9D80, text, 0u);
-    func_089FA424(game, &text, address_of(block->f4));
+    construct_from_color_values(game, &text, address_of(block->f4));
     const u32 first_adjust = entry->f18;
     const u32 base = source->f0;
     const u32 first_member = entry->f14;
@@ -165,23 +165,23 @@ GT_FUNCTION(0x08C0C518u, func_08C0C518, Void, (Game &game, Ptr<Object_08C0C3EC> 
         second_function = entry->f1C;
     }
     call_pointer(game, second_function, {second_object, converted, address_of(text)});
-    func_089F9B74(game, pointer_cast<Object_089F9B34>(&text));
+    destroy_range_and_free(game, pointer_cast<Object_089F9B34>(&text));
 }
 
 // Calls 0x08C0E654(element, skipped) for every 12-byte element of [first, end) except `skipped`.
-GT_FUNCTION(0x08C0E814u, func_08C0E814, Void, (Game &game, Ptr<Object_08C0DCF0> first, Ptr<Object_08C0DCF0> end, u32 skipped)) {
+GT_FUNCTION(0x08C0E814u, fill_vector_range, Void, (Game &game, Ptr<Object_08C0DCF0> first, Ptr<Object_08C0DCF0> end, u32 skipped)) {
     GT_FRAME(0x10u);
     if (first == end) return;
     for (Ptr<Object_08C0DCF0> element = first; element != end; ++element) {
         if (element != skipped) {
-            func_08C0E654(game, element, skipped);
+            assign_element_vector(game, element, skipped);
         }
     }
 }
 
 // Calls two member-function pointers of the entry (+0x14/+0x18, then +0x1C/+0x20) starting at the object *source, converts the
 // second result to a string and then to a second one (0x08B88F44, 0x08BE9EEC), assigns that to destination and frees both.
-GT_FUNCTION(0x08C0FC84u, func_08C0FC84, Void, (Game &game, Ptr<Object_08C0FC84> accessor_entry, u32 destination_holder, Ptr<Object_08C0FC84_2> source_pointer)) {
+GT_FUNCTION(0x08C0FC84u, Class_08CCFE20_get_bound_string, Void, (Game &game, Ptr<Object_08C0FC84> accessor_entry, u32 destination_holder, Ptr<Object_08C0FC84_2> source_pointer)) {
     const Ptr<Object_08C0FC84> entry = accessor_entry;
     const u32 destination = destination_holder;
     const Ptr<Object_08C0FC84_2> source = source_pointer;
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08C0FC84u, func_08C0FC84, Void, (Game &game, Ptr<Object_08C0FC84> 
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, name, 8u);
     String_copy(game, pointer_cast<Object_08B88F44>(&text), value);
-    func_08BE9EEC(game, address_of(name), &text);
+    assign_string_value(game, address_of(name), &text);
     const u32 characters = name;
     if (destination != address_of(name)) gt_core_holder_reset(game, destination, characters);
     gt_core_holder_destroy(game, &name);
@@ -217,13 +217,13 @@ GT_FUNCTION(0x08C0FC84u, func_08C0FC84, Void, (Game &game, Ptr<Object_08C0FC84> 
 }
 
 // Calls 0x089FB570(element, extra) for each 16-byte element of [first, end).
-GT_FUNCTION(0x08C1222Cu, func_08C1222C, Void, (Game &game, Ptr<Object_089F9B34> first, u32 end, Ptr<Object_089F7BD4_1> extra)) {
+GT_FUNCTION(0x08C1222Cu, fill_element_range, Void, (Game &game, Ptr<Object_089F9B34> first, u32 end, Ptr<Object_089F7BD4_1> extra)) {
     GT_FRAME(0x10u);
     for (u32 element = first; element != end; element += 0x10u) func_089FB570(game, element, extra);
 }
 
 // std::vector<float> (begin, end, capacity end at +0/+4/+8): inserts *value at position, doubling the storage when it is full.
-GT_FUNCTION(0x08C13880u, func_08C13880, Void, (Game &game, Ptr<Object_08C13880> vector, Ptr<Object_08BEF140> position, Ptr<float> value)) {
+GT_FUNCTION(0x08C13880u, insert_float_into_vector, Void, (Game &game, Ptr<Object_08C13880> vector, Ptr<Object_08BEF140> position, Ptr<float> value)) {
     GT_FRAME(0x40u);
     Ptr<Object_08A09824_end> end = vector->f4;
     const u32 capacity_end = vector->f8;
@@ -261,7 +261,7 @@ GT_FUNCTION(0x08C13880u, func_08C13880, Void, (Game &game, Ptr<Object_08C13880> 
 
 // Destroys and frees the 0x10-byte object given as the second argument (0x08B5C094, weak release of +0xC, string at +8);
 // returns its first word as it was on entry.
-GT_FUNCTION(0x08C18DDCu, func_08C18DDC, Void, (Game &game, u32, Ptr<Object_08C18DDC_1> object)) {
+GT_FUNCTION(0x08C18DDCu, destroy_and_free_node_2, Void, (Game &game, u32, Ptr<Object_08C18DDC_1> object)) {
     GT_FRAME(0x20u);
     func_08B5C094(game, pointer_cast<Object_08B5C094>(object));
     const u32 owned = object->fC;
@@ -271,11 +271,11 @@ GT_FUNCTION(0x08C18DDCu, func_08C18DDC, Void, (Game &game, u32, Ptr<Object_08C18
 }
 
 // Allocates a 0x14-byte object, initialises it with 0x08C1A5EC from the word at +0xC of the argument and 0.0f, and returns it.
-GT_FUNCTION(0x08C1A62Cu, func_08C1A62C, Word, (Game &game, Ptr<Object_08C1A1E4> self)) {
+GT_FUNCTION(0x08C1A62Cu, Class_08CD1D40_create_from_member_with_zero_float, Word, (Game &game, Ptr<Object_08C1A1E4> self)) {
     GT_FRAME(0x10u);
     const u32 source = self->fC;
     const Ptr<Object_08C1A5EC> object = static_cast<u32>(operator_new(game, 0x14u));
-    func_08C1A5EC(game, object, source, 0.0f);
+    Class_08CD1D58_construct(game, object, source, 0.0f);
     return object;
 }
 

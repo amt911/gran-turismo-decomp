@@ -17,7 +17,7 @@ using namespace structured;
 
 // (self, source, other): builds a 16-byte handle on the stack from the value in `other` (+0x1C, or through the handle at
 // +0x18) and the count at source+0x38, hands it to self through 0x08A76ABC, releases it and returns self.
-GT_FUNCTION(0x08A55420u, func_08A55420, Word, (Game &game, Ptr<stString> self, Ptr<Object_08A55420_1> source, Ptr<Object_08A55420_2> other)) {
+GT_FUNCTION(0x08A55420u, stString_load_string_value, Word, (Game &game, Ptr<stString> self, Ptr<Object_08A55420_1> source, Ptr<Object_08A55420_2> other)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     u32 count = source->f38;
@@ -33,14 +33,14 @@ GT_FUNCTION(0x08A55420u, func_08A55420, Word, (Game &game, Ptr<stString> self, P
             value = handle->fC;
         }
     }
-    func_08A950D0(game, address_of(local_0), value, count, 0x10u);
+    make_holder_from_source(game, address_of(local_0), value, count, 0x10u);
     Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
     return self;
 }
 
 // (self, arg1, arg2): tail-calls the handler in self+0x14's method at vtable+0x144 with (handler, self, arg1, arg2).
-GT_FUNCTION(0x08A565C0u, func_08A565C0, Void, (Game &game, Ptr<Object_08A54104_1> self, u32 arg1, u32 arg2)) {
+GT_FUNCTION(0x08A565C0u, set_member, Void, (Game &game, Ptr<Object_08A54104_1> self, u32 arg1, u32 arg2)) {
     const Ptr<Object_08A56358_result> object = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A5623C_table> vtable = object->f0;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A565C0u, func_08A565C0, Void, (Game &game, Ptr<Object_08A54104_1
 }
 
 // (self, arg1, arg2): tail-calls the handler in self+0x14's method at vtable+0x134 with (handler, self, arg1, arg2).
-GT_FUNCTION(0x08A5670Cu, func_08A5670C, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 arg1, u32 arg2)) {
+GT_FUNCTION(0x08A5670Cu, set_element_2, Word, (Game &game, Ptr<Object_08A54104_1> self, u32 arg1, u32 arg2)) {
     const Ptr<Object_08A56358_result> object = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A5623C_table> vtable = object->f0;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08A56DDCu, stRecord_has_key, Word, (Game &game, Ptr<Object_08A5410
     const u32 second = slot->f0;
     if (second == 0u) gt_core_null_object_check(game);
     call_virtual(game, second, 0x5Cu, {address_of(local_0), second});
-    const u32 answered = func_08A566A8(game, object, address_of(local_0));
+    const u32 answered = has_key(game, object, address_of(local_0));
     Symbol_release(game, &local_0);
     return answered != 0u ? 1u : 0u;
 }
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08A57894u, adhoc_init_254118_setElement, Word, (Game &game, u32, u
         if (object == 0u) gt_core_null_object_check(game);
         const u32 answer_2 = call_virtual(game, object, 0x3Cu, {object}).v0;
         const u32 answer = answer_2;
-        func_08A5670C(game, handle, answer, extra + 4u);
+        set_element_2(game, handle, answer, extra + 4u);
         return gt_core_holder_destroy(game, &local_0);
     }
     return 2u;
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08A57BD4u, adhoc_init_254118_getMember, Word, (Game &game, u32 sel
     const u32 node = argument_slot->f0;
     if (node == 0u) gt_core_null_object_check(game);
     call_virtual(game, node, 0x5Cu, {address_of(local_0), node});
-    func_08A56630(game, pointer_cast<Object_08A54104_1>(&local_8), holder, address_of(local_0));
+    get_member(game, pointer_cast<Object_08A54104_1>(&local_8), holder, address_of(local_0));
     if (self != address_of(local_8)) gt_core_holder_reset(game, self, local_8);
     gt_core_holder_destroy(game, &local_8);
     Symbol_release(game, &local_0);

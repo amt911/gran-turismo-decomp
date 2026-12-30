@@ -33,7 +33,7 @@ void release_flagged_members(Game &game, u32 self, u32 vtable) {
 // 0x088EFC00: bit a1 of the word at +0xE8 of the object at a0. The flag is the signed byte at (word(self + 0xD4) + a1). For a1 < 31
 // the bit 1 << (a1 & 31) is set when the flag is nonzero and cleared otherwise; for a1 >= 31 bit 31 is set when the flag is nonzero
 // and nothing is stored otherwise. v0 is the word stored (or, without a store, the byte's address); v1 is the address and 0x80000000.
-GT_FUNCTION(0x088EFC00u, func_088EFC00, Void, (Game &game, Ptr<Object_088DB5CC_1> self, u32 index)) {
+GT_FUNCTION(0x088EFC00u, update_flag_bit, Void, (Game &game, Ptr<Object_088DB5CC_1> self, u32 index)) {
     const Ptr<u8> address = word(game, self + 0xD4u) + index;
     const bool flag = sext(*address, 8u) != 0u;
     if (static_cast<s32>(index) < 0x1F) {

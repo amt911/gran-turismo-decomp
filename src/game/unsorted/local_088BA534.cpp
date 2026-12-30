@@ -75,7 +75,7 @@ u32 tree_insert(Game &game, u32 tree, u32 force, u32 parent, u32 key, u32 copy) 
         Symbol_copy(game, payload, key);
         call_address(game, copy, {node + 0x14u, key + 4u});
     }
-    func_08B5F2B8(game, left, node, parent, header);
+    tree_insert_and_rebalance(game, left, node, parent, header);
     put(game, tree + 0x14u, word(game, tree + 0x14u) + 1u);
     return node;
 }
@@ -121,11 +121,11 @@ u32 release_string(Game &game, u32 text, u32 empty, u32 release, u32 block) {
 
 } // namespace
 
-GT_FUNCTION(0x088BA534u, func_088BA534, Void, (Game &game, u32 cursor, Ptr<Object_088BA534_1> destination, u32 size)) {
+GT_FUNCTION(0x088BA534u, read_bytes_and_advance, Void, (Game &game, u32 cursor, Ptr<Object_088BA534_1> destination, u32 size)) {
     read_and_advance(game, cursor, destination, size);
 }
 
-GT_FUNCTION(0x088F19DCu, func_088F19DC, Void, (Game &game, u32 cursor, Ptr<Object_088BA534_1> destination, u32 size)) {
+GT_FUNCTION(0x088F19DCu, read_bytes_and_advance_2, Void, (Game &game, u32 cursor, Ptr<Object_088BA534_1> destination, u32 size)) {
     read_and_advance(game, cursor, destination, size);
 }
 
@@ -175,15 +175,15 @@ GT_FUNCTION(0x08C25B2Cu, func_08C25B2C, Word, (Game &game, Ptr<Object_08BFE808> 
 }
 
 // 0x08C576B4 .. 0x08C57F58: the stream extraction with the buffer's virtual slot 0x30 / 0x2C / 0x28 / 0x24 / 0x20 / 0x1C / 0x18 / 0x0C.
-GT_FUNCTION(0x08C577F0u, func_08C577F0, Word, (Game &game, u32 stream, u32 value)) {
+GT_FUNCTION(0x08C577F0u, extract_from_stream, Word, (Game &game, u32 stream, u32 value)) {
     return stream_extract(game, stream, value, 0x2Cu);
 }
 
-GT_FUNCTION(0x08C57E1Cu, func_08C57E1C, Word, (Game &game, u32 stream, u32 value)) {
+GT_FUNCTION(0x08C57E1Cu, extract_from_stream_2, Word, (Game &game, u32 stream, u32 value)) {
     return stream_extract(game, stream, value, 0x18u);
 }
 
-GT_FUNCTION(0x08C57F58u, func_08C57F58, Word, (Game &game, u32 stream, u32 value)) {
+GT_FUNCTION(0x08C57F58u, extract_from_stream_3, Word, (Game &game, u32 stream, u32 value)) {
     return stream_extract(game, stream, value, 0x0Cu);
 }
 

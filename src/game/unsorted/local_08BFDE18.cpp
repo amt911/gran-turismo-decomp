@@ -9,7 +9,7 @@ using namespace structured;
 
 namespace {
 
-// func_08BFDE18 only: the same dispatch with the frame its prologue makes (`addiu sp, -0x10`, s0/s1/ra saved), and
+// Class_08CCEDF0_dispatch_member_pair only: the same dispatch with the frame its prologue makes (`addiu sp, -0x10`, s0/s1/ra saved), and
 // the argument registers the original sets before each `jalr`: a0 = the object, a1 = first_function for the first
 // call and the first result for the second (the second call keeps a1 from the first).
 u32 dispatch_pair_framed(Game &game, u32 result_holder, u32 pairs, u32 base, u32 last_call) {
@@ -33,7 +33,7 @@ u32 dispatch_pair_framed(Game &game, u32 result_holder, u32 pairs, u32 base, u32
 
 } // namespace
 
-GT_FUNCTION(0x08BFDE18u, func_08BFDE18, Word, (Game &game, u32 result_holder, Ptr<Object_08BFDE18_1> pairs, u32 base)) {
+GT_FUNCTION(0x08BFDE18u, Class_08CCEDF0_dispatch_member_pair, Word, (Game &game, u32 result_holder, Ptr<Object_08BFDE18_1> pairs, u32 base)) {
     return dispatch_pair_framed(game, result_holder, pairs, base, 0x08A76ABCu);
 }
 

@@ -38,7 +38,7 @@ using namespace structured;
 using namespace st_08935640_r387;
 
 // The three axes (x, y, z, three floats each) of the rotation by the angles *angle_a, *angle_b, *angle_c (sin / cos from 0x08B498AC).
-GT_FUNCTION(0x0893C3E4u, func_0893C3E4, Void, (Game &game, Ptr<Vector3> x_axis, Ptr<Vector3> y_axis, Ptr<Object_0893C3E4_2> z_axis, Ptr<float> angle_a, Ptr<float> angle_b, Ptr<float> angle_c)) {
+GT_FUNCTION(0x0893C3E4u, compute_rotation_axes, Void, (Game &game, Ptr<Vector3> x_axis, Ptr<Vector3> y_axis, Ptr<Object_0893C3E4_2> z_axis, Ptr<float> angle_a, Ptr<float> angle_b, Ptr<float> angle_c)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -46,9 +46,9 @@ GT_FUNCTION(0x0893C3E4u, func_0893C3E4, Void, (Game &game, Ptr<Vector3> x_axis, 
     GT_LOCAL(float, local_C, 0xCu);
     GT_LOCAL(float, local_10, 0x10u);
     GT_LOCAL(float, local_14, 0x14u);
-    func_08B498AC(game, address_of(local_0), &local_4, *angle_a);
-    func_08B498AC(game, address_of(local_8), &local_C, *angle_b);
-    func_08B498AC(game, address_of(local_10), &local_14, *angle_c);
+    compute_sine_cosine(game, address_of(local_0), &local_4, *angle_a);
+    compute_sine_cosine(game, address_of(local_8), &local_C, *angle_b);
+    compute_sine_cosine(game, address_of(local_10), &local_14, *angle_c);
     const float sin_a = local_0, cos_a = local_4;
     const float sin_b = local_8, cos_b = local_C;
     const float sin_c = local_10, cos_c = local_14;
@@ -69,20 +69,20 @@ GT_FUNCTION(0x0893C3E4u, func_0893C3E4, Void, (Game &game, Ptr<Vector3> x_axis, 
 }
 
 // The slot's +0x10, plus the float at `slot_index` of the table that 0x08955300 gives, plus the slot's +0x34 times `scale`.
-GT_FUNCTION(0x0893C80Cu, func_0893C80C, Float, (Game &game, Ptr<Car> car, u32 table_key, u32 slot_index, float scale)) {
+GT_FUNCTION(0x0893C80Cu, get_combined_slot_value, Float, (Game &game, Ptr<Car> car, u32 table_key, u32 slot_index, float scale)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}, {53u, 0x14u}});
     const u32 slot_offset = slot_index * 4u;
     const Ptr<Object_0893C80C_slot> slot = car->state + slot_offset;
     const float base = slot->f10;
-    const u32 table = func_08955300(game, car, table_key);
+    const u32 table = get_indexed_state_member(game, car, table_key);
     const float sum = add_r387(base, float_at(game, slot_offset + table));
     return add_r387(sum, mul_r387(slot->f34, scale));
 }
 
 // Runs the record pipeline on the owner (argument 0) with the record (argument 1), the block bytes (arguments 2-5), the
 // reset kind (argument 6) and a flag byte (argument 7). Returns the answer of 0x089426C4.
-GT_FUNCTION(0x089408D0u, func_089408D0, Void,
+GT_FUNCTION(0x089408D0u, build_car_physics, Void,
             (Game &game, Ptr<Car> owner, Ptr<Object_0893C2C0> record, u32 arg2, u32 arg3, u32 arg4, Ptr<Object_08940218_1> arg5, Ptr<u32> arg6, u32 colour_index)) {
     u32 answer_2 = 0u;
     const u32 flag = colour_index & 0xFFu;
@@ -98,21 +98,21 @@ GT_FUNCTION(0x089408D0u, func_089408D0, Void,
     local_10 = flag;
     local_C = owner_c;
     if (arg6 != 0u) {
-        func_08945E80(game, owner, arg6);
+        copy_eight_words_and_reset(game, owner, arg6);
         answer_2 = 0x7Fu;
     } else {
         const u32 answer = func_08945ECC(game, owner);
-        func_089582F8(game, answer);
+        reset_block(game, answer);
         answer_2 = 0x7Fu;
     }
     block->f0[1u] = answer_2;
-    func_0894052C(game, owner, arg5);
+    apply_mode_from_record(game, owner, arg5);
     block->f0[0u] = arg4;
     block->f2 = arg3;
     block->f3 = arg2;
     block->fE = 0u;
-    func_08944484(game, owner);
-    func_08940328(game, owner, arg5, pointer_cast<Object_088A6068_1>(record));
+    reset_balance_to_default(game, owner);
+    configure_balance_values(game, owner, arg5, pointer_cast<Object_088A6068_1>(record));
     const u32 index = record->f1F0[15u];
     const u32 saved_byte = record->f1F0[5u];
     const u32 saved_b = record->f210.f64[index * 192u + 5u];
@@ -120,20 +120,20 @@ GT_FUNCTION(0x089408D0u, func_089408D0, Void,
     local_8 = saved_byte;
     local_0 = saved_b;
     local_4 = saved_c;
-    if (func_0894D050(game, object) == 2u) {
+    if (get_mode_code(game, object) == 2u) {
         record->f1F0[5u] = index;
         record->f210.f64[index * 192u + 5u] = record->f210.f64[index * 192u + 15u];
         record->f210.f64[(index + 3u) * 192u + 5u] = record->f210.f64[(index + 3u) * 192u + 15u];
     }
     // The owner's word and the flag byte are read back from the frame, as are the three saved bytes below.
-    func_089426C4(game, local_C, record, static_cast<u32>(block->f3), 0u, local_10, address_of(object->fE0), arg6);
-    func_08940290(game, owner, arg5);
-    if (func_0894D050(game, object) == 2u) {
+    build_physics_from_record(game, local_C, record, static_cast<u32>(block->f3), 0u, local_10, address_of(object->fE0), arg6);
+    apply_request_modes(game, owner, arg5);
+    if (get_mode_code(game, object) == 2u) {
         record->f1F0[5u] = local_8;
         record->f210.f64[index * 192u + 5u] = local_0;
         record->f210.f64[(index + 3u) * 192u + 5u] = local_4;
     }
-    func_08940218(game, owner, arg5, 1u);
+    apply_feedback_request(game, owner, arg5, 1u);
 }
 
 } // namespace gt::game

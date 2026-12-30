@@ -85,7 +85,7 @@ GT_FUNCTION(0x089A43E8u, MRootWindow_existGpbBinary, Void, (Game &game, u32 owne
     const u32 item = holder->f0;
     if (item == 0u) gt_core_null_object_check(game);
     call_virtual(game, item, 0xCu, {address_of(text), item});
-    const u32 found = func_089A32C4(game, unit, &text);
+    const u32 found = has_key_locally_or_shared(game, unit, &text);
     adhoc_new_bool_object(game, address_of(result), found);
     const u32 object = result;
     if (owner != address_of(result)) gt_core_holder_reset(game, owner, object);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x089A44F0u, MRootWindow_getGpbBinary, Void, (Game &game, u32 out, P
         func_08A44960(game, made, &g_08CF6ED8);
     } else {
         made = frame.at(0x4u);
-        func_08A44D9C(game, made, found, detail_value, kind);
+        create_blob_holder_2(game, made, found, detail_value, kind);
     }
     if (out != made) gt_core_holder_reset(game, out, word(game, made));
     gt_core_holder_destroy(game, made);
@@ -127,7 +127,7 @@ GT_FUNCTION(0x089A44F0u, MRootWindow_getGpbBinary, Void, (Game &game, u32 out, P
 
 // When *a2 is set and the map at a0 + 0x16C passes the 0x08BF63A8 check: finds the string key a1 (inserting a default
 // record if missing) and assigns *a2 to the holder at +0x14 of the record.
-GT_FUNCTION(0x089A54A0u, func_089A54A0, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> key, Ptr<Object_089A54A0_2> output)) {
+GT_FUNCTION(0x089A54A0u, assign_value_by_key, Word, (Game &game, Ptr<Object_089A4250> self, Ptr<u32> key, Ptr<Object_089A54A0_2> output)) {
     GT_FRAME(0x40u);
     const u32 wanted = output->f0;
     if (wanted == 0u) {
@@ -169,7 +169,7 @@ GT_FUNCTION(0x089A54A0u, func_089A54A0, Word, (Game &game, Ptr<Object_089A4250> 
 }
 
 // Empties the tree at self + 0x16C: destroys the nodes from the root and resets the header.
-GT_FUNCTION(0x089A56E0u, func_089A56E0, Void, (Game &game, Ptr<Object_08968668> self)) {
+GT_FUNCTION(0x089A56E0u, clear_tree_3, Void, (Game &game, Ptr<Object_08968668> self)) {
     const Ptr<Object_08BF7980> tree = address_of(self->f16C);
     const u32 header = self + 0x170u;
     GT_FRAME(0x10u);
@@ -227,18 +227,18 @@ GT_FUNCTION(0x089A5BCCu, mRootWindow_construct, Void, (Game &game, Ptr<Object_08
     second_tree->fC = second_header;
     const u32 state = object->f110 | 1u;
     object->f110 = state;
-    func_0896A824(game, pointer_cast<Object_08808D54>(object), 0u);
+    mWidget_set_packing(game, pointer_cast<Object_08808D54>(object), 0u);
     const u32 options = object->f60 | 8u;
     object->f60 = options;
 }
 
 // Returns the word at +0x18 of the object in a0, read under the lock at 0x08CF4994.
-GT_FUNCTION(0x089A6EA4u, func_089A6EA4, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089A6EA4u, get_first_state, Word, (Game &game, u32 object)) {
     return locked_field_065(game, object, 0x18u);
 }
 
 // Returns the word at +0x1C of the object in a0, read under the lock at 0x08CF4994.
-GT_FUNCTION(0x089A6F38u, func_089A6F38, Word, (Game &game, u32 object)) {
+GT_FUNCTION(0x089A6F38u, get_second_state, Word, (Game &game, u32 object)) {
     return locked_field_065(game, object, 0x1Cu);
 }
 
@@ -249,10 +249,10 @@ GT_FUNCTION(0x089A70D4u, func_089A70D4, Word, (Game &game, u32 object)) {
 
 // Under the lock, advances the state (+0x18) of the owner a0 when the child being waited on (+0x20, then +0x24) is
 // done, mirrors it to +0x38 and, unless it reached 3, calls 0x089A8978(a1, the object 0x089A717C gave).
-GT_FUNCTION(0x089A7414u, func_089A7414, Void, (Game &game, Ptr<mRootTransition> owner, Ptr<Object_08809BB0_1> context)) {
+GT_FUNCTION(0x089A7414u, advance_transition_state, Void, (Game &game, Ptr<mRootTransition> owner, Ptr<Object_08809BB0_1> context)) {
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_08808D54> object = func_089A717C(game, owner);
+        const Ptr<Object_08808D54> object = mRootTransition_root_window(game, owner);
         if (object == 0u) return;
         gt_libc_page_heap_heap_lock(game, data_08CF4994);
         u32 state = owner->f18;

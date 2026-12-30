@@ -22,7 +22,7 @@ GT_FUNCTION(0x08C7A470u, func_08C7A470, Word, (Game &game, Ptr<Object_08C553B0> 
     const Ptr<Object_08C78724> ios = address_of(stream->fB0);
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
-    func_08B65660(game, pointer_cast<Object_08B6534C>(ios));
+    IosBase_construct(game, pointer_cast<Object_08B6534C>(ios));
 
     // Construction vtables from the table of vtables, placed at the virtual-base offsets each of them names.
     const Ptr<Object_08C7A470_vtables> vtables = &g_08CDC420;
@@ -54,15 +54,15 @@ GT_FUNCTION(0x08C7A470u, func_08C7A470, Word, (Game &game, Ptr<Object_08C553B0> 
     ios->f7C = 0u;
     ios->f80 = 0u;
     ios->f84 = 0u;
-    func_08C54A7C(game, stream + base_offset, 0u);
+    Ios_init(game, stream + base_offset, 0u);
 
     stream->f0 = methods_08CDC454;
     stream->fB0.f0 = methods_08CDC47C;
     stream->f8 = methods_08CDC468;
     const Ptr<Object_08C7863C> buffer = address_of(stream->fC);
-    func_08C771D4(game, pointer_cast<Object_08C53F94>(buffer));
-    func_08C54A7C(game, pointer_cast<Object_08B658FC>(ios), buffer);
-    const Ptr<Object_08C53F94> opened = func_08C7835C(game, pointer_cast<Object_08C53F94>(buffer), name, mode);
+    construct_with_lookup_3(game, pointer_cast<Object_08C53F94>(buffer));
+    Ios_init(game, pointer_cast<Object_08B658FC>(ios), buffer);
+    const Ptr<Object_08C53F94> opened = open_file_buffer(game, pointer_cast<Object_08C53F94>(buffer), name, mode);
 
     const u32 vtable = stream->f0;
     const Ptr<Object_08C7A470_state_base> state_base = stream + word(game, vtable - 0xCu);

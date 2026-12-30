@@ -22,7 +22,7 @@ using namespace structured;
 
 // Gives the holder's object (self+4) the pair at source: a value into +0xF0 and a shared-pointer control block into +0xF4,
 // retaining the new block and releasing the old one.
-GT_FUNCTION(0x0886BB40u, func_0886BB40, Word, (Game &game, Ptr<Object_0886BB40> self, Ptr<Object_0886BB40_1> source)) {
+GT_FUNCTION(0x0886BB40u, set_held_shared_pair, Word, (Game &game, Ptr<Object_0886BB40> self, Ptr<Object_0886BB40_1> source)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0886BB40_object> object = self->f4;
     const u32 value = source->f0;
@@ -48,9 +48,9 @@ GT_FUNCTION(0x0886BB40u, func_0886BB40, Word, (Game &game, Ptr<Object_0886BB40> 
 }
 
 // Passes the time base in seconds to the current object's virtual slot 0x11C (unless the flag byte is set), then to slot 0x120.
-GT_FUNCTION(0x08A1AAB8u, func_08A1AAB8, Word, (Game &game, Ptr<Object_08A1A8C0> self)) {
+GT_FUNCTION(0x08A1AAB8u, Class_08CD0698_update_current_with_time, Word, (Game &game, Ptr<Object_08A1A8C0> self)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A1AAB8_object> object = func_08A1AA6C(game, self);
+    const Ptr<Object_08A1AAB8_object> object = get_value_locked(game, self);
     if (object == 0u) return 0u;
     if (func_08B1A844(game) != 0u) return 0x08D00000u;
     const Ptr<Object_08A1AAB8_block> block = g_08CFFAAC;
@@ -66,15 +66,15 @@ GT_FUNCTION(0x08A1AAB8u, func_08A1AAB8, Word, (Game &game, Ptr<Object_08A1A8C0> 
 }
 
 // Static constructor (construct = 1) or destructor (0) of the globals around 0x08D474C0-0x08D477F0, only when priority is 0xFFFF.
-GT_FUNCTION(0x08B12490u, func_08B12490, Word, (Game &game, u32 construct, u32 priority)) {
+GT_FUNCTION(0x08B12490u, init_or_destroy_globals_3, Word, (Game &game, u32 construct, u32 priority)) {
     GT_FRAME(0x10u);
     if (construct == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
         LightMutex_create(game, &g_08D477F0);
-        func_08C4C9DC(game, pointer_cast<Object_08C4C920>(&g_08D477D4), data_08D47554, 0x280u, 0x14u);
-        func_08B84C34(game, &g_08D47540, text_08CB4B60, table_08D47500);
+        Class_08CD7EB0_construct(game, pointer_cast<Object_08C4C920>(&g_08D477D4), data_08D47554, 0x280u, 0x14u);
+        Class_08CB6AC8_construct(game, &g_08D47540, text_08CB4B60, table_08D47500);
         frame.close();
-        return func_08B84C84(game, &g_08D474C0, text_08CB4B74, 0x40u);
+        return Class_08CB6AF8_construct(game, &g_08D474C0, text_08CB4B74, 0x40u);
     }
     if (construct != 0u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
@@ -87,18 +87,18 @@ GT_FUNCTION(0x08B12490u, func_08B12490, Word, (Game &game, u32 construct, u32 pr
 
 // Closes the thread handle at self+0xC (nothing when negative) under the heap lock, allocating the 0x4C00 block at self+0x964C
 // if it is still missing; the handle becomes -1.
-GT_FUNCTION(0x08B30110u, func_08B30110, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
+GT_FUNCTION(0x08B30110u, stop_adhoc_matching, Void, (Game &game, Ptr<Object_08B2F44C> self)) {
     const u32 handle = self->fC;
     if (static_cast<s32>(handle) < 0) return;
     GT_FRAME(0x20u);
     platform::net_adhoc_matching_stop(game, handle);
-    const u32 first = func_08B2E0B0(game);
+    const u32 first = raise_thread_priority(game);
     const u32 thread = func_08B35214(game);
     gt_libc_page_heap_heap_lock(game, thread);
     platform::net_adhoc_matching_delete(game, self->fC);
     if (self->f964C.f0 == 0u) {
-        self->f964C.f0 = func_08B2F17C(game, 0x4C00u, 0u);
-        func_08B35238(game, 0u);
+        self->f964C.f0 = allocate_memory_block(game, 0x4C00u, 0u);
+        clear_reserved_region(game, 0u);
     }
     gt_libc_page_heap_heap_unlock(game, thread);
     func_08B2E0A4(game, first);

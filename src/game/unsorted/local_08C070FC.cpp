@@ -81,12 +81,12 @@ void vector_assign(Game &game, u32 self, u32 other) {
 } // namespace
 
 // Assigns a vector of 16-byte elements from `other` into `self`.
-GT_FUNCTION(0x08C070FCu, func_08C070FC, Void, (Game &game, Ptr<u32> self, u32 other)) {
-    vector_assign<16u, func_08C0672C, func_08C06684, with_words<func_08C06560>, true>(game, self, other);
+GT_FUNCTION(0x08C070FCu, assign_vec4_vector, Void, (Game &game, Ptr<u32> self, u32 other)) {
+    vector_assign<16u, copy_construct_vec4_range_2, func_08C06684, with_words<func_08C06560>, true>(game, self, other);
 }
 
 // Assigns a vector of 8-byte elements from `other` into `self`.
-GT_FUNCTION(0x08C07E24u, func_08C07E24, Void, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08C07E24u, assign_float_pair_vector, Void, (Game &game, u32 self, u32 other)) {
     vector_assign<8u, with_words<func_08C066F4>, func_08BF0BF0, with_words<func_08BF1070>, false>(game, self, other);
 }
 

@@ -24,7 +24,7 @@ s32 trunc_w_s(float value) {
 } // namespace
 
 // Sets up the two views' settings: from a script-style record (state 0) or by copying them (state 1).
-GT_FUNCTION(0x08AD5098u, func_08AD5098, Word, (Game &game, Ptr<Object_08AC94B8_1> self, Ptr<Object_08AC94B8_2> source)) {
+GT_FUNCTION(0x08AD5098u, apply_or_copy_reverb_settings, Word, (Game &game, Ptr<Object_08AC94B8_1> self, Ptr<Object_08AC94B8_2> source)) {
     u32 returned = 0u;
     GT_FRAME(0x20u);
     const u32 state = self->f4;
@@ -50,19 +50,19 @@ GT_FUNCTION(0x08AD5098u, func_08AD5098, Word, (Game &game, Ptr<Object_08AC94B8_1
         case 6u: setting = 4u; break;
         case 7u: setting = 6u; break;
         case 8u:
-            func_08AEFC74(game, 0u, 1u, static_cast<u32>(trunc_w_s(hot::psp_mul(source->f0[0u].f10, 128.0f))));
+            set_reverb_param(game, 0u, 1u, static_cast<u32>(trunc_w_s(hot::psp_mul(source->f0[0u].f10, 128.0f))));
             setting = 7u;
             break;
         case 9u:
-            func_08AEFC74(game, 0u, 0u, static_cast<u32>(trunc_w_s(hot::psp_mul(source->f0[0u].fC, 128.0f))));
+            set_reverb_param(game, 0u, 0u, static_cast<u32>(trunc_w_s(hot::psp_mul(source->f0[0u].fC, 128.0f))));
             setting = 8u;
             break;
         case 10u: setting = 9u; break;
         default: break;
         }
-        func_08AEFB40(game, 0u, setting);
+        apply_reverb_preset(game, 0u, setting);
         const u32 volume = static_cast<u32>(trunc_w_s(hot::psp_mul(source->f0[0u].f4, 128.0f)));
-        func_08AEFC14(game, 0u, volume, volume);
+        set_clamped_reverb_volume(game, 0u, volume, volume);
         frame.close();
         return func_08AB9CFC(game);
     }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08AD5098u, func_08AD5098, Word, (Game &game, Ptr<Object_08AC94B8_1
         const float scale = source->f0[0u].f10;
         const u32 view = index;
         ++index;
-        const u32 result = func_08AD45C4(game, &g_08CFFE40, view, enabled, level, scale);
+        const u32 result = set_entry_parameters(game, &g_08CFFE40, view, enabled, level, scale);
         returned = result;
         ++source;
     } while (index != 2u);

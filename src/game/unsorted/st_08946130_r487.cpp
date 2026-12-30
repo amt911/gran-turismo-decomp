@@ -35,7 +35,7 @@ using namespace st_08946130_r487;
 
 // Per-frame motion update of a car (argument 0): planar velocity, speed and heading in the state block, each wheel's velocity
 // and cross product, and the two per-axle values at state+0x5FC.
-GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
+GT_FUNCTION(0x08946130u, update_planar_motion, Void, (Game &game, Ptr<Car> car)) {
     GT_FRAME(0x50u);
     const Ptr<CarState> state = car->state;
     float x = 0.0f;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
     const float y_squared = mul_r487(y, y);
     state->speed = x;
     state->f6C8 = y;
-    const float speed = func_08B49D7C(game, add_r487(x_squared, y_squared));
+    const float speed = sqrt_or_zero(game, add_r487(x_squared, y_squared));
     state->f6DC = speed;
     if (speed < float_of(0x3E8E38E4u)) {
         const float heading = state->euler[2u];
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
     } else {
         const float across = state->velocity.f0[0u];
         const float ahead = state->velocity.f0[1u];
-        state->f6D8 = func_08B4A430(game, -across, ahead);
+        state->f6D8 = compute_arctangent2(game, -across, ahead);
     }
 
     const u32 timer = state->f74E;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
             if (state->f6DC == 0.0f) {
                 state->f74E = 0u;
             } else {
-                float angle = func_0893C60C(game, address_of(state->euler[2u]), address_of(state->f6D8));
+                float angle = get_angle_difference(game, address_of(state->euler[2u]), address_of(state->f6D8));
                 if (angle < 0.0f) angle = -angle;
                 if (half_pi < angle) {
                     angle = float_of(0x40490FDBu) - angle;
@@ -88,13 +88,13 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
     const Ptr<CarRecord> source = car->record;
     const float yaw_rate = block->f6F8;
     for (u32 index = 0u; index < 4u; ++index) {
-        const Ptr<Object_08946130_wheel> wheel = func_08955300(game, car, index);
+        const Ptr<Object_08946130_wheel> wheel = get_indexed_state_member(game, car, index);
         const float offset_y = mul_r487(source->f40[index], yaw_rate);
         wheel->f2C = block->f6C8 - offset_y;
         const float offset_x = mul_r487(yaw_rate, source->f30[index]);
         wheel->f30 = add_r487(offset_x, block->speed);
     }
-    func_0894A5BC(game, car);
+    store_ratio_over_wheel_sum(game, car);
 
     state->f714 = state->speed;
     const Ptr<CarState> moving = car->state;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
     }
     const float forward_speed = state->f714;
     if (forward_speed < 0.0f) state->f714 = -forward_speed;
-    func_08945DB0(game, car);
+    step_ramp_and_damped_spring(game, car);
 
     const Ptr<CarRecord> specification = car->record;
     const u32 layout = specification->f270.f0;
@@ -127,9 +127,9 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     for (u32 index = 0u; index < 4u; ++index) {
-        const Ptr<Object_08946130_wheel_v2> wheel = func_08955300(game, car, index);
+        const Ptr<Object_08946130_wheel_v2> wheel = get_indexed_state_member(game, car, index);
         if (wheel->f53 == 0u) {
-            const Ptr<Object_08946130_vector> vector = func_089554A8(game, car, index);
+            const Ptr<Object_08946130_vector> vector = get_indexed_member(game, car, index);
             const float first = vector->f0;
             const float second = vector->f4;
             const float along_x = wheel->f30;
@@ -147,9 +147,9 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
             const u32 skip = table->f14[axle];
             if (skip != 0u) continue;
         }
-        const Ptr<Object_08946130_left_wheel> left_wheel = func_08955300(game, car, left);
+        const Ptr<Object_08946130_left_wheel> left_wheel = get_indexed_state_member(game, car, left);
         const float left_value = left_wheel->f34;
-        const Ptr<Object_08946130_right_wheel> right_wheel = func_08955300(game, car, right);
+        const Ptr<Object_08946130_right_wheel> right_wheel = get_indexed_state_member(game, car, right);
         const float right_value = right_wheel->f34;
         const u32 shared = table->f4;
         float ratio = specification->f270.fB0[axle];
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08946130u, func_08946130, Void, (Game &game, Ptr<Car> car)) {
 
 // Moves a damped spring (position +0x594, speed +0x598 of the car at a0 + 8) towards the s16 at +0x58E; soft_word (a byte) selects
 // the soft constants, zero the stiff ones. The time step comes from 0x0895549C.
-GT_FUNCTION(0x08949DE0u, func_08949DE0, Void, (Game &game, Ptr<Car> object, u32 soft_word)) {
+GT_FUNCTION(0x08949DE0u, update_smoothed_engine_speed, Void, (Game &game, Ptr<Car> object, u32 soft_word)) {
     const u32 soft = soft_word & 0xFFu;
     GT_FRAME(0x20u);
     const Ptr<CarState> car = object->state;
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08949DE0u, func_08949DE0, Void, (Game &game, Ptr<Car> object, u32 
 // object + 0x14, object + 0x1C, 0, 0); [0x10] = 1 / a3, [0x34] = a2 + a3, [0x30] = 0, [0x38] = byte8 / 100, [0x3C] = byte9
 // / 100; 0x08946734(object + 0x40, 2, object + 0x30, object + 0x38, 0, 0); [0x4C] = byteA * deg / 100, [0x50] = byteB *
 // deg / 100; tail-calls 0x08946734(object + 0x54, 2, object + 0x30, object + 0x4C, 0, 0).
-GT_FUNCTION(0x0895EEF8u, func_0895EEF8, Word, (Game &game, Ptr<Object_0895EEF8> object, Ptr<Object_0895EEF8_1> record, u32 arg2, u32 arg3)) {
+GT_FUNCTION(0x0895EEF8u, build_parameters_from_record, Word, (Game &game, Ptr<Object_0895EEF8> object, Ptr<Object_0895EEF8_1> record, u32 arg2, u32 arg3)) {
     const float thousand = float_of(0x447A0000u);
     const float degrees = float_of(0x3C8EFA35u);
     const float hundred = 100.0f;
@@ -210,17 +210,17 @@ GT_FUNCTION(0x0895EEF8u, func_0895EEF8, Word, (Game &game, Ptr<Object_0895EEF8> 
         const s32 half6 = record->f6;
         object->f20 = divisor;
         object->f18 = psp_mul(static_cast<float>(half6), thousand);
-        func_08946734(game, address_of(object->f24), 2u, address_of(object->f14), address_of(object->f1C));
+        check_three_conditions_and_clear(game, address_of(object->f24), 2u, address_of(object->f14), address_of(object->f1C));
         object->f30 = 0.0f;
         object->f34 = as_float(arg3 + arg2);
         object->f10 = inverse;
         object->f38 = as_float(record->f8) / hundred;
         object->f3C = as_float(record->f9) / hundred;
-        func_08946734(game, address_of(object->f40), 2u, address_of(object->f30), address_of(object->f38));
+        check_three_conditions_and_clear(game, address_of(object->f40), 2u, address_of(object->f30), address_of(object->f38));
         object->f4C = psp_mul(as_float(record->fA), degrees) / hundred;
         object->f50 = psp_mul(as_float(record->fB), degrees) / hundred;
         frame.close();
-        return func_08946734(game, address_of(object->f54), 2u, address_of(object->f30), address_of(object->f4C));
+        return check_three_conditions_and_clear(game, address_of(object->f54), 2u, address_of(object->f30), address_of(object->f4C));
     }
 }
 

@@ -41,7 +41,7 @@ using namespace structured;
 using namespace st_08ABB7B8;
 
 // Tail call of virtual +0x30 of the object *a0; the address 0x08C905F4 when a0 or the object is null.
-GT_FUNCTION(0x08ABBB60u, func_08ABBB60, Word, (Game &game, Ptr<Object_08ABBB60> holder)) {
+GT_FUNCTION(0x08ABBB60u, get_object_value_or_default, Word, (Game &game, Ptr<Object_08ABBB60> holder)) {
     if (holder != 0u) {
         const Ptr<Object_08ABBB60_object> object = holder->f0;
         if (object != 0u) {
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08ABBB60u, func_08ABBB60, Word, (Game &game, Ptr<Object_08ABBB60> 
 
 // Forwards to virtual +0x18 of the object *a0 as (object, a0, a1, a2, the low byte of flag_word).
 // Returns 0 when a0 or the object is null.
-GT_FUNCTION(0x08ABC990u, func_08ABC990, Word, (Game &game, Ptr<Object_08ABC990> holder, u32 first, u32 second, u32 flag_word, float scale)) {
+GT_FUNCTION(0x08ABC990u, forward_values_flag_and_scale, Word, (Game &game, Ptr<Object_08ABC990> holder, u32 first, u32 second, u32 flag_word, float scale)) {
     const u32 flag = flag_word & 0xFFu;
     const Ptr<Object_08ABC990_object> object = holder != 0u ? Ptr<Object_08ABC990_object>(holder->f0) : nullptr;
     if (object == 0u) {
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08ABC990u, func_08ABC990, Word, (Game &game, Ptr<Object_08ABC990> 
 
 // Forwards to virtual +0x30 of the object *holder as (object, holder, first, second, the low byte of `flags`).
 // Returns 0 when the holder or the object is null.
-GT_FUNCTION(0x08ABC9D0u, func_08ABC9D0, Word, (Game &game, Ptr<Object_08ABC9D0> holder, u32 first, u32 second, u32 flags, float first_float, float second_float)) {
+GT_FUNCTION(0x08ABC9D0u, forward_values_flag_and_floats, Word, (Game &game, Ptr<Object_08ABC9D0> holder, u32 first, u32 second, u32 flags, float first_float, float second_float)) {
     const u32 flag = flags & 0xFFu;
     const Ptr<Object_08ABC9D0_object> object = holder != 0u ? Ptr<Object_08ABC9D0_object>(holder->f0) : nullptr;
     if (object == 0u) {

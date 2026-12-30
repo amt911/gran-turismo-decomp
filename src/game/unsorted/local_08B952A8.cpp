@@ -23,7 +23,7 @@ using namespace structured;
 
 // Appends `count` characters at `chars` to the string (length at text-0xC, capacity -8, shares -4), making room first when it
 // is too small or shared. `chars` may point into the string itself.
-GT_FUNCTION(0x08B952A8u, func_08B952A8, Void, (Game &game, Ptr<Object_08B952A8> string, Ptr<u8> chars, u32 count)) {
+GT_FUNCTION(0x08B952A8u, append_chars, Void, (Game &game, Ptr<Object_08B952A8> string, Ptr<u8> chars, u32 count)) {
     GT_FRAME(0x20u);
     if (count == 0u) return;
     u32 text = string->f0;
@@ -41,11 +41,11 @@ GT_FUNCTION(0x08B952A8u, func_08B952A8, Void, (Game &game, Ptr<Object_08B952A8> 
     const u32 total = count + length;
     if (capacity < total || s32_at(game, text - 4u) > 0) {
         if (chars < text || text + length < chars) {
-            func_08B951FC(game, pointer_cast<Object_08B951FC>(string), total);
+            reserve_string_capacity(game, pointer_cast<Object_08B951FC>(string), total);
             text = string->f0;
         } else {
             const u32 offset = chars - text;
-            func_08B951FC(game, pointer_cast<Object_08B951FC>(string), total);
+            reserve_string_capacity(game, pointer_cast<Object_08B951FC>(string), total);
             text = string->f0;
             chars = text + offset;
         }
@@ -109,8 +109,8 @@ GT_FUNCTION(0x08C4F32Cu, func_08C4F32C, Void, (Game &game, Ptr<Object_08C4F32C> 
         bytes = wanted * 16u;
         storage = static_cast<u32>(gt_libc_malloc(game, bytes));
     }
-    func_08C4F268(game, begin, end, storage);
-    func_08C4F218(game, vector->f0, vector->f4);
+    copy_buffer_records(game, begin, end, storage);
+    delete_arrays_in_range(game, vector->f0, vector->f4);
     const Ptr<Object_08C4F218> old_storage = vector->f0;
     const u32 used = static_cast<u32>(size) * 16u;
     if (old_storage != 0u) gt_libc_free(game, old_storage);

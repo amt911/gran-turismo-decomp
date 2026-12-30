@@ -35,21 +35,21 @@ namespace gt::game {
 
 using namespace structured;
 
-// func_089E81CC(this, x) -> 1: func_089702C8(this, x); with a pending index (+0x1A4 >= 0), func_089E6EEC(this,
-// x) and func_089E7C4C(this, it); then func_089E7C4C(this, +0x19C).
-GT_FUNCTION(0x089E81CCu, func_089E81CC, Word, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> x, u32 owner)) {
+// mIconBox_notify_item_and_restore_selection(this, x) -> 1: mWidget_notify_item_and_call_handler(this, x); with a pending index (+0x1A4 >= 0), leave_drag_mode(this,
+// x) and mIconBox_set_focus_index(this, it); then mIconBox_set_focus_index(this, +0x19C).
+GT_FUNCTION(0x089E81CCu, mIconBox_notify_item_and_restore_selection, Word, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> x, u32 owner)) {
     GT_FRAME(0x10u);
-    (void)func_089702C8(game, pointer_cast<Object_08808D54>(self), x, owner);
+    (void)mWidget_notify_item_and_call_handler(game, pointer_cast<Object_08808D54>(self), x, owner);
     const u32 pending = word(game, self + 420u);
     if (static_cast<s32>(pending) >= 0) {
-        (void)func_089E6EEC(game, self, x);
-        (void)func_089E7C4C(game, pointer_cast<Object_089699D8>(self), pending);
+        (void)leave_drag_mode(game, self, x);
+        (void)mIconBox_set_focus_index(game, pointer_cast<Object_089699D8>(self), pending);
     }
-    (void)func_089E7C4C(game, pointer_cast<Object_089699D8>(self), word(game, self + 412u));
+    (void)mIconBox_set_focus_index(game, pointer_cast<Object_089699D8>(self), word(game, self + 412u));
     return 1u;
 }
 
-GT_FUNCTION(0x089E8408u, func_089E8408, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> flag, u32 width, u32 height)) {
+GT_FUNCTION(0x089E8408u, resize_item_grid, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> flag, u32 width, u32 height)) {
     constexpr u32 kMutexA = &g_08CF5734;
     constexpr u32 kMutexB = &g_08CF575C;
     const u32 count = width * height;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x089E8408u, func_089E8408, Void, (Game &game, Ptr<mIconBox> self, P
     gt_libc_page_heap_heap_lock(game, kMutexA);
     const Ptr<Object_089E8408_current> other = (self + (1u - self->f180.f0) * 12u + 0x160u) + 8u;
     const u32 fresh = allocate_memory(game, 0x24u, 4u);
-    func_08A1A720(game, fresh);
+    Class_08CD0678_construct(game, fresh);
     local_8.f0 = fresh;
     gt_core_holder_copy_2(game, &local_C, &local_8);
     const Ptr<Object_08BF0C9C_1> other_begin = other->f0[0u];
@@ -87,7 +87,7 @@ GT_FUNCTION(0x089E8408u, func_089E8408, Void, (Game &game, Ptr<mIconBox> self, P
         put(game, frame.at(0x50u), count << 2);
         func_08C028F0(game, other, other_begin + (count << 2), address_of(other_end->f0[0u].f0));  // a2 = the end the asm loaded
     } else {
-        func_08C02A4C(game, other, other_end, count - other_size, address_of(local_C));
+        fill_insert_holders(game, other, other_end, count - other_size, address_of(local_C));
         put(game, frame.at(0x50u), count << 2);
     }
     gt_core_holder_destroy(game, &local_C.f0);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x089E8408u, func_089E8408, Void, (Game &game, Ptr<mIconBox> self, P
             } else {
                 const Ptr<Object_08BF0C9C_1> begin = other->f0[0u];
                 const u32 element = allocate_memory(game, 0x24u, 4u);
-                func_08A1A720(game, element);
+                Class_08CD0678_construct(game, element);
                 local_4.f0 = element;
                 const u32 destination = offset + begin;
                 gt_core_holder_copy_2(game, &local_14, &local_4);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x089E8408u, func_089E8408, Void, (Game &game, Ptr<mIconBox> self, P
     gt_libc_page_heap_heap_lock(game, kMutexB);
     const u32 mark = word(game, self + 0x19Cu);
     self->f180.f0 = 1u - self->f180.f0;
-    func_089E7C4C(game, pointer_cast<Object_089699D8>(self), mark);
+    mIconBox_set_focus_index(game, pointer_cast<Object_089699D8>(self), mark);
     put(game, self + 0x1A8u, 0xFFFFFFFFu);
     if (flag != 0u) {
         local_20 = methods_08CCFD88;
@@ -166,11 +166,11 @@ GT_FUNCTION(0x089E8408u, func_089E8408, Void, (Game &game, Ptr<mIconBox> self, P
         Ptr<Object_08808D54> holder = local_20;
         if (holder != 0u) {
             if (flag != 0u) {
-                func_089BA4D8(game, holder, flag);
+                handle_object_and_grandparent(game, holder, flag);
                 holder = local_20;
             }
             if (holder == 0u) gt_core_null_object_check(game);
-            func_089BA6CC(game, holder, 0u);
+            set_reference_and_cached_word(game, holder, 0u);
         }
         gt_core_holder_destroy(game, &local_20);
     }
@@ -178,32 +178,32 @@ GT_FUNCTION(0x089E8408u, func_089E8408, Void, (Game &game, Ptr<mIconBox> self, P
 }
 
 // 0x089E8848 (a0, a1, a2): 0x089BD668(a0, a1, a2) gives the second argument of a tail call to 0x089E8408.
-GT_FUNCTION(0x089E8848u, func_089E8848, Void, (Game &game, Ptr<mIconBox> first, u32 second, u32 third)) {
+GT_FUNCTION(0x089E8848u, set_item_count, Void, (Game &game, Ptr<mIconBox> first, u32 second, u32 third)) {
     u32 result;
     {
         GT_FRAME(0x10u);
-        result = func_089BD668(game, first);
+        result = get_live_target_word(game, first);
     }
-    func_089E8408(game, first, result, second, third);
+    resize_item_grid(game, first, result, second, third);
 }
 
-GT_FUNCTION(0x089E8964u, func_089E8964, Void, (Game &game, Ptr<mIconBox> self)) {
+GT_FUNCTION(0x089E8964u, mIconBox_construct_2, Void, (Game &game, Ptr<mIconBox> self)) {
     {
         GT_FRAME(0x10u);
-        func_0899A930(game, pointer_cast<mScrollArea>(self));
+        mScrollArea_construct(game, pointer_cast<mScrollArea>(self));
         self->f0 = methods_08CC93B0;
         const u32 flags = (self->f150 | 1u) & ~0x1Eu;
         self->f38 = methods_08CC9608;
-        self->f134 = float_of(0x3E4CCCCDu);
+        self->interpolate_ratio = float_of(0x3E4CCCCDu);
         self->f150 = flags;
-        self->f12C[1u] = 1u;
-        self->f13C = float_of(0x3F800000u);
-        self->f144 = float_of(0x3F000000u);
-        self->f12C[0u] = 1u;
-        self->f138 = float_of(0x3F800000u);
-        self->f140 = float_of(0x3F000000u);
-        self->f148 = 0u;
-        self->f14C = 0u;
+        self->step_min[1u] = 1u;
+        self->v_magnify = float_of(0x3F800000u);
+        self->y_scroll_point = float_of(0x3F000000u);
+        self->step_min[0u] = 1u;
+        self->h_magnify = float_of(0x3F800000u);
+        self->x_scroll_point = float_of(0x3F000000u);
+        self->x_alignment = 0u;
+        self->y_alignment = 0u;
         self->f154 = 0u;
         self->f158 = 0u;
         func_08969188(game, address_of(self->f15C), &g_08CF6ED8);
@@ -237,7 +237,7 @@ GT_FUNCTION(0x089E8964u, func_089E8964, Void, (Game &game, Ptr<mIconBox> self)) 
         self->f1D8 = 0u;
         self->f1DC = 0u;
     }
-    func_089689C8(game, pointer_cast<Object_08808D54>(self), 1u);
+    mWidget_set_pack_children(game, pointer_cast<Object_08808D54>(self), 1u);
 }
 
 GT_FUNCTION(0x089E8C54u, mIconBox_new_object, Void, (Game &game, u32 out)) {
@@ -271,7 +271,7 @@ GT_FUNCTION(0x089E9620u, MIconBox_moveRight, Word, (Game &game, u32 result_slot,
     }
     const Ptr<mIconBox> self = self_ref;
     if (self == 0u) gt_core_null_object_check(game);
-    const u32 entry = func_089E7F74(game, self, number);
+    const u32 entry = move_selection_right(game, self, number);
     adhoc_new_integer_object(game, address_of(local_0), entry);
     if (result_slot != address_of(local_0)) gt_core_holder_reset(game, result_slot, local_0);
     gt_core_holder_destroy(game, &local_0);
@@ -279,18 +279,18 @@ GT_FUNCTION(0x089E9620u, MIconBox_moveRight, Word, (Game &game, u32 result_slot,
 }
 
 // mIconBox_key_pressed(self, input, event): key handling of a list view; mWidget_key_pressed(self, input, event) answers first.
-// The key event+0x28 (X11 keysym values) moves the cursor under the lock D_08CF575C: up func_089E7E4C (0xFF52,
-// 0xFF97, 0xFEE4, 0xFEE5), down func_089E7D1C (0xFF54, 0xFF99, 0xFEE6, 0xFEE7) by the vertical step, left
-// func_089E80A4 (0xFF51, 0xFF96) and right func_089E7F74 (0xFF53, 0xFF98) by the horizontal one. A step is
+// The key event+0x28 (X11 keysym values) moves the cursor under the lock D_08CF575C: up move_selection_up (0xFF52,
+// 0xFF97, 0xFEE4, 0xFEE5), down move_selection_down (0xFF54, 0xFF99, 0xFEE6, 0xFEE7) by the vertical step, left
+// move_selection_left (0xFF51, 0xFF96) and right move_selection_right (0xFF53, 0xFF98) by the horizontal one. A step is
 // self+0x12C, or self+0x130 once the key has been held (event+0x3C set) and the position func_089E4EA0 (horizontal) /
 // func_089E4EC8 (vertical) moved 10 or more from the one stored at self+0x1AC / +0x1B0 (stored when the key is first
-// pressed). A move calls func_089EB244(self, input), sets self+0x1D8 and plays the sound named at self+0x1E0
-// (func_08A36C3C's object, func_08A34DA8) and answers 1; no move stores both positions again and answers 0 — 1
+// pressed). A move calls commit_selection_and_notify(self, input), sets self+0x1D8 and plays the sound named at self+0x1E0
+// (get_shared_instance's object, func_08A34DA8) and answers 1; no move stores both positions again and answers 0 — 1
 // anyway for a held key of either axis.
 GT_FUNCTION(0x089EB580u, mIconBox_key_pressed, Word, (Game &game, Ptr<mIconBox> self, u32 input, Ptr<Object_089EB580_2> event)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 handled = mWidget_key_pressed(game, pointer_cast<Object_0896ED94>(self), input, event);
+    const u32 handled = mWidget_key_pressed(game, pointer_cast<mWidget>(self), input, event);
     if (handled != 0u) {
         low_word_before(game, handled); return handled;
     }
@@ -305,10 +305,10 @@ GT_FUNCTION(0x089EB580u, mIconBox_key_pressed, Word, (Game &game, Ptr<mIconBox> 
     const bool vertical = up || down;
     // the step of one axis: +0x12C, or +0x130 for a held key that already moved 10 or more from `stored`
     const auto step = [&](bool axis, u32 stored, u32 position) {
-        if (!axis) return u32(self->f12C[0u]);
+        if (!axis) return u32(self->step_min[0u]);
         if (!held) put(game, self + stored, call_address(game, position, {self}).v0);
         const s32 start = signed_of(word(game, self + stored));
-        if (start < 0) return u32(self->f12C[0u]);
+        if (start < 0) return u32(self->step_min[0u]);
         const s32 moved = signed_of(call_address(game, position, {self}).v0) - start;
         const s32 distance = std::max(moved, static_cast<s32>(0u - static_cast<u32>(moved)));
         return word(game, self + (distance < 10 ? 0x12Cu : 0x130u));
@@ -317,17 +317,17 @@ GT_FUNCTION(0x089EB580u, mIconBox_key_pressed, Word, (Game &game, Ptr<mIconBox> 
     const u32 along = step(vertical, 0x1B0u, 0x089E4EC8u);
     gt_libc_page_heap_heap_lock(game, &g_08CF575C);
     u32 moved = 0u;
-    if (up) moved = func_089E7E4C(game, self, along);
-    else if (down) moved = func_089E7D1C(game, self, along);
-    else if (left) moved = func_089E80A4(game, self, across);
-    else if (right) moved = func_089E7F74(game, self, across);
+    if (up) moved = move_selection_up(game, self, along);
+    else if (down) moved = move_selection_down(game, self, along);
+    else if (left) moved = move_selection_left(game, self, across);
+    else if (right) moved = move_selection_right(game, self, across);
     gt_libc_page_heap_heap_unlock(game, &g_08CF575C);
     u32 result;
     if (moved != 0u) {
-        func_089EB244(game, self, input);
+        commit_selection_and_notify(game, self, input);
         self->f1D8 = 1u;
         if (word(game, self->f1E0 - 0xCu) != 0u) {
-            func_08A36C3C(game, address_of(local_0));
+            get_shared_instance(game, address_of(local_0));
             const Ptr<Object_08A34DA8> sound = local_0;
             if (sound == 0u) (void)gt_core_null_object_check(game);
             func_08A34DA8(game, sound, self->f1E0);
@@ -343,19 +343,19 @@ GT_FUNCTION(0x089EB580u, mIconBox_key_pressed, Word, (Game &game, Ptr<mIconBox> 
     return result;
 }
 
-GT_FUNCTION(0x089EBB00u, func_089EBB00, Void, (Game &game, u32 owner, Ptr<Object_089EBB00_1> object)) {
+GT_FUNCTION(0x089EBB00u, set_first_holder, Void, (Game &game, u32 owner, Ptr<Object_089EBB00_1> object)) {
     const u32 member = owner + 0x184u;
     if (member == object) return;
     gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x089EBC08u, func_089EBC08, Void, (Game &game, u32 owner, Ptr<Object_089EBC08_1> object)) {
+GT_FUNCTION(0x089EBC08u, set_second_holder, Void, (Game &game, u32 owner, Ptr<Object_089EBC08_1> object)) {
     const u32 member = owner + 0x188u;
     if (member == object) return;
     gt_core_holder_reset(game, member, object->f0);
 }
 
-GT_FUNCTION(0x089EBD10u, func_089EBD10, Void, (Game &game, u32 owner, Ptr<Object_089EBD10_1> object)) {
+GT_FUNCTION(0x089EBD10u, set_third_holder, Void, (Game &game, u32 owner, Ptr<Object_089EBD10_1> object)) {
     const u32 member = owner + 0x18Cu;
     if (member == object) return;
     gt_core_holder_reset(game, member, object->f0);

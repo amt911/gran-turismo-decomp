@@ -30,7 +30,7 @@ u32 release_entry(Game &game, u32 self, u32 pair, u32 index, u32 slot) {
 
 // For each of the entries counted by func_088884D4, takes the pairs given by methods 0x28 and 0x30 of `self` and releases them.
 // Returns the count when it is not positive, else what the last release leaves.
-GT_FUNCTION(0x088890ACu, func_088890AC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x088890ACu, release_all_entry_pairs, Word, (Game &game, u32 self)) {
     GT_FRAME(0x30u);
     const u32 pair = frame.at(0u);
     const u32 count = func_088884D4(game, self);

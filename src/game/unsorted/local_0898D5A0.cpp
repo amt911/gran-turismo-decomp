@@ -35,7 +35,7 @@ void release_vector(Game &game, u32 vec) {
 } // namespace
 
 // 0x0898D5A0 (a0 = this): the vtable pair, two list nodes and two vectors released, then the tail work on this + 0xF0 and this.
-GT_FUNCTION(0x0898D5A0u, func_0898D5A0, Word, (Game &game, Ptr<Object_08969B48> self)) {
+GT_FUNCTION(0x0898D5A0u, mTextFace_destroy_2, Word, (Game &game, Ptr<Object_08969B48> self)) {
     GT_FRAME(0x30u);
     const u32 sentinel = &g_08D74FD0;
     const u32 scratch = frame.at(0u) + 0x3u;
@@ -53,7 +53,7 @@ GT_FUNCTION(0x0898D5A0u, func_0898D5A0, Word, (Game &game, Ptr<Object_08969B48> 
     release_vector(game, vec_b);
     release_list_node(game, self->f38.fE4.f4, sentinel, frame.at(0u));
     func_0897D548(game, self + 0xF0u);
-    return func_0896BC0C(game, pointer_cast<mWidget>(self));
+    return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }
 
 } // namespace gt::game

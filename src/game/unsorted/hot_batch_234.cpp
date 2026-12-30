@@ -184,4 +184,4 @@ void copy_record(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, u32 so
 } // namespace gt::game
 
 #define HOT234(address, name, kind) GT_DECOMP(address, gt::game::hot_batch_234::name, gt::ReturnKind::kind)
-// HOT234(0x08AEE608u, func_08AEE608, Word);  // no comparable synthetic case yet
+// HOT234(0x08AEE608u, wait_for_disc_ready, Word);  // no comparable synthetic case yet

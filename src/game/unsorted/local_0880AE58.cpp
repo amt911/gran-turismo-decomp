@@ -40,24 +40,24 @@ void release_held(Game &game, u32 self, u32 offset) {
 
 } // namespace
 
-GT_FUNCTION(0x0880AE58u, func_0880AE58, Word, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
+GT_FUNCTION(0x0880AE58u, mSpectatorDisplayFace_destroy_2, Word, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CBA3A0;
         self->f38 = methods_08CBA5D8;
         release_held(game, self, 0xE8u);
     }
-    return func_0896BC0C(game, pointer_cast<mWidget>(self));
+    return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }
 
-GT_FUNCTION(0x0880F55Cu, func_0880F55C, Word, (Game &game, Ptr<mRaceDisplayFace> self)) {
+GT_FUNCTION(0x0880F55Cu, mRaceDisplayFace_destroy_2, Word, (Game &game, Ptr<mRaceDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
         self->f0 = methods_08CB97A8;
         self->f38 = methods_08CB99E0;
         release_held(game, self, 0xE8u);
     }
-    return func_0896BC0C(game, pointer_cast<mWidget>(self));
+    return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }
 
 GT_FUNCTION(0x0886FA90u, func_0886FA90, Word, (Game &game, Ptr<Object_0886FA90> self)) {
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08880918u, func_08880918, Word, (Game &game, Ptr<Object_0886FA90> 
 
 // 0x08927AC0 (f12 = a scale): 0x08927120() answers an object; the float at 0x08C8A884 times the scale, truncated, is passed with the
 // object to the virtual at +0x3C of the object's vtable (a tail call).
-GT_FUNCTION(0x08927AC0u, func_08927AC0, Word, (Game &game, Ptr<Object_0891FC34_3> self, float scale)) {
+GT_FUNCTION(0x08927AC0u, pass_scaled_amount_to_object, Word, (Game &game, Ptr<Object_0891FC34_3> self, float scale)) {
     u32 object;
     {
         GT_FRAME(0x20u);

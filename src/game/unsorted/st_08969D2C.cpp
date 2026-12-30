@@ -48,7 +48,7 @@ using namespace st_08969D2C;
 
 // Sets up to four values of self from optional float pointers (x, y, width, height), converted according to the mode
 // 0x08965BD4(self) reports: 1 as fractions of the parent's size, 2 relative to the parent's position, 3 as they are.
-GT_FUNCTION(0x08969D2Cu, func_08969D2C, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<float> x, Ptr<float> y, Ptr<float> width, Ptr<float> height)) {
+GT_FUNCTION(0x08969D2Cu, set_rectangle_from_screen_coords, Void, (Game &game, Ptr<Object_08808D54> self, Ptr<float> x, Ptr<float> y, Ptr<float> width, Ptr<float> height)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -59,53 +59,53 @@ GT_FUNCTION(0x08969D2Cu, func_08969D2C, Void, (Game &game, Ptr<Object_08808D54> 
         bits(local_8) = 0u;
         bits(local_C) = 0u;
         const u32 parent = func_08965CE0(game, self);
-        if (parent != 0u) func_08969B98(game, parent, &local_8, &local_C, 0u, 0u);
-        if (x != 0u) func_08965BE8(game, pointer_cast<Object_08965BE8>(self), *x - local_8);
-        if (y != 0u) func_08965C14(game, self, *y - local_C);
-        if (width != 0u) func_08965C40(game, self, *width);
-        if (height != 0u) func_08965C90(game, self, *height);
+        if (parent != 0u) get_screen_box(game, parent, &local_8, &local_C, 0u, 0u);
+        if (x != 0u) set_x(game, pointer_cast<Object_08965BE8>(self), *x - local_8);
+        if (y != 0u) set_y(game, self, *y - local_C);
+        if (width != 0u) set_width(game, self, *width);
+        if (height != 0u) set_height(game, self, *height);
         return;
     }
     if (mode == 3u) {
-        if (x != 0u) func_08965BE8(game, pointer_cast<Object_08965BE8>(self), *x);
-        if (y != 0u) func_08965C14(game, self, *y);
-        if (width != 0u) func_08965C40(game, self, *width);
-        if (height != 0u) func_08965C90(game, self, *height);
+        if (x != 0u) set_x(game, pointer_cast<Object_08965BE8>(self), *x);
+        if (y != 0u) set_y(game, self, *y);
+        if (width != 0u) set_width(game, self, *width);
+        if (height != 0u) set_height(game, self, *height);
         return;
     }
     if (mode != 1u) return;
     const u32 parent = func_08965CE0(game, self);
     if (parent == 0u) return;
-    func_08969B98(game, parent, &local_0, &local_4, &local_C, &local_8);
+    get_screen_box(game, parent, &local_0, &local_4, &local_C, &local_8);
     if (x != 0u) {
         const float size = local_C;
         float fraction = 0.0f;
         if (0.0f < size) fraction = (*x - local_0) / size;
-        func_08965BE8(game, pointer_cast<Object_08965BE8>(self), fraction);
+        set_x(game, pointer_cast<Object_08965BE8>(self), fraction);
     }
     if (y != 0u) {
         const float size = local_8;
         float fraction = 0.0f;
         if (0.0f < size) fraction = (*y - local_4) / size;
-        func_08965C14(game, self, fraction);
+        set_y(game, self, fraction);
     }
     if (width != 0u) {
         const float size = local_C;
         float fraction = 1.0f;
         if (0.0f < size) fraction = *width / size;
-        func_08965C40(game, self, fraction);
+        set_width(game, self, fraction);
     }
     if (height != 0u) {
         const float size = local_8;
         float fraction = 1.0f;
         if (0.0f < size) fraction = *height / size;
-        func_08965C90(game, self, fraction);
+        set_height(game, self, fraction);
     }
 }
 
 // Writes node's rectangle (+0x70..+0x7C) to the optional outputs x, y, width, height by its mode (0x08965BD4): 2 as stored,
 // 3 position less the parent's, 1 scaled by the parent's size (found recursively).
-GT_FUNCTION(0x0896A35Cu, func_0896A35C, Word, (Game &game, Ptr<Object_08965BE0> node, Ptr<float> x, Ptr<float> y, Ptr<float> width, Ptr<float> height)) {
+GT_FUNCTION(0x0896A35Cu, get_rectangle_by_mode, Word, (Game &game, Ptr<Object_08965BE0> node, Ptr<float> x, Ptr<float> y, Ptr<float> width, Ptr<float> height)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
@@ -113,27 +113,27 @@ GT_FUNCTION(0x0896A35Cu, func_0896A35C, Word, (Game &game, Ptr<Object_08965BE0> 
     const u32 mode = func_08965BD4(game, pointer_cast<Object_08808D54>(node));
     if (mode == 2u) {
         result = 3u;
-        if (x != 0u) *x = node->f70;
-        if (y != 0u) *y = node->f74;
-        if (width != 0u) *width = node->f78;
-        if (height != 0u) *height = node->f7C;
+        if (x != 0u) *x = node->x;
+        if (y != 0u) *y = node->y;
+        if (width != 0u) *width = node->width;
+        if (height != 0u) *height = node->height;
     } else if (mode == 3u) {
         bits(local_0) = 0u;
         bits(local_4) = 0u;
         const u32 parent = func_08965BE0(game, node); result = parent;
-        if (parent != 0u) result = func_08969B98(game, parent, &local_0, &local_4, 0u, 0u);
-        if (x != 0u) *x = node->f70 - local_0;
-        if (y != 0u) *y = node->f74 - local_4;
-        if (width != 0u) *width = node->f78;
-        if (height != 0u) *height = node->f7C;
+        if (parent != 0u) result = get_screen_box(game, parent, &local_0, &local_4, 0u, 0u);
+        if (x != 0u) *x = node->x - local_0;
+        if (y != 0u) *y = node->y - local_4;
+        if (width != 0u) *width = node->width;
+        if (height != 0u) *height = node->height;
     } else if (mode == 1u) {
         const u32 parent = func_08965BE0(game, node); result = parent;
         if (parent == 0u) return result;
-        result = func_0896A35C(game, parent, 0u, 0u, &local_4, &local_0);
-        if (x != 0u) *x = psp_mul(node->f70, local_4);
-        if (y != 0u) *y = psp_mul(node->f74, local_0);
-        if (width != 0u) *width = psp_mul(node->f78, local_4);
-        if (height != 0u) *height = psp_mul(node->f7C, local_0);
+        result = get_rectangle_by_mode(game, parent, 0u, 0u, &local_4, &local_0);
+        if (x != 0u) *x = psp_mul(node->x, local_4);
+        if (y != 0u) *y = psp_mul(node->y, local_0);
+        if (width != 0u) *width = psp_mul(node->width, local_4);
+        if (height != 0u) *height = psp_mul(node->height, local_0);
     } else {
         return 1u;
     }
@@ -141,22 +141,22 @@ GT_FUNCTION(0x0896A35Cu, func_0896A35C, Word, (Game &game, Ptr<Object_08965BE0> 
 }
 
 // When 0x08966174(object) answers non-zero, takes object's width and height and hands them to 0x08966E24.
-GT_FUNCTION(0x0896A4E0u, func_0896A4E0, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x0896A4E0u, reapply_current_size, Word, (Game &game, Ptr<Object_08808D54> object)) {
     u32 result = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    if ((result = func_08966174(game, pointer_cast<Object_08965BE0>(object))) == 0u) return result;
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, &local_0, &local_4);
-    return func_08966E24(game, object, &local_0, &local_4);
+    if ((result = mWidget_get_packing(game, pointer_cast<Object_08965BE0>(object))) == 0u) return result;
+    get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, &local_0, &local_4);
+    return set_size_2(game, object, &local_0, &local_4);
 }
 
 // Writes object's width and height to the optional outputs: from the pair at object+0x80 when 0x08966174 answers non-zero,
 // otherwise through 0x0896A35C.
-GT_FUNCTION(0x0896A860u, func_0896A860, Void, (Game &game, Ptr<Object_08965BE0> object, Ptr<float> width, Ptr<float> height)) {
+GT_FUNCTION(0x0896A860u, get_size, Void, (Game &game, Ptr<Object_08965BE0> object, Ptr<float> width, Ptr<float> height)) {
     {
         GT_FRAME(0x10u);
-        if (func_08966174(game, object) != 0u) {
+        if (mWidget_get_packing(game, object) != 0u) {
             if (width != 0u) {
                 const Ptr<Object_08966CF0_block> size = object->f80;
                 *width = size->f0;
@@ -168,67 +168,67 @@ GT_FUNCTION(0x0896A860u, func_0896A860, Void, (Game &game, Ptr<Object_08965BE0> 
             return;
         }
     }
-    func_0896A35C(game, object, 0u, 0u, width, height);
+    get_rectangle_by_mode(game, object, 0u, 0u, width, height);
 }
 
 // Sets up to four values of object from optional float pointers (x, y, width, height), converted according to its mode
 // (0x08965BD4): 1 divided by the parent's size, 2 as they are, 3 position plus the parent's.
-GT_FUNCTION(0x0896A9C4u, func_0896A9C4, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<float> x, Ptr<float> y, Ptr<float> width, Ptr<float> height)) {
+GT_FUNCTION(0x0896A9C4u, set_bounds_2, Void, (Game &game, Ptr<Object_08808D54> object, Ptr<float> x, Ptr<float> y, Ptr<float> width, Ptr<float> height)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     const u32 mode = func_08965BD4(game, object);
     if (mode == 2u) {
-        if (x != 0u) func_08965BE8(game, pointer_cast<Object_08965BE8>(object), *x);
-        if (y != 0u) func_08965C14(game, object, *y);
-        if (width != 0u) func_08965C40(game, object, *width);
-        if (height != 0u) func_08965C90(game, object, *height);
+        if (x != 0u) set_x(game, pointer_cast<Object_08965BE8>(object), *x);
+        if (y != 0u) set_y(game, object, *y);
+        if (width != 0u) set_width(game, object, *width);
+        if (height != 0u) set_height(game, object, *height);
     } else if (mode == 3u) {
         bits(local_0) = 0u;
         bits(local_4) = 0u;
         const u32 parent = func_08965CE0(game, object);
-        if (parent != 0u) func_08969B98(game, parent, &local_0, &local_4, 0u, 0u);
-        if (x != 0u) func_08965BE8(game, pointer_cast<Object_08965BE8>(object), *x + local_0);
-        if (y != 0u) func_08965C14(game, object, *y + local_4);
-        if (width != 0u) func_08965C40(game, object, *width);
-        if (height != 0u) func_08965C90(game, object, *height);
+        if (parent != 0u) get_screen_box(game, parent, &local_0, &local_4, 0u, 0u);
+        if (x != 0u) set_x(game, pointer_cast<Object_08965BE8>(object), *x + local_0);
+        if (y != 0u) set_y(game, object, *y + local_4);
+        if (width != 0u) set_width(game, object, *width);
+        if (height != 0u) set_height(game, object, *height);
     } else if (mode == 1u) {
         const u32 parent = func_08965CE0(game, object);
         if (parent == 0u) return;
-        func_0896A35C(game, parent, 0u, 0u, &local_4, &local_0);
+        get_rectangle_by_mode(game, parent, 0u, 0u, &local_4, &local_0);
         if (x != 0u) {
             const float size = local_4;
             float fraction = 0.0f;
             if (0.0f < size) fraction = *x / size;
-            func_08965BE8(game, pointer_cast<Object_08965BE8>(object), fraction);
+            set_x(game, pointer_cast<Object_08965BE8>(object), fraction);
         }
         if (y != 0u) {
             const float size = local_0;
             float fraction = 0.0f;
             if (0.0f < size) fraction = *y / size;
-            func_08965C14(game, object, fraction);
+            set_y(game, object, fraction);
         }
         if (width != 0u) {
             const float size = local_4;
             float fraction = 1.0f;
             if (0.0f < size) fraction = *width / size;
-            func_08965C40(game, object, fraction);
+            set_width(game, object, fraction);
         }
         if (height != 0u) {
             const float size = local_0;
             float fraction = 1.0f;
             if (0.0f < size) fraction = *height / size;
-            func_08965C90(game, object, fraction);
+            set_height(game, object, fraction);
         }
     }
 }
 
 // Stores at out the pair self+0xBC, self+0xC0 divided by self's width and height (0 where the size is not above 0); returns out.
-GT_FUNCTION(0x0896B164u, func_0896B164, Word, (Game &game, Ptr<Object_0896B164> out, Ptr<Object_0896B164_1> self)) {
+GT_FUNCTION(0x0896B164u, mWidget_get_offset, Word, (Game &game, Ptr<Object_0896B164> out, Ptr<Object_0896B164_1> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_0, &local_4);
+    get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_0, &local_4);
     const float width = local_0;
     const float height = local_4;
     float x = 0.0f;
@@ -241,60 +241,60 @@ GT_FUNCTION(0x0896B164u, func_0896B164, Word, (Game &game, Ptr<Object_0896B164> 
 }
 
 // When self has a block at +0xD0, stores there the two pairs of source divided by self's width and height.
-GT_FUNCTION(0x0896B324u, func_0896B324, Void, (Game &game, Ptr<Object_0896B324> self, u32 source)) {
+GT_FUNCTION(0x0896B324u, set_first_relative_pairs, Void, (Game &game, Ptr<Object_0896B324> self, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     if (self->fD0 == 0u) {
         return;
     }
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_0, &local_4);
+    get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_0, &local_4);
     (void)(divide_by_size_562(game, self, source, address_of(local_0), 0u));
 }
 
 // As 0x0896B324, with the results at +0x10..+0x1C of the block at self+0xD0.
-GT_FUNCTION(0x0896B4D4u, func_0896B4D4, Void, (Game &game, Ptr<Object_0896B4D4> self, u32 source)) {
+GT_FUNCTION(0x0896B4D4u, set_second_relative_pairs, Void, (Game &game, Ptr<Object_0896B4D4> self, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     if (self->fD0 == 0u) {
         return;
     }
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_0, &local_4);
+    get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_0, &local_4);
     (void)(divide_by_size_562(game, self, source, address_of(local_0), 0x10u));
 }
 
 // Passes self's y through 0x08965D34 (with f12, f13) and sets the adjusted y back; returns what 0x08965D34 answered.
-GT_FUNCTION(0x0896B5C0u, func_0896B5C0, Word, (Game &game, u32 self, float first, float second)) {
+GT_FUNCTION(0x0896B5C0u, mWidget_interpolateY, Word, (Game &game, u32 self, float first, float second)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_0896A35C(game, self, 0u, &local_4, 0u, 0u);
+    get_rectangle_by_mode(game, self, 0u, &local_4, 0u, 0u);
     bits(local_0) = bits(local_4);
-    const u32 answer = func_08965D34(game, &local_0, first, second);
+    const u32 answer = step_toward_target(game, &local_0, first, second);
     bits(local_4) = bits(local_0);
-    func_0896A9C4(game, self, 0u, &local_4, 0u, 0u);
+    set_bounds_2(game, self, 0u, &local_4, 0u, 0u);
     return answer;
 }
 
 // Passes self's x through 0x08965D34 (with f12, f13) and sets the adjusted x back; returns what 0x08965D34 answered.
-GT_FUNCTION(0x0896B660u, func_0896B660, Word, (Game &game, u32 self, float first, float second)) {
+GT_FUNCTION(0x0896B660u, mWidget_interpolateX, Word, (Game &game, u32 self, float first, float second)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    func_0896A35C(game, self, &local_4, 0u, 0u, 0u);
+    get_rectangle_by_mode(game, self, &local_4, 0u, 0u, 0u);
     bits(local_0) = bits(local_4);
-    const u32 answer = func_08965D34(game, &local_0, first, second);
+    const u32 answer = step_toward_target(game, &local_0, first, second);
     bits(local_4) = bits(local_0);
-    func_0896A9C4(game, self, &local_4, 0u, 0u, 0u);
+    set_bounds_2(game, self, &local_4, 0u, 0u, 0u);
     return answer;
 }
 
 // Returns self+0xC0 divided by self's height, or 0 when the height is not above 0.
-GT_FUNCTION(0x0896B700u, func_0896B700, Float, (Game &game, Ptr<Object_0896B700> self)) {
+GT_FUNCTION(0x0896B700u, mWidget_get_offset_y, Float, (Game &game, Ptr<Object_0896B700> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
-    func_0896A35C(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, &local_0);
+    get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, 0u, &local_0);
     const float height = local_0;
     float ratio = 0.0f;
     if (0.0f < height) ratio = self->fC0 / height;

@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32
     }
     const u32 bytes = frame.at(0x2Cu);
     for (u32 i = 0u; i < 6u; ++i) put8(game, bytes + i, 0u);
-    if (func_08B31C14(game, &g_08D69170, bytes, 6u) != 0u) {
+    if (Class_08CDA730_get_mac_address(game, &g_08D69170, bytes, 6u) != 0u) {
         if (object != 0u) {
             u64 value = 0u;
             for (u32 i = 0u; i < 6u; ++i) value = (value | u8_at(game, bytes + i)) << 8;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32
 }
 
 // Constructor of the object in a0: base constructor, vtable 0x08CB8AC8, the member at +0x14, the one at +0x18 built from it.
-GT_FUNCTION(0x08A32B74u, func_08A32B74, Word, (Game &game, Ptr<Object_08A32B74> object)) {
+GT_FUNCTION(0x08A32B74u, mXml_construct_2, Word, (Game &game, Ptr<Object_08A32B74> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     constexpr u32 vtable = methods_08CB8AC8;
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A32B74u, func_08A32B74, Word, (Game &game, Ptr<Object_08A32B74> 
 
 // Pops the stack whose end pointer is at object+0x40C: if 0x08A3233C answers a text, the top element's object gets it at +0x44.
 // Then clears the object's state (+0, +4, +8) and destroys the removed holder.
-GT_FUNCTION(0x08A32F9Cu, func_08A32F9C, Word, (Game &game, Ptr<Object_08A3233C> object)) {
+GT_FUNCTION(0x08A32F9Cu, pop_stack_entry, Word, (Game &game, Ptr<Object_08A3233C> object)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08A32F9C_end_slot> end_slot = address_of(object->f40C);
     const u32 answer = func_08A3233C(game, object);
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08A33644u, MTime_setBySecond, Void, (Game &game, u32, u32 value, s
     const GuestResult both = call_virtual(game, source, 0x40u, {source});
     const u32 raw_low = both.v0;
     const u32 raw_high = both.v1;
-    const u64 converted = func_08B1B740(game, raw_low, raw_high);
+    const u64 converted = convert_seconds_to_date_time(game, raw_low, raw_high);
     const u32 low = static_cast<u32>(converted);
     const u32 high = static_cast<u32>(converted >> 32);
     put(game, frame.at(0x4u), low);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08A33644u, MTime_setBySecond, Void, (Game &game, u32, u32 value, s
 }
 
 // After 0x08B2E924, passes a temporary holder to the object's virtual +0xCC (with two zeroes) and destroys it.
-GT_FUNCTION(0x08A340DCu, func_08A340DC, Word, (Game &game, Ptr<Object_08A340DC> object)) {
+GT_FUNCTION(0x08A340DCu, call_method_with_empty_holder, Word, (Game &game, Ptr<Object_08A340DC> object)) {
     GT_FRAME(0x20u);
     func_08B2E924(game);
     GT_LOCAL(u32, holder, 0u);
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08A34B04u, mThread_destroy, Word, (Game &game, Ptr<mThread> object
         const u32 member = object->f14;
         constexpr u32 vtable = methods_08CD1B20;
         object->f0 = vtable;
-        if (member != 0u) func_08B2E28C(game, member);
+        if (member != 0u) destroy_and_delete_thread(game, member);
         gt_core_holder_destroy(game, address_of(object->f18));
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
@@ -238,7 +238,7 @@ GT_FUNCTION(0x08A34B50u, mThread_destroy_and_free, Void, (Game &game, Ptr<mThrea
         const u32 member = object->f14;
         constexpr u32 vtable = methods_08CD1B20;
         object->f0 = vtable;
-        if (member != 0u) func_08B2E28C(game, member);
+        if (member != 0u) destroy_and_delete_thread(game, member);
         gt_core_holder_destroy(game, address_of(object->f18));
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
     }
@@ -247,32 +247,32 @@ GT_FUNCTION(0x08A34B50u, mThread_destroy_and_free, Void, (Game &game, Ptr<mThrea
 
 // Replaces the object held at a0+0x20: releases the old one and, for an owner a1 that 0x08ABC430 accepts, creates a new one
 // set up with the three floats f12, f13, f14.
-GT_FUNCTION(0x08A34DBCu, func_08A34DBC, Void, (Game &game, Ptr<mSound> self, u32 owner, float first, float second, float third)) {
+GT_FUNCTION(0x08A34DBCu, replace_held_sound, Void, (Game &game, Ptr<mSound> self, u32 owner, float first, float second, float third)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_08ABBEF8> old = word(game, self + 0x20u);
     if (old != 0u) {
-        func_08ABBEF8(game, old, 0u);
+        set_held_object_flag(game, old, 0u);
         put(game, self + 0x20u, 0u);
     }
     if (owner == 0u) return;
-    if (func_08ABC430(game, owner, &local_0, &local_4) == 0u) return;
+    if (get_values_for_key(game, owner, &local_0, &local_4) == 0u) return;
     const Ptr<Object_08ABBEF8> object = func_08ABBE00(game, local_0, local_4);
     if (object == 0u) return;
-    func_08ABBFAC(game, pointer_cast<Object_08ABBFAC>(object), first);
-    func_08ABBF54(game, pointer_cast<Object_08ABBF54>(object), second, 1.0f);
-    func_08ABBF80(game, pointer_cast<Object_08ABBF80>(object), third);
+    set_volume(game, pointer_cast<Object_08ABBFAC>(object), first);
+    set_pan(game, pointer_cast<Object_08ABBF54>(object), second, 1.0f);
+    set_pitch(game, pointer_cast<Object_08ABBF80>(object), third);
     func_08ABC1A8(game, object);
     put(game, self + 0x20u, object);
 }
 
 // Runs the member at a0+0x18 through 0x08A3A788, running the null-object check first when it is null.
-GT_FUNCTION(0x08A34F08u, func_08A34F08, Word, (Game &game, Ptr<Object_08A34F08> object)) {
+GT_FUNCTION(0x08A34F08u, is_playing_2, Word, (Game &game, Ptr<Object_08A34F08> object)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A3A788> member = object->f18;
     if (member == 0u) gt_core_null_object_check(game);
-    return func_08A3A788(game, member);
+    return is_playing(game, member);
 }
 
 } // namespace gt::game

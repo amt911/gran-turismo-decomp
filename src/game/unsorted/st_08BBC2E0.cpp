@@ -18,7 +18,7 @@ namespace gt::game {
 using namespace structured;
 
 // Releases one reference held at object+4; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
-GT_FUNCTION(0x08BBC2E0u, func_08BBC2E0, Void, (Game &game, u32, Ptr<Object_08BBC2E0_1> object)) {
+GT_FUNCTION(0x08BBC2E0u, Class_08CC4F68_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC2E0_1> object)) {
     const u32 count = object->f4 - 1u;
     object->f4 = count;
     if (count == 0xFFFFFFFFu) {
@@ -28,7 +28,7 @@ GT_FUNCTION(0x08BBC2E0u, func_08BBC2E0, Void, (Game &game, u32, Ptr<Object_08BBC
 }
 
 // Releases one reference held at object+0x4AC; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
-GT_FUNCTION(0x08BBC384u, func_08BBC384, Void, (Game &game, u32, Ptr<Object_08BBC384_1> object)) {
+GT_FUNCTION(0x08BBC384u, Class_08CC43B8_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC384_1> object)) {
     const u32 count = object->f4AC - 1u;
     object->f4AC = count;
     if (count == 0xFFFFFFFFu) {
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08BBC384u, func_08BBC384, Void, (Game &game, u32, Ptr<Object_08BBC
 }
 
 // Releases one reference held at object+0x10; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
-GT_FUNCTION(0x08BBC584u, func_08BBC584, Void, (Game &game, u32, Ptr<Object_08BBC584_1> object)) {
+GT_FUNCTION(0x08BBC584u, Class_08CC4CD0_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC584_1> object)) {
     const u32 count = object->f10 - 1u;
     object->f10 = count;
     if (count == 0xFFFFFFFFu) {
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08BBC584u, func_08BBC584, Void, (Game &game, u32, Ptr<Object_08BBC
 }
 
 // Releases one reference held at object+0x10; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
-GT_FUNCTION(0x08BBC610u, func_08BBC610, Void, (Game &game, u32, Ptr<Object_08BBC610_1> object)) {
+GT_FUNCTION(0x08BBC610u, Class_08CC4428_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC610_1> object)) {
     const u32 count = object->f10 - 1u;
     object->f10 = count;
     if (count == 0xFFFFFFFFu) {
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08BBC610u, func_08BBC610, Void, (Game &game, u32, Ptr<Object_08BBC
 }
 
 // Releases one reference held at object+0x14; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
-GT_FUNCTION(0x08BBC684u, func_08BBC684, Void, (Game &game, u32, Ptr<Object_08BBC684_1> object)) {
+GT_FUNCTION(0x08BBC684u, Class_08CC4940_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC684_1> object)) {
     const u32 count = object->f14 - 1u;
     object->f14 = count;
     if (count == 0xFFFFFFFFu) {
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08BBC684u, func_08BBC684, Void, (Game &game, u32, Ptr<Object_08BBC
 }
 
 // Releases one reference held at object+0x28; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
-GT_FUNCTION(0x08BBC6E8u, func_08BBC6E8, Void, (Game &game, u32, Ptr<Object_08BBC6E8_1> object)) {
+GT_FUNCTION(0x08BBC6E8u, Class_08CC4560_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC6E8_1> object)) {
     const u32 count = object->f28 - 1u;
     object->f28 = count;
     if (count == 0xFFFFFFFFu) {
@@ -84,14 +84,14 @@ GT_FUNCTION(0x08BBC794u, func_08BBC794, Word, (Game &game, u32, u32 a1, u32 a2))
 
 // Under the lock at this+0x6C: 0x08B34888 locks, 0x08B2CE7C(this+8, value) updates the state, and when 0x08B2D1A8(this+8)
 // equals the word at this+0x68 the wake-up 0x08B34CA0(lock) runs; the tail call 0x08B34B24(lock) unlocks (v0 is its).
-GT_FUNCTION(0x08BBD3B4u, func_08BBD3B4, Word, (Game &game, Ptr<Object_08BBD3B4> self, u32 value)) {
+GT_FUNCTION(0x08BBD3B4u, free_block_under_lock, Word, (Game &game, Ptr<Object_08BBD3B4> self, u32 value)) {
     const Ptr<Object_08ACD404_1> lock = address_of(self->f6C);
     {
         GT_FRAME(0x20u);
         RecursiveLock_acquire(game, lock);
-        func_08B2CE7C(game, address_of(self->f8), value);
-        const u32 answer = func_08B2D1A8(game, address_of(self->f8));
-        if (answer == self->f68) func_08B34CA0(game, lock);
+        free_block_3(game, address_of(self->f8), value);
+        const u32 answer = get_largest_free_block_size(game, address_of(self->f8));
+        if (answer == self->f68) move_pending_nodes_to_list(game, lock);
     }
     return static_cast<u32>(RecursiveLock_release(game, lock));
 }
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08BBD948u, func_08BBD948, Word, (Game &game, u32, Ptr<Object_088B0
 // Reassigns the shared reference at self+0x28 (object) / self+0x2C (block) from the 8-byte source {object, block}, releasing
 // the previous block. A null source clears the reference and releases the current block (0x08BC0F34 is the last release,
 // which tail-jumps through the block's vtable +0xC). v0 keeps the source object word unless a release/count changed it.
-GT_FUNCTION(0x08BC0DFCu, func_08BC0DFC, Void, (Game &game, Ptr<Object_08BC0DFC> self, Ptr<Object_08BC0DFC_1> source)) {
+GT_FUNCTION(0x08BC0DFCu, assign_shared_reference, Void, (Game &game, Ptr<Object_08BC0DFC> self, Ptr<Object_08BC0DFC_1> source)) {
     {
         GT_FRAME(0x10u);
         if (source == 0u) {

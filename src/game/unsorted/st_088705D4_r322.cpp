@@ -20,7 +20,7 @@ using namespace structured;
 
 // Per-frame update of the record at self+0xC with the owner at self+8: applies its three pending values and its pending block,
 // then advances the angle at record+0x90 by (object's virtual +0x1C) * 0x0886B0F8(owner) * record[0x94] and rotates by it.
-GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, Ptr<Object_088705D4> self, Ptr<Object_088705D4_1> object)) {
+GT_FUNCTION(0x088705D4u, update_pending_values_and_rotation, Word, (Game &game, Ptr<Object_088705D4> self, Ptr<Object_088705D4_1> object)) {
     GT_FRAME(0xD0u);
     GT_LOCAL(u32, local_80, 0x80u);
     const Ptr<Object_0886CBE8_1> record = self->fC;
@@ -32,7 +32,7 @@ GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, Ptr<Object_088705D4> 
         if (pending == 0u) continue;
         const u32 name = record->f98[i].f8;
         float value = record->f98[i].f4;
-        if (func_0886CBE8(game, owner, values, name) != 0u) value = value + float_at(game, values + 0x30u + 4u * i);
+        if (invoke_method_by_dotted_path(game, owner, values, name) != 0u) value = value + float_at(game, values + 0x30u + 4u * i);
         record->f30.f0[i] = value;
         record->f98[i].f0 = 0u;
     }
@@ -40,7 +40,7 @@ GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, Ptr<Object_088705D4> 
     const u32 length = word(game, text - 0xCu);
     if (length != 0u) {
         const u32 block = frame.at(0x40u);
-        if (func_0886CBE8(game, owner, block, text) != 0u) {
+        if (invoke_method_by_dotted_path(game, owner, block, text) != 0u) {
             const u32 whole = record->f8C;
             if (whole != 0u) {
                 const u32 x = word(game, block + 0x30u);
@@ -64,7 +64,7 @@ GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, Ptr<Object_088705D4> 
     const u32 method = object->f0->f1C;
     low_word_before(game, method);
     const float step = call_pointer(game, method, {object}).f0;
-    const float factor = func_0886B0F8(game, pointer_cast<Object_0886B0F8>(self->f8));
+    const float factor = get_value_unless_flagged(game, pointer_cast<Object_0886B0F8>(self->f8));
     const float amount = psp_mul(step, factor);
     const Ptr<Object_088705D4_holder> holder = local_80;
     const Ptr<Object_0886CBE8_1> current = holder->f0;
@@ -95,7 +95,7 @@ GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, Ptr<Object_088705D4> 
     put(game, frame.at(4u), y);
     put(game, frame.at(8u), z);
     put(game, frame.at(0xCu), w);
-    const u32 result = func_08B4F174(game, current, current->f90 * float_of(0x3C8EFA35u));
+    const u32 result = build_rotation_y(game, current, current->f90 * float_of(0x3C8EFA35u));
     bits(current->f30.f0[0u]) = word(game, frame.at(0u));
     bits(current->f30.f0[1u]) = word(game, frame.at(4u));
     bits(current->f30.f0[2u]) = word(game, frame.at(8u));
@@ -106,7 +106,7 @@ GT_FUNCTION(0x088705D4u, func_088705D4, Word, (Game &game, Ptr<Object_088705D4> 
 // Stores a float into the object at self+0x44 (+0x1C): the float at self+0x164, or what the +0x50 virtual of the owner at
 // self+0x48 leaves in f0 when that owner's +0x14 virtual answers non-zero (arg goes to +0x50); when bit 14 of self+0x78 is
 // set, 0x08B6728C runs first with the value and 1.0 and its f0 is stored.
-GT_FUNCTION(0x08884BD8u, func_08884BD8, Void, (Game &game, Ptr<Object_088737EC> self, u32 arg)) {
+GT_FUNCTION(0x08884BD8u, update_held_object_value, Void, (Game &game, Ptr<Object_088737EC> self, u32 arg)) {
     GT_FRAME(0x10u);
     Ptr<Object_08AF7FF8_1> target = bits(self->f38.fC);
     if (target == 0u) return;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08884BD8u, func_08884BD8, Void, (Game &game, Ptr<Object_088737EC> 
         value = float_at(game, self + 0x164u);
     }
     const u32 limited = bit_field(word(game, self + 0x78u), 14u, 1u);
-    if (limited != 0u) value = func_08B6728C(game, value, 1.0f);
+    if (limited != 0u) value = compute_float_remainder_checked(game, value, 1.0f);
     target->f1C = value;
 }
 

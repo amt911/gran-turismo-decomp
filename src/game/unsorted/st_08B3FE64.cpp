@@ -25,7 +25,7 @@ GT_FUNCTION(0x08B3FE64u, func_08B3FE64, Word, (Game &game, Ptr<u8> self, u32 val
 
 // (self): through the object at self + 0xB0, calls its virtual slots +0x74 and +0x78 with the callbacks 0x08B41AD0 and
 // 0x08B447B0 (each with self as third argument), then tail-calls slot +0x6C with 0x08B45EB8 and self.
-GT_FUNCTION(0x08B40080u, func_08B40080, Void, (Game &game, Ptr<Object_08B08450> self)) {
+GT_FUNCTION(0x08B40080u, register_callbacks, Void, (Game &game, Ptr<Object_08B08450> self)) {
     u32 target;
     {
         GT_FRAME(0x10u);
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B40080u, func_08B40080, Void, (Game &game, Ptr<Object_08B08450> 
 // (object): calls the object's +0xB0 virtual slot +0x48 with the word at +0xC0; on 1 it calls slot +0x68 with
 // (0x4E21, frame block, 0xC, 1, the word at +0xC0) and stores -1 at +0xC0; on a negative answer it stores -1 at +0xC0
 // and 1 at +0xB8. v0 is the answer (or -1), v1 is 1 after the 1 path.
-GT_FUNCTION(0x08B408B0u, func_08B408B0, Void, (Game &game, Ptr<Object_08B08450> object)) {
+GT_FUNCTION(0x08B408B0u, poll_pending_request, Void, (Game &game, Ptr<Object_08B08450> object)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const u32 answer = call_virtual(game, object->fB0, 0x48u, {object->fB0, object->fC0}).v0;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B408B0u, func_08B408B0, Void, (Game &game, Ptr<Object_08B08450> 
 // equals slot +0x90(self), calls slot +0x98 of self + 0xB0 with (value2, value3, value4) and answers 1; otherwise when
 // the word at probe + 8 is non-negative calls slot +0x68 with (value2, value3, value4, that word, byte5) and answers
 // whether it was non-zero. v1 holds the same answer.
-GT_FUNCTION(0x08B40950u, func_08B40950, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B40950_1> probe, u32 value2, u32 value3, u32 value4, u32 flag_word)) {
+GT_FUNCTION(0x08B40950u, send_to_entry, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B40950_1> probe, u32 value2, u32 value3, u32 value4, u32 flag_word)) {
     const u32 byte5 = flag_word & 0xFFu;
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
@@ -88,17 +88,17 @@ GT_FUNCTION(0x08B40950u, func_08B40950, Word, (Game &game, Ptr<Object_08B08450> 
 }
 
 // (self, probe, value2): calls 0x08B40950 with a three-word zero frame block as the out-record and the constants 4, 0xC, 1.
-GT_FUNCTION(0x08B40A40u, func_08B40A40, Void, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B40A40_1> probe, u32 value2)) {
+GT_FUNCTION(0x08B40A40u, send_type_four_message, Void, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B40A40_1> probe, u32 value2)) {
     GT_FRAME(0x20u);
     put(game, frame.at(8u), value2);
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
-    func_08B40950(game, self, pointer_cast<Object_08B40950_1>(probe), 4u, frame.at(0u), 0xCu, 1u);
+    send_to_entry(game, self, pointer_cast<Object_08B40950_1>(probe), 4u, frame.at(0u), 0xCu, 1u);
 }
 
 // (self, a1, a2, record, kind): when kind is 0x10, reads the word at record + 8 and stores it at self + 0x944 when it is 0
 // or 1 (nothing for other values); v0 is 1.
-GT_FUNCTION(0x08B40C18u, func_08B40C18, Void, (Game &game, Ptr<Object_08B40C18> self, u32, u32, Ptr<Object_08B40C18_3> object, u32 kind)) {
+GT_FUNCTION(0x08B40C18u, set_flag_from_record, Void, (Game &game, Ptr<Object_08B40C18> self, u32, u32, Ptr<Object_08B40C18_3> object, u32 kind)) {
     if (kind != 0x10u) return;
     const u32 value = object->f8;
     if (value == 0u) {
@@ -109,20 +109,20 @@ GT_FUNCTION(0x08B40C18u, func_08B40C18, Void, (Game &game, Ptr<Object_08B40C18> 
 }
 
 // When `kind` is 0xC, tail-calls the virtual method at slot +0x40 of `self` with the same arguments.
-GT_FUNCTION(0x08B40D30u, func_08B40D30, Void, (Game &game, u32 self, u32 second, u32 third, u32 fourth, u32 kind, u32 sixth, u32 seventh, u32 eighth)) {
+GT_FUNCTION(0x08B40D30u, forward_to_virtual_method, Void, (Game &game, u32 self, u32 second, u32 third, u32 fourth, u32 kind, u32 sixth, u32 seventh, u32 eighth)) {
     if (kind != 0xCu) return;
     call_slot(game, self, 0x40u, {self, second, third, fourth, kind, sixth, seventh, eighth});
 }
 
 // (self, a1, a2, source, kind): when kind is 0x18, calls 0x08B3F098 on self + 0x8DC with a1 and the words at source + 8 and
 // + 0xC; a non-null result gets byte + 5 set to 1 and answers 1. Otherwise answers 0x18.
-GT_FUNCTION(0x08B41320u, func_08B41320, Void, (Game &game, u32 self, u32 second, u32, Ptr<Object_08B41320_3> source, u32 kind)) {
+GT_FUNCTION(0x08B41320u, flag_element_by_word_pair, Void, (Game &game, u32 self, u32 second, u32, Ptr<Object_08B41320_3> source, u32 kind)) {
     const u32 owner = self + 0x8DCu;
     GT_FRAME(0x10u);
     if (kind != 0x18u) return;
     const u32 third = source->f8;
     const u32 fourth = source->fC;
-    const Ptr<Object_08B42618_1> found = func_08B3F098(game, owner, second, third, fourth);
+    const Ptr<Object_08B42618_1> found = find_element_by_word_pair(game, owner, second, third, fourth);
     if (found == 0u) return;
     found->f5 = 1u;
 }

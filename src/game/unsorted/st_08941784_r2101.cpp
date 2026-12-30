@@ -27,7 +27,7 @@ using namespace structured;
 // a0, a1, a2 are three float outputs; f12 = c, f13 = a, f14 = d, f15 = b. Zeroes the outputs, then when a, b, c, d are non-zero,
 // d > c, b > a, A = a*d - b*c > 0 and N = d*a*a - c*b*b <= 0 writes a2 = H(q), a0 = -(p*p)/q and a1 = -H(q)*H(p*p/q)
 // with p = N/(2A), q = a*b*(b-a)/A and H = 0x08B49D7C (f12 in, f0 out).
-GT_FUNCTION(0x08941784u, func_08941784, Void, (Game &game, Ptr<float> out0, Ptr<float> out1, Ptr<float> out2, float c, float a, float d, float b)) {
+GT_FUNCTION(0x08941784u, solve_curve_coefficients, Void, (Game &game, Ptr<float> out0, Ptr<float> out1, Ptr<float> out2, float c, float a, float d, float b)) {
     GT_FRAME(0x20u);
     *out2 = 0.0f;
     *out1 = 0.0f;
@@ -47,17 +47,17 @@ GT_FUNCTION(0x08941784u, func_08941784, Void, (Game &game, Ptr<float> out0, Ptr<
     const float p = numerator / twice;
     const float q = psp_mul(psp_mul(a, b), b - a) / determinant;
     const float p2 = psp_mul(p, p);
-    const float h_q = func_08B49D7C(game, q);
+    const float h_q = sqrt_or_zero(game, q);
     *out2 = h_q;
     const float first_out = (-p2) / q;
     *out0 = first_out;
     const float stored_h_q = *out2;  // read back before the call: out0 may be out2
-    const float second = func_08B49D7C(game, -first_out);
+    const float second = sqrt_or_zero(game, -first_out);
     *out1 = psp_mul(-stored_h_q, second);
 }
 
 // Fills ten floats at 0x08CF2AB0 with i * 0.01f for i = 5, 10, ..., 45 and 1.0f for 50.
-GT_FUNCTION(0x08944304u, func_08944304, Void, (Game &game)) {
+GT_FUNCTION(0x08944304u, fill_percentage_ramp_table, Void, (Game &game)) {
     constexpr Ptr<float> table = table_08CF2AB0;
     u32 i = 5u;
     do {
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08944304u, func_08944304, Void, (Game &game)) {
 // flag 0x08CF35EE is set and, for a valid ordered 9-byte `record`, writes its scaled fields into self and answers 1.
 // a0 = self, a1 = record, a2 = mode. Other exits leave 0x08CF0000 (mode 0 or b0 == 0 unflagged), the last table byte
 // (b0 == 0 flagged) or 0 (failed order checks) in v0.
-GT_FUNCTION(0x0895E6A8u, func_0895E6A8, Word, (Game &game, Ptr<Object_0895E63C> self, Ptr<Object_0895E6A8_1> record, u32 mode)) {
+GT_FUNCTION(0x0895E6A8u, load_parameters_from_record, Word, (Game &game, Ptr<Object_0895E63C> self, Ptr<Object_0895E6A8_1> record, u32 mode)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     func_0895E63C(game, self);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x0895E6A8u, func_0895E6A8, Word, (Game &game, Ptr<Object_0895E63C> 
 
 // Builds an integer object into the holder `out` (a1) from the catalog found by `key` (a2): a0 is passed on to the
 // composer, a3 is the object count and t0 the objects (two names, and with three an optional list of names).
-GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out, u32 key, s32 count, Ptr<Object_08A1E0BC_4> objects)) {
+GT_FUNCTION(0x08A1E0BCu, run_delete_request, Word, (Game &game, u32 context, u32 out, u32 key, s32 count, Ptr<Object_08A1E0BC_4> objects)) {
     GT_FRAME(0x80u);
     GT_LOCAL(u32, local_18, 0x18u);
     put(game, frame.at(0x40u), context);
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out,
 
     u32 composed;
     if (count < 2) {
-        composed = func_08A1D398(game, catalog, word(game, frame.at(0x40u)), 0u, 0u);
+        composed = run_named_request(game, catalog, word(game, frame.at(0x40u)), 0u, 0u);
     } else {
         for (u32 i = 0u; i < 2u; ++i) {
             const u32 object = objects->f0[i];
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08A1E0BCu, func_08A1E0BC, Word, (Game &game, u32 context, u32 out,
             }
             records[name_count].f0 = 0u;
         }
-        composed = func_08A1D398(game, catalog, word(game, frame.at(0x40u)), frame.at(0x1Cu), records);
+        composed = run_named_request(game, catalog, word(game, frame.at(0x40u)), frame.at(0x1Cu), records);
         operator_delete(game, records);
         const u32 second = word(game, frame.at(0x14u));
         if (second - 0xCu != &g_08D74FD0) {

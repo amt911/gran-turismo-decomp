@@ -65,7 +65,7 @@ using namespace st_0890A78C;
 
 // Clears the word at a1, then asks 0x08AB7EC4(global, a2) for a handle; a handle fills a0 (word 1, handle at +4, 0x20 at +8),
 // stores 0x08AB7F5C(global, a2) at a1 and returns a0, otherwise returns 0.
-GT_FUNCTION(0x0890AD68u, func_0890AD68, Word, (Game &game, Ptr<Object_0890AD68> object, Ptr<Object_0890AD68_1> word_pointer, Ptr<u8> third)) {
+GT_FUNCTION(0x0890AD68u, open_entry_by_key, Word, (Game &game, Ptr<Object_0890AD68> object, Ptr<Object_0890AD68_1> word_pointer, Ptr<u8> third)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x10u}});
     word_pointer->f0 = 0u;
@@ -73,20 +73,20 @@ GT_FUNCTION(0x0890AD68u, func_0890AD68, Word, (Game &game, Ptr<Object_0890AD68> 
     if (global == 0u) {
         return 0u;
     }
-    const u32 handle = func_08AB7EC4(game, global, third);
+    const u32 handle = find_entry_record_by_key(game, global, third);
     if (handle == 0u) {
         return 0u;
     }
     object->f0 = 0x1u;
     object->f4 = handle;
     object->f8 = 0x20u;
-    const u32 value = func_08AB7F5C(game, g_08CE9F68, third);
+    const u32 value = find_entry_tag_by_key(game, g_08CE9F68, third);
     word_pointer->f0 = value;
     return object;
 }
 
 // Tests bit (0x0890B06C(value) & 31) of the word pointed to by the object read from *self: returns 1 when set, 0 otherwise.
-GT_FUNCTION(0x0890B0B8u, func_0890B0B8, Word, (Game &game, Ptr<Object_0890B0B8> self, u32 value, u32, u32)) {
+GT_FUNCTION(0x0890B0B8u, is_named_bit_set, Word, (Game &game, Ptr<Object_0890B0B8> self, u32 value, u32, u32)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
     const Ptr<Object_0890B0B8_object> object = self->f0;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x0890B0B8u, func_0890B0B8, Word, (Game &game, Ptr<Object_0890B0B8> 
 
 // Sets (low byte of `enable` non-zero) or clears bit (0x0890B06C(item) & 31) of the word of the object that `holder`
 // pointed to before the call.
-GT_FUNCTION(0x0890B0F4u, func_0890B0F4, Void, (Game &game, Ptr<Object_0890B0F4> holder, Ptr<s8> item, u32 enable)) {
+GT_FUNCTION(0x0890B0F4u, set_named_bit, Void, (Game &game, Ptr<Object_0890B0F4> holder, Ptr<s8> item, u32 enable)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const u32 flag = enable & 0xFFu;
@@ -110,10 +110,10 @@ GT_FUNCTION(0x0890B0F4u, func_0890B0F4, Void, (Game &game, Ptr<Object_0890B0F4> 
 
 // Stores a clamped level byte at 0x08CDD81C + self*24 + index: level is 0x08B664A0() truncated to a signed byte, kept in
 // -128..127 (below -128 clamps to -128, 127 or above keeps 127); returns the byte address.
-GT_FUNCTION(0x089107A0u, func_089107A0, Void, (Game &game, u32 self, u32 index, float amount)) {
+GT_FUNCTION(0x089107A0u, store_clamped_level, Void, (Game &game, u32 self, u32 index, float amount)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
-    const float value = func_08B664A0(game, amount);
+    const float value = round_float(game, amount);
     u32 level = 0x7Fu;
     if (value < -128.0f) {
         level = static_cast<u32>(static_cast<s32>(static_cast<s8>(0xFFFFFF80u)));

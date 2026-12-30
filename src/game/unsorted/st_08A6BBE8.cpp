@@ -17,7 +17,7 @@ using namespace structured;
 
 // Builds a string from name, converts it, hands the result to 0x08A8220C on the object held at holder[0], then destroys both
 // temporaries. Returns what 0x08A8220C returned.
-GT_FUNCTION(0x08A6BBE8u, func_08A6BBE8, Word, (Game &game, Ptr<u32> holder, u32 name)) {
+GT_FUNCTION(0x08A6BBE8u, get_or_insert_value_by_text, Word, (Game &game, Ptr<u32> holder, u32 name)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, converted, 8u);
@@ -25,7 +25,7 @@ GT_FUNCTION(0x08A6BBE8u, func_08A6BBE8, Word, (Game &game, Ptr<u32> holder, u32 
     if (object == 0u) gt_core_null_object_check(game);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(0x1u));
     StringObject_make(game, &converted, &text);
-    const u32 result = func_08A8220C(game, object, address_of(converted));
+    const u32 result = get_or_insert_value(game, object, address_of(converted));
     gt_core_holder_destroy(game, &converted);
 
     const u32 characters = text;

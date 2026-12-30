@@ -41,12 +41,12 @@ GT_FUNCTION(0x08A575DCu, stRecord_to_double, DoubleWord, (Game &game, Ptr<Object
 
 // Static constructor / destructor entry of the array of 0x130-byte objects in [0x08D63C88, 0x08D68888): mode (argument 0) 1
 // constructs them and 0 destroys them in reverse, only for priority (argument 1) 0xFFFF. Other modes leave 0xFFFF in v0.
-GT_FUNCTION(0x08B187E4u, func_08B187E4, Word, (Game &game, u32 mode, u32 priority)) {
+GT_FUNCTION(0x08B187E4u, init_or_destroy_static_array, Word, (Game &game, u32 mode, u32 priority)) {
     GT_FRAME(0x10u);
     u32 result = 0xFFFFu;
     if (mode == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
-        for (Ptr<Object_08B0DC34> object = &g_08D63C88; object != &g_08D68888; ++object) result = func_08B0DC34(game, object);
+        for (Ptr<Object_08B0DC34> object = &g_08D63C88; object != &g_08D68888; ++object) result = Class_08CD7C08_construct_2(game, object);
         return result;
     }
     if (mode != 0u) return 0xFFFFu;

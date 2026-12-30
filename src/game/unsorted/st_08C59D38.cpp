@@ -70,16 +70,16 @@ static u32 format_in_c_locale_210(Game &game, u32 buffer, u32 format, u32 format
     GT_FRAME(0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
     u32 saved_locale = 0u;
-    const u32 locale = func_08B79794(game, 4u, 0u);
+    const u32 locale = set_name_if_known(game, 4u, 0u);
     if (gt_libc_strcmp(game, locale, table_08CB5818) != 0u) {
         const u32 length = gt_libc_strlen(game, locale);
         saved_locale = static_cast<u32>(operator_new_array(game, length + 1u));
-        func_08B7BB6C(game, saved_locale, locale);
-        func_08B79794(game, 4u, table_08CB5818);
+        libc_strcpy(game, saved_locale, locale);
+        set_name_if_known(game, 4u, table_08CB5818);
     }
     const u32 written = gt_libc_sprintf(game, buffer, format, first_value, format_value, third_value, fourth_value);
     if (saved_locale != 0u) {
-        func_08B79794(game, 4u, saved_locale);
+        set_name_if_known(game, 4u, saved_locale);
         operator_delete_array(game, saved_locale);
     }
     return written;
@@ -87,21 +87,21 @@ static u32 format_in_c_locale_210(Game &game, u32 buffer, u32 format, u32 format
 
 // Calls 0x08C5942C(base, signed byte `separator`, groups, group_count, step, *slot + step), then stores its result minus
 // `base` at *slot and returns it.
-GT_FUNCTION(0x08C59E34u, func_08C59E34, Word, (Game &game, Ptr<Object_08B659B4>, u32 groups, u32 group_count, u32 separator, Ptr<Object_08B659B4>, u32 base, Ptr<u8> step, Ptr<Object_08C59E34_7> slot)) {
+GT_FUNCTION(0x08C59E34u, group_digits_and_get_length, Word, (Game &game, Ptr<Object_08B659B4>, u32 groups, u32 group_count, u32 separator, Ptr<Object_08B659B4>, u32 base, Ptr<u8> step, Ptr<Object_08C59E34_7> slot)) {
     const u32 source_length = slot->f0;
     const u32 signed_separator = static_cast<u32>(static_cast<s32>(static_cast<s8>(separator)));
     GT_FRAME(0x10u);
-    const u32 output_end = func_08C5942C(game, base, signed_separator, groups, group_count, step, source_length + step);
+    const u32 output_end = insert_digit_separators(game, base, signed_separator, groups, group_count, step, source_length + step);
     const u32 output_length = output_end - base;
     slot->f0 = output_length;
     return output_length;
 }
 
 // Calls 0x08C5F3E4(state, fill as a signed byte, destination, source, width, *length, 1) and then stores width in *length.
-GT_FUNCTION(0x08C5F858u, func_08C5F858, Word, (Game &game, u32, u32 fill, u32 width, Ptr<Object_08B659B4> state, Ptr<u8> destination, Ptr<u8> source, Ptr<Object_08C5F858_6> length)) {
+GT_FUNCTION(0x08C5F858u, write_padded_number_set_length, Word, (Game &game, u32, u32 fill, u32 width, Ptr<Object_08B659B4> state, Ptr<u8> destination, Ptr<u8> source, Ptr<Object_08C5F858_6> length)) {
     const u32 fill_character = static_cast<u32>(static_cast<s32>(static_cast<s8>(fill)));
     GT_FRAME(0x10u);
-    const u32 result = func_08C5F3E4(game, state, fill_character, destination, source, width, length->f0, 1u);
+    const u32 result = write_padded_number(game, state, fill_character, destination, source, width, length->f0, 1u);
     length->f0 = width;
     return result;
 }
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08C6EE0Cu, Collate_do_compare, Word, (Game &game, u32 collator, Pt
     const u32 right_end = right + word(game, right - 0xCu);
     u32 order;
     while (true) {
-        order = func_08B60864(game, collator, left, right);
+        order = compare_strings_sign(game, collator, left, right);
         if (order != 0u) break;
         left += gt_libc_strlen(game, left);
         const Ptr<Object_08C6EE0C_right_stop> right_stop = right + gt_libc_strlen(game, right);
@@ -142,12 +142,12 @@ GT_FUNCTION(0x08C6EE0Cu, Collate_do_compare, Word, (Game &game, u32 collator, Pt
 }
 
 // sprintf into a0 with the format in a2 and the values in t3, format_value, t0, t1, done under the "C" locale.
-GT_FUNCTION(0x08C6F250u, func_08C6F250, Word, (Game &game, u32 buffer, u32, u32 format, u32 format_value, u32 third_value, u32 fourth_value, u32, u32 first_value)) {
+GT_FUNCTION(0x08C6F250u, format_in_c_locale, Word, (Game &game, u32 buffer, u32, u32 format, u32 format_value, u32 third_value, u32 fourth_value, u32, u32 first_value)) {
     return format_in_c_locale_210(game, buffer, format, format_value, third_value, fourth_value, first_value);
 }
 
 // A second copy of 0x08C6F250: sprintf into a0 with the format in a2, done under the "C" locale.
-GT_FUNCTION(0x08C6F354u, func_08C6F354, Word, (Game &game, u32 buffer, u32, u32 format, u32 format_value, u32 third_value, u32 fourth_value, u32, u32 first_value)) {
+GT_FUNCTION(0x08C6F354u, format_in_c_locale_2, Word, (Game &game, u32 buffer, u32, u32 format, u32 format_value, u32 third_value, u32 fourth_value, u32, u32 first_value)) {
     return format_in_c_locale_210(game, buffer, format, format_value, third_value, fourth_value, first_value);
 }
 

@@ -67,47 +67,47 @@ using namespace st_08A4037C;
 GT_FUNCTION(0x08A4037Cu, mGamePort_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     replace_held_object_366(game.rt, game.ctx, self, text_08CADA50, frame.at(0u));
-    func_08B8850C(game, self, &g_08CF6F14, 0x08A40294u);
-    func_08B87108(game, self, text_08CADA94, 0x08A3F7ACu);
-    func_08B878E8(game, self, text_08CADA9C, 0x08A3FC30u, 0x08A40A54u);
-    func_08B8D51C(game, self, text_08CADAA8, 0x08A3FCB0u, 0u);
-    func_08B8D51C(game, self, text_08CADAB0, 0x08A3FD58u, 0u);
-    func_08B8D51C(game, self, text_08CADAB8, 0x08A3FE08u, 0u);
-    func_08B86FB0(game, self, text_08CADAC0, 0x08A3F6C4u);
-    return func_08B86FB0(game, self, text_08CADAD8, 0x08A3F258u);
+    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A40294u);
+    register_native_method(game, self, text_08CADA94, 0x08A3F7ACu);
+    register_attribute(game, self, text_08CADA9C, 0x08A3FC30u, 0x08A40A54u);
+    register_attribute_with_one_handler(game, self, text_08CADAA8, 0x08A3FCB0u, 0u);
+    register_attribute_with_one_handler(game, self, text_08CADAB0, 0x08A3FD58u, 0u);
+    register_attribute_with_one_handler(game, self, text_08CADAB8, 0x08A3FE08u, 0u);
+    register_named_method(game, self, text_08CADAC0, 0x08A3F6C4u);
+    return register_named_method(game, self, text_08CADAD8, 0x08A3F258u);
 }
 
 // Set-up of the object in a0: replaces its held object (+0x38) and registers one named handler on it.
 GT_FUNCTION(0x08A4076Cu, mGameInputButton_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     replace_held_object_366(game.rt, game.ctx, self, text_08CADA70, frame.at(0u));
-    return func_08B8D51C(game, self, text_08CADAF8, 0x08A3FA58u, 0u);
+    return register_attribute_with_one_handler(game, self, text_08CADAF8, 0x08A3FA58u, 0u);
 }
 
 // Set-up of the object in a0: replaces its held object (+0x38) and registers one named handler on it.
 GT_FUNCTION(0x08A4085Cu, mGameInputAnalog_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     replace_held_object_366(game.rt, game.ctx, self, text_08CADA5C, frame.at(0u));
-    return func_08B8D51C(game, self, text_08CADB00, 0x08A3F9D8u, 0u);
+    return register_attribute_with_one_handler(game, self, text_08CADB00, 0x08A3F9D8u, 0u);
 }
 
 // Handler: when the count in a2 is positive, builds two holders (the second from a3) and passes them to 0x08A4094C.
-GT_FUNCTION(0x08A40A54u, func_08A40A54, Void, (Game &game, u32, u32 target_source, s32 count, Ptr<u32> source)) {
+GT_FUNCTION(0x08A40A54u, set_resource_from_argument, Void, (Game &game, u32, u32 target_source, s32 count, Ptr<u32> source)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
     GT_LOCAL(u32, target_holder, 0u);
     GT_LOCAL(Object_08A4094C_1, value_holder, 4u);
     mGamePort_holder_from_2(game, &target_holder, target_source);
-    func_08A6C410(game, pointer_cast<u32>(&value_holder), source);
+    convert_to_string(game, pointer_cast<u32>(&value_holder), source);
     const Ptr<Object_08A3EC10> object = target_holder;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A4094C(game, object, &value_holder);
+    set_resource_from_record(game, object, &value_holder);
     gt_core_holder_destroy(game, pointer_cast<u32>(&value_holder));
     gt_core_holder_destroy(game, &target_holder);
 }
 
 // Static initialiser dispatch: when a0 is 1 and a1 is 0xFFFF, hands two descriptor sets to 0x08A92114.
-GT_FUNCTION(0x08A40B58u, func_08A40B58, Word, (Game &game, u32 mode, u32 priority)) {
+GT_FUNCTION(0x08A40B58u, enlist_two_class_records, Word, (Game &game, u32 mode, u32 priority)) {
     {
         GT_FRAME(0x10u);
         if (mode != 1u) {
@@ -120,21 +120,21 @@ GT_FUNCTION(0x08A40B58u, func_08A40B58, Word, (Game &game, u32 mode, u32 priorit
 }
 
 // Whether the lookup 0x08C1B84C on the container at a0 + 0x2C returns something other than a0 + 0x30 (its end).
-GT_FUNCTION(0x08A40F7Cu, func_08A40F7C, Word, (Game &game, Ptr<Object_08A40F7C> self, Ptr<Object_08A40F7C_1> key_ref)) {
+GT_FUNCTION(0x08A40F7Cu, has_attribute, Word, (Game &game, Ptr<Object_08A40F7C> self, Ptr<Object_08A40F7C_1> key_ref)) {
     GT_FRAME(0x10u);
     const u32 end = self + 0x30u;
-    const Ptr<Object_08C1B84C_result> found = func_08C1B84C(game, address_of(self->f2C), key_ref);
+    const Ptr<Object_08C1B84C_result> found = find_by_string_key_2(game, address_of(self->f2C), key_ref);
     return found != end ? 1u : 0u;
 }
 
 // When the count in a2 is positive: builds a holder from a3 and one from a1, then links the second's value into the
 // first object's member at +0x44.
-GT_FUNCTION(0x08A41824u, func_08A41824, Void, (Game &game, u32, u32 target_source, s32 count, Ptr<u32> value_source)) {
+GT_FUNCTION(0x08A41824u, set_node_text_from_argument, Void, (Game &game, u32, u32 target_source, s32 count, Ptr<u32> value_source)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
     GT_LOCAL(u32, target_holder, 0u);
     GT_LOCAL(u32, value_holder, 4u);
-    func_08A6C410(game, &value_holder, value_source);
+    convert_to_string(game, &value_holder, value_source);
     mDomNode_holder_from(game, &target_holder, target_source);
     const Ptr<Object_08A41824_target> target = target_holder;
     if (target == 0u) gt_core_null_object_check(game);
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08A41824u, func_08A41824, Void, (Game &game, u32, u32 target_sourc
 
 // Links a2 into the member at +0x44 of a new object, then builds a key from a1 and a holder of the object and passes the
 // key to the container at a0 + 0x2C (0x08C1C1A8); the temporaries are released.
-GT_FUNCTION(0x08A43288u, func_08A43288, Void, (Game &game, Ptr<Object_08A43288> self, Ptr<u32> name, Ptr<u32> value)) {
+GT_FUNCTION(0x08A43288u, add_attribute, Void, (Game &game, Ptr<Object_08A43288> self, Ptr<u32> name, Ptr<u32> value)) {
     GT_FRAME(0x50u);
     const u32 object_holder = frame.at(4u);
     const u32 key = frame.at(0x10u);
@@ -175,13 +175,13 @@ GT_FUNCTION(0x08A43288u, func_08A43288, Void, (Game &game, Ptr<Object_08A43288> 
 GT_FUNCTION(0x08A442DCu, mCipher_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     replace_held_object_366(game.rt, game.ctx, self, text_08CADD98, frame.at(0u));
-    func_08B86FB0(game, self, text_08CADDA0, 0x08A4412Cu);
-    return func_08B86FB0(game, self, text_08CADDA8, 0x08A43F60u);
+    register_named_method(game, self, text_08CADDA0, 0x08A4412Cu);
+    return register_named_method(game, self, text_08CADDA8, 0x08A43F60u);
 }
 
 // When the count in a2 is positive: makes a holder from a1 and calls its virtual +0xE0 with two values taken from the
 // object that a3 points to (its virtuals +0xDC and +0xD8).
-GT_FUNCTION(0x08A449F8u, func_08A449F8, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A449F8_3> node_slot)) {
+GT_FUNCTION(0x08A449F8u, pass_node_values_to_blob, Void, (Game &game, u32, u32 source, s32 count, Ptr<Object_08A449F8_3> node_slot)) {
     GT_FRAME(0x30u);
     if (count <= 0) return;
     GT_LOCAL(u32, holder, 0u);
@@ -224,13 +224,13 @@ GT_FUNCTION(0x08A44B64u, MBlob_reserve, Void, (Game &game, u32, u32 source, s32 
     const u32 data = data_slot->f0;
     if (data == 0u) gt_core_null_object_check(game);
     const u32 size = call_virtual(game, data, 0x3Cu, {data}).v0;
-    const Ptr<Object_0880D054_2> buffer = func_08B2B5E0(game, size);
+    const Ptr<Object_0880D054_2> buffer = allocate_with_retry(game, size);
     gt_libc_memset(game, address_of(buffer->f0[0u]), 0u, size);
     GT_LOCAL(u32, holder, 0u);
     mBlob_holder_from_2(game, &holder, source);
     const Ptr<mBlob> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A44598(game, object, buffer, size, 1u);
+    replace_buffer(game, object, buffer, size, 1u);
     gt_core_holder_destroy(game, &holder);
 }
 

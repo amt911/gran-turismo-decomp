@@ -15,7 +15,7 @@ using namespace structured;
 
 namespace {
 
-// func_08BFD760 only: make_holder's body with what the original does differently: the argument registers it leaves
+// make_member_holder only: make_holder's body with what the original does differently: the argument registers it leaves
 // before the 0x08A69D68 call, `sw s1, 0(sp)` in the delay slot of the 0x08A5D414 call (after 0x08A69D68), a0 of
 // 0x08A7C5C8 reloaded from sp+0x10, and a1 left as 0x08A7C5C8 left it at the 0x08A5B9EC release.
 void make_holder_08BFD760(Game &game, u32 self, u32 text, u32 pair_value, u32 third, u32 fourth, u32 vtable) {
@@ -32,7 +32,7 @@ void make_holder_08BFD760(Game &game, u32 self, u32 text, u32 pair_value, u32 th
     const u32 fourth_second = word(game, fourth + 4u);
     Symbol_from_text(game, temporary, text);
     const u32 object = allocate_memory(game, 0x2Cu, 4u);
-    func_08A98220(game, object, temporary);
+    Class_08CD4730_construct(game, object, temporary);
            // lui a2 (relocated)
     ;       // v1
     put(game, object, vtable);
@@ -47,13 +47,13 @@ void make_holder_08BFD760(Game &game, u32 self, u32 text, u32 pair_value, u32 th
     Symbol_release(game, temporary);
     local_0 = object;  // the jal's delay slot
     func_08A5D414(game, &slot.f0, address_of(local_0));
-    func_08A7C5C8(game, word(game, frame.at(0x10u)), &slot);  // lw a0, 0x10(sp)
+    call_method_with_resolved_value(game, word(game, frame.at(0x10u)), &slot);  // lw a0, 0x10(sp)
     gt_core_holder_destroy(game, &slot.f0);
 }
 
 } // namespace
 
-GT_FUNCTION(0x08BFD760u, func_08BFD760, Void, (Game &game, u32 self, u32 text, Ptr<Object_08BFD760_2> pair_value, Ptr<Object_08BFD760_3> third, Ptr<Object_08BFD760_4> fourth)) {
+GT_FUNCTION(0x08BFD760u, make_member_holder, Void, (Game &game, u32 self, u32 text, Ptr<Object_08BFD760_2> pair_value, Ptr<Object_08BFD760_3> third, Ptr<Object_08BFD760_4> fourth)) {
     make_holder_08BFD760(game, self, text, pair_value, third, fourth, methods_08CCEDF0);
 }
 

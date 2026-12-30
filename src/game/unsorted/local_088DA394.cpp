@@ -30,15 +30,15 @@ float pair_dispatch(Game &game, u32 pair_address, OnSecond on_second, OnFirst on
 
 } // namespace
 
-// The 64-bit words at +0x30 / +0x34 of the object at self + 0x130 minus the result of func_088D9C70(self);
+// The 64-bit words at +0x30 / +0x34 of the object at self + 0x130 minus the result of get_time_milliseconds(self);
 // all ones when the difference is negative.
-GT_FUNCTION(0x088DA394u, func_088DA394, DoubleWord, (Game &game, Ptr<Object_08865F04_2> self)) {
+GT_FUNCTION(0x088DA394u, get_timeout_time_left, DoubleWord, (Game &game, Ptr<Object_08865F04_2> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_088DC180> state = word(game, self + 0x130u);
     const u32 total_low = state->f30;
     const u32 total_high = state->f34;
     low_word_before(game, state);
-    const u64 used = func_088D9C70(game, self);
+    const u64 used = get_time_milliseconds(game, self);
     const u32 low = total_low - static_cast<u32>(used);
     const u32 borrow = total_low < low ? 1u : 0u;
     const u32 high = total_high - static_cast<u32>(used >> 32) - borrow;
@@ -47,30 +47,30 @@ GT_FUNCTION(0x088DA394u, func_088DA394, DoubleWord, (Game &game, Ptr<Object_0886
 }
 
 // func_08900E14 of the second object or func_0890337C of the first, with a column and a row index.
-GT_FUNCTION(0x088FAE64u, func_088FAE64, Float, (Game &game, Ptr<Object_08898918_1> self, u32 column, u32 index)) {
+GT_FUNCTION(0x088FAE64u, get_row_value_3, Float, (Game &game, Ptr<Object_08898918_1> self, u32 column, u32 index)) {
     return pair_dispatch(
         game, self, [&](u32 second) { return func_08900E14(game, second, column, index); },
         [&](u32 first) { return func_0890337C(game, first, column, index); });
 }
 
-// func_0890103C of the second object or func_08903504 of the first, with one float.
-GT_FUNCTION(0x088FB0C8u, func_088FB0C8, Float, (Game &game, u32 self, float x)) {
+// wrap_by_period of the second object or wrap_by_period_2 of the first, with one float.
+GT_FUNCTION(0x088FB0C8u, wrap_by_period_3, Float, (Game &game, u32 self, float x)) {
     return pair_dispatch(
-        game, self, [&](u32 second) { return func_0890103C(game, second, x); }, [&](u32 first) { return func_08903504(game, first, x); });
+        game, self, [&](u32 second) { return wrap_by_period(game, second, x); }, [&](u32 first) { return wrap_by_period_2(game, first, x); });
 }
 
-// func_089010EC of the second object or func_089035B4 of the first, with three floats.
-GT_FUNCTION(0x088FB17Cu, func_088FB17C, Float, (Game &game, Ptr<Object_08898918_1> self, float a, float b, float c)) {
+// get_crossing_ratio of the second object or get_crossing_ratio_2 of the first, with three floats.
+GT_FUNCTION(0x088FB17Cu, get_crossing_ratio_3, Float, (Game &game, Ptr<Object_08898918_1> self, float a, float b, float c)) {
     return pair_dispatch(
-        game, self, [&](u32 second) { return func_089010EC(game, second, a, b, c); },
-        [&](u32 first) { return func_089035B4(game, first, a, b, c); });
+        game, self, [&](u32 second) { return get_crossing_ratio(game, second, a, b, c); },
+        [&](u32 first) { return get_crossing_ratio_2(game, first, a, b, c); });
 }
 
 // Writes the current time to the holder `out`: the scaled 64-bit clock goes to +0x14 / +0x18 of a new object.
 GT_FUNCTION(0x08A33C70u, MTime_getCurrentTime, Word, (Game &game, u32 out)) {
     GT_FRAME(0x30u);
-    const u64 clock = func_08B2DEE4(game);
-    const u64 scaled = func_08B1B740(game, static_cast<u32>(clock), static_cast<u32>(clock >> 32));
+    const u64 clock = get_local_time_seconds(game);
+    const u64 scaled = convert_seconds_to_date_time(game, static_cast<u32>(clock), static_cast<u32>(clock >> 32));
     put(game, frame.at(0x4u), static_cast<u32>(scaled));
     put(game, frame.at(0x8u), static_cast<u32>(scaled >> 32));
     put(game, frame.at(0x10u), static_cast<u32>(scaled));

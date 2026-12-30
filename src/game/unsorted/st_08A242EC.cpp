@@ -28,12 +28,12 @@ GT_FUNCTION(0x08A242ECu, mEngineSound_fill_class, Word, (Game &game)) {
 
 // Tail call to 0x08A24A2C with self = the word at self+0x14, target = the incoming target.
 GT_FUNCTION(0x08A24A4Cu, func_08A24A4C, Void, (Game &game, Ptr<Object_08A24A4C> self, u32 target)) {
-    func_08A24A2C(game, self->f14, target);
+    serialize_records_if_flagged(game, self->f14, target);
 }
 
 // Tail call to 0x08A24AE4 with self = the word at self+0x14, target = the incoming target.
 GT_FUNCTION(0x08A24B04u, func_08A24B04, Void, (Game &game, Ptr<Object_08A24B04> self, u32 target)) {
-    func_08A24AE4(game, self->f14, target);
+    serialize_records_if_flagged_2(game, self->f14, target);
 }
 
 // Registers the 28 methods of the script module `self` (a0): builds a name string at frame+0 and a 0x38-byte
@@ -64,18 +64,18 @@ GT_FUNCTION(0x08A25498u, func_08A25498, Void, (Game &game, Ptr<u32> self)) {
     for (const Method &method : methods) {
         const Ptr<Object_08A8220C> table = *self;
         if (table == 0u) gt_core_null_object_check(game);
-        func_08B86FB0(game, pointer_cast<Object_08808D54>(table), method.name, method.handler);
+        register_named_method(game, pointer_cast<Object_08808D54>(table), method.name, method.handler);
     }
 }
 
 // Tail call to 0x08A26E3C with a0 = 1, a1 = 0xFFFF; takes no arguments.
 GT_FUNCTION(0x08A26E80u, func_08A26E80, Word, (Game &game)) {
-    return func_08A26E3C(game, 1u, 0xFFFFu);
+    return run_static_init_or_fini(game, 1u, 0xFFFFu);
 }
 
 // Tail call to 0x08A26E3C with a0 = 0, a1 = 0xFFFF; takes no arguments.
 GT_FUNCTION(0x08A26E8Cu, func_08A26E8C, Word, (Game &game)) {
-    return func_08A26E3C(game, 0u, 0xFFFFu);
+    return run_static_init_or_fini(game, 0u, 0xFFFFu);
 }
 
 // Builds a 64-bit value object into the holder `target` (a0): a value chosen by the name 0x08ABD974() compared with
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A2811Cu, MProductInformation_GetProductVersion, Word, (Game &gam
     u32 high = 0u;
     bool found = false;
     for (u32 index = 0u; index < 3u; ++index) {
-        const Ptr<u8> name = func_08ABD974(game);
+        const Ptr<u8> name = get_product_version(game);
         if (gt_libc_strcmp(game, name, kNames[index]) == 0u) {
             low = kValues[index];
             high = 0u;
@@ -100,9 +100,9 @@ GT_FUNCTION(0x08A2811Cu, MProductInformation_GetProductVersion, Word, (Game &gam
         }
     }
     if (!found) {
-        const u64 both = func_08ABD724(game);
+        const u64 both = get_lower_of_two_results(game);
         const u32 seconds = static_cast<u32>(both);
-        const u64 value = func_08B702B4(game, seconds, static_cast<u32>(both >> 32), 0x3Bu, 0u);
+        const u64 value = divide_unsigned_int64(game, seconds, static_cast<u32>(both >> 32), 0x3Bu, 0u);
         low = static_cast<u32>(value);
         high = static_cast<u32>(value >> 32);
     }

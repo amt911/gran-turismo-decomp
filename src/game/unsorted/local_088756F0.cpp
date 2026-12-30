@@ -27,7 +27,7 @@ using namespace structured;
 // empty or absent qualifier makes the caller pass 0 and takes the owner's default through 0x0886B2F4(owner). Then a present
 // name is matched with 0x0886A950(found, name); on a hit (or without a name) the tail call 0x0886B9A4(owner, name, qualifier)
 // does the work, and when nothing matched v0 is the found pointer.
-GT_FUNCTION(0x088756F0u, func_088756F0, Word, (Game &game, Ptr<Object_088756F0> owner, Ptr<u8> name_argument, Ptr<u8> qualifier_argument)) {
+GT_FUNCTION(0x088756F0u, find_by_name_and_qualifier, Word, (Game &game, Ptr<Object_088756F0> owner, Ptr<u8> name_argument, Ptr<u8> qualifier_argument)) {
     GT_FRAME(0x20u);
     Ptr<u8> name = name_argument;
     Ptr<u8> qualifier = qualifier_argument;
@@ -83,9 +83,9 @@ GT_FUNCTION(0x088A11F8u, Class_08CC27E8_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // Initialises the object at `self`: sets its vtable and field pointers, constructs four entries and two holders, then clears +0x7C.
-GT_FUNCTION(0x08A9DB10u, func_08A9DB10, Word, (Game &game, Ptr<Object_08A9CEFC> self)) {
+GT_FUNCTION(0x08A9DB10u, Class_08CD48C0_construct, Word, (Game &game, Ptr<Object_08A9CEFC> self)) {
     GT_FRAME(0x10u);
-    func_08A5B828(game, pointer_cast<Object_08A5B828>(self));
+    Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(self));
     self->f0 = methods_08CD48C0;
     self->fC.f10 = self + 0x10u;
     self->fC.f14 = 0u;

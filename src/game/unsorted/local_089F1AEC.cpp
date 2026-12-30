@@ -26,7 +26,7 @@ float own_call_float(Game &game, u32 target, std::initializer_list<u32> argument
 
 // Fills four 4-float corner values (sp+0..0x3F) by bilinear interpolation of four source corners over the rectangle
 // `rect` divided by the widget's size, when the widget's kind is 4; then draws through the target's vtable +0x10C.
-GT_FUNCTION(0x089F1AECu, func_089F1AEC, Void, (Game &game, Ptr<Object_089E1C90> widget, Ptr<Object_08809BB0_1> target, Ptr<Object_089F1AEC_2> image, Ptr<Object_089F1AEC_3> rect)) {
+GT_FUNCTION(0x089F1AECu, draw_image_quad_with_gradient, Void, (Game &game, Ptr<Object_089E1C90> widget, Ptr<Object_08809BB0_1> target, Ptr<Object_089F1AEC_2> image, Ptr<Object_089F1AEC_3> rect)) {
     GT_FRAME(0x160u);
     const u32 sp = frame.at(0u);
 
@@ -66,7 +66,7 @@ GT_FUNCTION(0x089F1AECu, func_089F1AEC, Void, (Game &game, Ptr<Object_089E1C90> 
         put(game, sp + 0x70u, 0u);
         put(game, sp + 0x74u, image_height);
     } else {
-        func_089A8C24(game, target);
+        clear_state_fields(game, target);
     }
 
     const Ptr<Vector4> colors = sp + 0x80u;

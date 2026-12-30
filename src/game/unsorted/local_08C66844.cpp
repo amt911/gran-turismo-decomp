@@ -38,7 +38,7 @@ u32 number_cache(Game &game, u32 locale_at, u32 index, u32 slot) {
     put8(game, cache + 0x25u, 0u);
     put8(game, cache + 0x64u, 0u);
     func_08C661C4(game, cache, locale_at);
-    func_08B5C2F8(game, word(game, locale_at), cache, index);
+    install_slot_entry(game, word(game, locale_at), cache, index);
     return word(game, slot);
 }
 
@@ -87,15 +87,15 @@ u64 format_float(Game &game, u32 self, u32 iterator, u32 ios, u32 fill, u32 modi
     const u32 room = (flags & 4u) != 0u ? static_cast<u32>(precision) + 0x138u : static_cast<u32>(precision) + 0x1Eu;
     const u32 format = fp + 0x10u;
     const u32 narrow = frame.alloca_bytes(room, 0x1Eu, 4u);
-    func_08B659B4(game, ios, format, modifier_byte);
-    const u32 c_locale = func_08B5C230(game);
+    build_float_format_spec(game, ios, format, modifier_byte);
+    const u32 c_locale = get_or_init_global_word(game);
     put(game, fp, c_locale);
     const u32 low_now = word(game, fp + 0x130u);
     const u32 high_now = word(game, fp + 0x134u);
     u32 length = call_address(game, convert,
                               {narrow, 0u, format, fill_byte, low_now, high_now, fp, static_cast<u32>(precision)}).v0;
     put(game, fp + 4u, length);
-    const u32 facet = func_08B64C80(game, locale_at);
+    const u32 facet = get_entry_for_locale_id(game, locale_at);
     length = word(game, fp + 4u);
     const u32 state = static_cast<u32>(s8_at(game, facet + 0x1Cu));
     const u32 narrow_end = narrow + length;
@@ -117,7 +117,7 @@ u64 format_float(Game &game, u32 self, u32 iterator, u32 ios, u32 fill, u32 modi
     }
     const u32 dot_length = word(game, fp + 4u);
     const u32 decimal_point = static_cast<u32>(s8_at(game, cache + 0x24u));
-    const u32 found = func_08B79998(game, wide, sext_byte(dot), dot_length);
+    const u32 found = find_byte_in_memory(game, wide, sext_byte(dot), dot_length);
     if (found != 0u) put8(game, found, decimal_point);
 
     const u32 grouping_used = u8_at(game, cache + 0x10u);
@@ -145,7 +145,7 @@ u64 format_float(Game &game, u32 self, u32 iterator, u32 ios, u32 fill, u32 modi
             prefix = 1u;
             put(game, fp + 4u, whole - 1u);
         }
-        func_08C5B9A4(game, word(game, fp + 0x128u), word(game, cache + 8u), word(game, cache + 0xCu),
+        write_grouped_number(game, word(game, fp + 0x128u), word(game, cache + 8u), word(game, cache + 0xCu),
                        static_cast<u32>(s8_at(game, cache + 0x25u)), found, grouped + prefix, wide + prefix, fp + 4u);
         count = static_cast<s32>(sign + word(game, fp + 4u));
         put(game, fp + 4u, static_cast<u32>(count));
@@ -155,7 +155,7 @@ u64 format_float(Game &game, u32 self, u32 iterator, u32 ios, u32 fill, u32 modi
     const s32 width = static_cast<s32>(word(game, ios + 8u));
     if (count < width) {
         const u32 padded = frame.alloca_bytes(static_cast<u32>(width), 0x1Eu, 4u);
-        func_08C5F858(game, word(game, fp + 0x128u), word(game, fp + 0x12Cu), static_cast<u32>(width), ios,
+        write_padded_number_set_length(game, word(game, fp + 0x128u), word(game, fp + 0x12Cu), static_cast<u32>(width), ios,
                       padded, wide_out, fp + 4u);
         count = static_cast<s32>(word(game, fp + 4u));
         wide_out = padded;
@@ -178,13 +178,13 @@ u64 format_float(Game &game, u32 self, u32 iterator, u32 ios, u32 fill, u32 modi
 
 } // namespace
 
-// Formats a float argument through the locale facet using func_08C6F354 as the conversion routine.
-GT_FUNCTION(0x08C66844u, func_08C66844, DoubleWord, (Game &game, u32 self, u32 iter, Ptr<Object_08B659B4> ios, u32 fill, u32 mod, u32, u32 lo, u32 hi)) {
+// Formats a float argument through the locale facet using format_in_c_locale_2 as the conversion routine.
+GT_FUNCTION(0x08C66844u, put_float_2, DoubleWord, (Game &game, u32 self, u32 iter, Ptr<Object_08B659B4> ios, u32 fill, u32 mod, u32, u32 lo, u32 hi)) {
     return format_float(game, self, iter, ios, fill, mod, lo, hi, 0x08C6F354u);
 }
 
-// Formats a float argument through the locale facet using func_08C6F250 as the conversion routine.
-GT_FUNCTION(0x08C67F3Cu, func_08C67F3C, DoubleWord, (Game &game, u32 self, u32 iter, Ptr<Object_08B659B4> ios, u32 fill, u32 mod, u32, u32 lo, u32 hi)) {
+// Formats a float argument through the locale facet using format_in_c_locale as the conversion routine.
+GT_FUNCTION(0x08C67F3Cu, put_float_3, DoubleWord, (Game &game, u32 self, u32 iter, Ptr<Object_08B659B4> ios, u32 fill, u32 mod, u32, u32 lo, u32 hi)) {
     return format_float(game, self, iter, ios, fill, mod, lo, hi, 0x08C6F250u);
 }
 

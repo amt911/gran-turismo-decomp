@@ -15,13 +15,13 @@ using namespace structured;
 
 // Applies a source's texture and colour words to the draw state this->field_0: 08899E34 gates it, then 08899AB0 sets the texture,
 // +0x74 gets source+44, 0889A5BC(x) runs, and by the flags the texture words (+0xB74 / +0xB84) and colour words (+0xB68, b at +0xB70) are set.
-GT_FUNCTION(0x0889A968u, func_0889A968, Void,
+GT_FUNCTION(0x0889A968u, apply_source_texture_and_colour, Void,
             (Game &game, Ptr<Object_08899E34> self, Ptr<Object_08881E10_1> source, Ptr<Object_08899D84> x, u32 b, u32 use_texture, u32 set_texture, u32 set_colour)) {
     GT_FRAME(0x20u);
     if (func_08899E34(game, self) == 0u) return;
-    func_08899AB0(game, self->f0, source->f20);
+    set_source_and_cache_values(game, self->f0, source->f20);
     put(game, self->f0 + 0x74u, source->f2C);
-    func_0889A5BC(game, self->f0, x);
+    update_and_paint_entries(game, self->f0, x);
     if ((use_texture & 0xFFu) != 0u && (set_texture & 0xFFu) != 0u) {
         func_08AF1DC8(game, source->f4, self->f0 + 0xB74u, 0x800u);
         self->f0->fB84 = source->fC;

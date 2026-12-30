@@ -16,7 +16,7 @@ using namespace structured;
 
 // Appends a halfword to the growable array at self: if the write cursor (+0x2C) is below the end
 // (+0x24), stores value at it, advances the cursor by 2 and returns 1; otherwise returns 0.
-GT_FUNCTION(0x08B273A0u, func_08B273A0, Word, (Game &game, Ptr<Object_08B272A0> self, u32 value)) {
+GT_FUNCTION(0x08B273A0u, append_halfword, Word, (Game &game, Ptr<Object_08B272A0> self, u32 value)) {
     const Ptr<Object_08B28090_1> cursor = self->f2C;
     if (cursor < self->f24) {
         cursor->f0 = value;
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08B273A0u, func_08B273A0, Word, (Game &game, Ptr<Object_08B272A0> 
 // halfword at self+0x3C: a match increments the halfword at self+0x3E; otherwise 0x08B27684 runs,
 // the key is stored at self+0x3C and, if zero, self+0x3E becomes 1; a non-zero key runs
 // 0x08B27474 and 0x08B27444 with (self, key).
-GT_FUNCTION(0x08B276BCu, func_08B276BC, Void, (Game &game, Ptr<Object_08B272A0> self, Ptr<Object_08B26C84> record, s32 count)) {
+GT_FUNCTION(0x08B276BCu, encode_code_length_runs, Void, (Game &game, Ptr<Object_08B272A0> self, Ptr<Object_08B26C84> record, s32 count)) {
     GT_FRAME(0x20u);
     if (count <= 0) return;
     for (s32 index = 0; index != count; ++index) {
@@ -40,13 +40,13 @@ GT_FUNCTION(0x08B276BCu, func_08B276BC, Void, (Game &game, Ptr<Object_08B272A0> 
             const u32 bumped = self->f3E + 1u;
             self->f3E = bumped;
         } else {
-            func_08B27684(game, self);
+            flush_pending_run(game, self);
             self->f3C = key;
             if (key == 0u) {
                 self->f3E = 1u;
             } else {
                 func_08B27474(game, self, key);
-                func_08B27444(game, self, key);
+                count_code_length_symbol(game, self, key);
             }
         }
         ++record;
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08B276BCu, func_08B276BC, Void, (Game &game, Ptr<Object_08B272A0> 
 
 // Adler-32 update: seed packs A in the low half and B in the high half; adds each of count bytes at
 // bytes to A then A to B, reducing each sum above 0xFFF0 by 65521. Returns (B << 16) | A.
-GT_FUNCTION(0x08B27E80u, func_08B27E80, Word, (Game &game, u32 seed, u32 pointer, u32 count)) {
+GT_FUNCTION(0x08B27E80u, update_adler32, Word, (Game &game, u32 seed, u32 pointer, u32 count)) {
     u32 a = seed & 0xFFFFu;
     u32 b = seed >> 16;
     u32 index = 0u;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08B27E80u, func_08B27E80, Word, (Game &game, u32 seed, u32 pointer
 
 // Calls 0x08B34888(self), clears the bytes at self+0x28 and self+0x29, then tail-calls
 // 0x08B34B24(self).
-GT_FUNCTION(0x08B28D94u, func_08B28D94, Void, (Game &game, Ptr<Object_08ACD404_1> self)) {
+GT_FUNCTION(0x08B28D94u, clear_flags_locked, Void, (Game &game, Ptr<Object_08ACD404_1> self)) {
     {
         GT_FRAME(0x10u);
         RecursiveLock_acquire(game, self);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B28D94u, func_08B28D94, Void, (Game &game, Ptr<Object_08ACD404_1
 
 // Walks the list at 0x08D773F4 (next at +0, item at +4) and calls each item's vtable slot 0x10
 // with (item, self); returns the first item whose call is non-zero, or 0.
-GT_FUNCTION(0x08B2B118u, func_08B2B118, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B2B118u, find_accepting_listed_object, Word, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
     Ptr<Object_08B2B118_node> node = g_08D773F4;
     if (node != 0u) {
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08B2B118u, func_08B2B118, Word, (Game &game, u32 self)) {
 
 // Walks the list at 0x08D773F4 (next at +0, item at +4) and calls each item's vtable slot 0x14
 // with (item, self, argument); returns the first non-zero result, or 0.
-GT_FUNCTION(0x08B2B37Cu, func_08B2B37C, Word, (Game &game, u32 self, u32 extra)) {
+GT_FUNCTION(0x08B2B37Cu, query_listed_objects, Word, (Game &game, u32 self, u32 extra)) {
     Ptr<Object_088A5450> result = 0u;
     GT_FRAME(0x10u);
     Ptr<Object_08B2B37C_node> node = g_08D773F4;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08B2B37Cu, func_08B2B37C, Word, (Game &game, u32 self, u32 extra))
 
 // Dispatches on phase: phase 1 with priority 0xFFFF tail-calls 0x08B28D34, phase 0 with priority
 // 0xFFFF tail-calls 0x08B28BE0, both with 0x08D68CC8; otherwise returns 0xFFFF.
-GT_FUNCTION(0x08B2B434u, func_08B2B434, Void, (Game &game, u32 phase, u32 priority)) {
+GT_FUNCTION(0x08B2B434u, init_or_destroy_static_lock_2, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
         if (priority == 0xFFFFu) RecursiveLock_reset(game, &g_08D68CC8);
         return;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08B2B434u, func_08B2B434, Void, (Game &game, u32 phase, u32 priori
 
 // Binary search over 12-byte entries at 0x08D68DC0 (count word at 0x08D68D88) for key: returns
 // mid when key >= entry[+4] and key < entry[+8], otherwise ~lo (-1 when empty).
-GT_FUNCTION(0x08B2E13Cu, func_08B2E13C, Word, (Game &game, u32 key)) {
+GT_FUNCTION(0x08B2E13Cu, find_range_index, Word, (Game &game, u32 key)) {
     const Ptr<Object_08B2E13C_entry> table = &g_08D68DC0;
     u32 hi = g_08D68D88->f0;
     u32 lo = 0u;

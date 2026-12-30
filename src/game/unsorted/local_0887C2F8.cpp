@@ -62,7 +62,7 @@ u32 extract_value(Game &game, u32 stream, u32 tag) {
 // halfword count at +0x366 is below 0x30, stores an entry's three words at object + 0x124 + 12 * count: a virtual +0x10
 // answer from a1, a1 itself and the value at *a2 (the count re-read each time), then answers count + 1 and bumps the
 // halfword. At the limit it answers 0.
-GT_FUNCTION(0x0887C2F8u, func_0887C2F8, Word, (Game &game, Ptr<Object_0887C2BC> object, Ptr<Object_0887C2F8_1> argument1, Ptr<u32> argument2)) {
+GT_FUNCTION(0x0887C2F8u, push_object_entry, Word, (Game &game, Ptr<Object_0887C2BC> object, Ptr<Object_0887C2F8_1> argument1, Ptr<u32> argument2)) {
     GT_FRAME(0x20u);
     const u32 index = sext(object->f366, 16);
     if (static_cast<s32>(index) >= 0x30) {
@@ -77,91 +77,91 @@ GT_FUNCTION(0x0887C2F8u, func_0887C2F8, Word, (Game &game, Ptr<Object_0887C2BC> 
     return count;
 }
 
-GT_FUNCTION(0x08973898u, func_08973898, Void, (Game &game, Ptr<Object_08973898> self, u32 stream)) {
+GT_FUNCTION(0x08973898u, mWidget_load_rotate, Void, (Game &game, Ptr<mWidget> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD9F0);
-    self->fC4 = value;
+    self->rotate = value;
 }
 
-GT_FUNCTION(0x08985238u, func_08985238, Void, (Game &game, Ptr<Object_08985238> self, u32 stream)) {
+GT_FUNCTION(0x08985238u, MTextSetting_load_shadow, Void, (Game &game, Ptr<Object_08985238> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD9F0);
     self->f48 = value;
 }
 
-GT_FUNCTION(0x0898D328u, func_0898D328, Word, (Game &game, Ptr<Object_0898D328> self, u32 stream)) {
+GT_FUNCTION(0x0898D328u, mTextFace_load_blend, Word, (Game &game, Ptr<Object_0898D328> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD978);
-    self->f1E4 = value;
+    self->blend = value;
     return value;
 }
 
-GT_FUNCTION(0x0899942Cu, func_0899942C, Word, (Game &game, Ptr<Object_0899942C> self, u32 stream)) {
+GT_FUNCTION(0x0899942Cu, mScrollClip_load_scroll_mode, Word, (Game &game, Ptr<Object_0899942C> self, u32 stream)) {
+    const u32 value = extract_value(game, stream, methods_08CCD978);
+    self->scroll_mode = value;
+    return value;
+}
+
+GT_FUNCTION(0x0899A838u, read_integer_property_2, Word, (Game &game, Ptr<Object_0899A838> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD978);
     self->f120 = value;
     return value;
 }
 
-GT_FUNCTION(0x0899A838u, func_0899A838, Word, (Game &game, Ptr<Object_0899A838> self, u32 stream)) {
-    const u32 value = extract_value(game, stream, methods_08CCD978);
-    self->f120 = value;
-    return value;
-}
-
-GT_FUNCTION(0x0899B5DCu, func_0899B5DC, Word, (Game &game, Ptr<Object_0899B5DC> self, u32 stream)) {
+GT_FUNCTION(0x0899B5DCu, mScrollArea_load_inner_pad_top, Word, (Game &game, Ptr<mScrollArea> self, u32 stream)) {
     const u32 value = sext(extract_value(game, stream, methods_08CCD978), 16u);
-    self->f124 = value;
+    self->inner_pad_top = value;
     return value;
 }
 
-GT_FUNCTION(0x0899B690u, func_0899B690, Word, (Game &game, Ptr<Object_0899B690> self, u32 stream)) {
+GT_FUNCTION(0x0899B690u, mScrollArea_load_inner_pad_right, Word, (Game &game, Ptr<mScrollArea> self, u32 stream)) {
     const u32 value = sext(extract_value(game, stream, methods_08CCD978), 16u);
-    self->f122 = value;
+    self->inner_pad_right = value;
     return value;
 }
 
-GT_FUNCTION(0x0899B744u, func_0899B744, Word, (Game &game, Ptr<Object_0899B744> self, u32 stream)) {
+GT_FUNCTION(0x0899B744u, mScrollArea_load_inner_pad_left, Word, (Game &game, Ptr<mScrollArea> self, u32 stream)) {
     const u32 value = sext(extract_value(game, stream, methods_08CCD978), 16u);
-    self->f120 = value;
+    self->inner_pad_left = value;
     return value;
 }
 
-GT_FUNCTION(0x089D82C0u, func_089D82C0, Word, (Game &game, Ptr<Object_089D82C0> self, u32 stream)) {
+GT_FUNCTION(0x089D82C0u, MInterpolatorSection_load_interpolation_mode, Word, (Game &game, Ptr<Object_089D82C0> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD978);
     self->f8 = value;
     return value;
 }
 
-GT_FUNCTION(0x089DF7D4u, func_089DF7D4, Word, (Game &game, Ptr<Object_089DF7D4> self, u32 stream)) {
+GT_FUNCTION(0x089DF7D4u, mImageShape_load_blend_func, Word, (Game &game, Ptr<Object_089DF7D4> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD978);
-    self->f144 = value;
+    self->blend_func = value;
     return value;
 }
 
-GT_FUNCTION(0x089E44A4u, func_089E44A4, Void, (Game &game, Ptr<Object_089E44A4> self, u32 stream)) {
+GT_FUNCTION(0x089E44A4u, mImageFace_load_blur_x, Void, (Game &game, Ptr<mImageFace> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD9F0);
     self->f1E0 = value;
 }
 
-GT_FUNCTION(0x089F0650u, func_089F0650, Void, (Game &game, Ptr<Object_089F0650> self, u32 stream)) {
+GT_FUNCTION(0x089F0650u, mGraphFace_load_head_ratio, Void, (Game &game, Ptr<Object_089F0650> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD9F0);
-    self->f24C = value;
+    self->head_ratio = value;
 }
 
-GT_FUNCTION(0x089F0704u, func_089F0704, Void, (Game &game, Ptr<Object_089F0704> self, u32 stream)) {
+GT_FUNCTION(0x089F0704u, mGraphFace_load_head_length, Void, (Game &game, Ptr<mGraphFace> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD9F0);
-    self->f248 = value;
+    self->head_length = value;
 }
 
-GT_FUNCTION(0x089F086Cu, func_089F086C, Word, (Game &game, Ptr<Object_089F086C> self, u32 stream)) {
+GT_FUNCTION(0x089F086Cu, mGraphFace_load_graph_type, Word, (Game &game, Ptr<mGraphFace> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD978);
-    self->f22C = value;
+    self->graph_type = value;
     return value;
 }
 
-GT_FUNCTION(0x089F0920u, func_089F0920, Void, (Game &game, Ptr<Object_089F0920> self, u32 stream)) {
+GT_FUNCTION(0x089F0920u, mGraphFace_load_tail_ratio, Void, (Game &game, Ptr<Object_089F0920> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD9F0);
-    self->f254 = value;
+    self->tail_ratio = value;
 }
 
-GT_FUNCTION(0x08A1A28Cu, func_08A1A28C, Word, (Game &game, Ptr<Object_08A1A28C> self, u32 stream)) {
+GT_FUNCTION(0x08A1A28Cu, MMovieSetting_load_expand, Word, (Game &game, Ptr<Object_08A1A28C> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD978);
     self->f20 = value;
     return value;

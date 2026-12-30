@@ -40,12 +40,12 @@ GT_FUNCTION(0x08A53814u, STStructure_define, Void, (Game &game, u32, u32 self, u
     if (name == 0u) gt_core_null_object_check(game);
     call_virtual(game, name, kToSymbol, {symbol, name});
     if (!array) {
-        func_08C1D7A4(game, structure, symbol, address_of(type));
+        define_member_by_symbol(game, structure, symbol, address_of(type));
     } else {
         const u32 count_object = argv->f8;
         if (count_object == 0u) gt_core_null_object_check(game);
         const u32 count = call_virtual(game, count_object, natives::kToInt, {count_object}).v0;
-        func_08A535A4(game, structure, symbol, &type, count, 0u);
+        define_member(game, structure, symbol, &type, count, 0u);
     }
     Symbol_release(game, symbol);
     gt_core_holder_destroy(game, structure_holder);

@@ -25,7 +25,7 @@ float add_to(float total, float term) { return std::isnan(total) ? float_of(bits
 
 // The steering update of `self`, driving `other`: moves the three values of the float holder at self+0x1F8. Kinds 1, 3 and 4 at
 // self+0x1FC follow the controller of `self`; kind 2 leaves the values; any other kind relaxes toward the value at self+0x200.
-GT_FUNCTION(0x0891ABC4u, func_0891ABC4, Void, (Game &game, Ptr<Object_0891A6BC> self, Ptr<Object_08865F04_2> other)) {
+GT_FUNCTION(0x0891ABC4u, Class_08CC5C48_update_steering, Void, (Game &game, Ptr<Object_0891A6BC> self, Ptr<Object_08865F04_2> other)) {
     GT_FRAME(0x70u);
     Ptr<Object_0891A698> holder = self->f1F8;
     float first = func_0891A698(game, holder);
@@ -63,8 +63,8 @@ GT_FUNCTION(0x0891ABC4u, func_0891ABC4, Void, (Game &game, Ptr<Object_0891A6BC> 
         } else if (sub_second != 0u) {
             second -= 1.0f;
         }
-        if (word(game, frame.at(0x14u)) != 0u) first = func_08B66684(game, first);
-        if (word(game, frame.at(0x10u)) != 0u) second = func_08B66684(game, second);
+        if (word(game, frame.at(0x14u)) != 0u) first = truncate_float_2(game, first);
+        if (word(game, frame.at(0x10u)) != 0u) second = truncate_float_2(game, second);
         if (flip != 0u) {
             holder->f29 = marker ^ 1u;
             holder = self->f1F8;
@@ -72,15 +72,15 @@ GT_FUNCTION(0x0891ABC4u, func_0891ABC4, Void, (Game &game, Ptr<Object_0891A6BC> 
         third = add_to(third, psp_mul(scale2, float_of(0x3C8EFA35u)));  // degrees to radians
         self->f200 = first;
     } else if (kind != 2u) {
-        const float converted = func_088D2BC8(game, pointer_cast<Object_088C9544_1>(other->f5E8.f28.fC), self->f200);
+        const float converted = wrap_by_selected_period(game, pointer_cast<Object_088C9544_1>(other->f5E8.f28.fC), self->f200);
         self->f200 = converted;
-        const float range = func_088DA460(game, other);
+        const float range = get_course_length(game, other);
         const float distance = std::fabs(converted - first);
         if (psp_mul(range, 0.5f) < distance) {
             const float stored = self->f200;
-            const bool low = stored < psp_mul(func_088DA460(game, other), 0.5f);
+            const bool low = stored < psp_mul(get_course_length(game, other), 0.5f);
             // The range is asked for a third time and that answer is the one applied.
-            const float turn = func_088DA460(game, other);
+            const float turn = get_course_length(game, other);
             if (low) {
                 first = std::isnan(first) ? add_to(first, turn) : first - turn;
             } else {
@@ -92,7 +92,7 @@ GT_FUNCTION(0x0891ABC4u, func_0891ABC4, Void, (Game &game, Ptr<Object_0891A6BC> 
         first = add_to(pull, first);
         holder = self->f1F8;
     }
-    func_0891A6A0(game, holder, first, second);
+    set_pair_keeping_previous(game, holder, first, second);
     func_0891A87C(game, self->f1F8, third);
     const u32 final_kind = self->f1FC;
     if (final_kind == 3u) {
@@ -103,12 +103,12 @@ GT_FUNCTION(0x0891ABC4u, func_0891ABC4, Void, (Game &game, Ptr<Object_0891A6BC> 
         func_0891A884(game, self->f1F8, 0.0f, 0.0f, 0.0f);
     }
     self->f1F8->f8 = other;
-    func_0892632C(game, pointer_cast<Object_0892632C>(self->f1F8), self + 0x10u);
+    apply_argument_along_chain(game, pointer_cast<Object_0892632C>(self->f1F8), self + 0x10u);
     put_float(game, frame.at(0xCu), 1.0f);
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     put(game, frame.at(8u), 0u);
-    func_08B4A774(game, self + 0x1E4u, self + 0x10u, frame.at(0u));
+    transform_vector4_by_matrix(game, self + 0x1E4u, self + 0x10u, frame.at(0u));
 }
 
 } // namespace gt::game

@@ -37,7 +37,7 @@ void with_call_target(Game &game, u32 source, s32 count, u32 holder, Apply apply
 
 // Gives `value` to the record of entry `index` (unless the entry's byte +0x18 is set). When the record's word +0x28 changes,
 // rebuilds the entry's outputs in a local workspace and tells the owner the new value.
-GT_FUNCTION(0x08860740u, func_08860740, Void, (Game &game, Ptr<Object_0885DD70> self, u32 index, u32 value)) {
+GT_FUNCTION(0x08860740u, set_entry_value_and_rebuild, Void, (Game &game, Ptr<Object_0885DD70> self, u32 index, u32 value)) {
     GT_FRAME(0xC0u);
     const Ptr<Object_08860740_entry> entry = address_of(self->f4120[index]);
     if (entry->f18 != 0u) return;
@@ -50,25 +50,25 @@ GT_FUNCTION(0x08860740u, func_08860740, Void, (Game &game, Ptr<Object_0885DD70> 
     const u32 outcome = frame.at(0x8u);
     const u32 first = frame.at(0x40u);
     const u32 end = frame.at(0xA0u);
-    func_088A79AC(game, &workspace, 0u);
-    for (Ptr<Object_08866510_4> part = first; part != end; ++part) func_08897B8C(game, part);
-    func_08866510(game, entry->f44, entry->f48, outcome, pointer_cast<Object_08866510_3>(&workspace), first);
+    create_car_parameter(game, &workspace, 0u);
+    for (Ptr<Object_08866510_4> part = first; part != end; ++part) Class_08CC1FF0_construct(game, part);
+    load_parameters_from_record_2(game, entry->f44, entry->f48, outcome, pointer_cast<Object_08866510_3>(&workspace), first);
     const u32 size = entry->f48;
     const s32 count = s8_at(game, frame.at(0x12u));
     const Ptr<Object_08866510> out = entry->f44;
     put8(game, frame.at(0x13u), after);
-    func_088661B8(game, address_of(out->f0), size, outcome, pointer_cast<Object_088661B8_3>(&workspace), count, first);
-    func_08860664(game, self, index, after);
+    build_driver_parameters_from_record(game, address_of(out->f0), size, outcome, pointer_cast<Object_088661B8_3>(&workspace), count, first);
+    set_record_link(game, self, index, after);
     func_0885DFE4(game, self, index);
     for (Ptr<Object_08866510_4> part = end - 0x30u;; --part) {
         func_088978B4(game, part);
         if (part == first) break;
     }
-    func_088A7548(game, &workspace);
+    release_info_and_object(game, &workspace);
 }
 
 // For count > 0: func_08A3A330(target, the float of the held object (virtual +0x54)).
-GT_FUNCTION(0x08A3B428u, func_08A3B428, Void, (Game &game, u32, u32 source, u32 count, u32 holder)) {
+GT_FUNCTION(0x08A3B428u, apply_held_float_to_target, Void, (Game &game, u32, u32 source, u32 count, u32 holder)) {
     with_call_target(game, source, static_cast<s32>(count), holder, [&](u32 target, u32 object) {
         const float value = call_virtual(game, object, 0x54u, {object}).f0;
         func_08A3A330(game, target, value);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A3B428u, func_08A3B428, Void, (Game &game, u32, u32 source, u32 
 }
 
 // For count > 0: func_08A3A338(target, the byte of the held object (virtual +0x30)).
-GT_FUNCTION(0x08A3B540u, func_08A3B540, Void, (Game &game, u32, u32 source, u32 count, u32 holder)) {
+GT_FUNCTION(0x08A3B540u, apply_held_byte_to_target, Void, (Game &game, u32, u32 source, u32 count, u32 holder)) {
     with_call_target(game, source, static_cast<s32>(count), holder, [&](u32 target, u32 object) {
         const u32 value = call_virtual(game, object, 0x30u, {object}).v0 & 0xFFu;
         func_08A3A338(game, target, value);

@@ -47,26 +47,26 @@ void keyword_property(Game &game, u32 self, u32 parser, Apply apply) {
     if (order != 0u) return;
     const u32 text = frame.at(20u);
     put(game, text, &g_08D74FDC);
-    func_08987A74(game, parser, text);
-    if (func_08987A74(game, parser, text) == 257u) apply(word(game, self + 12u), text);
-    func_0898682C(game, parser, 1);
+    read_and_store_token(game, parser, text);
+    if (read_and_store_token(game, parser, text) == 257u) apply(word(game, self + 12u), text);
+    skip_brace_block(game, parser, 1);
     release_text(game, word(game, text));
 }
 
 } // namespace
 
 // Property setter (self, parser): for the keyword, a number becomes the target's word through func_08985DA4.
-GT_FUNCTION(0x089883F0u, func_089883F0, Void, (Game &game, Ptr<Object_089883F0> self, Ptr<Object_08970758_1> parser)) {
+GT_FUNCTION(0x089883F0u, Class_08CCD978_set_keyword_word_property, Void, (Game &game, Ptr<Object_089883F0> self, Ptr<Object_08970758_1> parser)) {
     keyword_property(game, self, parser, [&](u32 target, u32 text) { put(game, target, func_08985DA4(game, word(game, text))); });
 }
 
 // Property setter (self, parser): for the keyword, a number becomes the target's word through func_08985DB0.
-GT_FUNCTION(0x0898857Cu, func_0898857C, Void, (Game &game, u32 self, Ptr<Object_08970758_1> parser)) {
+GT_FUNCTION(0x0898857Cu, Class_08CCFDC0_parse_word_property, Void, (Game &game, u32 self, Ptr<Object_08970758_1> parser)) {
     keyword_property(game, self, parser, [&](u32 target, u32 text) { put(game, target, func_08985DB0(game, word(game, text))); });
 }
 
 // Property setter (self, parser): for the keyword, a number sets the target's flag byte (func_08B77BFC != 0).
-GT_FUNCTION(0x08988A28u, func_08988A28, Void, (Game &game, Ptr<Object_08988A28> self, Ptr<Object_08970758_1> parser)) {
+GT_FUNCTION(0x08988A28u, Class_08CCD9C0_parse_flag_property, Void, (Game &game, Ptr<Object_08988A28> self, Ptr<Object_08970758_1> parser)) {
     keyword_property(game, self, parser, [&](u32 target, u32 text) {
         put8(game, target, func_08B77BFC(game, word(game, text)) != 0u ? 1u : 0u);
     });

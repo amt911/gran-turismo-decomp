@@ -28,9 +28,9 @@ u32 for_each_node(Game &game, u32 head, u32 high, u32 slot) {
 
 } // namespace
 
-// func_088F90CC(self): for each of 4 slots whose bit in the mask word at self + 0x2C is clear, the two objects at
+// call_next_method_on_all_objects(self): for each of 4 slots whose bit in the mask word at self + 0x2C is clear, the two objects at
 // self + 8 x slot + 4 and + 8 (when set) get their virtual slot 0x40.
-GT_FUNCTION(0x088F90CCu, func_088F90CC, Word, (Game &game, Ptr<Object_088F90CC> self)) {
+GT_FUNCTION(0x088F90CCu, call_next_method_on_all_objects, Word, (Game &game, Ptr<Object_088F90CC> self)) {
     GT_FRAME(0x20u);
     Ptr<u32> result = 0u;
     for (u32 slot = 0u; slot < 4u; ++slot) {
@@ -57,12 +57,12 @@ GT_FUNCTION(0x08ABB1B8u, func_08ABB1B8, Word, (Game &game)) {
 }
 
 // Walks the global node list at 0x08D7734C and calls virtual slot 0x8 on each node's object at +4.
-GT_FUNCTION(0x08B0D178u, func_08B0D178, Word, (Game &game)) {
+GT_FUNCTION(0x08B0D178u, call_method_on_all_items, Word, (Game &game)) {
     return for_each_node(game, &g_08D7734C, 0x08D70000u, 0x8u);
 }
 
 // Walks the global node list at 0x08D7734C and calls virtual slot 0xC on each node's object at +4.
-GT_FUNCTION(0x08B0D1C4u, func_08B0D1C4, Word, (Game &game)) {
+GT_FUNCTION(0x08B0D1C4u, end_all_items, Word, (Game &game)) {
     return for_each_node(game, &g_08D7734C, 0x08D70000u, 0xCu);
 }
 

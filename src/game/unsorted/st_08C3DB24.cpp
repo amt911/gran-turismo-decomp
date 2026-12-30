@@ -24,7 +24,7 @@ namespace gt::game {
 using namespace structured;
 
 // Releases a GUI object (a1): destroys it through 0x08AD6950 when it is non-null, then tail-calls the shared release 0x08B64654.
-GT_FUNCTION(0x08C3DB24u, func_08C3DB24, Void, (Game &game, Ptr<u32>, Ptr<Object_08AD6950> object)) {
+GT_FUNCTION(0x08C3DB24u, Class_08CD6CF0_destroy_and_delete_object, Void, (Game &game, Ptr<u32>, Ptr<Object_08AD6950> object)) {
     if (object == 0u) return;
     {
         GT_FRAME(0x10u);
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08C3DB24u, func_08C3DB24, Void, (Game &game, Ptr<u32>, Ptr<Object_
 }
 
 // Fills count 8-byte pairs at destination with the pair pointed to by source; returns destination.
-GT_FUNCTION(0x08C3E19Cu, func_08C3E19C, Void, (Game &game, Ptr<Object_08C3E19C> destination, u32 count, Ptr<Object_08C3E19C_2> source)) {
+GT_FUNCTION(0x08C3E19Cu, fill_pairs, Void, (Game &game, Ptr<Object_08C3E19C> destination, u32 count, Ptr<Object_08C3E19C_2> source)) {
     const u32 low = source->f0;
     const u32 high = source->f4;
     if (count == 0u) return;
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08C3E19Cu, func_08C3E19C, Void, (Game &game, Ptr<Object_08C3E19C> 
 }
 
 // Prepares a copy (0x08C402FC), then builds each of the count 32-byte elements of the array at source+0 in place with 0x08AF7684.
-GT_FUNCTION(0x08C40554u, func_08C40554, Void, (Game &game, Ptr<Object_08AF7460_1> self, Ptr<Object_08C402FC_1> source, u32 count)) {
+GT_FUNCTION(0x08C40554u, rebase_marked_record_array, Void, (Game &game, Ptr<Object_08AF7460_1> self, Ptr<Object_08C402FC_1> source, u32 count)) {
     GT_FRAME(0x20u);
     func_08C402FC(game, self, source);
     Ptr<Object_08AF7684> array = source->f0;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08C40554u, func_08C40554, Void, (Game &game, Ptr<Object_08AF7460_1
         return;
     }
     for (u32 index = 0u;;) {
-        func_08AF7684(game, array + index * 32u, self);
+        rebase_and_mark_nonempty(game, array + index * 32u, self);
         ++index;
         if (count == index) break;
         array = source->f0;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08C40554u, func_08C40554, Void, (Game &game, Ptr<Object_08AF7460_1
 }
 
 // out[i] = 1.0f when a[i] < b[i] else 0.0f for the three float components (NaN compares false); leaves f0 = b[2] and v0 = out + 8.
-GT_FUNCTION(0x08C465ECu, func_08C465EC, Void, (Game &game, Ptr<Vector3> out, Ptr<Vector3> a, Ptr<Vector3> b)) {
+GT_FUNCTION(0x08C465ECu, compare_less_componentwise, Void, (Game &game, Ptr<Vector3> out, Ptr<Vector3> a, Ptr<Vector3> b)) {
     out->x = a->x < b->x ? 1.0f : 0.0f;
     out->y = a->y < b->y ? 1.0f : 0.0f;
     const float third = b->z;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08C465ECu, func_08C465EC, Void, (Game &game, Ptr<Vector3> out, Ptr
 }
 
 // Copies 16-bit elements from [first, end) to destination (skipping stores when destination is null); returns destination advanced by the count.
-GT_FUNCTION(0x08C46FA4u, func_08C46FA4, Word, (Game &game, Ptr<u16> first, u32 end, Ptr<u16> destination)) {
+GT_FUNCTION(0x08C46FA4u, copy_halfwords_2, Word, (Game &game, Ptr<u16> first, u32 end, Ptr<u16> destination)) {
     Ptr<u16> source = first;
     while (source != end) {
         if (destination != 0u) *destination = *source;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08C46FA4u, func_08C46FA4, Word, (Game &game, Ptr<u16> first, u32 e
 }
 
 // Fills [first, end) with the sign-extended halfword at source; v0 is first (or untouched when the range is empty).
-GT_FUNCTION(0x08C4AF08u, func_08C4AF08, Void, (Game &game, Ptr<u16> first, u32 end, Ptr<s16> source)) {
+GT_FUNCTION(0x08C4AF08u, fill_halfword_range_3, Void, (Game &game, Ptr<u16> first, u32 end, Ptr<s16> source)) {
     const s32 value = *source;
     if (end == first) return;
     Ptr<u16> cursor = first;
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08C4AF08u, func_08C4AF08, Void, (Game &game, Ptr<u16> first, u32 e
 }
 
 // Copies 16-bit elements from [first, end) to destination (skipping stores when destination is null); returns destination advanced by the count.
-GT_FUNCTION(0x08C4AF2Cu, func_08C4AF2C, Void, (Game &game, Ptr<u16> first, u32 end, Ptr<u16> destination)) {
+GT_FUNCTION(0x08C4AF2Cu, copy_halfword_range_3, Void, (Game &game, Ptr<u16> first, u32 end, Ptr<u16> destination)) {
     Ptr<u16> source = first;
     while (source != end) {
         if (destination != 0u) *destination = *source;
@@ -106,24 +106,24 @@ GT_FUNCTION(0x08C4AF2Cu, func_08C4AF2C, Void, (Game &game, Ptr<u16> first, u32 e
 }
 
 // Initialises a GUI object (`self`): calls 0x08B2B6A4, stores vtable 0x08CD7EB0 at its head, then tail-calls 0x08C4C964.
-GT_FUNCTION(0x08C4C9DCu, func_08C4C9DC, Void, (Game &game, Ptr<Object_08C4C920> self, u32 second_argument, u32 third_argument, u32 fourth_argument)) {
+GT_FUNCTION(0x08C4C9DCu, Class_08CD7EB0_construct, Void, (Game &game, Ptr<Object_08C4C920> self, u32 second_argument, u32 third_argument, u32 fourth_argument)) {
     {
         GT_FRAME(0x10u);
-        func_08B2B6A4(game, pointer_cast<Object_08AD68C8>(self), second_argument, third_argument, fourth_argument);
+        Class_08CDA6F0_construct_3(game, pointer_cast<Object_08AD68C8>(self), second_argument, third_argument, fourth_argument);
         self->f0 = methods_08CD7EB0;
     }
-    func_08C4C964(game, self);
+    Class_08CD7EB0_build_free_list(game, self);
 }
 
 // Decrements the counter at object+8; when it wraps to -1 tail-calls 0x08B64654(object).
-GT_FUNCTION(0x08C4CB9Cu, func_08C4CB9C, Void, (Game &game, u32, Ptr<Object_08C4CB9C_1> object)) {
+GT_FUNCTION(0x08C4CB9Cu, Class_08CD9298_release_reference, Void, (Game &game, u32, Ptr<Object_08C4CB9C_1> object)) {
     const u32 count = object->f8 - 1u;
     object->f8 = count;
     if (count == 0xFFFFFFFFu) operator_delete(game, object);
 }
 
 // Stores a value byte (value_word) into the typed value a0 according to its type tag; returns 1 when stored, 0 when no tag matched.
-GT_FUNCTION(0x08C4D2E4u, func_08C4D2E4, Word, (Game &game, Ptr<Object_08B19E30> self, u32 value_word)) {
+GT_FUNCTION(0x08C4D2E4u, set_value_from_byte, Word, (Game &game, Ptr<Object_08B19E30> self, u32 value_word)) {
     GT_FRAME(0x20u);
     const u32 value = value_word & 0xFFu;
     const s32 signed_value = static_cast<s8>(value);
@@ -138,11 +138,11 @@ GT_FUNCTION(0x08C4D2E4u, func_08C4D2E4, Word, (Game &game, Ptr<Object_08B19E30> 
     if (self->f0 == func_08C4D18C(game)) {
         const Ptr<Object_08C4D2E4_data> data = self->f4;
         if (data != 0u) {
-            const u64 both = func_08B71CE0(game, static_cast<u32>(signed_value));
+            const u64 both = convert_int_to_double(game, static_cast<u32>(signed_value));
             u32 low = static_cast<u32>(both);
             u32 high = static_cast<u32>(both >> 32);
             if (signed_value < 0) {
-                const u64 both_2 = func_08B71328(game, low, high, 0u, 0x40700000u);
+                const u64 both_2 = double_add(game, low, high, 0u, 0x40700000u);
                 low = static_cast<u32>(both_2);
                 high = static_cast<u32>(both_2 >> 32);
             }

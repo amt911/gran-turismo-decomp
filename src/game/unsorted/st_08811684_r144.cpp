@@ -43,7 +43,7 @@ GT_FUNCTION(0x08817A68u, mCalendar_enlist_class, Word, (Game &game, u32 selector
 
 // For every row (0x22 bytes, pointer at table + 0x30, row count at table + 0) and each of its 32 entries with a flag nibble set, counts
 // those that 0x0881A8C0 does not know yet and, when `limit` is zero, records them with 0x0881B758. Returns the count.
-GT_FUNCTION(0x0881B820u, func_0881B820, Word, (Game &game, Ptr<Object_0881A880> self, Ptr<Object_0881A880> table, u32 limit_word)) {
+GT_FUNCTION(0x0881B820u, add_unowned_car_colors, Word, (Game &game, Ptr<Object_0881A880> self, Ptr<Object_0881A880> table, u32 limit_word)) {
     const u32 limit = limit_word & 0xFFu;
     GT_FRAME(0x40u);
     const s32 rows = table->f0;
@@ -59,12 +59,12 @@ GT_FUNCTION(0x0881B820u, func_0881B820, Word, (Game &game, Ptr<Object_0881A880> 
                 if ((record->f2[entry] & 0xFu) == 0u) continue;
                 const u32 key = record->f0;
                 // A nonzero answer ends the row.
-                if (func_0892C810(game, text_08C98F20, record, key, 0u) != 0u) break;
+                if (is_record_flag_set(game, text_08C98F20, record, key, 0u) != 0u) break;
                 // a1 is left as the previous call left it.
-                const s32 known = signed_of(func_0881A8C0(game, self, record, key, 0u, entry));
+                const s32 known = signed_of(get_color_owned_count(game, self, record, key, 0u, entry));
                 if (known > 0) continue;
                 put(game, frame.at(4u), word(game, frame.at(4u)) + 1u);
-                if (word(game, frame.at(8u)) == 0u) func_0881B758(game, self, table, key, 0u, entry);
+                if (word(game, frame.at(8u)) == 0u) add_owned_car(game, self, table, key, 0u, entry);
             }
             ++row;
             offset += 0x22u;

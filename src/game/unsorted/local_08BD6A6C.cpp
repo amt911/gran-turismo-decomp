@@ -47,7 +47,7 @@ static u32 step_object_146(Game &game, u32 object, u32 request) {
     if (keep == 0u) {
         const u32 child = word(game, object + 8u);
         call_virtual(game, child, 0xCu, {child, 0u});
-        result = func_08AC05F4(game, object);
+        result = clear_child_four_words(game, object);
         put(game, object + 8u, 0u);
     }
     if (block == 0u) return result;
@@ -64,12 +64,12 @@ static u32 step_object_146(Game &game, u32 object, u32 request) {
 } // namespace
 
 // One step of the object for the request (see step_object_146).
-GT_FUNCTION(0x08BD6A6Cu, func_08BD6A6C, Word, (Game &game, Ptr<Object_088AFBA4> object, Ptr<Object_08BD6A6C_1> request)) {
+GT_FUNCTION(0x08BD6A6Cu, step_for_request, Word, (Game &game, Ptr<Object_088AFBA4> object, Ptr<Object_08BD6A6C_1> request)) {
     return step_object_146(game, object, request);
 }
 
 // One step of the object for the request (see step_object_146).
-GT_FUNCTION(0x08BD7070u, func_08BD7070, Word, (Game &game, Ptr<Object_088AFBA4> object, Ptr<Object_08BD6A6C_1> request)) {
+GT_FUNCTION(0x08BD7070u, step_for_request_2, Word, (Game &game, Ptr<Object_088AFBA4> object, Ptr<Object_08BD6A6C_1> request)) {
     return step_object_146(game, object, request);
 }
 

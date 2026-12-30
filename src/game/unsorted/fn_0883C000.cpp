@@ -22,7 +22,7 @@ GT_FUNCTION(0x0883D8C8u, MSpecDB_getCarYear, Void, (Game &game, u32 destination,
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {
-        const u64 pair = func_0883B848(game, key);
+        const u64 pair = get_code_from_value(game, key);
         const u32 value = SpecDB_get_car_year(game, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
         adhoc_new_integer_object(game, address_of(local_0), value);
         if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x0883F8E8u, MSpecDB_getCourseMaxEntry, Void, (Game &game, u32 desti
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {
-        const u64 pair = func_0883B950(game, key);
+        const u64 pair = get_int64_value(game, key);
         const u32 value = SpecDB_get_course_max_entry(game, static_cast<u32>(pair), static_cast<u32>(pair >> 32));
         adhoc_new_integer_object(game, address_of(local_0), value);
         if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x0883F9A8u, MSpecDB_getCarLabelList, Word, (Game &game, u32 object)
                 StringObject_make(game, &cell8, &cell4);
                 const Ptr<Object_08B859C4_1> cur = slot->f4;
                 if (cur == slot->f8) {
-                    func_08B8A03C(game, slot, entry->f14.f4, &cell8);
+                    insert_into_holder_vector(game, slot, entry->f14.f4, &cell8);
                 } else {
                     Ptr<Object_08B859C4_1> next = cur;
                     if (cur != 0u) {

@@ -13,7 +13,7 @@ using namespace structured;
 
 namespace {
 
-// Shared body of func_0885B97C and func_0885BA8C: same asm, addresses shifted only. Four optional
+// Shared body of release_chain_and_array_2 and release_chain_and_array_3: same asm, addresses shifted only. Four optional
 // release steps on the object's fields 0x7C, 0x80, 0x84, 0x88, then an array destroy (392-byte elements, count
 // before the array), then a tail call.
 u32 release_chain_and_array(Game &game, u32 self) {
@@ -22,7 +22,7 @@ u32 release_chain_and_array(Game &game, u32 self) {
     u32 a0 = word(game, self);
     u32 s0 = word(game, a0 + 0x7Cu);
     if (s0 != 0u) {
-        func_088D5CF0(game, s0);
+        release_owned_object(game, s0);
         operator_delete(game, s0);
         a0 = word(game, self);
     }
@@ -40,7 +40,7 @@ u32 release_chain_and_array(Game &game, u32 self) {
     }
     s0 = word(game, a0 + 0x88u);
     if (s0 != 0u) {
-        func_088D435C(game, s0);
+        destroy_element_array(game, s0);
         operator_delete(game, s0);
         a0 = word(game, self);
     }
@@ -65,11 +65,11 @@ u32 release_chain_and_array(Game &game, u32 self) {
 
 } // namespace
 
-GT_FUNCTION(0x0885B97Cu, func_0885B97C, Word, (Game &game, Ptr<Object_0885B97C> self)) {
+GT_FUNCTION(0x0885B97Cu, release_chain_and_array_2, Word, (Game &game, Ptr<Object_0885B97C> self)) {
     return release_chain_and_array(game, self);
 }
 
-GT_FUNCTION(0x0885BA8Cu, func_0885BA8C, Word, (Game &game, Ptr<Object_0885B97C> self)) {
+GT_FUNCTION(0x0885BA8Cu, release_chain_and_array_3, Word, (Game &game, Ptr<Object_0885B97C> self)) {
     return release_chain_and_array(game, self);
 }
 

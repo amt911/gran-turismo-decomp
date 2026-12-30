@@ -19,7 +19,7 @@ using namespace structured;
 // Looks up in the list at self + 0x2C (self is argument 0): with *source (argument 2) zero through 0x08C1C5E0, otherwise
 // builds a string and a holder from source and looks the string up through 0x08C1C1A8, then releases the holder and the
 // string; returns what the last call leaves in v0 (the shared empty string address 0x08D74FD0 is in v0 on the early exits).
-GT_FUNCTION(0x08A430A8u, func_08A430A8, Void, (Game &game, Ptr<Object_08A430A8> self, Ptr<u32> key, Ptr<u32> source)) {
+GT_FUNCTION(0x08A430A8u, set_or_erase_entry, Void, (Game &game, Ptr<Object_08A430A8> self, Ptr<u32> key, Ptr<u32> source)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u8, local_8, 8u);

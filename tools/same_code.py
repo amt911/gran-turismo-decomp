@@ -141,16 +141,28 @@ def _demangled(text: str, addresses: Mapping[str, int]) -> str:
             signature = typed
         return signature
 
+    def numbered(m: re.Match[str]) -> str:
+        """A name, or one of the parts that the macro makes of it: NAME_body. The whole name first: `draw_entry` is a name too."""
+        if m[0] in addresses:
+            return _numbered(addresses[m[0]])
+        name, _, part = m[0].rpartition("_")
+        return f"{_numbered(addresses[name])}_{part}" if part in ("body", "direct", "entry") and name in addresses else m[0]
+
+    def by_address(text: str, before: str = "") -> str:
+        """`before`: what comes after the name of a function there."""
+        return re.sub(rf"\b\w+\b(?={before})", numbered, text)
+
     def readable(name: str, whole: str) -> str:
-        parameters, name = untyped(whole.replace(name, "", 1)), untyped(name)  # a lambda or a table inside a function has the parameters of that one in its name
+        # A lambda or a table inside a function has the parameters of that one in its name, and a type of a function is among the parameters.
+        parameters, name = by_address(untyped(whole.replace(name, "", 1)), r"\("), by_address(untyped(name), "<")  # "<": say<int>
         inside = name.replace("(anonymous namespace)", "anon").replace("::", ".")  # `gt.tick` ends in the name `tick`, `gt.engine_tick` does not
         within, dot, last = inside.rpartition(".")
-        if (m := re.fullmatch(r"(\w+?)(_body|_direct|_entry)?", last)) and m[1] in addresses:
-            inside = f"{within}{dot}{_numbered(addresses[m[1]])}{m[2] or ''}"
+        if (known := by_address(last)) != last:
+            inside = within + dot + known
         elif dot:  # a lambda or a table: the function it is in is before
-            inside = re.sub(r"\b(\w+?)(_body|_direct|_entry)?(?=\()", lambda m: _numbered(addresses[m[1]]) + (m[2] or "") if m[1] in addresses else m[0], within) + dot + last
+            inside = by_address(within, r"\(") + dot + last
         head, less, given = inside.partition("<")  # with_words<Holder_copy>
-        inside = head + less + re.sub(r"\b(\w+?)(_body)?\b", lambda m: _numbered(addresses[m[1]]) + (m[2] or "") if m[1] in addresses else m[0], given)
+        inside = head + less + by_address(given)
         return re.sub(r"[^\w.]+", "_", inside).strip("_") + "__of__" + re.sub(r"\W+", "_", parameters.replace("(anonymous namespace)", "anon")).strip("_")
 
     table = {m: readable(p, f) for m, p, f in zip(names, plain, full, strict=True)}

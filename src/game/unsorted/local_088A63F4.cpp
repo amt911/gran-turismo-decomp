@@ -32,7 +32,7 @@ GT_FUNCTION(0x08A879A8u, hFloat_copy_from, Void, (Game &game, Ptr<hFloat> self, 
 }
 
 // Fills a local through virtual +8, takes a float from virtual +0x20 and passes both to 0x08AF4918.
-GT_FUNCTION(0x08AF4C6Cu, func_08AF4C6C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08AF4C6Cu, pass_record_and_value, Void, (Game &game, u32 self)) {
     GT_FRAME(0x50u);
     call_virtual(game, self, 8u, {frame.at(0u), self});
     const float value = call_virtual(game, self, 0x20u, {self}).f0;
@@ -40,14 +40,14 @@ GT_FUNCTION(0x08AF4C6Cu, func_08AF4C6C, Void, (Game &game, u32 self)) {
 }
 
 // The 64-bit value days * 86400 + seconds - 43200, both arguments signed.
-GT_FUNCTION(0x08B1B620u, func_08B1B620, DoubleWord, (Game &game, u32 days, u32 seconds)) {
+GT_FUNCTION(0x08B1B620u, convert_day_time_to_seconds, DoubleWord, (Game &game, u32 days, u32 seconds)) {
     const s64 product = static_cast<s64>(static_cast<s32>(days)) * 0x15180;
     return static_cast<u64>(product + static_cast<s32>(seconds) - 0xA8C0);
 }
 
 // A float polynomial of eight arguments and a ninth passed on the stack. When two NaNs meet, the first operand's bits stay,
 // as in the original: the explicit test keeps that whatever order the compiler gives the operands.
-GT_FUNCTION(0x08B513B0u, func_08B513B0, Float, (Game &game, float a, float b, float c, float d, float e, float f, float g, float h)) {
+GT_FUNCTION(0x08B513B0u, compute_3x3_determinant, Float, (Game &game, float a, float b, float c, float d, float e, float f, float g, float h)) {
     Frame frame(game, 0u);
     const float stacked = float_at(game, frame.at(0u));
     const auto times = [](float left, float right) { return std::isnan(left) ? left + left : psp_mul(left, right); };

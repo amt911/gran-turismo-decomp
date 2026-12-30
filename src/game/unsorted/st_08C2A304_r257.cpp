@@ -25,7 +25,7 @@ using namespace structured;
 // Calls a pointer-to-member function (odd word = vtable slot) on a0->+0x14 receiver through the scratch block 0x08A87380
 // fills at sp+4, then a second pointer-to-member on its result, stores the result through 0x08B8C564 and resets out.
 // Arguments: a0 = object, a1 = output shared pointer, a2 = pointer to the receiver, t0 = argument for 0x08A87380.
-GT_FUNCTION(0x08C2A304u, func_08C2A304, Word, (Game &game, Ptr<Object_08C2A2F0> self, u32 out, Ptr<Object_08C2A304_2> receiver_ptr, u32, u32 extra)) {
+GT_FUNCTION(0x08C2A304u, Class_08CD4300_call_bool_chain_with_function_object, Word, (Game &game, Ptr<Object_08C2A2F0> self, u32 out, Ptr<Object_08C2A304_2> receiver_ptr, u32, u32 extra)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, scratch, 4u);
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08C2A304u, func_08C2A304, Word, (Game &game, Ptr<Object_08C2A2F0> 
         target2 = self->f1C;
     }
     const u32 result2 = call_pointer(game, target2, {this2, address_of(scratch)}).v0;
-    func_08B8C564(game, address_of(local_0), result2);
+    assign_bool_value(game, address_of(local_0), result2);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     gt_core_holder_destroy(game, &local_0);
     return gt_core_holder_destroy(game, &scratch);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08C2A304u, func_08C2A304, Word, (Game &game, Ptr<Object_08C2A2F0> 
 
 // Searches the tree at root+4 (nodes at +8 / +0xC, key word at +0x10) for the key held by the holder at key_holder: walks left
 // while key < node key, right otherwise, and returns the node (or the slot where it would go).
-GT_FUNCTION(0x08C2B09Cu, func_08C2B09C, Word, (Game &game, Ptr<Object_08C2B064> root, Ptr<u32> key_holder)) {
+GT_FUNCTION(0x08C2B09Cu, find_upper_bound_3, Word, (Game &game, Ptr<Object_08C2B064> root, Ptr<u32> key_holder)) {
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(root->f4.f4.f0);
     Ptr<Object_08B5F174> slot = address_of(root->f4);
     if (node != 0u) {
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C2B09Cu, func_08C2B09C, Word, (Game &game, Ptr<Object_08C2B064> 
 
 // Vector insert: puts a copy of the 0xC-byte element at `value` {word, holder at +4, byte at +8} before `position` in the
 // vector {begin, end, capacity end}, growing the buffer when it is full.
-GT_FUNCTION(0x08C356C8u, func_08C356C8, Void, (Game &game, Ptr<Object_08C356C8> vector, Ptr<Object_08C356C8_1> position, Ptr<Object_08C356C8_2> value)) {
+GT_FUNCTION(0x08C356C8u, insert_record_at, Void, (Game &game, Ptr<Object_08C356C8> vector, Ptr<Object_08C356C8_1> position, Ptr<Object_08C356C8_2> value)) {
     GT_FRAME(0x40u);
     Ptr<Object_08C35198_1> end = vector->f4;
     if (end == vector->f8) {
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08C356C8u, func_08C356C8, Void, (Game &game, Ptr<Object_08C356C8> 
         }
         const u32 new_end =
             func_08C3564C(game, pointer_cast<Object_08C35198>(position), vector->f4, placed + 0xCu);
-        func_08C35198(game, vector->f0, vector->f4, frame.at(0u));
+        destroy_element_holders_2(game, vector->f0, vector->f4, frame.at(0u));
         const Ptr<Object_08C35198> old_begin = vector->f0;
         if (old_begin != 0u) free_memory(game, old_begin);
         vector->f8 = buffer + bytes;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08C356C8u, func_08C356C8, Void, (Game &game, Ptr<Object_08C356C8> 
 
 // Copies count 4-byte elements (two halfwords each) from source to destination; skips stores when destination is null.
 // v0 is the first halfword of the last element copied (untouched when nothing is copied).
-GT_FUNCTION(0x08C4ADF0u, func_08C4ADF0, Void, (Game &game, Ptr<Object_08C4ADF0> destination, u32 count, Ptr<Object_08C4ADF0_2> source)) {
+GT_FUNCTION(0x08C4ADF0u, fill_halfword_pairs, Void, (Game &game, Ptr<Object_08C4ADF0> destination, u32 count, Ptr<Object_08C4ADF0_2> source)) {
     for (u32 index = 0u; index != count; ++index) {
         if (destination != 0u) {
             const u32 low = source->f0;

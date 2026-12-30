@@ -107,11 +107,11 @@ GT_FUNCTION(0x0884125Cu, MSpecDB_getTunerCarCodeList, Void, (Game &game, u32 res
             const u32 status = func_0893119C(game, index, text, 0x40u);
             ++index;
             if (static_cast<s32>(status) >= 0) {
-                const u64 both = func_08930170(game, text);
+                const u64 both = find_value_with_fallback(game, text);
                 const u32 low = static_cast<u32>(both);
                 const u32 high = static_cast<u32>(both >> 32);
                 adhoc_new_long_object(game, &temporary, text, low, high);
-                const Ptr<u8> match = func_0883B7F8(game, 1u, address_of(temporary));
+                const Ptr<u8> match = get_tuner_for_slot(game, 1u, address_of(temporary));
                 const u32 lookup = gt_libc_strcmp(game, name, match);
                 const Ptr<Object_0884125C_current> current = list;
                 if (lookup == 0u) {
@@ -133,7 +133,7 @@ GT_FUNCTION(0x0884125Cu, MSpecDB_getTunerCarCodeList, Void, (Game &game, u32 res
     const u32 first = holder->f14.f0;
     const s32 size = static_cast<s32>(member->f4 - first) >> 2;
     if (found < static_cast<u32>(size)) {
-        func_08B85798(game, pointer_cast<Object_089E8408_current>(member), first + (found << 2), holder->f14.f4);
+        erase_holder_range(game, pointer_cast<Object_089E8408_current>(member), first + (found << 2), holder->f14.f4);
     } else {
         const Ptr<u32> limit = holder->f14.f4;
         func_08B85F30(game, pointer_cast<Object_089E8408_current>(member), limit, found - static_cast<u32>(size), &empty);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08841738u, mReplayInfo_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x08841744u, mReplayInfo_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CE2C38 = result;
     return result;
 }
@@ -549,7 +549,7 @@ GT_FUNCTION(0x08843230u, mReplayInfo_construct, Void, (Game &game, Ptr<mReplayIn
     }
     self->f0 = methods_08CBD9A8;
     const Ptr<Object_0888EC10> member = static_cast<u32>(operator_new(game, 0x8u));
-    func_0888EC10(game, member);
+    create_object_and_get_singleton(game, member);
     self->f14.f0 = member;
     const Ptr<Object_08843230_handle> handle = address_of(self->f14);
     const Ptr<s8> guard = table_08D75180;
@@ -598,7 +598,7 @@ GT_FUNCTION(0x088433C0u, mRaceBuildParameter_the_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x088433CCu, mRaceBuildParameter_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08A9212C(game);
+    const u32 result = create_flagged_module(game);
     g_08CE2C54 = result;
     return result;
 }
@@ -695,7 +695,7 @@ GT_FUNCTION(0x08843924u, MRaceBuildParameter_setDefault, Word, (Game &game, u32,
     const Ptr<Object_08843404> object = sp;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088D43A8> inner = func_08843404(game, object);
-    func_088D43E4(game, inner);
+    reset_record_and_fields(game, inner);
     return gt_core_holder_destroy(game, &sp);
 }
 

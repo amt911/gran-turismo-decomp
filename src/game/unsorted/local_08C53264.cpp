@@ -46,7 +46,7 @@ float fmul_o(float a, float b) {
 // solves the system on a frame copy — pivots by swapping the matrix's columns and the vector's entries (the pivot is the
 // largest magnitude found in the step's column), eliminates below it with 0x08B4D650, then substitutes back into the
 // answer. v0 = 1 when it solved, 0 when a pivot was exactly zero.
-GT_FUNCTION(0x08C53264u, func_08C53264, Word, (Game &game, Ptr<float> matrix, u32 answer, Ptr<float> rhs)) {
+GT_FUNCTION(0x08C53264u, solve_linear_system_3x3, Word, (Game &game, Ptr<float> matrix, u32 answer, Ptr<float> rhs)) {
     GT_FRAME(0x90u);
     const u32 copy = frame.at(0x0Cu);
     const u32 vector = frame.at(0x00u);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08C53264u, func_08C53264, Word, (Game &game, Ptr<float> matrix, u3
                 element_offset += 4u;
                 put(game, frame.at(0x40u), next_offset);  // the original spills $next_offset here before each jal ...
                 // $a3 still holds the last column loop's `copy + 4 * step` when the original calls; the callee reads it.
-                func_08B4D650(game, copy, row, step, factor);
+                add_scaled_matrix3_column(game, copy, row, step, factor);
                 next_offset = word(game, frame.at(0x40u));  // ... and reloads it in the loop's last delay slot
                 put_float(game, vector + 4u * row, fadd_o(float_at(game, vector + 4u * row), fmul_o(factor, float_at(game, vector + 4u * step))));
             }

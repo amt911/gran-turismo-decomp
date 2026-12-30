@@ -62,16 +62,16 @@ GT_FUNCTION(0x089AC200u, func_089AC200, Void, (Game &game, Ptr<Object_08809BB0_1
         call_address(game, method, {self, record});
         const float third = g_08CDE764;
         const float fourth = g_08CDE760;
-        func_089AC0A0(game, self, 0.0f, 0.0f, third, fourth);
+        draw_textured_quad(game, self, 0.0f, 0.0f, third, fourth);
     }
     const Ptr<mRootTransition> member = bits(self->f18.f50);
-    if (member != 0u) func_089A73B8(game, member, self);
+    if (member != 0u) relink_held_object_to_owner(game, member, self);
     gt_libc_page_heap_heap_unlock(game, data_08CF4ACC);
 }
 
 // Under the heap lock: stores the low byte of `flag` at +0xFC of `self` (clearing +0xFD when it turns on), then builds a
 // temporary string with 0x089ACBB4, hands it to 0x089AF334 and releases it.
-GT_FUNCTION(0x089AF5E8u, func_089AF5E8, Word, (Game &game, Ptr<Object_08809BB0_1> self, u32 flag_word)) {
+GT_FUNCTION(0x089AF5E8u, mRenderContext_set_cursor_visible, Word, (Game &game, Ptr<Object_08809BB0_1> self, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x30u);
     const u32 name = frame.at(4u);
@@ -81,15 +81,15 @@ GT_FUNCTION(0x089AF5E8u, func_089AF5E8, Word, (Game &game, Ptr<Object_08809BB0_1
         if (previous == 0u) self->fFD = 0u;
     }
     self->fFC = flag;
-    func_089ACBB4(game, name, self);
-    func_089AF334(game, self, name);
+    mRenderContext_get_cursor(game, name, self);
+    mRenderContext_set_cursor(game, self, name);
     release_string_347(game.rt, game.ctx, word(game, name), frame.at(0u));
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, data_08CF4ACC));
 }
 
 // Under the heap lock, replaces the object in the weak slot at +0x44 of `self` by `incoming`: tells 0x08968E00 about the old
 // one (0) and the new one (1), and moves the weak reference.
-GT_FUNCTION(0x089B05F8u, func_089B05F8, Void, (Game &game, Ptr<Object_08809BB0_1> value, Ptr<Object_08808D54> replacement)) {
+GT_FUNCTION(0x089B05F8u, replace_flagged_weak_object, Void, (Game &game, Ptr<Object_08809BB0_1> value, Ptr<Object_08808D54> replacement)) {
     {
         const Ptr<Object_08809BB0_1> self = value;
         const Ptr<Object_08808D54> incoming = replacement;
@@ -103,12 +103,12 @@ GT_FUNCTION(0x089B05F8u, func_089B05F8, Void, (Game &game, Ptr<Object_08809BB0_1
                 const Ptr<Object_08808D54> current = slot->f0;
                 if (current != 0u) {
                     const u32 current_state = current->f4;
-                    func_08968E00(game, current_state != 0u ? current : nullptr, 0u);
+                    set_flag_bit_two_on_chain(game, current_state != 0u ? current : nullptr, 0u);
                 }
             }
         }
         if (incoming != 0u) {
-            func_08968E00(game, incoming, 1u);
+            set_flag_bit_two_on_chain(game, incoming, 1u);
             gt_core_object_retain_weak(game, incoming);
         }
         const Ptr<Object_08808D54> held = slot->f0;

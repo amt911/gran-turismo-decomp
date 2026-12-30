@@ -24,8 +24,8 @@ using namespace structured;
 
 // Formats text with the variadic arguments (a2-t3, spilled at frame + 0x428 and passed as frame + 0) into the buffer at
 // frame + 4, prefixed by word(object) << 2 spaces when the flag byte at +4 is set, passes the buffer to
-// func_08A7677C(object, buffer), sets the flag to whether the last formatted byte is a newline and returns the end of text.
-GT_FUNCTION(0x08A767ECu, func_08A767EC, Word, (Game &game, Ptr<Object_08A62908_1> object, u32 text)) {
+// forward_string_with_length(object, buffer), sets the flag to whether the last formatted byte is a newline and returns the end of text.
+GT_FUNCTION(0x08A767ECu, print_indented_format, Word, (Game &game, Ptr<Object_08A62908_1> object, u32 text)) {
     GT_SHARED_FRAME(0x440u);
     GT_LOCAL(u32, local_0, 0u);
     for (u32 n = 2u; n < 8u; ++n) put(game, frame.at(0x428u + 4u * (n - 2u)), later_argument(game, n));
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A767ECu, func_08A767EC, Word, (Game &game, Ptr<Object_08A62908_1
         }
     }
     (void)gt_libc_vsprintf(game, start, text, local_0);
-    func_08A7677C(game, object, buffer);
+    forward_string_with_length(game, object, buffer);
     const u32 end = text + gt_libc_strlen(game, text);
     object->f4 = s8_at(game, end - 1u) == 0xA ? 1u : 0u;
     return end;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A767ECu, func_08A767EC, Word, (Game &game, Ptr<Object_08A62908_1
 
 // Looks up the current thread's record (key at +0x37C of $k0's object) in the 32-bucket table 0x08D72D1C and returns its
 // +4 word; with no context or no record it reports through platform::print and returns the global 0x08CE0E60.
-GT_FUNCTION(0x08B79E68u, func_08B79E68, Word, (Game &game)) {
+GT_FUNCTION(0x08B79E68u, get_current_thread_data, Word, (Game &game)) {
     const Ptr<Object_08B79E68_kernel> kernel = thread_block(game);
     GT_FRAME(0x10u);
     const Ptr<Object_08B79E68_thread> thread = kernel != 0u ? Ptr<Object_08B79E68_thread>(kernel->f4) : nullptr;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B79E68u, func_08B79E68, Word, (Game &game)) {
 
 // Formats (list, format, up to six variadic words) into a temporary, makes a string of it and appends that string to the
 // list (cursor at +4, end at +8), then releases the temporary.
-GT_FUNCTION(0x08B96B54u, func_08B96B54, Void, (Game &game, Ptr<Object_08871614_1> list, u32 format)) {
+GT_FUNCTION(0x08B96B54u, append_formatted_string_2, Void, (Game &game, Ptr<Object_08871614_1> list, u32 format)) {
     GT_SHARED_FRAME(0x440u);
     const u32 string = frame.at(4u);
     GT_LOCAL(u8, text, 0xCu);
@@ -88,16 +88,16 @@ GT_FUNCTION(0x08B96B54u, func_08B96B54, Void, (Game &game, Ptr<Object_08871614_1
     for (u32 n = 2u; n < 8u; ++n) put(game, frame.at(0x428u + 4u * (n - 2u)), later_argument(game, n));
     put(game, frame.at(8u), variadic);  // the va_list
     (void)gt_libc_vsprintf(game, address_of(text), format, variadic);
-    func_08B93CD8(game, string, &text, frame.at(1u));
+    String_construct_characters(game, string, &text, frame.at(1u));
     Ptr<Object_088B0AA0> cursor = list->f4;
     if (cursor != list->f8) {
         if (cursor != 0u) {
-            func_08B9432C(game, cursor, string);
+            copy_construct_string(game, cursor, string);
             cursor = list->f4;
         }
         list->f4 = cursor + 4u;
     } else {
-        func_08B96974(game, list, cursor, string);
+        insert_string_element(game, list, cursor, string);
     }
     // Drop one use of the temporary string; the shared empty body (0x08D75298) is never counted.
     const u32 data = word(game, string);

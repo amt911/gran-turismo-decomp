@@ -19,7 +19,7 @@ using namespace structured;
 // Soft knee over several channels: for each channel pointer pair (sources, destinations) and count samples, shapes
 // |sample| / threshold through the knee/curve and writes sample / (1 + gain). t0/t1 are the per-element source and
 // destination byte steps in elements (scaled by 4 here); f12 = threshold, f13 = knee, f14 = curve.
-GT_FUNCTION(0x08AB8D4Cu, func_08AB8D4C, Void,
+GT_FUNCTION(0x08AB8D4Cu, apply_soft_knee_to_channels, Void,
             (Game &game, Ptr<u32> sources, Ptr<u32> destinations, s32 channels, s32 count, u32 source_stride, u32 destination_stride, float threshold, float knee, float curve)) {
     const u32 source_step = source_stride * 4u;
     const u32 destination_step = destination_stride * 4u;
@@ -50,9 +50,9 @@ GT_FUNCTION(0x08AB8D4Cu, func_08AB8D4C, Void,
 }
 
 // Constructor: calls 0x08AB94A4(this), installs vtable 0x08CD5F28, clears +0x10..+0x1C and +0x20; v0 = vtable.
-GT_FUNCTION(0x08AB92C8u, func_08AB92C8, Word, (Game &game, Ptr<Object_08911ED8_2> self)) {
+GT_FUNCTION(0x08AB92C8u, Class_08CD5F28_construct_2, Word, (Game &game, Ptr<Object_08911ED8_2> self)) {
     GT_FRAME(0x10u);
-    func_08AB94A4(game, pointer_cast<Object_08AB93B4>(self));
+    Class_08CD5F38_construct(game, pointer_cast<Object_08AB93B4>(self));
     self->f0 = methods_08CD5F28;
     self->f20 = 0u;
     self->f10 = 0u;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AB92C8u, func_08AB92C8, Word, (Game &game, Ptr<Object_08911ED8_2
 }
 
 // Clears a byte at a2 and words at a3 and t0 when each pointer is non-null.
-GT_FUNCTION(0x08AB9ED0u, func_08AB9ED0, Void, (Game &game, Ptr<Object_08AB9E30>, Ptr<Object_08AB9E30>, Ptr<u8> byte_ptr, Ptr<u32> first_ptr, Ptr<u32> second_ptr)) {
+GT_FUNCTION(0x08AB9ED0u, Class_08CD5FB8_clear_optional_outputs, Void, (Game &game, Ptr<Object_08AB9E30>, Ptr<Object_08AB9E30>, Ptr<u8> byte_ptr, Ptr<u32> first_ptr, Ptr<u32> second_ptr)) {
     if (byte_ptr != 0u) *byte_ptr = 0u;
     if (first_ptr != 0u) *first_ptr = 0u;
     if (second_ptr != 0u) *second_ptr = 0u;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AB9ED0u, func_08AB9ED0, Void, (Game &game, Ptr<Object_08AB9E30>,
 
 // Constructor (a0 = this): vtable 0x08CD5FB8, links the node at +4 in front of the list head at 0x08D77180, calls
 // 0x08C3C138(this + 0xC, this, 0x08D70000), stores -1 at +0x18; v0 = -1.
-GT_FUNCTION(0x08ABA064u, func_08ABA064, Word, (Game &game, Ptr<Object_08AB9E30> self)) {
+GT_FUNCTION(0x08ABA064u, Class_08CD5FB8_construct_2, Word, (Game &game, Ptr<Object_08AB9E30> self)) {
     GT_FRAME(0x10u);
     self->f0 = methods_08CD5FB8;
     const Ptr<Object_08AB9F60_node> node = address_of(self->f4);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08ABA964u, func_08ABA964, Word, (Game &game, Ptr<Object_08ABA43C>,
 
 // a0 = self, a1 = node: locks self + 0x14 (0x08B34888), and if node+0x10 is clear marks it and appends node to the
 // self+0x44/0x48 list under the lock (0x08B28BE8); then tail-calls 0x08B34B24(self + 0x14).
-GT_FUNCTION(0x08ABAB9Cu, func_08ABAB9C, Word, (Game &game, Ptr<Object_08ABA43C> self, Ptr<Object_08ABAB9C_1> node)) {
+GT_FUNCTION(0x08ABAB9Cu, enqueue_node_once, Word, (Game &game, Ptr<Object_08ABA43C> self, Ptr<Object_08ABAB9C_1> node)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08ACD404_1> lock = address_of(self->f14);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08ABAB9Cu, func_08ABAB9C, Word, (Game &game, Ptr<Object_08ABA43C> 
                 last->f4 = node;
             }
             self->f14.f2C.f8.f0 = node;
-            func_08B28BE8(game, lock);
+            pulse_waiter_or_set_pending(game, lock);
         }
     }
     return static_cast<u32>(RecursiveLock_release(game, address_of(self->f14)));

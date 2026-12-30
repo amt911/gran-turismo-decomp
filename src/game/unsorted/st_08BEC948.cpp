@@ -51,11 +51,11 @@ using namespace st_08BEC948;
 // Prepares through 0x08AA2A30(t0), makes two virtual calls from the self tables at +0x14/+0x18 and +0x1C/+0x20, copies the
 // float pair the second returns into a stack holder, calls 0x08BE90D8(sp, sp+4), resets out from sp unless out == sp and
 // destroys the stack holder.
-GT_FUNCTION(0x08BEC948u, func_08BEC948, Word, (Game &game, Ptr<Object_08BEC948> self, u32 out, Ptr<Object_08BEC948_2> pointer, u32, u32 prepare_input)) {
+GT_FUNCTION(0x08BEC948u, Class_08CCDE50_get_indexed_float_pair, Word, (Game &game, Ptr<Object_08BEC948> self, u32 out, Ptr<Object_08BEC948_2> pointer, u32, u32 prepare_input)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08BE90D8_1, local_4, 4u);
-    const u32 prepared = func_08AA2A30(game, prepare_input);
+    const u32 prepared = get_held_integer(game, prepare_input);
     const u32 member = self->f18;
     const u32 object = pointer->f0;
     const u32 adjust = self->f14;
@@ -74,14 +74,14 @@ GT_FUNCTION(0x08BEC948u, func_08BEC948, Word, (Game &game, Ptr<Object_08BEC948> 
     const Ptr<Object_08BEC948_pair> pair = call_pointer(game, second_function, {second_target, prepared}).v0;
     local_4.f0 = bits_of(pair->f0);
     local_4.f4 = bits_of(pair->f4);
-    func_08BE90D8(game, address_of(local_0), &local_4);
+    make_float_pair_object(game, address_of(local_0), &local_4);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
 
 // Looks up the string at argument 1 in the tree of argument 0 (header at +4, root at +8; node key at +0x10, length at -0xC of
 // the text). Returns the last node whose key is not above it, or the header if that node's key differs downwards or none is.
-GT_FUNCTION(0x08C00EB8u, func_08C00EB8, Word, (Game &game, Ptr<Object_08C00EB8> tree, Ptr<Object_08C00EB8_1> key)) {
+GT_FUNCTION(0x08C00EB8u, find_by_string_key, Word, (Game &game, Ptr<Object_08C00EB8> tree, Ptr<Object_08C00EB8_1> key)) {
     const Ptr<Object_08C00EB8_result> header = address_of(tree->f4);
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);

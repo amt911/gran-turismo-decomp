@@ -47,32 +47,32 @@ u32 forward_member_call(Game &game, u32 self, u32 argument1, u32 holder_slot, u3
 } // namespace
 
 // Tail call through the two bound member functions of `self` (see forward_member_call).
-GT_FUNCTION(0x08C1C680u, func_08C1C680, Word, (Game &game, Ptr<Object_08C1C680> self, u32 argument1, u32 holder_slot, u32 argument2, u32 argument3)) {
+GT_FUNCTION(0x08C1C680u, Class_08CD1EB0_forward_member_call, Word, (Game &game, Ptr<Object_08C1C680> self, u32 argument1, u32 holder_slot, u32 argument2, u32 argument3)) {
     return forward_member_call(game, self, argument1, holder_slot, argument2, argument3);
 }
 
 // Tail call through the two bound member functions of `self` (see forward_member_call).
-GT_FUNCTION(0x08C24C98u, func_08C24C98, Word, (Game &game, Ptr<Object_08C1C680> self, u32 argument1, u32 holder_slot, u32 argument2, u32 argument3)) {
+GT_FUNCTION(0x08C24C98u, Class_08CD39D0_forward_member_call, Word, (Game &game, Ptr<Object_08C1C680> self, u32 argument1, u32 holder_slot, u32 argument2, u32 argument3)) {
     return forward_member_call(game, self, argument1, holder_slot, argument2, argument3);
 }
 
 // Tail call through the two bound member functions of `self` (see forward_member_call).
-GT_FUNCTION(0x08C2A814u, func_08C2A814, Word, (Game &game, Ptr<Object_08C1C680> self, u32 argument1, u32 holder_slot, u32 argument2, u32 argument3)) {
+GT_FUNCTION(0x08C2A814u, Class_08CD4390_forward_member_call, Word, (Game &game, Ptr<Object_08C1C680> self, u32 argument1, u32 holder_slot, u32 argument2, u32 argument3)) {
     return forward_member_call(game, self, argument1, holder_slot, argument2, argument3);
 }
 
 // Tail call through the two bound member functions of `self` (see forward_member_call).
-GT_FUNCTION(0x08C2DD8Cu, func_08C2DD8C, Word, (Game &game, Ptr<Object_08C1C680> self, u32 argument1, u32 holder_slot, u32 argument2, u32 argument3)) {
+GT_FUNCTION(0x08C2DD8Cu, Class_08CD4800_forward_member_call, Word, (Game &game, Ptr<Object_08C1C680> self, u32 argument1, u32 holder_slot, u32 argument2, u32 argument3)) {
     return forward_member_call(game, self, argument1, holder_slot, argument2, argument3);
 }
 
 // Tail call through the two bound member functions of `self` (see forward_member_call).
-GT_FUNCTION(0x08C375F4u, func_08C375F4, Word, (Game &game, Ptr<Object_08C1C680> self, u32 argument1, u32 holder_slot, u32 argument2, u32 argument3)) {
+GT_FUNCTION(0x08C375F4u, Class_08CD56D8_forward_member_call, Word, (Game &game, Ptr<Object_08C1C680> self, u32 argument1, u32 holder_slot, u32 argument2, u32 argument3)) {
     return forward_member_call(game, self, argument1, holder_slot, argument2, argument3);
 }
 
 // Tail call through the two bound member functions of `self` (see forward_member_call).
-GT_FUNCTION(0x08C37824u, func_08C37824, Word, (Game &game, Ptr<Object_08C1C680> self, u32 argument1, u32 holder_slot, u32 argument2, u32 argument3)) {
+GT_FUNCTION(0x08C37824u, Class_08CD5720_forward_member_call, Word, (Game &game, Ptr<Object_08C1C680> self, u32 argument1, u32 holder_slot, u32 argument2, u32 argument3)) {
     return forward_member_call(game, self, argument1, holder_slot, argument2, argument3);
 }
 

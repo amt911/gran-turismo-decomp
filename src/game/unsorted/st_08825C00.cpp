@@ -56,7 +56,7 @@ GT_FUNCTION(0x08835168u, mRaceFadeActor_copy_from, Void, (Game &game, Ptr<mRaceF
     const float value = float_at(game, source + 0x84u);
     const u32 byte_80 = u8_at(game, source + 0x80u);
     const u32 byte_81 = u8_at(game, source + 0x81u);
-    target->f84 = value;
+    target->speed = value;
     put8(game, target + 0x80u, byte_80);
     put8(game, target + 0x81u, byte_81);
     target->f78 = 0u;
@@ -69,8 +69,8 @@ GT_FUNCTION(0x0883A45Cu, MSpecDB_loadMenuInfo, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 state = u8_at(game, kFlag);
     if (state != 0u) return state;
-    func_08930864(game);
-    const u32 result = func_08930844(game);
+    load_databases_for_index_zero(game);
+    const u32 result = load_databases_for_index_one(game);
     put8(game, kFlag, 1u);
     return result;
 }
@@ -94,21 +94,21 @@ GT_FUNCTION(0x0883C5BCu, MSpecDB_getCarDriveTrain, Void, (Game &game, u32 out, s
     if (count <= 0) return;
     GT_LOCAL(Object_0892C9F0, spec, 0x28u);
     func_0893600C(game, &spec);
-    const u64 code = func_0883B848(game, value);
-    func_08935B10(game, address_of(spec), static_cast<u32>(count), static_cast<u32>(code), static_cast<u32>(code >> 32));
+    const u64 code = get_code_from_value(game, value);
+    dispatch_by_lookup_key(game, address_of(spec), static_cast<u32>(count), static_cast<u32>(code), static_cast<u32>(code >> 32));
     u32 source;
     u32 text;
     u32 name;
     u32 allocator;
     u32 scratch;
-    if (func_08932944(game, pointer_cast<Object_08932944>(&spec)) == 0u) {
+    if (is_drivetrain_flag_set(game, pointer_cast<Object_08932944>(&spec)) == 0u) {
         source = frame.at(0xCu);
         text = frame.at(0x10u);
         name = table_08C9C45C;
         allocator = frame.at(3u);
         scratch = frame.at(1u);
     } else {
-        const u32 kind = func_08932890(game, pointer_cast<Object_08932890>(&spec));
+        const u32 kind = get_drivetrain_type(game, pointer_cast<Object_08932890>(&spec));
         source = frame.at(4u);
         text = frame.at(8u);
         name = word(game, frame.at(0x14u) + kind * 4u);

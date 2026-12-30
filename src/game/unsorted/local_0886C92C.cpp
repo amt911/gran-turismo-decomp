@@ -25,7 +25,7 @@ void release_rep(Game &game, u32 data, u32 empty_rep, u32 allocator) {
 
 } // namespace
 
-GT_FUNCTION(0x0886C92Cu, func_0886C92C, Void, (Game &game, Ptr<float> destination, Ptr<s8> text)) {
+GT_FUNCTION(0x0886C92Cu, parse_comma_separated_floats, Void, (Game &game, Ptr<float> destination, Ptr<s8> text)) {
     GT_FRAME(0x40u);
     *destination = 0.0f;
     destination[1u] = 0.0f;
@@ -36,13 +36,13 @@ GT_FUNCTION(0x0886C92Cu, func_0886C92C, Void, (Game &game, Ptr<float> destinatio
     }
     GT_LOCAL(Object_08B93BCC, whole, 4u);
     GT_LOCAL(Object_08B93BCC, field, 8u);
-    func_08B93CD8(game, pointer_cast<Object_08B93CD8>(&whole), pointer_cast<u8>(text), frame.at(2));
+    String_construct_characters(game, pointer_cast<Object_08B93CD8>(&whole), pointer_cast<u8>(text), frame.at(2));
     u32 start = 0u;
     u32 fields = 0u;
     Ptr<float> out = destination;
     u32 empty_rep;
     for (;;) {
-        const u32 comma = func_08B93BCC(game, &whole, 0x2Cu, start);
+        const u32 comma = find_byte_in_string(game, &whole, 0x2Cu, start);
         const u32 span = comma - start;
         const u32 count = comma != 0xFFFFFFFFu ? span : 0xFFFFFFFFu;  // movn a3, a1, ~s3
         // a1 = comma - start, a2 = start and a3 = count are still set from the lines above (the asm passes them on).
@@ -50,14 +50,14 @@ GT_FUNCTION(0x0886C92Cu, func_0886C92C, Void, (Game &game, Ptr<float> destinatio
         func_08B9479C(game, address_of(field), address_of(whole), start, count);
         start = 0xFFFFFFFFu;
         u32 space;
-        while ((space = func_08B93BCC(game, &field, 0x20u, 0u)) != start) {
+        while ((space = find_byte_in_string(game, &field, 0x20u, 0u)) != start) {
             const u32 length = word(game, field.f0 - 0xCu);
             u32 rest = length - space;
             if (length < space) rest = static_cast<u32>(func_08B5AEDC(game, text_08C9F740));
-            func_08B943A0(game, pointer_cast<Object_08B943A0>(&field), space, rest < 2u ? rest : 1u, 0u);
+            resize_string_gap(game, pointer_cast<Object_08B943A0>(&field), space, rest < 2u ? rest : 1u, 0u);
         }
         const u64 number = func_08B77BF4(game, field.f0);
-        const float single = func_08B71EC8(game, static_cast<u32>(number), static_cast<u32>(number >> 32));
+        const float single = double_to_float(game, static_cast<u32>(number), static_cast<u32>(number >> 32));
         *out = single;
         if (comma == space) {
             empty_rep = data_08D75298;

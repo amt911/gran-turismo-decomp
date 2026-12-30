@@ -22,7 +22,7 @@ u32 append_node(Game &game, u32 self, u32 extra, u32 list_offset) {
     const u32 capacity = frame.at(0x10u);
     const u32 list = self + list_offset;
 
-    func_08A696E4(game, name);
+    get_global_reference(game, name);
     put(game, begin, 0u);
     put(game, end, 0u);
     put(game, capacity, 0u);
@@ -45,14 +45,14 @@ u32 append_node(Game &game, u32 self, u32 extra, u32 list_offset) {
         const u32 copied = func_08C2AA50(game, from, to, storage);
         put(game, vector + 4u, copied);
     }
-    func_08B5C078(game, node, list);
+    ListNode_hook(game, node, list);
     const u32 to = word(game, end);
     const u32 from = word(game, begin);
     func_08C2AA40(game, from, to);
     const u32 data = word(game, begin);
     if (data != 0u) free_memory(game, data);
     Symbol_release(game, name);
-    return func_08A6A23C(game, word(game, list + 4u) + 8u, extra);
+    return assign_reference_2(game, word(game, list + 4u) + 8u, extra);
 }
 
 } // namespace

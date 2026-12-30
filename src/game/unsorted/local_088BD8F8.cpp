@@ -98,7 +98,7 @@ float clamp_weighted_value(Game &game, u32 record, u32 source, u32 table_address
     }
     const float answer_2 = func_088BD6BC(game, record, source, table_address, scene, 0u);
     const float weight_input = answer_2;
-    const float answer_3 = func_088BB664(game, record, source, weight_input);
+    const float answer_3 = iterate_square_root_estimate(game, record, source, weight_input);
     const float weight = answer_3;
     const s32 angle = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (record + 2u))))));
     guard_state = static_cast<u32>(angle);
@@ -109,7 +109,7 @@ float clamp_weighted_value(Game &game, u32 record, u32 source, u32 table_address
     const u32 flag_address = static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, (record + 0x12u))))) + table + 0x1318u;
     if (u8_at(game, flag_address) == 0u) {
         const float scale_input = float_at(game, table + 0x4B0u);
-        const float answer_4 = func_089468C0(game, scene + 0x160u, scale_input);
+        const float answer_4 = evaluate_curve_by_bisection(game, scene + 0x160u, scale_input);
         x = hot::psp_mul(x, answer_4);
     }
     float value = y + hot::psp_mul(x, weight);
@@ -138,10 +138,10 @@ float clamp_weighted_value(Game &game, u32 record, u32 source, u32 table_address
 // (+0x14), 0 for a line-buffered stream (flag 2), and with flag 1 (unbuffered) 0 and +0x18 = -size. v0 = 0.
 u32 prepare_stream_for_writing(Game &game, u32 stream) {
     GT_FRAME(0x10u);
-    const u32 context = func_08B796C4(game);
+    const u32 context = libc_reent(game);
     if (word(game, context + 0x38u) == 0u) {
-        const u32 again = func_08B796C4(game);
-        func_08B78430(game, again);
+        const u32 again = libc_reent(game);
+        initialize_standard_streams(game, again);
     }
     u32 flags = u16_at(game, stream + 0xCu);
     if ((flags & 8u) == 0u) {
@@ -157,7 +157,7 @@ u32 prepare_stream_for_writing(Game &game, u32 stream) {
                 if (pushed_back == stream + 0x40u) {
                     put(game, stream + 0x30u, 0u);
                 } else {
-                    const u32 owner = func_08B796C4(game);
+                    const u32 owner = libc_reent(game);
                     func_08B354A4(game, owner, word(game, stream + 0x30u));
                     flags = u16_at(game, stream + 0xCu);
                     put(game, stream + 0x30u, 0u);
@@ -173,7 +173,7 @@ u32 prepare_stream_for_writing(Game &game, u32 stream) {
         }
     }
     if (word(game, stream + 0x10u) == 0u) {
-        func_08B797F0(game, stream);
+        allocate_stream_buffer(game, stream);
         flags = u16_at(game, stream + 0xCu);
     }
     if ((flags & 1u) != 0u) {
@@ -211,15 +211,15 @@ void release_binding(Game &game, u32 self, u32 argument_value) {
             if (count == 1u) call_pointer(game, word(game, word(game, holder) + 0xCu), {holder});
         }
     }
-    func_088FEB9C(game, word(game, self + 0x14u), self + 0x6A4u);
+    set_shared_sources(game, word(game, self + 0x14u), self + 0x6A4u);
     answer = word(game, self + 0x6C8u);
     if (answer == 0u) {
         put8(game, self + 0x6F8u, 0u);
-        const u32 thread = func_08B2E314(game, 2u, 0u);
+        const u32 thread = get_ranged_priority(game, 2u, 0u);
         const u32 event = func_08B2E134(game, thread);
         put(game, frame.at(0u), 0x088D8764u);
         put(game, frame.at(4u), self);
-        const u32 callback = func_08B1B96C(game, frame.at(0u), event, 0u);
+        const u32 callback = create_thread_record_with_empty_callback(game, frame.at(0u), event, 0u);
         put(game, self + 0x6C8u, callback);
     }
     put(game, self + 0x700u, 0u);
@@ -240,8 +240,8 @@ u32 apply_slot_table(Game &game, u32 self, u32 source, u32 mode_word, u32 table)
         return 0u;
     }
     func_088D671C(game, &local_0, self + 4u);
-    if (mode != 0u) func_088D4988(game, &local_0, self + 0xCu);
-    else func_088D4988(game, &local_0, source);
+    if (mode != 0u) copy_selected_fields(game, &local_0, self + 0xCu);
+    else copy_selected_fields(game, &local_0, source);
     const u32 slots = frame.at(8u);
     if (table != 0u) {
         u32 cursor = slots;
@@ -262,12 +262,12 @@ u32 apply_slot_table(Game &game, u32 self, u32 source, u32 mode_word, u32 table)
             if (slot == 0xFFFFFFFFu) break;
             put16(game, slots + slot * 2u, static_cast<u16>(swapped));
         }
-        func_088D4D48(game, &local_0, slots);
+        set_grid_list(game, &local_0, slots);
     }
-    func_088D5028(game, &local_0, word(game, self + 0x130u) + 0x5Cu);
-    func_088E52CC(game, word(game, self + 0x640u), word(game, self + 0x130u));
-    func_088E65E0(game, word(game, self + 0x640u), mode, table);
-    func_088D5CF0(game, &local_0);
+    write_header_to_buffer(game, &local_0, word(game, self + 0x130u) + 0x5Cu);
+    store_match_confirmed_flag(game, word(game, self + 0x640u), word(game, self + 0x130u));
+    mark_slots_and_send_mode(game, word(game, self + 0x640u), mode, table);
+    release_owned_object(game, &local_0);
     return 1u;
 }
 
@@ -353,27 +353,27 @@ u32 find_entries_by_name(Game &game, u32 out, u32 list, u32 key) {
 
 } // namespace
 
-GT_FUNCTION(0x088BD8F8u, func_088BD8F8, Float, (Game &game, Ptr<Object_088BB664> record, Ptr<Object_088BB664_1> source, Ptr<Object_088BC9A8> table_address, Ptr<Object_088BB4B8_1> scene, float ceiling)) {
+GT_FUNCTION(0x088BD8F8u, clamp_weighted_value_2, Float, (Game &game, Ptr<Object_088BB664> record, Ptr<Object_088BB664_1> source, Ptr<Object_088BC9A8> table_address, Ptr<Object_088BB4B8_1> scene, float ceiling)) {
     return clamp_weighted_value(game, record, source, table_address, scene, ceiling);
 }
 
-GT_FUNCTION(0x088D7DFCu, func_088D7DFC, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 source, u32 mode_word, Ptr<s16> table)) {
+GT_FUNCTION(0x088D7DFCu, apply_slot_table_2, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 source, u32 mode_word, Ptr<s16> table)) {
     return apply_slot_table(game, self, source, mode_word, table);
 }
 
-GT_FUNCTION(0x088D876Cu, func_088D876C, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 argument_value)) {
+GT_FUNCTION(0x088D876Cu, release_binding_2, Void, (Game &game, Ptr<Object_08865F04_2> self, u32 argument_value)) {
     release_binding(game, self, argument_value);
 }
 
-GT_FUNCTION(0x088EDD5Cu, func_088EDD5C, Void, (Game &game, Ptr<Object_088EC56C_2> self, u32 first, Ptr<Object_088EDD5C_2> payload)) {
+GT_FUNCTION(0x088EDD5Cu, queue_ring_request_2, Void, (Game &game, Ptr<Object_088EC56C_2> self, u32 first, Ptr<Object_088EDD5C_2> payload)) {
     queue_ring_request(game, self, first, payload);
 }
 
-GT_FUNCTION(0x08ADD2C4u, func_08ADD2C4, Word, (Game &game, Ptr<Object_08ADD2AC> out, Ptr<Object_08ADD2C4_1> list, Ptr<u8> key)) {
+GT_FUNCTION(0x08ADD2C4u, find_entries_by_name_2, Word, (Game &game, Ptr<Object_08ADD2AC> out, Ptr<Object_08ADD2C4_1> list, Ptr<u8> key)) {
     return find_entries_by_name(game, out, list, key);
 }
 
-GT_FUNCTION(0x08B804B0u, func_08B804B0, Word, (Game &game, Ptr<Object_08B6197C_1> stream)) {
+GT_FUNCTION(0x08B804B0u, prepare_stream_for_writing_2, Word, (Game &game, Ptr<Object_08B6197C_1> stream)) {
     return prepare_stream_for_writing(game, stream);
 }
 

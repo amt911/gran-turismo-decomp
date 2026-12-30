@@ -60,7 +60,7 @@ using namespace st_08C762D4;
 GT_FUNCTION(0x08C76554u, func_08C76554, Word, (Game &game, u32 object, u32 a1, u32 source)) {
     GT_FRAME(0x20u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
-    func_08C7464C(game, object, a1);
+    share_counted_buffer_3(game, object, a1);
     func_08C75D90(game, object, source);
     return object;
 }
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08C78744u, Fstream_destroy_and_free, Void, (Game &game, Ptr<Object
         object->fB0.f0 = methods_08CDC47C;
         object->f8 = methods_08CDC468;
         Filebuf_destroy(game, address_of(object->fC));
-        func_08C553B0(game, object, &g_08CDC424);
+        install_vtable_pointers(game, object, &g_08CDC424);
         object->fB0.f0 = methods_08CDB088;
         func_08B6543C(game, object + 0xB0u);
     }
@@ -115,10 +115,10 @@ GT_FUNCTION(0x08C792ECu, func_08C792EC, Word, (Game &game, Ptr<Object_08C792EC> 
     object->f0 = first;
     put(game, object + fourth_offset, fourth);
     const u32 buffer = object + 8u;
-    func_08C771D4(game, buffer);
+    construct_with_lookup_3(game, buffer);
     const u32 table = object->f0;
     const u32 base = object + word(game, table - 0xCu);
-    return func_08C54A7C(game, base, buffer);
+    return Ios_init(game, base, buffer);
 }
 
 // Default constructor of a file stream (object = a0): base at +0xAC, buffer at +8.
@@ -127,11 +127,11 @@ GT_FUNCTION(0x08C793C0u, func_08C793C0, Word, (Game &game, Ptr<Object_08C793C0> 
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {31u, 0x14u}});
     const Ptr<Object_08B6534C> part = address_of(object->fAC);
     const u32 buffer = object + 8u;
-    func_08B65660(game, part);
+    IosBase_construct(game, part);
     construct_stream_tables_213(game.rt, game.ctx, object, part, &g_08CDC2F8, methods_08CDC314, methods_08CDC328);
     object->f4 = 0u;
-    func_08C771D4(game, buffer);
-    return func_08C54A7C(game, pointer_cast<Object_08B658FC>(part), buffer);
+    construct_with_lookup_3(game, buffer);
+    return Ios_init(game, pointer_cast<Object_08B658FC>(part), buffer);
 }
 
 } // namespace gt::game

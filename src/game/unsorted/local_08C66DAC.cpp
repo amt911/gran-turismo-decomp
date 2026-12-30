@@ -44,7 +44,7 @@ u32 locale_cache_677(Game &game, u32 locale_slot, u32 index, u32 caller_frame, u
     const u32 slot = caller_frame != 0u ? word(game, caller_frame + 0x44u) : locale_slot;
     func_08C661C4(game, made, slot);
     const u32 slot_after = caller_frame != 0u ? word(game, caller_frame + 0x44u) : locale_slot;
-    func_08B5C2F8(game, word(game, slot_after), made, index);
+    install_slot_entry(game, word(game, slot_after), made, index);
     return word(game, record_address);
 }
 
@@ -53,7 +53,7 @@ u32 locale_cache_677(Game &game, u32 locale_slot, u32 index, u32 caller_frame, u
 // Formats the value at `value_slot` through the pair at `pair_address` (object, byte +4), the format state `formatter`, fill
 // character `fill_arg` and field width `width_arg`, into the digits built by 0x08C5B784 (plus grouping, prefix, padding).
 // Returns the pair in v0 and the failure byte in v1.
-GT_FUNCTION(0x08C66DACu, func_08C66DAC, DoubleWord, (Game &game, Ptr<Object_08C59E90> value_slot, Ptr<Object_08C66DAC_1> pair_address, Ptr<Object_08B659B4> formatter, u32 fill_arg, u32 width_arg)) {
+GT_FUNCTION(0x08C66DACu, put_formatted_signed_integer, DoubleWord, (Game &game, Ptr<Object_08C59E90> value_slot, Ptr<Object_08C66DAC_1> pair_address, Ptr<Object_08B659B4> formatter, u32 fill_arg, u32 width_arg)) {
     const u32 fill = static_cast<u32>(static_cast<s8>(fill_arg));
     const s32 width = signed_of(width_arg);
     const u32 object = pair_address->f0;
@@ -72,13 +72,13 @@ GT_FUNCTION(0x08C66DACu, func_08C66DAC, DoubleWord, (Game &game, Ptr<Object_08C5
     const Ptr<Object_08C66DAC_atoms> atoms = address_of(record->f26);
     const u32 magnitude = static_cast<u32>(std::max(width, -width));
     const Frame scratch(game, 0x30u);
-    const u32 count = func_08C5B784(game, scratch.at(0x14u), magnitude, pointer_cast<Object_08C5B784_2>(atoms), flags);
+    const u32 count = format_integer_backwards(game, scratch.at(0x14u), magnitude, pointer_cast<Object_08C5B784_2>(atoms), flags);
     put(game, frame.at(0u), count);
     u32 text = scratch.at(0x14u) - count;
     if (record->f10 != 0u) {
         const u32 buffer = frame.alloca_bytes(count * 2u, 0x20u, 4u) + 2u;
         const u32 separator = static_cast<u32>(static_cast<s8>(record->f25));
-        func_08C59E34(game, word(game, frame.at(0x14u)), record->f8, record->fC, separator, formatter, buffer, text, frame.base());
+        group_digits_and_get_length(game, word(game, frame.at(0x14u)), record->f8, record->fC, separator, formatter, buffer, text, frame.base());
         text = buffer;
     }
 
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08C66DACu, func_08C66DAC, DoubleWord, (Game &game, Ptr<Object_08C5
     const u32 limit = formatter->f8;
     if (signed_of(total) < signed_of(limit)) {
         const Ptr<u8> buffer = frame.alloca_bytes(limit, 0x1Eu, 4u);
-        func_08C5F858(game, word(game, frame.at(0x14u)), word(game, frame.at(0x18u)), limit, formatter, buffer, text, frame.base());
+        write_padded_number_set_length(game, word(game, frame.at(0x14u)), word(game, frame.at(0x18u)), limit, formatter, buffer, text, frame.base());
         total = word(game, frame.at(0u));
         text = buffer;
     }
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08C67154u, NumPut_do_put_bool, DoubleWord, (Game &game, Ptr<Object
     put(game, frame.at(0x48u), out);
 
     if ((ios->fC & 1u) == 0u) {
-        const u64 result = func_08C66DAC(game, out, frame.at(0x1Cu), ios, fill, flag);
+        const u64 result = put_formatted_signed_integer(game, out, frame.at(0x1Cu), ios, fill, flag);
         const u32 status = static_cast<u32>(result >> 32) & 0xFFu;
         put(game, frame.at(0x1Cu), static_cast<u32>(result));
         put8(game, frame.at(0x20u), status);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08C67154u, NumPut_do_put_bool, DoubleWord, (Game &game, Ptr<Object
     put(game, frame.at(0u), length);
     if (signed_of(length) < signed_of(width)) {
         const Ptr<u8> buffer = frame.alloca_bytes(width, 0x1Eu, 4u);
-        func_08C5F858(game, word(game, frame.at(0x48u)), fill, width, ios, buffer, text, frame.base());
+        write_padded_number_set_length(game, word(game, frame.at(0x48u)), fill, width, ios, buffer, text, frame.base());
         text = buffer;
     }
 

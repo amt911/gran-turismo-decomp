@@ -30,7 +30,7 @@ void set_up_screen_state(Game &game) {
     bool tail = false;
     {
         GT_FRAME(0x10u);
-        func_08AFBF3C(game);
+        disable_render_states(game);
         const float next_f0 = 1.0f;
         const float next_f2 = 1.0f;
         const float next_f3 = 1.0f;
@@ -61,7 +61,7 @@ void set_up_screen_state(Game &game) {
         render::set_stencil_action(game, 0x8000u, 0x8000u, 0x8000u);
         tail = true;
     }
-    if (tail) func_08AFBEF4(game);
+    if (tail) set_up_render_state(game);
 }
 
 // 0x08C42530: the first of the elements [a0, a1) (4-byte pointers to a pointer to a string) whose string 0x08B35FD8(**element, a2) finds equal to the key a2, or a1 when none
@@ -110,7 +110,7 @@ u32 run_entries_for_pair(Game &game, u32 object, u32 pass_through, u32 first, u3
         return 0u;
     }
     const u32 entries = frame.at(0x18u);
-    const s32 count = static_cast<s32>(func_08B2FC48(game, object, entries, 0x10u, 0u, 0u));
+    const s32 count = static_cast<s32>(get_member_list(game, object, entries, 0x10u, 0u, 0u));
     if (count <= 0) {
         return 0u;
     }
@@ -128,7 +128,7 @@ u32 run_entries_for_pair(Game &game, u32 object, u32 pass_through, u32 first, u3
             if (hit != 0u) {
                 local_0 = word(game, frame.at(0x9ACu));
                 local_4 = 0u;
-                const u32 result = func_08B30660(game, object, pattern, pair_low, pair_high, pass_through, word(game, frame.at(0x9A0u)), word(game, frame.at(0x9A4u)), word(game, frame.at(0x9A8u)));
+                const u32 result = send_matching_data(game, object, pattern, pair_low, pair_high, pass_through, word(game, frame.at(0x9A0u)), word(game, frame.at(0x9A4u)), word(game, frame.at(0x9A8u)));
                 matched += static_cast<s32>((result < 1u ? 1u : 0u));
             }
         } while (index != count);
@@ -138,7 +138,7 @@ u32 run_entries_for_pair(Game &game, u32 object, u32 pass_through, u32 first, u3
     const u32 high = word(game, object + 0xACu);
     local_0 = word(game, frame.at(0x9ACu));
     local_4 = 0u;
-    const u32 result = func_08B30660(game, object, entries, low, high, pass_through, word(game, frame.at(0x9A0u)), word(game, frame.at(0x9A4u)), word(game, frame.at(0x9A8u)));
+    const u32 result = send_matching_data(game, object, entries, low, high, pass_through, word(game, frame.at(0x9A0u)), word(game, frame.at(0x9A4u)), word(game, frame.at(0x9A8u)));
     return result != 0u ? 1u : 0u;
 }
 
@@ -212,7 +212,7 @@ u32 find_matching_index(Game &game, u32 list, u32 text, s32 first, s32 span) {
         Holder_make_empty(game, address_of(local_0));
         Holder_copy_3(game, pair_a, text);
         Holder_copy_3(game, pair_b, word(game, list + 0x14u) + offset);
-        func_08A7858C(game, address_of(local_0), table_08CF6FC0, 2u, pair_a);
+        apply_binary_operator(game, address_of(local_0), table_08CF6FC0, 2u, pair_a);
         const u32 object = local_0;
         if (object == 0u) gt_core_null_object_check(game);
         const bool found = call_pointer(game, word(game, word(game, object) + 0x30u), {object}).v0 != 0u;
@@ -314,19 +314,19 @@ u32 check_stream_block(Game &game, u32 self, u32 block, u32 width) {
 
 } // namespace
 
-GT_FUNCTION(0x08899BE4u, func_08899BE4, Void, (Game &game)) {
+GT_FUNCTION(0x08899BE4u, set_up_screen_state_2, Void, (Game &game)) {
     set_up_screen_state(game);
 }
 
-GT_FUNCTION(0x08A98E14u, func_08A98E14, Void, (Game &game, Ptr<Object_08A98E14> self, s32 first, s32 last)) {
+GT_FUNCTION(0x08A98E14u, shift_string_elements_2, Void, (Game &game, Ptr<Object_08A98E14> self, s32 first, s32 last)) {
     shift_string_elements(game, self, first, last);
 }
 
-GT_FUNCTION(0x08A99CB0u, func_08A99CB0, Word, (Game &game, Ptr<Object_08A99CB0> list, Ptr<u32> text, s32 first, s32 span)) {
+GT_FUNCTION(0x08A99CB0u, find_matching_index_2, Word, (Game &game, Ptr<Object_08A99CB0> list, Ptr<u32> text, s32 first, s32 span)) {
     return find_matching_index(game, list, text, first, span);
 }
 
-GT_FUNCTION(0x08B308FCu, func_08B308FC, Word, (Game &game, Ptr<Object_08B2F44C> object, Ptr<u8> pass_through, u32 first, u32 second, u32 a4, u32 a5)) {
+GT_FUNCTION(0x08B308FCu, send_data_to_entries, Word, (Game &game, Ptr<Object_08B2F44C> object, Ptr<u8> pass_through, u32 first, u32 second, u32 a4, u32 a5)) {
     return run_entries_for_pair(game, object, pass_through, first, second, a4, a5);
 }
 
@@ -334,7 +334,7 @@ GT_FUNCTION(0x08B62EA0u, VmiClassTypeInfo_do_find_public_src, Word, (Game &game,
     return query_flagged_entries(game, table, mode, base, other, extra);
 }
 
-GT_FUNCTION(0x08C42530u, func_08C42530, Word, (Game &game, u32 position, u32 last, Ptr<u8> key)) {
+GT_FUNCTION(0x08C42530u, find_element_by_string_2, Word, (Game &game, u32 position, u32 last, Ptr<u8> key)) {
     return find_element_by_string(game, position, last, key);
 }
 

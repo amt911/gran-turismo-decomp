@@ -22,7 +22,7 @@ using namespace structured;
 
 // Inserts into the string-keyed tree of a0 a node for the name at a3 next to node a2 (the side flag is set by a1 or the name order);
 // returns the new 0x18-byte node.
-GT_FUNCTION(0x08C1C0A4u, func_08C1C0A4, Word, (Game &game, Ptr<Object_08C1C0A4> owner, u32 force, Ptr<Object_08C1C0A4_2> neighbour, Ptr<u32> key)) {
+GT_FUNCTION(0x08C1C0A4u, insert_string_keyed_node_2, Word, (Game &game, Ptr<Object_08C1C0A4> owner, u32 force, Ptr<Object_08C1C0A4_2> neighbour, Ptr<u32> key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08C1C0A4u, func_08C1C0A4, Word, (Game &game, Ptr<Object_08C1C0A4> 
         String_copy(game, entry, key);
         func_08A40C24(game, node + 0x14u, key + 4u);
     }
-    func_08B5F2B8(game, left, pointer_cast<Object_08B5F2B8_1>(Ptr<Object_08C1C0A4_result>(node)), pointer_cast<Object_08B5F2B8_1>(neighbour), header);
+    tree_insert_and_rebalance(game, left, pointer_cast<Object_08B5F2B8_1>(Ptr<Object_08C1C0A4_result>(node)), pointer_cast<Object_08B5F2B8_1>(neighbour), header);
     owner->f14 += 1u;
     return node;
 }
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08C2FC7Cu, func_08C2FC7C, Word, (Game &game, Ptr<Object_08C2FC7C> 
         String_copy(game, pointer_cast<Object_08B88F44>(value), address_of(holder->f0));
         value->f4 = holder->f4;
     }
-    func_08B5F2B8(game, left, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(node), end);
+    tree_insert_and_rebalance(game, left, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(node), end);
     owner->f14 += 1u;
     return made;
 }
@@ -108,14 +108,14 @@ GT_FUNCTION(0x08C339E8u, func_08C339E8, Word, (Game &game, Ptr<Object_08C339E8> 
         String_copy(game, pointer_cast<Object_08B88F44>(part), address_of(holder->f0));
         part->f4 = holder->f4;
     }
-    func_08B5F2B8(game, insert_left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(parent), header);
+    tree_insert_and_rebalance(game, insert_left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(parent), header);
     tree->f4.f10.f0 += 1u;
     return made;
 }
 
 // Inserts the text holder `holder` into the list of the owner `tree` as a 0x1C-byte node (ordered by the keys at +4 and the texts),
 // flags it when the flag `left` is clear and the node `parent` is not the head, links it through 0x08B5F2B8 and returns the node.
-GT_FUNCTION(0x08C34990u, func_08C34990, Word, (Game &game, Ptr<Object_08C345A8> tree, Ptr<Object_08B5F174> left, Ptr<Object_08B5F174> parent, Ptr<Object_08C34990_3> holder)) {
+GT_FUNCTION(0x08C34990u, insert_node_by_key_and_text, Word, (Game &game, Ptr<Object_08C345A8> tree, Ptr<Object_08B5F174> left, Ptr<Object_08B5F174> parent, Ptr<Object_08C34990_3> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08C34990u, func_08C34990, Word, (Game &game, Ptr<Object_08C345A8> 
         part->f4 = holder->f4;
         part->f8 = holder->f8;
     }
-    func_08B5F2B8(game, insert_left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(parent), header);
+    tree_insert_and_rebalance(game, insert_left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(parent), header);
     tree->f4.f10.f0 += 1u;
     return made;
 }

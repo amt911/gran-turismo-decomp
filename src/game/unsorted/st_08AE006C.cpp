@@ -18,7 +18,7 @@ using namespace structured;
 
 // Formats the message at 0x08B373EC into the frame buffer with format (a0) and the variadic arguments a2..t3 plus f12,
 // then 0x08ADFC5C clamps a1 to [-0x80, 0x80] and 0x08AE1280 is called with the buffer, its result, the message and f12.
-GT_FUNCTION(0x08AE1418u, func_08AE1418, Void,
+GT_FUNCTION(0x08AE1418u, set_levels_by_formatted_name, Void,
             (Game &game, u32 format, u32 amount, u32 extra2, u32 extra3, u32 extra4, u32 extra5, u32 extra6, u32 extra7, float value)) {
     GT_SHARED_FRAME(0x440u);
     GT_LOCAL(s8, buffer, 0u);
@@ -33,12 +33,12 @@ GT_FUNCTION(0x08AE1418u, func_08AE1418, Void,
     const s32 signed_amount = signed_of(amount);
     const u32 clamped = static_cast<u32>(signed_amount < -0x80 ? -0x80 : (signed_amount < 0x80 ? signed_amount : 0x80));
     const u32 result = func_08ADFC5C(game, clamped);
-    func_08AE1280(game, &buffer, result, value);
+    set_levels_by_name(game, &buffer, result, value);
 }
 
 // Formats the message at 0x08B373EC into the frame buffer with format (a0) and the variadic arguments a1..t3, then calls
 // 0x08AE1280 with the buffer, the volume (f12) clamped and scaled to an integer, the message and f13.
-GT_FUNCTION(0x08AE1498u, func_08AE1498, Void,
+GT_FUNCTION(0x08AE1498u, set_float_levels_by_formatted_name, Void,
             (Game &game, u32 format, u32 extra1, u32 extra2, u32 extra3, u32 extra4, u32 extra5, u32 extra6, u32 extra7, float volume, float value)) {
     GT_SHARED_FRAME(0x440u);
     GT_LOCAL(s8, buffer, 0u);
@@ -59,12 +59,12 @@ GT_FUNCTION(0x08AE1498u, func_08AE1498, Void,
     }
     const float scaled = level * g_08CB60E4;
     const u32 truncated = static_cast<u32>(gt::trunc_word(scaled));
-    func_08AE1280(game, &buffer, truncated, value);
+    set_levels_by_name(game, &buffer, truncated, value);
 }
 
 // Looks up the record (36 bytes each) at table 0x08D40930 index (a0) in the range word(+0x28); when its +0xC has bit 0 set
 // the record is returned. Otherwise, with a1 != 0 and bit 1 of 0x08CDFB3C set, the error is logged; v0 is 0.
-GT_FUNCTION(0x08AE2C98u, func_08AE2C98, Word, (Game &game, s32 index, u32 complain)) {
+GT_FUNCTION(0x08AE2C98u, get_active_record, Word, (Game &game, s32 index, u32 complain)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AE2C98_table> table = pointer_cast<Object_08AE2C98_table>(&g_08D40930);
     if (index >= 0) {
@@ -77,38 +77,38 @@ GT_FUNCTION(0x08AE2C98u, func_08AE2C98, Word, (Game &game, s32 index, u32 compla
         }
     }
     if (complain != 0u && (g_08CDFB3C->f0 & 2u) != 0u) {
-        func_08AD83B8(game, g_08CDFB44, text_08C9145C, 0xC3u, text_08C91468);
+        log_formatted_message(game, g_08CDFB44, text_08C9145C, 0xC3u, text_08C91468);
     }
     return 0u;
 }
 
 // Returns the unsigned byte at (0x08ADA9A0's result for the signed half at object +0x1C) + offset (a1).
-GT_FUNCTION(0x08AE30E0u, func_08AE30E0, Word, (Game &game, Ptr<Object_08AE30E0> object, u32 offset, u32, u32, u32, u32, u32, u32)) {
+GT_FUNCTION(0x08AE30E0u, get_record_byte_at_offset, Word, (Game &game, Ptr<Object_08AE30E0> object, u32 offset, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 base = func_08ADA9A0(game, static_cast<u32>(object->f1C));
+    const u32 base = get_read_pointer(game, static_cast<u32>(object->f1C));
     return u8_at(game, base + offset);
 }
 
 // Reads one byte through 0x08ADACC8 into a one-byte stack buffer for the signed half at object +0x1C, and returns it.
-GT_FUNCTION(0x08AE3110u, func_08AE3110, Word, (Game &game, Ptr<Object_08AE3110> object, u32, u32, u32 fourth, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
+GT_FUNCTION(0x08AE3110u, read_byte_from_ring_buffer, Word, (Game &game, Ptr<Object_08AE3110> object, u32, u32, u32 fourth, u32 fifth, u32 sixth, u32 seventh, u32 eighth)) {
     GT_FRAME(0x20u);
     const u32 buffer = frame.at(0u);
     put8(game, buffer, 0u);
-    func_08ADACC8(game, static_cast<u32>(object->f1C), buffer, 1u, fourth, fifth, sixth, seventh, eighth);
+    read_from_ring_buffer_2(game, static_cast<u32>(object->f1C), buffer, 1u, fourth, fifth, sixth, seventh, eighth);
     return u8_at(game, buffer);
 }
 
 // Calls 0x08AE4120 on self with f12 = the float at 0x08CB6128 and adds its result to the word at self +0x4C.
-GT_FUNCTION(0x08AE4144u, func_08AE4144, Void, (Game &game, Ptr<Object_08AE3678> self, u32 time)) {
+GT_FUNCTION(0x08AE4144u, add_scaled_time, Void, (Game &game, Ptr<Object_08AE3678> self, u32 time)) {
     GT_FRAME(0x10u);
-    const u32 result = func_08AE4120(game, self, time, g_08CB6128);
+    const u32 result = scale_time_by_factor(game, self, time, g_08CB6128);
     self->f4C += result;
 }
 
 // a0 = the object, a1-a3 and t0-t3 = the values of a message: a 1 goes at message +0, the signed half at word(+0x24) +0
 // goes at +8 and the register arguments a1, a2, a3, t0, t1, t2, t3 fill +4, 0xC, 0x10, 0x14, 0x18, 0x1C, 0x20; then
 // 0x08AE85E8 is called with the signed half at object +0x1A and the message.
-GT_FUNCTION(0x08AE44C8u, func_08AE44C8, Void,
+GT_FUNCTION(0x08AE44C8u, send_type_1_message, Void,
             (Game &game, Ptr<Object_08AE3678> object, u32 extra1, u32 extra2, u32 extra3, u32 extra4, u32 extra5, u32 extra6, u32 extra7)) {
     GT_FRAME(0x50u);
     const u32 message = frame.at(0u);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08AE44C8u, func_08AE44C8, Void,
     put(game, message + 0x18u, extra5);
     put(game, message + 0x1Cu, extra6);
     put(game, message + 0x20u, extra7);
-    func_08AE85E8(game, static_cast<u32>(object->f1A), message);
+    dispatch_record_message(game, static_cast<u32>(object->f1A), message);
 }
 
 } // namespace gt::game

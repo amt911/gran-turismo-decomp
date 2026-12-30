@@ -43,11 +43,11 @@ GT_FUNCTION(0x08B862D8u, hException_destroy, Word, (Game &game, Ptr<hException> 
 
 // Runs 0x08A535A4(a0, &holder, a2, a3, t0) with a stack holder built by 0x08A69B3C and released by 0x08A69D68.
 // Returns whatever the last call leaves in v0.
-GT_FUNCTION(0x08B86BE8u, func_08B86BE8, Void, (Game &game, Ptr<Object_0881B068> first, u32 text, u32 third, u32 fourth, u32 fifth)) {
+GT_FUNCTION(0x08B86BE8u, define_member_by_name, Void, (Game &game, Ptr<Object_0881B068> first, u32 text, u32 third, u32 fourth, u32 fifth)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A69B3C, holder, 0u);
     Symbol_from_text(game, &holder, text);
-    func_08A535A4(game, first, &holder.f0, third, fourth, fifth);
+    define_member(game, first, &holder.f0, third, fourth, fifth);
     Symbol_release(game, &holder.f0);
 }
 
@@ -70,21 +70,21 @@ GT_FUNCTION(0x08B87544u, hMap_set_item, Word, (Game &game, Ptr<Object_08A80F84> 
 
 // Builds a 0x1C-byte record (0x08A5BC20, 0x08A98220) with table 0x08CB8CE8, stores a3 at +0x14 and t0 at +0x18, then
 // passes it to 0x08A7C5C8(a0, &slot) with a shared pointer slot built by 0x08A5D414 and released by 0x08A5B9EC.
-GT_FUNCTION(0x08B8782Cu, func_08B8782C, Word, (Game &game, Ptr<Object_08808D54> owner, u32 text, u32, u32 count, u32 extra)) {
+GT_FUNCTION(0x08B8782Cu, register_two_value_member, Word, (Game &game, Ptr<Object_08808D54> owner, u32 text, u32, u32 count, u32 extra)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A69B3C, scratch, 8u);
     GT_LOCAL(Object_08A7C5C8_1, slot, 4u);
     Symbol_from_text(game, &scratch, text);
     const Ptr<Object_08B87684> object = allocate_memory(game, 0x1Cu, 4u);
-    func_08A98220(game, address_of(object->f0), address_of(scratch));
+    Class_08CD4730_construct(game, address_of(object->f0), address_of(scratch));
     object->f0 = methods_08CB8CE8;
     object->f14 = count;
     object->f18 = extra;
     Symbol_release(game, &scratch.f0);
     local_0 = object;
     func_08A5D414(game, &slot.f0, address_of(local_0));
-    func_08A7C5C8(game, owner, &slot);
+    call_method_with_resolved_value(game, owner, &slot);
     return gt_core_holder_destroy(game, &slot.f0);
 }
 
@@ -102,11 +102,11 @@ GT_FUNCTION(0x08B88374u, mRootTransition_destroy, Word, (Game &game, Ptr<mRootTr
 }
 
 // Allocates a 0x14-byte object (0x08B62344) and initializes it with 0x08B88CD4(object, a0+0xC, a0+0x18); returns the object.
-GT_FUNCTION(0x08B88D14u, func_08B88D14, Word, (Game &game, Ptr<Object_08B88BA0> self)) {
+GT_FUNCTION(0x08B88D14u, Class_08CBCD30_create_object_from_two_fields, Word, (Game &game, Ptr<Object_08B88BA0> self)) {
     GT_FRAME(0x10u);
     const u32 owner = self->fC;
     const u32 object = static_cast<u32>(operator_new(game, 0x14u));
-    func_08B88CD4(game, object, owner, self->f18);
+    Class_08CBCD48_construct(game, object, owner, self->f18);
     return object;
 }
 
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08B89238u, func_08B89238, Void, (Game &game, Ptr<Object_08B89238> 
     GT_FRAME(0x10u);
     for (Ptr<Object_08B89238> source = begin; source != end; ++source, ++destination) {
         if (destination != 0u) {
-            func_0896418C(game, destination, source);
+            copy_vec4_over_default_2(game, destination, source);
             destination->f10 = source->f10;
         }
     }
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08B89238u, func_08B89238, Void, (Game &game, Ptr<Object_08B89238> 
 // Finds the first position in [first, last) where the needle [needle, needle_end) matches under predicate(position, needle)
 // (t0, non-zero on match). A one-character needle is a plain scan; a longer one scans for the first character, then checks
 // the rest and retries after that match. Returns the position found, or last.
-GT_FUNCTION(0x08B8D5D8u, func_08B8D5D8, Word, (Game &game, u32 first, u32 last, u32 needle, u32 needle_end, u32 predicate)) {
+GT_FUNCTION(0x08B8D5D8u, search_subsequence, Word, (Game &game, u32 first, u32 last, u32 needle, u32 needle_end, u32 predicate)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);

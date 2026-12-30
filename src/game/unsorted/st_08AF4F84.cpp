@@ -16,11 +16,11 @@ using namespace structured;
 
 // Tail call to 0x08AF4F34 with (0, 0xFFFF) as its first two arguments.
 GT_FUNCTION(0x08AF4F84u, func_08AF4F84, Word, (Game &game)) {
-    return func_08AF4F34(game, 0u, 0xFFFFu);
+    return manage_static_mutex(game, 0u, 0xFFFFu);
 }
 
 // Returns 1 when the word at +0 is the tag "3SXT" or "3SXt" (0x54585333 / 0x74585333), else 0.
-GT_FUNCTION(0x08AF6CE8u, func_08AF6CE8, Word, (Game &game, Ptr<Object_08AF6CE8> self)) {
+GT_FUNCTION(0x08AF6CE8u, has_3sxt_tag, Word, (Game &game, Ptr<Object_08AF6CE8> self)) {
     const u32 tag = self->f0;
     return ((tag + 0xABA7ACCDu) == 0u ? 1u : 0u) | ((tag + 0x8BA7ACCDu) == 0u ? 1u : 0u);
 }
@@ -28,7 +28,7 @@ GT_FUNCTION(0x08AF6CE8u, func_08AF6CE8, Word, (Game &game, Ptr<Object_08AF6CE8> 
 // Sets up the record at +0: the half at +0xE is 1 when the half at +4 is at least 2, bytes +0x16/+0x17 are 1, the half at +0xC
 // and the word at +0x10 are 0, and the half at +0x14 is 1 when the float at the word +8 is negative (NaN gives 0).
 // Returns that flag in v0 (the high word of the pair is not part of the result).
-GT_FUNCTION(0x08AF6FE0u, func_08AF6FE0, Void, (Game &game, Ptr<Object_08AF6FE0> record)) {
+GT_FUNCTION(0x08AF6FE0u, reset_record_state_2, Void, (Game &game, Ptr<Object_08AF6FE0> record)) {
     const Ptr<Object_08AF6FE0_source> source = record->f8;
     const u32 kind = record->f4;
     record->fE = kind >= 2u ? 1u : 0u;
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08AF6FE0u, func_08AF6FE0, Void, (Game &game, Ptr<Object_08AF6FE0> 
 }
 
 // Returns 0 when the float argument is above the threshold at 0x08CE0A14, 1 when above half of it, 2 when above a quarter, else 3.
-GT_FUNCTION(0x08AF826Cu, func_08AF826C, Word, (Game &game, float value)) {
+GT_FUNCTION(0x08AF826Cu, get_threshold_band, Word, (Game &game, float value)) {
     const float threshold = g_08CE0A14;
     if (threshold < value) {
         return 0u;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08AF826Cu, func_08AF826C, Word, (Game &game, float value)) {
 }
 
 // Gives the 12-byte slot base + index*12 a new key and refreshes it (0x08AF6CE0(key)), unless it already has that key.
-GT_FUNCTION(0x08AF8858u, func_08AF8858, Word, (Game &game, Ptr<Object_08AF8858> base, u32 index, Ptr<Object_08AF6CE0> key)) {
+GT_FUNCTION(0x08AF8858u, set_slot_key, Word, (Game &game, Ptr<Object_08AF8858> base, u32 index, Ptr<Object_08AF6CE0> key)) {
     const Ptr<Object_08AF8858> slot = base + index * 12u;
     const Ptr<Object_08AF6CE0> current = slot->f0;
     if (current == key) return current;
@@ -67,11 +67,11 @@ GT_FUNCTION(0x08AF8858u, func_08AF8858, Word, (Game &game, Ptr<Object_08AF8858> 
 
 // Tail call to 0x08AF961C with (1, 0xFFFF) as its first two arguments.
 GT_FUNCTION(0x08AF96B4u, func_08AF96B4, Word, (Game &game)) {
-    return func_08AF961C(game, 1u, 0xFFFFu);
+    return init_static_globals(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08B58960 with the floats at +0x20/+0x24 of self, then 0x08B52A08 on self+0x2C; returns 1 when that returns non-zero.
-GT_FUNCTION(0x08AFAC20u, func_08AFAC20, Word, (Game &game, Ptr<Object_08AFA3F0> self)) {
+GT_FUNCTION(0x08AFAC20u, Class_08CD7738_use_picture_as_depth, Word, (Game &game, Ptr<Object_08AFA3F0> self)) {
     GT_FRAME(0x10u);
     render::set_depth_range(game, self->f20, self->f24);
     const u32 found = render::use_picture_as_depth(game, address_of(self->f2C));
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08AFAC20u, func_08AFAC20, Word, (Game &game, Ptr<Object_08AFA3F0> 
 }
 
 // Initialises the object at a0: vtable 0x08CD7798 at +0, zeros at +4..+0x20, 1.0f at +0x24 (f0 = 1.0f).
-GT_FUNCTION(0x08AFB324u, func_08AFB324, Word, (Game &game, Ptr<Object_08AFB068> object)) {
+GT_FUNCTION(0x08AFB324u, Class_08CD7798_construct, Word, (Game &game, Ptr<Object_08AFB068> object)) {
     object->f0 = methods_08CD7798;
     object->f24 = 1.0f;
     for (u32 offset = 4u; offset < 0x24u; offset += 4u) put(game, object + offset, 0u);

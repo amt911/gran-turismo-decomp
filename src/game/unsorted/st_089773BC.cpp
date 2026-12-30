@@ -58,14 +58,14 @@ GT_FUNCTION(0x089773BCu, func_089773BC, Void, (Game &game, Ptr<Object_089771F4> 
 }
 
 // Returns the unsigned word at +0x1B0 of the object as a float divided by 60.
-GT_FUNCTION(0x089775D8u, func_089775D8, Float, (Game &game, Ptr<Object_089775D8> self)) {
+GT_FUNCTION(0x089775D8u, get_time_after_last_input, Float, (Game &game, Ptr<Object_089775D8> self)) {
     const u32 ticks = self->f1B0;
     return static_cast<float>(ticks) / 60.0f;
 }
 
 // Unless the byte at +0x1B4 of the object is set, takes the target from 0x08977260 and, when its byte at +0x6E is set, runs its
 // virtual +0x16C with the float argument.
-GT_FUNCTION(0x0897767Cu, func_0897767C, Word, (Game &game, Ptr<mUpdateContext> self, float value)) {
+GT_FUNCTION(0x0897767Cu, mUpdateContext_forward_value_to_target, Word, (Game &game, Ptr<mUpdateContext> self, float value)) {
     u32 target;
     u32 method;
     {
@@ -88,7 +88,7 @@ GT_FUNCTION(0x08977754u, mUpdateContext_enlist_at_start, Void, (Game &game)) {
 }
 
 // Counts the nonzero words among the four at +0x19C of the object.
-GT_FUNCTION(0x08977760u, func_08977760, Word, (Game &game, Ptr<Object_08977760> self)) {
+GT_FUNCTION(0x08977760u, count_nonzero_slots, Word, (Game &game, Ptr<Object_08977760> self)) {
     const Ptr<u32> slots = address_of(self->f19C);
     u32 used = 0u;
     for (u32 index = 0u; index < 4u; ++index) {
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08977760u, func_08977760, Word, (Game &game, Ptr<Object_08977760> 
 
 // Unless the byte at +0x1B4 of the object is set, takes the target from 0x08977260 and, when its byte at +0x6E is set, passes it
 // and the float argument to 0x089AA708.
-GT_FUNCTION(0x08977790u, func_08977790, Void, (Game &game, Ptr<Object_08977790> self, float value)) {
+GT_FUNCTION(0x08977790u, mUpdateContext_advance_target_position, Void, (Game &game, Ptr<mUpdateContext> self, float value)) {
     u32 target;
     {
         GT_FRAME(0x20u);
@@ -108,11 +108,11 @@ GT_FUNCTION(0x08977790u, func_08977790, Void, (Game &game, Ptr<Object_08977790> 
         target = func_08977260(game, pointer_cast<Object_08977260>(self));
         if (Ptr<Object_089A8920>(target)->f6E == 0u) return;
     }
-    func_089AA708(game, target, value);
+    move_position_toward_target(game, target, value);
 }
 
 // As 0x08977790, but through the target's virtual +0x168.
-GT_FUNCTION(0x089777E0u, func_089777E0, Word, (Game &game, Ptr<mUpdateContext> self, float value)) {
+GT_FUNCTION(0x089777E0u, mUpdateContext_forward_value_to_target_alternate, Word, (Game &game, Ptr<mUpdateContext> self, float value)) {
     u32 target;
     u32 method;
     {
@@ -142,7 +142,7 @@ GT_FUNCTION(0x089795ACu, MUpdateContext_getProjectionArea, Word, (Game &game, u3
     mUpdateContext_holder_from(game, &source_slot, context_holder);
     const Ptr<Object_089772F4> source = source_slot;
     if (source == 0u) gt_core_null_object_check(game);
-    func_089772F4(game, source, frame.at(0x18u), &local_1C, &local_20, &local_24);
+    get_projection_area(game, source, frame.at(0x18u), &local_1C, &local_20, &local_24);
     ArrayObject_make(game, &list_slot, 4u);
 
     for (u32 index = 0u; index < 4u; ++index) {
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08979820u, MUpdateContext_addTickCallback, Void, (Game &game, u32 
     mUpdateContext_holder_from(game, &source_slot, context_holder);
     const u32 source = source_slot;
     if (source == 0u) gt_core_null_object_check(game);
-    const u32 number = func_089797C0(game, source, key);
+    const u32 number = add_tick_callback(game, source, key);
     adhoc_new_integer_object(game, address_of(number_slot), number);
     if (out != address_of(number_slot)) gt_core_holder_reset(game, out, number_slot);
     gt_core_holder_destroy(game, &number_slot);
@@ -186,18 +186,18 @@ GT_FUNCTION(0x0897A238u, mUpdateContext_fill_class, Word, (Game &game)) {
 
 // Spawns the effects of one cell of the grid: (grid, row, column, effect source). The cell's current kind (0x08977904) and its
 // next one (0x089773A8) pick the table words; returns 1 when an effect was added, else 0.
-GT_FUNCTION(0x0897C134u, func_0897C134, Word, (Game &game, Ptr<Object_089771F4> grid, u32 row, u32 column, Ptr<Object_08809BB0_1> effect)) {
+GT_FUNCTION(0x0897C134u, push_cell_key_events, Word, (Game &game, Ptr<Object_089771F4> grid, u32 row, u32 column, Ptr<Object_08809BB0_1> effect)) {
     Frame frame(game, 0x60u);
     if (grid->f203 != 0u && grid->f202 != 0u && column == 1u) {
         return 0u;
     }
-    func_089AA95C(game, effect, frame.at(0x18u), frame.at(0x1Cu));
-    const Ptr<Object_08968668> state = func_089AAC8C(game, effect);
+    get_locked_float_pair(game, effect, frame.at(0x18u), frame.at(0x1Cu));
+    const Ptr<Object_08968668> state = mRenderContext_getRootWindow(game, effect);
     if (state == 0u) {
         return 0u;
     }
     const u32 width = (word(game, state + 0x138u) & 0x20u) != 0u ? 8u : 4u;
-    const s32 current = signed_of(func_08977904(game, grid, row, column, width));
+    const s32 current = signed_of(get_stick_direction_with_repeat(game, grid, row, column, width));
     const s32 next = signed_of(func_089773A8(game, grid, row, column));
     const Ptr<u8> cell = row * 2u + grid + column + 0x14Au;
 
@@ -235,7 +235,7 @@ GT_FUNCTION(0x0897C134u, func_0897C134, Word, (Game &game, Ptr<Object_089771F4> 
 
 // Calls 0x0897D580 with (1, 0xFFFF).
 GT_FUNCTION(0x0897D5C4u, func_0897D5C4, Word, (Game &game)) {
-    return func_0897D580(game, 1u, 0xFFFFu);
+    return run_static_constructor(game, 1u, 0xFFFFu);
 }
 
 } // namespace gt::game

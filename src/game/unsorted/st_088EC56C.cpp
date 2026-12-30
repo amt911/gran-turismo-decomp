@@ -101,7 +101,7 @@ static u32 construct_041(Game &game, u32 self) {
     const u32 length = word(game, self + 0xE0u);
     put(game, self + 0xDCu, halves);
     local_0.f0 = 0xFFFFFFFFu;
-    func_08BB8760(game, halves, halves + length * 2u, &local_0);
+    fill_halfword_range_2(game, halves, halves + length * 2u, &local_0);
     const u32 begin = word(game, self + 0xDCu);
     put(game, self + 0xE4u, begin);
     return begin;
@@ -109,7 +109,7 @@ static u32 construct_041(Game &game, u32 self) {
 
 // When the object (a2) has a word at +0xB4, hands 0x088EDD5C a request built on the stack and, if the object's source
 // (+0x538, virtual +0xA0) then answers non-zero, calls 0x088EE154(object, a0).
-GT_FUNCTION(0x088EC56Cu, func_088EC56C, Word, (Game &game, u32 caller, u32 lookup_key, Ptr<Object_088EC56C_2> object)) {
+GT_FUNCTION(0x088EC56Cu, queue_found_entry_request, Word, (Game &game, u32 caller, u32 lookup_key, Ptr<Object_088EC56C_2> object)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
     const u32 source = object->f538;
@@ -127,15 +127,15 @@ GT_FUNCTION(0x088EC56Cu, func_088EC56C, Word, (Game &game, u32 caller, u32 looku
     put(game, frame.at(0xCu), field_10);
     put(game, frame.at(0x14u), 0u);
     put8(game, frame.at(0x18u), 0u);
-    func_088EDD5C(game, object, found, frame.at(0u));
+    queue_ring_request_2(game, object, found, frame.at(0u));
     const u32 current = object->f538;
     if ((result = call_virtual(game, current, 0xA0u, {current}).v0) == 0u) return result;
-    return func_088EE154(game, object, caller);
+    return push_ring_value(game, object, caller);
 }
 
 // Message handler (a0 = sender id, a1 = message 0..14, a2 = data, a3 = length, t0 = object): stores the records the
 // messages carry, calls the object's callbacks (+0x4E0, +0x4F4). The object's own id only passes the messages in 0x3128.
-GT_FUNCTION(0x088ED758u, func_088ED758, Word, (Game &game, u32 id, u32 message, Ptr<Object_088ED758_2> data, u32 length, Ptr<Object_088ED758_4> self)) {
+GT_FUNCTION(0x088ED758u, handle_message, Word, (Game &game, u32 id, u32 message, Ptr<Object_088ED758_2> data, u32 length, Ptr<Object_088ED758_4> self)) {
     GT_FRAME(0x70u);
     const u32 owner = self->f538;
     const u32 owner_id = call_virtual(game, owner, 0x90u, {owner}).v0;
@@ -333,7 +333,7 @@ GT_FUNCTION(0x088ED758u, func_088ED758, Word, (Game &game, u32 id, u32 message, 
             put(game, request + 8u, 0u);
             put(game, request + 0x1Cu, 0u);
             put(game, request + 0xCu, id);
-            result = func_08B09538(game, request);
+            result = invoke_global_handler(game, request);
             break;
         }
     case 14: {
@@ -349,13 +349,13 @@ GT_FUNCTION(0x088ED758u, func_088ED758, Word, (Game &game, u32 id, u32 message, 
 }
 
 // Under the lock at object +8, runs 0x088EEDD8 on each of the four 0x90-byte entries of the table at object +4.
-GT_FUNCTION(0x088EF0A8u, func_088EF0A8, Word, (Game &game, Ptr<Object_088EEF20> object)) {
+GT_FUNCTION(0x088EF0A8u, copy_all_source_buffers, Word, (Game &game, Ptr<Object_088EEF20> object)) {
     const Ptr<Object_08ACD7F4_1> section = address_of(object->f8);
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, section);
         for (u32 offset = 0u; offset != 0x240u; offset += 0x90u) {
-            func_088EEDD8(game, object->f4 + offset);
+            copy_between_source_and_buffer(game, object->f4 + offset);
         }
     }
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, section));
@@ -363,7 +363,7 @@ GT_FUNCTION(0x088EF0A8u, func_088EF0A8, Word, (Game &game, Ptr<Object_088EEF20> 
 
 // Reads a record from a stream into dest (a1), cleared to the size the object (a0) reports: header bytes, a count, then
 // `count` 0x54-byte entries, `count` 8-byte entries and `count` single bytes.
-GT_FUNCTION(0x088F03E4u, func_088F03E4, Word, (Game &game, Ptr<Object_088DB5CC_1> self, Ptr<u8> dest)) {
+GT_FUNCTION(0x088F03E4u, Class_08CC3A50_write_description, Word, (Game &game, Ptr<Object_088DB5CC_1> self, Ptr<u8> dest)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, count_slot, 0u);
     const u32 stream = frame.at(4u);
@@ -376,7 +376,7 @@ GT_FUNCTION(0x088F03E4u, func_088F03E4, Word, (Game &game, Ptr<Object_088DB5CC_1
     const u32 next = func_08BB8ABC(game, stream, self + 0xC9u);
     func_08BB8ABC(game, next, self + 0xCAu);
     func_08BB8B14(game, stream, self + 0xCBu);
-    const u32 result = func_08BB8AE8(game, stream, address_of(count_slot));
+    const u32 result = write_four_bytes_2(game, stream, address_of(count_slot));
     u32 count = count_slot;
     if (count == 0u) return result;
 

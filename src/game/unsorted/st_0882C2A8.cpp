@@ -221,12 +221,12 @@ GT_FUNCTION(0x0882C2A8u, mOrganizer_register_members, Word, (Game &game, Ptr<Obj
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, created);
 
-    u32 result = func_08B8850C(game, self, &g_08CF6F14, 0x0882D9B8u);
+    u32 result = register_method_by_symbol(game, self, &g_08CF6F14, 0x0882D9B8u);
     for (const Registration &entry : registrations) {
         if (entry.second_handler != 0u)
-            result = func_08B878E8(game, self, entry.name, entry.handler, entry.second_handler);
+            result = register_attribute(game, self, entry.name, entry.handler, entry.second_handler);
         else
-            result = func_08B87108(game, self, entry.name, entry.handler);
+            result = register_native_method(game, self, entry.name, entry.handler);
     }
     return result;
 }

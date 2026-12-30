@@ -26,7 +26,7 @@ using namespace st_08A5EC30;
 
 // Increments the 64-bit counter at self+0x18/+0x1C, passes the old counter (lo, hi) and the carry to 0x08A5DEE8 into the
 // holder slot on the frame, resets the holder `target` to the new value when it is not the frame slot, and destroys the frame slot.
-GT_FUNCTION(0x08A5EC30u, func_08A5EC30, Word, (Game &game, Ptr<Object_08A5EC30> self, u32 target)) {
+GT_FUNCTION(0x08A5EC30u, post_increment_value, Word, (Game &game, Ptr<Object_08A5EC30> self, u32 target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 low = self->f18;
@@ -46,11 +46,11 @@ GT_FUNCTION(0x08A5EC30u, func_08A5EC30, Word, (Game &game, Ptr<Object_08A5EC30> 
 GT_FUNCTION(0x08A5F5A0u, hUInt_to_double, DoubleWord, (Game &game, Ptr<hUInt> self)) {
     GT_FRAME(0x10u);
     const Ptr<u8> value = self->f14;
-    const u64 both = func_08B71CE0(game, value);
+    const u64 both = convert_int_to_double(game, value);
     const u32 low = static_cast<u32>(both);
     const u32 high = static_cast<u32>(both >> 32);
     if (signed_of(value) >= 0) return both;
-    return func_08B71328(game, low, high, 0u, 0x41F00000u);
+    return double_add(game, low, high, 0u, 0x41F00000u);
 }
 
 // Callback (a1 = destination, kind = kind, a3 = value): only kind 1 acts; it builds the value into the frame slot, converts
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A614A8u, adhoc_init_25D310_append, Word, (Game &game, u32, u32 d
     hThreadGroup_holder_from(game, &local_0, destination);
     const Ptr<Object_08A61444> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
-    func_08A61444(game, object, address_of(scratch));
+    append_entry(game, object, address_of(scratch));
     gt_core_holder_destroy(game, &local_0);
     return gt_core_holder_destroy(game, &scratch);
 }
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A614A8u, adhoc_init_25D310_append, Word, (Game &game, u32, u32 d
 // this in the slot; then while limit < (this[0x28] - this[0x24]) / 4 calls 0x08A63C5C(this, limit) into this[0x50]
 // (answer 2 ends the loop and is returned). Otherwise returns this[0x50]. Finally restores the slot and releases and
 // clears this[0x1C].
-GT_FUNCTION(0x08A63F1Cu, func_08A63F1C, Word, (Game &game, Ptr<Object_08A61584> self, u32 limit)) {
+GT_FUNCTION(0x08A63F1Cu, run_as_current_until_depth, Word, (Game &game, Ptr<Object_08A61584> self, u32 limit)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A63F1C_slot> slot = self->f20;
     const Ptr<Object_08A61584> previous = slot->f0;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A63F1Cu, func_08A63F1C, Word, (Game &game, Ptr<Object_08A61584> 
             current = current->f50;
             break;
         }
-        const Ptr<Object_08A61584> answer = func_08A63C5C(game, current, limit);
+        const Ptr<Object_08A61584> answer = run_until_stack_depth(game, current, limit);
         current->f50 = answer;
         if (answer == 2u) {
             current = 2u;
@@ -104,10 +104,10 @@ GT_FUNCTION(0x08A63F1Cu, func_08A63F1C, Word, (Game &game, Ptr<Object_08A61584> 
 }
 
 // Constructor of self: calls 0x08A644FC(self, 0x1C, other) and sets the vtable to 0x08CD2CF0.
-GT_FUNCTION(0x08A645ECu, func_08A645EC, Void, (Game &game, Ptr<Object_08A64594> self, u32 other)) {
+GT_FUNCTION(0x08A645ECu, Class_08CD2CF0_construct, Void, (Game &game, Ptr<Object_08A64594> self, u32 other)) {
     {
         GT_FRAME(0x10u);
-        func_08A644FC(game, pointer_cast<Object_08A644FC>(self), 0x1Cu, other);
+        Class_08CD2868_construct(game, pointer_cast<Object_08A644FC>(self), 0x1Cu, other);
         self->f0 = methods_08CD2CF0;
     }
 }

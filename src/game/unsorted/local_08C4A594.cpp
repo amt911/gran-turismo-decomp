@@ -49,17 +49,17 @@ void vector_reserve_scaled(Game &game, u32 self, u32 count, u32 shift, u32 inver
 } // namespace
 
 // Reserves `count` elements in the 6-byte-element vector `self`.
-GT_FUNCTION(0x08C4A594u, func_08C4A594, Void, (Game &game, Ptr<Object_08C4A594> self, u32 count)) {
+GT_FUNCTION(0x08C4A594u, reserve_six_byte_records, Void, (Game &game, Ptr<Object_08C4A594> self, u32 count)) {
     vector_reserve_scaled(game, self, count, 1u, 0xAAAAAAABu, 0x2AAAAAAAu, 6u, 0x08C49F24u, 0x08C49F14u);
 }
 
 // Reserves `count` elements in the 240-byte-element vector `self`.
-GT_FUNCTION(0x08C4A6B0u, func_08C4A6B0, Void, (Game &game, Ptr<Object_08C4A594> self, u32 count)) {
+GT_FUNCTION(0x08C4A6B0u, reserve_240_byte_records, Void, (Game &game, Ptr<Object_08C4A594> self, u32 count)) {
     vector_reserve_scaled(game, self, count, 4u, 0xEEEEEEEFu, 0x01111111u, 240u, 0x08C49F74u, 0x08C49F64u);
 }
 
 // Reserves `count` elements in the 84-byte-element vector `self`.
-GT_FUNCTION(0x08C4A7CCu, func_08C4A7CC, Void, (Game &game, Ptr<Object_08C4A594> self, u32 count)) {
+GT_FUNCTION(0x08C4A7CCu, reserve_large_records, Void, (Game &game, Ptr<Object_08C4A594> self, u32 count)) {
     vector_reserve_scaled(game, self, count, 2u, 0x3CF3CF3Du, 0x030C30C3u, 84u, 0x08C49E50u, 0x08C49E40u);
 }
 

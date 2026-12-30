@@ -48,7 +48,7 @@ u32 add_to_keyed_list(Game &game, u32 self, u32 key_pointer, u32 head_offset, u3
         const u32 node = word(game, head + 4u);
         const u32 list = node + 0xCu;
         const u32 created = func_08A65A54(game, 0u);
-        const u32 value = func_08A8C628(game, self, created);
+        const u32 value = register_and_append_entry(game, self, created);
         put(game, frame.at(4u), value);
         return push_value(game, list, value, frame.at(4u));
     }
@@ -63,7 +63,7 @@ u32 add_to_keyed_list(Game &game, u32 self, u32 key_pointer, u32 head_offset, u3
     }
     const u32 list = node + 0xCu;
     const u32 created = func_08A65A54(game, 0u);
-    const u32 value = func_08A8C628(game, self, created);
+    const u32 value = register_and_append_entry(game, self, created);
     local_0 = value;
     return push_value(game, list, value, address_of(local_0));
 }
@@ -71,12 +71,12 @@ u32 add_to_keyed_list(Game &game, u32 self, u32 key_pointer, u32 head_offset, u3
 } // namespace
 
 // Adds the fixed message to the keyed list at self + 0x3C, using the key at key_pointer.
-GT_FUNCTION(0x08A8CA60u, func_08A8CA60, Word, (Game &game, Ptr<Object_08A8C628> self, u32 key_pointer)) {
+GT_FUNCTION(0x08A8CA60u, add_to_keyed_list_2, Word, (Game &game, Ptr<Object_08A8C628> self, u32 key_pointer)) {
     return add_to_keyed_list(game, self, key_pointer, 0x3Cu, text_08CB1D14);
 }
 
 // Adds the fixed message to the keyed list at self + 0x34, using the key at key_pointer.
-GT_FUNCTION(0x08A8CBA8u, func_08A8CBA8, Word, (Game &game, Ptr<Object_08A8C628> self, u32 key_pointer)) {
+GT_FUNCTION(0x08A8CBA8u, add_to_other_keyed_list, Word, (Game &game, Ptr<Object_08A8C628> self, u32 key_pointer)) {
     return add_to_keyed_list(game, self, key_pointer, 0x34u, text_08CB1D38);
 }
 

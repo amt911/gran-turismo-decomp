@@ -23,11 +23,11 @@ u32 build_2c_and_store(Game &game, u32 slot, u32 arg1, u32 arg2, u32 arg3, u32 a
 
 } // namespace
 
-GT_FUNCTION(0x0899C7F4u, func_0899C7F4, Word, (Game &game, u32 slot, u32 arg1, u32 arg2, u32 arg3, u32 arg4)) {
+GT_FUNCTION(0x0899C7F4u, create_script_event, Word, (Game &game, u32 slot, u32 arg1, u32 arg2, u32 arg3, u32 arg4)) {
     return build_2c_and_store(game, slot, arg1, arg2, arg3, arg4, 0x0899C6E0u);
 }
 
-GT_FUNCTION(0x0899CA0Cu, func_0899CA0C, Word, (Game &game, u32 slot, u32 arg1, u32 arg2, u32 arg3, u32 arg4)) {
+GT_FUNCTION(0x0899CA0Cu, create_script_event_2, Word, (Game &game, u32 slot, u32 arg1, u32 arg2, u32 arg3, u32 arg4)) {
     return build_2c_and_store(game, slot, arg1, arg2, arg3, arg4, 0x0899C900u);
 }
 

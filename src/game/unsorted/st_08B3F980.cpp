@@ -15,17 +15,17 @@ using namespace structured;
 
 // (object, value): when 0x08B3F910(object, value) is non-zero returns 0x08B3F964(object, value, 4); else returns 1 when
 // 0x08B36170(object+4, value+4, 4) is zero, else 0.
-GT_FUNCTION(0x08B3F980u, func_08B3F980, Word, (Game &game, Ptr<Object_08B3F7CC> object, Ptr<Object_08838DA8_1> value)) {
+GT_FUNCTION(0x08B3F980u, is_four_byte_key_equal, Word, (Game &game, Ptr<Object_08B3F7CC> object, Ptr<Object_08838DA8_1> value)) {
     GT_FRAME(0x10u);
-    if (func_08B3F910(game, object) != 0u) {
-        return func_08B3F964(game, object, pointer_cast<Object_08B3F964_1>(value));
+    if (has_nonzero_key(game, object) != 0u) {
+        return has_matching_key(game, object, pointer_cast<Object_08B3F964_1>(value));
     }
     const u32 compared = gt_libc_memcmp(game, object + 4u, value + 4u, 4u);
     return compared == 0u ? 1u : 0u;
 }
 
 // Tail calls the handler at self+0x98C, with the word at self+0x988 as its second argument, when it is set and `mode` is 0x348.
-GT_FUNCTION(0x08B40B7Cu, func_08B40B7C, Void, (Game &game, Ptr<Object_08B40B7C> self, u32, u32 third, u32 record, u32 mode, u32 sixth, u32 seventh, u32 eighth)) {
+GT_FUNCTION(0x08B40B7Cu, forward_matching_record, Void, (Game &game, Ptr<Object_08B40B7C> self, u32, u32 third, u32 record, u32 mode, u32 sixth, u32 seventh, u32 eighth)) {
     const u32 handler = self->f98C;
     if (handler == 0u) return;
     if (mode != 0x348u) return;
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B40B7Cu, func_08B40B7C, Void, (Game &game, Ptr<Object_08B40B7C> 
 // When `mode` is 0x28, halves the signed 64-bit sum of the record's +0x18 pair and the difference between its +0x10 pair and what the
 // virtual +0x1C of the object at self+0xB0 returns, into self+0x920; a zero flag byte at record+0x20 stores -1 at self+0xBC instead.
 // The flag byte is then copied to self+0xB9.
-GT_FUNCTION(0x08B40C48u, func_08B40C48, Void, (Game &game, Ptr<Object_08B40C48> self, u32 second, u32 third, Ptr<Object_08B40C48_3> record, u32 mode, u32 sixth, u32 seventh, u32 eighth)) {
+GT_FUNCTION(0x08B40C48u, update_time_offset, Void, (Game &game, Ptr<Object_08B40C48> self, u32 second, u32 third, Ptr<Object_08B40C48_3> record, u32 mode, u32 sixth, u32 seventh, u32 eighth)) {
     GT_FRAME(0x20u);
     if (mode != 0x28u) return;
     if (record->f20 == 0u) {
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B40C48u, func_08B40C48, Void, (Game &game, Ptr<Object_08B40C48> 
 // self+0x918/+0x91C as a magnitude, and either returns early (v0 = the object at self+0x930 when its +0x644 word is 0x64,
 // else 1/0 from the thresholds) or builds a record in a 0x550-byte frame with 0x08B47AB8/0x08B47AD4/0x08B47B40, stores
 // the stamp and calls 0x08B426A8(self, virtual +0x94 of self, record, 1) and 0x08B47ACC(record).
-GT_FUNCTION(0x08B42710u, func_08B42710, Void, (Game &game, Ptr<Object_08B08450> self, u32 mode_word)) {
+GT_FUNCTION(0x08B42710u, send_throttled_timestamp, Void, (Game &game, Ptr<Object_08B08450> self, u32 mode_word)) {
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x550u);
     GT_LOCAL(Object_08B47B28, local_0, 0u);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B42710u, func_08B42710, Void, (Game &game, Ptr<Object_08B08450> 
     self->f910[2u] = stamp_low;
     self->f910[3u] = stamp_high;
     const u32 handler = call_virtual(game, self, 0x94u, {self}).v0;
-    func_08B426A8(game, self, handler, pointer_cast<Object_08B42618_2>(&local_0), 1u);
+    apply_to_entry_by_key(game, self, handler, pointer_cast<Object_08B42618_2>(&local_0), 1u);
     func_08B47ACC(game);
 }
 

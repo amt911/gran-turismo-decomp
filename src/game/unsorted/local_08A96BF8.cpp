@@ -48,7 +48,7 @@ u32 combine_or(u32 field, u32 value) { return field | value; }
 } // namespace
 
 // Stores (signed byte of `self` and the number of the listed object) into `destination`.
-GT_FUNCTION(0x08A96BF8u, func_08A96BF8, Word, (Game &game, u32 self, u32 destination, u32, u32 list)) {
+GT_FUNCTION(0x08A96BF8u, bitwise_and_argument, Word, (Game &game, u32 self, u32 destination, u32, u32 list)) {
     return store_combined(game, self, destination, list, combine_and);
 }
 
@@ -59,9 +59,9 @@ GT_FUNCTION(0x08A96C78u, func_08A96C78, Word, (Game &game, u32 self, u32 destina
 
 // Looks up the 64-bit value entry for `key` and returns its pair (kinds 4 and 5 convert float or pair);
 // on a miss returns the fallback pair.
-GT_FUNCTION(0x08B1D9C8u, func_08B1D9C8, DoubleWord, (Game &game, u32 key, u32, u32 fallback_low, u32 fallback_high)) {
+GT_FUNCTION(0x08B1D9C8u, get_int64_value_or_default, DoubleWord, (Game &game, u32 key, u32, u32 fallback_low, u32 fallback_high)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08B1D9C8_holder> holder = static_cast<u32>(func_08B1DEB4(game, &g_08D68A94, key));
+    const Ptr<Object_08B1D9C8_holder> holder = static_cast<u32>(find_node_by_path(game, &g_08D68A94, key));
     const u64 fallback = pair(fallback_low, fallback_high);
     if (holder == 0u) return fallback;
     const Ptr<Object_08B1D9C8_entry> entry = holder->f0;
@@ -76,11 +76,11 @@ GT_FUNCTION(0x08B1D9C8u, func_08B1D9C8, DoubleWord, (Game &game, u32 key, u32, u
     case 1u:
         return pair(bits(entry->f8), 0u);
     case 4u:
-        return func_08B6F4D0(game, entry->f8);
+        return convert_float_to_int64(game, entry->f8);
     case 5u: {
         const u32 low = bits(entry->f8);
         const u32 high = entry->fC;
-        return func_08B6F300(game, low, high);
+        return convert_double_to_int64(game, low, high);
     }
     default: {
         const u32 low = bits(entry->f8);
@@ -109,13 +109,13 @@ GT_FUNCTION(0x08BF5AC0u, func_08BF5AC0, Word, (Game &game, Ptr<Object_08BE8DE8> 
 }
 
 // Initialises `node` with `value` and the two words of `pair_address`, then continues in func_08C02400.
-GT_FUNCTION(0x08C02424u, func_08C02424, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
+GT_FUNCTION(0x08C02424u, init_and_push_free_node_2, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
     node_init(game, node, value, pair_address);
     return func_08C02400(game, node);
 }
 
 // Initialises `node` with `value` and the two words of `pair_address`, then continues in func_08C06438.
-GT_FUNCTION(0x08C0645Cu, func_08C0645C, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
+GT_FUNCTION(0x08C0645Cu, init_and_push_free_node_3, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
     node_init(game, node, value, pair_address);
     return func_08C06438(game, node);
 }
@@ -138,10 +138,10 @@ GT_FUNCTION(0x08C0B44Cu, func_08C0B44C, Word, (Game &game, Ptr<Object_08BE8DE8> 
     return func_08C0B428(game, node);
 }
 
-// Initialises `node` with `value` and the two words of `pair_address`, then continues in func_08C12020.
+// Initialises `node` with `value` and the two words of `pair_address`, then continues in push_node_on_list_3.
 GT_FUNCTION(0x08C12044u, func_08C12044, Word, (Game &game, Ptr<Object_08BE8DE8> node, u32 value, u32 pair_address)) {
     node_init(game, node, value, pair_address);
-    return func_08C12020(game, node);
+    return push_node_on_list_3(game, node);
 }
 
 // Initialises `node` with `value` and the two words of `pair_address`, then continues in func_08C14714.

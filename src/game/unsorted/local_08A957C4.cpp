@@ -54,8 +54,8 @@ GT_FUNCTION(0x08A957C4u, hByteData_register_members, Word, (Game &game, Ptr<Obje
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
-    func_08B8850C(game, object, &g_08CF6F14, 0x08A955F8u);
-    func_08B8A004(game, object, table_08CF6F24, 0x08A94DE0u);
+    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A955F8u);
+    register_value_member_with_pair(game, object, table_08CF6F24, 0x08A94DE0u);
 
     // Two members take a pair of 8-byte values each, passed by address.
     copy_value(game, method_08C8F80C, frame.at(0x48u));
@@ -67,15 +67,15 @@ GT_FUNCTION(0x08A957C4u, hByteData_register_members, Word, (Game &game, Ptr<Obje
 
     // The rest take one value by address.
     copy_value(game, method_08C8F7EC, address_of(local_28));
-    func_08C2D520(game, object, text_08CB21D8, &local_28);
+    add_native_method_with_pair(game, object, text_08CB21D8, &local_28);
     copy_value(game, method_08C8F7E4, address_of(local_20));
     func_08C2D384(game, object, text_08CB21E0, &local_20);
     copy_value(game, method_08C8F7DC, address_of(local_18));
-    func_08C2D1E8(game, object, table_08CF6FD0, &local_18);
+    create_method_node_with_pair(game, object, table_08CF6FD0, &local_18);
     copy_value(game, method_08C8F7D4, address_of(local_10));
-    func_08C2D1E8(game, object, table_08CF6FC0, &local_10);
+    create_method_node_with_pair(game, object, table_08CF6FC0, &local_10);
     copy_value(game, method_08C8F7CC, address_of(local_8));
-    return func_08C2D1E8(game, object, table_08CF6F9C, &local_8);
+    return create_method_node_with_pair(game, object, table_08CF6F9C, &local_8);
 }
 
 } // namespace gt::game

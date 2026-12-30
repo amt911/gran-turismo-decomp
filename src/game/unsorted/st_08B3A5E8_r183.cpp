@@ -25,7 +25,7 @@ using namespace st_08B3A5E8_r183;
 
 // Manager dispatch for self with a1..a3, flags t0/t1 and the excluded id t2:t3: virtual +0xA4 and +0xA0 decide between
 // stopping, 0x08B429D0, or a walk of the entry list at self + 0x8DC that counts 0x08B40950's answers. Returns 0 or 1.
-GT_FUNCTION(0x08B42A90u, func_08B42A90, Word,
+GT_FUNCTION(0x08B42A90u, send_command_to_entries, Word,
             (Game &game, Ptr<Object_08B08450> self, u32 command, Ptr<u8> data, u32 extra, u32 forward_word, u32 option_word, u32 id_low, u32 id_high)) {
     const u32 forward = forward_word & 0xFFu;
     const u32 option = option_word & 0xFFu;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B42A90u, func_08B42A90, Word,
             const Ptr<Object_08B46270> holder = self->fB0;
             call_virtual(game, holder, 0x98u, {holder, command, data, extra});
         }
-        return func_08B429D0(game, self, command, data, extra, 1u);
+        return send_to_flagged_record(game, self, command, data, extra, 1u);
     }
     const u32 done_count = frame.at(0u);
     const u32 refused_count = frame.at(4u);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B42A90u, func_08B42A90, Word,
     put(game, done_count, 0u);
     const u32 wanted_type = call_virtual(game, self, 0x90u, {self}).v0;
     gt_libc_page_heap_heap_lock(game, word(game, frame.at(8u)));
-    Ptr<Object_08B42A90_node> node = func_08B3F360(game, address_of(self->f8DC));
+    Ptr<Object_08B42A90_node> node = get_first_occupied_head(game, address_of(self->f8DC));
     if (node != 0u) {
         put(game, done_count, 0u);
         put(game, refused_count, 0u);
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B42A90u, func_08B42A90, Word,
              command == 0x2715u || command == 0x4E2Au)) {
             continue;
         }
-        if (func_08B40950(game, self, pointer_cast<Object_08B40950_1>(entry), command, data, extra, word(game, frame.at(0xCu))) != 0u) {
+        if (send_to_entry(game, self, pointer_cast<Object_08B40950_1>(entry), command, data, extra, word(game, frame.at(0xCu))) != 0u) {
             put(game, done_count, word(game, done_count) + 1u);
         } else {
             put(game, refused_count, word(game, refused_count) + 1u);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B42A90u, func_08B42A90, Word,
 // Creates a voice for `self`: the name, size, third word and source are init words, the two bytes init bytes, and the last byte a flag.
 // Initialises the voice, registers it and puts a 0xC-byte node {voice, previous, next} for its id into the table at self + 0x454.
 // Returns the id, or -1.
-GT_FUNCTION(0x08B43014u, func_08B43014, Word, (Game &game, Ptr<Object_08B08450> self, u32 name, u32 size, u32 third, u32 first_byte_word, u32 second_byte_word, u32 source, u32 flag_word)) {
+GT_FUNCTION(0x08B43014u, Class_08CDA9A0_create_voice, Word, (Game &game, Ptr<Object_08B08450> self, u32 name, u32 size, u32 third, u32 first_byte_word, u32 second_byte_word, u32 source, u32 flag_word)) {
     const u32 first_byte = first_byte_word & 0xFFu;
     const u32 second_byte = second_byte_word & 0xFFu;
     u32 flag = flag_word & 0xFFu;
@@ -108,13 +108,13 @@ GT_FUNCTION(0x08B43014u, func_08B43014, Word, (Game &game, Ptr<Object_08B08450> 
     put(game, frame.at(0x10u), self + 0x12Cu);
     const u32 kind = call_virtual(game, self, 0x90u, {self}).v0 & 0xFFFFu;
     gt_libc_page_heap_heap_lock(game, word(game, frame.at(0x10u)));
-    const u32 id = func_08B42204(game, self);
+    const u32 id = get_next_item_number(game, self);
     if (signed_of(id) < 0) {
         gt_libc_page_heap_heap_unlock(game, word(game, frame.at(0x10u)));
         return 0xFFFFFFFFu;
     }
     const Ptr<Object_08B2C2E0> pool = address_of(self->fCC);
-    const Ptr<Object_08B3E280> voice = func_08B2CB18(game, pool, 0x60u, 0x10u);
+    const Ptr<Object_08B3E280> voice = allocate_aligned_block_3(game, pool, 0x60u, 0x10u);
     if (voice != 0u) {
         const u32 short_id = static_cast<u32>(static_cast<s32>(static_cast<s16>(id)));
         const Ptr<u8> stored_name = word(game, frame.at(0x14u));
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08B43014u, func_08B43014, Word, (Game &game, Ptr<Object_08B08450> 
         put(game, frame.at(8u), 0xFFFFFFFFu);
         put(game, frame.at(4u), flag);
         put(game, frame.at(0xCu), pool);
-        func_08B3E45C(game, voice, short_id, stored_name, stored_source, stored_size, third, first_byte, second_byte);
+        initialize_record_with_buffers(game, voice, short_id, stored_name, stored_source, stored_size, third, first_byte, second_byte);
     }
     const u32 voice_id = static_cast<u32>(voice->f0);
     const u32 voice_group = static_cast<u32>(voice->f28);
@@ -133,8 +133,8 @@ GT_FUNCTION(0x08B43014u, func_08B43014, Word, (Game &game, Ptr<Object_08B08450> 
     const Ptr<Object_08B41560_table> table = self + 0x454u;
     const Ptr<u8> payload = word(game, frame.at(0x1Cu));
     put(game, frame.at(0u), 0xFFFFFFFFu);
-    func_08B42E74(game, self, voice_id, voice_group, short_kind, 0u, 0u, payload, flag);
-    const Ptr<Object_08B43014_node> node = func_08B2CB18(game, pool, 0xCu, 0x10u);
+    send_create_voice_request(game, self, voice_id, voice_group, short_kind, 0u, 0u, payload, flag);
+    const Ptr<Object_08B43014_node> node = allocate_aligned_block_3(game, pool, 0xCu, 0x10u);
     if (node != 0u) {
         node->f0 = voice;
         node->f4 = 0u;
@@ -205,7 +205,7 @@ GT_FUNCTION(0x08B43014u, func_08B43014, Word, (Game &game, Ptr<Object_08B08450> 
 
 // Under the lock self + 0x12C, finds the used slot of the table self + 0x454 with the id raw_id (short) and its record. A record
 // whose half +0x16 is zero and differs from virtual +0x90 is updated or reported. Returns that half sign-extended, or -1.
-GT_FUNCTION(0x08B44528u, func_08B44528, Word, (Game &game, Ptr<Object_08B08450> self, u32 raw_id)) {
+GT_FUNCTION(0x08B44528u, Class_08CDA9A0_claim_record_ownership, Word, (Game &game, Ptr<Object_08B08450> self, u32 raw_id)) {
     const u32 id = static_cast<u32>(static_cast<s32>(static_cast<s16>(raw_id)));
     GT_FRAME(0x30u);
     const Ptr<Object_08ACD7F4_1> lock = address_of(self->f12C);
@@ -235,12 +235,12 @@ GT_FUNCTION(0x08B44528u, func_08B44528, Word, (Game &game, Ptr<Object_08B08450> 
             put(game, frame.at(0u), 0u);
             put16(game, frame.at(8u), id);
             put(game, frame.at(4u), 0u);
-            func_08B429D0(game, self, 7u, frame.at(0u), 0xCu, 1u);
+            send_to_flagged_record(game, self, 7u, frame.at(0u), 0xCu, 1u);
         } else {
             const u32 answer = call_virtual(game, self, 0x90u, {self}).v0;
             const u32 value = static_cast<u32>(static_cast<s32>(static_cast<s16>(answer)));
             record->f16 = value;
-            func_08B43554(game, self, id, value);
+            send_id_pair_command(game, self, id, value);
         }
     }
     const u32 result = static_cast<u32>(record->f16);
@@ -250,7 +250,7 @@ GT_FUNCTION(0x08B44528u, func_08B44528, Word, (Game &game, Ptr<Object_08B08450> 
 
 // a0 = self, id_word = id (low halfword): when self + 0x38 is empty, 0x08B3FA98(buffer), virtual +0x54(self, id, buffer, 1)
 // and, if that answer is not negative, virtual +0x80(self, answer) stored at +0x38. Returns 1 when a handle was stored, else 0.
-GT_FUNCTION(0x08B48308u, func_08B48308, Word, (Game &game, Ptr<Object_08B48308> self, u32 id_word)) {
+GT_FUNCTION(0x08B48308u, open_handle_if_empty, Word, (Game &game, Ptr<Object_08B48308> self, u32 id_word)) {
     const u32 id = id_word & 0xFFFFu;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B3F7CC, local_0, 0u);

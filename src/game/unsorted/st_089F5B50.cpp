@@ -55,11 +55,11 @@ GT_FUNCTION(0x089F9164u, mFaceColorInterpolator_fill_class, Word, (Game &game)) 
 
 // Forwards to 0x08C0CA90(self + 0xA8, array + index * 64) for the 64-byte element `index` (a1) of the array at self +
 // 0xA8; a negative index returns self in v0 without calling.
-GT_FUNCTION(0x089F9170u, func_089F9170, Word, (Game &game, Ptr<mFaceColorInterpolator> self, u32 index)) {
+GT_FUNCTION(0x089F9170u, mFaceColorInterpolator_erase_record_at_index, Word, (Game &game, Ptr<mFaceColorInterpolator> self, u32 index)) {
     const u32 offset = index << 6u;
     if (signed_of(index) >= 0) {
         const Ptr<Object_08BE834C> array = pointer_cast<Object_08BE834C>(self->fA8.f0);
-        return func_08C0CA90(game, address_of(self->fA8), array + offset);
+        return erase_record_2(game, address_of(self->fA8), array + offset);
     } else {
         return self;
     }
@@ -67,7 +67,7 @@ GT_FUNCTION(0x089F9170u, func_089F9170, Word, (Game &game, Ptr<mFaceColorInterpo
 
 // Picks a field of the record at self: the word at +0x10 of its first element when it holds exactly one 32-byte element,
 // otherwise the word at +0xC.
-GT_FUNCTION(0x089FAEC0u, func_089FAEC0, Word, (Game &game, Ptr<Object_089F9B24> self)) {
+GT_FUNCTION(0x089FAEC0u, get_single_or_cached_value, Word, (Game &game, Ptr<Object_089F9B24> self)) {
     const Ptr<Object_089FAEC0_first> first = self->f0;
     const u32 end = self->f4;
     const s32 count = signed_of(end - first) >> 5;

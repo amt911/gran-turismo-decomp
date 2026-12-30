@@ -30,7 +30,7 @@ using namespace structured;
 using namespace st_08B17E18;
 
 // Zeroes three 8-byte records at a0 (byte and halfword stores); v0 = self+4, v1 = self+0xC, a1 = self+0x14, a2 = self+8, a3 = self+0x10.
-GT_FUNCTION(0x08B17E18u, func_08B17E18, Void, (Game &game, Ptr<Object_08B17E18> self)) {
+GT_FUNCTION(0x08B17E18u, clear_three_records, Void, (Game &game, Ptr<Object_08B17E18> self)) {
     for (Ptr<Object_08B17E18> record = self; record < self + 0x18u; ++record) {
         record->f0 = 0u;
         record->f2 = 0u;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B17E18u, func_08B17E18, Void, (Game &game, Ptr<Object_08B17E18> 
 }
 
 // Zeroes three 8-byte records at a0 (byte and halfword stores); v0 = self+4, v1 = self+0xC, a1 = self+0x14, a2 = self+8, a3 = self+0x10.
-GT_FUNCTION(0x08B17E84u, func_08B17E84, Word, (Game &game, Ptr<Object_08B17E84> self)) {
+GT_FUNCTION(0x08B17E84u, clear_three_records_and_return, Word, (Game &game, Ptr<Object_08B17E84> self)) {
     for (Ptr<Object_08B17E84> record = self; record < self + 0x18u; ++record) {
         record->f0 = 0u;
         record->f2 = 0u;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08B17E84u, func_08B17E84, Word, (Game &game, Ptr<Object_08B17E84> 
 
 // Splits a day count (argument 0) into a calendar date in the Gregorian 400 / 100 / 4 year cycles.
 // Returns the year in the low half, then the month and the day of the month as the two high bytes.
-GT_FUNCTION(0x08B1B420u, func_08B1B420, Word, (Game &game, u32 day_count)) {
+GT_FUNCTION(0x08B1B420u, convert_days_to_date, Word, (Game &game, u32 day_count)) {
     const s32 day = signed_of(day_count + 0xFFE5BBAEu);
     GT_FRAME(0x30u);
     const s32 cycle = day / 146097;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B1B420u, func_08B1B420, Word, (Game &game, u32 day_count)) {
         day_of_group = static_cast<u32>(day_of_century % 1461);
     }
     const Ptr<u16> year_starts = table_08C932A0;
-    const Ptr<Object_08B1B420_year_in_group> year_in_group = func_08B1B268(game, day_of_group, year_starts, 5u);
+    const Ptr<Object_08B1B420_year_in_group> year_in_group = search_sorted_halfword_table(game, day_of_group, year_starts, 5u);
     bool leap = year_in_group == 3u;
     if (leap_group == 24) leap = leap && century == 3;
     const u32 day_of_year = day_of_group - year_starts[year_in_group];
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B1B420u, func_08B1B420, Word, (Game &game, u32 day_count)) {
     const Ptr<u16> month_starts = data_08C9326C + (leap ? 13u * 2u : 0u);
     const u32 centuries = static_cast<u32>(century) + static_cast<u32>(cycle) * 4u;
     const u32 year = (centuries * 25u + static_cast<u32>(leap_group)) * 4u + year_in_group + 1u;
-    const u32 month = func_08B1B268(game, day_of_year, month_starts, 13u);
+    const u32 month = search_sorted_halfword_table(game, day_of_year, month_starts, 13u);
     const u32 day_of_month = day_of_year - month_starts[month] + 1u;
     put8(game, frame.at(2u), month + 1u);
     put8(game, frame.at(3u), day_of_month);

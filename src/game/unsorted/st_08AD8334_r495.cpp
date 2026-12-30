@@ -17,7 +17,7 @@ using namespace structured;
 
 // self = a0, table = a1, index = index (8-byte entries), argument_value = a3: copies entry words +0xC and +0x10 to self+0x28
 // and self+0x24, runs 0x08AD7CA0(self + 4, entry) and 0x08AD7CA0(self + 0x14, entry), then tail-calls 0x08AD8308(self, a3).
-GT_FUNCTION(0x08AD8334u, func_08AD8334, Word, (Game &game, Ptr<Object_08AD7CC0> self, Ptr<Object_08AD5CE8_1> table, u32 index, u32 argument_value)) {
+GT_FUNCTION(0x08AD8334u, Class_08CD6FC8_load_table_entry, Word, (Game &game, Ptr<Object_08AD7CC0> self, Ptr<Object_08AD5CE8_1> table, u32 index, u32 argument_value)) {
     {
         GT_FRAME(0x20u);
         self->f28 = table->fC[index].f0;
@@ -26,30 +26,30 @@ GT_FUNCTION(0x08AD8334u, func_08AD8334, Word, (Game &game, Ptr<Object_08AD7CC0> 
         func_08AD7CA0(game, address_of(self->f4[0u]));
         func_08AD7CA0(game, address_of(self->f4[1u]));
     }
-    return func_08AD8308(game, pointer_cast<Object_08AD8308>(self), argument_value);
+    return initialize_fields(game, pointer_cast<Object_08AD8308>(self), argument_value);
 }
 
 // Looks up the entry 0x08AD9E74 gives for (index, 0x08C90D1C, a2, a3, t0). With one, under the lock (0x08AEB808 / 0x08AEB82C),
 // stores a1, a2, t0 and a3 clamped to [0, the entry's word +0x2C] at +0x48, +0x50, +0x4C, +0x54, then runs 0x08ADB03C on it.
-GT_FUNCTION(0x08ADAFACu, func_08ADAFAC, Word, (Game &game, u32 index, u32 key, u32 second, u32 third, u32 fourth)) {
+GT_FUNCTION(0x08ADAFACu, set_threshold_callback, Word, (Game &game, u32 index, u32 key, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08ADB03C> entry = func_08AD9E74(game, index, text_08C90D1C);
+    const Ptr<Object_08ADB03C> entry = get_active_entry(game, index, text_08C90D1C);
     if (entry == 0u) return entry;
     const s32 limit = signed_of(entry->f2C);
     const s32 clamped = limit < static_cast<s32>(third) ? limit : static_cast<s32>(third);
     const u32 count = clamped > 0 ? static_cast<u32>(clamped) : 0u;
-    func_08AEB808(game);
+    call_enter_hook(game);
     entry->f48 = key;
     entry->f50 = second;
     entry->f4C = fourth;
     entry->f54 = count;
-    func_08AEB82C(game);
-    return func_08ADB03C(game, entry);
+    call_leave_hook(game);
+    return run_callback_when_reached(game, entry);
 }
 
 // Registers the record block of `self` (16-byte aligned, accepted by 0x08ADB314): takes the block at 0x08D40648 when its word
 // +8 is not negative, fills it with the records 0x08ADB33C returns, links it at the head of 0x08D40634. v0 = block[8], or -1.
-GT_FUNCTION(0x08ADB508u, func_08ADB508, Word, (Game &game, Ptr<Object_08ADB33C> self)) {
+GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB33C> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08ADB33C_2, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
@@ -70,22 +70,22 @@ GT_FUNCTION(0x08ADB508u, func_08ADB508, Word, (Game &game, Ptr<Object_08ADB33C> 
     };
     if ((self & 0xFu) != 0u) {
         if ((g_08CDFB3C->f0 & 1u) != 0u)
-            func_08AD83B8(game, g_08CDFB40->f0, kFile, 0x12Eu, kLogFile, self);
+            log_formatted_message(game, g_08CDFB40->f0, kFile, 0x12Eu, kLogFile, self);
         return 0xFFFFFFFFu;
     }
-    if (func_08ADB314(game, address_of(self->f0)) == 0u) {
+    if (check_sgxd_tag(game, address_of(self->f0)) == 0u) {
         if ((g_08CDFB3C->f0 & 1u) != 0u)
-            func_08AD83B8(game, g_08CDFB40->f0, kFile, 0x136u, kLogAccept, self);
+            log_formatted_message(game, g_08CDFB40->f0, kFile, 0x136u, kLogAccept, self);
         return 0xFFFFFFFFu;
     }
-    func_08AEB808(game);
+    call_enter_hook(game);
     const Ptr<Object_08ADD2C4_1> head = g_08D40648;
     const Ptr<Object_08ADD2C4_1> block = signed_of(head->f8) >= 0 ? head : nullptr;
     if (block != 0u) unlink(block);
-    func_08AEB82C(game);
+    call_leave_hook(game);
     if (block == 0u) {
         if ((g_08CDFB3C->f0 & 2u) != 0u)
-            func_08AD83B8(game, g_08CDFB44, kFile, 0x147u, kLogBlock);
+            log_formatted_message(game, g_08CDFB44, kFile, 0x147u, kLogBlock);
         return 0xFFFFFFFFu;
     }
     block->fC = 1u;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08ADB508u, func_08ADB508, Word, (Game &game, Ptr<Object_08ADB33C> 
     for (u32 i = 0u; i < 4u; ++i) block->f19C[i] = u16_at(game, block + 8u);
     block->f12 = 0xFFFFu;
     block->f1A4 = 0u;
-    func_08AEB808(game);
+    call_enter_hook(game);
     unlink(block);
     const Ptr<Object_08ADD2C4_1> first = word(game, kList);
     block->f4 = kList;
@@ -138,11 +138,11 @@ GT_FUNCTION(0x08ADB508u, func_08ADB508, Word, (Game &game, Ptr<Object_08ADB33C> 
     const Ptr<Object_08ADD2C4_1> link = block->f4;
     block->f0 = first;
     link->f0 = block;
-    func_08ADD5E0(game, block);
-    func_08AEB82C(game);
-    const Ptr<u8> found = func_08ADDB18(game, address_of(self->f0));
+    process_pending_matches(game, block);
+    call_leave_hook(game);
+    const Ptr<u8> found = get_sgxd_data_pointer(game, address_of(self->f0));
     if (found != 0u) func_08ADB938(game, block->f8, found);
-    if (block->f70 != 0u) func_08AE2088(game, 1u);
+    if (block->f70 != 0u) update_all_chain_entries(game, 1u);
     return block->f8;
 }
 

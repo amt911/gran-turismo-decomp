@@ -25,31 +25,31 @@ using namespace structured;
 using namespace st_08AEB908;
 
 // Calls the import platform::wait_semaphore(*a0, 1, 0) when a0 is non-null; leaves its result in v0, or v0 untouched.
-GT_FUNCTION(0x08AEB908u, func_08AEB908, Void, (Game &game, Ptr<u32> handle)) {
+GT_FUNCTION(0x08AEB908u, wait_semaphore_if_present, Void, (Game &game, Ptr<u32> handle)) {
     GT_FRAME(0x10u);
     if (handle != 0u) platform::wait_semaphore(game, *handle, 1, 0u);
 }
 
 // Calls the import platform::signal_semaphore(*a0, 1) when a0 is non-null; leaves its result in v0, or v0 untouched.
-GT_FUNCTION(0x08AEB930u, func_08AEB930, Void, (Game &game, Ptr<u32> handle)) {
+GT_FUNCTION(0x08AEB930u, signal_semaphore_if_present, Void, (Game &game, Ptr<u32> handle)) {
     GT_FRAME(0x10u);
     if (handle != 0u) platform::signal_semaphore(game, *handle, 1);
 }
 
 // Asks 0x08AEDA20(0x08C92364, a1) for an object; when it returns one, stores min(a1, 0x4000) (1 when a1 <= 0)
 // at its +0x60A4 as a halfword and returns that value, else returns 0.
-GT_FUNCTION(0x08AEDBF8u, func_08AEDBF8, Void, (Game &game, u32 index, Ptr<Object_08AEDBF8_1> count)) {
+GT_FUNCTION(0x08AEDBF8u, set_record_clamped_value, Void, (Game &game, u32 index, Ptr<Object_08AEDBF8_1> count)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AEDA20_result> object = func_08AEDA20(game, index, text_08C92364);
+    const Ptr<Object_08AEDA20_result> object = get_available_record(game, index, text_08C92364);
     if (object == 0u) return;
     const Ptr<Object_08AEDBF8_1> value = signed_of(count) <= 0 ? Ptr<Object_08AEDBF8_1>(1u) : Ptr<Object_08AEDBF8_1>(signed_of(count) < 0x4000 ? count : Ptr<Object_08AEDBF8_1>(0x4000u));
     object->f60A4 = value;
 }
 
 // Asks 0x08AEDA20(index, 0) for an object and returns the 64-bit value at its +0x60A8 (0 when there is none).
-GT_FUNCTION(0x08AEDCF4u, func_08AEDCF4, DoubleWord, (Game &game, u32 index)) {
+GT_FUNCTION(0x08AEDCF4u, get_record_long_value_2, DoubleWord, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AEDA20_result> object = func_08AEDA20(game, index, 0u);
+    const Ptr<Object_08AEDA20_result> object = get_available_record(game, index, 0u);
     if (object == 0u) {
         return pair(0u, 0u);
     }
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08AEDCF4u, func_08AEDCF4, DoubleWord, (Game &game, u32 index)) {
 }
 
 // Clears bit 0 of the byte at +4 of entry a0 (0x38 bytes each) of the table whose pointer is at 0x08D41B6C.
-GT_FUNCTION(0x08AEF1A8u, func_08AEF1A8, Void, (Game &game, u32 index)) {
+GT_FUNCTION(0x08AEF1A8u, clear_entry_flag, Void, (Game &game, u32 index)) {
     const Ptr<Object_08AEF1A8_entry> entry = g_08D41B6C + index * 0x38u;
     const u32 value = entry->f4 & ~1u;
     entry->f4 = value;
@@ -67,7 +67,7 @@ GT_FUNCTION(0x08AEF1A8u, func_08AEF1A8, Void, (Game &game, u32 index)) {
 // returns null.
 GT_FUNCTION(0x08AF0978u, func_08AF0978, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AF0978_object> object = func_08AEFD90(game, index, text_08C926AC);
+    const Ptr<Object_08AF0978_object> object = get_active_record_3(game, index, text_08C926AC);
     if (object == 0u) {
         return 0xFFFFFFFFu;
     }

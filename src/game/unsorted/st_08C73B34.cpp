@@ -18,21 +18,21 @@ using namespace structured;
 GT_FUNCTION(0x08C73B34u, func_08C73B34, Word, (Game &game, u32 self, Ptr<Object_08C73B34_1> string, u32 position)) {
     const Ptr<u8> table = string->f0;
     const u32 count = word(game, table - 0xCu);
-    return func_08C73A98(game, self, table, position, count);
+    return find_first_in_set(game, self, table, position, count);
 }
 
 // Loads the table word at +0 of `string` and the offset word 12 bytes before it, then tail-calls 0x08C73B40 with them and `start`.
 GT_FUNCTION(0x08C73BF4u, func_08C73BF4, Word, (Game &game, u32 self, Ptr<Object_08C73BF4_1> string, u32 start)) {
     const Ptr<u8> table = string->f0;
     const u32 offset = word(game, table - 0xCu);
-    return func_08C73B40(game, self, table, start, offset);
+    return find_last_in_set(game, self, table, start, offset);
 }
 
 // Loads the table word at +0 of `string` and the count word 12 bytes before it, then tail-calls 0x08C73C00 with them and `index`.
 GT_FUNCTION(0x08C73C98u, func_08C73C98, Word, (Game &game, u32 self, Ptr<Object_08C73C98_1> string, u32 index)) {
     const Ptr<u8> table = string->f0;
     const u32 count = word(game, table - 0xCu);
-    return func_08C73C00(game, self, table, index, count);
+    return find_first_not_in_set(game, self, table, index, count);
 }
 
 // Writes to *out (a0) the table pointer of object moved by the offset word 12 bytes before that table; returns out in v0 and the address in v1.

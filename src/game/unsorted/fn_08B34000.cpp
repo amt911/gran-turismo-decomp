@@ -22,7 +22,7 @@ namespace gt::game {
 using namespace structured;
 
 // --- 0x08B34060: the same for the state at 0x08D69274, plus a registration call -----------------------------------------------
-GT_FUNCTION(0x08B34060u, func_08B34060, Void, (Game &game)) {
+GT_FUNCTION(0x08B34060u, register_memory_stick_callback_once, Void, (Game &game)) {
     GT_FRAME(0x20u);
     const s32 existing = static_cast<s32>(g_08D69274);
     if (existing > 0) return;
@@ -36,32 +36,32 @@ GT_FUNCTION(0x08B3412Cu, func_08B3412C, Word, (Game &game)) {
     return g_08CE0DA0;
 }
 
-// func_08ABB5AC with other constants:
-GT_FUNCTION(0x08B34158u, func_08B34158, Word, (Game &game, u32 initialize, u32 priority)) {
+// run_static_initializer_2 with other constants:
+GT_FUNCTION(0x08B34158u, register_static_power_listener, Word, (Game &game, u32 initialize, u32 priority)) {
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    return func_08B2DC78(game, &g_08D69260, 0x08B3419Cu, 0u);
+    return register_power_listener(game, &g_08D69260, 0x08B3419Cu, 0u);
 }
 
 // For events in bits 16-19: counts them under a lock and flips the sign of the flag's copy.
-GT_FUNCTION(0x08B3419Cu, func_08B3419C, Void, (Game &game, u32 events)) {
+GT_FUNCTION(0x08B3419Cu, handle_power_event_2, Void, (Game &game, u32 events)) {
     GT_FRAME(0x20u);
     if ((events & 0xF0000u) == 0u) return;
     GT_LOCAL(Object_08B2C2C8, lock, 0u);
     func_08B34DA8(game, &lock);
-    func_08B34D40(game, &lock);
+    enter_critical_section(game, &lock);
     const u32 count = g_08D69270 + 1u;
     const u32 previous = g_08CE0DA0;
     g_08D69270 = count;
     g_08CE0DA0 = static_cast<s32>(previous) < 0 ? 0u - count : count;
-    func_08B34D80(game, &lock);
+    leave_critical_section(game, &lock);
     func_08B34DA0(game);
 }
 
 // 0x08B3433C(out): zeroes out[0..0xC], asks func_08C7A820(0x08CB5504, 0x02425818, &{out+4, 0, 0, 0, 0}, 4, 0, 0)
 // (with word(frame+0) pointing at frame+4) and, when it answers 0, copies frame +4, +8, +0x10, +0x14 into
 // out +0, +4, +8, +0xC. v0 = the call's answer.
-GT_FUNCTION(0x08B3433Cu, func_08B3433C, Word, (Game &game, Ptr<Object_08B3433C> out)) {
+GT_FUNCTION(0x08B3433Cu, get_memory_stick_capacity, Word, (Game &game, Ptr<Object_08B3433C> out)) {
     u32 result = 0u;
     GT_FRAME(0x30u);
     out->f0 = 0u;
@@ -78,16 +78,16 @@ GT_FUNCTION(0x08B3433Cu, func_08B3433C, Word, (Game &game, Ptr<Object_08B3433C> 
     return result;
 }
 
-// func_08B344B0 with other constants:
-GT_FUNCTION(0x08B34490u, func_08B34490, Word, (Game &game, Ptr<Object_08B34490> self)) {
+// create_mutex_3 with other constants:
+GT_FUNCTION(0x08B34490u, create_mutex_2, Word, (Game &game, Ptr<Object_08B34490> self)) {
     self->f24 = 0u;
     self->f20 = 0u;
     return platform::create_lw_mutex(game, self, data_08C93B48, 0x200u, 0, 0u);
 }
 
-// func_08B344B0(this): this[0x24] = this[0x20] = 0 and the import sceKernelCreateLwMutex(this, D_08C93B48, 0x200, 0, 0) as the tail call (its results are the stub's).
+// create_mutex_3(this): this[0x24] = this[0x20] = 0 and the import sceKernelCreateLwMutex(this, D_08C93B48, 0x200, 0, 0) as the tail call (its results are the stub's).
 // Branches: none that the compared cases skip (a straight line, or every branch took both ways).
-GT_FUNCTION(0x08B344B0u, func_08B344B0, Word, (Game &game, Ptr<Object_08ACD7F4_1> self)) {
+GT_FUNCTION(0x08B344B0u, create_mutex_3, Word, (Game &game, Ptr<Object_08ACD7F4_1> self)) {
     self->f24 = 0u;
     self->f20 = 0u;
     return platform::create_lw_mutex(game, self, data_08C93B48, 0x200u, 0, 0u);
@@ -101,12 +101,12 @@ GT_FUNCTION(0x08B344D8u, func_08B344D8, Word, (Game &game, u32 mutex)) {
     return platform::delete_lw_mutex(game, mutex);
 }
 
-// func_08B344EC(m) -> the nesting count: a recursive lock built on gt_libc_page_heap_heap_lock (heap_lock) with the owner (func_08B2E0B0()) in +0x20
+// lock_recursive_mutex(m) -> the nesting count: a recursive lock built on gt_libc_page_heap_heap_lock (heap_lock) with the owner (raise_thread_priority()) in +0x20
 // and the count in +0x24; the owner is set when the count becomes 1.
 // Branches the routes do not take (checked against the asm by hand): a nested lock (count != 1: the owner is not stored).
-GT_FUNCTION(0x08B344ECu, func_08B344EC, Word, (Game &game, Ptr<Object_08B344EC> m)) {
+GT_FUNCTION(0x08B344ECu, lock_recursive_mutex, Word, (Game &game, Ptr<Object_08B344EC> m)) {
     GT_FRAME(0x10u);
-    const u32 owner = func_08B2E0B0(game);
+    const u32 owner = raise_thread_priority(game);
     (void)gt_libc_page_heap_heap_lock(game, m);
     const u32 count = m->f24 + 1u;
     m->f24 = count;
@@ -116,17 +116,17 @@ GT_FUNCTION(0x08B344ECu, func_08B344EC, Word, (Game &game, Ptr<Object_08B344EC> 
     return count;
 }
 
-// func_08B3453C(x) -> whether the import platform::try_lock_lw_mutex(x, 1) answered something other than the two error codes -0x7FFDFE35 and -0x7FFDFE3C.
-GT_FUNCTION(0x08B3453Cu, func_08B3453C, Word, (Game &game, u32 mutex)) {
+// try_lock_mutex(x) -> whether the import platform::try_lock_lw_mutex(x, 1) answered something other than the two error codes -0x7FFDFE35 and -0x7FFDFE3C.
+GT_FUNCTION(0x08B3453Cu, try_lock_mutex, Word, (Game &game, u32 mutex)) {
     GT_FRAME(0x10u);
     const u32 result = platform::try_lock_lw_mutex(game, mutex, 1);
     const bool is_error = result + 0x7FFDFE3Cu == 0u || result + 0x7FFDFE35u == 0u;
     return is_error ? 0u : 1u;
 }
 
-// func_08B34584(m): the matching unlock: count - 1 stored, gt_libc_page_heap_heap_unlock (heap_unlock) on m, and func_08B2E0A4(owner) (tail call) when it reaches 0.
+// unlock_mutex_2(m): the matching unlock: count - 1 stored, gt_libc_page_heap_heap_unlock (heap_unlock) on m, and func_08B2E0A4(owner) (tail call) when it reaches 0.
 // Branches the routes do not take (checked against the asm by hand): a nested unlock (count != 0: returns without the tail call).
-GT_FUNCTION(0x08B34584u, func_08B34584, Word, (Game &game, Ptr<Object_08B34584> m)) {
+GT_FUNCTION(0x08B34584u, unlock_mutex_2, Word, (Game &game, Ptr<Object_08B34584> m)) {
     u32 result = 0u;
     const u32 owner = m->f20;
     const u32 count = m->f24 - 1u;
@@ -139,10 +139,10 @@ GT_FUNCTION(0x08B34584u, func_08B34584, Word, (Game &game, Ptr<Object_08B34584> 
     return func_08B2E0A4(game, owner);
 }
 
-GT_FUNCTION(0x08B345D8u, func_08B345D8, Word, (Game &game, Ptr<Object_08B345D8> self)) {
+GT_FUNCTION(0x08B345D8u, try_lock_recursive_mutex, Word, (Game &game, Ptr<Object_08B345D8> self)) {
     GT_FRAME(0x10u);
-    const u32 previous_priority = func_08B2E0B0(game);
-    const u32 locked = func_08B3453C(game, self);
+    const u32 previous_priority = raise_thread_priority(game);
+    const u32 locked = try_lock_mutex(game, self);
     if (locked == 0u) {
         func_08B2E0A4(game, previous_priority);
     } else {
@@ -190,16 +190,16 @@ GT_FUNCTION(0x08B34888u, RecursiveLock_acquire, Void, (Game &game, Ptr<Object_08
 }
 
 // 0x08B3498C: 0x08B34890(caller's object, 1) — the delay slot sets a1.
-GT_FUNCTION(0x08B3498Cu, func_08B3498C, Word, (Game &game, Ptr<Object_08B34890> object)) {
+GT_FUNCTION(0x08B3498Cu, try_acquire_with_flag, Word, (Game &game, Ptr<Object_08B34890> object)) {
     GT_FRAME(0x10u);
-    return func_08B34890(game, object, 1u);
+    return try_acquire(game, object, 1u);
 }
 
 // Releases one owned lock on `self`; `handover` (low byte) allows handing it to the next owner. Returns the lock result in both words.
 GT_FUNCTION(0x08B349C4u, func_08B349C4, DoubleWord, (Game &game, Ptr<Object_08ACD404_1> self, u32 handover)) {
     const u32 handover_flag = handover & 0xFFu;
     GT_FRAME(0x20u);
-    const u32 thread = func_08B2E6DC(game);
+    const u32 thread = get_current_thread_id_2(game);
     const u32 lock = platform::cpu_suspend_intr(game);
     u32 count = self->f20;
     Ptr<Object_08B34748_answer> waiters = 0u;
@@ -231,7 +231,7 @@ GT_FUNCTION(0x08B349C4u, func_08B349C4, DoubleWord, (Game &game, Ptr<Object_08AC
     if (failed != 0u) return pair(1u, 1u);
     u32 result = 1u;
     if (waiters != 0u) {
-        const u32 first_handle = func_08B2E0B0(game);
+        const u32 first_handle = raise_thread_priority(game);
         for (;;) {
             const u32 owner_thread = waiters->f4;
             const Ptr<Object_08B34748_answer> next = waiters->f0;
@@ -259,17 +259,17 @@ GT_FUNCTION(0x08B34B24u, RecursiveLock_release, DoubleWord, (Game &game, Ptr<Obj
     return func_08B349C4(game, self, 0u);
 }
 
-// func_08B34C1C(this): between func_08B2E6DC and the import stub func_08C7A888 (whose result is handed to the stub func_08C7A8A8 by the final tail call):
-// when this[8] is non-zero and func_08B2E6DC's result equals this[6], the node n = this[2] (if any) is unlinked from the first list (this[2] = n[0],
+// pulse_first_waiter(this): between get_current_thread_id_2 and the import stub func_08C7A888 (whose result is handed to the stub func_08C7A8A8 by the final tail call):
+// when this[8] is non-zero and get_current_thread_id_2's result equals this[6], the node n = this[2] (if any) is unlinked from the first list (this[2] = n[0],
 // this[3] = 0 when that is null), n[0] = 0, and linked at the end of the second one: the old tail this[5] (this[4] when it is null) points to n and
 // this[5] = n. last_loaded at the tail call is the last word the original loaded (the stub for func_08C7A8A8 does not set it), so it is reproduced per path.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): this[8] == 0 (the beqz lands on the epilogue, last_loaded = 0), the
 // thread id differing from this[6] (the bnel lands on the epilogue with last_loaded = this[6]), this[2] == 0 (the beql lands there too, last_loaded = this[6]), the node
 // being the last one (the delay slot of the bnez stores n[0] = 0 into this[2] either way, then this[3] = 0), and this[5] == 0 (the beql's delay slot
 // stores the node in this[4]; last_loaded = this[5] = 0). The routes only take non-zero this[8], equal ids, a node with a successor and a non-empty tail.
-GT_FUNCTION(0x08B34C1Cu, func_08B34C1C, Void, (Game &game, Ptr<Object_08ACD404_1> self)) {
+GT_FUNCTION(0x08B34C1Cu, pulse_first_waiter, Void, (Game &game, Ptr<Object_08ACD404_1> self)) {
     GT_FRAME(0x10u);
-    const u32 thread = func_08B2E6DC(game);
+    const u32 thread = get_current_thread_id_2(game);
     const u32 flags = platform::cpu_suspend_intr(game);
     // last_loaded at the tail call is whatever the last load left (the import stub does not set it): the word +0x20 (0 on that path), then +0x18, then the tail.
     Ptr<Object_08B34748_answer> last_loaded = self->f20;
@@ -292,15 +292,15 @@ GT_FUNCTION(0x08B34C1Cu, func_08B34C1C, Void, (Game &game, Ptr<Object_08ACD404_1
     platform::cpu_resume_intr(game, flags);
 }
 
-// func_08B34CA0(queue): interrupts are suspended (import sceKernelCpuSuspendIntr, flags kept). When the word queue[8] is set and the current thread func_08B2E6DC() is the owner queue[6]:
+// move_pending_nodes_to_list(queue): interrupts are suspended (import sceKernelCpuSuspendIntr, flags kept). When the word queue[8] is set and the current thread get_current_thread_id_2() is the owner queue[6]:
 // the words queue[2] (head) and queue[3] (tail) are cleared; a non-null head is linked after the last node queue[5] (queue[4] = head when there was none) and queue[5] = the old tail.
 // The interrupts resume with a tail call to sceKernelCpuResumeIntr(flags).
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the word +0x20 being zero (v0 = 0 to the tail call), a current thread different from the owner at +0x18 (v0 = that word) and a non-null last-node pointer +0x14 (the head stored through it: put(last, head)); the routes always find it null and store the head to +0x10.
-GT_FUNCTION(0x08B34CA0u, func_08B34CA0, Void, (Game &game, Ptr<Object_08ACD404_1> queue)) {
+GT_FUNCTION(0x08B34CA0u, move_pending_nodes_to_list, Void, (Game &game, Ptr<Object_08ACD404_1> queue)) {
     u32 flags;
     {
         GT_FRAME(0x10u);
-        const u32 current = func_08B2E6DC(game);
+        const u32 current = get_current_thread_id_2(game);
         flags = platform::cpu_suspend_intr(game);
         // v0 at the tail call is whatever the last load left (the import stub does not set it): the word +0x20, then +0x18, then +0x14.
         const Ptr<Object_08B34748_answer> answer = queue->f20;
@@ -339,9 +339,9 @@ GT_FUNCTION(0x08B34D30u, func_08B34D30, Void, (Game &)) {
 GT_FUNCTION(0x08B34D38u, func_08B34D38, Void, (Game &)) {
 }
 
-// func_08B34D40(count*) -> the count after incrementing it under suspended interrupts; the first increment also records the
+// enter_critical_section(count*) -> the count after incrementing it under suspended interrupts; the first increment also records the
 // interrupt state in +4.
-GT_FUNCTION(0x08B34D40u, func_08B34D40, Void, (Game &game, Ptr<Object_08B2C2C8> self)) {
+GT_FUNCTION(0x08B34D40u, enter_critical_section, Void, (Game &game, Ptr<Object_08B2C2C8> self)) {
     GT_FRAME(0x10u);
     const u32 state = platform::cpu_suspend_intr(game);
     const u32 count = self->f0 + 1u;
@@ -349,8 +349,8 @@ GT_FUNCTION(0x08B34D40u, func_08B34D40, Void, (Game &game, Ptr<Object_08B2C2C8> 
     if (count == 1u) self->f4 = state;
 }
 
-// func_08B34D80(count*): decrements it; when it reaches 0, resumes the interrupt state saved in +4 (tail call).
-GT_FUNCTION(0x08B34D80u, func_08B34D80, Void, (Game &game, Ptr<Object_08B2C2C8> self)) {
+// leave_critical_section(count*): decrements it; when it reaches 0, resumes the interrupt state saved in +4 (tail call).
+GT_FUNCTION(0x08B34D80u, leave_critical_section, Void, (Game &game, Ptr<Object_08B2C2C8> self)) {
     const u32 count = self->f0 - 1u;
     self->f0 = count;
     if (count != 0u) return;
@@ -368,15 +368,15 @@ GT_FUNCTION(0x08B34DB8u, func_08B34DB8, Void, (Game &game, u32 self)) {
     func_08B34D24(game, self);
 }
 
-// func_08B34DC0() -> whether the import platform::hprm_is_headphone_exist() answers nonzero.
-GT_FUNCTION(0x08B34DC0u, func_08B34DC0, Word, (Game &game)) {
+// is_headphone_connected() -> whether the import platform::hprm_is_headphone_exist() answers nonzero.
+GT_FUNCTION(0x08B34DC0u, is_headphone_connected, Word, (Game &game)) {
     GT_FRAME(0x10u);
     return platform::hprm_is_headphone_exist(game) != 0u ? 1u : 0u;
 }
 
 // 08B35184: walks the global list at 0x08D69408; each node's array gets 08C7A938 per element, then the node's own call.
 // v0 is the last callee's answer, or the high half of the list address when the list is empty.
-GT_FUNCTION(0x08B35184u, func_08B35184, Word, (Game &game)) {
+GT_FUNCTION(0x08B35184u, free_all_memory_blocks, Word, (Game &game)) {
     constexpr u32 kHead = &g_08D69408;
     u32 result = 0x08D70000u;
     {
@@ -412,14 +412,14 @@ GT_FUNCTION(0x08B35220u, func_08B35220, Void, (Game &game, u32 value, u32 a1)) {
     g_08D694C0 = a1;
 }
 
-GT_FUNCTION(0x08B35238u, func_08B35238, Void, (Game &game, u32 skip_reset)) {
+GT_FUNCTION(0x08B35238u, clear_reserved_region, Void, (Game &game, u32 skip_reset)) {
     if (skip_reset != 0u) return;
     g_08D694C4 = 0u;
     g_08D694C0 = 0u;
 }
 
-// func_08B35418(): v0 = func_08C7A948() - 0x2800, or 0 when that value is below 0x2800 (unsigned).
-GT_FUNCTION(0x08B35418u, func_08B35418, Word, (Game &game)) {
+// get_available_memory_size(): v0 = func_08C7A948() - 0x2800, or 0 when that value is below 0x2800 (unsigned).
+GT_FUNCTION(0x08B35418u, get_available_memory_size, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 now = platform::max_free_mem_size(game);
     return now < 0x2800u ? 0u : now - 0x2800u;
@@ -437,7 +437,7 @@ GT_FUNCTION(0x08B3544Cu, func_08B3544C, Word, (Game &)) {
 }
 
 // Clears the ten words of the object; returns it.
-GT_FUNCTION(0x08B35454u, func_08B35454, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B35454u, clear_ten_words_2, Void, (Game &game, u32 self)) {
     for (u32 offset = 0x0u; offset < 0x28u; offset += 4u) put(game, self + offset, 0u);
 }
 
@@ -460,9 +460,9 @@ GT_FUNCTION(0x08B354A4u, func_08B354A4, Void, (Game &game, u32, u32 ptr)) {
 }
 
 // Returns a 0x28-byte structure built by the callee.
-GT_FUNCTION(0x08B354ACu, func_08B354AC, Word, (Game &game, Ptr<Object_08B354AC> out)) {
+GT_FUNCTION(0x08B354ACu, get_cleared_ten_words, Word, (Game &game, Ptr<Object_08B354AC> out)) {
     GT_FRAME(0x40u);
-    func_08B35454(game, frame.at(0x0u));
+    clear_ten_words_2(game, frame.at(0x0u));
     for (u32 offset = 0u; offset < 0x20u; offset += 0x10u) {
         const u32 x = word(game, frame.at(offset));
         const u32 y = word(game, frame.at(offset + 0x4u));
@@ -493,11 +493,11 @@ GT_FUNCTION(0x08B35D84u, func_08B35D84, Word, (Game &game, u32 requested_size)) 
 }
 
 // Passes on the difference between a callee result and a0.
-GT_FUNCTION(0x08B35DB4u, func_08B35DB4, Word, (Game &game, u32 base)) {
+GT_FUNCTION(0x08B35DB4u, allocate_all_but_reserve, Word, (Game &game, u32 base)) {
     u32 distance = 0u;
     {
         GT_FRAME(0x10u);
-        distance = func_08B35418(game) - base;
+        distance = get_available_memory_size(game) - base;
     }
     return static_cast<u32>(gt_libc_malloc(game, distance));
 }
@@ -581,7 +581,7 @@ GT_FUNCTION(0x08B36348u, func_08B36348, Word, (Game &game, Ptr<Object_08B36348> 
 }
 
 // jal 0x08B36290(this, a1), then +0x20 = a1 and the vtable 0x08CDA898 at +0; v0 = the vtable.
-GT_FUNCTION(0x08B372D4u, func_08B372D4, Word, (Game &game, Ptr<Object_08B372D4> self, Ptr<Object_0880D054_2> arg)) {
+GT_FUNCTION(0x08B372D4u, Class_08CDA898_construct, Word, (Game &game, Ptr<Object_08B372D4> self, Ptr<Object_0880D054_2> arg)) {
     {
         GT_FRAME(0x10u);
         gt_libc_sink_init(game, pointer_cast<Object_08B36290>(self));
@@ -611,7 +611,7 @@ GT_FUNCTION(0x08B37374u, Class_08CDA898_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // 0x08B3744C: base constructor, then a2 at +0x24, the vtable at +0 and a1 at +0x20; v0 = the vtable.
-GT_FUNCTION(0x08B3744Cu, func_08B3744C, Word, (Game &game, Ptr<Object_08B3744C> self, Ptr<Object_0880D054_2> first, u32 second)) {
+GT_FUNCTION(0x08B3744Cu, Class_08CDA8B8_construct, Word, (Game &game, Ptr<Object_08B3744C> self, Ptr<Object_0880D054_2> first, u32 second)) {
     GT_FRAME(0x10u);
     gt_libc_sink_init(game, pointer_cast<Object_08B36290>(self));
     self->f24 = second;
@@ -639,13 +639,13 @@ GT_FUNCTION(0x08B3750Cu, Class_08CDA8B8_destroy_and_free, Void, (Game &game, Ptr
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08B376F4u, func_08B376F4, Word, (Game &game, Ptr<Object_08B376F4> self)) {
+GT_FUNCTION(0x08B376F4u, Class_08CDA8D8_construct, Word, (Game &game, Ptr<Object_08B376F4> self)) {
     self->f0 = methods_08CDA8D8;
     for (const u32 offset : {0xCu, 4u, 8u}) put(game, self + offset, 0u);
     return methods_08CDA8D8;
 }
 
-GT_FUNCTION(0x08B37710u, func_08B37710, Void, (Game &game, Ptr<Object_08B376F4> self)) {
+GT_FUNCTION(0x08B37710u, Class_08CDA8D8_construct_2, Void, (Game &game, Ptr<Object_08B376F4> self)) {
     self->f0 = methods_08CDA8D8;
     for (const u32 offset : {0xCu, 4u, 8u}) put(game, self + offset, 0u);
 }
@@ -715,19 +715,19 @@ GT_FUNCTION(0x08B37AE0u, Class_08CDA8D8_destroy_and_free, Void, (Game &game, Ptr
     self->f0 = methods_08CDA8D8;
     {
         GT_FRAME(0x10u);
-        func_08B379E0(game, self);
+        clear_hash_table(game, self);
     }
     operator_delete(game, self);
 }
 
 GT_FUNCTION(0x08B37B14u, Class_08CDA8D8_destroy, Void, (Game &game, Ptr<Object_08B376F4> self)) {
     self->f0 = methods_08CDA8D8;
-    func_08B379E0(game, self);
+    clear_hash_table(game, self);
 }
 
 GT_FUNCTION(0x08B37B24u, func_08B37B24, Void, (Game &game, Ptr<Object_08B376F4> self)) {
     self->f0 = methods_08CDA8D8;
-    func_08B379E0(game, self);
+    clear_hash_table(game, self);
 }
 
 GT_FUNCTION(0x08B37B34u, func_08B37B34, Word, (Game &game, Ptr<Object_08B37B34> builder)) {
@@ -738,7 +738,7 @@ GT_FUNCTION(0x08B37B34u, func_08B37B34, Word, (Game &game, Ptr<Object_08B37B34> 
 
 // 0x08B37E30 (a0 = vector of 16-byte records {data, length, flag byte, byte, word}, a1 = key {data, length}): the index of the first record
 // whose bytes equal the key; when none does, appends a copy of the key (flag = the bit at bit-index a0+0xC of the key's data) and returns the new last index.
-GT_FUNCTION(0x08B37E30u, func_08B37E30, Word, (Game &game, Ptr<Object_08B37B34> vec, Ptr<Object_08B37C24_1> key)) {
+GT_FUNCTION(0x08B37E30u, find_or_add_string, Word, (Game &game, Ptr<Object_08B37B34> vec, Ptr<Object_08B37C24_1> key)) {
     GT_FRAME(0x30u);
     const Ptr<Object_08C5086C> header = address_of(vec->f14); // s1: {begin, end, capacity end}
     const u32 key_length = key->f4;
@@ -794,7 +794,7 @@ GT_FUNCTION(0x08B37E30u, func_08B37E30, Word, (Game &game, Ptr<Object_08B37B34> 
     put8(game, frame.at(9u), 0u);
     put(game, frame.at(0xCu), 0u);
     if (end == header->f8) {
-        func_08C5086C(game, header, end, frame.at(0u));
+        insert_text_record(game, header, end, frame.at(0u));
     } else {
         if (end != 0u) {
             end->f4 = 0u;

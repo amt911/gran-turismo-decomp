@@ -37,7 +37,7 @@ GT_FUNCTION(0x088527A0u, mCarParameter_FrontCamber, Word, (Game &game, u32 text,
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
     gt_core_holder_destroy(game, &handle);
-    const Ptr<Object_088527A0_object_v2> object = func_088A65E8(game, container);
+    const Ptr<Object_088527A0_object_v2> object = get_selected_parameter_block(game, container);
     const u32 value = object->f131;
     GT_LOCAL(u32, buffer, 0u);
     adhoc_new_integer_object(game, address_of(buffer), value);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x088528A4u, mCarParameter_RearCamber, Word, (Game &game, u32 text, 
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
     gt_core_holder_destroy(game, &handle);
-    const Ptr<Object_088528A4_object_v2> object = func_088A65E8(game, container);
+    const Ptr<Object_088528A4_object_v2> object = get_selected_parameter_block(game, container);
     const u32 value = object->f132;
     GT_LOCAL(u32, buffer, 0u);
     adhoc_new_integer_object(game, address_of(buffer), value);
@@ -103,7 +103,7 @@ GT_FUNCTION(0x088529A8u, mCarParameter_Param4WD, Word, (Game &game, u32 text, Pt
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
     gt_core_holder_destroy(game, &handle);
-    const Ptr<Object_088529A8_object_v2> object = func_088A65E8(game, container);
+    const Ptr<Object_088529A8_object_v2> object = get_selected_parameter_block(game, container);
     const u32 value = object->f126;
     GT_LOCAL(u32, buffer, 0u);
     adhoc_new_integer_object(game, address_of(buffer), value);

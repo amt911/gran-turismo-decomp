@@ -36,15 +36,15 @@ GT_FUNCTION(0x0892A5B4u, func_0892A5B4, Void, (Game &game, Ptr<Object_0892A424> 
 
 // a0 = range {begin, end} of byte pairs (key, id), a1 = lookup source, a2 = destination: for every pair, what 0x08B21410
 // finds for the id is stored under the key with 0x0892AB78.
-GT_FUNCTION(0x0892AD90u, func_0892AD90, Void, (Game &game, Ptr<Object_0892AD90> range, u32 source, Ptr<Object_0892A7F0_3> destination)) {
+GT_FUNCTION(0x0892AD90u, apply_changes_from_pairs, Void, (Game &game, Ptr<Object_0892AD90> range, u32 source, Ptr<Object_0892A7F0_3> destination)) {
     GT_FRAME(0x20u);
     Ptr<Object_0892AD90_cursor> cursor = range->f0;
     u32 end = range->f4;
     while (cursor != end) {
         const u32 id = cursor->f1;
         const u32 key = cursor->f0;
-        const u32 value = func_08B21410(game, source, id);
-        func_0892AB78(game, destination, key, value);
+        const u32 value = is_bit_set_2(game, source, id);
+        apply_selected_change(game, destination, key, value);
         end = range->f4;
         ++cursor;
     }
@@ -52,21 +52,21 @@ GT_FUNCTION(0x0892AD90u, func_0892AD90, Void, (Game &game, Ptr<Object_0892AD90> 
 
 // a0 = range {begin, end} of 2-byte entries, a1 = lookup source: returns the answer for id 0x35, with bit 3 for id 0x38,
 // bit 1 if an entry of type 6 finds id 0x36 and bit 2 if an entry of type 0xB finds id 0x39.
-GT_FUNCTION(0x0892B0A0u, func_0892B0A0, Word, (Game &game, Ptr<Object_0892B0A0> range, u32 source)) {
+GT_FUNCTION(0x0892B0A0u, collect_bit_flags, Word, (Game &game, Ptr<Object_0892B0A0> range, u32 source)) {
     GT_FRAME(0x20u);
-    u32 flags = func_08B21410(game, source, 0x35u);
-    const u32 extra = func_08B21410(game, source, 0x38u);
+    u32 flags = is_bit_set_2(game, source, 0x35u);
+    const u32 extra = is_bit_set_2(game, source, 0x38u);
     Ptr<Object_0892B0A0_cursor> cursor = range->f0;
     u32 end = range->f4;
     if (extra != 0u) flags |= 0x8u;
     while (end != cursor) {
         const u32 type = cursor->f0;
         if (type == 6u) {
-            const u32 found = func_08B21410(game, source, 0x36u);
+            const u32 found = is_bit_set_2(game, source, 0x36u);
             end = range->f4;
             if (found != 0u) flags |= 0x2u;
         } else if (type == 0xBu) {
-            const u32 found = func_08B21410(game, source, 0x39u);
+            const u32 found = is_bit_set_2(game, source, 0x39u);
             end = range->f4;
             if (found != 0u) flags |= 0x4u;
         }
@@ -77,7 +77,7 @@ GT_FUNCTION(0x0892B0A0u, func_0892B0A0, Word, (Game &game, Ptr<Object_0892B0A0> 
 
 // a0 = object, a1 = value, a2 = input record: reacts to the newly set button bits (record +0x24) and, when the repeat
 // count (record +0x34, plus bit 7, minus bit 8) is not zero, ends in 0x0892B558(value, 0x0892B7E0(object), count).
-GT_FUNCTION(0x0892B7E8u, func_0892B7E8, Void, (Game &game, Ptr<Object_0892B758> object, Ptr<Object_0892991C> value, Ptr<Object_0892991C> input)) {
+GT_FUNCTION(0x0892B7E8u, handle_button_input, Void, (Game &game, Ptr<Object_0892B758> object, Ptr<Object_0892991C> value, Ptr<Object_0892991C> input)) {
     u32 kind;
     u32 count;
     {
@@ -90,8 +90,8 @@ GT_FUNCTION(0x0892B7E8u, func_0892B7E8, Void, (Game &game, Ptr<Object_0892B758> 
         object->f16 = bit_field(pressed, 6u, 1u);
         object->f0 = held;
         object->f14 = toggle;
-        if (toggle != 0u) func_0892B778(game, object, 0xFFFFFFFFu);
-        if (object->f15 != 0u) func_0892B778(game, object, 1u);
+        if (toggle != 0u) advance_cursor(game, object, 0xFFFFFFFFu);
+        if (object->f15 != 0u) advance_cursor(game, object, 1u);
         if (object->f16 != 0u) func_0892B7D0(game, object);
         count = input->f34 + bit_field(pressed, 7u, 1u) - bit_field(pressed, 8u, 1u);
         const bool moved = count != 0u;
@@ -99,12 +99,12 @@ GT_FUNCTION(0x0892B7E8u, func_0892B7E8, Void, (Game &game, Ptr<Object_0892B758> 
         if (func_0892B768(game, object) == 0u || !moved) return;
         kind = func_0892B7E0(game, object);
     }
-    func_0892B558(game, value, kind, count);
+    fill_record_bytes(game, value, kind, count);
 }
 
 // a0 = object, value = count (signed byte): stores the count at +0, allocates blocks of count * 576 bytes (+4, +8) and of
 // count bytes (+0xC, +0x10) with 0x08B6461C, and fills the two byte blocks with 0xFF.
-GT_FUNCTION(0x0892BF7Cu, func_0892BF7C, Void, (Game &game, Ptr<Object_088A3710_1> object, u32 value)) {
+GT_FUNCTION(0x0892BF7Cu, allocate_counted_buffers, Void, (Game &game, Ptr<Object_088A3710_1> object, u32 value)) {
     const s32 count = static_cast<s8>(value);
     GT_FRAME(0x10u);
     object->f0 = static_cast<u32>(count);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x0892BF7Cu, func_0892BF7C, Void, (Game &game, Ptr<Object_088A3710_1
 
 // a0 = table, a1 = key: counts the entries whose value (from their 64-bit id) equals the key, stopping at the first
 // larger one (unsigned).
-GT_FUNCTION(0x0892F8A4u, func_0892F8A4, Word, (Game &game, Ptr<Object_0892C4B8_1> table, u32 key)) {
+GT_FUNCTION(0x0892F8A4u, count_entries_with_rank, Word, (Game &game, Ptr<Object_0892C4B8_1> table, u32 key)) {
     GT_FRAME(0x20u);
     u32 matches = 0u;
     const s32 total = signed_of(func_0892F868(game, table));
@@ -153,7 +153,7 @@ GT_FUNCTION(0x0892F8A4u, func_0892F8A4, Word, (Game &game, Ptr<Object_0892C4B8_1
 }
 
 // a0, a1 = the low and high words of a 64-bit id: asks 0x08936578 of the object from 0x089363FC about it. Leaves 0x28 in v1.
-GT_FUNCTION(0x08930244u, func_08930244, DoubleWord, (Game &game, u32 id_low, u32 id_high)) {
+GT_FUNCTION(0x08930244u, query_database_by_id, DoubleWord, (Game &game, u32 id_low, u32 id_high)) {
     GT_FRAME(0x10u);
     const u32 database = SpecDB_instance(game);
     const u32 answer = func_08936578(game, database, 0u, id_low, id_high);
@@ -162,17 +162,17 @@ GT_FUNCTION(0x08930244u, func_08930244, DoubleWord, (Game &game, u32 id_low, u32
 
 // Forwards (a0, a1, a2) to 0x089310A0 with the code 0x23 in front.
 GT_FUNCTION(0x0893116Cu, func_0893116C, Word, (Game &game, u32 first, u32 second, u32 third)) {
-    return func_089310A0(game, 0x23u, first, second, third);
+    return copy_table_string(game, 0x23u, first, second, third);
 }
 
 // Forwards (a0, a1, a2) to 0x089310A0 with the code 0x26 in front.
 GT_FUNCTION(0x08931184u, func_08931184, Word, (Game &game, u32 first, u32 second, u32 third)) {
-    return func_089310A0(game, 0x26u, first, second, third);
+    return copy_table_string(game, 0x26u, first, second, third);
 }
 
 // Forwards (a0, a1, a2) to 0x089310A0 with the code 0x22 in front.
 GT_FUNCTION(0x089311B4u, func_089311B4, Word, (Game &game, u32 first, u32 second, u32 third)) {
-    return func_089310A0(game, 0x22u, first, second, third);
+    return copy_table_string(game, 0x22u, first, second, third);
 }
 
 } // namespace gt::game

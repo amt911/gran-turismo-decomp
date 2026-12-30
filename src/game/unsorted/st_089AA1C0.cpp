@@ -42,7 +42,7 @@ using namespace st_089AA1C0;
 
 // Object (argument 0), rows of 8-byte entries (1), row count (2), a value for 0x08B4AC54 (3), a holder (4), a scale (float 0): draws the
 // count - 1 strips between adjacent rows with 0x089A9E58, between virtual +0x150 and virtual +0x154.
-GT_FUNCTION(0x089AA1C0u, func_089AA1C0, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089A90B4_1> rows, u32 count, u32 value, Ptr<Object_089AA1C0_4> holder, float scale)) {
+GT_FUNCTION(0x089AA1C0u, draw_line_strips, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089A90B4_1> rows, u32 count, u32 value, Ptr<Object_089AA1C0_4> holder, float scale)) {
     GT_FRAME(0x80u);
     const Ptr<Object_089E4BC4> resource = holder->f0;
     put(game, frame.at(0x30u), 0u);  // the block to draw with
@@ -66,10 +66,10 @@ GT_FUNCTION(0x089AA1C0u, func_089AA1C0, Void, (Game &game, Ptr<Object_08809BB0_1
                     put_float(game, frame.at(0u), x);
                     put_float(game, frame.at(4u), y);
                 } else {
-                    func_08B4AC54(game, frame.at(column * 8u), row + column * 8u, value);
+                    multiply_vector2_componentwise(game, frame.at(column * 8u), row + column * 8u, value);
                 }
             }
-            func_089A9E58(game, self, frame.at(0u), word(game, frame.at(0x30u)), scale);
+            draw_thick_line(game, self, frame.at(0u), word(game, frame.at(0x30u)), scale);
             ++index;
             row += 8u;
         } while (index != strips);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x089AA1C0u, func_089AA1C0, Void, (Game &game, Ptr<Object_08809BB0_1
 
 // Grows the rectangle at bounds (a0: x, y, width, height) to contain the box each node of the list at owner (a1) + 0xF4
 // reports through 0x0896A35C; returns bounds.
-GT_FUNCTION(0x08A00D00u, func_08A00D00, Word, (Game &game, Ptr<Vector4> bounds, Ptr<Object_08808D54> owner)) {
+GT_FUNCTION(0x08A00D00u, mComposite_getChildrenRegion, Word, (Game &game, Ptr<Vector4> bounds, Ptr<Object_08808D54> owner)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A00D00u, func_08A00D00, Word, (Game &game, Ptr<Vector4> bounds, 
         bits(local_4) = 0u;
         bits(local_8) = 0u;
         bits(local_C) = 0u;
-        func_0896A35C(game, pointer_cast<Object_08965BE0>(node), &local_0, &local_4, &local_8, &local_C);
+        get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(node), &local_0, &local_4, &local_8, &local_C);
         const float box_x = local_0;
         const float box_y = local_4;
         const float box_width = local_8;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08A00D00u, func_08A00D00, Word, (Game &game, Ptr<Vector4> bounds, 
 
 // Fills the request inside the object (a0, at +8) from a kind (a1), a record of names and values (a2), eight settings
 // (a3) and a word (t0), starts it and waits. Returns its status, or for kind 8 the count it stores at +0x608.
-GT_FUNCTION(0x08A1D07Cu, func_08A1D07C, Word, (Game &game, Ptr<Object_08A1CB1C> object, u32 kind, Ptr<Object_08A1D07C_2> record, Ptr<Object_08A1D07C_3> settings, Ptr<Object_08A1CECC_3> field_60)) {
+GT_FUNCTION(0x08A1D07Cu, run_request_and_wait, Word, (Game &game, Ptr<Object_08A1CB1C> object, u32 kind, Ptr<Object_08A1D07C_2> record, Ptr<Object_08A1D07C_3> settings, Ptr<Object_08A1CECC_3> field_60)) {
     const Ptr<Object_08A1CDBC> request = address_of(object->f8);
     Frame frame(game, 0xE0u);
     Saved(game.rt, game.ctx, frame, {{16u, 0xB0u}, {17u, 0xB4u}, {18u, 0xB8u}, {19u, 0xBCu}, {20u, 0xC0u}, {21u, 0xC4u}, {22u, 0xC8u},
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08A1D07Cu, func_08A1D07C, Word, (Game &game, Ptr<Object_08A1CB1C> 
     const Ptr<u8> path = record->f10;
     const Ptr<u8> title = record->fC;
     const u32 count = record->f1C;
-    func_08A1CDBC(game, request);
+    fill_info_block(game, request);
 
     request->f30 = word(game, frame.at(0xA0u));
     request->f38 = 0u;
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08A1D07Cu, func_08A1D07C, Word, (Game &game, Ptr<Object_08A1CB1C> 
         func_08ACB5B4(game, object, request);
         while (func_08ACB1BC(game, object) != 0u) {
         }
-        return func_08A1CB1C(game, object);
+        return get_status_code(game, object);
     }
     for (u32 offset = 0x14u; offset <= 0x24u; offset += 4u) put(game, frame.at(offset), 0u);
     gt_libc_memset(game, frame.at(0x44u), 0u, 0x40u);
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08A1D07Cu, func_08A1D07C, Word, (Game &game, Ptr<Object_08A1CB1C> 
     func_08ACB5B4(game, object, request);
     while (func_08ACB1BC(game, object) != 0u) {
     }
-    if (func_08A1CB1C(game, object) == 3u) {
+    if (get_status_code(game, object) == 3u) {
         object->f608 = word(game, frame.at(0x38u));
     } else {
         const u32 total = word(game, frame.at(0x2Cu));

@@ -35,7 +35,7 @@ void put_packed_colour(Game &game, u32 address, u32 red, u32 green, u32 blue, u3
 
 // Constructor of the object: writes the vtable 0x08CC7C38 and the slot +0x38 = 0x08CC7E24, runs 0x08BE5B74 on the array at
 // +0xA8, frees it with 0x08A5BC54 when it has storage, then runs the base constructor 0x089D8D30 and gives its result.
-GT_FUNCTION(0x089F86F8u, func_089F86F8, Word, (Game &game, Ptr<mFaceColorInterpolator> object)) {
+GT_FUNCTION(0x089F86F8u, mFaceColorInterpolator_destroy_2, Word, (Game &game, Ptr<mFaceColorInterpolator> object)) {
     GT_FRAME(0x20u);
     object->f0 = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
     object->f38 = methods_08CC7E24;
@@ -44,21 +44,21 @@ GT_FUNCTION(0x089F86F8u, func_089F86F8, Word, (Game &game, Ptr<mFaceColorInterpo
     const Ptr<Object_08BE834C> data = pointer_cast<Object_08BE834C>(object->fA8.f0);
     object->fA8.f8;
     if (data != 0u) free_memory(game, data);
-    return func_089D8D30(game, pointer_cast<mInterpolator>(object));
+    return mInterpolator_destroy_2(game, pointer_cast<mInterpolator>(object));
 }
 
 // Stores the four channels as the colour word at +0x44 of the object.
-GT_FUNCTION(0x08A4CE88u, func_08A4CE88, Void, (Game &game, Ptr<Object_08A4CE88> object, u32 red, u32 green, u32 blue, u32 alpha)) {
+GT_FUNCTION(0x08A4CE88u, set_colour_2, Void, (Game &game, Ptr<Object_08A4CE88> object, u32 red, u32 green, u32 blue, u32 alpha)) {
     put_packed_colour(game, object + 0x44u, red, green, blue, alpha);
 }
 
 // Stores the four channels as the colour word at +0x3C of the object.
-GT_FUNCTION(0x08A4D6C8u, func_08A4D6C8, Void, (Game &game, Ptr<Object_08A4D6C8> object, u32 red, u32 green, u32 blue, u32 alpha)) {
+GT_FUNCTION(0x08A4D6C8u, set_colour_3, Void, (Game &game, Ptr<Object_08A4D6C8> object, u32 red, u32 green, u32 blue, u32 alpha)) {
     put_packed_colour(game, object + 0x3Cu, red, green, blue, alpha);
 }
 
 // Stores the four channels as the colour word at +0x40 of the object.
-GT_FUNCTION(0x08A4D6F4u, func_08A4D6F4, Void, (Game &game, Ptr<Object_08A4D6F4> object, u32 red, u32 green, u32 blue, u32 alpha)) {
+GT_FUNCTION(0x08A4D6F4u, set_colour_4, Void, (Game &game, Ptr<Object_08A4D6F4> object, u32 red, u32 green, u32 blue, u32 alpha)) {
     put_packed_colour(game, object + 0x40u, red, green, blue, alpha);
 }
 
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08AA1B84u, func_08AA1B84, Void, (Game &game, u32 stream, Ptr<Objec
 
 // Walks the chain from object+0x1C; every node whose (s32)word(+8) >> shift equals the key goes to 0x08AE740C.
 // Gives what the last step left: that call's result, or the end-of-chain test.
-GT_FUNCTION(0x08AE753Cu, func_08AE753C, Word, (Game &game, Ptr<Object_08AE753C> object, u32 key, u32 shift)) {
+GT_FUNCTION(0x08AE753Cu, release_matching_voice_groups, Word, (Game &game, Ptr<Object_08AE753C> object, u32 key, u32 shift)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AE740C> link = object->f1C;
     Ptr<Object_08AE740C> result = signed_of(link->f8) < 0 ? 1u : 0u;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08AE753Cu, func_08AE753C, Word, (Game &game, Ptr<Object_08AE753C> 
         const u32 value = static_cast<u32>(signed_of(node->f8) >> (shift & 31u));
         result = signed_of(next->f8) < 0 ? 1u : 0u;
         const Ptr<Object_08AE740C> following = result == 0u ? next : nullptr;
-        if (value == key) result = func_08AE740C(game, node);
+        if (value == key) result = release_voice_group(game, node);
         node = following;
     }
     return result;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AE753Cu, func_08AE753C, Word, (Game &game, Ptr<Object_08AE753C> 
 
 // Closes according to the state word 0x08D68CFC: 2 closes both 0x08CB5400 and 0x08CB541C, 3 runs platform::usb_deactivate first,
 // 1 closes only the second. Clears the state.
-GT_FUNCTION(0x08B2D45Cu, func_08B2D45C, Void, (Game &game)) {
+GT_FUNCTION(0x08B2D45Cu, stop_usb_drivers, Void, (Game &game)) {
     constexpr Ptr<Object_08B2D45C_state_address> state_address = &g_08D68CFC;
     GT_FRAME(0x10u);
     const u32 state = state_address->f0;
