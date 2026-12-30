@@ -115,7 +115,7 @@ GT_FUNCTION(0x089B49ACu, func_089B49AC, Word, (Game &game, u32 self, Ptr<Object_
     const u32 member = self + 0x22Cu;
     const u32 first_word = record->f0;
     if (first_word == 0u) func_08A39198(game, &temporary, &g_08CF6ED8);
-    else func_08A391F0(game, &temporary, record);
+    else mProgress_holder_from_2(game, &temporary, record);
     if (member != address_of(temporary)) gt_core_holder_reset(game, member, temporary);
     return gt_core_holder_destroy(game, &temporary);
 }
@@ -208,7 +208,7 @@ GT_FUNCTION(0x089B92E8u, func_089B92E8, Word, (Game &game, Ptr<mNodeGroup> self)
 }
 
 // Constructor (same code as 0x089B92E8): the base 0x089BB804, the vtables at +0 and +0x38, then 0x089B883C(self + 0x64, self).
-GT_FUNCTION(0x089B932Cu, func_089B932C, Void, (Game &game, Ptr<mNodeGroup> self)) {
+GT_FUNCTION(0x089B932Cu, mNodeGroup_construct, Void, (Game &game, Ptr<mNodeGroup> self)) {
     {
         GT_FRAME(0x10u);
         func_089BB804(game, pointer_cast<mNode>(self));

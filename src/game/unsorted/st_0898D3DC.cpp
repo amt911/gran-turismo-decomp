@@ -62,7 +62,7 @@ GT_FUNCTION(0x0898D3DCu, func_0898D3DC, Void, (Game &game, Ptr<Object_08969B48> 
 GT_FUNCTION(0x0898E210u, MTextBoxFace_resetScale, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_0898E170(game, address_of(local_0), source);
+    mTextBoxFace_holder_from(game, address_of(local_0), source);
     const Ptr<Object_0898E210_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0898E210_base> base = address_of(object->f130);
@@ -79,7 +79,7 @@ GT_FUNCTION(0x0898E2F4u, func_0898E2F4, Void, (Game &game, u32, u32 source, u32 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
-    func_0898E170(game, address_of(local_0), source);
+    mTextBoxFace_holder_from(game, address_of(local_0), source);
     const u32 object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_0898E268(game, object, extra);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08991490u, func_08991490, Void, (Game &game, Ptr<u32> self)) {
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, text_08CA3F0C);
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, object, &local_0.f0);
+    hModule_construct(game, object, &local_0.f0);
     put(game, frame.at(0x4u), object);
     Holder_copy(game, self, frame.at(0x4u));
     Symbol_release(game, &local_0.f0);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08991B10u, func_08991B10, Word, (Game &game, Ptr<mSequenceActor> s
 
 // Constructor (a0 = self): calls 0x089FF16C, sets the vtables 0x08CCC310 at +0 and 0x08CCC4F0 at +0x38, clears
 // +0x9C and +0xA0.
-GT_FUNCTION(0x08991B54u, func_08991B54, Void, (Game &game, Ptr<mSequenceActor> self)) {
+GT_FUNCTION(0x08991B54u, mSequenceActor_construct, Void, (Game &game, Ptr<mSequenceActor> self)) {
     GT_FRAME(0x10u);
     func_089FF16C(game, pointer_cast<mCompositeActor>(self));
     self->f0 = methods_08CCC310;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08993F1Cu, mScrollbar_destroy, Word, (Game &game, Ptr<mScrollbar> 
 
 // Constructor (a0 = self): calls 0x08A02B98, sets the vtable word 0x08CC8EC0 at +0 and 0x08CC9118 at +0x38, then
 // runs 0x08A0EB5C on self+0x118 and tail-calls it on self+0x11C, both with 0x08CF6ED8.
-GT_FUNCTION(0x08994660u, func_08994660, Void, (Game &game, Ptr<mScrollable> self)) {
+GT_FUNCTION(0x08994660u, mScrollable_construct, Void, (Game &game, Ptr<mScrollable> self)) {
     {
         GT_FRAME(0x10u);
         func_08A02B98(game, pointer_cast<mComposite>(self));

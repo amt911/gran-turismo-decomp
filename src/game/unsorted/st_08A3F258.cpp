@@ -24,20 +24,20 @@ using namespace structured;
 
 // Cast to the class 0x08A3F1AC: resets the holder `out` (a0) to the shared empty holder (0x08CF6ED8) and tail-calls the cast
 // with the source holder `source` (a1).
-GT_FUNCTION(0x08A3F684u, func_08A3F684, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A3F684u, mGameInputData_holder_from_2, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
     Holder_copy(game, out, &g_08CF6ED8);
     frame.close();
-    func_08A3F1AC(game, out, source);
+    mGameInputData_take_or_empty(game, out, source);
 }
 
 // Cast to the class 0x08A3F320: resets the holder `out` (a0) to the shared empty holder (0x08CF6ED8) and tail-calls the cast
 // with the source holder `source` (a1).
-GT_FUNCTION(0x08A3F76Cu, func_08A3F76C, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A3F76Cu, mGamePort_holder_from_2, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
     Holder_copy(game, out, &g_08CF6ED8);
     frame.close();
-    func_08A3F320(game, out, source);
+    mGamePort_take_or_empty(game, out, source);
 }
 
 // (owner, list, value): inserts `value` into the list at list + 0x2C (0x08C1B954); when the returned end is the list's own
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A41348u, func_08A41348, Void, (Game &game, u32 object, Ptr<Objec
 // Constructor body: runs 0x08A76ACC(self), installs the vtable 0x08CB88A8 and sets up two empty list headers at self + 0x14
 // and self + 0x2C (each with its sentinel at +4 and its end at +0x10, pointing at self + 0x18 / self + 0x30) plus the shared
 // sentinel 0x08D74FDC at self + 0x44. Leaves 0x08D74FDC in v0.
-GT_FUNCTION(0x08A43180u, func_08A43180, Void, (Game &game, Ptr<mDomNode> self)) {
+GT_FUNCTION(0x08A43180u, mDomNode_construct, Void, (Game &game, Ptr<mDomNode> self)) {
     const Ptr<Object_0896BF44> first_list = address_of(self->f14);
     const Ptr<Object_08B5F174> first_sentinel = address_of(self->f14.f4);
     const Ptr<Object_08B87B60> second_list = self + 0x2Cu;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08A43F60u, MCipher_decrypt, Void, (Game &game, u32 out, s32 argc, 
     if (argc <= 0) return;
     GT_LOCAL(u32, factory_holder, 4u);
     GT_LOCAL(u32, text_holder, 0u);
-    func_08A44CCC(game, &factory_holder);
+    mBlob_new_object_2(game, &factory_holder);
     const Ptr<Object_08A43F60_factory> factory = factory_holder;
     if (factory == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A43F60_factory_table> factory_table = factory->f0;

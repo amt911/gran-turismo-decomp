@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A52AB8u, func_08A52AB8, Void, (Game &game, Ptr<u32> result, u32 
     func_08A52AA8(game, address_of(local_14), address_of(local_10));
     if (signed_of(count) >= 0) {
         const Ptr<stArray> block = allocate_memory(game, 0x44u, 4u);
-        func_08A5B70C(game, block, &local_14.f0, count);
+        stArray_construct(game, block, &local_14.f0, count);
         local_4 = block;
         Holder_copy_6(game, address_of(local_C), address_of(local_4));
         if (address_of(local_14) != address_of(local_C))
@@ -187,20 +187,20 @@ GT_FUNCTION(0x08A55058u, func_08A55058, Word, (Game &game, Ptr<Object_08A52660> 
     return func_08A7D4E4(game, pointer_cast<hModule>(self));
 }
 
-// Holder_copy_6(a0, 0x08CF6ED8), then tail-calls func_08A5524C with the same two arguments.
-GT_FUNCTION(0x08A55338u, func_08A55338, Word, (Game &game, u32 self, u32 argument_value)) {
+// Holder_copy_6(a0, 0x08CF6ED8), then tail-calls stString_take_or_empty with the same two arguments.
+GT_FUNCTION(0x08A55338u, stString_holder_from_2, Word, (Game &game, u32 self, u32 argument_value)) {
     GT_FRAME(0x10u);
     Holder_copy_6(game, self, &g_08CF6ED8);
     frame.close();
-    return func_08A5524C(game, self, argument_value);
+    return stString_take_or_empty(game, self, argument_value);
 }
 
-// Holder_copy_6(a0, 0x08CF6ED8), then tail-calls func_08A55984 with the same two arguments.
-GT_FUNCTION(0x08A55A70u, func_08A55A70, Word, (Game &game, u32 self, u32 argument_value)) {
+// Holder_copy_6(a0, 0x08CF6ED8), then tail-calls stShort_take_or_empty with the same two arguments.
+GT_FUNCTION(0x08A55A70u, stShort_holder_from_2, Word, (Game &game, u32 self, u32 argument_value)) {
     GT_FRAME(0x10u);
     Holder_copy_6(game, self, &g_08CF6ED8);
     frame.close();
-    return func_08A55984(game, self, argument_value);
+    return stShort_take_or_empty(game, self, argument_value);
 }
 
 // Stores the halfword returned by the virtual slot 0x38 of the object *(a2) (when not null)

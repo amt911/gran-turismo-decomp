@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A1E4B4u, func_08A1E4B4, Word, (Game &game, u32 first, u32 out, u
     }
 
     GT_LOCAL(u32, source_holder, 0x14u);
-    func_08A1D50C(game, &source_holder, key);
+    mSaveDataUtilPSP_holder_from(game, &source_holder, key);
     const Ptr<Object_08A1CB14> source = source_holder;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 catalog = func_08A1CB14(game, source);

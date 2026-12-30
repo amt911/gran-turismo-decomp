@@ -16,7 +16,7 @@ using namespace structured;
 namespace {
 
 // --- two stack-built pieces handed to a setter (2 addresses) -------------------------------------------------
-// a0 = the output holder. `first(a0 = sp)` and func_08A3F8E8(a0 = sp+4) build two handles (each checked against an
+// a0 = the output holder. `first(a0 = sp)` and mGameInputButton_new_object_2(a0 = sp+4) build two handles (each checked against an
 // "empty" string), then func_08B21858 copies what the second holds (+0x14) from the first's name (+0x18), the
 // output is released when it is not sp+4, and both temporaries are destroyed. v0 = the last destruction's answer.
 u32 frame_pair_assign(Game &game, u32 out, u32 source, u32 first_maker, u32 first_text) {
@@ -24,7 +24,7 @@ u32 frame_pair_assign(Game &game, u32 out, u32 source, u32 first_maker, u32 firs
     GT_LOCAL(u32, first_cell, 0u);
     GT_LOCAL(u32, second_cell, 4u);
     call_address(game, first_maker, {address_of(first_cell), source});
-    func_08A3F8E8(game, &second_cell);
+    mGameInputButton_new_object_2(game, &second_cell);
     const u32 first = first_cell;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 second = second_cell;

@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A34788u, func_08A34788, Word, (Game &game, u32 holder)) {
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
     const Ptr<Object_08A34280> object = allocate_memory(game, 0x24u, 4u);
-    func_08A342CC(game, object);
+    mThread_construct(game, object);
     local_0 = object;
     Holder_copy(game, &temporary, address_of(local_0));
     if (holder != address_of(temporary)) gt_core_holder_reset(game, holder, temporary);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A34788u, func_08A34788, Word, (Game &game, u32 holder)) {
 }
 
 // Sets up the object in argument 0: passes a text to its virtual +0x108, installs a new handle at +0x38 and registers its handlers.
-GT_FUNCTION(0x08A34BACu, func_08A34BAC, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A34BACu, mThread_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
@@ -160,13 +160,13 @@ GT_FUNCTION(0x08A3533Cu, func_08A3533C, Void, (Game &game, Ptr<Object_08A3533C> 
 }
 
 // Constructor of the object in argument 0: base part, table 0x08CCE588, two members at +0x14 / +0x18, one at +0x1C, then 0 and 1.0.
-GT_FUNCTION(0x08A35594u, func_08A35594, Void, (Game &game, Ptr<mSound> object)) {
+GT_FUNCTION(0x08A35594u, mSound_construct, Void, (Game &game, Ptr<mSound> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     const Ptr<u32> first_member = address_of(object->f14);
     object->f0 = methods_08CCE588;
-    func_08A3AB20(game, first_member);
-    func_08A3AB20(game, object + 0x18u);
+    mMusic_new_object(game, first_member);
+    mMusic_new_object(game, object + 0x18u);
     func_08A3A91C(game, object + 0x1Cu, first_member);
     put_float(game, object + 0x24u, 1.0f);
     put(game, object + 0x20u, 0u);
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08A356E0u, MSound_pauseStream, Word, (Game &game, u32, u32 source,
     const u32 provider = object->f0;
     if (provider == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, provider, 0x30u, {provider}).v0 & 0xFFu;
-    func_08A354EC(game, &local_0, source);
+    mSound_holder_from_2(game, &local_0, source);
     const u32 created = local_0;
     if (created == 0u) gt_core_null_object_check(game);
     func_08A352F4(game, created, value);
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08A36E44u, func_08A36E44, Void, (Game &game, Ptr<Object_08A36E44> 
 }
 
 // Sets up the object in argument 0: passes a text to its virtual +0x108, installs a new handle at +0x38 and registers its handlers.
-GT_FUNCTION(0x08A37258u, func_08A37258, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A37258u, mRText_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0880FA20_table> table = object->f0;

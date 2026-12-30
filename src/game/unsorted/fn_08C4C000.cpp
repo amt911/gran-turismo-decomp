@@ -326,11 +326,11 @@ GT_FUNCTION(0x08C4C8A4u, Class_08CD7D50_destroy_and_free, Void, (Game &game, Ptr
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08C4C8D8u, func_08C4C8D8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C4C8D8u, Class_08CD7D60_destroy_from_part, Void, (Game &game, u32 self)) {
     Class_08CD7D60_destroy(game, self + 0xFFFFFF60u);
 }
 
-GT_FUNCTION(0x08C4C8E0u, func_08C4C8E0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C4C8E0u, Class_08CD7D60_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     Class_08CD7D60_destroy_and_free(game, self + 0xFFFFFF60u);
 }
 

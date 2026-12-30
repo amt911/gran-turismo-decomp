@@ -81,7 +81,7 @@ u32 register_component(Game &game, u32 object, Frame &frame, const ComponentSite
 } // namespace
 
 // 0x089757A4: component registration (see register_component); its literal pairs are at frame + 0x20 .. + 0x8.
-GT_FUNCTION(0x089757A4u, func_089757A4, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089757A4u, mVectorInterpolator_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x40u);
     return register_component(game, object, frame, {text_08CA2D44, 0x08975B80u, text_08CA2CC0, 0x08974C20u, text_08CA2CCC, 0x08974D24u,
                                         {{0x20u, method_08C8BD84, text_08CA2D70, 0x08BECD5Cu}, {0x18u, method_08C8BD7C, text_08CA2D80, 0x08BED2FCu},
@@ -89,7 +89,7 @@ GT_FUNCTION(0x089757A4u, func_089757A4, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // 0x089A1AFC: component registration (see register_component).
-GT_FUNCTION(0x089A1AFCu, func_089A1AFC, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089A1AFCu, mScalarInterpolator_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x40u);
     return register_component(game, object, frame, {text_08CA4AE0, 0x089A1EC8u, text_08CA4A5C, 0x089A0F88u, text_08CA4A68, 0x089A1084u,
                                         {{0x20u, method_08C8C550, text_08CA4B0C, 0x08BF4B20u}, {0x18u, method_08C8C548, text_08CA4B1C, 0x08BF508Cu},
@@ -97,7 +97,7 @@ GT_FUNCTION(0x089A1AFCu, func_089A1AFC, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // 0x089F8F9C: component registration (see register_component).
-GT_FUNCTION(0x089F8F9Cu, func_089F8F9C, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089F8F9Cu, mFaceColorInterpolator_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x40u);
     return register_component(game, object, frame, {text_08CA8554, 0x089F97D0u, text_08CA84CC, 0x089F83A8u, text_08CA84D8, 0x089F84C4u,
                                         {{0x20u, method_08C8DAD8, text_08CA8584, 0x08C0C758u}, {0x18u, method_08C8DAD0, text_08CA8594, 0x08C0C9FCu},

@@ -35,7 +35,7 @@ GT_FUNCTION(0x0884F138u, MCarDriverParameter_display_name, Void, (Game &game, u3
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, temporary, 0xCu);
-    func_0884D660(game, &temporary, source);
+    mCarDriverParameter_holder_from(game, &temporary, source);
     const u32 name = temporary;
     if (name == 0u) gt_core_null_object_check(game);
     const u32 message = func_0884D3D8(game, name);

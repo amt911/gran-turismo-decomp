@@ -456,7 +456,7 @@ GT_FUNCTION(0x08AABAD4u, stUShort_the_class, Word, (Game &game)) {
     return g_08CFF834;
 }
 
-GT_FUNCTION(0x08AABAE0u, func_08AABAE0, Word, (Game &game)) {
+GT_FUNCTION(0x08AABAE0u, stUShort_holder_class, Word, (Game &game)) {
     return stUShort_the_class(game);
 }
 
@@ -483,11 +483,11 @@ GT_FUNCTION(0x08AABB18u, stUShort_enlist_class, Word, (Game &game, u32 phase, u3
     return 0xFFFFu;
 }
 
-GT_FUNCTION(0x08AABB74u, func_08AABB74, Word, (Game &game, u32 out, Ptr<Object_08AABB74_1> source)) {
+GT_FUNCTION(0x08AABB74u, stUShort_take_if_class, Word, (Game &game, u32 out, Ptr<Object_08AABB74_1> source)) {
     GT_FRAME(0x10u);
     const u32 object = source->f0;
     if (object == 0u) return 0u;
-    const u32 type = func_08AABAE0(game);
+    const u32 type = stUShort_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) == 0u) {
         return 0u;
     }
@@ -495,22 +495,22 @@ GT_FUNCTION(0x08AABB74u, func_08AABB74, Word, (Game &game, u32 out, Ptr<Object_0
     return 1u;
 }
 
-GT_FUNCTION(0x08AABC8Cu, func_08AABC8C, Word, (Game &game, u32 self, u32 argument_value)) {
+GT_FUNCTION(0x08AABC8Cu, stUShort_holder_from, Word, (Game &game, u32 self, u32 argument_value)) {
     constexpr u32 kTableArgument = &g_08CF6ED8;
     {
         GT_FRAME(0x10u);
         Holder_copy_6(game, self, kTableArgument);
     }
-    return func_08AABBE0(game, self, argument_value);
+    return stUShort_take_or_empty(game, self, argument_value);
 }
 
 // 0x08AABCCC: call 0x08A52AB0(a0, 0x08CF6ED8); tail 0x08AABBE0(a0, a1).
-GT_FUNCTION(0x08AABCCCu, func_08AABCCC, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x08AABCCCu, stUShort_holder_from_2, Word, (Game &game, u32 self, u32 other)) {
     {
         GT_FRAME(0x10u);
         Holder_copy_6(game, self, &g_08CF6ED8);
     }
-    return func_08AABBE0(game, self, other);
+    return stUShort_take_or_empty(game, self, other);
 }
 
 GT_FUNCTION(0x08AABD0Cu, func_08AABD0C, Word, (Game &game, u32 target, u32 source)) {
@@ -566,7 +566,7 @@ GT_FUNCTION(0x08AABF9Cu, stUByte_the_class, Word, (Game &game)) {
     return g_08CFF850;
 }
 
-GT_FUNCTION(0x08AABFA8u, func_08AABFA8, Word, (Game &game)) {
+GT_FUNCTION(0x08AABFA8u, stUByte_holder_class, Word, (Game &game)) {
     return stUByte_the_class(game);
 }
 

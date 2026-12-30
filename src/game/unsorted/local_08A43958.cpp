@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A43958u, mDomNode_set_item, Void, (Game &game, Ptr<mDomNode> out
         if (asked != 0u) {
             if (source == 0u) gt_core_null_object_check(game);
             call_slot(game, source, 0x0Cu, {sp + 0x18u, source});
-            func_08A40E90(game, sp + 0x14u, second_holder);
+            mDomNode_holder_from(game, sp + 0x14u, second_holder);
             func_08A42F54(game, output, sp + 0x18u, sp + 0x14u);
             gt_core_holder_destroy(game, sp + 0x14u);
             release(word(game, sp + 0x18u), sp + 3u);

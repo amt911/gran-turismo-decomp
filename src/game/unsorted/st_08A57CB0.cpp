@@ -28,7 +28,7 @@ GT_FUNCTION(0x08A57CB0u, adhoc_init_254118_getElement, Word, (Game &game, u32 se
         GT_LOCAL(u32, local_0, 0u);
         if (kind == 1u) {
             GT_LOCAL(u32, slot, 4u);
-            func_08A57854(game, &local_0, target_source);
+            stRecord_holder_from_2(game, &local_0, target_source);
             const Ptr<Object_08A56504_1> target = local_0;
             if (target == 0u) gt_core_null_object_check(game);
             const u32 object = source->f0;

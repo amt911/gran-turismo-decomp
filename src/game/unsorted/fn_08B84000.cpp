@@ -1351,7 +1351,7 @@ GT_FUNCTION(0x08B86E98u, func_08B86E98, Void, (Game &game, Ptr<Object_08808D54> 
     Symbol_release(game, &local_8.f0);
 }
 
-// func_08B86F3C(target, text, a2): a holder on the frame is filled (Symbol_from_text(&holder)), a 0x5C-byte object from allocate_memory(0x5C, 4) is built by func_08A54F3C(object, &holder, a2), its
+// func_08B86F3C(target, text, a2): a holder on the frame is filled (Symbol_from_text(&holder)), a 0x5C-byte object from allocate_memory(0x5C, 4) is built by stStructure_construct(object, &holder, a2), its
 // address is stored in a second frame word and Holder_copy_6(target, &that) takes it; Symbol_release(&holder) destroys the holder.
 GT_FUNCTION(0x08B86F3Cu, func_08B86F3C, Void, (Game &game, u32 target, u32 text, u32 third)) {
     GT_FRAME(0x20u);
@@ -1359,7 +1359,7 @@ GT_FUNCTION(0x08B86F3Cu, func_08B86F3C, Void, (Game &game, u32 target, u32 text,
     const u32 slot = frame.at(4u);
     Symbol_from_text(game, &holder, text);
     const Ptr<stStructure> object = allocate_memory(game, 0x5Cu, 4u);
-    func_08A54F3C(game, object, address_of(holder), third);
+    stStructure_construct(game, object, address_of(holder), third);
     put(game, slot, object);
     Holder_copy_6(game, target, slot);
     Symbol_release(game, &holder.f0);

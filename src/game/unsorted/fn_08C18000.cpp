@@ -1050,7 +1050,7 @@ GT_FUNCTION(0x08C1A988u, func_08C1A988, Word, (Game &game, u32 destroy_word)) {
             return current;
         }
         const Ptr<mPDINetwork> created = allocate_memory(game, 0x14u, 4u);
-        func_08A2DED0(game, created);
+        mPDINetwork_construct(game, created);
         g_08D77154 = created;
         gt_core_object_retain(game, created);
         func_08A9DD14(game, address_of(local_0));
@@ -1192,10 +1192,10 @@ GT_FUNCTION(0x08C1B008u, func_08C1B008, Void, (Game &game, u32 object, u32 sourc
     func_08C1AE00(game, object, source, count, argument, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08C1B03Cu, func_08C1B03C, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x08C1B03Cu, mTime_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_08A337A8(game, &made);
+    mTime_new_object_2(game, &made);
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }

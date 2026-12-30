@@ -245,11 +245,11 @@ GT_FUNCTION(0x08C0491Cu, func_08C0491C, Void, (Game &game, Ptr<Object_08808D54> 
     func_08C04814(game, owner, holder_source, address_of(local_0[0]), frame.at(8u));
 }
 
-GT_FUNCTION(0x08C04F54u, func_08C04F54, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C04F54u, mInterpolator_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mInterpolator_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C04F5Cu, func_08C04F5C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C04F5Cu, mInterpolator_destroy_from_part, Word, (Game &game, u32 self)) {
     return mInterpolator_destroy(game, self + 0xFFFFFFC8u);
 }
 
@@ -611,11 +611,11 @@ GT_FUNCTION(0x08C070E4u, func_08C070E4, Word, (Game &game, u32 self)) {
     return func_089DB74C(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C070ECu, func_08C070EC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C070ECu, mImageShape_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mImageShape_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C070F4u, func_08C070F4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C070F4u, mImageShape_destroy_from_part, Word, (Game &game, u32 self)) {
     return mImageShape_destroy(game, self + 0xFFFFFFC8u);
 }
 

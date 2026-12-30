@@ -89,7 +89,7 @@ GT_FUNCTION(0x0899D48Cu, func_0899D48C, Word, (Game &game, Ptr<mScaleBar> self, 
 
 // Initialises the object `self` on top of its base (0x089A2528): vtables, flags, default floats, four members at +0x160
 // and the call of 0x0896A9C4 with the values 256 and 24.
-GT_FUNCTION(0x0899D908u, func_0899D908, Void, (Game &game, Ptr<mScaleBar> self)) {
+GT_FUNCTION(0x0899D908u, mScaleBar_construct, Void, (Game &game, Ptr<mScaleBar> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);

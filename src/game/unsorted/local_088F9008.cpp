@@ -82,9 +82,9 @@ GT_FUNCTION(0x08A8AF5Cu, func_08A8AF5C, Word, (Game &game, u32 destination, Ptr<
     return gt_core_holder_destroy(game, &local_0);
 }
 
-// Runs func_08A70EC8 on the object, then func_08AB2CD4 with the object and the source.
-GT_FUNCTION(0x08AB2DC0u, func_08AB2DC0, Word, (Game &game, u32 object, u32 source)) {
-    return check_then_tail(game, object, source, with_words<func_08A70EC8>, with_words<func_08AB2CD4>);
+// Runs func_08A70EC8 on the object, then hTextReader_take_or_empty with the object and the source.
+GT_FUNCTION(0x08AB2DC0u, hTextReader_holder_from_2, Word, (Game &game, u32 object, u32 source)) {
+    return check_then_tail(game, object, source, with_words<func_08A70EC8>, with_words<hTextReader_take_or_empty>);
 }
 
 // Variadic wrapper: formats into a 0x400-byte buffer and passes it to func_08ADF54C with `self` and `extra`.

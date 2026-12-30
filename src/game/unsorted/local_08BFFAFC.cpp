@@ -24,8 +24,8 @@ void bound_member_with_query(Game &game, u32 source, u32 count, u32 argument, u3
     GT_FRAME(0x30u);
     GT_LOCAL(u32, outer, 4u);
     u32 member = pointer;
-    if (first_build) func_089BEE4C(game, address_of(outer), source);
-    else func_089EE140(game, address_of(outer), source);
+    if (first_build) mMovieFace_holder_from(game, address_of(outer), source);
+    else mGraphFace_holder_from(game, address_of(outer), source);
     const u32 self = outer + static_cast<u32>(static_cast<s32>(adjustment) >> 1);
     if ((adjustment & 1u) != 0u) member = word(game, word(game, self) + pointer);
     GT_LOCAL(u32, slot, 0u);

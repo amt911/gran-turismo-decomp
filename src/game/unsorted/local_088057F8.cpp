@@ -58,7 +58,7 @@ void register_handler_set(Game &game, u32 object, u32 title, std::initializer_li
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, title);
     const u32 made = allocate_memory(game, 0x38u, 0x4u);
-    func_08A7E914(game, made, &local_0.f0);
+    hModule_construct(game, made, &local_0.f0);
     put(game, frame.at(0x4u), made);
     Holder_copy(game, object, frame.at(0x4u));
     Symbol_release(game, &local_0.f0);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x088EAD68u, func_088EAD68, Word, (Game &game, Ptr<Object_088EAA34> 
 }
 
 // Names `object` through its virtual +0x108, replaces the reference at +0x38 and makes twenty registrations with table values.
-GT_FUNCTION(0x089D9080u, func_089D9080, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089D9080u, mInterpolator_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x110u);
     GT_LOCAL(Object_08B85EB8, local_4, 4u);
     GT_LOCAL(Object_08C05354_2, local_8, 8u);

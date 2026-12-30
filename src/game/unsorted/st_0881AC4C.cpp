@@ -84,7 +84,7 @@ GT_FUNCTION(0x0881AEC8u, CarCollection_get_favorite, Word, (Game &game, Ptr<Obje
 }
 
 // Forwards to 0x0881B07C with (1, 0xFFFF).
-GT_FUNCTION(0x0881B0CCu, func_0881B0CC, Word, (Game &game)) {
+GT_FUNCTION(0x0881B0CCu, mCarCollection_enlist_at_start, Word, (Game &game)) {
     return mCarCollection_enlist_class(game, 1u, 0xFFFFu);
 }
 
@@ -104,7 +104,7 @@ GT_FUNCTION(0x0881BC1Cu, func_0881BC1C, Word, (Game &game, Ptr<Object_0881B068> 
 
 // Forwards to 0x0881C3E8 with the global word at 0x08CE2AC0.
 GT_FUNCTION(0x0881C890u, mCarCollection_fill_class, Word, (Game &game)) {
-    return func_0881C3E8(game, g_08CE2AC0);
+    return mCarCollection_register_members(game, g_08CE2AC0);
 }
 
 // Script native (result, -, argc, argv): with arguments, stores in *result a new bool object holding what
@@ -114,14 +114,14 @@ GT_FUNCTION(0x0881EE14u, MCarCollection_updateParamForFavorite, Void, (Game &gam
     if (argc <= 0) return;
 
     GT_LOCAL(u32, owner_holder, 8u);
-    func_0881BD98(game, &owner_holder, source);
+    mCarCollection_holder_from(game, &owner_holder, source);
     const Ptr<Object_0881B068> owner = owner_holder;
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A880> collection = func_0881B068(game, owner);
     gt_core_holder_destroy(game, &owner_holder);
 
     GT_LOCAL(u32, entry_holder, 4u);
-    func_088547C4(game, &entry_holder, argv);
+    mCarParameter_holder_from(game, &entry_holder, argv);
     const Ptr<Object_0881B068> entry_object = entry_holder;
     if (entry_object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881AFA0_1> entry = func_08854678(game, entry_object);
@@ -158,9 +158,9 @@ GT_FUNCTION(0x08820C0Cu, adhoc_init_01CC98_setEventCallback, Word, (Game &game, 
     }
     GT_LOCAL(u32, first_holder, 0u);
     GT_LOCAL(u32, second_holder, 4u);
-    func_089AB370(game, &first_holder, pointer_cast<Object_089AB2C4_1>(values));
+    mRenderContext_holder_from(game, &first_holder, pointer_cast<Object_089AB2C4_1>(values));
     func_08820A54(game, first_holder);
-    func_08969244(game, address_of(second_holder), address_of(values->f4));
+    mWidget_holder_from(game, address_of(second_holder), address_of(values->f4));
     func_08820B68(game, second_holder);
     const u32 manager = func_08B0979C(game);
     func_08B0ABC0(game, manager, 0x08820DF8u, 0u);

@@ -683,7 +683,7 @@ GT_FUNCTION(0x08B96E44u, func_08B96E44, Word, (Game &)) {
     return 2u;
 }
 
-GT_FUNCTION(0x08B96E4Cu, func_08B96E4C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B96E4Cu, Class_08CBFA00_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     Class_08CBFA00_destroy_and_free(game, self + 0xFFFFFFF4u);
 }
 
@@ -827,7 +827,7 @@ GT_FUNCTION(0x08B970A4u, func_08B970A4, Word, (Game &game)) {
     return &g_08D753B0;
 }
 
-GT_FUNCTION(0x08B971ECu, func_08B971EC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B971ECu, Class_08CBFA00_destroy_from_part, Word, (Game &game, u32 self)) {
     return Class_08CBFA00_destroy(game, self + 0xFFFFFFF4u);
 }
 

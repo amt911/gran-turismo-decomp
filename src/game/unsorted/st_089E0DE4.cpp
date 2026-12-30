@@ -116,7 +116,7 @@ GT_FUNCTION(0x089E30BCu, mImageFace_emission_path, Word, (Game &game, u32 object
         return 1u;
     }
     GT_LOCAL(u32, holder, 0xCu);
-    func_089E1104(game, address_of(holder), source);
+    mImageFace_holder_from(game, address_of(holder), source);
     const u32 instance = holder;
     if (instance == 0u) gt_core_null_object_check(game);
     if (mode == 0u) {
@@ -145,7 +145,7 @@ GT_FUNCTION(0x089E35ACu, mImageFace_shadow_path, Word, (Game &game, u32 object, 
         return 1u;
     }
     GT_LOCAL(u32, holder, 0xCu);
-    func_089E1104(game, address_of(holder), source);
+    mImageFace_holder_from(game, address_of(holder), source);
     const u32 instance = holder;
     if (instance == 0u) gt_core_null_object_check(game);
     if (mode == 0u) {

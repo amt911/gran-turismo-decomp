@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A37928u, mRecorder_destroy_and_free, Void, (Game &game, Ptr<mRec
 }
 
 // Sets up the screen `self`: opens it with the name at 0x08CAD1C4, then registers its handlers.
-GT_FUNCTION(0x08A37998u, func_08A37998, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A37998u, mRecorder_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
     open_screen_364(game.rt, game.ctx, frame, self, text_08CAD1C4);
     func_08B8850C(game, self, &g_08CF6F14, 0x08A37C7Cu);
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A395B4u, mProgress_value, Word, (Game &game, u32 out, u32 object
     GT_FRAME(0x20u);
     if (count > 0) {
         GT_LOCAL(u32, holder, 8u);
-        func_08A391F0(game, &holder, object_reference);
+        mProgress_holder_from_2(game, &holder, object_reference);
         const Ptr<Object_08A38BE0> target = holder;
         if (target == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A395B4_object> object = source->f0;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08A395B4u, mProgress_value, Word, (Game &game, u32 out, u32 object
         return gt_core_holder_destroy(game, &holder);
     }
     GT_LOCAL(u32, holder, 0u);
-    func_08A391F0(game, &holder, object_reference);
+    mProgress_holder_from_2(game, &holder, object_reference);
     const Ptr<Object_08A395B4_target> target = holder;
     if (target == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, text, 4u);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A395B4u, mProgress_value, Word, (Game &game, u32 out, u32 object
 }
 
 // Sets up the screen `self`: opens it with the name at 0x08CAD378, then registers its handlers.
-GT_FUNCTION(0x08A3972Cu, func_08A3972C, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A3972Cu, mProgress_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
     open_screen_364(game.rt, game.ctx, frame, self, text_08CAD378);
     func_08B8850C(game, self, &g_08CF6F14, 0x08A3948Cu);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08A3972Cu, func_08A3972C, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Sets up the screen `self`: opens it with the name at 0x08CAD480, then registers its handlers.
-GT_FUNCTION(0x08A39FA4u, func_08A39FA4, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A39FA4u, mPipe_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
     open_screen_364(game.rt, game.ctx, frame, self, text_08CAD480);
     func_08B8850C(game, self, &g_08CF6F14, 0x08A39D6Cu);

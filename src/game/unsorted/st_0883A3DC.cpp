@@ -148,23 +148,23 @@ GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destina
 }
 
 // Calls 0x08841784 with the fixed arguments 1 and 0xFFFF.
-GT_FUNCTION(0x088417D4u, func_088417D4, Word, (Game &game)) {
+GT_FUNCTION(0x088417D4u, mReplayInfo_enlist_at_start, Word, (Game &game)) {
     return mReplayInfo_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x088429A0 on the object held in the global at 0x08CE2C38.
 GT_FUNCTION(0x08842CACu, mReplayInfo_fill_class, Word, (Game &game)) {
-    return func_088429A0(game, g_08CE2C38);
+    return mReplayInfo_register_members(game, g_08CE2C38);
 }
 
 // Calls 0x08843414 with the fixed arguments 1 and 0xFFFF.
-GT_FUNCTION(0x08843464u, func_08843464, Word, (Game &game)) {
+GT_FUNCTION(0x08843464u, mRaceBuildParameter_enlist_at_start, Word, (Game &game)) {
     return mRaceBuildParameter_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Registers the script class `self` (a0): names it through its virtual +0x108, takes a weak reference of the
 // 0x08A76A94 object into +0x38 and registers its constants, methods and attributes.
-GT_FUNCTION(0x08843F8Cu, func_08843F8C, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08843F8Cu, mRaceBuildParameter_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 name = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08843F8Cu, func_08843F8C, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Registers (0x08843F8C) the class object held in the global at 0x08CE2C54.
 GT_FUNCTION(0x08844174u, mRaceBuildParameter_fill_class, Word, (Game &game)) {
-    return func_08843F8C(game, g_08CE2C54);
+    return mRaceBuildParameter_register_members(game, g_08CE2C54);
 }
 
 } // namespace gt::game

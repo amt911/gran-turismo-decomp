@@ -167,7 +167,7 @@ GT_FUNCTION(0x08A508E0u, func_08A508E0, Void, (Game &game, Ptr<Object_08A508E0> 
 
 // (self): builds a record on the stack, runs the self's method at vtable+0x108 on it, releases the text record it holds,
 // installs a new object at self+0x38 and registers two callbacks on self.
-GT_FUNCTION(0x08A55774u, func_08A55774, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A55774u, stString_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 record = frame.at(4u);
     const Ptr<Object_0880FA20_table> vtable = self->f0;

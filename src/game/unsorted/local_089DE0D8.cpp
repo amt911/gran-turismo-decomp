@@ -57,12 +57,12 @@ GT_FUNCTION(0x08A33AA8u, MTime_toGMT, Word, (Game &game, u32 out, u32 source)) {
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[5], local_4, 4u);
     const u64 offset = func_08B2DFB4(game);
-    func_08A33604(game, &local_0, source);
+    mTime_holder_from(game, &local_0, source);
     const Ptr<Object_08A33AA8_holder> holder = local_0;
     if (holder == 0u) gt_core_null_object_check(game);
     const u64 local = func_08B1B668(game, address_of(holder->f14));
     gt_core_holder_destroy(game, &local_0);
-    func_08A337A8(game, &local_4[0]);
+    mTime_new_object_2(game, &local_4[0]);
     const Ptr<Object_08A33AA8_target> target = local_4[0];
     if (target == 0u) gt_core_null_object_check(game);
     const u64 difference = local - offset;

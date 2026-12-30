@@ -70,7 +70,7 @@ GT_FUNCTION(0x0883FB1Cu, MSpecDB_getCarLabelListByTunerLabel, Void, (Game &game,
     }
     GT_LOCAL(u32, slot_8, 8u);     // s7
     GT_LOCAL(u32, scratch, 0xCu);  // s4
-    func_08A98A70(game, &slot_8);
+    hArray_new_object(game, &slot_8);
     if (count != 0u) {
         u32 index = 0u;  // s3
         do {

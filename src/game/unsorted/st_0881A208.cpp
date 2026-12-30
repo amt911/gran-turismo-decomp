@@ -36,7 +36,7 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
         return gt_core_holder_destroy(game, &text);
     }
     GT_LOCAL(u32, reader, 0x30u);
-    func_08817FCC(game, &reader, reader_source);
+    mCalendar_holder_from(game, &reader, reader_source);
     const u32 held = reader;
     if (held == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881799C> source = func_08817A54(game, held);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
     local_38.f0 = 0u;
     local_3C.f0 = 0u;
     func_0881799C(game, source, &local_34, &local_38, &local_3C);
-    func_08A813F4(game, &target);
+    hMap_new_object(game, &target);
 
     // Frame offsets of each entry's temporaries, the format of its name and the number it carries.
     struct Entry {
@@ -91,10 +91,10 @@ GT_FUNCTION(0x0881A208u, MCalendar_today, Word, (Game &game, u32 destination, u3
 }
 
 // Allocates 0x1C bytes, constructs an object there with 0x0881A5B4(memory, source) and hands the pointer to 0x08A76AB4 for `holder`.
-GT_FUNCTION(0x0881A664u, func_0881A664, Void, (Game &game, Ptr<u32> holder, u32 source)) {
+GT_FUNCTION(0x0881A664u, mCalendar_new_object_for, Void, (Game &game, Ptr<u32> holder, u32 source)) {
     GT_FRAME(0x20u);
     const Ptr<mCalendar> memory = allocate_memory(game, 0x1Cu, 4u);
-    func_0881A5B4(game, memory);
+    mCalendar_construct(game, memory);
     put(game, frame.at(0u), memory);
     Holder_copy(game, holder, frame.at(0u));
 }
@@ -209,7 +209,7 @@ GT_FUNCTION(0x0881BDD8u, MCarCollection_deserializeForTransferring, Void, (Game 
     GT_FRAME(0x20u);
     if (count <= 0) return;
     GT_LOCAL(u32, holder, 0u);
-    func_0881BD98(game, &holder, source);
+    mCarCollection_holder_from(game, &holder, source);
     const Ptr<Object_0881B068> held = holder;
     if (held == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A774> handle = func_0881B068(game, held);

@@ -49,7 +49,7 @@ GT_FUNCTION(0x089D02B8u, MListBox_setItemCount, Word, (Game &game, u32, u32 key_
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode != 1u) return 1u;
-    func_089CD62C(game, address_of(local_0), key_source);
+    mListBox_holder_from(game, address_of(local_0), key_source);
     const Ptr<Object_0896E9F4_1> key = local_0;
     if (key == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089D02B8_record> record = source->f0;
@@ -114,19 +114,19 @@ GT_FUNCTION(0x089D05FCu, func_089D05FC, Word, (Game &game, Ptr<Object_0896E9F4_1
     return func_08995714(game, pointer_cast<mScrollRange>(self));
 }
 
-GT_FUNCTION(0x089D0860u, func_089D0860, Void, (Game &game, u32 out)) {
+GT_FUNCTION(0x089D0860u, mListBox_new_object, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0896E9F4_1> object = allocate_memory(game, 0x1D0u, 0x4u);
-    func_089D0704(game, object);
+    mListBox_construct(game, object);
     put(game, frame.at(0u), object);
     func_0899537C(game, out, frame.at(0u));
 }
 
-// 0x089D08B0 (size 0x1D0): func_089D0704, then func_0899537C(this, &block).
-GT_FUNCTION(0x089D08B0u, func_089D08B0, Word, (Game &game, u32 container)) {
+// 0x089D08B0 (size 0x1D0): mListBox_construct, then func_0899537C(this, &block).
+GT_FUNCTION(0x089D08B0u, mListBox_new_object_2, Word, (Game &game, u32 container)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0896E9F4_1> object = allocate_memory(game, 0x1D0u, 4u);
-    func_089D0704(game, object);
+    mListBox_construct(game, object);
     put(game, frame.at(0u), object);
     return func_0899537C(game, container, frame.at(0u));
 }
@@ -186,10 +186,10 @@ GT_FUNCTION(0x089D0B80u, func_089D0B80, Void, (Game &game)) {
     func_089D0A5C(game, object);
 }
 
-GT_FUNCTION(0x089D0BA0u, func_089D0BA0, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x089D0BA0u, mListBox_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_089D0860(game, address_of(made));
+    mListBox_new_object(game, address_of(made));
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }

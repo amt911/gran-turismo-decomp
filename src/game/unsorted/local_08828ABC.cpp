@@ -22,7 +22,7 @@ using namespace structured;
 GT_FUNCTION(0x08828ABCu, MRaceOperator_window_max, Word, (Game &game, u32 out, u32 source, u32 argc, Ptr<Object_08828ABC_3> args)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, holder, 4u);
-    func_088248E4(game, &holder, source);
+    mRaceOperator_holder_from(game, &holder, source);
     const Ptr<Object_08828ABC_object> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885BBB0> store = object->f14;

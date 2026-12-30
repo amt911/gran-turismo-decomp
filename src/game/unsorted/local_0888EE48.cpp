@@ -105,7 +105,7 @@ GT_FUNCTION(0x0888EE48u, func_0888EE48, Word, (Game &game, Ptr<Object_0888EA68> 
     return 1u;
 }
 
-GT_FUNCTION(0x08A2E8CCu, func_08A2E8CC, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A2E8CCu, mPDINetwork_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 make = table->f108;  // the slot, read before the call (its delay slot)

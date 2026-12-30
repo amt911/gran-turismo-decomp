@@ -39,7 +39,7 @@ u32 value_signed_below(u32 field, u32 value) { return static_cast<s32>(value) < 
 
 // Operator: the word member at +0x14 of self shifted right by the boxed argument, as an integer object in `holder`.
 GT_FUNCTION(0x08A6081Cu, func_08A6081C, Word, (Game &game, Ptr<Object_08A6081C> self, u32 holder, u32, u32 argument)) {
-    return boxed_binary(game, holder, self->f14, argument, 0x4Cu, shift_right, with_words<func_08A5FA8C>);
+    return boxed_binary(game, holder, self->f14, argument, 0x4Cu, shift_right, with_words<hUInt_new_object_for_2>);
 }
 
 // Operator: the signed half member at +0x14 of self minus the boxed argument, as an integer object in `holder`.

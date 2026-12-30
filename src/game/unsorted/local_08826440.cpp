@@ -21,7 +21,7 @@ void convert_field_value(Game &game, u32 target, u32 source, u32 count, u32 argu
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, slot, 4u);
     if (static_cast<s32>(count) <= 0) return;
-    func_088248E4(game, &slot, source);
+    mRaceOperator_holder_from(game, &slot, source);
     const u32 object = slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 field = word(game, object + 0x14u);

@@ -29,7 +29,7 @@ using namespace st_088DFF0C_r2145;
 // Builds a node at frame+4 through 0x08B85EB8, runs the virtual +0x108(self, frame+4), releases the node (0x08B60804 and
 // maybe 0x08B8542C) unless it is the empty marker, calls 0x08A719AC, keeps the result in self+0x38 after 0x08A5BA08 on
 // it and 0x08A5B930 on the old one, then registers two callbacks (0x08B8850C, 0x08B87108).
-GT_FUNCTION(0x08A8964Cu, func_08A8964C, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A8964Cu, hFileStream_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 node = frame.at(4u);
     // The virtual method is looked up before the node is built.

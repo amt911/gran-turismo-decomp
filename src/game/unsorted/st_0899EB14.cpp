@@ -278,7 +278,7 @@ GT_FUNCTION(0x089A1CD0u, func_089A1CD0, Word, (Game &game, Ptr<mScalarInterpolat
 }
 
 // Constructor of the object in a0, the same code as 0x089A1CD0.
-GT_FUNCTION(0x089A1DA4u, func_089A1DA4, Void, (Game &game, Ptr<mScalarInterpolator> self)) {
+GT_FUNCTION(0x089A1DA4u, mScalarInterpolator_construct, Void, (Game &game, Ptr<mScalarInterpolator> self)) {
     construct_object_064(game, self);
 }
 

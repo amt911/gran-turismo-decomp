@@ -120,7 +120,7 @@ GT_FUNCTION(0x088541F0u, func_088541F0, Void, (Game &game, Ptr<Object_088541F0> 
     for (const Class &entry : kClasses) {
         Symbol_from_text(game, frame.at(entry.symbol_slot), entry.symbol);
         const Ptr<stStructure> object = allocate_memory(game, 0x5Cu, 4u);
-        func_08A54F3C(game, object, frame.at(entry.symbol_slot), entry.size);
+        stStructure_construct(game, object, frame.at(entry.symbol_slot), entry.size);
         put(game, frame.at(entry.object_slot), object);
         (void)Holder_copy_6(game, address_of(handle), frame.at(entry.object_slot));
         Symbol_release(game, frame.at(entry.symbol_slot));
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08854664u, mCarParameter_forget_class, Word, (Game &game)) {
     return ((data_08CEAD20) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08854670u, func_08854670, Word, (Game &game)) {
+GT_FUNCTION(0x08854670u, mCarParameter_holder_class, Word, (Game &game)) {
     return mCarParameter_the_class(game);
 }
 
@@ -195,13 +195,13 @@ GT_FUNCTION(0x08854710u, func_08854710, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_4(game, target, source);
 }
 
-GT_FUNCTION(0x08854718u, func_08854718, Word, (Game &game, Ptr<u32> out, Ptr<Object_08854718_1> source)) {
+GT_FUNCTION(0x08854718u, mCarParameter_take_or_empty, Word, (Game &game, Ptr<u32> out, Ptr<Object_08854718_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
         return 1u;
     }
-    const u32 type = func_08854670(game);
+    const u32 type = mCarParameter_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->f0);
         return 1u;
@@ -219,25 +219,25 @@ GT_FUNCTION(0x08854718u, func_08854718, Word, (Game &game, Ptr<u32> out, Ptr<Obj
     return holds;
 }
 
-GT_FUNCTION(0x088547C4u, func_088547C4, Void, (Game &game, Ptr<u32> out, Ptr<Object_0881BF5C_2> source)) {
+GT_FUNCTION(0x088547C4u, mCarParameter_holder_from, Void, (Game &game, Ptr<u32> out, Ptr<Object_0881BF5C_2> source)) {
     Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_08854718(game, out, pointer_cast<Object_08854718_1>(source));
+    mCarParameter_take_or_empty(game, out, pointer_cast<Object_08854718_1>(source));
 }
 
 // 0x08854804 (a0 = object, a1 = handle record): the base-class selection with the 0x08CF6ED8 key, then the assignment.
-GT_FUNCTION(0x08854804u, func_08854804, Word, (Game &game, Ptr<u32> self, u32 handle)) {
+GT_FUNCTION(0x08854804u, mCarParameter_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 handle)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, self, &g_08CF6ED8);
     }
-    return func_08854718(game, self, handle);
+    return mCarParameter_take_or_empty(game, self, handle);
 }
 
 // 0x088548B0: 0x088547C4(scope), 0x08854678(scope) -> 0x088A719C.
 GT_FUNCTION(0x088548B0u, MCarParameter_clear, Word, (Game &game, u32, Ptr<Object_0881BF5C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_088547C4(game, &local_0, source);
+    mCarParameter_holder_from(game, &local_0, source);
     const Ptr<Object_0881B068> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881AFA0_1> value = func_08854678(game, object);
@@ -245,19 +245,19 @@ GT_FUNCTION(0x088548B0u, MCarParameter_clear, Word, (Game &game, u32, Ptr<Object
     return CarParameter_clear(game, value);
 }
 
-// 0x088549C4 (a0 = destination, source = the first key, a3 = the second key): two lookups, each func_088547C4(cell,
+// 0x088549C4 (a0 = destination, source = the first key, a3 = the second key): two lookups, each mCarParameter_holder_from(cell,
 // key) + func_08854678(holder) (the holder reported through gt_core_null_object_check(0x08C9E188) when null) +
 // gt_core_holder_destroy(cell), then CarParameter_set_changeable_params(first, second) combines them. v0 = that last answer.
 GT_FUNCTION(0x088549C4u, MCarParameter_setChangeableParams, Word, (Game &game, u32, Ptr<Object_0881BF5C_2> source, u32, Ptr<Object_0881BF5C_2> second_key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_088547C4(game, &local_4, source);
+    mCarParameter_holder_from(game, &local_4, source);
     Ptr<Object_0881B068> holder = local_4;
     if (holder == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881AFA0_1> first = func_08854678(game, holder);
     gt_core_holder_destroy(game, &local_4);
-    func_088547C4(game, &local_0, second_key);
+    mCarParameter_holder_from(game, &local_0, second_key);
     holder = local_0;
     if (holder == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881AFA0_1> second = func_08854678(game, holder);
@@ -268,7 +268,7 @@ GT_FUNCTION(0x088549C4u, MCarParameter_setChangeableParams, Word, (Game &game, u
 GT_FUNCTION(0x08854A78u, MCarParameter_beginPartsChange, Word, (Game &game, u32, Ptr<Object_0881BF5C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
-    func_088547C4(game, &sp, source);
+    mCarParameter_holder_from(game, &sp, source);
     const Ptr<Object_0881B068> object = sp;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A5E54> inner = func_08854678(game, object);
@@ -279,7 +279,7 @@ GT_FUNCTION(0x08854A78u, MCarParameter_beginPartsChange, Word, (Game &game, u32,
 GT_FUNCTION(0x08854B20u, MCarParameter_permanentlyBeginInfo, Word, (Game &game, u32, Ptr<Object_0881BF5C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
-    func_088547C4(game, &sp, source);
+    mCarParameter_holder_from(game, &sp, source);
     const Ptr<Object_0881B068> object = sp;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A61A4> inner = func_08854678(game, object);
@@ -287,7 +287,7 @@ GT_FUNCTION(0x08854B20u, MCarParameter_permanentlyBeginInfo, Word, (Game &game, 
     return gt_core_holder_destroy(game, &sp);
 }
 
-GT_FUNCTION(0x08854C74u, func_08854C74, Void, (Game &game, Ptr<Object_0881B068> self)) {
+GT_FUNCTION(0x08854C74u, mCarParameter_construct, Void, (Game &game, Ptr<Object_0881B068> self)) {
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -297,18 +297,18 @@ GT_FUNCTION(0x08854C74u, func_08854C74, Void, (Game &game, Ptr<Object_0881B068> 
     self->f0[1u].f0 = 0u;
 }
 
-GT_FUNCTION(0x08854CE4u, func_08854CE4, Word, (Game &game, Ptr<u32> self)) {
+GT_FUNCTION(0x08854CE4u, mCarParameter_new_object, Word, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0881B068> block = allocate_memory(game, 0x1Cu, 4u);
-    func_08854C74(game, block);
+    mCarParameter_construct(game, block);
     put(game, frame.at(0u), block);
     return Holder_copy(game, self, frame.at(0u));
 }
 
-GT_FUNCTION(0x08854D34u, func_08854D34, Void, (Game &game, Ptr<u32> out)) {
+GT_FUNCTION(0x08854D34u, mCarParameter_new_object_2, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0881B068> object = allocate_memory(game, 0x1Cu, 0x4u);
-    func_08854C74(game, object);
+    mCarParameter_construct(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
 }
@@ -361,7 +361,7 @@ GT_FUNCTION(0x088554D8u, MCarParameter_setSuitableTires, Void, (Game &game, u32,
         }
     }
     GT_LOCAL(u32, holder, 4u);
-    func_088547C4(game, &holder, context);
+    mCarParameter_holder_from(game, &holder, context);
     Ptr<Object_0881B068> found = holder;
     if (found == 0u) gt_core_null_object_check(game);
     const u32 target = func_08854678(game, found);
@@ -378,10 +378,10 @@ GT_FUNCTION(0x088554D8u, MCarParameter_setSuitableTires, Void, (Game &game, u32,
     func_088A66A4(game, target, third.a1, low, high, second, third.v0);
 }
 
-GT_FUNCTION(0x08855698u, func_08855698, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x08855698u, mCarParameter_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_08854D34(game, &made);
+    mCarParameter_new_object_2(game, &made);
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
@@ -397,12 +397,12 @@ GT_FUNCTION(0x0885576Cu, MCarParameter_getSize, Word, (Game &game, u32 self)) {
 
 // MCarParameter_color(holder *out, _, n, holder): with n <= 0, out = the value adhoc_new_integer_object makes of the list's
 // current item (CarParameter::color); else the list selects the held object's index (virtual +0x3C) when in
-// range (CarParameter::set_color). The list is func_08854678 of the object func_088547C4 gives.
+// range (CarParameter::set_color). The list is func_08854678 of the object mCarParameter_holder_from gives.
 GT_FUNCTION(0x088563A0u, MCarParameter_color, Void, (Game &game, u32 out, Ptr<Object_0881BF5C_2> source, u32 n, Ptr<Object_088563A0_3> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    (void)func_088547C4(game, &local_4, source);
+    (void)mCarParameter_holder_from(game, &local_4, source);
     const Ptr<Object_0881B068> owner = local_4;
     if (owner == 0u) (void)gt_core_null_object_check(game);
     const u32 list = func_08854678(game, owner);
@@ -427,7 +427,7 @@ GT_FUNCTION(0x088565D8u, MCarParameter_quality_flag, Word, (Game &game, u32 outp
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(mode) > 0) {
         GT_LOCAL(u32, temporary, 8u);
-        func_088547C4(game, &temporary, source);
+        mCarParameter_holder_from(game, &temporary, source);
         const Ptr<Object_0881B068> object = temporary;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 handle = func_08854678(game, object);
@@ -438,7 +438,7 @@ GT_FUNCTION(0x088565D8u, MCarParameter_quality_flag, Word, (Game &game, u32 outp
         return CarParameter_set_quality_flag(game, handle, flag);
     }
     GT_LOCAL(u32, temporary, 4u);
-    func_088547C4(game, &temporary, source);
+    mCarParameter_holder_from(game, &temporary, source);
     const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A746C> handle = func_08854678(game, object);
@@ -460,7 +460,7 @@ GT_FUNCTION(0x08856AD8u, MCarParameter_getTorqueString, Void, (Game &game, u32 r
     GT_LOCAL(float, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u8, local_18, 0x18u);
-    func_088547C4(game, &local_C, holder);  // the cast of self
+    mCarParameter_holder_from(game, &local_C, holder);  // the cast of self
     const Ptr<Object_0881B068> self = local_C;
     if (self == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A5A6C> source = func_08854678(game, self);
@@ -496,7 +496,7 @@ GT_FUNCTION(0x08856AD8u, MCarParameter_getTorqueString, Void, (Game &game, u32 r
     }
 }
 
-// MCarParameter_quicktune_tcs(holder *out, a, n, holder): the list func_088547C4 gives; with n == 0 out = adhoc_new_integer_object of
+// MCarParameter_quicktune_tcs(holder *out, a, n, holder): the list mCarParameter_holder_from gives; with n == 0 out = adhoc_new_integer_object of
 // its size (CarParameter::quicktune_tcs), else it is resized to the held object's value (virtual +0x3C, CarParameter::set_quicktune_tcs).
 GT_FUNCTION(0x088571F8u, MCarParameter_quicktune_tcs, Void, (Game &game, u32 out, Ptr<Object_0881BF5C_2> source, u32 argument_count, Ptr<Object_088571F8_3> holder)) {
     GT_FRAME(0x20u);
@@ -504,7 +504,7 @@ GT_FUNCTION(0x088571F8u, MCarParameter_quicktune_tcs, Void, (Game &game, u32 out
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     if (argument_count == 0u) {
-        (void)func_088547C4(game, &local_4, source);
+        (void)mCarParameter_holder_from(game, &local_4, source);
         const Ptr<Object_0881B068> object = local_4;
         if (object == 0u) (void)gt_core_null_object_check(game);
         const u32 size = CarParameter_quicktune_tcs(game, func_08854678(game, object));
@@ -514,7 +514,7 @@ GT_FUNCTION(0x088571F8u, MCarParameter_quicktune_tcs, Void, (Game &game, u32 out
         gt_core_holder_destroy(game, &local_4);
         return;
     }
-    (void)func_088547C4(game, &local_0, source);
+    (void)mCarParameter_holder_from(game, &local_0, source);
     const Ptr<Object_0881B068> object = local_0;
     if (object == 0u) (void)gt_core_null_object_check(game);
     const u32 list = func_08854678(game, object);
@@ -536,7 +536,7 @@ GT_FUNCTION(0x0885765Cu, MCarParameter_getPPScratch, Word, (Game &game, u32 dest
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    func_088547C4(game, &temporary, source);
+    mCarParameter_holder_from(game, &temporary, source);
     const Ptr<Object_0881B068> handle = temporary;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A7618> number = func_08854678(game, handle);
@@ -561,7 +561,7 @@ GT_FUNCTION(0x08857798u, MCarParameter_getSoundID, Word, (Game &game, u32 output
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    func_088547C4(game, &local_8, source);
+    mCarParameter_holder_from(game, &local_8, source);
     const Ptr<Object_0881B068> object = local_8;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 member = func_08854678(game, object);
@@ -586,7 +586,7 @@ GT_FUNCTION(0x088579E8u, MCarParameter_getGTPerformanceIndex, Word, (Game &game,
     GT_FRAME(0x20u);
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, slot, 4u);
-    func_088547C4(game, &temporary, source);
+    mCarParameter_holder_from(game, &temporary, source);
     const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 found = func_08854678(game, object);
@@ -628,7 +628,7 @@ GT_FUNCTION(0x08857F54u, func_08857F54, Word, (Game &game, Ptr<u32> self, Ptr<Ob
     GT_FRAME(0x30u);
     const u32 third = record_byte & 0xFFu;
     const Ptr<Object_0881B068> record = allocate_memory(game, 0x1Cu, 4u);
-    func_08857E1C(game, record, second, third);
+    mCarParameter_construct_3(game, record, second, third);
     put(game, frame.at(0u), record);
     return Holder_copy(game, self, frame.at(0u));
 }

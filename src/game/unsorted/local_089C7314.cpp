@@ -47,17 +47,17 @@ u32 apply_member_string(Game &game, u32 out, u32 source, u32 mode, u32 holder, v
 
 // createWidget: with mode 1, builds a widget from the holder's string into `out`.
 GT_FUNCTION(0x089C7314u, MManager_createWidget, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
-    return apply_member_string(game, out, source, mode, holder, with_words<func_089C5850>, with_words<func_089C7234>);
+    return apply_member_string(game, out, source, mode, holder, with_words<mManager_holder_from>, with_words<func_089C7234>);
 }
 
 // Array bsearch: with mode 1, searches for the holder's string and puts the result into `out`.
 GT_FUNCTION(0x08A9A09Cu, Array_bsearch, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
-    return apply_member_string(game, out, source, mode, holder, with_words<func_08A98674>, with_words<func_08A9A048>);
+    return apply_member_string(game, out, source, mode, holder, with_words<hArray_holder_from>, with_words<func_08A9A048>);
 }
 
 // Array join: with mode 1, joins with the holder's string and puts the result into `out`.
 GT_FUNCTION(0x08A9A310u, Array_join, Word, (Game &game, u32 out, u32 source, u32 mode, u32 holder)) {
-    return apply_member_string(game, out, source, mode, holder, with_words<func_08A98674>, with_words<func_08A9A1A0>);
+    return apply_member_string(game, out, source, mode, holder, with_words<hArray_holder_from>, with_words<func_08A9A1A0>);
 }
 
 } // namespace gt::game

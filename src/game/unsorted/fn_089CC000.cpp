@@ -101,7 +101,7 @@ GT_FUNCTION(0x089CC8C8u, mListBox_forget_class, Word, (Game &game)) {
     return ((data_08CFCF8C) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x089CC8D4u, func_089CC8D4, Word, (Game &game)) {
+GT_FUNCTION(0x089CC8D4u, mListBox_holder_class, Word, (Game &game)) {
     return mListBox_the_class(game);
 }
 
@@ -271,13 +271,13 @@ GT_FUNCTION(0x089CD578u, func_089CD578, Word, (Game &game, u32 target, u32 sourc
     return func_0899538C(game, target, source);
 }
 
-GT_FUNCTION(0x089CD580u, func_089CD580, Word, (Game &game, u32 out, Ptr<Object_089CD580_1> source)) {
+GT_FUNCTION(0x089CD580u, mListBox_take_or_empty, Word, (Game &game, u32 out, Ptr<Object_089CD580_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, out, 0u);
         return 1u;
     }
-    const u32 type = func_089CC8D4(game);
+    const u32 type = mListBox_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, out, source->f0);
         return 1u;
@@ -295,9 +295,9 @@ GT_FUNCTION(0x089CD580u, func_089CD580, Word, (Game &game, u32 out, Ptr<Object_0
     return holds;
 }
 
-GT_FUNCTION(0x089CD62Cu, func_089CD62C, Void, (Game &game, u32 out, Ptr<Object_089CD580_1> source)) {
+GT_FUNCTION(0x089CD62Cu, mListBox_holder_from, Void, (Game &game, u32 out, Ptr<Object_089CD580_1> source)) {
     func_0899537C(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_089CD580(game, out, source);
+    mListBox_take_or_empty(game, out, source);
 }
 
 // 0x089CD738 (a0 = an object, f12 = a first value, f13 = a second; nothing): spills both values to the frame (+0 the

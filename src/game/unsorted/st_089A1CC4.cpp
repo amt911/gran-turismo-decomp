@@ -17,11 +17,11 @@ using namespace structured;
 
 // Forwards the object held in the global at 0x08CF47C8 to 0x089A1AFC.
 GT_FUNCTION(0x089A1CC4u, mScalarInterpolator_fill_class, Word, (Game &game)) {
-    return func_089A1AFC(game, g_08CF47C8);
+    return mScalarInterpolator_register_members(game, g_08CF47C8);
 }
 
 // Calls 0x089A2650 with the constants (1, 0xFFFF).
-GT_FUNCTION(0x089A26A0u, func_089A26A0, Word, (Game &game)) {
+GT_FUNCTION(0x089A26A0u, mSBox_enlist_at_start, Word, (Game &game)) {
     return mSBox_enlist_class(game, 1u, 0xFFFFu);
 }
 
@@ -41,22 +41,22 @@ GT_FUNCTION(0x089A2A00u, mSBox_destroy, Word, (Game &game, Ptr<mSBox> object)) {
 
 // Forwards the object held in the global at 0x08CF4834 to 0x089A2A64.
 GT_FUNCTION(0x089A2B44u, mSBox_fill_class, Word, (Game &game)) {
-    return func_089A2A64(game, g_08CF4834);
+    return mSBox_register_members(game, g_08CF4834);
 }
 
 // Calls 0x089A2C00 with the constants (1, 0xFFFF).
-GT_FUNCTION(0x089A2FB4u, func_089A2FB4, Word, (Game &game)) {
+GT_FUNCTION(0x089A2FB4u, mRootWindow_enlist_at_start, Word, (Game &game)) {
     return mRootWindow_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x089A2C00 with the constants (0, 0xFFFF).
-GT_FUNCTION(0x089A2FC0u, func_089A2FC0, Word, (Game &game)) {
+GT_FUNCTION(0x089A2FC0u, mRootWindow_enlist_at_end, Word, (Game &game)) {
     return mRootWindow_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Forwards the object held in the global at 0x08CF4860 to 0x089A4648.
 GT_FUNCTION(0x089A4AD8u, mRootWindow_fill_class, Word, (Game &game)) {
-    return func_089A4648(game, g_08CF4860);
+    return mRootWindow_register_members(game, g_08CF4860);
 }
 
 // Runs 0x08A0E050 on the object unless field +0x14 of what 0x08BF6DC0 returns is set.
@@ -70,12 +70,12 @@ GT_FUNCTION(0x089A4C18u, func_089A4C18, Word, (Game &game, Ptr<Object_08968668> 
 }
 
 // Calls 0x089A698C with the constants (1, 0xFFFF).
-GT_FUNCTION(0x089A6A1Cu, func_089A6A1C, Word, (Game &game)) {
+GT_FUNCTION(0x089A6A1Cu, mRootTransition_enlist_at_start, Word, (Game &game)) {
     return mRootTransition_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x089A698C with the constants (0, 0xFFFF).
-GT_FUNCTION(0x089A6A28u, func_089A6A28, Word, (Game &game)) {
+GT_FUNCTION(0x089A6A28u, mRootTransition_enlist_at_end, Word, (Game &game)) {
     return mRootTransition_enlist_class(game, 0u, 0xFFFFu);
 }
 

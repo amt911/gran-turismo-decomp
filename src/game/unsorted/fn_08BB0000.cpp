@@ -234,11 +234,11 @@ GT_FUNCTION(0x08BB1314u, func_08BB1314, Void, (Game &, u32 cursor, Ptr<Object_08
     while (cursor != last) cursor += 0x4u;
 }
 
-GT_FUNCTION(0x08BB153Cu, func_08BB153C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BB153Cu, Class_08CC30A0_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     Class_08CC30A0_destroy_and_free(game, self + 0xFFFFFFFCu);
 }
 
-GT_FUNCTION(0x08BB15DCu, func_08BB15DC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BB15DCu, Class_08CC30A0_destroy_from_part, Word, (Game &game, u32 self)) {
     return Class_08CC30A0_destroy(game, self + 0xFFFFFFFCu);
 }
 

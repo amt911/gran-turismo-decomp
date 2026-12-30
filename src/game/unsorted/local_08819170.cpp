@@ -173,7 +173,7 @@ u32 hinted_insert(Game &game, u32 tree, u32 hint, u32 value, u32 find_position, 
 
 } // namespace
 
-// MCalendar_putGarageEvent(a0, a1, count, list): nothing happens (v0 = 1, the slti's answer) when count < 3 (signed). Otherwise the holder sp[0x1C] = func_08817FCC(sp + 0x1C, a1) (null: gt_core_null_object_check(D_08C98D6C (0x08C98D6C)) first) gives fp = func_08817A54(it) and is destroyed (gt_core_holder_destroy); the objects list[0..4] (null: gt_core_null_object_check(D_08C98D34 (0x08C98D34)) first) are asked:
+// MCalendar_putGarageEvent(a0, a1, count, list): nothing happens (v0 = 1, the slti's answer) when count < 3 (signed). Otherwise the holder sp[0x1C] = mCalendar_holder_from(sp + 0x1C, a1) (null: gt_core_null_object_check(D_08C98D6C (0x08C98D6C)) first) gives fp = func_08817A54(it) and is destroyed (gt_core_holder_destroy); the objects list[0..4] (null: gt_core_null_object_check(D_08C98D34 (0x08C98D34)) first) are asked:
 // slot 0xC of list[0] fills the string sp + 0x18, v = func_08B20A54(D_08CE2AA4 (0x08CE2AA4), sp[0x18], 0) is kept at sp[0x30] and the string is released (flag sp + 0x12); the 64-bit answer of slot 0x50 of list[1] is (s4, s5) = (v0, v1), slot 0x4C of list[2] is s7 and, unless count is 3, slot 0x4C of list[3] (when non-null) is s6 (else 0). With count >= 5 the slot 0xC of list[4]
 // fills sp + 0x14, String_assign(sp + 0x20, sp + 0x14) appends it to the cell sp[0x20] (initially the shared empty cell + 0xC) and sp + 0x14 is released (flag sp + 0x11). func_088183D4(fp, fp[0], sp[0x30], _, s4, s5, s7 & 0xFF, s6) runs with sp[0] = sp + 0x20 as the ninth argument; the cell sp + 0x20 is released (flag sp + 0x10). v0 = the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (signed_of(count) < 3) return;`; `if (source == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98D6Cu});`; `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08C98D34u});`; `if (count != 3u) {`; `if (object != 0u) extra = call_set(rt, ctx, slot_of(rt, object, 0x4Cu), {object});`; `if (signed_of(count) >= 5) {`
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08819170u, MCalendar_putGarageEvent, Void, (Game &game, u32, u32 s
       // the slti at 0x08819174 writes v0
     if (signed_of(count) < 3) return;
     const u32 holder = frame.at(0x1Cu);
-    func_08817FCC(game, holder, second);
+    mCalendar_holder_from(game, holder, second);
     const u32 source = word(game, frame.at(0x1Cu));
     if (source == 0u) (void)gt_core_null_object_check(game);
     const Ptr<Object_088183D4> target = func_08817A54(game, source);
@@ -514,8 +514,8 @@ GT_FUNCTION(0x08A26940u, MUnit_GetCourseLengthString, Void, (Game &game, u32 out
     number_text_tail(game, frame, out, count, list, 0x08B48E78u);
 }
 
-// MDomNode_addNode(a0, name, count, list): nothing happens when count < 2 (signed; v0 is left as it was). Otherwise o = list[1] (null: gt_core_null_object_check(D_08CADB98 (0x08CADB98)) first) and k = gt_game_isInstanceOf(o, mDomNode_the_class()). Non-zero: an object sp[0x18] = func_08A40E90(sp + 0x18, name) (its first word s2 null: gt_core_null_object_check(D_08CADBFC (0x08CADBFC))), the
-// virtual slot 0xC of list[0] (null: D_08CADB98) fills the string sp + 0x14, func_08A40E90(sp + 0x10, list + 4), func_08A42F54(s2, sp + 0x14, sp + 0x10); sp + 0x10 is destroyed, sp + 0x14 released (flag sp + 2) and sp + 0x18 destroyed. Zero: func_08A40E90(sp + 0xC, name), s2 = sp[0xC] (null: D_08CADBFC), the slot 0xC of list[0] fills sp + 8 and of list[1] sp + 4,
+// MDomNode_addNode(a0, name, count, list): nothing happens when count < 2 (signed; v0 is left as it was). Otherwise o = list[1] (null: gt_core_null_object_check(D_08CADB98 (0x08CADB98)) first) and k = gt_game_isInstanceOf(o, mDomNode_the_class()). Non-zero: an object sp[0x18] = mDomNode_holder_from(sp + 0x18, name) (its first word s2 null: gt_core_null_object_check(D_08CADBFC (0x08CADBFC))), the
+// virtual slot 0xC of list[0] (null: D_08CADB98) fills the string sp + 0x14, mDomNode_holder_from(sp + 0x10, list + 4), func_08A42F54(s2, sp + 0x14, sp + 0x10); sp + 0x10 is destroyed, sp + 0x14 released (flag sp + 2) and sp + 0x18 destroyed. Zero: mDomNode_holder_from(sp + 0xC, name), s2 = sp[0xC] (null: D_08CADBFC), the slot 0xC of list[0] fills sp + 8 and of list[1] sp + 4,
 // func_08A436A0(s2, sp + 8, sp + 4); sp + 4 is released (flag sp + 1), sp + 8 (flag sp) and sp + 0xC destroyed. v0 = the last callee's (gt_core_holder_destroy).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (signed_of(count) < 2) return;`; `if (second == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADB98u});`; `if (known != 0u) {`; `if (target == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADBFCu});`; `if (first == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADB98u});`; `} else {`; `if (next == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CADB98u});`
 GT_FUNCTION(0x08A43724u, MDomNode_addNode, Void, (Game &game, u32, u32 name, u32 count, Ptr<Object_08A43724_3> list)) {
@@ -530,7 +530,7 @@ GT_FUNCTION(0x08A43724u, MDomNode_addNode, Void, (Game &game, u32, u32 name, u32
     u32 destroyed;
     if (known != 0u) {
         destroyed = frame.at(0x18u);
-        func_08A40E90(game, destroyed, name);
+        mDomNode_holder_from(game, destroyed, name);
         const Ptr<mDomNode> target = word(game, frame.at(0x18u));
         if (target == 0u) (void)gt_core_null_object_check(game);
         const Ptr<Object_08A43724_first> first = list->f0;
@@ -538,13 +538,13 @@ GT_FUNCTION(0x08A43724u, MDomNode_addNode, Void, (Game &game, u32, u32 name, u32
         GT_LOCAL(u32, text, 0x14u);
         GT_LOCAL(u32, extra, 0x10u);
         call_address(game, first->f0->fC, {address_of(text), first});
-        func_08A40E90(game, &extra, list + 4u);
+        mDomNode_holder_from(game, &extra, list + 4u);
         func_08A42F54(game, target, &text, &extra);
         gt_core_holder_destroy(game, &extra);
         release_cell(game, text, frame.at(2u));
     } else {
         destroyed = frame.at(0xCu);
-        func_08A40E90(game, destroyed, name);
+        mDomNode_holder_from(game, destroyed, name);
         const Ptr<mDomNode> target = word(game, frame.at(0xCu));
         if (target == 0u) (void)gt_core_null_object_check(game);
         const Ptr<Object_08A43724_first> first = list->f0;

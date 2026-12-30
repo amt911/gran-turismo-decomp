@@ -29,7 +29,7 @@ inline void register_table_b(Game &game, u32 self, u32 text, u32 begin, u32 end,
 
     Symbol_from_text(game, &holder, text);
     const u32 block = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, block, &holder.f0);
+    hModule_construct(game, block, &holder.f0);
     block_slot = block;
     Holder_copy(game, &registrar, address_of(block_slot));
     Symbol_release(game, &holder.f0);

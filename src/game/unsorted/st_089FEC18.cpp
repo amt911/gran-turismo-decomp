@@ -32,17 +32,17 @@ GT_FUNCTION(0x089FEC18u, func_089FEC18, Word, (Game &game, u32 object)) {
 }
 
 // Tail call of 0x089FEE40(1, 0xFFFF).
-GT_FUNCTION(0x089FEE90u, func_089FEE90, Word, (Game &game)) {
+GT_FUNCTION(0x089FEE90u, mCrossingEvent_enlist_at_start, Word, (Game &game)) {
     return mCrossingEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Passes the word at 0x08CF5C44 to 0x089FEE9C.
 GT_FUNCTION(0x089FEF64u, mCrossingEvent_fill_class, Word, (Game &game)) {
-    return func_089FEE9C(game, g_08CF5C44);
+    return mCrossingEvent_register_members(game, g_08CF5C44);
 }
 
 // Tail call of 0x089FF260(1, 0xFFFF).
-GT_FUNCTION(0x089FF388u, func_089FF388, Word, (Game &game)) {
+GT_FUNCTION(0x089FF388u, mCompositeActor_enlist_at_start, Word, (Game &game)) {
     return mCompositeActor_enlist_class(game, 1u, 0xFFFFu);
 }
 
@@ -69,16 +69,16 @@ GT_FUNCTION(0x089FFF6Cu, func_089FFF6C, Word, (Game &game, u32 object)) {
 
 // Passes the word at 0x08CF5C70 to 0x08A00010.
 GT_FUNCTION(0x08A001C8u, mCompositeActor_fill_class, Word, (Game &game)) {
-    return func_08A00010(game, g_08CF5C70);
+    return mCompositeActor_register_members(game, g_08CF5C70);
 }
 
 // Tail call of 0x08A00648(1, 0xFFFF).
-GT_FUNCTION(0x08A00844u, func_08A00844, Word, (Game &game)) {
+GT_FUNCTION(0x08A00844u, mComposite_enlist_at_start, Word, (Game &game)) {
     return mComposite_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call of 0x08A00648(0, 0xFFFF).
-GT_FUNCTION(0x08A00850u, func_08A00850, Word, (Game &game)) {
+GT_FUNCTION(0x08A00850u, mComposite_enlist_at_end, Word, (Game &game)) {
     return mComposite_enlist_class(game, 0u, 0xFFFFu);
 }
 
@@ -91,9 +91,9 @@ GT_FUNCTION(0x08A01A24u, MComposite_replaceChild, Word, (Game &game, u32, u32 so
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     if (mode == 2u) {
-        func_08A01338(game, address_of(local_8), source);
-        func_08969244(game, address_of(local_4), address_of(args->f0));
-        func_08969244(game, address_of(local_0), address_of(args->f4));
+        mComposite_holder_from(game, address_of(local_8), source);
+        mWidget_holder_from(game, address_of(local_4), address_of(args->f0));
+        mWidget_holder_from(game, address_of(local_0), address_of(args->f4));
         const Ptr<Object_08A01A24_object> object = local_8;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A01A24_table> table = object->f0;
@@ -106,10 +106,10 @@ GT_FUNCTION(0x08A01A24u, MComposite_replaceChild, Word, (Game &game, u32, u32 so
         return gt_core_holder_destroy(game, &local_8);
     }
     if (mode != 3u) return 3u;
-    func_08A01338(game, address_of(local_0), source);
-    func_089AB370(game, &local_4, pointer_cast<Object_089AB2C4_1>(args));
-    func_08969244(game, address_of(local_8), address_of(args->f4));
-    func_08969244(game, address_of(local_C), address_of(args->f8));
+    mComposite_holder_from(game, address_of(local_0), source);
+    mRenderContext_holder_from(game, &local_4, pointer_cast<Object_089AB2C4_1>(args));
+    mWidget_holder_from(game, address_of(local_8), address_of(args->f4));
+    mWidget_holder_from(game, address_of(local_C), address_of(args->f8));
     const Ptr<Object_08A01A24_object_v2> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A01A24_table_v2> table = object->f0;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08A027C8u, func_08A027C8, Word, (Game &game, u32 object)) {
 
 // Passes the word at 0x08CF5CCC to 0x08A02D70.
 GT_FUNCTION(0x08A03070u, mComposite_fill_class, Word, (Game &game)) {
-    return func_08A02D70(game, g_08CF5CCC);
+    return mComposite_register_members(game, g_08CF5CCC);
 }
 
 } // namespace gt::game

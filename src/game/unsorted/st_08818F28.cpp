@@ -153,7 +153,7 @@ GT_FUNCTION(0x0881E7D0u, MCarCollection_getFavorite, Void, (Game &game, u32 resu
     GT_LOCAL(Object_0881BF5C_3, local_10, 0x10u);
     if (signed_of(argc) <= 0) return;
     GT_LOCAL(u32, owner_slot, 8u);
-    func_0881BD98(game, &owner_slot, source);
+    mCarCollection_holder_from(game, &owner_slot, source);
     const Ptr<Object_0881A880> owner = func_0881B068(game, checked_holder_505(game.rt, game.ctx, address_of(owner_slot), text_08C98F48));
     gt_core_holder_destroy(game, &owner_slot);
     func_0881BF5C(game, address_of(owner->f0), argc, argv, &local_10, &local_C);

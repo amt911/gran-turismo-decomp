@@ -25,7 +25,7 @@ using namespace structured;
 
 // Registration step for the object at a0: builds the temporary at sp+4 (08B85EB8), calls the vtable method at +0x108 on it, takes
 // the value back (releasing the temporary), registers it at +0x38 (08A5BA08/08A5B930) and sets the object's three callbacks.
-GT_FUNCTION(0x089D5970u, func_089D5970, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x089D5970u, mKeyPressEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 method = self->f0->f108;
     String_from_text(game, frame.at(4u), text_08CA6DB0, frame.at(1u));
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089DC10Cu, mImageShape_prim_mode, Word, (Game &game, u32 result, u
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(Object_08B20920, local_14, 0x14u);
     GT_LOCAL(Object_08B20920, local_1C, 0x1Cu);
-    func_089DB3B4(game, address_of(local_C), target_handle);
+    mImageShape_holder_from(game, address_of(local_C), target_handle);
     if (mode == 0u) {
         func_08B20920(game, &local_1C, data_08CDEAB8);
         const Ptr<Object_089DC10C_object> object = local_C;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x089DF050u, mImageShape_vertex, Word, (Game &game, u32 out, u32 sou
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, object_slot, 4u);
-    func_089DB3B4(game, address_of(object_slot), source);
+    mImageShape_holder_from(game, address_of(object_slot), source);
     if (mode == 0u) {
         const Ptr<Object_089DDCC4_1> object = object_slot;
         if (object == 0u) gt_core_null_object_check(game);

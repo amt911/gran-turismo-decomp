@@ -17,7 +17,7 @@ namespace {
 
 // Builds the collection reference in holder, creates the engine from the collection and destroys the holder; returns the engine.
 u32 engine_of(Game &game, u32 holder, u32 reference) {
-    func_0881BD98(game, holder, reference);
+    mCarCollection_holder_from(game, holder, reference);
     const u32 collection = word(game, holder);
     if (collection == 0u) gt_core_null_object_check(game);
     const u32 engine = func_0881B068(game, collection);

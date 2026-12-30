@@ -139,7 +139,7 @@ GT_FUNCTION(0x089E4D48u, mIconBox_forget_class, Word, (Game &game)) {
     return ((data_08CFD64C) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x089E4D54u, func_089E4D54, Word, (Game &game)) {
+GT_FUNCTION(0x089E4D54u, mIconBox_holder_class, Word, (Game &game)) {
     return mIconBox_the_class(game);
 }
 
@@ -298,13 +298,13 @@ GT_FUNCTION(0x089E583Cu, func_089E583C, Word, (Game &game, Ptr<Object_089699D8> 
     return child;
 }
 
-GT_FUNCTION(0x089E5AB0u, func_089E5AB0, Void, (Game &game, u32 out, Ptr<Object_089E5AB0_1> source)) {
+GT_FUNCTION(0x089E5AB0u, mIconBox_take_or_empty, Void, (Game &game, u32 out, Ptr<Object_089E5AB0_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, out, 0u);
         return;
     }
-    const u32 type = func_089E4D54(game);
+    const u32 type = mIconBox_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, out, source->f0);
         return;
@@ -342,14 +342,14 @@ GT_FUNCTION(0x089E5E08u, func_089E5E08, Word, (Game &game, u32 target, u32 sourc
     return func_0899AE18(game, target, source);
 }
 
-GT_FUNCTION(0x089E5E10u, func_089E5E10, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x089E5E10u, mIconBox_holder_from, Void, (Game &game, u32 out, u32 source)) {
     func_0899AE08(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_089E5AB0(game, out, source);
+    mIconBox_take_or_empty(game, out, source);
 }
 
-GT_FUNCTION(0x089E5E50u, func_089E5E50, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x089E5E50u, mIconBox_holder_from_2, Void, (Game &game, u32 out, u32 source)) {
     func_0899AE08(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_089E5AB0(game, out, source);
+    mIconBox_take_or_empty(game, out, source);
 }
 
 // --- 0x089E63F0: three calls on a temporary, then two state words -------------------------------------------------------

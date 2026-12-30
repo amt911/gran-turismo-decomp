@@ -79,7 +79,7 @@ GT_FUNCTION(0x08A9846Cu, func_08A9846C, Void, (Game &game, u32 self, u32 source)
     Holder_copy_2(game, object + 8u, frame.at(0u));
     put8(game, object + 0xCu, 1u);
     put(game, object + 0x10u, 0u);
-    func_08A851CC(game, self, object);
+    hIterator_new_object_for_2(game, self, object);
 }
 
 // a0 = self, a1 = a list header (begin at +0x14, end at +0x18). If begin == end calls 0x08A76AA0(self, begin); else
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A9932Cu, hArray_iterator_with_index, Void, (Game &game, u32 out,
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, scratch, 0u);
     if (skip_flag != 0u) return;
-    func_08A98674(game, &scratch, source);
+    hArray_holder_from(game, &scratch, source);
     const u32 owner = scratch;
     if (owner == 0u) gt_core_null_object_check(game);
     func_08A9846C(game, address_of(local_4), owner);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08A99864u, Array_sort, Word, (Game &game, u32, Ptr<Object_0881E0AC
     GT_FRAME(0x30u);
     GT_LOCAL(u32, scratch, 4u);
     if (mode == 0u) {
-        func_08A98674(game, &scratch, source);
+        hArray_holder_from(game, &scratch, source);
         const Ptr<Object_08A997D0> item = scratch;
         if (item == 0u) gt_core_null_object_check(game);
         put(game, frame.at(0u), methods_08CD4890);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A99864u, Array_sort, Word, (Game &game, u32, Ptr<Object_0881E0AC
         return gt_core_holder_destroy(game, &scratch);
     } else if (mode == 1u) {
         GT_LOCAL(u32, slot, 0xCu);
-        func_08A98674(game, &scratch, source);
+        hArray_holder_from(game, &scratch, source);
         const Ptr<Object_08A997D0> item = scratch;
         if (item == 0u) gt_core_null_object_check(game);
         put(game, frame.at(8u), methods_08CD48A8);

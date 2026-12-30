@@ -364,11 +364,11 @@ GT_FUNCTION(0x08B884ECu, func_08B884EC, Void, (Game &game, Ptr<u32> self)) {
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08B884FCu, func_08B884FC, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B884FCu, mRenderControl_destroy_from_part, Word, (Game &game, u32 self)) {
     return mRenderControl_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08B88504u, func_08B88504, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B88504u, mRenderControl_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mRenderControl_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -387,11 +387,11 @@ GT_FUNCTION(0x08B8850Cu, func_08B8850C, Word, (Game &game, Ptr<Object_08808D54> 
     return gt_core_holder_destroy(game, &local_4.f0);
 }
 
-GT_FUNCTION(0x08B885A0u, func_08B885A0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B885A0u, mRenderControlFace_destroy_from_part, Word, (Game &game, u32 self)) {
     return mRenderControlFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08B885A8u, func_08B885A8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B885A8u, mRenderControlFace_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mRenderControlFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -646,11 +646,11 @@ GT_FUNCTION(0x08B88A38u, func_08B88A38, Void, (Game &game, Ptr<u32> self)) {
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08B88A48u, func_08B88A48, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B88A48u, mSpectatorDisplayFace_destroy_from_part, Word, (Game &game, u32 self)) {
     return mSpectatorDisplayFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08B88A50u, func_08B88A50, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B88A50u, mSpectatorDisplayFace_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mSpectatorDisplayFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -864,11 +864,11 @@ GT_FUNCTION(0x08B88EE0u, func_08B88EE0, Void, (Game &game, Ptr<u32> self)) {
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08B88EF0u, func_08B88EF0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B88EF0u, mSceneFace_destroy_from_part, Word, (Game &game, u32 self)) {
     return mSceneFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08B88EF8u, func_08B88EF8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B88EF8u, mSceneFace_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mSceneFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -894,10 +894,10 @@ GT_FUNCTION(0x08B88F44u, String_copy, Word, (Game &game, Ptr<Object_08B88F44> ou
     return result;
 }
 
-GT_FUNCTION(0x08B88FB8u, func_08B88FB8, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x08B88FB8u, mSceneFace_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_0880BC78(game, address_of(made));
+    mSceneFace_new_object(game, address_of(made));
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
@@ -923,11 +923,11 @@ GT_FUNCTION(0x08B89124u, func_08B89124, Void, (Game &game, u32 self, Ptr<u32> so
     (void)func_08B89054(game, self, pointer_cast<Object_08B89054_1>(third));
 }
 
-GT_FUNCTION(0x08B89164u, func_08B89164, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B89164u, mPaintingBooth_destroy_from_part, Word, (Game &game, u32 self)) {
     return mPaintingBooth_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08B8916Cu, func_08B8916C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B8916Cu, mPaintingBooth_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mPaintingBooth_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -995,11 +995,11 @@ GT_FUNCTION(0x08B896C4u, func_08B896C4, Void, (Game &game, Ptr<u32> self)) {
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08B896D4u, func_08B896D4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B896D4u, mRaceDisplayFace_destroy_from_part, Word, (Game &game, u32 self)) {
     return mRaceDisplayFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08B896DCu, func_08B896DC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B896DCu, mRaceDisplayFace_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mRaceDisplayFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -1200,7 +1200,7 @@ GT_FUNCTION(0x08B89A28u, mRaceFadeActor_get_class, Word, (Game &game, Ptr<mRaceF
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
-GT_FUNCTION(0x08B89A44u, func_08B89A44, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B89A44u, mRaceFadeActor_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mRaceFadeActor_destroy_and_free(game, self - 0x38u);
 }
 
@@ -1232,7 +1232,7 @@ GT_FUNCTION(0x08B89AB0u, mCarThin_destroy_and_free, Void, (Game &game, Ptr<mCarT
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
-GT_FUNCTION(0x08B89AECu, func_08B89AEC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08B89AECu, mRaceFadeActor_destroy_from_part, Void, (Game &game, u32 self)) {
     mRaceFadeActor_destroy(game, self - 0x38u);
 }
 

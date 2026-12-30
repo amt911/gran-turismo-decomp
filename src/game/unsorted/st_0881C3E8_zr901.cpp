@@ -20,7 +20,7 @@ using namespace structured;
 
 // Sets up a script object (argument 0): runs its virtual +0x108 on the string at 0x08C98F48, keeps a weak reference in
 // +0x38 to what 0x08A76A94 returns, then registers its names and callbacks.
-GT_FUNCTION(0x0881C3E8u, func_0881C3E8, Word, (Game &game, Ptr<Object_08808D54> script)) {
+GT_FUNCTION(0x0881C3E8u, mCarCollection_register_members, Word, (Game &game, Ptr<Object_08808D54> script)) {
     struct Entry {
         u32 name;
         u32 callback;

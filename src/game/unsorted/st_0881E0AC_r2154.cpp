@@ -57,14 +57,14 @@ GT_FUNCTION(0x0881E0ACu, MCarCollection_getCarsForMenu, Word, (Game &game, u32 o
     GT_LOCAL(u32, names_holder, 0xCu);
     const u32 list_holder = frame.at(0x10u);
     put(game, frame.at(0x28u), out);
-    func_0881BD98(game, &local_8, reference);
+    mCarCollection_holder_from(game, &local_8, reference);
     const Ptr<Object_0881B068> engine = local_8;
     if (engine == 0u) gt_core_null_object_check(game);
     const u32 engine_object = func_0881B068(game, engine);
     put(game, frame.at(0x24u), engine_object);
     gt_core_holder_destroy(game, &local_8);
-    func_08A98674(game, &names_holder, arguments);
-    func_08A98A70(game, list_holder);
+    hArray_holder_from(game, &names_holder, arguments);
+    hArray_new_object(game, list_holder);
     put(game, frame.at(0x20u), 0u);
     for (;;) {
         Ptr<Object_0881E0AC_names> names = names_holder;
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
     }
 
     GT_LOCAL(u32, record_holder, 0x14u);
-    func_088248E4(game, &record_holder, key);
+    mRaceOperator_holder_from(game, &record_holder, key);
     const Ptr<Object_08825C00_record> record = record_holder;
     if (record == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885CBCC> owner = record->f14;
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
     const bool too_few = count - signed_of(strings) < 3;
     if (!too_few) {
         GT_LOCAL(u32, value_holder, 0x10u);
-        func_088547C4(game, &value_holder, address_of(arguments->f0[strings]));
+        mCarParameter_holder_from(game, &value_holder, address_of(arguments->f0[strings]));
         const Ptr<Object_0881B068> value_object = value_holder;
         if (value_object == 0u) gt_core_null_object_check(game);
         const u32 value = func_08854678(game, value_object);
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
             const u32 item = in_range ? u32(element->f0[0u]) : 0u;
             if (item != 0u) {
                 GT_LOCAL(u32, extra_holder, 0xCu);
-                func_0884D660(game, &extra_holder, element);
+                mCarDriverParameter_holder_from(game, &extra_holder, element);
                 const u32 extra = extra_holder;
                 if (extra == 0u) gt_core_null_object_check(game);
                 put(game, extras + i * 4u, func_0884D3D8(game, extra));

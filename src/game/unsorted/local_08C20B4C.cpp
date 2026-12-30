@@ -73,7 +73,7 @@ u32 find_or_build_node(Game &game, Frame &frame, u32 self, u32 owner, u32 slots)
                     Holder_make_empty(game, frame.at(0x10u));
                     call_pointer(game, step_method, {current, name, frame.at(0x10u)});
                     gt_core_holder_destroy(game, frame.at(0x10u));
-                    func_08A7C28C(game, next, name);
+                    hModule_take_if_class(game, next, name);
                     const u32 child = word(game, next);
                     if (child == 0u) gt_core_null_object_check(game);
                     const u32 child_method = word(game, word(game, child) + 0x10Cu);

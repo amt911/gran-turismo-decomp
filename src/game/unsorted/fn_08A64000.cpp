@@ -43,7 +43,7 @@ GT_FUNCTION(0x08A640ECu, func_08A640EC, Void, (Game &game, Ptr<Object_08A61584> 
 GT_FUNCTION(0x08A64198u, adhoc_init_25E010_resume, Word, (Game &game, u32 argument_value, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A61C18(game, &local_0, source);
+    hThread_holder_from_2(game, &local_0, source);
     const Ptr<Object_08A61584> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A640EC(game, object, argument_value);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A642C8u, adhoc_init_25E010_wrap, Void, (Game &game, u32, u32 sou
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
-    func_08A61C18(game, &local_0, source);
+    hThread_holder_from_2(game, &local_0, source);
     const Ptr<Object_08A61584> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A641F4(game, object, list, count - 1u, list + 4u);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A64340u, func_08A64340, Void, (Game &game, u32, u32 source, u32 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
-    func_08A61C18(game, &local_0, source);
+    hThread_holder_from_2(game, &local_0, source);
     const Ptr<Object_08A61584> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A641F4(game, object, list, count - 1u, list + 4u);

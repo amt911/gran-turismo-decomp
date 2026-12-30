@@ -81,8 +81,8 @@ GT_FUNCTION(0x08996DF4u, MScrollClip_getTargetPosition, Word, (Game &game, Ptr<O
 
     GT_LOCAL(u32, values, 0x10u);
     GT_LOCAL(u32, holder, 0xCu);
-    func_08969244(game, address_of(values), block);
-    func_08996570(game, address_of(holder), source);
+    mWidget_holder_from(game, address_of(values), block);
+    mScrollClip_holder_from(game, address_of(holder), source);
     const Ptr<Object_089699D8> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     func_089966DC(game, object, values, &local_14, &local_18);
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08996F6Cu, mScrollClip_on_follow_path_end, Word, (Game &game, u32 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
     if (mode == 0u) {
-        func_08996570(game, address_of(holder), source);
+        mScrollClip_holder_from(game, address_of(holder), source);
         const Ptr<Object_08995DA8> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08995DA8_result> result = func_08995DA8(game, object);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08996F6Cu, mScrollClip_on_follow_path_end, Word, (Game &game, u32 
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(Object_08996F50_1, converted, 4u);
-    func_08996570(game, address_of(holder), source);
+    mScrollClip_holder_from(game, address_of(holder), source);
     Holder_copy_3(game, address_of(converted), value);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08999CB4u, func_08999CB4, Void, (Game &game, Ptr<mScrollBox> self,
 
     const Ptr<Object_08808D54> target = self->f124;
     if (target != 0u) {
-        func_08A0EE4C(game, &temporary);
+        mAdjustment_new_object_2(game, &temporary);
         const u32 built = temporary;
         func_089952F4(game, self->f124, built);
         func_08999898(game, self, temporary);

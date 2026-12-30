@@ -45,33 +45,33 @@ using namespace structured;
 using namespace st_08A85810;
 
 // Tail-calls 0x08A857C0 with the constants (1, 0xFFFF).
-GT_FUNCTION(0x08A85810u, func_08A85810, Word, (Game &game)) {
+GT_FUNCTION(0x08A85810u, hInt_enlist_at_start, Word, (Game &game)) {
     return hInt_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08A86910 with the global word at 0x08CFF51C.
 GT_FUNCTION(0x08A86AB0u, hInt_fill_class, Word, (Game &game)) {
-    return func_08A86910(game, g_08CFF51C);
+    return hInt_register_members(game, g_08CFF51C);
 }
 
 // Tail-calls 0x08A86DC4 with the constants (1, 0xFFFF).
-GT_FUNCTION(0x08A86E14u, func_08A86E14, Word, (Game &game)) {
+GT_FUNCTION(0x08A86E14u, hFunctionObject_enlist_at_start, Word, (Game &game)) {
     return hFunctionObject_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08A87558 with the global word at 0x08CFF53C.
 GT_FUNCTION(0x08A87678u, hFunctionObject_fill_class, Word, (Game &game)) {
-    return func_08A87558(game, g_08CFF53C);
+    return hFunctionObject_register_members(game, g_08CFF53C);
 }
 
 // Tail-calls 0x08A87AF4 with the constants (1, 0xFFFF).
-GT_FUNCTION(0x08A87B44u, func_08A87B44, Word, (Game &game)) {
+GT_FUNCTION(0x08A87B44u, hFloat_enlist_at_start, Word, (Game &game)) {
     return hFloat_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08A889E4 with the global word at 0x08CFF558.
 GT_FUNCTION(0x08A88B74u, hFloat_fill_class, Word, (Game &game)) {
-    return func_08A889E4(game, g_08CFF558);
+    return hFloat_register_members(game, g_08CFF558);
 }
 
 // Calls self's virtual slot 0x120, then returns the result of 0x08B0C56C(self+0x20) minus (field_13C - field_140).
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08A88DA4u, func_08A88DA4, Word, (Game &game, Ptr<Object_08A88C48> 
 }
 
 // Tail-calls 0x08A88DF0 with the constants (1, 0xFFFF).
-GT_FUNCTION(0x08A88E40u, func_08A88E40, Word, (Game &game)) {
+GT_FUNCTION(0x08A88E40u, hFileStream_enlist_at_start, Word, (Game &game)) {
     return hFileStream_enlist_class(game, 1u, 0xFFFFu);
 }
 

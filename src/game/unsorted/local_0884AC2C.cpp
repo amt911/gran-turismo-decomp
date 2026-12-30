@@ -26,7 +26,7 @@ GT_FUNCTION(0x0884AC2Cu, MRaceParameter_rolling_player_grid, Word, (Game &game, 
     const s32 mode = signed_of(modeArg);
     GT_FRAME(0x30u);
     const u32 holder = frame.at(mode > 0 ? 8u : 4u);
-    func_08847008(game, holder, handle);
+    mRaceParameter_holder_from(game, holder, handle);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088D4FB4> converted = func_08846E50(game, object);
@@ -50,7 +50,7 @@ GT_FUNCTION(0x0884AF5Cu, MRaceParameter_packet_timeout_lag, Word, (Game &game, u
     GT_LOCAL(u16, local_A, 0xAu);
     GT_LOCAL(u16, local_C, 0xCu);
     GT_LOCAL(u32, holder, 4u);
-    func_08847008(game, &holder, handle);
+    mRaceParameter_holder_from(game, &holder, handle);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08861CB0_1> converted = func_08846E50(game, object);

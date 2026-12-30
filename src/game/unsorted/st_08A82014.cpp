@@ -18,11 +18,11 @@ using namespace structured;
 
 // Tail-calls 0x08A823E4 with the pointer stored at 0x08CFF4AC; leaves 0x08D00000 in v0 as the asm does.
 GT_FUNCTION(0x08A82588u, hMap_fill_class, Word, (Game &game)) {
-    return func_08A823E4(game, g_08CFF4AC);
+    return hMap_register_members(game, g_08CFF4AC);
 }
 
 // Tail-calls 0x08A82DEC with (1, 0xFFFF).
-GT_FUNCTION(0x08A82E3Cu, func_08A82E3C, Word, (Game &game)) {
+GT_FUNCTION(0x08A82E3Cu, hLong_enlist_at_start, Word, (Game &game)) {
     return hLong_enlist_class(game, 1u, 0xFFFFu);
 }
 
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08A833DCu, func_08A833DC, Word, (Game &game, Ptr<Object_08A833DC> 
 
 // Tail-calls 0x08A841F4 with the pointer stored at 0x08CFF4C8; leaves 0x08D00000 in v0 as the asm does.
 GT_FUNCTION(0x08A84394u, hLong_fill_class, Word, (Game &game)) {
-    return func_08A841F4(game, g_08CFF4C8);
+    return hLong_register_members(game, g_08CFF4C8);
 }
 
 // Formats the 64-bit value at source+0x18 through a string stream on the stack, assigns the text to `result` (a0), releases
@@ -69,23 +69,23 @@ GT_FUNCTION(0x08A843A0u, hLong_to_string, Word, (Game &game, Ptr<hLong> result, 
 }
 
 // Tail-calls 0x08A84510 with (1, 0xFFFF).
-GT_FUNCTION(0x08A84560u, func_08A84560, Word, (Game &game)) {
+GT_FUNCTION(0x08A84560u, hLocalVariable_enlist_at_start, Word, (Game &game)) {
     return hLocalVariable_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08A84B28 with the pointer stored at 0x08CFF4E4; leaves 0x08D00000 in v0 as the asm does.
 GT_FUNCTION(0x08A84C80u, hLocalVariable_fill_class, Word, (Game &game)) {
-    return func_08A84B28(game, g_08CFF4E4);
+    return hLocalVariable_register_members(game, g_08CFF4E4);
 }
 
 // Tail-calls 0x08A84D94 with (1, 0xFFFF).
-GT_FUNCTION(0x08A84DE4u, func_08A84DE4, Word, (Game &game)) {
+GT_FUNCTION(0x08A84DE4u, hIterator_enlist_at_start, Word, (Game &game)) {
     return hIterator_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x08A84DF0 with the pointer stored at 0x08CFF500; leaves 0x08D00000 in v0 as the asm does.
 GT_FUNCTION(0x08A84ED4u, hIterator_fill_class, Word, (Game &game)) {
-    return func_08A84DF0(game, g_08CFF500);
+    return hIterator_register_members(game, g_08CFF500);
 }
 
 } // namespace gt::game

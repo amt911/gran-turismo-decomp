@@ -166,7 +166,7 @@ GT_FUNCTION(0x08A60E5Cu, func_08A60E5C, Void, (Game &game, Ptr<hThreadGroup> sel
 GT_FUNCTION(0x08A60FB0u, adhoc_init_25D310_getCurrent, Word, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A60D90(game, &local_0, source);
+    hThreadGroup_holder_from(game, &local_0, source);
     const Ptr<Object_08A60BF4> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A60BF4_result> found = func_08A60BF4(game, object);

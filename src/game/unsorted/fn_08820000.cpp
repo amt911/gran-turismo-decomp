@@ -135,13 +135,13 @@ GT_FUNCTION(0x08820C98u, func_08820C98, Word, (Game &game, Ptr<Object_088175B8> 
 GT_FUNCTION(0x088212F8u, func_088212F8, Word, (Game &game, Ptr<Object_0881BF5C_2> first_argument, Ptr<Object_0881BF5C_2> second_argument)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, first_slot, 4u);
-    func_088547C4(game, &first_slot, first_argument);
+    mCarParameter_holder_from(game, &first_slot, first_argument);
     Ptr<Object_0881B068> holder = first_slot;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 first = func_08854678(game, holder);
     gt_core_holder_destroy(game, &first_slot);
     GT_LOCAL(u32, second_slot, 0u);
-    func_088547C4(game, &second_slot, second_argument);
+    mCarParameter_holder_from(game, &second_slot, second_argument);
     holder = second_slot;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 second = func_08854678(game, holder);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x0882160Cu, adhoc_init_01D3BC_sortLabelList, Void, (Game &game, u32
     GT_LOCAL(Object_08821558, local_0, 0u);
     if (static_cast<s32>(count) <= 0) return;
     GT_LOCAL(u32, slot, 4u);
-    func_08A98674(game, &slot, address_of(holder->f0));
+    hArray_holder_from(game, &slot, address_of(holder->f0));
     func_08A983E8(game, pointer_cast<u32>(&local_0), address_of(slot));
     u32 flag;
     if (count == 1u) {
@@ -215,7 +215,7 @@ GT_FUNCTION(0x0882160Cu, adhoc_init_01D3BC_sortLabelList, Void, (Game &game, u32
 }
 
 // adhoc_init_01D3BC_sortCarCodeListByName(count, args): builds a sorted table from a script list and hands it to a result. For each element of
-// the list func_08A98674(args) the element's 64-bit key (slot 0x84 then 0x50) is printed into a 128-byte buffer
+// the list hArray_holder_from(args) the element's 64-bit key (slot 0x84 then 0x50) is printed into a 128-byte buffer
 // (func_08930A9C) and parsed into half-words (func_08821A98); the table entry (0x18 bytes: the key and that half-word
 // vector, copied twice by value through func_08B8A654 as the original does) is assigned in place (func_08B8AD88). The
 // table is sorted (func_08B8BF44 with depth 2 x floor(log2 n), then func_08B8B33C), copied (func_08B8AF08) and given to
@@ -252,7 +252,7 @@ GT_FUNCTION(0x08821C4Cu, adhoc_init_01D3BC_sortCarCodeListByName, Void, (Game &g
         to->f4 = call_pointer(game, copier, {from->f0, from->f4, block, tag}).v0;
     };
     const Ptr<u32> list_ref = at(0x14u);
-    func_08A98674(game, list_ref, args);
+    hArray_holder_from(game, list_ref, args);
     const Ptr<Object_08821C4C_list> list = pointer_cast<Object_08821C4C_list>(checked(*list_ref, text_08C99660));
     const u32 n = static_cast<u32>(signed_of(list->f18 - list->f14) >> 2);
     const Ptr<Object_08821C4C_table> table = at(0x30u);
@@ -408,7 +408,7 @@ GT_FUNCTION(0x08823BBCu, func_08823BBC, Void, (Game &game, Ptr<Object_08823BBC> 
     const Ptr<u32> handle = sp(0xE8u);
     Symbol_from_text(game, sp(0x40u), text_08C9997C);
     const Ptr<stStructure> made = allocate_memory(game, 0x5Cu, 4u);
-    func_08A54F3C(game, made, sp(0x40u), 0x14Cu);
+    stStructure_construct(game, made, sp(0x40u), 0x14Cu);
     put(game, sp(0x44u), made);
     Holder_copy_6(game, handle, sp(0x44u));
     Symbol_release(game, sp(0x40u));
@@ -433,7 +433,7 @@ GT_FUNCTION(0x08823BBCu, func_08823BBC, Void, (Game &game, Ptr<Object_08823BBC> 
         case Kind::kBoxed: {
             func_08B8C1E4(game, sp(attribute.inner_slot));
             const Ptr<stArray> object = allocate_memory(game, 0x44u, 4u);
-            func_08A5B70C(game, object, sp(attribute.inner_slot), 0xAu);
+            stArray_construct(game, object, sp(attribute.inner_slot), 0xAu);
             put(game, sp(attribute.object_slot), object);
             Holder_copy_6(game, sp(attribute.value_slot), sp(attribute.object_slot));
             break;

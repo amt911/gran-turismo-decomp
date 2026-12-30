@@ -60,8 +60,8 @@ GT_FUNCTION(0x08A614A8u, adhoc_init_25D310_append, Word, (Game &game, u32, u32 d
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, scratch, 4u);
-    func_08A61C18(game, &scratch, value);
-    func_08A60D90(game, &local_0, destination);
+    hThread_holder_from_2(game, &scratch, value);
+    hThreadGroup_holder_from(game, &local_0, destination);
     const Ptr<Object_08A61444> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A61444(game, object, address_of(scratch));

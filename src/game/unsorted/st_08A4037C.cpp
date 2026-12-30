@@ -64,7 +64,7 @@ using namespace structured;
 using namespace st_08A4037C;
 
 // Set-up of the object in a0: replaces its held object (+0x38) and registers eight named handlers on it.
-GT_FUNCTION(0x08A4037Cu, func_08A4037C, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A4037Cu, mGamePort_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     replace_held_object_366(game.rt, game.ctx, self, text_08CADA50, frame.at(0u));
     func_08B8850C(game, self, &g_08CF6F14, 0x08A40294u);
@@ -78,14 +78,14 @@ GT_FUNCTION(0x08A4037Cu, func_08A4037C, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Set-up of the object in a0: replaces its held object (+0x38) and registers one named handler on it.
-GT_FUNCTION(0x08A4076Cu, func_08A4076C, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A4076Cu, mGameInputButton_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     replace_held_object_366(game.rt, game.ctx, self, text_08CADA70, frame.at(0u));
     return func_08B8D51C(game, self, text_08CADAF8, 0x08A3FA58u, 0u);
 }
 
 // Set-up of the object in a0: replaces its held object (+0x38) and registers one named handler on it.
-GT_FUNCTION(0x08A4085Cu, func_08A4085C, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A4085Cu, mGameInputAnalog_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     replace_held_object_366(game.rt, game.ctx, self, text_08CADA5C, frame.at(0u));
     return func_08B8D51C(game, self, text_08CADB00, 0x08A3F9D8u, 0u);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A40A54u, func_08A40A54, Void, (Game &game, u32, u32 target_sourc
     if (count <= 0) return;
     GT_LOCAL(u32, target_holder, 0u);
     GT_LOCAL(Object_08A4094C_1, value_holder, 4u);
-    func_08A3F76C(game, &target_holder, target_source);
+    mGamePort_holder_from_2(game, &target_holder, target_source);
     func_08A6C410(game, pointer_cast<u32>(&value_holder), source);
     const Ptr<Object_08A3EC10> object = target_holder;
     if (object == 0u) gt_core_null_object_check(game);
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A41824u, func_08A41824, Void, (Game &game, u32, u32 target_sourc
     GT_LOCAL(u32, target_holder, 0u);
     GT_LOCAL(u32, value_holder, 4u);
     func_08A6C410(game, &value_holder, value_source);
-    func_08A40E90(game, &target_holder, target_source);
+    mDomNode_holder_from(game, &target_holder, target_source);
     const Ptr<Object_08A41824_target> target = target_holder;
     if (target == 0u) gt_core_null_object_check(game);
     const u32 value_object = value_holder;
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08A43288u, func_08A43288, Void, (Game &game, Ptr<Object_08A43288> 
     const u32 object_holder = frame.at(4u);
     const u32 key = frame.at(0x10u);
     const u32 entry_holder = frame.at(0x14u);
-    func_08A431F8(game, object_holder);
+    mDomNode_new_object(game, object_holder);
     const Ptr<Object_08A43288_object> object = word(game, object_holder);
     if (object == 0u) gt_core_null_object_check(game);
     String_assign(game, address_of(object->f44), value);
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08A43288u, func_08A43288, Void, (Game &game, Ptr<Object_08A43288> 
 }
 
 // Set-up of the object in a0: replaces its held object (+0x38) and registers two named handlers on it.
-GT_FUNCTION(0x08A442DCu, func_08A442DC, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A442DCu, mCipher_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     replace_held_object_366(game.rt, game.ctx, self, text_08CADD98, frame.at(0u));
     func_08B86FB0(game, self, text_08CADDA0, 0x08A4412Cu);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A449F8u, func_08A449F8, Void, (Game &game, u32, u32 source, s32 
     GT_FRAME(0x30u);
     if (count <= 0) return;
     GT_LOCAL(u32, holder, 0u);
-    func_08A449B8(game, &holder, source);
+    mBlob_holder_from_2(game, &holder, source);
     const Ptr<Object_08A449F8_object> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A449F8_table> table = object->f0;
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08A44ADCu, mBlob_size, Void, (Game &game, u32 destination, u32 sou
     if (count > 0) return;
     GT_LOCAL(u32, holder, 0u);
     GT_LOCAL(u32, result_holder, 4u);
-    func_08A449B8(game, &holder, source);
+    mBlob_holder_from_2(game, &holder, source);
     const Ptr<Object_08A44ADC_object> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     adhoc_new_integer_object(game, address_of(result_holder), object->f18);
@@ -227,7 +227,7 @@ GT_FUNCTION(0x08A44B64u, MBlob_reserve, Void, (Game &game, u32, u32 source, s32 
     const Ptr<Object_0880D054_2> buffer = func_08B2B5E0(game, size);
     gt_libc_memset(game, address_of(buffer->f0[0u]), 0u, size);
     GT_LOCAL(u32, holder, 0u);
-    func_08A449B8(game, &holder, source);
+    mBlob_holder_from_2(game, &holder, source);
     const Ptr<mBlob> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A44598(game, object, buffer, size, 1u);

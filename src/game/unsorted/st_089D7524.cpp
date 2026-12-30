@@ -35,7 +35,7 @@ GT_FUNCTION(0x089D7D14u, func_089D7D14, Word, (Game &game, Ptr<u32> self)) {
 }
 
 // Tail-calls 0x089D84E8 with (1, 0xFFFF).
-GT_FUNCTION(0x089D86DCu, func_089D86DC, Word, (Game &game)) {
+GT_FUNCTION(0x089D86DCu, mInterpolator_enlist_at_start, Word, (Game &game)) {
     return mInterpolator_enlist_class(game, 0x1u, 0xFFFFu);
 }
 
@@ -51,7 +51,7 @@ GT_FUNCTION(0x089D8EB8u, func_089D8EB8, Word, (Game &game, Ptr<mInterpolator> se
 
 // Returns 0x08CF0000 and tail-calls 0x089D9080 with the word at 0x08CF5294.
 GT_FUNCTION(0x089D95C4u, mInterpolator_fill_class, Word, (Game &game)) {
-    return func_089D9080(game, g_08CF5294);
+    return mInterpolator_register_members(game, g_08CF5294);
 }
 
 // Copies the word at src+0x10 into self+0x170+0x10 after 0x089641C4(self+0x170), unless src is already self+0x170.
@@ -65,12 +65,12 @@ GT_FUNCTION(0x089DA90Cu, func_089DA90C, Void, (Game &game, Ptr<Object_089DA90C> 
 }
 
 // Tail-calls 0x089DA994 with (1, 0xFFFF).
-GT_FUNCTION(0x089DAD84u, func_089DAD84, Word, (Game &game)) {
+GT_FUNCTION(0x089DAD84u, mImageShape_enlist_at_start, Word, (Game &game)) {
     return mImageShape_enlist_class(game, 0x1u, 0xFFFFu);
 }
 
 // Tail-calls 0x089DA994 with (0, 0xFFFF).
-GT_FUNCTION(0x089DAD90u, func_089DAD90, Word, (Game &game)) {
+GT_FUNCTION(0x089DAD90u, mImageShape_enlist_at_end, Word, (Game &game)) {
     return mImageShape_enlist_class(game, 0u, 0xFFFFu);
 }
 

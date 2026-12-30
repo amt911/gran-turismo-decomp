@@ -38,7 +38,7 @@ using namespace structured;
 
 // Constructor of `self`: base constructor, vtable 0x08CBBBC0, a 16-byte member at +0x18, the one-time static record at +0x1C
 // and the member's handle at +0x14.
-GT_FUNCTION(0x0882D838u, func_0882D838, Void, (Game &game, Ptr<mOrganizer> self)) {
+GT_FUNCTION(0x0882D838u, mOrganizer_construct, Void, (Game &game, Ptr<mOrganizer> self)) {
     constexpr u32 kGuard = &g_08D75160;
     constexpr u32 kRecord = &g_08D75168;
     constexpr u32 kEmptyName = &g_08CF6ED8;

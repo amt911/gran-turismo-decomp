@@ -40,7 +40,7 @@ GT_FUNCTION(0x08824DA0u, MRaceOperator_setReplayMode, Void, (Game &game, u32, u3
     GT_FRAME(0x20u);
     if (signed_of(apply) <= 0) return;
     GT_LOCAL(u32, slot, 0u);
-    func_088248E4(game, &slot, context);
+    mRaceOperator_holder_from(game, &slot, context);
     const Ptr<Object_08824DA0_held> held = slot;
     if (held == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885BE34> operator_object = held->f14;

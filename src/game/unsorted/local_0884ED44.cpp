@@ -59,7 +59,7 @@ GT_FUNCTION(0x0884ED44u, MCarDriverParameter_setGroveAIParameter, Void, (Game &g
     GT_LOCAL(u32, local_4, 4u);
     const s32 total = static_cast<s32>(count);
     if (total <= 0) return;
-    func_0884D660(game, &local_4, source);
+    mCarDriverParameter_holder_from(game, &local_4, source);
     const u32 handle = local_4;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088970EC> target = func_0884D3D8(game, handle);

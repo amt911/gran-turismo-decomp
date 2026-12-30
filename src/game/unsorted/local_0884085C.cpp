@@ -79,7 +79,7 @@ GT_FUNCTION(0x08849B8Cu, mRaceParameter_course_code, Void, (Game &game, u32 targ
     const bool set = static_cast<s32>(count) > 0;
     GT_FRAME(0x40u);
     const u32 slot = frame.at(set ? 0xCu : 8u);
-    func_08847008(game, slot, source);
+    mRaceParameter_holder_from(game, slot, source);
     const u32 value = word(game, slot);
     if (value == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08861CB0_1> object = func_08846E50(game, value);

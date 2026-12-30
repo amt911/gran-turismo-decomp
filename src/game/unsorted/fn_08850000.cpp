@@ -21,7 +21,7 @@ GT_FUNCTION(0x0885017Cu, adhoc_init_04B808_getSettingInfoSteer, Word, (Game &gam
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], sp, 0u);
     // The asm reaches this jal with $source still the incoming value (nothing writes it first), so pass it on explicitly.
-    func_088547C4(game, &sp[1], source);
+    mCarParameter_holder_from(game, &sp[1], source);
     const Ptr<Object_0881B068> object = sp[1];
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A5D0C> first = func_08854678(game, object);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08850684u, adhoc_init_04B808_getSettingData, Word, (Game &game, u3
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_088547C4(game, &local_0, source);
+    mCarParameter_holder_from(game, &local_0, source);
     const Ptr<Object_0881B068> handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A748C> object = func_08854678(game, handle);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08850C74u, adhoc_init_04B808_buildEngineData, Word, (Game &game, u
     }
 
     GT_LOCAL(u32, cast_ref, 0x20u);
-    func_088547C4(game, &cast_ref, self_ref);
+    mCarParameter_holder_from(game, &cast_ref, self_ref);
     const Ptr<Object_0881B068> self = cast_ref;
     if (self == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A5AF4> record = func_08854678(game, self);
@@ -172,7 +172,7 @@ GT_FUNCTION(0x088512FCu, adhoc_init_04B808_getGTPerformanceIndex, Word, (Game &g
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    func_088547C4(game, &temporary, source);
+    mCarParameter_holder_from(game, &temporary, source);
     const Ptr<Object_0881B068> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 found = func_08854678(game, object);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08851420u, adhoc_init_04B808_getGearRatioInfo, Word, (Game &game, 
     GT_FRAME(0xB0u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, record_ref, 0x10u);
-    func_088547C4(game, &record_ref, self_ref);
+    mCarParameter_holder_from(game, &record_ref, self_ref);
     u32 record = record_ref;
     if (record == 0u) (void)gt_core_null_object_check(game);
     record = func_08854678(game, record);
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08852AACu, mCarParameter_FrontABS, Word, (Game &game, u32 text, Pt
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, source);
+        mCarParameter_holder_from(game, &handle, source);
         const Ptr<Object_0881B068> owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
@@ -275,7 +275,7 @@ GT_FUNCTION(0x08852AACu, mCarParameter_FrontABS, Word, (Game &game, u32 text, Pt
         return value;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, source);
+    mCarParameter_holder_from(game, &handle, source);
     const Ptr<Object_0881B068> owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
@@ -297,7 +297,7 @@ GT_FUNCTION(0x08852BB0u, mCarParameter_RearABS, Word, (Game &game, u32 text, Ptr
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, source);
+        mCarParameter_holder_from(game, &handle, source);
         const Ptr<Object_0881B068> owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
@@ -310,7 +310,7 @@ GT_FUNCTION(0x08852BB0u, mCarParameter_RearABS, Word, (Game &game, u32 text, Ptr
         return value;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, source);
+    mCarParameter_holder_from(game, &handle, source);
     const Ptr<Object_0881B068> owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
@@ -329,7 +329,7 @@ GT_FUNCTION(0x08852CB4u, mCarParameter_FrontCl, Word, (Game &game, u32 text, Ptr
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, source);
+        mCarParameter_holder_from(game, &handle, source);
         const Ptr<Object_0881B068> owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
@@ -345,7 +345,7 @@ GT_FUNCTION(0x08852CB4u, mCarParameter_FrontCl, Word, (Game &game, u32 text, Ptr
         return result;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, source);
+    mCarParameter_holder_from(game, &handle, source);
     const Ptr<Object_0881B068> owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);
@@ -367,7 +367,7 @@ GT_FUNCTION(0x08852EBCu, mCarParameter_GearReverse, Word, (Game &game, u32 text,
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, source);
+        mCarParameter_holder_from(game, &handle, source);
         const Ptr<Object_0881B068> owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
@@ -380,7 +380,7 @@ GT_FUNCTION(0x08852EBCu, mCarParameter_GearReverse, Word, (Game &game, u32 text,
         return value;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, source);
+    mCarParameter_holder_from(game, &handle, source);
     const Ptr<Object_0881B068> owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);

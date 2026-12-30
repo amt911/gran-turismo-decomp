@@ -23,7 +23,7 @@ GT_FUNCTION(0x0884308Cu, mReplayInfo_spec_datadir, Void, (Game &game, u32 out, u
     GT_LOCAL(u32, holder_local, 0xCu);
     GT_LOCAL(u32, record, 4u);
     GT_LOCAL(u32, text, 8u);
-    func_088418B4(game, &holder_local, source);
+    mReplayInfo_holder_from(game, &holder_local, source);
     const Ptr<Object_0881B068> holder = holder_local;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 converted = func_0884177C(game, holder);

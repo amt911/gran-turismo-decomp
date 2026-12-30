@@ -126,7 +126,7 @@ GT_FUNCTION(0x08A92A9Cu, func_08A92A9C, Void, (Game &game, Ptr<Object_089675A0> 
 
 // Formats the text on the frame, calls the object's virtual +0x108(object, text), releases the text, replaces the handle at
 // object + 0x38 with a newly obtained one and registers the handler callbacks.
-GT_FUNCTION(0x08A92DF8u, func_08A92DF8, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A92DF8u, hClass_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(0x4u);
     const u32 virtual_call = object->f0->f108;
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08A92DF8u, func_08A92DF8, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Initializes the object: 0x08A719F0(self), vtable 0x08CD3B28, 0x08A76AA0(self + 0x1C), 0x08A94CE8(self + 0x20),
 // word(self + 0x24) = 0, then tail-calls 0x08A93DD4(self).
-GT_FUNCTION(0x08A9402Cu, func_08A9402C, Void, (Game &game, Ptr<hByteStream> self)) {
+GT_FUNCTION(0x08A9402Cu, hByteStream_construct_2, Void, (Game &game, Ptr<hByteStream> self)) {
     {
         GT_FRAME(0x10u);
         func_08A719F0(game, pointer_cast<Object_08A719F0>(self));

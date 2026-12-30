@@ -40,7 +40,7 @@ GT_FUNCTION(0x089D8374u, mInterpolator_the_class, Word, (Game &game)) {
     return g_08CF5294;
 }
 
-GT_FUNCTION(0x089D8380u, func_089D8380, Word, (Game &game)) {
+GT_FUNCTION(0x089D8380u, mInterpolator_holder_class, Word, (Game &game)) {
     return mInterpolator_the_class(game);
 }
 
@@ -207,21 +207,21 @@ GT_FUNCTION(0x089D8A80u, func_089D8A80, Word, (Game &game, u32 target)) {
 }
 
 // 0x089D8B38: call 0x08A0FD20(a0, 0x08CF6ED8); tail 0x089D8A8C(a0, a1).
-GT_FUNCTION(0x089D8B38u, func_089D8B38, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x089D8B38u, mInterpolator_holder_from, Word, (Game &game, u32 self, u32 other)) {
     {
         GT_FRAME(0x10u);
         func_08A0FD20(game, self, &g_08CF6ED8);
     }
-    return func_089D8A8C(game, self, other);
+    return mInterpolator_take_or_empty(game, self, other);
 }
 
 // 0x089D8B78: call 0x08A0FD20(a0, 0x08CF6ED8); tail 0x089D8A8C(a0, a1).
-GT_FUNCTION(0x089D8B78u, func_089D8B78, Word, (Game &game, u32 self, u32 other)) {
+GT_FUNCTION(0x089D8B78u, mInterpolator_holder_from_2, Word, (Game &game, u32 self, u32 other)) {
     {
         GT_FRAME(0x10u);
         func_08A0FD20(game, self, &g_08CF6ED8);
     }
-    return func_089D8A8C(game, self, other);
+    return mInterpolator_take_or_empty(game, self, other);
 }
 
 // 0x089D8C20 (a0 = the object): the vtables 0x08CBCDE0 at *this and 0x08CBCFCC at +0x38, the block at +0x78
@@ -609,7 +609,7 @@ GT_FUNCTION(0x089DA8B0u, mImageShape_the_class, Word, (Game &game)) {
     return g_08CF5330;
 }
 
-GT_FUNCTION(0x089DA8BCu, func_089DA8BC, Word, (Game &game)) {
+GT_FUNCTION(0x089DA8BCu, mImageShape_holder_class, Word, (Game &game)) {
     return mImageShape_the_class(game);
 }
 
@@ -686,13 +686,13 @@ GT_FUNCTION(0x089DB230u, func_089DB230, Void, (Game &game, Ptr<Object_089DB230> 
     }
 }
 
-GT_FUNCTION(0x089DB308u, func_089DB308, Word, (Game &game, u32 out, Ptr<Object_089DB308_1> source)) {
+GT_FUNCTION(0x089DB308u, mImageShape_take_or_empty, Word, (Game &game, u32 out, Ptr<Object_089DB308_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, out, 0u);
         return 1u;
     }
-    const u32 type = func_089DA8BC(game);
+    const u32 type = mImageShape_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, out, source->f0);
         return 1u;
@@ -710,18 +710,18 @@ GT_FUNCTION(0x089DB308u, func_089DB308, Word, (Game &game, u32 out, Ptr<Object_0
     return holds;
 }
 
-GT_FUNCTION(0x089DB3B4u, func_089DB3B4, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x089DB3B4u, mImageShape_holder_from, Void, (Game &game, u32 out, u32 source)) {
     Holder_copy_7(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_089DB308(game, out, source);
+    mImageShape_take_or_empty(game, out, source);
 }
 
 // 0x089D8B78: no class-name constant — the base constructor and the tail call both get the caller's a1.
-GT_FUNCTION(0x089DB3F4u, func_089DB3F4, Word, (Game &game, u32 self, u32 name)) {
+GT_FUNCTION(0x089DB3F4u, mImageShape_holder_from_2, Word, (Game &game, u32 self, u32 name)) {
     {
         GT_FRAME(0x10u);
         Holder_copy_7(game, self, &g_08CF6ED8);
     }
-    return func_089DB308(game, self, name);
+    return mImageShape_take_or_empty(game, self, name);
 }
 
 GT_FUNCTION(0x089DB434u, func_089DB434, Word, (Game &game, u32 target, u32 source)) {
@@ -769,7 +769,7 @@ GT_FUNCTION(0x089DB78Cu, func_089DB78C, Word, (Game &game)) {
 
 // Script registration of a class: names `object` through its virtual setter, replaces the weak handle at +0x38, then registers
 // the class members and methods on `object`. Returns what the last registration leaves.
-GT_FUNCTION(0x089DB7D0u, func_089DB7D0, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089DB7D0u, mImageShape_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x70u);
     GT_LOCAL(Object_08C06A78_2, local_8, 8u);
     const u32 name = frame.at(4u);

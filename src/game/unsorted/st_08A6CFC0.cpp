@@ -115,7 +115,7 @@ static u32 invoke_with_text_097(Game &game, u32 out, u32 value, u32 mode, u32 ar
     if (source != 0u) {
         const u32 text = static_cast<u32>(operator_new_array(game, source));
         GT_LOCAL(u32, holder, 4u);
-        func_08A71E70(game, &holder, value);
+        hStream_holder_from_2(game, &holder, value);
         const u32 maker = holder;
         if (maker == 0u) gt_core_null_object_check(game);
         made = call_virtual(game, maker, 0x110u, {maker, text, source}).v0;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08A6CFC0u, adhoc_init_26B010_format, Void, (Game &game, u32 out, P
     GT_LOCAL(u32, target, 4u);
     GT_LOCAL(u32, list, 8u);
     func_08A6C410(game, &target, source);
-    func_08A98A70(game, &list);
+    hArray_new_object(game, &list);
     append_words_097(game.rt, game.ctx, address_of(list), count, items);
     const Ptr<hString> object = target;
     if (object == 0u) gt_core_null_object_check(game);
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08A6D10Cu, adhoc_init_26B010_build, Void, (Game &game, u32 out, Pt
     GT_LOCAL(u32, target, 4u);
     GT_LOCAL(Object_08AB398C_2, list, 8u);
     func_08A6C410(game, &target, source);
-    func_08A98A70(game, pointer_cast<u32>(&list));
+    hArray_new_object(game, pointer_cast<u32>(&list));
     append_words_097(game.rt, game.ctx, address_of(list), count, items);
     const Ptr<Object_08A6BFFC> object = target;
     if (object == 0u) gt_core_null_object_check(game);
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Pt
         gt_core_holder_destroy(game, &result);
         release_string_097(game.rt, game.ctx, word(game, text), frame.at(0u));
     } else {
-        func_08A98A70(game, &holder);
+        hArray_new_object(game, &holder);
         const Ptr<Object_08A6F704_object_v2> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08B8A03C> vector = address_of(object->f14);
@@ -251,7 +251,7 @@ GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Pt
 }
 
 // Initialises the object `self`: takes a new object for +0x38 (weak reference) and registers three named entries.
-GT_FUNCTION(0x08A70820u, func_08A70820, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A70820u, hStreamWriter_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_0880FA20_table> table = self->f0;
     const u32 name = frame.at(4u);

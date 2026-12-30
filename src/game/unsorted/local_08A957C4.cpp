@@ -32,7 +32,7 @@ void copy_value(Game &game, u32 from, u32 to) {
 
 // Sets up `object`: runs its virtual +0x108 with a temporary string, stores a new weakly held handle at +0x38, then registers two
 // handlers and seven named members, each given by an 8-byte value.
-GT_FUNCTION(0x08A957C4u, func_08A957C4, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A957C4u, hByteData_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08C2D1E8_2, local_8, 8u);
     GT_LOCAL(Object_08C2D1E8_2, local_10, 0x10u);

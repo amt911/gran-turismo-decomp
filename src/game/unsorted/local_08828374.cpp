@@ -22,7 +22,7 @@ u32 checked_object(Game &game, u32 holder, u32 class_name) {
     return object;
 }
 u32 operation_target(Game &game, u32 holder, u32 context) {
-    func_088248E4(game, holder, context);
+    mRaceOperator_holder_from(game, holder, context);
     const u32 target = word(game, checked_object(game, holder, text_08C99B4C) + 0x14u);
     gt_core_holder_destroy(game, holder);
     return target;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08828374u, MRaceOperator_personal_id, Word, (Game &game, u32 outpu
         adhoc_new_long_object(game, &local_0, 0u, static_cast<u32>(id), static_cast<u32>(id >> 32));
         return move_holder(game, output, address_of(local_0));
     }
-    func_08847008(game, &local_4, slot);
+    mRaceParameter_holder_from(game, &local_4, slot);
     const u32 held = checked_object(game, address_of(local_4), text_08C9A1B4);
     func_08846E50(game, held);
     gt_core_holder_destroy(game, &local_4);
@@ -68,11 +68,11 @@ GT_FUNCTION(0x088285ACu, MRaceOperator_game_condition, Word, (Game &game, u32 ou
     if (is_set == 0u) {
         const Ptr<Object_0885BEA4> operation = operation_target(game, address_of(local_C), context);
         const Ptr<Object_08846374_1> condition = RaceOperator_game_condition(game, operation);
-        func_0884642C(game, &local_8, condition);
+        mGameCondition_new_object_for(game, &local_8, condition);
         return move_holder(game, output, address_of(local_8));
     }
     const Ptr<Object_0885BE98> operation = operation_target(game, address_of(local_4), context);
-    func_088458D0(game, &local_0, value);
+    mGameCondition_holder_from(game, &local_0, value);
     const Ptr<Object_08845798> parsed = checked_object(game, address_of(local_0), text_08C9A1C4);
     const u32 condition = func_08845798(game, parsed);
     RaceOperator_set_game_condition(game, operation, condition);
@@ -90,11 +90,11 @@ GT_FUNCTION(0x088286B8u, MRaceOperator_gadget_condition, Word, (Game &game, u32 
     if (is_set == 0u) {
         const Ptr<Object_0885BEC8> operation = operation_target(game, address_of(local_C), context);
         const u32 condition = RaceOperator_gadget_condition(game, operation);
-        func_08845694(game, &local_8, condition);
+        mGadgetCondition_new_object_for(game, &local_8, condition);
         return move_holder(game, output, address_of(local_8));
     }
     const Ptr<Object_0885BEBC> operation = operation_target(game, address_of(local_4), context);
-    func_088447E8(game, &local_0, value);
+    mGadgetCondition_holder_from(game, &local_0, value);
     const Ptr<Object_08844634> parsed = checked_object(game, address_of(local_0), text_08C9A1D4);
     const u32 condition = func_08844634(game, parsed);
     RaceOperator_set_gadget_condition(game, operation, condition);
@@ -111,12 +111,12 @@ GT_FUNCTION(0x088287C4u, MRaceOperator_race_build_parameter, Word, (Game &game, 
     const Ptr<Object_0885BEE0> operation = operation_target(game, address_of(local_8), context);
     if (static_cast<s32>(count) <= 0) {
         const Ptr<Object_08844478_1> parameter = RaceOperator_race_build_parameter(game, operation);
-        func_08844530(game, &local_0, parameter);
+        mRaceBuildParameter_new_object_for(game, &local_0, parameter);
         return move_holder(game, output, address_of(local_0));
     }
     const u32 held = slot->f0;
     if (held == 0u) return RaceOperator_set_race_build_parameter(game, operation, 0u);
-    func_088435A8(game, &local_4, slot);
+    mRaceBuildParameter_holder_from(game, &local_4, slot);
     const Ptr<Object_08843404> converted = checked_object(game, address_of(local_4), text_08C9A1E8);
     const Ptr<Object_0885BEE0_1> parameter = func_08843404(game, converted);
     gt_core_holder_destroy(game, &local_4);

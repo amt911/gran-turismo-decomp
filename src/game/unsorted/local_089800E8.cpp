@@ -11,13 +11,13 @@ using namespace structured;
 
 namespace {
 
-// Moves a counted reference to or from the slot at `offset` of the object that func_0897E844 gets from `source`.
+// Moves a counted reference to or from the slot at `offset` of the object that mToolTipFace_holder_from gets from `source`.
 // Mode 0 copies the slot into `target`, mode 1 copies `holder` into the slot (both return the destroy result); other modes return 1.
 u32 move_slot_reference(Game &game, u32 target, u32 source, u32 mode, u32 holder, u32 offset) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, temporary, 4u);
-        func_0897E844(game, address_of(temporary), source);
+        mToolTipFace_holder_from(game, address_of(temporary), source);
         const u32 object = temporary;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 slot = object + offset;
@@ -26,7 +26,7 @@ u32 move_slot_reference(Game &game, u32 target, u32 source, u32 mode, u32 holder
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, temporary, 0u);
-    func_0897E844(game, address_of(temporary), source);
+    mToolTipFace_holder_from(game, address_of(temporary), source);
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 slot = object + offset;

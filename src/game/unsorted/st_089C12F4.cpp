@@ -52,12 +52,12 @@ GT_FUNCTION(0x089C172Cu, func_089C172C, Void, (Game &game, Ptr<mMoveActor> self,
 }
 
 // Initializes the object at a0 with the class name 0x08CF6ED8 (0x08A0FD20) and tail-calls the cast/init 0x089C218C(a0, a1).
-GT_FUNCTION(0x089C2238u, func_089C2238, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x089C2238u, mMoveActor_holder_from, Void, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     func_08A0FD20(game, out, &g_08CF6ED8);
     frame.close();
-    func_089C218C(game, out, source);
+    mMoveActor_take_or_empty(game, out, source);
 }
 
 // Constructor: base 0x089B0EAC(self), vtable 0x08CCD190, +0x180 = -1, +0x184 = 2, member at +0x188 initialized by 0x08AFB4B4,

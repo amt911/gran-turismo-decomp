@@ -22,7 +22,7 @@ GT_FUNCTION(0x0881D450u, MCarCollection_getRidingCar, Word, (Game &game, u32 out
     GT_LOCAL(u32, holder, 4u);
     GT_LOCAL(Object_0881AFA0_1, record, 8u);
     GT_LOCAL(u32, local, 0u);
-    func_0881BD98(game, &holder, source);
+    mCarCollection_holder_from(game, &holder, source);
     const Ptr<Object_0881B068> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881A774> found = func_0881B068(game, object);

@@ -27,7 +27,7 @@ u32 class_registration(Game &game, u32 self, u32 text, u32 message, const u32 *n
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, text);
     const u32 p = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, p, &local_0.f0);
+    hModule_construct(game, p, &local_0.f0);
     put(game, frame.at(4u), p);
     Holder_copy(game, self, frame.at(4u));
     Symbol_release(game, &local_0.f0);
@@ -39,14 +39,14 @@ u32 class_registration(Game &game, u32 self, u32 text, u32 message, const u32 *n
     return self;
 }
 
-// MRaceOperator_getMemoryAssign_Standard / MRaceOperator_getMemoryAssign_WithGhost (out): the holder h (sp + 4) is filled by func_088248E4(h); o = h[0] (null: gt_core_null_object_check(D_08C99B4C) runs first), s = o[0x14]; gt_core_holder_destroy(h); r = `convert`(s); func_08824774(sp + 8);
+// MRaceOperator_getMemoryAssign_Standard / MRaceOperator_getMemoryAssign_WithGhost (out): the holder h (sp + 4) is filled by mRaceOperator_holder_from(h); o = h[0] (null: gt_core_null_object_check(D_08C99B4C) runs first), s = o[0x14]; gt_core_holder_destroy(h); r = `convert`(s); func_08824774(sp + 8);
 // q = word at sp + 8 (null: gt_core_null_object_check(D_08C9A1A8) runs first); func_08A52AB8(sp, q, r, -1, 0, 0); unless `out` is sp gt_core_holder_reset(out, [sp]) copies; gt_core_holder_destroy(sp) and gt_core_holder_destroy(sp + 8) end it. v0 is the last call's.
 u32 convert_and_copy(Game &game, u32 out, u32 holder_source, u32 convert) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    func_088248E4(game, &local_4, holder_source);
+    mRaceOperator_holder_from(game, &local_4, holder_source);
     const u32 holder_object = local_4;
     if (holder_object == 0u) (void)gt_core_null_object_check(game);
     const u32 source = word(game, holder_object + 0x14u);

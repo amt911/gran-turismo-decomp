@@ -158,7 +158,7 @@ GT_FUNCTION(0x08A30A18u, func_08A30A18, Void, (Game &game, Ptr<u32> out)) {
     GT_LOCAL(u32, local_0, 0u);
     if (g_08D77154 == 0u) {
         const Ptr<mPDINetwork> created = allocate_memory(game, 0x14u, 4u);
-        func_08A2DED0(game, created);
+        mPDINetwork_construct(game, created);
         g_08D77154 = created;
         gt_core_object_retain(game, created);
         func_08A9DD14(game, address_of(local_0));
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08A31A18u, mHttp3_destroy_and_free, Void, (Game &game, Ptr<mHttp3>
 
 // Initialises the object: passes a formatted text to its virtual +0x108, takes a weak reference to the handle of
 // 0x08A76A94 into +0x38 and registers its handlers.
-GT_FUNCTION(0x08A31B54u, func_08A31B54, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A31B54u, mHttp3_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;

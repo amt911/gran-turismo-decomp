@@ -23,7 +23,7 @@ GT_FUNCTION(0x08841BD4u, MReplayInfo_checkVersion, Word, (Game &game, u32 target
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_088418B4(game, &local_4, source);
+    mReplayInfo_holder_from(game, &local_4, source);
     const Ptr<Object_0881B068> held = local_4;
     if (held == 0u) gt_core_null_object_check(game);
     const u32 object = func_0884177C(game, held);

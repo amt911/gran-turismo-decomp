@@ -18,21 +18,21 @@ using namespace structured;
 
 // Runs 0x08A55774 on the object held in the global at 0x08CF6DE8.
 GT_FUNCTION(0x08A5586Cu, stString_fill_class, Word, (Game &game)) {
-    return func_08A55774(game, g_08CF6DE8);
+    return stString_register_members(game, g_08CF6DE8);
 }
 
 // Runs 0x08A558BC with the constants (1, 0xFFFF).
-GT_FUNCTION(0x08A5590Cu, func_08A5590C, Word, (Game &game)) {
+GT_FUNCTION(0x08A5590Cu, stShort_enlist_at_start, Word, (Game &game)) {
     return stShort_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Runs 0x08A55BB8 on the object held in the global at 0x08CF6E04.
 GT_FUNCTION(0x08A55C98u, stShort_fill_class, Word, (Game &game)) {
-    return func_08A55BB8(game, g_08CF6E04);
+    return stShort_register_members(game, g_08CF6E04);
 }
 
 // Runs 0x08A561E0 with the constants (1, 0xFFFF).
-GT_FUNCTION(0x08A56230u, func_08A56230, Word, (Game &game)) {
+GT_FUNCTION(0x08A56230u, stRecord_enlist_at_start, Word, (Game &game)) {
     return stRecord_enlist_class(game, 1u, 0xFFFFu);
 }
 
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08A57E50u, stRecord_size, Word, (Game &game, u32 holder, u32 objec
     GT_FRAME(0x20u);
     GT_LOCAL(u32, source, 0u);
     GT_LOCAL(u32, integer, 4u);
-    func_08A57854(game, &source, object_source);
+    stRecord_holder_from_2(game, &source, object_source);
     const u32 object = source;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 number = call_virtual(game, object, 0x7Cu, {object}).v0;
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A57E50u, stRecord_size, Word, (Game &game, u32 holder, u32 objec
 
 // Runs 0x08A58118 on the object held in the global at 0x08CF6E24.
 GT_FUNCTION(0x08A582C4u, stRecord_fill_class, Word, (Game &game)) {
-    return func_08A58118(game, g_08CF6E24);
+    return stRecord_register_members(game, g_08CF6E24);
 }
 
 // (stream, offset, destination, length): copies from the stream's data (+0x1C, else +0xC of the object at +0x18) at

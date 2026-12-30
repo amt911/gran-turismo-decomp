@@ -20,7 +20,7 @@ namespace gt::game {
 using namespace structured;
 
 // Tail-calls 0x089EDC38 with (0, 0xFFFF).
-GT_FUNCTION(0x089EDED0u, func_089EDED0, Void, (Game &game)) {
+GT_FUNCTION(0x089EDED0u, mGraphFace_enlist_at_end, Void, (Game &game)) {
     mGraphFace_enlist_class(game, 0u, 0xFFFFu);
 }
 
@@ -36,21 +36,21 @@ GT_FUNCTION(0x089EF1F4u, func_089EF1F4, Word, (Game &game, Ptr<mGraphFace> self)
 
 // Tail-calls 0x089EF278 with the word at 0x08CF57E4 (the base 0x08CF0000 stays in v0 as the asm leaves it).
 GT_FUNCTION(0x089EF564u, mGraphFace_fill_class, Word, (Game &game)) {
-    return func_089EF278(game, g_08CF57E4);
+    return mGraphFace_register_members(game, g_08CF57E4);
 }
 
 // Tail-calls 0x089F0C34 with (1, 0xFFFF).
-GT_FUNCTION(0x089F0C84u, func_089F0C84, Word, (Game &game)) {
+GT_FUNCTION(0x089F0C84u, mFunctionEvent_enlist_at_start, Word, (Game &game)) {
     return mFunctionEvent_enlist_class(game, 0x1u, 0xFFFFu);
 }
 
 // Tail-calls 0x089F0F5C with the word at 0x08CF58C0.
 GT_FUNCTION(0x089F1054u, mFunctionEvent_fill_class, Word, (Game &game)) {
-    return func_089F0F5C(game, g_08CF58C0);
+    return mFunctionEvent_register_members(game, g_08CF58C0);
 }
 
 // Tail-calls 0x089F1850 with (1, 0xFFFF).
-GT_FUNCTION(0x089F1AE0u, func_089F1AE0, Word, (Game &game)) {
+GT_FUNCTION(0x089F1AE0u, mFrameImageFace_enlist_at_start, Word, (Game &game)) {
     return mFrameImageFace_enlist_class(game, 0x1u, 0xFFFFu);
 }
 
@@ -77,7 +77,7 @@ GT_FUNCTION(0x089F37ACu, mFrameImageFace_copy_from, Void, (Game &game, Ptr<Objec
 
 // Tail-calls 0x089F4360 with the word at 0x08CF58EC.
 GT_FUNCTION(0x089F4500u, mFrameImageFace_fill_class, Word, (Game &game)) {
-    return func_089F4360(game, g_08CF58EC);
+    return mFrameImageFace_register_members(game, g_08CF58EC);
 }
 
 // Calls 0x08C0B478 on self; unless the returned object has a non-zero word at +0x14, tail-calls 0x089E2EE4 with self.
@@ -91,13 +91,13 @@ GT_FUNCTION(0x089F4640u, func_089F4640, Word, (Game &game, Ptr<Object_089E1C90> 
 }
 
 // Tail-calls 0x089F54AC with (1, 0xFFFF).
-GT_FUNCTION(0x089F54FCu, func_089F54FC, Word, (Game &game)) {
+GT_FUNCTION(0x089F54FCu, mFocusLeaveEvent_enlist_at_start, Word, (Game &game)) {
     return mFocusLeaveEvent_enlist_class(game, 0x1u, 0xFFFFu);
 }
 
 // Tail-calls 0x089F57A8 with the word at 0x08CF59AC.
 GT_FUNCTION(0x089F58A0u, mFocusLeaveEvent_fill_class, Word, (Game &game)) {
-    return func_089F57A8(game, g_08CF59AC);
+    return mFocusLeaveEvent_register_members(game, g_08CF59AC);
 }
 
 } // namespace gt::game

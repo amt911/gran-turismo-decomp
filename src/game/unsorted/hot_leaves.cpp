@@ -910,7 +910,7 @@ namespace {
 
 } // namespace
 
-// MMenuGameObjectManager_initialize(): a holder made by func_08A14610 (gt_core_null_object_check(message) when its object is null), func_08A14D94(object),
+// MMenuGameObjectManager_initialize(): a holder made by mMenuGameObjectManager_holder_from (gt_core_null_object_check(message) when its object is null), func_08A14D94(object),
 // the holder released (gt_core_holder_destroy).
 void MMenuGameObjectManager_initialize(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     GuestFrame frame(ctx, 0x20u);

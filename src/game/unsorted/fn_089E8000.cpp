@@ -240,18 +240,18 @@ GT_FUNCTION(0x089E8964u, func_089E8964, Void, (Game &game, Ptr<mIconBox> self)) 
     func_089689C8(game, pointer_cast<Object_08808D54>(self), 1u);
 }
 
-GT_FUNCTION(0x089E8C54u, func_089E8C54, Void, (Game &game, u32 out)) {
+GT_FUNCTION(0x089E8C54u, mIconBox_new_object, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     const Ptr<mIconBox> object = allocate_memory(game, 0x1F0u, 0x4u);
-    func_089E8ADC(game, object);
+    mIconBox_construct(game, object);
     put(game, frame.at(0u), object);
     func_0899AE08(game, out, frame.at(0u));
 }
 
-GT_FUNCTION(0x089E9504u, func_089E9504, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x089E9504u, mIconBox_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_089E8C54(game, address_of(made));
+    mIconBox_new_object(game, address_of(made));
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
@@ -261,7 +261,7 @@ GT_FUNCTION(0x089E9620u, MIconBox_moveRight, Word, (Game &game, u32 result_slot,
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, self_ref, 4u);
     u32 number = 1u;
-    func_089E5E50(game, address_of(self_ref), holder);  // cast of self into the Ref at sp+4
+    mIconBox_holder_from_2(game, address_of(self_ref), holder);  // cast of self into the Ref at sp+4
     if (argc > 0) {
         const Ptr<Object_089E9620_object> object = argv->f0;
         if (object == 0u) gt_core_null_object_check(game);

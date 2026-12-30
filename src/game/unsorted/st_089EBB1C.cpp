@@ -61,7 +61,7 @@ static u32 access_property_353(Game &game, u32 result_holder, u32 source, u32 ac
     GT_LOCAL(u32, holder, 4u);
     GT_LOCAL(u32, value, 8u);
     if (mode == 0u) {
-        func_089E5E50(game, address_of(holder), source);
+        mIconBox_holder_from_2(game, address_of(holder), source);
         const u32 held = holder;
         if (held == 0u) gt_core_null_object_check(game);
         call_address(game, make, {address_of(built), held});
@@ -70,7 +70,7 @@ static u32 access_property_353(Game &game, u32 result_holder, u32 source, u32 ac
         return gt_core_holder_destroy(game, &holder);
     }
     if (mode != 1u) return 1u;
-    func_089E5E50(game, address_of(holder), source);
+    mIconBox_holder_from_2(game, address_of(holder), source);
     Holder_copy_3(game, address_of(value), text);
     const u32 held = holder;
     if (held == 0u) gt_core_null_object_check(game);
@@ -205,7 +205,7 @@ GT_FUNCTION(0x089F0450u, func_089F0450, Void, (Game &game, Ptr<Object_089EFEB4> 
 }
 
 // Rebuilds the child of `self` (string 0x08CA8058, factory 0x089FD934, handlers 0x089F1468 and 0x089F15E4).
-GT_FUNCTION(0x089F0F5Cu, func_089F0F5C, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x089F0F5Cu, mFunctionEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     return rebuild_child_353(game, self, text_08CA8058, 0x089FD934u, 0x089F1468u, 0x089F15E4u);
 }
 
@@ -225,12 +225,12 @@ GT_FUNCTION(0x089F10A0u, mFunctionEvent_destroy, Word, (Game &game, Ptr<mFunctio
 }
 
 // Rebuilds the child of `self` (string 0x08CA82D8, factory 0x089FEDFC, handlers 0x089F59B8 and 0x089F5660).
-GT_FUNCTION(0x089F57A8u, func_089F57A8, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x089F57A8u, mFocusLeaveEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     return rebuild_child_353(game, self, text_08CA82D8, 0x089FEDFCu, 0x089F59B8u, 0x089F5660u);
 }
 
 // Rebuilds the child of `self` (string 0x08CA8358, factory 0x089FEDFC, handlers 0x089F600C and 0x089F5CB4).
-GT_FUNCTION(0x089F5DFCu, func_089F5DFC, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x089F5DFCu, mFocusEnterEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     return rebuild_child_353(game, self, text_08CA8358, 0x089FEDFCu, 0x089F600Cu, 0x089F5CB4u);
 }
 

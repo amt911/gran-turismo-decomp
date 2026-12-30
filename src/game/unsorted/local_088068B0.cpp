@@ -40,7 +40,7 @@ GT_FUNCTION(0x088068B0u, adhoc_init_0032F8_insert_088068B0, Void, (Game &game, u
     const u32 last_first = last.v0;
     const u32 last_second = last.v1;
     GT_LOCAL(u32, temporary, 4u);
-    func_08A57854(game, &temporary, key);
+    stRecord_holder_from_2(game, &temporary, key);
     const Ptr<Object_088068B0_holder> holder = temporary;
     if (holder == 0u) gt_core_null_object_check(game);
     Ptr<Object_088068B0_table> table = holder->f1C;

@@ -129,7 +129,7 @@ GT_FUNCTION(0x089C9CE4u, func_089C9CE4, Word, (Game &game, Ptr<u32> container, P
     const u32 record = frame.at(0x20u);
     u32 result = 0u;   // s1
     u32 settled = 0u;  // s3: the fallback is skipped when this is set
-    func_08A894C8(game, address_of(iterator), frame.at(0x58u));
+    hFileStream_new_object_for(game, address_of(iterator), frame.at(0x58u));
     const Ptr<Object_08A8917C> it = iterator;
     if (it == 0u) (void)gt_core_null_object_check(game);
     if (func_08A8917C(game, it, container, 1u) != 0u) {

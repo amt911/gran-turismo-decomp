@@ -57,7 +57,7 @@ GT_FUNCTION(0x089E126Cu, func_089E126C, Void, (Game &game, u32, u32 source, u32 
     GT_LOCAL(Object_089E0550_2, local_C, 0xCu);
     GT_LOCAL(u32, slot, 0u);
     if (signed_of(count) <= 0) return;
-    func_089E1104(game, address_of(slot), source);
+    mImageFace_holder_from(game, address_of(slot), source);
     const Ptr<Object_089E126C_object> object = out->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const float first = call_pointer(game, object->f0->f54, {object}).f0;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x089E2788u, func_089E2788, Void, (Game &game, u32, u32 destination,
     const u32 source = holder->f0;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {frame.at(8u), source});
-    func_089E1104(game, address_of(local_4), destination);
+    mImageFace_holder_from(game, address_of(local_4), destination);
     const Ptr<Object_089E1C08> made = local_4;
     if (made == 0u) gt_core_null_object_check(game);
     const u32 text = word(game, frame.at(8u));

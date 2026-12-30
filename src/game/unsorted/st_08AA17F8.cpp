@@ -119,7 +119,7 @@ GT_FUNCTION(0x08AA2420u, func_08AA2420, Void, (Game &game, u32 self, Ptr<Object_
     if (object == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, object, 0x4Cu, {object}).v0;
     GT_LOCAL(u32, pointer, 0u);
-    func_08A5FA8C(game, &pointer, value);
+    hUInt_new_object_for_2(game, &pointer, value);
     Holder_copy_3(game, self, &pointer);
     gt_core_holder_destroy(game, &pointer);
 }

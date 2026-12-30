@@ -736,7 +736,7 @@ GT_FUNCTION(0x08BAD978u, func_08BAD978, Void, (Game &game, Ptr<Object_08BAD978> 
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
-GT_FUNCTION(0x08BAD9ACu, func_08BAD9AC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BAD9ACu, Class_08CC2590_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     Class_08CC2590_destroy_and_free(game, self - 4u);
 }
 
@@ -799,7 +799,7 @@ GT_FUNCTION(0x08BADADCu, func_08BADADC, Word, (Game &game, Ptr<Object_08BADADC> 
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
-GT_FUNCTION(0x08BADB04u, func_08BADB04, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BADB04u, Class_08CC2590_destroy_from_part, Word, (Game &game, u32 self)) {
     return Class_08CC2590_destroy(game, self - 4u);
 }
 
@@ -1020,11 +1020,11 @@ GT_FUNCTION(0x08BADE5Cu, func_08BADE5C, Void, (Game &game, Ptr<u32> self)) {
     operator_delete(game, self);
 }
 
-GT_FUNCTION(0x08BADE6Cu, func_08BADE6C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BADE6Cu, Class_08CC2800_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     Class_08CC2800_destroy_and_free(game, self + 0xFFFFFFFCu);
 }
 
-GT_FUNCTION(0x08BADE74u, func_08BADE74, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BADE74u, Class_08CC2800_destroy_from_part, Word, (Game &game, u32 self)) {
     return Class_08CC2800_destroy(game, self + 0xFFFFFFFCu);
 }
 
@@ -1375,7 +1375,7 @@ GT_FUNCTION(0x08BAE394u, func_08BAE394, Word, (Game &game, u32 member, u32 first
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
-GT_FUNCTION(0x08BAE39Cu, func_08BAE39C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BAE39Cu, Class_08CC2C30_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     Class_08CC2C30_destroy_and_free(game, self - 4u);
 }
 
@@ -1397,7 +1397,7 @@ GT_FUNCTION(0x08BAE3A4u, Class_08CC2C30_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
-GT_FUNCTION(0x08BAE448u, func_08BAE448, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BAE448u, Class_08CC2C30_destroy_from_part, Void, (Game &game, u32 self)) {
     Class_08CC2C30_destroy(game, self - 4u);
 }
 
@@ -1467,7 +1467,7 @@ GT_FUNCTION(0x08BAE574u, func_08BAE574, Void, (Game &game, Ptr<Object_088A95A4> 
 }
 
 // Thunk that tail-calls 0x08BAE598 with self - 4.
-GT_FUNCTION(0x08BAE590u, func_08BAE590, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BAE590u, Class_08CC2CB8_destroy_from_part, Void, (Game &game, u32 self)) {
     static_cast<void>(game.rt);
     Class_08CC2CB8_destroy(game, self - 0x4u);
 }
@@ -1480,7 +1480,7 @@ GT_FUNCTION(0x08BAE688u, func_08BAE688, Word, (Game &game, Ptr<Object_088A95A4> 
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
-GT_FUNCTION(0x08BAE6A4u, func_08BAE6A4, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BAE6A4u, Class_08CC2CB8_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     Class_08CC2CB8_destroy_and_free(game, self - 4u);
 }
 

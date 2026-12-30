@@ -41,7 +41,7 @@ static void apply_scaled_value_585(Game &game, u32 name, s32 count, u32 objects,
     const u32 first = word(game, objects);
     if (first == 0u) gt_core_null_object_check(game);
     call_virtual(game, first, 0xCu, {frame.at(0x8u), first});
-    func_08A3A9D0(game, &local_4, name);
+    mMusic_holder_from(game, &local_4, name);
     const u32 target = local_4;
     if (target == 0u) gt_core_null_object_check(game);
     call_address(game, apply, {target, word(game, frame.at(0x8u))}, {value});
@@ -120,12 +120,12 @@ GT_FUNCTION(0x08A3D720u, func_08A3D720, Void, (Game &game, u32 object, u32 conta
 }
 
 // Initialises the object a0 with 0x08A76AB4 and the text at 0x08CF6ED8, then continues in 0x08A3D804 with the source a1.
-GT_FUNCTION(0x08A3D8B0u, func_08A3D8B0, Void, (Game &game, Ptr<u32> object, u32 source)) {
+GT_FUNCTION(0x08A3D8B0u, mGpb_holder_from, Void, (Game &game, Ptr<u32> object, u32 source)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, object, &g_08CF6ED8);
     }
-    func_08A3D804(game, object, source);
+    mGpb_take_or_empty(game, object, source);
 }
 
 // Destructor of a0: resets its vtable, passes the member at +0x14 to 0x08A3D718, releases it through the helper at +0x18
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08A3EB50u, func_08A3EB50, Word, (Game &game, Ptr<mGameInputData> s
 }
 
 // Constructor of a0 with the same code as 0x08A3EB50: base, vtable, member at +0x18 cleared.
-GT_FUNCTION(0x08A3EB94u, func_08A3EB94, Word, (Game &game, Ptr<mGameInputData> self)) {
+GT_FUNCTION(0x08A3EB94u, mGameInputData_construct, Word, (Game &game, Ptr<mGameInputData> self)) {
     {
         GT_FRAME(0x10u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));

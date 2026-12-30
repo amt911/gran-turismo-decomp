@@ -79,12 +79,12 @@ GT_FUNCTION(0x08966610u, func_08966610, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Copies the object's pair of floats +0x130 / +0x134 to +0x1AC / +0x1B0, through the scope 0x0897E844 builds from `source`.
 GT_FUNCTION(0x0897E884u, MToolTipFace_resetScale, Word, (Game &game, u32, u32 source)) {
-    return copy_scoped_float_pair(game, func_0897E844, source);
+    return copy_scoped_float_pair(game, mToolTipFace_holder_from, source);
 }
 
 // Copies the object's pair of floats +0x130 / +0x134 to +0x1AC / +0x1B0, through the scope 0x089896CC builds from `source`.
 GT_FUNCTION(0x0898970Cu, MTextFace_resetScale, Word, (Game &game, u32, u32 source)) {
-    return copy_scoped_float_pair(game, func_089896CC, source);
+    return copy_scoped_float_pair(game, mTextFace_holder_from, source);
 }
 
 // Walks the list of `map` (sentinel at +0x98) comparing each node's string (+8) with the key's over the shorter length.

@@ -11,7 +11,7 @@ using namespace structured;
 namespace {
 
 u32 held_object(Game &game, u32 source, u32 holder) {
-    func_0880F0C0(game, holder, source);
+    mRaceDisplayFace_holder_from_2(game, holder, source);
     const u32 object = word(game, holder);
     if (object == 0u) (void)gt_core_null_object_check(game);
     return object;

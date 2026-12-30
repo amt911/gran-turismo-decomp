@@ -234,11 +234,11 @@ GT_FUNCTION(0x08BFD2F8u, func_08BFD2F8, Word, (Game &game, u32 self)) {
     return func_089B3A18(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BFD300u, func_08BFD300, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BFD300u, mProject_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mProject_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BFD308u, func_08BFD308, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BFD308u, mProject_destroy_from_part, Word, (Game &game, u32 self)) {
     return mProject_destroy(game, self + 0xFFFFFFC8u);
 }
 
@@ -326,11 +326,11 @@ GT_FUNCTION(0x08BFD4F8u, func_08BFD4F8, DoubleWord, (Game &game, Ptr<Object_08BF
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08BFD540u, func_08BFD540, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BFD540u, mProgressFace_destroy_from_part, Word, (Game &game, u32 self)) {
     return mProgressFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BFD548u, func_08BFD548, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BFD548u, mProgressFace_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mProgressFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -419,11 +419,11 @@ GT_FUNCTION(0x08BFDC6Cu, func_08BFDC6C, Word, (Game &game, Ptr<Object_08BFDC6C> 
     return gt_core_holder_destroy(game, sp);
 }
 
-GT_FUNCTION(0x08BFDEC4u, func_08BFDEC4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BFDEC4u, mParallelActor_destroy_from_part, Word, (Game &game, u32 self)) {
     return mParallelActor_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BFDECCu, func_08BFDECC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BFDECCu, mParallelActor_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mParallelActor_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -481,11 +481,11 @@ GT_FUNCTION(0x08BFDFD0u, func_08BFDFD0, DoubleWord, (Game &game, Ptr<Object_08BF
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08BFE1D0u, func_08BFE1D0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BFE1D0u, mOptionMenu_destroy_from_part, Word, (Game &game, u32 self)) {
     return mOptionMenu_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BFE1D8u, func_08BFE1D8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BFE1D8u, mOptionMenu_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mOptionMenu_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -590,11 +590,11 @@ GT_FUNCTION(0x08BFE5C8u, func_08BFE5C8, Word, (Game &game, Ptr<Object_08BFE5A4> 
     return func_08BFE5A4(game, self);
 }
 
-GT_FUNCTION(0x08BFE5E4u, func_08BFE5E4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BFE5E4u, mNodeGroup_destroy_from_part, Word, (Game &game, u32 self)) {
     return mNodeGroup_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BFE5ECu, func_08BFE5EC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BFE5ECu, mNodeGroup_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mNodeGroup_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -722,11 +722,11 @@ GT_FUNCTION(0x08BFED5Cu, func_08BFED5C, DoubleWord, (Game &game, Ptr<Object_08BF
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08BFEE20u, func_08BFEE20, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BFEE20u, mNode_destroy_from_part, Word, (Game &game, u32 self)) {
     return mNode_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BFEE28u, func_08BFEE28, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BFEE28u, mNode_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mNode_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -845,11 +845,11 @@ GT_FUNCTION(0x08BFFBCCu, func_08BFFBCC, Void, (Game &game, u32 destination, u32 
     func_08BFFAFC(game, destination, source, count, argument, frame.at(0x0u));
 }
 
-GT_FUNCTION(0x08BFFC00u, func_08BFFC00, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BFFC00u, mMovieFace_destroy_from_part, Word, (Game &game, u32 self)) {
     return mMovieFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BFFC08u, func_08BFFC08, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BFFC08u, mMovieFace_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mMovieFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 

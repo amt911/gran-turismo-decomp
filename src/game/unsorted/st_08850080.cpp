@@ -142,7 +142,7 @@ GT_FUNCTION(0x08856E5Cu, MCarParameter_getPWR, Word, (Game &game, u32 target, Pt
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_088547C4(game, &local_4, source);
+    mCarParameter_holder_from(game, &local_4, source);
     const Ptr<Object_0881B068> owner = local_4;
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088A5A90> object = func_08854678(game, owner);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08856E5Cu, MCarParameter_getPWR, Word, (Game &game, u32 target, Pt
 
 // Constructor of the object a0: vtable 0x08CBD238, an 8-byte member at +0x14 built from a1 and the byte mode_word, and at +0x18
 // the address of the static 0x08D751E8, which is initialised the first time.
-GT_FUNCTION(0x08857E1Cu, func_08857E1C, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_08857B24_1> count, u32 mode_word)) {
+GT_FUNCTION(0x08857E1Cu, mCarParameter_construct_3, Void, (Game &game, Ptr<Object_0881B068> self, Ptr<Object_08857B24_1> count, u32 mode_word)) {
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));

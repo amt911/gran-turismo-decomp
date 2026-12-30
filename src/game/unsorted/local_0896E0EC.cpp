@@ -28,7 +28,7 @@ u32 vector_property_t4065(Game &game, u32 out, u32 receiver, u32 mode, u32 sourc
     visible.set(1u, source);
     visible.set(2u, out);
     visible.set(3u, address_of(object_ref));
-    func_08969244(game, address_of(object_ref), receiver);
+    mWidget_holder_from(game, address_of(object_ref), receiver);
     if (mode == 0u) {
         const u32 object = object_ref;
         visible.set(0u, object);
@@ -57,7 +57,7 @@ u32 vector_property_t4065(Game &game, u32 out, u32 receiver, u32 mode, u32 sourc
         gt_core_holder_destroy(game, &array_ref);
     } else if (mode == 1u) {
         visible.set(4u, address_of(array_ref));
-        func_08A98674(game, &array_ref, source);
+        hArray_holder_from(game, &array_ref, source);
         put(game, values, 0u);
         put(game, values + 4u, 0u);
         put(game, values + 8u, 0u);

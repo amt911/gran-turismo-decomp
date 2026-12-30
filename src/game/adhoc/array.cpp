@@ -29,7 +29,7 @@ GT_FUNCTION(0x08A9B05Cu, Array_resize, Void, (Game &game, u32 result, Ptr<Object
     GT_FRAME(0x30u);
     if (argc == 0u) {
         GT_LOCAL(u32, array, 8u);
-        func_08A98674(game, &array, self);
+        hArray_holder_from(game, &array, self);
         const Ptr<Object_08A9B05C_elements> elements = array + kElements;  // NULL is not checked
         const auto count = static_cast<s32>(elements->f4 - elements->f0) >> 2;
         return_integer(game, result, frame.at(0xCu), static_cast<u32>(count));
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08A9B05Cu, Array_resize, Void, (Game &game, u32 result, Ptr<Object
     }
     if (argc != 1u) return;
     GT_LOCAL(u32, array, 4u);
-    func_08A98674(game, &array, self);
+    hArray_holder_from(game, &array, self);
     const Ptr<Object_08A9B05C_elements_v2> elements = array + kElements;
     const u32 wanted = to_int(game, *argv);
     GT_LOCAL(u32, nil, 0u);

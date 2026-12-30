@@ -196,7 +196,7 @@ void scene_lookup(Game &game, u32 self, u32 argument_value) {
 u32 image_shape_floats(Game &game, u32 out, u32 source, u32 mode, u32 holder_pointer) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, shape_slot, 0x14u);
-    func_089DB3B4(game, address_of(shape_slot), source);  // source is the caller's, never set here
+    mImageShape_holder_from(game, address_of(shape_slot), source);  // source is the caller's, never set here
       // the asm's v0 = 1 before the mode test
     if (mode == 0u) {
         ArrayObject_make(game, frame.at(0x20u), 4u);

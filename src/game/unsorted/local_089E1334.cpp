@@ -19,7 +19,7 @@ void write_float_pair(Game &game, u32 source, u32 count, u32 holder, u32 first_m
     GT_LOCAL(Object_089E0550_2, local_4, 4u);
     GT_LOCAL(Object_089E0550_2, local_C, 0xCu);
     if (static_cast<s32>(count) <= 0) return;
-    func_089E1104(game, address_of(local_0), source);
+    mImageFace_holder_from(game, address_of(local_0), source);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult result = call_virtual(game, object, 0x54u, {object});

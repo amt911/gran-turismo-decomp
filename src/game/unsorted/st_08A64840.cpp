@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A66D24u, Class_08CD2E08_destroy_and_free, Void, (Game &game, Ptr
 
 // Object initialiser: calls 0x08B85EB8(sp+4, 0x08CB0428), virtual slot 0x108 of self's vtable, 0x08A701B8, stores the result
 // at self+0x38 (releasing the old weak reference) and registers four pairs of handlers.
-GT_FUNCTION(0x08A69208u, func_08A69208, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A69208u, hTextWriter_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 buffer = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A6933Cu, adhoc_init_265208_writeLine, Word, (Game &game, u32, u3
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, target, 8u);
     GT_LOCAL(Object_08A68E00_1, value, 4u);
-    func_08A68F54(game, address_of(target), arg1);
+    hTextWriter_holder_from(game, address_of(target), arg1);
     const Ptr<Object_08A68D78> handle = target;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A6933C_object> object = holder->f0;
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A69420u, adhoc_init_265208_writeChar, Word, (Game &game, u32, u3
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, target, 8u);
     GT_LOCAL(u32, value, 4u);
-    func_08A68F54(game, address_of(target), source);
+    hTextWriter_holder_from(game, address_of(target), source);
     const Ptr<Object_08A68D78> handle = target;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A69420_object> object = holder->f0;

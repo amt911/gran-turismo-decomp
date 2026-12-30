@@ -328,7 +328,7 @@ u32 convert_with_handle(Game &game, u32 destination, u32 a1, u32 mode, u32 indir
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(Object_08A0B050, local_20, 0x20u);
     GT_LOCAL(u32, handle_slot, 0x10u);
-    func_08A03E58(game, &handle_slot, a1);  // a1 is passed through untouched
+    mColorObject_holder_from(game, &handle_slot, a1);  // a1 is passed through untouched
     const auto release_buffer = [&](u32 slot, u32 scratch) {
         const u32 buffer = word(game, slot);
         const u32 header = buffer - 0xCu;

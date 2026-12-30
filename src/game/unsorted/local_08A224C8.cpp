@@ -30,12 +30,12 @@ using namespace structured;
 
 namespace {
 
-// Holder apply (58 instructions): func_08A22050(&h) fills the holder h with the engine object o; null-checked with gt_core_null_object_check(message 0x08CAAA84), then h is released. items = a3 holds
+// Holder apply (58 instructions): mSoundContext_holder_from(&h) fills the holder h with the engine object o; null-checked with gt_core_null_object_check(message 0x08CAAA84), then h is released. items = a3 holds
 // `count` (a2) object pointers; when count > 0 the first one (null-checked, message 0x08CAAA48) answers a virtual call (vtable slot 0x54, a float), and
 // apply(o + 0x14, that float) is the result (the function leaves through the epilogue with v0 as apply returns it). Otherwise apply_empty(o + 0x14) gives
 // the float, adhoc_new_float_object(&r, float) fills a second holder r, which is assigned to the caller's holder a0 (gt_core_holder_reset, unless a0 is the frame's own
 // slot) and released. v0 = the last callee's.
-// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null object from func_08A22050 (the bnez falls into the report call, whose delay slot loads a0 = the message; the code goes on with a null object:
+// Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null object from mSoundContext_holder_from (the bnez falls into the report call, whose delay slot loads a0 = the message; the code goes on with a null object:
 // apply targets 0x14), a null first item (the same with message 0x08CAAA48, then the vtable is read through the null pointer), and the whole count <= 0 path
 // (the blez lands on the `jal apply_empty`, a0 = object + 0x14 set in its own delay slot): the float it returns goes to adhoc_new_float_object(&r, f12), r is assigned
 // to a0 with gt_core_holder_reset(a0, r) unless a0 is the frame slot itself (the `beq` lands on the release, a0 = &r from its delay slot), and r is released; v0 is
@@ -44,7 +44,7 @@ u32 holder_apply(Game &game, u32 out, u32 source, u32 count, u32 items, u32 appl
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    (void)func_08A22050(game, &local_4, source);
+    (void)mSoundContext_holder_from(game, &local_4, source);
     const u32 object = local_4;
     if (object == 0u) (void)gt_core_null_object_check(game);
     (void)gt_core_holder_destroy(game, &local_4);

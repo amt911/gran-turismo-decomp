@@ -52,7 +52,7 @@ static u32 quicktune_attribute_019(Game &game, u32 result, u32 source, u32 writi
     GT_FRAME(0x20u);
     if (writing == 0u) {
         GT_LOCAL(u32, handle, 4u);
-        func_088547C4(game, &handle, source);
+        mCarParameter_holder_from(game, &handle, source);
         const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 parameter = func_08854678(game, owner);
@@ -65,7 +65,7 @@ static u32 quicktune_attribute_019(Game &game, u32 result, u32 source, u32 writi
         return gt_core_holder_destroy(game, &handle);
     }
     GT_LOCAL(u32, handle, 0u);
-    func_088547C4(game, &handle, source);
+    mCarParameter_holder_from(game, &handle, source);
     const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 parameter = func_08854678(game, owner);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x088570F8u, MCarParameter_quicktune_maxspeed, Word, (Game &game, u3
 
 // Sets up the object a0: passes it a temporary string through its virtual +0x108, takes a weak reference to the object
 // 0x08A76A94 gives (kept at +0x38) and registers three handlers.
-GT_FUNCTION(0x08858AC4u, func_08858AC4, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08858AC4u, mCarObject_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const u32 method = self->f0->f108;

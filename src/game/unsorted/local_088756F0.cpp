@@ -104,8 +104,8 @@ GT_FUNCTION(0x08A9DB10u, func_08A9DB10, Word, (Game &game, Ptr<Object_08A9CEFC> 
     put(game, self + 0x48u, marker);
     put(game, self + 0x44u, marker);
     LightMutex_create(game, address_of(self->f4C));
-    func_08A98A70(game, self + 0x74u);
-    const u32 result = func_08A98A70(game, self + 0x78u);
+    hArray_new_object(game, self + 0x74u);
+    const u32 result = hArray_new_object(game, self + 0x78u);
     put8(game, self + 0x7Cu, 0u);
     return result;
 }

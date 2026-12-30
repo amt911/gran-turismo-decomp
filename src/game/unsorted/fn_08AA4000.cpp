@@ -883,7 +883,7 @@ GT_FUNCTION(0x08AA6E38u, func_08AA6E38, Void, (Game &game, u32 unsigned_form, u3
             break;
         case 'i':
             temporary = frame.at(is_unsigned ? 0x14u : 0x10u);
-            if (is_unsigned) func_08A5FA8C(game, temporary, low);
+            if (is_unsigned) hUInt_new_object_for_2(game, temporary, low);
             else adhoc_new_integer_object(game, temporary, low);
             have_temporary = true;
             break;

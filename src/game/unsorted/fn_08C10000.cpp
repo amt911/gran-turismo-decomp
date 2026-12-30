@@ -45,11 +45,11 @@ GT_FUNCTION(0x08C100A0u, func_08C100A0, Void, (Game &game, Ptr<Object_08808D54> 
     func_08C0FF98(game, owner, holder_source, address_of(local_0[0]), frame.at(8u));
 }
 
-GT_FUNCTION(0x08C100E8u, func_08C100E8, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C100E8u, mComponent_destroy_from_part, Word, (Game &game, u32 self)) {
     return mComponent_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C100F0u, func_08C100F0, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C100F0u, mComponent_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mComponent_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -274,11 +274,11 @@ GT_FUNCTION(0x08C10C38u, func_08C10C38, DoubleWord, (Game &game, Ptr<Object_08C1
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08C10C80u, func_08C10C80, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C10C80u, mColorInterpolator_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mColorInterpolator_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C10C88u, func_08C10C88, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C10C88u, mColorInterpolator_destroy_from_part, Word, (Game &game, u32 self)) {
     return mColorInterpolator_destroy(game, self + 0xFFFFFFC8u);
 }
 
@@ -666,11 +666,11 @@ GT_FUNCTION(0x08C12638u, Class_08CD00C8_destroy_and_free, Void, (Game &game, Ptr
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08C12AE8u, func_08C12AE8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C12AE8u, mColorFace_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mColorFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C12AF0u, func_08C12AF0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C12AF0u, mColorFace_destroy_from_part, Word, (Game &game, u32 self)) {
     return mColorFace_destroy(game, self + 0xFFFFFFC8u);
 }
 

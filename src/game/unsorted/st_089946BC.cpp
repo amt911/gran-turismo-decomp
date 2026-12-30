@@ -96,7 +96,7 @@ GT_FUNCTION(0x0899501Cu, func_0899501C, Word, (Game &game, Ptr<mScrollRange> sel
 
 // Sets up the object in a0: passes a temporary string (0x08CA4294) to its virtual +0x108, replaces the weak-held object at +0x38
 // with the one from 0x08994488, and registers two callback pairs.
-GT_FUNCTION(0x08995794u, func_08995794, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08995794u, mScrollRange_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 string = frame.at(0x4u);
     const Ptr<Object_0880FA20_table> vtable = self->f0;
@@ -202,7 +202,7 @@ GT_FUNCTION(0x0899C884u, func_0899C884, Word, (Game &game, Ptr<mScriptEvent> sel
 }
 
 // The same constructor as 0x0899C884: a1-a3 go to the base, a2 is weak-held at +0x20, a3 builds +0x24, t0 builds +0x28.
-GT_FUNCTION(0x0899C900u, func_0899C900, Void, (Game &game, Ptr<mScriptEvent> self, u32 a1, u32 target, Ptr<u32> source, u32 last_source)) {
+GT_FUNCTION(0x0899C900u, mScriptEvent_construct_2, Void, (Game &game, Ptr<mScriptEvent> self, u32 a1, u32 target, Ptr<u32> source, u32 last_source)) {
     construct_linked_object_566(game, self, a1, target, source, last_source);
 }
 

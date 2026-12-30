@@ -69,7 +69,7 @@ GT_FUNCTION(0x089C40D0u, mManager_forget_class, Word, (Game &game)) {
     return ((data_08CFCE90) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x089C40DCu, func_089C40DC, Word, (Game &game)) {
+GT_FUNCTION(0x089C40DCu, mManager_holder_class, Word, (Game &game)) {
     return mManager_the_class(game);
 }
 
@@ -99,11 +99,11 @@ GT_FUNCTION(0x089C4130u, mUpdateContextPSP_forget_class, Word, (Game &game)) {
     return ((data_08CFCE78) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x089C413Cu, func_089C413C, Word, (Game &game)) {
+GT_FUNCTION(0x089C413Cu, mUpdateContextPSP_holder_class, Word, (Game &game)) {
     return mUpdateContextPSP_the_class(game);
 }
 
-// func_089C4180 with other constants:
+// mUpdateContextPSP_construct with other constants:
 GT_FUNCTION(0x089C4144u, func_089C4144, Void, (Game &game, Ptr<Object_089771F4> self, u32 owner)) {
     {
         GT_FRAME(0x10u);
@@ -115,7 +115,7 @@ GT_FUNCTION(0x089C4144u, func_089C4144, Void, (Game &game, Ptr<Object_089771F4> 
 }
 
 // 0x089C4180: 0x0897B108(self); self->[0] = 0x08CCD338; 0x08B22A74(self + 0x208); tail-calls 0x08A187BC(self + 0x240).
-GT_FUNCTION(0x089C4180u, func_089C4180, Void, (Game &game, Ptr<Object_089771F4> self, u32 owner)) {
+GT_FUNCTION(0x089C4180u, mUpdateContextPSP_construct, Void, (Game &game, Ptr<Object_089771F4> self, u32 owner)) {
     {
         GT_FRAME(0x10u);
         func_0897B108(game, pointer_cast<mUpdateContext>(self), owner);
@@ -551,11 +551,11 @@ GT_FUNCTION(0x089C5730u, func_089C5730, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_4(game, target, source);
 }
 
-GT_FUNCTION(0x089C5738u, func_089C5738, Word, (Game &game, u32 out, Ptr<Object_089C5738_1> source)) {
+GT_FUNCTION(0x089C5738u, mManager_take_if_class, Word, (Game &game, u32 out, Ptr<Object_089C5738_1> source)) {
     GT_FRAME(0x10u);
     const u32 object = source->f0;
     if (object == 0u) return 0u;
-    const u32 type = func_089C40DC(game);
+    const u32 type = mManager_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) == 0u) {
         return 0u;
     }
@@ -563,13 +563,13 @@ GT_FUNCTION(0x089C5738u, func_089C5738, Word, (Game &game, u32 out, Ptr<Object_0
     return 1u;
 }
 
-GT_FUNCTION(0x089C57A4u, func_089C57A4, Word, (Game &game, Ptr<u32> out, Ptr<Object_089C57A4_1> source)) {
+GT_FUNCTION(0x089C57A4u, mManager_take_or_empty, Word, (Game &game, Ptr<u32> out, Ptr<Object_089C57A4_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
         return 1u;
     }
-    const u32 type = func_089C40DC(game);
+    const u32 type = mManager_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->f0);
         return 1u;
@@ -587,26 +587,26 @@ GT_FUNCTION(0x089C57A4u, func_089C57A4, Word, (Game &game, Ptr<u32> out, Ptr<Obj
     return holds;
 }
 
-GT_FUNCTION(0x089C5850u, func_089C5850, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x089C5850u, mManager_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_089C57A4(game, out, source);
+    mManager_take_or_empty(game, out, source);
 }
 
 // 0x089C5890 (a0, a1 = object): 0x08A76AB4(a0, 0x08CF6ED8); tail 0x089C57A4(a0, a1).
-GT_FUNCTION(0x089C5890u, func_089C5890, Word, (Game &game, Ptr<u32> object, u32 second)) {
+GT_FUNCTION(0x089C5890u, mManager_holder_from_2, Word, (Game &game, Ptr<u32> object, u32 second)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, object, &g_08CF6ED8);
     }
-    return func_089C57A4(game, object, second);
+    return mManager_take_or_empty(game, object, second);
 }
 
-GT_FUNCTION(0x089C59E8u, func_089C59E8, Word, (Game &game, u32 self, u32 argument_value)) {
+GT_FUNCTION(0x089C59E8u, mUpdateContextPSP_holder_from, Word, (Game &game, u32 self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
         func_08977ADC(game, self, &g_08CF6ED8);
     }
-    return func_089C593C(game, self, argument_value);
+    return mUpdateContextPSP_take_or_empty(game, self, argument_value);
 }
 
 // func_089C5A28(this, holder, flag): with flag, the virtual +0x154 of the object *holder (this) (gt_core_null_object_check(message) when null); func_089C4BB0(the
@@ -691,9 +691,9 @@ GT_FUNCTION(0x089C5C70u, func_089C5C70, Word, (Game &game, u32 target, u32 sourc
     return func_08977AEC(game, target, source);
 }
 
-GT_FUNCTION(0x089C5C78u, func_089C5C78, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x089C5C78u, mUpdateContextPSP_holder_from_2, Void, (Game &game, u32 out, u32 source)) {
     func_08977ADC(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_089C593C(game, out, source);
+    mUpdateContextPSP_take_or_empty(game, out, source);
 }
 
 // --- 0x089C5CB8: MManager::finishProject (adhoc native, registrar 0x383108) ---
@@ -701,7 +701,7 @@ GT_FUNCTION(0x089C5CB8u, MManager_finishProject, Word, (Game &game, u32, u32 sou
     GT_FRAME(0x20u);
     {
                                     GT_LOCAL(u32, holder, 0u);
-                                    func_089C5850(game, &holder, source);
+                                    mManager_holder_from(game, &holder, source);
                                     const Ptr<Object_089C4FD4> object = holder;
                                     if (object == 0u) gt_core_null_object_check(game);
                                     func_089C4FDC(game, object + 0u);
@@ -709,12 +709,12 @@ GT_FUNCTION(0x089C5CB8u, MManager_finishProject, Word, (Game &game, u32, u32 sou
                                 }
 }
 
-// func_089C5D04(this, other, x) -> this: func_089B4108(...), then func_08A7BFD0(the object at other's +0x3C, this, &local) with a
+// func_089C5D04(this, other, x) -> this: mProject_new_object(...), then func_08A7BFD0(the object at other's +0x3C, this, &local) with a
 // local made by func_08A69654(&local, x), released by Symbol_release.
 GT_FUNCTION(0x089C5D04u, func_089C5D04, Void, (Game &game, Ptr<u32> self, Ptr<Object_089C5D04_1> other, u32 x)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A69654, local_0, 0u);
-    (void)func_089B4108(game, self);
+    (void)mProject_new_object(game, self);
     const u32 object = other->f3C;
     if (object == 0u) (void)gt_core_null_object_check(game);
     (void)func_08A69654(game, &local_0, x);
@@ -722,7 +722,7 @@ GT_FUNCTION(0x089C5D04u, func_089C5D04, Void, (Game &game, Ptr<u32> self, Ptr<Ob
     (void)Symbol_release(game, &local_0.f0);
 }
 
-// MManager_unloadProject(_, _, n, x): with n > 0: func_089C5850(&a, ...), func_089B3840(&b, x); the flag is 1, or for n == 2 the virtual +0x30 of the object x +0x4
+// MManager_unloadProject(_, _, n, x): with n > 0: mManager_holder_from(&a, ...), mProject_holder_from(&b, x); the flag is 1, or for n == 2 the virtual +0x30 of the object x +0x4
 // (gt_core_null_object_check(message) when null; it also replaces the object); func_089C5A28(object, &b, flag); both locals released.
 GT_FUNCTION(0x089C5D80u, MManager_unloadProject, Void, (Game &game, u32, u32 source, u32 n, Ptr<Object_089C5D80_3> x)) {
     if (static_cast<s32>(n) <= 0) return;
@@ -730,8 +730,8 @@ GT_FUNCTION(0x089C5D80u, MManager_unloadProject, Void, (Game &game, u32, u32 sou
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_089C5A28_1, local_4, 4u);
     u32 flag = 1u;
-    (void)func_089C5850(game, &local_0, source);
-    (void)func_089B3840(game, address_of(local_4), x);
+    (void)mManager_holder_from(game, &local_0, source);
+    (void)mProject_holder_from(game, address_of(local_4), x);
     Ptr<Object_089C4FD4> object = local_0;
     if (n == 2u) {
         const u32 second = x->f4;
@@ -762,7 +762,7 @@ GT_FUNCTION(0x089C649Cu, func_089C649C, Void, (Game &game, Ptr<Object_089C4FD4> 
     Ptr<Object_089C649C_node> node = word(game, frame.at(0x14u));
     if (node != header) {
         do {
-            func_089B4108(game, &ref);
+            mProject_new_object(game, &ref);
             const Ptr<Object_089C649C_value> value = node->f14;
             if (value == 0u) gt_core_null_object_check(game);
             const u32 method = value->f0->f1C;
@@ -828,11 +828,11 @@ GT_FUNCTION(0x089C677Cu, func_089C677C, Word, (Game &game, Ptr<Object_089C677C> 
     return found;
 }
 
-// func_089C6844(x) -> a new 608-byte object (allocate_memory(608, 4)) constructed by func_089C4590(object, x).
+// func_089C6844(x) -> a new 608-byte object (allocate_memory(608, 4)) constructed by mRenderContextPSP_construct(object, x).
 GT_FUNCTION(0x089C6844u, func_089C6844, Word, (Game &game, Ptr<Object_089771F4> x)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08809BB0_1> object = allocate_memory(game, 608u, 4u);
-    (void)func_089C4590(game, object, x);
+    (void)mRenderContextPSP_construct(game, object, x);
     return object;
 }
 
@@ -856,7 +856,7 @@ GT_FUNCTION(0x089C688Cu, func_089C688C, Void, (Game &game, Ptr<Object_089C4FD4> 
     Ptr<Object_089C688C_node> node = word(game, frame.at(0x14u));
     if (node != header) {
         do {
-            func_089B4108(game, &ref);
+            mProject_new_object(game, &ref);
             const Ptr<Object_089C688C_value> value = node->f14;
             if (value == 0u) gt_core_null_object_check(game);
             const u32 method = value->f0->f1C;
@@ -932,7 +932,7 @@ GT_FUNCTION(0x089C7090u, MManager_getUpdateContext, Word, (Game &game, u32 targe
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, outer, 8u);
     GT_LOCAL(u32, inner, 4u);
-    func_089C5850(game, &outer, source);
+    mManager_holder_from(game, &outer, source);
     u32 value = outer;
     if (value == 0u) gt_core_null_object_check(game);
     value = func_089C4FD4(game, value);
@@ -966,7 +966,7 @@ GT_FUNCTION(0x089C7234u, func_089C7234, Void, (Game &game, u32 self, Ptr<Object_
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0880B184_2, local_0, 0u);
     (void)func_089C719C(game, &local_0.f0, context, name);
-    (void)func_08969244(game, self, &local_0);
+    (void)mWidget_holder_from(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0.f0);
 }
 
@@ -1017,7 +1017,7 @@ GT_FUNCTION(0x089C7F40u, func_089C7F40, Void, (Game &game, Ptr<mManager> object,
         Ptr<Object_089C7F40_child> child = node->fC;
         while (child != 0u) {
             func_08A77444(game, &first, pointer_cast<Object_08A77444_1>(child));
-            func_089BB3A8(game, address_of(third), address_of(first));
+            mNode_holder_from(game, address_of(third), address_of(first));
             gt_core_holder_destroy(game, pointer_cast<u32>(&first));
             const Ptr<Object_08808D54> member = object->f40;
             if (member == 0u) gt_core_null_object_check(game);

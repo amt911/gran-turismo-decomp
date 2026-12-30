@@ -266,7 +266,7 @@ GT_FUNCTION(0x08A30468u, MPDINetwork_updateAdHocMatchingSharedObject, Void, (Gam
     if (count < 2) return;
 
     GT_LOCAL(u32, target, 4u);
-    func_08A94DA0(game, &target, arguments + 4u);
+    hByteData_holder_from(game, &target, arguments + 4u);
     const Ptr<Object_08B2F44C> service = func_08B09A04(game, g_08CF6648);
 
     const u32 first = arguments->f0;

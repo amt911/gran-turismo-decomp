@@ -40,23 +40,23 @@ using namespace st_089DBB5C;
 
 // Tail jump to 0x089DB7D0 with the word at 0x08CF5330.
 GT_FUNCTION(0x089DBB5Cu, mImageShape_fill_class, Word, (Game &game)) {
-    return func_089DB7D0(game, g_08CF5330);
+    return mImageShape_register_members(game, g_08CF5330);
 }
 
 // Tail jump to 0x089DFAD4 with arguments 1 and 0xFFFF.
-GT_FUNCTION(0x089E0074u, func_089E0074, Word, (Game &game)) {
+GT_FUNCTION(0x089E0074u, mImageFace_enlist_at_start, Word, (Game &game)) {
     return mImageFace_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail jump to 0x089DFAD4 with arguments 0 and 0xFFFF.
-GT_FUNCTION(0x089E0080u, func_089E0080, Word, (Game &game)) {
+GT_FUNCTION(0x089E0080u, mImageFace_enlist_at_end, Word, (Game &game)) {
     return mImageFace_enlist_class(game, 0u, 0xFFFFu);
 }
 
 // Constructor of the object `self`: runs the base constructor 0x08A08C20, installs the vtables at +0 and +0x38, sets
 // the flag word +0x1B0, the shared pointers +0x1A4..+0x1AC, the block +0x1C0, the string members +0x20C..+0x220 and the
 // default fields; returns 1.
-GT_FUNCTION(0x089E2210u, func_089E2210, Void, (Game &game, Ptr<mImageFace> self)) {
+GT_FUNCTION(0x089E2210u, mImageFace_construct, Void, (Game &game, Ptr<mImageFace> self)) {
     GT_FRAME(0x10u);
     func_08A08C20(game, pointer_cast<Object_089E1F4C>(self));
     self->f0 = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
@@ -96,16 +96,16 @@ GT_FUNCTION(0x089E2210u, func_089E2210, Void, (Game &game, Ptr<mImageFace> self)
 
 // Tail jump to 0x089E2860 with the word at 0x08CF5474.
 GT_FUNCTION(0x089E2DA4u, mImageFace_fill_class, Word, (Game &game)) {
-    return func_089E2860(game, g_08CF5474);
+    return mImageFace_register_members(game, g_08CF5474);
 }
 
 // Tail jump to 0x089E519C with arguments 1 and 0xFFFF.
-GT_FUNCTION(0x089E5554u, func_089E5554, Word, (Game &game)) {
+GT_FUNCTION(0x089E5554u, mIconBox_enlist_at_start, Word, (Game &game)) {
     return mIconBox_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail jump to 0x089E519C with arguments 0 and 0xFFFF.
-GT_FUNCTION(0x089E5560u, func_089E5560, Word, (Game &game)) {
+GT_FUNCTION(0x089E5560u, mIconBox_enlist_at_end, Word, (Game &game)) {
     return mIconBox_enlist_class(game, 0u, 0xFFFFu);
 }
 

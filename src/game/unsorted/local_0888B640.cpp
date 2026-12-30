@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A33BD4u, MTime_getBySecond, Word, (Game &game, u32 target, u32 s
     GT_FRAME(0x30u);
     GT_LOCAL(u32, value, 0u);
     GT_LOCAL(u32, temporary, 4u);
-    func_08A33604(game, &temporary, source);
+    mTime_holder_from(game, &temporary, source);
     const Ptr<Object_08A33BD4_object> object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u64 answer = func_08B1B668(game, address_of(object->f14));

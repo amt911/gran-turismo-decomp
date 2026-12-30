@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A38540u, MRandom_getMTInt, Word, (Game &game, u32 result_slot, u
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
     if (signed_of(argc) < 2) {
-        func_08A38038(game, &local_0, holder);  // the cast of self
+        mRandom_holder_from(game, &local_0, holder);  // the cast of self
         const u32 self = local_0;
         if (self == 0u) gt_core_null_object_check(game);
         // Called by address: the a1 that the draw leaves is passed on.
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A38540u, MRandom_getMTInt, Word, (Game &game, u32 result_slot, u
     }
     const s32 low = signed_of(member_number(game, address_of(local_14), argv));
     const s32 high = signed_of(member_number(game, address_of(local_10), argv + 4u));
-    func_08A38038(game, &local_8, holder);  // the cast of self
+    mRandom_holder_from(game, &local_8, holder);  // the cast of self
     const Ptr<Object_08A38540_self> self = local_8;
     if (self == 0u) gt_core_null_object_check(game);
     const float mixed = func_08B1EFBC(game, address_of(self->f14), static_cast<float>(low), static_cast<float>(high));

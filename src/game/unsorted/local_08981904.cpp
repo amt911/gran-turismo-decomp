@@ -24,14 +24,14 @@ u32 row_update(Game &game, Lookup lookup, u32 offset, u32 holder, u32 key, u32 m
         const u32 row = found;
         if (row == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, made, 8u);
-        func_08A042F4(game, &made, row + offset);
+        mColorObject_new_object_for_2(game, &made, row + offset);
         if (holder != address_of(made)) gt_core_holder_reset(game, holder, made);
         gt_core_holder_destroy(game, &made);
         return gt_core_holder_destroy(game, &found);
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, given_text, 0xCu);
-    func_08A03E58(game, &given_text, source);
+    mColorObject_holder_from(game, &given_text, source);
     GT_LOCAL(u32, found, 0u);
     lookup(game, address_of(found), key);
     const u32 row = found;
@@ -53,34 +53,34 @@ u32 row_update(Game &game, Lookup lookup, u32 offset, u32 holder, u32 key, u32 m
 
 } // namespace
 
-// Row update of the member at +0x140 of the rows that func_0897E844 looks up (see row_update).
+// Row update of the member at +0x140 of the rows that mToolTipFace_holder_from looks up (see row_update).
 GT_FUNCTION(0x08981904u, mToolTipFace_shadow_color, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
-    return row_update(game, func_0897E844, 0x140u, holder, key, mode, source);
+    return row_update(game, mToolTipFace_holder_from, 0x140u, holder, key, mode, source);
 }
 
-// Row update of the member at +0x170 of the rows that func_0897E844 looks up (see row_update).
+// Row update of the member at +0x170 of the rows that mToolTipFace_holder_from looks up (see row_update).
 GT_FUNCTION(0x08981C1Cu, mToolTipFace_outline_color, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
-    return row_update(game, func_0897E844, 0x170u, holder, key, mode, source);
+    return row_update(game, mToolTipFace_holder_from, 0x170u, holder, key, mode, source);
 }
 
-// Row update of the member at +0x140 of the rows that func_089896CC looks up (see row_update).
+// Row update of the member at +0x140 of the rows that mTextFace_holder_from looks up (see row_update).
 GT_FUNCTION(0x0898C724u, mTextFace_shadow_color, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
-    return row_update(game, func_089896CC, 0x140u, holder, key, mode, source);
+    return row_update(game, mTextFace_holder_from, 0x140u, holder, key, mode, source);
 }
 
-// Row update of the member at +0x170 of the rows that func_089896CC looks up (see row_update).
+// Row update of the member at +0x170 of the rows that mTextFace_holder_from looks up (see row_update).
 GT_FUNCTION(0x0898CA3Cu, mTextFace_outline_color, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
-    return row_update(game, func_089896CC, 0x170u, holder, key, mode, source);
+    return row_update(game, mTextFace_holder_from, 0x170u, holder, key, mode, source);
 }
 
-// Row update of the member at +0x180 of the rows that func_0898E170 looks up (see row_update).
+// Row update of the member at +0x180 of the rows that mTextBoxFace_holder_from looks up (see row_update).
 GT_FUNCTION(0x0898F738u, mTextBoxFace_shadow_color, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
-    return row_update(game, func_0898E170, 0x180u, holder, key, mode, source);
+    return row_update(game, mTextBoxFace_holder_from, 0x180u, holder, key, mode, source);
 }
 
-// Row update of the member at +0x1B0 of the rows that func_0898E170 looks up (see row_update).
+// Row update of the member at +0x1B0 of the rows that mTextBoxFace_holder_from looks up (see row_update).
 GT_FUNCTION(0x0898FA50u, mTextBoxFace_outline_color, Word, (Game &game, u32 holder, u32 key, u32 mode, u32 source)) {
-    return row_update(game, func_0898E170, 0x1B0u, holder, key, mode, source);
+    return row_update(game, mTextBoxFace_holder_from, 0x1B0u, holder, key, mode, source);
 }
 
 } // namespace gt::game

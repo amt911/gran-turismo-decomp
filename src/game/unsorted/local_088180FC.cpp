@@ -52,7 +52,7 @@ void release_pair(Game &game, u32 block) {
 
 } // namespace
 
-GT_FUNCTION(0x088180FCu, func_088180FC, Word, (Game &game, u32 self, u32 block)) {
+GT_FUNCTION(0x088180FCu, mCalendar_take_if_class, Word, (Game &game, u32 self, u32 block)) {
     return lookup_then_match(game, self, block, 0x08817A4Cu);
 }
 
@@ -66,15 +66,15 @@ GT_FUNCTION(0x0887E6F0u, func_0887E6F0, Word, (Game &game, Ptr<Object_0887E240> 
     return func_0886A858(game, pointer_cast<Object_08854CAC>(self));
 }
 
-GT_FUNCTION(0x089B608Cu, func_089B608C, Word, (Game &game, u32 self, u32 block)) {
+GT_FUNCTION(0x089B608Cu, mOptionMenu_take_if_class, Word, (Game &game, u32 self, u32 block)) {
     return lookup_then_match(game, self, block, 0x089B57F0u);
 }
 
-GT_FUNCTION(0x089EE0D4u, func_089EE0D4, Word, (Game &game, u32 self, u32 block)) {
+GT_FUNCTION(0x089EE0D4u, mGraphFace_take_if_class, Word, (Game &game, u32 self, u32 block)) {
     return lookup_then_match(game, self, block, 0x089ED9F0u);
 }
 
-GT_FUNCTION(0x08A39078u, func_08A39078, Word, (Game &game, u32 self, u32 block)) {
+GT_FUNCTION(0x08A39078u, mProgress_take_if_class, Word, (Game &game, u32 self, u32 block)) {
     return lookup_then_match(game, self, block, 0x08A38A38u);
 }
 
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A3DB0Cu, func_08A3DB0C, Word, (Game &game, Ptr<mGpb> self)) {
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
-GT_FUNCTION(0x08A83084u, func_08A83084, Word, (Game &game, u32 self, u32 block)) {
+GT_FUNCTION(0x08A83084u, hLong_take_if_class, Word, (Game &game, u32 self, u32 block)) {
     return lookup_then_match(game, self, block, 0x08A82A68u);
 }
 

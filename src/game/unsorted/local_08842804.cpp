@@ -24,7 +24,7 @@ u32 byte_swap_word(u32 value) {
 GT_FUNCTION(0x08842804u, MReplayInfo_getResultOrder, Word, (Game &game, u32 text, u32 source, u32 count, Ptr<Object_08842804_3> holder)) {
     GT_FRAME(0x30u);
     const u32 handle = frame.at(0u) + 4u;
-    func_088418B4(game, handle, source);
+    mReplayInfo_holder_from(game, handle, source);
     const Ptr<Object_0881B068> owner = word(game, handle);
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885CCDC_2> object = func_0884177C(game, owner);

@@ -135,7 +135,7 @@ GT_FUNCTION(0x0880F1F4u, mRaceDisplayFace_setRemainMaxTime, Void, (Game &game, u
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0880F0C0, local_0, 0u);
     if (count <= 0) return;
-    func_0880F0C0(game, &local_0, first);
+    mRaceDisplayFace_holder_from_2(game, &local_0, first);
     const Ptr<Object_0880F1F4_owner> owner = local_0.f0;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 object = slot->f0;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x0880F5C8u, mRaceDisplayFace_destroy, Word, (Game &game, Ptr<mRaceD
 
 // Constructor of the node at `self`: sets its vtables, creates and initialises its 0x2E0-byte state (+0xE8) and points
 // +0xEC at the static holder of that state.
-GT_FUNCTION(0x0880FCD8u, func_0880FCD8, Void, (Game &game, Ptr<mRaceDisplayFace> self)) {
+GT_FUNCTION(0x0880FCD8u, mRaceDisplayFace_construct, Void, (Game &game, Ptr<mRaceDisplayFace> self)) {
     GT_FRAME(0x10u);
     func_0896BDF8(game, pointer_cast<mWidget>(self));
     self->f0 = methods_08CB97A8;
@@ -222,7 +222,7 @@ GT_FUNCTION(0x0881829Cu, MCalendar_putRunLicenseEvent, Void, (Game &game, u32, u
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     if (count < 4) return;
-    func_08817FCC(game, &local_0, key);
+    mCalendar_holder_from(game, &local_0, key);
     const u32 node = local_0;
     if (node == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08818264> record = func_08817A54(game, node);

@@ -70,7 +70,7 @@ static u32 combine_entries_342(Game &game, u32 value, u32 source, u32 argument_c
     if (count != 2u) return 2u;
     GT_LOCAL(u32, holder, 4u);
     GT_LOCAL(u32, created, 0u);
-    func_08978000(game, &holder, source);
+    mUpdateContext_holder_from(game, &holder, source);
     const u32 self = holder;
     if (self == 0u) gt_core_null_object_check(game);
     const u32 first = entry_value_342(game.rt, game.ctx, entries);
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08979060u, mUpdateContext_repeat_speed, Word, (Game &game, u32 out
     GT_LOCAL(u32, holder, 4u);
     if (count == 0u) {
         GT_LOCAL(u32, created, 0u);
-        func_08978000(game, &holder, source);
+        mUpdateContext_holder_from(game, &holder, source);
         const Ptr<Object_08979060_self> self = holder;
         if (self == 0u) gt_core_null_object_check(game);
         adhoc_new_integer_object(game, address_of(created), static_cast<u32>(self->f176));
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08979060u, mUpdateContext_repeat_speed, Word, (Game &game, u32 out
         return gt_core_holder_destroy(game, &holder);
     }
     if (count != 1u) return 1u;
-    func_08978000(game, &holder, source);
+    mUpdateContext_holder_from(game, &holder, source);
     const Ptr<Object_08979060_self_v2> self = holder;
     if (self == 0u) gt_core_null_object_check(game);
     const u32 value = entry_value_342(game.rt, game.ctx, entries);
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08979910u, MUpdateContext_removeTickCallback, Void, (Game &game, u
     GT_FRAME(0x20u);
     if (count <= 0) return;
     GT_LOCAL(u32, holder, 0u);
-    func_08978000(game, &holder, source);
+    mUpdateContext_holder_from(game, &holder, source);
     const u32 self = holder;
     if (self == 0u) gt_core_null_object_check(game);
     const u32 value = entry_value_342(game.rt, game.ctx, entries);
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08979A6Cu, func_08979A6C, Word, (Game &game, Ptr<Object_089771F4> 
 }
 
 // Constructor from a 3x3 float matrix source_matrix: base 0x08A76ACC, vtable 0x08CB8E48, then copies the matrix to +0x14, column by column.
-GT_FUNCTION(0x0897D76Cu, func_0897D76C, Void, (Game &game, Ptr<mTransform> value, u32 source_matrix)) {
+GT_FUNCTION(0x0897D76Cu, mTransform_construct, Void, (Game &game, Ptr<mTransform> value, u32 source_matrix)) {
     const Ptr<mTransform> self = value;
     const u32 source = source_matrix;
     GT_FRAME(0x10u);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x0897D76Cu, func_0897D76C, Void, (Game &game, Ptr<mTransform> value
 
 // Sets up the object a0: passes a formatted string to its virtual +0x108, stores a weak reference to the handle of
 // 0x08A76A94 at +0x38, and registers its handlers by name.
-GT_FUNCTION(0x0897E0ACu, func_0897E0AC, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x0897E0ACu, mTransform_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
     const Ptr<Object_0880FA20_table> table = object->f0;
@@ -223,7 +223,7 @@ GT_FUNCTION(0x0897FDE0u, mToolTipFace_value, Word, (Game &game, u32 out, u32 sou
     GT_LOCAL(u32, holder, 4u);
     GT_LOCAL(u32, text, 8u);
     GT_LOCAL(u32, created, 0xCu);
-    func_0897E844(game, address_of(holder), source);
+    mToolTipFace_holder_from(game, address_of(holder), source);
     const Ptr<mToolTipFace> self = holder;
     if (self == 0u) gt_core_null_object_check(game);
     func_0897F134(game, address_of(text), self);
@@ -241,7 +241,7 @@ GT_FUNCTION(0x08981718u, mToolTipFace_scale_y, Word, (Game &game, u32 out, u32 s
     if (count <= 0) {
         GT_LOCAL(u32, holder, 4u);
         GT_LOCAL(u32, created, 8u);
-        func_0897E844(game, address_of(holder), source);
+        mToolTipFace_holder_from(game, address_of(holder), source);
         const Ptr<Object_08981718_self> self = holder;
         if (self == 0u) gt_core_null_object_check(game);
         adhoc_new_float_object(game, address_of(created), self->f1B0);
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08981718u, mToolTipFace_scale_y, Word, (Game &game, u32 out, u32 s
         return gt_core_holder_destroy(game, &holder);
     }
     GT_LOCAL(u32, holder, 0u);
-    func_0897E844(game, address_of(holder), source);
+    mToolTipFace_holder_from(game, address_of(holder), source);
     const Ptr<Object_08981718_self_v2> self = holder;
     if (self == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08981718_object> object = entries->f0;

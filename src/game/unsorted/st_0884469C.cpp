@@ -39,43 +39,43 @@ using namespace structured;
 using namespace st_0884469C;
 
 // Calls 0x0884464C with the arguments (1, 0xFFFF).
-GT_FUNCTION(0x0884469Cu, func_0884469C, Word, (Game &game)) {
+GT_FUNCTION(0x0884469Cu, mGadgetCondition_enlist_at_start, Word, (Game &game)) {
     return mGadgetCondition_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08844EF0 on the object held in the global at 0x08CE2C70.
 GT_FUNCTION(0x08845090u, mGadgetCondition_fill_class, Word, (Game &game)) {
-    return func_08844EF0(game, g_08CE2C70);
+    return mGadgetCondition_register_members(game, g_08CE2C70);
 }
 
 // Calls 0x088457A0 with the arguments (1, 0xFFFF).
-GT_FUNCTION(0x088457F0u, func_088457F0, Word, (Game &game)) {
+GT_FUNCTION(0x088457F0u, mGameCondition_enlist_at_start, Word, (Game &game)) {
     return mGameCondition_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08845F08 on the object held in the global at 0x08CE2C8C.
 GT_FUNCTION(0x08846070u, mGameCondition_fill_class, Word, (Game &game)) {
-    return func_08845F08(game, g_08CE2C8C);
+    return mGameCondition_register_members(game, g_08CE2C8C);
 }
 
 // Calls 0x08846E6C with the arguments (1, 0xFFFF).
-GT_FUNCTION(0x08846EBCu, func_08846EBC, Word, (Game &game)) {
+GT_FUNCTION(0x08846EBCu, mRaceParameter_enlist_at_start, Word, (Game &game)) {
     return mRaceParameter_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08847C90 on the object held in the global at 0x08CE2CA8.
 GT_FUNCTION(0x0884838Cu, mRaceParameter_fill_class, Word, (Game &game)) {
-    return func_08847C90(game, g_08CE2CA8);
+    return mRaceParameter_register_members(game, g_08CE2CA8);
 }
 
 // Calls 0x0884C6D4 with the arguments (1, 0xFFFF).
-GT_FUNCTION(0x0884C724u, func_0884C724, Word, (Game &game)) {
+GT_FUNCTION(0x0884C724u, mCarThin_enlist_at_start, Word, (Game &game)) {
     return mCarThin_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x0884CDB8 on the object held in the global at 0x08CE2CC4.
 GT_FUNCTION(0x0884CF6Cu, mCarThin_fill_class, Word, (Game &game)) {
-    return func_0884CDB8(game, g_08CE2CC4);
+    return mCarThin_register_members(game, g_08CE2CC4);
 }
 
 // Script access (destination, key, count, values) to the settings record 0x0884C868 finds by key. Without values it reads
@@ -85,7 +85,7 @@ GT_FUNCTION(0x0884CF78u, MCarThin_getCarCode, Word, (Game &game, u32 destination
     GT_FRAME(0x40u);
     if (count <= 0) {
         GT_LOCAL(u32, holder, 4u);
-        func_0884C868(game, &holder, key);
+        mCarThin_holder_from(game, &holder, key);
         const Ptr<Object_0884CF78_record> record = holder;
         if (record == 0u) gt_core_null_object_check(game);
         const u32 low = record->f18;
@@ -105,7 +105,7 @@ GT_FUNCTION(0x0884CF78u, MCarThin_getCarCode, Word, (Game &game, u32 destination
         const u32 string = frame.at(0x18u);
         call_virtual(game, value, 0xCu, {string, value});
         GT_LOCAL(u32, holder, 0x14u);
-        func_0884C868(game, &holder, key);
+        mCarThin_holder_from(game, &holder, key);
         const Ptr<Object_0884CF78_record_v2> record = holder;
         if (record == 0u) gt_core_null_object_check(game);
         const u64 number = func_08930170(game, word(game, string));
@@ -115,7 +115,7 @@ GT_FUNCTION(0x0884CF78u, MCarThin_getCarCode, Word, (Game &game, u32 destination
         release_string_708(game.rt, game.ctx, word(game, string), frame.at(0u));
     } else {
         GT_LOCAL(u32, holder, 0x10u);
-        func_0884C868(game, &holder, key);
+        mCarThin_holder_from(game, &holder, key);
         const Ptr<Object_0884CF78_record_v3> record = holder;
         if (record == 0u) gt_core_null_object_check(game);
         value = values->f0;
@@ -131,7 +131,7 @@ GT_FUNCTION(0x0884CF78u, MCarThin_getCarCode, Word, (Game &game, u32 destination
         return 1u;
     }
     GT_LOCAL(u32, holder, 0xCu);
-    func_0884C868(game, &holder, key);
+    mCarThin_holder_from(game, &holder, key);
     const Ptr<Object_0884CF78_record_v4> record = holder;
     if (record == 0u) gt_core_null_object_check(game);
     value = values->f4;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x0884CF78u, MCarThin_getCarCode, Word, (Game &game, u32 destination
 }
 
 // Calls 0x0884D3EC with the arguments (1, 0xFFFF).
-GT_FUNCTION(0x0884D43Cu, func_0884D43C, Word, (Game &game)) {
+GT_FUNCTION(0x0884D43Cu, mCarDriverParameter_enlist_at_start, Word, (Game &game)) {
     return mCarDriverParameter_enlist_class(game, 1u, 0xFFFFu);
 }
 

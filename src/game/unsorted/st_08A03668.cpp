@@ -19,23 +19,23 @@ namespace gt::game {
 using namespace structured;
 
 // Tail call 0x08A03618 with arguments 1 (a0) and 0xFFFF (a1).
-GT_FUNCTION(0x08A03668u, func_08A03668, Word, (Game &game)) {
+GT_FUNCTION(0x08A03668u, mComponent_enlist_at_start, Word, (Game &game)) {
     return mComponent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail call 0x08A0398C with the global pointer at 0x08CF5D70 as its argument; v0 is preset to the pointer's base 0x08CF0000.
 GT_FUNCTION(0x08A03A6Cu, mComponent_fill_class, Word, (Game &game)) {
-    return func_08A0398C(game, g_08CF5D70);
+    return mComponent_register_members(game, g_08CF5D70);
 }
 
 // Tail call 0x08A03B08 with arguments 1 (a0) and 0xFFFF (a1).
-GT_FUNCTION(0x08A03B58u, func_08A03B58, Word, (Game &game)) {
+GT_FUNCTION(0x08A03B58u, mColorObject_enlist_at_start, Word, (Game &game)) {
     return mColorObject_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Constructor of `self` (a0) taking fields from `other` (a1): calls 0x08A76ACC(self), sets the vtable word at self[0],
 // builds the sub-object at self + 0x20 with 0x0896418C and copies other[0x10] into self[0x30]; returns that word.
-GT_FUNCTION(0x08A03BB8u, func_08A03BB8, Void, (Game &game, Ptr<mColorObject> self, Ptr<Object_08A03BB8_1> other)) {
+GT_FUNCTION(0x08A03BB8u, mColorObject_construct_2, Void, (Game &game, Ptr<mColorObject> self, Ptr<Object_08A03BB8_1> other)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = methods_08CBBE10;
@@ -60,11 +60,11 @@ GT_FUNCTION(0x08A03CFCu, func_08A03CFC, Word, (Game &game, Ptr<mColorObject> sel
 
 // Tail call 0x08A04860 with the global pointer at 0x08CF5D8C; v0 is preset to 0x08CF0000.
 GT_FUNCTION(0x08A04BC4u, mColorObject_fill_class, Word, (Game &game)) {
-    return func_08A04860(game, g_08CF5D8C);
+    return mColorObject_register_members(game, g_08CF5D8C);
 }
 
 // Tail call 0x08A04CB4 with arguments 1 (a0) and 0xFFFF (a1).
-GT_FUNCTION(0x08A04E78u, func_08A04E78, Word, (Game &game)) {
+GT_FUNCTION(0x08A04E78u, mColorInterpolator_enlist_at_start, Word, (Game &game)) {
     return mColorInterpolator_enlist_class(game, 1u, 0xFFFFu);
 }
 
@@ -81,11 +81,11 @@ GT_FUNCTION(0x08A05BF4u, func_08A05BF4, Word, (Game &game, Ptr<Object_089D76A8> 
 
 // Tail call 0x08A06244 with the global pointer at 0x08CF5DC8; v0 is preset to 0x08CF0000.
 GT_FUNCTION(0x08A0640Cu, mColorInterpolator_fill_class, Word, (Game &game)) {
-    return func_08A06244(game, g_08CF5DC8);
+    return mColorInterpolator_register_members(game, g_08CF5DC8);
 }
 
 // Tail call 0x08A06FC0 with arguments 1 (a0) and 0xFFFF (a1).
-GT_FUNCTION(0x08A073D4u, func_08A073D4, Word, (Game &game)) {
+GT_FUNCTION(0x08A073D4u, mColorFace_enlist_at_start, Word, (Game &game)) {
     return mColorFace_enlist_class(game, 1u, 0xFFFFu);
 }
 

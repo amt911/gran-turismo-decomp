@@ -68,8 +68,8 @@ GT_FUNCTION(0x08A24A54u, MEngineSound_getMufflerToneInfo, Word, (Game &game, u32
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_08A98A70(game, &local_4);
-    func_08A23C8C(game, &local_0, key);
+    hArray_new_object(game, &local_4);
+    mEngineSound_holder_from(game, &local_0, key);
     const Ptr<Object_08A24A4C> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A24A4C(game, object, address_of(local_4));
@@ -84,8 +84,8 @@ GT_FUNCTION(0x08A24B0Cu, MEngineSound_getEngineToneInfo, Word, (Game &game, u32 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_08A98A70(game, &local_4);
-    func_08A23C8C(game, &local_0, key);
+    hArray_new_object(game, &local_4);
+    mEngineSound_holder_from(game, &local_0, key);
     const Ptr<Object_08A24B04> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A24B04(game, object, address_of(local_4));
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08A25054u, func_08A25054, Void, (Game &game, Ptr<Object_08A25054> 
 GT_FUNCTION(0x08A2505Cu, MEngineSound_load, Word, (Game &game, u32, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    func_08A23C8C(game, &local_0, source);
+    mEngineSound_holder_from(game, &local_0, source);
     const Ptr<Object_08A25054> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A25054(game, object);
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08A2505Cu, MEngineSound_load, Word, (Game &game, u32, u32 source))
 // Constructor: vtable 0x08CD06F8u at +0; a member of 0x8Cu bytes from 0x08B62344, built by 0x08A24D04u, at +0x14u.
 // Its function-local static at 0x08D77140u (guard byte 0x08D77138u; first use: 0x08B6441C takes the guard, then vtable 0x08CD0DE8u and 0x08B64494 releases it)
 // is stored at +0x14u+4. v0/v1 are 0x08D70000u unless a call left them.
-GT_FUNCTION(0x08A25158u, func_08A25158, Void, (Game &game, Ptr<mEngineSound> self)) {
+GT_FUNCTION(0x08A25158u, mEngineSound_construct, Void, (Game &game, Ptr<mEngineSound> self)) {
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -152,18 +152,18 @@ GT_FUNCTION(0x08A25158u, func_08A25158, Void, (Game &game, Ptr<mEngineSound> sel
     handle->f4 = object;
 }
 
-GT_FUNCTION(0x08A25208u, func_08A25208, Void, (Game &game, Ptr<u32> out)) {
+GT_FUNCTION(0x08A25208u, mEngineSound_new_object, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     const Ptr<mEngineSound> object = allocate_memory(game, 0x1Cu, 0x4u);
-    func_08A25158(game, object);
+    mEngineSound_construct(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
 }
 
-GT_FUNCTION(0x08A25258u, func_08A25258, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x08A25258u, mEngineSound_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_08A25208(game, &made);
+    mEngineSound_new_object(game, &made);
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
@@ -279,7 +279,7 @@ GT_FUNCTION(0x08A26B98u, func_08A26B98, Void, (Game &game, Ptr<u32> self)) {
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     (void)Symbol_from_text(game, &local_0, text_08CAB304);
     const Ptr<hModule> object = allocate_memory(game, 56u, 4u);
-    (void)func_08A7E914(game, object, &local_0.f0);
+    (void)hModule_construct(game, object, &local_0.f0);
     put(game, frame.at(4u), object);
     (void)Holder_copy(game, self, frame.at(4u));
     (void)Symbol_release(game, &local_0.f0);
@@ -476,7 +476,7 @@ GT_FUNCTION(0x08A278B0u, func_08A278B0, Void, (Game &game, Ptr<u32> holder)) {
     GT_LOCAL(Object_08A69B3C, local_0, 0u);
     Symbol_from_text(game, &local_0, text_08CAB578);
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    func_08A7E914(game, object, &local_0.f0);
+    hModule_construct(game, object, &local_0.f0);
     put(game, frame.at(4u), object);
     Holder_copy(game, holder, frame.at(4u));
     Symbol_release(game, &local_0.f0);

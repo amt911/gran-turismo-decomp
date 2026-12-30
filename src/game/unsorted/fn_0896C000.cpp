@@ -57,13 +57,13 @@ GT_FUNCTION(0x0896D98Cu, func_0896D98C, Word, (Game &game, Ptr<Object_08808D54> 
     return func_0896D850(game, self, 0x0u);
 }
 
-// Holders from members (holder_from_member): mWidget_first_actor (+0x90 of func_08969244's object).
+// Holders from members (holder_from_member): mWidget_first_actor (+0x90 of mWidget_holder_from's object).
 GT_FUNCTION(0x0896DBC4u, mWidget_first_actor, Void, (Game &game, u32 out, Ptr<Object_0880B184_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    (void)func_08969244(game, address_of(local_0), source);
+    (void)mWidget_holder_from(game, address_of(local_0), source);
     const Ptr<Object_0896DBC4_object> object = local_0;
     if (object == 0u) (void)gt_core_null_object_check(game);
     local_4 = object->f90;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x0896DBC4u, mWidget_first_actor, Void, (Game &game, u32 out, Ptr<Ob
 //REG HOT116(0x08892C28u, func_08892C28, Word);
 // mWidget_copy_from(self, other): the copy-assignment self = other after mNode_copy_from(self). Nothing more when other is 0. Copies
 // the 16 bytes at +0x70 (unless same), runs func_089B8BA0(self + 0x84), then for every node of other's chain (+0x90, next at +0x54)
-// func_08A77444(frame, node), func_08A0FD80(frame +4, frame) and func_089B8C6C(self + 0x84, frame word +4, self->+0x90),
+// func_08A77444(frame, node), mActor_holder_from_2(frame +4, frame) and func_089B8C6C(self + 0x84, frame word +4, self->+0x90),
 // destroying both frame objects; the ten floats at +0xA4..+0xC8; String_assign(self + 0xCC, other + 0xCC); the bit fields of
 // the word at +0xE0 one at a time (bits 0-14, 16, 17, 18-20, 21-22, 23, 24, 25) and of +0xE4 (bits 0-1 copied, bit 2 set, bits
 // 3-4 cleared); when bit 17 is set and other has a block at +0xD0 it is copied to self's (created by func_08968FE4 when
@@ -111,7 +111,7 @@ GT_FUNCTION(0x0896E9F4u, mWidget_copy_from, Void, (Game &game, Ptr<Object_08808D
     const Ptr<Object_08808D54> extra = list->fC;
     while (node != 0u) {
         func_08A77444(game, pointer_cast<Object_08A77444>(&local_0), pointer_cast<Object_08A77444_1>(node));
-        func_08A0FD80(game, address_of(local_4), &local_0);
+        mActor_holder_from_2(game, address_of(local_4), &local_0);
         gt_core_holder_destroy(game, &local_0.f0);
         func_089B8C6C(game, pointer_cast<Object_089B8804>(list), local_4, extra);
         gt_core_holder_destroy(game, &local_4);

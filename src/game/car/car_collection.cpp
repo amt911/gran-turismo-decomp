@@ -30,7 +30,7 @@ using namespace gt::game::natives;
 
 // self as the collection into the holder, then its engine object; the holder is dropped before returning.
 u32 collection_core(Game &game, u32 self, u32 holder) {
-    func_0881BD98(game, holder, self);
+    mCarCollection_holder_from(game, holder, self);
     const u32 target = word(game, holder);
     if (target == 0u) gt_core_null_object_check(game);
     const u32 core = func_0881B068(game, target);

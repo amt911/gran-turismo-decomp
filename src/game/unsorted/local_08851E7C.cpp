@@ -20,7 +20,7 @@ u32 attribute_accessor_byte(Game &game, u32 text, u32 source, u32 count, u32 hol
     GT_LOCAL(u32, local_0, 0u);
     if (static_cast<s32>(count) > 0) {
         GT_LOCAL(u32, handle, 8u);
-        func_088547C4(game, &handle, source);
+        mCarParameter_holder_from(game, &handle, source);
         const u32 owner = handle;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 container = func_08854678(game, owner);
@@ -33,7 +33,7 @@ u32 attribute_accessor_byte(Game &game, u32 text, u32 source, u32 count, u32 hol
         return value;
     }
     GT_LOCAL(u32, handle, 4u);
-    func_088547C4(game, &handle, source);
+    mCarParameter_holder_from(game, &handle, source);
     const u32 owner = handle;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 container = func_08854678(game, owner);

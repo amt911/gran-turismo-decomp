@@ -193,7 +193,7 @@ GT_FUNCTION(0x08817A40u, mCalendar_forget_class, Word, (Game &game)) {
     return ((data_08CEAA94) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08817A4Cu, func_08817A4C, Word, (Game &game)) {
+GT_FUNCTION(0x08817A4Cu, mCalendar_holder_class, Word, (Game &game)) {
     return mCalendar_the_class(game);
 }
 
@@ -253,13 +253,13 @@ GT_FUNCTION(0x08817E44u, func_08817E44, Word, (Game &game, Ptr<mCalendar> self, 
     return self;
 }
 
-GT_FUNCTION(0x08817F20u, func_08817F20, Word, (Game &game, Ptr<u32> out, Ptr<Object_08817F20_1> source)) {
+GT_FUNCTION(0x08817F20u, mCalendar_take_or_empty, Word, (Game &game, Ptr<u32> out, Ptr<Object_08817F20_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), 0u);
         return 1u;
     }
-    const u32 type = func_08817A4C(game);
+    const u32 type = mCalendar_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), source->f0);
         return 1u;
@@ -277,9 +277,9 @@ GT_FUNCTION(0x08817F20u, func_08817F20, Word, (Game &game, Ptr<u32> out, Ptr<Obj
     return holds;
 }
 
-GT_FUNCTION(0x08817FCCu, func_08817FCC, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08817FCCu, mCalendar_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_08817F20(game, out, source);
+    mCalendar_take_or_empty(game, out, source);
 }
 
 } // namespace gt::game

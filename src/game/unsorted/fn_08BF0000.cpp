@@ -57,7 +57,7 @@ GT_FUNCTION(0x08BF0298u, func_08BF0298, Void, (Game &game, Ptr<u32> self)) {
     free_memory(game, self);
 }
 
-GT_FUNCTION(0x08BF0628u, func_08BF0628, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0628u, mTextFace_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mTextFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08BF06B0u, func_08BF06B0, Word, (Game &game, u32 self)) {
     return func_0898AA8C(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0874u, func_08BF0874, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0874u, mTextFace_destroy_from_part, Word, (Game &game, u32 self)) {
     return mTextFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
@@ -108,27 +108,27 @@ GT_FUNCTION(0x08BF0928u, func_08BF0928, Word, (Game &game, u32 self)) {
     return func_0898FF88(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0930u, func_08BF0930, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0930u, mTextBoxFace_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mTextBoxFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0938u, func_08BF0938, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0938u, mTextBoxFace_destroy_from_part, Word, (Game &game, u32 self)) {
     return mTextBoxFace_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0940u, func_08BF0940, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0940u, mSequenceActor_destroy_from_part, Word, (Game &game, u32 self)) {
     return mSequenceActor_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0948u, func_08BF0948, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0948u, mSequenceActor_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mSequenceActor_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0950u, func_08BF0950, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0950u, mScrolledWindow_destroy_from_part, Word, (Game &game, u32 self)) {
     return mScrolledWindow_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0958u, func_08BF0958, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0958u, mScrolledWindow_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mScrolledWindow_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -155,11 +155,11 @@ GT_FUNCTION(0x08BF0984u, func_08BF0984, Word, (Game &game, Ptr<Object_08BF0960> 
     return func_08BF0960(game, self);
 }
 
-GT_FUNCTION(0x08BF09A0u, func_08BF09A0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF09A0u, mScrollbar_destroy_from_part, Word, (Game &game, u32 self)) {
     return mScrollbar_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF09A8u, func_08BF09A8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF09A8u, mScrollbar_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mScrollbar_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -183,11 +183,11 @@ GT_FUNCTION(0x08BF0A30u, func_08BF0A30, Word, (Game &game, u32 self)) {
     return func_089941F0(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0A38u, func_08BF0A38, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0A38u, mScrollable_destroy_from_part, Word, (Game &game, u32 self)) {
     return mScrollable_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0A40u, func_08BF0A40, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0A40u, mScrollable_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mScrollable_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -214,11 +214,11 @@ GT_FUNCTION(0x08BF0A6Cu, func_08BF0A6C, Word, (Game &game, Ptr<Object_08BF0A48> 
     return func_08BF0A48(game, self);
 }
 
-GT_FUNCTION(0x08BF0A88u, func_08BF0A88, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0A88u, mScrollRange_destroy_from_part, Word, (Game &game, u32 self)) {
     return mScrollRange_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF0A90u, func_08BF0A90, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF0A90u, mScrollRange_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mScrollRange_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -556,11 +556,11 @@ GT_FUNCTION(0x08BF1A54u, func_08BF1A54, Word, (Game &game, u32 self)) {
     return func_089978C8(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF1A5Cu, func_08BF1A5C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF1A5Cu, mScrollClip_destroy_from_part, Word, (Game &game, u32 self)) {
     return mScrollClip_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF1A64u, func_08BF1A64, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF1A64u, mScrollClip_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mScrollClip_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -734,11 +734,11 @@ GT_FUNCTION(0x08BF3358u, func_08BF3358, Word, (Game &game, Ptr<Object_08BF3334> 
     return func_08BF3334(game, self);
 }
 
-GT_FUNCTION(0x08BF3374u, func_08BF3374, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF3374u, mScrollBox_destroy_from_part, Word, (Game &game, u32 self)) {
     return mScrollBox_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF337Cu, func_08BF337C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF337Cu, mScrollBox_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mScrollBox_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -828,11 +828,11 @@ GT_FUNCTION(0x08BF3558u, func_08BF3558, DoubleWord, (Game &game, Ptr<Object_08BF
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08BF35A0u, func_08BF35A0, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF35A0u, mScrollArea_destroy_from_part, Word, (Game &game, u32 self)) {
     return mScrollArea_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BF35A8u, func_08BF35A8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BF35A8u, mScrollArea_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mScrollArea_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 

@@ -100,7 +100,7 @@ static u32 build_object_016(Game &game, u32 slot, u32 value, u32 a3, u32 a4, u32
     const u32 fourth = a5;
     GT_FRAME(0x30u);
     const u32 block = allocate_memory(game, 0x28u, 4u);
-    func_0884C664(game, block, 4u, first, second, third, fourth);
+    mCarThin_construct_3(game, block, 4u, first, second, third, fourth);
     put(game, frame.at(0u), block);
     return Holder_copy(game, slot, frame.at(0u));
 }
@@ -120,7 +120,7 @@ GT_FUNCTION(0x0884CD28u, func_0884CD28, Void, (Game &game, u32 slot, u32, u32 fi
 GT_FUNCTION(0x0884EFACu, MCarDriverParameter_region, Void, (Game &game, u32 output, u32 script_context, s32 mode, Ptr<Object_0884EFAC_3> source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, holder, 0xCu);
-    func_0884D660(game, &holder, script_context);
+    mCarDriverParameter_holder_from(game, &holder, script_context);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_0884D3D8(game, object);

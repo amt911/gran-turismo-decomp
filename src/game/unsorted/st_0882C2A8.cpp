@@ -20,7 +20,7 @@ using namespace structured;
 
 // Set-up of the object in argument 0: it asks its virtual at table +0x108 to fill a temporary string, replaces the weak
 // reference at +0x38 with a new object and registers its handlers by name (some names with a pair of handlers).
-GT_FUNCTION(0x0882C2A8u, func_0882C2A8, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x0882C2A8u, mOrganizer_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     struct Registration {
         u32 name;
         u32 handler;

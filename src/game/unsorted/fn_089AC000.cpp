@@ -380,7 +380,7 @@ GT_FUNCTION(0x089AD88Cu, MRenderContext_openOSKeyboard, Word, (Game &game, u32 d
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text_holder, 0u);
     GT_LOCAL(u32, object_slot, 4u);
-    func_089AB370(game, &object_slot, source);
+    mRenderContext_holder_from(game, &object_slot, source);
     const u32 object = object_slot;
     if (object == 0u) gt_core_null_object_check(game);
     float values[4];
@@ -405,7 +405,7 @@ GT_FUNCTION(0x089AD9FCu, MRenderContext_getCursorProject, Void, (Game &game, u32
     if (flag != 0u) return;
     GT_LOCAL(u32, record, 8u);
     GT_LOCAL(u32, staged, 4u);
-    func_089AB370(game, &record, source);
+    mRenderContext_holder_from(game, &record, source);
     const Ptr<Object_089AD9FC_object> object = record;
     if (object == 0u) gt_core_null_object_check(game);
     local_0 = object->fB8;
@@ -422,7 +422,7 @@ GT_FUNCTION(0x089ADA98u, MRenderContext_getPrelightWidget, Word, (Game &game, u3
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, handle_slot, 8u);
     GT_LOCAL(u32, result_slot, 4u);
-    func_089AB370(game, &handle_slot, source);
+    mRenderContext_holder_from(game, &handle_slot, source);
     const Ptr<Object_08809BB0_1> handle = handle_slot;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 inner = func_089AA5A0(game, handle);
@@ -435,7 +435,7 @@ GT_FUNCTION(0x089ADA98u, MRenderContext_getPrelightWidget, Word, (Game &game, u3
 }
 
 // mRenderContext_root_transition(holder *out, _, n, holder): n == 0 reads the setting (func_089AA658) of the context
-// func_089AB370 gives into out; n > 0 stores the held value into it (func_089ABDCC), or resets it
+// mRenderContext_holder_from gives into out; n > 0 stores the held value into it (func_089ABDCC), or resets it
 // (func_089ABF68) when nothing is held.
 GT_FUNCTION(0x089ADC30u, mRenderContext_root_transition, Void, (Game &game, u32 out, u32 source, u32 n, Ptr<u32> holder)) {
     GT_FRAME(0x20u);
@@ -443,7 +443,7 @@ GT_FUNCTION(0x089ADC30u, mRenderContext_root_transition, Void, (Game &game, u32 
     GT_LOCAL(Object_089ABDCC_1, local_8, 8u);
     GT_LOCAL(u32, context, 4u);
     if (n == 0u) {
-        (void)func_089AB370(game, &context, source);
+        (void)mRenderContext_holder_from(game, &context, source);
         const Ptr<Object_08809BB0_1> settings = context;
         if (settings == 0u) (void)gt_core_null_object_check(game);
         (void)func_089AA658(game, address_of(local_0), settings);
@@ -453,13 +453,13 @@ GT_FUNCTION(0x089ADC30u, mRenderContext_root_transition, Void, (Game &game, u32 
         return;
     }
     if (static_cast<s32>(n) <= 0) return;
-    (void)func_089AB370(game, &context, source);
+    (void)mRenderContext_holder_from(game, &context, source);
     if (*holder == 0u) {
         const Ptr<Object_08809BB0_1> settings = context;
         if (settings == 0u) (void)gt_core_null_object_check(game);
         (void)func_089ABF68(game, settings);
     } else {
-        (void)func_089A6B34(game, &local_8.f0, holder);
+        (void)mRootTransition_holder_from(game, &local_8.f0, holder);
         const Ptr<Object_08809BB0_1> settings = context;
         if (settings == 0u) (void)gt_core_null_object_check(game);
         (void)func_089ABDCC(game, settings, &local_8);

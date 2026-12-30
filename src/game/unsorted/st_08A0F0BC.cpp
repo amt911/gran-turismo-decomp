@@ -89,12 +89,12 @@ GT_FUNCTION(0x08A0F858u, func_08A0F858, Word, (Game &game, Ptr<Object_08A0F858> 
 }
 
 // (out, source): resets the holder `out` to the empty holder 0x08CF6ED8, then tail-calls the cast 0x08A120A4(out, source).
-GT_FUNCTION(0x08A12150u, func_08A12150, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A12150u, mStream_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, out, &g_08CF6ED8);
     }
-    func_08A120A4(game, out, source);
+    mStream_take_or_empty(game, out, source);
 }
 
 // (self): locks the mutex at self + 0x10, reads the word at +0x1C0 (in the second call's delay slot, so before it),

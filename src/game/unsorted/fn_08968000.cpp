@@ -457,13 +457,13 @@ GT_FUNCTION(0x08969190u, Holder_copy_7, Word, (Game &game, u32 target, u32 sourc
     return func_089BAC44(game, target, source);
 }
 
-GT_FUNCTION(0x08969198u, func_08969198, Word, (Game &game, u32 out, Ptr<Object_08969198_1> source)) {
+GT_FUNCTION(0x08969198u, mWidget_take_or_empty, Word, (Game &game, u32 out, Ptr<Object_08969198_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, out, 0u);
         return 1u;
     }
-    const u32 type = func_08965B94(game);
+    const u32 type = mWidget_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, out, source->f0);
         return 1u;
@@ -481,18 +481,18 @@ GT_FUNCTION(0x08969198u, func_08969198, Word, (Game &game, u32 out, Ptr<Object_0
     return holds;
 }
 
-GT_FUNCTION(0x08969244u, func_08969244, Void, (Game &game, u32 out, Ptr<Object_0880B184_2> source)) {
+GT_FUNCTION(0x08969244u, mWidget_holder_from, Void, (Game &game, u32 out, Ptr<Object_0880B184_2> source)) {
     func_089BAC44(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_08969198(game, out, pointer_cast<Object_08969198_1>(source));
+    mWidget_take_or_empty(game, out, pointer_cast<Object_08969198_1>(source));
 }
 
 // 0x08969284: the same shape, its own selection helper.
-GT_FUNCTION(0x08969284u, func_08969284, Word, (Game &game, u32 self, u32 handle)) {
+GT_FUNCTION(0x08969284u, mWidget_holder_from_2, Word, (Game &game, u32 self, u32 handle)) {
     {
         GT_FRAME(0x10u);
         func_089BAC44(game, self, &g_08CF6ED8);
     }
-    return func_08969198(game, self, handle);
+    return mWidget_take_or_empty(game, self, handle);
 }
 
 // func_08969330(this) -> bit 1 of the flags at +0xE0, read under the lock at 0x08CF3F18.

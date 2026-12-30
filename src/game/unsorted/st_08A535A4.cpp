@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A535A4u, func_08A535A4, Void, (Game &game, Ptr<Object_0881B068> 
     func_08A52A98(game, &value.f0, third);
     if (signed_of(count) >= 0) {
         const Ptr<stArray> block = allocate_memory(game, 0x44u, 4u);
-        func_08A5B70C(game, block, &value.f0, count);
+        stArray_construct(game, block, &value.f0, count);
         local_8 = block;
         Holder_copy_6(game, address_of(local_C), address_of(local_8));
         if (address_of(value) != address_of(local_C))
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08A582D0u, func_08A582D0, Word, (Game &game, Ptr<Object_08A54104_1
 
 // Constructor variant (self, owner), identical to 08A582D0: vtable 0x08CB7730, member +0x14, and the owner's virtual +0x120
 // answer wrapped in a 0x18-byte block held at self+0x18 with self+0x1C cleared.
-GT_FUNCTION(0x08A58394u, func_08A58394, Void, (Game &game, Ptr<Object_08A54104_1> self, u32 owner)) {
+GT_FUNCTION(0x08A58394u, stRecord_construct_2, Void, (Game &game, Ptr<Object_08A54104_1> self, u32 owner)) {
     construct_owner_holder_r236(game, self, owner);
 }
 

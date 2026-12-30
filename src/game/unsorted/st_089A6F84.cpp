@@ -34,12 +34,12 @@ GT_FUNCTION(0x089A890Cu, MRenderContext_sync, Word, (Game &game, u32 out, u32, u
 }
 
 // Tail-calls 0x089A91D4 with (1, 0xFFFF).
-GT_FUNCTION(0x089A92F4u, func_089A92F4, Word, (Game &game)) {
+GT_FUNCTION(0x089A92F4u, mRenderContext_enlist_at_start, Word, (Game &game)) {
     return mRenderContext_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Tail-calls 0x089A91D4 with (0, 0xFFFF).
-GT_FUNCTION(0x089A9300u, func_089A9300, Word, (Game &game)) {
+GT_FUNCTION(0x089A9300u, mRenderContext_enlist_at_end, Word, (Game &game)) {
     return mRenderContext_enlist_class(game, 0u, 0xFFFFu);
 }
 
@@ -116,14 +116,14 @@ GT_FUNCTION(0x089AFF8Cu, func_089AFF8C, Word, (Game &game, u32, u32 source, u32 
     GT_LOCAL(u32, first, 0u);
     GT_LOCAL(u32, second, 4u);
     if (mode != 1u) return 1u;
-    func_089AB370(game, &first, source);
+    mRenderContext_holder_from(game, &first, source);
     const bool empty = holder->f0 == 0u;
     if (empty) {
         const Ptr<Object_08809BB0_1> object = first;
         if (object == 0u) gt_core_null_object_check(game);
         func_089AFF3C(game, object, 0u);
     } else {
-        func_08969244(game, address_of(second), holder);
+        mWidget_holder_from(game, address_of(second), holder);
         const Ptr<Object_08809BB0_1> object = first;
         if (object == 0u) gt_core_null_object_check(game);
         func_089AFF3C(game, object, second);

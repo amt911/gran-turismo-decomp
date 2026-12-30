@@ -106,7 +106,7 @@ GT_FUNCTION(0x08A777CCu, func_08A777CC, Word, (Game &game, u32 out, u32 key)) {
     GT_LOCAL(u32, found, 4u);
     GT_LOCAL(u32, key_holder, 8u);
     GT_LOCAL(Object_08AA961C, lookup, 0xCu);
-    func_08A941CC(game, address_of(found));
+    hByteStream_new_object_2(game, address_of(found));
     func_08AA9960(game, &lookup, address_of(found));
     key_slot = key;
     Holder_copy_2(game, address_of(key_holder), address_of(key_slot));
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08A7B770u, func_08A7B770, Word, (Game &game, Ptr<Object_08A7B42C> 
 GT_FUNCTION(0x08A7C6D4u, Module_defineStatic, Word, (Game &game, u32, u32 target_reference, u32 mode, Ptr<Object_08A7C6D4_3> source)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, target_holder, 0x10u);
-    func_08A7C3A4(game, &target_holder, target_reference);
+    hModule_holder_from(game, &target_holder, target_reference);
     if (mode == 1u) {
         const Ptr<Object_08808D54> target = target_holder;
         check_object_098(game.rt, game.ctx, target, text_08CB1360);
@@ -269,12 +269,12 @@ GT_FUNCTION(0x08A7C6D4u, Module_defineStatic, Word, (Game &game, u32, u32 target
 GT_FUNCTION(0x08A7CD30u, Module_defineClass, Word, (Game &game, u32, u32 target_reference, u32 mode, Ptr<Object_08A7CD30_3> source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, target_holder, 0xCu);
-    func_08A7C3A4(game, &target_holder, target_reference);
+    hModule_holder_from(game, &target_holder, target_reference);
     if (mode == 1u) {
         const Ptr<Object_08808D54> target = target_holder;
         GT_LOCAL(Object_08A7CCB8_1, value, 8u);
         check_object_098(game.rt, game.ctx, target, text_08CB1360);
-        func_08A92548(game, address_of(value), source);
+        hClass_holder_from_2(game, address_of(value), source);
         func_08A7CCB8(game, target, &value);
         gt_core_holder_destroy(game, pointer_cast<u32>(&value));
     } else {
@@ -287,7 +287,7 @@ GT_FUNCTION(0x08A7CD30u, Module_defineClass, Word, (Game &game, u32, u32 target_
             GT_LOCAL(u32, name, 4u);
             GT_LOCAL(u32, value, 0u);
             call_virtual(game, object, 0x5Cu, {address_of(name), object});
-            func_08A92548(game, address_of(value), source + 4u);
+            hClass_holder_from_2(game, address_of(value), source + 4u);
             func_08A7CB20(game, target, address_of(name), address_of(value));
             gt_core_holder_destroy(game, &value);
             Symbol_release(game, &name);

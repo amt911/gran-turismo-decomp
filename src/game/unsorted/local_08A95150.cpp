@@ -22,7 +22,7 @@ using namespace structured;
 GT_FUNCTION(0x08A95150u, func_08A95150, Word, (Game &game, Ptr<u32> out, u32 arg)) {
     GT_FRAME(0x20u);
     const Ptr<hByteData> block = allocate_memory(game, 0x24u, 4u);
-    func_08A94564(game, block, 0u, arg, 0x10u);
+    hByteData_construct(game, block, 0u, arg, 0x10u);
     put(game, frame.at(0u), block);
     return Holder_copy(game, out, frame.at(0u));
 }

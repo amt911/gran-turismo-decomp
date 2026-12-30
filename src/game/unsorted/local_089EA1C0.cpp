@@ -29,7 +29,7 @@ inline float as_float(s32 value) { return static_cast<float>(value); }
 void hold_cell(Game &game, u32 holder_slot, u32 temp_slot, u32 scratch_slot, u32 cell) {
     u32 holder = word(game, holder_slot);
     if (holder == 0u) {
-        (void)func_08A98A70(game, temp_slot);
+        (void)hArray_new_object(game, temp_slot);
         (void)gt_core_holder_reset(game, holder_slot, word(game, temp_slot));
         (void)gt_core_holder_destroy(game, temp_slot);
         holder = word(game, holder_slot);

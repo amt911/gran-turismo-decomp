@@ -213,12 +213,12 @@ GT_FUNCTION(0x089E0E68u, func_089E0E68, Void, (Game &game, Ptr<Object_089BE884> 
     func_089E0DE4(game, self, other, self->f218);
 }
 
-GT_FUNCTION(0x089E0FECu, func_089E0FEC, Word, (Game &game, u32 self, Ptr<Object_089E0FEC_1> slot)) {
+GT_FUNCTION(0x089E0FECu, mImageFace_take_if_class, Word, (Game &game, u32 self, Ptr<Object_089E0FEC_1> slot)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     const u32 obj = slot->f0;
     if (obj != 0u) {
-        const u32 r = func_089DF9F0(game);
+        const u32 r = mImageFace_holder_class(game);
         if ((result = gt_game_isInstanceOf(game, obj, r)) != 0u) {
             gt_core_holder_reset(game, self, slot->f0);
             return 1u;
@@ -227,13 +227,13 @@ GT_FUNCTION(0x089E0FECu, func_089E0FEC, Word, (Game &game, u32 self, Ptr<Object_
     return result;
 }
 
-GT_FUNCTION(0x089E1058u, func_089E1058, Word, (Game &game, u32 out, Ptr<Object_089E1058_1> source)) {
+GT_FUNCTION(0x089E1058u, mImageFace_take_or_empty, Word, (Game &game, u32 out, Ptr<Object_089E1058_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, out, 0u);
         return 1u;
     }
-    const u32 type = func_089DF9F0(game);
+    const u32 type = mImageFace_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, out, source->f0);
         return 1u;
@@ -251,17 +251,17 @@ GT_FUNCTION(0x089E1058u, func_089E1058, Word, (Game &game, u32 out, Ptr<Object_0
     return holds;
 }
 
-GT_FUNCTION(0x089E1104u, func_089E1104, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x089E1104u, mImageFace_holder_from, Void, (Game &game, u32 out, u32 source)) {
     func_08A0815C(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_089E1058(game, out, source);
+    mImageFace_take_or_empty(game, out, source);
 }
 
-GT_FUNCTION(0x089E1144u, func_089E1144, Word, (Game &game, u32 self, u32 name)) {
+GT_FUNCTION(0x089E1144u, mImageFace_holder_from_2, Word, (Game &game, u32 self, u32 name)) {
     {
         GT_FRAME(0x10u);
         func_08A0815C(game, self, &g_08CF6ED8);
     }
-    return func_089E1058(game, self, name);
+    return mImageFace_take_or_empty(game, self, name);
 }
 
 GT_FUNCTION(0x089E1184u, func_089E1184, Word, (Game &game, u32 target, u32 source)) {
@@ -287,7 +287,7 @@ GT_FUNCTION(0x089E11A4u, func_089E11A4, Void, (Game &game, u32, u32 source, u32 
     GT_LOCAL(Object_089E0550_2, local_4, 4u);
     GT_LOCAL(Object_089E0550_2, local_C, 0xCu);
     if (static_cast<s32>(count) <= 0) return;
-    func_089E1104(game, address_of(local_0), source);
+    mImageFace_holder_from(game, address_of(local_0), source);
     const Ptr<Object_089E11A4_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089E11A4_table> table = object->f0;
@@ -305,7 +305,7 @@ GT_FUNCTION(0x089E11A4u, func_089E11A4, Void, (Game &game, u32, u32 source, u32 
     gt_core_holder_destroy(game, &local_0);
 }
 
-// mImageFace_cache(out, _, mode, holder): bit 1 of +0x1B0 of the object func_089E1104 gives — read as a bool value
+// mImageFace_cache(out, _, mode, holder): bit 1 of +0x1B0 of the object mImageFace_holder_from gives — read as a bool value
 // (mode 0) or set from the held object's virtual +0x30 (mode 1).
 GT_FUNCTION(0x089E17B8u, mImageFace_cache, Void, (Game &game, u32 out, u32 a1, u32 mode, Ptr<Object_089E17B8_3> holder)) {
     GT_FRAME(0x20u);
@@ -313,7 +313,7 @@ GT_FUNCTION(0x089E17B8u, mImageFace_cache, Void, (Game &game, u32 out, u32 a1, u
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     if (mode == 0u) {
-        (void)func_089E1104(game, address_of(local_4), a1);
+        (void)mImageFace_holder_from(game, address_of(local_4), a1);
         const Ptr<Object_089E17B8_object> object = local_4;
         if (object == 0u) (void)gt_core_null_object_check(game);
         (void)adhoc_new_bool_object(game, address_of(local_8), (object->f1B0 >> 1) & 1u);
@@ -321,7 +321,7 @@ GT_FUNCTION(0x089E17B8u, mImageFace_cache, Void, (Game &game, u32 out, u32 a1, u
         (void)gt_core_holder_destroy(game, &local_8);
         gt_core_holder_destroy(game, &local_4);
     } else if (mode == 1u) {
-        (void)func_089E1104(game, address_of(local_0), a1);
+        (void)mImageFace_holder_from(game, address_of(local_0), a1);
         const Ptr<Object_089E17B8_object_v2> object = local_0;
         if (object == 0u) (void)gt_core_null_object_check(game);
         const Ptr<Object_089E17B8_source> source = holder->f0;
@@ -453,34 +453,34 @@ GT_FUNCTION(0x089E20D0u, func_089E20D0, Void, (Game &game, Ptr<mImageFace> self)
     self->f200 = 0.0f;
 }
 
-GT_FUNCTION(0x089E2350u, func_089E2350, Void, (Game &game, u32 out)) {
+GT_FUNCTION(0x089E2350u, mImageFace_new_object, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     const Ptr<mImageFace> object = allocate_memory(game, 0x230u, 0x4u);
-    func_089E2210(game, object);
+    mImageFace_construct(game, object);
     put(game, frame.at(0u), object);
     func_08A0815C(game, out, frame.at(0u));
 }
 
-GT_FUNCTION(0x089E23A0u, func_089E23A0, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x089E23A0u, mImageFace_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_089E2350(game, address_of(made));
+    mImageFace_new_object(game, address_of(made));
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
 
-// 0x089E23E0 (size 0x230): func_089E2210, then func_08A0815C(this, &block).
-GT_FUNCTION(0x089E23E0u, func_089E23E0, Word, (Game &game, u32 container)) {
+// 0x089E23E0 (size 0x230): mImageFace_construct, then func_08A0815C(this, &block).
+GT_FUNCTION(0x089E23E0u, mImageFace_new_object_2, Word, (Game &game, u32 container)) {
     GT_FRAME(0x20u);
     const Ptr<mImageFace> object = allocate_memory(game, 0x230u, 4u);
-    func_089E2210(game, object);
+    mImageFace_construct(game, object);
     put(game, frame.at(0u), object);
     return func_08A0815C(game, container, frame.at(0u));
 }
 
 // Script-binding setup of the class object `self`: lets its virtual +0x108 use the class name, takes the shared object of
 // 0x08A06E14 into self+0x38 and registers the methods and properties (name, handlers).
-GT_FUNCTION(0x089E2860u, func_089E2860, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x089E2860u, mImageFace_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0xC0u);
     GT_LOCAL(Object_08C08714_2, local_A8, 0xA8u);
 

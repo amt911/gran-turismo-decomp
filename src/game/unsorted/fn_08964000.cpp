@@ -120,7 +120,7 @@ GT_FUNCTION(0x08965448u, mWidgetEvent_forget_class, Word, (Game &game)) {
     return ((data_08CFBA4C) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08965454u, func_08965454, Word, (Game &game)) {
+GT_FUNCTION(0x08965454u, mWidgetEvent_holder_class, Word, (Game &game)) {
     return mWidgetEvent_the_class(game);
 }
 
@@ -155,11 +155,11 @@ GT_FUNCTION(0x08965558u, mWidgetEvent_enlist_class, Word, (Game &game, u32 phase
     return 0xFFFFu;
 }
 
-GT_FUNCTION(0x089656A4u, func_089656A4, Word, (Game &game, u32 out, Ptr<Object_089656A4_1> source)) {
+GT_FUNCTION(0x089656A4u, mWidgetEvent_take_if_class, Word, (Game &game, u32 out, Ptr<Object_089656A4_1> source)) {
     GT_FRAME(0x10u);
     const u32 object = source->f0;
     if (object == 0u) return 0u;
-    const u32 type = func_08965454(game);
+    const u32 type = mWidgetEvent_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) == 0u) {
         return 0u;
     }
@@ -167,13 +167,13 @@ GT_FUNCTION(0x089656A4u, func_089656A4, Word, (Game &game, u32 out, Ptr<Object_0
     return 1u;
 }
 
-GT_FUNCTION(0x08965710u, func_08965710, Word, (Game &game, u32 out, Ptr<Object_08965710_1> source)) {
+GT_FUNCTION(0x08965710u, mWidgetEvent_take_or_empty, Word, (Game &game, u32 out, Ptr<Object_08965710_1> source)) {
     const u32 object = source->f0;
     if (object == 0u) {
         gt_core_holder_reset(game, out, 0u);
         return 1u;
     }
-    const u32 type = func_08965454(game);
+    const u32 type = mWidgetEvent_holder_class(game);
     if (gt_game_isInstanceOf(game, object, type) != 0u) {
         gt_core_holder_reset(game, out, source->f0);
         return 1u;
@@ -191,18 +191,18 @@ GT_FUNCTION(0x08965710u, func_08965710, Word, (Game &game, u32 out, Ptr<Object_0
     return holds;
 }
 
-GT_FUNCTION(0x089657BCu, func_089657BC, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x089657BCu, mWidgetEvent_holder_from, Void, (Game &game, u32 out, u32 source)) {
     func_089BA130(game, out, &g_08CF6ED8);  // a holder that holds nothing
-    func_08965710(game, out, source);
+    mWidgetEvent_take_or_empty(game, out, source);
 }
 
 // 0x089657FC: the 0x08CF6ED8 selection, then the assign tail.
-GT_FUNCTION(0x089657FCu, func_089657FC, Word, (Game &game, u32 self, u32 handle)) {
+GT_FUNCTION(0x089657FCu, mWidgetEvent_holder_from_2, Word, (Game &game, u32 self, u32 handle)) {
     {
         GT_FRAME(0x10u);
         func_089BA130(game, self, &g_08CF6ED8);
     }
-    return func_08965710(game, self, handle);
+    return mWidgetEvent_take_or_empty(game, self, handle);
 }
 
 GT_FUNCTION(0x0896583Cu, func_0896583C, Word, (Game &game, u32 target, u32 source)) {
@@ -227,7 +227,7 @@ GT_FUNCTION(0x0896585Cu, mWidgetEvent_widget, Word, (Game &game, u32 destination
     GT_LOCAL(u32, temporary, 0u);
     GT_LOCAL(u32, argument_value, 4u);
     GT_LOCAL(u32, slot, 8u);
-    func_089657BC(game, address_of(temporary), source);
+    mWidgetEvent_holder_from(game, address_of(temporary), source);
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     argument_value = call_virtual(game, object, 0x118u, {object}).v0;
@@ -288,7 +288,7 @@ GT_FUNCTION(0x08965B24u, func_08965B24, Void, (Game &game, Ptr<Object_08965B24> 
     Symbol_release(game, &text.f0);
 }
 
-GT_FUNCTION(0x08965B94u, func_08965B94, Word, (Game &game)) {
+GT_FUNCTION(0x08965B94u, mWidget_holder_class, Word, (Game &game)) {
     return mWidget_the_class(game);
 }
 

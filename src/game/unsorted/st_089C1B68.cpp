@@ -72,7 +72,7 @@ static u32 access_setting_flag_350(Game &game, u32 destination, u32 context, u32
     if (mode == 0u) {
         GT_LOCAL(u32, settings_holder, 4u);
         GT_LOCAL(u32, boxed, 8u);
-        func_089C5850(game, &settings_holder, context);
+        mManager_holder_from(game, &settings_holder, context);
         const u32 settings = settings_holder;
         if (settings == 0u) gt_core_null_object_check(game);
         adhoc_new_bool_object(game, address_of(boxed), u8_at(game, settings + flag_offset));
@@ -84,7 +84,7 @@ static u32 access_setting_flag_350(Game &game, u32 destination, u32 context, u32
         return 1u;
     }
     GT_LOCAL(u32, settings_holder, 0u);
-    func_089C5850(game, &settings_holder, context);
+    mManager_holder_from(game, &settings_holder, context);
     const u32 settings = settings_holder;
     if (settings == 0u) gt_core_null_object_check(game);
     const u32 value = word(game, value_holder);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x089C1B68u, mMoveActor_copy_from, Word, (Game &game, Ptr<mMoveActor
 GT_FUNCTION(0x089C3B74u, func_089C3B74, Word, (Game &game, u32 holder, u32 first, u32 second, float first_float, float second_float)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08965984> block = allocate_memory(game, 0x2Cu, 4u);
-    func_089C3684(game, block, first, second, first_float, second_float);
+    mMotionEvent_construct(game, block, first, second, first_float, second_float);
     put(game, frame.at(0u), block);
     return func_08965854(game, holder, frame.at(0u));
 }

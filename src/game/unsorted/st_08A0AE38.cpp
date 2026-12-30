@@ -118,13 +118,13 @@ GT_FUNCTION(0x08A0B09Cu, func_08A0B09C, Void, (Game &game, Ptr<Object_08A0B050> 
 GT_FUNCTION(0x08A0BE48u, func_08A0BE48, Void, (Game &game, u32 object, Ptr<Object_08809BB0_1> first, u32 second)) {
     GT_FRAME(0x30u);
     const Ptr<mCancelEvent> block = allocate_memory(game, 0x24u, 4u);
-    func_08A0BA2C(game, block, first, second);
+    mCancelEvent_construct(game, block, first, second);
     put(game, frame.at(0u), block);
     func_08965854(game, object, frame.at(0u));
 }
 
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38 and registers two handlers.
-GT_FUNCTION(0x08A0BF5Cu, func_08A0BF5C, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A0BF5Cu, mCancelEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     apply_text_356(game.rt, game.ctx, object, text_08CA92DC, frame.at(4u), frame.at(1u), frame.at(0u));
     replace_resource_356(game.rt, game.ctx, object, 0x08965418u);
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A0BF5Cu, func_08A0BF5C, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38, registers a handler and then
 // five named entries, each with a copy of its 8-byte value on the stack.
-GT_FUNCTION(0x08A0CDA4u, func_08A0CDA4, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A0CDA4u, mButtonEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x40u);
     apply_text_356(game.rt, game.ctx, object, text_08CA9454, frame.at(4u), frame.at(1u), frame.at(0u));
     replace_resource_356(game.rt, game.ctx, object, 0x08965418u);
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08A0CDA4u, func_08A0CDA4, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38 and registers its handlers.
-GT_FUNCTION(0x08A0DDC0u, func_08A0DDC0, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A0DDC0u, mBox_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     apply_text_356(game.rt, game.ctx, object, text_08CA9574, frame.at(4u), frame.at(1u), frame.at(0u));
     replace_resource_356(game.rt, game.ctx, object, 0x08A003B4u);
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08A0DDC0u, func_08A0DDC0, Word, (Game &game, Ptr<Object_08808D54> 
 }
 
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38 and registers two handlers.
-GT_FUNCTION(0x08A0EF38u, func_08A0EF38, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A0EF38u, mAdjustment_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     apply_text_356(game.rt, game.ctx, object, text_08CA95E0, frame.at(4u), frame.at(1u), frame.at(0u));
     replace_resource_356(game.rt, game.ctx, object, 0x08A76A94u);

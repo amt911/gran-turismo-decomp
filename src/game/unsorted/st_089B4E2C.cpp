@@ -61,7 +61,7 @@ using namespace st_089B4E2C;
 
 // Sets up `object`: its virtual +0x108 fills a string that is then dropped, +0x38 takes a new weakly held object,
 // and handlers and two pairs of constant ranges are registered on it.
-GT_FUNCTION(0x089B4E2Cu, func_089B4E2C, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089B4E2Cu, mProgressFace_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x40u);
     const u32 method = object->f0->f108;
     String_from_text(game, frame.at(4u), text_08CA57CC, frame.at(1u));

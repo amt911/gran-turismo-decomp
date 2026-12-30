@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A20D94u, MStreamPlayer_stop, Word, (Game &game, u32, u32 key, s3
         low_word_before(game, method);
         time = call_pointer(game, method, {object}).f0;
     }
-    func_08A20CC8(game, &local_0, key);
+    mStreamPlayer_holder_from(game, &local_0, key);
     const Ptr<Object_08A209A4> held = local_0;
     if (held == 0u) gt_core_null_object_check(game);
     func_08A209A4(game, held, time);
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08A20D94u, MStreamPlayer_stop, Word, (Game &game, u32, u32 key, s3
 }
 
 // Sets up the object at a0: its text (format 0x08CAA7F4), the handle at +0x38 and six callback registrations.
-GT_FUNCTION(0x08A21054u, func_08A21054, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A21054u, mStreamPlayer_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     setup_text_and_handle_359(game.rt, game.ctx, object, text_08CAA7F4, frame);
     func_08B8850C(game, object, &g_08CF6F14, 0x08A20E80u);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08A21AB4u, mSoundEffect_destroy_and_free, Void, (Game &game, Ptr<m
 }
 
 // Sets up the object at a0: its text (format 0x08CAA91C), the handle at +0x38 and five callback registrations.
-GT_FUNCTION(0x08A21AF8u, func_08A21AF8, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08A21AF8u, mSoundEffect_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
     setup_text_and_handle_359(game.rt, game.ctx, object, text_08CAA91C, frame);
     func_08B8850C(game, object, &g_08CF6F14, 0x08A218E8u);
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08A21D5Cu, func_08A21D5C, Void, (Game &game, u32, u32 object_refer
     GT_FRAME(0x20u);
     if (signed_of(count) <= 0) return;
     GT_LOCAL(u32, holder, 4u);
-    func_08A21818(game, &holder, object_reference);
+    mSoundEffect_holder_from(game, &holder, object_reference);
     const Ptr<Object_08A21D5C_source> source = handle->f0;
     if (source == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A21D5C_vtable> vtable = source->f0;

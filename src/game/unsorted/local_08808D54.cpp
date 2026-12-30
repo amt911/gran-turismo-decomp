@@ -19,7 +19,7 @@ using namespace structured;
 
 // Builds a string (0x08B85EB8), passes it to the object's method at table +0x108 and releases it; puts the result of
 // 0x08A76A94 in the object's field 0x38 (weak references kept), then calls 0x08B878E8 twice with two code addresses.
-GT_FUNCTION(0x08808D54u, func_08808D54, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08808D54u, hMapArray_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     const u32 slot = frame.at(4u);
     const u32 method = object->f0->f108;

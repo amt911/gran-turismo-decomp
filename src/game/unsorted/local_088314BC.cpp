@@ -39,7 +39,7 @@ u32 sum_pages_of_list(Game &game, u32 member_offset) {
 
 // Resolves the holder's object into a script context and destroys the holder.
 u32 script_context_010(Game &game, u32 holder, u32 source) {
-    func_088297A8(game, holder, source);
+    mOrganizer_holder_from(game, holder, source);
     const u32 held = word(game, holder);
     if (held == 0u) gt_core_null_object_check(game);
     const u32 context = func_088294D0(game, held);

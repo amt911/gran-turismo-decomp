@@ -105,37 +105,37 @@ u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
 } // namespace
 
 // Rebuilds the owner's table and runs the 0x08C1F298 visitor over each entry until the sentinel.
-GT_FUNCTION(0x08A5F0A4u, func_08A5F0A4, Word, (Game &game, Ptr<Object_08808D54> owner)) {
+GT_FUNCTION(0x08A5F0A4u, hULong_register_members, Word, (Game &game, Ptr<Object_08808D54> owner)) {
     return owner_rebuild(game, owner, {text_08CB00E8, 0x08A5E0C8u, 0x08A5DD38u, 0x08A5D8E0u, text_08CB00F0, data_08C8EA94, 0x08C1F298u});
 }
 
 // Rebuilds the owner's table and runs the 0x08C1F4C8 visitor over each entry until the sentinel.
-GT_FUNCTION(0x08A608E4u, func_08A608E4, Word, (Game &game, Ptr<Object_08808D54> owner)) {
+GT_FUNCTION(0x08A608E4u, hUInt_register_members, Word, (Game &game, Ptr<Object_08808D54> owner)) {
     return owner_rebuild(game, owner, {text_08CB0160, 0x08A5FC4Cu, 0x08A5F8F0u, 0x08A5F50Cu, text_08CB0168, data_08C8EBE8, 0x08C1F4C8u});
 }
 
 // Rebuilds the owner's table and runs the 0x08C24E6C visitor over each entry until the sentinel.
-GT_FUNCTION(0x08A7414Cu, func_08A7414C, Word, (Game &game, Ptr<Object_08808D54> owner)) {
+GT_FUNCTION(0x08A7414Cu, hShort_register_members, Word, (Game &game, Ptr<Object_08808D54> owner)) {
     return owner_rebuild(game, owner, {text_08CB0C10, 0x08A7350Cu, 0x08A73208u, 0x08A72E4Cu, text_08CB0C18, data_08C8EEC4, 0x08C24E6Cu});
 }
 
 // Rebuilds the owner's table and runs the 0x08C29AD8 visitor over each entry until the sentinel.
-GT_FUNCTION(0x08A841F4u, func_08A841F4, Word, (Game &game, Ptr<Object_08808D54> owner)) {
+GT_FUNCTION(0x08A841F4u, hLong_register_members, Word, (Game &game, Ptr<Object_08808D54> owner)) {
     return owner_rebuild(game, owner, {text_08CB16F4, 0x08A83340u, 0x08A82FB0u, 0x08A82C30u, text_08CB16FC, data_08C8F1F8, 0x08C29AD8u});
 }
 
 // Rebuilds the owner's table and runs the 0x08C2A294 visitor over each entry until the sentinel.
-GT_FUNCTION(0x08A86910u, func_08A86910, Word, (Game &game, Ptr<Object_08808D54> owner)) {
+GT_FUNCTION(0x08A86910u, hInt_register_members, Word, (Game &game, Ptr<Object_08808D54> owner)) {
     return owner_rebuild(game, owner, {text_08CB1884, 0x08A85CDCu, 0x08A85980u, 0x08A855E0u, text_08CB1888, data_08C8F394, 0x08C2A294u});
 }
 
 // Rebuilds the owner's table and runs the 0x08C2D750 visitor over each entry until the sentinel.
-GT_FUNCTION(0x08A96EC0u, func_08A96EC0, Word, (Game &game, Ptr<Object_08808D54> owner)) {
+GT_FUNCTION(0x08A96EC0u, hByte_register_members, Word, (Game &game, Ptr<Object_08808D54> owner)) {
     return owner_rebuild(game, owner, {text_08CB2250, 0x08A96280u, 0x08A95F7Cu, 0x08A95BC0u, text_08CB2258, data_08C8F830, 0x08C2D750u});
 }
 
 // Rebuilds the owner's table and runs the 0x08C377C8 visitor over each entry until the sentinel.
-GT_FUNCTION(0x08AB102Cu, func_08AB102C, Word, (Game &game, Ptr<Object_08808D54> owner)) {
+GT_FUNCTION(0x08AB102Cu, hUShort_register_members, Word, (Game &game, Ptr<Object_08808D54> owner)) {
     return owner_rebuild(game, owner, {text_08CB3AE0, 0x08AB03ECu, 0x08AB00E8u, 0x08AAFD0Cu, text_08CB3AE8, data_08C90018, 0x08C377C8u});
 }
 

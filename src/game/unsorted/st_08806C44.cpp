@@ -59,7 +59,7 @@ GT_FUNCTION(0x0880C134u, MSceneFace_setSignalHandler, Word, (Game &game, u32 out
     u32 flag = 0u;
     if (level > 0) {
         GT_LOCAL(u32, holder, 4u);
-        func_0880B8F8(game, address_of(holder), source);
+        mSceneFace_holder_from_2(game, address_of(holder), source);
         const Ptr<Object_0880C134_object> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         func_0880C0AC(game, object->fE8, ref);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x0880C1DCu, MSceneFace_setExternalEnvTextureSet, Word, (Game &game,
     u32 flag = 0u;
     if (level > 0) {
         GT_LOCAL(u32, holder, 4u);
-        func_0880B8F8(game, address_of(holder), source);
+        mSceneFace_holder_from_2(game, address_of(holder), source);
         u32 object = ref->f0;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xD8u, {object});
@@ -113,7 +113,7 @@ GT_FUNCTION(0x0880C9B8u, MSceneFace_setEntityRotateVelocityY, Word, (Game &game,
     const u32 empty = &g_08D74FD0;
     u32 flag = 0u;
     if (count > 0) {
-        func_0880B8F8(game, address_of(p8), source);
+        mSceneFace_holder_from_2(game, address_of(p8), source);
         const u32 first = args->f0;
         if (first == 0u) gt_core_null_object_check(game);
         call_virtual(game, first, 0xCu, {pC, first});
@@ -160,7 +160,7 @@ GT_FUNCTION(0x0880CB68u, MSceneFace_setEntityRotateY, Word, (Game &game, u32 out
     const u32 empty = &g_08D74FD0;
     u32 flag = 0u;
     if (count > 0) {
-        func_0880B8F8(game, address_of(p8), source);
+        mSceneFace_holder_from_2(game, address_of(p8), source);
         const u32 object0 = objects->f0;
         if (object0 == 0u) gt_core_null_object_check(game);
         call_virtual(game, object0, 0xCu, {pC, object0});

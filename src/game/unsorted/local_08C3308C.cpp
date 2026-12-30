@@ -39,7 +39,7 @@ GT_FUNCTION(0x08C3308Cu, func_08C3308C, Word, (Game &game, u32, Ptr<Object_08AA8
 
     put(game, frame.at(0x20u), result_ref);
     func_08C319D8(game, pointer_cast<Object_08AA91F8>(source), &count_slot);
-    func_08A813F4(game, &container_ref);
+    hMap_new_object(game, &container_ref);
     const u32 count = count_slot.f0;
     if (count != 0u) {
         u32 index = 0u;

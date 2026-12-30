@@ -200,9 +200,9 @@ GT_FUNCTION(0x08A0BC44u, func_08A0BC44, Word, (Game &game, u32, u32 source, u32 
     GT_LOCAL(u32, target_handle, 0u);
     GT_LOCAL(u32, value_handle, 4u);
     GT_LOCAL(u32, object_handle, 8u);
-    func_08A0BC04(game, address_of(target_handle), source);
-    func_089AB370(game, &value_handle, pointer_cast<Object_089AB2C4_1>(args));
-    func_08969244(game, address_of(object_handle), address_of(args->f4));
+    mCancelEvent_holder_from(game, address_of(target_handle), source);
+    mRenderContext_holder_from(game, &value_handle, pointer_cast<Object_089AB2C4_1>(args));
+    mWidget_holder_from(game, address_of(object_handle), address_of(args->f4));
     u32 target = target_handle;
     if (target == 0u) gt_core_null_object_check(game);
     Ptr<Object_08A0BC44_target>(target)->f1C = value_handle;
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08A10468u, mActor_pause, Word, (Game &game, u32 out, Ptr<Object_08
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, holder, 8u);
-        func_08A0FD80(game, address_of(holder), source);
+        mActor_holder_from_2(game, address_of(holder), source);
         const Ptr<Object_08A10468_object> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, result, 0xCu);
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08A10468u, mActor_pause, Word, (Game &game, u32 out, Ptr<Object_08
     if (asked == 0u) gt_core_null_object_check(game);
     const bool yes = call_virtual(game, asked, 0x30u, {asked}).v0 != 0u;
     const u32 holder = frame.at(yes ? 4u : 0u);
-    func_08A0FD80(game, holder, source);
+    mActor_holder_from_2(game, holder, source);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, yes ? 0x1B4u : 0x1B0u, {object});

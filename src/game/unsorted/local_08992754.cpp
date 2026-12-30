@@ -44,7 +44,7 @@ u32 assign_from_holder(Game &game, u32 destination, u32 source, u32 accessor) {
 } // namespace
 
 // --- the conditional copy assignments, one per accessor ---
-GT_FUNCTION(0x08992754u, func_08992754, Word, (Game &game, u32 destination, Ptr<Object_08992754_1> source)) {
+GT_FUNCTION(0x08992754u, mScrolledWindow_take_or_empty, Word, (Game &game, u32 destination, Ptr<Object_08992754_1> source)) {
     return assign_from_holder(game, destination, source, 0x089922E8u);
 }
 

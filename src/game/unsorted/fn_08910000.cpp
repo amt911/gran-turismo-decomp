@@ -140,7 +140,7 @@ GT_FUNCTION(0x089104C8u, func_089104C8, Word, (Game &game, Ptr<u8> dst, u32 size
 
     func_08A9FA9C(game, primary_holder, text_08CA17F8);
     if (word(game, sp + 0xCu) != 0u) {
-        func_08A810F4(game, secondary_holder, primary_holder);
+        hMap_holder_from(game, secondary_holder, primary_holder);
         if (word(game, sp + 0x10u) != 0u) {
             const u32 source_string = sp + 0x8u;
             String_from_text(game, source_string, source, sp + 0x1u);
@@ -620,10 +620,10 @@ GT_FUNCTION(0x08911788u, func_08911788, Word, (Game &game, Ptr<Object_089110C0> 
 }
 
 // func_0891179C(): func_089106A4(0), func_08915714(); two value objects in the frame (func_08A9FA9C from 0x08CA1940,
-// Holder_copy from 0x08CF6ED8); when the first is set the second is assigned from func_08A7C3A4's result and, if that
+// Holder_copy from 0x08CF6ED8); when the first is set the second is assigned from hModule_holder_from's result and, if that
 // is set too, an array value is looked up (Holder_make_empty, Symbol_from_text(0x08CA1954), func_08A7BFD0) and, when found,
 // four pairs of floats at 0x08CF1B10.. are filled from the virtual slot 0x54 of the two objects at its +0x14 entries
-// (func_08A98674 element lookups, gt_core_null_object_check(0x08CA192C) for null). Then 16 groups (stride 0x798) of 3 entries
+// (hArray_holder_from element lookups, gt_core_null_object_check(0x08CA192C) for null). Then 16 groups (stride 0x798) of 3 entries
 // (stride 0x288) from 0x08CEA190: entry->+0x10/+0x14 = the 64-bit result of func_08B1CE38(entry) and the byte +0x281 =
 // the 8 flag bytes at +0x69 + 0x4C k (k = 0..7) packed into bits 7 - k. Last, byte 0x08CF1BA1 = 1 and the value objects
 // are destroyed.
@@ -638,7 +638,7 @@ GT_FUNCTION(0x0891179Cu, func_0891179C, Word, (Game &game)) {
     Holder_copy(game, &second.f0, &g_08CF6ED8);
     if (first != 0u) {
         GT_LOCAL(u32, temporary, 4u);
-        func_08A7C3A4(game, &temporary, address_of(first));
+        hModule_holder_from(game, &temporary, address_of(first));
         gt_core_holder_reset(game, &second, temporary);
         const u32 found = second.f0;
         gt_core_holder_destroy(game, &temporary);
@@ -653,10 +653,10 @@ GT_FUNCTION(0x0891179Cu, func_0891179C, Word, (Game &game)) {
             if (list.f0 != 0u) {
                 GT_LOCAL(u32, outer, 0x14u);
                 GT_LOCAL(u32, inner, 0x18u);
-                func_08A98674(game, &outer, &list);
+                hArray_holder_from(game, &outer, &list);
                 Ptr<Object_0891179C_output> output = &g_08CF1B14;
                 for (u32 offset = 0u; offset != 0x10u; offset += 4u, ++output) {
-                    func_08A98674(game, &inner, word(game, outer + 0x14u) + offset);
+                    hArray_holder_from(game, &inner, word(game, outer + 0x14u) + offset);
                     const Ptr<Object_0891179C_pair> pair = word(game, inner + 0x14u);
                     u32 object = pair->f0;
                     if (object == 0u) gt_core_null_object_check(game);

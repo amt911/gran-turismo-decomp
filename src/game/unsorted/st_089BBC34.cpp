@@ -30,7 +30,7 @@ GT_FUNCTION(0x089BBC34u, func_089BBC34, Word, (Game &game, u32 destination, u32 
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32, local_10, 0x10u);
     if (mode == 0u) {
-        func_089BB3A8(game, address_of(local_8), source);
+        mNode_holder_from(game, address_of(local_8), source);
         const Ptr<Object_089BBC34_owner> owner = local_8;
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 field_4c = owner->f4C;
@@ -42,10 +42,10 @@ GT_FUNCTION(0x089BBC34u, func_089BBC34, Word, (Game &game, u32 destination, u32 
         return gt_core_holder_destroy(game, &local_8);
     }
     if (mode != 1u) return 1u;
-    func_089BB3A8(game, address_of(local_4), source);
+    mNode_holder_from(game, address_of(local_4), source);
     const Ptr<Object_089BA420> target = local_4;
     if (target == 0u) gt_core_null_object_check(game);
-    func_089BB3A8(game, address_of(local_0), object);
+    mNode_holder_from(game, address_of(local_0), object);
     const Ptr<Object_089BA420_1> value = local_0;
     func_089BA420(game, target, value);
     gt_core_holder_destroy(game, &local_0);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x089BD844u, MNode_unloadExternalNode, Word, (Game &game, u32, u32 s
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode != 1u) return 1u;
-    func_089BB3A8(game, address_of(local_4), source);
+    mNode_holder_from(game, address_of(local_4), source);
     const Ptr<Object_089BD694> object = local_4;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 record = record_ref->f0;
@@ -119,7 +119,7 @@ GT_FUNCTION(0x089BDE34u, MNode_loadExternalNode, Word, (Game &game, u32, u32 sou
     GT_LOCAL(Object_089BD8EC_1, local_8, 8u);
     if (mode != 1u) return 1u;
     func_08A5D438(game, &local_8.f0);
-    func_089BB3A8(game, address_of(local_4), source);
+    mNode_holder_from(game, address_of(local_4), source);
     const Ptr<Object_08968668> object = local_4;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 record = record_ref->f0;
@@ -176,7 +176,7 @@ GT_FUNCTION(0x089BF634u, MMovieFace_setAudioFadeOut, Void, (Game &game, u32, u32
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
-    func_089BEE4C(game, address_of(local_0), source);
+    mMovieFace_holder_from(game, address_of(local_0), source);
     const Ptr<Object_089BF5D0> owner = local_0;
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089BF634_object> object = object_ref->f0;
@@ -206,7 +206,7 @@ GT_FUNCTION(0x089BF78Cu, MMovieFace_setVideoRange, Void, (Game &game, u32, u32 s
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (count <= 0) return;
-    func_089BEE4C(game, address_of(local_0), source);
+    mMovieFace_holder_from(game, address_of(local_0), source);
     const Ptr<Object_089BF71C> owner = local_0;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 object = object_ref->f0;
@@ -222,8 +222,8 @@ GT_FUNCTION(0x089BF86Cu, MMovieFace_setKey, Void, (Game &game, u32, u32 source, 
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_089BF818_1, local_4, 4u);
     if (count <= 0) return;
-    func_08A94DA0(game, pointer_cast<u32>(&local_4), extra);
-    func_089BEE4C(game, address_of(local_0), source);
+    hByteData_holder_from(game, pointer_cast<u32>(&local_4), extra);
+    mMovieFace_holder_from(game, address_of(local_0), source);
     const Ptr<Object_089BF818> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     func_089BF818(game, object, &local_4);
@@ -239,7 +239,7 @@ GT_FUNCTION(0x089BFA78u, MMovieFace_setAudioIndex, Void, (Game &game, u32, u32 s
     GT_LOCAL(u32, local_4, 4u);
     if (count <= 0) return;
     func_08A85940(game, &local_4, extra);
-    func_089BEE4C(game, address_of(local_0), source);
+    mMovieFace_holder_from(game, address_of(local_0), source);
     const Ptr<Object_089BEA14> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0881B068> held = local_4;
@@ -257,8 +257,8 @@ GT_FUNCTION(0x089BFCA8u, MMovieFace_refOther, Void, (Game &game, u32, u32 first_
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     if (count <= 0) return;
-    func_089BEE4C(game, address_of(local_0), first_source);
-    func_089BEE4C(game, address_of(local_4), second_source);
+    mMovieFace_holder_from(game, address_of(local_0), first_source);
+    mMovieFace_holder_from(game, address_of(local_4), second_source);
     const u32 first = local_0;
     if (first == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089BF170> second = local_4;

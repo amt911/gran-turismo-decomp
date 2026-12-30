@@ -192,7 +192,7 @@ GT_FUNCTION(0x089FBB78u, func_089FBB78, Void, (Game &game, Ptr<mFBox> object, Pt
 
 // Constructor of (object, source): base 0x089BB804, two vtables, members at +0x64 and +0x68, then 0x089FCA70 with a
 // temporary string made from `source`, which is released.
-GT_FUNCTION(0x089FCD60u, func_089FCD60, Void, (Game &game, Ptr<Object_08808D54> object, u32 source)) {
+GT_FUNCTION(0x089FCD60u, mExternalNode_construct, Void, (Game &game, Ptr<Object_08808D54> object, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     func_089BB804(game, pointer_cast<mNode>(object));
@@ -212,7 +212,7 @@ GT_FUNCTION(0x089FD0D8u, func_089FD0D8, Word, (Game &game, u32, u32 context, u32
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     if (mode != 1u) return 1u;
-    func_089FCC58(game, address_of(local_8), context);
+    mExternalNode_holder_from_2(game, address_of(local_8), context);
     const Ptr<Object_08808D54> handle = local_8;
     if (handle == 0u) gt_core_null_object_check(game);
     const u32 source = holder->f0;

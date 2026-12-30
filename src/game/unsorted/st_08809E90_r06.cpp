@@ -26,11 +26,11 @@ GT_FUNCTION(0x08809E90u, MRenderControl_begin, Void, (Game &game, u32, u32 sourc
     GT_LOCAL(float, local_10, 0x10u);
     GT_LOCAL(float, local_14, 0x14u);
     if (argc <= 0) return;
-    func_08809DBC(game, address_of(local_4), source);
+    mRenderControl_holder_from(game, address_of(local_4), source);
     const Ptr<Object_08809E90_object> object = local_4;
     gt_core_holder_destroy(game, &local_4);
     const Ptr<Object_08809E90_target> target = object->f118;
-    func_088297A8(game, &local_0, pointer_cast<Object_088296FC_1>(args));
+    mOrganizer_holder_from(game, &local_0, pointer_cast<Object_088296FC_1>(args));
     const Ptr<Object_0881B068> holder = local_0;
     if (holder == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885F3AC> created = func_088294D0(game, holder);

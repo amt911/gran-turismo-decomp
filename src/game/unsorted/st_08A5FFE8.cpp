@@ -40,7 +40,7 @@ static void attach_described_string_096(Game &game, u32 source, u32 mode, u32 ho
     GT_LOCAL(u32, made_slot, 4u);
     const u32 second_part = call_virtual(game, object, 0xD8u, {object}).v0;
     func_08C00AD4(game, pointer_cast<mBlob>(&text_slot), first_part, second_part, frame.at(1u));
-    func_08A6AF48(game, address_of(made_slot), source);
+    hStringStream_holder_from_2(game, address_of(made_slot), source);
     const u32 made = made_slot;
     if (made == 0u) gt_core_null_object_check(game);
     func_08A6AD7C(game, made, &text_slot);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A5FFE8u, func_08A5FFE8, Word, (Game &game, Ptr<Object_08A5FFE8> 
     u32 number = static_cast<u32>(gt::trunc_word(ratio));
     if (limit <= ratio) number = static_cast<u32>(gt::trunc_word(ratio - limit)) | 0x80000000u;
     GT_LOCAL(u32, result_slot, 0u);
-    func_08A5FA8C(game, &result_slot, number);
+    hUInt_new_object_for_2(game, &result_slot, number);
     const u32 made = result_slot;
     if (out != address_of(result_slot)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &result_slot);

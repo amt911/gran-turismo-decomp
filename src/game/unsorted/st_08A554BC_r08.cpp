@@ -103,7 +103,7 @@ GT_FUNCTION(0x08A5FF2Cu, func_08A5FF2C, Word, (Game &game, Ptr<Object_08A5FF2C> 
     const u32 divisor = call_pointer(game, second_method, {second}).v0;
     // `divu` with no zero check: the Allegrex leaves the dividend as the remainder.
     const u32 index = divisor == 0u ? dividend : dividend % divisor;
-    func_08A5FA8C(game, &local_0, index);
+    hUInt_new_object_for_2(game, &local_0, index);
     if (output != address_of(local_0)) gt_core_holder_reset(game, output, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }

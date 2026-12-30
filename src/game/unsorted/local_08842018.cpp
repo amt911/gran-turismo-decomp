@@ -40,7 +40,7 @@ GT_FUNCTION(0x08842018u, mReplayInfo_total_frame_num, Word, (Game &game, u32 tar
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_088418B4(game, &local_4, source);
+    mReplayInfo_holder_from(game, &local_4, source);
     const u32 object = unwrap_707(game, address_of(local_4));
     const Ptr<Object_08842018_record> record = func_0888EB9C(game, object);
     adhoc_new_integer_object(game, address_of(local_0), reverse_bytes_707(record->fE0));

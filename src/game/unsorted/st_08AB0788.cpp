@@ -56,7 +56,7 @@ GT_FUNCTION(0x08AB0788u, func_08AB0788, Word, (Game &game, Ptr<Object_08AB0788> 
 
 // Initialiser for the object at `object`: formats 0x08CB3DA8 into a text, passes it to the object's virtual +0x108,
 // releases the text, stores a fresh handle at +0x38 and registers the six callbacks.
-GT_FUNCTION(0x08AB4248u, func_08AB4248, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x08AB4248u, hRegexp_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x30u);
     const u32 text = frame.at(4u);
     const u32 method = object->f0->f108;

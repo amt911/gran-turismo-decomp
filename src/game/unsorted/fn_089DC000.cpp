@@ -48,7 +48,7 @@ GT_FUNCTION(0x089DC2C0u, mImageShape_outline_color, Word, (Game &game, u32 out, 
     GT_FRAME(0x70u);
     GT_LOCAL(u32, holder, 0x14u);
     const u32 block = frame.at(0x20);
-    func_089DB3B4(game, address_of(holder), source);
+    mImageShape_holder_from(game, address_of(holder), source);
     if (mode == 0u) {
         ArrayObject_make(game, block, 4u);
         Ptr<Object_089DA8F4> owner = holder;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x089DC564u, mImageShape_base_color, Void, (Game &game, u32 destinat
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u32, local_20, 0x20u);
-    func_089DB3B4(game, address_of(local_14), a1);
+    mImageShape_holder_from(game, address_of(local_14), a1);
     if (mode == 0u) {
         ArrayObject_make(game, &local_20, 4u);
         Ptr<Object_089DA8FC> object = local_14;
@@ -684,27 +684,27 @@ GT_FUNCTION(0x089DE688u, func_089DE688, Word, (Game &game, Ptr<mImageShape> self
     return flags;
 }
 
-GT_FUNCTION(0x089DE920u, func_089DE920, Void, (Game &game, u32 out)) {
+GT_FUNCTION(0x089DE920u, mImageShape_new_object, Void, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     const Ptr<mImageShape> object = allocate_memory(game, 0x1C0u, 0x4u);
-    func_089DE7D4(game, object);
+    mImageShape_construct(game, object);
     put(game, frame.at(0u), object);
     Holder_copy_7(game, out, frame.at(0u));
 }
 
-GT_FUNCTION(0x089DE970u, func_089DE970, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x089DE970u, mImageShape_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_089DE920(game, address_of(made));
+    mImageShape_new_object(game, address_of(made));
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
 
-GT_FUNCTION(0x089DE9B0u, func_089DE9B0, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x089DE9B0u, mImageShape_new_object_2, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     const u32 block = frame.at(0u);
     const Ptr<mImageShape> object = allocate_memory(game, 0x1C0u, 4u);
-    func_089DE7D4(game, object);
+    mImageShape_construct(game, object);
     put(game, block, object);
     return Holder_copy_7(game, out, block);
 }
@@ -713,7 +713,7 @@ GT_FUNCTION(0x089DF9E4u, mImageFace_the_class, Word, (Game &game)) {
     return g_08CF5474;
 }
 
-GT_FUNCTION(0x089DF9F0u, func_089DF9F0, Word, (Game &game)) {
+GT_FUNCTION(0x089DF9F0u, mImageFace_holder_class, Word, (Game &game)) {
     return mImageFace_the_class(game);
 }
 

@@ -273,7 +273,7 @@ GT_FUNCTION(0x08A013D8u, mComposite_copy_from, Void, (Game &game, Ptr<Object_08A
     const Ptr<Object_08808D54> count = self->fE8.fC;
     for (Ptr<Object_08808D54> child = source->fF0.f4; child != 0u; child = func_08968E68(game, child)) {
         func_08A77444(game, pointer_cast<Object_08A77444>(&local_0), pointer_cast<Object_08A77444_1>(child));
-        func_08969244(game, address_of(local_4), &local_0);
+        mWidget_holder_from(game, address_of(local_4), &local_0);
         gt_core_holder_destroy(game, &local_0.f0);
         func_089B8C6C(game, address_of(self->fE8), local_4, count);
         gt_core_holder_destroy(game, &local_4);

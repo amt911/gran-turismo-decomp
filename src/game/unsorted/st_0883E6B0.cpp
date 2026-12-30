@@ -83,7 +83,7 @@ GT_FUNCTION(0x0883EC3Cu, MSpecDB_getRaceSpec, Void, (Game &game, u32 target, s32
     const u32 first = ask_object_013(game.rt, game.ctx, source->f4);
     const u32 second = ask_object_013(game.rt, game.ctx, source->f8);
     const u64 id = func_0883A3DC(game, static_cast<u32>(key), static_cast<u32>(key >> 32), first, second);
-    func_0883A2F4(game, &holder);
+    mRaceSpec_new_object(game, &holder);
     const Ptr<Object_08838E68> factory = holder;
     if (factory == 0u) gt_core_null_object_check(game);
     if (func_08838E68(game, factory, 0u, static_cast<u32>(id), static_cast<u32>(id >> 32)) != 0u) {

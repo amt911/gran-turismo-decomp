@@ -526,7 +526,7 @@ GT_FUNCTION(0x0880602Cu, adhoc_init_0022D0_getBoardSR, Void, (Game &game, u32 ou
     GT_LOCAL(u32, made_holder, 0x10u);
     GT_LOCAL(u32, result_holder, 0x14u);
     low_word_before(game, 1u);
-    func_08A57854(game, &unit_holder, source);
+    stRecord_holder_from_2(game, &unit_holder, source);
     const Ptr<Object_0880602C_unit> unit = unit_holder;
     if (unit == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0880602C_unit_table> unit_table = unit->f0;
@@ -603,7 +603,7 @@ GT_FUNCTION(0x08806C44u, adhoc_init_0032F8_insert_08806C44, Void, (Game &game, u
     const auto extra = ask(member(0x18u), 0x40u);
     const u32 extra_low = extra.v0;
     const u32 extra_high = extra.v1;
-    func_08A57854(game, frame.at(4u), key);
+    stRecord_holder_from_2(game, frame.at(4u), key);
 
     Ptr<Object_08806C44_object> object = word(game, frame.at(4u));
     if (object == 0u) gt_core_null_object_check(game);
@@ -691,7 +691,7 @@ GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 de
     const bool in_range = static_cast<s32>(index) < 90;
     if (!in_range) return;
     GT_LOCAL(u32, wrapped, 0xCu);
-    func_08A57854(game, &wrapped, key);
+    stRecord_holder_from_2(game, &wrapped, key);
     const Ptr<Object_08806FA0_target> target = wrapped;
     checked(target, text_08C97DD8);
     const u32 method = target->f0->f9C;
@@ -733,7 +733,7 @@ GT_FUNCTION(0x0880714Cu, adhoc_init_0022D0_getBoardDA, Void, (Game &game, u32 ta
     GT_LOCAL(u32, source, 0xCu);
     GT_LOCAL(u32, result, 0x10u);
     GT_LOCAL(u32, temporary, 0x14u);
-    func_08A57854(game, &source, key);
+    stRecord_holder_from_2(game, &source, key);
     const Ptr<Object_0880714C_owner> owner = source;
     if (owner == 0u) gt_core_null_object_check(game);
     const u32 method = owner->f0->f9C;

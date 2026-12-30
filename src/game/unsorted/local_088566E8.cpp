@@ -59,7 +59,7 @@ u32 scaled_pair_value(Game &game, u32 arg0, u32 source, u32 lookup) {
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
     kept_s4 = arg0;
-    func_088547C4(game, &local_8, source);
+    mCarParameter_holder_from(game, &local_8, source);
     const u32 local = local_8;
     kept_s0 = local;
     if (local == 0u) gt_core_null_object_check(game);

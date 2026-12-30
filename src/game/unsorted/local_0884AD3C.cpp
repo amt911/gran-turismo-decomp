@@ -25,7 +25,7 @@ u32 set_three_halves(Game &game, u32 output, u32 source, s32 mode, u32 other, un
     GT_LOCAL(u16, local_A, 0xAu);
     GT_LOCAL(u16, local_C, 0xCu);
     GT_LOCAL(u32, temporary, 4u);  // s3
-    func_08847008(game, &temporary, source);
+    mRaceParameter_holder_from(game, &temporary, source);
     const u32 object = temporary;  // s0
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08846E50(game, object);

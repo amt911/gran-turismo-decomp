@@ -62,7 +62,7 @@ GT_FUNCTION(0x08AAE250u, func_08AAE250, Word, (Game &game, Ptr<Object_08AAE250> 
 
 // Initialiser for the object at `self`: formats the text 0x08CB3BD8, passes it to the object's virtual +0x108 method,
 // replaces the handle at +0x38 with the one from 0x08A70C44 (releasing the old), and registers four callbacks.
-GT_FUNCTION(0x08AB3034u, func_08AB3034, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08AB3034u, hTextReader_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     const u32 text = frame.at(4u);
     const Ptr<Object_0880FA20_table> table = self->f0;

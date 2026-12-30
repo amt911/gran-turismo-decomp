@@ -148,8 +148,8 @@ void collect_flags(Game &game, u32 argument_value, u32 count, u32 holder) {
     GT_LOCAL(u32, first_slot, 4u);
     GT_LOCAL(u32, second_slot, 8u);
     GT_LOCAL(u32, scratch_slot, 0xCu);
-    func_089AB370(game, &first_slot, holder);
-    func_08A98674(game, &second_slot, holder + 4u);
+    mRenderContext_holder_from(game, &first_slot, holder);
+    hArray_holder_from(game, &second_slot, holder + 4u);
     u32 object = second_slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 items = static_cast<u32>(static_cast<s32>(word(game, object + 0x18u) - word(game, object + 0x14u)) >> 2);
@@ -174,7 +174,7 @@ void collect_flags(Game &game, u32 argument_value, u32 count, u32 holder) {
             object = second_slot;
         } while (items != index);
     }
-    func_089B6204(game, address_of(local_0), argument_value);
+    mOptionMenu_holder_from_2(game, address_of(local_0), argument_value);
     const u32 target = local_0;
     if (target == 0u) gt_core_null_object_check(game);
     func_089B7CF8(game, target, first_slot, flags, items);
@@ -198,7 +198,7 @@ void read_property_pair(Game &game, u32 out, u32 argument_value, u32 count, u32 
     GT_LOCAL(u32, result_slot, 0xCu);
     GT_LOCAL(u32, object_slot, 0x10u);
     ArrayObject_make(game, &result_slot, 2u);
-    func_08A94DA0(game, &object_slot, holder);
+    hByteData_holder_from(game, &object_slot, holder);
     u32 object = object_slot;
     if (object == 0u) gt_core_null_object_check(game);
     vtable = word(game, object);
@@ -213,7 +213,7 @@ void read_property_pair(Game &game, u32 out, u32 argument_value, u32 count, u32 
     const u32 second = call_pointer(game, answer_2, {object}).v0;
     local_14.f4 = second;
     local_14.f8.f0 = 0u;
-    func_08A1B570(game, &text_slot, argument_value);
+    mVoucher_holder_from(game, &text_slot, argument_value);
     object = text_slot;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 text = func_08A1B3CC(game, object);
@@ -247,7 +247,7 @@ GT_FUNCTION(0x08A1BA98u, MVoucher_indexLoadFile, Void, (Game &game, u32 out, u32
 }
 
 // 0x08A3DC54: registers a script object (builds its string 0x08CAD8CC, then ten `target(object, name, callback)` registrations: 0x08B8850C, 0x08B8A004 and eight 0x08B87108).
-GT_FUNCTION(0x08A3DC54u, func_08A3DC54, Word, (Game &game, Ptr<Object_08A3DC54> self)) {
+GT_FUNCTION(0x08A3DC54u, mGpb_register_members, Word, (Game &game, Ptr<Object_08A3DC54> self)) {
     constexpr Step steps[] = {
         {0x08B8850Cu, StepKind::Callback, &g_08CF6F14, 0x08A3E6BCu, 0u},
         {0x08B8A004u, StepKind::Callback, table_08CF6F24, 0x08A3E424u, 0u},
@@ -264,7 +264,7 @@ GT_FUNCTION(0x08A3DC54u, func_08A3DC54, Word, (Game &game, Ptr<Object_08A3DC54> 
 }
 
 // 0x08A7EF54: registers a script object (builds its string 0x08CB13D8, then twelve registrations: 0x08B8850C, 0x08B8A004, one 0x08B878E8 with the callback also as a3, nine 0x08B87108).
-GT_FUNCTION(0x08A7EF54u, func_08A7EF54, Word, (Game &game, Ptr<Object_08A3DC54> self)) {
+GT_FUNCTION(0x08A7EF54u, hModule_register_members, Word, (Game &game, Ptr<Object_08A3DC54> self)) {
     constexpr Step steps[] = {
         {0x08B8850Cu, StepKind::Callback, &g_08CF6F14, 0x08A7FCD0u, 0u},
         {0x08B8A004u, StepKind::Callback, table_08CF6F24, 0x08A7D140u, 0u},

@@ -114,7 +114,7 @@ GT_FUNCTION(0x089CDC0Cu, func_089CDC0C, Void, (Game &game, Ptr<Object_0896E9F4_1
     GT_LOCAL(u32, local_C, 0xCu);
     if (key != 0u) {
         func_089BB6C0(game, pointer_cast<Object_089BB6C0>(&local_8), key, 0u, 0u);
-        func_08969244(game, address_of(local_C), &local_8);
+        mWidget_holder_from(game, address_of(local_C), &local_8);
         gt_core_holder_destroy(game, &local_8.f0);
         const Ptr<Object_08808D54> held = local_C;
         if (held == 0u) gt_core_null_object_check(game);
@@ -190,12 +190,12 @@ GT_FUNCTION(0x089D549Cu, func_089D549C, Word, (Game &game, Ptr<mKeyPressEvent> s
 }
 
 // Initialises out (a0) with 0x089D5E8C and the default at 0x08CF6ED8, then tail-calls 0x089D55E4(out, source).
-GT_FUNCTION(0x089D57ACu, func_089D57AC, Void, (Game &game, u32 out, u32 source)) {
+GT_FUNCTION(0x089D57ACu, mKeyPressEvent_holder_from, Void, (Game &game, u32 out, u32 source)) {
     {
         GT_FRAME(0x10u);
         func_089D5E8C(game, out, &g_08CF6ED8);
     }
-    func_089D55E4(game, out, source);
+    mKeyPressEvent_take_or_empty(game, out, source);
 }
 
 // Constructor: (self, _, target, a3, t0, t1, f12, f13); same code as 089D6418.

@@ -234,7 +234,7 @@ GT_FUNCTION(0x08C32D1Cu, func_08C32D1C, Word, (Game &game, Ptr<Object_08C32D1C>,
     const u32 existing = holder->f0;
     if (existing == 0u) {
         GT_LOCAL(u32, made, 4u);
-        func_08A813F4(game, &made);
+        hMap_new_object(game, &made);
         if (holder != address_of(made)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), made);
         gt_core_holder_destroy(game, &made);
         GT_LOCAL(Object_08AA9B68_1, key, 0xCu);

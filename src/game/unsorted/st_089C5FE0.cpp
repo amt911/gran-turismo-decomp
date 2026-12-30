@@ -60,7 +60,7 @@ GT_FUNCTION(0x089C7CD4u, func_089C7CD4, Void, (Game &game, Ptr<mManager> object,
     Ptr<Object_08808D54> value = argument_ptr->f0;
     if (value == 0u) gt_core_null_object_check(game);
     func_08A923F4(game, &head, value);
-    func_089BB3A8(game, address_of(word_slot), address_of(head));
+    mNode_holder_from(game, address_of(word_slot), address_of(head));
     gt_core_holder_destroy(game, pointer_cast<u32>(&head));
     if (word_slot != 0u) {
         value = argument_ptr->f0;

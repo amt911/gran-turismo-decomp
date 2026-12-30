@@ -146,7 +146,7 @@ GT_FUNCTION(0x08A57548u, stRecord_to_float, Float, (Game &game, Ptr<Object_08A54
 
 // (self, first, second, third): runs 0x08A76ACC(self), sets self's vtable to 0x08CB7730, stores first and second through
 // 0x08A52A98 at self+0x14 and 0x08A56010 at self+0x18, and third at self+0x1C.
-GT_FUNCTION(0x08A57714u, func_08A57714, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<u32> first, u32 second, u32 third)) {
+GT_FUNCTION(0x08A57714u, stRecord_construct, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<u32> first, u32 second, u32 third)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f0 = pointer_cast<Object_08A56CD8_table>(methods_08CB7730);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08A57894u, adhoc_init_254118_setElement, Word, (Game &game, u32, u
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (mode == 2u) {
-        func_08A57854(game, &local_0, source);
+        stRecord_holder_from_2(game, &local_0, source);
         const Ptr<Object_08A54104_1> handle = local_0;
         if (handle == 0u) gt_core_null_object_check(game);
         const u32 object = extra->f0;
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08A57BD4u, adhoc_init_254118_getMember, Word, (Game &game, u32 sel
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     if (mode != 1u) return 1u;
-    func_08A57854(game, &local_4, source);
+    stRecord_holder_from_2(game, &local_4, source);
     const Ptr<Object_08A56630_1> holder = local_4;
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 node = argument_slot->f0;

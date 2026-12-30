@@ -330,11 +330,11 @@ GT_FUNCTION(0x08BECBFCu, func_08BECBFC, DoubleWord, (Game &game, Ptr<Object_08BE
     return pair(first, second);
 }
 
-GT_FUNCTION(0x08BECC44u, func_08BECC44, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BECC44u, mVectorInterpolator_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mVectorInterpolator_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BECC4Cu, func_08BECC4C, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BECC4Cu, mVectorInterpolator_destroy_from_part, Word, (Game &game, u32 self)) {
     return mVectorInterpolator_destroy(game, self + 0xFFFFFFC8u);
 }
 
@@ -624,19 +624,19 @@ GT_FUNCTION(0x08BED92Cu, func_08BED92C, Void, (Game &game, Ptr<Object_08BE9A88> 
     }
 }
 
-GT_FUNCTION(0x08BEDC58u, func_08BEDC58, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BEDC58u, mVScrollbar_destroy_from_part, Word, (Game &game, u32 self)) {
     return mVScrollbar_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BEDC60u, func_08BEDC60, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BEDC60u, mVScrollbar_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mVScrollbar_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BEDC68u, func_08BEDC68, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BEDC68u, mVBox_destroy_from_part, Word, (Game &game, u32 self)) {
     return mVBox_destroy(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BEDC70u, func_08BEDC70, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BEDC70u, mVBox_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mVBox_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -1028,7 +1028,7 @@ GT_FUNCTION(0x08BEEE28u, func_08BEEE28, Void, (Game &game, Ptr<Object_089613A8> 
     }
 }
 
-GT_FUNCTION(0x08BEEEC8u, func_08BEEEC8, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BEEEC8u, mToolTipFace_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mToolTipFace_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
@@ -1069,7 +1069,7 @@ GT_FUNCTION(0x08BEF020u, func_08BEF020, Word, (Game &game, u32 self)) {
     return func_0897FC48(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08BEF028u, func_08BEF028, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BEF028u, mToolTipFace_destroy_from_part, Word, (Game &game, u32 self)) {
     return mToolTipFace_destroy(game, self + 0xFFFFFFC8u);
 }
 

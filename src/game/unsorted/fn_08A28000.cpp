@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A2A140u, mGameObjectManager_forget_class, Word, (Game &game)) {
     return ((data_08CFE580) & 0xFFFF0000u);
 }
 
-GT_FUNCTION(0x08A2A14Cu, func_08A2A14C, Word, (Game &game)) {
+GT_FUNCTION(0x08A2A14Cu, mGameObjectManager_holder_class, Word, (Game &game)) {
     return mGameObjectManager_the_class(game);
 }
 
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A2A154u, func_08A2A154, Void, (Game &game, Ptr<mGameObjectManage
     self->f14 = 0u;
 }
 
-GT_FUNCTION(0x08A2A188u, func_08A2A188, Void, (Game &game, Ptr<mGameObjectManager> self)) {
+GT_FUNCTION(0x08A2A188u, mGameObjectManager_construct, Void, (Game &game, Ptr<mGameObjectManager> self)) {
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
@@ -137,34 +137,34 @@ GT_FUNCTION(0x08A2A230u, func_08A2A230, Word, (Game &game, u32 target, u32 sourc
     return Holder_copy_4(game, target, source);
 }
 
-GT_FUNCTION(0x08A2A2E4u, func_08A2A2E4, Word, (Game &game, Ptr<u32> slot, u32 object)) {
+GT_FUNCTION(0x08A2A2E4u, mGameObjectManager_holder_from, Word, (Game &game, Ptr<u32> slot, u32 object)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, slot, &g_08CF6ED8);
     }
-    return func_08A2A238(game, slot, object);
+    return mGameObjectManager_take_or_empty(game, slot, object);
 }
 
-GT_FUNCTION(0x08A2A324u, func_08A2A324, Word, (Game &game, Ptr<u32> slot, u32 object)) {
+GT_FUNCTION(0x08A2A324u, mGameObjectManager_holder_from_2, Word, (Game &game, Ptr<u32> slot, u32 object)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, slot, &g_08CF6ED8);
     }
-    return func_08A2A238(game, slot, object);
+    return mGameObjectManager_take_or_empty(game, slot, object);
 }
 
-GT_FUNCTION(0x08A2A420u, func_08A2A420, Void, (Game &game, Ptr<u32> out)) {
+GT_FUNCTION(0x08A2A420u, mGameObjectManager_new_object_2, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     const Ptr<mGameObjectManager> object = allocate_memory(game, 0x18u, 0x4u);
-    func_08A2A188(game, object);
+    mGameObjectManager_construct(game, object);
     put(game, frame.at(0u), object);
     Holder_copy(game, out, frame.at(0u));
 }
 
-GT_FUNCTION(0x08A2A470u, func_08A2A470, Word, (Game &game, u32 out)) {
+GT_FUNCTION(0x08A2A470u, mGameObjectManager_new_into, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, made, 0u);
-    func_08A2A420(game, &made);
+    mGameObjectManager_new_object_2(game, &made);
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     return gt_core_holder_destroy(game, &made);
 }
@@ -395,7 +395,7 @@ GT_FUNCTION(0x08A2B004u, MSystemUtility_joinAdHoc, Word, (Game &game, u32 result
             call_virtual(game, object, 0xCu, {address_of(local_28), object});
             libc_strncpy(game, frame.at(0x3Cu), local_28, 0x8u);
             slot = func_08A6BBE8(game, &local_24, text_08CAC018);
-            func_08A94DA0(game, &local_2C, slot);
+            hByteData_holder_from(game, &local_2C, slot);
             object = local_2C;
             if (object == 0u) gt_core_null_object_check(game);
             const Ptr<Object_08A2B004_address> address = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
@@ -505,7 +505,7 @@ GT_FUNCTION(0x08A2BA74u, func_08A2BA74, Word, (Game &game, u32 holder)) {
     const u32 fp = frame.at(0u);
     const Ptr<u32> object_slot = fp + 0x18u;
     put(game, fp + 0x24u, holder);
-    func_08A98A70(game, object_slot);
+    hArray_new_object(game, object_slot);
     Frame text_frame(game, 0x290u);
     const u32 text = text_frame.at(0u);
     const s32 count = static_cast<s32>(func_08B31FAC(game, pointer_cast<Object_08B31FAC>(&g_08D69170), text, 0x20u));
@@ -600,7 +600,7 @@ GT_FUNCTION(0x08A2BDF0u, MSystemUtility_getLoadedModuleList, Void, (Game &game, 
     visible.set(5u, self);
     const Ptr<u32> holder = local(0x2Cu);
     put(game, local(0xD4u), local(0u));
-    func_08A98A70(game, holder);
+    hArray_new_object(game, holder);
     if (self != holder) gt_core_holder_reset(game, self, *holder);
 
     const Ptr<u32> ids = local(0x30u);

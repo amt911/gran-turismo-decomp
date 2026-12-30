@@ -19,7 +19,7 @@ u32 convert_and_assign_loading_a1(Game &game, u32 output, u32 source, s32 mode, 
     GT_LOCAL(u32, local_0, 0u);
     if (mode > 0) {
         GT_LOCAL(u32, temporary, 8u);
-        func_08847008(game, &temporary, source);
+        mRaceParameter_holder_from(game, &temporary, source);
         const u32 object = temporary;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 converted = func_08846E50(game, object);
@@ -32,7 +32,7 @@ u32 convert_and_assign_loading_a1(Game &game, u32 output, u32 source, s32 mode, 
         return call_address(game, set, {converted, answer}).v0;
     }
     GT_LOCAL(u32, temporary, 4u);
-    func_08847008(game, &temporary, source);
+    mRaceParameter_holder_from(game, &temporary, source);
     const u32 object = temporary;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 converted = func_08846E50(game, object);

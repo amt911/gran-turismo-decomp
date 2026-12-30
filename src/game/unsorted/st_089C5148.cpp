@@ -69,8 +69,8 @@ GT_FUNCTION(0x08A41414u, mDomNodeList_push, Word, (Game &game, u32, u32 source, 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, first_holder, 4u);
     GT_LOCAL(u32, second_holder, 0u);
-    func_08A40E90(game, &first_holder, other);
-    func_08A40CF8(game, &second_holder, source);
+    mDomNode_holder_from(game, &first_holder, other);
+    mDomNodeList_holder_from(game, &second_holder, source);
     const Ptr<Object_08A413B0> object = second_holder;
     if (object == 0u) gt_core_null_object_check(game);
     func_08A413B0(game, object, &first_holder);

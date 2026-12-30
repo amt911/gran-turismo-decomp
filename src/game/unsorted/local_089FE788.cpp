@@ -79,7 +79,7 @@ u32 construct_with_shared_registry(Game &game, u32 self) {
 } // namespace
 
 // --- the conditional copy assignments, one per accessor ---
-GT_FUNCTION(0x089FE788u, func_089FE788, Word, (Game &game, u32 destination, Ptr<Object_089FE788_1> source)) {
+GT_FUNCTION(0x089FE788u, mDBox_take_or_empty, Word, (Game &game, u32 destination, Ptr<Object_089FE788_1> source)) {
     return assign_from_holder(game, destination, source, 0x089FE420u);
 }
 

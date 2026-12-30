@@ -1701,7 +1701,7 @@ GT_FUNCTION(0x08BE732Cu, mCrossingEvent_destroy_and_free, Void, (Game &game, Ptr
 }
 
 // Thunk: adjusts this by -0x38.
-GT_FUNCTION(0x08BE7368u, func_08BE7368, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BE7368u, mFadeActor_destroy_from_part, Word, (Game &game, u32 self)) {
     return mFadeActor_destroy(game, self - 0x38u);
 }
 
@@ -1713,7 +1713,7 @@ GT_FUNCTION(0x08BE7370u, mFadeActor_destroy, Word, (Game &game, Ptr<mFadeActor> 
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
-GT_FUNCTION(0x08BE738Cu, func_08BE738C, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BE738Cu, mFadeActor_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mFadeActor_destroy_and_free(game, self - 0x38u);
 }
 
@@ -1763,7 +1763,7 @@ GT_FUNCTION(0x08BE74C8u, mLeaveEvent_destroy_and_free, Void, (Game &game, Ptr<mL
 }
 
 // Thunk: adjusts this by -0x38.
-GT_FUNCTION(0x08BE7504u, func_08BE7504, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BE7504u, mMoveActor_destroy_from_part, Word, (Game &game, u32 self)) {
     return mMoveActor_destroy(game, self - 0x38u);
 }
 
@@ -1775,11 +1775,11 @@ GT_FUNCTION(0x08BE750Cu, mMoveActor_destroy, Word, (Game &game, Ptr<mMoveActor> 
 }
 
 // The entry of a secondary base: `this` moved to the whole object, then the function itself.
-GT_FUNCTION(0x08BE7528u, func_08BE7528, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08BE7528u, mMoveActor_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mMoveActor_destroy_and_free(game, self - 0x38u);
 }
 
-// func_08BE738C with other constants:
+// mFadeActor_destroy_and_free_from_part with other constants:
 GT_FUNCTION(0x08BE7530u, mMoveActor_destroy_and_free, Void, (Game &game, Ptr<mMoveActor> self)) {
     {
         GT_FRAME(0x10u);

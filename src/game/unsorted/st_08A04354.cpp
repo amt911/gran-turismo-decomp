@@ -58,7 +58,7 @@ static u32 access_property_082(Game &game, u32 result, u32 source, u32 mode, u32
     GT_FRAME(0x70u);
     if (mode == 0u) {
         GT_LOCAL(u32, holder, 4u);
-        func_08A05104(game, address_of(holder), source);
+        mColorInterpolator_holder_from(game, address_of(holder), source);
         const u32 object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 property = call_address(game, getter, {object, 0u}).v0;
@@ -76,7 +76,7 @@ static u32 access_property_082(Game &game, u32 result, u32 source, u32 mode, u32
     GT_LOCAL(float, converted, 0x30u);
     func_08BEFE08(game, &converted, value);
     GT_LOCAL(u32, holder, 0u);
-    func_08A05104(game, address_of(holder), source);
+    mColorInterpolator_holder_from(game, address_of(holder), source);
     const u32 object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     call_address(game, setter, {object, address_of(converted)});
@@ -90,8 +90,8 @@ GT_FUNCTION(0x08A04354u, MColorObject_interpolate, Void, (Game &game, u32 result
     if (count < 3) return;
     GT_LOCAL(u32, first_holder, 4u);
     GT_LOCAL(u32, second_holder, 8u);
-    func_08A03E58(game, &first_holder, arguments);
-    func_08A03E58(game, &second_holder, arguments + 4u);
+    mColorObject_holder_from(game, &first_holder, arguments);
+    mColorObject_holder_from(game, &second_holder, arguments + 4u);
     const Ptr<Object_08A04354_weight_object> weight_object = arguments->f8;
     if (weight_object == 0u) gt_core_null_object_check(game);
     const u32 weight_method = weight_object->f0->f54;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08A04354u, MColorObject_interpolate, Void, (Game &game, u32 result
     for (u32 i = 0u; i < 4u; ++i) put_float(game, colour + i * 4u, blended[i]);
     put(game, frame.at(0x20u), 0xFFFFFFFFu);
     GT_LOCAL(u32, made, 0u);
-    func_08A042F4(game, &made, colour);
+    mColorObject_new_object_for_2(game, &made, colour);
     if (result != address_of(made)) gt_core_holder_reset(game, result, made);
     gt_core_holder_destroy(game, &made);
     gt_core_holder_destroy(game, &second_holder);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A04354u, MColorObject_interpolate, Void, (Game &game, u32 result
 GT_FUNCTION(0x08A04704u, mColorObject_color_index, Word, (Game &game, u32 result, u32 source, u32 mode, Ptr<Object_08A04704_3> value_holder)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, holder, 0xCu);
-    func_08A03E58(game, &holder, source);
+    mColorObject_holder_from(game, &holder, source);
     if (mode == 0u) {
         const Ptr<Object_08A04704_owner> owner = holder;
         if (owner == 0u) gt_core_null_object_check(game);
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08A056D8u, mColorInterpolator_end_value, Word, (Game &game, u32 re
 }
 
 // Registers a component class on `self`: names it, replaces the weak reference at +0x38 and declares its script members.
-GT_FUNCTION(0x08A06244u, func_08A06244, Word, (Game &game, Ptr<Object_08808D54> self)) {
+GT_FUNCTION(0x08A06244u, mColorInterpolator_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x40u);
     const u32 name = frame.at(4u);
     const u32 set_name = self->f0->f108;
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08A06244u, func_08A06244, Word, (Game &game, Ptr<Object_08808D54> 
 
 // Constructor of `self`: sets its vtables, allocates the block at +0xA8 (begin, end, capacity) and initialises its 4 bytes
 // with 0x08BE78E8 from a temporary of -1 and 1.0 parameters.
-GT_FUNCTION(0x08A065A0u, func_08A065A0, Void, (Game &game, Ptr<mColorInterpolator> self)) {
+GT_FUNCTION(0x08A065A0u, mColorInterpolator_construct, Void, (Game &game, Ptr<mColorInterpolator> self)) {
     const Ptr<Object_08BE6244> block = address_of(self->fA8);
     GT_FRAME(0x90u);
     GT_LOCAL(Object_089D76A8, temporary, 0x10u);
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08A082A8u, MColorFace_setAlpha, Void, (Game &game, u32, u32 source
     GT_FRAME(0x30u);
     if (count <= 0) return;
     GT_LOCAL(u32, holder, 0u);
-    func_08A08228(game, address_of(holder), source);
+    mColorFace_holder_from(game, address_of(holder), source);
     u32 number = 0xFFFFFFFFu;
     if (count >= 2) {
         const u32 second = arguments->f4;
@@ -306,7 +306,7 @@ GT_FUNCTION(0x08A085B0u, mColorFace_blend_func, Word, (Game &game, u32 result, u
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, holder, 4u);
-        func_08A08228(game, address_of(holder), source);
+        mColorFace_holder_from(game, address_of(holder), source);
         const Ptr<Object_08A085B0_object> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 flags = object->f1A0;
@@ -318,7 +318,7 @@ GT_FUNCTION(0x08A085B0u, mColorFace_blend_func, Word, (Game &game, u32 result, u
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, holder, 0u);
-    func_08A08228(game, address_of(holder), source);
+    mColorFace_holder_from(game, address_of(holder), source);
     const Ptr<Object_08A085B0_object_v2> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 number_object = value->f0;

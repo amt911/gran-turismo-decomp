@@ -14,7 +14,7 @@ using namespace structured;
 namespace {
 
 u32 looked_up_018(Game &game, u32 holder, u32 key) {
-    func_088547C4(game, holder, key);
+    mCarParameter_holder_from(game, holder, key);
     const u32 found = word(game, holder);
     if (found == 0u) gt_core_null_object_check(game);
     const u32 entry = func_08854678(game, found);

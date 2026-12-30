@@ -44,7 +44,7 @@ void query_and_receive(Game &game, u32 key, u32 count, u32 extra, u32 query, u32
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     if (static_cast<s32>(count) <= 0) return;
-    func_089AB370(game, &local_4, extra);
+    mRenderContext_holder_from(game, &local_4, extra);
     call_address(game, query, {address_of(local_0), key});
     const u32 object = local_0;
     if (object == 0u) gt_core_null_object_check(game);

@@ -126,11 +126,11 @@ GT_FUNCTION(0x08A80840u, func_08A80840, Word, (Game &game, Ptr<hMethodObject> ob
     node->f0 = methods_08CD1F30;
     Holder_make_empty(game, node + 4u);
     node->f0 = methods_08CD4168;
-    func_08A62AB8(game, node + 8u);
+    hThread_new_object(game, node + 8u);
     const Ptr<Object_08A61584> member = node->f8;
     if (member == 0u) gt_core_null_object_check(game);
     func_08A641F4(game, member, &holder, second, third);
-    func_08A851CC(game, pointer_cast<u32>(object), node);
+    hIterator_new_object_for_2(game, pointer_cast<u32>(object), node);
     gt_core_holder_destroy(game, pointer_cast<u32>(&holder));
     return object;
 }

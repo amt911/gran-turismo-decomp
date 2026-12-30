@@ -58,7 +58,7 @@ GT_FUNCTION(0x08847B38u, MRaceParameter_setGridList, Void, (Game &game, u32, u32
     if (signed_of(count) <= 0) return;
     const Ptr<u32> holder = base + 4u;
     visible.set(7u, holder);
-    func_08A98674(game, holder, object);
+    hArray_holder_from(game, holder, object);
     const Ptr<Object_08847B38_list> list = word(game, base + 4u);
     if (list == 0u) gt_core_null_object_check(game);
     const s32 entries = signed_of(list->f18 - list->f14) >> 2;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08847B38u, MRaceParameter_setGridList, Void, (Game &game, u32, u32
         *slot = ((id & 0x00FF00FFu) << 8u) | ((id & 0xFF00FF00u) >> 8u);
         ++slot;
     }
-    func_08847008(game, base, collection);
+    mRaceParameter_holder_from(game, base, collection);
     const u32 built = word(game, base);
     if (built == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08861CB0_1> packed = func_08846E50(game, built);

@@ -219,7 +219,7 @@ GT_FUNCTION(0x088423B8u, MReplayInfo_getCarParameter, Void, (Game &game, u32 out
     if (count <= 0) return;
     GT_LOCAL(u32, holder, 0u);
     GT_LOCAL(u32, source, 4u);
-    func_088418B4(game, &source, request);
+    mReplayInfo_holder_from(game, &source, request);
     const Ptr<Object_0881B068> handle = source;
     if (handle == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0885CCDC_2> key = func_0884177C(game, handle);
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08843BD0u, MRaceBuildParameter_addClientCandidate, Void, (Game &ga
     if (count <= 0) return;
     GT_LOCAL(u32, holder, 0x10u);
     GT_LOCAL(Object_088D4768_1, table, 0x14u);
-    func_08A2D338(game, &holder, key);
+    mPDINetworkUserId_holder_from_2(game, &holder, key);
     const Ptr<Object_08A2D1B8> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_088D45D8_1> data = func_08A2D1B8(game, object);
@@ -263,7 +263,7 @@ GT_FUNCTION(0x08843BD0u, MRaceBuildParameter_addClientCandidate, Void, (Game &ga
         answer = frame.at(8u);
     } else {
         GT_LOCAL(u32, source, 4u);
-        func_088435A8(game, &source, name);
+        mRaceBuildParameter_holder_from(game, &source, name);
         const Ptr<Object_08843404> entry = source;
         if (entry == 0u) gt_core_null_object_check(game);
         const Ptr<Object_088D45D8> target = func_08843404(game, entry);
@@ -280,10 +280,10 @@ GT_FUNCTION(0x08843BD0u, MRaceBuildParameter_addClientCandidate, Void, (Game &ga
 }
 
 // Makes a 0x1C-byte object from `value` with 0x08844478 and hands it to the holder `output` through 0x08A76AB4.
-GT_FUNCTION(0x08844530u, func_08844530, Void, (Game &game, Ptr<u32> output, Ptr<Object_08844478_1> value)) {
+GT_FUNCTION(0x08844530u, mRaceBuildParameter_new_object_for, Void, (Game &game, Ptr<u32> output, Ptr<Object_08844478_1> value)) {
     GT_FRAME(0x20u);
     const Ptr<mRaceBuildParameter> block = allocate_memory(game, 0x1Cu, 4u);
-    func_08844478(game, block, value);
+    mRaceBuildParameter_construct_2(game, block, value);
     put(game, frame.at(0u), block);
     Holder_copy(game, output, frame.at(0u));
 }

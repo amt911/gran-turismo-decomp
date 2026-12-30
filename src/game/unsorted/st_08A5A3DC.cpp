@@ -18,11 +18,11 @@ using namespace structured;
 // Calls 0x08A5A2FC on the object held in the global at 0x08CF6EB4.
 GT_FUNCTION(0x08A5A3DCu, stByte_fill_class, Word, (Game &game)) {
       // left in v0 for the callee
-    return func_08A5A2FC(game, g_08CF6EB4);
+    return stByte_register_members(game, g_08CF6EB4);
 }
 
 // Calls 0x08A5A4E8 with the fixed arguments (1, 0xFFFF).
-GT_FUNCTION(0x08A5A538u, func_08A5A538, Word, (Game &game)) {
+GT_FUNCTION(0x08A5A538u, stArray_enlist_at_start, Word, (Game &game)) {
     return stArray_enlist_class(game, 1u, 0xFFFFu);
 }
 
@@ -49,14 +49,14 @@ GT_FUNCTION(0x08A5CB1Cu, func_08A5CB1C, Void, (Game &game)) {
 }
 
 // Calls 0x08A5D060 with the fixed arguments (1, 0xFFFF).
-GT_FUNCTION(0x08A5D0B0u, func_08A5D0B0, Word, (Game &game)) {
+GT_FUNCTION(0x08A5D0B0u, hVariable_enlist_at_start, Word, (Game &game)) {
     return hVariable_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08A5D0BC on the object held in the global at 0x08CFF17C.
 GT_FUNCTION(0x08A5D184u, hVariable_fill_class, Word, (Game &game)) {
       // left in v0 for the callee
-    return func_08A5D0BC(game, g_08CFF17C);
+    return hVariable_register_members(game, g_08CFF17C);
 }
 
 // Tells whether the field at +0xC of the object (argument 0) differs from the global at 0x08CF6FDC.
@@ -77,14 +77,14 @@ GT_FUNCTION(0x08A5D684u, Class_08CD2578_destroy, Word, (Game &game, Ptr<Object_0
 }
 
 // Calls 0x08A5DB74 with the fixed arguments (1, 0xFFFF).
-GT_FUNCTION(0x08A5DBC4u, func_08A5DBC4, Word, (Game &game)) {
+GT_FUNCTION(0x08A5DBC4u, hULong_enlist_at_start, Word, (Game &game)) {
     return hULong_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Calls 0x08A5F0A4 on the object held in the global at 0x08CFF19C.
 GT_FUNCTION(0x08A5F244u, hULong_fill_class, Word, (Game &game)) {
       // left in v0 for the callee
-    return func_08A5F0A4(game, g_08CFF19C);
+    return hULong_register_members(game, g_08CFF19C);
 }
 
 } // namespace gt::game

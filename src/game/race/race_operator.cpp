@@ -53,7 +53,7 @@ u32 memory_assign(Game &game, u32 handle, u32 index) {
 
 // self as MRaceOperator (through `holder`, in the frame of the caller), then its engine object; the holder is dropped.
 u32 race_operator(Game &game, u32 holder, u32 self) {
-    func_088248E4(game, holder, self);
+    mRaceOperator_holder_from(game, holder, self);
     const u32 object = word(game, holder);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 engine = word(game, object + kEngineObject);
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08824E88u, MRaceOperator_setOrganizer, Void, (Game &game, u32, u32
     if (signed_of(argc) <= 0) return;
     const Ptr<Object_0885BB9C> engine = race_operator(game, address_of(local_4), self);
     GT_LOCAL(u32, holder, 0u);
-    func_088297A8(game, &holder, argv);
+    mOrganizer_holder_from(game, &holder, argv);
     const Ptr<Object_0881B068> organizer = holder;
     if (organizer == 0u) gt_core_null_object_check(game);
     const u32 core = func_088294D0(game, organizer);
@@ -245,7 +245,7 @@ GT_FUNCTION(0x088270E8u, MRaceOperator_getTargetDriverParameter, Void, (Game &ga
     const Ptr<Object_0884F2C4_1> parameter = RaceOperator_get_account_driver_parameter(game, engine, slot, driver);
     if (parameter == 0u) return;
     GT_LOCAL(u32, made, 0u);
-    func_0884F674(game, &made, parameter);
+    mCarDriverParameter_new_object_for(game, &made, parameter);
     hand_back(game, out, address_of(made));
 }
 

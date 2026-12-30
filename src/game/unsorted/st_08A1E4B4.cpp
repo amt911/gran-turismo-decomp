@@ -153,12 +153,12 @@ GT_FUNCTION(0x08A2150Cu, func_08A2150C, Word, (Game &game, Ptr<mSoundEffect> sel
 }
 
 // (out, source): 0x08A76AB4 prepares `out` with the class at 0x08CF6ED8, then 0x08A2176C fills it from `source`.
-GT_FUNCTION(0x08A21818u, func_08A21818, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08A21818u, mSoundEffect_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
         Holder_copy(game, out, &g_08CF6ED8);
     }
-    func_08A2176C(game, out, source);
+    mSoundEffect_take_or_empty(game, out, source);
 }
 
 // Static initialiser (mode 1, priority 0xFFFF): builds the table at 0x08CF64A8 with 0x08A92114 and runs 0x08B2095C on two more.

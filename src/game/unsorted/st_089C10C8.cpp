@@ -29,8 +29,8 @@ GT_FUNCTION(0x089C151Cu, MMovieFace_load, Void, (Game &game, u32, u32 receiver, 
     GT_LOCAL(u32, first_holder, 0u);
     GT_LOCAL(u32, second_holder, 4u);
     GT_LOCAL(u32, third_holder, 8u);
-    func_089BEE4C(game, address_of(first_holder), receiver);
-    func_089AB370(game, &second_holder, pointer_cast<Object_089AB2C4_1>(source));
+    mMovieFace_holder_from(game, address_of(first_holder), receiver);
+    mRenderContext_holder_from(game, &second_holder, pointer_cast<Object_089AB2C4_1>(source));
     func_08A6C410(game, &third_holder, address_of(source->f4));
     const Ptr<Object_089C1440> first = first_holder;
     if (first == 0u) gt_core_null_object_check(game);
@@ -45,7 +45,7 @@ GT_FUNCTION(0x089C151Cu, MMovieFace_load, Void, (Game &game, u32, u32 receiver, 
 }
 
 // Jumps to 0x089C17B4 with (1, 0xFFFF).
-GT_FUNCTION(0x089C19DCu, func_089C19DC, Word, (Game &game)) {
+GT_FUNCTION(0x089C19DCu, mMoveActor_enlist_at_start, Word, (Game &game)) {
     return mMoveActor_enlist_class(game, 1u, 0xFFFFu);
 }
 
@@ -66,17 +66,17 @@ GT_FUNCTION(0x089C2CA8u, func_089C2CA8, Word, (Game &game, Ptr<mMoveActor> objec
 
 // Jumps to 0x089C2D2C with the global object at 0x08CF4DA4.
 GT_FUNCTION(0x089C2FA0u, mMoveActor_fill_class, Word, (Game &game)) {
-    return func_089C2D2C(game, g_08CF4DA4);
+    return mMoveActor_register_members(game, g_08CF4DA4);
 }
 
 // Jumps to 0x089C3754 with (1, 0xFFFF).
-GT_FUNCTION(0x089C37A4u, func_089C37A4, Word, (Game &game)) {
+GT_FUNCTION(0x089C37A4u, mMotionEvent_enlist_at_start, Word, (Game &game)) {
     return mMotionEvent_enlist_class(game, 1u, 0xFFFFu);
 }
 
 // Jumps to 0x089C37B0 with the global object at 0x08CF4E40.
 GT_FUNCTION(0x089C38B0u, mMotionEvent_fill_class, Word, (Game &game)) {
-    return func_089C37B0(game, g_08CF4E40);
+    return mMotionEvent_register_members(game, g_08CF4E40);
 }
 
 // Runs the call sequence for mode (a1): 0 and 1 use 0x08B58874 / 0x08B584D0 / 0x08B58744, 2 uses 0x08B54FB8; both finish by

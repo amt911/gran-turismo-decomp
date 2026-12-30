@@ -37,7 +37,7 @@ static void add_with_pairs(Game &game, void (*add)(Game &, u32, u32, u32, u32), 
 
 // Sets up the object: runs its virtual at +0x108, replaces the weak reference at +0x38, then registers its named
 // entries (value pairs, handler pairs and single handlers) one by one.
-GT_FUNCTION(0x089D31C0u, func_089D31C0, Word, (Game &game, Ptr<Object_08808D54> object)) {
+GT_FUNCTION(0x089D31C0u, mListBox_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x1D0u);
     GT_LOCAL(Object_08C034DC_2, local_88, 0x88u);
     GT_LOCAL(Object_08C0333C_2, local_190, 0x190u);

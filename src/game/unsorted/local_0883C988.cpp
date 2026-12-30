@@ -239,7 +239,7 @@ GT_FUNCTION(0x089EF570u, mGraphFace_action_type, Void, (Game &game, u32 target, 
         const u32 value = object->f0;
         const u32 answer = word(game, value + 0xCu);
         call_pointer(game, answer, {text, object});
-        func_089EE140(game, address_of(source), second);
+        mGraphFace_holder_from(game, address_of(source), second);
         const Ptr<Object_089EF570_record> record = source;
         if (record == 0u) gt_core_null_object_check(game);
         record->f230 = func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CF586C), word(game, text), 0xFFFFFFFFu);
@@ -248,7 +248,7 @@ GT_FUNCTION(0x089EF570u, mGraphFace_action_type, Void, (Game &game, u32 target, 
         return;
     }
     GT_LOCAL(u32, source, 4u);
-    func_089EE140(game, address_of(source), second);
+    mGraphFace_holder_from(game, address_of(source), second);
     const Ptr<Object_089EF570_record_v2> record = source;
     if (record == 0u) gt_core_null_object_check(game);
     const u32 name = func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF586C), record->f230);
@@ -264,7 +264,7 @@ GT_FUNCTION(0x089EF570u, mGraphFace_action_type, Void, (Game &game, u32 target, 
     gt_core_holder_destroy(game, &source);
 }
 
-// mGraphFace_type(target, a1, count, args): a script property of the record r, the word of the value object func_089EE140
+// mGraphFace_type(target, a1, count, args): a script property of the record r, the word of the value object mGraphFace_holder_from
 // fills (gt_core_null_object_check(0x08CA7EB4) when 0; destroyed after): with count > 0, r->+0x22C = func_08B20A54(0x08CF5874, the
 // string args->+0's virtual slot 0xC fills, -1) (gt_core_null_object_check(0x08CA7E0C) first for a null object; the string is
 // released after); otherwise StringObject_make(temp, &string of func_08B20968(0x08CF5874, r->+0x22C)) builds a value object
@@ -279,7 +279,7 @@ GT_FUNCTION(0x089EF70Cu, mGraphFace_type, Void, (Game &game, u32 target, u32 sec
         const u32 value = object->f0;
         const u32 answer = word(game, value + 0xCu);
         call_pointer(game, answer, {text, object});
-        func_089EE140(game, address_of(source), second);
+        mGraphFace_holder_from(game, address_of(source), second);
         const Ptr<Object_089EF70C_record> record = source;
         if (record == 0u) gt_core_null_object_check(game);
         record->f22C = func_08B20A54(game, pointer_cast<Object_08B209C4>(&g_08CF5874), word(game, text), 0xFFFFFFFFu);
@@ -288,7 +288,7 @@ GT_FUNCTION(0x089EF70Cu, mGraphFace_type, Void, (Game &game, u32 target, u32 sec
         return;
     }
     GT_LOCAL(u32, source, 4u);
-    func_089EE140(game, address_of(source), second);
+    mGraphFace_holder_from(game, address_of(source), second);
     const Ptr<Object_089EF70C_record_v2> record = source;
     if (record == 0u) gt_core_null_object_check(game);
     const u32 name = func_08B20968(game, pointer_cast<Object_08B20968>(&g_08CF5874), record->f22C);

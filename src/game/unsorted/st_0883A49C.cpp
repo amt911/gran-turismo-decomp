@@ -60,11 +60,11 @@ GT_FUNCTION(0x0883D988u, MSpecDB_getCarSellPrice, Void, (Game &game, u32 destina
 }
 
 // Copy-constructs `out` (a0) from `source` (a1) with the 0x08CF6ED8 constructor and then tail-calls 0x08841808(out, source).
-GT_FUNCTION(0x088418B4u, func_088418B4, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x088418B4u, mReplayInfo_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
     Holder_copy(game, out, &g_08CF6ED8);
     frame.close();
-    func_08841808(game, out, source);
+    mReplayInfo_take_or_empty(game, out, source);
 }
 
 // Sets the vtable of self (a0) to 0x08CBD678, destroys and clears the owned object at self+0x18 (passing the word at
@@ -166,7 +166,7 @@ GT_FUNCTION(0x0884C5F4u, func_0884C5F4, Word, (Game &game, Ptr<mCarThin> self, u
 GT_FUNCTION(0x0884CB98u, func_0884CB98, Word, (Game &game, Ptr<u32> object, u32, u32 second, u32 third, u32 fourth)) {
     GT_FRAME(0x30u);
     const Ptr<mCarThin> record = allocate_memory(game, 0x28u, 4u);
-    func_0884C590(game, record, 4u, second, third, fourth);
+    mCarThin_construct_2(game, record, 4u, second, third, fourth);
     put(game, frame.at(0u), record);
     return Holder_copy(game, object, frame.at(0u));
 }
@@ -187,11 +187,11 @@ GT_FUNCTION(0x0884D550u, func_0884D550, Word, (Game &game, Ptr<mCarDriverParamet
 }
 
 // Copy-constructs `out` (a0) from `source` (a1) with the 0x08CF6ED8 constructor and then tail-calls 0x08858784(out, source).
-GT_FUNCTION(0x08858830u, func_08858830, Void, (Game &game, Ptr<u32> out, u32 source)) {
+GT_FUNCTION(0x08858830u, mCarObject_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
     Holder_copy(game, out, &g_08CF6ED8);
     frame.close();
-    func_08858784(game, out, source);
+    mCarObject_take_or_empty(game, out, source);
 }
 
 // Locks the member at self+8 (guest::heap_lock), calls 0x088619A8(word(self+4), vtable+0x7C, +0x80, +0x84, and the word at

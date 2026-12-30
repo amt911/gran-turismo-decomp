@@ -324,11 +324,11 @@ GT_FUNCTION(0x08C02250u, func_08C02250, Word, (Game &game, u32 self)) {
     return func_089CB0C0(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C02258u, func_08C02258, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C02258u, mMBox_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mMBox_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C02260u, func_08C02260, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C02260u, mMBox_destroy_from_part, Word, (Game &game, u32 self)) {
     return mMBox_destroy(game, self + 0xFFFFFFC8u);
 }
 
@@ -765,11 +765,11 @@ GT_FUNCTION(0x08C035A4u, func_08C035A4, Word, (Game &game, u32 self)) {
     return func_089D0358(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C035ACu, func_08C035AC, Void, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C035ACu, mListBox_destroy_and_free_from_part, Void, (Game &game, u32 self)) {
     mListBox_destroy_and_free(game, self + 0xFFFFFFC8u);
 }
 
-GT_FUNCTION(0x08C035B4u, func_08C035B4, Word, (Game &game, u32 self)) {
+GT_FUNCTION(0x08C035B4u, mListBox_destroy_from_part, Word, (Game &game, u32 self)) {
     return mListBox_destroy(game, self + 0xFFFFFFC8u);
 }
 

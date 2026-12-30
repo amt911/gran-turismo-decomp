@@ -81,7 +81,7 @@ GT_FUNCTION(0x08C23038u, func_08C23038, Word, (Game &game, u32, Ptr<Object_08A61
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 value = func_08A6158C(game, object);
-    func_08A7C3A4(game, &local_0, value);
+    hModule_holder_from(game, &local_0, value);
     func_08A62C54(game, object, local_0);
     return gt_core_holder_destroy(game, &local_0);
 }
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08C282B0u, func_08C282B0, Word, (Game &game, Ptr<Object_08C28218> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    func_08A80BAC(game, &local_4, string_source);
+    hMethodObject_holder_from_2(game, &local_4, string_source);
     const u32 value = call_getter_443(game.rt, game.ctx, self, *source);
     const Method_443 method = bound_method_443(game, self + 0x1Cu, value);
     const u32 result = call_pointer(game, method.function, {method.object, address_of(local_4)}).v0;

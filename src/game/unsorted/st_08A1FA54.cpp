@@ -140,12 +140,12 @@ GT_FUNCTION(0x08A3676Cu, MSound_load, Word, (Game &game, u32, u32 name, s32 coun
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    func_08A354EC(game, &local_C, name);
+    mSound_holder_from_2(game, &local_C, name);
     if (count > 0) {
         const u32 object = holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xCu, {frame.at(0x10u), object});
-        func_08A354EC(game, &local_8, name);
+        mSound_holder_from_2(game, &local_8, name);
         const Ptr<mSound> found = local_8;
         u32 text = word(game, frame.at(0x10u));
         if (found == 0u) {
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08A3676Cu, MSound_load, Word, (Game &game, u32, u32 name, s32 coun
         gt_core_holder_destroy(game, &local_8);
         release_text_r344(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(0u));
     } else {
-        func_08A354EC(game, &local_4, name);
+        mSound_holder_from_2(game, &local_4, name);
         const Ptr<mSound> found = local_4;
         if (found == 0u) gt_core_null_object_check(game);
         func_08A35160(game, found, text_08CAD024);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08A37DD0u, func_08A37DD0, Word, (Game &game, u32 flag_word)) {
         g_08CF6750 = 0u;
     } else if (g_08CF6750 == 0u) {
         const Ptr<mRandom> object = allocate_memory(game, 0x9DCu, 4u);
-        func_08A37D94(game, object);
+        mRandom_construct(game, object);
         g_08CF6750 = object;
     }
     return g_08CF6750;
