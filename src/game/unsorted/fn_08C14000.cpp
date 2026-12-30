@@ -244,13 +244,13 @@ GT_FUNCTION(0x08C149ACu, get_mactor_property_map, Word, (Game &game)) {
             g_08D770D4 = &g_08D770C8;
             g_08D770D8 = 0u;
             g_08D770C8 = 0u;
-            g_08D770CC = 0u;
+            g_mactor_map_root = 0u;
             g_08D770D0 = &g_08D770C8;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D770B8));
             (void)libc_atexit(game, 0x08A10144u);
         }
     }
-    return &g_08D770C4;
+    return &g_mactor_property_map;
 }
 
 GT_FUNCTION(0x08C14A2Cu, func_08C14A2C, Word, (Game &game, u32 self)) {
@@ -452,7 +452,7 @@ GT_FUNCTION(0x08C15E14u, mMenuGameObjectManager_get_class, Word, (Game &game, Pt
 GT_FUNCTION(0x08C15E30u, mMenuGameObjectManager_destroy, Word, (Game &game, Ptr<mMenuGameObjectManager> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CD04B0;
+        self->method_table = methods_of_mMenuGameObjectManager;
         self->embedded_object_pointer = 0u;
         func_08B28BE0(game);
         func_08B28BE0(game);

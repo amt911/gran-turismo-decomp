@@ -53,7 +53,7 @@ GT_FUNCTION(0x08ADAB7Cu, get_contiguous_size_at_offset, Word, (Game &game, u32 i
 GT_FUNCTION(0x08ADB0D8u, func_08ADB0D8, Word, (Game &game)) {
     GT_FRAME(0x10u);
     call_enter_hook(game);
-    const u32 result = collect_node_values(game, &g_08D40610, 0u);
+    const u32 result = collect_node_values(game, &g_block_entry_list, 0u);
     call_leave_hook(game);
     return result;
 }

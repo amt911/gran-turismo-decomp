@@ -16,7 +16,7 @@ using namespace structured;
 namespace {
 
 void release_cell(Game &game, u32 data, u32 flag) {
-    constexpr u32 kEmptyCell = &g_08D74FD0;
+    constexpr u32 kEmptyCell = &g_empty_string_sentinel;
       // the delay slot of the empty-cell branch
     if (data - 0xCu == kEmptyCell) return;
     const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);

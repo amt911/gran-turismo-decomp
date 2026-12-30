@@ -28,7 +28,7 @@ GT_FUNCTION(0x08A43958u, mDomNode_set_item, Void, (Game &game, Ptr<mDomNode> out
     const u32 sp = frame.at(0u);
     // The inline release: v0 is left as the last call left it (or as it was, on the sentinel path).
     const auto release = [&](u32 held, u32 flag) {
-        if (held - 0x0Cu == &g_08D74FD0) return;
+        if (held - 0x0Cu == &g_empty_string_sentinel) return;
         const u32 count = exchange_and_add(game, held - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) String_free_block(game, held - 0x0Cu);
     };
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08A43958u, mDomNode_set_item, Void, (Game &game, Ptr<mDomNode> out
         const u32 source = first_input->f0;
         if (source == 0u) gt_core_null_object_check(game);
         call_slot(game, source, 0x0Cu, {sp + 8u, source});
-        func_08A40C14(game, sp + 4u, &g_08CF6ED8);
+        func_08A40C14(game, sp + 4u, &g_empty_holder);
         push_or_erase_by_key(game, output, sp + 8u, sp + 4u);
         gt_core_holder_destroy(game, sp + 4u);
         release(word(game, sp + 8u), sp);

@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A68DF4u, hTextWriter_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08A69208 on the object whose pointer is in the global at 0x08CFF304.
 GT_FUNCTION(0x08A69330u, hTextWriter_fill_class, Word, (Game &game)) {
-    return hTextWriter_register_members(game, g_08CFF304);
+    return hTextWriter_register_members(game, g_htextwriter_class);
 }
 
 } // namespace gt::game

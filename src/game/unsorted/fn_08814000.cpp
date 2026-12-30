@@ -74,7 +74,7 @@ GT_FUNCTION(0x088171E4u, set_minimap_transform, Void, (Game &game, u32 source)) 
     const float ac = hot::psp_mul(a, sc);
     const float sum = as + bc;
     const float difference = ac - bs;
-    constexpr u32 kTransform = &g_08CE2A04;
+    constexpr u32 kTransform = &g_minimap_transform;
     put_float(game, kTransform + 0xCu, -ss);
     put(game, kTransform + 0x20u, 0u);
     put_float(game, kTransform + 0x1Cu, half_height - sum);
@@ -154,7 +154,7 @@ GT_FUNCTION(0x088175B8u, register_subsystems, Word, (Game &game, Ptr<Object_0881
 }
 
 GT_FUNCTION(0x08817918u, mCalendar_the_class, Word, (Game &game)) {
-    return g_08CE2A94;
+    return g_mcalendar_class;
 }
 
 GT_FUNCTION(0x08817960u, store_queried_value, Word, (Game &game, Ptr<u32> value)) {
@@ -184,12 +184,12 @@ GT_FUNCTION(0x08817A0Cu, Calendar_incDate, Word, (Game &game, Ptr<Object_08817A0
 GT_FUNCTION(0x08817A1Cu, mCalendar_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CE2A94 = result;
+    g_mcalendar_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08817A40u, mCalendar_forget_class, Word, (Game &game)) {
-    g_08CE2A94 = 0u;
+    g_mcalendar_class = 0u;
     return ((data_08CEAA94) & 0xFFFF0000u);
 }
 
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08817A54u, func_08817A54, Word, (Game &game, Ptr<Object_08817A54> 
 }
 
 GT_FUNCTION(0x08817A5Cu, func_08817A5C, Word, (Game &game)) {
-    return g_08CDF7C4;
+    return g_named_entry_kind_0b;
 }
 
 GT_FUNCTION(0x08817B08u, func_08817B08, Word, (Game &)) {
@@ -278,7 +278,7 @@ GT_FUNCTION(0x08817F20u, mCalendar_take_or_empty, Word, (Game &game, Ptr<u32> ou
 }
 
 GT_FUNCTION(0x08817FCCu, mCalendar_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mCalendar_take_or_empty(game, out, source);
 }
 

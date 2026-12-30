@@ -55,7 +55,7 @@ GT_FUNCTION(0x088085ACu, hMapArray_enlist_at_start, Word, (Game &game)) {
 
 // Forwards to 0x08808D54 with the object held in the global at 0x08CE28FC.
 GT_FUNCTION(0x08808E54u, hMapArray_fill_class, Word, (Game &game)) {
-    return hMapArray_register_members(game, g_08CE28FC);
+    return hMapArray_register_members(game, g_hmap_array_class);
 }
 
 // Forwards to 0x08809B30 with the constant arguments 1 and 0xFFFF.
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08809B80u, mRenderControl_enlist_at_start, Word, (Game &game)) {
 
 // Forwards to 0x0880A130 with the object held in the global at 0x08CE2940.
 GT_FUNCTION(0x0880A240u, mRenderControl_fill_class, Word, (Game &game)) {
-    return mRenderControl_register_members(game, g_08CE2940);
+    return mRenderControl_register_members(game, g_render_control_class);
 }
 
 // Forwards to 0x0880A5B0 with the constant arguments 1 and 0xFFFF.
@@ -75,7 +75,7 @@ GT_FUNCTION(0x0880A600u, mRenderControlFace_enlist_at_start, Word, (Game &game))
 
 // Forwards to 0x0880A924 with the object held in the global at 0x08CE295C.
 GT_FUNCTION(0x0880AA04u, mRenderControlFace_fill_class, Word, (Game &game)) {
-    return mRenderControlFace_register_members(game, g_08CE295C);
+    return mRenderControlFace_register_members(game, g_render_control_face_class);
 }
 
 // Forwards to 0x0880AAB8 with the constant arguments 1 and 0xFFFF.
@@ -85,7 +85,7 @@ GT_FUNCTION(0x0880AB08u, mSpectatorDisplayFace_enlist_at_start, Word, (Game &gam
 
 // Forwards to 0x0880AFAC with the object held in the global at 0x08CE2978.
 GT_FUNCTION(0x0880B0ECu, mSpectatorDisplayFace_fill_class, Word, (Game &game)) {
-    return mSpectatorDisplayFace_register_members(game, g_08CE2978);
+    return mSpectatorDisplayFace_register_members(game, g_spectator_display_face_class);
 }
 
 // Forwards to 0x0880B678 with the constant arguments 1 and 0xFFFF.

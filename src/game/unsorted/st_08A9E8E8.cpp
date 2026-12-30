@@ -29,8 +29,8 @@ constexpr u32 kExchangeAndAdd = 0x08B60804u;   // __exchange_and_add(int *, int)
 constexpr u32 kStringRepDestroy = 0x08B8542Cu; // _Rep::_M_destroy(rep *, const allocator &)
 constexpr u32 kStringUnshare = 0x08B88FF8u;    // std::string::_M_leak
 
-constexpr u32 kEmptyStringRep = &g_08D74FD0;
-constexpr u32 kEmptyStringChars = &g_08D74FDC;
+constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
+constexpr u32 kEmptyStringChars = &g_empty_string_table;
 constexpr u32 kZeros16 = data_08C8FA70;          // "0000000000000000"
 constexpr u32 kSpaces16 = data_08C8FA80;         // sixteen spaces
 constexpr u32 kDigitsLower = data_08C8FA90;      // "0123456789abcdef"

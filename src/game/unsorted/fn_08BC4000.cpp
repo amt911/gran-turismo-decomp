@@ -162,7 +162,7 @@ GT_FUNCTION(0x08BC48B4u, get_unsigned_char_type, Word, (Game &game)) {
     GT_FRAME(0x10u);
     if (g_08D76190 == 0) {
         if (static_cast<u32>(cxa_guard_acquire(game, &g_08D76190)) != 0u) {
-            put(game, kStatic + 8u, data_08C8A47C);
+            put(game, kStatic + 8u, data_static_type_descriptor);
             put(game, kStatic + 4u, 0u);
             put(game, kStatic + 0xCu, 0u);
             put(game, kStatic + 0x14u, 0u);
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08BC4CA8u, Class_08CC4F20_construct_with_new_object, Word, (Game &
     {
         const Ptr<Object_08B9BD70> self = value;
         const Ptr<Object_08BC4CA8_holder> holder = static_cast<u32>(operator_new(game, 8u));
-        holder->f0 = table_08D774A4;
+        holder->f0 = table_shared_empty_string;
         holder->f4 = 0u;
         self->f0 = 0u;
         self->f4 = 0u;
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08BC4E30u, Class_08CC4ED8_construct_with_new_holder, Word, (Game &
     {
         const Ptr<Object_08BC4DDC> self = value;
         const Ptr<Object_08BC4E30_holder> holder = static_cast<u32>(operator_new(game, 8u));
-        holder->f0 = table_08D752A4;
+        holder->f0 = table_shared_text;
         holder->f4 = 0u;
         self->answer = 0u;
         self->f4 = 0u;

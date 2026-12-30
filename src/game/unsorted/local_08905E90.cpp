@@ -17,7 +17,7 @@ using namespace structured;
 namespace {
 
 u32 global_object(Game &game) {
-    return func_08B09A04(game, g_08CF6648);
+    return func_08B09A04(game, g_pdi_network);
 }
 
 u32 inner_object(Game &game, u32 self) {

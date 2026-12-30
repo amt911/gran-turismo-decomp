@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AB95ECu, func_08AB95EC, Word, (Game &game, u32 object)) {
 // Returns 1 when any answers non-zero, else 0.
 GT_FUNCTION(0x08AB9624u, does_any_listener_accept_value, Word, (Game &game, u32 argument_value)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08AB9624_node> node = g_08D7717C;
+    Ptr<Object_08AB9624_node> node = g_listeners_list_head;
     if (node == 0u) {
         return 0u;
     }
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AB9624u, does_any_listener_accept_value, Word, (Game &game, u32 
 // Returns 1 when any answers non-zero, else 0.
 GT_FUNCTION(0x08AB98E8u, does_any_listener_handle_value, Word, (Game &game, u32 argument_value)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08AB98E8_node> node = g_08D7717C;
+    Ptr<Object_08AB98E8_node> node = g_listeners_list_head;
     if (node == 0u) {
         return 0u;
     }
@@ -111,8 +111,8 @@ GT_FUNCTION(0x08AB98E8u, does_any_listener_handle_value, Word, (Game &game, u32 
 // No arguments: walks the global list at 0x08D7717C, inserts each node's record into the table at 0x08CFFA10 (via 0x08B1FC10) before the
 // first entry whose +8 value is not below the record's virtual +8 value, calls virtual +0x10 on every table entry, then tail-calls 0x08ABA264.
 GT_FUNCTION(0x08AB9B04u, initialize_modules_in_order, Void, (Game &game)) {
-    constexpr u32 kList = &g_08D7717C;
-    constexpr u32 kTable = &g_08CFFA10;
+    constexpr u32 kList = &g_listeners_list_head;
+    constexpr u32 kTable = &g_module_table;
     {
         GT_FRAME(0x20u);
         Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {31u, 0x18u}, {21u, 0x14u}, {19u, 0x0Cu},

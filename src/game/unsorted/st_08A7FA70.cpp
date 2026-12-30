@@ -35,7 +35,7 @@ namespace {
 
 // Drops one use of the shared text at `text` (header 0xC bytes before it); the static empty text is never freed.
 static void release_text_099(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 kEmptyText = &g_08D74FD0;
+    constexpr u32 kEmptyText = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
     give(ctx, kEmptyText);
     if (header == kEmptyText) return;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08A8207Cu, find_entry_as_pair, Void, (Game &game, Ptr<u32> object,
     GT_FRAME(0x30u);
     GT_LOCAL(u32, created, 0u);
     GT_LOCAL(u32, found, 4u);
-    func_08A983D8(game, object, &g_08CF6ED8);
+    func_08A983D8(game, object, &g_empty_holder);
     assign_converted_value(game, address_of(found), list, key);
     if (found != 0u) {
         const Ptr<Object_08A8207C_entry> entry = find_predicate_map_node(game, address_of(list->root), address_of(found));
@@ -172,8 +172,8 @@ GT_FUNCTION(0x08A8207Cu, find_entry_as_pair, Void, (Game &game, Ptr<u32> object,
 GT_FUNCTION(0x08A823E4u, hMap_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     replace_field_38_099(game.rt, game.ctx, object, text_08CB1628, frame.at(0x0u));
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A81508u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08A81548u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A81508u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08A81548u);
     static constexpr u32 kMethods[][2] = {
         {text_08CB162C, 0x08A81838u}, {text_08CB1634, 0x08A81F34u}, {text_08CB163C, 0x08A815B8u},
         {text_08CB1644, 0x08A82014u}, {text_08CB164C, 0x08A82170u}, {text_08CB1654, 0x08A81E4Cu},
@@ -264,8 +264,8 @@ GT_FUNCTION(0x08A886C8u, compare_float_virtual_less_equal, Word, (Game &game, Pt
 GT_FUNCTION(0x08A889E4u, hFloat_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x120u);
     replace_field_38_099(game.rt, game.ctx, object, text_08CB19CC, frame.at(0x0u));
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A889A0u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08A87DC4u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A889A0u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08A87DC4u);
     register_attribute(game, object, text_08CB19D4, 0x08A8781Cu, 0x08A8781Cu);
 
     for (u32 offset = 0u; offset < 0xF0u; offset += 4u) {
@@ -273,13 +273,13 @@ GT_FUNCTION(0x08A889E4u, hFloat_register_members, Word, (Game &game, Ptr<Object_
     }
     u32 entry = frame.at(0x8u);
     Ptr<Object_08C2A6F4_1> name = word(game, entry);
-    u32 end_word = g_08CF6FDC;
+    u32 end_word = g_empty_symbol;
     u32 first_word = name->f0;
     while (first_word != end_word) {
         register_object_with_method_pair(game, object, name, entry + 4u);
         entry += 0xCu;
         name = word(game, entry);
-        end_word = g_08CF6FDC;
+        end_word = g_empty_symbol;
         first_word = name->f0;
     }
     return first_word;
@@ -289,7 +289,7 @@ GT_FUNCTION(0x08A889E4u, hFloat_register_members, Word, (Game &game, Ptr<Object_
 // +0x1C and runs the base destructor 0x08A72308.
 GT_FUNCTION(0x08A89308u, hFileStream_destroy, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     GT_FRAME(0x20u);
-    self->method_table = pointer_cast<Object_08A88C48_table>(methods_08CCF110);
+    self->method_table = pointer_cast<Object_08A88C48_table>(methods_of_hFileStream);
     close_file_stream_state(game, self);
     const u32 owns_handle = u8_at(game, self + 0x144u);
     if (owns_handle != 0u) {
@@ -315,8 +315,8 @@ GT_FUNCTION(0x08A8956Cu, hFileStream_new_object_for_2, Word, (Game &game, u32 se
 GT_FUNCTION(0x08A89B78u, hException_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
     replace_field_38_099(game.rt, game.ctx, object, text_08CB1B08, frame.at(0x0u));
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A89E08u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08A8A034u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A89E08u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08A8A034u);
     return register_attribute(game, object, text_08CB1B14, 0x08A89C9Cu, 0x08A89F5Cu);
 }
 

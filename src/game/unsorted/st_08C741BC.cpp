@@ -60,7 +60,7 @@ GT_FUNCTION(0x08C75D90u, append_string_object, Word, (Game &game, Ptr<Object_08C
         const Ptr<u8> placed = string->f0;
         put(game, placed - 4u, 0u);
         put(game, placed - 0xCu, needed);
-        placed[needed] = g_08CDBE28;
+        placed[needed] = g_text_terminator;
     }
     return string;
 }

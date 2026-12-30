@@ -89,7 +89,7 @@ GT_FUNCTION(0x089219DCu, func_089219DC, Word, (Game &game)) {
 // +0x1C a flags word; they come from the owner's object at +0x244 (virtual +0xC8) or from defaults.
 GT_FUNCTION(0x08921AF0u, fill_view_record, Void, (Game &game, Ptr<Object_08921AF0> record, Ptr<Object_0891FC34_3> owner, u32 kind)) {
     GT_FRAME(0x40u);
-    const u32 default_flags = g_08C8A87C;
+    const u32 default_flags = g_default_flags;
     for (u32 offset = 0u; offset < 0x18u; offset += 4u) put(game, record + offset, 0u);
     record->f18 = 50.0f;
     record->f1C = default_flags;

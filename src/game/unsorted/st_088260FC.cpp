@@ -158,7 +158,7 @@ GT_FUNCTION(0x0882D4BCu, post_script_event, Void, (Game &game, Ptr<Object_08809B
     gt_core_holder_destroy(game, &value);
     const u32 data = word(game, text);
     const u32 block = data - 0xCu;
-    const u32 empty_block = &g_08D74FD0;
+    const u32 empty_block = &g_empty_string_sentinel;
     if (block == empty_block) return;
     const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
     if (references <= 0) String_free_block(game, block);

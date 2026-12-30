@@ -50,7 +50,7 @@ GT_FUNCTION(0x08ABBB60u, get_object_value_or_default, Word, (Game &game, Ptr<Obj
             return call_address(game, table->f30, {object}).v0;
         }
     }
-    return data_08C905F4;
+    return data_default_object_value;
 }
 
 // Forwards to virtual +0x18 of the object *a0 as (object, a0, a1, a2, the low byte of flag_word).

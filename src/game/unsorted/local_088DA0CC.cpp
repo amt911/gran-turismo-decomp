@@ -97,7 +97,7 @@ GT_FUNCTION(0x08B9688Cu, release_string_range, Void, (Game &game, Ptr<u32> first
     for (Ptr<u32> entry = first; entry != last; ++entry) {
         const u32 text = *entry;
         const u32 object = text - 0xCu;
-        if (object == data_08D75298) continue;
+        if (object == data_shared_empty_cell) continue;
         if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, object);
     }
 }

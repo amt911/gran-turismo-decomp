@@ -104,7 +104,7 @@ GT_FUNCTION(0x0881BC1Cu, mCarCollection_deserialize_from_holder, Word, (Game &ga
 
 // Forwards to 0x0881C3E8 with the global word at 0x08CE2AC0.
 GT_FUNCTION(0x0881C890u, mCarCollection_fill_class, Word, (Game &game)) {
-    return mCarCollection_register_members(game, g_08CE2AC0);
+    return mCarCollection_register_members(game, g_mcarcollection_class);
 }
 
 // Script native (result, -, argc, argv): with arguments, stores in *result a new bool object holding what

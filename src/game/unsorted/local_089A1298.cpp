@@ -26,7 +26,7 @@ using namespace structured;
 // releases it through 0x08A5BC54 when present and answers 0x089D8D30(object).
 GT_FUNCTION(0x089A1298u, mScalarInterpolator_destroy_2, Word, (Game &game, Ptr<mScalarInterpolator> object)) {
     GT_FRAME(0x20u);
-    object->method_table = methods_08CCB3F0;
+    object->method_table = methods_of_mScalarInterpolator;
     object->second_method_table = methods_08CCB5DC;
     destroy_scalar_interpolator_elements(game, pointer_cast<Object_08BE5C0C>(object->records.begin), object->records.end, frame.at(0u));
     const Ptr<Object_08BE58C0_result> begin = pointer_cast<Object_08BE58C0_result>(object->records.begin);
@@ -66,8 +66,8 @@ GT_FUNCTION(0x08B22204u, Class_08CD9538_construct_3, Word, (Game &game, Ptr<Obje
     func_08C4FB18(game, self + 0x34u, self);
     Class_08CD95B0_construct(game, self + 0x40u);
     const Ptr<Object_0892B9DC_1> member = pointer_cast<Object_0892B9DC_1>(self->mutex.channel.f4);
-    self->mutex.channel.node.f8.f0 = &g_08D68B7C;
-    self->mutex.channel.node.f4 = &g_08D68B7C;
+    self->mutex.channel.node.f8.f0 = &g_default_packet;
+    self->mutex.channel.node.f4 = &g_default_packet;
     self->mutex.channel.node.f8.f4 = 0u;
     put(game, self + 0x68u, 0u);
     put(game, self + 0x6Cu, 0u);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08B22204u, Class_08CD9538_construct_3, Word, (Game &game, Ptr<Obje
         frame.close();
         return append_object_node_locked(game, pointer_cast<Object_08B21AAC>(member), pointer_cast<Object_08A18764>(self));
     }
-    return &g_08D68B7C;
+    return &g_default_packet;
 }
 
 } // namespace gt::game

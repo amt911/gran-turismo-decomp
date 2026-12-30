@@ -83,11 +83,11 @@ GT_FUNCTION(0x08B2C9B0u, Class_08CDA710_construct_2, Word, (Game &game, Ptr<Obje
 // Event handler: a1 + 4 holds event bits. Unless 0x08D68CF8 is 1, bit 0x80 with bit 1 starts a worker (handle kept at
 // 0x08D68D58); with other bits it sets the state 0x08D68D40. The busy byte is 0x08D68D4C. Returns 0.
 GT_FUNCTION(0x08B2D314u, handle_event_bits, Word, (Game &game, u32, Ptr<Object_08B2D314_1> message)) {
-    constexpr Ptr<Object_08B2D314_state_address> state_address = &g_08D68D40;
-    constexpr Ptr<u8> busy_address = &g_08D68D4C;
+    constexpr Ptr<Object_08B2D314_state_address> state_address = &g_usb_event_state;
+    constexpr Ptr<u8> busy_address = &g_usb_transfer_busy;
     constexpr Ptr<Object_08B2D314_handle_address> handle_address = &g_08D68D58;
     GT_FRAME(0x20u);
-    const u32 running = g_08D68CF8;
+    const u32 running = g_usb_send_state;
     *busy_address = 1u;
     if (running == 1u) {
         *busy_address = 0u;

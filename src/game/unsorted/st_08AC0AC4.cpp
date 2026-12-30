@@ -22,11 +22,11 @@ using namespace structured;
 // tail-calls 0x08AC0EA4, both with the table 0x08CFFB80; otherwise gives 0xFFFF.
 GT_FUNCTION(0x08AC0AC4u, construct_or_destroy_static_object_2, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) Class_08CD6500_construct_2(game, pointer_cast<u32>(&g_08CFFB80));
+        if (priority == 0xFFFFu) Class_08CD6500_construct_2(game, pointer_cast<u32>(&g_global_request_object));
         return;
     }
     if (phase == 0u && priority == 0xFFFFu) {
-        Class_08CD6500_destroy(game, pointer_cast<u32>(&g_08CFFB80));
+        Class_08CD6500_destroy(game, pointer_cast<u32>(&g_global_request_object));
     }
 }
 

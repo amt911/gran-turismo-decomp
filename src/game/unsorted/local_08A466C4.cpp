@@ -48,7 +48,7 @@ u32 walk_table_entries(Game &game, u32 owner, u32 type_name, u32 table_begin, u3
 } // namespace
 
 GT_FUNCTION(0x08A466C4u, walk_table_entries_2, Word, (Game &game, Ptr<Object_08A466C4> owner)) {
-    return walk_table_entries(game, owner, text_08CAE414, data_08CDEFD8, data_08CDF018, text_08CAE370);
+    return walk_table_entries(game, owner, text_08CAE414, data_entry_list_end, data_four_constant_table, text_08CAE370);
 }
 
 } // namespace gt::game

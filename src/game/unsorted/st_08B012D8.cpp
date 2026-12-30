@@ -221,20 +221,20 @@ GT_FUNCTION(0x08B32DA0u, construct_or_destroy_static_objects_2, Void, (Game &gam
         return;
     }
     if (selector == 1u) {
-        Class_08CDA820_construct(game, &g_08D69198, &g_08D691B4);
-        func_08B218D4(game, &g_08D691AC, g_08CE0C8C, &g_08D69198);
-        const u32 old = g_08D773F0;
-        g_08D773F0 = &g_08D691A4;
+        Class_08CDA820_construct(game, &g_static_object_slot_0, &g_id_request_packet);
+        func_08B218D4(game, &g_08D691AC, g_08CE0C8C, &g_static_object_slot_0);
+        const u32 old = g_value_chain_head;
+        g_value_chain_head = &g_08D691A4;
         g_08D691A4 = old;
         g_08D691A8 = &g_08D691AC;
         frame.close();
-        func_08B20BE0(game, &g_08D6918C, 0x08B32A3Cu, 0x08B32A54u, 0x08B32A6Cu);
+        func_08B20BE0(game, &g_static_object_list_node, 0x08B32A3Cu, 0x08B32A54u, 0x08B32A6Cu);
     } else {
         func_08B20BF8(game);
         func_08B218E8(game);
-        const Ptr<u32> block = g_08D69198->method_table;
+        const Ptr<u32> block = g_static_object_slot_0->method_table;
         frame.close();
-        call_address(game, *block, {&g_08D69198});
+        call_address(game, *block, {&g_static_object_slot_0});
     }
 }
 

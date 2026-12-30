@@ -33,8 +33,8 @@ GT_FUNCTION(0x08A876C8u, hFloat_construct, Word, (Game &game, Ptr<hFloat> self, 
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f14 = value;
-    self->method_table = pointer_cast<Object_08A876C8_0>(methods_08CBBF20);
-    return methods_08CBBF20;
+    self->method_table = pointer_cast<Object_08A876C8_0>(methods_of_hFloat);
+    return methods_of_hFloat;
 }
 
 // If dst != src, calls 0x08A781D4(dst, src) and copies the float at src+0x14 to dst+0x14 (f0 = it); returns dst.
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A88894u, decrement_float_member_prefix, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x08A89AA0u, hException_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, out, &g_08CF6ED8);
+        Holder_copy(game, out, &g_empty_holder);
     }
     hException_take_or_empty(game, out, source);
 }
@@ -86,8 +86,8 @@ GT_FUNCTION(0x08A89AA0u, hException_holder_from, Void, (Game &game, Ptr<u32> out
 GT_FUNCTION(0x08A8A214u, hElementVariable_construct_2, Word, (Game &game, Ptr<hElementVariable> object, Ptr<u32> value, Ptr<u32> last)) {
     {
         GT_FRAME(0x10u);
-        hVariable_construct(game, pointer_cast<hVariable>(object), &g_08CF6FDC);
-        object->method_table = methods_08CD3438;
+        hVariable_construct(game, pointer_cast<hVariable>(object), &g_empty_symbol);
+        object->method_table = methods_of_hElementVariable;
         Holder_copy_3(game, object + 0x18u, value);
     }
     return Holder_copy_3(game, object + 0x1Cu, last);
@@ -98,8 +98,8 @@ GT_FUNCTION(0x08A8A214u, hElementVariable_construct_2, Word, (Game &game, Ptr<hE
 GT_FUNCTION(0x08A8A278u, hElementVariable_construct, Void, (Game &game, Ptr<hElementVariable> object, Ptr<u32> value, Ptr<u32> last)) {
     {
         GT_FRAME(0x10u);
-        hVariable_construct(game, pointer_cast<hVariable>(object), &g_08CF6FDC);
-        object->method_table = methods_08CD3438;
+        hVariable_construct(game, pointer_cast<hVariable>(object), &g_empty_symbol);
+        object->method_table = methods_of_hElementVariable;
         Holder_copy_3(game, object + 0x18u, value);
     }
     Holder_copy_3(game, object + 0x1Cu, last);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A8A278u, hElementVariable_construct, Void, (Game &game, Ptr<hEle
 GT_FUNCTION(0x08A8A690u, hElementVariable_destroy, Word, (Game &game, Ptr<hElementVariable> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CD3438;
+        self->method_table = methods_of_hElementVariable;
         gt_core_holder_destroy(game, self + 0x1Cu);
         gt_core_holder_destroy(game, address_of(self->element_value));
     }
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08A8A690u, hElementVariable_destroy, Word, (Game &game, Ptr<hEleme
 GT_FUNCTION(0x08A8AE70u, func_08A8AE70, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A8ADC0_1> source)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, out, &g_08CF6ED8);
+        Holder_copy(game, out, &g_empty_holder);
     }
     assign_as_double(game, out, source);
 }

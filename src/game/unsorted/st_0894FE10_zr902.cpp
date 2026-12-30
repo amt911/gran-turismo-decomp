@@ -23,7 +23,7 @@ static float magnitude_zr902(float value) { return value < 0.0f ? -value : value
 // Gain for an extent past the table's limit: 1 up to the limit, then a ramp towards the upper bound that goes down to 0
 // (mode word set) or up to 2 (mode word clear).
 static float gain_curve_zr902(Runtime &rt, float extent, u32 limit_offset, u32 mode_offset, u32 high_offset) {
-    const u32 table = &g_08CF2F54;
+    const u32 table = &g_yaw_ratio_target;
     const float limit = float_at(rt, table + limit_offset);
     if (!(limit < extent)) return 1.0f;
     const u32 falling = word(rt, table + mode_offset);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x0894FE10u, compute_yaw_ratio_and_gain, Void,
     const Ptr<CarRecord> car = self->record;
     const Ptr<CarState> data = self->state;
     const u32 kind = car->vehicle_state.drivetrain_type;
-    bool limited = g_08CF2F54->f0 != 0u;
+    bool limited = g_yaw_ratio_target->f0 != 0u;
     const float scale = data->speed;
     if (kind == 0xBu) limited = true;
     local_0 = out_span;

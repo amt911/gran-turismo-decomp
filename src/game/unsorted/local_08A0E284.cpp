@@ -51,13 +51,13 @@ u64 static_object_record(Game &game, u32 guard, u32 object, u32 pointer, u32 cla
 // Releases a text record unless it is the static empty record or its reference count stays positive.
 void release_text_083(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // Builds a record on the stack, reads a text through `stream`'s virtual method, and releases the previous text.
 void read_record_083(Game &game, u32 stream, u32 record, u32 tag, u32 target, u32 third) {
-    put(game, record + 4u, &g_08D74FDC);
+    put(game, record + 4u, &g_empty_string_table);
     put(game, record + 8u, 0xFFFFFFFFu);
     put(game, record, tag);
     put(game, record + 0xCu, target);
@@ -87,12 +87,12 @@ GT_FUNCTION(0x08A0E33Cu, mBox_load_pad_top, Word, (Game &game, Ptr<mVBox> self, 
 
 // Initialises the static object record guarded at 0x08D754D0 and returns it.
 GT_FUNCTION(0x08B9E208u, func_08B9E208, DoubleWord, (Game &game)) {
-    return static_object_record(game, data_08D754D0, data_08D75AAC, data_08C89848, methods_08CC01D0);
+    return static_object_record(game, data_08D754D0, data_08D75AAC, data_record_type_descriptor, methods_08CC01D0);
 }
 
 // Initialises the static object record guarded at 0x08D761C0 and returns it.
 GT_FUNCTION(0x08BBD034u, init_static_object_record, DoubleWord, (Game &game)) {
-    return static_object_record(game, data_08D761C0, data_08D7644C, data_08C8A47C, methods_08CC43B8);
+    return static_object_record(game, data_08D761C0, data_08D7644C, data_static_type_descriptor, methods_08CC43B8);
 }
 
 } // namespace gt::game

@@ -137,14 +137,14 @@ GT_FUNCTION(0x089AECECu, MRenderContext_unloadGpb, Word, (Game &game, u32, u32, 
         const Ptr<Object_0881B068> result_word = result;
         if (result_word == 0u) gt_core_null_object_check(game);
         GT_LOCAL(Object_08B85EB8, first, 0x18u);
-        String_from_text(game, &first, table_08C8C74C, frame.at(4u));
+        String_from_text(game, &first, table_render_context_text, frame.at(4u));
         const u32 object = pair->f0;
         checked(object);
         GT_LOCAL(u32, second, 0x14u);
         call_virtual(game, object, 0xCu, {address_of(second), object});
         remove_entry_by_key_parts(game, result_word, pointer_cast<u32>(&first), &second);
-        release_string(game, address_of(second), &g_08D74FD0, 0x08B8542Cu, frame.at(3u));
-        release_string(game, address_of(first), &g_08D74FD0, 0x08B8542Cu, frame.at(2u));
+        release_string(game, address_of(second), &g_empty_string_sentinel, 0x08B8542Cu, frame.at(3u));
+        release_string(game, address_of(first), &g_empty_string_sentinel, 0x08B8542Cu, frame.at(2u));
         return gt_core_holder_destroy(game, &result);
     }
     if (mode != 2u) {
@@ -163,8 +163,8 @@ GT_FUNCTION(0x089AECECu, MRenderContext_unloadGpb, Word, (Game &game, u32, u32, 
     GT_LOCAL(u32, second, 8u);
     call_virtual(game, right, 0xCu, {address_of(second), right});
     remove_entry_by_key_parts(game, result_word, &first, &second);
-    release_string(game, address_of(second), &g_08D74FD0, 0x08B8542Cu, frame.at(1u));
-    release_string(game, address_of(first), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
+    release_string(game, address_of(second), &g_empty_string_sentinel, 0x08B8542Cu, frame.at(1u));
+    release_string(game, address_of(first), &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0u));
     return gt_core_holder_destroy(game, &result);
 }
 
@@ -177,7 +177,7 @@ GT_FUNCTION(0x089AECECu, MRenderContext_unloadGpb, Word, (Game &game, u32, u32, 
 // String_free_block); returns result.
 GT_FUNCTION(0x08A6A40Cu, quote_identifier_if_needed, Void, (Game &game, u32 result, Ptr<Object_08A6A40C_1> source)) {
     GT_FRAME(0x40u);
-    constexpr u32 kEmpty = &g_08D74FD0;
+    constexpr u32 kEmpty = &g_empty_string_sentinel;
     constexpr u32 kFree = 0x08B8542Cu;
     GT_LOCAL(u32, working, 4u);
     GT_LOCAL(u32, second, 8u);
@@ -225,9 +225,9 @@ GT_FUNCTION(0x08A6A40Cu, quote_identifier_if_needed, Void, (Game &game, u32 resu
     }
     second = kEmpty + 0xCu;
     if (quoted) {
-        String_append_text(game, pointer_cast<Object_08BEED1C>(&second), table_08CB04CC, 1u);
+        String_append_text(game, pointer_cast<Object_08BEED1C>(&second), table_symbol_escape_text, 1u);
         append_byte_string_in_place(game, pointer_cast<Object_08B89054>(&second), pointer_cast<Object_08B89054_1>(&working));
-        String_append_text(game, pointer_cast<Object_08BEED1C>(&second), table_08CB04CC, 1u);
+        String_append_text(game, pointer_cast<Object_08BEED1C>(&second), table_symbol_escape_text, 1u);
     } else {
         String_assign(game, &second, &working);
     }
@@ -245,10 +245,10 @@ GT_FUNCTION(0x08A6A40Cu, quote_identifier_if_needed, Void, (Game &game, u32 resu
 // assigned. Strings released (empty rep 0x08D74FD0, free String_free_block), the object destroyed; returns self.
 GT_FUNCTION(0x08A7F5FCu, make_unique_name, Void, (Game &game, Ptr<u32> self, Ptr<Object_08808D54> table, Ptr<u32> key)) {
     GT_FRAME(0x80u);
-    constexpr u32 kEmpty = &g_08D74FD0;
+    constexpr u32 kEmpty = &g_empty_string_sentinel;
     constexpr u32 kFree = 0x08B8542Cu;
     Symbol_copy(game, self, key);
-    if (*self != g_08CF6FDC) {
+    if (*self != g_empty_symbol) {
         GT_LOCAL(u32, object, 0xCu);
         GT_LOCAL(Object_08B8D8B4_1, name, 0x10u);
         GT_LOCAL(Object_08B8D96C, prefix, 0x14u);
@@ -337,7 +337,7 @@ GT_FUNCTION(0x08C30F28u, fill_insert_strings, Void, (Game &game, Ptr<Object_08C3
             assign_string_to_range(game, position, end, pointer_cast<u32>(&copy));
         }
           // the empty-rep compare
-        release_string(game, address_of(copy), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
+        release_string(game, address_of(copy), &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0u));
         return;
     }
     const u32 size = static_cast<u32>(signed_of(vector->end - vector->begin) >> 2);

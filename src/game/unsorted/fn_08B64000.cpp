@@ -68,12 +68,12 @@ GT_FUNCTION(0x08B64178u, func_08B64178, Word, (Game &game, Ptr<Object_08B64178> 
 // 0x08B64188: releases word(node) for every node of the list 0x08CE1F30 (next at +4), then clears the head.
 GT_FUNCTION(0x08B64188u, delete_all_listed_mutexes, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08B64188_node> node = g_08CE1F30;
+    Ptr<Object_08B64188_node> node = g_mutex_list_head;
     while (node != 0u) {
         platform::delete_mutex(game, node->f0);
         node = node->f4;
     }
-    g_08CE1F30 = 0u;
+    g_mutex_list_head = 0u;
 }
 
 // 0x08B641D0: platform::create_mutex(0x08CB5B6C, 0x200, 0, 0) makes the node stored at 0x08D721B8; the list head at 0x08CE1F30
@@ -82,15 +82,15 @@ GT_FUNCTION(0x08B64188u, delete_all_listed_mutexes, Void, (Game &game)) {
 GT_FUNCTION(0x08B641D0u, create_listed_mutex, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 node = platform::create_mutex(game, text_08CB5B6C, 0x200u, 0, 0u);
-    g_08D721B8 = node;
-    u32 head = g_08CE1F30;
+    g_listed_mutex = node;
+    u32 head = g_mutex_list_head;
     if (head == 0u) {
         libc_atexit(game, 0x08B64188u);
-        head = g_08CE1F30;
+        head = g_mutex_list_head;
     }
-    g_08CE1F30 = &g_08D721B8;
+    g_mutex_list_head = &g_listed_mutex;
     g_08D721BC = head;
-    return &g_08D721B8;
+    return &g_listed_mutex;
 }
 
 GT_FUNCTION(0x08B64354u, func_08B64354, Word, (Game &game, Ptr<u32> self)) {
@@ -337,7 +337,7 @@ GT_FUNCTION(0x08B649D4u, ignore_characters, Word, (Game &game, Ptr<Object_08B5FE
 }
 
 GT_FUNCTION(0x08B64CC0u, func_08B64CC0, Word, (Game &)) {
-    return table_08C96BD9;
+    return table_character_classes;
 }
 
 // Case flip by the table at +0x18: adds 0x20 to the character when bit 0 of its table entry is set.
@@ -677,7 +677,7 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
         low = static_cast<u32>(rounded);
         high = static_cast<u32>(rounded >> 32);
     }
-    const u32 mode = g_08C96698;
+    const u32 mode = g_math_mode;
     const auto raise = [&](u32 value) {
         const Ptr<Object_08B6683C_where> where = get_thread_record(game);
         where->f0 = value;
@@ -767,8 +767,8 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
             return;
         }
         // The mode-dependent seed pair: the globals at 0x08C96690 / 0x08C96694 held on the frame at 0x30 / 0x34.
-        local_30 = g_08C96690;
-        local_34 = g_08C96694;
+        local_30 = g_math_constant_low;
+        local_34 = g_math_constant_high;
         local_18 = local_30;
         local_1C = local_34;
         const u64 inner = multiply_doubles(game, second_low, second_high, g_08CB65F0, g_08CB65F4);
@@ -843,8 +843,8 @@ GT_FUNCTION(0x08B6683Cu, compute_power_checked, DoubleWord, (Game &game, u32 fir
                 zero_then_edom();
                 return;
             }
-            local_18 = g_08C96690;
-            local_1C = g_08C96694 ^ 0x80000000u;
+            local_18 = g_math_constant_low;
+            local_1C = g_math_constant_high ^ 0x80000000u;
             if (mode != 2u) finish_with_edom();
             else raise_edom();
             return;
@@ -877,7 +877,7 @@ GT_FUNCTION(0x08B66D54u, compute_arccosine_checked, Float, (Game &game, float va
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_20, 0x20u);
     const float result = compute_arccosine_2(game, value);
-    const u32 mode = g_08C96698;
+    const u32 mode = g_math_mode;
     if (mode == 0xFFFFFFFFu) {
         return result;
     }
@@ -921,7 +921,7 @@ GT_FUNCTION(0x08B66D54u, compute_arccosine_checked, Float, (Game &game, float va
 GT_FUNCTION(0x08B66E88u, compute_arcsine_checked, Float, (Game &game, float x)) {
     GT_FRAME(0x50u);
     const float result = compute_arcsine_2(game, x);
-    const u32 mode = g_08C96698;
+    const u32 mode = g_math_mode;
     if (mode == 0xFFFFFFFFu || func_08B6ECB0(game, x) != 0u) {
         return result;
     }
@@ -956,7 +956,7 @@ GT_FUNCTION(0x08B66E88u, compute_arcsine_checked, Float, (Game &game, float x)) 
 GT_FUNCTION(0x08B66FBCu, compute_arctangent2_checked, Float, (Game &game, float x, float y)) {
     GT_FRAME(0x50u);
     const float result = compute_arctangent2_2(game, x, y);
-    const u32 mode = g_08C96698;
+    const u32 mode = g_math_mode;
     if (mode == 0xFFFFFFFFu) return result;
     if (func_08B6ECB0(game, y) != 0u) return result;
     if (func_08B6ECB0(game, x) != 0u) return result;
@@ -996,7 +996,7 @@ GT_FUNCTION(0x08B66FBCu, compute_arctangent2_checked, Float, (Game &game, float 
 GT_FUNCTION(0x08B67720u, raise_to_power_checked, Float, (Game &game, float x, float y)) {
     GT_FRAME(0x60u);
     const float result = raise_to_power(game, x, y);
-    const u32 mode = g_08C96698;
+    const u32 mode = g_math_mode;
     const auto is_nan = [&](float value) { return func_08B6ECB0(game, value) != 0u; };
     const auto is_finite = [&](float value) { return is_float_finite(game, value) != 0u; };
     const u32 record = frame.at(0u);
@@ -1034,7 +1034,7 @@ GT_FUNCTION(0x08B67720u, raise_to_power_checked, Float, (Game &game, float x, fl
         return double_to_float(game, ret_low, ret_high);
     };
     const auto huge_retval = [&](bool negative) {
-        retval(g_08C96690, g_08C96694 ^ (negative ? 0x80000000u : 0u));
+        retval(g_math_constant_low, g_math_constant_high ^ (negative ? 0x80000000u : 0u));
     };
     if (mode == 0xFFFFFFFFu || is_nan(y)) return result;
     if (is_nan(x)) {
@@ -1081,8 +1081,8 @@ GT_FUNCTION(0x08B67720u, raise_to_power_checked, Float, (Game &game, float x, fl
         if (mode == 0u) {
             retval(g_08CB6620, g_08CB6624);
         } else {
-            huge_low = g_08C96690;
-            huge_high = g_08C96694;
+            huge_low = g_math_constant_low;
+            huge_high = g_math_constant_high;
             retval(huge_low, huge_high);
         }
         const float half = psp_mul(y, g_08CB62C4);
@@ -1134,7 +1134,7 @@ GT_FUNCTION(0x08B67C70u, compute_hyperbolic_sine_checked, Float, (Game &game, fl
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_20, 0x20u);
     const float converted = compute_hyperbolic_sine(game, incoming);
-    const u32 state = g_08C96698;
+    const u32 state = g_math_mode;
     if (state == 0xFFFFFFFFu) return converted;
     if (is_float_finite(game, converted) != 0u) return converted;
     if (is_float_finite(game, incoming) == 0u) return converted;
@@ -1171,8 +1171,8 @@ GT_FUNCTION(0x08B67C70u, compute_hyperbolic_sine_checked, Float, (Game &game, fl
             result = answer();
         }
     } else {
-        local_18 = g_08C96690;
-        local_1C = positive ? g_08C96694 : (g_08C96694 ^ 0x80000000u);
+        local_18 = g_math_constant_low;
+        local_1C = positive ? g_math_constant_high : (g_math_constant_high ^ 0x80000000u);
         if (state != 2u) {
             if (func_08B6E524(game) == 0u) {
                 store_error(0x22u);

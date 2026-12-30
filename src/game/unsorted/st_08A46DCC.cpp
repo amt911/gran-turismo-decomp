@@ -112,7 +112,7 @@ GT_FUNCTION(0x08A470A8u, adhoc_init_242DCC_GetInteger, Void, (Game &game, u32 li
     gt_core_holder_destroy(game, slot);
     const u32 cell = word(game, frame.at(0xCu));
     const u32 head = cell - 0xCu;
-    if (head == &g_08D74FD0) {
+    if (head == &g_empty_string_sentinel) {
         return;
     }
     if (signed_of(exchange_and_add(game, cell - 4u, 0xFFFFFFFFu)) > 0) return;
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08A471A0u, adhoc_init_242DCC_GetFloat, Void, (Game &game, u32 list
     gt_core_holder_destroy(game, slot);
     const u32 cell = word(game, frame.at(0xCu));
     const u32 head = cell - 0xCu;
-    if (head == &g_08D74FD0) {
+    if (head == &g_empty_string_sentinel) {
         return;
     }
     if (signed_of(exchange_and_add(game, cell - 4u, 0xFFFFFFFFu)) > 0) return;
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08A47294u, adhoc_init_242DCC_GetBool, Void, (Game &game, u32 list,
     gt_core_holder_destroy(game, slot);
     const u32 cell = word(game, frame.at(0xCu));
     const u32 head = cell - 0xCu;
-    if (head == &g_08D74FD0) {
+    if (head == &g_empty_string_sentinel) {
         return;
     }
     if (signed_of(exchange_and_add(game, cell - 4u, 0xFFFFFFFFu)) > 0) return;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08A4FD54u, destroy_string_and_arrays, Void, (Game &game, Ptr<Objec
     free_owned_arrays(game, pointer_cast<Object_08A4F6EC>(self));
     const u32 head = self->f0;
     const u32 node = head - 0xCu;
-    if (node == data_08D75298) {
+    if (node == data_shared_empty_cell) {
         return;
     }
     if (signed_of(exchange_and_add(game, head - 4u, 0xFFFFFFFFu)) > 0) return;

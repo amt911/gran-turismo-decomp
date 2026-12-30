@@ -31,11 +31,11 @@ static void store_last_675(Game &game, u32 slot, u32 character, u32 grown) {
     const u32 text = word(game, slot);
     put(game, text - 4u, 0u);
     put(game, text - 0xCu, grown);
-    put8(game, text + grown, g_08CDBE28);
+    put8(game, text + grown, g_text_terminator);
 }
 static void release_string_675(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D77498) return;
+    if (header == &g_empty_string_rep) return;
     if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08C74884(game, header);
 }
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08C6500Cu, put_money_digits, DoubleWord, (Game &game, Ptr<Object_0
     put8(game, frame.at(0x24u), failed);
     const u32 ctype_value = get_entry_for_locale_id(game, locale);
     put(game, frame.at(0x48u), ctype_value);
-    const u32 index = LocaleId_index_of(game, &g_08D77490);
+    const u32 index = LocaleId_index_of(game, &g_money_format_facet);
     const Ptr<Object_08C6500C_ios_loaded> ios_loaded = word(game, frame.at(0x4Cu));
     const Ptr<Object_08C6500C_cache_slot> cache_slot = ios_loaded->f6C->fC + index * 4u;
     Ptr<Object_08C6500C_punct> punct = cache_slot->f0;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08C6500Cu, put_money_digits, DoubleWord, (Game &game, Ptr<Object_0
     }
 
     if (count != 0u) {
-        put(game, number, table_08D774A4);
+        put(game, number, table_shared_empty_string);
         reserve_string_capacity_2(game, number, count * 2u);
         const s32 fraction = signed_of(punct->f2C);
         s32 whole = signed_of(count - static_cast<u32>(fraction));
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08C6500Cu, put_money_digits, DoubleWord, (Game &game, Ptr<Object_0
         u32 total = word(game, frame.at(0x3Cu)) + word(game, word(game, number) - 0xCu);
         if ((flags & 0x200u) != 0u) total += punct->f18;
         put(game, frame.at(0x30u), adjust);
-        put(game, output, table_08D774A4);
+        put(game, output, table_shared_empty_string);
         reserve_string_capacity_2(game, output, total * 2u);
 
         const u32 width = word(game, word(game, frame.at(0x4Cu)) + 8u);

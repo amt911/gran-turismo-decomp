@@ -31,14 +31,14 @@ namespace {
 // v0 = 0x089E2430's result.
 u32 destroy_object_with_members(Game &game, u32 self) {
     GT_FRAME(0x20u);
-    put(game, self, methods_08CC8288);
+    put(game, self, methods_of_mFrameImageFace);
     put(game, self + 0x38u, methods_08CC84C4);
     for (u32 offset = 0x268u; offset >= 0x24Cu; offset -= 4u) gt_core_holder_destroy(game, self + offset);
     const u32 offsets[8] = {0x248u, 0x244u, 0x240u, 0x23Cu, 0x238u, 0x234u, 0x230u, 0x22Cu};
     for (unsigned i = 0; i < 8u; ++i) {
         const u32 value = word(game, self + offsets[i]);
         const u32 object = value - 0xCu;
-        if (object == &g_08D74FD0) continue;
+        if (object == &g_empty_string_sentinel) continue;
         if (static_cast<s32>(exchange_and_add(game, value - 0x4u, 0xFFFFFFFFu)) > 0) continue;
         String_free_block(game, object);
     }
@@ -131,26 +131,26 @@ GT_FUNCTION(0x089F3F30u, mFrameImageFace_destroy, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08AF8CACu, compute_band_position, Float, (Game &game, Ptr<Object_08AF8CAC> self)) {
     GT_FRAME(0x50u);
     s32 count = static_cast<s32>(self->count);
-    const s32 limit = static_cast<s32>(g_08CE0A04);
+    const s32 limit = static_cast<s32>(g_band_position_limit);
     if (limit >= 0) {
         // `slt` then `movz`: the local byte unless the limit is below it, so the smaller of the two.
         put(game, frame.at(0x1Cu), static_cast<u32>(count));
-        count = static_cast<s32>(word(game, limit < count ? (&g_08CE0A04).address : frame.at(0x1Cu)));
+        count = static_cast<s32>(word(game, limit < count ? (&g_band_position_limit).address : frame.at(0x1Cu)));
     }
     if (count <= 0) {
         return 0.0f;
     }
-    const float scaled = own_call_float(game, 0x08B5420Cu, {self + 4u, g_08CE0A08});
-    const float value = hot::psp_mul(hot::psp_mul(scaled, self->scale), g_08CE0A1C);
+    const float scaled = own_call_float(game, 0x08B5420Cu, {self + 4u, g_size_on_screen_scale});
+    const float value = hot::psp_mul(hot::psp_mul(scaled, self->scale), g_band_scale_factor);
     float band = 0.0f < value ? value : 0.0f;
     if (!(band < 1.0f)) band = 1.0f;
-    const float ratio = g_08D4726C;
+    const float ratio = g_band_ratio;
     float fraction;
     if (0.99f < ratio) {
         fraction = 1.0f;
     } else {
         // pow(2, global) then pow(band, that), mapped through the ratio
-        const float exponent = own_call_float(game, 0x08B67720u, {}, {2.0f, g_08D47270});
+        const float exponent = own_call_float(game, 0x08B67720u, {}, {2.0f, g_band_exponent});
         const float powered = own_call_float(game, 0x08B67720u, {}, {band, exponent});
         fraction = (powered - ratio) / (1.0f - ratio);
     }
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08AF8CACu, compute_band_position, Float, (Game &game, Ptr<Object_0
     const float floored = own_call_float(game, 0x08B663B4u, {}, {position});
     float step = position - floored;
     step = step - 0.5f;
-    step = step / g_08CE0A18;
+    step = step / g_band_step_divisor;
     step = step + 0.5f;
     float tail = 0.0f < step ? step : 0.0f;
     if (!(tail < 1.0f)) tail = 1.0f;

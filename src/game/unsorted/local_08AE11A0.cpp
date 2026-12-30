@@ -21,7 +21,7 @@ void scaled_parameter(Game &game, u32 self, float value_in, float second, u32 co
     put_float(game, frame.at(0x24u), float_argument(context, 9));
     put_float(game, frame.at(0x20u), float_argument(context, 8));
     call_enter_hook(game);
-    const u32 count = g_08D4069C;
+    const u32 count = g_entry_capacity;
     Frame scratch(game, (count * 4u + 0xFu) & ~0xFu);
     const u32 collected = call_address(game, collect, {scratch.at(0u), key_is_object ? self : 0u, 0u}).v0;
     call_leave_hook(game);

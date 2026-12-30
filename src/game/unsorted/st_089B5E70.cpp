@@ -103,7 +103,7 @@ GT_FUNCTION(0x089B82A0u, mOptionMenu_handle_item_with_flag_override, Word, (Game
 
 // Calls 0x089B837C on the object held by the global at 0x08CF4C00.
 GT_FUNCTION(0x089B8574u, mOptionMenu_fill_class, Word, (Game &game)) {
-    return mOptionMenu_register_members(game, g_08CF4C00);
+    return mOptionMenu_register_members(game, g_option_menu_class);
 }
 
 // 0x089B88A4 with (1, 0xFFFF).
@@ -128,7 +128,7 @@ GT_FUNCTION(0x089B94A0u, mNodeGroup_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x089B99E4 on the object held by the global at 0x08CF4C7C.
 GT_FUNCTION(0x089B9B3Cu, mNodeGroup_fill_class, Word, (Game &game)) {
-    return mNodeGroup_register_members(game, g_08CF4C7C);
+    return mNodeGroup_register_members(game, g_node_group_class);
 }
 
 // Hands the object to 0x089BCC58 unless the word at +0x14 of what 0x08BFE5F4 returns is set.
@@ -148,7 +148,7 @@ GT_FUNCTION(0x089B9F74u, mNodeEvent_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x089B9F80 on the object held by the global at 0x08CF4CB8.
 GT_FUNCTION(0x089BA0A0u, mNodeEvent_fill_class, Word, (Game &game)) {
-    return mNodeEvent_register_members(game, g_08CF4CB8);
+    return mNodeEvent_register_members(game, g_node_event_class);
 }
 
 } // namespace gt::game

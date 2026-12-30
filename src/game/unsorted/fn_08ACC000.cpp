@@ -50,7 +50,7 @@ GT_FUNCTION(0x08ACC0F4u, shut_down_and_release_handle_2, Word, (Game &game, Ptr<
 
 GT_FUNCTION(0x08ACC2BCu, Class_08CD6AA0_construct, Void, (Game &game, Ptr<Object_08ACC2BC> self)) {
     GT_FRAME(0x10u);
-    Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_08D77204, &g_08D771D0);
+    Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_screen_frame_callbacks, &g_screen_frame_entries);
     self->method_table = methods_08CD6AA0;
     RecursiveLock_reset(game, address_of(self->recursive_lock));
     self->recursive_lock.node.f8.f0 = 0u;
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08ACC4A4u, func_08ACC4A4, Word, (Game &game, Ptr<Object_08ACC4A4> 
 // Class_08CD6AA0_construct with other constants:
 GT_FUNCTION(0x08ACC4ACu, Class_08CD6AA0_construct_2, Word, (Game &game, Ptr<Object_08ACC2BC> self)) {
     GT_FRAME(0x10u);
-    Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_08D77204, &g_08D771D0);
+    Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_screen_frame_callbacks, &g_screen_frame_entries);
     self->method_table = methods_08CD6AA0;
     const u32 result = RecursiveLock_reset(game, address_of(self->recursive_lock));
     self->recursive_lock.node.f8.f0 = 0u;
@@ -1216,14 +1216,14 @@ GT_FUNCTION(0x08ACF184u, func_08ACF184, Word, (Game &game, Ptr<Object_08ACF184> 
 GT_FUNCTION(0x08ACF2D4u, Class_08CD6B38_render_screen_frame, Word, (Game &game, Ptr<Object_08ACEFD4> self)) {
     GT_FRAME(0x20u);
     const float seconds = hot::psp_mul(static_cast<float>(static_cast<s32>(self->lock.channel.first_node)), std::bit_cast<float>(0x358637BDu));
-    run_first_entry_callback(game, table_08D77204);
-    run_second_entry_callback(game, table_08D77204);
-    run_first_timed_entry_callback(game, table_08D77204, seconds);
-    run_second_timed_entry_callback(game, table_08D77204, seconds);
-    run_third_timed_entry_callback(game, table_08D77204, seconds);
+    run_first_entry_callback(game, table_screen_frame_callbacks);
+    run_second_entry_callback(game, table_screen_frame_callbacks);
+    run_first_timed_entry_callback(game, table_screen_frame_callbacks, seconds);
+    run_second_timed_entry_callback(game, table_screen_frame_callbacks, seconds);
+    run_third_timed_entry_callback(game, table_screen_frame_callbacks, seconds);
     render::lock(game);
     begin_next_frame(game, self);
-    for_each_entry(game, &g_08D771D0, 0x08ABFC28u);
+    for_each_entry(game, &g_screen_frame_entries, 0x08ABFC28u);
     func_08ACF12C(game);
     sleep_microseconds(game, 0x320u);
     render::wait_for_list(game);
@@ -1318,7 +1318,7 @@ GT_FUNCTION(0x08ACFF28u, init_buffer_descriptor_copy, Word, (Game &game, Ptr<Obj
 }
 
 GT_FUNCTION(0x08ACFF50u, initialize_static_descriptor, Word, (Game &game, u32 initialise, u32 priority)) {
-    if (initialise == 1u && priority == 0xFFFFu) return init_buffer_descriptor(game, pointer_cast<Object_08ACFF00>(&g_08D00440));
+    if (initialise == 1u && priority == 0xFFFFu) return init_buffer_descriptor(game, pointer_cast<Object_08ACFF00>(&g_buffer_descriptor_table));
     return 0xFFFFu;
 }
 
@@ -1326,7 +1326,7 @@ GT_FUNCTION(0x08ACFF50u, initialize_static_descriptor, Word, (Game &game, u32 in
 GT_FUNCTION(0x08ACFF80u, Class_08CD6B88_construct, Void, (Game &game, Ptr<Object_08ACFF80> self)) {
     {
         GT_FRAME(0x10u);
-        (void)Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_08D77204, &g_08D771D0);
+        (void)Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_screen_frame_callbacks, &g_screen_frame_entries);
     }
     self->method_table = methods_08CD6B88;
     self->f60 = 0u;

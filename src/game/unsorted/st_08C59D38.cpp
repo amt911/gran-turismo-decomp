@@ -50,7 +50,7 @@ static u32 peek_210(Runtime &rt, AllegrexContext &ctx, u32 stream, u32 position)
 // Drops one reference to the shared string whose text is at `data` (the shared empty one at 0x08D77498 is left alone).
 static void release_string_210(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D77498) return;
+    if (header == &g_empty_string_rep) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0)
         call(rt, ctx, 0x08C74884u, {header, scratch});
 }

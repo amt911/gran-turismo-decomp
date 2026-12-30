@@ -21,9 +21,9 @@ s32 trunc_w_s(float value) {
 GT_FUNCTION(0x089061F4u, advance_playback_time, Void, (Game &game, Ptr<Object_08905EB4> self, float value)) {
     GT_FRAME(0x20u);
     const u32 scaled = static_cast<u32>(trunc_w_s(hot::psp_mul(value, 1000.0f)));
-    g_08CE9F28 = value;
-    const u32 total = g_08CE9F2C + scaled;
-    g_08CE9F2C = total;
+    g_playback_time = value;
+    const u32 total = g_playback_total + scaled;
+    g_playback_total = total;
       // mfc1 v0 / addu v1: a member callee that returns early leaves them
     for (u32 offset = 4u; offset <= 0x14u; offset += 4u) {
         func_08905984(game, word(game, self + offset));

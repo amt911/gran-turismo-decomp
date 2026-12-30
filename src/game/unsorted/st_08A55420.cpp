@@ -149,7 +149,7 @@ GT_FUNCTION(0x08A57548u, stRecord_to_float, Float, (Game &game, Ptr<Object_08A54
 GT_FUNCTION(0x08A57714u, stRecord_construct, Void, (Game &game, Ptr<Object_08A54104_1> self, Ptr<u32> first, u32 second, u32 third)) {
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = pointer_cast<Object_08A56CD8_table>(methods_08CB7730);
+    self->method_table = pointer_cast<Object_08A56CD8_table>(methods_of_stRecord);
     func_08A52A98(game, address_of(self->object_ref), first);
     func_08A56010(game, self + 0x18u, second);
     self->f1C = third;

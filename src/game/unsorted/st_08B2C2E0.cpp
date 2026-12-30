@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B2C4A4u, get_size_class_index, Word, (Game &, Ptr<Object_08B2C2E
 
 // Whether any of bits 16, 17 and 19 of the global word at 0x08D68D5C is set.
 GT_FUNCTION(0x08B2DE00u, func_08B2DE00, Word, (Game &game)) {
-    const u32 result = (g_08D68D5C & 0xB0000u) != 0u ? 1u : 0u;
+    const u32 result = (g_power_event_mask & 0xB0000u) != 0u ? 1u : 0u;
     return result;
 }
 
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B2E2C0u, clamp_priority_level, Word, (Game &, u32 centered_value
 // Calls 0x08B346BC(0x08D690C4) and returns 0x1046A.
 GT_FUNCTION(0x08B2E964u, wake_waiters_and_get_code, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    wake_pending_waiters(game, pointer_cast<Object_08B346BC>(&g_08D690C4));
+    wake_pending_waiters(game, pointer_cast<Object_08B346BC>(&g_global_waiter_lock));
     return 0x1046Au;
 }
 

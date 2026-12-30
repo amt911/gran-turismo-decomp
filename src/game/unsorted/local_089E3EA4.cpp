@@ -36,7 +36,7 @@ u32 apply_stream_vector(Game &game, u32 self, u32 stream, u32 target) {
     u32 returned = 0u;
     float x_value = 0.0f;
     float y_value = 0.0f;
-    constexpr u32 kEmptyStreamText = &g_08D74FD0;
+    constexpr u32 kEmptyStreamText = &g_empty_string_sentinel;
     Frame frame(game, 0x30u);
     const u32 vtable = word(game, stream);
     put(game, frame.at(0x10u), kEmptyStreamText + 0xCu);

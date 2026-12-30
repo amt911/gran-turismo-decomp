@@ -52,7 +52,7 @@ static u32 required_102(Runtime &rt, AllegrexContext &ctx, u32 object, u32 name)
 // is the second argument of the free.
 static void release_string_102(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A9FFD0u, copy_string_global_by_name, Void, (Game &game, Ptr<u8> 
     GT_LOCAL(u32, found, 0x10u);
     GT_LOCAL(Object_08A69B3C, key, 4u);
     acquire_initialized_instance(game, address_of(owner));
-    StringObject_make(game, &found, &g_08CFF348);
+    StringObject_make(game, &found, &g_global_string_object);
     const u32 handle = required_102(game.rt, game.ctx, owner, text_08CB277C);
     const Ptr<u32> slot = get_third_member_after_lock_2(game, handle);
     const u32 object = required_102(game.rt, game.ctx, *slot, text_08CB2784);

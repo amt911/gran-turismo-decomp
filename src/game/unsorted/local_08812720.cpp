@@ -64,7 +64,7 @@ GT_FUNCTION(0x08812720u, draw_three_digit_number, Void, (Game &game, Ptr<Object_
         const u32 digit = m - 10u * static_cast<u32>(quotient(signed_of(m), 10));
         row = table_row(game, *list, digit, 0x300u);
     } else {
-        row = record_floats(game, &g_08CE29F0);
+        row = record_floats(game, &g_blank_display_record);
     }
     set_texcoord_rect(game, window, 8u, row[0], row[1], row[2], row[3]);
     const u32 h = static_cast<u32>(quotient(signed_of(m), 10));
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08812720u, draw_three_digit_number, Void, (Game &game, Ptr<Object_
         const u32 digit = h - 10u * static_cast<u32>(quotient(signed_of(h), 10));
         row = table_row(game, *list, digit, 0x300u);
     } else {
-        row = record_floats(game, &g_08CE29F0);
+        row = record_floats(game, &g_blank_display_record);
     }
     frame.close();
     return set_texcoord_rect(game, window, 6u, row[0], row[1], row[2], row[3]);

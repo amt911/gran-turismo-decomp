@@ -33,7 +33,7 @@ void append_byte(Game &game, u32 slot, u32 value) {
 // Releases the string held in slot unless it is the shared empty cell; destroys it when the last reference goes.
 void release_string(Game &game, u32 slot) {
     const u32 data = word(game, slot);
-    if (data - 0xCu == &g_08D74FD0) return;
+    if (data - 0xCu == &g_empty_string_sentinel) return;
     const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(references) > 0) return;
     String_free_block(game, data - 0xCu);
@@ -50,9 +50,9 @@ GT_FUNCTION(0x08A473D0u, copy_with_decimal_comma, Void, (Game &game, u32 destina
     SavedAndReloaded saved(runtime, context, frame,
                            {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
                             {21u, 0x34u}, {22u, 0x38u}, {23u, 0x3Cu}, {31u, 0x40u}});
-    const u32 empty_data = &g_08D74FDC;
+    const u32 empty_data = &g_empty_string_table;
     put(game, frame.at(0x0Cu), empty_data);  // the string handed to the final construction
-    const u32 mode = g_08D69524->f0;
+    const u32 mode = g_language_setting->f0;
     const bool replace_dots = mode < 10u && ((1u << mode) & 0x3D8u) != 0u;
     if (replace_dots) {
         put(game, frame.at(0x10u), empty_data);  // the accumulated copy

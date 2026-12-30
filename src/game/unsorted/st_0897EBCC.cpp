@@ -46,7 +46,7 @@ GT_FUNCTION(0x0897FFA4u, mToolTipFace_localized_text_page, Word, (Game &game, u3
         func_0897E6A4(game, handle, &local_4);
         const u32 data = local_4;
         const u32 header = data - 0xCu;
-        if (header != &g_08D74FD0) {
+        if (header != &g_empty_string_sentinel) {
             if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0)
                 String_free_block(game, header);
         }
@@ -114,7 +114,7 @@ GT_FUNCTION(0x0898071Cu, mToolTipFace_font, Word, (Game &game, u32 object, u32 s
         self->f1B4 = mode;
         const u32 data = local_4;
         const u32 header = data - 0xCu;
-        if (header != &g_08D74FD0) {
+        if (header != &g_empty_string_sentinel) {
             if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0)
                 String_free_block(game, header);
         }

@@ -71,7 +71,7 @@ GT_FUNCTION(0x0883E3E0u, MSpecDB_getCourseLabelList, Word, (Game &game, u32 obje
                 gt_core_holder_destroy(game, &entries);
                 const u32 block = item;
                 const u32 base = block - 0xCu;
-                if (base != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, block - 0x4u, 0xFFFFFFFFu)) <= 0)
+                if (base != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, block - 0x4u, 0xFFFFFFFFu)) <= 0)
                     String_free_block(game, base);
             }
             if (count == index + 1u) break;
@@ -143,7 +143,7 @@ GT_FUNCTION(0x0883F9A8u, MSpecDB_getCarLabelList, Word, (Game &game, u32 object)
                 gt_core_holder_destroy(game, &cell8);
                 const u32 value = cell4;
                 const u32 header = value - 0xCu;
-                if (header != &g_08D74FD0) {
+                if (header != &g_empty_string_sentinel) {
                     const u32 n = exchange_and_add(game, value - 4u, 0xFFFFFFFFu);
                     if (static_cast<s32>(n) <= 0) String_free_block(game, header);
                 }

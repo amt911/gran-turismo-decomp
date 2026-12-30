@@ -79,8 +79,8 @@ GT_FUNCTION(0x08AE2714u, start_object_sound, Word, (Game &game, Ptr<Object_08AE2
     const s32 sound = object->sound;
     object->f98 = 0xFFFFFFFFu;
     if (sound < 0) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_08CDFB40->f0, text_08C91428, 0x73u, text_08C91438, u32(object->f8));
+        if ((g_log_flags->f0 & 1u) != 0u) {
+            log_formatted_message(game, g_logger->f0, text_08C91428, 0x73u, text_08C91438, u32(object->f8));
         }
         return 0u;
     }
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08AE29E4u, resolve_slot_descriptor_values, Word, (Game &game, Ptr<
 // Initializes the manager at 0x08D40930 from the configuration a0: reads two counts, allocates both pools and sets up
 // their free lists (0x08AD8C18). Returns 1, or 0 after freeing what it had when an allocation fails.
 GT_FUNCTION(0x08AE2D38u, initialize_manager_pools, Word, (Game &game, Ptr<s8> config)) {
-    const Ptr<Object_08AE2D38_manager> manager = pointer_cast<Object_08AE2D38_manager>(&g_08D40930);
+    const Ptr<Object_08AE2D38_manager> manager = pointer_cast<Object_08AE2D38_manager>(&g_voice_system);
     GT_FRAME(0x20u);
     gt_libc_memset(game, pointer_cast<u8>(manager), 0u, 0x48u);
     get_string_or_default_3(game, config, text_08C91484, address_of(manager->f28), 0x20u);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08AE2D38u, initialize_manager_pools, Word, (Game &game, Ptr<s8> co
 GT_FUNCTION(0x08AE430Cu, mark_matching_voices, Void, (Game &game, Ptr<Object_08AE3678> object, u32 first_key, u32 second_key, s32 mode)) {
     GT_FRAME(0x80u);
     GT_LOCAL(Object_08AE4568_1, local_0, 0u);
-    const u32 head = g_08D40938;
+    const u32 head = g_voice_list;
     const Ptr<s16> info = object->id_pointer;
     Ptr<Object_08AE430C_group> group = live_node_111(game.rt, game.ctx, head);
     const s32 id = *info;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08AE430Cu, mark_matching_voices, Void, (Game &game, Ptr<Object_08A
 // header of object a0.
 GT_FUNCTION(0x08AE4568u, send_to_same_id_voices, Void, (Game &game, Ptr<Object_08AE3678> object, Ptr<Object_08AE4568_1> message)) {
     GT_FRAME(0x20u);
-    const u32 head = g_08D40938;
+    const u32 head = g_voice_list;
     const Ptr<Object_08AE3708_current_entry> parent = object->current_entry;
     Ptr<Object_08AE4568_group> group = live_node_111(game.rt, game.ctx, head);
     const Ptr<Object_08AE3708_slots> header = parent->f10;

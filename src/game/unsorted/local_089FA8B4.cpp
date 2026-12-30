@@ -30,7 +30,7 @@ void hand_back(Game &game, u32 dst, u32 scratch) {
 }
 void string_release(Game &game, u32 chars) {
     const u32 representation = chars - 0xCu;
-    if (representation == &g_08D74FD0) return;
+    if (representation == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, representation);
 }

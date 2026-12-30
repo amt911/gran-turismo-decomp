@@ -79,7 +79,7 @@ GT_FUNCTION(0x08C7A730u, Fstream_destroy, Void, (Game &game, Ptr<Object_08C553B0
         object->stream_block.method_table = methods_08CDC47C;
         object->secondary_method_table = methods_08CDC468;
         Filebuf_destroy(game, address_of(object->file_buffer));
-        install_vtable_pointers(game, object, &g_08CDC424);
+        install_vtable_pointers(game, object, &g_fstream_vtable);
         object->stream_block.method_table = methods_08CDB088;
     }
     destroy_callback_list_and_reference(game, object + 0xB0u);

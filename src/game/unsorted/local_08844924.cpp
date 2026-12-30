@@ -48,7 +48,7 @@ u32 checked(Game &game, u32 object, u32 message) {
 }
 
 u32 pool_release(Game &game, u32 bp) {
-    constexpr u32 state = &g_08D75F5C;
+    constexpr u32 state = &g_pool_state;
     u32 at = word(game, state + 0x14u);
     for (;;) {
         const bool below = at < bp;
@@ -86,19 +86,19 @@ u32 pool_release(Game &game, u32 bp) {
 }
 
 void pool_setup(Game &game) {
-    constexpr u32 state = &g_08D75F5C;
-    constexpr u32 guard = &g_08D75F50;
+    constexpr u32 state = &g_pool_state;
+    constexpr u32 guard = &g_pool_state_is_ready;
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, guard)))) != 0u) return;
     if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) return;
     put(game, state + 0x18u, 0x1001u);
     put(game, state, 0u);
     put(game, state + 4u, 0u);
     put(game, state + 8u, 0u);
-    put(game, state + 0x14u, &g_08D75F68);
+    put(game, state + 0x14u, &g_pool_list_sentinel);
     put(game, state + 0x1Cu, 0u);
     put(game, state + 0x20u, 0u);
     put(game, state + 0x24u, 0u);
-    put(game, state + 0xCu, &g_08D75F68);
+    put(game, state + 0xCu, &g_pool_list_sentinel);
     put(game, state + 0x10u, 0u);
     cxa_guard_release(game, guard);
     libc_atexit(game, 0x088B8234u);
@@ -341,7 +341,7 @@ GT_FUNCTION(0x08C23158u, Class_08CD29A8_open_or_define_class, Word, (Game &game,
     GT_LOCAL(u32, c, 0x18u);
     Holder_make_empty(game, address_of(a));
     func_08A5D438(game, &b);
-    Holder_copy_5(game, &c, &g_08CF6ED8);
+    Holder_copy_5(game, &c, &g_empty_holder);
     const Ptr<Object_08808D54> object = func_08A61624(game, holder);
     const Ptr<Object_0880FA20_table> inner = object->method_table;
     const u32 answer = word(game, inner + 0x10Cu);
@@ -358,7 +358,7 @@ GT_FUNCTION(0x08C23158u, Class_08CD29A8_open_or_define_class, Word, (Game &game,
     } else {
         GT_LOCAL(u32, record, 0x1Cu);
         const u32 pair = frame.at(0x20u);
-        Holder_copy_5(game, &record, &g_08CF6ED8);
+        Holder_copy_5(game, &record, &g_empty_holder);
         evaluate_scoped_path_into_output(game, object, address_of(a), self + 0xCu);
         if (hClass_take_if_class(game, address_of(record), &a) != 0u) {
             Holder_make_empty(game, pair);
@@ -370,7 +370,7 @@ GT_FUNCTION(0x08C23158u, Class_08CD29A8_open_or_define_class, Word, (Game &game,
             const u32 assigned = copy;
             if (pair != address_of(copy)) gt_core_holder_reset(game, pair, assigned);
             gt_core_holder_destroy(game, &copy);
-            release_string(game, address_of(text), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
+            release_string(game, address_of(text), &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0u));
             if (pair + 4u != address_of(record)) gt_core_holder_reset(game, pair + 4u, record);
             const u32 found = hClass_the_class(game);
             call_attribute_method(game, found, address_of(c), table_08CF6FE0, 2u, pair);

@@ -26,7 +26,7 @@ using namespace structured;
 namespace {
 
 void drop_string_reference(Game &game, Frame &frame, u32 data) {
-    constexpr u32 kEmptyStreamText = &g_08D74FD0;
+    constexpr u32 kEmptyStreamText = &g_empty_string_sentinel;
     const u32 representation = data - 0xCu;
     if (representation == kEmptyStreamText) return;
     const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
@@ -249,8 +249,8 @@ GT_FUNCTION(0x08A1BA98u, MVoucher_indexLoadFile, Void, (Game &game, u32 out, u32
 // 0x08A3DC54: registers a script object (builds its string 0x08CAD8CC, then ten `target(object, name, callback)` registrations: 0x08B8850C, 0x08B8A004 and eight 0x08B87108).
 GT_FUNCTION(0x08A3DC54u, mGpb_register_members, Word, (Game &game, Ptr<Object_08A3DC54> self)) {
     constexpr Step steps[] = {
-        {0x08B8850Cu, StepKind::Callback, &g_08CF6F14, 0x08A3E6BCu, 0u},
-        {0x08B8A004u, StepKind::Callback, table_08CF6F24, 0x08A3E424u, 0u},
+        {0x08B8850Cu, StepKind::Callback, &g_method_symbol, 0x08A3E6BCu, 0u},
+        {0x08B8A004u, StepKind::Callback, table_member_registrations, 0x08A3E424u, 0u},
         {0x08B87108u, StepKind::Callback, text_08CAD918, 0x08A3E424u, 0u},
         {0x08B87108u, StepKind::Callback, text_08CAD920, 0x08A3DA14u, 0u},
         {0x08B87108u, StepKind::Callback, text_08CAD928, 0x08A3E350u, 0u},
@@ -266,8 +266,8 @@ GT_FUNCTION(0x08A3DC54u, mGpb_register_members, Word, (Game &game, Ptr<Object_08
 // 0x08A7EF54: registers a script object (builds its string 0x08CB13D8, then twelve registrations: 0x08B8850C, 0x08B8A004, one 0x08B878E8 with the callback also as a3, nine 0x08B87108).
 GT_FUNCTION(0x08A7EF54u, hModule_register_members, Word, (Game &game, Ptr<Object_08A3DC54> self)) {
     constexpr Step steps[] = {
-        {0x08B8850Cu, StepKind::Callback, &g_08CF6F14, 0x08A7FCD0u, 0u},
-        {0x08B8A004u, StepKind::Callback, table_08CF6F24, 0x08A7D140u, 0u},
+        {0x08B8850Cu, StepKind::Callback, &g_method_symbol, 0x08A7FCD0u, 0u},
+        {0x08B8A004u, StepKind::Callback, table_member_registrations, 0x08A7D140u, 0u},
         {0x08B878E8u, StepKind::SameThird, text_08CB13E0, 0x08A7F258u, 0u},
         {0x08B87108u, StepKind::Callback, text_08CB13E8, 0x08A7F140u, 0u},
         {0x08B87108u, StepKind::Callback, text_08CB13F0, 0x08A7CEC8u, 0u},

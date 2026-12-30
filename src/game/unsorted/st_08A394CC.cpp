@@ -25,7 +25,7 @@ using namespace st_08A394CC;
 
 // Calls 0x08A3972C on the object held in the global at 0x08CF6768.
 GT_FUNCTION(0x08A398A4u, mProgress_fill_class, Word, (Game &game)) {
-    return mProgress_register_members(game, g_08CF6768);
+    return mProgress_register_members(game, g_mprogress_class);
 }
 
 // Calls 0x08A3995C with (1, 0xFFFF).
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A399ACu, mPipe_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08A39FA4 on the object held in the global at 0x08CF6784.
 GT_FUNCTION(0x08A3A0E4u, mPipe_fill_class, Word, (Game &game)) {
-    return mPipe_register_members(game, g_08CF6784);
+    return mPipe_register_members(game, g_mpipe_class);
 }
 
 // Detaches the handle at +0x18 of the object (a0), if any, and passes it to 0x08ABCC48.
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08A3AAB8u, mMusic_construct, Void, (Game &game, Ptr<mMusic> object
     {
         GT_FRAME(0x10u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-        object->method_table = methods_08CBB9A0;
+        object->method_table = methods_of_mMusic;
         object->f1C = 0xFFFFFFFFu;
         object->f20 = 1.0f;
         object->f24 = 1u;

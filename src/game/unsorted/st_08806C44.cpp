@@ -110,7 +110,7 @@ GT_FUNCTION(0x0880C9B8u, MSceneFace_setEntityRotateVelocityY, Word, (Game &game,
     GT_LOCAL(u32, p8, 8u);
     const u32 pC = frame.at(0xCu);
     const u32 p10 = frame.at(0x10u);
-    const u32 empty = &g_08D74FD0;
+    const u32 empty = &g_empty_string_sentinel;
     u32 flag = 0u;
     if (count > 0) {
         mSceneFace_holder_from_2(game, address_of(p8), source);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x0880CB68u, MSceneFace_setEntityRotateY, Word, (Game &game, u32 out
     GT_LOCAL(u32, p8, 8u);
     const u32 pC = frame.at(0xCu);
     const u32 p10 = frame.at(0x10u);
-    const u32 empty = &g_08D74FD0;
+    const u32 empty = &g_empty_string_sentinel;
     u32 flag = 0u;
     if (count > 0) {
         mSceneFace_holder_from_2(game, address_of(p8), source);

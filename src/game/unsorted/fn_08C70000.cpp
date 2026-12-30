@@ -724,7 +724,7 @@ GT_FUNCTION(0x08C734C4u, func_08C734C4, Word, (Game &game, Ptr<Object_08C734C4> 
 }
 
 GT_FUNCTION(0x08C734D0u, func_08C734D0, Word, (Game &)) {
-    return &g_08D77498;
+    return &g_empty_string_rep;
 }
 
 GT_FUNCTION(0x08C734DCu, func_08C734DC, Void, (Game &game, Ptr<Object_08C734DC> self)) {
@@ -867,7 +867,7 @@ GT_FUNCTION(0x08C7388Cu, find_last_other_character, Word, (Game &game, Ptr<Objec
 }
 
 GT_FUNCTION(0x08C738DCu, func_08C738DC, Word, (Game &)) {
-    return &g_08D77498;
+    return &g_empty_string_rep;
 }
 
 // True when the address lies outside the string's buffer.
@@ -1010,7 +1010,7 @@ GT_FUNCTION(0x08C73F3Cu, func_08C73F3C, Word, (Game &game, Ptr<Object_08C73F3C> 
 
 // Sets the length of a string and writes the terminator.
 GT_FUNCTION(0x08C73F64u, set_length_and_terminate, Word, (Game &game, Ptr<Object_08C73F64> self, u32 length)) {
-    const u8 terminator = g_08CDBE28;
+    const u8 terminator = g_text_terminator;
     const Ptr<Object_08C73F64_result> end = self + length;
     self->f8 = 0u;
     self->f0 = length;

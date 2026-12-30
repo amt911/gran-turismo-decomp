@@ -26,7 +26,7 @@ void release_array_350(Game &game, u32 array, void (*destroy_range)(Game &, u32,
 // Destroys an object with four arrays: sets its two tables, releases the arrays from the last to the first, then its base.
 u32 destroy_four_arrays_350(Game &game, u32 object) {
     GT_FRAME(0x30u);
-    put(game, object, methods_08CC9FD8);
+    put(game, object, methods_of_mMBox);
     put(game, object + 0x38u, methods_08CCA230);
     release_array_350(game, object + 0x150u, walk_empty_loop);
     release_array_350(game, object + 0x144u, walk_empty_loop);

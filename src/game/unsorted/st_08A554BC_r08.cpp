@@ -133,7 +133,7 @@ GT_FUNCTION(0x08ACF010u, begin_next_frame, Void, (Game &game, Ptr<Object_08ACEFD
     const Ptr<Object_08AF4E9C> base = self + 0xFCu;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08ACF010_table> table = &g_08D00440;
+        const Ptr<Object_08ACF010_table> table = &g_buffer_descriptor_table;
         const u32 previous = table->fC;
         const u32 second = table->f8;
         const u32 step = 1u - previous;
@@ -169,11 +169,11 @@ GT_FUNCTION(0x08AD4FE8u, initialize_module_globals, Word, (Game &game, u32 initi
         return 0xFFFFu;
     }
     GT_FRAME(0x10u);
-    func_08B2095C(game, &g_08D40580, data_08C90808, 2u);
-    const Ptr<Object_08AD4FE8_result> block = pointer_cast<Object_08AD4FE8_result>(&g_08D4056C);
+    func_08B2095C(game, &g_named_slot_table, data_08C90808, 2u);
+    const Ptr<Object_08AD4FE8_result> block = pointer_cast<Object_08AD4FE8_result>(&g_record_kind);
     block->f10 = 0u;
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(game, block + offset, 0u);
-    for (u32 entry = &g_08D404E4; entry != block; entry += 0x44u) {
+    for (u32 entry = &g_audio_output_entries; entry != block; entry += 0x44u) {
         for (u32 offset = 0u; offset < 0x44u; offset += 4u) put(game, entry + offset, 0u);
     }
     return block;

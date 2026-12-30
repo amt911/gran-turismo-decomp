@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B4956Cu, build_language_table, Word, (Game &game)) {
         const u32 index = triple->f0;
         const u32 first = triple->f4;
         const u32 second = triple->f8;
-        const Ptr<Object_08B4956C_entry> entry = index * 8u + data_08D69528;
+        const Ptr<Object_08B4956C_entry> entry = index * 8u + data_language_table;
         entry->f4 = second;
         entry->f0 = first;
     }

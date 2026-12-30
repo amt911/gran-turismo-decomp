@@ -27,7 +27,7 @@ u32 call_keeping_v0(Game &game, u32 value, u32 target, std::initializer_list<u32
 
 void release_reference(Game &game, u32 value, u32 scratch) {
     const u32 block = value - 0xCu;
-    if (block == &g_08D74FD0) return;
+    if (block == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, value - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, block);
 }
@@ -52,7 +52,7 @@ u32 crc_chain(Runtime &rt, u32 source, u32 state, u32 table) {
 GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner, u32 mode, Ptr<Object_08A368A4_3> source)) {
     GT_FRAME(0x50u);
     const u32 sp = frame.at(0u);
-    constexpr u32 kEmpty = &g_08D74FD0;
+    constexpr u32 kEmpty = &g_empty_string_sentinel;
     put(game, sp + 0x10u, kEmpty + 0xCu);
     put(game, sp + 0x14u, kEmpty + 0xCu);
 

@@ -52,7 +52,7 @@ void convert_and_assign_string(Game &game, u32 destination, u32 convert) {
     gt_core_holder_destroy(game, &temp);
     const u32 data = text;
     const u32 representation = data - 0xCu;
-    if (representation != &g_08D74FD0) {
+    if (representation != &g_empty_string_sentinel) {
         const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, representation);
     }
@@ -93,7 +93,7 @@ void assign_string_from(Game &game, u32 destination, u32 make_arg, u32 copy) {
     gt_core_holder_destroy(game, &temp);
     const u32 data = word(game, text);
     const u32 representation = data - 0xCu;
-    if (representation != &g_08D74FD0) {
+    if (representation != &g_empty_string_sentinel) {
         const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, representation);
     }
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A29010u, MProductInformation_GetDiscProductNumber, Void, (Game &
 
 // Assigns a0 the string made by 0x08B85EB8 from 0x08C8E67C (copied by 0x08A6D2D4), releasing the old text.
 GT_FUNCTION(0x08A3119Cu, MNetworkInterface_getConfig, Void, (Game &game, u32 destination)) {
-    assign_string_from(game, destination, table_08C8E67C, 0x08A6D2D4u);
+    assign_string_from(game, destination, table_network_interface_default_text, 0x08A6D2D4u);
 }
 
 // Quantises the float at self+0x40, truncated to an int n (result in v0): n >= 601 to a multiple of 60, 61..600 to a
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08A38B2Cu, round_down_remaining_seconds, Word, (Game &game, Ptr<Ob
 
 // Assigns a0 the string made by 0x08B85EB8 from 0x08C8EDC4 (copied by 0x08A6B5E0), releasing the old text.
 GT_FUNCTION(0x08A6B640u, assign_constant_string, Void, (Game &game, u32 destination)) {
-    assign_string_from(game, destination, table_08C8EDC4, 0x08A6B5E0u);
+    assign_string_from(game, destination, table_constant_string_default_text, 0x08A6B5E0u);
 }
 
 // Assigns a0 the string made by 0x08B85EB8 from 0x08C8F614 (copied by 0x08A89DA8), releasing the old text.

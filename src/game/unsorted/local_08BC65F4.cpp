@@ -151,9 +151,9 @@ GT_FUNCTION(0x08BC65F4u, deserialize_typed_value, Void, (Game &game, Ptr<Object_
                 const u32 object = value->f0;
                 call_virtual(game, object, 0x20u, {object, value->f4, address_of(wide)});
             }
-            release_text(game, address_of(wide), &g_08D77498, func_08C74884);
+            release_text(game, address_of(wide), &g_empty_string_rep, func_08C74884);
         }
-        release_text(game, address_of(text), data_08D75298, free_memory_3);
+        release_text(game, address_of(text), data_shared_empty_cell, free_memory_3);
         return;
     }
     case 4u: {

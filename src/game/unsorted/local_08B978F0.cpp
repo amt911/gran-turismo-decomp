@@ -19,7 +19,7 @@ namespace {
 // Destroys the shared pointers of the 8-byte slots at +0x14..+0x24 (last first), then drops the counted strings of the words
 // from +0x10 down to +0xC, and leaves the final table 0x08CBFB70 in the object. `table` is the class's own table, stored first.
 void teardown_members(Game &game, u32 object, u32 table) {
-    constexpr u32 sentinel = data_08D75298;
+    constexpr u32 sentinel = data_shared_empty_cell;
     put(game, object, table);
     const u32 end = object + 0x14u;
     if (end != 0u) {

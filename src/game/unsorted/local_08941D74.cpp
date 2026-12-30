@@ -40,7 +40,7 @@ GT_FUNCTION(0x08941D74u, unpack_tyre_parameters, Void, (Game &game, Ptr<CarRecor
     constexpr float kGravityStep = std::bit_cast<float>(0x411CCCCDu);    // 9.8
     constexpr float kTwenty = std::bit_cast<float>(0x41A00000u);      // 20.0
     constexpr float kOne = 1.0f;
-    constexpr u32 kSettings = &g_08CDE508;
+    constexpr u32 kSettings = &g_settings_table;
     constexpr u32 kLaneFractions = table_08CDE613;
 
     GT_FRAME(0x40u);

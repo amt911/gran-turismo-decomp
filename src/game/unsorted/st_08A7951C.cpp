@@ -19,7 +19,7 @@ namespace {
 // Drops one reference to the string whose characters are at `data` (header 12 bytes before; the empty one is never freed).
 static void release_string_r399(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
 }
 

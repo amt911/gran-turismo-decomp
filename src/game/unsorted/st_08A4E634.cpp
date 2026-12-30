@@ -164,17 +164,17 @@ GT_FUNCTION(0x08A50B8Cu, begin_drawing, Void, (Game &game, Ptr<Object_08A4CDD8> 
     render::set_texture_option(game, 4u, 1u);
     render::set_texture_option(game, 3u, 1u);
     render::flush_texture(game);
-    const Ptr<Object_08A50B8C_table> table = g_08CF68E8;
+    const Ptr<Object_08A50B8C_table> table = g_game_global;
     if (table->f6C != 0u) {
         render::push_matrix(game);
         return;
     }
     render::get_viewport(game, frame.at(0u), frame.at(4u), frame.at(8u), frame.at(0xCu));
     const float width = static_cast<float>(s32_at(game, frame.at(8u)));
-    const float divisor_x = float_at(game, g_08CF68E8 + 8u);
+    const float divisor_x = float_at(game, g_game_global + 8u);
     const float height = static_cast<float>(s32_at(game, frame.at(0xCu)));
     object->width = width / divisor_x;
-    const Ptr<Object_08A50B8C_current> current = g_08CF68E8;
+    const Ptr<Object_08A50B8C_current> current = g_game_global;
     object->height = height / current->fC;
 }
 
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08A52C1Cu, stType_register_members, Word, (Game &game, Ptr<Object_
     call_pointer(game, method, {self, string});
     const u32 characters = word(game, string);
     const u32 header = characters - 0xCu;
-    if (header != &g_08D74FD0) {  // not the shared empty string
+    if (header != &g_empty_string_sentinel) {  // not the shared empty string
         if (signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, header);
         }
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08A52C1Cu, stType_register_members, Word, (Game &game, Ptr<Object_
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, created);
     register_value_member_with_pair(game, self, table_08CF6FE0, 0x08A52F9Cu);
-    register_value_member_with_pair(game, self, table_08CF6F34, 0x08A52F9Cu);
+    register_value_member_with_pair(game, self, table_attribute_methods, 0x08A52F9Cu);
     return register_native_method(game, self, text_08CAF518, 0x08A52EC4u);
 }
 

@@ -146,18 +146,18 @@ GT_FUNCTION(0x089F0BB8u, Class_08CCFA50_destroy, Word, (Game &game, Ptr<Object_0
 }
 
 GT_FUNCTION(0x089F0BF0u, mFunctionEvent_the_class, Word, (Game &game)) {
-    return g_08CF58C0;
+    return g_m_function_event_class;
 }
 
 GT_FUNCTION(0x089F0BFCu, mFunctionEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF58C0 = result;
+    g_m_function_event_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089F0C20u, mFunctionEvent_forget_class, Word, (Game &game)) {
-    g_08CF58C0 = 0u;
+    g_m_function_event_class = 0u;
     return ((data_08CFD8C0) & 0xFFFF0000u);
 }
 
@@ -235,14 +235,14 @@ GT_FUNCTION(0x089F0D34u, mFunctionEvent_take_or_empty, Word, (Game &game, u32 ou
 }
 
 GT_FUNCTION(0x089F0DE0u, mFunctionEvent_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    func_089FDAB0(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_089FDAB0(game, out, &g_empty_holder);  // a holder that holds nothing
     mFunctionEvent_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x089F0E20u, mFunctionEvent_holder_from_2, Word, (Game &game, u32 object, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        func_089FDAB0(game, object, &g_08CF6ED8);
+        func_089FDAB0(game, object, &g_empty_holder);
     }
     return mFunctionEvent_take_or_empty(game, object, argument_value);
 }
@@ -250,7 +250,7 @@ GT_FUNCTION(0x089F0E20u, mFunctionEvent_holder_from_2, Word, (Game &game, u32 ob
 // mFunctionEvent_destroy_and_free(this): deleting destructor — vtable 0x08CBA5F8, the string vector +0x20 (destroy_holder_range, storage
 // freed), the value +0x1C, base func_089FDE00, 44 bytes.
 GT_FUNCTION(0x089F0ECCu, mFunctionEvent_destroy_and_free, Void, (Game &game, Ptr<mFunctionEvent> self)) {
-    self->method_table = methods_08CBA5F8;
+    self->method_table = methods_of_mFunctionEvent;
     GT_FRAME(0x20u);
     (void)destroy_holder_range(game, self->begin, self->end, frame.at(0u));
     if (const u32 data = self->begin; data != 0u)
@@ -271,7 +271,7 @@ GT_FUNCTION(0x089F1060u, assign_held_object, Void, (Game &game, u32 owner, Ptr<O
 GT_FUNCTION(0x089F1120u, mFunctionEvent_destroy_2, Word, (Game &game, Ptr<mFunctionEvent> self)) {
     const Ptr<Object_089F1120_range> range = self + 0x20u;
     GT_FRAME(0x20u);
-    self->method_table = methods_08CBA5F8;
+    self->method_table = methods_of_mFunctionEvent;
     destroy_holder_range(game, range->f0, range->f4, frame.at(0u));
     const u32 begin = range->f0;
     if (begin != 0u) {
@@ -288,7 +288,7 @@ GT_FUNCTION(0x089F11A0u, mFunctionEvent_construct_2, Word, (Game &game, Ptr<mFun
     const u32 sp = frame.at(0);
     const u32 bytes = count << 2;
     mEvent_construct(game, pointer_cast<Object_089FD978>(self));
-    self->method_table = methods_08CBA5F8;
+    self->method_table = methods_of_mFunctionEvent;
     Holder_copy_3(game, self + 0x1Cu, allocator);
     self->begin = 0u;
     self->end = 0u;
@@ -342,18 +342,18 @@ GT_FUNCTION(0x089F1468u, create_function_event, Void, (Game &game, u32 out)) {
 }
 
 GT_FUNCTION(0x089F16E8u, mFrameImageFace_the_class, Word, (Game &game)) {
-    return g_08CF58EC;
+    return g_m_frame_image_face_class;
 }
 
 GT_FUNCTION(0x089F16F4u, mFrameImageFace_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF58EC = result;
+    g_m_frame_image_face_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089F1718u, mFrameImageFace_forget_class, Word, (Game &game)) {
-    g_08CF58EC = 0u;
+    g_m_frame_image_face_class = 0u;
     return ((data_08CFD8EC) & 0xFFFF0000u);
 }
 
@@ -478,12 +478,12 @@ GT_FUNCTION(0x089F24D0u, func_089F24D0, Word, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x089F24D8u, mFrameImageFace_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    func_089E119C(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_089E119C(game, out, &g_empty_holder);  // a holder that holds nothing
     mFrameImageFace_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x089F2518u, mFrameImageFace_holder_from_2, Void, (Game &game, u32 out, u32 source)) {
-    func_089E119C(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_089E119C(game, out, &g_empty_holder);  // a holder that holds nothing
     mFrameImageFace_take_or_empty(game, out, source);
 }
 
@@ -608,7 +608,7 @@ GT_FUNCTION(0x089F25E0u, mFrameImageFace_draw_nine_slice_frame, Word, (Game &gam
 }
 
 GT_FUNCTION(0x089F2DC8u, func_089F2DC8, Void, (Game &game, Ptr<Object_089F2DC8> self, Ptr<u32> path)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8;
+    constexpr u32 kLookupTable = &g_empty_holder;
     GT_FRAME(0x20u);
     (void)String_assign(game, address_of(self->f22C), path);
     {
@@ -622,7 +622,7 @@ GT_FUNCTION(0x089F2DC8u, func_089F2DC8, Void, (Game &game, Ptr<Object_089F2DC8> 
 }
 
 GT_FUNCTION(0x089F2E30u, func_089F2E30, Void, (Game &game, Ptr<Object_089F2E30> self, Ptr<u32> path)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8;
+    constexpr u32 kLookupTable = &g_empty_holder;
     GT_FRAME(0x20u);
     (void)String_assign(game, address_of(self->f230), path);
     {
@@ -636,7 +636,7 @@ GT_FUNCTION(0x089F2E30u, func_089F2E30, Void, (Game &game, Ptr<Object_089F2E30> 
 }
 
 GT_FUNCTION(0x089F2E98u, func_089F2E98, Void, (Game &game, Ptr<Object_089F2E98> self, Ptr<u32> path)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8;
+    constexpr u32 kLookupTable = &g_empty_holder;
     GT_FRAME(0x20u);
     (void)String_assign(game, address_of(self->f234), path);
     {
@@ -651,7 +651,7 @@ GT_FUNCTION(0x089F2E98u, func_089F2E98, Void, (Game &game, Ptr<Object_089F2E98> 
 
 // func_089F2F00(this, text): as func_089F2F68 with the name +0x238 and the value +0x258.
 GT_FUNCTION(0x089F2F00u, func_089F2F00, Void, (Game &game, Ptr<mFrameImageFace> self, Ptr<u32> path)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8;
+    constexpr u32 kLookupTable = &g_empty_holder;
     {
         GT_FRAME(0x20u);
         (void)String_assign(game, address_of(self->f238), path);
@@ -668,7 +668,7 @@ GT_FUNCTION(0x089F2F00u, func_089F2F00, Void, (Game &game, Ptr<mFrameImageFace> 
 // func_089F2F68(this, text): the name +0x23C = text, the value +0x25C reset (func_089E4C14 with
 // kLookupTable), bit 7 of +0x60 cleared.
 GT_FUNCTION(0x089F2F68u, func_089F2F68, Void, (Game &game, Ptr<Object_089F2F68> self, Ptr<u32> name_text)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8;
+    constexpr u32 kLookupTable = &g_empty_holder;
     {
         GT_FRAME(0x20u);
         (void)String_assign(game, address_of(self->f23C), name_text);
@@ -683,7 +683,7 @@ GT_FUNCTION(0x089F2F68u, func_089F2F68, Void, (Game &game, Ptr<Object_089F2F68> 
 }
 
 GT_FUNCTION(0x089F2FD0u, func_089F2FD0, Void, (Game &game, Ptr<Object_089F2FD0> self, Ptr<u32> path)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8;
+    constexpr u32 kLookupTable = &g_empty_holder;
     GT_FRAME(0x20u);
     (void)String_assign(game, address_of(self->f240), path);
     {
@@ -697,7 +697,7 @@ GT_FUNCTION(0x089F2FD0u, func_089F2FD0, Void, (Game &game, Ptr<Object_089F2FD0> 
 }
 
 GT_FUNCTION(0x089F3038u, func_089F3038, Void, (Game &game, Ptr<Object_089F3038> self, Ptr<u32> path)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8;
+    constexpr u32 kLookupTable = &g_empty_holder;
     GT_FRAME(0x20u);
     (void)String_assign(game, address_of(self->f244), path);
     {
@@ -713,7 +713,7 @@ GT_FUNCTION(0x089F3038u, func_089F3038, Void, (Game &game, Ptr<Object_089F3038> 
 // Path setters (path_setter): func_089F30A0 (+0x248), func_089F3038 (+0x244), func_089F2FD0 (+0x240),
 // func_089F2E98 (+0x234), func_089F2E30 (+0x230), func_089F2DC8 (+0x22C).
 GT_FUNCTION(0x089F30A0u, func_089F30A0, Void, (Game &game, Ptr<Object_089F30A0> self, Ptr<u32> path)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8;
+    constexpr u32 kLookupTable = &g_empty_holder;
     GT_FRAME(0x20u);
     (void)String_assign(game, address_of(self->f248), path);
     {
@@ -750,7 +750,7 @@ GT_FUNCTION(0x089F3108u, mFrameImageFace_reload_images, Word, (Game &game, Ptr<O
             get_or_create_value_object(game, temp, owner, pointer_cast<u32>(name), 0u, 0u, 1u);
         } else {
             temp = frame.at(0x38u - 8u * k);
-            func_089E4C14(game, temp, &g_08CF6ED8);
+            func_089E4C14(game, temp, &g_empty_holder);
         }
         if (slot != temp) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), word(game, temp));
         result = gt_core_holder_destroy(game, temp);
@@ -761,7 +761,7 @@ GT_FUNCTION(0x089F3108u, mFrameImageFace_reload_images, Word, (Game &game, Ptr<O
 // mFrameImageFace_reset_value_and_destroy_tree(this): mImageFace_reset_value_and_destroy_tree(this), then the eight holders +0x24C..+0x268 reset to the value
 // func_089E4C14 makes of the null value.
 GT_FUNCTION(0x089F3610u, mFrameImageFace_reset_value_and_destroy_tree, Void, (Game &game, Ptr<Object_089E1C90> self, u32 context)) {
-    constexpr u32 kNullValue = &g_08CF6ED8;
+    constexpr u32 kNullValue = &g_empty_holder;
     GT_FRAME(0x40u);
     (void)mImageFace_reset_value_and_destroy_tree(game, pointer_cast<mImageFace>(self), context);
     for (u32 k = 0u; k < 8u; ++k) {
@@ -777,9 +777,9 @@ GT_FUNCTION(0x089F3610u, mFrameImageFace_reset_value_and_destroy_tree, Void, (Ga
 GT_FUNCTION(0x089F3A70u, mFrameImageFace_construct_2, Word, (Game &game, Ptr<Object_089E1C90> self)) {
     GT_FRAME(0x10u);
     mImageFace_construct_2(game, pointer_cast<mImageFace>(self));
-    self->method_table = pointer_cast<Object_089F177C_table>(methods_08CC8288);
+    self->method_table = pointer_cast<Object_089F177C_table>(methods_of_mFrameImageFace);
     self->secondary_method_table = methods_08CC84C4;
-    const u32 shared = &g_08D74FDC;
+    const u32 shared = &g_empty_string_table;
     self->names[7u] = shared;
     self->names[0u] = shared;
     self->names[1u] = shared;
@@ -789,9 +789,9 @@ GT_FUNCTION(0x089F3A70u, mFrameImageFace_construct_2, Word, (Game &game, Ptr<Obj
     self->names[5u] = shared;
     self->names[6u] = shared;
     for (u32 offset = 0x24Cu; offset <= 0x264u; offset += 4u) {
-        func_089E4C14(game, self + offset, &g_08CF6ED8);
+        func_089E4C14(game, self + offset, &g_empty_holder);
     }
-    const u32 result = func_089E4C14(game, self + 0x268u, &g_08CF6ED8);
+    const u32 result = func_089E4C14(game, self + 0x268u, &g_empty_holder);
     put_float(game, self + 0x270u, 16.0f);
     put(game, self + 0x274u, 0u);
     put_float(game, self + 0x26Cu, 16.0f);
@@ -815,10 +815,10 @@ GT_FUNCTION(0x089F3C90u, mFrameImageFace_new_into, Word, (Game &game, u32 out)) 
 }
 
 GT_FUNCTION(0x089F3D20u, mFrameImageFace_destroy_2, Word, (Game &game, Ptr<Object_089E1C90> self)) {
-    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kEmptyRep = &g_empty_string_sentinel;
     GT_FRAME(0x20u);
 
-    self->method_table = pointer_cast<Object_089F177C_table>(methods_08CC8288);
+    self->method_table = pointer_cast<Object_089F177C_table>(methods_of_mFrameImageFace);
     self->secondary_method_table = methods_08CC84C4;
 
     for (u32 offset = 0x268u; offset >= 0x24Cu; offset -= 4u) gt_core_holder_destroy(game, self + offset);

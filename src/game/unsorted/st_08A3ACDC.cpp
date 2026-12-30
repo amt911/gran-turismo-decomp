@@ -38,7 +38,7 @@ GT_FUNCTION(0x08A3ACDCu, MMusic_pause, Word, (Game &game, u32, u32 second, u32 m
 
 // Tail call to 0x08A3B5CC with the global word at 0x08CF67A0.
 GT_FUNCTION(0x08A3B8B8u, mMusic_fill_class, Word, (Game &game)) {
-    return mMusic_register_members(game, g_08CF67A0);
+    return mMusic_register_members(game, g_mmusic_class);
 }
 
 // Tail call to 0x08A3CBE4(1, 0xFFFF).
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A3CC34u, mMonitor_enlist_at_start, Word, (Game &game)) {
 
 // Tail call to 0x08A3D1D0 with the global word at 0x08CF67BC.
 GT_FUNCTION(0x08A3D388u, mMonitor_fill_class, Word, (Game &game)) {
-    return mMonitor_register_members(game, g_08CF67BC);
+    return mMonitor_register_members(game, g_mmonitor_class);
 }
 
 // Tail call to 0x08A3D788(1, 0xFFFF).
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A3D7D8u, mGpb_enlist_at_start, Word, (Game &game)) {
 
 // Tail call to 0x08A3DC54 with the global word at 0x08CF67DC.
 GT_FUNCTION(0x08A3DE10u, mGpb_fill_class, Word, (Game &game)) {
-    return mGpb_register_members(game, g_08CF67DC);
+    return mGpb_register_members(game, g_mgpb_class);
 }
 
 // Script native (mode a0, value a1): returns 0xFFFF unless value is 0xFFFF; mode 1 registers four classes with
@@ -68,9 +68,9 @@ GT_FUNCTION(0x08A3ED98u, init_or_release_statics, Void, (Game &game, u32 mode, u
     GT_FRAME(0x20u);
     if (mode != 1u) {
         if (mode != 0u || value != 0xFFFFu) return;
-        const u32 word_value = g_08CF6848;
+        const u32 word_value = g_gameport_string;
         const u32 object = word_value - 0xCu;
-        if (object == &g_08D74FD0) return;
+        if (object == &g_empty_string_sentinel) return;
         if (signed_of(exchange_and_add(game, word_value - 4u, 0xFFFFFFFFu)) > 0) return;
         String_free_block(game, object);
         return;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08A3ED98u, init_or_release_statics, Void, (Game &game, u32 mode, u
     ClassRecord_enlist(game, &g_08CF6814, text_08CADA18, 0x38u, 0x08A3EA68u, 0x08A40850u, 0x08A3EA8Cu);
     ClassRecord_enlist(game, &g_08CF67FC, text_08CADA2C, 0x108u, 0x08A3EB20u, 0x08A40640u, 0x08A3EB44u);
     ClassRecord_enlist(game, &g_08CF67E4, text_08CADA3C, 0x10Cu, 0x08A3EBE0u, 0x08A40518u, 0x08A3EC04u);
-    String_from_text(game, pointer_cast<Object_08B85EB8>(&g_08CF6848), table_08C8E804, frame.at(0x1u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&g_gameport_string), table_08C8E804, frame.at(0x1u));
 }
 
 // Tail call to 0x08A3ED98(0, 0xFFFF).
@@ -95,12 +95,12 @@ GT_FUNCTION(0x08A3EF04u, func_08A3EF04, Void, (Game &game)) {
 
 // Tail call to 0x08A4037C with the global word at 0x08CF67F8.
 GT_FUNCTION(0x08A40518u, mGamePort_fill_class, Word, (Game &game)) {
-    return mGamePort_register_members(game, g_08CF67F8);
+    return mGamePort_register_members(game, g_mgameport_class);
 }
 
 // Tail call to 0x08A40524 with the global word at 0x08CF6810.
 GT_FUNCTION(0x08A40640u, mGameInputData_fill_class, Word, (Game &game)) {
-    return mGameInputData_register_members(game, g_08CF6810);
+    return mGameInputData_register_members(game, g_mgameinputdata_class);
 }
 
 } // namespace gt::game

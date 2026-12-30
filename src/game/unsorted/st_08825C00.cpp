@@ -27,7 +27,7 @@ namespace {
 // Releases a text whose header is text - 0xC; the empty string's header is left alone.
 static void release_text_r146(Runtime &rt, AllegrexContext &ctx, u32 text, u32 tag) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, tag});
 }
 
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08835168u, mRaceFadeActor_copy_from, Void, (Game &game, Ptr<mRaceF
 // One-time initialisation: if the flag byte at 0x08CE2C20 is zero, calls 0x08930864 and 0x08930844 and sets it to 1.
 // v0 holds the flag byte when it was already set, else the result of the last call.
 GT_FUNCTION(0x0883A45Cu, MSpecDB_loadMenuInfo, Word, (Game &game)) {
-    constexpr u32 kFlag = &g_08CE2C20;
+    constexpr u32 kFlag = &g_menu_info_is_loaded;
     GT_FRAME(0x10u);
     const u32 state = u8_at(game, kFlag);
     if (state != 0u) return state;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x0883A45Cu, MSpecDB_loadMenuInfo, Word, (Game &game)) {
 // entry of a five-name table chosen by 0x08932890.
 GT_FUNCTION(0x0883C5BCu, MSpecDB_getCarDriveTrain, Void, (Game &game, u32 out, s32 count, u32 value)) {
     constexpr Ptr<Object_0883C5BC_table> table = &g_08C8832C;
-    constexpr u32 empty_text = &g_08D74FD0;
+    constexpr u32 empty_text = &g_empty_string_sentinel;
     const u32 name0 = table->f0;
     const u32 name1 = table->f4;
     const u32 name2 = table->f8;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x0883C5BCu, MSpecDB_getCarDriveTrain, Void, (Game &game, u32 out, s
     if (is_drivetrain_flag_set(game, pointer_cast<Object_08932944>(&spec)) == 0u) {
         source = frame.at(0xCu);
         text = frame.at(0x10u);
-        name = table_08C9C45C;
+        name = table_car_spec_defaults;
         allocator = frame.at(3u);
         scratch = frame.at(1u);
     } else {

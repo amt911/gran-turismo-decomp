@@ -112,7 +112,7 @@ GT_FUNCTION(0x08B85394u, hAny_reset_member_to_default, Word, (Game &game, Ptr<hA
     const Ptr<u32> member = address_of(self->held_object);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local, 0u);
-    func_08A9B748(game, address_of(local), &g_08CF6ED8);
+    func_08A9B748(game, address_of(local), &g_empty_holder);
     if (member != address_of(local)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), local);
     return gt_core_holder_destroy(game, &local);
 }
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B85948u, hString_set_item, Word, (Game &game, Ptr<hString> self,
 // Makes a string from the bytes in [begin, end) and returns its characters; an empty range gives the shared empty string.
 GT_FUNCTION(0x08B85E00u, create_chars_from_range, Word, (Game &game, Ptr<u8> begin, u32 end)) {
     GT_FRAME(0x20u);
-    Ptr<Object_0880D054_2> chars = pointer_cast<Object_0880D054_2>(&g_08D74FDC);
+    Ptr<Object_0880D054_2> chars = pointer_cast<Object_0880D054_2>(&g_empty_string_table);
     if (begin != end) {
         const u32 length = end - begin;
         if (begin == 0u && end != 0u) func_08B5AADC(game, text_08C97BAC);
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08B85E00u, create_chars_from_range, Word, (Game &game, Ptr<u8> beg
         } else {
             gt_libc_memcpy(game, chars, begin, length);
         }
-        const u32 terminator = g_08CB7430;
+        const u32 terminator = g_narrow_string_terminator;
         block->f0 = length;
         block->f8 = 0u;
         chars->buffer[length] = terminator;

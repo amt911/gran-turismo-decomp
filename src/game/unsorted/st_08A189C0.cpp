@@ -32,7 +32,7 @@ namespace {
 // Drops one reference of a copy-on-write string (its header sits 0xC below the text); the shared empty one is left alone.
 static void release_string_793(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08A189C0u, Class_08CCED90_parse_named_item_from_stream, Void, (Gam
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_1C, 0x1Cu);
     const Ptr<u32> source = address_of(self->text);
-    const u32 empty_text = &g_08D74FDC;
+    const u32 empty_text = &g_empty_string_table;
 
     String_copy(game, frame.at(0x24u), source);
     String_from_text(game, frame.at(0x10u), text_08CA9C48, frame.at(9u));
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08A19EE4u, Class_08CD0658_fill_static_map_if_empty, Word, (Game &g
 
 // Calls 0x08A4D300 on the object held by the global at 0x08CF68E8.
 GT_FUNCTION(0x08A1AA18u, func_08A1AA18, Word, (Game &game)) {
-    return func_08A4D300(game, g_08CF68E8);
+    return func_08A4D300(game, g_game_global);
 }
 
 // Stores `value` at self+0x64 while holding the lock at self+0x68.
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A1B424u, mVoucher_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08A1BCC4 on the object held by the global at 0x08CF6428.
 GT_FUNCTION(0x08A1BE64u, mVoucher_fill_class, Word, (Game &game)) {
-    return mVoucher_register_members(game, g_08CF6428);
+    return mVoucher_register_members(game, g_m_voucher_class);
 }
 
 // Classifies the state of 0x08B2D2B4: 0 gives 2, other than 1 gives -1; for 1 the state of 0x08B2D2C0 decides:
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08A1C1D4u, mUsbPspCommPSP_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x08A1C5CC on the object held by the global at 0x08CF6444.
 GT_FUNCTION(0x08A1C6F8u, mUsbPspCommPSP_fill_class, Word, (Game &game)) {
-    return mUsbPspCommPSP_register_members(game, g_08CF6444);
+    return mUsbPspCommPSP_register_members(game, g_m_usb_psp_comm_psp_class);
 }
 
 // Calls 0x08A1CD60 with (1, 0xFFFF).

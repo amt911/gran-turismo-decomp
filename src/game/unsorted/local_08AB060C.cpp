@@ -112,7 +112,7 @@ u32 copy_pair(Game &game, u32 self, u32 text, u32 mode) {
     GT_LOCAL(Object_08ACB788_1, descriptor, 0xCu);
     const u32 held = func_08B31990(game);
     if (held == 0u) {
-        if (Class_08CDA730_switch_network_mode(game, &g_08D69170, 2u) == 0u) {
+        if (Class_08CDA730_switch_network_mode(game, &g_network_manager, 2u) == 0u) {
             return 0u;
         }
     }

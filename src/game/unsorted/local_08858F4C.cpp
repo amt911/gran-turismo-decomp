@@ -61,162 +61,162 @@ inline u32 register_table_b(Game &game, u32 self, u32 text, u32 begin, u32 end, 
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x08858F4Cu, func_08858F4C, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9E684, data_08CDC628, data_08CDC650, text_08C9E690);
+    register_table_b(game, self, text_08C9E684, data_registered_table_1, data_registered_table_2, text_08C9E690);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x088591A4u, func_088591A4, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9E8C8, data_08CDC660, data_08CDC7C8, text_08C9E8D4);
+    register_table_b(game, self, text_08C9E8C8, data_registered_table_3, data_registered_table_4, text_08C9E8D4);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x088592D0u, func_088592D0, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9E914, data_08CDC7C8, data_08CDC7F0, text_08C9E8D4);
+    register_table_b(game, self, text_08C9E914, data_registered_table_4, data_registered_table_5, text_08C9E8D4);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x088593FCu, func_088593FC, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9E9A4, data_08CDC7F0, data_08CDC890, text_08C9E8D4);
+    register_table_b(game, self, text_08C9E9A4, data_registered_table_5, data_registered_table_6, text_08C9E8D4);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x08859528u, func_08859528, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9E9D8, data_08CDC890, data_08CDC8A8, text_08C9E9EC);
+    register_table_b(game, self, text_08C9E9D8, data_registered_table_6, data_registered_table_7, text_08C9E9EC);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x08859780u, func_08859780, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9EAE0, data_08CDC8B8, data_08CDC938, text_08C9EAEC);
+    register_table_b(game, self, text_08C9EAE0, data_registered_table_8, data_registered_table_9, text_08C9EAEC);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x088598ACu, func_088598AC, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9EBD4, data_08CDC938, data_08CDC9B0, text_08C9EAEC);
+    register_table_b(game, self, text_08C9EBD4, data_registered_table_9, data_registered_table_10, text_08C9EAEC);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x088599D8u, func_088599D8, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9EBF8, data_08CDC9B0, data_08CDC9D8, text_08C9EAEC);
+    register_table_b(game, self, text_08C9EBF8, data_registered_table_10, data_registered_table_11, text_08C9EAEC);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x08859B04u, func_08859B04, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9EC30, data_08CDC9D8, data_08CDCA28, text_08C9EAEC);
+    register_table_b(game, self, text_08C9EC30, data_registered_table_11, data_registered_table_12, text_08C9EAEC);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x08859C30u, func_08859C30, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9EC70, data_08CDCA28, data_08CDCA48, text_08C9EC84);
+    register_table_b(game, self, text_08C9EC70, data_registered_table_12, data_registered_table_13, text_08C9EC84);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x08859D5Cu, func_08859D5C, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9ED20, data_08CDCA48, data_08CDCAB0, text_08C9EC84);
+    register_table_b(game, self, text_08C9ED20, data_registered_table_13, data_registered_table_14, text_08C9EC84);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x08859E88u, func_08859E88, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9EE54, data_08CDCAB0, data_08CDCBA8, text_08C9EC84);
+    register_table_b(game, self, text_08C9EE54, data_registered_table_14, data_registered_table_15, text_08C9EC84);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x08859FB4u, func_08859FB4, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9EE88, data_08CDCBA8, data_08CDCBC8, text_08C9EC84);
+    register_table_b(game, self, text_08C9EE88, data_registered_table_15, data_registered_table_16, text_08C9EC84);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885A0E0u, func_0885A0E0, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9EEAC, data_08CDCBC8, data_08CDCBF8, text_08C9EC84);
+    register_table_b(game, self, text_08C9EEAC, data_registered_table_16, data_registered_table_17, text_08C9EC84);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885A20Cu, func_0885A20C, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9EED0, data_08CDCBF8, data_08CDCC18, text_08C9EC84);
+    register_table_b(game, self, text_08C9EED0, data_registered_table_17, data_registered_table_18, text_08C9EC84);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885A338u, func_0885A338, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9EF10, data_08CDCC18, data_08CDCC48, text_08C9EF18);
+    register_table_b(game, self, text_08C9EF10, data_registered_table_18, data_registered_table_19, text_08C9EF18);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885A464u, func_0885A464, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9EF50, data_08CDCC48, data_08CDCC68, text_08C9EF5C);
+    register_table_b(game, self, text_08C9EF50, data_registered_table_19, data_registered_table_20, text_08C9EF5C);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885A590u, func_0885A590, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9EF8C, data_08CDCC68, &g_08CDCC80, text_08C9EFA0);
+    register_table_b(game, self, text_08C9EF8C, data_registered_table_20, &g_integer_constants_cursor, text_08C9EFA0);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885A7E8u, func_0885A7E8, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9F028, data_08CDCC98, data_08CDCCC0, text_08C9EFE8);
+    register_table_b(game, self, text_08C9F028, data_integer_constants_end_1, data_registered_table_21, text_08C9EFE8);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885A914u, func_0885A914, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9F078, data_08CDCCC0, data_08CDCCE8, text_08C9EFE8);
+    register_table_b(game, self, text_08C9F078, data_registered_table_21, data_registered_table_22, text_08C9EFE8);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885AA40u, func_0885AA40, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9F130, data_08CDCCE8, data_08CDCD60, text_08C9EFE8);
+    register_table_b(game, self, text_08C9F130, data_registered_table_22, data_registered_table_23, text_08C9EFE8);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885AB6Cu, func_0885AB6C, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9F154, data_08CDCD60, data_08CDCD80, text_08C9EFE8);
+    register_table_b(game, self, text_08C9F154, data_registered_table_23, data_registered_table_24, text_08C9EFE8);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885ADC4u, func_0885ADC4, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9F2A8, data_08CDCD90, &g_08CDCEC8, text_08C9EFE8);
+    register_table_b(game, self, text_08C9F2A8, data_registered_table_25, &g_integer_constants_cursor_2, text_08C9EFE8);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885B01Cu, func_0885B01C, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9F32C, data_08CDCEE8, data_08CDCF10, text_08C9EFE8);
+    register_table_b(game, self, text_08C9F32C, data_integer_constants_end_2, data_registered_table_26, text_08C9EFE8);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885B148u, func_0885B148, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9F3D0, data_08CDCF10, data_08CDCF68, text_08C9EFE8);
+    register_table_b(game, self, text_08C9F3D0, data_registered_table_26, data_registered_table_27, text_08C9EFE8);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885B3A0u, func_0885B3A0, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9F440, data_08CDCF78, data_08CDCF90, text_08C9F450);
+    register_table_b(game, self, text_08C9F440, data_registered_table_28, data_registered_table_29, text_08C9F450);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885B4CCu, func_0885B4CC, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9F470, data_08CDCF90, data_08CDCFB0, text_08C9F450);
+    register_table_b(game, self, text_08C9F470, data_registered_table_29, data_registered_table_30, text_08C9F450);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885B5F8u, func_0885B5F8, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9F4E4, data_08CDCFB0, data_08CDD000, text_08C9F450);
+    register_table_b(game, self, text_08C9F4E4, data_registered_table_30, data_registered_table_31, text_08C9F450);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885B724u, func_0885B724, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9F538, data_08CDD000, data_08CDD028, text_08C9F450);
+    register_table_b(game, self, text_08C9F538, data_registered_table_31, data_registered_table_32, text_08C9F450);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x0885B850u, func_0885B850, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08C9F568, data_08CDD028, table_08CDD048, text_08C9F450);
+    register_table_b(game, self, text_08C9F568, data_registered_table_32, table_entity_records, text_08C9F450);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x08A2A5F8u, register_method_table, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08CABCD8, data_08CDEC04, &g_08CDEC44, text_08CABCEC);
+    register_table_b(game, self, text_08CABCD8, data_08CDEC04, &g_object_attribute_key, text_08CABCEC);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x08A2A950u, register_method_table_2, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08CABF4C, data_08CDEC5C, table_08CDECFC, text_08CABF60);
+    register_table_b(game, self, text_08CABF4C, data_method_table_start, table_month_entries, text_08CABF60);
 }
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08A45D64u, func_08A45D64, Void, (Game &game, Ptr<Object_08858E20> 
 
 // Registers the table of `begin`..`end` under `text` and `assertion` on `self`.
 GT_FUNCTION(0x08A45FBCu, func_08A45FBC, Void, (Game &game, Ptr<Object_08858E20> self)) {
-    register_table_b(game, self, text_08CAE174, data_08CDEE68, data_08CDEE98, text_08CAE040);
+    register_table_b(game, self, text_08CAE174, data_08CDEE68, data_first_name_value_table, text_08CAE040);
 }
 
 } // namespace gt::game

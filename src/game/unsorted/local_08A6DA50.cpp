@@ -42,7 +42,7 @@ void compare_member_string(Game &game, u32 object, u32 result, u32 passed_on, u3
     if (result != address_of(local_8)) gt_core_holder_reset(game, result, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 header = local_4;
-    if (header - 0xCu != &g_08D74FD0) {
+    if (header - 0xCu != &g_empty_string_sentinel) {
         const u32 released = exchange_and_add(game, header - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(released) <= 0) String_free_block(game, header - 0xCu);
     }

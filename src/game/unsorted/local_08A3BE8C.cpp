@@ -23,7 +23,7 @@ namespace {
 // Drops one reference of the string whose text pointer is at `slot`, and releases its block after the last one.
 // The shared empty string is left alone.
 void release_music_string(Game &game, u32 slot) {
-    constexpr u32 kEmpty = &g_08D74FD0;
+    constexpr u32 kEmpty = &g_empty_string_sentinel;
     const u32 text = word(game, slot);
     const u32 block = text - 0xCu;
     if (block == kEmpty) return;

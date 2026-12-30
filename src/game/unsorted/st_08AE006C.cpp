@@ -66,7 +66,7 @@ GT_FUNCTION(0x08AE1498u, set_float_levels_by_formatted_name, Void,
 // the record is returned. Otherwise, with a1 != 0 and bit 1 of 0x08CDFB3C set, the error is logged; v0 is 0.
 GT_FUNCTION(0x08AE2C98u, get_active_record, Word, (Game &game, s32 index, u32 complain)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE2C98_table> table = pointer_cast<Object_08AE2C98_table>(&g_08D40930);
+    const Ptr<Object_08AE2C98_table> table = pointer_cast<Object_08AE2C98_table>(&g_voice_system);
     if (index >= 0) {
         const s32 last = signed_of(table->f28 - 1u);
         if (!(last < index)) {
@@ -76,8 +76,8 @@ GT_FUNCTION(0x08AE2C98u, get_active_record, Word, (Game &game, s32 index, u32 co
             }
         }
     }
-    if (complain != 0u && (g_08CDFB3C->f0 & 2u) != 0u) {
-        log_formatted_message(game, g_08CDFB44, text_08C9145C, 0xC3u, text_08C91468);
+    if (complain != 0u && (g_log_flags->f0 & 2u) != 0u) {
+        log_formatted_message(game, g_log_target, text_08C9145C, 0xC3u, text_08C91468);
     }
     return 0u;
 }

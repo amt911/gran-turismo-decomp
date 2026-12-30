@@ -34,7 +34,7 @@ void destroy_then_free(Game &game, u32 self, u32 vtable) {
 } // namespace
 
 GT_FUNCTION(0x08A1D6B8u, mSaveDataUtilPSP_destroy_and_free, Void, (Game &game, Ptr<mSaveDataUtilPSP> self)) {
-    destroy_then_free(game, self, methods_08CD0A28);
+    destroy_then_free(game, self, methods_of_mSaveDataUtilPSP);
 }
 
 } // namespace gt::game

@@ -59,8 +59,8 @@ GT_FUNCTION(0x089675C8u, mWidget_enlist_class, Word, (Game &game, u32 mode, u32 
                 return kKey;
             }
             LightMutex_create(game, &g_08CF3F40);
-            LightMutex_create(game, &g_08CF3F18);
-            LightMutex_create(game, &g_08CF3EF0);
+            LightMutex_create(game, &g_widget_focus_lock);
+            LightMutex_create(game, &g_widget_enlist_mutex);
             ClassRecord_enlist(game, &g_08CF3A64, text_08CA24BC, 0xF0u, 0x08965B9Cu, 0x0896D650u, 0x08965BC0u);
             u32 result = func_0897D534(game, kRegistry, text_08CA24BC, 0x0896C068u, 0x0896BA78u);
             for (u32 index = 0u; index < kEntryCount; ++index) {
@@ -75,8 +75,8 @@ GT_FUNCTION(0x089675C8u, mWidget_enlist_class, Word, (Game &game, u32 mode, u32 
         if (mode != 0u || key != kKey) {
             return kKey;
         }
-        LightMutex_delete_mutex(game, &g_08CF3EF0);
-        LightMutex_delete_mutex(game, &g_08CF3F18);
+        LightMutex_delete_mutex(game, &g_widget_enlist_mutex);
+        LightMutex_delete_mutex(game, &g_widget_focus_lock);
     }
     return LightMutex_delete_mutex(game, &g_08CF3F40);
 }

@@ -151,7 +151,7 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
     GT_FRAME(0x60u);
     Ptr<Object_08C76B7C_current> element = 0u;
     const auto lookup = [&](bool &found) -> u32 {
-        const u32 index = LocaleId_index_of(game, &g_08D721C8);
+        const u32 index = LocaleId_index_of(game, &g_locale_facet_1);
         const Ptr<Object_08C78E68_table> table = source->f0;
         found = false;
         if (index >= table->f8) return 0u;
@@ -363,7 +363,7 @@ GT_FUNCTION(0x08C798FCu, Ifstream_destroy_and_free, Void, (Game &game, Ptr<Objec
     self->f0 = methods_08CDC314;
     self->fAC.method_table = methods_08CDC328;
     Filebuf_destroy(game, address_of(self->f8));
-    const Ptr<Object_08C798FC_base> base = pointer_cast<Object_08C798FC_base>(&g_08CDC2F8);
+    const Ptr<Object_08C798FC_base> base = pointer_cast<Object_08C798FC_base>(&g_ifstream_table);
     const u32 first = base->f4;
     const u32 second = base->f8;
     const u32 offset = word(game, first - 0xCu);
@@ -415,7 +415,7 @@ GT_FUNCTION(0x08C79FA4u, Ofstream_destroy_and_free, Void, (Game &game, Ptr<Objec
     self->method_table = methods_08CDC374;
     self->fA8.method_table = methods_08CDC388;
     Filebuf_destroy(game, address_of(self->filebuf));
-    const Ptr<Object_08C79FA4_base> base = pointer_cast<Object_08C79FA4_base>(&g_08CDC358);
+    const Ptr<Object_08C79FA4_base> base = pointer_cast<Object_08C79FA4_base>(&g_ofstream_table);
     const u32 first = base->f4;
     const u32 second = base->f8;
     const u32 offset = word(game, first - 0xCu);
@@ -465,7 +465,7 @@ GT_FUNCTION(0x08C7A14Cu, construct_stream_with_cleared_block, Word, (Game &game,
     const Ptr<Object_08C7863C> record = address_of(object->file_buffer);
     GT_FRAME(0x20u);
     IosBase_construct(game, pointer_cast<Object_08B6534C>(block));
-    const Ptr<Object_08C7A14C_table> table = pointer_cast<Object_08C7A14C_table>(&g_08CDC420);
+    const Ptr<Object_08C7A14C_table> table = pointer_cast<Object_08C7A14C_table>(&g_file_stream_vtables);
     const u32 entry_a = table->f8;
     const u32 entry_b = table->f10;
     const u32 entry_c = table->f4;

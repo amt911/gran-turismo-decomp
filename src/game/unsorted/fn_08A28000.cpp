@@ -72,18 +72,18 @@ GT_FUNCTION(0x08A29AD8u, MSystemConfiguration_is4x3, Word, (Game &game, u32 valu
 }
 
 GT_FUNCTION(0x08A2A110u, mGameObjectManager_the_class, Word, (Game &game)) {
-    return g_08CF6580;
+    return g_m_game_object_manager_class;
 }
 
 GT_FUNCTION(0x08A2A11Cu, mGameObjectManager_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF6580 = result;
+    g_m_game_object_manager_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08A2A140u, mGameObjectManager_forget_class, Word, (Game &game)) {
-    g_08CF6580 = 0u;
+    g_m_game_object_manager_class = 0u;
     return ((data_08CFE580) & 0xFFFF0000u);
 }
 
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A2A154u, mGameObjectManager_construct_2, Void, (Game &game, Ptr<
         GT_FRAME(0x10u);
         (void)SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->method_table = methods_08CBBAB0;
+    self->method_table = methods_of_mGameObjectManager;
     self->f14 = 0u;
 }
 
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08A2A188u, mGameObjectManager_construct, Void, (Game &game, Ptr<mG
     GT_FRAME(0x10u);
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->method_table = methods_08CBBAB0;
+        self->method_table = methods_of_mGameObjectManager;
     }
     self->f14 = 0u;
 }
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A2A230u, func_08A2A230, Word, (Game &game, u32 target, u32 sourc
 GT_FUNCTION(0x08A2A2E4u, mGameObjectManager_holder_from, Word, (Game &game, Ptr<u32> slot, u32 object)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, slot, &g_08CF6ED8);
+        Holder_copy(game, slot, &g_empty_holder);
     }
     return mGameObjectManager_take_or_empty(game, slot, object);
 }
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08A2A2E4u, mGameObjectManager_holder_from, Word, (Game &game, Ptr<
 GT_FUNCTION(0x08A2A324u, mGameObjectManager_holder_from_2, Word, (Game &game, Ptr<u32> slot, u32 object)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, slot, &g_08CF6ED8);
+        Holder_copy(game, slot, &g_empty_holder);
     }
     return mGameObjectManager_take_or_empty(game, slot, object);
 }
@@ -170,17 +170,17 @@ GT_FUNCTION(0x08A2A470u, mGameObjectManager_new_into, Word, (Game &game, u32 out
 }
 
 GT_FUNCTION(0x08A2A4B0u, func_08A2A4B0, Word, (Game &game, Ptr<mGameObjectManager> self)) {
-    self->method_table = methods_08CBBAB0;
+    self->method_table = methods_of_mGameObjectManager;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08A2A4C0u, mGameObjectManager_destroy, Word, (Game &game, Ptr<mGameObjectManager> self)) {
-    self->method_table = methods_08CBBAB0;
+    self->method_table = methods_of_mGameObjectManager;
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
 
 GT_FUNCTION(0x08A2A4D0u, mGameObjectManager_destroy_and_free, Void, (Game &game, Ptr<mGameObjectManager> self)) {
-    self->method_table = methods_08CBBAB0;
+    self->method_table = methods_of_mGameObjectManager;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08A2AAE0u, MSystemUtility_waitUntilScanFinish, Word, (Game &game))
     u32 result = 0u;
     GT_FRAME(0x10u);
     for (;;) {
-        const u32 answer = g_08D69174;
+        const u32 answer = g_adhoc_scan_state;
         result = answer;
         if (answer != 1u) break;
         sleep_microseconds(game, 0x3E8u);
@@ -247,7 +247,7 @@ GT_FUNCTION(0x08A2ACA8u, MSystemUtility_reconnectInfrastructure, Word, (Game &ga
 GT_FUNCTION(0x08A2AD60u, MSystemUtility_disconnectInfrastructure, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
-    const u32 value = Class_08CDA730_switch_network_mode(game, &g_08D69170, 0u);
+    const u32 value = Class_08CDA730_switch_network_mode(game, &g_network_manager, 0u);
     adhoc_new_bool_object(game, address_of(slot), value);
     {
         if (out != address_of(slot)) gt_core_holder_reset(game, out, slot);
@@ -271,7 +271,7 @@ GT_FUNCTION(0x08A2ADB4u, MSystemUtility_connectAdHoc, Word, (Game &game, u32 sel
         call_virtual(game, object, 0xCu, {address_of(local_C), object});
         answer = connect_adhoc(game, pointer_cast<Object_08ACB910>(&state), local_C);
         // The temporary's release, with the original's signed `bgtz` on the reference count.
-        constexpr u32 kEmpty = &g_08D74FD0;
+        constexpr u32 kEmpty = &g_empty_string_sentinel;
         const u32 text = local_C;
         const u32 representation = text - 0xCu;
         if (representation != kEmpty) {
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08A2AEDCu, MSystemUtility_createAdHoc, Word, (Game &game, u32 self
         call_virtual(game, object, 0xCu, {address_of(local_C), object});
         answer = create_adhoc(game, pointer_cast<Object_08ACB910>(&state), local_C);
         // The temporary's release, with the original's signed `bgtz` on the reference count.
-        constexpr u32 kEmpty = &g_08D74FD0;
+        constexpr u32 kEmpty = &g_empty_string_sentinel;
         const u32 text = local_C;
         const u32 representation = text - 0xCu;
         if (representation != kEmpty) {
@@ -352,7 +352,7 @@ GT_FUNCTION(0x08A2B004u, MSystemUtility_joinAdHoc, Word, (Game &game, u32 result
     const auto release = [&](u32 offset) {
         const u32 chars = word(game, frame.at(offset));
         const u32 header = chars - 0xCu;
-        if (header != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, chars - 0x4u, 0xFFFFFFFFu)) <= 0)
+        if (header != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, chars - 0x4u, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, header);
     };
 
@@ -416,7 +416,7 @@ GT_FUNCTION(0x08A2B004u, MSystemUtility_joinAdHoc, Word, (Game &game, u32 result
             const auto expired = [&]() { return static_cast<s64>(timeout) < static_cast<s64>(now() - start); };
 
             bool cancelled = false;
-            while (g_08D69174 == 1u) {
+            while (g_adhoc_scan_state == 1u) {
                 sleep_microseconds(game, 1000u);
                 if (query_exit_game_flag(game) != 0u) {
                     cancelled = true;
@@ -425,7 +425,7 @@ GT_FUNCTION(0x08A2B004u, MSystemUtility_joinAdHoc, Word, (Game &game, u32 result
                 if (expired()) break;
             }
             if (!cancelled) {
-                if (join_adhoc_network(game, pointer_cast<Object_08B3209C>(&g_08D69170), frame.at(0x38u)) == 0u) {
+                if (join_adhoc_network(game, pointer_cast<Object_08B3209C>(&g_network_manager), frame.at(0x38u)) == 0u) {
                     answer(0x20u, 0u);
                 } else {
                     start = now();
@@ -477,7 +477,7 @@ GT_FUNCTION(0x08A2B650u, MSystemUtility_isAdHocConnected, Word, (Game &game, u32
 GT_FUNCTION(0x08A2B6A4u, MSystemUtility_scanAdHocRequest, Word, (Game &game, u32 slot)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
-    const u32 value = request_adhoc_scan(game, pointer_cast<Object_08B325E0>(&g_08D69170));
+    const u32 value = request_adhoc_scan(game, pointer_cast<Object_08B325E0>(&g_network_manager));
     adhoc_new_bool_object(game, address_of(sp), value);
     if (slot != address_of(sp)) gt_core_holder_reset(game, slot, sp);
     return gt_core_holder_destroy(game, &sp);
@@ -486,7 +486,7 @@ GT_FUNCTION(0x08A2B6A4u, MSystemUtility_scanAdHocRequest, Word, (Game &game, u32
 GT_FUNCTION(0x08A2B8D8u, MSystemUtility_allocateAdHocThreadStack, Word, (Game &game, u32 slot)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
-    const u32 value = Class_08CDA730_ensure_adhoc_stack_allocated(game, &g_08D69170);
+    const u32 value = Class_08CDA730_ensure_adhoc_stack_allocated(game, &g_network_manager);
     adhoc_new_bool_object(game, address_of(sp), value);
     if (slot != address_of(sp)) gt_core_holder_reset(game, slot, sp);
     return gt_core_holder_destroy(game, &sp);
@@ -508,7 +508,7 @@ GT_FUNCTION(0x08A2BA74u, build_scan_result_list, Word, (Game &game, u32 holder))
     hArray_new_object(game, object_slot);
     Frame text_frame(game, 0x290u);
     const u32 text = text_frame.at(0u);
-    const s32 count = static_cast<s32>(get_adhoc_scan_results(game, pointer_cast<Object_08B31FAC>(&g_08D69170), text, 0x20u));
+    const s32 count = static_cast<s32>(get_adhoc_scan_results(game, pointer_cast<Object_08B31FAC>(&g_network_manager), text, 0x20u));
     if (count > 0) {
         const u32 offsets = static_cast<u32>(count - 1) * 4u;
         put(game, fp + 0x20u, offsets);
@@ -529,7 +529,7 @@ GT_FUNCTION(0x08A2BA74u, build_scan_result_list, Word, (Game &game, u32 holder))
             if (moved_to != fp + 0x10u) (void)gt_core_holder_reset(game, moved_to, word(game, fp + 0x10u));
             gt_core_holder_destroy(game, fp + 0x10u);
             const u32 characters = word(game, fp + 0x0Cu);
-            if (characters - 0x0Cu != &g_08D74FD0) {  // the shared empty string is not released
+            if (characters - 0x0Cu != &g_empty_string_sentinel) {  // the shared empty string is not released
                 const s32 shared = static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
                 if (shared <= 0) (void)String_free_block(game, characters - 0x0Cu);
             }
@@ -574,12 +574,12 @@ GT_FUNCTION(0x08A2BD58u, MSystemUtility_scanAdHoc, Word, (Game &game, u32 self))
     // Waits while the global state is 1 and, when it becomes 2, finishes the request for a0.
     {
         GT_FRAME(0x10u);
-        if ((result = request_adhoc_scan(game, pointer_cast<Object_08B325E0>(&g_08D69170))) == 0u) return result;
-        u32 state = g_08D69174;
+        if ((result = request_adhoc_scan(game, pointer_cast<Object_08B325E0>(&g_network_manager))) == 0u) return result;
+        u32 state = g_adhoc_scan_state;
         while (state == 1u) {
             sleep_microseconds(game, 1000u);
             if ((result = query_exit_game_flag(game)) != 0u) return result;
-            state = g_08D69174;
+            state = g_adhoc_scan_state;
         }
         if (state != 2u) return 2u;
     }

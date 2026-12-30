@@ -39,7 +39,7 @@ GT_FUNCTION(0x08990A1Cu, read_stream_lines, Word, (Game &game, Ptr<mTextBoxFace>
     GT_LOCAL(u32, first_holder, 0x14u);
     // Drops the string a holder holds: the static empty string 0x08D74FD0 needs no release.
     const auto release_holder = [&](u32 holder, u32 flag) {
-        if (holder - 0xCu != &g_08D74FD0 &&
+        if (holder - 0xCu != &g_empty_string_sentinel &&
             static_cast<s32>(exchange_and_add(game, holder - 4u, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, holder - 0xCu);
     };
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08990A1Cu, read_stream_lines, Word, (Game &game, Ptr<mTextBoxFace>
         slot_index.ring_index = index;
         advance_ring_index(game, reader, &slot_index, 0x80u, 0xFFFFFFFFu);
     } else {
-        first_holder = &g_08D74FDC;
+        first_holder = &g_empty_string_table;
         String_assign(game, reader + 0x228u + index * 4u, &first_holder);
         release_holder(first_holder, frame.at(3u));
         const u32 current = reader->end_index.ring_index;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08990A1Cu, read_stream_lines, Word, (Game &game, Ptr<mTextBoxFace>
                 String_from_text(game, string_holder, buffer + start, frame.at(5u));
                 append_byte_string_in_place(game, pointer_cast<Object_08B89054>(slot), string_holder);
                 release_holder(word(game, string_holder), frame.at(2u));
-                line_holder = &g_08D74FDC;
+                line_holder = &g_empty_string_table;
                 String_assign(game, reader + 0x228u + reader->end_index.ring_index * 4u, &line_holder);
                 release_holder(line_holder, frame.at(1u));
                 const u32 current = reader->end_index.ring_index;

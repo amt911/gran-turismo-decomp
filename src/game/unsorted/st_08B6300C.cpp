@@ -52,7 +52,7 @@ GT_FUNCTION(0x08B64260u, lock_guard_mutex, Word, (Game &game)) {
             }
         }
     }
-    return platform::lock_mutex(game, g_08D721B8, 1, 0u);
+    return platform::lock_mutex(game, g_listed_mutex, 1, 0u);
 }
 
 // truncf: f12 rounded toward zero by masking the fraction bits below the binary point.
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B666E8u, compute_arcsine_checked_2, DoubleWord, (Game &game, u32
     const u64 initial = compute_double_arcsine(game, first, second);
     u32 low = static_cast<u32>(initial);
     u32 high = static_cast<u32>(initial >> 32);
-    const s32 mode = s32_at(game, &g_08C96698);
+    const s32 mode = s32_at(game, &g_math_mode);
     if (mode != -1 && is_double_nan(game, first, second) == 0u) {
         const u64 next = func_08B6E268(game, first, second);
         const u32 limit_low = g_08CB65D8;

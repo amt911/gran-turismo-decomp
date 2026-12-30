@@ -166,7 +166,7 @@ GT_FUNCTION(0x08B144F0u, is_key_block_valid, Word, (Game &game, Ptr<Object_08B0C
     u32 crc = 0u;
     for (u32 i = 0u; i < 0x40u; ++i) {
         const u32 index = u8_at(game, block + i) ^ (crc >> 24);
-        crc = table_08CD7EC8[index] ^ (crc << 8);
+        crc = table_crc_lookup[index] ^ (crc << 8);
     }
     if (crc != 0u || gt_libc_memcmp(game, frame.at(8u), block, 0x10u) != 0u ||
         gt_libc_memcmp(game, frame.at(0x18u), block + 0x10u, 0x10u) != 0u ||

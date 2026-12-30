@@ -67,7 +67,7 @@ GT_FUNCTION(0x08A4AE9Cu, pdistd_Exist, Void, (Game &game, u32 output, s32 enable
     // Drop the temporary string: the shared empty one is never released.
     const u32 text = word(game, frame.at(8u));
     const u32 string = text - 0xCu;
-    if (string == &g_08D74FD0) return;
+    if (string == &g_empty_string_sentinel) return;
     if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, string);
 }
 
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u3
 // Sets up the object a0: after 0x08B2EEB8, a new 0x2C-byte member is built and kept at +0x78, then a 0x1000-byte block at +0x98.
 GT_FUNCTION(0x08A4CD1Cu, initialize_font_resources, Void, (Game &game, Ptr<Object_08A4CD1C> object)) {
     GT_FRAME(0x10u);
-    step_module_load(game, &g_08CF68F0);
+    step_module_load(game, &g_font_module);
     const Ptr<Object_08A50400> member = static_cast<u32>(operator_new(game, 0x2Cu));
     construct_self_referential_node(game, member);
     object->font_resources = member;
@@ -156,14 +156,14 @@ GT_FUNCTION(0x08A4D308u, release_resources_and_unload_module, Void, (Game &game,
             operator_delete(game, member);
         }
         object->font_resources = 0u;
-        unload_module_2(game, &g_08CF68F0);
+        unload_module_2(game, &g_font_module);
     }
     func_08A50AB0(game);
 }
 
 // Destroys the singleton at 0x08CF68E8 if there is one: stops it, clears the pointer, tears it down and frees it.
 GT_FUNCTION(0x08A4D37Cu, destroy_singleton, Void, (Game &game)) {
-    constexpr Ptr<Object_08A4D37C_singleton> singleton = pointer_cast<Object_08A4D37C_singleton>(&g_08CF68E8);
+    constexpr Ptr<Object_08A4D37C_singleton> singleton = pointer_cast<Object_08A4D37C_singleton>(&g_game_global);
     u32 instance;
     {
         GT_FRAME(0x10u);
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08A4D37Cu, destroy_singleton, Void, (Game &game)) {
 
 // Creates the singleton at 0x08CF68E8 unless it exists: a 0xA8-byte object, constructed, set up, then handed to 0x08A4DDB8.
 GT_FUNCTION(0x08A4D508u, create_font_singleton, Void, (Game &game)) {
-    constexpr Ptr<Object_08A4D508_singleton> singleton = pointer_cast<Object_08A4D508_singleton>(&g_08CF68E8);
+    constexpr Ptr<Object_08A4D508_singleton> singleton = pointer_cast<Object_08A4D508_singleton>(&g_game_global);
     u32 instance;
     {
         GT_FRAME(0x10u);

@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B1B420u, convert_days_to_date, Word, (Game &game, u32 day_count)
     if (leap_group == 24) leap = leap && century == 3;
     const u32 day_of_year = day_of_group - year_starts[year_in_group];
     // 13 month starts for a common year, then 13 for a leap year.
-    const Ptr<u16> month_starts = data_08C9326C + (leap ? 13u * 2u : 0u);
+    const Ptr<u16> month_starts = data_month_start_days + (leap ? 13u * 2u : 0u);
     const u32 centuries = static_cast<u32>(century) + static_cast<u32>(cycle) * 4u;
     const u32 year = (centuries * 25u + static_cast<u32>(leap_group)) * 4u + year_in_group + 1u;
     const u32 month = search_sorted_halfword_table(game, day_of_year, month_starts, 13u);

@@ -74,7 +74,7 @@ u32 init_shared(Game &game, u32 self, u32 first, u32 low_add, u32 high_add) {
     put(game, self + 0x40u, low);
     put(game, self + 0x44u, high);
     frame.close();
-    return append_node_locked_2(game, &g_08D68C8C, inner);
+    return append_node_locked_2(game, &g_static_list_node, inner);
 }
 
 } // namespace

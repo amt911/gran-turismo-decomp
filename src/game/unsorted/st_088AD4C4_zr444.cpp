@@ -40,7 +40,7 @@ GT_FUNCTION(0x088AD4C4u, compute_single_body_impulse, Void, (Game &game, Ptr<Obj
     pair.y = lateral;
     quad.x = vector_x;
     pair.x = negated;
-    const float constant = g_08CDD108;
+    const float constant = g_impulse_restitution;
       // left in v0 for a callee that does not write it
     func_08B4D0C8(game, pointer_cast<Object_08B4D0C8>(&quad));
     multiply_matrix2_by_vector_copy(game, &turned, &quad, pointer_cast<Object_088AB868_2>(&pair));

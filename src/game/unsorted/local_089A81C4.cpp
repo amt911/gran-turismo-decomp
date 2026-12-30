@@ -58,8 +58,8 @@ void finish_member(Game &game, u32 self, u32 member) {
 } // namespace
 
 GT_FUNCTION(0x089A81C4u, finish_and_reset, Void, (Game &game, Ptr<mRootTransition> self, Ptr<Object_08809BB0_1> arg)) {
-    constexpr u32 kMutex = data_08CF4994;
-    constexpr u32 kEmptyRefGlobal = &g_08CF6ED8;
+    constexpr u32 kMutex = data_root_transition_lock;
+    constexpr u32 kEmptyRefGlobal = &g_empty_holder;
     Frame frame(game, 0xA0u);
 
     const Ptr<Object_089A81C4_target> target = mRootTransition_root_window(game, self);

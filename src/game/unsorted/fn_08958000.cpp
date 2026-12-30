@@ -47,7 +47,7 @@ GT_FUNCTION(0x0895834Cu, func_0895834C, Word, (Game &game, u32 self)) {
 // Branches the routes do not take: none (a counted loop of six rounds).
 GT_FUNCTION(0x08958354u, unpack_six_byte_records, Void, (Game &game)) {
     Ptr<Object_08958354_source> source = &g_08CDE1B4;
-    Ptr<Object_08958354_target> target = &g_08CF3440;
+    Ptr<Object_08958354_target> target = &g_suspension_record_table;
     const float milli = float_of(0x3A83126Fu), hundred = float_of(0x42C80000u), ninth = float_of(0x3E8E38E4u);
     for (int record = 0; record < 6; ++record) {
         const u32 b2 = source->f2;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x089584F4u, compute_suspension_force, Float, (Game &game, Ptr<Car> 
     GT_FRAME(0x30u);
     const Ptr<CarRecord> state = self->record;
     const u32 type = state->suspension_type;
-    const Ptr<Object_089584F4_table> table = &g_08CF3440 + (type << 5u) - (type << 3u);
+    const Ptr<Object_089584F4_table> table = &g_suspension_record_table + (type << 5u) - (type << 3u);
     const auto axle = static_cast<u32>(static_cast<s32>(amount) >> 1);
     if (table->f0 == 0u) {
         return 0.0f;
@@ -152,8 +152,8 @@ GT_FUNCTION(0x08958AD8u, update_feedback_scale, Void, (Game &game, Ptr<Car> self
     GT_FRAME(0x20u);
     if (is_feedback_flag_set(game, self) == 0u) return;
     const Ptr<CarState> state = self->state;
-    const float limit = 1.0f / evaluate_curve_by_bisection(game, &g_08CF3514, t);
-    const float base = g_08CF34D0;
+    const float limit = 1.0f / evaluate_curve_by_bisection(game, &g_feedback_curve, t);
+    const float base = g_feedback_settings;
     const float step = hot::psp_mul(base, func_0895549C(game, self));
     const float current = state->f778.f0;
     float value;
@@ -302,18 +302,18 @@ GT_FUNCTION(0x089594D8u, load_byte_tables_as_floats, Void, (Game &game)) {
     for (u32 i = 0u; i < 6u; ++i) {
         const u32 first = table_08CDE218[i];
         const u32 second = u8_at(game, table_08CDE218 + i + 8u);
-        put_float(game, data_08CF3588 + 4u * i, as_float(second));
-        put_float(game, data_08CF3570 + 4u * i, as_float(first * 10u));
+        put_float(game, data_spring_gain_rate + 4u * i, as_float(second));
+        put_float(game, data_spring_gain_position + 4u * i, as_float(first * 10u));
     }
-    const Ptr<Object_089594D8_base> base = &g_08CDE1F4;
+    const Ptr<Object_089594D8_base> base = &g_recorded_pose_table;
     const u32 count = base->f8;
     const u32 six_per_count = count * 8u - count * 2u;
-    g_08CF3550 = six_per_count;
-    bits(g_08CF354C) = 0u;
+    g_extrapolation_counter = six_per_count;
+    bits(g_motion_extrapolation_scale) = 0u;
     if (signed_of(six_per_count) > 0) {
         const u32 divisor = count * 600u;
         const u32 remaining = 100u - base->f9;
-        g_08CF354C = as_float(remaining) / as_float(divisor);
+        g_motion_extrapolation_scale = as_float(remaining) / as_float(divisor);
     }
     const float tenth = std::bit_cast<float>(0x3DCCCCCDu);
     const float hundred = 100.0f;
@@ -329,16 +329,16 @@ GT_FUNCTION(0x089594D8u, load_byte_tables_as_floats, Void, (Game &game)) {
     const float byte_1D = as_float(static_cast<u32>(static_cast<s32>(static_cast<s8>(base->f1D))));
     const float byte_1E = as_float(static_cast<u32>(static_cast<s32>(static_cast<s8>(base->f1E))));
     g_08CDE22C = percent_0B;
-    g_08CF3548 = byte_1C;
-    g_08CF3544 = byte_1D;
-    g_08CF3540 = byte_1E;
-    g_08CF3568 = byte_10 * tenth;
-    g_08CF355C = byte_11 * tenth;
-    g_08CF3558 = byte_20 * tenth;
-    g_08CF3554 = byte_21 * tenth;
-    g_08CF3560 = byte_22 * tenth;
-    g_08CF356C = byte_23 * tenth;
-    g_08CF3564 = byte_1F * tenth;
+    g_pitch_input_ease = byte_1C;
+    g_roll_input_ease = byte_1D;
+    g_velocity_projection_rate = byte_1E;
+    g_pose_offset_limit = byte_10 * tenth;
+    g_pose_reach = byte_11 * tenth;
+    g_pose_limit_20 = byte_20 * tenth;
+    g_pose_limit_21 = byte_21 * tenth;
+    g_pose_limit_22 = byte_22 * tenth;
+    g_pose_limit_23 = byte_23 * tenth;
+    g_pose_turning_factor = byte_1F * tenth;
 }
 
 GT_FUNCTION(0x089596A8u, func_089596A8, Void, (Game &)) {
@@ -376,8 +376,8 @@ GT_FUNCTION(0x08959B58u, step_entry_damped_values, Void, (Game &game, Ptr<Car> o
         }
         const u32 record = get_indexed_entry_block(game, object->world, state_byte) + 4u * i;
         const float position = float_at(game, record + 0x7Cu);
-        const float gain_position = float_at(game, data_08CF3570 + 4u * i);
-        const float gain_rate = float_at(game, data_08CF3588 + 4u * i);
+        const float gain_position = float_at(game, data_spring_gain_position + 4u * i);
+        const float gain_rate = float_at(game, data_spring_gain_rate + 4u * i);
         const float rate = float_at(game, record + 0x8Cu);
         float delta = hot::psp_mul(gain_position, target - position) - hot::psp_mul(gain_rate, rate);
         delta = hot::psp_mul(delta, k);
@@ -515,7 +515,7 @@ GT_FUNCTION(0x0895B59Cu, func_0895B59C, Word, (Game &game, Ptr<Car> self)) {
 // the car's slip +0x564 (> 1 over, else under), the record +0x778 gets the weighted excess at +0x10 / +0xC
 // and a / b the remainders; 0 for a car in state 2 or flagged, or without a target (+0x778).
 GT_FUNCTION(0x0895B744u, compute_slip_feedback, Word, (Game &game, Ptr<Car> self, Ptr<float> a, Ptr<float> b)) {
-    constexpr u32 kSettings = &g_08CF35A0;
+    constexpr u32 kSettings = &g_slip_feedback_settings;
     {
         GT_FRAME(0x10u);
         if (func_0895B59C(game, self) == 0u) return 0u;
@@ -573,7 +573,7 @@ GT_FUNCTION(0x0895B8C4u, compute_two_ramp_weights, Void, (Game &game, Ptr<Car> s
     weights->f8 = 0.0f;
     const Ptr<CarRecord> block = self->record;
     compute_sine_cosine(game, frame.at(4u), &local_0, settings->steering_range);
-    const Ptr<Object_0895B8C4_table> table = pointer_cast<Object_0895B8C4_table>(&g_08CF35A0);
+    const Ptr<Object_0895B8C4_table> table = pointer_cast<Object_0895B8C4_table>(&g_slip_feedback_settings);
     const auto band_weight = [](float value, float high, float band) {
         if (high <= value) return 1.0f;
         if (value <= -band) return 0.0f;
@@ -621,7 +621,7 @@ GT_FUNCTION(0x0895BABCu, clear_feedback_record, Void, (Game &game, Ptr<Car> self
 // is_feedback_switch_on(this) -> 1 when func_0895B59C(this) holds, the global flag at 0x08CF35A0 is set and
 // this->ptr8's word at +0x778 is set.
 GT_FUNCTION(0x0895BB08u, is_feedback_switch_on, Word, (Game &game, Ptr<Car> self)) {
-    constexpr u32 kWorldFlag = &g_08CF35A0;
+    constexpr u32 kWorldFlag = &g_slip_feedback_settings;
     GT_FRAME(0x10u);
     u32 result = 0u;
     if (func_0895B59C(game, self) != 0u && word(game, kWorldFlag) != 0u &&
@@ -727,14 +727,14 @@ GT_FUNCTION(0x0895BD2Cu, update_launch_follow_factor, Float, (Game &game, Ptr<Ca
                     target = 1.0f;
                 }
             }
-            const float low = g_08CDE4FC;
-            const float high = g_08CDE500;
+            const float low = g_launch_follow_low;
+            const float high = g_launch_follow_high;
             factor = low + hot::psp_mul(gain, high - low);
             may_flag = 0u;
         } else {
             target = 1.0f;
             if (!small) target = table->gear_ratios[kind];
-            factor = (target < current) ? g_08CDE4F4 : g_08CDE4F0;
+            factor = (target < current) ? g_08CDE4F4 : g_launch_follow_rise_factor;
             may_flag = 1u;
             if (static_cast<u8>(static_cast<u8>(state->override_flag)) == 0u) may_flag = (static_cast<u8>(static_cast<u8>(state->transmission_type)) != 0u) ? 0u : 1u;
         }

@@ -55,7 +55,7 @@ u32 copy_record(Runtime &rt, u32 source, u32 destination) {
 void release_tail(Game &game, u32 slot, u32 frame_slot) {
     const u32 value = word(game, slot);
     const u32 header = value - 0xCu;
-    if (header == data_08D75298) {
+    if (header == data_shared_empty_cell) {
         return;
     }
     const s32 released = static_cast<s32>(exchange_and_add(game, value - 4u, 0xFFFFFFFFu));
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08A6FC50u, hString_get_element, Word, (Game &game, Ptr<hString> de
     const u32 data = text.f0;
     {
         const u32 representation = data - 0xCu;
-        if (representation != &g_08D74FD0) {
+        if (representation != &g_empty_string_sentinel) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, representation);
         }

@@ -93,7 +93,7 @@ u32 construct_with_member(Game &game, u32 self) {
     constexpr u32 kGuard = &g_08D74FE0;
     constexpr u32 kRecord = &g_08D74FE8;
     mComposite_construct_2(game, self);
-    put(game, self, methods_08CB9C78);
+    put(game, self, methods_of_mRenderControl);
     put(game, self + 0x38u, methods_08CB9ED0);
     const u32 member = static_cast<u32>(operator_new(game, 0x1Cu));
     put_float(game, member + 0x14u, 100.0f);
@@ -124,7 +124,7 @@ void construct_with_member_void(Game &game, u32 self) {
     constexpr u32 kGuard = &g_08D74FE0;
     constexpr u32 kRecord = &g_08D74FE8;
     mComposite_construct_2(game, self);
-    put(game, self, methods_08CB9C78);
+    put(game, self, methods_of_mRenderControl);
     put(game, self + 0x38u, methods_08CB9ED0);
     const u32 member = static_cast<u32>(operator_new(game, 0x1Cu));
     put_float(game, member + 0x14u, 100.0f);
@@ -153,7 +153,7 @@ void set_flag_and_text(Game &game, u32 self, u32 on_word, u32 text) {
     u32 text_member = 0u;
     const u32 on = on_word & 0xFFu;
     Frame frame(game, 0x20u);
-    constexpr u32 kEmpty = data_08D75298;
+    constexpr u32 kEmpty = data_shared_empty_cell;
     const u32 settings = word(game, self + 0x5Cu);
     put(game, settings + 0x100u, (word(game, settings + 0x100u) & ~4u) | ((on & 1u) << 2));
     const u32 block = word(game, self + 0x5Cu);
@@ -375,15 +375,15 @@ void tear_down_static(Game &game) {
     u32 answer = 0u;
     u32 virtual_method = 0u;
     Frame frame(game, 0x30u);
-    constexpr u32 kPointer = &g_08CF6240;
-    constexpr u32 kText = &g_08CF6244;
-    gt_libc_page_heap_heap_lock(game, &g_08CF6250);
+    constexpr u32 kPointer = &g_pending_singleton;
+    constexpr u32 kText = &g_pending_singleton_string;
+    gt_libc_page_heap_heap_lock(game, &g_pending_request_mutex);
     const u32 object = word(game, kPointer);
     if (object != 0u) {
         put(game, kPointer, 0u);
-        put(game, frame.at(4u), &g_08D74FDC);
+        put(game, frame.at(4u), &g_empty_string_table);
         swap_strings(game, frame.at(4u), kText);
-        drop_string(game, frame, word(game, frame.at(4u)), &g_08D74FD0, 0x08B8542Cu);
+        drop_string(game, frame, word(game, frame.at(4u)), &g_empty_string_sentinel, 0x08B8542Cu);
         const u32 handle = word(game, kText + 4u);
         if (handle != 0u) gt_core_object_release_weak(game, handle);
         put(game, kText + 4u, 0u);
@@ -392,7 +392,7 @@ void tear_down_static(Game &game) {
         virtual_method = word(game, answer + 4u);
         call_address(game, virtual_method, {object});
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CF6250);
+    gt_libc_page_heap_heap_unlock(game, &g_pending_request_mutex);
 }
 
 // 0x08ACAC58: opens the object a1 for a0: a null object or a failed check (0x08ACA4BC) gives the error code 0x80001000; otherwise the

@@ -122,7 +122,7 @@ GT_FUNCTION(0x088EC7D8u, submit_text_request, Word, (Game &game, Ptr<Object_088E
     s32 first_id = -1;
     if (record->f0 != 0u && record->f4 != 0u) {
         const u32 length = record->f4;
-        const Ptr<Object_0880D054_2> buffer = stack.alloca_bytes(g_08CE9C54, 0x1Eu, 4u);
+        const Ptr<Object_0880D054_2> buffer = stack.alloca_bytes(g_text_request_buffer, 0x1Eu, 4u);
         const Ptr<Object_088EC7D8_tail> tail = buffer + length;
         buffer->buffer[0u] = 0u;
         buffer->buffer[1u] = 0u;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x088EC7D8u, submit_text_request, Word, (Game &game, Ptr<Object_088E
         tail->f4 = 0u;
         gt_libc_memcpy(game, buffer, record->f0, length);
         const u32 writer = self->f538;
-        const u32 kind = static_cast<u32>(s16_at(game, &g_08CDD3AC));
+        const u32 kind = static_cast<u32>(s16_at(game, &g_text_request_kind));
         first_id = static_cast<s32>(call_virtual(game, writer, 0x68u, {writer, kind, text_08CA0B44, 0u, buffer, 0u}).v0);
         const u32 answerer = self->f538;
         *first_out = call_virtual(game, answerer, 0x74u, {answerer, static_cast<u32>(first_id)}).v0;
@@ -396,7 +396,7 @@ GT_FUNCTION(0x088EE1ECu, process_queued_entry, Void, (Game &game, Ptr<Object_088
     if (self->f4EC != self->f4F0 && lock->f0 == 0u) {
         lock->f0 = 1u;
         const u32 entry_base = self + self->f4EC * 40u;
-        if (word(game, entry_base + 0x28u) != 0u && try_lock_mutex(game, &g_08D473E8) != 0u) {
+        if (word(game, entry_base + 0x28u) != 0u && try_lock_mutex(game, &g_session_mutex) != 0u) {
             u32 first = 0u;    // fp, from the virtual word 0x70 for the entry's +0xC
             u32 stored = 0u;   // stack +0x30, from the virtual word 0x70 for the entry's +8
             put(game, frame.at(0x30u), 0u);
@@ -410,7 +410,7 @@ GT_FUNCTION(0x088EE1ECu, process_queued_entry, Void, (Game &game, Ptr<Object_088
                 const u32 owner2 = self->source;  // reloaded after the first virtual call
                 first = call_virtual(game, owner2, 0x70u, {owner2, source->f0[0u].fC}).v0;
             }
-            gt_libc_page_heap_heap_unlock(game, &g_08D473E8);
+            gt_libc_page_heap_heap_unlock(game, &g_session_mutex);
             const u32 stored_now = word(game, frame.at(0x30u));  // read after the calls, like 088EE3F8
             const u32 second = entry->f4;            // s2
             const u32 next = static_cast<u32>(static_cast<s32>(self->f4EC + 1u) % 4);  // s7

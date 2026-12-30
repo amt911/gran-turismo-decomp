@@ -40,7 +40,7 @@ GT_FUNCTION(0x08A8C5D0u, replace_table_entry_2, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08A8C6E4u, reset_to_global_holder, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, holder, 0u);
-    Holder_copy(game, &holder, &g_08CF6ED8);
+    Holder_copy(game, &holder, &g_empty_holder);
     if (self != address_of(holder)) {
         gt_core_holder_reset(game, self, holder);
     }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A8D308u, find_or_create_child_entry, Void, (Game &game, Ptr<u32>
         }
     }
     GT_LOCAL(Object_08A5BAD8, slot, 0x10u);
-    gt_core_holder_copy_2(game, pointer_cast<Object_08A5BAB8>(&slot), &g_08CF6ED8);
+    gt_core_holder_copy_2(game, pointer_cast<Object_08A5BAB8>(&slot), &g_empty_holder);
     if (tag == 5u || tag == 1u) {
         const u32 first = self->label;
         const Ptr<Object_08AAE288> node = allocate_memory(game, 0x48u, 4u);

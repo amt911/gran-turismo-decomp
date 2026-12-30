@@ -34,7 +34,7 @@ GT_FUNCTION(0x08A5F250u, hULong_to_string, Word, (Game &game, Ptr<hULong> result
     String_copy(game, pointer_cast<Object_08B88F44>(result), text);
     const u32 data = stream;
     const u32 header = data - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const s32 count = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (count <= 0) String_free_block(game, header);
     }
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A60168u, compare_not_equal_2, Word, (Game &game, Ptr<Object_08A6
 
 // Tail call to 0x08A608E4 with the object at 0x08CFF1B8; v0 is preset to 0x08D00000.
 GT_FUNCTION(0x08A60A84u, hUInt_fill_class, Word, (Game &game)) {
-    return hUInt_register_members(game, g_08CFF1B8);
+    return hUInt_register_members(game, g_huint_class);
 }
 
 // Tail call to 0x08A60BFC with build 1 and priority 0xFFFF.
@@ -89,8 +89,8 @@ GT_FUNCTION(0x08A60C4Cu, hThreadGroup_enlist_at_start, Word, (Game &game)) {
 GT_FUNCTION(0x08A60E10u, hThreadGroup_construct, Void, (Game &game, Ptr<hThreadGroup> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CD2468;
-    func_08A61BC0(game, address_of(self->holder), &g_08CF6ED8);
+    self->method_table = methods_of_hThreadGroup;
+    func_08A61BC0(game, address_of(self->holder), &g_empty_holder);
     const Ptr<Object_08C1F510> ring = self + 0x18u;
     self->list_head = ring;
     ring->next = ring;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A60E10u, hThreadGroup_construct, Void, (Game &game, Ptr<hThreadG
 
 // Tail call to 0x08A61310 with the object at 0x08CFF1D4; v0 is preset to 0x08D00000.
 GT_FUNCTION(0x08A61438u, hThreadGroup_fill_class, Word, (Game &game)) {
-    return hThreadGroup_register_members(game, g_08CFF1D4);
+    return hThreadGroup_register_members(game, g_hthreadgroup_class);
 }
 
 // Tail call to 0x08A619FC with build 1 and priority 0xFFFF.
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A61D78u, get_cursor_index, Word, (Game &game, Ptr<Object_08A61D7
 
 // Tail call to 0x08A62010 with the object at 0x08CFF1F4; v0 is preset to 0x08D00000.
 GT_FUNCTION(0x08A62170u, hThread_fill_class, Word, (Game &game)) {
-    return hThread_register_members(game, g_08CFF1F4);
+    return hThread_register_members(game, g_hthread_class);
 }
 
 } // namespace gt::game

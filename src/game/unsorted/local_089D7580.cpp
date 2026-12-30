@@ -27,7 +27,7 @@ using namespace structured;
 GT_FUNCTION(0x089D7580u, set_easing_type_from_name, Word, (Game &game, Ptr<Object_089D72D0> self, Ptr<Object_089D7580_1> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, slot, 0u);
-    set_entries_and_count_2(game, &slot, data_08C8CFE8);
+    set_entries_and_count_2(game, &slot, data_easing_type_names);
     const u32 value = get_value_or_default(game, pointer_cast<Object_08B209C4>(&slot), holder->f0, 0u);
     return set_easing_type(game, self, value);
 }
@@ -67,13 +67,13 @@ GT_FUNCTION(0x08A76F20u, gt_game_isInstanceOf, Word, (Game &game, u32 object, u3
 // While the busy flag is set: runs the pump callback and waits.
 GT_FUNCTION(0x08B2EFF8u, pump_until_idle, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    u32 busy = g_08D6915C;
+    u32 busy = g_global_thread_busy;
     if (busy == 0u) return 0u;
     u32 pump = methods_08CE0C7C[0u];
     while (busy != 0u) {
         const GuestResult left = call_pointer(game, pump, {});
-        advance_counter_and_wake(game, &g_08D69138, left.a1, 0xFFFFFFFFu, 0xFFFFFFFFu);
-        busy = g_08D6915C;
+        advance_counter_and_wake(game, &g_pump_counter, left.a1, 0xFFFFFFFFu, 0xFFFFFFFFu);
+        busy = g_global_thread_busy;
         pump = methods_08CE0C7C[0u];
     }
     return pump;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08B3A5E8u, report_formatted_message, Void, (Game &game, u32, u32 f
     local_24[6] = seventh;
     local_0 = address_of(local_24[0]);
     func_08B3DF80(game);
-    const u32 hook = g_08D694F0;
+    const u32 hook = g_report_message_hook;
     if (hook != 0u) call_pointer(game, hook, {text_08CB563C, local_0, 0u});
 }
 

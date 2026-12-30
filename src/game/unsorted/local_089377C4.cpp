@@ -33,7 +33,7 @@ GT_FUNCTION(0x089377C4u, build_display_text, Void, (Game &game, Ptr<Object_08936
     append_c_string_at_end(game, text, data_08CA221C);
     self->previous_value = 0u;
     for (u32 index = 0u; index != 0x2Cu; ++index) add(load_indexed_database(game, self, index));
-    u32 cursor = data_08CDDEF0;
+    u32 cursor = data_page_items;
     s32 byte = *Ptr<s8>{cursor};
     while (byte != ',') {
         add(register_indexed_object_2(game, self, static_cast<u32>(byte)));
@@ -47,7 +47,7 @@ GT_FUNCTION(0x089377C4u, build_display_text, Void, (Game &game, Ptr<Object_08936
 // Moves the held object of self+0x68 through the holder: swaps in the new holder under the lock,
 // releases the old reference and updates the cached kind at self+0x6C.
 GT_FUNCTION(0x089ABDCCu, set_transition_held_object, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089ABDCC_1> holder)) {
-    constexpr u32 kHeldLock = data_08CF4ACC;
+    constexpr u32 kHeldLock = data_state_lock;
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08A5BAD8, previous, 4u);

@@ -38,7 +38,7 @@ GT_FUNCTION(0x08AD5098u, apply_or_copy_reverb_settings, Word, (Game &game, Ptr<O
         g_08D40570 = volume_bits;
         g_08D40574 = third_field;
         g_08D40578 = first_channel_bits;
-        g_08D4056C = record_kind;
+        g_record_kind = record_kind;
         broadcast_listeners_before_voice_action(game);
         const u32 kind = source->f0[0u].f0;
         u32 setting = 0u;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AD5098u, apply_or_copy_reverb_settings, Word, (Game &game, Ptr<O
         return 1u;
     }
     u32 from = source;
-    Ptr<Object_08AD5098_to> to = &g_08D404E4;
+    Ptr<Object_08AD5098_to> to = &g_audio_output_entries;
     const u32 limit = source + 0x80u;
     do {
         const u32 word_0 = word(game, from);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08AD5098u, apply_or_copy_reverb_settings, Word, (Game &game, Ptr<O
         const float scale = source->f0[0u].f10;
         const u32 view = index;
         ++index;
-        const u32 result = set_entry_parameters(game, &g_08CFFE40, view, enabled, level, scale);
+        const u32 result = set_entry_parameters(game, &g_audio_output_settings, view, enabled, level, scale);
         returned = result;
         ++source;
     } while (index != 2u);

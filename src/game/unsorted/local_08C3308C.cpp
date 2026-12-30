@@ -20,9 +20,9 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyStringChars = &g_08D74FDC;
-constexpr u32 kNameObjectVtable = methods_08CB6B88;
-constexpr u32 kEmptyStringRep = &g_08D74FD0;
+constexpr u32 kEmptyStringChars = &g_empty_string_table;
+constexpr u32 kNameObjectVtable = methods_of_hSymbol;
+constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
 
 } // namespace
 

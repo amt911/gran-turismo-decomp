@@ -96,11 +96,11 @@ GT_FUNCTION(0x08A9DB10u, Class_08CD48C0_construct, Word, (Game &game, Ptr<Object
     self->list_head.head = self + 0x24u;
     self->list_head.f8 = self + 0x2Cu;
     put(game, self + 0x30u, self + 0x2Cu);
-    Holder_copy(game, address_of(self->core_holder), &g_08CF6ED8);
-    Holder_copy(game, self + 0x38u, &g_08CF6ED8);
-    Holder_copy(game, self + 0x3Cu, &g_08CF6ED8);
-    Holder_copy(game, self + 0x40u, &g_08CF6ED8);
-    const u32 marker = &g_08D74FDC;
+    Holder_copy(game, address_of(self->core_holder), &g_empty_holder);
+    Holder_copy(game, self + 0x38u, &g_empty_holder);
+    Holder_copy(game, self + 0x3Cu, &g_empty_holder);
+    Holder_copy(game, self + 0x40u, &g_empty_holder);
+    const u32 marker = &g_empty_string_table;
     put(game, self + 0x48u, marker);
     put(game, self + 0x44u, marker);
     LightMutex_create(game, address_of(self->mutex));

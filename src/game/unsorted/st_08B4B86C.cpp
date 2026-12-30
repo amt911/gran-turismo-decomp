@@ -126,7 +126,7 @@ GT_FUNCTION(0x08B67100u, compute_exponential_checked, Float, (Game &game, float 
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_20, 0x20u);
     const float result = func_08B6AB30(game, x);
-    const u32 version = g_08C96698;
+    const u32 version = g_math_mode;
     if (version == 0xFFFFFFFFu) {
         return result;
     }
@@ -151,8 +151,8 @@ GT_FUNCTION(0x08B67100u, compute_exponential_checked, Float, (Game &game, float 
         local_18 = 0u;
         local_1C = 0u;
     } else if (version != 0u) {
-        local_18 = g_08C96690;
-        local_1C = g_08C96694;
+        local_18 = g_math_constant_low;
+        local_1C = g_math_constant_high;
     } else {
         local_18 = g_08CB6600;
         local_1C = g_08CB6604;

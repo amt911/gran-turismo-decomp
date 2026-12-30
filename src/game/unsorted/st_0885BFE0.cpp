@@ -95,9 +95,9 @@ GT_FUNCTION(0x0885E360u, register_or_destroy_script_bindings, Word, (Game &game,
         if (priority == 0xFFFFu) {
             {
                 GT_FRAME(0x10u);
-                reset_script_binding_record(game, &g_08CE2D90);
+                reset_script_binding_record(game, &g_script_binding_record);
             }
-            return Class_08CBCD48_construct(game, &g_08CE2D7C, text_08C9F58C, &g_08CE2D90);
+            return Class_08CBCD48_construct(game, &g_08CE2D7C, text_08C9F58C, &g_script_binding_record);
         }
         return 0xFFFFu;
     }

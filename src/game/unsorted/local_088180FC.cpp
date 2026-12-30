@@ -82,7 +82,7 @@ GT_FUNCTION(0x08A39078u, mProgress_take_if_class, Word, (Game &game, u32 self, u
 GT_FUNCTION(0x08A3DB0Cu, mGpb_destroy_2, Word, (Game &game, Ptr<mGpb> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CD13B0;
+        self->method_table = methods_of_mGpb;
         func_08A3D718(game, self->inner.f0);
         release_pair(game, self + 0x14u);
     }

@@ -101,7 +101,7 @@ GT_FUNCTION(0x08C74DD8u, assign_characters, Word, (Game &game, Ptr<u32> self, Pt
         }
         put(game, buffer - 0x4u, 0u);
         put(game, buffer - 0xCu, length);
-        buffer->buffer[length] = g_08CDBE28;
+        buffer->buffer[length] = g_text_terminator;
         return self;
     }
     frame.close();

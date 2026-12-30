@@ -434,7 +434,7 @@ GT_FUNCTION(0x08909CB4u, relocate_block_pointers, Void, (Game &game, Ptr<Object_
 }
 
 GT_FUNCTION(0x0890AE5Cu, func_0890AE5C, Void, (Game &game, u32 value)) {
-    g_08CE9F68 = value;
+    g_entry_key = value;
 }
 
 // 0x0890AE68 (a0 = a word stored in the opposite byte order): v0 = 1 when its byteswap equals 0x08B29E88(0), else 0.
@@ -570,7 +570,7 @@ GT_FUNCTION(0x0890B00Cu, func_0890B00C, Void, (Game &)) {
 GT_FUNCTION(0x0890B06Cu, find_flag_bit_index, Word, (Game &game, u32 value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    constexpr u32 kTable = &g_08CDD7E8;
+    constexpr u32 kTable = &g_flag_bit_index_table;
     constexpr u32 kEnd = kTable + 8u;
     local_0 = value;
     const Ptr<Object_08BDA464_result> found = find_lower_bound_by_name(game, kTable, kEnd, address_of(local_0));
@@ -633,11 +633,11 @@ GT_FUNCTION(0x0890B4FCu, func_0890B4FC, Void, (Game &)) {
 GT_FUNCTION(0x0890B504u, init_or_destroy_global_object, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return Class_08CC5690_construct(game, &g_08CE9F74, text_08CA1738);
+        if (priority == 0xFFFFu) return Class_08CC5690_construct(game, &g_view_object, text_08CA1738);
         return 0xFFFFu;
     }
     if (phase != 0u) return 1u;
-    if (priority == 0xFFFFu) return Class_08CC5690_destroy(game, &g_08CE9F74);
+    if (priority == 0xFFFFu) return Class_08CC5690_destroy(game, &g_view_object);
     return 0xFFFFu;
 }
 

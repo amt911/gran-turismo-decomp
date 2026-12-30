@@ -34,7 +34,7 @@ namespace {
 // Drops one reference of the string whose characters start at `text` (the shared empty string is left alone).
 static void release_string_705(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {header + 8u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, allocator});
     }
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08820DF8u, post_record_event, Word, (Game &game, Ptr<Object_08820D
         case 0x20u: {
             const Ptr<Object_088D45D8_1> sub = record->f14;
             GT_LOCAL(u32, name, 0x2Cu);
-            name = &g_08D74FDC;
+            name = &g_empty_string_table;
             const u32 sub_kind = sub->f0[0u].f0;
             Ptr<u8> literal = 0u;
             u32 length = 0u;
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08824768u, mRaceOperator_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x0882506C with the object held in the global at 0x08CE2B34.
 GT_FUNCTION(0x088257FCu, mRaceOperator_fill_class, Word, (Game &game)) {
-    return mRaceOperator_register_members(game, g_08CE2B34);
+    return mRaceOperator_register_members(game, g_mraceoperator_class);
 }
 
 // Calls 0x08829370 with (1, 0xFFFF).
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08829C4Cu, MOrganizer_clearEventCallback, Void, (Game &game, u32, 
 
 // Calls 0x0882C2A8 with the object held in the global at 0x08CE2B54.
 GT_FUNCTION(0x0882D3D8u, mOrganizer_fill_class, Word, (Game &game)) {
-    return mOrganizer_register_members(game, g_08CE2B54);
+    return mOrganizer_register_members(game, g_morganizer_class);
 }
 
 // Formats the text in a1 with the values of the six objects held in the array at a3 (only when a2 >= 6), then replaces

@@ -446,7 +446,7 @@ GT_FUNCTION(0x08BDCD84u, func_08BDCD84, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BDCD8Cu, func_08BDCD8C, Word, (Game &game)) {
-    return g_08C8A87C;
+    return g_default_flags;
 }
 
 GT_FUNCTION(0x08BDCD98u, func_08BDCD98, Word, (Game &)) {

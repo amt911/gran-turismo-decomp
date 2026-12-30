@@ -12,7 +12,7 @@ using namespace structured;
 namespace {
 
 u32 all_items_answer(Game &game, u32 slot) {
-    u32 node = g_08D7734C;
+    u32 node = g_item_list_head;
     if (node == 0u) return 1u;
     do {
         const u32 item = word(game, node + 4u);

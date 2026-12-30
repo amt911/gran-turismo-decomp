@@ -176,18 +176,18 @@ GT_FUNCTION(0x08804C0Cu, init_or_destroy_global_bindings, Void, (Game &game, u32
         {
             GT_FRAME(0x30u);
             func_08B1D5B0(game, &g_08CE1878, text_08C97964);
-            push_static_node_onto_global_list(game, &g_08CE1860, &g_08D68A94, text_08C97970, &g_08CE1878);
+            push_static_node_onto_global_list(game, &g_08CE1860, &g_global_tree, text_08C97970, &g_08CE1878);
             func_08B1D5B0(game, &g_08CE1850, data_08C87C88);
-            push_static_node_onto_global_list(game, &g_08CE1838, &g_08D68A94, text_08C97980, &g_08CE1850);
+            push_static_node_onto_global_list(game, &g_08CE1838, &g_global_tree, text_08C97980, &g_08CE1850);
             func_08B1D5B0(game, &g_08CE1828, data_08C87C88);
-            push_static_node_onto_global_list(game, &g_08CE1810, &g_08D68A94, text_08C97994, &g_08CE1828);
+            push_static_node_onto_global_list(game, &g_08CE1810, &g_global_tree, text_08C97994, &g_08CE1828);
             func_08B1D5B0(game, &g_08CE1800, data_08C87C88);
-            push_static_node_onto_global_list(game, &g_08CE17E8, &g_08D68A94, text_08C979A8, &g_08CE1800);
+            push_static_node_onto_global_list(game, &g_08CE17E8, &g_global_tree, text_08C979A8, &g_08CE1800);
             func_08B1D5B0(game, &g_08CE17D8, data_08C87C88);
-            push_static_node_onto_global_list(game, &g_08CE17C0, &g_08D68A94, text_08C979C4, &g_08CE17D8);
+            push_static_node_onto_global_list(game, &g_08CE17C0, &g_global_tree, text_08C979C4, &g_08CE17D8);
             func_08B1D5B0(game, &g_08CE17B0, data_08C87C88);
         }
-        push_static_node_onto_global_list(game, &g_08CE1798, &g_08D68A94, text_08C979E0, &g_08CE17B0);
+        push_static_node_onto_global_list(game, &g_08CE1798, &g_global_tree, text_08C979E0, &g_08CE17B0);
         return;
     }
     if (initialize != 0u) {
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08804E4Cu, initialize_or_destroy_globals, Void, (Game &game, u32 i
         {
             GT_FRAME(0x10u);
             func_08B1D5B0(game, &g_08CE1F08, text_08C979FC);
-            push_static_node_onto_global_list(game, &g_08CE1EEC, &g_08D68A94, text_08C97A08, &g_08CE1F08);
+            push_static_node_onto_global_list(game, &g_08CE1EEC, &g_global_tree, text_08C97A08, &g_08CE1F08);
             Class_08CDA860_construct_2(game, table_08CE1EE0);
             func_08B12180(game, &g_08CE19E8, text_08C97A28, table_08C97A48, 0x7FFFFFFFu);
             func_08B14C80(game, table_08CE1938, text_08C97A4C, text_08C97A6C, 0u);
@@ -241,8 +241,8 @@ GT_FUNCTION(0x08804FA0u, link_static_list_node, Word, (Game &game, u32 initializ
     const u32 head = g_08D74F44;
     g_08D74F44 = &g_08CE1F18;
     g_08CE1F18 = head;
-    g_08CE1F1C = &g_08D6918C;
-    return &g_08D6918C;
+    g_08CE1F1C = &g_static_object_list_node;
+    return &g_static_object_list_node;
 }
 
 // Static init: links the static node into the global list for (1, 0xFFFF).
@@ -308,7 +308,7 @@ GT_FUNCTION(0x0880522Cu, func_0880522C, Word, (Game &game)) {
 // is >= 0x16 and its bytes 0x13/0x14 match 0x58, refreshes those two bytes from the language string.
 GT_FUNCTION(0x08805238u, localize_table_strings, Void, (Game &game)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08805238_code> code = get_language_code(game, g_08D69524->f0);
+    const Ptr<Object_08805238_code> code = get_language_code(game, g_language_setting->f0);
     const u32 length = gt_libc_strlen(game, code);
     if (static_cast<s32>(length) < 2) return;
     Ptr<u32> source = table_08CDC5C8;
@@ -340,7 +340,7 @@ GT_FUNCTION(0x08805444u, require_script_unless_busy, Void, (Game &game, u32 self
     GT_LOCAL(u32, local_4, 4u);
     const u32 busy = query_exit_game_flag(game);
     if (busy != 0u) return;
-    const u32 manager = g_08CE28A0->core;
+    const u32 manager = g_global_holder->core;
     if (manager == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08805444_holder> holder = get_third_member_after_lock_2(game, manager);
     const u32 object = holder->f0;
@@ -349,7 +349,7 @@ GT_FUNCTION(0x08805444u, require_script_unless_busy, Void, (Game &game, u32 self
     require_script_in_object(game, object, address_of(local_4));
     const u32 text = local_4;
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const u32 references = exchange_and_add(game, text - 0x4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) <= 0) String_free_block(game, header);
     }
@@ -359,11 +359,11 @@ GT_FUNCTION(0x08805444u, require_script_unless_busy, Void, (Game &game, u32 self
 GT_FUNCTION(0x08805510u, init_or_destroy_global_holder, Word, (Game &game, u32 phase, u32 priority)) {
     static_cast<void>(game.rt);
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return func_08A9BA9C(game, &g_08CE28A0, &g_08CF6ED8);
+        if (priority == 0xFFFFu) return func_08A9BA9C(game, &g_global_holder, &g_empty_holder);
         return 0xFFFFu;
     }
     if (phase != 0u) return 1u;
-    if (priority == 0xFFFFu) return gt_core_holder_destroy(game, pointer_cast<u32>(&g_08CE28A0));
+    if (priority == 0xFFFFu) return gt_core_holder_destroy(game, pointer_cast<u32>(&g_global_holder));
     return 0xFFFFu;
 }
 
@@ -391,8 +391,8 @@ GT_FUNCTION(0x08805774u, apply_language_settings, Void, (Game &game)) {
         initialize_language_setting(game);
     }
       // lui v0, 0x9 (the base the two words are loaded from; the tail call answers v0)
-    const u32 second = g_08D69524->f0;
-    UnitSystem_set_unit_system_by_language(game, &g_08D6950C, second);
+    const u32 second = g_language_setting->f0;
+    UnitSystem_set_unit_system_by_language(game, &g_unit_system, second);
 }
 
 // 0x088057A0: j 0x08A4D37C; nop
@@ -452,10 +452,10 @@ GT_FUNCTION(0x08805B90u, wait_until_ready_or_passing, Void, (Game &game)) {
 
 GT_FUNCTION(0x08805BC0u, recreate_global_holder, Void, (Game &game)) {
     GT_FRAME(0x20u);
-    constexpr u32 kHolder = &g_08CE28A0;
+    constexpr u32 kHolder = &g_global_holder;
     GT_LOCAL(u32, slot, 0u);
     func_08A5BCFC(game);
-    func_08A9BA9C(game, address_of(slot), &g_08CF6ED8);
+    func_08A9BA9C(game, address_of(slot), &g_empty_holder);
     if (address_of(slot) != kHolder) gt_core_holder_reset(game, kHolder, slot);
     gt_core_holder_destroy(game, &slot);
 }
@@ -499,7 +499,7 @@ GT_FUNCTION(0x08805EFCu, adhoc_init_0032F8_CreateGameRecordObject, Void, (Game &
     const Ptr<Object_08805D9C> block = static_cast<u32>(operator_new(game, 0x10488u));
     gt_libc_memset(game, address_of(block->f0), 0u, 0x10488u);
     clear_game_record(game, block);
-    local_4 = g_08CE28E4;
+    local_4 = g_game_record_value;
     func_08A53224(game, address_of(local_8), address_of(local_4));
     const u32 object = local_8;
     if (object == 0u) gt_core_null_object_check(game);
@@ -535,8 +535,8 @@ GT_FUNCTION(0x0880602Cu, adhoc_init_0022D0_getBoardSR, Void, (Game &game, u32 ou
     Symbol_from_text(game, &name, text_08C97DE4);
     const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
-    block->method_table = pointer_cast<u8>(methods_08CB6B88);
-    low_word_before(game, methods_08CB6B88);
+    block->method_table = pointer_cast<u8>(methods_of_hSymbol);
+    low_word_before(game, methods_of_hSymbol);
     Symbol_copy(game, address_of(block->symbol_value), &name.symbol);
     pointer = block;
     Holder_copy(game, &wrapper, address_of(pointer));
@@ -698,7 +698,7 @@ GT_FUNCTION(0x08806FA0u, adhoc_init_0022D0_getBoardTA, Void, (Game &game, u32 de
     Symbol_from_text(game, &local_0, text_08C97E48);
     const Ptr<hSymbol> object = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->method_table = pointer_cast<u8>(methods_08CB6B88);
+    object->method_table = pointer_cast<u8>(methods_of_hSymbol);
     GT_LOCAL(u32, pair_value, 8u);
     Symbol_copy(game, address_of(object->symbol_value), &local_0.symbol);
     local_4 = object;
@@ -740,7 +740,7 @@ GT_FUNCTION(0x0880714Cu, adhoc_init_0022D0_getBoardDA, Void, (Game &game, u32 ta
     Symbol_from_text(game, &value, text_08C97E54);
     const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
-    block->method_table = pointer_cast<u8>(methods_08CB6B88);
+    block->method_table = pointer_cast<u8>(methods_of_hSymbol);
     Symbol_copy(game, address_of(block->symbol_value), &value.symbol);
     holder = block;
     Holder_copy(game, &wrapper, address_of(holder));

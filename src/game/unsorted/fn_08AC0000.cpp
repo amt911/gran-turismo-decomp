@@ -273,13 +273,13 @@ GT_FUNCTION(0x08AC0B20u, call_with_zeroed_first_pair, Word, (Game &game, u32 a, 
 
 // 0x08AC0B50: tail call 0x08B0E6B0(0x08CFFB80) — the `lui`/`addiu` pair relocated to that address.
 GT_FUNCTION(0x08AC0B50u, func_08AC0B50, Void, (Game &game)) {
-    invoke_all_children(game, &g_08CFFB80);
+    invoke_all_children(game, &g_global_request_object);
 }
 
 // 0x08AC0B5C: lui a0, 0x2; j 0x08B0E234; addiu a0, a0, 0x3680 -> a0 = 0x08CFFB80 (the relocated global), nothing
 // else changes.
 GT_FUNCTION(0x08AC0B5Cu, func_08AC0B5C, Void, (Game &game)) {
-    wait_if_state_not_three(game, pointer_cast<Object_08B0E234>(&g_08CFFB80));
+    wait_if_state_not_three(game, pointer_cast<Object_08B0E234>(&g_global_request_object));
 }
 
 GT_FUNCTION(0x08AC0B68u, run_two_steps, Void, (Game &game)) {
@@ -975,23 +975,23 @@ GT_FUNCTION(0x08AC2A8Cu, read_kind_four_or_default, Void, (Game &game, u32 self,
 // func_08AC2B20 with other constants:
 GT_FUNCTION(0x08AC2AE4u, func_08AC2AE4, Void, (Game &game, u32, u32 value, u32 companion_value)) {
     g_08CFFCA0 = value;
-    g_08CFFCA4 = companion_value;
+    g_global_object_companion = companion_value;
 }
 
 GT_FUNCTION(0x08AC2AF8u, func_08AC2AF8, Void, (Game &game, u32, u32 value, u32 companion_value)) {
     g_08CFFCA0 = value;
-    g_08CFFCA4 = companion_value;
+    g_global_object_companion = companion_value;
 }
 
 GT_FUNCTION(0x08AC2B0Cu, func_08AC2B0C, Void, (Game &game, u32, u32 value, u32 companion_value)) {
     g_08CFFCA0 = value;
-    g_08CFFCA4 = companion_value;
+    g_global_object_companion = companion_value;
 }
 
 // func_08AC2B20(_, a, b): the globals 0x08CFFCA0 = a, 0x08CFFCA4 = b.
 GT_FUNCTION(0x08AC2B20u, func_08AC2B20, Void, (Game &game, u32, u32 value, u32 data_08CDC5AC)) {
     g_08CFFCA0 = value;
-    g_08CFFCA4 = data_08CDC5AC;
+    g_global_object_companion = data_08CDC5AC;
 }
 
 // func_088C97C4 with other constants:
@@ -1019,11 +1019,11 @@ GT_FUNCTION(0x08AC2B64u, func_08AC2B64, Void, (Game &game, Ptr<Object_08AC2B64> 
 }
 
 GT_FUNCTION(0x08AC2B78u, func_08AC2B78, Void, (Game &game, u32, u32 value)) {
-    g_08CFFCA4 = value;
+    g_global_object_companion = value;
 }
 
 GT_FUNCTION(0x08AC2B84u, func_08AC2B84, Void, (Game &game, u32, u32 value)) {
-    g_08CFFCA4 = value;
+    g_global_object_companion = value;
 }
 
 // Byte +0x5C of the global object, 0 without one.
@@ -1239,7 +1239,7 @@ GT_FUNCTION(0x08AC329Cu, func_08AC329C, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08AC32A4u, func_08AC32A4, Word, (Game &game)) {
-    return g_08CFFCB0->f0;
+    return g_singleton_holder->f0;
 }
 
 GT_FUNCTION(0x08AC32B0u, func_08AC32B0, Void, (Game &game, Ptr<Object_08AC32B0> self, u32 a1)) {
@@ -1272,7 +1272,7 @@ GT_FUNCTION(0x08AC3324u, release_member_object, Word, (Game &game, Ptr<Object_08
 // 0x08AC3340: the object held by the global 0x08CFFCB0; zero answers v0 = 0 and returns, otherwise
 // the global is cleared in the `j`'s delay slot and the object goes to 0x08AC3324.
 GT_FUNCTION(0x08AC3340u, release_global_member_object, Void, (Game &game)) {
-    const Ptr<Object_08AC3340_global> global = &g_08CFFCB0;
+    const Ptr<Object_08AC3340_global> global = &g_singleton_holder;
     const u32 object = global->f0;
     if (object == 0u) return;
     global->f0 = 0u;

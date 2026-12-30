@@ -81,7 +81,7 @@ GT_FUNCTION(0x08935044u, copy_record_and_table_words, Void, (Game &game, Ptr<Obj
     {
         GT_FRAME(0x10u);
         create_linked_record_copy(game, self->f0, self->f4);
-        table = g_08CF2968->f0;
+        table = g_session_object->f0;
         const u32 answer = Ptr<Object_08935044_table>(table)->fC0;
         const u32 value = Ptr<Object_08935044_table>(table)->fC4;
         self->f58 = answer;
@@ -263,7 +263,7 @@ GT_FUNCTION(0x08936324u, get_displacement_text, Word, (Game &game, Ptr<Object_08
 }
 
 GT_FUNCTION(0x089363FCu, SpecDB_instance, Word, (Game &game)) {
-    return g_08CF298C;
+    return g_specdb_instance;
 }
 
 GT_FUNCTION(0x08936408u, func_08936408, Word, (Game &)) {
@@ -342,7 +342,7 @@ GT_FUNCTION(0x089366ECu, func_089366EC, Word, (Game &game, Ptr<Object_089366EC> 
 }
 
 GT_FUNCTION(0x089366FCu, get_selected_table_entry, Word, (Game &game, Ptr<Object_089366FC> self)) {
-    const u32 value = (self->f8 << 2) + table_08CDDE0C;
+    const u32 value = (self->f8 << 2) + table_mode_names;
     return word(game, value);
 }
 
@@ -364,9 +364,9 @@ GT_FUNCTION(0x089368DCu, has_key_for_ids, Word, (Game &game, Ptr<Object_089364AC
 // Sets the mode of `self` to the one named `name` (0 if none of the nine matches) and, when it changes, gives every shown
 // widget and the title the text built from the object's prefix, the item's name and the mode's name.
 GT_FUNCTION(0x08936A00u, set_mode_by_name, Word, (Game &game, Ptr<Object_08936A00> self, Ptr<u8> name)) {
-    constexpr u32 kModeNames = table_08CDDE0C;
-    constexpr u32 kItemNames = table_08CDDE40;
-    constexpr u32 kPageItems = data_08CDDEF0;  // signed bytes, ended by 0x2C
+    constexpr u32 kModeNames = table_mode_names;
+    constexpr u32 kItemNames = table_item_names;
+    constexpr u32 kPageItems = data_page_items;  // signed bytes, ended by 0x2C
     GT_FRAME(0x130u);
 
     u32 mode = 0u;
@@ -440,7 +440,7 @@ GT_FUNCTION(0x08936C84u, Class_08CC67B8_construct, Word, (Game &game, Ptr<Object
     }
     self->first_extra = 0u;
     self->second_extra = 0u;
-    self->fC = g_08CA21E4->f0;
+    self->fC = g_initial_object->f0;
     self->f10 = g_08CA21E8;
     return self + 0xCu;
 }
@@ -461,7 +461,7 @@ GT_FUNCTION(0x08936D20u, Class_08CC67B8_construct_2, Void, (Game &game, Ptr<Obje
     }
     self->first_extra = 0u;
     self->second_extra = 0u;
-    const Ptr<Object_08936D20_initial> initial = &g_08CA21E4;
+    const Ptr<Object_08936D20_initial> initial = &g_initial_object;
     self->fC = initial->f0;
     self->f10 = initial->f4;
 }
@@ -471,7 +471,7 @@ GT_FUNCTION(0x08936DBCu, create_instance_2, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_089364AC> object = static_cast<u32>(operator_new(game, 940u));
     (void)Class_08CC67B8_construct_2(game, object);
-    g_08CF298C = object;
+    g_specdb_instance = object;
 }
 
 // 0x220 (0x08936DF4, a0 = object): stores the vtable 0x08CC67B8 and runs the virtual +4 of the 44 pointers at +0x8C and
@@ -554,14 +554,14 @@ GT_FUNCTION(0x0893769Cu, load_indexed_database, Word, (Game &game, Ptr<Object_08
     GT_LOCAL(u8, text, 0u);
 
     libc_strcpy(game, address_of(text), self + 0xCu);
-    append_c_string_at_end(game, &text, table_08CDDE40[index]);
+    append_c_string_at_end(game, &text, table_item_names[index]);
     const Ptr<Object_089382B0> record = static_cast<u32>(operator_new(game, 0x64u));
     Class_08CC67E8_construct_2(game, record);
     self->second_table[index] = record;
     if (func_08936498(game, self, index) != 0u) {
         const Ptr<Object_08938B0C_3> first = find_largest_file_size(game, self, address_of(text), kSeparator);
         const Ptr<Object_08938AA4_1> second = func_08937AFC(game, 0x10u, first);
-        append_c_string_at_end(game, &text, table_08CDDE0C[self->index]);
+        append_c_string_at_end(game, &text, table_mode_names[self->index]);
         append_c_string_at_end(game, &text, kSeparator);
         return load_gtdb_file(game, self->second_table[index], address_of(text), second, first);
     } else {

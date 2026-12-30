@@ -22,7 +22,7 @@ using namespace structured;
 // (): walks the list at 0x08D7734C (node+4 is an object) calling its vtable slots +0x1C, +0x24, +0x28 and +0x2C in passes.
 // Answers 0 when a slot answers 0 (a +0x24 failure skips +0x28 but still runs +0x2C), else 1.
 GT_FUNCTION(0x08B0DAB8u, run_list_virtual_passes, Word, (Game &game)) {
-    constexpr u32 kHead = &g_08D7734C;
+    constexpr u32 kHead = &g_item_list_head;
     GT_FRAME(0x10u);
     for (Ptr<Object_08B0DAB8_node> node = word(game, kHead); node != 0u; node = node->f0) {
         const u32 object = node->f4;
@@ -71,13 +71,13 @@ GT_FUNCTION(0x08B103ECu, destroy_held_thread, Word, (Game &game, Ptr<Object_08B1
 // (self): when the flag byte at 0x08D47494 is set, runs 0x08B34888 on 0x08D47468, 0x08B1FCD4(0x08D4745C, self + 4)
 // and tails 0x08B34B24(0x08D47468); otherwise returns with v0 = 0x08D40000.
 GT_FUNCTION(0x08B10F7Cu, remove_from_global_list, Void, (Game &game, Ptr<Object_08B10F7C> self)) {
-    if (g_08D47494 == 0u) return;
+    if (g_global_lists_is_ready == 0u) return;
     {
         GT_FRAME(0x10u);
-        RecursiveLock_acquire(game, &g_08D47468);
-        remove_node_if_present(game, &g_08D4745C, address_of(self->f4));
+        RecursiveLock_acquire(game, &g_list_lock);
+        remove_node_if_present(game, &g_sorted_list, address_of(self->f4));
     }
-    RecursiveLock_release(game, &g_08D47468);
+    RecursiveLock_release(game, &g_list_lock);
 }
 
 // (kind, code): with code 0xFFFF, kind 1 runs 0x08B28D34 on 0x08D47468 and tails 0x08C4C85C(0x08D4745C); kind 0 installs
@@ -87,17 +87,17 @@ GT_FUNCTION(0x08B1171Cu, init_or_destroy_recursive_lock_group, Void, (Game &game
         if (code != 0xFFFFu) return;
         {
             GT_FRAME(0x10u);
-            RecursiveLock_reset(game, &g_08D47468);
+            RecursiveLock_reset(game, &g_list_lock);
         }
-        Class_08CD7D50_construct(game, pointer_cast<u32>(&g_08D4745C));
+        Class_08CD7D50_construct(game, pointer_cast<u32>(&g_sorted_list));
         return;
     }
     if (kind != 0u) return;
     if (code != 0xFFFFu) return;
     {
         GT_FRAME(0x10u);
-        g_08D4745C->method_table = methods_08CD7D50;
-        func_08B1FD74(game, &g_08D4745C);
+        g_sorted_list->method_table = methods_08CD7D50;
+        func_08B1FD74(game, &g_sorted_list);
     }
     func_08B28BE0(game);
 }

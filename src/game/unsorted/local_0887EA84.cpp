@@ -82,8 +82,8 @@ GT_FUNCTION(0x0887EA84u, func_0887EA84, Void, (Game &game, Ptr<Object_0887E8F0> 
         const Ptr<Object_0886AAA4_1> obj = static_cast<u32>(operator_new(game, 0x14u));
         construct_member_and_static_handle(game, pointer_cast<Object_08880468>(obj));
         self->member = obj;
-        build_static_once(game, &g_08D75DE8, &g_08D75DF0, methods_08CC1100);
-        self->table = pointer_cast<Object_08BA458C>(&g_08D75DF0);
+        build_static_once(game, &g_replacement_object_is_ready, &g_replacement_object_methods, methods_08CC1100);
+        self->table = pointer_cast<Object_08BA458C>(&g_replacement_object_methods);
     }
     attach_child_by_kind(game, pointer_cast<Object_0886A9C0>(self), self->member);
 }
@@ -97,8 +97,8 @@ GT_FUNCTION(0x088844E0u, construct_with_four_override_values, Word, (Game &game,
         const Ptr<Object_088737EC> obj = static_cast<u32>(operator_new(game, 0x1980u));
         reset_records_for_constructed_object(game, obj);
         self->first_table = obj;
-        build_static_once(game, &g_08D75E38, &g_08D75E40, methods_08CC14C0);
-        self->helper = pointer_cast<Object_08882928_helper>(&g_08D75E40);
+        build_static_once(game, &g_override_node_is_ready, &g_override_node, methods_08CC14C0);
+        self->helper = pointer_cast<Object_08882928_helper>(&g_override_node);
     }
     return set_four_override_values(game, pointer_cast<Object_088824F8>(self), 0u);
 }

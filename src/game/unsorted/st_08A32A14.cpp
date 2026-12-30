@@ -32,8 +32,8 @@ namespace {
 static void release_text_363(Runtime &rt, AllegrexContext &ctx, u32 text_slot, u32 scratch) {
     const u32 data = word(rt, text_slot);
     const u32 header = data - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;
     const u32 count = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
     if (signed_of(count) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
@@ -127,8 +127,8 @@ GT_FUNCTION(0x08A34BACu, mThread_register_members, Word, (Game &game, Ptr<Object
     call_address(game, set_text, {object, address_of(text)});
     release_text_363(game.rt, game.ctx, address_of(text), frame.at(0u));
     install_handle_363(game.rt, game.ctx, object);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A34788u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08A3449Cu);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A34788u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08A3449Cu);
     register_native_method(game, object, text_08CACE88, 0x08A34450u);
     register_native_method(game, object, text_08CACE90, 0x08A34404u);
     register_attribute(game, object, text_08CACE98, 0x08A347FCu, 0x08A347FCu);
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08A35594u, mSound_construct, Void, (Game &game, Ptr<mSound> object
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
     const Ptr<u32> first_member = address_of(object->f14);
-    object->method_table = methods_08CCE588;
+    object->method_table = methods_of_mSound;
     mMusic_new_object(game, first_member);
     mMusic_new_object(game, object + 0x18u);
     func_08A3A91C(game, object + 0x1Cu, first_member);
@@ -202,8 +202,8 @@ GT_FUNCTION(0x08A37258u, mRText_register_members, Word, (Game &game, Ptr<Object_
     call_address(game, set_text, {object, address_of(text)});
     release_text_363(game.rt, game.ctx, address_of(text), frame.at(0u));
     install_handle_363(game.rt, game.ctx, object);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A370FCu);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08A36DD8u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A370FCu);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08A36DD8u);
     register_native_method(game, object, text_08CAD100, 0x08A37510u);
     register_native_method(game, object, text_08CAD108, 0x08A37010u);
     return register_native_method(game, object, text_08CAD110, 0x08A373A4u);

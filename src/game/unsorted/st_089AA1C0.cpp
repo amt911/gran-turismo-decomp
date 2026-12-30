@@ -160,7 +160,7 @@ GT_FUNCTION(0x08A1D07Cu, run_request_and_wait, Word, (Game &game, Ptr<Object_08A
     request->f580 = word(game, frame.at(0x9Cu));
     request->f581 = 6u;
     u32 defaults[4];
-    for (u32 i = 0u; i < 4u; ++i) defaults[i] = table_08C8E450[i];
+    for (u32 i = 0u; i < 4u; ++i) defaults[i] = table_request_defaults[i];
     request->f584 = settings->f0;
     request->f588 = settings->f4;
     request->f58C = settings->f4;

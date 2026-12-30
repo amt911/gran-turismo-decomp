@@ -244,7 +244,7 @@ u32 shared_callback(Game &game, u32 self) {
 
 // func_XXXXXXXX (object parameter): see object_parameter.
 GT_FUNCTION(0x08877418u, set_item_up_vector, Void, (Game &game, Ptr<Object_088756F0> self, u32 text)) {
-    constexpr u32 kStringEmpty = data_08D75298;
+    constexpr u32 kStringEmpty = data_shared_empty_cell;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AF43EC_1, local_4, 4u);
     GT_LOCAL(Object_08AB85F0, local_10, 0x10u);
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08877418u, set_item_up_vector, Void, (Game &game, Ptr<Object_08875
 }
 
 GT_FUNCTION(0x088774D8u, apply_float_triple_to_named_child, Void, (Game &game, Ptr<Object_088756F0> self, u32 text)) {
-    constexpr u32 kStringEmpty = data_08D75298;
+    constexpr u32 kStringEmpty = data_shared_empty_cell;
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(Object_08AB85F0, local_10, 0x10u);
@@ -272,7 +272,7 @@ GT_FUNCTION(0x088774D8u, apply_float_triple_to_named_child, Void, (Game &game, P
 }
 
 GT_FUNCTION(0x08877598u, set_item_position, Void, (Game &game, Ptr<Object_088756F0> self, u32 text)) {
-    constexpr u32 kStringEmpty = data_08D75298;
+    constexpr u32 kStringEmpty = data_shared_empty_cell;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08AF43B4_1, local_4, 4u);
     GT_LOCAL(Object_08AB85F0, local_10, 0x10u);
@@ -287,7 +287,7 @@ GT_FUNCTION(0x08877598u, set_item_position, Void, (Game &game, Ptr<Object_088756
 
 // func_XXXXXXXX (vector parameter): see vector_parameter.
 GT_FUNCTION(0x08877D64u, set_target_first_vector, Void, (Game &game, Ptr<Object_08877D64> self, u32 text)) {
-    constexpr u32 kStringEmpty = data_08D75298;
+    constexpr u32 kStringEmpty = data_shared_empty_cell;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
     (void)Tokenizer_start(game, &local_4, text);
@@ -302,7 +302,7 @@ GT_FUNCTION(0x08877D64u, set_target_first_vector, Void, (Game &game, Ptr<Object_
 }
 
 GT_FUNCTION(0x08877E28u, set_target_third_vector, Void, (Game &game, Ptr<Object_08877E28> self, u32 text)) {
-    constexpr u32 kStringEmpty = data_08D75298;
+    constexpr u32 kStringEmpty = data_shared_empty_cell;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
     (void)Tokenizer_start(game, &local_4, text);
@@ -317,7 +317,7 @@ GT_FUNCTION(0x08877E28u, set_target_third_vector, Void, (Game &game, Ptr<Object_
 }
 
 GT_FUNCTION(0x08877EECu, set_target_second_vector, Void, (Game &game, Ptr<Object_08877EEC> self, u32 text)) {
-    constexpr u32 kStringEmpty = data_08D75298;
+    constexpr u32 kStringEmpty = data_shared_empty_cell;
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
     (void)Tokenizer_start(game, &local_4, text);
@@ -614,8 +614,8 @@ GT_FUNCTION(0x08C1E150u, Class_08CD2120_call_uint_getter_chain, Word, (Game &gam
 GT_FUNCTION(0x08C22D58u, hVoid_destroy_and_free, Void, (Game &game, Ptr<hVoid> self)) {
     GT_FRAME(0x20u);
     const u32 chars = self->file_name;
-    self->method_table = methods_08CD3150;
-    (void)release_string(game, frame.at(0u), chars, &g_08D74FD0, 0x08B8542Cu, 0u);
+    self->method_table = methods_of_hVoid;
+    (void)release_string(game, frame.at(0u), chars, &g_empty_string_sentinel, 0x08B8542Cu, 0u);
     (void)SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     free_memory(game, self);
 }

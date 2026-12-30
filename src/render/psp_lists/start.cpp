@@ -24,7 +24,7 @@ GT_FUNCTION(0x08B5A344u, PspLists_start_library, Void, (Game &game)) {
     constexpr Ptr<render::State> state = &render_state;
     const Ptr<u32> command_table = address_of(render_state->texture_commands[0]);
     GT_FRAME(0x20u);
-    g_08D6E0F0 = 1u;
+    g_psp_lists_running = 1u;
     platform::change_current_thread_attr(game, 0u, 0x4000u);
     gt_libc_memset(game, pointer_cast<u8>(state), 0u, 0x12F0u);
 
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B5A4FCu, PspLists_stop_library, Word, (Game &game)) {
     platform::delete_lw_mutex(game, state);
     platform::ge_unset_callback(game, state->callback);
     result = set_sub_interrupt_handler(game, state->vblank_handler, 0u, 0u);
-    g_08D6E0F0 = 0u;
+    g_psp_lists_running = 0u;
     return result;
 }
 

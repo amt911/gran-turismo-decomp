@@ -97,22 +97,22 @@ GT_FUNCTION(0x088738FCu, update_sprite_slices, Word, (Game &game, Ptr<Object_088
 
 // Static record at 0x08D75884, built once.
 GT_FUNCTION(0x08B9BCB8u, get_global_list_record, DoubleWord, (Game &game)) {
-    return static_object_record(game, data_08D75440, data_08D75884, data_08C89848, methods_08CBFF28);
+    return static_object_record(game, data_08D75440, data_08D75884, data_record_type_descriptor, methods_08CBFF28);
 }
 
 // Static record at 0x08D758F4, built once.
 GT_FUNCTION(0x08B9CEBCu, get_current_thread_record, DoubleWord, (Game &game)) {
-    return static_object_record(game, data_08D757A0, data_08D758F4, data_08C89848, methods_08CC0E88);
+    return static_object_record(game, data_08D757A0, data_08D758F4, data_record_type_descriptor, methods_08CC0E88);
 }
 
 // Static record at 0x08D75A78, built once.
 GT_FUNCTION(0x08B9DDB0u, get_holding_thread_record, DoubleWord, (Game &game)) {
-    return static_object_record(game, data_08D757A8, data_08D75A78, data_08C89848, methods_08CC0290);
+    return static_object_record(game, data_08D757A8, data_08D75A78, data_record_type_descriptor, methods_08CC0290);
 }
 
 // Static record at 0x08D75B58, built once.
 GT_FUNCTION(0x08B9E8D4u, func_08B9E8D4, DoubleWord, (Game &game)) {
-    return static_object_record(game, data_08D757B0, data_08D75B58, data_08C89848, methods_08CBFFE0);
+    return static_object_record(game, data_08D757B0, data_08D75B58, data_record_type_descriptor, methods_08CBFFE0);
 }
 
 } // namespace gt::game

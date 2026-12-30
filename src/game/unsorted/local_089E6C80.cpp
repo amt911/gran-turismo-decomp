@@ -69,7 +69,7 @@ u32 answer_virtual(Game &game, u32 self, u32 fallback, u32 slot) {
 // at +0x20) is set; v0 = 1 or 0. The lock is released with 0x08B3457C(lock).
 u32 record_flag_set(Game &game, u32 self, u32 index, u32 mask) {
     GT_FRAME(0x10u);
-    gt_libc_page_heap_heap_lock(game, &g_08CF575C);
+    gt_libc_page_heap_heap_lock(game, &g_m_icon_box_items_mutex);
     bool set = false;
     if (static_cast<s32>(index) >= 0) {
         const u32 count = get_item_count(game, self);
@@ -80,7 +80,7 @@ u32 record_flag_set(Game &game, u32 self, u32 index, u32 mask) {
             set = bits != 0u;
         }
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CF575C);
+    gt_libc_page_heap_heap_unlock(game, &g_m_icon_box_items_mutex);
     return set ? 1u : 0u;
 }
 

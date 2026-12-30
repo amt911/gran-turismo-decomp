@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A2D840u, mPDINetworkUserId_name, Word, (Game &game, u32 out, u32
     gt_core_holder_destroy(game, &text_local);
     const u32 block = record;
     const u32 inner = block - 0xCu;
-    if (inner != &g_08D74FD0) {
+    if (inner != &g_empty_string_sentinel) {
         if (static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, inner);
     }
     return gt_core_holder_destroy(game, &local);

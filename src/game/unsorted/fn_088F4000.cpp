@@ -275,7 +275,7 @@ GT_FUNCTION(0x088F5AFCu, Class_08CC3E50_construct, Void, (Game &game, Ptr<Object
     self->source = 0u;
     {
         GT_FRAME(0x10u);
-        (void)initialize_constant_parameters(game, &g_08CE9E9C);
+        (void)initialize_constant_parameters(game, &g_node_motion_state);
     }
     self->magic = 0x54321098u;
 }
@@ -330,9 +330,9 @@ GT_FUNCTION(0x088F5D00u, count_second_list_nodes, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x088F5DF0u, step_and_move_nodes, Void, (Game &game, Ptr<Object_088F5AFC> self, float dt)) {
     GT_FRAME(0x30u);
     Ptr<Object_088F5BB8_2> node = self->node_list.f0;
-    (void)set_value_and_angle(game, pointer_cast<Object_088F65E4>(&g_08CE9E9C), 0.0f, 0.0f);
+    (void)set_value_and_angle(game, pointer_cast<Object_088F65E4>(&g_node_motion_state), 0.0f, 0.0f);
     while (node != 0u) {
-        (void)run_state_update(game, node, &g_08CE9E9C, dt);
+        (void)run_state_update(game, node, &g_node_motion_state, dt);
         const Ptr<Object_088F5BB8_2> next = node->next;
         if ((node->flags & 0x100u) == 0u) {
             (void)unlink_node(game, self, address_of(self->node_list), node);
@@ -456,7 +456,7 @@ GT_FUNCTION(0x088F62A4u, Class_08CC3E50_construct_2, Void, (Game &game, Ptr<Obje
     self->source = 0u;
     {
         GT_FRAME(0x10u);
-        (void)initialize_constant_parameters(game, &g_08CE9E9C);
+        (void)initialize_constant_parameters(game, &g_node_motion_state);
     }
     self->magic = 0x54321098u;
 }

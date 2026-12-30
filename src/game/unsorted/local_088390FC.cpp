@@ -52,7 +52,7 @@ void destroy_with_vtable(Game &game, u32 self, u32 vtable) {
 } // namespace
 
 GT_FUNCTION(0x088390FCu, mRaceSpec_destroy_and_free, Void, (Game &game, Ptr<mRaceSpec> self)) {
-    destroy_with_vtable(game, self, methods_08CBDAB8);
+    destroy_with_vtable(game, self, methods_of_mRaceSpec);
 }
 
 // copies the 0x70-byte blocks from `source` up to `limit` to `destination`; returns the end of the copy

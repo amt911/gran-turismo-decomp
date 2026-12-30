@@ -21,7 +21,7 @@ namespace {
 // Drops one reference to the reference-counted string whose characters start at `text`; the shared empty string is left
 // alone. `scratch` is the stack slot passed to the final free call.
 static void release_string_086(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
     if (header == kEmptyString) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {

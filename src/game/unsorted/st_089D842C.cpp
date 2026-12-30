@@ -36,7 +36,7 @@ namespace {
 
 // Releases the reference of a reference-counted string: its count is at data - 4, its header at data - 0xC.
 static void release_string_574(Runtime &rt, AllegrexContext &ctx, u32 field, u32 allocator_slot) {
-    constexpr u32 kEmptyHeader = &g_08D74FD0;
+    constexpr u32 kEmptyHeader = &g_empty_string_sentinel;
     const u32 data = word(rt, field);
     const u32 header = data - 0xCu;
     give(ctx, data);
@@ -96,10 +96,10 @@ GT_FUNCTION(0x089DA994u, mImageShape_enlist_class, Word, (Game &game, u32 select
         GT_FRAME(0x70u);
         if (selector == 1u) {
             if (id != 0xFFFFu) return 0xFFFFu;
-            LightMutex_create(game, &g_08CF5428);
-            LightMutex_create(game, &g_08CF5400);
+            LightMutex_create(game, &g_m_image_shape_image_mutex);
+            LightMutex_create(game, &g_m_image_shape_mutex);
             ClassRecord_enlist(game, &g_08CF531C, text_08CA7434, 0x1C0u, 0x089DA8C4u, 0x089DBB5Cu, 0x089DA8E8u);
-            constexpr u32 kTable = data_08CDEAB8;
+            constexpr u32 kTable = data_image_shape_prim_table;
             for (u32 index = 0u; index < 11u; ++index)
                 put(game, kTable + index * 8u, word(game, data_08C8CC28 - index * 4u));
             func_08B2095C(game, &g_08CF53F8, kTable, 11u);
@@ -132,9 +132,9 @@ GT_FUNCTION(0x089DA994u, mImageShape_enlist_class, Word, (Game &game, u32 select
             return result;
         }
         if (selector != 0u || id != 0xFFFFu) return 0xFFFFu;
-        LightMutex_delete_mutex(game, &g_08CF5400);
+        LightMutex_delete_mutex(game, &g_m_image_shape_mutex);
     }
-    return LightMutex_delete_mutex(game, &g_08CF5428);
+    return LightMutex_delete_mutex(game, &g_m_image_shape_image_mutex);
 }
 
 // Constructor of the object: base class, vtables, six empty 12-byte entries, an empty string, two members, the flag word at
@@ -142,15 +142,15 @@ GT_FUNCTION(0x089DA994u, mImageShape_enlist_class, Word, (Game &game, u32 select
 GT_FUNCTION(0x089DE7D4u, mImageShape_construct, Void, (Game &game, Ptr<mImageShape> object)) {
     GT_FRAME(0x10u);
     mWidget_construct_2(game, pointer_cast<mWidget>(object));
-    object->method_table = methods_08CBC738;
+    object->method_table = methods_of_mImageShape;
     object->f38 = methods_08CBC970;
-    object->digit_count = g_08C8CC04;
+    object->digit_count = g_default_digit_count;
     for (Ptr<Object_089E8408_current> entry = object + 0xECu; entry != object + 0x134u; ++entry) {
         entry->f0[0u] = 0u;
         entry->f0[1u] = 0u;
         entry->capacity[0u] = 0u;
     }
-    constexpr u32 kEmptyString = &g_08D74FDC;
+    constexpr u32 kEmptyString = &g_empty_string_table;
     object->image_path = kEmptyString;
     func_089E4BB8(game, object + 0x138u);
     func_089E4BB8(game, object + 0x13Cu);
@@ -230,7 +230,7 @@ GT_FUNCTION(0x089E0188u, update_cell_texture_coords, Word, (Game &game, Ptr<mIma
 // +0x1A8 and +0x1A4, then runs the base destructor 0x08A08B2C.
 GT_FUNCTION(0x089E2548u, mImageFace_destroy, Word, (Game &game, Ptr<mImageFace> object)) {
     GT_FRAME(0x20u);
-    object->method_table = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
+    object->method_table = pointer_cast<Object_08966878_0>(methods_of_mImageFace);
     object->secondary_method_table = methods_08CBC71C;
     for (u32 offset = 0x220u; offset >= 0x20Cu; offset -= 4u) gt_core_holder_destroy(game, object + offset);
     release_string_574(game.rt, game.ctx, object + 0x1ACu, frame.at(2u));

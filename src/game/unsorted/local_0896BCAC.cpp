@@ -39,7 +39,7 @@ u32 ins(u32 base, u32 value, unsigned position, unsigned size) {
 GT_FUNCTION(0x0896BCACu, mWidget_construct, Word, (Game &game, Ptr<mWidget> self)) {
     GT_FRAME(0x10u);
     mNode_construct(game, pointer_cast<mNode>(self));
-    self->method_table = methods_08CB92F8;
+    self->method_table = methods_of_mWidget;
     self->secondary_method_table = methods_08CB9530;
     self->height = 128.0f;
     self->width = 128.0f;
@@ -47,7 +47,7 @@ GT_FUNCTION(0x0896BCACu, mWidget_construct, Word, (Game &game, Ptr<mWidget> self
     self->x = 0u;
     self->allocated_buffer = 0u;
     Class_08CCEF10_construct_2(game, address_of(self->child), pointer_cast<Object_08808D54>(self));
-    func_0897D9C0(game, address_of(self->core_holder), &g_08CF6ED8);
+    func_0897D9C0(game, address_of(self->core_holder), &g_empty_holder);
     u32 flags = ins(self->fE0, 0u, 0u, 14u);
     flags |= 0x4000u;
     flags = ins(flags, 0u, 15u, 1u);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x0896BCACu, mWidget_construct, Word, (Game &game, Ptr<mWidget> self
     const u32 control = ins(self->control_flags, 0u, 0u, 9u);
     self->control_flags = control;
     self->opacity = 1.0f;
-    self->tooltip_key = &g_08D74FDC;
+    self->tooltip_key = &g_empty_string_table;
     self->cursor_align_y = 0.5f;
     self->cursor_angle = -22.5f;
     self->fE0 = flags;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08983CE8u, draw_styled_text, Word, (Game &game, Ptr<Object_08983CE
     GT_FRAME(0x30u);
     const float high_x = in13 + in15;
     const float high_y = in12 + in14;
-    const Ptr<Object_08A4CDD8> state = g_08CF68E8;
+    const Ptr<Object_08A4CDD8> state = g_game_global;
     select_entry_with_scale(game, state, self->f30);
     state->x_scale = self->fBC;
     state->y_scale = self->fC0;
@@ -138,7 +138,7 @@ GT_FUNCTION(0x0899DBA8u, mScaleBar_construct_2, Word, (Game &game, Ptr<mScaleBar
     GT_LOCAL(float, local_4, 4u);
     construct_box_base(game, pointer_cast<mBox>(self));
     const u32 flags = ins(self->flags | 3u, 0u, 2u, 5u);
-    self->method_table = methods_08CCB5F8;
+    self->method_table = methods_of_mScaleBar;
     self->secondary_method_table = methods_08CCB850;
     self->flags = flags;
     self->high_value = 100.0f;
@@ -177,7 +177,7 @@ GT_FUNCTION(0x089B6584u, mOptionMenu_construct_2, Word, (Game &game, Ptr<Object_
     GT_LOCAL(float, local_4, 4u);
     const Ptr<Object_08B2068C> flags = self + 0x138u;
     construct_box_base(game, pointer_cast<mBox>(self));
-    self->method_table = methods_08CCAC10;
+    self->method_table = methods_of_mOptionMenu;
     self->secondary_method_table = methods_08CCAE6C;
     self->fader = 0u;
     self->child_list = 0u;

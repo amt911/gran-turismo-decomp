@@ -37,18 +37,18 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x089D4CA0u, mLeaveEvent_the_class, Word, (Game &game)) {
-    return g_08CF5170;
+    return g_m_leave_event_class;
 }
 
 GT_FUNCTION(0x089D4CACu, mLeaveEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF5170 = result;
+    g_m_leave_event_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089D4CD0u, mLeaveEvent_forget_class, Word, (Game &game)) {
-    g_08CF5170 = 0u;
+    g_m_leave_event_class = 0u;
     return ((data_08CFD170) & 0xFFFF0000u);
 }
 
@@ -93,7 +93,7 @@ GT_FUNCTION(0x089D4E40u, mLeaveEvent_take_if_class, Word, (Game &game, u32 out, 
 GT_FUNCTION(0x089D4F58u, mLeaveEvent_holder_from, Word, (Game &game, u32 object, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        func_089FF120(game, object, &g_08CF6ED8);
+        func_089FF120(game, object, &g_empty_holder);
     }
     return mLeaveEvent_take_or_empty(game, object, argument_value);
 }
@@ -115,23 +115,23 @@ GT_FUNCTION(0x089D4FB0u, func_089D4FB0, Word, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x089D4FB8u, mLeaveEvent_holder_from_2, Void, (Game &game, u32 out, u32 source)) {
-    func_089FF120(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_089FF120(game, out, &g_empty_holder);  // a holder that holds nothing
     mLeaveEvent_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x089D4FF8u, mKeyReleaseEvent_the_class, Word, (Game &game)) {
-    return g_08CF518C;
+    return g_m_key_release_event_class;
 }
 
 GT_FUNCTION(0x089D5004u, mKeyReleaseEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF518C = result;
+    g_m_key_release_event_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089D5028u, mKeyReleaseEvent_forget_class, Word, (Game &game)) {
-    g_08CF518C = 0u;
+    g_m_key_release_event_class = 0u;
     return ((data_08CFD18C) & 0xFFFF0000u);
 }
 
@@ -165,7 +165,7 @@ GT_FUNCTION(0x089D5118u, mKeyReleaseEvent_take_if_class, Word, (Game &game, u32 
 GT_FUNCTION(0x089D5230u, mKeyReleaseEvent_holder_from, Word, (Game &game, u32 self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        func_089D5E8C(game, self, &g_08CF6ED8);
+        func_089D5E8C(game, self, &g_empty_holder);
     }
     return mKeyReleaseEvent_take_or_empty(game, self, argument_value);
 }
@@ -173,7 +173,7 @@ GT_FUNCTION(0x089D5230u, mKeyReleaseEvent_holder_from, Word, (Game &game, u32 se
 GT_FUNCTION(0x089D5270u, mKeyReleaseEvent_holder_from_2, Word, (Game &game, u32 self, u32 name)) {
     {
         GT_FRAME(0x10u);
-        func_089D5E8C(game, self, &g_08CF6ED8);
+        func_089D5E8C(game, self, &g_empty_holder);
     }
     return mKeyReleaseEvent_take_or_empty(game, self, name);
 }
@@ -195,18 +195,18 @@ GT_FUNCTION(0x089D52C8u, func_089D52C8, Word, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x089D5458u, mKeyPressEvent_the_class, Word, (Game &game)) {
-    return g_08CF51A8;
+    return g_m_key_press_event_class;
 }
 
 GT_FUNCTION(0x089D5464u, mKeyPressEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF51A8 = result;
+    g_m_key_press_event_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089D5488u, mKeyPressEvent_forget_class, Word, (Game &game)) {
-    g_08CF51A8 = 0u;
+    g_m_key_press_event_class = 0u;
     return ((data_08CFD1A8) & 0xFFFF0000u);
 }
 
@@ -280,7 +280,7 @@ GT_FUNCTION(0x089D57ECu, mKeyPressEvent_repeat, Word, (Game &game, u32 self, u32
 GT_FUNCTION(0x089D5870u, mKeyPressEvent_holder_from_2, Word, (Game &game, u32 self, u32 name)) {
     {
         GT_FRAME(0x10u);
-        func_089D5E8C(game, self, &g_08CF6ED8);
+        func_089D5E8C(game, self, &g_empty_holder);
     }
     return mKeyPressEvent_take_or_empty(game, self, name);
 }
@@ -324,7 +324,7 @@ GT_FUNCTION(0x089D5A90u, create_key_press_event, Void, (Game &game, u32 result))
     GT_LOCAL(u32, temporary, 4u);
     const Ptr<mKeyPressEvent> object = allocate_memory(game, 0x40u, 4u);
     construct_key_event(game, pointer_cast<mKeyEvent>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
-    object->method_table = methods_08CC9758;
+    object->method_table = methods_of_mKeyPressEvent;
     object->f3C = 0u;
     local_0 = object;
     func_089D5E8C(game, address_of(temporary), address_of(local_0));
@@ -333,18 +333,18 @@ GT_FUNCTION(0x089D5A90u, create_key_press_event, Void, (Game &game, u32 result))
 }
 
 GT_FUNCTION(0x089D5B30u, mKeyEvent_the_class, Word, (Game &game)) {
-    return g_08CF51C4;
+    return g_m_key_event_class;
 }
 
 GT_FUNCTION(0x089D5B3Cu, mKeyEvent_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF51C4 = result;
+    g_m_key_event_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089D5B60u, mKeyEvent_forget_class, Word, (Game &game)) {
-    g_08CF51C4 = 0u;
+    g_m_key_event_class = 0u;
     return ((data_08CFD1C4) & 0xFFFF0000u);
 }
 
@@ -427,14 +427,14 @@ GT_FUNCTION(0x089D5D48u, mKeyEvent_take_or_empty, Word, (Game &game, u32 out, Pt
 }
 
 GT_FUNCTION(0x089D5DF4u, mKeyEvent_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    func_08965854(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_08965854(game, out, &g_empty_holder);  // a holder that holds nothing
     mKeyEvent_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x089D5E34u, mKeyEvent_holder_from_2, Word, (Game &game, u32 self, u32 name)) {
     {
         GT_FRAME(0x10u);
-        func_08965854(game, self, &g_08CF6ED8);
+        func_08965854(game, self, &g_empty_holder);
     }
     return mKeyEvent_take_or_empty(game, self, name);
 }
@@ -1020,7 +1020,7 @@ GT_FUNCTION(0x089D7530u, set_value_from_name_2, Word, (Game &game, Ptr<Object_08
     u32 result = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, text, 0u);
-    set_entries_and_count_2(game, &text, data_08C8CFD8);
+    set_entries_and_count_2(game, &text, data_value_name_table);
     self->f8 = (result = get_value_or_default(game, pointer_cast<Object_08B209C4>(&text), source->f0, 0u));
     return result;
 }
@@ -1202,8 +1202,8 @@ GT_FUNCTION(0x089D7B9Cu, ease_out_in_elastic, Float, (Game &game, float t, float
 }
 
 GT_FUNCTION(0x089D7D04u, func_089D7D04, Void, (Game &game)) {
-    const Ptr<Object_08B5F174> argument_value = g_08D76E0C;
-    StringTree_erase_subtree(game, &g_08D76E04, argument_value);
+    const Ptr<Object_08B5F174> argument_value = g_static_map_property_root;
+    StringTree_erase_subtree(game, &g_static_map_property_map, argument_value);
 }
 
 GT_FUNCTION(0x089D7D54u, func_089D7D54, Word, (Game &game)) {

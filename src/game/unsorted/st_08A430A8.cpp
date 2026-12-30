@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A430A8u, set_or_erase_entry, Void, (Game &game, Ptr<Object_08A43
     put(game, frame.at(0x20u), low);
     gt_core_holder_destroy(game, holder);
     const u32 chars = word(game, text);
-    const u32 empty = &g_08D74FD0;
+    const u32 empty = &g_empty_string_sentinel;
     const u32 rep = chars - 0xCu;
     if (rep == empty) {
         return;

@@ -108,7 +108,7 @@ GT_FUNCTION(0x0886F5FCu, construct_first_child, Void, (Game &game, Ptr<Object_08
         const Ptr<Object_08872150> member = static_cast<u32>(operator_new(game, 0x1D0u));
         func_0887347C(game, member);
         Class_08CBF868_construct_2(game, member + 0x64u);
-        const u32 empty_string = table_08D752A4;
+        const u32 empty_string = table_shared_text;
         member->f84 = 1.0f;
         member->method_table = methods_08CD71E8;
         member->second_string = empty_string;
@@ -273,8 +273,8 @@ GT_FUNCTION(0x08872AC8u, blend_look_at_view, Void, (Game &game, Ptr<Object_08872
 // three parameters of the member; ends in 0x08872548(state, member).
 GT_FUNCTION(0x0887347Cu, func_0887347C, Void, (Game &game, Ptr<Object_08872150> object)) {
     const Ptr<Object_08872548_1> member = address_of(object->vectors);
-    const Ptr<s8> guard = &g_08D75398;
-    const Ptr<u32> shared = &g_08D753AC;
+    const Ptr<s8> guard = &g_table_flag_is_ready;
+    const Ptr<u32> shared = &g_shared_methods_table;
     {
         GT_FRAME(0x20u);
         func_0887E1E0(game, pointer_cast<Object_0887E1B0>(object));
@@ -286,7 +286,7 @@ GT_FUNCTION(0x0887347Cu, func_0887347C, Void, (Game &game, Ptr<Object_08872150> 
         state->last = 0u;
         create_default_settings_2(game, address_of(state->settings));
         const Ptr<Object_088725E4_packet> transform = address_of(state->packet);
-        const u32 empty_string = table_08D752A4;
+        const u32 empty_string = table_shared_text;
         state->f14 = 3.0f;
         state->f10 = 0u;
         transform->f0 = 0u;

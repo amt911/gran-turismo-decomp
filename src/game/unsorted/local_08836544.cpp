@@ -26,7 +26,7 @@ GT_FUNCTION(0x08836544u, mRaceSound_register_members, Word, (Game &game, Ptr<Obj
     call_pointer(game, base_setup, {self, name_string});
     const u32 data = word(game, name_string);
     const u32 rep = data - 12u;
-    if (rep != &g_08D74FD0) {
+    if (rep != &g_empty_string_sentinel) {
         if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
     }
     const Ptr<Object_08808D54> held = hObject_the_class(game);
@@ -34,7 +34,7 @@ GT_FUNCTION(0x08836544u, mRaceSound_register_members, Word, (Game &game, Ptr<Obj
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, held);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08835DDCu);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08835DDCu);
     const auto method = [&](u32 name, u32 code) { register_attribute(game, self, name, code, code); };
     const auto property = [&](u32 name, u32 code) { register_named_method(game, self, name, code); };
     property(text_08C9B810, 0x088359E0u);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A22E38u, mSoundContext_register_members, Word, (Game &game, Ptr<
     call_pointer(game, base_setup, {self, name_string});
     const u32 data = word(game, name_string);
     const u32 rep = data - 12u;
-    if (rep != &g_08D74FD0) {
+    if (rep != &g_empty_string_sentinel) {
         if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
     }
     const Ptr<Object_08808D54> held = hObject_the_class(game);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A22E38u, mSoundContext_register_members, Word, (Game &game, Ptr<
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, held);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A2240Cu);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08A2240Cu);
     const auto method = [&](u32 name, u32 code) { register_attribute(game, self, name, code, code); };
     const auto property = [&](u32 name, u32 code) { register_native_method(game, self, name, code); };
     method(text_08CAAADC, 0x08A224C8u);

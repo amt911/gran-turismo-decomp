@@ -125,7 +125,7 @@ GT_FUNCTION(0x089599F0u, reduce_by_velocity_projection, Float, (Game &game, Ptr<
             float scaled = psp_mul(weight, sum);
             const Ptr<Object_089599F0_settings> settings = get_indexed_entry_block(game, object->world, state->slot_state[0u]);
             const u32 boosted = settings->f77;
-            const float rate = g_08CF3540;
+            const float rate = g_velocity_projection_rate;
             if (boosted != 0u) scaled = psp_mul(scaled, 5.0f);
             total = total + psp_mul(psp_mul(scaled, rate), float_of(0xBC88AB7Cu));
         }
@@ -165,7 +165,7 @@ GT_FUNCTION(0x0895EB5Cu, update_surface_coefficients, Word, (Game &game, Ptr<Car
 GT_FUNCTION(0x0895FA54u, convert_raw_parameter_tables, Void, (Game &game, Ptr<Object_0895FA54> params, u32 selector_argument)) {
     const u32 selector = selector_argument == 0xFFFFFFFFu ? 0u : selector_argument;
     GT_FRAME(0x10u);
-    const Ptr<Object_0895FA54_table> table = pointer_cast<Object_0895FA54_table>(&g_08CDE508);
+    const Ptr<Object_0895FA54_table> table = pointer_cast<Object_0895FA54_table>(&g_settings_table);
     const float five_thousandths = float_of(0x3BA3D70Au);
 
     const u32 gears = table->f23;

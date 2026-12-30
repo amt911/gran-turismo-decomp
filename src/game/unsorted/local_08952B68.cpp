@@ -66,7 +66,7 @@ inline Single absf(Single a) { return Single(std::bit_cast<float>(std::bit_cast<
 inline Single single_at(Game &game, u32 address) { return Single(float_at(game, address)); }
 inline void put_single(Game &game, u32 address, Single value) { put_float(game, address, value.v); }
 inline Single arc_tangent(Game &game, Single a, Single b) { return Single(compute_arctangent2(game, a.v, b.v)); }
-inline constexpr u32 kState = data_08CDE230;
+inline constexpr u32 kState = data_tuning_config_table;
 inline constexpr u32 kParamsA = &g_08CF323C;
 inline constexpr u32 kParamsB = &g_08CF312C;
 inline constexpr u32 kParamsC = &g_08CF301C;
@@ -789,11 +789,11 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
         Single target = static_cast<float>(steer_amount) * kTwelfthThousandth;
         const u32 high = word(game, frame.at(0x40u)) & 0x60u;
         if (high == 0x20u) {
-            target = Single(evaluate_mirrored_curve(game, pointer_cast<Vector4>(&g_08CF2FCC), 0u, target.v));
+            target = Single(evaluate_mirrored_curve(game, pointer_cast<Vector4>(&g_one_pole_filter_10), 0u, target.v));
         } else if (high == 0x40u) {
-            target = Single(evaluate_mirrored_curve(game, pointer_cast<Vector4>(&g_08CF2FBC), 0u, target.v));
+            target = Single(evaluate_mirrored_curve(game, pointer_cast<Vector4>(&g_one_pole_filter_12), 0u, target.v));
         } else if (high == 0u) {
-            target = Single(evaluate_mirrored_curve(game, pointer_cast<Vector4>(&g_08CF2FDC), 0u, target.v));
+            target = Single(evaluate_mirrored_curve(game, pointer_cast<Vector4>(&g_one_pole_filter_0e), 0u, target.v));
         }
         target += (1.0f - target) * single_at(game, kBlend);
         const Single current = Single(first_constants->throttle);

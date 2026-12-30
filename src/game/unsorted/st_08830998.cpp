@@ -38,8 +38,8 @@ namespace {
 // Drops the reference a string holds (its header is 0xC bytes before the text); the shared empty string has none.
 static void release_string_304(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) {
-        give(ctx, &g_08D74FD0);
+    if (header == &g_empty_string_sentinel) {
+        give(ctx, &g_empty_string_sentinel);
         return;
     }
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08830A78u, MOrganizer_getCurrentGameWorld, Word, (Game &game, u32 
         return gt_core_holder_destroy(game, &result_holder);
     } else {
         gt_libc_free(game, buffer);
-        Holder_copy_2(game, address_of(empty_holder), &g_08CF6ED8);
+        Holder_copy_2(game, address_of(empty_holder), &g_empty_holder);
         if (destination != address_of(empty_holder)) gt_core_holder_reset(game, destination, empty_holder);
         return gt_core_holder_destroy(game, &empty_holder);
     }

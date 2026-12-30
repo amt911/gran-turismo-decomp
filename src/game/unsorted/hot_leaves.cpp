@@ -184,7 +184,7 @@ namespace {
 namespace gt::game {
 namespace {
 
-constexpr std::uint32_t kNotifyDisabled = &g_08CFFB70;   // a global flag byte: notifications off
+constexpr std::uint32_t kNotifyDisabled = &g_notify_disabled;   // a global flag byte: notifications off
 } // namespace
 
 // run_second_entry_callback / ..990 / ..96C / ..948 / ..924(list): unless notifications are off (0x08CFFB70),
@@ -298,7 +298,7 @@ namespace {
 namespace gt::game {
 namespace {
 
-constexpr std::uint32_t kContext9138 = &g_08D69138; // the object func_08B2EFDC passes first
+constexpr std::uint32_t kContext9138 = &g_pump_counter; // the object func_08B2EFDC passes first
 
 // `body(this)` between `enter(this)` and the tail call `leave(this)`.
 void bracketed_by(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, std::uint32_t enter, std::uint32_t body,

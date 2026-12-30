@@ -64,7 +64,7 @@ GT_FUNCTION(0x089D15E0u, mListBox_magnify_ratio, Word, (Game &game, u32 destinat
 
 // Calls 0x089D31C0 on the global object pointer at 0x08CF4F8C.
 GT_FUNCTION(0x089D3CB0u, mListBox_fill_class, Word, (Game &game)) {
-    return mListBox_register_members(game, g_08CF4F8C);
+    return mListBox_register_members(game, g_m_list_box_class);
 }
 
 // Calls 0x089D4D10 with (1, 0xFFFF).
@@ -74,7 +74,7 @@ GT_FUNCTION(0x089D4D60u, mLeaveEvent_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x089D4D6C on the global object pointer at 0x08CF5170.
 GT_FUNCTION(0x089D4E34u, mLeaveEvent_fill_class, Word, (Game &game)) {
-    return mLeaveEvent_register_members(game, g_08CF5170);
+    return mLeaveEvent_register_members(game, g_m_leave_event_class);
 }
 
 // Calls 0x089D50BC with (1, 0xFFFF).
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089D510Cu, mKeyReleaseEvent_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x089D52D0 on the global object pointer at 0x08CF518C.
 GT_FUNCTION(0x089D53B0u, mKeyReleaseEvent_fill_class, Word, (Game &game)) {
-    return mKeyReleaseEvent_register_members(game, g_08CF518C);
+    return mKeyReleaseEvent_register_members(game, g_m_key_release_event_class);
 }
 
 // Calls 0x089D551C with (1, 0xFFFF).
@@ -94,7 +94,7 @@ GT_FUNCTION(0x089D556Cu, mKeyPressEvent_enlist_at_start, Word, (Game &game)) {
 
 // Calls 0x089D5970 on the global object pointer at 0x08CF51A8.
 GT_FUNCTION(0x089D5A84u, mKeyPressEvent_fill_class, Word, (Game &game)) {
-    return mKeyPressEvent_register_members(game, g_08CF51A8);
+    return mKeyPressEvent_register_members(game, g_m_key_press_event_class);
 }
 
 // Calls 0x089D5C34 with (1, 0xFFFF).
@@ -126,7 +126,7 @@ GT_FUNCTION(0x089D60F4u, mKeyEvent_root_window, Word, (Game &game, u32 target, u
 
 // Calls 0x089D64B8 on the global object pointer at 0x08CF51C4.
 GT_FUNCTION(0x089D6608u, mKeyEvent_fill_class, Word, (Game &game)) {
-    return mKeyEvent_register_members(game, g_08CF51C4);
+    return mKeyEvent_register_members(game, g_m_key_event_class);
 }
 
 } // namespace gt::game

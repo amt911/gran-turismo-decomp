@@ -35,7 +35,7 @@ GT_FUNCTION(0x088ACA78u, compute_capped_projection_direction, Void, (Game &game,
         return;
     }
     const float inverse = 1.0f / std::sqrt(squared);
-    const float gain = speed_root * g_08CDD100;
+    const float gain = speed_root * g_projection_gain;
     const float cap = object->mass;
     float scale = inverse * gain;
     if (cap < scale) scale = cap;

@@ -36,7 +36,7 @@ using namespace st_089343A8;
 // Picks a scale (*a2) and a value (*a3) from the curve at 0x08CF2990, using the input number key/2 (a1) of this and the distance at
 // +0x34 of the entry 0x08955300(this) gives. An entry with mode byte 0 gets scale 0 and the flat value.
 GT_FUNCTION(0x0893B160u, get_wheel_curve_outputs, Void, (Game &game, Ptr<Car> self, s32 key, Ptr<float> out_scale, Ptr<float> out_value)) {
-    constexpr Ptr<Object_0893B160_curve> curve = pointer_cast<Object_0893B160_curve>(&g_08CF2990);
+    constexpr Ptr<Object_0893B160_curve> curve = pointer_cast<Object_0893B160_curve>(&g_wheel_curve_table);
     GT_FRAME(0x20u);
     const Ptr<CarRecord> inputs = self->record;
     const Ptr<Object_0893B160_entry> entry = get_indexed_state_member(game, self, static_cast<u32>(key));

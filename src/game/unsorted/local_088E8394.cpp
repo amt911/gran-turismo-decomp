@@ -50,7 +50,7 @@ void drop_string_reference(Game &game, Frame &frame, u32 data, u32 empty_text, u
 u32 replace_member_object(Game &game, u32 self, u32 label, u32 creator) {
     u32 returned = 0u;
     u32 answer = 0u;
-    constexpr u32 kEmptyStreamText = &g_08D74FD0;
+    constexpr u32 kEmptyStreamText = &g_empty_string_sentinel;
     Frame frame(game, 0x20u);
     const u32 text = frame.at(4u);
     const u32 method = word(game, word(game, self) + 0x108u);
@@ -98,7 +98,7 @@ void run_component_handler(Game &game, u32 self, u32 handler, u32 offset) {
 // 0x08A0E0F4 / 0x08A0E1BC: reads one value from the stream a1 (virtual +8 with a descriptor tagged 0x08CCD978 and a temporary
 // string that points at the value in the frame slot at sp + 4), drops the string and passes the value to two calls on self.
 u32 apply_stream_value_twice(Game &game, u32 self, u32 stream, u32 first, u32 second) {
-    constexpr u32 kEmptyStreamText = &g_08D74FD0;
+    constexpr u32 kEmptyStreamText = &g_empty_string_sentinel;
     Frame frame(game, 0x30u);
     const u32 vtable = word(game, stream);
     put(game, frame.at(0xCu), kEmptyStreamText + 0xCu);

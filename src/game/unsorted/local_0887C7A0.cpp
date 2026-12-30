@@ -35,7 +35,7 @@ GT_FUNCTION(0x0887C7A0u, func_0887C7A0, Void, (Game &game, Ptr<Object_0887C4B4> 
     self->holder = block;
 
     const Ptr<s8> guard = table_08D753F8;
-    const Ptr<u32> instance = &g_08D75400;
+    const Ptr<u32> instance = &g_static_instance_methods;
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         *instance = methods_08CBFED8;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));

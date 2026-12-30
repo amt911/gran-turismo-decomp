@@ -126,10 +126,10 @@ GT_FUNCTION(0x089E6520u, mIconBox_set_owner_and_reload_object, Void, (Game &game
 GT_FUNCTION(0x089E68F8u, mIconBox_destroy, Word, (Game &game, Ptr<mIconBox> self)) {
     GT_FRAME(0x20u);
     const u32 text = self->text;
-    self->method_table = methods_08CC93B0;
+    self->method_table = methods_of_mIconBox;
     self->secondary_method_table = methods_08CC9608;
     const u32 body = text - 0xCu;
-    if (body != &g_08D74FD0) {
+    if (body != &g_empty_string_sentinel) {
         const u32 count = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) String_free_block(game, body);
     }
@@ -189,7 +189,7 @@ GT_FUNCTION(0x089E8ADCu, mIconBox_construct, Void, (Game &game, Ptr<mIconBox> se
         GT_FRAME(0x10u);
         mScrollArea_construct(game, pointer_cast<mScrollArea>(self));
         const u32 flags = (self->f150 | 0x1u) & ~0x1Eu;
-        self->method_table = methods_08CC93B0;
+        self->method_table = methods_of_mIconBox;
         self->secondary_method_table = methods_08CC9608;
         self->interpolate_ratio = float_of(0x3E4CCCCDu);
         self->f150 = flags;
@@ -203,7 +203,7 @@ GT_FUNCTION(0x089E8ADCu, mIconBox_construct, Void, (Game &game, Ptr<mIconBox> se
         self->y_alignment = 0u;
         self->column_count = 0u;
         self->row_count = 0u;
-        func_08969188(game, address_of(self->holder), &g_08CF6ED8);
+        func_08969188(game, address_of(self->holder), &g_empty_holder);
         self->f164 = 16.0f;
         self->f160 = 16.0f;
         for (u32 i = 0u; i < 2u; ++i) {
@@ -216,10 +216,10 @@ GT_FUNCTION(0x089E8ADCu, mIconBox_construct, Void, (Game &game, Ptr<mIconBox> se
         Holder_make_empty(game, self + 0x184u);
         Holder_make_empty(game, self + 0x188u);
         Holder_make_empty(game, self + 0x18Cu);
-        func_08969188(game, self + 0x190u, &g_08CF6ED8);
+        func_08969188(game, self + 0x190u, &g_empty_holder);
         const u32 bits = self->fE0 & ~0x1000000u;
         self->f1D4 = 0xFFFFFFFFu;
-        self->text = &g_08D74FDC;
+        self->text = &g_empty_string_table;
         self->fE0 = bits;
         self->f194 = 0u;
         put(game, self + 0x198u, 0u);
@@ -243,7 +243,7 @@ GT_FUNCTION(0x089ED504u, mHBox_construct_2, Word, (Game &game, Ptr<mHBox> self))
     GT_FRAME(0x10u);
     mDBox_construct(game, pointer_cast<mDBox>(self), 0u);
     self->secondary_method_table = methods_08CC89B0;
-    self->method_table = methods_08CC8758;
+    self->method_table = methods_of_mHBox;
     return methods_08CC89B0;
 }
 
@@ -252,17 +252,17 @@ GT_FUNCTION(0x089ED504u, mHBox_construct_2, Word, (Game &game, Ptr<mHBox> self))
 // String_free_block(body, scratch)); mImageFace_destroy_2(self); then free_memory(self, 0xE70, 4).
 GT_FUNCTION(0x089EF8A8u, mGraphFace_destroy_and_free, Void, (Game &game, Ptr<mGraphFace> self)) {
     GT_FRAME(0x20u);
-    self->method_table = methods_08CBF080;
+    self->method_table = methods_of_mGraphFace;
     self->secondary_method_table = methods_08CBF2BC;
     gt_core_holder_destroy(game, self + 0x244u);
     gt_core_holder_destroy(game, self + 0x240u);
     const u32 first = self->string;
-    if (first - 0xCu != &g_08D74FD0) {
+    if (first - 0xCu != &g_empty_string_sentinel) {
         const u32 count = exchange_and_add(game, first - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) String_free_block(game, first - 0xCu);
     }
     const u32 second = self->text[0u];
-    if (second - 0xCu != &g_08D74FD0) {
+    if (second - 0xCu != &g_empty_string_sentinel) {
         const u32 count = exchange_and_add(game, second - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) String_free_block(game, second - 0xCu);
     }
@@ -278,7 +278,7 @@ GT_FUNCTION(0x089F0054u, func_089F0054, Void, (Game &game, Ptr<Object_089F0054> 
     GT_LOCAL(u32, slot, 0u);
     String_assign(game, address_of(object->f23C), source);
     const u32 entry = object + 0x244u;
-    func_089E4C14(game, &slot, &g_08CF6ED8);
+    func_089E4C14(game, &slot, &g_empty_holder);
     if (entry != address_of(slot)) gt_core_holder_reset(game, entry, slot);
     gt_core_holder_destroy(game, &slot);
     const u32 flags = with_bit_field(object->f60, 0u, 7u, 1u);
@@ -291,11 +291,11 @@ GT_FUNCTION(0x089F0054u, func_089F0054, Void, (Game &game, Ptr<Object_089F0054> 
 GT_FUNCTION(0x089F3B58u, mFrameImageFace_construct, Void, (Game &game, Ptr<Object_089E1C90> object)) {
     GT_FRAME(0x10u);
     mImageFace_construct_2(game, pointer_cast<mImageFace>(object));
-    object->method_table = pointer_cast<Object_089F177C_table>(methods_08CC8288);
+    object->method_table = pointer_cast<Object_089F177C_table>(methods_of_mFrameImageFace);
     object->secondary_method_table = methods_08CC84C4;
-    for (u32 off = 0x22Cu; off <= 0x248u; off += 4u) put(game, object + off, &g_08D74FDC);
+    for (u32 off = 0x22Cu; off <= 0x248u; off += 4u) put(game, object + off, &g_empty_string_table);
     for (u32 off = 0x24Cu; off <= 0x268u; off += 4u) {
-        func_089E4C14(game, object + off, &g_08CF6ED8);
+        func_089E4C14(game, object + off, &g_empty_holder);
     }
     put_float(game, object + 0x270u, 16.0f);
     put(game, object + 0x274u, 0u);

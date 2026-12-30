@@ -64,8 +64,8 @@ GT_FUNCTION(0x088A322Cu, release_resources, Void, (Game &game, Ptr<Object_088A32
     }
     u32 other = self->f58;  // a1
     if (other != 0u) {
-        const Ptr<u32> shared = table_08D75F20;  // s3
-        const Ptr<s8> guard = table_08D75F18;   // s1
+        const Ptr<u32> shared = table_release_resources_object;  // s3
+        const Ptr<s8> guard = table_release_resources_is_ready;   // s1
         current = self->f5C;
         if (current != 0u) {
             virtual_call(game, current, 0u);

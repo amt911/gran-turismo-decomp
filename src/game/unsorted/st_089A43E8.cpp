@@ -34,8 +34,8 @@ namespace {
 // Drops one reference of the string whose characters are at `data` (header 0xC bytes before, count at data - 4) unless it is the shared empty one.
 static void release_string_065(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -65,9 +65,9 @@ using namespace st_089A43E8;
 // Returns the word at `offset` of the object in a0, read while holding the lock at 0x08CF4994.
 static u32 locked_field_065(Game &game, u32 object, u32 offset) {
     GT_FRAME(0x10u);
-    gt_libc_page_heap_heap_lock(game, data_08CF4994);
+    gt_libc_page_heap_heap_lock(game, data_root_transition_lock);
     const u32 value = word(game, object + offset);
-    gt_libc_page_heap_heap_unlock(game, data_08CF4994);
+    gt_libc_page_heap_heap_unlock(game, data_root_transition_lock);
     return value;
 }
 
@@ -115,7 +115,7 @@ GT_FUNCTION(0x089A44F0u, MRootWindow_getGpbBinary, Void, (Game &game, u32 out, P
     u32 made;
     if (found == 0u) {
         made = frame.at(0x8u);
-        func_08A44960(game, made, &g_08CF6ED8);
+        func_08A44960(game, made, &g_empty_holder);
     } else {
         made = frame.at(0x4u);
         create_blob_holder_2(game, made, found, detail_value, kind);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x089A54A0u, assign_value_by_key, Word, (Game &game, Ptr<Object_089A
         GT_LOCAL(Object_08A5BAB8, fallback, 4u);
         const u32 entry = frame.at(0x10u);  // {key string, holder}
         GT_LOCAL(u32, built, 0x14u);
-        gt_core_holder_copy_2(game, &fallback, &g_08CF6ED8);
+        gt_core_holder_copy_2(game, &fallback, &g_empty_holder);
         String_copy(game, entry, key);
         func_089FE2F0(game, address_of(built), &fallback.core_holder);
         record = insert_holder_map_hinted(game, map, record, entry);
@@ -185,13 +185,13 @@ GT_FUNCTION(0x089A56E0u, clear_tree_3, Void, (Game &game, Ptr<Object_08968668> s
 GT_FUNCTION(0x089A5BCCu, mRootWindow_construct, Void, (Game &game, Ptr<Object_08968668> object)) {
     GT_FRAME(0x20u);
     construct_box_base(game, pointer_cast<mBox>(object));
-    object->method_table = pointer_cast<Object_089BC2CC_table>(methods_08CBAD20);
+    object->method_table = pointer_cast<Object_089BC2CC_table>(methods_of_mRootWindow);
     object->secondary_method_table = methods_08CBAF78;
     object->mode = 0u;
     object->focus_flags = 0u;
     String_from_text(game, object + 0x128u, text_08CA4F10, frame.at(0x0u));
 
-    const u32 empty_text = &g_08D74FDC;
+    const u32 empty_text = &g_empty_string_table;
     u32 flags = word(game, object + 0x138u);
     flags = with_bit_field(flags, 0u, 0u, 4u) | 0x10u;
     flags = with_bit_field(flags, 0u, 5u, 2u);
@@ -200,7 +200,7 @@ GT_FUNCTION(0x089A5BCCu, mRootWindow_construct, Void, (Game &game, Ptr<Object_08
     const Ptr<Object_08BF5ADC> list = address_of(object->focus_list);
     object->playback_name = empty_text;
     put(game, object + 0x134u, 0u);
-    const u32 option = g_08CF38F0;
+    const u32 option = g_global_flag;
     list->next = list;
     flags = with_bit_field(flags, option, 7u, 1u) | 0x100u;
     flags = with_bit_field(flags, 0u, 9u, 1u);
@@ -209,7 +209,7 @@ GT_FUNCTION(0x089A5BCCu, mRootWindow_construct, Void, (Game &game, Ptr<Object_08
     object->focused_widget = 0u;
     object->tooltip_face = 0u;
     object->f14C = 0u;
-    func_089F09DC(game, address_of(object->held_handle), &g_08CF6ED8);
+    func_089F09DC(game, address_of(object->held_handle), &g_empty_holder);
 
     const Ptr<Object_08BF738C> first_tree = object + 0x154u;
     const Ptr<Object_08BF7980> second_tree = address_of(object->tree);
@@ -254,7 +254,7 @@ GT_FUNCTION(0x089A7414u, advance_transition_state, Void, (Game &game, Ptr<mRootT
         GT_FRAME(0x20u);
         const Ptr<Object_08808D54> object = mRootTransition_root_window(game, owner);
         if (object == 0u) return;
-        gt_libc_page_heap_heap_lock(game, data_08CF4994);
+        gt_libc_page_heap_heap_lock(game, data_root_transition_lock);
         u32 state = owner->first_state;
         if (state == 0u) {
             if (child_done_065(game.rt, game.ctx, owner, 0x20u)) {
@@ -276,7 +276,7 @@ GT_FUNCTION(0x089A7414u, advance_transition_state, Void, (Game &game, Ptr<mRootT
         owner->current_state = state;
         if (state != 3u) func_089A8978(game, context, object);
     }
-    gt_libc_page_heap_heap_unlock(game, data_08CF4994);
+    gt_libc_page_heap_heap_unlock(game, data_root_transition_lock);
 }
 
 } // namespace gt::game

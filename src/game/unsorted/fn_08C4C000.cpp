@@ -517,7 +517,7 @@ GT_FUNCTION(0x08C4CC3Cu, get_static_list_node, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
         if (g_08D77368 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D77368)) != 0u) {
-            g_08D77390 = data_08C93168;
+            g_08D77390 = data_list_node_type;
             g_08D77394 = 0u;
             g_08D7738C = 0u;
             (void)append_to_global_list_2(game, pointer_cast<Object_08B18E40>(&g_08D7738C));
@@ -531,7 +531,7 @@ GT_FUNCTION(0x08C4CCB4u, get_static_list_node_2, Word, (Game &game)) {
     {
         GT_FRAME(0x10u);
         if (g_08D77360 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D77360)) != 0u) {
-            g_08D7739C = data_08C93168;
+            g_08D7739C = data_list_node_type;
             g_08D773A0 = 0u;
             g_08D77398 = 0u;
             (void)append_to_global_list_2(game, pointer_cast<Object_08B18E40>(&g_08D77398));

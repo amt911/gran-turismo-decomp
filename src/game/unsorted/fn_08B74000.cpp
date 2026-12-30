@@ -30,7 +30,7 @@ GT_FUNCTION(0x08B7450Cu, update_unwind_context, Void, (Game &game, Ptr<Object_08
     bool use_table = true;
     if (word(game, copy + 0x74u) == 0u) {
         source = object->source;
-        if (g_08D72BD1 == 4u) {
+        if (g_unwind_context_state == 4u) {
             local_0 = source;
             put(game, copy + 0x74u, address_of(local_0));
         } else {
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B7450Cu, update_unwind_context, Void, (Game &game, Ptr<Object_08
         if (kind == 1u) {
             const u32 index = table->f9A0;
             if (signed_of(index) < 0x133) {
-                source = table_08D72BB4[index];
+                source = table_bytecode_kinds[index];
                 if (source == 4u) {
                     built = word(game, word(game, copy + index * 4u)) + table->f99C;
                     have_value = true;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B7450Cu, update_unwind_context, Void, (Game &game, Ptr<Object_08
 }
 
 GT_FUNCTION(0x08B75204u, update_unwind_return_address, Void, (Game &game, Ptr<Object_08B63574_1> table, Ptr<Object_08B7450C_1> state)) {
-    constexpr u32 kKindTable = table_08D72BB4;
+    constexpr u32 kKindTable = table_bytecode_kinds;
     GT_FRAME(0x10u);
     update_unwind_context(game, table, state);
     const s32 index = static_cast<s32>(state->f9BC);
@@ -249,8 +249,8 @@ GT_FUNCTION(0x08B76A8Cu, unregister_and_free_record, Void, (Game &game, Ptr<Obje
 // 0x08B75DA0, word(node+0x10) bits 3..10 and the entry at +8. v0 = the entry, 0 when nothing was found.
 GT_FUNCTION(0x08B7721Cu, find_frame_record, Word, (Game &game, u32 key, Ptr<Object_08B7721C_1> output)) {
     const u32 lock = platform::cpu_suspend_intr(game);
-    g_08D72CEC->f0 = lock;
-    Ptr<Object_08B76150> node = g_08D72CF4;
+    g_lock_word->f0 = lock;
+    Ptr<Object_08B76150> node = g_frame_record_root;
     Ptr<Object_08B7634C_1> entry = 0u;
     if (node != 0u) {
         while (key < node->key) {
@@ -260,20 +260,20 @@ GT_FUNCTION(0x08B7721Cu, find_frame_record, Word, (Game &game, u32 key, Ptr<Obje
         if (node != 0u) entry = find_frame_record_in_object(game, node, key);
     }
     while (entry == 0u) {
-        const Ptr<Object_08B76150> candidate = g_08D72CF8;
+        const Ptr<Object_08B76150> candidate = g_record_list_head;
         if (candidate == 0u) break;
         const Ptr<Object_08B76150> next = candidate->link.f0;
-        g_08D72CF8 = next;  // before the call, as the original (the store is in its delay slot)
+        g_record_list_head = next;  // before the call, as the original (the store is in its delay slot)
         entry = find_frame_record_in_object(game, candidate, key);
         node = candidate;
         const u32 node_key = candidate->key;
-        Ptr<Object_08B76150> root = g_08D72CF4;
-        Ptr<Object_08B7721C_link> link = pointer_cast<Object_08B7721C_link>(&g_08D72CF4);
+        Ptr<Object_08B76150> root = g_frame_record_root;
+        Ptr<Object_08B7721C_link> link = pointer_cast<Object_08B7721C_link>(&g_frame_record_root);
         if (root == 0u) {
             candidate->link.f0 = 0u;
         } else if (root->key < node_key) {
             candidate->link.f0 = root;
-            link = pointer_cast<Object_08B7721C_link>(&g_08D72CF4);
+            link = pointer_cast<Object_08B7721C_link>(&g_frame_record_root);
         } else {
             link = address_of(root->link);
             for (;;) {
@@ -293,7 +293,7 @@ GT_FUNCTION(0x08B7721Cu, find_frame_record, Word, (Game &game, u32 key, Ptr<Obje
         link->f0 = candidate;
         if (entry != 0u) break;
     }
-    platform::cpu_resume_intr(game, g_08D72CEC->f0);
+    platform::cpu_resume_intr(game, g_lock_word->f0);
     if (entry == 0u) {
         return 0u;
     }
@@ -339,7 +339,7 @@ GT_FUNCTION(0x08B7771Cu, bump_allocate, Void, (Game &game, u32 size)) {
     if (g_08D72D00 == 0u) {
         constexpr u32 kBytes = 0x10000u;
         const s32 id = platform::alloc_partition_memory(game, 2, text_08C96BCC, 3, kBytes, 0x1000u);
-        g_08D72D08->f0 = id;
+        g_heap_block_holder->f0 = id;
         if (id > 0) {
             const u32 start = platform::get_block_head_addr(game, id);
             g_08D72D04 = start + kBytes;

@@ -1053,28 +1053,28 @@ GT_FUNCTION(0x088C789Cu, func_088C789C, Void, (Game &)) {
 
 // Sets the global flag.
 GT_FUNCTION(0x088C78A4u, func_088C78A4, Void, (Game &game)) {
-    g_08CDD208 = 1u;
+    g_strip_draw_guard = 1u;
 }
 
 GT_FUNCTION(0x088C78B4u, func_088C78B4, Void, (Game &game)) {
-    func_088C7834(game, pointer_cast<Object_088C7834>(&g_08CE30D4));
+    func_088C7834(game, pointer_cast<Object_088C7834>(&g_track_strip_table));
 }
 
 // Toggles a global flag.
 GT_FUNCTION(0x088C78C0u, func_088C78C0, Word, (Game &game)) {
-    const u32 flag = 1u - g_08CDD208;
-    g_08CDD208 = flag;
+    const u32 flag = 1u - g_strip_draw_guard;
+    g_strip_draw_guard = flag;
     return flag;
 }
 
 // func_088C97A4 with other constants:
 GT_FUNCTION(0x088C78D8u, func_088C78D8, Void, (Game &game, u32, u32, u32 guard_value)) {
-    g_08CDD208 = guard_value & 255u;
+    g_strip_draw_guard = guard_value & 255u;
 }
 
 // func_088C97B4 with other constants:
 GT_FUNCTION(0x088C78E8u, func_088C78E8, Word, (Game &game)) {
-    return g_08CDD208 != 0u ? 1u : 0u;
+    return g_strip_draw_guard != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x088C78F8u, func_088C78F8, Void, (Game &)) {
@@ -1084,7 +1084,7 @@ GT_FUNCTION(0x088C7900u, func_088C7900, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x088C7908u, func_088C7908, Void, (Game &game, Ptr<u32>, Ptr<Object_088C7844_1> source)) {
-    set_source_and_find_entries(game, pointer_cast<Object_088C7844>(&g_08CE30D4), source);
+    set_source_and_find_entries(game, pointer_cast<Object_088C7844>(&g_track_strip_table), source);
 }
 
 GT_FUNCTION(0x088C7914u, func_088C7914, Void, (Game &game, float value)) {
@@ -1110,12 +1110,12 @@ GT_FUNCTION(0x088C7F64u, func_088C7F64, Word, (Game &game)) {
         if (static_cast<u32>(cxa_guard_acquire(game, &g_08CE3BB0)) != 0u) {
             if (false) put8(game, &g_08CE3BBC, static_cast<u8>(0u));
             else g_08CE3BBC = 0u;
-            g_08CE3BB8 = methods_08CC3438;
+            g_method_table_1 = methods_08CC3438;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08CE3BB0));
             (void)libc_atexit(game, 0x088C8940u);
         }
     }
-    return &g_08CE3BB8;
+    return &g_method_table_1;
 }
 
 // Static-backed setups: func_088C7FD8 (func_088C7908), func_088CA5BC (func_088C97D0).
@@ -1123,13 +1123,13 @@ GT_FUNCTION(0x088C7FD8u, func_088C7FD8, Void, (Game &game, Ptr<u32> self, Ptr<Ob
     {
         GT_FRAME(0x20u);
         if (g_08CE3BA8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08CE3BA8)) != 0u) {
-            g_08CE3BC0 = methods_08CC3468;
+            g_method_table_2 = methods_08CC3468;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08CE3BA8));
             (void)libc_atexit(game, 0x088C8954u);
         }
         func_088C7908(game, self, arg->f1C);
     }
-    func_08AF1DC8(game, arg->f4, &g_08CE3BC0, 0x10000u);
+    func_08AF1DC8(game, arg->f4, &g_method_table_2, 0x10000u);
 }
 
 } // namespace gt::game

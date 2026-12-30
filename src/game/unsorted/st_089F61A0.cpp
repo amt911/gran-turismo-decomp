@@ -34,7 +34,7 @@ using namespace structured;
 GT_FUNCTION(0x089F61A0u, mFadeActor_construct, Void, (Game &game, Ptr<mFadeActor> object)) {
     GT_FRAME(0x10u);
     mActor_construct(game, pointer_cast<mActor>(object));
-    object->method_table = pointer_cast<Object_089F6270_table>(methods_08CC7E40);
+    object->method_table = pointer_cast<Object_089F6270_table>(methods_of_mFadeActor);
     object->secondary_method_table = methods_08CC800C;
     object->start = 1.0f;
     object->scale = 2.0f;
@@ -131,7 +131,7 @@ GT_FUNCTION(0x089FE4A8u, mDBox_construct_2, Void, (Game &game, Ptr<mDBox> object
     {
         GT_FRAME(0x10u);
         mBox_construct_2(game, pointer_cast<mBox>(object));
-        object->method_table = methods_08CC84E0;
+        object->method_table = methods_of_mDBox;
         object->secondary_method_table = methods_08CC8738;
     }
     func_08A17B10(game, address_of(object->f120), value);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x089FE4A8u, mDBox_construct_2, Void, (Game &game, Ptr<mDBox> object
 GT_FUNCTION(0x089FF1C0u, mCompositeActor_construct_2, Word, (Game &game, Ptr<mCompositeActor> object)) {
     GT_FRAME(0x10u);
     mActor_construct(game, pointer_cast<mActor>(object));
-    object->method_table = methods_08CC73A8;
+    object->method_table = methods_of_mCompositeActor;
     object->secondary_method_table = methods_08CC7588;
     Class_08CCEF10_construct_2(game, address_of(object->child_list), pointer_cast<Object_08808D54>(object));
     object->loop_count = 1u;
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08A03ABCu, mColorObject_get_element, Word, (Game &game, Ptr<mColor
 GT_FUNCTION(0x08A03D58u, mColorObject_construct_3, Word, (Game &game, Ptr<mColorObject> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->method_table = methods_08CBBE10;
+    object->method_table = methods_of_mColorObject;
     object->r.fC = 1.0f;
     object->r.f8 = 1.0f;
     object->r.f4 = 1.0f;

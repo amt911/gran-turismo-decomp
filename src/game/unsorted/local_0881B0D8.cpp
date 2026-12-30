@@ -374,8 +374,8 @@ GT_FUNCTION(0x088D671Cu, copy_race_parameter_block, Void, (Game &game, Ptr<Objec
     const Ptr<Object_088D5AA8_result> block = static_cast<u32>(operator_new(game, 0x118u));
     func_088EF524(game, address_of(block->f82));
     self->inner = block;
-    const Ptr<u8> guard = pointer_cast<u8>(&g_08D75FD8);
-    const Ptr<Object_08BB8500> shared = pointer_cast<Object_08BB8500>(&g_08D75FE0);
+    const Ptr<u8> guard = pointer_cast<u8>(&g_race_parameter_block_is_ready);
+    const Ptr<Object_08BB8500> shared = pointer_cast<Object_08BB8500>(&g_race_parameter_block);
     if (static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s8>(*guard)))) == 0) {
         if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard))) != 0u) {
             shared->method_table = methods_08CC36F8;
@@ -462,7 +462,7 @@ GT_FUNCTION(0x0897B108u, mUpdateContext_construct, Void, (Game &game, Ptr<mUpdat
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     const u32 one = 0x3F800000u;
     const Ptr<Object_08BEDD64> list = address_of(self->list);
-    self->method_table = pointer_cast<Object_08977674_0>(methods_08CBB740);
+    self->method_table = pointer_cast<Object_08977674_0>(methods_of_mUpdateContext);
     self->list.next = pointer_cast<Object_08BEDD64_next>(list);
     self->owner = owner;
     list->f4 = list;
@@ -477,7 +477,7 @@ GT_FUNCTION(0x0897B108u, mUpdateContext_construct, Void, (Game &game, Ptr<mUpdat
     put8(game, self + 0x88u, 0u);
     put(game, self + 0x8Cu, 0u);
     put(game, self + 0x90u, 0u);
-    u32 table = &g_08C8BEAC;
+    u32 table = &g_update_context_table_b;
     copy_blocks(game, self + 0x94u, table, 0x50u);
     table += 0x50u;
     const Ptr<Object_0897B108_a2> first_tail = self + 0x94u + 0x50u;
@@ -578,7 +578,7 @@ GT_FUNCTION(0x08B22694u, push_record_to_queue, Word, (Game &game, Ptr<Object_089
     advance_write_position(game, queue, 1u);
     if (self->queue.f24 == 0u) {
         Ptr<Object_08B21C74> previous = self->queue.f20;
-        const u32 difference = previous ^ &g_08D68B7C;
+        const u32 difference = previous ^ &g_default_packet;
         if (difference == 0u) previous = slot;
         self->queue.f28 = 1u;
         self->queue.f1C = previous;

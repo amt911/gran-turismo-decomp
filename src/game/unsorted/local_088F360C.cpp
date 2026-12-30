@@ -260,7 +260,7 @@ u32 pick_record_by_priority(Game &game, u32 self, s32 key) {
     const s32 count = static_cast<s32>(word(game, self + 8u));
     s32 cursor = static_cast<s32>(word(game, self + 0xCu));
     if (count > 0) {
-        const u32 table = g_08D40A3C;
+        const u32 table = g_level_record_table;
         for (s32 taken = 0; taken < count;) {
             const u32 record = table + static_cast<u32>(cursor) * 0x38u;
             const u32 flags = u8_at(game, record + 4u) & 1u;
@@ -278,7 +278,7 @@ u32 pick_record_by_priority(Game &game, u32 self, s32 key) {
     if (last < static_cast<s32>(first)) {
         return 0xFFFFFFFFu;
     }
-    const u32 table = g_08D40A3C;
+    const u32 table = g_level_record_table;
     for (s32 index = static_cast<s32>(first); index <= last; ++index) {
         const u32 record = table + static_cast<u32>(index) * 0x38u;
         const s32 value = static_cast<s32>(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, (record + 6u))))));

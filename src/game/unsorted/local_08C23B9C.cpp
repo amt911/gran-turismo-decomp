@@ -71,7 +71,7 @@ GT_FUNCTION(0x08C23B9Cu, Class_08CD2EF8_make_method_object, Word, (Game &game, P
     holder = local_1C;
     if (holder == 0u) gt_core_null_object_check(game);
     set_weak_smart_pointer(game, holder, total);
-    Symbol_copy(game, &local_14, table_08CF6FE8);
+    Symbol_copy(game, &local_14, table_method_object_symbol);
     Holder_make_empty(game, address_of(local_10));
     Symbol_copy(game, &local_0, &local_14);
     build_symbol_value_pair(game, &local_4, address_of(local_0), address_of(local_1C));

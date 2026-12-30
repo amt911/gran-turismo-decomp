@@ -81,7 +81,7 @@ GT_FUNCTION(0x0893EEC4u, reset_and_build_power_table, Void, (Game &game, Ptr<Car
     const Ptr<Object_0894BFA0> table = address_of(owner->engine);
     s32 count = table->f0.key_count + 1;
     if (count >= 13) count = 12;
-    g_08CDDF3C = static_cast<u32>(count);
+    g_slide_rate_table = static_cast<u32>(count);
     g_08CF2A7C = 0u;
     g_08CF2A4C = 0u;
     for (s32 i = 0; i < count - 1; ++i) {

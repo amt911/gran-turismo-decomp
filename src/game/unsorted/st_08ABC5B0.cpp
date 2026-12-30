@@ -43,12 +43,12 @@ GT_FUNCTION(0x08ABCC1Cu, stop_handle_immediately, Void, (Game &game, Ptr<Object_
 
 // Tail-calls 0x08ABD144 with the pointer stored at 0x08CFFABC.
 GT_FUNCTION(0x08ABD180u, func_08ABD180, Void, (Game &game)) {
-    call_listed_functions(game, g_08CFFABC);
+    call_listed_functions(game, g_callback_list);
 }
 
 // Tail-calls 0x08ABD144 with the pointer stored at 0x08CFFAB8.
 GT_FUNCTION(0x08ABD18Cu, func_08ABD18C, Void, (Game &game)) {
-    call_listed_functions(game, g_08CFFAB8);
+    call_listed_functions(game, g_second_callback_list);
 }
 
 // Tail-calls 0x08ABD6BC with (1, 0xFFFF).

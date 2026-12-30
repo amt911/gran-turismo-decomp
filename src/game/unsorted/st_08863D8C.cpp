@@ -64,7 +64,7 @@ GT_FUNCTION(0x08865F04u, set_members_and_reset_flags, Void, (Game &game, Ptr<Obj
 // (out, size, record, source, n, outputs): clears `out`, then under the lock 0x08CE2DCC resolves it in `record`, takes
 // the source's value and refines it twice through the outputs (the first n are 48 bytes apart) or a local holder.
 GT_FUNCTION(0x088661B8u, build_driver_parameters_from_record, Void, (Game &game, Ptr<u8> out, u32 size, Ptr<Object_088661B8_2> record, Ptr<Object_088661B8_3> source, s32 count, Ptr<Object_088661B8_5> outputs)) {
-    constexpr u32 kLock = &g_08CE2DCC;
+    constexpr u32 kLock = &g_car_parameter_record_mutex;
     GT_FRAME(0x50u);
     gt_libc_memset(game, out, 0u, size);
     gt_libc_page_heap_heap_lock(game, kLock);
@@ -82,20 +82,20 @@ GT_FUNCTION(0x088661B8u, build_driver_parameters_from_record, Void, (Game &game,
 
 // Writes five floats of the table at 0x08CE2DF4 through the five pointers.
 GT_FUNCTION(0x08866980u, get_five_floats, Void, (Game &game, u32, Ptr<float> out_first, Ptr<float> out_second, Ptr<float> out_third, Ptr<float> out_fourth, Ptr<float> out_fifth)) {
-    const float first = g_08CE2DF4;
+    const float first = g_owner_view_x;
     *out_first = first;
-    const float second = g_08CE2DF8;
+    const float second = g_owner_view_y;
     *out_second = second;
-    const float third = g_08CE2DFC;
+    const float third = g_owner_view_a;
     *out_third = third;
-    const float fourth = g_08CE2E00;
+    const float fourth = g_owner_view_b;
     *out_fourth = fourth;
-    *out_fifth = g_08CE2E04;
+    *out_fifth = g_owner_view_extra;
 }
 
 // Sets the word +0x18 of the object pointed to by 0x08CFFAAC to 1 (v0 = 1).
 GT_FUNCTION(0x08866FA8u, func_08866FA8, Void, (Game &game)) {
-    put(game, g_08CFFAAC + 0x18u, 1u);
+    put(game, g_global_manager + 0x18u, 1u);
 }
 
 // Calls 0x08867150 with the first word of `holder` as its object.

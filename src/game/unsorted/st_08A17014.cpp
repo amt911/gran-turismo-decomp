@@ -75,18 +75,18 @@ GT_FUNCTION(0x08A17428u, dispose_request, Void, (Game &game, u32, Ptr<Object_08A
     if (request == 0u) return;
     {
         GT_FRAME(0x10u);
-        gt_libc_page_heap_heap_lock(game, &g_08CF6250);
+        gt_libc_page_heap_heap_lock(game, &g_pending_request_mutex);
         const bool busy = request->fE9 != 0u;
         const u32 buffer = request->fC8;
         if (!busy && request->fA8 == 0u) {
-            const u32 listener = g_08CF6248;
+            const u32 listener = g_pending_listener;
             const u32 size = request->fB8;
             call_virtual(game, listener, 0x1Cu, {listener, buffer, size, 1u, listener});
         } else if (buffer != 0u) {
             gt_libc_free(game, buffer);
         }
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CF6250);
+    gt_libc_page_heap_heap_unlock(game, &g_pending_request_mutex);
 }
 
 // Constructs the base of the object (a0), then clears its five words at +4..+0x14; returns what the base call returned.

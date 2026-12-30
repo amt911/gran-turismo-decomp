@@ -195,7 +195,7 @@ GT_FUNCTION(0x08B60DB8u, initialize_number_punctuation, Word, (Game &game, Ptr<O
         target->f26[i] = *from;
     }
     for (u32 i = 0u; i != 0x1Au; ++i) {
-        const Ptr<u8> from = g_08CE0E14 + i;
+        const Ptr<u8> from = g_number_punctuation + i;
         const Ptr<Object_08C595BC> target = self->f8;
         target->f4A[i] = *from;
     }

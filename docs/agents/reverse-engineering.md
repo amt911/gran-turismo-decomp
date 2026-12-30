@@ -148,6 +148,12 @@ it. In a second pass the same model chose among several names without knowing wh
 so a doubt is worth reading. The fields of `CarState` were read by hand. `tools.field_names --from FILE --write` takes such a list (struct, field, name, why) and leaves out the names that
 say nothing, two fields with one name, and structs that no function receives.
 
+### The variables of the program (`config/global_names.tsv`)
+
+`tools.global_names --write` puts the names in `config/globals.tsv`, its headers and the sources; `--from FILE` adds more (address, name, why). A name keeps the word in front (`g_`, `data_`, `table_`,
+`methods_`), so it never hides behind a variable of the function. 199 tables of methods have the class of `config/classes.tsv`: `methods_of_mWidget`. About 1,300 variables that two functions or more use were
+named by DeepSeek V4.1 Flash. In a second pass it chose the same name in 1,058 of 1,079, and when no name was right it said so 247 times of 273. The others keep their address.
+
 ### Giving a function a name (`config/names.tsv`)
 
 One line for each: address, name, class (`-` for none), kind and evidence. Three kinds, always counted apart: `game` (a text or a table of the program says it), `library`

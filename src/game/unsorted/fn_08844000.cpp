@@ -37,13 +37,13 @@ GT_FUNCTION(0x08844238u, mRaceBuildParameter_construct, Void, (Game &game, Ptr<m
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->method_table = methods_08CBD898;
+    self->method_table = methods_of_mRaceBuildParameter;
     const Ptr<Object_088D43A8> member = static_cast<u32>(operator_new(game, 0x88u));
     reset_records_and_fields(game, member);
     self->member.f0 = member;
     const Ptr<Object_08844238_handle> handle = address_of(self->member);
-    const Ptr<s8> guard = &g_08D75190;
-    const Ptr<u32> object = &g_08D75198;
+    const Ptr<s8> guard = &g_race_build_parameter_is_ready;
+    const Ptr<u32> object = &g_race_build_parameter_methods;
     const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u) {
         const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, guard));
@@ -80,18 +80,18 @@ GT_FUNCTION(0x08844378u, mRaceBuildParameter_new_object_2, Word, (Game &game, Pt
 }
 
 GT_FUNCTION(0x088445F0u, mGadgetCondition_the_class, Word, (Game &game)) {
-    return g_08CE2C70;
+    return g_mgadgetcondition_class;
 }
 
 GT_FUNCTION(0x088445FCu, mGadgetCondition_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CE2C70 = result;
+    g_mgadgetcondition_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08844620u, mGadgetCondition_forget_class, Word, (Game &game)) {
-    g_08CE2C70 = 0u;
+    g_mgadgetcondition_class = 0u;
     return ((data_08CEAC70) & 0xFFFF0000u);
 }
 
@@ -177,14 +177,14 @@ GT_FUNCTION(0x0884473Cu, mGadgetCondition_take_or_empty, Word, (Game &game, Ptr<
 }
 
 GT_FUNCTION(0x088447E8u, mGadgetCondition_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mGadgetCondition_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x088448E4u, mGadgetCondition_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, self, &g_08CF6ED8);
+        Holder_copy(game, self, &g_empty_holder);
     }
     return mGadgetCondition_take_or_empty(game, self, argument_value);
 }
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08844EF0u, mGadgetCondition_register_members, Word, (Game &game, P
     call_pointer(game, target, {self, frame.at(4)});
     const u32 text = word(game, frame.at(4));
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const s32 count = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (!(count > 0)) String_free_block(game, header);
     }
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08844EF0u, mGadgetCondition_register_members, Word, (Game &game, P
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, created);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08845494u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08845494u);
     register_native_method(game, self, text_08C9C9A0, 0x0884463Cu);
     register_native_method(game, self, text_08C9C9AC, 0x08844644u);
     register_native_method(game, self, text_08C9C9B8, 0x08844924u);
@@ -244,7 +244,7 @@ GT_FUNCTION(0x0884509Cu, MGadgetCondition_getGadgetNameFromDBID, Void, (Game &ga
     gt_core_holder_destroy(game, &copy);
     const u32 data = source;
     const u32 rep = data - 0xCu;
-    if (rep == &g_08D74FD0) {
+    if (rep == &g_empty_string_sentinel) {
         return;
     }
     const s32 refs = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
@@ -259,13 +259,13 @@ GT_FUNCTION(0x08845394u, mGadgetCondition_construct, Void, (Game &game, Ptr<mGad
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->method_table = methods_08CBD788;
+    self->method_table = methods_of_mGadgetCondition;
     const u32 member = static_cast<u32>(operator_new(game, 0x8u));
     Class_08CC1DA8_construct_2(game, member);
     self->f14.f0 = member;
     const Ptr<Object_08845394_handle> handle = address_of(self->f14);
-    const Ptr<s8> guard = &g_08D751A0;
-    const Ptr<u32> object = &g_08D751A8;
+    const Ptr<s8> guard = &g_gadget_condition_is_ready;
+    const Ptr<u32> object = &g_gadget_condition_methods;
     const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u) {
         const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, guard));
@@ -302,18 +302,18 @@ GT_FUNCTION(0x088454D4u, mGadgetCondition_new_object_2, Word, (Game &game, Ptr<u
 }
 
 GT_FUNCTION(0x08845754u, mGameCondition_the_class, Word, (Game &game)) {
-    return g_08CE2C8C;
+    return g_mgamecondition_class;
 }
 
 GT_FUNCTION(0x08845760u, mGameCondition_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CE2C8C = result;
+    g_mgamecondition_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08845784u, mGameCondition_forget_class, Word, (Game &game)) {
-    g_08CE2C8C = 0u;
+    g_mgamecondition_class = 0u;
     return ((data_08CEAC8C) & 0xFFFF0000u);
 }
 
@@ -381,14 +381,14 @@ GT_FUNCTION(0x08845824u, mGameCondition_take_or_empty, Word, (Game &game, Ptr<u3
 }
 
 GT_FUNCTION(0x088458D0u, mGameCondition_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mGameCondition_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x088459CCu, mGameCondition_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, self, &g_08CF6ED8);
+        Holder_copy(game, self, &g_empty_holder);
     }
     return mGameCondition_take_or_empty(game, self, argument_value);
 }
@@ -401,13 +401,13 @@ GT_FUNCTION(0x08846134u, mGameCondition_construct, Void, (Game &game, Ptr<mGameC
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->method_table = methods_08CBD678;
+    self->method_table = methods_of_mGameCondition;
     const Ptr<Object_08894574> member = static_cast<u32>(operator_new(game, 0x8u));
     Class_08CC1DD8_construct(game, pointer_cast<Object_08890448_1>(member));
     self->member.f0 = member;
     const Ptr<Object_08846134_handle> handle = address_of(self->member);
-    const Ptr<s8> guard = &g_08D751B0;
-    const Ptr<u32> object = &g_08D751B8;
+    const Ptr<s8> guard = &g_game_condition_is_ready;
+    const Ptr<u32> object = &g_game_condition_methods;
     const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u) {
         const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, guard));
@@ -528,18 +528,18 @@ GT_FUNCTION(0x088467D4u, mGameCondition_eval_condition, Word, (Game &game, u32 o
 }
 
 GT_FUNCTION(0x08846E0Cu, mRaceParameter_the_class, Word, (Game &game)) {
-    return g_08CE2CA8;
+    return g_mraceparameter_class;
 }
 
 GT_FUNCTION(0x08846E18u, mRaceParameter_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CE2CA8 = result;
+    g_mraceparameter_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08846E3Cu, mRaceParameter_forget_class, Word, (Game &game)) {
-    g_08CE2CA8 = 0u;
+    g_mraceparameter_class = 0u;
     return ((data_08CEACA8) & 0xFFFF0000u);
 }
 
@@ -555,7 +555,7 @@ GT_FUNCTION(0x08846E58u, func_08846E58, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08846E60u, func_08846E60, Word, (Game &game)) {
-    return g_08CDF7C4;
+    return g_named_entry_kind_0b;
 }
 
 GT_FUNCTION(0x08846E6Cu, mRaceParameter_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -614,14 +614,14 @@ GT_FUNCTION(0x08846F5Cu, mRaceParameter_take_or_empty, Word, (Game &game, Ptr<u3
 }
 
 GT_FUNCTION(0x08847008u, mRaceParameter_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mRaceParameter_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x08847048u, mRaceParameter_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, self, &g_08CF6ED8);
+        Holder_copy(game, self, &g_empty_holder);
     }
     return mRaceParameter_take_or_empty(game, self, argument_value);
 }
@@ -664,7 +664,7 @@ GT_FUNCTION(0x088479B0u, MRaceParameter_clearGridList, Word, (Game &game, u32, u
 
 // Pair owners (delete_pair_owner): mRaceParameter_destroy_and_free (vtable 0x08CBD568).
 GT_FUNCTION(0x08847AC8u, mRaceParameter_destroy_and_free, Void, (Game &game, Ptr<mRaceParameter> self)) {
-    self->method_table = methods_08CBD568;
+    self->method_table = methods_of_mRaceParameter;
     {
         GT_FRAME(0x10u);
         if (const Ptr<Object_08B8DDF4> owner = self->handle.f4; owner != 0u) {
@@ -687,7 +687,7 @@ GT_FUNCTION(0x08847C90u, mRaceParameter_register_members, Word, (Game &game, Ptr
     call_pointer(game, set_name, {object, name});
     const u32 text = word(game, name);
     const u32 representation = text - 0xCu;
-    if (representation != &g_08D74FD0) {
+    if (representation != &g_empty_string_sentinel) {
         const s32 remaining = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, representation);
     }
@@ -696,8 +696,8 @@ GT_FUNCTION(0x08847C90u, mRaceParameter_register_members, Word, (Game &game, Ptr
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08848E78u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08846E58u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08848E78u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08846E58u);
     register_native_method(game, object, text_08C9CC00, 0x08847088u);
     register_attribute(game, object, text_08C9CC0C, 0x08848EB8u, 0x08848EB8u);
     register_attribute(game, object, text_08C9CC18, 0x08848FC8u, 0x08848FC8u);

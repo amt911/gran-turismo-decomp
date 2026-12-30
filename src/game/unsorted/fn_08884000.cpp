@@ -429,7 +429,7 @@ GT_FUNCTION(0x0888619Cu, refresh_from_entity_records, Void, (Game &game, Ptr<Obj
                 bool run = static_cast<s32>(count) > 0;
                 if (!run) run = static_cast<s32>(call_virtual(game, chooser, 0x44u, {chooser}).v0) > 0;
                 if (run) {
-                    Ptr<u32> cursor = table_08CDD048;
+                    Ptr<u32> cursor = table_entity_records;
                     u32 target = halves;
                     for (;;) {
                         const Ptr<s8> text = *cursor;
@@ -786,7 +786,7 @@ GT_FUNCTION(0x088871DCu, submit_accepted_items, Void, (Game &game, Ptr<Object_08
                 const u32 object = word(game, frame.at(0x10u));
                 const u32 other = word(game, frame.at(0x28u));
                 call_virtual(game, object, 0x10u, {object, argument, selected, other, key, word(game, frame.at(0x20u)), word(game, frame.at(0x24u))});
-                const u32 manager = g_08CFFAAC;
+                const u32 manager = g_global_manager;
                 local_0[0] = word(game, frame.at(0x10u));
                 local_0[1] = word(game, frame.at(0x14u));
                 retain_block(game, local_0[1]);

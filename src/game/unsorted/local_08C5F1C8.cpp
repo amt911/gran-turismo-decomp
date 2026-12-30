@@ -60,7 +60,7 @@ GT_FUNCTION(0x08C5F1C8u, TimePut_do_put, DoubleWord, (Game &game, u32, Ptr<Objec
     put(game, format + 0x11Cu, static_cast<u32>(static_cast<s8>(modifier)));
     put(game, format + 0x110u, failed_before);
     const Ptr<Object_08C5F1C8_facet> facet = get_entry_for_locale_id(game, address_of(holder->f6C));
-    const u32 index = LocaleId_index_of(game, &g_08D77478);
+    const u32 index = LocaleId_index_of(game, &g_time_format_facet);
     const Ptr<Object_08C5F1C8_container> container = pointer_cast<Object_08C5F1C8_container>(holder->f6C.descriptor);
     const u32 count = container->f8;
     const Ptr<u32> items = container->f4;

@@ -34,10 +34,10 @@ GT_FUNCTION(0x08A939B0u, hByteStream_byte_count, Word, (Game &game, Ptr<hByteStr
 // flag word at 0x08CDFB3C is odd. Returns the table slot address in v0.
 GT_FUNCTION(0x08ADEA5Cu, set_table_word, Void, (Game &game, u32 index, u32 value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADEA5C_slot> slot = &g_08D40674 + index * 4u;
+    const Ptr<Object_08ADEA5C_slot> slot = &g_settings_pool + index * 4u;
     if (index >= 0x20u) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_08CDFB40->f0, text_08C90FE4, 0x2C9u, text_08C9101C, index);
+        if ((g_log_flags->f0 & 1u) != 0u) {
+            log_formatted_message(game, g_logger->f0, text_08C90FE4, 0x2C9u, text_08C9101C, index);
             return;
         }
         return;

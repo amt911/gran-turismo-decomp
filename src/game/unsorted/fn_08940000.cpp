@@ -252,7 +252,7 @@ GT_FUNCTION(0x08941750u, scale_two_float_pairs, Void, (Game &game, Ptr<float> a,
 // value written) as the original does.
 GT_FUNCTION(0x089418ACu, load_byte_table_as_floats, Void, (Game &game)) {
     const u32 enabled = g_08CDE656 != 0u ? 1u : 0u;
-    g_08CF2A48 = enabled;
+    g_mapping_enabled = enabled;
     if (enabled == 0u) {
         return;
     }
@@ -260,10 +260,10 @@ GT_FUNCTION(0x089418ACu, load_byte_table_as_floats, Void, (Game &game)) {
     const float divisor = std::bit_cast<float>(0x42C80000u);
     const u32 end = data_08CDE65B;
     Ptr<u8> source = table_08CDE659;
-    Ptr<float> out_scaled = table_08CF2A40;
-    Ptr<float> out_scaled_second = table_08CF2A30;
-    Ptr<float> out_divided = table_08CF2A38;
-    Ptr<float> out_divided_second = table_08CF2A28;
+    Ptr<float> out_scaled = table_curve_entry_scaled;
+    Ptr<float> out_scaled_second = table_curve_edge_scaled_second;
+    Ptr<float> out_divided = table_curve_weight_divided;
+    Ptr<float> out_divided_second = table_curve_weight_divided_second;
     do {
         const float byte0 = hot::psp_mul(static_cast<float>(static_cast<s32>(*source)), scale);
         const float byte4 = hot::psp_mul(static_cast<float>(static_cast<s32>(source[4u])), scale);

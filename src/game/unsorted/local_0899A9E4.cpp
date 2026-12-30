@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A0D048u, get_rectangle, Void, (Game &game, u32 object, u32 out0,
 GT_FUNCTION(0x08A62B98u, hThread_construct_2, Word, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CCB980;
+    self->method_table = methods_of_hThread;
     const Ptr<Object_08C22DDC> member = address_of(self->f24);
     self->f14 = 0u;
     self->f18 = 0u;
@@ -91,8 +91,8 @@ GT_FUNCTION(0x08A62B98u, hThread_construct_2, Word, (Game &game, Ptr<hThread> se
     self->f48 = 0u;
     Holder_make_empty(game, self + 0x4Cu);
     self->f50 = 0u;
-    gt_core_holder_copy_2(game, self + 0x54u, &g_08CF6ED8);
-    put8(game, self + 0x58u, g_08CFF20C);
+    gt_core_holder_copy_2(game, self + 0x54u, &g_empty_holder);
+    put8(game, self + 0x58u, g_stack_depth_flag);
     frame.close();
     return reserve_thread_scope_vector(game, member, 0xAu);
 }

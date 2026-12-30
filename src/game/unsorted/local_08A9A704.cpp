@@ -16,7 +16,7 @@ using namespace structured;
 namespace {
 
 void release(Game &game, u32 string, u32 scratch) {
-    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kEmptyRep = &g_empty_string_sentinel;
     const u32 data = word(game, string);
     const u32 rep = data - 0xCu;
     if (rep == kEmptyRep) return;

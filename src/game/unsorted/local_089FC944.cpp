@@ -88,14 +88,14 @@ GT_FUNCTION(0x08A1F5D4u, MAX_LAPTIME1000_LoadLatinFont, Void, (Game &game, u32 o
     };
     if (which == 1u) {
         if (!fetch(source->f0, address_of(local_C))) return;
-        const u32 built = replace_own_font_entry(game, g_08CF68E8, local_C, 0u);
+        const u32 built = replace_own_font_entry(game, g_game_global, local_C, 0u);
         adhoc_new_bool_object(game, address_of(local_8), built);
         const u32 held = local_8;
         if (out != address_of(local_8)) gt_core_holder_reset(game, out, held);
         gt_core_holder_destroy(game, &local_8);
         const u32 pointer = local_C;
         const u32 block = pointer - 0xCu;
-        if (block == &g_08D74FD0) return;
+        if (block == &g_empty_string_sentinel) return;
         const u32 freed = exchange_and_add(game, pointer - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(freed) > 0) return;
         String_free_block(game, block);
@@ -104,20 +104,20 @@ GT_FUNCTION(0x08A1F5D4u, MAX_LAPTIME1000_LoadLatinFont, Void, (Game &game, u32 o
     if (which != 2u) return;
     if (!fetch(source->f0, address_of(local_C))) return;
     if (!fetch(source->f4, frame.at(0x10u))) return;
-    const u32 built = replace_own_font_entry(game, g_08CF68E8, local_C, word(game, frame.at(0x10u)));
+    const u32 built = replace_own_font_entry(game, g_game_global, local_C, word(game, frame.at(0x10u)));
     adhoc_new_bool_object(game, address_of(local_4), built);
     const u32 held = local_4;
     if (out != address_of(local_4)) gt_core_holder_reset(game, out, held);
     gt_core_holder_destroy(game, &local_4);
     u32 pointer = word(game, frame.at(0x10u));
-    u32 last = &g_08D74FD0;
-    if (pointer - 0xCu != &g_08D74FD0) {
+    u32 last = &g_empty_string_sentinel;
+    if (pointer - 0xCu != &g_empty_string_sentinel) {
         last = exchange_and_add(game, pointer - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(last) <= 0) String_free_block(game, pointer - 0xCu);
     }
     pointer = local_C;
     const u32 block = pointer - 0xCu;
-    if (block == &g_08D74FD0) return;
+    if (block == &g_empty_string_sentinel) return;
     const u32 freed = exchange_and_add(game, pointer - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(freed) > 0) return;
     String_free_block(game, block);

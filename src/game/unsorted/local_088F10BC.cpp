@@ -106,13 +106,13 @@ GT_FUNCTION(0x08ADFF20u, set_flag_by_formatted_name, Void, (Game &game, u32 form
 
 // Sets the global at 0x08D471C0.
 GT_FUNCTION(0x08AF7CB8u, func_08AF7CB8, Word, (Game &game, u32 value)) {
-    store_global(game, &g_08D471C0, value);
+    store_global(game, &g_sprite_owner, value);
     return 0x08D40000u;
 }
 
 // Sets the global at 0x08D471BC.
 GT_FUNCTION(0x08AF7DE8u, func_08AF7DE8, Void, (Game &game, u32 value)) {
-    store_global(game, &g_08D471BC, value);
+    store_global(game, &g_sprite_index_base, value);
 }
 
 // Sets the global at 0x08D472A4.

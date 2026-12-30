@@ -47,9 +47,9 @@ using namespace st_08B87440;
 GT_FUNCTION(0x08B87440u, stArray_destroy, Word, (Game &game, Ptr<stArray> object)) {
     {
         GT_FRAME(0x10u);
-        object->method_table = pointer_cast<Object_08B86DFC_table>(methods_08CB8400);
+        object->method_table = pointer_cast<Object_08B86DFC_table>(methods_of_stArray);
         gt_core_holder_destroy(game, address_of(object->holder));
-        object->method_table = pointer_cast<Object_08B86DFC_table>(methods_08CB7440);
+        object->method_table = pointer_cast<Object_08B86DFC_table>(methods_of_stType);
     }
     return hModule_destroy_2(game, pointer_cast<hModule>(object));
 }

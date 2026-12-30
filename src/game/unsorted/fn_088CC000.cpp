@@ -227,7 +227,7 @@ GT_FUNCTION(0x088CC7B0u, draw_four_colored_trails, Word, (Game &game, Ptr<Object
 // 0x08CC3508) is uploaded (func_08AF1DC8).
 GT_FUNCTION(0x088CC828u, Class_08CC34D8_update_light_enables_and_upload, Void, (Game &game, Ptr<Object_088CB414> self, Ptr<Object_088CC828_1> source, u32 a, u32 b)) {
     constexpr Ptr<u8> kGuard = table_08CE9B90;
-    constexpr u32 kTable = &g_08CE9BB8;
+    constexpr u32 kTable = &g_light_enables_method_table;
     self->f10 = source->f1C;
     {
         GT_FRAME(0x20u);
@@ -251,13 +251,13 @@ GT_FUNCTION(0x088CC828u, Class_08CC34D8_update_light_enables_and_upload, Void, (
 }
 
 GT_FUNCTION(0x088CC95Cu, func_088CC95C, Word, (Game &game)) {
-    g_08CE9BA0->method_table = methods_08CBF518;
+    g_driving_line_display_object->method_table = methods_08CBF518;
     return methods_08CBF518;
 }
 
 GT_FUNCTION(0x088CC970u, func_088CC970, Word, (Game &game)) {
-    g_08CE9BB8 = methods_08CC1730;
-    return func_08AF20E8(game, &g_08CE9BB8);
+    g_light_enables_method_table = methods_08CC1730;
+    return func_08AF20E8(game, &g_light_enables_method_table);
 }
 
 // Fills entry index (40 bytes each) of object with a placement for mode and descriptor
@@ -1324,7 +1324,7 @@ GT_FUNCTION(0x088CEE6Cu, reset_all_fields, Void, (Game &game, Ptr<Object_088CEA3
         (void)clear_six_words_2(game, self);
         self->short_divisor = float_of(0x3F800000u);
         for (const u32 offset : {320u, 324u, 328u, 332u, 336u, 340u, 344u}) put(game, self + offset, 0u);
-        (void)decode_parameter_record(game, self, &g_08CDD21C);
+        (void)decode_parameter_record(game, self, &g_parameter_record);
     }
     self->measure_threshold = 0u;
     self->expected_result = 0u;

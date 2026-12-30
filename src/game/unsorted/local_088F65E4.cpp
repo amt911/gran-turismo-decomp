@@ -47,7 +47,7 @@ GT_FUNCTION(0x08BEF6F4u, Class_08CCE158_destroy, Word, (Game &game, Ptr<Object_0
     if (begin_cc != 0u) free_memory(game, begin_cc);
     const u32 owner = object->style;
     const u32 header = owner - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const u32 released = exchange_and_add(game, owner - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(released) <= 0) String_free_block(game, header);
     }

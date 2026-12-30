@@ -74,7 +74,7 @@ void own_put_unaligned(Runtime &rt, u32 address, u32 value) {
 }
 
 u32 pool_release(Game &game, u32 bp) {
-    constexpr u32 state = &g_08D75F5C;
+    constexpr u32 state = &g_pool_state;
     u32 at = word(game, state + 0x14u);
     for (;;) {
         const bool below = at < bp;
@@ -112,19 +112,19 @@ u32 pool_release(Game &game, u32 bp) {
 }
 
 void pool_setup(Game &game) {
-    constexpr u32 state = &g_08D75F5C;
-    constexpr u32 guard = &g_08D75F50;
+    constexpr u32 state = &g_pool_state;
+    constexpr u32 guard = &g_pool_state_is_ready;
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, guard)))) != 0u) return;
     if (static_cast<u32>(cxa_guard_acquire(game, guard)) == 0u) return;
     put(game, state + 0x18u, 0x1001u);
     put(game, state, 0u);
     put(game, state + 4u, 0u);
     put(game, state + 8u, 0u);
-    put(game, state + 0x14u, &g_08D75F68);
+    put(game, state + 0x14u, &g_pool_list_sentinel);
     put(game, state + 0x1Cu, 0u);
     put(game, state + 0x20u, 0u);
     put(game, state + 0x24u, 0u);
-    put(game, state + 0xCu, &g_08D75F68);
+    put(game, state + 0xCu, &g_pool_list_sentinel);
     put(game, state + 0x10u, 0u);
     cxa_guard_release(game, guard);
     libc_atexit(game, 0x088B8234u);
@@ -370,7 +370,7 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
     GT_LOCAL(Object_08B85EB8, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_28, 0x28u);
     GT_LOCAL(u32, local_40, 0x40u);
-    constexpr u32 kEmpty = &g_08D74FD0;
+    constexpr u32 kEmpty = &g_empty_string_sentinel;
     constexpr u32 kRelease = 0x08B8542Cu;
     // A value object from the C string `text` through the frame string at `string` and the value at `value`, assigned to out.
     const auto text_value = [&](u32 text, u32 string, u32 value, u32 tag, u32 release_tag) {
@@ -382,7 +382,7 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
     if (count == 2u) {
         mRootWindow_holder_from(game, address_of(local_40), address_of(args->f0));
         if (args->f4 == 0u) {
-            text_value(table_08C8C74C, 0x34u, 0x38u, 0xDu, 7u);
+            text_value(table_render_context_text, 0x34u, 0x38u, 0xDu, 7u);
         } else {
             convert_to_string(game, frame.at(0x3Cu), address_of(args->f4));
             const Ptr<Object_08968668> first = checked(game, local_40, text_08CA5170);
@@ -419,7 +419,7 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
     call_virtual(game, first, 0xCu, {frame.at(0x3Cu), first});
     const Ptr<Object_089AE690_second> second = args->f8;
     if (second == 0u) {
-        text_value(table_08C8C74C, 0x20u, 0x24u, 0xBu, 5u);
+        text_value(table_render_context_text, 0x20u, 0x24u, 0xBu, 5u);
     } else {
         call_virtual_v1(game, second, 0xCu, {address_of(local_40), second});
         String_from_text(game, &local_1C, word(game, frame.at(0x3Cu)), frame.at(0xAu));
@@ -448,8 +448,8 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
 GT_FUNCTION(0x08BB3B64u, insert_word_into_pool_vector, Void, (Game &game, Ptr<Object_08BB3B64> vector, Ptr<Object_08BB1CDC_1> position, Ptr<Object_08BB3B64_2> value)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08BB13D4_2, local_4, 4u);
-    constexpr Ptr<Object_08BB13D4> state = &g_08D75F5C;
-    constexpr Ptr<u8> guard = pointer_cast<u8>(&g_08D75F50);
+    constexpr Ptr<Object_08BB13D4> state = &g_pool_state;
+    constexpr Ptr<u8> guard = pointer_cast<u8>(&g_pool_state_is_ready);
     Ptr<Object_08BB1CDC_1> end = vector->end;
     if (end != vector->capacity) {
         if (end != 0u) {
@@ -474,11 +474,11 @@ GT_FUNCTION(0x08BB3B64u, insert_word_into_pool_vector, Void, (Game &game, Ptr<Ob
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(*guard))) == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, g_08CB605C)) != 0u) {
             state->f18 = 0x1001u;
-            state->name = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
+            state->name = pointer_cast<Object_08BB1544_name>(&g_pool_list_sentinel);
             state->f10 = 0u;
             state->end = 0u;
             state->capacity = 0u;
-            state->f14 = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
+            state->f14 = pointer_cast<Object_08BB1544_name>(&g_pool_list_sentinel);
             state->f1C = 0u;
             state->f20 = 0u;
             state->f24 = 0u;

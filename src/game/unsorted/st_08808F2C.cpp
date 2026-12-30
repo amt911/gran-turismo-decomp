@@ -31,7 +31,7 @@ namespace {
 // Drops one reference to the reference-counted string whose characters start at `text`; the shared empty one is left alone.
 static void release_string_501(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator_slot) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, allocator_slot});
     }
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08808F2Cu, load_map_and_array_from_xml, Void, (Game &game, u32 des
     local_4C[1] = destination;
     local_4C[2] = flag;
     if (count < 4) {
-        Holder_copy_2(game, destination, &g_08CF6ED8);
+        Holder_copy_2(game, destination, &g_empty_holder);
         return;
     }
     const u32 first = array->f0;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08808F2Cu, load_map_and_array_from_xml, Void, (Game &game, u32 des
     call_virtual(game, first, 0xCu, {address_of(local_24), first});
     get_xml_file_text(game, address_of(local_28), &local_24);
     const u32 text = local_24.text;
-    if (text - 0xCu != &g_08D74FD0) {
+    if (text - 0xCu != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, text - 0xCu);
         }
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08808F2Cu, load_map_and_array_from_xml, Void, (Game &game, u32 des
         const u32 name_owner = local_2C;
         if (name_owner == 0u) gt_core_null_object_check(game);
         call_virtual(game, name_owner, 0xCu, {address_of(local_48), name_owner});
-        Holder_copy_2(game, local_4C[1], &g_08CF6ED8);
+        Holder_copy_2(game, local_4C[1], &g_empty_holder);
         release_string_501(game.rt, game.ctx, local_48, frame.at(2u));
         gt_core_holder_destroy(game, &local_30.core);
         gt_core_holder_destroy(game, &local_2C);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08808F2Cu, load_map_and_array_from_xml, Void, (Game &game, u32 des
         const u32 name_owner = local_38;
         if (name_owner == 0u) gt_core_null_object_check(game);
         call_virtual(game, name_owner, 0xCu, {address_of(local_48), name_owner});
-        Holder_copy_2(game, local_4C[1], &g_08CF6ED8);
+        Holder_copy_2(game, local_4C[1], &g_empty_holder);
         release_string_501(game.rt, game.ctx, local_48, frame.at(1u));
         gt_core_holder_destroy(game, &local_38);
         gt_core_holder_destroy(game, &local_34.core);
@@ -235,7 +235,7 @@ GT_FUNCTION(0x0880A7C4u, mRenderControlFace_new_object, Word, (Game &game, u32 s
 GT_FUNCTION(0x0880AD24u, mSpectatorDisplayFace_holder_from_2, Void, (Game &game, u32 out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy_7(game, out, &g_08CF6ED8);
+        Holder_copy_7(game, out, &g_empty_holder);
     }
     mSpectatorDisplayFace_take_or_empty(game, out, source);
 }
@@ -245,7 +245,7 @@ GT_FUNCTION(0x0880AD24u, mSpectatorDisplayFace_holder_from_2, Void, (Game &game,
 GT_FUNCTION(0x0880AEC4u, mSpectatorDisplayFace_destroy, Word, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CBA3A0;
+        self->method_table = methods_of_mSpectatorDisplayFace;
         self->second_method_table = methods_08CBA5D8;
         const Ptr<u32> helper = self->inner_object.f4;
         if (helper != 0u) {
@@ -263,7 +263,7 @@ GT_FUNCTION(0x0880AEC4u, mSpectatorDisplayFace_destroy, Word, (Game &game, Ptr<m
 GT_FUNCTION(0x0880AF30u, mSpectatorDisplayFace_destroy_and_free, Void, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CBA3A0;
+        self->method_table = methods_of_mSpectatorDisplayFace;
         self->second_method_table = methods_08CBA5D8;
         const Ptr<u32> helper = self->inner_object.f4;
         if (helper != 0u) {

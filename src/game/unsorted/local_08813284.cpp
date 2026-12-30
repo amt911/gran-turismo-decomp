@@ -303,7 +303,7 @@ void load_title(Game &game, u32 stack, u32 self, u32 data) {
     set_map_transform_matrix(game, self, word(game, stack + 0xCu));
     const u32 chars = word(game, stack + 0xCu);
     const u32 body = chars - 12u;
-    if (body != &g_08D74FD0) {
+    if (body != &g_empty_string_sentinel) {
         const s32 before = static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu));
         if (before <= 0) String_free_block(game, body);
     }

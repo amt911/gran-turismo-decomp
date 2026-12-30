@@ -51,7 +51,7 @@ u32 build_list_08A46598(Game &game, u32 holder, u32 message, u32 table, u32 tabl
 
 // build_entry_list(holder = a0): the list build with 0x08CAE3C4 and the 7 entries at 0x08CDEFA0.
 GT_FUNCTION(0x08A46598u, build_entry_list, Word, (Game &game, Ptr<Object_08A46598> holder)) {
-    return build_list_08A46598(game, holder, text_08CAE3C4, data_08CDEFA0, data_08CDEFD8);
+    return build_list_08A46598(game, holder, text_08CAE3C4, data_constant_table_end, data_entry_list_end);
 }
 
 } // namespace gt::game

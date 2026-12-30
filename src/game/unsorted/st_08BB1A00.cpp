@@ -189,7 +189,7 @@ GT_FUNCTION(0x08BBAF0Cu, copy_slot_range, Void, (Game &game, Ptr<Object_08BBA69C
 GT_FUNCTION(0x08BBD2DCu, create_filled_string, Word, (Game &game, u32 length, u32 signed_byte)) {
     const u32 fill = static_cast<u32>(static_cast<s32>(static_cast<s8>(signed_byte)));
     GT_FRAME(0x20u);
-    Ptr<u8> characters = pointer_cast<u8>(table_08D752A4);
+    Ptr<u8> characters = pointer_cast<u8>(table_shared_text);
     if (length != 0u) {
         const Ptr<Object_08BBD2DC_node> node = func_08B93B20(game, length, 0u);
         characters = address_of(node->fC);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08BBD2DCu, create_filled_string, Word, (Game &game, u32 length, u3
         } else {
             gt_libc_memset(game, characters, fill, length);
         }
-        const u32 terminator = g_08CBF760;
+        const u32 terminator = g_counted_string_terminator;
         node->f0 = length;
         node->f8 = 0u;
         characters[length] = terminator;

@@ -37,7 +37,7 @@ void keyed_constructor_a(Game &game, u32 self, u32 text, u32 flag_value, u32 fir
     put(game, self + 8u, 0u);
     call_pointer(game, base, {self, 0u, 0u});
     put(game, self, second_vtable);
-    if (gt_libc_strcmp(game, text, table_08CB57E4) == 0u) return;
+    if (gt_libc_strcmp(game, text, table_byname_text) == 0u) return;
     if (gt_libc_strcmp(game, text, text_08CB57E8) == 0u) return;
     func_08B61B90(game, address_of(local_0), text);
     call_pointer(game, base, {self, local_0, 0u});
@@ -54,7 +54,7 @@ u32 keyed_constructor_b(Game &game, u32 self, u32 text, u32 flag_value) {
     const u32 member = get_or_init_global_word(game);
     put(game, self + 8u, member);
     put(game, self, methods_08CDBA98);
-    if ((result = gt_libc_strcmp(game, text, table_08CB57E4)) == 0u) return result;
+    if ((result = gt_libc_strcmp(game, text, table_byname_text)) == 0u) return result;
     if ((result = gt_libc_strcmp(game, text, text_08CB57E8)) == 0u) return result;
     func_08B61BC8(game, self + 8u);
     return func_08B61B90(game, self + 8u, text);

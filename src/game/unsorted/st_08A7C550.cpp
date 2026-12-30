@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A7FCD0u, create_module, Word, (Game &game, u32 self)) {
     GT_LOCAL(u32, element_slot, 0u);
     GT_LOCAL(u32, temporary, 4u);
     const Ptr<hModule> element = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, element, &g_08CF6FDC);
+    hModule_construct(game, element, &g_empty_symbol);
     element_slot = element;
     Holder_copy(game, &temporary, address_of(element_slot));
     if (self != address_of(temporary)) gt_core_holder_reset(game, self, temporary);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A80550u, hMethodObject_construct, Void, (Game &game, Ptr<hMethod
     {
         GT_FRAME(0x10u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->method_table = methods_08CCFA70;
+        self->method_table = methods_of_hMethodObject;
         Holder_copy_3(game, self + 0x14u, first);
     }
     func_08A802CC(game, self + 0x18u, second);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A80608u, hMethodObject_construct_2, Void, (Game &game, Ptr<hMeth
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CCFA70;
+    self->method_table = methods_of_hMethodObject;
     Holder_copy_3(game, self + 0x14u, first);
     put(game, slot, second);
     func_08A802BC(game, self + 0x18u, slot);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08A80608u, hMethodObject_construct_2, Void, (Game &game, Ptr<hMeth
 GT_FUNCTION(0x08A8123Cu, hMap_destroy_2, Word, (Game &game, Ptr<Object_08A80F84> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = pointer_cast<Object_08A80F84_0>(methods_08CB8798);
+        self->method_table = pointer_cast<Object_08A80F84_0>(methods_of_hMap);
         gt_core_holder_destroy(game, self + 0x30u);
         gt_core_holder_destroy(game, self + 0x2Cu);
         destroy_map_tree_nodes(game, address_of(self->root), self->root.header.f4);
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08A845C8u, hLocalVariable_construct, Void, (Game &game, Ptr<hLocal
     {
         GT_FRAME(0x10u);
         hVariable_construct(game, pointer_cast<hVariable>(self), base_argument);
-        self->method_table = methods_08CD2648;
+        self->method_table = methods_of_hLocalVariable;
         Holder_copy_3(game, self + 0x18u, first);
     }
     Holder_copy_3(game, self + 0x1Cu, second);

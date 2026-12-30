@@ -16,7 +16,7 @@ using namespace structured;
 namespace {
 
 void release_string(Game &game, u32 slot, u32 scratch) {
-    constexpr u32 kEmptyHeader = &g_08D74FD0;
+    constexpr u32 kEmptyHeader = &g_empty_string_sentinel;
     const u32 data = word(game, slot);
     const u32 header = data - 0x0Cu;
     if (header == kEmptyHeader) return;

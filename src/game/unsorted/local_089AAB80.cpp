@@ -55,12 +55,12 @@ GT_FUNCTION(0x089AAB80u, set_position_to_widget_center, Void, (Game &game, Ptr<O
     local_4 = y_new;
     local_0 = x_new;
     clamp_point_to_rect(game, pointer_cast<Object_08809BB0_1>(object), &local_0, &local_4);
-    gt_libc_page_heap_heap_lock(game, data_08CF4A2C);
+    gt_libc_page_heap_heap_lock(game, data_position_pair_lock);
     const float fy = local_4;
     const float fx = local_0;
     object->fE8 = fy;
     object->fE4 = fx;
-    gt_libc_page_heap_heap_unlock(game, data_08CF4A2C);
+    gt_libc_page_heap_heap_unlock(game, data_position_pair_lock);
 }
 
 // Moves the 0x20-byte elements from source up to self+4 down to destination (copying each with Vector4_assign and its +0x10 word),

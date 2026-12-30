@@ -295,8 +295,8 @@ GT_FUNCTION(0x08AAD7A0u, reset_cache_entries, Word, (Game &game, Ptr<Object_08AA
         const Ptr<Object_08AAD7A0> entry = table + 16u * i;
         entry->f0 = 0u;
         entry->f4 = 0u;
-        assign_reference_2(game, address_of(entry->f8), pointer_cast<Object_08A6A23C_1>(&g_08CF6FDC));
-        func_08A5D414(game, &local_0, &g_08CF6ED8);
+        assign_reference_2(game, address_of(entry->f8), pointer_cast<Object_08A6A23C_1>(&g_empty_symbol));
+        func_08A5D414(game, &local_0, &g_empty_holder);
         if (entry + 12u != address_of(local_0)) gt_core_holder_reset(game, entry + 12u, local_0);
         left = gt_core_holder_destroy(game, &local_0);
     }
@@ -346,7 +346,7 @@ GT_FUNCTION(0x08AD35C8u, relocate_sound_bank, Word, (Game &game, Ptr<Object_08AD
 
 // Frees a voice: deferred (+0x55) while the sound system is busy, else releases its handles and moves it to the free list.
 GT_FUNCTION(0x08AE34A8u, free_voice, DoubleWord, (Game &game, Ptr<Object_08AE34A8> voice)) {
-    constexpr Ptr<Object_08AE34A8_system> system = &g_08D40930;
+    constexpr Ptr<Object_08AE34A8_system> system = &g_voice_system;
     const u32 busy = word(game, system + 68u);
     if (busy != 0u) {
         voice->busy_flag = 1u;

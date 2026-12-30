@@ -82,7 +82,7 @@ GT_FUNCTION(0x08ADA778u, commit_written_bytes, Void, (Game &game, u32 object, s3
 // 0x40), allocates count * 0x1A8 with 0x08AD84B4 and, when non-null, links both cells and calls 0x08AD8C18; v0 = 1 on link.
 GT_FUNCTION(0x08ADB3E8u, initialize_node_pool, Word, (Game &game, Ptr<s8> object)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08ADB3E8_header> header = pointer_cast<Object_08ADB3E8_header>(&g_08D40628);
+    const Ptr<Object_08ADB3E8_header> header = pointer_cast<Object_08ADB3E8_header>(&g_pending_match_table);
     gt_libc_memset(game, pointer_cast<u8>(header), 0u, 0x4Cu);
     get_string_or_default_3(game, object, text_08C90D6C, address_of(header->f8), 0x40u);
     const u32 block = allocate_aligned_block_2(game, header->f8.count * 0x1A8u, 1u);

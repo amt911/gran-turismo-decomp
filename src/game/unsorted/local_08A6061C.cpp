@@ -57,10 +57,10 @@ GT_FUNCTION(0x08A867C8u, int_value_shift_left, Void, (Game &game, u32 self, u32 
 // and gets a handle from platform::create_semaphore. Returns 1, or 0 after cleanup (logs when 0x08CDFB3C & 1).
 GT_FUNCTION(0x08AEC030u, initialize_sas_system, Word, (Game &game, u32 count, u32 name)) {
     constexpr Ptr<Object_08AEC030_handle_address> handle_address = &g_08D41F6C;
-    constexpr Ptr<Object_08AEC030_records_address> records_address = &g_08D41F80;
+    constexpr Ptr<Object_08AEC030_records_address> records_address = &g_records_address;
     GT_FRAME(0x10u);
     const auto log = [&](u32 line, u32 message) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u) log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, line, message);
+        if ((g_log_flags->f0 & 1u) != 0u) log_formatted_message(game, g_logger->f0, text_08C91F50, line, message);
     };
     const auto cleanup = [&]() -> u32 {
         if (static_cast<s32>(handle_address->f0) >= 0) platform::delete_semaphore(game, handle_address->f0);

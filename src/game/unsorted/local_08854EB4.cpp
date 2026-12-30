@@ -23,7 +23,7 @@ namespace {
 void release_string_018(Game &game, u32 text) {
     const u32 characters = word(game, text);
     const u32 block = characters - 0xCu;
-    if (block == &g_08D74FD0) return;
+    if (block == &g_empty_string_sentinel) return;
     if (signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, block);
 }
 
@@ -48,8 +48,8 @@ GT_FUNCTION(0x08854EB4u, mCarParameter_register_members, Word, (Game &game, Ptr<
     const auto method = [&](u32 label, u32 handler) { register_native_method(game, object, label, handler); };
     const auto accessor = [&](u32 label, u32 handler) { register_attribute(game, object, label, handler, handler); };
 
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08855698u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08858090u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08855698u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08858090u);
     method(text_08C9E1C4, 0x088556D8u);
     method(text_08C9E1D0, 0x088548B0u);
     register_named_method(game, object, text_08C9E1D8, 0x0885576Cu);

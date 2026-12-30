@@ -463,12 +463,12 @@ GT_FUNCTION(0x08892BF8u, func_08892BF8, Void, (Game &game, Ptr<Object_08892BE0> 
 
 // Stores a global byte flag.
 GT_FUNCTION(0x08892C10u, func_08892C10, Void, (Game &game, u32 value)) {
-    g_08CE2FA4 = static_cast<u8>(value);
+    g_flag_byte = static_cast<u8>(value);
 }
 
 // func_08892C1C() -> the byte at 0x08CE2FA4.
 GT_FUNCTION(0x08892C1Cu, func_08892C1C, Word, (Game &game)) {
-    constexpr u32 kFlagByte = &g_08CE2FA4;
+    constexpr u32 kFlagByte = &g_flag_byte;
     return u8_at(game, kFlagByte);
 }
 
@@ -692,7 +692,7 @@ GT_FUNCTION(0x08893AC8u, clear_table_record_fields, Void, (Game &game, Ptr<Objec
 // find_gadget_id_by_name(text) -> the index of the first of the 10 strings listed at 0x08CDD054 that gt_libc_strcmp(text, string)
 // calls equal (0), or -1.
 GT_FUNCTION(0x08893B0Cu, find_gadget_id_by_name, Word, (Game &game, u32, Ptr<u8> text)) {
-    constexpr u32 kStrings = table_08CDD054;
+    constexpr u32 kStrings = table_gadget_names;
     GT_FRAME(0x20u);
     for (u32 index = 0u; index < 10u; ++index) {
         if (gt_libc_strcmp(game, text, word(game, kStrings + index * 4u)) == 0u) {

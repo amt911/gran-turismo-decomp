@@ -43,7 +43,7 @@ GT_FUNCTION(0x089481B8u, reset_feedback_record, Void, (Game &game, Ptr<Car> self
     }
     const Ptr<Object_089481B8_record> record = self->state + 1912u;
     record->f5 = 0u;
-    record->f0 = bits(g_08CF2EC4);
+    record->f0 = bits(g_feedback_level_limit);
     record->f4 = 0u;
 }
 
@@ -302,16 +302,16 @@ GT_FUNCTION(0x08949A18u, set_unset_value_to_limit, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x08949A68u, load_percentages_as_fractions, Void, (Game &game)) {
     const u32 second = g_08CDE091;
     const u32 first = g_08CDE090;
-    g_08CDE08C = static_cast<float>(second) / 100.0f;
-    g_08CDE088 = static_cast<float>(first) / 100.0f;
+    g_second_fraction = static_cast<float>(second) / 100.0f;
+    g_first_fraction = static_cast<float>(first) / 100.0f;
 }
 
 GT_FUNCTION(0x08949AACu, func_08949AAC, Float, (Game &game)) {
-    return g_08CDE08C;
+    return g_second_fraction;
 }
 
 GT_FUNCTION(0x08949AB8u, func_08949AB8, Float, (Game &game)) {
-    return g_08CDE088;
+    return g_first_fraction;
 }
 
 // clear_state_bytes(this): clears the byte at +0x1 and then the low byte of the halfword at +0x0, the
@@ -443,7 +443,7 @@ GT_FUNCTION(0x08949E8Cu, get_truncated_value_with_jitter, Word, (Game &game, Ptr
 // Branches the compared cases do not take (checked against the asm by hand): see the PR.
 GT_FUNCTION(0x0894A15Cu, update_wheel_slip_ratios, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x50u);
-    constexpr u32 kBounds = &g_08CDE508;
+    constexpr u32 kBounds = &g_settings_table;
     const float one_degree = std::bit_cast<float>(0x3C8E38E4u);
     const float minus_one_degree = std::bit_cast<float>(0xBC8E38E4u);
     const float zero = 0.0f;
@@ -1091,7 +1091,7 @@ GT_FUNCTION(0x0894BF60u, evaluate_curve_at_input, Float, (Game &game, Ptr<Object
 // 0x0894BFA0: when the flag byte at 0x08CDE690 is 0, input_value = the float at +0xD0 times f12. Otherwise the table entry (body + 4 * the halfword at
 // body) gives a rational term over the float at +0xD0. v0 = that entry (or the flag's high half on the first path); v1 = the flag.
 GT_FUNCTION(0x0894BFA0u, apply_optional_rational_scaling, Float, (Game &game, Ptr<Object_0894BFA0> body, float input_value)) {
-    const u32 value = g_08CDE690;
+    const u32 value = g_direct_curve_flag;
     if (value == 0u) {
         const float answer = body->rate;
         return hot::psp_mul(answer, input_value);

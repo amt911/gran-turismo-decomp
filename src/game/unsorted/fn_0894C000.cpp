@@ -111,7 +111,7 @@ GT_FUNCTION(0x0894C460u, build_engine_curve, Void, (Game &game, Ptr<Object_0894B
         float rate = hot::psp_mul(static_cast<float>((static_cast<s32>(in->rate))), float_of(0x3DCCCCCDu));
         rate = hot::psp_mul(rate, float_of(0x411CCCCDu));
         const float divisor = float_at(game, out + 8u + 4u * in->offset);
-        const bool direct = g_08CDE690 != 0u;
+        const bool direct = g_direct_curve_flag != 0u;
         out->rate = direct ? hot::psp_mul(rate, float_of(0x3F666666u)) : rate / divisor;
     }
     unpack_curve_settings(game, in, out);
@@ -671,8 +671,8 @@ GT_FUNCTION(0x0894E614u, Class_08CC6818_construct_2, Word, (Game &game, Ptr<Worl
 // entries at 0x08CDE643, writes three floats per 4 bytes at 0x08CF2F14 (r * 0.0017453292, g * 10.0, b) and clears the first
 // word when a zero byte is met; that word goes back to 0x08CF2F0C and v0 keeps the last byte read.
 GT_FUNCTION(0x0894E678u, load_float_triples, Void, (Game &game)) {
-    const Ptr<Object_0894E678_base> base = pointer_cast<Object_0894E678_base>(&g_08CDE508);
-    const Ptr<Object_0894E678_state> state = &g_08CF2F0C;
+    const Ptr<Object_0894E678_base> base = pointer_cast<Object_0894E678_base>(&g_settings_table);
+    const Ptr<Object_0894E678_state> state = &g_wheel_angle_state;
     u32 selected = base->f139;
     state->f0 = selected;
     state->f4 = base->f13A;
@@ -691,12 +691,12 @@ GT_FUNCTION(0x0894E678u, load_float_triples, Void, (Game &game)) {
 }
 
 GT_FUNCTION(0x0894E714u, func_0894E714, Word, (Game &game)) {
-    return g_08CF2F0C->f0;
+    return g_wheel_angle_state->f0;
 }
 
 // Float of a table entry.
 GT_FUNCTION(0x0894E720u, func_0894E720, Float, (Game &game, u32 index)) {
-    return float_at(game, &g_08CF2F0C + (index << 2) + 0x8u);
+    return float_at(game, &g_wheel_angle_state + (index << 2) + 0x8u);
 }
 
 // 0x0894F0AC (a0 = this, f12 = value): the value is scaled, clamped to [-top, top] (top = *(body+0x78)), 0x089567C0 runs on
@@ -724,7 +724,7 @@ GT_FUNCTION(0x0894F0ACu, set_steering_angle, Void, (Game &game, Ptr<Car> self, f
 // build_inverse_divisor_table(): the 10 floats from 0x08CF2F2C = invert_scaled_divisor(50), (45), ..., (5) (the float results).
 GT_FUNCTION(0x0894F158u, build_inverse_divisor_table, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    Ptr<u32> slot = pointer_cast<u32>(table_08CF2F2C);
+    Ptr<u32> slot = pointer_cast<u32>(table_inverse_divisors);
     for (u32 n = 50u; n != 0u; n -= 5u, ++slot) {
         const float result = invert_scaled_divisor(game, n);
         *slot = std::bit_cast<u32>(result);
@@ -735,8 +735,8 @@ GT_FUNCTION(0x0894F158u, build_inverse_divisor_table, Void, (Game &game)) {
 // bytes 0x1B9, 0x1BA, 0x1BC, 0x1BD, 0x1BF, 0x1C0, 0x1C2, 0x1C3 divided by 100.0f. v0 = 0x08CF2F54.
 // Branches the routes do not take: none (a straight line).
 GT_FUNCTION(0x0894F438u, load_scaled_settings, Void, (Game &game)) {
-    constexpr Ptr<Object_0894F438_table> table = pointer_cast<Object_0894F438_table>(&g_08CDE508);
-    constexpr Ptr<Object_0894F438_target> target = &g_08CF2F54;
+    constexpr Ptr<Object_0894F438_table> table = pointer_cast<Object_0894F438_table>(&g_settings_table);
+    constexpr Ptr<Object_0894F438_target> target = &g_yaw_ratio_target;
     const float hundred = float_of(0x42C80000u);
     const u32 whole[4] = {u32(table->f1B8), table->f1BB, table->f1BE, table->f1C1};
     const u32 fraction_offsets[8] = {0x1B9u, 0x1BAu, 0x1BCu, 0x1BDu, 0x1BFu, 0x1C0u, 0x1C2u, 0x1C3u};
@@ -758,7 +758,7 @@ GT_FUNCTION(0x0894F6C8u, update_driving_assists, Void, (Game &game, Ptr<Car> sel
     GT_LOCAL(float[2], sp, 0u);
     const Ptr<CarState> state = self->state;
     const Ptr<CarRecord> record = self->record;
-    constexpr u32 kTable = &g_08CDE508;
+    constexpr u32 kTable = &g_settings_table;
     bits(sp[0]) = 0u;
     bits(sp[1]) = 0u;
     const s32 mode = state->balance_mode;

@@ -165,8 +165,8 @@ GT_FUNCTION(0x08881248u, construct_member_and_static_handle, Void, (Game &game, 
     initialize_member_block(game, member);
     self->listener_handle.f0 = member;
     const Ptr<Object_08881248_handle> handle = address_of(self->listener_handle);
-    const Ptr<s8> guard = table_08D75E18;
-    const Ptr<u32> object = table_08D75E20;
+    const Ptr<s8> guard = table_member_block_is_ready;
+    const Ptr<u32> object = table_member_block_instance;
     const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u) {
         const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, guard));

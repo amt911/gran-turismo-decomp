@@ -47,7 +47,7 @@ GT_FUNCTION(0x089D31C0u, mListBox_register_members, Word, (Game &game, Ptr<Objec
     call_pointer(game, setup, {object, text});
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
     }
 
@@ -56,7 +56,7 @@ GT_FUNCTION(0x089D31C0u, mListBox_register_members, Word, (Game &game, Ptr<Objec
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, linked);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x089D0BA0u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x089D0BA0u);
 
     add_with_pairs(game, func_08C03728, object, text_08CA6A64, frame.at(0x1A0u), method_08C8CF98);
 

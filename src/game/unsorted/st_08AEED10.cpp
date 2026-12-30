@@ -98,7 +98,7 @@ GT_FUNCTION(0x08AEF1D0u, apply_panned_volumes, Void, (Game &game, Ptr<Object_08A
 // (index): runs the entry index (56 bytes) of the table at 0x08D41B6C through 0x08AEF484 in state 1 or 0x08AEF714 in state 2;
 // other states just return (v0 = state, or 2 / 1 from the tests).
 GT_FUNCTION(0x08AEF874u, dispatch_channel_event, Void, (Game &game, u32 index, u32 event, Ptr<Object_08AEDBF8_1> scope, u32 second)) {
-    const Ptr<Object_08AEF1D0> entry = g_08D41B6C + 56u * index;
+    const Ptr<Object_08AEF1D0> entry = g_channel_entry_array + 56u * index;
     const u32 state = entry->selector;
     GT_FRAME(0x10u);
     if (state == 1u) {

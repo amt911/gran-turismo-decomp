@@ -59,7 +59,7 @@ void convert_case(Game &game, u32 out, u32 source, u32 first_letter, u32 delta) 
     StringObject_make(game, out, &string_slot);
     data = string_slot;
     const u32 representation = data - 0xCu;
-    if (representation != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (representation != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, representation);
     }
 }

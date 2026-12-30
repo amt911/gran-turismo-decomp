@@ -881,12 +881,12 @@ GT_FUNCTION(0x088D2AB0u, is_kind_outside_set, Word, (Game &, Ptr<Object_088D2A74
 
 // is_entry_last_word_zero(_, i) -> whether the word +0x14 of the 24-byte entry i of the table at 0x08CDD244 is 0.
 GT_FUNCTION(0x088D2AECu, is_entry_last_word_zero, Word, (Game &game, Ptr<Object_088D2A74>, u32 index)) {
-    return word(game, data_08CDD244 + index * 24u + 20u) == 0u ? 1u : 0u;
+    return word(game, data_event_table + index * 24u + 20u) == 0u ? 1u : 0u;
 }
 
 // is_entry_second_word_zero(_, i) -> whether the word +0x4 of entry i of the table kEventTable is 0.
 GT_FUNCTION(0x088D2B10u, is_entry_second_word_zero, Word, (Game &game, Ptr<Object_088D2A74>, u32 entry_index)) {
-    constexpr u32 kEventTable = data_08CDD244;
+    constexpr u32 kEventTable = data_event_table;
     return word(game, kEventTable + 24u * entry_index + 4u) == 0u ? 1u : 0u;
 }
 
@@ -976,7 +976,7 @@ GT_FUNCTION(0x088D2FC8u, copy_contact_record, Void, (Game &game, Ptr<Object_088D
 // apply_table_event(this, a, i): event i of kEventTable — flag 1 sets the byte at the object's (+0x0) +0x618;
 // kind 2, when race_parameter::race_type(object + 0x4, a) agrees, gives get_slot_subobject(object, a)'s +0x4C = 180.
 GT_FUNCTION(0x088D3020u, apply_table_event, Void, (Game &game, Ptr<Object_088D2A74> self, u32 a, u32 state)) {
-    constexpr u32 kEventTable = data_08CDD244;
+    constexpr u32 kEventTable = data_event_table;
     const Ptr<Object_088D3020_entry> entry = kEventTable + 24u * state;
     const Ptr<Object_08865F04_2> object = self->header;
     const u32 flag = entry->f10;

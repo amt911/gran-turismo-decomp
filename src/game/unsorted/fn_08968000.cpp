@@ -344,10 +344,10 @@ GT_FUNCTION(0x08968E00u, set_flag_bit_two_on_chain, Void, (Game &game, Ptr<Objec
     const u32 flag = flag_word & 0xFFu;
     {
         GT_FRAME(0x10u);
-        (void)gt_libc_page_heap_heap_lock(game, &g_08CF3EF0);
+        (void)gt_libc_page_heap_heap_lock(game, &g_widget_enlist_mutex);
         for (; object != 0u; object = func_08965CE0(game, object)) (void)set_flag_bit_two(game, object, flag);
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CF3EF0);
+    gt_libc_page_heap_heap_unlock(game, &g_widget_enlist_mutex);
 }
 
 GT_FUNCTION(0x08968E68u, func_08968E68, Word, (Game &game, Ptr<Object_08808D54> self)) {
@@ -414,7 +414,7 @@ GT_FUNCTION(0x08968F90u, mWidget_set_tooltip_key, Word, (Game &game, Ptr<Object_
 
 // create_transform() -> a new 44-byte transform (identity scale, cleared rest, an empty value at +0x24).
 GT_FUNCTION(0x08968FE4u, create_transform, Word, (Game &game)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8;
+    constexpr u32 kLookupTable = &g_empty_holder;
     GT_FRAME(0x10u);
     const Ptr<Object_08965B24> object = allocate_memory(game, 44u, 4u);
     if (object != 0u) {
@@ -435,10 +435,10 @@ GT_FUNCTION(0x08968FE4u, create_transform, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08969160u, func_08969160, Void, (Game &game, Ptr<u32> target)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8; func_089BAC44(game, target, kLookupTable); }
+    constexpr u32 kLookupTable = &g_empty_holder; func_089BAC44(game, target, kLookupTable); }
 
 GT_FUNCTION(0x0896916Cu, func_0896916C, Word, (Game &game, u32 target)) {
-    return func_089BAC44(game, target, &g_08CF6ED8);
+    return func_089BAC44(game, target, &g_empty_holder);
 }
 
 GT_FUNCTION(0x08969178u, func_08969178, Void, (Game &game, u32 target, Ptr<u32> source)) {
@@ -482,7 +482,7 @@ GT_FUNCTION(0x08969198u, mWidget_take_or_empty, Word, (Game &game, u32 out, Ptr<
 }
 
 GT_FUNCTION(0x08969244u, mWidget_holder_from, Void, (Game &game, u32 out, Ptr<Object_0880B184_2> source)) {
-    func_089BAC44(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_089BAC44(game, out, &g_empty_holder);  // a holder that holds nothing
     mWidget_take_or_empty(game, out, pointer_cast<Object_08969198_1>(source));
 }
 
@@ -490,14 +490,14 @@ GT_FUNCTION(0x08969244u, mWidget_holder_from, Void, (Game &game, u32 out, Ptr<Ob
 GT_FUNCTION(0x08969284u, mWidget_holder_from_2, Word, (Game &game, u32 self, u32 handle)) {
     {
         GT_FRAME(0x10u);
-        func_089BAC44(game, self, &g_08CF6ED8);
+        func_089BAC44(game, self, &g_empty_holder);
     }
     return mWidget_take_or_empty(game, self, handle);
 }
 
 // mWidget_get_focus(this) -> bit 1 of the flags at +0xE0, read under the lock at 0x08CF3F18.
 GT_FUNCTION(0x08969330u, mWidget_get_focus, Word, (Game &game, Ptr<mWidget> self)) {
-    constexpr u32 kFlagsLock = &g_08CF3F18;
+    constexpr u32 kFlagsLock = &g_widget_focus_lock;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kFlagsLock);
     const u32 flags = self->fE0;
@@ -511,15 +511,15 @@ GT_FUNCTION(0x08969380u, mWidget_set_focus, Void, (Game &game, Ptr<Object_08808D
     const u32 flag = flag_word & 0xFFu;
     {
         GT_FRAME(0x10u);
-        (void)gt_libc_page_heap_heap_lock(game, &g_08CF3F18);
+        (void)gt_libc_page_heap_heap_lock(game, &g_widget_focus_lock);
         for (; object != 0u; object = func_08965CE0(game, object)) (void)set_flag_bit_one(game, object, flag);
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CF3F18);
+    gt_libc_page_heap_heap_unlock(game, &g_widget_focus_lock);
 }
 
 // 0x089693E8 (a0 = object): bit 2 of the word at +0xE0, read between the two calls on the lock word.
 GT_FUNCTION(0x089693E8u, get_flag_bit_two_locked, Word, (Game &game, Ptr<Object_089693E8> object)) {
-    constexpr u32 kLockWord = &g_08CF3EF0;
+    constexpr u32 kLockWord = &g_widget_enlist_mutex;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, kLockWord);
     const u32 flags = object->fE0;
@@ -528,7 +528,7 @@ GT_FUNCTION(0x089693E8u, get_flag_bit_two_locked, Word, (Game &game, Ptr<Object_
 }
 
 GT_FUNCTION(0x08969B48u, mWidget_destroy_tree_and_reset_value, Void, (Game &game, Ptr<Object_08969B48> self)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8;
+    constexpr u32 kLookupTable = &g_empty_holder;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     (void)mNode_destroy_tree_if_mode_two(game, self);
@@ -798,7 +798,7 @@ GT_FUNCTION(0x0896B9CCu, mWidget_set_offset_x, Void, (Game &game, Ptr<mWidget> s
 // Calls 08BE9B60 on the global object at 08D76A34 with the word at a0+8.
 GT_FUNCTION(0x0896BA28u, func_0896BA28, Void, (Game &game)) {
     const Ptr<Object_08B5F174> argument_value = g_08D76A3C;
-    StringTree_erase_subtree(game, &g_08D76A34, argument_value);
+    StringTree_erase_subtree(game, &g_mwidget_property_map, argument_value);
 }
 
 GT_FUNCTION(0x0896BA78u, func_0896BA78, Word, (Game &game)) {
@@ -818,13 +818,13 @@ GT_FUNCTION(0x0896BA78u, func_0896BA78, Word, (Game &game)) {
 // mNode_destroy_2(a0), and free_memory(a0, 0xF0, 4). v0 = the last answer.
 GT_FUNCTION(0x0896BABCu, mWidget_destroy_and_free, Void, (Game &game, Ptr<mWidget> self)) {
     GT_FRAME(0x20u);
-    self->method_table = methods_08CB92F8;
+    self->method_table = methods_of_mWidget;
     self->secondary_method_table = methods_08CB9530;
     free_if_not_null(game, self->allocated_buffer);
     destroy_widget_member_and_free(game, self->fD0);
     const u32 holder = self->tooltip_key;
     const u32 tail = holder - 0xCu;
-    if (tail != &g_08D74FD0) {
+    if (tail != &g_empty_string_sentinel) {
         const u32 code = exchange_and_add(game, holder - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(code) <= 0) String_free_block(game, tail);
     }
@@ -839,13 +839,13 @@ GT_FUNCTION(0x0896BABCu, mWidget_destroy_and_free, Void, (Game &game, Ptr<mWidge
 // and a non-positive answer reports through 0x08B8542C. Finally 0x08A5B9EC on +0xA0 and 0x089B8884 on +0x84 run, and 0x089BBAC8 on the object.
 GT_FUNCTION(0x0896BB6Cu, mWidget_destroy, Word, (Game &game, Ptr<mWidget> self)) {
     GT_FRAME(0x20u);
-    self->method_table = methods_08CB92F8;
+    self->method_table = methods_of_mWidget;
     self->secondary_method_table = methods_08CB9530;
     free_if_not_null(game, self->allocated_buffer);
     destroy_widget_member_and_free(game, self->fD0);
     const u32 table = self->tooltip_key;
     const u32 first = table - 0xCu;
-    if (first != &g_08D74FD0) {
+    if (first != &g_empty_string_sentinel) {
         const u32 status = exchange_and_add(game, table - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(status) <= 0) String_free_block(game, first);
     }
@@ -858,11 +858,11 @@ GT_FUNCTION(0x0896BB6Cu, mWidget_destroy, Word, (Game &game, Ptr<mWidget> self))
 // at +0x70, the children +0x84 (Class_08CCEF10_construct_2), the null value +0xA0 (func_0897D9C0), the default flags
 // (+0xE0 / +0xE4), scales and anchors.
 GT_FUNCTION(0x0896BDF8u, mWidget_construct_2, Void, (Game &game, Ptr<mWidget> self)) {
-    constexpr u32 kNullValue = &g_08CF6ED8;
-    constexpr u32 kEmptyString = &g_08D74FDC;
+    constexpr u32 kNullValue = &g_empty_holder;
+    constexpr u32 kEmptyString = &g_empty_string_table;
     GT_FRAME(0x10u);
     (void)mNode_construct(game, pointer_cast<mNode>(self));
-    self->method_table = methods_08CB92F8;
+    self->method_table = methods_of_mWidget;
     self->secondary_method_table = methods_08CB9530;
     self->height = 128.0f;
     self->width = 128.0f;

@@ -62,12 +62,12 @@ GT_FUNCTION(0x08B5C7D0u, is_locale_equal, Word, (Game &game, Ptr<Object_08B5C7D0
         if (compared != 0u) difference = compared;
         equal = difference < 1u ? 1u : 0u;
         // Release the two temporaries, except the shared representation at 0x08D77498.
-        if (second - 0xCu != &g_08D77498) {
+        if (second - 0xCu != &g_empty_string_rep) {
             if (signed_of(exchange_and_add(game, second - 4u, 0xFFFFFFFFu)) <= 0)
                 func_08C74884(game, second - 0xCu);
             first = word(game, frame.at(0x8u));
         }
-        if (first - 0xCu != &g_08D77498) {
+        if (first - 0xCu != &g_empty_string_rep) {
             if (signed_of(exchange_and_add(game, first - 4u, 0xFFFFFFFFu)) <= 0)
                 func_08C74884(game, first - 0xCu);
         }
@@ -84,10 +84,10 @@ GT_FUNCTION(0x08B5DDFCu, initialize_global_object, Void, (Game &game)) {
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         construct_global_locale_object(game, kObject, 2u);
         g_08D6E124 = kObject;
-        g_08D6E120 = kObject;
+        g_global_locale = kObject;
     }
       // the upper half of the global's address, still in v0
-    func_08B5C14C(game, &g_08D726D8, kObject);
+    func_08B5C14C(game, &g_once_initialized_object, kObject);
 }
 
 } // namespace gt::game

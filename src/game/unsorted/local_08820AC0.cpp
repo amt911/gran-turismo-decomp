@@ -21,7 +21,7 @@ u32 sext(u32 value, unsigned bits) {
 }
 
 u32 registered_object(Game &game, u32 slot) {
-    constexpr u32 kLock = &g_08CE2AE0;
+    constexpr u32 kLock = &g_event_callback_mutex;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, kLock);
     const u32 object = word(game, slot);
@@ -43,11 +43,11 @@ u32 record_bit(Game &game, u32 self, u32 key, u32 offset, bool half, u32 shift, 
 } // namespace
 
 GT_FUNCTION(0x08820AC0u, get_second_event_callback, Word, (Game &game)) {
-    return registered_object(game, &g_08CE2AD8);
+    return registered_object(game, &g_second_event_callback);
 }
 
 GT_FUNCTION(0x08820B14u, get_first_event_callback, Word, (Game &game)) {
-    return registered_object(game, &g_08CE2ADC);
+    return registered_object(game, &g_first_event_callback);
 }
 
 GT_FUNCTION(0x089CF030u, get_record_flag_bit20, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 key)) {

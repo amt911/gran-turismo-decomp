@@ -41,8 +41,8 @@ u32 register_block(Game &game, u32 output, u32 handle, u32 name_address, u32 blo
     make_record_object(game, handle, word(game, name_address), block, 0xFFFFFFFFu, 0x0884F734u, 0u);
     if (output != handle) gt_core_holder_reset(game, output, word(game, handle));
     gt_core_holder_destroy(game, handle);
-    const u32 count = g_08CE2CEC + 1u;
-    g_08CE2CEC = count;
+    const u32 count = g_setting_info_count + 1u;
+    g_setting_info_count = count;
     return count;
 }
 
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08850370u, adhoc_init_04B808_getSettingInfoGear, Word, (Game &game
     const u32 data = func_088A5D0C(game, converted);
     const Ptr<u8> block = allocate_with_retry(game, 0x70u);
     copy_quads(game, block, data + 0x290u, 0x70u);
-    return register_block(game, output, address_of(local_0), table_08CE2CF4, block);
+    return register_block(game, output, address_of(local_0), table_gear_setting_descriptor, block);
 }
 
 } // namespace gt::game

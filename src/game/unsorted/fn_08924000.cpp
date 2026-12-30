@@ -87,13 +87,13 @@ GT_FUNCTION(0x08924268u, Class_08CC5F40_smooth_camera_orientation, Word, (Game &
     const float wrapped_z = float_at(game, at(0x78u));
     put_float(game, at(0x3Cu), wrapped_w);
     put_float(game, at(0x38u), wrapped_z);
-    multiply_vector4_componentwise(game, at(0x30u), at(0x30u), &g_08CF2850);
+    multiply_vector4_componentwise(game, at(0x30u), at(0x30u), &g_camera_orientation_scale_30);
     // The vector at self+0x1C through the second table, then the product of the two turns.
     put_float(game, at(0x28u), rotation->z);
     put_float(game, at(0x2Cu), rotation->w);
     put_float(game, at(0x20u), rotation->x);
     put_float(game, at(0x24u), rotation->y);
-    multiply_vector4_componentwise(game, at(0x20u), at(0x20u), &g_08CF2840);
+    multiply_vector4_componentwise(game, at(0x20u), at(0x20u), &g_camera_orientation_scale_20);
     put_float(game, at(0x40u), float_at(game, at(0x30u)));
     put_float(game, at(0x44u), float_at(game, at(0x34u)));
     put_float(game, at(0x48u), float_at(game, at(0x38u)));
@@ -108,13 +108,13 @@ GT_FUNCTION(0x08924268u, Class_08CC5F40_smooth_camera_orientation, Word, (Game &
     put_float(game, at(0x74u), float_at(game, at(0x44u)));
     put_float(game, at(0x78u), float_at(game, at(0x48u)));
     put_float(game, at(0x7Cu), float_at(game, at(0x4Cu)));
-    scale_vector4(game, at(0x10u), g_08CDDD68);
+    scale_vector4(game, at(0x10u), g_frame_step);
     add_vector4(game, address_of(rotation->x), address_of(rotation->x), at(0x10u));
     put_float(game, at(0x4u), rotation->y);
     put_float(game, at(0x8u), rotation->z);
     put_float(game, at(0x0u), rotation->x);
     put_float(game, at(0xCu), rotation->w);
-    scale_vector4(game, at(0x0u), g_08CDDD68);
+    scale_vector4(game, at(0x0u), g_frame_step);
     add_vector4(game, address_of(vector->x), address_of(vector->x), at(0x0u));
     float angle_x = vector->x;
     if (kPi < angle_x) {
@@ -753,7 +753,7 @@ GT_FUNCTION(0x08926488u, set_values_and_notify, Word, (Game &game, Ptr<Object_08
     const u32 notify_flag = notify & 0xFFu;
     const float notify_amount = 0.0f;
     self->f24 = src->f10;
-    const float scaled = hot::psp_mul(src->fC, g_08CDDD68);
+    const float scaled = hot::psp_mul(src->fC, g_frame_step);
     self->f20 = std::bit_cast<u32>(scaled);
     self->f28 = src->f14;
     if (notify_flag == 0u) return 0x08CE0000u;
@@ -775,7 +775,7 @@ GT_FUNCTION(0x08926514u, Class_08CC6198_set_values_and_reset_extra, Word, (Game 
 
 // Stores three floats, the first scaled by a global factor.
 GT_FUNCTION(0x08926548u, set_three_floats, Void, (Game &game, Ptr<Object_08926548> self, float first, float second, float third)) {
-    const float factor = g_08CDDD68;
+    const float factor = g_frame_step;
     self->f28 = second;
     const float scaled_first = hot::psp_mul(factor, first);
     self->f24 = third;
@@ -793,7 +793,7 @@ GT_FUNCTION(0x08926564u, integrate_value_in_substeps, Void, (Game &game, Ptr<Obj
     const float divisor = self->f1C;
     const float epsilon = std::bit_cast<float>(0x3C88AB7Cu);
     const float tiny = std::bit_cast<float>(0x3727C5ACu);
-    float remaining = g_08CDDD68;
+    float remaining = g_frame_step;
     float ratio = 1.0f;
     float value = start;
     u32 rounds = 5u;
@@ -819,7 +819,7 @@ GT_FUNCTION(0x08926564u, integrate_value_in_substeps, Void, (Game &game, Ptr<Obj
 
 // Steps a damped value towards the target f12 (step limit, velocity cap and floor) and returns it.
 GT_FUNCTION(0x08926610u, Class_08CC61E0_step_damped_value, Float, (Game &game, Ptr<Object_08926610> self, float target)) {
-    const u32 frozen = g_08CF28AC;
+    const u32 frozen = g_frozen_flag;
     if (frozen != 0u) {
         return self->current_value;
     }
@@ -842,7 +842,7 @@ GT_FUNCTION(0x08926610u, Class_08CC61E0_step_damped_value, Float, (Game &game, P
     self->previous_value = goal;
     const float drag = hot::psp_mul(damping, velocity);
     const float spring = hot::psp_mul(stiffness, error);
-    const float step = g_08CDDD68;
+    const float step = g_frame_step;
     const float cap = self->cap;
     const float acceleration = hot::psp_mul((spring + drag) / mass, step);
     velocity = velocity + acceleration;
@@ -855,7 +855,7 @@ GT_FUNCTION(0x08926610u, Class_08CC61E0_step_damped_value, Float, (Game &game, P
     }
     const float current = self->previous_value;
     if (0.0f < current - position) {
-        const float rate = g_08CDDD68;
+        const float rate = g_frame_step;
         position += hot::psp_mul(self->velocity, rate);
         self->current_value = position;
     } else {
@@ -883,7 +883,7 @@ GT_FUNCTION(0x08926784u, Class_08CC6178_turn_heading_toward_angle, Float, (Game 
     GT_FRAME(0x10u);
     constexpr float kPi = float_of(0x40490FDBu);
     constexpr float kTwoPi = float_of(0x40C90FDBu);
-    if (g_08CF28AC != 0u) return self->heading;
+    if (g_frozen_flag != 0u) return self->heading;
     const float previous = self->previous_heading;
     float delta = angle - self->heading;
     self->previous_heading = angle;
@@ -901,7 +901,7 @@ GT_FUNCTION(0x08926784u, Class_08CC6178_turn_heading_toward_angle, Float, (Game 
         else if (delta < -kPi) delta += kTwoPi;
     }
     integrate_value_in_substeps(game, pointer_cast<Object_08926564>(self), delta);
-    const float rate = g_08CDDD68;
+    const float rate = g_frame_step;
     const float turn = self->turn;
     const float step = std::isnan(turn) ? turn + turn : psp_mul(turn, rate);
     const float base = self->heading;
@@ -922,7 +922,7 @@ GT_FUNCTION(0x08926784u, Class_08CC6178_turn_heading_toward_angle, Float, (Game 
 // moves towards target by at most +0x20 (saved first in +0x10) and integrate_value_in_substeps(this, the move from +0x4);
 // then the rate +0xC is clamped to [-(+0x28), +0x24] (each bound when > 0) and +0x4 += rate * 0x08CDDD68.
 GT_FUNCTION(0x0892690Cu, step_toward_target_3, Float, (Game &game, Ptr<Object_08926398> self, float target)) {
-    if (g_08CF28AC != 0u) {
+    if (g_frozen_flag != 0u) {
         return self->target;
     }
     const float limit = self->limit;
@@ -950,7 +950,7 @@ GT_FUNCTION(0x0892690Cu, step_toward_target_3, Float, (Game &game, Ptr<Object_08
         rate = -low;
         self->rate = rate;
     }
-    const float moved = self->target + hot::psp_mul(rate, g_08CDDD68);
+    const float moved = self->target + hot::psp_mul(rate, g_frame_step);
     self->target = moved;
     return moved;
 }
@@ -959,14 +959,14 @@ GT_FUNCTION(0x0892690Cu, step_toward_target_3, Float, (Game &game, Ptr<Object_08
 // 0x08CF28AC freezes it, integrate_value_in_substeps(this, t - last) runs, last = t and +0x4 grows by +0xC times the
 // step at 0x08CDDD68.
 GT_FUNCTION(0x08926A14u, Class_08CC61C0_update_and_get_clamped, Float, (Game &game, Ptr<Object_08926440> self, float t)) {
-    if (g_08CF28AC != 0u) {
+    if (g_frozen_flag != 0u) {
         return self->f4;
     }
     {
         GT_FRAME(0x20u);
         (void)integrate_value_in_substeps(game, pointer_cast<Object_08926564>(self), t - self->last_time);
     }
-    const float value = self->f4 + hot::psp_mul(self->rate, g_08CDDD68);
+    const float value = self->f4 + hot::psp_mul(self->rate, g_frame_step);
     self->last_time = t;
     self->f4 = value;
     return value < -1.0f ? -1.0f : (1.0f < value ? 1.0f : value);
@@ -1002,7 +1002,7 @@ GT_FUNCTION(0x08926D60u, Class_08CC60B8_construct_2, Void, (Game &game, Ptr<u32>
 // d = angle - self[4] wrapped twice the same way (each wrap is one subtraction or addition of 2 pi when the value is beyond +-pi); g = (delta * 5.0f + d) * clamp(blend, 0, 1) (blend < 0 gives 0 * (delta * 5.0f + d)); integrate_value_in_substeps(self, f12 = k * g) runs; then self[4] += self[0xC] * D_08CDDD68 (the float at 0x08CDDD68) wrapped once into [-pi, pi] and stored; f0 = self[4].
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (byte_u(rt, 0x08CF28ACu) != 0u) {`; `if (blend <= 1.0f) {`; `if (pi < value) return value - two_pi;`; `if (value < -pi) return value + two_pi;`; `if (blend < 0.0f) {`; `if (!(1.0f < blend)) g = blend;`; `if (pi < heading) {`; `} else if (heading < -pi) {`
 GT_FUNCTION(0x08926EA0u, Class_08CC6198_step_angle_follower, Float, (Game &game, Ptr<Object_08926514> self, float angle, float blend)) {
-    if (g_08CF28AC != 0u) {
+    if (g_frozen_flag != 0u) {
         return self->heading;
     }
     const float pi = std::bit_cast<float>(0x40490FDBu), two_pi = std::bit_cast<float>(0x40C90FDBu);
@@ -1033,7 +1033,7 @@ GT_FUNCTION(0x08926EA0u, Class_08CC6198_step_angle_follower, Float, (Game &game,
         }
         const float drive_force = hot::psp_mul(k, g);
         integrate_value_in_substeps(game, pointer_cast<Object_08926564>(self), drive_force);
-        float heading = self->heading + hot::psp_mul(self->turn_rate, g_08CDDD68);
+        float heading = self->heading + hot::psp_mul(self->turn_rate, g_frame_step);
         self->heading = heading;
         if (pi < heading) {
             heading -= two_pi;

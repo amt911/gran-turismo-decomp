@@ -33,7 +33,7 @@ namespace {
 
 // Drops one reference of the string whose characters start at `text` (header 12 bytes before) and frees it on the last one.
 static void release_text_583(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 empty_header = &g_08D74FD0;
+    constexpr u32 empty_header = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
     give(ctx, empty_header);
     if (header == empty_header) return;
@@ -54,10 +54,10 @@ static u32 construct_583(Game &game, u32 object) {
     u32 result = 0u;
     GT_FRAME(0x10u);
     SlotObject_construct(game, object);
-    constexpr u32 vtable = methods_08CD1B20;
+    constexpr u32 vtable = methods_of_mThread;
     put(game, object, vtable);
     put(game, object + 0x14u, 0u);
-    result = Holder_copy_2(game, object + 0x18u, &g_08CF6ED8);
+    result = Holder_copy_2(game, object + 0x18u, &g_empty_holder);
     put(game, object + 0x20u, 0u);
     put(game, object + 0x1Cu, 0u);
     return result;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32
     }
     const u32 bytes = frame.at(0x2Cu);
     for (u32 i = 0u; i < 6u; ++i) put8(game, bytes + i, 0u);
-    if (Class_08CDA730_get_mac_address(game, &g_08D69170, bytes, 6u) != 0u) {
+    if (Class_08CDA730_get_mac_address(game, &g_network_manager, bytes, 6u) != 0u) {
         if (object != 0u) {
             u64 value = 0u;
             for (u32 i = 0u; i < 6u; ++i) value = (value | u8_at(game, bytes + i)) << 8;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32
         return;
     }
     GT_LOCAL(u32, text, 0x14u);
-    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_08C8E67C, frame.at(0x12u));
+    String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_network_interface_default_text, frame.at(0x12u));
     GT_LOCAL(u32, made, 0x18u);
     StringObject_make(game, &made, &text);
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32
 GT_FUNCTION(0x08A32B74u, mXml_construct_2, Word, (Game &game, Ptr<Object_08A32B74> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    constexpr u32 vtable = methods_08CB8AC8;
+    constexpr u32 vtable = methods_of_mXml;
     object->f0 = vtable;
     mDomNode_new_object(game, address_of(object->f14));
     const u32 result = construct_mxml_member(game, object + 0x18u, address_of(object->f14));
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08A32F9Cu, pop_stack_entry, Word, (Game &game, Ptr<Object_08A3233C
 GT_FUNCTION(0x08A33604u, mTime_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, out, &g_08CF6ED8);
+        Holder_copy(game, out, &g_empty_holder);
     }
     mTime_take_or_empty(game, out, source);
 }
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08A34B04u, mThread_destroy, Word, (Game &game, Ptr<mThread> object
     {
         GT_FRAME(0x10u);
         const u32 member = object->f14;
-        constexpr u32 vtable = methods_08CD1B20;
+        constexpr u32 vtable = methods_of_mThread;
         object->method_table = vtable;
         if (member != 0u) destroy_and_delete_thread(game, member);
         gt_core_holder_destroy(game, address_of(object->core_holder));
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08A34B50u, mThread_destroy_and_free, Void, (Game &game, Ptr<mThrea
     {
         GT_FRAME(0x10u);
         const u32 member = object->f14;
-        constexpr u32 vtable = methods_08CD1B20;
+        constexpr u32 vtable = methods_of_mThread;
         object->method_table = vtable;
         if (member != 0u) destroy_and_delete_thread(game, member);
         gt_core_holder_destroy(game, address_of(object->core_holder));

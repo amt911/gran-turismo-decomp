@@ -110,7 +110,7 @@ GT_FUNCTION(0x08A57F78u, Class_08CD2100_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08A58054u, stRecord_destroy_and_free, Void, (Game &game, Ptr<Object_08A54104_1> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = pointer_cast<Object_08A56CD8_table>(methods_08CB7730);
+        self->method_table = pointer_cast<Object_08A56CD8_table>(methods_of_stRecord);
         gt_core_holder_destroy(game, self + 0x18u);
         gt_core_holder_destroy(game, address_of(self->object_ref));
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));

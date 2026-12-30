@@ -59,7 +59,7 @@ GT_FUNCTION(0x08918298u, set_flags_and_record_list, Void, (Game &game, Ptr<Objec
         GT_FRAME(0x20u);
         (void)set_flags_and_reset_state(game, self->element_refs[0u], first_byte, second_byte, third_byte);
         const u32 level = func_08917840(game, pointer_cast<Object_08917840>(self));
-        const Ptr<Object_08927350_2> table = static_cast<s32>(level) < 2 ? (&g_08CDDAD0).address : data_08CDDAA8.address;
+        const Ptr<Object_08927350_2> table = static_cast<s32>(level) < 2 ? (&g_low_level_record_table).address : data_08CDDAA8.address;
         (void)set_record_list(game, self->element_refs[0u], 0u, table);
         self->f18 = first_byte;
     }
@@ -83,11 +83,11 @@ GT_FUNCTION(0x08918340u, Class_08CC58E0_forward_four_floats, Word, (Game &game, 
 // flag at 0x08CF28AC = func_088D9CC4(x); update_scene_for_online_race(this, x) when race_parameter::online_on(x + 4) holds; then
 // update_scene_state(+0x8, x, step) when the +0x8 object's byte +0x2180 is set.
 GT_FUNCTION(0x08918370u, Class_08CC58E0_update_scene_with_step, Void, (Game &game, Ptr<Object_0888E77C_2> self, Ptr<Object_08865F04_2> x, Ptr<u32> step)) {
-    bits(g_08CDDD68) = step != 0u ? u32(*step) : 0x3C88AB86u;
-    g_08CF28AC = 0u;
+    bits(g_frame_step) = step != 0u ? u32(*step) : 0x3C88AB86u;
+    g_frozen_flag = 0u;
     {
         GT_FRAME(0x20u);
-        if (func_088D9CC4(game) != 0u) g_08CF28AC = 1u;
+        if (func_088D9CC4(game) != 0u) g_frozen_flag = 1u;
         if (RaceParameter_online_on(game, x + 0x4u) != 0u) (void)update_scene_for_online_race(game, self, x);
     }
     const Ptr<Object_0891FC34_3> object = self->element_refs[0u];
@@ -399,7 +399,7 @@ GT_FUNCTION(0x089193B8u, Class_08CC5AE8_update_replay_camera, Word, (Game &game,
         t = 1.0f;
     }
     if (word(game, fresh_slot) != 0u && 0.5f < t) put(game, fresh_slot, 0u);
-    const auto curve = [&](u32 offset) { return interpolate_by_key(game, word(game, shot + offset), g_08CF212C, t); };
+    const auto curve = [&](u32 offset) { return interpolate_by_key(game, word(game, shot + offset), g_interpolation_flag, t); };
     const float px = curve(0x34u);
     const float py = curve(0x38u);
     const float pz = curve(0x3Cu);
@@ -543,7 +543,7 @@ GT_FUNCTION(0x089193B8u, Class_08CC5AE8_update_replay_camera, Word, (Game &game,
     put(game, frame.at(0x18u), 0u);
     put(game, frame.at(0x1Cu), 0u);
     transform_vector4_by_matrix(game, self + 0x1E4u, view, frame.at(0x14u));
-    const u32 flags = g_08C8A87C;
+    const u32 flags = g_default_flags;
     self->flags = flags;
     if ((shot->flags & 0x1000u) != 0u) self->flags = flags | 0x80u;
     return flags | 0x80u;
@@ -590,7 +590,7 @@ GT_FUNCTION(0x08919E50u, func_08919E50, Word, (Game &game, Ptr<Object_08918B40> 
     Class_08CC6130_construct(game, member_3A0);
     Class_08CC6130_construct_2(game, member_3CC);
     self->f3CC.method_table = pointer_cast<Object_08926398_0>(methods_08CC61E0);
-    g_08CF212C = 0u;
+    g_interpolation_flag = 0u;
     Class_08CC6198_set_values_and_reset_extra(game, member_20C, &g_08CDDB38, 1u);
     Class_08CC6198_set_values_and_reset_extra(game, member_268, &g_08CDDB38, 1u);
     set_values_and_notify(game, member_2C4, &g_08CDDB68, 1u);
@@ -600,7 +600,7 @@ GT_FUNCTION(0x08919E50u, func_08919E50, Word, (Game &game, Ptr<Object_08918B40> 
     set_values_and_notify(game, member_374, &g_08CDDB80, 1u);
     set_values_and_notify(game, member_3A0, &g_08CDDB80, 1u);
     set_values_and_notify(game, pointer_cast<Object_08926488>(member_3CC), &g_08CDDB20, 1u);
-    const u32 flags = g_08C8A87C;
+    const u32 flags = g_default_flags;
     self->unit_value = 1.0f;
     self->flags = flags;
     self->f3FC = 1u;
@@ -637,7 +637,7 @@ GT_FUNCTION(0x0891A088u, construct_big_scene_subobject, Void, (Game &game, Ptr<O
     for (const u32 offset : {0x2C4u, 0x2F0u, 0x31Cu, 0x348u, 0x374u, 0x3A0u}) (void)Class_08CC6130_construct(game, self + offset);
     Class_08CC6130_construct_2(game, address_of(self->f3CC));
     self->f3CC.method_table = pointer_cast<Object_08926398_0>(methods_08CC61E0);
-    g_08CF212C = 0u;  // the delay slot of the first Class_08CC6198_set_values_and_reset_extra
+    g_interpolation_flag = 0u;  // the delay slot of the first Class_08CC6198_set_values_and_reset_extra
     Class_08CC6198_set_values_and_reset_extra(game, address_of(self->f20C), &g_08CDDB38, 1u);
     Class_08CC6198_set_values_and_reset_extra(game, address_of(self->f268), &g_08CDDB38, 1u);
     set_values_and_notify(game, self + 0x2C4u, &g_08CDDB68, 1u);
@@ -648,7 +648,7 @@ GT_FUNCTION(0x0891A088u, construct_big_scene_subobject, Void, (Game &game, Ptr<O
     set_values_and_notify(game, self + 0x3A0u, &g_08CDDB80, 1u);
     set_values_and_notify(game, self + 0x3CCu, &g_08CDDB20, 1u);
     self->unit_value = float_of(0x3F800000u);
-    self->flags = g_08C8A87C;
+    self->flags = g_default_flags;
     self->f3FC = 1u;
     self->list = 0u;
     self->f404 = 0u;

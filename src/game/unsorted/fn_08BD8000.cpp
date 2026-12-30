@@ -29,7 +29,7 @@ GT_FUNCTION(0x08BD972Cu, Class_08CC5608_destroy, Word, (Game &game, Ptr<Object_0
     release_block(game, object->f140);
     const Ptr<u8> buffer = object->built_string.string_data;
     const u32 inner = buffer - 0xCu;
-    if (inner != data_08D75298) {
+    if (inner != data_shared_empty_cell) {
         const u32 users = exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu);
         if (!(static_cast<s32>(users) > 0)) free_memory_3(game, inner);
     }
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08BD9C44u, Class_08CC5588_destroy, Word, (Game &game, Ptr<Object_0
     release_block(game, object->f144);
     const Ptr<u8> data = object->f54.string_data;
     const u32 header = data - 0xCu;
-    if (header != data_08D75298 && static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (header != data_shared_empty_cell && static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
         free_memory_3(game, header);
     }
     release_block(game, object->f50);

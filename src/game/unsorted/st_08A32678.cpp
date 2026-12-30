@@ -85,7 +85,7 @@ GT_FUNCTION(0x08A32BF4u, mXml_register_members, Word, (Game &game, Ptr<Object_08
     call_pointer(game, method, {self, frame.at(4u)});
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {  // not the shared empty string
+    if (header != &g_empty_string_sentinel) {  // not the shared empty string
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A32BF4u, mXml_register_members, Word, (Game &game, Ptr<Object_08
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, object);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A32AE4u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08A32AE4u);
     register_native_method(game, self, text_08CACC0C, 0x08A32678u);
     return register_attribute_with_one_handler(game, self, text_08CACC14, 0x08A327A4u, 0u);
 }
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A36240u, MSound_fadeInMusic, Void, (Game &game, u32, u32 self, s
     const u32 text = word(game, frame.at(8u));
     const u32 header = text - 0xCu;
       // the shared empty string
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const s32 uses = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }
@@ -133,10 +133,10 @@ GT_FUNCTION(0x08A36240u, MSound_fadeInMusic, Void, (Game &game, u32, u32 self, s
 GT_FUNCTION(0x08A37B88u, mRecorder_construct, Void, (Game &game, Ptr<mRecorder> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CD17F0;
+    self->method_table = methods_of_mRecorder;
     self->f14 = static_cast<u32>(operator_new(game, 1u));
-    const Ptr<s8> guard = &g_08D77160;
-    const Ptr<Object_08C1B394> descriptor = &g_08D77168;
+    const Ptr<s8> guard = &g_m_recorder_is_ready;
+    const Ptr<Object_08C1B394> descriptor = &g_m_recorder_instance;
     const bool ready = *guard != 0;
     if (!ready && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         descriptor->method_table = methods_08CD1E30;
@@ -299,10 +299,10 @@ GT_FUNCTION(0x08A3B330u, set_data_and_holders, Void, (Game &game, Ptr<Object_08A
     const u32 first_slot = object + 0x30u;
     const u32 second_slot = object + 0x34u;
     if (count == 0u) {
-        Holder_copy_2(game, address_of(local_4), &g_08CF6ED8);
+        Holder_copy_2(game, address_of(local_4), &g_empty_holder);
         if (first_slot != address_of(local_4)) gt_core_holder_reset(game, first_slot, local_4);
         gt_core_holder_destroy(game, &local_4);
-        Holder_copy_2(game, address_of(local_0), &g_08CF6ED8);
+        Holder_copy_2(game, address_of(local_0), &g_empty_holder);
         if (second_slot != address_of(local_0)) gt_core_holder_reset(game, second_slot, local_0);
         gt_core_holder_destroy(game, &local_0);
     } else {

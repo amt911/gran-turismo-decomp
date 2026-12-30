@@ -56,7 +56,7 @@ GT_FUNCTION(0x08BE241Cu, Class_08CC6868_destroy_and_free, Void, (Game &game, Ptr
     const u32 text = object->f50.string_data;
     const u32 header = text - 0xCu;
       // the header of the shared empty string, which is never released
-    if (header != data_08D75298 && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (header != data_shared_empty_cell && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
         free_memory_3(game, header);
     }
     release_block(game, object->f4C);
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08BE6D44u, construct_40byte_record_copies, Void, (Game &game, Ptr<
 GT_FUNCTION(0x08BE72E0u, mButtonReleaseEvent_destroy_and_free, Void, (Game &game, Ptr<mButtonReleaseEvent> object)) {
     {
         GT_FRAME(0x10u);
-        object->method_table = methods_08CC6CE0;
+        object->method_table = methods_of_mButtonEvent;
         mWidgetEvent_destroy_2(game, pointer_cast<Object_08965984>(object));
     }
     free_memory(game, object);

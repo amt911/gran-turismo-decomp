@@ -92,7 +92,7 @@ GT_FUNCTION(0x08A0F858u, invoke_first_unflagged_node, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08A12150u, mStream_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, out, &g_08CF6ED8);
+        Holder_copy(game, out, &g_empty_holder);
     }
     mStream_take_or_empty(game, out, source);
 }

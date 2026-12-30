@@ -204,7 +204,7 @@ GT_FUNCTION(0x08998B70u, mScrollClip_reset_contents, Word, (Game &game, Ptr<Obje
     self->f17C = 0u;
 
     GT_LOCAL(u32, first_holder, 8u);
-    Holder_copy_2(game, address_of(first_holder), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(first_holder), &g_empty_holder);
     const u32 first_object = first_holder;
     if (self + 0x180u != address_of(first_holder)) gt_core_holder_reset(game, self + 0x180u, first_object);
     gt_core_holder_destroy(game, &first_holder);
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08998B70u, mScrollClip_reset_contents, Word, (Game &game, Ptr<Obje
     if (target != 0u) mInterpolator_set_total_time(game, target, self->f188);
 
     GT_LOCAL(u32, second_holder, 4u);
-    func_089D8A68(game, address_of(second_holder), &g_08CF6ED8);
+    func_089D8A68(game, address_of(second_holder), &g_empty_holder);
     const u32 second_object = second_holder;
     if (self + 0x184u != address_of(second_holder)) gt_core_holder_reset(game, self + 0x184u, second_object);
     return gt_core_holder_destroy(game, &second_holder);

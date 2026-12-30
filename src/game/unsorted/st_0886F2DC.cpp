@@ -28,7 +28,7 @@ namespace {
 // Drops the text at `data` whose header sits 0xC bytes before it (0x08D75298 is the shared empty text and is never
 // counted); `scratch` is the caller's frame base handed to 0x08B93554. Leaves 0x08D75298 in v0 unless 0x08B93554 runs.
 static void release_text_514(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    constexpr u32 kEmptyText = data_08D75298;
+    constexpr u32 kEmptyText = data_shared_empty_cell;
     const u32 header = data - 0xCu;
     give(ctx, kEmptyText);
     if (header == kEmptyText) return;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x0887104Cu, Class_08CBF948_destroy, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08875330u, find_member_function_by_name, Word, (Game &game, u32, Ptr<u8> key)) {
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {31u, 0xCu}, {16u, 0x0u}});
-    Ptr<Object_08875330_result> record = &g_08C891F0;
+    Ptr<Object_08875330_result> record = &g_member_function_record;
     Ptr<u8> name = record->f0;
     while (name != 0u) {
         const u32 result = static_cast<u32>(libc_strcasecmp(game, name, key));

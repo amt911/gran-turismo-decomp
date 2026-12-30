@@ -247,12 +247,12 @@ GT_FUNCTION(0x0894E9C0u, update_wheel_angles, Void, (Game &game, Ptr<Car> object
     }
     step_damped_value(game, object);
     if (func_0894E714(game) != 0u) {
-        const u32 kTable = &g_08CF2F0C;
+        const u32 kTable = &g_wheel_angle_state;
         const float half = 0.5f;
         for (u32 lane = 0u; lane != 4u; ++lane) {
             const Ptr<Object_0894E9C0_item_v2> item = get_indexed_state_member(game, object, lane);
             const float step = func_0895549C(game, object);
-            const u32 kind = table_08CDE0E8[item->fE9];
+            const u32 kind = table_record_kind_map[item->fE9];
             const bool direct = (kind ^ 1u) < 1u;
             const u32 pair_offset = static_cast<u32>(static_cast<s32>(lane) >> 1) << 2;
             const u32 mode = func_0894E714(game);
@@ -348,8 +348,8 @@ GT_FUNCTION(0x0894E9C0u, update_wheel_angles, Void, (Game &game, Ptr<Car> object
             }
         }
     }
-    if (g_08CDE700 != 0u) {
-        const u32 kLimits = &g_08CF35F0;
+    if (g_wheel_angle_params != 0u) {
+        const u32 kLimits = &g_wheel_angle_limits;
         for (u32 lane = 0u; lane != 4u; ++lane) {
             const Ptr<Object_0894E9C0_item_v3> item = get_indexed_state_member(game, object, lane);
             const u32 pair = static_cast<u32>(static_cast<s32>(lane) >> 1);

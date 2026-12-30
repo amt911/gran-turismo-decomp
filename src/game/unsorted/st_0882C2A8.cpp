@@ -210,7 +210,7 @@ GT_FUNCTION(0x0882C2A8u, mOrganizer_register_members, Word, (Game &game, Ptr<Obj
 
     const u32 chars = word(game, text);
     const u32 header = chars - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, header);
     }
@@ -221,7 +221,7 @@ GT_FUNCTION(0x0882C2A8u, mOrganizer_register_members, Word, (Game &game, Ptr<Obj
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, created);
 
-    u32 result = register_method_by_symbol(game, self, &g_08CF6F14, 0x0882D9B8u);
+    u32 result = register_method_by_symbol(game, self, &g_method_symbol, 0x0882D9B8u);
     for (const Registration &entry : registrations) {
         if (entry.second_handler != 0u)
             result = register_attribute(game, self, entry.name, entry.handler, entry.second_handler);

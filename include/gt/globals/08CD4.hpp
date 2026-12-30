@@ -41,11 +41,11 @@ GT_TABLE(u32, methods_08CD48A8, 0x08CD48A8u);
 GT_TABLE(u32, methods_08CD48C0, 0x08CD48C0u);
 GT_TABLE(u32, methods_08CD48E0, 0x08CD48E0u);
 GT_TABLE(u32, methods_08CD4918, 0x08CD4918u);
-GT_TABLE(u32, methods_08CD4948, 0x08CD4948u);
-GT_TABLE(u32, methods_08CD4A58, 0x08CD4A58u);
-GT_TABLE(u32, methods_08CD4B68, 0x08CD4B68u);
-GT_TABLE(u32, methods_08CD4CE0, 0x08CD4CE0u);
-GT_TABLE(u32, methods_08CD4E58, 0x08CD4E58u);
+GT_TABLE(u32, methods_of_hNumeric, 0x08CD4948u);
+GT_TABLE(u32, methods_of_hRegexp, 0x08CD4A58u);
+GT_TABLE(u32, methods_of_stBool, 0x08CD4B68u);
+GT_TABLE(u32, methods_of_stUByte, 0x08CD4CE0u);
+GT_TABLE(u32, methods_of_stUShort, 0x08CD4E58u);
 GT_TABLE(u32, methods_08CD4FD0, 0x08CD4FD0u);
 
 }  // namespace gt::game

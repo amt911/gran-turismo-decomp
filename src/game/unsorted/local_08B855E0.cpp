@@ -87,7 +87,7 @@ void erase_release(Game &game, u32 owner, u32 node, u32 self_address, u32 holder
         gt_core_holder_destroy(game, node + holder_offset);
         const u32 string = word(game, node + 0x10u);
         const u32 rep = string - 0xCu;
-        if (rep != &g_08D74FD0) {
+        if (rep != &g_empty_string_sentinel) {
             const u32 count = exchange_and_add(game, string - 4u, 0xFFFFFFFFu);
             if (static_cast<s32>(count) <= 0) (void)String_free_block(game, rep);
         }
@@ -100,7 +100,7 @@ void erase_release(Game &game, u32 owner, u32 node, u32 self_address, u32 holder
 
 // func_XXXXXXXX (string_assign): see string_assign (empty representation, clone, release).
 GT_FUNCTION(0x08B855E0u, String_assign, Word, (Game &game, Ptr<u32> self, Ptr<u32> source)) {
-    return string_assign(game, self, source, &g_08D74FD0, 0x08B854DCu, 0x08B8542Cu);
+    return string_assign(game, self, source, &g_empty_string_sentinel, 0x08B854DCu, 0x08B8542Cu);
 }
 
 // func_XXXXXXXX (vector_erase_pointers): see vector_erase_pointers (destroy).
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B85798u, erase_holder_range, Void, (Game &game, Ptr<Object_089E8
 }
 
 GT_FUNCTION(0x08B957D8u, assign_shared_string, Word, (Game &game, Ptr<Object_088B0AA0> self, Ptr<Object_088B0AA0> source)) {
-    return string_assign(game, self, source, data_08D75298, 0x08B94288u, 0x08B93554u);
+    return string_assign(game, self, source, data_shared_empty_cell, 0x08B94288u, 0x08B93554u);
 }
 
 GT_FUNCTION(0x08C012FCu, erase_subtree_2, Void, (Game &game, Ptr<Object_0896BF44> owner, Ptr<Object_08B5F174> node)) {

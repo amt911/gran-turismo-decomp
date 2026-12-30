@@ -300,8 +300,8 @@ GT_FUNCTION(0x088F95A8u, Class_08CC3F08_request_buffer_and_fill, Void, (Game &ga
 // Constructor: sets the vtable, allocates the 0x18-byte part (stored at +8), builds the function-local static on first
 // use, stores it at +0xC and writes `value` to the part's +0x10. Returns the part.
 GT_FUNCTION(0x088F9970u, construct_value_part, Void, (Game &game, Ptr<Object_088F95A8> self, Ptr<Object_088F9888_1> value)) {
-    constexpr Ptr<s8> guard = &g_08D76140;
-    constexpr Ptr<u32> instance = &g_08D7614C;
+    constexpr Ptr<s8> guard = &g_value_part_is_ready;
+    constexpr Ptr<u32> instance = &g_value_part;
     GT_FRAME(0x20u);
     self->method_table = methods_08CC3F08;
     self->f4 = 0u;

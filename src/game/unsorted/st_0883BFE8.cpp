@@ -36,7 +36,7 @@ namespace {
 // empty string is never freed. `scratch` is the stack address the free routine gets.
 static void release_string_012(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
@@ -62,7 +62,7 @@ static void give_text_012(Runtime &rt, AllegrexContext &ctx, GuestFrame &frame, 
     call(rt, ctx, 0x08A6D2D4u, {holder, string});
     move_holder_012(rt, ctx, out, holder);
     const u32 text = word(rt, string);
-    give(ctx, &g_08D74FD0);
+    give(ctx, &g_empty_string_sentinel);
     release_string_012(rt, ctx, text, frame.at(0u));
     call(rt, ctx, 0x08932448u, {context});
 }
@@ -113,7 +113,7 @@ GT_FUNCTION(0x0883C7ECu, MSpecDB_getCarCatalogPs, Void, (Game &game, u32 out, s3
     const u32 value = get_catalog_power(game, context);
     if (value == 0u) {
         const u32 second = g_08C9C461;
-        const u32 first = g_08C9C460;
+        const u32 first = g_car_catalog_ps_text;
         put8(game, buffer + 1u, second);
         put8(game, buffer, first);
     } else {
@@ -124,7 +124,7 @@ GT_FUNCTION(0x0883C7ECu, MSpecDB_getCarCatalogPs, Void, (Game &game, u32 out, s3
             with_unit = call_virtual(game, object, 0x3Cu, {object}).v0 != 0u;
         }
         if (with_unit) {
-            const u32 unit = UnitSystem_get_unit_of_power(game, pointer_cast<Object_08B48C30>(&g_08D6950C));
+            const u32 unit = UnitSystem_get_unit_of_power(game, pointer_cast<Object_08B48C30>(&g_unit_system));
             gt_libc_snprintf(game, buffer, 0x80u, text_08C9C464, value, unit);
         } else {
             gt_libc_snprintf(game, buffer, 0x80u, text_08C9C46C, value);
@@ -143,14 +143,14 @@ GT_FUNCTION(0x0883CB34u, MSpecDB_getCarCatalogTq, Void, (Game &game, u32 out, s3
     open_context_012(game.rt, game.ctx, context, args);
     const u32 value = get_catalog_torque(game, context);
     if (value == 0u) {
-        put_unaligned(game, buffer, unaligned_word(game, table_08C9C45C));
+        put_unaligned(game, buffer, unaligned_word(game, table_car_spec_defaults));
     } else {
         format_decimal_number_32(game, value, 0u, 2u, buffer, 0x80u);
         if (argc != 1) {
             const u32 object = args->f4;
             if (object == 0u) gt_core_null_object_check(game);
             if (call_virtual(game, object, 0x3Cu, {object}).v0 == 1u) {
-                const u32 unit = UnitSystem_get_unit_of_torque(game, pointer_cast<Object_08B48CB8>(&g_08D6950C));
+                const u32 unit = UnitSystem_get_unit_of_torque(game, pointer_cast<Object_08B48CB8>(&g_unit_system));
                 gt_libc_snprintf(game, buffer, 0x80u, text_08C9C470, buffer, unit);
             }
         }
@@ -167,8 +167,8 @@ GT_FUNCTION(0x0883D494u, MSpecDB_getCarCatalogDisplacement, Void, (Game &game, u
     const u32 buffer = frame.at(0xCu);
     open_context_012(game.rt, game.ctx, context, args);
     const Ptr<u8> text = get_displacement_text(game, context);
-    if (gt_libc_strcmp(game, text, &g_08C9C460) == 0u) {
-        put_unaligned(game, buffer, unaligned_word(game, table_08C9C45C));
+    if (gt_libc_strcmp(game, text, &g_car_catalog_ps_text) == 0u) {
+        put_unaligned(game, buffer, unaligned_word(game, table_car_spec_defaults));
     } else {
         bool cut = false;
         if (argc != 1) {

@@ -71,7 +71,7 @@ GT_FUNCTION(0x08AB2B50u, read_char_counting_lines, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08AB2D80u, hTextReader_holder_from, Void, (Game &game, u32 object, Ptr<Object_08AB2CD4_1> source)) {
     {
         GT_FRAME(0x10u);
-        func_08A70EC8(game, object, &g_08CF6ED8);
+        func_08A70EC8(game, object, &g_empty_holder);
     }
     hTextReader_take_or_empty(game, object, source);
 }
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08AB3774u, Class_08CD5768_step_entry_table_iterator, DoubleWord, (
 GT_FUNCTION(0x08AB3FC0u, hRegexp_holder_from_2, Void, (Game &game, Ptr<u32> object, u32 source)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, object, &g_08CF6ED8);
+        Holder_copy(game, object, &g_empty_holder);
     }
     hRegexp_take_or_empty(game, object, source);
 }
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08AB3FC0u, hRegexp_holder_from_2, Void, (Game &game, Ptr<u32> obje
 // the string at +0x24. Returns a0.
 GT_FUNCTION(0x08AB4090u, get_part_by_index, Void, (Game &game, Ptr<u32> result, Ptr<Object_08AB4090_1> source, u32 index)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08AB4090_empty_header> empty_header = pointer_cast<Object_08AB4090_empty_header>(&g_08D74FD0);
+    const Ptr<Object_08AB4090_empty_header> empty_header = pointer_cast<Object_08AB4090_empty_header>(&g_empty_string_sentinel);
     *result = empty_header + 0xCu;
     if (signed_of(index) < source->f18) {
         const Ptr<Object_08AB4090_entry> entry = source->f1C + index * 8u;
@@ -173,8 +173,8 @@ GT_FUNCTION(0x08AB4724u, hRegexp_destroy, Word, (Game &game, Ptr<hRegexp> object
     GT_FRAME(0x20u);
     const u32 data = object->string_data;
     const u32 header = data - 0xCu;
-    const u32 empty_header = pointer_cast<Object_08AB4090_empty_header>(&g_08D74FD0);
-    object->method_table = methods_08CD4A58;
+    const u32 empty_header = pointer_cast<Object_08AB4090_empty_header>(&g_empty_string_sentinel);
+    object->method_table = methods_of_hRegexp;
     if (header != empty_header) {
         const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (references <= 0) String_free_block(game, header);

@@ -78,12 +78,12 @@ GT_FUNCTION(0x08850080u, adhoc_init_04B808_getSettingInfoRacingModify, Word, (Ga
         ++from;
         ++to;
     } while (from != end);
-    make_record_object(game, &local_0, g_08CE2D00, pointer_cast<u8>(buffer), 0xFFFFFFFFu, 0x0884F734u, 0u);
+    make_record_object(game, &local_0, g_setting_info_racing_modify_class, pointer_cast<u8>(buffer), 0xFFFFFFFFu, 0x0884F734u, 0u);
     const u32 line = local_0;
     if (text != address_of(local_0)) gt_core_holder_reset(game, text, line);
     gt_core_holder_destroy(game, &local_0);
-    const u32 counter = g_08CE2CEC + 1u;
-    g_08CE2CEC = counter;
+    const u32 counter = g_setting_info_count + 1u;
+    g_setting_info_count = counter;
     return counter;
 }
 
@@ -159,17 +159,17 @@ GT_FUNCTION(0x08857E1Cu, mCarParameter_construct_3, Void, (Game &game, Ptr<Objec
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->interface_objects[0u].begin = methods_08CBD238;
+    self->interface_objects[0u].begin = methods_of_mCarParameter;
     const Ptr<Object_0881AFA0_1> member = static_cast<u32>(operator_new(game, 8u));
     copy_mcar_parameter_object(game, member, count, mode);
     self->interface_objects[1u].begin = pointer_cast<u32>(member);
     const s32 initialised = g_08D751E0;
     if (initialised != 0) {
     } else if (static_cast<u32>(cxa_guard_acquire(game, &g_08D751E0)) != 0u) {
-        g_08D751E8 = methods_08CBF2D8;
+        g_car_parameter_methods = methods_08CBF2D8;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D751E0));
     }
-    self->interface_objects[1u].end = pointer_cast<Object_08B859C4_1>(&g_08D751E8);
+    self->interface_objects[1u].end = pointer_cast<Object_08B859C4_1>(&g_car_parameter_methods);
 }
 
 // Destructor of the object a0 (vtable 0x08CBD128): releases the member at +0x18 through its first virtual function, runs
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08857E1Cu, mCarParameter_construct_3, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08858A54u, mCarObject_destroy_and_free, Void, (Game &game, Ptr<mCarObject> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CBD128;
+        self->method_table = methods_of_mCarObject;
         const u32 member = self->member.f4;
         if (member != 0u) {
             call_virtual(game, member, 0u, {member, self->member.f0});

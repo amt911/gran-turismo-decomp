@@ -35,7 +35,7 @@ static u32 held_object_r230(Runtime &rt, AllegrexContext &ctx, u32 slot) {
 // Drops one use of a string's characters and frees its block on the last one; the shared empty string is left alone.
 static void release_text_r230(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 scratch) {
     const u32 block = characters - 0xCu;
-    if (block == &g_08D74FD0) return;
+    if (block == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {block, scratch});
 }
@@ -149,14 +149,14 @@ GT_FUNCTION(0x089C0450u, mMovieFace_audio_track, Void, (Game &game, u32 out, u32
 GT_FUNCTION(0x089C4590u, mRenderContextPSP_construct, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_089771F4> a1)) {
     GT_FRAME(0x10u);
     mRenderContext_construct(game, pointer_cast<Object_089A8CA8>(self), a1);
-    self->method_table = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
+    self->method_table = pointer_cast<Object_08988F44_answer>(methods_of_mRenderContextPSP);
     self->colour_state.f8 = 0xFFFFFFFFu;
     self->colour_state.fC = 2u;
     Class_08CD77F0_construct(game, self + 0x188u);
     put(game, self + 0x25Cu, 0u);
-    const float first_whole = static_cast<float>(gt::trunc_word(g_08CDE760));
-    const float second_whole = static_cast<float>(gt::trunc_word(g_08CDE764));
-    const Ptr<Object_089C4590_target> target = g_08CF68E8;
+    const float first_whole = static_cast<float>(gt::trunc_word(g_default_height));
+    const float second_whole = static_cast<float>(gt::trunc_word(g_default_width));
+    const Ptr<Object_089C4590_target> target = g_game_global;
     target->fC = first_whole;
     target->f8 = second_whole;
 }

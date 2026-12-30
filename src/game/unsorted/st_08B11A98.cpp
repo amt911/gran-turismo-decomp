@@ -82,9 +82,9 @@ GT_FUNCTION(0x08B12CA8u, Class_08CD7D60_close_and_free_handle, Word, (Game &game
         owner->f4 = 0x15u;
     } else {
         const u32 object = handle->f0;
-        gt_libc_page_heap_heap_lock(game, &g_08D477F0);
+        gt_libc_page_heap_heap_lock(game, &g_file_request_mutex);
         push_node_onto_pool_free_list(game, &g_08D477D4, pointer_cast<Object_08B2B800_1>(handle));
-        gt_libc_page_heap_heap_unlock(game, &g_08D477F0);
+        gt_libc_page_heap_heap_unlock(game, &g_file_request_mutex);
         owner->handle = 0u;
         const u32 answer = close_handle_with_retry(game, object);
         result = 0;

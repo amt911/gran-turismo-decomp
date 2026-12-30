@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A5CEB8u, emit_formatted_message, Void, (Game &game, u32 self, u3
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
       // the header of the shared empty string, which is never released
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, header);
     }
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A5D888u, assign_tree_and_extra_words, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x08A5DCF8u, convert_value_to_ulong, Void, (Game &game, Ptr<u32> out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, out, &g_08CF6ED8);
+        Holder_copy(game, out, &g_empty_holder);
     }
     convert_to_ulong(game, out, source);
 }
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08A60E5Cu, hThreadGroup_reset, Void, (Game &game, Ptr<hThreadGroup
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     hObject_release_block576_tree(game, pointer_cast<hObject>(self));
-    func_08A61BC0(game, &local_0, &g_08CF6ED8);
+    func_08A61BC0(game, &local_0, &g_empty_holder);
     if (holder != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(holder), local_0);
     gt_core_holder_destroy(game, &local_0);
     clear_thread_group_holder_list(game, list);
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08A60FB0u, adhoc_init_25D310_getCurrent, Word, (Game &game, u32 se
 GT_FUNCTION(0x08A61280u, hThreadGroup_destroy, Word, (Game &game, Ptr<hThreadGroup> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CD2468;
+        self->method_table = methods_of_hThreadGroup;
         clear_thread_group_holder_list(game, self + 0x18u);
         gt_core_holder_destroy(game, address_of(self->holder));
     }

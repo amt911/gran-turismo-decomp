@@ -33,7 +33,7 @@ u32 assign_and_destroy(Game &game, u32 target, u32 slot) {
 // Drops one use of the string whose characters are at `data`; the shared empty string is left alone.
 void release_string(Game &game, u32 data) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A2B6F4u, MSystemUtility_getAdHocInfo, Word, (Game &game, u32 sel
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u8, local_20, 0x20u);
     GT_LOCAL(u8, local_28, 0x28u);
-    const u32 found = get_adhoc_parameters(game, &g_08D69170, frame.at(0x1Cu));
+    const u32 found = get_adhoc_parameters(game, &g_network_manager, frame.at(0x1Cu));
     if (found == 0u) return found;
 
     GT_LOCAL(u32, key, 0x18u);

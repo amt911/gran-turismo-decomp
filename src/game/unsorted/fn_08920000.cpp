@@ -126,7 +126,7 @@ GT_FUNCTION(0x089207D4u, Class_08CC5F80_smooth_and_apply_yaw, Void, (Game &game,
     float_before(game, target);
     if (self->f8->f24C != 0u) return;
     const float current = self->yaw;
-    const float delta = hot::psp_mul(target - current, hot::psp_mul(g_08CDDD68, 12.0f));
+    const float delta = hot::psp_mul(target - current, hot::psp_mul(g_frame_step, 12.0f));
     const float next = current + delta;
     self->yaw = next;
     float_before(game, delta);  // the original returns with the step still in f0
@@ -440,19 +440,19 @@ GT_FUNCTION(0x08921944u, init_static_vector_constants, Word, (Game &game, u32 co
     if (construct != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
     g_08CF287C = 0u;
-    g_08CF2864 = 50.0f;
+    g_camera_shared_scale_50 = 50.0f;
     g_08CF286C = 0u;
     g_08CF2854 = 100.0f;
     g_08CF285C = 0u;
-    g_08CF2840 = 10.0f;
+    g_camera_orientation_scale_20 = 10.0f;
     g_08CF2844 = 20.0f;
     g_08CF284C = 0u;
-    g_08CF2870 = 20.0f;
-    g_08CF2874 = 100.0f;
+    g_camera_third_scale_30 = 20.0f;
+    g_camera_orientation_value_58 = 100.0f;
     g_08CF2878 = 0u;
-    g_08CF2860 = 10.0f;
+    g_camera_shared_scale_20 = 10.0f;
     g_08CF2868 = 0u;
-    g_08CF2850 = 20.0f;
+    g_camera_orientation_scale_30 = 20.0f;
     g_08CF2858 = 0u;
     g_08CF2848 = 0u;
     return 0xFFFFu;
@@ -633,7 +633,7 @@ GT_FUNCTION(0x089223B8u, Class_08CC5FC0_apply_camera_shake, Word, (Game &game, P
         copy4(address_of(local_38), forces);
         subtract_vector4(game, &local_38, &local_38, word(game, frame.at(0xA4u)));
         copy4(address_of(local_48), address_of(local_38));
-        divide_vector4_by_scalar(game, &local_48, g_08CDDD68);
+        divide_vector4_by_scalar(game, &local_48, g_frame_step);
         copy4(frame.at(0x78u), address_of(local_48));
         for (u32 axis = 0u; axis < 3u; ++axis) {
             const Ptr<float> force = forces + axis * 4u;
@@ -888,7 +888,7 @@ GT_FUNCTION(0x0892331Cu, Class_08CC5EC0_apply_body_tilt, Void, (Game &game, Ptr<
     put(game, at(0xD0u), self + 0x48u);
     call_virtual(game, owner, 0x24u, {at(0x30u), owner});
     const float speed = call_slot(game, owner, 0x14u, {owner}).f0;
-    const Ptr<Object_0892331C_tuning> tuning = pointer_cast<Object_0892331C_tuning>(&g_08CF3668);
+    const Ptr<Object_0892331C_tuning> tuning = pointer_cast<Object_0892331C_tuning>(&g_tuning_parameters);
     const Ptr<Object_0892331C_table> table = &g_08CDDD38;
     put(game, at(0x7Cu), table->fC);
     put(game, at(0x80u), table->f10);
@@ -902,7 +902,7 @@ GT_FUNCTION(0x0892331Cu, Class_08CC5EC0_apply_body_tilt, Void, (Game &game, Ptr<
     copy4(0x10u, 0x30u);
     subtract_vector4(game, at(0x10u), at(0x10u), address_of(turn->f0));
     copy4(0x20u, 0x10u);
-    divide_vector4_by_scalar(game, at(0x20u), g_08CDDD68);
+    divide_vector4_by_scalar(game, at(0x20u), g_frame_step);
     copy4(0x50u, 0x20u);
     for (u32 i = 0u; i < 3u; ++i) {
         const float a = float_at(game, at(0x30u + i * 4u));
@@ -976,13 +976,13 @@ GT_FUNCTION(0x08923E0Cu, Class_08CC5F20_update_camera_orientation, Word, (Game &
     const float kPi = std::bit_cast<float>(0x40490FDBu);
     const float kTwoPi = std::bit_cast<float>(0x40C90FDBu);
     const float kMinusPi = std::bit_cast<float>(0xC0490FDBu);
-    constexpr u32 kBase = &g_08CF3668;
-    g_08CF2874 = float_at(game, kBase + 0x58u);
+    constexpr u32 kBase = &g_tuning_parameters;
+    g_camera_orientation_value_58 = float_at(game, kBase + 0x58u);
     const float shared_scale = float_at(game, kBase + 0x60u);
     const float third_scale = float_at(game, kBase + 0x54u);
-    g_08CF2864 = shared_scale;
-    g_08CF2870 = third_scale;
-    g_08CF2860 = shared_scale;
+    g_camera_shared_scale_50 = shared_scale;
+    g_camera_third_scale_30 = third_scale;
+    g_camera_shared_scale_20 = shared_scale;
     const float source_x = src->f50;
     const float source_y = src->f54;
     const u32 flag = obj->f2C;
@@ -1034,7 +1034,7 @@ GT_FUNCTION(0x08923E0Cu, Class_08CC5F20_update_camera_orientation, Word, (Game &
     const float wrapped_z = float_at(game, at(0x78u));
     put_float(game, at(0x3Cu), wrapped_w);
     put_float(game, at(0x38u), wrapped_z);
-    multiply_vector4_componentwise(game, at(0x30u), at(0x30u), &g_08CF2870);
+    multiply_vector4_componentwise(game, at(0x30u), at(0x30u), &g_camera_third_scale_30);
     const float rate_z = rate->z;
     const float rate_w = rate->w;
     const float rate_x = obj->rate.x;
@@ -1043,7 +1043,7 @@ GT_FUNCTION(0x08923E0Cu, Class_08CC5F20_update_camera_orientation, Word, (Game &
     put_float(game, at(0x2Cu), rate_w);
     put_float(game, at(0x20u), rate_x);
     put_float(game, at(0x24u), rate_y);
-    multiply_vector4_componentwise(game, at(0x20u), at(0x20u), &g_08CF2860);
+    multiply_vector4_componentwise(game, at(0x20u), at(0x20u), &g_camera_shared_scale_20);
     const float first_x = float_at(game, at(0x30u));
     const float first_y = float_at(game, at(0x34u));
     put_float(game, at(0x40u), first_x);
@@ -1057,7 +1057,7 @@ GT_FUNCTION(0x08923E0Cu, Class_08CC5F20_update_camera_orientation, Word, (Game &
     const float change_y = float_at(game, at(0x44u));
     const float change_z = float_at(game, at(0x48u));
     const float change_w = float_at(game, at(0x4Cu));
-    const float scale = g_08CDDD68;
+    const float scale = g_frame_step;
     put_float(game, at(0x10u), change_x);
     put_float(game, at(0x14u), change_y);
     put_float(game, at(0x18u), change_z);
@@ -1072,7 +1072,7 @@ GT_FUNCTION(0x08923E0Cu, Class_08CC5F20_update_camera_orientation, Word, (Game &
     const float new_rate_z = rate->z;
     const float new_rate_x = obj->rate.x;
     const float new_rate_w = rate->w;
-    const float step_scale = g_08CDDD68;
+    const float step_scale = g_frame_step;
     put_float(game, at(4u), new_rate_y);
     put_float(game, at(8u), new_rate_z);
     put_float(game, at(0u), new_rate_x);

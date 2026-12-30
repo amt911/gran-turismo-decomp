@@ -28,7 +28,7 @@ using namespace structured;
 GT_FUNCTION(0x08810010u, update_number_digits, Void, (Game &game, Ptr<Object_0880DBCC> self, Ptr<mImageShape> object, u32 value)) {
     GT_FRAME(0x40u);
     if (object == 0u) return;
-    constexpr u32 kBlank = &g_08CE29F0;
+    constexpr u32 kBlank = &g_blank_display_record;
     const Ptr<Object_08810010_entries> entries = address_of(self->entries);
     const auto entry_of = [&](Ptr<Object_08810010_record> record, u32 index) { return record - ((index - 1u) << 4); };
     const auto blank = [&](u32 slot) {
@@ -120,7 +120,7 @@ GT_FUNCTION(0x088103DCu, update_count_and_limit_digits, Void, (Game &game, Ptr<O
             set_glyph_quad(game, pointer_cast<Object_0880E024>(table), target, 2u, 0x30u, first + 20.0f, 0.0f);
         }
     }
-    Ptr<Vector4> record = &g_08CE29F0;
+    Ptr<Vector4> record = &g_blank_display_record;
     if (tens != 0) {
         const Ptr<Object_0880E0F8_row> base = table->row_table;
         const u32 first = truncated_word(base->f0[0u].z);
@@ -152,7 +152,7 @@ GT_FUNCTION(0x088103DCu, update_count_and_limit_digits, Void, (Game &game, Ptr<O
         const u32 units_offset = (static_cast<u32>(limit) - (units_first - 1u)) * 16u;
         const Ptr<Vector4> units_record = units_base + units_offset + 0x300u;
         set_texcoord_rect(game, target, 6u, units_record->x, units_record->y, units_record->z, units_record->w);
-        const Ptr<Vector4> blank = &g_08CE29F0;
+        const Ptr<Vector4> blank = &g_blank_display_record;
         frame.close();
         return set_texcoord_rect(game, target, 8u, blank->x, blank->y, blank->z, blank->w);
     }
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08811684u, draw_lap_time, Void, (Game &game, Ptr<Object_08811684> 
         if (value == 0) sign_x = 2.0f;
         {
             const s32 tens = value % 10;
-            Ptr<Vector4> record = &g_08CE29F0;
+            Ptr<Vector4> record = &g_blank_display_record;
             if (tens != 0) record = record_of(static_cast<u32>(tens), first_code()) + 0x300u;
             glyph(0xCu, record);
         }
@@ -429,7 +429,7 @@ GT_FUNCTION(0x08813044u, draw_matched_entry_number, Void, (Game &game, Ptr<Objec
         for (u32 index = 2u; index != 0x10u; index += 2u) {
             n = n / 10u;
             u32 record;
-            if (n == 0u) record = &g_08CE29F0;
+            if (n == 0u) record = &g_blank_display_record;
             else record = row_of(list->f0, n % 10u);
             set_texcoord_rect(game, window, index, Ptr<Vector4>(record)->x, Ptr<Vector4>(record)->y, Ptr<Vector4>(record)->z, Ptr<Vector4>(record)->w);
         }

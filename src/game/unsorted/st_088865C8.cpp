@@ -31,7 +31,7 @@ namespace {
 
 // The constructor that 0x088865C8 and 0x08886814 share word for word.
 static void construct_object_315(Runtime &rt, AllegrexContext &ctx, u32 self) {
-    const u32 empty_list = table_08D752A4;
+    const u32 empty_list = table_shared_text;
 
     put(rt, self + 0x50u, methods_08CC1798);
     put(rt, self + 0x40u, 0u);
@@ -256,8 +256,8 @@ GT_FUNCTION(0x0888ED2Cu, create_object_and_get_static, Word, (Game &game, Ptr<Ob
     object->f1D4 = 0u;
     out->f0 = object;
 
-    const Ptr<s8> guard = pointer_cast<s8>(&g_08D75E88);
-    const Ptr<u32> shared = &g_08D75E90;
+    const Ptr<s8> guard = pointer_cast<s8>(&g_singleton_object_is_ready);
+    const Ptr<u32> shared = &g_singleton_object;
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         *shared = methods_08CC1D18;
         result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(guard)));

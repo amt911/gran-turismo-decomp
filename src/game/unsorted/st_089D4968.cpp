@@ -32,7 +32,7 @@ GT_FUNCTION(0x089D5970u, mKeyPressEvent_register_members, Word, (Game &game, Ptr
     call_address(game, method, {self, frame.at(4u)});
     const u32 cell = word(game, frame.at(4u));
     const u32 text = cell - 0xCu;
-    if (text != &g_08D74FD0) {
+    if (text != &g_empty_string_sentinel) {
         if (static_cast<s32>(exchange_and_add(game, cell - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, text);
         }
@@ -42,8 +42,8 @@ GT_FUNCTION(0x089D5970u, mKeyPressEvent_register_members, Word, (Game &game, Ptr
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, found);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x089D5A90u);
-    register_value_member_with_pair(game, self, table_08CF6F24, 0x089D58D0u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x089D5A90u);
+    register_value_member_with_pair(game, self, table_member_registrations, 0x089D58D0u);
     return register_attribute_with_one_handler(game, self, text_08CA6DC0, 0x089D57ECu, 0u);
 }
 
@@ -51,7 +51,7 @@ GT_FUNCTION(0x089D5970u, mKeyPressEvent_register_members, Word, (Game &game, Ptr
 GT_FUNCTION(0x089D86E8u, mInterpolator_set_operation_type_name, Word, (Game &game, Ptr<mInterpolator> self, Ptr<Object_089D86E8_1> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
-    set_entries_and_count_2(game, &local_0, data_08C8D174);
+    set_entries_and_count_2(game, &local_0, data_operation_type_names);
     const u32 parsed = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_0), holder->f0, 0u);
     self->operation_type_name = parsed;
     return parsed;
@@ -76,7 +76,7 @@ GT_FUNCTION(0x089DA210u, mInterpolator_setTension, Word, (Game &game, Ptr<Object
 // Formats or parses the value at +0xE8 of the object 0x089DB3B4 builds in the frame: a0 result string, a2 mode (0: format the
 // number into a0; 1: parse object a3's slot-0xC string into +0xE8). Returns 0x08A5B9EC's result.
 GT_FUNCTION(0x089DC10Cu, mImageShape_prim_mode, Word, (Game &game, u32 result, u32 target_handle, u32 mode, Ptr<Object_089DC10C_3> holder)) {
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x089DC10Cu, mImageShape_prim_mode, Word, (Game &game, u32 result, u
     GT_LOCAL(Object_08B20920, local_1C, 0x1Cu);
     mImageShape_holder_from(game, address_of(local_C), target_handle);
     if (mode == 0u) {
-        set_entries_and_count_2(game, &local_1C, data_08CDEAB8);
+        set_entries_and_count_2(game, &local_1C, data_image_shape_prim_table);
         const Ptr<Object_089DC10C_object> object = local_C;
         if (object == 0u) gt_core_null_object_check(game);
         const u32 value = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&local_1C), object->fE8);
@@ -108,8 +108,8 @@ GT_FUNCTION(0x089DC10Cu, mImageShape_prim_mode, Word, (Game &game, u32 result, u
         call_virtual(game, source, 0xCu, {address_of(local_10), source});
         const Ptr<Object_089DC10C_object_v2> object = local_C;
         if (object == 0u) gt_core_null_object_check(game);
-        set_entries_and_count_2(game, &local_14, data_08CDEAB8);
-        const u32 parsed = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_14), local_10, g_08C8CC04);
+        set_entries_and_count_2(game, &local_14, data_image_shape_prim_table);
+        const u32 parsed = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_14), local_10, g_default_digit_count);
         object->fE8 = parsed;
         const u32 text = local_10;
         if (text - 0xCu != kEmptyString) {

@@ -33,8 +33,8 @@ namespace {
 // empty string at 0x08D74FD0 is never counted. v0 is left as the original leaves it.
 static void release_string_070(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;
     const s32 before = signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
     if (before <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }

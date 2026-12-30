@@ -55,7 +55,7 @@ GT_FUNCTION(0x089C172Cu, set_object_and_get_rectangle, Void, (Game &game, Ptr<mM
 GT_FUNCTION(0x089C2238u, mMoveActor_holder_from, Void, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
-    func_08A0FD20(game, out, &g_08CF6ED8);
+    func_08A0FD20(game, out, &g_empty_holder);
     frame.close();
     mMoveActor_take_or_empty(game, out, source);
 }
@@ -67,14 +67,14 @@ GT_FUNCTION(0x089C5000u, mRenderContextPSP_construct_2, Word, (Game &game, Ptr<O
     GT_FRAME(0x10u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     mRenderContext_construct(game, pointer_cast<Object_089A8CA8>(self), a1);
-    self->method_table = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
+    self->method_table = pointer_cast<Object_08988F44_answer>(methods_of_mRenderContextPSP);
     self->colour_state.f8 = 0xFFFFFFFFu;
     self->colour_state.fC = 2u;
     Class_08CD77F0_construct(game, self + 0x188u);
     put(game, self + 0x25Cu, 0u);
-    const s32 first_whole = gt::trunc_word(g_08CDE760);
-    const s32 second_whole = gt::trunc_word(g_08CDE764);
-    const Ptr<Object_089C5000_target> target = g_08CF68E8;
+    const s32 first_whole = gt::trunc_word(g_default_height);
+    const s32 second_whole = gt::trunc_word(g_default_width);
+    const Ptr<Object_089C5000_target> target = g_game_global;
     target->fC = static_cast<float>(first_whole);
     target->f8 = static_cast<float>(second_whole);
     return 0x08CF0000u;

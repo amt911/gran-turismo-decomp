@@ -154,15 +154,15 @@ GT_FUNCTION(0x089A91D4u, mRenderContext_enlist_class, Word, (Game &game, u32 mod
         }
         if (id != 0xFFFFu) return 0xFFFFu;
         if (mode == 1u) {
-            for (u32 text = data_08CF4ACC; text >= data_08CF49DC; text -= 0x28u) LightMutex_create(game, text);
+            for (u32 text = data_state_lock; text >= data_holder_list_lock; text -= 0x28u) LightMutex_create(game, text);
         } else {
-            for (u32 text = data_08CF49DC; text != data_08CF4ACC; text += 0x28u) LightMutex_delete_mutex(game, text);
+            for (u32 text = data_holder_list_lock; text != data_state_lock; text += 0x28u) LightMutex_delete_mutex(game, text);
         }
     }
     if (mode == 1u) {
         return ClassRecord_enlist(game, &g_08CF49C0, text_08CA5070, 0x180u, 0x089A88C4u, 0x089B2E88u, 0x089A88E8u);
     } else {
-        return LightMutex_delete_mutex(game, data_08CF4ACC);
+        return LightMutex_delete_mutex(game, data_state_lock);
     }
 }
 

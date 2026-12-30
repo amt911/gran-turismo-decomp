@@ -33,7 +33,7 @@ namespace {
 // Drops one use of the reference-counted string whose characters are at `data`; the shared empty string is left alone.
 static void release_string_104(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
 }
 
@@ -156,16 +156,16 @@ GT_FUNCTION(0x08AB27D8u, hUByte_register_members, Word, (Game &game, Ptr<Object_
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, object + 0x38u, handle);
 
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08AB1B70u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08AB186Cu);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08AB1B70u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08AB186Cu);
     register_attribute(game, object, text_08CB3B60, 0x08AB1490u, 0x08AB1490u);
 
     const u32 table = frame.at(8u);
     for (u32 offset = 0u; offset < 0x138u; offset += 4u) put(game, table + offset, word(game, data_08C9016C + offset));
-    for (Ptr<Object_08AB27D8_entry> entry = table; word(game, entry->f0) != g_08CF6FDC; ++entry) {
+    for (Ptr<Object_08AB27D8_entry> entry = table; word(game, entry->f0) != g_empty_symbol; ++entry) {
         func_08C379F8(game, object, entry->f0, address_of(entry->f4));
     }
-    return g_08CF6FDC;
+    return g_empty_symbol;
 }
 
 // Makes a 0x28-byte object from argument 1 and stores it through 0x08A70EC8 into argument 0.
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08AB2F10u, hTextReader_new_object_for_2, Void, (Game &game, u32 de
 // reader answers -1. Returns the string.
 GT_FUNCTION(0x08AB3330u, read_reader_line_into_string, Void, (Game &game, Ptr<Object_08AB3330> string, Ptr<Object_08A70D40> reader)) {
     GT_FRAME(0x30u);
-    string->f0 = pointer_cast<u8>(&g_08D74FDC);
+    string->f0 = pointer_cast<u8>(&g_empty_string_table);
     u32 character;
     do {
         character = read_char_counting_lines(game, reader);
@@ -194,7 +194,7 @@ GT_FUNCTION(0x08AB3330u, read_reader_line_into_string, Void, (Game &game, Ptr<Ob
         }
         data = string->f0;
         const Ptr<u8> end = data + word(game, data - 0xCu);
-        const u32 terminator = g_08CB7430;
+        const u32 terminator = g_narrow_string_terminator;
         *end = character;
         data = string->f0;
         put(game, data - 4u, 0u);

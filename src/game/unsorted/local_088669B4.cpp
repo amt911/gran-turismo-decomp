@@ -56,11 +56,11 @@ namespace vfpu {} // namespace vfpu
 
 // Stores the five float arguments at 0x08CE2DF4 (f0..f4 at +0, +4, +8, +0xC, +0x10).
 GT_FUNCTION(0x088669B4u, set_five_floats, Void, (Game &game, float first, float second, float third, float fourth, float fifth)) {
-    g_08CE2E04 = fifth;
-    g_08CE2DF4 = first;
-    g_08CE2DF8 = second;
-    g_08CE2DFC = third;
-    g_08CE2E00 = fourth;
+    g_owner_view_extra = fifth;
+    g_owner_view_x = first;
+    g_owner_view_y = second;
+    g_owner_view_a = third;
+    g_owner_view_b = fourth;
 }
 
 // Tail thunk: a0 points at the word holding the real object; calls 0x08892684 with that word.
@@ -70,7 +70,7 @@ GT_FUNCTION(0x088928F4u, func_088928F4, Void, (Game &game, Ptr<u32> holder)) {
 
 // Stores the low byte of a2 at 0x08CE6DE0 and returns the base address 0x08CE0000 in v0.
 GT_FUNCTION(0x088C97A4u, func_088C97A4, Word, (Game &game, u32, u32, u32 value)) {
-    g_08CE6DE0 = value & 0xFFu;
+    g_sprite_mesh_guard = value & 0xFFu;
     return 0x08CE0000u;
 }
 
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08B2E05Cu, func_08B2E05C, DoubleWord, (Game &game)) {
 // Tail-calls platform::unlock_mutex with the word at 0x08D721B8 and 1, returning its 64-bit result.
 GT_FUNCTION(0x08B64344u, func_08B64344, DoubleWord, (Game &game)) {
     low_word_before(game, 0x08D70000u);
-    const GuestResult result = call_address(game, platform::stub::unlock_mutex, {g_08D721B8, 1u});
+    const GuestResult result = call_address(game, platform::stub::unlock_mutex, {g_listed_mutex, 1u});
     return pair(result.v0, result.v1);
 }
 

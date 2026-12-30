@@ -103,7 +103,7 @@ u32 register_module(Game &game, u32 phase, u32 argument_value, u32 object, u32 k
 
 void drop_buffer_reference(Game &game, u32 buffer, u32 frame_slot) {
     const u32 body = buffer - 0xCu;
-    if (body == &g_08D74FD0) return;
+    if (body == &g_empty_string_sentinel) return;
     const u32 references = exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(references) <= 0) String_free_block(game, body);
 }
@@ -281,11 +281,11 @@ GT_FUNCTION(0x0898DABCu, mTextBoxFace_enlist_class, Word, (Game &game, u32 phase
 }
 
 GT_FUNCTION(0x089944CCu, mScrollable_enlist_class, Word, (Game &game, u32 phase, u32 argument_value)) {
-    return register_module(game, phase, argument_value, data_08CF4454, text_08CA4180, 0x120u, 0x0899449Cu, 0x08994F84u, 0x089944C0u, data_08CF4470, 0x08B28DCCu);
+    return register_module(game, phase, argument_value, data_08CF4454, text_08CA4180, 0x120u, 0x0899449Cu, 0x08994F84u, 0x089944C0u, data_adjustment_lock, 0x08B28DCCu);
 }
 
 GT_FUNCTION(0x089A698Cu, mRootTransition_enlist_class, Word, (Game &game, u32 phase, u32 argument_value)) {
-    return register_module(game, phase, argument_value, data_08CF4978, text_08CA4F24, 0x3Cu, 0x089A6934u, 0x089A79E8u, 0x089A6958u, data_08CF4994, 0x08B28DCCu);
+    return register_module(game, phase, argument_value, data_08CF4978, text_08CA4F24, 0x3Cu, 0x089A6934u, 0x089A79E8u, 0x089A6958u, data_root_transition_lock, 0x08B28DCCu);
 }
 
 GT_FUNCTION(0x089BE978u, mMovieFace_enlist_class, Word, (Game &game, u32 phase, u32 argument_value)) {

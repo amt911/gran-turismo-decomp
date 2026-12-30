@@ -38,7 +38,7 @@ GT_FUNCTION(0x08B301C4u, terminate_adhoc_matching, Word, (Game &game, Ptr<Object
             const u32 thread = func_08B35214(game);
             gt_libc_page_heap_heap_lock(game, thread);
             platform::net_adhoc_matching_term(game);
-            g_08D69164->f0 = allocate_memory_block(game, 0x1800u, 1u);
+            g_adhoc_matching_block->f0 = allocate_memory_block(game, 0x1800u, 1u);
             gt_libc_page_heap_heap_unlock(game, thread);
             func_08B2E0A4(game, previous);
         }
@@ -293,7 +293,7 @@ GT_FUNCTION(0x08B31328u, send_shared_objects_to_address, Void, (Game &game, Ptr<
 
 // stArray_fill_class with other constants:
 GT_FUNCTION(0x08B315F4u, func_08B315F4, Word, (Game &game, u32, u32 selector, Ptr<Object_08B2F5D0_1> first, u32 second, Ptr<Object_08B30A6C_4> third)) {
-    return handle_matching_event(game, g_08D69160, selector, first, second, third);
+    return handle_matching_event(game, g_event_matcher, selector, first, second, third);
 }
 
 // For 0x20 slots at +0x12B0 (stride 0x418): lock a mutex, either poll the slot's descriptor or run
@@ -362,15 +362,15 @@ GT_FUNCTION(0x08B31960u, Class_08CDA730_is_wlan_switch_on, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08B31984u, func_08B31984, Word, (Game &game)) {
-    return g_08D69168;
+    return g_network_mode;
 }
 
 GT_FUNCTION(0x08B31990u, func_08B31990, Word, (Game &game)) {
-    constexpr u32 kNetMode = &g_08D69168; return word(game, kNetMode) == 2u ? 1u : 0u; }
+    constexpr u32 kNetMode = &g_network_mode; return word(game, kNetMode) == 2u ? 1u : 0u; }
 
 // func_08B319A4 / func_08B31990() -> whether the global mode at 0x08D69168 is 1 / 2.
 GT_FUNCTION(0x08B319A4u, func_08B319A4, Word, (Game &game)) {
-    constexpr u32 kNetMode = &g_08D69168; return word(game, kNetMode) == 1u ? 1u : 0u; }
+    constexpr u32 kNetMode = &g_network_mode; return word(game, kNetMode) == 1u ? 1u : 0u; }
 
 // func_08B319B8(this, flag): with flag, the 9 bytes +0xC.. cleared and libc_strncpy(this + 0xC, flag, 9) (tail call).
 GT_FUNCTION(0x08B319B8u, func_08B319B8, Void, (Game &game, Ptr<Object_08B319B8> self, Ptr<u8> src)) {
@@ -460,7 +460,7 @@ GT_FUNCTION(0x08B32598u, Class_08CDA730_destroy_and_free, Void, (Game &game, Ptr
 // maximum with 0xDE as 0x08B2DBF0's argument and records the kind. v0 = 1 or 0.
 GT_FUNCTION(0x08B327ACu, Class_08CDA730_switch_network_mode, Word, (Game &game, Ptr<Object_08B31950> self, u32 kind)) {
     GT_FRAME(0x10u);
-    if (g_08D69168 == kind) {
+    if (g_network_mode == kind) {
         return 1u;
     }
     terminate_by_network_state(game, self);
@@ -488,7 +488,7 @@ GT_FUNCTION(0x08B327ACu, Class_08CDA730_switch_network_mode, Word, (Game &game, 
         const s32 current = static_cast<s32>(g_08CE0C80);
         g_08CE0C80 = static_cast<u32>(value < current ? current : value);
         set_clock_frequency(game, 0xDEu);
-        g_08D69168 = kind;
+        g_network_mode = kind;
         result = 1u;
     }
     return result;
@@ -534,7 +534,7 @@ GT_FUNCTION(0x08B32A34u, func_08B32A34, Void, (Game &)) {
 
 // Address of the static table for index 0, else null.
 GT_FUNCTION(0x08B32A3Cu, func_08B32A3C, Word, (Game &, u32 index)) {
-    return index != 0u ? 0u : (&g_08D69198).address;
+    return index != 0u ? 0u : (&g_static_object_slot_0).address;
 }
 
 // The global pointer for index 0, else null.
@@ -637,7 +637,7 @@ GT_FUNCTION(0x08B32FDCu, Class_08CDA840_build_id_request_packet, Word, (Game &ga
 }
 
 GT_FUNCTION(0x08B330D4u, func_08B330D4, Void, (Game &game)) {
-    update_word_pair_locked(game, pointer_cast<Object_08B33080>(&g_08D691B4));
+    update_word_pair_locked(game, pointer_cast<Object_08B33080>(&g_id_request_packet));
 }
 
 // Calls 0x08B34DA8 on a0, then clears the words at +0x14, +8, +0x10 and the byte at +0xC.
@@ -659,7 +659,7 @@ GT_FUNCTION(0x08B33218u, start_controller_sampling_thread, Void, (Game &game)) {
     GT_FRAME(0x20u);
     platform::ctrl_set_sampling_mode(game, 1u);
     platform::ctrl_set_sampling_cycle(game, 0u);
-    const Ptr<Object_08B33218_state> state = pointer_cast<Object_08B33218_state>(&g_08D691D8);
+    const Ptr<Object_08B33218_state> state = pointer_cast<Object_08B33218_state>(&g_controller_sampling_state);
     if (state->f8 != 0u) {
         // `lui $v0, hi(state)` runs before the bnez and nothing overwrites v0 on this path: v0 = 0x08D70000.
         return;
@@ -695,7 +695,7 @@ GT_FUNCTION(0x08B333C8u, poll_controller_loop, Word, (Game &game, Ptr<Object_08B
     if (stopped != 0u) {
         return stopped;
     }
-    const Ptr<Object_08B333C8_globals> globals = pointer_cast<Object_08B333C8_globals>(&g_08D691F0);
+    const Ptr<Object_08B333C8_globals> globals = pointer_cast<Object_08B333C8_globals>(&g_controller_poll_globals);
     u32 last_bit = 1u;
     const u32 pad = frame.at(0x4u);
     u32 stop = 0u;
@@ -782,8 +782,8 @@ GT_FUNCTION(0x08B33624u, notify_umd_listeners, Word, (Game &game, u32, u32 notif
     GT_FRAME(0x10u);
     {
         const u32 value = notified_value;
-        Ptr<Object_08B33624_node> node = g_08D77400;
-        g_08D69204 = value;
+        Ptr<Object_08B33624_node> node = g_umd_listeners;
+        g_umd_notify_value = value;
         for (; node != 0u; node = node->f0) {
             const Ptr<Object_08B33624_listener> listener = node->f4;
             const u32 handler = listener->f8;
@@ -798,12 +798,12 @@ GT_FUNCTION(0x08B33688u, register_umd_callback_once, Void, (Game &game)) {
     u32 created;
     {
         GT_FRAME(0x10u);
-        const s32 existing = static_cast<s32>(g_08D69208);
+        const s32 existing = static_cast<s32>(g_umd_callback_handle);
         if (existing > 0) return;
         const u32 handle = platform::umd_get_drive_stat(game);
-        g_08D69204 = handle;
+        g_umd_notify_value = handle;
         created = create_callback_on_owner_thread(game, text_08CB54DC, 0x08B33624u, 0u);
-        g_08D69208 = created;
+        g_umd_callback_handle = created;
     }
     platform::umd_register_callback(game, created);
 }
@@ -811,22 +811,22 @@ GT_FUNCTION(0x08B33688u, register_umd_callback_once, Void, (Game &game)) {
 // ---- 0x08B336F0: when the word at 0x08D69208 is positive, platform::umd_unregister_callback(it) and platform::delete_callback(it), then clear it. ----
 GT_FUNCTION(0x08B336F0u, unregister_umd_callback, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 count = g_08D69208;
+    const u32 count = g_umd_callback_handle;
     if (static_cast<s32>(count) <= 0) {
         return;
     }
     platform::umd_unregister_callback(game, count);
-    platform::delete_callback(game, g_08D69208);
-    g_08D69208 = 0u;
+    platform::delete_callback(game, g_umd_callback_handle);
+    g_umd_callback_handle = 0u;
 }
 
 GT_FUNCTION(0x08B33730u, func_08B33730, Word, (Game &game)) {
-    return g_08D69204;
+    return g_umd_notify_value;
 }
 
 GT_FUNCTION(0x08B3377Cu, func_08B3377C, Void, (Game &game)) {
-    const u32 answer = g_08D6920C - 1u;
-    g_08D6920C = answer;
+    const u32 answer = g_umd_drive_counter - 1u;
+    g_umd_drive_counter = answer;
 }
 
 // 0x08B33790 (a0 = a parameter or zero): a guarded wait loop over platform::umd_check_medium(1) / platform::umd_wait_drive_stat(2) / platform::umd_activate(1,
@@ -836,8 +836,8 @@ GT_FUNCTION(0x08B3377Cu, func_08B3377C, Void, (Game &game)) {
 GT_FUNCTION(0x08B33790u, activate_umd_drive, Void, (Game &game, Ptr<u8> argument_value)) {
     GT_FRAME(0x80u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 counter = g_08D6920C + 1u;
-    g_08D6920C = counter;
+    const u32 counter = g_umd_drive_counter + 1u;
+    g_umd_drive_counter = counter;
     if (counter != 1u) {
         return;
     }
@@ -868,11 +868,11 @@ GT_FUNCTION(0x08B33790u, activate_umd_drive, Void, (Game &game, Ptr<u8> argument
 // a0 is not found; 0 when a0 is the word at 0x08D6921C; otherwise the 1-based position of a0. v1 = the word at 0x08D6921C, or
 // the address after the last entry read.
 GT_FUNCTION(0x08B33898u, find_key_position, Word, (Game &game, u32 key)) {
-    const u32 count = g_08D6925C;
+    const u32 count = g_tracked_file_count;
     if (static_cast<s32>(count) <= 0) {
         return 0xFFFFFFFFu;
     }
-    const u32 first = table_08D6921C[0u];
+    const u32 first = table_tracked_file_handles[0u];
     if (key == first) {
         return 0u;
     }
@@ -950,11 +950,11 @@ GT_FUNCTION(0x08B33C0Cu, open_tracked_file, Word, (Game &game, Ptr<u8> path, u32
         }
         if (signed_of(handle) >= 0) {
             if (tracked) {
-                enter_critical_section(game, &g_08D69214);
-                const u32 count = g_08D6925C;
-                table_08D6921C[count] = handle;
-                g_08D6925C = count + 1u;
-                leave_critical_section(game, &g_08D69214);
+                enter_critical_section(game, &g_tracked_file_table_lock);
+                const u32 count = g_tracked_file_count;
+                table_tracked_file_handles[count] = handle;
+                g_tracked_file_count = count + 1u;
+                leave_critical_section(game, &g_tracked_file_table_lock);
             }
             break;
         }

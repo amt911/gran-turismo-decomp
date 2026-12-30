@@ -48,7 +48,7 @@ GT_FUNCTION(0x089D53BCu, create_key_release_event, Word, (Game &game, u32 out)) 
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<mKeyReleaseEvent> object = allocate_memory(game, 0x3Cu, 4u);
     construct_key_event(game, pointer_cast<mKeyEvent>(object), 0u, 0u, 0u, 0u, 0u, 0.0f, 0.0f);
-    object->method_table = methods_08CC9888;
+    object->method_table = methods_of_mKeyReleaseEvent;
     local_0 = object;
     func_089D5E8C(game, address_of(local_4), address_of(local_0));
     if (out != address_of(local_4)) gt_core_holder_reset(game, out, local_4);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x089D53BCu, create_key_release_event, Word, (Game &game, u32 out)) 
 GT_FUNCTION(0x08A3AE60u, mMusic_destroy_2, Word, (Game &game, Ptr<mMusic> object)) {
     {
         GT_FRAME(0x10u);
-        object->method_table = methods_08CBB9A0;
+        object->method_table = methods_of_mMusic;
         unload_source(game, object);
         gt_core_holder_destroy(game, object + 0x34u);
         gt_core_holder_destroy(game, address_of(object->core_holder));
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A3AE60u, mMusic_destroy_2, Word, (Game &game, Ptr<mMusic> object
 GT_FUNCTION(0x08A9425Cu, hByteStream_destroy_2, Word, (Game &game, Ptr<hByteStream> object)) {
     {
         GT_FRAME(0x10u);
-        object->method_table = pointer_cast<Object_08A93698_0>(methods_08CD3B28);
+        object->method_table = pointer_cast<Object_08A93698_0>(methods_of_hByteStream);
         reset_stream_state(game, object);
         gt_core_holder_destroy(game, object + 0x20u);
         gt_core_holder_destroy(game, address_of(object->holder));

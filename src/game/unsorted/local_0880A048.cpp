@@ -77,11 +77,11 @@ float lookup_float(Game &game, u32 self, u32 index, u32 offset) {
 } // namespace
 
 GT_FUNCTION(0x0880A048u, mRenderControl_destroy, Word, (Game &game, Ptr<mRenderControl> self)) {
-    return store_vtables_and_release(game, self, 0x118u, methods_08CB9C78, methods_08CB9ED0, 0x08A0298Cu);
+    return store_vtables_and_release(game, self, 0x118u, methods_of_mRenderControl, methods_08CB9ED0, 0x08A0298Cu);
 }
 
 GT_FUNCTION(0x0880BDC8u, mSceneFace_destroy, Word, (Game &game, Ptr<mSceneFace> self)) {
-    return store_vtables_and_release(game, self, 0xE8u, methods_08CBA148, methods_08CBA380, 0x0896BC0Cu);
+    return store_vtables_and_release(game, self, 0xE8u, methods_of_mSceneFace, methods_08CBA380, 0x0896BC0Cu);
 }
 
 GT_FUNCTION(0x089DA768u, mInterpolator_getTension, Float, (Game &game, Ptr<Object_089DA768> self, u32 index)) {

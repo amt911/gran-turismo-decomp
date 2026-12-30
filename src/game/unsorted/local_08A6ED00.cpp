@@ -45,7 +45,7 @@ static u32 scan_pair(Game &game, u32 result, u32 subject, u32 count, u32 argumen
         for (const u32 text : {pattern_text, address_of(subject_text).address}) {
             const u32 characters = word(game, text);
             const u32 header = characters - 0xCu;
-            if (header == &g_08D74FD0) continue;
+            if (header == &g_empty_string_sentinel) continue;
             if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
         }
     }

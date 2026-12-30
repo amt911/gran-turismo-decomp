@@ -327,7 +327,7 @@ u32 find_entries_by_name(Game &game, u32 out, u32 list, u32 key) {
                 const u32 entry = word(game, list + 0x70u) + (static_cast<u32>(index) << 5) + 8u;
                 if (static_cast<s32>(word(game, entry + 8u)) == pass) {
                     const u32 name_offset = word(game, entry + 4u);
-                    const u32 name = name_offset != 0u ? word(game, list + 0x14u) + name_offset : table_08C90E14.address;
+                    const u32 name = name_offset != 0u ? word(game, list + 0x14u) + name_offset : table_entry_default_text.address;
                     if (gt_libc_strcmp(game, name, key) == 0u && pass == 0) {
                         const u32 record = pass_offset + out;
                         local_0 = local_0 + 1u;

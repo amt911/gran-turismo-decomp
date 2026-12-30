@@ -17,7 +17,7 @@ using namespace structured;
 GT_FUNCTION(0x088AD680u, compute_impulse_vector, Void, (Game &game, Ptr<Object_088AB42C> object, Ptr<Object_088AD680_1> out, u32 vector, Ptr<Object_088AB868_2> pair, Ptr<Object_088AB868_2> other)) {
     GT_FRAME(0x40u);
     GT_LOCAL(float[2], local_0, 0u);
-    const float restitution = g_08CDD108;
+    const float restitution = g_impulse_restitution;
       // the upper half of that constant's address
     const float lever = cross_vector2(game, other, pair);
     const float lever_squared = psp_mul(lever, lever);

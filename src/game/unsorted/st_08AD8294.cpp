@@ -71,8 +71,8 @@ GT_FUNCTION(0x08AD8800u, find_name_in_list, Word, (Game &game, Ptr<s8> cursor, P
 // Shutdown, when the flag at 0x08D405FC is set: releases every node of the list at 0x08D40600 with 0x08ADA528, frees the block
 // at +0x24 with 0x08AD85C8 and clears the state.
 GT_FUNCTION(0x08AD9FF0u, shutdown_entry_system, Void, (Game &game)) {
-    constexpr Ptr<Object_08AD9FF0_state> state = &g_08D405FC;
-    constexpr Ptr<Object_08AD9FF0_list> list = pointer_cast<Object_08AD9FF0_list>(&g_08D40600);
+    constexpr Ptr<Object_08AD9FF0_state> state = &g_entry_system_state;
+    constexpr Ptr<Object_08AD9FF0_list> list = pointer_cast<Object_08AD9FF0_list>(&g_entry_list);
     GT_FRAME(0x10u);
     const u32 active = state->f0;
     if (active == 0u) {
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08ADA528u, release_entry_reference, Void, (Game &game, u32 id)) {
             callback_first = node->f1C;
             parent = node->f12;
             callback_second = node->f24;
-            move_to_front_109(game, node, &g_08D40610);
+            move_to_front_109(game, node, &g_block_entry_list);
         }
         call_leave_hook(game);
         if (block != 0u) {

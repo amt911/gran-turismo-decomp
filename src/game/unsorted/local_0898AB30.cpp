@@ -20,7 +20,7 @@ namespace {
 void release_string(Game &game, u32 slot) {
     const u32 text = word(game, slot);
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
@@ -43,7 +43,7 @@ void pass_text(Game &game, Frame &frame, u32 script, u32 holder, void (*setter)(
     } else {
         if (object == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x4u);
-        String_from_text(game, text, table_08C8C0C4, frame.at(0x2u));
+        String_from_text(game, text, table_text_face_default_text, frame.at(0x2u));
         setter(game, object, text);
         release_string(game, text);
     }

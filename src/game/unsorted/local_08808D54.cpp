@@ -27,7 +27,7 @@ GT_FUNCTION(0x08808D54u, hMapArray_register_members, Word, (Game &game, Ptr<Obje
     call_address(game, method, {object, slot});
     const u32 text = word(game, slot);
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const u32 uses = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(uses) <= 0) String_free_block(game, header);
     }

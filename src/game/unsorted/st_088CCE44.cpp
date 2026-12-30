@@ -66,7 +66,7 @@ GT_FUNCTION(0x088CEDC4u, initialize_all_fields, Word, (Game &game, Ptr<Object_08
         object->scale = 0.0f;
         object->increment = 0.0f;
         object->reference_progress = 0.0f;
-        decode_parameter_record(game, object, &g_08CDD21C);
+        decode_parameter_record(game, object, &g_parameter_record);
         object->measure_threshold = 0u;
         object->expected_result = 0u;
         object->previous_active_flag = 0u;

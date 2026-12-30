@@ -43,8 +43,8 @@ static void assign_and_destroy_362(Runtime &rt, AllegrexContext &ctx, u32 target
 // Drops one reference of the string whose characters are at `data` (header at data - 0xC); the empty string is left alone.
 static void release_string_362(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;
     const s32 count = signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
     if (count <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
@@ -71,15 +71,15 @@ using namespace st_08A2E840;
 GT_FUNCTION(0x08A2E840u, mPDINetwork_destroy_and_free, Void, (Game &game, Ptr<mPDINetwork> self)) {
     {
         GT_FRAME(0x20u);
-        self->method_table = methods_08CBE590;
-        const u32 owner = g_08CF6648;
+        self->method_table = methods_of_mPDINetwork;
+        const u32 owner = g_pdi_network;
         if (owner != 0u) {
-            const u32 owned = g_08CF664C;
+            const u32 owned = g_pdi_network_is_constructed;
             if (owned != 0u) {
                 release_member_and_clear_current(game, owner);
                 operator_delete(game, owner);
-                g_08CF6648 = 0u;
-                g_08CF664C = 0u;
+                g_pdi_network = 0u;
+                g_pdi_network_is_constructed = 0u;
             }
         }
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -119,8 +119,8 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
     if (count >= 4) put(game, frame.at(0x1Cu), integer_argument_362(game.rt, game.ctx, arguments, 3u) * 2u);
     if (count >= 5) put(game, frame.at(0x30u), integer_argument_362(game.rt, game.ctx, arguments, 4u));
 
-    const Ptr<Object_08A2F8A8_jobs> jobs = func_08B09A04(game, g_08CF6648);
-    const Ptr<Object_08B0980C> service = g_08CF6648;
+    const Ptr<Object_08A2F8A8_jobs> jobs = func_08B09A04(game, g_pdi_network);
+    const Ptr<Object_08B0980C> service = g_pdi_network;
     jobs->f14 = 0x08B0A1F0u;
     jobs->f18 = service;
     const Ptr<Object_08B2F44C> job = func_08B09A04(game, service);
@@ -156,10 +156,10 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
 GT_FUNCTION(0x08A30A18u, get_pdi_network_instance, Void, (Game &game, Ptr<u32> out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    if (g_08D77154 == 0u) {
+    if (g_pdi_network_instance == 0u) {
         const Ptr<mPDINetwork> created = allocate_memory(game, 0x14u, 4u);
         mPDINetwork_construct(game, created);
-        g_08D77154 = created;
+        g_pdi_network_instance = created;
         gt_core_object_retain(game, created);
         acquire_initialized_instance(game, address_of(local_0));
         const Ptr<Object_08A9BACC> pointer = local_0;
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08A30A18u, get_pdi_network_instance, Void, (Game &game, Ptr<u32> o
         append_node_locked(game, pointer, 0x08C1A988u);
         gt_core_holder_destroy(game, &local_0);
     }
-    const u32 singleton = g_08D77154;
+    const u32 singleton = g_pdi_network_instance;
     put(game, frame.at(4u), singleton);
     Holder_copy(game, out, frame.at(4u));
 }
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08A30A18u, get_pdi_network_instance, Void, (Game &game, Ptr<u32> o
 GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 self)) {
     GT_FRAME(0xB0u);
     GT_LOCAL(u8, buffer, 0x14u);
-    if (Class_08CDA730_get_ip_address(game, &g_08D69170, address_of(buffer), 0x80u) != 0u) {
+    if (Class_08CDA730_get_ip_address(game, &g_network_manager, address_of(buffer), 0x80u) != 0u) {
         GT_LOCAL(u32, text, 0xCu);
         GT_LOCAL(u32, holder, 0x10u);
         String_from_text(game, pointer_cast<Object_08B85EB8>(&text), &buffer, frame.at(3u));
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 
     } else {
         GT_LOCAL(u32, text, 4u);
         GT_LOCAL(u32, holder, 8u);
-        String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_08C8E67C, frame.at(2u));
+        String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_network_interface_default_text, frame.at(2u));
         StringObject_make(game, &holder, &text);
         assign_and_destroy_362(game.rt, game.ctx, self, address_of(holder));
         release_string_362(game.rt, game.ctx, text, frame.at(0u));
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 
 GT_FUNCTION(0x08A31A18u, mHttp3_destroy_and_free, Void, (Game &game, Ptr<mHttp3> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CD14C0;
+        self->method_table = methods_of_mHttp3;
         const u32 member = self->f18;
         if (member != 0u) {
             call_virtual(game, member, 0u, {member, self->f14});
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08A31B54u, mHttp3_register_members, Word, (Game &game, Ptr<Object_
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, handle);
 
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A31A88u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08A31A88u);
     register_named_method(game, self, text_08CACA4C, 0x08A31AC8u);
     register_named_method(game, self, text_08CACA54, 0x08A31AC8u);
     register_named_method(game, self, text_08CACA58, 0x08A31B0Cu);

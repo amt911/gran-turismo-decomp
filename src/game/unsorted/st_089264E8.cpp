@@ -217,15 +217,15 @@ GT_FUNCTION(0x08929F14u, init_or_destroy_static_globals, Void, (Game &game, u32 
     }
     if (priority != 0xFFFFu) return;
     if (mode == 1u) {
-        func_08929C64(game, &g_08CF2910);
-        func_08929D88(game, table_08CF290C);
-        func_0892A7D0(game, &g_08CF2900);
+        func_08929C64(game, &g_static_class_instance);
+        func_08929D88(game, table_class_methods);
+        func_0892A7D0(game, &g_static_global_object);
     } else {
-        destroy_vector_range(game, g_08CF2900->f0, g_08CF2904);
-        const u32 block = g_08CF2900->f0;
+        destroy_vector_range(game, g_static_global_object->f0, g_08CF2904);
+        const u32 block = g_static_global_object->f0;
         if (block != 0u) gt_libc_free(game, block);
-        Class_08CC6318_destroy(game, table_08CF290C);
-        Class_08CC62F8_destroy(game, &g_08CF2910);
+        Class_08CC6318_destroy(game, table_class_methods);
+        Class_08CC62F8_destroy(game, &g_static_class_instance);
     }
 }
 
@@ -236,7 +236,7 @@ GT_FUNCTION(0x08929FD8u, find_value_by_name_or_single, Word, (Game &game, Ptr<u8
     if (name == 0u) name = text_08CA1AB4;
     Ptr<Object_08929FD8_first> first = 0u;
     u32 visited = 0u;
-    for (Ptr<Object_08929FD8_first> node = g_08D76A14; node != 0u; node = node->f0) {
+    for (Ptr<Object_08929FD8_first> node = g_shared_object_list; node != 0u; node = node->f0) {
         ++visited;
         const u32 value = get_value_if_name_matches(game, node->f4, name);
         if (visited == 1u) first = node;

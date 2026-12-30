@@ -127,7 +127,7 @@ GT_FUNCTION(0x08AF842Cu, func_08AF842C, Void, (Game &)) {
 // reset_pending_object(object): when an object is pending (0x08D471B8), clears it, stops the object's handle
 // at +0x94 if it has one and its count at +0xC is non-zero, then resets the state at 0x08D472AC.
 GT_FUNCTION(0x08AF8434u, reset_pending_object, Void, (Game &game, Ptr<Object_088853F0_1> object)) {
-    constexpr u32 kPendingObject = &g_08D471B8;
+    constexpr u32 kPendingObject = &g_current_track;
     if (word(game, kPendingObject) == 0u) return;
     put(game, kPendingObject, 0u);
     if (object->track_id != 0u) {
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08AF8434u, reset_pending_object, Void, (Game &game, Ptr<Object_088
 
 // reset_current_pending_object(): reset_pending_object(the current object's first word), when there is a current object.
 GT_FUNCTION(0x08AF8490u, reset_current_pending_object, Void, (Game &game)) {
-    constexpr u32 kCurrentObject = &g_08D471B8;
+    constexpr u32 kCurrentObject = &g_current_track;
     const Ptr<Object_08AF8490_object> object = word(game, kCurrentObject);
     if (object != 0u) reset_pending_object(game, object->f0);
 }
@@ -256,16 +256,16 @@ GT_FUNCTION(0x08AF88C4u, set_slot_values, Word, (Game &game, Ptr<Object_08AF88C4
 // +0xC is set.
 GT_FUNCTION(0x08AF8904u, set_current_track, Void, (Game &game, Ptr<Object_088853F0_1> self, Ptr<Object_08AF7FF8_1> requested_track)) {
     const Ptr<Object_08AF7FF8_1> track = requested_track != 0u ? requested_track : Ptr<Object_08AF7FF8_1>(self->track);
-    if (track == g_08D471B8) {
+    if (track == g_current_track) {
         // the value compared with
         return;
     }
     {
         GT_FRAME(0x10u);
-        if (g_08D471B8 != 0u) (void)reset_current_pending_object(game);
-        const u32 stamp = g_08D47294;
-        g_08D471B8 = track;
-        g_08D472FC = 0u;
+        if (g_current_track != 0u) (void)reset_current_pending_object(game);
+        const u32 stamp = g_track_stamp;
+        g_current_track = track;
+        g_object_matrix_active = 0u;
         self->stamp = stamp;
         if ((track->flags & 2u) != 0u) (void)render::keep_view(game);
     }
@@ -364,7 +364,7 @@ GT_FUNCTION(0x08AF8FF0u, set_frame_if_changed, Void, (Game &game, Ptr<Object_08A
 GT_FUNCTION(0x08AF9010u, set_up_loaded_resources, Void, (Game &game, Ptr<Object_088853F0_1> self)) {
     GT_FRAME(0xA0u);
     GT_LOCAL(u8, local_0, 0u);
-    const Ptr<Object_08AF9010_seed> seed = &g_08CE0A00;
+    const Ptr<Object_08AF9010_seed> seed = &g_mipmap_override_level;
     const u32 early = func_08AF7FEC(game, self);
     if (early != 0u) return;
     if (self->f4C != 0u) (void)func_08AFC9F4(game, self->f4C);
@@ -510,37 +510,37 @@ GT_FUNCTION(0x08AF9544u, set_value_by_name, Word, (Game &game, Ptr<Object_08AF95
 GT_FUNCTION(0x08AF95B4u, set_global_range, Void, (Game &game, u32 minimum, u32 maximum)) {
     const u32 low = minimum == 0xFFFFFFFFu ? 0x80000000u : minimum;
     const u32 high = maximum == 0xFFFFFFFFu ? 0x7FFFFFFFu : maximum;
-    g_08D47268 = high;
-    g_08D47264 = low;
+    g_range_high = high;
+    g_range_low = low;
 }
 
 // Stores two words at 0x08D4725C and 0x08D47260; a1 = -1 becomes 0x7FFFFFFF and a0 is complemented when -1.
 GT_FUNCTION(0x08AF95E8u, set_index_bounds, Void, (Game &game, u32 value, u32 second)) {
     const u32 first = (~value == 0u) ? 0x80000000u : value;
     if (second == 0xFFFFFFFFu) second = 0x7FFFu << 16 | 0xFFFFu;
-    g_08D4725C = first;
-    g_08D47260 = second;
+    g_index_bound_low = first;
+    g_index_bound_high = second;
 }
 
 GT_FUNCTION(0x08AF961Cu, init_static_globals, Word, (Game &game, u32 construct, u32 priority)) {
     // Static initialiser: two {min, max} 64-bit limits and two zeroed arrays.
     if (construct != 1u || priority != 0xFFFFu) return 0xFFFFu;
-    g_08D47260 = 0x7FFFFFFFu;
-    g_08D4725C = 0x80000000u;
-    g_08D47268 = 0x7FFFFFFFu;
-    g_08D47264 = 0x80000000u;
-    for (u32 entry = &g_08D471C4; entry != &g_08D47204; entry += 0x10u) {
+    g_index_bound_high = 0x7FFFFFFFu;
+    g_index_bound_low = 0x80000000u;
+    g_range_high = 0x7FFFFFFFu;
+    g_range_low = 0x80000000u;
+    for (u32 entry = &g_sprite_entries; entry != &g_fog_colour_scale; entry += 0x10u) {
         put(game, entry, 0u);
         put(game, entry + 4u, 0u);
         put(game, entry + 8u, 0u);
         put(game, entry + 0xCu, 0u);
     }
-    for (u32 entry = &g_08D470F8; entry != &g_08D471B8; entry += 0xCu) {
+    for (u32 entry = &g_08D470F8; entry != &g_current_track; entry += 0xCu) {
         put(game, entry, 0u);
         put(game, entry + 4u, 0u);
         put(game, entry + 8u, 0u);
     }
-    return &g_08D471B8;
+    return &g_current_track;
 }
 
 // run_script_for_entry(this, i, j, x): with j below the half +0x10 and x set: k = the word (+0x30 table, 48-byte rows j, word i)+0x20 and, when it isn't
@@ -1345,7 +1345,7 @@ GT_FUNCTION(0x08AFBD44u, reset_state_on_request, Word, (Game &game, u32 kind, u3
     if (priority != 0xFFFFu) return 0xFFFFu;
     g_08D472B8 = static_cast<u8>(kind);
     g_08D472AC = 0u;
-    g_08D472B0 = 0u;
+    g_script_mode = 0u;
     g_08D472B4 = 0u;
     return 0xFFFFu;
 }

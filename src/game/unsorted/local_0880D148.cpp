@@ -70,7 +70,7 @@ u32 value_add_sub(Game &game, u32 self, u32 target, u32 holder, bool subtract) {
 } // namespace
 
 GT_FUNCTION(0x0880D148u, Class_08CBCD10_find_value_by_path, Word, (Game &game, Ptr<Object_0880B5D8> self, Ptr<u8> text)) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_089A33F0_1, local_4, 4u);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x0880D148u, Class_08CBCD10_find_value_by_path, Word, (Game &game, P
 }
 
 GT_FUNCTION(0x0880D1E0u, Class_08CBCD10_has_key_by_path, Word, (Game &game, Ptr<Object_0880B5D8> self, Ptr<u8> text)) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_089A32C4_1, local_4, 4u);
@@ -98,10 +98,10 @@ GT_FUNCTION(0x0880D1E0u, Class_08CBCD10_has_key_by_path, Word, (Game &game, Ptr<
 // 0x089FD040(self): destructor. Stores the vtables 0x08CC7808 at +0 and 0x08CC79A4 at +0x38, destroys self + 0x68,
 // releases the string at self->+0x64 (0x08D74FD0 / String_free_block), runs mNode_destroy_2(self) and frees self (0x6C bytes).
 GT_FUNCTION(0x089FD040u, mExternalNode_destroy_and_free, Void, (Game &game, Ptr<Object_08808D54> self)) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
-    self->method_table = pointer_cast<Object_0880FA20_table>(methods_08CC7808);
+    self->method_table = pointer_cast<Object_0880FA20_table>(methods_of_mExternalNode);
     put(game, self + 0x38u, methods_08CC79A4);
     gt_core_holder_destroy(game, self + 0x68u);
     release_cell(game, word(game, self + 0x64u), frame.at(0u), kEmptyStringRep, kStringRepDestroy);
@@ -113,10 +113,10 @@ GT_FUNCTION(0x089FD040u, mExternalNode_destroy_and_free, Void, (Game &game, Ptr<
 // and self + 0x108, releases the string at self->+0x104 (0x08D74FD0 / String_free_block), runs Class_08CCEF10_destroy(self + 0xE8)
 // and mWidget_destroy_2(self).
 GT_FUNCTION(0x08A028F4u, mComposite_destroy, Word, (Game &game, Ptr<mComposite> self)) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
-    self->method_table = methods_08CB9A00;
+    self->method_table = methods_of_mComposite;
     self->secondary_method_table = methods_08CB9C58;
     gt_core_holder_destroy(game, self + 0x10Cu);
     gt_core_holder_destroy(game, address_of(self->lookup_table));

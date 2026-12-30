@@ -159,7 +159,7 @@ GT_FUNCTION(0x08A68E00u, write_line, Void, (Game &game, Ptr<Object_08A68D78> sel
 GT_FUNCTION(0x08A68F54u, hTextWriter_holder_from, Void, (Game &game, u32 out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A7026C(game, out, &g_08CF6ED8);
+        func_08A7026C(game, out, &g_empty_holder);
     }
     hTextWriter_take_or_empty(game, out, source);
 }

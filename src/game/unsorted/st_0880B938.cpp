@@ -17,7 +17,7 @@ using namespace structured;
 // Under the lock at self, passes the frame interval (word +0xF0 of the object at 0x08CFFAAC, times 1e-6,
 // clamped to [1/60, 0.05]) to 0x08869444 for the member at self + 0x30.
 GT_FUNCTION(0x0880B938u, update_menu_locked, Word, (Game &game, Ptr<Object_0880B5E8> self)) {
-    const Ptr<Object_0880B938_source> source = g_08CFFAAC;
+    const Ptr<Object_0880B938_source> source = g_global_manager;
     {
         GT_FRAME(0x20u);
         const float shortest = float_of(0x3C888889u);

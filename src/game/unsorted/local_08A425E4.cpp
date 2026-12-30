@@ -19,7 +19,7 @@ using namespace structured;
 namespace {
 
 void release_string(Game &game, u32 holder, u32 tag) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     const u32 data = word(game, holder);
     if (data == kEmptyStringRep + 0xCu) return;
     if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
@@ -47,7 +47,7 @@ u32 call_name(Game &game, u32 child, u32 out_slot) {
 // temporary string is released through its use count, and the "HObject" / "MDomNodeList" / "MDomNode" / "HArray" checks are
 // gt_core_null_object_check calls (a `jr ra` stub in this build, so the code continues with the null pointer, as the original does).
 GT_FUNCTION(0x08A425E4u, serialize_to_xml, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A40FB0_1> node, Ptr<u32> name, u32 depth)) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     GT_FRAME(0xE0u);
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(Object_08B88F44, local_14, 0x14u);

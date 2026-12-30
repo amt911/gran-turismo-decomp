@@ -147,7 +147,7 @@ GT_FUNCTION(0x0887DE44u, func_0887DE44, Void, (Game &game, Ptr<Object_0887D38C> 
     list->method_table = pointer_cast<Object_08BA3BA4_vtable>(methods_08CC0F88);
     list->f4 = 0u;
     list->f8 = 0u;
-    for (u32 i = 0u; i < 2u; ++i) list->table_entries[i] = table_08D752A4;
+    for (u32 i = 0u; i < 2u; ++i) list->table_entries[i] = table_shared_text;
     for (u32 i = 0u; i < 2u; ++i) {
         list->slots[i].f0 = 0u;
         list->slots[i].f4 = 0u;

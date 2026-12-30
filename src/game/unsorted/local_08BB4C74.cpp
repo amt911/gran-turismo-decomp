@@ -17,10 +17,10 @@ using namespace structured;
 namespace {
 
 void pool_init(Game &game, u32 once) {
-    constexpr u32 kOnce = &g_08D75F50;
-    constexpr u32 kPool = &g_08D75F5C;
+    constexpr u32 kOnce = &g_pool_state_is_ready;
+    constexpr u32 kPool = &g_pool_state;
     constexpr u32 kBlockLimit = 0x1001u;
-    constexpr u32 kSentinel = &g_08D75F68;
+    constexpr u32 kSentinel = &g_pool_list_sentinel;
     constexpr u32 kAtexit = 0x088B8234u;
     if (u8_at(game, kOnce) != 0u) return;
     if (static_cast<u32>(cxa_guard_acquire(game, once)) == 0u) return;
@@ -39,7 +39,7 @@ void pool_init(Game &game, u32 once) {
 }
 
 u32 find_record_below(Runtime &rt, u32 block) {
-    constexpr u32 kPool = &g_08D75F5C;
+    constexpr u32 kPool = &g_pool_state;
     const u32 hint = word(rt, kPool + 0x14u);
     u32 node = hint;
     for (;;) {
@@ -57,8 +57,8 @@ u32 find_record_below(Runtime &rt, u32 block) {
 }
 
 void free_block(Game &game, u32 start) {
-    constexpr u32 kPool = &g_08D75F5C;
-    pool_init(game, &g_08D75F50);
+    constexpr u32 kPool = &g_pool_state;
+    pool_init(game, &g_pool_state_is_ready);
     const u32 block = start - 8u;
     const u32 node = find_record_below(game, block);
     put(game, kPool + 0x20u, word(game, kPool + 0x20u) - word(game, block + 4u));
@@ -81,7 +81,7 @@ void free_block(Game &game, u32 start) {
 }
 
 u32 allocate_blocks(Game &game, u32 want, u32 spare) {
-    constexpr u32 kPool = &g_08D75F5C;
+    constexpr u32 kPool = &g_pool_state;
     for (;;) {
         const u32 circle = word(game, kPool + 0x14u);
         u32 node = circle;

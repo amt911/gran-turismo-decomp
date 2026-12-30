@@ -85,7 +85,7 @@ GT_FUNCTION(0x08ADC764u, find_name_in_all_banks, Word, (Game &game, Ptr<u8> key,
     put(game, out_slot, out);
     call_enter_hook(game);
     VariableFrame block(game, 0u);
-    const Ptr<Object_08ADC764_slot> table = block.alloca_bytes(g_08D40630 * 4u, 0xFu, 4u);
+    const Ptr<Object_08ADC764_slot> table = block.alloca_bytes(g_entry_count * 4u, 0xFu, 4u);
     const u32 count = copy_chain_to_array(game, pointer_cast<u32>(table));
     visible.set(3u, count);
     call_leave_hook(game);

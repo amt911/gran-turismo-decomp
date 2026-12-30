@@ -63,6 +63,6 @@ GT_TABLE(u32, methods_08CD7D50, 0x08CD7D50u);
 GT_TABLE(u32, methods_08CD7D60, 0x08CD7D60u);
 GT_TABLE(u32, methods_08CD7E40, 0x08CD7E40u);
 GT_TABLE(u32, methods_08CD7EB0, 0x08CD7EB0u);
-GT_TABLE(u32, table_08CD7EC8, 0x08CD7EC8u);
+GT_TABLE(u32, table_crc_lookup, 0x08CD7EC8u);
 
 }  // namespace gt::game

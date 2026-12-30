@@ -23,7 +23,7 @@ namespace {
 
 // Drops one reference of the string whose characters start at `data` and frees it at the last one. The shared empty string stays.
 void release_string_r2277(Game &game, u32 data) {
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     const u32 header = data - 0xCu;
     if (header == kEmptyString) return;
     if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;

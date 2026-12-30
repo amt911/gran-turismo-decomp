@@ -35,8 +35,8 @@ namespace {
 // header 0x08D74FD0 is not counted. v0 is that address, or what the last call left.
 static void release_text_354(Runtime &rt, AllegrexContext &ctx, u32 text, u32 sink) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, sink});
 }
 
@@ -69,7 +69,7 @@ GT_FUNCTION(0x089F7C44u, set_all_end_values_2, Void, (Game &game, Ptr<Object_089
 // One-time setup, guarded by the byte at 0x08CF5B18, of the three-word block at 0x08CF5B20; returns that block.
 GT_FUNCTION(0x089F9BFCu, get_static_three_words, Word, (Game &game)) {
     const Ptr<s8> guard = table_08CF5B18;
-    const Ptr<Object_08C0E874> block = &g_08CF5B20;
+    const Ptr<Object_08C0E874> block = &g_static_three_words_table;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         block->capacity_end = 0u;
@@ -117,7 +117,7 @@ GT_FUNCTION(0x089F9D80u, construct_from_single_record, Void, (Game &game, Ptr<Ob
 // One-time setup, guarded by the byte at 0x08CF5B10, of the record at 0x08CF5B2C; returns that record.
 GT_FUNCTION(0x089F9E54u, get_static_tree, Word, (Game &game)) {
     const Ptr<s8> guard = table_08CF5B10;
-    const Ptr<Object_0896BF44> record = &g_08CF5B2C;
+    const Ptr<Object_0896BF44> record = &g_static_string_tree;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         record->string_tree.rightmost.f0 = &g_08CF5B30;
@@ -196,10 +196,10 @@ GT_FUNCTION(0x089FCD60u, mExternalNode_construct, Void, (Game &game, Ptr<Object_
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     mNode_construct(game, pointer_cast<mNode>(object));
-    object->method_table = pointer_cast<Object_0880FA20_table>(methods_08CC7808);
+    object->method_table = pointer_cast<Object_0880FA20_table>(methods_of_mExternalNode);
     put(game, object + 0x38u, methods_08CC79A4);
     String_from_text(game, object + 0x64u, source, frame.at(2u));
-    func_08A5D414(game, object + 0x68u, &g_08CF6ED8);
+    func_08A5D414(game, object + 0x68u, &g_empty_holder);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), source, frame.at(1u));
     func_089FCA70(game, object, &local_4);
     release_text_354(game.rt, game.ctx, local_4, frame.at(0u));

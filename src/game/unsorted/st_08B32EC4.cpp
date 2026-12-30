@@ -35,9 +35,9 @@ GT_FUNCTION(0x08B33328u, run_static_init_or_teardown_2, Void, (Game &game, u32 k
         if (value == 0xFFFFu) {
             {
                 GT_FRAME(0x10u);
-                Class_08CD0E30_construct(game, &g_08D691F0, text_08CB54C0, 0u);
+                Class_08CD0E30_construct(game, &g_controller_poll_globals, text_08CB54C0, 0u);
             }
-            reset_kind_one_state(game, &g_08D691D8);
+            reset_kind_one_state(game, &g_controller_sampling_state);
             return;
         }
     } else if (kind == 0u) {
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08B33328u, run_static_init_or_teardown_2, Void, (Game &game, u32 k
                 GT_FRAME(0x10u);
                 func_08B34DA0(game);
             }
-            Class_08CD0E30_destroy(game, &g_08D691F0);
+            Class_08CD0E30_destroy(game, &g_controller_poll_globals);
             return;
         }
     }
@@ -56,24 +56,24 @@ GT_FUNCTION(0x08B33328u, run_static_init_or_teardown_2, Void, (Game &game, u32 k
 // 0x08D6925C and shifts the later entries down. Returns 1 when the index was not negative, else 0.
 GT_FUNCTION(0x08B33950u, remove_table_entry, Word, (Game &game, u32 object)) {
     GT_FRAME(0x10u);
-    enter_critical_section(game, &g_08D69214);
+    enter_critical_section(game, &g_tracked_file_table_lock);
     const u32 found = find_key_position(game, object);
     const s32 index = signed_of(found);
     u32 kept = 0u;
     if (index >= 0) {
         kept = 1u;
-        const u32 count = g_08D6925C;
+        const u32 count = g_tracked_file_count;
         const s32 remaining = signed_of(count - 1u);
-        g_08D6925C = count - 1u;
+        g_tracked_file_count = count - 1u;
         if (index < remaining) {
             for (s32 i = 0; i < remaining - index; ++i) {
-                const Ptr<Object_08B33950_from> from = table_08D6921C + static_cast<u32>(index + i + 1) * 4u;
-                const Ptr<Object_08B33950_to> to = table_08D6921C + static_cast<u32>(index + i) * 4u;
+                const Ptr<Object_08B33950_from> from = table_tracked_file_handles + static_cast<u32>(index + i + 1) * 4u;
+                const Ptr<Object_08B33950_to> to = table_tracked_file_handles + static_cast<u32>(index + i) * 4u;
                 to->f0 = from->f0;
             }
         }
     }
-    leave_critical_section(game, &g_08D69214);
+    leave_critical_section(game, &g_tracked_file_table_lock);
     return kept;
 }
 

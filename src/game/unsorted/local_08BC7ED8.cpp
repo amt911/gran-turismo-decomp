@@ -27,7 +27,7 @@ namespace {
 // The words that hold the pointers to the names "coursedata" and "runway", and the shared empty string representation.
 constexpr u32 kCoursedata = &g_08CE128C;
 constexpr u32 kRunway = &g_08CE1288;
-constexpr u32 kEmptyString = data_08D75298;
+constexpr u32 kEmptyString = data_shared_empty_cell;
 
 // release_block where the original still holds a looked-up word in the second argument register, so the virtual functions get it too.
 void release_carrying(Game &game, u32 block, u32 carried) {

@@ -91,7 +91,7 @@ GT_FUNCTION(0x08AD0058u, count_request_and_dispatch, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08AD023Cu, Class_08CD6B88_construct_2, Void, (Game &game, Ptr<Object_08ACFF80> self)) {
     {
         GT_FRAME(0x10u);
-        (void)Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_08D77204, &g_08D771D0);
+        (void)Class_08CD6450_construct_2(game, pointer_cast<Object_08A1AA24>(self), table_screen_frame_callbacks, &g_screen_frame_entries);
     }
     self->method_table = methods_08CD6B88;
     self->f60 = 0u;
@@ -158,9 +158,9 @@ GT_FUNCTION(0x08AD03ECu, set_default_settings_2, Word, (Game &game, Ptr<Object_0
     self->f430 = 0u;
     copy_constant_string(game, &local_0, 0x20u);
     gt_libc_sprintf(game, self + 0x11u, text_08CB49E0, address_of(local_0));
-    for (u32 i = 0; i < 4u; ++i) self->f211[i] = table_08CB4A00[i];
+    for (u32 i = 0; i < 4u; ++i) self->f211[i] = table_default_settings[i];
     self->f215 = g_08CB4A04;
-    return word(game, table_08CB4A00);
+    return word(game, table_default_settings);
 }
 
 GT_FUNCTION(0x08AD056Cu, func_08AD056C, Void, (Game &)) {
@@ -299,7 +299,7 @@ GT_FUNCTION(0x08AD0828u, func_08AD0828, Void, (Game &game)) {
 
 // 0x08AD0830: lui a0, 0x9; j 0x08B3252C; addiu a0, a0, -0x3390 -> a0 = 0x08D69170.
 GT_FUNCTION(0x08AD0830u, func_08AD0830, Void, (Game &game)) {
-    Class_08CDA730_shut_down_network(game, &g_08D69170);
+    Class_08CDA730_shut_down_network(game, &g_network_manager);
 }
 
 GT_FUNCTION(0x08AD08A4u, create_thread_and_notify_instance, Void, (Game &game)) {
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08AD08A4u, create_thread_and_notify_instance, Void, (Game &game)) 
         GT_FRAME(0x10u);
         create_global_thread_once(game);
     }
-    const Ptr<Object_08AD08A4_object> object = g_08CFFAAC;
+    const Ptr<Object_08AD08A4_object> object = g_global_manager;
     const Ptr<Object_08AD08A4_table> table = object->f0;
     call_address(game, table->f20, {object});
 }
@@ -1445,13 +1445,13 @@ GT_FUNCTION(0x08AD30B0u, initialize_voice_pool_object, Word, (Game &game, Ptr<Ob
         const Ptr<Object_08AD6AB8> buffer = static_cast<u32>(operator_new(game, 0xA0u));
         initialize_voice_pool(game, buffer, 0x80u, 0x18u);
         self->member.f0 = buffer;
-        if (g_08D77260 == 0) {
-            if (static_cast<u32>(cxa_guard_acquire(game, &g_08D77260)) != 0u) {
-                g_08D77268 = methods_08CD6CF0;
-                cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D77260));
+        if (g_voice_pool_object_is_ready == 0) {
+            if (static_cast<u32>(cxa_guard_acquire(game, &g_voice_pool_object_is_ready)) != 0u) {
+                g_voice_pool_object = methods_08CD6CF0;
+                cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_voice_pool_object_is_ready));
             }
         }
-        self->member.f4 = &g_08D77268;
+        self->member.f4 = &g_voice_pool_object;
         func_08C3DECC(game, address_of(self->f2A4));
         result = LightMutex_create(game, address_of(self->mutex));
         self->f1D0.f70 = 0x3F800000u;
@@ -1515,17 +1515,17 @@ GT_FUNCTION(0x08AD34E0u, release_all_entries_2, Word, (Game &game, Ptr<Object_08
 }
 
 GT_FUNCTION(0x08AD354Cu, func_08AD354C, Word, (Game &game)) {
-    return get_dynres_string_member_value(game, pointer_cast<Object_08C1A0C4>(&g_08D404AC));
+    return get_dynres_string_member_value(game, pointer_cast<Object_08C1A0C4>(&g_dynres_string_member));
 }
 
 // construct_or_destroy_global with other constants:
 GT_FUNCTION(0x08AD3558u, construct_or_destroy_global_2, Word, (Game &game, u32 initialize, u32 priority)) {
     if (initialize == 1u) {
-        if (priority == 0xFFFFu) return Class_08CD6D20_construct(game, &g_08D404AC, text_08CB4A20, text_08CB4A30);
+        if (priority == 0xFFFFu) return Class_08CD6D20_construct(game, &g_dynres_string_member, text_08CB4A20, text_08CB4A30);
         return 0xFFFFu;
     }
     if (initialize != 0u) return 1u;
-    if (priority == 0xFFFFu) return Class_08CD6D20_destroy(game, &g_08D404AC);
+    if (priority == 0xFFFFu) return Class_08CD6D20_destroy(game, &g_dynres_string_member);
     return 0xFFFFu;
 }
 
@@ -1659,12 +1659,12 @@ GT_FUNCTION(0x08AD3970u, find_record_index_by_key_2, Word, (Game &game, Ptr<Obje
 
 // get_global_object_field_18 with other constants:
 GT_FUNCTION(0x08AD3B40u, get_global_object_field_10, Word, (Game &game)) {
-    const Ptr<Object_08AD3B40_object> object = g_08D404CC;
+    const Ptr<Object_08AD3B40_object> object = g_global_record_table;
     return object != 0u ? u32(object->f10) : 0u;
 }
 
 GT_FUNCTION(0x08AD3BA4u, find_global_record_by_key, Word, (Game &game, Ptr<u8> key)) {
-    const Ptr<Object_08AD393C> head = g_08D404CC;
+    const Ptr<Object_08AD393C> head = g_global_record_table;
     if (head == 0u) {
         return 0u;
     }
@@ -1678,7 +1678,7 @@ GT_FUNCTION(0x08AD3BA4u, find_global_record_by_key, Word, (Game &game, Ptr<u8> k
 
 // Field 0x18 of the object in a global, or 0 without one.
 GT_FUNCTION(0x08AD3BF8u, get_global_object_field_18, Word, (Game &game)) {
-    const Ptr<Object_08AD3BF8_object> object = g_08D404CC;
+    const Ptr<Object_08AD3BF8_object> object = g_global_record_table;
     return object != 0u ? u32(object->f18) : 0u;
 }
 

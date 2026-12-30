@@ -44,11 +44,11 @@ using namespace st_0880BD18;
 GT_FUNCTION(0x0880BD18u, mSceneFace_construct_2, Word, (Game &game, Ptr<mSceneFace> self)) {
     GT_FRAME(0x10u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->method_table = methods_08CBA148;
+    self->method_table = methods_of_mSceneFace;
     self->secondary_method_table = methods_08CBA380;
     self->current_object.f4 = 0u;
     self->current_object.f0 = 0u;
-    return methods_08CBA148;
+    return methods_of_mSceneFace;
 }
 
 } // namespace gt::game

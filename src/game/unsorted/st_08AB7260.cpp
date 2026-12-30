@@ -26,7 +26,7 @@ namespace {
 // Drops one reference of the string whose characters are at `text`; frees it on the last one (the empty string is kept).
 static void release_string_r169(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {header + 8u, 0xFFFFFFFFu})) > 0) return;
     call(rt, ctx, 0x08B8542Cu, {header, allocator});
 }

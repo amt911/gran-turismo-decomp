@@ -121,10 +121,10 @@ GT_FUNCTION(0x08B09FA0u, send_record_request, Word, (Game &game, Ptr<Object_08B0
 // Under the lock at 0x08D473E8, asks the object at (*self)+0x110 about a kind a1 (0 = the default kind at 0x08CE0A24): kind 2
 // answers whether virtual +0x9C is non-null, kind 5 returns virtual +0x9C if virtual +0x18 says 5, anything else 0.
 GT_FUNCTION(0x08B0A83Cu, is_communicator_initialized, Word, (Game &game, Ptr<Object_08B0A83C> self, u32 kind)) {
-    const u32 mutex = &g_08D473E8;
+    const u32 mutex = &g_session_mutex;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, mutex);
-    if (kind == 0u) kind = g_08CE0A24;
+    if (kind == 0u) kind = g_default_parameter;
     const u32 object = self->f0->f110;
     u32 result = 0u;
     if (object != 0u) {

@@ -36,7 +36,7 @@ constexpr u32 kTemporalAntialias = data_08CF6568;        // u8 flag
 constexpr u32 kEnterButtonParameter = &g_08CF6540;
 constexpr u32 kTextCross = text_08CABB64;                // "cross"
 constexpr u32 kTextCircle = text_08CABB5C;               // "circle"
-constexpr u32 kGameRecordStructure = &g_08CE28E4;      // global: the game-record structure object
+constexpr u32 kGameRecordStructure = &g_game_record_value;      // global: the game-record structure object
 
 // The native-page calls go through their address constants: natives.hpp already declares them.
 void destroy_holder(Game &game, u32 holder) { (void)call_address(game, gt_core_holder_destroy_address, {holder}); }

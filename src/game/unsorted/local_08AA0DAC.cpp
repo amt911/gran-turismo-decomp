@@ -30,7 +30,7 @@ u32 owner_of(Game &game, u32 self) {
 }
 
 void release_string(Game &game, u32 slot, u32 scratch) {
-    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kEmptyRep = &g_empty_string_sentinel;
     const u32 data = word(game, slot);
     const u32 rep = data - 0xCu;
     if (rep == kEmptyRep) return;
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08AA0DACu, build_builtin_module, Void, (Game &game, Ptr<u32> self)
 
     acquire_initialized_instance(game, address_of(text_a));
     const Ptr<hModule> object = allocate_memory(game, 0x38u, 4u);
-    hModule_construct(game, object, table_08CF6F38);
+    hModule_construct(game, object, table_builtin_module);
     put(game, frame.at(8u), object);
     Holder_copy(game, self, frame.at(8u));
 
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AA0DACu, build_builtin_module, Void, (Game &game, Ptr<u32> self)
         if (data == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, out, 0x34u);
         copy_second_value_locked(game, &out, data);
-        define_converted_value(game, owner, table_08CF6FF0, address_of(out));
+        define_converted_value(game, owner, table_module_value, address_of(out));
         gt_core_holder_destroy(game, &out);
     }
     // two strings built from the literal at 0x08CB294C (1 byte at sp+5) and released, then registered

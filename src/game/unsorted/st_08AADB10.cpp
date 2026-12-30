@@ -59,7 +59,7 @@ GT_FUNCTION(0x08AAF55Cu, hVoid_enlist_at_start, Word, (Game &game)) {
 
 // Tail call to 0x08AAF9C8 with a0 = word(0x08CFF898) and v0 = 0x08D00000 (seen by the callee on entry).
 GT_FUNCTION(0x08AAFB68u, hVoid_fill_class, Word, (Game &game)) {
-    const Ptr<Object_08808D54> table = g_08CFF898;
+    const Ptr<Object_08808D54> table = g_void_class_handle;
     return hVoid_register_members(game, table);
 }
 
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AAFF20u, hUShort_enlist_at_start, Word, (Game &game)) {
 
 // Tail call to 0x08AB102C with a0 = word(0x08CFF8B4) and v0 = 0x08D00000 (seen by the callee on entry).
 GT_FUNCTION(0x08AB11CCu, hUShort_fill_class, Word, (Game &game)) {
-    const Ptr<Object_08808D54> table = g_08CFF8B4;
+    const Ptr<Object_08808D54> table = g_ushort_class_handle;
     return hUShort_register_members(game, table);
 }
 
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08AB16A4u, hUByte_enlist_at_start, Word, (Game &game)) {
 
 // Tail call to 0x08AB27D8 with a0 = word(0x08CFF8D0) and v0 = 0x08D00000 (seen by the callee on entry).
 GT_FUNCTION(0x08AB2978u, hUByte_fill_class, Word, (Game &game)) {
-    const Ptr<Object_08808D54> table = g_08CFF8D0;
+    const Ptr<Object_08808D54> table = g_ubyte_class_handle;
     return hUByte_register_members(game, table);
 }
 
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08AB2C5Cu, hTextReader_enlist_at_start, Word, (Game &game)) {
 
 // Tail call to 0x08AB3034 with a0 = word(0x08CFF8EC) and v0 = 0x08D00000 (seen by the callee on entry).
 GT_FUNCTION(0x08AB315Cu, hTextReader_fill_class, Word, (Game &game)) {
-    const Ptr<Object_08808D54> table = g_08CFF8EC;
+    const Ptr<Object_08808D54> table = g_text_reader_class_handle;
     return hTextReader_register_members(game, table);
 }
 
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08AB315Cu, hTextReader_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x08AB3258u, read_all_into_string, Word, (Game &game, Ptr<Object_08AB3258> string, Ptr<Object_08A70D40> source)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
-    string->f0 = pointer_cast<u8>(&g_08D74FDC);
+    string->f0 = pointer_cast<u8>(&g_empty_string_table);
     for (;;) {
         const u32 character = read_char_counting_lines(game, source);
         if (character == 0xFFFFFFFFu) break;
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08AB3258u, read_all_into_string, Word, (Game &game, Ptr<Object_08A
         }
         Ptr<u8> current = string->f0;
         const u32 length = word(game, current - 0xCu);
-        const u32 terminator = g_08CB7430;
+        const u32 terminator = g_narrow_string_terminator;
         put8(game, current + length, byte);
         current = string->f0;
         put(game, current - 4u, 0u);

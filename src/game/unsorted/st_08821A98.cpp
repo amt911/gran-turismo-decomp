@@ -63,7 +63,7 @@ GT_FUNCTION(0x0883F654u, MSpecDB_getCarsInRaceSet, Void, (Game &game, u32 slot, 
     }
     const u32 base = arg - 0xCu;
       // the compared constant, still in the result register at the next call
-    if (base != &g_08D74FD0) {
+    if (base != &g_empty_string_sentinel) {
         const u32 result = exchange_and_add(game, arg - 4u, 0xFFFFFFFFu);
         if (signed_of(result) <= 0) String_free_block(game, base);
     }

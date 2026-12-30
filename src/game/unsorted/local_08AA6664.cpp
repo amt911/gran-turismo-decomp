@@ -85,7 +85,7 @@ GT_FUNCTION(0x08AA6664u, write_string_index, Word, (Game &game, Ptr<Object_08AA5
         put(game, frame.at(0x20u), low);
         local_8 = high & 0xFFu;
         const u32 rep = field - 0xCu;
-        if (rep != &g_08D74FD0) {
+        if (rep != &g_empty_string_sentinel) {
             const u32 answer = exchange_and_add(game, field - 4u, 0xFFFFFFFFu);
             if (static_cast<s32>(answer) <= 0) String_free_block(game, rep);
         }

@@ -21,7 +21,7 @@ using namespace structured;
 GT_FUNCTION(0x08926D84u, Class_08CC6150_step_random_eased_value, Float, (Game &game, Ptr<Object_089264E8> self, float requested)) {
     GT_FRAME(0x20u);
     const float level = convert_bits_to_unit_float(game, step_random_state(game, &g_08CF28A8));
-    if (g_08CF28AC != 0u) return psp_mul(self->f4, float_of(0x3B800000u));
+    if (g_frozen_flag != 0u) return psp_mul(self->f4, float_of(0x3B800000u));
     const u32 counter = self->counter;
     const bool loud = float_of(0x3F55F92Du) < level;
     if (signed_of(counter) < 2) {
@@ -37,7 +37,7 @@ GT_FUNCTION(0x08926D84u, Class_08CC6150_step_random_eased_value, Float, (Game &g
     const float top = self->f8;
     const float base = self->f4;
     integrate_value_in_substeps(game, pointer_cast<Object_08926564>(self), top - base);
-    const float increment = psp_mul(self->rate, g_08CDDD68);
+    const float increment = psp_mul(self->rate, g_frame_step);
     const float total = self->f4 + increment;
     self->f4 = total;
     return psp_mul(total, float_of(0x3B800000u));

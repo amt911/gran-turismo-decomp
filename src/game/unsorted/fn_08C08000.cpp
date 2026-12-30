@@ -193,7 +193,7 @@ GT_FUNCTION(0x08C09224u, Class_08CCF778_read_float_pair_list, Void, (Game &game,
             const Ptr<Object_089FB5B4_vtable> table = listener->method_table;
             const u32 offset = static_cast<u32>(index) << 3;
             const Ptr<Object_089DCCD0_begin> data = entries->f0[0u];
-            put(game, frame.at(0x18), &g_08D74FDC);
+            put(game, frame.at(0x18), &g_empty_string_table);
             put(game, frame.at(0x20), data + offset);
             put(game, frame.at(0x1C), 0xFFFFFFFFu);
             put(game, frame.at(0x14), methods_08CCDA08);
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08C09224u, Class_08CCF778_read_float_pair_list, Void, (Game &game,
             const u32 text = word(game, frame.at(0x18));
             put(game, frame.at(0x14), methods_08CCD990);
             const u32 rep = text - 0xCu;
-            if (rep != &g_08D74FD0) {
+            if (rep != &g_empty_string_sentinel) {
                 const s32 left = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
                 if (left <= 0) String_free_block(game, rep);
             }
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08C09224u, Class_08CCF778_read_float_pair_list, Void, (Game &game,
     }
     list = self->list;
     const Ptr<Object_089DCCD0_begin> data = list->f0[0u];
-    put(game, frame.at(0x18), &g_08D74FDC);
+    put(game, frame.at(0x18), &g_empty_string_table);
     put(game, frame.at(0x14), methods_08CCDA08);
     put(game, frame.at(0x1C), 0xFFFFFFFFu);
     put(game, frame.at(0x20), data);
@@ -229,7 +229,7 @@ GT_FUNCTION(0x08C09224u, Class_08CCF778_read_float_pair_list, Void, (Game &game,
     const u32 text = word(game, frame.at(0x18));
     const u32 rep = text - 0xCu;
     put(game, frame.at(0x14), methods_08CCD990);
-    if (rep != &g_08D74FD0) {
+    if (rep != &g_empty_string_sentinel) {
         const s32 left = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (left <= 0) String_free_block(game, rep);
     }
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08C09434u, Class_08CCF778_destroy, Void, (Game &game, Ptr<Object_0
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
     self->method_table = methods_08CCD990;
-    if (rep == &g_08D74FD0) return;
+    if (rep == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
 }
@@ -253,7 +253,7 @@ GT_FUNCTION(0x08C09498u, Class_08CCF778_destroy_and_delete, Void, (Game &game, P
         const u32 characters = self->text;
         const u32 header = characters - 0xCu;
         self->method_table = methods_08CCD990;
-        if (header != &g_08D74FD0) {
+        if (header != &g_empty_string_sentinel) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, header);
         }
@@ -512,13 +512,13 @@ GT_FUNCTION(0x08C098CCu, get_m_2, Word, (Game &game)) {
             g_08D76EB4 = &g_08D76EA8;
             g_08D76EB8 = 0u;
             g_08D76EA8 = 0u;
-            g_08D76EAC = 0u;
+            g_m_2_map_root = 0u;
             g_08D76EB0 = &g_08D76EA8;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76E98));
             (void)libc_atexit(game, 0x089E6748u);
         }
     }
-    return &g_08D76EA4;
+    return &g_m_2_property_map;
 }
 
 GT_FUNCTION(0x08C0994Cu, func_08C0994C, Word, (Game &game, u32 self)) {
@@ -941,13 +941,13 @@ GT_FUNCTION(0x08C0B2D8u, get_graph_face_property_map, Word, (Game &game)) {
             g_08D76EDC = &g_08D76ED0;
             g_08D76EE0 = 0u;
             g_08D76ED0 = 0u;
-            g_08D76ED4 = 0u;
+            g_graph_face_map_root = 0u;
             g_08D76ED8 = &g_08D76ED0;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76EC0));
             (void)libc_atexit(game, 0x089EF1E4u);
         }
     }
-    return &g_08D76ECC;
+    return &g_graph_face_property_map;
 }
 
 GT_FUNCTION(0x08C0B358u, func_08C0B358, Word, (Game &game, u32 self)) {

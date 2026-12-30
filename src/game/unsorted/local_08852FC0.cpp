@@ -27,7 +27,7 @@ namespace {
 // Drops one use of the string whose characters start at `field`; the shared empty string is left alone.
 void release_string(Game &game, u32 field) {
     const u32 header = field - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(exchange_and_add(game, field - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 

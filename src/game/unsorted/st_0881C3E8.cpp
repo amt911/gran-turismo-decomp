@@ -39,7 +39,7 @@ using namespace st_0881C3E8;
 // Constructor of an object with a 0x448-byte record at +0x14 and, at +0x18, the table entry built once behind a guard byte.
 static u32 construct_record_owner_004(Game &game, u32 object) {
     u32 result = 0u;
-    constexpr u32 vtable = methods_08CBE450;
+    constexpr u32 vtable = methods_of_mCarCollection;
     constexpr u32 guard = &g_08D75128;
     constexpr u32 entry = &g_08D75130;
     GT_FRAME(0x20u);

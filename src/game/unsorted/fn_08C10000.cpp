@@ -303,13 +303,13 @@ GT_FUNCTION(0x08C10DE0u, get_string_tree_static_map, Word, (Game &game)) {
             g_08D77048 = &g_08D7703C;
             g_08D7704C = 0u;
             g_08D7703C = 0u;
-            g_08D77040 = 0u;
+            g_string_tree_static_root = 0u;
             g_08D77044 = &g_08D7703C;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D77020));
             (void)libc_atexit(game, 0x08A05BD4u);
         }
     }
-    return &g_08D77038;
+    return &g_string_tree_static_map;
 }
 
 GT_FUNCTION(0x08C10E60u, get_mcolor_interpolator_property_map, Word, (Game &game)) {
@@ -319,13 +319,13 @@ GT_FUNCTION(0x08C10E60u, get_mcolor_interpolator_property_map, Word, (Game &game
             g_08D77060 = &g_08D77054;
             g_08D77064 = 0u;
             g_08D77054 = 0u;
-            g_08D77058 = 0u;
+            g_mcolor_interpolator_root = 0u;
             g_08D7705C = &g_08D77054;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D77028));
             (void)libc_atexit(game, 0x08A05BE4u);
         }
     }
-    return &g_08D77050;
+    return &g_mcolor_interpolator_property_map;
 }
 
 GT_FUNCTION(0x08C10EE0u, func_08C10EE0, Word, (Game &game, u32 self)) {
@@ -446,7 +446,7 @@ GT_FUNCTION(0x08C11B58u, Class_08CCFFA8_destroy, Void, (Game &game, Ptr<Object_0
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
     self->method_table = methods_08CCD990;
-    if (rep == &g_08D74FD0) return;
+    if (rep == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
 }
@@ -459,7 +459,7 @@ GT_FUNCTION(0x08C11BBCu, Class_08CCFFA8_destroy_and_delete, Void, (Game &game, P
         const u32 characters = self->text;
         const u32 header = characters - 0xCu;
         self->method_table = methods_08CCD990;
-        if (header != &g_08D74FD0) {
+        if (header != &g_empty_string_sentinel) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, header);
         }
@@ -472,7 +472,7 @@ GT_FUNCTION(0x08C11C30u, Class_08CCFFC0_destroy, Void, (Game &game, Ptr<Object_0
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
     self->method_table = methods_08CCD990;
-    if (rep == &g_08D74FD0) return;
+    if (rep == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
 }
@@ -485,7 +485,7 @@ GT_FUNCTION(0x08C11C94u, Class_08CCFFC0_destroy_and_delete, Void, (Game &game, P
         const u32 characters = self->text;
         const u32 header = characters - 0xCu;
         self->method_table = methods_08CCD990;
-        if (header != &g_08D74FD0) {
+        if (header != &g_empty_string_sentinel) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, header);
         }
@@ -754,7 +754,7 @@ GT_FUNCTION(0x08C13CB0u, Class_08CD0068_destroy, Void, (Game &game, Ptr<Object_0
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
     self->method_table = methods_08CCD990;
-    if (rep == &g_08D74FD0) return;
+    if (rep == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
 }
@@ -767,7 +767,7 @@ GT_FUNCTION(0x08C13D14u, Class_08CD0068_destroy_and_delete, Void, (Game &game, P
         const u32 characters = self->text;
         const u32 header = characters - 0xCu;
         self->method_table = methods_08CCD990;
-        if (header != &g_08D74FD0) {
+        if (header != &g_empty_string_sentinel) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, header);
         }

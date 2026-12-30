@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B28D94u, clear_flags_locked, Void, (Game &game, Ptr<Object_08ACD
 // with (item, self); returns the first item whose call is non-zero, or 0.
 GT_FUNCTION(0x08B2B118u, find_accepting_listed_object, Word, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08B2B118_node> node = g_08D773F4;
+    Ptr<Object_08B2B118_node> node = g_hook_list_head;
     if (node != 0u) {
         for (;;) {
             const u32 item = node->f4;
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08B2B118u, find_accepting_listed_object, Word, (Game &game, u32 se
 GT_FUNCTION(0x08B2B37Cu, query_listed_objects, Word, (Game &game, u32 self, u32 extra)) {
     Ptr<Object_088A5450> result = 0u;
     GT_FRAME(0x10u);
-    Ptr<Object_08B2B37C_node> node = g_08D773F4;
+    Ptr<Object_08B2B37C_node> node = g_hook_list_head;
     if (node != 0u) {
         for (;;) {
             const u32 item = node->f4;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B2B37Cu, query_listed_objects, Word, (Game &game, u32 self, u32 
 // 0xFFFF tail-calls 0x08B28BE0, both with 0x08D68CC8; otherwise returns 0xFFFF.
 GT_FUNCTION(0x08B2B434u, init_or_destroy_static_lock_2, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) RecursiveLock_reset(game, &g_08D68CC8);
+        if (priority == 0xFFFFu) RecursiveLock_reset(game, &g_locked_counter_lock);
         return;
     }
     if (phase == 0u && priority == 0xFFFFu) func_08B28BE0(game);
@@ -131,8 +131,8 @@ GT_FUNCTION(0x08B2B434u, init_or_destroy_static_lock_2, Void, (Game &game, u32 p
 // Binary search over 12-byte entries at 0x08D68DC0 (count word at 0x08D68D88) for key: returns
 // mid when key >= entry[+4] and key < entry[+8], otherwise ~lo (-1 when empty).
 GT_FUNCTION(0x08B2E13Cu, find_range_index, Word, (Game &game, u32 key)) {
-    const Ptr<Object_08B2E13C_entry> table = &g_08D68DC0;
-    u32 hi = g_08D68D88->f0;
+    const Ptr<Object_08B2E13C_entry> table = &g_thread_stack_range_table;
+    u32 hi = g_thread_stack_range_count->f0;
     u32 lo = 0u;
     if (static_cast<s32>(hi) <= 0) {
         return 0xFFFFFFFFu;

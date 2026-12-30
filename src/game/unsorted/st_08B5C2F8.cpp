@@ -77,21 +77,21 @@ GT_FUNCTION(0x08B5DF40u, set_global_locale, Word, (Game &game, Ptr<Object_08B5C1
     GT_FRAME(0x30u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
     run_once_initialization(game);
-    g_08D6E134 = platform::cpu_suspend_intr(game);
-    const u32 previous = g_08D6E120;
+    g_saved_interrupt_state = platform::cpu_suspend_intr(game);
+    const u32 previous = g_global_locale;
     func_08B6085C(game, pointer->f0, 1u);
-    g_08D6E120 = pointer->f0;
+    g_global_locale = pointer->f0;
     build_name_value_string(game, frame.at(4u), pointer_cast<Object_08B5C4B0_1>(pointer));
     if (compare_with_c_string_2(game, frame.at(4u), &g_08CB57CC) != 0u) {
         set_name_if_known(game, 0u, word(game, frame.at(4u)));
     }
     const u32 object = word(game, frame.at(4u));
-    if (object - 0xCu != &g_08D77498) {
+    if (object - 0xCu != &g_empty_string_rep) {
         if (static_cast<s32>(exchange_and_add(game, object - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08C74884(game, object - 0xCu);
         }
     }
-    platform::cpu_resume_intr(game, g_08D6E134);
+    platform::cpu_resume_intr(game, g_saved_interrupt_state);
     func_08B5C14C(game, self, previous);
     return self;
 }
@@ -103,11 +103,11 @@ GT_FUNCTION(0x08B5E0ECu, retain_global_object_reference, Void, (Game &game, Ptr<
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     self->shared_reference = 0u;
     run_once_initialization(game);
-    g_08D6E134 = platform::cpu_suspend_intr(game);
-    func_08B6085C(game, g_08D6E120, 1u);
-    const Ptr<Object_08B5CC1C> current = g_08D6E120;
+    g_saved_interrupt_state = platform::cpu_suspend_intr(game);
+    func_08B6085C(game, g_global_locale, 1u);
+    const Ptr<Object_08B5CC1C> current = g_global_locale;
     self->shared_reference = current;
-    platform::cpu_resume_intr(game, g_08D6E134);
+    platform::cpu_resume_intr(game, g_saved_interrupt_state);
 }
 
 // Clears self's first word, calls 0x08B5DE48(self), keeps platform::cpu_suspend_intr's answer at 0x08D6E134, retains *(0x08D6E120)
@@ -117,11 +117,11 @@ GT_FUNCTION(0x08B5E1DCu, func_08B5E1DC, Void, (Game &game, Ptr<Object_08B5E1DC> 
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     self->f0 = 0u;
     run_once_initialization(game);
-    g_08D6E134 = platform::cpu_suspend_intr(game);
-    func_08B6085C(game, g_08D6E120, 1u);
-    const u32 current = g_08D6E120;
+    g_saved_interrupt_state = platform::cpu_suspend_intr(game);
+    func_08B6085C(game, g_global_locale, 1u);
+    const u32 current = g_global_locale;
     self->f0 = current;
-    platform::cpu_resume_intr(game, g_08D6E134);
+    platform::cpu_resume_intr(game, g_saved_interrupt_state);
 }
 
 // Sets the vtable word of self to 0x08CDAEE0; unlinks the node behind self (link at +4, less 0xC) unless it is the
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08B5E950u, RuntimeError_destroy_and_free, Void, (Game &game, Ptr<O
     const u32 link = self->characters;
     const u32 node = link - 0xCu;
     self->method_table = methods_08CDAEE0;
-    if (node != &g_08D77498 && static_cast<s32>(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (node != &g_empty_string_rep && static_cast<s32>(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, node);
     }
     func_08B640F4(game, address_of(self->method_table));
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08B5ED58u, LogicError_destroy_and_free, Void, (Game &game, Ptr<Obj
     const u32 link = self->characters;
     const u32 node = link - 0xCu;
     self->method_table = methods_08CDAEC8;
-    if (node != &g_08D77498 && static_cast<s32>(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (node != &g_empty_string_rep && static_cast<s32>(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
         func_08C74884(game, node);
     }
     func_08B640F4(game, address_of(self->method_table));

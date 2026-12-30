@@ -20,11 +20,11 @@ using namespace structured;
 // then unless the walk was already done calls the +8 hook of every entry in the list at 0x08D773DC with its +0xC
 // argument, and finally tail-calls the finalizer at 0x08D68A28 when there is one. v0 ends as the finalizer address.
 GT_FUNCTION(0x08B1A9E4u, run_shutdown_callbacks, Void, (Game &game)) {
-    constexpr u32 kShutdownLock = &g_08D689E4;
+    constexpr u32 kShutdownLock = &g_shutdown_lock;
     constexpr u32 kShutdownFlag = &g_08D689E0;
     constexpr u32 kWalkedFlag = &g_08D68A2F;
-    constexpr u32 kShutdownList = &g_08D773DC;
-    constexpr u32 kFinalizer = &g_08D68A28;
+    constexpr u32 kShutdownList = &g_shutdown_callbacks;
+    constexpr u32 kFinalizer = &g_shutdown_finalizer;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, kShutdownLock);
     put8(game, kShutdownFlag, 1u);

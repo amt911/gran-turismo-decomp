@@ -176,7 +176,7 @@ GT_FUNCTION(0x0893F088u, step_engine_and_get_torque, Float, (Game &game, Ptr<Car
                 else target_rate = hot::psp_mul(top_rate, first_dir_input);
             }
             if (from_table) {
-                const float table_rate = table(game, &g_08CDDF3C, slide_excess);
+                const float table_rate = table(game, &g_slide_rate_table, slide_excess);
                 target_rate = (top_rate < table_rate) ? top_rate : table_rate;
                 speed = state->speed;
                 decoupled = 0u;

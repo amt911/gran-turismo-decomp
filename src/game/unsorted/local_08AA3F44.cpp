@@ -147,7 +147,7 @@ GT_FUNCTION(0x08AA3F44u, set_normalized_directory_path, Void, (Game &game, Ptr<O
         destination_text = destination->f0;
     }
     gt_libc_memmove(game, destination_text, source_begin, source_end - source_begin);
-    release_string(game, address_of(temp), &g_08D74FD0, 0x08B8542Cu, frame.at(0u));
+    release_string(game, address_of(temp), &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0u));
 }
 
 //REG HOT116(0x08AAADC8u, serialize_to_stream, Word);
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08AA3F44u, set_normalized_directory_path, Void, (Game &game, Ptr<O
 GT_FUNCTION(0x08AB398Cu, build_keyed_string_from_holder, Void, (Game &game, u32 target, Ptr<Object_08A6BFFC> key, Ptr<Object_08AB398C_2> holder)) {
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_18, 0x18u);
-    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kEmptyRep = &g_empty_string_sentinel;
     constexpr u32 kRelease = 0x08B8542Cu;
     constexpr u32 kNullFirst = text_08CB3C64;
     constexpr u32 kNullHolder = text_08CB3D04;

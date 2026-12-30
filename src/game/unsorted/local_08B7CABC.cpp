@@ -42,8 +42,8 @@ void keep(Game &game, u32 stack, Double value) {
 Double kept_value(Game &game, u32 stack) { return constant_at(game, stack + 0x38u); }
 bool equals_zero_test(Game &game, Double a) { return compare_double_zero_for_bool(game, a.low, a.high, 0u, 0u) != 0u; }
 void out_of_range(Game &game, u32 context, u32 stack) {
-    const u32 high = g_08C96694;
-    const u32 low = g_08C96690;
+    const u32 high = g_math_constant_high;
+    const u32 low = g_math_constant_low;
     put(game, stack + 0x3Cu, high);
     put(game, context, 0x22u);
     put(game, stack + 0x38u, low);

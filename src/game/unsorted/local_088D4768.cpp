@@ -66,14 +66,14 @@ GT_FUNCTION(0x08A17698u, get_static_ring, Word, (Game &game)) {
     if (sext(*once, 8u) == 0u) {
         const u32 guard = static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(once)));
         if (guard != 0u) {
-            const Ptr<Object_08A17698_ring> ring = pointer_cast<Object_08A17698_ring>(&g_08CF6280);
+            const Ptr<Object_08A17698_ring> ring = pointer_cast<Object_08A17698_ring>(&g_static_ring);
             ring->f4 = ring;
-            g_08CF6280 = ring;
+            g_static_ring = ring;
             cxa_guard_release(game, pointer_cast<Object_08B64494>(once));
             libc_atexit(game, 0x08A17704u);
         }
     }
-    return &g_08CF6280;
+    return &g_static_ring;
 }
 
 GT_FUNCTION(0x08ACD4F0u, signal_waiter_if_flag_taken, Void, (Game &game, Ptr<Object_08ACCB50>, Ptr<Object_08ACD404_1> object)) {

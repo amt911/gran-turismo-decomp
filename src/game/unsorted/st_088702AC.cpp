@@ -27,7 +27,7 @@ namespace {
 // Releases the reference to a temporary string (data pointer; its header is 12 bytes below) unless it is the empty one.
 static void release_text_r46(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header != data_08D75298 && signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
+    if (header != data_shared_empty_cell && signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B93554u, {header, scratch});
     }
 }
@@ -96,7 +96,7 @@ GT_FUNCTION(0x088708E8u, set_name_and_transform, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x30u);
     const Saved saved(game.rt, game.ctx, frame,
                       {{22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {31u, 0x2Cu}, {16u, 0x10u}});
-    constexpr u32 kEmptyText = data_08D75298;
+    constexpr u32 kEmptyText = data_shared_empty_cell;
     if (handle != 0u) {
         const Ptr<Object_088737EC> record = pointer_cast<Object_088737EC>(object->target);
         const u32 length = gt_libc_strlen(game, handle);

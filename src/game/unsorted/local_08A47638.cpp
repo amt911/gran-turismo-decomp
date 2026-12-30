@@ -24,15 +24,15 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyStringRep = &g_08D74FD0;      // the shared empty rep
-constexpr u32 kEmptyStringChars = &g_08D74FDC;    // its characters (rep + 0xC)
+constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;      // the shared empty rep
+constexpr u32 kEmptyStringChars = &g_empty_string_table;    // its characters (rep + 0xC)
 constexpr u32 kSnprintf = 0x08B3767Cu;
 
 // The Adhoc value helpers.
 constexpr u32 kToStringSlot = 0x0Cu;              // std::string toString(this) (into *out)
 constexpr u32 kToFloatSlot = 0x54u;               
 // The text and unit helpers.
-constexpr u32 kUnitSettings = &g_08D6950C;        
+constexpr u32 kUnitSettings = &g_unit_system;        
 // The .rodata texts (tools.disasm resolves the lui/addiu pairs to these addresses).
 constexpr u32 kTextSpace = table_08CAEC4C;           // " "
 constexpr u32 kTextPsLower = text_08CAEC50;         // "ps"

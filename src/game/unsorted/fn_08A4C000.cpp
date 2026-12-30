@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A4C2ACu, pdistd_EncodeBase64, Void, (Game &game, u32 destination
         if (destination != address_of(local_8)) gt_core_holder_reset(game, destination, local_8);
         gt_core_holder_destroy(game, &local_8);
         const u32 data = local_4;
-        if (data - 0xCu != &g_08D74FD0) {  // not the shared empty header
+        if (data - 0xCu != &g_empty_string_sentinel) {  // not the shared empty header
             if (static_cast<s32>(exchange_and_add(game, data - 0x4u, 0xFFFFFFFFu)) <= 0)
                 String_free_block(game, data - 0xCu);
         }
@@ -276,7 +276,7 @@ GT_FUNCTION(0x08A4D300u, func_08A4D300, Word, (Game &game, Ptr<Object_08A4D300> 
 GT_FUNCTION(0x08A4D3E0u, initialize_static_module, Word, (Game &game, u32 initialize, u32 priority)) {
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    return init_module_from_path(game, &g_08CF68F0, text_08CAF140);
+    return init_module_from_path(game, &g_font_module, text_08CAF140);
 }
 
 // 0x08A4D420 (a0 = the object): resets its default fields: ints -1 at +0x3C and 0xFF000000 at +0x40 and +0x44; floats 1.0 at +0x20, +0x24, +0x7C and
@@ -528,18 +528,18 @@ GT_FUNCTION(0x08A4F51Cu, is_in_range_table, Word, (Game &game, u32 id)) {
     GT_FRAME(0x20u);
     const u32 table = g_08CDF63C;
     const u32 extra = g_08CDF640;
-    const u32 other = g_08CDF56C;
+    const u32 other = g_character_range_count;
     put(game, frame.at(0u), table);
     put16(game, frame.at(4u), extra);
     put16(game, frame.at(2u), id + 1u);
     put16(game, frame.at(0u), id);
-    const u32 result = gt_libc_bsearch(game, frame.at(0u), &g_08CDF570, other, 6u, 0x08A4F4A8u);
+    const u32 result = gt_libc_bsearch(game, frame.at(0u), &g_character_range_table, other, 6u, 0x08A4F4A8u);
     return result != 0u ? 1u : 0u;
 }
 
 // Sums, over the entries of the table at 0x08CDF572 (six bytes each, count word at 0x08CDF56C), the difference between each halfword and the one before it.
 GT_FUNCTION(0x08A4F580u, sum_range_lengths, Word, (Game &game)) {
-    const s32 count = static_cast<s32>(g_08CDF56C);
+    const s32 count = static_cast<s32>(g_character_range_count);
     u32 sum = 0u;
     for (s32 i = 0; i < count; ++i) {
         const Ptr<u16> entry = data_08CDF572 + static_cast<u32>(i) * 6u;

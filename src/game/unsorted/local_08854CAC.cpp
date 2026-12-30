@@ -78,7 +78,7 @@ u32 construct(Game &game, u32 self, u32 base, u32 vtable, u32 zero_high, u32 zer
 
 // Constructs the object: base constructor SlotObject_construct, vtable at +0, members +0x18 and +0x14 zeroed.
 GT_FUNCTION(0x08854CACu, mCarParameter_construct_4, Word, (Game &game, Ptr<Object_08854CAC> self)) {
-    return construct(game, self, 0x08A76ACCu, methods_08CBD238, 0x18u, 0x14u, false);
+    return construct(game, self, 0x08A76ACCu, methods_of_mCarParameter, 0x18u, 0x14u, false);
 }
 
 // The 0x0887E1E0 family: vtable at +0, members at +0x10 / +0x0C zeroed.
@@ -148,12 +148,12 @@ GT_FUNCTION(0x0891C5DCu, Class_08CC5D18_construct, Word, (Game &game, Ptr<Object
 
 // The +0x18 member is a byte (sb), +0x14 a word; base constructor SlotObject_construct.
 GT_FUNCTION(0x08991634u, mSyncTimer_construct_2, Word, (Game &game, Ptr<Object_08854CAC> self)) {
-    return construct(game, self, 0x08A76ACCu, methods_08CCC620, 0x18u, 0x14u, true);
+    return construct(game, self, 0x08A76ACCu, methods_of_mSyncTimer, 0x18u, 0x14u, true);
 }
 
 // Constructs the object: base constructor SlotObject_construct, vtable at +0, members +0x18 and +0x14 zeroed.
 GT_FUNCTION(0x089FD9B0u, mEvent_construct_2, Word, (Game &game, Ptr<Object_08854CAC> self)) {
-    return construct(game, self, 0x08A76ACCu, methods_08CB8D28, 0x18u, 0x14u, false);
+    return construct(game, self, 0x08A76ACCu, methods_of_mEvent, 0x18u, 0x14u, false);
 }
 
 // mSyncTimer_construct_2 with other constants: +0x24 member is a byte, +0x20 a word; argument goes to Class_08CCF8B0_construct.
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08A124FCu, Class_08CD03E0_construct, Word, (Game &game, Ptr<Object
 
 // Constructs the object: base constructor SlotObject_construct, vtable at +0, members +0x18 and +0x14 zeroed.
 GT_FUNCTION(0x08A31848u, mHttp3_construct_2, Word, (Game &game, Ptr<Object_08854CAC> self)) {
-    return construct(game, self, 0x08A76ACCu, methods_08CD14C0, 0x18u, 0x14u, false);
+    return construct(game, self, 0x08A76ACCu, methods_of_mHttp3, 0x18u, 0x14u, false);
 }
 
 // The holder's string (word at +0 with its length at -0xC) is scanned backwards from min(bound, length - 1).

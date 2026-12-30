@@ -30,7 +30,7 @@ namespace {
 // characters - 4) and frees it after the last one. The shared empty string is left alone.
 static void release_string_098(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 allocator) {
     const u32 header = characters - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, allocator});
     }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A75DB8u, join_leading_names_into_last, Void, (Game &game, Ptr<Ob
         return;
     }
     GT_LOCAL(u32, stream, 8u);
-    stream = &g_08D74FDC;  // the empty string
+    stream = &g_empty_string_table;  // the empty string
     const s32 joined = count - 1;
     for (s32 index = 0;;) {
         const Ptr<Object_08A75DB8_element> element = word(game, vector->f0[0u] + index * 4u);

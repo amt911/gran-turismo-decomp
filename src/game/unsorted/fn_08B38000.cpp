@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B3883Cu, construct_or_destroy_static_holder, Word, (Game &game, 
         u32 result = 0xFFFFu;
         if (priority == 0xFFFFu) {
             result = methods_08CDA8E8;
-            g_08D694D4 = methods_08CDA8E8;
+            g_empty_label = methods_08CDA8E8;
             g_08D694D8 = 0;
         }
         return result;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B3883Cu, construct_or_destroy_static_holder, Word, (Game &game, 
     if (initialize != 0) return 1;
     if (priority != 0xFFFFu) return 0xFFFFu;
     const Ptr<Object_08B3883C_shared> shared = g_08D694D8;
-    g_08D694D4 = methods_08CDA8F8;
+    g_empty_label = methods_08CDA8F8;
     if (shared == 0) return methods_08CDA8F8;
     const u32 references = shared->f4 - 1;
     shared->f4 = references;

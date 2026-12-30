@@ -37,7 +37,7 @@ namespace {
 // Releases a temporary string, whose refcounted header sits 12 bytes before the text; scratch is the address the deallocation is handed.
 // leftover is updated to what the last call made leaves in the second argument register.
 void drop_text(Game &game, u32 text, u32 scratch, u32 &leftover) {
-    if (text - 0xCu == &g_08D74FD0) return;
+    if (text - 0xCu == &g_empty_string_sentinel) return;
     const GuestResult left = call_address(game, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
     leftover = left.a1;
     if (static_cast<s32>(left.v0) <= 0) leftover = call_address(game, 0x08B8542Cu, {text - 0xCu, scratch}).a1;

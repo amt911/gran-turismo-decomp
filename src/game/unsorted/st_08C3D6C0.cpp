@@ -233,7 +233,7 @@ GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08
     case 8u: {  // three words of payload and a float key choose one of a list of index pairs
         u32 position = start + 1u;
         float ratio = 0.0f;
-        if (g_08CE0A0D != 0u) {
+        if (g_display_command_flag != 0u) {
             u32 payload = 0u;
             const u32 provider = object->f4;
             if (provider != 0u) payload = call_virtual(game, provider, 0x14u, {provider, context}).v0;
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08
                 for (u32 i = 0u; i < 3u; ++i) put(game, frame.at(i * 4u), unaligned_word(game, start + 1u + i * 4u));
             }
             const float key = float_of(unaligned_word(game, start + 0xDu));
-            const float scale = render::size_on_screen_with(game, payload, g_08CE0A08);
+            const float scale = render::size_on_screen_with(game, payload, g_size_on_screen_scale);
             position = cursor->f0;
             ratio = psp_mul(key, scale) * 1000.0f;
         }
@@ -268,7 +268,7 @@ GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08
         cursor->f0 = start + 4u;
         s32 chosen = 0;
         if (value == 0x2710) {
-            if (g_08D472B0 == 1u) {
+            if (g_script_mode == 1u) {
                 chosen = 1;
             } else if (mode == 5u) {
                 chosen = 2;
@@ -280,9 +280,9 @@ GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08
                 chosen = 2;
             }
         } else if (value == 0x2712) {
-            if (g_08D47268 == 0u) {
+            if (g_range_high == 0u) {
                 chosen = 1;
-            } else if (g_08D47264 == 1u) {
+            } else if (g_range_low == 1u) {
                 chosen = 2;
             }
         }

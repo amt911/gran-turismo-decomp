@@ -26,7 +26,7 @@ GT_FUNCTION(0x08B21B10u, construct_or_destroy_default_packet, Word, (Game &game,
             GT_FRAME(0x10u);
             reset_default_packet(game);
         }
-        return func_08B21928(game, table_08D68B74);
+        return func_08B21928(game, table_destroy_methods);
     }
     if (mode != 0u) {
         return 1u;
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B21B10u, construct_or_destroy_default_packet, Word, (Game &game,
     {
         GT_FRAME(0x10u);
     }
-    return Class_08CD9518_destroy(game, table_08D68B74);
+    return Class_08CD9518_destroy(game, table_destroy_methods);
 }
 
 // (self): stores self+4 at self+0xF0, calls 0x08B21C64 with self, then stores the result at self+0xF4.
@@ -50,9 +50,9 @@ GT_FUNCTION(0x08B21C74u, cache_data_pointers, Void, (Game &game, Ptr<Object_08B2
 GT_FUNCTION(0x08B21CA4u, reset_default_packet, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
-        build_packet(game, pointer_cast<Object_08B215B8>(&g_08D68B7C), 0u, 0u, 0u, 0u);
+        build_packet(game, pointer_cast<Object_08B215B8>(&g_default_packet), 0u, 0u, 0u, 0u);
     }
-    cache_data_pointers(game, &g_08D68B7C);
+    cache_data_pointers(game, &g_default_packet);
 }
 
 // (self): sets the vtable 0x08CD9538, calls 0x08B2235C(child) when word(self+0x30) is set (a1 = self), then 0x08C4FB20(self+0x40),

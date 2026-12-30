@@ -21,7 +21,7 @@ namespace {
 
 // Drops one reference of a string's representation (12 bytes before the data) and frees it after the last one; the empty one is left alone.
 void drop_text(Game &game, u32 data) {
-    constexpr u32 empty = &g_08D74FD0;
+    constexpr u32 empty = &g_empty_string_sentinel;
     const u32 representation = data - 0xCu;
     if (representation == empty) return;
     if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, representation);

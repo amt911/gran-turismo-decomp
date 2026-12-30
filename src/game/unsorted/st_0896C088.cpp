@@ -62,7 +62,7 @@ GT_FUNCTION(0x0896C088u, mWidget_register_members, Word, (Game &game, Ptr<Object
     // Release the temporary string unless it is the shared empty one.
     const u32 text = word(game, name);
     const u32 string_block = text - 0xCu;
-    const u32 empty_block = &g_08D74FD0;
+    const u32 empty_block = &g_empty_string_sentinel;
     if (string_block != empty_block) {
         if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, string_block);

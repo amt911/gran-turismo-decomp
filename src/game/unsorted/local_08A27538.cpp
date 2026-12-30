@@ -20,7 +20,7 @@ void convert_member_percentage(Game &game, u32 target, u32 count, u32 holder) {
     const u32 member = word(game, holder);
     if (member == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, member, 0x3Cu, {member}).v0;
-    const u32 found = get_patch_worker_progress(game, pointer_cast<Object_08A26ED8>(&g_08CF64FC), value != 0u ? 1u : 0u);
+    const u32 found = get_patch_worker_progress(game, pointer_cast<Object_08A26ED8>(&g_system_patch_worker), value != 0u ? 1u : 0u);
     float percentage = static_cast<float>(static_cast<s32>(found));
     if (1000000.0f <= percentage) {
         percentage = 100.0f;

@@ -98,13 +98,13 @@ GT_FUNCTION(0x08B10B38u, move_node_to_keyed_queue, Void, (Game &game, Ptr<Object
 // returns 1 when any call returned nonzero, else 0.
 GT_FUNCTION(0x08B113B4u, poll_all_entries_for_any, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    RecursiveLock_acquire(game, &g_08D47468);
+    RecursiveLock_acquire(game, &g_list_lock);
     u32 any = 0u;
-    for (Ptr<Object_08B113B4_node> node = g_08D47460; node != 0u; node = node->f8) {
+    for (Ptr<Object_08B113B4_node> node = g_second_global_list; node != 0u; node = node->f8) {
         const u32 object = node->f0;
         if (call_virtual(game, object, 0x30u, {object}).v0 != 0u) any = 1u;
     }
-    RecursiveLock_release(game, &g_08D47468);
+    RecursiveLock_release(game, &g_list_lock);
 }
 
 // Constructor of the object at `self`: resets it like 08B11918 (0x08CD7CA8, sub-objects, 0x08B64654 tail).

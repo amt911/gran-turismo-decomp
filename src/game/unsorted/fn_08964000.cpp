@@ -27,7 +27,7 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08964124u, set_default_parameters_on_request, Word, (Game &game, u32 initialise, u32 priority)) {
-    if (initialise == 1u && priority == 0xFFFFu) return set_default_parameters(game, &g_08CF3668);
+    if (initialise == 1u && priority == 0xFFFFu) return set_default_parameters(game, &g_tuning_parameters);
     return 0xFFFFu;
 }
 
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08964294u, adhoc_init_1605C4_UnloadKanjiFont, Void, (Game &)) {
 GT_FUNCTION(0x0896432Cu, access_global_float, Void, (Game &game, u32 self, u32 mode, Ptr<Object_0896432C_2> object_holder)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
-        (void)adhoc_new_float_object(game, frame.at(0u), g_08CDE764);
+        (void)adhoc_new_float_object(game, frame.at(0u), g_default_width);
         {
             u32 source = frame.at(0u);
             if (self != source) (void)gt_core_holder_reset(game, self, word(game, source));
@@ -73,14 +73,14 @@ GT_FUNCTION(0x0896432Cu, access_global_float, Void, (Game &game, u32 self, u32 m
     } else if (mode == 1u) {
         const u32 object = object_holder->f0;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        gt::bits(g_08CDE764) = std::bit_cast<u32>(call_slot(game, object, 84u, {object}).f0);
+        gt::bits(g_default_width) = std::bit_cast<u32>(call_slot(game, object, 84u, {object}).f0);
     }
 }
 
 GT_FUNCTION(0x089643BCu, access_global_float_2, Void, (Game &game, u32 self, u32 mode, Ptr<Object_089643BC_2> object_holder)) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
-        (void)adhoc_new_float_object(game, frame.at(0u), g_08CDE760);
+        (void)adhoc_new_float_object(game, frame.at(0u), g_default_height);
         {
             u32 source = frame.at(0u);
             if (self != source) (void)gt_core_holder_reset(game, self, word(game, source));
@@ -89,7 +89,7 @@ GT_FUNCTION(0x089643BCu, access_global_float_2, Void, (Game &game, u32 self, u32
     } else if (mode == 1u) {
         const u32 object = object_holder->f0;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        gt::bits(g_08CDE760) = std::bit_cast<u32>(call_slot(game, object, 84u, {object}).f0);
+        gt::bits(g_default_height) = std::bit_cast<u32>(call_slot(game, object, 84u, {object}).f0);
     }
 }
 
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08965710u, mWidgetEvent_take_or_empty, Word, (Game &game, u32 out,
 }
 
 GT_FUNCTION(0x089657BCu, mWidgetEvent_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    func_089BA130(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_089BA130(game, out, &g_empty_holder);  // a holder that holds nothing
     mWidgetEvent_take_or_empty(game, out, source);
 }
 
@@ -200,7 +200,7 @@ GT_FUNCTION(0x089657BCu, mWidgetEvent_holder_from, Void, (Game &game, u32 out, u
 GT_FUNCTION(0x089657FCu, mWidgetEvent_holder_from_2, Word, (Game &game, u32 self, u32 handle)) {
     {
         GT_FRAME(0x10u);
-        func_089BA130(game, self, &g_08CF6ED8);
+        func_089BA130(game, self, &g_empty_holder);
     }
     return mWidgetEvent_take_or_empty(game, self, handle);
 }
@@ -257,7 +257,7 @@ GT_FUNCTION(0x089658F0u, mWidgetEvent_get_unflagged_live_object, Word, (Game &ga
 // func_089BA380(this).
 GT_FUNCTION(0x08965A3Cu, mWidgetEvent_destroy_2, Word, (Game &game, Ptr<Object_08965984> self)) {
     const u32 object = self->member;
-    self->method_table = methods_08CC6970;
+    self->method_table = methods_of_mWidgetEvent;
     if (object != 0u) {
         GT_FRAME(0x10u);
         gt_core_object_release_weak(game, object);
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08965AC4u, mWidgetEvent_destroy_and_free, Void, (Game &game, Ptr<O
     {
         GT_FRAME(0x10u);
         const u32 member = self->member;
-        self->method_table = methods_08CC6970;
+        self->method_table = methods_of_mWidgetEvent;
         if (member != 0u) gt_core_object_release_weak(game, member);
         func_089BA380(game, pointer_cast<mNodeEvent>(self));
     }

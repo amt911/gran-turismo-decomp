@@ -328,8 +328,8 @@ GT_FUNCTION(0x08B451A0u, Class_08CDA9A0_construct_2, Void, (Game &game, Ptr<Obje
         self->f988 = 0u;
         self->f98C = 0u;
         reset_record_2(game, address_of(self->list_entry));
-        g_08D69500 = 0u;
-        g_08D694FC = 0u;
+        g_global_thread_object = 0u;
+        g_global_thread_buffer = 0u;
     }
       // the `lui` of the two globals
     reset_state_record(game, self);

@@ -139,6 +139,11 @@ def test_whose_is_a_function(tables, owner):
     assert owners(tables, FAMILY).get(70) == owner
 
 
+def test_a_method_table_with_the_name_of_its_class():
+    assert built("    self->f0 = methods_of_mWidget;") == built("    self->f0 = methods_08CB1000;") == {0x08800010: "mWidget"}
+    assert built("    self->f0 = methods_of_nobody;") == {}
+
+
 def built(body: str, parameters: str = "Ptr<Object_1> self") -> dict[int, str]:
     return builders([f"GT_FUNCTION(0x08800010u, func_08800010, Void, (Game &game, {parameters})) {{\n{body}\n}}\n"], family(f"{0x08CB0000} mNode -", f"{0x08CB1000} mWidget mNode", f"{0x08CB2000} hInt -"))
 

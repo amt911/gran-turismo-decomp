@@ -28,7 +28,7 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x088B0520u, purge_unlinked_entries, Void, (Game &game, Ptr<Object_08869D10_1> container)) {
-    constexpr u32 kEmptyStringRep = data_08D75298;
+    constexpr u32 kEmptyStringRep = data_shared_empty_cell;
     GT_FRAME(0x40u);
     const Ptr<Object_08ACD404_1> mutex = container + 0x20u;
     const Ptr<Object_08B5F174> end = address_of(container->fC);
@@ -177,7 +177,7 @@ GT_FUNCTION(0x088B0C18u, load_next_listed_entry, Word, (Game &game, Ptr<Object_0
             (void)assign_shared_string(game, address_of(self->voice_data), frame.at(0x4u));
             const u32 text = word(game, frame.at(0x4u));
             const u32 rep = text - 0xCu;
-            if (rep != data_08D75298) {
+            if (rep != data_shared_empty_cell) {
                 const s32 left = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
                 if (left <= 0) free_memory_3(game, rep);
             }
@@ -251,11 +251,11 @@ GT_FUNCTION(0x088B1254u, Class_08CC2FC0_construct_2, Word, (Game &game, Ptr<Obje
     if (second_ref != 0u) {
         second_ref->f4 += 1u;
     }
-    self->text = table_08D752A4;
+    self->text = table_shared_text;
     self->f5C = 0u;
     self->f50 = 0u;
     self->additional_block = 0u;
-    return table_08D752A4;
+    return table_shared_text;
 }
 
 GT_FUNCTION(0x088B1330u, func_088B1330, Word, (Game &)) {

@@ -19,7 +19,7 @@ using namespace structured;
 namespace {
 
 void release_block_08A9DDCC(Game &game, u32 slot, u32 sink) {
-    constexpr u32 kEmpty = &g_08D74FD0;
+    constexpr u32 kEmpty = &g_empty_string_sentinel;
     const u32 data = word(game, slot);
     const u32 holder = data - 0xCu;
     if (holder == kEmpty) return;

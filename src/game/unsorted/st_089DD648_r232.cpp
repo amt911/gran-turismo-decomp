@@ -52,13 +52,13 @@ GT_FUNCTION(0x089DD648u, mImageShape_draw, Word, (Game &game, Ptr<mImageShape> s
     {
         GT_FRAME(0x30u);
         if (take_flag_r232(game, self + 0x1B8u) == 1u) {
-            gt_libc_page_heap_heap_lock(game, &g_08CF5428);
+            gt_libc_page_heap_heap_lock(game, &g_m_image_shape_image_mutex);
             replace_holder_deferring_release(game, target, address_of(self->image_holder), self + 0x13Cu);
-            gt_libc_page_heap_heap_unlock(game, &g_08CF5428);
+            gt_libc_page_heap_heap_unlock(game, &g_m_image_shape_image_mutex);
         }
         const u32 second = take_flag_r232(game, self + 0x1BCu);
         if (second == 1u) {
-            gt_libc_page_heap_heap_lock(game, &g_08CF5400);
+            gt_libc_page_heap_heap_lock(game, &g_m_image_shape_mutex);
             u32 flags = word(game, self + 0x140u);
             if ((flags & 0x400u) != 0u) {
                 flags = with_bit_field(flags, 0u, 10u, 1u);
@@ -75,7 +75,7 @@ GT_FUNCTION(0x089DD648u, mImageShape_draw, Word, (Game &game, Ptr<mImageShape> s
                 flags = with_bit_field(flags, second - bit_field(flags, 9u, 1u), 9u, 1u);
                 put(game, self + 0x140u, flags);
             }
-            gt_libc_page_heap_heap_unlock(game, &g_08CF5400);
+            gt_libc_page_heap_heap_unlock(game, &g_m_image_shape_mutex);
         }
         u32 flags = word(game, self + 0x140u);
         const u32 buffer = self + bit_field(flags, 7u, 1u) * 12u + 0xE0u;

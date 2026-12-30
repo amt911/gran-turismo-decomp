@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B3D4B8u, rebuild_listener_table_index, Word, (Game &game, Ptr<Ob
     GT_LOCAL(u32[2], local_8, 8u);
     GT_LOCAL(u32[2], local_10, 0x10u);
     const Ptr<Object_08C5086C> entries = address_of(self->list);  // the entry vector's begin pointer
-    g_08D694E4 = self->count;
+    g_element_bit_count = self->count;
     const s32 bits = static_cast<s32>(self->count);
     const s32 bytes = bits / 8 + 1;
     put(game, frame.at(0x18u), 0u);

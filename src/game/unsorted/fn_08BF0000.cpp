@@ -101,7 +101,7 @@ GT_FUNCTION(0x08BF08A8u, get_empty_textbox_face_property_map, Word, (Game &game)
             (void)libc_atexit(game, 0x0898FF78u);
         }
     }
-    return &g_08D76B3C;
+    return &g_empty_textbox_face_property_map;
 }
 
 GT_FUNCTION(0x08BF0928u, func_08BF0928, Word, (Game &game, u32 self)) {
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08BF09B0u, get_empty_scrollbar_property_map, Word, (Game &game)) {
             (void)libc_atexit(game, 0x089941E0u);
         }
     }
-    return &g_08D76B64;
+    return &g_empty_scrollbar_property_map;
 }
 
 GT_FUNCTION(0x08BF0A30u, func_08BF0A30, Word, (Game &game, u32 self)) {
@@ -235,7 +235,7 @@ GT_FUNCTION(0x08BF0A98u, get_empty_scroll_range_property_map, Word, (Game &game)
             (void)libc_atexit(game, 0x089959C4u);
         }
     }
-    return &g_08D76B8C;
+    return &g_empty_scroll_range_property_map;
 }
 
 GT_FUNCTION(0x08BF0B18u, func_08BF0B18, Word, (Game &game, u32 self)) {
@@ -549,7 +549,7 @@ GT_FUNCTION(0x08BF19D4u, get_empty_scroll_clip_property_map, Word, (Game &game))
             (void)libc_atexit(game, 0x089978B8u);
         }
     }
-    return &g_08D76BB4;
+    return &g_empty_scroll_clip_property_map;
 }
 
 GT_FUNCTION(0x08BF1A54u, func_08BF1A54, Word, (Game &game, u32 self)) {
@@ -749,13 +749,13 @@ GT_FUNCTION(0x08BF3384u, get_scroll_box_property_map, Word, (Game &game)) {
             g_08D76BEC = &g_08D76BE0;
             g_08D76BF0 = 0u;
             g_08D76BE0 = 0u;
-            g_08D76BE4 = 0u;
+            g_scroll_box_map_root = 0u;
             g_08D76BE8 = &g_08D76BE0;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76BD0));
             (void)libc_atexit(game, 0x0899A784u);
         }
     }
-    return &g_08D76BDC;
+    return &g_scroll_box_property_map;
 }
 
 GT_FUNCTION(0x08BF3404u, func_08BF3404, Word, (Game &game, u32 self)) {
@@ -843,13 +843,13 @@ GT_FUNCTION(0x08BF37C0u, get_scroll_area_property_map, Word, (Game &game)) {
             g_08D76C14 = &g_08D76C08;
             g_08D76C18 = 0u;
             g_08D76C08 = 0u;
-            g_08D76C0C = 0u;
+            g_scroll_area_map_root = 0u;
             g_08D76C10 = &g_08D76C08;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76BF8));
             (void)libc_atexit(game, 0x0899B170u);
         }
     }
-    return &g_08D76C04;
+    return &g_scroll_area_property_map;
 }
 
 GT_FUNCTION(0x08BF3840u, func_08BF3840, Word, (Game &game, u32 self)) {
@@ -876,7 +876,7 @@ GT_FUNCTION(0x08BF3A10u, Class_08CCE498_destroy, Void, (Game &game, Ptr<Object_0
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
     self->f0 = methods_08CCD990;
-    if (rep == &g_08D74FD0) return;
+    if (rep == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
 }
@@ -889,7 +889,7 @@ GT_FUNCTION(0x08BF3A74u, Class_08CCE498_destroy_and_free, Void, (Game &game, Ptr
         const u32 characters = self->f4;
         const u32 header = characters - 0xCu;
         self->f0 = methods_08CCD990;
-        if (header != &g_08D74FD0) {
+        if (header != &g_empty_string_sentinel) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, header);
         }

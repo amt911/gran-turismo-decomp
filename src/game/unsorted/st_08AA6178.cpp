@@ -83,11 +83,11 @@ GT_FUNCTION(0x08AA8E00u, initialize_static_table, Word, (Game &game, u32 initial
     GT_FRAME(0x10u);
     if (initialize != 1u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    static constexpr u32 source[17] = {&g_08CDF804, &g_08CDF7FC, &g_08CDF7F8, &g_08CDF7F4, &g_08CDF7F0,
-                                       &g_08CDF7DC, &g_08CDF7D4, &g_08CDF7D0, &g_08CDF7CC, &g_08CDF7C8,
-                                       &g_08CDF7C4, &g_08CDF800, &g_08CDF7EC, &g_08CDF7E8, &g_08CDF7E4,
+    static constexpr u32 source[17] = {&g_named_entry_kind_15, &g_named_entry_kind_14, &g_named_entry_kind_13, &g_named_entry_kind_12, &g_named_entry_kind_11,
+                                       &g_named_entry_kind_10, &g_named_entry_kind_0f, &g_named_entry_kind_0e, &g_named_entry_kind_0d, &g_named_entry_kind_0c,
+                                       &g_named_entry_kind_0b, &g_08CDF800, &g_08CDF7EC, &g_08CDF7E8, &g_08CDF7E4,
                                        &g_08CDF7E0, &g_08CDF7D8};
-    for (u32 i = 0u; i < 17u; ++i) table_08CFF7D8[i] = word(game, source[i]);
+    for (u32 i = 0u; i < 17u; ++i) table_named_entries[i] = word(game, source[i]);
     return 0x08CE0000u;
 }
 

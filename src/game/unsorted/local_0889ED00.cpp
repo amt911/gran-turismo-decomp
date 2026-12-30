@@ -34,7 +34,7 @@ namespace {
 
 void descriptor_init(Runtime &rt, u32 desc, u32 vtable, u32 element) {
     put(rt, desc, vtable);
-    put(rt, desc + 4u, &g_08D74FDC);
+    put(rt, desc + 4u, &g_empty_string_table);
     put(rt, desc + 8u, 0xFFFFFFFFu);
     put(rt, desc + 0xCu, element);
 }
@@ -43,7 +43,7 @@ void descriptor_release(Game &game, u32 desc, u32 empty_v0, u32 frame_argument) 
     const u32 data = word(game, desc + 4u);
     put(game, desc, methods_08CCD990);
     const u32 rep = data - 0xCu;
-    if (rep == &g_08D74FD0) {
+    if (rep == &g_empty_string_sentinel) {
         return;
     }
     const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08BED9A0u, Class_08CCDE20_read_element_vector, Void, (Game &game, 
             const Ptr<Object_089FB5B4_vtable> vtable = target->method_table;
             descriptor_init(game, desc, methods_08CCDE38, self->fC->begin + 0x30u * i);
             call_pointer(game, vtable->f8, {target, desc, vtable});
-            descriptor_release(game, desc, &g_08D74FD0, frame.at(1u));
+            descriptor_release(game, desc, &g_empty_string_sentinel, frame.at(1u));
         }
         return;
     }
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08C0D538u, Class_08CCFCC8_read_element_list, Void, (Game &game, Pt
             const Ptr<Object_089FB5B4_vtable> vtable = target->method_table;
             descriptor_init(game, desc, methods_08CCFCE0, self->fC->begin + (i << 6u));
             call_pointer(game, vtable->f8, {target, desc, vtable});
-            descriptor_release(game, desc, &g_08D74FD0, frame.at(1u));
+            descriptor_release(game, desc, &g_empty_string_sentinel, frame.at(1u));
         }
         return;
     }
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08C11D08u, Class_08CCFFA8_serialize_element_vector, Void, (Game &g
             const Ptr<Object_089FB5B4_vtable> vtable = target->method_table;
             descriptor_init(game, desc, methods_08CCFFC0, self->fC->begin + 0x60u * i);
             call_pointer(game, vtable->f8, {target, desc, vtable});
-            descriptor_release(game, desc, &g_08D74FD0, frame.at(1u));
+            descriptor_release(game, desc, &g_empty_string_sentinel, frame.at(1u));
         }
         return;
     }

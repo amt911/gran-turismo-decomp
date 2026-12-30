@@ -65,7 +65,7 @@ GT_FUNCTION(0x0893A09Cu, func_0893A09C, Word, (Game &game, Ptr<Object_08939F4C> 
 
 // Resets `self`: releases the entries listed at +0x38 and the owner at +0x34, then moves its node to the ring at 0x08D409A4.
 GT_FUNCTION(0x08AE740Cu, release_voice_group, Word, (Game &game, Ptr<Object_08AE740C> self)) {
-    constexpr Ptr<Object_08AE740C> ring_head = pointer_cast<Object_08AE740C>(&g_08D409A4);
+    constexpr Ptr<Object_08AE740C> ring_head = pointer_cast<Object_08AE740C>(&g_voice_group_ring);
     GT_FRAME(0x10u);
     release_all_fade_nodes(game, address_of(self->fade_node));
     for (s32 index = 0; index < s8_at(game, self + 0x36u); ++index) {

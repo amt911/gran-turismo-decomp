@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B3A584u, build_object_2_1_with_hook, Word, (Game &game, u32 obje
         GT_FRAME(0x10u);
         func_08B3DF80(game);
     }
-    const u32 hook = g_08D694F0;
+    const u32 hook = g_report_message_hook;
       // the high half of the hook's address
     if (hook != 0u) return call_address(game, hook, {object, source, 1u}).v0;
     return 0x08D70000u;

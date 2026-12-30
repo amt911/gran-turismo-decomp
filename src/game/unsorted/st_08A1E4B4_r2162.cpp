@@ -23,8 +23,8 @@ namespace {
 // v0 is left as the original leaves it: the sentinel, or what the last callee returned.
 static void release_string_r2162(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_08D74FD0);  // the sentinel compared against
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);  // the sentinel compared against
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }

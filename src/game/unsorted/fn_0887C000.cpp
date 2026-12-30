@@ -591,7 +591,7 @@ GT_FUNCTION(0x0887DD3Cu, func_0887DD3C, Void, (Game &game, Ptr<Object_0887DD3C> 
     first->method_table = pointer_cast<Object_08BA3BA4_vtable>(methods_08CC0F88);
     first->f4 = 0u;
     first->f8 = 0u;
-    for (u32 index = 0u; index < 2u; ++index) first->table_entries[index] = table_08D752A4;
+    for (u32 index = 0u; index < 2u; ++index) first->table_entries[index] = table_shared_text;
     for (u32 index = 0u; index < 2u; ++index) {
         first->slots[index].f0 = 0u;
         first->slots[index].f4 = 0u;
@@ -878,7 +878,7 @@ GT_FUNCTION(0x0887F184u, Class_08CC1130_handle_resf_command, Void, (Game &game, 
             func_08AC26DC(game);
             const u32 value = local_18.text;
             const u32 object = value - 0xCu;
-            if (object != data_08D75298 &&
+            if (object != data_shared_empty_cell &&
                 static_cast<s32>(exchange_and_add(game, value - 0x4u, 0xFFFFFFFFu)) <= 0) {
                 free_memory_3(game, object);
             }

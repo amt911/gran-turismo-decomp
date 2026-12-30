@@ -180,7 +180,7 @@ GT_FUNCTION(0x0893AE60u, get_scaled_value_and_level, Float, (Game &game, Ptr<Car
     if (scale != 0u) *scale = 1.0f;
     if (x != 0u) *x = static_cast<u32>(owner->stored_mode);
     if (y != 0u) *y = static_cast<u32>(owner->f749);
-    constexpr u32 kTable = &g_08CF2990;
+    constexpr u32 kTable = &g_wheel_curve_table;
     const float value = psp_mul(owner->stored_level, float_at(game, kTable + 0x78u));
     if (owner->stored_mode == 2) owner->stored_level = 0.0f;
     if (level != 0u) {

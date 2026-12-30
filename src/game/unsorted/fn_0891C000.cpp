@@ -184,7 +184,7 @@ GT_FUNCTION(0x0891C6C0u, Class_08CC5D70_destroy_and_free, Void, (Game &game, Ptr
 
 // Class_08CC5D70_get_one_or_default_word(this) -> 1 when is_neither_flag_set(the object at +0x1E0) holds, else the word at 0x08C8A87C.
 GT_FUNCTION(0x0891C6F4u, Class_08CC5D70_get_one_or_default_word, Word, (Game &game, Ptr<Object_0891C6A0> self)) {
-    constexpr u32 kFallbackA87C = &g_08C8A87C;
+    constexpr u32 kFallbackA87C = &g_default_flags;
     u32 result;
     {
         GT_FRAME(0x10u);
@@ -437,7 +437,7 @@ GT_FUNCTION(0x0891E5BCu, update_pose_between_two_vehicles, Void, (Game &game, Pt
     // before any store and its +0x44 word only after them, so a row that aliases this frame is copied as the original
     // copies it. The loads of +0x38 / +0x14 / +0x34 also leave f13 / f14 / f15 for the callee: they hold the row's
     // values from before the stores too.
-    const Ptr<Object_0891E5BC_row> row = &g_08CF213C + target->mode_index * 72u;
+    const Ptr<Object_0891E5BC_row> row = &g_vehicle_pose_table + target->mode_index * 72u;
     const u32 source[17] = {row->f0, row->f4, row->f8,
                             row->fC, row->f10, row->f14,
                             row->f18, row->f1C, row->f20,
@@ -528,10 +528,10 @@ GT_FUNCTION(0x0891EB20u, advance_four_phase_ramp, Void, (Game &game, Ptr<float> 
     }
     if (1.0f < progress) progress = 1.0f;
     const u32 selector = ramp->scaled_value;
-    u32 base = &g_08CF26DC;
-    if (selector == 1u) base = &g_08CF2604;
-    else if (selector == 2u) base = &g_08CF252C;
-    else if (selector == 3u) base = &g_08CF2454;
+    u32 base = &g_four_phase_table_default;
+    if (selector == 1u) base = &g_four_phase_table_one;
+    else if (selector == 2u) base = &g_four_phase_table_two;
+    else if (selector == 3u) base = &g_four_phase_table_three;
     const u32 entry = base + ramp->mode_index * 72u;
     for (u32 offset = 0u; offset <= 0x44u; offset += 4u) put(game, frame.at(offset), word(game, entry + offset));
     interpolate_row_by_kind(game, self, ramp, frame.at(0u), progress);

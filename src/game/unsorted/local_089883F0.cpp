@@ -19,7 +19,7 @@ namespace {
 // Drops one reference to the string whose characters are at `data`; the shared empty string is left alone.
 void release_text(Game &game, u32 data) {
     const u32 header = data - 12u;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 // If the name of the property object (self + 4) is the keyword at 0x08CA3960, reads from the parser and, for a number (257),
@@ -39,14 +39,14 @@ void keyword_property(Game &game, u32 self, u32 parser, Apply apply) {
     u32 order = mine_length - their_length;
     const u32 compared = gt_libc_memcmp(game, mine, theirs, shorter);
     if (compared != 0u) order = compared;
-    if (theirs - 12u != &g_08D74FD0) {
+    if (theirs - 12u != &g_empty_string_sentinel) {
         release_text(game, theirs);
         mine = word(game, frame.at(8u));
     }
     release_text(game, mine);
     if (order != 0u) return;
     const u32 text = frame.at(20u);
-    put(game, text, &g_08D74FDC);
+    put(game, text, &g_empty_string_table);
     read_and_store_token(game, parser, text);
     if (read_and_store_token(game, parser, text) == 257u) apply(word(game, self + 12u), text);
     skip_brace_block(game, parser, 1);

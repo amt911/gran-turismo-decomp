@@ -25,7 +25,7 @@ GT_FUNCTION(0x08B40140u, func_08B40140, Void, (Game &game, Ptr<Object_08B08450> 
 GT_FUNCTION(0x08B40158u, create_and_start_thread_3, Word, (Game &game, u32 argument_value)) {
     GT_FRAME(0x20u);
     const u32 buffer = allocate_aligned_with_retry(game, 0x10u, 0x4000u);
-    g_08D694FC = buffer;
+    g_global_thread_buffer = buffer;
     put(game, frame.at(0x0u), buffer);
     put(game, frame.at(0x8u), 0x08B40860u);
     put(game, frame.at(0xCu), argument_value);
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08B40158u, create_and_start_thread_3, Word, (Game &game, u32 argum
     const u32 first = get_ranged_priority(game, 0x5u, 0x1u);
     const u32 second = func_08B2E134(game, first);
     const Ptr<Object_08B1BA0C> object = create_thread_record(game, frame.at(0x8u), frame.at(0x0u), second);
-    g_08D69500 = object;
+    g_global_thread_object = object;
     return func_08B2E214(game, address_of(object->thread));
 }
 
@@ -41,13 +41,13 @@ GT_FUNCTION(0x08B40158u, create_and_start_thread_3, Word, (Game &game, u32 argum
 // object through destroy_and_delete_global_thread and gt_libc_free.
 GT_FUNCTION(0x08B401DCu, release_global_objects_2, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const u32 first = g_08D69500;
-    g_08D69500 = 0u;
+    const u32 first = g_global_thread_object;
+    g_global_thread_object = 0u;
     if (first != 0u) destroy_and_delete_global_thread(game, first);
-    const u32 second = g_08D694FC;
+    const u32 second = g_global_thread_buffer;
     if (second != 0u) {
         gt_libc_free(game, second);
-        g_08D694FC = 0u;
+        g_global_thread_buffer = 0u;
     }
 }
 

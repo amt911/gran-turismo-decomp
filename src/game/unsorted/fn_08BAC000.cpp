@@ -522,11 +522,11 @@ GT_FUNCTION(0x08BAD358u, Class_08CC23F0_destroy_and_free, Void, (Game &game, Ptr
 // 0x08BAD3B0
 GT_FUNCTION(0x08BAD3B0u, func_08BAD3B0, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D75EF8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D75EF8)) != 0u) {
-        g_08D75F00 = methods_08CC23F0;
-        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75EF8));
+    if (g_locked_callback_list_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_locked_callback_list_is_ready)) != 0u) {
+        g_locked_callback_list = methods_08CC23F0;
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_locked_callback_list_is_ready));
     }
-    return &g_08D75F00;
+    return &g_locked_callback_list;
 }
 
 GT_FUNCTION(0x08BAD428u, func_08BAD428, Word, (Game &game, Ptr<u32> self)) {
@@ -1752,7 +1752,7 @@ GT_FUNCTION(0x08BAF6D4u, assign_shared_pair, Void, (Game &game, Ptr<Object_08BAF
 // positive, resize_string_gap(this, 0, 0, 0, t0 = p) runs and p is read again; then p[-1] = -1 (v0 = -1).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): p - 12 == 0x08D75298 (beq to the epilogue: v0 is the address left in v0 by the addiu before the branch, the delay slot only saves ra) and a positive count (the call; blez skips it, its delay slot a3 = 0 runs on both paths, and p is read again after the call).
 GT_FUNCTION(0x08BAFF30u, make_string_unshareable, Void, (Game &game, Ptr<Object_08BAFF30> self)) {
-    constexpr u32 kEmpty = data_08D75298;
+    constexpr u32 kEmpty = data_shared_empty_cell;
     u32 p = self->f0;
     if (p - 12u == kEmpty) {
         return;

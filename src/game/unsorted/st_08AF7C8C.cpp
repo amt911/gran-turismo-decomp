@@ -30,12 +30,12 @@ using namespace st_08AF7C8C;
 // Stores the record (a1, a2, a3, t0) at 0x08D471C4 + index * 16 (index = a0) and clears the word at 0x08D471C0.
 // v0 = 0x08D40000 (the upper half of that address).
 GT_FUNCTION(0x08AF7C8Cu, set_sprite_entry, Word, (Game &game, u32 index, u32 field_0, u32 field_4, u32 field_8, u32 field_c)) {
-    const Ptr<Object_08AF7C8C_entry> entry = &g_08D471C4 + index * 16u;
+    const Ptr<Object_08AF7C8C_entry> entry = &g_sprite_entries + index * 16u;
     entry->fC = field_c;
     entry->f0 = field_0;
     entry->f4 = field_4;
     entry->f8 = field_8;
-    g_08D471C0 = 0u;
+    g_sprite_owner = 0u;
     return 0x08D40000u;
 }
 

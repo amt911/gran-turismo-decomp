@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B2D824u, run_usb_send_verify_thread, Word, (Game &game, u32, Ptr
     GT_LOCAL(u32, local_C, 0xCu);
     GT_LOCAL(u32[2], local_10, 0x10u);
     GT_LOCAL(u32[3], local_18, 0x18u);
-    constexpr u32 kState = &g_08D68CF8;
+    constexpr u32 kState = &g_usb_send_state;
     const u32 argument_word = object->f0;
     // platform::create_fixed_pool(0x08CB5454, 2, 0, 0x10000, 1, {8, 0x40}).
     local_10[0] = 8u;

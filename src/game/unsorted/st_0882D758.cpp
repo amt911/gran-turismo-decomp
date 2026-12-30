@@ -33,7 +33,7 @@ GT_FUNCTION(0x08857FC4u, reset_car_parameter, Void, (Game &game, Ptr<Object_0885
     }
     self->f14 = holder;
     const Ptr<s8> guard = &g_08D751E0;
-    const Ptr<Object_08B859C4_1> static_helper = pointer_cast<Object_08B859C4_1>(&g_08D751E8);
+    const Ptr<Object_08B859C4_1> static_helper = pointer_cast<Object_08B859C4_1>(&g_car_parameter_methods);
     const s32 initialised = *guard;
     if (initialised == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         static_helper->method_table = methods_08CBF2D8;

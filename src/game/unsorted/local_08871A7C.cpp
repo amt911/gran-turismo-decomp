@@ -164,7 +164,7 @@ GT_FUNCTION(0x0892381Cu, Class_08CC5EE0_apply_driver_view_sway, Void, (Game &gam
     const auto copy = [&](u32 to, u32 from) {
         for (u32 i = 0u; i < 16u; i += 4u) put(game, to + i, word(game, from + i));
     };
-    constexpr u32 kScale = &g_08CDDD68;
+    constexpr u32 kScale = &g_frame_step;
     const Ptr<Object_08920064_result> owner = self->owner->target_vehicle;
     copy(at(0x3Cu), call_virtual(game, owner, 0x38u, {owner}).v0);
     subtract_vector4(game, at(0x3Cu), at(0x3Cu), address_of(self->f10));

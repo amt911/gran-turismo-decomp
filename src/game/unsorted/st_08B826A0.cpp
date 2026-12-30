@@ -25,7 +25,7 @@ using namespace structured;
 GT_FUNCTION(0x08B85D54u, hClass_destroy_and_free, Void, (Game &game, Ptr<Object_089675A0> object)) {
     {
         GT_FRAME(0x10u);
-        object->method_table = methods_08CB6FE0;
+        object->method_table = methods_of_hClass;
         if (object + 0x3Cu != 0u && object + 0x3Cu != object + 0xA4u) {
             for (u32 i = 0u, cursor = object + 0xA0u; i < 0x1Au; ++i, cursor -= 4u) {
                 const u32 pointer = word(game, cursor);

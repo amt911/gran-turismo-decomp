@@ -29,9 +29,9 @@ using namespace structured;
 // v0 is 0.
 GT_FUNCTION(0x0894419Cu, initialize_lookup_tables, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    for (u32 index = 0u; index < 6u; ++index) table_08CF2AF0[index] = 0u;
-    for (u32 index = 0u; index < 6u; ++index) table_08CF2AE8[index] = 0x0Au;
-    for (u32 index = 0u; index < 6u; ++index) table_08CF2AE0[index] = 1u;
+    for (u32 index = 0u; index < 6u; ++index) table_channel_lower_limits[index] = 0u;
+    for (u32 index = 0u; index < 6u; ++index) table_channel_upper_limits[index] = 0x0Au;
+    for (u32 index = 0u; index < 6u; ++index) table_channel_rates[index] = 1u;
     build_inverse_divisor_table(game);
     fill_percentage_ramp_table(game);
     for (u32 round = 0u; round < 11u; ++round) {
@@ -40,12 +40,12 @@ GT_FUNCTION(0x0894419Cu, initialize_lookup_tables, Void, (Game &game)) {
         const float third = hot::psp_mul(static_cast<float>(high - 40u), 0.01f);
         const float second = hot::psp_mul(static_cast<float>(high), 0.01f);
         const float first = hot::psp_mul(static_cast<float>(low), 0.01f);
-        put_float(game, data_08CF2B8C + 4u * round, third);
-        put_float(game, data_08CF2BBC + 4u * round, second);
-        put_float(game, data_08CF2B2C + 4u * round, first);
-        put_float(game, data_08CF2B5C + 4u * round, first);
+        put_float(game, data_grip_value_braking + 4u * round, third);
+        put_float(game, data_grip_value_no_braking + 4u * round, second);
+        put_float(game, data_grip_scale_braking + 4u * round, first);
+        put_float(game, data_grip_scale_no_braking + 4u * round, first);
     }
-    g_08CF2AF8 = 0u;
+    g_balance_level_factor_table = 0u;
     for (u32 index = 0u; index < 11u; ++index)
         put_float(game, data_08CF2AFC + 4u * index, static_cast<float>(index) / 10.0f);
 }
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08944484u, reset_balance_to_default, Void, (Game &game, Ptr<Car> o
         (void)gt_libc_memset(game, car + 1344u, 0u, 16u);
     }
     for (u32 i = 0u; i < 6u; ++i) {
-        const s32 sum = table_08CF2AF0[i] + table_08CF2AE8[i];
+        const s32 sum = table_channel_lower_limits[i] + table_channel_upper_limits[i];
         car->balance[i] = static_cast<u8>(static_cast<u8>((static_cast<u32>(sum / 2))));
     }
 }
@@ -103,8 +103,8 @@ GT_FUNCTION(0x089444F8u, get_balance_and_limits, Word, (Game &game, Ptr<Car> sel
         if (first_out != 0u) *first_out = record->channel_floor;
         if (second_out != 0u) *second_out = record->f17;
     } else {
-        if (first_out != 0u) *first_out = static_cast<u32>(table_08CF2AF0[index]);
-        if (second_out != 0u) *second_out = static_cast<u32>(table_08CF2AE8[index]);
+        if (first_out != 0u) *first_out = static_cast<u32>(table_channel_lower_limits[index]);
+        if (second_out != 0u) *second_out = static_cast<u32>(table_channel_upper_limits[index]);
     }
     return static_cast<u32>(state->balance[index]);
 }
@@ -130,7 +130,7 @@ GT_FUNCTION(0x089446C0u, get_balance_level_factor, Float, (Game &game, Ptr<Car> 
         if (static_cast<s32>(is_action_allowed(game, self, 4u)) > 0) {
             auto count = static_cast<s32>(get_balance_and_limits(game, self, 4u, 0u, 0u));
             count = count < 0 ? 0 : std::min(count, 10);
-            result = float_at(game, &g_08CF2AF8 + (static_cast<u32>(count) << 2));
+            result = float_at(game, &g_balance_level_factor_table + (static_cast<u32>(count) << 2));
         }
     }
     return result;
@@ -150,10 +150,10 @@ GT_FUNCTION(0x08944768u, scale_grip_by_balance_level, Float, (Game &game, Ptr<Ca
     auto step = static_cast<s32>(get_balance_and_limits(game, self, kind, 0u, 0u));
     step = step < 0 ? 0 : std::min(step, 10);
     const auto index = static_cast<u32>(step) * 4u;
-    if (g_08CF2B28 != 0u || has_balance_or_override(game, self) == 0u) {
-        return hot::psp_mul(x, float_at(game, (braking == 0u ? data_08CF2B5C.address : data_08CF2B2C.address) + index));
+    if (g_balance_mode != 0u || has_balance_or_override(game, self) == 0u) {
+        return hot::psp_mul(x, float_at(game, (braking == 0u ? data_grip_scale_no_braking.address : data_grip_scale_braking.address) + index));
     } else {
-        return float_at(game, (braking != 0u ? data_08CF2B8C.address : data_08CF2BBC.address) + index);
+        return float_at(game, (braking != 0u ? data_grip_value_braking.address : data_grip_value_no_braking.address) + index);
     }
 }
 
@@ -171,9 +171,9 @@ GT_FUNCTION(0x08944A7Cu, init_static_global, Void, (Game &game, u32 initialise, 
 GT_FUNCTION(0x089455E0u, load_two_setting_bytes, Void, (Game &game)) {
     const float scale = static_cast<float>(static_cast<s32>((g_08CDE697)));
     const u32 second = g_08CDE696;
-    g_08CF2EA0 = second;
+    g_traction_control_enabled = second;
     const float result = hot::psp_mul(scale, float_of(0x3C23D70Au)) + float_of(0x3F800000u);
-    g_08CF2E9C = result;
+    g_traction_control_scale = result;
 }
 
 // Small readers: func_08945628 (1), func_088F8A14(this, i) (the signed byte i at +0x24), func_08B2080C
@@ -762,23 +762,23 @@ GT_FUNCTION(0x089475F0u, compute_globals_from_setting_bytes, Void, (Game &game))
     const u32 c15x5 = b_066 * 5u;
     const u32 c17x5 = b_065 * 5u;
     const float f_c9 = static_cast<float>(b_068);
-    g_08CF2EE4 = static_cast<float>(c11x10);
-    g_08CF2EB0 = static_cast<float>(c12x10);
-    g_08CF2ED4 = static_cast<float>(c13x10);
-    g_08CF2EAC = static_cast<float>(c14x10);
-    g_08CF2EE8 = hot::psp_mul(f_c9, tenth);
-    g_08CF2EEC = static_cast<float>(c15x5);
-    g_08CF2EB4 = static_cast<float>(c17x5);
-    g_08CF2F04 = hot::psp_mul(w10, hundred);
-    g_08CF2F00 = w6;
-    g_08CF2EFC = w7;
-    g_08CF2EF8 = static_cast<float>(b_061);
-    g_08CF2EB8 = mix4;
-    g_08CF2EBC = mix5;
+    g_torque_bound_11 = static_cast<float>(c11x10);
+    g_gear_ratio_cap_12 = static_cast<float>(c12x10);
+    g_torque_bound_13 = static_cast<float>(c13x10);
+    g_gear_ratio_cap_14 = static_cast<float>(c14x10);
+    g_torque_bound_scale = hot::psp_mul(f_c9, tenth);
+    g_torque_limit_15 = static_cast<float>(c15x5);
+    g_gear_ratio = static_cast<float>(c17x5);
+    g_ratio_offset_reference = hot::psp_mul(w10, hundred);
+    g_ratio_offset_factor = w6;
+    g_ratio_raise_factor = w7;
+    g_ratio_raise_rate = static_cast<float>(b_061);
+    g_normalized_range_bottom = mix4;
+    g_normalized_range_top = mix5;
     g_08CF2EA8 = w1;
     g_08CF2EA4 = w2;
-    g_08CF2EC4 = lift;
-    g_08CF2EF0 = ratio;
+    g_feedback_level_limit = lift;
+    g_curvature_blend_ratio = ratio;
 
     // the second group
     const float six_over_span = six_thousand / span;
@@ -789,14 +789,14 @@ GT_FUNCTION(0x089475F0u, compute_globals_from_setting_bytes, Void, (Game &game))
     const float tail4 = static_cast<float>(b_056) / nine_eighty_one;
     const float tail5 = static_cast<float>(b_055) / nine_eighty_one;
     const float tail6 = static_cast<float>(b_054) / hundred;
-    g_08CF2EC0 = six_over_span;
-    g_08CF2EF4 = tail0;
-    g_08CF2EDC = tail1;
-    g_08CF2EE0 = tail2;
-    g_08CF2ED8 = tail3;
-    g_08CF2ECC = tail4;
-    g_08CF2ED0 = tail5;
-    g_08CF2EC8 = tail6;
+    g_feedback_level_factor = six_over_span;
+    g_wheel_torque_blend = tail0;
+    g_torque_release_step_1 = tail1;
+    g_torque_press_step_2 = tail2;
+    g_torque_band_width_3 = tail3;
+    g_torque_release_step_4 = tail4;
+    g_torque_press_step_5 = tail5;
+    g_torque_band_width_6 = tail6;
 }
 
 // Leaf: throttle = f12 * factor, where factor is 49.0 when the int in a0 is below 101, else 0x47BA6236 / (float)a0 capped at 49.0.
@@ -826,7 +826,7 @@ GT_FUNCTION(0x08947A30u, get_value_by_type, Float, (Game &game, Ptr<Object_0893E
 
 GT_FUNCTION(0x08947AA0u, func_08947AA0, Float, (Game &game, Ptr<Car> self)) {
     const Ptr<CarState> inner = self->state;
-    const float divisor = g_08CF2EC4;
+    const float divisor = g_feedback_level_limit;
     const float answer = float_at(game, inner + 0x778u);
     return answer / divisor;
 }
@@ -852,10 +852,10 @@ GT_FUNCTION(0x08947B98u, func_08947B98, Float, (Game &game, Ptr<Car> self)) {
 GT_FUNCTION(0x08947BA4u, get_normalized_value_in_range, Float, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x10u);
     const float value = func_08947B98(game, self);
-    const float top = g_08CF2EBC;
+    const float top = g_normalized_range_top;
     float result = 1.0f;
     if (!(top <= value)) {
-        const float bottom = g_08CF2EB8;
+        const float bottom = g_normalized_range_bottom;
         result = 0.0f;
         if (!(value <= bottom)) result = (value - bottom) / (top - bottom);
     }
@@ -873,12 +873,12 @@ GT_FUNCTION(0x08947CF0u, raise_ratio_toward_target, Float, (Game &game, Ptr<Car>
         frame.close();
         return update_smoothed_gauge(game, self, current);
     }
-    const float rate = psp_mul(g_08CF2EF8, float_of(0x46151B5Eu));
+    const float rate = psp_mul(g_ratio_raise_rate, float_of(0x46151B5Eu));
     const float limit_a = rate / count;
     const float base = state->engine_torque;
-    const float factor = g_08CF2EFC;
+    const float factor = g_ratio_raise_factor;
     float limit = std::isnan(base) ? base + base : psp_mul(base, factor);
-    const float offset = psp_mul(g_08CF2F04 - count, g_08CF2F00);
+    const float offset = psp_mul(g_ratio_offset_reference - count, g_ratio_offset_factor);
     if (limit_a < limit) limit = limit_a;
     const float extra = state->extra_torque;
     float target = offset + (limit + extra) / (base + extra);
@@ -917,14 +917,14 @@ GT_FUNCTION(0x08947F70u, compute_gear_ratio_and_level, Float, (Game &game, Ptr<C
         if (value < 0.0f) value = -value;
         total = total + value * step;
     }
-    float ratio = g_08CF2EB4;
+    float ratio = g_gear_ratio;
     if (!(ratio < total)) ratio = total;
     add_to_level_capped(game, car, ratio * factor);
     if (!(0.0f < base)) {
         // No positive answer from 08947E60: the level drives the writer with a negative sign and multiplies.
         const float count = static_cast<float>(gears->rpm_limit);
         float level = (g_08CF2EA4 * scale) / count;
-        const float cap = g_08CF2EAC;
+        const float cap = g_gear_ratio_cap_14;
         if (cap < level) level = cap;
         float argument_value = ((level * count) / scale) * base;
         argument_value = -argument_value;
@@ -933,7 +933,7 @@ GT_FUNCTION(0x08947F70u, compute_gear_ratio_and_level, Float, (Game &game, Ptr<C
     }
     const float count = static_cast<float>(gears->rpm_limit);
     float level = (g_08CF2EA4 * scale) / count;
-    const float cap = g_08CF2EB0;
+    const float cap = g_gear_ratio_cap_12;
     if (cap < level) level = cap;
     const float held = level * base;                                // f21 in the asm
     const float argument_value = factor * (base * ((level * count) / scale));

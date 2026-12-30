@@ -7,7 +7,7 @@
 
 namespace gt::game {
 
-GT_GLOBAL(Object_08ACD404_1, g_08D61100, 0x08D61100u);
-GT_GLOBAL(Object_08B17118, g_08D6112C, 0x08D6112Cu);
+GT_GLOBAL(Object_08ACD404_1, g_recursive_lock, 0x08D61100u);
+GT_GLOBAL(Object_08B17118, g_global_waiters, 0x08D6112Cu);
 
 }  // namespace gt::game

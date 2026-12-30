@@ -485,8 +485,8 @@ GT_FUNCTION(0x0886AC1Cu, Class_08CBF710_construct, Word, (Game &game, Ptr<Object
         result = static_cast<u32>(libc_strncpy(game, address_of(self->name), text, 0x1Fu));
         self->f63 = 0u;
     } else {
-        result = gt_libc_sprintf(game, self + 0x44u, text_08C9F65C, static_cast<u32>(g_08CE2E28->f0));
-        g_08CE2E28->f0 = g_08CE2E28->f0 + 1u;
+        result = gt_libc_sprintf(game, self + 0x44u, text_08C9F65C, static_cast<u32>(g_cbf710_construct_counter->f0));
+        g_cbf710_construct_counter->f0 = g_cbf710_construct_counter->f0 + 1u;
     }
     return result;
 }

@@ -108,7 +108,7 @@ GT_FUNCTION(0x08ACB548u, restart_with_value, Void, (Game &game, Ptr<Object_08ACB
 GT_FUNCTION(0x08ACC070u, request_connect_infrastructure, Word, (Game &game, Ptr<Object_08ACB910> object)) {
     GT_FRAME(0x60u);
     if (func_08B319A4(game) == 0u) {
-        const u32 opened = Class_08CDA730_switch_network_mode(game, &g_08D69170, 1u);
+        const u32 opened = Class_08CDA730_switch_network_mode(game, &g_network_manager, 1u);
         if (opened == 0u) return 0u;
     }
     GT_LOCAL(Object_08ACB788_1, block, 0u);
@@ -181,10 +181,10 @@ GT_FUNCTION(0x08AD083Cu, pass_product_number_to_network, Void, (Game &game)) {
     Ptr<u8> found = 0u;
     {
         GT_FRAME(0x10u);
-        Class_08CDA730_initialize_network_once(game, &g_08D69170);
+        Class_08CDA730_initialize_network_once(game, &g_network_manager);
         found = get_product_number_short(game);
     }
-    func_08B319B8(game, pointer_cast<Object_08B319B8>(&g_08D69170), found);
+    func_08B319B8(game, pointer_cast<Object_08B319B8>(&g_network_manager), found);
 }
 
 // Runs 0x08B2F0D4 with the caller's arguments, then the virtual function at +0x24 of the singleton at 0x08CFFAAC.
@@ -193,7 +193,7 @@ GT_FUNCTION(0x08AD0878u, release_thread_and_notify_instance, Void, (Game &game))
         GT_FRAME(0x10u);
         release_global_thread(game);
     }
-    const Ptr<Object_08AD0878_object> object = g_08CFFAAC;
+    const Ptr<Object_08AD0878_object> object = g_global_manager;
       // the high half of the singleton's address
     call_address(game, object->f0->f24, {object});
 }

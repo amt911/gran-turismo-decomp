@@ -488,7 +488,7 @@ GT_FUNCTION(0x088F9548u, init_global_float, Word, (Game &game, u32 initialise, u
     u32 result = 0xFFFFu;
     if (initialise == 1u) {
         result = 0x08CF0000u;
-        if (priority == 0xFFFFu) g_08CE9ECC = 400.0f;
+        if (priority == 0xFFFFu) g_nearby_object_scale = 400.0f;
     }
     return result;
 }
@@ -591,12 +591,12 @@ GT_FUNCTION(0x088F9888u, construct_with_part, Word, (Game &game, Ptr<Object_088F
     block->source = 0u;
     block->f14 = 0u;
     self->part = block;
-    if (g_08D76140 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76140)) != 0u) {
-        g_08D7614C = methods_08CC4090;
-        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76140));
+    if (g_value_part_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_value_part_is_ready)) != 0u) {
+        g_value_part = methods_08CC4090;
+        cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_value_part_is_ready));
     }
     const Ptr<Object_08BBB630> kept = self->part;
-    self->fC = &g_08D7614C;
+    self->fC = &g_value_part;
     kept->source = value;
     return kept;
 }
@@ -625,8 +625,8 @@ GT_FUNCTION(0x088F9A58u, construct_tag_object, Word, (Game &game, Ptr<Object_088
     }
     func_08B1C2BC(game, address_of(object->group_entries));
     self->state = object;
-    const Ptr<s8> guard = pointer_cast<s8>(&g_08D76138);
-    const Ptr<Object_08BBA65C> slot = pointer_cast<Object_08BBA65C>(&g_08D76148);
+    const Ptr<s8> guard = pointer_cast<s8>(&g_owner_record_is_ready);
+    const Ptr<Object_08BBA65C> slot = pointer_cast<Object_08BBA65C>(&g_owner_record);
     if (*guard == 0) {
         if (static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
             if (slot != 0u) slot->method_table = methods_08CC4060;

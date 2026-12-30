@@ -26,7 +26,7 @@ using namespace structured;
 namespace {
 
 void drop_string_reference(Game &game, Frame &frame, u32 data) {
-    constexpr u32 kEmptyStreamText = &g_08D74FD0;
+    constexpr u32 kEmptyStreamText = &g_empty_string_sentinel;
     const u32 representation = data - 0xCu;
     if (representation == kEmptyStreamText) return;
     const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
@@ -87,7 +87,7 @@ u32 set_string_field(Game &game, u32 self, u32 text, u32 field, u32 flag) {
     u32 answer_2 = 0u;
     u32 answer = 0u;
     u32 vtable = 0u;
-    constexpr u32 kEmptyStreamText = &g_08D74FD0;
+    constexpr u32 kEmptyStreamText = &g_empty_string_sentinel;
     GT_FRAME(0x30u);
     const u32 field_address = self + field;
     const u32 new_data = word(game, text);
@@ -135,7 +135,7 @@ void set_string_field_void(Game &game, u32 self, u32 text, u32 field, u32 flag) 
     u32 answer_2 = 0u;
     u32 answer = 0u;
     u32 vtable = 0u;
-    constexpr u32 kEmptyStreamText = &g_08D74FD0;
+    constexpr u32 kEmptyStreamText = &g_empty_string_sentinel;
     GT_FRAME(0x30u);
     const u32 field_address = self + field;
     const u32 new_data = word(game, text);
@@ -199,7 +199,7 @@ u32 register_script_object(Game &game, u32 self, const Registration &r) {
     const u32 previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, handle);
-    register_method_by_symbol(game, self, &g_08CF6F14, r.first_callback);
+    register_method_by_symbol(game, self, &g_method_symbol, r.first_callback);
     call_address(game, r.second_register, {self, r.second_table, r.second_callback});
     return register_native_method(game, self, r.third_table, r.third_callback);
 }
@@ -236,11 +236,11 @@ GT_FUNCTION(0x089E3478u, set_shadow_path, Void, (Game &game, u32 self, u32 text)
 
 // hByteStream_register_members with other constants:
 GT_FUNCTION(0x08A6B044u, hStringStream_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    return register_script_object(game, self, {text_08CB056C, 0x08A719ACu, 0x08A6B640u, 0x08B8A004u, table_08CF6F24, 0x08A6B2BCu, text_08CB057C, 0x08A6B160u});
+    return register_script_object(game, self, {text_08CB056C, 0x08A719ACu, 0x08A6B640u, 0x08B8A004u, table_member_registrations, 0x08A6B2BCu, text_08CB057C, 0x08A6B160u});
 }
 
 GT_FUNCTION(0x08A94338u, hByteStream_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
-    return register_script_object(game, self, {text_08CB2108, 0x08A719ACu, 0x08A9421Cu, 0x08B8A004u, table_08CF6F24, 0x08A93F44u, text_08CB2114, 0x08A93E5Cu});
+    return register_script_object(game, self, {text_08CB2108, 0x08A719ACu, 0x08A9421Cu, 0x08B8A004u, table_member_registrations, 0x08A93F44u, text_08CB2114, 0x08A93E5Cu});
 }
 
 } // namespace gt::game

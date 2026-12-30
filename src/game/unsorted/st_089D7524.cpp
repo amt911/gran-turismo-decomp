@@ -51,7 +51,7 @@ GT_FUNCTION(0x089D8EB8u, mInterpolator_property_map, Word, (Game &game, Ptr<mInt
 
 // Returns 0x08CF0000 and tail-calls 0x089D9080 with the word at 0x08CF5294.
 GT_FUNCTION(0x089D95C4u, mInterpolator_fill_class, Word, (Game &game)) {
-    return mInterpolator_register_members(game, g_08CF5294);
+    return mInterpolator_register_members(game, g_m_interpolator_class);
 }
 
 // Copies the word at src+0x10 into self+0x170+0x10 after 0x089641C4(self+0x170), unless src is already self+0x170.
@@ -82,7 +82,7 @@ GT_FUNCTION(0x089DB14Cu, mImageShape_update, Word, (Game &game, Ptr<Object_089DB
     const u32 wants_1000 = set_1000 & 0xFFu;
     {
         GT_FRAME(0x20u);
-        gt_libc_page_heap_heap_lock(game, &g_08CF5400);
+        gt_libc_page_heap_heap_lock(game, &g_m_image_shape_mutex);
         if (wants_400 != 0u) self->f140 |= 0x400u;
         if (wants_800 != 0u) self->f140 |= 0x800u;
         if (wants_1000 != 0u) self->f140 |= 0x1000u;
@@ -90,7 +90,7 @@ GT_FUNCTION(0x089DB14Cu, mImageShape_update, Word, (Game &game, Ptr<Object_089DB
             self->f1BC = 1u;
         }
     }
-    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_08CF5400));
+    return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, &g_m_image_shape_mutex));
 }
 
 // Copies the word at src+0x10 into self+0x190+0x10 after 0x089641C4(self+0x190), unless src is already self+0x190.

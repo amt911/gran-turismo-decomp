@@ -58,8 +58,8 @@ GT_FUNCTION(0x088F74DCu, dispatch_second_draw_node, Void, (Game &game, Ptr<Objec
 // Builds a record at self: vtables, a 0x4C-byte sub-record (0x08B62344) cleared and initialised with the owner stored at
 // sub-record + 0x10, and the lazily initialised global 0x08D76148 stored at self + 0xC; v0 = the sub-record.
 GT_FUNCTION(0x088F9B68u, construct_owner_record, Word, (Game &game, Ptr<Object_088F957C> self, u32 owner)) {
-    constexpr u32 kGuard = &g_08D76138;
-    constexpr u32 kGlobal = &g_08D76148;
+    constexpr u32 kGuard = &g_owner_record_is_ready;
+    constexpr u32 kGlobal = &g_owner_record;
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     self->method_table = methods_08CC3F38;

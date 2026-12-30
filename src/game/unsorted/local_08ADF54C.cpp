@@ -41,8 +41,8 @@ GT_FUNCTION(0x08ADF54Cu, post_request_by_name, Word, (Game &game, u32 index, Ptr
         low_word_before(game, status);
         return create_pool_object(game, kind, id, found, extra, flags, key);
     }
-    if ((g_08CDFB3C->f0 & 1u) != 0u)
-        log_formatted_message(game, g_08CDFB40->f0, text_08C90FE4, 0x49Du, text_08C91114, key);
+    if ((g_log_flags->f0 & 1u) != 0u)
+        log_formatted_message(game, g_logger->f0, text_08C90FE4, 0x49Du, text_08C91114, key);
     return 0xFFFFFFFEu;
 }
 
@@ -51,10 +51,10 @@ GT_FUNCTION(0x08B330E0u, func_08B330E0, Word, (Game &game, u32 what, u32 priorit
     GT_FRAME(0x10u);
     if (what == 1u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
-        Class_08CDA840_construct(game, pointer_cast<Object_08B32EC4>(&g_08D691B4));
-        func_08B218D4(game, &g_08D691D0, g_08CE0D9C, &g_08D691B4);
-        const u32 head = g_08D773F0;
-        g_08D773F0 = &g_08D691C8;
+        Class_08CDA840_construct(game, pointer_cast<Object_08B32EC4>(&g_id_request_packet));
+        func_08B218D4(game, &g_08D691D0, g_08CE0D9C, &g_id_request_packet);
+        const u32 head = g_value_chain_head;
+        g_value_chain_head = &g_08D691C8;
         g_08D691C8 = head;
         g_08D691CC = &g_08D691D0;
         return 0x08D70000u;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08B330E0u, func_08B330E0, Word, (Game &game, u32 what, u32 priorit
     if (priority != 0xFFFFu) return 0xFFFFu;
     func_08B218E8(game);
     frame.close();
-    return Class_08CDA840_destroy(game, pointer_cast<Object_08B32EC4>(&g_08D691B4));
+    return Class_08CDA840_destroy(game, pointer_cast<Object_08B32EC4>(&g_id_request_packet));
 }
 
 // Releases the strings held by the words in [first, last): drops the use count of each one that is not the empty string.
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08C2FBF8u, release_string_range_2, Void, (Game &game, Ptr<u32> fir
         const u32 chars = *cursor;
         ++cursor;
         const u32 rep = chars - 0xCu;
-        if (rep == &g_08D74FD0) continue;
+        if (rep == &g_empty_string_sentinel) continue;
         if (static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) > 0) continue;
         String_free_block(game, rep);
     }

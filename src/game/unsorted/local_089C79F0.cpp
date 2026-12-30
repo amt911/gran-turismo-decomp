@@ -23,7 +23,7 @@ namespace {
 
 void release_string(Game &game, u32 pointer, u32 second) {
     const u32 control = pointer - 0xCu;
-    if (control == &g_08D74FD0) return;
+    if (control == &g_empty_string_sentinel) return;
     const u32 code = exchange_and_add(game, pointer - 4u, 0xFFFFFFFFu);
     if (static_cast<s32>(code) > 0) return;
     String_free_block(game, control);

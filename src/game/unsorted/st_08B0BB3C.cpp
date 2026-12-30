@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B0C174u, probe_table_file, Void, (Game &game, Ptr<Object_08B0B29
 // with 0x08D47454.
 GT_FUNCTION(0x08B0C380u, run_static_object_phase, Void, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) func_08B34DA8(game, &g_08D47454);
+        if (priority == 0xFFFFu) func_08B34DA8(game, &g_critical_section);
         return;
     }
     if (phase == 0u && priority == 0xFFFFu) func_08B34DA0(game);

@@ -158,7 +158,7 @@ GT_FUNCTION(0x08C78CC0u, Filebuf_seekpos, Word, (Game &game, Ptr<u32> result, Pt
 GT_FUNCTION(0x08C79A90u, construct_stream_with_cleared_member, Word, (Game &game, Ptr<Object_08C79A90> object)) {
     const Ptr<Object_08B6534C> member = address_of(object->fA8);
     const Ptr<Object_08C7863C> base = address_of(object->filebuf);
-    const Ptr<Object_08C79A90_table> table = &g_08CDC358;
+    const Ptr<Object_08C79A90_table> table = &g_ofstream_table;
     GT_FRAME(0x20u);
     IosBase_construct(game, member);
     const u32 base_vtable = table->f4;

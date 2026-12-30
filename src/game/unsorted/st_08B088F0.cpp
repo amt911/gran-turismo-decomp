@@ -153,7 +153,7 @@ GT_FUNCTION(0x08B09618u, reset_and_copy_nine_words, Word, (Game &game, Ptr<Objec
 // While the word at 0x08D4744C is non-zero: calls 0x08B2EFDC(-1, -1), re-reads the word and, if still non-zero, calls 0x08B09824(a0).
 // Returns that word (v0).
 GT_FUNCTION(0x08B098A8u, wait_until_flag_clears_2, Word, (Game &game, Ptr<Object_08B09824> handle)) {
-    constexpr u32 kFlag = &g_08D4744C;
+    constexpr u32 kFlag = &g_thread_flag;
     GT_FRAME(0x10u);
     u32 flag = word(game, kFlag);
     while (flag != 0u) {
@@ -202,11 +202,11 @@ GT_FUNCTION(0x08B0A340u, clear_flag_and_send_event, Void, (Game &game, Ptr<Objec
 // else 0.
 GT_FUNCTION(0x08B0A5F0u, get_object_if_flagged, Word, (Game &game, Ptr<Object_08B0A5F0> self)) {
     GT_FRAME(0x10u);
-    gt_libc_page_heap_heap_lock(game, &g_08D473E8);
+    gt_libc_page_heap_heap_lock(game, &g_session_mutex);
     const Ptr<Object_08B0A5F0_result> object = self->f0->f110;
     Ptr<Object_08B0A5F0_result> result = 0u;
     if (object != 0u && object->fAC != 0u) result = object;
-    gt_libc_page_heap_heap_unlock(game, &g_08D473E8);
+    gt_libc_page_heap_heap_unlock(game, &g_session_mutex);
     return result;
 }
 

@@ -191,7 +191,7 @@ GT_FUNCTION(0x088C75C4u, relocate_and_rotate_records, Void, (Game &game, Ptr<Obj
 GT_FUNCTION(0x088C7C40u, init_or_destroy_static_table, Word, (Game &game, u32 mode, u32 selector)) {
     if (mode == 1u && selector == 0xFFFFu) {
         GT_FRAME(0x10u);
-        const Ptr<Object_088C7C40_table> table = pointer_cast<Object_088C7C40_table>(&g_08CE30D4);
+        const Ptr<Object_088C7C40_table> table = pointer_cast<Object_088C7C40_table>(&g_track_strip_table);
         table->f10 = 0xFFFFFFFFu;
         table->f18 = 0u;
         table->f4 = 0u;

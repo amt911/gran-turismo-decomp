@@ -29,7 +29,7 @@ namespace {
 // Drops one reference to the counted string whose characters are at `text` (header 0xC before them), except the shared empty
 // one; `marker` is the stack byte handed to the free routine.
 static void release_string_072(Runtime &rt, AllegrexContext &ctx, u32 text, u32 marker) {
-    constexpr u32 empty_block = &g_08D74FD0;
+    constexpr u32 empty_block = &g_empty_string_sentinel;
     const u32 block = text - 0xCu;
     give(ctx, empty_block);
     if (block == empty_block) return;
@@ -51,7 +51,7 @@ using namespace st_089CE3CC;
 // to 08A01B7C (a0 = object, a1 = the target passed on), and the current one's last.
 GT_FUNCTION(0x089CE3CCu, mListBox_draw_visible_items, Word, (Game &game, Ptr<Object_0896E9F4_1> object, Ptr<Object_08809BB0_1> target)) {
     u32 result = 0u;
-    constexpr u32 lock = &g_08CF5134;
+    constexpr u32 lock = &g_m_list_box_selection_mutex;
     {
         GT_FRAME(0x20u);
         mComposite_apply_to_each_child(game, pointer_cast<Object_08A01C30>(object), target);
@@ -118,10 +118,10 @@ GT_FUNCTION(0x089CE820u, set_current_item_index, Void, (Game &game, Ptr<Object_0
 // Fills the holder a0 (returned) with the text held for the pair (a1, a2); if it stays empty and the flag a3 is set, builds
 // the text from a1 and passes it to 089CF330.
 GT_FUNCTION(0x089CF584u, get_or_create_item_widget_2, Void, (Game &game, Ptr<u32> object, Ptr<Object_0896E9F4_1> first, u32 second, Ptr<Object_08809BB0_1> flag)) {
-    constexpr u32 lock = &g_08CF5134;
+    constexpr u32 lock = &g_m_list_box_selection_mutex;
     GT_FRAME(0x30u);
     const u32 made = is_item_index_valid_locked(game, first, second);
-    func_08969188(game, object, &g_08CF6ED8);
+    func_08969188(game, object, &g_empty_holder);
     if (made != 0u) {
         gt_libc_page_heap_heap_lock(game, lock);
         const Ptr<Object_089CF584_entry> entry = get_active_array_element(game, first, second);

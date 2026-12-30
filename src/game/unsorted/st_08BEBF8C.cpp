@@ -94,7 +94,7 @@ GT_FUNCTION(0x08BEE778u, destroy_nodes_of_class, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08BEEED0u, concatenate_text_and_string, Void, (Game &game, Ptr<u32> out, Ptr<u8> text, Ptr<Object_0897F1D8_1> other)) {
     GT_FRAME(0x20u);
     const u32 length = gt_libc_strlen(game, text);
-    *out = pointer_cast<u32>(&g_08D74FDC);
+    *out = pointer_cast<u32>(&g_empty_string_table);
     const Ptr<u8> other_data = other->text_data;
     const u32 total = length + word(game, other_data - 0xCu);
     reserve_byte_string_capacity(game, pointer_cast<u32>(out), total);

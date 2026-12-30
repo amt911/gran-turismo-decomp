@@ -28,7 +28,7 @@ namespace {
 // Drops one reference on the reference-counted text whose header is 0xC bytes before `data`; the shared empty string
 // (0x08D74FD0) is never counted. v0 is the empty string's header address when nothing was called.
 static void release_text_373(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     const u32 header = data - 0xCu;
     give(ctx, kEmptyString);
     if (header == kEmptyString) return;
@@ -51,11 +51,11 @@ using namespace st_08A6B418;
 // 0x08B60804 / 0x08B8542C unless it is the list head 0x08D74FD0), then 0x08A72308(self) and frees self (0x24 bytes).
 GT_FUNCTION(0x08A6B418u, hStringStream_destroy_and_free, Void, (Game &game, Ptr<hStringStream> self)) {
     GT_FRAME(0x20u);
-    self->method_table = methods_08CD2338;
+    self->method_table = methods_of_hStringStream;
     clear_buffer(game, self);
     const u32 link = self->buffer;
     const u32 node = link - 0xCu;
-    if (node != &g_08D74FD0) {
+    if (node != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, node);
         }
@@ -146,10 +146,10 @@ GT_FUNCTION(0x08A7051Cu, hStreamWriter_stream, Word, (Game &game, u32 target, u3
 // list head), destroys self+0x14, runs 0x08A780B0(self) and frees self (0x1C bytes).
 GT_FUNCTION(0x08A70940u, hStreamWriter_destroy_and_free, Void, (Game &game, Ptr<hStreamWriter> self)) {
     GT_FRAME(0x20u);
-    self->method_table = methods_08CCD860;
+    self->method_table = methods_of_hStreamWriter;
     const u32 link = self->f18;
     const u32 node = link - 0xCu;
-    if (node != &g_08D74FD0) {
+    if (node != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, node);
         }
@@ -165,8 +165,8 @@ GT_FUNCTION(0x08A709CCu, hStreamWriter_destroy, Word, (Game &game, Ptr<hStreamWr
     GT_FRAME(0x20u);
     const u32 link = self->f18;
     const u32 node = link - 0xCu;
-    self->method_table = methods_08CCD860;
-    if (node != &g_08D74FD0) {
+    self->method_table = methods_of_hStreamWriter;
+    if (node != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, link - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, node);
         }
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08A71214u, hStreamReader_close_and_clear_buffer, Word, (Game &game
     const Ptr<Object_08A71214_slot> slot = address_of(self->f14);
     const u32 object = slot->f0;
     if (object != 0u) call_virtual(game, object, 0x11Cu, {object});
-    func_08A71E18(game, &local_0, &g_08CF6ED8);
+    func_08A71E18(game, &local_0, &g_empty_holder);
     if (slot != address_of(local_0)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), local_0);
     gt_core_holder_destroy(game, &local_0);
     return erase_byte_range_2(game, address_of(self->f18), self->f18.f0, self->f18.f4);
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08A71294u, hStreamReader_stream, Word, (Game &game, u32 target, u3
 // the array at self+0x18 when set, destroys self+0x14, runs 0x08A780B0(self) and frees self (0x24 bytes).
 GT_FUNCTION(0x08A7161Cu, hStreamReader_destroy_and_free, Void, (Game &game, Ptr<hStreamReader> self)) {
     GT_FRAME(0x20u);
-    self->method_table = methods_08CCD748;
+    self->method_table = methods_of_hStreamReader;
     destroy_byte_range(game, self->byte_range_begin, self->byte_range_end);
     const u32 first = self->byte_range_begin;
     if (first != 0u) free_memory(game, first);

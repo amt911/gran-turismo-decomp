@@ -16,7 +16,7 @@ using namespace structured;
 
 // Tail-jumps to 0x08A72364 with the global object at 0x08CFF3B4 (v0 left as 0x08D00000, the base of that global).
 GT_FUNCTION(0x08A724A8u, hStream_fill_class, Word, (Game &game)) {
-    return hStream_register_members(game, g_08CFF3B4);
+    return hStream_register_members(game, g_hstream_class);
 }
 
 // Tail-jumps to 0x08A72FF0 with the two arguments (1, 0xFFFF).
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08A738A8u, raise_short_to_power, Word, (Game &game, Ptr<Object_08A
 
 // Tail-jumps to 0x08A7414C with the global object at 0x08CFF3D8 (v0 left as 0x08D00000).
 GT_FUNCTION(0x08A742ECu, hShort_fill_class, Word, (Game &game)) {
-    return hShort_register_members(game, g_08CFF3D8);
+    return hShort_register_members(game, g_hshort_class);
 }
 
 // Tail-jumps to 0x08A76F94 with the two arguments (1, 0xFFFF).
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A76FE4u, hObject_enlist_at_start, Word, (Game &game)) {
 
 // Tail-jumps to 0x08A7A614 with the global object at 0x08CFF40C (v0 left as 0x08D00000).
 GT_FUNCTION(0x08A7AD80u, hObject_fill_class, Word, (Game &game)) {
-    return hObject_register_members(game, g_08CFF40C);
+    return hObject_register_members(game, g_hobject_class);
 }
 
 // Tail-jumps to 0x08A7ADEC with the two arguments (1, 0xFFFF).
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08A7AE3Cu, hModuleVariable_enlist_at_start, Word, (Game &game)) {
 
 // Tail-jumps to 0x08A7B358 with the global object at 0x08CFF428 (v0 left as 0x08D00000).
 GT_FUNCTION(0x08A7B420u, hModuleVariable_fill_class, Word, (Game &game)) {
-    return hModuleVariable_register_members(game, g_08CFF428);
+    return hModuleVariable_register_members(game, g_hmodulevariable_class);
 }
 
 } // namespace gt::game

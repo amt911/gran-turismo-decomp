@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B6085Cu, func_08B6085C, Word, (Game &game, Ptr<Object_08B60804> 
 GT_FUNCTION(0x08B608CCu, get_constant_word, Word, (Game &game)) {
     GT_FRAME(0x10u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 value = g_08C95FF4;
+    const u32 value = g_money_punctuation_text;
     local_0 = value;
     return value;
 }
@@ -204,9 +204,9 @@ GT_FUNCTION(0x08B61E98u, allocate_exception, Word, (Game &game, u32 size)) {
     Ptr<Object_08B61E98_block> block = static_cast<u32>(gt_libc_malloc(game, total));
     if (block == 0u) {
         const u32 state = platform::cpu_suspend_intr(game);
-        g_08D6E198 = state;
+        g_pool_interrupt_state = state;
         if (total < 0x201u) {
-            const u32 mask = g_08D6E194->f0;
+            const u32 mask = g_pool_used_mask->f0;
             u32 remaining = mask;
             u32 bit = 0u;
             while ((remaining & 1u) != 0u) {
@@ -215,8 +215,8 @@ GT_FUNCTION(0x08B61E98u, allocate_exception, Word, (Game &game, u32 size)) {
                 remaining >>= 1;
             }
             if (bit != 0x20u) {
-                g_08D6E194->f0 = mask | (1u << bit);
-                block = data_08D6E1A0 + (bit << 9);
+                g_pool_used_mask->f0 = mask | (1u << bit);
+                block = data_exception_pool + (bit << 9);
             }
         }
         platform::cpu_resume_intr(game, state);
@@ -235,12 +235,12 @@ GT_FUNCTION(0x08B61FC0u, operator_delete_array, Void, (Game &game, u32 ptr)) {
 }
 
 GT_FUNCTION(0x08B6202Cu, func_08B6202C, Void, (Game &game)) {
-    g_08CE0E04 = 0u;
+    g_library_state = 0u;
 }
 
 GT_FUNCTION(0x08B62178u, get_buffer_if_flag_clear, Word, (Game &game)) {
-    const u32 value = g_08CE0E04;
-    return value == 0u ? data_08D721A8.address : 0u;
+    const u32 value = g_library_state;
+    return value == 0u ? data_exception_globals.address : 0u;
 }
 
 // 0x08B62198 (a0 = a block pointer): get_exception_globals(a0) answers the list, and the block is a0 - 0x30. Its magic word
@@ -327,8 +327,8 @@ GT_FUNCTION(0x08B6233Cu, func_08B6233C, Word, (Game &game, u32 self)) {
 
 // func_08AD9738 with other constants:
 GT_FUNCTION(0x08B623ECu, func_08B623EC, Word, (Game &game, u32 value)) {
-    const u32 result = g_08D721B4;
-    g_08D721B4 = value;
+    const u32 result = g_new_handler;
+    g_new_handler = value;
     return result;
 }
 

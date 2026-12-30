@@ -75,13 +75,13 @@ GT_FUNCTION(0x08C00754u, get_move_actor_property_map, Word, (Game &game)) {
             g_08D76D9C = &g_08D76D90;
             g_08D76DA0 = 0u;
             g_08D76D90 = 0u;
-            g_08D76D94 = 0u;
+            g_move_actor_map_root = 0u;
             g_08D76D98 = &g_08D76D90;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76D80));
             (void)libc_atexit(game, 0x089C2C98u);
         }
     }
-    return &g_08D76D8C;
+    return &g_move_actor_property_map;
 }
 
 GT_FUNCTION(0x08C007D4u, func_08C007D4, Word, (Game &game, u32 self)) {
@@ -224,7 +224,7 @@ GT_FUNCTION(0x08C01C34u, destroy_mmanager_item_subtree, Void, (Game &game, Ptr<O
             {
                 u32 data = node->f10;
                 const u32 representation = data - 0xCu;
-                if (representation != &g_08D74FD0) {
+                if (representation != &g_empty_string_sentinel) {
                     const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
                     if (remaining <= 0) String_free_block(game, representation);
                 }
@@ -311,13 +311,13 @@ GT_FUNCTION(0x08C021D0u, get_mbox_property_map, Word, (Game &game)) {
             g_08D76DC4 = &g_08D76DB8;
             g_08D76DC8 = 0u;
             g_08D76DB8 = 0u;
-            g_08D76DBC = 0u;
+            g_mbox_map_root = 0u;
             g_08D76DC0 = &g_08D76DB8;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76DA8));
             (void)libc_atexit(game, 0x089CB0B0u);
         }
     }
-    return &g_08D76DB4;
+    return &g_mbox_property_map;
 }
 
 GT_FUNCTION(0x08C02250u, func_08C02250, Word, (Game &game, u32 self)) {
@@ -752,13 +752,13 @@ GT_FUNCTION(0x08C03524u, get_listbox_property_map, Word, (Game &game)) {
             g_08D76DEC = &g_08D76DE0;
             g_08D76DF0 = 0u;
             g_08D76DE0 = 0u;
-            g_08D76DE4 = 0u;
+            g_listbox_map_root = 0u;
             g_08D76DE8 = &g_08D76DE0;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76DD0));
             (void)libc_atexit(game, 0x089D0348u);
         }
     }
-    return &g_08D76DDC;
+    return &g_listbox_property_map;
 }
 
 GT_FUNCTION(0x08C035A4u, func_08C035A4, Word, (Game &game, u32 self)) {

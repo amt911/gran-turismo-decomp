@@ -106,13 +106,13 @@ GT_FUNCTION(0x088FD0F0u, Class_08CC4200_swap_record_and_run_callback, Word, (Gam
                 slot->f0 = 0u;
                 slot->f0 = node;
             }
-            if (u8_at(game, &g_08D761B8) == 0u) {
-                if (static_cast<u32>(cxa_guard_acquire(game, &g_08D761B8)) != 0u) {
-                    g_08D76498 = methods_08CC51E8;
-                    cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D761B8));
+            if (u8_at(game, &g_task_record_is_ready) == 0u) {
+                if (static_cast<u32>(cxa_guard_acquire(game, &g_task_record_is_ready)) != 0u) {
+                    g_task_start_methods = methods_08CC51E8;
+                    cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_task_record_is_ready));
                 }
             }
-            slot->f4 = &g_08D76498;
+            slot->f4 = &g_task_start_methods;
         }
         if (shared != 0u) release_counted(game, shared);
     }

@@ -73,7 +73,7 @@ GT_FUNCTION(0x08BC17C8u, find_or_create_shared_entry, Void, (Game &game, Ptr<Obj
     }
 
     if (node == sentinel) {
-        constexpr u32 empty_rep = data_08D75298;
+        constexpr u32 empty_rep = data_shared_empty_cell;
         // The value to insert: {string, shared object, control block, flag, list head, tail, count}.
         const u32 value = frame.at(0x1Cu);
         put(game, value, empty_rep + 0xCu);

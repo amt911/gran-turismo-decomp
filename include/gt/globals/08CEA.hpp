@@ -6,7 +6,7 @@
 
 namespace gt::game {
 
-GT_GLOBAL(Object_0891179C_entry, g_08CEA190, 0x08CEA190u);
+GT_GLOBAL(Object_0891179C_entry, g_road_attribute_sound_table, 0x08CEA190u);
 GT_TABLE(u8, data_08CEA8FC, 0x08CEA8FCu);
 GT_TABLE(u8, data_08CEA940, 0x08CEA940u);
 GT_TABLE(u8, data_08CEA95C, 0x08CEA95Cu);

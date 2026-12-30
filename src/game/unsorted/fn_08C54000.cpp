@@ -310,7 +310,7 @@ GT_FUNCTION(0x08C55410u, func_08C55410, Void, (Game &game, u32 self)) {
 // 0x08C5541C: links the 0xC-byte record `self` to the two entries of the table at 0x08CDB0E0 (their pointers are the table's
 // words, relative to the entries' own +-0xC), sets the vtable 0x08CDB088 at +0xC, and tail-calls 0x08B6543C on self+0xC.
 GT_FUNCTION(0x08C5541Cu, link_record_to_table_entries, Void, (Game &game, Ptr<Object_08C550E4> self)) {
-    const Ptr<Object_08C5541C_table> table = pointer_cast<Object_08C5541C_table>(&g_08CDB0E0);
+    const Ptr<Object_08C5541C_table> table = pointer_cast<Object_08C5541C_table>(&g_stream_object_layout);
     const u32 first_link = table->fC;
     const u32 second_link = table->f4;
     const u32 second_entry_value = table->f8;

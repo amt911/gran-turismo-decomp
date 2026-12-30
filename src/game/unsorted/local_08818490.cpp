@@ -39,71 +39,71 @@ u32 release_and_destroy(Game &game, u32 self, u32 vtable, u32 destroy) {
 } // namespace
 
 GT_FUNCTION(0x08818490u, mCalendar_destroy, Word, (Game &game, Ptr<mCalendar> self)) {
-    return release_and_destroy(game, self, methods_08CBE1F0, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mCalendar, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x0881C318u, mCarCollection_destroy, Word, (Game &game, u32 self)) {
-    return release_and_destroy(game, self, methods_08CBE450, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mCarCollection, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x0883909Cu, mRaceSpec_destroy, Word, (Game &game, Ptr<mRaceSpec> self)) {
-    return release_and_destroy(game, self, methods_08CBDAB8, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mRaceSpec, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08841A00u, mReplayInfo_destroy, Word, (Game &game, Ptr<mReplayInfo> self)) {
-    return release_and_destroy(game, self, methods_08CBD9A8, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mReplayInfo, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08843B00u, mRaceBuildParameter_destroy, Word, (Game &game, Ptr<mRaceBuildParameter> self)) {
-    return release_and_destroy(game, self, methods_08CBD898, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mRaceBuildParameter, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08844BB8u, mGadgetCondition_destroy, Word, (Game &game, Ptr<mGadgetCondition> self)) {
-    return release_and_destroy(game, self, methods_08CBD788, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mGadgetCondition, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08845AD8u, mGameCondition_destroy, Word, (Game &game, Ptr<mGameCondition> self)) {
-    return release_and_destroy(game, self, methods_08CBD678, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mGameCondition, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08847A68u, mRaceParameter_destroy, Word, (Game &game, Ptr<mRaceParameter> self)) {
-    return release_and_destroy(game, self, methods_08CBD568, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mRaceParameter, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x0884DC44u, mCarDriverParameter_destroy, Word, (Game &game, Ptr<mCarDriverParameter> self)) {
-    return release_and_destroy(game, self, methods_08CBD018, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mCarDriverParameter, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08854DE4u, mCarParameter_destroy, Word, (Game &game, Ptr<Object_0881B068> self)) {
-    return release_and_destroy(game, self, methods_08CBD238, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mCarParameter, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x088589F4u, mCarObject_destroy, Word, (Game &game, Ptr<mCarObject> self)) {
-    return release_and_destroy(game, self, methods_08CBD128, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mCarObject, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08A1B650u, mVoucher_destroy, Word, (Game &game, Ptr<mVoucher> self)) {
-    return release_and_destroy(game, self, methods_08CD0C48, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mVoucher, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08A1C4FCu, mUsbPspCommPSP_destroy, Word, (Game &game, Ptr<mUsbPspCommPSP> self)) {
-    return release_and_destroy(game, self, methods_08CD0B38, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mUsbPspCommPSP, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08A1D658u, mSaveDataUtilPSP_destroy, Word, (Game &game, Ptr<mSaveDataUtilPSP> self)) {
-    return release_and_destroy(game, self, methods_08CD0A28, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mSaveDataUtilPSP, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08A2D540u, mPDINetworkUserId_destroy, Word, (Game &game, Ptr<mPDINetworkUserId> self)) {
-    return release_and_destroy(game, self, methods_08CBE6A0, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mPDINetworkUserId, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08A319B8u, mHttp3_destroy, Word, (Game &game, Ptr<mHttp3> self)) {
-    return release_and_destroy(game, self, methods_08CD14C0, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mHttp3, 0x08A780B0u);
 }
 
 GT_FUNCTION(0x08A378C8u, mRecorder_destroy, Word, (Game &game, Ptr<mRecorder> self)) {
-    return release_and_destroy(game, self, methods_08CD17F0, 0x08A780B0u);
+    return release_and_destroy(game, self, methods_of_mRecorder, 0x08A780B0u);
 }
 
 } // namespace gt::game

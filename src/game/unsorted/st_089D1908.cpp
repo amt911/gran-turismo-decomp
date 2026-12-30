@@ -360,8 +360,8 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
     // The rows that entered the window and the rows that left it, as two lists of row numbers.
     GT_LOCAL(u32, changed_list, 0x20u);
     GT_LOCAL(u32, count_list, 0x24u);
-    func_08A983D8(game, &changed_list, &g_08CF6ED8);
-    func_08A983D8(game, &count_list, &g_08CF6ED8);
+    func_08A983D8(game, &changed_list, &g_empty_holder);
+    func_08A983D8(game, &count_list, &g_empty_holder);
     row = self->style.fC0;
     last_row = self->style.fC4;
     u32 previous = self->style.fC8;

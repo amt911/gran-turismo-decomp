@@ -34,7 +34,7 @@ Pair call_checked_slot(Game &game, u32 object, u32 slot, std::initializer_list<u
 }
 
 void release_string(Game &game, u32 slot, u32 flag) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     const u32 characters = word(game, slot);
     const u32 rep = characters - 0xCu;
     if (rep == kEmptyStringRep) return;

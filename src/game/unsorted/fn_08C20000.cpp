@@ -292,7 +292,7 @@ GT_FUNCTION(0x08C21048u, Class_08CD3010_push_new_symbol_slot, Word, (Game &game,
     GT_LOCAL(u32, holder, 0u);
     const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
-    block->method_table = pointer_cast<u8>(methods_08CB6B88);
+    block->method_table = pointer_cast<u8>(methods_of_hSymbol);
     Symbol_copy(game, address_of(block->symbol_value), address_of(self->symbol));
     holder = block;
     Holder_copy(game, &copy.holder, address_of(holder));
@@ -453,7 +453,7 @@ GT_FUNCTION(0x08C218D0u, Class_08CD2A48_add_missing_entries_from_path, Word, (Ga
     Holder_make_empty(game, address_of(first));
     const Ptr<Object_08808D54> owner = func_08A61624(game, object);
     evaluate_scoped_path_into_output(game, owner, address_of(first), address_of(self->symbols));
-    Holder_copy(game, pointer_cast<u32>(&second), &g_08CF6ED8);
+    Holder_copy(game, pointer_cast<u32>(&second), &g_empty_holder);
     const u32 answer = hModule_take_if_class(game, address_of(second), &first);
     if (answer != 0u) (void)add_missing_entries_from_value(game, owner, &second, self + 0x14u, self + 0x18u);
     gt_core_holder_destroy(game, pointer_cast<u32>(&second));
@@ -786,7 +786,7 @@ GT_FUNCTION(0x08C2268Cu, Class_08CD36C0_destroy, Word, (Game &game, Ptr<Object_0
         u32 data = object->f1C;
         u32 frame_slot = frame.at(1u);
         const u32 representation = data - 0xCu;
-        if (representation != &g_08D74FD0) {
+        if (representation != &g_empty_string_sentinel) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, representation);
         }
@@ -795,7 +795,7 @@ GT_FUNCTION(0x08C2268Cu, Class_08CD36C0_destroy, Word, (Game &game, Ptr<Object_0
         u32 data = object->string_data;
         u32 frame_slot = frame.at(0u);
         const u32 representation = data - 0xCu;
-        if (representation != &g_08D74FD0) {
+        if (representation != &g_empty_string_sentinel) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, representation);
         }
@@ -811,8 +811,8 @@ GT_FUNCTION(0x08C22CE4u, hVoid_destroy, Word, (Game &game, Ptr<hVoid> value)) {
         const Ptr<hVoid> self = value;
         const u32 characters = self->file_name;
         const u32 header = characters - 0xCu;
-        self->method_table = methods_08CD3150;
-        if (header != &g_08D74FD0) {
+        self->method_table = methods_of_hVoid;
+        if (header != &g_empty_string_sentinel) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, header);
         }
@@ -909,7 +909,7 @@ GT_FUNCTION(0x08C238F0u, Class_08CD2ED0_make_function_object, Word, (Game &game,
     const Ptr<Object_08A90BF4> target = local_18;
     if (target == 0u) (void)gt_core_null_object_check(game);
     set_weak_smart_pointer(game, target, s1);
-    Symbol_copy(game, &local_10, table_08CF7008);
+    Symbol_copy(game, &local_10, table_function_object_symbol);
     Symbol_copy(game, &local_0, &local_10);
     build_named_method_value(game, &local_4, address_of(local_0), address_of(local_18));
     const Ptr<hFunctionObject> second = allocate_memory(game, 0x18u, 4u);

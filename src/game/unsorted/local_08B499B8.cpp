@@ -37,7 +37,7 @@ float sine_polynomial(float x) {
 }
 
 void release_string(Game &game, u32 chars, u32 scratch, u32 skipped_v0) {
-    constexpr u32 kStringEmpty = &g_08D74FD0;
+    constexpr u32 kStringEmpty = &g_empty_string_sentinel;
     const u32 rep = chars - 0xCu;
     if (rep == kStringEmpty) return;
     const u32 count = exchange_and_add(game, chars - 4u, 0xFFFFFFFFu);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08C137D4u, Class_08CD0080_get_through_member_chain, Word, (Game &g
 // assign_new_void_object(&h, &s, object[6]), handed over with func_08A61584(object, &h) and released; s loses its reference (as in Class_08CD36C0_destroy_and_free). v0 = the last call's, or 0x08D74FD0 when s is the shared empty string.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null text pointer (the default string) and the shared empty string.
 GT_FUNCTION(0x08C21118u, Class_08CD3260_push_new_void_object, Void, (Game &game, u32, Ptr<Object_08A61584> object)) {
-    constexpr u32 kStringEmpty = &g_08D74FD0;
+    constexpr u32 kStringEmpty = &g_empty_string_sentinel;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08A61584_1, local_8, 8u);

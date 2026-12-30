@@ -203,7 +203,7 @@ GT_FUNCTION(0x088AD9B8u, set_box_and_rebuild_corners, Void, (Game &game, Ptr<Obj
     bits(object->third_extent) = bits_of(third);
     bits(object->fourth_extent) = bits_of(fourth);
     object->f42C = bits_of(fifth);
-    const float scaled_sixth = hot::psp_mul(g_08CDD104, sixth);
+    const float scaled_sixth = hot::psp_mul(g_box_corner_scale, sixth);
     object->f430 = bits_of(scaled_sixth);
     rebuild_box_corners(game, object);
 }

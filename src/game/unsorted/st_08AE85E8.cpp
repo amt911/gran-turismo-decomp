@@ -133,7 +133,7 @@ GT_FUNCTION(0x08AEA0F0u, find_string_index, Word, (Game &game, Ptr<u32> array, P
 GT_FUNCTION(0x08AEA204u, parse_next_value, Word, (Game &game, Ptr<s8> arg, Ptr<Object_08AEA204_1> target, u32 value)) {
     GT_FRAME(0x30u);
     GT_LOCAL(s8, local_0, 0u);
-    const u32 result = copy_token_or_default(game, arg, &local_0, 0x20u, table_08C91D1C);
+    const u32 result = copy_token_or_default(game, arg, &local_0, 0x20u, table_script_default_token);
     if (target != 0u) {
         u32 stored = value;
         if (local_0 != 0) stored = func_08B77BFC(game, &local_0);
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08AEB3BCu, shut_down_sound_system, Void, (Game &game)) {
 // Calls platform::lock_lw_mutex(0x08D41AE0, 1, 0).
 GT_FUNCTION(0x08AEB7BCu, lock_global_mutex, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    return platform::lock_lw_mutex(game, data_08D41AE0, 1, 0u);
+    return platform::lock_lw_mutex(game, data_global_mutex, 1, 0u);
 }
 
 // (record, handle, name, value, count, t1, t2): fills the task record, allocates its buffer (count*8 + 0x40 through 0x08AD84B4), creates
@@ -195,8 +195,8 @@ GT_FUNCTION(0x08AEBB0Cu, start_task_thread, Word,
     record->f8 = name;
     record->f10 = count;
     const auto report = [&](u32 line, u32 message) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, line, message);
+        if ((g_log_flags->f0 & 1u) != 0u) {
+            log_formatted_message(game, g_logger->f0, text_08C91F50, line, message);
         }
     };
     const u32 buffer = allocate_aligned_block_2(game, (count << 3) + 0x40u, 1u);

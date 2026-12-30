@@ -59,12 +59,12 @@ GT_FUNCTION(0x0892E424u, convert_section_floats, Void, (Game &game, Ptr<Object_0
 
 // Calls method 0x14 of every object of the list at 0x08CFFA28 (next pointer at +4).
 GT_FUNCTION(0x08AB9FC0u, call_linked_list_object_method, Word, (Game &game)) {
-    return for_each_by_link(game, &g_08CFFA28, 0x08D00000u, 4u, 0x14u);
+    return for_each_by_link(game, &g_second_list_head, 0x08D00000u, 4u, 0x14u);
 }
 
 // Calls method 0x10 of every object of the list at 0x08CFFA24 (next pointer at +8).
 GT_FUNCTION(0x08ABA1B4u, notify_all_first_list_objects, Word, (Game &game)) {
-    return for_each_by_link(game, &g_08CFFA24, 0x08D00000u, 8u, 0x10u);
+    return for_each_by_link(game, &g_first_list_head, 0x08D00000u, 8u, 0x10u);
 }
 
 // Determinant of a 4x4 matrix by 2x2 minors: eight elements in the float registers, the other eight on the caller's stack.

@@ -62,7 +62,7 @@ using namespace st_08ADDD88;
 // 0x08C9100C, fills 32 size-range slots, allocates a count*0x100 buffer, sets up the two list heads and fills the free
 // list. Answers 1, or 0 when the buffer allocation fails.
 GT_FUNCTION(0x08ADDE30u, initialize_block_pool_2, Word, (Game &game, Ptr<s8> self)) {
-    constexpr u32 kPool = &g_08D40674;
+    constexpr u32 kPool = &g_settings_pool;
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08AD8960_2, local_0, 0u);
     gt_libc_memset(game, kPool, 0u, 0x2BCu);

@@ -265,7 +265,7 @@ GT_FUNCTION(0x088EBD38u, Class_08CC38B8_register_entries_once, Word, (Game &game
         manager = object->manager;
         object->fourth_id = call_virtual(game, manager, 0x7Cu, {manager, data_08CDD3B0, object}).v0;
 
-        const u32 global_value = g_08CE9C54;
+        const u32 global_value = g_text_request_buffer;
         if (global_value != 0u) {
             manager = object->manager;
             put(game, frame.at(0u), text_08CA0B24);
@@ -276,7 +276,7 @@ GT_FUNCTION(0x088EBD38u, Class_08CC38B8_register_entries_once, Word, (Game &game
             put8(game, frame.at(0x10u), 1u);
             put(game, frame.at(0x14u), 0u);
             put(game, frame.at(0x18u), 0u);
-            g_08CDD3AC = call_virtual(game, manager, 0x7Cu, {manager, frame.at(0u), object}).v0;
+            g_text_request_kind = call_virtual(game, manager, 0x7Cu, {manager, frame.at(0u), object}).v0;
         }
 
         const u32 detail = object->detail;

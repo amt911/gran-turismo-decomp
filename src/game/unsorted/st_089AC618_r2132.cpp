@@ -53,7 +53,7 @@ GT_FUNCTION(0x089AC618u, draw_thick_polyline, Void,
     s32 segments = gt::trunc_word(count);
     if (static_cast<float>(segments) != count || count == 1.0f) ++segments;
     const auto draw = [&](u32 record, u32 texture) {
-        call_virtual(game, drawer, 0x10Cu, {drawer, g_08C8CC14, 4u, record, texture, 0u});
+        call_virtual(game, drawer, 0x10Cu, {drawer, g_quad_texture, 4u, record, texture, 0u});
     };
     if (segments > 0) {
         const float half = psp_mul(width, 0.5f);

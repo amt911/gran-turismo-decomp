@@ -132,7 +132,7 @@ GT_FUNCTION(0x08A7BD0Cu, hModule_enlist_class, Word, (Game &game, u32 selector, 
         if (selector == 1u) {
             result = 0xFFFFu;
             if (priority == 0xFFFFu) {
-                result = LightMutex_create(game, &g_08CFF450);
+                result = LightMutex_create(game, &g_attach_cache_lock);
                 target = 0x08A92114u;
             }
         } else if (selector == 0u) {
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08A7BD0Cu, hModule_enlist_class, Word, (Game &game, u32 selector, 
     if (target == 0x08A92114u)
         return ClassRecord_enlist(game, &g_08CFF434, text_08CB131C, 0x38u, 0x08A7BC90u, 0x08A7F134u, 0x08A7BCB4u);
     else if (target == 0x08B28DC4u)
-        return LightMutex_delete_mutex(game, &g_08CFF450);
+        return LightMutex_delete_mutex(game, &g_attach_cache_lock);
     return result;
 }
 

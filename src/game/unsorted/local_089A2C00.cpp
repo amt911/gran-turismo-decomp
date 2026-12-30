@@ -40,11 +40,11 @@ GT_FUNCTION(0x089A2C00u, mRootWindow_enlist_class, Word, (Game &game, u32 phase,
         if (phase != 0u) return 0xFFFFu;
         if (key != 0xFFFFu) return 0xFFFFu;
         frame.close();
-        return LightMutex_delete_mutex(game, &g_08CF4950);
+        return LightMutex_delete_mutex(game, &g_focused_widget_lock);
     }
     if (key != 0xFFFFu) return 0xFFFFu;
-    LightMutex_create(game, &g_08CF4950);
-    func_08B2095C(game, &g_08CF4948, data_08C8C55C, 3u);
+    LightMutex_create(game, &g_focused_widget_lock);
+    func_08B2095C(game, &g_08CF4948, data_cursor_type_names, 3u);
     ClassRecord_enlist(game, &g_08CF484C, text_08CA4BFC, 0x190u, 0x089A2B64u, 0x089A4AD8u, 0x089A2B88u);
     u32 result = func_0897D534(game, &g_08CF483C, text_08CA4BFC, 0x089A4C9Cu, 0x089A4C58u);
     for (const NamedEntry &entry : entries) {

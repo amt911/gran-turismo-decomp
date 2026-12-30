@@ -91,7 +91,7 @@ u32 query_object(Game &game, u32 self, u32 first_word, u32 second_word, u32 text
 GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, u32 source, s32 count, Ptr<Object_0880D278_3> pointer)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_8, 8u);
-    constexpr u32 kEmpty = &g_08D74FD0;
+    constexpr u32 kEmpty = &g_empty_string_sentinel;
     GT_LOCAL(u32, scope, 0x10u);
     GT_LOCAL(u32, text, 0x14u);
     u32 answer = 0u;

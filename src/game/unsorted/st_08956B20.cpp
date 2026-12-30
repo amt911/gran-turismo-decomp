@@ -191,7 +191,7 @@ GT_FUNCTION(0x089582ACu, add_amount_for_device_types, Void, (Game &game, Ptr<Car
 GT_FUNCTION(0x0895871Cu, load_feedback_settings, Void, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<u8> source = table_08CDE1D8;
-    const Ptr<float> output = &g_08CF34D0;
+    const Ptr<float> output = &g_feedback_settings;
     const float ninth = float_of(0x3E8E38E4u), small = float_of(0x3AE4C388u);
     const float first = static_cast<float>(*source);
     const u32 count = source[3u];
@@ -204,7 +204,7 @@ GT_FUNCTION(0x0895871Cu, load_feedback_settings, Void, (Game &game)) {
         output[i + 1u] = value * ninth;
         output[i + 9u] = fraction;
     }
-    check_three_conditions_and_clear(game, &g_08CF3514, count, address_of(output[1u]), address_of(output[9u]));
+    check_three_conditions_and_clear(game, &g_feedback_curve, count, address_of(output[1u]), address_of(output[9u]));
     const float signed_low = static_cast<float>(s8(source[21u]));
     const float signed_high = static_cast<float>(s8(source[25u]));
     const float byte_1b = static_cast<float>(source[27u]);
@@ -250,12 +250,12 @@ GT_FUNCTION(0x08958DF8u, send_entry_state_record, Void, (Game &game, Ptr<World> 
 
 // f12 eased by the gain at 0x08CF3548 while it pushes state[+0x708] towards state[+0x6FC] (car = car object).
 GT_FUNCTION(0x08959AC0u, ease_pitch_input, Float, (Game &game, Ptr<Car> car, float pitch)) {
-    return eased_760(game, car, 0x6FCu, 0x708u, &g_08CF3548, pitch);
+    return eased_760(game, car, 0x6FCu, 0x708u, &g_pitch_input_ease, pitch);
 }
 
 // f12 eased by the gain at 0x08CF3544 while it pushes state[+0x70C] towards state[+0x700] (car = car object).
 GT_FUNCTION(0x08959B0Cu, ease_roll_input, Float, (Game &game, Ptr<Car> car, float roll)) {
-    return eased_760(game, car, 0x700u, 0x70Cu, &g_08CF3544, roll);
+    return eased_760(game, car, 0x700u, 0x70Cu, &g_roll_input_ease, roll);
 }
 
 } // namespace gt::game

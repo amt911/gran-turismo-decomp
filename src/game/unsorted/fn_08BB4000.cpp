@@ -32,20 +32,20 @@ GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object
         insert_left = key_at < node_at ? 1u : 0u;
     }
 
-    const Ptr<Object_08BB13D4> list = &g_08D75F5C;
-    if (g_08D75F50->f0 == 0u) {
-        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75F50))) != 0u) {
+    const Ptr<Object_08BB13D4> list = &g_pool_state;
+    if (g_pool_state_is_ready->f0 == 0u) {
+        if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_pool_state_is_ready))) != 0u) {
             list->f18 = 0x1001u;
-            list->name = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
+            list->name = pointer_cast<Object_08BB1544_name>(&g_pool_list_sentinel);
             list->f10 = 0u;
             list->end = 0u;
             list->capacity = 0u;
-            list->f14 = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
+            list->f14 = pointer_cast<Object_08BB1544_name>(&g_pool_list_sentinel);
             list->f1C = 0u;
             list->f20 = 0u;
             list->f24 = 0u;
             list->begin = 0u;
-            cxa_guard_release(game, &g_08D75F50);
+            cxa_guard_release(game, &g_pool_state_is_ready);
             libc_atexit(game, 0x088B8234u);
         }
     }
@@ -209,16 +209,16 @@ GT_FUNCTION(0x08BB4368u, insert_by_float_key, Void, (Game &game, Ptr<Object_08BB
 GT_FUNCTION(0x08BB6964u, allocate_pool_block, Word, (Game &game, u32 request)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
-    constexpr Ptr<Object_08BB13D4> state = &g_08D75F5C;
-    constexpr Ptr<u8> guard = pointer_cast<u8>(&g_08D75F50);
+    constexpr Ptr<Object_08BB13D4> state = &g_pool_state;
+    constexpr Ptr<u8> guard = pointer_cast<u8>(&g_pool_state_is_ready);
     if (static_cast<u32>(static_cast<s32>(static_cast<s8>(*guard))) == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard))) != 0u) {
             state->f18 = 0x1001u;
-            state->name = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
+            state->name = pointer_cast<Object_08BB1544_name>(&g_pool_list_sentinel);
             state->f10 = 0u;
             state->end = 0u;
             state->capacity = 0u;
-            state->f14 = pointer_cast<Object_08BB1544_name>(&g_08D75F68);
+            state->f14 = pointer_cast<Object_08BB1544_name>(&g_pool_list_sentinel);
             state->f1C = 0u;
             state->f20 = 0u;
             state->f24 = 0u;

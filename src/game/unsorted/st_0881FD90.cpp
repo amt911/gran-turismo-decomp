@@ -112,7 +112,7 @@ GT_FUNCTION(0x0882B5ACu, MOrganizer_replaceNextGridWithSort, Void, (Game &game, 
 GT_FUNCTION(0x0882C16Cu, mOrganizer_destroy_2, Word, (Game &game, Ptr<mOrganizer> object)) {
     {
         GT_FRAME(0x10u);
-        object->method_table = methods_08CBBBC0;
+        object->method_table = methods_of_mOrganizer;
         object->f14 = 0u;
         const u32 entry = object->holder_slot.f4;
         if (entry != 0u) {
@@ -129,7 +129,7 @@ GT_FUNCTION(0x0882C16Cu, mOrganizer_destroy_2, Word, (Game &game, Ptr<mOrganizer
 GT_FUNCTION(0x0882C1D0u, mOrganizer_destroy, Word, (Game &game, Ptr<mOrganizer> object)) {
     {
         GT_FRAME(0x10u);
-        object->method_table = methods_08CBBBC0;
+        object->method_table = methods_of_mOrganizer;
         object->f14 = 0u;
         const u32 entry = object->holder_slot.f4;
         if (entry != 0u) {
@@ -145,7 +145,7 @@ GT_FUNCTION(0x0882C1D0u, mOrganizer_destroy, Word, (Game &game, Ptr<mOrganizer> 
 GT_FUNCTION(0x088354ACu, mRaceFadeActor_holder_from_2, Void, (Game &game, u32 out, u32 source)) {
     {
         GT_FRAME(0x10u);
-        func_08A0FD20(game, out, &g_08CF6ED8);
+        func_08A0FD20(game, out, &g_empty_holder);
     }
     mRaceFadeActor_take_or_empty(game, out, source);
 }
@@ -155,10 +155,10 @@ GT_FUNCTION(0x088354ACu, mRaceFadeActor_holder_from_2, Void, (Game &game, u32 ou
 GT_FUNCTION(0x08835550u, mRaceFadeActor_construct, Void, (Game &game, Ptr<mRaceFadeActor> object)) {
     GT_FRAME(0x10u);
     mActor_construct(game, pointer_cast<mActor>(object));
-    object->method_table = methods_08CBDDE8;
+    object->method_table = methods_of_mRaceFadeActor;
     object->second_method_table = methods_08CBDFB4;
     object->target = 0u;
-    func_08829680(game, address_of(object->source), &g_08CF6ED8);
+    func_08829680(game, address_of(object->source), &g_empty_holder);
     object->speed = 4.0f;
     put8(game, object + 0x80u, 0u);
     put8(game, object + 0x81u, 0u);

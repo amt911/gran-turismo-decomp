@@ -25,17 +25,17 @@ GT_FUNCTION(0x088BA30Cu, initialize_static_objects_2, Word, (Game &game, u32 com
     if (value != 0xFFFFu) {
         return 0xFFFFu;
     }
-    const u32 low = g_08D75F48;
-    const u32 high = g_08D75F4C;
+    const u32 low = g_static_objects_low;
+    const u32 high = g_static_objects_high;
     const u32 next_low = low + 1u;
     const u32 next_high = (next_low < low ? 1u : 0u) + high;
-    g_08D75F48 = next_low;
-    g_08D75F4C = next_high;
+    g_static_objects_low = next_low;
+    g_static_objects_high = next_high;
     if (next_low == 1u && next_high == 0u) {
-        const Ptr<s8> guard = pointer_cast<s8>(&g_08D75F50);
+        const Ptr<s8> guard = pointer_cast<s8>(&g_pool_state_is_ready);
         if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-            const Ptr<Object_088BA30C_block> block = pointer_cast<Object_088BA30C_block>(&g_08D75F5C);
-            const u32 table = &g_08D75F68;
+            const Ptr<Object_088BA30C_block> block = pointer_cast<Object_088BA30C_block>(&g_pool_state);
+            const u32 table = &g_pool_list_sentinel;
             block->f18 = 0x1001u;
             block->fC = table;
             block->f10 = 0u;

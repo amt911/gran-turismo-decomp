@@ -181,9 +181,9 @@ GT_FUNCTION(0x08B35598u, alloc_block_outside_region, Word, (Game &game, Ptr<Obje
         put(game, frame.at(0u), 0u);
         platform::get_memory_block_address(game, handle, frame.at(0u));
         const u32 size = object->f8;
-        const u32 region_size = g_08D694C0;
+        const u32 region_size = g_reserved_region_size;
         const u32 address = word(game, frame.at(0u));
-        const u32 region = g_08D694C4;
+        const u32 region = g_reserved_region_base;
         const u32 end = address + ((size + 0xFFu) & 0xFFFFFF00u);
         const u32 region_end = region + ((region_size + 0xFFu) & 0xFFFFFF00u);
         if (region < end && address < region_end) {

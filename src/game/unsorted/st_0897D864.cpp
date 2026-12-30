@@ -24,7 +24,7 @@ GT_FUNCTION(0x0897D864u, mTransform_enlist_at_start, Word, (Game &game)) {
 
 // Tail call to 0x0897E0AC with a0 = *(0x08CF40BC); v0 = 0x08CF0000 before the jump.
 GT_FUNCTION(0x0897E21Cu, mTransform_fill_class, Word, (Game &game)) {
-    const Ptr<Object_0897E21C_table> table = pointer_cast<Object_0897E21C_table>(&g_08CF0000);
+    const Ptr<Object_0897E21C_table> table = pointer_cast<Object_0897E21C_table>(&g_transform_tooltip_table);
     const Ptr<Object_08808D54> value = table->f40BC;
     return mTransform_register_members(game, value);
 }
@@ -58,7 +58,7 @@ GT_FUNCTION(0x0897E698u, mToolTipFace_enlist_at_end, Word, (Game &game)) {
 
 // Tail call to 0x0897EBCC with a0 = *(0x08CF40E8); v0 = 0x08CF0000 before the jump.
 GT_FUNCTION(0x0897F128u, mToolTipFace_fill_class, Word, (Game &game)) {
-    const Ptr<Object_0897F128_table> table = &g_08CF0000;
+    const Ptr<Object_0897F128_table> table = &g_transform_tooltip_table;
     const Ptr<Object_08808D54> value = table->f40E8;
     return mToolTipFace_register_members(game, value);
 }

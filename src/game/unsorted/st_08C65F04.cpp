@@ -32,7 +32,7 @@ GT_FUNCTION(0x08C69534u, NumGet_do_get_float, DoubleWord,
     local_14.f4 = second_position;
     put(game, frame.at(0x1Cu), first_stream);
     local_14.f0 = second_stream;
-    put(game, frame.at(8u), table_08D774A4);
+    put(game, frame.at(8u), table_shared_empty_string);
     reserve_string_capacity_2(game, frame.at(8u), 0x20u);
     const u64 converted = extract_float(game, self, frame.at(0x1Cu), &local_14, format, flags, frame.at(8u));
     put(game, frame.at(0x1Cu), static_cast<u32>(converted));
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08C69534u, NumGet_do_get_float, DoubleWord,
     // 0x08B60804 drops a reference on text-4 and, when it was the last, 0x08C74884 frees the representation.
     const u32 data = word(game, frame.at(8u));
     const u32 header = data - 0xCu;
-    if (header != &g_08D77498) {
+    if (header != &g_empty_string_rep) {
         if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
             func_08C74884(game, header);
         }

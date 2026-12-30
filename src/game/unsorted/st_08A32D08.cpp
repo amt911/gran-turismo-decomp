@@ -27,14 +27,14 @@ using namespace st_08A32D08;
 
 // Forwards the word at 0x08CF66A0 to 0x08A32BF4.
 GT_FUNCTION(0x08A32D08u, mXml_fill_class, Word, (Game &game)) {
-    return mXml_register_members(game, g_08CF66A0);
+    return mXml_register_members(game, g_m_xml_class);
 }
 
 // The entry of the word table at 0x08CDECFC for the object's byte at +0x16, counted from 1 and taken mod 12 (entry 0 when below 1).
 GT_FUNCTION(0x08A331D4u, get_month_table_entry, Word, (Game &game, Ptr<Object_08A331D4> record)) {
     const s32 slot = static_cast<s32>(record->date_time.f2) - 1;
     const u32 index = slot < 0 ? 0u : static_cast<u32>(slot % 12);
-    return table_08CDECFC[index];
+    return table_month_entries[index];
 }
 
 // Runs 0x08A33274 with the arguments 1 and 0xFFFF.
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A332C4u, mTime_enlist_at_start, Word, (Game &game)) {
 
 // Forwards the word at 0x08CF66BC to 0x08A33D28.
 GT_FUNCTION(0x08A33FA0u, mTime_fill_class, Word, (Game &game)) {
-    return mTime_register_members(game, g_08CF66BC);
+    return mTime_register_members(game, g_m_time_class);
 }
 
 // Passes the member at +0x14 of the object to 0x08B2E224, if there is one.
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A3420Cu, start_thread_2, Void, (Game &game, Ptr<Object_08A341A4>
 
 // Forwards the word at 0x08CF66D8 to 0x08A34BAC.
 GT_FUNCTION(0x08A34D28u, mThread_fill_class, Word, (Game &game)) {
-    return mThread_register_members(game, g_08CF66D8);
+    return mThread_register_members(game, g_m_thread_class);
 }
 
 // Runs 0x08ABC4C4 on key with 0x7FFFFFFF, the three floats rotated: the first one goes last.

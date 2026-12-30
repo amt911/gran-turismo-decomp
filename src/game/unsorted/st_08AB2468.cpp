@@ -31,8 +31,8 @@ namespace {
 // it); the shared empty string 0x08D74FD0 is never counted. Leaves v0 = 0x08D74FD0, or the last call's result.
 static void release_string_385(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, scratch});
     }
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08AB45B4u, apply_source_text_to_regexp, Word, (Game &game, u32, u3
 // then runs 0x08B1E9F0 on +0x14, 0x08A780B0 on the object and 0x08A5BC54(self, 0x28, 4); v0 is the last call's result.
 GT_FUNCTION(0x08AB4698u, hRegexp_destroy_and_free, Void, (Game &game, Ptr<hRegexp> self)) {
     GT_FRAME(0x20u);
-    self->method_table = methods_08CD4A58;
+    self->method_table = methods_of_hRegexp;
     release_string_385(game.rt, game.ctx, self->string_data, frame.at(0u));
     destroy_hregexp_member(game, address_of(self->f14));
     SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08AB4698u, hRegexp_destroy_and_free, Void, (Game &game, Ptr<hRegex
 GT_FUNCTION(0x08AB4864u, create_regexp_object, Void, (Game &game, Ptr<u32> self)) {
     GT_FRAME(0x20u);
     const u32 name_slot = frame.at(4u);
-    String_from_text(game, name_slot, table_08C902BC, frame.at(1u));
+    String_from_text(game, name_slot, table_regexp_default_text, frame.at(1u));
     const Ptr<hRegexp> node = allocate_memory(game, 0x28u, 4u);
     hRegexp_construct(game, node);
     put(game, frame.at(8u), node);

@@ -368,7 +368,7 @@ GT_FUNCTION(0x089AD750u, mRenderContext_flush_pending_list, Word, (Game &game, P
     func_08BF919C(game, first, middle);
     const u32 begin = local_4[1];
     if (begin != 0u) free_memory(game, begin);
-    func_089B395C(game, address_of(local_4[0]), &g_08CF6ED8);
+    func_089B395C(game, address_of(local_4[0]), &g_empty_holder);
     if (self + 0xB8u != address_of(local_4[0])) gt_core_holder_reset(game, self + 0xB8u, local_4[0]);
     return gt_core_holder_destroy(game, &local_4[0]);
 }
@@ -470,7 +470,7 @@ GT_FUNCTION(0x089ADC30u, mRenderContext_root_transition, Void, (Game &game, u32 
 
 GT_FUNCTION(0x089AE3C4u, mRenderContext_destroy_and_free, Void, (Game &game, Ptr<Object_089A8CA8> self)) {
     GT_FRAME(0x20u);
-    self->method_table = pointer_cast<Object_089A8CA8_0>(methods_08CBB598);
+    self->method_table = pointer_cast<Object_089A8CA8_0>(methods_of_mRenderContext);
     gt_libc_free(game, self->fB0);
     gt_libc_free(game, self->buffer);
     clear_circular_holder_list(game, address_of(self->f178));
@@ -531,7 +531,7 @@ GT_FUNCTION(0x089AF890u, mRenderContext_reset_render_state, Void, (Game &game, P
 }
 
 GT_FUNCTION(0x089AF91Cu, mRenderContext_getPageCount, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
-    constexpr u32 kLock = data_08CF4AA4;
+    constexpr u32 kLock = data_page_list_lock;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, kLock);
     const u32 count = static_cast<u32>(static_cast<s32>(self->navigation_state.f1C - self->navigation_state.rows) >> 2);
@@ -563,8 +563,8 @@ GT_FUNCTION(0x089AFA10u, process_crossing_events, Void, (Game &game, Ptr<Object_
     constexpr u32 kEntryVtable = methods_08CCEAC8;
     constexpr u32 kEntryHandler = 0x08BF8A30u;
     constexpr u32 kEmptyFunctorVtable = methods_08CCEAB8;
-    constexpr u32 kListLock = data_08CF4AA4;
-    constexpr u32 kFlagLock = data_08CF4A7C;
+    constexpr u32 kListLock = data_page_list_lock;
+    constexpr u32 kFlagLock = data_flag_lock;
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32[2], local_8, 8u);
@@ -635,7 +635,7 @@ GT_FUNCTION(0x089AFA10u, process_crossing_events, Void, (Game &game, Ptr<Object_
 
 // set_widget_focus_locked(first, second): repoint_weak_reference_from_source(first, second) under the lock at 0x08CF4ACC.
 GT_FUNCTION(0x089AFF3Cu, set_widget_focus_locked, Void, (Game &game, Ptr<Object_08809BB0_1> first, Ptr<Object_08808D54> second)) {
-    constexpr u32 lock = data_08CF4ACC;
+    constexpr u32 lock = data_state_lock;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, lock);
     repoint_weak_reference_from_source(game, first, second);

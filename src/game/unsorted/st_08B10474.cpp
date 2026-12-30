@@ -70,11 +70,11 @@ GT_FUNCTION(0x08B10D34u, process_object_if_claimed, Word, (Game &game, Ptr<Objec
 // When the byte at 0x08D47494 is set: finds in the list at 0x08D4745C the first node whose item has a key (+0x10) above that of
 // the object (a0), passes it with object + 4 to 0x08B1FC10, and ends with 0x08B34B24 on the table at 0x08D47468.
 GT_FUNCTION(0x08B10E58u, insert_into_global_sorted_list, Void, (Game &game, Ptr<Object_08B10E58> object)) {
-    constexpr Ptr<Object_08ACD404_1> table = &g_08D47468;
-    constexpr Ptr<Object_08B10E58_compared> list = pointer_cast<Object_08B10E58_compared>(&g_08D4745C);
+    constexpr Ptr<Object_08ACD404_1> table = &g_list_lock;
+    constexpr Ptr<Object_08B10E58_compared> list = pointer_cast<Object_08B10E58_compared>(&g_sorted_list);
     {
         GT_FRAME(0x10u);
-        if (g_08D47494 == 0u) return;
+        if (g_global_lists_is_ready == 0u) return;
         RecursiveLock_acquire(game, table);
         Ptr<Object_08B10E58_node> node = list->f4;
         const s32 key = signed_of(object->f4.key[0u]);
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08B136A8u, build_sealed_status_record, Word, (Game &game, Ptr<Obje
     record->f1C = word(game, status + 0x3Cu);
     record->f28 = first_extra;
     record->f2C = second_extra;
-    constexpr Ptr<u32> hash_table = table_08CD7EC8;
+    constexpr Ptr<u32> hash_table = table_crc_lookup;
     u32 hash = 0u;
     for (u32 i = 0u; i < 0x3Cu; ++i) hash = hash_table[u8_at(game, record + i) ^ (hash >> 24)] ^ (hash << 8);
     record->f3C = __builtin_bswap32(hash);

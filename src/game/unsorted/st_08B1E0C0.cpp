@@ -22,10 +22,10 @@ using namespace structured;
 GT_FUNCTION(0x08B1E0C0u, Class_08CD9360_construct, Word, (Game &game, Ptr<Object_08B1E0C0> self, u32 value)) {
     const Ptr<Object_08B1E0C0_node> node = address_of(self->node);
     self->method_table = methods_08CD9360;
-    const u32 head = g_08D773E4;
+    const u32 head = g_named_objects_list;
     node->f4 = self;
     self->node.f0 = head;
-    g_08D773E4 = node;
+    g_named_objects_list = node;
     self->fC = value;
     return head;
 }
@@ -35,10 +35,10 @@ GT_FUNCTION(0x08B1E0C0u, Class_08CD9360_construct, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08B1E2D4u, Class_08CD9370_construct_2, Void, (Game &game, Ptr<Object_08B1E11C> self, u32 value)) {
     const Ptr<Object_08B1E1E0_node> node = address_of(self->node);
     self->method_table = methods_08CD9370;
-    const u32 head = g_08D773E8;
+    const u32 head = g_kind_items_list;
     node->f4 = self;
     self->node.f0 = head;
-    g_08D773E8 = node;
+    g_kind_items_list = node;
     self->fC = value;
     self->f10 = 0u;
     apply_item_if_enabled(game, self);
@@ -49,10 +49,10 @@ GT_FUNCTION(0x08B1E2D4u, Class_08CD9370_construct_2, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08B1E304u, Class_08CD9370_construct_3, Word, (Game &game, Ptr<Object_08B1E11C> self, u32 value)) {
     const Ptr<Object_08B1E1E0_node> node = address_of(self->node);
     self->method_table = methods_08CD9370;
-    const u32 head = g_08D773E8;
+    const u32 head = g_kind_items_list;
     node->f4 = self;
     self->node.f0 = head;
-    g_08D773E8 = node;
+    g_kind_items_list = node;
     self->fC = value;
     self->f10 = 0u;
     return apply_item_if_enabled(game, self);
@@ -63,10 +63,10 @@ GT_FUNCTION(0x08B1E304u, Class_08CD9370_construct_3, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08B1E364u, Class_08CD9360_construct_2, Void, (Game &game, Ptr<Object_08B1E0C0> self, u32 value)) {
     const Ptr<Object_08B1E0C0_node> node = address_of(self->node);
     self->method_table = methods_08CD9360;
-    const u32 head = g_08D773E4;
+    const u32 head = g_named_objects_list;
     node->f4 = self;
     self->node.f0 = head;
-    g_08D773E4 = node;
+    g_named_objects_list = node;
     self->fC = value;
 }
 

@@ -52,7 +52,7 @@ GT_FUNCTION(0x0882C07Cu, MOrganizer_getPilotInVehicle, Void, (Game &game, u32, u
 GT_FUNCTION(0x0882C234u, mOrganizer_destroy_and_free, Void, (Game &game, Ptr<mOrganizer> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CBBBC0;
+        self->method_table = methods_of_mOrganizer;
         self->f14 = 0u;
         const Ptr<Object_0882C234_holder_slot> holder_slot = address_of(self->holder_slot);
         const Ptr<Object_0882C234_holder> holder = holder_slot->f4;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x0882D3E4u, MOrganizer_loadSoundEffect, Void, (Game &game, u32, u32
     gt_core_holder_destroy(game, &local_4);
     const u32 text = word(game, frame.at(0x8u));
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const u32 references = exchange_and_add(game, text - 0x4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) <= 0) String_free_block(game, header);
     }
@@ -164,7 +164,7 @@ GT_FUNCTION(0x0882E98Cu, MOrganizer_getCamearType, Word, (Game &game, u32 target
 GT_FUNCTION(0x0882EA2Cu, MOrganizer_getOverRideMipMapLv, Word, (Game &game, u32 self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
-    adhoc_new_integer_object(game, address_of(slot), g_08CE0A00->f0);
+    adhoc_new_integer_object(game, address_of(slot), g_mipmap_override_level->f0);
     if (self != address_of(slot)) gt_core_holder_reset(game, self, slot);
     return gt_core_holder_destroy(game, &slot);
 }

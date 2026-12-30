@@ -7,7 +7,7 @@ namespace gt::game {
 
 GT_TABLE(u8, data_08C97144, 0x08C97144u);
 GT_TABLE(u8, table_08C97584, 0x08C97584u);
-GT_TABLE(u8, data_08C97588, 0x08C97588u);
+GT_TABLE(u8, data_month_lengths_table, 0x08C97588u);
 GT_TABLE(u32, table_08C975E8, 0x08C975E8u);
 GT_TABLE(u8, data_08C975F0, 0x08C975F0u);
 GT_TABLE(u8, data_08C97618, 0x08C97618u);

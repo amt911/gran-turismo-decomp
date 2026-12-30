@@ -86,8 +86,8 @@ GT_FUNCTION(0x08B45054u, Class_08CDA9A0_construct, Word, (Game &game, Ptr<Object
     self->f988 = 0u;
     self->f98C = 0u;  // the delay slot of the jal
     reset_record_2(game, address_of(self->list_entry));
-    g_08D69500 = 0u;
-    g_08D694FC = 0u;
+    g_global_thread_object = 0u;
+    g_global_thread_buffer = 0u;
     frame.close();
     return reset_state_record(game, self);
 }

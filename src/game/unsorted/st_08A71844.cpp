@@ -32,7 +32,7 @@ namespace {
 // and frees it after the last use. The shared empty string 0x08D74FD0 is left alone.
 static void release_string_374(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 allocator) {
     const u32 header = characters - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B8542Cu, {header, allocator});
     }

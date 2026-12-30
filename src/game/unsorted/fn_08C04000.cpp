@@ -52,13 +52,13 @@ GT_FUNCTION(0x08C044BCu, get_static_map, Word, (Game &game)) {
             g_08D76E14 = &g_08D76E08;
             g_08D76E18 = 0u;
             g_08D76E08 = 0u;
-            g_08D76E0C = 0u;
+            g_static_map_property_root = 0u;
             g_08D76E10 = &g_08D76E08;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76DF8));
             (void)libc_atexit(game, 0x089D7D04u);
         }
     }
-    return &g_08D76E04;
+    return &g_static_map_property_map;
 }
 
 GT_FUNCTION(0x08C0453Cu, mInterpolator_get_attribute_name, Word, (Game &, u32 self)) {
@@ -260,13 +260,13 @@ GT_FUNCTION(0x08C04F64u, get_minterpolator_property_map, Word, (Game &game)) {
             g_08D76E3C = &g_08D76E30;
             g_08D76E40 = 0u;
             g_08D76E30 = 0u;
-            g_08D76E34 = 0u;
+            g_minterpolator_map_root = 0u;
             g_08D76E38 = &g_08D76E30;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76E20));
             (void)libc_atexit(game, 0x089D8EA8u);
         }
     }
-    return &g_08D76E2C;
+    return &g_minterpolator_property_map;
 }
 
 GT_FUNCTION(0x08C04FE4u, func_08C04FE4, Word, (Game &game, u32 self)) {
@@ -598,13 +598,13 @@ GT_FUNCTION(0x08C07064u, get_m, Word, (Game &game)) {
             g_08D76E64 = &g_08D76E58;
             g_08D76E68 = 0u;
             g_08D76E58 = 0u;
-            g_08D76E5C = 0u;
+            g_m_map_root = 0u;
             g_08D76E60 = &g_08D76E58;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76E48));
             (void)libc_atexit(game, 0x089DB73Cu);
         }
     }
-    return &g_08D76E54;
+    return &g_m_property_map;
 }
 
 GT_FUNCTION(0x08C070E4u, func_08C070E4, Word, (Game &game, u32 self)) {

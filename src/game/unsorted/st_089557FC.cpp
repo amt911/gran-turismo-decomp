@@ -89,7 +89,7 @@ GT_FUNCTION(0x0895B668u, get_slip_feedback_outputs, Word, (Game &game, Ptr<Car> 
     GT_FRAME(0x20u);
     const u32 ready = func_0895B59C(game, object);
     u32 result = 0u;
-    if (ready != 0u && g_08CF35A0->f0 != 0u) {
+    if (ready != 0u && g_slip_feedback_settings->f0 != 0u) {
         const Ptr<CarState> state = object->state;
         if (state->balance_mode != 2 && state->override_flag == 0u && state->f564 != 1.0f &&
             bits(state->f778.f0) != 0u) {

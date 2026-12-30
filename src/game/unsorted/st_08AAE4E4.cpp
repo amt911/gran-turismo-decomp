@@ -40,7 +40,7 @@ static GuestResult call_slot_384(Runtime &rt, AllegrexContext &ctx, u32 object, 
 static void release_text_384(Runtime &rt, AllegrexContext &ctx, u32 text, u32 flag) {
     const u32 characters = word(rt, text);
     const u32 block = characters - 0xCu;
-    if (block == &g_08D74FD0) return;
+    if (block == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {block, flag});
 }
 
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08AAE700u, Class_08CD55E8_wrap_in_new_object, Word, (Game &game, P
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, copy, 8u);
     GT_LOCAL(Object_08A5BAB8, temporary, 0xCu);
-    gt_core_holder_copy_2(game, pointer_cast<Object_08A5BAB8>(object), &g_08CF6ED8);
+    gt_core_holder_copy_2(game, pointer_cast<Object_08A5BAB8>(object), &g_empty_holder);
     if (source->f14 != 0x7u) {
         local_4 = source;
         func_08AAE20C(game, &copy, address_of(local_4));

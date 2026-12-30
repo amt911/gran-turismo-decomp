@@ -233,7 +233,7 @@ GT_FUNCTION(0x08AD43C0u, Class_08CD6E20_construct, Void, (Game &game, Ptr<Object
     }
     const u32 vtable = pointer_cast<Object_08AD4344_table>(methods_08CD6E20);
     self->method_table = vtable;
-    g_08D404DC = self;
+    g_current_instance = self;
 }
 
 // 0x08AD43F8: base 0x08AD023C(this), vtable at this, the singleton slot at 0x08D404DC holds this; v0 = vtable.
@@ -241,20 +241,20 @@ GT_FUNCTION(0x08AD43F8u, Class_08CD6E20_construct_2, Word, (Game &game, Ptr<u32>
     GT_FRAME(0x10u);
     Class_08CD6B88_construct_2(game, pointer_cast<Object_08ACFF80>(self));
     *self = methods_08CD6E20;
-    g_08D404DC = self;
+    g_current_instance = self;
     return methods_08CD6E20;
 }
 
 GT_FUNCTION(0x08AD4430u, func_08AD4430, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD6E20;
-    g_08D404DC = 0u;
+    g_current_instance = 0u;
     func_08ACFFC4(game, pointer_cast<Object_08ACFF80>(self));
 }
 
 // func_08ABCF2C with other constants:
 GT_FUNCTION(0x08AD4448u, func_08AD4448, Void, (Game &game, Ptr<u32> self)) {
     *self = methods_08CD6E20;
-    g_08D404DC = 0u;
+    g_current_instance = 0u;
     func_08ACFFC4(game, pointer_cast<Object_08ACFF80>(self));
 }
 
@@ -263,7 +263,7 @@ GT_FUNCTION(0x08AD4460u, Class_08CD6E20_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         *self = methods_08CD6E20;
-        g_08D404DC = 0u;
+        g_current_instance = 0u;
         func_08ACFFC4(game, pointer_cast<Object_08ACFF80>(self));
     }
     operator_delete(game, self);
@@ -591,10 +591,10 @@ GT_FUNCTION(0x08AD4F1Cu, select_audio_output_entry, Void, (Game &game, u32 i)) {
     u32 current;
     {
         GT_FRAME(0x10u);
-        (void)refresh_cached_record_state(game, &g_08CFFE40);
+        (void)refresh_cached_record_state(game, &g_audio_output_settings);
         current = get_audio_output_mode(game);
     }
-    const u32 handle = word(game, &g_08D404E4 + i * 68u);
+    const u32 handle = word(game, &g_audio_output_entries + i * 68u);
     if (current != handle) set_audio_output_mode(game, handle);
 }
 
@@ -604,7 +604,7 @@ GT_FUNCTION(0x08AD4F8Cu, bind_named_slot, Word, (Game &game, Ptr<Object_08AC9294
     u32 index;
     {
         GT_FRAME(0x10u);
-        index = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_08D40580), name, 0xFFFFFFFFu);
+        index = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_named_slot_table), name, 0xFFFFFFFFu);
     }
     if (!(index < 2u)) return 0u;
     const Ptr<Object_08AC9490_result> slot = data_08D40588 + (index << 3);
@@ -620,10 +620,10 @@ GT_FUNCTION(0x08AD52ACu, copy_header_by_format, Word, (Game &game, Ptr<Object_08
     u32 source;
     u32 size;
     if (format == 0u) {
-        source = &g_08D4056C;
+        source = &g_record_kind;
         size = 20u;
     } else if (format == 1u) {
-        source = &g_08D404E4;
+        source = &g_audio_output_entries;
         size = 136u;
     } else {
         return 0u;
@@ -898,7 +898,7 @@ GT_FUNCTION(0x08AD5C34u, Class_08CD6EA0_construct_2, Word, (Game &game, Ptr<Obje
 // Class_08CD6EA0_register_once(this): once (+0x10C), func_08AD828C(this), then append_node_locked_2(kRegistry0598, this + 0x48);
 // Class_08CD6EA0_unregister_and_reset(this): the reverse — remove_node_locked(kRegistry0598, this + 0x48), then Class_08CD6FC8_reset_both_records(this).
 GT_FUNCTION(0x08AD5DFCu, Class_08CD6EA0_register_once, Void, (Game &game, Ptr<Object_08AD5834> self)) {
-    constexpr u32 kRegistry0598 = &g_08D40598;
+    constexpr u32 kRegistry0598 = &g_registered_global;
     const u32 answer = self->is_registered;
     if (answer != 0u) return;
     self->is_registered = 1u;
@@ -912,12 +912,12 @@ GT_FUNCTION(0x08AD5DFCu, Class_08CD6EA0_register_once, Void, (Game &game, Ptr<Ob
 // func_08ABA200 with other constants:
 GT_FUNCTION(0x08AD5E4Cu, manage_cd6ed8_global, Word, (Game &game, u32 phase, u32 priority)) {
     if (phase == 1u) {
-        if (priority == 0xFFFFu) return Class_08CD6ED8_construct(game, pointer_cast<u32>(&g_08D40598));
+        if (priority == 0xFFFFu) return Class_08CD6ED8_construct(game, pointer_cast<u32>(&g_registered_global));
         return 0xFFFFu;
     }
     if (phase != 0u || priority != 0xFFFFu) return 0xFFFFu;
-    g_08D40598->method_table = methods_08CD6ED8;
-    return destroy_class_base_with_light_mutex(game, &g_08D40598);
+    g_registered_global->method_table = methods_08CD6ED8;
+    return destroy_class_base_with_light_mutex(game, &g_registered_global);
 }
 
 GT_FUNCTION(0x08AD5EB0u, func_08AD5EB0, Void, (Game &game, Ptr<Object_08AD5EB0> self)) {

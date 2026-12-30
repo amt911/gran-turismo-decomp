@@ -501,7 +501,7 @@ GT_FUNCTION(0x08B85130u, func_08B85130, Word, (Game &, u32 first)) {
 }
 
 GT_FUNCTION(0x08B85138u, hSymbol_empty_text, Word, (Game &)) {
-    return data_08C87CD8;
+    return data_empty_text_1;
 }
 
 GT_FUNCTION(0x08B85144u, hSymbol_object_size, Word, (Game &)) {
@@ -513,7 +513,7 @@ GT_FUNCTION(0x08B8514Cu, hSymbol_is_simple_value, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B85154u, func_08B85154, Word, (Game &game)) {
-    return g_08CDF7D0;
+    return g_named_entry_kind_0e;
 }
 
 // Returns the field at +0xC, building it when it is still empty.
@@ -524,7 +524,7 @@ GT_FUNCTION(0x08B85160u, hSymbol_get_class, Word, (Game &game, Ptr<hSymbol> self
 }
 
 GT_FUNCTION(0x08B8517Cu, hCode_empty_text, Word, (Game &)) {
-    return data_08C87CD8;
+    return data_empty_text_1;
 }
 
 GT_FUNCTION(0x08B85188u, hCode_object_size, Word, (Game &)) {
@@ -539,7 +539,7 @@ GT_FUNCTION(0x08B85190u, hCode_get_class, Word, (Game &game, Ptr<hCode> self)) {
 }
 
 GT_FUNCTION(0x08B851ACu, hModule_empty_text, Word, (Game &)) {
-    return data_08C87CD8;
+    return data_empty_text_1;
 }
 
 GT_FUNCTION(0x08B851B8u, hModule_object_size, Word, (Game &)) {
@@ -561,7 +561,7 @@ GT_FUNCTION(0x08B85210u, hModule_get_class, Word, (Game &game, Ptr<hModule> self
 }
 
 GT_FUNCTION(0x08B8522Cu, hAny_empty_text, Word, (Game &)) {
-    return data_08C87CD8;
+    return data_empty_text_1;
 }
 
 GT_FUNCTION(0x08B85238u, hAny_object_size, Word, (Game &)) {
@@ -575,7 +575,7 @@ GT_FUNCTION(0x08B85240u, hAny_get_class, Word, (Game &game, Ptr<hAny> self)) {
 }
 
 GT_FUNCTION(0x08B8525Cu, hClass_empty_text, Word, (Game &)) {
-    return data_08C87CD8;
+    return data_empty_text_1;
 }
 
 GT_FUNCTION(0x08B85268u, hClass_object_size, Word, (Game &)) {
@@ -589,7 +589,7 @@ GT_FUNCTION(0x08B85270u, hClass_get_class, Word, (Game &game, Ptr<Object_089675A
 }
 
 GT_FUNCTION(0x08B8528Cu, hArray_empty_text, Word, (Game &)) {
-    return data_08C87CD8;
+    return data_empty_text_1;
 }
 
 GT_FUNCTION(0x08B85298u, hArray_object_size, Word, (Game &)) {
@@ -605,7 +605,7 @@ GT_FUNCTION(0x08B852A8u, hArray_has_items, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B852B0u, func_08B852B0, Word, (Game &game)) {
-    return g_08CDF7CC;
+    return g_named_entry_kind_0d;
 }
 
 GT_FUNCTION(0x08B852BCu, hArray_get_class, Word, (Game &game, Ptr<hArray> self)) {
@@ -615,7 +615,7 @@ GT_FUNCTION(0x08B852BCu, hArray_get_class, Word, (Game &game, Ptr<hArray> self))
 }
 
 GT_FUNCTION(0x08B852D8u, hException_empty_text, Word, (Game &)) {
-    return data_08C87CD8;
+    return data_empty_text_1;
 }
 
 GT_FUNCTION(0x08B852E4u, hException_object_size, Word, (Game &)) {
@@ -629,7 +629,7 @@ GT_FUNCTION(0x08B852ECu, hException_get_class, Word, (Game &game, Ptr<hException
 }
 
 GT_FUNCTION(0x08B85308u, hString_empty_text, Word, (Game &)) {
-    return data_08C87CD8;
+    return data_empty_text_1;
 }
 
 GT_FUNCTION(0x08B85314u, hString_object_size, Word, (Game &)) {
@@ -653,7 +653,7 @@ GT_FUNCTION(0x08B85334u, hString_has_bytes, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B8533Cu, func_08B8533C, Word, (Game &game)) {
-    return g_08CDF7D0;
+    return g_named_entry_kind_0e;
 }
 
 GT_FUNCTION(0x08B85348u, hString_assign_object, Word, (Game &game, Ptr<hString> self, u32 value)) {
@@ -743,7 +743,7 @@ GT_FUNCTION(0x08B85AF4u, fill_with_holder_copies, Void, (Game &game, u32 p, u32 
 }
 
 GT_FUNCTION(0x08B85BB8u, hSymbol_destroy, Word, (Game &game, Ptr<hSymbol> self)) {
-    self->method_table = pointer_cast<u8>(methods_08CB6B88);
+    self->method_table = pointer_cast<u8>(methods_of_hSymbol);
     {
         GT_FRAME(0x10u);
         Symbol_release(game, address_of(self->symbol_value));
@@ -753,7 +753,7 @@ GT_FUNCTION(0x08B85BB8u, hSymbol_destroy, Word, (Game &game, Ptr<hSymbol> self))
 
 // hSymbol_destroy_and_free(this): vtable 0x08CB6B88, Symbol_release(this + 20), SlotObject_destroy(this), then the free of 24 bytes (align 4).
 GT_FUNCTION(0x08B85BF0u, hSymbol_destroy_and_free, Void, (Game &game, Ptr<hSymbol> self)) {
-    self->method_table = pointer_cast<u8>(methods_08CB6B88);
+    self->method_table = pointer_cast<u8>(methods_of_hSymbol);
     {
         GT_FRAME(0x10u);
         (void)Symbol_release(game, address_of(self->symbol_value));
@@ -763,7 +763,7 @@ GT_FUNCTION(0x08B85BF0u, hSymbol_destroy_and_free, Void, (Game &game, Ptr<hSymbo
 }
 
 GT_FUNCTION(0x08B85C38u, hAny_destroy, Word, (Game &game, Ptr<hAny> self)) {
-    self->method_table = methods_08CB6ED0;
+    self->method_table = methods_of_hAny;
     {
         GT_FRAME(0x10u);
         gt_core_holder_destroy(game, address_of(self->held_object));
@@ -775,7 +775,7 @@ GT_FUNCTION(0x08B85C70u, hAny_destroy_and_free, Void, (Game &game, Ptr<hAny> sel
     {
         GT_FRAME(0x10u);
         {
-            self->method_table = methods_08CB6ED0;
+            self->method_table = methods_of_hAny;
             gt_core_holder_destroy(game, address_of(self->held_object));
             SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
         }
@@ -787,7 +787,7 @@ GT_FUNCTION(0x08B85C70u, hAny_destroy_and_free, Void, (Game &game, Ptr<hAny> sel
 // +0x38 through 0x08A5B930, then tail-call 0x08A7D4E4.
 GT_FUNCTION(0x08B85CB8u, hClass_destroy, Word, (Game &game, Ptr<Object_089675A0> self)) {
     GT_FRAME(0x10u);
-    self->method_table = methods_08CB6FE0;
+    self->method_table = methods_of_hClass;
     if (self + 0x3Cu != 0u && self + 0x3Cu != self + 0xA4u) {
         u32 slot = self + 0xA0u;
         for (u32 count = 0x1Au; count != 0u; --count) {
@@ -827,7 +827,7 @@ GT_FUNCTION(0x08B85F1Cu, hArray_length, Word, (Game &game, Ptr<hArray> self)) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): the capacity already being `wanted` (the `bne` falls through: with a count
 // of 0 or less the `blez` ends the function with v0 = the count and v1 = the representation) and a wanted size below the current length (`movn` raises it to the length).
 GT_FUNCTION(0x08B864ECu, reserve_byte_string_capacity, Void, (Game &game, Ptr<u32> self, u32 wanted)) {
-    constexpr u32 kStringEmpty = &g_08D74FD0;
+    constexpr u32 kStringEmpty = &g_empty_string_sentinel;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A8220C> chars = *self;
@@ -851,7 +851,7 @@ GT_FUNCTION(0x08B864ECu, reserve_byte_string_capacity, Void, (Game &game, Ptr<u3
 
 // hString_assign_value with other constants:
 GT_FUNCTION(0x08B86708u, hString_assign_value_2, Void, (Game &game, Ptr<hString> self, Ptr<Object_08B86708_1> object)) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     const Ptr<Object_08B86708_held> held = object->f0;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
@@ -869,7 +869,7 @@ GT_FUNCTION(0x08B867ACu, func_08B867AC, Word, (Game &, u32 first)) {
 }
 
 GT_FUNCTION(0x08B867B4u, stType_empty_text, Word, (Game &)) {
-    return data_08C87D00;
+    return data_empty_text_2;
 }
 
 GT_FUNCTION(0x08B867C0u, stType_object_size, Word, (Game &)) {
@@ -909,7 +909,7 @@ GT_FUNCTION(0x08B86804u, stType_get_class, Word, (Game &game, Ptr<Object_08A5266
 }
 
 GT_FUNCTION(0x08B86820u, stStructure_empty_text, Word, (Game &)) {
-    return data_08C87D00;
+    return data_empty_text_2;
 }
 
 GT_FUNCTION(0x08B8682Cu, stStructure_object_size, Word, (Game &)) {
@@ -931,7 +931,7 @@ GT_FUNCTION(0x08B86844u, stStructure_get_class, Word, (Game &game, Ptr<stStructu
 }
 
 GT_FUNCTION(0x08B86860u, stRecord_empty_text, Word, (Game &)) {
-    return data_08C87D00;
+    return data_empty_text_2;
 }
 
 GT_FUNCTION(0x08B8686Cu, stRecord_object_size, Word, (Game &)) {
@@ -953,7 +953,7 @@ GT_FUNCTION(0x08B86884u, stRecord_get_class, Word, (Game &game, Ptr<Object_08A54
 }
 
 GT_FUNCTION(0x08B868A0u, stByte_empty_text, Word, (Game &)) {
-    return data_08C87D00;
+    return data_empty_text_2;
 }
 
 GT_FUNCTION(0x08B868ACu, stByte_object_size, Word, (Game &)) {
@@ -965,7 +965,7 @@ GT_FUNCTION(0x08B868B4u, stByte_value_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B868BCu, func_08B868BC, Word, (Game &game)) {
-    return g_08CDF7FC;
+    return g_named_entry_kind_14;
 }
 
 GT_FUNCTION(0x08B868C8u, stByte_get_class, Word, (Game &game, Ptr<stByte> self)) {
@@ -975,7 +975,7 @@ GT_FUNCTION(0x08B868C8u, stByte_get_class, Word, (Game &game, Ptr<stByte> self))
 }
 
 GT_FUNCTION(0x08B868E4u, stInt_empty_text, Word, (Game &)) {
-    return data_08C87D00;
+    return data_empty_text_2;
 }
 
 GT_FUNCTION(0x08B868F0u, stInt_object_size, Word, (Game &)) {
@@ -987,7 +987,7 @@ GT_FUNCTION(0x08B868F8u, stInt_value_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B86900u, func_08B86900, Word, (Game &game)) {
-    return g_08CDF7F4;
+    return g_named_entry_kind_12;
 }
 
 GT_FUNCTION(0x08B8690Cu, stInt_get_class, Word, (Game &game, Ptr<stInt> self)) {
@@ -997,7 +997,7 @@ GT_FUNCTION(0x08B8690Cu, stInt_get_class, Word, (Game &game, Ptr<stInt> self)) {
 }
 
 GT_FUNCTION(0x08B86928u, stUInt_empty_text, Word, (Game &)) {
-    return data_08C87D00;
+    return data_empty_text_2;
 }
 
 GT_FUNCTION(0x08B86934u, stUInt_object_size, Word, (Game &)) {
@@ -1019,7 +1019,7 @@ GT_FUNCTION(0x08B86950u, stUInt_get_class, Word, (Game &game, Ptr<stUInt> self))
 }
 
 GT_FUNCTION(0x08B8696Cu, stLong_empty_text, Word, (Game &)) {
-    return data_08C87D00;
+    return data_empty_text_2;
 }
 
 GT_FUNCTION(0x08B86978u, stLong_object_size, Word, (Game &)) {
@@ -1031,7 +1031,7 @@ GT_FUNCTION(0x08B86980u, stLong_value_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B86988u, func_08B86988, Word, (Game &game)) {
-    return g_08CDF7F0;
+    return g_named_entry_kind_11;
 }
 
 GT_FUNCTION(0x08B86994u, stLong_get_class, Word, (Game &game, Ptr<stLong> self)) {
@@ -1041,7 +1041,7 @@ GT_FUNCTION(0x08B86994u, stLong_get_class, Word, (Game &game, Ptr<stLong> self))
 }
 
 GT_FUNCTION(0x08B869B0u, stULong_empty_text, Word, (Game &)) {
-    return data_08C87D00;
+    return data_empty_text_2;
 }
 
 GT_FUNCTION(0x08B869BCu, stULong_object_size, Word, (Game &)) {
@@ -1063,7 +1063,7 @@ GT_FUNCTION(0x08B869D8u, stULong_get_class, Word, (Game &game, Ptr<stULong> self
 }
 
 GT_FUNCTION(0x08B869F4u, stShort_empty_text, Word, (Game &)) {
-    return data_08C87D00;
+    return data_empty_text_2;
 }
 
 GT_FUNCTION(0x08B86A00u, stShort_object_size, Word, (Game &)) {
@@ -1075,7 +1075,7 @@ GT_FUNCTION(0x08B86A08u, stShort_value_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B86A10u, func_08B86A10, Word, (Game &game)) {
-    return g_08CDF7F8;
+    return g_named_entry_kind_13;
 }
 
 GT_FUNCTION(0x08B86A1Cu, stShort_get_class, Word, (Game &game, Ptr<stShort> self)) {
@@ -1085,7 +1085,7 @@ GT_FUNCTION(0x08B86A1Cu, stShort_get_class, Word, (Game &game, Ptr<stShort> self
 }
 
 GT_FUNCTION(0x08B86A38u, stFloat_empty_text, Word, (Game &)) {
-    return data_08C87D00;
+    return data_empty_text_2;
 }
 
 GT_FUNCTION(0x08B86A44u, stFloat_object_size, Word, (Game &)) {
@@ -1097,7 +1097,7 @@ GT_FUNCTION(0x08B86A4Cu, stFloat_value_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B86A54u, func_08B86A54, Word, (Game &game)) {
-    return g_08CDF7DC;
+    return g_named_entry_kind_10;
 }
 
 GT_FUNCTION(0x08B86A60u, stFloat_get_class, Word, (Game &game, Ptr<stFloat> self)) {
@@ -1107,7 +1107,7 @@ GT_FUNCTION(0x08B86A60u, stFloat_get_class, Word, (Game &game, Ptr<stFloat> self
 }
 
 GT_FUNCTION(0x08B86A7Cu, stString_empty_text, Word, (Game &)) {
-    return data_08C87D00;
+    return data_empty_text_2;
 }
 
 GT_FUNCTION(0x08B86A88u, stString_object_size, Word, (Game &)) {
@@ -1123,7 +1123,7 @@ GT_FUNCTION(0x08B86A98u, func_08B86A98, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B86AA0u, func_08B86AA0, Word, (Game &game)) {
-    return g_08CDF7D4;
+    return g_named_entry_kind_0f;
 }
 
 GT_FUNCTION(0x08B86AACu, stString_get_class, Word, (Game &game, Ptr<stString> self)) {
@@ -1133,7 +1133,7 @@ GT_FUNCTION(0x08B86AACu, stString_get_class, Word, (Game &game, Ptr<stString> se
 }
 
 GT_FUNCTION(0x08B86AC8u, stArray_empty_text, Word, (Game &)) {
-    return data_08C87D00;
+    return data_empty_text_2;
 }
 
 GT_FUNCTION(0x08B86AD4u, stArray_object_size, Word, (Game &)) {
@@ -1155,7 +1155,7 @@ GT_FUNCTION(0x08B86AECu, stArray_get_class, Word, (Game &game, Ptr<stArray> self
 }
 
 GT_FUNCTION(0x08B86B08u, hInt_empty_text, Word, (Game &)) {
-    return data_08C87D00;
+    return data_empty_text_2;
 }
 
 GT_FUNCTION(0x08B86B14u, hInt_object_size, Word, (Game &)) {
@@ -1171,7 +1171,7 @@ GT_FUNCTION(0x08B86B24u, hInt_number_rank, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B86B2Cu, func_08B86B2C, Word, (Game &game)) {
-    return g_08CDF7F4;
+    return g_named_entry_kind_12;
 }
 
 GT_FUNCTION(0x08B86B38u, hInt_assign_object, Word, (Game &game, Ptr<hInt> self, u32 value)) {
@@ -1307,12 +1307,12 @@ GT_FUNCTION(0x08B87108u, register_native_method, Word, (Game &game, Ptr<Object_0
 }
 
 GT_FUNCTION(0x08B87140u, stType_destroy, Word, (Game &game, Ptr<Object_08A52660> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     return hModule_destroy_2(game, pointer_cast<hModule>(self));
 }
 
 GT_FUNCTION(0x08B87150u, stType_destroy_and_free, Void, (Game &game, Ptr<Object_08A52660> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -1324,21 +1324,21 @@ GT_FUNCTION(0x08B87150u, stType_destroy_and_free, Void, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08B8718Cu, stArray_destroy_and_free, Void, (Game &game, Ptr<stArray> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = pointer_cast<Object_08B86DFC_table>(methods_08CB8400);
+        self->method_table = pointer_cast<Object_08B86DFC_table>(methods_of_stArray);
         gt_core_holder_destroy(game, address_of(self->holder));
-        self->method_table = pointer_cast<Object_08B86DFC_table>(methods_08CB7440);
+        self->method_table = pointer_cast<Object_08B86DFC_table>(methods_of_stType);
         hModule_destroy_2(game, pointer_cast<hModule>(self));
     }
     free_memory(game, self);
 }
 
 GT_FUNCTION(0x08B871E0u, stByte_destroy, Word, (Game &game, Ptr<stByte> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     return hModule_destroy_2(game, pointer_cast<hModule>(self));
 }
 
 GT_FUNCTION(0x08B871F0u, stByte_destroy_and_free, Void, (Game &game, Ptr<stByte> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -1348,12 +1348,12 @@ GT_FUNCTION(0x08B871F0u, stByte_destroy_and_free, Void, (Game &game, Ptr<stByte>
 }
 
 GT_FUNCTION(0x08B8722Cu, stInt_destroy, Word, (Game &game, Ptr<stInt> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     return hModule_destroy_2(game, pointer_cast<hModule>(self));
 }
 
 GT_FUNCTION(0x08B8723Cu, stInt_destroy_and_free, Void, (Game &game, Ptr<stInt> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -1363,12 +1363,12 @@ GT_FUNCTION(0x08B8723Cu, stInt_destroy_and_free, Void, (Game &game, Ptr<stInt> s
 }
 
 GT_FUNCTION(0x08B87278u, stUInt_destroy, Word, (Game &game, Ptr<stUInt> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     return hModule_destroy_2(game, pointer_cast<hModule>(self));
 }
 
 GT_FUNCTION(0x08B87288u, stUInt_destroy_and_free, Void, (Game &game, Ptr<stUInt> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -1378,12 +1378,12 @@ GT_FUNCTION(0x08B87288u, stUInt_destroy_and_free, Void, (Game &game, Ptr<stUInt>
 }
 
 GT_FUNCTION(0x08B872C4u, stLong_destroy, Word, (Game &game, Ptr<stLong> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     return hModule_destroy_2(game, pointer_cast<hModule>(self));
 }
 
 GT_FUNCTION(0x08B872D4u, stLong_destroy_and_free, Void, (Game &game, Ptr<stLong> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -1393,12 +1393,12 @@ GT_FUNCTION(0x08B872D4u, stLong_destroy_and_free, Void, (Game &game, Ptr<stLong>
 }
 
 GT_FUNCTION(0x08B87310u, stULong_destroy, Word, (Game &game, Ptr<stULong> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     return hModule_destroy_2(game, pointer_cast<hModule>(self));
 }
 
 GT_FUNCTION(0x08B87320u, stULong_destroy_and_free, Void, (Game &game, Ptr<stULong> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -1408,12 +1408,12 @@ GT_FUNCTION(0x08B87320u, stULong_destroy_and_free, Void, (Game &game, Ptr<stULon
 }
 
 GT_FUNCTION(0x08B8735Cu, stShort_destroy, Word, (Game &game, Ptr<stShort> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     return hModule_destroy_2(game, pointer_cast<hModule>(self));
 }
 
 GT_FUNCTION(0x08B8736Cu, stShort_destroy_and_free, Void, (Game &game, Ptr<stShort> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -1423,12 +1423,12 @@ GT_FUNCTION(0x08B8736Cu, stShort_destroy_and_free, Void, (Game &game, Ptr<stShor
 }
 
 GT_FUNCTION(0x08B873A8u, stFloat_destroy, Word, (Game &game, Ptr<stFloat> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     return hModule_destroy_2(game, pointer_cast<hModule>(self));
 }
 
 GT_FUNCTION(0x08B873B8u, stFloat_destroy_and_free, Void, (Game &game, Ptr<stFloat> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -1438,12 +1438,12 @@ GT_FUNCTION(0x08B873B8u, stFloat_destroy_and_free, Void, (Game &game, Ptr<stFloa
 }
 
 GT_FUNCTION(0x08B873F4u, stString_destroy, Word, (Game &game, Ptr<stString> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     return hModule_destroy_2(game, pointer_cast<hModule>(self));
 }
 
 GT_FUNCTION(0x08B87404u, stString_destroy_and_free, Void, (Game &game, Ptr<stString> self)) {
-    self->method_table = methods_08CB7440;
+    self->method_table = methods_of_stType;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -1453,7 +1453,7 @@ GT_FUNCTION(0x08B87404u, stString_destroy_and_free, Void, (Game &game, Ptr<stStr
 }
 
 GT_FUNCTION(0x08B87484u, hULong_empty_text, Word, (Game &)) {
-    return data_08C87D0C;
+    return data_empty_text_3;
 }
 
 GT_FUNCTION(0x08B87490u, hULong_object_size, Word, (Game &)) {
@@ -1499,7 +1499,7 @@ GT_FUNCTION(0x08B874F0u, func_08B874F0, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B874F8u, hMap_empty_text, Word, (Game &)) {
-    return data_08C87D0C;
+    return data_empty_text_3;
 }
 
 GT_FUNCTION(0x08B87504u, hMap_object_size, Word, (Game &)) {
@@ -1515,7 +1515,7 @@ GT_FUNCTION(0x08B87554u, hMap_has_keys, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B8755Cu, func_08B8755C, Word, (Game &game)) {
-    return g_08CDF7C8;
+    return g_named_entry_kind_0c;
 }
 
 GT_FUNCTION(0x08B87568u, hMap_assign_object, Word, (Game &game, Ptr<Object_08A80F84> self, u32 value)) {
@@ -1532,7 +1532,7 @@ GT_FUNCTION(0x08B87598u, hMap_get_class, Word, (Game &game, Ptr<Object_08A80F84>
 }
 
 GT_FUNCTION(0x08B875B4u, mDomNode_empty_text, Word, (Game &)) {
-    return data_08C87D0C;
+    return data_empty_text_3;
 }
 
 GT_FUNCTION(0x08B875C0u, mDomNode_object_size, Word, (Game &)) {
@@ -1550,7 +1550,7 @@ GT_FUNCTION(0x08B875D0u, mDomNode_get_class, Word, (Game &game, Ptr<mDomNode> se
 }
 
 GT_FUNCTION(0x08B875ECu, mDomNodeList_empty_text, Word, (Game &)) {
-    return data_08C87D0C;
+    return data_empty_text_3;
 }
 
 GT_FUNCTION(0x08B875F8u, mDomNodeList_object_size, Word, (Game &)) {
@@ -1568,7 +1568,7 @@ GT_FUNCTION(0x08B87608u, mDomNodeList_get_class, Word, (Game &game, Ptr<mDomNode
 }
 
 GT_FUNCTION(0x08B87624u, mXml_empty_text, Word, (Game &)) {
-    return data_08C87D0C;
+    return data_empty_text_3;
 }
 
 GT_FUNCTION(0x08B87630u, mXml_object_size, Word, (Game &)) {
@@ -1582,7 +1582,7 @@ GT_FUNCTION(0x08B87638u, mXml_get_class, Word, (Game &game, Ptr<mXml> self)) {
 }
 
 GT_FUNCTION(0x08B87654u, hMapArray_empty_text, Word, (Game &)) {
-    return data_08C87D0C;
+    return data_empty_text_3;
 }
 
 GT_FUNCTION(0x08B87660u, hMapArray_object_size, Word, (Game &)) {
@@ -1596,7 +1596,7 @@ GT_FUNCTION(0x08B87668u, hMapArray_get_class, Word, (Game &game, Ptr<hMapArray> 
 }
 
 GT_FUNCTION(0x08B87684u, func_08B87684, Word, (Game &)) {
-    return data_08C87D0C;
+    return data_empty_text_3;
 }
 
 GT_FUNCTION(0x08B87690u, func_08B87690, Word, (Game &)) {
@@ -1630,7 +1630,7 @@ GT_FUNCTION(0x08B876E0u, destroy_dom_holder_range, Void, (Game &game, Ptr<u32> f
 // SlotObject_destroy(this) and the free tail call (this, 0x1C, 4). v0 / v1 / f0 are SlotObject_destroy's.
 // Branches: none, the function is straight-line.
 GT_FUNCTION(0x08B87724u, hMapArray_destroy_and_free, Void, (Game &game, Ptr<hMapArray> self)) {
-    self->method_table = methods_08CB8BD8;
+    self->method_table = methods_of_hMapArray;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -1677,7 +1677,7 @@ GT_FUNCTION(0x08B87934u, Class_08CB8CE8_destroy_and_free, Void, (Game &game, Ptr
 
 GT_FUNCTION(0x08B87970u, mDomNodeList_destroy, Word, (Game &game, Ptr<mDomNodeList> self)) {
     GT_FRAME(0x20u);
-    self->method_table = methods_08CB89B8;
+    self->method_table = methods_of_mDomNodeList;
     destroy_dom_holder_range(game, self->f14.f0, self->f14.f4, frame.at(0u));
     const u32 begin = self->f14.f0;
     if (begin != 0u) free_memory(game, begin);
@@ -1691,7 +1691,7 @@ GT_FUNCTION(0x08B87970u, mDomNodeList_destroy, Word, (Game &game, Ptr<mDomNodeLi
 // delay slot only computes the size).
 GT_FUNCTION(0x08B879E8u, mDomNodeList_destroy_and_free, Void, (Game &game, Ptr<mDomNodeList> self)) {
     GT_FRAME(0x20u);
-    self->method_table = methods_08CB89B8;
+    self->method_table = methods_of_mDomNodeList;
     const u32 second = self->f14.f4;
     (void)destroy_dom_holder_range(game, self->f14.f0, second, frame.at(0u));
     const u32 storage = self->f14.f0;
@@ -1703,7 +1703,7 @@ GT_FUNCTION(0x08B879E8u, mDomNodeList_destroy_and_free, Void, (Game &game, Ptr<m
 GT_FUNCTION(0x08B87A70u, hMapArray_destroy, Word, (Game &game, Ptr<hMapArray> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CB8BD8;
+        self->method_table = methods_of_hMapArray;
         gt_core_holder_destroy(game, self + 0x18u);
         gt_core_holder_destroy(game, address_of(self->core_holder));
     }
@@ -1720,7 +1720,7 @@ GT_FUNCTION(0x08B87AB0u, destroy_dom_second_member_subtree, Void, (Game &game, P
             {
                 Ptr<Object_08838DA8_1> data = node->entry.f0;
                 const u32 representation = data - 0xCu;
-                if (representation != &g_08D74FD0) {
+                if (representation != &g_empty_string_sentinel) {
                     const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
                     if (remaining <= 0) String_free_block(game, representation);
                 }
@@ -1741,7 +1741,7 @@ GT_FUNCTION(0x08B87B60u, destroy_dom_first_member_subtree, Void, (Game &game, Pt
             {
                 u32 data = node->f10;
                 const u32 representation = data - 0xCu;
-                if (representation != &g_08D74FD0) {
+                if (representation != &g_empty_string_sentinel) {
                     const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
                     if (remaining <= 0) String_free_block(game, representation);
                 }
@@ -1760,8 +1760,8 @@ GT_FUNCTION(0x08B87C10u, mDomNode_destroy_and_free, Void, (Game &game, Ptr<mDomN
     GT_FRAME(0x20u);
     const u32 string = word(game, self + 0x44u);
     const u32 rep = string - 0xCu;
-    self->method_table = methods_08CB88A8;
-    if (rep != &g_08D74FD0) {
+    self->method_table = methods_of_mDomNode;
+    if (rep != &g_empty_string_sentinel) {
         const u32 count = exchange_and_add(game, string - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(count) <= 0) (void)String_free_block(game, rep);
     }
@@ -1778,9 +1778,9 @@ GT_FUNCTION(0x08B87C10u, mDomNode_destroy_and_free, Void, (Game &game, Ptr<mDomN
 GT_FUNCTION(0x08B87CACu, mDomNode_destroy, Word, (Game &game, Ptr<mDomNode> self)) {
     GT_FRAME(0x20u);
     const u32 block = word(game, self + 0x44u);
-    self->method_table = methods_08CB88A8;
+    self->method_table = methods_of_mDomNode;
     const u32 inner = block - 0xCu;
-    if (inner != &g_08D74FD0) {
+    if (inner != &g_empty_string_sentinel) {
         const u32 reference = exchange_and_add(game, block - 4u, 0xFFFFFFFFu);
         if (signed_of(reference) <= 0) String_free_block(game, inner);
     }
@@ -1792,7 +1792,7 @@ GT_FUNCTION(0x08B87CACu, mDomNode_destroy, Word, (Game &game, Ptr<mDomNode> self
 }
 
 GT_FUNCTION(0x08B87D38u, mEvent_empty_text, Word, (Game &)) {
-    return data_08C87D18;
+    return data_empty_text_4;
 }
 
 GT_FUNCTION(0x08B87D44u, mEvent_object_size, Word, (Game &)) {
@@ -1814,7 +1814,7 @@ GT_FUNCTION(0x08B87D5Cu, mEvent_get_class, Word, (Game &game, Ptr<mEvent> self))
 }
 
 GT_FUNCTION(0x08B87D78u, mTransform_empty_text, Word, (Game &)) {
-    return data_08C87D18;
+    return data_empty_text_4;
 }
 
 GT_FUNCTION(0x08B87D84u, mTransform_object_size, Word, (Game &)) {
@@ -1828,7 +1828,7 @@ GT_FUNCTION(0x08B87D8Cu, mTransform_get_class, Word, (Game &game, Ptr<mTransform
 }
 
 GT_FUNCTION(0x08B87DA8u, mNode_empty_text, Word, (Game &)) {
-    return data_08C87D18;
+    return data_empty_text_4;
 }
 
 GT_FUNCTION(0x08B87DB4u, mNode_object_size, Word, (Game &)) {
@@ -1872,7 +1872,7 @@ GT_FUNCTION(0x08B87DFCu, mNode_get_class, Word, (Game &game, Ptr<mNode> self)) {
 }
 
 GT_FUNCTION(0x08B87E18u, mActor_empty_text, Word, (Game &)) {
-    return data_08C87D18;
+    return data_empty_text_4;
 }
 
 GT_FUNCTION(0x08B87E24u, mActor_object_size, Word, (Game &)) {
@@ -1898,7 +1898,7 @@ GT_FUNCTION(0x08B87E44u, mActor_get_class, Word, (Game &game, Ptr<mActor> self))
 }
 
 GT_FUNCTION(0x08B87E60u, mWidget_empty_text, Word, (Game &)) {
-    return data_08C87D18;
+    return data_empty_text_4;
 }
 
 GT_FUNCTION(0x08B87E6Cu, mWidget_object_size, Word, (Game &)) {
@@ -1964,7 +1964,7 @@ GT_FUNCTION(0x08B87ED4u, mWidget_get_class, Word, (Game &game, Ptr<mWidget> self
 }
 
 GT_FUNCTION(0x08B87EF0u, mPaintingBooth_empty_text, Word, (Game &)) {
-    return data_08C87D18;
+    return data_empty_text_4;
 }
 
 GT_FUNCTION(0x08B87EFCu, mPaintingBooth_object_size, Word, (Game &)) {
@@ -1978,7 +1978,7 @@ GT_FUNCTION(0x08B87F04u, mPaintingBooth_get_class, Word, (Game &game, Ptr<mPaint
 }
 
 GT_FUNCTION(0x08B87F20u, mRaceDisplayFace_empty_text, Word, (Game &)) {
-    return data_08C87D18;
+    return data_empty_text_4;
 }
 
 GT_FUNCTION(0x08B87F2Cu, mRaceDisplayFace_object_size, Word, (Game &)) {
@@ -1992,7 +1992,7 @@ GT_FUNCTION(0x08B87F34u, mRaceDisplayFace_get_class, Word, (Game &game, Ptr<mRac
 }
 
 GT_FUNCTION(0x08B87F50u, mComposite_empty_text, Word, (Game &)) {
-    return data_08C87D18;
+    return data_empty_text_4;
 }
 
 GT_FUNCTION(0x08B87F5Cu, mComposite_object_size, Word, (Game &)) {
@@ -2046,7 +2046,7 @@ GT_FUNCTION(0x08B87FB0u, mComposite_get_class, Word, (Game &game, Ptr<mComposite
 }
 
 GT_FUNCTION(0x08B87FCCu, mRenderControl_empty_text, Word, (Game &)) {
-    return data_08C87D18;
+    return data_empty_text_4;
 }
 
 GT_FUNCTION(0x08B87FD8u, mRenderControl_object_size, Word, (Game &)) {
@@ -2060,7 +2060,7 @@ GT_FUNCTION(0x08B87FE0u, mRenderControl_get_class, Word, (Game &game, Ptr<mRende
 }
 
 GT_FUNCTION(0x08B87FFCu, mRenderControlFace_empty_text, Word, (Game &)) {
-    return data_08C87D18;
+    return data_empty_text_4;
 }
 
 } // namespace gt::game

@@ -37,7 +37,7 @@ GT_FUNCTION(0x089A50A0u, get_or_create_value_object, Void, (Game &game, Ptr<u32>
     const u32 second_flag = second_word & 0xFFu;
     u32 use_cache = cache_word & 0xFFu;
     GT_FRAME(0x60u);
-    func_089E4C14(game, out, &g_08CF6ED8);
+    func_089E4C14(game, out, &g_empty_holder);
     if (use_cache != 0u) {
         if (get_converted_value_by_key(game, owner, out, text) != 0u || lookup_value_in_container(game, owner, out, text) != 0u) {
             return;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x089A50A0u, get_or_create_value_object, Void, (Game &game, Ptr<u32>
     const u32 order = gt_libc_memcmp(game, chars, other_chars, other_length < length ? other_length : length);
     if (order != 0u) comparison = order;
     const u32 other_header = other_chars - 0xCu;
-    if (other_header != &g_08D74FD0 && signed_of(exchange_and_add(game, other_chars - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (other_header != &g_empty_string_sentinel && signed_of(exchange_and_add(game, other_chars - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, other_header);
     }
     u32 temporary;
@@ -79,7 +79,7 @@ GT_FUNCTION(0x089A50A0u, get_or_create_value_object, Void, (Game &game, Ptr<u32>
     if (object == 0u) gt_core_null_object_check(game);
     if (call_virtual(game, object, 0x18u, {object, text}).v0 == 0u) {
         GT_LOCAL(u32, fallback, 8u);
-        func_089E4C14(game, &fallback, &g_08CF6ED8);
+        func_089E4C14(game, &fallback, &g_empty_holder);
         if (out != address_of(fallback)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(out), fallback);
         gt_core_holder_destroy(game, &fallback);
         use_cache = 0u;

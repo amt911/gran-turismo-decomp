@@ -57,9 +57,9 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
     self->history_count = 0u;
     record->f0 = 0u;
     record->f4 = 0u;
-    record->f8 = gt::bits(g_08CDE764);
+    record->f8 = gt::bits(g_default_width);
     record->f10.m00 = float_of(0x3F800000u);
-    record->fC = gt::bits(g_08CDE760);
+    record->fC = gt::bits(g_default_height);
     const Ptr<Object_08B4EB70> tail = address_of(record->f10);
     tail->m22 = float_of(0x3F800000u);
     tail->m10 = 0.0f;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
         if (self->fFD == 0u) {
             const u32 first = get_first_live_link(game, pointer_cast<Object_089AA48C>(self));
             if (first == get_focused_widget_locked(game, self)) {
-                gt_libc_page_heap_heap_lock(game, data_08CF4A2C);
+                gt_libc_page_heap_heap_lock(game, data_position_pair_lock);
                 const Ptr<Object_089B09CC_first_vector> first_vector = address_of(self->first_vector);
                 first_vector->f4 = 0u;
                 const Ptr<Object_089B09CC_second_vector> second_vector = address_of(self->second_vector);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
                 self->second_vector.f0 = 0u;
                 self->fFD = 1u;
                 self->third_vector.f0 = 0u;
-                gt_libc_page_heap_heap_unlock(game, data_08CF4A2C);
+                gt_libc_page_heap_heap_unlock(game, data_position_pair_lock);
             }
         }
     } else if (self->first_locked == 0u && self->second_locked == 0u) {
@@ -181,14 +181,14 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
         own_call_float(game, 0x0896855Cu, {self->cursor}, 0.0f);
         own_call_float(game, 0x08967510u, {self->cursor}, self->third_vector.f8);
         own_call_float(game, 0x0896B9CCu, {self->cursor}, -0.5f);
-        gt_libc_page_heap_heap_lock(game, data_08CF4A2C);
+        gt_libc_page_heap_heap_lock(game, data_position_pair_lock);
         const u32 high = self->second_vector.f8;
         const u32 low = self->first_vector.f8;
         const Ptr<Object_08808D54> object = self->cursor;
         local_8.f0 = low;
         bits(local_4) = high;
         set_rectangle_from_screen_coords(game, object, pointer_cast<float>(&local_8), &local_4, 0u, 0u);
-        gt_libc_page_heap_heap_unlock(game, data_08CF4A2C);
+        gt_libc_page_heap_heap_unlock(game, data_position_pair_lock);
         func_089A8978(game, self, self->cursor);
         relink_to_owner(game, self, self->cursor);
     }
@@ -372,7 +372,7 @@ GT_FUNCTION(0x08AEA378u, execute_script_command, Void, (Game &game, Ptr<s8> inpu
     GT_LOCAL(Object_08AEA204_1, p1, 0x114u);
     GT_LOCAL(Object_08AEA204_1, p2, 0x118u);
     GT_LOCAL(Object_08AEA204_1, p3, 0x11Cu);
-    Ptr<s8> rest = copy_token_or_default(game, input, text, 0x100u, table_08C91D1C);
+    Ptr<s8> rest = copy_token_or_default(game, input, text, 0x100u, table_script_default_token);
     if (u8_at(game, text) == 0u) {
         return;
     }
@@ -381,8 +381,8 @@ GT_FUNCTION(0x08AEA378u, execute_script_command, Void, (Game &game, Ptr<s8> inpu
     put(game, frame.at(0x100u), text);
     const Ptr<Object_08AEA378_found> found = gt_libc_bsearch(game, frame.at(0x100u), base, size, 0x8u, 0x08AE9F78u);
     if (found == 0u) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u)
-            log_formatted_message(game, g_08CDFB40->f0, text_08C91D20, 0x1F7u, text_08C91D2C, text);
+        if ((g_log_flags->f0 & 1u) != 0u)
+            log_formatted_message(game, g_logger->f0, text_08C91D20, 0x1F7u, text_08C91D2C, text);
         return;
     }
     const u32 command = found->f4;
@@ -396,7 +396,7 @@ GT_FUNCTION(0x08AEA378u, execute_script_command, Void, (Game &game, Ptr<s8> inpu
     case 0u: {
         p0.f0 = 0u;
         for (;;) {
-            rest = copy_token_or_default(game, rest, text, 0x100u, table_08C91D1C);
+            rest = copy_token_or_default(game, rest, text, 0x100u, table_script_default_token);
             const u32 more = u8(*rest);
             u32 next = u8_at(game, text);
             if (more == 0u && next == 0u) break;
@@ -404,7 +404,7 @@ GT_FUNCTION(0x08AEA378u, execute_script_command, Void, (Game &game, Ptr<s8> inpu
             bool numeric = true;
             while (next != 0u) {
                 const s32 c = static_cast<s8>(next);
-                const u32 type = u8_at(game, table_08C96BD9 + static_cast<u32>(c));
+                const u32 type = u8_at(game, table_character_classes + static_cast<u32>(c));
                 ++cursor;
                 if ((type & 0x4u) == 0u && c != 0x2D && c != 0x2B && c != 0x2E) {
                     numeric = false;
@@ -472,7 +472,7 @@ GT_FUNCTION(0x08AEA378u, execute_script_command, Void, (Game &game, Ptr<s8> inpu
         break;
     }
     case 14u: {
-        const u32 next = copy_token_or_default(game, rest, text, 0x100u, table_08C91D1C);
+        const u32 next = copy_token_or_default(game, rest, text, 0x100u, table_script_default_token);
         take(next, &p1, 0u);
         if (static_cast<s32>(p1.f0) > 0) {
             const u32 object = lookup_entry_value_by_name(game, text);
@@ -484,7 +484,7 @@ GT_FUNCTION(0x08AEA378u, execute_script_command, Void, (Game &game, Ptr<s8> inpu
         break;
     }
     case 15u: {
-        const u32 next = copy_token_or_default(game, rest, text, 0x100u, table_08C91D1C);
+        const u32 next = copy_token_or_default(game, rest, text, 0x100u, table_script_default_token);
         take(next, &p1, 0u);
         const u32 value = p1.f0;
         if (static_cast<s32>(value) > 0) own_call_float(game, 0x08ADF9FCu, {text}, scaled(value));

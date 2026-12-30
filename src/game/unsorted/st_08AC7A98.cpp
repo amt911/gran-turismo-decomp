@@ -40,15 +40,15 @@ GT_FUNCTION(0x08AC899Cu, initialize_or_destroy_statics, Void, (Game &game, u32 i
         if (value != 0xFFFFu) return;
         {
             GT_FRAME(0x10u);
-            LightMutex_create(game, &g_08CFFF6C);
-            init_module_entry(game, &g_08CFFF58, 2u, 0x300u);
-            init_module_entry(game, &g_08CFFF44, 2u, 0x301u);
-            init_module_entry(game, &g_08CFFF30, 2u, 0x302u);
+            LightMutex_create(game, &g_video_sound_lock);
+            init_module_entry(game, &g_module_entry_300, 2u, 0x300u);
+            init_module_entry(game, &g_module_entry_301, 2u, 0x301u);
+            init_module_entry(game, &g_module_entry_302, 2u, 0x302u);
         }
-        reset_static_event_handler_state(game, pointer_cast<Object_08AD454C>(&g_08CFFE40));
+        reset_static_event_handler_state(game, pointer_cast<Object_08AD454C>(&g_audio_output_settings));
     } else if (id != 0u) {
     } else {
-        if (value == 0xFFFFu) LightMutex_delete_mutex(game, &g_08CFFF6C);
+        if (value == 0xFFFFu) LightMutex_delete_mutex(game, &g_video_sound_lock);
     }
 }
 
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08ACBD20u, request_join_adhoc, Word, (Game &game, Ptr<Object_08ACB
     GT_FRAME(0x70u);
     const u32 copy = frame.at(0x0u);
     GT_LOCAL(Object_08ACB788_1, request, 0xCu);
-    if (func_08B31990(game) == 0u && Class_08CDA730_switch_network_mode(game, &g_08D69170, 2u) == 0u) {
+    if (func_08B31990(game) == 0u && Class_08CDA730_switch_network_mode(game, &g_network_manager, 2u) == 0u) {
         return 0u;
     }
     if (initialize_record_from_global_table(game, self, pointer_cast<Object_08ACB910_1>(&request)) == 0u) {
@@ -202,7 +202,7 @@ GT_FUNCTION(0x08ACC704u, start_message_dialog, Void, (Game &game, Ptr<Object_08A
         self->f60.node.f8.f0 = 0xFFFFFFFFu;
         self->f60.node.f4 = 0u;
         // A 13-way jump table in the original: 0, 1, 1, 2, ... 0xB.
-        const u32 setting = g_08D69524->f0;
+        const u32 setting = g_language_setting->f0;
         u32 selected = 0u;
         if (setting < 0xDu) selected = setting < 2u ? setting : setting - 1u;
         block->f4 = selected;

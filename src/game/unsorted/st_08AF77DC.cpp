@@ -197,7 +197,7 @@ GT_FUNCTION(0x08AF8590u, store_object_matrix, Void, (Game &game, Ptr<Object_08AF
     bool active = false;
     {
         GT_FRAME(0x10u);
-        active = g_08D472FC != 0u;
+        active = g_object_matrix_active != 0u;
         if (active) {
             render::push_matrix(game);
             func_08AFBD3C(game);

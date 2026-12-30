@@ -232,9 +232,9 @@ GT_FUNCTION(0x0892EE54u, init_display_text_and_clear_registers, Void, (Game &gam
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     create_instance_2(game);
     const Ptr<Object_089364AC> answer = SpecDB_instance(game);
-    set_display_text_by_key(game, answer, g_08D69524->f0, self);
-    Ptr<u32> first = &g_08CF297C;
-    Ptr<u32> second = table_08CF296C;
+    set_display_text_by_key(game, answer, g_language_setting->f0, self);
+    Ptr<u32> first = &g_ring_slot_table;
+    Ptr<u32> second = table_ring_slots;
     do {
         *first = 0u;
         ++first;

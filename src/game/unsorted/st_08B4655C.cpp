@@ -38,9 +38,9 @@ GT_FUNCTION(0x08B4655Cu, Class_08CDAAB8_start_with_mac_address, Word, (Game &gam
     GT_LOCAL(u32, local_0, 0u);
     if (Class_08CDAB78_reset_state(game, pointer_cast<Object_08B47C50>(self), a1) != 0u) {
         const Ptr<Object_08838DA8_1> buffer = self + 0x70u;
-        if (Class_08CDA730_is_network_up(game, &g_08D69170) != 0u) {
+        if (Class_08CDA730_is_network_up(game, &g_network_manager) != 0u) {
             for (u32 i = 0u; i < 6u; ++i) put8(game, buffer + i, 0u);
-            if (Class_08CDA730_get_mac_address(game, &g_08D69170, buffer, 6u) != 0u) {
+            if (Class_08CDA730_get_mac_address(game, &g_network_manager, buffer, 6u) != 0u) {
                 const u32 value = unaligned_word(game, buffer);
                 const u32 fifth = buffer->fifth_key_byte;
                 const u32 sixth = buffer->sixth_key_byte;

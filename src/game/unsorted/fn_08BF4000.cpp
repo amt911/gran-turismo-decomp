@@ -47,7 +47,7 @@ GT_FUNCTION(0x08BF4030u, Class_08CCE4F8_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08BF406Cu, mSound_empty_text, Word, (Game &)) {
-    return data_08C8C460;
+    return data_empty_text_14;
 }
 
 GT_FUNCTION(0x08BF4078u, mSound_object_size, Word, (Game &)) {
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08BF40C0u, set_and_push_node_3, Word, (Game &game, Ptr<Object_08BF
 }
 
 GT_FUNCTION(0x08BF40DCu, func_08BF40DC, Word, (Game &)) {
-    return data_08C8C460;
+    return data_empty_text_14;
 }
 
 GT_FUNCTION(0x08BF40E8u, func_08BF40E8, Word, (Game &)) {
@@ -109,13 +109,13 @@ GT_FUNCTION(0x08BF4318u, get_scale_bar_property_map, Word, (Game &game)) {
             g_08D76C3C = &g_08D76C30;
             g_08D76C40 = 0u;
             g_08D76C30 = 0u;
-            g_08D76C34 = 0u;
+            g_scale_bar_map_root = 0u;
             g_08D76C38 = &g_08D76C30;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76C20));
             (void)libc_atexit(game, 0x0899E198u);
         }
     }
-    return &g_08D76C2C;
+    return &g_scale_bar_property_map;
 }
 
 GT_FUNCTION(0x08BF4398u, func_08BF4398, Word, (Game &game, u32 self)) {
@@ -320,7 +320,7 @@ GT_FUNCTION(0x08BF5534u, Class_08CCE700_destroy, Void, (Game &game, Ptr<Object_0
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
     self->method_table = methods_08CCD990;
-    if (rep == &g_08D74FD0) return;
+    if (rep == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
 }
@@ -333,7 +333,7 @@ GT_FUNCTION(0x08BF5598u, Class_08CCE700_destroy_and_free, Void, (Game &game, Ptr
         const u32 characters = self->text;
         const u32 header = characters - 0xCu;
         self->method_table = methods_08CCD990;
-        if (header != &g_08D74FD0) {
+        if (header != &g_empty_string_sentinel) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, header);
         }
@@ -346,7 +346,7 @@ GT_FUNCTION(0x08BF560Cu, Class_08CCE718_destroy, Void, (Game &game, Ptr<Object_0
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
     self->f0 = methods_08CCD990;
-    if (rep == &g_08D74FD0) return;
+    if (rep == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
 }
@@ -359,7 +359,7 @@ GT_FUNCTION(0x08BF5670u, Class_08CCE718_destroy_and_free, Void, (Game &game, Ptr
         const u32 characters = self->f4;
         const u32 header = characters - 0xCu;
         self->f0 = methods_08CCD990;
-        if (header != &g_08D74FD0) {
+        if (header != &g_empty_string_sentinel) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, header);
         }
@@ -630,13 +630,13 @@ GT_FUNCTION(0x08BF6DC0u, get_root_window_property_map, Word, (Game &game)) {
             g_08D76CAC = &g_08D76CA0;
             g_08D76CB0 = 0u;
             g_08D76CA0 = 0u;
-            g_08D76CA4 = 0u;
+            g_root_window_map_root = 0u;
             g_08D76CA8 = &g_08D76CA0;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76C90));
             (void)libc_atexit(game, 0x089A4C08u);
         }
     }
-    return &g_08D76C9C;
+    return &g_root_window_property_map;
 }
 
 GT_FUNCTION(0x08BF6E40u, func_08BF6E40, Word, (Game &game, u32 self)) {
@@ -657,7 +657,7 @@ GT_FUNCTION(0x08BF7980u, destroy_holder_tree, Void, (Game &game, Ptr<Object_08BF
         gt_core_holder_destroy(game, address_of(node->f14));
         const u32 block = node->f10;
         const u32 header = block - 0xCu;
-        if (header != &g_08D74FD0) {
+        if (header != &g_empty_string_sentinel) {
             const u32 kept = exchange_and_add(game, block - 4u, 0xFFFFFFFFu);
             if (static_cast<s32>(kept) <= 0) String_free_block(game, header);
         }

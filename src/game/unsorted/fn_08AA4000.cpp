@@ -55,7 +55,7 @@ GT_FUNCTION(0x08AA45F8u, construct_fixed_string, Void, (Game &game, u32 value)) 
     {
         u32 slot = frame.at(0x0u);
         const u32 self = value;
-        String_from_text(game, self, table_08CB2D80, slot);
+        String_from_text(game, self, table_path_separator, slot);
     }
 }
 
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08AA4748u, get_directory_part, Void, (Game &game, u32 out, Ptr<u32
     if ((c - 65u < 26u || c - 97u < 26u) && s8_at(game, buffer + 1u) == ':') start = frame.at(3u);
     if (u32 at = find_last_char_3(game, address_of(start->f0), '/'); at == 0u) {
         start->f1 = g_08CB2D9D;
-        start->f0 = g_08CB2D9C;
+        start->f0 = g_dot_string;
     } else if (*Ptr<s8>{at} != '/') {
         Ptr<s8>{at}[1u] = 0u;
     } else {
@@ -151,10 +151,10 @@ GT_FUNCTION(0x08AA4850u, get_file_name, Void, (Game &game, u32 self, Ptr<u32> so
 // 0x08D74FD0) and both vectors destroyed (0x08C2FBF8) and freed (0x08A5BC54). v0 = the last call's result, or the capacity in words.
 GT_FUNCTION(0x08AA4C64u, normalize_path, Void, (Game &game, Ptr<Object_08AA4C64> out, Ptr<Object_08AA4C64_1> path)) {
     GT_FRAME(0x80u);
-    constexpr u32 kEmptyRep = &g_08D74FD0;
+    constexpr u32 kEmptyRep = &g_empty_string_sentinel;
     constexpr u32 kDotDot = text_08CB2DFC;
-    constexpr u32 kDot = &g_08CB2D9C;
-    constexpr u32 kSlash = table_08CB2D80;
+    constexpr u32 kDot = &g_dot_string;
+    constexpr u32 kSlash = table_path_separator;
     const u32 vec_a = frame.at(0x28u);  // pieces: begin, end, capacity
     const u32 vec_b = frame.at(0x34u);  // the normalised pieces
     GT_LOCAL(u32, piece, 0x18u);  // a temporary string
@@ -739,11 +739,11 @@ GT_FUNCTION(0x08AA6824u, construct_tree_string_vector_returning_head, Word, (Gam
     self->f1C = block;
     self->f20 = block;
     self->f24 = block;
-    local_4 = &g_08D74FDC;
+    local_4 = &g_empty_string_table;
     fill_construct_strings(game, block, 0u, &local_4);
     const u32 tail = local_4;
      // the query gets the slot word as v0
-    if (tail - 0xCu != &g_08D74FD0) {
+    if (tail - 0xCu != &g_empty_string_sentinel) {
         if (static_cast<s32>(exchange_and_add(game, tail - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, tail - 0xCu);
         }
@@ -760,7 +760,7 @@ GT_FUNCTION(0x08AA6824u, construct_tree_string_vector_returning_head, Word, (Gam
 GT_FUNCTION(0x08AA6908u, func_08AA6908, Void, (Game &game, Ptr<Object_08AA6908> target, Ptr<Object_08AA6908_1> source)) {
     GT_FRAME(0x10u);
     const u32 built = read_variable_length_integer(game, source);
-    target->f0 = &g_08D74FDC;
+    target->f0 = &g_empty_string_table;
     if (built != 0u) {
         resize_byte_string_fill(game, address_of(target->f0), built, 0u);
         if (signed_of(word(game, target->f0 - 4u)) >= 0) String_leak_hard(game, pointer_cast<u32>(target));
@@ -790,7 +790,7 @@ GT_FUNCTION(0x08AA69A0u, read_versioned_string, Word, (Game &game, Ptr<Object_08
 }
 
 GT_FUNCTION(0x08AA6A4Cu, write_string_table, Word, (Game &game, Ptr<Object_08AA5D2C> writer)) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     GT_FRAME(0x30u);
     const u32 header = writer + 8u;
     const u32 count = writer->string_table.string_tree.entry.f0;

@@ -263,7 +263,7 @@ GT_FUNCTION(0x08B54CE4u, release_stale_and_advance_age, Word, (Game &game, Ptr<O
     release_stale_blocks(game, self, 2u);
     self->age += 1u;
     g_08D6CDEC = 0u;
-    g_08D6CDE8 = 0u;
+    g_cached_list_count = 0u;
     return 0x08D70000u;
 }
 
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08B54D28u, get_cached_list_address, Word, (Game &game, Ptr<Object_
         }
         list->f10 = 0u;
     }
-    if (g_08D6CDE8 >= 500u) return commands;
+    if (g_cached_list_count >= 500u) return commands;
     const Ptr<Object_08B54858_1> entry = allocate_block_2(game, cache, list, size);
     if (entry == 0u) return commands;
 

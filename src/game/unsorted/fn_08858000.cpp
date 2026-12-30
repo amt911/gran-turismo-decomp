@@ -96,7 +96,7 @@ GT_FUNCTION(0x08858298u, mCarParameter_serialize_to_map, Word, (Game &game, Ptr<
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_20, 0x20u);
-    const u32 kBlockVtable = methods_08CB6B88;
+    const u32 kBlockVtable = methods_of_hSymbol;
     const Ptr<Object_088A6F74> scene = func_088546F0(game, key);
     GT_LOCAL(u32, holder, 0x1Cu);
     hMap_new_object(game, &holder);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x088584A0u, mCarParameter_read_from_object_attributes, Word, (Game 
         Symbol_from_text(game, tmp, text_08C9E55C);
         const Ptr<hSymbol> node = allocate_memory(game, 0x18u, 4u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(node));
-        node->method_table = pointer_cast<u8>(methods_08CB6B88);
+        node->method_table = pointer_cast<u8>(methods_of_hSymbol);
         Symbol_copy(game, address_of(node->symbol_value), tmp);
         put(game, holder, node);
         Holder_copy(game, key, holder);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x088584A0u, mCarParameter_read_from_object_attributes, Word, (Game 
             Symbol_from_text(game, tmp, text_08C9E564);
             const Ptr<hSymbol> node = allocate_memory(game, 0x18u, 4u);
             SlotObject_construct(game, pointer_cast<Object_08A76ACC>(node));
-            node->method_table = pointer_cast<u8>(methods_08CB6B88);
+            node->method_table = pointer_cast<u8>(methods_of_hSymbol);
             Symbol_copy(game, address_of(node->symbol_value), tmp);
             put(game, holder, node);
             Holder_copy(game, key, holder);
@@ -201,19 +201,19 @@ GT_FUNCTION(0x088584A0u, mCarParameter_read_from_object_attributes, Word, (Game 
 }
 
 GT_FUNCTION(0x088586B4u, mCarObject_the_class, Word, (Game &game)) {
-    return g_08CE2D3C;
+    return g_mcarobject_class;
 }
 
 // More function-local statics (create_flagged_module() stored in a word, static_init_store).
 GT_FUNCTION(0x088586C0u, mCarObject_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CE2D3C = result;
+    g_mcarobject_class = result;
     return result;
 }
 
 GT_FUNCTION(0x088586E4u, mCarObject_forget_class, Word, (Game &game)) {
-    g_08CE2D3C = 0u;
+    g_mcarobject_class = 0u;
     return ((data_08CEAD3C) & 0xFFFF0000u);
 }
 
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08858870u, MCarObject_finalize, Word, (Game &game, u32, u32 source
 GT_FUNCTION(0x088588ACu, mCarObject_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, self, &g_08CF6ED8);
+        Holder_copy(game, self, &g_empty_holder);
     }
     return mCarObject_take_or_empty(game, self, argument_value);
 }
@@ -310,15 +310,15 @@ GT_FUNCTION(0x08858958u, MCarObject_initialize, Word, (Game &game, u32, u32 sour
 GT_FUNCTION(0x08858BE0u, mCarObject_construct_2, Void, (Game &game, Ptr<mCarObject> self)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CBD128;
+    self->method_table = methods_of_mCarObject;
     const Ptr<Object_088A3654> member = static_cast<u32>(operator_new(game, 0x430u));
     construct_mcar_object_member(game, member);
     self->member.f0 = member;
-    if (g_08D751F0->f0 == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D751F0))) != 0) {
-        g_08D751F8 = methods_08CBF308;
-        cxa_guard_release(game, &g_08D751F0);
+    if (g_car_object_is_ready->f0 == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_car_object_is_ready))) != 0) {
+        g_car_object_methods = methods_08CBF308;
+        cxa_guard_release(game, &g_car_object_is_ready);
     }
-    self->member.f4 = &g_08D751F8;
+    self->member.f4 = &g_car_object_methods;
 }
 
 // Constructor: vtable 0x08CBD128u at +0; a member of 0x430u bytes from 0x08B62344, built by 0x088A4D18u, at +0x14u.
@@ -329,13 +329,13 @@ GT_FUNCTION(0x08858C90u, mCarObject_construct, Void, (Game &game, Ptr<mCarObject
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->method_table = methods_08CBD128;
+    self->method_table = methods_of_mCarObject;
     const Ptr<Object_088A3654> member = static_cast<u32>(operator_new(game, 0x430u));
     construct_mcar_object_member(game, member);
     self->member.f0 = member;
     const Ptr<Object_08858C90_handle> handle = address_of(self->member);
-    const Ptr<s8> guard = pointer_cast<s8>(&g_08D751F0);
-    const Ptr<u32> object = &g_08D751F8;
+    const Ptr<s8> guard = pointer_cast<s8>(&g_car_object_is_ready);
+    const Ptr<u32> object = &g_car_object_methods;
     const u32 flag = static_cast<u32>(*guard);
     if (flag == 0u) {
         const u32 acquired = static_cast<u32>(cxa_guard_acquire(game, guard));
@@ -383,7 +383,7 @@ GT_FUNCTION(0x0885A6BCu, define_module_integer_constants, Word, (Game &game, Ptr
     put(game, sp + 4u, entry);
     Holder_copy(game, sp + 0xCu, sp + 4u);
     Symbol_release(game, sp);
-    Ptr<Object_0885A6BC_cursor> cursor = &g_08CDCC80;
+    Ptr<Object_0885A6BC_cursor> cursor = &g_integer_constants_cursor;
     do {
         const Ptr<Object_08808D54> head = word(game, sp + 0xCu);
         if (head == 0u) gt_core_null_object_check(game);
@@ -393,7 +393,7 @@ GT_FUNCTION(0x0885A6BCu, define_module_integer_constants, Word, (Game &game, Ptr
         adhoc_new_integer_object(game, sp + 8u, argument_value);
         call_named_method_with_argument(game, head, object, sp + 8u);
         gt_core_holder_destroy(game, sp + 8u);
-    } while (cursor != data_08CDCC98);
+    } while (cursor != data_integer_constants_end_1);
     const Ptr<Object_08808D54> owned = owner->f0;
     if (owned == 0u) gt_core_null_object_check(game);
     define_holder_by_name(game, owned, sp + 0xCu);
@@ -414,7 +414,7 @@ GT_FUNCTION(0x0885AEF0u, define_module_integer_constants_2, Word, (Game &game, P
     put(game, sp + 4u, entry);
     Holder_copy(game, sp + 0xCu, sp + 4u);
     Symbol_release(game, sp);
-    Ptr<Object_0885AEF0_cursor> cursor = &g_08CDCEC8;
+    Ptr<Object_0885AEF0_cursor> cursor = &g_integer_constants_cursor_2;
     do {
         const Ptr<Object_08808D54> head = word(game, sp + 0xCu);  // reloaded in the delay slot of the loop's bne
         if (head == 0u) gt_core_null_object_check(game);
@@ -424,7 +424,7 @@ GT_FUNCTION(0x0885AEF0u, define_module_integer_constants_2, Word, (Game &game, P
         adhoc_new_integer_object(game, sp + 8u, argument_value);
         call_named_method_with_argument(game, head, object, sp + 8u);
         gt_core_holder_destroy(game, sp + 8u);
-    } while (cursor != data_08CDCEE8);
+    } while (cursor != data_integer_constants_end_2);
     const Ptr<Object_08808D54> owned = owner->f0;
     if (owned == 0u) gt_core_null_object_check(game);
     define_holder_by_name(game, owned, sp + 0xCu);

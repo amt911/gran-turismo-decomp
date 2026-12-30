@@ -1,0 +1,1494 @@
+# The names of the variables and tables (tools/global_names.py). Kinds: game (named by the program), ours (what the code does with it).
+# address	name	kind	evidence
+08C87CD8	data_empty_text_1	ours	read by a model: returned by hSymbol_empty_text and handle peers
+08C87D00	data_empty_text_2	ours	read by a model: returned by stType_empty_text and st peers
+08C87D0C	data_empty_text_3	ours	read by a model: returned by hULong_empty_text and mixed peers
+08C87D18	data_empty_text_4	ours	read by a model: returned by mEvent_empty_text and peers
+08C87D1C	data_empty_text_5	ours	read by a model: returned by mFunctionEvent_empty_text and peers
+08C87D28	data_empty_text_6	ours	read by a model: returned by mGameObjectManager_empty_text and mOrganizer
+08C87D38	data_empty_text_7	ours	read by a model: returned by hLong_empty_text and mixed peers
+08C87DA4	data_empty_text_8	ours	read by a model: returned by mCarParameter_empty_text and car peers
+08C87E14	data_empty_text_9	ours	read by a model: returned by mBlob_empty_text and mCarCollection
+08C87E74	data_empty_text_10	ours	read by a model: returned by mPDINetwork_empty_text and its peer
+08C885E4	data_empty_text_11	ours	read by a model: returned by stObject_empty_text and peers
+08C8913C	table_string_map	ours	read by a model: passed to set_string_map_value and string construction
+08C891F0	g_member_function_record	ours	read by a model: record used by find_member_function_by_name
+08C89848	data_record_type_descriptor	ours	read by a model: passed to static_object_record for record getters
+08C89A88	g_playback_state	ours	read by a model: passed to initialize_playback_state
+08C8A2A0	data_particle_corner_frames	ours	read by a model: indexed by frame_index as corners in draw_particle
+08C8A47C	data_static_type_descriptor	ours	read by a model: passed to primitive type getters and static_object_record
+08C8A87C	g_default_flags	ours	read by a model: named default_flags and fallback
+08C8A884	g_global_scale	ours	read by a model: named global_scale and divisor
+08C8AB0C	data_tuner_size	ours	read by a model: returned by SpecDB_get_tuner_size
+08C8AE9C	data_maker_size	ours	read by a model: returned by SpecDB_get_maker_size
+08C8B5A4	data_default_vec4	ours	read by a model: assigned to kDefaultVec4 in copy_vec4_over_default
+08C8B5B4	data_empty_text_12	ours	read by a model: returned by mWidgetEvent_empty_text and widget peers
+08C8B5D4	data_empty_text_13	ours	read by a model: returned by hStream_empty_text and stream peers
+08C8BDAC	data_narrowing_mode_names	ours	read by a model: used by MUpdateContext_setNarrowingMode and class enlist
+08C8BEAC	g_update_context_table_b	ours	read by a model: copied into mUpdateContext by construct
+08C8C0C4	table_text_face_default_text	ours	read by a model: default text set by mTextFace reset and text
+08C8C1C4	data_scroll_mode_names	ours	read by a model: used by mScrollClip get/set scroll mode name
+08C8C260	g_scroll_clip_global	ours	read by a model: named global in mScrollClip_construct
+08C8C460	data_empty_text_14	ours	read by a model: returned by mSound_empty_text
+08C8C55C	data_cursor_type_names	ours	read by a model: used by mRootWindow_load_cursor_type
+08C8C74C	table_render_context_text	ours	read by a model: text table used by render context translate and cursor
+08C8C974	table_layout_children_default_text	ours	read by a model: fallback text in lay_out_children_in_sequence
+08C8CC04	g_default_digit_count	ours	read by a model: assigned to digit_count in mImageShape_construct
+08C8CC10	g_rounded_rect_texture	ours	read by a model: passed to draw_rounded_rectangle with six vertices
+08C8CC14	g_quad_texture	ours	read by a model: shared texture in four-vertex draw functions
+08C8CC74	g_manager_defaults	ours	read by a model: named defaults in mManager_construct
+08C8CCC4	data_magnify_type_names	ours	read by a model: used by set_magnify_type_from_name and construct_name_from_flag
+08C8CFD8	data_value_name_table	ours	read by a model: used by set_value_from_name_2 and build_from_table_entry
+08C8CFE8	data_easing_type_names	ours	read by a model: used by set_easing_type_from_name
+08C8D174	data_operation_type_names	ours	read by a model: used by mInterpolator get/set operation type name
+08C8D41C	data_tex_func_names	ours	read by a model: used by mImageFace get/set tex_func_name
+08C8D42C	data_tex_wrap_names	ours	read by a model: used by mImageFace get/set tex_wrap_name
+08C8DDAC	data_blend_func_names	ours	read by a model: used by mColorFace get/set blend_func_name
+08C8E004	data_focus_action_names	ours	read by a model: used by mActor get/set focus action name
+08C8E290	g_menu_object_manager_table	ours	read by a model: table copied in create_menu_object_manager
+08C8E2B0	data_menu_object_manager_name	ours	read by a model: copied as name in create_menu_object_manager
+08C8E428	data_empty_text_15	ours	read by a model: returned by mEngineSound_empty_text and sound peers
+08C8E450	table_request_defaults	ours	read by a model: copied into defaults in run_request_and_wait
+08C8E648	data_empty_text_16	ours	read by a model: returned by mCipher_empty_text and peers
+08C8E67C	table_network_interface_default_text	ours	read by a model: default text for proxy, config, IP, MAC
+08C8ED2C	data_empty_text_17	ours	read by a model: returned by hLocalVariable_empty_text and peers
+08C8EDC4	table_constant_string_default_text	ours	read by a model: fallback in initialize_string_stream_from_text and assign_constant_string
+08C8F030	data_empty_text_18	ours	read by a model: returned by hObject_empty_text and hByteStream peer
+08C8FA68	table_relative_path_default_text	ours	read by a model: fallback text in build_relative_path
+08C8FC28	data_empty_text_19	ours	read by a model: returned by hTextReader_empty_text and reader/writer peers
+08C902BC	table_regexp_default_text	ours	read by a model: text fallback in create_regexp_object
+08C905F4	data_default_object_value	ours	read by a model: returned by get_object_value_or_default
+08C906BC	table_date_time_format	ours	read by a model: copied into buffer in date-time formatters
+08C90E14	table_entry_default_text	ours	read by a model: fallback string when entry or offset missing
+08C91D1C	table_script_default_token	ours	read by a model: default source token in script parsing
+08C93168	data_list_node_type	ours	read by a model: used by get_static_list_node and 64-bit type tag
+08C9316C	table_utf8_character_lengths	ours	read by a model: indexed by lead byte for UTF-8 length
+08C9326C	data_month_start_days	ours	read by a model: indexed by leap and month as month_start
+08C93340	data_empty_container	ours	read by a model: assigned and returned by construct_empty_container_for_static_init
+08C9354C	data_initial_key_state	ours	read by a model: copied as initial key state in initialize_key_state
+08C9356C	data_key_state_initial_a	ours	read by a model: copied into key state field by initialize_key_state
+08C9366C	data_key_state_initial_b	ours	read by a model: copied into key state field by initialize_key_state
+08C937C0	table_lz77_length_codes	ours	read by a model: indexed by length_class in LZ77 compression
+08C937E0	table_lz77_distance_codes	ours	read by a model: indexed by distance_class in LZ77 compression
+08C93B48	data_mutex_name	ours	read by a model: passed to create_lw_mutex in create_mutex_2
+08C95DF8	data_money_punctuation	ours	read by a model: assigned in initialize_money_punctuation and international variant
+08C95FF4	g_money_punctuation_text	ours	read by a model: used by money punctuation initialization
+08C96690	g_math_constant_low	ours	read by a model: low word of math double constant
+08C96694	g_math_constant_high	ours	read by a model: high word of math double constant
+08C96698	g_math_mode	ours	read by a model: named mode and state in math checks
+08C966B0	g_double_fallback_result	ours	read by a model: packed as fallback result in double arithmetic
+08C96BD9	table_character_classes	ours	read by a model: bit flags mark case, digit, space
+08C97588	data_month_lengths_table	ours	read by a model: month_lengths pointer indexed by leap year
+08C9C45C	table_car_spec_defaults	ours	read by a model: default name and words in car spec getters
+08C9C460	g_car_catalog_ps_text	ours	read by a model: first in getCarCatalogPs and compared as text
+08CA21E4	g_initial_object	ours	read by a model: named initial in Class_08CC67B8_construct
+08CB04CC	table_symbol_escape_text	ours	read by a model: appended when quoting identifiers and escaping symbols
+08CB2D80	table_path_separator	ours	read by a model: kSlash in normalize_path
+08CB2D9C	g_dot_string	ours	read by a model: named kDot in normalize_path
+08CB4A00	table_default_settings	ours	read by a model: copied into default settings fields
+08CB57E4	table_byname_text	ours	read by a model: compared against name in Byname constructors
+08CB5B14	table_c_locale_name	ours	read by a model: passed to set_name_if_known in C-locale parsers
+08CB6B88	methods_of_hSymbol	game	the class hSymbol (config/classes.tsv)
+08CB6C98	methods_of_hCode	game	the class hCode (config/classes.tsv)
+08CB6DA8	methods_of_hModule	game	the class hModule (config/classes.tsv)
+08CB6ED0	methods_of_hAny	game	the class hAny (config/classes.tsv)
+08CB6FE0	methods_of_hClass	game	the class hClass (config/classes.tsv)
+08CB7108	methods_of_hArray	game	the class hArray (config/classes.tsv)
+08CB7218	methods_of_hException	game	the class hException (config/classes.tsv)
+08CB7328	methods_of_hString	game	the class hString (config/classes.tsv)
+08CB7430	g_narrow_string_terminator	ours	read by a model: terminator in narrow string construction and appends
+08CB7440	methods_of_stType	game	the class stType (config/classes.tsv)
+08CB75B8	methods_of_stStructure	game	the class stStructure (config/classes.tsv)
+08CB7730	methods_of_stRecord	game	the class stRecord (config/classes.tsv)
+08CB7840	methods_of_stByte	game	the class stByte (config/classes.tsv)
+08CB79B8	methods_of_stInt	game	the class stInt (config/classes.tsv)
+08CB7B30	methods_of_stUInt	game	the class stUInt (config/classes.tsv)
+08CB7CA8	methods_of_stLong	game	the class stLong (config/classes.tsv)
+08CB7E20	methods_of_stULong	game	the class stULong (config/classes.tsv)
+08CB7F98	methods_of_stShort	game	the class stShort (config/classes.tsv)
+08CB8110	methods_of_stFloat	game	the class stFloat (config/classes.tsv)
+08CB8288	methods_of_stString	game	the class stString (config/classes.tsv)
+08CB8400	methods_of_stArray	game	the class stArray (config/classes.tsv)
+08CB8578	methods_of_hInt	game	the class hInt (config/classes.tsv)
+08CB8688	methods_of_hULong	game	the class hULong (config/classes.tsv)
+08CB8798	methods_of_hMap	game	the class hMap (config/classes.tsv)
+08CB88A8	methods_of_mDomNode	game	the class mDomNode (config/classes.tsv)
+08CB89B8	methods_of_mDomNodeList	game	the class mDomNodeList (config/classes.tsv)
+08CB8AC8	methods_of_mXml	game	the class mXml (config/classes.tsv)
+08CB8BD8	methods_of_hMapArray	game	the class hMapArray (config/classes.tsv)
+08CB8D28	methods_of_mEvent	game	the class mEvent (config/classes.tsv)
+08CB8E48	methods_of_mTransform	game	the class mTransform (config/classes.tsv)
+08CB8F58	methods_of_mNode	game	the class mNode (config/classes.tsv)
+08CB9110	methods_of_mActor	game	the class mActor (config/classes.tsv)
+08CB92F8	methods_of_mWidget	game	the class mWidget (config/classes.tsv)
+08CB9550	methods_of_mPaintingBooth	game	the class mPaintingBooth (config/classes.tsv)
+08CB97A8	methods_of_mRaceDisplayFace	game	the class mRaceDisplayFace (config/classes.tsv)
+08CB9A00	methods_of_mComposite	game	the class mComposite (config/classes.tsv)
+08CB9C78	methods_of_mRenderControl	game	the class mRenderControl (config/classes.tsv)
+08CB9EF0	methods_of_mRenderControlFace	game	the class mRenderControlFace (config/classes.tsv)
+08CBA148	methods_of_mSceneFace	game	the class mSceneFace (config/classes.tsv)
+08CBA3A0	methods_of_mSpectatorDisplayFace	game	the class mSpectatorDisplayFace (config/classes.tsv)
+08CBA5F8	methods_of_mFunctionEvent	game	the class mFunctionEvent (config/classes.tsv)
+08CBA718	methods_of_mWatcher	game	the class mWatcher (config/classes.tsv)
+08CBA830	methods_of_mBox	game	the class mBox (config/classes.tsv)
+08CBAAA8	methods_of_mSBox	game	the class mSBox (config/classes.tsv)
+08CBAD20	methods_of_mRootWindow	game	the class mRootWindow (config/classes.tsv)
+08CBAF98	methods_of_mRootTransition	game	the class mRootTransition (config/classes.tsv)
+08CBB0A8	methods_of_mComponent	game	the class mComponent (config/classes.tsv)
+08CBB320	methods_of_mProject	game	the class mProject (config/classes.tsv)
+08CBB598	methods_of_mRenderContext	game	the class mRenderContext (config/classes.tsv)
+08CBB740	methods_of_mUpdateContext	game	the class mUpdateContext (config/classes.tsv)
+08CBB888	methods_of_mManager	game	the class mManager (config/classes.tsv)
+08CBB9A0	methods_of_mMusic	game	the class mMusic (config/classes.tsv)
+08CBBAB0	methods_of_mGameObjectManager	game	the class mGameObjectManager (config/classes.tsv)
+08CBBBC0	methods_of_mOrganizer	game	the class mOrganizer (config/classes.tsv)
+08CBBD00	methods_of_hLong	game	the class hLong (config/classes.tsv)
+08CBBE10	methods_of_mColorObject	game	the class mColorObject (config/classes.tsv)
+08CBBF20	methods_of_hFloat	game	the class hFloat (config/classes.tsv)
+08CBC030	methods_of_mTextFace	game	the class mTextFace (config/classes.tsv)
+08CBC288	methods_of_mColorFace	game	the class mColorFace (config/classes.tsv)
+08CBC4E0	methods_of_mImageFace	game	the class mImageFace (config/classes.tsv)
+08CBC738	methods_of_mImageShape	game	the class mImageShape (config/classes.tsv)
+08CBC990	methods_of_mNodeEvent	game	the class mNodeEvent (config/classes.tsv)
+08CBCAB0	methods_of_mScriptEvent	game	the class mScriptEvent (config/classes.tsv)
+08CBCC00	methods_of_hBool	game	the class hBool (config/classes.tsv)
+08CBCDE0	methods_of_mInterpolator	game	the class mInterpolator (config/classes.tsv)
+08CBD018	methods_of_mCarDriverParameter	game	the class mCarDriverParameter (config/classes.tsv)
+08CBD128	methods_of_mCarObject	game	the class mCarObject (config/classes.tsv)
+08CBD238	methods_of_mCarParameter	game	the class mCarParameter (config/classes.tsv)
+08CBD348	methods_of_mCarThin	game	the class mCarThin (config/classes.tsv)
+08CBD458	methods_of_mRaceOperator	game	the class mRaceOperator (config/classes.tsv)
+08CBD568	methods_of_mRaceParameter	game	the class mRaceParameter (config/classes.tsv)
+08CBD678	methods_of_mGameCondition	game	the class mGameCondition (config/classes.tsv)
+08CBD788	methods_of_mGadgetCondition	game	the class mGadgetCondition (config/classes.tsv)
+08CBD898	methods_of_mRaceBuildParameter	game	the class mRaceBuildParameter (config/classes.tsv)
+08CBD9A8	methods_of_mReplayInfo	game	the class mReplayInfo (config/classes.tsv)
+08CBDAB8	methods_of_mRaceSpec	game	the class mRaceSpec (config/classes.tsv)
+08CBDBC8	methods_of_mController	game	the class mController (config/classes.tsv)
+08CBDCD8	methods_of_mRaceSound	game	the class mRaceSound (config/classes.tsv)
+08CBDDE8	methods_of_mRaceFadeActor	game	the class mRaceFadeActor (config/classes.tsv)
+08CBDFD0	methods_of_hUInt	game	the class hUInt (config/classes.tsv)
+08CBE0E0	methods_of_hByteData	game	the class hByteData (config/classes.tsv)
+08CBE1F0	methods_of_mCalendar	game	the class mCalendar (config/classes.tsv)
+08CBE340	methods_of_mBlob	game	the class mBlob (config/classes.tsv)
+08CBE450	methods_of_mCarCollection	game	the class mCarCollection (config/classes.tsv)
+08CBE590	methods_of_mPDINetwork	game	the class mPDINetwork (config/classes.tsv)
+08CBE6A0	methods_of_mPDINetworkUserId	game	the class mPDINetworkUserId (config/classes.tsv)
+08CBE7F8	methods_of_mSoundContext	game	the class mSoundContext (config/classes.tsv)
+08CBEA58	methods_of_hIterator	game	the class hIterator (config/classes.tsv)
+08CBEDF8	methods_of_stObject	game	the class stObject (config/classes.tsv)
+08CBEF70	methods_of_hFunctionObject	game	the class hFunctionObject (config/classes.tsv)
+08CBF080	methods_of_mGraphFace	game	the class mGraphFace (config/classes.tsv)
+08CBF5C0	data_static_type_info	ours	read by a model: assigned in get_named_type_info and static type casts
+08CBF670	data_static_type_info_table	ours	read by a model: used in static type-info and static-pair initialization
+08CBF760	g_counted_string_terminator	ours	read by a model: terminator in counted string construction and appends
+08CBF92C	data_static_family_table	ours	read by a model: passed to init_family for static family
+08CBF934	data_static_chain_family	ours	read by a model: StaticChain and init_family for static type
+08CBFCD0	data_static_pair_descriptor	ours	read by a model: passed to init_family and guard_static_pair
+08CC1450	data_type_info_descriptor	ours	read by a model: assigned as type-info global in build_type_info_pair
+08CC16B0	data_static_type_info_entry	ours	read by a model: assigned in init_static_type_info
+08CC6970	methods_of_mWidgetEvent	game	the class mWidgetEvent (config/classes.tsv)
+08CC6AA0	methods_of_mActivateEvent	game	the class mActivateEvent (config/classes.tsv)
+08CC6BD0	methods_of_mAdjustment	game	the class mAdjustment (config/classes.tsv)
+08CC6CE0	methods_of_mButtonEvent	game	the class mButtonEvent (config/classes.tsv)
+08CC6E10	methods_of_mButtonPressEvent	game	the class mButtonPressEvent (config/classes.tsv)
+08CC6F40	methods_of_mButtonReleaseEvent	game	the class mButtonReleaseEvent (config/classes.tsv)
+08CC7070	methods_of_mCancelEvent	game	the class mCancelEvent (config/classes.tsv)
+08CC71A0	methods_of_mColorInterpolator	game	the class mColorInterpolator (config/classes.tsv)
+08CC73A8	methods_of_mCompositeActor	game	the class mCompositeActor (config/classes.tsv)
+08CC75A8	methods_of_mCrossingEvent	game	the class mCrossingEvent (config/classes.tsv)
+08CC76D8	methods_of_mEnterEvent	game	the class mEnterEvent (config/classes.tsv)
+08CC7808	methods_of_mExternalNode	game	the class mExternalNode (config/classes.tsv)
+08CC79C0	methods_of_mFBox	game	the class mFBox (config/classes.tsv)
+08CC7C38	methods_of_mFaceColorInterpolator	game	the class mFaceColorInterpolator (config/classes.tsv)
+08CC7E40	methods_of_mFadeActor	game	the class mFadeActor (config/classes.tsv)
+08CC8028	methods_of_mFocusEnterEvent	game	the class mFocusEnterEvent (config/classes.tsv)
+08CC8158	methods_of_mFocusLeaveEvent	game	the class mFocusLeaveEvent (config/classes.tsv)
+08CC8288	methods_of_mFrameImageFace	game	the class mFrameImageFace (config/classes.tsv)
+08CC84E0	methods_of_mDBox	game	the class mDBox (config/classes.tsv)
+08CC8758	methods_of_mHBox	game	the class mHBox (config/classes.tsv)
+08CC89D0	methods_of_mScrollbar	game	the class mScrollbar (config/classes.tsv)
+08CC8C48	methods_of_mHScrollbar	game	the class mHScrollbar (config/classes.tsv)
+08CC8EC0	methods_of_mScrollable	game	the class mScrollable (config/classes.tsv)
+08CC9138	methods_of_mScrollArea	game	the class mScrollArea (config/classes.tsv)
+08CC93B0	methods_of_mIconBox	game	the class mIconBox (config/classes.tsv)
+08CC9628	methods_of_mKeyEvent	game	the class mKeyEvent (config/classes.tsv)
+08CC9758	methods_of_mKeyPressEvent	game	the class mKeyPressEvent (config/classes.tsv)
+08CC9888	methods_of_mKeyReleaseEvent	game	the class mKeyReleaseEvent (config/classes.tsv)
+08CC99B8	methods_of_mLeaveEvent	game	the class mLeaveEvent (config/classes.tsv)
+08CC9AE8	methods_of_mScrollRange	game	the class mScrollRange (config/classes.tsv)
+08CC9D60	methods_of_mListBox	game	the class mListBox (config/classes.tsv)
+08CC9FD8	methods_of_mMBox	game	the class mMBox (config/classes.tsv)
+08CCA250	methods_of_mMotionEvent	game	the class mMotionEvent (config/classes.tsv)
+08CCA380	methods_of_mMoveActor	game	the class mMoveActor (config/classes.tsv)
+08CCA568	methods_of_mMovieFace	game	the class mMovieFace (config/classes.tsv)
+08CCA7C8	methods_of_mNodeGroup	game	the class mNodeGroup (config/classes.tsv)
+08CCA998	methods_of_mVBox	game	the class mVBox (config/classes.tsv)
+08CCAC10	methods_of_mOptionMenu	game	the class mOptionMenu (config/classes.tsv)
+08CCAE88	methods_of_mParallelActor	game	the class mParallelActor (config/classes.tsv)
+08CCB088	methods_of_mProgress	game	the class mProgress (config/classes.tsv)
+08CCB198	methods_of_mProgressFace	game	the class mProgressFace (config/classes.tsv)
+08CCB3F0	methods_of_mScalarInterpolator	game	the class mScalarInterpolator (config/classes.tsv)
+08CCB5F8	methods_of_mScaleBar	game	the class mScaleBar (config/classes.tsv)
+08CCB870	methods_of_hVariable	game	the class hVariable (config/classes.tsv)
+08CCB980	methods_of_hThread	game	the class hThread (config/classes.tsv)
+08CCBA90	methods_of_mScriptWatcher	game	the class mScriptWatcher (config/classes.tsv)
+08CCBBA8	methods_of_mScrollBox	game	the class mScrollBox (config/classes.tsv)
+08CCBE20	methods_of_mScrollClip	game	the class mScrollClip (config/classes.tsv)
+08CCC098	methods_of_mScrolledWindow	game	the class mScrolledWindow (config/classes.tsv)
+08CCC310	methods_of_mSequenceActor	game	the class mSequenceActor (config/classes.tsv)
+08CCC510	methods_of_mStream	game	the class mStream (config/classes.tsv)
+08CCC620	methods_of_mSyncTimer	game	the class mSyncTimer (config/classes.tsv)
+08CCC730	methods_of_mPipe	game	the class mPipe (config/classes.tsv)
+08CCC840	methods_of_mTextBoxFace	game	the class mTextBoxFace (config/classes.tsv)
+08CCCAB8	methods_of_mToolTipFace	game	the class mToolTipFace (config/classes.tsv)
+08CCCD10	methods_of_mVScrollbar	game	the class mVScrollbar (config/classes.tsv)
+08CCCF88	methods_of_mVectorInterpolator	game	the class mVectorInterpolator (config/classes.tsv)
+08CCD190	methods_of_mRenderContextPSP	game	the class mRenderContextPSP (config/classes.tsv)
+08CCD338	methods_of_mUpdateContextPSP	game	the class mUpdateContextPSP (config/classes.tsv)
+08CCD480	methods_of_hCompiler	game	the class hCompiler (config/classes.tsv)
+08CCD618	methods_of_hStream	game	the class hStream (config/classes.tsv)
+08CCD748	methods_of_hStreamReader	game	the class hStreamReader (config/classes.tsv)
+08CCD860	methods_of_hStreamWriter	game	the class hStreamWriter (config/classes.tsv)
+08CCDEE0	methods_of_hTextWriter	game	the class hTextWriter (config/classes.tsv)
+08CCE588	methods_of_mSound	game	the class mSound (config/classes.tsv)
+08CCF110	methods_of_hFileStream	game	the class hFileStream (config/classes.tsv)
+08CCFA70	methods_of_hMethodObject	game	the class hMethodObject (config/classes.tsv)
+08CD04B0	methods_of_mMenuGameObjectManager	game	the class mMenuGameObjectManager (config/classes.tsv)
+08CD06F8	methods_of_mEngineSound	game	the class mEngineSound (config/classes.tsv)
+08CD0808	methods_of_mSoundEffect	game	the class mSoundEffect (config/classes.tsv)
+08CD0918	methods_of_mStreamPlayer	game	the class mStreamPlayer (config/classes.tsv)
+08CD0A28	methods_of_mSaveDataUtilPSP	game	the class mSaveDataUtilPSP (config/classes.tsv)
+08CD0B38	methods_of_mUsbPspCommPSP	game	the class mUsbPspCommPSP (config/classes.tsv)
+08CD0C48	methods_of_mVoucher	game	the class mVoucher (config/classes.tsv)
+08CD0E60	methods_of_mCipher	game	the class mCipher (config/classes.tsv)
+08CD0F70	methods_of_mGameInputAnalog	game	the class mGameInputAnalog (config/classes.tsv)
+08CD1080	methods_of_mGameInputButton	game	the class mGameInputButton (config/classes.tsv)
+08CD1190	methods_of_mGameInputData	game	the class mGameInputData (config/classes.tsv)
+08CD12A0	methods_of_mGamePort	game	the class mGamePort (config/classes.tsv)
+08CD13B0	methods_of_mGpb	game	the class mGpb (config/classes.tsv)
+08CD14C0	methods_of_mHttp3	game	the class mHttp3 (config/classes.tsv)
+08CD15D0	methods_of_mNetworkPlatform	game	the class mNetworkPlatform (config/classes.tsv)
+08CD16E0	methods_of_mRandom	game	the class mRandom (config/classes.tsv)
+08CD17F0	methods_of_mRecorder	game	the class mRecorder (config/classes.tsv)
+08CD1900	methods_of_mTime	game	the class mTime (config/classes.tsv)
+08CD1A10	methods_of_mMonitor	game	the class mMonitor (config/classes.tsv)
+08CD1B20	methods_of_mThread	game	the class mThread (config/classes.tsv)
+08CD1C30	methods_of_mRText	game	the class mRText (config/classes.tsv)
+08CD1FB0	methods_of_hShort	game	the class hShort (config/classes.tsv)
+08CD21A8	methods_of_hByte	game	the class hByte (config/classes.tsv)
+08CD2338	methods_of_hStringStream	game	the class hStringStream (config/classes.tsv)
+08CD2468	methods_of_hThreadGroup	game	the class hThreadGroup (config/classes.tsv)
+08CD2648	methods_of_hLocalVariable	game	the class hLocalVariable (config/classes.tsv)
+08CD2758	methods_of_hModuleVariable	game	the class hModuleVariable (config/classes.tsv)
+08CD3150	methods_of_hVoid	game	the class hVoid (config/classes.tsv)
+08CD3300	methods_of_hDouble	game	the class hDouble (config/classes.tsv)
+08CD3438	methods_of_hElementVariable	game	the class hElementVariable (config/classes.tsv)
+08CD3728	methods_of_hUByte	game	the class hUByte (config/classes.tsv)
+08CD3838	methods_of_hUShort	game	the class hUShort (config/classes.tsv)
+08CD3B28	methods_of_hByteStream	game	the class hByteStream (config/classes.tsv)
+08CD3C58	methods_of_hObject	game	the class hObject (config/classes.tsv)
+08CD4948	methods_of_hNumeric	game	the class hNumeric (config/classes.tsv)
+08CD4A58	methods_of_hRegexp	game	the class hRegexp (config/classes.tsv)
+08CD4B68	methods_of_stBool	game	the class stBool (config/classes.tsv)
+08CD4CE0	methods_of_stUByte	game	the class stUByte (config/classes.tsv)
+08CD4E58	methods_of_stUShort	game	the class stUShort (config/classes.tsv)
+08CD5010	methods_of_hTextReader	game	the class hTextReader (config/classes.tsv)
+08CD5128	methods_of_hBinaryReader	game	the class hBinaryReader (config/classes.tsv)
+08CD5240	methods_of_hBinaryWriter	game	the class hBinaryWriter (config/classes.tsv)
+08CD7EC8	table_crc_lookup	ours	read by a model: indexed to update crc and called hash_table
+08CDA288	data_crc32_byte_table	ours	read by a model: CRC32 byte lookup indexed by byte
+08CDB0E0	g_stream_object_layout	ours	read by a model: named layout for stream objects
+08CDBE28	g_text_terminator	ours	read by a model: terminator and fill in text string functions
+08CDC2F8	g_ifstream_table	ours	read by a model: table for ifstream construction and destruction
+08CDC358	g_ofstream_table	ours	read by a model: table for ofstream construction and destruction
+08CDC420	g_file_stream_vtables	ours	read by a model: named vtables for file stream
+08CDC424	g_fstream_vtable	ours	read by a model: installed in Fstream destroy functions
+08CDC628	data_registered_table_1	ours	read by a model: table boundary passed to register_table_a or b
+08CDC650	data_registered_table_2	ours	read by a model: table boundary passed to register_table_a or b
+08CDC660	data_registered_table_3	ours	read by a model: table boundary passed to register_table_a or b
+08CDC7C8	data_registered_table_4	ours	read by a model: table boundary passed to register_table_a or b
+08CDC7F0	data_registered_table_5	ours	read by a model: table boundary passed to register_table_a or b
+08CDC890	data_registered_table_6	ours	read by a model: table boundary passed to register_table_a or b
+08CDC8A8	data_registered_table_7	ours	read by a model: table boundary passed to register_table_a or b
+08CDC8B8	data_registered_table_8	ours	read by a model: table boundary passed to register_table_a or b
+08CDC938	data_registered_table_9	ours	read by a model: table boundary passed to register_table_a or b
+08CDC9B0	data_registered_table_10	ours	read by a model: table boundary passed to register_table_a or b
+08CDC9D8	data_registered_table_11	ours	read by a model: table boundary passed to register_table_a or b
+08CDCA28	data_registered_table_12	ours	read by a model: table boundary passed to register_table_a or b
+08CDCA48	data_registered_table_13	ours	read by a model: table boundary passed to register_table_a or b
+08CDCAB0	data_registered_table_14	ours	read by a model: table boundary passed to register_table_a or b
+08CDCBA8	data_registered_table_15	ours	read by a model: table boundary passed to register_table_a or b
+08CDCBC8	data_registered_table_16	ours	read by a model: table boundary passed to register_table_a or b
+08CDCBF8	data_registered_table_17	ours	read by a model: table boundary passed to register_table_a or b
+08CDCC18	data_registered_table_18	ours	read by a model: table boundary passed to register_table_a or b
+08CDCC48	data_registered_table_19	ours	read by a model: table boundary passed to register_table_a or b
+08CDCC68	data_registered_table_20	ours	read by a model: table boundary passed to register_table_a or b
+08CDCC80	g_integer_constants_cursor	ours	read by a model: cursor in define_module_integer_constants
+08CDCC98	data_integer_constants_end_1	ours	read by a model: cursor end in define_module_integer_constants
+08CDCCC0	data_registered_table_21	ours	read by a model: table boundary passed to register_table_a or b
+08CDCCE8	data_registered_table_22	ours	read by a model: table boundary passed to register_table_a or b
+08CDCD60	data_registered_table_23	ours	read by a model: table boundary passed to register_table_a or b
+08CDCD80	data_registered_table_24	ours	read by a model: table boundary passed to register_table_a or b
+08CDCD90	data_registered_table_25	ours	read by a model: table boundary passed to register_table_a or b
+08CDCEC8	g_integer_constants_cursor_2	ours	read by a model: cursor in define_module_integer_constants_2
+08CDCEE8	data_integer_constants_end_2	ours	read by a model: cursor end in define_module_integer_constants_2
+08CDCF10	data_registered_table_26	ours	read by a model: table boundary passed to register_table_a or b
+08CDCF68	data_registered_table_27	ours	read by a model: table boundary passed to register_table_a or b
+08CDCF78	data_registered_table_28	ours	read by a model: table boundary passed to register_table_a or b
+08CDCF90	data_registered_table_29	ours	read by a model: table boundary passed to register_table_a or b
+08CDCFB0	data_registered_table_30	ours	read by a model: table boundary passed to register_table_a or b
+08CDD000	data_registered_table_31	ours	read by a model: table boundary passed to register_table_a or b
+08CDD028	data_registered_table_32	ours	read by a model: table boundary passed to register_table_a or b
+08CDD048	table_entity_records	ours	read by a model: cursor in refresh_from_entity_records; registered table
+08CDD054	table_gadget_names	ours	read by a model: indexed by gadget id to get name
+08CDD100	g_projection_gain	ours	read by a model: gain in compute_capped_projection_direction
+08CDD104	g_box_corner_scale	ours	read by a model: scales sixth in set_box_and_rebuild_corners
+08CDD108	g_impulse_restitution	ours	read by a model: restitution in compute_impulse_vector
+08CDD10C	g_impulse_bend	ours	read by a model: bend in compute_two_body_impulse
+08CDD208	g_strip_draw_guard	ours	read by a model: guard flag for draw_strips_if_enabled
+08CDD20C	table_entry_flags	ours	read by a model: stores and tests entry flags
+08CDD21C	g_parameter_record	ours	read by a model: parameter record decoded and cleared
+08CDD244	data_event_table	ours	read by a model: 24-byte event rows indexed by kind
+08CDD3AC	g_text_request_kind	ours	read by a model: kind in submit_text_request
+08CDD650	g_default_block_table	ours	read by a model: default block copied in initialize_from_block
+08CDD7E8	g_flag_bit_index_table	ours	read by a model: table for find_flag_bit_index and string sorting
+08CDD81C	data_decibel_gain_table	ours	read by a model: source rows in build_decibel_gain_tables
+08CDDAD0	g_low_level_record_table	ours	read by a model: selected when level is below two
+08CDDD68	g_frame_step	ours	read by a model: set from step and scales camera smoothing
+08CDDE0C	table_mode_names	ours	read by a model: kModeNames in set_mode_by_name
+08CDDE40	table_item_names	ours	read by a model: kItemNames in set_mode_by_name
+08CDDEF0	data_page_items	ours	read by a model: kPageItems signed bytes terminated by 0x2C
+08CDDF3C	g_slide_rate_table	ours	read by a model: indexed by slide_excess in torque step
+08CDE088	g_first_fraction	ours	read by a model: first percentage divided by hundred
+08CDE08C	g_second_fraction	ours	read by a model: second percentage divided by hundred
+08CDE0A0	table_byte_remap	ours	read by a model: indexed by small value in remap_two_bytes
+08CDE0A8	table_drivetrain_sense_weight	ours	read by a model: weights sense in step_drivetrain
+08CDE0B0	table_drivetrain_wheel_weight	ours	read by a model: weights wheel_sum_ratio in step_drivetrain
+08CDE0B8	table_drivetrain_floor	ours	read by a model: read as floor in step_drivetrain
+08CDE0C0	table_drivetrain_threshold	ours	read by a model: read as threshold in step_drivetrain
+08CDE0E8	table_record_kind_map	ours	read by a model: indexed by fE9 in get_value_by_record_kind
+08CDE1F4	g_recorded_pose_table	ours	read by a model: byte table read by follow_recorded_pose_samples
+08CDE230	data_tuning_config_table	ours	read by a model: kConfig in rebuild_tuning_globals and kTable
+08CDE4F0	g_launch_follow_rise_factor	ours	read by a model: chosen when target not below current
+08CDE4FC	g_launch_follow_low	ours	read by a model: named low in update_launch_follow_factor
+08CDE500	g_launch_follow_high	ours	read by a model: named high in update_launch_follow_factor
+08CDE508	g_settings_table	ours	read by a model: base table for settings and assists loaders
+08CDE68C	g_tuning_tenths	ours	read by a model: scaled by tenth in rebuild_tuning_globals
+08CDE690	g_direct_curve_flag	ours	read by a model: boolean for direct engine curve and scaling
+08CDE700	g_wheel_angle_params	ours	read by a model: checked in update_wheel_angles and built as parameters
+08CDE70D	g_wheel_drive_brake_flag	ours	read by a model: sets engaged bit in drive/brake factors
+08CDE760	g_default_height	ours	read by a model: named default_height in render context constructor
+08CDE764	g_default_width	ours	read by a model: named default_width in render context constructor
+08CDE87C	data_corner_signs	ours	read by a model: indexed by corner in draw_rounded_rectangle
+08CDEAB8	data_image_shape_prim_table	ours	read by a model: kTable in mImageShape_prim_mode
+08CDEC44	g_object_attribute_key	ours	read by a model: key passed to define_object_with_attribute
+08CDEC5C	data_method_table_start	ours	read by a model: start boundary in register_method_table_2
+08CDECFC	table_month_entries	ours	read by a model: indexed by month in get_month_table_entry
+08CDEE98	data_first_name_value_table	ours	read by a model: starts table in register_first_name_value_table
+08CDEEB8	data_second_name_value_table	ours	read by a model: starts table in register_second_name_value_table
+08CDEED0	data_name_value_table_end	ours	read by a model: end boundary in register_second_name_value_table
+08CDEF40	g_constant_table_entries	ours	read by a model: entries iterated by define_constant_table
+08CDEFA0	data_constant_table_end	ours	read by a model: loop end in define_constant_table
+08CDEFD8	data_entry_list_end	ours	read by a model: end boundary in build_entry_list
+08CDF018	data_four_constant_table	ours	read by a model: kTable in define_four_constant_table
+08CDF038	data_four_constant_table_end	ours	read by a model: kTableEnd in define_four_constant_table
+08CDF4A8	table_halfword_entries	ours	read by a model: searched by contains_halfword and lower-bound function
+08CDF4F0	table_word_entries	ours	read by a model: searched by contains_word and lower-bound word
+08CDF56C	g_character_range_count	ours	read by a model: count for range table and glyph rows
+08CDF570	g_character_range_table	ours	read by a model: bsearch base for range and glyph rows
+08CDF7BC	g_list_head	ours	read by a model: head swapped with next in list helpers
+08CDF7C4	g_named_entry_kind_0b	ours	read by a model: registered named entry with kind 0x0B
+08CDF7C8	g_named_entry_kind_0c	ours	read by a model: registered named entry with kind 0x0C
+08CDF7CC	g_named_entry_kind_0d	ours	read by a model: registered named entry with kind 0x0D
+08CDF7D0	g_named_entry_kind_0e	ours	read by a model: registered named entry with kind 0x0E
+08CDF7D4	g_named_entry_kind_0f	ours	read by a model: registered named entry with kind 0x0F
+08CDF7DC	g_named_entry_kind_10	ours	read by a model: registered named entry with kind 0x10
+08CDF7F0	g_named_entry_kind_11	ours	read by a model: registered named entry with kind 0x11
+08CDF7F4	g_named_entry_kind_12	ours	read by a model: registered named entry with kind 0x12
+08CDF7F8	g_named_entry_kind_13	ours	read by a model: registered named entry with kind 0x13
+08CDF7FC	g_named_entry_kind_14	ours	read by a model: registered named entry with kind 0x14
+08CDF804	g_named_entry_kind_15	ours	read by a model: registered named entry with kind 0x15
+08CDFA60	table_type_names	ours	read by a model: indexed by object type in get_type_name
+08CDFB3C	g_log_flags	ours	read by a model: flag bits tested throughout logging
+08CDFB40	g_logger	ours	read by a model: passed to log_formatted_message as logger
+08CDFB44	g_log_target	ours	read by a model: passed as target to log_formatted_message
+08CE0A00	g_mipmap_override_level	ours	read by a model: read and written by mipmap override accessors
+08CE0A04	g_band_position_limit	ours	read by a model: limit compared with count in compute_band_position
+08CE0A08	g_size_on_screen_scale	ours	read by a model: passed as scale to size_on_screen_with
+08CE0A0D	g_display_command_flag	ours	read by a model: tested in decode and run display commands
+08CE0A14	g_threshold_band	ours	read by a model: read as threshold in get_threshold_band
+08CE0A18	g_band_step_divisor	ours	read by a model: divides step in compute_band_position
+08CE0A1C	g_band_scale_factor	ours	read by a model: multiplies scaled value in compute_band_position
+08CE0A24	g_default_parameter	ours	read by a model: fallback when kind, key, or mode zero
+08CE0C64	data_huffman_code_length_order	ours	read by a model: indexes code length records and tree
+08CE0C84	g_adhoc_handle	ours	read by a model: registration result and termination handle
+08CE0DA8	g_mesh_light_low	ours	read by a model: kLow constant used in set_mesh_lights
+08CE0DB8	g_mesh_light_high	ours	read by a model: kHigh constant used in set_mesh_lights
+08CE0DC8	g_mesh_ambient_low_color	ours	read by a model: set by set_mesh_ambient_low and split into bytes
+08CE0DD0	g_size_scale	ours	read by a model: set and read as size_scale in size-on-screen functions
+08CE0E04	g_library_state	ours	read by a model: library init state and exception global
+08CE0E0C	g_streams_initializing	ours	read by a model: initializing flag set and cleared in stream init
+08CE0E14	g_number_punctuation	ours	read by a model: base for number punctuation characters
+08CE0E18	g_money_punctuation	ours	read by a model: base of money punctuation character table
+08CE0E60	g_default_thread_data	ours	read by a model: fallback current thread and libc reent data
+08CE11FC	g_timezone_rules	ours	read by a model: timezone and daylight-saving rule base
+08CE1234	g_timezone_north_flag	ours	read by a model: read as north and rule-table end
+08CE1F30	g_mutex_list_head	ours	read by a model: head pointer of listed mutexes
+08CE28A0	g_global_holder	ours	read by a model: global holder passed to init and destroy
+08CE28E4	g_game_record_value	ours	read by a model: copied in CreateGameRecordObject and set from script structures
+08CE28FC	g_hmap_array_class	ours	read by a model: hMapArray class handle set and returned
+08CE2940	g_render_control_class	ours	read by a model: mRenderControl class handle set and returned
+08CE295C	g_render_control_face_class	ours	read by a model: mRenderControlFace class handle set and returned
+08CE2978	g_spectator_display_face_class	ours	read by a model: mSpectatorDisplayFace class handle set and returned
+08CE2994	g_scene_face_class	ours	read by a model: mSceneFace class handle set and returned
+08CE29CC	g_painting_booth_class	ours	read by a model: mPaintingBooth class handle set and returned
+08CE29E8	g_race_display_face_class	ours	read by a model: mRaceDisplayFace class handle set and returned
+08CE29F0	g_blank_display_record	ours	read by a model: used as kBlank and default display record
+08CE2A04	g_minimap_transform	ours	read by a model: transform used in set_minimap_transform and marker sprite rebuild
+08CE2A94	g_mcalendar_class	ours	read by a model: returned by mCalendar_the_class and assigned in make_class
+08CE2A9C	g_mcalendar_run_course_event_map	ours	read by a model: used by putRunCourseEvent and getEvent lookups
+08CE2AA4	g_mcalendar_garage_event_map	ours	read by a model: used by putGarageEvent and getEvent lookups
+08CE2AC0	g_mcarcollection_class	ours	read by a model: returned by mCarCollection_the_class and assigned in make_class
+08CE2ACC	g_entry_array	ours	read by a model: allocated and freed by entry array functions
+08CE2AD0	g_entry_array_count	ours	read by a model: count paired with entry array in binary search
+08CE2AD8	g_second_event_callback	ours	read by a model: set and fetched by second event callback functions
+08CE2ADC	g_first_event_callback	ours	read by a model: set and fetched by first event callback functions
+08CE2AE0	g_event_callback_mutex	ours	read by a model: locks callback setters and created as LightMutex
+08CE2B10	g_race_display_state_class	ours	read by a model: stored by create_race_display_state and structure definition
+08CE2B14	g_race_display_report_class	ours	read by a model: finished by define_race_display_report_class and read in create report
+08CE2B18	g_seven_member_structure_class	ours	read by a model: built by define_structure_with_seven_members and put into game
+08CE2B1C	g_float_structure_class	ours	read by a model: built by register_structure_with_float and put into game
+08CE2B34	g_mraceoperator_class	ours	read by a model: returned by mRaceOperator_the_class and assigned in make_class
+08CE2B3C	g_seven_attribute_class	ours	read by a model: finished by define_seven_attribute_class and registered by func_08824774
+08CE2B54	g_morganizer_class	ours	read by a model: returned by mOrganizer_the_class and assigned in make_class
+08CE2B5C	g_second_event_callback_2	ours	read by a model: set by set_second_event_callback_2, sent in send_event_to_script
+08CE2B60	g_first_event_callback_2	ours	read by a model: set by set_first_event_callback_2, sent in send_event_to_script
+08CE2B64	g_organizer_callback_mutex	ours	read by a model: guards organizer callback setters and event sending
+08CE2B8C	g_personal_status_class	ours	read by a model: stored by create_personal_status and attribute class definition
+08CE2B90	g_five_attribute_class	ours	read by a model: finished by define_five_attribute_class and registered by func_08829458
+08CE2BA8	g_mracefadeactor_class	ours	read by a model: returned by mRaceFadeActor_the_class and assigned in make_class
+08CE2BC4	g_mracesound_class	ours	read by a model: returned by mRaceSound_the_class and assigned in make_class
+08CE2BCC	g_racesound_value_map	ours	read by a model: race sound value lookup by name and numeric key
+08CE2BD4	g_racesound_camera_se_volume_second_map	ours	read by a model: second lookup in camera SE volume getter and setter
+08CE2BDC	g_racesound_camera_se_volume_first_map	ours	read by a model: first lookup in camera SE volume getter and setter
+08CE2BF8	g_mcontroller_class	ours	read by a model: returned by mController_the_class and assigned in make_class
+08CE2C14	g_mracespec_class	ours	read by a model: returned by mRaceSpec_the_class and assigned in make_class
+08CE2C20	g_menu_info_is_loaded	ours	read by a model: flag used by MSpecDB load and unload menu info
+08CE2C38	g_mreplayinfo_class	ours	read by a model: returned by mReplayInfo_the_class and assigned in make_class
+08CE2C54	g_mracebuildparameter_class	ours	read by a model: returned by mRaceBuildParameter_the_class and assigned in make_class
+08CE2C70	g_mgadgetcondition_class	ours	read by a model: returned by mGadgetCondition_the_class and assigned in make_class
+08CE2C8C	g_mgamecondition_class	ours	read by a model: returned by mGameCondition_the_class and assigned in make_class
+08CE2CA8	g_mraceparameter_class	ours	read by a model: returned by mRaceParameter_the_class and assigned in make_class
+08CE2CC4	g_mcarthin_class	ours	read by a model: returned by mCarThin_the_class and assigned in make_class
+08CE2CE0	g_mcardriverparameter_class	ours	read by a model: returned by mCarDriverParameter_the_class and assigned in make_class
+08CE2CEC	g_setting_info_count	ours	read by a model: incremented by setting-info getters and decremented on free
+08CE2CF0	table_wing_setting_descriptor	ours	read by a model: structure descriptor used by getSettingInfoWing
+08CE2CF4	table_gear_setting_descriptor	ours	read by a model: descriptor used by getSettingInfoGear
+08CE2CF8	table_drivetrain_setting_descriptor	ours	read by a model: descriptor used by getSettingInfoDriveTrain
+08CE2CFC	g_setting_info_steer_class	ours	read by a model: steer setting record and structure definition reference
+08CE2D00	g_setting_info_racing_modify_class	ours	read by a model: racing modify setting record and structure definition reference
+08CE2D04	g_setting_info_suspension_class	ours	read by a model: suspension setting record and structure definition reference
+08CE2D08	table_generic_car_setting_descriptor	ours	read by a model: descriptor used by getSettingInfoGenericCar
+08CE2D20	g_mcarparameter_class	ours	read by a model: returned by mCarParameter_the_class and assigned in make_class
+08CE2D3C	g_mcarobject_class	ours	read by a model: returned by mCarObject_the_class and assigned in make_class
+08CE2D90	g_script_binding_record	ours	read by a model: reset as script binding record and passed to constructor
+08CE2DCC	g_car_parameter_record_mutex	ours	read by a model: locks car parameter record serialize, build and load
+08CE2DF4	g_owner_view_x	ours	read by a model: read as x_value in render_owner_view
+08CE2DF8	g_owner_view_y	ours	read by a model: read as y_value in render_owner_view
+08CE2DFC	g_owner_view_a	ours	read by a model: read as a_value in render_owner_view
+08CE2E00	g_owner_view_b	ours	read by a model: read as b_value in render_owner_view
+08CE2E04	g_owner_view_extra	ours	read by a model: read as extra_value in render_owner_view
+08CE2E0C	g_owner_view_record	ours	read by a model: record used by render_owner_view and static state init
+08CE2E28	g_cbf710_construct_counter	ours	read by a model: formatted and incremented in Class_08CBF710_construct
+08CE2E30	g_deferred_release_mutex	ours	read by a model: mutex guarding deferred release queue operations
+08CE2E58	g_deferred_release_queues	ours	read by a model: array of queues used for deferred release
+08CE2E88	g_deferred_release_queue_end	ours	read by a model: end marker with index for deferred release queues
+08CE2F10	table_offset_values	ours	read by a model: returns base plus indexed value in get_offset_table_value
+08CE2F36	g_offset_table_base	ours	read by a model: added to offset table entry in get_offset_table_value
+08CE2FA4	g_flag_byte	ours	read by a model: written by setter and used as kFlagByte
+08CE2FE0	g_small_on_screen_scale	ours	read by a model: scale factor in update_small_on_screen_flag calculation
+08CE2FE4	g_depth_offset_scale	ours	read by a model: multiplies negative depth in set_depth_offset call
+08CE2FE8	g_lit_list_scale_a	ours	read by a model: assigned to scale in draw_lit_list_elements
+08CE2FEC	g_lit_list_scale_b	ours	read by a model: also assigned to scale in draw_lit_list_elements
+08CE3034	g_static_object_method_table	ours	read by a model: method table set in static object constructor, returned by func_088B4384
+08CE304C	g_speed_control_global_term	ours	read by a model: global term in target speed and speed control inputs
+08CE30D4	g_track_strip_table	ours	read by a model: table used for track strips and quads
+08CE3BB8	g_method_table_1	ours	read by a model: assigned methods table pointers and returned by accessor
+08CE3BC0	g_method_table_2	ours	read by a model: assigned methods table pointers and passed to functions
+08CE3BD0	g_sprite_mesh_container	ours	read by a model: container reset and used by sprite and mesh drawing
+08CE6DE0	g_sprite_mesh_guard	ours	read by a model: guard checked by sprite draw and mesh refresh
+08CE6DF8	g_forwarded_static_instance	ours	read by a model: forwarded static instance returned with methods table
+08CE6E00	g_method_table_3	ours	read by a model: assigned methods table pointers and passed to functions
+08CE9BA0	g_driving_line_display_object	ours	read by a model: object used by get_driving_line_disp_flags and method reset
+08CE9BB8	g_light_enables_method_table	ours	read by a model: method table used in update_light_enables_and_upload
+08CE9C54	g_text_request_buffer	ours	read by a model: buffer filled in submit_requests_once, used for text requests
+08CE9C88	g_suspension_record	ours	read by a model: suspension record initialized and filled from car
+08CE9E9C	g_node_motion_state	ours	read by a model: state initialized and updated in step_and_move_nodes
+08CE9ECC	g_nearby_object_scale	ours	read by a model: scale used in draw_nearby_objects_with_shadows
+08CE9EF8	g_current_table_index	ours	read by a model: index used by get_current_table_word accessors
+08CE9F28	g_playback_time	ours	read by a model: assigned and read as playback time in advance_playback_time
+08CE9F2C	g_playback_total	ours	read by a model: accumulated total updated in advance_playback_time and returned
+08CE9F68	g_entry_key	ours	read by a model: passed as key to find_entry_tag_by_key
+08CE9F74	g_view_object	ours	read by a model: constructed and destroyed globally; rendered in render_view
+08CE9FA8	data_decibel_gain_tables	ours	read by a model: base in build_decibel_gain_tables
+08CEA190	g_road_attribute_sound_table	ours	read by a model: indexed by group and slot in road attribute sound setter
+08CF0000	g_transform_tooltip_table	ours	read by a model: used as table in transform and tooltip fill_class functions
+08CF1B10	data_scale_entries	ours	read by a model: scale_entry indexed from this base
+08CF1B30	g_muffler_hpf_settings	ours	read by a model: frequency, gain, type accessed by muffler HPF functions
+08CF1B4C	g_muffler_lpf_settings	ours	read by a model: frequency and gain accessed by muffler LPF functions
+08CF1B68	g_engine_hpf_settings	ours	read by a model: frequency, gain, type accessed by engine HPF functions
+08CF1B84	g_engine_lpf_settings	ours	read by a model: frequency and gain accessed by engine LPF functions
+08CF1BF0	g_source_vector_table	ours	read by a model: zeroed then used as source vector table
+08CF1BFC	g_direction_vector_table	ours	read by a model: zeroed, used as source table and direction
+08CF1C30	data_suspension_curve_table_b	ours	read by a model: base_b filled by rebuild_suspension_curve_tables
+08CF1E40	data_suspension_curve_table_a	ours	read by a model: base_a filled by rebuild_suspension_curve_tables
+08CF2110	g_zero_flag_methods	ours	read by a model: method table for static zero flag instance
+08CF2118	g_default_object_methods	ours	read by a model: method table set in draw_with_default_object
+08CF212C	g_interpolation_flag	ours	read by a model: toggled zero or one and passed to interpolate_by_key
+08CF213C	g_vehicle_pose_table	ours	read by a model: indexed by mode_index in update_pose_between_two_vehicles
+08CF225C	g_timed_row_pose_table	ours	read by a model: indexed by mode_index in advance_timed_row_pose
+08CF22A4	g_three_phase_table_one	ours	read by a model: chosen when scaled_value is one in advance_three_phase_ramp
+08CF237C	g_three_phase_table_other	ours	read by a model: chosen otherwise in advance_three_phase_ramp
+08CF2454	g_four_phase_table_three	ours	read by a model: chosen when selector is three in advance_four_phase_ramp
+08CF252C	g_four_phase_table_two	ours	read by a model: chosen when selector is two in advance_four_phase_ramp
+08CF2604	g_four_phase_table_one	ours	read by a model: chosen when selector is one in advance_four_phase_ramp
+08CF26DC	g_four_phase_table_default	ours	read by a model: default base in advance_four_phase_ramp
+08CF27B4	g_vehicle_relative_transform_table	ours	read by a model: used as table in update_vehicle_relative_transform
+08CF2840	g_camera_orientation_scale_20	ours	read by a model: multiplies orientation vector component at offset 0x20
+08CF2850	g_camera_orientation_scale_30	ours	read by a model: multiplies orientation vector component at offset 0x30
+08CF2860	g_camera_shared_scale_20	ours	read by a model: assigned shared_scale and multiplies orientation vector at 0x20
+08CF2864	g_camera_shared_scale_50	ours	read by a model: initialized fifty then assigned shared_scale in update_camera_orientation
+08CF2870	g_camera_third_scale_30	ours	read by a model: assigned third_scale and multiplies orientation vector at 0x30
+08CF2874	g_camera_orientation_value_58	ours	read by a model: copied from base offset 0x58 in update_camera_orientation
+08CF28AC	g_frozen_flag	ours	read by a model: checked as frozen in several step functions
+08CF28F0	g_shared_vector_object	ours	read by a model: initialized with data pointer and destroyed as vector range
+08CF2900	g_static_global_object	ours	read by a model: initialized and destroyed via vector range in static globals
+08CF290C	table_class_methods	ours	read by a model: overwritten with methods_08CC6318 in destroy/init
+08CF2910	g_static_class_instance	ours	read by a model: constructed and destroyed as Class_08CC62F8 in static globals
+08CF2948	data_pending_item_flag_offset	ours	read by a model: byte offset in flush_record_pending_item
+08CF2950	g_named_key_entry_list	ours	read by a model: queried by name or numeric key after initialization
+08CF2958	g_tuner_id_entry_list	ours	read by a model: queried by name in SpecDB_get_tuner_id
+08CF2960	g_keyed_value_entry_list	ours	read by a model: entries looked up by name or numeric key
+08CF2968	g_session_object	ours	read by a model: treated as session global; f0 copied as table
+08CF296C	table_ring_slots	ours	read by a model: base address in destroy_ring_slot_objects
+08CF297C	g_ring_slot_table	ours	read by a model: base for ring slot objects and passed as load key
+08CF298C	g_specdb_instance	ours	read by a model: returned by SpecDB_instance and set in create_instance_2
+08CF2990	g_wheel_curve_table	ours	read by a model: indexed by pick in curve limit and wheel output functions
+08CF2A14	g_load_speed_factors	ours	read by a model: output table used by compute_load_speed_factors
+08CF2A28	table_curve_weight_divided_second	ours	read by a model: weight read in map_input_through_curve; divided second output
+08CF2A30	table_curve_edge_scaled_second	ours	read by a model: edge read in map_input_through_curve; scaled second output
+08CF2A38	table_curve_weight_divided	ours	read by a model: weight read in map_input_through_curve; divided output
+08CF2A40	table_curve_entry_scaled	ours	read by a model: entry read in map_input_through_curve; scaled output
+08CF2A48	g_mapping_enabled	ours	read by a model: set from enabled and checked in map_input_through_curve
+08CF2AB0	table_level_percentage_ramp	ours	read by a model: filled as percentage ramp; level override lookup
+08CF2AE0	table_channel_rates	ours	read by a model: read as rate in add_to_channel_level
+08CF2AE8	table_channel_upper_limits	ours	read by a model: read as limit in add_to_channel_level
+08CF2AF0	table_channel_lower_limits	ours	read by a model: read as floor in add_to_channel_level
+08CF2AF8	g_balance_level_factor_table	ours	read by a model: indexed by count in get_balance_level_factor
+08CF2B28	g_balance_mode	ours	read by a model: zero scales grip; one scales limit in drive factors
+08CF2B2C	data_grip_scale_braking	ours	read by a model: selected when braking nonzero in scale_grip_by_balance_level
+08CF2B5C	data_grip_scale_no_braking	ours	read by a model: selected when braking zero in scale_grip_by_balance_level
+08CF2B8C	data_grip_value_braking	ours	read by a model: returned when braking nonzero in scale_grip_by_balance_level
+08CF2BBC	data_grip_value_no_braking	ours	read by a model: returned when braking zero in scale_grip_by_balance_level
+08CF2E9C	g_traction_control_scale	ours	read by a model: multiplies demand in apply_traction_control
+08CF2EA0	g_traction_control_enabled	ours	read by a model: set from second setting; checked in apply_traction_control
+08CF2EAC	g_gear_ratio_cap_14	ours	read by a model: loaded from c14 and used as cap in compute_gear_ratio_and_level
+08CF2EB0	g_gear_ratio_cap_12	ours	read by a model: loaded from c12 and used as cap in compute_gear_ratio_and_level
+08CF2EB4	g_gear_ratio	ours	read by a model: assigned from c17x5 and used as ratio in compute_gear_ratio_and_level
+08CF2EB8	g_normalized_range_bottom	ours	read by a model: used as bottom in get_normalized_value_in_range
+08CF2EBC	g_normalized_range_top	ours	read by a model: used as top in get_normalized_value_in_range
+08CF2EC0	g_feedback_level_factor	ours	read by a model: multiplies in add_to_feedback_level; set six_over_span
+08CF2EC4	g_feedback_level_limit	ours	read by a model: stored in feedback record; used as limit and divisor
+08CF2EC8	g_torque_band_width_6	ours	read by a model: used as band width in update_front_wheel_torques from tail6
+08CF2ECC	g_torque_release_step_4	ours	read by a model: scales released in position decrement in update_front_wheel_torques from tail4
+08CF2ED0	g_torque_press_step_5	ours	read by a model: scales pressed to initialize position in update_front_wheel_torques from tail5
+08CF2ED4	g_torque_bound_13	ours	read by a model: multiplied by g_08CF2EE8 as bound in update_front_wheel_torques
+08CF2ED8	g_torque_band_width_3	ours	read by a model: used as band width in update_front_wheel_torques from tail3
+08CF2EDC	g_torque_release_step_1	ours	read by a model: scales released in position decrement in update_front_wheel_torques from tail1
+08CF2EE0	g_torque_press_step_2	ours	read by a model: scales pressed to initialize position in update_front_wheel_torques from tail2
+08CF2EE4	g_torque_bound_11	ours	read by a model: multiplied by g_08CF2EE8 as bound in update_front_wheel_torques
+08CF2EE8	g_torque_bound_scale	ours	read by a model: base multiplied by bound factors in update_front_wheel_torques
+08CF2EEC	g_torque_limit_15	ours	read by a model: used as limit in update_front_wheel_torques from c15x5
+08CF2EF0	g_curvature_blend_ratio	ours	read by a model: blends curvature toward one in update_front_wheel_torques
+08CF2EF4	g_wheel_torque_blend	ours	read by a model: used as blend in update_front_wheel_torques
+08CF2EF8	g_ratio_raise_rate	ours	read by a model: multiplies constant to form rate in raise_ratio_toward_target
+08CF2EFC	g_ratio_raise_factor	ours	read by a model: used as factor in raise_ratio_toward_target
+08CF2F00	g_ratio_offset_factor	ours	read by a model: multiplies difference in raise_ratio_toward_target
+08CF2F04	g_ratio_offset_reference	ours	read by a model: subtracted by count in raise_ratio_toward_target
+08CF2F0C	g_wheel_angle_state	ours	read by a model: used by load_float_triples and update_wheel_angles
+08CF2F2C	table_inverse_divisors	ours	read by a model: built by build_inverse_divisor_table; indexed by slot
+08CF2F54	g_yaw_ratio_target	ours	read by a model: loaded as target; f0 checked in compute_yaw_ratio_and_gain
+08CF2F90	g_brake_slip_factor	ours	read by a model: scales brake_slip in update_wheel_drive_brake_factors
+08CF2FBC	g_one_pole_filter_12	ours	read by a model: one-pole filter built from config 0x12
+08CF2FCC	g_one_pole_filter_10	ours	read by a model: one-pole filter built from config 0x10
+08CF2FDC	g_one_pole_filter_0e	ours	read by a model: one-pole filter built from config 0x0E
+08CF334C	g_speed_state_table	ours	read by a model: rows indexed by speed state
+08CF3440	g_suspension_record_table	ours	read by a model: records indexed in compute_suspension_force and get_value_by_record_kind
+08CF34D0	g_feedback_settings	ours	read by a model: output of load_feedback_settings; base feedback scale
+08CF3514	g_feedback_curve	ours	read by a model: evaluated by bisection in update_feedback_scale
+08CF3540	g_velocity_projection_rate	ours	read by a model: rate in reduce_by_velocity_projection
+08CF3544	g_roll_input_ease	ours	read by a model: easing parameter for roll in ease_roll_input
+08CF3548	g_pitch_input_ease	ours	read by a model: easing parameter for pitch in ease_pitch_input
+08CF354C	g_motion_extrapolation_scale	ours	read by a model: subtracted from scale in extrapolate_motion_from_sample
+08CF3550	g_extrapolation_counter	ours	read by a model: counter in extrapolate_motion_from_sample
+08CF3554	g_pose_limit_21	ours	read by a model: limits total_per_mass in follow_recorded_pose_samples
+08CF3558	g_pose_limit_20	ours	read by a model: limits total_per_mass in follow_recorded_pose_samples
+08CF355C	g_pose_reach	ours	read by a model: sets reach in follow_recorded_pose_samples
+08CF3560	g_pose_limit_22	ours	read by a model: limits total_per_mass in follow_recorded_pose_samples
+08CF3564	g_pose_turning_factor	ours	read by a model: scales turning part in follow_recorded_pose_samples
+08CF3568	g_pose_offset_limit	ours	read by a model: sets offset_limit in follow_recorded_pose_samples
+08CF356C	g_pose_limit_23	ours	read by a model: limits frame mass term in follow_recorded_pose_samples
+08CF3570	data_spring_gain_position	ours	read by a model: gain_position read from this table
+08CF3588	data_spring_gain_rate	ours	read by a model: gain_rate read from this table
+08CF35A0	g_slip_feedback_settings	ours	read by a model: settings object in compute_slip_feedback and unpack_feedback_settings
+08CF35F0	g_wheel_angle_limits	ours	read by a model: limits in update_wheel_angles; parameters from record
+08CF3650	g_wheel_drive_brake_disabled	ours	read by a model: nonzero blocks readiness and engagement
+08CF3668	g_tuning_parameters	ours	read by a model: tuning object for body tilt and default parameters
+08CF38F0	g_global_flag	ours	read by a model: global flag accessed by access_global_flag
+08CF3EF0	g_widget_enlist_mutex	ours	read by a model: widget enlist lock word and mutex
+08CF3F18	g_widget_focus_lock	ours	read by a model: lock around widget focus flags
+08CF3F7C	g_watcher_class	ours	read by a model: class handle from mWatcher_make_class
+08CF3FB8	g_vector_interpolator_class	ours	read by a model: class handle from mVectorInterpolator_make_class
+08CF4028	g_vscrollbar_class	ours	read by a model: class handle from mVScrollbar_make_class
+08CF4044	g_vbox_class	ours	read by a model: class handle from mVBox_make_class
+08CF4060	g_update_context_class	ours	read by a model: class handle from mUpdateContext_make_class
+08CF4098	g_global_list_guard	ours	read by a model: cxa_guard in push_global_list_entry
+08CF40BC	g_transform_class	ours	read by a model: class handle from mTransform_make_class
+08CF40E8	g_tooltip_face_class	ours	read by a model: class handle from mToolTipFace_make_class
+08CF4100	g_tooltip_text_mutex	ours	read by a model: tooltip text lock word and mutex
+08CF42F4	g_text_face_class	ours	read by a model: class handle from mTextFace_make_class
+08CF4370	g_text_box_face_class	ours	read by a model: class handle from mTextBoxFace_make_class
+08CF4390	g_sync_timer_class	ours	read by a model: class handle from mSyncTimer_make_class
+08CF43AC	g_sequence_actor_class	ours	read by a model: class handle from mSequenceActor_make_class
+08CF43C8	g_scrolled_window_class	ours	read by a model: class handle from mScrolledWindow_make_class
+08CF43F4	g_scrollbar_class	ours	read by a model: class handle from mScrollbar_make_class
+08CF442C	g_scrollbar_node_mutex	ours	read by a model: scrollbar node lock word and mutex
+08CF4468	g_scrollable_class	ours	read by a model: class handle from mScrollable_make_class
+08CF4470	data_adjustment_lock	ours	read by a model: heap lock around adjustment and scrollbar access
+08CF44BC	g_scroll_range_class	ours	read by a model: class handle from mScrollRange_make_class
+08CF4518	g_scroll_clip_class	ours	read by a model: class handle from mScrollClip_make_class
+08CF4598	g_scroll_clip_mutex	ours	read by a model: scroll clip lock word and mutex
+08CF45E4	g_scroll_box_class	ours	read by a model: class handle from mScrollBox_make_class
+08CF45FC	g_scroll_box_object_mutex	ours	read by a model: locks held-object access in mScrollBox
+08CF4648	g_scroll_area_class	ours	read by a model: class handle from mScrollArea_make_class
+08CF46C4	g_script_watcher_class	ours	read by a model: class handle from mScriptWatcher_make_class
+08CF46E0	g_script_event_class	ours	read by a model: class handle from mScriptEvent_make_class
+08CF470C	g_scale_bar_class	ours	read by a model: class handle from mScaleBar_make_class
+08CF47C8	g_scalar_interpolator_class	ours	read by a model: class handle from mScalarInterpolator_make_class
+08CF4834	g_sbox_class	ours	read by a model: class handle from mSBox_make_class
+08CF4860	g_root_window_class	ours	read by a model: class handle from mRootWindow_make_class
+08CF4950	g_focused_widget_lock	ours	read by a model: lock word for focused widget link
+08CF498C	g_root_transition_class	ours	read by a model: class handle from mRootTransition_make_class
+08CF4994	data_root_transition_lock	ours	read by a model: heap lock around root transition page access
+08CF49D4	g_render_context_class	ours	read by a model: class handle from mRenderContext_make_class
+08CF49DC	data_holder_list_lock	ours	read by a model: lock in clear_list_locked and replace_holder_deferring_release
+08CF4A04	data_outer_page_lock	ours	read by a model: outer lock for close_pages and focus updates
+08CF4A2C	data_position_pair_lock	ours	read by a model: pair lock around positions and render list
+08CF4A54	data_stack_lock	ours	read by a model: kStackLock around render context update
+08CF4A7C	data_flag_lock	ours	read by a model: kFlagLock in render context update
+08CF4AA4	data_page_list_lock	ours	read by a model: list lock around page list operations
+08CF4ACC	data_state_lock	ours	read by a model: kStateLock around state getters
+08CF4B8C	g_project_class	ours	read by a model: class handle from mProject_make_class
+08CF4BB8	g_progress_face_class	ours	read by a model: class handle from mProgressFace_make_class
+08CF4BD4	g_parallel_actor_class	ours	read by a model: class handle from mParallelActor_make_class
+08CF4C00	g_option_menu_class	ours	read by a model: class handle from mOptionMenu_make_class
+08CF4C2C	g_nested_lock_mutex	ours	read by a model: named nested lock mutex in node operations
+08CF4C54	g_nested_lock_count	ours	read by a model: named nested lock count in enter and leave
+08CF4C7C	g_node_group_class	ours	read by a model: class handle from mNodeGroup_make_class
+08CF4CB8	g_node_event_class	ours	read by a model: class handle from mNodeEvent_make_class
+08CF4CE4	g_node_class	ours	read by a model: class handle from mNode_make_class
+08CF4D74	g_movie_face_class	ours	read by a model: class handle from mMovieFace_make_class
+08CF4DA4	g_move_actor_class	ours	read by a model: class handle from mMoveActor_make_class
+08CF4E40	g_motion_event_class	ours	read by a model: class handle from mMotionEvent_make_class
+08CF4E60	g_render_context_psp_class	ours	read by a model: class handle from mRenderContextPSP_make_class
+08CF4E78	g_update_context_psp_class	ours	read by a model: class handle from mUpdateContextPSP_make_class
+08CF4E90	g_manager_class	ours	read by a model: class handle from mManager_make_class
+08CF4E98	g_entries_mutex	ours	read by a model: locks entries operations in find and query functions
+08CF4EE4	g_mbox_class	ours	read by a model: class handle from mMBox_make_class
+08CF4F40	g_string_mutex	ours	read by a model: LightMutex locked by make_string_locked and string setters
+08CF4F8C	g_m_list_box_class	ours	read by a model: class descriptor returned by mListBox_the_class
+08CF510C	g_m_list_box_mutex	ours	read by a model: LightMutex used by mListBox_enlist_class and set_item_count_2
+08CF5134	g_m_list_box_selection_mutex	ours	read by a model: mutex around list box focus and selected item
+08CF5170	g_m_leave_event_class	ours	read by a model: class descriptor returned by mLeaveEvent_the_class
+08CF518C	g_m_key_release_event_class	ours	read by a model: class descriptor returned by mKeyReleaseEvent_the_class
+08CF51A8	g_m_key_press_event_class	ours	read by a model: class descriptor returned by mKeyPressEvent_the_class
+08CF51C4	g_m_key_event_class	ours	read by a model: class descriptor returned by mKeyEvent_the_class
+08CF5294	g_m_interpolator_class	ours	read by a model: class descriptor returned by mInterpolator_the_class
+08CF5330	g_m_image_shape_class	ours	read by a model: class descriptor returned by mImageShape_the_class
+08CF5400	g_m_image_shape_mutex	ours	read by a model: LightMutex locked by mImageShape_update and mImageShape_draw
+08CF5428	g_m_image_shape_image_mutex	ours	read by a model: LightMutex locked by reload_image_from_name and mImageShape_draw
+08CF5474	g_m_image_face_class	ours	read by a model: class descriptor returned by mImageFace_the_class
+08CF55FC	g_m_image_face_texture_mutex	ours	read by a model: mutex around mImageFace texture reload and pending updates
+08CF564C	g_m_icon_box_class	ours	read by a model: class descriptor returned by mIconBox_the_class
+08CF5734	g_m_icon_box_grid_mutex	ours	read by a model: LightMutex used by resize_item_grid and mIconBox_enlist_class
+08CF575C	g_m_icon_box_items_mutex	ours	read by a model: mutex around icon box items, focus and key input
+08CF579C	g_m_h_scrollbar_class	ours	read by a model: class descriptor returned by mHScrollbar_the_class
+08CF57B8	g_m_h_box_class	ours	read by a model: class descriptor returned by mHBox_the_class
+08CF57E4	g_m_graph_face_class	ours	read by a model: class descriptor returned by mGraphFace_the_class
+08CF586C	g_m_graph_face_action_type_map	ours	read by a model: maps action type names and values in mGraphFace
+08CF5874	g_m_graph_face_type_map	ours	read by a model: maps graph face type names and values
+08CF587C	g_m_graph_face_point_lock	ours	read by a model: recursive lock around graph face point data updates
+08CF58C0	g_m_function_event_class	ours	read by a model: class descriptor returned by mFunctionEvent_the_class
+08CF58EC	g_m_frame_image_face_class	ours	read by a model: class descriptor returned by mFrameImageFace_the_class
+08CF59AC	g_m_focus_leave_event_class	ours	read by a model: class descriptor returned by mFocusLeaveEvent_the_class
+08CF59C8	g_m_focus_enter_event_class	ours	read by a model: class descriptor returned by mFocusEnterEvent_the_class
+08CF59F4	g_m_fade_actor_class	ours	read by a model: class descriptor returned by mFadeActor_the_class
+08CF5AB0	g_m_face_color_interpolator_class	ours	read by a model: class descriptor returned by mFaceColorInterpolator_the_class
+08CF5B20	g_static_three_words_table	ours	read by a model: static table returned by get_static_three_words
+08CF5B2C	g_static_string_tree	ours	read by a model: static tree queried and erased by string key
+08CF5B5C	g_m_f_box_class	ours	read by a model: class descriptor returned by mFBox_the_class
+08CF5B88	g_m_external_node_class	ours	read by a model: class descriptor returned by mExternalNode_the_class
+08CF5BBC	g_m_event_class	ours	read by a model: class descriptor returned by mEvent_the_class
+08CF5BD8	g_m_enter_event_class	ours	read by a model: class descriptor returned by mEnterEvent_the_class
+08CF5C08	g_m_d_box_class	ours	read by a model: class descriptor returned by mDBox_the_class
+08CF5C44	g_m_crossing_event_class	ours	read by a model: class descriptor returned by mCrossingEvent_the_class
+08CF5C70	g_m_composite_actor_class	ours	read by a model: class descriptor returned by mCompositeActor_the_class
+08CF5CCC	g_m_composite_class	ours	read by a model: class descriptor returned by mComposite_the_class
+08CF5D34	g_m_composite_mutex	ours	read by a model: LightMutex used by mComposite_enlist_class and reload_object_from_name
+08CF5D70	g_m_component_class	ours	read by a model: class descriptor returned by mComponent_the_class
+08CF5D8C	g_m_color_object_class	ours	read by a model: class descriptor returned by mColorObject_the_class
+08CF5DC8	g_m_color_interpolator_class	ours	read by a model: class descriptor returned by mColorInterpolator_the_class
+08CF5E44	g_m_color_face_class	ours	read by a model: class descriptor returned by mColorFace_the_class
+08CF5FD8	g_m_cancel_event_class	ours	read by a model: class descriptor returned by mCancelEvent_the_class
+08CF5FF4	g_m_button_release_event_class	ours	read by a model: class descriptor returned by mButtonReleaseEvent_the_class
+08CF6010	g_m_button_press_event_class	ours	read by a model: class descriptor returned by mButtonPressEvent_the_class
+08CF602C	g_m_button_event_class	ours	read by a model: class descriptor returned by mButtonEvent_the_class
+08CF6058	g_m_box_class	ours	read by a model: class descriptor returned by mBox_the_class
+08CF6114	g_m_adjustment_class	ours	read by a model: class descriptor returned by mAdjustment_the_class
+08CF6140	g_m_actor_class	ours	read by a model: class descriptor returned by mActor_the_class
+08CF61B0	g_m_actor_effect_mutex	ours	read by a model: LightMutex locked by mActor effect getters
+08CF61EC	g_m_activate_event_class	ours	read by a model: class descriptor returned by mActivateEvent_the_class
+08CF620C	g_m_stream_class	ours	read by a model: class descriptor returned by mStream_the_class
+08CF6230	g_m_menu_game_object_manager_class	ours	read by a model: class descriptor returned by mMenuGameObjectManager_the_class
+08CF6240	g_pending_singleton	ours	read by a model: allocated pending singleton stored and later cancelled
+08CF6244	g_pending_singleton_string	ours	read by a model: string assigned from pending node field
+08CF6248	g_pending_listener	ours	read by a model: key compared and listener stored for pending request
+08CF6250	g_pending_request_mutex	ours	read by a model: LightMutex guarding pending singleton and request queue
+08CF6280	g_static_ring	ours	read by a model: static ring allocated and freed as list nodes
+08CF6428	g_m_voucher_class	ours	read by a model: class descriptor returned by mVoucher_the_class
+08CF6444	g_m_usb_psp_comm_psp_class	ours	read by a model: class descriptor returned by mUsbPspCommPSP_the_class
+08CF6460	g_m_save_data_util_psp_class	ours	read by a model: class descriptor returned by mSaveDataUtilPSP_the_class
+08CF6484	g_m_stream_player_class	ours	read by a model: class descriptor returned by mStreamPlayer_the_class
+08CF64A0	g_m_sound_effect_class	ours	read by a model: class descriptor returned by mSoundEffect_the_class
+08CF64BC	g_m_sound_context_class	ours	read by a model: class descriptor returned by mSoundContext_the_class
+08CF64C4	g_m_sound_context_output_mode_map	ours	read by a model: maps output mode parameters in mSoundContext
+08CF64CC	g_m_sound_context_spu_effect_type_map	ours	read by a model: maps SPU effect type names and values
+08CF64E8	g_m_engine_sound_class	ours	read by a model: class descriptor returned by mEngineSound_the_class
+08CF64FC	g_system_patch_worker	ours	read by a model: system patch object passed to start_system_patch_worker
+08CF6580	g_m_game_object_manager_class	ours	read by a model: class descriptor returned by mGameObjectManager_the_class
+08CF6624	g_m_pdi_network_user_id_class	ours	read by a model: class descriptor returned by mPDINetworkUserId_the_class
+08CF6640	g_m_pdi_network_class	ours	read by a model: class descriptor returned by mPDINetwork_the_class
+08CF6648	g_pdi_network	ours	read by a model: shared PDINetwork object created in mPDINetwork_construct
+08CF664C	g_pdi_network_is_constructed	ours	read by a model: constructed flag set in construct, cleared in destroy_and_free
+08CF6668	g_m_http3_class	ours	read by a model: class descriptor returned by mHttp3_the_class
+08CF6684	g_m_network_platform_class	ours	read by a model: class descriptor returned by mNetworkPlatform_the_class
+08CF66A0	g_m_xml_class	ours	read by a model: class descriptor returned by mXml_the_class
+08CF66BC	g_m_time_class	ours	read by a model: class descriptor returned by mTime_the_class
+08CF66D8	g_m_thread_class	ours	read by a model: class descriptor returned by mThread_the_class
+08CF66F4	g_msound_class	ours	read by a model: class descriptor returned by mSound_the_class
+08CF6710	g_mrtext_class	ours	read by a model: class descriptor returned by mRText_the_class
+08CF672C	g_mrecorder_class	ours	read by a model: class descriptor returned by mRecorder_the_class
+08CF6748	g_mrandom_class	ours	read by a model: class descriptor returned by mRandom_the_class
+08CF6768	g_mprogress_class	ours	read by a model: class descriptor returned by mProgress_the_class
+08CF6784	g_mpipe_class	ours	read by a model: class descriptor returned by mPipe_the_class
+08CF67A0	g_mmusic_class	ours	read by a model: class descriptor returned by mMusic_the_class
+08CF67BC	g_mmonitor_class	ours	read by a model: class descriptor returned by mMonitor_the_class
+08CF67DC	g_mgpb_class	ours	read by a model: class descriptor returned by mGpb_the_class
+08CF67F8	g_mgameport_class	ours	read by a model: class descriptor returned by mGamePort_the_class
+08CF6810	g_mgameinputdata_class	ours	read by a model: class descriptor returned by mGameInputData_the_class
+08CF6828	g_mgameinputbutton_class	ours	read by a model: class descriptor returned by mGameInputButton_the_class
+08CF6840	g_mgameinputanalog_class	ours	read by a model: class descriptor returned by mGameInputAnalog_the_class
+08CF6848	g_gameport_string	ours	read by a model: copied to GamePort field and string resources
+08CF6860	g_mdomnodelist_class	ours	read by a model: class descriptor returned by mDomNodeList_the_class
+08CF6878	g_mdomnode_class	ours	read by a model: class descriptor returned by mDomNode_the_class
+08CF6894	g_mcipher_class	ours	read by a model: class descriptor returned by mCipher_the_class
+08CF68B0	g_mblob_class	ours	read by a model: class descriptor returned by mBlob_the_class
+08CF68E8	g_game_global	ours	read by a model: named game_global and kGameGlobal in users
+08CF68F0	g_font_module	ours	read by a model: loaded and unloaded as font resource module
+08CF6D34	g_font_lock	ours	read by a model: mutex locked around font heap operations
+08CF6D78	g_stulong_class	ours	read by a model: class descriptor returned by stULong_the_class
+08CF6D94	g_stuint_class	ours	read by a model: class descriptor returned by stUInt_the_class
+08CF6DB0	g_sttype_class	ours	read by a model: class descriptor returned by stType_the_class
+08CF6DCC	g_ststructure_class	ours	read by a model: class descriptor returned by stStructure_the_class
+08CF6DE8	g_ststring_class	ours	read by a model: class descriptor returned by stString_the_class
+08CF6E04	g_stshort_class	ours	read by a model: class descriptor returned by stShort_the_class
+08CF6E24	g_strecord_class	ours	read by a model: class descriptor returned by stRecord_the_class
+08CF6E40	g_stobject_class	ours	read by a model: class descriptor returned by stObject_the_class
+08CF6E60	g_stlong_class	ours	read by a model: class descriptor returned by stLong_the_class
+08CF6E7C	g_stint_class	ours	read by a model: class descriptor returned by stInt_the_class
+08CF6E98	g_stfloat_class	ours	read by a model: class descriptor returned by stFloat_the_class
+08CF6EB4	g_stbyte_class	ours	read by a model: class descriptor returned by stByte_the_class
+08CF6ED0	g_starray_class	ours	read by a model: class descriptor returned by stArray_the_class
+08CF6ED8	g_empty_holder	ours	read by a model: copied as a holder that holds nothing
+08CF6F04	g_first_symbol_tag	ours	read by a model: assigned to first_empty in symbol path
+08CF6F08	g_hclass_key	ours	read by a model: key compared and copied in hClass lookup
+08CF6F0C	table_module_definition	ours	read by a model: passed to hModule_construct in initialize_once
+08CF6F10	g_mnode_key	ours	read by a model: special key copied in mNode lookup
+08CF6F14	g_method_symbol	ours	read by a model: passed as symbol to register_method_by_symbol
+08CF6F18	g_second_symbol_tag	ours	read by a model: assigned to second_empty in symbol path
+08CF6F24	table_member_registrations	ours	read by a model: passed to register_value_member_with_pair across many classes
+08CF6F34	table_attribute_methods	ours	read by a model: used by call_attribute_method and member registrations
+08CF6F38	table_builtin_module	ours	read by a model: passed to hModule_construct in build_builtin_module
+08CF6FA0	g_all_marker_symbol	ours	read by a model: called all_marker and shared in removal
+08CF6FD4	g_hobject_symbol	ours	read by a model: symbol passed by hObject_register_members
+08CF6FDC	g_empty_symbol	ours	read by a model: compared as empty key and emptying state
+08CF6FE8	table_method_object_symbol	ours	read by a model: copied as symbol in make_method_object
+08CF6FF0	table_module_value	ours	read by a model: looked up on import and defined as builtin value
+08CF7008	table_function_object_symbol	ours	read by a model: copied as symbol in make_function_object
+08CF7014	data_local_variable_attribute	ours	read by a model: attribute lookup in hLocalVariable refresh
+08CF705C	g_symbol_registry	ours	read by a model: called kRegistry and holds cache entries
+08CFF05C	g_module_id_counter	ours	read by a model: incremented to assign module construction ids
+08CFF060	g_name_registry	ours	read by a model: interns and finds name entries
+08CFF0E0	g_shared_symbol_root	ours	read by a model: called kSharedRoot and assigned to symbols
+08CFF120	g_thread_object_map	ours	read by a model: called kMap for current thread objects
+08CFF124	g_thread_map_end	ours	read by a model: called kEnd in current thread map functions
+08CFF17C	g_hvariable_class	ours	read by a model: class descriptor returned by hVariable_the_class
+08CFF19C	g_hulong_class	ours	read by a model: class descriptor returned by hULong_the_class
+08CFF1B8	g_huint_class	ours	read by a model: class descriptor returned by hUInt_the_class
+08CFF1D4	g_hthreadgroup_class	ours	read by a model: class descriptor returned by hThreadGroup_the_class
+08CFF1F4	g_hthread_class	ours	read by a model: class descriptor returned by hThread_the_class
+08CFF20C	g_stack_depth_flag	ours	read by a model: checked in run_until_stack_depth and set to one
+08CFF304	g_htextwriter_class	ours	read by a model: class descriptor returned by hTextWriter_the_class
+08CFF320	g_hsymbol_class	ours	read by a model: class descriptor returned by hSymbol_the_class
+08CFF33C	g_hstringstream_class	ours	read by a model: class descriptor returned by hStringStream_the_class
+08CFF348	g_global_string_object	ours	read by a model: global string source for StringObject_make copies
+08CFF360	g_hstring_class	ours	read by a model: class descriptor returned by hString_the_class
+08CFF37C	g_hstreamwriter_class	ours	read by a model: class descriptor returned by hStreamWriter_the_class
+08CFF398	g_hstreamreader_class	ours	read by a model: class descriptor returned by hStreamReader_the_class
+08CFF3B4	g_hstream_class	ours	read by a model: class descriptor returned by hStream_the_class
+08CFF3D8	g_hshort_class	ours	read by a model: class descriptor returned by hShort_the_class
+08CFF40C	g_hobject_class	ours	read by a model: class descriptor returned by hObject_the_class
+08CFF428	g_hmodulevariable_class	ours	read by a model: class descriptor returned by hModuleVariable_the_class
+08CFF448	g_module_class_handle	ours	read by a model: class handle returned by hModule_the_class and registered
+08CFF450	g_attach_cache_lock	ours	read by a model: lock passed to heap_lock around cache operations
+08CFF490	g_method_object_class_handle	ours	read by a model: class handle returned by hMethodObject_the_class and registered
+08CFF4AC	g_map_class_handle	ours	read by a model: class handle returned by hMap_the_class and registered
+08CFF4C8	g_long_class_handle	ours	read by a model: class handle returned by hLong_the_class and registered
+08CFF4E4	g_local_variable_class_handle	ours	read by a model: class handle returned by hLocalVariable_the_class and registered
+08CFF500	g_iterator_class_handle	ours	read by a model: class handle returned by hIterator_the_class and registered
+08CFF51C	g_int_class_handle	ours	read by a model: class handle returned by hInt_the_class and registered
+08CFF53C	g_function_object_class_handle	ours	read by a model: class handle returned by hFunctionObject_the_class and registered
+08CFF558	g_float_class_handle	ours	read by a model: class handle returned by hFloat_the_class and registered
+08CFF574	g_file_stream_class_handle	ours	read by a model: class handle returned by hFileStream_the_class and registered
+08CFF590	g_exception_class_handle	ours	read by a model: class handle returned by hException_the_class and registered
+08CFF5AC	g_element_variable_class_handle	ours	read by a model: class handle returned by hElementVariable_the_class and registered
+08CFF5C8	g_double_class_handle	ours	read by a model: class handle returned by hDouble_the_class and registered
+08CFF5E4	g_compiler_class_handle	ours	read by a model: class handle returned by hCompiler_the_class and registered
+08CFF600	g_code_class_handle	ours	read by a model: class handle returned by hCode_the_class and registered
+08CFF628	g_class_class_handle	ours	read by a model: class handle returned by hClass_the_class and registered
+08CFF648	g_byte_stream_class_handle	ours	read by a model: class handle returned by hByteStream_the_class and registered
+08CFF664	g_byte_data_class_handle	ours	read by a model: class handle returned by hByteData_the_class and registered
+08CFF680	g_byte_class_handle	ours	read by a model: class handle returned by hByte_the_class and registered
+08CFF6A4	g_bool_class_handle	ours	read by a model: class handle returned by hBool_the_class and registered
+08CFF6C4	g_array_class_handle	ours	read by a model: class handle returned by hArray_the_class and registered
+08CFF6E0	g_any_class_handle	ours	read by a model: class handle returned by hAny_the_class and registered
+08CFF7D8	table_named_entries	ours	read by a model: registered by register_all_named_entries
+08CFF834	g_st_ushort_class_handle	ours	read by a model: class handle returned by stUShort_the_class and registered
+08CFF850	g_st_ubyte_class_handle	ours	read by a model: class handle returned by stUByte_the_class and registered
+08CFF86C	g_st_bool_class_handle	ours	read by a model: class handle returned by stBool_the_class and registered
+08CFF898	g_void_class_handle	ours	read by a model: class handle returned by hVoid_the_class and registered
+08CFF8B4	g_ushort_class_handle	ours	read by a model: class handle returned by hUShort_the_class and registered
+08CFF8D0	g_ubyte_class_handle	ours	read by a model: class handle returned by hUByte_the_class and registered
+08CFF8EC	g_text_reader_class_handle	ours	read by a model: class handle returned by hTextReader_the_class and registered
+08CFF90C	g_regexp_class_handle	ours	read by a model: class handle returned by hRegexp_the_class and registered
+08CFF928	g_numeric_class_handle	ours	read by a model: class handle returned by hNumeric_the_class and registered
+08CFF948	g_binary_writer_class_handle	ours	read by a model: class handle returned by hBinaryWriter_the_class and registered
+08CFF964	g_binary_reader_class_handle	ours	read by a model: class handle returned by hBinaryReader_the_class and registered
+08CFF980	g_global_instance	ours	read by a model: object stored and returned by get_global_instance
+08CFF9F0	g_counter_object	ours	read by a model: waited on and advanced by counter functions
+08CFFA10	g_module_table	ours	read by a model: module table passed to initialize_modules_in_order
+08CFFA20	g_pending_item_list_head	ours	read by a model: list anchor used by register_pending_items
+08CFFA24	g_first_list_head	ours	read by a model: head read by call_all_first_list_objects
+08CFFA28	g_second_list_head	ours	read by a model: head read by call_all_second_list_objects
+08CFFA2C	g_node_pool_lock	ours	read by a model: mutex locked in allocate_pooled_node and release_pooled_node
+08CFFA70	g_pool_init_config	ours	read by a model: dynres config read for count during pool thread initialization
+08CFFAA8	g_handler_instance	ours	read by a model: handle stored then read as instance in run_hooks_and_handlers
+08CFFAAC	g_global_manager	ours	read by a model: manager pointer stored by Class_08CD62B8_construct
+08CFFAB8	g_second_callback_list	ours	read by a model: callback head invoked by call_listed_functions in func_08ABD18C
+08CFFABC	g_callback_list	ours	read by a model: callback head invoked by call_listed_functions in func_08ABD180
+08CFFAC4	g_language_list_object	ours	read by a model: string member read by parse_language_list
+08CFFB24	g_product_number_table	ours	read by a model: table pointer set by set_product_number and read by getter
+08CFFB3C	g_overridable_cached_string	ours	read by a model: returned by get_overridable_cached_string and set by func_08ABDD48
+08CFFB44	g_once_initialized_value	ours	read by a model: returned by initialize_value_once and set by func_08ABDDA4
+08CFFB4C	g_overridable_cached_string_2	ours	read by a model: returned by get_overridable_cached_string_2 and set by func_08ABDE00
+08CFFB58	g_static_init_list_node	ours	read by a model: node pushed onto global list during static init/destroy
+08CFFB70	g_notify_disabled	ours	read by a model: named kNotifyDisabled and read as skip in update
+08CFFB80	g_global_request_object	ours	read by a model: passed to submit_global_request and forward_with_global_object
+08CFFCA4	g_global_object_companion	ours	read by a model: set as companion_value alongside g_global_object
+08CFFCB0	g_singleton_holder	ours	read by a model: holds singleton in f0 for ensure_singleton_thread_started
+08CFFCB8	g_mp3_module_entry	ours	read by a model: module entry loaded for MP3 resources
+08CFFCCC	g_mp3_pool_lock	ours	read by a model: mutex used by MP3 pool player and destroy functions
+08CFFCF4	g_mp3_pool	ours	read by a model: pool initialized and popped for MP3 playback
+08CFFD10	g_mp3_config	ours	read by a model: dynres config read for count during MP3 initialization
+08CFFD30	g_stream_pool_lock	ours	read by a model: mutex around stream playback and recycle functions
+08CFFD58	g_stream_pool	ours	read by a model: pool popped for stream playback and recycled
+08CFFD74	g_stream_pool_config	ours	read by a model: dynres config read when creating stream slot threads
+08CFFD90	g_entry_object	ours	read by a model: global entry cast to record and slot
+08CFFE40	g_audio_output_settings	ours	read by a model: settings object used by audio output and reverb functions
+08CFFF30	g_module_entry_302	ours	read by a model: module entry initialized with id 0x302 in initialize_video_and_sound
+08CFFF44	g_module_entry_301	ours	read by a model: module entry initialized with id 0x301 in initialize_video_and_sound
+08CFFF58	g_module_entry_300	ours	read by a model: module entry initialized with id 0x300 in initialize_video_and_sound
+08CFFF6C	g_video_sound_lock	ours	read by a model: mutex around video-sound update and initialization
+08CFFF94	g_selected_request	ours	read by a model: request stored by select_handler_by_command and returned by func
+08CFFF98	g_update_flag	ours	read by a model: set by step_or_request_update and checked during shutdown
+08CFFF99	g_busy_flag	ours	read by a model: busy flag polled by wait_while_busy
+08CFFF9C	g_worker_thread	ours	read by a model: thread handle stored at init and cleared on shutdown
+08CFFFA0	g_request_payload_lock	ours	read by a model: mutex around request payload release and block allocation
+08CFFFC8	g_element_pool	ours	read by a model: initialized and freed as element pool
+08CFFFE4	g_element_pool_blob	ours	read by a model: dynres blob read for element pool
+08D00000	g_named_entry_table	ours	read by a model: add, remove, find named entries
+08D00114	g_record_list	ours	read by a model: records appended to doubly linked list
+08D00118	g_node_list	ours	read by a model: head of linked node list
+08D00120	g_bank_list	ours	read by a model: bank lookup calls child method for list
+08D00138	g_bank_label	ours	read by a model: bank lookup reads dynres string label
+08D00150	g_heap_mutex	ours	read by a model: LightMutex used by heap lock/unlock
+08D00178	g_voice_pool	ours	read by a model: initialized and freed as voice pool
+08D00194	g_voice_pool_blob	ours	read by a model: dynres blob sized for voice pool
+08D003E8	g_module_entry	ours	read by a model: initialized, loaded, unloaded as module
+08D00440	g_buffer_descriptor_table	ours	read by a model: initialized as buffer descriptor table
+08D404AC	g_dynres_string_member	ours	read by a model: read via get_dynres_string_member_value
+08D404CC	g_global_record_table	ours	read by a model: head context for global records
+08D404D0	g_shared_buffer_ref_count	ours	read by a model: incremented and decremented around shared buffer
+08D404DC	g_current_instance	ours	read by a model: set to self on construct, cleared
+08D404E4	g_audio_output_entries	ours	read by a model: indexed by audio output entry selection
+08D4056C	g_record_kind	ours	read by a model: assigned record_kind in reverb settings
+08D40580	g_named_slot_table	ours	read by a model: named slot lookup by name
+08D40598	g_registered_global	ours	read by a model: registered once, then constructed and unregistered
+08D405D0	g_sound_system_state	ours	read by a model: initialize_sound_system uses it as state
+08D405DC	g_binary_setting	ours	read by a model: swapped as binary setting
+08D405FC	g_entry_system_state	ours	read by a model: entry system shutdown uses state
+08D40600	g_entry_list	ours	read by a model: list linked and collected for entries
+08D40610	g_block_entry_list	ours	read by a model: block entries linked into this list
+08D40628	g_pending_match_table	ours	read by a model: pending match state and counters table
+08D40630	g_entry_count	ours	read by a model: bounds records and sizes entry arrays
+08D40634	g_listed_record_list	ours	read by a model: list head for listed records
+08D40644	g_release_record_list	ours	read by a model: list used when releasing records
+08D40674	g_settings_pool	ours	read by a model: pool and settings slots indexed here
+08D4067C	g_record_chain_head	ours	read by a model: root head of record node chain
+08D4069C	g_entry_capacity	ours	read by a model: capacity for entry arrays and allocations
+08D40930	g_voice_system	ours	read by a model: system object for voice operations
+08D40938	g_voice_list	ours	read by a model: head of voice linked list
+08D40944	g_active_record_head	ours	read by a model: head of active record or source list
+08D4095C	g_voice_node_free_list	ours	read by a model: free list for linked voice nodes
+08D40978	g_pool_table	ours	read by a model: initialized and released pool table
+08D4098C	g_slot_pool	ours	read by a model: pool and sentinel for free slots
+08D409A4	g_voice_group_ring	ours	read by a model: ring head for voice groups
+08D409BC	g_fade_node_list	ours	read by a model: fade nodes linked into list
+08D40A38	g_numbered_entry_table	ours	read by a model: numbered entries with range start and end
+08D40A3C	g_level_record_table	ours	read by a model: records picked by level from table
+08D40AC4	data_table_entry_base	ours	read by a model: base for table entry addressing in claim_table_entry
+08D41AC4	g_global_buffer_slot	ours	read by a model: global buffer slot and sorted table head
+08D41ADC	g_global_semaphore	ours	read by a model: waited and signaled as global semaphore
+08D41AE0	data_global_mutex	ours	read by a model: passed to lock_global_mutex and unlock_global_mutex
+08D41B18	g_thread_record	ours	read by a model: record used for thread suspend and words
+08D41B5C	g_record_count	ours	read by a model: loop bound for thread and record iterations
+08D41B68	g_callback_slot	ours	read by a model: slot whose first word is callback
+08D41B6C	g_channel_entry_array	ours	read by a model: base array for channel entry flags and events
+08D41F48	g_channel_entry_base	ours	read by a model: base for channel entry and record words
+08D41F4C	g_channel_entry_count	ours	read by a model: loop bound and count for channel entries
+08D41F80	g_records_address	ours	read by a model: records base address used with offsets
+08D42008	g_channel_semaphore	ours	read by a model: semaphore protects mixing and channel operations
+08D4200C	g_channel_event_flag	ours	read by a model: event flag waited and set per channel
+08D42010	g_active_record_block	ours	read by a model: block indexed for active records
+08D42014	g_active_record_count	ours	read by a model: count object for active records
+08D42018	g_channel_list_head	ours	read by a model: list head for channel allocation and mixing
+08D42028	g_channel_free_list	ours	read by a model: free and second head for channels
+08D42038	g_interrupt_suspend_count	ours	read by a model: nested suspend count for interrupts
+08D4203C	g_interrupt_handle	ours	read by a model: saved handle passed to cpu_resume_intr
+08D47080	g_global_matrix	ours	read by a model: copied and loaded as global matrix
+08D470C4	g_static_mutex	ours	read by a model: LightMutex managed as static mutex
+08D471B8	g_current_track	ours	read by a model: compared with track and resets pending object
+08D471BC	g_sprite_index_base	ours	read by a model: base index added to sprite index
+08D471C0	g_sprite_owner	ours	read by a model: owner pointer for sprite texture binding
+08D471C4	g_sprite_entries	ours	read by a model: array of sixteen-byte sprite entries
+08D47204	g_fog_colour_scale	ours	read by a model: scale vector used in fog colour setup
+08D4725C	g_index_bound_low	ours	read by a model: lower index bound initialized to minimum
+08D47260	g_index_bound_high	ours	read by a model: upper index bound initialized to maximum
+08D47264	g_range_low	ours	read by a model: global range low bound set and compared
+08D47268	g_range_high	ours	read by a model: global range high bound set and compared
+08D4726C	g_band_ratio	ours	read by a model: stored as third, used as ratio in compute_band_position
+08D47270	g_band_exponent	ours	read by a model: second parameter used as exponent in band position
+08D47294	g_track_stamp	ours	read by a model: read as stamp, incremented as count
+08D472B0	g_script_mode	ours	read by a model: checked in script opcode and display commands
+08D472FC	g_object_matrix_active	ours	read by a model: controls active flag in store_object_matrix
+08D4734C	g_ring_buffer	ours	read by a model: used by push, pop, peek ring functions
+08D473BC	g_current_manager	ours	read by a model: current manager pointer cleared and registered
+08D473C0	g_record_mutex	ours	read by a model: locked around record copy, store, and clear
+08D473E8	g_session_mutex	ours	read by a model: lock around session update and object lookup
+08D47414	g_global_list	ours	read by a model: node removed from and appended to list
+08D4744C	g_thread_flag	ours	read by a model: set on thread start, waited until cleared
+08D47454	g_critical_section	ours	read by a model: entered and left in process_pending_pointer
+08D4745C	g_sorted_list	ours	read by a model: sorted list head for insert and remove
+08D47460	g_second_global_list	ours	read by a model: traversed as second list in list operations
+08D47468	g_list_lock	ours	read by a model: recursive lock around global list operations
+08D47494	g_global_lists_is_ready	ours	read by a model: one-shot flag gating global list operations
+08D47495	g_callback_thread_active	ours	read by a model: set by start_callback_thread, cleared during polling
+08D47498	g_kept_answer	ours	read by a model: retains latest nonzero answer
+08D4749C	g_callback_thread_id	ours	read by a model: stored from start_callback_thread, destroyed at release
+08D47500	table_save_key_block	ours	read by a model: key_block in write_save_to_storage
+08D477F0	g_file_request_mutex	ours	read by a model: guards file read requests and handle freeing
+08D47840	g_aligned_read_mutex	ours	read by a model: locks read_in_aligned_chunks and returned as mutex
+08D47880	data_static_buffer	ours	read by a model: base assigned in construct_static_buffer
+08D4F880	g_light_mutex	ours	read by a model: created as light mutex and locked
+08D4F8A8	g_pair_table	ours	read by a model: index-addressed table of low and high pairs
+08D61100	g_recursive_lock	ours	read by a model: recursive lock around locked field setter
+08D6112C	g_global_waiters	ours	read by a model: singleton signaled to wake waiting threads
+08D62B3C	g_empty_thread_record	ours	read by a model: thread record created with empty callback
+08D62B40	g_tagged_thread_record	ours	read by a model: created by create_tagged_thread_record at shutdown
+08D62B80	g_block_pool	ours	read by a model: pool for blocks and keyed entries
+08D62BEC	g_request_pool_lock	ours	read by a model: recursive lock around request allocation and return
+08D62C78	g_request_free_list	ours	read by a model: returned requests appended and allocated requests removed
+08D63C88	g_record_array	ours	read by a model: first record in statically constructed array
+08D68888	g_name_table_12	ours	read by a model: name table registering twelve entries
+08D68890	g_name_table_75	ours	read by a model: name table registering seventy-five entries
+08D68898	g_name_table_43	ours	read by a model: name table registering forty-three entries
+08D688A0	g_name_table_4	ours	read by a model: name table registering four entries
+08D688A8	g_name_table_8	ours	read by a model: name table registering eight entries
+08D688B0	g_name_table_7	ours	read by a model: name table registering seven entries
+08D688EC	g_table_a_list	ours	read by a model: cast as table_a during static object registration
+08D688FC	g_table_b_list	ours	read by a model: table_b list searched by name and id
+08D68930	g_static_instance	ours	read by a model: static block assigned methods table once
+08D689D0	g_exit_game_flag_object	ours	read by a model: static object queried for exit-game flag
+08D689E4	g_shutdown_lock	ours	read by a model: shutdown lock guarding hold flag and callbacks
+08D68A0C	g_system_config	ours	read by a model: system config object read and constructed
+08D68A24	g_second_flag	ours	read by a model: checked as second flag in is_only_first_flag_set
+08D68A28	g_shutdown_finalizer	ours	read by a model: finalizer callback invoked during shutdown callbacks
+08D68A2C	g_first_flag	ours	read by a model: first flag checked by is_only_first_flag_set
+08D68A2D	g_shutdown_requested	ours	read by a model: set by request_shutdown, read as hold gate
+08D68A2E	g_shutdown_hold_flag	ours	read by a model: set and read by shutdown hold functions
+08D68A30	g_counter_1	ours	read by a model: counter waited on and advanced by functions
+08D68A50	g_counter_2	ours	read by a model: counter waited on and advanced by functions
+08D68A70	g_counter_3	ours	read by a model: counter waited on and advanced by functions
+08D68A94	g_global_tree	ours	read by a model: root for path lookups and global bindings
+08D68AAC	g_static_node	ours	read by a model: static node pushed into global list
+08D68AC4	g_path_node	ours	read by a model: node found by path and empty container
+08D68ADC	g_pending_node_list	ours	read by a model: sorted pending node list head cleared after insert
+08D68AE0	g_items_enabled	ours	read by a model: gates item application and set by apply_all_items
+08D68AE8	g_string_tree	ours	read by a model: tree root for named string values
+08D68AEC	g_string_tree_end	ours	read by a model: end sentinel compared in tree lookup
+08D68B00	g_string_tree_mutex	ours	read by a model: light mutex guarding named string value table
+08D68B38	g_methods_instance_1	ours	read by a model: instance assigned methods table
+08D68B48	g_methods_instance_2	ours	read by a model: second instance assigned methods table
+08D68B50	g_two_entry_table	ours	read by a model: two-entry table addressed by index shift
+08D68B74	table_destroy_methods	ours	read by a model: methods pointer set by destroy and init
+08D68B7C	g_default_packet	ours	read by a model: rebuilt and cached by reset_default_packet
+08D68C74	g_remap_config	ours	read by a model: config object read as remap flag during packet build
+08D68C8C	g_static_list_node	ours	read by a model: constructed and removed as locked list node
+08D68CC8	g_locked_counter_lock	ours	read by a model: acquired around locked counter and reset
+08D68CF4	g_locked_counter	ours	read by a model: named kCounter in add_to_locked_counter
+08D68CF8	g_usb_send_state	ours	read by a model: state of run_usb_send_verify_thread
+08D68CFC	g_usb_device_state	ours	read by a model: set by start_usb_device, used by stop_usb_drivers
+08D68D00	g_usb_module_state	ours	read by a model: passed to usb_start and start_usb_module
+08D68D40	g_usb_event_state	ours	read by a model: event state read by handle_event_bits
+08D68D4C	g_usb_transfer_busy	ours	read by a model: busy flag waited in shut_down_usb_transfer
+08D68D5C	g_power_event_mask	ours	read by a model: stores mask in handle_power_event
+08D68D88	g_thread_stack_range_count	ours	read by a model: count of thread stack ranges
+08D68DC0	g_thread_stack_range_table	ours	read by a model: table indexed by thread stack ranges
+08D690C0	g_callback_list_head	ours	read by a model: head node used by drain_callback_list
+08D690C4	g_global_waiter_lock	ours	read by a model: lock in pulse_global_waiter and callback draining
+08D690F0	g_suspend_state	ours	read by a model: comment calls it suspend state
+08D690F4	g_callback_pending_flag	ours	read by a model: pending flag read by drain_callback_list
+08D690F8	g_singleton_thread	ours	read by a model: singleton thread object created and released
+08D690FC	g_network_module_entry_102	ours	read by a model: network module entry initialized with id 0x102
+08D69110	g_network_module_entry_101	ours	read by a model: network module entry initialized with id 0x101
+08D69124	g_network_module_entry_100	ours	read by a model: network module entry initialized with id 0x100
+08D69138	g_pump_counter	ours	read by a model: counter advanced and waited by pump_until_idle
+08D69158	g_global_thread	ours	read by a model: global thread object created and released
+08D6915C	g_global_thread_busy	ours	read by a model: busy flag checked by pump_until_idle
+08D69160	g_event_matcher	ours	read by a model: passed to handle_matching_event
+08D69164	g_adhoc_matching_block	ours	read by a model: memory block used by adhoc matching
+08D69168	g_network_mode	ours	read by a model: switched and compared by network mode functions
+08D6916C	g_network_initialized	ours	read by a model: set by init_network_once, checked on shutdown
+08D69170	g_network_manager	ours	read by a model: network operations use this global object
+08D69174	g_adhoc_scan_state	ours	read by a model: scan state returned by getAdHocScanState
+08D6918C	g_static_object_list_node	ours	read by a model: linked static list node in construct_or_destroy_static_objects
+08D69198	g_static_object_slot_0	ours	read by a model: returned for index zero by func_08B32A3C
+08D691B4	g_id_request_packet	ours	read by a model: built by build_id_request_packet in format_id_string
+08D691D8	g_controller_sampling_state	ours	read by a model: state used by start_controller_sampling_thread
+08D691F0	g_controller_poll_globals	ours	read by a model: globals used by poll_controller_loop
+08D69204	g_umd_notify_value	ours	read by a model: value stored by notify_umd_listeners
+08D69208	g_umd_callback_handle	ours	read by a model: callback handle deleted by unregister_umd_callback
+08D6920C	g_umd_drive_counter	ours	read by a model: counter changed by activate_umd_drive
+08D69214	g_tracked_file_table_lock	ours	read by a model: critical section for tracked file table
+08D6921C	table_tracked_file_handles	ours	read by a model: stores and shifts open tracked file handles
+08D6925C	g_tracked_file_count	ours	read by a model: tracked file table count
+08D69270	g_power_mode_event_count	ours	read by a model: event count incremented by power and mode handlers
+08D69274	g_memory_stick_callback_handle	ours	read by a model: callback handle registered once
+08D694C0	g_reserved_region_size	ours	read by a model: size of reserved region
+08D694C4	g_reserved_region_base	ours	read by a model: base of reserved region
+08D694D4	g_empty_label	ours	read by a model: empty_label pointer used by build_state_graph
+08D694E4	g_element_bit_count	ours	read by a model: used as bit_count and element_bits
+08D694EC	g_build_object_1_hook	ours	read by a model: hook used by build_object_1_0_with_hook
+08D694F0	g_report_message_hook	ours	read by a model: hook used by report_formatted_message
+08D694FC	g_global_thread_buffer	ours	read by a model: thread buffer assigned in create_and_start_thread_3
+08D69500	g_global_thread_object	ours	read by a model: thread object assigned in create_and_start_thread_3
+08D6950C	g_unit_system	ours	read by a model: passed to UnitSystem functions
+08D69524	g_language_setting	ours	read by a model: language slot used by language and locale functions
+08D69528	data_language_table	ours	read by a model: indexed by language in get_language_code
+08D695C8	g_mesh_copy_pool	ours	read by a model: block pool for PSP mesh copies
+08D6CDE4	g_palette_copy_list	ours	read by a model: palette copy list pointer
+08D6CDE8	g_cached_list_count	ours	read by a model: checked against 500 in get_cached_list_address
+08D6E0F0	g_psp_lists_running	ours	read by a model: set by PspLists start and stop
+08D6E118	g_lazy_word	ours	read by a model: lazy global word initialized by get_or_init_global_word
+08D6E120	g_global_locale	ours	read by a model: set by set_global_locale
+08D6E134	g_saved_interrupt_state	ours	read by a model: saves state across cpu_suspend_intr
+08D6E194	g_pool_used_mask	ours	read by a model: used mask for pooled exception blocks
+08D6E198	g_pool_interrupt_state	ours	read by a model: saved interrupt state in exception and pool functions
+08D6E1A0	data_exception_pool	ours	read by a model: base for allocated exception blocks
+08D70000	g_empty_listener_list	ours	read by a model: returned as result by listener notification functions
+08D721A8	data_exception_globals	ours	read by a model: returned by get_exception_globals
+08D721B4	g_new_handler	ours	read by a model: new handler returned and replaced
+08D721B8	g_listed_mutex	ours	read by a model: mutex handle created and locked
+08D721C8	g_locale_facet_1	ours	read by a model: locale facet installed and looked up
+08D721D4	g_locale_facet_2	ours	read by a model: locale facet installed and looked up
+08D721DC	g_wide_locale_object	ours	read by a model: named wide_object in locale registry
+08D722A4	g_byte_locale_payload	ours	read by a model: named byte_payload in locale registry
+08D722E8	g_second_locale_payload	ours	read by a model: named second_payload in locale registry
+08D7232C	g_word_locale_payload	ours	read by a model: named word_payload in locale registry
+08D72394	g_locale_messages	ours	read by a model: messages facet installed in global locale
+08D723A4	g_plain_f_facet	ours	read by a model: plain_f facet installed in global locale
+08D723AC	g_plain_e_facet	ours	read by a model: plain_e facet installed in global locale
+08D723B4	g_wide_timepunct_facet	ours	read by a model: Timepunct_construct_4 and descriptor wide_payload
+08D723C8	g_plain_d_facet	ours	read by a model: install_facet with descriptor plain_d
+08D723D0	g_plain_c_facet	ours	read by a model: install_facet with descriptor plain_c
+08D723D8	g_byte_object	ours	read by a model: descriptor byte_object in locale registry
+08D723E4	g_second_object	ours	read by a model: descriptor second_object in locale registry
+08D723F0	g_flag_codecvt_facet	ours	read by a model: Codecvt_construct_4 and descriptor flag_object
+08D723FC	g_plain_b_facet	ours	read by a model: install_facet with descriptor plain_b
+08D72404	g_plain_a_facet	ours	read by a model: install_facet with descriptor plain_a
+08D7240C	g_word_object	ours	read by a model: descriptor word_object in locale registry
+08D72424	g_stream_ctype_facet	ours	read by a model: Ctype_construct and descriptor stream
+08D72644	g_first_table	ours	read by a model: descriptor first_table in locale registry
+08D7267C	g_second_table	ours	read by a model: descriptor second_table in locale registry
+08D726B4	g_table_text	ours	read by a model: descriptor table_text and defaults copy
+08D726C0	g_table_object	ours	read by a model: descriptor table_object cast
+08D726D8	g_once_initialized_object	ours	read by a model: returned by get_once_initialized_object
+08D728E0	g_third_stream_record	ours	read by a model: third_record in initialize_standard_streams_3
+08D728FC	g_member_object_c_reference	ours	read by a model: retained and released with member_object_c stream
+08D72908	g_second_stream_record	ours	read by a model: second_record in initialize_standard_streams_3
+08D72924	g_member_object_b_reference	ours	read by a model: retained and released with member_object_b stream
+08D72930	g_first_stream_record	ours	read by a model: first_record in initialize_standard_streams_3
+08D7294C	g_member_object_a_reference	ours	read by a model: retained and released with member_object_a stream
+08D72958	g_flush_stream_1	ours	read by a model: passed to flush_stream and assigned methods table
+08D7295C	g_view_object_d	ours	read by a model: descriptor view_object_d and set_stream_buffer
+08D729E4	g_flush_stream_2	ours	read by a model: passed to flush_stream and assigned methods table
+08D729E8	g_view_object_c	ours	read by a model: descriptor view_object_c and set_stream_buffer
+08D72A70	g_flush_stream_3	ours	read by a model: passed to flush_stream and assigned methods table
+08D72A74	g_view_object_a	ours	read by a model: descriptor view_object_a and set_stream_buffer
+08D72AFC	g_stream_method_table	ours	read by a model: assigned methods_08CDB174 during stream initialization
+08D72B04	g_view_object_b	ours	read by a model: descriptor view_object_b and set_stream_buffer
+08D72B74	g_flush_stream_3_reference	ours	read by a model: set to address of g_08D72A70
+08D72B90	g_flush_reference_count	ours	read by a model: atomically decremented in flush_streams_on_last_release
+08D72BB4	table_bytecode_kinds	ours	read by a model: byte kinds checked in evaluate_bytecode and unwind
+08D72BD1	g_unwind_context_state	ours	read by a model: compared with 4 in unwind context functions
+08D72CEC	g_lock_word	ours	read by a model: lock word used with cpu_resume_intr and records
+08D72CF4	g_frame_record_root	ours	read by a model: root in find_frame_record and unlink_record_by_key
+08D72CF8	g_record_list_head	ours	read by a model: old head updated when records pushed
+08D72D08	g_heap_block_holder	ours	read by a model: stores id in bump_allocate, freed as holder
+08D72D1C	g_thread_record_chain	ours	read by a model: chain used by thread record functions
+08D72E20	g_time_zone_rule_year	ours	read by a model: kRuleYear and compared with year
+08D72E28	g_has_daylight_saving	ours	read by a model: kHasDaylight and zero check
+08D72E4C	g_channel_thread_state	ours	read by a model: values 1,3,0 across mixer thread start/stop
+08D72E50	g_mixer_thread_stop_flag	ours	read by a model: run_mixer_thread loops while zero; shutdown sets one
+08D73CD4	table_sound_channel_state	ours	read by a model: per-channel data, volume, consumed bytes, playing flag
+08D73ED4	table_sound_channel_requests	ours	read by a model: twin, request, shadow entries used by play/stop
+08D740D4	g_mixer_thread_handle	ours	read by a model: stored thread waited and deleted
+08D740D8	g_first_audio_channel	ours	read by a model: first channel released by audio_ch_release
+08D740E0	g_channel_data_1	ours	read by a model: set to data_08D72EC4 in SoundLibrary_start_channels
+08D740E4	g_channel_data_2	ours	read by a model: set to data_08D72E54 in SoundLibrary_start_channels
+08D740E8	g_mixer_event_flag	ours	read by a model: passed to wait_event_flag and delete_event_flag
+08D740EC	table_sound_channel_handles	ours	read by a model: per-channel handles passed to platform audio calls
+08D740F8	g_sound_library_state	ours	read by a model: state and flag word across SoundLibrary functions
+08D74100	data_sound_library_core	ours	read by a model: passed to sas functions in SoundLibrary methods
+08D74F50	g_guard_1_is_ready	ours	read by a model: cxa guard used by func_08C45270 and func_08C458F0
+08D74F58	g_guard_2_is_ready	ours	read by a model: cxa guard used by func_08C45270 and func_08C458F0
+08D74F70	g_guard_3_is_ready	ours	read by a model: cxa guard used by func_08C45068 and func_08C454D0
+08D74F78	g_guard_4_is_ready	ours	read by a model: cxa guard used by func_08C45068 and func_08C454D0
+08D74F80	g_guard_5_is_ready	ours	read by a model: cxa guard used by func_08C44E60 and func_08C456E0
+08D74F88	g_guard_6_is_ready	ours	read by a model: cxa guard used by func_08C44E60 and func_08C456E0
+08D74F90	g_guard_7_is_ready	ours	read by a model: cxa guard used by four func_08C locale functions
+08D74F98	g_guard_8_is_ready	ours	read by a model: cxa guard used by four func_08C locale functions
+08D74FA0	g_linked_type_info_is_ready_a	ours	read by a model: cxa guard in get_linked_type_info functions
+08D74FA8	g_linked_type_info_is_ready_b	ours	read by a model: cxa guard in get_linked_type_info functions
+08D74FB0	g_guard_9_is_ready	ours	read by a model: cxa guard used by func_08C44900 and func_08C45B60
+08D74FB8	g_guard_10_is_ready	ours	read by a model: cxa guard used by func_08C44900 and func_08C45B60
+08D74FC0	g_guard_11_is_ready	ours	read by a model: cxa guard used by func_08C445B8 and others
+08D74FC8	g_linked_type_info_is_ready_c	ours	read by a model: cxa guard in get_linked_type_info and func_08C4462C
+08D74FD0	g_empty_string_sentinel	ours	read by a model: compared as shared empty string sentinel
+08D74FDC	g_empty_string_table	ours	read by a model: kEmptyString and empty text characters
+08D74FF0	g_linked_static_object_is_ready	ours	read by a model: cxa guard in get_linked_static_object
+08D74FF8	g_spectator_display_face_is_ready	ours	read by a model: cxa guard in mSpectatorDisplayFace constructors
+08D75000	g_spectator_display_face_methods	ours	read by a model: methods_08CBCBD0 assigned in mSpectatorDisplayFace functions
+08D75008	g_zeroed_static_triple_is_ready	ours	read by a model: cxa guard in get_zeroed_static_triple
+08D75010	g_guard_12_is_ready	ours	read by a model: cxa guard used by func_08B95EBC and func_08B963B4
+08D75018	g_guard_13_is_ready	ours	read by a model: cxa guard used by func_08B95EBC and func_08B963B4
+08D75030	g_type_info_pair_is_ready_a	ours	read by a model: cxa guard in build_type_info_pair functions
+08D75038	g_type_info_pair_is_ready_b	ours	read by a model: cxa guard in build_type_info_pair functions
+08D75050	g_static_type_info_is_ready_a	ours	read by a model: cxa guard in init_static_type_info functions
+08D75060	g_static_node_family_is_ready_a	ours	read by a model: cxa guard in initialize_static_node_family
+08D75068	g_static_node_family_is_ready_b	ours	read by a model: cxa guard in initialize_static_node_family
+08D750F0	g_static_type_info_is_ready	ours	read by a model: guards init_static_type_info and build_type_info_pair
+08D750F8	g_scene_face_is_ready	ours	read by a model: guards mSceneFace static initialization
+08D75100	g_scene_face_methods	ours	read by a model: set to methods_08CBCD90 and attached
+08D75108	g_race_display_face_is_ready	ours	read by a model: guards mRaceDisplayFace construction
+08D75110	g_race_display_face_methods	ours	read by a model: set to methods_08CBCFE8 and attached
+08D75118	g_calendar_is_ready	ours	read by a model: guards mCalendar construction
+08D75120	g_calendar_methods	ours	read by a model: set to methods_08CBE310 and attached
+08D75160	g_organizer_is_ready	ours	read by a model: guards mOrganizer static construction
+08D75168	g_organizer_methods	ours	read by a model: passed to static_guard with methods_08CBE908
+08D75170	g_race_spec_is_ready	ours	read by a model: guards mRaceSpec construction
+08D75178	g_race_spec_methods	ours	read by a model: set to methods_08CBEBA8 and attached
+08D75180	table_replay_info_is_ready	ours	read by a model: guard for mReplayInfo static initialization
+08D75188	table_replay_info_instance	ours	read by a model: static object slot for mReplayInfo
+08D75190	g_race_build_parameter_is_ready	ours	read by a model: guards mRaceBuildParameter construction
+08D75198	g_race_build_parameter_methods	ours	read by a model: set to methods_08CBEC08 and attached
+08D751A0	g_gadget_condition_is_ready	ours	read by a model: guards mGadgetCondition construction
+08D751A8	g_gadget_condition_methods	ours	read by a model: set to methods_08CBEC38 and attached
+08D751B0	g_game_condition_is_ready	ours	read by a model: guards mGameCondition construction
+08D751B8	g_game_condition_methods	ours	read by a model: set to methods_08CBED68 and attached
+08D751C0	g_race_parameter_is_ready	ours	read by a model: guards mRaceParameter construction
+08D751C8	g_race_parameter_methods	ours	read by a model: set to methods_08CBED98 and attached
+08D751D0	g_car_driver_parameter_is_ready	ours	read by a model: guards mCarDriverParameter construction
+08D751D8	g_car_driver_parameter_methods	ours	read by a model: set to methods_08CBEDC8 and attached
+08D751E8	g_car_parameter_methods	ours	read by a model: set to methods_08CBF2D8 and attached
+08D751F0	g_car_object_is_ready	ours	read by a model: guards mCarObject construction
+08D751F8	g_car_object_methods	ours	read by a model: set to methods_08CBF308 and attached
+08D75220	g_screen_resources_is_ready	ours	read by a model: guards release_screen_resources initialization
+08D75258	data_type_name	ours	read by a model: constexpr name in get_named_type_info
+08D7525C	g_screen_resources_methods	ours	read by a model: set to methods_08CBF338 in release_screen_resources
+08D75298	data_shared_empty_cell	ours	read by a model: comment says shared empty cell
+08D752A4	table_shared_text	ours	read by a model: shared text assigned to string and text fields
+08D752A8	g_static_type_info_record	ours	read by a model: cleared and linked by type-info functions
+08D752B4	data_shared_type_name	ours	read by a model: constexpr name in initialise_shared_type_info
+08D75330	g_static_list_node_b	ours	read by a model: kSlotB in build_static_list_node_pair holds node pointer
+08D75338	g_static_chain_zero_node	ours	read by a model: zeroed chain slot in cast_to_static_type_3
+08D75344	g_static_chain_node	ours	read by a model: assigned node pointer in cast_to_static_type_3 chain
+08D75358	g_static_list_node_value	ours	read by a model: holds pointer to static node g_08D752A8
+08D75360	g_static_object_is_ready	ours	read by a model: guard flag for static object methods g_08D75368
+08D75368	g_static_object_methods	ours	read by a model: assigned methods table in static_guard path
+08D75370	g_shared_object_is_ready	ours	read by a model: guard flag for shared object methods g_08D7537C
+08D7537C	g_shared_object_methods	ours	read by a model: assigned methods table for shared_object
+08D75398	g_table_flag_is_ready	ours	read by a model: guard flag for table methods g_08D753AC
+08D753AC	g_shared_methods_table	ours	read by a model: assigned methods table for shared object
+08D753C8	g_guarded_object_is_ready	ours	read by a model: guard flag in guarded_init object path
+08D753D0	g_guarded_object_methods	ours	read by a model: assigned methods table in guarded_init
+08D753E8	g_clear_header_holder_is_ready	ours	read by a model: guard flag for clear header holder
+08D753F0	g_clear_header_holder_methods	ours	read by a model: assigned methods table for clear_header_holder
+08D75400	g_static_instance_methods	ours	read by a model: methods table returned by static_guard
+08D75DE0	table_family_chain	ours	read by a model: passed to init_family and StaticChain
+08D75DE8	g_replacement_object_is_ready	ours	read by a model: guard flag for replacement object construction
+08D75DF0	g_replacement_object_methods	ours	read by a model: assigned methods table for replacement object
+08D75DF8	g_argument_child_is_ready	ours	read by a model: guard flag in construct_argument_child
+08D75E00	g_argument_child	ours	read by a model: cast in construct_argument_child as object
+08D75E18	table_member_block_is_ready	ours	read by a model: guard for guarded member block construction
+08D75E20	table_member_block_instance	ours	read by a model: object slot paired with member block guard
+08D75E24	g_type_info_pair	ours	read by a model: returned by build_type_info_pair
+08D75E28	g_type_info_pair_next	ours	read by a model: points to g_08D75E30 in builder
+08D75E2C	g_type_info_pair_data	ours	read by a model: assigned data_08CC1450 in builder
+08D75E30	g_type_info_pair_target	ours	read by a model: points to g_08D752A8 in builder
+08D75E38	g_override_node_is_ready	ours	read by a model: guard in construct_node_with_overrides
+08D75E40	g_override_node	ours	read by a model: static node built with override values
+08D75E44	g_static_type_info	ours	read by a model: returned by init_static_type_info
+08D75E48	g_static_type_info_next	ours	read by a model: points to g_08D75E50 in initializer
+08D75E4C	g_static_type_info_data	ours	read by a model: assigned data_08CC16B0 in initializer
+08D75E50	g_static_type_info_target	ours	read by a model: points to g_08D752A8 in initializer
+08D75E78	g_default_object_pair_is_ready	ours	read by a model: guard in create_default_object_pair
+08D75E84	g_default_object_pair	ours	read by a model: slot created by create_default_object_pair
+08D75E88	g_singleton_object_is_ready	ours	read by a model: guard in create_object_and_get_singleton
+08D75E90	g_singleton_object	ours	read by a model: returned by create_object_and_get_singleton
+08D75EC8	data_singleton_guard	ours	read by a model: guard passed to singleton_once and static_guard
+08D75ED0	g_condition_handle	ours	read by a model: copied by copy_condition_handle as singleton
+08D75EE8	g_record_is_ready	ours	read by a model: guard in copy_record_into_new_object
+08D75EF0	g_record_object	ours	read by a model: static slot in copy_record_into_new_object
+08D75EF8	g_locked_callback_list_is_ready	ours	read by a model: guard for locked callback list
+08D75F00	g_locked_callback_list	ours	read by a model: singleton in create_locked_list and create_callback_list
+08D75F08	table_held_objects_is_ready	ours	read by a model: guard used when preparing held objects
+08D75F10	g_held_objects	ours	read by a model: static slot for held objects
+08D75F18	table_release_resources_is_ready	ours	read by a model: guard used by release_resources static check
+08D75F20	table_release_resources_object	ours	read by a model: shared object paired in release_resources
+08D75F30	g_car_parameter	ours	read by a model: static object in create_car_parameter
+08D75F38	table_shared_instance_is_ready	ours	read by a model: guard for shared instance creation
+08D75F40	table_shared_instance_object	ours	read by a model: shared instance slot paired with guard
+08D75F48	g_static_objects_low	ours	read by a model: low half updated while initializing static objects
+08D75F4C	g_static_objects_high	ours	read by a model: high half updated while initializing static objects
+08D75F50	g_pool_state_is_ready	ours	read by a model: static guard used by pool and list functions
+08D75F5C	g_pool_state	ours	read by a model: pool and list state in allocator functions
+08D75F68	g_pool_list_sentinel	ours	read by a model: self-linked sentinel used by pool list
+08D75F9C	g_size_class_pools	ours	read by a model: state in get_size_class_pools
+08D75FD8	g_race_parameter_block_is_ready	ours	read by a model: guard in copy_race_parameter_block
+08D75FE0	g_race_parameter_block	ours	read by a model: static owner in copy_race_parameter_block
+08D76010	data_guarded_target_handler	ours	read by a model: assigned to self handler in construct_2512_byte_target
+08D76018	data_guarded_object_guard	ours	read by a model: guard passed to guarded_static_object
+08D76048	g_type_key_is_ready	ours	read by a model: guard used by get_type_key and cast_by_type_key_2
+08D76050	g_type_key_2_is_ready	ours	read by a model: guard used by get_type_key_2 and cast_by_type_key
+08D76074	data_guarded_object_field	ours	read by a model: assigned to self fC in func_088F2AF8
+08D76078	g_type_key	ours	read by a model: returned by get_type_key and passed to cast
+08D76084	g_type_key_2	ours	read by a model: returned by get_type_key_2 and passed to cast
+08D76138	g_owner_record_is_ready	ours	read by a model: guard in construct_owner_record and construct_tag_object
+08D76140	g_value_part_is_ready	ours	read by a model: guard in construct_value_part
+08D76148	g_owner_record	ours	read by a model: static object used by construct_owner_record
+08D7614C	g_value_part	ours	read by a model: static part in construct_with_part and construct_value_part
+08D761B0	g_task_callback_is_ready	ours	read by a model: guard in create_task_and_run_callback
+08D761B8	g_task_record_is_ready	ours	read by a model: guard in try_start_task and swap_record
+08D76368	g_three_words_a_is_ready	ours	read by a model: cxa guard for first static three words
+08D76370	g_three_words_b_is_ready	ours	read by a model: cxa guard for second static three words
+08D76378	g_three_words_c_is_ready	ours	read by a model: cxa guard for third static three words
+08D76380	g_three_words_d_is_ready	ours	read by a model: cxa guard for fourth static three words
+08D76448	g_task_callback_methods	ours	read by a model: set to methods_08CC43A0 in task callback
+08D76498	g_task_start_methods	ours	read by a model: set to methods_08CC51E8 in try_start_task
+08D769E8	data_screen_component_guard_2	ours	read by a model: guard in construct_screen_component
+08D769F0	table_screen_component_methods	ours	read by a model: static table assigned to screen component's table
+08D769F4	table_screen_component_shared_methods	ours	read by a model: shared table assigned to screen component shared_table_1
+08D769F8	table_object_pair_is_ready	ours	read by a model: guard for static object pair in create_object_pair
+08D76A14	g_shared_object_list	ours	read by a model: shared object init head, traversed by name lookup
+08D76A18	g_input_object_is_ready	ours	read by a model: cxa guard for static input object construction
+08D76A20	table_input_object_instance	ours	read by a model: shared object used by input object constructors
+08D76A34	g_mwidget_property_map	ours	read by a model: get_mwidget_property_map returns it; erase uses tree
+08D76A68	g_listed_names_tree	ours	read by a model: get_listed_names_tree returns it
+08D76A80	g_mvectorinterpolator_property_map	ours	read by a model: getter returns it
+08D76AA0	g_empty_container	ours	read by a model: get_empty_container returns it
+08D76AC4	g_empty_tooltip_face_property_map	ours	read by a model: getter returns it
+08D76AEC	g_empty_string_tree_list	ours	read by a model: getter returns it
+08D76B14	g_empty_container_second	ours	read by a model: empty_container call initializes it; erase uses it
+08D76B3C	g_empty_textbox_face_property_map	ours	read by a model: getter returns it
+08D76B64	g_empty_scrollbar_property_map	ours	read by a model: getter returns it
+08D76B8C	g_empty_scroll_range_property_map	ours	read by a model: getter returns it
+08D76BB4	g_empty_scroll_clip_property_map	ours	read by a model: getter returns it
+08D76BDC	g_scroll_box_property_map	ours	read by a model: returned by get_scroll_box_property_map, erased as tree
+08D76BE4	g_scroll_box_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76C04	g_scroll_area_property_map	ours	read by a model: returned by get_scroll_area_property_map
+08D76C0C	g_scroll_area_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76C2C	g_scale_bar_property_map	ours	read by a model: returned by get_scale_bar_property_map
+08D76C34	g_scale_bar_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76C9C	g_root_window_property_map	ours	read by a model: returned by get_root_window_property_map
+08D76CA4	g_root_window_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76CC4	g_project_property_map	ours	read by a model: returned by get_project_property_map
+08D76CCC	g_project_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76CEC	g_option_menu_property_map	ours	read by a model: returned by get_option_menu_property_map
+08D76CF4	g_option_menu_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76D14	g_node_group_property_map	ours	read by a model: returned by get_node_group_property_map
+08D76D1C	g_node_group_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76D3C	g_mnode_property_map	ours	read by a model: returned by get_mnode_property_map
+08D76D44	g_mnode_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76D64	g_movie_face_property_map	ours	read by a model: returned by get_movie_face_property_map
+08D76D6C	g_movie_face_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76D8C	g_move_actor_property_map	ours	read by a model: returned by get_move_actor_property_map
+08D76D94	g_move_actor_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76DA4	table_manager_singleton	ours	read by a model: singleton table passed to manager singleton functions
+08D76DB4	g_mbox_property_map	ours	read by a model: returned by get_mbox_property_map
+08D76DBC	g_mbox_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76DDC	g_listbox_property_map	ours	read by a model: returned by get_listbox_property_map
+08D76DE4	g_listbox_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76E04	g_static_map_property_map	ours	read by a model: returned by get_static_map, erased as property map
+08D76E0C	g_static_map_property_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76E2C	g_minterpolator_property_map	ours	read by a model: returned by get_minterpolator_property_map
+08D76E34	g_minterpolator_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76E54	g_m_property_map	ours	read by a model: returned by get_m, erased as tree
+08D76E5C	g_m_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76EA4	g_m_2_property_map	ours	read by a model: returned by get_m_2, erased as tree
+08D76EAC	g_m_2_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76ECC	g_graph_face_property_map	ours	read by a model: returned by get_graph_face_property_map
+08D76ED4	g_graph_face_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76F1C	g_fade_actor_property_map	ours	read by a model: returned by get_fade_actor_property_map
+08D76F24	g_fade_actor_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76F50	g_static_map_names_tree	ours	read by a model: returned by get_static_map_names_tree, erased as tree
+08D76F58	g_static_names_tree_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76F68	g_face_color_interpolator_map	ours	read by a model: returned by get_face_color_interpolator_property_map
+08D76F70	g_face_color_interpolator_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76F8C	g_external_node_property_map	ours	read by a model: returned by get_external_node_property_map
+08D76F94	g_external_node_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D76FDC	g_composite_actor_property_map	ours	read by a model: returned by get_composite_actor_property_map
+08D76FE4	g_composite_actor_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D77038	g_string_tree_static_map	ours	read by a model: returned by get_string_tree_static_map, erased as tree
+08D77040	g_string_tree_static_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D77050	g_mcolor_interpolator_property_map	ours	read by a model: returned by get_mcolor_interpolator_property_map
+08D77058	g_mcolor_interpolator_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D770C4	g_mactor_property_map	ours	read by a model: returned by get_mactor_property_map
+08D770CC	g_mactor_map_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D770EC	g_static_map_2_map	ours	read by a model: returned by get_static_map_2, erased as property map
+08D770F4	g_static_map_2_root	ours	read by a model: set to zero, passed as erase_subtree argument_value
+08D77108	g_m_voucher_is_ready	ours	read by a model: cxa_guard acquired and released for mVoucher
+08D77110	g_m_voucher_methods	ours	read by a model: assigned methods_08CD0D58 and passed to static_guard
+08D77118	g_usb_psp_is_ready	ours	read by a model: cxa_guard acquired for mUsbPspCommPSP construction
+08D77120	g_usb_psp_comm_instance	ours	read by a model: slot descriptor passed to static_guard for mUsbPspCommPSP
+08D77128	table_save_data_is_ready	ours	read by a model: guard for mSaveDataUtilPSP static initialization
+08D77130	g_save_data_psp_instance	ours	read by a model: descriptor passed to static_guard for mSaveDataUtilPSP
+08D77138	table_engine_sound_is_ready	ours	read by a model: guard for mEngineSound singleton initialization
+08D77140	table_engine_sound_object	ours	read by a model: object slot for mEngineSound singleton
+08D77148	g_pdi_user_is_ready	ours	read by a model: guard passed to guarded_init for mPDINetworkUserId
+08D77150	table_pdi_network_user_id	ours	read by a model: static object for mPDINetworkUserId constructors
+08D77154	g_pdi_network_instance	ours	read by a model: created by get_pdi_network_instance, cleared by destroy
+08D77158	g_network_platform_instance	ours	read by a model: created by get_network_platform_instance and get_network_platform_holder
+08D7715C	table_shared_instance_singleton	ours	read by a model: singleton descriptor for get_shared_instance
+08D77160	g_m_recorder_is_ready	ours	read by a model: cxa_guard acquired for mRecorder construction
+08D77168	g_m_recorder_instance	ours	read by a model: slot descriptor passed to static_guard for mRecorder
+08D77170	g_m_gpb_is_ready	ours	read by a model: cxa_guard acquired for mGpb construction
+08D77178	g_m_gpb_methods	ours	read by a model: assigned methods_08CD1E80 and passed to guarded_init
+08D7717C	g_listeners_list_head	ours	read by a model: iterated as listener node head in notify functions
+08D77180	g_pending_items_list_head	ours	read by a model: list head iterated in register_pending_items
+08D77184	g_nodes_list_head	ours	read by a model: node list head iterated by notify and call_hooks functions
+08D77188	g_listeners_list_head_2	ours	read by a model: second listener list iterated by listener broadcast functions
+08D7718C	g_handlers_list_head	ours	read by a model: iterated as handler node head in handler queries
+08D77190	g_objects_list_head	ours	read by a model: object list head iterated by call_all_listed_objects
+08D77194	g_registered_objects_list_head	ours	read by a model: list head iterated by call_all_registered_objects
+08D77198	g_static_instance_is_ready	ours	read by a model: cxa_guard acquired in create_static_instance
+08D771A8	g_object_static_pair_is_ready	ours	read by a model: cxa guard in make_object_static_pair
+08D771B0	g_object_static_pair_object	ours	read by a model: static slot passed to guarded_static_object and out->f4
+08D771C8	table_static_object_is_ready	ours	read by a model: guard for create_object_with_static_2 object
+08D771D0	g_screen_frame_entries	ours	read by a model: iterated by render_screen_frame and release_inactive_queue
+08D77204	table_screen_frame_callbacks	ours	read by a model: callbacks run during render_screen_frame
+08D77238	table_object_with_static_instance	ours	read by a model: object slot in create_object_with_static_2
+08D77240	data_static_pair_storage	ours	read by a model: static storage passed to singleton pair
+08D77250	data_dialog_state_storage	ours	read by a model: static storage in create_dialog_state
+08D77258	data_dialog_state_guard	ours	read by a model: passed with storage to singleton and static_guard
+08D77260	g_voice_pool_object_is_ready	ours	read by a model: cxa guard in initialize_voice_pool_object
+08D77268	g_voice_pool_object	ours	read by a model: static object guarded in initialize_voice_pool_object
+08D77270	g_list_state_holder_is_ready	ours	read by a model: guard in construct_list_state_holder and func_08AF1E98
+08D77278	g_list_state_holder	ours	read by a model: static object assigned methods and owner in construct_list_state_holder
+08D7728C	g_shared_result_object	ours	read by a model: zeroed object referenced by result pointers
+08D7729C	g_linked_type_info_leaf	ours	read by a model: zeroed leaf referenced by type-info chain nodes
+08D772B0	g_linked_type_info_head	ours	read by a model: points to node g_08D772B8
+08D772B8	g_linked_type_info_node	ours	read by a model: links to leaf; referenced by g_08D772B0
+08D772CC	g_linked_type_info_node_2	ours	read by a model: points to leaf and referenced by g_08D772C4
+08D772D0	g_result_object_ref	ours	read by a model: pointer to shared result object g_08D7728C
+08D772D8	g_linked_type_info_leaf_3	ours	read by a model: zeroed node referenced by three chain nodes
+08D772E4	g_linked_type_info_node_3	ours	read by a model: points to leaf and referenced by g_08D772DC
+08D772F0	g_linked_type_info_head_4	ours	read by a model: points to chain node g_08D772F8
+08D772F8	g_linked_type_info_node_4	ours	read by a model: points to leaf and referenced by g_08D772F0
+08D77304	g_linked_type_info_head_5	ours	read by a model: points to chain node g_08D7730C
+08D7730C	g_linked_type_info_node_5	ours	read by a model: points to leaf and referenced by g_08D77304
+08D77318	g_linked_type_info_head_6	ours	read by a model: points to chain node g_08D77320
+08D77320	g_linked_type_info_node_6	ours	read by a model: points to leaf and referenced by g_08D77318
+08D77324	g_result_object_ref_2	ours	read by a model: second pointer to shared result object g_08D7728C
+08D77340	table_manager_registration_is_ready	ours	read by a model: guard in create_and_register_manager
+08D77348	table_manager_registration_instance	ours	read by a model: instance slot in create_manager_and_get_registered
+08D7734C	g_item_list_head	ours	read by a model: list traversed by check_all_list_items and clear_all_items
+08D77350	g_global_list_head	ours	read by a model: head of global lists in shutdown and thread init
+08D773D8	g_passing_objects_list	ours	read by a model: iterated by are_all_objects_passing
+08D773DC	g_shutdown_callbacks	ours	read by a model: list head in register_shutdown_callback and run_shutdown_callbacks
+08D773E0	g_registered_callbacks	ours	read by a model: list head iterated by run_registered_callbacks
+08D773E4	g_named_objects_list	ours	read by a model: list searched by find_object_by_name
+08D773E8	g_kind_items_list	ours	read by a model: list traversed by apply_items_of_kind
+08D773EC	g_listed_objects	ours	read by a model: list traversed by call_listed_objects functions
+08D773F0	g_value_chain_head	ours	read by a model: chain searched by find_value_in_chain
+08D773F4	g_hook_list_head	ours	read by a model: list traversed by call_listed_first_hook and second_hook
+08D773F8	g_power_listeners	ours	read by a model: list iterated by handle_power_event and register_power_listener
+08D773FC	g_thread_record_counter	ours	read by a model: incremented in create_thread_record
+08D77400	g_umd_listeners	ours	read by a model: list used by add_umd_listener and notify_umd_listeners
+08D77404	g_mode_handlers	ours	read by a model: listener list notified by notify_mode_handlers
+08D77468	g_locale_facet_entry_c	ours	read by a model: installed facet from entry_c, indexed by LocaleId
+08D7746C	g_locale_facet_last_object	ours	read by a model: installed facet from last_object, indexed by LocaleId
+08D77470	g_locale_facet_plain_e	ours	read by a model: installed facet from plain_e, indexed by LocaleId
+08D77474	g_locale_facet_plain_f	ours	read by a model: installed facet from plain_f, indexed by LocaleId
+08D77478	g_time_format_facet	ours	read by a model: used by TimeGet, TimePut, parse_time_by_format
+08D7747C	g_locale_facet_plain_b	ours	read by a model: installed facet from plain_b, indexed by LocaleId
+08D77480	g_locale_facet_plain_a	ours	read by a model: installed facet from plain_a, indexed by LocaleId
+08D77484	g_number_format_facet	ours	read by a model: used by integer formatting, bool put, extract_float
+08D77488	g_locale_facet_plain_d	ours	read by a model: installed facet from plain_d, indexed by LocaleId
+08D7748C	g_locale_facet_plain_c	ours	read by a model: installed facet from plain_c, indexed by LocaleId
+08D77490	g_money_format_facet	ours	read by a model: used by put_money_digits and extract_money_amount_2
+08D77494	g_money_parse_facet	ours	read by a model: used by fill_from_locale and extract_money_amount
+08D77498	g_empty_string_rep	ours	read by a model: empty wide representation and header compared in text functions
+08D774A4	table_shared_empty_string	ours	read by a model: comment calls it shared empty string data
+08D774A8	g_stored_errno	ours	read by a model: cleared and read by file functions storing errno

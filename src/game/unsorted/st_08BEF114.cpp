@@ -28,7 +28,7 @@ namespace {
 // reference is left. The shared empty string at 0x08D74FD0 is not counted.
 static void release_string_886(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     const s32 remaining = signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
     if (remaining <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }

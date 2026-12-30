@@ -97,7 +97,7 @@ u64 put_number(Game &game, u32 self, u32 iterator, u32 ios, u32 fill_byte, u32 l
     put(game, locals + 0x1Cu, fill);
     put(game, locals + 0x14u, stream);
     put(game, locals + 0x10u, stream_failed);
-    const u32 index = LocaleId_index_of(game, &g_08D77484);
+    const u32 index = LocaleId_index_of(game, &g_number_format_facet);
     const u32 facets = word(game, word(game, ios + 0x6Cu) + 0xCu);
     put(game, locals + 0x20u, 0u);
     put(game, locals + 0x24u, 0u);

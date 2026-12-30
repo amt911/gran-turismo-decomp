@@ -59,7 +59,7 @@ GT_FUNCTION(0x089E4B7Cu, Class_08CCF8B0_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x089E4BB8u, func_089E4BB8, Void, (Game &game, Ptr<u32> target)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8; func_089FE2D8(game, target, kLookupTable); }
+    constexpr u32 kLookupTable = &g_empty_holder; func_089FE2D8(game, target, kLookupTable); }
 
 // func_089E4BC4(this, out, flag): out = {0, 0, x, 0, ...} with x = this->+0x18 and y = this->+0x1C laid out in one of two
 // orders: flag set -> +0x10 x, +0x14 y, +0x18 0, +0x1C y; clear -> +0x10 0, +0x14 y, +0x18 x, +0x1C y.
@@ -110,7 +110,7 @@ GT_FUNCTION(0x089E4C2Cu, Class_08CD03E0_new_object_for, Void, (Game &game, u32 s
 }
 
 GT_FUNCTION(0x089E4C8Cu, func_089E4C8C, Word, (Game &game, u32 target)) {
-    return func_089FE2D8(game, target, &g_08CF6ED8);
+    return func_089FE2D8(game, target, &g_empty_holder);
 }
 
 GT_FUNCTION(0x089E4C98u, func_089E4C98, Word, (Game &game, Ptr<Object_089E4AEC> self)) {
@@ -124,18 +124,18 @@ GT_FUNCTION(0x089E4CA8u, Class_08CCF8B0_destroy, Word, (Game &game, Ptr<Object_0
 }
 
 GT_FUNCTION(0x089E4D18u, mIconBox_the_class, Word, (Game &game)) {
-    return g_08CF564C;
+    return g_m_icon_box_class;
 }
 
 GT_FUNCTION(0x089E4D24u, mIconBox_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF564C = result;
+    g_m_icon_box_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089E4D48u, mIconBox_forget_class, Word, (Game &game)) {
-    g_08CF564C = 0u;
+    g_m_icon_box_class = 0u;
     return ((data_08CFD64C) & 0xFFFF0000u);
 }
 
@@ -321,9 +321,9 @@ GT_FUNCTION(0x089E5AB0u, mIconBox_take_or_empty, Void, (Game &game, u32 out, Ptr
 
 GT_FUNCTION(0x089E5D98u, copy_member_under_lock_3, Void, (Game &game, u32 self, Ptr<Object_089E5D98_1> object)) {
     GT_FRAME(0x10u);
-    gt_libc_page_heap_heap_lock(game, &g_08CF575C);
+    gt_libc_page_heap_heap_lock(game, &g_m_icon_box_items_mutex);
     func_08969178(game, self, address_of(object->f15C));
-    gt_libc_page_heap_heap_unlock(game, &g_08CF575C);
+    gt_libc_page_heap_heap_unlock(game, &g_m_icon_box_items_mutex);
 }
 
 GT_FUNCTION(0x089E5DF0u, func_089E5DF0, Word, (Game &game, u32 target, u32 source)) {
@@ -343,12 +343,12 @@ GT_FUNCTION(0x089E5E08u, func_089E5E08, Word, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x089E5E10u, mIconBox_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    func_0899AE08(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_0899AE08(game, out, &g_empty_holder);  // a holder that holds nothing
     mIconBox_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x089E5E50u, mIconBox_holder_from_2, Void, (Game &game, u32 out, u32 source)) {
-    func_0899AE08(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_0899AE08(game, out, &g_empty_holder);  // a holder that holds nothing
     mIconBox_take_or_empty(game, out, source);
 }
 
@@ -366,8 +366,8 @@ GT_FUNCTION(0x089E63F0u, enter_drag_mode, Void, (Game &game, Ptr<mIconBox> self,
 }
 
 GT_FUNCTION(0x089E6748u, func_089E6748, Void, (Game &game)) {
-    const Ptr<Object_08B5F174> argument_value = g_08D76EAC;
-    StringTree_erase_subtree(game, &g_08D76EA4, argument_value);
+    const Ptr<Object_08B5F174> argument_value = g_m_2_map_root;
+    StringTree_erase_subtree(game, &g_m_2_property_map, argument_value);
 }
 
 GT_FUNCTION(0x089E6798u, func_089E6798, Word, (Game &game)) {
@@ -393,7 +393,7 @@ GT_FUNCTION(0x089E67DCu, func_089E67DC, Void, (Game &game)) {
 GT_FUNCTION(0x089E6EECu, leave_drag_mode, Void, (Game &game, Ptr<mIconBox> self, Ptr<Object_08809BB0_1> argument_value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, ref, 0u);
-    func_08969188(game, &ref, &g_08CF6ED8);
+    func_08969188(game, &ref, &g_empty_holder);
     replace_selection_object(game, self, argument_value, &ref);
     gt_core_holder_destroy(game, &ref);
     const s32 pending = static_cast<s32>(word(game, self + 0x1A4u));
@@ -419,7 +419,7 @@ GT_FUNCTION(0x089E778Cu, set_item_widget, Void, (Game &game, Ptr<Object_089699D8
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A5BAD8, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 lock = &g_08CF575C;
+    const u32 lock = &g_m_icon_box_items_mutex;
     gt_libc_page_heap_heap_lock(game, lock);
     if (signed_of(index) < 0) {
         gt_libc_page_heap_heap_unlock(game, lock);
@@ -458,7 +458,7 @@ GT_FUNCTION(0x089E778Cu, set_item_widget, Void, (Game &game, Ptr<Object_089699D8
         }
         gt_core_holder_destroy(game, &local_4);
     }
-    func_08969188(game, &local_0.core, &g_08CF6ED8);
+    func_08969188(game, &local_0.core, &g_empty_holder);
     gt_libc_page_heap_heap_lock(game, lock);
     u32 current = get_current_array_element(game, self, index);
     if (address_of(local_0) != current + 0xCu) gt_core_holder_reset(game, &local_0, Ptr<Object_089E778C_current>(current)->fC);
@@ -482,7 +482,7 @@ GT_FUNCTION(0x089E778Cu, set_item_widget, Void, (Game &game, Ptr<Object_089699D8
 // mIconBox_set_focus_index(this, i): under the lock 0x08CF575C: the selection +0x19C takes i (clamped to the count get_item_count(this): negative -> 0 when the count
 // is positive, i >= count -> count - 1), +0x1D8 = 1, and set_item_flag_bit19(this, selection, flag +0x150 & 1) runs when the selection is valid and +0x1A4 isn't.
 GT_FUNCTION(0x089E7C4Cu, mIconBox_set_focus_index, Void, (Game &game, Ptr<Object_089699D8> self, u32 index)) {
-    constexpr u32 kLock = &g_08CF575C;
+    constexpr u32 kLock = &g_m_icon_box_items_mutex;
     {
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, kLock);

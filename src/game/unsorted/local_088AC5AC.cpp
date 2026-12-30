@@ -115,7 +115,7 @@ GT_FUNCTION(0x08AE1554u, set_matching_levels, Void, (Game &game, u32 object, u32
     const SavedFloats caller_float(game, frame, 0x30u, 1u);
     call_enter_hook(game);
     VariableFrame alloca_frame(game, 0u);
-    const Ptr<u32> entries = alloca_frame.alloca_bytes(g_08D4069C * 4u, 0xFu, 4u);
+    const Ptr<u32> entries = alloca_frame.alloca_bytes(g_entry_capacity * 4u, 0xFu, 4u);
     const u32 count = collect_matching_nodes_2(game, entries, object, 0u);
     call_leave_hook(game);
     const s32 clamped = amount < -0x80 ? -0x80 : (amount < 0x80 ? amount : 0x80);

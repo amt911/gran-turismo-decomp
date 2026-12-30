@@ -22,7 +22,7 @@ namespace {
 // Calls `first` with the object and the constant at 0x08CF6ED8, then hands object and source over to `tail`.
 static u32 check_then_tail(Game &game, u32 object, u32 source, u32 (*first)(Game &, u32, u32), u32 (*tail)(Game &, u32, u32)) {
     GT_FRAME(0x10u);
-    first(game, object, &g_08CF6ED8);
+    first(game, object, &g_empty_holder);
     frame.close();
     return tail(game, object, source);
 }

@@ -36,6 +36,7 @@ FLAGS = ["-std=c++20", "-O2", "-fwrapv", "-w", "-S", "-g0", "-fdirect-access-ext
 JOBS = 4
 
 _REGISTERED = re.compile(r"^GT_FUNCTION\(0x([0-9A-F]{8})u,\s*(\w+)", re.MULTILINE)
+_VARIABLE = re.compile(r"^GT_[A-Z]+\(.*, (\w+), 0x([0-9A-F]{8})u\);", re.MULTILINE)  # include/gt/globals
 _DEFINITION = re.compile(r"^#define GT_FUNCTION\((?:.*\\\n)*.*\n", re.MULTILINE)
 _ACCESSOR = re.compile(r"(\bmemory\(\) (?:const )?noexcept \{ return )memory_;")
 _LABEL = re.compile(r"^([\w.$]+):")
@@ -375,7 +376,9 @@ def _sources(tree: Path) -> dict[str, dict[str, int]]:
 
 @functools.cache
 def _addresses(tree: Path) -> dict[str, int]:
-    return {name: address for names in _sources(tree).values() for name, address in names.items() if name != _numbered(address)}
+    """Of the functions with a name and of all the variables of the game: neither name is part of the code."""
+    variables = {name: int(address, 16) for page in (tree / "include/gt/globals").glob("*.hpp") for name, address in _VARIABLE.findall(page.read_text())}
+    return variables | {name: address for names in _sources(tree).values() for name, address in names.items() if name != _numbered(address)}
 
 
 @functools.cache

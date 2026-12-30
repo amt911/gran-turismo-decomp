@@ -50,7 +50,7 @@ static void apply_scaled_value_585(Game &game, u32 name, s32 count, u32 objects,
     // Drop the temporary: a counted block whose header starts 0xC bytes before its data; the shared empty one is kept.
     const u32 data = word(game, frame.at(0x8u));
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, header);
 }
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08A3D720u, load_blob_by_key, Void, (Game &game, u32 object, u32 co
     if (found != 0u) {
         create_blob_holder_2(game, object, found, local_4.f0, local_0);
     } else {
-        func_08A44960(game, object, &g_08CF6ED8);
+        func_08A44960(game, object, &g_empty_holder);
     }
 }
 
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A3D720u, load_blob_by_key, Void, (Game &game, u32 object, u32 co
 GT_FUNCTION(0x08A3D8B0u, mGpb_holder_from, Void, (Game &game, Ptr<u32> object, u32 source)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, object, &g_08CF6ED8);
+        Holder_copy(game, object, &g_empty_holder);
     }
     mGpb_take_or_empty(game, object, source);
 }
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A3DB74u, mGpb_destroy, Word, (Game &game, Ptr<mGpb> self)) {
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A3D710> member = self->inner.f0;
-        self->method_table = methods_08CD13B0;
+        self->method_table = methods_of_mGpb;
         func_08A3D718(game, member);
         const u32 helper = self->inner.f4;
         if (helper != 0u) {
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08A3DBDCu, mGpb_destroy_and_free, Void, (Game &game, Ptr<mGpb> sel
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A3D710> member = self->inner.f0;
-        self->method_table = methods_08CD13B0;
+        self->method_table = methods_of_mGpb;
         func_08A3D718(game, member);
         const u32 helper = self->inner.f4;
         if (helper != 0u) {
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08A3EB50u, mGameInputData_construct_2, Word, (Game &game, Ptr<mGam
     {
         GT_FRAME(0x10u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->method_table = methods_08CD1190;
+        self->method_table = methods_of_mGameInputData;
     }
     return build_packet(game, self + 0x18u, 0u, 0u, 0u, 0u);
 }
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08A3EB94u, mGameInputData_construct, Word, (Game &game, Ptr<mGameI
     {
         GT_FRAME(0x10u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->method_table = methods_08CD1190;
+        self->method_table = methods_of_mGameInputData;
     }
     return build_packet(game, self + 0x18u, 0u, 0u, 0u, 0u);
 }

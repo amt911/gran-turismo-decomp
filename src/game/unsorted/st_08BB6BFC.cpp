@@ -17,9 +17,9 @@ using namespace structured;
 // neighbours; the allocator state at 0x08D75F5C is set up on first use.
 GT_FUNCTION(0x08BB6BFCu, free_heap_block_2, Void, (Game &game, u32 pointer)) {
     GT_FRAME(0x10u);
-    constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D75F50);
-    constexpr Ptr<Object_08BB6BFC_state> state = pointer_cast<Object_08BB6BFC_state>(&g_08D75F5C);
-    constexpr Ptr<Object_08BB6BFC_block> sentinel = pointer_cast<Object_08BB6BFC_block>(&g_08D75F68);
+    constexpr Ptr<s8> guard = pointer_cast<s8>(&g_pool_state_is_ready);
+    constexpr Ptr<Object_08BB6BFC_state> state = pointer_cast<Object_08BB6BFC_state>(&g_pool_state);
+    constexpr Ptr<Object_08BB6BFC_block> sentinel = pointer_cast<Object_08BB6BFC_block>(&g_pool_list_sentinel);
       // the `lui` of the guard's address
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         state->f18 = 0x1001u;

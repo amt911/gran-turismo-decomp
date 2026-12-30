@@ -94,8 +94,8 @@ GT_FUNCTION(0x0886B1CCu, handle_tagged_message, Word, (Game &game, Ptr<Object_08
 // Under the lock, advances the ring of four 12-byte queues at 0x08CE2E58 (index at +0x30): empties the next queue, calling
 // slot 4 of each node's object, then stores the new index and unlocks.
 GT_FUNCTION(0x0886B600u, flush_next_deferred_queue, Void, (Game &game)) {
-    const u32 lock = &g_08CE2E30;
-    const Ptr<Object_0886B600_queues> queues = pointer_cast<Object_0886B600_queues>(&g_08CE2E58);
+    const u32 lock = &g_deferred_release_mutex;
+    const Ptr<Object_0886B600_queues> queues = pointer_cast<Object_0886B600_queues>(&g_deferred_release_queues);
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, lock);

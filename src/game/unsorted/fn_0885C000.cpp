@@ -590,7 +590,7 @@ GT_FUNCTION(0x0885E2F0u, func_0885E2F0, Word, (Game &game, Ptr<Object_0885E2F0> 
 
 // Templates of their families (pending members; the other members are the batch 165 rows below).
 GT_FUNCTION(0x0885E2F8u, func_0885E2F8, Word, (Game &)) {
-    return &g_08CE2D90;
+    return &g_script_binding_record;
 }
 
 GT_FUNCTION(0x0885E304u, func_0885E304, Void, (Game &)) {

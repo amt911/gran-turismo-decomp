@@ -45,7 +45,7 @@ using namespace structured;
 GT_FUNCTION(0x089E008Cu, mImageFace_set_tex_func_name, Void, (Game &game, Ptr<mImageFace> self, Ptr<Object_089E008C_1> p)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
-    (void)set_entries_and_count_2(game, &local_0, data_08C8D41C);
+    (void)set_entries_and_count_2(game, &local_0, data_tex_func_names);
     const u32 found = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_0), p->f0, 0u);
     const u32 value = (self->flags & ~0x200u) | ((found & 1u) << 9);
     self->flags = value;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x089E0550u, set_corner_coords, Void, (Game &game, Ptr<mImageFace> s
 
 // copy_member_under_lock_2(out, source) -> out, after func_089E4C24(out, &source->member20C) under a lock.
 GT_FUNCTION(0x089E0570u, copy_member_under_lock_2, Void, (Game &game, u32 out, Ptr<Object_089E0570_1> source)) {
-    constexpr u32 kCopyLock = &g_08CF55FC;
+    constexpr u32 kCopyLock = &g_m_image_face_texture_mutex;
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kCopyLock);
     (void)func_089E4C24(game, out, source + 0x20Cu);
@@ -252,14 +252,14 @@ GT_FUNCTION(0x089E1058u, mImageFace_take_or_empty, Word, (Game &game, u32 out, P
 }
 
 GT_FUNCTION(0x089E1104u, mImageFace_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    func_08A0815C(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_08A0815C(game, out, &g_empty_holder);  // a holder that holds nothing
     mImageFace_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x089E1144u, mImageFace_holder_from_2, Word, (Game &game, u32 self, u32 name)) {
     {
         GT_FRAME(0x10u);
-        func_08A0815C(game, self, &g_08CF6ED8);
+        func_08A0815C(game, self, &g_empty_holder);
     }
     return mImageFace_take_or_empty(game, self, name);
 }
@@ -335,7 +335,7 @@ GT_FUNCTION(0x089E17B8u, mImageFace_cache, Void, (Game &game, u32 out, u32 a1, u
 // mImageFace_reset_value_and_destroy_tree(this): after mWidget_reset_value_and_destroy_tree, clears +0x224 / +0x228 and resets the six textures
 // +0x20C..+0x220 to null values (func_089E4C14).
 GT_FUNCTION(0x089E1ABCu, mImageFace_reset_value_and_destroy_tree, Void, (Game &game, Ptr<mImageFace> self, u32 a1)) {
-    constexpr u32 kNullValue = &g_08CF6ED8;
+    constexpr u32 kNullValue = &g_empty_holder;
     GT_FRAME(0x40u);
     (void)mWidget_reset_value_and_destroy_tree(game, pointer_cast<Object_08969B48>(self), a1);
     self->f224 = 0u;
@@ -366,14 +366,14 @@ GT_FUNCTION(0x089E1C90u, mImageFace_reload_images, Word, (Game &game, Ptr<Object
     GT_LOCAL(u32, first, 0x18u);
     GT_LOCAL(u32, second, 0x1Cu);
     GT_LOCAL(u32, third, 0x20u);
-    const u32 lock = &g_08CF55FC;
+    const u32 lock = &g_m_image_face_texture_mutex;
     func_089E4C24(game, address_of(first), self + 0x20Cu);
     func_089E4C24(game, address_of(second), self + 0x214u);
     func_089E4C24(game, address_of(third), self + 0x21Cu);
     const auto rebuild = [&](Ptr<u32> copy, Ptr<u32> string_slot, Ptr<u32> full_temporary, Ptr<u32> empty_temporary) {
         if (flag == 0u && *copy != 0u) return;
         if (word(game, *string_slot - 0xCu) == 0u) {
-            func_089E4C14(game, empty_temporary, &g_08CF6ED8);
+            func_089E4C14(game, empty_temporary, &g_empty_holder);
             gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(copy), *empty_temporary);
             gt_core_holder_destroy(game, empty_temporary);
             return;
@@ -423,12 +423,12 @@ GT_FUNCTION(0x089E1F4Cu, mImageFace_copy_from, Void, (Game &game, Ptr<Object_089
 // (bits 3-5 and 7-9 cleared, 0x46 set), three empty strings, the null values +0x20C..+0x220 (func_089E4C14),
 // scales 1 and the rest cleared.
 GT_FUNCTION(0x089E20D0u, mImageFace_construct_2, Void, (Game &game, Ptr<mImageFace> self)) {
-    constexpr u32 kEmptyString = &g_08D74FDC;
-    constexpr u32 kNullValue = &g_08CF6ED8;
+    constexpr u32 kEmptyString = &g_empty_string_table;
+    constexpr u32 kNullValue = &g_empty_holder;
     GT_FRAME(0x10u);
     (void)mColorFace_construct_2(game, pointer_cast<Object_089E1F4C>(self));
     const u32 flags = self->flags;
-    self->method_table = pointer_cast<Object_08966878_0>(methods_08CBC4E0);
+    self->method_table = pointer_cast<Object_08966878_0>(methods_of_mImageFace);
     self->secondary_method_table = methods_08CBC71C;
     self->shadow_path = kEmptyString;
     self->flags = ((flags & ~0x38u) | 70u) & ~0x380u;
@@ -491,7 +491,7 @@ GT_FUNCTION(0x089E2860u, mImageFace_register_members, Word, (Game &game, Ptr<Obj
 
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
+    if (header != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 
     const Ptr<Object_08808D54> shared = mColorFace_the_class(game);
     if (shared != 0u) gt_core_object_retain_weak(game, shared);
@@ -514,7 +514,7 @@ GT_FUNCTION(0x089E2860u, mImageFace_register_members, Word, (Game &game, Ptr<Obj
         put(game, frame.at(slot_b + 4u), high_b);
     };
 
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x089E23A0u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x089E23A0u);
     bind_function(text_08CA7838, 0x089E3334u);
     bind_function(text_08CA7848, 0x089E3334u);
     const u32 high = g_08C8D604;

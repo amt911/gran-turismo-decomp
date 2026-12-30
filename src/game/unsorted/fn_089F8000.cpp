@@ -37,7 +37,7 @@ using namespace structured;
 
 GT_FUNCTION(0x089F8674u, mFaceColorInterpolator_destroy, Word, (Game &game, Ptr<mFaceColorInterpolator> self)) {
     GT_FRAME(0x20u);
-    self->method_table = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
+    self->method_table = pointer_cast<Object_089F78A4_0>(methods_of_mFaceColorInterpolator);
     self->f38 = methods_08CC7E24;
     destroy_face_color_interpolator_elements(game, pointer_cast<Object_08BE5B74>(self->records.begin), self->records.end, frame.at(0));
     const Ptr<Object_08BE834C> begin = pointer_cast<Object_08BE834C>(self->records.begin);
@@ -46,13 +46,13 @@ GT_FUNCTION(0x089F8674u, mFaceColorInterpolator_destroy, Word, (Game &game, Ptr<
 }
 
 GT_FUNCTION(0x089F89C4u, func_089F89C4, Void, (Game &game)) {
-    const Ptr<Object_08B5F174> argument_value = g_08D76F58;
-    StringTree_erase_subtree(game, &g_08D76F50, argument_value);
+    const Ptr<Object_08B5F174> argument_value = g_static_names_tree_root;
+    StringTree_erase_subtree(game, &g_static_map_names_tree, argument_value);
 }
 
 GT_FUNCTION(0x089F89D4u, func_089F89D4, Void, (Game &game)) {
-    const Ptr<Object_08B5F174> argument_value = g_08D76F70;
-    StringTree_erase_subtree(game, &g_08D76F68, argument_value);
+    const Ptr<Object_08B5F174> argument_value = g_face_color_interpolator_root;
+    StringTree_erase_subtree(game, &g_face_color_interpolator_map, argument_value);
 }
 
 GT_FUNCTION(0x089F8A24u, func_089F8A24, Word, (Game &game)) {
@@ -113,7 +113,7 @@ GT_FUNCTION(0x089F9308u, set_start_values_from_object, Void, (Game &game, Ptr<Ob
     construct_with_default_record_2(game, pointer_cast<Object_089F9B34>(&temporary));
     // The vtable is read before the record is written, its slot after.
     const Ptr<Object_089F9308_vtable> vtable = source->f0;
-    put(game, frame.at(0x18u), &g_08D74FDC);
+    put(game, frame.at(0x18u), &g_empty_string_table);
     put(game, frame.at(0x1Cu), 0xFFFFFFFFu);
     put(game, record, methods_08CCFCB0);
     put(game, frame.at(0x20u), address_of(temporary));
@@ -121,7 +121,7 @@ GT_FUNCTION(0x089F9308u, set_start_values_from_object, Void, (Game &game, Ptr<Ob
     const u32 header = word(game, frame.at(0x18u));
     put(game, record, methods_08CCD990);
     const u32 head = header - 0xCu;
-    if (head != &g_08D74FD0) {
+    if (head != &g_empty_string_sentinel) {
         const u32 remaining = exchange_and_add(game, header - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(remaining) <= 0) String_free_block(game, head);
     }
@@ -145,7 +145,7 @@ GT_FUNCTION(0x089F9578u, mFaceColorInterpolator_construct_2, Word, (Game &game, 
     const u32 second = frame.at(0x24u);
     const u32 third = frame.at(0x34u);
     mInterpolator_construct_2(game, pointer_cast<mInterpolator>(self));
-    self->method_table = pointer_cast<Object_089F78A4_0>(methods_08CC7C38);
+    self->method_table = pointer_cast<Object_089F78A4_0>(methods_of_mFaceColorInterpolator);
     self->f38 = methods_08CC7E24;
     self->records.begin = 0u;
     self->records.end = 0u;
@@ -294,7 +294,7 @@ GT_FUNCTION(0x089F9CE0u, count_table_entries, Word, (Game &game)) {
 // 0x08A5BC54(table, word(+8) - table words, 4) when it is not empty.
 GT_FUNCTION(0x089F9D1Cu, destroy_static_table, Void, (Game &game)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_089F9D1C_table> table = pointer_cast<Object_089F9D1C_table>(&g_08CF5B20);
+    const Ptr<Object_089F9D1C_table> table = pointer_cast<Object_089F9D1C_table>(&g_static_three_words_table);
     destroy_replaced_12_byte_elements(game, table->f0, table->f4);
     const Ptr<Object_08C0DC90> begin = table->f0;
     if (begin != 0u) free_memory(game, begin);
@@ -302,7 +302,7 @@ GT_FUNCTION(0x089F9D1Cu, destroy_static_table, Void, (Game &game)) {
 
 GT_FUNCTION(0x089F9E44u, func_089F9E44, Void, (Game &game)) {
     const u32 argument_value = g_08CF5B34;
-    erase_string_key(game, &g_08CF5B2C, argument_value);
+    erase_string_key(game, &g_static_string_tree, argument_value);
 }
 
 // get_keyed_tree_node_word(key): the node find_by_key_2(get_static_tree(), key) is looked up; when it is not the end (get_static_tree() + 4) v0 = node[5], otherwise 0.
@@ -531,7 +531,7 @@ GT_FUNCTION(0x089FB570u, assign_element_vector_and_word, Word, (Game &game, Ptr<
 }
 
 GT_FUNCTION(0x089FB8D4u, mFBox_the_class, Word, (Game &game)) {
-    return g_08CF5B5C;
+    return g_m_f_box_class;
 }
 
 GT_FUNCTION(0x089FB8E0u, mFBox_holder_class, Word, (Game &game)) {
@@ -541,18 +541,18 @@ GT_FUNCTION(0x089FB8E0u, mFBox_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x089FB8E8u, mFBox_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF5B5C = result;
+    g_m_f_box_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089FB90Cu, mFBox_forget_class, Word, (Game &game)) {
-    g_08CF5B5C = 0u;
+    g_m_f_box_class = 0u;
     return ((data_08CFDB5C) & 0xFFFF0000u);
 }
 
 GT_FUNCTION(0x089FB918u, construct_scroll_box_base, Void, (Game &game, Ptr<mScrollBox> self)) {
     constexpr u32 kVtable7C18 = methods_08CC7C18;
-    constexpr u32 kVtable79C0 = methods_08CC79C0;
+    constexpr u32 kVtable79C0 = methods_of_mFBox;
     {
         GT_FRAME(0x10u);
         (void)mBox_construct_2(game, pointer_cast<mBox>(self));
@@ -564,7 +564,7 @@ GT_FUNCTION(0x089FB918u, construct_scroll_box_base, Void, (Game &game, Ptr<mScro
 // mFBox_construct: as construct_scroll_box_base (base constructor mBox_construct_2, then the vtables at +0x38 and +0x0).
 GT_FUNCTION(0x089FB954u, mFBox_construct, Void, (Game &game, Ptr<mBox> self)) {
     constexpr u32 kVtable7C18 = methods_08CC7C18;
-    constexpr u32 kVtable79C0 = methods_08CC79C0;
+    constexpr u32 kVtable79C0 = methods_of_mFBox;
     {
         GT_FRAME(0x10u);
         (void)mBox_construct_2(game, self);

@@ -805,28 +805,28 @@ GT_FUNCTION(0x08BB9488u, Class_08CC3D58_copy_four_words, Word, (Game &game, u32,
 
 GT_FUNCTION(0x08BB94ACu, get_type_key, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D76048 == 0) {
-        if (static_cast<u32>(cxa_guard_acquire(game, &g_08D76048)) != 0u) {
+    if (g_type_key_is_ready == 0) {
+        if (static_cast<u32>(cxa_guard_acquire(game, &g_type_key_is_ready)) != 0u) {
             g_08D76080 = 0u;
             g_08D7607C = 0u;
-            g_08D76078 = 0u;
-            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76048));
+            g_type_key = 0u;
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_type_key_is_ready));
         }
     }
-    return &g_08D76078;
+    return &g_type_key;
 }
 
 GT_FUNCTION(0x08BB9510u, get_type_key_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D76050 == 0) {
-        if (static_cast<u32>(cxa_guard_acquire(game, &g_08D76050)) != 0u) {
+    if (g_type_key_2_is_ready == 0) {
+        if (static_cast<u32>(cxa_guard_acquire(game, &g_type_key_2_is_ready)) != 0u) {
             g_08D7608C = 0u;
             g_08D76088 = 0u;
-            g_08D76084 = 0u;
-            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76050));
+            g_type_key_2 = 0u;
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_type_key_2_is_ready));
         }
     }
-    return &g_08D76084;
+    return &g_type_key_2;
 }
 
 GT_FUNCTION(0x08BB9574u, func_08BB9574, DoubleWord, (Game &game)) {
@@ -953,24 +953,24 @@ GT_FUNCTION(0x08BB9D24u, Class_08CC3C98_construct_from_type_cast, Word, (Game &g
 
 GT_FUNCTION(0x08BB9D84u, Class_08CC3CC8_get_type_key, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D76050 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76050)) != 0u) {
+    if (g_type_key_2_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_type_key_2_is_ready)) != 0u) {
         g_08D7608C = 0u;
         g_08D76088 = 0u;
-        g_08D76084 = 0u;
-        (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76050));
+        g_type_key_2 = 0u;
+        (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_type_key_2_is_ready));
     }
-    return &g_08D76084;
+    return &g_type_key_2;
 }
 
 GT_FUNCTION(0x08BB9DE8u, Class_08CC3C98_get_type_key, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D76050 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76050)) != 0u) {
+    if (g_type_key_2_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_type_key_2_is_ready)) != 0u) {
         g_08D7608C = 0u;
         g_08D76088 = 0u;
-        g_08D76084 = 0u;
-        (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76050));
+        g_type_key_2 = 0u;
+        (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_type_key_2_is_ready));
     }
-    return &g_08D76084;
+    return &g_type_key_2;
 }
 
 GT_FUNCTION(0x08BB9F4Cu, Class_08CC3D58_construct_from_type_cast, Word, (Game &game, Ptr<Object_08B9BD70> out, u32, u32 search_key)) {
@@ -985,24 +985,24 @@ GT_FUNCTION(0x08BB9F4Cu, Class_08CC3D58_construct_from_type_cast, Word, (Game &g
 
 GT_FUNCTION(0x08BB9FACu, Class_08CC3D88_get_type_key, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D76048 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76048)) != 0u) {
+    if (g_type_key_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_type_key_is_ready)) != 0u) {
         g_08D76080 = 0u;
         g_08D7607C = 0u;
-        g_08D76078 = 0u;
-        (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76048));
+        g_type_key = 0u;
+        (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_type_key_is_ready));
     }
-    return &g_08D76078;
+    return &g_type_key;
 }
 
 GT_FUNCTION(0x08BBA010u, Class_08CC3D58_get_type_key, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D76048 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D76048)) != 0u) {
+    if (g_type_key_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_type_key_is_ready)) != 0u) {
         g_08D76080 = 0u;
         g_08D7607C = 0u;
-        g_08D76078 = 0u;
-        (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76048));
+        g_type_key = 0u;
+        (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_type_key_is_ready));
     }
-    return &g_08D76078;
+    return &g_type_key;
 }
 
 GT_FUNCTION(0x08BBA074u, func_08BBA074, Void, (Game &game, Ptr<u32> self)) {
@@ -1300,7 +1300,7 @@ GT_FUNCTION(0x08BBAA74u, draw_nearby_objects_with_shadows, Void, (Game &game, Pt
     }
     render::get_matrix(game, 1u, address_of(local_3C), 0u, 0u);
     render::get_light(game, 0x65u, 0xDu, &local_C);
-    const float scale = g_08CE9ECC;
+    const float scale = g_nearby_object_scale;
     const float limit = hot::psp_mul(scale, scale);
     const Ptr<float> position = get_active_object_vector(game, actor);
     const Ptr<Vector3> direction = forward_to_active_object(game, actor);

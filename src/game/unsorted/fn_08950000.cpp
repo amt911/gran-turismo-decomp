@@ -33,7 +33,7 @@ GT_FUNCTION(0x089503E0u, smooth_pedal_inputs, Void, (Game &game, Ptr<Car> car)) 
 GT_FUNCTION(0x089506D8u, remap_two_bytes, Void, (Game &game, Ptr<Object_089506D8> self)) {
     for (u32 i = 0; i != 0x2u; ++i) {
         u32 value = self->f168[i];
-        if (value < 0x8u) value = table_08CDE0A0[value];
+        if (value < 0x8u) value = table_byte_remap[value];
         self->f168[i] = static_cast<u8>(value);
     }
 }
@@ -85,10 +85,10 @@ GT_FUNCTION(0x089513D8u, load_percentage_tables, Void, (Game &game)) {
     Ptr<u8> source_b = table_08CDE0D8;
     Ptr<u8> source_c = text_08CDE0D4;
     Ptr<u8> source_d = text_08CDE0D0;
-    Ptr<float> out_a = table_08CDE0C0;
-    Ptr<float> out_b = table_08CDE0B8;
-    Ptr<float> out_c = table_08CDE0B0;
-    Ptr<float> out_d = table_08CDE0A8;
+    Ptr<float> out_a = table_drivetrain_threshold;
+    Ptr<float> out_b = table_drivetrain_floor;
+    Ptr<float> out_c = table_drivetrain_wheel_weight;
+    Ptr<float> out_d = table_drivetrain_sense_weight;
     do {
         const float a = static_cast<float>(static_cast<s32>(*source_a)) / hundred;
         const float b = static_cast<float>(static_cast<s32>(*source_b)) / hundred;
@@ -265,7 +265,7 @@ GT_FUNCTION(0x08951944u, decode_parameter_block, Void, (Game &game, Ptr<Object_0
         out->f98[index] = static_cast<float>(in->f50[index]) * kRadians;
     }
 
-    constexpr u32 kTable = data_08CDE230;
+    constexpr u32 kTable = data_tuning_config_table;
     out->fA0 = u8_at(game, kTable + 0xDu);
     out->fA4 = static_cast<float>(u8_at(game, kTable + 0x1CFu) * 15u) * kRadians;
     out->fA8 = in->f10 != 0u ? 1u : 0u;
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08951944u, decode_parameter_block, Void, (Game &game, Ptr<Object_0
 // percentage/degree conversions from the same block, two tables filled through 0x08951944 and four tacho/pedal helpers.
 GT_FUNCTION(0x08951F24u, rebuild_tuning_globals, Void, (Game &game)) {
     GT_FRAME(0x20u);
-    constexpr u32 kConfig = data_08CDE230;
+    constexpr u32 kConfig = data_tuning_config_table;
     constexpr u32 kFactors = data_08CDE10C;
     const float seconds = float_of(0x42700000u);    // 120.0
     const float hundred = float_of(0x42C80000u);    // 100.0
@@ -347,7 +347,7 @@ GT_FUNCTION(0x08951F24u, rebuild_tuning_globals, Void, (Game &game)) {
     g_08CF3008 = static_cast<float>(u8_at(game, kConfig + 0x1C4u)) * percent;
     g_08CF3004 = heading == 0.0f ? float_of(0x3F490FDBu) : heading;
     g_08CF300C = static_cast<float>(u8_at(game, kConfig + 0x1C7u)) * degrees;
-    g_08CF2F90 = static_cast<float>(g_08CDE68C) * tenth;
+    g_brake_slip_factor = static_cast<float>(g_tuning_tenths) * tenth;
     g_08CF2F88 = static_cast<float>(g_08CDE689) * tenth;
     g_08CF2F8C = static_cast<float>(g_08CDE688) * tenth;
     decode_parameter_block(game, &g_08CF323C, &g_08CDE24C);
@@ -369,9 +369,9 @@ GT_FUNCTION(0x08951F24u, rebuild_tuning_globals, Void, (Game &game)) {
 
     g_08CF2F94 = static_cast<float>(u8_at(game, kConfig + 0x1DDu)) * float_of(0x393702D3u);
     g_08CF2F98 = static_cast<u8>(u8_at(game, kConfig + 0x1DCu));
-    set_one_pole_filter(game, &g_08CF2FDC, u8_at(game, kConfig + 0x0Eu), u8_at(game, kConfig + 0x0Fu));
-    set_one_pole_filter(game, &g_08CF2FCC, u8_at(game, kConfig + 0x10u), u8_at(game, kConfig + 0x11u));
-    set_one_pole_filter(game, &g_08CF2FBC, u8_at(game, kConfig + 0x12u), u8_at(game, kConfig + 0x13u));
+    set_one_pole_filter(game, &g_one_pole_filter_0e, u8_at(game, kConfig + 0x0Eu), u8_at(game, kConfig + 0x0Fu));
+    set_one_pole_filter(game, &g_one_pole_filter_10, u8_at(game, kConfig + 0x10u), u8_at(game, kConfig + 0x11u));
+    set_one_pole_filter(game, &g_one_pole_filter_12, u8_at(game, kConfig + 0x12u), u8_at(game, kConfig + 0x13u));
     set_one_pole_filter(game, &g_08CF2FAC, u8_at(game, kConfig + 0x1E0u), u8_at(game, kConfig + 0x1E1u));
     set_one_pole_filter(game, &g_08CF2F9C, u8_at(game, kConfig + 0x1E4u), u8_at(game, kConfig + 0x1E5u));
 }

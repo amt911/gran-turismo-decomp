@@ -48,7 +48,7 @@ GT_FUNCTION(0x0880C020u, reset_locked_member_state, Word, (Game &game, Ptr<Objec
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_0886924C_1, local_4, 4u);
     gt_libc_page_heap_heap_lock(game, self);
-    Holder_copy_2(game, address_of(local_0), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(local_0), &g_empty_holder);
     if (self + 0x208u != address_of(local_0)) gt_core_holder_reset(game, self + 0x208u, local_0);
     gt_core_holder_destroy(game, &local_0);
     self->f200 = 0u;
@@ -91,7 +91,7 @@ GT_FUNCTION(0x0880C3A8u, mSceneFace_register_members, Word, (Game &game, Ptr<Obj
     call_address(game, declare, {self, name});
     const u32 data = word(game, name);
     const u32 representation = data - 0xCu;
-    if (representation != &g_08D74FD0) {  // not the shared empty string
+    if (representation != &g_empty_string_sentinel) {  // not the shared empty string
         const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, representation);
     }
@@ -100,7 +100,7 @@ GT_FUNCTION(0x0880C3A8u, mSceneFace_register_members, Word, (Game &game, Ptr<Obj
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, handle);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08B88FB8u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08B88FB8u);
     register_native_method(game, self, text_08C984B0, 0x0880CF40u);
     register_native_method(game, self, text_08C984C0, 0x0880CE2Cu);
     register_native_method(game, self, text_08C984CC, 0x0880CD18u);
@@ -132,7 +132,7 @@ GT_FUNCTION(0x0880C584u, post_script_event_message, Word, (Game &game, Ptr<Objec
     };
     const auto release = [&](Ptr<Object_0880C584_holder_release> holder, u32 flag) {
         const u32 text = holder->f0;
-        if (text - 0xC != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, text - 4, 0xFFFFFFFFu)) <= 0)
+        if (text - 0xC != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, text - 4, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, text - 0xC);
     };
     ArrayObject_make(game, sp + 0x28, 2);
@@ -161,7 +161,7 @@ GT_FUNCTION(0x0880C584u, post_script_event_message, Word, (Game &game, Ptr<Objec
         release(sp + 0xC, sp);
     } else {
         const u32 field = view->f14 + 4;
-        func_08A6C348(game, sp + 8, &g_08CF6ED8);
+        func_08A6C348(game, sp + 8, &g_empty_holder);
         assign(field, sp + 8);
     }
     add_new_script_event_2(game, sp + 4, target, self->f204, sp + 0x24, sp + 0x28);
@@ -194,12 +194,12 @@ GT_FUNCTION(0x0880C840u, MSceneFace_isEntityRenderable, Void, (Game &game, u32 o
         if (owner == 0u) gt_core_null_object_check(game);
         const u32 found = find_object_value_locked(game, owner->fE8, first_ref, second_ref);
         const u32 second = word(game, frame.at(0x10u));
-        if (second - 0xCu != &g_08D74FD0) {
+        if (second - 0xCu != &g_empty_string_sentinel) {
             const u32 refs = exchange_and_add(game, second - 0x4u, 0xFFFFFFFFu);
             if (static_cast<s32>(refs) <= 0) String_free_block(game, second - 0xCu);
         }
         const u32 first = word(game, frame.at(0xCu));
-        if (first - 0xCu != &g_08D74FD0) {
+        if (first - 0xCu != &g_empty_string_sentinel) {
             const u32 refs = exchange_and_add(game, first - 0x4u, 0xFFFFFFFFu);
             if (static_cast<s32>(refs) <= 0) String_free_block(game, first - 0xCu);
         }
@@ -234,8 +234,8 @@ GT_FUNCTION(0x0880D564u, mSceneFace_reset_widget_and_member_holder, Word, (Game 
     } else {
         member->f0 = 0u;
     }
-    constexpr Ptr<u8> guard = pointer_cast<u8>(&g_08D750F8);
-    constexpr Ptr<u32> instance = &g_08D75100;
+    constexpr Ptr<u8> guard = pointer_cast<u8>(&g_scene_face_is_ready);
+    constexpr Ptr<u32> instance = &g_scene_face_methods;
     constexpr u32 upper = 0x08D70000u; // `lui` of the guard / instance address
     const u32 created = static_cast<u32>(static_cast<s32>(static_cast<s8>(*guard)));
     if (created == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(guard))) != 0u) {
@@ -249,18 +249,18 @@ GT_FUNCTION(0x0880D564u, mSceneFace_reset_widget_and_member_holder, Word, (Game 
 }
 
 GT_FUNCTION(0x0880D62Cu, mPaintingBooth_the_class, Word, (Game &game)) {
-    return g_08CE29CC;
+    return g_painting_booth_class;
 }
 
 GT_FUNCTION(0x0880D638u, mPaintingBooth_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CE29CC = result;
+    g_painting_booth_class = result;
     return result;
 }
 
 GT_FUNCTION(0x0880D65Cu, mPaintingBooth_forget_class, Word, (Game &game)) {
-    g_08CE29CC = 0u;
+    g_painting_booth_class = 0u;
     return ((data_08CEA9CC) & 0xFFFF0000u);
 }
 
@@ -274,7 +274,7 @@ GT_FUNCTION(0x0880D670u, mPaintingBooth_construct_2, Word, (Game &game, Ptr<mPai
         const Ptr<mPaintingBooth> self = value;
         mWidget_construct_2(game, pointer_cast<mWidget>(self));
         self->second_method_table = methods_08CB9788;
-        self->method_table = methods_08CB9550;
+        self->method_table = methods_of_mPaintingBooth;
         return methods_08CB9788;
     }
 }
@@ -285,7 +285,7 @@ GT_FUNCTION(0x0880D6ACu, mPaintingBooth_construct, Void, (Game &game, Ptr<mPaint
         const Ptr<mPaintingBooth> self = value;
         mWidget_construct_2(game, pointer_cast<mWidget>(self));
         self->second_method_table = methods_08CB9788;
-        self->method_table = methods_08CB9550;
+        self->method_table = methods_of_mPaintingBooth;
     }
 }
 
@@ -329,14 +329,14 @@ GT_FUNCTION(0x0880D874u, func_0880D874, Word, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x0880D87Cu, mPaintingBooth_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    Holder_copy_7(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy_7(game, out, &g_empty_holder);  // a holder that holds nothing
     mPaintingBooth_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x0880D8BCu, mPaintingBooth_holder_from_2, Word, (Game &game, u32 self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy_7(game, self, &g_08CF6ED8);
+        Holder_copy_7(game, self, &g_empty_holder);
     }
     return mPaintingBooth_take_or_empty(game, self, argument_value);
 }
@@ -368,13 +368,13 @@ GT_FUNCTION(0x0880D99Cu, mPaintingBooth_new_into, Word, (Game &game, u32 out)) {
 // Constructor step: installs both vtables, then jumps to the base step.
 GT_FUNCTION(0x0880D9DCu, mPaintingBooth_destroy_2, Word, (Game &game, Ptr<mPaintingBooth> self)) {
     self->second_method_table = methods_08CB9788;
-    self->method_table = methods_08CB9550;
+    self->method_table = methods_of_mPaintingBooth;
     return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }
 
 GT_FUNCTION(0x0880D9F8u, mPaintingBooth_destroy, Word, (Game &game, Ptr<mPaintingBooth> self)) {
     self->second_method_table = methods_08CB9788;
-    self->method_table = methods_08CB9550;
+    self->method_table = methods_of_mPaintingBooth;
     return mWidget_destroy_2(game, pointer_cast<mWidget>(self));
 }
 
@@ -382,7 +382,7 @@ GT_FUNCTION(0x0880D9F8u, mPaintingBooth_destroy, Word, (Game &game, Ptr<mPaintin
 GT_FUNCTION(0x0880DA14u, mPaintingBooth_destroy_and_free, Void, (Game &game, Ptr<mPaintingBooth> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CB9550;
+        self->method_table = methods_of_mPaintingBooth;
         self->second_method_table = methods_08CB9788;
         mWidget_destroy_2(game, pointer_cast<mWidget>(self));
     }
@@ -390,18 +390,18 @@ GT_FUNCTION(0x0880DA14u, mPaintingBooth_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x0880DB48u, mRaceDisplayFace_the_class, Word, (Game &game)) {
-    return g_08CE29E8;
+    return g_race_display_face_class;
 }
 
 GT_FUNCTION(0x0880DB54u, mRaceDisplayFace_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CE29E8 = result;
+    g_race_display_face_class = result;
     return result;
 }
 
 GT_FUNCTION(0x0880DB78u, mRaceDisplayFace_forget_class, Word, (Game &game)) {
-    g_08CE29E8 = 0u;
+    g_race_display_face_class = 0u;
     return ((data_08CEA9E8) & 0xFFFF0000u);
 }
 
@@ -433,7 +433,7 @@ GT_FUNCTION(0x0880DDC0u, mRaceDisplayFace_enlist_class, Word, (Game &game, u32 i
         result = 0xFFFFu;
         if (second == 0xFFFFu) {
             ClassRecord_enlist(game, &g_08CE29D4, text_08C986A4, 0xF0u, 0x0880DB54u, 0x0880FBF4u, 0x0880DB78u);
-            const Ptr<Object_0880DDC0_result> block = pointer_cast<Object_0880DDC0_result>(&g_08CE29F0);
+            const Ptr<Object_0880DDC0_result> block = pointer_cast<Object_0880DDC0_result>(&g_blank_display_record);
             block->fC = 0u;
             block->f0 = 0u;
             block->f4 = 0u;
@@ -670,12 +670,12 @@ GT_FUNCTION(0x0880F078u, func_0880F078, Word, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x0880F080u, mRaceDisplayFace_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    Holder_copy_7(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy_7(game, out, &g_empty_holder);  // a holder that holds nothing
     mRaceDisplayFace_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x0880F0C0u, mRaceDisplayFace_holder_from_2, Void, (Game &game, Ptr<Object_0880F0C0> out, u32 source)) {
-    Holder_copy_7(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy_7(game, out, &g_empty_holder);  // a holder that holds nothing
     mRaceDisplayFace_take_or_empty(game, out, source);
 }
 
@@ -798,7 +798,7 @@ GT_FUNCTION(0x0880FA20u, mRaceDisplayFace_register_members, Word, (Game &game, P
     call_address(game, name_method, {self, name});
     const u32 data = word(game, frame.at(0x4u));
     const u32 header = data - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const u32 references = exchange_and_add(game, data - 0x4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) <= 0) String_free_block(game, header);
     }
@@ -807,7 +807,7 @@ GT_FUNCTION(0x0880FA20u, mRaceDisplayFace_register_members, Word, (Game &game, P
     const Ptr<Object_08808D54> old_child = word(game, self + 0x38u);
     if (old_child != 0u) gt_core_object_release_weak(game, old_child);
     put(game, self + 0x38u, child);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x0880FE54u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x0880FE54u);
     register_native_method(game, self, text_08C987BC, 0x0880F100u);
     register_native_method(game, self, text_08C987C4, 0x088152F8u);
     register_native_method(game, self, text_08C987CC, 0x0880F1A8u);
@@ -837,7 +837,7 @@ GT_FUNCTION(0x0880FC00u, mRaceDisplayFace_setMapInfo, Void, (Game &game, u32, u3
     set_map_transform_matrix(game, widget, local_4);
     const u32 text = local_4;
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const u32 references = exchange_and_add(game, text - 0x4u, 0xFFFFFFFFu);
         if (static_cast<s32>(references) <= 0) String_free_block(game, header);
     }
@@ -873,11 +873,11 @@ GT_FUNCTION(0x0880FE94u, mRaceDisplayFace_new_object_2, Word, (Game &game, u32 s
 // +0x2CA = 4, +0x2D4 = 1.0f, +0x2C8 = 0, then 0x08A76AA0(block + 0x2D8)) and stored at +0xE8; the static at
 // 0x08D75110 (vtable 0x08CBCFE8) behind the guard 0x08D75108 goes at +0xEC.
 GT_FUNCTION(0x0880FEE4u, mRaceDisplayFace_construct_2, Word, (Game &game, Ptr<mRaceDisplayFace> self)) {
-    constexpr u32 kGuard = &g_08D75108;
-    constexpr u32 kStatic = &g_08D75110;
+    constexpr u32 kGuard = &g_race_display_face_is_ready;
+    constexpr u32 kStatic = &g_race_display_face_methods;
     GT_FRAME(0x10u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->method_table = methods_08CB97A8;
+    self->method_table = methods_of_mRaceDisplayFace;
     self->second_method_table = methods_08CB99E0;
     const Ptr<Object_0880FCD8_state> block = static_cast<u32>(operator_new(game, 0x2E0u));
     block->f0 = 0u;

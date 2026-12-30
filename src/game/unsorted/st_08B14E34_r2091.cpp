@@ -164,7 +164,7 @@ GT_FUNCTION(0x08B19030u, find_entry_by_name_suffix, Word, (Game &game, Ptr<u8> s
     if (found != 0u) {
         return found;
     }
-    Ptr<Object_08B19030_node> node = g_08D688FC->f0;
+    Ptr<Object_08B19030_node> node = g_table_b_list->f0;
     const u32 key = gt_libc_strlen(game, self);
     if (node == 0u) {
         return 0u;

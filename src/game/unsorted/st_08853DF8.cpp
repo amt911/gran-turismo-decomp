@@ -48,8 +48,8 @@ static void hand_over_018(Runtime &rt, AllegrexContext &ctx, u32 output, u32 hol
 static void release_string_018(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 characters = word(rt, text);
     const u32 block = characters - 0xCu;
-    give(ctx, &g_08D74FD0);  // the shared empty string, never released
-    if (block == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);  // the shared empty string, never released
+    if (block == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {block, scratch});
 }
 

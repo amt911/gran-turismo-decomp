@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A62D08u, append_shared_node, Word, (Game &game, Ptr<Object_08A61
 GT_FUNCTION(0x08A6397Cu, hThread_destroy_2, Word, (Game &game, Ptr<hThread> self)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C22DDC> vector = address_of(self->f24);
-    self->method_table = methods_08CCB980;
+    self->method_table = methods_of_hThread;
     while ((signed_of(vector->end - self->f24.begin) >> 2) != 0) {
         const u32 object = word(game, vector->end - 4u);
         call_virtual(game, object, 0xCu, {object, self});

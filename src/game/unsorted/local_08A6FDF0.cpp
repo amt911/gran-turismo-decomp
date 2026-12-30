@@ -55,7 +55,7 @@ u32 escape_string(Game &game, u32 out, u32 object, const EscapeStrings &strings)
     String_append_text(game, out, strings.quote, 1u);
     const u32 data = local_4;
     const u32 header = data - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const u32 refs = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
         if (!(static_cast<s32>(refs) > 0)) String_free_block(game, header);
         return out;

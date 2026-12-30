@@ -180,8 +180,8 @@ GT_FUNCTION(0x08B62038u, initialize_library_once, Word, (Game &game)) {
             }
         }
     }
-    const u32 value = g_08CE0E04;
-    g_08CE0E04 = signed_of(value) < 0 ? 0u : value;
+    const u32 value = g_library_state;
+    g_library_state = signed_of(value) < 0 ? 0u : value;
     return 0x08CE0000u;
 }
 

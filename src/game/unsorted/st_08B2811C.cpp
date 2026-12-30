@@ -107,10 +107,10 @@ GT_FUNCTION(0x08B2B06Cu, func_08B2B06C, Word, (Game &game, Ptr<u32>, u32 align, 
 GT_FUNCTION(0x08B2B3F8u, Class_08CDA6C0_construct_2, Void, (Game &game, Ptr<Object_08B2B080> object)) {
     object->method_table = methods_08CDA6C0;
     const Ptr<Object_08B2B3F8_link> link = address_of(object->link);
-    const u32 head = g_08D773F4;
+    const u32 head = g_hook_list_head;
     link->f4 = object;
     object->link.f0 = head;
-    g_08D773F4 = link;
+    g_hook_list_head = link;
 }
 
 // Calls 0x08B2B434(1, 0xFFFF).

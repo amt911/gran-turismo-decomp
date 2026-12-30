@@ -95,7 +95,7 @@ GT_FUNCTION(0x089AF6A0u, mRenderContext_create_root_window_widgets, Word, (Game 
     gt_core_holder_destroy(game, &r);
     {
         const u32 block = t;
-        if (block - 0xCu != &g_08D74FD0 &&
+        if (block - 0xCu != &g_empty_string_sentinel &&
             static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, block - 0xCu);
         }

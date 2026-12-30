@@ -35,8 +35,8 @@ u32 empty_container(Game &game, u32 guard, u32 container, u32 destructor) {
 
 } // namespace
 
-GT_FUNCTION(0x08BEF7E8u, get_empty_string_tree_list, Word, (Game &game)) { return empty_container(game, data_08D76AE0, &g_08D76AEC, 0x089842C4u); }
-GT_FUNCTION(0x08BF0630u, func_08BF0630, Word, (Game &game)) { return empty_container(game, data_08D76B08, &g_08D76B14, 0x0898AA7Cu); }
+GT_FUNCTION(0x08BEF7E8u, get_empty_string_tree_list, Word, (Game &game)) { return empty_container(game, data_08D76AE0, &g_empty_string_tree_list, 0x089842C4u); }
+GT_FUNCTION(0x08BF0630u, func_08BF0630, Word, (Game &game)) { return empty_container(game, data_08D76B08, &g_empty_container_second, 0x0898AA7Cu); }
 GT_FUNCTION(0x08BF4B68u, func_08BF4B68, Word, (Game &game)) { return empty_container(game, data_08D76C48, &g_08D76C60, 0x089A1574u); }
 GT_FUNCTION(0x08BF4BE8u, func_08BF4BE8, Word, (Game &game)) { return empty_container(game, data_08D76C50, &g_08D76C78, 0x089A1564u); }
 GT_FUNCTION(0x08C0919Cu, func_08C0919C, Word, (Game &game)) { return empty_container(game, data_08D76E70, &g_08D76E7C, 0x089E2ED4u); }

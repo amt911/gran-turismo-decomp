@@ -17,7 +17,7 @@ namespace {
 void release_string(Game &game, u32 slot, u32 frame_base) {
     const u32 text = word(game, slot);
     const u32 rep = text - 0xCu;
-    if (rep == &g_08D74FD0) return;
+    if (rep == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
 }
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08C33268u, Class_08CD5548_read_string_value, Void, (Game &game, Pt
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, key, 0xCu);
-    key = &g_08D74FDC;
+    key = &g_empty_string_table;
     read_key_string(game, source, &key);
     const Ptr<Object_08C33268_object> object = out->f0;
     if (object == 0u) {

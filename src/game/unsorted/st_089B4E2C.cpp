@@ -45,7 +45,7 @@ static u32 copy_pair_068(Runtime &rt, u32 to, u32 from) {
 // Drops one use of the string whose characters are at `data`; the shared empty string is never freed.
 static void release_text_068(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -74,7 +74,7 @@ GT_FUNCTION(0x089B4E2Cu, mProgressFace_register_members, Word, (Game &game, Ptr<
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, found);
-    register_callback_function_member(game, object, &g_08CF6F14, 0x089B4D10u);
+    register_callback_function_member(game, object, &g_method_symbol, 0x089B4D10u);
 
     copy_pair_068(game, frame.at(0x20u), method_08C8C968);
     copy_pair_068(game, frame.at(0x18u), method_08C8C960);
@@ -195,7 +195,7 @@ GT_FUNCTION(0x089B6408u, mOptionMenu_key_pressed, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x089B7230u, query_item_byte_flag, Word, (Game &game, Ptr<Object_089B7230> self, Ptr<Object_089B7230_1> item)) {
     GT_FRAME(0x30u);
     const Ptr<Object_089B7230_table> table = item->f0;
-    put(game, frame.at(8u), &g_08D74FDC);
+    put(game, frame.at(8u), &g_empty_string_table);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), frame.at(1u));
     put(game, frame.at(4u), methods_08CCD9C0);
@@ -234,7 +234,7 @@ GT_FUNCTION(0x089B7378u, lay_out_children_in_sequence, Float, (Game &game, Ptr<O
             const u32 flags = child->state_flags;
             if ((flags & 0x800000u) == 0u) {
                 child->state_flags = flags | 0x800000u;
-                String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), table_08C8C974, frame.at(1u));
+                String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), table_layout_children_default_text, frame.at(1u));
                 mWidget_set_tooltip_key(game, child, &local_4);
                 const u32 data = local_4;
                 release_text_068(game.rt, game.ctx, data, frame.at(0u));

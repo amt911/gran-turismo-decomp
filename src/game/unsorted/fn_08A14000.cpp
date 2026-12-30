@@ -38,18 +38,18 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08A141ACu, mMenuGameObjectManager_the_class, Word, (Game &game)) {
-    return g_08CF6230;
+    return g_m_menu_game_object_manager_class;
 }
 
 GT_FUNCTION(0x08A141B8u, mMenuGameObjectManager_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF6230 = result;
+    g_m_menu_game_object_manager_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08A141DCu, mMenuGameObjectManager_forget_class, Word, (Game &game)) {
-    g_08CF6230 = 0u;
+    g_m_menu_game_object_manager_class = 0u;
     return ((data_08CFE230) & 0xFFFF0000u);
 }
 
@@ -188,7 +188,7 @@ GT_FUNCTION(0x08A14564u, mMenuGameObjectManager_take_or_empty, Word, (Game &game
 }
 
 GT_FUNCTION(0x08A14610u, mMenuGameObjectManager_holder_from, Void, (Game &game, u32 out, u32 source)) {
-    func_08A2A218(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_08A2A218(game, out, &g_empty_holder);  // a holder that holds nothing
     mMenuGameObjectManager_take_or_empty(game, out, source);
 }
 
@@ -208,7 +208,7 @@ GT_FUNCTION(0x08A146ECu, MMenuGameObjectManager_finalize, Word, (Game &game, u32
 GT_FUNCTION(0x08A14738u, mMenuGameObjectManager_holder_from_2, Word, (Game &game, u32 self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        func_08A2A218(game, self, &g_08CF6ED8);
+        func_08A2A218(game, self, &g_empty_holder);
     }
     return mMenuGameObjectManager_take_or_empty(game, self, argument_value);
 }
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08A14B14u, run_project_load_loop, Word, (Game &game, Ptr<Object_08
             String_from_text(game, pointer_cast<Object_08B85EB8>(&local_8), &local_14, frame.at(0x1u));
             const u32 opened = load_project_from_file(game, context, &local_10, address_of(local_8), 1u);
             const u32 text = local_8;
-            if (text - 0xCu != &g_08D74FD0) {
+            if (text - 0xCu != &g_empty_string_sentinel) {
                 const u32 left = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
                 if (static_cast<s32>(left) <= 0) String_free_block(game, text - 0xCu);
             }
@@ -261,7 +261,7 @@ GT_FUNCTION(0x08A14B14u, run_project_load_loop, Word, (Game &game, Ptr<Object_08
                 context = local_C;
                 if (context == 0u) gt_core_null_object_check(game);
                 unload_and_remove_entry(game, context, pointer_cast<Object_089C5A28_1>(&local_10), 1u);
-                func_089B395C(game, address_of(local_4), &g_08CF6ED8);
+                func_089B395C(game, address_of(local_4), &g_empty_holder);
                 gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(&local_10), local_4);
                 gt_core_holder_destroy(game, &local_4);
             }
@@ -304,7 +304,7 @@ GT_FUNCTION(0x08A1511Cu, MMenuGameObjectManager_start, Void, (Game &game, u32, u
         submit_name_and_wait(game, owner, element);
         const u32 text = word(game, element);
         const u32 header = text - 0xCu;
-        if (header != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0)
+        if (header != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0)
             String_free_block(game, header);
         gt_core_holder_destroy(game, &holder);
     }
@@ -764,7 +764,7 @@ GT_FUNCTION(0x08A17414u, func_08A17414, Void, (Game &game, Ptr<Vector4> self, Pt
 }
 
 GT_FUNCTION(0x08A17704u, func_08A17704, Void, (Game &game)) {
-    free_list_nodes_2(game, pointer_cast<Object_08C18D28>(&g_08CF6280));
+    free_list_nodes_2(game, pointer_cast<Object_08C18D28>(&g_static_ring));
 }
 
 // recreate_static_singleton(...): tear_down_static_objects(...), then create_pending_singleton (tail call); forward_static_map_name_registration(...): register_static_map_entry_names(get_static_map_2(...)) (tail call).

@@ -35,8 +35,8 @@ namespace {
 // string 0x08D74FD0 is left alone.
 static void release_string_r23(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -75,8 +75,8 @@ GT_FUNCTION(0x08AB3034u, hTextReader_register_members, Word, (Game &game, Ptr<Ob
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
     if (old != 0u) gt_core_object_release_weak(game, old);
     put(game, self + 0x38u, handle);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08AB2F70u);
-    register_value_member_with_pair(game, self, table_08CF6F24, 0x08AB2E20u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08AB2F70u);
+    register_value_member_with_pair(game, self, table_member_registrations, 0x08AB2E20u);
     register_native_method(game, self, text_08CB3BE4, 0x08AB3168u);
     return register_native_method(game, self, text_08CB3BF0, 0x08AB3420u);
 }
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08AB8FD8u, measure_peak_and_rms, Void,
 // (object, value): links `object` at the head of the list at 0x08D77180 (vtable 0x08CD5FB8, next, self), then
 // 0x08C3C138(object+0xC, object) runs and value goes to object+0x18.
 GT_FUNCTION(0x08ABA0BCu, construct_with_value_2, Void, (Game &game, Ptr<Object_08AB9E30> object, u32 value)) {
-    constexpr u32 kHead = &g_08D77180;
+    constexpr u32 kHead = &g_pending_items_list_head;
     GT_FRAME(0x10u);
     object->method_table = methods_08CD5FB8;
     const Ptr<Object_08AB9F60_node> node = address_of(object->node);
@@ -141,17 +141,17 @@ GT_FUNCTION(0x08ABA6A4u, init_or_destroy_static_pair_mutex, Word, (Game &game, u
     if (selector == 1u) {
         {
             GT_FRAME(0x10u);
-            Class_08CD6090_construct(game, &g_08CFFA70, text_08CB432C, 4u);
+            Class_08CD6090_construct(game, &g_pool_init_config, text_08CB432C, 4u);
             Class_08CD60A8_construct(game, pointer_cast<Object_08C3C1B4>(&g_08CFFA54));
         }
-        return LightMutex_create(game, &g_08CFFA2C);
+        return LightMutex_create(game, &g_node_pool_lock);
     }
     {
         GT_FRAME(0x10u);
-        LightMutex_delete_mutex(game, &g_08CFFA2C);
+        LightMutex_delete_mutex(game, &g_node_pool_lock);
         Class_08CD60A8_destroy(game, pointer_cast<Object_08C3C1B4>(&g_08CFFA54));
     }
-    return Class_08CD6090_destroy(game, &g_08CFFA70);
+    return Class_08CD6090_destroy(game, &g_pool_init_config);
 }
 
 // Initialises the global command buffer at 0x08CFFB2C with 0x08B7C830(0x08CFFB2C, self = a0, 0x10) and records its
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08ABA6A4u, init_or_destroy_static_pair_mutex, Word, (Game &game, u
 GT_FUNCTION(0x08ABDCBCu, set_product_number, Void, (Game &game, Ptr<u8> self)) {
     GT_FRAME(0x10u);
     libc_strncpy(game, table_08CFFB2C, self, 0x10u);
-    g_08CFFB24 = table_08CFFB2C;
+    g_product_number_table = table_08CFFB2C;
 }
 
 } // namespace gt::game

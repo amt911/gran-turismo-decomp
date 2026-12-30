@@ -95,7 +95,7 @@ GT_FUNCTION(0x089702C8u, mWidget_notify_item_and_call_handler, Word, (Game &game
 }
 
 GT_FUNCTION(0x08973B48u, mWatcher_the_class, Word, (Game &game)) {
-    return g_08CF3F7C;
+    return g_watcher_class;
 }
 
 GT_FUNCTION(0x08973B54u, mWatcher_holder_class, Word, (Game &game)) {
@@ -105,12 +105,12 @@ GT_FUNCTION(0x08973B54u, mWatcher_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x08973B5Cu, mWatcher_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF3F7C = result;
+    g_watcher_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08973B80u, mWatcher_forget_class, Word, (Game &game)) {
-    g_08CF3F7C = 0u;
+    g_watcher_class = 0u;
     return ((data_08CFBF7C) & 0xFFFF0000u);
 }
 
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08973B94u, mWatcher_construct, Void, (Game &game, Ptr<mWatcher> se
         GT_FRAME(0x10u);
         (void)SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->method_table = methods_08CBA718;
+    self->method_table = methods_of_mWatcher;
     self->f20 = 0u;
     self->f24 = 0u;
     self->f14 = 1u;
@@ -199,11 +199,11 @@ GT_FUNCTION(0x08973DB0u, func_08973DB0, Void, (Game &game, u32 target, Ptr<u32> 
 }
 
 GT_FUNCTION(0x08973DB8u, func_08973DB8, Word, (Game &game, Ptr<u32> target)) {
-    return Holder_copy(game, target, &g_08CF6ED8);
+    return Holder_copy(game, target, &g_empty_holder);
 }
 
 GT_FUNCTION(0x08973DC4u, func_08973DC4, Word, (Game &game, Ptr<u32> target)) {
-    return Holder_copy(game, target, &g_08CF6ED8);
+    return Holder_copy(game, target, &g_empty_holder);
 }
 
 // stamp_and_queue_pending(this): marks this pending (+0x14 = 0), stamps it (+0x20 = func_08B2E05C()) and queues it
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08973E4Cu, mWatcher_take_or_empty, Word, (Game &game, Ptr<u32> out
 }
 
 GT_FUNCTION(0x08973EF8u, mWatcher_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mWatcher_take_or_empty(game, out, source);
 }
 
@@ -272,7 +272,7 @@ GT_FUNCTION(0x08973F38u, set_watcher_holder_virtual_value, Void, (Game &game, u3
 GT_FUNCTION(0x08973FC4u, mWatcher_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 handle)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, self, &g_08CF6ED8);
+        Holder_copy(game, self, &g_empty_holder);
     }
     return mWatcher_take_or_empty(game, self, handle);
 }

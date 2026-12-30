@@ -36,7 +36,7 @@ GT_FUNCTION(0x08A1A968u, destroy_light_mutex_and_base, Void, (Game &game, Ptr<Ob
 // Destructor: sets the vtable, destroys the holders at +0x1C and +0x18, then the base.
 GT_FUNCTION(0x08A8A650u, hElementVariable_destroy_2, Word, (Game &game, Ptr<hElementVariable> self)) {
     GT_FRAME(0x10u);
-    self->method_table = methods_08CD3438;
+    self->method_table = methods_of_hElementVariable;
     gt_core_holder_destroy(game, self + 0x1Cu);
     gt_core_holder_destroy(game, address_of(self->element_value));
     frame.close();

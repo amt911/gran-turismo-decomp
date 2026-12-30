@@ -54,18 +54,18 @@ using namespace st_08AE3158;
 // user, column and frame count and links it into the owner's list at +0x14. Returns the node, or 0.
 GT_FUNCTION(0x08AE3158u, allocate_linked_voice_node, Word, (Game &game, Ptr<Object_08AE3158> owner, u32 user, u32 column, u32 mode, u32 count)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_08AE3158_free_list> free_list = pointer_cast<Object_08AE3158_free_list>(&g_08D4095C);
+    const Ptr<Object_08AE3158_free_list> free_list = pointer_cast<Object_08AE3158_free_list>(&g_voice_node_free_list);
     const Ptr<Object_08AE3158_result> head = free_list->f4;
     const Ptr<Object_08AE3158_result> node = signed_of(head->f8) >= 0 ? head : nullptr;
     if (node == 0u) {
-        if ((g_08CDFB3C->f0 & 2u) != 0u) {
-            log_formatted_message(game, g_08CDFB44, text_08C9145C, 0x1B2u, text_08C914E8, count);
+        if ((g_log_flags->f0 & 2u) != 0u) {
+            log_formatted_message(game, g_log_target, text_08C9145C, 0x1B2u, text_08C914E8, count);
         }
         return 0u;
     }
     if (mode != 0u && mode != 1u) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_08CDFB40->f0, text_08C9145C, 0x1C3u, text_08C914BC, mode);
+        if ((g_log_flags->f0 & 1u) != 0u) {
+            log_formatted_message(game, g_logger->f0, text_08C9145C, 0x1C3u, text_08C914BC, mode);
         }
         unlink_node_616(game, node);
         link_before_616(game, free_list, node);
@@ -75,8 +75,8 @@ GT_FUNCTION(0x08AE3158u, allocate_linked_voice_node, Word, (Game &game, Ptr<Obje
     const float scale = total / static_cast<float>(signed_of(count));
     const u32 slot = acquire_free_slot(game, mode, owner->owner);
     if (signed_of(slot) < 0) {
-        if ((g_08CDFB3C->f0 & 2u) != 0u) {
-            log_formatted_message(game, g_08CDFB44, text_08C9145C, 0x1C9u, text_08C914D8);
+        if ((g_log_flags->f0 & 2u) != 0u) {
+            log_formatted_message(game, g_log_target, text_08C9145C, 0x1C9u, text_08C914D8);
         }
         unlink_node_616(game, node);
         link_before_616(game, free_list, node);
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08AE4B68u, get_code_if_in_chain, Word, (Game &game, Ptr<Object_08A
 // If the block at 0x08D40978 is in use, releases its three handles (+0x24, +0x3C, +0x54) and clears its 0xC0 bytes.
 GT_FUNCTION(0x08AE687Cu, release_and_clear_table, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE687C_table> table = pointer_cast<Object_08AE687C_table>(&g_08D40978);
+    const Ptr<Object_08AE687C_table> table = pointer_cast<Object_08AE687C_table>(&g_pool_table);
     if (table->f0 == 0u) return;
     call_hook_if_non_null(game, table->f24);
     call_hook_if_non_null(game, table->f3C);
@@ -295,8 +295,8 @@ GT_FUNCTION(0x08AE6BCCu, start_parameter_fade, Void, (Game &game, Ptr<Object_08A
     const Ptr<Object_08AE6BCC_head> head = g_08D409C0;
     const Ptr<Object_08AE6BCC_head> node = head->f8 < 0 ? nullptr : head;
     if (node == 0u) {
-        if ((g_08CDFB3C->f0 & 2u) != 0u) {
-            log_formatted_message(game, g_08CDFB44, text_08C91908, 0x2EAu, text_08C91994);
+        if ((g_log_flags->f0 & 2u) != 0u) {
+            log_formatted_message(game, g_log_target, text_08C91908, 0x2EAu, text_08C91994);
         }
         return;
     }
@@ -324,7 +324,7 @@ GT_FUNCTION(0x08AE6DCCu, release_fade_node, Void, (Game &game, Ptr<Object_08AE6D
         set_table_value(game, object, static_cast<u32>(kind), static_cast<u32>(target));
     }
     unlink_node_616(game, node);
-    (void)(link_before_616(game, &g_08D409BC, node));
+    (void)(link_before_616(game, &g_fade_node_list, node));
 }
 
 // Picks a record of the {first, last} index range a0 in group a2 and returns its word +0: kind (a3) 0 / 1 the highest
@@ -340,7 +340,7 @@ GT_FUNCTION(0x08AE991Cu, pick_record_by_level, Word, (Game &game, Ptr<Object_08A
         s32 best_rank = -1;
         s32 total = 0;
         if (last >= first) {
-            Ptr<Object_08AE991C_record> record = g_08D40A3C + static_cast<u32>(first) * 0x38u;
+            Ptr<Object_08AE991C_record> record = g_level_record_table + static_cast<u32>(first) * 0x38u;
             for (s32 index = first; index <= last; ++index, ++record) {
                 if ((record->f4 & 1u) == 0u || record->f8 != group) continue;
                 ++total;
@@ -364,7 +364,7 @@ GT_FUNCTION(0x08AE991Cu, pick_record_by_level, Word, (Game &game, Ptr<Object_08A
         s32 total = 0;
         s32 eligible = 0;
         if (last >= first) {
-            Ptr<Object_08AE991C_record_v2> record = g_08D40A3C + static_cast<u32>(first) * 0x38u;
+            Ptr<Object_08AE991C_record_v2> record = g_level_record_table + static_cast<u32>(first) * 0x38u;
             for (s32 index = first; index <= last; ++index, ++record) {
                 if ((record->f4 & 1u) == 0u || record->f8 != group) continue;
                 ++total;
@@ -380,7 +380,7 @@ GT_FUNCTION(0x08AE991Cu, pick_record_by_level, Word, (Game &game, Ptr<Object_08A
         const s32 chosen = remainder(signed_of(get_random_number(game)), eligible);
         s32 seen = 0;
         if (last >= first) {
-            Ptr<Object_08AE991C_record_v3> record = g_08D40A3C + static_cast<u32>(first) * 0x38u;
+            Ptr<Object_08AE991C_record_v3> record = g_level_record_table + static_cast<u32>(first) * 0x38u;
             for (s32 index = first; index <= last; ++index, ++record) {
                 if ((record->f4 & 1u) == 0u || record->f8 != group) continue;
                 if (record->f6 < key) continue;
@@ -389,13 +389,13 @@ GT_FUNCTION(0x08AE991Cu, pick_record_by_level, Word, (Game &game, Ptr<Object_08A
                 }
             }
         }
-        if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_08CDFB40->f0, text_08C91AB4, 0x1BFu, text_08C91B00, static_cast<u32>(total), static_cast<u32>(seen), static_cast<u32>(chosen));
+        if ((g_log_flags->f0 & 1u) != 0u) {
+            log_formatted_message(game, g_logger->f0, text_08C91AB4, 0x1BFu, text_08C91B00, static_cast<u32>(total), static_cast<u32>(seen), static_cast<u32>(chosen));
         }
         return 0xFFFFFFFFu;
     }
-    if ((g_08CDFB3C->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_08CDFB40->f0, text_08C91AB4, 0x1CBu, text_08C91AE4, static_cast<u32>(kind), static_cast<u32>(wanted), range);
+    if ((g_log_flags->f0 & 1u) != 0u) {
+        log_formatted_message(game, g_logger->f0, text_08C91AB4, 0x1CBu, text_08C91AE4, static_cast<u32>(kind), static_cast<u32>(wanted), range);
     }
     return 0xFFFFFFFFu;
 }

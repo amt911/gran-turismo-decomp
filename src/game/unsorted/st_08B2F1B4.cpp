@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B2F31Cu, Class_08CDA720_construct_2, Void, (Game &game, Ptr<Obje
     gt_libc_memset(game, self + 0x928u, 0u, 0x980u);
     gt_libc_memset(game, address_of(self->f12B8), 0u, 0x8300u);
     gt_libc_memset(game, address_of(self->f95B8), 0u, 0x80u);
-    g_08D69160 = self;
+    g_event_matcher = self;
 }
 
 // Resets the fields and tables of the object in a0, then calls 0x08B2F44C on it. Returns 0.
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08B2FEB4u, func_08B2FEB4, Word, (Game &game, Ptr<Object_08B2F1EC> 
     {
         GT_FRAME(0x10u);
         self->method_table = methods_08CDA720;
-        g_08D69160 = 0u;
+        g_event_matcher = 0u;
         const u32 heap = func_08B35214(game);
         gt_libc_page_heap_heap_lock(game, heap);
         free_memory_block_2(game, address_of(self->memory_block));
@@ -234,11 +234,11 @@ GT_FUNCTION(0x08B31E80u, Class_08CDA730_get_dns_address, Word, (Game &game, Ptr<
 // Runs platform::net_init once, remembered in the byte at 0x08D6916C. Returns 1 when done (now or before), 0 when the call failed.
 GT_FUNCTION(0x08B321C8u, init_network_once, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D6916C == 0u) {
+    if (g_network_initialized == 0u) {
         if (platform::net_init(game, 0x40000u, 0x11u, 0u, 0x11u, 0u) < 0) {
             return 0u;
         }
-        g_08D6916C = 1u;
+        g_network_initialized = 1u;
     }
     return 1u;
 }
@@ -247,13 +247,13 @@ GT_FUNCTION(0x08B321C8u, init_network_once, Word, (Game &game)) {
 // 0x08D69110. Returns 1 when set or successful, else 0.
 GT_FUNCTION(0x08B32228u, Class_08CDA730_initialize_network_once, Word, (Game &game, Ptr<Object_08B31950> value)) {
     GT_FRAME(0x10u);
-    if (g_08D6916C != 0u) return 1u;
-    step_module_load(game, &g_08D69124);
+    if (g_network_initialized != 0u) return 1u;
+    step_module_load(game, &g_network_module_entry_100);
     if (init_network_once(game) != 0u) {
-        step_module_load(game, &g_08D69110);
+        step_module_load(game, &g_network_module_entry_101);
         return 1u;
     }
-    unload_module_2(game, &g_08D69124);
+    unload_module_2(game, &g_network_module_entry_100);
     return 0u;
 }
 

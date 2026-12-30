@@ -15,7 +15,7 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kCtype = table_08C96BD9;      // isspace = bit 3 (0x08), isupper = bit 0 (0x01)
+constexpr u32 kCtype = table_character_classes;      // isspace = bit 3 (0x08), isupper = bit 0 (0x01)
 constexpr u32 kBasefix = data_08C97144;    // s16 basefix[17]: {10, 1, 2, ... 16}
 constexpr u32 kMbCurMax = data_08CE11F4;
 constexpr u32 kStrtol = 0x08B7DD9Cu;     // signed conversion function

@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A982F4u, Class_08CD4730_destroy_and_free, Void, (Game &game, Ptr
 }
 
 GT_FUNCTION(0x08A98330u, hArray_the_class, Word, (Game &game)) {
-    return g_08CFF6C4;
+    return g_array_class_handle;
 }
 
 GT_FUNCTION(0x08A9833Cu, hArray_holder_class, Word, (Game &game)) {
@@ -101,12 +101,12 @@ GT_FUNCTION(0x08A9833Cu, hArray_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A98344u, hArray_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CFF6C4 = result;
+    g_array_class_handle = result;
     return result;
 }
 
 GT_FUNCTION(0x08A98368u, hArray_forget_class, Word, (Game &game)) {
-    g_08CFF6C4 = 0u;
+    g_array_class_handle = 0u;
     return ((data_08D076C4) & 0xFFFF0000u);
 }
 
@@ -162,12 +162,12 @@ GT_FUNCTION(0x08A985C8u, hArray_take_or_empty, Word, (Game &game, Ptr<u32> out, 
 }
 
 GT_FUNCTION(0x08A98674u, hArray_holder_from, Void, (Game &game, Ptr<u32> out, Ptr<Object_0881E0AC_3> source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     hArray_take_or_empty(game, out, pointer_cast<Object_08A985C8_1>(source));
 }
 
 GT_FUNCTION(0x08A986B4u, hArray_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
-    constexpr u32 kTableArgument = &g_08CF6ED8;
+    constexpr u32 kTableArgument = &g_empty_holder;
     {
         GT_FRAME(0x10u);
         Holder_copy(game, self, kTableArgument);
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08A987ECu, hArray_construct_5, Word, (Game &game, Ptr<hArray> self
     const u32 bytes = count << 2;
     GT_LOCAL(u32, out, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
+    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_of_hArray);
     self->elements.f0[0u] = 0u;
     self->elements.f0[1u] = 0u;
     self->elements.capacity[0u] = 0u;
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08A987ECu, hArray_construct_5, Word, (Game &game, Ptr<hArray> self
 
 // hArray_destroy_and_free(this): deleting destructor (the vector at +0x14 destroyed and freed, SlotObject_destroy, 36 bytes).
 GT_FUNCTION(0x08A988B4u, hArray_destroy_and_free, Void, (Game &game, Ptr<hArray> self)) {
-    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
+    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_of_hArray);
     GT_FRAME(0x20u);
     (void)destroy_holder_range(game, self->elements.f0[0u], self->elements.f0[1u], frame.at(0u));
     if (const Ptr<u32> data = self->elements.f0[0u]; data != 0u) {
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08A98A2Cu, hArray_construct, Void, (Game &game, Ptr<hArray> self))
     {
         GT_FRAME(0x10u);
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-        self->method_table = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
+        self->method_table = pointer_cast<Object_08A9997C_inner>(methods_of_hArray);
         self->elements.f0[0u] = 0u;
         self->elements.capacity[0u] = 0u;
         self->elements.f0[1u] = 0u;
@@ -249,7 +249,7 @@ GT_FUNCTION(0x08A98B54u, hArray_construct_2, Void, (Game &game, Ptr<hArray> self
     {
         SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     }
-    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
+    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_of_hArray);
     list->f0[0u] = 0u;
     list->f0[1u] = 0u;
     list->capacity[0u] = 0u;
@@ -305,7 +305,7 @@ GT_FUNCTION(0x08A98CDCu, find_index_by_name, Word, (Game &game, Ptr<Object_08A98
             entry = word(game, frame.at(0x4u));  // read again after the search
         }
         const u32 header = entry - 0xCu;
-        if (header != &g_08D74FD0) {
+        if (header != &g_empty_string_sentinel) {
             const u32 count = exchange_and_add(game, entry - 0x4u, 0xFFFFFFFFu);
             if (static_cast<s32>(count) <= 0) String_free_block(game, header);
         }
@@ -421,7 +421,7 @@ GT_FUNCTION(0x08A99AB4u, hArray_construct_6, Word, (Game &game, Ptr<hArray> self
     GT_FRAME(0x30u);
     const Ptr<Object_089E8408_current> buffer_vector = address_of(self->elements);
     hObject_construct_2(game, pointer_cast<Object_0881C378>(self), slot);
-    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
+    self->method_table = pointer_cast<Object_08A9997C_inner>(methods_of_hArray);
     const u32 n = (slot->f18 - slot->begin) & ~3u;
     buffer_vector->f0[1u] = 0u;
     buffer_vector->f0[0u] = 0u;
@@ -454,7 +454,7 @@ GT_FUNCTION(0x08A99FFCu, find_index_by_key_value, Word, (Game &game, u32 self, P
 // Joins the texts of the handles in `list` (its handles from +0x14 to +0x18), with `separator` between them, into the
 // string at `destination`, which is returned. Each text comes from the handle's method at +0xC.
 GT_FUNCTION(0x08A9A1A0u, join_texts_with_separator, Void, (Game &game, u32 destination, Ptr<Object_08A9A1A0_1> list, u32 separator)) {
-    constexpr u32 empty = &g_08D74FD0;
+    constexpr u32 empty = &g_empty_string_sentinel;
     GT_FRAME(0x50u);
     const u32 joined = frame.at(8u);
     const u32 piece = frame.at(4u);
@@ -698,7 +698,7 @@ GT_FUNCTION(0x08A9B404u, hArray_register_members, Word, (Game &game, Ptr<Object_
     call_address(game, set_name, {object, name});
     const u32 text = word(game, name);
     const u32 representation = text - 0xCu;
-    if (representation != &g_08D74FD0) {  // the shared empty string is not counted
+    if (representation != &g_empty_string_sentinel) {  // the shared empty string is not counted
         const s32 remaining = static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, representation);
     }
@@ -708,8 +708,8 @@ GT_FUNCTION(0x08A9B404u, hArray_register_members, Word, (Game &game, Ptr<Object_
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
 
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A991ECu);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08A9B1C4u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A991ECu);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08A9B1C4u);
     register_attribute(game, object, text_08CB2430, 0x08A9B05Cu, 0x08A9B05Cu);
     register_native_method(game, object, text_08CB2438, 0x08A9B05Cu);
     register_native_method(game, object, text_08CB2440, 0x08A9A994u);
@@ -746,7 +746,7 @@ GT_FUNCTION(0x08A9B748u, func_08A9B748, Void, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x08A9B750u, hAny_the_class, Word, (Game &game)) {
-    return g_08CFF6E0;
+    return g_any_class_handle;
 }
 
 GT_FUNCTION(0x08A9B75Cu, func_08A9B75C, Word, (Game &game, u32 target, u32 source)) {
@@ -764,12 +764,12 @@ GT_FUNCTION(0x08A9B76Cu, func_08A9B76C, Word, (Game &game, u32 target, u32 sourc
 GT_FUNCTION(0x08A9B774u, hAny_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CFF6E0 = result;
+    g_any_class_handle = result;
     return result;
 }
 
 GT_FUNCTION(0x08A9B798u, hAny_forget_class, Word, (Game &game)) {
-    g_08CFF6E0 = 0u;
+    g_any_class_handle = 0u;
     return ((data_08D076E0) & 0xFFFF0000u);
 }
 
@@ -805,7 +805,7 @@ GT_FUNCTION(0x08A9B8F4u, func_08A9B8F4, Word, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x08A9B9A8u, hAny_holder_from, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
-    constexpr u32 kTableArgument = &g_08CF6ED8;
+    constexpr u32 kTableArgument = &g_empty_holder;
     {
         GT_FRAME(0x10u);
         Holder_copy(game, self, kTableArgument);
@@ -814,7 +814,7 @@ GT_FUNCTION(0x08A9B9A8u, hAny_holder_from, Word, (Game &game, Ptr<u32> self, u32
 }
 
 GT_FUNCTION(0x08A9B9E8u, hAny_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
-    constexpr u32 kTableArgument = &g_08CF6ED8;
+    constexpr u32 kTableArgument = &g_empty_holder;
     {
         GT_FRAME(0x10u);
         Holder_copy(game, self, kTableArgument);

@@ -14,9 +14,9 @@ using namespace structured;
 namespace {
 
 void chunk_pool_ready(Game &game) {
-    constexpr u32 kChunkGuard = &g_08D75F50;
-    constexpr u32 kChunkState = &g_08D75F5C;
-    constexpr u32 kChunkRing = &g_08D75F68;
+    constexpr u32 kChunkGuard = &g_pool_state_is_ready;
+    constexpr u32 kChunkState = &g_pool_state;
+    constexpr u32 kChunkRing = &g_pool_list_sentinel;
     if (u8_at(game, kChunkGuard) != 0u) return;
     if (static_cast<u32>(cxa_guard_acquire(game, kChunkGuard)) == 0u) return;
     put(game, kChunkState + 0x18u, 0x1001u);
@@ -34,7 +34,7 @@ void chunk_pool_ready(Game &game) {
 }
 
 u32 chunk_reserve(Game &game, u32 need, u32 slot) {
-    constexpr u32 kChunkState = &g_08D75F5C;
+    constexpr u32 kChunkState = &g_pool_state;
     chunk_pool_ready(game);
     u32 previous = word(game, kChunkState + 0x14u);
     u32 block = word(game, previous);

@@ -56,13 +56,13 @@ GT_FUNCTION(0x08AD84B4u, allocate_aligned_block_2, Word, (Game &game, u32 size, 
     GT_FRAME(0x10u);
     const Ptr<u8> block = call_pointer(game, methods_08CDFB34[0u], {size, clear}).v0;
     if (block == 0u) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u)
-        (void)log_formatted_message(game, g_08CDFB40->f0, text_08C9085C, 168u, text_08C90880, size);
+        if ((g_log_flags->f0 & 1u) != 0u)
+        (void)log_formatted_message(game, g_logger->f0, text_08C9085C, 168u, text_08C90880, size);
         return 0u;
     }
     if ((block & 15u) != 0u) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u)
-        (void)log_formatted_message(game, g_08CDFB40->f0, text_08C9085C, 174u, text_08C90868, block);
+        if ((g_log_flags->f0 & 1u) != 0u)
+        (void)log_formatted_message(game, g_logger->f0, text_08C9085C, 174u, text_08C90868, block);
         (void)call_hook_if_non_null(game, block);
         return 0u;
     }
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08AD88D4u, copy_found_or_default_string, Word, (Game &game, Ptr<s8
     GT_FRAME(0x10u);
     if (find_name_in_list(game, cursor, name, destination) == 0u) {
         libc_strcpy(game, destination, source);
-    } else if ((g_08CDFB3C->f0 & 4u) != 0u) {
+    } else if ((g_log_flags->f0 & 4u) != 0u) {
         print_formatted_message(game, text_08C908AC, name, destination);
     }
     return destination;
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08AD8960u, get_string_or_default_3, Void, (Game &game, Ptr<s8> cur
     } else {
         const u32 copy = func_08B77BFC(game, &local_0);
         out->count = copy;
-        if (const u32 verbose = g_08CDFB3C->f0 & 4u; verbose != 0u)
+        if (const u32 verbose = g_log_flags->f0 & 4u; verbose != 0u)
             (void)print_formatted_message(game, text_08C908B4, name, copy, verbose);
     }
 }
@@ -377,7 +377,7 @@ GT_FUNCTION(0x08AD9074u, pad_to_alignment, Word, (Game &game, Ptr<Object_08AD907
 
 // apply_changes_between_queue_drains(): drain_queue(0), wait_semaphore_if_present / apply_pending_changes / signal_semaphore_if_present around the state's word +0x24, drain_queue(1).
 GT_FUNCTION(0x08AD95A0u, apply_changes_between_queue_drains, Word, (Game &game)) {
-    constexpr u32 kState = &g_08D405D0;
+    constexpr u32 kState = &g_sound_system_state;
     GT_FRAME(0x10u);
     (void)drain_queue(game, 0u);
     (void)wait_semaphore_if_present(game, word(game, kState + 36u));
@@ -431,11 +431,11 @@ GT_FUNCTION(0x08AD9758u, func_08AD9758, Word, (Game &game, u32 value)) {
 }
 
 GT_FUNCTION(0x08AD9768u, func_08AD9768, Void, (Game &game, u32 value)) {
-    g_08CDFB3C->f0 = value;
+    g_log_flags->f0 = value;
 }
 
 GT_FUNCTION(0x08AD9778u, func_08AD9778, Word, (Game &game)) {
-    return g_08CDFB3C->f0;
+    return g_log_flags->f0;
 }
 
 // func_08AD9784(value) -> the previous value of the global at 0x08D405D8, which becomes `value`.
@@ -450,17 +450,17 @@ GT_FUNCTION(0x08AD9798u, func_08AD9798, Word, (Game &game)) {
 
 // Sets a two-valued setting and returns the old one, or -1 when out of range.
 GT_FUNCTION(0x08AD97A4u, swap_binary_setting, Word, (Game &game, u32 value)) {
-    const u32 old = g_08D405DC;
+    const u32 old = g_binary_setting;
     u32 result = 0xFFFFFFFFu;
     if (value < 2u) {
-        g_08D405DC = value;
+        g_binary_setting = value;
         result = old;
     }
     return result;
 }
 
 GT_FUNCTION(0x08AD97CCu, func_08AD97CC, Word, (Game &game)) {
-    return g_08D405DC;
+    return g_binary_setting;
 }
 
 GT_FUNCTION(0x08AD9860u, func_08AD9860, Word, (Game &game)) {
@@ -520,7 +520,7 @@ GT_FUNCTION(0x08AD9E58u, func_08AD9E58, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08AD9E64u, func_08AD9E64, Word, (Game &game)) {
-    const Ptr<Object_08AD9E64_kept_v1> inner = pointer_cast<Object_08AD9E64_kept_v1>(&g_08D405D0);
+    const Ptr<Object_08AD9E64_kept_v1> inner = pointer_cast<Object_08AD9E64_kept_v1>(&g_sound_system_state);
     return inner->f4;
 }
 
@@ -687,22 +687,22 @@ GT_FUNCTION(0x08ADB0CCu, func_08ADB0CC, Word, (Game &game)) {
 // forward_to_global_object with other constants:
 GT_FUNCTION(0x08ADB114u, collect_list_values, Word, (Game &game, Ptr<u32> buffer)) {
     GT_FRAME(0x10u);
-    return collect_node_values(game, &g_08D40600, buffer);
+    return collect_node_values(game, &g_entry_list, buffer);
 }
 
 // get_live_record(i, complain) -> record i (424 bytes) of the table at 0x08D40628 when it is live (bit 0 of
 // +0xC); otherwise 0, logging through log_formatted_message when asked and enabled (bit 1 of 0x08CDFB3C).
 GT_FUNCTION(0x08ADB278u, get_live_record, Word, (Game &game, u32 value, u32 complain)) {
     const auto i = static_cast<s32>(value);
-    if (i >= 0 && i <= static_cast<s32>(g_08D40630) - 1) {
+    if (i >= 0 && i <= static_cast<s32>(g_entry_count) - 1) {
         const Ptr<Object_08ADB278_result> record = g_08D4062C + static_cast<u32>(i) * 424u;
         if ((record->fC & 1u) != 0u) {
             return record;
         }
     }
-    if (complain != 0u && (g_08CDFB3C->f0 & 2u) != 0u) {
+    if (complain != 0u && (g_log_flags->f0 & 2u) != 0u) {
         GT_FRAME(0x10u);
-        (void)log_formatted_message(game, g_08CDFB44, text_08C90D44, 166u, text_08C90D50);
+        (void)log_formatted_message(game, g_log_target, text_08C90D44, 166u, text_08C90D50);
     }
     return 0u;
 }
@@ -772,7 +772,7 @@ GT_FUNCTION(0x08ADBB4Cu, get_record_value_and_string_flag, Word, (Game &game, u3
 GT_FUNCTION(0x08ADBBA0u, get_record_table_or_default, Word, (Game &game, u32 value, u32, u32, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08ADBBA0_found> found = get_live_record(game, value, text_08C90E08);
-    return found != 0u ? u32(found->f18) : table_08C90E14.address;
+    return found != 0u ? u32(found->f18) : table_entry_default_text.address;
 }
 
 // The signed halfword at +0x19C + 2 * index, for an index below 4; else -1.
@@ -783,8 +783,8 @@ GT_FUNCTION(0x08ADBC64u, get_record_slot_value_2, Word, (Game &game, u32 self, u
     if (object != 0u) {
         if (index < 0x4u) {
             result = static_cast<u32>(static_cast<s16>(object->f19C[index]));
-        } else if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_08CDFB40->f0, text_08C90D44, 0x264u, text_08C90E20, index);
+        } else if ((g_log_flags->f0 & 1u) != 0u) {
+            log_formatted_message(game, g_logger->f0, text_08C90D44, 0x264u, text_08C90E20, index);
         }
     }
     return result;

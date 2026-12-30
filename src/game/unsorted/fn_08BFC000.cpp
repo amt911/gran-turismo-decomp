@@ -221,13 +221,13 @@ GT_FUNCTION(0x08BFD278u, get_project_property_map, Word, (Game &game)) {
             g_08D76CD4 = &g_08D76CC8;
             g_08D76CD8 = 0u;
             g_08D76CC8 = 0u;
-            g_08D76CCC = 0u;
+            g_project_map_root = 0u;
             g_08D76CD0 = &g_08D76CC8;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76CB8));
             (void)libc_atexit(game, 0x089B3A08u);
         }
     }
-    return &g_08D76CC4;
+    return &g_project_property_map;
 }
 
 GT_FUNCTION(0x08BFD2F8u, func_08BFD2F8, Word, (Game &game, u32 self)) {
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08BFD310u, Class_08CCED90_destroy, Void, (Game &game, Ptr<Object_0
     const u32 rep = text - 0xCu;
     GT_FRAME(0x20u);
     self->method_table = methods_08CCD990;
-    if (rep == &g_08D74FD0) return;
+    if (rep == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, rep);
 }
@@ -261,7 +261,7 @@ GT_FUNCTION(0x08BFD374u, Class_08CCED90_destroy_2, Void, (Game &game, Ptr<Object
         const u32 characters = self->text;
         const u32 header = characters - 0xCu;
         self->method_table = methods_08CCD990;
-        if (header != &g_08D74FD0) {
+        if (header != &g_empty_string_sentinel) {
             const s32 remaining = static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
             if (remaining <= 0) String_free_block(game, header);
         }
@@ -455,7 +455,7 @@ GT_FUNCTION(0x08BFDF00u, init_moptionmenu_global_node, Word, (Game &game, Ptr<Ob
 }
 
 GT_FUNCTION(0x08BFDF1Cu, func_08BFDF1C, Word, (Game &)) {
-    return table_08C8C974;
+    return table_layout_children_default_text;
 }
 
 GT_FUNCTION(0x08BFDF28u, func_08BFDF28, Word, (Game &)) {
@@ -463,7 +463,7 @@ GT_FUNCTION(0x08BFDF28u, func_08BFDF28, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08BFDF30u, func_08BFDF30, Word, (Game &)) {
-    return table_08C8C974;
+    return table_layout_children_default_text;
 }
 
 GT_FUNCTION(0x08BFDF3Cu, func_08BFDF3C, Word, (Game &)) {
@@ -554,13 +554,13 @@ GT_FUNCTION(0x08BFE51Cu, get_option_menu_property_map, Word, (Game &game)) {
             g_08D76CFC = &g_08D76CF0;
             g_08D76D00 = 0u;
             g_08D76CF0 = 0u;
-            g_08D76CF4 = 0u;
+            g_option_menu_map_root = 0u;
             g_08D76CF8 = &g_08D76CF0;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76CE0));
             (void)libc_atexit(game, 0x089B72E4u);
         }
     }
-    return &g_08D76CEC;
+    return &g_option_menu_property_map;
 }
 
 GT_FUNCTION(0x08BFE59Cu, func_08BFE59C, Word, (Game &game, u32 self)) {
@@ -605,13 +605,13 @@ GT_FUNCTION(0x08BFE5F4u, get_node_group_property_map, Word, (Game &game)) {
             g_08D76D24 = &g_08D76D18;
             g_08D76D28 = 0u;
             g_08D76D18 = 0u;
-            g_08D76D1C = 0u;
+            g_node_group_map_root = 0u;
             g_08D76D20 = &g_08D76D18;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76D08));
             (void)libc_atexit(game, 0x089B9C6Cu);
         }
     }
-    return &g_08D76D14;
+    return &g_node_group_property_map;
 }
 
 GT_FUNCTION(0x08BFE674u, func_08BFE674, Word, (Game &game, u32 self)) {
@@ -752,13 +752,13 @@ GT_FUNCTION(0x08BFF624u, get_mnode_property_map, Word, (Game &game)) {
             g_08D76D4C = &g_08D76D40;
             g_08D76D50 = 0u;
             g_08D76D40 = 0u;
-            g_08D76D44 = 0u;
+            g_mnode_map_root = 0u;
             g_08D76D48 = &g_08D76D40;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76D30));
             (void)libc_atexit(game, 0x089BCC48u);
         }
     }
-    return &g_08D76D3C;
+    return &g_mnode_property_map;
 }
 
 GT_FUNCTION(0x08BFF6A4u, func_08BFF6A4, Word, (Game &game, u32 self)) {
@@ -870,13 +870,13 @@ GT_FUNCTION(0x08BFFCE4u, get_movie_face_property_map, Word, (Game &game)) {
             g_08D76D74 = &g_08D76D68;
             g_08D76D78 = 0u;
             g_08D76D68 = 0u;
-            g_08D76D6C = 0u;
+            g_movie_face_map_root = 0u;
             g_08D76D70 = &g_08D76D68;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D76D58));
             (void)libc_atexit(game, 0x089C062Cu);
         }
     }
-    return &g_08D76D64;
+    return &g_movie_face_property_map;
 }
 
 GT_FUNCTION(0x08BFFD64u, func_08BFFD64, Word, (Game &game, u32 self)) {

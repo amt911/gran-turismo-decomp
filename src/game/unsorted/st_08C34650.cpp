@@ -66,7 +66,7 @@ GT_FUNCTION(0x08C34650u, erase_tree_range_3, Void, (Game &game, Ptr<Object_08C34
         return;
     }
     if (first == end) return;
-    constexpr u32 kRecordSentinel = &g_08D74FD0;
+    constexpr u32 kRecordSentinel = &g_empty_string_sentinel;
     Ptr<Object_08B5F174> node = first;
     u32 remaining;
     do {

@@ -18,7 +18,7 @@ using namespace structured;
 
 // Sets the word at +0x18 of the object pointed to by the global at 0x08CFFAAC to 1.
 GT_FUNCTION(0x089178ACu, func_089178AC, Void, (Game &game)) {
-    const Ptr<Object_089178AC_object> object = g_08CFFAAC;
+    const Ptr<Object_089178AC_object> object = g_global_manager;
     object->f18 = 1u;
       // the upper half of the global's address
 }
@@ -85,7 +85,7 @@ GT_FUNCTION(0x089191DCu, set_tables_and_reset_state, Word, (Game &game, Ptr<Obje
     object->previous = 0u;
     call_method_along_chain(game, pointer_cast<Object_089262EC>(block));
     object->timer = 0.0f;
-    g_08CF212C = 0u;
+    g_interpolation_flag = 0u;
     const Ptr<Object_08907AA0> table = object->first_table;
     const s32 count = table->count;
     Ptr<Object_08907AA0> result = table;
@@ -111,7 +111,7 @@ GT_FUNCTION(0x089191DCu, set_tables_and_reset_state, Word, (Game &game, Ptr<Obje
     }
     if (index == count) {
         result = 1u;
-        g_08CF212C = 1u;
+        g_interpolation_flag = 1u;
     }
     return result;
 }

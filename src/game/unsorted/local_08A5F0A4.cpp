@@ -67,7 +67,7 @@ u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
 
     const u32 built = word(game, scratch);
     const u32 block = built - 0xCu;
-    if (block != &g_08D74FD0) {
+    if (block != &g_empty_string_sentinel) {
         const u32 cleanup = exchange_and_add(game, built - 0x4u, 0xFFFFFFFFu);
         if (static_cast<s32>(cleanup) <= 0) String_free_block(game, block);
     }
@@ -79,8 +79,8 @@ u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
     if (previous != 0u) gt_core_object_release_weak(game, previous);
 
     put(game, owner + 0x38u, replacement);
-    register_method_by_symbol(game, owner, &g_08CF6F14, spec.setup_a);
-    register_value_member_with_pair(game, owner, table_08CF6F24, spec.setup_b);
+    register_method_by_symbol(game, owner, &g_method_symbol, spec.setup_a);
+    register_value_member_with_pair(game, owner, table_member_registrations, spec.setup_b);
     register_attribute(game, owner, spec.tag_c, spec.setup_c, spec.setup_c);
 
     GT_LOCAL(u32, table_copy, 8u);
@@ -88,7 +88,7 @@ u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
 
     u32 pointer = table_copy;
     u32 result = word(game, pointer);
-    if (result != g_08CF6FDC) {
+    if (result != g_empty_symbol) {
         u32 argument = frame.at(0xCu);
         u32 next = frame.at(0x14u);
         do {
@@ -97,7 +97,7 @@ u32 owner_rebuild(Game &game, u32 owner, const OwnerRebuild &spec) {
             argument += 0xCu;
             result = word(game, pointer);
             next += 0xCu;
-        } while (result != g_08CF6FDC);
+        } while (result != g_empty_symbol);
     }
     return result;
 }

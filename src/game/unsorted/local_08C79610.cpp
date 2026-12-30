@@ -45,7 +45,7 @@ GT_FUNCTION(0x08C79610u, construct_open_file_stream_mode_8, Word, (Game &game, P
     const Ptr<Object_08B6534C> part = address_of(object->fAC);
     const u32 buffer = object + 8u;
     IosBase_construct(game, part);
-    construct_stream_tables_213(game, object, part, &g_08CDC2F8, methods_08CDC314, methods_08CDC328);
+    construct_stream_tables_213(game, object, part, &g_ifstream_table, methods_08CDC314, methods_08CDC328);
     object->f4 = 0u;
     construct_with_lookup_3(game, buffer);
     Ios_init(game, pointer_cast<Object_08B658FC>(part), buffer);
@@ -59,7 +59,7 @@ GT_FUNCTION(0x08C79CD0u, construct_open_file_stream_mode_16, Word, (Game &game, 
     const Ptr<Object_08B6534C> part = address_of(object->fA8);
     const u32 buffer = object + 4u;
     IosBase_construct(game, part);
-    construct_stream_tables_213(game, object, part, &g_08CDC358, methods_08CDC374, methods_08CDC388);
+    construct_stream_tables_213(game, object, part, &g_ofstream_table, methods_08CDC374, methods_08CDC388);
     construct_with_lookup_3(game, buffer);
     Ios_init(game, pointer_cast<Object_08B658FC>(part), buffer);
     const bool opened = open_file_buffer(game, buffer, name, mode | 0x10u) != 0u;

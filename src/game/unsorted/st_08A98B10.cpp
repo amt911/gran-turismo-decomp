@@ -36,7 +36,7 @@ namespace {
 // string is left alone, and `sink` is scratch stack for the free. False for the empty string.
 static bool release_string_600(Runtime &rt, AllegrexContext &ctx, u32 data, u32 sink) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return false;
+    if (header == &g_empty_string_sentinel) return false;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, sink});
     return true;
 }
@@ -55,12 +55,12 @@ using namespace st_08A98B10;
 GT_FUNCTION(0x08A98B10u, hArray_construct_3, Word, (Game &game, Ptr<hArray> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->method_table = pointer_cast<Object_08A9997C_inner>(methods_08CB7108);
+    object->method_table = pointer_cast<Object_08A9997C_inner>(methods_of_hArray);
     object->elements.f0[0u] = 0u;
     object->elements.capacity[0u] = 0u;
     object->elements.f0[1u] = 0u;
     object->f20 = 0u;
-    return methods_08CB7108;
+    return methods_of_hArray;
 }
 
 // Builds `object` from (text, name, value): when the last four characters of *name compare equal to the string made from
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A9D0D4u, load_and_run_script, Void, (Game &game, u32 object, Ptr
     GT_LOCAL(Object_08A5BAD8, holder, 0x14u);
     GT_LOCAL(u32, extra, 8u);
     put(game, frame.at(0x20u), value);
-    func_08A90470(game, &holder.core, &g_08CF6ED8);
+    func_08A90470(game, &holder.core, &g_empty_holder);
     const u32 length = word(game, *name - 0xCu);
     if (signed_of(length) >= 4) {
         const u32 start = length - 4u;
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08A9E3FCu, append_to_member_string, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08AA0800u, copy_keyed_global_string, Word, (Game &game, Ptr<u8> object, u32 destination, u32 first_key, u32 second_key, u32 third_key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, holder, 0u);
-    StringObject_make(game, &holder, &g_08CFF348);
+    StringObject_make(game, &holder, &g_global_string_object);
     u32 converted = 0u;
     if (query_named_global_with_keys(game, address_of(holder), first_key, second_key, third_key) != 0u && holder != 0u) {
         const Ptr<u8> value = func_08A6BFFC(game, holder);

@@ -36,7 +36,7 @@ namespace {
 // empty string is left alone; v0 is not written here.
 static void release_string_085(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
     const u32 header = data - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -44,13 +44,13 @@ static void release_string_085(Runtime &rt, AllegrexContext &ctx, u32 data, u32 
 static void construct_with_member_085(Runtime &rt, AllegrexContext &ctx, u32 object) {
     GuestFrame frame(ctx, 0x10u);
     call(rt, ctx, 0x08A76ACCu, {object});
-    put(rt, object, methods_08CD0A28);
+    put(rt, object, methods_of_mSaveDataUtilPSP);
     const u32 member = call(rt, ctx, 0x08B62344u, {0x60Cu});
     call(rt, ctx, 0x08ACB6A0u, {member});
     put(rt, member + 0x608u, 0u);
     put(rt, object + 0x14u, member);
-    const u32 guard = table_08D77128;
-    const u32 descriptor = &g_08D77130;
+    const u32 guard = table_save_data_is_ready;
+    const u32 descriptor = &g_save_data_psp_instance;
     const s32 initialised = s8_at(rt, guard);
     give(ctx, static_cast<u32>(initialised));
     if (initialised == 0 && call(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
@@ -74,7 +74,7 @@ using namespace st_08A17710;
 // Under the lock at 0x08CF6250, makes a 0x10-byte record holding a copy of the string `name` and a weak reference to
 // `target`, and hands it to 0x08B5C078 with the value of 0x08A17698.
 GT_FUNCTION(0x08A17710u, queue_named_target, Void, (Game &game, Ptr<u32> name, Ptr<Object_08A1256C> target)) {
-    const u32 lock = &g_08CF6250;
+    const u32 lock = &g_pending_request_mutex;
     GT_FRAME(0x30u);
     const u32 scratch = frame.at(0u);
     GT_LOCAL(u32[2], text, 4u);
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08A1BCC4u, mVoucher_register_members, Word, (Game &game, Ptr<Objec
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, context);
-    u32 result = register_method_by_symbol(game, object, &g_08CF6F14, 0x08A1C020u);
+    u32 result = register_method_by_symbol(game, object, &g_method_symbol, 0x08A1C020u);
     static constexpr u32 methods[][2] = {
         {text_08CAA134, 0x08A1B720u}, {text_08CAA144, 0x08A1B7B4u}, {text_08CAA154, 0x08A1B848u}, {text_08CAA160, 0x08A1B8DCu},
         {text_08CAA16C, 0x08A1B970u}, {text_08CAA178, 0x08A1BA04u}, {text_08CAA184, 0x08A1BA98u}, {text_08CAA194, 0x08A1BC30u},
@@ -209,11 +209,11 @@ GT_FUNCTION(0x08A1BCC4u, mVoucher_register_members, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08A1C94Cu, mUsbPspCommPSP_construct, Void, (Game &game, Ptr<mUsbPspCommPSP> object)) {
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(object));
-    object->method_table = methods_08CD0B38;
+    object->method_table = methods_of_mUsbPspCommPSP;
     const u32 member = static_cast<u32>(operator_new(game, 1u));
     object->f14 = member;
-    const Ptr<s8> guard = &g_08D77118;
-    const Ptr<Object_08C1919C> descriptor = &g_08D77120;
+    const Ptr<s8> guard = &g_usb_psp_is_ready;
+    const Ptr<Object_08C1919C> descriptor = &g_usb_psp_comm_instance;
     const s32 initialised = *guard;
     if (initialised == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         descriptor->method_table = pointer_cast<Object_08C1919C_0>(methods_08CD0D88);
@@ -237,7 +237,7 @@ GT_FUNCTION(0x08A1D728u, mSaveDataUtilPSP_register_members, Word, (Game &game, P
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, context);
-    u32 result = register_method_by_symbol(game, object, &g_08CF6F14, 0x08A1EB54u);
+    u32 result = register_method_by_symbol(game, object, &g_method_symbol, 0x08A1EB54u);
     static constexpr u32 methods[][2] = {
         {text_08CAA384, 0x08A1E09Cu}, {text_08CAA390, 0x08A1E97Cu}, {text_08CAA39C, 0x08A1E07Cu}, {text_08CAA3A8, 0x08A1E95Cu},
         {text_08CAA3B4, 0x08A1E05Cu}, {text_08CAA3C0, 0x08A1E93Cu}, {text_08CAA3CC, 0x08A1E430u}, {text_08CAA3D8, 0x08A1E410u},

@@ -22,11 +22,11 @@ GT_FUNCTION(0x08B3DF5Cu, func_08B3DF5C, Void, (Game &game, u32 value)) {
 }
 
 GT_FUNCTION(0x08B3DF68u, func_08B3DF68, Void, (Game &game, u32 value)) {
-    g_08D694F0 = value;
+    g_report_message_hook = value;
 }
 
 GT_FUNCTION(0x08B3DF74u, func_08B3DF74, Void, (Game &game, u32 value)) {
-    g_08D694EC = value;
+    g_build_object_1_hook = value;
 }
 
 GT_FUNCTION(0x08B3DF80u, func_08B3DF80, Void, (Game &)) {

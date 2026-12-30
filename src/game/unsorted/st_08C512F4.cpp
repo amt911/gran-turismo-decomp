@@ -46,7 +46,7 @@ GT_FUNCTION(0x08C55284u, construct_stream_object_from_source, Word, (Game &game,
     GT_FRAME(0x20u);
     const Ptr<Object_08B6534C> part = address_of(object->part);
     IosBase_construct(game, part);
-    const Ptr<Object_08C55284_table> table = pointer_cast<Object_08C55284_table>(&g_08CDB0E0);
+    const Ptr<Object_08C55284_table> table = pointer_cast<Object_08C55284_table>(&g_stream_object_layout);
     const u32 first_base_vtable = table->f4;
     const u32 second_base_vtable = table->fC;
     part->f74 = 0u;

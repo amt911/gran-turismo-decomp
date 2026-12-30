@@ -265,7 +265,7 @@ GT_FUNCTION(0x08830FCCu, MOrganizer_addCourseGadget, Word, (Game &game, u32 dest
 // an 8-value argument array. Types 30-32 and 40+ send nothing.
 GT_FUNCTION(0x08831648u, send_event_to_script, Word, (Game &game, u32, Ptr<Object_08831648_1> event)) {
     GT_FRAME(0x180u);
-    constexpr u32 guard = &g_08CE2B64;
+    constexpr u32 guard = &g_organizer_callback_mutex;
     const auto live = [&](Ptr<Object_08831648_global_live> global) {
         gt_libc_page_heap_heap_lock(game, guard);
         const Ptr<Object_08831648_object> object = global->f0;
@@ -273,9 +273,9 @@ GT_FUNCTION(0x08831648u, send_event_to_script, Word, (Game &game, u32, Ptr<Objec
         gt_libc_page_heap_heap_unlock(game, guard);
         return result;
     };
-    const Ptr<Object_08809BB0_1> target = pointer_cast<Object_08809BB0_1>(live(pointer_cast<Object_08831648_global_live>(&g_08CE2B60)));
+    const Ptr<Object_08809BB0_1> target = pointer_cast<Object_08809BB0_1>(live(pointer_cast<Object_08831648_global_live>(&g_first_event_callback_2)));
     if (target == 0u) return 0u;
-    const u32 source = live(pointer_cast<Object_08831648_global_live>(&g_08CE2B5C));
+    const u32 source = live(pointer_cast<Object_08831648_global_live>(&g_second_event_callback_2));
     if (source == 0u) return 0u;
     GT_LOCAL(u32, args, 0x130u);
     // The second argument register, as the last call left it: the 64-bit conversions are handed it unchanged.
@@ -331,7 +331,7 @@ GT_FUNCTION(0x08831648u, send_event_to_script, Word, (Game &game, u32, Ptr<Objec
         store(elements, slot_at);
         const u32 characters = word(game, text);
         const u32 rep = characters - 0xCu;
-        if (rep == &g_08D74FD0) return;
+        if (rep == &g_empty_string_sentinel) return;
         if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) > 0) return;
         String_free_block(game, rep);
     };

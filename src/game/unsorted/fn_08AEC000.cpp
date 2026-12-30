@@ -25,7 +25,7 @@ using namespace structured;
 // Global swaps: func_08AEC01C (0x08D41AD0 + 0x98 is the word), func_08AD9748 (0x08CDFB38), func_08AD9738
 // (0x08CDFB34): the word becomes the argument, the old one is returned.
 GT_FUNCTION(0x08AEC01Cu, func_08AEC01C, Word, (Game &game, u32 value)) {
-    Ptr<Object_08AEC01C_slot> slot = &g_08D41B68;
+    Ptr<Object_08AEC01C_slot> slot = &g_callback_slot;
     const u32 result = slot->f0;
     slot->f0 = value;
     return result;
@@ -135,8 +135,8 @@ GT_FUNCTION(0x08AED688u, open_channel_entry, Word, (Game &game, u32 owner, u32 k
     const u32 source = word(game, frame.at(0x40u));
     // The report's fifth argument is the mode for an unknown one; a full table leaves the function's own there.
     const auto fail = [&](u32 line, u32 message, u32 detail) {
-        if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, line, message, detail, arg24, arg28, arg3e);
+        if ((g_log_flags->f0 & 1u) != 0u) {
+            log_formatted_message(game, g_logger->f0, text_08C91F50, line, message, detail, arg24, arg28, arg3e);
         }
         return 0xFFFFFFFFu;
     };
@@ -154,9 +154,9 @@ GT_FUNCTION(0x08AED688u, open_channel_entry, Word, (Game &game, u32 owner, u32 k
     }
     put(game, frame.at(0u), flags);
     put(game, frame.at(4u), extra);
-    const u32 count = g_08D41F4C;
+    const u32 count = g_channel_entry_count;
     if (signed_of(count) <= 0) return fail(0x975u, text_08C92320, arg20);
-    Ptr<Object_08AED688_entry> entry = g_08D41F48;
+    Ptr<Object_08AED688_entry> entry = g_channel_entry_base;
     Ptr<Object_08AED688_entry> found = 0u;
     for (u32 index = 0u; index < count; ++index) {
         const u32 occupied = entry->f38;
@@ -287,12 +287,12 @@ GT_FUNCTION(0x08AEE608u, wait_for_disc_ready, Word, (Game &game)) {
     if ((platform::umd_get_drive_stat(game) & 0x20u) != 0u) {
         return 1u;
     }
-    if ((g_08CDFB3C->f0 & 1u) != 0u)
-        log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0xBCBu, text_08C924D4);
+    if ((g_log_flags->f0 & 1u) != 0u)
+        log_formatted_message(game, g_logger->f0, text_08C91F50, 0xBCBu, text_08C924D4);
     for (;;) {
         if ((platform::umd_get_drive_stat(game) & 0x20u) != 0u) {
-            if ((g_08CDFB3C->f0 & 1u) != 0u)
-                log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0xBD4u, text_08C924C4);
+            if ((g_log_flags->f0 & 1u) != 0u)
+                log_formatted_message(game, g_logger->f0, text_08C91F50, 0xBD4u, text_08C924C4);
             return 1u;
         }
         if (func_08AD9E64(game) != 0u) {
@@ -310,8 +310,8 @@ GT_FUNCTION(0x08AEE8C0u, close_file_with_error_log, Void, (Game &game, Ptr<Objec
     if (static_cast<s32>(value) < 0) return;
     const s32 result = platform::close(game, value);
     if (result >= 0) return;
-    if ((g_08CDFB3C->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0xC0Cu, text_08C924F8, value);
+    if ((g_log_flags->f0 & 1u) != 0u) {
+        log_formatted_message(game, g_logger->f0, text_08C91F50, 0xC0Cu, text_08C924F8, value);
     }
 }
 
@@ -354,7 +354,7 @@ GT_FUNCTION(0x08AEEB08u, run_file_request_worker, Word, (Game &game)) {
         platform::signal_semaphore(game, again, 1);
         platform::set_event_flag(game, self->f4FC, bit);
     }
-    if ((g_08CDFB3C->f0 & 4u) != 0u) {
+    if ((g_log_flags->f0 & 4u) != 0u) {
         const u32 thread = platform::get_thread_stack_free_size(game, 0);
         print_formatted_message(game, text_08C92538, thread, u32(self->f4E4));
     }
@@ -534,16 +534,16 @@ GT_FUNCTION(0x08AEFD48u, release_use, Word, (Game &game, Ptr<Object_08AEFCF0> se
 GT_FUNCTION(0x08AEFD90u, get_active_record_3, Word, (Game &game, s32 index, u32 report)) {
     GT_FRAME(0x10u);
     if (index >= 0) {
-        const s32 last = static_cast<s32>(g_08D42014->count - 1u);
+        const s32 last = static_cast<s32>(g_active_record_count->count - 1u);
         if (!(last < index)) {
-            const Ptr<Object_08AEFD90_result> record = g_08D42010 + (static_cast<u32>(index) << 6);
+            const Ptr<Object_08AEFD90_result> record = g_active_record_block + (static_cast<u32>(index) << 6);
             if ((record->fC & 1u) != 0u) {
                 return record;
             }
         }
     }
-    if (report != 0u && (g_08CDFB3C->f0 & 1u) != 0u)
-        log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0xF1Fu, text_08C925B8, report, static_cast<u32>(index));
+    if (report != 0u && (g_log_flags->f0 & 1u) != 0u)
+        log_formatted_message(game, g_logger->f0, text_08C91F50, 0xF1Fu, text_08C925B8, report, static_cast<u32>(index));
     return 0u;
 }
 
@@ -578,13 +578,13 @@ GT_FUNCTION(0x08AEFF5Cu, shut_down_channels, Void, (Game &game)) {
 GT_FUNCTION(0x08AEFFE0u, mix_voices_into_buffer, Word, (Game &game, Ptr<Object_08AEC210> out, u32 frames_arg, u32 fresh_arg)) {
     const s32 frames = static_cast<s32>(frames_arg);
     u32 fresh = fresh_arg;
-    constexpr u32 kList = &g_08D42018;
+    constexpr u32 kList = &g_channel_list_head;
     const auto next_voice = [&](Ptr<Object_08AEFFE0_voice> voice) {
         const Ptr<Object_08AEFFE0_next> next = voice->f4;
         return static_cast<s32>(next->f8) < 0 ? 0u : next.address;
     };
     if (next_voice(kList) == 0u) return fresh;
-    platform::wait_semaphore(game, g_08D42008, 1, 0u);
+    platform::wait_semaphore(game, g_channel_semaphore, 1, 0u);
     u32 mask = 0u;
     const auto clamp = [](s32 value) {
         return static_cast<u32>(std::min(std::max(value, -0x8000), 0x7FFF));
@@ -644,8 +644,8 @@ GT_FUNCTION(0x08AEFFE0u, mix_voices_into_buffer, Word, (Game &game, Ptr<Object_0
         }
         fresh = 0u;
     }
-    platform::signal_semaphore(game, g_08D42008, 1);
-    platform::set_event_flag(game, g_08D4200C, mask);
+    platform::signal_semaphore(game, g_channel_semaphore, 1);
+    platform::set_event_flag(game, g_channel_event_flag, mask);
     return fresh;
 }
 

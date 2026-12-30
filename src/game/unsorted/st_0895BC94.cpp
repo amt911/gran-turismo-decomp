@@ -62,10 +62,10 @@ GT_FUNCTION(0x0895BC94u, init_scaled_byte_constants, Void, (Game &game)) {
     if (*flag != 0u) {
         return;
     }
-    g_08CDE500 = static_cast<float>(g_08CDE505) * scale;
-    g_08CDE4FC = static_cast<float>(g_08CDE504) * scale;
+    g_launch_follow_high = static_cast<float>(g_08CDE505) * scale;
+    g_launch_follow_low = static_cast<float>(g_08CDE504) * scale;
     g_08CDE4F4 = static_cast<float>(g_08CDE4F9) * scale;
-    g_08CDE4F0 = static_cast<float>(g_08CDE4F8) * scale;
+    g_launch_follow_rise_factor = static_cast<float>(g_08CDE4F8) * scale;
     *flag = 1u;
 }
 
@@ -86,10 +86,10 @@ GT_FUNCTION(0x0895F158u, get_code_from_type_byte, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x0895FF70u, is_ready, Word, (Game &game, Ptr<Object_0895FF70> object)) {
     u32 ready = 1u;
     if (object->f30 == 0u) {
-        if (g_08CDE70D == 0u) {
+        if (g_wheel_drive_brake_flag == 0u) {
             ready = 0u;
         } else if (object->f32 == 0u) {
-            if (g_08CF3650 != 0u || object->f33 == 0u) ready = 0u;
+            if (g_wheel_drive_brake_disabled != 0u || object->f33 == 0u) ready = 0u;
         }
     }
     return ready;

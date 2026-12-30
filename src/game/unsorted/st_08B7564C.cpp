@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B7E014u, parse_signed_int64, DoubleWord, (Game &game, u32 errno_
     put(game, frame.at(8u), end_out);
     const Saved saved(game.rt, game.ctx, frame, {{23u, 0x2Cu}, {22u, 0x28u}, {31u, 0x34u}, {30u, 0x30u}, {21u, 0x24u}, {20u, 0x20u},
                                        {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
-    constexpr Ptr<u8> character_classes = table_08C96BD9;  // 1 upper, 2 lower, 4 digit, 8 space
+    constexpr Ptr<u8> character_classes = table_character_classes;  // 1 upper, 2 lower, 4 digit, 8 space
 
     Ptr<s8> next = text;  // the position after `letter`
     u32 letter = 0u;

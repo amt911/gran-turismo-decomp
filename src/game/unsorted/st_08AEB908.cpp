@@ -58,7 +58,7 @@ GT_FUNCTION(0x08AEDCF4u, get_record_long_value_2, DoubleWord, (Game &game, u32 i
 
 // Clears bit 0 of the byte at +4 of entry a0 (0x38 bytes each) of the table whose pointer is at 0x08D41B6C.
 GT_FUNCTION(0x08AEF1A8u, clear_entry_flag, Void, (Game &game, u32 index)) {
-    const Ptr<Object_08AEF1A8_entry> entry = g_08D41B6C + index * 0x38u;
+    const Ptr<Object_08AEF1A8_entry> entry = g_channel_entry_array + index * 0x38u;
     const u32 value = entry->f4 & ~1u;
     entry->f4 = value;
 }

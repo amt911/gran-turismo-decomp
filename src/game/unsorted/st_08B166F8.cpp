@@ -123,16 +123,16 @@ GT_FUNCTION(0x08B17698u, func_08B17698, Word, (Game &game, u32 mode, u32 priorit
         {
             GT_FRAME(0x10u);
             push_node_with_values(game, &g_08D62B2C, 0x08B17044u, 0u);
-            Class_08CD91A0_construct_2(game, &g_08D6112C);
+            Class_08CD91A0_construct_2(game, &g_global_waiters);
         }
-        return RecursiveLock_reset(game, &g_08D61100);
+        return RecursiveLock_reset(game, &g_recursive_lock);
     } else if (mode == 0u) {
         if (priority != 0xFFFFu) return 0xFFFFu;
         {
             GT_FRAME(0x10u);
             func_08B28BE0(game);
         }
-        return Class_08CD91A0_destroy(game, &g_08D6112C);
+        return Class_08CD91A0_destroy(game, &g_global_waiters);
     } else {
         return 1u;
     }
@@ -145,17 +145,17 @@ GT_FUNCTION(0x08B17D00u, run_static_init_or_teardown, Void, (Game &game, u32 mod
     if (mode == 1u) {
         if (priority != 0xFFFFu) return;
         Class_08CD91C8_construct_2(game, &g_08D62BD8);
-        const u32 head = g_08D77350;
+        const u32 head = g_global_list_head;
         const u32 value = g_08CE0A2C;
         g_08D62BD0 = head;
-        g_08D77350 = &g_08D62BD0;
+        g_global_list_head = &g_08D62BD0;
         g_08D62BD4 = &g_08D62BD8;
         put(game, frame.at(0u), data_08D62C88);
         put(game, frame.at(4u), value);
-        func_08B2B97C(game, pointer_cast<Object_08B2B97C>(&g_08D62B80), frame.at(0u));
+        func_08B2B97C(game, pointer_cast<Object_08B2B97C>(&g_block_pool), frame.at(0u));
     } else if (mode == 0u) {
         if (priority != 0xFFFFu) return;
-        func_08B2B910(game, &g_08D62B80);
+        func_08B2B910(game, &g_block_pool);
         Class_08CD91C8_destroy(game, &g_08D62BD8);
     }
 }

@@ -610,18 +610,18 @@ GT_FUNCTION(0x08BB3490u, free_heap_block, Void, (Game &game, Ptr<Object_08BB3490
     if (block == 0u) {
         return;
     }
-    if (g_08D75F50->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75F50))) != 0u) {
+    if (g_pool_state_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_pool_state_is_ready))) != 0u) {
         g_08D75F74 = 0x1001u;
-        g_08D75F68 = &g_08D75F68;
+        g_pool_list_sentinel = &g_pool_list_sentinel;
         g_08D75F6C = 0u;
         g_08D75F60 = 0u;
         g_08D75F64 = 0u;
-        g_08D75F70 = &g_08D75F68;
+        g_08D75F70 = &g_pool_list_sentinel;
         g_08D75F78 = 0u;
         g_08D75F7C = 0u;
         g_08D75F80 = 0u;
-        g_08D75F5C->begin = 0u;
-        cxa_guard_release(game, &g_08D75F50);
+        g_pool_state->begin = 0u;
+        cxa_guard_release(game, &g_pool_state_is_ready);
         libc_atexit(game, 0x088B8234u);
     }
     Ptr<Object_08BB3490_after> previous = g_08D75F70;

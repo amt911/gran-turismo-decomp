@@ -19,7 +19,7 @@ namespace {
 // three vectors at +0x30, +0x24, +0x18 and 0x08A780B0(this).
 u32 destroy_with_vectors(Game &game, u32 self) {
     GT_FRAME(0x20u);
-    put(game, self, methods_08CBB598);
+    put(game, self, methods_of_mRenderContext);
     gt_libc_free(game, word(game, self + 0xB0u));
     gt_libc_free(game, word(game, self + 0x58u));
     clear_circular_holder_list(game, self + 0x178u);

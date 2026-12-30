@@ -22,7 +22,7 @@ GT_FUNCTION(0x08AB3DE4u, hRegexp_enlist_at_start, Word, (Game &game)) {
 
 // Tail-calls 0x08AB4248 with a0 = word at 0x08CFF90C (the address is left in v0).
 GT_FUNCTION(0x08AB43A8u, hRegexp_fill_class, Word, (Game &game)) {
-    return hRegexp_register_members(game, g_08CFF90C);
+    return hRegexp_register_members(game, g_regexp_class_handle);
 }
 
 // Tail-calls 0x08AB4B78 with a0 = 1 and a1 = 0xFFFF; no arguments read.
@@ -32,7 +32,7 @@ GT_FUNCTION(0x08AB4BC8u, hNumeric_enlist_at_start, Word, (Game &game)) {
 
 // Tail-calls 0x08AB4EE8 with a0 = word at 0x08CFF928 (the address is left in v0).
 GT_FUNCTION(0x08AB4FE0u, hNumeric_fill_class, Word, (Game &game)) {
-    return hNumeric_register_members(game, g_08CFF928);
+    return hNumeric_register_members(game, g_numeric_class_handle);
 }
 
 // Tail-calls 0x08C37B00(object, (s16)value).
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08AB55A8u, hBinaryWriter_enlist_at_start, Word, (Game &game)) {
 
 // Tail-calls 0x08AB5B2C with a0 = word at 0x08CFF948 (the address is left in v0).
 GT_FUNCTION(0x08AB5E44u, hBinaryWriter_fill_class, Word, (Game &game)) {
-    return hBinaryWriter_register_members(game, g_08CFF948);
+    return hBinaryWriter_register_members(game, g_binary_writer_class_handle);
 }
 
 // Tail-calls 0x08AB5FE8 with a0 = 1 and a1 = 0xFFFF; no arguments read.
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08AB6038u, hBinaryReader_enlist_at_start, Word, (Game &game)) {
 
 // Tail-calls 0x08AB6654 with a0 = word at 0x08CFF964 (the address is left in v0).
 GT_FUNCTION(0x08AB6958u, hBinaryReader_fill_class, Word, (Game &game)) {
-    return hBinaryReader_register_members(game, g_08CFF964);
+    return hBinaryReader_register_members(game, g_binary_reader_class_handle);
 }
 
 // String scanner (leaf): the cursor at *(self+4) is advanced past blanks; returns 0x3B at NUL, 0x20 at ';', 9 at ' ',

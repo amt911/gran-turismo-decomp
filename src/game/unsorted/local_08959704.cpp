@@ -101,12 +101,12 @@ GT_FUNCTION(0x08959704u, extrapolate_motion_from_sample, Void, (Game &game, Ptr<
     float scale = 1.0f;
     s32 index = 0;
     do {
-        const u32 counter = g_08CF3550;
+        const u32 counter = g_extrapolation_counter;
         float step_scale = rate;
         if (counter != 0u) {
             const bool ahead = index < static_cast<s32>(counter);
             step_scale = ordered_mul(scale, rate);
-            if (ahead) scale = ordered_sub(scale, g_08CF354C);
+            if (ahead) scale = ordered_sub(scale, g_motion_extrapolation_scale);
         }
         for (u32 k = 0u; k != 2u; ++k) {
             const float velocity = state->f14[k];

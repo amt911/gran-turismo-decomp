@@ -44,12 +44,12 @@ using namespace structured;
 // returns the slot's id (+8) or -1 on failure (logging when the flag at 0x08CDFB3C has bit 0).
 GT_FUNCTION(0x08AF0508u, allocate_channel_slot, Word, (Game &game, u32 index, u32 kind, Ptr<u8> buffer, u32 flags)) {
     constexpr u32 kPool = &g_08D41AD0;
-    constexpr u32 kHead = &g_08D42018;
-    constexpr u32 kLogFlag = &g_08CDFB3C;
+    constexpr u32 kHead = &g_channel_list_head;
+    constexpr u32 kLogFlag = &g_log_flags;
     GT_FRAME(0x20u);
     auto log = [&](u32 line, u32 text, u32 detail) {
         if ((word(game, kLogFlag) & 1u) != 0u) {
-            log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, line, text, detail);
+            log_formatted_message(game, g_logger->f0, text_08C91F50, line, text, detail);
         }
     };
     auto fail = [&]() -> u32 {
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08AF0508u, allocate_channel_slot, Word, (Game &game, u32 index, u3
 // (func_08C7AA20 / func_08C7AA08) its buffer +0x18 is freed (call_hook_if_non_null), the fields +0xC..+0x2C are cleared and the
 // node moves from its list to the free list at 0x08D42028.
 GT_FUNCTION(0x08AF07C8u, stop_and_free_channel, Word, (Game &game, u32 index, u32 wait)) {
-    constexpr u32 kFree = &g_08D42028;
+    constexpr u32 kFree = &g_channel_free_list;
     GT_FRAME(0x20u);
     const Ptr<Object_08AEFCF0> channel = get_active_record_3(game, index, 0u);
     if (channel == 0u) return channel;
@@ -137,10 +137,10 @@ GT_FUNCTION(0x08AF07C8u, stop_and_free_channel, Word, (Game &game, u32 index, u3
     while (signed_of(channel->use_count) > 0) platform::delay_thread(game, 10000u);
     if (wait != 0u && signed_of(channel->used_size) > 0) {
         do {
-            platform::wait_event_flag(game, g_08D4200C, 1u << (channel->event_flag_index & 31u), 0x20u, 0u, 0u);
+            platform::wait_event_flag(game, g_channel_event_flag, 1u << (channel->event_flag_index & 31u), 0x20u, 0u, 0u);
         } while (signed_of(channel->used_size) > 0);
     }
-    platform::wait_semaphore(game, g_08D42008, 1, 0u);
+    platform::wait_semaphore(game, g_channel_semaphore, 1, 0u);
     call_hook_if_non_null(game, channel->hook);
     const Ptr<Object_08AEFCF0> next = channel->next;
     channel->f10 = 0u;
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08AF07C8u, stop_and_free_channel, Word, (Game &game, u32 index, u3
     const Ptr<Object_08AEFCF0> back = channel->prev;
     channel->next = head;
     back->next = channel;
-    return platform::signal_semaphore(game, g_08D42008, 1);
+    return platform::signal_semaphore(game, g_channel_semaphore, 1);
 }
 
 GT_FUNCTION(0x08AF09E0u, set_channel_volumes, Word, (Game &game, u32 self, s32 width, s32 height, u32, u32, u32, u32, u32)) {
@@ -198,8 +198,8 @@ GT_FUNCTION(0x08AF0B78u, write_to_channel_ring, Void, (Game &game, u32 channel, 
     if (try_add_use(game, record) == 0u) return;
     if (record->start_flag != 0) {
         release_use(game, record);
-        if ((g_08CDFB3C->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_08CDFB40->f0, text_08C91F50, 0x1178u, text_08C926EC, channel);
+        if ((g_log_flags->f0 & 1u) != 0u) {
+            log_formatted_message(game, g_logger->f0, text_08C91F50, 0x1178u, text_08C926EC, channel);
         }
         return;
     }
@@ -207,8 +207,8 @@ GT_FUNCTION(0x08AF0B78u, write_to_channel_ring, Void, (Game &game, u32 channel, 
         const u32 size = record->buffer_size;
         if (signed_of(size) < signed_of(wanted)) {
             release_use(game, record);
-            if ((g_08CDFB3C->f0 & 1u) != 0u) {
-                const u32 log = g_08CDFB40->f0;
+            if ((g_log_flags->f0 & 1u) != 0u) {
+                const u32 log = g_logger->f0;
                 log_formatted_message(game, log, text_08C91F50, 0x1183u, text_08C926CC, u32(record->buffer_size), wanted);
             }
             return;
@@ -261,10 +261,10 @@ GT_FUNCTION(0x08AF0E20u, get_channel_long_value, DoubleWord, (Game &game, u32 se
     u32 low = 0xFFFFFFFFu;
     u32 high = 0xFFFFFFFFu;
     if (found != 0u) {
-        platform::wait_semaphore(game, g_08D42008, 1, 0u);
+        platform::wait_semaphore(game, g_channel_semaphore, 1, 0u);
         high = found->f34;
         low = found->f30;
-        platform::signal_semaphore(game, g_08D42008, 1);
+        platform::signal_semaphore(game, g_channel_semaphore, 1);
     }
     return pair(low, high);
 }
@@ -734,13 +734,13 @@ GT_FUNCTION(0x08AF1E98u, func_08AF1E98, Word, (Game &game, Ptr<Object_08AF11A0> 
     block->colour[0u] = 0.0f;
     self->draw_data = block;
     u32 answer = ((0x08D77278u + 0x8000u) & 0xFFFF0000u);
-    if (g_08D77270 == 0) {
-        if (static_cast<u32>(cxa_guard_acquire(game, &g_08D77270)) != 0u) {
-            g_08D77278 = methods_08CD7018;
-            answer = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D77270)));
+    if (g_list_state_holder_is_ready == 0) {
+        if (static_cast<u32>(cxa_guard_acquire(game, &g_list_state_holder_is_ready)) != 0u) {
+            g_list_state_holder = methods_08CD7018;
+            answer = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_list_state_holder_is_ready)));
         }
     }
-    self->owner = &g_08D77278;
+    self->owner = &g_list_state_holder;
     return answer;
 }
 

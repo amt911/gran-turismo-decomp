@@ -26,7 +26,7 @@ using namespace structured;
 // with the source holder `source` (a1).
 GT_FUNCTION(0x08A3F684u, mGameInputData_holder_from_2, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
-    Holder_copy(game, out, &g_08CF6ED8);
+    Holder_copy(game, out, &g_empty_holder);
     frame.close();
     mGameInputData_take_or_empty(game, out, source);
 }
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08A3F684u, mGameInputData_holder_from_2, Void, (Game &game, Ptr<u3
 // with the source holder `source` (a1).
 GT_FUNCTION(0x08A3F76Cu, mGamePort_holder_from_2, Void, (Game &game, Ptr<u32> out, u32 source)) {
     GT_FRAME(0x10u);
-    Holder_copy(game, out, &g_08CF6ED8);
+    Holder_copy(game, out, &g_empty_holder);
     frame.close();
     mGamePort_take_or_empty(game, out, source);
 }
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08A40FB0u, get_attribute, Void, (Game &game, u32 owner, Ptr<Object
     GT_FRAME(0x10u);
     const Ptr<Object_08C00DB4_result> end = find_attribute_map_entry(game, list + 0x2Cu, value);
     if (end == list + 0x30u) {
-        func_08A40C14(game, owner, &g_08CF6ED8);
+        func_08A40C14(game, owner, &g_empty_holder);
     } else {
         func_08A40C24(game, owner, address_of(end->f14));
     }
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A4101Cu, get_entry_or_empty, Void, (Game &game, Ptr<u32> owner, 
     GT_FRAME(0x10u);
     const Ptr<Object_08A4101C_end> end = find_mdom_node_map_entry(game, address_of(list->map), value);
     if (end == list + 0x18u) {
-        func_08A40C34(game, owner, &g_08CF6ED8);
+        func_08A40C34(game, owner, &g_empty_holder);
     } else {
         func_08A40C44(game, owner, address_of(end->f14));
     }
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08A41348u, get_list_element_or_default, Void, (Game &game, u32 obj
     get_entry_or_empty(game, &holder, source, value);
     const Ptr<Object_08A40BF8> result = holder;
     if (result == 0u) {
-        func_08A40C14(game, object, &g_08CF6ED8);
+        func_08A40C14(game, object, &g_empty_holder);
     } else {
         get_item_or_default(game, object, result, 0u);
     }
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08A43180u, mDomNode_construct, Void, (Game &game, Ptr<mDomNode> se
     const u32 second_sentinel = self + 0x30u;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CB88A8;
+    self->method_table = methods_of_mDomNode;
     first_list->string_tree.entry.f0 = 0u;
     first_list->string_tree.rightmost.f0 = first_sentinel;
     first_list->string_tree.node_colour = 0u;
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08A43180u, mDomNode_construct, Void, (Game &game, Ptr<mDomNode> se
     second_list->f14 = 0u;
     second_list->f8 = 0u;
     second_list->fC = second_sentinel;
-    put(game, self + 0x44u, &g_08D74FDC);
+    put(game, self + 0x44u, &g_empty_string_table);
 }
 
 // Script native (out, argc, args): with a positive argc (a1), asks 0x08A44CCC for the factory in the holder at frame.at(4)

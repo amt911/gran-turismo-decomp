@@ -44,7 +44,7 @@ static u32 create_object_300(Game &game, u32 owner, u32 first, u32 second) {
     GT_FRAME(0x30u);
     const u32 object = allocate_memory(game, 0x1Cu, 4u);
     SlotObject_construct(game, object);
-    put(game, object, methods_08CB8BD8);
+    put(game, object, methods_of_hMapArray);
     func_08A80FA4(game, object + 0x14u, first);
     func_08A983E8(game, object + 0x18u, second);
     put(game, frame.at(0u), object);
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08808690u, get_xml_file_text, Void, (Game &game, u32 result, Ptr<O
     request_file_with_zero_pair_2(game, built, text_slot->text, 1u);
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, copy + offset, word(game, built + offset));
     if (word(game, copy) != 0u) {
-        func_08A40C14(game, result, &g_08CF6ED8);
+        func_08A40C14(game, result, &g_empty_holder);
         return;
     }
     mXml_new_object(game, &holder);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x0880AFACu, mSpectatorDisplayFace_register_members, Word, (Game &ga
     call_pointer(game, handler, {self, frame.at(4u)});
     const u32 text = word(game, frame.at(4u));
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0 && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+    if (header != &g_empty_string_sentinel && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
         String_free_block(game, header);
     }
     const Ptr<Object_08808D54> object = mWidget_the_class(game);
@@ -193,7 +193,7 @@ GT_FUNCTION(0x0880AFACu, mSpectatorDisplayFace_register_members, Word, (Game &ga
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, self + 0x38u, object);
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x0880B53Cu);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x0880B53Cu);
     register_native_method(game, self, text_08C9839C, 0x0880AD64u);
     register_native_method(game, self, text_08C983A4, 0x0880B2D8u);
     register_native_method(game, self, text_08C983AC, 0x0880AE0Cu);
@@ -205,7 +205,7 @@ GT_FUNCTION(0x0880AFACu, mSpectatorDisplayFace_register_members, Word, (Game &ga
 GT_FUNCTION(0x0880B41Cu, mSpectatorDisplayFace_construct, Void, (Game &game, Ptr<mSpectatorDisplayFace> self)) {
     GT_FRAME(0x10u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->method_table = methods_08CBA3A0;
+    self->method_table = methods_of_mSpectatorDisplayFace;
     self->second_method_table = methods_08CBA5D8;
     const Ptr<Object_0880B41C_block> block = static_cast<u32>(operator_new(game, 0x1Cu));
     block->f0 = 0u;
@@ -213,8 +213,8 @@ GT_FUNCTION(0x0880B41Cu, mSpectatorDisplayFace_construct, Void, (Game &game, Ptr
     block->f8 = 0u;
     for (u32 i = 0u; i < 4u; ++i) block->fC[i] = 0u;
     self->inner_object.f0 = pointer_cast<Object_0880B34C_allocated>(block);
-    const Ptr<s8> guard = pointer_cast<s8>(&g_08D74FF8);
-    const Ptr<u32> global = &g_08D75000;
+    const Ptr<s8> guard = pointer_cast<s8>(&g_spectator_display_face_is_ready);
+    const Ptr<u32> global = &g_spectator_display_face_methods;
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
         *global = methods_08CBCBD0;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));

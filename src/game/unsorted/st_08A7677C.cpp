@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A80D88u, hMethodObject_register_members, Word, (Game &game, Ptr<
     call_address(game, method, {object, text});
     const u32 data = word(game, frame.at(4u));
     const u32 header = data - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, header);
         }

@@ -75,7 +75,7 @@ GT_FUNCTION(0x0881C3E8u, mCarCollection_register_members, Word, (Game &game, Ptr
     call_address(game, build, {script, text});
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const s32 uses = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }
@@ -84,8 +84,8 @@ GT_FUNCTION(0x0881C3E8u, mCarCollection_register_members, Word, (Game &game, Ptr
     const Ptr<Object_08808D54> previous = word(game, script + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, script + 0x38u, object);
-    register_method_by_symbol(game, script, &g_08CF6F14, 0x0881CD84u);
-    u32 result = register_value_member_with_pair(game, script, table_08CF6F24, 0x0881BE7Cu);
+    register_method_by_symbol(game, script, &g_method_symbol, 0x0881CD84u);
+    u32 result = register_value_member_with_pair(game, script, table_member_registrations, 0x0881BE7Cu);
     for (const Entry &entry : methods) result = register_native_method(game, script, entry.name, entry.callback);
     for (const Entry &entry : paired_methods) result = register_attribute(game, script, entry.name, entry.callback, entry.callback);
     return result;

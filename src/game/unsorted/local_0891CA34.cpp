@@ -33,7 +33,7 @@ GT_FUNCTION(0x0891CA34u, initialize_default_records, Word, (Game &game, u32 cate
     }
 
     {
-        const Ptr<Object_0891CA34_record> record = &g_08CF27B4;
+        const Ptr<Object_0891CA34_record> record = &g_vehicle_relative_transform_table;
         record->f0 = 0u;
         record->f4 = 2.0f;
         record->f8 = 5.0f;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x0891CA34u, initialize_default_records, Word, (Game &game, u32 cate
         record->f88 = 50.0f;
     }
     {
-        const Ptr<Object_0891CA34_record_v2> record = &g_08CF26DC;
+        const Ptr<Object_0891CA34_record_v2> record = &g_four_phase_table_default;
         clear_record_463(game, record);
         record->f0 = 0u;
         record->f4 = 1.489964f;
@@ -134,7 +134,7 @@ GT_FUNCTION(0x0891CA34u, initialize_default_records, Word, (Game &game, u32 cate
         record->f44 = 1000.0f;
     }
     {
-        const Ptr<Object_0891CA34_record_v19> record = &g_08CF2604;
+        const Ptr<Object_0891CA34_record_v19> record = &g_four_phase_table_one;
         clear_record_463(game, record);
         record->f0 = -2.638137f;
         record->f4 = 1.330914f;
@@ -196,7 +196,7 @@ GT_FUNCTION(0x0891CA34u, initialize_default_records, Word, (Game &game, u32 cate
         record->f44 = 1000.0f;
     }
     {
-        const Ptr<Object_0891CA34_record_v22> record = &g_08CF252C;
+        const Ptr<Object_0891CA34_record_v22> record = &g_four_phase_table_two;
         clear_record_463(game, record);
         record->f0 = -2.363279f;
         record->f4 = 0.410214f;
@@ -261,7 +261,7 @@ GT_FUNCTION(0x0891CA34u, initialize_default_records, Word, (Game &game, u32 cate
         record->f44 = 1000.0f;
     }
     {
-        const Ptr<Object_0891CA34_record_v3> record = &g_08CF2454;
+        const Ptr<Object_0891CA34_record_v3> record = &g_four_phase_table_three;
         clear_record_463(game, record);
         record->f0 = -1.265409f;
         record->f4 = 1.5353f;
@@ -320,7 +320,7 @@ GT_FUNCTION(0x0891CA34u, initialize_default_records, Word, (Game &game, u32 cate
         record->f44 = 1000.0f;
     }
     {
-        const Ptr<Object_0891CA34_record_v6> record = &g_08CF237C;
+        const Ptr<Object_0891CA34_record_v6> record = &g_three_phase_table_other;
         clear_record_463(game, record);
         record->f0 = -1.891676f;
         record->f4 = 0.951335f;
@@ -383,7 +383,7 @@ GT_FUNCTION(0x0891CA34u, initialize_default_records, Word, (Game &game, u32 cate
         record->f44 = 1000.0f;
     }
     {
-        const Ptr<Object_0891CA34_record_v9> record = &g_08CF22A4;
+        const Ptr<Object_0891CA34_record_v9> record = &g_three_phase_table_one;
         clear_record_463(game, record);
         record->f0 = -0.737239f;
         record->f4 = 1.020817f;
@@ -446,7 +446,7 @@ GT_FUNCTION(0x0891CA34u, initialize_default_records, Word, (Game &game, u32 cate
         record->f44 = 1000.0f;
     }
     {
-        const Ptr<Object_0891CA34_record_v12> record = &g_08CF225C;
+        const Ptr<Object_0891CA34_record_v12> record = &g_timed_row_pose_table;
         // The one record cleared through the pointer at 0x08CB6068; its fields are set at the fixed address.
         clear_record_463(game, g_08CB6068);
         record->f0 = -2.064677f;
@@ -467,7 +467,7 @@ GT_FUNCTION(0x0891CA34u, initialize_default_records, Word, (Game &game, u32 cate
         record->f44 = 1000.0f;
     }
     {
-        const Ptr<Object_0891CA34_record_v14> record = &g_08CF213C;
+        const Ptr<Object_0891CA34_record_v14> record = &g_vehicle_pose_table;
         clear_record_463(game, record);
         record->f0 = -2.232266f;
         record->f4 = 0.706658f;

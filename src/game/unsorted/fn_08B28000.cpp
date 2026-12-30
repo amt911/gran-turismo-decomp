@@ -709,7 +709,7 @@ GT_FUNCTION(0x08B29D9Cu, compute_crc64, DoubleWord, (Game &game, Ptr<u8> begin, 
 // hash_word_crc32(value) -> the table-driven hash of its four bytes (low first), starting from 0:
 // h = table[(h ^ byte) & 0xFF] ^ (h >> 8), the CRC-32 update step without the initial inversion.
 GT_FUNCTION(0x08B29E40u, hash_word_crc32, Word, (Game &game, u32 value)) {
-    constexpr u32 kByteTable = data_08CDA288;
+    constexpr u32 kByteTable = data_crc32_byte_table;
     u32 hash = 0u;
     for (int i = 0; i < 4; ++i, value >>= 8)
         hash = word(game, kByteTable + (((hash ^ value) & 0xFFu) << 2)) ^ (hash >> 8);
@@ -1170,7 +1170,7 @@ GT_FUNCTION(0x08B2B288u, forward_request_to_accepting_object, Word, (Game &game,
 // call_listed_first_hook() / call_listed_objects_slot_8(): the virtual +0x8 of each object of the chains at 0x08D773F4 / 0x08D773EC.
 GT_FUNCTION(0x08B2B2E4u, call_listed_first_hook, Void, (Game &game)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08B2B2E4_node> node = g_08D773F4; node != 0u; node = node->f0) {
+    for (Ptr<Object_08B2B2E4_node> node = g_hook_list_head; node != 0u; node = node->f0) {
         const Ptr<Object_08B2B2E4_object> object = node->f4;
         (void)call_pointer(game, object->f0->f8, {object});
     }
@@ -1179,7 +1179,7 @@ GT_FUNCTION(0x08B2B2E4u, call_listed_first_hook, Void, (Game &game)) {
 GT_FUNCTION(0x08B2B330u, call_listed_second_hook, Void, (Game &game)) {
     GT_FRAME(0x10u);
     {
-        for (Ptr<Object_08B2B330_node> node = g_08D773F4; node != 0u; node = node->f0) {
+        for (Ptr<Object_08B2B330_node> node = g_hook_list_head; node != 0u; node = node->f0) {
             const Ptr<Object_08B2B330_object> object = node->f4;
             call_pointer(game, object->f0->fC, {object});
         }
@@ -1193,19 +1193,19 @@ GT_FUNCTION(0x08B2B3ECu, func_08B2B3EC, Word, (Game &game, u32 first)) {
 
 // -1 when the global is set, else 0.
 GT_FUNCTION(0x08B2B420u, func_08B2B420, Word, (Game &game)) {
-    const u32 flag = g_08D68CF4;
+    const u32 flag = g_locked_counter;
     return flag != 0u ? 0xFFFFFFFFu : 0u;
 }
 
 // 0x08B34888(0x08D68CC8), then the counter at 0x08D68CF4 grows by a0 and 0x08D68CC8 is tail-called through 0x08B34B24.
 GT_FUNCTION(0x08B2B490u, add_to_locked_counter, Void, (Game &game, u32 amount)) {
-    constexpr u32 kCounter = &g_08D68CF4;
+    constexpr u32 kCounter = &g_locked_counter;
     {
         GT_FRAME(0x10u);
-        RecursiveLock_acquire(game, &g_08D68CC8);
+        RecursiveLock_acquire(game, &g_locked_counter_lock);
     }
     put(game, kCounter, word(game, kCounter) + amount);
-    RecursiveLock_release(game, &g_08D68CC8);
+    RecursiveLock_release(game, &g_locked_counter_lock);
 }
 
 // allocate_aligned_with_retry(alignment, size) -> the block gt_libc_memalign(alignment, size) gives; while it gives none: delay_briefly() and, the first time, the

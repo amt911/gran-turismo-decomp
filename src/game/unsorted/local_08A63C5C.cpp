@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A63C5Cu, run_until_stack_depth, Word, (Game &game, Ptr<Object_08
             const Ptr<Object_08A63C5C_item> item = cursor->f0;
             const u32 tag = item->f4 >> 8;
             if (tag != 0u) self->tag = tag;
-            if (g_08CFF20C != 0u && self->f58 == 0u) self->f58 = 1u;
+            if (g_stack_depth_flag != 0u && self->f58 == 0u) self->f58 = 1u;
             self->cursor = cursor + 4u;
             call_virtual(game, item, 0x14u, {item, self, item});
             step = state_table->f0[self->state];

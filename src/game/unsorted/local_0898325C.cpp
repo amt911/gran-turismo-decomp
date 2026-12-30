@@ -24,8 +24,8 @@ namespace {
 // and `this`. The two bodies are byte-identical.
 u32 destroy_with_members(Game &game, u32 self) {
     GT_FRAME(0x30u);
-    const u32 empty = &g_08D74FD0;
-    put(game, self, methods_08CCCAB8);
+    const u32 empty = &g_empty_string_sentinel;
+    put(game, self, methods_of_mToolTipFace);
     put(game, self + 0x38u, methods_08CCCCF4);
     gt_core_holder_destroy(game, self + 0x1F8u);
     gt_core_holder_destroy(game, self + 0x1F4u);

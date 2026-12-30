@@ -35,8 +35,8 @@ GT_FUNCTION(0x08817A68u, mCalendar_enlist_class, Word, (Game &game, u32 selector
             return 1u;
         }
         if (code != 0xFFFFu) return 0xFFFFu;
-        func_08B2095C(game, &g_08CE2AA4, data_08C87DD0, 5u);
-        func_08B2095C(game, &g_08CE2A9C, data_08C87DA8, 5u);
+        func_08B2095C(game, &g_mcalendar_garage_event_map, data_08C87DD0, 5u);
+        func_08B2095C(game, &g_mcalendar_run_course_event_map, data_08C87DA8, 5u);
     }
     return ClassRecord_enlist(game, &g_08CE2A80, text_08C98D3C, 0x1Cu, 0x08817A1Cu, 0x08818C2Cu, 0x08817A40u);
 }

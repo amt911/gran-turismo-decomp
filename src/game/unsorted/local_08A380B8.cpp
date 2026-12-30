@@ -42,7 +42,7 @@ u32 tree_lower_bound(Game &game, u32 tree, u32 key_pointer) {
 // Puts the vtable in the object, calls get_or_reset_shared_instance(1) and ends in SlotObject_destroy(object).
 GT_FUNCTION(0x08A380B8u, mRandom_destroy_2, Word, (Game &game, Ptr<mRandom> object)) {
     GT_FRAME(0x10u);
-    object->method_table = methods_08CD16E0;
+    object->method_table = methods_of_mRandom;
     get_or_reset_shared_instance(game, 1u);
     frame.close();
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));

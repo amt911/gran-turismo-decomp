@@ -50,7 +50,7 @@ static u32 construct_linked_object_566(Game &game, u32 self, u32 a1, u32 target,
     {
         GT_FRAME(0x20u);
         mNodeEvent_construct(game, self, a1);
-        put(game, self, methods_08CBCAB0);
+        put(game, self, methods_of_mScriptEvent);
         put(game, self + 0x20u, target);
         if (target != 0u) gt_core_object_retain_weak(game, target);
         Holder_copy_3(game, self + 0x24u, source);
@@ -63,18 +63,18 @@ GT_FUNCTION(0x089946BCu, mScrollable_construct_2, Void, (Game &game, Ptr<mScroll
     {
         GT_FRAME(0x10u);
         mComposite_construct_2(game, pointer_cast<mComposite>(self));
-        self->method_table = methods_08CC8EC0;
+        self->method_table = methods_of_mScrollable;
         self->second_method_table = methods_08CC9118;
-        func_08A0EB5C(game, address_of(self->holder), &g_08CF6ED8);
+        func_08A0EB5C(game, address_of(self->holder), &g_empty_holder);
     }
-    func_08A0EB5C(game, self + 0x11Cu, &g_08CF6ED8);
+    func_08A0EB5C(game, self + 0x11Cu, &g_empty_holder);
 }
 
 // Destructor of the object in a0: its two vtables, the holders at +0x11C and +0x118, then the base destructor.
 GT_FUNCTION(0x08994DC4u, mScrollable_destroy, Word, (Game &game, Ptr<mScrollable> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = methods_08CC8EC0;
+        self->method_table = methods_of_mScrollable;
         self->second_method_table = methods_08CC9118;
         gt_core_holder_destroy(game, self + 0x11Cu);
         gt_core_holder_destroy(game, address_of(self->holder));
@@ -86,12 +86,12 @@ GT_FUNCTION(0x08994DC4u, mScrollable_destroy, Word, (Game &game, Ptr<mScrollable
 GT_FUNCTION(0x0899501Cu, mScrollRange_construct_2, Word, (Game &game, Ptr<mScrollRange> self)) {
     GT_FRAME(0x10u);
     mScrollable_construct_2(game, pointer_cast<mScrollable>(self));
-    self->method_table = methods_08CC9AE8;
+    self->method_table = methods_of_mScrollRange;
     self->method_table_2 = methods_08CC9D40;
     self->maximum = 0.0f;
     self->f120 = 0u;
     self->minimum = 0.0f;
-    return methods_08CC9AE8;
+    return methods_of_mScrollRange;
 }
 
 // Sets up the object in a0: passes a temporary string (0x08CA4294) to its virtual +0x108, replaces the weak-held object at +0x38
@@ -107,7 +107,7 @@ GT_FUNCTION(0x08995794u, mScrollRange_register_members, Word, (Game &game, Ptr<O
     // Release the temporary: its reference-counted header sits 0xC bytes before the text.
     const u32 text = word(game, string);
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const s32 count = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
         if (count <= 0) String_free_block(game, header);
     }
@@ -147,10 +147,10 @@ GT_FUNCTION(0x089996B8u, get_adjustment_value, Float, (Game &game, Ptr<Object_08
 // Under the lock at 0x08CF45FC, returns the node at a0+0x138 if it exists and its word +4 is set, else 0.
 GT_FUNCTION(0x089999CCu, get_live_held_object, Word, (Game &game, Ptr<Object_089999CC> self)) {
     GT_FRAME(0x10u);
-    gt_libc_page_heap_heap_lock(game, &g_08CF45FC);
+    gt_libc_page_heap_heap_lock(game, &g_scroll_box_object_mutex);
     const Ptr<Object_089999CC_result> node = self->f138;
     const Ptr<Object_089999CC_result> found = node != 0u && node->f4 != 0u ? node : nullptr;
-    gt_libc_page_heap_heap_unlock(game, &g_08CF45FC);
+    gt_libc_page_heap_heap_unlock(game, &g_scroll_box_object_mutex);
     return found;
 }
 
@@ -158,7 +158,7 @@ GT_FUNCTION(0x089999CCu, get_live_held_object, Word, (Game &game, Ptr<Object_089
 GT_FUNCTION(0x0899A984u, mScrollArea_construct_2, Word, (Game &game, Ptr<mScrollArea> self)) {
     GT_FRAME(0x10u);
     mScrollable_construct_2(game, pointer_cast<mScrollable>(self));
-    self->method_table = methods_08CC9138;
+    self->method_table = methods_of_mScrollArea;
     self->second_method_table = methods_08CC9390;
     self->v_scacing = 0u;
     self->inner_pad_left = 0u;
@@ -166,7 +166,7 @@ GT_FUNCTION(0x0899A984u, mScrollArea_construct_2, Word, (Game &game, Ptr<mScroll
     self->inner_pad_top = 0u;
     self->inner_pad_bottom = 0u;
     self->h_scacing = 0u;
-    return methods_08CC9138;
+    return methods_of_mScrollArea;
 }
 
 // Static initialiser (initialize = 1, priority = 0xFFFF): sets up two static objects and registers six named values, copied from the

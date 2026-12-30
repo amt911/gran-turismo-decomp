@@ -23,7 +23,7 @@ u32 register_indexed_object(Game &game, u32 self, u32 index, u32 size, u32 init,
     GT_FRAME(0x120u);
     GT_LOCAL(u8, local_0, 0u);
     libc_strcpy(game, address_of(local_0), self + 0xCu);
-    const u32 table_entry = table_08CDDE40[index];
+    const u32 table_entry = table_item_names[index];
     append_c_string_at_end(game, &local_0, table_entry);
     const u32 created = static_cast<u32>(operator_new(game, size));
     call_address(game, init, {created});
@@ -35,7 +35,7 @@ u32 register_indexed_object(Game &game, u32 self, u32 index, u32 size, u32 init,
     // a1 = the buffer and a2 = the name literal are set before the branch; 0x089372C8 reads both.
     const u32 first = find_largest_file_size(game, self, address_of(local_0), name);
     const u32 second = func_08937AFC(game, 0x10u, first);
-    const u32 table2 = word(game, table_08CDDE0C + word(game, self + 8u) * 4u);
+    const u32 table2 = word(game, table_mode_names + word(game, self + 8u) * 4u);
     append_c_string_at_end(game, &local_0, table2);
     append_c_string_at_end(game, &local_0, name);
     return call_address(game, install, {word(game, self + index * 4u + store_offset), address_of(local_0), second, first}).v0;

@@ -86,7 +86,7 @@ GT_FUNCTION(0x08B73D9Cu, install_unwind_context, Word, (Game &game, Ptr<Object_0
     visible.set(5u, scene);
     visible.set(4u, holder);
     if (holder->f74 == 0u) {
-        if (g_08D72BD1 != 4u) {
+        if (g_unwind_context_state != 4u) {
             (void)func_08B77B04(game);
             const u32 result = evaluate_bytecode(game, scene, holder, arg2, arg3);
             put(game, frame.at(0x2Cu), 0x08B73ED0u);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08B73D9Cu, install_unwind_context, Word, (Game &game, Ptr<Object_0
     visible.set(3u, data_08D72CE6);
     u32 target = scene;
     u32 source = holder;
-    for (u32 size = table_08D72BB4; size != data_08D72CE6; ++size, target += 4u, source += 4u) {
+    for (u32 size = table_bytecode_kinds; size != data_08D72CE6; ++size, target += 4u, source += 4u) {
         const Ptr<u8> from = word(game, source);
         const Ptr<Object_0880D054_2> to = word(game, target);
         if (from != 0u && to != 0u && to != from) {
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B73D9Cu, install_unwind_context, Word, (Game &game, Ptr<Object_0
         visible.~VisibleRegisters();
         return 0u;
     }
-    if (g_08D72BD1 != 4u) {
+    if (g_unwind_context_state != 4u) {
         (void)func_08B77B04(game);
         const u32 result = evaluate_bytecode(game, scene, holder, arg2, arg3);
         put(game, frame.at(0x2Cu), 0x08B73ED0u);

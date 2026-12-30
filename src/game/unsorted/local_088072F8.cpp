@@ -62,13 +62,13 @@ GT_FUNCTION(0x088072F8u, register_script_structures, Void, (Game &game, Ptr<Obje
     create_named_structure_2(game, frame.at(0x16Cu), text_08C97E70, 0xF0u);
     create_named_structure_2(game, frame.at(0x17Cu), text_08C97E7C, 0x18u);
 
-    register_entry(game, frame, 0x17Cu, 0x164u, text_08C97E88, 0xACu, text_08C97E8C, 0x160u, methods_08CB7E20, 0u);
-    register_entry(game, frame, 0x17Cu, 0x15Cu, text_08C97E94, 0xA4u, text_08C97E9C, 0x158u, methods_08CB79B8, 8u);
-    register_entry(game, frame, 0x17Cu, 0x154u, text_08C97EA4, 0x9Cu, text_08C97EAC, 0x150u, methods_08CB7840, 0xCu);
-    register_entry(game, frame, 0x17Cu, 0x14Cu, text_08C97EB4, 0x94u, text_08C97EAC, 0x148u, methods_08CB7840, 0xDu);
-    register_entry(game, frame, 0x17Cu, 0x144u, text_08C97EBC, 0x8Cu, text_08C97EAC, 0x140u, methods_08CB7840, 0xEu);
-    register_entry(game, frame, 0x17Cu, 0x13Cu, text_08C97EC8, 0x84u, text_08C97EAC, 0x138u, methods_08CB7840, 0xFu);
-    register_entry(game, frame, 0x17Cu, 0x134u, text_08C97ED0, 0x7Cu, text_08C97ED8, 0x130u, methods_08CB7CA8, 0x10u);
+    register_entry(game, frame, 0x17Cu, 0x164u, text_08C97E88, 0xACu, text_08C97E8C, 0x160u, methods_of_stULong, 0u);
+    register_entry(game, frame, 0x17Cu, 0x15Cu, text_08C97E94, 0xA4u, text_08C97E9C, 0x158u, methods_of_stInt, 8u);
+    register_entry(game, frame, 0x17Cu, 0x154u, text_08C97EA4, 0x9Cu, text_08C97EAC, 0x150u, methods_of_stByte, 0xCu);
+    register_entry(game, frame, 0x17Cu, 0x14Cu, text_08C97EB4, 0x94u, text_08C97EAC, 0x148u, methods_of_stByte, 0xDu);
+    register_entry(game, frame, 0x17Cu, 0x144u, text_08C97EBC, 0x8Cu, text_08C97EAC, 0x140u, methods_of_stByte, 0xEu);
+    register_entry(game, frame, 0x17Cu, 0x13Cu, text_08C97EC8, 0x84u, text_08C97EAC, 0x138u, methods_of_stByte, 0xFu);
+    register_entry(game, frame, 0x17Cu, 0x134u, text_08C97ED0, 0x7Cu, text_08C97ED8, 0x130u, methods_of_stLong, 0x10u);
 
     // a copied entry into the 0x16C manager, then its method binding
     {
@@ -90,13 +90,13 @@ GT_FUNCTION(0x088072F8u, register_script_structures, Void, (Game &game, Ptr<Obje
     create_named_structure_2(game, frame.at(0x17Cu), text_08C97E7C, 0x18u);
     define_holder_by_name(game, manager_at(game, frame, 0x170u), frame.at(0x17Cu));
 
-    register_entry(game, frame, 0x17Cu, 0x128u, text_08C97E88, 0x70u, text_08C97E8C, 0x124u, methods_08CB7E20, 0u);
-    register_entry(game, frame, 0x17Cu, 0x120u, text_08C97EFC, 0x68u, text_08C97E9C, 0x11Cu, methods_08CB79B8, 8u);
-    register_entry(game, frame, 0x17Cu, 0x118u, text_08C97EA4, 0x60u, text_08C97EAC, 0x114u, methods_08CB7840, 0xCu);
-    register_entry(game, frame, 0x17Cu, 0x110u, text_08C97EB4, 0x58u, text_08C97EAC, 0x10Cu, methods_08CB7840, 0xDu);
-    register_entry(game, frame, 0x17Cu, 0x108u, text_08C97EBC, 0x50u, text_08C97EAC, 0x104u, methods_08CB7840, 0xEu);
-    register_entry(game, frame, 0x17Cu, 0x100u, text_08C97EC8, 0x48u, text_08C97EAC, 0xFCu, methods_08CB7840, 0xFu);
-    register_entry(game, frame, 0x17Cu, 0xF8u, text_08C97ED0, 0x40u, text_08C97ED8, 0xF4u, methods_08CB7CA8, 0x10u);
+    register_entry(game, frame, 0x17Cu, 0x128u, text_08C97E88, 0x70u, text_08C97E8C, 0x124u, methods_of_stULong, 0u);
+    register_entry(game, frame, 0x17Cu, 0x120u, text_08C97EFC, 0x68u, text_08C97E9C, 0x11Cu, methods_of_stInt, 8u);
+    register_entry(game, frame, 0x17Cu, 0x118u, text_08C97EA4, 0x60u, text_08C97EAC, 0x114u, methods_of_stByte, 0xCu);
+    register_entry(game, frame, 0x17Cu, 0x110u, text_08C97EB4, 0x58u, text_08C97EAC, 0x10Cu, methods_of_stByte, 0xDu);
+    register_entry(game, frame, 0x17Cu, 0x108u, text_08C97EBC, 0x50u, text_08C97EAC, 0x104u, methods_of_stByte, 0xEu);
+    register_entry(game, frame, 0x17Cu, 0x100u, text_08C97EC8, 0x48u, text_08C97EAC, 0xFCu, methods_of_stByte, 0xFu);
+    register_entry(game, frame, 0x17Cu, 0xF8u, text_08C97ED0, 0x40u, text_08C97ED8, 0xF4u, methods_of_stLong, 0x10u);
 
     // copied entries into the 0x170 manager (priorities 0 and 0xF0), then its method binding
     {
@@ -126,15 +126,15 @@ GT_FUNCTION(0x088072F8u, register_script_structures, Void, (Game &game, Ptr<Obje
 
     // descriptor 0x174 (8 bytes) and the entries registered through it
     create_named_structure_2(game, frame.at(0x174u), text_08C97F14, 8u);
-    register_entry(game, frame, 0x174u, 0xE8u, text_08C97F20, 0x30u, text_08C97E9C, 0xE4u, methods_08CB79B8, 0u);
-    register_entry(game, frame, 0x174u, 0xE0u, text_08C97F28, 0x28u, text_08C97E9C, 0xDCu, methods_08CB79B8, 4u);
+    register_entry(game, frame, 0x174u, 0xE8u, text_08C97F20, 0x30u, text_08C97E9C, 0xE4u, methods_of_stInt, 0u);
+    register_entry(game, frame, 0x174u, 0xE0u, text_08C97F28, 0x28u, text_08C97E9C, 0xDCu, methods_of_stInt, 4u);
     register_native_method(game, manager_at(game, frame, 0x174u), text_08C97F34, 0x08806730u);
 
     // descriptor 0x178 (0xC bytes) and the entries registered through it
     create_named_structure_2(game, frame.at(0x178u), text_08C97F40, 0xCu);
-    register_entry(game, frame, 0x178u, 0xD8u, text_08C97F4C, 0x20u, text_08C97E9C, 0xD4u, methods_08CB79B8, 0u);
-    register_entry(game, frame, 0x178u, 0xD0u, text_08C97EFC, 0x18u, text_08C97E9C, 0xCCu, methods_08CB79B8, 0u);
-    register_entry(game, frame, 0x178u, 0xC8u, text_08C97F54, 0x10u, text_08C97E9C, 0xC4u, methods_08CB79B8, 0u);
+    register_entry(game, frame, 0x178u, 0xD8u, text_08C97F4C, 0x20u, text_08C97E9C, 0xD4u, methods_of_stInt, 0u);
+    register_entry(game, frame, 0x178u, 0xD0u, text_08C97EFC, 0x18u, text_08C97E9C, 0xCCu, methods_of_stInt, 0u);
+    register_entry(game, frame, 0x178u, 0xC8u, text_08C97F54, 0x10u, text_08C97E9C, 0xC4u, methods_of_stInt, 0u);
     register_object_handlers(game, frame.at(0x178u));
 
     // the last group goes through the manager in 0x168, copying from the other descriptors
@@ -185,7 +185,7 @@ GT_FUNCTION(0x088072F8u, register_script_structures, Void, (Game &game, Ptr<Obje
 
     // publish the built handle, then bind the three methods on the target object
     register_three_methods(game, frame.at(0x168u));
-    g_08CE28E4 = word(game, frame.at(0x168u));
+    g_game_record_value = word(game, frame.at(0x168u));
     register_named_method(game, target_object(game, frame), text_08C97F74, 0x08805EFCu);
     register_named_method(game, target_object(game, frame), text_08C97F8C, 0x08805FD0u);
     register_named_method(game, target_object(game, frame), text_08C97FA8, 0x08806384u);

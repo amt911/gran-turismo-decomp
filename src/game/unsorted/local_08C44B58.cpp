@@ -27,24 +27,24 @@ static void build_static(Game &game, u32 object, u32 vtable, u32 link, u32 guard
 // Builds on first use the function-local statics that end at 0x08D772D8 and returns that address.
 static u32 init_statics(Game &game) {
     GT_FRAME(0x20u);
-    if (needs_construction(game, &g_08D74F98)) {
-        if (needs_construction(game, &g_08D74FA8)) {
-            if (needs_construction(game, &g_08D74FC8)) {
-                build_static(game, &g_08D7729C, data_08CD7988, data_08D772A8, &g_08D74FC8);
+    if (needs_construction(game, &g_guard_8_is_ready)) {
+        if (needs_construction(game, &g_linked_type_info_is_ready_b)) {
+            if (needs_construction(game, &g_linked_type_info_is_ready_c)) {
+                build_static(game, &g_linked_type_info_leaf, data_08CD7988, data_08D772A8, &g_linked_type_info_is_ready_c);
             }
-            g_08D772B8 = &g_08D7729C;
-            cxa_guard_release(game, &g_08D74FA8);
+            g_linked_type_info_node = &g_linked_type_info_leaf;
+            cxa_guard_release(game, &g_linked_type_info_is_ready_b);
         }
-        if (needs_construction(game, &g_08D74FA0)) {
-            build_static(game, &g_08D772AC, data_08CD7988, &g_08D772B8, &g_08D74FA0);
+        if (needs_construction(game, &g_linked_type_info_is_ready_a)) {
+            build_static(game, &g_08D772AC, data_08CD7988, &g_linked_type_info_node, &g_linked_type_info_is_ready_a);
         }
-        g_08D772E4 = &g_08D772AC;
-        cxa_guard_release(game, &g_08D74F98);
+        g_linked_type_info_node_3 = &g_08D772AC;
+        cxa_guard_release(game, &g_guard_8_is_ready);
     }
-    if (needs_construction(game, &g_08D74F90)) {
-        build_static(game, &g_08D772D8, data_08CD7994, &g_08D772E4, &g_08D74F90);
+    if (needs_construction(game, &g_guard_7_is_ready)) {
+        build_static(game, &g_linked_type_info_leaf_3, data_08CD7994, &g_linked_type_info_node_3, &g_guard_7_is_ready);
     }
-    return &g_08D772D8;
+    return &g_linked_type_info_leaf_3;
 }
 
 } // namespace

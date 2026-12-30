@@ -14,8 +14,8 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyStringRep = &g_08D74FD0;
-constexpr u32 kEmptyString = &g_08D74FDC;
+constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
+constexpr u32 kEmptyString = &g_empty_string_table;
 constexpr u32 kPropertyBase = methods_08CCD990;
 
 // Releases the shared string data at `data`, returning its allocation when the last reference is gone.

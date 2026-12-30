@@ -61,11 +61,11 @@ GT_FUNCTION(0x08982D24u, mToolTipFace_construct_2, Word, (Game &game, Ptr<mToolT
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     mWidget_construct_2(game, pointer_cast<mWidget>(self));
-    self->method_table = pointer_cast<Object_08982BE8_vtable>(methods_08CCCAB8);
+    self->method_table = pointer_cast<Object_08982BE8_vtable>(methods_of_mToolTipFace);
     self->members.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCCCF4);
     const Ptr<Object_0897D5D0> block = self + 0xF0u;
     Class_08CCE158_construct_2(game, block);
-    const u32 sentinel = &g_08D74FD0;
+    const u32 sentinel = &g_empty_string_sentinel;
     const Ptr<Object_089613A8> node = self + 0x1E4u;
     self->text = sentinel + 0xCu;
     self->text_node = node;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x089833FCu, func_089833FC, Void, (Game &game, Ptr<Object_089833FC> 
 GT_FUNCTION(0x08983404u, is_flag_active_in_mode, Word, (Game &game, Ptr<Object_08983404> self)) {
     u32 result = 0u;
     if (self->f37 != 0u) {
-        const u32 mode = g_08D69524->f0;
+        const u32 mode = g_language_setting->f0;
         const bool excluded = mode < 0xEu && ((1u << (mode & 31u)) & 0x3801u) != 0u;
         if (!excluded) result = 1u;
     }
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08983404u, is_flag_active_in_mode, Word, (Game &game, Ptr<Object_0
 // fetch_renderer_floats(this): copies the renderer's floats at +0x34/+0x38 to +0xAC/+0xB0 and clears
 // the renderer's flag 0x2000 (+0x58).
 GT_FUNCTION(0x08983440u, fetch_renderer_floats, Void, (Game &game, Ptr<Object_0897D5D0> self)) {
-    constexpr u32 kRenderer = &g_08CF68E8;
+    constexpr u32 kRenderer = &g_game_global;
     const Ptr<Object_08983440_renderer> renderer = word(game, kRenderer);
     self->fAC = renderer->f34;
     self->fB0 = renderer->f38;
@@ -272,8 +272,8 @@ GT_FUNCTION(0x08983B2Cu, fill_text_draw_record, Void, (Game &game, Ptr<Object_08
     } else {
         out->f48 = 0.0f;
         out->f4C = 0.0f;
-        out->f50 = g_08CDE764 + 0.0f;
-        out->f54 = g_08CDE760 + 0.0f;
+        out->f50 = g_default_width + 0.0f;
+        out->f54 = g_default_height + 0.0f;
     }
     if (self->f38 != 0u) {
         put8(game, out + 88u, static_cast<u8>(static_cast<u8>((get_table_entry_or_default(game, out, self->f3C)))));

@@ -61,12 +61,12 @@ GT_FUNCTION(0x0880D478u, mSceneFace_replace_current_object, Word, (Game &game, P
                 self->current_object.f0 = 0u;
             }
             self->current_object.f0 = pointer_cast<Object_0880C020>(block);
-            visible.set(1u, &g_08D750F8);
-            if (g_08D750F8 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D750F8)) != 0u) {
-                g_08D75100 = methods_08CBCD90;
-                cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D750F8));
+            visible.set(1u, &g_scene_face_is_ready);
+            if (g_scene_face_is_ready == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_scene_face_is_ready)) != 0u) {
+                g_scene_face_methods = methods_08CBCD90;
+                cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_scene_face_is_ready));
             }
-            self->current_object.f4 = &g_08D75100;
+            self->current_object.f4 = &g_scene_face_methods;
         }
     }
     return set_up_children_and_store_value(game, pointer_cast<Object_0880B5E8>(self->current_object.f0), value);
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08C75C94u, append_substring, Word, (Game &game, Ptr<Object_08C75C9
     data = string->f0;
     put(game, data - 4u, 0u);
     put(game, data - 0xCu, new_length);
-    data[new_length] = g_08CDBE28;
+    data[new_length] = g_text_terminator;
     frame.~Frame();
     registers.~VisibleRegisters();
     return string;

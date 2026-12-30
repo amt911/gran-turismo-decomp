@@ -30,8 +30,8 @@ namespace {
 // empty string is not counted. `scratch` is a stack byte the deallocation takes.
 static void release_string_366(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) {
-        give(ctx, &g_08D74FD0);
+    if (header == &g_empty_string_sentinel) {
+        give(ctx, &g_empty_string_sentinel);
         return;
     }
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
@@ -67,7 +67,7 @@ using namespace st_08A4037C;
 GT_FUNCTION(0x08A4037Cu, mGamePort_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
     replace_held_object_366(game.rt, game.ctx, self, text_08CADA50, frame.at(0u));
-    register_method_by_symbol(game, self, &g_08CF6F14, 0x08A40294u);
+    register_method_by_symbol(game, self, &g_method_symbol, 0x08A40294u);
     register_native_method(game, self, text_08CADA94, 0x08A3F7ACu);
     register_attribute(game, self, text_08CADA9C, 0x08A3FC30u, 0x08A40A54u);
     register_attribute_with_one_handler(game, self, text_08CADAA8, 0x08A3FCB0u, 0u);

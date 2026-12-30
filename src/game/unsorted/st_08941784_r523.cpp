@@ -16,7 +16,7 @@ using namespace gt::game::structured;
 
 // Maps an extent through the config gain curve: table 0x08CF2F54, the offset of the low knot, the offset of the high knot.
 static float gain_curve_r523(Runtime &rt, float extent, u32 low_offset, u32 high_offset) {
-    constexpr u32 table = &g_08CF2F54;
+    constexpr u32 table = &g_yaw_ratio_target;
     const float low = float_at(rt, table + low_offset);
     if (!(low < extent)) return 0.0f;
     const float high = float_at(rt, table + high_offset);

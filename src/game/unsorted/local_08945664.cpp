@@ -26,7 +26,7 @@ namespace {
 // a cut factor that scales the throttle at constants+0x534 (above 100 km/h through a spring filter). The early ends and the low-speed
 // path finish in the jump to 0x08945654(constants).
 GT_FUNCTION(0x08945664u, apply_traction_control, Void, (Game &game, Ptr<Car> car, Ptr<Object_08945630> control)) {
-    constexpr u32 kRace = &g_08CDE508;
+    constexpr u32 kRace = &g_settings_table;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, follower_slot, 4u);
     GT_LOCAL(u32, lead_slot, 8u);
@@ -172,8 +172,8 @@ GT_FUNCTION(0x08945664u, apply_traction_control, Void, (Game &game, Ptr<Car> car
             }
             if (scale < 0.0f) scale = 0.0f;
             float part = times(scale, span);
-            if (g_08CF2EA0 != 0u) {
-                scale = times(times(demand, g_08CF2E9C), scale);
+            if (g_traction_control_enabled != 0u) {
+                scale = times(times(demand, g_traction_control_scale), scale);
                 if (1.0f < scale) scale = 1.0f;
                 part = times(scale, span);
             }

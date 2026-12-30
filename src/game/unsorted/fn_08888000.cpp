@@ -735,15 +735,15 @@ GT_FUNCTION(0x0888A554u, create_default_object_pair, Word, (Game &game, Ptr<Obje
     object->f10 = 0u;
     object->f18 = 0xFFFFFFFFu;
     self->f0 = object;
-    const u32 flag = static_cast<u32>(g_08D75E78);
-    const Ptr<u32> slot = &g_08D75E84;
+    const u32 flag = static_cast<u32>(g_default_object_pair_is_ready);
+    const Ptr<u32> slot = &g_default_object_pair;
     if (flag != 0u) {
         result = flag;
     } else {
-        const u32 registered = static_cast<u32>(cxa_guard_acquire(game, &g_08D75E78)); result = registered;
+        const u32 registered = static_cast<u32>(cxa_guard_acquire(game, &g_default_object_pair_is_ready)); result = registered;
         if (registered != 0u) {
             *slot = methods_08CC1B48;
-            result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75E78)));
+            result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_default_object_pair_is_ready)));
         }
     }
     self->f4 = slot;

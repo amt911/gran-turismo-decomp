@@ -73,10 +73,10 @@ GT_FUNCTION(0x08B78E7Cu, seek_stream_3, Word, (Game &game, Ptr<Object_08B6197C_1
 // makes the call and, when it fails and has left an error number, stores that number in `errno_out`
 GT_FUNCTION(0x08B78EC8u, call_and_store_error, Word, (Game &game, Ptr<Object_08B78EC8> errno_out, u32 handle, u32 record)) {
     GT_FRAME(0x10u);
-    g_08D774A8 = 0u;
+    g_stored_errno = 0u;
     const u32 result = func_08B779D8(game, handle, record);
     if (result == 0xFFFFFFFFu) {
-        const u32 error = g_08D774A8;
+        const u32 error = g_stored_errno;
         if (error != 0u) errno_out->f0 = error;
     }
     return result;
@@ -397,7 +397,7 @@ GT_FUNCTION(0x08B79F58u, insert_thread_record, Word, (Game &game, u32 key, Ptr<O
     const u32 sign = static_cast<u32>(signed_of(key) >> 31) >> 27;
     const u32 slot = ((key + sign) & 0x1Fu) - sign;
     const u32 offset = slot << 2;  // s2
-    Ptr<Object_08B79F58_cell> cell = pointer_cast<Object_08B79F58_cell>(&g_08D72D1C);
+    Ptr<Object_08B79F58_cell> cell = pointer_cast<Object_08B79F58_cell>(&g_thread_record_chain);
     value->f37C = key;
     for (;;) {
         const Ptr<Object_08B79F58_entry> entry = cell + offset;
@@ -417,7 +417,7 @@ GT_FUNCTION(0x08B79F58u, insert_thread_record, Word, (Game &game, u32 key, Ptr<O
         cell = next;
     }
     platform::cpu_resume_intr(game, mask);
-    const Ptr<Object_08B79F58_cell> fresh = gt_libc_malloc_r(game, g_08CE0E60, 0x104u);
+    const Ptr<Object_08B79F58_cell> fresh = gt_libc_malloc_r(game, g_default_thread_data, 0x104u);
     gt_libc_memset(game, pointer_cast<u8>(fresh), 0u, 0x104u);
     put(game, fresh + offset + 4u, value);
     put(game, fresh + offset + 0x84u, key);
@@ -430,10 +430,10 @@ GT_FUNCTION(0x08B79F58u, insert_thread_record, Word, (Game &game, u32 key, Ptr<O
 // makes the call and, when it fails and has left an error number, stores that number in `errno_out`
 GT_FUNCTION(0x08B7A2C8u, open_file_storing_errno, Word, (Game &game, Ptr<Object_08B7865C> errno_out, u32 path, u32 flags, u32 mode)) {
     GT_FRAME(0x10u);
-    g_08D774A8 = 0u;
+    g_stored_errno = 0u;
     const u32 result = open_path_translate_flags(game, path, flags, mode);
     if (result == 0xFFFFFFFFu) {
-        const u32 error = g_08D774A8;
+        const u32 error = g_stored_errno;
         if (error != 0u) errno_out->f0 = error;
     }
     return result;

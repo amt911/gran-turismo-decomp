@@ -201,7 +201,7 @@ GT_FUNCTION(0x0881FB90u, binary_search_table, Word, (Game &game, u32 base, u32 s
 GT_FUNCTION(0x0881FC44u, find_table_index_by_value, Word, (Game &game, float search_value)) {
     GT_FRAME(0x20u);
     put(game, frame.at(8u), bits_of(search_value));
-    return binary_search_table(game, frame.at(0u), g_08CE2ACC, g_08CE2AD0, 0x10u, 0x0881FB5Cu);
+    return binary_search_table(game, frame.at(0u), g_entry_array, g_entry_array_count, 0x10u, 0x0881FB5Cu);
 }
 
 } // namespace gt::game

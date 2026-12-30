@@ -27,7 +27,7 @@ namespace {
 
 void release_cell(Game &game, u32 data, u32 flag) {
       // the delay slot of the beq
-    if (data - 0xCu == &g_08D74FD0) return;
+    if (data - 0xCu == &g_empty_string_sentinel) return;
     const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
       // the delay slot of the bgtz
     if (signed_of(references) <= 0) (void)String_free_block(game, data - 0xCu);
@@ -46,7 +46,7 @@ u32 ins_bits(u32 target, u32 source, unsigned pos, unsigned size) {
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (visible != 0u)`
 GT_FUNCTION(0x08983F74u, apply_object_draw_settings, Void, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08809BB0_1> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A4CDD8> record = g_08CF68E8;  // s0, the delay slot of the first jal
+    const Ptr<Object_08A4CDD8> record = g_game_global;  // s0, the delay slot of the first jal
     const float scale = mRenderContext_get_opacity(game, object);  // f20
     select_entry_with_scale(game, record, self->style);
     record->x_scale = self->scale_x;

@@ -21,7 +21,7 @@ namespace {
 
 void own_release_block(Game &game, u32 block, u32 scratch) {
     const u32 header = block - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     const s32 count = static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu));
     if (count <= 0) String_free_block(game, header);
 }

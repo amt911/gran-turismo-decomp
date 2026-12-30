@@ -60,8 +60,8 @@ static void move_holder_010(Runtime &rt, AllegrexContext &ctx, u32 destination, 
 // Drops one use of a reference-counted string given its characters; the shared empty string is left alone.
 static void release_string_010(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 scratch) {
     const u32 header = characters - 0xCu;
-    give(ctx, &g_08D74FD0);
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);
+    if (header == &g_empty_string_sentinel) return;
     const u32 uses = call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu});
     if (signed_of(uses) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
@@ -246,8 +246,8 @@ GT_FUNCTION(0x088357A0u, mRaceFadeActor_register_members, Word, (Game &game, Ptr
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, found);
 
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08835760u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x088355B4u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08835760u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x088355B4u);
 
     const u32 first_low = method_08C880D4[0u];
     const u32 first_high = g_08C880D8;

@@ -34,7 +34,7 @@ namespace {
 // dropped (0x08B60804) and the last one frees it (0x08B93554); `scratch` is the stack byte handed to the free.
 static void release_string_312(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == data_08D75298) return;
+    if (header == data_shared_empty_cell) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
         call(rt, ctx, 0x08B93554u, {header, scratch});
     }

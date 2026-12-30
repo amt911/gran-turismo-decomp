@@ -44,7 +44,7 @@ GT_FUNCTION(0x08A79354u, Object_toSymbol, Void, (Game &game, u32 owner, Ptr<Obje
     call_pointer(game, method, {address_of(out), object});
     const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
-    block->method_table = pointer_cast<u8>(methods_08CB6B88);
+    block->method_table = pointer_cast<u8>(methods_of_hSymbol);
     Symbol_copy(game, address_of(block->symbol_value), &out);
     local_0 = block;
     Holder_copy(game, &wrapper, address_of(local_0));
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A7E360u, add_entry_if_missing, Void, (Game &game, Ptr<Object_088
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_089BA6E8_2> table = self + 0x20u;
-    gt_libc_page_heap_heap_lock(game, &g_08CFF450);
+    gt_libc_page_heap_heap_lock(game, &g_attach_cache_lock);
     const Ptr<Object_08A7E360_item> item = find_symbol_table_lower_bound(game, table, key);
     if (item == self + 0x24u || item->f10 != *key) {
         Symbol_copy(game, &local_0, key);
@@ -85,8 +85,8 @@ GT_FUNCTION(0x08A7E360u, add_entry_if_missing, Void, (Game &game, Ptr<Object_088
         gt_core_holder_destroy(game, &local_4);
         Symbol_release(game, &local_0);
     }
-    store_cache_entry(game, &g_08CF705C, self, pointer_cast<Object_08A6A23C_1>(key), extra);
-    gt_libc_page_heap_heap_unlock(game, &g_08CFF450);
+    store_cache_entry(game, &g_symbol_registry, self, pointer_cast<Object_08A6A23C_1>(key), extra);
+    gt_libc_page_heap_heap_unlock(game, &g_attach_cache_lock);
 }
 
 // Under the global lock 0x08CFF450: looks up `key` in self's table at +0x20; on a hit with equal key word, refreshes the
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A7E6E0u, set_entry_value, Void, (Game &game, Ptr<Object_08808D54
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     const Ptr<Object_089BA6E8_2> table = self + 0x20u;
-    gt_libc_page_heap_heap_lock(game, &g_08CFF450);
+    gt_libc_page_heap_heap_lock(game, &g_attach_cache_lock);
     const Ptr<Object_08A7E6E0_found> found = find_symbol_table_lower_bound(game, table, key);
     if (found != self + 0x24u && found->f10 == *key) {
         const u32 payload = found + 0x14u;
@@ -109,8 +109,8 @@ GT_FUNCTION(0x08A7E6E0u, set_entry_value, Void, (Game &game, Ptr<Object_08808D54
         gt_core_holder_destroy(game, &local_4);
         Symbol_release(game, &local_0);
     }
-    store_cache_entry(game, &g_08CF705C, self, pointer_cast<Object_08A6A23C_1>(key), pointer_cast<Object_08AAD93C_3>(value));
-    gt_libc_page_heap_heap_unlock(game, &g_08CFF450);
+    store_cache_entry(game, &g_symbol_registry, self, pointer_cast<Object_08A6A23C_1>(key), pointer_cast<Object_08AAD93C_3>(value));
+    gt_libc_page_heap_heap_unlock(game, &g_attach_cache_lock);
 }
 
 // Builds a 0xC-byte node: vtable 0x08CD1F30, initialises node+4 (0x08A76AA0), stamps vtable 0x08CD4168, creates its
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08A80840u, hMethodObject_create_iterator_on_new_thread, Word, (Gam
 GT_FUNCTION(0x08A81288u, hMap_destroy, Word, (Game &game, Ptr<Object_08A80F84> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = pointer_cast<Object_08A80F84_0>(methods_08CB8798);
+        self->method_table = pointer_cast<Object_08A80F84_0>(methods_of_hMap);
         gt_core_holder_destroy(game, self + 0x30u);
         gt_core_holder_destroy(game, self + 0x2Cu);
         const Ptr<Object_08C28648> list = address_of(self->root);

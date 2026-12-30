@@ -38,7 +38,7 @@ GT_FUNCTION(0x088ACFD8u, compute_two_body_impulse, Void, (Game &game, Ptr<Object
     const Ptr<Object_088AB868_2> band = self + 0x3F0u;
     const Ptr<Object_088AB868_2> entries_a = self + 0x294u;
     const Ptr<Object_088AB868_2> entries_b = other + 0x284u;
-    const float bend = g_08CDD10C;
+    const float bend = g_impulse_bend;
     get_transposed_matrix2(game, &local_88, matrix_b);
     multiply_matrix2_by_vector_copy(game, pointer_cast<Object_088AB868>(&local_40), matrix_a, entries_a + self->inner_index * 0x28u);
     multiply_matrix2_by_perpendicular(game, &local_50, matrix_a, band);

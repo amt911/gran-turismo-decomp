@@ -32,7 +32,7 @@ namespace {
 
 // Drops one use of the reference-counted string whose characters start at `data` (the shared empty string is left alone).
 static void release_string_079(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
-    constexpr u32 kEmptyHeader = &g_08D74FD0;
+    constexpr u32 kEmptyHeader = &g_empty_string_sentinel;
     const u32 header = data - 0xCu;
     give(ctx, kEmptyHeader);
     if (header == kEmptyHeader) return;
@@ -84,7 +84,7 @@ GT_FUNCTION(0x089F1550u, resize_holder_list, Void, (Game &game, Ptr<Object_089F1
 // Builds eight position / texture-coordinate pairs from the two coordinate tables (scaled by the floats at size+0x18/+0x1C)
 // and passes them to the sink's virtual +0x10C. Model kind 1 has no colours; kind 4 blends its four corner colours.
 GT_FUNCTION(0x089F2028u, draw_textured_vertices, Void, (Game &game, Ptr<Object_089E1C90> model, Ptr<Object_08809BB0_1> sink, Ptr<Object_089F2028_2> size, Ptr<float> table_a, Ptr<float> table_b)) {
-    constexpr u32 kLabelAddress = &g_08C8CC14;
+    constexpr u32 kLabelAddress = &g_quad_texture;
     GT_FRAME(0x160u);
     const u32 blended = frame.at(0u);
     const u32 positions = frame.at(0x10u);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x089F4360u, mFrameImageFace_register_members, Word, (Game &game, Pt
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
 
-    u32 result = register_method_by_symbol(game, object, &g_08CF6F14, 0x089F3C90u);
+    u32 result = register_method_by_symbol(game, object, &g_method_symbol, 0x089F3C90u);
     static constexpr u32 kHandlers[][2] = {
         {text_08CA81D8, 0x089F2A10u}, {text_08CA81E8, 0x089F2A98u}, {text_08CA81F8, 0x089F2B20u}, {text_08CA8208, 0x089F2BA8u},
         {text_08CA8218, 0x089F2C30u}, {text_08CA8228, 0x089F2CB8u}, {text_08CA8238, 0x089F2D40u}, {text_08CA8248, 0x089F2558u},
@@ -242,8 +242,8 @@ GT_FUNCTION(0x089F7298u, mFadeActor_register_members, Word, (Game &game, Ptr<Obj
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
 
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x089F6EA0u);
-    u32 result = register_value_member_with_pair(game, object, table_08CF6F24, 0x089F6C34u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x089F6EA0u);
+    u32 result = register_value_member_with_pair(game, object, table_member_registrations, 0x089F6C34u);
 
     struct Accessors {
         u32 getter;

@@ -52,8 +52,8 @@ using namespace st_08A174CC;
 // 0x08CF6250 through 0x08B28DCC; on 0 with 0xFFFF unregisters 0x08CF6250, releases the slot and its body; returns 0xFFFF
 // for any other argument, else what the last step leaves in v0.
 GT_FUNCTION(0x08A174CCu, init_or_destroy_globals, Void, (Game &game, u32 command, u32 value)) {
-    constexpr u32 kSlot = &g_08CF6244;
-    constexpr u32 kTable = &g_08D74FD0;
+    constexpr u32 kSlot = &g_pending_singleton_string;
+    constexpr u32 kTable = &g_empty_string_sentinel;
     GT_FRAME(0x20u);
     if (command == 1u) {
         if (value != 0xFFFFu) {
@@ -61,13 +61,13 @@ GT_FUNCTION(0x08A174CCu, init_or_destroy_globals, Void, (Game &game, u32 command
         }
         put(game, kSlot + 4u, 0u);
         put(game, kSlot, kTable + 0xCu);
-        LightMutex_create(game, &g_08CF6250);
+        LightMutex_create(game, &g_pending_request_mutex);
         return;
     }
     if (command != 0u || value != 0xFFFFu) {
         return;
     }
-    LightMutex_delete_mutex(game, &g_08CF6250);
+    LightMutex_delete_mutex(game, &g_pending_request_mutex);
     const u32 pending = word(game, kSlot + 4u);
     if (pending != 0u) {
         gt_core_object_release_weak(game, pending);
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A18088u, get_size_maybe_transposed, Void, (Game &game, Ptr<Objec
 // Walks the 6-byte records at 0x08CDF574 (count at 0x08CDF56C): stores the running sum at each record's +0 and adds
 // (halfword at +2 - halfword at +0) to it.
 GT_FUNCTION(0x08A4F4D8u, compute_range_start_offsets, Void, (Game &game)) {
-    const u32 count = g_08CDF56C;
+    const u32 count = g_character_range_count;
     if (signed_of(count) <= 0) {
           // the upper half of the table's address, loaded in the branch's delay slot
         return;

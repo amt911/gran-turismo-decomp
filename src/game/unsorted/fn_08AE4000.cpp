@@ -52,8 +52,8 @@ GT_FUNCTION(0x08AE55D0u, run_task_steps, Word, (Game &game, Ptr<Object_08AE3158>
             task->clock = remaining;
             return remaining;
         }
-    } else if ((g_08CDFB3C->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_08CDFB40->f0, text_08C9145C, 0x818u, text_08C916D8);
+    } else if ((g_log_flags->f0 & 1u) != 0u) {
+        log_formatted_message(game, g_logger->f0, text_08C9145C, 0x818u, text_08C916D8);
     }
     task->stop_flag = 1u;
     return 1u;
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08AE64D8u, func_08AE64D8, Word, (Game &game)) {
 GT_FUNCTION(0x08AE64E4u, func_08AE64E4, Word, (Game &game)) {
     GT_FRAME(0x10u);
     call_enter_hook(game);
-    const u32 result = collect_node_values(game, pointer_cast<Object_08AD8C5C>(&g_08D40944), 0u);
+    const u32 result = collect_node_values(game, pointer_cast<Object_08AD8C5C>(&g_active_record_head), 0u);
     call_leave_hook(game);
     return result;
 }
@@ -166,7 +166,7 @@ GT_FUNCTION(0x08AE64E4u, func_08AE64E4, Word, (Game &game)) {
 GT_FUNCTION(0x08AE6520u, func_08AE6520, Word, (Game &game)) {
     GT_FRAME(0x10u);
     call_enter_hook(game);
-    const u32 result = collect_node_values(game, &g_08D4095C, 0u);
+    const u32 result = collect_node_values(game, &g_voice_node_free_list, 0u);
     call_leave_hook(game);
     return result;
 }
@@ -185,13 +185,13 @@ GT_FUNCTION(0x08AE65FCu, init_default_bytes, Word, (Game &game, Ptr<Object_08AE6
 // three pools and links each to its list head. Answers 1; when an allocation fails, frees the pools and answers 0.
 GT_FUNCTION(0x08AE6620u, initialize_pool_table, Word, (Game &game, Ptr<s8> config)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AE6620_table> table = &g_08D40978;
+    const Ptr<Object_08AE6620_table> table = &g_pool_table;
     gt_libc_memset(game, pointer_cast<u8>(table), 0u, 0xC0u);
     get_string_or_default_3(game, config, text_08C91930, address_of(table->f28), 0x20u);
     get_string_or_default_3(game, config, text_08C91940, address_of(table->f40), 0x40u);
     get_string_or_default_3(game, config, text_08C91950, address_of(table->f58), 0x40u);
     get_string_or_default_3(game, config, text_08C91960, address_of(table->fBC), 0u);
-    if (table->fBC.count != 0u && (g_08CDFB3C->f0 & 4u) != 0u) print_formatted_message(game, text_08C91970);
+    if (table->fBC.count != 0u && (g_log_flags->f0 & 4u) != 0u) print_formatted_message(game, text_08C91970);
     Ptr<Object_08AE65FC> record = &g_08D409D4;
     for (s32 left = 0xF; left >= 0; --left, ++record) init_default_bytes(game, record);
 
@@ -268,13 +268,13 @@ GT_FUNCTION(0x08AE68D8u, reset_header_and_entries, Void, (Game &game, Ptr<Object
 // Branches the routes do not take (from `tools.decomp_gate coverage`, checked against the asm by hand and by an independent read-only review): `const u32 slot = signed_of(word(rt, candidate + 8u)) < 0 ? 0u : candidate;`; `if (slot == 0u) {`; `if ((word(rt, 0x08CDFB3Cu) & 2u) != 0u) {`; `if (flag == 1u) {`; `} while (from != kPool + 0xA8u);`; `if (previous != slot) {`.
 GT_FUNCTION(0x08AE69F4u, acquire_free_slot, Word, (Game &game, u32 flag, u32 value)) {
     GT_FRAME(0x10u);
-    constexpr u32 kPool = &g_08D4098C;
+    constexpr u32 kPool = &g_slot_pool;
     constexpr u32 kSentinel = &g_08D4097C;
     const Ptr<Object_08AE69F4_again> candidate = word(game, kPool + 4u);
     const Ptr<Object_08AE69F4_again> slot = signed_of(candidate->f8) < 0 ? nullptr : candidate;
     if (slot == 0u) {
-        if ((g_08CDFB3C->f0 & 2u) != 0u) {
-            log_formatted_message(game, g_08CDFB44, text_08C91908, 0x260u, text_08C91980);
+        if ((g_log_flags->f0 & 2u) != 0u) {
+            log_formatted_message(game, g_log_target, text_08C91908, 0x260u, text_08C91980);
         }
         return 0xFFFFFFFFu;
     }

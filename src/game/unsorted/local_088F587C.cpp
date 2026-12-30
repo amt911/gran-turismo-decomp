@@ -47,7 +47,7 @@ GT_FUNCTION(0x088F587Cu, fill_record_from_car, Void, (Game &game, Ptr<Object_088
         float scale = state->f104;
         if (reduced != 0u) scale = scale * 0.8f;
         const u32 offset = group * 132u;
-        constexpr u32 curves = &g_08CE9C88;
+        constexpr u32 curves = &g_suspension_record;
         const float across = evaluate_curve_at(game, curves + offset + 0x20u, scale);
         const float along = evaluate_curve_at(game, curves + offset + 0x6Cu, state->f100);
         const Ptr<Object_088F587C_settings> settings = curves + offset;

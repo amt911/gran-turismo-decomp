@@ -29,7 +29,7 @@ using namespace structured;
 
 namespace {
 
-constexpr u32 kEmptyRep = data_08D75298;
+constexpr u32 kEmptyRep = data_shared_empty_cell;
 
 // A shared object's release with the caller's a1 value passed explicitly to the first virtual call (the asm leaves
 // a1 as the pre_ref assignment set it until a callee overwrites it).

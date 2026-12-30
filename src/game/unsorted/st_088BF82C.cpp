@@ -72,25 +72,25 @@ GT_FUNCTION(0x088C35F0u, init_global_statics, Word, (Game &game, u32 key, u32 pr
         if (priority != 0xFFFFu) {
             return 0xFFFFu;
         }
-        const u32 old_low = g_08D75F48;
-        const u32 old_high = g_08D75F4C;
+        const u32 old_low = g_static_objects_low;
+        const u32 old_high = g_static_objects_high;
         const u32 low = old_low + 1u;
-        bits(g_08CE304C) = 0x3F0E38E4u;  // a float
+        bits(g_speed_control_global_term) = 0x3F0E38E4u;  // a float
         const u32 carry = low < old_low ? 1u : 0u;
         const u32 high = carry + old_high;
-        g_08D75F48 = low;
-        g_08D75F4C = high;
+        g_static_objects_low = low;
+        g_static_objects_high = high;
         if (low != key || high != 0u) {
             return carry;
         }
-        const Ptr<s8> guard = pointer_cast<s8>(&g_08D75F50);
+        const Ptr<s8> guard = pointer_cast<s8>(&g_pool_state_is_ready);
         const s32 initialised = *guard;
         if (initialised != 0) {
             return static_cast<u32>(initialised);
         }
         if ((result = static_cast<u32>(cxa_guard_acquire(game, guard))) == 0u) return result;
-        const Ptr<Object_088C35F0_record> record = pointer_cast<Object_088C35F0_record>(&g_08D75F5C);
-        const u32 buffer = &g_08D75F68;
+        const Ptr<Object_088C35F0_record> record = pointer_cast<Object_088C35F0_record>(&g_pool_state);
+        const u32 buffer = &g_pool_list_sentinel;
         record->f18 = 0x1001u;
         record->fC = buffer;
         record->f10 = 0u;

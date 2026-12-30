@@ -63,7 +63,7 @@ GT_FUNCTION(0x089AF334u, mRenderContext_set_cursor, Void, (Game &game, Ptr<Objec
         const u32 shorter = word(game, built_length < string_length ? built_slot : length_slot);
         const u32 order = gt_libc_memcmp(game, string, built, shorter);
         if (order != 0u) difference = order;
-        if (header != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, built - 4u, 0xFFFFFFFFu)) <= 0) {
+        if (header != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, built - 4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, header);
         }
         return difference;
@@ -99,8 +99,8 @@ GT_FUNCTION(0x089D7300u, initialize_static_tables_3, Word, (Game &game, u32 mode
     if (mode != 1u) return 1u;
     if (value != 0xFFFFu) return 0xFFFFu;
     GT_FRAME(0x50u);
-    func_08B2095C(game, &g_08CF5268, data_08C8CFE8, 0x29u);
-    func_08B2095C(game, &g_08CF5260, data_08C8CFD8, 2u);
+    func_08B2095C(game, &g_08CF5268, data_easing_type_names, 0x29u);
+    func_08B2095C(game, &g_08CF5260, data_value_name_table, 2u);
     func_0897D534(game, &g_08CF51CC, text_08CA70D4, 0x089D7D98u, 0x089D7D54u);
     struct Entry {
         u32 source;

@@ -54,10 +54,10 @@ GT_FUNCTION(0x08B802B4u, scan_formatted_input, Word, (Game &game, u32 self, u32 
 GT_FUNCTION(0x08B80438u, write_file_storing_errno, Word, (Game &game, Ptr<Object_08B80438> reent, u32 descriptor, u32 buffer, u32 size)) {
     GT_FRAME(0x10u);
     {
-        g_08D774A8 = 0u;
+        g_stored_errno = 0u;
         const u32 result = write_file_2(game, descriptor, buffer, size);
         if (result == 0xFFFFFFFFu) {
-            const u32 error = g_08D774A8;
+            const u32 error = g_stored_errno;
             if (error != 0u) reent->f0 = error;
         }
         return result;
@@ -95,10 +95,10 @@ GT_FUNCTION(0x08B80668u, find_environment_value, Word, (Game &game, u32 lock_arg
 GT_FUNCTION(0x08B807FCu, seek_file_storing_errno, Word, (Game &game, Ptr<Object_08B807FC> reent, u32 descriptor, u32 value, u32 mode)) {
     GT_FRAME(0x10u);
     {
-        g_08D774A8 = 0u;
+        g_stored_errno = 0u;
         const u32 result = seek_file_translate_codes(game, descriptor, value, mode);
         if (result == 0xFFFFFFFFu) {
-            const u32 error = g_08D774A8;
+            const u32 error = g_stored_errno;
             if (error != 0u) reent->f0 = error;
         }
         return result;
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08B80C58u, convert_to_calendar_time, Word, (Game &game, Ptr<u32> t
         } while (days < 0);
     }
 
-    const Ptr<u32> month_lengths = data_08C97588 + leap * 48u;
+    const Ptr<u32> month_lengths = data_month_lengths_table + leap * 48u;
     out->f14 = static_cast<u32>(year - 1900);
     out->f1C = static_cast<u32>(days);
     out->f10 = 0u;
@@ -186,13 +186,13 @@ GT_FUNCTION(0x08B80C58u, convert_to_calendar_time, Word, (Game &game, Ptr<u32> t
     }
 
     func_08B7E8C8(game);
-    if (g_08D72E28 == 0u) {
+    if (g_has_daylight_saving == 0u) {
         out->f20 = 0u;
-    } else if (static_cast<u32>(year) != g_08D72E20 &&
+    } else if (static_cast<u32>(year) != g_time_zone_rule_year &&
                compute_daylight_saving_times(game, static_cast<u32>(year)) == 0u) {
         out->f20 = 0xFFFFFFFFu;
     } else {
-        const u32 north = g_08CE1234;
+        const u32 north = g_timezone_north_flag;
         const s32 now = static_cast<s32>(*time);
         const bool after_start = now >= static_cast<s32>(g_08CE1210);
         u32 daylight = 0u;
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08B80C58u, convert_to_calendar_time, Word, (Game &game, Ptr<u32> t
 
     // The zone's offset, standard or daylight, is taken off and every field brought back into range.
     const u32 flag = out->f20;
-    const s32 offset = static_cast<s32>(word(game, &g_08CE11FC + (flag == 1u ? 0x34u : 0x18u)));
+    const s32 offset = static_cast<s32>(word(game, &g_timezone_rules + (flag == 1u ? 0x34u : 0x18u)));
     const s32 offset_hours = offset / 3600;
     const s32 offset_rest = offset - offset_hours * 3600;
     const s32 offset_minutes = offset_rest / 60;
@@ -495,10 +495,10 @@ GT_FUNCTION(0x08B82260u, allocate_block_of_class, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08B82344u, read_file_storing_errno, Word, (Game &game, Ptr<Object_08B82344> reent, u32 descriptor, u32 buffer, u32 size)) {
     GT_FRAME(0x10u);
     {
-        g_08D774A8 = 0u;
+        g_stored_errno = 0u;
         const u32 result = read_file_2(game, descriptor, buffer, size);
         if (result == 0xFFFFFFFFu) {
-            const u32 error = g_08D774A8;
+            const u32 error = g_stored_errno;
             if (error != 0u) reent->f0 = error;
         }
         return result;

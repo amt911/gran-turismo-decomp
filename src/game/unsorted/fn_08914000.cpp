@@ -59,8 +59,8 @@ GT_FUNCTION(0x08915714u, rebuild_suspension_curve_tables, Void, (Game &game)) {
         compute_suspension_terms(game, record, pair);
     };
     for (u32 i = 0u; i != 4u; ++i) {
-        fill(data_08CF1E40 + 0x84u * i, data_08CDDA24 + 0x28u * i, data_08CDDA08 + 0x28u * i);
-        fill(data_08CF1C30 + 0x84u * i, data_08CDD984 + 0x28u * i, data_08CDD968 + 0x28u * i);
+        fill(data_suspension_curve_table_a + 0x84u * i, data_08CDDA24 + 0x28u * i, data_08CDDA08 + 0x28u * i);
+        fill(data_suspension_curve_table_b + 0x84u * i, data_08CDD984 + 0x28u * i, data_08CDD968 + 0x28u * i);
     }
 }
 
@@ -199,12 +199,12 @@ GT_FUNCTION(0x08916474u, get_static_zero_flag_instance, Word, (Game &game)) {
         if (static_cast<u32>(cxa_guard_acquire(game, &g_08CF2108)) != 0u) {
             if (false) put8(game, &g_08CF2114, static_cast<u8>(0u));
             else g_08CF2114 = 0u;
-            g_08CF2110 = methods_08CC5840;
+            g_zero_flag_methods = methods_08CC5840;
             (void)cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08CF2108));
             (void)libc_atexit(game, 0x08916A10u);
         }
     }
-    return &g_08CF2110;
+    return &g_zero_flag_methods;
 }
 
 GT_FUNCTION(0x08916964u, func_08916964, Word, (Game &game)) {
@@ -222,7 +222,7 @@ GT_FUNCTION(0x08916978u, Class_08CC5840_draw_with_default_object, Void, (Game &g
         GT_FRAME(0x20u);
         if (g_08CF2100->f0 == 0u) {
             if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08CF2100))) != 0u) {
-                g_08CF2118 = methods_08CC5870;
+                g_default_object_methods = methods_08CC5870;
                 cxa_guard_release(game, &g_08CF2100);
                 libc_atexit(game, 0x08916A24u);
             }
@@ -230,17 +230,17 @@ GT_FUNCTION(0x08916978u, Class_08CC5840_draw_with_default_object, Void, (Game &g
         func_089161D0(game, self, item->f1C);
         handle = item->f4;
     }
-    func_08AF1DC8(game, handle, &g_08CF2118, 0x10000u);
+    func_08AF1DC8(game, handle, &g_default_object_methods, 0x10000u);
 }
 
 GT_FUNCTION(0x08916A10u, func_08916A10, Word, (Game &game)) {
-    g_08CF2110 = methods_08CBF518;
+    g_zero_flag_methods = methods_08CBF518;
     return methods_08CBF518;
 }
 
 GT_FUNCTION(0x08916A24u, func_08916A24, Word, (Game &game)) {
-    g_08CF2118 = methods_08CC1730;
-    return func_08AF20E8(game, &g_08CF2118);
+    g_default_object_methods = methods_08CC1730;
+    return func_08AF20E8(game, &g_default_object_methods);
 }
 
 GT_FUNCTION(0x08916A3Cu, func_08916A3C, Word, (Game &game, Ptr<Object_08916A3C> self)) {
@@ -858,7 +858,7 @@ GT_FUNCTION(0x08917EC4u, func_08917EC4, Word, (Game &game, Ptr<Object_08917EC4> 
 GT_FUNCTION(0x08917EE4u, initialize_entries_and_record_lists, Void, (Game &game, Ptr<Object_0888E77C_2> self)) {
     GT_FRAME(0x10u);
     (void)initialize_entries_with_owner(game, self->element_refs[0u], self);
-    (void)set_record_list(game, self->element_refs[0u], 0u, &g_08CDDAD0);
+    (void)set_record_list(game, self->element_refs[0u], 0u, &g_low_level_record_table);
     (void)set_record_list(game, self->element_refs[0u], 1u, &g_08CDDAF8);
     put8(game, self->element_refs[0u] + 8576u, 1u);
 }

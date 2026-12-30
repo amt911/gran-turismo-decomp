@@ -19,7 +19,7 @@ namespace {
 // Drops one use of the string whose characters start at `text`; the shared empty string (0x08D74FD0) is left alone.
 static void release_text_073(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
     const u32 header = text - 0xCu;
-    if (header == &g_08D74FD0) return;
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 static void copy_pair_073(Runtime &rt, u32 to, u32 from) {
@@ -51,7 +51,7 @@ GT_FUNCTION(0x089D43F8u, mListBox_load_navigate_sound, Void, (Game &game, Ptr<mL
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text, 4u);
     const u32 stream = frame.at(8u);
-    const u32 empty = &g_08D74FDC;
+    const u32 empty = &g_empty_string_table;
     const Ptr<Object_089D43F8_table> table = source->f0;
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0xCu), empty);

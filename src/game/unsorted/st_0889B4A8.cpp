@@ -113,7 +113,7 @@ GT_FUNCTION(0x0889B4A8u, resize_list_and_rebind, Void, (Game &game, Ptr<Object_0
         if (owner != 0u) {
             const Ptr<Object_08AF7FF8_1> child = owner->f68;
             if (child != 0u) {
-                initialize_playback_state(game, child->header, child, &g_08C89A88, 0xEu);
+                initialize_playback_state(game, child->header, child, &g_playback_state, 0xEu);
                 child->bytecode = address_of(self->fB0C);
             }
         }
@@ -161,8 +161,8 @@ GT_FUNCTION(0x0889D738u, invoke_callbacks_with_pair_flags, Word, (Game &game, u3
 // Creates a locked-heap object with room for `count` 8-byte slots and stores it in out[0]; out[1] gets the address of a
 // lazily initialised static at 0x08D75F00.
 GT_FUNCTION(0x0889DA58u, create_callback_list, Void, (Game &game, Ptr<Object_0889D8A0> out, u32 count)) {
-    constexpr Ptr<s8> guard = &g_08D75EF8;
-    constexpr Ptr<u32> holder = &g_08D75F00;
+    constexpr Ptr<s8> guard = &g_locked_callback_list_is_ready;
+    constexpr Ptr<u32> holder = &g_locked_callback_list;
     GT_FRAME(0x10u);
     const Ptr<Object_0889D8A0_object> object = static_cast<u32>(operator_new(game, 0x34u));
     LightMutex_create(game, address_of(object->f0));

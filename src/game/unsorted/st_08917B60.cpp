@@ -116,7 +116,7 @@ GT_FUNCTION(0x0891E93Cu, advance_timed_row_pose, Void, (Game &game, Ptr<float> r
         set_mode_and_apply(game, target, 3u);
     }
     if (1.0f < scale) scale = 1.0f;
-    const Ptr<u32> record = &g_08CF225C + x->mode_index * 72u;
+    const Ptr<u32> record = &g_timed_row_pose_table + x->mode_index * 72u;
     for (u32 i = 0u; i < 18u; ++i) put(game, frame.at(i * 4u), record[i]);
     interpolate_row_by_kind(game, result, x, frame.at(0u), scale);
 }

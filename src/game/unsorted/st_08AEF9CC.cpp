@@ -81,8 +81,8 @@ GT_FUNCTION(0x08AF1FC0u, construct_list_state_holder, Void, (Game &game, Ptr<Obj
     block->colour[1u] = 0.0f;
     block->colour[0u] = 0.0f;
     self->draw_data = block;
-    constexpr u32 kGuard = &g_08D77270;
-    constexpr u32 kObject = &g_08D77278;
+    constexpr u32 kGuard = &g_list_state_holder_is_ready;
+    constexpr u32 kObject = &g_list_state_holder;
     if (s8_at(game, kGuard) == 0 && static_cast<u32>(cxa_guard_acquire(game, kGuard)) != 0u) {
         put(game, kObject, methods_08CD7018);
         cxa_guard_release(game, kGuard);

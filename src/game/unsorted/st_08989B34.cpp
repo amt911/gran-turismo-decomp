@@ -23,8 +23,8 @@ namespace {
 static void release_string_059(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 scratch) {
     const u32 text = word(rt, slot);
     const u32 header = text - 0xCu;
-    give(ctx, &g_08D74FD0);  // the header of the shared empty string, which is never released
-    if (header == &g_08D74FD0) return;
+    give(ctx, &g_empty_string_sentinel);  // the header of the shared empty string, which is never released
+    if (header == &g_empty_string_sentinel) return;
     if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
@@ -48,7 +48,7 @@ static void pass_text_059(Runtime &rt, AllegrexContext &ctx, GuestFrame &frame, 
     } else {
         if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA39F0});
         const u32 text = frame.at(0x4u);
-        call(rt, ctx, 0x08B85EB8u, {text, table_08C8C0C4, frame.at(0x2u)});
+        call(rt, ctx, 0x08B85EB8u, {text, table_text_face_default_text, frame.at(0x2u)});
         call(rt, ctx, setter, {object, text});
         release_string_059(rt, ctx, text, frame.at(0x0u));
     }

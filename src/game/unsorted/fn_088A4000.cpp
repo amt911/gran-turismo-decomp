@@ -877,11 +877,11 @@ GT_FUNCTION(0x088A7A74u, create_car_parameter_2, Word, (Game &game, Ptr<Object_0
     out->car_parameter[0u].f0 = object;
     if (g_08D75F28->f0 == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75F28))) != 0u) {
-            g_08D75F30 = methods_08CC2C00;
+            g_car_parameter = methods_08CC2C00;
             cxa_guard_release(game, &g_08D75F28);
         }
     }
-    out->info_object = pointer_cast<Object_08BAE120>(&g_08D75F30);
+    out->info_object = pointer_cast<Object_08BAE120>(&g_car_parameter);
     frame.close();
     return CarParameter_clear(game, out);
 }
@@ -891,7 +891,7 @@ GT_FUNCTION(0x088A7A74u, create_car_parameter_2, Word, (Game &game, Ptr<Object_0
 // static 0x08D75F30 (vtable 0x08CC2C00), then copy_from_3(it, the source's object).
 GT_FUNCTION(0x088A7B3Cu, copy_mcar_parameter_object, Void, (Game &game, Ptr<Object_0881AFA0_1> out, Ptr<Object_08857B24_1> source, u32 pooled)) {
     constexpr Ptr<u8> kGuard = pointer_cast<u8>(&g_08D75F28);
-    constexpr u32 kStatic = &g_08D75F30;
+    constexpr u32 kStatic = &g_car_parameter;
     {
         GT_FRAME(0x20u);
         u32 object;

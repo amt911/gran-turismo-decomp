@@ -72,7 +72,7 @@ GT_FUNCTION(0x088046ACu, init_or_destroy_script_bindings, Void, (Game &game, u32
         {data_08CE1450, text_08C9793C, text_08C97958},
     };
     constexpr u32 kCount = 21u;
-    constexpr u32 kOwner = &g_08D68A94;
+    constexpr u32 kOwner = &g_global_tree;
     if ((initialize != 1u && initialize != 0u) || priority != 0xFFFFu) {
         return;
     }
@@ -103,8 +103,8 @@ GT_FUNCTION(0x088046ACu, init_or_destroy_script_bindings, Void, (Game &game, u32
 // Takes a new item into the global holder 0x08CE28A0, then hands it one string per entry of the word array that
 // 0x08B36284 returns (0x08B36278 entries).
 GT_FUNCTION(0x08805578u, append_strings_to_global_instance, Void, (Game &game)) {
-    constexpr u32 kItemHolder = &g_08CE28A0;
-    constexpr u32 kEmptyString = &g_08D74FD0;
+    constexpr u32 kItemHolder = &g_global_holder;
+    constexpr u32 kEmptyString = &g_empty_string_sentinel;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, temporary, 8u);
     acquire_initialized_instance(game, address_of(temporary));

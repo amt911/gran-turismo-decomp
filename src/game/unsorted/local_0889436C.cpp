@@ -37,10 +37,10 @@ GT_FUNCTION(0x0889436Cu, copy_construct_with_local_singleton, Word, (Game &game,
     const Ptr<Object_0889436C_copy> node = static_cast<u32>(operator_new(game, 0x24u));
     node->f1C = 0u;
     self->f0 = node;
-    singleton_once(game, data_08D75EC8, &g_08D75ED0, methods_08CC1DD8);
+    singleton_once(game, data_singleton_guard, &g_condition_handle, methods_08CC1DD8);
     const Ptr<Object_0889436C_src> src = a1in->f0;
     const Ptr<Object_0889436C_copy> copy = self->f0;
-    self->f4 = &g_08D75ED0;
+    self->f4 = &g_condition_handle;
     for (u32 block = 0u; block < 0x20u; block += 0x10u) {
         const u32 first = word(game, src + block);
         const u32 second = word(game, src + block + 4u);
@@ -71,10 +71,10 @@ GT_FUNCTION(0x088A78D4u, copy_allocated_object_from_pointer, Word, (Game &game, 
         construct_car_parameter(game, obj);
     }
     out->f0 = obj;
-    singleton_once(game, &g_08D75F28, &g_08D75F30, methods_08CC2C00);
+    singleton_once(game, &g_08D75F28, &g_car_parameter, methods_08CC2C00);
     const u32 object = out->f0;
     const u32 given = a1in->f0;
-    out->f4 = &g_08D75F30;
+    out->f4 = &g_car_parameter;
     frame.close();
     return copy_from_3(game, object, given);
 }

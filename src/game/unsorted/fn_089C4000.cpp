@@ -54,18 +54,18 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x089C40A0u, mManager_the_class, Word, (Game &game)) {
-    return g_08CF4E90;
+    return g_manager_class;
 }
 
 GT_FUNCTION(0x089C40ACu, mManager_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF4E90 = result;
+    g_manager_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089C40D0u, mManager_forget_class, Word, (Game &game)) {
-    g_08CF4E90 = 0u;
+    g_manager_class = 0u;
     return ((data_08CFCE90) & 0xFFFF0000u);
 }
 
@@ -80,22 +80,22 @@ GT_FUNCTION(0x089C40ECu, MManager_setBufferDecryptManager, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x089C40F4u, mRenderContextPSP_the_class, Word, (Game &game)) {
-    return g_08CF4E60;
+    return g_render_context_psp_class;
 }
 
 GT_FUNCTION(0x089C4100u, mUpdateContextPSP_the_class, Word, (Game &game)) {
-    return g_08CF4E78;
+    return g_update_context_psp_class;
 }
 
 GT_FUNCTION(0x089C410Cu, mUpdateContextPSP_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF4E78 = result;
+    g_update_context_psp_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089C4130u, mUpdateContextPSP_forget_class, Word, (Game &game)) {
-    g_08CF4E78 = 0u;
+    g_update_context_psp_class = 0u;
     return ((data_08CFCE78) & 0xFFFF0000u);
 }
 
@@ -108,7 +108,7 @@ GT_FUNCTION(0x089C4144u, mUpdateContextPSP_construct_2, Void, (Game &game, Ptr<O
     {
         GT_FRAME(0x10u);
         mUpdateContext_construct(game, pointer_cast<mUpdateContext>(self), owner);
-        self->method_table = pointer_cast<Object_08977320_table>(methods_08CCD338);
+        self->method_table = pointer_cast<Object_08977320_table>(methods_of_mUpdateContextPSP);
         Class_08CD9588_construct_2(game, address_of(self->f208));
     }
     Class_08CD05F0_construct_2(game, self + 0x240u);
@@ -119,7 +119,7 @@ GT_FUNCTION(0x089C4180u, mUpdateContextPSP_construct, Void, (Game &game, Ptr<Obj
     {
         GT_FRAME(0x10u);
         mUpdateContext_construct(game, pointer_cast<mUpdateContext>(self), owner);
-        self->method_table = pointer_cast<Object_08977320_table>(methods_08CCD338);
+        self->method_table = pointer_cast<Object_08977320_table>(methods_of_mUpdateContextPSP);
         Class_08CD9588_construct_2(game, address_of(self->f208));
     }
     Class_08CD05F0_construct_2(game, self + 0x240u);
@@ -218,12 +218,12 @@ GT_FUNCTION(0x089C4558u, func_089C4558, Word, (Game &game, u32 vblank_count)) {
 GT_FUNCTION(0x089C4560u, mRenderContextPSP_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF4E60 = result;
+    g_render_context_psp_class = result;
     return result;
 }
 
 GT_FUNCTION(0x089C4584u, mRenderContextPSP_forget_class, Word, (Game &game)) {
-    g_08CF4E60 = 0u;
+    g_render_context_psp_class = 0u;
     return ((data_08CFCE60) & 0xFFFF0000u);
 }
 
@@ -245,7 +245,7 @@ GT_FUNCTION(0x089C4614u, mRenderContextPSP_setup_2d_render_state, Void, (Game &g
         (void)render::set_depth_written(game, 0u);
         (void)render::select_matrices(game, 1u);
         (void)render::load_identity(game);
-        (void)render::orthographic(game, 0.0f, g_08CDE764, g_08CDE760, 0.0f, 0.0f, 100.0f);
+        (void)render::orthographic(game, 0.0f, g_default_width, g_default_height, 0.0f, 0.0f, 100.0f);
         render::select_matrices(game, 0u);
     }
     render::load_identity(game);
@@ -427,14 +427,14 @@ GT_FUNCTION(0x089C4CD0u, init_static_objects, Word, (Game &game, u32 initialize,
         {
             GT_FRAME(0x10u);
             ClassRecord_enlist(game, &g_08CF4E7C, text_08CA630C, 0x80u, 0x089C40ACu, 0x089C79E4u, 0x089C40D0u);
-            LightMutex_create(game, &g_08CF4E98);
+            LightMutex_create(game, &g_entries_mutex);
             ClassRecord_enlist(game, &g_08CF4E64, text_08CA6318, 0x4D0u, 0x089C410Cu, 0x089C85A0u, 0x089C4130u);
         }
         return ClassRecord_enlist(game, &g_08CF4E4C, text_08CA632C, 0x260u, 0x089C4560u, 0x089C8674u, 0x089C4584u);
     }
     if (initialize != 0u) return 1u;
     if (priority != 0xFFFFu) return 0xFFFFu;
-    return LightMutex_delete_mutex(game, &g_08CF4E98);
+    return LightMutex_delete_mutex(game, &g_entries_mutex);
 }
 
 GT_FUNCTION(0x089C4DD8u, func_089C4DD8, Word, (Game &game, Ptr<Object_089C4DD8> self)) {
@@ -531,7 +531,7 @@ GT_FUNCTION(0x089C5680u, build_and_report_held_value, Void, (Game &game, u32 sel
 }
 
 GT_FUNCTION(0x089C5700u, func_089C5700, Void, (Game &game, Ptr<Object_089C5700> self)) {
-    const u32 value = &g_08D74FDC;
+    const u32 value = &g_empty_string_table;
     self->f0 = value;
 }
 
@@ -588,7 +588,7 @@ GT_FUNCTION(0x089C57A4u, mManager_take_or_empty, Word, (Game &game, Ptr<u32> out
 }
 
 GT_FUNCTION(0x089C5850u, mManager_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mManager_take_or_empty(game, out, source);
 }
 
@@ -596,7 +596,7 @@ GT_FUNCTION(0x089C5850u, mManager_holder_from, Void, (Game &game, Ptr<u32> out, 
 GT_FUNCTION(0x089C5890u, mManager_holder_from_2, Word, (Game &game, Ptr<u32> object, u32 second)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, object, &g_08CF6ED8);
+        Holder_copy(game, object, &g_empty_holder);
     }
     return mManager_take_or_empty(game, object, second);
 }
@@ -604,7 +604,7 @@ GT_FUNCTION(0x089C5890u, mManager_holder_from_2, Word, (Game &game, Ptr<u32> obj
 GT_FUNCTION(0x089C59E8u, mUpdateContextPSP_holder_from, Word, (Game &game, u32 self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        func_08977ADC(game, self, &g_08CF6ED8);
+        func_08977ADC(game, self, &g_empty_holder);
     }
     return mUpdateContextPSP_take_or_empty(game, self, argument_value);
 }
@@ -637,7 +637,7 @@ GT_FUNCTION(0x089C5A28u, unload_and_remove_entry, Void, (Game &game, Ptr<Object_
 // (0 when nothing matched); the unlock 0x08B3457C comes last.
 GT_FUNCTION(0x089C5AD8u, find_value_in_entries, Word, (Game &game, Ptr<Object_089C5AD8> self, Ptr<Object_089A33F0_1> key)) {
     GT_FRAME(0x20u);
-    gt_libc_page_heap_heap_lock(game, &g_08CF4E98);
+    gt_libc_page_heap_heap_lock(game, &g_entries_mutex);
     const u32 end = self + 0x4Cu;
     Ptr<Object_089C5AD8_cursor> cursor = self->f54;
     u32 result = 0u;
@@ -652,7 +652,7 @@ GT_FUNCTION(0x089C5AD8u, find_value_in_entries, Word, (Game &game, Ptr<Object_08
         }
         cursor = tree_increment(game, pointer_cast<Object_08B5F100>(cursor));
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CF4E98);
+    gt_libc_page_heap_heap_unlock(game, &g_entries_mutex);
     return result;
 }
 
@@ -692,7 +692,7 @@ GT_FUNCTION(0x089C5C70u, func_089C5C70, Word, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x089C5C78u, mUpdateContextPSP_holder_from_2, Void, (Game &game, u32 out, u32 source)) {
-    func_08977ADC(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    func_08977ADC(game, out, &g_empty_holder);  // a holder that holds nothing
     mUpdateContextPSP_take_or_empty(game, out, source);
 }
 
@@ -787,7 +787,7 @@ GT_FUNCTION(0x089C649Cu, func_089C649C, Void, (Game &game, Ptr<Object_089C4FD4> 
 // query_items_for_key(this, const key *k, bool *flag, int *value) -> the first answer (func_089F0B04) of the items
 // in this's map (+0x4C, first +0x54) for k, under the lock 0x08CF4E98; 0 when none answers.
 GT_FUNCTION(0x089C6610u, query_items_for_key, Word, (Game &game, Ptr<Object_089C6610> self, Ptr<Object_089C6610_1> key, Ptr<u8> flag, Ptr<u32> value)) {
-    constexpr u32 kLock = &g_08CF4E98;
+    constexpr u32 kLock = &g_entries_mutex;
     GT_FRAME(0x30u);
     (void)gt_libc_page_heap_heap_lock(game, kLock);
     *value = 0u;
@@ -809,7 +809,7 @@ GT_FUNCTION(0x089C6610u, query_items_for_key, Word, (Game &game, Ptr<Object_089C
 GT_FUNCTION(0x089C677Cu, has_key_in_entries, Word, (Game &game, Ptr<Object_089C677C> self, Ptr<Object_089A32C4_1> key)) {
     GT_FRAME(0x20u);
     const u32 sentinel = self + 0x4Cu;
-    gt_libc_page_heap_heap_lock(game, &g_08CF4E98);
+    gt_libc_page_heap_heap_lock(game, &g_entries_mutex);
     Ptr<Object_089C677C_node> node = self->f54;
     u32 found = 0u;
     if (node != sentinel) {
@@ -824,7 +824,7 @@ GT_FUNCTION(0x089C677Cu, has_key_in_entries, Word, (Game &game, Ptr<Object_089C6
             if (node == sentinel) break;
         }
     }
-    gt_libc_page_heap_heap_unlock(game, &g_08CF4E98);
+    gt_libc_page_heap_heap_unlock(game, &g_entries_mutex);
     return found;
 }
 
@@ -880,7 +880,7 @@ GT_FUNCTION(0x089C688Cu, func_089C688C, Void, (Game &game, Ptr<Object_089C4FD4> 
 GT_FUNCTION(0x089C6A58u, mUpdateContextPSP_destroy, Word, (Game &game, Ptr<Object_089771F4> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = pointer_cast<Object_08977320_table>(methods_08CCD338);
+        self->method_table = pointer_cast<Object_08977320_table>(methods_of_mUpdateContextPSP);
         const Ptr<Object_08A18764> member = self + 0x240u;
         if (member != 0u && member != self + 0x4D0u) {
             const Ptr<Object_089C69FC_table> inner = member->method_table;
@@ -896,7 +896,7 @@ GT_FUNCTION(0x089C6A58u, mUpdateContextPSP_destroy, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x089C6B20u, mRenderContextPSP_destroy_2, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
+        self->method_table = pointer_cast<Object_08988F44_answer>(methods_of_mRenderContextPSP);
         Class_08CD77F0_destroy(game, self + 0x188u);
     }
     return destroy_render_context_vectors(game, pointer_cast<Object_089A8CA8>(self));
@@ -906,7 +906,7 @@ GT_FUNCTION(0x089C6B20u, mRenderContextPSP_destroy_2, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x089C6B58u, mRenderContextPSP_destroy, Word, (Game &game, Ptr<Object_08809BB0_1> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
+        self->method_table = pointer_cast<Object_08988F44_answer>(methods_of_mRenderContextPSP);
         Class_08CD77F0_destroy(game, self + 0x188u);
     }
     return destroy_render_context_vectors(game, pointer_cast<Object_089A8CA8>(self));
@@ -917,7 +917,7 @@ GT_FUNCTION(0x089C6B58u, mRenderContextPSP_destroy, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x089C6B90u, mRenderContextPSP_destroy_and_free, Void, (Game &game, Ptr<Object_08809BB0_1> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = pointer_cast<Object_08988F44_answer>(methods_08CCD190);
+        self->method_table = pointer_cast<Object_08988F44_answer>(methods_of_mRenderContextPSP);
         Class_08CD77F0_destroy(game, self + 0x188u);
         destroy_render_context_vectors(game, pointer_cast<Object_089A8CA8>(self));
     }
@@ -948,7 +948,7 @@ GT_FUNCTION(0x089C7090u, MManager_getUpdateContext, Word, (Game &game, u32 targe
 // get_value_clone_by_key(out, a, b) -> out: emptied (func_089BAC3C with kLookupTable), then, when find_cached_record_by_key(a,
 // b) finds a record, its +0x4 object as a value (clone_with_weak_references).
 GT_FUNCTION(0x089C719Cu, get_value_clone_by_key, Void, (Game &game, Ptr<u32> out, Ptr<Object_089C7128> a, u32 b)) {
-    constexpr u32 kLookupTable = &g_08CF6ED8;
+    constexpr u32 kLookupTable = &g_empty_holder;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     (void)func_089BAC3C(game, out, kLookupTable);
@@ -1032,7 +1032,7 @@ GT_FUNCTION(0x089C7F40u, define_and_register_prototypes, Void, (Game &game, Ptr<
             register_tree_by_path(game, object, 0x22u, value, &text);
             const u32 block = text;
             const u32 base = block - 0xCu;
-            if (base != &g_08D74FD0 && static_cast<s32>(exchange_and_add(game, block - 0x4u, 0xFFFFFFFFu)) <= 0)
+            if (base != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, block - 0x4u, 0xFFFFFFFFu)) <= 0)
                 String_free_block(game, base);
             gt_core_holder_destroy(game, &third);
             child = child->f54;

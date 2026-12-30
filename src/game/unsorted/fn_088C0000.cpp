@@ -365,7 +365,7 @@ GT_FUNCTION(0x088C12B0u, update_target_speed, Word, (Game &game, Ptr<Object_088B
                     follow_up = record->mode;
                 } else {
                     // action 1, unless the record's own factor is smaller
-                    const float global_term = g_08CE304C;
+                    const float global_term = g_speed_control_global_term;
                     const float margin = params->margin;
                     base = margin + global_term;
                     record->f14 = 1u;

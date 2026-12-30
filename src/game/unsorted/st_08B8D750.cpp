@@ -139,21 +139,21 @@ GT_FUNCTION(0x08B93734u, cast_to_static_type_2, Word, (Game &game, u32 self)) {
             return 0u;
         }
         type = call_virtual(game, self, 8u, {self}).v0;
-        if (g_08D75068 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D75068)) != 0u) {
-            if (s8_at(game, &g_08D750F0) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D750F0))) != 0u) {
-                g_08D752B0 = data_08CBF670;
-                g_08D752AC = data_08D752B4;
-                g_08D752A8->f0 = 0u;
-                cxa_guard_release(game, &g_08D750F0);
+        if (g_static_node_family_is_ready_b == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_static_node_family_is_ready_b)) != 0u) {
+            if (s8_at(game, &g_static_type_info_is_ready) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_static_type_info_is_ready))) != 0u) {
+                g_08D752B0 = data_static_type_info_table;
+                g_08D752AC = data_shared_type_name;
+                g_static_type_info_record->f0 = 0u;
+                cxa_guard_release(game, &g_static_type_info_is_ready);
             }
-            g_08D752C4 = &g_08D752A8;
-            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75068));
+            g_08D752C4 = &g_static_type_info_record;
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_static_node_family_is_ready_b));
         }
-        if (g_08D75060 == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_08D75060)) != 0u) {
-            g_08D752C0 = data_08CBF670;
+        if (g_static_node_family_is_ready_a == 0 && static_cast<u32>(cxa_guard_acquire(game, &g_static_node_family_is_ready_a)) != 0u) {
+            g_08D752C0 = data_static_type_info_table;
             g_08D752BC = &g_08D752C4;
             g_08D752B8 = 0u;
-            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D75060));
+            cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_static_node_family_is_ready_a));
         }
     }
     return find_offset_in_tree(game, self, type, &g_08D752B8, 0u);

@@ -36,7 +36,7 @@ void parse_string_member(Game &game, u32 out, u32 count, u32 holder, u64 (*parse
         data = word(game, text_slot);
     }
     const u32 representation = data - 0xCu;
-    if (representation != &g_08D74FD0) {
+    if (representation != &g_empty_string_sentinel) {
         const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
         if (remaining <= 0) String_free_block(game, representation);
     }

@@ -70,12 +70,12 @@ GT_FUNCTION(0x08B94540u, replace_string_range_2, Void, (Game &game, Ptr<Object_0
 
 // Once-only setup of the static object at 0x08D752A8, behind the guard byte at 0x08D750F0. Returns the object.
 GT_FUNCTION(0x08B95E40u, initialise_shared_type_info, Word, (Game &game)) {
-    constexpr Ptr<s8> guard = pointer_cast<s8>(&g_08D750F0);
-    constexpr Ptr<Object_08B95E40_result> object = &g_08D752A8;
-    constexpr u32 name = data_08D752B4;
+    constexpr Ptr<s8> guard = pointer_cast<s8>(&g_static_type_info_is_ready);
+    constexpr Ptr<Object_08B95E40_result> object = &g_static_type_info_record;
+    constexpr u32 name = data_shared_type_name;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-        object->f8 = data_08CBF670;
+        object->f8 = data_static_type_info_table;
         object->f4 = name;
         object->f0 = 0u;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));

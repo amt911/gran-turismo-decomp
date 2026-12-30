@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B3CA7Cu, gather_masked_slot_ranges, Void, (Game &game, Ptr<Objec
 
     // One bit per gathered id, sized from the global bit count at 0x08D694E4: (count / 8, signed, rounded toward zero)
     // plus one byte, which is also every node's buffer length.
-    const s32 bit_count = static_cast<s32>(g_08D694E4);
+    const s32 bit_count = static_cast<s32>(g_element_bit_count);
     const s32 byte_count = ((bit_count < 0 ? bit_count + 7 : bit_count) >> 3) + 1;
     const Ptr<Object_088AFB3C_next> buffer_size = static_cast<u32>(byte_count);
     Ptr<u8> bits = 0u;
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08B3CA7Cu, gather_masked_slot_ranges, Void, (Game &game, Ptr<Objec
                 const Ptr<Object_08B5F174> low = element->f0;
                 const Ptr<Object_08838DA8_1> high = element->f4;
                 const u32 flag = u8_at(game, frame.at(1u));
-                const s32 element_bits = static_cast<s32>(g_08D694E4);
+                const s32 element_bits = static_cast<s32>(g_element_bit_count);
                 const u32 element_size = static_cast<u32>(((element_bits < 0 ? element_bits + 7 : element_bits) >> 3) + 1);
                 Ptr<u8> scratch = 0u;
                 if (static_cast<s32>(element_size) > 0) {

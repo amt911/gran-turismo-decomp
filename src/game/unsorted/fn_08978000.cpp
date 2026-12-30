@@ -34,7 +34,7 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08978000u, mUpdateContext_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mUpdateContext_take_or_empty(game, out, source);
 }
 
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08978000u, mUpdateContext_holder_from, Void, (Game &game, Ptr<u32>
 GT_FUNCTION(0x08978040u, mUpdateContext_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 handle)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, self, &g_08CF6ED8);
+        Holder_copy(game, self, &g_empty_holder);
     }
     return mUpdateContext_take_or_empty(game, self, handle);
 }
@@ -190,7 +190,7 @@ GT_FUNCTION(0x089788CCu, queue_value, Void, (Game &game, Ptr<Object_089788CC> se
 GT_FUNCTION(0x08978C74u, mUpdateContext_destroy_and_free, Void, (Game &game, Ptr<mUpdateContext> self)) {
     {
         GT_FRAME(0x10u);
-        self->method_table = pointer_cast<Object_08977674_0>(methods_08CBB740);
+        self->method_table = pointer_cast<Object_08977674_0>(methods_of_mUpdateContext);
         u32 member = self + 0x1ACu;
         member -= 4u;
         for (u32 remaining = 4u; remaining != 0u; --remaining, member -= 4u) gt_core_holder_destroy(game, member);
@@ -238,7 +238,7 @@ GT_FUNCTION(0x089798C0u, clear_tick_callback_slot, Void, (Game &game, u32 object
     GT_FRAME(0x20u);
     const u32 destination = object + index * 4u + 0x19Cu;
     GT_LOCAL(u32, slot, 0u);
-    Holder_copy_2(game, address_of(slot), &g_08CF6ED8);
+    Holder_copy_2(game, address_of(slot), &g_empty_holder);
     if (destination != address_of(slot)) gt_core_holder_reset(game, destination, slot);
     gt_core_holder_destroy(game, &slot);
 }
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08979D50u, mUpdateContext_register_members, Word, (Game &game, Ptr
     call_address(game, lookup_method, {self, name_text});
     const u32 text = word(game, name_text);
     const u32 header = text - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
     }
 
@@ -332,7 +332,7 @@ GT_FUNCTION(0x0897A244u, MUpdateContext_translate, Void, (Game &game, u32 out, u
     const auto release = [&](Ptr<Object_0897A244_string_at_release> string_at, u32 scratch) {
         const u32 data = string_at->f0;
         const u32 rep = data - 12u;
-        if (rep == &g_08D74FD0) return;
+        if (rep == &g_empty_string_sentinel) return;
         if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
     };
     if (type == 2) {
@@ -414,7 +414,7 @@ GT_FUNCTION(0x0897A9C4u, MUpdateContext_loadGpbFromMC, Void, (Game &game, u32, u
         call_address(game, hook, {object, address_of(local_4)});
         const u32 value = local_4;
         const u32 record = value - 0x0Cu;
-        if (record != &g_08D74FD0) {
+        if (record != &g_empty_string_sentinel) {
             const u32 sign = exchange_and_add(game, value - 4u, 0xFFFFFFFFu);
             if (static_cast<s32>(sign) <= 0) String_free_block(game, record);
         }
@@ -448,7 +448,7 @@ GT_FUNCTION(0x0897AEE4u, MUpdateContext_loadFile, Void, (Game &game, u32 self, u
     }
     const u32 holder = word(game, frame.at(0x10u));
     const u32 inner = holder - 0xCu;
-    if (inner != &g_08D74FD0) {
+    if (inner != &g_empty_string_sentinel) {
         const u32 released = exchange_and_add(game, holder - 4u, 0xFFFFFFFFu);
         if (static_cast<s32>(released) <= 0) String_free_block(game, inner);
     }

@@ -1111,11 +1111,11 @@ GT_FUNCTION(0x088979C8u, copy_record_into_new_object, Word, (Game &game, Ptr<Obj
     out->f0 = object;
 
     // Static guard for 0x08D75EE8; the object's slot 0x08D75EF0 is set in the acquire path.
-    if (g_08D75EE8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75EE8))) != 0u) {
-        g_08D75EF0 = methods_08CC1FF0;
-        cxa_guard_release(game, &g_08D75EE8);
+    if (g_record_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_record_is_ready))) != 0u) {
+        g_record_object = methods_08CC1FF0;
+        cxa_guard_release(game, &g_record_is_ready);
     }
-    const u32 slot = &g_08D75EF0;
+    const u32 slot = &g_record_object;
 
     const Ptr<Object_08896D94> target = address_of(out->f8);
     out->f4 = slot;
@@ -1134,8 +1134,8 @@ GT_FUNCTION(0x088979C8u, copy_record_into_new_object, Word, (Game &game, Ptr<Obj
 // first 140 bytes cleared, +0x9C = -1, +0xA0..+0xB7 cleared) with the shared static 0x08D75EF0 (vtable
 // 0x08CC1FF0) beside it; then func_08896E30(out + 8).
 GT_FUNCTION(0x08897B8Cu, Class_08CC1FF0_construct, Void, (Game &game, Ptr<Object_08866510_4> out)) {
-    constexpr Ptr<u8> kGuard = pointer_cast<u8>(&g_08D75EE8);
-    constexpr u32 kStatic = &g_08D75EF0;
+    constexpr Ptr<u8> kGuard = pointer_cast<u8>(&g_record_is_ready);
+    constexpr u32 kStatic = &g_record_object;
     {
         GT_FRAME(0x20u);
         const Ptr<Object_088972BC_block> object = static_cast<u32>(operator_new(game, 184u));
@@ -1180,11 +1180,11 @@ GT_FUNCTION(0x08897C94u, Class_08CC1FF0_construct_2, Word, (Game &game, Ptr<Obje
         object->fAC = 0u;
         for (u32 offset = 0xB0u; offset < 0xB8u; ++offset) put8(game, object + offset, 0u);
         self->f0 = object;
-        if (g_08D75EE8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D75EE8))) != 0u) {
-            g_08D75EF0 = methods_08CC1FF0;
-            cxa_guard_release(game, &g_08D75EE8);
+        if (g_record_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_record_is_ready))) != 0u) {
+            g_record_object = methods_08CC1FF0;
+            cxa_guard_release(game, &g_record_is_ready);
         }
-        self->f4 = &g_08D75EF0;
+        self->f4 = &g_record_object;
     }
     return func_08896E30(game, address_of(self->f8));
 }

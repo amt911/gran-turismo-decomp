@@ -67,7 +67,7 @@ GT_FUNCTION(0x08ADB39Cu, copy_chain_to_array, Word, (Game &game, Ptr<u32> out)) 
 
 // Copies the chain at the global 0x08D4067C into the array at out; returns the count.
 GT_FUNCTION(0x08ADE268u, copy_chain_to_array_2, Word, (Game &game, Ptr<u32> out)) {
-    return copy_chain(game, out, &g_08D4067C);
+    return copy_chain(game, out, &g_record_chain_head);
 }
 
 // Calls 0x08B84BF4(self, a1), then stores a2 at self + 0x10 and 0x08CB6AF8 at self; returns the vtable.

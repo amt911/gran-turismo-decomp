@@ -65,12 +65,12 @@ GT_FUNCTION(0x08956650u, get_interpolated_row_value, Float, (Game &game, Ptr<Car
 
 // The node at +0x144 of `self`, read under the lock 0x08CF442C.
 GT_FUNCTION(0x0899360Cu, get_node, Word, (Game &game, u32 self)) {
-    return keyed_node(game, self, &g_08CF442C, 0x144u);
+    return keyed_node(game, self, &g_scrollbar_node_mutex, 0x144u);
 }
 
 // The node at +0x138 of `self`, read under the lock 0x08CF45FC.
 GT_FUNCTION(0x08999970u, get_held_object_locked, Word, (Game &game, u32 self)) {
-    return keyed_node(game, self, &g_08CF45FC, 0x138u);
+    return keyed_node(game, self, &g_scroll_box_object_mutex, 0x138u);
 }
 
 // std::string-style append of `count` copies of `character`: `self`->+0 is the data pointer, the word at -0xC of it its capacity.

@@ -21,7 +21,7 @@ namespace {
 
 // Stack bytes for one pointer per entry slot (the count at 0x08D4069C), rounded up to 16.
 static u32 entry_list_bytes_110(Runtime &rt) {
-    return (word(rt, &g_08D4069C) * 4u + 0xFu) & ~0xFu;
+    return (word(rt, &g_entry_capacity) * 4u + 0xFu) & ~0xFu;
 }
 
 } // namespace
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08ADD6FCu, find_table_entry_by_name, Word, (Game &game, Ptr<Object
         do {
             const s32 middle = first + ((last - first) >> 1);
             const u32 offset = object->fC[middle];
-            const Ptr<u8> entry_name = offset == 0u ? table_08C90E14.address : base + offset;
+            const Ptr<u8> entry_name = offset == 0u ? table_entry_default_text.address : base + offset;
             const s32 order = signed_of(gt_libc_strcmp(game, entry_name, name));
             if (order == 0) {
                 *index_out = static_cast<u32>(middle);
@@ -67,11 +67,11 @@ GT_FUNCTION(0x08ADD6FCu, find_table_entry_by_name, Word, (Game &game, Ptr<Object
 // 0x08AD8464 with one of two strings.
 GT_FUNCTION(0x08ADEB40u, set_and_log_state, Void, (Game &game, u32 value)) {
     GT_FRAME(0x10u);
-    constexpr Ptr<Object_08ADEB40_object> object = pointer_cast<Object_08ADEB40_object>(&g_08D40674);
+    constexpr Ptr<Object_08ADEB40_object> object = pointer_cast<Object_08ADEB40_object>(&g_settings_pool);
     if (object->f2B4 == value) {
         return;
     }
-    const u32 log_flags = g_08CDFB3C->f0;
+    const u32 log_flags = g_log_flags->f0;
     object->f2B4 = value;
     if ((log_flags & 4u) == 0u) return;
     const u32 text = value != 0u ? text_08C91034.address : text_08C91048.address;
@@ -89,8 +89,8 @@ GT_FUNCTION(0x08ADF39Cu, post_slot_data_request, Word, (Game &game, u32 self, u3
             return create_pool_object(game, 1u, self, first, second, third, 0u);
         }
     }
-    if ((g_08CDFB3C->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_08CDFB40->f0, text_08C90FE4, 0x46Fu, text_08C910CC, self, first, second);
+    if ((g_log_flags->f0 & 1u) != 0u) {
+        log_formatted_message(game, g_logger->f0, text_08C90FE4, 0x46Fu, text_08C910CC, self, first, second);
     }
     return 0xFFFFFFFEu;
 }

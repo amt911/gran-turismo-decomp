@@ -129,9 +129,9 @@ GT_FUNCTION(0x08B767D0u, register_object_record, Void, (Game &game, Ptr<Object_0
         record->parent.root = pointer_cast<Object_08B5F2B8_1>(field_4);
         record->leftmost.f0 = field_8;
         handle = platform::cpu_suspend_intr(game);
-        record->entry.f4 = g_08D72CF8;
-        g_08D72CF8 = record;
-        g_08D72CEC->f0 = handle;
+        record->entry.f4 = g_record_list_head;
+        g_record_list_head = record;
+        g_lock_word->f0 = handle;
     }
     platform::cpu_resume_intr(game, handle);
 }
@@ -177,8 +177,8 @@ GT_FUNCTION(0x08B783B8u, allocate_record_block, Word, (Game &game, Ptr<u32> reen
 GT_FUNCTION(0x08B794F4u, for_each_live_record, Word, (Game &game, u32 block, u32 callback)) {
     GT_FRAME(0x20u);
     u32 result = 0u;
-    if (g_08CE0E60 != block) walk_records_134(game.rt, game.ctx, block + 0x25Cu, callback, result);
-    walk_records_134(game.rt, game.ctx, g_08CE0E60 + 0x25Cu, callback, result);
+    if (g_default_thread_data != block) walk_records_134(game.rt, game.ctx, block + 0x25Cu, callback, result);
+    walk_records_134(game.rt, game.ctx, g_default_thread_data + 0x25Cu, callback, result);
     return result;
 }
 

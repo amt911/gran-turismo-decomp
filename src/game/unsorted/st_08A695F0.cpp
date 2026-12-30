@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A695FCu, hSymbol_to_double, DoubleWord, (Game &game, Ptr<hSymbol
 // Creates a value through 0x08AACAF8(table 0x08CFF060), stores it at self, and when non-null hands it to 0x08A69638.
 GT_FUNCTION(0x08A69654u, set_interned_name, Void, (Game &game, Ptr<Object_08A69654> self, u32 key)) {
     GT_FRAME(0x10u);
-    const u32 value = find_or_create_name_entry(game, &g_08CFF060, key);
+    const u32 value = find_or_create_name_entry(game, &g_name_registry, key);
     self->name = value;
     if (value != 0u) { frame.close(); increment_reference_count(game, value); }
 }
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A69D84u, hSymbol_converted, Word, (Game &game, Ptr<hSymbol> resu
     call_pointer(game, method, {address_of(value), object});
     const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
-    block->method_table = pointer_cast<u8>(methods_08CB6B88);
+    block->method_table = pointer_cast<u8>(methods_of_hSymbol);
     Symbol_copy(game, address_of(block->symbol_value), &value);
     local_0 = block;
     Holder_copy(game, &temporary, address_of(local_0));
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A6A220u, release_reference_4, Void, (Game &game, Ptr<Object_08A6
 
 // Loads the object at 0x08CFF320 into a0 and tail-calls 0x08A6A94C; v0 holds 0x08D00000.
 GT_FUNCTION(0x08A6AB5Cu, hSymbol_fill_class, Word, (Game &game)) {
-    const Ptr<Object_08808D54> object = g_08CFF320;
+    const Ptr<Object_08808D54> object = g_hsymbol_class;
     return hSymbol_register_members(game, object);
 }
 
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08A6AD4Cu, hStringStream_enlist_at_start, Word, (Game &game)) {
 
 // Loads the object at 0x08CFF33C into a0 and tail-calls 0x08A6B044; v0 holds 0x08D00000.
 GT_FUNCTION(0x08A6B154u, hStringStream_fill_class, Word, (Game &game)) {
-    const Ptr<Object_08808D54> object = g_08CFF33C;
+    const Ptr<Object_08808D54> object = g_hstringstream_class;
     return hStringStream_register_members(game, object);
 }
 

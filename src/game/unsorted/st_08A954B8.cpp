@@ -88,7 +88,7 @@ GT_FUNCTION(0x08A97FF8u, hBool_register_members, Word, (Game &game, Ptr<Object_0
     call_address(game, method, {object, text});
     const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
-    if (header != &g_08D74FD0) {
+    if (header != &g_empty_string_sentinel) {
         const s32 uses = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
         if (uses <= 0) String_free_block(game, header);
     }
@@ -97,16 +97,16 @@ GT_FUNCTION(0x08A97FF8u, hBool_register_members, Word, (Game &game, Ptr<Object_0
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
     if (previous != 0u) gt_core_object_release_weak(game, previous);
     put(game, object + 0x38u, handle);
-    register_method_by_symbol(game, object, &g_08CF6F14, 0x08A97C30u);
-    register_value_member_with_pair(game, object, table_08CF6F24, 0x08A978D4u);
+    register_method_by_symbol(game, object, &g_method_symbol, 0x08A97C30u);
+    register_value_member_with_pair(game, object, table_member_registrations, 0x08A978D4u);
     register_attribute(game, object, text_08CB2318, 0x08A974C8u, 0x08A974C8u);
 
     const u32 table = frame.at(8u);
     for (u32 offset = 0u; offset < 0x60u; offset += 4u) put(game, table + offset, word(game, data_08C8F98C + offset));
-    for (Ptr<Object_08A97FF8_entry> entry = table; word(game, entry->f0) != g_08CF6FDC; ++entry) {
+    for (Ptr<Object_08A97FF8_entry> entry = table; word(game, entry->f0) != g_empty_symbol; ++entry) {
         construct_record_with_method_pair(game, object, entry->f0, address_of(entry->f4));
     }
-    return g_08CF6FDC;
+    return g_empty_symbol;
 }
 
 // Binary search over the items at table+0x14, indices [first, last), for the 64-bit key key_high:key_low that each item

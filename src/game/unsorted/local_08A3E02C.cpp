@@ -23,7 +23,7 @@ u32 swap_bytes(u32 value) {
 } // namespace
 
 GT_FUNCTION(0x08A3E02Cu, MGpb_getKeyList, Word, (Game &game, u32 result_slot, u32 self_ref)) {
-    constexpr u32 kEmptyStringRep = &g_08D74FD0;
+    constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     GT_FRAME(0x60u);
     GT_LOCAL(u32, int_cell, 4u);     // the Int64 object Ref
     GT_LOCAL(u32, text, 8u);         // the std::string

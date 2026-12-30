@@ -33,7 +33,7 @@ GT_FUNCTION(0x08A1C020u, mVoucher_new_into, Word, (Game &game, u32 out)) {
 }
 
 GT_FUNCTION(0x08A1C0B0u, mUsbPspCommPSP_the_class, Word, (Game &game)) {
-    return g_08CF6444;
+    return g_m_usb_psp_comm_psp_class;
 }
 
 GT_FUNCTION(0x08A1C0BCu, mUsbPspCommPSP_holder_class, Word, (Game &game)) {
@@ -43,12 +43,12 @@ GT_FUNCTION(0x08A1C0BCu, mUsbPspCommPSP_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A1C0C4u, mUsbPspCommPSP_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF6444 = result;
+    g_m_usb_psp_comm_psp_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08A1C0E8u, mUsbPspCommPSP_forget_class, Word, (Game &game)) {
-    g_08CF6444 = 0u;
+    g_m_usb_psp_comm_psp_class = 0u;
     return ((data_08CFE444) & 0xFFFF0000u);
 }
 
@@ -123,14 +123,14 @@ GT_FUNCTION(0x08A1C328u, func_08A1C328, Word, (Game &game, u32 target, u32 sourc
 }
 
 GT_FUNCTION(0x08A1C330u, mUsbPspCommPSP_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mUsbPspCommPSP_take_or_empty(game, out, source);
 }
 
 // ---- the `as class` casts ----
 // (a0 = the output holder, a1 = the source holder.)
 GT_FUNCTION(0x08A1C370u, mUsbPspCommPSP_holder_from_2, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    constexpr u32 kEmptyHolder = &g_08CF6ED8;
+    constexpr u32 kEmptyHolder = &g_empty_holder;
     GT_FRAME(0x10u);
     Holder_copy(game, out, kEmptyHolder);
     frame.close();
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08A1C408u, mUsbPspCommPSP_syncUSB, Word, (Game &game, u32 target, 
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null listener (the `beqz` lands on the call of SlotObject_destroy, skipping the
 // virtual call and both stores; its delay slot only sets a0). The compared cases all have a listener.
 GT_FUNCTION(0x08A1C55Cu, mUsbPspCommPSP_destroy_and_free, Void, (Game &game, Ptr<mUsbPspCommPSP> self)) {
-    self->method_table = methods_08CD0B38;
+    self->method_table = methods_of_mUsbPspCommPSP;
     GuestResult result;
     {
         GT_FRAME(0x10u);
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08A1C704u, MUsbPspCommPSP_beginUSBExportData, Void, (Game &game, u
     if (out != address_of(local_8)) gt_core_holder_reset(game, out, local_8);
     gt_core_holder_destroy(game, &local_8);
     const u32 data = word(game, frame.at(0x10u));
-    if (data - 0xCu != &g_08D74FD0) {
+    if (data - 0xCu != &g_empty_string_sentinel) {
         if (s32(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, data - 0xCu);
     }
 }
@@ -234,17 +234,17 @@ GT_FUNCTION(0x08A1C8A8u, mUsbPspCommPSP_construct_2, Word, (Game &game, Ptr<mUsb
     constexpr u32 kHi0x08D7 = 0x08D70000u;
     GT_FRAME(0x10u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
-    self->method_table = methods_08CD0B38;
+    self->method_table = methods_of_mUsbPspCommPSP;
     const u32 sub = static_cast<u32>(operator_new(game, 1u));
     self->f14 = sub;
-    const u32 flag = static_cast<u32>(g_08D77118);
-    const Ptr<Object_08C1919C> slot = &g_08D77120;
+    const u32 flag = static_cast<u32>(g_usb_psp_is_ready);
+    const Ptr<Object_08C1919C> slot = &g_usb_psp_comm_instance;
     u32 result = kHi0x08D7;
     if (flag == 0u) {
-        const u32 registered = static_cast<u32>(cxa_guard_acquire(game, &g_08D77118)); result = registered;
+        const u32 registered = static_cast<u32>(cxa_guard_acquire(game, &g_usb_psp_is_ready)); result = registered;
         if (registered != 0u) {
             slot->method_table = pointer_cast<Object_08C1919C_0>(methods_08CD0D88);
-            result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_08D77118)));
+            result = static_cast<u32>(cxa_guard_release(game, pointer_cast<Object_08B64494>(&g_usb_psp_is_ready)));
         }
     }
     self->listener = slot;
@@ -268,7 +268,7 @@ GT_FUNCTION(0x08A1CA40u, mUsbPspCommPSP_new_into, Word, (Game &game, u32 out)) {
 }
 
 GT_FUNCTION(0x08A1CAD0u, mSaveDataUtilPSP_the_class, Word, (Game &game)) {
-    return g_08CF6460;
+    return g_m_save_data_util_psp_class;
 }
 
 GT_FUNCTION(0x08A1CADCu, mSaveDataUtilPSP_holder_class, Word, (Game &game)) {
@@ -278,12 +278,12 @@ GT_FUNCTION(0x08A1CADCu, mSaveDataUtilPSP_holder_class, Word, (Game &game)) {
 GT_FUNCTION(0x08A1CAE4u, mSaveDataUtilPSP_make_class, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const u32 result = create_flagged_module(game);
-    g_08CF6460 = result;
+    g_m_save_data_util_psp_class = result;
     return result;
 }
 
 GT_FUNCTION(0x08A1CB08u, mSaveDataUtilPSP_forget_class, Word, (Game &game)) {
-    g_08CF6460 = 0u;
+    g_m_save_data_util_psp_class = 0u;
     return ((data_08CFE460) & 0xFFFF0000u);
 }
 
@@ -366,14 +366,14 @@ GT_FUNCTION(0x08A1D460u, mSaveDataUtilPSP_take_or_empty, Word, (Game &game, Ptr<
 }
 
 GT_FUNCTION(0x08A1D50Cu, mSaveDataUtilPSP_holder_from, Void, (Game &game, Ptr<u32> out, u32 source)) {
-    Holder_copy(game, out, &g_08CF6ED8);  // a holder that holds nothing
+    Holder_copy(game, out, &g_empty_holder);  // a holder that holds nothing
     mSaveDataUtilPSP_take_or_empty(game, out, source);
 }
 
 GT_FUNCTION(0x08A1D54Cu, mSaveDataUtilPSP_holder_from_2, Word, (Game &game, Ptr<u32> self, u32 argument_value)) {
     {
         GT_FRAME(0x10u);
-        Holder_copy(game, self, &g_08CF6ED8);
+        Holder_copy(game, self, &g_empty_holder);
     }
     return mSaveDataUtilPSP_take_or_empty(game, self, argument_value);
 }

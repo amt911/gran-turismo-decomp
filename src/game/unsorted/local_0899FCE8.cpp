@@ -130,7 +130,7 @@ void construct_records(Game &game, u32 dest, u32 count, u32 source) {
 // stores into a0[] every node whose flag bit 1 (+0x8B) is clear and whose half at `half_offset` (a2 != 0), or else whose byte
 // at +0xE9 is not positive and half at `half_offset`, equals a1; v0 = how many.
 u32 collect_matching(Game &game, u32 out, u32 wanted, u32 use_half, u32 half_offset) {
-    const u32 head = g_08D4067C;
+    const u32 head = g_record_chain_head;
     u32 node = static_cast<s32>(word(game, head + 8u)) < 0 ? 0u : head;
     u32 found = 0u;
     while (node != 0u) {
@@ -212,11 +212,11 @@ GT_FUNCTION(0x08BBEFC8u, construct_count_record_copies, Void, (Game &game, Ptr<O
 }
 
 GT_FUNCTION(0x08BC3A40u, Class_08CC4F50_destroy_and_free, Void, (Game &game, Ptr<Object_08BBE3D0> self)) {
-    release_counted_buffer_then_base(game, self, methods_08CC4F50, &g_08D77498, 0x08C74884u);
+    release_counted_buffer_then_base(game, self, methods_08CC4F50, &g_empty_string_rep, 0x08C74884u);
 }
 
 GT_FUNCTION(0x08BC3BC0u, Class_08CC4F08_destroy_and_free, Void, (Game &game, Ptr<Object_08BBDC2C> self)) {
-    release_counted_buffer_then_base(game, self, methods_08CC4F08, data_08D75298, 0x08B93554u);
+    release_counted_buffer_then_base(game, self, methods_08CC4F08, data_shared_empty_cell, 0x08B93554u);
 }
 
 GT_FUNCTION(0x08C5A09Cu, func_08C5A09C, Word, (Game &game, Ptr<Object_08B610C0> self)) {

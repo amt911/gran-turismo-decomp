@@ -46,9 +46,9 @@ GT_FUNCTION(0x08AC9CC8u, Class_08CD6890_find_or_load_bank_by_name, Word, (Game &
         const u32 prefix = frame.at(8u);
         GT_LOCAL(u8, path, 0x408u);
         const u32 owner = func_08AD354C(game);
-        const u32 label = get_dynres_string_member_value(game, pointer_cast<Object_08C1A0C4>(&g_08D00138));
+        const u32 label = get_dynres_string_member_value(game, pointer_cast<Object_08C1A0C4>(&g_bank_label));
         gt_libc_sprintf(game, prefix, kFormat, owner, label);
-        const Ptr<u32> list = call_child_third_method(game, pointer_cast<Object_08C3CEDC>(&g_08D00120));
+        const Ptr<u32> list = call_child_third_method(game, pointer_cast<Object_08C3CEDC>(&g_bank_list));
         if (*list == 0u) {
             return 0u;
         }
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08ACA4F4u, load_module_if_object_valid, Word, (Game &game, u32, Pt
     if (object == 0u || func_08ACA4BC(game, object) == 0u) {
         return 0x80001000u;
     }
-    step_module_load(game, &g_08D003E8);
+    step_module_load(game, &g_module_entry);
     return 0u;
 }
 
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08ACA53Cu, unload_module_if_valid, Word, (Game &game, u32, Ptr<u32
     if (object == 0u || func_08ACA4BC(game, object) == 0u) {
         return 0x80001000u;
     }
-    unload_module_2(game, &g_08D003E8);
+    unload_module_2(game, &g_module_entry);
     return 0u;
 }
 
