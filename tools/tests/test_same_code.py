@@ -85,6 +85,15 @@ def test_the_type_of_a_parameter_is_not_part_of_the_pieces_inside_the_function_e
     assert verdict(tmp_path, PIECES % ("A", 5), PIECES % ("B", 6)) == {"f": "different"}
 
 
+def test_the_name_of_a_function_is_not_part_of_the_pieces_inside_it(tmp_path):
+    def code(name: str, last: int) -> dict:
+        text = (PIECES % ("A", last)).replace("void f(", f"void {name}_body(")
+        return parse(assembly(tmp_path, text, name), {"mBox_enlist": 0x0899AAD0} if name == "mBox_enlist" else {})
+    old = code("func_0899AAD0", 5)
+    assert compare(old, code("mBox_enlist", 5), ["func_0899AAD0"]) == {"func_0899AAD0": "same"}
+    assert compare(old, code("mBox_enlist", 6), ["func_0899AAD0"]) == {"func_0899AAD0": "different"}
+
+
 def test_a_call_to_another_overload_is_different(tmp_path):
     old = "extern void say(int); extern void say(unsigned); void f() { say(%s); }"
     assert verdict(tmp_path, old % "1", old % "1u") == {"f": "different"}
